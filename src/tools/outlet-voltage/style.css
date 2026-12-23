@@ -1,0 +1,102 @@
+/* コンセントの電圧のページ。--ov-l1〜l3 は活線、n は中性線の文字、n-wire・n-edge は図の中の中性線とその縁、e はアースの線 */
+:root{--ov-l1:#c8372d;--ov-l2:#2462c8;--ov-l3:#a56a00;--ov-n:#59636b;--ov-e:#2b8a4b;--ov-n-wire:#f4f6f2;--ov-n-edge:#5b6a72;--ov-cord:#46555f;--ov-cable:#fdfbf3;--ov-glow:#ffd257;--ov-smoke:#6f777c}
+@media (--dark){
+  :root{--ov-l1:#ff7a6b;--ov-l2:#6fa8ff;--ov-l3:#f0b545;--ov-n:#a9b4bb;--ov-e:#5fce84;--ov-n-wire:#dfe5e2;--ov-n-edge:#36434a;--ov-cord:#8b9ba3;--ov-cable:#4a565c;--ov-glow:#ffd873;--ov-smoke:#c3cace}
+}
+
+/* 図。640px は layout.ts の NARROW_PX と同じ */
+.ov-fig{position:relative;container-type:inline-size}
+.ov-stage{position:relative}
+.ov-scene{position:relative;box-sizing:content-box;aspect-ratio:1120/684;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+@container (max-width:641.98px){.ov-scene{aspect-ratio:400/690}}
+.ov-scene svg{display:block;width:100%}
+.ov-scene text{font-family:var(--sans)}
+.ov-ln{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ov-t{paint-order:stroke;stroke-width:4px;stroke-linejoin:round}
+.ov-tile{fill:none;stroke:var(--jt);stroke-width:1}
+.ov-plank{fill:none;stroke:var(--fj);stroke-width:1}
+.ov-btn,.ov-probe{cursor:pointer;outline:none}
+.ov-probe{cursor:grab;touch-action:none}
+:is(.ov-btn,.ov-probe):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* テスタの棒と、置ける所の輪 */
+.ov-cable{fill:none;stroke-width:2.1}
+.ov-cable-edge{fill:none;stroke:var(--ov-cable);stroke-width:5.5;opacity:.75}
+.ov-grab{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:3 3;animation:ov-grab 1.6s ease-in-out infinite}
+@keyframes ov-grab{50%{opacity:.25}}
+.ov-spots,.ov-spots:not(.ov-show) *{visibility:hidden;pointer-events:none}
+.ov-spots.ov-show{visibility:visible}
+.ov-veil{fill:#0b1216;opacity:.42}
+.ov-spot-edge{fill:none;stroke:#1b1200;stroke-width:4}
+.ov-spot{fill:rgb(255 196 40 / .3);stroke:#ffc428;stroke-width:2.2}
+.ov-hit .ov-spot-edge{stroke-width:6}
+.ov-hit .ov-spot{fill:rgb(255 196 40 / .65);stroke:#fff;stroke-width:3.4}
+.ov-spot-name rect{fill:#ffc428;stroke:#1b1200;stroke-width:1.4}
+.ov-spot-name text{fill:#1b1200}
+
+/* 電撃。ov-stay は触れている間、ov-once は遮断器が切れるまでの一瞬 */
+.ov-zap{animation:ov-zap .5s linear infinite}
+@keyframes ov-zap{to{stroke-dashoffset:-22}}
+.ov-spark path{fill:#ffe04a;stroke:#7a4a00;stroke-width:.35;stroke-linejoin:round}
+.ov-stay .ov-burst{animation:ov-pulse .8s ease-in-out infinite}
+.ov-stay .ov-shake{animation:ov-shake .16s linear infinite}
+.ov-stay .ov-spark{animation:ov-spark .8s infinite}
+.ov-stay .ov-late{animation-delay:-.4s}
+.ov-once :is(.ov-burst,.ov-spark){animation:ov-fade .7s ease-out both}
+@keyframes ov-pulse{50%{opacity:.5}}
+@keyframes ov-shake{20%{transform:translate(-1.6px,.4px)}40%{transform:translate(1.5px,-.6px)}60%{transform:translate(-1.2px,-.3px)}80%{transform:translate(1.4px,.5px)}}
+@keyframes ov-spark{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes ov-fade{0%,35%{opacity:.95}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .ov-grab,.ov-zap,.ov-shock *{animation:none!important}
+  .ov-once :is(.ov-burst,.ov-spark){opacity:0}
+}
+
+/* 遮断した分電盤。1 秒に 1 回ずつ 5 回点滅した後は、点いたままにする */
+.ov-alarm{fill:var(--warn);opacity:.55}
+.ov-seen{animation:ov-alarm 1s steps(1) 5}
+@keyframes ov-alarm{50%{opacity:0}}
+.ov-tag{fill:var(--warn);stroke:var(--surface);stroke-width:2}
+@media (prefers-reduced-motion:reduce){.ov-seen{animation:none}}
+
+/* 過電圧の煙。--j は粒の番号 */
+.ov-puff{fill:var(--ov-smoke);opacity:0;animation:ov-puff 2.8s linear infinite;animation-delay:calc(var(--j)*-.35s)}
+@keyframes ov-puff{0%{opacity:0;transform:scale(.35)}15%{opacity:.62}100%{opacity:0;transform:translate(62px,-54px) scale(1.9)}}
+@media (prefers-reduced-motion:reduce){
+  .ov-puff{animation:none;opacity:calc(.6 - var(--j)*.07);transform:translate(calc(var(--j)*8px),calc(var(--j)*-7px)) scale(calc(.4 + var(--j)*.2))}
+}
+.ov-puddle{fill:#5aa9dd;opacity:.6}
+.ov-shine{fill:none;stroke:#e9f6fd;stroke-width:1.4;stroke-linecap:round;opacity:.85}
+
+/* 図の中のメニューと、今の状態を言う 1 句。1 句が図に収まらない幅では、図の上に出す */
+.ov-menus{position:absolute;left:54%;top:14px;z-index:4;display:flex;gap:8px}
+.ov-menus .pk{position:static}
+.ov-menus .pk-l{width:290px}
+.ov-say{position:absolute;left:54%;top:58px;z-index:3;width:26%;margin:0;font-size:13.5px;line-height:1.55;text-wrap:balance;word-break:auto-phrase;pointer-events:none}
+.ov-say b,.ov-say span{display:block}
+.ov-say b{font-size:15px}
+@container (max-width:999.98px){
+  .ov-menus{top:6px;gap:5px}
+  .ov-menus .pk-b{gap:7px;padding:0 9px 0 10px}
+  .ov-say{position:static;width:auto;min-height:calc(4.65em + 2px);margin-bottom:8px}
+}
+/* 狭い画面。図に描かないテスタの値を図の下に出し、開いた一覧は図の幅に広げる */
+.ov-meter{display:none;margin:8px 0 0;color:var(--ink-2);font-size:13px}
+.ov-meter b{color:var(--ink);font-size:18px}
+.ov-meter span:last-child{flex:1 0 100%}
+@container (max-width:641.98px){
+  .ov-menus{inset:7px 8px auto;gap:8px;padding-left:22%;pointer-events:none}
+  .ov-menus>*{pointer-events:auto}
+  .ov-menus .pk-l{right:0;width:auto;max-width:none}
+  .ov-meter{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}
+}
+
+/* 下の段 */
+.ov-low{display:grid;gap:18px 16px;align-items:start}
+.ov-low>*,.ov-col{min-width:0}
+.ov-col{display:grid;gap:18px}
+@media (--pc){.ov-low{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ov-where{margin:0 0 6px;color:var(--ink-2);font-size:13px}
+.ov-wave{padding:0;overflow:hidden}
+.ov-wave canvas{display:block;width:100%;height:236px}
+.ov-out{container-type:inline-size}

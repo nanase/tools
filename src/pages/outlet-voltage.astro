@@ -1,0 +1,69 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import Panel from '@components/Panel.astro';
+import PickMenu from '@components/PickMenu.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/outlet-voltage/style.css';
+import Theory from '../tools/outlet-voltage/Theory.astro';
+import { FAULTS, PLACES } from '../tools/outlet-voltage/words';
+
+const YES_NO = [
+  ['1', 'あり'],
+  ['0', 'なし'],
+] as const;
+---
+<ToolLayout id="outlet-voltage" note="家電の抵抗を一定とみなした計算です。コンセントとテスタは実物より大きく描き、線の色は図の中で見分けるためのもので、実物の色とは違います。実物の配線には触れないでください。">
+  <Fragment slot="desc">コンセントまでの配線をたどり、電圧の波形とアースのはたらきを確かめます。中性線が切れたときに 200 V や 400 V がかかるしくみも再現します。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="電柱からコンセントまで" fixed>
+      <div class="ov-fig">
+        <p class="ov-say" aria-live="polite"><b id="ov-now"></b><span id="ov-say"></span></p>
+        <div class="ov-stage">
+          <div class="ov-scene" id="ov-scene"></div>
+          <div class="ov-menus">
+            <PickMenu id="ov-place" label="場面" items={PLACES} value="jp" />
+            <PickMenu id="ov-if" label="もしも" items={FAULTS} value="none" />
+          </div>
+        </div>
+        <p class="ov-meter">テスタ <b class="hw" data-ph="999.9 V" id="ov-meter">—</b><span>棒を引いて測る</span><span id="ov-meter-at"></span></p>
+      </div>
+    </Panel>
+
+    <div class="ov-low">
+      <Panel hid="hd-wave" title="テスタで測った波形">
+        <p class="ov-where" id="ov-where">—</p>
+        <div class="scope ov-wave"><canvas id="ov-wave" role="img" aria-label="テスタの 2 本の棒の間の電圧の波形"></canvas></div>
+      </Panel>
+      <div class="ov-col">
+        <Panel hid="hd-if" title="事故を防ぐしくみ">
+          <div class="ptab">
+            <ChoiceRow k="earth" name="アース" sub="ストーブの外箱を大地か中性線へつなぐ線" choices={YES_NO} value="1" />
+            <ChoiceRow k="elb" name="漏電遮断器" sub="行きと帰りの電流の差が 30 mA を超えると 0.1 秒以内に切れる" choices={YES_NO} value="0" />
+            <ChoiceRow k="guard" name="中性線欠相保護" sub="100 V の回路が 135 V を超えると 1 秒以内に切れるブレーカ" choices={YES_NO} value="0" />
+          </div>
+        </Panel>
+        <Panel hid="hd-out" title="計算結果" class="ov-out">
+          <dl class="metrics">
+            <div class="m m-main"><dt>テスタの値（実効値）</dt><dd id="ov-volts">—</dd></div>
+            <div class="m"><dt>波形の山の高さ</dt><dd id="ov-peak">—</dd></div>
+            <div class="m"><dt>周波数</dt><dd id="ov-hz">—</dd></div>
+            <div class="m"><dt>家の中性線と大地の間</dt><dd id="ov-neutral">—</dd></div>
+            <div class="m"><dt>触れた人に流れる電流</dt><dd id="ov-body">—</dd></div>
+          </dl>
+        </Panel>
+      </div>
+    </div>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/outlet-voltage/client';
+    </script>
+  </Fragment>
+</ToolLayout>

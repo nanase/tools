@@ -66,6 +66,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'nuclide-chart': 'nc',
   organ: 'og',
   oscilloscope: 'osc',
+  'outlet-voltage': 'ov',
   oversampling: 'os',
   'passive-combination': 'cmb',
   'pcb-coil': 'pcb',

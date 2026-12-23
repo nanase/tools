@@ -1,0 +1,98 @@
+---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
+
+// 動作原理と式
+---
+<h3>波形と実効値</h3>
+<p>コンセントの電圧は正弦波で、日本の東側とヨーロッパでは 1 秒に 50 回、日本の西側とアメリカでは 60 回くり返します。「100 V」は実効値で、同じ抵抗を同じ強さで温める直流の電圧にあたります。波形の山の高さは実効値の √2 倍です。</p>
+<div class="eqs"><math display="block"><mrow><mi>v</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msqrt><mn>2</mn></msqrt><mspace width="0.17em"/><mi>V</mi><mi>cos</mi><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><mi>f</mi><mi>t</mi><mo>+</mo><mi>θ</mi><mo stretchy="false">)</mo><mspace width="1.6em"/><msqrt><mn>2</mn></msqrt><mo>×</mo><mn>100</mn><mspace width="0.17em"/><mi mathvariant="normal">V</mi><mo>≈</mo><mn>141</mn><mspace width="0.17em"/><mi mathvariant="normal">V</mi></mrow></math></div>
+<p>記号: <math><mi>V</mi></math> は実効値、<math><mi>f</mi></math> は周波数、<math><mi>θ</mi></math> は線ごとの位相です。</p>
+
+<h3>2 つの電圧が取れる理由</h3>
+<p>このページの家には、線が 3 本以上来ています。変圧器の接地につながっている線が中性線、大地との間に電圧がある線が活線です。中性線と活線の間、活線どうしの間で電圧が違うので、つなぐ線の選び方で 2 種類の電圧が取れます。</p>
+<ul class="tl">
+  <li>単相 3 線式: 1 つの巻線の真ん中から中性線を出す。両端の活線は位相が半周期ずれるので、活線どうしの間は 100 + 100 = 200 V になる</li>
+  <li>三相 4 線式（ヨーロッパ）: 3 本の活線の位相が 3 分の 1 周期ずつずれる。活線どうしの間は √3 倍の約 400 V になる</li>
+  <li>三相 4 線式（日本の V 結線）: 100/200 V の巻線にもう 1 つの巻線を足し、電灯の 100 V とモータ用の三相 200 V を同じ変圧器から取る。中性線と L3 の間は √3 倍の 173 V になる</li>
+</ul>
+<div class="eqs"><math display="block"><mrow><mo stretchy="false">|</mo><msub><mi>V</mi><mn>1</mn></msub><mo>−</mo><msub><mi>V</mi><mn>2</mn></msub><mo stretchy="false">|</mo><mo>=</mo><msqrt><mn>3</mn></msqrt><mo>×</mo><mn>230</mn><mspace width="0.17em"/><mi mathvariant="normal">V</mi><mo>≈</mo><mn>400</mn><mspace width="0.17em"/><mi mathvariant="normal">V</mi></mrow></math></div>
+<p>記号: <math><msub><mi>V</mi><mn>1</mn></msub></math>・<math><msub><mi>V</mi><mn>2</mn></msub></math> は変圧器の中性線から見た活線の電圧で、位相のずれも含めて引きます。単相 3 線式なら +100 V と −100 V です。</p>
+<p>国によって電圧・周波数・差し込み口の形が違います <Cite n={7} />。</p>
+
+<h3>中性線が切れたとき</h3>
+<p>家の手前で中性線が切れると、電流の帰り道がなくなり、家の中の中性線は変圧器とつながらずに電圧が動きます。その電圧は、活線の電圧を家電の電流の流れやすさで重みづけした平均になります。</p>
+<div class="eqs"><math display="block"><mrow><msub><mi>V</mi><mtext>中性線</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mn>1</mn></msub><mo>/</mo><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>V</mi><mn>2</mn></msub><mo>/</mo><msub><mi>R</mi><mn>2</mn></msub><mo>+</mo><mo>⋯</mo></mrow><mrow><mn>1</mn><mo>/</mo><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><mn>1</mn><mo>/</mo><msub><mi>R</mi><mn>2</mn></msub><mo>+</mo><mo>⋯</mo></mrow></mfrac><mspace width="1.6em"/><mi>R</mi><mo>=</mo><mfrac><msup><mi>V</mi><mn>2</mn></msup><mi>P</mi></mfrac></mrow></math></div>
+<p>記号: <math><msub><mi>R</mi><mn>1</mn></msub></math>・<math><msub><mi>R</mi><mn>2</mn></msub></math> は活線ごとの家電の抵抗、<math><mi>P</mi></math> は定格の電圧 <math><mi>V</mi></math> での消費電力です。活線の電圧は、ここでも位相のずれを含めて足します。</p>
+<p>日本の家で 10 W の電球（1000 Ω）と 1000 W のストーブ（10 Ω）を使っていれば、200 V を抵抗の比で分け合い、電球に 198 V、ストーブに 2 V がかかります。三相 4 線式のヨーロッパでは 230 V の家電に最大で 400 V 近くがかかります <Cite n={3} />。</p>
+<p>高い電圧がかかり続けると家電は壊れます。壊れて電流を通さなくなると、残った家電だけで電圧が決まり直します。動いているのがストーブだけになれば電流は流れず、壊れた家電のコンセントには 200 V や 400 V が出たままになります。</p>
+<p>漏れる電流がないので、漏電遮断器では止まりません。日本では、単相 3 線式の回路の遮断器に、過電圧を見つけて切れる中性線欠相保護を付けることが内線規程の義務的事項になりました <Cite n={1} />。135 V を超えると 1 秒以内に切れます <Cite n={2} />。</p>
+
+<h3>つなぎ間違い</h3>
+<p>コンセントの中性線の側を、工事のときに別の活線へつなぐと、活線どうしの間の電圧がそのまま出ます。家電の量によらず 200 V か 400 V になる所が、中性線が切れたときとの違いです。</p>
+
+<h3>アースと漏電</h3>
+<p>活線が家電の外箱に触れると、外箱に電圧が出ます。アースの線があると、漏れた電流はそこを通って変圧器へ戻ります。戻り方は国によって 2 通りあります。</p>
+<ul class="tl">
+  <li>大地へつなぐ方式（TT、日本）: 電流は家と変圧器の 2 つの接地の間の大地を通る。接地の抵抗で電流が小さくなり、ふつうのブレーカでは守りにくい。そのため漏電遮断器を使う <Cite n={5} /></li>
+  <li>中性線へつなぐ方式（TN、このページのアメリカとヨーロッパ）: 電流は電線だけを通る。大きな電流が流れるので、ふつうのブレーカがすぐに切れる</li>
+</ul>
+<div class="eqs"><math display="block"><mrow><mi>I</mi><mo>=</mo><mfrac><mi>V</mi><mrow><msub><mi>R</mi><mtext>変圧器</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>家</mtext></msub></mrow></mfrac><mspace width="1.6em"/><msub><mi>V</mi><mtext>外箱</mtext></msub><mo>=</mo><mi>I</mi><msub><mi>R</mi><mtext>家</mtext></msub></mrow></math></div>
+<p>記号: <math><msub><mi>R</mi><mtext>変圧器</mtext></msub></math>・<math><msub><mi>R</mi><mtext>家</mtext></msub></math> はそれぞれの接地の抵抗です。日本の家電のアース（D 種接地）は 100 Ω 以下、漏電したときに 0.5 秒以内で切れる装置があれば 500 Ω 以下と決まっています <Cite n={4} />。</p>
+<p>中性線へつなぐ方式にも弱い所があります。家の手前で中性線が切れると、中性線の電圧がアースの線を通って家電の外箱にも出ます <Cite n={6} />。</p>
+<p>漏電遮断器は、行きと帰りの電流の差を見ています。アースがあれば漏れた時点で差ができ、人が触れる前に切れます。アースがなければ、人の体に電流が流れて初めて差ができます。</p>
+
+<h3>大地に触れていないのに感じる理由</h3>
+<p>家の中の人は、大地に直接つながってはいません。それでも変圧器の中性線は大地につながっているので、外箱から体、床、建物、大地を通って変圧器へ戻る道ができます。体から大地までの道は、床を通る抵抗と、体と大地が向かい合ってできるコンデンサの 2 つが並んだ形です。</p>
+<div class="eqs"><math display="block"><mrow><msub><mi>I</mi><mtext>人</mtext></msub><mo>=</mo><mfrac><msub><mi>V</mi><mtext>外箱</mtext></msub><mrow><msub><mi>R</mi><mtext>人</mtext></msub><mo>+</mo><msub><mi>R</mi><mtext>床</mtext></msub></mrow></mfrac></mrow></math></div>
+<p>記号: <math><msub><mi>R</mi><mtext>人</mtext></msub></math> は人の体の抵抗、<math><msub><mi>R</mi><mtext>床</mtext></msub></math> は足もとの床から大地までの抵抗です。コンデンサを通る分は、次のとおり小さいので省いています。</p>
+<p>コンデンサは、交流では電荷の出入りをくり返すので、電流を通し続けます。その大きさは次の式で決まります。</p>
+<div class="eqs"><math display="block"><mrow><msub><mi>I</mi><mtext>容量</mtext></msub><mo>=</mo><mn>2</mn><mi>π</mi><mi>f</mi><mi>C</mi><mi>V</mi></mrow></math></div>
+<p>記号: <math><mi>C</mi></math> は体と大地の間の静電容量、<math><mi>V</mi></math> は体と大地の間の電圧です。</p>
+<p>はだしで厚さ 4〜16 mm のゴムの敷物に立った人の静電容量は、116〜295 pF と測られています <Cite n={9} />。100 V・50 Hz で流れるのは 0.004〜0.009 mA で、ふつうは感じない大きさです。乾いた床でぴりっと感じるときの電流は、ほとんどが床の抵抗を通ります。</p>
+<p>静電気でドアノブに触れたときは、大地への道がなくても感じます。体にたまった電荷が、数千 V の高い電圧で一瞬に移るためです。電荷が移り終わると電流は止まります。</p>
+<p>人は 1 mA ほどの小さい電流でも、ぴりっと感じます。床の抵抗は、500 V 以下の設備で 50 kΩ 以上なら電気を通さない床、1 kΩ 未満なら電気を通す床と分けられています <Cite n={8} />。50 kΩ の床でも、外箱が 100 V なら約 2 mA が流れます。床の抵抗がもっと大きければ、触れても感じないことがあります。</p>
+<p>ぬれた床では床の抵抗がほとんどなくなり、電流は体の抵抗だけで決まります。家の中では、洗面所やお風呂場がこの状態になりやすい場所です。水気のある所で使う洗濯機などには、必ずアースを付けるよう呼びかけられています <Cite n={10} />。</p>
+<p>感じる程度の電流は、漏電遮断器が切れる 30 mA に届きません。ぴりっとしただけの家電でも、ぬれた床に立ったり、水道の蛇口のように大地とつながる物に触れたりすると、命に関わる電流になります。ぴりっとしたら使うのをやめ、点検を頼んでください。</p>
+
+<h3>出典</h3>
+<Refs>
+  <Ref for="中性線欠相保護の義務">三菱電機, <a href="https://www.mitsubishielectric.co.jp/fa/products/lvd/lvcb/pmerit/snglcb/index.html" target="_blank" rel="noopener">単相3線回路専用遮断器</a></Ref>
+  <Ref for="切れる電圧と時間">三菱電機, <a href="https://www.mitsubishielectric.co.jp/fa/document/nproduct/lvcb/yn-n-139/139_2002.pdf" target="_blank" rel="noopener">単3中性線欠相保護付遮断器（PDF）</a></Ref>
+  <Ref for="三相 4 線式の中性線の断線">ABB, <a href="https://library.e.abb.com/public/f76d65081d5d887148257ac9001bdd30/Effect%20of%20neutral%20loss%20in%20LV%20networks.pdf" target="_blank" rel="noopener">Effect of neutral loss in LV networks（PDF）</a></Ref>
+  <Ref for="D 種接地の抵抗">パナソニック, <a href="https://www2.panasonic.biz/jp/terasu/skill/dictionary/classdgrounding.html" target="_blank" rel="noopener">D種接地工事</a></Ref>
+  <Ref for="日本の接地と漏電遮断器">三菱電機, <a href="https://www.mitsubishielectric.co.jp/fa/ssl/learn/el/eln/course/fa_0135/cha_2/02020002.html" target="_blank" rel="noopener">漏電遮断器の必要性</a></Ref>
+  <Ref for="中性線の断線で外箱に出る電圧">IET, <a href="https://electrical.theiet.org/wiring-matters/years/2021/84-march-2021/broken-pen/" target="_blank" rel="noopener">Broken PEN</a>, Wiring Matters 84, 2021</Ref>
+  <Ref for="国ごとの電圧と差し込み口">World Standards, <a href="https://www.worldstandards.eu/electricity/plug-voltage-by-country/" target="_blank" rel="noopener">Plug, socket &amp; voltage by country</a></Ref>
+  <Ref for="床の抵抗の区分">M. Mitolo, <a href="https://doi.org/10.13052/dgaej2156-3306.3944" target="_blank" rel="noopener">Protecting Electrical Workers in Conducting Locations with Restricted Movements</a>, Distributed Generation &amp; Alternative Energy Journal 39(4), 777–788, 2024</Ref>
+  <Ref for="体と大地の間の静電容量">O. Neacşu, A. Sălceanu, E. Luncă, V. David, <a href="https://www.imeko.info/publications/tc4-2007/IMEKO-TC4-2007-120.pdf" target="_blank" rel="noopener">Indirect Measurements on the Capacity in the Electrostatic HB Model（PDF）</a>, IMEKO TC4, 2007</Ref>
+  <Ref for="水気のある所の家電とアース">総務省消防庁 防災危機管理eカレッジ, <a href="https://www.fdma.go.jp/relocation/e-college/cat67/cat50/cat47/2-18.html" target="_blank" rel="noopener">電気設備から発生する災害とその対策</a></Ref>
+</Refs>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>家電の抵抗は、電圧や温度によらず一定とする。実際の電球やテレビの電流は、電圧に比例しない</li>
+  <li>過電圧の家電は、電圧の倍率を時間で足した値が 7 秒になると壊れるとする（2 倍なら 3.5 秒）。実際に壊れるまでの時間は、家電の作りによって大きく違う</li>
+  <li>壊れた家電は電流を通さなくなるとする。実際には内部で短絡し、ブレーカが切れることもある</li>
+  <li>波形は歪みのない正弦波とし、線の抵抗による電圧の低下は考えない</li>
+  <li>日本の周波数は 50 Hz とする</li>
+  <li>線の色は図の中で見分けるためのもので、実際の配線の色とは違う。たとえばヨーロッパでは中性線が青になる</li>
+  <li>アメリカとヨーロッパの家の側の接地は省く。実際には、家の引き込み口などにも接地がある</li>
+  <li>定格の ±15 % を超えた電圧を「過電圧」「電圧不足」とする</li>
+  <li>漏電は、活線が外箱に直接触れた状態とする
+    <ul class="tl">
+      <li>大地へつなぐ方式の接地の抵抗は、変圧器を 20 Ω、家を 50 Ω とする</li>
+      <li>中性線へつなぐ方式では、帰りの電線を 0.2 Ω、アースの線を 0.4 Ω とする</li>
+      <li>漏電した所までの電線は 0.3 Ω とする</li>
+    </ul>
+  </li>
+  <li>人の体の抵抗は 1000 Ω とする。実際は皮膚の湿り方や触れ方で大きく変わる</li>
+  <li>足もとの床から大地までの抵抗は、乾いた床を 100 kΩ、ぬれた床を 0 Ω とする。実際の床は、材料と湿り方で大きく変わる</li>
+  <li>体と大地の間の静電容量は図の回路に描くが、流れる電流が床の抵抗を通る分のおよそ 100 分の 1 以下なので、計算には入れない</li>
+  <li>漏電遮断器は、どの場面でも 30 mA で切れるとする。国によっては、もっと小さい電流で切れるものを使う</li>
+  <li>人が感じる強さは、交流の電流の大きさで分けた目安。0.5 mA で感じ始め、10 mA で手が離せなくなり、30 mA を超えると命に関わるとする</li>
+  <li>電流の点は、向きと大小の目安。振れ幅は電流の平方根で変え、線の中の電子の動く距離には合わせていない</li>
+  <li>国の中の違いは 1 つにまとめる。ヨーロッパはドイツなどの差し込み口で、アースは中性線へつなぐ方式とする</li>
+  <li>「日本の店・工場」では、モータの例として三相 200 V の送風機を置く</li>
+</ul>

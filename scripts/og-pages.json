@@ -42,6 +42,7 @@
   "colorcode": { "hues": ["orange", "cyan"], "html": "8aabe27f2a8d2d70", "png": "b7833f60fdf9651e" },
   "pcb-coil": { "hues": ["orange", "cyan"], "html": "ccdd7553df58d045", "png": "9aa36f3c61ec3e1a" },
   "wire-heating": { "hues": ["yellow", "orange"], "html": "eea409e51acecb6b", "png": "27a16c58ba041696" },
+  "outlet-voltage": { "hues": ["yellow", "cyan"], "html": "94cae9569d740636", "png": "9c56d1ad914d198b" },
   "logic-gates": { "hues": ["yellow", "orange"], "html": "7e252e0326723096", "png": "aa95f29fa9ca8cbe" },
   "relay-logic": { "hues": ["yellow", "cyan"], "html": "7bc6a02c6113cd33", "png": "98c29ab5010193bb" },
   "karnaugh": { "hues": ["orange", "yellow"], "html": "5892fcbb9d122026", "png": "07a692301b01b247" },

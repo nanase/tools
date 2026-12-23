@@ -432,8 +432,17 @@ const LIST = [
     t: '配線の発熱',
     d: '電流を流した導線の発熱と熱の広がりを計算します',
     ic: 'wh',
-    r: ['pcb-coil', 'passive-combination', 'catalytic-warmer', 'periodic-table'],
+    r: ['pcb-coil', 'outlet-voltage', 'passive-combination', 'catalytic-warmer'],
     k: 'ジュール熱 温度上昇 許容電流 溶断 ヒューズ 表皮効果 対流 放射 プルーム 銅線 電線 パターン 基板 プリント基板 ipc-2152 joule heating ampacity fusing current trace temperature',
+  },
+  {
+    id: 'outlet-voltage',
+    c: '電子回路',
+    t: 'コンセントの電圧',
+    d: 'コンセントの電圧の決まり方と事故の起こり方を確かめます',
+    ic: 'ov',
+    r: ['wire-heating', 'vvvf', 'oscilloscope', 'passive-combination'],
+    k: 'コンセント outlet socket プラグ plug 電源 商用電源 電灯線 mains 交流 ac 100v 200v 230v 400v 120v 電圧 voltage 実効値 rms 正弦波 波形 50hz 60hz 周波数 単相 単相3線式 単相三線式 split phase 三相 三相交流 three phase 三相4線式 V結線 Y結線 スター結線 変圧器 トランス transformer 柱上変圧器 電柱 中性線 neutral 活線 live 欠相 中性線欠相 断線 過電圧 overvoltage 漏電 感電 electric shock アース 接地 earth ground 漏電遮断器 elcb rcd gfci ブレーカ breaker 分電盤 tt tn 海外 アメリカ ヨーロッパ テスタ multimeter シミュレータ simulator',
   },
   {
     id: 'logic-gates',
@@ -586,7 +595,7 @@ const LIST = [
     t: 'VVVF',
     d: '電車のモータ音を鳴らして同期と非同期のしくみを確かめます',
     ic: 'vv',
-    r: ['engine', 'doppler', 'oscilloscope', 'transmission'],
+    r: ['engine', 'doppler', 'outlet-voltage', 'transmission'],
     k: 'vvvf インバータ inverter 電車 鉄道 train railway モータ音 磁励音 走行音 誘導電動機 induction motor pwm パルス幅変調 同期 非同期 synchronous asynchronous キャリア carrier 基本波 1 パルス 3 パルス gto igbt シーメンス siemens ドレミファインバータ 歌う電車 東急 5000系 9000系 田園都市線 京急 新1000形 回生ブレーキ 全電気ブレーキ 物理モデル オーディオ audio 音響モデル',
   },
   {
