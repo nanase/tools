@@ -24,8 +24,6 @@ export const PROP_R = 0.9;
 
 /* ---------- 電車・自動車・自転車: 一定の速さで横に動く ---------- */
 export interface Mover {
-  /** 車体の絵の範囲（車体の座標、m）: 左下 x・y、幅、高さ */
-  body: readonly [number, number, number, number];
   /** くり返しの長さ（0 はくり返さない） */
   period: number;
   /** 車輪の中心の x（車体の座標）と、その高さ・半径 */
@@ -36,7 +34,6 @@ export interface Mover {
 export const TRAIN_VIEW = view(-9.5, -1.8, 19);
 /** 20 m の車両（連結面の間 20.5 m）をくり返す。台車の中心の間 13.8 m・軸距 2.1 m・車輪の直径 860 mm */
 export const TRAIN: Mover = {
-  body: [0, -0.6, 20.5, 6],
   period: 20.5,
   wheels: [2.3, 4.4, 16.1, 18.2],
   wy: 0.43,
@@ -44,9 +41,9 @@ export const TRAIN: Mover = {
 };
 export const CAR_VIEW = view(-3.5, -0.6, 7);
 /** 全長 4.5 m・軸距 2.66 m・タイヤの直径 640 mm */
-export const CAR: Mover = { body: [-2.6, -0.12, 5.2, 1.72], period: 0, wheels: [-1.33, 1.33], wy: 0.32, wr: 0.32 };
+export const CAR: Mover = { period: 0, wheels: [-1.33, 1.33], wy: 0.32, wr: 0.32 };
 /** 車の手前の車線を走る自転車（路面 y = −0.35、車輪の直径 680 mm） */
-export const BIKE: Mover = { body: [-1, -0.42, 2, 2.04], period: 0, wheels: [-0.52, 0.52], wy: -0.01, wr: 0.34 };
+export const BIKE: Mover = { period: 0, wheels: [-0.52, 0.52], wy: -0.01, wr: 0.34 };
 /** 走査の中ほどで車体の中心が来る位置 [m] */
 export const TRAIN_MID = 0;
 export const CAR_MID = 0.3;
@@ -125,8 +122,6 @@ export const MOTO = {
   hubs: [-0.74, 0.74] as const,
   wr: 0.33,
   spin: 40,
-  /** 車体の絵の範囲（車体の座標） */
-  body: [-1.25, -0.42, 2.5, 2.25] as const,
 };
 /** 回転の角速度 [rad/s]（反時計回り、前輪が上がる向き） */
 export const MOTO_W = (MOTO.pitch1 - MOTO.pitch0) / MOTO.flight;
@@ -142,14 +137,12 @@ export const HELI = {
   R: 5,
   blades: 4,
   chord: 0.3,
-  squash: 0.32,
+  squash: 0.42,
   /** テールローターの中心・半径・羽の数・主ローターとの回転の比 */
   tail: [-7.05, 2.55] as const,
   Rt: 0.8,
   tailBlades: 2,
   tailRatio: 5.2,
-  /** 機体の絵の範囲 */
-  body: [-7.9, 0.55, 12.2, 3.1] as const,
 };
 
 /* ---------- 計算結果 ---------- */

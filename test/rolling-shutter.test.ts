@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { build } from '../src/tools/rolling-shutter/bake/build';
+import { cells, STREET_LABELS } from '../src/tools/rolling-shutter/bake/labels';
+import { FLOATS, Mesh, mat, STRIDE } from '../src/tools/rolling-shutter/bake/mesh';
+import { poly2, polygonize, sBall } from '../src/tools/rolling-shutter/bake/sdf';
 import {
   fastest,
   flicker,
@@ -112,5 +116,74 @@ describe('表記', () => {
     expect(sig3(0.5)).toBe('0.500');
     expect(sig3(1690.4)).toBe('1690');
     expect(sig3(0)).toBe('0');
+  });
+});
+
+describe('立体', () => {
+  it('球を三角形にすると、頂点は表面に乗り、法線は外を向く', () => {
+    const { pos, nrm, idx } = polygonize(sBall([0.1, 0, 0], 0.5), [-0.6, -0.6, -0.6], [0.8, 0.6, 0.6], 0.05);
+    expect(idx.length).toBeGreaterThan(3000);
+    for (let i = 0; i < pos.length; i += 3) {
+      const p = [pos[i] - 0.1, pos[i + 1], pos[i + 2]];
+      expect(Math.hypot(...p)).toBeCloseTo(0.5, 3);
+      expect(p[0] * nrm[i] + p[1] * nrm[i + 1] + p[2] * nrm[i + 2]).toBeCloseTo(0.5, 3);
+    }
+    // どの辺も、向きを変えてちょうど 2 枚の三角形が使う（穴がない）
+    const edge = new Map<string, number>();
+    for (let i = 0; i < idx.length; i += 3)
+      for (let k = 0; k < 3; k++) {
+        const [a, b] = [idx[i + k], idx[i + ((k + 1) % 3)]];
+        const key = a < b ? `${a} ${b}` : `${b} ${a}`;
+        edge.set(key, (edge.get(key) ?? 0) + (a < b ? 1 : -1));
+      }
+    expect([...edge.values()].every((v) => v === 0)).toBe(true);
+  });
+
+  it('多角形までの距離は、内側で負になる', () => {
+    const d = poly2([
+      [0, 0],
+      [2, 0],
+      [2, 1],
+      [0, 1],
+    ]);
+    expect(d(1, 0.5)).toBeCloseTo(-0.5, 12);
+    expect(d(3, 0.5)).toBeCloseTo(1, 12);
+    expect(d(3, 2)).toBeCloseTo(Math.SQRT2, 12);
+  });
+
+  it('GPU へ送る形に詰めても、値が残る', () => {
+    const M = new Mesh();
+    M.tri([0, 0, -2], [1, 0, 3], [0, 1, 0], mat('#ff8000', 0.25, 0.5, 9));
+    const { data, count, z } = M.pack();
+    expect([count, z, data.byteLength]).toEqual([3, [-2, 3], 3 * STRIDE]);
+    const v = new DataView(data, STRIDE);
+    expect([v.getFloat32(0, true), v.getFloat32(8, true)]).toEqual([1, 3]);
+    for (let k = 0; k < 3; k++) {
+      expect(v.getInt16(12 + 2 * k, true) / 32767).toBeCloseTo(M.data[FLOATS + 3 + k], 4);
+      expect(v.getUint16(20 + 2 * k, true) / 65535).toBeCloseTo(M.data[FLOATS + 6 + k], 4);
+    }
+    expect(v.getInt16(18, true) / 32767).toBeCloseTo(0.5, 4);
+    expect(v.getUint16(26, true) / 65535).toBeCloseTo(0.25, 4);
+    expect(v.getUint8(32)).toBe(9);
+  });
+
+  it('文字の行の範囲は重ならず、絵の中に収まる', () => {
+    const c = cells(STREET_LABELS);
+    c.forEach(([u0, v0, u1, v1], i) => {
+      expect([u0, v0]).toEqual([0, i / c.length]);
+      expect(u1).toBeLessThanOrEqual(1);
+      expect(v1).toBeCloseTo((i + 1) / c.length, 12);
+    });
+  });
+
+  it.each(SUBJECTS.map(([k]) => k))('%s の立体は、どの部品も数でない値を含まない', { timeout: 60_000 }, (s) => {
+    for (const [name, p] of Object.entries(build(s))) {
+      expect(p.count, name).toBeGreaterThan(300);
+      expect(p.count % 3, name).toBe(0);
+      const F = new Float32Array(p.data);
+      let ok = true;
+      for (let i = 0; i < p.count; i++) for (let k = 0; k < 3; k++) ok &&= Number.isFinite(F[(i * STRIDE) / 4 + k]);
+      expect(ok, name).toBe(true);
+    }
   });
 });

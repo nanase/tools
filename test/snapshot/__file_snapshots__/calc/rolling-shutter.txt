@@ -1,7 +1,6 @@
 ## motion/定数
 {
   BIKE: {
-    body: [-1, -0.42, 2, 2.04],
     period: 0,
     wheels: [-0.52, 0.52],
     wr: 0.34,
@@ -9,7 +8,6 @@
   },
   BIKE_MID: -2.32,
   CAR: {
-    body: [-2.6, -0.12, 5.2, 1.72],
     period: 0,
     wheels: [-1.33, 1.33],
     wr: 0.32,
@@ -39,17 +37,15 @@
     R: 5,
     Rt: 0.8,
     blades: 4,
-    body: [-7.9, 0.55, 12.2, 3.1],
     chord: 0.3,
     mast: [0.3, 3.58],
-    squash: 0.32,
+    squash: 0.42,
     tail: [-7.05, 2.55],
     tailBlades: 2,
     tailRatio: 5.2
   },
   HELI_VIEW: [-8.3, -1.3, 14, 7.875],
   MOTO: {
-    body: [-1.25, -0.42, 2.5, 2.25],
     flight: 1.6,
     hubs: [-0.74, 0.74],
     lip: [-10.9, 1.6],
@@ -72,7 +68,6 @@
     ["heli", "ヘリコプター"]
   ],
   TRAIN: {
-    body: [0, -0.6, 20.5, 6],
     period: 20.5,
     wheels: [2.3, 4.4, 16.1, 18.2],
     wr: 0.43,
@@ -607,42 +602,35 @@
 
 ## shader/FRAG
 {
-  all: "9430 chars sha 1dc5baad9f81 \"#version 300 es\\nprecision highp float;\\nout vec4 outColor;\\nuniform vec2 uR;\\nunifo\"",
+  all: "12943 chars sha 84a64103fcf0 \"#version 300 es\\nprecision highp float;\\nout vec4 outColor;\\nuniform vec2 uR;\\nunifo\"",
   embedded: [
     "if (u.x < 0.0 || u.x > 1.0 || u.y < 0.0 || u.y > 1.0) return vec4(0.0);",
     "return textureGrad(T, u, vec2(PX / r.z, 0.0), vec2(0.0, PX / r.w));",
-    "return over(textureGrad(W, uv, vec2(du, 0.0), vec2(0.0, du)), c);",
-    "float shine = clamp(1.0 - length(q - vec2(-0.038, 0.05))*6.0, 0.0, 1.0);",
-    "c = wheel(c, uTex2, p - vec2(2.3, 0.43), 0.43, a);",
-    "c = wheel(c, uTex2, p - vec2(4.4, 0.43), 0.43, a);",
-    "c = wheel(c, uTex2, p - vec2(16.1, 0.43), 0.43, a);",
-    "c = wheel(c, uTex2, p - vec2(18.2, 0.43), 0.43, a);",
-    "return over(sprite(uTex1, vec4(0.0, -0.6, 20.5, 6.0), p), c);",
-    "c = wheel(c, uTex2, p - vec2(-1.33, 0.32), 0.32, a);",
-    "c = wheel(c, uTex2, p - vec2(1.33, 0.32), 0.32, a);",
-    "return over(sprite(uTex1, vec4(-2.6, -0.12, 5.2, 1.72), p), c);",
-    "c = wheel(c, uTex5, p - vec2(-0.52, -0.01), 0.34, a);",
-    "c = wheel(c, uTex5, p - vec2(0.52, -0.01), 0.34, a);",
-    "return over(sprite(uTex4, vec4(-1.0, -0.42, 2.0, 2.04), p), c);",
-    "float e = (length(q / vec2(0.035, 0.053)) - 1.0) * 0.035;",
-    "vec3 w = lin(vec3(0.97)) * (0.7 + 0.3*clamp(dot(normalize(m - p + 1e-6), vec2(-0.5, 0.7)), 0.0, 1.0));",
+    "return over(textureGrad(W, 0.5 + q / (2.1*r), vec2(du, 0.0), vec2(0.0, du)), c);",
+    "if (r > L + 0.01) return vec4(0.0);",
+    "if (a <= 0.0) return vec4(0.0);",
+    "float m = 1.0 - smoothstep(0.386, 0.42, length(q*vec2(0.92, 1.0)));",
+    "if (m > 0.0) c *= 1.0 - 0.5*m*blades(q + vec2(-0.045, 0.075), t).a;",
+    "vec3 n = vec3(l > 1e-5 ? e/l*u : vec2(0.0), sqrt(1.0 - u*u));",
+    "vec2 g = q / vec2(0.037, 0.056);",
     "vec2 H = vec2(0.0, 1.42) + 0.55*vec2(cos(A.x), sin(A.x));",
-    "c = over(texture(uTex1, (m - uView.xy) / uView.zw * vec2(1.0, -1.0) + vec2(0.0, 1.0)), c);",
-    "c = arm(c, m, vec2(-0.19, 1.44), H, shirt, 0.42);",
-    "c = arm(c, m, vec2(0.19, 1.44), H, shirt, 0.42);",
+    "vec2 sm = m + vec2(-0.02, 0.045);",
+    "float sd = min(seg(sm, vec2(-0.19, 1.44), H).x, seg(sm, vec2(0.19, 1.44), H).x);",
+    "c = arm(c, m, vec2(-0.19, 1.44), H);",
+    "c = arm(c, m, vec2(0.19, 1.44), H);",
     "vec2 B = vec2(-0.123259, 0.0334);",
     "if (t > 0.0) B += uP.y * t * vec2(0.978031, 0.20846);",
     "vec2 pos = vec2(-10.9, 1.6) + vec2(14.0*t, 7.5*t - 4.903325*t*t);",
-    "vec2 e = (m - vec2(pos.x, 0.08)) / vec2(0.95, 0.12);",
-    "vec3 c = wheel(bg, uTex2, p - vec2(-0.74, 0.0), 0.33, s);",
-    "c = wheel(c, uTex2, p - vec2(0.74, 0.0), 0.33, s);",
-    "return over(sprite(uTex1, vec4(-1.25, -0.42, 2.5, 2.25), p), c);",
+    "vec2 e = (m - vec2(pos.x + 0.25*pos.y, 0.0)) / (vec2(0.95, 0.13)*(1.0 + 0.10*pos.y));",
     "vec2 d = m - vec2(0.3, 3.58);",
-    "if (r > 5.1 || r < 0.15) return vec4(0.0);",
+    "if (r > 5.1 || r < 0.12) return vec4(0.0);",
     "vec2 q = m - vec2(-7.05, 2.55);",
-    "c = over(sprite(uTex1, vec4(-7.9, 0.55, 12.2, 3.1), m), c);",
-    "vec2 h = (m - vec2(0.3, 3.58)) / vec2(0.32, 0.09);",
-    "vec4 fg = uS == 1 ? texture(uTex3, tu) : vec4(0.0);"
+    "c = rod(c, m, vec2(-7.05, 2.55) - 0.08*vec2(cos(ang), sin(ang)), vec2(-7.05, 2.55) + 0.08*vec2(cos(ang), sin(ang)), 0.03, 0.03, lin(vec3(0.5, 0.52, 0.55)), 0.2);",
+    "return rod(c, m, vec2(-7.05, 2.55), vec2(-7.05, 2.55) + vec2(1e-3), 0.055, 0.055, lin(vec3(0.4, 0.42, 0.45)), 0.2);",
+    "vec2 o = vec2(0.3, 3.58);",
+    "c = rod(c, m, o - vec2(0.17, -0.01), o + vec2(0.17, 0.01), 0.075, 0.075, lin(vec3(0.33, 0.35, 0.38)), 0.0);",
+    "return rod(c, m, o + vec2(0.0, 0.05), o + vec2(0.0, 0.10), 0.075, 0.055, lin(vec3(0.52, 0.55, 0.58)), 0.0);",
+    "vec4 fg = uS == 1 ? texture(uTex5, tu) : vec4(0.0);"
   ],
-  lines: 233
+  lines: 316
 }
