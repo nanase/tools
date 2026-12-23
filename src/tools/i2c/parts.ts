@@ -2,101 +2,19 @@
  * 部品の絵（canvas）: 基板の上の小さな部品・スイッチ・ビットの升。通信の中身には触れない。
  * 部品の色はテーマで変えない。輪郭線を引かず、面ごとに明るさを変えて塗る。tone は、機器の状態に合わせて色を沈める関数
  */
+import { CHIP, disc, type G, round, seg } from '@lib/gfx/board-parts';
 import { mix } from '@lib/gfx/color';
 
-export type G = CanvasRenderingContext2D;
-export type Pt = readonly [number, number];
-
-/** 暗い部品の上の色（ダークのテーマの色と同じ） */
-export const ON = {
-  ch1: '#f2c230',
-  ch2: '#52c4dd',
-  m: '#ff9a52',
-  s: '#5fd08a',
-  m2: '#b48cf0',
-  warn: '#ff6f8c',
-  ink: '#eef1ee',
-} as const;
+/* SPI のページと共有する部品 */
+export { CHIP, crystal, disc, fitText, type G, hole, ON, PAD, type Pt, poly, round, seg } from '@lib/gfx/board-parts';
 
 /** 線の色。High で明るく、Low で暗い */
 export const LOW = { sda: '#2a7288', scl: '#786c22' } as const;
 export const lit = (v: number, vdd: number, low: string, col: string): string =>
   mix(low, col, Math.max(0, Math.min(1, v / vdd)));
-/** はんだの付いた穴と端子 */
-export const PAD = '#c9ced2';
-/** IC の面と、中のスイッチの金属。しくみの図（SVG）も同じ色で描く */
-export const CHIP = {
-  top: '#434a50',
-  front: '#15181a',
-  well: '#101315',
-  lip: '#2a2f34',
-  pin: '#dfe4e7',
-  /** 抵抗の両端の金属の側面と、抵抗の上の面 */
-  edge: '#8b949a',
-  resistor: '#30363b',
-} as const;
 /** 基板の上の電源とグランドの線。SDA・SCL より目立たない、くすんだ色 */
 export const POWER = { vdd: '#b4666c', gnd: '#717c83' } as const;
 export const METAL = { lever: '#d8dde0', gnd: '#b4bcc2' } as const;
-
-export function poly(g: G, ps: readonly Pt[], fill: string | CanvasGradient): void {
-  g.beginPath();
-  ps.forEach((p, i) => {
-    if (i) g.lineTo(p[0], p[1]);
-    else g.moveTo(p[0], p[1]);
-  });
-  g.closePath();
-  g.fillStyle = fill;
-  g.fill();
-}
-/** 1 本の線 */
-export function seg(
-  g: G,
-  x0: number,
-  y0: number,
-  x1: number,
-  y1: number,
-  col: string | CanvasGradient,
-  w: number,
-): void {
-  g.beginPath();
-  g.moveTo(x0, y0);
-  g.lineTo(x1, y1);
-  g.strokeStyle = col;
-  g.lineWidth = w;
-  g.stroke();
-}
-export function disc(g: G, x: number, y: number, r: number, fill: string, ry = r): void {
-  g.beginPath();
-  g.ellipse(x, y, r, ry, 0, 0, 2 * Math.PI);
-  g.fillStyle = fill;
-  g.fill();
-}
-export function round(
-  g: G,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number | number[],
-  fill: string | CanvasGradient,
-): void {
-  g.beginPath();
-  g.roundRect(x, y, w, h, r);
-  g.fillStyle = fill;
-  g.fill();
-}
-/** 幅 room に入らなければ横に縮めて書く（左端 x・上下の中央 y） */
-export function fitText(g: G, t: string, x: number, y: number, room: number): void {
-  const w = g.measureText(t).width;
-  g.save();
-  g.translate(x, y);
-  if (w > room) g.scale(room / w, 1);
-  g.textAlign = 'left';
-  g.textBaseline = 'middle';
-  g.fillText(t, 0, 0);
-  g.restore();
-}
 
 export interface SwitchLook {
   /** 閉じて線を下げている経路の色 */
@@ -241,24 +159,12 @@ export function via(g: G, x: number, y: number, ring: string, r = 3.8): void {
   disc(g, x, y, r * 0.42, '#101614');
 }
 
-/** 取り付けの穴。中に机の色が見える */
-export function hole(g: G, x: number, y: number, under: string, tone: (c: string) => string): void {
-  disc(g, x, y, 7.2, tone('#c9b272'), 6.2);
-  disc(g, x, y, 5.4, mix(under, '#1a0e04', 0.55), 4.6);
-}
 /** IC の縁の端子。x が中央 */
 export function pad(g: G, x: number, y: number, w: number, h: number, tone: (c: string) => string): void {
   g.fillStyle = tone(CHIP.pin);
   g.fillRect(x - w / 2, y, w, h);
 }
 
-/** 立てた水晶振動子（足元の中央が x, y） */
-export function crystal(g: G, x: number, y: number, tone: (c: string) => string): void {
-  round(g, x - 9, y - 5, 26, 13, 6, 'rgb(0 0 0 / .32)');
-  round(g, x - 12, y - 15, 24, 20, 6, tone('#929ba1'));
-  round(g, x - 12, y - 15, 24, 15, 6, tone('#c4cbd0'));
-  round(g, x - 9.5, y - 13, 19, 10, 4.5, tone('#dfe4e7'));
-}
 /** 金属のふたに空気穴のあるセンサの素子 */
 export function lid(g: G, x: number, y: number, tone: (c: string) => string): void {
   round(g, x - 11, y - 9, 29, 26, 2, 'rgb(0 0 0 / .36)');
