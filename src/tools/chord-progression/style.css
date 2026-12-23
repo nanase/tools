@@ -73,7 +73,7 @@
 .cp-memw{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden;transition:transform .08s,border-color .08s}
 .cp-memw.hit{transform:translateY(-3px);border-color:var(--cp-lv)}
 .cp-memw.off>*{opacity:.38}
-.cp-mem{display:grid;justify-items:center;align-content:start;gap:2px;padding:10px 6px 8px;border:0;background:none;color:var(--ink);cursor:pointer;font:inherit}
+.cp-mem{display:grid;justify-items:center;align-content:start;gap:2px;padding:6px 6px 4px;border:0;background:none;color:var(--ink);cursor:pointer;font:inherit}
 .cp-mem .cp-ic{width:40px;height:40px}
 .cp-mem span{font-size:13px;font-weight:700}
 .cp-vb,.cp-msub{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:30px;padding:0 8px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink-3);font:500 11.5px var(--sans)}
@@ -83,6 +83,7 @@
 .cp-mem:focus-visible,.cp-vb:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
 .cp-vb span,.cp-msub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cp-vb span{min-width:0}
+.cp-vb br{display:none}/* 長い名前の改行。2 行にする所だけで効かせる */
 .cp-vb svg{flex:none;width:10px;height:7px;margin-left:2px;fill:var(--ink-3)}
 .cp-vb:hover svg,.cp-vb[aria-expanded="true"] svg{fill:var(--ink-2)}
 .cp-vmenu{position:absolute;z-index:14;width:max-content;min-width:180px;max-width:100%;max-height:min(70vh,420px);overflow:auto;padding:4px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);box-shadow:0 10px 28px rgb(0 0 0 / .3)}
@@ -91,8 +92,29 @@
 .cp-vmenu button[aria-checked="true"]{background:var(--inset);font-weight:700;box-shadow:inset 3px 0 0 var(--ink)}
 .cp-vmenu .cp-ic{width:22px;height:22px}
 .cp-vmenu span{white-space:nowrap}
-@media (--max-560){.cp-band{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.cp-mem{padding:8px 4px 6px}}
+@media (--max-560){.cp-band{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.cp-mem{padding:4px 4px 2px}}
 @media (prefers-reduced-motion:reduce){.cp-memw{transition:none}.cp-memw.hit{transform:none}}
+/*
+ * 楽器の絵。カードの高さは変えず、上下の余白を詰めて絵を大きくする。読み終わるまでは線画のアイコンを出す（band-art.ts）。
+ * 広い画面では絵を左、名前と音色を右に置く。ミュートのボタンはカードの全体に広げ、音色のボタンをその上に重ねる
+ */
+.cp-inst{position:relative;display:grid;place-items:center;width:66px;height:48px}
+.cp-inst img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden;user-select:none}
+.cp-inst.cp-ok img{visibility:visible}
+.cp-inst.cp-ok .cp-ic{display:none}
+@media (--min-1100){
+.cp-memw{grid-template-columns:min(108px,50%) minmax(0,1fr);grid-template-rows:62px minmax(0,1fr);height:114px}
+.cp-mem{grid-area:1/1/3/3;grid-template-columns:min(94px,50% - 9px) minmax(0,1fr);align-items:center;align-content:center;justify-items:start;gap:8px;padding:0 4px 0 6px}
+.cp-inst{width:100%;height:96px}
+.cp-mem .cp-ic{width:72px;height:72px}
+.cp-mem span{align-self:start;padding-top:26px}
+.cp-vb,.cp-msub{z-index:1;grid-area:2/2;display:block;margin-right:6px;padding:7px 0;line-height:1.35;text-align:left}
+.cp-msub{pointer-events:none}
+.cp-vb{align-self:start}
+.cp-vb span{white-space:normal}
+.cp-vb br{display:inline}
+.cp-vb svg{margin-left:6px}
+}
 .cp-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:10px 0 4px}
 .cp-rl{min-width:56px;font-size:12.5px;color:var(--ink-3)}
 
