@@ -121,25 +121,30 @@
 /* ===== しくみ ===== */
 .cp-mini{display:block;width:100%;max-width:240px;height:auto;overflow:visible}
 .cp-hT{--fn:var(--cp-t)}.cp-hS{--fn:var(--cp-s)}.cp-hD{--fn:var(--cp-d)}
-.cp-hb{fill:var(--surface);stroke:var(--line-2)}
-.cp-hf{fill:var(--fn)}
-.cp-hd{fill:var(--ink-2)}
-.cp-ho{fill:none;stroke:var(--line-2)}
-.cp-htri{fill:color-mix(in srgb,var(--fn) 22%,transparent);stroke:var(--line-2)}
 .cp-ht{font:700 12px var(--sans);fill:var(--ink)}
 .cp-hs{font:500 10.5px var(--sans);fill:var(--ink-3)}
 .cp-hc{font:700 11px var(--sans);fill:var(--cp-lv)}
 .cp-hl{fill:none;stroke:var(--cp-lv)}
 .cp-hl.d{stroke-dasharray:3 2}
 .cp-hh{fill:var(--cp-lv)}
-.cp-hg{stroke:var(--line);fill:none}
 .cp-hcur{stroke:var(--cp-lv);stroke-width:2}
-.cp-hrail{fill:none;stroke:var(--ink);stroke-width:2}
 .cp-hfl{font:700 9px var(--sans);fill:var(--surface)}
-.cp-hcar{fill:var(--cp-lv)}
-.cp-hwh{fill:var(--ink)}
+/* 立体の図: 上の面・手前の面・右の面の順に暗くする */
+.cp-s-top{fill:color-mix(in srgb,var(--fn) 46%,var(--cp-s-hi))}
+.cp-s-front{fill:color-mix(in srgb,var(--fn) 46%,var(--cp-s-mid))}
+.cp-s-side{fill:color-mix(in srgb,var(--fn) 42%,var(--cp-s-mid))}
+.cp-s-side.cp-s-dk{fill:color-mix(in srgb,var(--fn) 34%,var(--cp-s-lo))}
+.cp-s-sh{fill:rgb(0 0 0/.2)}
+.cp-s-under{stroke:color-mix(in srgb,var(--cp-lv) 50%,#000);fill:none}
+.cp-s-plate{fill:color-mix(in srgb,var(--fn) 24%,var(--surface));stroke:var(--fn);stroke-width:.8}
+.cp-s-case{fill:var(--cp-s-case)}
+.cp-s-lip{fill:color-mix(in srgb,var(--cp-s-case) 62%,#000)}
+.cp-s-pit{fill:color-mix(in srgb,var(--cp-s-case) 45%,#000)}
+.cp-s-key{fill:var(--cp-s-lit)}
+.cp-s-key .cp-s-ke{fill:color-mix(in srgb,var(--cp-s-lit) 48%,#000)}
+.cp-mini-a .cp-hcur{stroke-width:1.6}
 /* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く。
-   出る時は How.astro が部品の style の --how-e で決める */
+   出る時は how.ts が部品の style の --how-e で決める */
 .cp-k-in{--how-k:cp-k-in}
 .cp-k-mv{--how-k:cp-k-mv}
 .cp-k-flip{--how-k:cp-k-flip;transform-box:view-box;transform-origin:0 0}
@@ -157,7 +162,7 @@
 /* Ⅴ の箱の右の辺から伸びる */
 @keyframes cp-k-grow{from{transform:scale(0)}}
 /* トロッコは最初の Ⅰ の平らな所（x=12）から、止まった絵の最後の Ⅰ の平らな所（x=131）まで。
-   始まりと終わりは同じ高さ 36 なので、cp-k-y の from は Ⅴ の頂上の高さ（-26px）を基準に置き、高さは How.astro の緩急（0 が頂上・1 が平らな所）で決める */
+   始まりと終わりは同じ高さ 36 なので、cp-k-y の from は Ⅴ の頂上の高さ（-26px）を基準に置き、高さは how.ts の緩急（0 が頂上・1 が平らな所）で決める */
 @keyframes cp-k-x{from{transform:translateX(-119px)}}
 @keyframes cp-k-y{from{transform:translateY(-26px)}}
 @keyframes cp-k-hit{from{transform:scale(0)}}
