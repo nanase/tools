@@ -653,16 +653,24 @@ new ResizeObserver(() => {
   dirty = true;
 }).observe(cv);
 
-let last = 0;
+/* 図が画面の外にある間は、鳴らしていても絵を動かさない（配置や表示を変えたときだけ描く） */
+let seen = true;
+new IntersectionObserver((es) => {
+  seen = es[es.length - 1].isIntersecting;
+}).observe(cv);
+/** 配置を変えない間の、動きの間隔 [ms]。画面の書き換え 2 回に 1 回（およそ 30 fps）にして、処理を減らす */
+const TICK = 25;
+let last = 0,
+  ticked = 0;
 function frame(now: number): void {
   if (pendingScene && S.playing) {
     sendScene();
     pendingScene = false;
   }
-  const moving = S.playing && view === solid && !RM.matches;
+  const moving = S.playing && seen && view === solid && !RM.matches;
   if (moving && solid) solid.time += Math.min(0.1, (now - last) / 1000);
   last = now;
-  if (dirty || moving)
+  if (dirty)
     view.draw(
       place,
       S.srcs,
@@ -674,8 +682,12 @@ function frame(now: number): void {
     );
   if (dirty) {
     dirty = false;
+    ticked = now;
     updateList();
     status();
+  } else if (moving && now - ticked > TICK) {
+    ticked = now;
+    solid?.tick();
   }
   requestAnimationFrame(frame);
 }

@@ -103,7 +103,8 @@ function frog(m: Mesh, at: At, c = rgb('#6fa342')): void {
   }
 }
 
-function bee(m: Mesh, at: At, moving = 0): void {
+/** 羽を除いたミツバチ */
+function bee(m: Mesh, at: At): void {
   const y = rgb('#e2a92e');
   for (let i = 0; i < 5; i++) {
     const x = -0.26 + i * 0.105,
@@ -112,22 +113,6 @@ function bee(m: Mesh, at: At, moving = 0): void {
   }
   m.ball(at, 0.27, 0, 0.01, 0.12, 0.125, 0.12, rgb('#4a3a26'), 0, 10, 6);
   for (const s of [-1, 1]) {
-    m.ball(
-      at
-        .move(0.02, s * 0.06, 0.13)
-        .turn(s * (1.15 + moving))
-        .tipY(-0.35),
-      0.2,
-      0,
-      0,
-      0.21,
-      0.1,
-      0.012,
-      rgb('#d9e6ea'),
-      0.15,
-      10,
-      4,
-    );
     m.rod(at, [0.35, s * 0.05, 0.07], [0.46, s * 0.12, 0.17], 0.014, BLACK, 0.014, 5);
     m.ball(at, 0.33, s * 0.085, 0.04, 0.045, 0.04, 0.055, BLACK, 0, 8, 5);
   }
@@ -150,8 +135,8 @@ function cricket(m: Mesh, at: At): void {
   }
 }
 
-/** 丸太を組んだたき火。炎は自分で光る */
-function fire(m: Mesh, at: At, t: number): void {
+/** 丸太を組んだたき火 */
+function logs(m: Mesh, at: At): void {
   for (let i = 0; i < 9; i++) {
     const a = (i / 9) * TAU;
     m.ball(at.turn(a), 0.46, 0, 0.05, 0.12, 0.14, 0.1, i % 2 ? STONE : STONE2, 0, 9, 5);
@@ -169,21 +154,19 @@ function fire(m: Mesh, at: At, t: number): void {
       8,
     );
   }
-  const f = (x: number, y: number, r: number, h: number, c: RGB, k: number): void => {
-    const s = 1 + 0.12 * Math.sin(t * 9 + k * 2.1),
-      b = 0.05 * Math.sin(t * 7 + k);
-    m.ball(at, x, y, 0.2 + r * 0.5, r, r, r * 0.9, c, 1, 10, 6);
-    m.post(at.move(x, y, 0.2 + r * 0.72).tipY(b), 0, 0, r * 0.96, 0, h * s, c, 0.004, 10, c, 1);
-  };
-  f(0, 0.06, 0.2, 0.62, rgb('#d8662a'), 0);
-  f(-0.15, 0, 0.13, 0.38, rgb('#d8662a'), 1);
-  f(0.15, -0.01, 0.13, 0.42, rgb('#d8662a'), 2);
-  f(0.01, -0.09, 0.13, 0.36, rgb('#efa53c'), 3);
-  f(0.02, -0.15, 0.07, 0.2, rgb('#f6d987'), 4);
+  for (const [x, y, r, , c] of FLAMES) m.ball(at, x, y, 0.2 + r * 0.5, r, r, r * 0.9, rgb(c), 1, 10, 6);
 }
+/** たき火の炎（位置・半径・高さ・色）。自分で光る */
+const FLAMES = [
+  [0, 0.06, 0.2, 0.62, '#d8662a'],
+  [-0.15, 0, 0.13, 0.38, '#d8662a'],
+  [0.15, -0.01, 0.13, 0.42, '#d8662a'],
+  [0.01, -0.09, 0.13, 0.36, '#efa53c'],
+  [0.02, -0.15, 0.07, 0.2, '#f6d987'],
+] as const;
 
 /** 枠に吊るした風鈴の管 */
-function chime(m: Mesh, at: At, t: number): void {
+function chime(m: Mesh, at: At): void {
   for (const s of [-1, 1]) {
     m.rod(at, [s * 0.4, 0, 0], [s * 0.4, 0, 1.3], 0.04, WOOD, 0.035, 8);
     m.rod(at, [s * 0.4, -0.2, 0.02], [s * 0.4, 0.2, 0.02], 0.04, WOOD2, 0.04, 6);
@@ -191,25 +174,20 @@ function chime(m: Mesh, at: At, t: number): void {
   m.rod(at, [-0.46, 0, 1.28], [0.46, 0, 1.28], 0.042, WOOD, 0.042, 8);
   m.rod(at, [0, 0, 1.08], [0, 0, 1.28], 0.012, BLACK, 0.012, 5);
   m.post(at, 0, 0, 0.23, 1.04, 1.09, WOOD2, 0.23, 14, WOOD);
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * TAU + 0.26,
-      sw = 0.03 * Math.sin(t * 3 + i),
-      x = 0.18 * Math.cos(a) + sw,
-      y = 0.18 * Math.sin(a);
-    m.rod(at, [x, y, 0.36 + 0.055 * i], [x - sw, y, 1.02], 0.034, rgb('#b8bfc2'), 0.034, 8);
-  }
   m.rod(at, [0, 0, 0.24], [0, 0, 1.06], 0.01, BLACK, 0.01, 5);
   m.ball(at, 0, 0, 0.66, 0.075, 0.075, 0.05, WOOD, 0, 10, 5);
   m.box(at, -0.075, 0.075, -0.012, 0.012, 0.1, 0.26, WOOD);
 }
 
-/** 木の枠に吊るした寺の鐘と、横から突く撞木 */
-function bell(m: Mesh, at: At, t: number): void {
+/** 寺の鐘を吊るす木の枠と、鐘 */
+function bellStand(m: Mesh, at: At): void {
   for (const x of [-0.48, 0.48])
     for (const y of [-0.24, 0.24]) m.rod(at, [x * 1.1, y * 1.2, 0], [x * 0.9, y * 0.7, 1.12], 0.045, WOOD2, 0.04, 8);
   for (const y of [-0.17, 0.17]) m.box(at, -0.56, 0.56, y - 0.04, y + 0.04, 1.08, 1.16, WOOD);
   m.box(at, -0.05, 0.05, -0.24, 0.24, 1.14, 1.24, WOOD);
-  const b = at.move(0, 0, 1.12).tipY(0.03 * Math.sin(t * 2.2));
+}
+/** 吊るす所を原点にした鐘 */
+function bell(m: Mesh, b: At): void {
   const ring: [number, number][] = [
     [-0.82, 0.285],
     [-0.76, 0.275],
@@ -258,7 +236,7 @@ function reader(m: Mesh, at0: At, hair: RGB, wear: RGB, long: boolean): void {
 }
 
 /** 小さな雨雲と雨粒、地面の水たまり */
-function rain(m: Mesh, at: At, a: Around, t: number): void {
+function cloud(m: Mesh, at: At, a: Around): void {
   if (!a.water) m.disc(at, 0, 0, 0.012, 0.5, rgb('#7f98a3'), 26, 0.44);
   const c = rgb('#9aa6b2');
   for (const [x, y, z, r] of [
@@ -268,12 +246,6 @@ function rain(m: Mesh, at: At, a: Around, t: number): void {
     [0.03, -0.08, 1.09, 0.22],
   ])
     m.ball(at, x, y, z, r, r * 0.85, r * 0.72, c, 0.12);
-  for (let i = 0; i < 9; i++) {
-    const x = -0.3 + (i % 5) * 0.15 + (i > 4 ? 0.07 : 0),
-      y = i > 4 ? -0.12 : 0.1,
-      z = 0.12 + ((((i * 0.37 - t * 1.3) % 1) + 1) % 1) * 0.72;
-    m.rod(at, [x, y, z], [x + 0.02, y, z + 0.14], 0.014, rgb('#6f9fc0'), 0.01, 5);
-  }
 }
 
 /** 小川の音源: 流れの中の石と白い泡。水を描けない所では、竹の筒から石の鉢へ水が落ちる */
@@ -297,38 +269,33 @@ function brook(m: Mesh, at: At, a: Around): void {
   m.rod(at, [-0.05, 0.02, 0.67], [0.02, 0, 0.36], 0.026, FOAM, 0.034, 7);
 }
 
-/** 波の音源: 海では地面の白波だけにし、海を描けない所では丸い水面に小さな波を立てる */
-function waves(m: Mesh, at: At, a: Around, t: number): void {
-  if (a.sea) return;
-  const up = 1 + 0.06 * Math.sin(t * 2);
-  m.post(at, 0, 0, 0.58, 0, 0.06, STONE, 0.54, 26, WATER);
+/** 海を描けない所の波の音源で、丸い水面に立てる小さな波 */
+function waves(m: Mesh, at: At): void {
   for (const [y, w, h] of [
     [0.2, 0.36, 0.26],
     [-0.14, 0.4, 0.2],
   ]) {
-    m.ball(at, 0, y, 0.05, w, 0.13, h * up, tone(WATER, 1.1), 0, 18, 8);
-    m.ball(at, 0, y - 0.07, 0.05, w * 0.92, 0.09, h * 0.72 * up, FOAM, 0, 18, 8);
+    m.ball(at, 0, y, 0, w, 0.13, h, tone(WATER, 1.1), 0, 18, 8);
+    m.ball(at, 0, y - 0.07, 0, w * 0.92, 0.09, h * 0.72, FOAM, 0, 18, 8);
   }
 }
 
-/** 風にゆれる若い木 */
-function leaves(m: Mesh, at: At, t: number): void {
-  m.rod(at, [0, 0, 0], [0, 0, 0.62], 0.055, WOOD2, 0.04, 8);
-  const sway = 0.02 * Math.sin(t * 1.7);
+/** 風にゆれる若い木の葉 */
+function leaves(m: Mesh, at: At): void {
   for (const [x, y, z, r, k] of [
     [-0.22, 0.04, 0.72, 0.27, 0.9],
     [0.22, 0.05, 0.76, 0.27, 0.96],
     [0, 0.08, 1.02, 0.3, 1.1],
     [0.02, -0.16, 0.8, 0.25, 1.04],
   ] as const)
-    m.ball(at, x + sway * z * 2, y, z, r, r, r * 0.9, tone(LEAF, k), 0, 9, 6);
+    m.ball(at, x, y, z, r, r, r * 0.9, tone(LEAF, k), 0, 9, 6);
   for (let i = 0; i < 16; i++) {
     const a = i * 2.4,
       h = 0.6 + ((i * 0.37) % 1) * 0.62,
       r = 0.36 - Math.abs(h - 0.84) * 0.42;
     m.ball(
       at
-        .move(r * Math.cos(a) + sway * h * 2, r * Math.sin(a), h)
+        .move(r * Math.cos(a), r * Math.sin(a), h)
         .turn(a)
         .tipY(0.7),
       0,
@@ -345,26 +312,26 @@ function leaves(m: Mesh, at: At, t: number): void {
   }
 }
 
-/** 音源の立体を作る。t は動きの時間 [s] */
-export function addSource(m: Mesh, at: At, sound: string, a: Around, t: number): void {
+/** 音源の立体の、動かない部品を作る */
+export function addSource(m: Mesh, at: At, sound: string, a: Around): void {
   const side = -0.5;
   switch (sound) {
     case 'brook':
       brook(m, at, a);
       break;
     case 'rain':
-      rain(m, at, a, t);
+      cloud(m, at, a);
       break;
     case 'waves':
-      waves(m, at, a, t);
+      if (!a.sea) m.post(at, 0, 0, 0.58, 0, 0.06, STONE, 0.54, 26, WATER);
       break;
     case 'leaves':
-      leaves(m, at, t);
+      m.rod(at, [0, 0, 0], [0, 0, 0.62], 0.055, WOOD2, 0.04, 8);
       break;
     case 'fire':
-      fire(m, at, t);
+      logs(m, at);
       break;
-    case 'bees': {
+    case 'bees':
       sprig(m, at.scale(1.1), LEAF2, 8, 0.24);
       for (const [x, y, c] of [
         [-0.2, -0.1, '#d9b9d6'],
@@ -385,34 +352,7 @@ export function addSource(m: Mesh, at: At, sound: string, a: Around, t: number):
             7,
             4,
           );
-      const w = Math.sin(t * 40) * 0.25,
-        d = 0.05 * Math.sin(t * 3);
-      bee(
-        m,
-        at
-          .move(0, 0, 0.78 + d)
-          .turn(side)
-          .scale(1.12),
-        w,
-      );
-      bee(
-        m,
-        at
-          .move(-0.42, 0.22, 0.52 - d)
-          .turn(2.6)
-          .scale(0.6),
-        -w,
-      );
-      bee(
-        m,
-        at
-          .move(0.42, 0.26, 0.98 + d)
-          .turn(0.5)
-          .scale(0.55),
-        w,
-      );
       break;
-    }
     case 'blackbird':
       stump(m, at);
       bird(
@@ -439,10 +379,10 @@ export function addSource(m: Mesh, at: At, sound: string, a: Around, t: number):
       cricket(m, at.move(-0.04, 0, 0.03).turn(side).scale(1.15));
       break;
     case 'chime':
-      chime(m, at, t);
+      chime(m, at);
       break;
     case 'bell':
-      bell(m, at, t);
+      bellStand(m, at);
       break;
     case 'voice-ja-f':
       reader(m, at, rgb('#4a342a'), rgb('#b8604f'), true);
@@ -454,6 +394,97 @@ export function addSource(m: Mesh, at: At, sound: string, a: Around, t: number):
       reader(m, at, rgb('#a87c48'), rgb('#6f8250'), false);
   }
 }
+
+/** 動く部品の、その時間の置き方。形の原点を (x, y, z) に置き、turn だけ回し、上へ行くほど lean の割合で横へ傾け、上下に stretch 倍する */
+export interface Pose {
+  x: number;
+  y: number;
+  z: number;
+  scale: number;
+  turn: number;
+  lean: number;
+  stretch: number;
+}
+/** 動く部品。形は 1 度だけ作り、置き方だけを時間 t [s] で変える */
+export interface Part {
+  key: string;
+  make: (m: Mesh, at: At) => void;
+  pose: (t: number) => Partial<Pose>;
+}
+const wing = (m: Mesh, at: At): void => {
+  m.ball(at.tipY(-0.35), 0.2, 0, 0, 0.21, 0.1, 0.012, rgb('#d9e6ea'), 0.15, 10, 4);
+};
+/** ミツバチ 1 匹。体と 2 枚の羽 */
+const beeAt = (x: number, y: number, z: number, bob: number, turn: number, scale: number, flap: number): Part[] => {
+  const up = (t: number): number => z + bob * 0.05 * Math.sin(t * 3),
+    c = Math.cos(turn) * scale,
+    s = Math.sin(turn) * scale;
+  return [
+    { key: 'bee', make: bee, pose: (t) => ({ x, y, z: up(t), turn, scale }) },
+    ...[-1, 1].map(
+      (q): Part => ({
+        key: 'wing',
+        make: wing,
+        pose: (t) => ({
+          x: x + 0.02 * c - q * 0.06 * s,
+          y: y + 0.02 * s + q * 0.06 * c,
+          z: up(t) + 0.13 * scale,
+          turn: turn + q * (1.15 + flap * 0.25 * Math.sin(t * 40)),
+          scale,
+        }),
+      }),
+    ),
+  ];
+};
+const PARTS: Record<string, readonly Part[]> = {
+  fire: FLAMES.map(([x, y, r, h, c], k) => ({
+    key: `flame${k}`,
+    make: (m, at) => m.post(at, 0, 0, r * 0.96, 0, h, rgb(c), 0.004, 10, rgb(c), 1),
+    pose: (t) => ({
+      x,
+      y,
+      z: 0.2 + r * 0.72,
+      lean: 0.05 * Math.sin(t * 7 + k),
+      stretch: 1 + 0.12 * Math.sin(t * 9 + k * 2.1),
+    }),
+  })),
+  /* 管は向かい合う 2 本ずつ、吊るす所を中心に振れる */
+  chime: [0, 1, 2].map((k) => ({
+    key: `pipe${k}`,
+    make: (m, at) => {
+      for (const i of [k, k + 3]) {
+        const a = (i / 6) * TAU + 0.26,
+          x = 0.18 * Math.cos(a),
+          y = 0.18 * Math.sin(a);
+        m.rod(at, [x, y, 0.055 * i - 0.66], [x, y, 0], 0.034, rgb('#b8bfc2'), 0.034, 8);
+      }
+    },
+    pose: (t) => ({ z: 1.02, lean: -0.055 * Math.sin(t * 3 + k) }),
+  })),
+  bell: [{ key: 'bell', make: bell, pose: (t) => ({ z: 1.12, lean: 0.03 * Math.sin(t * 2.2) }) }],
+  /* 雨粒は 3 粒ずつ落とす */
+  rain: [0, 1, 2].map((k) => ({
+    key: `drops${k}`,
+    make: (m, at) => {
+      for (const i of [k, k + 3, k + 6]) {
+        const x = -0.3 + (i % 5) * 0.15 + (i > 4 ? 0.07 : 0),
+          y = i > 4 ? -0.12 : 0.1;
+        m.rod(at, [x, y, 0], [x + 0.02, y, 0.14], 0.014, rgb('#6f9fc0'), 0.01, 5);
+      }
+    },
+    pose: (t) => ({ z: 0.12 + ((((k * 0.37 - t * 1.3) % 1) + 1) % 1) * 0.72 }),
+  })),
+  waves: [{ key: 'ripple', make: waves, pose: (t) => ({ z: 0.05, stretch: 1 + 0.06 * Math.sin(t * 2) }) }],
+  leaves: [{ key: 'leaves', make: leaves, pose: (t) => ({ lean: 0.04 * Math.sin(t * 1.7) }) }],
+  bees: [
+    ...beeAt(0, 0, 0.78, 1, -0.5, 1.12, 1),
+    ...beeAt(-0.42, 0.22, 0.52, -1, 2.6, 0.6, -1),
+    ...beeAt(0.42, 0.26, 0.98, 1, 0.5, 0.55, 1),
+  ],
+};
+/** 音源の立体の、動く部品 */
+export const partsOf = (sound: string, a: Around): readonly Part[] =>
+  sound === 'waves' && a.sea ? [] : (PARTS[sound] ?? []);
 
 /** 斜め上から見た聞き手の高さ（音源と同じ単位） */
 export const LISTENER_H = 1.32;
@@ -476,10 +507,9 @@ export function addListener(m: Mesh, at: At, le: RGB, ri: RGB): void {
 
 /** 水の上の聞き手と音源を乗せる平らな石の高さ */
 export const ROCK_H = 0.14;
-/** 平らな石。k は大きさ（0〜1） */
-export function addRock(m: Mesh, at0: At, k: number): void {
-  if (k < 0.02) return;
-  const at = at0.scale(k);
-  m.post(at.turn(0.3), 0, 0, 0.72, 0, ROCK_H * 0.55, STONE2, 0.7, 9);
-  m.post(at.turn(0.3), 0, 0, 0.7, ROCK_H * 0.55, ROCK_H, tone(STONE, 0.92), 0.58, 9, tone(STONE, 1.05));
+/** 平らな石 */
+export function addRock(m: Mesh, at0: At): void {
+  const at = at0.turn(0.3);
+  m.post(at, 0, 0, 0.72, 0, ROCK_H * 0.55, STONE2, 0.7, 9);
+  m.post(at, 0, 0, 0.7, ROCK_H * 0.55, ROCK_H, tone(STONE, 0.92), 0.58, 9, tone(STONE, 1.05));
 }

@@ -9,10 +9,20 @@ import { ContextLostError } from '@lib/gfx/gl-program';
 import { cssVars } from '@lib/ui/theme';
 import { Camera } from './camera';
 import type { Hit } from './fig';
-import { type Around, addListener, addRock, addSource, LISTENER_H, ROCK_H, tallOf } from './figures';
+import {
+  type Around,
+  addListener,
+  addRock,
+  addSource,
+  LISTENER_H,
+  type Part,
+  partsOf,
+  ROCK_H,
+  tallOf,
+} from './figures';
 import { At, FLOATS, Mesh, type RGB, rgb } from './mesh';
 import { type Listener, type Obstacle, type Place, type Placed, type PlaceId, paths, TAU } from './model';
-import { type Layer, PLANT_FLOATS, SceneGL } from './scene-gl';
+import { type Figure, type Frame, type Layer, PLANT_FLOATS, SceneGL } from './scene-gl';
 import { hasGround, hasSea, plantSizes, shoresOf, streamsOf, wetAt } from './scenery';
 import { addAlley, addBush, addObstacle, addRoom, addTree, PLANTS, wallH } from './setting';
 
@@ -89,6 +99,12 @@ export class SolidView {
   /** 層ごとの、前に作ったときの条件 */
   private readonly keys: Partial<Record<Layer, string>> = {};
   private grown: { full: number; k: number }[] = [];
+  /** 描いた図の値と、影の高さ・地面の模様の条件。動きだけを進めるときに使う */
+  private last: { f: Frame; tall: number; base: string } | null = null;
+  /** 図にある動く部品と、付いている音源の足元の位置 */
+  private movers: { part: Part; fig: Figure; x: number; y: number; z: number }[] = [];
+  /** 名前の幅 [px] */
+  private readonly widths = new Map<string, number>();
   /** 動きの時間 [s]。鳴らしている間だけ進める */
   time = 0;
 
@@ -301,21 +317,36 @@ export class SolidView {
     this.grown = place.trees ? plantSizes(PLANTS, place, cam, { srcs, lis, obs, head: 0.4 * S }) : [];
     this.plant(place);
     /* 音源と聞き手。水の上では石に乗せる */
-    const m = new Mesh(),
-      put = (x: number, y: number, wade: boolean): At => {
-        const at = new At().move(x, y).scale(S),
-          k = wade ? wetAt(streams, shores, x, y, unit) : 0;
-        addRock(m, at, k);
-        return at.move(0, 0, ROCK_H * k);
-      };
-    for (const s of srcs) addSource(m, put(s.x, s.y, !AFLOAT.has(s.sound)), s.sound, this.around, this.time);
-    addListener(
-      m,
-      put(lis.x, lis.y, true).turn(-lis.yaw),
-      rgb(this.css('--ch2').trim()),
-      rgb(this.css('--ch1').trim()),
-    );
-    this.gl.load('move', new Float32Array(m.data));
+    const figures: Figure[] = [],
+      put = (key: string, x: number, y: number, z: number, scale = S, turn = 0): Figure => {
+        const fig = { key, x, y, z, scale, turn, lean: 0, stretch: 1 };
+        figures.push(fig);
+        return fig;
+      },
+      /** 石を置き、その上の高さを返す */
+      rock = (x: number, y: number): number => {
+        const k = wetAt(streams, shores, x, y, unit);
+        if (k > 0.02) put('rock', x, y, 0, S * k);
+        return ROCK_H * k * S;
+      },
+      { water, sea } = this.around;
+    this.shape('rock', addRock);
+    this.movers = [];
+    for (const { sound, x, y } of srcs) {
+      const key = `${sound}${water ? ' water' : ''}${sea ? ' sea' : ''}`,
+        z = AFLOAT.has(sound) ? 0 : rock(x, y);
+      this.shape(key, (m, at) => addSource(m, at, sound, this.around));
+      put(key, x, y, z);
+      for (const part of partsOf(sound, this.around)) {
+        this.shape(`${part.key}~`, part.make);
+        this.movers.push({ part, fig: put(`${part.key}~`, x, y, z), x, y, z });
+      }
+    }
+    const ears = [this.css('--ch2').trim(), this.css('--ch1').trim()],
+      head = `head${ears.join('')}`;
+    this.shape(head, (m, at) => addListener(m, at, rgb(ears[0]), rgb(ears[1])));
+    put(head, lis.x, lis.y, rock(lis.x, lis.y), S, -lis.yaw);
+    this.move();
 
     const lamps = srcs
       .filter((s) => s.sound === 'fire')
@@ -326,8 +357,7 @@ export class SolidView {
           col: [1.5 * k, 0.72 * k, 0.28 * k] as RGB,
         };
       });
-    this.gl.draw(
-      {
+    const f: Frame = {
         view: cam.mat,
         area: cam.area(),
         bias: S * 0.02,
@@ -345,15 +375,50 @@ export class SolidView {
         shores,
         grow: this.grown.map((g) => g.k),
         rains:
-          this.around.water || place.walls === 'sides'
+          water || place.walls === 'sides'
             ? srcs.filter((s) => s.sound === 'rain').map((s) => [s.x, s.y, unit * 16] as const)
             : [],
         fan: [lis.x, lis.y, lis.yaw, Math.max(112 / cam.k, 1.6)],
+        figures,
       },
       /* 影を落とす物のうち、一番高い物の高さ */
-      Math.max(place.walls === 'sides' ? 7 : this.room ? Math.max(wall, 2.7) : 0, 110 / cam.k, ...obs.map((o) => o.h)),
-    );
+      tall = Math.max(
+        place.walls === 'sides' ? 7 : this.room ? Math.max(wall, 2.7) : 0,
+        110 / cam.k,
+        ...obs.map((o) => o.h),
+      );
+    this.last = { f, tall, base: [place.id, place.w, place.d, this.w, this.h, this.dark].join() };
+    this.gl.draw(f, tall, this.last.base, true);
     this.overlay(place, srcs, lis, sel, playing, obs, selObs);
+  }
+
+  /** 動きだけを進めて描く。配置は前に描いたときのまま */
+  tick(): void {
+    if (!this.last) return;
+    this.move();
+    this.last.f.time = this.time;
+    this.gl.draw(this.last.f, this.last.tall, this.last.base, false);
+  }
+  /** 動く部品を今の時間の置き方にする */
+  private move(): void {
+    const { S, time } = this;
+    for (const { part, fig, x, y, z } of this.movers) {
+      const p = part.pose(time);
+      fig.x = x + (p.x ?? 0) * S;
+      fig.y = y + (p.y ?? 0) * S;
+      fig.z = z + (p.z ?? 0) * S;
+      fig.scale = (p.scale ?? 1) * S;
+      fig.turn = p.turn ?? 0;
+      fig.lean = p.lean ?? 0;
+      fig.stretch = p.stretch ?? 1;
+    }
+  }
+  /** まだなければ形を作る */
+  private shape(key: string, make: (m: Mesh, at: At) => void): void {
+    if (this.gl.has(key)) return;
+    const m = new Mesh();
+    make(m, new At());
+    this.gl.load(key, new Float32Array(m.data));
   }
 
   private overlay(
@@ -480,8 +545,13 @@ export class SolidView {
       used: [number, number, number, number][] = [];
     const add = (t: string, spots: readonly (readonly [number, number])[], weight: string): void => {
       const font = `${weight} ${FONT}`;
-      ctx.font = font;
-      const half = ctx.measureText(t).width / 2 + 4,
+      let width = this.widths.get(font + t);
+      if (width === undefined) {
+        ctx.font = font;
+        width = ctx.measureText(t).width;
+        this.widths.set(font + t, width);
+      }
+      const half = width / 2 + 4,
         all = spots.map(([x, y]): [number, number] => [
           Math.max(half, Math.min(this.w - half, x)),
           Math.max(9, Math.min(this.h - 9, y)),
