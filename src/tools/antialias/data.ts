@@ -62,6 +62,43 @@ export const HISTORY: Record<Method, { y: string; w: string; got: string; weak: 
   },
 };
 
+/**
+ * 場面。手法の差の出方が違う 3 つの種類に分ける。
+ * 各種類の先頭の id は、場面が種類ごとに 1 つだった版で保存した値と同じにしてある（保存した値が残っていれば、同じ種類の先頭の場面になる）
+ */
+export type SceneKey = 'hill' | 'tulips' | 'map' | 'topo' | 'metal' | 'workshop' | 'ball';
+export interface SceneDef {
+  id: SceneKey;
+  name: string;
+  /** 映像の代替テキスト */
+  alt: string;
+}
+export const KINDS: readonly { name: string; scenes: readonly SceneDef[] }[] = [
+  {
+    name: '細い線と縁',
+    scenes: [
+      { id: 'hill', name: '夕日の庭先', alt: '夕日に照らされた家と柵、奥の畑に立つ風車' },
+      { id: 'tulips', name: '朝の花畑', alt: '花畑と水路のそばに立つれんがの風車' },
+    ],
+  },
+  {
+    name: '文字と線',
+    scenes: [
+      { id: 'map', name: '街の空撮', alt: '真上から見下ろし、ゆっくり回る街と地名の文字' },
+      { id: 'topo', name: '登山地図', alt: '机に広げ、ゆっくり回る登山地図と方位磁針' },
+    ],
+  },
+  {
+    name: '光る金属',
+    scenes: [
+      { id: 'metal', name: '朝の台所', alt: '灯りの揺れる台所に並ぶ、やかんと銅の鍋とボウル' },
+      { id: 'workshop', name: '作業台', alt: '灯りの揺れる鋼の作業台に並ぶ、歯車とボルトとばね' },
+      { id: 'ball', name: '球と波板', alt: '灯りが映る波板の床と金属の球' },
+    ],
+  },
+];
+export const SCENE_LIST: readonly SceneDef[] = KINDS.flatMap((k) => k.scenes);
+
 /** 工程で映像に重ねるもの */
 export type Overlay = 'none' | 'loupe' | 'luma' | 'edge' | 'weight' | 'raw';
 /** 工程。[名前, ボタンの補足, 図の上の説明, 重ね]。N は標本点の数に置き換える */

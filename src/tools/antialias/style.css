@@ -45,6 +45,12 @@
 #aa[data-mode="one"] .aa-sh{display:none}
 .aa-set[hidden]{display:none}
 .a-set .aa-sets+.ptab{margin-top:6px}
+/* 絵の用意で画面が止まる前に出すので、輪を遅らせない */
+#aa-busy{animation:none}
+/* 場面: 種類ごとに 1 段。左に種類の名前、右に場面のチップ */
+.aa-kind{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:8px;align-items:center;font-size:13px}
+.aa-kind>span{color:var(--ink-2)}
+.aa-kind+.aa-kind{margin-top:4px}
 
 /* 年表: 選んでいる手法の行に地の色 */
 #aa-hist tr.sel td,#aa-hist tr.sel th{background:var(--inset)}

@@ -9,8 +9,7 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$, setText } from '@lib/ui/dom';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { RM } from '@lib/ui/motion';
-import { COST_NOTE, cost, label, METHODS, type Method, steps, usesN } from './data';
-import type { SceneKey } from './scenes';
+import { COST_NOTE, cost, label, METHODS, type Method, SCENE_LIST, type SceneKey, steps, usesN } from './data';
 import { AAView } from './view';
 
 initToolPage();
@@ -29,13 +28,7 @@ const page = $('#aa'),
   outShs = $('#o-shs'),
   outMem = $('#o-mem');
 
-const SCENE_LABEL: Record<SceneKey, string> = {
-  hill: '夕方の丘の景色',
-  map: 'ゆっくり回る地図',
-  metal: '波板の床と金属の球',
-};
-
-const V = new AAView(cv, $<HTMLCanvasElement>('#aa-lp'), () => RM.matches);
+const V = new AAView(cv, $<HTMLCanvasElement>('#aa-lp'), $('#aa-busy'), () => RM.matches);
 let step = 0;
 
 const two = () => V.s.mode === 'cmp';
@@ -134,7 +127,7 @@ const nC = new Choice($('#p-n'), (v) => {
 const scC = new Choice<SceneKey>($('#p-sc'), (v) => setScene(v));
 function setScene(v: SceneKey): void {
   V.set({ scene: v });
-  cv.setAttribute('aria-label', SCENE_LABEL[v]);
+  cv.setAttribute('aria-label', (SCENE_LIST.find((s) => s.id === v) ?? SCENE_LIST[0]).alt);
 }
 const pxC = new Choice($('#p-px'), (v) => V.set({ px: Number(v) }));
 const mvC = new Choice<'1' | '0'>($('#p-mv'), (v) => V.set({ moving: v === '1' }));
