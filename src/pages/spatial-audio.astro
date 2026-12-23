@@ -6,6 +6,7 @@ import LedToggle from '@components/LedToggle.astro';
 import More from '@components/More.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/spatial-audio/style.css';
 import SoundCredits from '@components/SoundCredits.astro';
@@ -21,8 +22,9 @@ import Theory from '../tools/spatial-audio/Theory.astro';
   <div class="tgrid sa-grid" id="sa">
     <div class="sa-main">
       <Panel hid="hd-fig" title="聞き手と音源" fixed>
-        <Fragment slot="aux"><span class="aux sa-hp"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 9a5 5 0 0 1 10 0v4h-2.5V9.5H13M3 9v4h2.5V9.5H3"/></svg>ヘッドホン</span><LedToggle id="sa-play" label="再生" /></Fragment>
+        <Fragment slot="aux"><Seg id="p-look" label="図の表し方" choices={[['solid', '立体'], ['flat', '平面']]} value="solid" /><span class="aux sa-hp"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 9a5 5 0 0 1 10 0v4h-2.5V9.5H13M3 9v4h2.5V9.5H3"/></svg>ヘッドホン</span><LedToggle id="sa-play" label="再生" /></Fragment>
         <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
+        <p class="msg er snd-msg" id="sa-look-msg" role="alert" hidden></p>
         <div class="sa-scenes" id="sa-scenes" role="group" aria-label="場面" data-nosave>
           <span class="sa-sch">場面</span>
           {SCENES.map((s) => <button type="button" class="chip" data-v={s.id} aria-pressed="false">{s.name}</button>)}
@@ -31,7 +33,7 @@ import Theory from '../tools/spatial-audio/Theory.astro';
           <span id="sa-st"></span>
           <span class="stag right">ドラッグ: 音源・頭（移動）・外の輪（向き）</span>
         </div>
-        <div class="scope sa-scr"><canvas class="sa-cv" id="sa-cv" tabindex="0" role="img" aria-label="上から見た場所。音源と聞き手の頭。矢印キーで聞き手が向きを変えて歩く"></canvas></div>
+        <div class="scope sa-scr"><canvas class="sa-cv" id="sa-cv" tabindex="0" role="img" aria-label="音源と聞き手のいる場所を見下ろした図。矢印キーで聞き手が向きを変えて歩く"></canvas></div>
         <div class="sa-tp">
           <button type="button" class="btn" data-turn="-30">◀ 左へ 30°</button>
           <button type="button" class="btn" data-turn="30">右へ 30° ▶</button>

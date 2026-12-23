@@ -15,6 +15,11 @@
 .sa-sb{justify-content:space-between;font-family:var(--sans)}
 .sa-scr{padding:0;overflow:hidden}
 .sa-cv{display:block;width:100%;height:520px;background:var(--screen);touch-action:none;outline:none}
+.sa-scr{position:relative}
+/* 立体の図。名前や印を描く .sa-cv の下に敷く */
+.sa-gl{position:absolute;inset:0;width:100%;height:100%}
+.sa-gl[hidden]{display:none}
+.sa-cv.sa-over{position:relative;background:none}
 .sa-cv:focus-visible{outline:2px solid var(--ink-3);outline-offset:-2px}
 .sa-tp{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:10px}
 

@@ -92,7 +92,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   solar: 'dk ea lt ma o sun ve',
   'solar-eclipse': 'fbar fut hb hc hc2 old sgh sinfo slab slabs smap tile tiles vis',
   sort: 'a-alg au nf rg',
-  'spatial-audio': 'ah-l ah-r dl le ln pr ri sh src wl',
+  'spatial-audio': 'ah-l ah-r le pr ri',
   spectrum: 'a-fft a-sg a-sp cbar cv-sg hold sg-only st1 st2',
   spi: 'mi mo sp-box sp-dest sp-dot sp-fm sp-fs sp-fw sp-hB sp-hO sp-hZ sp-lm sp-ls sp-on',
   'state-machine': 'ahg ahp go ha hah hit hring hs ht hw2 nc ncl se ss ssc ssn ssr tmr',
