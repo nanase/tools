@@ -36,7 +36,7 @@ describe('色の対応（IEC 60062:2016）', () => {
   it('色見本の背景: 金・銀はグラデーション', () => {
     expect(cssOf('r')).toBe('#ff0000');
     expect(cssOf('gd')).toContain('linear-gradient');
-    expect(COLORS.gd.fill).toBe('url(#lu-g)');
+    expect(COLORS.gd.fill).toBe('#d9a63c');
   });
 });
 

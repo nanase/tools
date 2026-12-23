@@ -1,6 +1,6 @@
 /**
  * 抵抗器のカラーコード（IEC 60062:2016）: 色と数字・乗数・許容差・温度係数の対応、値の符号化。
- * DOM に依存しない。表示色は受動素子の組み合わせのページの回路図の部品と共通
+ * DOM に依存しない。表示色は受動素子の組み合わせのページの部品と共通
  */
 
 export type ColorKey = 'k' | 'br' | 'r' | 'o' | 'y' | 'g' | 'b' | 'v' | 'gy' | 'w' | 'gd' | 'sv' | 'pk' | 'no';
@@ -8,7 +8,7 @@ export type ColorKey = 'k' | 'br' | 'r' | 'o' | 'y' | 'g' | 'b' | 'v' | 'gy' | '
 export interface BandColor {
   /** 名前 */
   n: string;
-  /** SVG の fill（金・銀は BAND_GRADIENTS の参照）。帯なしは null */
+  /** SVG の fill（金・銀は面の中ほどの色）。帯なしは null */
   fill: string | null;
   /** CSS の背景（金・銀のグラデーション）。省略時は fill */
   css?: string;
@@ -36,14 +36,14 @@ export const COLORS: Readonly<Record<ColorKey, BandColor>> = {
   w: { n: '白', fill: '#ffffff', d: 9, m: 9 },
   gd: {
     n: '金',
-    fill: 'url(#lu-g)',
+    fill: '#d9a63c',
     css: 'linear-gradient(0deg,#cc9a34,#f5ebd6 66%,#cc9a34)',
     m: -1,
     t: 5,
   },
   sv: {
     n: '銀',
-    fill: 'url(#lu-s)',
+    fill: '#c0c6cb',
     css: 'linear-gradient(0deg,#cccecc,#f5f5f5 66%,#cccecc)',
     m: -2,
     t: 10,
@@ -97,12 +97,3 @@ export function encode(v: number, nd: number): { d: number[]; m: number } | null
 /** 数字と乗数から値に戻す */
 export const decode = (d: readonly number[], m: number): number =>
   Number((d.reduce((a, x) => a * 10 + x, 0) * 10 ** m).toPrecision(12));
-
-/** SVG の defs の中身: 金・銀の帯のグラデーション（lu-g・lu-s）と本体の陰影（bdsh） */
-export const BAND_GRADIENTS =
-  '<linearGradient id="lu-g" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#cc9a34"/><stop offset=".66" stop-color="#f5ebd6"/><stop offset="1" stop-color="#cc9a34"/></linearGradient>' +
-  '<linearGradient id="lu-s" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#cccecc"/><stop offset=".66" stop-color="#f5f5f5"/><stop offset="1" stop-color="#cccecc"/></linearGradient>' +
-  '<linearGradient id="bdsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>';
-
-/** 抵抗器の本体の色（肌色） */
-export const RESISTOR_BODY = '#fbddc9';

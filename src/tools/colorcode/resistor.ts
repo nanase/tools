@@ -1,8 +1,9 @@
 /** 基板に差し込んだ抵抗器を斜め上から見た立体。輪郭線を引かず、面ごとに明るさを変えて塗る（DOM に依存しない） */
+import { f1, type Pt } from '@lib/gfx/iso';
+import { boneOf, solid } from '@lib/gfx/turned';
 import { COLORS } from '@lib/num/colorcode';
 import { AXIS, boardSvg, FX, P, solder } from './board';
 import { type Code, keyOf, rolesOf } from './model';
-import { boneOf, f1, type Pt, solid } from './solid';
 
 /** 本体の半分の長さ・両端の半径・リード線の半径・軸の高さ・色の線の幅 */
 const H = 72,

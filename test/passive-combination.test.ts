@@ -1,8 +1,22 @@
 import { describe, expect, it } from 'vitest';
+import type { Pt } from '../src/lib/gfx/iso';
+import { COLORS } from '../src/lib/num/colorcode';
 import { eList } from '../src/lib/num/eseries';
-import { circuitSvg } from '../src/tools/passive-combination/circuit';
-import { bands, cand, codeOf, errTxt, expr, flat, GOLD, SILVER, usable } from '../src/tools/passive-combination/model';
-import { numDef } from '../src/tools/passive-combination/params';
+import { BOX_H, BOX_W, circuitSvg } from '../src/tools/passive-combination/circuit';
+import { kindOf, type Plan, planOf } from '../src/tools/passive-combination/layout';
+import {
+  bands,
+  cand,
+  codeOf,
+  errTxt,
+  expr,
+  flat,
+  GOLD,
+  nval,
+  SILVER,
+  usable,
+} from '../src/tools/passive-combination/model';
+import { numDef, type Ty } from '../src/tools/passive-combination/params';
 import { createSearch, type Found, type Tree } from '../src/tools/passive-combination/search';
 
 const P = (a: number, b: number) => (a * b) / (a + b);
@@ -154,21 +168,128 @@ describe('カラーコード', () => {
   });
 });
 
-describe('回路図', () => {
-  it('素子の数だけ値のラベルを描き、両端に端子を置く', () => {
-    const c = cand({ v: 1234, t: ['S', 1200, ['P', 22, 22]] }, 'R', 1234);
-    const s = circuitSvg(c, 'R');
-    expect(s.match(/class="s-v"/g)).toHaveLength(3);
-    expect(s.match(/class="s-o"/g)).toHaveLength(2);
-    expect(s).toContain('カラーコード: 1.2 kΩ 茶赤赤金、22 Ω 赤赤黒金');
-    /* 並列の両端に接続点 */
-    expect(s.match(/class="s-j"/g)).toHaveLength(2);
+describe('部品の種類', () => {
+  it('境の値で形が変わる。境の値は大きい側に入る', () => {
+    const at = (ty: Ty, vs: number[]) => vs.map((v) => kindOf(v, ty));
+    expect(at('R', [0.091, 0.1])).toEqual(['cement', 'res']);
+    expect(at('C', [9.1e-9, 1e-8, 9.1e-7, 1e-6, 0.091, 0.1])).toEqual(['disc', 'film', 'film', 'can', 'can', 'coin']);
+    expect(at('L', [9.1e-8, 1e-7, 0.091, 0.1])).toEqual(['air', 'choke', 'choke', 'toroid']);
   });
-  it('コンデンサは極板で描き、カラーコードを出さない（逆数の和は直列）', () => {
+  it('E 系列の表から作った境の値も、計算の誤差で小さい側へずれない', () => {
+    for (const [ty, b] of [
+      ['R', 0.1],
+      ['C', 1e-8],
+      ['C', 1e-6],
+      ['C', 0.1],
+      ['L', 1e-7],
+      ['L', 0.1],
+    ] as const)
+      for (const v of eList(12, b * 0.99, b * 1.01)) expect(kindOf(v, ty)).toBe(kindOf(b * 1.1, ty));
+  });
+  it('1 Ω・1 µH 未満で色の並びに表せない値は、色の線のない部品にする', () => {
+    expect([0.12, 0.121, 1.21].map((v) => kindOf(v, 'R'))).toEqual(['res', 'cement', 'res']);
+    expect([1.2e-7, 1.21e-7, 1.21e-6].map((v) => kindOf(v, 'L'))).toEqual(['choke', 'air', 'choke']);
+  });
+});
+
+describe('回路の配置', () => {
+  /** 配線だけをたどって節に分け、両端の間の合成値を節点の電位から求める */
+  const solve = (p: Plan, g: (v: number) => number): number => {
+    const segs = p.wires,
+      net = segs.map((_, i) => i),
+      root = (i: number): number => (net[i] === i ? i : root(net[i])),
+      on = (q: Pt, [a, b]: Pt[]) =>
+        q[0] >= Math.min(a[0], b[0]) - 1e-6 &&
+        q[0] <= Math.max(a[0], b[0]) + 1e-6 &&
+        q[1] >= Math.min(a[1], b[1]) - 1e-6 &&
+        q[1] <= Math.max(a[1], b[1]) + 1e-6;
+    segs.forEach((s, i) => {
+      segs.forEach((t, j) => {
+        if (i !== j && s.some((q) => on(q, t))) net[root(i)] = root(j);
+      });
+    });
+    const at = (q: Pt) => {
+        const i = segs.findIndex((s) => on(q, s));
+        expect(i).toBeGreaterThanOrEqual(0);
+        return root(i);
+      },
+      ids = [...new Set(segs.map((_, i) => root(i)))],
+      n = ids.length,
+      A = ids.map(() => Array.from({ length: n + 1 }, () => 0));
+    for (const it of p.items) {
+      const a = ids.indexOf(at([it.x - it.pad, it.y])),
+        b = ids.indexOf(at([it.x + it.pad, it.y]));
+      expect(a).not.toBe(b);
+      const y = g(it.v);
+      A[a][a] += y;
+      A[b][b] += y;
+      A[a][b] -= y;
+      A[b][a] -= y;
+    }
+    const s = ids.indexOf(at([0, p.y])),
+      e = ids.indexOf(at([p.w, p.y]));
+    A[s][n] = 1;
+    A[e] = A[e].map((_, i) => (i === e ? 1 : 0));
+    for (let i = 0; i < n; i++) {
+      const k = A.findIndex((r, j) => j >= i && Math.abs(r[i]) === Math.max(...A.slice(i).map((q) => Math.abs(q[i]))));
+      [A[i], A[k]] = [A[k], A[i]];
+      for (let j = 0; j < n; j++)
+        if (j !== i) {
+          const f = A[j][i] / A[i][i];
+          A[j] = A[j].map((v, c) => v - f * A[i][c]);
+        }
+    }
+    return A[s][n] / A[s][s];
+  };
+  /** 1〜n 本の、直列・並列の入れ子の形をすべて作る */
+  const shapes = (vs: number[]): Tree[] => {
+    if (vs.length === 1) return [vs[0]];
+    const r: Tree[] = [];
+    for (let k = 1; k < vs.length; k++)
+      for (const a of shapes(vs.slice(0, k)))
+        for (const b of shapes(vs.slice(k))) r.push(['S', a, b] as const, ['P', a, b] as const);
+    return r;
+  };
+  it('2〜5 本のすべてのつなぎ方で、足が配線につながり、配線をたどった合成値が候補の値に合う', () => {
+    for (const [ty, vs, g] of [
+      ['R', [2, 3, 5, 7, 11], (v: number) => 1 / v],
+      ['C', [2, 3, 5, 7, 11].map((v) => v * 1e-7), (v: number) => v * 1e7],
+      ['L', [2, 3, 5, 7, 11].map((v) => v * 1e-2), (v: number) => 1 / v],
+    ] as const)
+      for (const n of [2, 3, 4, 5])
+        for (const t of shapes(vs.slice(0, n))) {
+          const c = cand({ v: 1, t }, ty, 1),
+            z = solve(planOf(c, ty), g),
+            want = nval(c.tr);
+          expect(z / (ty === 'C' ? 1 / (want * 1e7) : want)).toBeCloseTo(1, 6);
+        }
+  });
+});
+
+describe('回路の図', () => {
+  it('部品の数だけ値と本体を描き、色の並びを説明に添える', () => {
+    const s = circuitSvg(cand({ v: 1234, t: ['S', 1200, ['P', 22, 22]] }, 'R', 1234), 'R');
+    expect(s.match(/class="s-v"/g)).toHaveLength(3);
+    expect(s).toContain('カラーコード: 1.2 kΩ 茶赤赤金、22 Ω 赤赤黒金');
+    for (const k of ['br', 'r', 'k'] as const) expect(s).toContain(`fill="${COLORS[k].fill}"`);
+  });
+  it('コンデンサにはカラーコードを出さない（逆数の和は直列）', () => {
     const s = circuitSvg(cand({ v: 2e-6, t: ['P', 1e-6, 1e-6] }, 'C', 2e-6), 'C');
-    expect(s).toContain('class="s-pl"');
     expect(s).not.toContain('カラーコード');
     expect(s).toContain('1μ + 1μ');
+  });
+  it('色の線のない部品は、説明でも色の並びを出さない', () => {
+    const s = circuitSvg(cand({ v: 0.3, t: ['S', 0.2, 0.0047] }, 'L', 0.3), 'L');
+    expect(s).toContain('カラーコード: 200 mH なし、4.7 mH 黄紫赤銀');
+  });
+  it('枠の縦横比は本数・つなぎ方によらず同じ', () => {
+    for (const t of [
+      ['S', 100, 220],
+      ['P', ['P', 1, 2], ['P', ['P', 3, 4], 5]],
+    ] as Tree[]) {
+      const [, w, h] = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(circuitSvg(cand({ v: 1, t }, 'R', 1), 'R')) ?? [];
+      expect(Number(w) / Number(h)).toBeCloseTo(BOX_W / BOX_H, 2);
+    }
   });
 });
 

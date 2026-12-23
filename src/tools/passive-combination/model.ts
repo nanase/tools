@@ -86,7 +86,7 @@ export function errTxt(e: number): string {
 }
 
 /* ---------- カラーコード ---------- */
-/** [名前, 色]。色は SVG の fill（金・銀はグラデーションの参照） */
+/** [名前, 色]。色は SVG の fill */
 export type Band = readonly [string, string];
 const band = (k: ColorKey): Band => [COLORS[k].n, COLORS[k].fill ?? 'none'];
 const CC: readonly Band[] = DIGIT_KEYS.map(band);
