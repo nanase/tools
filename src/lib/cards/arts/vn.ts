@@ -1,3 +1,4 @@
+// このファイルは f 字孔の輪郭を使うため CC BY-SA 3.0 で、MIT ライセンスを適用しない（src/tools/violin/SOURCES.md）
 import { crPts, FHOLE, OUTLINE, STR_NUT, STR_TAIL, STR_U } from '@lib/cards/shared/violin-shapes';
 import { P, pl, r1, TAU } from '../draw';
 

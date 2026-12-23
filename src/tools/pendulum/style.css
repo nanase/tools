@@ -36,20 +36,60 @@
 .pfw{border:1px solid var(--line);border-radius:var(--r);background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0 / .12);overflow:hidden}
 .pfig{display:block;width:100%;height:auto;max-height:62vh;overflow-anchor:none;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .pfig:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
-.pf-grid{fill:none;stroke:var(--grid);stroke-width:1}
-.pf-rail{fill:var(--ink-3)}
-.pf-stop{fill:var(--ink-2)}
-.pf-tgt{stroke:var(--ink-3);stroke-width:2}
-.pf-cart{fill:var(--inset);stroke:var(--ink);stroke-width:1.6px;vector-effect:non-scaling-stroke}
-.pf-wh{fill:var(--ink-2)}
-.pf-rod{fill:none;stroke:var(--ink);stroke-width:5px;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.pf-cog{fill:var(--screen);stroke:var(--ink);stroke-width:1.2;fill-rule:evenodd}
-.pf-cog{paint-order:stroke}
-.pf-piv{fill:var(--surface);stroke:var(--ink);stroke-width:1.6}
-/* 駆動の力（波形の CH1 と同じ色） */
-.pf-f{fill:var(--ch1);stroke:var(--ch1);stroke-width:3;stroke-linejoin:round}
-.pf-ft{fill:var(--ch1);font:600 12px var(--mono)}
-.pf-push{fill:none;stroke:var(--ink-2);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+/* 動く部品は毎コマ作り直す。押し始めた要素が離すまでに消えると click が起きないので、押す対象をいつも svg にする */
+.pfig>*{pointer-events:none}
+/* 図の色。面ごとに上（t）・手前（f）・右（r）の 3 段で塗る */
+.pfw{
+  --pf-wall:#c3cbcc;--pf-gr:rgb(255 255 255/.42);--pf-top:#c9ab7c;--pf-lip:#a98a5c;--pf-und:#5f676c;--pf-drw:#7d868b;--pf-gp:#697277;--pf-sd:#737c81;--pf-sh:#4a3a22;--pf-sho:.3;
+  --pf-st:#e6eaec;--pf-sf:#a9b3ba;--pf-sr:#69747d;
+  --pf-dt:#5a656f;--pf-df:#38424b;--pf-dr:#242c33;
+  --pf-bt:#6d8fb0;--pf-bf:#41698f;--pf-br:#2b4a69;
+  --pf-lt:#e3bf6c;--pf-lf:#c1963f;--pf-lr:#8f6b28;
+  --pf-rt:#ff9b78;--pf-rf:#d9502f;--pf-rr:#93301a;
+  --pf-wt:#f2f0ea;--pf-wf:#dedbd2;--pf-wr:#9d9a90;
+}
+@media (--dark){.pfw{
+  --pf-wall:#2f383d;--pf-gr:rgb(255 255 255/.075);--pf-top:#806a4a;--pf-lip:#5e4c33;--pf-und:#1b2024;--pf-drw:#30373d;--pf-gp:#23292e;--pf-sd:#272e33;--pf-sh:#0b0805;--pf-sho:.44;
+  --pf-st:#c3cbd1;--pf-sf:#87929a;--pf-sr:#4b555d;
+  --pf-dt:#454f58;--pf-df:#262e35;--pf-dr:#161b20;
+  --pf-bt:#5c7ea0;--pf-bf:#365a7d;--pf-br:#213a54;
+  --pf-lt:#c9a657;--pf-lf:#a07a30;--pf-lr:#6d501c;
+  --pf-rt:#ffa587;--pf-rf:#dd5a39;--pf-rr:#8f321d;
+  --pf-wt:#d8d6cf;--pf-wf:#bab7ae;--pf-wr:#77746b;
+}}
+.pf-grid{stroke:var(--pf-gr);stroke-width:1.2}
+.pf-tgt{fill:#d9480f}
+.pf-wall{fill:var(--pf-wall)}
+.pf-top{fill:var(--pf-top)}
+.pf-lip{fill:var(--pf-lip)}
+.pf-under{fill:var(--pf-und)}
+.pf-drw{fill:var(--pf-drw)}
+.pf-gap{fill:var(--pf-gp)}
+.pf-side{fill:var(--pf-sd)}
+.pf-tick{fill:none;stroke:#2a2116;stroke-width:1.4}
+.pf-steel-t{fill:var(--pf-st)}.pf-steel-f{fill:var(--pf-sf)}.pf-steel-r{fill:var(--pf-sr)}
+.pf-dark-t{fill:var(--pf-dt)}.pf-dark-f{fill:var(--pf-df)}.pf-dark-r{fill:var(--pf-dr)}
+.pf-body-t{fill:var(--pf-bt)}.pf-body-f{fill:var(--pf-bf)}.pf-body-r{fill:var(--pf-br)}
+:is(.pf-load-t,.pf-brass-t){fill:var(--pf-lt)}:is(.pf-load-f,.pf-brass-f){fill:var(--pf-lf)}:is(.pf-load-r,.pf-brass-r){fill:var(--pf-lr)}
+.pf-rod-t{fill:var(--pf-rt)}.pf-rod-f{fill:var(--pf-rf)}.pf-rod-r{fill:var(--pf-rr)}
+.pf-white-t{fill:var(--pf-wt)}.pf-white-f{fill:var(--pf-wf)}.pf-white-r{fill:var(--pf-wr)}
+.pf-rub-t{fill:#4a4f53}.pf-rub-f{fill:#2c3033}.pf-rub-r{fill:#1b1e20}
+.pf-led-f,.pf-led-r{fill:#5fd08a}
+.pf-hole{fill:var(--pf-bf)}
+.pf-sh{fill:var(--pf-sh);opacity:var(--pf-sho)}
+.pf-cable{fill:none;stroke:#20262b;stroke-width:3;stroke-linecap:round}
+.pf-c0-f{fill:#f6f4ec}
+.pf-c0-r,.pf-c1{fill:#1a1f23}
+/* 角度の目盛りと鉛直の線、棒の先の針 */
+.pf-vert{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:9 4 2 4;opacity:.75}
+.pf-deg{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round}
+.pf-ndl{fill:none;stroke:var(--pf-rf);stroke-width:2.6;stroke-linecap:round}
+/* 駆動の力（波形の CH1 と同じ色）。数値は木の台の上でも読めるよう、画面の色で縁取る */
+.pf-f{fill:var(--ch1);stroke:var(--ch1);stroke-width:3.5;stroke-linejoin:round}
+.pf-ft{fill:var(--ch1);font:600 15px var(--mono);stroke:var(--screen);stroke-width:4;stroke-linejoin:round;paint-order:stroke}
+.pf-push{fill:var(--ink);stroke:var(--ink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+/* スマホでは図が縮むので、数値と矢印を太くする */
+@media (--max-559){.pf-ft{font-size:25px}.pf-f{stroke-width:5}.pf-deg{stroke-width:2.4}}
 
 /* 押すボタン */
 .pushbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
