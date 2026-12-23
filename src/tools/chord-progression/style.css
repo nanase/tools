@@ -6,6 +6,10 @@
 :root{--cp-t:#0a6e8a;--cp-s:#3d7f2a;--cp-d:#c0450f;--cp-lv:#9a6c00;--cp-cand:#8b3fc9;--cp-sel:#2a64b0;--cp-note:#2a64b0;--cp-map:#f3f5f0}
 @media (--dark){:root{--cp-t:#52c4dd;--cp-s:#86cf6a;--cp-d:#ff8a4c;--cp-lv:#f2c230;--cp-cand:#c08cff;--cp-sel:#80acee;--cp-note:#80acee;--cp-map:#101417}}
 
+/* 緊張の図の木と金具（rail-art.ts） */
+:root{--cp-w-front:#a8713a;--cp-w-back:#c9a883;--cp-w-brace:#bb8850;--cp-w-tie:#7d5530;--cp-w-steel:#6d747b;--cp-w-wheel:#2b2f33;--cp-s-hi:#fff;--cp-s-mid:#c9ccc8;--cp-s-lo:#8d918e;--cp-s-case:#aeb4b2;--cp-s-lit:#eab52c}
+@media (--dark){:root{--cp-w-front:#b98350;--cp-w-back:#4d3826;--cp-w-brace:#805a37;--cp-w-tie:#6b4a2d;--cp-w-steel:#b9c0c7;--cp-w-wheel:#0d0f11;--cp-s-hi:#262b2e;--cp-s-mid:#111416;--cp-s-lo:#000;--cp-s-case:#4a5257;--cp-s-lit:#f2c230}}
+
 .cp-fT{--fn:var(--cp-t)}.cp-fS{--fn:var(--cp-s)}.cp-fD{--fn:var(--cp-d)}
 
 /* ===== 地図 ===== */
