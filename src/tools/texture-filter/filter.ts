@@ -33,19 +33,18 @@ export function mipChain(L0: Uint8ClampedArray, size = TS, alpha = false): Uint8
     for (let y = 0; y < s; y++)
       for (let x = 0; x < s; x++) {
         const i = (y * 2 * ps + x * 2) * 4,
-          js = [i, i + 4, i + ps * 4, i + ps * 4 + 4],
-          o = (y * s + x) * 4;
-        let a = 0;
-        for (const j of js) a += p[j + 3];
-        for (let c = 0; c < 3; c++) {
-          let v = 0,
-            w = 0;
-          for (const j of js) {
-            v += p[j + c];
-            w += p[j + c] * p[j + 3];
-          }
-          q[o + c] = alpha && a ? w / a : v / 4;
-        }
+          j = i + ps * 4,
+          o = (y * s + x) * 4,
+          w0 = p[i + 3],
+          w1 = p[i + 7],
+          w2 = p[j + 3],
+          w3 = p[j + 7],
+          a = w0 + w1 + w2 + w3;
+        for (let c = 0; c < 3; c++)
+          q[o + c] =
+            alpha && a
+              ? (p[i + c] * w0 + p[i + 4 + c] * w1 + p[j + c] * w2 + p[j + 4 + c] * w3) / a
+              : (p[i + c] + p[i + 4 + c] + p[j + c] + p[j + 4 + c]) / 4;
         q[o + 3] = a / 4;
       }
     levels.push(q);

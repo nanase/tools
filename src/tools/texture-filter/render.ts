@@ -1,10 +1,14 @@
-/** 映像の描画（WebGL2）。道路を画面いっぱいに描き、その上に木を遠い順に重ねる */
+/**
+ * 映像の描画（WebGL2）。空と地面を画面いっぱいに描き、道ばたの物を遠い順に重ねる。
+ * コースごとのテクスチャ・面の並び・シェーダは、選ばれたときに作り、替わったら消す
+ */
 import { getGL2 } from '@lib/gfx/gl';
-import { programReady, startProgram } from '@lib/gfx/gl-program';
-import { CAM, LANE_X, ROAD_L, ROAD_W, treesAhead } from './drive';
+import { discardProgram, programReady, startProgram } from '@lib/gfx/gl-program';
+import { type Course, lengthOf, type Paint } from './course/course';
+import { Mesh, STRIDE } from './course/mesh';
+import { CAM, LANE_X } from './drive';
 import type { Filter } from './filter';
-import { GROUND, TREE_FRAG, TREE_VERT, VERT } from './shader';
-import { roadLevels, TREE_PX, treeLevels } from './textures';
+import { groundFrag, PROP_VERT, propFrag, SKY_VERT } from './shader';
 
 /** 1 回の描画の設定。split は GL の画素座標の x（それより右を B で描く） */
 export interface DriveState {
@@ -23,129 +27,263 @@ export interface DriveState {
 }
 
 type Prog = { p: WebGLProgram; u: Map<string, WebGLUniformLocation | null> };
-const UNI = ['tex', 'maxL', 'wrap', 'res', 'split', 'fA', 'fB', 'tint', 'hi'];
+/** 面の並び。z は奥の端で、大きい順 */
+interface Batch {
+  vao: WebGLVertexArrayObject;
+  buf: WebGLBuffer;
+  z: number[];
+}
+/** 1 つのコースの、GPU に置いた物 */
+interface Scene {
+  c: Course;
+  len: number;
+  /** 地面・道ばたの物のプログラム */
+  progs: Prog[];
+  /** 路面・地面・道ばたの物のテクスチャ */
+  tex: WebGLTexture[];
+  /** 木も入れた並びと、木を除いた並び。半透明の縁の奥が抜けないよう、木と物を分けずに遠い順に描く */
+  batches: Batch[];
+  /** 出だしの区間の路面の、段の絵の組 */
+  road: readonly Uint8ClampedArray[];
+}
 
 const vec = (f: Filter): [number, number, number] => [f.b, f.m, f.a];
+/** 奥の端がこれより遠い面は描かない余り [m]。長い面が急に現れないように */
+const OVER = 160;
+/** 絵を続けて作る時間の目安 [ms]。超えたら画面の描き直しに譲る */
+const SLICE = 8;
+const pause = () => new Promise<void>((r) => setTimeout(r));
 
 export class DriveView {
   private readonly gl: WebGL2RenderingContext;
-  private readonly vao: WebGLVertexArrayObject;
-  private ground: Prog | null = null;
-  private tree: Prog | null = null;
-  private roadTex: WebGLTexture;
-  private treeTex: WebGLTexture[];
-  /** 道路の段の数 */
-  readonly roadLevels: Uint8ClampedArray[];
-  /** シェーダの用意ができたら解決する。WebGL2 がなければ断る */
-  readonly ready: Promise<void>;
+  private readonly sky: WebGLVertexArrayObject;
+  private scene: Scene | null = null;
+  /** load の通し番号。あとから呼ばれた load があれば、前の準備をやめる */
+  private turn = 0;
 
   constructor(readonly canvas: HTMLCanvasElement) {
     const gl = getGL2(canvas, { antialias: false, alpha: false });
     this.gl = gl;
-    const pg = startProgram(gl, VERT, GROUND, 'a'),
-      pt = startProgram(gl, TREE_VERT, TREE_FRAG, 'a');
-    const b = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, b);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    this.vao = gl.createVertexArray();
-    gl.bindVertexArray(this.vao);
+    this.sky = gl.createVertexArray();
+    gl.bindVertexArray(this.sky);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    this.roadLevels = roadLevels();
-    this.roadTex = this.upload(this.roadLevels, 256, gl.CLAMP_TO_EDGE, gl.REPEAT);
-    this.treeTex = ([0, 1] as const).map((k) =>
-      this.upload(treeLevels(k), TREE_PX, gl.CLAMP_TO_EDGE, gl.CLAMP_TO_EDGE),
-    );
-    const uni = (p: WebGLProgram, names: string[]): Prog => ({
-      p,
-      u: new Map(names.map((n) => [n, gl.getUniformLocation(p, n)])),
-    });
-    this.ready = Promise.all([programReady(gl, pg), programReady(gl, pt)]).then(() => {
-      this.ground = uni(pg, [...UNI, 'pitch', 'camY', 'th', 'roadW', 'roadL', 'z', 'curv', 'laneX', 'head']);
-      this.tree = uni(pt, [...UNI, 'rect']);
+  }
+
+  /** いまのコースの、出だしの区間の路面の段の絵の組 */
+  get roadLevels(): readonly Uint8ClampedArray[] {
+    return this.scene?.road ?? [];
+  }
+
+  /**
+   * コースを用意して替える。用意ができるまでは前のコースを描き続ける。替えたら true、途中で別のコースが選ばれたら false。
+   * シェーダが使えないときは断る
+   */
+  async load(c: Course): Promise<boolean> {
+    const my = ++this.turn;
+    /* 用意の途中で元のコースに戻したら、そのまま走り続ける */
+    if (this.scene?.c === c) return false;
+    const gl = this.gl,
+      s: Scene = { c, len: lengthOf(c), progs: [], tex: [], batches: [], road: [] };
+    const started = [
+      startProgram(gl, SKY_VERT, groundFrag(c.look), 'a'),
+      startProgram(gl, PROP_VERT, propFrag(c.look), 'a'),
+    ];
+    /* 失敗は下でまとめて受ける。絵を作る間に断られても、受け手のない失敗にしない */
+    const linked = Promise.allSettled(started.map((p) => programReady(gl, p)));
+    try {
+      let t0 = performance.now();
+      for (const layers of [c.roads, c.fields, c.props]) {
+        let t: WebGLTexture | null = null;
+        for (let k = 0; k < layers.length; k++) {
+          const L = layers[k]();
+          if (!s.road.length) s.road = L;
+          if (!t) {
+            t = this.newTexture(L, layers);
+            /* 路面の左右の端の外は、地面の絵が受け持つ */
+            if (layers === c.roads) gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            s.tex.push(t);
+          }
+          this.upload(t, L, k);
+          if (performance.now() - t0 < SLICE) continue;
+          await pause();
+          if (my !== this.turn) return false;
+          t0 = performance.now();
+        }
+      }
+      const res = await linked;
+      const bad = res.find((r) => r.status === 'rejected');
+      if (bad) throw bad.reason;
+      if (my !== this.turn) return false;
+      const m = new Mesh(),
+        trees = new Mesh();
+      c.build(m, trees);
+      s.batches = [m.with(trees), m].map((q) => this.batch(q, started[1]));
+      s.progs = started.map((p) => ({ p, u: new Map() }));
+      const old = this.scene;
+      this.scene = s;
+      if (old) this.free(old);
+      return true;
+    } finally {
+      if (this.scene !== s) {
+        this.free(s);
+        void linked.then((res) => {
+          res.forEach((r, i) => {
+            /* 失敗したプログラムは programReady が消している */
+            if (r.status === 'fulfilled') discardProgram(gl, started[i]);
+          });
+        });
+      }
+    }
+  }
+
+  /** GPU に置いた物を消す（プログラムは、替え終えたコースだけが持つ） */
+  private free(s: Scene): void {
+    const gl = this.gl;
+    for (const t of s.tex) gl.deleteTexture(t);
+    for (const b of s.batches) {
+      gl.deleteVertexArray(b.vao);
+      gl.deleteBuffer(b.buf);
+    }
+    for (const g of s.progs) discardProgram(gl, g.p);
+  }
+
+  private newTexture(L: readonly Uint8ClampedArray[], layers: readonly Paint[]): WebGLTexture {
+    const gl = this.gl,
+      t = gl.createTexture(),
+      n = Math.sqrt(L[0].length / 4);
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, t);
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, L.length, gl.RGBA8, n, n, layers.length);
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    return t;
+  }
+  /** 層 k にミップマップの組を置く */
+  private upload(t: WebGLTexture, L: readonly Uint8ClampedArray[], k: number): void {
+    const gl = this.gl,
+      n = Math.sqrt(L[0].length / 4);
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, t);
+    L.forEach((d, l) => {
+      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, l, 0, 0, k, n >> l, n >> l, 1, gl.RGBA, gl.UNSIGNED_BYTE, d);
     });
   }
 
-  private upload(levels: readonly Uint8ClampedArray[], size: number, ws: number, wt: number): WebGLTexture {
+  private batch(m: Mesh, p: WebGLProgram): Batch {
     const gl = this.gl,
-      t = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    levels.forEach((d, l) => {
-      gl.texImage2D(gl.TEXTURE_2D, l, gl.RGBA8, size >> l, size >> l, 0, gl.RGBA, gl.UNSIGNED_BYTE, d);
-    });
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, levels.length - 1);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, ws);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wt);
-    return t;
+      { data, z } = m.build(),
+      vao = gl.createVertexArray(),
+      buf = gl.createBuffer();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    for (const [name, n, off] of [
+      ['a', 3, 0],
+      ['t', 2, 3],
+      ['k', 2, 5],
+    ] as const) {
+      const i = gl.getAttribLocation(p, name);
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, n, gl.FLOAT, false, STRIDE * 4, off * 4);
+    }
+    return { vao, buf, z };
+  }
+
+  private u(g: Prog, name: string): WebGLUniformLocation | null {
+    let l = g.u.get(name);
+    if (l === undefined) {
+      l = this.gl.getUniformLocation(g.p, name);
+      g.u.set(name, l);
+    }
+    return l;
   }
 
   /** 2 つのプログラムに共通の uniform */
-  private common(pr: Prog, s: DriveState, tex: WebGLTexture, maxL: number, wrap: number): void {
+  private common(g: Prog, s: DriveState, z: number, c: Course): void {
     const gl = this.gl,
-      u = (n: string) => pr.u.get(n) ?? null;
-    gl.useProgram(pr.p);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.uniform1i(u('tex'), 0);
-    gl.uniform1i(u('maxL'), maxL);
-    gl.uniform1i(u('wrap'), wrap);
+      u = (n: string) => this.u(g, n);
+    gl.useProgram(g.p);
     gl.uniform2f(u('res'), this.canvas.width, this.canvas.height);
     gl.uniform1f(u('split'), s.split ?? 1e6);
     gl.uniform3i(u('fA'), ...vec(s.A));
     gl.uniform3i(u('fB'), ...vec(s.B ?? s.A));
     gl.uniform1i(u('tint'), s.tint ? 1 : 0);
     gl.uniform1i(u('hi'), s.hi ?? -1);
-  }
-
-  draw(s: DriveState): void {
-    const gl = this.gl,
-      g = this.ground,
-      tr = this.tree,
-      W = this.canvas.width,
-      H = this.canvas.height;
-    if (!g || !tr) return;
-    gl.viewport(0, 0, W, H);
-    gl.bindVertexArray(this.vao);
-    const pitch = (s.pitch * Math.PI) / 180;
-    this.common(g, s, this.roadTex, this.roadLevels.length - 1, 1);
-    const u = (n: string) => g.u.get(n) ?? null;
-    gl.uniform1f(u('pitch'), pitch);
+    gl.uniform1f(u('pitch'), (s.pitch * Math.PI) / 180);
     gl.uniform1f(u('camY'), CAM.y);
     gl.uniform1f(u('th'), CAM.th);
-    gl.uniform1f(u('roadW'), ROAD_W);
-    gl.uniform1f(u('roadL'), ROAD_L);
-    gl.uniform1f(u('z'), s.z);
+    gl.uniform1f(u('z'), z);
     gl.uniform1f(u('curv'), s.curv);
     gl.uniform1f(u('laneX'), LANE_X);
     gl.uniform1f(u('head'), s.head);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    if (!s.trees) return;
-    /* 木: 根元と梢を画面へ写し、絵は正方形のまま立てる */
-    const sp = Math.sin(pitch),
-      cp = Math.cos(pitch),
-      asp = W / H;
-    const ndc = (x: number, y: number, d: number): [number, number] => {
-      const Y = y - CAM.y,
-        zc = -Y * sp + d * cp,
-        yc = Y * cp + d * sp;
-      return [x / (zc * CAM.th * asp), yc / (zc * CAM.th)];
-    };
-    let cur = -1;
-    for (const t of treesAhead(s.z, s.curv)) {
-      const b = ndc(t.x, 0, t.d),
-        top = ndc(t.x, t.h, t.d),
-        hh = top[1] - b[1],
-        hw = (hh * H) / W;
-      if (hh * H < 1 || Math.abs(b[0]) > 1 + hw) continue;
-      if (cur !== t.k) {
-        this.common(tr, s, this.treeTex[t.k], 6, 2);
-        cur = t.k;
-      }
-      gl.uniform4f(tr.u.get('rect') ?? null, b[0] - hw / 2, b[1], b[0] + hw / 2, top[1]);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.uniform2f(u('far'), ...c.haze);
+  }
+
+  draw(s: DriveState): void {
+    const sc = this.scene;
+    if (!sc) return;
+    const gl = this.gl,
+      { c, len } = sc,
+      [ground, prop] = sc.progs,
+      z = s.z % len,
+      bind = (unit: number, t: WebGLTexture) => {
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D_ARRAY, t);
+      };
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.ALWAYS);
+    gl.disable(gl.BLEND);
+    this.common(ground, s, z, c);
+    bind(1, sc.tex[1]);
+    bind(0, sc.tex[0]);
+    gl.uniform1i(this.u(ground, 'roads'), 0);
+    gl.uniform1i(this.u(ground, 'fields'), 1);
+    /* 前方の 4 区間 */
+    const S = c.sections;
+    let i = 0,
+      end = S[0].len;
+    while (end <= z) end += S[++i].len;
+    const ends: number[] = [],
+      sl: number[] = [],
+      sr: number[] = [],
+      road: number[] = [];
+    for (let k = 0; k < 4; k++) {
+      const q = S[(i + k) % S.length];
+      if (k) end += q.len;
+      ends.push(end - z);
+      sl.push(...q.l);
+      sr.push(...q.r);
+      road.push(q.road, q.dim ?? 1);
     }
+    gl.uniform4fv(this.u(ground, 'ends'), ends);
+    gl.uniform3fv(this.u(ground, 'sl'), sl);
+    gl.uniform3fv(this.u(ground, 'sr'), sr);
+    gl.uniform2fv(this.u(ground, 'road'), road);
+    gl.bindVertexArray(this.sky);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    /* 道ばたの物。1 周の継ぎ目をまたぐときは、次の周のぶんを先に描く */
+    this.common(prop, s, z, c);
+    bind(0, sc.tex[2]);
+    gl.uniform1i(this.u(prop, 'props'), 0);
+    gl.uniform1f(this.u(prop, 'reach'), c.reach);
+    gl.uniform1f(this.u(prop, 'lap'), s.z - z);
+    gl.depthFunc(gl.LEQUAL);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    const b = sc.batches[s.trees ? 0 : 1];
+    gl.bindVertexArray(b.vao);
+    for (const zoff of [len, 0]) {
+      /* z は大きい順 */
+      const from = b.z.findIndex((q) => q + zoff < z + c.reach + OVER);
+      if (from < 0) continue;
+      let to = b.z.findIndex((q) => q + zoff < z);
+      if (to < 0) to = b.z.length;
+      if (to <= from) continue;
+      gl.uniform1f(this.u(prop, 'zoff'), zoff);
+      gl.drawArrays(gl.TRIANGLES, from * 6, (to - from) * 6);
+    }
+    gl.disable(gl.BLEND);
   }
 }

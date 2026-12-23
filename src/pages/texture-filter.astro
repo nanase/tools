@@ -10,6 +10,7 @@ import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import '../styles/how.css';
 import '../tools/texture-filter/style.css';
+import { COURSE_NAMES, courseAlt } from '../tools/texture-filter/course/names';
 import { PITCH, VOL } from '../tools/texture-filter/params';
 import { STEPS } from '../tools/texture-filter/steps';
 import Theory from '../tools/texture-filter/Theory.astro';
@@ -41,7 +42,7 @@ const longest = STEPS.reduce((a, s) => (s[2].length > a.length ? s[2] : a), '');
       <div class="tf-stage" id="tf-stage">
         <p class="tf-cap hh" id="tf-cap" data-ph={longest}>{STEPS[0][2]}</p>
         <div class="tf-view" id="tf-view">
-          <canvas id="tf-cv" tabindex="0" role="img" aria-label="左車線を走る道路の映像。↑ でアクセル、↓ でブレーキ"></canvas>
+          <canvas id="tf-cv" tabindex="0" role="img" aria-label={courseAlt(COURSE_NAMES[0][0])}></canvas>
           <span class="tf-tag" id="tf-tl" hidden></span><span class="tf-tag r" id="tf-tr" hidden></span>
           <span class="tf-spd" aria-live="off"><b class="hw" id="tf-spd" data-ph="000">0</b><small>km/h</small></span>
           <button type="button" class="tf-pedal" id="tf-brk" aria-pressed="false" title="ブレーキ（↓）">ブレーキ<small>↓</small></button>
@@ -74,8 +75,9 @@ const longest = STEPS.reduce((a, s) => (s[2].length > a.length ? s[2] : a), '');
         ))}
       </div>
       <div class="ptab">
+        <ChoiceRow k="course" name="コース" sub="走る道。替えると出だしから走る" layout="chips" value={COURSE_NAMES[0][0]} choices={COURSE_NAMES.map(([v, name]) => [v, name])} />
         <ChoiceRow k="px" name="画素の大きさ" sub="映像の 1 画素の幅。大きいほど遠くのちらつきが手前に来る" value="3" choices={PX} />
-        <ChoiceRow k="tree" name="木" sub="道の両側に立てる木。木の絵にも同じフィルタを使う" value="1" choices={[['1', 'あり'], ['0', 'なし']]} />
+        <ChoiceRow k="tree" name="木" sub="道ばたに立てる木。木の絵にも同じフィルタを使う" value="1" choices={[['1', 'あり'], ['0', 'なし']]} />
         <ParamRow d={PITCH} />
       </div>
     </Panel>
