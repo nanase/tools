@@ -218,6 +218,10 @@ export function prep(cv: HTMLCanvasElement): { ctx: CanvasRenderingContext2D; W:
   ctx.clearRect(0, 0, W, H);
   return { ctx, W, H };
 }
+/** 図の周りの余白 [px] */
+const PAD = 4;
+/** 余白を除いて、図を描く大きさがあるか。隠れている間の大きさは 0 で、そのまま描くと縮尺が負になる */
+export const drawable = (cv: HTMLCanvasElement): boolean => Math.min(cv.clientWidth, cv.clientHeight) > 2 * PAD;
 export interface Fit {
   ctx: CanvasRenderingContext2D;
   W: number;
@@ -229,10 +233,10 @@ export interface Fit {
   hit: AddHit;
 }
 /** 世界座標の箱 [x0, y0, x1, y1] をキャンバスの中央に置く（kx は横の伸ばし） */
-export function fitBox(cv: HTMLCanvasElement, box: [number, number, number, number], pad = 6, kx = 1): Fit {
+export function fitBox(cv: HTMLCanvasElement, box: [number, number, number, number], kx = 1): Fit {
   const { ctx, W, H } = prep(cv);
   const [x0, y0, x1, y1] = box,
-    s = Math.min((W - 2 * pad) / ((x1 - x0) * kx), (H - 2 * pad) / (y1 - y0)),
+    s = Math.min((W - 2 * PAD) / ((x1 - x0) * kx), (H - 2 * PAD) / (y1 - y0)),
     sx = s * kx;
   const ox = (W - sx * (x1 - x0)) / 2 - sx * x0,
     oy = (H - s * (y1 - y0)) / 2 - s * y0;

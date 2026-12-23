@@ -393,8 +393,8 @@ initFullscreen({
 });
 let seen = true,
   told = 0;
-new IntersectionObserver(([e]) => {
-  seen = e.isIntersecting;
+new IntersectionObserver((es) => {
+  seen = es[es.length - 1].isIntersecting;
 }).observe($('#nt-stage'));
 frameLoop(
   (dt, now) => {

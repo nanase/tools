@@ -190,8 +190,8 @@ function size(): void {
 }
 new ResizeObserver(() => frames.start()).observe(cv);
 
-new IntersectionObserver(([e]) => {
-  visible = e.isIntersecting;
+new IntersectionObserver((es) => {
+  visible = es[es.length - 1].isIntersecting;
   if (visible) frames.start();
 }).observe(cv);
 document.addEventListener('visibilitychange', () => frames.start());

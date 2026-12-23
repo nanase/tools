@@ -131,6 +131,11 @@ export function drawCut(c: Fit, f: Snap, prev: Snap | null, C: Colors, o: View, 
     by = Y(-72),
     bw = X(-118) - bx,
     bh = Y(54) - by;
+  /* 上に状態と値の 2 行、下に凡例の 1 行を取り、ドラムの上半分をその間に収める。文字が図に重ならないようにするため */
+  const top = 39,
+    foot = 20;
+  /* 横にしたスマートフォンの全画面など、図が低くてドラムの高さが 16 px も残らないときは出さない */
+  if (bh < top + foot + 16) return;
   ctx.setLineDash([3, 3]);
   ctx.strokeStyle = C.ink3;
   ctx.lineWidth = 1;
@@ -148,9 +153,6 @@ export function drawCut(c: Fit, f: Snap, prev: Snap | null, C: Colors, o: View, 
   ctx.stroke();
   /* 拡大図の下になる部品を隠す */
   hit('', '', (g) => g.rect(bx, by, bw, bh));
-  /* 上に状態と値の 2 行、下に凡例の 1 行を取り、ドラムの上半分をその間に収める。文字が図に重ならないようにするため */
-  const top = 39,
-    foot = 20;
   ctx.save();
   ctx.beginPath();
   ctx.rect(bx + 1, by + 1, bw - 2, bh - foot);

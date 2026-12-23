@@ -119,8 +119,8 @@ export class Renderer {
       },
       (e) => this.onFail?.(e),
     );
-    new IntersectionObserver(([e]) => {
-      this.visible = e.isIntersecting;
+    new IntersectionObserver((es) => {
+      this.visible = es[es.length - 1].isIntersecting;
       if (this.visible) this.kick();
     }).observe(canvas);
     document.addEventListener('visibilitychange', () => this.kick());

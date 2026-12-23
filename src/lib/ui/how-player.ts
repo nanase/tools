@@ -85,8 +85,8 @@ export class HowPlayer {
     });
     /* 枠を閉じたときと画面の外にあるときは止める */
     new IntersectionObserver(
-      ([e]) => {
-        this.seen = e.isIntersecting;
+      (es) => {
+        this.seen = es[es.length - 1].isIntersecting;
         o.onSeen?.();
       },
       o.threshold === undefined ? undefined : { threshold: o.threshold },

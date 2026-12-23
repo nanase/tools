@@ -434,8 +434,8 @@ frameLoop(
 ).start();
 
 /* 図が画面の外にある間は描かない。模型は進める */
-new IntersectionObserver(([e]) => {
-  shown = e.isIntersecting;
+new IntersectionObserver((es) => {
+  shown = es[es.length - 1].isIntersecting;
   dirty = true;
 }).observe(fig);
 const resized = new ResizeObserver(() => {

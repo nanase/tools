@@ -251,7 +251,7 @@ motionBtn.addEventListener('click', () => {
   else store('motion', on);
 });
 new IntersectionObserver((es) => {
-  inView = es.some((x) => x.isIntersecting);
+  inView = es[es.length - 1].isIntersecting;
   if (inView && moving) loop.resume();
 }).observe(bw);
 

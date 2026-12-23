@@ -338,8 +338,8 @@ onThemeChange(() => {
   view?.recolor();
   dirty = true;
 });
-new IntersectionObserver(([e]) => {
-  shown = e.isIntersecting;
+new IntersectionObserver((es) => {
+  shown = es[es.length - 1].isIntersecting;
   dirty = true;
 }).observe(fig);
 

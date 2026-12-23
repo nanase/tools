@@ -314,8 +314,8 @@ function loudest(): number {
 let outAt = -1,
   visible = true;
 /* 図が画面の外にある間は描かない。音・記録・計算結果は続ける */
-new IntersectionObserver(([e]) => {
-  visible = e.isIntersecting;
+new IntersectionObserver((es) => {
+  visible = es[es.length - 1].isIntersecting;
 }).observe($('#dop-night'));
 frameLoop(
   (dt) => {

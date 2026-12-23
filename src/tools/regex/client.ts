@@ -625,7 +625,7 @@ new ResizeObserver(() => {
   drawHow();
 }).observe(root);
 new IntersectionObserver((es) => {
-  howSeen = es.some((e) => e.isIntersecting);
+  howSeen = es[es.length - 1].isIntersecting;
   howRun();
 }).observe($('#rx-how'));
 /* 保存した値を戻したあと（マイクロタスク）に組み立てる */

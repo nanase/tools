@@ -92,8 +92,8 @@ export class AAView {
     this.ctx = cv.getContext('2d') as CanvasRenderingContext2D;
     this.octx = this.off.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
     new IntersectionObserver(
-      ([e]) => {
-        this.visible = e.isIntersecting;
+      (es) => {
+        this.visible = es[es.length - 1].isIntersecting;
       },
       { rootMargin: '100px' },
     ).observe(cv);
