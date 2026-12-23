@@ -16,6 +16,7 @@ import { store } from '@lib/ui/store';
 import { storedNumbers } from '@lib/ui/stored';
 import { distortion, dof, halfAngle, illum, type PupilTable, pupilTable, spot } from './analysis';
 import { LENSES, type LensId, lensOf, type Rx } from './lenses';
+import { mapDynamic, mapLabel } from './map';
 import { videoMessage } from './notice';
 import {
   aimChief,
@@ -35,11 +36,14 @@ import {
   traceRev,
 } from './optics';
 import { angR, FNUM, FOCUS, FSTOPS, INF, type Key, mT, PARAMS, sig } from './params';
-import { curveSvg, mapDynamic, mapLabel, sectionSvg, spotSvg } from './plot';
+import { PLAZA } from './plaza';
+import { curveSvg, sectionSvg, spotSvg } from './plot';
 import { type LensU, Renderer, type ViewU } from './render';
-import { angRadius, basis, bodyFrame, EYE, intersect, SKY, type V3 } from './scene';
+import { angRadius, basis, bodyFrame, EYE, SKY, type V3 } from './scene';
 import { SectionView } from './section-view';
 import { loadSky } from './sky-tex';
+import { cloud, FINE, QUICK, spotUrl } from './spot-art';
+import { intersect } from './world';
 
 /** 計算結果の値（末尾の 0 を残す）と単位 */
 const rv = (s: string, u: string) => `${s}<span class="u">${u}</span>`;
@@ -140,6 +144,7 @@ try {
   R.onFail = video.fail;
   R.onLensFail = video.lensFail;
   R.onLost = video.lost;
+  R.prepare(rx0.rows.length);
 } catch (e) {
   video.fail(e);
 }
@@ -362,20 +367,31 @@ function drawSection(): void {
   for (const e of document.querySelectorAll<HTMLElement>('.sec-s')) e.hidden = !many;
 }
 
+let abrTimer = 0;
+/** 収差の図。点像は粗い画像をすぐ出し、操作が止まったら細かい画像に替える */
 function drawAbr(): void {
+  clearTimeout(abrTimer);
   if (!st) return;
+  const s = st;
   if (av$.value === 'curve') {
-    const c = curveSvg(st);
+    const c = curveSvg(s);
     html('#abr', c.svg);
     $('#abr').setAttribute('aria-label', c.label);
     txt('#ab-sc', '');
-  } else {
-    const sp = [0, 0.7, 1].map((k) => spot(st as State, k * HALF_DIAG));
-    const p = spotSvg(sp, st.Nw);
-    html('#abr', p.svg);
-    $('#abr').setAttribute('aria-label', p.label);
-    txt('#ab-sc', `枠 ±${p.scale} µm・円はエアリー円盤`);
+    return;
   }
+  const sp = [0, 0.7, 1].map((k) => spot(s, k * HALF_DIAG));
+  const p = spotSvg(sp, s.Nw, (i, half) => spotUrl(cloud(s, sp[i].h, QUICK.rays), half, QUICK));
+  html('#abr', p.svg);
+  $('#abr').setAttribute('aria-label', p.label);
+  txt('#ab-sc', `枠 ±${p.scale} µm${p.airy ? '・円はエアリー円盤' : ''}`);
+  /* 細かい画像は時間がかかるので、1 枚ごとに間を空けて操作を受け付ける */
+  const im = document.querySelectorAll('#abr .mp-spot');
+  const fine = (i: number): void => {
+    im[i].setAttribute('href', spotUrl(cloud(s, sp[i].h, FINE.rays), p.scale, FINE));
+    if (i + 1 < im.length) abrTimer = window.setTimeout(fine, 30, i + 1);
+  };
+  abrTimer = window.setTimeout(fine, 250, 0);
 }
 
 /** レンズデータの出典と拡大の説明 */
@@ -572,7 +588,7 @@ function worldRay(s: State, x: number, y: number, pan: number, tilt: number): { 
 function depthAt(s: State, x: number, y: number): number {
   const v = G.values(),
     { o, d, f } = worldRay(s, x, y, v.pan, v.tilt);
-  const t = intersect(o, d);
+  const t = intersect(PLAZA, o, d);
   if (!Number.isFinite(t)) return Infinity;
   const p: V3 = [o[0] + d[0] * t, o[1] + d[1] * t - EYE, o[2] + d[2] * t];
   return (p[0] * f[0] + p[1] * f[1] + p[2] * f[2]) * 1000;
@@ -590,7 +606,7 @@ let retarget = false;
 function aim(s: State, pan: number, tilt: number): NonNullable<typeof anchor> {
   if (anchor && anchor.pan === pan && anchor.tilt === tilt && anchor.cmp === cmp$.value) return anchor;
   const r = worldRay(s, afPt[0], afPt[1], pan, tilt),
-    t = intersect(r.o, r.d);
+    t = intersect(PLAZA, r.o, r.d);
   anchor = {
     pan,
     tilt,

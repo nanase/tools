@@ -6,8 +6,10 @@
 import { createFullscreenTriangle, getGL2 } from '@lib/gfx/gl';
 import { ContextLostError, programReady, startProgram } from '@lib/gfx/gl-program';
 import { perfNow } from '@lib/num/clock';
-import { DISPLAY_FRAG, traceFrag, VERT } from './shader';
+import { PLAZA } from './plaza';
+import { DISPLAY_FRAG, LIT, traceFrag, VERT } from './shader';
 import { placeholder, type Raw, type Sky } from './sky-tex';
+import { worldData } from './world';
 
 /** 天体の地図の uniform の名前（テクスチャの 1〜5 番） */
 const SKY_TEX = ['uTexMoon', 'uTexJup', 'uTexSat', 'uTexRing', 'uTexMars'] as const;
@@ -46,7 +48,7 @@ interface Target {
 }
 
 /** 全解像度でためる本数の目標と、操作中に下げる解像度の倍率 */
-const GOAL = 1024,
+const GOAL = 2000,
   LOW = 0.5,
   IDLE_MS = 280;
 
@@ -71,6 +73,8 @@ export class Renderer {
   private samples = 0;
   private spp = 1;
   private scale = 1;
+  /** 画面が消えている（大きさが変わった直後）。最初の 1 枚をすぐ出す */
+  private blank = true;
   private lastChange = -1e9;
   private raf = 0;
   private lastT = 0;
@@ -104,6 +108,9 @@ export class Renderer {
     this.gl = gl;
     this.vao = createFullscreenTriangle(gl).vao;
     this.setSky(placeholder());
+    /* 場面の部品の数値（GLSL の World） */
+    gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, gl.createBuffer());
+    gl.bufferData(gl.UNIFORM_BUFFER, worldData(PLAZA), gl.STATIC_DRAW);
     this.program(
       DISPLAY_FRAG,
       ['uAcc', 'uSrc', 'uDst', 'uExp'],
@@ -125,6 +132,8 @@ export class Renderer {
     const p = startProgram(gl, VERT, frag, 'aPos');
     programReady(gl, p).then(
       () => {
+        const bi = gl.getUniformBlockIndex(p, 'World');
+        if (bi !== gl.INVALID_INDEX) gl.uniformBlockBinding(p, bi, 0);
         done({ p, u: new Map(names.map((n) => [n, gl.getUniformLocation(p, n)])) });
         this.kick();
       },
@@ -219,7 +228,7 @@ export class Renderer {
     const e = 2 ** ev;
     if (e === this.exposure) return;
     this.exposure = e;
-    if (this.samples > 0 && this.lens && this.vw) this.show();
+    if (this.samples > 0 && this.samples % LIT === 0 && this.lens && this.vw) this.show();
   }
 
   /** 描く大きさ（ためるテクスチャ）を合わせる */
@@ -244,6 +253,11 @@ export class Renderer {
     this.h = h;
   }
 
+  /** 面が ns 枚のレンズの追跡のシェーダの準備を始める。値がそろう前に呼ぶと、最初の表示が早くなる */
+  prepare(ns: number): void {
+    this.traceProg(ns);
+  }
+
   /** レンズ・向きを変える。やり直し、しばらくは解像度を下げて描く */
   set(lens: LensU, vw: ViewU): void {
     this.lens = lens;
@@ -256,6 +270,7 @@ export class Renderer {
   /** ためたものを捨てて描き直す（キャンバスの大きさが変わったときなど） */
   redraw(): void {
     this.samples = 0;
+    this.blank = true;
     this.kick();
   }
 
@@ -288,7 +303,7 @@ export class Renderer {
       this.scale = sc;
       this.samples = 0;
     }
-    const goal = busy ? 64 : GOAL;
+    const goal = busy ? 13 * LIT : GOAL;
     if (this.samples >= goal) {
       if (busy) this.raf = requestAnimationFrame(this.tick);
       return;
@@ -304,9 +319,17 @@ export class Renderer {
     const W = Math.max(1, Math.round(this.canvas.width * sc)),
       H = Math.max(1, Math.round(this.canvas.height * sc));
     this.alloc(W, H);
-    this.trace(Math.min(this.spp, goal - this.samples));
-    this.show();
-    this.onProgress?.(this.samples, W, H, this.samples >= goal && !busy);
+    /* 照明の光線は LIT 本に 1 回なので、LIT の倍数にそろったときだけ画面に出す。遅い GPU では何回かに分けて追跡する */
+    const rest = LIT - (this.samples % LIT);
+    let n = rest === LIT && this.spp >= LIT ? this.spp - (this.spp % LIT) : Math.min(this.spp, rest);
+    /* 操作中は変わるたびにやり直すので、1 回でそろえる */
+    if (this.samples === 0 && (busy || this.blank)) n = LIT;
+    this.trace(Math.min(n, goal - this.samples));
+    if (this.samples % LIT === 0) {
+      this.blank = false;
+      this.show();
+      this.onProgress?.(this.samples, W, H, this.samples >= goal && !busy);
+    }
     this.raf = requestAnimationFrame(this.tick);
   };
 

@@ -3,6 +3,7 @@ import { CATALOG, LC, LD, LF, model, nAt, SPECTRAL, sellmeier } from '../src/lib
 import { LightBuffer } from '../src/lib/optics/light-buffer';
 import { distortion, dof, halfAngle, illum, pupilTable, spot } from '../src/tools/lens/analysis';
 import { LENSES, lensOf } from '../src/tools/lens/lenses';
+import { mapDynamic, mapStatic } from '../src/tools/lens/map';
 import {
   build,
   cardinal,
@@ -19,21 +20,13 @@ import {
   thinLens,
   traceFwd,
 } from '../src/tools/lens/optics';
-import { curveSvg, mapDynamic, sectionSvg, spotSvg } from '../src/tools/lens/plot';
-import {
-  angRadius,
-  BOARDS,
-  basis,
-  bodyFrame,
-  EYE,
-  intersect,
-  mapUv,
-  SKY,
-  sceneGlsl,
-  spheroid,
-} from '../src/tools/lens/scene';
+import { PLAZA } from '../src/tools/lens/plaza';
+import { curveSvg, sectionSvg, spotSvg } from '../src/tools/lens/plot';
+import { angRadius, BOARDS, basis, bodyFrame, EYE, mapUv, SKY, sceneGlsl, spheroid } from '../src/tools/lens/scene';
 import { profile, SectionTracer } from '../src/tools/lens/section-light';
 import { traceFrag } from '../src/tools/lens/shader';
+import { cloud, FINE, QUICK, spotPixels } from '../src/tools/lens/spot-art';
+import { intersect, worldData } from '../src/tools/lens/world';
 
 const rel = (a: number, b: number) => Math.abs(a - b) / Math.abs(b);
 
@@ -274,12 +267,27 @@ describe('被写体', () => {
       const o: [number, number, number] = [0, EYE, 0],
         L = Math.hypot(b.c[0], b.c[1] - EYE, b.c[2]);
       const d: [number, number, number] = [b.c[0] / L, (b.c[1] - EYE) / L, b.c[2] / L];
-      const t = intersect(o, d);
+      const t = intersect(PLAZA, o, d);
       expect(t * d[2]).toBeCloseTo(Number(b.label), 6);
     }
   });
+  it('郵便ポストと奥の店までの距離は置いた位置のとおり', () => {
+    const to = (x: number, y: number, z: number) => {
+      const n = Math.hypot(x, y - EYE, z);
+      return intersect(PLAZA, [0, EYE, 0], [x / n, (y - EYE) / n, z / n]) * (z / n);
+    };
+    expect(to(-1.49, 1, 7)).toBeCloseTo(6.8, 1);
+    expect(to(-3, 5, 26)).toBeCloseTo(26, 6);
+    /* 広告塔の笠の下の面と、奥の家の屋根の端の壁。どちらも向こう側へ抜けない */
+    expect(to(1.37, 2.7, 12.4)).toBeCloseTo(12.4, 6);
+    expect(to(27, 5.2, 42.5)).toBeCloseTo(42.5, 6);
+    expect(to(27, 5.2, 43.8)).toBeCloseTo(43.8, 6);
+  });
+  it('部品の数値は GPU のブロックの下限（16 kB）に収まる', () => {
+    expect(worldData(PLAZA).byteLength).toBeLessThanOrEqual(16384);
+  });
   it('上を向けば空（無限遠）', () => {
-    expect(intersect([0, EYE, 0], [0, 1, 0])).toBe(Infinity);
+    expect(intersect(PLAZA, [0, EYE, 0], [0, 1, 0])).toBe(Infinity);
   });
   it('天体の見かけの直径は地球から見た値（月 31.1′・木星 50.1″・土星 20.6″・天王星 4.09″）', () => {
     const as = (id: string) => (2 * angRadius(SKY.find((b) => b.id === id) ?? SKY[0]) * 180 * 3600) / Math.PI;
@@ -297,7 +305,7 @@ describe('被写体', () => {
       expect(dot(c, e1)).toBeCloseTo(0, 12);
       expect(dot(c, e2)).toBeCloseTo(0, 12);
       expect(dot(e1, e2)).toBeCloseTo(0, 12);
-      expect(intersect([0, EYE, 0], c), b.id).toBe(Infinity);
+      expect(intersect(PLAZA, [0, EYE, 0], c), b.id).toBe(Infinity);
       /* 仰角の上限 30° と方位の範囲 ±60° で向けられる */
       expect(b.el).toBeLessThan(30);
       expect(Math.abs(b.az)).toBeLessThan(60);
@@ -335,6 +343,11 @@ describe('天体の地図', () => {
 });
 
 describe('図とシェーダ', () => {
+  it('見取り図のピントの面の前後は、向きの前後の距離で分ける', () => {
+    /* 15.5 m の面より手前の街灯は、斜め前（距離 16.3 m）の 1 本だけ */
+    const s = mapDynamic({ pan: 0, hfov: 25, fd: 15.5, near: 14, far: 17 });
+    expect(s.slice(s.indexOf('mp-fp')).split('url(#mp-lg)').length - 1).toBe(2);
+  });
   const st = focus(build(lensOf('tessar'), 50), 2000, 4.5, 6);
   it('SVG に数でない値が入らない', () => {
     const t = thinLens(50, 2000, 4.5);
@@ -346,10 +359,30 @@ describe('図とシェーダ', () => {
       spotSvg(
         [0, 0.7, 1].map((k) => spot(st, k * HALF_DIAG, 11)),
         st.Nw,
+        () => '',
       ).svg,
+      mapStatic(),
+      mapDynamic(),
       mapDynamic({ pan: 10, hfov: 20, fd: 2, near: 1.8, far: Infinity }),
     ])
       expect(s).not.toMatch(/NaN|Infinity|undefined/);
+  });
+  it('点像の画像は、中心で左右対称になり、粗い画像も同じ明るさの範囲に収まる', () => {
+    const L = cloud(st, 0, QUICK.rays),
+      half = 40;
+    const sum = (q: typeof FINE) => {
+      const px = spotPixels(q === FINE ? cloud(st, 0, FINE.rays) : L, half, q);
+      let a = 0;
+      for (let i = 0; i < px.length; i += 4) a += px[i] + px[i + 1] + px[i + 2];
+      return a / (q.n * q.n);
+    };
+    const px = spotPixels(L, half, QUICK),
+      n = QUICK.n;
+    for (let y = 40; y < 80; y += 5)
+      for (let x = 0; x < n / 2; x += 5)
+        expect(Math.abs(px[(y * n + x) * 4 + 1] - px[(y * n + n - 1 - x) * 4 + 1])).toBeLessThanOrEqual(1);
+    expect(sum(QUICK) / sum(FINE)).toBeGreaterThan(0.8);
+    expect(sum(QUICK) / sum(FINE)).toBeLessThan(1.25);
   });
   it('断面図は連続スペクトルの光で描き、拡大図に 7 本の輝線の印を付ける。d 線だけにもできる', () => {
     const t = thinLens(50, 2000, 4.5);

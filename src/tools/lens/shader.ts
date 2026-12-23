@@ -4,7 +4,9 @@
  * 被写体と交差させた放射輝度を足していく。前の回までの和に足して返し、表示のシェーダが平均を出す
  */
 import { SRGB_GLSL } from '@lib/gfx/glsl-color';
+import { PLAZA } from './plaza';
 import { sceneGlsl } from './scene';
+import { worldGlsl } from './world';
 
 /** 瞳の範囲の表の行数（analysis.ts の pupilTable と同じ） */
 export const NP = 24;
@@ -16,6 +18,9 @@ export const VERT = `#version 300 es
 in vec2 aPos;
 void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
 `;
+
+/** 照明の光線を足す間隔 [本] */
+export const LIT = 5;
 
 /** 面が ns 枚のレンズの光線追跡のシェーダ */
 export function traceFrag(ns: number): string {
@@ -52,6 +57,7 @@ out vec4 outColor;
 const float LD = 0.5875618;
 const float PI = 3.14159265;
 ${sceneGlsl()}
+${worldGlsl(PLAZA)}
 
 /* 波長 [µm] から RGB への重み（平均が 1） */
 vec3 wrgb(float l) {
@@ -167,7 +173,9 @@ void main() {
     }
     vec3 ro = uEye + (uRight * o.x + uUp * o.y + uFwd * o.z) * 1e-3;
     vec3 rd = normalize(uRight * d.x + uUp * d.y + uFwd * d.z);
-    sum += radiance(ro, rd) * wc * w;
+    /* 照明の光線は LIT 本に 1 回だけ足し、LIT 倍で数える（画面に出すのは LIT の倍数の本数のときだけ）。4 本に 1 回では標本の列が偏り、雑音が増える */
+    vec4 xi = vec4(rq(n / ${LIT}U, 3518319155U, sd[5]), rq(n / ${LIT}U, 2882110345U, sd[6]), rq(n / ${LIT}U, 2360945575U, sd[3]), rq(n / ${LIT}U, 1640531527U, sd[1]));
+    sum += radiance(ro, rd, xi, n % ${LIT}U == 0U ? ${LIT}.0 : 0.0) * wc * w;
   }
   outColor = prev + vec4(sum, float(uSpp));
 }

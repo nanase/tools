@@ -53,21 +53,20 @@
 .v-spp{margin-left:auto}
 @media (--max-559){.v-spp{margin-left:0}}
 
-/* 見取り図 */
-.mapw svg{display:block;width:100%;height:auto}
-.mp-ring{fill:none;stroke:var(--grid-2);stroke-width:1;stroke-dasharray:2 3}
-.mp-ring.far{stroke-dasharray:none}
-.scope text.mp-t{fill:var(--screen-ink);font-size:10px}
-.mp-wall{fill:none;stroke:var(--screen-ink);stroke-width:2.5;opacity:.7}
-.mp-obj{fill:none;stroke:var(--screen-ink);stroke-width:1.4}
-.mp-brd{stroke:var(--screen-ink);stroke-width:2.6;stroke-linecap:round}
-.mp-brdc{fill:var(--screen);stroke:var(--screen-ink);stroke-width:1.2}
-.mp-bulb{fill:var(--screen-ink);opacity:.8}
-.mp-dof{fill:var(--ch1);fill-opacity:.2;stroke:none}
-.mp-fov{fill:none;stroke:var(--screen-ink);stroke-width:1;stroke-dasharray:5 3}
-.mp-fp{fill:none;stroke:var(--ch1);stroke-width:2}
-.mp-cam{fill:var(--ink);stroke:var(--screen);stroke-width:1}
-.mp-sky{fill:var(--screen);stroke:var(--screen-ink);stroke-width:1.2}
+/* 見取り図（map.ts）。夕暮れの模型なので、色はテーマによらない */
+.mapw{background:#0b0f14;overflow:hidden}
+.mapw svg{display:block;width:100%;height:auto;overflow:visible}
+.scope text.mp-t{font-size:10px;fill:#e6e8e4;paint-order:stroke;stroke:rgb(0 0 0 / .6);stroke-width:2.4px;stroke-linejoin:round}
+.mp-g0{stop-color:#3c444a}.mp-g1{stop-color:#2a3136}.mp-g2{stop-color:#1b2126}
+.mp-s0{stop-color:#0b0f1c}.mp-s1{stop-color:#2b2742}.mp-s2{stop-color:#5a3d52}
+.mp-hill{fill:#453c5e}
+.mp-base{fill:#12171b}
+.mp-edge{stroke:#fff;stroke-opacity:.3;stroke-width:.8}
+.mp-ring{fill:none;stroke:#fff;stroke-opacity:.26;stroke-width:.9;stroke-dasharray:2 3}
+.mp-dof{fill:#ffd23c;fill-opacity:.34}
+.mp-fov{fill:none;stroke:#fff6dc;stroke-width:1;stroke-dasharray:5 3;stroke-opacity:.85}
+.mp-pane{fill:none;stroke:#ffd23c;stroke-width:1;stroke-opacity:.9}
+.mp-fp{fill:none;stroke:#ffd23c;stroke-width:2.2}
 
 /* レンズの断面 */
 .a-sec .scope svg,.a-abr .scope svg{overflow:hidden}
@@ -93,11 +92,11 @@
 
 /* 収差の図 */
 .sw.wl-f{background:#4f7fe8}.sw.wl-d{background:#3fa95a}.sw.wl-c{background:#e0544a}
-.sp-f{fill:var(--wl-f)}.sp-d{fill:var(--wl-d)}.sp-c{fill:var(--wl-c)}
 .cv{fill:none;stroke-width:1.6;stroke-linejoin:round}
 .cv.sp-f{stroke:var(--wl-f)}.cv.sp-d{stroke:var(--wl-d)}.cv.sp-c{stroke:var(--wl-c)}
 .cv.dash{stroke-dasharray:4 3}
 .gl0{stroke:var(--grid-2);stroke-width:1}
+.mp-spot{mix-blend-mode:screen}
 .sp-airy{fill:none;stroke:var(--screen-ink);stroke-width:1;stroke-dasharray:2 2}
 .scope text.ab-t{fill:var(--screen-ink);font-size:9px}
 .scope text.ab-t2{fill:var(--screen-ink);font-size:8.5px;opacity:.85}

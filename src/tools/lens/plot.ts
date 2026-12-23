@@ -1,5 +1,5 @@
 /**
- * 図の SVG（DOM に依存しない文字列）: 上から見た見取り図、レンズの断面と光線、スポットダイアグラムと収差の曲線
+ * 図の SVG（DOM に依存しない文字列）: レンズの断面と光線、スポットダイアグラムと収差の曲線
  */
 
 import { hexToLinear } from '@lib/gfx/color';
@@ -7,113 +7,13 @@ import { LD, SPECTRAL } from '@lib/optics/glass';
 import { niceStep } from '@lib/plot/axis';
 import { distCurve, fieldCurve, type Spot, sphCurve } from './analysis';
 import { aimChief, fieldU, HALF_DIAG, objRay, type State, traceFwd } from './optics';
-import { BOARDS, CYLS, SKY, STRINGS, WALL } from './scene';
 import { type Beam, type InsetView, profile, type SecLight } from './section-light';
 
 const n1 = (x: number) => x.toFixed(1);
-const num = (v: number) => {
+export const num = (v: number) => {
   const s = Number(v.toPrecision(3)).toString();
   return s.replace(/^-/, '−');
 };
-
-/* ---------- 見取り図（上から、距離は対数の目盛り） ---------- */
-export const MAP = { w: 400, h: 214, cx: 200, cy: 204, R: 190, r0: 0.4, rmax: 40 } as const;
-const rho = (r: number) => (MAP.R * Math.log(1 + r / MAP.r0)) / Math.log(1 + MAP.rmax / MAP.r0);
-/** 方位角 a [rad]（前が 0、右が正）と水平距離 r [m] の点 */
-const mp = (a: number, r: number): [number, number] => {
-  const p = rho(Math.min(r, MAP.rmax));
-  return [MAP.cx + p * Math.sin(a), MAP.cy - p * Math.cos(a)];
-};
-const mxz = (x: number, z: number) => mp(Math.atan2(x, z), Math.hypot(x, z));
-const P = (p: [number, number]) => `${n1(p[0])} ${n1(p[1])}`;
-
-export interface MapIn {
-  /** 方位 [°] */
-  pan: number;
-  /** 水平の半画角 [°] */
-  hfov: number;
-  /** ピントの距離・被写界深度の近い端と遠い端 [m]（Infinity は無限遠） */
-  fd: number;
-  near: number;
-  far: number;
-}
-
-/** 撮影者の向きの前後の距離 d の面（水平に見た線）を、画角の中で折れ線にする */
-function plane(a0: number, half: number, d: number, k = 24): [number, number][] {
-  const out: [number, number][] = [];
-  for (let i = 0; i <= k; i++) {
-    const a = a0 - half + (2 * half * i) / k;
-    out.push(mp(a, Number.isFinite(d) ? d / Math.cos(a - a0) : MAP.rmax));
-  }
-  return out;
-}
-
-/** 見取り図の静かな部分（距離の環と被写体）。ビルド時に出す */
-export function mapStatic(): string {
-  let s = '';
-  for (const r of [0.5, 1, 2, 5, 10, 20]) {
-    const p = rho(r);
-    s += `<path class="mp-ring" d="M${n1(MAP.cx - p)} ${MAP.cy}A${n1(p)} ${n1(p)} 0 0 1 ${n1(MAP.cx + p)} ${MAP.cy}"/>`;
-    s += `<text class="mp-t" x="${n1(MAP.cx - p + 2)}" y="${MAP.cy - 3}">${r}</text>`;
-  }
-  s += `<path class="mp-ring far" d="M${n1(MAP.cx - MAP.R)} ${MAP.cy}A${MAP.R} ${MAP.R} 0 0 1 ${n1(MAP.cx + MAP.R)} ${MAP.cy}"/>`;
-  s += `<text class="mp-t" x="${MAP.cx + MAP.R - 4}" y="${MAP.cy - 3}" text-anchor="end">m</text>`;
-  /* 壁 */
-  const wall: string[] = [];
-  for (let x = WALL.x0; x <= WALL.x1; x += 1) wall.push(P(mxz(x, WALL.z)));
-  s += `<path class="mp-wall" d="M${wall.join('L')}"/>`;
-  /* 柱（電飾の支柱を含む。板の支柱は板で描く） */
-  for (const c of CYLS.slice(0, 4)) {
-    const [x, y] = mxz(c.x, c.z);
-    s += `<circle class="mp-obj" cx="${n1(x)}" cy="${n1(y)}" r="3.2"/>`;
-  }
-  /* 解像チャートの板 */
-  for (const b of BOARDS) {
-    const a = mxz(b.c[0] - b.r * 1.3, b.c[2]),
-      c = mxz(b.c[0] + b.r * 1.3, b.c[2]),
-      m = mxz(b.c[0], b.c[2]);
-    s += `<path class="mp-brd" d="M${P(a)}L${P(c)}"/><circle class="mp-brdc" cx="${n1(m[0])}" cy="${n1(m[1])}" r="2.4"/>`;
-  }
-  /* 電飾 */
-  for (const L of STRINGS)
-    for (const b of L) {
-      const [x, y] = mxz(b.c[0], b.c[2]);
-      s += `<circle class="mp-bulb" cx="${n1(x)}" cy="${n1(y)}" r="1.3"/>`;
-    }
-  s += `<text class="mp-t" x="${MAP.cx}" y="10" text-anchor="middle">遠景（山並み・∞）</text>`;
-  /* 空の天体（無限遠）: 遠景の環の上に方位の点と名前（左半分は点の左、右半分は右に書く） */
-  for (const b of SKY) {
-    const [x, y] = mp((b.az * Math.PI) / 180, MAP.rmax),
-      l = b.az < 0;
-    s += `<circle class="mp-sky" cx="${n1(x)}" cy="${n1(y)}" r="2.6"/>`;
-    s += `<text class="mp-t" x="${n1(x + (l ? -5 : 5))}" y="${n1(y + 10)}"${l ? ' text-anchor="end"' : ''}>${b.name}</text>`;
-  }
-  return s;
-}
-
-/** 見取り図の動く部分（画角・ピントの面・被写界深度・撮影者） */
-export function mapDynamic(m: MapIn): string {
-  const a0 = (m.pan * Math.PI) / 180,
-    h = (m.hfov * Math.PI) / 180;
-  const nearL = plane(a0, h, m.near),
-    farL = plane(a0, h, m.far);
-  let s = `<path class="mp-dof" d="M${nearL.map(P).join('L')}L${farL.reverse().map(P).join('L')}Z"/>`;
-  const e1 = mp(a0 - h, MAP.rmax),
-    e2 = mp(a0 + h, MAP.rmax);
-  s += `<path class="mp-fov" d="M${P(e1)}L${MAP.cx} ${MAP.cy}L${P(e2)}"/>`;
-  s += `<path class="mp-fp" d="M${plane(a0, h, m.fd).map(P).join('L')}"/>`;
-  const f = mp(a0, 0.45),
-    l = mp(a0 - 0.6, 0.2),
-    r = mp(a0 + 0.6, 0.2);
-  s += `<path class="mp-cam" d="M${P(f)}L${P(l)}L${P(r)}Z"/>`;
-  return s;
-}
-
-/** 見取り図の読み上げ */
-export const mapLabel = (m: MapIn): string =>
-  `上から見た見取り図。撮影者は手前の中央で、方位 ${num(m.pan)}°、水平の画角 ${num(2 * m.hfov)}°。` +
-  `ピントは ${Number.isFinite(m.fd) ? `${num(m.fd)} m` : '無限遠'}、被写界深度は ${num(m.near)} m から ${Number.isFinite(m.far) ? `${num(m.far)} m` : '無限遠'} まで。` +
-  `空に ${SKY.map((b) => `${b.name}（方位 ${num(b.az)}°・仰角 ${b.el}°）`).join('、')}`;
 
 /* ---------- レンズの断面と光線 ---------- */
 /** 断面図の全体（上の top までがレンズ、その下にセンサの付近の拡大図） */
@@ -361,34 +261,29 @@ const BOX = 118,
   GAP = 13;
 const bx = (i: number) => 4 + i * (BOX + GAP);
 
-/** スポットダイアグラム 3 つ（中心・0.7・隅）。点は d 線の重心から、µm */
-export function spotSvg(sp: Spot[], Nw: number): { svg: string; label: string; scale: number } {
+/** 点像 3 つ（中心・0.7・隅）。中心は d 線の重心。img は升 i・半幅 half [µm] の光の画像の URL を返す */
+export function spotSvg(
+  sp: Spot[],
+  Nw: number,
+  img: (i: number, half: number) => string,
+): { svg: string; label: string; scale: number; airy: boolean } {
   let m = 1e-3;
   for (const s of sp) for (const L of s.pts) for (let i = 0; i < L.length; i++) m = Math.max(m, Math.abs(L[i]));
   const half = niceStep(m * 1000 * 1.05);
-  const airy = 1.22 * LD * Nw;
+  /* エアリー円盤の半径。小さすぎる円は芯を隠すので描かない */
+  const ar = (1.22 * LD * Nw * BOX) / 2 / half,
+    airy = ar > 2;
   let g = '';
   const names = ['中心', '0.7', '隅'];
   sp.forEach((s, i) => {
     const x0 = bx(i),
       y0 = 4,
-      c = BOX / 2,
-      k = c / half;
+      c = BOX / 2;
     g += `<rect class="gb" x="${x0}" y="${y0}" width="${BOX}" height="${BOX}"/>`;
     g += `<path class="gl" d="M${x0 + c} ${y0}V${y0 + BOX}M${x0} ${y0 + c}H${x0 + BOX}"/>`;
-    const ar = airy * k;
-    if (ar > 0.6) g += `<circle class="sp-airy" cx="${x0 + c}" cy="${y0 + c}" r="${n1(Math.min(ar, c))}"/>`;
-    ['sp-f', 'sp-d', 'sp-c'].forEach((cls, w) => {
-      const L = s.pts[w];
-      let d = '';
-      for (let j = 0; j < L.length; j += 2) {
-        const x = x0 + c + L[j] * 1000 * k,
-          y = y0 + c - L[j + 1] * 1000 * k;
-        if (x < x0 || x > x0 + BOX || y < y0 || y > y0 + BOX) continue;
-        d += `M${n1(x - 0.7)} ${n1(y - 0.7)}h1.4v1.4h-1.4z`;
-      }
-      g += `<path class="${cls}" d="${d}"/>`;
-    });
+    /* 光は十字の線の上に足す。明るい芯を線で隠さない */
+    g += `<image class="mp-spot" href="${img(i, half)}" x="${x0}" y="${y0}" width="${BOX}" height="${BOX}"/>`;
+    if (airy) g += `<circle class="sp-airy" cx="${x0 + c}" cy="${y0 + c}" r="${n1(Math.min(ar, c))}"/>`;
     const rms = s.rms * 1000;
     g += `<text class="ab-t" x="${x0 + c}" y="${y0 + BOX + 12}" text-anchor="middle">${names[i]} ${num(s.h)} mm</text>`;
     g += `<text class="ab-t2" x="${x0 + c}" y="${y0 + BOX + 24}" text-anchor="middle">${s.pass > 0 ? `RMS ${num(rms)} µm` : '届く光なし'}</text>`;
@@ -396,6 +291,7 @@ export function spotSvg(sp: Spot[], Nw: number): { svg: string; label: string; s
   return {
     svg: g,
     scale: half,
+    airy,
     label: `スポットダイアグラム。中心・0.7・隅の像の点の広がり。枠の半幅 ${half} µm。RMS 半径 ${sp.map((s) => `${num(s.rms * 1000)} µm`).join('・')}`,
   };
 }
