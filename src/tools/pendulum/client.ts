@@ -139,7 +139,7 @@ function showGroups(): void {
 const fig = new Figure($<SVGSVGElement>('#pfig'), (t, dir, at) => push(t, dir, at));
 const geo = () => {
   const p = plant();
-  return { rail: p.rail, rod: rodLen(p), l: p.l };
+  return { rail: p.rail, rod: rodLen(p), l: p.l, M: p.M };
 };
 /** 力の矢印の基準: 止まっているときに出せる最大の力 */
 const fref = () => {
