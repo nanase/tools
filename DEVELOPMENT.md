@@ -817,8 +817,9 @@ bun run local-checks --update-pr  # 流したあと、今のブランチの PR �
 
 - フォルダの名前のすぐ後に `/` が続く文字列を、そのフォルダを指すものとみなす
   - `'moon/color8.jpg'`・`` `${BASE}jupiter/${file}.webp` ``・`` `${base}photos/halo/${id}.jpg` `` など
-  - 見るのは TS・Astro・CSS と、`src/` の JSON・SVG・HTML
-  - import の指定・コメント・リンク（`<a href>`）は見ない
+  - フォルダの名前だけを入れた変数（`const DIR = 'moon'`）も、指すものに数える
+  - 見るのは TS・Astro・CSS と、`src/` の JSON・SVG・HTML。指した素材が JSON なら、その中も見る
+  - import の指定・コメント・ページへのリンク（`<a href="../moon/">`）は見ない
 - 数えるのはフォルダの単位。1 枚を変えると、同じフォルダの別の 1 枚だけを読むページも範囲に入る
 - 共通のモジュールが指すフォルダは、そのモジュールを import でたどれるページすべてに入れる
 - 次のものは全ページに入れる
@@ -826,7 +827,10 @@ bun run local-checks --update-pr  # 流したあと、今のブランチの PR �
   - `public/` の HTML・CSS・JS。中からほかの素材を読むことがあるため
 - フォルダの名前が文字列に出ない書き方（`` `${BASE}${dir}/a.png` ``・`join('public', dir)`）のあるページには、すべてのフォルダの素材を入れる
   - 範囲が広がるので、フォルダの名前は URL の文字列に書く。この書き方が `src/` にあると `bun run test` が落ちる
-  - 見分けるのは、`BASE_URL`・`base`・`BASE`・`baseUrl`・`/tools/`・`public` と、同じファイルで `BASE_URL` を入れた変数に続くものだけ。サイトの base を別の名前の引数で受け取ると見分けられない
+  - 見分けるのは、`BASE_URL`・`base`・`baseUrl`・`/tools/`・`public` と、同じファイルで `BASE_URL` を入れた変数に続くもの
+- 次の書き方は見分けられず、範囲から漏れる。使わない
+  - base を別の名前の引数で受け取り、その後に変数でフォルダをつなぐ
+  - フォルダの名前だけを関数に渡し、別のファイルで `/` をつなぐ（`load('moon')`）
 
 #### たどり方
 

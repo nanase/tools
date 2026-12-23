@@ -94,7 +94,7 @@ const GALLERY_DIR = 'src/gallery/';
 /** import をたどって中を読むファイル */
 const PARSED = /\.(ts|mts|js|mjs|astro|css)$/;
 /** public/ の素材の URL を探すファイル。PARSED のほかに、URL を持てるデータも見る */
-const SCANNED = /\.(ts|mts|js|mjs|astro|css)$|^src\/.*\.(json|svg|html)$/;
+const SCANNED = /\.(ts|mts|js|mjs|astro|css)$|^src\/.*\.(json|svg|html)$|^public\/.*\.json$/;
 /** 共有の画像。HTML の meta と共有のメニューだけが指し、絵が変わっても配置は変わらない */
 const UNSEEN = /^public\/og(\/|\.png$)/;
 /** どのページからもたどれなくても描画に効かないファイル（文書・ライセンス・型の宣言） */
@@ -429,16 +429,17 @@ function artIndexOf(tree: Tree, aliases: [string, string][]): { index: ArtIndex;
 /** ファイルが指す public/ のフォルダを、中身の blob とフォルダの並びごとに覚えておく */
 const refsCache = new Map<string, PublicRefs>();
 
-/** files の中の文字列が指す public/ の素材。any は、どのフォルダを指すか読めないファイルがあるか */
+/** files の中の文字列が指す public/ の素材。素材の JSON がほかの素材を指せば、それも入る。any は、どのフォルダを指すか読めないファイルがあるか */
 function publicUse(
   tree: Tree,
   files: Iterable<string>,
   assets: readonly string[],
   tops: readonly string[],
 ): { hit: Set<string>; any: boolean } {
-  const dirs = new Set<string>();
+  const hit = new Set<string>();
   let any = false;
-  for (const f of files) {
+  const queue = [...files];
+  for (let f = queue.pop(); f !== undefined; f = queue.pop()) {
     const oid = tree.oid(f);
     if (oid === undefined || !SCANNED.test(f)) continue;
     const key = `${f.slice(f.lastIndexOf('.'))}:${oid}:${tops.join()}`;
@@ -447,10 +448,15 @@ function publicUse(
       refs = publicRefs(f, tree.read(f), tops);
       refsCache.set(key, refs);
     }
-    for (const d of refs.dirs) dirs.add(PUBLIC_DIR + d);
     any ||= refs.any;
+    for (const d of refs.dirs)
+      for (const a of assets)
+        if (a.startsWith(PUBLIC_DIR + d) && !hit.has(a)) {
+          hit.add(a);
+          queue.push(a);
+        }
   }
-  return { hit: new Set(assets.filter((a) => [...dirs].some((d) => a.startsWith(d)))), any };
+  return { hit, any };
 }
 
 /**
@@ -467,7 +473,7 @@ function placePublic(tree: Tree, own: Map<string, Set<string>>, menu: Set<string
   // import でじかに読む素材は、すでに集合に入っている
   const named = new Set(assets.filter((f) => menu.has(f) || [...own.values()].some((s) => s.has(f))));
   for (const set of [global, menu, ...own.values()]) {
-    const { hit, any } = publicUse(tree, [...set], assets, tops);
+    const { hit, any } = publicUse(tree, set, assets, tops);
     for (const f of hit) named.add(f);
     for (const f of any ? assets : hit) set.add(f);
   }

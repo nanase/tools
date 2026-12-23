@@ -291,6 +291,10 @@ describe('public/ の素材', () => {
     });
   });
 
+  it('フォルダの名前だけを入れた変数も、そのフォルダを指すとみなす', () => {
+    expect(refs('x.ts', "const DIR = 'moon';\nload(`${DIR}/a.png`);").dirs).toEqual(['moon/']);
+  });
+
   it('import の指定・コメント・名前の一部・ページへのリンクは拾わない', () => {
     const code = [
       "import { a } from '../moon/model';",
@@ -300,6 +304,7 @@ describe('public/ の素材', () => {
       "const d = ['x-moon/a', 'moon', 'moonlight/a'];",
       'const e = `<a href="../moon/">月</a>`;',
       'const f = `${BASE}${id}/`;',
+      'const g = `<a href="${BASE}moon/">月</a>`;',
     ].join('\n');
     expect(refs('x.ts', code)).toEqual({ dirs: [], any: false });
     expect(refs('x.astro', '<!-- moon/a.jpg --><p><a class="r" href="../moon/">月</a></p>')).toEqual({
@@ -323,12 +328,19 @@ describe('public/ の素材', () => {
       "fetch(base + dir + '/' + file)",
       'fetch(`/tools/${dir}/a.png`)',
       'const root = import.meta.env.BASE_URL; fetch(`${root}${dir}/a.png`)',
+      'const root = import.meta.env.BASE_URL.replace(/x/, ""); fetch(`${root}/${dir}/a.png`)',
+      'fetch(`${base}photos-${kind}/a.png`)',
+      'fetch(`${base}/${dir}/a.png`)',
+      'fetch(`${el.dataset.base!}${dir}/a.png`)',
+      'new URL(`${dir}/a.png`, base)',
       "readFileSync(join(process.cwd(), 'public', dir, 'a.png'))",
       'readFileSync(`public/${dir}/a.png`)',
     ])
       expect(refs('x.ts', code).any, code).toBe(true);
     expect(refs('x.astro', '<img src={`${base}${dir}/a.png`}>').any).toBe(true);
     expect(refs('x.astro', "<img src={base + dir + '/a.png'}>").any).toBe(true);
+    const vars = '<script define:vars={{ root }}>fetch(`${root}${dir}/a.png`)</script>';
+    expect(refs('x.astro', `---\nconst root = import.meta.env.BASE_URL;\n---\n${vars}`).any).toBe(true);
     // リポジトリの src/tools/ と、フォルダからファイルまでを 1 つの変数に入れたもの（フォルダの名前は変数の中身に出る）は当たらない
     expect(refs('x.ts', 'const d = `src/tools/${tool}/scores`;').any).toBe(false);
     expect(refs('x.ts', 'image(base + TEX.moon)').any).toBe(false);
@@ -374,6 +386,11 @@ describe('public/ の素材', () => {
 
   it('ほかの素材を読みうる HTML・CSS・JS は、ページが指すフォルダにあっても全ページ', () => {
     expect(moved({ 'public/one/x.css': '.a{}' })).toEqual(ALL);
+  });
+
+  it('素材の JSON が指すフォルダは、その JSON を読むページにも入る', () => {
+    const l = change({ ...EDITED, 'public/one/list.json': '["two/other.png"]' });
+    expect(moved({ 'public/two/other.png': '2b' }, l)).toEqual(['a']);
   });
 
   it('全ページに効くファイルが指すフォルダは全ページ', () => {

@@ -9,7 +9,8 @@ export function git(cwd: string, args: string[]): string {
 }
 
 /** 中を読むファイル。範囲の計算が読むのは、これに当たるものだけ */
-const READ = /\.(ts|mts|js|mjs|astro|css)$|^package\.json$|^tsconfig\.json$|^src\/.*\.(json|svg|html)$/;
+const READ =
+  /\.(ts|mts|js|mjs|astro|css)$|^package\.json$|^tsconfig\.json$|^src\/.*\.(json|svg|html)$|^public\/.*\.json$/;
 
 /** rev の版のファイル。文字のファイルは、はじめに cat-file でまとめて読む */
 export function gitTree(cwd: string, rev: string): Tree {
