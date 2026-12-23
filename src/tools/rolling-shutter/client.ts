@@ -3,7 +3,7 @@
  * 再生中は走査線より上に撮れた像、下に今の様子を暗く描く。1 回の走査が終わると少し止めて、次のコマへ進む
  */
 
-import { watchGLLoss } from '@lib/gfx/context-loss';
+import { showGLNotice, watchGLLoss } from '@lib/gfx/context-loss';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
@@ -44,6 +44,7 @@ let visible = true;
 /* ---------- 入力 ---------- */
 const sub$ = new Choice<Subject>($('#p-sub'), (v) => {
   S.subject = v;
+  clearBroken();
   showRows();
   S.phase = S.play ? 0 : 1;
   frames.start();
@@ -120,13 +121,22 @@ const t0 = (): number => {
 const cv = $<HTMLCanvasElement>('#cv');
 const busy = $('#st-busy');
 const msg = $('#st-msg');
+const view = $('#st');
 let R: RsRenderer | null = null;
-/** シェーダの準備を待っている間は、走査を進めない */
+/** シェーダの準備と、場面の絵ができるのを待っている間は、走査を進めない */
 let waiting = true;
+/** 絵を作れなかった題材。選び直すと、もう一度作る */
+let broken: Subject | null = null;
+function clearBroken(): void {
+  if (!broken || glLoss.lost) return;
+  broken = null;
+  msg.hidden = true;
+  view.classList.remove('nogl');
+}
 /** 文脈を失ったら、描くのをやめて読み込み直しを頼む（戻ったあとの作り直しはしない）。計算結果は使える */
 const glLoss = watchGLLoss(
   cv,
-  { msg, view: $('#st'), busy },
+  { msg, view, busy },
   {
     /* 失うと空になる WebGL のキャンバスを直接見せるので、止まった絵は残らない */
     kept: () => false,
@@ -139,17 +149,31 @@ const glLoss = watchGLLoss(
 );
 function noGl(e: unknown): void {
   waiting = false;
-  glLoss.fail(e, 'このブラウザでは WebGL2 が使えないため、像を表示できません。計算結果は使えます');
+  glLoss.fail(e, 'このブラウザでは WebGL2（浮動小数点の描画）が使えないため、像を表示できません。計算結果は使えます');
   frames.start();
 }
 try {
-  const r = new RsRenderer(cv);
+  const r = new RsRenderer(cv, {
+    art: () => {
+      waiting = false;
+      frames.start();
+    },
+    fail: (s, e) => {
+      /* シェーダの準備の失敗は noGl が、文脈の喪失は glLoss が知らせる */
+      if (!R || s !== S.subject) return;
+      console.error(e);
+      broken = s;
+      waiting = false;
+      showGLNotice({ msg, view, busy }, '図を作れませんでした。題材を選び直してください');
+    },
+  });
+  /* 立体の計算は、シェーダの準備と並べて始める */
+  r.load(S.subject);
   r.ready.then(() => {
     /* 準備の途中に失っていたら、描かない */
     if (glLoss.lost) return;
     R = r;
     waiting = false;
-    busy.hidden = true;
     frames.start();
   }, noGl);
 } catch (e) {
@@ -179,8 +203,9 @@ function scanWall(p: Inputs): number {
 }
 
 function draw(): void {
-  if (!R) return;
-  size();
+  if (!R || broken) return;
+  /* 大きさを変えると絵が消えるので、前の場面の絵を残して待つ間は変えない */
+  if (!waiting) size();
   const p = inputs();
   const cut = S.phase >= 1 ? 1 : S.phase;
   const start = t0();
@@ -196,7 +221,6 @@ function draw(): void {
     now: start + cut * V.tr,
     k: Math.ceil((speed * V.te * cv.height) / viewH / 1.2),
   };
-  R.draw(f);
   const pct = Math.round(cut * 100);
   $('#trk-f').style.width = `${pct}%`;
   $('#trk-t').style.left = `${pct}%`;
@@ -204,6 +228,9 @@ function draw(): void {
   $('#o-row').textContent = `${pct}%`;
   $('#o-t').textContent = sig3(cut * V.tr * 1e3);
   $('#o-tag').textContent = S.phase >= 1 ? '撮れた像' : '読み出し中';
+  /* 絵ができるまでは、前の場面の絵を残して待つ */
+  waiting = R.draw(f) === false;
+  busy.hidden = !waiting;
 }
 
 function showMetrics(): void {
@@ -232,7 +259,7 @@ function frame(dt: number): boolean {
   } else frames.reset();
   showMetrics();
   draw();
-  return run;
+  return run && !waiting;
 }
 /** 次のコマへ進める。題材の時刻を入力で決める題材は、その入力を進めて範囲の端で頭へ戻す */
 function next(): void {
