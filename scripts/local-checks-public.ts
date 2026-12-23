@@ -4,9 +4,11 @@
  *
  * - public/ の素材は import せず URL の文字列で読むので、コードの中の文字列からフォルダの名前を拾う
  *   - 'moon/color8.jpg'・`${BASE}jupiter/${file}.webp`・'photos/halo/' のように、フォルダの名前のすぐ後に / が続くもの
+ *   - フォルダの名前だけを入れた変数（const DIR = 'moon'）も拾う
  *   - import の指定・コメント・リンク（<a href>）の中は見ない
  * - 拾うのはフォルダまで。同じフォルダのどのファイルを読むかは見分けない
  * - フォルダの名前が文字列に出ない読み方（`${BASE}${dir}/a.png`）は、どのフォルダも指しうるとみなす（any）
+ * - 範囲の計算が読むのは TS・Astro・CSS だけ。JSON などのデータが素材を指していないことは、テストで確かめる
  */
 import ts from 'typescript';
 
