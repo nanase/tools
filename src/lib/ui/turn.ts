@@ -1,7 +1,7 @@
-/** 立体の図を引いて回す。矢印キーでも回り、Home キー・ダブルクリック・ボタンで元の向きに戻る */
-import { clamp } from '@lib/num/clamp';
-import { $ } from '@lib/ui/dom';
-import { RM } from '@lib/ui/motion';
+/** 立体の図をドラッグか矢印キーで回す。Home キー・ダブルクリック・ボタンで元の向きに戻る */
+import { clamp } from '../num/clamp';
+import { $ } from './dom';
+import { RM } from './motion';
 
 /** 向き [rad]。yaw は左右、pitch は見下ろす角度 */
 export interface Pose {
@@ -16,51 +16,63 @@ export interface TurnLimit {
 /** 開いたときに回して見せる角度と時間 */
 const SWEEP = 0.5,
   SWEEP_MS = 1600;
+/** 矢印キーの向き */
 const KEYS: Partial<Record<string, readonly [yaw: number, pitch: number]>> = {
-  ArrowLeft: [-0.12, 0],
-  ArrowRight: [0.12, 0],
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
   ArrowUp: [0, 0.06],
   ArrowDown: [0, -0.06],
 };
+export interface TurnOptions {
+  /** ページのクラス名の接頭辞。箱の中の `<接頭辞>-turn` を引く面、`<接頭辞>-back` を視点を戻すボタンとし、向きが変わったら箱に `<接頭辞>-turned` を付ける */
+  prefix: string;
+  /** 1 px 引いたときに左右へ回る角度 [rad] */
+  perPx: number;
+  /** → キーを 1 回押したときに左右へ回る角度 [rad]。← はその逆 */
+  perKey: number;
+  /** 向きが変わったら呼ぶ */
+  changed?: () => void;
+}
 
 export class Turn {
   readonly pose: Pose;
-  private grab: (Pose & { x: number; y: number }) | null = null;
+  /** つかんでいる指と、つかんだときの位置と向き */
+  private grab: (Pose & { id: number; x: number; y: number }) | null = null;
   private readonly back: HTMLButtonElement;
   /** 利用者が向きに触れたか */
   private touched = false;
 
-  /** box の中身は LampView.astro と EnergyView.astro が出す */
   constructor(
     private readonly box: HTMLElement,
     private readonly home: Pose,
     private readonly limit: TurnLimit,
+    private readonly o: TurnOptions,
   ) {
     this.pose = { ...home };
-    this.back = $<HTMLButtonElement>('.ld-back', box);
-    const face = $('.ld-turn', box);
+    this.back = $<HTMLButtonElement>(`.${o.prefix}-back`, box);
+    const face = $(`.${o.prefix}-turn`, box);
     face.addEventListener('pointerdown', (e) => {
       if (e.button || this.grab) return;
-      this.grab = { x: e.clientX, y: e.clientY, ...this.pose };
+      this.grab = { id: e.pointerId, x: e.clientX, y: e.clientY, ...this.pose };
       face.setPointerCapture(e.pointerId);
     });
     face.addEventListener('pointermove', (e) => {
       const g = this.grab;
-      if (!g || !face.hasPointerCapture(e.pointerId)) return;
+      if (g?.id !== e.pointerId) return;
       const dx = e.clientX - g.x,
         /* 指の縦の動きはページを送るのに使う */
         dy = e.pointerType === 'touch' ? 0 : e.clientY - g.y;
-      if (dx || dy) this.to(g.yaw - dx * 0.007, g.pitch + dy * 0.005);
+      if (dx || dy) this.to(g.yaw - dx * o.perPx, g.pitch + dy * 0.005);
     });
     for (const k of ['pointerup', 'pointercancel'] as const)
-      face.addEventListener(k, () => {
-        this.grab = null;
+      face.addEventListener(k, (e) => {
+        if (this.grab?.id === e.pointerId) this.grab = null;
       });
     face.addEventListener('dblclick', () => this.reset());
     face.addEventListener('keydown', (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       const d = KEYS[e.key];
-      if (d) this.to(this.pose.yaw + d[0], this.pose.pitch + d[1]);
+      if (d) this.to(this.pose.yaw + d[0] * o.perKey, this.pose.pitch + d[1]);
       else if (e.key === 'Home') this.reset();
       else return;
       e.preventDefault();
@@ -90,11 +102,13 @@ export class Turn {
     pose.yaw = clamp(yaw, -limit.yaw, limit.yaw);
     pose.pitch = clamp(pitch, limit.low, limit.high);
     this.back.disabled = false;
-    this.box.classList.add('ld-turned');
+    this.box.classList.add(`${this.o.prefix}-turned`);
+    this.o.changed?.();
   }
   private reset(): void {
     this.touched = true;
     Object.assign(this.pose, this.home);
     this.back.disabled = true;
+    this.o.changed?.();
   }
 }

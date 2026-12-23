@@ -2,9 +2,9 @@
 import { resizeCanvas } from '@lib/gfx/canvas';
 import { getGL2 } from '@lib/gfx/gl';
 import { programReady, startProgram } from '@lib/gfx/gl-program';
+import type { Pose } from '@lib/ui/turn';
 import { type Carriers, COUNT, dropAt } from './carriers';
 import { HALF_X, HALF_Z, type Land, lower, RAMP, upper, WELL } from './land';
-import type { Pose } from './turn';
 
 /** シェーダに渡す影と穴の数の上限 */
 const MAX = COUNT + 12;
