@@ -13,7 +13,8 @@ import {
   step2x,
   step3x,
 } from '../src/tools/image-resize/resample';
-import { genChart, genPixel, genScene } from '../src/tools/image-resize/samples';
+import { genDusk } from '../src/tools/image-resize/samples/dusk';
+import { genTestCard } from '../src/tools/image-resize/samples/testcard';
 
 const gray = (w: number, h: number, f: (x: number, y: number) => number) => {
   const d: Px = new Uint8ClampedArray(w * h * 4);
@@ -102,7 +103,7 @@ describe('拡大縮小', () => {
   });
 
   it('補間する手法の 1 倍は元のまま、B スプラインと Mitchell はぼける', () => {
-    const src = genScene(),
+    const src = genTestCard(),
       win = { x: 400, y: 200, w: 64, h: 64 },
       orig = new Uint8ClampedArray(64 * 64 * 4);
     for (let y = 0; y < 64; y++)
@@ -125,7 +126,7 @@ describe('拡大縮小', () => {
   });
 
   it('窓で計算しても全体の該当部分と同じ', () => {
-    const src = genPixel();
+    const src = genDusk();
     for (const m of METHODS)
       for (const s of [0.5, 1.5, 2, 3, 4]) {
         const [W, H] = outSize(src, s),
@@ -192,14 +193,14 @@ describe('ドット絵向け', () => {
   });
 
   it('1 倍以下は最近傍と同じ', () => {
-    const src = genPixel(),
+    const src = genDusk(),
       win = { x: 0, y: 0, w: 32, h: 24 };
     expect(resample(src, 0.5, methodOf('scale2x'), win)).toEqual(resample(src, 0.5, methodOf('nearest'), win));
   });
 
   it('ドット絵の階段を Scale2x は最近傍より崩さない', () => {
     /* 拡大の PSNR は往復で測る。平らな色の絵なので最近傍と大きくは変わらない */
-    const src = genPixel(),
+    const src = genDusk(),
       a = metric('t-pix', src, 2, methodOf('scale2x')) as number,
       b = metric('t-pix', src, 2, methodOf('nearest')) as number;
     expect(a).toBeGreaterThan(b - 3);
@@ -208,11 +209,11 @@ describe('ドット絵向け', () => {
 
 describe('正解との PSNR', () => {
   it('1 倍は null', () => {
-    expect(metric('t-ch', genPixel(), 1, methodOf('lanczos3'))).toBeNull();
+    expect(metric('t-ch', genDusk(), 1, methodOf('lanczos3'))).toBeNull();
   });
 
   it('縮小: 試験図で間引きはアンチエイリアスより基準から遠い', () => {
-    const ch = genChart(),
+    const ch = genTestCard(),
       p = (id: string, aa = true) => metric('t-ch2', ch, 0.25, methodOf(id), { aa }) as number;
     expect(p('nearest')).toBeLessThan(p('bilinear'));
     expect(p('bilinear')).toBeLessThan(p('lanczos3'));
@@ -220,8 +221,8 @@ describe('正解との PSNR', () => {
     expect(p('lanczos3', false)).toBeLessThan(p('lanczos3') - 10);
   });
 
-  it('拡大: 風景で Lanczos3 は最近傍より元に近い', () => {
-    const src = genScene(),
+  it('拡大: なめらかな絵で Lanczos3 は最近傍より元に近い', () => {
+    const src = gray(256, 192, (x, y) => 128 + 60 * Math.sin(x / 9) + 40 * Math.cos(y / 11)),
       p = (id: string) => metric('t-sc', src, 4, methodOf(id)) as number;
     expect(p('lanczos3')).toBeGreaterThan(p('nearest'));
   });

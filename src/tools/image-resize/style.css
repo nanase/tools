@@ -94,4 +94,4 @@
 @media (--max-600){.rz-ro{min-height:3em}}
 
 /* しくみ */
-#rz-how canvas{max-width:172px;aspect-ratio:172/104;border-radius:2px;background:var(--screen)}
+#rz-how canvas{max-width:208px;aspect-ratio:208/126;border-radius:2px;background:var(--screen)}
