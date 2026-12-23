@@ -44,7 +44,7 @@ export default (): Scenes => {
       const svg = document.createElementNS('', 'svg') as unknown as FakeEl;
       const pushes: [Target, number][] = [];
       const fig = new Figure(svg as unknown as SVGSVGElement, (t, dir) => pushes.push([t, dir]));
-      fig.setGeo({ rail: p.rail, rod: rodLen(p), l: p.l });
+      fig.setGeo({ rail: p.rail, rod: rodLen(p), l: p.l, M: p.M });
       const fref = driveOf(p).alpha * p.umax;
       const sets = [dump(svg)];
       fig.draw(0, 0.3, 0.4 * fref, fref, 0);
@@ -57,7 +57,14 @@ export default (): Scenes => {
       fig.draw(-0.1, 0.05, 0, fref, 1100);
       sets.push(dump(svg));
       const point = fig.pushPoint({ cart: false, r: 0.1 }, -1);
-      return { svg: sets.map(str), point, pushing: [fig.pushing(1200), fig.pushing(1500)] };
+      /* 押す先: 台車の手前の板・おもりのあたり・棒・離れた所 */
+      const hits = [
+        [330, 320],
+        [355, 280],
+        [360, 100],
+        [60, 60],
+      ].map(([x, y]) => fig.hit(x, y));
+      return { svg: sets.map(str), point, hits, pushing: [fig.pushing(1200), fig.pushing(1500)] };
     };
   }
   return out;
