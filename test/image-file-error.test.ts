@@ -84,7 +84,11 @@ vi.mock('../src/lib/ui/choice', () => ({
 const SLOW_MS = 100;
 
 /** 読み込みに成功する名前は ok か slow-ok で始める。ほかは読めない画像。slow で始まる名前は結果が SLOW_MS 後に届き、zero を含む名前は大きさが 0 */
-async function openPage(tool: 'demosaic' | 'image-convolution', moon: 'none' | 'ok' | 'fail' | 'late-fail' = 'none') {
+async function openPage(
+  tool: 'demosaic' | 'image-convolution',
+  moon: 'none' | 'ok' | 'fail' | 'late-fail' = 'none',
+  chart: 'none' | 'ok' | 'fail' | 'late-fail' = 'none',
+) {
   page.clear();
   /** 図の画像にするために描いた画像の名前（古い順） */
   const drawn: string[] = [];
@@ -138,7 +142,13 @@ async function openPage(tool: 'demosaic' | 'image-convolution', moon: 'none' | '
       onerror?: () => void;
       name?: string;
       set src(s: string) {
-        /* 月面の画像（画像の畳み込みだけ）。none は届かないまま */
+        /* テスト画像と月面の画像（画像の畳み込みだけ）。none は届かないまま */
+        if (s.endsWith('/chart.webp')) {
+          if (chart === 'ok') queueMicrotask(() => this.onload?.());
+          if (chart === 'fail') queueMicrotask(() => this.onerror?.());
+          if (chart === 'late-fail') setTimeout(() => this.onerror?.(), SLOW_MS);
+          return;
+        }
         if (s.endsWith('/moon.jpg')) {
           if (moon === 'ok') queueMicrotask(() => this.onload?.());
           if (moon === 'fail') queueMicrotask(() => this.onerror?.());
@@ -160,6 +170,8 @@ async function openPage(tool: 'demosaic' | 'image-convolution', moon: 'none' | '
     },
   );
   vi.stubGlobal('requestAnimationFrame', () => 0);
+  vi.stubGlobal('cancelAnimationFrame', () => undefined);
+  vi.stubGlobal('devicePixelRatio', 1);
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => undefined }));
   vi.stubGlobal('addEventListener', () => undefined);
   vi.useFakeTimers();
@@ -407,6 +419,38 @@ describe('画像の畳み込みの月面の画像', () => {
     const p = await openPage('image-convolution', 'ok');
     await vi.advanceTimersByTimeAsync(0);
     p.press('moon');
+    expect(p.msg()).toBe('');
+  });
+});
+
+describe('画像の畳み込みのテスト画像', () => {
+  it('選んだファイルを読めなかった知らせは、後から届いた取得の失敗で消さない', async () => {
+    const p = await openPage('image-convolution', 'none', 'late-fail');
+    await p.choose('memo.txt', 'text/plain');
+    await p.wait();
+    expect(p.msg()).toBe('memo.txt を画像として読めませんでした');
+  });
+
+  it('取得に失敗したら、点と線の絵で代えていると知らせる', async () => {
+    const p = await openPage('image-convolution', 'ok', 'fail');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(p.msg()).toBe('テスト画像を取得できませんでした。代わりに点と線の絵を表示しています');
+    p.press('moon');
+    expect(p.msg()).toBe('');
+    p.press('chart');
+    expect(p.msg()).toBe('テスト画像を取得できませんでした。代わりに点と線の絵を表示しています');
+  });
+
+  it('月面の画像も取得できなければ、月面でも点と線の絵で代えていると知らせる', async () => {
+    const p = await openPage('image-convolution', 'fail', 'fail');
+    await vi.advanceTimersByTimeAsync(0);
+    p.press('moon');
+    expect(p.msg()).toBe('月面の画像を取得できませんでした。代わりに点と線の絵を表示しています');
+  });
+
+  it('取得できたときは知らせない', async () => {
+    const p = await openPage('image-convolution', 'none', 'ok');
+    await vi.advanceTimersByTimeAsync(0);
     expect(p.msg()).toBe('');
   });
 });

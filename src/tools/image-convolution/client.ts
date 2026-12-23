@@ -11,7 +11,6 @@ import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
-import { TILE, testChart } from './chart';
 import {
   conv2,
   conv2sep,
@@ -60,7 +59,9 @@ let ready = false;
 
 /* ---------- 画像 ---------- */
 const SRCIMG: Partial<Record<SrcName, Img>> = {};
-let SRC: Img = { w: W, h: H, v: new Float32Array(N) };
+/** テスト画像が届くまでと、届かなかったときの絵 */
+const SUB = drawImg();
+let SRC = SUB;
 function fromCanvas(draw: (g: CanvasRenderingContext2D) => void): Img {
   const cv = document.createElement('canvas');
   cv.width = W;
@@ -72,26 +73,6 @@ function fromCanvas(draw: (g: CanvasRenderingContext2D) => void): Img {
   g.imageSmoothingQuality = 'high';
   draw(g);
   return fromRGBA(g.getImageData(0, 0, W, H).data, W, H);
-}
-/** テスト画像。文字の区画だけキャンバスで描く（左右・上下の向きが分かる F と、細い線の多い漢字） */
-function chartImg(): Img {
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = TILE;
-  const g = cv.getContext('2d');
-  let text: Float32Array | null = null;
-  if (g) {
-    g.fillStyle = '#e6e6e6';
-    g.fillRect(0, 0, TILE, TILE);
-    g.fillStyle = '#1a1a1a';
-    g.font = 'bold 34px sans-serif';
-    g.fillText('F', 6, 34);
-    g.font = 'bold 26px sans-serif';
-    g.fillText('字', 32, 32);
-    g.font = '13px sans-serif';
-    g.fillText('Aa 画像', 5, 56);
-    text = fromRGBA(g.getImageData(0, 0, TILE, TILE).data, TILE, TILE).v;
-  }
-  return { w: W, h: H, v: testChart(text) };
 }
 /** 手描きの最初の絵。点・線・縁: カーネルがそのまま点像・線像・縁の応答として見える。下は市松と円 */
 function drawImg(): Img {
@@ -119,8 +100,7 @@ function cover(im: HTMLImageElement): Img {
 }
 function useSrc(): void {
   if (S.src === 'draw' && !SRCIMG.draw) SRCIMG.draw = drawImg();
-  if (!SRCIMG.chart) SRCIMG.chart = chartImg();
-  SRC = SRCIMG[S.src] ?? SRCIMG.chart;
+  SRC = SRCIMG[S.src] ?? SRCIMG.chart ?? SUB;
 }
 function loadImage(url: string, done: (im: HTMLImageElement) => void, fail?: () => void): void {
   const im = new Image();
@@ -667,11 +647,16 @@ V = P.values();
 const mFile = $('#m-file');
 /** ファイルを選ぶか、手持ちでない画像の種類を押すか、手描きで描くたびに増やす。その後に届いた前の読み込みは、成功も失敗も画面に出さない */
 let picked = 0;
-/** 月面の画像を取得できなかった。選んでいる間は、テスト画像で代えていることを知らせる */
-let moonFailed = false;
-function moonNote(): void {
-  if (S.src === 'moon' && moonFailed)
-    mFile.textContent = '月面の画像を取得できませんでした。代わりにテスト画像を表示しています';
+/** 選んだファイルを読めなかった知らせを出している。後から届いた同梱の画像の失敗で消さない */
+let unread = false;
+/** 取得できなかった画像。選んでいる間は、代わりの画像を表示していることを知らせる */
+const failed = { chart: false, moon: false };
+function failNote(): void {
+  const alt = failed.chart ? '点と線の絵' : 'テスト画像';
+  if (S.src === 'moon' && failed.moon)
+    mFile.textContent = `月面の画像を取得できませんでした。代わりに${alt}を表示しています`;
+  if (S.src === 'chart' && failed.chart)
+    mFile.textContent = `テスト画像を取得できませんでした。代わりに${alt}を表示しています`;
 }
 const srcCh = new Choice<SrcName>($('#p-src'), (v) => {
   if (v === 'own') {
@@ -690,7 +675,8 @@ $('#p-src').addEventListener('click', (e) => {
   if (!v || v === 'own') return;
   picked++;
   mFile.textContent = '';
-  moonNote();
+  unread = false;
+  failNote();
 });
 const edgeCh = new Choice<Edge>($('#p-edge'), (v) => {
   S.edge = v;
@@ -721,8 +707,11 @@ S.kn = knCh.value || 'gauss';
 function ownImage(f: File): void {
   const id = ++picked;
   mFile.textContent = '';
+  unread = false;
   const fail = (): void => {
-    if (id === picked) mFile.textContent = `${f.name} を画像として読めませんでした`;
+    if (id !== picked) return;
+    mFile.textContent = `${f.name} を画像として読めませんでした`;
+    unread = true;
   };
   if (!f.type.startsWith('image/')) {
     fail();
@@ -884,17 +873,21 @@ useSrc();
 ready = true;
 recompute(true);
 frameLoop(tick, { maxDt: 0.05 }).start();
-loadImage(
-  `${BASE}image-convolution/moon.jpg`,
-  (im) => {
-    SRCIMG.moon = cover(im);
-    if (S.src === 'moon') {
+/** 同梱の画像を読み、表示する画像が変われば描き直す（月面が届くまではテスト画像を表示している） */
+function bundled(k: 'chart' | 'moon', file: string): void {
+  loadImage(
+    `${BASE}image-convolution/${file}`,
+    (im) => {
+      SRCIMG[k] = cover(im);
+      const was = SRC;
       useSrc();
-      recompute();
-    }
-  },
-  () => {
-    moonFailed = true;
-    moonNote();
-  },
-);
+      if (SRC !== was) recompute();
+    },
+    () => {
+      failed[k] = true;
+      if (!unread) failNote();
+    },
+  );
+}
+bundled('chart', 'chart.webp');
+bundled('moon', 'moon.jpg');
