@@ -1,7 +1,8 @@
 /** 基板に差し込んだ部品の立体。座標は世界の座標（X 右・Y 手前・Z 上。長さは等倍）で、基板の表が Z = 0 */
+
+import type { Mesh, V3 } from '@lib/gfx/mesh';
 import { boneOf } from '@lib/gfx/turned';
 import { COLORS, type ColorKey, DIGIT_KEYS } from '@lib/num/colorcode';
-import type { Mesh, V3 } from './mesh';
 
 export type Dir = 'v' | 'h';
 const TIN = '#c6ced4',

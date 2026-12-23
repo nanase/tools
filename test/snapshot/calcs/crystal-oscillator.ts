@@ -19,7 +19,14 @@ import {
   VDD,
   zOut,
 } from '../../../src/tools/crystal-oscillator/model';
-import { BADGE_W, drawSchematic, PROBE_NAME, PROBES, SEGS } from '../../../src/tools/crystal-oscillator/schematic';
+import {
+  BADGE_W,
+  drawSchematic,
+  PROBE_NAME,
+  PROBES,
+  runsOf,
+  YB,
+} from '../../../src/tools/crystal-oscillator/schematic';
 import { type Scenes, str } from '../support';
 
 const pF = 1e-12;
@@ -119,11 +126,14 @@ scenes['model/admittance'] = () => {
 /* schematic */
 scenes['schematic/定数'] = () => ({ PROBES, PROBE_NAME, BADGE_W });
 scenes['schematic/drawSchematic'] = () => str(drawSchematic());
-scenes['schematic/SEGS 電流の通り道'] = () => {
+scenes['schematic/runsOf 電流の通り道'] = () => {
   const x = XT.m8,
     r = solve(x, x.def),
     p = probe(r, x.def, r.vIn, 1, true);
-  return SEGS.map((s) => ({ a: s.a, b: s.b, i: s.i(p) }));
+  return runsOf([
+    [270, YB],
+    [180, YB],
+  ]).map((s) => ({ pts: s.pts, i: s.i(p) }));
 };
 
 export default scenes;
