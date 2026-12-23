@@ -1,10 +1,11 @@
 /**
- * カウンタと分周のページの図: 水晶と 15 段のランプの列・7 セグメントの時刻・6 段の T フリップフロップと波形。
+ * カウンタと分周のページの図: ふたを開けた置き時計（clock-box.ts）と、6 段の T フリップフロップと波形。
  * 図の形（幅・速さ・鳴らす段で決まる）は文字列で作って置き、こまごとの値は paint でクラスと波形の d だけを替える。
  * 作り直すのは幅・速さを変えたときだけにし、スピーカーのボタンのフォーカスとホバーを保つ。
  * 水晶は端子が 2 つの部品なので、インバータの入力と出力の間につないだ発振回路（ピアース発振回路）として描き、
  * インバータの出力を 1 段目のクロックへつなぐ
  */
+import { clockBox } from './clock-box';
 import {
   digits,
   F32,
@@ -20,8 +21,8 @@ import {
   winSec,
   winTop,
 } from './model';
+import { rd, SEG7 } from './solid';
 
-const rd = (v: number): number => Math.round(v * 10) / 10;
 /** 点滅が速すぎて、ランプを半分の明るさで出す速さ [回/秒] */
 const BLUR_HZ = 6;
 /** 鳴らせる段の上限 [Hz]。これより高い段のスピーカーは押せない */
@@ -35,28 +36,6 @@ function ah(x: number, y: number, a: number, cls: string, s = 6): string {
   const bx = x - c * s,
     by = y - n * s;
   return `<path class="${cls}" d="M${rd(x)} ${rd(y)}L${rd(bx - n * s * 0.5)} ${rd(by + c * s * 0.5)}L${rd(bx + n * s * 0.5)} ${rd(by - c * s * 0.5)}Z"/>`;
-}
-
-/* ---------- 7 セグメント ---------- */
-const SEG7 = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg'];
-/** 7 セグメントの 1 桁（幅 w・高さ h）。区画は data-g（桁）と data-c（区画の名前） */
-function digit7(x: number, y: number, w: number, h: number, g: number): string {
-  const t = Math.max(3, w * 0.17),
-    q = t * 0.35,
-    m = h / 2;
-  const hz = (k: string, yy: number) =>
-    `<path class="seg7" data-g="${g}" data-c="${k}" d="M${rd(x + q + t / 2)} ${rd(yy)}l${rd(t / 2)} ${rd(-t / 2)}H${rd(x + w - q - t)}l${rd(t / 2)} ${rd(t / 2)}l${rd(-t / 2)} ${rd(t / 2)}H${rd(x + q + t)}Z"/>`;
-  const vt = (k: string, xx: number, y0: number, y1: number) =>
-    `<path class="seg7" data-g="${g}" data-c="${k}" d="M${rd(xx)} ${rd(y0 + q + t / 2)}l${rd(t / 2)} ${rd(t / 2)}V${rd(y1 - q - t)}l${rd(-t / 2)} ${rd(t / 2)}l${rd(-t / 2)} ${rd(-t / 2)}V${rd(y0 + q + t)}Z"/>`;
-  return (
-    hz('a', y + t / 2) +
-    hz('g', y + m) +
-    hz('d', y + h - t / 2) +
-    vt('f', x + t / 2, y, y + m) +
-    vt('b', x + w - t / 2, y, y + m) +
-    vt('e', x + t / 2, y + m, y + h) +
-    vt('c', x + w - t / 2, y + m, y + h)
-  );
 }
 
 /**
@@ -80,108 +59,6 @@ function osc(x: number, y: number, dy: number): { s: string; xo: number; xr: num
 /** スピーカーのボタン（図の中）。押せない段は aria-disabled */
 const spk = (x: number, y: number, k: number, on: boolean, dis: boolean): string =>
   `<g class="ct-spk${on ? ' on' : ''}${dis ? ' dis' : ''}" data-snd="${k}" role="button" tabindex="${dis ? -1 : 0}" aria-pressed="${on}"${dis ? ' aria-disabled="true"' : ''} aria-label="${k ? `${k} 段目` : '水晶'}の音" transform="translate(${x} ${y})"><rect x="0" y="0" width="28" height="24" rx="4"/><path d="M7 9H10L14 5.5V18.5L10 15H7Z"/><path class="wv" d="M17 9Q19 12 17 15M19.5 7Q23 12 19.5 17"/></g>`;
-
-/* ---------- 水晶と 15 段のランプの列 ---------- */
-function lampChain(W: number, top: number, wt: number): { s: string; H: number; end: { x: number; y: number } } {
-  const cw = W < 520 ? 52 : 60,
-    cols = Math.min(STAGES + 1, Math.max(4, Math.floor((W - 8) / cw)));
-  const rows = Math.ceil((STAGES + 1) / cols),
-    pitch = 78,
-    y0 = top + 14;
-  const x0 = (W - cols * cw) / 2 + cw / 2;
-  const pos = (i: number) => {
-    const r = Math.floor(i / cols),
-      c = i % cols;
-    return { r, x: x0 + (r % 2 ? cols - 1 - c : c) * cw, y: y0 + r * pitch };
-  };
-  let s = `<text class="smj" x="${pos(0).x}" y="${top + 6}" text-anchor="middle">水晶発振</text><text class="smj" x="${pos(1).x - cw / 2 + 4}" y="${top + 6}">T フリップフロップ 15 段</text>`;
-  for (let i = 0; i <= STAGES; i++) {
-    const p = pos(i),
-      yc = p.y + 16,
-      bx = p.x - cw / 2 + 3;
-    if (i >= wt && i < wt + ROWS)
-      s += `<rect class="mk" x="${bx}" y="${p.y - 2}" width="${cw - 6}" height="56" rx="4"/>`;
-    /* 押すとその段の波形を出す */
-    s += `<g class="ct-st" data-st="${i}" role="button" tabindex="0" aria-label="${i ? `${i} 段目` : '水晶発振'}の波形を表示"><rect class="hit" x="${bx}" y="${p.y - 2}" width="${cw - 6}" height="56" rx="4"/><rect class="hl" data-hl="${i}" x="${bx}" y="${p.y - 2}" width="${cw - 6}" height="56" rx="4"/>`;
-    if (i === 0) {
-      /* 波形の行と同じ形を 85 % に縮め、出力をランプの高さにそろえる */
-      const O = osc(p.x - 14, yc, 16),
-        S = 0.85,
-        X = (v: number) => rd(p.x + (v - p.x) * S);
-      s += `<g transform="translate(${p.x} ${yc}) scale(${S}) translate(${-p.x} ${-yc})">${O.s}</g>`;
-      s += `<g data-l="0"><path class="w" d="M${X(O.xo)} ${yc}H${p.x + 15}"/><circle class="dot" cx="${X(O.xr)}" cy="${yc}" r="2"/></g>`;
-      s += `<text class="sm" x="${p.x}" y="${p.y + 46}" text-anchor="middle">${F32}</text>`;
-    } else {
-      s += `<circle class="ledc" data-l="${i}" cx="${p.x}" cy="${yc}" r="8.5"/>`;
-      s += `<text class="${i === STAGES ? 'v' : 'sm'}" x="${p.x}" y="${p.y + 46}" text-anchor="middle">${i === STAGES ? '1 Hz' : stF(i)}</text>`;
-    }
-    s += '</g>';
-    if (i < STAGES) {
-      const q = pos(i + 1);
-      if (q.r === p.r) {
-        const dir = q.x > p.x ? 1 : -1;
-        s += `<path class="w" d="M${p.x + dir * 15} ${yc}H${q.x - dir * 17}"/>${ah(q.x - dir * 12, yc, dir > 0 ? 0 : Math.PI, 'ah ink')}`;
-      } else s += `<path class="w" d="M${p.x} ${p.y + 52}V${q.y + 2}"/>${ah(p.x, q.y + 6, Math.PI / 2, 'ah ink')}`;
-    }
-  }
-  const pl = pos(STAGES);
-  return { s, H: y0 + rows * pitch - 20, end: { x: pl.x, y: pl.y + 52 } };
-}
-
-/* ---------- 7 セグメントの時刻と桁上げ ---------- */
-function clockDisplay(W: number, top: number, src: { x: number; y: number }): { s: string; H: number } {
-  const dw = Math.min(46, (W - 30) / 8.4),
-    pad = Math.round(dw * 0.28),
-    dTop = top + 22 + pad,
-    dh = dw * 1.75,
-    gap = dw * 0.32,
-    colW = dw * 0.7;
-  const total = 6 * dw + 3 * gap + 2 * colW,
-    xs: number[] = [];
-  let x = (W - total) / 2;
-  for (let k = 0; k < 6; k++) {
-    xs.push(x);
-    x += dw + (k % 2 === 0 ? gap : k < 5 ? colW : 0);
-  }
-  const sx = xs[5] + dw / 2,
-    pTop = dTop - pad;
-  /* 7 セグメントの板（明るいテーマでも消えた区画と点いた区画の差が見えるよう暗くする） */
-  let s = `<rect class="plate" x="${rd(xs[0] - pad)}" y="${rd(pTop)}" width="${rd(total + 2 * pad)}" height="${rd(dh + 2 * pad)}" rx="6"/>`;
-  s += `<path class="w" data-ck="" d="M${src.x} ${src.y}V${rd(pTop - 12)}H${rd(sx)}V${rd(pTop - 6)}"/>${ah(sx, pTop - 1, Math.PI / 2, 'ah ink')}`;
-  for (let k = 0; k < 6; k++) s += digit7(xs[k], dTop, dw, dh, k);
-  for (const k of [1, 3]) {
-    const cx = xs[k] + dw + colW / 2;
-    s += `<circle class="col7" cx="${rd(cx)}" cy="${rd(dTop + dh * 0.32)}" r="${rd(dw * 0.07)}"/><circle class="col7" cx="${rd(cx)}" cy="${rd(dTop + dh * 0.68)}" r="${rd(dw * 0.07)}"/>`;
-  }
-  const ly = dTop + dh + pad + 20;
-  const lb = (xx: number, tx: string) =>
-    `<text class="lb" x="${rd(xx)}" y="${rd(ly)}" text-anchor="middle">${tx}</text>`;
-  s +=
-    lb(xs[0] + dw + gap / 2, '24 進') +
-    lb(xs[2] + dw / 2, '6 進') +
-    lb(xs[3] + dw / 2, '10 進') +
-    lb(xs[4] + dw / 2, '6 進') +
-    lb(xs[5] + dw / 2, '10 進');
-  /* 桁上げの矢印: 秒の 1 の位 → 10 の位 → 分の 1 の位 → 10 の位 → 時 */
-  const cy = ly + 14;
-  (
-    [
-      [5, 4],
-      [4, 3],
-      [3, 2],
-      [2, 1],
-    ] as const
-  ).forEach(([a, b], j) => {
-    const xa = xs[a] + dw / 2 - 12,
-      xb = b === 1 ? xs[0] + dw + gap / 2 + 18 : xs[b] + dw / 2 + 12;
-    s += `<g class="cy" data-cy="${j}"><path class="w" d="M${rd(xa)} ${rd(cy)}H${rd(xb + 5)}"/>${ah(xb, cy, Math.PI, 'ah')}</g>`;
-  });
-  /* この 1 秒の振動回数（15 段のランプが 2 進で数えている値 + 1） */
-  const iy = cy + 32;
-  /* 数字は右寄せにして、桁が増えても「/ 32768」を動かさない */
-  s += `<text class="lb" x="${rd(W / 2 - 14)}" y="${rd(iy)}" text-anchor="end">この 1 秒の振動回数</text><text class="v" data-in="" x="${rd(W / 2 + 36)}" y="${rd(iy)}" text-anchor="end">1</text><text class="sm" x="${rd(W / 2 + 40)}" y="${rd(iy)}">/ ${F32}</text>`;
-  return { s, H: iy + 8 - top };
-}
 
 /* ---------- 6 段の T フリップフロップと波形 ---------- */
 export interface Row {
@@ -269,12 +146,9 @@ function ladder(W: number, top: number, sp: number, sndOn: ReadonlySet<number>):
 /** 図の全体。W は幅 [px]、sp は速さ、sndOn は鳴らしている段 */
 export function figSvg(W: number, sp: number, sndOn: ReadonlySet<number>): { svg: string; geo: Ladder } {
   const wt = winTop(sp);
-  const C = lampChain(W, 8, wt);
-  let s = C.s,
-    y = C.H;
-  const D = clockDisplay(W, y, C.end);
-  s += D.s;
-  y += D.H + 14;
+  const box = clockBox(W, wt);
+  let s = box.s,
+    y = box.H;
   const ks = `${wt ? `${wt} 段` : '水晶'}〜${wt + ROWS - 1} 段の波形`;
   s += `<path class="cg" d="M8 ${y}H${W - 8}"/><text class="lb" x="8" y="${y + 24}">${ks}</text>`;
   const L = ladder(W, y + 36, sp, sndOn);

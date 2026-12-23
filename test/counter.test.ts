@@ -128,7 +128,7 @@ describe('図', () => {
     expect(svg.match(/data-snd=/g)?.length).toBe(6);
     expect(svg).toContain('10 段〜15 段の波形');
     expect(svg.match(/class="mk"/g)?.length).toBe(6);
-    /* ランプの列の 16 個はどれも押せる */
+    /* 置き時計の 16 個の段はどれも押せる */
     expect(svg.match(/data-st=/g)?.length).toBe(16);
     expect(svg).toContain('この 1 秒の振動回数');
   });
