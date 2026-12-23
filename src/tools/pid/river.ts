@@ -1,8 +1,16 @@
-/** 川の枠の図（上から見た川・岸の目盛り・ブイ・ボート・矢印）。キャンバスに描き、計算は持たない */
+/**
+ * 川の図（斜め上から見た川・ボート・ブイ・目盛り・矢印）。計算は持たない。
+ * 景色は river-gl.ts が立体で描き、WebGL2 を使えないときと用意ができるまでは river-flat.ts が簡略な絵で描く。
+ * どちらの絵にも、線・目盛り・文字・矢印をここで同じように重ねる
+ */
 
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
+import { onContextLoss } from '@lib/gfx/context-loss';
 import { roundStep } from '@lib/plot/axis';
 import { cssVars } from '@lib/ui/theme';
+import { drawFlat } from './river-flat';
+import { RiverGL } from './river-gl';
+import { BUOY_DY, rgb, rows, type Scene } from './river-scene';
 
 /** 図の範囲 [m]。出発と目標の両側に、間の距離の 35 %（少なくとも 8 m）の余白を取る */
 export function viewOf(x0: number, r: number): { lo: number; hi: number } {
@@ -38,12 +46,17 @@ export interface Foam {
 export interface Frame {
   lo: number;
   hi: number;
-  /** 時刻 [s]（水の筋を流す） */
+  /** 時刻 [s] */
   t: number;
+  /** 流速 [m/s] */
   w: number;
   r: number;
   x0: number;
   x: number;
+  /** 水に対する速さ [m/s] */
+  v: number;
+  /** 実際の推力 [m/s²] */
+  th: number;
   arrows: Arrow[];
   foam: readonly Foam[];
   /** ブイをつかんでいるか・ブイに指が乗っているか */
@@ -55,44 +68,70 @@ export interface Frame {
 export const FOAM_LIFE = 7;
 /** 矢印の長さが飽和の 76 %（tanh 1）になる値 [m/s²] */
 const ARROW_S = 0.4;
-const TOP = 20,
-  BOT = 30,
-  PAD = 16;
+/** 図の左右の余白 [px] */
+const PAD = 16;
 
-type Col = Record<string, string>;
-const TOKENS = [
-  '--ink',
-  '--ink-2',
-  '--ink-3',
-  '--surface',
-  '--ch1',
-  '--ch2',
-  '--warn',
-  '--ic-red',
-  '--rv-water',
-  '--rv-streak',
-  '--rv-bank',
-  '--rv-bank-2',
-  '--rv-i',
-  '--rv-thrust',
-];
+const TOKENS = ['--ink', '--ink-2', '--surface', '--ch1', '--ch2', '--warn', '--ic-red', '--rv-i', '--rv-thrust'];
 
 export class RiverFig {
-  private col: Col = {};
+  private col: Record<string, string> = {};
   private W = 0;
   private H = 0;
   private lo = 0;
   private hi = 1;
   private mono = 'monospace';
   private sans = 'sans-serif';
+  private dark = false;
+  /** 立体の絵。使えないときと用意ができるまでは null */
+  private gl: RiverGL | null = null;
+  /** 一番新しく準備を始めた絵。準備の間に失って戻ると、前の回の結果が後から届くので、それは使わない */
+  private latest: RiverGL | null = null;
+  /** 前に描いた 1 コマ。立体の絵の用意ができたときと、使えなくなったときに描き直す */
+  private last: Frame | null = null;
+  /** 流速を変えた瞬間に水の模様が飛ばないよう、進んだ距離 w·t に足す値 [m] */
+  private shift = 0;
 
   constructor(readonly cv: HTMLCanvasElement) {
     this.recolor();
+    /* 文脈が戻ったら、同じキャンバスで作り直す */
+    const canvas = document.createElement('canvas');
+    onContextLoss(canvas, {
+      lost: () => this.setGL(null),
+      restored: () => this.useGL(canvas),
+    });
+    this.useGL(canvas);
+  }
+
+  private useGL(canvas: HTMLCanvasElement): void {
+    let gl: RiverGL;
+    try {
+      gl = new RiverGL(canvas);
+    } catch {
+      return;
+    }
+    this.latest = gl;
+    gl.prepare().then(
+      () => {
+        if (gl === this.latest && !gl.lost) this.setGL(gl);
+      },
+      (e) => {
+        if (gl !== this.latest || gl.lost) return;
+        console.warn(e);
+        gl.release();
+      },
+    );
+  }
+
+  private setGL(gl: RiverGL | null): void {
+    this.gl = gl;
+    if (this.last) this.draw(this.last);
   }
 
   recolor(): void {
     const v = cssVars(this.cv);
     for (const t of TOKENS) this.col[t] = v(t);
+    const [r, g, b] = rgb(this.col['--surface']);
+    this.dark = 0.3 * r + 0.59 * g + 0.11 * b < 0.5;
     this.mono = v('--mono', 'monospace');
     this.sans = v('--sans', 'sans-serif');
   }
@@ -112,187 +151,206 @@ export class RiverFig {
     return Math.abs(px - this.px(r)) < 22;
   }
 
-  private fitCanvas(): CanvasRenderingContext2D | null {
-    const cv = this.cv,
-      w = cv.clientWidth,
-      h = cv.clientHeight;
-    if (!w || !h) return null;
-    this.W = w;
-    this.H = h;
-    return fitContext(cv, w, h, pixelRatio(2));
-  }
-
   draw(f: Frame): void {
+    const cv = this.cv,
+      W = cv.clientWidth,
+      H = cv.clientHeight,
+      dpr = pixelRatio(2);
+    if (this.last && this.last.w !== f.w) this.shift += (this.last.w - f.w) * f.t;
+    this.last = f;
     this.lo = f.lo;
     this.hi = f.hi;
-    const ctx = this.fitCanvas();
-    if (!ctx) return;
+    if (!W || !H) return;
+    this.W = W;
+    this.H = H;
+    const g = fitContext(cv, W, H, dpr);
+    if (!g) return;
+    const view = { W, H, dpr, dark: this.dark },
+      scene = this.scene(f);
+    if (this.gl && !this.gl.lost) {
+      this.gl.draw(view, scene);
+      /* 画素の数は同じなので、そのまま写す */
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.drawImage(this.gl.cv, 0, 0);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    } else drawFlat(g, view, scene);
+    this.scale(g, f);
+    this.lines(g, f, this.flowLabel(g, f.w));
+    this.forces(g, f);
+  }
+
+  /** ボートが図の中にあるか */
+  private inside(f: Frame): boolean {
+    const x = this.px(f.x);
+    return x >= -4 && x <= this.W + 4;
+  }
+
+  private scene(f: Frame): Scene {
+    const pxm = (this.W - 2 * PAD) / (f.hi - f.lo);
+    return {
+      flow: (f.w * f.t + this.shift) * pxm,
+      t: f.t,
+      streak: Math.abs(f.w) < 1e-9 ? 0 : Math.sign(f.w) * Math.min(80, 14 + Math.abs(f.w) * 14),
+      boat: this.inside(f) ? { x: this.px(f.x), v: Math.tanh(f.v / 4), th: Math.tanh(f.th / ARROW_S) } : null,
+      buoy: { x: this.px(f.r), grow: f.grab ? 1.2 : f.hot ? 1.1 : 1 },
+      start: this.px(f.x0),
+      foam: f.foam.map((b) => ({ x: this.px(b.x), age: b.age / FOAM_LIFE, k: b.k, dy: b.dy })),
+    };
+  }
+
+  /** 護岸の目盛り。端で切れる数字は出さない */
+  private scale(g: CanvasRenderingContext2D, f: Frame): void {
     const { W, H, col: c } = this,
-      X = (m: number) => this.px(m),
-      wy0 = TOP,
-      wy1 = H - BOT;
-    /* 岸と水 */
-    ctx.fillStyle = c['--rv-bank'];
-    ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = c['--rv-water'];
-    ctx.fillRect(0, wy0, W, wy1 - wy0);
-    ctx.strokeStyle = c['--rv-bank-2'];
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(0, wy0 + 0.75);
-    ctx.lineTo(W, wy0 + 0.75);
-    ctx.moveTo(0, wy1 - 0.75);
-    ctx.lineTo(W, wy1 - 0.75);
-    ctx.stroke();
-
-    /* 水の筋: 世界座標で w·t だけずれて流れる */
-    const span = 10,
-      rows = Math.max(4, Math.round((wy1 - wy0 - 16) / 18)),
-      pxm = (W - 2 * PAD) / (f.hi - f.lo),
-      len = Math.min(span * pxm * 0.6, 8 + Math.abs(f.w) * 8),
-      sx = f.w * f.t;
-    ctx.strokeStyle = c['--rv-streak'];
-    ctx.lineWidth = 1.6;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    for (let k = 0; k < rows; k++) {
-      const y = wy0 + 8 + ((wy1 - wy0 - 16) * (k + 0.5)) / rows,
-        ph = (k * 3.7) % span,
-        m0 = Math.floor((f.lo - span - sx - ph) / span) * span + sx + ph;
-      for (let m = m0; m < f.hi + span; m += span) {
-        const x = X(m);
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + (f.w > 0 ? -len : len), y);
-      }
-    }
-    ctx.stroke();
-
-    /* 岸の目盛り */
-    const st = tickStep(f.hi - f.lo, Math.max(3, Math.min(9, W / 90)));
-    ctx.strokeStyle = c['--ink-2'];
-    ctx.fillStyle = c['--ink-2'];
-    ctx.lineWidth = 1;
-    ctx.font = `13px ${this.mono}`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    ctx.beginPath();
+      { y1 } = rows(H),
+      st = tickStep(f.hi - f.lo, Math.max(3, Math.min(9, W / 90)));
+    g.strokeStyle = g.fillStyle = c['--ink'];
+    g.lineWidth = 1;
+    g.lineCap = 'butt';
+    g.font = `13px ${this.mono}`;
+    g.textAlign = 'center';
+    g.textBaseline = 'alphabetic';
+    g.beginPath();
     for (let m = Math.ceil(f.lo / st) * st; m <= f.hi; m += st) {
-      const x = Math.round(X(m)) + 0.5;
-      ctx.moveTo(x, wy1);
-      ctx.lineTo(x, wy1 + 6);
+      const x = Math.round(this.px(m)) + 0.5,
+        s = `${Math.abs(m) < 1e-9 ? '0' : String(+m.toPrecision(6)).replace('-', '−')} m`,
+        half = g.measureText(s).width / 2;
+      g.moveTo(x, y1);
+      g.lineTo(x, y1 + 7);
+      if (x - half >= 1 && x + half <= W - 1) g.fillText(s, x, H - 7);
     }
-    ctx.stroke();
-    for (let m = Math.ceil(f.lo / st) * st; m <= f.hi; m += st)
-      ctx.fillText(`${Math.abs(m) < 1e-9 ? '0' : String(+m.toPrecision(6)).replace('-', '−')} m`, X(m), H - 8);
+    g.stroke();
+  }
 
-    /* 流れの札 */
-    ctx.textAlign = 'left';
-    ctx.font = `13px ${this.sans}`;
-    ctx.fillStyle = c['--ink-2'];
-    const ws = `${Math.abs(f.w).toFixed(1)} m/s`;
-    ctx.fillText(Math.abs(f.w) < 1e-9 ? '流れ 0 m/s' : f.w < 0 ? `◀ 流れ ${ws}` : `流れ ${ws} ▶`, 8, 14);
+  /** 流れの速さと向きの札。右端の x を返す */
+  private flowLabel(g: CanvasRenderingContext2D, w: number): number {
+    const v = `${Math.abs(w).toFixed(1)} m/s`,
+      s = Math.abs(w) < 1e-9 ? '流れ 0 m/s' : w < 0 ? `◀ 流れ ${v}` : `流れ ${v} ▶`;
+    g.font = `13px ${this.sans}`;
+    g.textAlign = 'left';
+    const width = g.measureText(s).width + 14;
+    g.fillStyle = this.col['--surface'];
+    g.globalAlpha = 0.82;
+    g.beginPath();
+    g.roundRect(6, 5, width, 20, 4);
+    g.fill();
+    g.globalAlpha = 1;
+    g.fillStyle = this.col['--ink'];
+    g.fillText(s, 13, 19.5);
+    return 6 + width;
+  }
 
-    const yc = wy0 + (wy1 - wy0) * 0.7;
-    /* 出発の杭 */
-    const xs = X(f.x0);
-    ctx.strokeStyle = c['--ink-3'];
-    ctx.setLineDash([3, 4]);
-    ctx.beginPath();
-    ctx.moveTo(xs, yc - 14);
-    ctx.lineTo(xs, wy1);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    /* ブイ（目標）: 縦の破線と、ボートの線の下の浮き */
-    const rx = X(f.r),
-      red = c['--ic-red'];
-    ctx.strokeStyle = red;
-    ctx.lineWidth = f.grab || f.hot ? 2 : 1.2;
-    ctx.setLineDash([3, 3]);
-    ctx.beginPath();
-    ctx.moveTo(rx, wy0 + 2);
-    ctx.lineTo(rx, wy1 - 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    const by = Math.min(wy1 - 9, yc + 19);
-    ctx.fillStyle = red;
-    ctx.beginPath();
-    ctx.arc(rx, by, f.grab ? 8.5 : 7, 0, 2 * Math.PI);
-    ctx.fill();
-    ctx.fillStyle = c['--surface'];
-    ctx.fillRect(rx - 5, by - 1, 10, 2);
-    ctx.fillStyle = red;
-    ctx.font = `italic 600 15px ${this.mono}`;
-    ctx.textAlign = 'left';
-    ctx.fillText('r', rx + 6, wy0 + 15);
-
-    /* 泡: 船尾から出て水と一緒に流れる */
-    ctx.fillStyle = c['--rv-streak'];
-    for (const b of f.foam) {
-      const x = X(b.x);
-      if (x < -6 || x > W + 6) continue;
-      ctx.globalAlpha = Math.max(0, (1 - b.age / FOAM_LIFE) * (0.3 + 0.7 * b.k));
-      ctx.beginPath();
-      ctx.arc(x, yc + b.dy * (5 + b.age * 2), 1.4 + b.age * 0.45, 0, 2 * Math.PI);
-      ctx.fill();
+  /** 出発・目標・ボートの位置を目盛りへ下ろす線。flowR は流れの札の右端 */
+  private lines(g: CanvasRenderingContext2D, f: Frame, flowR: number): void {
+    const { W, H, col: c } = this,
+      { y1, yc } = rows(H),
+      red = c['--ic-red'],
+      rx = this.px(f.r),
+      by = yc + BUOY_DY,
+      lw = f.grab || f.hot ? 2.2 : 1.5,
+      /* 札と重なる目標の線と文字は、札の下から始める */
+      top = rx < flowR + 4 ? 28 : 4;
+    /* 出発と目標が重なるときは、目標の線だけにする */
+    const sx = this.px(f.x0);
+    if (Math.abs(sx - rx) >= 10) this.line(g, sx, yc - 8, y1, c['--ink-2'], 1, true);
+    if (this.inside(f)) {
+      const x = this.px(f.x),
+        hit = Math.abs(x - rx) < 10;
+      this.line(g, x, yc - 3, hit ? by - 9 : y1 - 6, c['--ch1'], 1.5);
+      this.mark(g, x, y1 - 8, y1, c['--ch1']);
     }
-    ctx.globalAlpha = 1;
+    this.line(g, rx, top, by - 9, red, lw, true);
+    this.line(g, rx, by + 9, y1, red, lw, true);
+    this.mark(g, rx, y1 + 9, y1 + 1, red);
+    g.font = `italic 600 15px ${this.mono}`;
+    const left = rx > W - 20;
+    g.textAlign = left ? 'right' : 'left';
+    this.text(g, 'r', rx + (left ? -6 : 6), top + 13, red);
+  }
 
-    /* ボート。範囲の外なら端に印 */
-    const bx = X(f.x);
-    if (!(bx >= -4 && bx <= W + 4)) {
-      const left = !(bx > W + 4);
-      ctx.fillStyle = c['--warn'];
-      const ex = left ? 6 : W - 6;
-      ctx.beginPath();
-      ctx.moveTo(ex, yc);
-      ctx.lineTo(ex + (left ? 12 : -12), yc - 8);
-      ctx.lineTo(ex + (left ? 12 : -12), yc + 8);
-      ctx.closePath();
-      ctx.fill();
+  /** P・I・D などの矢印。ボートの上に積み、長さは飽和する目盛り。ボートが図の外なら端に印を出す */
+  private forces(g: CanvasRenderingContext2D, f: Frame): void {
+    const { W, H, col: c } = this,
+      { yc } = rows(H),
+      x = this.px(f.x);
+    if (!this.inside(f)) {
+      const right = x > W + 4,
+        ex = right ? W - 6 : 6,
+        s = right ? -12 : 12;
+      g.fillStyle = c['--warn'];
+      g.beginPath();
+      g.moveTo(ex, yc);
+      g.lineTo(ex + s, yc - 8);
+      g.lineTo(ex + s, yc + 8);
+      g.closePath();
+      g.fill();
       return;
     }
-    this.boat(ctx, bx, yc);
-
-    /* 矢印: ボートの上に積む。長さは飽和する目盛り */
     const L = Math.min(110, W * 0.14);
-    let ay = yc - 17;
+    let y = yc - 21;
     for (const a of f.arrows) {
-      this.arrow(ctx, bx, ay, L * Math.tanh(a.v / ARROW_S), c[a.col] || c['--ink'], a.name, a.lw ?? 3);
-      ay -= 15;
+      this.arrow(g, x, y, L * Math.tanh(a.v / ARROW_S), c[a.col] || c['--ink'], a.name, a.lw ?? 3);
+      y -= 15;
     }
   }
 
-  private boat(ctx: CanvasRenderingContext2D, x: number, y: number): void {
-    const c = this.col;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.fillStyle = c['--surface'];
-    ctx.strokeStyle = c['--ink'];
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(-17, -7);
-    ctx.lineTo(8, -7);
-    ctx.quadraticCurveTo(19, -4, 21, 0);
-    ctx.quadraticCurveTo(19, 4, 8, 7);
-    ctx.lineTo(-17, 7);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(-9, -7);
-    ctx.lineTo(-9, 7);
-    ctx.moveTo(4, -7);
-    ctx.lineTo(4, 7);
-    ctx.stroke();
-    /* 船外機 */
-    ctx.fillStyle = c['--ink'];
-    ctx.fillRect(-23, -3.5, 6, 7);
-    ctx.restore();
+  /** 縦の線。水の模様に紛れないよう、地の色で縁を取る */
+  private line(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y0: number,
+    y1: number,
+    col: string,
+    lw: number,
+    dash = false,
+  ): void {
+    g.lineCap = 'butt';
+    g.setLineDash(dash ? [4, 3] : []);
+    g.beginPath();
+    g.moveTo(x, y0);
+    g.lineTo(x, y1);
+    g.globalAlpha = 0.45;
+    g.strokeStyle = this.col['--surface'];
+    g.lineWidth = lw + 2;
+    g.stroke();
+    g.globalAlpha = 1;
+    g.strokeStyle = col;
+    g.lineWidth = lw;
+    g.stroke();
+    g.setLineDash([]);
+  }
+
+  /** 目盛りを指す三角。tip が先の縦の位置 */
+  private mark(g: CanvasRenderingContext2D, x: number, base: number, tip: number, col: string): void {
+    g.beginPath();
+    g.moveTo(x, tip);
+    g.lineTo(x - 5, base);
+    g.lineTo(x + 5, base);
+    g.closePath();
+    this.edged(g, col);
+  }
+
+  /** 今の図形を、地の色の縁を付けて塗る */
+  private edged(g: CanvasRenderingContext2D, col: string): void {
+    g.strokeStyle = this.col['--surface'];
+    g.lineWidth = 3;
+    g.lineJoin = 'round';
+    g.stroke();
+    g.fillStyle = col;
+    g.fill();
+  }
+
+  /** 縁取りした文字 */
+  private text(g: CanvasRenderingContext2D, s: string, x: number, y: number, col: string): void {
+    g.strokeStyle = this.col['--surface'];
+    g.lineWidth = 3.5;
+    g.lineJoin = 'round';
+    g.strokeText(s, x, y);
+    g.fillStyle = col;
+    g.fillText(s, x, y);
   }
 
   private arrow(
-    ctx: CanvasRenderingContext2D,
+    g: CanvasRenderingContext2D,
     x: number,
     y: number,
     len: number,
@@ -300,33 +358,28 @@ export class RiverFig {
     name: string,
     lw: number,
   ): void {
-    ctx.strokeStyle = col;
-    ctx.fillStyle = col;
-    ctx.lineWidth = lw;
-    ctx.lineCap = 'butt';
+    g.beginPath();
     if (Math.abs(len) >= 2) {
       const s = Math.sign(len),
+        h = Math.min(9, Math.abs(len)),
         e = x + len,
-        h = Math.min(9, Math.abs(len));
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(e - s * h * 0.7, y);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(e, y);
-      ctx.lineTo(e - s * h, y - 5);
-      ctx.lineTo(e - s * h, y + 5);
-      ctx.closePath();
-      ctx.fill();
-    } else {
-      ctx.beginPath();
-      ctx.arc(x, y, 2.5, 0, 2 * Math.PI);
-      ctx.fill();
-    }
-    ctx.font = `600 13px ${this.mono}`;
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = len >= 0 ? 'right' : 'left';
-    ctx.fillText(name, x + (len >= 0 ? -7 : 7), y + 0.5);
-    ctx.textBaseline = 'alphabetic';
+        /* 軸と先をつないだ 1 つの形にして、縁を外側だけに付ける */
+        neck = e - s * h,
+        w = Math.min(lw / 2, 5);
+      g.moveTo(x, y - w);
+      g.lineTo(neck, y - w);
+      g.lineTo(neck, y - 5);
+      g.lineTo(e, y);
+      g.lineTo(neck, y + 5);
+      g.lineTo(neck, y + w);
+      g.lineTo(x, y + w);
+      g.closePath();
+    } else g.arc(x, y, 2.5, 0, 2 * Math.PI);
+    this.edged(g, col);
+    g.font = `600 13px ${this.mono}`;
+    g.textBaseline = 'middle';
+    g.textAlign = len >= 0 ? 'right' : 'left';
+    this.text(g, name, x + (len >= 0 ? -7 : 7), y + 0.5, col);
+    g.textBaseline = 'alphabetic';
   }
 }

@@ -28,6 +28,7 @@ import {
   vscale,
 } from './model';
 import { type Arrow, FOAM_LIFE, type Foam, RiverFig, viewOf } from './river';
+import { STERN } from './river-scene';
 
 /** ライブの表示窓の長さ（60 s ぶんのステップ数） */
 const LEN = 600;
@@ -133,6 +134,7 @@ const EV: Record<EvKind, string> = {
 /** 直前のステップの値（描くときに今のステップとの間を補う） */
 interface Snap {
   x: number;
+  v: number;
   t: number;
   up: number;
   ui: number;
@@ -156,7 +158,7 @@ export class Live {
   private pt = 0;
   /* ライブ */
   private foam: Foam[] = [];
-  private prev: Snap = { x: 0, t: 0, up: 0, ui: 0, ud: 0, th: 0 };
+  private prev: Snap = { x: 0, v: 0, t: 0, up: 0, ui: 0, ud: 0, th: 0 };
   private readonly rx = new Ring();
   private readonly rr = new Ring();
   private readonly rv = new Ring();
@@ -302,7 +304,7 @@ export class Live {
   /** 今のステップの値を、描くときの補いの起点として残す */
   private snap(): void {
     const b = this.boat;
-    this.prev = { x: b.x, t: b.t, up: b.up, ui: b.ui, ud: b.ud, th: b.a / DT };
+    this.prev = { x: b.x, v: b.v, t: b.t, up: b.up, ui: b.ui, ud: b.ud, th: b.a / DT };
   }
 
   private step(): void {
@@ -315,7 +317,7 @@ export class Live {
       f.age += DT;
     }
     this.foam = this.foam.filter((f) => f.age < FOAM_LIFE);
-    /* 船尾（ボートの絵の左端）から泡を出す。推力が強いほど濃い */
+    /* 船尾のプロペラから泡を出す。推力が強いほど濃い */
     const th = Math.abs(b.a / DT);
     if (th > 0.01 && Math.round(b.t / DT) % 2 === 0)
       this.foam.push({ x: this.stern(b.x), age: 0, k: Math.min(1, th / 0.4), dy: ((b.t * 7.31) % 1) - 0.5 });
@@ -325,7 +327,7 @@ export class Live {
   }
 
   private stern(x: number): number {
-    return this.fig.meter(this.fig.px(x) - 22);
+    return this.fig.meter(this.fig.px(x) - STERN);
   }
 
   private record(): void {
@@ -427,6 +429,8 @@ export class Live {
       r: this.dragR ?? p.r,
       x0: p.x0,
       x,
+      v: g(R.V),
+      th: g(R.A),
       arrows: this.arrows({ p: up, i: ui, d: ud, u: up + ui + ud, t: g(R.A) }),
       foam,
       grab: this.dragR !== null,
@@ -467,6 +471,8 @@ export class Live {
       r: this.dragR ?? b.p.r,
       x0: b.p.x0,
       x,
+      v: lerp(q.v, b.v, u),
+      th: lerp(q.th, b.a / DT, u),
       arrows: this.arrows({
         p: lerp(q.up, b.up, u),
         i: lerp(q.ui, b.ui, u),
