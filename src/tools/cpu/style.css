@@ -1,6 +1,8 @@
-/* 4 ビット CPU のページ。--cp-on 値の流れ（論理ゲートの 1 の線と同じ橙）・--cp-on-soft 行き先の地・--cp-off 線 */
-:root{--cp-on:#d9480f;--cp-on-soft:#fbe3d3;--cp-off:#8d959c}
-@media (--dark){:root{--cp-on:#ff8a4c;--cp-on-soft:#4a2a18;--cp-off:#5d666d}}
+/* 4 ビット CPU のページ。--cp-on 値の流れ（論理ゲートの 1 の線と同じ橙）。--cpu-* は図の机・溝・矢じり・机の上の文字・影の濃さ */
+/* 図の線と印の色。図の下の凡例も同じ色にする。テーマで変えない */
+:root{--cpu-flow:#f58a43;--cpu-fetch:#5cc6e2;--cpu-edit:#ffd24a}
+:root{--cp-on:#d9480f;--cpu-desk:#cbc4b4;--cpu-desk-side:#958d7b;--cpu-groove:#7d7666;--cpu-lip:#e3ddd0;--cpu-head:#4c4639;--cpu-ink:#2f2b22;--cpu-shade:.2}
+@media (--dark){:root{--cp-on:#ff8a4c;--cpu-desk:#343c42;--cpu-desk-side:#1c2226;--cpu-groove:#161b1e;--cpu-lip:#4d575e;--cpu-head:#c3cbd0;--cpu-ink:#dfe4e7;--cpu-shade:.4}}
 
 /* 並び: 図は幅いっぱい、その下に PC ではプログラムと音を横に */
 .cp-grid{grid-template-areas:"cpu" "prog" "snd" "how" "thy"}
@@ -17,71 +19,86 @@
 .cp-dp.cp-narrow{display:none;max-width:460px}
 @container (max-width:619.98px){.cp-dp.cp-wide{display:none}.cp-dp.cp-narrow{display:block}.cp-figw .cp-big{display:block}}
 
-.cp-dp .cp-bx{fill:var(--surface);stroke:var(--line-2);stroke-width:1.4}
-.cp-dp .cp-blk.fet .cp-bx{stroke:var(--ch2);stroke-width:2.2}
-.cp-dp .cp-blk.src .cp-bx{stroke:var(--cp-on);stroke-width:2.6}
-.cp-dp .cp-blk.dst .cp-bx{stroke:var(--cp-on);stroke-width:2.6;fill:var(--cp-on-soft)}
-.cp-dp .cp-bt{font:600 13px var(--sans);fill:var(--ink-2)}
-.cp-dp .cp-dv{font:700 15px var(--mono);fill:var(--ink)}
-.cp-dp .cp-grp{font:500 12px var(--sans);fill:var(--ink-3)}
-.cp-dp .cp-irk{fill:var(--inset)}
-.cp-dp .cp-irn{font:600 13px var(--sans);fill:var(--ink-2)}
-.cp-dp .cp-irc{font:700 15px var(--sans);fill:var(--ink)}
-.cp-dp .cp-bit{fill:var(--inset);stroke:var(--line-2);stroke-width:1.2}
-.cp-dp .cp-bit.on{fill:var(--ink-2);stroke:var(--ink-2)}
-.cp-dp .cp-sw{cursor:pointer}
-.cp-dp .cp-swb{fill:var(--inset);stroke:var(--ink-3);stroke-width:1.4}
-.cp-dp .cp-swv{font:700 15px var(--mono);fill:var(--ink-2);pointer-events:none}
-.cp-dp .cp-sw.on .cp-swb{fill:var(--cp-on-soft);stroke:var(--cp-on)}
-.cp-dp .cp-sw.on .cp-swv{fill:var(--cp-on)}
-.cp-dp .cp-sw:hover .cp-swb{stroke-width:2.2}
-.cp-dp .cp-sw:focus{outline:none}
-.cp-dp .cp-sw:focus-visible .cp-swb{stroke:var(--focus);stroke-width:2.4}
-.cp-dp .cp-lamp{fill:var(--led-off);stroke:var(--ink-3);stroke-width:1.2}
-.cp-dp .cp-lamp.on{fill:var(--cp-on);stroke:var(--cp-on);filter:drop-shadow(0 0 5px var(--cp-on))}
-.cp-dp .cp-plus{font:700 34px var(--sans);fill:var(--ink-2)}
-.cp-dp .cp-sub{font:500 12px var(--mono);fill:var(--ink-3)}
-.cp-dp .cp-bus{fill:none;stroke:var(--line-2);stroke-width:7;stroke-linecap:round}
-.cp-dp .cp-busl{fill:none;stroke:none;stroke-width:7;stroke-linecap:round}
-.cp-dp .cp-busl.on{stroke:var(--cp-on)}
-.cp-dp .cp-busn{font:600 12px var(--sans);fill:var(--ink-3)}
-.cp-dp .cp-wr{fill:none;stroke:var(--cp-off);stroke-width:2}
-.cp-dp .cp-wr.on{stroke:var(--cp-on);stroke-width:3}
-.cp-dp .cp-wr.cp-fw.on{stroke:var(--ch2)}
-.cp-dp .cp-ah{fill:var(--cp-off);stroke:none}
-.cp-dp .cp-ah.on{fill:var(--cp-on)}
-.cp-dp .cp-ah.cp-fw.on{fill:var(--ch2)}
-.cp-dp .cp-inc{font:600 13px var(--mono);fill:var(--ink-3)}
-.cp-dp .cp-inc.on{fill:var(--ink);font-weight:700}
-.cp-dp .cp-tag rect{fill:var(--cp-on)}
-.cp-dp .cp-tgb{font:700 15px var(--mono);fill:var(--surface)}
-.cp-dp .cp-tgd{font:700 13px var(--mono);fill:var(--surface)}
-
-/* ROM: 16 行 × 8 ビットのスイッチ。今の行は青、書き換えた行は黄の印、押した直後は黄の枠 */
-.cp-dp .cp-row{fill:transparent}
-.cp-dp .cp-row.cur{fill:color-mix(in srgb,var(--ch2) 22%,transparent)}
-.cp-dp .cp-row.sel{stroke:var(--ink);stroke-width:2.4}
-.cp-dp .cp-row.flash{stroke:var(--ch1);stroke-width:2.4}
-.cp-dp .cp-ra{font:500 12px var(--mono);fill:var(--ink-3)}
-.cp-dp .cp-rbx{cursor:pointer}
-.cp-dp .cp-rbit{fill:var(--surface);stroke:var(--line-2);stroke-width:1.2}
-.cp-dp .cp-rbx.on .cp-rbit{fill:var(--ink-2);stroke:var(--ink-2)}
-.cp-dp .cp-rbx:hover .cp-rbit{stroke:var(--ink);stroke-width:2}
-.cp-dp .cp-rbx:focus{outline:none}
-.cp-dp .cp-rbx:focus-visible .cp-rbit{stroke:var(--focus);stroke-width:2.6}
-.cp-dp .cp-rbv{font:700 12px var(--mono);fill:var(--ink-3);pointer-events:none}
-.cp-dp .cp-rbx.on .cp-rbv{fill:var(--surface)}
-.cp-dp .cp-rcn{font-family:var(--sans);font-weight:700;fill:var(--ink)}
-.cp-dp .cp-rcc{font-family:var(--sans);font-weight:500;fill:var(--ink-2)}
-.cp-dp .cp-edm{fill:none}
-.cp-dp .cp-edm.on{fill:var(--ch1)}
+/* 図の絵: 机に並べた箱の模型。箱の色は parts.ts で塗り、テーマで変わるのは机と溝だけ。しくみの図と早見も同じ規則を使う */
+.cpu-desk{fill:var(--cpu-desk)}
+.cpu-desk-side{fill:var(--cpu-desk-side)}
+.cpu-shade{fill:#000;fill-opacity:var(--cpu-shade)}
+.cpu-lip{fill:none;stroke:var(--cpu-lip);stroke-width:8;stroke-linejoin:round;stroke-linecap:round}
+.cpu-groove{fill:none;stroke:var(--cpu-groove);stroke-width:8;stroke-linejoin:round;stroke-linecap:round}
+.cpu-gb{stroke-width:13}
+/* 線と矢じり。線は値が通る間だけ、溝の上に出す */
+.cp-wr{fill:none;stroke:var(--cpu-flow);stroke-width:6;stroke-linejoin:round;stroke-linecap:round;visibility:hidden}
+.cp-busl{stroke-width:10}
+.cp-wr.on{visibility:visible}
+.cp-wr.cp-fw{stroke:var(--cpu-fetch)}
+.cp-ah{fill:var(--cpu-head)}
+.cp-ah.on{fill:#ffe9d6;stroke:#a84e16;stroke-width:2;paint-order:stroke}
+.cp-ah.cp-fw.on{fill:#dcf7ff;stroke:#1f6f86}
+.cp-bx{stroke:none}
+.cp-blk.fet .cp-bx{stroke:#6fd6f0;stroke-width:3}
+.cp-blk.src .cp-bx{stroke:#ff9a4c;stroke-width:3.4}
+.cp-blk.dst .cp-bx{stroke:#ffb873;stroke-width:5}
+.cp-bt{font:700 14px var(--sans);fill:#f6f7f5}
+.cpu-bts{font-size:13px}
+.cp-grp{font:600 12.5px var(--sans);fill:#dbe6e6}
+.cp-busn{font:700 13px var(--sans);fill:var(--cpu-ink)}
+.cp-dv{font:700 16px var(--mono);fill:#25231d}
+.cp-irn{font:600 13px var(--sans);fill:#5b5648}
+.cp-irc{font:700 16px var(--sans);fill:#25231d}
+.cp-narrow .cp-irc{font-size:14.5px}
+.cp-sub{font:700 13px var(--mono);fill:#e3e4f2}
+.cp-inc{font:700 14px var(--mono);fill:#93b1b9}
+.cp-inc.on{fill:#fff}
+/* 1 は積み木、0 は空いた棚。visible にすると、盆（.cp-tag）を隠しても積み木だけが残る。親に合わせる */
+.cpu-cube{visibility:hidden}
+.on>.cpu-cube{visibility:inherit}
+.on>.cpu-d0{visibility:hidden}
+:is(.cpu-d0,.cpu-d1){font:700 13.5px var(--mono);pointer-events:none}
+.cpu-d0{fill:#a9bfc4}
+.cpu-d1{fill:#25231d}
+.cpu-t-ir{font-size:14px}
+.cp-narrow .cpu-t-ir{font-size:11.5px}
+.cpu-t-reg{font-size:17px}
+.cpu-t-in{font-size:22px}
+.cpu-t-how{font-size:inherit}
+.cpu-hit{fill:transparent;stroke:none}
+.cpu-halo{visibility:hidden}
+.cpu-glass{fill:#77706a}
+.cpu-rim{fill:#4c4742}
+.cpu-shine{fill:#fff;fill-opacity:.3}
+.cp-lamp.on .cpu-halo{visibility:visible}
+.cp-lamp.on .cpu-glass{fill:#ffa650}
+.cp-lamp.on .cpu-rim{fill:#e0701f}
+.cp-lamp.on .cpu-shine{fill:#fff4de;fill-opacity:.95}
+:is(.cp-sw,.cp-rbx){cursor:pointer}
+:is(.cp-sw,.cp-rbx):focus{outline:none}
+:is(.cp-sw,.cp-rbx):hover .cpu-hit{stroke:#fff;stroke-width:1.8}
+:is(.cp-sw,.cp-rbx):focus-visible .cpu-hit{stroke:#fff;stroke-width:3.4}
+/* 入力の棚はいつも明るい縁があるので、縁の外まで太くして区別する */
+.cp-sw:focus-visible .cpu-hit{stroke-width:7}
+/* ROM: 今の行は青、書き換えた行は黄の印、押した直後は黄の線で囲む */
+.cp-row{fill:transparent}
+.cp-row.cur{fill:#5fd0ee;fill-opacity:.42}
+.cp-row.sel{stroke:#fff;stroke-width:2.4}
+.cp-row.flash{stroke:var(--cpu-edit);stroke-width:2.6}
+.cp-ra{font:600 12.5px var(--mono);fill:#c1d3d7}
+.cp-rcn{font-family:var(--sans);font-weight:700;fill:#fff}
+.cp-rcc{font-family:var(--sans);font-weight:500;fill:#dbe6e6}
+.cp-edm{fill:none}
+.cp-edm.on{fill:var(--cpu-edit)}
+/* 値を運ぶ盆 */
+.cp-tgd{font:700 16px var(--mono);fill:#23140a}
+.cpu-tb :is(.cpu-d0,.cpu-d1){font-size:16px}
+.cpu-tb .cpu-d0{fill:#ffcfa6}
+.cp-mini .cp-tgd{font-size:17px}
 
 /* 図の下: 状態と凡例 */
 .cp-sbar{font-size:14px;font-family:var(--sans)}
 .cp-lgd{gap:6px 16px;font-family:var(--sans)}
-.cp-ln{display:inline-block;width:18px;height:3px;border-radius:2px;background:var(--cp-on)}
-.cp-ln.fw{background:var(--ch2)}
-.cp-edm2{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ch1)}
+/* 図の色は明るいので、白い地でも見えるよう縁を付ける */
+.cp-ln{display:inline-block;width:18px;height:5px;border-radius:2px;background:var(--cpu-flow);box-shadow:inset 0 0 0 1px rgb(0 0 0/.4)}
+.cp-ln.fw{background:var(--cpu-fetch)}
+.cp-edm2{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--cpu-edit);box-shadow:inset 0 0 0 1px rgb(0 0 0/.4)}
 .cp-sq{display:inline-block;width:12px;height:12px;border-radius:2px;border:1.5px solid var(--ink-3)}
 
 /* 音 */
@@ -94,26 +111,21 @@
 .chip[aria-pressed="true"] .cp-cs{color:inherit;opacity:.8}
 
 /* しくみ */
-.cp-mini{display:block;width:100%;max-width:228px;height:auto;margin:0 auto}
-.cp-mini .cp-hb{fill:var(--surface);stroke:var(--ink-3);stroke-width:1.4}
-.cp-mini .cp-ht{font:600 11px var(--sans);fill:var(--ink-2)}
-.cp-mini .cp-hn{font:600 14px var(--mono);fill:var(--ink)}
-.cp-mini .cp-hw{fill:none;stroke:var(--ink-3);stroke-width:2;stroke-linejoin:round}
-.cp-mini .cp-hw.on{stroke:var(--cp-on)}
-.cp-mini .cp-hw.dash{stroke-dasharray:4 3}
-.cp-mini .cp-hah{fill:var(--ink-3)}
-.cp-mini .cp-hah.on{fill:var(--cp-on)}
-.cp-mini .cp-hrow{fill:none;stroke:var(--line-2)}
-.cp-mini .cp-hrow.on{fill:color-mix(in srgb,var(--ch2) 30%,transparent);stroke:var(--ch2)}
-.cp-mini .cp-hbit{fill:none;stroke:var(--ink-3);stroke-width:1.2}
-.cp-mini .cp-hbit.on{fill:var(--ink-2)}
-.cp-mini .cp-hbus{stroke:var(--line-2);stroke-width:5;stroke-linecap:round}
-.cp-mini .cp-hbus.on{stroke:var(--cp-on)}
-.cp-mini .cp-htag{fill:var(--cp-on)}
-.cp-mini .cp-htt{font:700 12px var(--mono);fill:var(--surface)}
-.cp-mini .cp-hg{fill:none;stroke:var(--line-2);stroke-width:1.2}
-.cp-mini .cp-hled{fill:var(--led-off)}
-.cp-mini .cp-hled.on{fill:var(--cp-on)}
+.cp-mini{display:block;width:100%;max-width:236px;height:auto;margin:0 auto}
+.cp-ht{font:700 12px var(--sans);fill:var(--cpu-ink)}
+.cpu-hl{font:700 12px var(--sans);fill:#f6f7f5}
+.cpu-hv{font:700 12px var(--sans);fill:#25231d}
+.cp-hw{fill:none;stroke:var(--cpu-groove);stroke-width:3;stroke-linejoin:round}
+.cp-hah{fill:var(--cpu-head)}
+.cp-hw.on{stroke:var(--cpu-flow);stroke-width:3.4}
+.cp-hah.on{fill:var(--cpu-flow)}
+.cp-hw.fw{stroke:var(--cpu-fetch);stroke-width:3.4}
+.cp-hah.fw{fill:var(--cpu-fetch)}
+.cp-hw.dash{stroke:var(--cpu-head);stroke-width:2.2;stroke-dasharray:4.5 3.5}
+.cp-hrow{fill:#6fd6f0;fill-opacity:.22;stroke:#6fd6f0;stroke-width:2.2}
+.cp-hbus{fill:none;stroke:var(--cpu-groove);stroke-width:9}
+.cp-hbus.on{stroke:var(--cpu-flow);stroke-width:6.5}
+.cp-hg{fill:none;stroke:var(--cpu-head);stroke-width:1.6}
 /* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く。
    cpu-kt-* は動く時間帯（1 周のうち 1: 0〜25%・2: 20〜45%・3: 45〜65%・12: 0〜45%。付けないものは 0〜65%） */
 .cpu-kt-1{--how-e:linear(0,1 25%,1)}
@@ -121,31 +133,25 @@
 .cpu-kt-3{--how-e:linear(0,0 45%,1 65%,1)}
 .cpu-kt-12{--how-e:linear(0,1 45%,1)}
 .cpu-k-fade{--how-k:cpu-k-fade}
-.cpu-k-hi{--how-k:cpu-k-hi}
-.cpu-k-bit{--how-k:cpu-k-bit}
 /* 線の長さ（デコードの選ばれた線 56・バスの値の流れ 92）の破線を 1 本にして、ずらして引く */
 .cpu-k-sel{--how-k:cpu-k-sel;stroke-dasharray:56px}
 .cpu-k-bus{--how-k:cpu-k-bus;stroke-dasharray:92px}
 .cpu-k-tag{--how-k:cpu-k-tag}
 .cpu-k-up{--how-k:cpu-k-up}
-.cpu-k-led{--how-k:cpu-k-led}
 @keyframes cpu-k-fade{from{opacity:0}}
-@keyframes cpu-k-hi{from{fill-opacity:0;stroke:var(--line-2)}}
-@keyframes cpu-k-bit{from{fill-opacity:0}}
 @keyframes cpu-k-sel{from{stroke-dashoffset:56px}}
 @keyframes cpu-k-bus{from{stroke-dashoffset:92px}}
 /* 値の 7 は A+B の出口（x=30）から出る */
 @keyframes cpu-k-tag{from{transform:translateX(-45px)}}
 @keyframes cpu-k-up{from{opacity:0;transform:translateY(5px)}}
-@keyframes cpu-k-led{from{fill:var(--led-off)}}
 
 /* 命令 8 種の早見 */
 .cp-oph{margin:18px 0 8px;font-size:14px}
 .cp-ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:8px;margin:0;padding:0;list-style:none}
 .cp-opc{padding:8px 10px;border:1px solid var(--line);border-radius:5px}
-.cp-obs{display:flex;flex-wrap:wrap;gap:3px}
+.cp-obs{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
 .cp-ob{display:inline-grid;place-items:center;min-width:20px;height:22px;padding:0 3px;border:1px solid var(--line-2);border-radius:3px;font:normal 600 12px var(--mono);color:var(--ink-2)}
-.cp-ob.on{background:var(--ink-2);border-color:var(--ink-2);color:var(--surface)}
+.cpu-obv{display:block;width:21px;height:22.75px}
 .cp-ob.r{margin-left:5px;padding:0 6px;font-family:var(--sans)}
 .cp-ob.n{margin-left:5px;padding:0 10px;font-family:var(--sans)}
 .cp-ob.na{border-style:dashed;color:var(--ink-3)}
