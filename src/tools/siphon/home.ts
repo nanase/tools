@@ -1,602 +1,686 @@
-/** サイフォンの断面図: 身近な物の例（灯油ポンプ・水槽の水換え・教訓茶碗・トイレ） */
+/** サイフォンの断面図: 灯油ポンプと水槽の水換え */
 
+import { COL, type Ctx, type G, label, streamW, TAU } from './fig';
+import { add, isDark, jet, layer, lin, path, pick, pipe, rand, reseed, splash } from './kit';
+import type { Pt, Siphon } from './model';
+import { AQ, KER } from './scenes';
 import {
-  COL,
-  type Ctx,
-  floor,
-  label,
-  line,
-  paint,
-  poly,
-  rnd,
-  rr,
-  stream,
-  streamW,
-  TAU,
-  tube,
-  vesselWater,
-  wood,
-} from './fig';
-import type { Pt } from './model';
-import { AQ, CUP, KER, TOI } from './scenes';
+  block,
+  cast,
+  type Glass,
+  glassBack,
+  glassEdge,
+  glassWater,
+  halfDisc,
+  halfLathe,
+  halfPipe,
+  hollow,
+  lathe,
+  mix,
+  type P3,
+  pool3,
+  prism,
+  puddle,
+  px,
+  quad,
+  rectSurf,
+  round,
+  shade,
+  solid,
+  stage,
+  tone,
+  WATER,
+} from './solid';
 
-/** 灯油ポンプ: 台・ポリタンク・ポンプ・カートリッジタンク */
-export function kerosene({ g, V, S, v, small, phase }: Ctx): void {
-  const Sz = v.kst / 100,
+/* ---------- 灯油ポンプ ---------- */
+/** あふれた水の広がり（0〜1）。あふれ始めてから 2 分で広がりきる */
+const spread = (S: Siphon): number => Math.min(1, (S.t - (S.ev.find((e) => e.k === 'over')?.t ?? 0)) / 120);
+
+export function kerosene(c: Ctx, W: number, H: number): void {
+  const { g, V, S, v, small, phase } = c,
+    Sz = v.kst / 100,
     [c0, c1, ch] = KER.ct,
-    [n0, n1, nh] = KER.ctNeck;
-  floor(g, V, -0.06, 0.92, 0);
-  /* 台 */
-  wood(g, V, -0.02, 0, 0.36, Sz);
-  /* ポリタンク: 外形（取っ手・給油口）と中 */
-  const T0 = Sz,
-    T1 = Sz + KER.h;
-  rr(g, V, 0, T0, KER.w, T1, 0.025);
-  paint(g, COL.body, COL.wall, 1.4);
-  const [k0, k1, kh] = KER.neck;
-  rr(g, V, k0, T1 - 0.01, k1, T1 + kh, 0.004);
-  paint(g, COL.body, COL.wall, 1.4);
-  /* 取っ手（握る穴つき） */
-  g.beginPath();
-  g.roundRect(V.X(0.15), V.Z(T1 + 0.07), V.X(0.32) - V.X(0.15), (0.075 + 0.002) * V.k, 0.02 * V.k);
-  g.roundRect(V.X(0.17), V.Z(T1 + 0.05), V.X(0.3) - V.X(0.17), 0.04 * V.k, 0.012 * V.k);
-  paint(g, COL.body, COL.wall, 1.4);
-  poly(g, V, S.src.poly);
-  paint(g, COL.screen, null);
-  rr(g, V, k0 + 0.004, T1 - 0.012, k1 - 0.004, T1 + kh, 0);
-  paint(g, COL.screen, null);
-  vesselWater(g, V, S.src.poly, S.h1, S.src.z0);
-  /* カートリッジタンク（給油口を上に向けて床に置く） */
-  rr(g, V, c0, 0, c1, ch, 0.02);
-  paint(g, COL.body, COL.wall, 1.4);
-  rr(g, V, n0 - 0.004, ch - 0.01, n1 + 0.004, ch + nh, 0.003);
-  paint(g, COL.body, COL.wall, 1.4);
-  g.beginPath();
-  g.roundRect(V.X(0.71), V.Z(ch + 0.05), V.X(0.84) - V.X(0.71), 0.055 * V.k, 0.015 * V.k);
-  g.roundRect(V.X(0.73), V.Z(ch + 0.035), V.X(0.82) - V.X(0.73), 0.03 * V.k, 0.008 * V.k);
-  paint(g, COL.body, COL.wall, 1.4);
+    [n0, n1, nh] = KER.ctNeck,
+    [k0, k1, kh] = KER.neck,
+    T0 = Sz,
+    T1 = Sz + KER.h,
+    key = `kerosene|${small}|${v.kst}`,
+    D = KER.D / 2,
+    CD = KER.ctD / 2,
+    RED = '#e0503c',
+    STEEL = '#b9c6cf';
+  layer(g, W, H, `${key}|obj`, 0.3, (q) => {
+    const s = solid(q, c);
+    if (!isDark() || !small) stage(q, W, H);
+    /* 床の板 */
+    if (!small) {
+      block(s, -0.16, 1.06, -0.09, 0.42, -0.05, 0, '#d9b98d', '#b98f5c');
+      for (let i = 1; i < 5; i++) {
+        const y = -0.09 + (0.51 * i) / 5;
+        q.strokeStyle = 'rgba(134,94,48,.45)';
+        q.lineWidth = 1;
+        q.beginPath();
+        q.moveTo(...px(s, [-0.16, y, 0]));
+        q.lineTo(...px(s, [1.06, y, 0]));
+        q.stroke();
+      }
+      cast(s, -0.02, 0.36, 0, 0.17, Sz + 0.1);
+      cast(s, c0, c1, 0, CD, ch);
+    } else block(s, -0.1, 0.96, -0.05, 0.3, -0.05, 0, '#d9b98d', '#b98f5c');
+    /* 台: 板を打ちつけた木箱 */
+    const rows = Math.max(1, Math.round(Sz / 0.095)),
+      hh = (Sz - 0.022) / rows;
+    block(s, -0.005, 0.345, 0.006, 0.17, 0, Sz - 0.02, '#a9794a');
+    for (let i = 0; i < rows; i++)
+      block(s, -0.008, 0.348, 0, 0.17, hh * i + 0.004, hh * (i + 1) - 0.002, i % 2 ? '#d6a469' : '#dcae76');
+    block(s, -0.02, 0.36, -0.006, 0.18, Sz - 0.022, Sz, '#e9c491');
+    if (!small) {
+      /* 天板に落ちる影は天板の上だけ */
+      q.save();
+      q.beginPath();
+      for (const p of [
+        [-0.02, -0.006, Sz],
+        [0.36, -0.006, Sz],
+        [0.36, 0.18, Sz],
+        [-0.02, 0.18, Sz],
+      ] as P3[])
+        q.lineTo(...px(s, p));
+      q.clip();
+      cast(s, 0, KER.w, 0, D, 0.12, Sz, 0.2);
+      q.restore();
+    }
+    /* ポリタンク */
+    const body = round(0, T0, KER.w, T1, 0.025),
+      e = small ? 0.01 : 0.008;
+    prism(s, body, 0, D, RED, '#c53a29');
+    hollow(s, round(e, T0 + e, KER.w - e, T1 - e, 0.018), D - 0.006, '#f3a596', () => {
+      if (small) return;
+      /* 奥の壁の X 形の補強 */
+      for (const [a, b] of [
+        [0.05, 0.29],
+        [0.29, 0.05],
+      ]) {
+        const y = D - 0.01,
+          sg = Math.sign(b - a);
+        quad(
+          s,
+          [
+            [a, y, T0 + 0.05],
+            [a + sg * 0.022, y, T0 + 0.05],
+            [b, y, T1 - 0.08],
+            [b - sg * 0.022, y, T1 - 0.08],
+          ],
+          '#f9c0b3',
+        );
+      }
+    });
+    /* 取っ手 */
+    const hd = round(0.15, T1 - 0.004, 0.32, T1 + 0.07, 0.022),
+      hi = round(0.176, T1 + 0.006, 0.294, T1 + 0.046, 0.012);
+    prism(s, hd, 0, 0.022, RED, null);
+    path(q, V, hd);
+    q.save();
+    q.beginPath();
+    for (const p of [hd, hi]) add(q, V, p);
+    q.fillStyle = '#c53a29';
+    q.fill('evenodd');
+    q.restore();
+    q.save();
+    path(q, V, hi);
+    q.clip();
+    q.fillStyle = pick('#e8efef', '#8d98a0');
+    q.fill();
+    hollow(s, hi, 0.022, '#c94533');
+    const back = hi.map(([x, z]) => [x, 0.022, z] as const);
+    quad(s, back, small ? '#dfe6e6' : pick('#e9f0f0', '#2a3640'), false);
+    q.restore();
+    halfPipe(s, (k0 + k1) / 2, (k1 - k0) / 2 - 0.004, 0.006, T1 - 0.004, T1 + kh, '#ee7a68', '#c53a29');
+
+    /* カートリッジタンク */
+    const cb = round(c0, 0, c1, ch, 0.02),
+      ce = small ? 0.009 : 0.006;
+    prism(s, cb, 0, CD, STEEL, '#74838f');
+    hollow(s, round(c0 + ce, ce, c1 - ce, ch - ce, 0.015), CD - 0.004, '#d5dee3', () => {
+      if (small) return;
+      const y = CD - 0.006,
+        r = round(c0 + 0.045, 0.04, c1 - 0.045, ch - 0.045, 0.012).map(([x, z]) => [x, y, z] as const);
+      quad(s, r, '#e6edf0');
+    });
+    const ph = round(0.71, ch - 0.004, 0.84, ch + 0.05, 0.015),
+      pi = round(0.73, ch + 0.004, 0.82, ch + 0.034, 0.008);
+    prism(s, ph, 0, 0.018, '#4d5a64', null);
+    q.beginPath();
+    for (const p of [ph, pi]) add(q, V, p);
+    q.fillStyle = '#3a454e';
+    q.fill('evenodd');
+    hollow(s, pi, 0.018, '#46525c');
+    q.save();
+    path(q, V, pi);
+    q.clip();
+    quad(
+      s,
+      pi.map(([x, z]) => [x, 0.018, z] as const),
+      pick('#e9f0f0', '#2a3640'),
+      false,
+    );
+    q.restore();
+    halfPipe(s, (n0 + n1) / 2, (n1 - n0) / 2, 0.005, ch - 0.004, ch + nh, '#c6d1d8', '#74838f');
+  });
+
+  const s = solid(g, c),
+    tip = S.pts[S.pts.length - 1],
+    inner0 = Math.max(small ? 1.45 : 5, S.c.d * V.k),
+    fall = S.q > 1e-9 && S.h2 < S.zOut,
+    jw = streamW(S, inner0) * 1.1,
+    amp = S.q > 1e-9 ? 1 : 0.4,
+    e = small ? 0.01 : 0.008,
+    ce = small ? 0.009 : 0.006;
+  const mouth = round(e, T0 + e, KER.w - e, T1 - e, 0.018);
+  g.save();
+  path(g, V, mouth);
+  g.clip();
+  pool3(s, mouth, S.h1, rectSurf(e, KER.w - e, S.h1, D - 0.006), phase, { amp, small });
+  g.restore();
   if (S.dst) {
-    poly(g, V, S.dst.poly);
-    paint(g, COL.screen, null);
-    vesselWater(g, V, S.dst.poly, S.h2, S.dst.z0);
+    const m2 = round(c0 + ce, ce, c1 - ce, ch - ce, 0.015),
+      h2 = Math.max(S.h2, ce + 0.004);
+    g.save();
+    path(g, V, m2);
+    g.clip();
+    pool3(s, m2, h2, rectSurf(c0 + ce, c1 - ce, h2, CD - 0.004), phase, {
+      amp,
+      small,
+      hit: fall ? { x: V.X(tip[0]), w: jw } : undefined,
+    });
+    g.restore();
+    /* 本体が満ちた後は給油口の筒を上る */
+    const zn = Math.min(S.h2, ch + nh);
+    if (zn > ch - ce) {
+      g.fillStyle = WATER.face()[0][1];
+      g.fillRect(V.X(n0 + 0.005), V.Z(zn), (n1 - n0 - 0.01) * V.k, (zn - ch + ce) * V.k + 0.5);
+      g.fillStyle = COL.ch2;
+      g.fillRect(V.X(n0 + 0.005), V.Z(zn) - 0.6, (n1 - n0 - 0.01) * V.k, small ? 0.6 : 1.6);
+    }
   }
-  /* あふれた灯油が床に広がる */
+  if (fall) {
+    const z = Math.max(S.h2, 0.008);
+    jet(g, V, tip[0], tip[1], z, jw, phase);
+    if (!small) splash(g, V.X(tip[0]), V.Z(z), jw, (z - 0.004) * V.k, phase, 0.9);
+  }
   if (S.over) {
-    const w = Math.min(0.2, 0.05 + S.t * 0.0004);
-    rr(g, V, n1, 0, n1 + w + 0.15, 0.004, 0.002);
-    paint(g, COL.water, null);
-    line(
+    const w = 0.05 + 0.15 * spread(S);
+    puddle(solid(g, c), [c1, 1.06, -0.09, 0.42], c1 + 0.05 + w * 0.3, 0.04, w * 0.6 + 0.05, 0.08);
+    g.strokeStyle = pick('#7fd0de', '#2f93a9');
+    g.lineWidth = 3;
+    path(
       g,
       V,
       [
-        [n1 + 0.002, ch + nh],
-        [n1 + 0.03, ch + nh - 0.02],
-        [c1 + 0.01, 0.12],
-        [c1 + 0.02, 0.004],
+        [n1 + 0.004, ch + nh],
+        [n1 + 0.012, ch],
+        [c1 - 0.016, ch],
+        [c1 + 0.002, ch - 0.02],
+        [c1 + 0.004, 0.004],
       ],
-      COL.water,
-      2.2,
+      false,
     );
+    g.stroke();
   }
-  /* ポンプ: 吸い上げの管・ふくらみ・空気弁 */
-  const inner = tube(g, V, S, COL.wall, COL.screen, phase, small, 6);
+  /* ポンプの管 */
+  pipe(g, V, S, phase, small, {
+    wall: pick('#93a6b1', '#a9bcc6'),
+    wallW: 2.4,
+    air: pick('#eef4f5', '#36454f'),
+    gloss: true,
+    minW: 7,
+  });
   const x = KER.pipeX,
     zb = Sz + 0.44,
-    open = S.broken && S.ev[S.ev.length - 1]?.k === 'stop';
-  g.beginPath();
-  g.ellipse(V.X(x), V.Z(zb), 0.03 * V.k, 0.06 * V.k, 0, 0, TAU);
-  paint(g, COL.pump, COL.wall, 1.6);
-  if (!small) {
-    /* ふくらみの筋（少し下へ反らせる） */
-    g.save();
-    g.globalAlpha = 0.72;
-    g.strokeStyle = COL.light;
-    g.lineWidth = 2.4;
-    g.beginPath();
-    for (const dz of [-0.035, -0.012, 0.012, 0.035]) {
-      const hw = 0.026 * Math.sqrt(1 - (dz / 0.06) ** 2);
-      g.moveTo(V.X(x - hw), V.Z(zb + dz));
-      g.quadraticCurveTo(V.X(x), V.Z(zb + dz - 0.008), V.X(x + hw), V.Z(zb + dz));
+    open = S.broken && S.ev[S.ev.length - 1]?.k === 'stop',
+    capZ = Sz + 0.512 + (open ? 0.018 : 0);
+  layer(g, W, H, `${key}|pump|${open}`, 0.16, (q) => {
+    const s2 = solid(q, c),
+      prof: Pt[] = [];
+    for (let i = 0; i <= 30; i++) {
+      const t = i / 30,
+        u = t * 2 - 1;
+      prof.push([
+        0.031 *
+          Math.sqrt(Math.max(0.03, 1 - u * u * 0.94)) *
+          (small ? 1 : 0.9 + 0.13 * Math.abs(Math.sin(t * Math.PI * 5))),
+        zb + u * 0.06,
+      ]);
     }
-    g.stroke();
-    g.restore();
-  }
-  const capZ = Sz + 0.512 + (open ? 0.018 : 0);
-  rr(g, V, x - 0.012, capZ, x + 0.012, capZ + 0.02, 0.003);
-  paint(g, COL.body, COL.wall, 1.4);
-  /* ノズル */
-  const tip = S.pts[S.pts.length - 1];
-  rr(g, V, tip[0] - 0.008, tip[1], tip[0] + 0.008, tip[1] + 0.06, 0.002);
-  paint(g, null, COL.wall, 1.2);
-  if (S.q > 1e-9 && S.h2 < S.zOut) stream(g, V, tip[0], tip[1], Math.max(S.h2, 0.005), streamW(S, inner));
-  if (!small) {
-    label(g, 'ポリタンク', V.X(0.22), V.Z(T1 - 0.03), { align: 'center', color: COL.ink2 });
-    label(g, 'カートリッジタンク', V.X((c0 + c1) / 2 + 0.03), V.Z(ch * 0.62), {
-      align: 'center',
-      color: COL.ink2,
-      size: 12,
-    });
-    label(g, open ? '空気弁（開）' : '空気弁', V.X(x + 0.02), V.Z(capZ + 0.012), { color: COL.ink2, size: 12 });
-    label(g, '台', V.X(0.17), V.Z(Sz / 2), { align: 'center', color: COL.ink2 });
-  }
-}
-
-/** 水槽の水換え: 水槽台・ガラス・砂利・水換えホース・バケツ */
-export function aquarium({ g, V, S, small, phase }: Ctx): void {
-  floor(g, V, -0.06, 1.12, 0);
-  /* 水槽台（扉 2 枚） */
-  wood(g, V, 0, 0, 0.62, AQ.stand);
-  if (!small) {
-    rr(g, V, 0.025, 0.04, 0.3, AQ.stand - 0.03, 0.004);
-    paint(g, null, COL.wall, 1);
-    rr(g, V, 0.32, 0.04, 0.595, AQ.stand - 0.03, 0.004);
-    paint(g, null, COL.wall, 1);
-    for (const hx of [0.285, 0.335])
-      line(
-        g,
-        V,
+    lathe(
+      s2,
+      x,
+      0,
+      [
+        [0.013, zb - 0.07],
+        [0.013, zb - 0.055],
+      ],
+      '#e8ecec',
+      16,
+    );
+    lathe(s2, x, 0, prof, '#e8503a', small ? 12 : 26);
+    lathe(
+      s2,
+      x,
+      0,
+      [
+        [0.013, zb + 0.055],
+        [0.013, zb + 0.066],
+      ],
+      '#e8ecec',
+      16,
+    );
+    if (open)
+      lathe(
+        s2,
+        x,
+        0,
         [
-          [hx, 0.33],
-          [hx, 0.41],
+          [0.004, zb + 0.06],
+          [0.004, capZ],
         ],
-        COL.wall,
-        2,
+        '#e8ecec',
+        10,
       );
-  }
-  /* 水槽: 下の枠・ガラス・上の枠 */
-  const { x0, x1, glass } = AQ;
-  rr(g, V, x0, AQ.stand, x1, AQ.stand + 0.015, 0.003);
-  paint(g, COL.wall, null);
-  vesselWater(g, V, S.src.poly, S.h1, S.src.z0);
-  /* 砂利 */
-  poly(g, V, [
-    [x0 + glass, AQ.floor],
-    [x1 - glass, AQ.floor],
-    [x1 - glass, AQ.gravel],
-    [x0 + glass, AQ.gravel],
-  ]);
-  paint(g, COL.rock, null);
-  if (!small) {
-    g.strokeStyle = COL.rock2;
-    g.lineWidth = 1;
-    for (let i = 0; i < 120; i++) {
-      const x = x0 + glass + 0.004 + rnd(i) * (x1 - x0 - 2 * glass - 0.008),
-        z = AQ.floor + 0.004 + rnd(i + 500) * (AQ.gravel - AQ.floor - 0.008),
-        r = (0.003 + rnd(i + 900) * 0.004) * V.k;
-      g.beginPath();
-      g.ellipse(V.X(x), V.Z(z), r, r * 0.75, 0, 0, TAU);
-      g.stroke();
-    }
-  }
-  g.fillStyle = COL.wall;
-  g.fillRect(V.X(x0), V.Z(AQ.rim), glass * V.k, (AQ.rim - AQ.stand) * V.k);
-  g.fillRect(V.X(x1 - glass), V.Z(AQ.rim), glass * V.k, (AQ.rim - AQ.stand) * V.k);
-  rr(g, V, x0 - 0.004, AQ.rim - 0.015, x1 + 0.004, AQ.rim, 0.003);
-  paint(g, COL.wall, null);
-  /* バケツ（取っ手つき） */
-  const [b0, b1, t0, t1, bh] = AQ.bucket;
-  if (S.dst) vesselWater(g, V, S.dst.poly, S.h2, S.dst.z0);
-  poly(
-    g,
-    V,
-    [
-      [t0, bh],
-      [b0, 0.006],
-      [b1, 0.006],
-      [t1, bh],
-    ],
-    false,
-  );
-  paint(g, null, COL.wall, 2.4);
-  rr(g, V, t0 - 0.008, bh - 0.012, t0 + 0.004, bh + 0.004, 0.004);
-  paint(g, COL.wall, null);
-  rr(g, V, t1 - 0.004, bh - 0.012, t1 + 0.008, bh + 0.004, 0.004);
-  paint(g, COL.wall, null);
-  if (!small) {
-    g.beginPath();
-    g.ellipse(V.X((t0 + t1) / 2), V.Z(bh - 0.01), ((t1 - t0) / 2) * V.k, 0.13 * V.k, 0, Math.PI, TAU);
-    paint(g, null, COL.grid2, 1.4);
-  }
-  /* 水換えホースの筒（吸い口） */
-  const tip = S.pts[0],
-    cx = AQ.cx;
-  rr(g, V, cx - 0.016, tip[1], cx + 0.016, 1.1, 0.004);
-  paint(g, null, COL.wall, 1.4);
-  if (!small)
-    line(
-      g,
-      V,
+    lathe(
+      s2,
+      x,
+      0,
       [
-        [cx - 0.016, tip[1] + 0.006],
-        [cx + 0.016, tip[1] + 0.006],
+        [0.0125, capZ],
+        [0.0125, capZ + 0.018],
       ],
-      COL.wall,
-      1,
-      [2, 2],
+      '#e8503a',
+      16,
     );
-  const inner = tube(g, V, S, COL.wall, COL.screen, phase, small, 6);
-  const out = S.pts[S.pts.length - 1];
-  if (S.q > 1e-9 && S.h2 < S.zOut) stream(g, V, out[0], out[1], Math.max(S.h2, 0.006), streamW(S, inner));
-  if (!small) {
-    label(g, '水槽', V.X(0.05), V.Z(AQ.rim) - 12, { color: COL.ink2 });
-    label(g, 'バケツ', V.X(b0 + 0.02), V.Z(bh * 0.8), { color: COL.ink2, size: 12 });
-    label(g, '吸い口', V.X(cx + 0.024), V.Z(tip[1] + 0.02), { color: COL.ink2, size: 12 });
-    label(g, '水槽台', V.X(0.31), V.Z(AQ.stand / 2), { align: 'center', color: COL.ink2 });
-  }
+    lathe(
+      s2,
+      tip[0],
+      0,
+      [
+        [0.0095, tip[1] + 0.02],
+        [0.0095, tip[1] + 0.064],
+      ],
+      '#eef2f2',
+      14,
+    );
+  });
+  if (small) return;
+  label(g, 'ポリタンク', V.X(0.2), V.Z(T1 - 0.034), { align: 'center', color: COL.ink2 });
+  label(g, 'カートリッジタンク', V.X(c1 - 0.012), V.Z(ch * 0.62), { align: 'right', color: COL.ink2, size: 12 });
+  label(g, open ? '空気弁（開）' : '空気弁', V.X(x - 0.022), V.Z(capZ + 0.012), {
+    color: COL.ink2,
+    size: 12,
+    align: 'right',
+  });
+  label(g, '台', V.X(0.17), V.Z(Sz / 2), { align: 'center', color: COL.ink2 });
 }
 
-/** 教訓茶碗: 杯の断面（厚み・中央の柱・足の穴）・急須・受け皿 */
-export function cup({ g, V, S, v, small, phase, pour }: Ctx): void {
-  const c = v.cc / 100,
-    capTop = c + 0.004,
-    zb = 0,
-    foot = CUP.foot;
-  floor(g, V, -0.16, 0.11, CUP.table);
-  /* 受け皿と、たまった水 */
-  poly(g, V, [
-    [-0.085, CUP.table + 0.012],
-    [-0.07, CUP.table + 0.002],
-    [0.07, CUP.table + 0.002],
-    [0.085, CUP.table + 0.012],
-    [0.08, CUP.table + 0.012],
-    [0.066, CUP.table + 0.0045],
-    [-0.066, CUP.table + 0.0045],
-    [-0.08, CUP.table + 0.012],
-  ]);
-  paint(g, COL.body, COL.wall, 1.2);
-  const pool = Math.min(0.0075, (S.out / 0.012) * 1.0);
-  if (pool > 0.0002) {
-    poly(g, V, [
-      [-0.066 - pool * 1.9, CUP.table + 0.0045 + pool],
-      [-0.066, CUP.table + 0.0045],
-      [0.066, CUP.table + 0.0045],
-      [0.066 + pool * 1.9, CUP.table + 0.0045 + pool],
-    ]);
-    paint(g, COL.water, null);
-  }
-  /* 杯の外形（陶器） */
-  const outer: Pt[] = [
-    [-0.049, CUP.rim + 0.002],
-    [-0.045, 0.045],
-    [-0.039, 0.012],
-    [-0.033, -0.004],
-    [-0.013, -0.006],
-    [-0.011, foot + 0.012],
-    [-0.03, foot + 0.003],
-    [-0.031, foot],
-    [0.031, foot],
-    [0.03, foot + 0.003],
-    [0.011, foot + 0.012],
-    [0.013, -0.006],
-    [0.033, -0.004],
-    [0.039, 0.012],
-    [0.045, 0.045],
-    [0.049, CUP.rim + 0.002],
-    [0.044, CUP.rim + 0.002],
-    /* ここから内側の面を右の縁から左の縁へたどる（口は開けたまま） */
-    [0.044, CUP.rim],
-    [0.041, 0.05],
-    [0.036, 0.02],
-    [0.031, 0],
-    [-0.031, 0],
-    [-0.036, 0.02],
-    [-0.041, 0.05],
-    [-0.044, CUP.rim],
-    [-0.044, CUP.rim + 0.002],
-  ];
-  poly(g, V, outer);
-  paint(g, COL.body, COL.wall, 1.3);
-  vesselWater(g, V, S.src.poly, S.h1, S.src.z0);
-  /* 中央の柱（かぶせた筒）と、中の管 */
-  rr(g, V, -CUP.col, zb, CUP.col, capTop, 0.003);
-  paint(g, COL.body, COL.wall, 1.2);
-  const a0 = 0.0062,
-    t0 = 0.0034,
-    bore = 0.0024;
-  const annTop = capTop - 0.0016;
-  for (const sg of [-1, 1]) {
-    poly(g, V, [
-      [sg * t0, zb],
-      [sg * a0, zb],
-      [sg * a0, annTop],
-      [sg * t0, annTop],
-    ]);
-    paint(g, COL.screen, null);
-  }
-  poly(g, V, [
-    [-a0, c - 0.0005],
-    [a0, c - 0.0005],
-    [a0, annTop],
-    [-a0, annTop],
-  ]);
-  paint(g, COL.screen, null);
-  /* 柱の下の入口の切り欠き */
-  for (const sg of [-1, 1]) {
-    poly(g, V, [
-      [sg * a0, zb],
-      [sg * CUP.col, zb],
-      [sg * CUP.col, zb + 0.003],
-      [sg * a0, zb + 0.003],
-    ]);
-    paint(g, COL.screen, null);
-  }
-  /* 中の管（足の穴まで通る） */
-  poly(g, V, [
-    [-t0, foot],
-    [t0, foot],
-    [t0, c - 0.002],
-    [-t0, c - 0.002],
-  ]);
-  paint(g, COL.body, COL.wall, 1);
-  poly(g, V, [
-    [-bore, foot],
-    [bore, foot],
-    [bore, c - 0.002],
-    [-bore, c - 0.002],
-  ]);
-  paint(g, COL.screen, null);
-  /* 柱と管の中の水 */
-  const full = S.full,
-    annH = full ? annTop : Math.min(S.h1, annTop);
-  g.fillStyle = COL.water;
-  for (const sg of [-1, 1])
-    if (annH > zb) g.fillRect(V.X(sg > 0 ? t0 : -a0), V.Z(annH), (a0 - t0) * V.k, (annH - zb) * V.k);
-  if (full) {
-    g.fillRect(V.X(-a0), V.Z(annTop), 2 * a0 * V.k, (annTop - c + 0.0005) * V.k);
-    g.fillRect(V.X(-bore), V.Z(c - 0.002), 2 * bore * V.k, (c - 0.002 - foot) * V.k);
-  } else if (S.phi > 0.01 || S.q > 0) {
-    g.save();
-    g.beginPath();
-    g.rect(V.X(-bore), V.Z(c - 0.002), 2 * bore * V.k, (c - 0.002 - foot) * V.k);
-    g.clip();
-    const n = 9,
-      seg = (c - 0.002 - foot) / n;
-    for (let i = 0; i < n; i++) {
-      const z = c - 0.002 - (i + ((phase * 2) % 1)) * seg;
-      g.fillRect(V.X(-bore), V.Z(z), 2 * bore * V.k, seg * Math.max(0.15, S.phi) * V.k);
-    }
-    g.restore();
-  }
-  if (!small && S.q > 1e-9 && (full || S.phi > 0.3)) {
-    g.fillStyle = COL.ch2;
-    const sp = 0.009;
-    for (let z = foot + ((phase * 1.4) % 1) * sp; z < c - 0.002; z += sp) {
-      g.beginPath();
-      g.arc(V.X(0), V.Z(z), 1.6, 0, TAU);
-      g.fill();
-    }
-  }
-  /* 足の穴から落ちる水 */
-  if (S.q > 1e-9) stream(g, V, 0, foot, CUP.table + 0.0045 + pool, streamW(S, 2 * bore * V.k));
-  /* 急須: 注ぐ間は右へ傾け、注ぎ口の先が杯の中の真上に来る位置に置く（寸法は m、画面の下向きが正） */
-  const tilt = pour ? 0.5 : 0,
-    tipL: Pt = [0.066, -0.028],
-    rot = (p: Pt, a: number): Pt => [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a)],
-    tip0 = rot(tipL, 0.5),
-    px = -0.022 - tip0[0],
-    pz = 0.11 + tip0[1];
-  g.save();
-  g.translate(V.X(px), V.Z(pz));
-  g.rotate(tilt);
-  const k = V.k;
-  g.beginPath();
-  g.moveTo(0.028 * k, -0.004 * k);
-  g.quadraticCurveTo(0.052 * k, -0.006 * k, 0.062 * k, -0.03 * k);
-  g.lineTo(0.068 * k, -0.026 * k);
-  g.quadraticCurveTo(0.056 * k, 0.006 * k, 0.03 * k, 0.014 * k);
-  paint(g, COL.body, COL.wall, 1.3);
-  g.beginPath();
-  g.ellipse(0, 0, 0.034 * k, 0.026 * k, 0, 0, TAU);
-  paint(g, COL.body, COL.wall, 1.3);
-  g.beginPath();
-  g.ellipse(0, -0.026 * k, 0.017 * k, 0.004 * k, 0, 0, TAU);
-  paint(g, COL.body, COL.wall, 1.2);
-  g.beginPath();
-  g.arc(0, -0.033 * k, 0.0045 * k, 0, TAU);
-  paint(g, COL.body, COL.wall, 1.2);
-  g.beginPath();
-  g.moveTo(-0.031 * k, -0.01 * k);
-  g.quadraticCurveTo(-0.058 * k, -0.004 * k, -0.032 * k, 0.012 * k);
-  paint(g, null, COL.wall, 2.2);
-  g.restore();
-  if (pour && S.qin > 0) {
-    const t = rot(tipL, tilt),
-      sx = px + t[0],
-      sz = pz - t[1],
-      zEnd = Math.max(S.h1, 0.002);
-    g.strokeStyle = COL.water;
-    g.lineWidth = Math.max(1.5, Math.min(4, Math.sqrt(S.qin / 5e-6) * 2.5));
-    g.lineCap = 'butt';
-    g.beginPath();
-    g.moveTo(V.X(sx), V.Z(sz));
-    g.bezierCurveTo(V.X(sx + 0.004), V.Z(sz), V.X(sx + 0.005), V.Z(sz - 0.01), V.X(sx + 0.005), V.Z(zEnd));
-    g.stroke();
-  }
-  if (!small) {
-    label(g, '中央の柱', V.X(0.05), V.Z(capTop + 0.012), { color: COL.ink2, size: 12 });
-    line(
-      g,
-      V,
-      [
-        [0.048, capTop + 0.009],
-        [CUP.col + 0.001, capTop - 0.002],
-      ],
-      COL.grid2,
-      1,
-    );
-    label(g, '底の穴', V.X(0.022), V.Z(foot - 0.006), { color: COL.ink2, size: 12 });
-    label(g, '急須', V.X(px), V.Z(pz - 0.042), { align: 'center', color: COL.ink2, size: 12 });
-  }
-}
-
-/** サイフォン式トイレ: 陶器の便器・排水路・タンクの中の部品・便座・床の排水管 */
-export function toilet({ g, V, S, v, small, phase }: Ctx): void {
-  const [tx0, tx1, tz0, tz1] = TOI.tank;
-  /* 壁と床・床下の排水管 */
-  line(
-    g,
-    V,
-    [
-      [0.56, -0.02],
-      [0.56, 0.84],
-    ],
-    COL.wall,
-    1.4,
-  );
-  floor(g, V, -0.42, 0.56, 0);
-  rr(g, V, 0.268, -0.16, 0.326, 0.0, 0);
-  paint(g, COL.screen, COL.wall, 1.4);
-  rr(g, V, 0.25, -0.012, 0.344, 0.002, 0.002);
-  paint(g, COL.wall, null);
-  /* 便器の陶器 */
-  poly(g, V, [
-    [-0.335, 0.4],
-    [-0.335, 0.372],
-    [-0.315, 0.31],
-    [-0.27, 0.235],
-    [-0.2, 0.165],
-    [-0.12, 0.105],
-    [-0.08, 0.055],
-    [-0.085, 0.0],
-    [0.36, 0.0],
-    [0.36, 0.4],
-  ]);
-  paint(g, COL.body, COL.wall, 1.4);
-  /* 縁の中の通水路（前と後ろ） */
-  rr(g, V, -0.33, 0.37, -0.295, 0.393, 0.008);
-  paint(g, COL.screen, COL.wall, 1);
-  rr(g, V, 0.11, 0.37, 0.2, 0.393, 0.008);
-  paint(g, COL.screen, COL.wall, 1);
-  poly(g, V, S.src.poly);
-  paint(g, COL.screen, null);
-  line(g, V, S.src.poly as Pt[], COL.wall, 1.2);
-  vesselWater(g, V, S.src.poly, S.h1, S.src.z0);
-  /* 排水路（陶器の中の管） */
-  const inner = tube(g, V, S, COL.wall, COL.screen, phase, small, 6);
-  if (S.q > 1e-9) stream(g, V, S.pts[S.pts.length - 1][0], S.zOut, -0.16, streamW(S, inner * 0.9));
-  /* 便座とふた */
-  rr(g, V, -0.345, 0.4, 0.12, 0.422, 0.008);
-  paint(g, COL.body, COL.wall, 1.3);
-  rr(g, V, 0.118, 0.43, 0.142, 0.81, 0.008);
-  paint(g, COL.body, COL.wall, 1.3);
-  /* タンク */
-  rr(g, V, tx0, tz0, tx1, tz1, 0.012);
-  paint(g, COL.body, COL.wall, 1.4);
-  rr(g, V, tx0 - 0.008, tz1, tx1 + 0.008, tz1 + 0.025, 0.006);
-  paint(g, COL.body, COL.wall, 1.4);
-  rr(g, V, tx0 + 0.012, tz0 + 0.012, tx1 - 0.012, tz1 - 0.004, 0.006);
-  paint(g, COL.screen, null);
-  let f = 1;
-  if (S.flushT >= 0) {
-    const u = S.t - S.flushT,
-      d = S.c.flushDur ?? 1;
-    f = u < d ? 1 - u / d : Math.min(1, (u - d) / (S.c.refillDur ?? 20));
-  }
-  const full = 0.74,
-    empty = tz0 + 0.035,
-    lv = empty + (full - empty) * f;
-  vesselWater(
-    g,
-    V,
-    [
-      [tx0 + 0.012, tz0 + 0.012],
-      [tx1 - 0.012, tz0 + 0.012],
-      [tx1 - 0.012, tz1],
-      [tx0 + 0.012, tz1],
-    ],
-    lv,
-    tz0 + 0.012,
-  );
-  /* 排水弁・オーバーフロー管・浮き玉 */
-  const flushing = S.flushT >= 0 && S.t - S.flushT < (S.c.flushDur ?? 0);
-  line(
-    g,
-    V,
-    [
-      [0.27, tz0 + 0.014],
-      [0.27, 0.76],
-    ],
-    COL.wall,
-    3,
-  );
-  if (flushing)
-    line(
-      g,
-      V,
-      [
-        [0.29, tz0 + 0.03],
-        [0.34, tz0 + 0.07],
-      ],
-      COL.wall,
-      3,
-    );
-  else
-    line(
-      g,
-      V,
-      [
-        [0.29, tz0 + 0.015],
-        [0.35, tz0 + 0.015],
-      ],
-      COL.wall,
-      3,
-    );
-  rr(g, V, 0.255, tz0 - 0.03, 0.3, tz0 + 0.012, 0);
-  paint(g, COL.screen, COL.wall, 1.2);
-  line(
-    g,
-    V,
-    [
-      [0.46, tz1 - 0.02],
-      [0.46, 0.5],
-    ],
-    COL.wall,
-    2,
-  );
-  /* 浮き玉: 長さの決まった腕の先。水面に浮き、水が抜けると止め（腕の角度 50°）で空中に止まる */
-  const piv: Pt = [0.46, 0.7],
-    arm = 0.075,
-    dz = Math.min(arm * Math.sin(0.87), Math.max(-arm * 0.3, piv[1] - (lv + 0.012))),
-    fl: Pt = [piv[0] - Math.sqrt(arm * arm - dz * dz), piv[1] - dz];
-  line(g, V, [piv, fl], COL.wall, 1.6);
-  g.beginPath();
-  g.arc(V.X(fl[0]), V.Z(fl[1]), 0.02 * V.k, 0, TAU);
-  paint(g, COL.body, COL.wall, 1.3);
-  /* レバー */
-  const lev = flushing ? 0.5 : 0;
-  g.save();
-  g.translate(V.X(tx0 + 0.01), V.Z(0.76));
-  g.rotate(lev);
-  g.fillStyle = COL.wall;
-  g.fillRect(-0.06 * V.k, -2, 0.06 * V.k, 4);
-  g.restore();
-  /* 縁から流れ込む水 */
-  if (S.qin > 0 && !small) {
-    g.fillStyle = COL.ch2;
-    const bowl = S.src.poly,
-      n = 6;
-    for (const side of [0, 1]) {
-      const a = side ? bowl[bowl.length - 1] : bowl[0],
-        b = side ? bowl[bowl.length - 3] : bowl[3];
-      for (let i = 0; i < n; i++) {
-        const u = (phase * 0.9 + i / n) % 1,
-          z = a[1] - 0.03 - u * (a[1] - 0.03 - Math.max(S.h1, b[1]));
-        const x = side ? 0.1 - (0.4 - z) * 0.18 : -0.28 + (0.4 - z) * 0.9;
-        g.beginPath();
-        g.arc(V.X(x), V.Z(z), 1.8, 0, TAU);
-        g.fill();
+/* ---------- 水槽の水換え ---------- */
+/** 手前で切った水槽の内側（砂利の面から縁まで） */
+const TANK: Glass = { x0: AQ.x0 + AQ.glass, x1: AQ.x1 - AQ.glass, z0: AQ.gravel, z1: AQ.rim, D: AQ.D / 2 };
+/** 水草の根もと [x, 奥行き, 高さ, 色] */
+const WEED: readonly (readonly [number, number, number, string])[] = [
+  [0.06, 0.09, 0.22, '#4f9a5c'],
+  [0.075, 0.06, 0.25, '#63ae68'],
+  [0.095, 0.1, 0.19, '#3f8a54'],
+  [0.11, 0.05, 0.16, '#6fb76d'],
+  [0.46, 0.1, 0.24, '#4f9a5c'],
+  [0.485, 0.07, 0.2, '#63ae68'],
+  [0.51, 0.09, 0.26, '#3f8a54'],
+  [0.53, 0.05, 0.15, '#6fb76d'],
+];
+/** 魚 [泳ぐ範囲の中心, 幅, 底からの高さの割合, 速さ, 色] */
+const FISH: readonly (readonly [number, number, number, number, string])[] = [
+  [0.2, 0.09, 0.62, 0.21, '#ee7b36'],
+  [0.26, 0.15, 0.36, 0.15, '#f0f3f0'],
+  [0.45, 0.08, 0.22, 0.26, '#ee7b36'],
+];
+export function aquarium(c: Ctx, W: number, H: number): void {
+  const { g, V, S, small, phase } = c,
+    k = V.k,
+    [b0, b1, t0, , bh] = AQ.bucket,
+    bx = (b0 + b1) / 2,
+    r0 = (b1 - b0) / 2,
+    r1 = bx - t0,
+    D = TANK.D,
+    ST = AQ.stand,
+    key = `aquarium|${small}`,
+    WOOD = '#c98f58',
+    GREEN = '#79b08c';
+  layer(g, W, H, `${key}|obj`, 0.32, (q) => {
+    const s = solid(q, c);
+    stage(q, W, H);
+    /* 床の板 */
+    block(s, -0.16, 1.16, -0.09, 0.42, -0.045, 0, '#dcc6a4', '#b59a72');
+    if (!small) {
+      q.strokeStyle = 'rgba(134,104,64,.4)';
+      q.lineWidth = 1;
+      for (let i = 1; i < 5; i++) {
+        const y = -0.09 + (0.51 * i) / 5;
+        q.beginPath();
+        q.moveTo(...px(s, [-0.16, y, 0]));
+        q.lineTo(...px(s, [1.16, y, 0]));
+        q.stroke();
       }
     }
-  }
+    cast(s, 0, 0.62, 0, 0.16, 0.34);
+    shade(s, bx + 0.07, 0.05, r0 * 1.12, 0);
+    /* 水槽台: 台輪・箱・天板・扉 2 枚 */
+    block(s, 0.012, 0.608, 0.012, 0.15, 0, 0.04, '#7d5733');
+    block(s, 0, 0.62, 0, 0.16, 0.036, ST - 0.022, WOOD, '#a8733f');
+    block(s, -0.01, 0.63, -0.012, 0.17, ST - 0.022, ST, '#e0ac74');
+    for (const [a, b, h] of [
+      [0.014, 0.306, 0.284],
+      [0.314, 0.606, 0.336],
+    ]) {
+      block(s, a, b, -0.012, 0, 0.05, ST - 0.036, WOOD, '#d29a63');
+      if (small) continue;
+      /* 鏡板のくぼみと木目 */
+      const e = 0.034,
+        p = round(a + e, 0.05 + e, b - e, ST - 0.036 - e, 0.004);
+      path(q, V, p);
+      q.save();
+      q.clip();
+      q.fillStyle = '#c58a52';
+      q.fill();
+      reseed(Math.round(a * 1000) + 5);
+      for (let i = 0; i < 15; i++) {
+        const x = a + e + (b - a - 2 * e) * ((i + rand() * 0.8) / 15),
+          w = 0.004 * (rand() - 0.5);
+        q.strokeStyle = i % 2 ? 'rgba(120,72,30,.15)' : 'rgba(255,226,180,.14)';
+        q.lineWidth = 0.8 + rand();
+        q.beginPath();
+        q.moveTo(V.X(x), V.Z(0.05));
+        q.bezierCurveTo(V.X(x + w), V.Z(0.25), V.X(x - w), V.Z(0.45), V.X(x), V.Z(ST));
+        q.stroke();
+      }
+      q.strokeStyle = 'rgba(92,54,22,.5)';
+      q.lineWidth = 3;
+      path(
+        q,
+        V,
+        [
+          [a + e, 0.05 + e],
+          [a + e, ST - 0.036 - e],
+          [b - e, ST - 0.036 - e],
+        ],
+        false,
+      );
+      q.stroke();
+      q.restore();
+      q.strokeStyle = 'rgba(255,232,196,.7)';
+      q.lineWidth = 1.2;
+      path(
+        q,
+        V,
+        [
+          [a + e, 0.05 + e],
+          [b - e, 0.05 + e],
+          [b - e, ST - 0.036 - e],
+        ],
+        false,
+      );
+      q.stroke();
+      /* つまみ */
+      lathe(
+        s,
+        h,
+        -0.03,
+        [
+          [0.002, 0.402],
+          [0.0085, 0.406],
+          [0.0085, 0.416],
+          [0.002, 0.42],
+        ],
+        '#e4e9ea',
+        14,
+      );
+    }
+    /* 水槽: 台の上のふち・奥の板・砂利 */
+    block(s, AQ.x0 - 0.004, AQ.x1 + 0.004, 0, D + 0.006, ST, AQ.floor, '#55636d', '#3f4b54');
+    glassBack(s, { ...TANK, z0: AQ.floor }, pick('#cfe5ee', '#7f9fb0'));
+    const [gx0, gx1] = [TANK.x0, TANK.x1];
+    block(s, gx0, gx1, 0, D, AQ.floor, AQ.gravel, '#cbb893', '#b8a47c');
+    if (small) return;
+    reseed(31);
+    const stone = (x: number, y: number, r: number, w: number): void => {
+      q.fillStyle = ['#d9c9a6', '#a9946c', '#e6dabd', '#94815f', '#c2ae85'][Math.floor(rand() * 5)];
+      q.beginPath();
+      q.ellipse(x, y, r, r * w, rand() * 2, 0, TAU);
+      q.fill();
+    };
+    q.save();
+    q.beginPath();
+    q.rect(V.X(gx0), V.Z(AQ.gravel), (gx1 - gx0) * k, (AQ.gravel - AQ.floor) * k);
+    q.clip();
+    for (let i = 0; i < 340; i++)
+      stone(V.X(gx0 + rand() * (gx1 - gx0)), V.Z(AQ.floor + rand() * (AQ.gravel - AQ.floor)), 1.2 + rand() * 1.7, 0.75);
+    q.restore();
+    for (let i = 0; i < 260; i++)
+      stone(...px(s, [gx0 + 0.006 + rand() * (gx1 - gx0 - 0.012), rand() * D, AQ.gravel]), 1 + rand() * 1.2, 0.5);
+    /* 石 */
+    for (const [x, y, r, col] of [
+      [0.25, 0.1, 0.036, '#8a9298'],
+      [0.29, 0.07, 0.024, '#a3aab0'],
+      [0.21, 0.07, 0.018, '#767f86'],
+    ] as const)
+      lathe(
+        s,
+        x,
+        y,
+        Array.from({ length: 7 }, (_, i) => {
+          const t = (i / 6) * 1.5;
+          return [r * Math.cos(t), AQ.gravel - 0.004 + r * 0.9 * Math.sin(t)] as Pt;
+        }),
+        col,
+        9,
+      );
+  });
+  const s = solid(g, c),
+    flow = S.q > 1e-9,
+    fall = flow && S.h2 < S.zOut,
+    out = S.pts[S.pts.length - 1],
+    tip = S.pts[0],
+    jw = streamW(S, Math.max(small ? 1.45 : 5, S.c.d * k)) * 1.1;
+  glassWater(s, TANK, S.h1, phase, small, flow ? 0.9 : 0.4);
   if (!small) {
-    label(g, 'タンク', V.X((tx0 + tx1) / 2), V.Z(tz1 - 0.04), { align: 'center', color: COL.ink2 });
-    label(g, '排水路', V.X(0.2), V.Z(0.06), { align: 'center', color: COL.ink2, size: 12 });
-    label(g, '排水管', V.X(0.34), V.Z(-0.12), { color: COL.ink2, size: 12 });
-    label(g, `${v.tv.toFixed(1)} L`, V.X((tx0 + tx1) / 2), V.Z(tz0 + 0.08), {
-      align: 'center',
-      color: COL.ink2,
-      size: 12,
-      mono: true,
+    /* 水草と魚は水面の下だけ */
+    const depth = S.h1 - AQ.gravel;
+    g.save();
+    g.beginPath();
+    g.rect(V.X(TANK.x0), V.Z(S.h1), V.X(TANK.x1) - V.X(TANK.x0) + D * s.dx * k, V.Z(AQ.gravel) - V.Z(S.h1));
+    g.clip();
+    g.lineCap = 'round';
+    for (const [i, [x, y, h0, col]] of WEED.entries()) {
+      const h = Math.min(h0, depth * 0.94),
+        [ax, ay] = px(s, [x, y, AQ.gravel]);
+      g.strokeStyle = col;
+      for (const d of [-1, 0, 1]) {
+        const sway = Math.sin(phase * 0.35 + i * 1.3 + d) * 4 + d * 7,
+          hh = h * k * (1 - Math.abs(d) * 0.22);
+        g.lineWidth = 3.2 - Math.abs(d) * 0.6;
+        g.beginPath();
+        g.moveTo(ax + d * 1.5, ay);
+        g.bezierCurveTo(ax + d * 2, ay - hh * 0.4, ax + sway * 1.4, ay - hh * 0.6, ax + sway, ay - hh);
+        g.stroke();
+      }
+    }
+    for (const [i, [x, w, u, sp, col]] of FISH.entries()) {
+      const t = phase * sp + i * 2.1,
+        z = AQ.gravel + 0.02 + Math.max(0, depth - 0.045) * u + Math.sin(t * 1.7) * 0.004,
+        L = 0.03 * k * Math.min(1, 0.45 + depth * 3);
+      g.save();
+      g.translate(V.X(x + Math.sin(t) * w + 0.02), V.Z(z));
+      g.scale(Math.cos(t) >= 0 ? 1 : -1, 1);
+      fish(g, L, col, Math.sin(phase * 2.6 + i));
+      g.restore();
+    }
+    g.restore();
+  }
+  glassEdge(s, { ...TANK, z0: AQ.floor }, small ? 0.7 : 2);
+  /* 水槽の上のふち（切った手前には無い） */
+  if (!small) {
+    g.strokeStyle = pick('#4b5963', '#8a9aa5');
+    g.lineWidth = 4;
+    g.lineJoin = 'round';
+    g.beginPath();
+    for (const p of [
+      [TANK.x0, 0, AQ.rim],
+      [TANK.x0, D, AQ.rim],
+      [TANK.x1, D, AQ.rim],
+      [TANK.x1, 0, AQ.rim],
+    ] as P3[])
+      g.lineTo(...px(s, p));
+    g.stroke();
+  }
+  if (S.over) puddle(s, [-0.16, 1.16, -0.09, 0.42], bx + 0.05, 0.05, 0.12 + 0.14 * spread(S), 0.09);
+  /* バケツ */
+  layer(g, W, H, `${key}|bucket`, 0.26, (q) => {
+    const s2 = solid(q, c),
+      w = small ? 0.012 : 0.007;
+    /* 後ろへ倒した取っ手 */
+    q.lineCap = 'round';
+    for (const [a, b, col, lw] of [
+      [0, 24, '#8c9aa3', small ? 0.8 : 3],
+      [9, 15, '#d3c7a8', small ? 1.4 : 8],
+    ] as const) {
+      q.strokeStyle = col;
+      q.lineWidth = lw;
+      q.beginPath();
+      for (let i = a; i <= b; i++) {
+        const t = (i / 24) * Math.PI;
+        q.lineTo(...px(s2, [bx + Math.cos(t) * r1, 0.09 * Math.sin(t), bh - 0.016 + 0.13 * Math.sin(t)]));
+      }
+      q.stroke();
+    }
+    halfLathe(
+      s2,
+      bx,
+      [
+        [r0 + w * 0.5, 0],
+        [r1 + w * 0.7, bh - 0.02],
+        [r1 + w * 1.7, bh - 0.018],
+        [r1 + w * 1.7, bh],
+      ],
+      [
+        [0, 0.006],
+        [r0, 0.006],
+        [r1, bh],
+      ],
+      () => GREEN,
+      () => mix(GREEN, '#ffffff', 0.35),
+      small ? 14 : 40,
+    );
+  });
+  if (S.dst && S.h2 > 0.0065) {
+    const u = (Math.min(S.h2, bh) - 0.006) / (bh - 0.006),
+      h2 = Math.min(S.h2, bh);
+    pool3(s, S.dst.poly, h2, halfDisc(bx, r0 + (r1 - r0) * u, h2, 28), phase, {
+      amp: flow ? 1 : 0.4,
+      small,
+      hit: fall ? { x: V.X(out[0]), w: jw } : undefined,
     });
   }
+  /* バケツの切り口は水面より手前 */
+  layer(g, W, H, `${key}|rim`, 0.26, (q) => {
+    const w = small ? 0.012 : 0.007;
+    for (const sg of [-1, 1]) {
+      path(q, V, [
+        [bx + sg * r0, 0.006],
+        [bx + sg * r1, bh],
+        [bx + sg * (r1 + w * 1.7), bh],
+        [bx + sg * (r1 + w * 1.7), bh - 0.018],
+        [bx + sg * (r1 + w * 0.7), bh - 0.02],
+        [bx + sg * (r0 + w), 0],
+        [bx, 0],
+        [bx, 0.006],
+      ]);
+      q.fillStyle = '#4f8463';
+      q.fill();
+    }
+  });
+  if (fall) {
+    const z = Math.max(S.h2, 0.008);
+    jet(g, V, out[0], out[1], z, jw, phase);
+    if (!small) splash(g, V.X(out[0]), V.Z(z), jw, (z - 0.004) * k, phase, 0.9);
+  }
+  /* 吸い口の筒（透明） */
+  if (!small) {
+    const [xa, xb] = [V.X(AQ.cx - 0.017), V.X(AQ.cx + 0.017)],
+      [ya, yb] = [V.Z(1.1), V.Z(tip[1])],
+      ry = 3.2;
+    g.save();
+    g.beginPath();
+    g.moveTo(xa, ya);
+    g.lineTo(xa, yb);
+    g.ellipse((xa + xb) / 2, yb, (xb - xa) / 2, ry, 0, Math.PI, 0, true);
+    g.lineTo(xb, ya);
+    g.ellipse((xa + xb) / 2, ya, (xb - xa) / 2, ry, 0, 0, Math.PI, true);
+    g.fillStyle = lin(g, xa, 0, xb, 0, [
+      [0, 'rgba(120,150,165,.5)'],
+      [0.25, 'rgba(255,255,255,.55)'],
+      [0.6, 'rgba(255,255,255,.12)'],
+      [1, 'rgba(120,150,165,.5)'],
+    ]);
+    g.fill();
+    g.strokeStyle = pick('rgba(96,122,136,.8)', 'rgba(190,210,220,.7)');
+    g.lineWidth = 1.2;
+    g.stroke();
+    g.restore();
+  }
+  pipe(g, V, S, phase, small, {
+    wall: pick('#93a6b1', '#a9bcc6'),
+    wallW: 2.2,
+    air: pick('#eef4f5', '#36454f'),
+    gloss: true,
+    minW: 7,
+  });
+  if (small) return;
+  lathe(
+    s,
+    AQ.cx,
+    0,
+    [
+      [0.017, 1.094],
+      [0.017, 1.106],
+      [0.0125, 1.114],
+    ],
+    pick('#5f7682', '#7b909b'),
+    16,
+  );
+  label(g, '水槽', V.X(0.05), V.Z(AQ.rim + D * s.dz) - 13, { color: COL.ink2 });
+  label(g, 'バケツ', V.X(bx), V.Z(0) + 12, { align: 'center', color: COL.ink2, size: 12 });
+  label(g, '吸い口', V.X(AQ.cx + 0.03), V.Z(tip[1] + 0.012), { color: COL.ink2, size: 12 });
+  label(g, '水槽台', V.X(0.31), V.Z(ST * 0.3), { align: 'center', color: COL.ink2 });
+}
+/** 右を向いた魚。L は体の長さの半分 [px]、w は尾の振れ */
+function fish(g: G, L: number, col: string, w: number): void {
+  g.fillStyle = tone(col, 0.84);
+  g.beginPath();
+  g.moveTo(-L * 0.7, 0);
+  g.quadraticCurveTo(-L * 1.2, -L * 0.1, -L * 1.5, -L * (0.42 - w * 0.1));
+  g.quadraticCurveTo(-L * 1.25, w * L * 0.12, -L * 1.5, L * (0.42 + w * 0.1));
+  g.quadraticCurveTo(-L * 1.2, L * 0.1, -L * 0.7, 0);
+  g.moveTo(-L * 0.3, -L * 0.3);
+  g.quadraticCurveTo(-L * 0.1, -L * 0.66, L * 0.3, -L * 0.28);
+  g.fill();
+  g.fillStyle = lin(g, 0, -L * 0.4, 0, L * 0.4, [
+    [0, tone(col, 0.95)],
+    [0.55, tone(col, 1.12)],
+    [1, tone(col, 1.5)],
+  ]);
+  g.beginPath();
+  g.moveTo(L, 0);
+  g.quadraticCurveTo(L * 0.35, -L * 0.5, -L * 0.85, 0);
+  g.quadraticCurveTo(L * 0.35, L * 0.5, L, 0);
+  g.fill();
+  g.fillStyle = '#1c2830';
+  g.beginPath();
+  g.arc(L * 0.62, -L * 0.07, Math.max(0.8, L * 0.09), 0, TAU);
+  g.fill();
 }

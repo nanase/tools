@@ -270,7 +270,7 @@ export const PER = {
   mouth: 2.2,
   hole: 1.4,
 };
-/** 高さの限界: 上の水槽は地面に、下の水槽は穴の中。地面は z = −1.45 */
+/** 高さの限界: 上の水槽は木箱の上、下の水槽は地面の上。地面は z = −1.45 */
 export const HGT = { ground: -1.45, upper: [0, 1.2, 1.2] as const, lower: [3.2, 4.4, -1.4, -0.1] as const };
 
 export const SCENES: readonly Scene[] = [
