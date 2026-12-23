@@ -51,10 +51,20 @@ H. エクルズ作曲、J. Salmon によるヴァイオリンとピアノの編�
 
 ## 図の画像
 
-全体の図の画像は、このリポジトリのスクリプトで立体の模型を計算して描いたものです。写真そのものは画像に入っていません。部品の形は、カードの図柄と同じ [violin-shapes.ts](../../lib/cards/shared/violin-shapes.ts) の輪郭を使います。
+全体の図の画像 4 枚は [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) で公開します。リポジトリの MIT ライセンスは適用しません。f 字孔の形に、CC BY-SA 3.0 の写真の輪郭を使っているためです。
 
 - ファイル: [bake/top.webp](bake/top.webp)・[bake/top-above.webp](bake/top-above.webp)・[bake/player.webp](bake/player.webp)・[bake/player-above.webp](bake/player-above.webp)
-- 作り方: `bun src/tools/violin/bake/bake.ts`
-- 模型: [bake/scene.ts](bake/scene.ts)
-- f 字孔の輪郭: Wikimedia Commons「[F-Loch Stradivari Medici.png](https://commons.wikimedia.org/wiki/File:F-Loch_Stradivari_Medici.png)」（Matthias.Gruber、[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)）をなぞったもの
-- 肩当ての形の参考: 米国特許 [7,385,124](https://patents.google.com/patent/US7385124B2/en)・[9,502,016](https://patents.google.com/patent/US9502016B2/en)・[5,567,893](https://patents.google.com/patent/US5567893A/en) の図
+- 元の写真: [F-Loch Stradivari Medici](https://commons.wikimedia.org/wiki/File:F-Loch_Stradivari_Medici.png)（Wikimedia Commons）
+  - 作者: Matthias.Gruber
+  - ライセンス: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- 変更: 写真の輪郭をなぞって点の列にし、立体の模型の f 字孔に使った。画像はその模型を計算して描いたもので、写真そのものは入っていない
+- 使うとき・再配布するとき: 元の写真の作者・題名・ライセンスと変更したことを書き、同じライセンスで配布する
+
+### 作り直し
+
+```sh
+bun run data:violin-figures
+```
+
+- 模型は [bake/scene.ts](bake/scene.ts)、部品の輪郭は [violin-shapes.ts](../../lib/cards/shared/violin-shapes.ts) にある
+- 肩当ての形は、米国特許 [7,385,124](https://patents.google.com/patent/US7385124B2/en)・[9,502,016](https://patents.google.com/patent/US9502016B2/en)・[5,567,893](https://patents.google.com/patent/US5567893A/en) の図を参考にした

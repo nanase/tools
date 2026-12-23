@@ -1,12 +1,14 @@
 ---
-// 楽譜の出典と、各曲の標準のテンポ。バッハの曲（CC BY-SA 3.0）の音符は、ここに帰属を表示する
+// 楽譜と図の画像の出典と、各曲の標準のテンポ。バッハの曲の音符と図の画像（どちらも CC BY-SA 3.0）は、ここに帰属を表示する
 import Fact from '@components/Fact.astro';
+import License from '@components/License.astro';
 import Relicense from '@components/Relicense.astro';
 import Source from '@components/Source.astro';
 import Sources from '@components/Sources.astro';
-import { mutopia } from '@lib/page/credits';
+import { mutopia, repoTree } from '@lib/page/credits';
 import { pieceOf } from './score';
 
+const BAKE = 'src/tools/violin/bake';
 const tempo = (v: string) => pieceOf(v).tempo;
 ---
 <Sources>
@@ -47,6 +49,15 @@ const tempo = (v: string) => pieceOf(v).tempo;
       <Fact k="ライセンス">パブリックドメイン</Fact>
       <Fact k="標準のテンポ" rows={[['グラーヴェ', tempo('eccles-grave')], ['アダージョ', tempo('eccles-adagio')]]} />
     </ul>
+  </Source>
+  <Source title="ヴァイオリンの全体の図の画像" sub="上からと演奏者の目線">
+    <p>画像は、このツールで作った立体の模型を計算して描きました。f 字孔の形は、次の写真の輪郭をなぞって模型に使っています。</p>
+    <ul class="tl">
+      <Fact k="写真"><a href="https://commons.wikimedia.org/wiki/File:F-Loch_Stradivari_Medici.png">F-Loch Stradivari Medici</a>（Wikimedia Commons）</Fact>
+      <Fact k="作者">Matthias.Gruber</Fact>
+      <Fact k="ライセンス"><License lic="by-sa-3.0" /></Fact>
+    </ul>
+    <p>写真のライセンスは <License lic="by-sa-3.0" label="クリエイティブ・コモンズ 表示 - 継承 3.0（CC BY-SA 3.0）" />で、模型から描いた画像（<a href={repoTree(BAKE)}>{BAKE}</a> の top.webp・top-above.webp・player.webp・player-above.webp）も同じライセンスで公開します。</p>
   </Source>
 </Sources>
 <p>弾く弦、弓の向き、重音と和音の弾き方（3 音以上は下の 2 音から上の 2 音へ分けて弾く）、トリルの形は、このツールが楽譜から決めています。</p>

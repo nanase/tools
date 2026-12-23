@@ -29,7 +29,7 @@
   - 選ばなかった案: SVG のグラデーションで木と黒檀と金属を描く案、弦の大写し
 - 2 つの見方は同じ模型を別の位置から見る。片方だけ形を変えない
 - 画像は胴の全体と、弓の影より手前に来る指板・駒の 2 枚に分け、間に弓の影を挟む
-- 画像を作るスクリプトは `src/tools/violin/bake/bake.ts` で、カメラの位置は `figure.ts` から読む
+- 画像を作るスクリプトは `src/tools/violin/bake/bake.ts`（`bun run data:violin-figures`）で、カメラの位置は `figure.ts` から読む
   - `figure.ts` の縮尺やカメラを変えたら画像も作り直す
 
 ### 肩当て

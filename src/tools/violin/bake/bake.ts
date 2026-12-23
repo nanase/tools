@@ -1,11 +1,12 @@
 /**
  * ヴァイオリンの図の下絵（src/tools/violin/bake/*.webp）を作る。
  *
- *   bun src/tools/violin/bake/bake.ts              2 枚の図を図の 2 倍の大きさで作る
- *   bun src/tools/violin/bake/bake.ts --draft DIR  8 割の大きさ・画素ごとに光線 1 本で DIR に作る（確認用）
+ *   bun run data:violin-figures              2 枚の図を図の 2 倍の大きさで作る
+ *   bun run data:violin-figures --draft DIR  8 割の大きさ・画素ごとに光線 1 本で DIR に作る（確認用）
  *   --top・--player を付けると、その図だけを作る
  *
- * 図ごとに、全体の絵と、弓の影より上に出る指板・駒だけの絵の 2 枚を書く
+ * 図ごとに、全体の絵と、弓の影より上に出る指板・駒だけの絵の 2 枚を書く。
+ * 画像は CC BY-SA 3.0 で公開する（f 字孔の輪郭が CC BY-SA 3.0 の写真から来ているため。SOURCES.md）
  */
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
