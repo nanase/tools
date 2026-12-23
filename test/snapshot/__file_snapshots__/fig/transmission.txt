@@ -1,66 +1,66 @@
 ## start
-ops 132219  steps 3176c8073765  all 448f6799e332
-  lineTo×93904 moveTo×6210 closePath×4793 addColorStop×4174 beginPath×3791 fill×3222 fillStyle=×2963 ellipse×1616 arc×1546 fillRect×1295 restore×1196 save×1196 translate×1008 globalAlpha=×709 lineWidth=×698 strokeStyle=×693 stroke×643 createLinearGradient×587 font=×246 lineJoin=×242 fillText×222 textAlign=×222 textBaseline=×222 strokeText×208 clip×184 rect×170 lineCap=×108 roundRect×39 setLineDash×32 measureText×24 strokeRect×16 clearRect×13 setTransform×13 lineDashOffset=×6 height=×4 width=×4
+ops 130773  steps 7ddf7ecfe0e4  all 9691252d05a6
+  lineTo×92851 moveTo×6116 closePath×4751 addColorStop×3926 beginPath×3763 fill×3346 fillStyle=×2999 ellipse×1627 arc×1536 fillRect×1216 restore×1079 save×1079 translate×988 lineWidth=×716 strokeStyle=×711 globalAlpha=×656 stroke×648 createLinearGradient×603 font=×282 fillText×258 textAlign=×258 textBaseline=×258 lineJoin=×246 roundRect×243 strokeText×212 lineCap=×108 clip×88 globalCompositeOperation=×63 setLineDash×32 measureText×24 rect×21 drawImage×19 setTransform×17 clearRect×15 height=×6 lineDashOffset=×6 width=×6
 return {
   bounds: [0, 0.5, 0.624, 2.656],
-  hits: 33,
+  hits: 59,
   labels: ["接触（滑走）", "接触（伝達）"],
   n: 2101
 }
 
 ## up
-ops 165945  steps 496a74612c79  all 69bb92d7f4cc
-  lineTo×121237 moveTo×8290 closePath×6271 beginPath×4408 addColorStop×4372 fill×3771 fillStyle=×3353 arc×1868 ellipse×1802 restore×1401 save×1401 translate×1212 globalAlpha=×1096 stroke×780 lineWidth=×779 strokeStyle=×774 createLinearGradient×616 fillRect×505 lineJoin=×253 font=×245 fillText×221 textAlign=×221 textBaseline=×221 strokeText×208 clip×184 rect×170 lineCap=×133 roundRect×39 setLineDash×33 measureText×24 strokeRect×16 clearRect×13 setTransform×13 lineDashOffset=×7 height=×4 width=×4
+ops 164696  steps 8c97ce5f0c0c  all d73be09805e6
+  lineTo×120354 moveTo×8170 closePath×6252 beginPath×4379 addColorStop×4124 fill×3910 fillStyle=×3391 arc×1877 ellipse×1813 restore×1285 save×1285 translate×1192 globalAlpha=×1002 lineWidth=×797 strokeStyle=×792 stroke×768 createLinearGradient×632 fillRect×427 font=×281 fillText×257 lineJoin=×257 textAlign=×257 textBaseline=×257 roundRect×243 strokeText×212 lineCap=×133 clip×88 globalCompositeOperation=×83 drawImage×38 setLineDash×33 measureText×24 rect×22 setTransform×21 clearRect×17 height=×8 width=×8 lineDashOffset=×7
 return {
   bounds: [0, 0.1, 0.164, 0.192, 0.236, 0.482, 0.624],
-  hits: 33,
+  hits: 59,
   labels: ["接触（滑走）", "接触（伝達）"],
   n: 751
 }
 
 ## down
-ops 162733  steps c7bd8ae03823  all 64ce512a9249
-  lineTo×117409 moveTo×8624 closePath×6286 beginPath×4483 addColorStop×4372 fill×3853 fillStyle=×3450 arc×2009 ellipse×1893 restore×1376 save×1376 globalAlpha=×1212 translate×1192 lineWidth=×773 stroke×771 strokeStyle=×768 createLinearGradient×616 fillRect×271 lineJoin=×248 font=×245 fillText×221 textAlign=×221 textBaseline=×221 strokeText×208 clip×179 rect×166 lineCap=×137 roundRect×39 setLineDash×33 measureText×24 strokeRect×16 clearRect×13 setTransform×13 lineDashOffset=×7 height=×4 width=×4
+ops 161344  steps 7fb7a1724ac2  all 4bfd6dc4ec87
+  lineTo×116474 moveTo×8452 closePath×6267 beginPath×4442 addColorStop×4124 fill×3992 fillStyle=×3488 arc×2018 ellipse×1904 restore×1260 save×1260 translate×1172 globalAlpha=×1106 lineWidth=×791 strokeStyle=×786 stroke×747 createLinearGradient×632 font=×281 fillText×257 textAlign=×257 textBaseline=×257 lineJoin=×252 roundRect×243 strokeText×212 fillRect×193 lineCap=×137 clip×83 globalCompositeOperation=×83 drawImage×38 setLineDash×33 measureText×24 setTransform×21 rect×18 clearRect×17 height=×8 width=×8 lineDashOffset=×7
 return {
   bounds: [0, 0.2, 0.246, null, 0.738, 0.75],
-  hits: 33,
+  hits: 59,
   labels: ["接触（伝達）", "接触（伝達）"],
   n: 801
 }
 
 ## down21
-ops 156548  steps 91b2a896ff75  all 1b8b5b81e0cf
-  lineTo×120949 moveTo×6272 closePath×5073 addColorStop×3976 beginPath×3407 fill×2946 fillStyle=×2705 ellipse×1517 arc×1485 restore×1136 save×1136 translate×955 lineWidth=×645 strokeStyle=×640 createLinearGradient×549 globalAlpha=×506 stroke×500 fillRect×259 font=×244 fillText×220 lineJoin=×220 textAlign=×220 textBaseline=×220 strokeText×208 clip×179 rect×166 lineCap=×68 roundRect×39 setLineDash×30 measureText×24 strokeRect×16 clearRect×13 setTransform×13 height=×4 lineDashOffset=×4 width=×4
+ops 155306  steps 83d50e717df7  all 44809cdab78d
+  lineTo×119951 moveTo×6231 closePath×5032 addColorStop×3728 beginPath×3403 fill×3070 fillStyle=×2741 ellipse×1528 arc×1475 restore×1019 save×1019 translate×935 lineWidth=×663 strokeStyle=×658 createLinearGradient×565 stroke×529 globalAlpha=×501 font=×280 fillText×256 textAlign=×256 textBaseline=×256 roundRect×243 lineJoin=×224 strokeText×212 fillRect×180 clip×83 lineCap=×68 globalCompositeOperation=×63 setLineDash×30 measureText×24 drawImage×19 setTransform×17 rect×16 clearRect×15 height=×6 width=×6 lineDashOffset=×4
 return {
   bounds: [0, 0.2, 0.246, 0.286, 0.742],
-  hits: 33,
+  hits: 59,
   labels: ["切断", "接触（伝達）"],
   n: 1701
 }
 
 ## brake
-ops 144279  steps 2313863e2cbd  all ededf00bb7b1
-  lineTo×106389 moveTo×6553 closePath×5252 addColorStop×4153 beginPath×3744 fill×3217 fillStyle=×2928 ellipse×1556 arc×1531 restore×1216 save×1216 translate×1032 lineWidth=×708 strokeStyle=×703 globalAlpha=×666 stroke×615 createLinearGradient×581 fillRect×263 lineJoin=×245 font=×244 fillText×220 textAlign=×220 textBaseline=×220 strokeText×208 clip×179 rect×166 lineCap=×101 roundRect×39 setLineDash×33 measureText×24 strokeRect×16 clearRect×13 setTransform×13 lineDashOffset=×7 height=×4 width=×4
+ops 142937  steps 6ec70617e0b4  all 753bbeecd746
+  lineTo×105367 moveTo×6488 closePath×5211 addColorStop×3905 beginPath×3728 fill×3341 fillStyle=×2964 ellipse×1567 arc×1521 restore×1099 save×1099 translate×1012 lineWidth=×726 strokeStyle=×721 globalAlpha=×633 stroke×632 createLinearGradient×597 font=×280 fillText×256 textAlign=×256 textBaseline=×256 lineJoin=×249 roundRect×243 strokeText×212 fillRect×184 lineCap=×101 clip×83 globalCompositeOperation=×63 setLineDash×33 measureText×24 drawImage×19 setTransform×17 rect×16 clearRect×15 lineDashOffset=×7 height=×6 width=×6
 return {
   bounds: [0, 1.082, 1.93],
-  hits: 33,
+  hits: 59,
   labels: ["ワンウェイ（伝達）", "接触（伝達）"],
   n: 1601
 }
 
 ## rotary
-ops 108609  steps 2f1400b5374d  all 3dfd5261c646
-  lineTo×76496 moveTo×5142 closePath×3922 addColorStop×3874 beginPath×3213 fill×2737 fillStyle=×2598 ellipse×1492 arc×1399 restore×1014 save×1014 translate×832 lineWidth=×629 strokeStyle=×624 createLinearGradient×540 stroke×502 globalAlpha=×416 fillRect×259 font=×243 lineJoin=×227 fillText×219 textAlign=×219 textBaseline=×219 strokeText×208 clip×179 rect×166 lineCap=×77 roundRect×39 setLineDash×31 measureText×24 strokeRect×16 clearRect×13 setTransform×13 lineDashOffset=×5 height=×4 width=×4
+ops 107307  steps 2c823ce3363c  all 8e49e4926733
+  lineTo×75478 moveTo×5081 closePath×3881 addColorStop×3626 beginPath×3205 fill×2861 fillStyle=×2634 ellipse×1503 arc×1389 restore×897 save×897 translate×812 lineWidth=×647 strokeStyle=×642 createLinearGradient×556 stroke×527 globalAlpha=×399 font=×279 fillText×255 textAlign=×255 textBaseline=×255 roundRect×243 lineJoin=×231 strokeText×212 fillRect×180 clip×83 lineCap=×77 globalCompositeOperation=×63 setLineDash×31 measureText×24 drawImage×19 setTransform×17 rect×16 clearRect×15 height=×6 width=×6 lineDashOffset=×5
 return {
   bounds: [0, 0.2, 0.276, 1.302, 1.502],
-  hits: 33,
+  hits: 59,
   labels: ["切断", "接触（伝達）"],
   n: 1301
 }
 
 ## live
-ops 7992  steps 512e0a2d9062  all 0ea491b8681a
-  lineTo×3363 addColorStop×869 moveTo×628 closePath×570 beginPath×424 fillStyle=×418 ellipse×348 fill×321 fillRect×198 createLinearGradient×108 stroke×103 lineWidth=×100 strokeStyle=×100 font=×44 rect×42 restore×42 save×42 clip×41 fillText×40 textAlign=×40 textBaseline=×40 lineJoin=×36 strokeText×25 arc×19 setLineDash×7 globalAlpha=×6 measureText×4 strokeRect×4 clearRect×2 height=×2 setTransform×2 width=×2 lineCap=×1 lineDashOffset=×1
+ops 7320  steps 45ed610b3c45  all e35bdffc5d14
+  lineTo×3219 addColorStop×779 moveTo×596 closePath×546 fillStyle=×364 beginPath×358 ellipse×324 fill×287 fillRect×178 createLinearGradient×98 stroke×87 lineWidth=×80 strokeStyle=×80 font=×44 fillText×40 textAlign=×40 textBaseline=×40 lineJoin=×36 strokeText×25 restore×18 save×18 arc×17 clip×17 setLineDash×7 globalAlpha=×6 measureText×4 clearRect×2 height=×2 rect×2 setTransform×2 width=×2 lineCap=×1 lineDashOffset=×1
 return {
   rpm: 3038.42999,
   v: 2.96547686

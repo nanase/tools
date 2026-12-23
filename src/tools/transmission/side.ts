@@ -1,7 +1,7 @@
 /** 変速機のページの図: 右から見た図（遠心クラッチと噛み合い）。部品を厚みのある板として重ねる */
 
 import { nowS } from '@lib/num/clock';
-import { drawCut, shoeSw, shoes3 } from './cut';
+import { drawCut, shoeSw, shoes3, shoesP } from './cut';
 import {
   type Colors,
   cfLabel,
@@ -18,7 +18,7 @@ import {
   type View,
 } from './fig';
 import { type Snap, SPEC } from './model';
-import { circle, edge, lit, mats, motion, type Rgb, sheen, slab } from './solid';
+import { circle, edge, lit, mats, motion, polyP, type Rgb, ringP, sheen, slab } from './solid';
 
 type G = CanvasRenderingContext2D;
 /* ============ 右から見た図: 遠心クラッチと噛み合い ============ */
@@ -171,13 +171,16 @@ const shade = (ctx: G, x: number, y: number, r1: number, r0 = 0, a = 0.26) => {
 };
 export function drawSide(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C: Colors, o: View = {}): void {
   const c = fitBox(cv, [-302, -74, 58, 192], 4),
-    { ctx, X, Y, s, hR, hC } = c,
+    { ctx, X, Y, s, hit } = c,
     M = mats(C),
     now = nowS(),
     bl = o.blur !== false,
     PW = o.path !== false,
     pw = (st: St): St => (st === 'pow' && !PW ? 'spin' : st),
     dA = (k: keyof Snap['ang']) => (prev ? f.ang[k] - prev.ang[k] : 0);
+  /** 部品の名前は、描いた順に、描いた形で登録する（後のものが手前） */
+  const ring = (name: string, sub: string, [x, y]: readonly number[], r: number, r0 = 0) =>
+    hit(name, sub, ringP(X(x), Y(y), r * s, r0 * s));
   const eps = 0.25,
     cfOn = Math.abs(f.Tcf) > eps,
     owOn = f.Tow < -0.05,
@@ -212,7 +215,7 @@ export function drawSide(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C: C
     bl,
   );
   slab(ctx, () => circle(ctx, X(PR[0]), Y(PR[1]), s * 5), 1.5, edge(M.spin), lit(M[rwSt], 0.6));
-  hC('ドリブンスプロケット 38T', `後輪と一体・${subOf(rwSt, f.wrpm)}`, PR[0], PR[1], rR + 3);
+  ring('ドリブンスプロケット 38T', `後輪と一体・${subOf(rwSt, f.wrpm)}`, PR, rR + 3);
   /* ドライブスプロケット 14T（いちばん奥） */
   wheel(
     c,
@@ -232,18 +235,12 @@ export function drawSide(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C: C
     now,
     bl,
   );
+  ring('ドライブスプロケット 14T', subOf(spSt, f.crpm), P_C, rS + 2.5);
   /* チェーン: 外の板と内の板を交互に置く */
   const cdx = PR[0] - P_C[0],
     cdy = PR[1] - P_C[1],
     base = Math.atan2(cdy, cdx),
     al = Math.acos((rS - rR) / Math.hypot(cdx, cdy));
-  const tg = (sg: number): [[number, number], [number, number]] => {
-    const a = base + sg * al;
-    return [
-      [P_C[0] + rS * Math.cos(a), P_C[1] + rS * Math.sin(a)],
-      [PR[0] + rR * Math.cos(a), PR[1] + rR * Math.sin(a)],
-    ];
-  };
   const loop: [number, number][] = [],
     arc = (cx: number, cy: number, r: number, a0: number, a1: number) => {
       const n = Math.max(6, Math.ceil(((a1 - a0) * r) / 3));
@@ -311,15 +308,15 @@ export function drawSide(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C: C
     },
     () => {},
   );
-  const top = tg(-1);
-  hR(
-    'チェーン',
-    `${(f.v * 3.6).toFixed(1)} km/h`,
-    top[1][0],
-    Math.min(top[0][1], top[1][1]) - 4,
-    top[0][0],
-    Math.max(top[0][1], top[1][1]) + 4,
-  );
+  /* チェーンの形: 中心の線を両側へ半分の幅だけ寄せた 2 本で囲む */
+  const side = (w: number) =>
+    loop.slice(1).map(([x, y], i): [number, number] => {
+      const [px, py] = loop[i],
+        [qx, qy] = loop[i + 2] ?? loop[1],
+        n = Math.hypot(qx - px, qy - py) || 1;
+      return [X(x + ((qy - py) / n) * w), Y(y - ((qx - px) / n) * w)];
+    });
+  hit('チェーン', `${(f.v * 3.6).toFixed(1)} km/h`, polyP(side(2.1)), polyP(side(-2.1).reverse()));
   /* 今のギアの組（N なら 1 速の組） */
   const g = f.gear || 1,
     pr = SPEC.pairs[g - 1],
@@ -367,9 +364,8 @@ export function drawSide(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C: C
   );
   for (const q of [P_C, P_M])
     slab(ctx, () => circle(ctx, X(q[0]), Y(q[1]), s * 4), 1.5, edge(M[prSt]), lit(M[prSt], 1.04));
-  hC(`カウンターシャフトの ${g} 速ギア ${pr.c}T`, subOf(prSt, f.crpm), P_C[0], P_C[1], rC + 2, rS + 1);
-  hC('ドライブスプロケット 14T', subOf(spSt, f.crpm), P_C[0], P_C[1], rS + 1);
-  hC(`メインシャフトの ${g} 速ギア ${pr.m}T`, subOf(prSt, f.mrpm), P_M[0], P_M[1], rM + 2);
+  ring(`カウンターシャフトの ${g} 速ギア ${pr.c}T`, subOf(prSt, f.crpm), P_C, rC + 2);
+  ring(`メインシャフトの ${g} 速ギア ${pr.m}T`, subOf(prSt, f.mrpm), P_M, rM + 2);
   /* クラッチアウター 65T（輪だけ。中の歯車が見えるように抜く） */
   const phD = f.ang.d,
     phCO = meshPhase(phD, 19, 65, P_E, P_M),
@@ -394,7 +390,7 @@ export function drawSide(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C: C
     now,
     bl,
   );
-  hC('クラッチアウター 65T', subOf(coSt, f.drpm / SPEC.p), P_M[0], P_M[1], 59, 45);
+  ring('クラッチアウター 65T', subOf(coSt, f.drpm / SPEC.p), P_M, 59, 45);
   /* 多板クラッチの板の外周（切れているときは色を失う） */
   const pc = mpOn && PW ? M.pow : M.fric;
   ctx.setLineDash([s * 9, s * 3.6]);
@@ -405,6 +401,7 @@ export function drawSide(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C: C
   ctx.lineWidth = s * 3;
   ctx.stroke();
   ctx.setLineDash([]);
+  ring('多板クラッチ', mpLabel(f), P_M, 43, 40);
   /* 遠心クラッチの底: 奥の歯車を少し沈める */
   circle(ctx, X(0), Y(0), s * 47);
   ctx.fillStyle = C.surface;
@@ -418,6 +415,7 @@ export function drawSide(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C: C
     now,
     bl,
   );
+  ring('プライマリドライブギア 19T', subOf(pSt, f.drpm), P_E, 18.3);
   const dSt = pw(spinD ? (drumPow ? 'pow' : 'spin') : 'stop'),
     dc = M[dSt];
   shade(ctx, X(0) + 3, Y(0) + 6, 51 * s, 45 * s, 0.3);
@@ -456,7 +454,7 @@ export function drawSide(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C: C
     sheen(ctx, X(0), Y(0), s * 50, dc, 0.98),
     'evenodd',
   );
-  hC('遠心クラッチのドラム', subOf(dSt, f.drpm), 0, 0, 54, 46.5);
+  ring('遠心クラッチのドラム', subOf(dSt, f.drpm), P_E, 50, 46.8);
   const shSt = pw(cfOn ? 'pow' : spinE ? 'spin' : 'stop'),
     sw = shoeSw(f.rpm);
   motion(
@@ -478,7 +476,14 @@ export function drawSide(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C: C
       ctx.globalAlpha = 1;
     },
   );
-  hC('クラッチシュー（3 個）', `${cfl}・遠心力で外へ開く`, 0, 0, 46.5, 36);
+  /* 残像になる速さでは、シューの通る輪の全体を部品の形とする */
+  hit(
+    'クラッチシュー（3 個）',
+    `${cfl}・遠心力で外へ開く`,
+    ...(bl && Math.abs(dA('e')) > TAU * 0.06
+      ? [ringP(X(0), Y(0), s * (46 + sw * 9), s * (38.6 + sw * 20))]
+      : shoesP(X(0), Y(0), s, f.ang.e, f.rpm)),
+  );
   const ec = M[spinE ? 'spin' : 'stop'];
   motion(
     ctx,
@@ -505,9 +510,9 @@ export function drawSide(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C: C
       ctx.globalAlpha = 1;
     },
   );
-  hC('ワンウェイクラッチ', owOn ? '伝達・ドラムがクランクを回す' : '空転', 0, 0, 15, 10);
+  ring('ワンウェイクラッチ', owOn ? '伝達・ドラムがクランクを回す' : '空転', P_E, 15, 10);
   slab(ctx, () => circle(ctx, X(0), Y(0), s * 9.6), th, edge(ec), sheen(ctx, X(0), Y(0), 9.6 * s, ec, 1));
-  hC('クランク軸（エンジンの力の入口）', `${fmt(f.rpm)} rpm`, 0, 0, 10);
+  ring('クランク軸（エンジンの力の入口）', `${fmt(f.rpm)} rpm`, P_E, 10);
   motion(
     ctx,
     f.ang.e,
@@ -525,7 +530,6 @@ export function drawSide(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C: C
     },
     () => {},
   );
-  hC('多板クラッチ', mpLabel(f), P_M[0], P_M[1], 43, 37);
   if (o.cut !== false) drawCut(c, f, prev, C, o, M, now);
   if (o.labels !== false) {
     /* 狭い画面では、札が拡大図の縁とクラッチアウターに重ならない所へずらす */

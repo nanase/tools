@@ -1,6 +1,6 @@
-/* 変速機のページだけのスタイル（共通は src/styles/site.css）。--tm-pow は動力の伝達の文字、--tm-slip は滑走、--tm-m-* は図の部品の地の色（伝達・空転・停止・ブッシュと摩擦材）で、凡例の見本にも使う */
-:root{--tm-pow:#b8322a;--tm-slip:#9a6c00;--tm-m-pow:#d85244;--tm-m-spin:#929faa;--tm-m-stop:#dadeda;--tm-m-fric:#a07a54}
-@media (--dark){:root{--tm-pow:#ff7a6b;--tm-slip:#f2c230;--tm-m-pow:#f06252;--tm-m-spin:#96a2ad;--tm-m-stop:#545e67;--tm-m-fric:#b0885c}}
+/* 変速機のページだけのスタイル（共通は src/styles/site.css）。--tm-pow は動力の伝達の文字、--tm-slip は滑走、--tm-m-* は図の部品の地の色（伝達・空転・停止・ブッシュと摩擦材）で、凡例の見本にも使う。--tm-hl は指している部品の縁取り、--tm-hl-edge はその外の細い線 */
+:root{--tm-pow:#b8322a;--tm-slip:#9a6c00;--tm-m-pow:#d85244;--tm-m-spin:#929faa;--tm-m-stop:#dadeda;--tm-m-fric:#a07a54;--tm-hl:#ffc21a;--tm-hl-edge:#4a3500}
+@media (--dark){:root{--tm-pow:#ff7a6b;--tm-slip:#f2c230;--tm-m-pow:#f06252;--tm-m-spin:#96a2ad;--tm-m-stop:#545e67;--tm-m-fric:#b0885c;--tm-hl-edge:#1c1400}}
 
 /* 枠の並び: 駆動系（全幅）→ 場面（全幅）→ 運転と回転数（PC は 2 列）→ しくみ → 動作原理と式 */
 .tm-2{display:grid;gap:18px 16px;min-width:0}

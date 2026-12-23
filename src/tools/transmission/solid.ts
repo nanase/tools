@@ -4,7 +4,7 @@
  * 円筒の面の明るさは上下の位置だけで決まるので、歯の山・側面・谷をそれぞれ 1 つの縦のグラデーションで塗る
  */
 
-import type { Colors, Fit } from './fig';
+import type { Colors, Fit, Trace } from './fig';
 import { TAU } from './fig';
 
 /** 手前へ 1 進むと画面で左へずれる量 */
@@ -151,6 +151,56 @@ export const at3 = (c: Fit, x: number, cy: number, r: number, a: number): [numbe
   c.Y(cy + r * Math.sin(a)),
 ];
 
+/* ===== 部品の形（名前を出す範囲）。描いた面と同じ輪郭を、今の道に足す。向きはどれも右回りにそろえ、重ねても抜けないようにする ===== */
+/** 円筒: 左の端の左半分から右の端の右半分まで */
+export const cylP =
+  (c: Fit, x0: number, x1: number, cy: number, r: number): Trace =>
+  (g) => {
+    const { X, Y, s, sx } = c;
+    g.moveTo(X(x0), Y(cy + r));
+    g.ellipse(X(x0), Y(cy), K * r * sx, r * s, 0, Math.PI / 2, Math.PI * 1.5);
+    g.ellipse(X(x1), Y(cy), K * r * sx, r * s, 0, -Math.PI / 2, Math.PI / 2);
+    g.closePath();
+  };
+/** 手前の半分を切った円筒: 切り口から右の端の右半分まで。r0 は中の空いた半径 */
+export const halfP =
+  (c: Fit, x0: number, x1: number, cy: number, r: number, r0 = 0): Trace =>
+  (g) => {
+    const { X, Y, s, sx } = c;
+    g.moveTo(X(x0), Y(cy - r));
+    g.ellipse(X(x1), Y(cy), K * r * sx, r * s, 0, -Math.PI / 2, Math.PI / 2);
+    g.lineTo(X(x0), Y(cy + r));
+    if (r0) {
+      g.lineTo(X(x0), Y(cy + r0));
+      g.ellipse(X(x1), Y(cy), K * r0 * sx, r0 * s, 0, Math.PI / 2, -Math.PI / 2, true);
+      g.lineTo(X(x0), Y(cy - r0));
+    }
+    g.closePath();
+  };
+export const rectP =
+  (c: Fit, x0: number, y0: number, x1: number, y1: number): Trace =>
+  (g) =>
+    g.rect(c.X(x0), c.Y(y0), c.X(x1) - c.X(x0), c.Y(y1) - c.Y(y0));
+/** 多角形と円環（画面の座標） */
+export const polyP =
+  (pts: readonly (readonly [number, number])[]): Trace =>
+  (g) => {
+    for (const [i, [x, y]] of pts.entries()) i ? g.lineTo(x, y) : g.moveTo(x, y);
+    g.closePath();
+  };
+export const ringP =
+  (x: number, y: number, r: number, r0 = 0): Trace =>
+  (g) => {
+    g.moveTo(x + r, y);
+    g.arc(x, y, r, 0, TAU);
+    g.closePath();
+    if (r0 > 0) {
+      g.moveTo(x + r0, y);
+      g.arc(x, y, r0, 0, TAU, true);
+      g.closePath();
+    }
+  };
+
 /** 回転の残像。draw は角ごとの模様、smear は速すぎるときにぼかした塗り。per は模様の周期の角 */
 export function motion(
   ctx: CanvasRenderingContext2D,
@@ -183,62 +233,6 @@ export function motion(
   ctx.globalAlpha = 1;
 }
 
-/** 手前の 4 分の 1（軸より上なら sg = −1、下なら 1）を切った形にする。x1 は右の面の位置 */
-export function quarter(c: Fit, x1: number, cy: number, sg: number): void {
-  const { ctx, X, Y, W, H } = c;
-  ctx.beginPath();
-  ctx.rect(0, 0, W, H);
-  if (sg < 0) ctx.rect(0, 0, X(x1), Y(cy));
-  else ctx.rect(0, Y(cy), X(x1), H - Y(cy));
-  ctx.clip('evenodd');
-}
-interface GearSec {
-  /** 軸の穴・ハブ・輪の内側・歯の先の半径 */
-  b: number;
-  hub: number;
-  rim: number;
-  ra: number;
-  /** ドグの入る窓の中心の半径（なければ窓なし）。open は相手のドグと位置が合うか */
-  win?: number;
-  open?: boolean;
-  bush?: Rgb;
-}
-/** 歯車の切り口。sg は切った側（−1 は上、1 は下） */
-export function gearSec(c: Fit, x0: number, x1: number, cy: number, sg: number, col: Rgb, o: GearSec): void {
-  const { ctx, X, Y } = c,
-    b = o.bush ? o.b + 1.5 : o.b,
-    web = o.rim - o.hub > 4 ? 1.1 : 0;
-  ctx.beginPath();
-  for (const [x, q] of [
-    [x0, o.ra],
-    [x1, o.ra],
-    [x1, o.rim],
-    [x1 - web, o.rim],
-    [x1 - web, o.hub],
-    [x1, o.hub],
-    [x1, b],
-    [x0, b],
-    [x0, o.hub],
-    [x0 + web, o.hub],
-    [x0 + web, o.rim],
-    [x0, o.rim],
-  ])
-    ctx.lineTo(X(x), Y(cy + sg * q));
-  ctx.closePath();
-  ctx.fillStyle = lit(col, 1.12);
-  ctx.fill();
-  ctx.strokeStyle = lit(col, 0.42);
-  ctx.lineWidth = 0.9;
-  ctx.stroke();
-  if (o.bush) {
-    ctx.fillStyle = lit(o.bush, 1.1);
-    ctx.fillRect(X(x0), Math.min(Y(cy + sg * o.b), Y(cy + sg * b)), X(x1) - X(x0), 1.5 * c.s);
-  }
-  if (o.win && o.open) {
-    ctx.fillStyle = lit(col, 0.22);
-    ctx.fillRect(X(x0 + web), Y(cy + sg * o.win - 3), X(x1 - web) - X(x0 + web), 6 * c.s);
-  }
-}
 interface GearLook {
   /** 右の面の肉抜きの穴の数（0 はなし） */
   holes?: number;
