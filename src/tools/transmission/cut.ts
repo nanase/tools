@@ -1,8 +1,10 @@
-/** 変速機のページの図: 遠心クラッチの拡大図（シューの開きとドラム） */
+/** 変速機のページの図: 遠心クラッチのシューと、その拡大図（シューの開きとドラム） */
 
-import { type Colors, cfLabel, type Fit, fmt, type St, spun, style, subOf, TAU, text, type View } from './fig';
+import { type Colors, cfLabel, type Fit, fmt, type St, subOf, TAU, text, type View } from './fig';
 import { clamp, type Snap } from './model';
+import { circle, edge, lit, type Mats, motion, type Rgb, sheen, slab } from './solid';
 
+type G = CanvasRenderingContext2D;
 /** シューの支点の半径 */
 export const SHOE_RP = 37;
 /**
@@ -20,9 +22,91 @@ export function shoePt(t0: number, sw: number, r: number, u: number): [number, n
     SHOE_RP * Math.sin(t0) + lx * Math.sin(a) + ly * Math.cos(a),
   ];
 }
-export function drawCut(c: Fit, f: Snap, prev: Snap | null, C: Colors, o: View): void {
-  const { ctx, X, Y, hits } = c;
-  const bx = X(-300),
+/** 引きばね。p から q へ n 巻き */
+function coil(ctx: G, p: readonly number[], q: readonly number[], w: number, lw: number, M: Mats): void {
+  const dx = q[0] - p[0],
+    dy = q[1] - p[1],
+    L = Math.hypot(dx, dy) || 1,
+    ux = dx / L,
+    uy = dy / L,
+    n = 7;
+  const run = (off: number) => {
+    ctx.beginPath();
+    ctx.moveTo(p[0], p[1]);
+    ctx.lineTo(p[0] + dx * 0.14, p[1] + dy * 0.14);
+    for (let i = 0; i < n; i++) {
+      const u = 0.18 + (0.64 * i) / (n - 1);
+      ctx.moveTo(p[0] + dx * u - uy * w - ux * off, p[1] + dy * u + ux * w - uy * off);
+      ctx.lineTo(p[0] + dx * u + uy * w + ux * off, p[1] + dy * u - ux * w + uy * off);
+    }
+    ctx.moveTo(p[0] + dx * 0.86, p[1] + dy * 0.86);
+    ctx.lineTo(q[0], q[1]);
+  };
+  ctx.lineCap = 'round';
+  run(lw * 0.5);
+  ctx.strokeStyle = edge(M.spin);
+  ctx.lineWidth = lw * 1.7;
+  ctx.stroke();
+  ctx.strokeStyle = lit(M.spin, 1.12);
+  ctx.lineWidth = lw * 0.85;
+  ctx.stroke();
+  ctx.lineCap = 'butt';
+}
+/** シュー 3 個・ばね・支点のピン。(cx, cy) は中心 [px]、k は倍率 */
+export function shoes3(
+  ctx: G,
+  cx: number,
+  cy: number,
+  k: number,
+  ph: number,
+  rpm: number,
+  col: Rgb,
+  M: Mats,
+  d: number,
+): void {
+  const sw = shoeSw(rpm),
+    q = (p: [number, number]): [number, number] => [cx + k * p[0], cy + k * p[1]],
+    N = 14;
+  for (let i = 0; i < 3; i++) {
+    const t0 = ph + (i * TAU) / 3,
+      line = (r: number) => Array.from({ length: N + 1 }, (_, j) => q(shoePt(t0, sw, r, (j / N) * 1.55))),
+      out = line(46.3),
+      mid = line(44.2),
+      inn = line(38.2);
+    const ring = (a: [number, number][], b: [number, number][]) => () => {
+      ctx.beginPath();
+      for (const v of a) ctx.lineTo(...v);
+      for (const v of [...b].reverse()) ctx.lineTo(...v);
+      ctx.closePath();
+    };
+    slab(ctx, ring(out, inn), d, edge(col), sheen(ctx, cx, cy, 46 * k, col, 0.92));
+    ring(out, mid)();
+    ctx.fillStyle = lit(M.fric, 1);
+    ctx.fill();
+    coil(
+      ctx,
+      q(shoePt(t0, sw, 41, 1.36)),
+      [cx + k * SHOE_RP * Math.cos(t0 + TAU / 3), cy + k * SHOE_RP * Math.sin(t0 + TAU / 3)],
+      k * 1.7,
+      Math.max(0.8, k * 0.55),
+      M,
+    );
+  }
+  for (let i = 0; i < 3; i++) {
+    const t0 = ph + (i * TAU) / 3,
+      e = q(shoePt(t0, sw, 41, 1.36));
+    circle(ctx, e[0], e[1], k * 1.5);
+    ctx.fillStyle = lit(M.pin, 0.9);
+    ctx.fill();
+    const x = cx + k * SHOE_RP * Math.cos(t0),
+      y = cy + k * SHOE_RP * Math.sin(t0);
+    slab(ctx, () => circle(ctx, x, y, k * 2.7), d * 0.5, edge(M.spin), lit(M.pin, 0.9));
+  }
+}
+
+export function drawCut(c: Fit, f: Snap, prev: Snap | null, C: Colors, o: View, M: Mats, now: number): void {
+  const { ctx, X, Y, hits } = c,
+    bx = X(-300),
     by = Y(-72),
     bw = X(-118) - bx,
     bh = Y(54) - by;
@@ -41,133 +125,84 @@ export function drawCut(c: Fit, f: Snap, prev: Snap | null, C: Colors, o: View):
   ctx.roundRect(bx, by, bw, bh, 5);
   ctx.fill();
   ctx.stroke();
+  /* 狭い画面では、上に状態・下に凡例の行を取り、図をその間に収める */
+  const row = bw < 200;
   ctx.save();
   ctx.beginPath();
-  ctx.rect(bx + 1, by + 1, bw - 2, bh - 2);
+  ctx.rect(bx + 1, by + 1, bw - 2, bh - (row ? 20 : 2));
   ctx.clip();
-  /* クランクと一緒に回るカメラで見た遠心クラッチ。ドラムだけがクランクとの差で回る */
-  const k = (bh * 0.62) / 50,
-    cx = bx + bw * 0.6,
-    cy = by + bh * 0.72,
-    P = (r: number, a: number): [number, number] => [cx + k * r * Math.cos(a), cy + k * r * Math.sin(a)];
-  const PW = o.path !== false,
+  const k = (bh * (row ? 0.51 : 0.62)) / 50,
+    cx = bx + bw * (row ? 0.5 : 0.6),
+    cy = by + bh * (row ? 0.79 : 0.72),
+    PW = o.path !== false,
     cfl = cfLabel(f),
     on = cfl.startsWith('接触'),
-    blur = o.blur !== false;
-  const dSt: St = f.drpm > 5 ? (on && PW ? 'pow' : 'spin') : 'stop',
-    dy = style(C, dSt);
-  ctx.strokeStyle = dy.s;
-  ctx.lineWidth = k * 3;
-  ctx.beginPath();
-  ctx.arc(cx, cy, k * 49.5, 0, TAU);
-  ctx.stroke();
+    slip = cfl === '接触（滑走）',
+    bl = o.blur !== false;
+  /* 触れていても、先の多板クラッチが切れて力が通らない間は、ほかの図と同じく空転の色にする */
+  const load = on && Math.abs(f.Tcf) > 0.25;
+  const dSt: St = f.drpm > 5 ? (load && PW ? 'pow' : 'spin') : 'stop',
+    sSt: St = load && PW ? 'pow' : f.rpm > 5 ? 'spin' : 'stop',
+    dc = M[dSt];
+  /* ドラムの底と縁。外の歯のような出っぱりはドラムの回転の印 */
+  circle(ctx, cx, cy, k * 48);
+  ctx.fillStyle = lit(dc, M.dark ? 0.26 : 0.5);
+  ctx.fill();
   const rel = f.ang.d - f.ang.e,
     drel = prev ? f.ang.d - prev.ang.d - (f.ang.e - prev.ang.e) : 0;
-  ctx.lineWidth = 1.6;
-  spun(
+  motion(
     ctx,
     rel,
     drel,
     TAU / 12,
+    now,
+    bl,
     (ph) => {
+      ctx.beginPath();
       for (let i = 0; i < 12; i++) {
-        const a = ph + (i * TAU) / 12,
-          [x0, y0] = P(51, a),
-          [x1, y1] = P(55, a);
-        ctx.beginPath();
-        ctx.moveTo(x0, y0);
-        ctx.lineTo(x1, y1);
-        ctx.stroke();
+        const a = ph + (i * TAU) / 12;
+        for (const [r, u] of [
+          [50, -0.05],
+          [54.5, -0.035],
+          [54.5, 0.035],
+          [50, 0.05],
+        ])
+          ctx.lineTo(cx + k * r * Math.cos(a + u), cy + k * r * Math.sin(a + u));
+        ctx.closePath();
+        ctx.moveTo(cx + k * 50 * Math.cos(a + 0.5), cy + k * 50 * Math.sin(a + 0.5));
       }
+      ctx.fillStyle = lit(dc, 0.72);
+      ctx.fill();
     },
     () => {
       ctx.globalAlpha = 0.4;
-      ctx.lineWidth = k * 4;
-      ctx.beginPath();
-      ctx.arc(cx, cy, k * 53, 0, TAU);
-      ctx.stroke();
+      circle(ctx, cx, cy, k * 54, k * 50);
+      ctx.fillStyle = lit(dc, 0.72);
+      ctx.fill('evenodd');
       ctx.globalAlpha = 1;
     },
-    blur,
   );
+  slab(ctx, () => circle(ctx, cx, cy, k * 51, k * 47.2), 4, edge(dc), sheen(ctx, cx, cy, 50 * k, dc, 0.98), 'evenodd');
   hits.push({ id: 'drum', name: '遠心クラッチのドラム', sub: subOf(dSt, f.drpm), t: 'c', a: [cx, cy, k * 56, k * 47] });
-  /* シュー 3 個（止まって見える）・ばね・ハブ */
-  const open = clamp((f.rpm - 1500) / 500, 0, 1),
-    sw = shoeSw(f.rpm),
-    rp = SHOE_RP,
-    sSt: St = on && PW ? 'pow' : f.rpm > 5 ? 'spin' : 'stop',
-    sy = style(C, sSt);
-  for (let i = 0; i < 3; i++) {
-    const t0 = -Math.PI * 0.95 + (i * TAU) / 3,
-      pv = P(rp, t0);
+  shoes3(ctx, cx, cy, k, -Math.PI * 0.95, f.rpm, M[sSt], M, 5);
+  if (slip) {
+    /* 滑走: 触れている面に斜線 */
     ctx.save();
-    ctx.translate(pv[0], pv[1]);
-    ctx.rotate(t0 - sw);
-    const arcPts = (r: number) => {
-      const q: [number, number][] = [];
-      for (let j = 0; j <= 14; j++) {
-        const u = (j / 14) * 1.55;
-        q.push([k * (r * Math.cos(u) - rp), k * r * Math.sin(u)]);
-      }
-      return q;
-    };
-    const outer = arcPts(46.3),
-      inner = arcPts(39);
+    circle(ctx, cx, cy, k * 49, k * 44.6);
+    ctx.clip('evenodd');
+    ctx.globalAlpha = 0.4;
+    ctx.fillStyle = C.slip;
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = C.slip;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    outer.forEach(([x, y], j) => {
-      if (j) ctx.lineTo(x, y);
-      else ctx.moveTo(x, y);
-    });
-    for (const [x, y] of [...inner].reverse()) ctx.lineTo(x, y);
-    ctx.closePath();
-    ctx.fillStyle = sy.f;
-    ctx.strokeStyle = sy.s;
-    ctx.lineWidth = sy.w;
-    ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    outer.forEach(([x, y], j) => {
-      if (j) ctx.lineTo(x, y);
-      else ctx.moveTo(x, y);
-    });
-    ctx.strokeStyle = C.fric;
-    ctx.lineWidth = k * 1.8;
+    for (let a = 0; a < TAU; a += 0.075) {
+      ctx.moveTo(cx + k * 44 * Math.cos(a), cy + k * 44 * Math.sin(a));
+      ctx.lineTo(cx + k * 50 * Math.cos(a + 0.09), cy + k * 50 * Math.sin(a + 0.09));
+    }
     ctx.stroke();
     ctx.restore();
-    ctx.fillStyle = C.ink2;
-    ctx.beginPath();
-    ctx.arc(pv[0], pv[1], k * 2.4, 0, TAU);
-    ctx.fill();
-    /* ばねはシューの先端と、隣のシューの支点のピンを結ぶ */
-    const [sx0, sy0] = shoePt(t0, sw, 41.5, 1.4),
-      q0: [number, number] = [cx + k * sx0, cy + k * sy0],
-      q1 = P(rp, t0 + TAU / 3);
-    ctx.strokeStyle = C.ink3;
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(q0[0], q0[1]);
-    for (let j = 1; j < 10; j++) {
-      const u = j / 10,
-        nx = -(q1[1] - q0[1]),
-        ny = q1[0] - q0[0],
-        L = Math.hypot(nx, ny),
-        n = (j % 2 ? 1 : -1) * k * 2;
-      ctx.lineTo(q0[0] + (q1[0] - q0[0]) * u + (n * nx) / L, q0[1] + (q1[1] - q0[1]) * u + (n * ny) / L);
-    }
-    ctx.lineTo(q1[0], q1[1]);
-    ctx.stroke();
-    ctx.fillStyle = C.ink2;
-    ctx.beginPath();
-    ctx.arc(q0[0], q0[1], k * 1.5, 0, TAU);
-    ctx.fill();
-  }
-  /* 支点のピンはばねの端より手前に描く */
-  ctx.fillStyle = C.ink2;
-  for (let i = 0; i < 3; i++) {
-    const pv = P(rp, -Math.PI * 0.95 + (i * TAU) / 3);
-    ctx.beginPath();
-    ctx.arc(pv[0], pv[1], k * 2.4, 0, TAU);
-    ctx.fill();
   }
   hits.push({
     id: 'shoe',
@@ -176,16 +211,9 @@ export function drawCut(c: Fit, f: Snap, prev: Snap | null, C: Colors, o: View):
     t: 'c',
     a: [cx, cy, k * 47, k * 36],
   });
-  ctx.fillStyle = C.surface;
-  ctx.strokeStyle = C.ink2;
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.arc(cx, cy, k * 16, 0, TAU);
-  ctx.fill();
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(cx, cy, k * 9, 0, TAU);
-  ctx.stroke();
+  const eCol = M[f.rpm > 5 ? 'spin' : 'stop'];
+  slab(ctx, () => circle(ctx, cx, cy, k * 16), 5, edge(eCol), sheen(ctx, cx, cy, 16 * k, eCol));
+  slab(ctx, () => circle(ctx, cx, cy, k * 9), 3, edge(eCol), sheen(ctx, cx, cy, 9 * k, eCol, 1.04));
   hits.push({
     id: 'crank',
     name: 'クランク軸（エンジンの力の入口）',
@@ -193,47 +221,67 @@ export function drawCut(c: Fit, f: Snap, prev: Snap | null, C: Colors, o: View):
     t: 'c',
     a: [cx, cy, k * 16, 0],
   });
-  /* 上のシューに遠心力（外へ）とばねの力（内へ） */
-  const ta = -Math.PI * 0.95 + 0.9,
-    [ax, ay] = P(43, ta),
+  const ta = -Math.PI * 0.95 + (row ? TAU / 3 + 0.35 : 1.2),
     ux = Math.cos(ta),
     uy = Math.sin(ta),
+    ax = cx + k * 43 * ux,
+    ay = cy + k * 43 * uy,
     fc = Math.min(1.7, (f.rpm / 2000) ** 2);
   const arrow = (x: number, y: number, len: number, col: string) => {
     const ex = x + ux * len,
       ey = y + uy * len,
       sg = Math.sign(len);
-    ctx.strokeStyle = col;
-    ctx.fillStyle = col;
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(ex, ey);
+    const run = () => {
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(ex + ux * sg * 8, ey + uy * sg * 8);
+      ctx.lineTo(ex - uy * 5, ey + ux * 5);
+      ctx.lineTo(ex + uy * 5, ey - ux * 5);
+      ctx.closePath();
+    };
+    ctx.strokeStyle = C.screen;
+    ctx.lineWidth = 6;
+    run();
+    ctx.lineWidth = 3;
     ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(ex + ux * sg * 7, ey + uy * sg * 7);
-    ctx.lineTo(ex - uy * 4.5, ey + ux * 4.5);
-    ctx.lineTo(ex + uy * 4.5, ey - ux * 4.5);
+    ctx.strokeStyle = ctx.fillStyle = col;
+    ctx.lineWidth = 3;
+    run();
     ctx.fill();
   };
-  arrow(ax - uy * 6, ay + ux * 6, 22 * fc, C.ch1);
-  arrow(ax + uy * 6, ay - ux * 6, -16, C.ch2);
+  /* 触れ始める 2,000 rpm で、遠心力がばねの力と同じ長さになる */
+  const al = 12 * Math.min(1, bh / 150);
+  arrow(ax - uy * 6, ay + ux * 6, al * fc, C.ch1);
+  arrow(ax + uy * 7, ay - ux * 7, -al, C.ch2);
   ctx.restore();
-  text(ctx, cfl, bx + 8, by + 14, { size: 13, w: 700, C, col: on ? C.pow : C.ink, halo: false });
-  const gap = Math.max(0, 47 - (41.6 + 5.4 * open));
+  const T = { C, halo: true } as const,
+    C2 = { ...C, halo: C.screen };
+  text(ctx, cfl, bx + 8, by + 14, { ...T, C: C2, size: 13, w: 700, col: load ? C.pow : C.ink });
+  const gap = Math.max(0, 47 - (41.6 + 5.4 * clamp((f.rpm - 1500) / 500, 0, 1)));
   text(
     ctx,
-    on ? (cfl === '接触（滑走）' ? `差 ${fmt(f.rpm - f.drpm)} rpm` : '差 0 rpm') : `すき間 ${gap.toFixed(1)} mm`,
-    bx + 8,
-    by + 31,
-    { size: 12, mono: true, C, col: C.ink2, halo: false },
+    on ? (slip ? `差 ${fmt(f.rpm - f.drpm)} rpm` : '差 0 rpm') : `すき間 ${gap.toFixed(1)} mm`,
+    row ? bx + bw - 8 : bx + 8,
+    by + (row ? 14 : 31),
+    {
+      align: row ? 'right' : 'left',
+      ...T,
+      C: C2,
+      size: row ? 11 : 12,
+      mono: true,
+      col: C.ink2,
+    },
   );
   const lx = bx + 8,
-    ly = by + bh - 26;
-  ctx.fillStyle = C.ch1;
-  ctx.fillRect(lx, ly - 1, 12, 3);
-  text(ctx, '遠心力', lx + 16, ly, { size: 11, C, col: C.ink2 });
-  ctx.fillStyle = C.ch2;
-  ctx.fillRect(lx, ly + 15, 12, 3);
-  text(ctx, 'ばね', lx + 16, ly + 16, { size: 11, C, col: C.ink2 });
+    ly = by + bh - (row ? 10 : 26);
+  for (const [i, [n, col]] of [['遠心力', C.ch1] as const, ['ばね', C.ch2] as const].entries()) {
+    ctx.fillStyle = col;
+    const x = lx + (row ? i * 66 : 0),
+      y = ly + (row ? 0 : i * 16);
+    ctx.fillRect(x, y - 1, 12, 3);
+    text(ctx, n, x + 16, y, { ...T, C: C2, size: 11, col: C.ink2 });
+  }
 }

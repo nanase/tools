@@ -33,9 +33,12 @@ export interface Colors {
   accent: string;
   ledOff: string;
   pow: string;
-  powBg: string;
+  /** 部品の地の色（伝達・空転・停止）。凡例の見本と同じ */
+  mPow: string;
+  mSpin: string;
+  mStop: string;
+  mFric: string;
   slip: string;
-  fric: string;
   mono: string;
   sans: string;
   /** 文字の縁取りの色 */
@@ -94,9 +97,11 @@ export function readColors(): Colors {
     accent: v('--accent', '#bf4308'),
     ledOff: v('--led-off', '#b3b9b2'),
     pow: v('--tm-pow', '#b8322a'),
-    powBg: v('--tm-pow-bg', '#f3d9d4'),
+    mPow: v('--tm-m-pow', '#d85244'),
+    mSpin: v('--tm-m-spin', '#929faa'),
+    mStop: v('--tm-m-stop', '#dadeda'),
+    mFric: v('--tm-m-fric', '#a07a54'),
     slip: v('--tm-slip', '#9a6c00'),
-    fric: v('--tm-fric', '#8a6a4a'),
     mono: v('--mono', 'monospace'),
     sans: v('--sans', 'sans-serif'),
     halo: bg,
@@ -225,12 +230,6 @@ export function text(ctx: CanvasRenderingContext2D, str: string, x: number, y: n
 }
 /** 部品の状態: 動力の伝達・空転・停止 */
 export type St = 'pow' | 'spin' | 'stop';
-export const style = (C: Colors, st: St) =>
-  st === 'pow'
-    ? { f: C.powBg, s: C.pow, w: 2 }
-    : st === 'spin'
-      ? { f: C.surface, s: C.ink3, w: 1.2 }
-      : { f: C.inset, s: C.line2, w: 1 };
 export const stName = (st: St) => (st === 'pow' ? '動力の伝達' : st === 'spin' ? '空転' : '停止');
 export const subOf = (st: St, rpm: number) => `${stName(st)}・${fmt(Math.abs(rpm))} rpm`;
 
@@ -308,50 +307,4 @@ export function rotMark(
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, TAU);
   ctx.stroke();
-}
-/** 横から見た回る部品の面に、回転とともに上下へ流れる線を n 本描く（溝のない部品でも回っているのが分かるように） */
-export function faceLines(
-  c: Fit,
-  x0: number,
-  x1: number,
-  cy: number,
-  r: number,
-  n: number,
-  phi: number,
-  dphi: number,
-  col: string,
-  blur: boolean,
-): void {
-  const { ctx, X, Y } = c;
-  ctx.strokeStyle = col;
-  ctx.lineWidth = 1.2;
-  const draw = (ph: number) => {
-    for (let k = 0; k < n; k++) {
-      const a = ph + (k * TAU) / n;
-      if (Math.sin(a) <= 0) continue;
-      const y = cy - r * Math.cos(a);
-      ctx.beginPath();
-      ctx.moveTo(X(x0) + 1, Y(y));
-      ctx.lineTo(X(x1) - 1, Y(y));
-      ctx.stroke();
-    }
-  };
-  spun(
-    ctx,
-    phi,
-    dphi,
-    TAU / n,
-    draw,
-    () => {
-      ctx.globalAlpha *= 0.4;
-      for (let y = cy - r; y <= cy + r; y += 2.5) {
-        ctx.beginPath();
-        ctx.moveTo(X(x0) + 1, Y(y));
-        ctx.lineTo(X(x1) - 1, Y(y));
-        ctx.stroke();
-      }
-      ctx.globalAlpha /= 0.4;
-    },
-    blur,
-  );
 }

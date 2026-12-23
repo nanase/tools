@@ -1,6 +1,6 @@
-/* 変速機のページだけのスタイル（共通は src/styles/site.css）。--tm-pow は動力の伝達、--tm-pow-bg はその塗り、--tm-slip は滑走、--tm-fric は摩擦材 */
-:root{--tm-pow:#b8322a;--tm-pow-bg:#f4dcd6;--tm-slip:#9a6c00;--tm-fric:#8a6a4a}
-@media (--dark){:root{--tm-pow:#ff7a6b;--tm-pow-bg:#3d2220;--tm-slip:#f2c230;--tm-fric:#b8946a}}
+/* 変速機のページだけのスタイル（共通は src/styles/site.css）。--tm-pow は動力の伝達の文字、--tm-slip は滑走、--tm-m-* は図の部品の地の色（伝達・空転・停止・ブッシュと摩擦材）で、凡例の見本にも使う */
+:root{--tm-pow:#b8322a;--tm-slip:#9a6c00;--tm-m-pow:#d85244;--tm-m-spin:#929faa;--tm-m-stop:#dadeda;--tm-m-fric:#a07a54}
+@media (--dark){:root{--tm-pow:#ff7a6b;--tm-slip:#f2c230;--tm-m-pow:#f06252;--tm-m-spin:#96a2ad;--tm-m-stop:#545e67;--tm-m-fric:#b0885c}}
 
 /* 枠の並び: 駆動系（全幅）→ 場面（全幅）→ 運転と回転数（PC は 2 列）→ しくみ → 動作原理と式 */
 .tm-2{display:grid;gap:18px 16px;min-width:0}
@@ -26,13 +26,13 @@
 
 /* 凡例 */
 .tm-leg{margin-bottom:6px}
-.tm-sq{display:inline-block;width:12px;height:12px;border-radius:2px;border:1.5px solid}
-.tm-sq.pow{background:var(--tm-pow-bg);border-color:var(--tm-pow)}
-.tm-sq.spin{background:var(--surface);border-color:var(--ink-3)}
-.tm-sq.stop{background:var(--inset);border-color:var(--line-2)}
+.tm-sq{display:inline-block;width:12px;height:12px;border-radius:2px;border:1px solid var(--line-2)}
+.tm-sq.pow{background:var(--tm-m-pow)}
+.tm-sq.spin{background:var(--tm-m-spin)}
+.tm-sq.stop{background:var(--tm-m-stop)}
+.tm-sq.tm-fric{background:var(--tm-m-fric)}
 .tm-sq.tm-sl{background:color-mix(in srgb,var(--tm-slip) 25%,transparent);border-color:transparent}
-.tm-hat{display:inline-block;width:14px;height:10px;background:repeating-linear-gradient(120deg,var(--tm-slip) 0 1.5px,transparent 1.5px 4px)}
-.tm-dash{display:inline-block;width:14px;height:8px;border:1px dashed var(--ink-3)}
+.tm-hat{display:inline-block;width:14px;height:10px;background:repeating-linear-gradient(120deg,var(--tm-slip) 0 1.5px,transparent 1.5px 4px) color-mix(in srgb,var(--tm-slip) 45%,transparent)}
 .sw.tm-c3{background:none;border-top:2px dashed var(--ink-2);height:0}
 .tm-src{margin-left:auto;color:var(--ink-3)}
 
