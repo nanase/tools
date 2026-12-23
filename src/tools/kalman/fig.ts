@@ -1,5 +1,5 @@
 /**
- * カルマンフィルタのページの図（SVG の文字列）: 線路と台車、位置と速度の平面の楕円、位置の分布の山、誤差の時間波形。
+ * カルマンフィルタのページの図（SVG の文字列）: 位置と速度の平面の楕円、位置の分布の山、誤差の時間波形。線路と台車は track.ts。
  * 図の座標は表示窓 400 × 240（lib/ui/scope の SW・SH）。色は style.css の k-* の class
  */
 import { minus } from '@lib/num/format';
@@ -158,38 +158,6 @@ export function phaseSvg(o: {
     ty = Y(o.tru[1]);
   g += `<path class="k-tru k-cross" d="M${r1(tx - 7)} ${r1(ty)}h14M${r1(tx)} ${r1(ty - 7)}v14"/></g>`;
   return `<defs><clipPath id="k-phc"><rect x="0" y="0" width="${SW}" height="${SH}"/></clipPath></defs>${g}`;
-}
-
-/** 線路と台車（本当の位置）、推定の位置と ±2σ、直近の観測。cam が図の中央の位置、span が半幅 m。viewBox は 0 0 800 96 */
-export function trackSvg(o: {
-  cam: number;
-  span: number;
-  tru: number;
-  est: number;
-  sd: number;
-  zs: readonly number[];
-}): string {
-  const W = 800,
-    X = (p: number) => W / 2 + ((p - o.cam) / o.span) * (W / 2);
-  let g = `<path class="k-rail" d="M0 66H${W}"/>`;
-  for (let p = Math.floor(o.cam - o.span - 1); p <= o.cam + o.span + 1; p++) {
-    const x = X(p);
-    g += `<path class="k-tick" d="M${r1(x)} 66v${p % 5 === 0 ? 9 : 5}"/>`;
-    if (p % 2 === 0 && x > 24 && x < W - 24)
-      g += `<text x="${r1(x)}" y="89" text-anchor="middle">${minus(String(p))} m</text>`;
-  }
-  const n = o.zs.length;
-  o.zs.forEach((z, i) => {
-    const x = X(z);
-    g += `<path class="k-dot-o" d="M${r1(x - 4)} 12h8l-4 7z" opacity="${(0.2 + (0.8 * (i + 1)) / n).toFixed(2)}"/>`;
-  });
-  const c = X(o.tru);
-  g += `<rect class="k-cart" x="${r1(c - 22)}" y="40" width="44" height="20" rx="3"/><circle class="k-whl" cx="${r1(c - 12)}" cy="62" r="4"/><circle class="k-whl" cx="${r1(c + 12)}" cy="62" r="4"/><path class="k-tru k-dash" d="M${r1(c)} 40v20"/>`;
-  const e = X(o.est),
-    a = X(o.est - 2 * o.sd),
-    b = X(o.est + 2 * o.sd);
-  g += `<path class="k-est" d="M${r1(e)} 23V66M${r1(a)} 28H${r1(b)}M${r1(a)} 24v8M${r1(b)} 24v8"/>`;
-  return g;
 }
 
 /**

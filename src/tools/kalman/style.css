@@ -40,10 +40,69 @@
 .ktw{border:1px solid var(--line);border-radius:var(--r);background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0 / .12);overflow:hidden}
 .ktw svg{display:block;width:100%;height:auto;overflow-anchor:none}
 .ktw text{fill:var(--screen-ink);font:500 11px var(--mono)}
-.k-rail{fill:none;stroke:var(--ink-3);stroke-width:2}
-.k-tick{fill:none;stroke:var(--ink-3);stroke-width:1}
-.k-cart{fill:var(--inset);stroke:var(--ink);stroke-width:1.6}
-.k-whl{fill:var(--ink-2)}
+/* 読み込みの前から、狭い画面の図の高さをとっておく（track.ts の SMALL） */
+@media (--max-559){#k-trk{aspect-ratio:480/200}}
+.ktw{
+  --kl-beam:#0a86a8;--kl-sk0:#9fc3dc;--kl-sk1:#dfe9e6;--kl-mt0:#92aab9;--kl-mt1:#7c9a86;--kl-fld:#9db17d;
+  --kl-pd0:#acc083;--kl-pd1:#9ab574;--kl-pd2:#c2c287;--kl-tr0:#7fa267;--kl-tr1:#5f8551;--kl-trk:#7d6a52;
+  --kl-pole:#8a7d6b;--kl-wire:#6f7a80;--kl-bal:#a9a398;--kl-bals:#918b80;--kl-g0:#c3beb3;--kl-g1:#847e73;
+  --kl-slp-t:#c3c0b8;--kl-slp-f:#9c988f;--kl-slp-r:#7d7970;--kl-web:#7a5a44;--kl-fsh:#2f2a22;--kl-steel-t:#e6eaec;
+  --kl-steel-f:#a9b3ba;--kl-steel-r:#69747d;--kl-body-t:#6d8fb0;--kl-body-f:#41698f;--kl-body-r:#2b4a69;
+  --kl-frm-t:#dd7a5c;--kl-frm-f:#c25237;--kl-frm-r:#8c3521;--kl-dark-f:#38424b;--kl-dark-r:#242c33;--kl-white-f:#dedbd2;
+  --kl-white-r:#9d9a90;--kl-tgt:#e0683f;--kl-fct:#eef6f8;--kl-leg:#b98a45;--kl-tel:#38424b;
+}
+@media (--dark){.ktw{
+  --kl-beam:#62d6f0;--kl-sk0:#1b2740;--kl-sk1:#8a5f55;--kl-mt0:#3a3d52;--kl-mt1:#2b3540;--kl-fld:#2b3a2f;
+  --kl-pd0:#324434;--kl-pd1:#2c3e30;--kl-pd2:#3d4433;--kl-tr0:#33513a;--kl-tr1:#25402e;--kl-trk:#2b2620;
+  --kl-pole:#2a2725;--kl-wire:#20242b;--kl-bal:#4a4844;--kl-bals:#383633;--kl-g0:#625f59;--kl-g1:#2e2c2a;
+  --kl-slp-t:#6d6b66;--kl-slp-f:#4c4a46;--kl-slp-r:#373532;--kl-web:#3e2e25;--kl-fsh:#060505;--kl-steel-t:#c3cbd1;
+  --kl-steel-f:#87929a;--kl-steel-r:#4b555d;--kl-body-t:#5c7ea0;--kl-body-f:#365a7d;--kl-body-r:#213a54;
+  --kl-frm-t:#c4644a;--kl-frm-f:#a84730;--kl-frm-r:#702c1c;--kl-dark-f:#262e35;--kl-dark-r:#161b20;--kl-white-f:#bab7ae;
+  --kl-white-r:#77746b;--kl-tgt:#c95a35;--kl-fct:#0d3a47;--kl-leg:#8f6a35;--kl-tel:#6d7a84;
+}}
+.ktw text.kl-num{font-size:11.5px}
+.ktw text.kl-name{font:600 11.5px var(--sans)}
+@media (--max-559){.ktw text.kl-num,.ktw text.kl-name{font-size:15px}}
+/* 光・目盛り・印・省略の印 */
+.kl-lane{fill:var(--screen)}
+.kl-ruler{fill:none;stroke:var(--ink-3);stroke-width:1.2}
+.kl-beam{fill:none;stroke:var(--kl-beam);stroke-width:2.1;stroke-linecap:round}
+.kl-spot,.kl-lens{fill:var(--kl-beam)}
+.kl-obs{fill:var(--ch2);stroke:var(--screen);stroke-width:.8}
+.kl-tru{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:3 2.4}
+.kl-w{fill:none;stroke:var(--ch1);stroke-width:1.6}
+.kl-est{fill:none;stroke:var(--ch1);stroke-width:2.2}
+/* 予測の段は、凡例の予測と同じ色と破線 */
+.kl-w.kl-wp{stroke:var(--ink-2)}
+.kl-pri{fill:none;stroke:var(--ink-2);stroke-width:2.2;stroke-dasharray:4 2.6}
+.kl-halo{fill:none;stroke:var(--screen);stroke-width:4.6;opacity:.7}
+.kl-gap{fill:none;stroke:var(--screen);stroke-width:7}
+.kl-cut{fill:none;stroke:var(--ink-3);stroke-width:1}
+/* 景色 */
+.kl-sk0{stop-color:var(--kl-sk0)}.kl-sk1{stop-color:var(--kl-sk1)}
+.kl-mt0{fill:var(--kl-mt0)}.kl-mt1{fill:var(--kl-mt1)}
+.kl-fld{fill:var(--kl-fld)}
+.kl-pd0{fill:var(--kl-pd0)}.kl-pd1{fill:var(--kl-pd1)}.kl-pd2{fill:var(--kl-pd2)}
+.kl-tr0{fill:var(--kl-tr0)}.kl-tr1{fill:var(--kl-tr1)}.kl-trk{fill:var(--kl-trk)}
+.kl-pole{fill:none;stroke:var(--kl-pole);stroke-width:2.4}
+.kl-wire{fill:none;stroke:var(--kl-wire);stroke-width:.7}
+.kl-bal{fill:var(--kl-bal)}.kl-bals{fill:var(--kl-bals)}
+.kl-g0{fill:var(--kl-g0)}.kl-g1{fill:var(--kl-g1)}
+.kl-slp-t{fill:var(--kl-slp-t)}.kl-slp-f{fill:var(--kl-slp-f)}.kl-slp-r{fill:var(--kl-slp-r)}
+.kl-web{fill:var(--kl-web)}
+/* 台車と測量機。t・f・r は上・手前・右の面 */
+.kl-fsh{fill:var(--kl-fsh);opacity:.32}
+.kl-steel-t{fill:var(--kl-steel-t)}.kl-steel-f{fill:var(--kl-steel-f)}.kl-steel-r{fill:var(--kl-steel-r)}
+.kl-body-t{fill:var(--kl-body-t)}.kl-body-f{fill:var(--kl-body-f)}.kl-body-r{fill:var(--kl-body-r)}
+.kl-frm-t{fill:var(--kl-frm-t)}.kl-frm-f{fill:var(--kl-frm-f)}.kl-frm-r{fill:var(--kl-frm-r)}
+.kl-dark-f{fill:var(--kl-dark-f)}.kl-dark-r{fill:var(--kl-dark-r)}
+.kl-white-f{fill:var(--kl-white-f)}.kl-white-r{fill:var(--kl-white-r)}
+.kl-grip{fill:var(--kl-body-r)}
+.kl-tgt{fill:var(--kl-tgt)}
+.kl-fct{fill:none;stroke:var(--kl-fct);stroke-width:1}
+.kl-leg{fill:var(--kl-leg)}
+.kl-tel{fill:var(--kl-tel)}
+.kl-hnd{fill:none;stroke:var(--kl-tel);stroke-width:2}
 
 /* 位置と速度・位置の分布 */
 .views{display:grid;gap:12px;margin-top:12px}

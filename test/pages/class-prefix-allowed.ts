@@ -47,7 +47,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   'jjy-decoder': 'a-flg a-rx a-wave bn ck fmins rg tc-x',
   jpeg: 'a-blk a-file a-img bas bh bs busy cbar cd eob hts hv i iv iv-st jc mcu mx mxw no o ov p0 pb pic segs segw smooth steps sym symw yc ycc z zg zm zr zw zzm zzs zzw',
   kalman:
-    'a-err a-fl a-tr k-band k-cart k-cross k-dash k-dot-e k-dot-o k-est k-est-f k-lab k-obs k-obs-f k-pri k-pri-f k-rail k-ruler k-sw-band k-sw-pri k-sw-tru k-tick k-tru k-whl ktw phs scn scn-l t-est t-obs t-pri t-tru vd vh',
+    'a-err a-fl a-tr k-band k-cross k-dash k-dot-e k-dot-o k-est k-est-f k-lab k-obs k-obs-f k-pri k-pri-f k-ruler k-sw-band k-sw-pri k-sw-tru k-tru ktw phs scn scn-l t-est t-obs t-pri t-tru vd vh',
   karnaugh: 'dot gb2 k0 k4 k5 k6 k7 lg-gl ov sm v1 v2 warn',
   laplace: 'lap sf',
   lens: 'a-abr a-lens a-map a-rx a-sec a-view ab-t ab-t2 af cr dash fs-map fs-p fs-v gd gl0 ls-ax ls-g ls-ideal ls-ideal-h ls-lab ls-sen ls-sen-i ls-stop ls-tk lsk lsw lv lv-msg mapw ok rx-src rxt rxw s-C s-F s-d s-e s-g s-h s-r seid sp-airy sp-c sp-d sp-f spec stop v-spp wl-c wl-d wl-f',

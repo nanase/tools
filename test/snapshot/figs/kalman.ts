@@ -1,10 +1,28 @@
-import { errSvg, gaussSvg, phaseSvg, step125, trackSvg } from '../../../src/tools/kalman/fig';
+import { vi } from 'vitest';
+import { errSvg, gaussSvg, phaseSvg, step125 } from '../../../src/tools/kalman/fig';
 import { steady } from '../../../src/tools/kalman/kf';
 import { FILT, SCENES, TRUE } from '../../../src/tools/kalman/params';
 import { type Phase, type Setup, SPAN, Tracker } from '../../../src/tools/kalman/sim';
-import { roundNums, type Scenes, str } from '../support';
+import { Track } from '../../../src/tools/kalman/track';
+import { dumpEl, type FakeEl, roundNums, type Scenes, str } from '../support';
 
 const defaults = Object.fromEntries([...TRUE, ...FILT].map((d) => [d.k, d.v])) as Record<string, number>;
+
+/** 線路の図。景色の文字列は毎回同じなので、動く要素の属性だけを固定する */
+function track(tr: Tracker, cam: number): string {
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => undefined }));
+  const svg = document.createElementNS('', 'svg') as unknown as FakeEl,
+    est = tr.phase === 'upd' ? tr.f : tr.f.pri;
+  new Track(svg as unknown as SVGSVGElement).draw({
+    cam,
+    tru: tr.w.p,
+    est: est.x[0],
+    sd: Math.sqrt(est.P[0]),
+    zs: tr.zs,
+    pred: tr.phase !== 'upd',
+  });
+  return dumpEl(svg);
+}
 
 /** client.ts の win・camTarget・draw と同じ手順で、1 つの段（予測・観測・更新）の 4 つの図を作る */
 function frame(tr: Tracker, win: { hx: number; hv: number; pk: number }) {
@@ -19,14 +37,11 @@ function frame(tr: Tracker, win: { hx: number; hv: number; pk: number }) {
       hv: Math.max(win.hv, Math.abs(w.v - m[1]) * 1.25),
     },
     post = ph === 'upd' ? { x: f.x, P: f.P } : null,
-    est = post ?? f.pri,
     R = tr.R(),
     showObs = ph !== 'pred' && Number.isFinite(tr.z);
   return {
     phase: ph,
-    track: str(
-      roundNums(trackSvg({ cam: cam.p, span: 6, tru: w.p, est: est.x[0], sd: Math.sqrt(est.P[0]), zs: tr.zs })),
-    ),
+    track: str(track(tr, cam.p)),
     phaseSvg: str(
       roundNums(
         phaseSvg({
