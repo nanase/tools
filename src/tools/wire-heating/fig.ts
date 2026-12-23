@@ -1,149 +1,14 @@
-/** 配線の発熱のページの図: 線を横から見た図と、断面のまわりの空気 */
+/** 配線の発熱のページの図: 線の断面のまわりの空気 */
 
 import { random } from '@lib/num/rng';
-import { arrow, COL, colorbar, fmtC, font, heat, label, lenText, sizeCv } from './paint';
+import { COL, colorbar, fmtC, font, heat, label, sizeCv } from './paint';
 import { type Particle, paintField, particles } from './particles';
-import { type LinePlume, linePlume, type Outline } from './plume';
+import { linePlume, type Outline } from './plume';
 import type { WireSim } from './sim';
 import type { Ctx, WireOpt } from './types';
 
-/* ---------- 線を横から ---------- */
-export function drawWire(cv: HTMLCanvasElement, s: WireSim, c: Ctx, o: WireOpt, parts: Particle[]): void {
-  const { g, w, h } = sizeCv(cv),
-    T = c.T,
-    N = s.N,
-    x0 = 46,
-    x1 = w - 62,
-    y = h * 0.66,
-    span = c.top - c.Ta;
-  const th = Math.max(14, Math.min(30, (o.shape === 'round' ? o.d : o.t * 4) * 9 + (o.surf === 'pvc' ? 6 : 0)));
-  /* 線の上の空気。区間 2 つごとに、その位置の線のプルームの中心の温度で塗る（高さ 5 cm まで） */
-  const H = 0.05,
-    yTop = y - th / 2,
-    hp = yTop - 14,
-    pl: LinePlume[] = [];
-  for (let i = 0; i < N; i += 2) pl.push(linePlume(s.L.qc(T[i]), s.L.ts(T[i]) - c.Ta, c.Ta, 0, outerOf(s)));
-  paintField(
-    g,
-    { x: x0, y: 14, w: x1 - x0, h: hp },
-    pl.length,
-    40,
-    (i, j) => pl[i].at(0, H * (1 - (j + 0.5) / 40))[0],
-    span,
-  );
-  const plAt = (x: number) => pl[Math.max(0, Math.min(pl.length - 1, Math.floor((x / s.len) * pl.length)))];
-  particles(
-    g,
-    parts,
-    70,
-    () => ({ x: random() * s.len, y: random() * 0.004 }),
-    (x, yy) => [0, Math.max(0.01, plAt(x).at(0, yy)[1])],
-    (x, yy) => [x0 + (x / s.len) * (x1 - x0), yTop - (yy / H) * hp],
-    (p) => p.y < H,
-    c.dt,
-  );
-  font(g, 13, 500, true);
-  g.fillStyle = COL.sink;
-  g.textAlign = 'left';
-  g.textBaseline = 'top';
-  g.fillText('5 cm 上まで', x0 + 4, 16);
-  /* 端子 */
-  g.strokeStyle = COL.sink;
-  g.lineWidth = 1.4;
-  for (const x of [x0 - 30, x1]) {
-    if (o.ends === 'sink') {
-      g.fillStyle = COL.sink;
-      g.fillRect(x, y - 26, 30, 52);
-    } else {
-      g.setLineDash([4, 3]);
-      g.strokeRect(x + 0.5, y - 26, 29, 52);
-      g.setLineDash([]);
-    }
-  }
-  /* 線（区間ごとの温度の色） */
-  const cw = (x1 - x0) / N;
-  for (let i = 0; i < N; i++) {
-    g.fillStyle = heat((T[i] - c.Ta) / span);
-    g.fillRect(x0 + i * cw - 0.3, y - th / 2, cw + 0.6, th);
-  }
-  if (o.surf === 'pvc') {
-    g.strokeStyle = COL.ink3;
-    g.lineWidth = 3;
-    g.strokeRect(x0, y - th / 2 - 1.5, x1 - x0, th + 3);
-  }
-  g.strokeStyle = COL.grid2;
-  g.lineWidth = 1;
-  g.strokeRect(x0 + 0.5, y - th / 2 + 0.5, x1 - x0 - 1, th - 1);
-  /* 溶けて切れた所 */
-  const broken = s.cut !== null && s.tMelt !== null && c.pt >= s.tMelt;
-  if (broken && s.cut !== null) {
-    const xc = x0 + (s.cut + 1) * cw;
-    g.fillStyle = COL.screen;
-    g.fillRect(xc - 4, y - th / 2 - 2, 8, th + 4);
-    g.strokeStyle = COL.warn;
-    g.lineWidth = 2;
-    g.beginPath();
-    g.moveTo(xc - 4, y - th / 2 - 2);
-    g.lineTo(xc - 4, y + th / 2 + 2);
-    g.moveTo(xc + 4, y - th / 2 - 2);
-    g.lineTo(xc + 4, y + th / 2 + 2);
-    g.stroke();
-  }
-  /* 放射（局所の放射の大きさで長さを変える） */
-  let qmax = 1e-12;
-  for (let i = 0; i < N; i++) qmax = Math.max(qmax, s.L.q(T[i]));
-  const nA = Math.max(5, Math.min(12, Math.floor((x1 - x0) / 60)));
-  g.strokeStyle = COL.ch1;
-  g.fillStyle = COL.ch1;
-  g.lineWidth = 1.6;
-  for (let k = 0; k < nA; k++) {
-    const u = (k + 0.5) / nA,
-      i = Math.min(N - 1, Math.floor(u * N)),
-      x = x0 + u * (x1 - x0),
-      qr = s.L.qr(T[i]) / qmax;
-    if (qr <= 0.02) continue;
-    const len = 8 + 46 * qr;
-    arrow(g, x + 8, y + th / 2 + 4, x + 8 + len * 0.3, y + th / 2 + 4 + len, 5);
-  }
-  /* 端子への伝導 */
-  if (o.ends === 'sink') {
-    const Gb = ((s.m.k * s.g.A) / s.dx) * 2,
-      qt = [Gb * (T[0] - c.Ta), Gb * (T[N - 1] - c.Ta)];
-    g.strokeStyle = COL.ink;
-    g.fillStyle = COL.ink;
-    g.lineWidth = 2;
-    const l = 10 + 26 * Math.min(1, Math.max(...qt, 1e-9) / Math.max(((qmax * s.len) / N) * 6, 1e-12));
-    if (qt[0] > 1e-6) arrow(g, x0 + l + 6, y + th / 2 + 14, x0 + 4, y + th / 2 + 14, 6);
-    if (qt[1] > 1e-6) arrow(g, x1 - l - 6, y + th / 2 + 14, x1 - 4, y + th / 2 + 14, 6);
-  }
-  /* 最高の値 */
-  let im = 0;
-  for (let i = 1; i < N; i++) if (T[i] > T[im]) im = i;
-  const xm = x0 + (im + 0.5) * cw;
-  font(g, 15, 700, true);
-  g.fillStyle = COL.ink;
-  g.textAlign = 'center';
-  g.textBaseline = 'bottom';
-  label(g, fmtC(T[im]), Math.max(x0 + 30, Math.min(x1 - 30, xm)), yTop - 8);
-  font(g, 13, 500, true);
-  g.fillStyle = COL.sink;
-  g.textAlign = 'left';
-  g.textBaseline = 'top';
-  const fs = o.f >= 1e6 ? `${o.f / 1e6} MHz` : o.f >= 1e3 ? `${o.f / 1e3} kHz` : `${o.f} Hz`;
-  g.fillText(`${Number(o.I.toPrecision(3))} A${o.f && o.I ? ` ${fs}` : ''}・${lenText(s.len)}`, x0, h - 22);
-  if (broken && s.cut !== null) {
-    g.fillStyle = COL.warn;
-    font(g, 15, 700);
-    g.textAlign = 'center';
-    g.textBaseline = 'top';
-    g.fillText('溶断', x0 + (s.cut + 1) * cw, y + th / 2 + 22);
-  }
-  colorbar(g, w - 18, 16, h - 50, c.Ta, c.top);
-}
-
-/* ---------- 線の断面のまわりの空気 ---------- */
 /** 被覆を含めた線の外形（丸線は半径、角線は幅と高さ） */
-const outerOf = (s: WireSim): Outline =>
+export const outerOf = (s: WireSim): Outline =>
   s.g.shape === 'round' ? s.g.d / 2 + s.g.ins : { w: s.g.w + 2 * s.g.ins, h: s.g.t + 2 * s.g.ins };
 export function drawAir(cv: HTMLCanvasElement, s: WireSim, c: Ctx, o: WireOpt, parts: Particle[]): void {
   const { g, w, h } = sizeCv(cv),
@@ -168,7 +33,10 @@ export function drawAir(cv: HTMLCanvasElement, s: WireSim, c: Ctx, o: WireOpt, p
     { x: bx, y: by, w: bw, h: bh },
     120,
     150,
-    (i, j) => pl.at(-W / 2 + ((i + 0.5) / 120) * W, yHi - ((j + 0.5) / 150) * (yHi - yLo))[0],
+    (j) => {
+      const row = pl.row(yHi - ((j + 0.5) / 150) * (yHi - yLo));
+      return (i) => row(-W / 2 + ((i + 0.5) / 120) * W);
+    },
     top - c.Ta,
   );
   g.strokeStyle = COL.grid2;

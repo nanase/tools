@@ -1,7 +1,7 @@
 /** 配線の発熱のページの空気の図の道具: 温度の場の塗りと、昇る粒 */
 
 import { random } from '@lib/num/rng';
-import { type Box, COL, type G, heatRGB } from './paint';
+import { type Box, COL, type G, heatTo } from './paint';
 
 /** 粒の動きは実際の 1/10 */
 const SLOW = 0.1;
@@ -11,13 +11,13 @@ export interface Particle {
   a: number;
 }
 const fieldCv = typeof document === 'undefined' ? null : document.createElement('canvas');
-/** 温度上昇の場を、濃さの変わる熱の色で塗る。fn(列, 行) → 温度上昇 */
+/** 温度上昇の場を、濃さの変わる熱の色で塗る。fn(行)(列) → 温度上昇 */
 export function paintField(
   g: G,
   box: Box,
   nx: number,
   ny: number,
-  fn: (i: number, j: number) => number,
+  fn: (j: number) => (i: number) => number,
   span: number,
 ): void {
   if (!fieldCv) return;
@@ -25,16 +25,18 @@ export function paintField(
   fieldCv.height = ny;
   const c = fieldCv.getContext('2d') as G,
     im = c.createImageData(nx, ny);
-  for (let j = 0; j < ny; j++)
+  for (let j = 0; j < ny; j++) {
+    const row = fn(j);
     for (let i = 0; i < nx; i++) {
-      const u = fn(i, j) / Math.max(1e-9, span),
+      const u = row(i) / Math.max(1e-9, span),
         k = (j * nx + i) * 4,
-        rgb = heatRGB(u);
-      im.data[k] = rgb[0];
-      im.data[k + 1] = rgb[1];
-      im.data[k + 2] = rgb[2];
-      im.data[k + 3] = Math.round(255 * Math.min(1, u * 2.4));
+        a = Math.round(255 * Math.min(1, u * 2.4));
+      /* 透明な升は色も要らない */
+      if (a <= 0) continue;
+      heatTo(im.data, k, u);
+      im.data[k + 3] = a;
     }
+  }
   c.putImageData(im, 0, 0);
   g.imageSmoothingEnabled = true;
   g.drawImage(fieldCv, box.x, box.y, box.w, box.h);
@@ -49,9 +51,10 @@ export function particles(
   toPx: (x: number, y: number) => [number, number],
   alive: (p: Particle) => boolean,
   dt: number,
+  col = COL.ch2,
 ): void {
   while (list.length < n) list.push({ ...spawn(), a: random() * 2 });
-  g.fillStyle = COL.ch2;
+  g.fillStyle = col;
   for (let k = list.length - 1; k >= 0; k--) {
     const p = list[k],
       [vx, vy] = vel(p.x, p.y);

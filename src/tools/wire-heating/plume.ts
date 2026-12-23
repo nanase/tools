@@ -10,6 +10,8 @@ function airAt(Ta: number): { nu: number; rc: number; gb: number } {
 }
 
 export interface LinePlume {
+  /** 高さ y [m] の横 1 列の温度上昇 [K]。高さだけで決まる値を先に求め、x ごとの計算を減らす */
+  row(y: number): (x: number) => number;
   /** 線の中心から横 x・上 y [m] の [温度上昇 K, 上向きの速さ m/s, 横の速さ m/s] */
   at(x: number, y: number): [number, number, number];
 }
@@ -27,26 +29,37 @@ const surfDist = (o: Outline, x: number, y: number): number =>
 export function linePlume(Qp: number, dTs: number, Ta: number, v = 0, R: Outline = 0.5e-3): LinePlume {
   const A = airAt(Ta),
     B = (A.gb * Qp) / A.rc;
-  if (!(B > 0) || !(dTs > 0)) return { at: () => [0, 0, 0] };
+  if (!(B > 0) || !(dTs > 0)) return { row: () => () => 0, at: () => [0, 0, 0] };
   const c = A.gb * (8 / 3) * A.nu ** 0.4;
   const dTc = (Y: number) => B ** 0.8 / (c * Y ** 0.6);
   const y0 = (B ** 0.8 / (c * dTs)) ** (5 / 3);
   const uc = (Y: number) => ((B * B * Y) / A.nu) ** 0.2,
     dl = (Y: number) => 2 * A.nu ** 0.6 * Y ** 0.4 * B ** -0.2;
   const xc = (y: number) => (v * 1.25 * ((y + y0) ** 0.8 - y0 ** 0.8)) / ((B * B) / A.nu) ** 0.2;
+  /* 線のすぐ周りの温まった空気。外形の表面から減る（丸線は半径 + 1 mm、角線は薄い向きの半分 + 0.5 mm の長さ） */
+  const len = typeof R === 'number' ? R + 1e-3 : Math.min(R.w, R.h) / 2 + 0.5e-3,
+    halo = (x: number, y: number) => dTs * Math.exp(-surfDist(R, x, y) / len);
+  /** 高さ y の、横 x での中心に対する割合。幅の広い角線では、根元のプルームを線の幅まで広げ、昇るにつれて細い形へ戻す */
+  const shape = (y: number) => {
+    const xm = xc(y),
+      half = typeof R === 'number' ? 0 : (R.w / 2) * Math.exp(-y / Math.max(R.w, 1e-3)),
+      d = dl(y + y0);
+    return (x: number) => {
+      const dx = x - xm;
+      return 1 / Math.cosh((Math.sign(dx) * Math.max(0, Math.abs(dx) - half)) / d) ** 2;
+    };
+  };
   return {
+    row(y) {
+      if (y < 0) return (x) => halo(x, y);
+      const f = shape(y),
+        t = dTc(y + y0);
+      return (x) => Math.max(halo(x, y), t * f(x));
+    },
     at(x, y) {
-      /* 線のすぐ周りの温まった空気。外形の表面から減る（丸線は半径 + 1 mm、角線は薄い向きの半分 + 0.5 mm の長さ） */
-      const len = typeof R === 'number' ? R + 1e-3 : Math.min(R.w, R.h) / 2 + 0.5e-3,
-        halo = dTs * Math.exp(-surfDist(R, x, y) / len);
-      if (y < 0) return [halo, 0, v * 0.3];
-      /* 幅の広い角線では、根元のプルームを線の幅まで広げ、昇るにつれて細い形へ戻す */
-      const dx = x - xc(y),
-        half = typeof R === 'number' ? 0 : (R.w / 2) * Math.exp(-y / Math.max(R.w, 1e-3)),
-        xr = Math.sign(dx) * Math.max(0, Math.abs(dx) - half),
-        Y = y + y0,
-        s = 1 / Math.cosh(xr / dl(Y)) ** 2;
-      return [Math.max(halo, dTc(Y) * s), uc(Y) * s, v];
+      if (y < 0) return [halo(x, y), 0, v * 0.3];
+      const s = shape(y)(x);
+      return [Math.max(halo(x, y), dTc(y + y0) * s), uc(y + y0) * s, v];
     },
   };
 }
@@ -70,6 +83,40 @@ export interface Src {
   y: number;
   dTs: number;
   f: (dx: number, h: number) => [number, number];
+}
+/** これより小さい寄与 [K] は数えない */
+const TINY = 1e-4;
+/**
+ * 図の升ごとの空気の温度上昇。値は airField と同じで、区間ごとに寄与が TINY を超える升だけを回る。
+ * 幅 w [m] を nx、高さ h [m] を ny に分け、升の中央で求める
+ */
+export function airGrid(pl: readonly Src[], w: number, h: number, nx: number, ny: number): Float32Array {
+  const sum = new Float32Array(nx * ny),
+    top = new Float32Array(nx * ny),
+    dx = w / nx,
+    dy = h / ny;
+  let cap = 0;
+  for (const p of pl) {
+    cap = Math.max(cap, p.dTs);
+    const ic = Math.max(0, Math.min(nx - 1, Math.floor(p.x / dx)));
+    for (let j = 0; j < ny; j++) {
+      const up = p.y - (j + 0.5) * dy,
+        k0 = j * nx;
+      /* 区間の真上から左右へ、寄与が小さくなるまで進む（どの高さでも横に離れるほど減る） */
+      for (const [from, d] of [
+        [ic, -1],
+        [ic + 1, 1],
+      ])
+        for (let i = from; i >= 0 && i < nx; i += d) {
+          const a = p.f((i + 0.5) * dx - p.x, up)[0];
+          if (a < TINY && i !== ic) break;
+          sum[k0 + i] += a;
+          if (a > top[k0 + i]) top[k0 + i] = a;
+        }
+    }
+  }
+  for (let k = 0; k < sum.length; k++) sum[k] = Math.min(0.85 * cap, top[k] + 0.5 * (sum[k] - top[k]));
+  return sum;
 }
 /**
  * 経路の点 (x, y)（y は下向き）の空気の温度上昇と上向きの速さ。skip に近い区間（自分のそば）は除く。
