@@ -13,6 +13,7 @@ const HASH: Record<string, string> = {
   pid: '2f0237e3ded39de6',
   ip: '20f712fbb6627ef1',
   kf: '3bbeba61783dbfdc',
+  bo: '447df37c2eb2f0aa',
   bp: '659bfb815ce2b5bb',
   bq: '07347f30290364fa',
   iir: '0fb799c6cc33997d',

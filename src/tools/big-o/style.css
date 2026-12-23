@@ -1,0 +1,199 @@
+/* 式の線と印の色。8 色を、並べた順ではなく式ごとに割り当てる */
+:root{--bo-s1:#257de0;--bo-s2:#f47230;--bo-s3:#00b894;--bo-s4:#f2a600;--bo-s5:#ee7fac;--bo-s6:#008a17;--bo-s7:#6a4ce2;--bo-s8:#ec4647}
+@media (--dark){:root{--bo-s1:#338ced;--bo-s2:#e76624;--bo-s3:#00a888;--bo-s4:#d28e05;--bo-s5:#e24d8b;--bo-s6:#0aac23;--bo-s7:#9887ef;--bo-s8:#eb6263}}
+
+/* ===== 配置 ===== */
+@media (--pc){
+  .bo-grid{grid-template-columns:minmax(0,1fr) 384px;grid-template-areas:"fig side" "list side" "lib lib" "how how";grid-template-rows:auto 1fr;align-items:start}
+  .bo-fig{grid-area:fig}.bo-side{grid-area:side}.bo-list{grid-area:list}.bo-ex{grid-area:lib}.bo-how{grid-area:how}
+  .bo-grid>details{grid-column:1/-1}
+}
+@media (--not-pc){.bo-ed-p{order:1}.bo-list{order:2}.bo-cond{order:3}.bo-grid>:not(.bo-fig,.bo-side,.bo-list){order:4}}
+
+/* ===== グラフ ===== */
+.bo-plot{position:relative;height:430px;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0 / .19);overflow:hidden;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.bo-plot canvas{display:block;width:100%;height:100%}
+.bo-labs button{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;height:22px;padding:0 4px;border:0;border-radius:4px;background:color-mix(in srgb,var(--screen) 82%,transparent);color:var(--ink-2);cursor:pointer}
+.bo-labs button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.bo-labs button.on{color:var(--ink);background:var(--screen);box-shadow:0 0 0 1.5px var(--c)}
+.bo-labs math{font-size:15px}
+@media (--not-pc){.bo-plot{height:270px}}
+
+/* ===== 式の編集欄 ===== */
+.bo-well{position:relative;display:flex;align-items:center;justify-content:center;height:104px;border:1px solid var(--line-2);border-radius:8px;background:var(--inset);box-shadow:inset 0 2px 4px var(--well);overflow:hidden;user-select:none;-webkit-user-select:none}
+.bo-well::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.bo-well.bo-holding{border-color:var(--focus)}
+.bo-line{display:flex;align-items:center;font:32px/1 var(--math);white-space:nowrap}
+.bo-o{font-size:1.25em;color:var(--ink-2)}
+.bo-g{display:inline-flex;align-items:center}
+.bo-p{display:inline-grid;grid-auto-flow:column;place-items:center;min-width:1.06em;height:1.42em;margin:0 .1em;padding:0 .2em;border:1px solid var(--line-2);border-radius:.2em;background:var(--surface);box-shadow:inset 0 1px 0 var(--key-hi),0 1px 2px var(--key-sh);cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+.bo-p:hover{border-color:var(--ink-3)}
+.bo-op{min-width:.6em;margin:0;padding:0 .1em;border-color:transparent;background:none;box-shadow:none}
+.bo-h{display:inline-block;width:1.06em;height:1.3em;margin:0 .1em;border:2px dashed var(--ink-3);border-radius:.2em;background:color-mix(in srgb,var(--surface) 60%,transparent);cursor:pointer;touch-action:none}
+.bo-h.bo-next{border-color:var(--focus);background:color-mix(in srgb,var(--focus) 14%,transparent)}
+:is(.bo-p,.bo-h)[aria-pressed="true"],:is(.bo-t,.bo-p,.bo-h):focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+:is(.bo-p,.bo-h).bo-lift{opacity:.3}
+.bo-x{display:inline-flex;align-self:flex-start;margin:-.62em 0 0 -.06em;font-size:.62em}
+.bo-b{display:inline-flex;align-self:flex-end;margin:0 0 -.3em -.04em;font-size:.58em}
+.bo-ast{font-size:.8em;transform:translateY(-.28em)}
+.bo-plus,.bo-par{padding:0 .06em;color:var(--ink-2)}
+.bo-rad{align-self:stretch;height:auto;min-width:.5em;padding:0}
+.bo-rad svg{width:.52em;height:1.7em;fill:none;stroke:currentColor;overflow:visible}
+.bo-rad path{stroke-width:1.6;vector-effect:non-scaling-stroke}
+.bo-bar{display:inline-flex;align-items:center;height:1.7em;border-top:1.6px solid currentColor}
+.bo-car{display:inline-block;width:2px;height:.95em;margin-left:1px;background:var(--focus);animation:bo-blink 1.1s steps(1) infinite}
+@keyframes bo-blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.bo-car{animation:none}}
+
+/* はめる場所の目印 */
+.bo-marks{position:absolute;inset:0;pointer-events:none}
+.bo-marks i{position:absolute;border-radius:5px}
+.bo-m-side{background:color-mix(in srgb,var(--focus) 45%,transparent)}
+.bo-m-sup{border:1.5px dashed var(--focus);background:color-mix(in srgb,var(--surface) 80%,transparent)}
+.bo-m-on{border:1.5px solid transparent}
+.bo-m-fill{border:2px solid color-mix(in srgb,var(--focus) 60%,transparent)}
+.bo-marks .bo-hot{background:var(--focus)}
+.bo-marks .bo-hot:is(.bo-m-on,.bo-m-fill){background:color-mix(in srgb,var(--focus) 28%,transparent);border-color:var(--focus)}
+.bo-marks .bo-hot.bo-m-side{box-shadow:0 0 0 2px var(--focus)}
+
+.bo-res{display:flex;align-items:center;gap:7px 12px;min-height:30px;margin:5px 0;font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden}
+.bo-res math{font-size:18px;color:var(--ink)}
+.bo-tools{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.bo-tools .tg{padding:0 11px;white-space:nowrap}
+.bo-num{display:flex;align-items:center;gap:4px;margin-right:auto}
+.bo-num .tp-ib{width:32px;height:32px;font:700 17px/1 var(--mono)}
+.bo-val{min-width:58px;height:32px;padding:0 8px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);color:var(--ink);font:700 14px/1 var(--mono);cursor:pointer}
+.bo-val[aria-pressed="true"]{border-color:var(--focus);box-shadow:0 0 0 1px var(--focus)}
+.bo-num.bo-off{opacity:.35}
+.bo-num.bo-off .bo-val{border-style:dashed;cursor:default}
+@media (pointer:coarse){.bo-num .tp-ib,.bo-val{height:38px}.bo-num .tp-ib{width:38px}}
+@media (--not-pc){.bo-line{margin-bottom:8px}}
+@media (--max-420){
+  .bo-tools{gap:4px}.bo-tools .tg{padding:0 6px}
+  .bo-num{gap:2px}.bo-num .tp-ib{width:34px;height:34px}.bo-val{min-width:44px;height:34px;padding:0 5px}
+  .bo-pal .bo-t{font-size:21px}.bo-pal .bo-t[data-t="logb"]{font-size:16px}
+  .bo-res{gap:7px 9px}.bo-res math{font-size:16px}
+}
+
+/* 部品と数字のキー。同じ大きさで、同じ場所に出す */
+.bo-pal{display:grid;gap:7px}
+.bo-pal>div,.bo-keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+:is(.bo-pal,.bo-keys)[hidden]{display:none}
+.bo-t,.bo-ghost{display:inline-flex;align-items:center;justify-content:center;gap:2px;height:46px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);font:24px/1 var(--math);box-shadow:inset 0 1px 0 var(--key-hi),0 2px 3px var(--key-sh);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.bo-t:hover{border-color:var(--ink-3)}
+.bo-t[aria-pressed="true"]{border-color:var(--focus);box-shadow:0 0 0 2px var(--focus)}
+.bo-t[data-t="lstar"]{font-size:21px}
+.bo-t[data-t="logb"]{font-size:19px}
+:is(.bo-t,.bo-ghost) sup{align-self:flex-start;margin:6px 0 0;font-size:.6em;line-height:1}
+:is(.bo-t,.bo-ghost) sub{align-self:flex-end;margin:0 0 7px;font-size:.62em;line-height:1}
+.bo-e{flex:none;display:inline-block;width:.66em;height:.8em;border:1.5px dashed var(--ink-3);border-radius:3px;vertical-align:-.08em}
+.bo-any{padding:3px 5px;border:1.5px dashed var(--ink-3);border-radius:4px;font:500 17px/1 var(--mono)}
+.bo-rt{position:relative;display:inline-flex;align-items:center;margin-left:12px;padding:3px 2px 1px;border-top:1.6px solid}
+.bo-rt::before{content:"";position:absolute;left:-12px;top:-2px;width:13px;bottom:0;background:currentColor;clip-path:polygon(0 58%,24% 50%,52% 84%,88% 0,100% 0,60% 100%,46% 100%,20% 62%,3% 68%)}
+.bo-keys .bo-t{font:500 20px/1 var(--mono);cursor:pointer}
+.bo-keys .bo-w{grid-column:span 2}
+.bo-keys .bo-go{border-color:var(--ink);background:var(--ink);color:var(--surface);font:700 15px/1 var(--sans);box-shadow:none}
+.bo-ghost{position:fixed;left:0;top:0;z-index:60;min-width:46px;padding:0 10px;box-shadow:0 8px 20px var(--pop-sh);pointer-events:none}
+.bo-ghost.bo-ok{border-color:var(--focus);box-shadow:0 0 0 2px var(--focus),0 8px 20px var(--pop-sh)}
+.bo-ghost.bo-del{opacity:.55;border-style:dashed;border-color:var(--warn);color:var(--warn)}
+.bo-mh{color:var(--ink-3)}
+
+/* ===== 式の比較 ===== */
+.bo-low{display:grid;gap:14px}
+.bo-pre{gap:6px}
+.bo-pre .chip{min-width:52px;min-height:34px;border-radius:17px}
+.bo-pre .chip math{font-size:17px}
+.bo-pre .chip[aria-pressed="true"]::before{width:8px;height:8px;background:var(--c);box-shadow:0 0 0 1.5px var(--surface)}
+.bo-sc{overflow-x:auto}
+.bo-tb{width:100%;border-collapse:collapse;table-layout:fixed;font:500 13px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.bo-tb :is(th,td){padding:4px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.bo-tb thead th{font:500 12px/1.3 var(--sans);color:var(--ink-3);white-space:normal;word-break:keep-all}
+.bo-tb thead b{color:var(--ink);font-weight:700}
+.bo-tb th:first-child{width:30%;text-align:left;font-weight:400}
+.bo-tb thead td{width:32px}
+.bo-tb td:last-child{padding:2px 0}
+.bo-tb tbody tr{height:40px;cursor:pointer}
+.bo-tb tbody tr:has(.bo-nm){height:52px}
+.bo-tb tr.on{background:color-mix(in srgb,var(--c) 13%,transparent);box-shadow:inset 3px 0 var(--c)}
+.bo-tb sup{font-size:.75em;line-height:0}
+.bo-sw{flex:none;display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c)}
+.bo-f{display:flex;align-items:center;gap:8px;width:100%;min-width:0;padding:0;border:0;background:none;color:inherit;text-align:left;overflow:hidden;cursor:pointer}
+.bo-f math{font-size:18px}
+.bo-two{display:block;min-width:0}
+.bo-nm{display:block;font:500 11.5px/1.3 var(--sans);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bo-rm{display:inline-grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:none;color:var(--ink-3);font:400 17px/1 var(--mono);cursor:pointer}
+.bo-rm:hover{background:var(--inset);color:var(--ink)}
+.bo-rm:disabled{visibility:hidden}
+:is(.bo-f,.bo-rm):focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+@media (pointer:coarse){.bo-rm{width:36px;height:36px}}
+@media (--not-pc){.bo-tb{font-size:12px}.bo-tb .bo-f math{font-size:16px}.bo-tb :is(th,td){padding-inline:4px}}
+/* 狭い画面では 1 行を 2 段に組み、終わる n を式の右に置く */
+@media (--max-620){
+  .bo-tb :is(thead,tbody) tr,.bo-tb tbody tr:has(.bo-nm){display:grid;grid-template-columns:1fr 1.05fr 1.05fr 36px;height:auto;padding:3px 0;border-bottom:1px solid var(--line)}
+  .bo-tb :is(th,td),.bo-tb th:first-child,.bo-tb thead td{width:auto;border:0}
+  .bo-tb thead th{padding:2px 4px 2px 0;white-space:nowrap;letter-spacing:-.02em}
+  .bo-tb thead :is(th:first-child,td,br){display:none}
+  .bo-tb thead th:nth-child(5){grid-area:1/1/2/4}
+  .bo-tb thead th:nth-child(2){grid-area:2/1}.bo-tb thead th:nth-child(3){grid-area:2/2}.bo-tb thead th:nth-child(4){grid-area:2/3}
+  .bo-tb tbody th{grid-area:1/1/2/3;min-width:0;padding:5px 4px 1px}
+  .bo-tb tbody td:nth-child(5){grid-area:1/3;align-self:center;padding-top:5px}
+  .bo-tb tbody td:last-child{grid-area:1/4/3/5;align-self:center}
+  .bo-tb tbody .bo-f{height:28px}
+  .bo-tb tbody .bo-f:has(.bo-nm){height:42px}
+}
+
+/* ===== アルゴリズムの例 ===== */
+.bo-cnt{font:500 12.5px/1 var(--mono);color:var(--ink-2)}
+.bo-note{margin:0 0 10px;font-size:13px;color:var(--ink-2)}
+.bo-note i,.bo-al small i{font-family:var(--math)}
+.bo-lib{display:grid;gap:14px}
+.bo-sub{margin:0 0 7px;font-size:12.5px;font-weight:700;color:var(--ink-2)}
+.bo-lg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (--not-pc){.bo-lg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (--max-720){.bo-lg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bo-al{position:relative;display:flex;flex-direction:column;gap:2px;min-width:0;padding:8px 10px 8px 15px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--inset);color:var(--ink);font:inherit;text-align:left;overflow:hidden;cursor:pointer}
+.bo-al::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,transparent)}
+.bo-al:hover{border-color:var(--ink-3)}
+.bo-al[aria-pressed="true"]{background:var(--surface);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.bo-al:disabled{cursor:default}
+.bo-al:disabled[aria-pressed="false"]{border-style:dashed;background:none}
+.bo-al:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.bo-am{display:flex;align-items:center;min-height:27px;overflow:hidden}
+.bo-am math{font-size:17px}
+.bo-ap{margin-left:10px;color:var(--ink-2);font-size:13px;white-space:nowrap}
+.bo-am .bo-ap math{font-size:15px}
+.bo-al b{font-size:13px;line-height:1.35}
+.bo-al small{font-size:12px;line-height:1.35;color:var(--ink-2)}
+@media (--max-620){.bo-am{flex-wrap:wrap;column-gap:6px}.bo-ap{margin-left:0}}
+
+/* ===== しくみ・動作原理 ===== */
+.bo-how svg{max-width:220px}
+.bo-how .bo-h-ax{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-linejoin:round}
+.bo-how .bo-h-gd{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:3 3}
+.bo-how .bo-h-a{fill:var(--ch1)}
+.bo-how .bo-h-b{fill:var(--ch2)}
+.bo-how :is(.bo-h-la,.bo-h-lb){fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1}
+.bo-how .bo-h-la{stroke:var(--ch1)}
+.bo-how .bo-h-lb{stroke:var(--ch2)}
+.bo-how .bo-h-x{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-dasharray:1 1}
+.bo-how .bo-h-ar{fill:none;stroke:var(--ink-2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bo-how .bo-h-tx{fill:var(--ink-2);font:600 9px var(--sans)}
+.bo-how .bo-h-m{fill:var(--ink);font:12px var(--math)}
+.bo-how .bo-h-l{font-size:21px}
+.bo-how .bo-h-off{fill:var(--ink-3)}
+.bo-how .bo-h-n{font:600 9px var(--mono)}
+.bo-how .bo-h-ta{fill:var(--ch1)}
+.bo-how .bo-h-tb{fill:var(--ch2)}
+.bo-k-cell{--how-k:bo-k-cell}
+@keyframes bo-k-cell{from{opacity:.12}}
+.bo-k-shrink{--how-k:bo-k-shrink;transform-box:fill-box;transform-origin:100% 50%}
+@keyframes bo-k-shrink{from{transform:scaleX(var(--bo-r))}}
+.bo-k-s1{--how-k:bo-k-line;--how-e:linear(0,0 10%,1 25%,1)}
+.bo-k-draw{--how-k:bo-k-line;--how-e:linear(0,1 35%,1)}
+.bo-k-late{--how-k:bo-k-line;--how-e:linear(0,0 30%,1 65%,1)}
+@keyframes bo-k-line{from{stroke-dashoffset:1}}
+.bo-k-out{--how-k:bo-k-out;--how-e:linear(0,0 45%,1 65%,1)}
+@keyframes bo-k-out{from{opacity:0}}
+.bo-k-grow{--how-k:bo-k-grow;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes bo-k-grow{from{transform:scaleY(var(--bo-r))}}
+.tt .bo-wrap{white-space:normal;text-align:left}

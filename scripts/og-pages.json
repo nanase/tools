@@ -108,6 +108,7 @@
   "wavelet": { "hues": ["yellow", "cyan"], "html": "d4335882958a7fe6", "png": "d609bdc7875b1d33" },
   "wavelet-denoise": { "hues": ["cyan", "yellow"], "html": "07cedd95312c25d9", "png": "35a651e078e9fc73" },
   "sort": { "hues": ["yellow", "cyan"], "html": "dbb6583ae15dc4f7", "png": "17a7a34363d5055e" },
+  "big-o": { "hues": ["yellow", "orange"], "html": "5ca9246dc643d869", "png": "776a8891e9f4d58d" },
   "clustering": { "hues": ["cyan", "yellow"], "html": "17ed6e3a1073a444", "png": "cdb0d50a81cc05d9" },
   "handwriting": { "hues": ["orange", "yellow"], "html": "0555f8d4737d9507", "png": "a27483ff5bb5bdf5" },
   "expression-parsing": { "hues": ["yellow", "orange"], "html": "091f8a3ea2303b8a", "png": "266e82eb05cea918" },
