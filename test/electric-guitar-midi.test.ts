@@ -42,8 +42,6 @@ vi.mock('../src/lib/music/transport', () => ({
   },
 }));
 vi.mock('../src/tools/electric-guitar/view', () => ({
-  layout: () => ({ slots: [] }),
-  rigSvg: () => '',
   readColors: () => undefined,
   drawChar: () => undefined,
   fretHit: () => ({ si: fake.muteAt, fr: 0, mute: true }),

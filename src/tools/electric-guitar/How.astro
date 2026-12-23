@@ -4,6 +4,7 @@
  * 押すと動く部品には eg-k-* を付ける（動きは style.css の keyframes、決まりは styles/how.css）
  */
 import HowSteps from '@components/HowSteps.astro';
+import { PICKUP_FIG, STRING_FIG } from './how-art';
 
 const W = 150,
   /** 関数の線の点。y が y1 を超えたら（下の軸に着いたら）そこで止める */
@@ -17,7 +18,6 @@ const W = 150,
     return o;
   },
   d = (p: [number, number][]) => p.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(''),
-  path = (...a: Parameters<typeof pts>) => d(pts(...a)),
   /** 対数の横軸（50 Hz〜20 kHz）の x を周波数に */
   fq = (x: number) => 10 ** (1.7 + ((x - 6) / 138) * 2.6),
   /**
@@ -32,16 +32,17 @@ const W = 150,
       e = ['0', ...p.flatMap((_, i) => (i % 4 === 0 || i === p.length - 1 ? [at(i)] : [])), '1'];
     return `<path class="${cls} eg-k-draw" pathLength="1" style="--how-e:linear(${e.join(',')})" d="${d(p)}"/>`;
   };
-const STEPS: { h: string; svg: string; p: string; anim?: number }[] = [
+/** fig は絵の SVG（how-art.ts）、svg はグラフの中身 */
+const STEPS: { h: string; fig?: string; svg?: string; p: string; anim?: number }[] = [
   {
     h: '弦の振動',
-    svg: `<path class="eg-l0" d="M8 40L118 40"/><path class="eg-l1 eg-k-pl" d="M8 40L40 18L118 40"/>${[1, 2, 3].map((n) => `<path class="eg-l2 eg-thin eg-k-h${n}" d="${path((x) => (9 / n) * Math.sin(((x - 8) * n * Math.PI) / 110), 8, 118, 40)}"/>`).join('')}<text class="eg-mt" x="40" y="12">弾く点</text>`,
+    fig: STRING_FIG,
     p: '弾く点を頂点とする三角形は基音と倍音を重ねた形で、弦はこの形から振動し始めます。',
     anim: 4,
   },
   {
     h: 'ピックアップ',
-    svg: `<rect class="eg-fp" x="92" y="38" width="12" height="18" rx="2"/><path class="eg-l0" d="M6 30L144 30"/><path class="eg-l1 eg-k-sw" d="${path((x) => 10 * Math.sin(((x - 6) * 2 * Math.PI) / 92), 6, 144, 30)}"/><path class="eg-lt" d="M98 12V56"/><text class="eg-mt" x="122" y="52">磁石</text><text class="eg-mt" x="98" y="10">節</text>`,
+    fig: PICKUP_FIG,
     p: 'ピックアップは磁石の真上で動く弦の速さを電圧に変えるので、そこが節になる倍音は拾えません。',
     anim: 3.5,
   },
@@ -134,7 +135,7 @@ const STEPS: { h: string; svg: string; p: string; anim?: number }[] = [
 <HowSteps
   steps={STEPS.map((s) => ({
     h: s.h,
-    fig: `<svg class="eg-mini" viewBox="0 0 ${W} 66" aria-hidden="true">${s.svg}</svg>`,
+    fig: s.fig ?? `<svg class="eg-mini" viewBox="0 0 ${W} 66" aria-hidden="true">${s.svg}</svg>`,
     p: s.p,
     anim: s.anim,
   }))}
