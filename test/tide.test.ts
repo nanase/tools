@@ -6,10 +6,13 @@ import {
   extrema,
   HOUR,
   jstMidnight,
+  K_MOON,
+  K_SUN,
   lunarDay,
   makeRing,
   nextShio,
   portTide,
+  pullRatio,
   ringEta,
   shioAt,
   sky,
@@ -87,6 +90,34 @@ describe('潮回り', () => {
 });
 
 describe('海の計算', () => {
+  it('引力の図の海面は、港の潮位の満潮で一番高く、干潮で一番低く、その途中で平均になる', () => {
+    const t0 = jstMidnight(at('2026-12-24T03:00:00Z')),
+      ex = extrema(portTide, t0, t0 + DAY),
+      hi = ex.find((p) => p.hi),
+      lo = ex.find((p) => !p.hi);
+    if (!hi || !lo) throw new Error('満潮か干潮がない');
+    const level = (t: number): number => {
+      const R = makeRing(),
+        s = sky(t),
+        p = pullRatio(s),
+        a = angles(s);
+      for (let i = 0; i < 3200; i++)
+        stepRing(
+          R,
+          0.012,
+          [
+            [0.3 * p.moon, a.moon],
+            [(0.3 * K_SUN * p.sun) / K_MOON, Math.PI],
+          ],
+          0.25,
+        );
+      return ringEta(R, a.port) / Math.max(...R.eta);
+    };
+    expect(level(hi.ms)).toBeGreaterThan(0.98);
+    expect(level(lo.ms)).toBeLessThan(-0.98);
+    expect(Math.abs(level((hi.ms + lo.ms) / 2))).toBeLessThan(0.1);
+  });
+
   it('月の向きと反対側に膨らむ', () => {
     const R = makeRing();
     for (let i = 0; i < 4000; i++) stepRing(R, 0.012, [[0.3, 0]], 0.25);

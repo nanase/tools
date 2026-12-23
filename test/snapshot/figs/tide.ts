@@ -2,15 +2,8 @@
  * 写真（loadTex）は new Image を使うので呼ばない。読み込みが終わらない前提の、1 色の円の分岐を固定する
  */
 import { epochNow } from '../../../src/lib/num/clock';
-import {
-  drawGraph,
-  drawSky,
-  drawToday,
-  type GraphFig,
-  moonPhase,
-  readCols,
-  type Span,
-} from '../../../src/tools/tide/fig';
+import { drawGraph, drawToday, type GraphFig, moonPhase, readCols, type Span } from '../../../src/tools/tide/fig';
+import { drawHarbor } from '../../../src/tools/tide/harbor';
 import {
   angles,
   DAY,
@@ -27,6 +20,7 @@ import {
   sky,
   stepRing,
 } from '../../../src/tools/tide/model';
+import { drawSky } from '../../../src/tools/tide/sky';
 import { canvas, type Scenes } from '../support';
 
 const SYN = 29.530589;
@@ -60,7 +54,7 @@ function graphOf(span: Span, t: number): Omit<GraphFig, 't' | 'now' | 'v'> {
   return { span, x0, x1, curve, ex, marks };
 }
 
-/** 引力の図（太陽あり・月だけ 2 通りの矢印・切り替えの途中）、港の潮位の 3 つの期間、月の形を描く */
+/** 引力の図（太陽あり・月だけ 2 通りの矢印・切り替えの途中）、港の潮位の 3 つの期間、港の岸の風景、月の形を描く */
 export default (): Scenes => {
   readCols(document.documentElement as unknown as Element);
   const out: Scenes = {};
@@ -106,6 +100,13 @@ export default (): Scenes => {
       const gx = [t, f.x0 + (f.x1 - f.x0) * 0.6].map((u) => drawGraph(cv, { ...f, t: u, now: t, v: portTide(u) }));
       return gx;
     };
+  /* 港の岸の風景: 昼の満潮・日の入りの途中・夜の干潮（幅の狭い画面） */
+  for (const [name, w, v, tag, sun, t] of [
+    ['day', 600, 45, '満潮', 0.9, 0],
+    ['dusk', 600, 8, '引き潮', 0, 2.5],
+    ['night', 360, -30, '干潮', -0.8, 7],
+  ] as const)
+    out[`harbor-${name}`] = () => drawHarbor(canvas(w, 112), { v, tag, sun, t });
   out.moon = () => {
     for (const el of [0, 45, 90, 135, 180, 225, 270, 315]) drawToday(canvas(40, 40), el);
     const g = canvas(80, 80).getContext('2d') as CanvasRenderingContext2D;

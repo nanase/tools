@@ -1,13 +1,12 @@
 /**
- * 潮の満ち引きの図: 月と太陽の引力（北極の上から見た地球と海と港）・港の潮位のグラフ・今日の月の形。
+ * 潮の満ち引きの図の共通の部品（色・写真・文字）と、港の潮位のグラフ・今日の月の形。引力の図は sky.ts、港の岸の風景は harbor.ts。
  * 色はページの CSS 変数から読む（readCols）。キャンバスの大きさは CSS に合わせる
  */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
-import type { Shio } from './model';
-import { type Ring, ringEta } from './model';
+import { moonFace, type Tex } from './globe';
 
-const COL = {
+export const COL = {
   grid: '',
   ink: '',
   ink2: '',
@@ -18,11 +17,9 @@ const COL = {
   lo: '',
   sea: '',
   land: '',
-  landInk: '',
   space: '',
   moon: '',
   moonDark: '',
-  sun: '',
   mono: '',
   sans: '',
 };
@@ -38,87 +35,57 @@ export function readCols(root: Element): void {
   COL.lo = v('--td-lo');
   COL.sea = v('--td-sea');
   COL.land = v('--td-land');
-  COL.landInk = v('--td-land-ink');
   COL.space = v('--td-space');
   COL.moon = v('--td-moon');
   COL.moonDark = v('--td-moon-dark');
-  COL.sun = v('--td-sun');
   COL.mono = v('--mono');
   COL.sans = v('--sans');
 }
 
 /* ---------- 写真（地球: NASA Blue Marble、月: NASA SVS の CGI Moon Kit） ---------- */
-interface Tex {
-  w: number;
-  h: number;
-  d: Uint8ClampedArray;
-}
-const TEX: { earth: Tex | null; moon: Tex | null } = { earth: null, moon: null };
-const PORT_LON_RAD = (135 * Math.PI) / 180;
-const dpr = (): number => pixelRatio(2);
-/** 正距円筒の写真を読み込む。読めなければ写真なし（1 色の円）のまま */
+export const TEX: { earth: Tex | null; moon: Tex | null } = { earth: null, moon: null };
+export const dpr = (): number => pixelRatio(2);
+/** 月の写真が覆う経度の幅は表側の ±100° だけなので、1 周の幅 MOON_W の真ん中へ置く */
+const MOON_W = 1024,
+  MOON_FRONT = (MOON_W * 200) / 360;
+/** 正距円筒の写真を読み込み、1 周分にして TEX へ入れる。読めなければ写真なし（1 色の円）のまま */
 export function loadTex(key: 'earth' | 'moon', src: string, done: () => void): void {
   const img = new Image();
   img.decoding = 'async';
   img.onload = () => {
-    const c = document.createElement('canvas');
-    c.width = img.naturalWidth;
-    c.height = img.naturalHeight;
+    const moon = key === 'moon',
+      w = moon ? MOON_W : img.naturalWidth,
+      h = moon ? MOON_W / 2 : img.naturalHeight,
+      c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
     const g = c.getContext('2d', { willReadFrequently: true });
     if (!g) return;
-    g.drawImage(img, 0, 0);
-    TEX[key] = { w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data };
+    g.imageSmoothingQuality = 'high';
+    if (moon) g.drawImage(img, (w - MOON_FRONT) / 2, 0, MOON_FRONT, h);
+    else g.drawImage(img, 0, 0);
+    const { data: d } = g.getImageData(0, 0, w, h);
+    if (moon) foldBack(d, w, h);
+    TEX[key] = { w, h, d };
     done();
   };
   img.src = src;
 }
-const polars = new Map<string, HTMLCanvasElement>();
-/**
- * 北極の上から見た半球（正射図法）を直径 N 画素で作る。北極が中心、赤道が縁。
- * 経度 0 を右（数学の角 0）に置き、東を反時計回りにする
- */
-function polarOf(key: string, t: Tex, N: number): HTMLCanvasElement | null {
-  if (N < 2) return null;
-  const k = `${key}${N}`,
-    hit = polars.get(k);
-  if (hit) return hit;
-  const c = document.createElement('canvas');
-  c.width = c.height = N;
-  const g = c.getContext('2d');
-  if (!g) return null;
-  const im = g.createImageData(N, N),
-    R = N / 2;
-  for (let y = 0; y < N; y++)
-    for (let x = 0; x < N; x++) {
-      const dx = x + 0.5 - R,
-        dy = y + 0.5 - R,
-        r = Math.hypot(dx, dy) / R;
-      if (r > 1) continue;
-      const lat = Math.acos(r),
-        lon = Math.atan2(-dy, dx),
-        u = Math.min(t.w - 1, Math.floor(((lon / Math.PI + 1) / 2) * t.w)),
-        v = Math.min(t.h - 1, Math.floor((0.5 - lat / Math.PI) * t.h)),
-        i = (v * t.w + u) * 4,
-        o = (y * N + x) * 4;
-      im.data[o] = t.d[i];
-      im.data[o + 1] = t.d[i + 1];
-      im.data[o + 2] = t.d[i + 2];
-      im.data[o + 3] = Math.round(255 * Math.min(1, (1 - r) * R + 0.5));
-    }
-  g.putImageData(im, 0, 0);
-  if (polars.size > 8) polars.clear();
-  polars.set(k, c);
-  return c;
+/** 写真のない月の裏側は、縁の近くの模様を折り返して埋める。図では縁に細く見えるだけの所 */
+function foldBack(d: Uint8ClampedArray, w: number, h: number): void {
+  const px = new Uint32Array(d.buffer),
+    m = MOON_FRONT / 2 - 2;
+  for (let x = 0; x < w; x++) {
+    const o = x + 0.5 - w / 2,
+      a = Math.abs(o);
+    if (a <= m) continue;
+    const from = Math.floor(w / 2 + Math.sign(o) * (m - (a - m) * 0.25));
+    for (let y = 0; y < h; y++) px[y * w + x] = px[y * w + from];
+  }
 }
 
-/** 宇宙の地の上の文字の色（テーマによらない） */
-const ON_SPACE = '#e6e8e4',
-  ON_SPACE2 = '#a9b3bd',
-  HI_SPACE = '#ffb27a',
-  LO_SPACE = '#9fd0ff';
-
 /** 描く面を用意する（CSS の大きさに合わせる）。隠れていれば null */
-function surface(c: HTMLCanvasElement): { g: CanvasRenderingContext2D; w: number; h: number } | null {
+export function surface(c: HTMLCanvasElement): { g: CanvasRenderingContext2D; w: number; h: number } | null {
   const w = c.clientWidth,
     h = c.clientHeight;
   if (!w || !h) return null;
@@ -136,7 +103,7 @@ interface TxtOpt {
   mono?: boolean;
   halo?: string;
 }
-function txt(g: CanvasRenderingContext2D, s: string, x: number, y: number, o: TxtOpt = {}): void {
+export function txt(g: CanvasRenderingContext2D, s: string, x: number, y: number, o: TxtOpt = {}): void {
   g.font = `${o.w ?? 500} ${o.size ?? 13}px ${o.mono ? COL.mono : COL.sans}`;
   g.textAlign = o.al ?? 'left';
   g.textBaseline = 'alphabetic';
@@ -150,101 +117,21 @@ function txt(g: CanvasRenderingContext2D, s: string, x: number, y: number, o: Tx
   g.fillText(s, x, y);
 }
 
-function arrow(
-  g: CanvasRenderingContext2D,
-  x0: number,
-  y0: number,
-  x1: number,
-  y1: number,
-  col: string,
-  lw = 2,
-  hd = 8,
-): void {
-  const dx = x1 - x0,
-    dy = y1 - y0,
-    L = Math.hypot(dx, dy);
-  g.strokeStyle = col;
-  g.fillStyle = col;
-  g.lineWidth = lw;
-  g.lineCap = 'round';
-  if (L < 1.5) {
-    g.beginPath();
-    g.arc(x0, y0, lw, 0, 7);
-    g.fill();
-    return;
-  }
-  const h = Math.min(hd, L * 0.55),
-    ux = dx / L,
-    uy = dy / L;
-  g.beginPath();
-  g.moveTo(x0, y0);
-  g.lineTo(x1 - ux * h * 0.7, y1 - uy * h * 0.7);
-  g.stroke();
-  g.beginPath();
-  g.moveTo(x1, y1);
-  g.lineTo(x1 - ux * h - uy * h * 0.5, y1 - uy * h + ux * h * 0.5);
-  g.lineTo(x1 - ux * h + uy * h * 0.5, y1 - uy * h - ux * h * 0.5);
-  g.closePath();
-  g.fill();
-}
-
-/** 星のある宇宙の地 */
-function spaceBg(g: CanvasRenderingContext2D, w: number, h: number): void {
-  g.fillStyle = COL.space;
-  g.beginPath();
-  g.roundRect(0, 0, w, h, 4);
-  g.fill();
-  g.fillStyle = 'rgba(255,255,255,.55)';
-  const hash = (k: number): number => {
-    const v = Math.sin(k * 127.1 + 311.7) * 43758.5453;
-    return v - Math.floor(v);
-  };
-  const n = Math.round((w * h) / 4000);
-  for (let i = 0; i < n; i++) {
-    const s = i % 7 ? 1 : 1.6;
-    g.fillRect(hash(i) * w, hash(i + 0.5) * h, s, s);
-  }
-}
-
-/** 海面の形: 角度 θ（x 軸から反時計回り。画面は y が下）の高さを f(θ) で */
-function seaPath(
-  g: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  base: number,
-  k: number,
-  f: (th: number) => number,
-): void {
-  g.beginPath();
-  for (let i = 0; i <= 180; i++) {
-    const th = (i / 180) * 2 * Math.PI,
-      r = base + k * f(th),
-      x = cx + r * Math.cos(th),
-      y = cy - r * Math.sin(th);
-    if (i) g.lineTo(x, y);
-    else g.moveTo(x, y);
-  }
-  g.closePath();
-}
-
-/** 北極の上から見た月（太陽の側が明るい。太陽は左） */
-function moonTop(g: CanvasRenderingContext2D, x: number, y: number, r: number): void {
-  g.fillStyle = COL.moonDark;
-  g.beginPath();
-  g.arc(x, y, r, 0, 7);
-  g.fill();
-  g.fillStyle = COL.moon;
-  g.beginPath();
-  g.arc(x, y, r, Math.PI / 2, (3 * Math.PI) / 2);
-  g.closePath();
-  g.fill();
-}
-
-/** 地上から見た月の形（太陽からの離角 el [°]、0 新月・180 満月） */
+/** 地上から見た月の形（太陽からの離角 el [°]、0 新月・180 満月）。写真が届くまでは 2 色の円 */
 export function moonPhase(g: CanvasRenderingContext2D, x: number, y: number, r: number, el: number): void {
   const e = ((el % 360) + 360) % 360 || 0.01,
     k = Math.cos((e * Math.PI) / 180),
     rx = r * Math.abs(k);
+  const face = TEX.moon && moonFace(TEX.moon, Math.round(2 * r * dpr()), e);
+  if (face) {
+    g.drawImage(face, x - r, y - r, 2 * r, 2 * r);
+    g.strokeStyle = COL.ink3;
+    g.lineWidth = 0.8;
+    g.beginPath();
+    g.arc(x, y, r, 0, 7);
+    g.stroke();
+    return;
+  }
   g.fillStyle = COL.moonDark;
   g.beginPath();
   g.arc(x, y, r, 0, 7);
@@ -272,233 +159,6 @@ export function drawToday(c: HTMLCanvasElement, el: number): void {
   const s = surface(c);
   if (!s) return;
   moonPhase(s.g, s.w / 2, s.h / 2, Math.min(s.w, s.h) / 2 - 2, el);
-}
-
-/* ---------- 月と太陽の引力 ---------- */
-export interface SkyFig {
-  sun: boolean;
-  /** 矢印: 月の引力そのもの（pull）か中心との差（diff）。sE は 0→1 で切り替えの途中 */
-  arrows: 'pull' | 'diff';
-  sE: number;
-  /** 月の向き・港の向き [rad]、月の距離（地球の半径の倍数）、太陽の潮汐力の比 */
-  moonTh: number;
-  portTh: number;
-  moonD: number;
-  sunK: number;
-  ring: Ring;
-  shio: Shio;
-  /** 港の札（満潮・満ち潮・干潮・引き潮） */
-  portTag: string;
-  /** 水の粒を描く（動きを減らす設定では描かない） */
-  drops: boolean;
-}
-export interface SkyGeo {
-  cx: number;
-  cy: number;
-  R: number;
-  w: number;
-  h: number;
-}
-/** 太陽ありの図で月を置く距離（地球の半径の倍数）。図に収めるため縮める */
-const MOON_D_SUN = 3.3;
-
-export function drawSky(c: HTMLCanvasElement, f: SkyFig): SkyGeo | null {
-  const s = surface(c);
-  if (!s) return null;
-  const { g, w, h } = s;
-  spaceBg(g, w, h);
-  const R = w * 0.12,
-    cx = w * (f.sun ? 0.56 : 0.5),
-    cy = h * 0.5,
-    Rs = R * 1.3,
-    mR = Math.max(10, R * 0.22),
-    md = (f.sun ? MOON_D_SUN : f.moonD) * R,
-    ma = f.moonTh;
-  /* 高さの誇張: 低い所でも海面が陸より上に残るよう、引き潮の深さに合わせて倍率を抑える */
-  let lo = 0;
-  for (const v of f.ring.eta) lo = Math.min(lo, v);
-  const kE = Math.min(R * 1.47, (R * 0.2) / Math.max(1e-6, -lo));
-  if (f.sun) {
-    g.fillStyle = COL.sun;
-    g.beginPath();
-    g.arc(-w * 0.02, cy, w * 0.08, 0, 7);
-    g.fill();
-    txt(g, '太陽', w * 0.075, cy + w * 0.08 + 18, { col: ON_SPACE, size: 15, w: 700, halo: COL.space });
-    g.strokeStyle = 'rgba(255,255,255,.22)';
-    g.setLineDash([3, 4]);
-    g.lineWidth = 1;
-    g.beginPath();
-    g.arc(cx, cy, md, 0, 7);
-    g.stroke();
-    g.setLineDash([]);
-  }
-  /* 海（浅水波の計算結果）と平均の海面 */
-  seaPath(g, cx, cy, Rs, kE, (th) => ringEta(f.ring, th));
-  g.fillStyle = COL.sea;
-  g.fill();
-  g.strokeStyle = 'rgba(255,255,255,.45)';
-  g.setLineDash([4, 4]);
-  g.lineWidth = 1;
-  g.beginPath();
-  g.arc(cx, cy, Rs, 0, 7);
-  g.stroke();
-  g.setLineDash([]);
-  if (f.drops) {
-    g.fillStyle = 'rgba(255,255,255,.8)';
-    for (const p of f.ring.tr) {
-      const top = Rs + kE * ringEta(f.ring, p.a),
-        r = R + (top - R) * p.r;
-      g.beginPath();
-      g.arc(cx + r * Math.cos(p.a), cy - r * Math.sin(p.a), 1.6, 0, 7);
-      g.fill();
-    }
-  }
-  /* 地球: 写真を港の経度に合わせて回す。写真が届くまでは陸の色の円 */
-  const earth = TEX.earth ? polarOf('e', TEX.earth, Math.round(2 * R * dpr())) : null;
-  if (earth) {
-    g.save();
-    g.translate(cx, cy);
-    g.rotate(-(f.portTh - PORT_LON_RAD));
-    g.drawImage(earth, -R, -R, 2 * R, 2 * R);
-    g.restore();
-  } else {
-    g.fillStyle = COL.land;
-    g.beginPath();
-    g.arc(cx, cy, R, 0, 7);
-    g.fill();
-  }
-  /* 夜の側（太陽は左） */
-  if (f.sun) {
-    g.fillStyle = 'rgba(0,0,0,.3)';
-    g.beginPath();
-    g.arc(cx, cy, Rs + R * 0.5, -Math.PI / 2, Math.PI / 2);
-    g.closePath();
-    g.fill();
-  }
-  /* 自転の向き（北極の上から見て反時計回り） */
-  const ra = R * 0.5;
-  g.strokeStyle = 'rgba(255,255,255,.75)';
-  g.lineWidth = 2;
-  g.beginPath();
-  g.arc(cx, cy, ra, -2.2, -0.5);
-  g.stroke();
-  arrow(
-    g,
-    cx + ra * Math.cos(2.05),
-    cy - ra * Math.sin(2.05),
-    cx + ra * Math.cos(2.35),
-    cy - ra * Math.sin(2.35),
-    'rgba(255,255,255,.85)',
-    2,
-    8,
-  );
-  txt(g, '地球', cx, cy + R * 0.25 + 5, { al: 'center', col: ON_SPACE, w: 700, halo: 'rgba(0,0,0,.55)' });
-  /* 月 */
-  const mx = cx + md * Math.cos(ma),
-    my = cy - md * Math.sin(ma);
-  g.strokeStyle = 'rgba(255,255,255,.5)';
-  g.setLineDash([2, 3]);
-  g.lineWidth = 1;
-  g.beginPath();
-  g.arc(mx, my, mR + 6, 0, 7);
-  g.stroke();
-  g.setLineDash([]);
-  const moon = TEX.moon ? polarOf('m', TEX.moon, Math.round(2 * mR * dpr())) : null;
-  if (moon) {
-    /* 表側（月面の経度 0）を地球へ向ける。太陽ありでは太陽と反対の半分を暗くする */
-    g.save();
-    g.translate(mx, my);
-    g.rotate(-(ma + Math.PI));
-    g.drawImage(moon, -mR, -mR, 2 * mR, 2 * mR);
-    g.restore();
-    if (f.sun) {
-      g.fillStyle = 'rgba(8,10,16,.8)';
-      g.beginPath();
-      g.arc(mx, my, mR + 0.5, -Math.PI / 2, Math.PI / 2);
-      g.closePath();
-      g.fill();
-    }
-  } else if (f.sun) moonTop(g, mx, my, mR);
-  else {
-    g.fillStyle = COL.moon;
-    g.beginPath();
-    g.arc(mx, my, mR, 0, 7);
-    g.fill();
-  }
-  txt(g, '月', mx, my - mR - 10, { al: 'center', col: ON_SPACE, w: 700, size: 15, halo: COL.space });
-  /* 力の矢印: 月は位置ごとの引力と中心の引力の差、太陽は遠いので潮汐の近似 k(3(p·n)n − p) */
-  const gm = (x: number, y: number): [number, number] => {
-    const dx = Math.cos(ma) * f.moonD - x,
-      dy = Math.sin(ma) * f.moonD - y,
-      r3 = Math.hypot(dx, dy) ** 3;
-    return [dx / r3, dy / r3];
-  };
-  const gc = gm(0, 0),
-    ks = f.sun ? f.sunK / f.moonD ** 3 : 0;
-  const vec = ([x, y]: [number, number]): [number, number] => {
-    const [gx, gy] = gm(x, y);
-    if (f.arrows === 'pull') return [gx - f.sE * gc[0], gy - f.sE * gc[1]];
-    return [gx - gc[0] + ks * 2 * x, gy - gc[1] - ks * y];
-  };
-  const pts: [number, number][] = [[0, 0]];
-  for (let i = 0; i < 12; i++)
-    pts.push([0.78 * Math.cos(ma + (i * Math.PI) / 6), 0.78 * Math.sin(ma + (i * Math.PI) / 6)]);
-  const vmax = Math.max(...pts.map((p) => Math.hypot(...vec(p)))),
-    sc = Math.min(11, 1.6 / vmax) * R;
-  for (const q of pts) {
-    const [vx, vy] = vec(q),
-      x0 = cx + q[0] * R,
-      y0 = cy - q[1] * R;
-    arrow(g, x0, y0, x0 + vx * sc, y0 - vy * sc, q[0] || q[1] ? COL.on : '#fff', 2, 8);
-  }
-  /* 港: 地球の表面の点と、港の上の海の深さ（港から海面までの線と海面の印）、満ち引きの札 */
-  const tp = f.portTh,
-    ux = Math.cos(tp),
-    uy = -Math.sin(tp),
-    rp = Rs + kE * ringEta(f.ring, tp),
-    px = cx + R * ux,
-    py = cy + R * uy,
-    sx = cx + rp * ux,
-    sy = cy + rp * uy;
-  g.strokeStyle = '#fff';
-  g.lineWidth = 2;
-  g.beginPath();
-  g.moveTo(px, py);
-  g.lineTo(sx, sy);
-  g.moveTo(sx - uy * 7, sy + ux * 7);
-  g.lineTo(sx + uy * 7, sy - ux * 7);
-  g.stroke();
-  g.fillStyle = COL.hi;
-  g.beginPath();
-  g.arc(px, py, 6.5, 0, 7);
-  g.fill();
-  g.strokeStyle = '#fff';
-  g.lineWidth = 2;
-  g.stroke();
-  const lr = rp + 30,
-    lx = Math.min(w - 30, Math.max(30, cx + lr * Math.cos(tp))),
-    ly = Math.min(h - 26, Math.max(20, cy - lr * Math.sin(tp)));
-  txt(g, '港', lx, ly - 2, { al: 'center', col: ON_SPACE, w: 700, size: 15, halo: COL.space });
-  const tagCol = f.portTag === '満潮' ? HI_SPACE : f.portTag === '干潮' ? LO_SPACE : ON_SPACE2;
-  txt(g, f.portTag, lx, ly + 16, { al: 'center', col: tagCol, w: 700, size: 13, halo: COL.space });
-  if (f.sun) {
-    const col = f.shio === '大潮' ? HI_SPACE : f.shio === '小潮' ? LO_SPACE : ON_SPACE;
-    txt(g, f.shio, 14, 32, { size: 22, w: 700, col, halo: COL.space });
-  }
-  txt(g, f.sun ? '月の距離と大きさは縮めて表示' : '月の距離は縮めて表示', w - 10, h - 10, {
-    al: 'right',
-    col: ON_SPACE2,
-    size: 12,
-    halo: COL.space,
-  });
-  if (!f.sun)
-    txt(g, 'ドラッグで移動', Math.min(w - 50, Math.max(50, mx)), my + mR + 24, {
-      al: 'center',
-      col: ON_SPACE2,
-      size: 12,
-      halo: COL.space,
-    });
-  return { cx, cy, R, w, h };
 }
 
 /* ---------- 港の潮位 ---------- */
