@@ -101,4 +101,20 @@ describe('図', () => {
   it('Tab で入れるビットは 1 つだけ', () => {
     expect(figSvg('wide').match(/class="cp-rbx"[^>]*tabindex="0"/g)).toHaveLength(1);
   });
+
+  it('Tab の順は、横の図で ROM → 入力、縦の図で入力 → ROM', () => {
+    const at = (k: 'wide' | 'narrow') => ['cp-rbx', 'cp-sw'].map((c) => figSvg(k).indexOf(`class="${c}"`));
+    const [wr, wi] = at('wide'),
+      [nr, ni] = at('narrow');
+    expect(wr).toBeLessThan(wi);
+    expect(ni).toBeLessThan(nr);
+  });
+
+  it('値を出すマスには、0 と積み木の両方を描いておく', () => {
+    /* ROM 128・命令 8・PC と A と B 12・入力 4・盆 4 */
+    for (const k of ['wide', 'narrow'] as const) {
+      expect(figSvg(k).match(/class="cpu-d0/g)).toHaveLength(156);
+      expect(figSvg(k).match(/class="cpu-cube"/g)).toHaveLength(156);
+    }
+  });
 });

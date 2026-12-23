@@ -1,320 +1,211 @@
 /**
  * 値の流れの図: ROM・命令・PC・入力・出力・レジスタ A と B・ALU・C（桁上げ）を 1 本のバスでつなぐ。
+ * 机に並べた箱の模型で、値は 4 個の積み木にして、盆に載せて溝の上を運ぶ（部品は parts.ts、位置は layout.ts）。
  * ROM は 16 行 × 8 ビットのスイッチで、行の右に命令の札を出す。広い画面（wide）は ROM を左に、
  * 狭い画面（narrow）はバスを縦にして ROM を図の下に幅いっぱいで置く。
  * 図はビルド時に両方を HTML に出し（figSvg）、見えている方をブラウザで動かす（bindFig）
  */
+import { f1, type Pt } from '@lib/gfx/iso';
 import { perfNow } from '@lib/num/clock';
-import { $, setText } from '@lib/ui/dom';
-import { b4, chip, dec, type Port } from './model';
+import { setText } from '@lib/ui/dom';
+import { type Kind, LAYOUTS, type Rect, STUBS, stubPts } from './layout';
+import { chip, dec, type Port } from './model';
+import {
+  box,
+  bulb,
+  CAL,
+  CREAM,
+  CTL,
+  cell,
+  DX,
+  DY,
+  halo,
+  house,
+  IO,
+  lane,
+  line,
+  type Mat,
+  niche,
+  num,
+  R,
+  range,
+  shade,
+  T,
+  tray,
+} from './parts';
 
-export type Kind = 'wide' | 'narrow';
-type Rect = [number, number, number, number];
-type Pt = [number, number];
-interface Layout {
-  vb: [number, number, number, number];
-  /** バス: 向き（h 横・v 縦）、位置、両端 */
-  bus: { d: 'h' | 'v'; at: number; a: number; b: number };
-  blk: Record<string, Rect>;
-  /** ブロックの縁の点（バスへ垂直に結ぶ） */
-  stub: Record<string, Pt>;
-  /** バスを通らない線: 命令の読み出し（fetch・ir）と ALU への線 */
-  wire: Record<string, Pt[]>;
-}
+export type { Kind };
 
-/* 位置は [x, y, 幅, 高さ] */
-const LAYOUTS: Record<Kind, Layout> = {
-  wide: {
-    vb: [0, 0, 1164, 452],
-    bus: { d: 'h', at: 232, a: 524, b: 1150 },
-    blk: {
-      rom: [12, 12, 420, 440],
-      ir: [460, 12, 214, 150],
-      pc: [460, 330, 150, 66],
-      in: [698, 40, 182, 110],
-      out: [904, 40, 246, 110],
-      A: [654, 290, 124, 80],
-      B: [804, 290, 124, 80],
-      alu: [964, 290, 92, 100],
-      c: [1076, 300, 74, 70],
-    },
-    stub: {
-      n: [0, 162],
-      in: [789, 150],
-      out: [1027, 150],
-      pc: [535, 330],
-      Ai: [682, 290],
-      Ao: [750, 290],
-      Bi: [832, 290],
-      Bo: [900, 290],
-      alu: [1010, 290],
-    },
-    wire: {
-      fetch: [
-        [460, 363],
-        [432, 363],
-      ],
-      ir: [
-        [432, 70],
-        [460, 70],
-      ],
-      Aalu: [
-        [716, 370],
-        [716, 428],
-        [946, 428],
-        [946, 362],
-        [964, 362],
-      ],
-      Balu: [
-        [866, 370],
-        [866, 410],
-        [936, 410],
-        [936, 318],
-        [964, 318],
-      ],
-      aluc: [
-        [1056, 335],
-        [1076, 335],
-      ],
-    },
-  },
-  narrow: {
-    vb: [0, 0, 400, 996],
-    bus: { d: 'v', at: 202, a: 30, b: 352 },
-    blk: {
-      ir: [16, 8, 170, 122],
-      in: [16, 144, 170, 80],
-      pc: [16, 238, 170, 56],
-      rom: [8, 488, 384, 500],
-      out: [218, 8, 174, 80],
-      A: [218, 102, 160, 74],
-      B: [218, 192, 160, 74],
-      alu: [218, 284, 120, 100],
-      c: [218, 402, 120, 62],
-    },
-    stub: {
-      n: [186, 56],
-      in: [186, 184],
-      pc: [186, 266],
-      out: [218, 48],
-      Ai: [218, 124],
-      Ao: [218, 154],
-      Bi: [218, 214],
-      Bo: [218, 244],
-      alu: [218, 334],
-    },
-    wire: {
-      fetch: [
-        [60, 294],
-        [60, 488],
-      ],
-      ir: [
-        [8, 530],
-        [3, 530],
-        [3, 70],
-        [16, 70],
-      ],
-      Aalu: [
-        [378, 139],
-        [393, 139],
-        [393, 364],
-        [338, 364],
-      ],
-      Balu: [
-        [378, 229],
-        [385, 229],
-        [385, 314],
-        [338, 314],
-      ],
-      aluc: [
-        [278, 384],
-        [278, 402],
-      ],
-    },
-  },
-};
-/** バスへの線: [名前, 出どころか] */
-const STUBS: readonly [string, boolean][] = [
-  ['n', true],
-  ['in', true],
-  ['alu', true],
-  ['Ao', true],
-  ['Bo', true],
-  ['out', false],
-  ['pc', false],
-  ['Ai', false],
-  ['Bi', false],
-];
 const SRC_STUB: Partial<Record<Port, string>> = { n: 'n', in: 'in', alu: 'alu', A: 'Ao', B: 'Bo' };
 const DST_STUB: Partial<Record<Port, string>> = { A: 'Ai', B: 'Bi', out: 'out', pc: 'pc' };
 /** 値の出どころ・行き先のブロック（数は命令のブロック） */
 const BLK_OF: Record<Port, string> = { n: 'ir', alu: 'alu', in: 'in', A: 'A', B: 'B', out: 'out', pc: 'pc' };
 
-const f1 = (v: number): string => (Math.round(v * 10) / 10).toString();
-const ptsD = (p: readonly Pt[]): string => `M${p.map((q) => `${f1(q[0])} ${f1(q[1])}`).join('L')}`;
-/** 線の終わりの矢じり */
-function head(p: readonly Pt[], cls: string, k: string, s = 6): string {
-  const [x1, y1] = p[p.length - 1],
-    [x0, y0] = p[p.length - 2];
-  const a = Math.atan2(y1 - y0, x1 - x0),
-    c = Math.cos(a),
-    sn = Math.sin(a);
-  const q = (u: number, v: number) => `${f1(x1 + u * c - v * sn)} ${f1(y1 + u * sn + v * c)}`;
-  return `<path class="cp-ah ${cls}" data-k="${k}" d="M${q(0, 0)}L${q(-s * 1.7, -s)}L${q(-s * 1.7, s)}Z"/>`;
-}
-/** 線を矢じりの手前で止める */
-function trim(p: readonly Pt[], s = 9): Pt[] {
-  const q = p.map((v) => [v[0], v[1]] as Pt),
-    n = q.length,
-    [x1, y1] = q[n - 1],
-    [x0, y0] = q[n - 2];
-  const L = Math.hypot(x1 - x0, y1 - y0) || 1;
-  q[n - 1] = [x1 - ((x1 - x0) / L) * s, y1 - ((y1 - y0) / L) * s];
-  return q;
-}
-function stubPts(L: Layout, key: string, isSrc: boolean): Pt[] {
-  const [x, y] = L.stub[key],
-    b = L.bus;
-  const bp: Pt = b.d === 'h' ? [x, b.at] : [b.at, y];
-  return isSrc ? [[x, y], bp] : [bp, [x, y]];
-}
-const busPos = (L: Layout, key: string): number => (L.bus.d === 'h' ? L.stub[key][0] : L.stub[key][1]);
+/** ビット 8 個の x（種類 3・A か B 1・数 4 の間を空ける） */
+const bitX = (x: number, pitch: number, gap: number): number[] =>
+  range(8).map((j) => x + j * pitch + (j >= 3 ? gap : 0) + (j >= 4 ? gap : 0));
+/** 8 ビットの上（下）に付ける組の名前 */
+const groups = (xs: readonly number[], y: number): string =>
+  T((xs[0] + xs[2]) / 2, y, '種類', 'cp-grp', 'middle') +
+  T(xs[3], y, 'A・B', 'cp-grp', 'middle') +
+  T((xs[4] + xs[7]) / 2, y, '数', 'cp-grp', 'middle');
 
-const T = (x: number, y: number, s: string | number, cls: string, a = 'start', ex = ''): string =>
-  `<text class="${cls}" x="${f1(x)}" y="${f1(y)}" text-anchor="${a}"${ex}>${s}</text>`;
-function cells(x: number, y: number, n: number, s: number, gap: number, data: string, idx0 = 0): string {
-  let h = '';
-  for (let i = 0; i < n; i++)
-    h += `<rect class="cp-bit" data-b="${data}" data-i="${idx0 + i}" x="${f1(x + i * (s + gap))}" y="${f1(y)}" width="${f1(s)}" height="${f1(s)}" rx="2"/>`;
-  return h;
-}
+/** 入力のスイッチ 1 つの、押せる入れ物 */
+const inSw = (i: number, hit: Rect, s: string): string =>
+  `<g class="cp-sw" data-inb="${i}" role="switch" tabindex="0" aria-checked="false" aria-label="入力のビット ${3 - i}"><rect class="cpu-hit" x="${f1(hit[0])}" y="${f1(hit[1])}" width="${f1(hit[2])}" height="${f1(hit[3])}" rx="4"/>${s}</g>`;
+/** 命令の読み出しの線には、値の流れと違う色のクラスを付ける */
+const isFetch = (k: string): string => (k === 'fetch' || k === 'ir' ? ' cp-fw' : '');
+/** 矢じり。a は向き [°] */
+const head = (x: number, y: number, a: number, k: string, s = 1): string =>
+  `<path class="cp-ah${isFetch(k)}" data-k="${k}" transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a)}) scale(${s})" d="M8 0L-6 -9V9Z"/>`;
 
-/** ブロック 1 つ（枠・題・中身） */
-function blkSvg(key: string, r: Rect, L: Layout): string {
-  const [x, y, w, h] = r;
-  let s = '',
-    title = '';
-  if (key === 'A' || key === 'B' || key === 'pc') {
-    title = { A: 'レジスタ A', B: 'レジスタ B', pc: 'PC' }[key];
-    if (w < 130) title = { A: 'A', B: 'B', pc: 'PC' }[key];
-    const sz = Math.min(20, (w - 22) / 4 - 3, h - 40),
-      g = 3,
-      bw = 4 * sz + 3 * g;
-    s += cells(x + (w - bw) / 2, y + h - sz - 10, 4, sz, g, key);
-    s += T(x + w - 9, y + 20, '0', 'cp-dv', 'end', ` data-v="${key}"`);
-  } else if (key === 'in') {
-    title = '入力';
-    const sw = Math.min(30, (w - 24) / 4 - 4),
-      sh = Math.min(30, h - 38),
-      g = 5,
-      bw = 4 * sw + 3 * g,
-      x0 = x + (w - bw) / 2;
-    for (let i = 0; i < 4; i++)
-      s += `<g class="cp-sw" data-inb="${i}" role="switch" tabindex="0" aria-checked="false" aria-label="入力のビット ${3 - i}"><rect class="cp-swb" x="${f1(x0 + i * (sw + g))}" y="${f1(y + h - sh - 8)}" width="${f1(sw)}" height="${f1(sh)}" rx="4"/><text class="cp-swv" x="${f1(x0 + i * (sw + g) + sw / 2)}" y="${f1(y + h - 8 - sh / 2 + 5)}" text-anchor="middle">0</text></g>`;
-    s += T(x + w - 9, y + 20, '0', 'cp-dv', 'end', ' data-v="in"');
-  } else if (key === 'out') {
-    title = '出力';
-    const rr = Math.min(12, (w - 30) / 8 - 3, (h - 40) / 2),
-      g = rr * 2 + Math.min(14, (w - 8 * rr) / 5),
-      bw = 3 * g;
-    for (let i = 0; i < 4; i++)
-      s += `<circle class="cp-lamp" data-b="out" data-i="${i}" cx="${f1(x + (w - bw) / 2 + i * g)}" cy="${f1(y + h - rr - 10)}" r="${f1(rr)}"/>`;
-    s += T(x + w - 9, y + 20, '0', 'cp-dv', 'end', ' data-v="out"');
-  } else if (key === 'alu') {
-    title = 'ALU';
-    s += T(x + w / 2, y + h / 2 + 14, '+', 'cp-plus', 'middle');
-    s += T(x + w / 2, y + h - 8, 'A+B', 'cp-sub', 'middle');
-  } else if (key === 'c') {
-    title = 'C 桁上げ';
-    s += `<circle class="cp-lamp" data-b="c" data-i="0" cx="${x + 22}" cy="${y + h - 22}" r="10"/>${T(x + w - 12, y + h - 16, '0', 'cp-dv', 'end', ' data-v="c"')}`;
-  } else if (key === 'ir') {
-    title = '命令';
-    const sz = Math.min(19, (w - 28 - 16) / 8 - 3),
-      g = 3,
-      st = sz + g;
-    const x0 = x + 12,
-      gx = [x0, x0 + 3 * st + 6, x0 + 4 * st + 12],
-      by = y + 32;
-    s +=
-      cells(gx[0], by, 3, sz, g, 'ir', 0) + cells(gx[1], by, 1, sz, g, 'ir', 3) + cells(gx[2], by, 4, sz, g, 'ir', 4);
-    s +=
-      T(gx[0] + (3 * st - g) / 2, by + sz + 15, '種類', 'cp-grp', 'middle') +
-      T(gx[1] + sz / 2, by + sz + 15, 'A・B', 'cp-grp', 'middle') +
-      T(gx[2] + (4 * st - g) / 2, by + sz + 15, '数', 'cp-grp', 'middle');
-    /* 名前と札は 2 段に分ける（「条件ジャンプ」と札を 1 段に並べると重なる） */
-    s += `<rect class="cp-irk" x="${x + 8}" y="${y + h - 52}" width="${w - 16}" height="44" rx="4"/>`;
-    s +=
-      T(x + 16, y + h - 35, '', 'cp-irn', 'start', ' data-v="opn"') +
-      T(x + 16, y + h - 15, '', 'cp-irc', 'start', ' data-v="opc"');
-    /* 命令の数からバスへの線は、数のビットの中央から出す */
-    if (L.bus.d === 'h') L.stub.n[0] = gx[2] + (4 * st - g) / 2;
-    else L.stub.n[1] = by + sz / 2;
-  } else if (key === 'rom') {
-    title = 'ROM';
-    const v = L.bus.d === 'v',
-      top = y + 30,
-      rh = (h - 36) / 16,
-      sz = Math.min(v ? 20 : 18, rh - 6),
-      g = 3,
-      st = sz + g,
-      x0 = x + 34,
-      fs = v ? 12 : 13;
-    const cx = (j: number) => x0 + j * st + (j >= 3 ? 6 : 0) + (j >= 4 ? 6 : 0),
-      tx = cx(7) + sz + 10;
-    s +=
-      T(cx(0) + (3 * st - g) / 2, y + 20, '種類', 'cp-grp', 'middle') +
-      T(cx(3) + sz / 2, y + 20, 'A・B', 'cp-grp', 'middle') +
-      T(cx(4) + (4 * st - g) / 2, y + 20, '数', 'cp-grp', 'middle');
-    s += '<g class="cp-romg" role="grid" aria-label="ROM のビット">';
-    for (let i = 0; i < 16; i++) {
-      const ry = top + i * rh,
-        my = ry + rh / 2;
-      s += `<g role="row" data-rowg="${i}"><rect class="cp-row" data-row="${i}" x="${x + 4}" y="${f1(ry)}" width="${w - 8}" height="${f1(rh)}" rx="3"/>`;
-      s += `<circle class="cp-edm" data-em="${i}" cx="${x + 9}" cy="${f1(my)}" r="3.5"/>`;
-      s += T(x + 28, my + 4.5, i, 'cp-ra', 'end');
-      const cy = ry + (rh - sz) / 2;
-      for (let j = 0; j < 8; j++)
-        s += `<g class="cp-rbx" data-r="${i}" data-j="${j}" role="gridcell" tabindex="${i || j ? -1 : 0}" aria-pressed="false" aria-label="${i} 行目のビット ${7 - j}"><rect class="cp-rbit" x="${f1(cx(j))}" y="${f1(cy)}" width="${f1(sz)}" height="${f1(sz)}" rx="2.5"/><text class="cp-rbv" x="${f1(cx(j) + sz / 2)}" y="${f1(cy + sz / 2 + 4.5)}" text-anchor="middle">0</text></g>`;
-      s += `<text class="cp-rcn" data-rc="${i}" x="${f1(tx)}" y="${f1(my + 4.5)}" font-size="${fs}"></text><text class="cp-rcc" data-rcc="${i}" x="${f1(v ? tx : x + w - 10)}" y="${f1(my + 4.5)}" text-anchor="${v ? 'start' : 'end'}" font-size="${fs}"></text></g>`;
-    }
-    s += '</g>';
+/** ROM: 16 行 × 8 ビットの棚。行ごとに番地・ビット・命令の名前と札を並べる */
+function romSvg(r: Rect, v: boolean): string {
+  const [x, y, w] = r,
+    xs = bitX(x + (v ? 46 : 48), v ? 22 : 22.5, 7),
+    top = y + DY + 32,
+    rh = 30,
+    tx = xs[7] + 19;
+  let s =
+    house(r, CTL) +
+    T(x + 10, y + DY + 22, 'ROM', 'cp-bt') +
+    groups(xs, y + DY + 22) +
+    '<g class="cp-romg" role="grid" aria-label="ROM のビット">';
+  for (const i of range(16)) {
+    const ry = top + i * rh,
+      my = ry + rh / 2;
+    s += `<g role="row" data-rowg="${i}"><rect class="cp-row" data-row="${i}" x="${x + 4}" y="${f1(ry + 0.5)}" width="${w - DX - 8}" height="${rh - 1}" rx="3"/>`;
+    s += `<circle class="cp-edm" data-em="${i}" cx="${x + 10}" cy="${f1(my)}" r="3.5"/>${T(x + (v ? 32 : 33), my + 4.5, i, 'cp-ra', 'end')}`;
+    for (const j of range(8))
+      s += `<g class="cp-rbx" data-r="${i}" data-j="${j}" role="gridcell" tabindex="${i || j ? -1 : 0}" aria-pressed="false" aria-label="${i} 行目のビット ${7 - j}"><rect class="cpu-hit" x="${f1(xs[j] - 10.5)}" y="${f1(my - 13)}" width="21" height="26" rx="3"/>${niche(xs[j], my, 20, 24, CTL)}${cell(xs[j], my, 20, 24, 'cpu-t-rom')}</g>`;
+    s += `<text class="cp-rcn" data-rc="${i}" x="${f1(tx)}" y="${f1(my + 4.5)}" font-size="13"></text><text class="cp-rcc" data-rcc="${i}" x="${f1(v ? tx : x + w - DX - 10)}" y="${f1(my + 4.5)}" text-anchor="${v ? 'start' : 'end'}" font-size="13"></text></g>`;
   }
-  return `<g class="cp-blk" data-blk="${key}"><rect class="cp-bx" x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/>${T(x + 9, y + 20, title, 'cp-bt')}${s}</g>`;
+  return `${s}</g>`;
+}
+
+/** 表示だけのビットの棚 */
+const shelf = (xs: readonly number[], y: number, w: number, h: number, m: Mat, b: string, cls: string): string =>
+  xs.map((c, i) => `${niche(c, y, w, h, m)}<g data-b="${b}" data-i="${i}">${cell(c, y, w, h, cls)}</g>`).join('');
+
+/** 箱 1 つ（題・中身）。v は縦の図、id は電球のにじみの塗り */
+function blkSvg(key: string, r: Rect, v: boolean, id: string): string {
+  const [x, y, , h] = r,
+    /* 正面の幅・中央・上 */
+    w = r[2] - DX,
+    mx = x + w / 2,
+    f = y + DY,
+    title = (t: string): string => T(x + 10, f + 22, t, 'cp-bt'),
+    xs4 = (pitch: number): number[] => range(4).map((i) => mx + lane(i, 4, pitch));
+  let s = '';
+  if (key === 'rom') s = romSvg(r, v);
+  else if (key === 'A' || key === 'B' || key === 'pc') {
+    const m = key === 'pc' ? CTL : CAL;
+    s =
+      house(r, m) +
+      title(key === 'pc' ? 'PC' : v ? `レジスタ ${key}` : key) +
+      num(x + w - 40, f + 8, key) +
+      shelf(xs4(26), v ? f + 62 : f + 74, 23, v ? 34 : 40, m, key, 'cpu-t-reg');
+  } else if (key === 'in') {
+    const [cw, ch] = v ? [28, 50] : [34, 72],
+      cy = v ? f + 70 : f + 106,
+      xs = xs4(v ? 32 : 39);
+    s =
+      house(r, IO) +
+      title('入力') +
+      num(x + w - 42, f + 8, 'in') +
+      /* 押せる棚には明るい縁を付ける。フォーカスの線が隣の縁に隠れないよう、縁と棚を先に全部描く */
+      xs
+        .map((c) => R(c - cw / 2 - 2.5, cy - ch / 2 - 2.5, cw + 5, ch + 5, '#a5c9ae', 2) + niche(c, cy, cw, ch, IO))
+        .join('') +
+      xs
+        .map((c, i) => inSw(i, [c - cw / 2 - 2, cy - ch / 2 - 2, cw + 4, ch + 4], cell(c, cy, cw, ch, 'cpu-t-in')))
+        .join('');
+  } else if (key === 'out') {
+    s =
+      house(r, IO) +
+      title('出力') +
+      num(x + w - 42, f + 8, 'out') +
+      xs4(v ? 34 : 46)
+        .map((c, i) => bulb(c, v ? f + 58 : f + 106, v ? 13 : 18, id, ` data-b="out" data-i="${i}"`))
+        .join('');
+  } else if (key === 'alu') {
+    const cx = v ? x + 88 : mx,
+      cy = v ? f + 40 : f + 60;
+    s =
+      house(r, CAL) +
+      title('ALU') +
+      `<g transform="translate(${cx} ${cy})">${box(-7, -20, 14, 42, 4, 4, CREAM)}${box(-22, -6, 44, 14, 4, 4, CREAM)}${R(-7, -20, 14, 42, CREAM[0])}</g>` +
+      T(v ? x + 30 : cx, v ? f + 62 : y + h - 10, 'A+B', 'cp-sub', 'middle');
+  } else if (key === 'c') {
+    const lamp = (cx: number, cy: number, rr: number): string => bulb(cx, cy, rr, id, ' data-b="c" data-i="0"');
+    s =
+      house(r, CAL) +
+      (v
+        ? T(x + 38, f + 26, 'C 桁上げ', 'cp-bt cpu-bts') + lamp(x + 22, f + 20, 10) + num(x + w - 30, f + 11, 'c', 26)
+        : T(mx, f + 21, '桁上げ', 'cp-bt cpu-bts', 'middle') +
+          T(x + 10, f + 94, 'C', 'cp-bt') +
+          lamp(mx, f + 50, 13) +
+          num(x + w - 32, f + 79, 'c', 28));
+  } else if (key === 'ir') {
+    const xs = v ? bitX(x + 14, 15.4, 4) : bitX(x + 20, 23, 6),
+      [cx, cy, cw] = v ? [x + 8, f + 32, w - 16] : [x + 52, f + 10, w - 62];
+    /* 名前と札は 2 段に分ける（「条件ジャンプ」と札を 1 段に並べると重なる） */
+    s =
+      house(r, CTL) +
+      title('命令') +
+      box(cx, cy + 3, cw - 3, 50, 3, 3, CREAM) +
+      T(cx + 9, cy + 21, '', 'cp-irn', 'start', ' data-v="opn"') +
+      T(cx + 9, cy + 43, '', 'cp-irc', 'start', ' data-v="opc"') +
+      groups(xs, v ? f + 108 : f + 98) +
+      shelf(xs, f + 134, v ? 14 : 21, v ? 20 : 30, CTL, 'ir', 'cpu-t-ir');
+  }
+  return `<g class="cp-blk" data-blk="${key}">${s}</g>`;
 }
 
 /** 図の SVG（ビルド時に出す。値は空のまま） */
 export function figSvg(kind: Kind): string {
-  const L: Layout = structuredClone(LAYOUTS[kind]);
-  let blocks = '';
-  for (const [k, r] of Object.entries(L.blk)) blocks += blkSvg(k, r, L);
-  const b = L.bus;
-  const busD = b.d === 'h' ? `M${b.a} ${b.at}H${b.b}` : `M${b.at} ${b.a}V${b.b}`;
-  let w = `<path class="cp-bus" d="${busD}"/><path class="cp-busl" d="${busD}"/>`;
-  w += T(
-    b.d === 'h' ? b.b - 4 : b.at,
-    b.d === 'h' ? b.at - 10 : b.b + 20,
-    'バス',
-    'cp-busn',
-    b.d === 'h' ? 'end' : 'middle',
-  );
-  for (const [k, src] of STUBS) {
-    const p = stubPts(L, k, src);
-    w += `<path class="cp-wr" data-k="${k}" d="${ptsD(trim(p))}"/>${head(p, 'cp-wr', k)}`;
+  const L = LAYOUTS[kind],
+    [x0, y0, vw, vh] = L.vb,
+    b = L.bus,
+    h = b.d === 'h',
+    /* 隠れた図の defs は使えないので、塗りの id を横と縦の図で分ける */
+    id = `cpu-halo-${kind}`,
+    busD = h ? `M${b.a} ${b.at}H${b.b}` : `M${b.at} ${b.a}V${b.b}`,
+    stubs = STUBS.map(([k, src]) => ({ k, src, p: stubPts(L, k, src) })),
+    wires = Object.entries(L.wire).map(([k, p]) => ({ k, p })),
+    all = [...stubs, ...wires],
+    thin = all.map(({ p }) => line(p)).join('');
+  let s = `<defs>${halo(id)}</defs><rect class="cpu-desk-side" y="8" width="${vw}" height="${vh - 8}" rx="9"/><rect class="cpu-desk" width="${vw}" height="${vh - 8}" rx="9"/>`;
+  s += Object.values(L.blk).map(shade).join('');
+  /* 溝: 手前の縁の明るい線の上に、暗い底を重ねる */
+  s += `<path class="cpu-lip" transform="translate(0 2)" d="${thin}"/><path class="cpu-lip cpu-gb" transform="translate(0 2.4)" d="${busD}"/><path class="cpu-groove" d="${thin}"/><path class="cpu-groove cpu-gb" d="${busD}"/>`;
+  s += '<path class="cp-wr cp-busl" d=""/>';
+  s += all.map(({ k, p }) => `<path class="cp-wr${isFetch(k)}" data-k="${k}" d="${line(p)}"/>`).join('');
+  /* バスへの線の矢じり: 出どころはバスの手前、行き先は箱の手前に置く */
+  for (const { k, src, p } of stubs) {
+    const [o, q] = p,
+      dx = Math.sign(q[0] - o[0]),
+      dy = Math.sign(q[1] - o[1]);
+    s += head(
+      q[0] - dx * (src ? (h ? 0 : 17) : 10),
+      q[1] - dy * (src ? (h ? 19 : 0) : 11),
+      (Math.atan2(dy, dx) * 180) / Math.PI,
+      k,
+      h ? 1 : 0.8,
+    );
   }
-  for (const [k, p] of Object.entries(L.wire)) {
-    const cls = k === 'fetch' || k === 'ir' ? 'cp-wr cp-fw' : 'cp-wr';
-    w += `<path class="${cls}" data-k="${k}" d="${ptsD(trim(p))}"/>${head(p, cls, k)}`;
+  for (const { k, p } of wires) {
+    const q = p[p.length - 1],
+      o = p[p.length - 2],
+      a = Math.atan2(q[1] - o[1], q[0] - o[0]);
+    s += head(q[0] - Math.cos(a) * 9, q[1] - Math.sin(a) * 9, (a * 180) / Math.PI, k, 0.75);
   }
+  s += h ? T(b.b, b.at - 16, 'バス', 'cp-busn', 'end') : T(b.at, b.b + 24, 'バス', 'cp-busn', 'middle');
+  for (const [k, r] of Object.entries(L.blk)) s += blkSvg(k, r, !h, id);
   /* PC の +1（横の図だけ） */
-  let inc = '';
-  if (b.d === 'h') {
-    const [x, y, ww, h] = L.blk.pc;
-    inc = `<text class="cp-inc" x="${x + ww + 8}" y="${y + h / 2 + 5}">+1</text>`;
-  }
-  const tag =
-    '<g class="cp-tag" visibility="hidden"><rect x="-34" y="-14" width="68" height="28" rx="14"/><text class="cp-tgb" x="-6" y="5.5" text-anchor="middle">0000</text><text class="cp-tgd" x="25" y="5" text-anchor="middle">0</text></g>';
-  const [x0, y0, vw, vh] = L.vb;
-  return `<svg class="cp-dp cp-${kind}" data-kind="${kind}" viewBox="${x0} ${y0} ${vw} ${vh}" role="group" aria-label="CPU の値の流れ">${w}${blocks}${inc}${tag}</svg>`;
+  if (h) s += T(L.blk.pc[0] + 58, L.blk.pc[1] + DY + 22, '+1', 'cp-inc', 'middle');
+  s += `<g class="cp-tag" visibility="hidden"><g transform="translate(0 -8)">${tray('0')}</g></g>`;
+  return `<svg class="cp-dp cp-${kind}" data-kind="${kind}" viewBox="${x0} ${y0} ${vw} ${vh}" role="group" aria-label="CPU の値の流れ">${s}</svg>`;
 }
 
 /** 図に出す値 */
@@ -332,7 +223,7 @@ export interface FigVals {
   row: number;
   /** 書き換えた行と、書き換えた時刻（perfNow） */
   edited: ReadonlyMap<number, number>;
-  /** 押して選んだ行（狭い図だけ黒の枠。下の大きなスイッチで書く行） */
+  /** 押して選んだ行（狭い図だけ白い線で囲む。下の大きなスイッチで書く行） */
   sel: number;
 }
 /** 光る所: 命令の読み出し・値の出どころと行き先・札の進み（0〜1、null は出さない）・運ぶ値・ALU・PC の +1 */
@@ -357,9 +248,7 @@ const FLASH_MS = 1400;
 /** ビルド時に出した図を動かせるようにする */
 export function bindFig(svg: SVGSVGElement): Fig {
   const kind = svg.dataset.kind as Kind;
-  const L: Layout = structuredClone(LAYOUTS[kind]);
-  /* 命令のブロックが数の線の出どころを決める（figSvg と同じ計算） */
-  blkSvg('ir', L.blk.ir, L);
+  const L = LAYOUTS[kind];
   const q = <E extends Element>(s: string) => [...svg.querySelectorAll<E>(s)];
   const el = {
     bits: q<SVGElement>('[data-b]'),
@@ -368,13 +257,12 @@ export function bindFig(svg: SVGSVGElement): Fig {
     wires: q<SVGElement>('[data-k]'),
     rows: q<SVGRectElement>('.cp-row'),
     rbx: q<SVGGElement>('.cp-rbx'),
-    rbv: q<SVGTextElement>('.cp-rbv'),
     rcn: q<SVGTextElement>('[data-rc]'),
     rcc: q<SVGTextElement>('[data-rcc]'),
     edm: q<SVGCircleElement>('.cp-edm'),
     sw: q<SVGGElement>('.cp-sw'),
     tag: svg.querySelector('.cp-tag') as SVGGElement,
-    tgb: svg.querySelector('.cp-tgb') as SVGTextElement,
+    tbs: q<SVGGElement>('.cpu-tb'),
     tgd: svg.querySelector('.cp-tgd') as SVGTextElement,
     busl: svg.querySelector('.cp-busl') as SVGPathElement,
   };
@@ -419,7 +307,6 @@ export function bindFig(svg: SVGSVGElement): Fig {
       const on = (v.inp >> (3 - i)) & 1;
       g.classList.toggle('on', !!on);
       g.setAttribute('aria-checked', String(!!on));
-      setText($('.cp-swv', g), String(on));
     });
     const now = perfNow();
     el.rows.forEach((r, i) => {
@@ -434,7 +321,6 @@ export function bindFig(svg: SVGSVGElement): Fig {
       const on = (v.rom[k >> 3] >> (7 - (k & 7))) & 1;
       g.classList.toggle('on', !!on);
       g.setAttribute('aria-pressed', String(!!on));
-      setText(el.rbv[k], String(on));
     });
     el.rcn.forEach((t, i) => {
       const di = dec(v.rom[i]);
@@ -462,8 +348,9 @@ export function bindFig(svg: SVGSVGElement): Fig {
     /* バスの光る区間と札 */
     if (lit.src && lit.dst && lit.tag != null) {
       const p = path(lit.src, lit.dst),
-        b0 = busPos(L, SRC_STUB[lit.src] ?? ''),
-        b1 = busPos(L, DST_STUB[lit.dst] ?? '');
+        k = L.bus.d === 'h' ? 0 : 1,
+        b0 = p[1][k],
+        b1 = p[2][k];
       const f = Math.min(1, lit.tag),
         e = b0 + (b1 - b0) * Math.min(1, Math.max(0, (f - 0.15) / 0.7));
       el.busl.setAttribute('d', L.bus.d === 'h' ? `M${b0} ${L.bus.at}H${f1(e)}` : `M${L.bus.at} ${b0}V${f1(e)}`);
@@ -471,7 +358,9 @@ export function bindFig(svg: SVGSVGElement): Fig {
       const [tx, ty] = along(p, f);
       el.tag.setAttribute('transform', `translate(${f1(tx)} ${f1(ty)})`);
       el.tag.setAttribute('visibility', f < 1 ? 'visible' : 'hidden');
-      setText(el.tgb, b4(lit.val ?? 0));
+      el.tbs.forEach((t, i) => {
+        t.classList.toggle('on', !!(((lit.val ?? 0) >> (3 - i)) & 1));
+      });
       setText(el.tgd, String(lit.val ?? 0));
     } else {
       el.busl.classList.remove('on');

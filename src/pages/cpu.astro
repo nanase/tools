@@ -8,7 +8,7 @@ import ParamRow from '@components/ParamRow.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/cpu/style.css';
 import { figSvg } from '../tools/cpu/fig';
-import { HOW, OP_CARDS } from '../tools/cpu/how';
+import { bitSvg, HOW, OP_CARDS } from '../tools/cpu/how';
 import { DEF_PROG, PROGS } from '../tools/cpu/model';
 import { VOL } from '../tools/cpu/params';
 import Theory from '../tools/cpu/Theory.astro';
@@ -77,7 +77,7 @@ const SPEEDS = [
         {OP_CARDS.map((o) => (
           <li class="cp-opc">
             <span class="cp-obs" aria-hidden="true">
-              {o.bits.map((b) => <i class:list={['cp-ob', { on: b }]}>{b}</i>)}
+              {o.bits.map((b) => <Fragment set:html={bitSvg(!!b)} />)}
               <i class:list={['cp-ob', 'r', { na: !o.r }]}>{o.r ? 'A・B' : '–'}</i>
               <i class:list={['cp-ob', 'n', { na: !o.n }]}>{o.n ? '数' : '–'}</i>
             </span>
