@@ -24,33 +24,12 @@
 .eg-rig{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
 .eg-dev{cursor:pointer}
 .eg-dev:focus-visible{outline:none}
-.eg-dev:focus-visible .eg-pd,.eg-dev:focus-visible .eg-amp,.eg-dev:focus-visible .eg-body{stroke:var(--focus);stroke-width:3}
 .eg-hit{fill:transparent}
-.eg-body,.eg-pd,.eg-amp{fill:var(--surface);stroke:var(--ink-3);stroke-width:1.5}
-.eg-neck,.eg-head{fill:var(--inset);stroke:var(--ink-3);stroke-width:1.5}
-.eg-str{fill:none;stroke:var(--ink-3);stroke-width:.8}
-.eg-br{fill:var(--ink-3)}
-.eg-puR{fill:var(--inset);stroke:var(--ink-3);stroke-width:1.5}
-.eg-puR.on{fill:color-mix(in srgb,var(--ch2) 35%,var(--surface));stroke:var(--ch2)}
-.eg-kb{fill:var(--inset);stroke:var(--ink-3);stroke-width:1.5}
-.eg-kp{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
-.eg-led{fill:var(--led-off)}
-.eg-led.on{fill:var(--accent);filter:drop-shadow(0 0 4px var(--accent))}
-.eg-fs{fill:var(--inset);stroke:var(--ink-3);stroke-width:1.5}
+.eg-fsw{cursor:pointer}
 .eg-fsh{fill:transparent}
-[data-fs]:hover .eg-fs{stroke:var(--ink)}
 .eg-dl{font:700 14px/1 var(--sans);fill:var(--ink-2);text-anchor:middle}
 .eg-dls{font-size:11px;font-weight:500;fill:var(--ink-3)}
 .eg-sec{font:500 12px/1 var(--sans);fill:var(--ink-3)}
-.eg-spk{fill:var(--inset);stroke:var(--ink-3);stroke-width:1.5}
-.eg-spkc{fill:var(--surface);stroke:var(--ink-3)}
-.eg-mic{fill:var(--ink-2);stroke:none}
-.eg-out{fill:none;stroke:var(--ink-3);stroke-width:1.5;stroke-linejoin:round}
-.eg-sel .eg-out{stroke:var(--ch1);stroke-width:2.5}
-.eg-cab{fill:none;stroke:var(--ink-3);stroke-width:2}
-.eg-ahf{fill:var(--ink-3)}
-.eg-dev:hover .eg-pd,.eg-dev:hover .eg-amp,.eg-dev:hover .eg-body{stroke:var(--ink)}
-.eg-sel .eg-pd,.eg-sel .eg-amp,.eg-sel .eg-body{stroke:var(--ch1);stroke-width:3}
 .eg-sel .eg-dl{fill:var(--ch1)}
 .eg-earb circle{fill:var(--ch1)}
 .eg-earb path{fill:none;stroke:var(--screen);stroke-width:1.6;stroke-linejoin:round}
@@ -95,12 +74,10 @@
   .eg-st>span:empty{display:none}
 }
 
-/* ペダルの種類の色（筐体の上の帯・一覧の帯・足す窓の印） */
+/* ペダルの種類の色（筐体・一覧・足す窓の印） */
 .g-dyn{--pc:#3fa36b}.g-flt{--pc:#c08a2b}.g-drv{--pc:#d0582f}.g-mod{--pc:#4a84d8}.g-amb{--pc:#8a63c8}.g-fix{--pc:var(--line-2)}
-.eg-stripe{fill:var(--pc)}
 .eg-dl-s{font-size:11.5px}
-.eg-byp .eg-pd,.eg-byp .eg-pdp{opacity:.55}
-.eg-byt{font:700 11px/1 var(--sans);fill:var(--ink-3);text-anchor:middle}
+.eg-byt{font:700 11px/1 var(--sans);fill:#fff;text-anchor:middle}
 /* 足す所（＋）・ドラッグ */
 .eg-plus{cursor:pointer}
 .eg-plus circle{fill:var(--surface);stroke:var(--ink-3);stroke-width:1.5;stroke-dasharray:3 2}
@@ -159,7 +136,6 @@
 .eg-l1{stroke:var(--ch1)}.eg-l2{stroke:var(--ch2)}.eg-l0{stroke:var(--grid-2)}
 .eg-mini .eg-lt{stroke:var(--screen-ink);stroke-width:1;stroke-dasharray:3 3}
 .eg-mini .eg-thin{stroke-width:1.2}
-.eg-fp{fill:var(--screen-ink);opacity:.3}
 .eg-mt{font:700 10px/1 var(--mono);fill:var(--screen-ink);text-anchor:middle}
 .eg-mini .eg-c2{fill:var(--ch2)}
 
@@ -185,29 +161,44 @@
 @keyframes eg-k-sw{from{transform:scaleY(-1)}}
 @keyframes eg-k-draw{from{stroke-dashoffset:1px}}
 
-/* 機材の図の細部 */
-.eg-guard{fill:color-mix(in srgb,var(--ink-3) 18%,var(--surface));stroke:var(--ink-3);stroke-width:1}
-.eg-fret{fill:none;stroke:var(--ink-3);stroke-width:1}
-.eg-inlay,.eg-pole{fill:var(--ink-3)}
-.eg-peg{fill:var(--surface);stroke:var(--ink-3);stroke-width:1.2}
-.eg-sad{fill:var(--ink-2)}
-.eg-sw{stroke:var(--ink-2);stroke-width:2.5;stroke-linecap:round}
-.eg-jack{fill:var(--inset);stroke:var(--ink-3);stroke-width:1.5}
-.eg-jk{fill:var(--ink-3)}
-.eg-pdp{fill:var(--inset);stroke:none}
-.eg-nut{fill:var(--surface);stroke:var(--ink-3);stroke-width:1.5}
-.eg-fsw{cursor:pointer}
-.eg-fsw:hover .eg-nut,.eg-fsw:hover .eg-fs{stroke:var(--ink)}
-.eg-tread{fill:var(--inset);stroke:var(--ink-3);stroke-width:1.2}
-.eg-grip{stroke:var(--ink-3);stroke-width:1.5;stroke-linecap:round}
-.eg-handle{fill:none;stroke:var(--ink-3);stroke-width:3;stroke-linejoin:round}
-.eg-panel{fill:var(--inset);stroke:none}
-.eg-grill{fill:url(#eg-grill);stroke:var(--ink-3);stroke-width:1}
-.eg-gl{stroke:var(--line-2);stroke-width:1}
-.eg-grill~.eg-spk{fill:none;stroke-dasharray:3 3}
-.eg-stand{stroke:var(--ink-2);stroke-width:2}
-.eg-mic{fill:var(--ink-2)}
-.eg-mich{fill:var(--ink-3);stroke:var(--ink-2)}
-
 /* MIDI の枠の選択（ほかの楽器のページと同じ見た目） */
 .prow.pick{grid-template-columns:var(--sw) auto minmax(0,1fr);grid-template-areas:"sym name val"}
+
+/* 機材の図の塗り: 素材の色は図の中に置き、床・文字・状態の線だけを配色で変える */
+.eg-rigw{--eg-fl:#e3dfd6;--eg-cab:#4d5258;--eg-cabh:#a7adb2;--eg-ahc:#fff8e6}
+@media (--dark){.eg-rigw{--eg-fl:#24272a;--eg-cab:#70777d;--eg-cabh:#b4babd}}
+.eg-floor{fill:var(--eg-fl)}
+.eg-sh{fill:#000;opacity:.3;transform:translate(4px,7px)}
+.eg-gsh{fill:#000;opacity:.3}
+.eg-pc{fill:var(--pc)}
+.eg-hl{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;opacity:.4}
+.eg-ic{fill:none;stroke:#fff7e4;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.eg-off{fill:none}
+.eg-byp .eg-off{fill:#454a4f;opacity:.62}
+.eg-ol{fill:none;stroke:none;stroke-width:3}
+.eg-dev:hover .eg-ol{stroke:var(--ink);stroke-width:1.6}
+.eg-dev.eg-sel .eg-ol{stroke:#ffc62e;stroke-width:4;filter:drop-shadow(0 0 1.2px #000) drop-shadow(0 0 1.2px #000)}
+.eg-dev:focus-visible .eg-ol{stroke:var(--focus);stroke-width:3.5}
+.eg-fsw:hover .eg-nut{stroke:#fff;stroke-width:1.5}
+.eg-led{fill:#4a2620}
+.eg-led.on{fill:#ff5630;filter:drop-shadow(0 0 3px #ff6a3c)}
+.eg-pu{fill:#26282b}
+.eg-pu.on{fill:#2f9fb8}
+.eg-dev .eg-pt{fill:#33291c}
+.eg-dev .eg-nt{fill:#f3e7cf}
+.eg-dev.eg-sel .eg-pt{fill:#8a2f10}
+.eg-dev.eg-sel .eg-nt{fill:#ffd257}
+.eg-byp .eg-kn{opacity:.5}
+.eg-cbl-s{fill:none;stroke:#000;stroke-width:6;opacity:.25;transform:translate(2px,4px)}
+.eg-cbl{fill:none;stroke:var(--eg-cab);stroke-width:6}
+.eg-cbl-h{fill:none;stroke:var(--eg-cabh);stroke-width:1.4;transform:translate(-.6px,-1.2px)}
+.eg-arh{fill:var(--eg-ahc);stroke:#22262a;stroke-width:1.4;stroke-linejoin:round}
+
+/* しくみの 01・02 の絵（how-art.ts）。塗りと線の色は絵の側に書き、線の太さの既定をなくす */
+.eg-art path{stroke-width:0}
+.eg-art .eg-l1{stroke-width:2.2}
+.eg-art .eg-l2{stroke-width:1.4}
+.eg-art .eg-l0{stroke-width:1}
+/* ピックは、引き上げる弦の頂点と一緒に動く */
+.eg-k-pk{--how-k:eg-k-pk;--how-e:linear(0,1 30%,1)}
+@keyframes eg-k-pk{from{transform:translateY(22px)}}

@@ -24,22 +24,10 @@ import { defaults, FIXED, KINDS, type Kind } from './pedals';
 import { phraseOf, presetOf, presetRack } from './phrases';
 import type { Msg, Snap } from './proc';
 import { cloneRack, DEFAULT_RACK, MAX_PEDALS, type Pedal, type Rack, type StageId, stagesOf } from './rig';
+import { rigSvg } from './rig-art';
+import { anchorOf, dropSlot, type Layout, layout, type Sec } from './rig-geo';
 import { TUNING } from './strings';
-import {
-  anchorOf,
-  drawChar,
-  drawFret,
-  drawSpec,
-  drawWave,
-  dropSlot,
-  type Flash,
-  fretHit,
-  type Layout,
-  layout,
-  readColors,
-  rigSvg,
-  type Sec,
-} from './view';
+import { drawChar, drawFret, drawSpec, drawWave, type Flash, fretHit, readColors } from './view';
 
 initToolPage();
 
