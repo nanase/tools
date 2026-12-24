@@ -529,14 +529,19 @@ function groupLook(key: string): Look | null {
     h = room * 0.74;
   /* 年を動かすと星が外へ広がるので、まわりに余白を残す。図法のゆがみがあるので、星の並びの中央と大きさを繰り返して合わせる */
   let o: Look = { ra, dec, fov: 60 };
-  for (let k = 0; k < 8; k++) {
+  for (let k = 0; k < 40; k++) {
     const q = project(o, W, H),
       ps = vs.map((v) => q.P(v)).filter((p) => p !== null),
       xs = ps.map((p) => p[0]),
       ys = ps.map((p) => p[1]),
       [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-    o = panned(o, (W - x0 - x1) / 2, (top + bot - y0 - y1) / 2, q.S);
-    o.fov = Math.max(14, Math.min(FOV_HOME, o.fov * Math.max((x1 - x0) / w, (y1 - y0) / h)));
+    /* 1 回に 3 割ずつ近づける。一度に合わせると、天の極の近くで行き過ぎて収まらない */
+    const [nra, ndec] = raDecOf(q.U(W / 2 + (x0 + x1 - W) * 0.15, H / 2 + (y0 + y1 - top - bot) * 0.15));
+    o = {
+      ra: nra,
+      dec: Math.max(-89.5, Math.min(89.5, ndec)),
+      fov: Math.max(14, Math.min(FOV_HOME, o.fov * Math.sqrt(Math.max((x1 - x0) / w, (y1 - y0) / h)))),
+    };
   }
   return o;
 }
@@ -659,7 +664,7 @@ function showOpts(on: boolean): void {
   optBox.hidden = !on;
   optBtn.setAttribute('aria-expanded', String(on));
 }
-optBtn.addEventListener('click', () => showOpts(optBox.hidden));
+optBtn.addEventListener('click', () => showOpts(!!optBox.hidden));
 document.addEventListener('pointerdown', (e) => {
   if (!optBox.hidden && !(e.target as Element).closest('.pm-tr')) showOpts(false);
 });
