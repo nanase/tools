@@ -1,0 +1,68 @@
+---
+import Busy from '@components/Busy.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/analog-tv/style.css';
+import { STEPS } from '../tools/analog-tv/how';
+import { AIR, CASES, KNOBS, RATE_TEXT, SPEEDS } from '../tools/analog-tv/params';
+import { FIRST, PICS } from '../tools/analog-tv/pictures';
+import Theory from '../tools/analog-tv/Theory.astro';
+---
+<ToolLayout id="analog-tv" toast note="信号の時間と強さは NTSC の規格（ITU-R BT.470）に合わせています。受像機の回路は一般的なしくみを簡略化したもので、画面の赤・緑・青の蛍光体の並びは省いています。">
+  <Fragment slot="desc">電波から取り出した映像信号には、明るさ・色・同期信号がまとめて入っています。受像機はこれらを分け、走査線を上から順に並べて映像にします。画面を上下にドラッグすると、その位置の走査線の信号を確認できます。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="画面と走査線 1 本の信号" fixed>
+      <div class="tv-fig">
+        <div class="tv-stage" id="tv-stage">
+          <canvas id="tv-gl" role="img" aria-label="テレビの画面と電子ビームの周辺の拡大"></canvas>
+          <canvas id="tv-ov" role="img" aria-label="走査線 1 本の信号と、そこから取り出した同期信号・明るさ・色"></canvas>
+          <div class="tv-hit" id="tv-hit" tabindex="0" role="slider" aria-label="見る走査線" aria-orientation="vertical" aria-valuemin="1" aria-valuemax="462" aria-valuenow="300"></div>
+          <div class="tv-top">
+            <PickMenu id="tv-case" label="もしも" items={CASES} value="good" />
+            <p class="tv-say" id="tv-say" role="status"></p>
+          </div>
+          <Busy id="tv-busy" text="読み込み中…" />
+          <p class="tv-msg" id="tv-msg" role="status" hidden></p>
+        </div>
+        <div class="tv-knob" role="group" aria-labelledby="tv-knob-h">
+          <h3 id="tv-knob-h">受像機のつまみ</h3>
+          <div class="ptab">{KNOBS.map((d) => <ParamRow d={d} />)}</div>
+        </div>
+      </div>
+      <div class="tv-bar">
+        <LedToggle id="tv-run" label="再生" on />
+        <Seg id="tv-speed" label="走査の速さ" choices={SPEEDS} value="line" />
+        <span class="tv-rate" id="tv-rate">{RATE_TEXT.line}</span>
+        <div class="tv-pic">
+          <span>映像</span>
+          <PickMenu id="tv-pic" label="映す映像" text={PICS.find((p) => p.v === FIRST)?.name} items={PICS} value={FIRST} />
+        </div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-air" title="電波の状態" class="tv-air">
+      <div class="ptab">{AIR.map((d) => <ParamRow d={d} />)}</div>
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ" class="tv-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/analog-tv/client';
+    </script>
+  </Fragment>
+</ToolLayout>

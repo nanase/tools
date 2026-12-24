@@ -1,0 +1,79 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: '走査線の数、走査の速さ、同期信号の長さ、電波の強さの割り当て、色信号の式と帯域',
+    src: 'ITU-R, “Conventional Television Systems,” Recommendation BT.470-6, 1998',
+    url: 'https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.470-6-199811-S!!PDF-E.pdf',
+  },
+  {
+    for: '走査線の中の位置（同期信号の前の区間、カラーバーストの始まりと長さ）、副搬送波と水平の周波数の比',
+    src: 'SMPTE, “Composite Analog Video Signal — NTSC for Studio Applications,” SMPTE 170M-2004',
+    url: 'https://pub.smpte.org/pub/st170/st0170-2004_stable2010.pdf',
+  },
+  {
+    for: '日本のアナログ放送が終わった時期',
+    src: '総務省「地上デジタルテレビ放送のご案内」（2026 年 12 月 24 日に確認）',
+    url: 'https://www.soumu.go.jp/main_sosiki/joho_tsusin/dtv/',
+  },
+];
+---
+<h3>走査</h3>
+<p>ブラウン管は電子ビームで画面の蛍光体を光らせます。ビームは左から右へ走査線を引き、右端に着くとすばやく左へ戻って次の行へ移ります。日本や米国で使われた NTSC 方式では 1 枚の映像を 525 本の走査線で送り、このうち映像が入るのは約 480 本です<Cite n={1} />。</p>
+<p>525 本は一度に送らず、1 本おきに 2 回に分けます。これを飛び越し走査と呼び、1 回分をフィールド、2 回分をフレームと呼びます。フィールドは 1 秒に約 60 回、フレームは約 30 回です。動く物は 1 回目と 2 回目の間にも進むので、2 つを重ねて見ると縁が互い違いにずれます。</p>
+<p>走査の速さは色の副搬送波の周波数 <math><msub><mi>f</mi><mtext>sc</mtext></msub></math> から決まります<Cite n={[1, 2]} />。<math><msub><mi>f</mi><mi>H</mi></msub></math> は 1 秒に引く走査線の数、<math><msub><mi>f</mi><mi>V</mi></msub></math> は 1 秒のフィールドの数です。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>f</mi><mtext>sc</mtext></msub><mo>=</mo><mn>3.579545</mn><mspace width=".2em"/><mtext>MHz</mtext></mrow></math>
+  <math display="block"><mrow><msub><mi>f</mi><mi>H</mi></msub><mo>=</mo><mfrac><mn>2</mn><mn>455</mn></mfrac><msub><mi>f</mi><mtext>sc</mtext></msub><mo>≈</mo><mn>15734</mn><mspace width=".2em"/><mtext>Hz</mtext></mrow></math>
+  <math display="block"><mrow><msub><mi>f</mi><mi>V</mi></msub><mo>=</mo><mfrac><mn>2</mn><mn>525</mn></mfrac><msub><mi>f</mi><mi>H</mi></msub><mo>≈</mo><mn>59.94</mn><mspace width=".2em"/><mtext>Hz</mtext></mrow></math>
+</div>
+
+<h3>走査線 1 本の信号</h3>
+<p>走査線 1 本の時間は約 63.6 µs です。初めの 4.7 µs は同期信号で、黒よりも低い値にします。次に色の基準になる波（カラーバースト）を約 9 周期送り、そのあとに映像の明るさと色が続きます<Cite n={[1, 2]} />。</p>
+<p>受像機は、一定の値より低い部分を同期信号とみなして水平走査のタイミングを合わせます。1 画面の終わりには長い同期信号が送られます。受像機は低い値が続くことからこれを見分け、電子ビームを画面の上へ戻します。</p>
+<p>電波にするときは信号の上下を反転するので、同期信号で電波が最も強く、白で最も弱くなります。同期信号の強さを 100 % とすると、黒は約 75 %、白は約 12.5 % です<Cite n={1} />。受像機はこの強さの変化を取り出して元の信号に戻します。</p>
+
+<h3>明るさと色</h3>
+<p>明るさ <math><mi>Y</mi></math> は赤 <math><mi>R</mi></math>・緑 <math><mi>G</mi></math>・青 <math><mi>B</mi></math> の足し合わせです。色は、青と赤からそれぞれ明るさを引いた 2 つの差で表します<Cite n={1} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>Y</mi><mo>=</mo><mn>0.299</mn><mi>R</mi><mo>+</mo><mn>0.587</mn><mi>G</mi><mo>+</mo><mn>0.114</mn><mi>B</mi></mrow></math>
+  <math display="block"><mrow><mi>U</mi><mo>=</mo><mn>0.493</mn><mo stretchy="false">(</mo><mi>B</mi><mo>−</mo><mi>Y</mi><mo stretchy="false">)</mo><mo>,</mo><mspace width=".8em"/><mi>V</mi><mo>=</mo><mn>0.877</mn><mo stretchy="false">(</mo><mi>R</mi><mo>−</mo><mi>Y</mi><mo stretchy="false">)</mo></mrow></math>
+</div>
+<p>2 つの差は、副搬送波の <math><mi>sin</mi></math> と <math><mi>cos</mi></math> に分けて乗せ、明るさに足して 1 本の信号 <math><mi>S</mi></math> にします。<math><mi>t</mi></math> は時刻です。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>S</mi><mo>=</mo><mi>Y</mi><mo>+</mo><mi>U</mi><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><msub><mi>f</mi><mtext>sc</mtext></msub><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mi>V</mi><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><msub><mi>f</mi><mtext>sc</mtext></msub><mi>t</mi><mo stretchy="false">)</mo></mrow></math>
+</div>
+<p>足した波の大きさが色の濃さ、位相が色合いを表します。位相は基準と比べないと読み取れないため、走査線ごとにカラーバーストを送ります。「色合い」のつまみは、読み取る位相をずらします。</p>
+<p>副搬送波は走査線 1 本に 227.5 周期入るので、続けて引く走査線どうしで波が逆向きになります。このため白黒の受像機でも、副搬送波は目立たない細かい点の模様になります。一方、明るさの細かい模様が副搬送波に近い周波数になると、受像機は色と区別できません。「文字と線」の縦線に色が付くのはこのためです。</p>
+
+<h3>電波の弱さと雑音</h3>
+<p>受像機の内部では、回路の電子が熱で不規則に動くことで雑音が生じます。電波が弱いほど受像機は増幅を強めるので、雑音も一緒に大きくなります。電波がないと雑音だけを増幅し、砂嵐になります。</p>
+<p>同期信号やカラーバーストも雑音に埋もれます。カラーバーストを読み取れないとき、受像機は色を消して白黒の映像にします。</p>
+
+<h3>ゴースト</h3>
+<p>反射波は、直接届く電波より <math><mi>d</mi></math> だけ長い道のりを進みます。遅れ <math><mi>τ</mi></math> の間に光点は右へ進むので、右にずれた像が重なります。<math><mi>c</mi></math> は光の速さです。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>τ</mi><mo>=</mo><mfrac><mi>d</mi><mi>c</mi></mfrac></mrow></math>
+</div>
+<p>経路差が 750 m なら遅れは約 2.5 µs で、画面の幅の約 5 % だけずれます。</p>
+
+<h3>日本のアナログ放送の終わり</h3>
+<p>日本のアナログ放送は、2011 年 7 月に岩手・宮城・福島を除く 44 都道府県で終わりました。残る 3 県でも 2012 年 3 月末に終わり、デジタル放送に移りました<Cite n={3} />。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>信号は副搬送波の 4 倍の細かさ（1 本に 910 点）で計算する。映りの乱れは画像の加工ではなく、信号に雑音と反射波を足してから受像機の計算で映像に戻した結果である</li>
+  <li>電波の強さの 0 dB は、75 Ω の端子で 66 dBµV とする。受像機の雑音指数は 7 dB とする</li>
+  <li>反射波は 1 本だけとし、搬送波の位相のずれは 40° に固定する</li>
+  <li>色信号は前後の点との差で取り出す。隣の走査線と比べる方式（くし形フィルタ）は使わない</li>
+  <li>電波がないときの砂嵐は、まぶしくないように明るさの変化を抑える</li>
+  <li>蛍光体の光が残る時間は見やすさで決めた。遅くした表示では、前のフィールドを半分の明るさで残す</li>
+  <li>音声の電波と、残留側波帯の影響は省く</li>
+</ul>

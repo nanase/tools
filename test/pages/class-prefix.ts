@@ -8,6 +8,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'ac-adapter': 'ac',
   adpcm: 'adp',
   'am-radio': 'am',
+  'analog-tv': 'tv',
   antialias: 'aa',
   'b-tree': 'bt',
   bifurcation: 'bf',
