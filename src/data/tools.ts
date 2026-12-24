@@ -145,7 +145,7 @@ const LIST = [
     t: 'FM ラジオ',
     d: '音楽を FM で放送して地形やアンテナで変わる音を聴きます',
     ic: 'fr',
-    r: ['am-radio', 'jjy-decoder', 'spectrum', 'fm-synth'],
+    r: ['am-radio', 'jjy-decoder', 'record', 'fm-synth'],
     k: 'fm radio fmラジオ ラジオ 電波 受信 受信機 送信 送信塔 放送 放送局 fm放送 broadcast 変調 復調 検波 周波数変調 frequency modulation 周波数偏移 deviation アンテナ antenna 八木 八木アンテナ yagi ダイポール dipole ロッドアンテナ ステレオ stereo モノラル mono パイロット信号 pilot マルチパス multipath 反射 反射波 回折 山の陰 見通し 電波伝搬 propagation 電界強度 field strength erp 実効放射電力 混信 interference 弱肉強食 キャプチャ効果 capture effect しきい値 threshold 雑音 noise snr cnr sinad if 帯域幅 同調 tuning プリエンファシス ディエンファシス emphasis 等高線 飛行機 フラッター flutter スペクトル spectrum 音楽 オーディオ audio',
   },
   {
@@ -262,8 +262,17 @@ const LIST = [
     t: '波形と音色',
     d: '矩形波や三角波などの波形を選び同じ曲で音色を聴き比べます',
     ic: 'wf',
-    r: ['fm-synth', 'noise', 'sampling-theorem', 'oversampling'],
+    r: ['fm-synth', 'noise', 'sampling-theorem', 'record'],
     k: 'waveform 波形 音色 timbre 聴き比べ 矩形波 square wave 方形波 三角波 triangle wave のこぎり波 ノコギリ波 鋸歯状波 sawtooth saw パルス波 pulse wave デューティ比 duty 正弦波 サイン波 sine 台形波 trapezoid 階段波 階段状 staircase 倍音 harmonics overtone スペクトル spectrum チップチューン chiptune 8 ビット 8bit ファミコン ゲーム音楽 アナログシンセ シンセサイザー synth オシレータ oscillator vco トルコ行進曲 エンターテイナー オーディオ audio',
+  },
+  {
+    id: 'record',
+    c: '音響機器',
+    t: 'レコード',
+    d: '溝まで拡大して針が音を読むしくみを確かめます',
+    ic: 'lp',
+    r: ['pcm', 'waveform', 'fm-radio', 'electric-guitar'],
+    k: 'record vinyl lp レコード アナログ盤 レコード盤 レコードプレーヤー ターンテーブル turntable 蓄音機 phonograph gramophone 針 レコード針 スタイラス stylus カートリッジ cartridge mm型 mc型 トーンアーム tonearm 溝 音溝 groove マイクログルーヴ 45/45 ステレオ 逆相 カッティング cutting riaa イコライザ equalizer フォノ phono 丸針 楕円針 ラインコンタクト 内周歪み トレース歪み tracing distortion スクラッチノイズ 傷 ほこり 反り 偏心 ワウ wow 33回転 45回転 78回転 オーディオ audio',
   },
   {
     id: 'noise',

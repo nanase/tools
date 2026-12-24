@@ -1,6 +1,6 @@
 /**
  * 押したときだけ開く選択のメニュー（components/PickMenu.astro）。項目の 1 つを aria-checked で選ぶ。
- * 矢印・Home・End で移り、Esc か外を押すと閉じる。選んだ値の保存とボタンの文字は、ページが決める
+ * 矢印・Home・End で移り（hidden の項目は飛ばす）、Esc か外を押すと閉じる。選んだ値の保存とボタンの文字は、ページが決める
  */
 export interface PickItem<V extends string = string> {
   v: V;
@@ -56,7 +56,7 @@ export class PickMenu<V extends string = string> {
   }
 
   private key(e: KeyboardEvent): void {
-    const { items } = this,
+    const items = this.items.filter((b) => !b.hidden),
       i = items.indexOf(document.activeElement as HTMLButtonElement),
       go = (n: number): void => items[(n + items.length) % items.length].focus();
     if (!this.open) {
