@@ -335,8 +335,17 @@ const LIST = [
     t: 'ドップラー効果',
     d: 'すれ違う救急車やエンジンの音の変化を計算して鳴らします',
     ic: 'dp',
-    r: ['engine', 'vvvf', 'spatial-audio', 'reverb'],
+    r: ['engine', 'vvvf', 'spatial-audio', 'music-siren'],
     k: 'doppler effect ドップラー 救急車 サイレン siren 電車 警笛 horn エンジン engine すれ違い 音速 マッハ mach 衝撃波 マッハコーン マッハ円錐 mach cone ソニックブーム sonic boom 波面 空気の吸収 air absorption iso 9613 地面の反射 ground reflection 遅延線 delay line オーディオ audio',
+  },
+  {
+    id: 'music-siren',
+    c: '音響',
+    t: 'サイレン',
+    d: '回る筒の穴で空気を断続させて曲を鳴らします',
+    ic: 'sr',
+    r: ['doppler', 'music-box', 'thunder', 'vvvf'],
+    k: 'siren music siren ミュージックサイレン 時報 手回しサイレン hand crank 霧笛 foghorn fog horn 霧信号 ダイアフォン diaphone 回転 rotor ローター 固定子 stator 穴 hole ポート port チョッパー chopper 遠心 centrifugal 羽根 fan 圧縮空気 compressed air ラッパ horn ふた シャッター shutter damper 純正律 just intonation 倍音 harmonics 遠く 空気の吸収 air absorption iso 9613 町 屋上 埴生の宿 home sweet home 家路 ドヴォルザーク dvorak 蛍の光 auld lang syne オーディオ audio',
   },
   {
     id: 'reverb',
@@ -425,7 +434,7 @@ const LIST = [
     t: 'オルゴール',
     d: 'ピンを打って作った曲をオルゴールの機械で鳴らします',
     ic: 'mbx',
-    r: ['piano-action', 'pendulum-clock', 'piano', 'rhythm-machine'],
+    r: ['piano-action', 'pendulum-clock', 'piano', 'music-siren'],
     k: 'music box musical box オルゴル 自動演奏 mechanical music 円筒 シリンダ シリンダー cylinder ドラム drum ピン pin 櫛 櫛歯 comb 歯 振動弁 tooth teeth lamella 片持ち梁 cantilever はじく pluck 撥 ぜんまい ゼンマイ mainspring spring 巻きかぎ 調速機 ガバナ governor 羽根 fan fly ウォーム worm 歯車 gear ダンパー damper おもり 鉛 lead 共鳴箱 soundbox 倍音 モード合成 modal synthesis 作曲 編集 打ち込み MIDI ミディ smf 自分の曲 保存 音色 残響 reverb 主よ人の望みの喜びよ バッハ bach きらきら星 twinkle エリーゼのために für elise ベートーヴェン beethoven カノン canon パッヘルベル pachelbel 子守歌 lullaby ブラームス brahms オーディオ audio 音響モデル',
   },
   {

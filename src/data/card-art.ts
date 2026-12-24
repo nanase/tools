@@ -119,6 +119,7 @@ import * as so from '@lib/cards/arts/so';
 import * as sp from '@lib/cards/arts/sp';
 import * as spi from '@lib/cards/arts/spi';
 import * as sq from '@lib/cards/arts/sq';
+import * as sr from '@lib/cards/arts/sr';
 import * as ss from '@lib/cards/arts/ss';
 import * as st from '@lib/cards/arts/st';
 import * as sun from '@lib/cards/arts/sun';
@@ -273,6 +274,7 @@ const ARTS = {
   fl,
   cd,
   mbx,
+  sr,
   sk,
   wi,
 } satisfies Record<string, ArtModule>;
