@@ -44,6 +44,7 @@
     "data:piano-action-table": "bun scripts/piano-action-table.ts",
     "data:piano-scores": "bun scripts/piano-scores.ts",
     "data:proper-motion": "bun scripts/proper-motion.ts",
+    "data:recorder-breath": "bun scripts/recorder-breath.ts",
     "data:redirects": "bun scripts/redirects-csv.ts",
     "data:saturn-moons": "bun scripts/saturn-moons.ts",
     "data:saturn-rings": "bun scripts/saturn-rings.ts",

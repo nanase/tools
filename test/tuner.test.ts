@@ -6,6 +6,7 @@ import { setOf, stringPhys, tensionFor, tuningOf } from '../src/lib/acoustics/gu
 import { advance } from '../src/lib/audio-input/advance';
 import { noteHz } from '../src/lib/music/note';
 import { gaussEps12, lcgNr } from '../src/lib/num/rng';
+import { oscTrace } from '../src/lib/plot/osc-trace';
 import { mpm, nsdf, partial } from '../src/tools/tuner/mpm';
 import {
   centsOf,
@@ -20,7 +21,7 @@ import {
 } from '../src/tools/tuner/notes';
 import { deviations, JUST_M3, JUST_m3, TEMPERAMENTS } from '../src/tools/tuner/params';
 import { type Est, estimate, HighPass, mpmWin, OneEuro, Onset, refWin, Tracker } from '../src/tools/tuner/tracker';
-import { bandHz, meterTicks, needleX, oscTrace, Strobe, stripes, zoneSpan } from '../src/tools/tuner/view';
+import { bandHz, meterTicks, needleX, Strobe, stripes, zoneSpan } from '../src/tools/tuner/view';
 import { FS } from './helpers/audio';
 
 const rnd = lcgNr(1);
@@ -494,6 +495,13 @@ describe('入力の波形', () => {
         expect(p[0][0]).toBeLessThanOrEqual(0);
         expect(p[p.length - 1][0]).toBeGreaterThanOrEqual(100);
       }
+  });
+
+  it('横軸の長さと幅を変えられる', () => {
+    const p = pts(oscTrace(sine(1000, 0.2, 7), FS, 0.005, 200));
+    for (const [x, y] of p)
+      expect(Math.abs(y - (50 - 42 * Math.sin((2 * Math.PI * 1000 * 0.005 * x) / 200)))).toBeLessThan(1.2);
+    expect(p[p.length - 1][0]).toBeGreaterThanOrEqual(200);
   });
 
   it('小さい音は振れ幅いっぱいに拡大し、無音に近い雑音は拡大しきらない', () => {

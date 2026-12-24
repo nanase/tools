@@ -1,0 +1,133 @@
+/* 笛の図 */
+.rc-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 16px}
+.rc-now{display:flex;align-items:center;gap:14px;min-width:0}
+/* 音の波形の小さなオシロスコープ */
+.rc-osc{flex:none;display:block;width:116px;aspect-ratio:2;border:1px solid var(--line-2);border-radius:6px;background:var(--screen);box-shadow:inset 0 2px 4px var(--well),0 1px var(--key-hi)}
+.rc-osc path{fill:none;vector-effect:non-scaling-stroke}
+.rc-osg{stroke:var(--grid);stroke-width:1}
+.rc-ost{stroke:var(--ch1);stroke-width:1.5;stroke-linejoin:round}
+.rc-note{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;min-height:40px;margin:0}
+.rc-note b{font-size:30px;line-height:1.2;color:var(--ink);font-weight:700}
+.rc-note span{font:500 14px/1.4 var(--mono);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.rc-key{display:inline-flex;align-items:center;gap:7px;min-width:0;font:500 12px/1 var(--mono);color:var(--ink-2)}
+.rc-key span{min-width:12.5em;margin-right:7px;text-align:right}
+.rc-key i{width:92px;height:9px;border-radius:5px;background:linear-gradient(90deg,#2a80e6,#edebe0,#fa8529)}
+.rc-stage,.rc-mini{position:relative;overflow:hidden}
+.rc-stage{height:250px;margin:0 -4px 6px}
+.rc-mini{display:none;height:46px}
+:is(.rc-stage,.rc-mini) canvas{display:block;width:100%;height:100%}
+.rc-mark{position:absolute;border:1.5px dashed var(--ink);border-radius:4px;pointer-events:none}
+.rc-mark span{position:absolute;left:0;bottom:calc(100% + 3px);font:600 12px/1.2 var(--mono);color:var(--ink);white-space:nowrap}
+.rc-hole{position:absolute;transform:translate(-50%,-50%);height:60px;padding:0;border:0;border-radius:10px;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rc-hole:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.rc-hole span{position:absolute;left:50%;transform:translateX(-50%);min-width:22px;height:22px;padding:0 5px;border:1.5px solid var(--ink-2);border-radius:11px;background:var(--surface);font:600 12px/19px var(--mono);color:var(--ink);text-align:center;white-space:nowrap}
+.rc-hole i{font-style:normal}
+.rc-hole[data-c="x"] span{background:var(--ink-2);color:var(--surface)}
+.rc-hole[data-c="h"] span{border-style:dashed;margin-left:var(--rc-dx,0)}
+.rc-tip{position:absolute;right:4px;bottom:8px;margin:0;font:500 12px/1.4 var(--mono);color:var(--ink-2);pointer-events:none}
+.rc-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:12px;font-size:14px;text-align:center}
+.rc-msg[hidden]{display:none}
+.nogl :is(canvas,.rc-mark,.rc-t,.rc-slow){visibility:hidden}
+
+/* 鍵盤と歌口の拡大 */
+.rc-low{display:grid;gap:16px 24px}
+.rc-play{min-width:0}
+.rc-play .ptab{margin-top:10px}
+.rc-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:12px}
+.rc-kb{position:relative;height:190px;touch-action:none;user-select:none;-webkit-user-select:none}
+.rc-k{position:absolute;top:0;padding:0;border:1px solid var(--line-2);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rc-k span{position:absolute;left:0;right:0;bottom:7px;font:500 12px/1 var(--mono);color:var(--ink-2);text-align:center;pointer-events:none}
+.rc-wk{--rc-key:var(--surface);height:100%;border-right-width:0;border-radius:0 0 4px 4px;background:var(--rc-key)}
+.rc-wk:last-child{border-right-width:1px}
+.rc-bk{z-index:1;height:58%;border-color:var(--rail);border-radius:0 0 3px 3px;background:var(--rail)}
+.rc-wk.rc-on{background:color-mix(in srgb,var(--accent) 34%,var(--surface))}
+.rc-bk.rc-on{background:color-mix(in srgb,var(--accent) 60%,var(--rail))}
+/* 鳴っていないとき */
+.rc-rest .rc-wk.rc-on{background:color-mix(in srgb,var(--accent) 12%,var(--rc-key))}
+.rc-rest .rc-bk.rc-on{background:color-mix(in srgb,var(--accent) 26%,var(--rail))}
+@media (--dark){.rc-wk{--rc-key:color-mix(in srgb,var(--ink) 16%,var(--surface))}}
+.rc-zoom{position:relative;aspect-ratio:36/19;overflow:hidden;border-radius:8px;background:var(--vf-screen);color:var(--vf-ink)}
+.rc-zoom canvas{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:36/24}
+.rc-t{position:absolute;transform:translate(-50%,-50%);font:600 12px/1.2 var(--mono);color:var(--vf-ink);white-space:nowrap;pointer-events:none}
+.rc-t.rc-dk{color:#2b1a0c}
+/* fluid.ts の INSIDE・OUTSIDE に近い色 */
+.rc-t.rc-in{color:#7df0b0}
+.rc-t.rc-out{color:#e0b3ff}
+.rc-edge::before{content:"";position:absolute;right:calc(100% + 4px);top:50%;width:var(--rc-l,0);height:1.5px;background:currentColor;transform-origin:100% 50%;transform:rotate(-9deg)}
+.rc-way::after{content:"";position:absolute;left:50%;top:calc(100% + 1px);width:1.5px;height:var(--rc-l,0);background:currentColor}
+.rc-slow{position:absolute;left:12px;top:9px;display:flex;gap:1em;margin:0;font:500 12px/1.4 var(--mono);color:var(--vf-ink-2)}
+.rc-slow b{color:var(--vf-ink);font-weight:700}
+
+/* 演奏と計算結果 */
+.rc-row,.rc-side{display:grid;gap:18px 16px;align-content:start}
+
+@media (--pc){
+  .rc-low{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  .rc-row{grid-template-columns:1fr 1fr;align-items:start}
+}
+@media (--not-pc){.rc-kb{max-width:600px}}
+@media (--max-620){
+  .rc-top{display:block}
+  .rc-note{display:block}
+  .rc-note b{display:block}
+  .rc-note span{display:block;min-height:1.4em;font-size:12px}
+  .rc-key{margin-top:4px}
+  .rc-key span{order:1;margin:0;text-align:left}
+  .rc-stage{height:210px}
+  .rc-mini{display:block;margin-top:10px}
+  #rc-mark,.rc-hole i{display:none}
+  .rc-kb{height:120px}
+  .rc-k span{font-size:10px}
+  .rc-t{font-size:11px}
+  .rc-slow{left:8px;top:6px;font-size:11px}
+}
+
+
+/* しくみの図 */
+.rc-how .rc-h-wood{fill:#cf9a5b;stroke:#8a5a2c;stroke-width:.8;stroke-linejoin:round}
+.rc-how .rc-h-jet{fill:none;stroke:#1f9f80;stroke-width:5;stroke-linecap:round;stroke-dasharray:180}
+.rc-how .rc-h-ghost{opacity:.3}
+.rc-how .rc-h-tube{fill:none;stroke:var(--ink-2);stroke-width:1.6}
+.rc-how .rc-h-hi{fill:#fa8529}
+.rc-how .rc-h-lo{fill:#2a80e6}
+.rc-how .rc-h-on{fill:var(--ink);stroke:var(--ink);stroke-width:1.2}
+.rc-how .rc-h-off{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.2}
+.rc-how .rc-h-ax{fill:none;stroke:var(--grid-2);stroke-width:1}
+.rc-how .rc-h-ln{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linejoin:round}
+.rc-how .rc-h-pt{stroke:#2b1a0c;stroke-width:1}
+.rc-how .rc-h-gone{opacity:0}
+.rc-how .rc-h-tx{fill:var(--ink-2);font:600 9.5px var(--sans)}
+.rc-how .rc-h-dk{fill:#2b1a0c}
+
+.rc-k-jet{--how-k:rc-k-jet;--how-e:linear(0,1 65%,1)}
+@keyframes rc-k-jet{from{stroke-dashoffset:180}}
+/* 息の流れの内と外を、交互に濃くする */
+.rc-k-in{--how-k:rc-k-in;--how-e:linear(0,0 9%,1 13%,1 22%,0 26%,0 35%,1 39%,1 48%,0 52%,0 61%,1 65%,1)}
+@keyframes rc-k-in{from{opacity:.15}}
+.rc-k-out{--how-k:rc-k-out;--how-e:linear(0,0 9%,1 13%,1 22%,0 26%,0 35%,1 39%,1 48%,0 52%,0 61%,1 65%,1)}
+@keyframes rc-k-out{from{opacity:1}}
+.rc-k-beat{--how-k:rc-k-beat;--how-e:linear(0,.4 7%,.1 14%,.6 23%,.1 32%,.85 42%,.1 53%,1 65%,1)}
+@keyframes rc-k-beat{from{transform:scaleY(0)}}
+/* 下の孔から順に指を上げる */
+.rc-k-lift{opacity:0;--how-k:rc-k-lift}
+.rc-k-l1{--how-e:linear(0,0 10%,1 14%,1)}
+.rc-k-l2{--how-e:linear(0,0 25%,1 29%,1)}
+.rc-k-l3{--how-e:linear(0,0 40%,1 44%,1)}
+.rc-k-l4{--how-e:linear(0,0 55%,1 59%,1)}
+@keyframes rc-k-lift{from{opacity:1}}
+/* 孔を開けた数ごとの揺れの形を、順に見せてから消す */
+.rc-k-s1{--how-k:rc-k-lift;--how-e:linear(0,0 12%,1 13%,1)}
+.rc-k-s2{--how-k:rc-k-lift;--how-e:linear(1,1 12%,0 13%,0 27%,1 28%,1)}
+.rc-k-s3{--how-k:rc-k-lift;--how-e:linear(1,1 27%,0 28%,0 42%,1 43%,1)}
+.rc-k-s4{--how-k:rc-k-lift;--how-e:linear(1,1 42%,0 43%,0 57%,1 58%,1)}
+.rc-k-s5{--how-k:rc-k-two;--how-e:linear(0,0 57%,1 58%,1)}
+.rc-k-one{--how-k:rc-k-lift;--how-e:linear(0,0 30%,1 45%,1)}
+.rc-k-two{--how-k:rc-k-two;--how-e:linear(0,0 40%,1 62%,1)}
+@keyframes rc-k-two{from{opacity:0}}
+/* 息を一定の速さで強めながら、曲線に沿って上がる（上がり方は how.ts の RISE） */
+.rc-k-right{--how-k:rc-k-right;--how-e:linear(0,0 8%,1 65%,1)}
+@keyframes rc-k-right{from{transform:translateX(var(--rc-x))}}
+.rc-k-rise{--how-k:rc-k-rise}
+@keyframes rc-k-rise{from{transform:translateY(var(--rc-y))}}
+.rc-k-f{--how-k:rc-k-two;--how-e:linear(0,1 20%,1)}
+.rc-k-fs{--how-k:rc-k-two;--how-e:linear(0,0 40%,1 60%,1)}

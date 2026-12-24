@@ -1,0 +1,30 @@
+---
+// 曲の出典。旋律はこのツールで打ち込み、下の楽譜と照らし合わせた
+import Fact from '@components/Fact.astro';
+import Source from '@components/Source.astro';
+import Sources from '@components/Sources.astro';
+import { mutopia } from '@lib/page/credits';
+---
+<Sources>
+  <Source title="グリーンスリーブス" sub="イングランドの民謡">
+    <p>旋律を <a href={mutopia(1265)}>Mutopia Project の楽譜</a>と照らし合わせ、1 オクターブ上げました。</p>
+    <ul class="tl">
+      <Fact k="楽譜の入力">Ralf Axel Gehlert</Fact>
+      <Fact k="楽譜の番号">Mutopia-2008/01/20-1265</Fact>
+      <Fact k="ライセンス">パブリックドメイン</Fact>
+    </ul>
+  </Source>
+  <Source title="歓喜の歌" sub="ベートーヴェン「交響曲 第 9 番」作品 125 から">
+    <p>始めの 8 小節の旋律を <a href="https://www.mutopiaproject.org/ftp/BeethovenLv/ode/ode.ly">Mutopia Project の楽譜</a>と照らし合わせました。</p>
+    <ul class="tl">
+      <Fact k="楽譜の入力">Peter Chubb</Fact>
+      <Fact k="ライセンス">パブリックドメイン</Fact>
+    </ul>
+  </Source>
+  <Source title="きらきら星" sub="フランスの民謡">
+    <p>「Ah! vous dirai-je, maman」の名で広まった旋律を打ち込みました。</p>
+    <ul class="tl">
+      <Fact k="ライセンス">パブリックドメイン</Fact>
+    </ul>
+  </Source>
+</Sources>
