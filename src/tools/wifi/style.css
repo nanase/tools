@@ -1,0 +1,104 @@
+/* Wi-Fi。端末ごとの色は a〜f、bad はぶつかった送信、ok は親機の返事、nb は隣の家。赤はぶつかったときだけに使う */
+:root{--wi-a:#1f6fc9;--wi-b:#1c8a5a;--wi-c:#8250c0;--wi-d:#b57400;--wi-e:#0f8a9a;--wi-f:#b8447f;--wi-bad:#d2362a;--wi-ok:#3b4650;--wi-nb:#6d757c}
+@media (--dark){:root{--wi-a:#7ab2ff;--wi-b:#66d19a;--wi-c:#c3a0f5;--wi-d:#eeb245;--wi-e:#5accdb;--wi-f:#f08fc0;--wi-bad:#ff7a6b;--wi-ok:#dfe6ea;--wi-nb:#a4adb4}}
+
+/* 家の図。狭い画面では、図の上に重ねた選択と説明を図の下へ順に置く。642px は client.ts の NARROW_W と同じ */
+.wi-fig{container-type:inline-size}
+.wi-map{position:relative}
+#wi-svg{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+#wi-svg svg{display:block;width:100%}
+#wi-svg:empty,#wi-svg svg{aspect-ratio:1120/640}
+.wi-off{display:none}
+.wi-d{cursor:grab;touch-action:none;outline:none}
+.wi-d:active{cursor:grabbing}
+.wi-hit{fill:#fff;fill-opacity:.01}
+.wi-d:is(:hover,:focus-visible) .wi-hit{fill-opacity:.35;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4}
+#wi-up{pointer-events:none}
+.wi-pl{font:700 13px var(--sans);fill:var(--surface)}
+.wi-num{font:700 17px var(--mono);fill:var(--ink)}
+.wi-nm text{font:700 13px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--hal);stroke-width:4px;stroke-linejoin:round}
+.wi-rm{font:700 15px var(--sans);fill:var(--ink-2)}
+
+.wi-top{position:absolute;left:12px;top:12px;z-index:3}
+.wi-side{position:absolute;right:12px;top:12px;z-index:2;display:grid;gap:8px;justify-items:end}
+.wi-lab{display:flex;align-items:center;gap:8px;padding:3px 4px 3px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:12.5px;font-weight:600;color:var(--ink)}
+.wi-lab .seg button{height:auto;min-height:30px}
+@media (pointer:coarse){.wi-lab .seg button{min-height:36px}}
+.wi-hint{position:absolute;left:12px;bottom:12px;z-index:2;max-width:350px;margin:0;padding:8px 12px;border:1px solid var(--line-2);border-radius:7px;background:var(--surface);font-size:13.5px;line-height:1.55;color:var(--ink)}
+
+.wi-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:14px 0 8px}
+.wi-rate{font-size:12.5px;color:var(--ink-2)}
+.wi-m{margin-left:auto;display:flex;gap:18px;font-size:12.5px;color:var(--ink-2)}
+.wi-m b{display:inline-block;min-width:4ch;margin:0 3px 0 6px;font:700 18px var(--mono);text-align:right;color:var(--ink)}
+
+/* 時間の図 */
+#wi-tl{min-height:190px}
+#wi-tl svg{display:block}
+.wi-l-bg{fill:var(--inset)}
+.wi-l-hs{stroke:var(--ink-3);stroke-width:2.6}
+.wi-l-hold{opacity:.6}
+.wi-l-n{font:700 11px var(--mono);fill:var(--ink)}
+.wi-l-t{font:700 12px var(--sans);fill:var(--surface)}
+.wi-l-off{font:500 12.5px var(--sans);fill:var(--ink-2)}
+.wi-l-now{stroke:var(--ink);stroke-width:1.6;fill:none}
+.wi-l-nt{font:600 12px var(--sans);fill:var(--ink-2)}
+.wi-l-sc{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.wi-l-ck{fill:none;stroke:var(--surface);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wi-l-nm{font:700 13.5px var(--sans);fill:var(--ink)}
+.wi-l-v{font:700 16px var(--mono);fill:var(--ink)}
+.wi-l-u{font:500 11.5px var(--sans);fill:var(--ink-2)}
+.wi-key{display:flex;flex-wrap:wrap;gap:5px 20px;margin-top:10px;font-size:12.5px;color:var(--ink)}
+.wi-key span{display:flex;align-items:center;gap:7px}
+.wi-key i{flex:none;width:15px;height:12px;border-radius:2px}
+.wi-k-wt,.wi-k-tx{background:linear-gradient(90deg,var(--wi-a) 0 33%,var(--wi-b) 0 66%,var(--wi-c) 0)}
+.wi-k-wt{opacity:.42}
+.wi-k-hd{background:repeating-linear-gradient(135deg,var(--ink-3) 0 2px,transparent 2px 5px);opacity:.75}
+.wi-key .wi-k-zn{width:20px;border:2px dashed var(--wi-c);background:color-mix(in srgb,var(--wi-c) 24%,transparent)}
+.wi-key .wi-k-no{display:grid;place-items:center;width:20px;height:16px;border:1.5px solid var(--wi-b);border-radius:8px;font:700 11px/1 var(--mono);font-style:normal}
+.wi-k-ok{background:var(--wi-ok)}
+.wi-k-bad{background:var(--wi-bad)}
+
+@container (max-width:799.98px){
+  .wi-top,.wi-side,.wi-hint{position:static;max-width:none}
+  .wi-map{display:grid;gap:8px}
+  .wi-side{justify-items:start}
+  /* 「もしも」を替えても下が動かないように、一番長い説明の高さを取っておく */
+  .wi-hint{min-height:59px}
+  .wi-m{flex-wrap:wrap;gap:4px 18px;margin-left:0}
+}
+@container (max-width:641.98px){
+  #wi-svg:empty,#wi-svg svg{aspect-ratio:950/690}
+  .wi-lab .seg{flex-wrap:nowrap}
+  .wi-lab .seg button{white-space:nowrap}
+  .wi-hint{min-height:80px}
+  #wi-tl{min-height:258px}
+}
+@container (max-width:380px){.wi-lab{flex-wrap:wrap}}
+
+/* しくみの図。線と塗りの名前は how.ts の頭にある */
+.wi-how svg{max-width:220px}
+.wi-how text{fill:var(--ink-2);font:600 9.5px var(--sans)}
+.wi-how text.wi-h-n{font-family:var(--mono)}
+.wi-how text.wi-h-lg{font-size:13px;font-weight:700}
+.wi-how text.wi-h-c{fill:var(--c)}
+.wi-how text.wi-h-i{fill:var(--surface);font-weight:700}
+.wi-how .wi-h-a{--c:var(--wi-a)}
+.wi-how .wi-h-b{--c:var(--wi-b)}
+.wi-how .wi-h-bad{--c:var(--wi-bad)}
+.wi-how .wi-h-ok{--c:var(--wi-ok)}
+.wi-how .wi-h-dv{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.4;stroke-linejoin:round}
+.wi-how .wi-h-dl{fill:none;stroke:var(--ink-2);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.wi-how .wi-h-l{fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wi-how .wi-h-dr{stroke-dasharray:1 1}
+.wi-how .wi-h-f{fill:var(--c)}
+.wi-how .wi-h-s{fill:var(--c);fill-opacity:.24}
+.wi-how .wi-h-hd{fill:var(--c);fill-opacity:.14;stroke:var(--c);stroke-width:1;stroke-dasharray:3 2}
+/* 動き（決まりは styles/how.css）。keyframes には始まりの姿だけを書き、いつ動くかは図の style の --how-e で決める */
+.wi-k-in{--how-k:wi-k-in}
+.wi-k-dr{--how-k:wi-k-dr}
+.wi-k-gr{--how-k:wi-k-gr;transform-box:fill-box;transform-origin:left}
+.wi-k-rv{--how-k:wi-k-rv}
+@keyframes wi-k-in{from{opacity:0}}
+@keyframes wi-k-dr{from{stroke-dashoffset:1}}
+@keyframes wi-k-gr{from{transform:scaleX(0)}}
+@keyframes wi-k-rv{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
