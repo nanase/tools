@@ -4,7 +4,7 @@
  * スラーと強弱はヴァイオリンと同じ規則（lib/music/expression.ts）で付ける。拍の頭では舌で区切る
  */
 import { dynOf, qpmMapOf, slurs } from '@lib/music/expression';
-import { type FNote, fold } from '@lib/music/midi-file';
+import { type FNote, fold, monophonic } from '@lib/music/midi-file';
 import { fileBar } from '@lib/music/piece';
 import type { Smf } from '@lib/music/smf';
 import { HIGH, LOW } from './notes';
@@ -12,18 +12,6 @@ import type { Piece, PieceData } from './score';
 import type { ScoreNote } from './scores/types';
 
 const EPS = 1e-6;
-
-/** 1 音ずつにする: 同時に始まる音は最も高い音、重なる音は前の音を次の音の始まりで切る */
-export function monophonic(notes: readonly FNote[]): FNote[] {
-  const out: FNote[] = [];
-  for (const x of [...notes].sort((a, b) => a.t - b.t || b.n - a.n)) {
-    const last = out[out.length - 1];
-    if (last && Math.abs(last.t - x.t) < EPS) continue;
-    if (last && last.t + last.d > x.t + EPS) last.d = x.t - last.t;
-    out.push({ ...x });
-  }
-  return out;
-}
 
 /** 1 音ずつの音を楽譜の音にし、スラーと強弱記号を付ける */
 export function voiceOf(notes: readonly FNote[]): ScoreNote[] {

@@ -88,6 +88,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'proper-motion': 'pm',
   'qr-code': 'qr',
   raytracing: 'rt',
+  recorder: 'rc',
   'red-black-tree': 'rb',
   regex: 'rx',
   'relay-logic': 'rl',

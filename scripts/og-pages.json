@@ -36,6 +36,7 @@
   "piano-action": { "hues": ["orange", "yellow"], "html": "27f423d1a842a615", "png": "9ce2e8380223a953" },
   "violin": { "hues": ["yellow", "cyan"], "html": "efbb223b827a87bd", "png": "50d35aefb0ad2e66" },
   "trumpet": { "hues": ["yellow", "orange"], "html": "28423236369e3d52", "png": "1652c78dd5866dd7" },
+  "recorder": { "hues": ["yellow", "orange"], "html": "947f0dc5be87bba0", "png": "f1b3ef3b0ac63065" },
   "svg-theme-checker": { "hues": ["orange", "yellow"], "html": "8208174231e25056", "png": "60d23fc1b4dae197" },
   "laplace": { "hues": ["cyan", "yellow"], "html": "fd50142661318769", "png": "4fafede2e186e2df" },
   "pole-zero": { "hues": ["orange", "yellow"], "html": "ebcf6f02fd1de938", "png": "3c412d367afa589a" },

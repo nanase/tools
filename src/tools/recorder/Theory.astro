@@ -1,0 +1,171 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import { DOT, EQ, fracRow, MI, mi, mn, mo, PL, par, row, square, symMi, symMn, symUp } from '@lib/page/mathml';
+
+// 動作原理と式
+const p = mi('p'),
+  U = mi('U'),
+  W = mi('W'),
+  h = mi('h'),
+  b = mi('b'),
+  v = mi('v'),
+  t = mi('t'),
+  rho = mi('ρ'),
+  delta = mi('δ'),
+  eta = mi('η'),
+  tau = mi('τ'),
+  ti = symMi('t', 'i'),
+  y0 = symMn('y', 0),
+  d = symUp('d', 'e'),
+  tanh = (x: string): string => row(mi('tanh', true), par(x)),
+  root = (x: string): string => `<msqrt>${x}</msqrt>`,
+  pow = (n: number): string => `<msup>${delta}${mn(n)}</msup>`;
+const REFS = [
+  {
+    for: '通り道と窓の寸法、管の長さと両端の内径、息の圧力と速さ（ヤマハ YRS-23 の計測値）',
+    src: 'N. Giordano, K. L. Saenger, Study of “half-integer” harmonics in recorder tones and some speculations about their origin, J. Acoust. Soc. Am. 154, 2917–2927, 2023',
+    url: 'https://doi.org/10.1121/10.0022327',
+  },
+  {
+    for: '管の途中の細り方と指孔の大きさ（古い楽器の計測図）',
+    src: 'J. Bouterse, Recorder drawings, FoMRHI Quarterly 146, Comm. 2115',
+    url: 'https://www.fomrhi.org/uploads/bulletins/Fomrhi-146/Comm%202115.pdf',
+  },
+  {
+    for: '指孔を枝分かれの管とみなす計算',
+    src: 'D. H. Keefe, Woodwind air column models, J. Acoust. Soc. Am. 88, 35–51, 1990',
+    url: 'https://doi.org/10.1121/1.399911',
+  },
+  {
+    for: '指孔の内側の長さの補正',
+    src: 'A. Lefebvre, G. P. Scavone, Characterization of woodwind instrument toneholes with the finite element method, J. Acoust. Soc. Am. 131, 3153–3163, 2012',
+    url: 'https://doi.org/10.1121/1.3685481',
+  },
+  {
+    for: '管の壁での損失',
+    src: 'D. H. Keefe, Acoustical wave propagation in cylindrical ducts, J. Acoust. Soc. Am. 75, 58–62, 1984',
+    url: 'https://doi.org/10.1121/1.390300',
+  },
+  {
+    for: '管の開いた端の補正（内半径の 0.6133 倍）',
+    src: 'H. Levine, J. Schwinger, On the radiation of sound from an unflanged circular pipe, Phys. Rev. 73, 383–406, 1948',
+    url: 'https://doi.org/10.1103/PhysRev.73.383',
+  },
+  {
+    for: '窓の空気の質量',
+    src: 'A. Ernoult, B. Fabre, Window impedance of recorder-like instruments, Acta Acust. united Acust. 103, 106–116, 2017',
+    url: 'https://doi.org/10.3813/AAA.919037',
+  },
+  {
+    for: '噴流が管を鳴らす力と窓の損失',
+    src: 'M.-P. Verge, A. Hirschberg, R. Caussé, Sound production in recorderlike instruments. II. A simulation model, J. Acoust. Soc. Am. 101, 2925–2939, 1997',
+    url: 'https://doi.org/10.1121/1.419481',
+  },
+  {
+    for: '噴流の遅れと鳴る高さ・共鳴の移り変わり',
+    src: 'R. Auvray, B. Fabre, P.-Y. Lagrée, Regime change and oscillation thresholds in recorder-like instruments, J. Acoust. Soc. Am. 131, 1574–1585, 2012',
+    url: 'https://doi.org/10.1121/1.3672815',
+  },
+  {
+    for: 'バロック式の運指',
+    src: 'ヤマハ, Recorder Fingering Chart (Baroque)',
+    url: 'https://www.yamaha.com/en/musical_instrument_guide/common/images/recorder/fingering_baroque.pdf',
+  },
+  {
+    for: 'ジャーマン式の運指と孔の違い',
+    src: 'P. Bolton, German fingering',
+    url: 'https://flute-a-bec.com/doigtes-allemands-gb.html',
+  },
+  {
+    for: '歌口の拡大の流体の計算',
+    src: 'J. Stam, Stable fluids, Proc. SIGGRAPH ’99, 121–128, 1999',
+    url: 'https://doi.org/10.1145/311535.311548',
+  },
+  {
+    for: '噴流の曲がりが進む速さと、噴流の厚みの目安',
+    src: 'R. Auvray, A. Ernoult, S. Terrien, P.-Y. Lagrée, B. Fabre, C. Vergez, Effect of changing the vocal tract shape on the sound production of the recorder, arXiv:1601.05545, 2016',
+    url: 'https://arxiv.org/abs/1601.05545',
+  },
+  {
+    for: '残響時間',
+    src: 'C. F. Eyring, Reverberation time in “dead” rooms, J. Acoust. Soc. Am. 1, 217–241, 1930',
+    url: 'https://doi.org/10.1121/1.1915175',
+  },
+  {
+    for: '残響',
+    src: 'J.-M. Jot, A. Chaigne, Digital delay networks for designing artificial reverberators, AES 90th Convention, Preprint 3030, 1991',
+  },
+];
+---
+<h3>計算の流れ</h3>
+<p>押さえ方から管の共鳴を求め、息の流れ（噴流）がその共鳴を鳴らす様子を、音の波形の 1 点ごとに計算しています。録音した音は使っていません。</p>
+
+<h3>管と指孔の共鳴</h3>
+<p>管を 72 の短い区間に分け、足部管の先から歌口の窓へ向かって、圧力と空気の流れの関係を区間ごとに求めます。管の壁での損失<Cite n={5} />と、開いた端の外で一緒に揺れる空気<Cite n={6} />も入れます。窓の空気の重さ<Cite n={7} />も足し、圧力と流れの比（インピーダンス）の虚部が 0 になる周波数を共鳴とします。内径は歌口側の 14 mm から先端側の 8.7 mm へ細くなります<Cite n={1} /><Cite n={2} />。</p>
+<p>開いた指孔は管の横に付いた短い管とみなします<Cite n={3} />。孔の空気は壁の厚さより長い管のように揺れるので、内側に次の長さ <math set:html={ti} /> を足します<Cite n={4} />。</p>
+<div class="eqs">
+  <math display="block" set:html={`${ti}${EQ}${b}${par(`${mn('0.822')}${MI}${mn('0.095')}${delta}${MI}${mn('1.566')}${square(delta)}${PL}${mn('2.138')}${pow(3)}${MI}${mn('1.640')}${pow(4)}${PL}${mn('0.502')}${pow(5)}`)}`} />
+</div>
+<ul class="tl">
+  <li><math set:html={b} />: 指孔の半径</li>
+  <li><math set:html={delta} />: 指孔の半径と管の内半径の比</li>
+</ul>
+<p>半開きの孔は開いた面積の分だけ細い孔として計算します。裏の孔を少し開けると、管いっぱいに広がる揺れが弱まり、2 つに分かれた揺れが残るため、1 オクターブ上の音になります。</p>
+
+<h3>息の速さ</h3>
+<p>口の圧力 <math set:html={p} /> で押し出された息は、高さ 1 mm の通り道から次の速さ <math set:html={U} /> で出ます。</p>
+<div class="eqs">
+  <math display="block" set:html={`${U}${EQ}${root(fracRow(`${mn(2)}${p}`, rho))}`} />
+</div>
+<ul class="tl">
+  <li><math set:html={rho} />: 空気の密度（1.18 kg/m³）</li>
+</ul>
+<p>この式の値は 120 Pa で約 14 m/s、計測値は 8.7 m/s です<Cite n={1} />。通り道の壁でこすれて遅くなる分を省いているので、画面の息の速さは実際より大きめです。</p>
+
+<h3>噴流が音を作る</h3>
+<p>窓の空気が速さ <math set:html={v} /> で揺れると、噴流も根元で曲げられます。曲がりは噴流に乗って育ちながら進み、エッジに着いたときのずれ <math set:html={eta} /> は次の式になります。</p>
+<div class="eqs">
+  <math display="block" set:html={`${eta}${par(t)}${EQ}${fracRow(h, U)}${DOT}<msup>${mi('e', true)}${mn('1.75')}</msup>${DOT}${v}${par(`${t}${MI}${tau}`)}${mo(',')}<mspace width="1em"/>${tau}${EQ}${fracRow(W, `${mn('1.7')}${U}`)}`} />
+</div>
+<ul class="tl">
+  <li><math set:html={h} />: 通り道の高さ（1 mm）</li>
+  <li><math set:html={W} />: 窓の長さ（3.8 mm）</li>
+  <li><math set:html={tau} />: 曲がりが窓を渡る時間。速い揺れほど育ちにくいので、<math set:html={`${mn('0.55')}${U}${mo('/')}${W}`} /> より高い周波数を弱める</li>
+</ul>
+<p>噴流がエッジの内と外へ振れると、管の空気を押す圧力 <math set:html={row(mi('Δ', true), p)} /> が生まれます<Cite n={8} />。</p>
+<div class="eqs">
+  <math display="block" set:html={`${mi('Δ', true)}${p}${EQ}${fracRow(`${rho}${d}${symUp('b', 'j')}${U}`, W)}${DOT}${fracRow(mi('d', true), `${mi('d', true)}${t}`)}${tanh(fracRow(`${eta}${MI}${y0}`, symUp('b', 'j')))}${MI}${fracRow(rho, mn(2))}${fracRow(`${v}<mrow><mo>|</mo>${v}<mo>|</mo></mrow>`, `<msup>${mn('0.6')}${mn(2)}</msup>`)}`} />
+</div>
+<ul class="tl">
+  <li><math set:html={d} />: 噴流が空気を押す 2 つの場所の間の長さ。<math set:html={`${fracRow(mn(4), mi('π'))}${root(`${mn(2)}${h}${W}`)}`} /></li>
+  <li><math set:html={symUp('b', 'j')} />: 噴流の厚みの目安（<math set:html={`${mn('0.4')}${h}`} />）<Cite n={13} /></li>
+  <li><math set:html={y0} />: 噴流の中心とエッジのずれ（0.12 mm）。このずれで偶数番目の倍音が出る</li>
+</ul>
+<p>第 2 項は窓を行き来する空気が渦になって失う分です。この圧力で管の共鳴を揺らし、窓の空気の速さ <math set:html={v} /> を求めて初めの式に戻します。揺れの大きさが釣り合った所で音が続きます。</p>
+
+<h3>息の強さと音の高さ</h3>
+<p>息が強いほど <math set:html={tau} /> が短くなり、鳴る高さは管の共鳴より上へずれます。息が弱いと下へずれます<Cite n={9} />。低いドでは息を 3 倍ほどに強めると次の共鳴へ移り、1 オクターブほど高い音になります。押さえ方ごとに、A = 442 Hz の平均律に合う圧力を計算で探し、その値を「息の強さ」の 100 % にしました。ずれを表す 1 セントは、半音の 100 分の 1 です。</p>
+
+<h3>歌口の拡大</h3>
+<p>息の流れは縦の断面の 2 次元の格子で非圧縮の流体の式を解いて描きます<Cite n={12} />。噴流の振れは、管の中の空気の行き来を格子の右端に与えて起こします。音の計算とは別に動かしていて、噴流が窓を渡る間に空気が行き来する回数だけを音の計算とそろえています。</p>
+
+<h3>残響</h3>
+<p>部屋の容積・表面積・吸音率から残響時間を Eyring の式で求め<Cite n={14} />、16 本の遅延線を互いにつないだ計算で響きを作ります<Cite n={15} />。直接音と残響音を合わせた大きさは、1 m 先の直接音とそろえます。波形と計算結果に残響は含みません。</p>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>指孔の位置と大きさは運指表<Cite n={10} /><Cite n={11} />のどの音も平均律に近づくように計算で決めた。実物の寸法とは違う</li>
+  <li>曲がりが進む速さ（噴流の 1.7 倍）・育ち方（1.75）・周波数の上限（0.55）は、全部の音が鳴るように決めた。リコーダーの噴流の研究では、進む速さは噴流の約 0.4 倍とされる<Cite n={13} />。高い周波数を弱める計算でも遅れるので、このツールの遅れは合わせて約 0.9 倍の速さに当たる</li>
+  <li>半開きの孔の開き具合は、高さが合うように裏の孔を 20 %、二つ穴の片方を開けたときを 7〜9 % とした。二つ穴では図の見た目より小さい</li>
+  <li>口の圧力は 1200 Pa までとした。高い音では息の強さを上げても途中から変わらない</li>
+  <li>息の乱れの音は乱数を噴流の揺れと出力に足して作る</li>
+  <li>低いド♯、高いソ♯・ラ♯・シ、さらに高いドの 5 音では、狙う共鳴を 1.5〜2.4 倍に強めた。奏者が口と親指で細かく合わせる代わりである</li>
+  <li>鍵盤や曲で鳴らすときは、狙う共鳴の揺れから音を始める。指孔を直接押したときは、鳴っている揺れを引き継ぐ</li>
+  <li>ジャーマン式の高いソ♯は、100 % の息でも約 24 セント低い</li>
+  <li>音名は実際に鳴る高さで表す。リコーダーの楽譜は 1 オクターブ低く書く</li>
+  <li>MIDI の強弱は使わない。リコーダーは息を強めると高さが変わるため</li>
+</ul>
+
+<h3>出典</h3>
+<Refs items={REFS} />
