@@ -16,13 +16,15 @@
 }
 
 /* 図: 大きな 1 つを上に、小さな 2 つを凡例の下に並べる。色はテーマに依らない */
-.sun-view{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
-.sun-v{position:relative;order:3;height:150px;border:1px solid var(--line-2);border-radius:var(--r);overflow:hidden;background:#1e2638}
+.sun-view{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.sun-v{position:relative;order:3;flex:1 1 0;min-width:0;height:150px;border:1px solid var(--line-2);border-radius:var(--r);overflow:hidden;background:#1e2638}
 .sun-v canvas{display:block;width:100%;height:100%}
 .sun-v .sr-map{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%)}
 .sun-v .pn-vctl{display:none}
-.sun-v.sun-on{order:1;grid-column:1/-1;height:400px}
+.sun-v.sun-on{order:1;flex:0 0 100%;height:400px}
 .sun-v.sun-on[data-k="map"]{height:auto}
+/* 小さな地図は、極に近い地点も切れないよう横を縦の 2 倍にし、残りの幅をもう 1 つの図に使う */
+.sun-v[data-k="map"]:not(.sun-on){flex:0 0 min(298px,calc(50% - 5px))}
 .sun-v.sun-on[data-k="year"]{border:0;background:none}
 .sun-on .sr-map{position:relative;top:auto;transform:none}
 .sun-on .pn-vctl{display:flex}
@@ -39,12 +41,13 @@
 .sun-pick:focus-visible{outline:2px solid var(--focus);outline-offset:-3px;border-radius:var(--r)}
 @media (--max-640){
   .sun-v{height:86px}
+  .sun-v[data-k="map"]:not(.sun-on){flex-basis:min(170px,calc(50% - 5px))}
   .sun-v.sun-on{height:230px}
   .sun-cap{left:4px;top:4px;padding:2px 6px;font-size:12px}
 }
 
 /* 凡例 */
-.sun-foot{order:2;grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;min-height:22px}
+.sun-foot{order:2;flex:0 0 100%;display:flex;flex-wrap:wrap;gap:4px 14px;min-height:22px}
 .sun-foot [hidden]{display:none}
 .sr-key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--ink-2)}
 .sr-key span{display:inline-flex;align-items:center;gap:5px}

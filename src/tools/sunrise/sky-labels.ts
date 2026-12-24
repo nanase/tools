@@ -68,8 +68,9 @@ interface Pt {
   ny: number;
 }
 
-/** 太陽の印の半径（光を含む）[px] */
+/** 太陽の印の半径 [px]。地平線の上では光を含み、下では破線の丸だけ */
 const SUN_R = 14;
+const SUN_R_DOWN = 8;
 
 /** 文字が占める四角。縁取りの分だけ広げる */
 export const boxOf = (l: Label): Box => ({
@@ -190,14 +191,15 @@ export function placeLabels(o: LabelInput): Label[] {
       const p = line[j];
       const far = Math.hypot(p.x - line[im].x, p.y - line[im].y) / 60 + (d.hs[j] < 0 ? 1 : 0);
       if (far >= cost) continue;
+      const sun = d.hs[j] > 0 ? SUN_R : SUN_R_DOWN;
       for (const side of [up, -up])
-        for (const gap of [4, SUN_R + 2]) {
+        for (const gap of [4, sun + 2]) {
           let c = far + (side === up ? 0 : 0.6) + (gap === 4 ? 0 : 0.3);
           if (c >= cost) continue;
           const l = beside(base, p, side, gap);
           if (!free(l)) continue;
           const b = boxOf(l);
-          const wide = { l: b.l - SUN_R, r: b.r + SUN_R, t: b.t - SUN_R, b: b.b + SUN_R };
+          const wide = { l: b.l - sun, r: b.r + sun, t: b.t - sun, b: b.b + sun };
           if (crosses(today, wide)) c += 2;
           if (crosses(today, b)) c += 2;
           if (lines.some((q) => crosses(q, b))) c += 1.5;

@@ -12,6 +12,7 @@ import { Choice } from '@lib/ui/choice';
 import { DatePicker } from '@lib/ui/date-picker';
 import { $, $$, setText } from '@lib/ui/dom';
 import { bindRepeat } from '@lib/ui/repeat';
+import { addRow } from '@lib/ui/reset';
 import { store } from '@lib/ui/store';
 import { storedBoolean, storedRecord } from '@lib/ui/stored';
 import { PanZoom } from '@lib/ui/zoom';
@@ -41,9 +42,11 @@ const txt = (id: string, s: string) => setText(document.querySelector(id), s);
 const WD = ['日', '月', '火', '水', '木', '金', '土'];
 
 /* ---------- 表示の設定 ---------- */
-const tz$ = new Choice<Disp>($('#p-tz'), () => later());
-const dst$ = new Choice<Dst>($('#p-dst'), () => later());
+const tz$ = new Choice<Disp>($('#p-tz'), () => redraw());
+const dst$ = new Choice<Dst>($('#p-dst'), () => redraw());
 const sp$ = new Choice<Speed>($('#p-sp'));
+/* 速さは項目名のない区切りボタンなので、パネルの ↺ で戻せるよう自分で登録する */
+addRow(sp$.root, { isMod: () => sp$.isMod(), reset: () => sp$.reset() });
 initToolPage();
 
 /* ---------- 地点と時間帯 ---------- */
@@ -53,7 +56,7 @@ const picker = new SitePicker(
   BASE,
   () => {
     findZone();
-    later();
+    redraw();
   },
   (o) => `高度 ${num(apparent(geoAltAz(sunEq(T), o.lat, o.lon).h), 0)}°`,
 );
@@ -143,6 +146,11 @@ let dirty = true;
 function later(): void {
   dirty = true;
   if (!raf) raf = requestAnimationFrame(frame);
+}
+/** 地点・表示・大きな図が変わったとき。1 年の図の読み取りは前の地点の値なので消す */
+function redraw(): void {
+  txt('#y-read', '\u00a0');
+  later();
 }
 function setT(v: number, keepLive = false): void {
   T = v;
@@ -374,9 +382,10 @@ ycv.addEventListener('pointermove', (e) => {
   );
   if (ydown) setT(t);
 });
-ycv.addEventListener('pointerup', () => {
-  ydown = false;
-});
+for (const n of ['pointerup', 'pointercancel'])
+  ycv.addEventListener(n, () => {
+    ydown = false;
+  });
 
 /* ---------- 大きな図の入れ替え ---------- */
 type Fig = 'map' | 'sky' | 'year';
@@ -393,7 +402,7 @@ function showBig(k: Fig): void {
   setText($('#hd-fig'), $(`.sun-v[data-k="${k}"] .sun-cap`).textContent ?? '');
   /* 押したボタンは消えるので、入れ替わって小さくなった図のボタンへ移す */
   picks.find((b) => b.dataset.k === was)?.focus({ preventScroll: true });
-  later();
+  redraw();
 }
 for (const b of picks) b.addEventListener('click', () => showBig(b.dataset.k as Fig));
 
