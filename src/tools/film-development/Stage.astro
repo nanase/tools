@@ -6,7 +6,7 @@ import Busy from '@components/Busy.astro';
   <canvas id="fi-cv" tabindex="0" role="img" aria-label="現像中のフィルム。丸い窓に、明るい所と暗い所の粒を拡大して示す。拡大すると、引いて動かせる。＋ と − のキーで拡大と縮小"></canvas>
   <svg class="fi-lead" aria-hidden="true"><path id="fi-lead" /></svg>
   {[0, 1].map((i) => <button type="button" class="fi-pin" id={`fi-pin${i}`} aria-label={`丸い窓 ${i + 1} に映す所。矢印キーで動かす`}></button>)}
-  {[0, 1].map((i) => <button type="button" class="fi-lp" id={`fi-lp${i}`} title="押すと、ここへ寄る"><b></b><small></small></button>)}
+  {[0, 1].map((i) => <div class="fi-lp" id={`fi-lp${i}`}><button type="button" title="押すと、ここへ寄る" aria-labelledby={`fi-lpn${i} fi-lps${i}`}></button><b id={`fi-lpn${i}`}></b><small id={`fi-lps${i}`}></small></div>)}
   <span class="fi-at" id="fi-at" hidden></span>
   <div class="fi-map" id="fi-map" aria-hidden="true"><i id="fi-mark"></i></div>
   <div class="fi-bar" id="fi-bar" aria-hidden="true"><i></i><span></span></div>
