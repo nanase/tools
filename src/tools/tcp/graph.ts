@@ -38,18 +38,19 @@ export function drawGraph(g: G, W: number, H: number, sim: Sim, dark: boolean, f
   g.fillText('いま', W - 6, H - 3);
   for (let i = 0; i < SLOTS; i++) {
     const f = sim.slots[i],
-      a = h.filter((x) => x.cwnd[i] >= 0);
+      a = f ? h.filter((x) => x.t > f.born && x.cwnd[i] >= 0) : [];
     if (f && a.length)
       line(g, [...a.map((x): Pt => [X(x.t), Y(x.cwnd[i])]), [X(sim.now), Y(f.cc.cwnd)]], faces[i][1], 2.2);
   }
   for (const x of h)
-    for (let i = 0; i < SLOTS; i++) if (x.drops[i] && x.cwnd[i] >= 0) cross(g, [X(x.t), Y(x.cwnd[i])], 3);
+    for (let i = 0; i < SLOTS; i++)
+      if (x.drops[i] && x.t > (sim.slots[i]?.born ?? sim.now)) cross(g, [X(x.t), Y(x.cwnd[i])], 3);
 }
 
 export interface Totals {
   /** 送り手の場所ごとの、直前 2 秒の速度 [Mbps]。いなければ null */
   rates: (number | null)[];
-  /** 回線の使用率 0〜1 */
+  /** 直前 2 秒の、回線の使用率 0〜1 */
   use: number;
   /** いま送ると確認が戻るまでの時間 [s] */
   rtt: number;
@@ -60,12 +61,14 @@ const sum = (a: readonly number[]): number => a.reduce((b, x) => b + x, 0);
 export function totals(sim: Sim): Totals {
   const h: Sample[] = sim.hist.slice(-MEAN),
     rates = sim.slots.map((f, i) => {
-      const a = h.filter((x) => x.rate[i] >= 0).map((x) => x.rate[i]);
-      return f ? sum(a) / Math.max(1, a.length) : null;
+      if (!f) return null;
+      /* 替えた直後に前の送り手の分を混ぜない */
+      const a = h.filter((x) => x.t > f.born).map((x) => x.rate[i]);
+      return sum(a) / Math.max(1, a.length);
     });
   return {
     rates,
-    use: Math.min(1, sum(rates.map((r) => r ?? 0)) / sim.c.mbps),
+    use: Math.min(1, sum(h.map((x) => x.use)) / Math.max(1, h.length)),
     rtt: RTT0 + (sim.queue.length * BITS) / (sim.c.mbps * 1e6),
     lost: sum(sim.hist.filter((x) => x.t > sim.now - SPAN).map((x) => sum(x.drops))),
   };

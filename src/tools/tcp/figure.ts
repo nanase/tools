@@ -82,7 +82,7 @@ export function drawFigure(g: G, l: Lay, sim: Sim, watch: Watch, v: View): void 
       },
     ]);
   };
-  const frac = sim.busy ? (t - sim.busy.t0) * sim.rate : 0,
+  const frac = sim.busy ? Math.min(1, (t - sim.busy.t0) / (sim.busy.t1 - sim.busy.t0)) : 0,
     qi = new Map(sim.queue.map((p, i) => [p, i]));
   for (const p of sim.live) {
     if (p.drop) continue;
@@ -172,9 +172,9 @@ export function drawFigure(g: G, l: Lay, sim: Sim, watch: Watch, v: View): void 
   }
   /* 説明の箱から、いま見る所へ引く線と輪。名前の字に掛かっても読めるように、名前より先に描く */
   const { k: kind } = acts.act,
-    now = [...acts.who].filter((i) => sim.slots[i]),
+    now = [...acts.who.values()].filter((f) => !f.stopped),
     /* BBR と一緒に気づいたときは、送れる数を減らした送り手を指す */
-    who = now.find((i) => sim.slots[i]?.algo !== 'bbr') ?? now[0] ?? sim.slots.findIndex((f) => !!f),
+    who = (now.find((f) => f.algo !== 'bbr') ?? now[0])?.slot ?? sim.slots.findIndex((f) => !!f),
     yard = (i: number): Pt => {
       const [x, y] = P(l.home[i][0], l.yf - l.tile * 1.1, 0.1);
       return [x, y + (l.narrow ? 3 : 7)];

@@ -32,6 +32,13 @@ const TELL = 0.5;
 /** 動きを減らす設定で場面まで一気に進めるときの、1 回の刻み [画面の秒] と回数の上限 */
 const JUMP = 0.05;
 const JUMPS = 4000;
+/** 計算を進める刻みの上限 [s] */
+const FINE = 0.02;
+/** 選んだ場面に着かなかったときの説明 */
+const MISSED = {
+  h: '場面が変わりません',
+  say: 'いまの条件で進めても起きませんでした。回線の速さや待ち行列の長さを変えてください。',
+};
 
 const who: Who[] = [...FIRST],
   watch = new Watch();
@@ -55,6 +62,7 @@ const loop = frameLoop(
 const play = new Toggle($('#tcp-play'), {
   onChange: () => {
     watch.cancel();
+    shown = '';
     loop.resume();
   },
 });
@@ -65,9 +73,19 @@ const paint = (): void => {
 
 function advance(dt: number): void {
   if (!sim) return;
-  clock += dt;
-  sim.run(sim.now + dt * speed * watch.factor);
-  if (watch.follow(sim, clock)) play.set(false);
+  /* 大きく早送りしても場面を通り過ぎないように、細かく分けて進める */
+  const n = Math.max(1, Math.ceil((dt * speed * watch.factor) / FINE));
+  for (let i = 0; i < n && play.on; i++) {
+    clock += dt / n;
+    sim.run(sim.now + (dt / n) * speed * watch.factor);
+    if (watch.follow(sim, clock)) play.set(false);
+  }
+}
+/** 条件を替えた後に、いまの場面を見直す */
+function look(): void {
+  watch.missed = false;
+  if (sim && watch.follow(sim, clock)) play.set(false);
+  paint();
 }
 
 function layout(): Lay {
@@ -115,13 +133,14 @@ function notePos(l: Lay): Pt | null {
 /** いまの場面の説明 */
 function say(): void {
   const { act } = watch.acts,
-    key = act.h + act.say;
+    { h, say } = watch.missed ? MISSED : act,
+    key = h + say;
   if (key === shown) return;
   shown = key;
-  setText('#tcp-h', act.h);
-  setText('#tcp-say', act.say);
+  setText('#tcp-h', h);
+  setText('#tcp-say', say);
   if (act.k !== 'none') steps.set(act.k);
-  note.classList.toggle('tcp-hot', act.k === 'drop' || act.k === 'cut');
+  note.classList.toggle('tcp-hot', !watch.missed && (act.k === 'drop' || act.k === 'cut'));
 }
 /** 送り手 1 人の行。v は速度 [Mbps] で、いなければ null */
 function row(v: number | null, i: number, mbps: number): string {
@@ -148,19 +167,19 @@ function go(k: Kind | ''): void {
   play.set(true);
   /* 動きを減らす設定では、着いた後の図だけを見せる */
   for (let i = 0; RM.matches && play.on && i < JUMPS; i++) advance(JUMP);
+  if (RM.matches) play.set(false);
   paint();
 }
 $('#tcp-next').addEventListener('click', () => go(''));
 new Choice($('#tcp-speed'), (v) => {
-  speed = Number(v);
+  speed = watch.speed = Number(v);
 });
 new ParamGroup<PKey>(
   PARAMS,
   ({ mbps, cap }) => {
     if (sim) Object.assign(sim.c, { mbps, cap });
     else sim = warmed({ mbps, cap }, who);
-    watch.follow(sim, clock);
-    paint();
+    look();
   },
   null,
   { save: false },
@@ -176,8 +195,7 @@ for (const [i, el] of $$('.tcp-who').entries()) {
     who[i] = v;
     sim.set(i, v === 'off' ? null : v);
     label();
-    watch.follow(sim, clock);
-    paint();
+    look();
   });
   m.set(who[i]);
   label();

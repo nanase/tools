@@ -150,6 +150,45 @@ describe('回線を分け合う計算', () => {
     expect(t.rates[2]).toBeGreaterThan(0.9);
     expect(new Set(s.live.map((p) => s.flow(p).slot))).toEqual(new Set([2]));
   });
+  it('決め方を替えた直後の速度に、前の送り手の分が混ざらない', () => {
+    const s = warmed({ mbps: 1, cap: 10 }, three('reno'));
+    s.set(0, 'bbr');
+    s.run(s.now + 0.1);
+    const t = totals(s);
+    expect(t.rates[0]).toBe(0);
+    expect(t.rates[1]).toBeGreaterThan(0.2);
+    expect(t.use).toBeGreaterThan(0.95);
+  });
+  it('再送タイマは、決めた時間から遅れずに切れる', () => {
+    const s = warmed({ mbps: 1, cap: 5 }, ['bbr', 'reno', 'reno', 'reno']);
+    let n = 0;
+    for (let i = 0; i < 60000; i++) {
+      s.run(s.now + 0.001);
+      for (const f of s.slots) {
+        if (!f) continue;
+        if (f.cutK === 'rto') n++;
+        if (f.inflight) expect(s.now - f.timer).toBeLessThan(f.rto + 0.002);
+      }
+    }
+    expect(n).toBeGreaterThan(0);
+  });
+  it('後から送った 3 個の確認が届くか、時間切れになるまでは、消えたとみなさない', () => {
+    const s = warmed({ mbps: 1, cap: 5 }, three('bbr')),
+      seen = new Set<object>(s.live.filter((p) => p.done));
+    let quick = 0;
+    for (let i = 0; i < 20000; i++) {
+      s.run(s.now + 0.001);
+      for (const p of s.live) {
+        if (!p.drop || !p.done || seen.has(p)) continue;
+        seen.add(p);
+        /* 時間切れの後にルータで消えた分は、もう見なし終えている */
+        if (p.drop > s.flow(p).cutT) continue;
+        if (p.dup >= 3) quick++;
+        else expect([s.flow(p).cutK, s.now - s.flow(p).cutT < 0.002]).toEqual(['rto', true]);
+      }
+    }
+    expect(quick).toBeGreaterThan(0);
+  });
   it('消えた数は、グラフの範囲の分だけ数える', () => {
     const s = warmed({ mbps: 1, cap: 10 }, three('reno')),
       n = s.hist.filter((h) => h.t > s.now - SPAN).flatMap((h) => h.drops);
@@ -197,6 +236,57 @@ describe('場面の見張り', () => {
       p = [...w.lost.keys()][0];
     until(s, w, c + 0.05, 60);
     expect(w.lost.has(p)).toBe(false);
+  });
+  it.each([
+    ['BBR 1 人', 100, ['bbr', 'off', 'off', 'off']],
+    ['Reno 1 人', 100, ['reno', 'off', 'off', 'off']],
+    ['Reno 3 人', 100, ['reno', 'reno', 'reno', 'off']],
+    ['CUBIC 4 人', 5, ['cubic', 'cubic', 'cubic', 'cubic']],
+    ['休みだけ', 10, ['off', 'off', 'off', 'off']],
+  ] as [string, number, Who[]][])('%s・待ち行列 %d 個でも、選んだ場面に着くか、あきらめて止まる', (_, cap, who) => {
+    for (const k of ['grow', 'queue', 'drop', 'cut', ''] as const) {
+      const s = warmed({ mbps: 1, cap }, who),
+        w = new Watch();
+      w.follow(s, 0);
+      const was = w.acts.act.k;
+      if (k === was) continue;
+      w.go(k);
+      expect(until(s, w, 0.05)).toBeLessThan(30);
+      if (was === 'none') expect(w.missed).toBe(false);
+      else expect(w.missed).toBe(k ? w.acts.act.k !== k : w.acts.act.k === was);
+    }
+  });
+  it('Reno なら、長い待ち行列でも 4 つの場面に着く', () => {
+    const s = warmed({ mbps: 1, cap: 100 }, three('reno')),
+      w = new Watch();
+    let c = 0.05;
+    w.follow(s, 0);
+    expect(w.acts.act.k).toBe('queue');
+    for (const k of ['drop', 'cut', 'grow', 'queue'] as const) {
+      w.go(k);
+      c = until(s, w, c) + 0.05;
+      expect(w.acts.act.k).toBe(k);
+      expect(w.missed).toBe(false);
+    }
+  });
+  it('減らした送り手を止めると、別の場面に替わる', () => {
+    const { s, w } = open();
+    w.go('cut');
+    const c = until(s, w, 0.05),
+      { h } = w.acts.act;
+    const [one, ...rest] = [...w.acts.who.keys()];
+    s.set(one, 'bbr');
+    w.follow(s, c);
+    if (rest.length) expect(w.acts.act.h).toBe(h);
+    for (const i of rest) s.set(i, null);
+    w.follow(s, c);
+    expect(['grow', 'queue']).toContain(w.acts.act.k);
+  });
+  it('CUBIC が減らすときの文は、数字の前を空ける', () => {
+    const { s, w } = open(three('cubic'));
+    w.go('cut');
+    until(s, w, 0.05);
+    expect(w.acts.act.say).toContain('を 7 割に');
   });
   it('送り手がいなければ、選び方を知らせる', () => {
     expect(open(['off', 'off', 'off', 'off']).w.acts.act.k).toBe('none');

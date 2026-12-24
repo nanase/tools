@@ -144,7 +144,7 @@ export function art(t: number): string {
   let acks = '',
     lost = '';
   for (const { who, at, go, drop } of BOXES)
-    for (const T of [now, now + loop]) {
+    for (const T of [now - loop, now, now + loop]) {
       const s = T - at;
       if (s < -IN) continue;
       if (s < 0) {

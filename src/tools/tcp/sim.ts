@@ -33,6 +33,8 @@ export interface Pkt {
   drop: number;
   /** 送り手が消えたと見なした、または確認が届いた */
   done: boolean;
+  /** 後から送った分の確認が先に届いた数 */
+  dup: number;
   /* 配達の速さを測るための控え（BBR） */
   dlv: number;
   dlvT: number;
@@ -62,6 +64,8 @@ export class Flow {
   nextSend = 0;
   wake = -1;
   timer = 0;
+  /** 予約してある再送タイマの時刻。早めたときは前の予約を無視する */
+  armed = Number.POSITIVE_INFINITY;
   /** 直前に消失を知った時刻。表示に使う */
   cutT = -9;
   cutK: 'loss' | 'rto' = 'loss';
@@ -88,7 +92,7 @@ export class Flow {
     this.rto = Math.max(RTO_MIN, this.srtt + 4 * this.rttvar);
   }
 }
-/** 重複した確認がこの数だけ届いたら、消えたと見なす（RFC 5681） */
+/** 後から送った分の確認がこの数だけ先に届いたら、消えたと見なす。重複した確認 3 個（RFC 5681）にあたる */
 const DUP = 3;
 /** 再送タイマの下限 [s]。Linux と同じ 200 ms */
 const RTO_MIN = 0.2;
@@ -109,6 +113,8 @@ export interface Sample {
   rate: number[];
   cwnd: number[];
   q: number;
+  /** 回線が送り出していた時間の割合 */
+  use: number;
   drops: number[];
 }
 /** 送り手の場所の数 */
@@ -135,6 +141,9 @@ export class Sim {
   private readonly flows = new Map<number, Flow>();
   private readonly rnd: () => number;
   private nextSample = STEP;
+  /** 前の記録から後に回線が送り出していた時間と、いま数え始めた時刻 */
+  private worked = 0;
+  private mark = 0;
 
   constructor(c: Cond, seed = 5) {
     this.c = { ...c };
@@ -155,7 +164,16 @@ export class Sim {
     this.flows.set(f.id, f);
     this.got[slot] = [];
     this.push(this.now, 'wake', null, f);
-    this.push(this.now + f.rto, 'rto', null, f);
+    this.arm(f, this.now + f.rto);
+  }
+  private arm(f: Flow, t: number): void {
+    f.armed = t;
+    this.push(t, 'rto', null, f);
+  }
+  /** 期限が予約より早まったら、予約し直す */
+  private rearm(f: Flow): void {
+    const due = f.timer + f.rto;
+    if (due < f.armed) this.arm(f, Math.max(this.now, due));
   }
   private push(t: number, k: Ev[2], p: Pkt | null, f: Flow | null): void {
     const a = this.evs,
@@ -206,6 +224,10 @@ export class Sim {
   private sample(): void {
     const t = this.nextSample;
     this.nextSample += STEP;
+    if (this.busy) {
+      this.worked += t - this.mark;
+      this.mark = t;
+    }
     this.hist.push({
       t,
       rate: this.slots.map((f, i) => {
@@ -215,9 +237,11 @@ export class Sim {
       }),
       cwnd: this.slots.map((f) => (f ? f.cc.cwnd : -1)),
       q: this.queue.length,
+      use: this.worked / STEP,
       drops: this.dropN,
     });
     this.dropN = Array(SLOTS).fill(0);
+    this.worked = 0;
     if (this.hist.length > 1200) this.hist.shift();
   }
   private woke(f: Flow): void {
@@ -240,6 +264,7 @@ export class Sim {
       if (!f.inflight) {
         f.first = f.dlvT = t;
         f.timer = t;
+        this.rearm(f);
       }
       const re = f.redo.length > 0;
       f.lastAcc = Math.max(f.lastAcc + 1 / ACCESS, t + D_IN + this.rnd() * 0.001);
@@ -255,6 +280,7 @@ export class Sim {
         got: 0,
         drop: 0,
         done: false,
+        dup: 0,
         dlv: f.dlv,
         dlvT: f.dlvT,
         first: f.first,
@@ -280,12 +306,13 @@ export class Sim {
     const p = this.queue.shift();
     this.busy = p ?? null;
     if (!p) return;
-    p.t0 = this.now;
+    p.t0 = this.mark = this.now;
     p.t1 = this.now + 1 / this.rate;
     this.push(p.t1, 'svc', null, null);
   }
   private depart(): void {
     const p = this.busy as Pkt;
+    this.worked += this.now - this.mark;
     p.got = this.now + D_LINK + D_OUT;
     this.push(p.got + D_ACK, 'ack', p, null);
     this.serve();
@@ -305,19 +332,18 @@ export class Sim {
     f.first = p.sent;
     f.timer = t;
     f.rtt(t - p.sent);
+    this.rearm(f);
     const flight = f.inflight + 1;
     let cut = false;
-    while (f.out.length && f.out[0].n <= p.n) {
-      const q = f.out[0];
-      if (q.done) f.out.shift();
-      else if (q.n <= p.n - DUP) {
-        f.out.shift();
-        q.done = true;
-        f.redo.push(q.seq);
-        if (q.n > f.recover) cut = true;
-        f.inflight--;
-      } else break;
+    for (const q of f.out) {
+      if (q.n >= p.n) break;
+      if (q.done || ++q.dup < DUP) continue;
+      q.done = true;
+      f.redo.push(q.seq);
+      if (q.n > f.recover) cut = true;
+      f.inflight--;
     }
+    while (f.out[0]?.done) f.out.shift();
     if (cut) {
       f.recover = f.n - 1;
       f.cutT = t;
@@ -328,7 +354,7 @@ export class Sim {
     this.send(f);
   }
   private timer(f: Flow): void {
-    if (f.stopped) return;
+    if (f.stopped || f.armed !== this.now) return;
     const due = f.timer + f.rto;
     if (f.inflight && this.now >= due - 1e-9) {
       f.cc.timeout(f.inflight);
@@ -345,8 +371,8 @@ export class Sim {
       f.rto = Math.min(60, f.rto * 2);
       f.timer = this.now;
       this.send(f);
-      this.push(this.now + f.rto, 'rto', null, f);
-    } else this.push(Math.max(this.now + 0.01, due), 'rto', null, f);
+      this.arm(f, this.now + f.rto);
+    } else this.arm(f, Math.max(this.now + 0.01, due));
   }
 }
 
