@@ -10,9 +10,9 @@
 }
 /* PC では段階の間隔の図を伸ばし、設定の行が少ない右のパネルを左の高さにそろえる */
 @media (--pc){
-  .a-gap:not(.shut){display:flex;flex-direction:column}
-  .a-gap .pcm-scr{flex:1 0 164px}
-  .a-gap .adp-gap{position:absolute;inset:0;height:100%}
+  .adp-adapt:not(.shut){display:flex;flex-direction:column}
+  .adp-adapt .pcm-scr{flex:1 0 164px}
+  .adp-adapt .adp-gap{position:absolute;inset:0;height:100%}
 }
 
 /* 凡例 */
