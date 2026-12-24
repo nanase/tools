@@ -155,8 +155,17 @@ const LIST = [
     t: 'AM ラジオ',
     d: '遠くの局から届く AM 放送を昼と夜で聴き比べます',
     ic: 'ame',
-    r: ['fm-radio', 'jjy-decoder', 'noise', 'thunder'],
+    r: ['fm-radio', 'jjy-decoder', 'analog-tv', 'thunder'],
     k: 'am radio amラジオ ラジオ 電波 受信 受信機 送信 送信所 放送 放送局 am放送 中波 中波放送 medium wave mw broadcast 変調 復調 振幅変調 amplitude modulation 変調度 過変調 overmodulation 包絡線 envelope 検波 包絡線検波 envelope detector 同期検波 synchronous detection 側波帯 sideband 搬送波 carrier 電離層 ionosphere d層 e層 f層 地上波 groundwave 空間波 skywave 夜間 昼夜 フェージング fading 選択性フェージング 電波伝搬 propagation 電界強度 field strength 混信 interference 同一周波数 隣接周波数 ビート beat 雑音 noise 空電 sferics 雷 lightning 大気雑音 atmospheric noise 人工雑音 家電 バーアンテナ bar antenna ループアンテナ loop antenna 8の字 指向性 agc 自動利得制御 if 帯域幅 同調 tuning cnr sinad itu-r p.368 p.1147 p.372 スペクトル spectrum 音楽 オーディオ audio',
+  },
+  {
+    id: 'analog-tv',
+    c: '通信・符号',
+    t: 'アナログテレビ',
+    d: '電波の強さや受像機のつまみを変えて映りの乱れを試します',
+    ic: 'tv',
+    r: ['am-radio', 'fm-radio', 'rolling-shutter', 'color-space'],
+    k: 'analog tv television テレビ アナログテレビ アナログ放送 地上波 放送 broadcast 受像機 ブラウン管 crt cathode ray tube 電子ビーム electron beam 走査線 scanning line 走査 飛び越し走査 インターレース interlace フィールド field フレーム frame ntsc 映像信号 コンポジット composite video 輝度 luma 色信号 色差 chroma 副搬送波 subcarrier カラーバースト color burst yiq 同期 sync 水平同期 垂直同期 horizontal vertical hold 砂嵐 snow static 雑音 noise ゴースト ghost マルチパス multipath 反射波 色合い tint hue 白黒 残像 残光 停波 地デジ 映像 動画 video vhf uhf',
   },
   {
     id: 'qr-code',
@@ -263,7 +272,7 @@ const LIST = [
     t: 'オシロスコープ',
     d: 'マイクや音楽ファイルの音を波形やリサジューで表示します',
     ic: 'os',
-    r: ['spectrum', 'pcm', 'waveform', 'fm-synth'],
+    r: ['spectrum', 'analog-tv', 'waveform', 'fm-synth'],
     k: 'oscilloscope 波形 トリガ リサジュー lissajous マイク 音声 オーディオ audio アナログ 残光 オシロスコープミュージック oscilloscope music',
   },
   {
