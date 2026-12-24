@@ -1,62 +1,96 @@
-/* 固有運動のページ。星図とその上に重ねる部品・年のバーは、空の色に合わせてテーマに依らない暗い地にする（マンデルブロ集合と同じ作り） */
-.pm-stage{position:relative;border-radius:var(--r);overflow:hidden;background:#050914;user-select:none;-webkit-user-select:none;--pm-glass:rgba(12,16,26,.86);--pm-edge:#343c4c;--pm-ink:#e6e8ee;--pm-ink2:#a3abba;--pm-led:#e8833a;color:var(--pm-ink)}
-.pm-box{position:relative}
-#pm-cv{display:block;width:100%;aspect-ratio:16/10;touch-action:none;cursor:grab;outline:none}
+/* 固有運動のページ。星図をパネルいっぱいに広げ、操作を上に重ねる。図と重ねる部品は、空の色に合わせてテーマに依らない暗い色にする */
+.pm-stage{position:relative;margin:-12px -14px -14px;border-radius:0 0 7px 7px;overflow:hidden;background:#050914;color:var(--vf-ink);user-select:none;-webkit-user-select:none;--pm-glass:rgb(12 16 26 / .86);--pm-pane:rgb(14 18 29 / .95);--pm-edge:#343c4c;--pm-edge-2:#5a6475;--pm-h:clamp(440px,calc(100svh - 206px),860px)}
+#pm-cv{display:block;width:100%;height:var(--pm-h);touch-action:none;cursor:grab;outline:none}
 #pm-cv.drag{cursor:grabbing}
 #pm-cv.on-star{cursor:pointer}
 #pm-cv:focus-visible{box-shadow:inset 0 0 0 2px var(--focus)}
-.pm-hud{position:absolute;display:flex;gap:6px;align-items:center;flex-wrap:wrap;pointer-events:none;font-size:13px}
-.pm-hud>*{pointer-events:auto}
-.pm-tl{left:8px;top:8px}
-.pm-tr{right:8px;top:8px;max-width:calc(100% - 200px);justify-content:flex-end}
-.pm-bl{left:8px;bottom:8px}
-.pm-br{right:8px;bottom:8px}
-.pm-sel{font:inherit;font-size:13px;color:var(--pm-ink);background:var(--pm-glass);border:1px solid var(--pm-edge);border-radius:8px;padding:5px 8px;min-width:10em;cursor:pointer}
-.pm-sel option,.pm-sel optgroup{background:#1b2030;color:var(--pm-ink)}
-.pm-tg{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 10px;border:1px solid var(--pm-edge);border-radius:8px;background:var(--pm-glass);color:var(--pm-ink);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
-.pm-tg:hover{border-color:#5a6475}
-.pm-tg .led{background:#4a5262}
-.pm-tg[aria-pressed="true"] .led{background:var(--pm-led);box-shadow:0 0 5px var(--pm-led)}
-.pm-ib{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid var(--pm-edge);border-radius:8px;background:var(--pm-glass);color:var(--pm-ink);cursor:pointer}
-.pm-ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.pm-zv{display:inline-flex;gap:6px;align-items:baseline;padding:5px 10px;border:1px solid var(--pm-edge);border-radius:8px;background:var(--pm-glass);color:var(--pm-ink2)}
-.pm-zv b{font:600 14px var(--mono);color:var(--pm-ink);font-variant-numeric:tabular-nums}
-.pm-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;color:var(--pm-ink);text-align:center}
+/* 重ねる共通の部品は、明るい配色でも暗い配色の色で出す */
+.pm-dark{color-scheme:dark;--surface:#141926;--inset:#0b0f1a;--line:#2b3346;--line-2:#434c60;--ink:var(--vf-ink);--ink-2:#b4bccb;--ink-3:#8b94a6;--key-hi:rgb(255 255 255 / .06);--key-sh:rgb(0 0 0 / .5);--well:rgb(0 0 0 / .5);--led-off:#4a5262;--accent:var(--vf-accent);--focus:#80acee}
+.pm-tl{position:absolute;left:10px;top:10px;z-index:3;display:grid;gap:8px;width:236px}
+.pm-tr{position:absolute;right:10px;top:10px;z-index:4}
+/* 下の端。視野の並びの左の空きは、図を動かせるように押せない */
+.pm-bot{position:absolute;left:10px;right:10px;bottom:10px;z-index:2;display:grid;gap:8px;pointer-events:none}
+.pm-bot>*{pointer-events:auto}
+.pm-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;text-align:center}
 .pm-msg[hidden]{display:none}
-/* 星の札: ホバーは星のそば、押した星は左上に置く */
+
+/* 視野 */
+.pm-view{justify-self:end;display:flex;align-items:center;gap:6px}
+.pm-ib,.pm-view .pm-fs{position:static;display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid var(--pm-edge);border-radius:8px;background:var(--pm-glass);color:var(--ink);cursor:pointer}
+.pm-ib:hover,.pm-view .pm-fs:hover{border-color:var(--pm-edge-2);background:var(--surface)}
+.pm-ib svg,.pm-view .pm-fs svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pm-zv{display:flex;align-items:center;gap:6px;height:36px;padding:0 10px;border:1px solid var(--pm-edge);border-radius:8px;background:var(--pm-glass);color:var(--ink-2);font-size:12.5px}
+.pm-zv b{font:600 13px var(--mono);color:var(--ink)}
+@media (pointer:coarse){.pm-ib,.pm-view .pm-fs{width:40px;height:40px}}
+
+/* 表示のメニュー */
+.pm-tr .tg{min-height:36px;background:var(--surface);font-family:var(--sans);font-size:13px;white-space:nowrap}
+.pm-dn{width:10px;height:6px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pm-opt{position:absolute;right:0;top:44px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:300px;padding:10px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);box-shadow:0 10px 28px rgb(0 0 0 / .5)}
+.pm-opt[hidden]{display:none}
+.pm-mk{flex:none;box-sizing:content-box;width:28px;height:15px;margin-left:auto;padding:1px 2px;border-radius:3px;background:#050914;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.pm-opt .tg[aria-pressed="false"] .pm-mk{opacity:.45}
+
+/* 星の値: ホバーは星のそば、押した星は星座の選択の下 */
 .pm-tip{position:absolute;z-index:3;min-width:130px;padding:6px 10px 8px;border:1px solid var(--pm-edge);border-radius:8px;background:var(--pm-glass);font-size:13px;line-height:1.5;pointer-events:none;white-space:nowrap}
 .pm-tip[hidden]{display:none}
-.pm-tip.pin{pointer-events:auto}
 .pm-tip b{display:block;font-size:14px}
-.pm-tip span{display:block;color:var(--pm-ink2)}
-.pm-tip i{font-style:normal;font-family:var(--mono);color:var(--pm-ink)}
-.pm-trk{width:100%;justify-content:center;margin-top:6px;background:#1d2232}
-.pm-trk[hidden]{display:none}
-/* 年のバー */
-.pm-time{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 10px 12px;border-top:1px solid var(--pm-edge)}
-.pm-time input{flex:1 1 300px;min-width:180px;margin:0;accent-color:var(--pm-led)}
-.pm-yv{display:inline-flex;flex-direction:column;min-width:9.5em;line-height:1.25}
-.pm-yv b{font:700 15px var(--sans);text-align:left}
-.pm-yv small{font:12px var(--mono);color:var(--pm-ink2);text-align:left}
-.pm-jumps{display:flex;flex-wrap:wrap;gap:5px}
-.pm-jumps button{min-height:28px;padding:0 10px;border:1px solid var(--pm-edge);border-radius:14px;background:none;color:var(--pm-ink2);font:500 12.5px var(--sans);cursor:pointer;white-space:nowrap}
-.pm-jumps button:hover{color:var(--pm-ink);border-color:#5a6475}
-.pm-spd{min-width:0;margin-left:auto}
-/* 全画面: 図を画面いっぱいに。全画面のボタンは右上の切り替えの並びに置く */
-.pm-fs{position:static;width:34px;height:34px;border:1px solid var(--pm-edge);border-radius:8px;background:var(--pm-glass);color:var(--pm-ink)}
-.pm-fs:hover{background:var(--pm-glass);border-color:#5a6475}
-.pm-fs svg{width:18px;height:18px;stroke-width:1.8}
-.pm-stage.fs-on{display:flex;flex-direction:column}
-.pm-stage.fs-on .pm-box{flex:1;min-height:0}
-.pm-stage.fs-on #pm-cv{height:100%;aspect-ratio:auto}
+.pm-tip span{display:block;color:var(--vf-ink-2)}
+.pm-tip i{font-style:normal;font-family:var(--mono);color:var(--vf-ink)}
+.pm-star{padding:8px 8px 10px 12px;border:1px solid var(--pm-edge);border-radius:8px;background:var(--pm-pane);color:var(--ink)}
+.pm-star[hidden]{display:none}
+.pm-star-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.pm-star-h b{font-size:17px;line-height:1.4}
+.pm-star .metrics{grid-template-columns:minmax(0,1fr);margin-bottom:10px}
+.pm-star .m{padding-block:3px}
+.pm-star .m dd{font-size:14px}
+.pm-star>.tg{justify-content:center;width:100%;min-height:36px}
+
+/* 年の操作 */
+.pm-time{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"yv line" "run line";align-items:center;gap:6px 18px;padding:10px 12px;border:1px solid var(--pm-edge);border-radius:10px;background:var(--pm-pane);color:var(--ink)}
+.pm-run{grid-area:run;display:flex;align-items:center;gap:8px 12px}
+.pm-spd{display:flex;align-items:center;gap:7px;color:var(--ink-2);font-size:12.5px;white-space:nowrap}
+.pm-yv{grid-area:yv;display:flex;align-items:baseline;gap:12px;margin:0}
+.pm-yv .hw{text-align:left}
+.pm-yv b{font:700 20px/1.3 var(--sans);font-variant-numeric:tabular-nums}
+.pm-yv small{color:var(--ink-2);font:500 12.5px var(--mono)}
+.pm-line{grid-area:line;min-width:0}
+/* 5 つのボタンの中央と、バーの 0・25・50・75・100 % をそろえる。8 px はつまみの半径 */
+.pm-jumps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));justify-items:center}
+.pm-jumps .chip{font-family:var(--sans);white-space:nowrap}
+.pm-line .sl{margin:0 calc(10% - 8px)}
+.pm-line .sl::after{background:repeating-linear-gradient(to right,var(--line-2) 0 1px,transparent 1px 5%)}
+.pm-line input{--pm-fill:linear-gradient(90deg,var(--inset) calc(8px + (100% - 16px)*var(--a,.5)),var(--ink-2) 0 calc(8px + (100% - 16px)*var(--b,.5)),var(--inset) 0)}
+.pm-line .sl input::-webkit-slider-runnable-track{background:var(--pm-fill)}
+.pm-line .sl input::-moz-range-track{background:var(--pm-fill)}
+.pm-line .sl input::-moz-range-progress{background:none}
+
+/* 全画面 */
+.pm-stage.fs-on #pm-cv{height:100%}
+
 #pm-how canvas{max-width:172px;aspect-ratio:172/104;border-radius:2px;background:var(--screen)}
-/* スマートフォン: 図を正方形にし、切り替えは種類の下に並べる */
+
+/* 狭い幅: 星の札は横長にして選んだ星座を隠さず、年の操作は 3 段にする */
 @media (--max-720){
-  #pm-cv{aspect-ratio:1}
-  .pm-tr{top:48px;left:8px;right:8px;max-width:none;justify-content:flex-start}
-  .pm-spd{margin-left:0}
-}
-@media (--max-559){
-  .pm-tr{gap:4px}
-  .pm-tr .pm-tg{padding:0 7px;font-size:12px;gap:6px}
+  .pm-stage{--pm-h:clamp(520px,calc(100svh - 176px),760px)}
+  .pm-tl{right:10px;width:auto;pointer-events:none}
+  .pm-tl>*{pointer-events:auto}
+  .pm-tl .selnav{width:204px}
+  .pm-star{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px 6px;padding:6px 6px 8px 12px}
+  .pm-star-h{display:contents}
+  .pm-star-h b{font-size:15px}
+  .pm-star .flp-x{order:2;width:36px;height:36px}
+  .pm-star>.tg{order:1;width:auto}
+  .pm-star .metrics{order:3;grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 14px;margin:0}
+  .pm-star .metrics .m{display:flex;align-items:baseline;gap:5px;padding:0;border:0}
+  .pm-star .m dt{float:none;max-width:none;margin:0;padding:0;font-size:12px}
+  .pm-star .m dd{font-size:13px}
+  .pm-time{grid-template-areas:"yv yv" "line line" "run run";gap:4px 10px;padding:10px}
+  .pm-yv{justify-content:space-between}
+  .pm-yv small.hw{text-align:right}
+  .pm-run{justify-content:space-between;margin-top:6px}
+  .pm-jumps .chip,.pm-jumps .chip[aria-pressed="true"]{min-width:0;padding:0 5px;font-size:12px}
+  .pm-jumps .chip[aria-pressed="true"]::before{display:none}
+  .pm-spd{gap:5px;font-size:12px}
+  .pm-spd .seg button{padding:0 7px}
 }

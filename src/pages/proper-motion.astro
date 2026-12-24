@@ -3,19 +3,43 @@ import Busy from '@components/Busy.astro';
 import Collapsible from '@components/Collapsible.astro';
 import FsButton from '@components/FsButton.astro';
 import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
 import Panel from '@components/Panel.astro';
+import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import '../styles/float-panel.css';
 import '../tools/proper-motion/style.css';
 import { STEPS } from '../tools/proper-motion/steps';
 import Theory from '../tools/proper-motion/Theory.astro';
 
+/* 図に出すもの。右端の絵は図の中での描き方で、凡例を兼ねる */
 const OPTS = [
-  ['lines', '星座線', true],
-  ['ghost', '今の形', true],
-  ['names', '星座名', true],
-  ['trail', '道すじ', true],
-  ['mw', '天の川', true],
-  ['pole', '天の北極', false],
+  [
+    'lines',
+    '星座線',
+    true,
+    '<path d="M2 11L10 4l9 5 7-5" stroke="#7d9bd0"/><g fill="#dfe8ff" stroke="none"><circle cx="2" cy="11" r="1.6"/><circle cx="10" cy="4" r="1.6"/><circle cx="19" cy="9" r="1.6"/><circle cx="26" cy="4" r="1.6"/></g>',
+  ],
+  ['ghost', '今の形', true, '<path d="M2 8h24" stroke="#a9c1ee" stroke-dasharray="4 3"/>'],
+  [
+    'names',
+    '星座名',
+    true,
+    '<text x="14" y="11.4" text-anchor="middle" fill="#a5beeb" stroke="none" font-size="10.5" font-weight="600">座</text>',
+  ],
+  [
+    'trail',
+    '道すじ',
+    true,
+    '<path d="M2 12L22 5" stroke="#ffb347"/><path d="M27 3.2l-6.6-.3 2 5z" fill="#ffb347" stroke="none"/>',
+  ],
+  ['mw', '天の川', true, '<path d="M1 11Q14 2 27 5" stroke="#8fa3d8" stroke-width="6" opacity=".45"/>'],
+  [
+    'pole',
+    '天の北極',
+    false,
+    '<g stroke="#ffb347"><circle cx="14" cy="7.5" r="4"/><path d="M14 1v13M7.5 7.5h13"/></g>',
+  ],
 ] as const;
 const JUMPS = [
   [-100000, '10 万年前'],
@@ -25,11 +49,11 @@ const JUMPS = [
   [100000, '10 万年後'],
 ] as const;
 const SPEEDS = [
-  [100, '100 年/秒'],
-  [500, '500 年/秒'],
-  [2000, '2000 年/秒'],
-  [5000, '5000 年/秒'],
-  [20000, '2 万年/秒'],
+  [100, '100'],
+  [500, '500'],
+  [2000, '2000'],
+  [5000, '5000'],
+  [20000, '2 万'],
 ] as const;
 ---
 <ToolLayout id="proper-motion" note="星: HYG Database v3.8（David Nash、CC BY-SA 4.0）· 星座線と星座名: d3-celestial（Olaf Frohn、BSD 3-Clause）· 天の北極: Vondrák, Capitaine & Wallace (2011) の長期歳差 · 天の川は HYG の星の数から作った目安です。">
@@ -38,35 +62,52 @@ const SPEEDS = [
   <div class="tgrid">
     <Panel hid="hd-sky" title="星図" class="a-sky" fixed>
       <div class="pm-stage" id="pm-stage">
-        <div class="pm-box">
-          <canvas id="pm-cv" tabindex="0" role="img" aria-label="星図。ドラッグで移動、ホイールとダブルクリックで拡大、星を押すと名前"></canvas>
-          <div class="pm-hud pm-tl">
-            <select class="pm-sel" id="pm-con" aria-label="星座"></select>
+        <canvas id="pm-cv" tabindex="0" role="img" aria-label="星図。ドラッグで移動、ホイールとダブルクリックで拡大、星を押すと名前"></canvas>
+        <div class="pm-tl pm-dark">
+          <div class="selnav">
+            <button type="button" data-step="-1" aria-label="前の星座" title="前の星座"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2.5L4.5 7 9 11.5"/></svg></button>
+            <div class="selbox bold"><select id="pm-con" aria-label="星座"></select></div>
+            <button type="button" data-step="1" aria-label="次の星座" title="次の星座"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2.5L9.5 7 5 11.5"/></svg></button>
           </div>
-          <div class="pm-hud pm-tr" id="pm-tr">
-            {OPTS.map(([k, n, on]) => <button type="button" class="pm-tg" id={`pm-o-${k}`} data-opt={k} aria-pressed={on ? 'true' : 'false'}><span class="led" aria-hidden="true"></span>{n}</button>)}
-            <FsButton id="pm-fs" class="pm-fs" />
+          <div class="pm-star" id="pm-star" hidden>
+            <div class="pm-star-h"><b id="pm-s-n">—</b><button type="button" class="flp-x" id="pm-x" aria-label="星の選択を解く" title="星の選択を解く"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div>
+            <dl class="metrics">
+              <div class="m"><dt>距離</dt><dd id="pm-s-d">—</dd></div>
+              <div class="m"><dt>明るさ</dt><dd id="pm-s-m">—</dd></div>
+              <div class="m"><dt>動いた角度</dt><dd id="pm-s-a">—</dd></div>
+            </dl>
+            <LedToggle id="pm-trk" label="追尾" title="この星を図の中央に固定" />
           </div>
-          <div class="pm-hud pm-bl">
+        </div>
+        <div class="pm-tr pm-dark">
+          <button type="button" class="tg" id="pm-optb" aria-expanded="false" aria-controls="pm-opt">表示<svg class="pm-dn" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1L5 5L9 1"/></svg></button>
+          <div class="pm-opt" id="pm-opt" role="group" aria-label="図に出すもの" hidden>
+            {OPTS.map(([k, n, on, mk]) => <button type="button" class="tg" id={`pm-o-${k}`} data-opt={k} aria-pressed={on ? 'true' : 'false'}><span class="led" aria-hidden="true"></span>{n}<svg class="pm-mk" viewBox="0 0 28 15" aria-hidden="true" set:html={mk} /></button>)}
+          </div>
+        </div>
+        <div class="pm-bot pm-dark">
+          <div class="pm-view" role="group" aria-label="視野">
+            <span class="pm-zv">視野 <b class="hw" id="pm-fov" data-ph="200°">—</b></span>
             <button type="button" class="pm-ib" data-z="0.5" aria-label="拡大" title="拡大"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>
             <button type="button" class="pm-ib" data-z="2" aria-label="縮小" title="縮小"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>
             <button type="button" class="pm-ib" id="pm-home" aria-label="全体" title="全体"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5L10 3.5l7 6M5.5 8v8.5h9V8"/></svg></button>
+            <FsButton id="pm-fs" class="pm-fs" />
           </div>
-          <div class="pm-hud pm-br"><span class="pm-zv">視野 <b class="hw" id="pm-fov" data-ph="200°">—</b></span></div>
-          <div class="pm-tip" id="pm-tip" hidden>
-            <div id="pm-tipi"></div>
-            <button type="button" class="pm-tg pm-trk" id="pm-trk" aria-pressed="false" hidden><span class="led" aria-hidden="true"></span>追尾</button>
+          <div class="pm-time">
+            <div class="pm-run">
+              <LedToggle id="pm-run" label="早送り" />
+              <div class="pm-spd"><Seg id="pm-spd" label="早送りの速さ（年/秒）" choices={SPEEDS} value={5000} nosave /><span aria-hidden="true">年/秒</span></div>
+            </div>
+            <p class="pm-yv"><b class="hw" id="pm-yv" data-ph="9 万 9900 年後">現在</b><small class="hw" id="pm-ya" data-ph="紀元前 97975 年">西暦 2026 年</small></p>
+            <div class="pm-line">
+              <div class="sl"><input type="range" id="pm-year" min={-100000} max={100000} step="100" value="0" aria-label="年（今からの年数）"></div>
+              <div class="pm-jumps" role="group" aria-label="年へ移る">{JUMPS.map(([y, t]) => <button type="button" class="chip" data-jump={y} aria-pressed={y === 0 ? 'true' : 'false'}>{t}</button>)}</div>
+            </div>
           </div>
-          <p class="pm-msg" id="pm-msg" hidden></p>
-          <Busy id="pm-busy" text="読み込み中…" center />
         </div>
-        <div class="pm-time">
-          <button type="button" class="pm-tg pm-run" id="pm-run" aria-pressed="false"><span class="led" aria-hidden="true"></span>早送り</button>
-          <input type="range" id="pm-year" min={-100000} max={100000} step="100" value="0" aria-label="年（今からの年数）">
-          <span class="pm-yv"><b class="hw" id="pm-yv" data-ph="9 万 9900 年後">現在</b><small class="hw" id="pm-ya" data-ph="紀元前 97975 年">西暦 2026 年</small></span>
-          <div class="pm-jumps" role="group" aria-label="年へ移る">{JUMPS.map(([y, t]) => <button type="button" data-jump={y}>{t}</button>)}</div>
-          <select class="pm-sel pm-spd" id="pm-spd" aria-label="早送りの速さ">{SPEEDS.map(([v, t]) => <option value={v} selected={v === 5000}>{t}</option>)}</select>
-        </div>
+        <div class="pm-tip" id="pm-tip" hidden></div>
+        <p class="pm-msg" id="pm-msg" hidden></p>
+        <Busy id="pm-busy" text="読み込み中…" center />
       </div>
     </Panel>
 

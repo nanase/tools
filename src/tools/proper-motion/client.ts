@@ -8,10 +8,11 @@ import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { perfNow } from '@lib/num/clock';
 import { commaJa } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
-import { widthQuery } from '@lib/ui/breakpoints';
-import { $, $$, esc, setText } from '@lib/ui/dom';
+import { Choice } from '@lib/ui/choice';
+import { $, $$, esc, setHtml, setText } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { initFullscreen } from '@lib/ui/fullscreen';
+import { RM } from '@lib/ui/motion';
 import { store } from '@lib/ui/store';
 import { storedNumbers, storedOneOf, storedRecord, storedString } from '@lib/ui/stored';
 import { cssVars } from '@lib/ui/theme';
@@ -27,13 +28,13 @@ const BASE = import.meta.env.BASE_URL;
 const stage = $('#pm-stage'),
   cv = $<HTMLCanvasElement>('#pm-cv'),
   tip = $('#pm-tip'),
-  tipIn = $('#pm-tipi'),
+  card = $('#pm-star'),
   trk = $<HTMLButtonElement>('#pm-trk'),
   sel = $<HTMLSelectElement>('#pm-con'),
   yearIn = $<HTMLInputElement>('#pm-year'),
   runBtn = $<HTMLButtonElement>('#pm-run'),
-  spdSel = $<HTMLSelectElement>('#pm-spd');
-const NARROW = widthQuery('--max-720');
+  optBtn = $<HTMLButtonElement>('#pm-optb'),
+  optBox = $('#pm-opt');
 const D = Math.PI / 180;
 const GREEK: Record<string, string> = {
   Alp: 'α',
@@ -141,6 +142,7 @@ const LINEC = 'rgba(130,160,215,.38)',
   GHOSTC = 'rgba(160,190,240,.55)',
   NAMEC = 'rgba(165,190,235,.82)',
   STARN = 'rgba(255,236,200,.95)',
+  NAMEBG = 'rgba(5,9,20,.82)',
   PATHC = '#ffb347',
   SKYC = '#050914';
 let sans = 'sans-serif';
@@ -247,7 +249,20 @@ function track(c: CanvasRenderingContext2D, i: number): void {
   arrowHead(c, p[0], p[1], q[0], q[1]);
 }
 
+/** 図に重ねた部品の範囲 [左, 上, 右, 下]。4 px 広げる */
+function covered(): number[][] {
+  const o = cv.getBoundingClientRect();
+  return $$('.pm-tl>*,#pm-optb,.pm-view,.pm-time', stage)
+    .filter((e) => e.offsetWidth)
+    .map((e) => {
+      const b = e.getBoundingClientRect();
+      return [b.left - o.left - 4, b.top - o.top - 4, b.right - o.left + 4, b.bottom - o.top + 4];
+    });
+}
+
 function draw(): void {
+  /* 札の有無で名前を置ける範囲が変わるので、先に合わせる */
+  card.hidden = st.pin < 0;
   const c = fitCanvas();
   PJ = project(st.look, W, H);
   c.fillStyle = SKYC;
@@ -345,8 +360,8 @@ function draw(): void {
     c.fill();
     DRAWN.push([p[0], p[1], i, r]);
   }
-  /* 名前: 重なるものは出さない */
-  const boxes: number[][] = [];
+  /* 名前: 重なるものと、図に重ねた部品の下に入るものは出さない */
+  const boxes = covered();
   const put = (x: number, y: number, t: string, font: string, col: string, center = false): number[] | null => {
     c.font = font;
     const w = c.measureText(t).width,
@@ -366,13 +381,18 @@ function draw(): void {
     c.fillStyle = col;
     c.textAlign = center ? 'center' : 'left';
     c.textBaseline = 'middle';
+    /* 線や道すじの上でも読めるように、空の色で縁を取る */
+    c.lineJoin = 'round';
+    c.lineWidth = 4;
+    c.strokeStyle = NAMEBG;
+    c.strokeText(t, x, y);
     c.fillText(t, x, y);
     return bx;
   };
   const nlim = f > 100 ? 1 : f > 50 ? 2 : 3.6,
-    named = [...(g ? g.mem : []), ...Object.keys(SKY.names).map(Number)];
+    named = [...(st.pin >= 0 ? [st.pin] : []), ...(g ? g.mem : []), ...Object.keys(SKY.names).map(Number)];
   for (const i of new Set(named)) {
-    const own = g?.mem.includes(i) && (SKY.names[i] || (S.mag[i] as number) < 2.5);
+    const own = i === st.pin || (g?.mem.includes(i) && (SKY.names[i] || (S.mag[i] as number) < 2.5));
     if (!own && (S.mag[i] as number) > nlim) continue;
     const nm = starName(i),
       p = P(vAt(VY, i));
@@ -436,28 +456,27 @@ function draw(): void {
   } else tip.hidden = true;
 }
 
-/* 星の札: ホバーは星のそば、押した星は図の左上（狭い幅では切り替えの下） */
+/* 星の値: ホバーは星のそばの札、押した星は図の左上の札 */
 function showTip(i: number, p: [number, number] | null): void {
   if (!S) return;
   const nm = starName(i) || '星',
-    dist = S.known[i]
-      ? `<span>距離 <i>${fmtLy(Math.hypot(...posAt(S, i, st.year)))} 光年</i></span>`
-      : '<span>距離 <i>—</i></span>',
-    mv =
-      Math.round(st.year) !== NOW ? `<span>今の位置から <i>${fmtDeg(angDeg(vAt(V0, i), vAt(VY, i)))}</i></span>` : '';
-  const html = `<b>${esc(nm)}</b>${dist}<span>明るさ <i>${(MY[i] as number).toFixed(1)} 等</i></span>${mv}`;
-  if (tipIn.innerHTML !== html) tipIn.innerHTML = html;
-  const pinned = i === st.pin;
-  tip.classList.toggle('pin', pinned);
-  trk.hidden = !pinned;
-  trk.setAttribute('aria-pressed', String(st.track === i));
-  tip.hidden = false;
-  if (pinned) {
-    const hud = $(NARROW.matches ? '#pm-tr' : '.pm-tl');
-    tip.style.left = '8px';
-    tip.style.top = `${hud.offsetTop + hud.offsetHeight + 8}px`;
+    dist = S.known[i] ? `${fmtLy(Math.hypot(...posAt(S, i, st.year)))} 光年` : '—',
+    mag = `${(MY[i] as number).toFixed(1)} 等`,
+    moved = Math.round(st.year) !== NOW,
+    ang = fmtDeg(moved ? angDeg(vAt(V0, i), vAt(VY, i)) : 0);
+  tip.hidden = i === st.pin;
+  if (i === st.pin) {
+    setText($('#pm-s-n'), nm);
+    setText($('#pm-s-d'), dist);
+    setText($('#pm-s-m'), mag);
+    setText($('#pm-s-a'), ang);
+    trk.setAttribute('aria-pressed', String(st.track === i));
     return;
   }
+  setHtml(
+    tip,
+    `<b>${esc(nm)}</b><span>距離 <i>${dist}</i></span><span>明るさ <i>${mag}</i></span>${moved ? `<span>動いた角度 <i>${ang}</i></span>` : ''}`,
+  );
   if (!p) return;
   const tw = tip.offsetWidth,
     th = tip.offsetHeight;
@@ -473,7 +492,14 @@ function syncTexts(): void {
   setText($('#pm-fov'), `${Math.round(st.look.fov)}°`);
   setText($('#pm-yv'), fmtRel(st.year));
   setText($('#pm-ya'), fmtYear(st.year));
-  if (document.activeElement !== yearIn) yearIn.value = String(Math.round(st.year - NOW));
+  const d = Math.round(st.year - NOW),
+    f = (st.year - YMIN) / (YMAX - YMIN);
+  if (document.activeElement !== yearIn || st.run) yearIn.value = String(d);
+  yearIn.setAttribute('aria-valuetext', `${fmtRel(st.year)}（${fmtYear(st.year)}）`);
+  /* バーの塗りは、中央の今から表示している年まで */
+  yearIn.style.setProperty('--a', String(Math.min(0.5, f)));
+  yearIn.style.setProperty('--b', String(Math.max(0.5, f)));
+  for (const b of $$('[data-jump]')) b.setAttribute('aria-pressed', String(Math.abs(d - Number(b.dataset.jump)) < 50));
 }
 
 /* ---------- 見る向き ---------- */
@@ -483,16 +509,31 @@ function flyTo(b: Look): void {
   fly = { t0: perfNow(), a: { ...st.look }, b: { ...b, ra: st.look.ra + d } };
   dirty = true;
 }
+/** 星座を、上の並びと下の操作の間に収める見る向きと視野 */
 function groupLook(key: string): Look | null {
   const g = GROUPS[key];
   if (!g?.mem.length) return null;
   const vs = g.mem.map((i) => vAt(VY, i)),
     s = vs.reduce<Vec3>((a, v) => [a[0] + v[0], a[1] + v[1], a[2] + v[2]], [0, 0, 0]),
     l = Math.hypot(s[0], s[1], s[2]),
-    c: Vec3 = [s[0] / l, s[1] / l, s[2] / l],
-    r = Math.max(...vs.map((v) => angDeg(c, v))),
-    [ra, dec] = raDecOf(c);
-  return { ra, dec, fov: Math.max(14, Math.min(150, r * 2.6 * Math.max(1, W / Math.max(1, H)))) };
+    [ra, dec] = raDecOf([s[0] / l, s[1] / l, s[2] / l]),
+    top = $('.pm-tl>.selnav').offsetHeight + 18,
+    bot = $('.pm-bot').offsetTop - 8,
+    room = Math.max(120, bot - top),
+    w = Math.min(W - 72, room * 1.4),
+    h = room * 0.8;
+  /* 図法のゆがみがあるので、星の並びの中央と大きさを繰り返して合わせる */
+  let o: Look = { ra, dec, fov: 60 };
+  for (let k = 0; k < 8; k++) {
+    const q = project(o, W, H),
+      ps = vs.map((v) => q.P(v)).filter((p) => p !== null),
+      xs = ps.map((p) => p[0]),
+      ys = ps.map((p) => p[1]),
+      [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    o = panned(o, (W - x0 - x1) / 2, (top + bot - y0 - y1) / 2, q.S);
+    o.fov = Math.max(14, Math.min(FOV_HOME, o.fov * Math.max((x1 - x0) / w, (y1 - y0) / h)));
+  }
+  return o;
 }
 const starLook = (i: number): Look => {
   const [ra, dec] = raDecOf(vAt(VY, i));
@@ -545,8 +586,8 @@ for (const b of $$('[data-jump]'))
     st.year = NOW + Number(b.dataset.jump);
     setRun(false);
   });
-spdSel.addEventListener('change', () => {
-  st.spd = Number(spdSel.value);
+const spd = new Choice<string>($('#pm-spd'), (v) => {
+  st.spd = Number(v);
   store('pm:spd', st.spd);
 });
 for (const b of $$('[data-opt]')) {
@@ -571,6 +612,17 @@ function selectGroup(code: string): void {
   if (l) flyTo(l);
 }
 sel.addEventListener('change', () => selectGroup(sel.value));
+for (const b of $$('[data-step]'))
+  b.addEventListener('click', () => {
+    const keys = [...sel.options].map((o) => o.value),
+      n = keys.length,
+      k = keys[(keys.indexOf(st.sel) + Number(b.dataset.step) + n) % n];
+    if (k !== undefined && GROUPS[k]) selectGroup(k);
+  });
+$('#pm-x').addEventListener('click', () => {
+  unpin();
+  cv.focus({ preventScroll: true });
+});
 trk.addEventListener('click', () => {
   if (st.pin < 0) return;
   if (st.track === st.pin) st.track = -1;
@@ -596,8 +648,24 @@ cv.addEventListener('keydown', (e) => {
   } else if (e.key === '+' || e.key === '=') zoomAt(0.8, W / 2, H / 2);
   else if (e.key === '-') zoomAt(1.25, W / 2, H / 2);
 });
+/* 表示のメニュー: ボタンで開閉し、外を押しても閉じる */
+function showOpts(on: boolean): void {
+  optBox.hidden = !on;
+  optBtn.setAttribute('aria-expanded', String(on));
+}
+optBtn.addEventListener('click', () => showOpts(optBox.hidden));
+document.addEventListener('pointerdown', (e) => {
+  if (!optBox.hidden && !(e.target as Element).closest('.pm-tr')) showOpts(false);
+});
+/* Esc: 開いているメニューを閉じる → 星の選択を解く → 全画面を閉じる の順。使ったときは全画面の処理に渡さない */
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && st.pin >= 0) unpin();
+  if (e.key !== 'Escape') return;
+  if (!optBox.hidden) {
+    showOpts(false);
+    optBtn.focus();
+  } else if (st.pin >= 0) unpin();
+  else return;
+  e.preventDefault();
 });
 
 /* 指とマウス: ドラッグで移動、2 本指で拡大・縮小、押した星の札 */
@@ -611,9 +679,10 @@ const conHit = (x: number, y: number): string | null =>
   CONHIT.find((b) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3])?.[4] ?? null;
 function hit(x: number, y: number): number {
   let best = -1,
-    bd = 14;
+    bd = 18;
   for (const [px, py, i, r] of DRAWN) {
-    const d = Math.hypot(px - x, py - y) - r;
+    /* 近くに 2 つあれば明るい方を選びやすくする */
+    const d = Math.hypot(px - x, py - y) - r + Math.max(0, MY[i] as number) * 0.9;
     if (d < bd) {
       bd = d;
       best = i;
@@ -715,7 +784,7 @@ function frame(dt: number, t: number): void {
     dirty = true;
   }
   if (fly) {
-    const f = Math.min(1, (t - fly.t0) / 600),
+    const f = RM.matches ? 1 : Math.min(1, (t - fly.t0) / 600),
       e = f < 0.5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f);
     st.look = {
       ra: (((fly.a.ra + (fly.b.ra - fly.a.ra) * e) % 360) + 360) % 360,
@@ -764,7 +833,7 @@ new ResizeObserver(() => {
   const sp = storedOneOf('pm:spd', [100, 500, 2000, 5000, 20000]);
   if (sp !== undefined) {
     st.spd = sp;
-    spdSel.value = String(sp);
+    spd.set(String(sp));
   }
 }
 setRun(st.run);
@@ -822,7 +891,6 @@ initFullscreen({
   root: stage,
   btn: $<HTMLButtonElement>('#pm-fs'),
   focus: cv,
-  esc: () => st.pin < 0,
   change: () => {
     mwKey = '';
     dirty = true;
