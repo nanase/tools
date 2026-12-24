@@ -1,0 +1,8 @@
+---
+/** 時刻を戻す・進めるボタン。時刻のパネルと、狭い画面の右下に浮かべるパネルの両方に置く */
+import { STEPS } from './params';
+---
+<div class="sun-st" role="group" aria-label="時刻を戻す・進める">
+  {STEPS.map(([s, l]) => <button type="button" class="tg" data-sec={-s} aria-label={`${l}戻す`}>−{l}</button>)}
+  {STEPS.map(([s, l]) => <button type="button" class="tg" data-sec={s} aria-label={`${l}進める`}>＋{l}</button>)}
+</div>

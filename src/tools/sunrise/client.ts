@@ -8,16 +8,15 @@ import { loadLand } from '@lib/geo/land';
 import { type Place, SitePicker, TOKYO } from '@lib/geo/site';
 import { epochNow, perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
-import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
 import { DatePicker } from '@lib/ui/date-picker';
-import { $, setText } from '@lib/ui/dom';
+import { $, $$, setText } from '@lib/ui/dom';
 import { bindRepeat } from '@lib/ui/repeat';
 import { store } from '@lib/ui/store';
 import { storedBoolean, storedRecord } from '@lib/ui/stored';
 import { PanZoom } from '@lib/ui/zoom';
 import { type Day, dayOf } from './day';
-import { boundView, coastPath, drawMap, lonLatAt } from './map';
+import { boundView, coastPath, drawMap, FULL, lonLatAt } from './map';
 import type { Disp, Dst, Speed } from './params';
 import { drawSky, factsOf, num } from './sky';
 import { apparent, BANDS, band, geoAltAz, siteSun, sunEq } from './sun';
@@ -152,7 +151,7 @@ function setT(v: number, keepLive = false): void {
 }
 function setLive(on: boolean): void {
   live = on;
-  for (const b of [$('#nowbtn'), $('#sr-fl-now')]) {
+  for (const b of $$('[data-now]')) {
     b.setAttribute('aria-pressed', String(on));
     b.querySelector('.led')?.classList.toggle('on', on);
   }
@@ -166,8 +165,7 @@ function goNow(): void {
   setT(epochNow(), true);
   setLive(true);
 }
-$('#nowbtn').addEventListener('click', goNow);
-$('#sr-fl-now').addEventListener('click', goNow);
+for (const b of $$('[data-now]')) b.addEventListener('click', goNow);
 const datePicker = new DatePicker($('#dp'), {
   get: () => wallOf(T),
   set: (v) => setT(fromWall(wallMs(v), offDisp)),
@@ -178,9 +176,9 @@ const datePicker = new DatePicker($('#dp'), {
 let playing = false;
 let last = 0;
 let acc = 0;
-/** 見出しの再生と、時刻の操作の枠の再生は同じ状態 */
+/** 時刻のパネルの再生と、右下に浮かべるパネルの再生は同じ状態 */
 function showPlay(on: boolean): void {
-  for (const b of [$('#play'), $('#sr-fl-play')]) b.setAttribute('aria-pressed', String(on));
+  for (const b of $$('[data-play]')) b.setAttribute('aria-pressed', String(on));
 }
 function stop(): void {
   playing = false;
@@ -199,26 +197,22 @@ function togglePlay(): void {
   showPlay(true);
   later();
 }
-$('#play').addEventListener('click', togglePlay);
-$('#sr-fl-play').addEventListener('click', togglePlay);
+for (const b of $$('[data-play]')) b.addEventListener('click', togglePlay);
 
-/* ---------- 時刻の操作（右下に浮かべる枠） ---------- */
+/* ---------- 時刻の操作 ---------- */
+/* 右下に浮かべるパネルは狭い画面だけで使う（広い画面では CSS で隠す）。初めは閉じ、開閉は保存する */
 const fl = $('#sr-fl');
-const flBtn = $('#sr-flb');
-/** 開閉は保存する（初めは広い画面で開く） */
 function setFloat(on: boolean, save = true): void {
   fl.hidden = !on;
-  flBtn.setAttribute('aria-pressed', String(on));
+  $('#sr-fl-b').setAttribute('aria-pressed', String(on));
   if (save) store('sr-float', on);
 }
-{
-  setFloat(storedBoolean('sr-float') ?? widthQuery('--pc').matches, false);
-}
-flBtn.addEventListener('click', () => setFloat(fl.hasAttribute('hidden')));
+setFloat(storedBoolean('sr-float') ?? false, false);
+$('#sr-fl-b').addEventListener('click', () => setFloat(fl.hasAttribute('hidden')));
 $('#sr-fl-x').addEventListener('click', () => setFloat(false));
 /* 押し続けると繰り返す。速すぎないよう 450 ms 後から 1 秒に 5 回 */
-for (const b of fl.querySelectorAll<HTMLElement>('button[data-step]')) {
-  const sec = Number(b.dataset.step);
+for (const b of $$('button[data-sec]')) {
+  const sec = Number(b.dataset.sec);
   bindRepeat(b, () => setT(shiftTime(T, sec, offLocal)), { delay: 450, every: 200 });
 }
 /** 再生で時刻を進める。10 日/秒は 1 秒に 10 コマ、1 コマで 1 日進めて現地の時刻を保つ */
@@ -345,7 +339,13 @@ function drawYearNow(): void {
   const d = today();
   const u = Date.UTC(y, 0, 1);
   const day = Math.round((d.d0 + offLocal(d.d0 + 12 * 36e5) - u) / 864e5);
-  ygeom = drawYear(ycv, { grid: yearGridNow(y), year: y, cur: { day, min: (T - d.d0) / 6e4 }, label: yearLabel });
+  ygeom = drawYear(ycv, {
+    grid: yearGridNow(y),
+    year: y,
+    cur: { day, min: (T - d.d0) / 6e4 },
+    label: yearLabel,
+    mini: big !== 'year',
+  });
 }
 function yearAt(e: PointerEvent): number | null {
   if (!ygeom) return null;
@@ -377,6 +377,25 @@ ycv.addEventListener('pointermove', (e) => {
 ycv.addEventListener('pointerup', () => {
   ydown = false;
 });
+
+/* ---------- 大きな図の入れ替え ---------- */
+type Fig = 'map' | 'sky' | 'year';
+/** 大きく出している図。残りの 2 つは小さく出す */
+let big: Fig = 'map';
+const figs = $$('.sun-v');
+const picks = $$<HTMLButtonElement>('.sun-pick');
+function showBig(k: Fig): void {
+  const was = big;
+  big = k;
+  for (const v of figs) v.classList.toggle('sun-on', v.dataset.k === k);
+  for (const b of picks) b.hidden = b.dataset.k === k;
+  for (const e of $$('[data-for]')) e.hidden = !e.dataset.for?.split(' ').includes(k);
+  setText($('#hd-fig'), $(`.sun-v[data-k="${k}"] .sun-cap`).textContent ?? '');
+  /* 押したボタンは消えるので、入れ替わって小さくなった図のボタンへ移す */
+  picks.find((b) => b.dataset.k === was)?.focus({ preventScroll: true });
+  later();
+}
+for (const b of picks) b.addEventListener('click', () => showBig(b.dataset.k as Fig));
 
 /* ---------- 描く ---------- */
 function drawClock(): void {
@@ -414,14 +433,15 @@ function frame(now: number): void {
   drawnAt = now;
   syncDst();
   drawClock();
-  drawMap(mcv, { sun: sunEq(T), coast, pin: picker.place, view: pz });
+  drawMap(mcv, { sun: sunEq(T), coast, pin: picker.place, view: big === 'map' ? pz : FULL, mini: big !== 'map' });
   const d = today();
   const here = siteSun(T, picker.place.lat, picker.place.lon);
   for (const [i, [, v]] of factsOf(d, here, fmt).entries()) txt(`#f${i}`, v);
-  drawSky(kcv, { day: d, solstice: solstice(), now: here, lat: picker.place.lat, fmt });
+  drawSky(kcv, { day: d, solstice: solstice(), now: here, lat: picker.place.lat, fmt, mini: big !== 'sky' });
   drawYearNow();
 }
-new ResizeObserver(() => later()).observe($('#mview'));
+const ro = new ResizeObserver(() => later());
+for (const v of figs) ro.observe(v);
 
 findZone();
 later();

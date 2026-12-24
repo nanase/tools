@@ -95,8 +95,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   spectrum: 'a-fft a-sg a-sp cbar cv-sg hold sg-only st1 st2',
   spi: 'mi mo sp-box sp-dest sp-dot sp-fm sp-fs sp-fw sp-hB sp-hO sp-hZ sp-lm sp-ls sp-on',
   'state-machine': 'ahg ahp go ha hah hit hring hs ht hw2 nc ncl se ss ssc ssn ssr tmr',
-  sunrise:
-    'sr-facts sr-fi sr-fl sr-fl-clk sr-fl-h sr-fl-st sr-fl-x sr-flb sr-key sr-kpath sr-kpin sr-kref sr-ksun sr-map sr-read sr-sky sr-year',
+  sunrise: 'sr-facts sr-fl-clk sr-key sr-kpath sr-kpin sr-kref sr-ksun sr-map sr-read sr-year',
   'svg-theme-checker': 'a-code a-view cz dk exs grab gut hold ldr lt pane x-a x-cm x-k x-p x-t x-tx x-v',
   temperament:
     'a-chd a-tem ax band bl bt bx dt dv dvl e ear env envw idl k0 k12 kbw lad lamp lbl lc lmp na nf nl nts prs ring rt still z1 z2 za',
