@@ -1,0 +1,70 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/fluorescent-lamp/style.css';
+import { STEPS } from '../tools/fluorescent-lamp/how';
+import { TEMP } from '../tools/fluorescent-lamp/params';
+import Stage from '../tools/fluorescent-lamp/Stage.astro';
+import Theory from '../tools/fluorescent-lamp/Theory.astro';
+import { WEAR_NAMES } from '../tools/fluorescent-lamp/wear';
+import { LONGEST } from '../tools/fluorescent-lamp/words';
+---
+<ToolLayout id="fluorescent-lamp" note="20 形の蛍光ランプを 1 本使う逆富士形の器具（点灯管で点けるグロースタータ式）を例にした目安の計算です。ピンと電極は、見やすいように縦に並べて描いています。電子や原子の数・大きさ・速さは実際と異なります。">
+  <Fragment slot="desc">蛍光灯は、管の中の放電で出た紫外線を蛍光体で目に見える光に変えています。器具の全体から蛍光体の粉まで拡大して見られます。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="蛍光灯の中" fixed>
+      <LedToggle slot="aux" id="fl-power" label="電源" on />
+      <Seg slot="aux" id="fl-pace" label="点灯するまでの速さ" choices={[['slow', 'ゆっくり点灯'], ['real', '実際の速さ']]} value="slow" nosave />
+      <Seg slot="aux" id="fl-scale" label="拡大する所" choices={[['0', '器具'], ['1', '管の中'], ['2', '蛍光体']]} value="0" nosave />
+      <Stage />
+      <div class="fl-wear">
+        <span aria-hidden="true">管の状態</span>
+        <Seg id="fl-wear" label="管の状態" choices={WEAR_NAMES} value="new" nosave />
+      </div>
+      <div class="fl-steps">
+        <Seg id="fl-step" label="点灯までの順番" choices={[['glow', '1 点灯管の放電'], ['heat', '2 電極の予熱'], ['kick', '3 高い電圧'], ['run', '4 点灯']]} value="glow" nosave />
+        <p class="hh" id="fl-say" data-ph={LONGEST}></p>
+      </div>
+    </Panel>
+
+    <div class="fl-low">
+      <Panel hid="hd-set" title="条件">
+        <div class="ptab">
+          <ParamRow d={TEMP} />
+          <ChoiceRow k="coat" name="蛍光体" sub="管の内側に塗った粉。ないと紫外線はガラスに吸われ、目に見える光はわずかになる" choices={[['1', 'あり'], ['0', 'なし']]} value="1" />
+        </div>
+      </Panel>
+      <Panel hid="hd-flow" title="点灯中のエネルギーの行き先">
+        <canvas class="fl-flow" id="fl-flow" role="img" aria-label="電気のエネルギーが紫外線・目に見える光・熱に分かれる割合"></canvas>
+      </Panel>
+      <Panel hid="hd-out" title="計算結果">
+        <dl class="metrics">
+          <div class="m m-main"><dt>明るさ</dt><dd><span id="fl-bright">—</span> %</dd></div>
+          <div class="m"><dt>回路の電流</dt><dd id="fl-amps">—</dd></div>
+          <div class="m"><dt>管の電圧</dt><dd id="fl-volts">—</dd></div>
+        </dl>
+      </Panel>
+    </div>
+
+    <Panel hid="hd-how" title="しくみ" class="fl-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/fluorescent-lamp/client';
+    </script>
+  </Fragment>
+</ToolLayout>

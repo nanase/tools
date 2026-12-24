@@ -1,12 +1,12 @@
 /** 立体のバンド図。段と粒は energy-gl.ts が描き、光の粒と文字をその上に重ねる */
 import { pixelRatio } from '@lib/gfx/canvas';
 import { clamp } from '@lib/num/clamp';
+import type { Pose } from '@lib/ui/turn';
 import { type Carriers, dropAt, PHOTON_REACH, PHOTON_SPEED } from './carriers';
 import { arrow, disc, type G, label, open, STAGE, shine, streak } from './draw';
 import { EnergyGL } from './energy-gl';
 import { css, glowColor, type Kind, linear, photonEnergy } from './kinds';
 import { HALF_X, HALF_Z, type Land, lower, upper, WELL } from './land';
-import type { Pose } from './turn';
 
 export interface EnergyState {
   kind: Kind;

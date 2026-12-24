@@ -7,6 +7,7 @@
  */
 
 import * as aa from '@lib/cards/arts/aa';
+import * as ac from '@lib/cards/arts/ac';
 import * as adp from '@lib/cards/arts/adp';
 import * as ame from '@lib/cards/arts/ame';
 import * as bf from '@lib/cards/arts/bf';
@@ -16,6 +17,7 @@ import * as bq from '@lib/cards/arts/bq';
 import * as bt from '@lib/cards/arts/bt';
 import * as bx from '@lib/cards/arts/bx';
 import * as cc from '@lib/cards/arts/cc';
+import * as cd from '@lib/cards/arts/cd';
 import * as cp from '@lib/cards/arts/cp';
 import * as cpu from '@lib/cards/arts/cpu';
 import * as crp from '@lib/cards/arts/crp';
@@ -33,6 +35,7 @@ import * as fd from '@lib/cards/arts/fd';
 import * as ff from '@lib/cards/arts/ff';
 import * as fir from '@lib/cards/arts/fir';
 import * as fk from '@lib/cards/arts/fk';
+import * as fl from '@lib/cards/arts/fl';
 import * as fm from '@lib/cards/arts/fm';
 import * as fr from '@lib/cards/arts/fr';
 import * as fy from '@lib/cards/arts/fy';
@@ -60,6 +63,7 @@ import * as lap from '@lib/cards/arts/lap';
 import * as ld from '@lib/cards/arts/ld';
 import * as lg from '@lib/cards/arts/lg';
 import * as ln from '@lib/cards/arts/ln';
+import * as lp from '@lib/cards/arts/lp';
 import * as ls from '@lib/cards/arts/ls';
 import * as mb from '@lib/cards/arts/mb';
 import * as mh from '@lib/cards/arts/mh';
@@ -79,6 +83,7 @@ import * as pa from '@lib/cards/arts/pa';
 import * as pc from '@lib/cards/arts/pc';
 import * as pcl from '@lib/cards/arts/pcl';
 import * as pcm from '@lib/cards/arts/pcm';
+import * as pg from '@lib/cards/arts/pg';
 import * as pid from '@lib/cards/arts/pid';
 import * as pm from '@lib/cards/arts/pm';
 import * as pn from '@lib/cards/arts/pn';
@@ -184,6 +189,7 @@ const ARTS = {
   ra,
   sg,
   rb,
+  lp,
   ep,
   rx,
   og,
@@ -256,7 +262,11 @@ const ARTS = {
   ld,
   bx,
   fd,
+  pg,
+  ac,
   rd,
+  fl,
+  cd,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

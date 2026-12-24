@@ -74,6 +74,8 @@ const A0 = 0.0062,
 /** 急須の注ぎ口の先（急須の中心から）と、注ぐときの傾き */
 const TIP: Pt = [0.066, 0.028],
   TILT = 0.5;
+/** 注ぐ水が落ちる所の x */
+export const POUR_X = -0.022;
 const turned = ([x, z]: Pt, a: number): Pt => [x * Math.cos(a) + z * Math.sin(a), -x * Math.sin(a) + z * Math.cos(a)];
 
 /** 陶器の切り口: 素地の色と、内側に沿った白い釉薬の線 */
@@ -302,7 +304,7 @@ export function cup(c: Ctx, W: number, H: number): void {
   /* 急須: 注ぐ間は右へ傾け、注ぎ口の先が杯の中の真上に来る位置に置く */
   const tilt = pour ? TILT : 0,
     tip0 = turned(TIP, TILT),
-    pxc = -0.022 - tip0[0],
+    pxc = POUR_X - tip0[0],
     pz = 0.11 - tip0[1];
   layer(g, W, H, `${key}|pot|${pour}`, 0.16, (q) => {
     const s2 = solid(q, c),

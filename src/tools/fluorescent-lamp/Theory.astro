@@ -1,0 +1,106 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: '20 形のランプの電圧・電流・寿命',
+    src: 'JIS C 7617-2:2009「直管蛍光ランプ－第2部：性能仕様」、データシート FL-20-1',
+    url: 'https://kikakurui.com/c7/C7617-2-2009-01.html',
+  },
+  {
+    for: '点灯管の高い電圧と、点くまでの時間',
+    src: 'JIS C 7622:2002「蛍光ランプ用グロースタータ―性能規定」',
+    url: 'https://kikakurui.com/c7/C7622-2002-01.html',
+  },
+  {
+    for: '点灯管の働き',
+    src: '「点灯管について」、日立評論 別冊第 17 号、pp. 43–46、1956',
+    url: 'https://www.hitachihyoron.com/jp/pdf/1956/ex17/1956_ex_17_07.pdf',
+  },
+  {
+    for: '温度と明るさ、黒ずみ、寿命の末期のようす',
+    src: '日本照明工業会「蛍光ランプのガイドブック」、2011',
+    url: 'https://jlma.or.jp/tisiki/pdf/guide_keikou.pdf',
+  },
+  {
+    for: 'エネルギーの行き先、蛍光体のない管の光',
+    src: 'Lamptech, “The Fluorescent Lamp: Operating Principle,” 2011',
+    url: 'https://web.archive.org/web/20120106053525/http://lamptech.co.uk/Documents/FL%20Operation.htm',
+  },
+  {
+    for: '水銀の圧力、紫外線、蛍光体',
+    src: 'A. M. Srivastava and T. J. Sommerer, “Fluorescent Lamp Phosphors,” The Electrochemical Society Interface, pp. 28–31, Summer 1998',
+    url: 'https://www.electrochem.org/dl/interface/sum/sum98/IF6-98-Page28-31.pdf',
+  },
+  {
+    for: '蛍光体の層とガラスの厚さ',
+    src: '松下電器産業、米国特許 6,977,462 B2',
+    url: 'https://patents.google.com/patent/US6977462B2/en',
+  },
+  {
+    for: '寿命の末期の、電極の近くの電圧',
+    src: '米国特許 5,585,693 A',
+    url: 'https://patents.google.com/patent/US5585693A/en',
+  },
+  {
+    for: '片方の電極が弱ったときの、電流の向きによる差',
+    src: '米国特許 8,084,949 B2',
+    url: 'https://patents.google.com/patent/US8084949B2/en',
+  },
+];
+---
+<h3>紫外線の波長</h3>
+<p>電子がぶつかった水銀原子は 4.89 eV のエネルギーを受け取り、元に戻るときに同じエネルギーの光の粒（光子）を 1 つ出します。光子のエネルギーを <math><mi>E</mi></math> とすると、波長 <math><mi>λ</mi></math> は次の式で決まります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>λ</mi><mo stretchy="false">[</mo><mi>nm</mi><mo stretchy="false">]</mo><mo>=</mo><mfrac><mn>1240</mn><mrow><mi>E</mi><mo stretchy="false">[</mo><mi>eV</mi><mo stretchy="false">]</mo></mrow></mfrac></mrow></math>
+</div>
+<p>4.89 eV では約 254 nm の紫外線になります。目に見えず、管のガラスも通り抜けないため、そのままでは明かりになりません。蛍光体は、この紫外線を吸って波長の長い目に見える光を出します<Cite n={6} />。</p>
+
+<h3>エネルギーの損失</h3>
+<p>蛍光体は、紫外線の光子 1 つから目に見える光の光子を多くても 1 つしか出せません。緑の光（550 nm）の光子のエネルギーは紫外線の半分以下で、残りは熱になります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mfrac><msub><mi>E</mi><mtext>緑</mtext></msub><msub><mi>E</mi><mtext>紫外線</mtext></msub></mfrac><mo>=</mo><mfrac><mn>254</mn><mn>550</mn></mfrac><mo>≈</mo><mn>0.46</mn></mrow></math>
+</div>
+<p>40 形のランプの例では、電気のエネルギーの 60 % が紫外線になり、目に見える光になるのは水銀が直接出す分も含めて 25 % です<Cite n={5} />。</p>
+
+<h3>安定器の働き</h3>
+<p>安定器は鉄心に巻いたコイルです。電流 <math><mi>I</mi></math> が変わると、変化を妨げる向きに電圧 <math><mi>V</mi></math> が出ます。<math><mi>L</mi></math> はコイルのインダクタンスです。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>V</mi><mo>=</mo><mi>L</mi><mfrac><mrow><mi>d</mi><mi>I</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac></mrow></math>
+</div>
+<p>点灯管の接点が開くと電流が急に止まるので、短い時間だけ高い電圧が出ます。20 形で使う点灯管の規格では 800 V 以上です<Cite n={2} />。点灯した後は、同じコイルが交流の電流を抑えます。交流の流れにくさ（リアクタンス）を <math><mi>X</mi></math>、交流の周波数を <math><mi>f</mi></math> とすると、次の式で決まります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>X</mi><mo>=</mo><mn>2</mn><mi>π</mi><mi>f</mi><mi>L</mi></mrow></math>
+</div>
+<p>50 Hz で <math><mi>L</mi></math> を 0.57 H とすると約 180 Ω です。放電は電流が増えるほど低い電圧で続くので、コイルがなければ電流が増え続けて管が壊れます。</p>
+
+<h3>温度と明るさ</h3>
+<p>水銀の多くは液体のまま管の中に残り、いちばん冷たい所の温度で蒸気の量が決まります。蒸気の圧力は 40 °C くらいで 1 Pa ほどになり、紫外線がいちばんよく出ます<Cite n={6} />。冷たいと水銀の蒸気が足りません。熱いと、出た紫外線をほかの水銀原子が吸う回数が増え、途中で熱に変わる分が増えます。</p>
+
+<h3>寿命と切れかけ</h3>
+<ul class="tl">
+  <li>電極には電子を出しやすくする物質が塗ってあり、点灯のたびと点灯中に少しずつ飛び散る。飛び散った物質が管の端に付くと黒ずむ<Cite n={4} /></li>
+  <li>物質がなくなった電極から電子を出すには、高い電圧が要る<Cite n={8} />。電子を出す電極は交流の向きが変わるたびに入れ替わるので、弱った電極の番になると電流が流れにくくなり、管の電圧が上がる<Cite n={9} /></li>
+  <li>放電が続かずに消えると、点灯管に電源の電圧がかかって点灯の動作をやり直す。これが点滅になる<Cite n={3} /></li>
+  <li>電極の線が切れると、点灯管へ行く電流の道もなくなり、何も起きない</li>
+</ul>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>20 形（FL20S）のランプと 100 V・50 Hz の安定器の回路を計算している。点灯中の値は規格の 58 V・0.36 A に近い<Cite n={1} /></li>
+  <li>点灯管の動く時間、開く瞬間の電流、放電が始まる電圧は、1 回で点くように決めた値。実際には数回やり直すことも多い</li>
+  <li>切れかけの管が点いてから消えるまでの時間と、電圧の上がり方は目安。明るさは、寿命が近い管を新品の 82 %、切れかけの管を 70 % とする</li>
+  <li>明るさは、蛍光体のある新品の管が 40 °C で出す光を 100 % とする。蛍光体がないときの 10 % は、水銀が直接出す光の割合から求めた目安で、目の感度の違いは数えていない</li>
+  <li>点灯管には、雑音を防ぐ小さなコンデンサも並んでいる。計算には入れ、図では省いた</li>
+  <li>温度と明るさの曲線は、周囲の温度との関係を示す図に合わせた目安。温度で変わるのは明るさだけで、回路の値は変えない</li>
+  <li>エネルギーの割合は 40 形の値で、20 形では電極で失う割合がもう少し大きいと見られる</li>
+  <li>蛍光体の層は 20 µm、ガラスは 0.9 mm の厚さで描く<Cite n={7} />。粉の粒の大きさと並び方、3 色の割合は目安</li>
+  <li>電子・原子・紫外線の数と大きさと速さ、電流の向きが入れ替わる速さは、見やすさで決めた値。紫外線は目に見えないので紫で表す</li>
+  <li>器具は実物の寸法と写真をもとに描いた。スイッチの位置と電線の通り方は推測を含む</li>
+</ul>

@@ -22,6 +22,8 @@ export interface MidiFileOpt {
   range: (v: string | true) => readonly [number, number];
   /** 'div' の鍵盤 [値, 表示] */
   divs?: readonly (readonly [string, string])[];
+  /** 1 段目の幅を自分で決めるとき。省けば、音域に入る音が最も多い幅 */
+  shiftOf?: (parts: readonly FilePart[]) => number;
   /** 開いたときに選ぶパート */
   defaults: (parts: readonly FilePart[]) => Choice;
   /** 開いたとき・選び直したとき（演奏を止めて頭に戻し、曲を作り直す） */
@@ -212,7 +214,9 @@ export class MidiFileBox {
         const [lo, hi] = this.o.range(this.choice.get(p.id) ?? true);
         return { notes: p.notes, lo, hi };
       });
-    this.shift = groups.length ? octaveShift(groups) : 0;
+    const { shiftOf } = this.o,
+      tonal = shiftOf && this.selected().filter((p) => !p.drum);
+    this.shift = !groups.length ? 0 : tonal ? shiftOf(tonal) : octaveShift(groups);
     $('#mf-shift').textContent = shiftLabel(this.shift);
     this.hint();
     for (const p of this.parts) {

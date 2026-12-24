@@ -1,6 +1,6 @@
 ## kerosene
-ops 27380  steps 202fd2da2748  all 1b286d47d9b3
-  lineTo×12960 beginPath×2016 stroke×1898 lineWidth=×1896 strokeStyle=×1893 fillStyle=×1892 fill×1842 closePath×1813 moveTo×196 globalAlpha=×172 restore×105 save×105 setLineDash×84 fillText×66 arc×63 clip×54 lineJoin=×46 textAlign=×42 font=×36 textBaseline=×36 strokeText×30 lineCap=×26 addColorStop×24 createLinearGradient×12 fillRect×11 drawImage×10 getTransform×10 lineDashOffset=×9 translate×8 height=×6 setTransform×6 width=×6 rect×4 ellipse×3
+ops 27414  steps 14411656a309  all 04fa2a462bf4
+  lineTo×12960 beginPath×2016 stroke×1898 lineWidth=×1896 strokeStyle=×1893 fillStyle=×1892 fill×1842 closePath×1813 moveTo×196 globalAlpha=×172 restore×105 save×105 setLineDash×84 fillText×66 arc×63 clip×54 lineJoin=×46 textAlign=×42 font=×37 textBaseline=×36 measureText×33 strokeText×30 lineCap=×26 addColorStop×24 createLinearGradient×12 fillRect×11 drawImage×10 getTransform×10 lineDashOffset=×9 translate×8 height=×6 setTransform×6 width=×6 rect×4 ellipse×3
 return {
   dur: "90 秒",
   len: "22 cm",
@@ -12,8 +12,8 @@ return {
 }
 
 ## aquarium
-ops 19445  steps cb913d9eed8a  all 72085dc038fb
-  lineTo×6236 beginPath×2374 fillStyle=×2107 fill×2055 ellipse×1209 stroke×1062 lineWidth=×1060 strokeStyle=×990 closePath×795 moveTo×357 bezierCurveTo×156 globalAlpha=×132 restore×98 save×98 setLineDash×76 addColorStop×74 quadraticCurveTo×72 lineJoin=×60 fillText×53 textAlign=×44 font=×38 textBaseline=×38 arc×33 strokeText×32 clip×30 createLinearGradient×27 lineCap=×26 translate×20 drawImage×15 getTransform×15 scale×12 fillRect×11 rect×10 height=×9 setTransform×9 width=×9 lineDashOffset=×3
+ops 19491  steps 10fae24d0d28  all c966cbe347a0
+  lineTo×6236 beginPath×2374 fillStyle=×2108 fill×2055 ellipse×1209 stroke×1062 lineWidth=×1061 strokeStyle=×991 closePath×795 moveTo×357 bezierCurveTo×156 globalAlpha=×132 restore×98 save×98 setLineDash×76 addColorStop×74 quadraticCurveTo×72 lineJoin=×61 fillText×54 textAlign=×45 font=×40 textBaseline=×39 measureText×36 arc×33 strokeText×33 clip×30 createLinearGradient×27 lineCap=×26 translate×20 drawImage×15 getTransform×15 scale×12 fillRect×11 rect×10 height=×9 setTransform×9 width=×9 lineDashOffset=×3
 return {
   dur: "90 秒",
   len: "70 cm",
@@ -29,8 +29,8 @@ return {
 }
 
 ## cup
-ops 61948  steps f796efcb1b1d  all 6c23e266314a
-  lineTo×23692 fillStyle=×5390 beginPath×5374 lineWidth=×5333 strokeStyle=×5330 stroke×5324 fill×5279 closePath×5234 addColorStop×115 moveTo×105 setLineDash×97 globalAlpha=×87 fillRect×76 fillText×47 lineJoin=×46 arc×42 createLinearGradient×42 textAlign=×38 restore×34 save×34 font=×32 textBaseline=×32 strokeText×26 drawImage×25 getTransform×25 clip×23 height=×15 setTransform×15 width=×15 lineCap=×11 lineDashOffset=×5 roundRect×3 ellipse×2
+ops 62060  steps 6a1098265751  all 9307c1c93c42
+  lineTo×23700 fillStyle=×5391 beginPath×5382 lineWidth=×5342 strokeStyle=×5339 stroke×5332 fill×5279 closePath×5234 addColorStop×115 moveTo×113 setLineDash×113 globalAlpha=×87 fillRect×76 fillText×48 lineJoin=×47 arc×42 createLinearGradient×42 textAlign=×39 font=×38 measureText×34 restore×34 save×34 textBaseline=×33 strokeText×27 drawImage×25 getTransform×25 clip×23 height=×15 setTransform×15 width=×15 lineCap=×11 lineDashOffset=×5 roundRect×3 ellipse×2
 return {
   dur: "90 秒",
   len: "8.2 cm",
@@ -42,8 +42,8 @@ return {
 }
 
 ## toilet
-ops 40994  steps 2d678c86d2d0  all 4e0005848dcf
-  lineTo×18930 beginPath×3217 fillStyle=×3002 fill×2937 closePath×2827 stroke×2796 lineWidth=×2793 strokeStyle=×2790 moveTo×327 globalAlpha=×178 setLineDash×162 ellipse×145 restore×111 save×111 lineDashOffset=×78 quadraticCurveTo×78 fillText×71 clip×54 lineJoin=×48 textAlign=×44 addColorStop×40 font=×38 textBaseline=×38 strokeText×32 lineCap=×27 fillRect×21 createLinearGradient×20 rect×16 drawImage×10 getTransform×10 rotate×10 translate×10 height=×6 setTransform×6 width=×6 roundRect×5
+ops 41030  steps c7bbf83b5a63  all 55e2c284d651
+  lineTo×18930 beginPath×3217 fillStyle=×3002 fill×2937 closePath×2827 stroke×2796 lineWidth=×2793 strokeStyle=×2790 moveTo×327 globalAlpha=×178 setLineDash×162 ellipse×145 restore×111 save×111 lineDashOffset=×78 quadraticCurveTo×78 fillText×71 clip×54 lineJoin=×48 textAlign=×44 addColorStop×40 font=×39 textBaseline=×38 measureText×35 strokeText×32 lineCap=×27 fillRect×21 createLinearGradient×20 rect×16 drawImage×10 getTransform×10 rotate×10 translate×10 height=×6 setTransform×6 width=×6 roundRect×5
 return {
   dur: "38 秒",
   len: "25 cm",
@@ -59,8 +59,8 @@ return {
 }
 
 ## kusama
-ops 47181  steps 8da9613a32cf  all ed47de1c8d06
-  lineTo×22002 beginPath×3666 lineWidth=×3560 strokeStyle=×3560 stroke×3542 fillStyle=×3129 fill×3075 closePath×3022 moveTo×652 quadraticCurveTo×160 globalAlpha=×141 fillText×79 setLineDash×78 restore×61 save×61 lineJoin=×54 textAlign=×46 font=×40 textBaseline=×40 clip×37 strokeText×34 ellipse×30 addColorStop×22 lineCap=×22 createLinearGradient×11 fillRect×11 arc×9 drawImage×9 getTransform×9 height=×5 setTransform×5 width=×5 rect×4
+ops 47229  steps baaa28084c85  all b286e5ffd6d3
+  lineTo×22002 beginPath×3666 lineWidth=×3561 strokeStyle=×3561 stroke×3542 fillStyle=×3130 fill×3075 closePath×3022 moveTo×652 quadraticCurveTo×160 globalAlpha=×141 fillText×80 setLineDash×78 restore×61 save×61 lineJoin=×55 textAlign=×47 font=×42 textBaseline=×41 measureText×38 clip×37 strokeText×35 ellipse×30 addColorStop×22 lineCap=×22 createLinearGradient×11 fillRect×11 arc×9 drawImage×9 getTransform×9 height=×5 setTransform×5 width=×5 rect×4
 return {
   dur: "3.0 時間",
   len: "1.60 m",
@@ -72,8 +72,8 @@ return {
 }
 
 ## periodic
-ops 46144  steps bcfe85095938  all 0e6abbbd8b71
-  lineTo×20881 beginPath×3678 lineWidth=×3572 strokeStyle=×3572 stroke×3554 fillStyle=×3129 fill×3075 closePath×3022 moveTo×658 quadraticCurveTo×160 globalAlpha=×153 setLineDash×78 fillText×73 restore×73 save×73 lineJoin=×54 textAlign=×46 font=×40 textBaseline=×40 clip×37 strokeText×34 ellipse×30 addColorStop×22 lineCap=×22 createLinearGradient×11 fillRect×11 arc×9 drawImage×9 getTransform×9 height=×5 setTransform×5 width=×5 rect×4
+ops 46182  steps 27f55969e34b  all c5c7c7b7c679
+  lineTo×20881 beginPath×3678 lineWidth=×3572 strokeStyle=×3572 stroke×3554 fillStyle=×3129 fill×3075 closePath×3022 moveTo×658 quadraticCurveTo×160 globalAlpha=×153 setLineDash×78 fillText×73 restore×73 save×73 lineJoin=×54 textAlign=×46 font=×41 textBaseline=×40 clip×37 measureText×37 strokeText×34 ellipse×30 addColorStop×22 lineCap=×22 createLinearGradient×11 fillRect×11 arc×9 drawImage×9 getTransform×9 height=×5 setTransform×5 width=×5 rect×4
 return {
   dur: "19 分",
   len: "3.25 m",
@@ -85,8 +85,8 @@ return {
 }
 
 ## height
-ops 12016  steps 5438b0f63f8c  all d21cadc65fea
-  lineTo×5183 beginPath×948 lineWidth=×833 stroke×827 strokeStyle=×823 fillStyle=×782 closePath×728 fill×724 moveTo×306 globalAlpha=×144 restore×90 save×90 setLineDash×86 fillText×77 lineJoin=×61 textAlign=×50 font=×44 textBaseline=×44 strokeText×38 lineCap=×30 addColorStop×26 clip×23 createLinearGradient×13 fillRect×11 translate×8 drawImage×5 getTransform×5 rect×5 height=×3 lineDashOffset=×3 setTransform×3 width=×3
+ops 12068  steps cef3eadc34d0  all 11a41703f68f
+  lineTo×5183 beginPath×948 lineWidth=×834 stroke×827 strokeStyle=×824 fillStyle=×783 closePath×728 fill×724 moveTo×306 globalAlpha=×144 restore×90 save×90 setLineDash×86 fillText×78 lineJoin=×62 textAlign=×51 font=×46 textBaseline=×45 measureText×42 strokeText×39 lineCap=×30 addColorStop×26 clip×23 createLinearGradient×13 fillRect×11 translate×8 drawImage×5 getTransform×5 rect×5 height=×3 lineDashOffset=×3 setTransform×3 width=×3
 return {
   dur: "36 秒",
   len: "2.19 m",

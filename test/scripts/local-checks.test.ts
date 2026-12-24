@@ -393,7 +393,7 @@ describe('public/ の素材', () => {
     expect(moved({ 'public/one/x.png': '1b' }, g)).toEqual(ALL);
   });
 
-  it('メニューの図柄の出力だけが指すフォルダは、全ページのメニューだけ', () => {
+  it('メニューの図柄の出力だけが指すフォルダは、一覧のない木では全ページのメニューだけ', () => {
     const m = change({ ...EDITED, 'src/data/art.ts': "export const ART = 'lost/x.png';" });
     const s = scopeOf(tree(m), tree({ ...m, 'public/lost/x.png': '3b' }));
     expect(pagesIn(s)).toEqual(ALL);
@@ -568,7 +568,7 @@ describe('範囲', () => {
     expect(s.get('a')?.why).toEqual({ normal: ['src/tools/a/worker.ts'], menu: [] });
   });
 
-  it('メニューだけに効くファイルの変更は、全ページのメニューだけ', () => {
+  it('メニューだけに効くファイルの変更は、一覧のない木では全ページのメニューだけ', () => {
     const s = scope({ 'src/data/art.ts': 'export const ART = 2;' });
     expect(pagesIn(s)).toEqual(ALL);
     for (const p of ALL) {

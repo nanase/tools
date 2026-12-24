@@ -71,6 +71,22 @@ export function store(k: string, v: unknown): void {
   later();
 }
 
+/**
+ * ほかのタブが k の値を書いたら取り込み、fn に渡す（消したら undefined）。保存はページの設定をまとめて書くので、
+ * 取り込まないと、このタブの次の保存がほかのタブの値を開いたときの値へ戻す。作った曲のような、消えると困る値に使う
+ */
+export function follow(k: string, fn: (v: unknown) => void): void {
+  open();
+  addEventListener('storage', (e) => {
+    if (!KEY || (e.key !== KEY && e.key !== null)) return;
+    const v = read()[k];
+    if (JSON.stringify(v) === JSON.stringify(data[k])) return;
+    if (v === undefined) delete data[k];
+    else data[k] = v;
+    fn(v);
+  });
+}
+
 /** 保存した値を消す（既定値に戻したとき。開き直すと既定値になる） */
 export function forget(k: string): void {
   open();
