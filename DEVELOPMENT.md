@@ -726,9 +726,12 @@ bun run local-checks --update-pr  # 流したあと、今のブランチの PR �
 - 前に流したページと単位のうち、ハッシュと幅が今も合うものは流し直さない
   - 前の記録は、この worktree で前に出したものと、`--update-pr` のときの PR 本文のもの
 - `--par` は `bun run layout` に渡す
-- 同じリポジトリのほかの worktree の `local-checks` とは同時に走らない。ロックが外れるまで待つ
+- 同じリポジトリのほかの worktree の `local-checks` とは同時に走らない。ロックが外れるまで待ち、来た順に流す
   - ロックは git の共通のフォルダ（`git rev-parse --git-common-dir`）の `local-checks.lock`。中に持ち主の PID がある
-  - 持ち主のプロセスが終わっていれば、ロックを引き取って進む
+  - 待っているものは `local-checks.lock.queue` に札を置き、来た順に進む（[scripts/lib/repo-queue.ts](scripts/lib/repo-queue.ts)）。待つ間は、先に待っているものの数を出す
+  - 持ち主のプロセスが終わっていれば、ロックを引き取って進む。待っている間に終わったプロセスは順番から外す
+  - 1 分のあいだ見に来ない待ち手は飛ばす。動き出したら元の順番に戻る
+  - 順番待ちを入れる前の版のブランチの `local-checks` は、順番を守らずに取ることがある
   - 取る・引き取る・外すは、短い排他（`local-checks.lock.mutex`）の中で行う。排他が 10 秒外れなければ止まるので、ほかの `local-checks` が動いていないことを確かめてから消す
   - 仕組みは [scripts/lib/repo-lock.ts](scripts/lib/repo-lock.ts)
 - `local-checks` を通さずに流している `bun run layout`・`style`・`behavior` などがあれば、終わるまで待つ（macOS・Linux だけ）
@@ -746,6 +749,11 @@ bun run local-checks --update-pr  # 流したあと、今のブランチの PR �
 | メニュー | メニュー | 本文のハッシュと、メニューの図柄の出力とメニューの部品（`src/components/Rail.astro`）からたどれるファイル |
 
 - メニューのハッシュは本文のハッシュを含む。本文を調べ直すページは、メニューも調べ直す
+- メニューのハッシュだけが変わったときは、代表のページだけでメニューを調べる
+  - 代表は、カテゴリごとに 1 ページと、一覧にないページ（トップ）。前からあるページを先に選ぶ。選び方は [scripts/local-checks-scope.ts](scripts/local-checks-scope.ts) の `menuPages`
+  - メニューの中身は、選んだカテゴリと現在地の印のほかは、どのページでも同じになる。同じであることは [test/pages/scope-facets.test.ts](test/pages/scope-facets.test.ts) が確かめる
+  - ページの CSS は `main` の外に効かないので、メニューの崩れはページに依らない。特定のページの処理が新しいメニューとだけ合わない崩れは、見つけられない
+  - 一覧が読めない形のときは、全ページで調べる
 - メニューの図柄の出力はメニューの表示にだけ使い、崩れの検査の既定・a・b では読まないので、本文には効かない。一覧は [scripts/local-checks-scope.ts](scripts/local-checks-scope.ts) の `MENU_ROOTS`
 - 下の表の「範囲」は、断りがなければ本文とメニューの両方
 
@@ -758,9 +766,9 @@ bun run local-checks --update-pr  # 流したあと、今のブランチの PR �
 | `astro.config.ts` と、そこからたどれるもの（PostCSS のプラグイン・幅の境目の表など） | 全ページ |
 | 崩れの検査の道具（`scripts/layout.ts` からたどれるもの） | 全ページ |
 | 崩れの検査の許可リスト（`scripts/layout-allow.ts`） | 変えた項目のページ。`page: '*'` の項目は全ページ |
-| メニューの図柄の出力からだけたどれるもの | 全ページのメニュー |
-| ツールの一覧（`src/data/tools.ts`） | 変えた値を出すページ（下の「一覧と図柄」）と、全ページのメニュー。`r` だけなら、そのツールとトップ |
-| カードの図柄（`src/lib/cards/arts/`・`src/tools/<ページ>/card-*.ts`）と図柄の索引（`src/data/card-art.ts`） | その図柄のカードを出すページとトップと、全ページのメニュー |
+| メニューの図柄の出力からだけたどれるもの | 代表のページのメニュー |
+| ツールの一覧（`src/data/tools.ts`） | 変えた値を出すページ（下の「一覧と図柄」）と、代表のページのメニュー。`r` だけなら、そのツールとトップ |
+| カードの図柄（`src/lib/cards/arts/`・`src/tools/<ページ>/card-*.ts`）と図柄の索引（`src/data/card-art.ts`） | その図柄のカードを出すページとトップと、代表のページのメニュー |
 | `public/` のフォルダの素材 | そのフォルダを指すページ。指すページが見つからなければ全ページ（下の「public/ の素材」） |
 | `public/` の直下のファイル（共有の画像を除く）・旧 URL の転送など、ほかのページ以外の出力 | 全ページ |
 | 共有の画像（`public/og.png`・`public/og/`） | なし |
@@ -844,6 +852,8 @@ bun run local-checks --update-pr  # 流したあと、今のブランチの PR �
   - `src/tools/` の外にたどれないファイルがあると、`bun run test` が落ちる（[test/scripts/local-checks.test.ts](test/scripts/local-checks.test.ts)）。どこからも読まなくなったファイルを消し忘れたときも落ちる
   - たどり方の漏れのうち、テストで見つかるのはこの全ページに入る分だけ。ほかのページが直に読むファイルへの漏れは見つからない。import の書き方を増やしたら、たどり方も足す
 - 関係のない main を取り込んでも、範囲のページに効くファイルが変わらなければハッシュは変わらない。流し直さなくてよい
+- main が進んでも、ブランチに取り込まなければ範囲もハッシュも変わらず、記録は有効なまま残る。main と衝突しない限り、取り込まない
+  - 取り込むと、範囲のページに効くファイルが main でも変わっていた分を流し直す。ツールの一覧が変わっていれば、代表のページのメニューも流し直す
 - `@media` の幅の境目（`min-width`・`max-width`）を足すか消すか値を変えると、そのファイルを読むページに境目の前後の幅を足す
   - `min-width:1000px` なら 999 と 1000、`max-width:620px` なら 620 と 621
   - 200 px より狭い幅と 4000 px より広い幅は足さない（`bun run layout` が開けない）
@@ -863,7 +873,7 @@ bun run local-checks --update-pr  # 流したあと、今のブランチの PR �
 
 ### CI での照合
 
-[.github/workflows/local-checks.yml](.github/workflows/local-checks.yml) が、PR を開いたとき・push したとき・本文を書き換えたときに照らします。チェックの名前は `local-checks` です。必須のチェックにはしていません。
+[.github/workflows/local-checks.yml](.github/workflows/local-checks.yml) が、PR を開いたとき・push したとき・本文を書き換えたときに照らします。チェックの名前は `local-checks` で、必須のチェックです。
 
 - 照らすのはブランチの先の版。マージを試した版ではない
 - 範囲が空なら、記録がなくても通る

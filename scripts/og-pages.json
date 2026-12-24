@@ -23,6 +23,7 @@
   "fm-synth": { "hues": ["yellow", "cyan"], "html": "18379ea723dd52f2", "png": "632be6537f07dc8c" },
   "fm-synthesizer": { "hues": ["yellow", "cyan"], "html": "c212fc6745a0b7ea", "png": "3e054ec617ee862f" },
   "waveform": { "hues": ["yellow", "cyan"], "html": "c6f5fd0921b50e5a", "png": "d60c68cf4beb6dd1" },
+  "record": { "hues": ["orange", "yellow"], "html": "c79d7e01bdf455f1", "png": "d03f11e5dbee54da" },
   "noise": { "hues": ["yellow", "cyan"], "html": "c8724d116359e83e", "png": "422b5f66fc5281db" },
   "rhythm-machine": { "hues": ["cyan", "yellow"], "html": "44e81e94e861b669", "png": "d716bdca07cace00" },
   "doppler": { "hues": ["orange", "cyan"], "html": "9e3bdbfe75a9b9d3", "png": "07f18128836c2cfe" },

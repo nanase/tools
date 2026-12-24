@@ -14,7 +14,7 @@
  * - 範囲はページと単位（本文・メニュー）の組。メニューだけが要るページは、崩れの検査をメニューの状態だけで流す
  * - 前に記録したページと単位（この worktree で前に流したもの。--update-pr では PR 本文の記録も）のうち、
  *   ハッシュと幅が今も合うものは流し直さない
- * - 重い検査は、同じリポジトリのほかの worktree と同時に走らせない（ロックと、ほかの検査のプロセスを待つ）
+ * - 重い検査は、同じリポジトリのほかの worktree と同時に走らせない（ロックと、ほかの検査のプロセスを待つ）。ロックは来た順に取る
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -23,7 +23,8 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { failUsage, takeFlag, takeOpt } from './lib/cli';
 import { git as gitIn, gitTree as gitTreeIn } from './lib/git-tree';
-import { release, tryLock } from './lib/repo-lock';
+import { release } from './lib/repo-lock';
+import { tryLockInOrder } from './lib/repo-queue';
 import { sleepSync } from './lib/sleep';
 import {
   checkRecord,
@@ -53,7 +54,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 /** 同時に走らせない検査のプロセス（コマンドラインで見分ける） */
 const HEAVY = /scripts[\\/](layout|style|behavior|audio-golden|layout-shift|loudness|shot-diff)\.ts\b/;
 /** ほかの検査を待つ間隔 [ms] */
-const WAIT_MS = 30_000;
+const WAIT_MS = 10_000;
 
 function usage(msg?: string): never {
   failUsage(
@@ -217,18 +218,20 @@ if (dryRun) process.exit(0);
 /* ---------- 同時に走らせない ---------- */
 const lockDir = resolve(ROOT, git(['rev-parse', '--git-common-dir']).trim(), 'local-checks.lock');
 
-/** ロックを取る。取れるまで待ち、終わると外れる。仕組みは scripts/lib/repo-lock.ts */
+/** ロックを来た順に取る。取れるまで待ち、終わると外れる。仕組みは scripts/lib/repo-queue.ts */
 function lock(): void {
-  let told = false;
+  let told = '';
   for (;;) {
-    const other = tryLock(lockDir, process.pid);
-    if (other === null) {
+    const wait = tryLockInOrder(lockDir, process.pid);
+    if (wait === null) {
       process.on('exit', () => release(lockDir, process.pid));
       for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, () => process.exit(130));
       return;
     }
-    if (!told) console.log(`ほかの worktree の local-checks（PID ${other}）が終わるのを待ちます`);
-    told = true;
+    const who = wait.holder === null ? '' : `（PID ${wait.holder}）`;
+    const msg = `ほかの worktree の local-checks${who}が終わるのを待ちます。先に待っているもの: ${wait.ahead} 件`;
+    if (msg !== told) console.log(msg);
+    told = msg;
     sleepSync(WAIT_MS);
   }
 }
