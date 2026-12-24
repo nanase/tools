@@ -1,5 +1,5 @@
 /**
- * 図に印を付けるピークの選び方と、値の札の置き場所。
+ * 図に印を付けるピークの選び方と、値の文字の置き場所。
  * 最も高い山をそのまま印にすると、高さの近い山が並ぶ音では印と文字が飛び回って読めない。
  * 印を付けた山を追い、ほかの山へ移る回数を抑える
  */
@@ -74,26 +74,6 @@ export function track(P: (k: number) => number, r: Range, prev: Mark | null, now
     : { ...own, since: prev.since, over };
 }
 
-/** 札の位置。left は印の左に置いているか */
-export interface Tag {
-  x: number;
-  y: number;
-  left: boolean;
-}
-/** 印から札までの横の間 */
-const GAP = 11;
-/** 印 (x, y) の横に、w × h の札を W × H の図の中へ収めて置く。右に入らなければ左へ回す */
-export function placeTag(x: number, y: number, w: number, h: number, W: number, H: number, left: boolean): Tag {
-  /* 左右の境で行き来しないよう、右へ戻すのは余裕ができてから */
-  const lim = W - w - GAP - 3,
-    l = x > (left ? lim - 24 : lim);
-  return {
-    x: Math.max(3, l ? x - GAP - w : x + GAP),
-    y: Math.min(H - h - 3, Math.max(3, y - h + 8)),
-    left: l,
-  };
-}
-/** 札を滑らかに追わせるとき、印に重ならない所まで寄せ直した x。間は GAP の半分まで詰めてよい */
-export function keepGap(tx: number, x: number, w: number, left: boolean): number {
-  return left ? Math.max(3, Math.min(tx, x - GAP / 2 - 4.5 - w)) : Math.max(tx, x + GAP / 2 + 4.5);
-}
+/** 長さ w の文字を c を中心に置くときの始点。lo〜hi からはみ出す分は内側へ寄せる */
+export const fitText = (c: number, w: number, lo: number, hi: number): number =>
+  Math.max(lo, Math.min(hi - w, c - w / 2));

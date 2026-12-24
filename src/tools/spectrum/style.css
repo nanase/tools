@@ -14,13 +14,13 @@
   :is(#v-sp,#v-sg)>.spc-foot{order:1}
 }
 /* 図の縦横比。スクリプトが寸法を入れる前から同じ高さにする（寸法は client.ts の dims と対） */
-#sp-svg,#sg-svg{aspect-ratio:462/342}
-.cv-sg canvas{left:calc(100% * 50 / 462);top:calc(100% * 14 / 342);width:calc(100% * 400 / 462);height:calc(100% * 300 / 342)}
+#sp-svg,#sg-svg{aspect-ratio:468/368}
+.cv-sg canvas{left:calc(100% * 50 / 468);top:calc(100% * 40 / 368);width:calc(100% * 346 / 468);height:calc(100% * 300 / 368)}
 @media (--pc){
-  #sp-svg,#sg-svg{aspect-ratio:622/400}
+  #sp-svg,#sg-svg{aspect-ratio:628/410}
   /* 低い画面でも、右の列を送る間に図の下端まで見えるようにする */
-  #sp-svg,.cv-sg{max-width:max(420px,calc((100dvh - var(--rail-h) - 188px) * 622 / 400));margin-inline:auto}
-  .cv-sg canvas{left:calc(100% * 50 / 622);top:calc(100% * 14 / 400);width:calc(100% * 560 / 622);height:calc(100% * 358 / 400)}
+  #sp-svg,.cv-sg{max-width:max(420px,calc((100dvh - var(--rail-h) - 188px) * 628 / 410));margin-inline:auto}
+  .cv-sg canvas{left:calc(100% * 50 / 628);top:calc(100% * 32 / 410);width:calc(100% * 510 / 628);height:calc(100% * 350 / 410)}
 }
 /* スペクトログラムだけの設定（時間の幅・チャンネル）は、スペクトログラムを出している間だけ */
 .tgrid:not(.sg) .sg-only{display:none}
@@ -40,14 +40,16 @@
 .spc-foot>.stag b{font-weight:500;color:var(--ink)}
 .spc-foot .rdbar{margin:0 0 0 auto}
 
-/* ピークの印と値の札。線・目盛り・スペクトログラムの色に重なっても読めるよう、札に地を敷く */
+/* ピークを指す三角形と値。図の外側の余白に置き、波形やスペクトログラムに重ねない */
 .spc-pk{--spc-ink:var(--ink);pointer-events:none}
 .a-sg .spc-pk{--spc-ink:var(--vf-ink)}
-.spc-pk>circle{fill:var(--screen);stroke:var(--spc-ink);stroke-width:2}
-.spc-pk>path{fill:var(--spc-ink)}
-.spc-tag rect{fill:var(--screen);fill-opacity:.88;stroke:var(--grid-2);stroke-width:1}
-.scope .spc-tag text{fill:var(--spc-ink);font:500 11px var(--mono);font-variant-numeric:tabular-nums;white-space:pre}
-.scope .spc-tag .spc-f{font:700 15px var(--mono)}
+.spc-pk path{fill:var(--spc-ink)}
+.scope .spc-pk text{fill:var(--spc-ink);font:500 10.5px var(--mono);font-variant-numeric:tabular-nums}
+.spc-pk .spc-v{font-size:12.5px;font-weight:700}
+@media (--max-559){
+  .scope .spc-pk text{font-size:13px}
+  .spc-pk .spc-v{font-size:13.5px}
+}
 
 /* スペクトラム: PEAK HOLD は同じ色の点線 */
 .st1{stroke:var(--ch1)}.st2{stroke:var(--ch2)}

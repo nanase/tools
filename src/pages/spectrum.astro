@@ -36,12 +36,12 @@ import Theory from '../tools/spectrum/Theory.astro';
             <span class="stag"><b id="s-n">N 4096 · HANN</b></span>
           </div>
           <div class="scope">
-            <svg viewBox="-50 -14 462 342" id="sp-svg" role="img" aria-label="スペクトラム">
-              <defs><clipPath id="sp-clip"><rect x="0" y="-1" width="400" height="302"/></clipPath></defs>
+            <svg viewBox="-50 -40 468 368" id="sp-svg" role="img" aria-label="スペクトラム">
+              <defs><clipPath id="sp-clip"><rect x="0" y="-1" width="346" height="302"/></clipPath></defs>
               <g id="sp-grid"></g>
               <g clip-path="url(#sp-clip)"><path class="t2 hold st2" id="sp-h2"/><path class="t1 hold st1" id="sp-h1"/><path class="t2" id="sp-t2"/><path class="t1" id="sp-t1"/></g>
               <path class="cur" id="sp-cur"/>
-              <g class="spc-pk" id="sp-pk" visibility="hidden"><circle r="4.5"/><g class="spc-tag"><rect width="112" height="52" rx="3"/><text class="spc-f" x="7" y="18"/><text x="7" y="32"/><text x="7" y="45"/></g></g>
+              <g class="spc-pk" id="sp-pk" visibility="hidden"><path d="M0-1l-5-8h10z"/><text y="-14"><tspan class="spc-v"/><tspan class="spc-s" dx="8"/></text><path d="M1 0l8-5v10z"/><text><tspan class="spc-v" x="0"/><tspan class="spc-s" x="0" dy="1.15em">dBFS</tspan></text></g>
             </svg>
           </div>
           <div class="spc-foot"><span class="stag">ピーク <b class="spc-ch">CH1 と CH2 の大きいほう</b></span><ReadBar id="sp-rd" ph="f 12.34 kHz   CH1 −123.45 dBFS   CH2 −123.45 dBFS" /></div>
@@ -56,7 +56,7 @@ import Theory from '../tools/spectrum/Theory.astro';
           <div class="scope">
             <div class="cv cv-sg">
               <canvas id="sg-cv" width="600" height="240"></canvas>
-              <svg viewBox="-50 -14 462 342" id="sg-svg" role="img" aria-label="スペクトログラム"><g id="sg-grid"></g><path class="cur" id="sg-cur"/><g class="spc-pk" id="sg-pk" visibility="hidden"><path d="M2 0l8-5v10z"/><g class="spc-tag"><rect width="156" height="52" rx="3"/><text class="spc-f" x="7" y="18"/><text x="7" y="32"/><text x="7" y="45"/></g></g></svg>
+              <svg viewBox="-50 -40 468 368" id="sg-svg" role="img" aria-label="スペクトログラム"><g id="sg-grid"></g><path class="cur" id="sg-cur"/><g class="spc-pk" id="sg-pk" visibility="hidden"><path d="M1 0l8-5v10z"/><text><tspan class="spc-v" x="0"/><tspan class="spc-s" x="0" dy="1.15em"/></text><text y="-9" text-anchor="end"><tspan class="spc-v"/><tspan class="spc-s" dx="8"/></text></g></svg>
             </div>
           </div>
           <div class="spc-foot"><span class="stag">ピーク <b class="spc-ch">CH1 と CH2 の大きいほう</b></span><ReadBar id="sg-rd" ph="t −1.23 s   f 12.34 kHz   −123.45 dBFS" /></div>

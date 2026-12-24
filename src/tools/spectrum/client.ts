@@ -31,7 +31,7 @@ import { storeToggle } from '@lib/ui/store';
 import { svgXY } from '@lib/ui/svg-point';
 import { Toggle } from '@lib/ui/toggle';
 import { AVG, type Avg, type Key, PARAMS } from './params';
-import { keepGap, type Mark, placeTag, track } from './peak';
+import { fitText, type Mark, track } from './peak';
 
 initToolPage();
 const { a, tick: inTick } = initInput();
@@ -39,18 +39,23 @@ const { a, tick: inTick } = initInput();
 const dbT = (v: number, d = 1) => (v < -150 ? '−∞' : minus(v.toFixed(d)));
 
 /* 表示窓: スペクトラムは 801 点、スペクトログラムは 600 列 × 240 行。窓の寸法 W × H は画面の幅で決める */
-const PC = widthQuery('--pc'),
-  SMALL = widthQuery('--max-559');
-let W = 400,
+const PC = widthQuery('--pc');
+let W = 346,
   H = 300;
 const NP = 801,
   SGW = 600,
   SGH = 240;
 
-/** 図の寸法。広い画面では字が大きくなりすぎないよう、横を細かく取る（縦横比は style.css と対） */
+/**
+ * 図の寸法（縦横比とスペクトログラムの位置は style.css と対）。広い画面では字が大きくなりすぎないよう、細かく取る。
+ * 上と右の余白に、ピークを指す三角形と値を置く
+ */
 function dims(): void {
-  [W, H] = PC.matches ? [560, 358] : [400, 300];
-  for (const id of ['#sp-svg', '#sg-svg']) $(id).setAttribute('viewBox', `-50 -14 ${W + 62} ${H + 42}`);
+  const [w, h, top, right] = PC.matches ? [510, 350, 32, 68] : [346, 300, 40, 72];
+  W = w;
+  H = h;
+  for (const id of ['#sp-svg', '#sg-svg'])
+    $(id).setAttribute('viewBox', `-50 ${-top} ${50 + W + right} ${top + H + 28}`);
   const clip = $('#sp-clip rect');
   clip.setAttribute('width', String(W));
   clip.setAttribute('height', String(H + 2));
@@ -133,13 +138,12 @@ new Choice<'sp' | 'sg'>($('#p-view'), (v) => {
   sgDirty = true;
   pkReset();
 });
-for (const q of [PC, SMALL])
-  q.addEventListener('change', () => {
-    curX = null;
-    sgCur = null;
-    dims();
-    axes();
-  });
+PC.addEventListener('change', () => {
+  curX = null;
+  sgCur = null;
+  dims();
+  axes();
+});
 function setRun(on: boolean): void {
   S.run = on;
   $('#runS').setAttribute('aria-pressed', String(on));
@@ -371,13 +375,11 @@ function cursors(): void {
 }
 
 /* ---------- ピークの印 ---------- */
-/** 札の中身を書き換える間隔 [ms] */
+/** 値の文字を書き換える間隔 [ms] */
 const PK_TXT = 200;
-/** スペクトラムの札の大きさ（spectrum.astro の rect と対）。狭い画面では図の 1 目盛りが小さいので、札を拡大する */
-const TAG = { w: 112, h: 52 } as const;
 let mark: Mark | null = null,
-  /** 札の位置（なければ次に出すとき、印の横へすぐ置く） */
-  tag: { x: number; y: number; left: boolean; since: number } | null = null,
+  /** 値の文字の位置（なければ、次に出すとき三角形のそばへすぐ置く）。fx は上の文字の左端、ly は右の文字の高さ */
+  tag: { fx: number; ly: number; since: number } | null = null,
   txtAt = Number.NEGATIVE_INFINITY;
 /** 印を探すチャンネル。スペクトログラムでは、絵に出ているチャンネルに合わせる */
 function pkCh(): [boolean, boolean] {
@@ -405,7 +407,10 @@ function pkFind(now: number): void {
       )
     : null;
 }
-/** 印と札を描く。図の下端より弱い山（無音など）には付けない */
+/**
+ * ピークを指す三角形と値を描く。スペクトラムは上の縁に周波数、右の縁にレベル、
+ * スペクトログラムは右端の「今」の列に周波数、上の余白にレベルを出す。図の下端より弱い山（無音など）には付けない
+ */
 function drawPk(dt: number, now: number): void {
   const sg = S.view === 'sg',
     g = $(sg ? '#sg-pk' : '#sp-pk'),
@@ -419,36 +424,46 @@ function drawPk(dt: number, now: number): void {
     txtAt = Number.NEGATIVE_INFINITY;
     return;
   }
-  /* 最も強い音が表示する範囲の外にあると、補間した周波数も範囲を少し出る。印は図の端に留める */
-  const x = Math.max(0, Math.min(W, ax.fwd(pk.f) * W)),
-    y = sg ? H - x * (H / W) : Math.max(0, Math.min(H, yOf(10 ** (pk.db / 10)))),
-    z = SMALL.matches ? 1.4 : 1,
-    [m, t] = g.children;
-  m.setAttribute('transform', sg ? `translate(${W} ${y.toFixed(1)})` : `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-  /* 別の山へ移ったときはすぐ動かし、同じ山を追う間はゆっくり追わせて文字の揺れを抑える */
-  const to = placeTag(x, y, TAG.w * z, TAG.h * z, W, H, tag?.left ?? false),
-    jump = tag?.since !== pk.since || tag.left !== to.left,
-    e = !tag || jump ? 1 : 1 - Math.exp(-dt / 120);
+  const jump = tag?.since !== pk.since,
+    [fv, fu] = fmtR(pk.f, 'Hz', 5).split(' '),
+    lv = dbT(pk.db, 2),
+    nt = noteOf(pk.f),
+    note = nt ? `${nt.name} ${nt.cent >= 0 ? '+' : '−'}${Math.abs(nt.cent)} セント` : '',
+    v = g.querySelectorAll('tspan');
+  if (jump || now - txtAt >= PK_TXT) {
+    txtAt = now;
+    const s = sg ? [fv, fu, `${lv} dBFS`, note] : [`${fv} ${fu}`, note, lv, 'dBFS'];
+    v.forEach((el, i) => {
+      txt(el, s[i]);
+    });
+    svg.setAttribute('aria-label', `${name}。ピーク ${fv} ${fu}、${lv} dBFS${note && `、${note}`}`);
+  }
+  /* 最も強い音が表示する範囲の外にあると、補間した周波数も範囲を少し出る。三角形は図の端に留める */
+  const p = Math.max(0, Math.min(1, ax.fwd(pk.f))),
+    y = sg ? (1 - p) * H : Math.max(0, Math.min(H, yOf(10 ** (pk.db / 10)))),
+    move = (el: Element, x: number, y: number) =>
+      el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`),
+    /* 別の山へ移ったときはすぐ動かし、同じ山を追う間はゆっくり追わせて文字の揺れを抑える */
+    e = jump ? 1 : 1 - Math.exp(-dt / 120),
+    ease = (a: number | undefined, b: number) => (a ?? b) * (1 - e) + b * e,
+    [a, b, c, d] = g.children,
+    top = b as SVGTextElement;
   tag = {
-    x: keepGap((tag?.x ?? 0) * (1 - e) + to.x * e, x, TAG.w * z, to.left),
-    y: (tag?.y ?? 0) * (1 - e) + to.y * e,
-    left: to.left,
+    fx: sg ? 0 : ease(tag?.fx, fitText(p * W, top.getComputedTextLength(), 0, W)),
+    /* 右の文字は 2 行。端では、どちらの行も図の高さからはみ出さない所まで寄せる */
+    ly: ease(tag?.ly, Math.max(9, Math.min(H - 14, y + 4))),
     since: pk.since,
   };
-  /* スペクトログラムでは印だけを右端の「今」の列に付け、札は最も古い側の隅に置く */
-  t.setAttribute('transform', `translate(${sg ? '4 4' : `${tag.x.toFixed(1)} ${tag.y.toFixed(1)}`}) scale(${z})`);
-  if (!jump && now - txtAt < PK_TXT) return;
-  txtAt = now;
-  const nt = noteOf(pk.f),
-    s = [
-      fmtR(pk.f, 'Hz', 5),
-      `${dbT(pk.db, 2)} dBFS`,
-      nt ? `${nt.name} ${nt.cent >= 0 ? '+' : '−'}${Math.abs(nt.cent)} セント` : '',
-    ];
-  t.querySelectorAll('text').forEach((el, i) => {
-    txt(el, sg && !i ? `ピーク ${s[0]}` : s[i]);
-  });
-  svg.setAttribute('aria-label', `${name}。ピーク ${s.filter(Boolean).join('、')}`);
+  if (sg) {
+    move(a, W, y);
+    move(b, W + 13, tag.ly);
+    move(c, W, 0);
+  } else {
+    move(a, p * W, 0);
+    move(b, tag.fx, 0);
+    move(c, W, y);
+    move(d, W + 13, tag.ly);
+  }
 }
 
 /* ---------- 解析の値 ---------- */

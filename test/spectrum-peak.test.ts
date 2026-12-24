@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { keepGap, type Mark, placeTag, type Range, track } from '../src/tools/spectrum/peak';
+import { fitText, type Mark, type Range, track } from '../src/tools/spectrum/peak';
 
 /** 1 bin = 10 Hz、0〜4000 Hz のリニア軸 */
 const r: Range = { k0: 0, k1: 400, df: 10, fwd: (f) => f / 4000, inv: (x) => x * 4000 };
@@ -76,32 +76,10 @@ describe('印を付ける山', () => {
   });
 });
 
-describe('札の置き場所', () => {
-  const W = 560,
-    H = 358,
-    w = 112,
-    h = 52;
-  test('図の中に収まる', () => {
-    for (const left of [false, true])
-      for (let x = 0; x <= W; x += 7)
-        for (let y = 0; y <= H; y += 11) {
-          const t = placeTag(x, y, w, h, W, H, left);
-          expect(t.x).toBeGreaterThanOrEqual(3);
-          expect(t.x + w).toBeLessThanOrEqual(W - 3);
-          expect(t.y).toBeGreaterThanOrEqual(3);
-          expect(t.y + h).toBeLessThanOrEqual(H - 3);
-          /* 印（半径 4.5 の円）に重ねない */
-          expect(t.x > x + 5 || t.x + w < x - 5).toBe(true);
-        }
-  });
-  test('遅れて追う間も印に重ならない', () => {
-    expect(keepGap(100, 100, w, false)).toBeGreaterThan(104.5);
-    expect(keepGap(400, 480, w, true) + w).toBeLessThan(475.5);
-  });
-  test('左右の境で行き来しない', () => {
-    const x = W - w - 14;
-    expect(placeTag(x - 5, 100, w, h, W, H, false).left).toBe(false);
-    expect(placeTag(x - 5, 100, w, h, W, H, true).left).toBe(true);
-    expect(placeTag(x - 30, 100, w, h, W, H, true).left).toBe(false);
+describe('値の文字の置き場所', () => {
+  test('中ほどでは中央にそろえ、端では内側へ寄せる', () => {
+    expect(fitText(250, 100, 0, 510)).toBe(200);
+    expect(fitText(0, 100, 0, 510)).toBe(0);
+    expect(fitText(510, 100, 0, 510)).toBe(410);
   });
 });
