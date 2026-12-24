@@ -265,6 +265,9 @@ export function figureSvg(R: FigRay, pop: Population, moon: boolean, small = fal
       r.map((x) => x.e),
     )}"/>`;
   }
+  /* 平行な面から出る光は色が分かれない */
+  const [red, violet] = [edge[0][0], edge[BANDS][0]],
+    colored = !!red && !!violet && dot(unit(add(red.e, red.p, -1)), unit(add(violet.e, violet.p, -1))) < 0.99999;
   const head = (from: V3, to: V3, sz: number) => {
     const A = pr(from),
       B = pr(to),
@@ -281,6 +284,34 @@ export function figureSvg(R: FigRay, pop: Population, moon: boolean, small = fal
     rayOut = `<g class="hl-glow">${beamOut}</g><path class="xout" d="${line([pl, tip].map(pr))}"/><path class="xar" d="${head(pl, tip, hs)}"/>`,
     inFront = front.get(R.path[0]),
     outFront = front.get(R.path[R.path.length - 1]);
+
+  /* ---- 板が回る軸（Lowitz の姿勢）: 結晶の外へ延ばした線と、回る向きの弧 ---- */
+  const ax3 = R.axis && (dot(R.axis, V.cam) > 0 ? R.axis : ([-R.axis[0], -R.axis[1], -R.axis[2]] as V3)),
+    axL = 1.42 * rad;
+  let axFar = '',
+    axNear = '',
+    axIn = '',
+    axEnds: P2[] = [],
+    turn: P2[] = [];
+  if (ax3) {
+    const at = (t: number): V3 => [t * ax3[0], t * ax3[1], t * ax3[2]],
+      /* 軸が結晶の面から出る所 */
+      s = Math.min(...list.map((q) => (dot(q.n, ax3) > 1e-6 ? q.h / dot(q.n, ax3) : 1e9)));
+    axEnds = [pr(at(axL)), pr(at(-axL))];
+    axNear = `<path class="hl-axis" d="${line([pr(at(s)), axEnds[0]])}"/>`;
+    axFar = `<path class="hl-axis" d="${line([pr(at(-s)), axEnds[1]])}"/>`;
+    axIn = `<path class="hl-axis in" d="${line([pr(at(-s)), pr(at(s))])}"/>`;
+    if (!small) {
+      const u = unit([-ax3[1], ax3[0], 0]),
+        v: V3 = [ax3[1] * u[2] - ax3[2] * u[1], ax3[2] * u[0] - ax3[0] * u[2], ax3[0] * u[1] - ax3[1] * u[0]],
+        ring3 = Array.from({ length: 25 }, (_, i) => {
+          const t = ((-60 + 12 * i) * Math.PI) / 180;
+          return add(add(at(1.24 * rad), u, 0.17 * rad * Math.cos(t)), v, 0.17 * rad * Math.sin(t));
+        });
+      turn = ring3.map(pr);
+      axNear += `<path class="hl-turn" d="${line(turn)}"/><path class="hl-axh" d="${head(ring3[22], ring3[24], 9)}"/>`;
+    }
+  }
 
   /* ---- 面の番号: 重ならない所へずらす ---- */
   const placed: P2[] = [],
@@ -399,10 +430,54 @@ export function figureSvg(R: FigRay, pop: Population, moon: boolean, small = fal
     const ay = Math.max(20, A0[1] - 14),
       end = ax > cx;
     keep.push([end ? ax - 4 * EM : ax, ay - EM, end ? ax : ax + 4 * EM, ay + 5], [bx - EM, by - 14, bx + EM, by + 9]);
-    words =
+    if (ax3) {
+      /* 「回転の軸」は軸の手前の端のまわりで、光・番号・ほかの文字から最も離れる所へ */
+      const xs = turn.map((p) => p[0]),
+        ys = turn.map((p) => p[1]);
+      keep.push([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]);
+      const hw = 2 * EM + 2,
+        hit = (x: number, y: number) =>
+          keep.some((b) => x + hw > b[0] - 3 && x - hw < b[2] + 3 && y + 9 > b[1] - 3 && y - 14 < b[3] + 3) ||
+          placed.some((p) => Math.abs(p[0] - x) < hw + 14 && Math.abs(p[1] - y) < 24);
+      const body2 = hull(R.verts.map(pr)),
+        /* 結晶の上に載るか */
+        onIce = (x: number, y: number) => {
+          const side = body2.map((a, i) => {
+            const b = body2[(i + 1) % body2.length];
+            return Math.sign((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]));
+          });
+          return side.every((v) => v === side[0]);
+        };
+      let tx = 0,
+        ty = 0,
+        ts = -1e9;
+      for (const q of [22, 30, 40, 52, 66, 82, 100])
+        for (let i = 0; i < 24; i++) {
+          const x = axEnds[0][0] + (hw + 0.5 * q) * Math.cos((i * Math.PI) / 12),
+            y = axEnds[0][1] + q * Math.sin((i * Math.PI) / 12);
+          if (x < hw + 4 || x > W - hw - 4 || y < 22 || y > H - 48 || hit(x, y)) continue;
+          const v =
+            Math.min(
+              ...[-hw, -hw / 2, 0, hw / 2, hw].map(
+                (o) => Math.min(far2(x + o, y - 3), 44) - (onIce(x + o, y - 3) ? 24 : 0),
+              ),
+            ) -
+            0.3 * q;
+          if (v > ts + 1e-6) {
+            ts = v;
+            tx = x;
+            ty = y;
+          }
+        }
+      if (ts > -1e9) {
+        keep.push([tx - hw, ty - 14, tx + hw, ty + 9]);
+        words = `<text class="hl-axt" x="${f1(tx)}" y="${f1(ty + 4)}" text-anchor="middle">回転の軸</text>`;
+      }
+    }
+    words +=
       `<text x="${f1(ax)}" y="${f1(ay)}" text-anchor="${end ? 'end' : 'start'}">光源から</text>` +
       `<text class="xc" x="${f1(bx)}" y="${f1(by + 4)}" text-anchor="middle">目へ</text>` +
-      `<text x="14" y="368">破線の円は水平面</text>${beamOut && R.path.length > 1 ? `<text x="546" y="368" text-anchor="end">色の開きは${SPREAD}倍</text>` : ''}`;
+      `<text x="14" y="368">破線の円は水平面</text>${beamOut && colored ? `<text x="546" y="368" text-anchor="end">色の開きは${SPREAD}倍</text>` : ''}`;
   }
   return (
     `<defs>${defs}</defs>` +
@@ -418,15 +493,19 @@ export function figureSvg(R: FigRay, pop: Population, moon: boolean, small = fal
             const a = env(reflect([-V.cam[0], -V.cam[1], -V.cam[2]], n), [0, 0, 0]);
             return Math.min(1, 0.05 + 0.4 * a[1] ** 0.6 + 0.6 * Math.max(0, dot(n, toSun)));
           },
-          [rays, ...edge.flatMap((r, i) => (r.length && i % 3 === 0 ? [[pr(r[0].p), pr(r[0].e)]] : []))],
+          [
+            rays,
+            ...(ax3 ? [axEnds] : []),
+            ...edge.flatMap((r, i) => (r.length && i % 3 === 0 ? [[pr(r[0].p), pr(r[0].e)]] : [])),
+          ],
           keep,
         )) +
-    `<path class="xhz" d="${far}"/>${inFront ? '' : rayIn}${outFront ? '' : rayOut}` +
+    `<path class="xhz" d="${far}"/>${axFar}${inFront ? '' : rayIn}${outFront ? '' : rayOut}` +
     `<g class="hl-ice">${body}</g><path class="xfe b" d="${hitB}"/><path class="xh" d="${hidden}"/>` +
     /* 結晶の向こうを通る光を、氷を透かして見せる */
     `<g class="hl-thru">${inFront ? '' : rayIn}${outFront ? '' : rayOut}</g>` +
-    `<g class="hl-glow">${beamMid}</g><path class="xray" d="${line(R.pts.map(pr))}"/>` +
+    `${axIn}<g class="hl-glow">${beamMid}</g><path class="xray" d="${line(R.pts.map(pr))}"/>` +
     `<path class="xfe" d="${hitF}"/><path class="hl-edge" d="${sil}Z${edges}"/><path class="xe" d="${edges}"/>` +
-    `${inFront ? rayIn : ''}${outFront ? rayOut : ''}<path class="xhz n" d="${near}"/>${nums}${words}`
+    `${axNear}${inFront ? rayIn : ''}${outFront ? rayOut : ''}<path class="xhz n" d="${near}"/>${nums}${words}`
   );
 }

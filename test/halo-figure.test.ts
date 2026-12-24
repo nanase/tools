@@ -46,7 +46,9 @@ const CASES = FIG.flatMap((h) =>
         ? [-3, 0, 5]
         : h.k === 'parry'
           ? [3, 23, 40]
-          : [3, 23, 50]
+          : h.k === 'lta'
+            ? [23, 27, 31]
+            : [3, 23, 50]
   ).map((e) => [h.k, e] as const),
 ).filter(([k, e]) => ray(k, e));
 
@@ -100,6 +102,13 @@ describe('光路の図の、出ていく光の色', () => {
       expect(col(b)[2]).toBeGreaterThan(col(b)[0]);
     },
   );
+});
+
+describe('色の開きの注記', () => {
+  it('色が分かれない 120° 幻日には出さない', () => {
+    expect(figureSvg(ray('p120', 23) as FigRay, figOf('p120').pop, false)).not.toContain('色の開き');
+    expect(figureSvg(ray('par', 23) as FigRay, figOf('par').pop, false)).toContain(`色の開きは${SPREAD}倍`);
+  });
 });
 
 describe('光が面をかすめるときの図', () => {
@@ -172,6 +181,16 @@ describe('光路の図の収まり', () => {
             t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
           expect(Math.hypot(x - ax - t * dx, y - ay - t * dy)).toBeGreaterThan(8);
         }
+  });
+
+  it.each([3, 23, 50])('ローウィッツアーク（光源の高度 %i°）: 回転の軸と名前を描き、小さな図では名前を省く', (e) => {
+    const R = ray('lowitz', e) as FigRay,
+      pop = figOf('lowitz').pop,
+      svg = figureSvg(R, pop, false);
+    expect(tags(svg, /<path class="hl-axis[^>]*>/g)).toHaveLength(3);
+    expect(boxes(svg, 12, 14).map((b) => b.name)).toContain('回転の軸');
+    expect(figureSvg(R, pop, false, true)).not.toContain('回転の軸');
+    expect(figureSvg(ray('par', 23) as FigRay, figOf('par').pop, false)).not.toContain('hl-axis');
   });
 
   it('全画面の左下の図は、光が通る面の番号だけを出し、背景と粒を描かない', () => {

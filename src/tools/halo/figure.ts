@@ -2,7 +2,21 @@
  * 結晶の中の光路の図: ハロごとに、そのハロへ向かう光線を 1 本探し（CPU の追跡）、光路の文を作る。絵は draw.ts
  */
 import { minus } from '@lib/num/format';
-import { altaz, CHA_MIN, CZA_MAX, chaAlt, czaAlt, minDev, N550, PAR_MAX, parAz, R22, R46, type V3 } from './labels';
+import {
+  altaz,
+  around,
+  CHA_MIN,
+  CZA_MAX,
+  chaAlt,
+  czaAlt,
+  minDev,
+  N550,
+  PAR_MAX,
+  parAz,
+  R22,
+  R46,
+  type V3,
+} from './labels';
 import { type Crystal, crystal, family, orient, type Population, Rng, sunRay, traceRay } from './trace';
 
 const D = Math.PI / 180;
@@ -17,6 +31,8 @@ export interface FigHalo {
   /** 光源の高度 e のとき出ないなら理由 */
   none?: (e: number) => string | null;
   ok: (path: number[], d: V3, e: number) => boolean;
+  /** 光の束を描けるよう、通る点を結晶の稜からこれだけ離す（外接球の半径との比） */
+  gap?: number;
 }
 
 const P = (o: Partial<Population>): Population => ({
@@ -33,6 +49,11 @@ const ang = (a: V3, b: V3) => Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a
 const azOf = (d: V3) => Math.atan2(-d[1], d[0]) / D;
 const altOf = (d: V3) => Math.asin(Math.max(-1, Math.min(1, d[2]))) / D;
 const PLATE = P({ orient: 'plate', ca: 0.5 });
+const COLUMN = P({ orient: 'column', ca: 2 });
+const PYRAMID = P({ ca: 0.3, pyr: 0.6 });
+/** 同じ端の錐面 2 枚で、1 つ置いて隣にあるもの（80.2° のくさび） */
+const pyr80 = (a: number, b: number) =>
+  a >= 13 && b >= 13 && Math.floor(a / 10) === Math.floor(b / 10) && [2, 4].includes(Math.abs(a - b));
 
 export const FIG: FigHalo[] = [
   {
@@ -75,8 +96,26 @@ export const FIG: FigHalo[] = [
     k: 'uta',
     name: '上端接弧',
     cry: '柱状の結晶（c 軸が水平）',
-    pop: P({ orient: 'column', ca: 2 }),
-    ok: (p, d, e) => p.length === 2 && family(p) === 1 && Math.abs(azOf(d)) < 3 && altOf(d) > e + 15,
+    pop: COLUMN,
+    /* 光源が高いと、ハロの上の端は天頂を越えて反対の方位に出る */
+    ok: (p, d, e) =>
+      p.length === 2 &&
+      family(p) === 1 &&
+      (e + R22 > 90 ? ang(d, around(e, R22, 0)) < 3 : Math.abs(azOf(d)) < 3 && altOf(d) > e + 15),
+  },
+  {
+    k: 'lta',
+    name: '下端接弧',
+    cry: '柱状の結晶（c 軸が水平）',
+    pop: COLUMN,
+    none: (e) =>
+      e < R22 + 1
+        ? `光源の高度が約 ${Math.ceil(R22 + 1)}° より低いと、下端接弧は地平線の下に隠れます`
+        : e >= 32
+          ? '光源の高度が 32° 以上では、下端接弧は上端接弧とつながって外接ハロになります'
+          : null,
+    ok: (p, d, e) => p.length === 2 && family(p) === 1 && Math.abs(azOf(d)) < 3 && altOf(d) < e - 15 && d[2] > 0,
+    gap: 0.04,
   },
   {
     k: 'pc',
@@ -84,6 +123,22 @@ export const FIG: FigHalo[] = [
     cry: '板状の結晶（底面が水平）',
     pop: PLATE,
     ok: (p, d) => p.length === 1 && p[0] >= 3 && Math.abs(azOf(d) - 70) < 15,
+  },
+  {
+    k: 'p120',
+    name: '120° 幻日',
+    cry: '板状の結晶（底面が水平）',
+    pop: PLATE,
+    none: (e) => (e < 1 ? '光源が地平線に近いと、水平な底面から光がほとんど入らないため、120° 幻日は出ません' : null),
+    ok: (p, d, e) =>
+      p.length === 4 &&
+      p[0] === 1 &&
+      p[1] >= 3 &&
+      p[2] >= 3 &&
+      p[3] === 2 &&
+      Math.abs(altOf(d) - e) < 0.6 &&
+      Math.abs(azOf(d) + 120) < 2,
+    gap: 0.02,
   },
   {
     k: 'h46',
@@ -125,12 +180,35 @@ export const FIG: FigHalo[] = [
       altOf(d) < e + 40,
   },
   {
+    k: 'lowitz',
+    name: 'ローウィッツアーク',
+    cry: '長い対角線のまわりに傾いた板',
+    pop: P({ orient: 'lowitz', ca: 0.25, tilt: 0.5, rot: 20 }),
+    ok: (p, d, e) => {
+      const a = ang(d, altaz(e, 0));
+      return p.length === 2 && a > 20 && a < 26 && d[1] > 0 && altOf(d) > e + 2.5 && altOf(d) < e + 6;
+    },
+    gap: 0.04,
+  },
+  {
     k: 'p9',
     name: '9° の暈',
     cry: '錐面のある結晶（向きはランダム）',
-    pop: P({ ca: 0.3, pyr: 0.6 }),
+    pop: PYRAMID,
     ok: (p, d, e) =>
       p.length === 2 && family(p) === 5 && Math.abs(ang(d, altaz(e, 0)) - minDev(N550, 28) - 0.3) < 0.4 && d[2] > 0,
+  },
+  {
+    k: 'p35',
+    name: '35° の暈',
+    cry: '錐面のある結晶（向きはランダム）',
+    pop: PYRAMID,
+    ok: (p, d, e) =>
+      p.length === 2 &&
+      pyr80(p[0], p[1]) &&
+      Math.abs(ang(d, altaz(e, 0)) - minDev(N550, 80.22) - 0.3) < 0.4 &&
+      d[2] > 0,
+    gap: 0.04,
   },
 ];
 
@@ -146,6 +224,8 @@ export interface FigRay {
   pts: V3[];
   inDir: V3;
   outDir: V3;
+  /** Lowitz の姿勢だけ: 板が回る軸（向かい合う頂点を結ぶ長い対角線）の向き */
+  axis?: V3;
 }
 
 /** 結晶の頂点（側面 6 枚と、錐面があれば上下の六角形を縮めたもの）と、面ごとの頂点の番号 */
@@ -204,14 +284,29 @@ function geometry(C: Crystal): { verts: V3[]; polys: Map<number, number[]> } {
   return { verts: vs, polys };
 }
 
+/** 光線が通る点から、その面の隣の面までの距離のうち最も短いもの */
+function edgeGap(C: Crystal, path: number[], pts: number[]): number {
+  let m = Number.POSITIVE_INFINITY;
+  for (let j = 0; j < path.length; j++)
+    for (let i = 0; i < C.h.length; i++)
+      if (C.id[i] !== path[j])
+        m = Math.min(
+          m,
+          C.h[i] - C.n[3 * i] * pts[3 * j] - C.n[3 * i + 1] * pts[3 * j + 1] - C.n[3 * i + 2] * pts[3 * j + 2],
+        );
+  return m;
+}
+
 /**
  * 光線を探す（見つからなければ null）。budget 本まで試す。重い探索は呼び出し側で分けて、何回かに分けて呼ぶ
  */
-export function findRay(h: FigHalo, e: number, budget: number, seed: number): FigRay | null {
+export function findRay(h: FigHalo, e: number, budget: number, seed: number, gap = h.gap ?? 0): FigRay | null {
   const g = new Rng(seed),
     C = crystal(h.pop.ca, h.pop.pyr ?? 0),
     M = new Float64Array(9),
     n = N550;
+  /* 稜の近くしか通れない高度では、初めに見つけた光線を使う */
+  let spare: FigRay | null = null;
   for (let i = 0; i < budget; i++) {
     orient(h.pop, g, M);
     const [dx, dy, dz] = sunRay(e, g),
@@ -220,6 +315,8 @@ export function findRay(h: FigHalo, e: number, budget: number, seed: number): Fi
     if (!r) continue;
     const sky: V3 = [-r.x, -r.y, -r.z];
     if (!h.ok(r.path, sky, e)) continue;
+    const clear = !gap || edgeGap(C, r.path, pts) >= gap * C.rb;
+    if (!clear && spare) continue;
     const w = (x: number, y: number, z: number): V3 => [
       M[0] * x + M[1] * y + M[2] * z,
       M[3] * x + M[4] * y + M[5] * z,
@@ -234,7 +331,7 @@ export function findRay(h: FigHalo, e: number, budget: number, seed: number): Fi
       }));
     const P: V3[] = [];
     for (let j = 0; j < pts.length; j += 3) P.push(w(pts[j], pts[j + 1], pts[j + 2]));
-    return {
+    const R: FigRay = {
       e,
       path: r.path,
       verts: geo.verts.map((v) => w(v[0], v[1], v[2])),
@@ -242,13 +339,22 @@ export function findRay(h: FigHalo, e: number, budget: number, seed: number): Fi
       pts: P,
       inDir: [dx, dy, dz],
       outDir: [r.x, r.y, r.z],
+      ...(h.pop.orient === 'lowitz' && { axis: w(0, 1, 0) }),
     };
+    if (clear) return R;
+    spare = R;
   }
-  return null;
+  return spare;
 }
 
 /** 面の名前 */
 export const faceName = (id: number): string => (id <= 2 ? `底面 ${id}` : id <= 8 ? `側面 ${id}` : `錐面 ${id}`);
+
+/** 底面が水平から傾く角 [°] */
+const tiltOf = (R: FigRay): number => {
+  const top = R.faces.find((f) => f.id === 1);
+  return top ? Math.acos(Math.min(1, Math.abs(top.n[2]))) / D : 0;
+};
 
 /** 光路の文（図の下の説明） */
 export function caption(
@@ -277,11 +383,12 @@ export function caption(
     wedge = 180 - Math.acos(Math.max(-1, Math.min(1, fa.n[0] * fb.n[0] + fa.n[1] * fb.n[1] + fa.n[2] * fb.n[2]))) / D;
   const w = Number.isNaN(wedge) ? '—' : `${wedge.toFixed(1)}°`,
     md = Number.isNaN(wedge) ? '—' : `${minDev(N550, wedge).toFixed(2)}°`,
+    cry = R.axis ? h.cry.replace('傾いた', ` ${tiltOf(R).toFixed(1)}° 傾いた`) : h.cry,
     mid = R.path.length > 2 ? `、中で ${R.path.slice(1, -1).map(faceName).join('・')} に反射してから` : '';
   return {
     path: R.path.map(faceName).join(' → '),
     text:
-      `${h.cry}。${src}の光は${faceName(a)}から入り${mid}、${faceName(b)}から出ます。` +
+      `${cry}。${src}の光は${faceName(a)}から入り${mid}、${faceName(b)}から出ます。` +
       (R.path.length === 2 ? `2 つの面のなす角は ${w} で、プリズムと同じように光を曲げます。` : ''),
     wedge: w,
     minDev: md,

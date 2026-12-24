@@ -31,7 +31,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   gif: 'big hx-app hx-comment hx-data hx-desc hx-ext hx-gce hx-gct hx-header hx-junk hx-lct hx-lsd hx-mincode hx-sub hx-text hx-trailer k-app k-comment k-data k-desc k-ext k-gce k-gct k-header k-junk k-lct k-lsd k-mincode k-text k-trailer new nw nx',
   guitar:
     'a-body a-chd a-midi a-neck a-pk a-play a-room a-wave band chd chd-keys ck ck-s ckb cnx cnx-e cq cv-seg cv-shape est ky mkp neck nkw ny pbtns pick pl-bar sm stw wd',
-  halo: 'a-cloud a-cry a-e a-m a-ph a-ray a-s a-sun a-view add fs-cap fs-map fs-p fs-sec fs-v hls hv hv-msg ld ln nofig ph-meta ph-pair ph-pick ph-sim phs popc round v-rate xar xar1 xc xcap xe xfe xh xhz xin xn xnone xout xray xs',
+  halo: 'a-e a-m a-ph a-s a-sun a-view add fs-cap fs-map fs-p fs-sec fs-v hls hv hv-msg ld ln ph-meta ph-pair ph-pick ph-sim phs popc round v-rate xar xar1 xc xcap xe xfe xh xhz xin xn xnone xout xray xs',
   handwriting: 'ar bar blank diff flash k kl nodata p top',
   i2c: 'i2-addr i2-hB i2-hO i2-hZ i2-mk i2-sq i2-sq-m i2-sq-m2 i2-sq-s s',
   iir: 'a-coef a-fr a-pz a-tm axl bagrid batab c-a c-b ctab iin m1 m2 mk0 msk mskl mul ng ok oob pm presp pz pzf pzw qtab stz tblw uc zm',
