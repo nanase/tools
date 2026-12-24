@@ -114,6 +114,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   spectrum: 'spc',
   spi: 'spi',
   'state-machine': 'sm',
+  suikinkutsu: 'sk',
   sunrise: 'sun',
   'svg-theme-checker': 'stc',
   temperament: 'tem',

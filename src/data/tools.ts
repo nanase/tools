@@ -335,7 +335,7 @@ const LIST = [
     t: '残響',
     d: '部屋の反射を鏡像法で求めインパルス応答を畳み込んで響きを聞きます',
     ic: 'rv',
-    r: ['convolution', 'thunder', 'doppler', 'spatial-audio'],
+    r: ['convolution', 'suikinkutsu', 'doppler', 'spatial-audio'],
     k: 'reverb reverberation 残響 反響 エコー echo やまびこ 鏡像法 image source method インパルス応答 impulse response rir 残響時間 rt60 t60 sabine セイビン eyring アイリング 吸音率 absorption coefficient 初期反射 early reflection 後部残響 late reverberation 臨界距離 critical distance 平均自由行程 edt t20 t30 c80 d50 schroeder シュレーダー 畳み込み convolution convolver 部屋 ホール 教会 屋外 オーディオ audio',
   },
   {
@@ -346,6 +346,15 @@ const LIST = [
     ic: 'th',
     r: ['reverb', 'doppler', 'impact', 'spatial-audio'],
     k: 'thunder 雷鳴 雷 かみなり 稲妻 稲光 lightning 落雷 放電路 衝撃波 shock wave n波 n-wave ゴロゴロ バリバリ rumble clap 光ってから 3秒 1km 距離 空気の吸収 air absorption iso 9613 反射 こだま 影の領域 shadow zone few ribner tortuosity オーディオ audio',
+  },
+  {
+    id: 'suikinkutsu',
+    c: '音響',
+    t: '水琴窟',
+    d: '地中のかめに落ちたしずくの音を響かせます',
+    ic: 'sk',
+    r: ['reverb', 'siphon', 'geyser', 'recorder'],
+    k: 'suikinkutsu 水琴窟 すいきんくつ 日本庭園 庭 手水鉢 ちょうずばち つくばい 蹲踞 柄杓 筧 かめ 甕 瓶 壺 地中 しずく 雫 水滴 水音 drop dripping water 泡 bubble 気泡 ミナールト minnaert 共鳴 resonance 固有振動 固有モード eigenmode 有限要素法 finite element 余韻 残響 ヘルムホルツ helmholtz 円筒 釣り鐘 形 水の深さ 癒やし 環境音 高速度撮影 オーディオ audio webgl',
   },
   {
     id: 'shepard-tone',
@@ -953,7 +962,7 @@ const LIST = [
     t: 'サイフォン',
     d: '水を管で持ち上げて流す仕組みを身近な物と冷泉で見ます',
     ic: 'sf',
-    r: ['geyser', 'maxwell-demon', 'impact', 'tide'],
+    r: ['geyser', 'maxwell-demon', 'suikinkutsu', 'tide'],
     k: 'サイフォン サイホン siphon syphon 間欠冷泉 間歇冷泉 間欠泉 intermittent spring periodic spring rhythmic spring 草間 新見 ピリオディック・スプリング wyoming 教訓茶碗 ピタゴラスカップ pythagorean cup tantalus cup 灯油ポンプ 灯油 ポリタンク 水槽 水換え アクアリウム トイレ 便器 サイフォン式 洗浄 呼び水 落差 負圧 大気圧 蒸気圧 沸騰 キャビテーション cavitation ベルヌーイ bernoulli 流体 fluid 水 物理 physics',
   },
   {

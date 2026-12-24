@@ -1,0 +1,148 @@
+/* 水琴窟のページ。断面図は明暗の設定によらず同じ景色なので、図に重ねる部品の色（--sk-*）も変えない */
+:root{--sk-shade:rgb(20 16 13/.74);--sk-ink:#f4f2ec;--sk-hi:#ffa63e;--sk-lo:#3f9bf0}
+
+/* 断面図。パネルの縁まで広げ、拡大図・グラフ・操作を上に重ねる */
+.sk-stage{position:relative;margin:-12px -14px -14px;height:clamp(560px,calc(100vh - 220px),900px);border-radius:0 0 7px 7px;overflow:hidden;background:#2a2019;isolation:isolate;user-select:none;-webkit-user-select:none}
+.sk-stage>[hidden]{display:none}
+.sk-gl,.sk-lead,.sk-hs{position:absolute;inset:0;display:block;width:100%;height:100%}
+.sk-nogl :is(.sk-gl,.sk-lbs,.sk-lead,.sk-hs){visibility:hidden}
+.sk-noph .sk-photo{display:none}
+.sk-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:60px 20px;color:#fff;font-size:14px;line-height:1.8;text-align:center}
+.sk-lead{pointer-events:none}
+.sk-lead path{fill:none;stroke:var(--sk-ink);stroke-width:1.2;stroke-dasharray:4 4;opacity:.75}
+.sk-fs,.sk-fs:hover{top:12px;right:12px;width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);box-shadow:0 1px 4px var(--key-sh)}
+.sk-fs:hover{border-color:var(--ink-3)}
+
+/* 図の中の名前と引き出し線 */
+.sk-lbs{position:absolute;inset:0;pointer-events:none}
+.sk-lb{position:absolute;left:0;top:0;padding:1px 7px;border-radius:4px;background:var(--sk-shade);color:var(--sk-ink);font-size:12px;line-height:18px;white-space:nowrap}
+.sk-lb[hidden]{display:none}
+.sk-lb::before{content:"";position:absolute;right:100%;top:50%;width:var(--l);height:1.5px;margin-top:-.75px;background:var(--sk-ink);box-shadow:0 0 2px #000}
+.sk-lb::after{content:"";position:absolute;right:calc(100% + var(--l) - 3px);top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--sk-ink);box-shadow:0 0 2px #000}
+.sk-lt::before{right:auto;left:100%}
+.sk-lt::after{right:auto;left:calc(100% + var(--l) - 3px)}
+.sk-lb i{display:inline-block;width:10px;height:10px;margin:0 4px 0 8px;border-radius:50%;vertical-align:-1px}
+.sk-hi{background:var(--sk-hi)}
+.sk-lo{background:var(--sk-lo)}
+
+/* 水面の拡大と、かめで響く音の強さ */
+.sk-photo{position:absolute;left:14px;bottom:62px;width:min(21.5%,250px);margin:0;border-radius:8px;overflow:hidden;background:#0d1a1e;box-shadow:0 0 0 1.5px rgb(244 242 236/.82),0 8px 22px rgb(0 0 0/.4)}
+.sk-photo canvas{display:block;width:100%;height:clamp(180px,28vh,250px)}
+.sk-photo figcaption{display:flex;justify-content:space-between;gap:10px;padding:5px 10px 6px;color:var(--sk-ink);font-size:12.5px;line-height:1.5;font-variant-numeric:tabular-nums}
+.sk-photo b{white-space:nowrap}
+.sk-ring{position:absolute;right:14px;bottom:62px;z-index:1;width:min(25%,288px);padding:8px 10px 4px;border-radius:8px;background:var(--sk-shade);color:var(--sk-ink)}
+.sk-ring p{margin:0;min-height:38px;font-size:12.5px;line-height:1.5;font-variant-numeric:tabular-nums}
+.sk-ring b{display:block}
+.sk-say span{white-space:nowrap}
+.sk-say span+span{margin-left:.4em}
+.sk-ring canvas{display:block;width:100%;height:clamp(110px,18vh,160px);margin-top:4px;cursor:pointer;touch-action:pan-y}
+.sk-ring canvas:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.sk-ring small{display:block;font-size:12px;line-height:1.5;text-align:center;opacity:.85}
+
+/* 下のボタンの並び。文字の数が変わっても幅が動かないようにする */
+.sk-bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:8px}
+.sk-b::after{content:none}
+.sk-b svg{width:18px;height:18px;margin-right:-3px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sk-b .sk-fill{fill:currentColor}
+.sk-b:not([aria-pressed="true"]) .sk-on,.sk-b[aria-pressed="true"] .sk-off{display:none}
+#sk-snd{min-width:128px}
+.sk-shape{min-width:166px}
+.sk-bar .tg{min-height:34px;border-color:var(--line);border-radius:9px;font:600 13px/1.3 var(--sans);white-space:nowrap;box-shadow:0 1px 4px var(--key-sh)}
+.sk-see{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.sk-bar .snd-msg:not(:empty){position:absolute;left:0;bottom:calc(100% + 8px);z-index:2;margin:0;padding:5px 11px;border:1px solid var(--line);border-radius:7px;background:var(--surface)}
+
+/* かめの形を変える点と見本。かめに寄っている間だけ出す */
+.sk-pts{display:contents}
+.sk-hs{overflow:hidden;pointer-events:none}
+.sk-hs g{touch-action:none;outline:none;pointer-events:auto}
+.sk-ln{fill:none;stroke:#fff;stroke-width:1.4;stroke-dasharray:5 4;opacity:.7}
+.sk-dh{cursor:ew-resize}
+.sk-dv{cursor:ns-resize}
+.sk-hit{fill:transparent}
+.sk-dot{fill:#fff;stroke:#15191c;stroke-width:1.5}
+.sk-hs g path{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 1.5px #000)}
+.sk-hs g:is(:hover,:focus-visible) .sk-dot{fill:#ffcf4a}
+.sk-hs g:focus-visible .sk-dot{stroke:#ffcf4a;stroke-width:4}
+.sk-hs text{fill:#fff;font:600 12.5px var(--sans);paint-order:stroke;stroke:rgb(0 0 0/.75);stroke-width:3px;stroke-linejoin:round}
+.sk-hs,.sk-ed,.sk-dim{transition:opacity .25s}
+@starting-style{.sk-hs,.sk-ed,.sk-dim{opacity:0}}
+.sk-ed{position:absolute;left:14px;top:12px;display:grid;justify-items:start;gap:8px}
+.sk-ed p,.sk-dim{margin:0;padding:3px 9px;border-radius:5px;background:var(--sk-shade);color:var(--sk-ink);font-size:12.5px;line-height:1.5;font-variant-numeric:tabular-nums}
+.sk-ed p[hidden],#sk-undo[disabled]{display:none}
+.sk-dim{position:absolute;right:56px;top:16px;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.sk-hs,.sk-ed,.sk-dim{transition:none}}
+
+.sk-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
+
+@media (--not-pc){.sk-ring{width:min(36%,300px)}.sk-photo{width:32%}.sk-stage{height:640px}}
+/* 狭い画面: 図の下にボタン、その下に拡大図とグラフを並べる */
+@media (--max-760){
+  .sk-stage{--sk-h:min(62vh,470px);display:grid;grid-template-columns:1fr 1fr;gap:8px;height:auto;padding:0 8px 10px;background:var(--surface);overflow:visible}
+  .sk-gl{position:relative;inset:auto;grid-column:1/3;width:calc(100% + 16px);height:var(--sk-h);margin:0 -8px}
+  .sk-msg,.sk-lbs,.sk-hs{inset:0 0 auto;height:var(--sk-h)}
+  .sk-nogl{background:#2a2019}
+  .sk-lbs{overflow:hidden}
+  .sk-lb{padding:0 5px;font-size:11.5px}
+  .sk-w,.sk-lead{display:none}
+  .sk-fix{left:8px;top:auto;bottom:8px;transform:none!important;font-size:12px;line-height:21px}
+  .sk-fix::before,.sk-fix::after{content:none}
+  .sk-photo,.sk-ring{position:static;order:2;width:auto}
+  .sk-photo canvas{height:188px}
+  .sk-photo figcaption{flex-wrap:wrap;gap:0 8px;font-size:12px}
+  .sk-ring{padding:8px 8px 4px;background:#241c17}
+  .sk-ring p{min-height:54px;font-size:12px}
+  .sk-ring canvas{height:150px}
+  .sk-say span{display:block}
+  .sk-say span+span{margin-left:0}
+  .sk-photo:has(+.sk-ring[hidden]),.sk-photo[hidden]+.sk-ring,.sk-noph .sk-ring{grid-column:1/3}
+  .sk-bar{position:relative;inset:auto;order:1;grid-column:1/3;flex-wrap:wrap}
+  .sk-bar :is(.sk-b,.tg){min-height:40px}
+  .sk-see{gap:6px;margin-left:0}
+  .sk-see .tg{padding-inline:9px}
+  .sk-ed{left:8px;right:8px;top:8px;gap:5px}
+  .sk-ed .seg{background:var(--surface)}
+  .sk-dim{top:calc(var(--sk-h) - 34px);right:8px}
+  .sk-fs,.sk-fs:hover{top:8px;right:8px}
+  .sk-two{grid-template-columns:minmax(0,1fr)}
+}
+
+/* 全画面 */
+@media (--max-760){.sk-stage.fs-on{--sk-h:58vh;align-content:start;overflow:auto}}
+
+/* しくみの小さな図。class の意味は how.ts の初めにある */
+.sk-how{--sk-water:#3f9fb8;--sk-clay:#b9693f}
+.sk-how svg[viewBox="0 0 160 86"]{overflow:visible}
+.sk-how .sk-so{fill:color-mix(in srgb,#8b6b4a 34%,var(--screen))}
+.sk-how .sk-cy{fill:var(--sk-clay)}
+.sk-how .sk-in{fill:var(--screen)}
+.sk-how .sk-wt{fill:color-mix(in srgb,var(--sk-water) 42%,var(--screen))}
+.sk-how .sk-sf{fill:none;stroke:var(--sk-water);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.sk-how .sk-dp{fill:var(--sk-water)}
+.sk-how .sk-bb{fill:var(--screen);stroke:var(--ink);stroke-width:1.4}
+.sk-how .sk-hz{fill:none;stroke:var(--ink-2);stroke-width:1;stroke-dasharray:2.5 2.5}
+.sk-how .sk-wv{fill:none;stroke:#d97a12;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sk-how .sk-gd{fill:none;stroke:var(--ink-3);stroke-width:1;stroke-dasharray:2.5 2.5}
+.sk-how .sk-ar{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sk-how .sk-br{fill:none;stroke:#d97a12;stroke-width:3.4;stroke-linecap:round}
+.sk-how .sk-lo2{fill:none;stroke:var(--ink-3);stroke-width:2.4;stroke-linecap:round}
+.sk-how .sk-ax{fill:none;stroke:var(--ink-3);stroke-width:1}
+.sk-how .sk-tx{fill:var(--ink);font:600 9.5px var(--sans)}
+/* 工程の図の動き。始まりの姿だけを書く */
+.sk-k-fall{--how-k:sk-k-fall;--how-e:cubic-bezier(.35,0,.85,.45)}
+@keyframes sk-k-fall{0%{transform:translateY(-32px)}65%,to{transform:none}}
+.sk-k-1,.sk-k-2,.sk-k-3{--how-k:sk-k-show}
+@keyframes sk-k-show{from{opacity:0}}
+.sk-k-1{--how-e:linear(0,1 12%,1)}
+.sk-k-2{--how-e:linear(0,0 24%,1 36%,1)}
+.sk-k-3{--how-e:linear(0,0 50%,1 62%,1)}
+.sk-k-pulse{transform-box:fill-box;transform-origin:center;--how-k:sk-k-pulse;--how-e:linear}
+@keyframes sk-k-pulse{0%{transform:scale(1.4)}8%{transform:scale(.68)}16%{transform:scale(1.3)}24%{transform:scale(.78)}32%{transform:scale(1.18)}40%{transform:scale(.88)}48%{transform:scale(1.08)}56%{transform:scale(.96)}65%,to{transform:none}}
+.sk-k-draw{stroke-dasharray:1;--how-k:sk-k-draw;--how-e:linear(0,1 65%,1)}
+@keyframes sk-k-draw{from{stroke-dashoffset:1}}
+.sk-k-wave{--how-k:sk-k-wave;--how-e:linear}
+@keyframes sk-k-wave{0%{transform:translateY(12px);opacity:0}15%{transform:none;opacity:1}30%{transform:translateY(8px)}45%{transform:none}55%{transform:translateY(4px)}65%,to{transform:none}}
+.sk-k-grow,.sk-k-fade{transform-origin:0 72px;--how-e:linear(0,0 10%,1 65%,1)}
+.sk-k-grow{--how-k:sk-k-grow}
+@keyframes sk-k-grow{from{transform:scaleY(.8)}}
+.sk-k-fade{--how-k:sk-k-fade}
+@keyframes sk-k-fade{from{transform:scaleY(3)}}
