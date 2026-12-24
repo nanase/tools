@@ -759,7 +759,7 @@ const LIST = [
     t: 'オートフォーカス',
     d: '2 つの像のずれを測って写真の好きな所にピントを合わせます',
     ic: 'af',
-    r: ['lens', 'focusing-mask', 'rolling-shutter', 'pid'],
+    r: ['focusing-mask', 'image-stabilizer', 'rolling-shutter', 'pid'],
     k: 'autofocus auto focus af オートフォーカス 自動焦点 ピント ピント合わせ 合焦 focus カメラ camera 写真 photo 位相差 位相差方式 位相差検出 phase detection pdaf 像面位相差 デュアルピクセル dual pixel コントラスト方式 コントラスト検出 contrast detection cdaf 山登り hill climbing 測距点 フォーカスポイント focus point 被写界深度 depth of field ボケ bokeh ピンぼけ defocus 絞り aperture f値 f-number 明るさ ev 暗所 薄いレンズ thin lens 射出瞳 pupil 撮像素子 イメージセンサ image sensor 視差 disparity 差の絶対値 sad 相関 correlation ミラーレス mirrorless 一眼レフ slr',
   },
   {
