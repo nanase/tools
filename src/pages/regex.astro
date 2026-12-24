@@ -14,7 +14,7 @@ import Theory from '../tools/regex/Theory.astro';
 <ToolLayout id="regex">
   <Fragment slot="desc">文章の中から決まった形の文字列を探す書き方です。同じパターンでも、照合の方式で手間が大きく変わります。</Fragment>
 
-  <div class="tgrid" id="rx" data-mode="one">
+  <div class="tgrid" id="rx" data-l="own" data-mode="one">
     <Panel hid="hd-fig" title="照合の手順" class="a-fig" fixed>
       <span slot="aux" class="aux tp-st" id="rx-st" hidden><span class="led" id="rx-led" aria-hidden="true"></span><span id="rx-stT"></span></span>
       <Seg slot="aux" id="rx-mode" label="表示" choices={[['one', '単独'], ['cmp', '比較'], ['list', '一覧']]} value="one" />
@@ -51,7 +51,7 @@ import Theory from '../tools/regex/Theory.astro';
       </div>
     </Panel>
 
-    <div class="col rx-side">
+    <div class="col c2">
       <Panel hid="hd-mat" title="方式と例の比較の回数" class="a-mat">
         <Seg slot="aux" id="rx-tbl" label="表の内容" choices={[['steps', '比較の回数'], ['feat', '記法と手間']]} value="steps" />
         {/* 表の中身は右上のボタンで入れ替える（表示の切り替え）ので検査から外す（design/page.md） */}

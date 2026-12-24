@@ -451,16 +451,21 @@ $('#rx-how').addEventListener('click', (e) => {
 });
 
 /* ---------- 入力 ---------- */
+/** 今の入力と同じ例の番号。どれとも違えば -1 */
+const presetAt = () => PRESETS.findIndex((p) => p.pat === pat && p.text === text && p.rep === rep && !flags);
+/** 選択欄を今の入力に合わせる。例から 1 か所でも変えたら「自分で入力」にし、同じ例を選び直して元に戻せるようにする */
+function syncPreset(): void {
+  const k = presetAt();
+  $<HTMLOptionElement>('option[value="-1"]', smpSel).hidden = k >= 0;
+  smpSel.value = String(k);
+}
 function syncInputs(): void {
   if (patIn.value !== pat) patIn.value = pat;
   if (textIn.value !== text) textIn.value = text;
   if (repIn.value !== rep) repIn.value = rep;
   for (const b of $$('#rx-flags [data-f]')) b.setAttribute('aria-pressed', String(flags.includes(b.dataset.f ?? '')));
   $('#rx-flv').textContent = `g${flags}`;
-  const k = PRESETS.findIndex((p) => p.pat === pat && p.text === text);
-  /* 「自分で入力」は、例のどれとも違うときだけ選択欄に出す */
-  $<HTMLOptionElement>('option[value="-1"]', smpSel).hidden = k >= 0;
-  smpSel.value = String(k);
+  syncPreset();
   for (const b of $$('#rx-eng [data-v]')) b.setAttribute('aria-pressed', String(b.dataset.v === eng));
   $('#rx-who').textContent = engineOf(eng)?.who ?? '';
 }
@@ -525,7 +530,13 @@ function changeMode(m: Mode): void {
   if (m === 'list' && widthQuery('--not-pc').matches)
     $('.a-mat').scrollIntoView({ block: 'start', behavior: RM.matches ? 'auto' : 'smooth' });
 }
-const figTop = () => $('.a-fig').scrollIntoView({ block: 'start', behavior: RM.matches ? 'auto' : 'smooth' });
+/** 図のパネルを画面の上端へ出す。もう全体が見えていれば動かさない */
+function figTop(): void {
+  const fig = $('.a-fig'),
+    r = fig.getBoundingClientRect();
+  if (r.top >= Number.parseFloat(getComputedStyle(fig).scrollMarginTop) && r.bottom <= innerHeight) return;
+  fig.scrollIntoView({ block: 'start', behavior: RM.matches ? 'auto' : 'smooth' });
+}
 /** 一致を押すと、その一致を探し始めた所から再生する */
 function jumpTo(k: number): void {
   const m = A.matches[k];
@@ -556,22 +567,25 @@ const later = (f: () => void) => {
 patIn.addEventListener('input', () => {
   pat = patIn.value;
   store('pat', pat);
+  syncPreset();
   later(reanalyze);
 });
 textIn.addEventListener('input', () => {
   text = textIn.value;
   store('text', text);
+  syncPreset();
   later(reanalyze);
 });
 repIn.addEventListener('input', () => {
   rep = repIn.value;
   store('rep', rep);
+  syncPreset();
   renderMatches();
 });
 smpSel.addEventListener('change', () => setPreset(Number(smpSel.value)));
 /** 前・次の例へ移る。端では反対の端へ回り、自分で入力しているときは端の例から始める */
 function turnPreset(d: 1 | -1): void {
-  const k = Number(smpSel.value),
+  const k = presetAt(),
     n = PRESETS.length;
   setPreset(k < 0 ? (d > 0 ? 0 : n - 1) : (k + d + n) % n);
 }

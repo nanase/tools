@@ -5,10 +5,11 @@
 /* パネルの並び。広い幅では左に図と再生、右に入力と一致を置く。狭い幅では .col が外れて 1 列になり、入力・図・一致の順に並ぶ */
 #rx .a-try{order:0}#rx .a-fig{order:1}#rx .a-mat{order:2}#rx .a-out{order:3}#rx .a-cmp{order:4}#rx .a-how{order:5}#rx .a-thy{order:6}
 @media (--pc){
-  #rx{grid-template-columns:minmax(0,1fr) 408px;grid-template-areas:"fig side" "cmp cmp" "how how" "thy thy";align-items:start}
+  #rx{grid-template-columns:minmax(0,1fr) 408px;grid-template-areas:"fig c2" "how how" "thy thy"}
+  #rx[data-mode="cmp"]{grid-template-areas:"fig c2" "cmp cmp" "how how" "thy thy"}
   /* 一覧は図の横に表を置く。押した結果が隣で見える */
   #rx[data-mode="list"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  #rx .a-fig{grid-area:fig}#rx .rx-side{grid-area:side;gap:14px}#rx .a-cmp{grid-area:cmp}#rx .a-how{grid-area:how}#rx .a-thy{grid-area:thy}
+  #rx .c2{gap:14px}#rx .a-cmp{grid-area:cmp}#rx .a-how{grid-area:how}
   #rx .a-mat{order:-1}
 }
 #rx:not([data-mode="list"]) .a-mat,#rx:not([data-mode="cmp"]) .a-cmp{display:none}
@@ -123,15 +124,19 @@
 
 /* 計算結果。再生中に桁が増えても区切りが動かないよう、項目の幅を決めておく */
 .rx-res{display:flex;flex-wrap:wrap;margin:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.rx-res>div{flex:1 1 92px;min-width:0;padding:6px 10px 7px;box-shadow:-1px -1px 0 var(--line)}
+.rx-res>div{flex:1 1 80px;min-width:0;padding:6px 10px 7px;box-shadow:-1px -1px 0 var(--line)}
 .rx-res dt{font-size:12px;line-height:1.4;color:var(--ink-2);white-space:nowrap}
 .rx-res dd{margin:0;font:600 17px/1.35 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 .rx-res .rx-main dd{font-size:21px;font-weight:700;line-height:1.1}
-.rx-res>.rx-use{flex:2.6 1 254px}
+/* 項目名は「同時に追跡した状態」と「スタックの深さ」がいちばん長い */
+.rx-res>:nth-child(3){flex-basis:130px}
+.rx-res>:nth-child(4){flex-basis:106px}
+.rx-res>.rx-use{flex:2 1 260px}
 .rx-res .rx-use dd{font:500 12.5px/1.8 var(--sans)}
 @media (--max-480){
-  .rx-res>div{flex-basis:40%}
+  .rx-res>:nth-child(-n+4){flex-basis:40%}
   .rx-res>.rx-use{flex-basis:100%}
+  .rx-res .rx-use dd{white-space:normal}
 }
 .rx-rk{width:100%;border-collapse:collapse;font:500 12.5px/1.3 var(--mono);font-variant-numeric:tabular-nums}
 .rx-rk thead th{padding:4px 8px;font:700 12px/1.3 var(--sans);color:var(--ink-2);text-align:right;border-bottom:1px solid var(--line-2);white-space:nowrap}
