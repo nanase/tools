@@ -152,6 +152,25 @@ describe('置換', () => {
   });
 });
 
+describe('一覧の表の回数', () => {
+  /* 表はオプションなしで数え、マスを押すと今のオプションのまま再生する。例を足して回数が変わるようになったら、ここで気づく */
+  it.each(PRESETS.map((p): [string, string, string] => [p.name, p.pat, p.text]))(
+    '%s: オプションを付けて再生しても、回数がマスと合う',
+    (_, pat, text) => {
+      const table = ok(analyze(pat, text));
+      for (const f of ['i', 'm', 'im']) {
+        const played = ok(analyze(pat, text, f));
+        for (const e of ENGINES) {
+          const cell = table.runs[e.id],
+            r = played.runs[e.id];
+          expect([f, e.id, r.steps, r.unsup]).toEqual([f, e.id, cell.steps, cell.unsup]);
+          expect(r.fr.at(-1)?.steps).toBe(cell.fr.at(-1)?.steps);
+        }
+      }
+    },
+  );
+});
+
 describe('見えない文字の表示', () => {
   it.each([
     [' ', '␣'],
