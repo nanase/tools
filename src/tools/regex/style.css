@@ -86,7 +86,7 @@
 .rx-mt tbody tr:hover td{background:var(--inset)}
 .rx-mt tr.sel td{background:color-mix(in srgb,var(--rx-done) 14%,transparent)}
 .rx-mt .n{color:var(--ink-3);width:2em}
-.rx-nil{color:var(--ink-3)}
+.rx-nil,.rx-ws{color:var(--ink-3)}
 
 /* 凡例と図の描き方 */
 .rx-lg{justify-content:space-between;min-height:30px;margin:8px 0;font-family:var(--sans)}

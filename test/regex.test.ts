@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { narrate, paint, readColors, shown, type View } from '../src/tools/regex/fig';
 import {
   type Analysis,
   analyze,
@@ -11,6 +12,8 @@ import {
   replaceAll,
   STEP_MAX,
 } from '../src/tools/regex/model';
+import { texts } from './helpers/canvas-text';
+import { canvas, installDom, resetLog } from './snapshot/support';
 
 const ok = (r: Analysis | ParseErr): Analysis => {
   if (isErr(r)) throw new Error(r.err);
@@ -146,5 +149,59 @@ describe('置換', () => {
     const r = replaceAll('x 2026/11 y', a.matches, '$1年$2月[$&]');
     expect(r.out).toBe('x 2026年11月[2026/11] y');
     expect(r.parts).toEqual([[2, 19]]);
+  });
+});
+
+describe('見えない文字の表示', () => {
+  it.each([
+    [' ', '␣'],
+    ['\n', '↵'],
+    ['\t', '⇥'],
+    ['\u3000', '□'],
+    ['\r', '◌'],
+    ['\u00a0', '◌'],
+    ['\u200b', '◌'],
+    ['a', 'a'],
+    ['あ', 'あ'],
+    ['\\', '\\'],
+  ])('%j は %s', (c, want) => {
+    expect(shown(c)).toBe(want);
+  });
+  /** 1 コマを描き、canvas に書いた文字列を順に返す */
+  const words = (a: Analysis, text: string, view: View, i: number, mini: boolean): string[] => {
+    resetLog();
+    paint(canvas(mini ? 300 : 700, mini ? 160 : 300), view, { re: a.re, text, run: a.runs.bt, i, mini });
+    return texts().map((x) => x.s);
+  };
+  beforeAll(() => {
+    installDom();
+    readColors();
+  });
+  /* パターンにじかに書いた空白・タブ・全角の空白と、文字の組の中の空白 */
+  const text = 'a \t\u3000 b';
+  const a = ok(analyze('a \t\u3000[ x]b', text));
+  it.each<[View, boolean]>([
+    ['state', false],
+    ['state', true],
+    ['line', false],
+    ['line', true],
+    ['table', false],
+    ['table', true],
+  ])('%s（小さな図 %s）で、パターンと文章の見えない文字を記号で描く', (view, mini) => {
+    const w = words(a, text, view, a.runs.bt.fr.length - 1, mini);
+    for (const mark of ['␣', '⇥', '□']) expect(w.filter((s) => s === mark).length).toBeGreaterThanOrEqual(2);
+    expect(w).toContain('[␣x]');
+    expect(w.filter((s) => s.trim() === '' || /[\t\u3000]|\\t|^\[ /.test(s))).toEqual([]);
+  });
+  it('図の左上の一言でも記号で出す', () => {
+    const said = a.runs.bt.fr.map((f) => narrate(a.re, text, f));
+    expect(said).toContain('␣ と 「␣」 一致');
+    expect(said).toContain('⇥ と 「⇥」 一致');
+    expect(said).toContain('[␣x] と 「␣」 一致');
+  });
+  it('例の「単語の重複」の空白にも記号が付く', () => {
+    const p = PRESETS.find((x) => x.name === '単語の重複') as (typeof PRESETS)[number];
+    const r = ok(analyze(p.pat, p.text));
+    expect(words(r, '', 'state', 0, false)).toContain('␣');
   });
 });

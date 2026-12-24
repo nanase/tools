@@ -15,7 +15,7 @@ import { bindStepTransport, StepClock } from '@lib/ui/step-player';
 import { store, stored } from '@lib/ui/store';
 import { storedString } from '@lib/ui/stored';
 import { onThemeChange } from '@lib/ui/theme';
-import { type FigData, narrate, paint, readColors, type View } from './fig';
+import { type FigData, narrate, paint, readColors, shown, type View } from './fig';
 import {
   type Analysis,
   analyze,
@@ -110,6 +110,9 @@ function frameBySteps(r: Run, c: number): number {
 }
 
 /* ---------- 一致の表示 ---------- */
+/** 一致の表に出す文字列。空白だけの一致も見えるよう、見えない文字を図と同じ記号に替えて薄く出す */
+const cellText = (s: string): string =>
+  Array.from(s, (c) => (shown(c) === c ? esc(c) : `<span class="rx-ws">${shown(c)}</span>`)).join('');
 function renderMatches(): void {
   const ms = A.matches,
     ng = Math.min(A.re.ng, 3),
@@ -157,9 +160,9 @@ function renderMatches(): void {
           const gs = Array.from({ length: ng }, (_, q) => {
             const a = m.caps[2 * q + 2],
               b = m.caps[2 * q + 3];
-            return `<td>${a >= 0 && b >= 0 ? esc(text.slice(a, b)) : '<span class="rx-nil">–</span>'}</td>`;
+            return `<td>${a >= 0 && b >= 0 ? cellText(text.slice(a, b)) : '<span class="rx-nil">–</span>'}</td>`;
           }).join('');
-          return `<tr data-m="${k}" class="${k === sel ? 'sel' : ''}" title="この一致の照合を再生"><td class="n">${k + 1}</td><td>${m.s}〜${m.e}</td><td>${esc(text.slice(m.s, m.e)) || '<span class="rx-nil">（空）</span>'}</td>${gs}</tr>`;
+          return `<tr data-m="${k}" class="${k === sel ? 'sel' : ''}" title="この一致の照合を再生"><td class="n">${k + 1}</td><td>${m.s}〜${m.e}</td><td>${cellText(text.slice(m.s, m.e)) || '<span class="rx-nil">（空）</span>'}</td>${gs}</tr>`;
         })
         .join('')}</tbody>`
     : '';
