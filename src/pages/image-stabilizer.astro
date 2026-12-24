@@ -1,0 +1,56 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/image-stabilizer/style.css';
+import { STEPS } from '../tools/image-stabilizer/how';
+import { F, TE } from '../tools/image-stabilizer/params';
+import Stage from '../tools/image-stabilizer/Stage.astro';
+import Theory from '../tools/image-stabilizer/Theory.astro';
+---
+<ToolLayout id="image-stabilizer" note="揺れの大きさと速さは手持ちのカメラの測定値に合わせています。部品の形・配置・可動範囲は一般的な例です。">
+  <Fragment slot="desc">カメラは手の揺れを測り、中のレンズかセンサーを動かして像を止めます。焦点距離とシャッター速度を変えて、写真のぶれを比べられます。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="カメラの中と写真" fixed>
+      <LedToggle slot="aux" id="is-on" label="補正" on />
+      <Stage />
+    </Panel>
+
+    <div class="is-low">
+      <Panel hid="hd-set" title="撮影条件">
+        <div class="ptab">
+          <ParamRow d={F} />
+          <ParamRow d={TE} />
+          <ChoiceRow k="mt" name="補正の方式" sub="レンズシフトは補正レンズを、センサーシフトはイメージセンサーを動かす。センサーシフトは焦点距離が長いほど大きく動かす必要があり、可動範囲の端に早く届く" choices={[['lens', 'レンズシフト'], ['sensor', 'センサーシフト']]} value="lens" />
+        </div>
+      </Panel>
+      <Panel hid="hd-out" title="ぶれの大きさ">
+        <dl class="metrics">
+          <div class="m m-main" id="is-r-on"><dt>補正あり</dt><dd><span id="is-b-on">—</span> <span class="m-sub sans" id="is-m-on"></span></dd></div>
+          <div class="m m-main" id="is-r-off"><dt>補正なし</dt><dd><span id="is-b-off">—</span> <span class="m-sub sans" id="is-m-off"></span></dd></div>
+          <div class="m m-main" id="is-r-go" hidden><dt>電車の動き（補正では止まらない）</dt><dd><span id="is-b-go">—</span> <span class="m-sub sans" id="is-m-go"></span></dd></div>
+        </dl>
+        <p class="is-fact">露光中に像が動いた範囲の、端から端までの長さです。横 6,000 画素のカメラでは、5 画素を超えると拡大したときに目立ち始めます。</p>
+      </Panel>
+    </div>
+
+    <Panel hid="hd-how" title="しくみ" class="is-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/image-stabilizer/client';
+    </script>
+  </Fragment>
+</ToolLayout>

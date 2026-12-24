@@ -5,6 +5,7 @@
   "pid": { "hues": ["cyan", "yellow"], "html": "7ea55dfab0ea2812", "png": "64473f7c3634087a" },
   "pendulum": { "hues": ["yellow", "cyan"], "html": "4ad14e1490be34f7", "png": "7a0a676bead42e9c" },
   "kalman": { "hues": ["yellow", "cyan"], "html": "9a4a31f7eaf00ac3", "png": "c27e2554534b538a" },
+  "image-stabilizer": { "hues": ["yellow", "cyan"], "html": "d10cde54709e5116", "png": "55574efe610ce23d" },
   "biquad": { "hues": ["yellow", "cyan"], "html": "726d886c94eac420", "png": "33e4a949781fd6ad" },
   "iir": { "hues": ["yellow", "cyan"], "html": "d22b68034a6899f4", "png": "8c76f815f89b90a5" },
   "jjy": { "hues": ["cyan", "yellow"], "html": "91d379cb7af41826", "png": "11f355ca1160b034" },
