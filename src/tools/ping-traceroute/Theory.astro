@@ -1,0 +1,99 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: 'TTL の目的',
+    src: 'J. Postel (ed.), “Internet Protocol,” RFC 791, 1981',
+    url: 'https://www.rfc-editor.org/rfc/rfc791.html',
+  },
+  {
+    for: 'ルータが TTL を減らす規則、時間超過の知らせと回数の制限',
+    src: 'F. Baker (ed.), “Requirements for IP Version 4 Routers,” RFC 1812, 1995',
+    url: 'https://www.rfc-editor.org/rfc/rfc1812.html',
+  },
+  {
+    for: 'エコー要求・エコー応答・時間超過・到達不能の形式',
+    src: 'J. Postel, “Internet Control Message Protocol,” RFC 792, 1981',
+    url: 'https://www.rfc-editor.org/rfc/rfc792.html',
+  },
+  {
+    for: 'TTL の初めの値として勧められている 64',
+    src: 'IANA, “Internet Protocol Version 4 (IPv4) Parameters”',
+    url: 'https://www.iana.org/assignments/ip-parameters/ip-parameters.xhtml',
+  },
+  {
+    for: 'traceroute の手順と既定の値',
+    src: 'macOS に付属するマニュアル、traceroute(8)',
+  },
+  {
+    for: '使われていないポートに届いたときのポート到達不能',
+    src: 'R. Braden (ed.), “Requirements for Internet Hosts – Communication Layers,” RFC 1122, 1989',
+    url: 'https://www.rfc-editor.org/rfc/rfc1122.html',
+  },
+  {
+    for: '光ファイバーの中の光の速さ、返事の遅いルータ、行きと帰りで違う経路',
+    src: 'R. Steenbergen, “A Practical Guide to (Correctly) Troubleshooting with Traceroute,” NANOG 80, 2020',
+    url: 'https://storage.googleapis.com/site-media-prod/meetings/NANOG80/2259/20201020_Steenbergen_Troubleshooting_With_Traceroute_v1.pdf',
+  },
+  {
+    for: '千葉県の千倉とロサンゼルス近郊を結ぶ海底ケーブルの長さ',
+    src: 'TeleGeography, Submarine Cable Map, “Unity”',
+    url: 'https://www.submarinecablemap.com/submarine-cable/unity',
+  },
+  {
+    for: '説明用に予約されたアドレス',
+    src: 'J. Arkko, M. Cotton, L. Vegoda, “IPv4 Address Blocks Reserved for Documentation,” RFC 5737, 2010',
+    url: 'https://www.rfc-editor.org/rfc/rfc5737.html',
+  },
+];
+---
+<h3>TTL</h3>
+<p>TTL（Time To Live）は、IP のパケットの先頭に入っている 0 から 255 までの数です。経路の設定を誤ると、パケットがルータの間を回り続けることがあります。TTL は届かないパケットをいつかは捨てるためにあります<Cite n={1} />。</p>
+<p>ルータは中継するたびに TTL を 1 以上減らし、0 になったら捨てて送信元へ「時間超過」を送ります<Cite n={2} />。この知らせの形は ICMP という通信の規約で決められています<Cite n={3} />。TTL の初めの値には 64 が勧められています<Cite n={4} />。</p>
+
+<h3>ping</h3>
+<p>ping は ICMP の「エコー要求」を送ります。受け取った相手は送信元と宛先を入れ替え、同じ中身の「エコー応答」を返します<Cite n={3} />。送った時刻と届いた時刻の差が往復の時間です。</p>
+<p>端末に出る <code>ttl=57</code> は届いた応答に残っている TTL です。相手が 64 で送ったとすると、帰りに通ったルータの数が分かります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mn>64</mn><mo>−</mo><mn>57</mn><mo>=</mo><mn>7</mn></mrow></math>
+</div>
+
+<h3>traceroute</h3>
+<p>traceroute は TTL を 1 から順に増やし、同じ TTL のパケットを 3 個ずつ送ります<Cite n={5} />。TTL が <math><mi>n</mi></math> のパケットは <math><mi>n</mi></math> 台目のルータで 0 になるので、時間超過の送信元が <math><mi>n</mi></math> 台目のルータのアドレスです。</p>
+<p>macOS の traceroute はふだん使われていない番号のポートへ、UDP という単純な規約のパケットを送ります。ポートは、届いたデータをどのソフトウェアに渡すかを決める番号です。サーバに届くと「ポート到達不能」が返るので、そこで調査を終えます<Cite n={[5, 6]} />。エコー要求を送る方式もあり、そのときはエコー応答が到着の印になります。</p>
+
+<h3>往復の時間と距離</h3>
+<p>光ファイバーの中の光は 1 ms に約 200 km 進みます<Cite n={7} />。長さ <math><mi>L</mi></math> のケーブルを往復する時間 <math><mi>T</mi></math> は、次の値より短くなりません。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>L</mi></mrow><mrow><mn>200</mn><mspace width=".2em"/><mtext>km/ms</mtext></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mo>×</mo><mn>9,600</mn><mspace width=".2em"/><mtext>km</mtext></mrow><mrow><mn>200</mn><mspace width=".2em"/><mtext>km/ms</mtext></mrow></mfrac><mo>=</mo><mn>96</mn><mspace width=".2em"/><mtext>ms</mtext></mrow></math>
+</div>
+<p>図の往復の時間は約 114 ms で、その大半を海底ケーブルが占めます。traceroute の結果でも、5 番目の行で時間が一気に延びます。</p>
+
+<h3>結果の読み方</h3>
+<ul class="tl">
+  <li>途中の行だけが <code>*</code> なら、そのルータが知らせを返さないだけで、中継は続いている</li>
+  <li>途中の行だけが遅いなら、そのルータの返事が遅いだけのことが多い。多くのルータは知らせを作る処理を後回しにし、回数も制限する<Cite n={[2, 7]} /></li>
+  <li>ある行から後ろがすべて遅いなら、その行の手前の区間で時間がかかっている。海底ケーブルのように距離が長いか、混み合っているかのどちらかが多い</li>
+  <li>帰りの経路は行きと同じとは限らず、traceroute で見えるのは行きの経路だけ。ただし、表示される時間には帰りも含まれる<Cite n={7} /></li>
+  <li>同じアドレスが交互に並ぶなら、パケットがルータの間を行き来している</li>
+  <li>返事がなくても、相手が止まっているとは限らない。返事をしない設定のサーバもある</li>
+</ul>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>経路は架空のもの。アドレスは説明用に予約された範囲<Cite n={9} />と、家の中で使う範囲から選んだ</li>
+  <li>海底ケーブルの長さは日本とロサンゼルス近郊を結ぶ Unity の 9,620 km<Cite n={8} />を丸めた 9,600 km</li>
+  <li>そのほかの区間の時間・ばらつき・消える割合は、見やすさで決めた値</li>
+  <li>帰りは行きと同じ経路を通り、返事の TTL は 64 から始まるとする</li>
+  <li>パケットの動きは実際よりずっと遅い。海底ケーブルの区間は、ほかの区間との実際の比率より短い時間で見せる</li>
+  <li>traceroute は待ち時間を省き、12 台目までで打ち切る。実際には 1 個ずつ返事を待つが、ここでは 3 個を続けて送る</li>
+  <li>家のルータは PC のアドレスを外向きのアドレスに書き換えることが多いが、ここでは書き換えずに見せる</li>
+  <li>説明が長くならないよう、パケットの大きさやチェックサムは扱わない</li>
+</ul>

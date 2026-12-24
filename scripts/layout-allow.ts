@@ -141,6 +141,12 @@ export const ALLOW: Allow[] = [
     why: '発散・画面の外の知らせ。そうなったときだけ出す',
   },
   {
+    page: 'ping-traceroute',
+    kind: 'invisible',
+    selector: '.pg-off',
+    why: '端末のまだ出ていない文字。出たときに行が動かないように場所だけ取っておく',
+  },
+  {
     page: 'state-machine',
     kind: 'invisible',
     selector: '#sm-nc',

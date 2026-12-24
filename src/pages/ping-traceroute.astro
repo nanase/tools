@@ -1,0 +1,54 @@
+---
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import Panel from '@components/Panel.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import StepTransport from '@components/StepTransport.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/ping-traceroute/style.css';
+import { SCENES } from '../tools/ping-traceroute/core';
+import { STEPS } from '../tools/ping-traceroute/how';
+import Theory from '../tools/ping-traceroute/Theory.astro';
+---
+<ToolLayout id="ping-traceroute" note="時間は計算で作った参考値で、実際の通信は行いません。端末の表示は macOS の形にならい、一部を省いています。">
+  <Fragment slot="desc">パケットには TTL という数が付いていて、ルータを通るたびに 1 減り、0 になると捨てられます。ping は相手までの往復の時間を測ります。traceroute は TTL を 1 から順に増やし、捨てたルータから届く知らせで途中の経路を調べます。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-net" title="パケットの通り道" fixed>
+      <div class="pg-fig" id="pg-fig">
+        <div id="pg-svg"></div>
+        <div class="pg-top">
+          <Seg id="pg-tool" label="コマンド" choices={[['ping', 'ping'], ['trace', 'traceroute']]} value="ping" nosave />
+          <PickMenu id="pg-if" label="もしも" items={SCENES} value="normal" />
+        </div>
+        <p class="pg-hint" id="pg-hint" role="status"></p>
+        <div class="pg-card" id="pg-card">
+          <div class="pg-c-h"><h3 id="pg-c-nm">エコー要求</h3><b id="pg-c-ms"></b></div>
+          <div class="pg-c-g">
+            <div class="pg-c-t">TTL<b id="pg-c-ttl"></b></div>
+            <div class="pg-c-a">送信元<b id="pg-c-from"></b></div>
+            <div class="pg-c-a">宛先<b id="pg-c-to"></b></div>
+          </div>
+          <p class="pg-say" id="pg-c-say"></p>
+        </div>
+        <div class="pg-term" id="pg-term" role="group" aria-label="端末の表示。行を押すと、そのパケットを送る所から再生"></div>
+      </div>
+      <StepTransport unit="個" noun="パケット" />
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ" class="pg-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/ping-traceroute/client';
+    </script>
+  </Fragment>
+</ToolLayout>

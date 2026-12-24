@@ -85,6 +85,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'piano-action': 'pa',
   pid: 'pid',
   png: 'png',
+  'ping-traceroute': 'pg',
   'pole-zero': 'pz',
   'prism-lens': 'pl',
   'proper-motion': 'pm',

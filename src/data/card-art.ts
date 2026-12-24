@@ -82,6 +82,7 @@ import * as pa from '@lib/cards/arts/pa';
 import * as pc from '@lib/cards/arts/pc';
 import * as pcl from '@lib/cards/arts/pcl';
 import * as pcm from '@lib/cards/arts/pcm';
+import * as pg from '@lib/cards/arts/pg';
 import * as pid from '@lib/cards/arts/pid';
 import * as pm from '@lib/cards/arts/pm';
 import * as pn from '@lib/cards/arts/pn';
@@ -259,6 +260,7 @@ const ARTS = {
   ld,
   bx,
   fd,
+  pg,
   ac,
   rd,
   fl,
