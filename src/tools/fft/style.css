@@ -6,7 +6,9 @@
 @media (--pc){
   .tgrid{grid-template-columns:minmax(0,1fr) 384px;grid-template-areas:"c1 c2" "thy thy"}
   .col .a-fig{grid-area:auto}
-  .tgrid>.c1{position:sticky;top:calc(var(--rail-h) + 12px)}
+  /* 列ごと留めると、同じグリッドにある下の式の枠まで下がって重なる。列を右の列と同じ高さまで伸ばし、その中で図を留める */
+  .tgrid>.c1{align-self:stretch}
+  .c1>.a-fig{position:sticky;top:calc(var(--rail-h) + 12px)}
 }
 
 /* 見出しの帯の右端: 間引きと点の数。スマホでは帯の中で次の段へ折り返す */

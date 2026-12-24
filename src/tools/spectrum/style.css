@@ -5,7 +5,9 @@
 .a-sp{order:1}.a-in{order:2}.a-snd{order:3}.a-fft{order:4}.spc-disp{order:5}.a-thy{order:6}
 @media (--pc){
   .tgrid{grid-template-columns:minmax(0,1fr) 384px;grid-template-areas:"c1 c2" "thy thy"}
-  .tgrid>.c1{position:sticky;top:calc(var(--rail-h) + 12px)}
+  /* 列ごと留めると、同じグリッドにある下の式の枠まで下がって重なる。列を右の列と同じ高さまで伸ばし、その中で図を留める */
+  .tgrid>.c1{align-self:stretch}
+  .c1>.a-sp{position:sticky;top:calc(var(--rail-h) + 12px)}
 }
 /* スマホでは図をすぐ見せるため、目盛りの表示を図の下へ回す */
 @media (--not-pc){
