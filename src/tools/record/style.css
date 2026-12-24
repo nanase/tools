@@ -1,0 +1,128 @@
+/* レコードのページ */
+/* プレーヤーと溝の図。条件のメニューと入力を上に重ね、狭い画面では図の下に並べる。映像の色はテーマで変えない */
+.rd-wrap{position:relative;margin:-12px -14px -14px}
+.rd-stage{position:relative;height:600px;overflow:hidden;background:#0b0908;border-radius:0 0 7px 7px;color:var(--vf-ink);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.rd-stage.rd-hold{cursor:grab}
+.rd-stage.rd-hold:active{cursor:grabbing}
+.rd-stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.rd-stage canvas[hidden]{display:none}
+.rd-stage.nogl canvas{visibility:hidden}
+#rd-groove,#rd-over{pointer-events:none}
+.rd-page.drop .rd-stage{outline:3px solid #ff9a4d;outline-offset:-3px}
+.rd-notes{display:grid;gap:4px;pointer-events:none}
+.rd-notes p{margin:0;color:var(--vf-ink);font-size:13px;text-shadow:0 0 3px #000,0 0 6px #000,0 1px 2px #000}
+.rd-notes p:empty{display:none}
+#rd-say{font-size:16px;font-weight:700}
+#rd-fmsg{overflow-wrap:anywhere}
+#rd-fmsg.er{color:#ffb39a}
+.rd-msg{position:absolute;left:50%;top:50%;width:min(420px,calc(100% - 48px));margin:0;transform:translate(-50%,-50%);color:var(--vf-msg-ink);font-size:14px;line-height:1.7;text-align:center}
+.rd-bar{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;cursor:default}
+.rd-wrap :is(.tg,.pk-b){min-height:34px;border-radius:7px;font:600 13px/1.3 var(--sans);white-space:nowrap}
+.rd-bar .seg button[aria-pressed=true]{color:#14181c}
+.rd-zoom{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:default}
+.rd-zoom button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--vf-edge);border-radius:6px;background:var(--vf-shade);color:var(--vf-msg-ink);cursor:pointer}
+.rd-zoom button:hover{border-color:var(--vf-edge-2);background:var(--vf-shade-2)}
+.rd-zoom button:disabled{opacity:.45;cursor:default}
+.rd-zoom svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.rd-zoom span{min-width:46px;color:var(--vf-ink);font:500 12px/1.7 var(--mono);text-align:center;text-shadow:0 0 4px #000,0 0 2px #000}
+/* 条件: 選択メニュー・盤の状態・針を下ろす位置と音量 */
+.rd-cond,.rd-tg{display:flex;flex-wrap:wrap;gap:8px}
+.rd-cond .pk-b{justify-content:space-between}
+.rd-cond .pk-l{z-index:26}
+#rd-src .pk-b{min-width:158px}
+#rd-rpm .pk-b{min-width:138px}
+#rd-tip .pk-b{min-width:204px}
+#rd-pan .pk-b{min-width:134px}
+#rd-rpm .pk-l{width:250px}
+.rd-dial .prow{--sw:0px;--uw:34px}
+.rd-dial .pn{word-break:auto-phrase}
+@media (min-width:901px){
+  /* 映像の上のボタンと入力は、明るい配色でも暗い配色と同じ色にする */
+  .rd-bar,.rd-cond,.rd-dial{color-scheme:dark;--surface:#1d2126;--inset:#14181c;--ink:#e6e8e4;--ink-2:#c3cace;--ink-3:#8d969c;--line:#3a4048;--line-2:#5a646d;--bg:#14181c;--focus:#80acee;--accent:#ff8a4c;--key-hi:rgb(255 255 255/.07);--key-sh:rgb(0 0 0/.4);--well:rgb(0 0 0/.4);--pop-sh:rgb(0 0 0/.55)}
+  .rd-top{position:absolute;left:12px;right:64px;top:12px;z-index:3;display:grid;gap:10px;pointer-events:none}
+  .rd-cond>*{pointer-events:auto}
+  .rd-notes{padding-left:4px}
+  .rd-dial{position:absolute;right:12px;bottom:12px;z-index:3;width:346px;padding:0 0 0 4px;border:1px solid var(--line-2);border-radius:9px;background:var(--surface);color:var(--ink)}
+  /* 映像の下の端に置くので、入力の吹き出しは上へ開く */
+  .rd-dial .sc-pop{top:auto;bottom:calc(100% + 9px)}
+  .rd-dial .sc-pop::before{top:auto;bottom:-6px;transform:rotate(225deg)}
+}
+/* 広い画面では横 1 列にして、回転数のつまみを隠さない。幅で行を折り返す決まり（site.css の @container）は使わない */
+@media (min-width:1160px){
+  .rd-dial{display:grid;grid-template-columns:344px 272px;width:auto}
+  .rd-dial .ptab{container-type:normal}
+  .rd-dial .prow{--fw:128px;--uw:26px;min-height:42px;border-bottom:0}
+  .rd-dial .pn{white-space:nowrap}
+}
+@media (max-width:900px){
+  .rd-bar{--surface:#1d2126;--inset:#14181c;--ink:#e6e8e4;--ink-2:#c3cace;--ink-3:#8d969c;--line:#3a4048;--line-2:#5a646d;--bg:#14181c;--key-hi:rgb(255 255 255/.07);--key-sh:rgb(0 0 0/.4);--well:rgb(0 0 0/.4)}
+  .rd-stage{border-radius:0}
+  .rd-notes{position:absolute;left:14px;top:12px;max-width:calc(100% - 88px)}
+  .rd-cond{padding:12px 12px 4px}
+  .rd-dial{padding:0 6px 6px}
+}
+/* 波形・再生の状態 */
+.rd-low{display:grid;gap:18px 16px;align-items:start}
+.rd-plot{padding:0;overflow:hidden}
+.rd-plot canvas{display:block;width:100%;height:268px}
+.rd-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;color:var(--ink-2);font-size:12.5px}
+.rd-key i{display:inline-block;width:18px;height:3px;margin-right:6px;border-radius:2px;background:var(--ch1);vertical-align:middle}
+.rd-key .rd-cut{height:6px;background:color-mix(in srgb,var(--ink-3) 50%,transparent)}
+.rd-key .rd-r{background:var(--ch2)}
+@media (--pc){.rd-low{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}
+@media (--max-760){.rd-stage{height:480px}.rd-plot canvas{height:230px}}
+@media (max-width:600px){
+  .rd-cond :is(.tg,.pk-b){min-height:40px}
+  .rd-cond{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense}
+  #rd-src,#rd-tip,.rd-tg{grid-column:1/-1}
+  .rd-cond .pk .pk-b{width:100%;min-width:0}
+  #rd-pan .pk-l{left:auto;right:0}
+}
+/* しくみの図 */
+.rd-how svg{max-width:228px}
+.rd-how .rd-disc{fill:color-mix(in srgb,var(--ink) 15%,var(--screen))}
+.rd-how .rd-edge{stroke:var(--ink-2);stroke-width:1.4}
+.rd-how .rd-air{fill:var(--screen)}
+.rd-how .rd-groove{fill:color-mix(in srgb,var(--ink) 58%,var(--screen))}
+.rd-how .rd-cut{fill:none;stroke:color-mix(in srgb,var(--ink) 58%,var(--screen));stroke-width:11;stroke-linejoin:round}
+.rd-how :is(.rd-hl,.rd-hr,.rd-ink,.rd-ln,.rd-gd,.rd-warm,.rd-cool,.rd-rod,.rd-wire){fill:none;stroke-linejoin:round;stroke-linecap:round}
+.rd-how .rd-hl{stroke:var(--ch1);stroke-width:2.6}
+.rd-how .rd-hr{stroke:var(--ch2);stroke-width:2.6}
+.rd-how .rd-face{stroke-width:5.2;stroke-linecap:butt}
+.rd-how .rd-ink{stroke:var(--ink);stroke-width:1.8}
+.rd-how .rd-ln{stroke:var(--ink-2);stroke-width:1.4}
+.rd-how .rd-gd{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:2.5 2.5}
+.rd-how .rd-warm{stroke:var(--accent);stroke-width:2.2}
+.rd-how .rd-cool{stroke:var(--ch2);stroke-width:2.2}
+.rd-how .rd-rod{stroke:var(--ink-2);stroke-width:4}
+.rd-how .rd-tip{fill:color-mix(in srgb,#7fc4e8 55%,var(--screen));fill-opacity:.82;stroke:var(--ink-2);stroke-width:1.2;stroke-linejoin:round}
+.rd-how .rd-knife{fill:var(--accent)}
+.rd-how .rd-hinge{fill:var(--ink-3)}
+.rd-how .rd-core{fill:color-mix(in srgb,var(--ink) 22%,var(--screen))}
+.rd-how .rd-wire{stroke:#c98a45;stroke-width:2.6}
+.rd-how .rd-north{fill:#d2503c}
+.rd-how .rd-south{fill:#3f7fb8}
+.rd-how .rd-tx{fill:var(--ink);font:600 9.5px var(--sans);text-anchor:middle}
+.rd-how .rd-tx.rd-st{text-anchor:start}
+.rd-how .rd-tx.rd-sm{font-size:8px}
+.rd-how .rd-tl{fill:var(--ch1)}
+.rd-how :is(.rd-tr,.rd-tc){fill:var(--ch2)}
+.rd-how .rd-tw{fill:var(--accent)}
+/* しくみの図の動き（決まりは styles/how.css）。keyframes には始まりの姿だけを書く。--rd-by は how.ts が決める揺れの大きさ */
+.rd-k-draw{stroke-dasharray:1;--how-k:rd-k-draw;--how-e:linear(0,1 65%,1)}
+.rd-k-go{--how-k:rd-k-go;--how-e:linear(0,1 65%,1)}
+.rd-k-flow{--how-k:rd-k-flow;--how-e:linear(0,1 65%,1)}
+.rd-k-fine{--how-k:rd-k-side;--how-e:linear(0,1 65%,1)}
+.rd-k-bob{--how-k:rd-k-bob}
+.rd-k-side{--how-k:rd-k-side}
+.rd-k-rock{transform-origin:56px 39px;--how-k:rd-k-rock}
+.rd-k-wall{--how-k:rd-k-right}
+.rd-k-wall.rd-left{--how-k:rd-k-left}
+@keyframes rd-k-draw{from{stroke-dashoffset:1}}
+@keyframes rd-k-go{from{transform:translateX(-122px)}}
+@keyframes rd-k-flow{from{transform:translateX(122px)}}
+@keyframes rd-k-bob{from{transform:translateY(calc(var(--rd-by)*1px))}}
+@keyframes rd-k-side{from{transform:translateX(calc(var(--rd-by)*1px))}}
+@keyframes rd-k-rock{from{transform:rotate(calc(var(--rd-by)*1deg))}}
+@keyframes rd-k-left{from{transform:translate(calc(var(--rd-by)*1px),calc(var(--rd-by)*-1px))}}
+@keyframes rd-k-right{from{transform:translate(calc(var(--rd-by)*-1px),calc(var(--rd-by)*-1px))}}

@@ -1,0 +1,122 @@
+---
+import Busy from '@components/Busy.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import License from '@components/License.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import Source from '@components/Source.astro';
+import Sources from '@components/Sources.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/record/style.css';
+import { CREDITS } from '@lib/radio/credits';
+import { STEPS } from '../tools/record/how';
+import { PAN_ITEMS, RPMS, SOURCE_ITEMS, TIP_ITEMS } from '../tools/record/menus';
+import { POS, VOL } from '../tools/record/params';
+import Theory from '../tools/record/Theory.astro';
+
+/* 映像の上の選択メニュー: [id, 名前, 項目] */
+const menus = [
+  ['src', '音', SOURCE_ITEMS],
+  ['rpm', '回転数', RPMS],
+  ['tip', '針先', TIP_ITEMS],
+  ['pan', '刻む壁', PAN_ITEMS],
+] as const;
+const states = [
+  ['scratch', '傷'],
+  ['dust', 'ほこり'],
+  ['warp', '反り'],
+  ['ecc', '中心のずれ'],
+] as const;
+---
+<ToolLayout id="record" note="一般的な LP の寸法をもとに溝の形と針の動きを計算し、その動きから音を作っています。短い曲は片面にくり返し刻みます。反りと中心のずれは違いが分かるように規格の許容値より大きくしています。">
+  <Fragment slot="desc">レコードをかけたまま、針先と溝が見えるまで拡大できます。溝の左右の壁に刻まれた音を針が読み取る様子と、傷や針先の形による音の違いを確かめます。</Fragment>
+
+  <div class="tgrid rd-page">
+    <Panel hid="hd-fig" title="プレーヤー" fixed>
+      <Seg slot="aux" id="rd-to" label="表示する範囲" choices={[['all', '全体'], ['tip', '針'], ['groove', '溝']]} value="all" nosave />
+      <div class="rd-wrap">
+        <div class="rd-stage" id="rd-stage">
+          <canvas id="rd-player" role="img" aria-label="レコードプレーヤー。盤をドラッグすると回り、針をドラッグすると位置が変わる。拡大すると、溝と針先の立体図に変わる"></canvas>
+          <canvas id="rd-groove" aria-hidden="true" hidden></canvas>
+          <canvas id="rd-over" aria-hidden="true" hidden></canvas>
+          <Busy id="rd-busy" text="読み込み中…" center />
+          <Busy id="rd-press" text="溝を刻んでいます…" center hidden />
+          <p class="rd-msg" id="rd-msg" role="status" hidden></p>
+          <div class="rd-zoom" role="group" aria-label="拡大と縮小">
+            <button type="button" id="rd-in" aria-label="拡大" title="拡大"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg></button>
+            <button type="button" id="rd-out" aria-label="縮小" title="縮小" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg></button>
+            <span id="rd-zoom">×1.0</span>
+          </div>
+          <div class="rd-bar">
+            <LedToggle id="rd-play" label="再生" />
+            <button type="button" class="tg" id="rd-arm">針を下ろす</button>
+            <Seg id="rd-view" label="視点" choices={[['tilt', '斜め'], ['front', '正面'], ['top', '上から']]} value="tilt" nosave hidden />
+          </div>
+        </div>
+        <div class="rd-top">
+          <div class="rd-cond" role="group" aria-label="条件">
+            {menus.map(([k, name, items]) => <PickMenu id={`rd-${k}`} label={name} text={`${name}：${items[0].name}`} items={items} value={items[0].v} />)}
+            <div class="rd-tg" role="group" aria-label="盤の状態">{states.map(([id, name]) => <LedToggle id={`rd-${id}`} label={name} />)}</div>
+            <input type="file" id="rd-file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac" aria-label="音楽ファイル" hidden />
+          </div>
+          <div class="rd-notes">
+            <p id="rd-say" hidden></p>
+            <p id="rd-slow" hidden>実際の約 1/1500 の速さで表示</p>
+            <p id="rd-hint">ドラッグで盤の回転と針の移動、ホイールかピンチで拡大</p>
+            <p id="rd-fmsg" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="rd-dial">
+          <div class="ptab"><ParamRow d={POS} /></div>
+          <div class="ptab"><ParamRow d={VOL} /></div>
+        </div>
+      </div>
+      <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
+    </Panel>
+
+    <div class="rd-low">
+      <Panel hid="hd-wave" title="刻んだ音と針が読んだ音">
+        <div class="scope rd-plot"><canvas id="rd-plot" role="img" aria-label="刻んだ音と、針が読んだ音の波形"></canvas></div>
+        <p class="rd-key"><span><i class="rd-cut"></i>刻んだ音</span><span><i></i>針が読んだ左の音</span><span><i class="rd-r"></i>針が読んだ右の音</span></p>
+        <dl class="metrics"><div class="m"><dt>刻んだ音とのずれ</dt><dd id="rd-err">—</dd></div></dl>
+      </Panel>
+      <Panel hid="hd-out" title="再生の状態">
+        <dl class="metrics">
+          <div class="m m-main"><dt>回転数</dt><dd><span id="rd-n">—</span></dd></div>
+          <div class="m"><dt>音の高さ</dt><dd id="rd-c">—</dd></div>
+          <div class="m"><dt>中心からの距離</dt><dd id="rd-r">—</dd></div>
+          <div class="m"><dt>溝の速さ</dt><dd id="rd-v">—</dd></div>
+          <div class="m"><dt>片面の残り時間</dt><dd id="rd-t">—</dd></div>
+        </dl>
+      </Panel>
+    </div>
+
+    <Panel hid="hd-how" title="しくみ" class="rd-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+
+    <Collapsible hid="hd-cred" title="音源の出典" class="a-src">
+      <Sources>
+        {CREDITS.map((c) => (
+          <Source title={c.title}>
+            <p>{c.by}。<a href={c.url}>{c.from}</a>、<License lic={c.lic} />。{c.edit}</p>
+          </Source>
+        ))}
+      </Sources>
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/record/client';
+    </script>
+  </Fragment>
+</ToolLayout>

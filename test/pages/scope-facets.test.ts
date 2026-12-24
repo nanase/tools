@@ -1,6 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { CARD_KEYS, SELF_KEYS } from '../../scripts/local-checks-facets';
+import Rail from '../../src/components/Rail.astro';
 import ToolCard from '../../src/components/ToolCard.astro';
 import { ART } from '../../src/data/card-art';
 import { BASE, ORIGIN } from '../../src/data/redirects';
@@ -59,6 +60,26 @@ function outsideMenu(html: string): string {
   }
   throw new Error('#menu が閉じていない');
 }
+
+/** メニューの、選んだカテゴリと現在地の印を外した HTML */
+const plainMenu = (html: string): string =>
+  html
+    .slice(html.indexOf('<div class="menu" id="menu"'))
+    .replace(/<span class="led on" aria-hidden="true"[^>]*><\/span>/g, '')
+    .replace(/ (?:aria-current="page"|aria-selected="(?:true|false)"|tabindex="(?:0|-1)"|hidden(?=[ >]))/g, '');
+
+describe('メニュー（Rail）', () => {
+  // メニューだけが変わったとき、崩れの検査はカテゴリごとの代表のページだけを調べる（scripts/local-checks-scope.ts の menuPages）
+  it('選んだカテゴリと現在地の印のほかは、どのページでも同じ', async () => {
+    const top = await container.renderToString(Rail, { props: {} });
+    expect(plainMenu(top).length).toBeGreaterThan(1000);
+    for (const t of TOOLS) {
+      const html = await container.renderToString(Rail, { props: { current: t.id, page: t.t } });
+      expect(html, t.id).toContain('aria-current="page"');
+      expect(plainMenu(html) === plainMenu(top), t.id).toBe(true);
+    }
+  });
+});
 
 describe('関連ツールのカード（ToolCard、絞り込みなし）', () => {
   const t = TOOLS[0] as Tool;

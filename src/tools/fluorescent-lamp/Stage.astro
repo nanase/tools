@@ -1,0 +1,13 @@
+---
+/** 器具から蛍光体まで拡大する図と、拡大の操作・引きひものボタン */
+---
+<div class="fl-film" id="fl-film">
+  <canvas id="fl-cv" role="img" aria-label="蛍光灯の器具と、管の中の拡大図"></canvas>
+  <button type="button" class="fl-cord" id="fl-cord" aria-label="引きひも（電源の入・切）"></button>
+  <div class="fl-zoom">
+    <button type="button" id="fl-in" aria-label="拡大">＋</button>
+    <input type="range" id="fl-z" min="0" max="2" step="0.005" value="0" aria-label="拡大の度合い" />
+    <button type="button" id="fl-out" aria-label="縮小">−</button>
+    <span class="fl-mag hw" data-ph="×6000" id="fl-mag">×1</span>
+  </div>
+</div>

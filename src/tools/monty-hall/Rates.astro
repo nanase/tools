@@ -1,0 +1,27 @@
+---
+/** 変える・変えないの勝率。横の棒は舞台で数えた結果、縦線は理論値。書き換えるのは rates.ts と stage.ts */
+const SIDES = [
+  ['swap', '変える'],
+  ['stay', '変えない'],
+] as const;
+---
+<p class="mh-note" id="mh-base">選び直す機会があった回だけで計算</p>
+<div class="mh-rates">
+  {SIDES.map(([k, l]) => (
+    <div class={`mh-rate mh-${k}`}>
+      <b>{l}</b>
+      <div class="mh-bar"><i id={`mh-bar-${k}`}></i><u id={`mh-mark-${k}`}></u></div>
+      <strong id={`mh-rate-${k}`}>—</strong>
+      <span>理論値 <em id={`mh-exact-${k}`}></em></span>
+    </div>
+  ))}
+</div>
+<dl class="metrics mh-counts">
+  <div class="m"><dt>数えた勝負</dt><dd id="mh-n">0</dd></div>
+  <div class="m"><dt>交換の提案がなかった回</dt><dd id="mh-no">0</dd></div>
+  <div class="m"><dt>司会者が当たりを開けた回</dt><dd id="mh-open">0</dd></div>
+  <div class="m"><dt>有利な選び方</dt><dd id="mh-adv" class="mh-word"></dd></div>
+</dl>
+<div class="mh-trail"><canvas id="mh-trail" role="img" aria-label="回数を重ねたときの勝率の推移"></canvas></div>
+<div class="mh-key"><span class="mh-swap"><i class="mh-k-line"></i>変える</span><span class="mh-stay"><i class="mh-k-line"></i>変えない</span><span><i class="mh-k-dash"></i>理論値</span></div>
+<p class="mh-mine">{SIDES.map(([k, l]) => <span>自分で{l === '変える' ? '変えた' : '変えなかった'}: <b id={`mh-mine-${k}`}>0 回</b></span>)}</p>

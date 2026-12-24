@@ -533,23 +533,26 @@ export function drawSide(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C: C
   if (o.cut !== false) drawCut(c, f, prev, C, o, M, now);
   if (o.labels !== false) {
     /* 狭い画面では、札が拡大図の縁とクラッチアウターに重ならない所へずらす */
-    const narrow = c.W < 400;
+    const narrow = c.W < 400,
+      /* 横にしたスマートフォンの全画面では図が低く、文字の間が詰まる。右に余る所へ「遠心クラッチ」とその状態を移し、エンジンの力は軸の真上から右へ書く */
+      room = c.W - X(58) > 84;
     const mx = X(PR[0] + rR * 0.95),
-      my = Y(PR[1] + rR * 0.95);
+      my = Math.min(Y(PR[1] + rR * 0.95), c.H - 17);
     rotMark(ctx, C, mx, my, -f.ang.w, -dA('w'), bl);
     text(ctx, '後輪', mx + 16, my - 9, { size: 12, col: C.ink3, C });
     const num = fmt(f.wrpm);
     text(ctx, num, mx + 16, my + 8, { size: 15, w: 700, mono: true, C });
     ctx.font = `700 15px ${C.mono}`;
     text(ctx, 'rpm', mx + 16 + ctx.measureText(num).width + 4, my + 9, { size: 11, col: C.ink3, C, mono: true });
-    text(ctx, '↓ エンジンの力', X(4), Y(-62), {
+    text(ctx, '↓ エンジンの力', room ? X(0) - 6 : X(4), Y(-62), {
       size: 12,
       w: 700,
-      align: 'right',
+      align: room ? 'left' : 'right',
       col: PW && drumPow && f.Te > 0.3 ? C.pow : C.ink,
       C,
     });
-    text(ctx, '遠心クラッチ', X(narrow ? -37 : -48), Y(-48), { size: 12, col: C.ink2, align: 'right', C });
+    if (room) text(ctx, '遠心クラッチ', X(56), Y(-4), { size: 12, col: C.ink2, C });
+    else text(ctx, '遠心クラッチ', X(narrow ? -37 : -48), Y(-48), { size: 12, col: C.ink2, align: 'right', C });
     text(ctx, f.gear ? `${f.gear} 速 ${pr.m}/${pr.c}` : f.wait ? '--' : 'N', X(P_C[0] + 40), Y(P_C[1] + 34), {
       size: 13,
       w: 700,
@@ -559,13 +562,20 @@ export function drawSide(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C: C
     ctx.font = `700 13px ${C.sans}`;
     /* 「ワンウェイ（伝達）」は長く、クラッチの下では歯車に重なるので、歯数の下へ置く */
     const cfY = cfl.startsWith('ワンウェイ') ? Y(P_C[1] + 34) + 18 : Y(narrow ? 99 : 61);
-    text(ctx, cfl, Math.min(X(36) + ctx.measureText(cfl).width / 2, c.W - 4), cfY, {
-      size: 13,
-      w: 700,
-      col: cfl !== '切断' && drumPow ? C.pow : cfl !== '切断' ? C.ink2 : C.ink3,
-      align: 'right',
-      C,
-    });
+    const beside = room && !cfl.startsWith('ワンウェイ');
+    text(
+      ctx,
+      cfl,
+      beside ? X(56) : Math.min(X(36) + ctx.measureText(cfl).width / 2, c.W - 4),
+      beside ? Y(-4) + 17 : cfY,
+      {
+        size: 13,
+        w: 700,
+        col: cfl !== '切断' && drumPow ? C.pow : cfl !== '切断' ? C.ink2 : C.ink3,
+        align: beside ? 'left' : 'right',
+        C,
+      },
+    );
   }
   drawHL(cv, ctx, o.hl, C);
 }

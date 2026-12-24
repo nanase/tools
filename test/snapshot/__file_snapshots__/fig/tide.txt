@@ -59,8 +59,8 @@ return {
 }
 
 ## graph-day
-ops 1590  steps 48de95fc898f  all ed7a9c3d778c
-  lineTo×1184 fillStyle=×50 beginPath×48 fillText×38 font=×38 textAlign=×38 textBaseline=×38 moveTo×36 stroke×36 strokeStyle=×36 arc×10 fill×10 lineWidth=×8 setLineDash×4 clearRect×2 clip×2 fillRect×2 rect×2 restore×2 save×2 setTransform×2 height=×1 width=×1
+ops 1606  steps 26709a937679  all ab0c091362b3
+  lineTo×1184 fillStyle=×50 beginPath×48 font=×46 fillText×38 textAlign=×38 textBaseline=×38 moveTo×36 stroke×36 strokeStyle=×36 arc×10 fill×10 lineWidth=×8 measureText×8 setLineDash×4 clearRect×2 clip×2 fillRect×2 rect×2 restore×2 save×2 setTransform×2 height=×1 width=×1
 return [
   {
     left: 42,

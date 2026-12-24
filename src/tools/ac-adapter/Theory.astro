@@ -1,0 +1,158 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: '交流の実効値と最大値',
+    src: '山形大学 廣瀬文彦研究室「交流とRLC回路」2022',
+    url: 'https://fhirose.yz.yamagata-u.ac.jp/img/RLC25.pdf',
+  },
+  {
+    for: '平滑コンデンサの容量の目安',
+    src: 'Power Integrations, “LinkSwitch-XT2 Family Design Guide,” Application Note AN-86, Rev. A, 2020',
+    url: 'https://www.power.com/sites/default/files/documents/an-86_linkswitch-xt2_design_guilde.pdf',
+  },
+  {
+    for: 'フライバック方式の動作とスナバ',
+    src: 'ローム TechWeb「フライバックコンバータの動作とスナバ」2014',
+    url: 'https://techweb.rohm.co.jp/product/power-ic/acdc/1150/',
+  },
+  {
+    for: 'トランスに入れる電力の式',
+    src: 'Texas Instruments, “5W USB Flyback Design Review,” SLUA653C, 2014',
+    url: 'https://www.ti.com/lit/pdf/slua653',
+  },
+  {
+    for: 'トランスが空になった後の電圧の揺れ',
+    src: 'Texas Instruments, Power Supply Design Seminar SEM2600, Topic 6, JAJP098, 2024',
+    url: 'https://www.ti.com/jp/lit/pdf/jajp098',
+  },
+  {
+    for: '制御 IC の端子と 65 kHz の周波数',
+    src: 'onsemi, NCP1236, NCP1236/D, Rev. 6, 2024',
+    url: 'https://www.onsemi.com/download/data-sheet/pdf/ncp1236-d.pdf',
+  },
+  {
+    for: '定電圧ダイオードとフォトカプラによる自動調整',
+    src: 'onsemi, NCP1200, NCP1200/D, Rev. 20, 2025, Figure 24',
+    url: 'https://www.onsemi.com/download/data-sheet/pdf/ncp1200-d.pdf',
+  },
+  {
+    for: '絶縁の目的',
+    src: 'Texas Instruments, SLYY204D, 2026',
+    url: 'https://www.ti.com/lit/pdf/slyy204',
+  },
+  {
+    for: 'トランスの電圧の式',
+    src: 'Electrical Technology, “EMF Equation of a Transformer,” 2012',
+    url: 'https://www.electricaltechnology.org/2012/02/emf-equation-of-transformer.html',
+  },
+  {
+    for: '周波数とトランスの大きさ',
+    src: 'STMicroelectronics, “Discontinuous Flyback Transformer Description and Design Parameters,” TN0023, Rev. 2, 2012',
+    url: 'https://www.st.com/resource/en/technical_note/cd00145609-discontinuous-flyback-transformer-description-and-design-parameters-stmicroelectronics.pdf',
+  },
+  {
+    for: 'トランス方式とスイッチング方式の比較',
+    src: 'ローム TechWeb「AC-DC変換の基本」2024',
+    url: 'https://techweb.rohm.co.jp/product/power-ic/acdc/12619/',
+  },
+  {
+    for: '雑音を抑える部品（コンセント側）',
+    src: 'Texas Instruments, Power Supply Design Seminar SEM2400, Topic 6, SLUP394, 2020',
+    url: 'https://www.ti.com/seclit/ml/slup394/slup394.pdf',
+  },
+  {
+    for: '雑音を抑える部品（トランスの両側をつなぐコンデンサ）',
+    src: 'ローム TechWeb「EMI対策および出力ノイズ対策」2015',
+    url: 'https://techweb.rohm.co.jp/product/power-ic/acdc/1484/',
+  },
+  {
+    for: '制御 IC の電源を作る巻線',
+    src: 'ローム TechWeb「ICのVCC関連」2015',
+    url: 'https://techweb.rohm.co.jp/product/power-ic/acdc/1400/',
+  },
+  {
+    for: '5 V・2 A のアダプタの設計例',
+    src: 'STMicroelectronics, “5 V - 2 A flyback converter,” Application Note AN2950, Rev. 1, 2010',
+    url: 'https://www.st.com/resource/en/application_note/an2950-5-v-2-a-flyback-converter-stmicroelectronics.pdf',
+  },
+  {
+    for: '充電専用の USB 端子の信号線',
+    src: 'USB Implementers Forum, “Battery Charging Specification,” Rev. 1.2, 2010',
+    url: 'https://www.usb.org/document-library/battery-charging-v12-spec-and-adopters-agreement',
+  },
+];
+---
+<h3>整流と平滑</h3>
+<p>コンセントの 100 V は実効値で、同じ抵抗から同じ熱を出す直流の電圧を表します。実際の電圧はプラスとマイナスの間で揺れ、最大値 <math><msub><mi>V</mi><mi>p</mi></msub></math> は実効値 <math><mi>V</mi></math> の約 1.4 倍の 141 V になります<Cite n={1} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>V</mi><mi>p</mi></msub><mo>=</mo><msqrt><mn>2</mn></msqrt><mi>V</mi></mrow></math>
+</div>
+<p>整流した電圧が平滑コンデンサの電圧を上回るのは、波の山の近くだけです。それ以外の時間は平滑コンデンサ <math><mi>C</mi></math> がトランスへ電力 <math><mi>P</mi></math> を送り、電圧は時間 <math><mi>t</mi></math> の間に <math><msub><mi>V</mi><mn>1</mn></msub></math> から <math><msub><mi>V</mi><mn>2</mn></msub></math> まで下がります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>C</mi><mrow><mo>(</mo><msubsup><mi>V</mi><mn>1</mn><mn>2</mn></msubsup><mo>−</mo><msubsup><mi>V</mi><mn>2</mn><mn>2</mn></msubsup><mo>)</mo></mrow><mo>=</mo><mi>P</mi><mi>t</mi></mrow></math>
+</div>
+<p>平滑コンデンサの容量は出力 1 W あたり 2〜3 µF が目安です<Cite n={2} />。このページのアダプタは 12 W なので、33 µF にしています。</p>
+
+<h3>スイッチとトランス</h3>
+<p>小さなアダプタの多くは、フライバック方式で電力を送ります。スイッチがオンの間は出力ダイオードが電流を止めるので、エネルギーはトランスにたまります。オフにすると 5 V 側のコイルに電流が流れ、たまったエネルギーが出ていきます<Cite n={3} />。</p>
+<p>平滑した電圧 <math><msub><mi>V</mi><mtext>in</mtext></msub></math> を 100 V 側のコイル <math><mi>L</mi></math> に時間 <math><msub><mi>t</mi><mtext>on</mtext></msub></math> だけかけると、電流は 0 から <math><mi>I</mi></math> まで増えます。たまったエネルギーを 1 秒に <math><mi>f</mi></math> 回送るので、トランスに入る電力 <math><mi>P</mi></math> は次の式になります<Cite n={4} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>I</mi><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mtext>in</mtext></msub><msub><mi>t</mi><mtext>on</mtext></msub></mrow><mi>L</mi></mfrac></mrow></math>
+  <math display="block"><mrow><mi>P</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>L</mi><msup><mi>I</mi><mn>2</mn></msup><mi>f</mi></mrow></math>
+</div>
+<p>平滑した電圧が同じなら、電力はオン時間で決まります。オンの間にコイルにかかる電圧が高いほど電流は速く増えるので、230 V のコンセントではオン時間を短くします。</p>
+<p>オフの間は 100 V 側のコイルに逆向きの電圧が現れます。大きさは、出力の電圧 <math><msub><mi>V</mi><mi>o</mi></msub></math> と出力ダイオードの電圧 <math><msub><mi>V</mi><mi>F</mi></msub></math> の和に <math><mi>N</mi></math> を掛けた値です。<math><mi>N</mi></math> は 100 V 側の巻数を 5 V 側の巻数で割った比で、このページでは 14 です。電圧は 14 ×（5 + 0.5）= 77 V になります。エネルギーを出し終えると、コイルと周りの部品の間で電気が行き来し、電圧が細かく揺れます<Cite n={5} />。</p>
+
+<h3>電圧の自動調整</h3>
+<p>出力の電圧が上がると、決まった電圧を超えると電流を通す定電圧ダイオードの電流が増え、フォトカプラの光が強まります。その光で制御 IC の端子の電圧が下がり、IC がオン時間を縮めます<Cite n={7} />。電圧が下がったときは逆に働きます。このページのアダプタは、コンセントの電圧や機器が使う電流が変わっても、この働きで 5 V を保ちます。</p>
+
+<h3>絶縁</h3>
+<p>100 V 側と 5 V 側は電線でつながっていません。人が触れる側を高い電圧から切り離し、感電を防ぐためです<Cite n={8} />。電力はトランスの磁気、信号はフォトカプラの光で渡します。</p>
+
+<h3>周波数とトランスの大きさ</h3>
+<p>正弦波の交流では、コイルの電圧の実効値 <math><mi>V</mi></math> は周波数 <math><mi>f</mi></math>、巻数 <math><mi>n</mi></math>、鉄心の磁束密度の最大値 <math><msub><mi>B</mi><mi>m</mi></msub></math>、鉄心の断面積 <math><mi>A</mi></math> で決まります<Cite n={9} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>V</mi><mo>=</mo><mn>4.44</mn><mi>f</mi><mi>n</mi><msub><mi>B</mi><mi>m</mi></msub><mi>A</mi></mrow></math>
+</div>
+<p>鉄心の磁束密度には限りがあるので、周波数が低いと大きな断面積か多くの巻数が要ります。フライバック方式の波は正弦波ではありませんが、周波数を上げるとトランスを小さくできる点は同じです。その代わり、スイッチで熱になる電力は増えます<Cite n={10} />。</p>
+<p>昔のアダプタはコンセントの交流をそのまま大きなトランスで下げてから整流していました。二つの方式には次の違いがあります<Cite n={11} />。</p>
+<div class="tt-w">
+  <table class="tt">
+    <thead><tr><th></th><th>昔のトランス方式</th><th>今のスイッチング方式</th></tr></thead>
+    <tbody>
+      <tr><th>トランスの周波数</th><td>50 Hz か 60 Hz</td><td>数十 kHz 以上</td></tr>
+      <tr><th>大きさと重さ</th><td>大きくて重い</td><td>小さくて軽い</td></tr>
+      <tr><th>効率</th><td>低く、発熱が大きい</td><td>高い</td></tr>
+      <tr><th>回路と雑音</th><td>単純で、雑音が少ない</td><td>複雑で、雑音が出る</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>図で省いた部品</h3>
+<ul class="tl">
+  <li>コンセント側のコンデンサとコイル: スイッチの雑音がコンセントへ漏れるのを抑える<Cite n={12} /></li>
+  <li>トランスの両側をつなぐ小さなコンデンサ: トランスを通り抜ける雑音を減らす<Cite n={13} /></li>
+  <li>スナバ回路: スイッチを切った瞬間の高い電圧からトランジスタを守る<Cite n={3} /></li>
+  <li>補助巻線: トランスの 3 つ目のコイルで制御 IC の電源を作る<Cite n={14} />。図の IC は動作中も 100 V 側から電源を取る</li>
+</ul>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>巻数の比は 14、出力コンデンサは 1000 µF、トランスから機器までの効率は 80 %。同じくらいの電力の設計例<Cite n={15} />に近い値を選んだ</li>
+  <li>100 V 側のコイルのインダクタンスは 600 µH。次のオンまでにトランスが空になるように、設計例より小さくした</li>
+  <li>スイッチの周波数は 65 kHz で一定とする。この周波数で動く制御 IC の端子の並びを、図の IC の手本にした<Cite n={6} /></li>
+  <li>整流ダイオード 2 本の電圧は 1.8 V、出力ダイオードの電圧は 0.5 V で一定とする</li>
+  <li>スイッチの 1 回ごとの電圧の揺れは平均し、コンデンサに含まれる抵抗も計算に入れない。実物の出力の揺れはこのページの計算より細かくて大きい</li>
+  <li>コンセントの周波数は 50 Hz とする</li>
+  <li>自動調整を切ったときのオン時間は、100 V・1 A で 5 V になる値で固定する。12 V に達したら、出力の部品が壊れるとみなす</li>
+  <li>USB 端子の 2 本の信号線は充電専用の端子の決まり<Cite n={16} />に合わせて基板の上でつなぐ</li>
+  <li>図の動きはコンセントの 1 周期を 4 秒、スイッチの 1 周期を 1.6 秒に延ばしている。電流の粒の速さも見やすさで決めた値</li>
+</ul>

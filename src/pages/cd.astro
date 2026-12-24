@@ -1,0 +1,96 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import License from '@components/License.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import Source from '@components/Source.astro';
+import Sources from '@components/Sources.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/cd/style.css';
+import { CREDITS } from '@lib/radio/credits';
+import { TRACKS } from '@lib/radio/tracks';
+import { STEPS } from '../tools/cd/how';
+import { AIM, DEPTH, OFF, VOL, WARP, WHEN } from '../tools/cd/params';
+import Stage from '../tools/cd/Stage.astro';
+import Theory from '../tools/cd/Theory.astro';
+---
+<ToolLayout id="cd" note="ピットの寸法・光の条件・線速度は CD の規格に合わせています。プレーヤーの部品の形と配置は一般的な例で、戻る光の強さは光の回折から計算した目安です。">
+  <Fragment slot="desc">CD プレーヤーの動きと、読み取り部の光がピットを読む様子を並べて見ます。読み取り部は左右にドラッグして動かせます。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="プレーヤーとピット" class="cd-fig" fixed>
+      <LedToggle slot="aux" id="cd-run" label="回転" on />
+      <Seg slot="aux" id="cd-spin" label="回転の速さ" choices={[['slow', '1/20 倍速', '見やすいように、実際の 1/20 の速さで回す'], ['real', '実際', 'ディスクだけを実際の速さで回す。拡大図と音の速さは変わらない']]} value="slow" />
+      <Seg slot="aux" id="cd-cut" label="ディスクの見せ方" choices={[['cut', '断面'], ['all', '全体']]} value="cut" />
+      <Stage />
+    </Panel>
+
+    <div class="cd-low" id="cd-low">
+      <div class="cd-col">
+        <Panel hid="hd-snd" title="音">
+          <LedToggle slot="aux" id="cd-snd" label="再生" />
+          <div class="ptab">
+            <ChoiceRow k="song" name="音源" choices={TRACKS.map((t) => [t.id, t.name, `${t.title}（${t.by}）`] as const)} value={TRACKS[0].id} layout="chips" />
+            <ParamRow d={VOL} />
+          </div>
+          <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
+        </Panel>
+        <Panel hid="hd-set" title="条件">
+          <div class="ptab">
+            <ParamRow d={WHEN} />
+            <ChoiceRow k="rot" name="回し方" sub="CD は、どこを読むときも線速度（光の下を通る速さ）が同じになるように回す。レコードは回転数が一定" choices={[['clv', '線速度一定'], ['cav', '回転数一定']]} value="clv" long />
+            <ParamRow d={WARP} />
+            <ChoiceRow k="servo" name="ピント合わせ" sub="受光部の光の形からずれを求め、レンズを上下に動かす" choices={[['1', '自動'], ['0', 'なし']]} value="1" />
+            <ParamRow d={AIM} />
+            <ParamRow d={OFF} />
+            <ParamRow d={DEPTH} />
+          </div>
+        </Panel>
+      </div>
+      <Panel hid="hd-light" title="光の通り道">
+        <div class="cd-light"><canvas id="cd-light" role="img" aria-label="読み取り部の中の光の通り道と、受光部に当たる光の形"></canvas></div>
+      </Panel>
+      <div class="cd-col">
+        <Panel hid="hd-out" title="読み取り結果">
+          <dl class="metrics">
+            <div class="m m-main"><dt>正しく読めた割合</dt><dd><span id="cd-rate">—</span><span class="u">%</span></dd></div>
+            <div class="m"><dt>明暗の差</dt><dd id="cd-contrast">—</dd></div>
+            <div class="m"><dt>回転数</dt><dd id="cd-rpm">—</dd></div>
+            <div class="m"><dt>再生される音</dt><dd id="cd-heard">—</dd></div>
+          </dl>
+        </Panel>
+        <Panel hid="hd-speed" title="再生位置と回転数">
+          <div class="scope cd-plot"><canvas id="cd-speed" role="img" aria-label="再生位置と回転数のグラフ。点は現在の値"></canvas></div>
+        </Panel>
+      </div>
+    </div>
+
+    <Panel hid="hd-how" title="しくみ" class="cd-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+
+    <Collapsible hid="hd-cred" title="音源の出典" class="a-src">
+      <Sources>
+        {CREDITS.map((c) => (
+          <Source title={c.title}>
+            <p>{c.by}。<a href={c.url}>{c.from}</a>、<License lic={c.lic} />。{c.edit}</p>
+          </Source>
+        ))}
+      </Sources>
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/cd/client';
+    </script>
+  </Fragment>
+</ToolLayout>
