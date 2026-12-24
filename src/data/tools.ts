@@ -146,7 +146,7 @@ const LIST = [
     t: 'FM ラジオ',
     d: '音楽を FM で放送して地形やアンテナで変わる音を聴きます',
     ic: 'fr',
-    r: ['am-radio', 'jjy-decoder', 'record', 'fm-synth'],
+    r: ['am-radio', 'jjy-decoder', 'record', 'wifi'],
     k: 'fm radio fmラジオ ラジオ 電波 受信 受信機 送信 送信塔 放送 放送局 fm放送 broadcast 変調 復調 検波 周波数変調 frequency modulation 周波数偏移 deviation アンテナ antenna 八木 八木アンテナ yagi ダイポール dipole ロッドアンテナ ステレオ stereo モノラル mono パイロット信号 pilot マルチパス multipath 反射 反射波 回折 山の陰 見通し 電波伝搬 propagation 電界強度 field strength erp 実効放射電力 混信 interference 弱肉強食 キャプチャ効果 capture effect しきい値 threshold 雑音 noise snr cnr sinad if 帯域幅 同調 tuning プリエンファシス ディエンファシス emphasis 等高線 飛行機 フラッター flutter スペクトル spectrum 音楽 オーディオ audio',
   },
   {
@@ -191,7 +191,7 @@ const LIST = [
     t: 'ネットワークトポロジー',
     d: 'ノードのつなぎ方を変えてパケットの届きやすさを比べます',
     ic: 'nt',
-    r: ['ping-traceroute', 'i2c', 'state-machine', 'roundabout'],
+    r: ['ping-traceroute', 'i2c', 'wifi', 'roundabout'],
     k: 'network topology ネットワーク トポロジ 通信網 グラフ理論 graph theory パケット packet ルーティング routing 経路 経路制御 中継 転送 forwarding ttl time to live 生存時間 ホップ hop ノード node 頂点 vertex エッジ edge リンク link 辺 次数 degree 直径 diameter 故障 障害 耐障害性 冗長 fault tolerance 消失 損失 packet loss ランダムウォーク random walk ポワソン過程 poisson process スター star ツリー tree 木 リング ring 閉路 メッシュ mesh 格子 grid 完全グラフ complete graph 正則グラフ regular graph ピーターセングラフ petersen heawood ヒーウッド ホフマン シングルトン hoffman singleton ムーアグラフ moore graph デザルグ desargues 正十二面体 スケールフリー scale-free barabasi albert スモールワールド small world watts strogatz ゾーンルーティング zone routing アドホックネットワーク ad hoc p2p',
   },
   {
@@ -200,8 +200,26 @@ const LIST = [
     t: 'ping と traceroute',
     d: 'パケットを追って往復の時間と経路を調べるしくみを確かめます',
     ic: 'pg',
-    r: ['network-topology', 'spi', 'i2c', 'state-machine'],
+    r: ['network-topology', 'spi', 'i2c', 'dns'],
     k: 'ping traceroute tracert ピン ピング トレースルート トレースルータ ネットワーク network インターネット internet パケット packet icmp ip udp tcp/ip ttl time to live 生存時間 ホップ hop ルータ router 経路 route ルーティング routing 往復時間 往復遅延 rtt round trip time 遅延 レイテンシ latency 応答時間 エコー要求 echo request エコー応答 echo reply 時間超過 time exceeded ポート到達不能 port unreachable 到達不能 タイムアウト request timeout パケットロス packet loss 損失 海底ケーブル submarine cable 光ファイバー 疎通確認 ルーティングループ routing loop 端末 ターミナル terminal コマンド command サーバ server mtr',
+  },
+  {
+    id: 'dns',
+    c: 'ネットワーク',
+    t: 'DNS',
+    d: '名前から IP アドレスを調べる流れとキャッシュの働きを確かめます',
+    ic: 'dn',
+    r: ['ping-traceroute', 'network-topology', 'dictionary', 'b-tree'],
+    k: 'dns domain name system ドメインネームシステム ディーエヌエス 名前解決 name resolution ネットワーク network インターネット internet ドメイン名 domain name ホスト名 hostname url アドレス ip address ネームサーバ name server ルートサーバ root server tld トップレベルドメイン top level domain 権威サーバ authoritative server 再帰リゾルバ recursive resolver フルサービスリゾルバ スタブリゾルバ stub resolver キャッシュサーバ キャッシュ cache ttl time to live 有効期間 生存時間 引っ越し 移転 サーバ移行 切り替え 浸透 propagation ネガティブキャッシュ negative cache nxdomain 委任 delegation ゾーン zone レコード record ns a dnssec doh dns over https 停止 障害 outage',
+  },
+  {
+    id: 'wifi',
+    c: 'ネットワーク',
+    t: 'Wi-Fi',
+    d: '端末が電波を譲り合って送るしくみを家の中で確かめます',
+    ic: 'wi',
+    r: ['ping-traceroute', 'network-topology', 'i2c', 'fm-radio'],
+    k: 'wifi wi-fi wi fi ワイファイ ワイファイが遅い 無線 無線lan wlan wireless lan ネットワーク network ieee 802.11 802.11g 802.11a 802.11b csma/ca csma ca dcf 衝突 衝突回避 collision avoidance 搬送波感知 キャリアセンス carrier sense バックオフ backoff ランダムバックオフ コンテンションウィンドウ contention window スロット slot difs sifs ack 再送 送り直し retry アクセスポイント access point ap 親機 子機 ルータ router 端末 チャンネル channel 干渉 混信 interference 2.4ghz 隠れ端末 隠れ端末問題 hidden terminal hidden node 性能異常 performance anomaly スループット throughput 通信速度 速度 遅い mbps rssi dbm 電波強度 電波 壁 減衰 マンション ofdm ビアンキ bianchi',
   },
   {
     id: 'sampling-theorem',
@@ -335,7 +353,7 @@ const LIST = [
     t: '残響',
     d: '部屋の反射を鏡像法で求めインパルス応答を畳み込んで響きを聞きます',
     ic: 'rv',
-    r: ['convolution', 'thunder', 'doppler', 'spatial-audio'],
+    r: ['convolution', 'suikinkutsu', 'doppler', 'spatial-audio'],
     k: 'reverb reverberation 残響 反響 エコー echo やまびこ 鏡像法 image source method インパルス応答 impulse response rir 残響時間 rt60 t60 sabine セイビン eyring アイリング 吸音率 absorption coefficient 初期反射 early reflection 後部残響 late reverberation 臨界距離 critical distance 平均自由行程 edt t20 t30 c80 d50 schroeder シュレーダー 畳み込み convolution convolver 部屋 ホール 教会 屋外 オーディオ audio',
   },
   {
@@ -346,6 +364,15 @@ const LIST = [
     ic: 'th',
     r: ['reverb', 'doppler', 'impact', 'spatial-audio'],
     k: 'thunder 雷鳴 雷 かみなり 稲妻 稲光 lightning 落雷 放電路 衝撃波 shock wave n波 n-wave ゴロゴロ バリバリ rumble clap 光ってから 3秒 1km 距離 空気の吸収 air absorption iso 9613 反射 こだま 影の領域 shadow zone few ribner tortuosity オーディオ audio',
+  },
+  {
+    id: 'suikinkutsu',
+    c: '音響',
+    t: '水琴窟',
+    d: '地中のかめに落ちたしずくの音を響かせます',
+    ic: 'sk',
+    r: ['reverb', 'siphon', 'geyser', 'recorder'],
+    k: 'suikinkutsu 水琴窟 すいきんくつ 日本庭園 庭 手水鉢 ちょうずばち つくばい 蹲踞 柄杓 筧 かめ 甕 瓶 壺 地中 しずく 雫 水滴 水音 drop dripping water 泡 bubble 気泡 ミナールト minnaert 共鳴 resonance 固有振動 固有モード eigenmode 有限要素法 finite element 余韻 残響 ヘルムホルツ helmholtz 円筒 釣り鐘 形 水の深さ 癒やし 環境音 高速度撮影 オーディオ audio webgl',
   },
   {
     id: 'shepard-tone',
@@ -953,7 +980,7 @@ const LIST = [
     t: 'サイフォン',
     d: '水を管で持ち上げて流す仕組みを身近な物と冷泉で見ます',
     ic: 'sf',
-    r: ['geyser', 'maxwell-demon', 'impact', 'tide'],
+    r: ['geyser', 'maxwell-demon', 'suikinkutsu', 'tide'],
     k: 'サイフォン サイホン siphon syphon 間欠冷泉 間歇冷泉 間欠泉 intermittent spring periodic spring rhythmic spring 草間 新見 ピリオディック・スプリング wyoming 教訓茶碗 ピタゴラスカップ pythagorean cup tantalus cup 灯油ポンプ 灯油 ポリタンク 水槽 水換え アクアリウム トイレ 便器 サイフォン式 洗浄 呼び水 落差 負圧 大気圧 蒸気圧 沸騰 キャビテーション cavitation ベルヌーイ bernoulli 流体 fluid 水 物理 physics',
   },
   {
@@ -1232,7 +1259,7 @@ const LIST = [
     t: 'ディクショナリ',
     d: 'キーが表のどこに入るかを方式ごとに比べます',
     ic: 'dc',
-    r: ['red-black-tree', 'b-tree', 'list-queue-stack', 'big-o'],
+    r: ['dns', 'b-tree', 'list-queue-stack', 'big-o'],
     k: 'dictionary dict ディクショナリ 辞書 連想配列 associative array map マップ hash table hashtable hashmap ハッシュテーブル ハッシュ表 ハッシュマップ hash function ハッシュ関数 fnv fnv-1a 衝突 collision バケット bucket スロット slot チェイン法 連鎖法 separate chaining 開番地法 オープンアドレス法 open addressing 線形探査 linear probing 二次探査 quadratic probing ダブルハッシュ double hashing ロビンフッド robin hood カッコウ cuckoo hashing 負荷率 load factor 再ハッシュ rehash 拡張 削除済み tombstone クラスタ clustering python dict java hashmap unordered_map 計算量 オーダー',
   },
 ] as const satisfies readonly ToolDef[];

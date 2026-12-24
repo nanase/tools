@@ -102,3 +102,4 @@ put(['counter-tick'], { page: 'counter', js: ctPress(0, [13, 14, 15]), dur: 15 }
 put(['state-machine'], { click: ['#sm-sd'], dur: 30 });
 put(['music-box'], { click: ['#mbx-pp'], dur: 30 });
 put(['music-siren'], { click: ['#msr-pp'], dur: 30 });
+put(['suikinkutsu'], { click: ['#sk-snd'], dur: 30 });

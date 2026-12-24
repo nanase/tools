@@ -1,0 +1,85 @@
+---
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import Panel from '@components/Panel.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/dns/style.css';
+import { NAMES, SCENES } from '../tools/dns/core';
+import { STEPS } from '../tools/dns/how';
+import Theory from '../tools/dns/Theory.astro';
+
+/* 欄を図の下へ置く幅で、高さを取っておくための最も長い文 */
+const PH_SAY = 'キャッシュサーバ 1 のキャッシュに古いアドレスが残っていたので、引っ越し前のサイトにつながりました。';
+const PH_TRY =
+  '家 1 は 4 時間前に www.example.com を開いたので、キャッシュが残っています。\n次に試すこと\n家 1 から blog.example.com を開く';
+---
+<ToolLayout id="dns" note="所要時間は計算による目安です。実際の DNS サーバには問い合わせません。">
+  <Fragment slot="desc">DNS はサイトの名前から IP アドレスを調べるしくみです。調べた結果は家の PC とキャッシュサーバに、有効期間（TTL）が過ぎるまでキャッシュされます。キャッシュがあれば問い合わせを省けますが、サイトが引っ越して IP アドレスが変わっても、有効期間が過ぎるまでは引っ越し前のアドレスへ接続します。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-map" title="DNS サーバの階層と問い合わせ" fixed>
+      <div class="dn-fig" id="dn-fig">
+        <div id="dn-svg"></div>
+        <div class="dn-top">
+          <PickMenu id="dn-if" label="もしも" items={SCENES} value="normal" />
+          <div class="dn-ttl">
+            <span id="dn-ttl-l">アドレスの有効期間（TTL）</span>
+            <Seg id="dn-ttl" labelledby="dn-ttl-l" choices={[['300', '5 分'], ['3600', '1 時間'], ['86400', '1 日']]} value="3600" nosave />
+          </div>
+        </div>
+        <div class="dn-ask">
+          <div class="dn-h">
+            <span id="dn-h-l">アクセス元</span>
+            <Seg id="dn-home" labelledby="dn-h-l" choices={[['0', '家 1'], ['1', '家 2'], ['2', '家 3']]} value="0" nosave />
+          </div>
+          <div id="dn-ask" role="group" aria-label="開くサイト">
+            <p>サイトを押して開く</p>
+            {NAMES.map(({ name, note }) => (
+              <button type="button" data-n={name} aria-pressed="false"><b>{name}{note && <i>{note}</i>}</b><small></small></button>
+            ))}
+          </div>
+        </div>
+        <div class="dn-say">
+          <p class="hh" id="dn-say" role="status" data-ph={PH_SAY}></p>
+          <p class="hh" id="dn-try" data-ph={PH_TRY}></p>
+        </div>
+      </div>
+      <p class="dn-key static">
+        <span style="--c:var(--ink-3)"><i></i>管理を任せる先（奥から手前へ）</span>
+        <span style="--c:var(--dn-q)"><i></i>問い合わせ</span>
+        <span style="--c:var(--dn-ref)"><i></i>次に聞くサーバの案内</span>
+        <span style="--c:var(--dn-ok)"><i></i>アドレスの回答</span>
+        <span style="--c:var(--dn-old)"><i></i>引っ越し前のアドレス</span>
+        <span>図のサーバを押すと停止・再開</span>
+      </p>
+      <div class="dn-time" id="dn-time" role="group" aria-label="時間を進める">
+        <span>時間を進める</span>
+        <button type="button" class="chip" data-t="300">5 分</button>
+        <button type="button" class="chip" data-t="3600">1 時間</button>
+        <button type="button" class="chip" data-t="86400">1 日</button>
+        <button type="button" class="chip" id="dn-clr">キャッシュをすべて削除</button>
+      </div>
+      <div class="dn-low">
+        <section><h3 id="dn-m0h"></h3><div class="dn-mem" id="dn-m0" tabindex="-1"></div></section>
+        <section><h3 id="dn-m1h"></h3><div class="dn-mem" id="dn-m1" tabindex="-1"></div></section>
+        <section class="dn-rs"><h3>結果</h3><div id="dn-res"></div></section>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ" class="dn-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/dns/client';
+    </script>
+  </Fragment>
+</ToolLayout>

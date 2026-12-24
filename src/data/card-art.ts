@@ -27,6 +27,7 @@ import * as cv from '@lib/cards/arts/cv';
 import * as cw from '@lib/cards/arts/cw';
 import * as dc from '@lib/cards/arts/dc';
 import * as dm from '@lib/cards/arts/dm';
+import * as dn from '@lib/cards/arts/dn';
 import * as dp from '@lib/cards/arts/dp';
 import * as eg from '@lib/cards/arts/eg';
 import * as en from '@lib/cards/arts/en';
@@ -110,6 +111,7 @@ import * as sf from '@lib/cards/arts/sf';
 import * as sg from '@lib/cards/arts/sg';
 import * as sh from '@lib/cards/arts/sh';
 import * as shp from '@lib/cards/arts/shp';
+import * as sk from '@lib/cards/arts/sk';
 import * as sm from '@lib/cards/arts/sm';
 import * as smp from '@lib/cards/arts/smp';
 import * as snw from '@lib/cards/arts/snw';
@@ -134,6 +136,7 @@ import * as wb from '@lib/cards/arts/wb';
 import * as wd from '@lib/cards/arts/wd';
 import * as wf from '@lib/cards/arts/wf';
 import * as wh from '@lib/cards/arts/wh';
+import * as wi from '@lib/cards/arts/wi';
 import * as wv from '@lib/cards/arts/wv';
 import * as xo from '@lib/cards/arts/xo';
 import * as zt from '@lib/cards/arts/zt';
@@ -265,12 +268,15 @@ const ARTS = {
   bx,
   fd,
   pg,
+  dn,
   ac,
   rd,
   fl,
   cd,
   mbx,
   sr,
+  sk,
+  wi,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

@@ -133,12 +133,15 @@ const HASH: Record<string, string> = {
   bx: '46e2efd9cbf84635',
   fd: '8b5eeee576346739',
   pg: '58be6a1600e64445',
+  dn: 'ff802b28c7a87f4e',
   ac: '7ee2b6711c23cb87',
   rd: 'ce2cdc210d0b82a7',
   fl: 'b9d46bd9bfc1f28f',
   cd: '08bbbc455b9154f1',
   mbx: '47477628ddc3037c',
   sr: '0184dc6aec7a9cf0',
+  sk: '151e0698ccf67ab0',
+  wi: 'b59c622f96551f10',
 };
 
 describe('カードの図柄の出力', () => {

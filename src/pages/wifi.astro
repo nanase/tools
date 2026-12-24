@@ -1,0 +1,55 @@
+---
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/wifi/style.css';
+import { STEPS } from '../tools/wifi/how';
+import { NEXTS, SCENES, SPEEDS, slowText } from '../tools/wifi/scenes';
+import Theory from '../tools/wifi/Theory.astro';
+---
+<ToolLayout id="wifi" note="速さは IEEE 802.11g（最大 54 Mbps）の決まりで計算した参考値です。どの端末も送り続けている場合を計算し、受け取る向きの通信は省いています。">
+  <Fragment slot="desc">Wi-Fi の端末は、ほかの電波が止まるのを待ち、くじで決めた数を数え終えてから電波を出します。数え終わりが重なるとぶつかり、送り直しになります。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-map" title="家の中の電波" fixed>
+      <div class="wi-fig">
+        <div class="wi-map">
+          <div id="wi-svg"></div>
+          <div class="wi-top"><PickMenu id="wi-if" label="もしも" items={SCENES} value="normal" /></div>
+          <div class="wi-side">
+            <div class="wi-lab"><span>端末の数</span><Seg id="wi-n" label="端末の数" choices={[1, 2, 3, 4, 5, 6].map((n) => [n, String(n)] as const)} value={3} nosave /></div>
+            <div class="wi-lab"><span>隣の家の Wi-Fi のチャンネル</span><Seg id="wi-next" label="隣の家の Wi-Fi のチャンネル" choices={NEXTS} value="no" nosave /></div>
+          </div>
+          <p class="wi-hint" id="wi-hint" role="status">{SCENES[0].say}</p>
+        </div>
+        <div class="wi-bar">
+          <LedToggle id="wi-play" label="再生" />
+          <Seg id="wi-sp" label="再生の速さ" choices={SPEEDS} value="s" nosave />
+          <span class="wi-rate" id="wi-rate">{slowText('s')}</span>
+          <div class="wi-m"><span>1 台あたり<b id="wi-one"></b>Mbps</span><span>自分の家の合計<b id="wi-sum"></b>Mbps</span><span>ぶつかった送信<b id="wi-bad"></b>%</span></div>
+        </div>
+        {/* 端末を増やすと行が増える。選択で行が出入りするので、揺れの検査から外す */}
+        <div id="wi-tl" data-shift="ok"></div>
+        <div class="wi-key"><span><i class="wi-k-zn"></i>電波が届く範囲</span><span><i class="wi-k-no">5</i>くじの残りの数</span><span><i class="wi-k-wt"></i>くじの数を数えている（高さは残りの数の目安）</span><span><i class="wi-k-hd"></i>ほかの電波が出ているので中断</span><span><i class="wi-k-tx"></i>送信</span><span><i class="wi-k-ok"></i>親機からの返事</span><span><i class="wi-k-bad"></i>ぶつかった送信</span></div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ" class="wi-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/wifi/client';
+    </script>
+  </Fragment>
+</ToolLayout>
