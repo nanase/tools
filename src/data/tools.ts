@@ -943,8 +943,17 @@ const LIST = [
     t: '振り子時計',
     d: '置時計の歯車と振り子を歯の当たりまで動かします',
     ic: 'pcl',
-    r: ['transmission', 'piano-action', 'jjy', 'pendulum'],
+    r: ['transmission', 'piano-action', 'jjy', 'floppy'],
     k: '振り子時計 振子時計 pendulum clock 置時計 置き時計 mantel clock 掛け時計 柱時計 ボンボン時計 機械式時計 mechanical clock 脱進機 escapement アンクル anchor がんぎ車 escape wheel リコイル recoil グラハム graham デッドビート deadbeat ブロコ brocot 振り子 pendulum 振り角 円弧誤差 circular error ゼンマイ mainspring 香箱 barrel 8 日巻き eight-day 輪列 gear train 歯車 時打ち strike 数取り車 count wheel ゴング gong ハンマー 風切り fly 地震 earthquake 物理 physics',
+  },
+  {
+    id: 'floppy',
+    c: '機械',
+    t: 'フロッピーディスク',
+    d: 'ドライブ全体から 1 ビットの磁化まで続けて拡大します',
+    ic: 'fd',
+    r: ['b-tree', 'image-corruption', 'pendulum-clock', 'transmission'],
+    k: 'フロッピーディスク フロッピー floppy disk diskette フロッピーディスクドライブ floppy disk drive fdd fd 3.5 インチ 3.5 inch 2hd 1.44 mb 磁気ディスク magnetic disk 磁気記録 magnetic recording 記録媒体 ストレージ storage 記憶装置 外部記憶 磁化 magnetization 磁化反転 flux reversal 磁気ヘッド head トラック track シリンダ cylinder セクタ sector シーク seek 回転待ち latency ステッピングモータ stepper motor 送りねじ lead screw スピンドル spindle シャッター shutter ハブ hub ライナー liner mfm 符号化 エンコード crc 巡回冗長検査 fat fat12 ファイルシステム file system クラスタ cluster 断片化 fragmentation デフラグ defrag フォーマット format 書式化 ms-dos パソコン pc レトロ シミュレータ simulator 立体 3d webgl',
   },
   {
     id: 'bifurcation',
@@ -1123,7 +1132,7 @@ const LIST = [
     t: 'B木',
     d: 'ノードが分かれて木が育つ様子を種類ごとに比べます',
     ic: 'bt',
-    r: ['red-black-tree', 'dictionary', 'binary-heap', 'sort'],
+    r: ['red-black-tree', 'dictionary', 'binary-heap', 'floppy'],
     k: 'b-tree b tree btree b木 B木 ビー木 b+木 b+tree bプラス木 b*木 b*tree bスター木 2-3 木 2-3-4 木 トップダウン top-down コピーオンライト copy-on-write cow シャドウイング bε木 be-tree フラクタル木 fractal tree 探索木 二分探索木 binary search tree 分割 併合 split merge ノード 葉 根 次数 order ページ ディスク データベース database 索引 インデックス index ファイルシステム file system sqlite postgresql mysql innodb lmdb btrfs 範囲検索 range scan 充填率 計算量 オーダー',
   },
   {

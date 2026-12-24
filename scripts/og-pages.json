@@ -98,6 +98,7 @@
   "roundabout": { "hues": ["cyan", "yellow"], "html": "6f7afe1389d2a417", "png": "b8d9b4374e3f29ce" },
   "signal-intersection": { "hues": ["red", "cyan"], "html": "e0ac74f1ba487d2d", "png": "0bed06981625a825" },
   "pendulum-clock": { "hues": ["cyan", "yellow"], "html": "147230573d3890ab", "png": "cad1bc2c72109d58" },
+  "floppy": { "hues": ["orange", "cyan"], "html": "75b21f39c62f0e70", "png": "c21009fb5fc0981d" },
   "bifurcation": { "hues": ["yellow", "cyan"], "html": "22ed3976cece0885", "png": "a3a500da7c17f986" },
   "mandelbrot": { "hues": ["yellow", "orange"], "html": "c77290678f037f50", "png": "8c74278efa4bc518" },
   "box-muller": { "hues": ["yellow", "cyan"], "html": "e264c6c5b3882576", "png": "72a0584d428b60d3" },

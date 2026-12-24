@@ -1,0 +1,72 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/floppy/style.css';
+import { STEPS } from '../tools/floppy/how';
+import { KINDS } from '../tools/floppy/plan';
+import Stage from '../tools/floppy/Stage.astro';
+import Theory from '../tools/floppy/Theory.astro';
+---
+<ToolLayout id="floppy" note="3.5 インチ 2HD（1.44 MB）のディスクと一般的なドライブの値で計算しています。部品の細かな形、信号の山の幅、音は目安です。">
+  <Fragment slot="desc">フロッピーディスクのファイルを読むとき、ドライブの中で何が起きるかを見ます。ドライブ全体から 1 ビットの磁化まで、ホイールや 2 本指で続けて拡大できます。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="ドライブの中" fixed>
+      <LedToggle slot="aux" id="fd-snd" label="音" />
+      <Seg slot="aux" id="fd-mode" label="見るもの" choices={[['drive', '読み取り'], ['parts', 'ディスクの分解']]} value="drive" nosave />
+      <Stage />
+    </Panel>
+
+    <div class="fd-low">
+      <div class="fd-col fd-left">
+        <Panel hid="hd-graph" title="ヘッドの位置と時間" class="fd-plot">
+          <div class="scope fd-graph"><canvas id="fd-graph" role="img" aria-label="ヘッドのあるトラックと時間のグラフ。縦の線は現在の時刻"></canvas></div>
+          <div class="fd-key">{KINDS.map((k) => <span><i style={`background:${k.color}`}></i>{k.name}</span>)}</div>
+        </Panel>
+        <Panel hid="hd-size" title="記録の大きさ" class="fd-size">
+          <dl class="metrics">
+            <div class="m"><dt>1 ビットの長さ</dt><dd id="fd-len">—</dd></div>
+            <div class="m"><dt>円板がヘッドの下を通る速さ</dt><dd id="fd-vel">—</dd></div>
+            <div class="m"><dt>トラックの間隔</dt><dd>187.5 µm</dd></div>
+          </dl>
+        </Panel>
+      </div>
+      <div class="fd-col">
+        <Panel hid="hd-in" title="読み取りの条件">
+          <label class="fd-field"><span>ファイルの中身（くり返す文字）</span><input id="fd-text" type="text" maxlength="12" value="FLOPPY" spellcheck="false" autocomplete="off" autocapitalize="off" /></label>
+          <div class="ptab">
+            <ChoiceRow k="case" name="読み取るもの" layout="chips" choices={[['memo', 'メモ 2 KB'], ['run', 'ファイル 60 KB（連続した場所）'], ['frag', 'ファイル 60 KB（ばらばら）'], ['all', 'ディスク全体']]} value="frag" />
+            <ChoiceRow k="speed" name="再生の速さ" choices={[['0.02', '1/50'], ['0.1', '1/10'], ['1', '実際'], ['10', '10 倍']]} value="0.1" />
+          </div>
+        </Panel>
+        <Panel hid="hd-out" title="読み取りにかかる時間">
+          <div class="fd-share" aria-hidden="true">{KINDS.map((k) => <i id={`fd-share-${k.id}`} style={`background:${k.color}`}></i>)}</div>
+          <dl class="metrics">
+            <div class="m m-main"><dt>合計</dt><dd id="fd-total">—</dd></div>
+            {KINDS.map((k) => <div class="m"><dt>{k.name}</dt><dd id={`fd-${k.id}`}>—</dd></div>)}
+            <div class="m"><dt>平均の速さ</dt><dd id="fd-rate">—</dd></div>
+          </dl>
+        </Panel>
+      </div>
+    </div>
+
+    <Panel hid="hd-how" title="しくみ" class="fd-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/floppy/client';
+    </script>
+  </Fragment>
+</ToolLayout>
