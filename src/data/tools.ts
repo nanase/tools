@@ -155,8 +155,17 @@ const LIST = [
     t: 'AM ラジオ',
     d: '遠くの局から届く AM 放送を昼と夜で聴き比べます',
     ic: 'ame',
-    r: ['fm-radio', 'jjy-decoder', 'noise', 'thunder'],
+    r: ['fm-radio', 'jjy-decoder', 'analog-tv', 'thunder'],
     k: 'am radio amラジオ ラジオ 電波 受信 受信機 送信 送信所 放送 放送局 am放送 中波 中波放送 medium wave mw broadcast 変調 復調 振幅変調 amplitude modulation 変調度 過変調 overmodulation 包絡線 envelope 検波 包絡線検波 envelope detector 同期検波 synchronous detection 側波帯 sideband 搬送波 carrier 電離層 ionosphere d層 e層 f層 地上波 groundwave 空間波 skywave 夜間 昼夜 フェージング fading 選択性フェージング 電波伝搬 propagation 電界強度 field strength 混信 interference 同一周波数 隣接周波数 ビート beat 雑音 noise 空電 sferics 雷 lightning 大気雑音 atmospheric noise 人工雑音 家電 バーアンテナ bar antenna ループアンテナ loop antenna 8の字 指向性 agc 自動利得制御 if 帯域幅 同調 tuning cnr sinad itu-r p.368 p.1147 p.372 スペクトル spectrum 音楽 オーディオ audio',
+  },
+  {
+    id: 'analog-tv',
+    c: '通信・符号',
+    t: 'アナログテレビ',
+    d: '電波の強さや受像機のつまみを変えて映りの乱れを試します',
+    ic: 'tv',
+    r: ['am-radio', 'fm-radio', 'rolling-shutter', 'color-space'],
+    k: 'analog tv television テレビ アナログテレビ アナログ放送 地上波 放送 broadcast 受像機 ブラウン管 crt cathode ray tube 電子ビーム electron beam 走査線 scanning line 走査 飛び越し走査 インターレース interlace フィールド field フレーム frame ntsc 映像信号 コンポジット composite video 輝度 luma 色信号 色差 chroma 副搬送波 subcarrier カラーバースト color burst yiq 同期 sync 水平同期 垂直同期 horizontal vertical hold 砂嵐 snow static 雑音 noise ゴースト ghost マルチパス multipath 反射波 色合い tint hue 白黒 残像 残光 停波 地デジ 映像 動画 video vhf uhf',
   },
   {
     id: 'qr-code',
@@ -263,7 +272,7 @@ const LIST = [
     t: 'オシロスコープ',
     d: 'マイクや音楽ファイルの音を波形やリサジューで表示します',
     ic: 'os',
-    r: ['spectrum', 'pcm', 'waveform', 'fm-synth'],
+    r: ['spectrum', 'analog-tv', 'waveform', 'fm-synth'],
     k: 'oscilloscope 波形 トリガ リサジュー lissajous マイク 音声 オーディオ audio アナログ 残光 オシロスコープミュージック oscilloscope music',
   },
   {
@@ -723,7 +732,7 @@ const LIST = [
     t: 'VVVF',
     d: '電車のモータ音を鳴らして同期と非同期のしくみを確かめます',
     ic: 'vv',
-    r: ['engine', 'doppler', 'outlet-voltage', 'transmission'],
+    r: ['engine', 'train-signal', 'outlet-voltage', 'transmission'],
     k: 'vvvf インバータ inverter 電車 鉄道 train railway モータ音 磁励音 走行音 誘導電動機 induction motor pwm パルス幅変調 同期 非同期 synchronous asynchronous キャリア carrier 基本波 1 パルス 3 パルス gto igbt シーメンス siemens ドレミファインバータ 歌う電車 東急 5000系 9000系 田園都市線 京急 新1000形 回生ブレーキ 全電気ブレーキ 物理モデル オーディオ audio 音響モデル',
   },
   {
@@ -1043,7 +1052,7 @@ const LIST = [
     t: 'ラウンドアバウト',
     d: '円形の交差点の大きさやルールを変えて車の流れを比べます',
     ic: 'ra',
-    r: ['signal-intersection', 'transmission', 'network-topology', 'state-machine'],
+    r: ['signal-intersection', 'transmission', 'network-topology', 'train-signal'],
     k: 'roundabout ラウンドアバウト 環状交差点 ロータリー rotary traffic circle 円形交差点 交差点 intersection junction 道路 road 交通 交通工学 traffic engineering 交通流 traffic flow 交通量 渋滞 congestion traffic jam 行列 待ち行列 queue 容量 交通容量 capacity すき間 ギャップ ギャップアクセプタンス gap acceptance 臨界流入ギャップ 追従 car following idm intelligent driver model 優先 priority yield give way 譲る ゆずれ 一時停止 横断歩道 crosswalk pedestrian crossing 歩行者 pedestrian 車 自動車 car バス bus バイク 右折 左折 左側通行 環道 エプロン 中央島 分離島 道路交通法 もしも what if シミュレーション simulation 立体 3d webgl',
   },
   {
@@ -1063,6 +1072,15 @@ const LIST = [
     ic: 'ev',
     r: ['signal-intersection', 'roundabout', 'clustering', 'binary-heap'],
     k: 'elevator lift エレベーター エレベータ エレベーターが来ない 昇降機 かご 箱 ケージ 待ち時間 待つ 長待ち waiting time 乗車時間 群管理 群管理制御 group control dispatch dispatching 割り当て 割当 配車 呼び出し 乗り場呼び hall call 行き先 行先階 行先予約 行先階登録 destination dispatch destination control ゾーニング zoning 分担 低層 高層 最近接 nearest car eta 到着予測 estimated time of arrival 往復時間 round trip time rtt 輸送能力 handling capacity 朝の混雑 出勤 ピーク up peak 昼休み 夕方 退勤 ビル 高層ビル オフィス 事務所 建物 building 階 フロア 満員 定員 待ち行列 queue queueing 行列 混雑 スケジューリング scheduling 最適化 optimization シミュレーション simulation 交通 縦の交通 vertical transportation',
+  },
+  {
+    id: 'train-signal',
+    c: '交通',
+    t: '閉そくと信号',
+    d: '線路の区切り方を変えて列車の間隔と遅れを比べます',
+    ic: 'tn',
+    r: ['signal-intersection', 'roundabout', 'vvvf', 'network-topology'],
+    k: 'train signal railway signalling 閉そくと信号 閉そく 閉塞 閉塞区間 閉そく区間 固定閉そく 固定閉塞 fixed block 移動閉そく 移動閉塞 moving block cbtc 自動閉塞 自動閉そく式 automatic block signal 鉄道 railway railroad 電車 列車 train 信号 信号機 signal 現示 aspect 色灯 進行 減速 注意 警戒 停止 制限速度 speed limit 運転間隔 運転時隔 時隔 headway 発車間隔 最小運転時隔 ダイヤ ダイヤグラム スジ 運行図表 train diagram timetable 時刻表 遅れ 遅延 delay 遅延の波及 delay propagation 余裕時分 停車時間 dwell time 駅間停止 運転見合わせ 単線 single track 複線 double track 行き違い 列車交換 すれ違い 対向列車 待避 待避線 追い越し 通過待ち 緩急接続 急行 各駅停車 折り返し 終点 渡り線 ポイント 分岐器 crossover ブレーキ 制動距離 braking distance 衝突 追突 安全 ats atc 輸送力 capacity 交通 シミュレーション simulation 立体 3d webgl',
   },
   {
     id: 'pendulum-clock',
