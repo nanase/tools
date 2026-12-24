@@ -64,7 +64,7 @@
 .ev-track{display:block;height:8px;border-radius:2px;background:var(--inset)}
 .ev-bar{display:block;height:100%;border-radius:2px;background:var(--ev-m)}
 .ev-yet,.ev-yet+small{color:var(--ink-3)}
-.ev-none+small{visibility:hidden}
+.ev-none+small{display:none}
 .ev-nt{margin:8px 0 0;color:var(--ink-2);font-size:12px;line-height:1.5}
 .ev-curve{display:block;width:100%;height:250px;touch-action:pan-y;cursor:ew-resize}
 .ev-tip{min-height:3em;margin:8px 0 0;font-size:13px;font-weight:600;line-height:1.5;white-space:pre-line}
