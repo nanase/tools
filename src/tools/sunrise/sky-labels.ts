@@ -204,6 +204,8 @@ export function placeLabels(o: LabelInput): Label[] {
           if (crosses(today, b)) c += 2;
           if (lines.some((q) => crosses(q, b))) c += 1.5;
           if (b.t < Y(0) && b.b > Y(0)) c += 1;
+          /* 方位の並びに入ると、方位の名前に見える */
+          if (b.b > h - 20) c += 1.5;
           if (c < cost) {
             cost = c;
             best = l;
