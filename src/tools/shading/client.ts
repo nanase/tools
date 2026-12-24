@@ -6,10 +6,10 @@ import type { Vec3 } from '@lib/gfx/brdf';
 import { pixelRatio } from '@lib/gfx/canvas';
 import { hexToLinear, kelvinRgb } from '@lib/gfx/color';
 import { watchGLLoss } from '@lib/gfx/context-loss';
-import { initToolPage } from '@lib/page/tool-page';
+import { addTip, initToolPage } from '@lib/page/tool-page';
+import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
-import { reserveHeight } from '@lib/ui/keep-height';
 import { ParamGroup } from '@lib/ui/param';
 import { addRow, mark } from '@lib/ui/reset';
 import { forget, store } from '@lib/ui/store';
@@ -45,6 +45,7 @@ import { type Draw, type Mesh, ShadeRenderer, type Tile } from './render';
 import { INTERP, MODE } from './shader';
 
 initToolPage();
+addTip($('.a-sph .qbtn'), $('#sh-help'), $('.a-sph'));
 
 const MAX_TILE = 512;
 const SPHERE_DIV = 64;
@@ -63,11 +64,12 @@ const SUM: readonly Term[] = [
   '=',
   [MODE.FULL, '全体'],
 ];
-const TERMS: Record<ModelId, readonly Term[]> = {
-  lambert: [[MODE.NL, 'N·L'], '→', [MODE.DIFF, '拡散'], '+', [MODE.AMB, '環境光'], '=', [MODE.FULL, '全体']],
-  phong: [[MODE.RV, '(R·V)ⁿ'], '→', ...SUM],
-  blinn: [[MODE.NH, '(N·H)ⁿ'], '→', ...SUM],
-  ggx: [[MODE.D, 'D'], '×', [MODE.F, 'F'], '×', [MODE.G, 'G'], '→', ...SUM],
+/** 項の式。1 行目は鏡面（Lambert は拡散）まで、2 行目は足して全体になるまで */
+const TERMS: Record<ModelId, readonly (readonly Term[])[]> = {
+  lambert: [[[MODE.NL, 'N·L'], '→', [MODE.DIFF, '拡散']], SUM.slice(2)],
+  phong: [[[MODE.RV, '(R·V)ⁿ'], '→', [MODE.SPEC, '鏡面']], SUM],
+  blinn: [[[MODE.NH, '(N·H)ⁿ'], '→', [MODE.SPEC, '鏡面']], SUM],
+  ggx: [[[MODE.D, 'D'], '×', [MODE.F, 'F'], '×', [MODE.G, 'G'], '→', [MODE.SPEC, '鏡面']], SUM],
 };
 
 /* ---------- 入力 ---------- */
@@ -91,12 +93,21 @@ const kind$ = new Choice<string>($('#p-kind'), () => change());
 const expo$ = new Choice<string>($('#p-expo'), () => lutChange());
 const norm$ = new Choice<string>($('#p-norm'), () => lutChange());
 const scale$ = new Choice<string>($('#p-scale'), () => dirty());
-const termM$ = new Choice<ModelId>($('#p-tm'), () => {
+/** 項の内訳・補間・ファーネステストで描く反射モデル */
+const model$ = new Choice<ModelId>($('#p-md'), () => {
   buildTerms();
   relayout();
 });
-const intM$ = new Choice<ModelId>($('#p-im'), () => dirty());
-const furM$ = new Choice<ModelId>($('#p-fm'), () => dirty());
+/** 設定と図の切り替え。選んだ値を中身の data-v に写し、CSS で 1 つだけ出す */
+for (const [seg, box] of [
+  ['#p-set', '#sh-sets'],
+  ['#p-view', '#sh-views'],
+] as const) {
+  new Choice<string>($(seg), (v) => {
+    $(box).dataset.v = v;
+    relayout();
+  });
+}
 const ms$ = new Choice<string>($('#p-ms'), () => dirty());
 const G = new ParamGroup<Key>(PARAMS, (v, k) => {
   V = v;
@@ -309,7 +320,7 @@ $$<HTMLCanvasElement>('[data-int]').forEach((cv) => {
       draw(t, s) {
         if (!intMesh) return;
         R?.draw(t, {
-          ...base(intM$.value, s),
+          ...base(model$.value, s),
           mesh: intMesh,
           cam: camOf(),
           mode: MODE.FULL,
@@ -329,7 +340,7 @@ $$<HTMLCanvasElement>('[data-fur]').forEach((cv) => {
     addTarget(cv, {
       draw(t) {
         if (!hiSphere) return;
-        const id = furM$.value,
+        const id = model$.value,
           white: Vec3 = [1, 1, 1],
           s = makeShade(
             {
@@ -372,46 +383,19 @@ $$<HTMLCanvasElement>('[data-fur]').forEach((cv) => {
 
 /* 項 */
 const termsEl = $('#terms');
-/* 反射モデルで項の数が違い、折り返しの段数が変わる。いちばん段の多いモデルの高さを取っておく */
-reserveHeight(
-  termsEl,
-  Object.values(TERMS).map((list) =>
-    list
-      .map((x) =>
-        typeof x === 'string'
-          ? `<span class="sh-op">${x}</span>`
-          : `<figure class="sh-tm"><div class="sh-st"><div style="aspect-ratio:1"></div></div><figcaption>${x[1]}</figcaption></figure>`,
-      )
-      .join(''),
-  ),
-  { html: true },
-);
 function buildTerms(): void {
-  const list = TERMS[termM$.value];
-  termsEl.replaceChildren(
-    ...list.map((x) => {
-      if (typeof x === 'string') {
-        const s = document.createElement('span');
-        s.className = 'sh-op';
-        s.textContent = x;
-        s.setAttribute('aria-hidden', 'true');
-        return s;
-      }
-      const f = document.createElement('figure');
-      f.className = 'sh-tm';
-      const box = document.createElement('div');
-      box.className = 'sh-st sh-still';
-      const cv = document.createElement('canvas');
-      cv.dataset.mode = String(x[0]);
-      cv.setAttribute('role', 'img');
-      cv.setAttribute('aria-label', x[1]);
-      box.append(cv);
-      const cap = document.createElement('figcaption');
-      cap.textContent = x[1];
-      f.append(box, cap);
-      return f;
-    }),
-  );
+  termsEl.innerHTML = TERMS[model$.value]
+    .map(
+      (list) =>
+        `<div class="sh-eq">${list
+          .map((x) =>
+            typeof x === 'string'
+              ? `<span class="sh-op" aria-hidden="true">${x}</span>`
+              : `<figure class="sh-tm"><div class="sh-st sh-still"><canvas data-mode="${x[0]}" role="img" aria-label="${x[1]}"></canvas></div><figcaption>${x[1]}</figcaption></figure>`,
+          )
+          .join('')}</div>`,
+    )
+    .join('');
   termTargets = $$<HTMLCanvasElement>('canvas', termsEl).map((cv) => {
     const mode = Number(cv.dataset.mode),
       valued = mode >= MODE.NL;
@@ -420,7 +404,7 @@ function buildTerms(): void {
         const mesh = hiMesh();
         if (!mesh) return;
         R?.draw(t, {
-          ...base(termM$.value, s),
+          ...base(model$.value, s),
           mesh,
           cam: camOf(),
           mode,
@@ -544,7 +528,7 @@ function showOut(s: Shade): void {
     thetaI,
     scale$.value === 'log',
   );
-  const fm = furM$.value,
+  const fm = model$.value,
     ms = ms$.value === '1';
   $$('[data-furv]').forEach((el) => {
     el.textContent = furnaceAvg(fm, luts, Number(el.dataset.furv), ms).toFixed(2);
@@ -608,6 +592,34 @@ $$('[data-light]').forEach((el) => {
 /* 枠の開閉と幅の変化で区画を割り直す */
 const ro = new ResizeObserver(() => relayout());
 for (const el of $$('.sh-four,.sh-int,.sh-fur,#terms')) ro.observe(el);
+
+/* 狭い画面: 球が上へ外れたら、設定と図を見ている間は小さくして画面の上に残す */
+/** 小さくした球の下端 [px]。球がここより上へ外れたら切り替える（style.css の .sh-pin の高さ） */
+const PIN_BOTTOM = 174;
+/** 画面がこれより低いとき（スマートフォンの横向きなど）は、設定と図の場所がなくなるので残さない [px] */
+const PIN_MIN_H = 600;
+const narrow = widthQuery('--not-pc');
+const four = $('.sh-four');
+const hold = $('#sh-hold');
+const viewsEl = $('#sh-views');
+function pin(): void {
+  const on =
+    narrow.matches &&
+    innerHeight >= PIN_MIN_H &&
+    !four.classList.contains('nogl') &&
+    hold.getBoundingClientRect().bottom < PIN_BOTTOM &&
+    viewsEl.getBoundingClientRect().bottom > PIN_BOTTOM + 80;
+  if (on === four.classList.contains('sh-pin')) return;
+  /* 元の場所の高さを残し、下の設定が動かないようにする */
+  hold.style.height = on ? `${hold.offsetHeight}px` : '';
+  four.classList.toggle('sh-pin', on);
+}
+addEventListener('scroll', pin, { passive: true });
+addEventListener('resize', () => {
+  hold.style.height = '';
+  four.classList.remove('sh-pin');
+  pin();
+});
 
 buildTerms();
 syncShow();

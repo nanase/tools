@@ -4,14 +4,24 @@
 :root{--sh-l:#687078;--sh-p:#9a6c00;--sh-b:#0a6e8a;--sh-g:#a03c8c}
 @media (--dark){:root{--sh-l:#aab3b8;--sh-p:#f2c230;--sh-b:#52c4dd;--sh-g:#e58ad6}}
 
-/* 枠の並び。スマホは上から順。PC は球を幅いっぱいに、すぐ下に入力、その下に図 */
+/* パネルの並び。スマホは上から順。PC は球を幅いっぱいに、すぐ下の左に設定、右に切り替える図 */
 @media (--pc){
-  .tgrid{grid-template-columns:repeat(12,minmax(0,1fr));align-items:start}
-  .a-sph,.a-trm,.a-fur,.a-thy{grid-column:1/-1}
-  .a-lig,.a-mat{grid-column:span 6}
-  .a-lob{grid-column:span 7}
-  .sh-right{grid-column:span 5}
+  .tgrid{grid-template-columns:404px minmax(0,1fr)}
+  .a-sph,.a-thy{grid-column:1/-1}
 }
+
+/* 切り替える中身。選んだものを data-v に写す。高さを取っておき、切り替えても下が動かないようにする */
+.sh-tabs>[data-p]{display:none}
+.sh-tabs[data-v="mat"]>[data-p="mat"],
+.sh-tabs[data-v="lig"]>[data-p="lig"],
+.sh-tabs[data-v="eq"]>[data-p="eq"],
+.sh-tabs[data-v="lob"]>[data-p="lob"],
+.sh-tabs[data-v="trm"]>[data-p="trm"],
+.sh-tabs[data-v="int"]>[data-p="int"],
+.sh-tabs[data-v="fur"]>[data-p="fur"]{display:block}
+@media (--pc){.sh-tabs{min-height:308px}}
+.sh-pick{display:flex;margin-bottom:10px}
+.sh-tabs[data-v="lob"]>.sh-pick{display:none}
 
 /* 球。テーマに依らず黒い地 */
 .sh-four{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -26,8 +36,16 @@
 .sh-cap b{font:700 13.5px/1.5 var(--sans);color:var(--ink)}
 .sh-cap i{align-self:center;display:inline-block;width:12px;height:3px;border-radius:1px}
 
+/* 狭い画面で、上へ外れた球を小さくして残す（client.ts の pin）。高さは PIN_BOTTOM と合わせる */
+.sh-four.sh-pin{position:fixed;z-index:15;top:var(--rail-h);left:0;right:0;grid-template-columns:repeat(4,minmax(0,92px));justify-content:center;gap:6px;padding:8px 16px 4px;background:var(--surface);border-bottom:1px solid var(--line-2)}
+.sh-pin .sh-cap{margin-top:2px}
+.sh-pin .sh-cap>:is(i,.hw){display:none}
+.sh-pin .sh-cap b{width:100%;font-size:11.5px;text-align:center;white-space:nowrap}
+:root:has(.sh-pin){scroll-padding-top:184px}
+
 /* 材質のプリセット */
-.sh-mat{display:flex;flex-wrap:wrap;gap:4px;padding:2px 8px 8px;border-bottom:1px solid var(--line)}
+.sh-mat{display:flex;flex-wrap:wrap;gap:4px;padding:0 0 8px;border-bottom:1px solid var(--line)}
+#sh-sets .ptab{border-top:0}
 .sh-mat .chip{font-family:var(--sans)}
 .sh-color{display:block;width:100%;height:30px;padding:2px;border:1px solid var(--line-2);border-radius:4px;background:var(--inset);cursor:pointer}
 .sh-color::-webkit-color-swatch-wrapper{padding:0}
@@ -36,16 +54,24 @@
 @media (pointer:coarse){.sh-color{height:36px}}
 
 /* ローブ */
-.sh-show{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.sh-lh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:8px}
+.sh-lr{display:grid;gap:14px 18px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media (--pc){.sh-lr{grid-template-columns:minmax(0,1fr) 41%}}
+.sh-show{display:flex;flex-wrap:wrap;gap:4px}
 .sh-show .chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--sans)}
-.sh-show .chip i{width:12px;height:3px;border-radius:1px}
+.sh-show .chip i{width:12px;height:3px;border-radius:1px;background:var(--c)}
+.sh-show .chip[data-v="blinn"] i{background:repeating-linear-gradient(90deg,var(--c) 0 5px,transparent 5px 7px)}
 .sh-lobe{fill:none;stroke-width:2;stroke-linejoin:round}
+/* Blinn-Phong は Phong とほぼ重なるので、破線にして下の線を見せる */
+.sh-dash{stroke-dasharray:9 5}
+#polar text{paint-order:stroke;stroke:var(--screen);stroke-width:3px;stroke-linejoin:round}
 .sh-ray{stroke:var(--ink-2);stroke-width:1.5}
 .sh-sun{fill:var(--ink)}
 .sh-mir{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:4 4}
 
 /* 反射率 */
-.sh-right{display:grid;gap:18px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.sh-rh{display:flex;justify-content:space-between;margin:0 0 10px;font-size:13px;font-weight:700}
+.sh-rh span{font-weight:400;color:var(--ink-3)}
 .sh-bars{display:grid;gap:7px;margin:0}
 .sh-bar{display:grid;grid-template-columns:7.2em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:13px}
 .sh-bar dt{margin:0}
@@ -60,10 +86,15 @@
 .sh-int figcaption,.sh-tm figcaption,.sh-fur figcaption{margin-top:3px;font:600 12px/1.4 var(--mono);text-align:center;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .sh-int figcaption{font-family:var(--sans)}
 
-/* 項 */
-.sh-terms{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.sh-tm{width:clamp(84px,12.5vw,128px)}
-.sh-op{padding-bottom:18px;font:500 18px/1 var(--mono);color:var(--ink-3)}
+/* 項の式。4 枚と記号 3 つの行に合わせて絵の幅を決め、反射モデルを替えても大きさと高さを変えない */
+.sh-terms{--gap:clamp(4px,1vw,8px);--op:12px;--tm:min(118px,calc((100% - 3*var(--op) - 6*var(--gap))/4));display:grid;gap:10px}
+.sh-eq{display:flex;align-items:center;gap:var(--gap)}
+.sh-tm{flex:0 0 var(--tm)}
+.sh-op{flex:none;width:var(--op);padding-bottom:20px;font:500 15px/1 var(--mono);text-align:center;color:var(--ink-3)}
+@media (--pc){
+  .sh-eq{justify-content:center}
+  #sh-views>[data-p="int"]{max-width:590px;margin-inline:auto}
+}
 
 /* ファーネステスト */
 .sh-fur{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:6px}
