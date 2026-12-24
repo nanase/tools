@@ -101,8 +101,17 @@ const LIST = [
     t: 'カルマンフィルタ',
     d: '雑音のある測定値から台車の位置と速度を推定します',
     ic: 'kf',
-    r: ['pendulum', 'pid', 'box-muller', 'wavelet-denoise'],
+    r: ['pendulum', 'image-stabilizer', 'box-muller', 'wavelet-denoise'],
     k: 'kalman filter 推定 estimation 状態推定 state estimation ベイズ bayes 正規分布 gaussian 共分散 covariance 楕円 ellipse 予測 更新 predict update カルマンゲイン kalman gain イノベーション innovation nis 過程雑音 観測雑音 process noise measurement noise q r 発散 divergence 追跡 tracking センサ sensor',
+  },
+  {
+    id: 'image-stabilizer',
+    c: '制御',
+    t: '手ぶれ補正',
+    d: 'カメラの中のレンズやセンサーを動かして写真のぶれを抑えます',
+    ic: 'is',
+    r: ['kalman', 'pid', 'lens', 'rolling-shutter'],
+    k: 'image stabilization stabilizer 手ブレ補正 手振れ補正 手ぶれ 手ブレ 手振れ ぶれ ブレ is ois ibis vr vc oss 光学式 レンズシフト センサーシフト ボディ内手ぶれ補正 ジャイロセンサー gyro 角速度 ボイスコイルモーター vcm ホール素子 シャッター速度 焦点距離 露光 望遠 夜景 流し撮り カメラ camera 写真 photo',
   },
   {
     id: 'biquad',
@@ -732,7 +741,7 @@ const LIST = [
     t: 'VVVF',
     d: '電車のモータ音を鳴らして同期と非同期のしくみを確かめます',
     ic: 'vv',
-    r: ['engine', 'doppler', 'outlet-voltage', 'transmission'],
+    r: ['engine', 'train-signal', 'outlet-voltage', 'transmission'],
     k: 'vvvf インバータ inverter 電車 鉄道 train railway モータ音 磁励音 走行音 誘導電動機 induction motor pwm パルス幅変調 同期 非同期 synchronous asynchronous キャリア carrier 基本波 1 パルス 3 パルス gto igbt シーメンス siemens ドレミファインバータ 歌う電車 東急 5000系 9000系 田園都市線 京急 新1000形 回生ブレーキ 全電気ブレーキ 物理モデル オーディオ audio 音響モデル',
   },
   {
@@ -813,7 +822,7 @@ const LIST = [
     t: 'ローリングシャッター',
     d: 'プロペラや電車がゆがんで写る様子を走査線で追います',
     ic: 'rs',
-    r: ['lens', 'sampling-theorem', 'demosaic', 'doppler'],
+    r: ['lens', 'sampling-theorem', 'demosaic', 'image-stabilizer'],
     k: 'rolling shutter ローリングシャッター グローバルシャッター global shutter cmos イメージセンサ image sensor 電子シャッター 走査 読み出し readout 露光 exposure シャッター速度 こんにゃく現象 ゆがみ 歪み skew wobble jello プロペラ propeller 電車 自動車 自転車 ゴルフ スイング モトクロス バックフリップ ヘリコプター ローター rotor スマートフォン iphone z9 r6 α7 gfx',
   },
   {
@@ -1061,7 +1070,7 @@ const LIST = [
     t: 'ラウンドアバウト',
     d: '円形の交差点の大きさやルールを変えて車の流れを比べます',
     ic: 'ra',
-    r: ['signal-intersection', 'transmission', 'network-topology', 'state-machine'],
+    r: ['signal-intersection', 'transmission', 'network-topology', 'train-signal'],
     k: 'roundabout ラウンドアバウト 環状交差点 ロータリー rotary traffic circle 円形交差点 交差点 intersection junction 道路 road 交通 交通工学 traffic engineering 交通流 traffic flow 交通量 渋滞 congestion traffic jam 行列 待ち行列 queue 容量 交通容量 capacity すき間 ギャップ ギャップアクセプタンス gap acceptance 臨界流入ギャップ 追従 car following idm intelligent driver model 優先 priority yield give way 譲る ゆずれ 一時停止 横断歩道 crosswalk pedestrian crossing 歩行者 pedestrian 車 自動車 car バス bus バイク 右折 左折 左側通行 環道 エプロン 中央島 分離島 道路交通法 もしも what if シミュレーション simulation 立体 3d webgl',
   },
   {
@@ -1081,6 +1090,15 @@ const LIST = [
     ic: 'ev',
     r: ['signal-intersection', 'roundabout', 'clustering', 'binary-heap'],
     k: 'elevator lift エレベーター エレベータ エレベーターが来ない 昇降機 かご 箱 ケージ 待ち時間 待つ 長待ち waiting time 乗車時間 群管理 群管理制御 group control dispatch dispatching 割り当て 割当 配車 呼び出し 乗り場呼び hall call 行き先 行先階 行先予約 行先階登録 destination dispatch destination control ゾーニング zoning 分担 低層 高層 最近接 nearest car eta 到着予測 estimated time of arrival 往復時間 round trip time rtt 輸送能力 handling capacity 朝の混雑 出勤 ピーク up peak 昼休み 夕方 退勤 ビル 高層ビル オフィス 事務所 建物 building 階 フロア 満員 定員 待ち行列 queue queueing 行列 混雑 スケジューリング scheduling 最適化 optimization シミュレーション simulation 交通 縦の交通 vertical transportation',
+  },
+  {
+    id: 'train-signal',
+    c: '交通',
+    t: '閉そくと信号',
+    d: '線路の区切り方を変えて列車の間隔と遅れを比べます',
+    ic: 'tn',
+    r: ['signal-intersection', 'roundabout', 'vvvf', 'network-topology'],
+    k: 'train signal railway signalling 閉そくと信号 閉そく 閉塞 閉塞区間 閉そく区間 固定閉そく 固定閉塞 fixed block 移動閉そく 移動閉塞 moving block cbtc 自動閉塞 自動閉そく式 automatic block signal 鉄道 railway railroad 電車 列車 train 信号 信号機 signal 現示 aspect 色灯 進行 減速 注意 警戒 停止 制限速度 speed limit 運転間隔 運転時隔 時隔 headway 発車間隔 最小運転時隔 ダイヤ ダイヤグラム スジ 運行図表 train diagram timetable 時刻表 遅れ 遅延 delay 遅延の波及 delay propagation 余裕時分 停車時間 dwell time 駅間停止 運転見合わせ 単線 single track 複線 double track 行き違い 列車交換 すれ違い 対向列車 待避 待避線 追い越し 通過待ち 緩急接続 急行 各駅停車 折り返し 終点 渡り線 ポイント 分岐器 crossover ブレーキ 制動距離 braking distance 衝突 追突 安全 ats atc 輸送力 capacity 交通 シミュレーション simulation 立体 3d webgl',
   },
   {
     id: 'pendulum-clock',
