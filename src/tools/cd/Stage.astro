@@ -1,0 +1,31 @@
+---
+/** プレーヤーの立体と、読んでいる所のピットの立体。その下に信号とビットの図を置く */
+import Busy from '@components/Busy.astro';
+
+const VIEWS = [
+  {
+    id: 'cd-player',
+    label: 'CD プレーヤーの中。回るディスクの下を、読み取り部が内側から外側へ動く',
+  },
+  {
+    id: 'cd-pit',
+    label: '読んでいる所の拡大。並んだピットの列にレーザーの光が当たり、反射した光が戻る',
+  },
+];
+---
+<div class="cd-film" id="cd-film">
+  {VIEWS.map((v) => (
+    <div class="cd-view" id={v.id}>
+      <canvas></canvas>
+      <div class="cd-turn" tabindex="0" role="group" aria-roledescription="回せる図" aria-label={v.label} aria-describedby="cd-keys"></div>
+      <button type="button" class="cd-back" disabled>視点を戻す</button>
+    </div>
+  ))}
+  <canvas class="cd-over" id="cd-over"></canvas>
+  <p class="cd-cap"><b>読んでいるピットの拡大</b>下から見た様子・実際の 100 万分の 1 の速さ</p>
+  <p class="cd-hint" aria-hidden="true">ドラッグで視点の変更・白いつまみで読み取り部の移動</p>
+  <p class="sr" id="cd-keys">矢印キーで回転、Home キーで視点を戻す</p>
+  <p class="cd-msg" id="cd-msg" role="status" hidden></p>
+  <Busy id="cd-busy" text="読み込み中…" center />
+</div>
+<div class="cd-tape"><canvas id="cd-tape" role="img" aria-label="ピットの並びと、戻る光の強さ、読み取ったビット、8 ビットに戻した値"></canvas></div>

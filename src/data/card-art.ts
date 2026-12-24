@@ -7,6 +7,7 @@
  */
 
 import * as aa from '@lib/cards/arts/aa';
+import * as ac from '@lib/cards/arts/ac';
 import * as adp from '@lib/cards/arts/adp';
 import * as ame from '@lib/cards/arts/ame';
 import * as bf from '@lib/cards/arts/bf';
@@ -16,6 +17,7 @@ import * as bq from '@lib/cards/arts/bq';
 import * as bt from '@lib/cards/arts/bt';
 import * as bx from '@lib/cards/arts/bx';
 import * as cc from '@lib/cards/arts/cc';
+import * as cd from '@lib/cards/arts/cd';
 import * as cp from '@lib/cards/arts/cp';
 import * as cpu from '@lib/cards/arts/cpu';
 import * as crp from '@lib/cards/arts/crp';
@@ -61,6 +63,7 @@ import * as lap from '@lib/cards/arts/lap';
 import * as ld from '@lib/cards/arts/ld';
 import * as lg from '@lib/cards/arts/lg';
 import * as ln from '@lib/cards/arts/ln';
+import * as lp from '@lib/cards/arts/lp';
 import * as ls from '@lib/cards/arts/ls';
 import * as mb from '@lib/cards/arts/mb';
 import * as mn from '@lib/cards/arts/mn';
@@ -184,6 +187,7 @@ const ARTS = {
   ra,
   sg,
   rb,
+  lp,
   ep,
   rx,
   og,
@@ -255,8 +259,10 @@ const ARTS = {
   ld,
   bx,
   fd,
+  ac,
   rd,
   fl,
+  cd,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

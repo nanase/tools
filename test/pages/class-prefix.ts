@@ -5,6 +5,7 @@
    - 初めて CSS を持つページは、ここに接頭辞を足す */
 
 export const PREFIX: Readonly<Record<string, string>> = {
+  'ac-adapter': 'ac',
   adpcm: 'adp',
   'am-radio': 'am',
   antialias: 'aa',
@@ -16,6 +17,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'block-program': 'bp',
   'box-muller': 'bm',
   'catalytic-warmer': 'cw',
+  cd: 'cd',
   'chord-progression': 'cp',
   clustering: 'cl',
   'color-space': 'cs',
@@ -88,6 +90,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'proper-motion': 'pm',
   'qr-code': 'qr',
   raytracing: 'rt',
+  record: 'rd',
   recorder: 'rc',
   'red-black-tree': 'rb',
   regex: 'rx',

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { layoutRelatedSpec, readArtIndex, readTools, relatedToolsSpec } from '../../scripts/local-checks-facets';
-import { groupsOf, type Need, scopeOf, type Tree } from '../../scripts/local-checks-scope';
+import { groupsOf, menuPages, type Need, scopeOf, type Tree } from '../../scripts/local-checks-scope';
 import { ART } from '../../src/data/card-art';
 import { TOOLS } from '../../src/data/tools';
 
@@ -88,6 +88,8 @@ const BASE: Record<string, string> = {
   'src/pages/f.astro': page('f'),
 };
 const ALL = ['a', 'b', 'c', 'd', 'e', 'f', 'index'];
+/** メニューだけが変わったときに調べるページ。カテゴリ（X・Y・Z）ごとに 1 ページと、トップ */
+const REPS = ['a', 'c', 'e', 'index'];
 const change = (files: Record<string, string | null>, from = BASE): Record<string, string> => {
   const out = { ...from };
   for (const [k, v] of Object.entries(files))
@@ -125,10 +127,10 @@ describe('小さなリポジトリの前提', () => {
 });
 
 describe('一覧の用途ごとの範囲', () => {
-  it('k だけを変えると、トップの本文と全ページのメニュー', () => {
+  it('k だけを変えると、トップの本文と代表のページのメニュー', () => {
     const s = scope(edit('src/data/tools.ts', "k: 'a 語'", "k: 'a 語 足した語'"));
     expect(body(s)).toEqual(['index']);
-    expect(menu(s)).toEqual(ALL);
+    expect(menu(s)).toEqual(REPS);
   });
 
   it('r の順を変えると、そのツールとトップの本文。メニューは r を使わないので変わらない', () => {
@@ -140,7 +142,8 @@ describe('一覧の用途ごとの範囲', () => {
   it('関連ツールの選んだ結果が同じなら、c を変えてもツールのページの本文は変わらない', () => {
     const s = scope(edit('src/data/tools.ts', "id: 'e',\n    c: 'Z'", "id: 'e',\n    c: 'X'"));
     expect(body(s)).toEqual(['index']);
-    expect(menu(s)).toEqual(ALL);
+    // カテゴリ Z の代表は、残った f に替わる
+    expect(menu(s)).toEqual(['a', 'c', 'f', 'index']);
   });
 
   it('r が足りないツールは補った結果で数え、ほかのツールのカテゴリの変更で補う先が変わると入る', () => {
@@ -161,7 +164,7 @@ describe('一覧の用途ごとの範囲', () => {
   it('t を変えると、自身・そのカードを出すページ・トップの本文', () => {
     const s = scope(edit('src/data/tools.ts', "t: 'f の名前'", "t: 'f の新しい名前'"));
     expect(body(s)).toEqual(['e', 'f', 'index']);
-    expect(menu(s)).toEqual(ALL);
+    expect(menu(s)).toEqual(['a', 'c', 'e', 'f', 'index']);
   });
 
   it('ic を変えると、そのカードを出すページとトップの本文。自身は ic を出さない', () => {
@@ -176,15 +179,55 @@ describe('一覧の用途ごとの範囲', () => {
       'src/pages/g.astro': page('g'),
     });
     expect(body(s)).toEqual(['f', 'g', 'index']);
-    expect(menu(s)).toEqual([...ALL, 'g'].sort());
+    expect(menu(s)).toEqual(['a', 'c', 'e', 'f', 'g', 'index']);
+  });
+});
+
+describe('メニューだけが変わったときの代表のページ', () => {
+  it('カテゴリごとに 1 ページと、一覧にないページを選ぶ', () => {
+    expect([...(menuPages(groupsOf(tree(BASE))) ?? [])].sort()).toEqual(REPS);
+  });
+
+  it('時間のかかるページは、同じカテゴリにほかのページがあれば選ばない', () => {
+    const rename = (cats: (c: string) => string) =>
+      change({
+        'src/data/tools.ts': toolsTs([['lens', cats('X'), 'aa', ['b', 'c', 'd', 'e']], ...ITEMS]),
+        'src/pages/lens.astro': page('lens'),
+      });
+    expect([...(menuPages(groupsOf(tree(rename((c) => c)))) ?? [])].sort()).toEqual(REPS);
+    // ほかにページのないカテゴリなら選ぶ
+    expect([...(menuPages(groupsOf(tree(rename(() => 'W')))) ?? [])].sort()).toEqual([...REPS, 'lens'].sort());
+  });
+
+  it('カテゴリの先頭に新しいページを足しても、前からあるページを選び、メニューの境目の前後の幅を調べる', () => {
+    const s = scope({
+      'src/data/tools.ts': toolsTs([['g', 'X', 'aa', ['b', 'c', 'd', 'e']], ...ITEMS]),
+      'src/pages/g.astro': page('g'),
+      'src/lib/cards/arts/ff.ts': "import './ff.css';\nexport const art = () => 'ff';",
+      'src/lib/cards/arts/ff.css': '@media (max-width:620px){.ff{margin:0}}',
+    });
+    expect(menu(s)).toEqual(['a', 'c', 'e', 'g', 'index']);
+    expect(s.get('a')?.widths).toEqual(['412t', '620', '621', '1000', '1280']);
+  });
+
+  it('ページのないツールは選ばない', () => {
+    const files = change({ 'src/pages/a.astro': null });
+    expect([...(menuPages(groupsOf(tree(files))) ?? [])].sort()).toEqual(['b', 'c', 'e', 'index']);
+  });
+
+  it('一覧が読めなければ絞らず、全ページのメニューを調べる', () => {
+    const odd = change({ 'src/data/tools.ts': toolsTs(ITEMS, 'export const TOOLS = LIST.filter(Boolean);') });
+    expect(menuPages(groupsOf(tree(odd)))).toBeNull();
+    const s = scope({ 'src/lib/cards/arts/aa.ts': "export const art = () => 'aa2';" }, odd);
+    expect(menu(s)).toEqual(ALL);
   });
 });
 
 describe('図柄の範囲', () => {
-  it('図柄のファイルを変えると、そのカードを出すページとトップの本文と、全ページのメニュー', () => {
+  it('図柄のファイルを変えると、そのカードを出すページとトップの本文と、代表のページのメニュー', () => {
     const s = scope({ 'src/lib/cards/arts/ff.ts': "export const art = () => 'ff2';" });
     expect(body(s)).toEqual(['e', 'index']);
-    expect(menu(s)).toEqual(ALL);
+    expect(menu(s)).toEqual(REPS);
   });
 
   it('図柄とツールの本体が共有するファイルは、本体のページも、そのカードを出すページも入る', () => {

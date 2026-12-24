@@ -1,0 +1,86 @@
+/* CD のページ */
+:root{--cd-beam:#d8321c}
+@media (--dark){:root{--cd-beam:#ff6a4d}}
+/* プレーヤーとピットの図。映像の色はテーマで変えない */
+.cd-film{position:relative;height:486px;margin:-12px -14px 0;overflow:hidden;background:#0a0d11;color:var(--vf-ink)}
+.cd-view{position:absolute;overflow:hidden}
+#cd-player{inset:0}
+#cd-pit{inset:14px 14px 14px auto;width:41%;border:1.5px solid rgb(255 217 208/.75);border-radius:8px}
+.cd-view canvas,.cd-over,.cd-turn{position:absolute;inset:0;display:block;width:100%;height:100%}
+.cd-over{pointer-events:none}
+.cd-turn{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.cd-turn:active{cursor:grabbing}
+.cd-turn.cd-hold{cursor:ew-resize}
+.cd-turn:focus-visible{outline:2px solid #5a9cf0;outline-offset:-4px}
+.cd-back{position:absolute;right:10px;bottom:10px;z-index:1;height:28px;padding:0 10px;border:1px solid rgb(255 255 255/.22);border-radius:6px;background:#141d27;color:#e8eef4;font:500 12px/1 var(--sans);cursor:pointer}
+#cd-player .cd-back{right:auto;left:12px}
+.cd-back:hover{background:#0c131b}
+.cd-back:disabled{display:none}
+.cd-cap{position:absolute;top:22px;left:calc(59% - 6px);margin:0;padding:4px 10px;border-radius:5px;background:rgb(10 13 17/.72);color:#c9d4de;font-size:12px;line-height:1.5;pointer-events:none}
+.cd-cap b{display:block;color:var(--vf-ink);font-size:13px}
+.cd-hint{position:absolute;left:14px;bottom:12px;margin:0;color:#b9c7d5;font-size:12px;pointer-events:none;transition:opacity .3s}
+.cd-film:has(.cd-turned) .cd-hint{opacity:0}
+.cd-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:0 24px;text-align:center;font-size:14px;line-height:1.7}
+.cd-msg[hidden]{display:none}
+.cd-film.nogl :is(.cd-view,.cd-over,.cd-cap,.cd-hint){visibility:hidden}
+.cd-tape{height:206px;margin:0 -14px -14px;border-top:1px solid var(--line);background:var(--screen);border-radius:0 0 7px 7px;overflow:hidden}
+.cd-tape canvas,.cd-light canvas,.cd-plot canvas{display:block;width:100%;height:100%}
+/* 条件・光の通り道・結果 */
+.cd-low,.cd-col{display:grid;gap:18px 16px;grid-template-columns:minmax(0,1fr);align-items:start;min-width:0}
+@media (--pc){.cd-low{grid-template-columns:minmax(0,1fr) 340px 330px}}
+.cd-light{height:392px;margin:-12px -14px -14px;background:#0a0d11;border-radius:0 0 7px 7px;overflow:hidden}
+.cd-plot{height:170px;padding:0;overflow:hidden}
+.cd-low .prow{--sw:4px}
+@media (--max-760){
+  .cd-low .prow{--sw:0px;--fw:136px;column-gap:5px}
+  .cd-film{height:640px}
+  #cd-player{bottom:auto;height:330px}
+  #cd-pit{inset:352px 10px 10px;width:auto}
+  .cd-cap{top:360px;left:18px}
+  .cd-hint{bottom:auto;top:304px}
+  .cd-fig .pha{flex-wrap:wrap}
+  .cd-fig .pha :is(.tg,.seg,.seg button){flex:none;white-space:nowrap}
+}
+/* しくみの図 */
+.cd-how{--a:#2a9dc0;--b:#e08a3c}
+.cd-how svg{max-width:228px}
+.cd-how :is(.cd-ln,.cd-gd){fill:none;stroke:var(--ink-2);stroke-width:1.2;stroke-linejoin:round}
+.cd-how .cd-gd{stroke:var(--ink-3);stroke-width:.9;stroke-dasharray:2.5 2.5}
+.cd-how .cd-face{fill:color-mix(in srgb,var(--ink) 9%,var(--screen));stroke:var(--ink-2);stroke-width:1.2}
+.cd-how :is(.cd-hole,.cd-sheet){fill:var(--screen);stroke:var(--ink-2);stroke-width:1.2}
+.cd-how .cd-pt{fill:var(--ink-2)}
+.cd-how .cd-dot,.cd-how .cd-beam{fill:var(--cd-beam)}
+.cd-how .cd-beam{opacity:.62}
+.cd-how .cd-resin{fill:color-mix(in srgb,var(--a) 20%,var(--screen))}
+.cd-how .cd-mirror{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round}
+.cd-how .cd-glass{fill:color-mix(in srgb,var(--a) 55%,var(--screen));stroke:var(--ink-2);stroke-width:1}
+.cd-how :is(.cd-wa,.cd-wb,.cd-sum,.cd-arc){fill:none;stroke:var(--a);stroke-width:1.8;stroke-linecap:round}
+.cd-how .cd-wb{stroke:var(--b)}
+.cd-how .cd-sum{stroke:var(--cd-beam);stroke-width:2.2}
+.cd-how .cd-arc{stroke:var(--cd-beam);stroke-width:4.5}
+.cd-how .cd-cell{fill:var(--screen);stroke:var(--ink-3);stroke-width:.9}
+.cd-how .cd-bad{fill:color-mix(in srgb,var(--cd-beam) 45%,var(--screen));stroke:var(--ink-3);stroke-width:.9}
+.cd-how .cd-fix{fill:none;stroke:var(--cd-beam);stroke-width:2.2}
+.cd-how .cd-scr{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linecap:round}
+.cd-how .cd-pd{fill:var(--screen);stroke:var(--ink-2);stroke-width:1.2}
+.cd-how .cd-tx{fill:var(--ink);font:600 9.5px var(--sans);text-anchor:middle}
+.cd-how .cd-num{fill:var(--ink-3);font:500 9.5px var(--mono)}
+.cd-how .cd-one{fill:var(--ink);font-weight:700}
+.cd-how .cd-sm{fill:var(--ink-2);font-size:8px}
+/* しくみの図の動き（決まりは styles/how.css）。keyframes には始まりの姿だけを書く */
+.cd-k-show{--how-k:cd-k-show;--how-e:var(--how-eml)}
+.cd-k-rise{transform-origin:75px 84px;--how-k:cd-k-rise}
+:is(.cd-k-draw,.cd-k-late){stroke-dasharray:1;--how-k:cd-k-draw}
+.cd-k-late{--how-e:linear(0,0 35%,1 65%,1)}
+.cd-k-near{--how-k:cd-k-near}
+.cd-k-far{--how-k:cd-k-far}
+:is(.cd-k-in,.cd-k-out){transform-origin:60px 44px}
+.cd-k-in{--how-k:cd-k-in}
+.cd-k-out{--how-k:cd-k-out}
+@keyframes cd-k-show{from{opacity:0}}
+@keyframes cd-k-rise{from{transform:scaleY(0)}}
+@keyframes cd-k-draw{from{stroke-dashoffset:1}}
+@keyframes cd-k-near{from{transform:scale(2,.667)}}
+@keyframes cd-k-far{from{transform:scale(.667,2)}}
+@keyframes cd-k-in{from{transform:rotate(-835deg)}}
+@keyframes cd-k-out{from{transform:rotate(-360deg)}}
