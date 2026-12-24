@@ -67,6 +67,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'monty-hall': 'mh',
   moon: 'mn',
   mp3: 'mp3',
+  'music-box': 'mbx',
   'n-body': 'nb',
   'network-topology': 'nt',
   'snow-crystal': 'sn',

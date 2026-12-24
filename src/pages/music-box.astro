@@ -1,0 +1,133 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import MidiFileParts from '@components/MidiFileParts.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import RoomPanel from '@components/RoomPanel.astro';
+import Row from '@components/Row.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/music-box/style.css';
+import { STEPS } from '../tools/music-box/how';
+import { NAME_MAX } from '../tools/music-box/mine';
+import { BARS, BOX, DIST, FROM, REV, TOOTH, VOL } from '../tools/music-box/params';
+import { SONGS } from '../tools/music-box/songs';
+import Theory from '../tools/music-box/Theory.astro';
+import { COUNT } from '../tools/music-box/work';
+---
+<ToolLayout id="music-box" note={`機械の寸法と音は ${COUNT} 本の歯を持つ小さなオルゴールを想定した目安です。歯の揺れは見えるように大きくゆっくり描いています。`}>
+  <Fragment slot="desc">円筒のピンが鋼の歯をはじいて曲を鳴らします。機械の図はドラッグで回せます。「ピンを編集」を押すと好きな所にピンを打てます。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="オルゴールの機械" fixed>
+      <Seg slot="aux" id="mbx-label" label="図の名前" choices={[['0', '名前なし'], ['n', '音名'], ['p', '部品名']]} value="0" />
+      <Seg slot="aux" id="mbx-view" label="見る場所" choices={[['all', '全体'], ['comb', '歯とピン'], ['fan', '羽根']]} value="all" nosave />
+      <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
+      <div class="mbx-stage" id="mbx-stage">
+        <canvas id="mbx-gl" aria-hidden="true"></canvas>
+        <canvas id="mbx-over" aria-hidden="true"></canvas>
+        <div class="mbx-face" id="mbx-face" tabindex="0" role="img" aria-label="オルゴールの機械の立体図。ドラッグか矢印キーで向きを変える"></div>
+        <p class="mbx-busy" id="mbx-busy">準備中…</p>
+        <p class="mbx-busy" id="mbx-msg" role="status" hidden></p>
+        <div class="mbx-spring">
+          <span>ぜんまい</span>
+          <span class="mbx-gauge" aria-hidden="true"><i id="mbx-wound"></i></span>
+          <span class="mbx-left" id="mbx-left"></span>
+          <button type="button" id="mbx-wind" title="押し続けると巻き続ける">巻く</button>
+        </div>
+      </div>
+
+      <div class="mbx-edit" id="mbx-edit-box" hidden>
+        <div class="mbx-bar">
+          <span class="mbx-name" id="mbx-snap-l">刻み</span>
+          <Seg id="mbx-snap" labelledby="mbx-snap-l" choices={[['1', '1 拍'], ['2', '1/2 拍'], ['3', '1/3 拍'], ['4', '1/4 拍'], ['0', '自由']]} value="2" nosave />
+          <span class="mbx-group">
+            <button type="button" class="tp-sq" id="mbx-out" title="縮小" aria-label="縮小"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6"/></svg></button>
+            <button type="button" class="tp-sq" id="mbx-in" title="拡大" aria-label="拡大"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6"/></svg></button>
+          </span>
+          <span class="mbx-group mbx-end">
+            <button type="button" class="tp-sq" id="mbx-undo" title="取り消し" aria-label="取り消し" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+            <button type="button" class="tp-sq" id="mbx-clear" title="ピンをすべて抜く" aria-label="ピンをすべて抜く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>
+            <button type="button" class="tg" id="mbx-base" disabled>編集前に戻す</button>
+          </span>
+        </div>
+        <p class="mbx-hint">空いた所を押すとピンを打ち、ピンを押すと抜きます。ピンはドラッグで動かせます。</p>
+        <canvas class="mbx-sheet" id="mbx-edit-roll" tabindex="0" role="application" aria-label="ピンの編集。矢印キーで場所を選び、Enter で打つか抜く"></canvas>
+        <div class="mbx-bar">
+          <span class="mbx-tooth" id="mbx-tooth" aria-live="polite"></span>
+          <span class="mbx-group"><button type="button" class="tg" id="mbx-flat">半音下げる</button><button type="button" class="tg" id="mbx-sharp">半音上げる</button></span>
+        </div>
+        <p class="msg er mbx-dead sr-empty" id="mbx-dead" aria-live="polite"></p>
+      </div>
+
+      <div class="tp mbx-tp">
+        <button type="button" class="tp-ib" id="mbx-home" title="曲の頭へ" aria-label="曲の頭へ"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="tp-pp" id="mbx-pp" aria-label="演奏"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
+        <div class="tp-tl">
+          <canvas class="mbx-roll" id="mbx-roll" role="slider" tabindex="0" aria-label="円筒を開いた図。押した所から演奏" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
+          <div class="tp-tm"><span id="mbx-turn">1 周目</span><span id="mbx-time"></span></div>
+        </div>
+        <div class="tp-side"><LedToggle id="mbx-edit" label="ピンを編集" /></div>
+      </div>
+    </Panel>
+
+    <div class="mbx-two">
+      <Panel hid="hd-in" title="曲と演奏" class="mbx-p1">
+        <div class="ptab">
+          <Row k="song" for="song" name="曲" sub="円筒ごとに歯の音も変わる。MIDI ファイルも円筒にできる" class="pick">
+            <div class="c-val selbox"><select id="song" autocomplete="off" aria-describedby="t-song">{SONGS.map((s) => <option value={s.id} title={s.by}>{s.name}</option>)}<option value="none">白紙</option></select></div>
+          </Row>
+          <MidiFileParts />
+          <p class="msg er sr-empty" id="mbx-midi-msg" aria-live="polite"></p>
+          <div id="mbx-midi" hidden>
+            <canvas id="mbx-map" class="mbx-map" role="img" aria-label="曲の全体と、円筒に入れる所"></canvas>
+            <p class="mbx-took" id="mbx-took" aria-live="polite"></p>
+            <p class="mbx-lost" id="mbx-lost" role="status" hidden>手で直したピンは、選び直した範囲のピンに替わりました。<button type="button" class="tg" id="mbx-refill-undo">取り消し</button></p>
+            <ParamRow d={FROM} />
+            <ParamRow d={BARS} />
+          </div>
+          <Row k="keep" for="mbx-name" name="曲の保存" sub="名前を付けてブラウザに残し、「曲」から開けるようにする" class="pick mbx-keep">
+            <div class="c-val">
+              <input id="mbx-name" type="text" maxlength={NAME_MAX} autocomplete="off" enterkeyhint="done" placeholder="曲 1" />
+              <button type="button" class="tg" id="mbx-save">保存</button>
+              <button type="button" class="tg" id="mbx-del" disabled>削除</button>
+            </div>
+          </Row>
+          <p class="msg mbx-saved sr-empty" id="mbx-saved" aria-live="polite"></p>
+          <ParamRow d={REV} />
+          <ParamRow d={VOL} />
+        </div>
+      </Panel>
+      <Panel hid="hd-tone" title="音色" class="mbx-p2">
+        <div class="ptab">
+          {TOOTH.map((d) => <ParamRow d={d} />)}
+          <ChoiceRow k="case" name="箱の響き" sub="木の箱に付けたときの音にする。箱の板も一緒に震える" choices={[['box', 'あり'], ['none', 'なし']]} value="box" />
+          {BOX.map((d) => <ParamRow d={d} />)}
+        </div>
+      </Panel>
+      <div class="mbx-p3"><RoomPanel sub="響きを付ける部屋" value="studio" dist={DIST} wide /></div>
+      <Panel hid="hd-out" title="機械の状態" class="mbx-p4" shut>
+        <dl class="metrics">
+          <div class="m m-main"><dt>羽根の回転</dt><dd><span id="mbx-rpm">—</span></dd></div>
+          <div class="m"><dt>ピンの数</dt><dd id="mbx-pins">—</dd></div>
+          <div class="m"><dt>歯の数</dt><dd>{COUNT} 本</dd></div>
+          <div class="m"><dt>最も低い歯</dt><dd id="mbx-low">—</dd></div>
+          <div class="m"><dt>最も高い歯</dt><dd id="mbx-high">—</dd></div>
+        </dl>
+      </Panel>
+    </div>
+
+    <Panel hid="hd-how" title="しくみ" class="mbx-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script"><script>import '../tools/music-box/client';</script></Fragment>
+</ToolLayout>

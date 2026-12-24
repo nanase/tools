@@ -1,0 +1,128 @@
+/* 立体の図。明るさは画面のテーマによらず暗い台の上に置く */
+.mbx-stage{position:relative;height:540px;margin:-12px -14px 0;overflow:hidden;background:#0d0a08;color:#f3ece2}
+.mbx-stage.mbx-low{height:320px}
+.mbx-stage canvas,.mbx-face{position:absolute;inset:0;display:block;width:100%;height:100%}
+.mbx-stage.nogl canvas{visibility:hidden}
+#mbx-over{pointer-events:none}
+.mbx-face{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.mbx-face:active{cursor:grabbing}
+.mbx-face:focus-visible{outline:2px solid #5a9cf0;outline-offset:-4px}
+.mbx-busy{position:absolute;left:12px;right:12px;top:45%;margin:0;text-align:center;font-size:13px;pointer-events:none}
+.mbx-busy[hidden]{display:none}
+.mbx-spring{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:9px;padding:6px 6px 6px 12px;border-radius:9px;background:rgb(12 9 7/.8);font-size:12.5px}
+.mbx-gauge{width:96px;height:8px;border-radius:4px;background:rgb(255 255 255/.17);overflow:hidden}
+.mbx-gauge i{display:block;height:100%;width:0;border-radius:4px;background:#e6bd6e}
+.mbx-left{min-width:5.2em;font-variant-numeric:tabular-nums}
+.mbx-spring button{height:32px;padding:0 14px;border:1px solid rgb(255 255 255/.32);border-radius:7px;background:#2c241c;color:#fff;font:600 13px/1 var(--sans);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.mbx-spring button:hover{background:#3a3026}
+.mbx-spring button:active{background:#e6bd6e;color:#1b1206}
+
+/* 演奏 */
+.mbx-tp{border:0;padding-bottom:0}
+.mbx-roll{display:block;width:100%;height:92px;border-radius:5px;cursor:pointer;touch-action:pan-y;box-shadow:inset 0 0 0 1px var(--line-2)}
+.mbx-roll:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* ピンの編集 */
+.mbx-edit{margin:0 -14px;border-top:1px solid var(--line)}
+.mbx-edit[hidden],#mbx-midi[hidden],.mbx-lost[hidden]{display:none}
+.mbx-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:48px;padding:7px 14px}
+.mbx-name{font-size:13px;font-weight:700}
+.mbx-group{display:inline-flex;align-items:center;gap:4px}
+.mbx-end{margin-left:auto}
+.mbx-edit .tp-sq:disabled{opacity:.32;cursor:default}
+.mbx-sheet{display:block;width:100%;height:434px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.mbx-sheet:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+.mbx-tooth{min-width:15em;font-size:13.5px;font-variant-numeric:tabular-nums}
+.mbx-hint{margin:0;padding:0 14px 9px;font-size:13px;line-height:1.6;color:var(--ink-2)}
+.mbx-dead{margin:0 14px 10px}
+
+/* 曲と演奏・残響・音色 */
+.mbx-two{display:grid;gap:18px 16px;align-items:start}
+.mbx-p3{min-width:0;container-type:inline-size}
+/* 項目名を語の途中で折り返さない */
+.mbx-p2 .pn{word-break:auto-phrase}
+.mbx-p3 .rmet{margin-top:12px}
+.mbx-p3 .rmet .m dd{font-size:16px}
+@media (--pc){.mbx-two{grid-template:auto auto 1fr/repeat(2,minmax(0,1fr))}.mbx-p2{grid-area:1/2/span 3}.mbx-two .prow{--fw:256px}}
+.mbx-map{display:block;width:calc(100% - 16px);height:62px;margin:8px;border-radius:5px;cursor:grab;touch-action:pan-y;box-shadow:inset 0 0 0 1px var(--line)}
+.mbx-took{margin:0 8px 8px;font-size:13px;line-height:1.6;color:var(--ink-2)}
+.mbx-lost{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 8px 8px;font-size:13px;font-weight:600}
+.mbx-keep .c-val{display:flex;gap:6px}
+#mbx-name{flex:1;min-width:0;height:32px;padding:0 10px;border:1px solid var(--line-2);border-radius:6px;background:var(--inset);box-shadow:inset 0 1px 3px var(--well);color:var(--ink);font:500 13px/1.2 var(--mono)}
+#mbx-name:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.mbx-keep .tg{flex:none;justify-content:center;padding:0 10px}
+.mbx-saved{padding:4px 8px}
+
+@media (--max-620){
+  .mbx-stage{height:400px}
+  .mbx-stage.mbx-low{height:260px}
+  .mbx-roll{height:80px}
+  .mbx-tp{grid-template-columns:auto auto minmax(0,1fr);column-gap:8px}
+  .mbx-tp .tp-side{display:flex;grid-column:1/-1;margin-top:8px}
+  .mbx-tp .tp-side .tg{flex:1;justify-content:center;min-height:40px}
+  .mbx-sheet{height:503px}
+  .mbx-bar{padding:7px 10px}
+  .mbx-tooth{min-width:0;flex:1 1 100%}
+  .mbx-keep .c-val{grid-column:2/-1;grid-row:2;padding-bottom:4px}
+  #mbx-name{height:36px}
+  .mbx-hint{padding-inline:10px}
+}
+
+/* しくみの図 */
+.mbx-how{--brass:#d3a552;--steel:#aeb7bf;--lead:#6d737a}
+.mbx-how svg{max-width:228px}
+.mbx-how :is(.mbx-br,.mbx-st,.mbx-pb,.mbx-ax,.mbx-in,.mbx-wood){stroke:var(--ink-2);stroke-width:1;stroke-linejoin:round}
+.mbx-how .mbx-br{fill:var(--brass)}
+.mbx-how .mbx-st{fill:var(--steel)}
+.mbx-how .mbx-pb{fill:var(--lead)}
+.mbx-how .mbx-ax{fill:var(--ink-2)}
+.mbx-how .mbx-in{fill:var(--screen)}
+.mbx-how .mbx-wood{fill:#a4744c}
+.mbx-how :is(.mbx-ln,.mbx-air,.mbx-wv,.mbx-wire,.mbx-pn,.mbx-now,.mbx-rule,.mbx-x){fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.mbx-how .mbx-coil{stroke-width:1.8}
+.mbx-how .mbx-pn{stroke:var(--ink);stroke-width:2.4}
+.mbx-how .mbx-wv{stroke:var(--ch2);stroke-width:1.8}
+.mbx-how .mbx-air{stroke:var(--ch2);stroke-width:1.4}
+.mbx-how .mbx-wire{stroke:var(--ch1);stroke-width:2.2}
+.mbx-how .mbx-gh{fill:var(--ch2);opacity:.26}
+.mbx-how .mbx-rule{stroke:#6b4a18;stroke-width:.8}
+.mbx-how .mbx-dot{fill:#fff;stroke:#5a3c10;stroke-width:1}
+.mbx-how .mbx-bad{fill:#c22a3c}
+.mbx-how .mbx-x{stroke:#fff;stroke-width:1.3}
+.mbx-how .mbx-now{stroke:var(--ink);stroke-width:1.8}
+.mbx-how .mbx-tx{fill:var(--ink);font:600 9.5px var(--sans);text-anchor:middle}
+.mbx-how .mbx-tx.mbx-sm{font-size:8.5px}
+.mbx-how .mbx-tx.mbx-key{fill:#1b2025;font-size:8.5px}
+.mbx-k-draw{stroke-dasharray:1;--how-k:mbx-k-draw}
+.mbx-k-bar{--how-k:mbx-k-bar}
+.mbx-k-drum{--how-k:mbx-k-drum}
+.mbx-k-lift{--how-k:mbx-k-lift}
+.mbx-k-pluck{--how-k:mbx-k-pluck;--how-e:linear}
+.mbx-k-after{--how-k:mbx-k-after;--how-e:linear}
+.mbx-k-each{--how-k:mbx-k-each;--how-e:linear(0,0 calc(var(--n)*8%),1 calc(8% + var(--n)*8%),1)}
+.mbx-k-fast{--how-k:mbx-k-fast;--how-e:linear}
+.mbx-k-slow{--how-k:mbx-k-slow;--how-e:linear}
+.mbx-k-near{--how-k:mbx-k-near}
+/* 止まった絵では揺れていないので、再生中だけ見せる */
+.mbx-how .mbx-k-before{opacity:0;--how-k:mbx-k-before;--how-e:linear}
+.mbx-k-ring{--how-k:mbx-k-ring;--how-e:linear}
+.mbx-k-wire{--how-k:mbx-k-wire;--how-e:linear}
+.mbx-k-sweep{--how-k:mbx-k-sweep}
+.mbx-k-fan{--how-k:mbx-k-fan;--how-e:linear}
+.mbx-k-arc{--how-k:mbx-k-arc;--how-e:linear(0,0 calc(var(--n)*12%),1 calc(25% + var(--n)*12%),1)}
+@keyframes mbx-k-draw{from{stroke-dashoffset:1}}
+@keyframes mbx-k-bar{from{transform:rotate(-43.64deg)}}
+@keyframes mbx-k-drum{from{transform:rotate(120deg)}}
+@keyframes mbx-k-lift{from{transform:rotate(40deg)}}
+@keyframes mbx-k-pluck{0%,29%{transform:none}50%{transform:rotate(6deg)}51.5%{transform:rotate(-4.6deg)}53.5%{transform:rotate(3.8deg)}55.5%{transform:rotate(-3deg)}57.5%{transform:rotate(2.2deg)}59.5%{transform:rotate(-1.5deg)}61.5%{transform:rotate(.9deg)}63.5%{transform:rotate(-.4deg)}65%,to{transform:none}}
+@keyframes mbx-k-after{0%,50%{opacity:0}53%{opacity:.4}}
+@keyframes mbx-k-each{from{opacity:.25}}
+@keyframes mbx-k-fast{0%,64%{transform:none}4%,12%,20%,28%,36%,44%,52%,60%{transform:rotate(4deg)}8%,16%,24%,32%,40%,48%,56%{transform:rotate(-4deg)}}
+@keyframes mbx-k-slow{0%,64%{transform:none}16%,48%{transform:rotate(4deg)}32%{transform:rotate(-4deg)}}
+@keyframes mbx-k-near{from{transform:rotate(40deg)}}
+@keyframes mbx-k-before{0%,56%{opacity:.26}65%,to{opacity:0}}
+@keyframes mbx-k-ring{0%,8%,16%,24%,32%,40%,48%{transform:rotate(3deg)}4%,12%,20%,28%,36%,44%,52%{transform:rotate(-3deg)}56%{transform:rotate(1.5deg)}60%{transform:rotate(-.8deg)}64%,to{transform:none}}
+@keyframes mbx-k-wire{0%,47%{transform:rotate(-8deg)}64%,to{transform:none}}
+@keyframes mbx-k-sweep{from{transform:translateX(-106px)}}
+@keyframes mbx-k-fan{0%,8%,16%,24%,32%,40%,48%,56%,64%{transform:none}4%,12%,20%,28%,36%,44%,52%,60%{transform:scaleX(-1)}}
+@keyframes mbx-k-arc{from{opacity:0;transform:scale(.6)}}
