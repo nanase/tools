@@ -63,6 +63,31 @@ export const ALLOW: Allow[] = [
     why: '鍵盤の音のずれの数値。黒鍵では鍵の幅をわずかに超える',
   },
   {
+    page: 'recorder',
+    kind: 'overlap',
+    selector: '.rc-bk',
+    pair: '.rc-wk',
+    why: '鍵盤。黒鍵を白鍵の上に重ねる',
+  },
+  {
+    page: 'recorder',
+    kind: 'text-clip',
+    selector: '.rc-hole span',
+    why: '孔の番号。指に隠れないよう、孔のボタンの上（裏の孔は下）に離して置く',
+  },
+  {
+    page: 'recorder',
+    kind: 'frame-overflow',
+    selector: '#rc-mark span',
+    why: '拡大している所の印の名前。印の上に置く',
+  },
+  {
+    page: 'recorder',
+    kind: 'frame-overflow',
+    selector: '.rc-zoom canvas',
+    why: '歌口の拡大。計算は管の下まで行い、見せるのは上の部分だけにする',
+  },
+  {
     page: 'png',
     kind: 'text-clip',
     selector: '#strip span',

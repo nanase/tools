@@ -1,0 +1,77 @@
+---
+import Busy from '@components/Busy.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/ac-adapter/style.css';
+import { STEPS } from '../tools/ac-adapter/how';
+import { PARAMS } from '../tools/ac-adapter/params';
+import Theory from '../tools/ac-adapter/Theory.astro';
+import { LONGEST, STAGES } from '../tools/ac-adapter/words';
+
+const near = (span: string) => span.endsWith('µs');
+---
+<ToolLayout id="ac-adapter" note="出力が 5 V・2.4 A のアダプタを簡略化したモデルで計算しています。雑音を抑える部品は省き、保護用の部品はヒューズだけを描いています。部品の間隔は実物より広くしています。電流の粒の速さは実際と異なります。">
+  <Fragment slot="desc">USB の充電に使うACアダプタの中を見ながら、コンセントの 100 V を 5 V の直流に変えるしくみを波形でたどります。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="アダプタの中" fixed>
+      <LedToggle slot="aux" id="ac-cap" label="平滑コンデンサ" title="外すと波の谷が残る" on />
+      <LedToggle slot="aux" id="ac-fb" label="電圧の自動調整" title="切ると条件によって出力電圧が変わる" on />
+      <div class="ac-film" id="ac-film" tabindex="0" role="group" aria-roledescription="回せる図" aria-label="ふたを外したACアダプタの立体図。プラグから USB 端子まで、電流の通り道に部品が並ぶ" aria-describedby="ac-keys">
+        <canvas id="ac-gl"></canvas>
+        <canvas id="ac-over"></canvas>
+        <p class="ac-hint" aria-hidden="true">ドラッグで視点を変更・部品を押して選択</p>
+        <p class="ac-msg" id="ac-msg" role="status" hidden></p>
+        <Busy id="ac-busy" text="読み込み中…" center />
+      </div>
+      <p class="sr" id="ac-keys">矢印キーで視点を変える、Home キーで視点を戻す</p>
+      <div class="ac-tiles" id="ac-tiles" role="group" aria-label="波形の選択">
+        {STAGES.map((s, i) => (
+          <button type="button" class="ac-tile" aria-pressed={i === 0 ? 'true' : 'false'}>
+            <span class="ac-t"><i>{i + 1}</i>{s.name}</span>
+            <span class:list={['ac-span', { 'ac-near': near(s.span) }]}>{near(s.span) ? `拡大 ${s.span}` : s.span}</span>
+            <canvas></canvas>
+            <span class="ac-v"></span>
+          </button>
+        ))}
+      </div>
+    </Panel>
+
+    <div class="ac-low">
+      <Panel hid="hd-big" title="選択中の波形">
+        <b class="ac-name" id="ac-name"></b>
+        <p class="ac-line hh" id="ac-line" data-ph={LONGEST}></p>
+        <div class="scope ac-plot"><canvas id="ac-big" role="img" aria-label="選択中の電圧の波形"></canvas></div>
+      </Panel>
+      <Panel hid="hd-in" title="条件">
+        <div class="ptab">{PARAMS.map((d) => <ParamRow d={d} />)}</div>
+      </Panel>
+      <Panel hid="hd-out" title="計算結果">
+        <dl class="metrics">
+          <div class="m m-main"><dt>出力電圧</dt><dd><span id="o-v">—</span><span class="ac-unit">V</span></dd><span class="m-note" id="o-st"></span></div>
+          <div class="m"><dt>出力電圧の変動幅</dt><dd id="o-rip">—</dd></div>
+          <div class="m"><dt>スイッチのオン時間</dt><dd id="o-ton">—</dd></div>
+          <div class="m"><dt>オン時間の割合</dt><dd id="o-duty">—</dd></div>
+        </dl>
+      </Panel>
+    </div>
+
+    <Panel hid="hd-how" title="しくみ" class="ac-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/ac-adapter/client';
+    </script>
+  </Fragment>
+</ToolLayout>

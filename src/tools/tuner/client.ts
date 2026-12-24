@@ -9,6 +9,7 @@ import { initInput } from '@lib/audio-input/input';
 import { perfNow } from '@lib/num/clock';
 import { fmtR } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
+import { oscTrace } from '@lib/plot/osc-trace';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, esc, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
@@ -37,7 +38,7 @@ import {
   type View,
 } from './params';
 import { estimate, HighPass, OneEuro, Onset, type Reading, Tracker } from './tracker';
-import { meterTicks, needleX, oscTrace, Strobe, stripes, zoneSpan } from './view';
+import { meterTicks, needleX, Strobe, stripes, zoneSpan } from './view';
 
 initToolPage();
 const { a, tick: inTick } = initInput();
