@@ -200,8 +200,17 @@ const LIST = [
     t: 'ping と traceroute',
     d: 'パケットを追って往復の時間と経路を調べるしくみを確かめます',
     ic: 'pg',
-    r: ['network-topology', 'spi', 'i2c', 'state-machine'],
+    r: ['network-topology', 'spi', 'i2c', 'dns'],
     k: 'ping traceroute tracert ピン ピング トレースルート トレースルータ ネットワーク network インターネット internet パケット packet icmp ip udp tcp/ip ttl time to live 生存時間 ホップ hop ルータ router 経路 route ルーティング routing 往復時間 往復遅延 rtt round trip time 遅延 レイテンシ latency 応答時間 エコー要求 echo request エコー応答 echo reply 時間超過 time exceeded ポート到達不能 port unreachable 到達不能 タイムアウト request timeout パケットロス packet loss 損失 海底ケーブル submarine cable 光ファイバー 疎通確認 ルーティングループ routing loop 端末 ターミナル terminal コマンド command サーバ server mtr',
+  },
+  {
+    id: 'dns',
+    c: 'ネットワーク',
+    t: 'DNS',
+    d: '名前から IP アドレスを調べる流れとキャッシュの働きを確かめます',
+    ic: 'dn',
+    r: ['ping-traceroute', 'network-topology', 'dictionary', 'b-tree'],
+    k: 'dns domain name system ドメインネームシステム ディーエヌエス 名前解決 name resolution ネットワーク network インターネット internet ドメイン名 domain name ホスト名 hostname url アドレス ip address ネームサーバ name server ルートサーバ root server tld トップレベルドメイン top level domain 権威サーバ authoritative server 再帰リゾルバ recursive resolver フルサービスリゾルバ スタブリゾルバ stub resolver キャッシュサーバ キャッシュ cache ttl time to live 有効期間 生存時間 引っ越し 移転 サーバ移行 切り替え 浸透 propagation ネガティブキャッシュ negative cache nxdomain 委任 delegation ゾーン zone レコード record ns a dnssec doh dns over https 停止 障害 outage',
   },
   {
     id: 'wifi',
@@ -1241,7 +1250,7 @@ const LIST = [
     t: 'ディクショナリ',
     d: 'キーが表のどこに入るかを方式ごとに比べます',
     ic: 'dc',
-    r: ['red-black-tree', 'b-tree', 'list-queue-stack', 'big-o'],
+    r: ['dns', 'b-tree', 'list-queue-stack', 'big-o'],
     k: 'dictionary dict ディクショナリ 辞書 連想配列 associative array map マップ hash table hashtable hashmap ハッシュテーブル ハッシュ表 ハッシュマップ hash function ハッシュ関数 fnv fnv-1a 衝突 collision バケット bucket スロット slot チェイン法 連鎖法 separate chaining 開番地法 オープンアドレス法 open addressing 線形探査 linear probing 二次探査 quadratic probing ダブルハッシュ double hashing ロビンフッド robin hood カッコウ cuckoo hashing 負荷率 load factor 再ハッシュ rehash 拡張 削除済み tombstone クラスタ clustering python dict java hashmap unordered_map 計算量 オーダー',
   },
 ] as const satisfies readonly ToolDef[];

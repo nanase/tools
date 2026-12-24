@@ -27,6 +27,7 @@ import * as cv from '@lib/cards/arts/cv';
 import * as cw from '@lib/cards/arts/cw';
 import * as dc from '@lib/cards/arts/dc';
 import * as dm from '@lib/cards/arts/dm';
+import * as dn from '@lib/cards/arts/dn';
 import * as dp from '@lib/cards/arts/dp';
 import * as eg from '@lib/cards/arts/eg';
 import * as en from '@lib/cards/arts/en';
@@ -266,6 +267,7 @@ const ARTS = {
   bx,
   fd,
   pg,
+  dn,
   ac,
   rd,
   fl,

@@ -1,0 +1,154 @@
+/* DNS。色は 4 つで、q は問い合わせ、ref は次に聞くサーバの案内、ok はアドレスの答え、old は引っ越し前のアドレス */
+:root{--dn-q:#1f63c4;--dn-ref:#7a4bb8;--dn-ok:#1c7d49;--dn-old:#c4560c}
+@media (--dark){:root{--dn-q:#79aeff;--dn-ref:#c39bf5;--dn-ok:#6bd394;--dn-old:#ff9d5c}}
+
+/* 図。広い画面では操作と説明を図の上の隅に重ね、狭い画面では図の上下へ順に置く。642px は client.ts の NARROW_W と同じ */
+.dn-fig{position:relative;display:flex;flex-direction:column;container-type:inline-size}
+#dn-svg{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+#dn-svg svg{display:block;width:100%;aspect-ratio:1120/680}
+#dn-svg:empty{aspect-ratio:1120/680}
+#dn-svg text{font-family:var(--sans)}
+.dn-nm,.dn-ad{fill:var(--ink);paint-order:stroke;stroke:var(--gr);stroke-width:4px;stroke-linejoin:round}
+.dn-nm{font-size:13.5px;font-weight:700}
+#dn-svg .dn-ad{font-size:12px;font-family:var(--mono)}
+#dn-svg .dn-t{stroke:var(--qy-t);font-family:var(--mono);font-size:14px}
+.dn-dk{fill:var(--ink);opacity:.72;font-weight:700}
+.dn-lb{font-size:12.5px;font-weight:700;fill:var(--surface)}
+.dn-lf{font-size:12px;font-weight:600;fill:var(--ink)}
+#dn-svg .dn-no{fill:#fff;font:700 13px/1 var(--sans)}
+.dn-led{animation:dn-led 1.5s steps(1) infinite}
+@keyframes dn-led{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.dn-led{animation:none}}
+
+/* 押せるサーバと家 */
+.dn-s{cursor:pointer}
+.dn-s:focus{outline:none}
+.dn-s:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.dn-s:hover .dn-nm,.dn-hot .dn-nm{fill:var(--dn-q)}
+.dn-off{opacity:.45}
+.dn-off .dn-nm{fill:var(--ink)}
+/* 選んだ家の屋根 */
+.dn-sel{--sf-t:var(--rd1-t);--sf-x:var(--rd1-x);--sf-y:var(--rd1-y)}
+/* 引っ越しの前と後の店 */
+.dn-or,.dn-mv .dn-gn,#dn-svg:not(.dn-mv) [data-site=neo]{display:none}
+.dn-mv .dn-or{display:inline}
+
+.dn-top{position:absolute;left:12px;top:12px;z-index:3;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dn-ttl{display:flex;align-items:center;gap:8px;padding-left:12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:13px;font-weight:600;box-shadow:0 1px 4px var(--key-sh)}
+.dn-ttl .seg button{height:auto;min-height:30px;font-family:var(--sans)}
+@media (pointer:coarse){.dn-ttl .seg button{min-height:36px}}
+
+/* アクセス元と、開くサイト */
+.dn-ask{position:absolute;left:12px;top:62px;width:284px;box-sizing:border-box;padding:8px 6px;border:1px solid var(--line-2);border-radius:9px;background:var(--surface);box-shadow:0 1px 4px var(--key-sh)}
+.dn-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 6px 7px 8px;font-size:12px;font-weight:600;color:var(--ink-2)}
+.dn-h .seg button{font-family:var(--sans)}
+#dn-ask p{margin:0 8px 3px;font-size:12px;font-weight:600;color:var(--ink-2)}
+#dn-ask button{display:block;width:100%;padding:2px 8px;border:0;border-radius:5px;background:none;color:var(--ink);text-align:left;cursor:pointer}
+#dn-ask button:hover{background:var(--inset)}
+#dn-ask .on{background:color-mix(in srgb,var(--dn-q) 14%,transparent)}
+#dn-ask b{display:block;font:600 13.5px/1.4 var(--mono)}
+#dn-ask i{margin-left:8px;font:500 12px/1.4 var(--sans);color:var(--ink-2)}
+#dn-ask small{display:flex;flex-wrap:wrap;gap:2px 5px;align-items:center;min-height:19px;margin-top:1px;font-size:12px;line-height:1.35;color:var(--ink-2)}
+#dn-ask em{padding:0 6px;border-radius:4px;background:var(--c);color:var(--surface);font-style:normal;font-weight:600}
+
+/* 今の動きの説明と、次に試すこと */
+.dn-say{position:absolute;right:12px;top:12px;width:234px;box-sizing:border-box;padding:9px 14px;border:1px solid var(--line-2);border-radius:9px;background:var(--surface);font-size:14px;line-height:1.5;box-shadow:0 1px 4px var(--key-sh)}
+.dn-say p{margin:0;word-break:auto-phrase}
+#dn-say{min-height:3em;font-weight:600}
+#dn-try::before{white-space:pre-line}
+/* 図に重ねる幅では下の行が動かないので、高さを取らない */
+@container (min-width:1040px){.dn-say .hh::before{content:none}}
+#dn-try{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+#dn-try b{display:block;color:var(--ink)}
+#dn-try span{display:block;margin-bottom:4px}
+
+.dn-key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 0;font-size:12.5px;color:var(--ink-2)}
+.dn-key span{display:flex;gap:6px;align-items:center}
+.dn-key i{width:18px;height:4px;border-radius:2px;background:var(--c)}
+.dn-time{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:10px;font-size:13px}
+#dn-clr{margin-left:auto}
+
+/* 図の下: キャッシュの一覧 2 つと、結果 */
+.dn-low{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:14px 26px;margin-top:12px}
+.dn-low h3{margin:0 0 6px;font-size:14px}
+.dn-low section{min-width:0}
+.dn-none{margin:0;color:var(--ink-2);font-size:13.5px}
+/* 件数が変わっても下が動かないよう、高さを決めて中をスクロールさせる。キャッシュは 6 件、結果は 6 行と凡例が収まる */
+.dn-mem,#dn-res{height:330px;overflow-y:auto;scrollbar-width:thin}
+/* 一覧が空になったときのフォーカスの戻り先 */
+.dn-mem:focus{outline:none}
+.dn-m{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:0 10px;padding:3px 0 5px;font-size:12.5px;line-height:1.4}
+.dn-m b{font:600 13px/1.4 var(--mono)}
+.dn-m i{font:500 13px/1.4 var(--sans);font-variant-numeric:tabular-nums}
+.dn-m .chip{grid-column:3;grid-row:1/3;min-height:26px;padding:0 9px;font:500 12px/1 var(--sans)}
+.dn-m span{grid-column:1/3;color:var(--ink-2)}
+.dn-m u{grid-column:1/-1;height:5px;margin-top:2px;border-radius:3px;background:var(--line);overflow:hidden}
+.dn-m s{display:block;height:100%;background:var(--c)}
+.dn-r{display:grid;grid-template-columns:1fr 104px 62px;gap:0 12px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.45}
+.dn-r b span{margin-left:8px;font:500 13px/1.4 var(--mono)}
+.dn-r em{font:500 13px/1.4 var(--mono);text-align:right}
+.dn-r small{grid-column:2/-1;font-size:12.5px;color:var(--ink-2);text-align:right}
+.dn-d,.dn-rk{display:flex;gap:4px;align-items:center}
+.dn-d{justify-content:flex-end}
+.dn-d i,.dn-rk i{width:11px;height:11px;box-sizing:border-box;border:1.5px solid var(--line-2);border-radius:50%}
+#dn-res .dn-hit{border-color:var(--dn-q);background:var(--dn-q)}
+#dn-res .dn-ng{border-color:var(--warn);background:var(--warn)}
+.dn-rk{margin:8px 0 0;font-size:12px;color:var(--ink-2)}
+.dn-rk .dn-ng{margin-left:10px}
+.dn-rk span{margin-left:12px}
+
+@media (max-width:1000px){
+  .dn-low{grid-template-columns:1fr 1fr}
+  .dn-rs{grid-column:1/-1;order:-1}
+}
+/* 欄が図に掛かる幅では、図の下へ順に置く */
+@container (max-width:1039.98px){
+  .dn-ask,.dn-say{position:static;width:auto;margin-top:8px}
+  #dn-ask{display:grid;grid-template-columns:1fr 1fr}
+  #dn-ask p{grid-column:1/-1}
+}
+/* 縦長の図では、操作・図・説明の順に並べる */
+@container (max-width:641.98px){
+  .dn-top,.dn-ask{order:-1}
+  #dn-svg svg,#dn-svg:empty{aspect-ratio:400/604}
+  .dn-nm{font-size:11.5px}
+  #dn-svg .dn-ad{font-size:10.5px}
+  #dn-svg .dn-t{font-size:11px}
+  .dn-lf{font-size:11px}
+  .dn-top{position:static;margin-bottom:8px}
+  .dn-ask{margin:0 0 8px}
+  #dn-ask{display:block}
+  #dn-ask b{font-size:12.5px}
+}
+@media (max-width:440px){
+  .dn-low{grid-template-columns:1fr}
+  .dn-mem{height:220px}
+}
+
+/* しくみの図。線と塗りの名前は how.ts の頭にある */
+.dn-how svg{max-width:220px}
+.dn-how text{fill:var(--ink-2);font:600 9px var(--sans)}
+.dn-how .dn-h-mono{font-family:var(--mono)}
+.dn-how .dn-h-w{fill:none;stroke:var(--ink-3);stroke-width:2;stroke-linecap:round}
+.dn-how .dn-h-dv{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.5;stroke-linejoin:round}
+.dn-how .dn-h-dl{fill:none;stroke:var(--ink-2);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.dn-how .dn-h-q{--c:var(--dn-q)}
+.dn-how .dn-h-ref{--c:var(--dn-ref)}
+.dn-how .dn-h-ok{--c:var(--dn-ok)}
+.dn-how .dn-h-old{--c:var(--dn-old)}
+.dn-how .dn-h-l{fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dn-how .dn-h-dr{stroke-dasharray:1 1}
+.dn-how .dn-h-f{fill:var(--c)}
+.dn-how .dn-h-fl{fill:none;stroke:var(--screen);stroke-width:1.2;stroke-linejoin:round}
+.dn-how .dn-h-r{fill:var(--line)}
+.dn-how text.dn-h-c{fill:var(--c)}
+.dn-how text.dn-h-b{font-weight:700}
+/* 動き（決まりは styles/how.css）。keyframes には始まりの姿だけを書き、いつ動くかは図の style の --how-e で決める */
+.dn-k-go{--how-k:dn-k-go}
+.dn-k-in{--how-k:dn-k-in}
+.dn-k-dr{--how-k:dn-k-dr}
+.dn-k-bar{--how-k:dn-k-bar;transform-box:fill-box;transform-origin:0 50%}
+@keyframes dn-k-go{from{transform:translate(var(--dn-x),var(--dn-y,0px))}}
+@keyframes dn-k-in{from{opacity:0}}
+@keyframes dn-k-dr{from{stroke-dashoffset:1}}
+@keyframes dn-k-bar{from{transform:scaleX(var(--dn-f,2.4))}}
