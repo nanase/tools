@@ -72,6 +72,10 @@ export function line(g: G, V: View, pts: readonly Pt[], col: string, lw: number,
   g.stroke();
   g.setLineDash([]);
 }
+/** 文字の占める範囲 [左, 上, 右, 下]（図の px） */
+export type Box = readonly [number, number, number, number];
+/** 描いている図に書いた文字の範囲。落差の札がほかの文字を避けるのに使い、drawScene が描き始めに空にする */
+export const labels: Box[] = [];
 export function label(
   g: G,
   txt: string,
@@ -90,6 +94,10 @@ export function label(
   }
   g.fillStyle = o.color ?? COL.ink;
   g.fillText(txt, x, y);
+  const w = g.measureText(txt).width,
+    h = (o.size ?? 13) * 0.58,
+    l = o.align === 'center' ? x - w / 2 : o.align === 'right' ? x - w : x;
+  labels.push([l, y - h, l + w, y + h]);
 }
 /** 多角形を z ≤ h で切る */
 export function clipBelow(pts: readonly Pt[], h: number): Pt[] {

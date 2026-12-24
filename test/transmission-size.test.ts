@@ -4,6 +4,7 @@ import { drawable, readColors } from '../src/tools/transmission/fig';
 import { DT, Model } from '../src/tools/transmission/model';
 import { drawSection } from '../src/tools/transmission/section';
 import { drawSide } from '../src/tools/transmission/side';
+import { overlaps, texts } from './helpers/canvas-text';
 import { canvas, installDom, log, pin, resetLog, unpin } from './snapshot/support';
 
 /* 円・楕円・角丸に負の半径を渡すと例外になり、フレームのループが止まって、大きさが戻った後も図が空のままになる */
@@ -62,5 +63,25 @@ describe('図の大きさ', () => {
       expect(log().lines.length).toBeGreaterThan(100);
       expect(negative(), `${w}×${h}`).toEqual([]);
     }
+  });
+
+  it('横にしたスマートフォンの全画面の側面図で、右上の文字が重ならない', () => {
+    const names = ['↓ エンジンの力', '遠心クラッチ', '切断', '接触（滑走）', '接触（伝達）'];
+    /* 844×390 と 915×412 の全画面での側面図の大きさ */
+    for (const [w, h] of [
+      [459, 199],
+      [509, 221],
+    ])
+      for (const cf of [f, new Model({ base: 1 }).snap()]) {
+        resetLog();
+        drawSide(canvas(w, h), cf, null, readColors());
+        const all = texts(),
+          mine = all.filter((t) => names.includes(t.s) && t.l > w / 2);
+        expect(mine.map((t) => t.s)).toEqual(expect.arrayContaining(names.slice(0, 2)));
+        for (const a of mine) {
+          expect(a.r, a.s).toBeLessThanOrEqual(w);
+          for (const b of all) if (a !== b) expect(overlaps(a, b), `${w}×${h} ${a.s} と ${b.s}`).toBe(false);
+        }
+      }
   });
 });
