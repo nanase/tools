@@ -1,0 +1,72 @@
+---
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/tcp/style.css';
+import { STEPS } from '../tools/tcp/how';
+import { FIRST, PARAMS, WHO } from '../tools/tcp/params';
+import Theory from '../tools/tcp/Theory.astro';
+
+const BOX = 'M10 1l8 4.5v7L10 17l-8-4.5v-7z';
+---
+<ToolLayout id="tcp" note="パケットの動きを単純にしたモデルの計算結果です。実際の通信は行いません。">
+  <Fragment slot="desc">何人もの送り手が、1 本の細い回線を分け合います。送りすぎて回線が混み合うことを輻輳と呼び、TCP の送り手は輻輳に気づくと、確認を待たずに送れる数を減らします。Reno・CUBIC・BBR は、その数の決め方の名前です。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-tcp" title="回線を分け合う送り手" fixed>
+      <Seg slot="aux" id="tcp-speed" label="速さ" choices={[[1 / 60, '1/60 倍'], [1 / 30, '1/30 倍'], [0.1, '1/10 倍']]} value={1 / 30} nosave />
+      <LedToggle slot="aux" id="tcp-play" label="再生" on />
+      <div class="tcp-bar1">
+        <Seg id="tcp-step" label="場面" choices={[['grow', '1 増やす'], ['queue', '2 並ぶ'], ['drop', '3 あふれる'], ['cut', '4 減らす']]} value="grow" nosave />
+        <button type="button" class="tg" id="tcp-next">次の場面</button>
+      </div>
+      <div class="tcp-fig" id="tcp-fig">
+        <div class="tcp-card tcp-act" id="tcp-act"><h3 id="tcp-h"></h3><p id="tcp-say"></p></div>
+        <div class="tcp-st">
+          <div class="tcp-whos">
+            {FIRST.map((v, i) => <PickMenu id={`tcp-w${i + 1}`} class="tcp-who" label={`送り手 ${i + 1} の速度の決め方`} text={String(i + 1)} items={WHO} value={v} />)}
+          </div>
+          <div class="tcp-map"><div id="tcp-svg"></div><canvas id="tcp-cv"></canvas></div>
+        </div>
+        <div class="tcp-card tcp-sum">
+          <h3>送り手ごとの速度（Mbps）</h3>
+          <div id="tcp-rows"></div>
+          <dl class="tcp-dl">
+            <dt>回線の使用率</dt><dd id="tcp-use"></dd>
+            <dt>往復の時間</dt><dd id="tcp-rtt"></dd>
+            <dt>4 秒間に消えた数</dt><dd id="tcp-lost"></dd>
+          </dl>
+        </div>
+        <div class="tcp-card tcp-hist">
+          <h3>送れる数の移り変わり（個）<small><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="#d23b2f" stroke-width="2.4" stroke-linecap="round"/></svg>パケットが消えた時</small></h3>
+          <canvas id="tcp-gr" role="img" aria-label="送り手ごとの送れる数の移り変わり"></canvas>
+        </div>
+        <div class="tcp-lg">
+          <span><svg viewBox="0 0 20 18"><path d={BOX} fill="var(--tcp-f0)"/></svg>パケット</span>
+          <span><svg viewBox="0 0 20 18"><path d={BOX} fill="var(--tcp-f0)"/><ellipse cx="10" cy="5.6" rx="4" ry="2.3" fill="#fff"/></svg>送り直したパケット</span>
+          <span><svg viewBox="0 0 20 18"><circle cx="10" cy="9" r="8" fill="var(--tcp-f0)"/><path d="M6 9.4l2.8 2.8L14 6.6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>届いたという確認</span>
+        </div>
+      </div>
+      <div class="tcp-ps ptab">{PARAMS.map((d) => <ParamRow d={d} />)}</div>
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ" class="tcp-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/tcp/client';
+    </script>
+  </Fragment>
+</ToolLayout>

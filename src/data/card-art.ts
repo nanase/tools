@@ -27,12 +27,15 @@ import * as cv from '@lib/cards/arts/cv';
 import * as cw from '@lib/cards/arts/cw';
 import * as dc from '@lib/cards/arts/dc';
 import * as dm from '@lib/cards/arts/dm';
+import * as dn from '@lib/cards/arts/dn';
 import * as dp from '@lib/cards/arts/dp';
 import * as eg from '@lib/cards/arts/eg';
 import * as en from '@lib/cards/arts/en';
 import * as ep from '@lib/cards/arts/ep';
+import * as ev from '@lib/cards/arts/ev';
 import * as fd from '@lib/cards/arts/fd';
 import * as ff from '@lib/cards/arts/ff';
+import * as fi from '@lib/cards/arts/fi';
 import * as fir from '@lib/cards/arts/fir';
 import * as fk from '@lib/cards/arts/fk';
 import * as fl from '@lib/cards/arts/fl';
@@ -111,6 +114,7 @@ import * as sf from '@lib/cards/arts/sf';
 import * as sg from '@lib/cards/arts/sg';
 import * as sh from '@lib/cards/arts/sh';
 import * as shp from '@lib/cards/arts/shp';
+import * as sk from '@lib/cards/arts/sk';
 import * as sm from '@lib/cards/arts/sm';
 import * as smp from '@lib/cards/arts/smp';
 import * as snw from '@lib/cards/arts/snw';
@@ -118,10 +122,12 @@ import * as so from '@lib/cards/arts/so';
 import * as sp from '@lib/cards/arts/sp';
 import * as spi from '@lib/cards/arts/spi';
 import * as sq from '@lib/cards/arts/sq';
+import * as sr from '@lib/cards/arts/sr';
 import * as ss from '@lib/cards/arts/ss';
 import * as st from '@lib/cards/arts/st';
 import * as sun from '@lib/cards/arts/sun';
 import * as svg from '@lib/cards/arts/svg';
+import * as tc from '@lib/cards/arts/tc';
 import * as td from '@lib/cards/arts/td';
 import * as tf from '@lib/cards/arts/tf';
 import * as th from '@lib/cards/arts/th';
@@ -134,6 +140,7 @@ import * as wb from '@lib/cards/arts/wb';
 import * as wd from '@lib/cards/arts/wd';
 import * as wf from '@lib/cards/arts/wf';
 import * as wh from '@lib/cards/arts/wh';
+import * as wi from '@lib/cards/arts/wi';
 import * as wv from '@lib/cards/arts/wv';
 import * as xo from '@lib/cards/arts/xo';
 import * as zt from '@lib/cards/arts/zt';
@@ -152,6 +159,7 @@ const ARTS = {
   jjy,
   jjyd,
   qr,
+  fi,
   fir,
   pz,
   zt,
@@ -265,11 +273,17 @@ const ARTS = {
   bx,
   fd,
   pg,
+  dn,
   ac,
   rd,
   fl,
   cd,
   mbx,
+  sr,
+  sk,
+  wi,
+  tc,
+  ev,
   is,
 } satisfies Record<string, ArtModule>;
 
