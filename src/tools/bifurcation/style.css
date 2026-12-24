@@ -7,7 +7,9 @@
 }
 /* 右の列を送っても、分岐図は見えたままにする。画面が低くてパネルが入りきらないときは貼り付けない（下のボタンに届かなくなるため） */
 @media (--pc) and (min-height:600px){
-  .tgrid>.c1{position:sticky;top:calc(var(--rail-h) + 10px)}
+  /* 列は右の列と同じ高さに伸ばし、中のパネルを貼り付ける。列を貼り付けると、下の「動作原理と式」に重なる */
+  .tgrid>.c1{align-self:stretch}
+  .c1>.a-fig{position:sticky;top:calc(var(--rail-h) + 10px)}
 }
 
 /* 見出しの右の読み値と、ドラッグの切り替え */
