@@ -31,6 +31,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   dns: 'dn',
   doppler: 'dop',
   'electric-guitar': 'eg',
+  elevator: 'ev',
   engine: 'en',
   'expression-parsing': 'ep',
   fft: 'ff',
