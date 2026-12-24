@@ -289,7 +289,7 @@ const LIST = [
     t: 'CD',
     d: 'レーザーの光でピットを読むプレーヤーのしくみを確かめます',
     ic: 'cd',
-    r: ['pcm', 'mp3', 'led', 'qr-code'],
+    r: ['pcm', 'mp3', 'led', 'oversampling'],
     k: 'cd compact disc コンパクトディスク cd-da 音楽cd audio cd 光ディスク optical disc cdプレーヤー cdプレイヤー cd player 円盤 ディスク disc disk ピット pit ランド land トラック track らせん spiral レーザー laser 半導体レーザー laser diode 赤外線 infrared 780 nm 対物レンズ objective lens 開口数 numerical aperture na ピックアップ pickup 光ピックアップ optical pickup 受光部 フォトダイオード photodiode 非点収差法 astigmatism 円柱レンズ cylindrical lens ビームスプリッタ beam splitter ピント フォーカス focus サーボ servo トラッキング tracking 回折 diffraction 干渉 interference 反射 線速度一定 clv constant linear velocity 回転数一定 cav constant angular velocity 回転数 rpm 線速度 efm 8-14 変調 eight-to-fourteen modulation チャンネルビット channel bit 誤り訂正 error correction circ リードソロモン reed solomon インターリーブ interleave レッドブック red book iec 60908 ecma-130 44.1 khz 16 bit 反り warp プレーヤー シミュレータ simulator webgl',
   },
   {
