@@ -101,6 +101,7 @@
   "geyser": { "hues": ["orange", "cyan"], "html": "cc16a57934edf473", "png": "f7457e5f1b97c0fa" },
   "periodic-table": { "hues": ["orange", "cyan"], "html": "19ad11177ba8728b", "png": "83e7eb2bbb756094" },
   "catalytic-warmer": { "hues": ["red", "orange"], "html": "fb65cbe469f5c6c0", "png": "80ee9b76f5592893" },
+  "film-development": { "hues": ["orange", "yellow"], "html": "296fc445291baba6", "png": "d89b16c89bd311f0" },
   "transmission": { "hues": ["yellow", "orange"], "html": "c64d395ac5f38f1e", "png": "57ed7d06c7022fa2" },
   "roundabout": { "hues": ["cyan", "yellow"], "html": "6f7afe1389d2a417", "png": "b8d9b4374e3f29ce" },
   "signal-intersection": { "hues": ["red", "cyan"], "html": "e0ac74f1ba487d2d", "png": "0bed06981625a825" },

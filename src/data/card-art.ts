@@ -33,6 +33,7 @@ import * as en from '@lib/cards/arts/en';
 import * as ep from '@lib/cards/arts/ep';
 import * as fd from '@lib/cards/arts/fd';
 import * as ff from '@lib/cards/arts/ff';
+import * as fi from '@lib/cards/arts/fi';
 import * as fir from '@lib/cards/arts/fir';
 import * as fk from '@lib/cards/arts/fk';
 import * as fl from '@lib/cards/arts/fl';
@@ -151,6 +152,7 @@ const ARTS = {
   jjy,
   jjyd,
   qr,
+  fi,
   fir,
   pz,
   zt,

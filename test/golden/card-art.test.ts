@@ -20,6 +20,7 @@ const HASH: Record<string, string> = {
   jjy: 'aa126c1d90b184b4',
   jjyd: 'd3d64593f93454cd',
   qr: '669a2a1955b54fd3',
+  fi: 'd836caac5b5e692a',
   fir: '856a86f0d9cf671c',
   pz: '9569891733e64455',
   zt: 'c47f48ef4975a96a',

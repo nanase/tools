@@ -1,0 +1,68 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import StepTransport from '@components/StepTransport.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/film-development/style.css';
+import { STEPS } from '../tools/film-development/how';
+import { COURSES, PARAMS } from '../tools/film-development/params';
+import { STAGES } from '../tools/film-development/process';
+import Stage from '../tools/film-development/Stage.astro';
+import Theory from '../tools/film-development/Theory.astro';
+import { LONGEST_TEXT, LONGEST_WHY } from '../tools/film-development/words';
+---
+<ToolLayout id="film-development" note="ISO 400 の 35 mm 白黒フィルム 1 種類を、一般的な現像液の原液で現像した例です。粒の形・数・並び方は目安で、実際のフィルムの写真ではありません。">
+  <Fragment slot="desc">光が当たった結晶だけが銀に変わり、写真の像になります。露出と現像の条件を変え、写真から粒まで拡大して確かめられます。</Fragment>
+
+  <div class="tgrid fi-two">
+    <Panel hid="hd-fig" title="フィルムと粒" fixed>
+      <Seg slot="aux" id="fi-zoom" label="拡大" choices={[['all', '写真全体'], ['part', '写真の一部'], ['many', '粒の集まり'], ['one', '粒']]} value="all" nosave />
+      <Stage />
+      <div class="fi-ctl">
+        <Seg id="fi-stages" label="工程" choices={STAGES.map((s, i) => [i, s] as const)} value={0} nosave />
+        <div class="fi-say">
+          <b id="fi-title">{STAGES[0]}</b><span id="fi-note"></span>
+          <p class="hh" id="fi-text" data-ph={LONGEST_TEXT}></p>
+        </div>
+        <StepTransport noun="工程" />
+      </div>
+    </Panel>
+
+    <div class="col">
+      <Panel hid="hd-in" title="条件">
+        <div class="ptab">
+          {PARAMS.map((d) => <ParamRow d={d} />)}
+          <ChoiceRow k="course" name="手順" choices={COURSES} value="none" layout="chips" />
+        </div>
+      </Panel>
+      <Panel hid="hd-out" title="この条件での仕上がり">
+        <dl class="metrics">
+          <div class="m m-main"><dt>判定</dt><dd><span id="o-v">—</span></dd></div>
+          <div class="m fi-why"><dd id="o-why" class="hh" data-ph={LONGEST_WHY}></dd></div>
+          <div class="m"><dt>明るい所のネガの濃さ</dt><dd><small id="o-lights"></small><span id="o-light">—</span></dd></div>
+          <div class="m"><dt>暗い所のネガの濃さ</dt><dd><small id="o-darks"></small><span id="o-dark">—</span></dd></div>
+          <div class="m"><dt>明暗の差の強さ</dt><dd><small id="o-gs"></small><span id="o-g">—</span></dd></div>
+          <div class="m"><dt>この温度での標準の時間</dt><dd id="o-t">—</dd></div>
+        </dl>
+      </Panel>
+    </div>
+
+    <Panel hid="hd-how" title="しくみ" class="fi-how fi-all">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式" class="fi-all">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/film-development/client';
+    </script>
+  </Fragment>
+</ToolLayout>
