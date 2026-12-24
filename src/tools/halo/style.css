@@ -10,7 +10,8 @@
   .tgrid[data-l="own"]{grid-template-areas:"top" "ph" "thy"}
   .hl-top{grid-area:top;grid-template-columns:minmax(0,1fr) 384px;align-items:start}
   .a-ph{grid-area:ph}
-  .hl-left{position:sticky;top:calc(var(--rail-h) + 10px);display:block;min-width:0}
+  /* 縦の flex にして、下のパネルの中の余白が外へ抜けて間が空くのを防ぐ */
+  .hl-left{position:sticky;top:calc(var(--rail-h) + 10px);display:flex;flex-direction:column;min-width:0}
   /* 空と高度を 1 つの面につなげる */
   .a-view{padding-bottom:0;border-bottom:0;border-radius:var(--r) var(--r) 0 0;box-shadow:none}
   .a-sun{border-top:0;border-radius:0 0 var(--r) var(--r)}
