@@ -106,7 +106,7 @@ function changed(): void {
 /* ---------- 列車を選ぶ ---------- */
 const cv = $<HTMLCanvasElement>('#trs-cv'),
   hint = $('#trs-hint');
-/** 最後に選んだ列車 */
+/** 最後に発車を遅らせた列車。立体図で印を付ける */
 let picked = -1;
 /** 次に止まる停車駅の番号（停車中ならその駅）。図の外の駅は除く */
 const nextStop = (k: number): number => {
@@ -121,9 +121,10 @@ const waitOf = (k: number): number => {
 function press(k: number): void {
   const s = nextStop(k);
   if (s < 0) return;
-  picked = k;
+  const on = !model.extra(k, s);
+  picked = on ? k : -1;
   hint.hidden = true;
-  model.hold(k, s, model.extra(k, s) ? 0 : values.sec);
+  model.hold(k, s, on ? values.sec : 0);
   changed();
 }
 let down: { x: number; y: number } | null = null;
@@ -142,6 +143,7 @@ cv.addEventListener('pointermove', (e) => {
     cv.style.cursor = view.pick(model.t, e.offsetX, e.offsetY) >= 0 ? 'pointer' : '';
 });
 $('#trs-clear').addEventListener('click', () => {
+  picked = -1;
   model.clear();
   changed();
 });

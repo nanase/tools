@@ -33,7 +33,7 @@ const VIEWS = [
   ['top', '真上', undefined],
 ] as const;
 const SIGNALS = [
-  ['停止（列車がいる区間）', 0],
+  ['停止', 0],
   ['警戒', 25],
   ['注意', 45],
   ['減速', 65],
@@ -57,7 +57,7 @@ const TAGS = 14;
             <PickMenu id="trs-ex" label="例" text={`例：${SCENES[0].name}`} items={SCENES.map(({ v, name, note }) => ({ v, name, note }))} value={SCENES[0].v} />
             <Seg id="trs-mode" label="閉そくの方式" choices={MODES} value="fixed" nosave />
           </div>
-          <p class="trs-hint" id="trs-hint">列車を選ぶと次の駅での発車が遅れます</p>
+          <p class="trs-hint" id="trs-hint">列車を選ぶと次の発車が遅れます</p>
           {STATIONS.map((n) => <div class="trs-st" hidden>{n}</div>)}
           {Array.from({ length: TAGS }, () => <div class="trs-tag" hidden><i></i><b></b><span></span></div>)}
           <div class="trs-view" id="trs-view" role="group" aria-label="視点">
