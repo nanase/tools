@@ -1,0 +1,120 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: '続きの番号で知らせる確認と、番号の付け方',
+    src: 'W. Eddy (ed.), “Transmission Control Protocol (TCP),” RFC 9293, 2022',
+    url: 'https://www.rfc-editor.org/rfc/rfc9293.html',
+  },
+  {
+    for: 'スロースタート、輻輳回避、重複した確認による送り直し',
+    src: 'M. Allman, V. Paxson, E. Blanton, “TCP Congestion Control,” RFC 5681, 2009',
+    url: 'https://www.rfc-editor.org/rfc/rfc5681.html',
+  },
+  {
+    for: '再送タイマの長さ',
+    src: 'V. Paxson, M. Allman, J. Chu, M. Sargent, “Computing TCP’s Retransmission Timer,” RFC 6298, 2011',
+    url: 'https://www.rfc-editor.org/rfc/rfc6298.html',
+  },
+  {
+    for: 'CUBIC の式と定数',
+    src: 'L. Xu, S. Ha, I. Rhee, V. Goel, L. Eggert (ed.), “CUBIC for Fast and Long-Distance Networks,” RFC 9438, 2023',
+    url: 'https://www.rfc-editor.org/rfc/rfc9438.html',
+  },
+  {
+    for: 'BBR の初版の手順と定数',
+    src: 'N. Cardwell, Y. Cheng, S. Hassas Yeganeh, V. Jacobson, “BBR Congestion Control,” Internet-Draft, 2017',
+    url: 'https://datatracker.ietf.org/doc/html/draft-cardwell-iccrg-bbr-congestion-control-00',
+  },
+  {
+    for: '待ち行列が満ちた状態が続くことと、通信の遅れ',
+    src: 'F. Baker, G. Fairhurst (eds.), “IETF Recommendations Regarding Active Queue Management,” RFC 7567, 2015',
+    url: 'https://www.rfc-editor.org/rfc/rfc7567.html',
+  },
+  {
+    for: '回線を使い切るのに要る待ち行列の長さ',
+    src: 'G. Appenzeller, I. Keslassy, N. McKeown, “Sizing Router Buffers,” ACM SIGCOMM, 2004',
+    url: 'https://webee.technion.ac.il/~isaac/p/sigcomm04_sizing.pdf',
+  },
+  {
+    for: '待ち行列の長さで変わる BBR と CUBIC の取り分',
+    src: 'M. Hock, R. Bless, M. Zitterbart, “Experimental Evaluation of BBR Congestion Control,” IEEE ICNP, 2017',
+    url: 'https://doc.tm.kit.edu/2017-kit-icnp-bbr-authors-copy.pdf',
+  },
+  {
+    for: 'Linux の既定の決め方と、再送タイマの下限',
+    src: 'Linux カーネルのソースコード、net/ipv4/Kconfig と include/net/tcp.h',
+    url: 'https://github.com/torvalds/linux/blob/master/net/ipv4/Kconfig',
+  },
+];
+---
+<h3>確認と送り直し</h3>
+<p>TCP は送るデータに順番の番号を付けます。受け手は続けて受け取れた所の次の番号を確認として返します<Cite n={1} />。途中のパケットが消えると、後のパケットが届いても同じ番号の確認が繰り返されます。</p>
+<p>重複した確認が 3 個届くと、送り手はパケットが消えたとみなしてすぐに送り直します<Cite n={2} />。重複が 3 個に届かず、新しい確認も来ないときは、往復の時間とそのばらつきから決めた時間だけ待って送り直します<Cite n={3} />。</p>
+<p>図では、どのパケットの確認かを区別して描いています。後から送った分の確認が先に戻ることが、重複した確認にあたります。</p>
+
+<h3>送れる数と速度</h3>
+<p>確認を待たずに送れるパケットの数を輻輳ウィンドウと呼びます。パケット 1 個の大きさを <math><mi>L</mi></math>、送れる数を <math><mi>W</mi></math>、往復の時間を <math><mi>T</mi></math> とすると、速度 <math><mi>R</mi></math> は次のとおりです。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>R</mi><mo>=</mo><mfrac><mrow><mi>W</mi><mi>L</mi></mrow><mi>T</mi></mfrac></mrow></math>
+</div>
+<p>待ち行列が空のときの往復の時間を <math><msub><mi>T</mi><mn>0</mn></msub></math>、回線の速さを <math><mi>C</mi></math> とすると、回線を使い切るには <math><mrow><mi>C</mi><msub><mi>T</mi><mn>0</mn></msub></mrow></math> のデータを送り出しておく必要があります。この量を帯域幅遅延積と呼びます。1 Mbps の回線では約 8 個分です。</p>
+<div class="eqs">
+  <math display="block"><mrow><mfrac><mrow><mi>C</mi><msub><mi>T</mi><mn>0</mn></msub></mrow><mi>L</mi></mfrac><mo>=</mo><mfrac><mrow><mn>1</mn><mspace width=".2em"/><mtext>Mbps</mtext><mo>×</mo><mn>0.1</mn><mspace width=".2em"/><mtext>s</mtext></mrow><mrow><mn>12,000</mn><mspace width=".2em"/><mtext>bit</mtext></mrow></mfrac><mo>≈</mo><mn>8.3</mn></mrow></math>
+</div>
+<p>これより多く送ると、余った分が待ち行列に並びます。速度は上がらず、往復の時間だけが延びます。</p>
+
+<p>送れる数の増やし方と減らし方には種類があり、送り手の側で選びます。このページでは Reno・CUBIC・BBR の 3 つを比べます。</p>
+
+<h3>Reno</h3>
+<p>通信を始めた直後は、確認が 1 個届くたびに送れる数を 1 個増やします。1 往復ごとに倍になるこの増やし方をスロースタートと呼びます。パケットが一度消えた後は、1 往復ごとに約 1 個ずつ増やします<Cite n={2} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>W</mi><mo>←</mo><mi>W</mi><mo>+</mo><mfrac><mn>1</mn><mi>W</mi></mfrac><mspace width="1em"/><mtext>（確認 1 個ごと）</mtext></mrow></math>
+  <math display="block"><mrow><mi>W</mi><mo>←</mo><mfrac><mi>W</mi><mn>2</mn></mfrac><mspace width="1em"/><mtext>（消えたと気づいたとき）</mtext></mrow></math>
+</div>
+<p>減らすのは、1 往復の間に何個消えても 1 回だけです。待っても確認が届かず時間切れになったときは、1 個まで減らします。そこからスロースタートで、時間切れのときに確認を待っていた数の半分まで戻し、その後は 1 個ずつ増やします。</p>
+
+<h3>CUBIC</h3>
+<p>Linux が初めから選んでいる決め方です<Cite n={9} />。消えたら 7 割に減らし、減らしてからの時間 <math><mi>t</mi></math> の 3 次関数で増やします<Cite n={4} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>W</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0.4</mn><mspace width=".2em"/><msup><mrow><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>K</mi><mo stretchy="false">)</mo></mrow><mn>3</mn></msup><mo>+</mo><msub><mi>W</mi><mtext>max</mtext></msub></mrow></math>
+</div>
+<p><math><msub><mi>W</mi><mtext>max</mtext></msub></math> は前に消えたときの送れる数、<math><mi>K</mi></math> はそこまで戻るのにかかる時間です。初めは早く戻し、<math><msub><mi>W</mi><mtext>max</mtext></msub></math> の近くではゆっくり増やし、超えるとまた早めます。往復の時間が短く、この式では Reno より遅くなる所では、Reno に合わせた増やし方に切り替えます。</p>
+
+<h3>BBR</h3>
+<p>パケットが消えたかどうかではなく、測った値から送る速さを決めます<Cite n={5} />。届いた速さの最大を回線の速さ <math><mi>B</mi></math>、往復の時間の最小を待ち行列が空のときの時間 <math><msub><mi>T</mi><mtext>min</mtext></msub></math> とみなします。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>W</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mspace width=".2em"/><mi>B</mi><msub><mi>T</mi><mtext>min</mtext></msub></mrow><mi>L</mi></mfrac></mrow></math>
+</div>
+<p>送れる数は帯域幅遅延積の 2 倍ですが、これは上限です。送る間隔を空けて速さを <math><mi>B</mi></math> に合わせるので、いつも 2 倍の量を送り出すわけではありません。</p>
+<p>ときどき 25 % だけ速く送って空きが増えたかを調べます。その直後は 25 % 遅く送り、並んだ分を減らします。10 秒の間に往復の時間の最小が更新されなければ、送れる数を短い間だけ 4 個まで減らして測り直します。</p>
+
+<h3>待ち行列の長さ</h3>
+<p>待ち行列が長いと一度に多く着いたパケットも並びきれるので、消える数は減ります。その代わり、並んで待つ時間が往復の時間に加わります。待ち行列があふれるまで減らさない決め方では、長い待ち行列が満ちたままになり、遅れが続きます<Cite n={6} />。</p>
+<p>短すぎる待ち行列にも弱点があります。Reno が送れる数を半分にしたとき、並んでいた分だけでは回線を埋められず、使用率が下がります。送り手が 1 人なら、帯域幅遅延積と同じ長さがあれば使い切れます。大勢で分け合う回線ではもっと短くて足ります<Cite n={7} />。</p>
+
+<h3>試すと分かること</h3>
+<ul class="tl">
+  <li>待ち行列を 10 個から 100 個に延ばすと、消えるパケットは 10 分の 1 以下に減り、往復の時間は約 0.2 秒から約 1 秒に延びる</li>
+  <li>回線を 10 Mbps、待ち行列を 5 個にすると、Reno の 3 人では使用率が 8 割ほどに落ちる</li>
+  <li>Reno の 1 人を BBR に替えると、短い待ち行列では BBR が大半を取り、長い待ち行列では差が縮む。実機の測定でも、短い待ち行列では BBR が CUBIC よりずっと多く取る<Cite n={8} /></li>
+  <li>BBR だけにして待ち行列を短くすると、消えるパケットが増える。消えても送る速さをすぐには下げないため<Cite n={8} /></li>
+</ul>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>待ち行列が空のときの往復の時間は、どの送り手も 100 ms。パケットは 1 個 1,500 バイトとし、送り手はいつでも送るデータを持っている</li>
+  <li>待ち行列は着いた順に送り出し、いっぱいのときに着いたパケットを捨てる。早めに捨てる方式や、混雑の印を付ける方式は扱わない</li>
+  <li>確認はパケットごとに 1 個返り、途中で消えない。どのパケットの確認かが分かるものとし、後から送った 3 個の確認が先に届いたら消えたとみなす</li>
+  <li>送れる数は 3 個から始める。接続の手続きと、受け手の空きに合わせて送る量を抑えるしくみは省く</li>
+  <li>再送タイマの下限は Linux と同じ 200 ms<Cite n={9} />。RFC 6298 は 1 秒を勧めている<Cite n={3} /></li>
+  <li>BBR は初版にならう。消えたパケットにも応じるように改めた後の版とは、取り分や消える数が違う</li>
+  <li>図の速さは実際の 10 分の 1 から 60 分の 1 までで、初めは 30 分の 1。場面を選んで進む間は早送りし、パケットが消える所では遅くする</li>
+</ul>

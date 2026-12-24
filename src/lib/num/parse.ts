@@ -62,6 +62,7 @@ export type Unit =
   | 'bit'
   | 'ms'
   | 'kbps'
+  | 'Mbps'
   | '半音'
   | '半音/秒'
   | 'クロック/秒'
@@ -136,6 +137,8 @@ const STRIP: Partial<Record<Unit, [RegExp, string]>> = {
   /* 周波数の差と同調（FM ラジオ） */
   kHz: [/khz$/i, ''],
   MHz: [/mhz$/i, ''],
+  /* 回線の速さ（TCP） */
+  Mbps: [/mbps$/i, ''],
   s: [/(sec|s)$/, ''],
   dB: [/db$/i, ''],
   /* テンポ。120bpm・120 BPM のどちらも読む */
@@ -220,6 +223,7 @@ const STRIP: Partial<Record<Unit, [RegExp, string]>> = {
 const NO_PREFIX = new Set<Unit>([
   'kHz',
   'MHz',
+  'Mbps',
   'kPa',
   'mm',
   'nm',

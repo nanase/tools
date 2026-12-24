@@ -204,6 +204,15 @@ const LIST = [
     k: 'ping traceroute tracert ピン ピング トレースルート トレースルータ ネットワーク network インターネット internet パケット packet icmp ip udp tcp/ip ttl time to live 生存時間 ホップ hop ルータ router 経路 route ルーティング routing 往復時間 往復遅延 rtt round trip time 遅延 レイテンシ latency 応答時間 エコー要求 echo request エコー応答 echo reply 時間超過 time exceeded ポート到達不能 port unreachable 到達不能 タイムアウト request timeout パケットロス packet loss 損失 海底ケーブル submarine cable 光ファイバー 疎通確認 ルーティングループ routing loop 端末 ターミナル terminal コマンド command サーバ server mtr',
   },
   {
+    id: 'tcp',
+    c: 'ネットワーク',
+    t: 'TCP',
+    d: '送り手が回線の混み具合に合わせて送る量を変える様子を追います',
+    ic: 'tc',
+    r: ['network-topology', 'ping-traceroute', 'list-queue-stack', 'signal-intersection'],
+    k: 'tcp transmission control protocol tcp/ip 伝送制御プロトコル ネットワーク network インターネット internet 通信 プロトコル protocol 輻輳 輻輳制御 congestion control 混雑 渋滞 輻輳ウィンドウ congestion window cwnd ウィンドウ window スロースタート slow start 輻輳回避 congestion avoidance aimd reno リノ newreno cubic キュービック bbr パケット packet パケットロス packet loss 損失 消失 再送 送り直し retransmission 高速再送 fast retransmit 重複 ack 確認応答 acknowledgment タイムアウト timeout rto 待ち行列 キュー queue バッファ buffer バッファブロート bufferbloat ルータ router 帯域 帯域幅 bandwidth 帯域幅遅延積 bdp ボトルネック bottleneck 回線 速度 スループット throughput 使用率 往復時間 rtt round trip time 遅延 latency 公平性 fairness',
+  },
+  {
     id: 'dns',
     c: 'ネットワーク',
     t: 'DNS',
@@ -1034,7 +1043,7 @@ const LIST = [
     t: '信号つき交差点',
     d: '車線と信号の長さを変えて車と歩行者の流れを比べます',
     ic: 'sg',
-    r: ['roundabout', 'state-machine', 'network-topology', 'transmission'],
+    r: ['roundabout', 'state-machine', 'tcp', 'transmission'],
     k: 'signalized intersection signal intersection 信号つき交差点 信号付き交差点 信号のある交差点 信号交差点 交差点 十字路 crossroads junction 信号 信号機 traffic light traffic signal 青信号 黄信号 赤信号 右折信号 右折矢印 右折専用信号 矢印信号 arrow signal 時差式 現示 phase サイクル サイクル長 cycle length スプリット split 青時間 全赤 クリアランス 損失時間 飽和交通流率 saturation flow webster ウェブスター 車線 レーン lane 右折レーン 左折レーン 専用レーン 直進 右折 左折 導流線 停止線 スクランブル スクランブル交差点 scramble 歩車分離 横断歩道 crosswalk pedestrian 歩行者 歩行者信号 点滅 道路 road 交通 交通工学 traffic engineering 交通流 traffic flow 交通量 渋滞 congestion traffic jam 行列 待ち行列 queue 待ち時間 delay 交通容量 capacity 追従 car following idm intelligent driver model 車 自動車 car バス bus バイク 左側通行 道路交通法 シミュレーション simulation 立体 3d webgl',
   },
   {
@@ -1223,7 +1232,7 @@ const LIST = [
     t: 'リスト・キュー・スタック',
     d: 'データ構造ごとの順序と計算量をバーの動きで比べます',
     ic: 'ls',
-    r: ['binary-heap', 'dictionary', 'b-tree', 'sort'],
+    r: ['binary-heap', 'dictionary', 'b-tree', 'tcp'],
     k: 'データ構造 data structure list queue stack リスト キュー スタック 片方向 双方向 連結リスト linked list 配列 array 両端キュー deque リングバッファ ring buffer 循環バッファ circular push pop enqueue dequeue lifo fifo 計算量 オーダー ビッグオー big o 償却',
   },
   {

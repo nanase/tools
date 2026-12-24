@@ -119,6 +119,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   suikinkutsu: 'sk',
   sunrise: 'sun',
   'svg-theme-checker': 'stc',
+  tcp: 'tcp',
   temperament: 'tem',
   'texture-filter': 'tf',
   thunder: 'th',
