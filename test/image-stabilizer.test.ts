@@ -1,6 +1,6 @@
 /** 手ぶれ補正のページの計算: 揺れの速さ、像のずれ、補正の限界と遅れ、写真の切り出し */
 import { describe, expect, it } from 'vitest';
-import { F } from '../src/tools/image-stabilizer/params';
+import { F, TE } from '../src/tools/image-stabilizer/params';
 import {
   BIG,
   blurUm,
@@ -74,6 +74,16 @@ describe('像のずれ', () => {
   it('一定の速さで回る間のぶれは、1/焦点距離 秒で約 0.03 mm になる', () => {
     for (const f of [50, 200, 400]) expect(shiftMm(f, 1.667 / f)).toBeCloseTo(0.029, 3);
   });
+  it('細かい振動で長く露光しても、ぶれの山を逃さない', () => {
+    for (const i of [8, 57]) {
+      const r = run(i, { kind: 'fast' }),
+        te = 1 / 2,
+        p = Array.from({ length: 2001 }, (_, k) => image(r, 200, (te * k) / 2000, true));
+      let far = 0;
+      for (const a of p) far = Math.max(far, ...p.map((b) => Math.hypot(a[0] - b[0], a[1] - b[1])));
+      expect(blurUm(r, 200, te, true) / (far * 1000)).toBeGreaterThan(0.995);
+    }
+  });
   it('補正なしとありの像は、露光の始まりで同じ所にある', () => {
     const r = run(8);
     for (const on of [false, true]) for (const v of image(r, 200, 0, on)) expect(v).toBeCloseTo(0, 9);
@@ -123,11 +133,19 @@ describe('撮影', () => {
   });
 });
 
+describe('シャッター速度の入力', () => {
+  it('いちばん近い値にし、変えたときは入れた値を知らせる', () => {
+    expect(TE.fix?.(0.0667)).toEqual([1 / 15, '']);
+    expect(TE.fix?.(0.23)).toEqual([1 / 4, '0.23 秒は選べないため 1/4 秒にしました']);
+    expect(TE.fix?.(3)?.[0]).toBe(1 / 2);
+  });
+});
+
 describe('写真の切り出し', () => {
   it('焦点距離の範囲で、写る範囲は写真に収まる', () => {
     expect(F.min).toBe(BASE_F);
     for (const s of SUBJECTS)
-      for (const f of F.list ?? []) {
+      for (const f of [50, 70, 100, 135, 200, 300, 400]) {
         const a = frameOf(s, f);
         expect(a.size).toBeCloseTo(BASE_F / f, 9);
         for (const v of [a.x, a.y, 1 - a.x - a.size, 1 - a.y - a.size]) expect(v).toBeGreaterThanOrEqual(-1e-9);

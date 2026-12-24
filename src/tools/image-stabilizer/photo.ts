@@ -1,8 +1,8 @@
 /** 1 枚の写真。露光の途中の時刻まで光を足し込む */
 import { areaIn, type Darkroom, type Spot, type Sum } from './darkroom';
-import { type Axis2, image } from './shake';
+import { type Axis2, FRAME, image } from './shake';
 import { type Shoot, share } from './shoot';
-import type { Slides } from './slides';
+import type { Loaded, Slides } from './slides';
 import { cropOf, frameOf, levelFor, loupeOf } from './subjects';
 
 /** 足し込む回数の上限。拡大した写真は動きが大きく写るので多い */
@@ -27,12 +27,17 @@ export class Photo {
     private readonly zoom = 1,
   ) {}
 
+  /** 写す範囲の高さと幅の比を、写真の全体の比で割ったもの。拡大は正方形なので、写真の割合では縦が横の 3/2 倍になる */
+  private get tall(): number {
+    return this.zoom > 1 ? FRAME[0] / FRAME[1] : 1;
+  }
   /** 時刻 q の像の位置。カメラが右を向くと、景色は写真の中で左へ動く */
   private spot(s: Shoot, q: number): Spot {
     const { zoom } = this,
       [x, y] = share(image(s.run, s.f, q, s.on)),
-      [go] = share([s.flow(q), 0]);
-    return [x * zoom, y * zoom, (x - go) * zoom, y * zoom];
+      [go] = share([s.flow(q), 0]),
+      up = (y * zoom) / this.tall;
+    return [x * zoom, up, (x - go) * zoom, up];
   }
   /** 露光の間の道のりから、足し込む回数を決める。像が 1 画素ほど動くごとに 1 回 */
   private plan(s: Shoot, w: number): void {
@@ -51,10 +56,10 @@ export class Photo {
     this.reach = far.reach;
   }
 
-  /** 時刻 t まで露光した写真を、w × h の画素で出す。t が戻るか条件が変われば撮り直す。写真を読んでいる間は false を返す */
-  draw(s: Shoot, t: number, w: number, h: number): boolean {
+  /** 時刻 t まで露光した写真を、w × h の画素で出す。t が戻るか条件が変われば撮り直す。返すのは、もとの写真の読み込みの状態 */
+  draw(s: Shoot, t: number, w: number, h: number): Loaded {
     const { lab, zoom } = this;
-    if (!lab.usable || w < 2 || h < 2) return true;
+    if (!lab.usable || w < 2 || h < 2) return 'ready';
     const key = [s.id, s.subject.id, s.f, s.te, s.on, w, h].join(),
       end = Math.max(0, Math.min(s.te, t));
     if (key !== this.key) {
@@ -62,15 +67,13 @@ export class Photo {
       this.done = -1;
       this.plan(s, w);
     }
-    if (end === this.done) return true;
+    if (end === this.done) return 'ready';
     const { subject } = s,
-      loupe = zoom > 1,
-      /* 写真の割合では、正方形の縦は横の 3/2 倍になる */
-      tall = loupe ? 1.5 : 1,
-      area = loupe ? loupeOf(subject, s.f, zoom) : frameOf(subject, s.f),
+      { tall } = this,
+      area = zoom > 1 ? loupeOf(subject, s.f, zoom) : frameOf(subject, s.f),
       level = levelFor(subject, area, tall, this.reach),
       slide = this.slides.get(subject, level);
-    if (!slide) return false;
+    if (typeof slide === 'string') return slide;
     if (this.sum && (this.sum.w !== w || this.sum.h !== h)) {
       lab.free(this.sum);
       this.sum = null;
@@ -88,6 +91,6 @@ export class Photo {
       lab.expose(this.sum, { slide, area: areaIn(cropOf(subject, level), area, tall), glow: subject.glow ?? 0 }, spots);
     this.done = end;
     lab.print(this.sum, this.canvas);
-    return true;
+    return 'ready';
   }
 }

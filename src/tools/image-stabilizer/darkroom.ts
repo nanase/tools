@@ -87,7 +87,8 @@ export class Darkroom {
     this.kept.clear();
   }
 
-  private texture(img: ImageBitmap): WebGLTexture {
+  /** rate なら、色ではなく混ぜる割合として読む（sRGB から光の量に直さない） */
+  private texture(img: ImageBitmap, rate: boolean): WebGLTexture {
     const { gl, kept } = this,
       old = kept.get(img);
     if (old) {
@@ -100,7 +101,7 @@ export class Darkroom {
     gl.texStorage2D(
       gl.TEXTURE_2D,
       Math.floor(Math.log2(Math.max(img.width, img.height))) + 1,
-      gl.SRGB8_ALPHA8,
+      rate ? gl.RGBA8 : gl.SRGB8_ALPHA8,
       img.width,
       img.height,
     );
@@ -147,8 +148,8 @@ export class Darkroom {
     if (!this.programs) return;
     const { gl } = this,
       p = this.programs.add,
-      { base, mover = base, mask = base } = slide,
-      tex = [base, mover, mask].map((x) => this.texture(x)),
+      { base, mover = base, mask } = slide,
+      tex = [this.texture(base, false), this.texture(mover, false), this.texture(mask ?? base, !!mask)],
       at = (k: string): WebGLUniformLocation | null => gl.getUniformLocation(p, k);
     gl.bindFramebuffer(gl.FRAMEBUFFER, s.fb);
     gl.viewport(0, 0, s.w, s.h);

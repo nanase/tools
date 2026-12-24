@@ -213,7 +213,8 @@ export function image(r: Run, f: number, t: number, on: boolean): Axis2 {
 }
 /** 露光の間に像が動いた跡の、端から端までの長さ [µm] */
 export function blurUm(r: Run, f: number, te: number, on: boolean): number {
-  const n = 60,
+  /* 細かい振動の山を逃さないように、1 ミリ秒ごとには見る */
+  const n = Math.max(60, Math.ceil(te * 1000)),
     p = Array.from({ length: n + 1 }, (_, i) => image(r, f, (te * i) / n, on));
   let far = 0;
   for (const a of p) for (const b of p) far = Math.max(far, Math.hypot(a[0] - b[0], a[1] - b[1]));

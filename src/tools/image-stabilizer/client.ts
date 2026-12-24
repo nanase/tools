@@ -5,6 +5,7 @@ import { type GLWatch, watchGLLoss } from '@lib/gfx/context-loss';
 import { isUnsupportedGL } from '@lib/gfx/gl';
 import { clamp } from '@lib/num/clamp';
 import { initToolPage } from '@lib/page/tool-page';
+import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setText } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
@@ -87,10 +88,7 @@ async function openStage(): Promise<void> {
   redraw();
 }
 const unread = $('#is-load'),
-  slides = new Slides((failed) => {
-    if (failed) unread.hidden = false;
-    redraw();
-  });
+  slides = new Slides(redraw);
 async function openPhotos(): Promise<void> {
   const box = $('#is-photo');
   try {
@@ -122,18 +120,20 @@ async function openPhotos(): Promise<void> {
   redraw();
 }
 
-const state = $('#is-now');
+const state = $('#is-now'),
+  /* style.css の詰め替えと同じ幅 */
+  narrowly = widthQuery('--max-760');
 function draw(): void {
   const t = time(),
     d = pixelRatio(2),
-    wide = film.clientWidth,
-    narrow = wide < 760;
+    narrow = narrowly.matches;
   if (photos) {
     const done = [photoCv, loupeCv].map((cv, i) => {
       const w = Math.round(cv.clientWidth * d);
       return photos?.[i].draw(s, t, w, i ? w : Math.round((w * 2) / 3));
     });
-    $('#is-busy2').hidden = !done.includes(false) || !unread.hidden;
+    unread.hidden = !done.includes('lost');
+    $('#is-busy2').hidden = !unread.hidden || !done.includes('waiting');
   }
   drawTrace(traceCv, s, t, sans);
   const view = $('#is-view'),
@@ -220,7 +220,6 @@ function read(): void {
 function change(o: Parameters<Shoot['update']>[0]): void {
   s.update(o);
   slides.retry();
-  unread.hidden = true;
   swell = boost(s);
   if (playing) pos = held = 0;
   else pos = 1;
@@ -288,8 +287,8 @@ const loop = frameLoop(
     dirty = false;
     thumb.style.left = `${pos * 100}%`;
     track.setAttribute('aria-valuenow', String(Math.round(pos * 100)));
-    track.setAttribute('aria-valuetext', state.textContent ?? '');
     draw();
+    track.setAttribute('aria-valuetext', state.textContent ?? '');
   },
   { maxDt: 0.05 },
 );

@@ -14,7 +14,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import sharp from 'sharp';
+import sharp, { type Sharp } from 'sharp';
 import { cropOf, LEVELS, SUBJECTS, type Subject } from '../src/tools/image-stabilizer/subjects';
 
 const OUT = fileURLToPath(new URL('../public/image-stabilizer/', import.meta.url));
@@ -81,7 +81,7 @@ interface Photo {
   w: number;
   h: number;
 }
-const open = ({ data, w, h }: Photo): sharp.Sharp => sharp(data, { raw: { width: w, height: h, channels: 3 } });
+const open = ({ data, w, h }: Photo): Sharp => sharp(data, { raw: { width: w, height: h, channels: 3 } });
 
 /** 横 3・縦 2 に切った、もとの大きさの写真 */
 async function load(dir: string, id: string): Promise<Photo> {
@@ -145,18 +145,25 @@ function hide(p: Photo, id: string, mask: Photo): Photo {
     xs = (OUTLINES[id] ?? []).map(([x]) => x * p.w),
     [x0, x1] = [Math.floor(Math.min(...xs)) - 12, Math.ceil(Math.max(...xs)) + 12],
     middle = (x0 + x1) / 2,
-    /* 0.5 秒の露光で見える幅（写真の幅の約 5 %）より広く取る */
-    seen = p.w * 0.08;
-  for (let y = 0; y < p.h; y++)
+    /* 0.5 秒の露光で左右に動く幅（写真の幅の約 5 %）より広く取る */
+    sway = Math.round(p.w * 0.055),
+    inside = (x: number, y: number): boolean => mask.data[(y * p.w + x) * 3] > 250;
+  for (let y = 0; y < p.h; y++) {
+    /* 左右とも sway より長く輪郭の中が続く所は、被写体がどこへ動いても見えない */
+    const left = new Int32Array(p.w),
+      right = new Int32Array(p.w);
+    for (let x = x0; x <= x1; x++) left[x] = inside(x, y) ? left[x - 1] + 1 : 0;
+    for (let x = x1; x >= x0; x--) right[x] = inside(x, y) ? right[x + 1] + 1 : 0;
     for (let x = x0; x <= x1; x++) {
       const i = (y * p.w + x) * 3,
         k = mask.data[i] / 255;
       if (!k) continue;
       const fold = x < middle ? x0 : x1,
-        far = Math.abs(x - fold) > seen,
+        far = Math.min(left[x], right[x]) > sway,
         from = (y * p.w + 2 * fold - x) * 3;
       for (let c = 0; c < 3; c++) data[i + c] = p.data[i + c] * (1 - k) + (far ? HIDDEN[c] : p.data[from + c]) * k;
     }
+  }
   return { ...p, data };
 }
 

@@ -8,6 +8,7 @@
 .is-turn:focus-visible{outline:2px solid #5a9cf0;outline-offset:-4px}
 .is-msg{position:absolute;inset:0 41% 0 0;display:grid;place-items:center;margin:0;padding:0 24px;color:var(--vf-msg-ink);font-size:14px;line-height:1.7;text-align:center}
 .is-photo .is-msg{inset:0}
+.is-photo .is-msg{background:rgb(7 9 12/.82)}
 .is-photo .is-load{background:#1a1f26}
 .is-msg[hidden]{display:none}
 .is-view.nogl canvas,.is-photo.nogl>canvas,.is-photo.nogl :is(.is-cap,.is-loupe){visibility:hidden}

@@ -14,32 +14,35 @@ async function load(file: string): Promise<ImageBitmap> {
   return createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
 }
 
+/** 写真の読み込みの状態 */
+export type Loaded = 'ready' | 'waiting' | 'lost';
+
 export class Slides {
   private readonly got = new Map<string, Slide | null>();
   /** 読めなかった段。retry() を呼ぶまで読み直さない */
   private readonly lost = new Set<string>();
 
   /** 読み終えたか、読めなかったら呼ぶ */
-  constructor(private readonly changed: (failed: boolean) => void) {}
+  constructor(private readonly changed: () => void) {}
 
-  /** その段の写真。まだなら読み始めて null を返す */
-  get(s: Subject, level: number): Slide | null {
+  /** その段の写真。まだなら読み始めて、今の状態を返す */
+  get(s: Subject, level: number): Slide | Exclude<Loaded, 'ready'> {
     const key = `${s.id}-${level}`,
       hit = this.got.get(key);
-    if (hit !== undefined) return hit;
+    if (hit !== undefined) return hit ?? (this.lost.has(key) ? 'lost' : 'waiting');
     this.got.set(key, null);
     const parts = s.speed ? [key, `${key}-car`, `${key}-mask`] : [key];
     Promise.all(parts.map(load)).then(
       ([base, mover, mask]) => {
         this.got.set(key, { base, mover, mask });
-        this.changed(false);
+        this.changed();
       },
       () => {
         this.lost.add(key);
-        this.changed(true);
+        this.changed();
       },
     );
-    return null;
+    return 'waiting';
   }
   /** 読めなかった段があれば、次に要るときにもう一度読む */
   retry(): void {
