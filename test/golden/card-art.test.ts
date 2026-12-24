@@ -65,6 +65,7 @@ const HASH: Record<string, string> = {
   og: 'aeb2ee85e7e5e28d',
   en: '87dea5f9ac4e8683',
   ln: '749c40028a7b05b2',
+  af: '61107e9b1f8bd11d',
   hl: '61287df9e498e5ef',
   fk: '4765505be38156fb',
   se: 'b235fee71c0a359e',
