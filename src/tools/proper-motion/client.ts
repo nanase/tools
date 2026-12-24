@@ -261,8 +261,6 @@ function covered(): number[][] {
 }
 
 function draw(): void {
-  /* 札の有無で名前を置ける範囲が変わるので、先に合わせる */
-  card.hidden = st.pin < 0;
   const c = fitCanvas();
   PJ = project(st.look, W, H);
   c.fillStyle = SKYC;
@@ -360,6 +358,8 @@ function draw(): void {
     c.fill();
     DRAWN.push([p[0], p[1], i, r]);
   }
+  /* 札の大きさで名前を置ける範囲が変わるので、先に書く */
+  showCard();
   /* 名前: 重なるものと、図に重ねた部品の下に入るものは出さない */
   const boxes = covered();
   const put = (x: number, y: number, t: string, font: string, col: string, center = false): number[] | null => {
@@ -451,33 +451,38 @@ function draw(): void {
       c.arc(p[0], p[1], starR(MY[s] as number, k) + 5, 0, 2 * Math.PI);
       c.stroke();
     }
-    if (vis || s === st.pin) showTip(s, p);
+    if (vis && s !== st.pin) showTip(s, p);
     else tip.hidden = true;
   } else tip.hidden = true;
 }
 
-/* 星の値: ホバーは星のそばの札、押した星は図の左上の札 */
-function showTip(i: number, p: [number, number] | null): void {
+/* 星の値 */
+const starVals = (s: Stars, i: number) => ({
+  nm: starName(i) || '星',
+  dist: s.known[i] ? `${fmtLy(Math.hypot(...posAt(s, i, st.year)))} 光年` : '—',
+  mag: `${(MY[i] as number).toFixed(1)} 等`,
+  ang: fmtDeg(Math.round(st.year) !== NOW ? angDeg(vAt(V0, i), vAt(VY, i)) : 0),
+});
+/** 押した星の札（図の左上） */
+function showCard(): void {
+  card.hidden = st.pin < 0;
+  if (!S || st.pin < 0) return;
+  const v = starVals(S, st.pin);
+  setText($('#pm-s-n'), v.nm);
+  setText($('#pm-s-d'), v.dist);
+  setText($('#pm-s-m'), v.mag);
+  setText($('#pm-s-a'), v.ang);
+  trk.setAttribute('aria-pressed', String(st.track === st.pin));
+}
+/** マウスを乗せた星の札（星のそば） */
+function showTip(i: number, p: [number, number]): void {
   if (!S) return;
-  const nm = starName(i) || '星',
-    dist = S.known[i] ? `${fmtLy(Math.hypot(...posAt(S, i, st.year)))} 光年` : '—',
-    mag = `${(MY[i] as number).toFixed(1)} 等`,
-    moved = Math.round(st.year) !== NOW,
-    ang = fmtDeg(moved ? angDeg(vAt(V0, i), vAt(VY, i)) : 0);
-  tip.hidden = i === st.pin;
-  if (i === st.pin) {
-    setText($('#pm-s-n'), nm);
-    setText($('#pm-s-d'), dist);
-    setText($('#pm-s-m'), mag);
-    setText($('#pm-s-a'), ang);
-    trk.setAttribute('aria-pressed', String(st.track === i));
-    return;
-  }
+  const v = starVals(S, i);
   setHtml(
     tip,
-    `<b>${esc(nm)}</b><span>距離 <i>${dist}</i></span><span>明るさ <i>${mag}</i></span>${moved ? `<span>動いた角度 <i>${ang}</i></span>` : ''}`,
+    `<b>${esc(v.nm)}</b><span>距離 <i>${v.dist}</i></span><span>明るさ <i>${v.mag}</i></span>${Math.round(st.year) !== NOW ? `<span>動いた角度 <i>${v.ang}</i></span>` : ''}`,
   );
-  if (!p) return;
+  tip.hidden = false;
   const tw = tip.offsetWidth,
     th = tip.offsetHeight;
   let x = p[0] + 14,
@@ -520,9 +525,9 @@ function groupLook(key: string): Look | null {
     top = $('.pm-tl>.selnav').offsetHeight + 18,
     bot = $('.pm-bot').offsetTop - 8,
     room = Math.max(120, bot - top),
-    w = Math.min(W - 72, room * 1.4),
-    h = room * 0.8;
-  /* 図法のゆがみがあるので、星の並びの中央と大きさを繰り返して合わせる */
+    w = Math.min(W * 0.74, room * 1.25),
+    h = room * 0.74;
+  /* 年を動かすと星が外へ広がるので、まわりに余白を残す。図法のゆがみがあるので、星の並びの中央と大きさを繰り返して合わせる */
   let o: Look = { ra, dec, fov: 60 };
   for (let k = 0; k < 8; k++) {
     const q = project(o, W, H),
@@ -643,6 +648,7 @@ cv.addEventListener('keydown', (e) => {
   const m = k[e.key];
   if (m) {
     e.preventDefault();
+    fly = null;
     st.track = -1;
     setLook(panned(st.look, m[0], m[1], PJ.S));
   } else if (e.key === '+' || e.key === '=') zoomAt(0.8, W / 2, H / 2);
@@ -764,6 +770,11 @@ const up = (e: PointerEvent): void => {
   if (!ptrs.size) {
     drag = null;
     cv.classList.remove('drag');
+  } else if (drag?.pinch) {
+    /* 2 本指から 1 本になったら、残った指の位置から動かし始める */
+    const [x, y] = [...ptrs.values()][0] as [number, number],
+      r = cv.getBoundingClientRect();
+    drag = { x: x + r.left, y: y + r.top, moved: 99 };
   }
 };
 cv.addEventListener('pointerup', up);

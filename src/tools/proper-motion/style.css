@@ -28,8 +28,11 @@
 .pm-dn{width:10px;height:6px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .pm-opt{position:absolute;right:0;top:44px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:300px;padding:10px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);box-shadow:0 10px 28px rgb(0 0 0 / .5)}
 .pm-opt[hidden]{display:none}
-.pm-mk{flex:none;box-sizing:content-box;width:28px;height:15px;margin-left:auto;padding:1px 2px;border-radius:3px;background:#050914;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.pm-opt .tg[aria-pressed="false"] .pm-mk{opacity:.45}
+.pm-oi{position:relative}
+.pm-oi .tg{justify-content:flex-start;width:100%}
+/* 描き方の見本はボタンの右端に重ね、押すとボタンに届くようにする */
+.pm-mk{position:absolute;right:10px;top:50%;box-sizing:content-box;width:28px;height:15px;padding:1px 2px;transform:translateY(-50%);pointer-events:none;border-radius:3px;background:#050914;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.pm-oi .tg[aria-pressed="false"]+.pm-mk{opacity:.45}
 
 /* 星の値: ホバーは星のそば、押した星は星座の選択の下 */
 .pm-tip{position:absolute;z-index:3;min-width:130px;padding:6px 10px 8px;border:1px solid var(--pm-edge);border-radius:8px;background:var(--pm-glass);font-size:13px;line-height:1.5;pointer-events:none;white-space:nowrap}
@@ -48,7 +51,8 @@
 
 /* 年の操作 */
 .pm-time{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"yv line" "run line";align-items:center;gap:6px 18px;padding:10px 12px;border:1px solid var(--pm-edge);border-radius:10px;background:var(--pm-pane);color:var(--ink)}
-.pm-run{grid-area:run;display:flex;align-items:center;gap:8px 12px}
+.pm-run{grid-area:run;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.pm-run .tg{white-space:nowrap}
 .pm-spd{display:flex;align-items:center;gap:7px;color:var(--ink-2);font-size:12.5px;white-space:nowrap}
 .pm-yv{grid-area:yv;display:flex;align-items:baseline;gap:12px;margin:0}
 .pm-yv .hw{text-align:left}
@@ -70,6 +74,8 @@
 
 #pm-how canvas{max-width:172px;aspect-ratio:172/104;border-radius:2px;background:var(--screen)}
 
+/* 中くらいの幅: 年へ移るボタンが重ならないように、バーを 2 段目の全幅に置く */
+@media (--not-pc){.pm-time{grid-template-columns:auto auto;grid-template-areas:"yv run" "line line";justify-content:space-between}}
 /* 狭い幅: 星の札は横長にして選んだ星座を隠さず、年の操作は 3 段にする */
 @media (--max-720){
   .pm-stage{--pm-h:clamp(520px,calc(100svh - 176px),760px)}
@@ -85,7 +91,7 @@
   .pm-star .metrics .m{display:flex;align-items:baseline;gap:5px;padding:0;border:0}
   .pm-star .m dt{float:none;max-width:none;margin:0;padding:0;font-size:12px}
   .pm-star .m dd{font-size:13px}
-  .pm-time{grid-template-areas:"yv yv" "line line" "run run";gap:4px 10px;padding:10px}
+  .pm-time{grid-template-columns:minmax(0,1fr);grid-template-areas:"yv" "line" "run";gap:4px 10px;padding:10px}
   .pm-yv{justify-content:space-between}
   .pm-yv small.hw{text-align:right}
   .pm-run{justify-content:space-between;margin-top:6px}
@@ -94,3 +100,10 @@
   .pm-spd{gap:5px;font-size:12px}
   .pm-spd .seg button{padding:0 7px}
 }
+@media (--max-420){
+  .pm-run{gap:8px}
+  .pm-spd .seg button{padding:0 4px;font-size:11.5px}
+  .pm-run .tg{padding:0 8px}
+  .pm-jumps .chip,.pm-jumps .chip[aria-pressed="true"]{padding:0 3px;font-size:11.5px;letter-spacing:-.02em}
+}
+@media (max-width:359px){.pm-jumps .chip,.pm-jumps .chip[aria-pressed="true"]{padding:0 1px;font-size:10.5px}}

@@ -82,7 +82,7 @@ const SPEEDS = [
         <div class="pm-tr pm-dark">
           <button type="button" class="tg" id="pm-optb" aria-expanded="false" aria-controls="pm-opt">表示<svg class="pm-dn" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1L5 5L9 1"/></svg></button>
           <div class="pm-opt" id="pm-opt" role="group" aria-label="図に出すもの" hidden>
-            {OPTS.map(([k, n, on, mk]) => <button type="button" class="tg" id={`pm-o-${k}`} data-opt={k} aria-pressed={on ? 'true' : 'false'}><span class="led" aria-hidden="true"></span>{n}<svg class="pm-mk" viewBox="0 0 28 15" aria-hidden="true" set:html={mk} /></button>)}
+            {OPTS.map(([k, n, on, mk]) => <div class="pm-oi"><LedToggle id={`pm-o-${k}`} label={n} on={on} data-opt={k} /><svg class="pm-mk" viewBox="0 0 28 15" aria-hidden="true" set:html={mk} /></div>)}
           </div>
         </div>
         <div class="pm-bot pm-dark">
