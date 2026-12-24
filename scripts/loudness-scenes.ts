@@ -26,7 +26,7 @@ export const SCENES: Record<string, Scene> = {};
 const put = (pages: string[], s: Scene) => {
   for (const p of pages) SCENES[p] = s;
 };
-put(['piano', 'organ', 'guitar', 'violin', 'trumpet', 'fm-synth', 'electric-guitar', 'fm-synthesizer'], {
+put(['piano', 'organ', 'guitar', 'violin', 'trumpet', 'fm-synth', 'electric-guitar', 'fm-synthesizer', 'recorder'], {
   click: ['#tp-pp'],
   dur: 30,
 });

@@ -9,8 +9,8 @@
 /* 駆動系の図: 狭い画面は縦に 3 つ、広い画面は左に展開図、右に側面図とシフトドラムの溝 */
 .tm-tri{display:grid;gap:10px 14px;grid-template-columns:minmax(0,1fr)}
 @media (--min-900){.tm-tri{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"sec side" "sec drum"}.tm-v-sec{grid-area:sec}.tm-v-side{grid-area:side}.tm-v-drum{grid-area:drum}}
+.tm-vs{display:contents}
 .tm-v{position:relative;min-width:0}
-.tm-cap{position:absolute;left:4px;bottom:0;font-size:11.5px;color:var(--ink-3)}
 .tm-cv{display:block;width:100%}
 .tm-h-sec{height:580px}.tm-h-side{height:auto;aspect-ratio:360/266}.tm-h-drum{height:236px}.tm-hg{height:200px}
 @media not all and (--min-900){.tm-h-sec{height:auto;aspect-ratio:246/252}.tm-h-drum{height:236px}}
@@ -20,6 +20,31 @@
 .tm-tri .fs-pop{top:auto;bottom:8px}
 @media (--min-900) and (min-aspect-ratio:1/1){.tm-tri.fs-on{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"sec side" "sec drum"}.tm-tri.fs-on .tm-v-sec{grid-area:sec}.tm-tri.fs-on .tm-v-side{grid-area:side}.tm-tri.fs-on .tm-v-drum{grid-area:drum}}
 @media (--min-900) and (max-aspect-ratio:1/1){.tm-tri.fs-on{grid-template-columns:minmax(0,1fr);grid-template-areas:none}.tm-tri.fs-on .tm-v{grid-area:auto}}
+/*
+ * 横にしたスマートフォンの全画面: 高さが足りず、3 つの図を縦に並べると文字が重なる。左に展開図、右に残りの 2 つを置く。
+ * 右の列は縦にスクロールし、図を文字の重ならない大きさに保つ。操作盤は図に重ねず、右の列の下に置いて 3 段に詰める
+ */
+@media (max-height:520px) and (orientation:landscape){
+.tm-tri.fs-on{gap:8px 10px;grid-template-columns:min(calc((100dvh - 16px)*.96),52%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"sec more" "sec pop"}
+.tm-tri.fs-on .tm-vs:has(.tm-v-sec){display:block;grid-area:sec;min-height:0}
+.tm-tri.fs-on .tm-vs:has(.tm-v-side){display:block;grid-area:more;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.tm-tri.fs-on .tm-v-sec{height:100%}
+.tm-tri.fs-on .fs-btn{top:-6px;right:0}
+.tm-tri.fs-on .tm-v-side{height:calc(100% - 22px)}
+.tm-tri.fs-on .tm-v-drum{height:236px;margin-top:8px}
+.tm-tri .fs-pop{position:relative;inset:auto;grid-area:pop;width:auto;max-height:none;box-shadow:none}
+.tm-tri .fs-pop.shut{justify-self:end}
+.tm-tri .fs-pop-b{padding:5px 8px 7px}
+.tm-tri .fs-pop .drv{padding-block:2px}
+.tm-tri .fs-pop .drv-pads{margin-top:6px}
+.tm-tri .fs-pop .thr{height:36px}
+.tm-tri .fs-pop .thr .thr-t{top:9px}
+.tm-tri .fs-pop .thr .thr-v{top:7px}
+}
+/* 操作盤の見出しは、ボタンの行の右に余る幅があるときだけそこへ置く */
+@media (max-height:520px) and (orientation:landscape) and (min-width:740px){.tm-tri .fs-pop:not(.shut) .fs-pop-h{position:absolute;top:5px;right:4px;z-index:19;width:auto}}
+/* 右の列が狭いと、側面図は横幅でも縮む。文字の重ならない高さを保ち、入らない分はスクロールで見る */
+@media (max-height:520px) and (orientation:landscape) and (max-width:799px){.tm-tri.fs-on .tm-v-side{min-height:224px}}
 .tm-scope{border:1px solid var(--line);border-radius:var(--r);background:var(--screen);padding:4px}
 
 /* 凡例 */

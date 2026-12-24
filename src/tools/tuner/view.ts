@@ -1,10 +1,8 @@
 /**
- * 表示の形（DOM に依存しない）: 直線のメータの目盛り・合格の帯・針の位置、入力の波形、12 音のストロボの帯の縞。
+ * 表示の形（DOM に依存しない）: 直線のメータの目盛り・合格の帯・針の位置、12 音のストロボの帯の縞。
  * メータの位置は、目盛りの左端（−目盛りの端 セント）を 0、右端を 1 とする割合。
  * 目盛りの線は viewBox 1000 × 100 に描き、横だけ伸ばして枠の幅に合わせる（上下に同じ刻みを向かい合わせに描く）
  */
-
-import { findTrig } from '@lib/audio-input/trigger';
 
 const f1 = (v: number) => v.toFixed(1);
 
@@ -38,35 +36,6 @@ export function zoneSpan(tol: number, scale: number): { x0: number; x1: number }
 /** 針の位置。端を少し越えたら止める */
 export const needleX = (cents: number, scale: number): number =>
   meterX(Math.max(-1.04 * scale, Math.min(1.04 * scale, cents)), scale);
-
-/* ---------- 入力の波形 ---------- */
-
-/** 横軸の全体 [s] */
-const OSC_SPAN = 0.01;
-/** トリガを探し、縦の倍率を決める範囲 [s]。横軸の全体に、最も低い音（26 Hz）の 1 周期を足しても余る長さ */
-const OSC_LOOK = 0.08;
-/** 縦の倍率の上限を決める振幅。これより小さい音は拡大せず、無音の雑音を大きく見せない */
-const OSC_FLOOR = 0.01;
-
-/**
- * 入力の波形の線（viewBox 100 × 100）。x の末尾から、0 を上向きに横切る最も新しい点を左端にして描く。
- * 横切る点がなければ末尾をそのまま描く。音の有無を見るための表示なので、縦は振れ幅に合わせて拡大する
- */
-export function oscTrace(x: Float64Array, fs: number): string {
-  const v = x.subarray(-Math.round(OSC_LOOK * fs)),
-    n = Math.round(OSC_SPAN * fs),
-    end = v.length - n - 1;
-  let pk = 0;
-  for (const q of v) pk = Math.max(pk, Math.abs(q));
-  const t = findTrig(v, 0, 'up', 0.3 * pk, 0, end),
-    c = t < 0 ? end : t,
-    k = 42 / Math.max(pk, OSC_FLOOR),
-    i0 = Math.floor(c);
-  let d = '';
-  for (let i = i0; i <= i0 + n + 1; i++)
-    d += `${d ? 'L' : 'M'}${((100 * (i - c)) / n).toFixed(2)} ${(50 - k * v[Math.min(i, v.length - 1)]).toFixed(1)}`;
-  return d;
-}
 
 /* ---------- 12 音のストロボ ---------- */
 

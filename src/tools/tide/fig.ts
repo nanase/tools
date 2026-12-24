@@ -182,18 +182,27 @@ const hm = (ms: number): string => {
   return `${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
 };
 
+/** 一番低い干潮の潮位 [cm]（2026 年からの 19 年で −30.96）と、点の下に書く時刻がグラフの下の端より上に要る高さ [px] */
+const LOWEST = -31,
+  LOW_PX = 16;
+/**
+ * 1 日のグラフの縦の下の端 [cm]。ふだんは −35 で、グラフが低く、一番低い干潮の時刻が横軸の目盛りに重なるときだけ下へ広げる。
+ * ph はグラフの高さ [px]
+ */
+const dayLow = (ph: number): number => Math.min(-35, (LOWEST * ph - LOW_PX * 65) / (ph - LOW_PX));
+
 /** 港の潮位を描き、横軸の左右の端の位置 [px] を返す（押した位置を時刻に直すのに使う） */
 export function drawGraph(c: HTMLCanvasElement, f: GraphFig): { left: number; right: number } | null {
   const s = surface(c);
   if (!s) return null;
   const { g, w, h } = s,
     narrow = w < 480,
-    yr = [-35, 65],
     L = 42,
     Rr = 8,
     T = 24,
     B = f.span === 'day' ? 28 : 56,
-    DAY = 86400000;
+    DAY = 86400000,
+    yr = [f.span === 'day' ? dayLow(h - T - B) : -35, 65];
   const X = (t: number) => L + ((t - f.x0) / (f.x1 - f.x0)) * (w - L - Rr),
     Y = (v: number) => T + ((yr[1] - v) / (yr[1] - yr[0])) * (h - T - B);
   g.fillStyle = COL.inset;
@@ -276,14 +285,19 @@ export function drawGraph(c: HTMLCanvasElement, f: GraphFig): { left: number; ri
     g.beginPath();
     g.arc(x, y, f.span === 'day' ? 4.5 : 3, 0, 7);
     g.fill();
-    if (f.span === 'day')
-      txt(g, hm(p.ms), x, p.hi ? y - 9 : y + 19, {
+    if (f.span === 'day') {
+      /* 0 時と 24 時の近くでは、縦軸の数字に重ならず右の端で切れないように、内側へ寄せる */
+      const s = hm(p.ms);
+      g.font = `700 13px ${COL.mono}`;
+      const hw = g.measureText(s).width / 2;
+      txt(g, s, Math.min(w - hw - 1, Math.max(L + hw - 2, x)), p.hi ? y - 9 : y + 19, {
         al: 'center',
         col: p.hi ? COL.hi : COL.lo,
         mono: true,
         w: 700,
         size: 13,
       });
+    }
   }
   /* 今の印と再生位置 */
   if (f.now >= f.x0 && f.now <= f.x1) {

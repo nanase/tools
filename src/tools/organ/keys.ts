@@ -178,8 +178,8 @@ export class Keys {
     this.svg.setAttribute('viewBox', `0 0 ${this.sc.w} ${this.sc.h}`);
     for (const r of this.ranks) this.drawStatic(r);
     this.rips = [];
+    /* 鍵の位置が変わるので、マウスで指している印は消す。矢印キーで選んだ鍵の印は、drawStatic が新しい位置へ移している */
     this.showMark(this.hover, null);
-    this.showMark(this.cursor, null);
     this.drawScene();
     for (const k of this.down) this.keyEls.get(k)?.classList.add('on');
     this.center();

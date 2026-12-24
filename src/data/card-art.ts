@@ -60,6 +60,7 @@ import * as lap from '@lib/cards/arts/lap';
 import * as ld from '@lib/cards/arts/ld';
 import * as lg from '@lib/cards/arts/lg';
 import * as ln from '@lib/cards/arts/ln';
+import * as lp from '@lib/cards/arts/lp';
 import * as ls from '@lib/cards/arts/ls';
 import * as mb from '@lib/cards/arts/mb';
 import * as mn from '@lib/cards/arts/mn';
@@ -183,7 +184,7 @@ const ARTS = {
   ra,
   sg,
   rb,
-  rd,
+  lp,
   ep,
   rx,
   og,
@@ -255,6 +256,7 @@ const ARTS = {
   ld,
   bx,
   fd,
+  rd,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */
