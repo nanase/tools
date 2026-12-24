@@ -141,7 +141,7 @@ export class Figure {
     const at = look.spot ? '光点' : '選んだ位置';
     this.names(g, p, small, !tv.c.hh && tv.c.level !== null, at);
     const q = Math.max(0, Math.min(RW - 1, Math.floor(b.x * RW)));
-    drawWheel(g, wheel, mode, l.u[q], l.v[q], l.mono, `${at}の色`, sans);
+    drawWheel(g, wheel, mode, l, q, `${at}の色`, sans);
   }
 
   /** 見ている走査線の印 */

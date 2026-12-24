@@ -38,7 +38,9 @@ export interface Line {
   u: Float32Array;
   v: Float32Array;
   rgb: Uint8Array;
-  /** カラーバーストを読めず、白黒にしたか */
+  /** カラーバーストを読めなかったか */
+  lost: boolean;
+  /** 白黒にしたか。読めなかったときと、色の濃さが 0 のとき */
   mono: boolean;
 }
 /** 1 本に使う標本の上限（発振がいちばん遅いとき） */
@@ -54,6 +56,7 @@ export const newLine = (): Line => ({
   u: new Float32Array(RW),
   v: new Float32Array(RW),
   rgb: new Uint8Array(RW * 4),
+  lost: false,
   mono: false,
 });
 
@@ -243,6 +246,8 @@ export class Receiver {
   private lockOn(sync: Uint8Array, N: number, inc: number): void {
     const { e, p: p0 } = this;
     const free = FIELD * (1.06 + this.c.vh / 100);
+    /* これより早い同期信号は受け付けない。周期を長くしても、正しい周期の信号は受け付ける */
+    const early = Math.min(free * 0.78, FIELD * 0.95);
     let err = 0;
     let lp = e[0];
     let { integ, vt, wide } = this;
@@ -254,7 +259,7 @@ export class Receiver {
       integ += (on - integ) / 900;
       vt++;
       const w = integ > 0.42;
-      if ((w && !wide && vt > free * 0.78) || vt >= free) vt = 0;
+      if ((w && !wide && vt > early) || vt >= free) vt = 0;
       if (w) wide = true;
       else if (integ < 0.25) wide = false;
     }
@@ -287,8 +292,10 @@ export class Receiver {
       this.bp += (bs * bs + bc * bc - this.bp) * 0.06;
     }
     const B = Math.hypot(this.bs, this.bc);
-    l.mono = B < KILL_AMP || (B * B) / this.bp < KILL_FIT || c.sat === 0;
-    if (l.mono) {
+    l.lost = B < KILL_AMP || (B * B) / this.bp < KILL_FIT;
+    l.mono = l.lost || c.sat === 0;
+    /* 読めなければ色の回路を切り、細かい波も明るさとして映す。濃さが 0 なら、色を取り除いた明るさだけが残る */
+    if (l.lost) {
       yy.set(e.subarray(0, N));
       uu.fill(0);
       vv.fill(0);

@@ -13,7 +13,7 @@
 .tv-knob{--surface:var(--vf-field);--inset:var(--vf-screen);--line:var(--vf-line);--line-2:var(--vf-line-2);--ink:var(--vf-ink);--ink-2:var(--vf-ink-2);--ink-3:var(--vf-ink-3);--focus:var(--rail-focus);padding:12px 14px 14px;border-top:1px solid var(--vf-line);color:var(--vf-ink)}
 .tv-knob h3{margin:0 0 4px;font-size:13px;font-weight:600;line-height:1.5}
 .tv-knob .prow{--sw:0px}
-@media (--min-720){.tv-knob .ptab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}}
+@media (--min-900){.tv-knob .ptab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}}
 @media (--min-1100){
   .tv-stage{--tv-m:wide;height:626px}
   .tv-top{width:150px}
@@ -22,7 +22,7 @@
   .tv-knob .prow.num{grid-template-columns:0 minmax(0,1fr) 138px 22px 24px;grid-template-areas:"sym name val unit rst" ". sub sub sub sub";column-gap:7px;min-height:42px;padding:3px 0}
 }
 @media (--max-760){
-  .tv-stage{--tv-m:small;height:690px}
+  .tv-stage{--tv-m:small;height:calc(440px + 61.3vw)}
   .tv-top{left:10px;right:10px;top:10px;width:auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}
   .tv-say{margin:0;font-size:12px;line-height:1.5}
 }

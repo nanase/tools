@@ -1,5 +1,5 @@
 /** アナログテレビの操作: もしも・つまみ・速さ・映像 → 受像機 → 図 */
-import { onContextLoss, showGLLost, showGLNotice } from '@lib/gfx/context-loss';
+import { type GLWatch, watchGLLoss } from '@lib/gfx/context-loss';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, setText } from '@lib/ui/dom';
@@ -37,14 +37,13 @@ const ROW = 344;
 const X0 = 0.45;
 const els = { msg: $('#tv-msg'), view: $('#tv-stage'), busy: $('#tv-busy') };
 
-function start(gl: ScreenGL, screen: HTMLCanvasElement): void {
+function start(gl: ScreenGL, loss: GLWatch): void {
   const hit = $('#tv-hit');
   const tv = new Tv();
   const fig = new Figure(els.view, gl, $<HTMLCanvasElement>('#tv-ov'), hit);
   let speed: Speed = 'line';
   let run = !RM.matches;
   let held = false;
-  let lost = false;
   /** 速い 2 つの速さでは光点を出さず、選んだ走査線を見せる */
   const fast = (): boolean => speed === 'live' || speed === 'slow';
   /** 選んだ走査線の中の位置 */
@@ -53,15 +52,25 @@ function start(gl: ScreenGL, screen: HTMLCanvasElement): void {
   let need = true;
   /** 条件を替えた。動いていなければ、数画面ぶん先まで計算して結果を見せる */
   let stale = false;
+  /** 押した所の行と位置。計算は重いので、1 コマに 1 回だけ移る */
+  let want: [number, number] | null = null;
 
   const loop = frameLoop(
     (dt) => {
-      if (lost) return false;
+      if (loss.lost) return false;
       const go = run && !held;
       if (stale) {
         stale = false;
         need = true;
         if (!go || speed !== 'live') settle();
+      }
+      if (want) {
+        const [row, x] = want;
+        want = null;
+        tv.sel = Math.max(VIEW.r0, Math.min(VIEW.r1 - 1, Math.round(row)));
+        at = x;
+        tv.frozen(() => (fast() ? tv.advance(FRAME * 1.02) : tv.seek(tv.sel, x)));
+        need = true;
       }
       if (go) {
         acc += dt * RATE[speed];
@@ -143,15 +152,18 @@ function start(gl: ScreenGL, screen: HTMLCanvasElement): void {
     pics.set(id);
     pics.btn.textContent = PICS.find((p) => p.v === id)?.name ?? '';
     els.busy.hidden = false;
+    let shown = false;
     try {
       await load(id, signal, (p) => {
         if (signal.aborted) return;
+        shown = true;
         tv.show(p);
         els.busy.hidden = true;
         change();
       });
     } catch {
-      if (signal.aborted) return;
+      /* 途中まで読めた動画は、読めたところまでを繰り返す */
+      if (signal.aborted || shown) return;
       toast('映像を読み込めませんでした。代わりに「港」を表示します。');
       void show('port');
     }
@@ -180,10 +192,8 @@ function start(gl: ScreenGL, screen: HTMLCanvasElement): void {
 
   /** 画面の row の行へ移る */
   const go = (row: number, x: number): void => {
-    tv.sel = Math.max(VIEW.r0, Math.min(VIEW.r1 - 1, Math.round(row)));
-    at = x;
-    tv.frozen(() => (fast() ? tv.advance(FRAME * 1.02) : tv.seek(tv.sel, x)));
-    redraw();
+    want = [row, x];
+    loop.start();
   };
   const point = (e: PointerEvent): void => {
     const r = hit.getBoundingClientRect();
@@ -194,6 +204,7 @@ function start(gl: ScreenGL, screen: HTMLCanvasElement): void {
     );
   };
   hit.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
     hit.setPointerCapture(e.pointerId);
     held = true;
     point(e);
@@ -207,18 +218,21 @@ function start(gl: ScreenGL, screen: HTMLCanvasElement): void {
       redraw();
     });
   hit.addEventListener('keydown', (e) => {
-    const d = { ArrowUp: -4, ArrowDown: 4, PageUp: -40, PageDown: 40 }[e.key];
-    if (!d) return;
+    /* 行は上から数えるので、上のキーで番号が小さくなる */
+    const row = want?.[0] ?? (fast() ? tv.sel : tv.beam.row);
+    const to = {
+      ArrowUp: row - 4,
+      ArrowDown: row + 4,
+      PageUp: row - 40,
+      PageDown: row + 40,
+      Home: VIEW.r0,
+      End: VIEW.r1 - 1,
+    }[e.key];
+    if (to === undefined) return;
     e.preventDefault();
-    go((fast() ? tv.sel : tv.beam.row) + d, at);
+    go(to, at);
   });
 
-  onContextLoss(screen, {
-    lost() {
-      lost = true;
-      showGLLost(els, false);
-    },
-  });
   addEventListener('resize', redraw);
   void document.fonts?.ready.then(redraw);
   busy = false;
@@ -234,10 +248,11 @@ function start(gl: ScreenGL, screen: HTMLCanvasElement): void {
 }
 
 const screen = $<HTMLCanvasElement>('#tv-gl');
+const loss = watchGLLoss(screen, els, { kept: () => false, stop: () => {} });
 let gl: ScreenGL | null = null;
 try {
   gl = new ScreenGL(screen);
-} catch {
-  showGLNotice(els, 'このブラウザでは WebGL2 を使えないため、画面を表示できません。');
+} catch (e) {
+  loss.fail(e, 'このブラウザでは WebGL2 を使えないため、画面を表示できません。');
 }
-if (gl) start(gl, screen);
+if (gl) start(gl, loss);

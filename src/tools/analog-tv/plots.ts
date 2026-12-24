@@ -153,17 +153,16 @@ export function drawPlots(g: G, l: Line, x0: number, w: number, rows: Rows, upto
   }
 }
 
+/** 円に添える説明。白黒の走査線では、その理由 */
+function reason(l: Line, short: boolean): string[] {
+  if (!l.mono)
+    return short ? ['向き: 色合い 長さ: 濃さ'] : ['矢印の向き: 色合い', '矢印の長さ: 色の濃さ', '灰色: カラーバースト'];
+  const why = l.lost ? 'カラーバーストを読めず' : '色の濃さが 0 % のため';
+  return short ? [`${why}白黒`] : [why, 'この走査線は白黒'];
+}
+
 /** 光点の色の円。向きが色合い、長さが濃さで、灰色の矢印は基準の波（バースト） */
-export function drawWheel(
-  g: G,
-  r: Rect,
-  mode: Mode,
-  u: number,
-  v: number,
-  mono: boolean,
-  title: string,
-  sans: string,
-): void {
+export function drawWheel(g: G, r: Rect, mode: Mode, l: Line, q: number, title: string, sans: string): void {
   const side = mode === 'wide';
   const mid = mode === 'mid';
   const R = side ? r.h / 2 - 8 : mid ? Math.min(80, r.w / 2 - 12, (r.h - 78) / 2) : 62;
@@ -202,7 +201,8 @@ export function drawWheel(
     g.fill();
   };
   arrow(Math.PI, R * 0.42, SUB, 1.6);
-  if (!mono) arrow(Math.atan2(v, u), Math.max(2, Math.min(1, Math.hypot(u, v) / 0.5) * (R - 14)), INK, 3);
+  const [u, v] = [l.u[q], l.v[q]];
+  if (!l.mono) arrow(Math.atan2(v, u), Math.max(2, Math.min(1, Math.hypot(u, v) / 0.5) * (R - 14)), INK, 3);
   g.fillStyle = INK;
   g.beginPath();
   g.arc(cx, cy, 3, 0, 7);
@@ -212,17 +212,14 @@ export function drawWheel(
   if (mode === 'small') {
     g.textAlign = 'center';
     g.font = `500 11px ${sans}`;
-    g.fillText(mono ? 'カラーバーストを読めず白黒' : '向き: 色合い 長さ: 濃さ', cx, r.y + r.h - 1);
+    g.fillText(reason(l, true)[0], cx, r.y + r.h - 1);
     return;
   }
-  const say = mono
-    ? ['カラーバーストを読めず', 'この走査線は白黒']
-    : ['矢印の向き: 色合い', '矢印の長さ: 色の濃さ', '灰色: カラーバースト'];
   const x = side ? cx + R + 20 : r.x;
   const y = side ? cy - 15 : cy + R + 28;
   g.textAlign = 'left';
   g.font = `500 12px ${sans}`;
-  for (const [i, t] of say.entries()) g.fillText(t, x, y + i * 21);
+  for (const [i, t] of reason(l, false).entries()) g.fillText(t, x, y + i * 21);
   g.fillStyle = INK;
   g.font = `600 13px ${sans}`;
   g.fillText(title, x, side ? cy - 40 : r.y - 10);

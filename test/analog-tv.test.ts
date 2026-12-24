@@ -175,6 +175,29 @@ describe('受像機', () => {
     tv.advance(FIELD * 4);
     expect(Math.abs(peak(tv, VIEW.r0 + 200) - ACT - 377)).toBeLessThan(8);
   });
+  it('垂直の周期が長い側では、行の端の値まで同期が合う', () => {
+    const { max } = ALL.find((d) => d.k === 'vh') as (typeof ALL)[number];
+    const drift = (vh: number): number => {
+      const { tv } = watch(stillPicture(bar()));
+      tv.set({ vh });
+      tv.advance(FIELD * 4);
+      const { row } = tv.beam;
+      tv.advance(FIELD * 4);
+      return Math.abs(tv.beam.row - row);
+    };
+    expect(drift(max)).toBeLessThanOrEqual(1);
+    expect(drift(-9)).toBeGreaterThan(20);
+  });
+  it('白黒の理由を、カラーバーストを読めないときと色の濃さが 0 のときで分ける', () => {
+    const { tv } = watch(stillPicture(solid(PW, PH, [200, 60, 50])));
+    tv.set({ sat: 0 });
+    tv.advance(FIELD * 2);
+    const l = tv.held as Line;
+    expect([l.mono, l.lost]).toEqual([true, false]);
+    /* 濃さが 0 なら、色の細かい波は明るさに残らない */
+    expect(spread(l)).toBeLessThan(0.01);
+    expect(watch(stillPicture(bar()), 'none').line.lost).toBe(true);
+  });
   it('フレームを飛ばしても色が変わらない', () => {
     const rgb = [200, 60, 50];
     const { tv } = watch(stillPicture(solid(PW, PH, rgb)));
