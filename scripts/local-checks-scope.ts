@@ -23,6 +23,7 @@
  * - 範囲は、main から分かれた点とブランチの先とで、ハッシュの違うページと単位（本文・メニュー）
  *   - 文書だけの変更・どのページからもたどれない .md の変更ではハッシュが変わらない
  *   - main を取り込んでも、範囲のページに効くファイルが変わらなければハッシュは変わらない
+ *   - メニューだけが違うページは、代表のページ（menuPages）だけを範囲に入れる
  * - @media の幅の境目（min-width・max-width）を足し引きしたファイルがあれば、それを読むページに境目の前後の幅を足す
  *
  * git の木を読む関数（Tree）は外から渡す。ここはファイルも git も触らない
@@ -700,6 +701,35 @@ export function pageHashes(tree: Tree, groups: Groups = groupsOf(tree)): Map<str
   return out;
 }
 
+/**
+ * 崩れの検査に時間のかかるページ。メニューだけを調べるときも、ページを開いて計算が落ち着くまで待つので、代表に選ばない。
+ * 速さのためだけの一覧で、抜けていても古くても、範囲の正しさは変わらない
+ */
+const SLOW_PAGES = new Set(['biquad', 'doppler', 'engine', 'halo', 'jjy', 'lens', 'pid', 'raytracing', 'reverb']);
+
+/**
+ * メニューだけが変わったときに調べるページ。カテゴリごとに 1 ページと、一覧にないページ（トップ）。
+ *
+ * メニューの中身は、開いたときに選ぶカテゴリと現在地の印のほかは、どのページでも同じになる。ページの CSS は
+ * main の外に効かない（scripts/postcss-tool-scope.ts）。カテゴリごとに 1 ページ開けば、どのカテゴリの並びも 1 度は調べる。
+ * 名前が変わったツールのページは本文のハッシュも変わるので、現在地の印の付いた名前はそのページで調べる。
+ *
+ * old は基点にもあるページ。新しいページは既定の幅だけで調べるので、境目の前後の幅も調べられるよう、前からあるページを先に選ぶ。
+ *
+ * 一覧が読めないか、メニューで一覧を知らないファイルが読むなら null（全ページ）
+ */
+export function menuPages(g: Groups, old: ReadonlySet<string> = new Set(g.pages)): Set<string> | null {
+  if (!g.tools || !g.menuToolsOk) return null;
+  const listed = new Set(g.tools.items.map((t) => t.id));
+  const out = new Set(g.pages.filter((p) => !listed.has(p)));
+  for (const c of new Set(g.tools.items.map((t) => t.c))) {
+    const ps = g.tools.items.filter((t) => t.c === c && g.pages.includes(t.id)).map((t) => t.id);
+    const p = ps.find((x) => old.has(x) && !SLOW_PAGES.has(x)) ?? ps.find((x) => old.has(x)) ?? ps[0];
+    if (p !== undefined) out.add(p);
+  }
+  return out;
+}
+
 /* ---------- 幅の境目 ---------- */
 /** 幅の境目の表（BREAKPOINTS_FILE）の名前 → 条件 */
 export function breakpointTable(text: string): Map<string, string> {
@@ -860,6 +890,7 @@ export function scopeOf(base: Tree, head: Tree, opts: ScopeOpts = {}): Map<strin
   const gHead = groupsOf(head, opts);
   const hBase = pageHashes(base, gBase);
   const hHead = pageHashes(head, gHead);
+  const menuReps = menuPages(gHead, new Set(gBase.pages));
   const tBase = base.oid(BREAKPOINTS_FILE) ? breakpointTable(base.read(BREAKPOINTS_FILE)) : new Map();
   const tHead = head.oid(BREAKPOINTS_FILE) ? breakpointTable(head.read(BREAKPOINTS_FILE)) : new Map();
   /** 中身の変わった文字のファイル → 足す幅 */
@@ -891,6 +922,8 @@ export function scopeOf(base: Tree, head: Tree, opts: ScopeOpts = {}): Map<strin
     const units: Partial<Record<Unit, string>> = {};
     for (const u of Object.keys(UNITS) as Unit[]) if (was?.[u] !== hash[u]) units[u] = hash[u];
     if (!Object.keys(units).length) continue;
+    // メニューだけの変更は、代表のページで調べる
+    if (units.normal === undefined && menuReps && !menuReps.has(p)) continue;
     let why: Need['why'] = null;
     const extra: string[] = [];
     // 新しいページは既定の幅だけで調べる。読むファイルの境目をすべて足すと、幅が数十になるため
