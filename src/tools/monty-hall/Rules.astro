@@ -1,0 +1,12 @@
+---
+/** 条件の行。動作は lab.ts。元の問題のほかの例の前に出す見出しは style.css の #p-pre .chips::before */
+import ChoiceRow from '@components/ChoiceRow.astro';
+import ParamRow from '@components/ParamRow.astro';
+import { PARAMS, PRESETS } from './params';
+---
+<div class="ptab mh-set">
+  <ChoiceRow k="pre" name="司会者のふるまいと扉の数" layout="chips" choices={PRESETS.map((p) => [p.id, p.name] as const)} value={PRESETS[0].id} />
+  <p class="mh-tip" id="mh-tip">{PRESETS[0].tip}</p>
+  {PARAMS.map((d) => <ParamRow d={d} />)}
+  <ChoiceRow k="lose" name="司会者が当たりを開けた回" sub="司会者が当たりの扉を開けると、勝負はそこで終わります" choices={[['0', '数えない'], ['1', '負けにする']]} value="0" long />
+</div>

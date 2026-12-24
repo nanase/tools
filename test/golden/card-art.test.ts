@@ -90,6 +90,7 @@ const HASH: Record<string, string> = {
   cv: '7983853dea698c83',
   tm: 'cd3c04458f1efd59',
   mb: '1fac818beae4176f',
+  mh: '2434989688e3441b',
   bf: '27bdbfb70b66bb32',
   rv: '835a9b85c7bfe853',
   th: 'c618319d469f4d1e',

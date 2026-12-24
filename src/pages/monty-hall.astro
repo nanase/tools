@@ -1,0 +1,91 @@
+---
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/monty-hall/style.css';
+import { STEPS } from '../tools/monty-hall/how';
+import { AXES } from '../tools/monty-hall/params';
+import Rates from '../tools/monty-hall/Rates.astro';
+import Rules from '../tools/monty-hall/Rules.astro';
+import StageArt from '../tools/monty-hall/StageArt.astro';
+import Theory from '../tools/monty-hall/Theory.astro';
+
+const axis = (on: string) => Object.entries(AXES).map(([k, [name]]) => ({ k, name, on: k === on }));
+---
+<ToolLayout id="monty-hall" note="1 回の勝負ごとに、変えた場合と変えなかった場合の両方を数えます。">
+  <Fragment slot="desc">司会者がはずれの扉を開けたあと、選んだ扉を変えると得になるかを確かめます。実際の番組では、司会者が交換を提案しない回もありました。</Fragment>
+
+  <StageArt />
+  <div class="tgrid mh-page">
+    <Panel hid="hd-fig" title="舞台" class="mh-a-stage" fixed>
+      <Seg slot="aux" id="mh-pace" label="自動の速さ" choices={[['slow', 'ゆっくり'], ['fast', '速い'], ['max', '最速']]} value="fast" />
+      <LedToggle slot="aux" id="mh-auto" label="自動" title="扉を無作為に選び、勝負をくり返す" />
+      <div class="mh-stage">
+        <div class="mh-host">
+          <svg aria-hidden="true"><use href="#mh-host" /></svg>
+          <div class="mh-say">
+            <p id="mh-says" aria-live="polite"></p>
+            <div class="mh-act">
+              <button type="button" class="tg mh-swap" id="mh-do-swap" hidden>変える</button>
+              <button type="button" class="tg mh-stay" id="mh-do-stay" hidden>変えない</button>
+              <button type="button" class="tg" id="mh-next" hidden>次の勝負</button>
+            </div>
+          </div>
+        </div>
+        <div class="mh-board">
+          <strong id="mh-host-name" class="mh-std">元の問題と同じ司会者</strong>
+          <span class="mh-swap">変える<b id="mh-board-swap">—</b></span>
+          <span class="mh-stay">変えない<b id="mh-board-stay">—</b></span>
+          <span class="mh-times"><em id="mh-board-n">0</em>回</span>
+        </div>
+        <div class="mh-doors" id="mh-doors"></div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-set" title="条件" class="mh-a-set"><Rules /></Panel>
+
+    <Panel hid="hd-map" title="条件の地図" class="mh-a-map">
+      <Seg slot="aux" id="mh-mode" label="色の決め方" choices={[['trial', '乱数で試す'], ['exact', '理論値']]} value="trial" />
+      <div class="mh-wide">
+        <div class="mh-axes">
+          <label for="mh-x">横軸</label><div class="selbox"><select id="mh-x" autocomplete="off">{axis('a').map((q) => <option value={q.k} selected={q.on}>{q.name}</option>)}</select></div>
+          <label for="mh-y">縦軸</label><div class="selbox"><select id="mh-y" autocomplete="off">{axis('b').map((q) => <option value={q.k} selected={q.on}>{q.name}</option>)}</select></div>
+        </div>
+        <div class="mh-two">
+          <div>
+            <div class="mh-map" id="mh-map" tabindex="0" role="group" aria-label="条件の地図" aria-describedby="mh-map-keys"><canvas aria-hidden="true"></canvas></div>
+            <p class="sr" id="mh-map-keys">矢印キーで点を動かす</p>
+            <div class="mh-key"><span>変えないほうが有利<i class="mh-k-ramp"></i>変えるほうが有利</span><span><i class="mh-k-now"></i>今の条件</span><span><i class="mh-k-even"></i>どちらも同じ</span><span><i class="mh-k-none"></i>勝率の決まらない条件</span></div>
+          </div>
+          <div>
+            <div class="mh-cutbar"><span id="mh-dir-name">点線に沿った勝率</span><Seg id="mh-dir" labelledby="mh-dir-name" choices={[['x', '横'], ['y', '縦']]} value="x" /></div>
+            <div class="mh-cut"><canvas id="mh-cut" role="img" aria-label="地図の点線に沿った勝率のグラフ"></canvas></div>
+            <div class="mh-key"><span class="mh-swap"><i></i>変える</span><span class="mh-stay"><i></i>変えない</span><span><i class="mh-k-big"></i>舞台での勝率</span><span>線は理論値、小さな点は乱数で試した勝率</span></div>
+          </div>
+        </div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-rate" title="この条件での勝率" class="mh-a-rate">
+      <button slot="aux" type="button" class="tg" id="mh-clear">数え直し</button>
+      <Rates />
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ" class="mh-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/monty-hall/client';
+    </script>
+  </Fragment>
+</ToolLayout>

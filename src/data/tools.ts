@@ -961,7 +961,7 @@ const LIST = [
     t: '分岐図',
     d: 'ロジスティック写像が周期倍分岐をくり返してカオスに至る様子を見ます',
     ic: 'bf',
-    r: ['mandelbrot', 'pendulum', 'n-body', 'maxwell-demon'],
+    r: ['mandelbrot', 'pendulum', 'n-body', 'monty-hall'],
     k: 'bifurcation diagram 分岐図 ロジスティック写像 logistic map 正弦写像 sine map テント写像 tent map エノン写像 henon map カオスニューロン chaotic neuron tanh ガウス写像 gauss map mouse map リッカー写像 ricker map 3 次写像 cubic map クモの巣図 蜘蛛の巣図 cobweb 時系列 周期倍分岐 period doubling カオス chaos リアプノフ指数 lyapunov exponent feigenbaum ファイゲンバウム 定数 普遍性 universality 集積点 窓 周期 3 period three li-yorke sharkovskii 超安定 superstable 力学系 dynamical system 非線形 nonlinear may 数学 math',
   },
   {
@@ -979,8 +979,17 @@ const LIST = [
     t: 'ボックス＝ミュラー法',
     d: '円の形を変えて乱数の分布がどう変わるかを確かめます',
     ic: 'bx',
-    r: ['noise', 'kalman', 'bifurcation', 'clustering'],
+    r: ['noise', 'kalman', 'bifurcation', 'monty-hall'],
     k: 'box-muller transform ボックスミュラー法 ボックス・ミュラー法 ボックス ミュラー 乱数 random number 一様乱数 uniform random 正規乱数 確率 probability 確率分布 distribution 確率変数 random variable 確率密度 density 正規分布 normal distribution ガウス分布 gaussian 一様分布 ラプラス分布 laplace 半円分布 semicircle 逆正弦分布 arcsine 三角分布 triangular コーシー分布 cauchy t分布 student 一般化正規分布 generalized normal ベータ分布 beta ガンマ分布 gamma レイリー分布 rayleigh 独立 independent 超楕円 superellipse 円 ひし形 正方形 極座標 polar ヒストグラム histogram モンテカルロ monte carlo シミュレーション simulation webgl',
+  },
+  {
+    id: 'monty-hall',
+    c: '数学',
+    t: 'モンティ・ホール問題',
+    d: '扉を選び直すと当たりやすくなるかを確かめます',
+    ic: 'mh',
+    r: ['box-muller', 'maxwell-demon', 'clustering', 'big-o'],
+    k: "monty hall problem モンティホール問題 モンティ・ホール モンティ ホール monty hall dilemma three doors 3 枚の扉 3つのドア ドア 扉 ヤギ goat 車 car 司会者 host クイズ番組 ゲームショー game show let's make a deal レッツ・メイク・ア・ディール 確率 probability 条件付き確率 conditional probability ベイズの定理 bayes theorem 直感 パラドックス paradox サヴァント vos savant marilyn 乱数 random モンテカルロ monte carlo シミュレーション simulation 勝率 期待値 選び直し switch stay",
   },
   {
     id: 'tuner',

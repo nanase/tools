@@ -62,6 +62,7 @@ import * as lg from '@lib/cards/arts/lg';
 import * as ln from '@lib/cards/arts/ln';
 import * as ls from '@lib/cards/arts/ls';
 import * as mb from '@lib/cards/arts/mb';
+import * as mh from '@lib/cards/arts/mh';
 import * as mn from '@lib/cards/arts/mn';
 import * as mp3 from '@lib/cards/arts/mp3';
 import * as mxd from '@lib/cards/arts/mxd';
@@ -213,6 +214,7 @@ const ARTS = {
   cv,
   tm,
   mb,
+  mh,
   bf,
   rv,
   th,

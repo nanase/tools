@@ -1,0 +1,98 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+import { blk, EQ, frac, fracRow, inl, MI, mi, mn, mo, PL, par, row, symMi } from '@lib/page/mathml';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: '問題文と、実際の番組での交換の提案、司会者本人による実演',
+    src: 'J. Tierney, “Behind Monty Hall’s Doors: Puzzle, Debate and Answer?,” The New York Times, July 21, 1991',
+    url: 'https://academicweb.nd.edu/~rwilliam/stats1/appendices/Monty-NYTimes.pdf',
+  },
+  {
+    for: '元になった 1975 年の投書',
+    src: 'S. Selvin, “A Problem in Probability,” The American Statistician, vol. 29, no. 1, p. 67, 1975',
+    url: 'https://doi.org/10.1080/00031305.1975.10479121',
+  },
+  {
+    for: '当たりが 1 枚のときの、扉 n 枚への拡張',
+    src: 'Wikipedia, “Monty Hall problem”',
+    url: 'https://en.wikipedia.org/wiki/Monty_Hall_problem',
+  },
+  {
+    for: '司会者が当たりを知らずに扉を開ける場合の確率',
+    src: 'J. S. Rosenthal, “Monty Hall, Monty Fall, Monty Crawl,” Math Horizons, pp. 5–7, September 2008',
+    url: 'https://probability.ca/jeff/writing/montyfall.pdf',
+  },
+];
+
+const n = mi('n'),
+  k = mi('k'),
+  m = mi('m'),
+  q = mi('q'),
+  a = mi('a'),
+  b = mi('b'),
+  one = mn(1),
+  R = mi('R'),
+  W = mi('W'),
+  stay = symMi('P', '変えない'),
+  swap = symMi('P', '変える'),
+  sR = symMi('s', 'R'),
+  sW = symMi('s', 'W'),
+  left = row(n, MI, one, MI, m),
+  comb = (x: string, y: string): string => par(`<mfrac linethickness="0"><mrow>${x}</mrow><mrow>${y}</mrow></mfrac>`),
+  safe = (miss: string): string =>
+    row(one, MI, q, PL, q, '<mspace width="0.17em"/>', fracRow(comb(miss, m), comb(row(n, MI, one), m)));
+const F = (v: string): string => inl(v);
+---
+<h3>元の問題</h3>
+<p>3 枚の扉のうち 1 枚の奥に当たりがあります。1 枚を選ぶと、当たりの場所を知っている司会者が残りの 2 枚からはずれの扉を開け、もう 1 枚の扉に変えてもよいと提案します<Cite n={1} />。はずれの扉を必ず開け、交換を必ず提案することが前提です。この問題は 1975 年に統計学の雑誌の投書に載り<Cite n={2} />、1990 年に雑誌のコラムで取り上げられて議論を呼びました<Cite n={1} />。</p>
+<p>最初の扉が当たりの確率は 1/3 です。どの扉を選んでも司会者は必ずはずれを開けられるので、扉が開いても 1/3 のままです。変えて当たるのは最初の扉がはずれのときなので、変えたときの勝率は 2/3 になります。</p>
+
+<h3>扉の数を変える</h3>
+<p>扉が <Fragment set:html={F(n)} /> 枚、当たりが <Fragment set:html={F(k)} /> 枚で、司会者がはずれを <Fragment set:html={F(m)} /> 枚開けるときの勝率は次のとおりです。当たりが 1 枚のときの式<Cite n={3} />を、<Fragment set:html={F(k)} /> 枚に広げました。</p>
+<div class="eqs">
+  <Fragment set:html={blk(row(stay, EQ, frac(k, n)))} />
+  <Fragment set:html={blk(row(swap, EQ, frac(k, n), mo('×'), fracRow(row(n, MI, one), left)))} />
+</div>
+<p>右の分数は 1 より大きいので、司会者が当たりを避けて開け、必ず交換を提案するなら、いつも変えるほうが有利です。100 枚のうち 98 枚を開けると、変えたときの勝率は 99/100 になります。</p>
+
+<h3>司会者のふるまいを変える</h3>
+<p>条件の「無作為に開ける割合」を <Fragment set:html={F(q)} /> とします。「交換の提案」の割合は、最初の扉が当たりのとき <Fragment set:html={F(a)} />、はずれのとき <Fragment set:html={F(b)} /> です。当たりの扉が開かずに選び直せる確率は、最初の扉が当たりの場合の <Fragment set:html={F(R)} /> とはずれの場合の <Fragment set:html={F(W)} /> に分けて求めます。</p>
+<div class="eqs">
+  <Fragment set:html={blk(row(R, EQ, frac(k, n), a, '<mspace width="0.17em"/>', sR))} />
+  <Fragment set:html={blk(row(W, EQ, fracRow(row(n, MI, k), n), b, '<mspace width="0.17em"/>', sW))} />
+  <Fragment set:html={blk(row(sR, EQ, safe(row(n, MI, k))))} />
+  <Fragment set:html={blk(row(sW, EQ, safe(row(n, MI, one, MI, k))))} />
+</div>
+<p><Fragment set:html={F(sR)} /> と <Fragment set:html={F(sW)} /> は、司会者が開けた扉がすべてはずれになる確率です。縦に並べた括弧は組み合わせの数を表します。選び直せた回だけで数えた勝率は次のようになります。</p>
+<div class="eqs">
+  <Fragment set:html={blk(row(stay, EQ, fracRow(R, row(R, PL, W))))} />
+  <Fragment set:html={blk(row(swap, EQ, fracRow(row(R, par(row(k, MI, one)), PL, W, k), row(par(row(R, PL, W)), par(left)))))} />
+</div>
+<p>当たりが 1 枚の 3 枚の扉では、司会者のふるまいによって次のように変わります。</p>
+<ul class="tl">
+  <li>当たりを知らず、いつも交換を提案する司会者<span class="mh-nw">（<Fragment set:html={F(row(q, EQ, a, EQ, b, EQ, one))} />）</span>では <Fragment set:html={F(R)} /> と <Fragment set:html={F(W)} /> が等しくなり、変えても変えなくても 1/2<Cite n={4} /></li>
+  <li>最初が当たりのときだけ提案する司会者<span class="mh-nw">（<Fragment set:html={F(row(b, EQ, mn(0)))} />）</span>では、変えると必ずはずれ</li>
+  <li>最初がはずれのときだけ提案する司会者<span class="mh-nw">（<Fragment set:html={F(row(a, EQ, mn(0)))} />）</span>では、変えると必ず当たり</li>
+</ul>
+<p>「司会者が当たりを開けた回」を「負けにする」にすると、その回の確率を分母に足します。</p>
+
+<h3>実際の番組との違い</h3>
+<p>問題の名前はアメリカのテレビ番組「Let’s Make a Deal」の司会者モンティ・ホールから付きました。1991 年の新聞の記事によると、番組では交換を提案しないこともでき、ふだんは提案しませんでした<Cite n={1} />。同じ記事には、最初に当たりを選んだときだけ交換を提案し、挑戦者を外れさせる実演も載っています。このふるまいは、条件の「意地悪」で試せます。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>当たりの場所、司会者が開ける扉、おまかせで変える先の扉は、どれも同じ確率で選ぶ</li>
+  <li>1 回の勝負で、変えた場合と変えなかった場合の両方を数える。変える先が 2 枚以上あるときは 1 枚だけを数える</li>
+  <li>交換の提案がなかった回は勝率に数えない</li>
+  <li>司会者が開ける扉の数は <Fragment set:html={F(row(n, MI, k, MI, one))} /> 枚まで。最初にはずれを選んだときも、当たりを避けて開けられるようにするため</li>
+  <li>地図は割合を 2% ごとに区切り、1 マスで 1,000 回まで勝負する。マスが 3,000 より多いときは 400 回まで</li>
+  <li>勝率の差が偶然のばらつきより小さいマスは色を薄くする</li>
+  <li>「最速」では、舞台に見せる勝負のほかに、1 コマごとに 400 回をまとめて数える</li>
+</ul>
