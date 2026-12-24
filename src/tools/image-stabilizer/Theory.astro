@@ -1,0 +1,112 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: '手持ちのカメラの角速度',
+    src: 'Xiao, Pincenti, John, Johnson, “Camera motion and mobile imaging,” Proc. SPIE 6502, 650204, 2007',
+    url: 'https://doi.org/10.1117/12.706974',
+  },
+  {
+    for: '揺れの周波数、角速度の積分、コイルと位置センサー',
+    src: 'STMicroelectronics, “Optical image stabilization (OIS),” White paper',
+    url: 'https://www.st.com/resource/en/white_paper/ois_white_paper.pdf',
+  },
+  {
+    for: 'ジャイロセンサーの原理',
+    src: '村田製作所「MEMS技術の基礎知識 ジャイロセンサ」',
+    url: 'https://www.murata.com/ja-jp/products/sensor/library/mems-basic/gyro',
+  },
+  {
+    for: '補正レンズ・コイル・磁石の配置',
+    src: 'Canon, US Patent 6,415,105 B1',
+    url: 'https://patents.google.com/patent/US6415105B1/en',
+  },
+  {
+    for: '光を曲げる方式で補正する角度',
+    src: 'Sony, US Patent 5,822,122 A',
+    url: 'https://patents.google.com/patent/US5822122A/en',
+  },
+  {
+    for: 'センサーの可動範囲',
+    src: 'リコーイメージング「PENTAX K-1 製品仕様」',
+    url: 'https://www.ricoh-imaging.co.jp/japan/products/k-1/spec/',
+  },
+  {
+    for: '部品が目標の位置に着くまでの時間',
+    src: 'Wang, Qiu, Chao, Sensors 17(10), 2333, 2017',
+    url: 'https://doi.org/10.3390/s17102333',
+  },
+  {
+    for: '補正の効果の測り方、撮影距離',
+    src: 'CIPA, DC-X011-2014',
+    url: 'https://corp.dxomark.com/wp-content/uploads/2025/11/CIPA-DC-X011-2014_E.pdf',
+  },
+  {
+    for: '補正が扱う揺れの種類',
+    src: 'キヤノン「手持ち撮影の可能性を広げる手ブレ補正」',
+    url: 'https://global.canon/ja/quality/story/2023-image-stabilizer.html',
+  },
+];
+---
+<h3>傾きと像のずれ</h3>
+<p>遠くにある物の像は、カメラが角度 <math><mi>θ</mi></math> だけ傾くとセンサーの上を次の距離だけ動きます。<math><mi>f</mi></math> は焦点距離です。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>d</mi><mo>=</mo><mi>f</mi><mi>tan</mi><mo>&#x2061;</mo><mi>θ</mi></mrow></math>
+</div>
+<p>200 mm のレンズでは、0.01° の傾きで像が 0.035 mm 動きます。横 36 mm に 6,000 画素が並ぶセンサーなら約 6 画素分です。</p>
+
+<h3>手の揺れ</h3>
+<p>カメラが回る速さ（角速度）を測った研究では、手持ちのデジタルカメラの平均が毎秒 2.18° でした<Cite n={1} />。人によっても 1 枚ごとにも大きく違います。このページの揺れは縦と横を合わせた角速度の平均をこの値に合わせています。</p>
+<p>揺れの周波数はおよそ 20 Hz 以下です<Cite n={2} />。1 Hz 前後のゆっくりした揺れと、8〜11 Hz の細かい震えが重なっています。</p>
+
+<h3>ぶれを抑えられるシャッター速度の目安</h3>
+<p>シャッターが開いている間 <math><mi>T</mi></math> に、カメラが一定の角速度 <math><mi>ω</mi></math> で回ったとすると、ぶれの長さは次の式になります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>b</mi><mo>=</mo><mi>f</mi><mi>tan</mi><mo stretchy="false">(</mo><mi>ω</mi><mi>T</mi><mo stretchy="false">)</mo></mrow></math>
+</div>
+<p>よく知られた「1 ÷ 焦点距離 秒」という目安は、毎秒 1.667° の揺れで、ぶれが約 0.03 mm に収まる条件に当たります<Cite n={1} />。</p>
+
+<h3>角速度から傾きへ</h3>
+<p>ジャイロセンサーの中では小さな部品が振動しています。カメラが回ると振動と直角の向きにコリオリの力が働くため、その向きの振れ方から角速度が分かります<Cite n={3} />。傾きは角速度を時間で積分した値です<Cite n={2} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>θ</mi><mo>=</mo><mo>∫</mo><mi>ω</mi><mspace width="0.2em" /><mi>d</mi><mi>t</mi></mrow></math>
+</div>
+<p>ジャイロセンサーの値には小さな誤差があり、足し続けると傾きがずれていきます。そのため、ごくゆっくりした変化は捨てます。</p>
+
+<h3>部品を動かす</h3>
+<p>補正レンズを支える部品にはコイルが付き、向かい合う位置に磁石があります。横向きと縦向きに 1 組ずつ置くと、どの向きにも動かせます<Cite n={4} />。位置はホール素子で測り、目標との差がなくなるように電流を調整します<Cite n={2} />。</p>
+<p>レンズの向きが <math><mi>θ</mi></math> 変わったとき、センサーシフトで必要な移動距離は像のずれと同じ <math><mrow><mi>f</mi><mi>tan</mi><mo>&#x2061;</mo><mi>θ</mi></mrow></math> です。同じ傾きでも望遠ほど大きく動かすことになります。</p>
+<div class="tt-w"><table class="tt">
+  <thead><tr><th>方式</th><th>可動範囲</th><th>50 mm で補正できる角度</th><th>400 mm で補正できる角度</th></tr></thead>
+  <tbody>
+    <tr><td>レンズシフト</td><td>±1°<Cite n={5} /></td><td>±1°</td><td>±1°</td></tr>
+    <tr><td>センサーシフト</td><td>±1.5 mm<Cite n={6} /></td><td>±1.72°</td><td>±0.21°</td></tr>
+  </tbody>
+</table></div>
+
+<h3>追いつかない揺れ</h3>
+<p>部品は目標の位置に着くまでに時間がかかります。目標に 0.02 秒以内で着く設計の例があり<Cite n={7} />、このページの部品は約 0.013 秒で着きます。揺れが速いほど遅れが目立ち、1 秒に 30 回の振動は消しきれません。</p>
+
+<h3>効果の測り方</h3>
+<p>手ぶれ補正の効果は同じ大きさのぶれに収まるシャッター速度を補正ありとなしで比べ、「段」で表します<Cite n={8} />。1 段はシャッターを 2 倍の時間開けられることを表します。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>揺れは縦と横の傾きだけを扱い、光軸まわりの回転とカメラの平行な移動は省く。実際の製品には、これらも補正するものがある<Cite n={9} /></li>
+  <li>カメラの平行な移動は、焦点距離の 20 倍ほど離れた物を撮るときは影響が小さい<Cite n={8} /></li>
+  <li>「撮り直し」を押すまでは同じ揺れを使うので、条件だけを変えて比べられる</li>
+  <li>「大きな揺れ」と「細かく速い揺れ」の大きさは、可動範囲の限界と部品の遅れが見えるように選んだ値で、測定値ではない</li>
+  <li>センサーの可動範囲には、構図の調整に使える範囲として公表された値を当てはめる</li>
+  <li>ジャイロセンサーの雑音、シャッターの振動、レンズの収差、手前と奥のぼけは省く</li>
+  <li>路面電車は時速 25 km、距離 52 m とし、横へ一定の速さで動かす</li>
+  <li>写真の中で白く飛んだ明かりは、写真の白より明るい光に戻してからぶれを計算する</li>
+  <li>写真の外にはみ出した所は写真を折り返した絵で埋める</li>
+  <li>被写体は Wikimedia Commons にある CC0 とパブリックドメインの写真から切り出す。走る電車の後ろの景色は、まわりの景色を折り返して補う</li>
+</ul>
