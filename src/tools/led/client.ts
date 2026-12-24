@@ -12,6 +12,7 @@ import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { onThemeChange } from '@lib/ui/theme';
+import { Turn } from '@lib/ui/turn';
 import { Carriers } from './carriers';
 import { breaks, type Circuit, DIM, type Point, solve, statusOf } from './circuit';
 import { EnergyFlat } from './energy-flat';
@@ -21,7 +22,6 @@ import { kindOf } from './kinds';
 import { LampFlat } from './lamp-flat';
 import { LampSolid, type LampState } from './lamp-solid';
 import { PARAMS, type PKey } from './params';
-import { Turn } from './turn';
 
 initToolPage();
 
@@ -50,8 +50,9 @@ const stage = $('#ld-stage'),
   busy = $('#ld-busy'),
   lampBox = $('#ld-lamp'),
   energyBox = $('#ld-energy');
-const lampTurn = new Turn(lampBox, { yaw: -0.56, pitch: 0.34 }, { yaw: 1.3, low: 0.06, high: 0.85 }),
-  energyTurn = new Turn(energyBox, { yaw: -0.34, pitch: 0.36 }, { yaw: 0.8, low: 0.12, high: 0.75 });
+const TURN = { prefix: 'ld', perPx: 0.007, perKey: 0.12 };
+const lampTurn = new Turn(lampBox, { yaw: -0.56, pitch: 0.34 }, { yaw: 1.3, low: 0.06, high: 0.85 }, TURN),
+  energyTurn = new Turn(energyBox, { yaw: -0.34, pitch: 0.36 }, { yaw: 0.8, low: 0.12, high: 0.75 }, TURN);
 const layers = (box: HTMLElement): [HTMLCanvasElement, HTMLCanvasElement] => [
   $<HTMLCanvasElement>('.ld-gl', box),
   $<HTMLCanvasElement>('.ld-over', box),

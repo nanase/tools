@@ -5,11 +5,11 @@ import { programReady, startProgram } from '@lib/gfx/gl-program';
 import { clamp } from '@lib/num/clamp';
 import { COLORS, type ColorKey } from '@lib/num/colorcode';
 import { widthQuery } from '@lib/ui/breakpoints';
+import type { Pose } from '@lib/ui/turn';
 import { disc, type G, label, line, open, STAGE } from './draw';
 import { glowColor, isClear, type Kind, linear, resinColor } from './kinds';
 import { FIELD, lightField } from './lamp-field';
 import { FRAG, ROOM, VERT } from './lamp-shader';
-import type { Pose } from './turn';
 
 type V3 = readonly [number, number, number];
 interface Dot {

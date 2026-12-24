@@ -284,6 +284,15 @@ const LIST = [
     k: 'noise generator 雑音 ノイズ white ホワイトノイズ 白色雑音 pink ピンクノイズ 1/f brown ブラウンノイズ red 赤色雑音 blue ブルー violet バイオレット grey gray グレー velvet ベルベット lfsr 線形帰還シフトレジスタ m系列 m-sequence prbs 疑似乱数 原始多項式 ファミコン nes ゲームボーイ gameboy sn76489 スペクトル スペクトログラム spectrogram オーディオ audio',
   },
   {
+    id: 'cd',
+    c: '音響機器',
+    t: 'CD',
+    d: 'レーザーの光でピットを読むプレーヤーのしくみを確かめます',
+    ic: 'cd',
+    r: ['pcm', 'mp3', 'led', 'qr-code'],
+    k: 'cd compact disc コンパクトディスク cd-da 音楽cd audio cd 光ディスク optical disc cdプレーヤー cdプレイヤー cd player 円盤 ディスク disc disk ピット pit ランド land トラック track らせん spiral レーザー laser 半導体レーザー laser diode 赤外線 infrared 780 nm 対物レンズ objective lens 開口数 numerical aperture na ピックアップ pickup 光ピックアップ optical pickup 受光部 フォトダイオード photodiode 非点収差法 astigmatism 円柱レンズ cylindrical lens ビームスプリッタ beam splitter ピント フォーカス focus サーボ servo トラッキング tracking 回折 diffraction 干渉 interference 反射 線速度一定 clv constant linear velocity 回転数一定 cav constant angular velocity 回転数 rpm 線速度 efm 8-14 変調 eight-to-fourteen modulation チャンネルビット channel bit 誤り訂正 error correction circ リードソロモン reed solomon インターリーブ interleave レッドブック red book iec 60908 ecma-130 44.1 khz 16 bit 反り warp プレーヤー シミュレータ simulator webgl',
+  },
+  {
     id: 'rhythm-machine',
     c: '音響機器',
     t: 'リズムマシン',
@@ -551,7 +560,7 @@ const LIST = [
     t: 'PCM',
     d: '標本化と量子化で音がどう変わるかを聴き比べます',
     ic: 'pcm',
-    r: ['sampling-theorem', 'adpcm', 'mp3', 'oversampling'],
+    r: ['sampling-theorem', 'adpcm', 'mp3', 'cd'],
     k: 'pcm pulse code modulation パルス符号変調 lpcm リニア pcm wav wave 標本化 サンプリング sampling 標本化周波数 サンプリング周波数 サンプルレート sample rate sampling rate 量子化 quantization ビット数 ビット深度 bit depth 量子化誤差 量子化雑音 量子化ノイズ quantization noise 符号化 復元 ナイキスト nyquist 標本化定理 sampling theorem 折り返し エイリアシング aliasing アンチエイリアス anti-aliasing ローパス 再構成フィルタ reconstruction filter 0 次ホールド ディザ dither tpdf μ-law u-law a-law g.711 電話 cd 44.1 khz 16 bit ハイレゾ hi-res ビットレート bitrate sn 比 snr 音質 聴き比べ オーディオ audio',
   },
   {
@@ -569,7 +578,7 @@ const LIST = [
     t: 'MP3',
     d: 'ビットレートとローパスで音がどう変わるかを聴き比べます',
     ic: 'mp3',
-    r: ['pcm', 'adpcm', 'spectrum', 'jpeg'],
+    r: ['pcm', 'adpcm', 'spectrum', 'cd'],
     k: 'mp3 mpeg-1 audio layer iii layer 3 圧縮 非可逆 lossy compression ビットレート bitrate kbps cbr ローパス lowpass low-pass 音質 聴き比べ スペクトログラム spectrogram マスキング masking 閾値 心理音響 psychoacoustics nmr mdct フィルタバンク 量子化 quantization ハフマン huffman フレーム frame グラニュール granule ビットリザーバ bit reservoir プリエコー pre-echo ジョイントステレオ joint stereo m/s lame エンコーダ encoder オーディオ audio',
   },
   {

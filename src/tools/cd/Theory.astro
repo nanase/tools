@@ -1,0 +1,84 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: 'ディスクの寸法、光の条件、線速度、変調、誤り訂正',
+    src: 'Ecma International, ECMA-130 “Data Interchange on Read-only 120 mm Optical Data Disks (CD-ROM),” 2nd edition, 1996',
+    url: 'https://ecma-international.org/publications-and-standards/standards/ecma-130/',
+  },
+  {
+    for: 'ピットの高さ',
+    src: 'US Patent 5,995,481, “Light-readable recording disc utilizing half-wavelength pits or bumps and system for reading such discs”',
+    url: 'https://patents.google.com/patent/US5995481A/en',
+  },
+  {
+    for: 'ピットの幅、回転数の範囲、再生時間',
+    src: 'Wikipedia, “Compact disc”',
+    url: 'https://en.wikipedia.org/wiki/Compact_disc',
+  },
+  {
+    for: '円柱レンズと 4 つに分かれた受光部によるピント合わせ',
+    src: 'US Patent 5,535,058, “Focus error detecting element and optical head using the same,” 1996',
+    url: 'https://patents.google.com/patent/US5535058A/en',
+  },
+];
+---
+<h3>ピットの高さ</h3>
+<p>ピットに当たって戻る光は、周りに当たって戻る光より、高さ <math><mi>h</mi></math> の往復分だけ短い道を通ります。屈折率 <math><mi>n</mi></math> の樹脂の中では光の波長 <math><mi>λ</mi></math> が <math><mrow><mi>λ</mi><mo>/</mo><mi>n</mi></mrow></math> に縮むので、2 つの光の位相の差 <math><mi>φ</mi></math> は次の式になります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>φ</mi><mo>=</mo><mfrac><mrow><mn>4</mn><mi>π</mi><mi>n</mi><mi>h</mi></mrow><mi>λ</mi></mfrac></mrow></math>
+</div>
+<p><math><mi>φ</mi></math> が <math><mi>π</mi></math>（半波長）になると、山と谷が重なって打ち消し合います。波長 780 nm、屈折率 1.55<Cite n={1} /> では、高さが 126 nm のときです。実際の CD は約 120 nm とされています<Cite n={2} />。</p>
+
+<h3>光の点の大きさ</h3>
+<p>レンズで光を 1 点に集めても、波としての性質により、ある大きさより小さくなりません。明るさが初めて 0 になる輪の直径 <math><mi>d</mi></math> は、開口数 <math><mi>NA</mi></math> で決まります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>d</mi><mo>=</mo><mfrac><mrow><mn>1.22</mn><mi>λ</mi></mrow><mi>NA</mi></mfrac></mrow></math>
+</div>
+<p>波長 780 nm、開口数 0.45<Cite n={1} /> なら約 2.1 µm です。ピットの幅の約 0.5 µm<Cite n={3} /> より大きいので、光はピットと周りの両方に当たります。</p>
+
+<h3>回転数と再生時間</h3>
+<p>中心から <math><mi>r</mi></math> の所を線速度 <math><mi>v</mi></math> で読むには、1 分に次の回数だけ回します。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>N</mi><mo>=</mo><mfrac><mrow><mn>60</mn><mi>v</mi></mrow><mrow><mn>2</mn><mi>π</mi><mi>r</mi></mrow></mfrac></mrow></math>
+</div>
+<p>らせんの長さにトラックの間隔 <math><mi>p</mi></math> を掛けると、記録した面積になります。内側の半径を <math><msub><mi>r</mi><mn>0</mn></msub></math> とすると、<math><mi>r</mi></math> の所まで読む時間 <math><mi>t</mi></math> は次の式になります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><mi>π</mi><mo stretchy="false">(</mo><msup><mi>r</mi><mn>2</mn></msup><mo>−</mo><msubsup><mi>r</mi><mn>0</mn><mn>2</mn></msubsup><mo stretchy="false">)</mo></mrow><mrow><mi>v</mi><mi>p</mi></mrow></mfrac></mrow></math>
+</div>
+<p>線速度 1.2 m/s、間隔 1.6 µm<Cite n={1} /> で半径 25 mm から 58 mm まで読むと、約 75 分です。</p>
+
+<h3>音からピットまで</h3>
+<p>音は 1 秒に 44100 回、左右それぞれ 16 ビットの値で表します。左右 6 個ずつの値（24 バイト）を 1 フレームとし、次の順に加工します<Cite n={1} />。</p>
+<ul class="tl">
+  <li>誤り訂正に使う 8 バイトを加え、順番を入れ替えて 32 バイトにする。続けて読めない所があっても、直せる数を超えにくい</li>
+  <li>曲の番号などを入れる 1 バイトを足し、どのバイトも 14 ビットに置き換える。1 と 1 の間に 0 が 2〜10 個入る並びだけを使うので、ピットの長さは 3〜11 ビットになる</li>
+  <li>14 ビットの間に 3 ビットのつなぎを入れる。ピットと平らな所の量がそろうように選ぶ</li>
+  <li>初めに 24 ビットの印とつなぎを付けると、1 フレームは 588 ビットになる</li>
+</ul>
+<p>1 秒に 7350 フレームを読むので、ディスクの上では 1 秒に約 432 万ビットが光の下を通ります。1 ビットの長さは約 0.28 µm です。</p>
+
+<h3>ピント合わせ</h3>
+<p>円柱レンズは、向きによって違う位置に光を集めます。受光部の分け目に対して 45° 傾けて置くので、ピントが合うと光は丸く、ずれると斜めに細長くなります。4 つに分かれた受光部の向かい合う 2 つずつを足し、差を取ると、ずれの向きが分かります<Cite n={4} />。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>戻る光の強さは、ピットで位相のずれた光をレンズに入る向きごとに足して求める。偏光は扱わない。両隣のトラックに当たる光も含める</li>
+  <li>記録するデータは、音の値から規格の手順で作った 3 フレーム分をくり返す。スピーカーから出る音とは別のもの</li>
+  <li>選んだ音源は、再生位置を動かしても続きから鳴らす</li>
+  <li>「正しく読めた割合」は誤り訂正の前の値で、14 ビットのまとまりのうち、記録どおりに読めたものの割合。1 回転の間でならす</li>
+  <li>「正しく読めた割合」が 97 % を下回ると、誤り訂正でも戻せないとみなして音を止める。誤りがばらばらに起きるとした計算では、この辺りから直せない所が急に増える</li>
+  <li>音は、読み取った速さのまま鳴らす。実際のプレーヤーは時計に合わせて一定の速さで音を出す</li>
+  <li>レーザーの光は目に見えない赤外線だが、図では赤で示す</li>
+  <li>ピント合わせが自動でも、反りがあれば最大 0.8 µm のずれが残るとする。規格では、速い揺れは 1 µm までと決まっている<Cite n={1} /></li>
+  <li>「回転数一定」は、曲の始まりで線速度が 1.2 m/s になる 458 回/分で回す</li>
+  <li>反りは、ディスクが 1 回転に 1 回、傾いて揺れる形とする</li>
+  <li>「光の通り道」の部品の並びは一般的な例。反りによる動きは大きく見せている</li>
+</ul>
