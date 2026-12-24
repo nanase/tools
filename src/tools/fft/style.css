@@ -1,11 +1,12 @@
 /* FFT のページだけのスタイル（共通は src/styles/site.css） */
 
-/* 枠の並び（案 A3）。スマホはバタフライ図 → 入力 → 計算結果 → 式。
-   PC は上にバタフライ図（全幅）、下の左に入力、右に計算結果、その下に式（全幅） */
-.a-fig{order:1}.a-in{order:2}.a-out{order:3}.a-thy{order:4}
+/* 枠の並び。スマホはバタフライ図 → 入力 → 拡大 → 式。
+   PC は左にバタフライ図（右の列を送っても画面に残る）、右の列に入力と拡大、その下に式（全幅） */
+.a-fig{order:1}.a-in{order:2}.ff-zoom{order:3}.a-thy{order:4}
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"fig fig" "in out" "thy thy"}
-  .a-in{grid-area:in}.a-out{grid-area:out}
+  .tgrid{grid-template-columns:minmax(0,1fr) 384px;grid-template-areas:"c1 c2" "thy thy"}
+  .col .a-fig{grid-area:auto}
+  .tgrid>.c1{position:sticky;top:calc(var(--rail-h) + 12px)}
 }
 
 /* 見出しの帯の右端: 間引きと点の数。スマホでは帯の中で次の段へ折り返す */
@@ -22,10 +23,7 @@
 .sw.ff-sw-g{background:var(--ink-3)}
 .sw.ff-sw-f{background:var(--focus)}
 
-/* バタフライ図と拡大 */
-.ff-figw{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
-/* PC では横に並べる。拡大はバタフライ図（点の数で高さが変わる）の高さに引き伸ばさない */
-@media (--pc){.ff-figw{grid-template-columns:minmax(0,1fr) 300px}.ff-zp{align-self:start}}
+/* バタフライ図 */
 .ff-bf{border:1px solid var(--line);border-radius:var(--r);background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0 / .19);overflow-x:auto;overscroll-behavior-x:contain}
 .ff-bf svg{display:block;width:100%;height:auto;touch-action:manipulation}
 /* 押したりドラッグしたりする図の文字は選ばない */
@@ -55,9 +53,9 @@
 .ff-dot{fill:var(--ink)}
 .ff-dot.b{fill:var(--ch2)}
 
-.ff-zh{display:flex;justify-content:space-between;gap:8px;margin:0 0 5px;font-size:13.5px;font-weight:700;color:var(--ink-2)}
-.ff-zh span{font-weight:500;color:var(--ink-2);font-family:var(--mono)}
-.ff-zp .sbar{margin:6px 0 0}
+/* 拡大。列の幅いっぱいにすると図より高くなるので、幅を抑える */
+.ff-zoom .scope svg{max-width:300px;margin-inline:auto}
+.ff-zoom .sbar{margin:6px 0 0}
 #ff-zp text{font:14px var(--mono)}
 #ff-zp .ax{stroke:var(--grid-2);stroke-width:1}
 #ff-zp text.zh{font:700 16px var(--sans);fill:var(--ink)}
@@ -91,9 +89,31 @@
 .ff-fx i{font-family:var(--math)}
 @media (--max-560){.fx-r{grid-template-columns:4.2em minmax(0,1fr)}.fx-r .n,.fx-r .n.w{grid-column:2}}
 
-.a-fig .tp{margin-top:12px}
+/* 再生と速さ。速さは 1 行に詰め、項目名・区切りボタン・↺ を横に並べる */
+.ff-play{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;margin-top:10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ff-play .tp{margin:0;padding:8px 0;border:0}
+.ff-play .ff-spd{grid-template-columns:auto auto 24px;grid-template-areas:"name val rst";gap:0 6px;min-height:0;padding:0;border:0}
+.ff-spd .c-sym{display:none}
+@media (--not-pc){
+  .ff-play{grid-template-columns:minmax(0,1fr)}
+  .ff-play .ff-spd{justify-content:end;padding-bottom:8px}
+}
 .tp-tk path.mj{stroke:var(--ink-2);opacity:1;stroke-width:1.4}
 #p-sp .seg button{font-family:var(--mono)}
+
+/* 演算の数（図の下の 1 行。二分ヒープ・ディクショナリと同じ形） */
+.ff-res{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 2px 0;padding-top:10px;border-top:1px solid var(--line)}
+.ff-res>div{display:flex;align-items:baseline;gap:7px}
+.ff-res dt{font-size:12.5px;color:var(--ink-2);white-space:nowrap}
+.ff-res dd{min-width:1.3em;margin:0;font:700 15px/1.3 var(--mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.ff-res .u{margin-left:.2em;font-size:.7em;color:var(--ink-2)}
+.ff-res .ff-main{margin-right:auto}
+.ff-res .ff-main dd{min-width:2em;font-size:24px;line-height:1.1}
+@media (--not-pc){
+  .ff-res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 20px}
+  .ff-res>div{justify-content:space-between}
+  .ff-res .ff-main{grid-column:1/-1;margin:0}
+}
 
 /* 入力 */
 .ff-sig{margin:0 0 10px}
@@ -108,5 +128,5 @@
 #ff-in .dim{opacity:.3}
 #ff-in .dim line{stroke-width:1.6}
 /* 凡例を兼ねた切り替え: ドラッグで変える方 */
-.ff-insb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0}
+.ff-insb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0;font-size:12.5px;color:var(--ink-2)}
 #ff-part button{display:inline-flex;align-items:center;gap:6px;font-family:var(--sans)}

@@ -95,7 +95,7 @@ interface Geo {
 function geo(N: number, m: number, W0: number): Geo {
   const narrow = W0 < 620,
     W = narrow && N > 8 ? Math.max(W0, 460) : W0,
-    rh = N > 8 ? (narrow ? 26 : 30) : N > 4 ? 42 : 56,
+    rh = N > 8 ? (narrow ? 26 : 30) : N > 4 ? (narrow ? 38 : 42) : 56,
     rad = N > 8 ? (narrow ? 8 : 10) : narrow ? 10 : 13,
     L = narrow ? 40 : 92,
     R = narrow ? 56 : 132,
@@ -153,7 +153,9 @@ export function buildBf(svg: SVGSVGElement, R: Run, W0: number): BfFig {
       if ((lo / size) % 2 === 0)
         h += `<rect class="ff-band" x="${g.x(c) - g.rad - 5}" y="${g.y(lo) - g.rh / 2 + 2}" width="${2 * g.rad + 10}" height="${g.rh * size - 4}" rx="5"/>`;
     }
-    const [a, b] = colHead(R, c);
+    const [a, b0] = colHead(R, c),
+      /* 列の間が狭いと隣の見出しに付くので、空白を詰める */
+      b = g.x(1) - g.x(0) < 100 ? b0.replaceAll(' ', '') : b0;
     h += `<text class="hd" x="${g.x(c)}" y="17" text-anchor="middle">${a}</text><text class="hs" x="${g.x(c)}" y="32" text-anchor="middle">${b}</text>`;
   }
   h += `<text class="hd" x="${g.W - 8}" y="17" text-anchor="end">出力</text>`;

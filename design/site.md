@@ -212,7 +212,7 @@
 
 | `data-l` | PC の区画（`grid-template-areas`） | 使うページ |
 | --- | --- | --- |
-| `cols` | `"c1 c2" "thy thy"` | jjy-decoder・noise・oscilloscope・pendulum・spectrum・svg-theme-checker |
+| `cols` | `"c1 c2" "thy thy"` | jjy-decoder・noise・oscilloscope・pendulum・svg-theme-checker |
 | `cols-src` | `"c1 c2" "thy thy" "src src"` | fm-synth |
 | `fig-cols` | `"fig fig" "c1 c2" "thy thy"` | bifurcation・kalman・temperament・thunder・tuner |
 | `fig-cols-src` | `"fig fig" "c1 c2" "thy thy" "src src"` | trumpet・violin |
