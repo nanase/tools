@@ -213,6 +213,15 @@ const LIST = [
     k: 'ping traceroute tracert ピン ピング トレースルート トレースルータ ネットワーク network インターネット internet パケット packet icmp ip udp tcp/ip ttl time to live 生存時間 ホップ hop ルータ router 経路 route ルーティング routing 往復時間 往復遅延 rtt round trip time 遅延 レイテンシ latency 応答時間 エコー要求 echo request エコー応答 echo reply 時間超過 time exceeded ポート到達不能 port unreachable 到達不能 タイムアウト request timeout パケットロス packet loss 損失 海底ケーブル submarine cable 光ファイバー 疎通確認 ルーティングループ routing loop 端末 ターミナル terminal コマンド command サーバ server mtr',
   },
   {
+    id: 'tcp',
+    c: 'ネットワーク',
+    t: 'TCP',
+    d: '送り手が回線の混み具合に合わせて送る量を変える様子を追います',
+    ic: 'tc',
+    r: ['network-topology', 'ping-traceroute', 'list-queue-stack', 'signal-intersection'],
+    k: 'tcp transmission control protocol tcp/ip 伝送制御プロトコル ネットワーク network インターネット internet 通信 プロトコル protocol 輻輳 輻輳制御 congestion control 混雑 渋滞 輻輳ウィンドウ congestion window cwnd ウィンドウ window スロースタート slow start 輻輳回避 congestion avoidance aimd reno リノ newreno cubic キュービック bbr パケット packet パケットロス packet loss 損失 消失 再送 送り直し retransmission 高速再送 fast retransmit 重複 ack 確認応答 acknowledgment タイムアウト timeout rto 待ち行列 キュー queue バッファ buffer バッファブロート bufferbloat ルータ router 帯域 帯域幅 bandwidth 帯域幅遅延積 bdp ボトルネック bottleneck 回線 速度 スループット throughput 使用率 往復時間 rtt round trip time 遅延 latency 公平性 fairness',
+  },
+  {
     id: 'dns',
     c: 'ネットワーク',
     t: 'DNS',
@@ -344,8 +353,17 @@ const LIST = [
     t: 'ドップラー効果',
     d: 'すれ違う救急車やエンジンの音の変化を計算して鳴らします',
     ic: 'dp',
-    r: ['engine', 'vvvf', 'spatial-audio', 'reverb'],
+    r: ['engine', 'vvvf', 'spatial-audio', 'music-siren'],
     k: 'doppler effect ドップラー 救急車 サイレン siren 電車 警笛 horn エンジン engine すれ違い 音速 マッハ mach 衝撃波 マッハコーン マッハ円錐 mach cone ソニックブーム sonic boom 波面 空気の吸収 air absorption iso 9613 地面の反射 ground reflection 遅延線 delay line オーディオ audio',
+  },
+  {
+    id: 'music-siren',
+    c: '音響',
+    t: 'サイレン',
+    d: '回る筒の穴で空気を断続させて曲を鳴らします',
+    ic: 'sr',
+    r: ['doppler', 'music-box', 'thunder', 'vvvf'],
+    k: 'siren music siren ミュージックサイレン 時報 手回しサイレン hand crank 霧笛 foghorn fog horn 霧信号 ダイアフォン diaphone 回転 rotor ローター 固定子 stator 穴 hole ポート port チョッパー chopper 遠心 centrifugal 羽根 fan 圧縮空気 compressed air ラッパ horn ふた シャッター shutter damper 純正律 just intonation 倍音 harmonics 遠く 空気の吸収 air absorption iso 9613 町 屋上 埴生の宿 home sweet home 家路 ドヴォルザーク dvorak 蛍の光 auld lang syne オーディオ audio',
   },
   {
     id: 'reverb',
@@ -434,7 +452,7 @@ const LIST = [
     t: 'オルゴール',
     d: 'ピンを打って作った曲をオルゴールの機械で鳴らします',
     ic: 'mbx',
-    r: ['piano-action', 'pendulum-clock', 'piano', 'rhythm-machine'],
+    r: ['piano-action', 'pendulum-clock', 'piano', 'music-siren'],
     k: 'music box musical box オルゴル 自動演奏 mechanical music 円筒 シリンダ シリンダー cylinder ドラム drum ピン pin 櫛 櫛歯 comb 歯 振動弁 tooth teeth lamella 片持ち梁 cantilever はじく pluck 撥 ぜんまい ゼンマイ mainspring spring 巻きかぎ 調速機 ガバナ governor 羽根 fan fly ウォーム worm 歯車 gear ダンパー damper おもり 鉛 lead 共鳴箱 soundbox 倍音 モード合成 modal synthesis 作曲 編集 打ち込み MIDI ミディ smf 自分の曲 保存 音色 残響 reverb 主よ人の望みの喜びよ バッハ bach きらきら星 twinkle エリーゼのために für elise ベートーヴェン beethoven カノン canon パッヘルベル pachelbel 子守歌 lullaby ブラームス brahms オーディオ audio 音響モデル',
   },
   {
@@ -795,7 +813,7 @@ const LIST = [
     t: 'ホワイトバランス',
     d: '光の色に合わせて写真の白を白に戻します',
     ic: 'wb',
-    r: ['demosaic', 'fluorescent-lamp', 'prism-lens', 'color-space'],
+    r: ['demosaic', 'fluorescent-lamp', 'prism-lens', 'film-development'],
     k: 'white balance ホワイトバランス wb awb オートホワイトバランス auto white balance 色温度 color temperature ケルビン kelvin ミレッド mired 色かぶり 色かぶり補正 tint グリーン マゼンタ 色の転び 色転び グレーワールド gray world grey world ホワイトパッチ white patch レティネックス retinex スポイト カスタムホワイトバランス マニュアルホワイトバランス プリセット 太陽光 日陰 曇天 電球 白熱電球 蛍光灯 led ろうそく 混合光 ミックス光 mixed lighting 黒体放射 black body プランク planck 昼光 daylight d65 cie 分光 スペクトル spectrum 分光反射率 reflectance 分光感度 spectral sensitivity raw ゲイン gain 色順応 chromatic adaptation von kries フォン・クリース 相関色温度 cct mccamy カメラ camera 写真 photo',
   },
   {
@@ -998,7 +1016,7 @@ const LIST = [
     t: '元素の周期表',
     d: '温度と圧力で元素の状態がどう変わるかを見比べます',
     ic: 'pt',
-    r: ['catalytic-warmer', 'maxwell-demon', 'wire-heating', 'nuclide-chart'],
+    r: ['catalytic-warmer', 'maxwell-demon', 'film-development', 'nuclide-chart'],
     k: '周期表 元素周期表 periodic table element elements 元素 化学 chemistry 原子番号 元素記号 原子量 周期律 族 周期 ブロック 電子配置 電子殻 状態 固体 液体 気体 超流動 超臨界流体 状態図 相図 phase diagram 三重点 臨界点 融点 沸点 昇華 蒸気圧 温度 圧力 第一イオン化エネルギー イオン化エネルギー ionization energy 電子親和力 electron affinity 電気陰性度 electronegativity 原子半径 atomic radius 共有結合半径 融解熱 蒸発熱 比熱 熱伝導率 密度 density 電気抵抗率 結晶構造 crystal structure 磁性 同位体 isotope 半減期 half-life 崩壊 壊変 decay 放射性 安定同位体 地殻 存在量 発見年 長周期型 短周期型 long form 32 列 拡張周期表 extended periodic table 第 8 周期 未発見 left-step janet ピラミッド型 thomsen bohr スパイラル周期表 benfey 地のらせん vis tellurique chancourtois メンデレーエフ mendeleev シミュレータ simulator 水素 ヘリウム リチウム ベリリウム ホウ素 炭素 窒素 酸素 フッ素 ネオン ナトリウム マグネシウム アルミニウム ケイ素 リン 硫黄 塩素 アルゴン カリウム カルシウム スカンジウム チタン バナジウム クロム マンガン 鉄 コバルト ニッケル 銅 亜鉛 ガリウム ゲルマニウム ヒ素 セレン 臭素 クリプトン ルビジウム ストロンチウム イットリウム ジルコニウム ニオブ モリブデン テクネチウム ルテニウム ロジウム パラジウム 銀 カドミウム インジウム スズ アンチモン テルル ヨウ素 キセノン セシウム バリウム ランタン セリウム プラセオジム ネオジム プロメチウム サマリウム ユウロピウム ガドリニウム テルビウム ジスプロシウム ホルミウム エルビウム ツリウム イッテルビウム ルテチウム ハフニウム タンタル タングステン レニウム オスミウム イリジウム 白金 金 水銀 タリウム 鉛 ビスマス ポロニウム アスタチン ラドン フランシウム ラジウム アクチニウム トリウム プロトアクチニウム ウラン ネプツニウム プルトニウム アメリシウム キュリウム バークリウム カリホルニウム アインスタイニウム フェルミウム メンデレビウム ノーベリウム ローレンシウム ラザホージウム ドブニウム シーボーギウム ボーリウム ハッシウム マイトネリウム ダームスタチウム レントゲニウム コペルニシウム ニホニウム フレロビウム モスコビウム リバモリウム テネシン オガネソン hydrogen helium lithium beryllium boron carbon nitrogen oxygen fluorine neon sodium magnesium aluminium silicon phosphorus sulfur chlorine argon potassium calcium scandium titanium vanadium chromium manganese iron cobalt nickel copper zinc gallium germanium arsenic selenium bromine krypton rubidium strontium yttrium zirconium niobium molybdenum technetium ruthenium rhodium palladium silver cadmium indium tin antimony tellurium iodine xenon caesium barium lanthanum cerium praseodymium neodymium promethium samarium europium gadolinium terbium dysprosium holmium erbium thulium ytterbium lutetium hafnium tantalum tungsten rhenium osmium iridium platinum gold mercury thallium lead bismuth polonium astatine radon francium radium actinium thorium protactinium uranium neptunium plutonium americium curium berkelium californium einsteinium fermium mendelevium nobelium lawrencium rutherfordium dubnium seaborgium bohrium hassium meitnerium darmstadtium roentgenium copernicium nihonium flerovium moscovium livermorium tennessine oganesson',
   },
   {
@@ -1009,6 +1027,15 @@ const LIST = [
     ic: 'cw',
     r: ['periodic-table', 'maxwell-demon', 'wire-heating', 'engine'],
     k: '白金触媒カイロ 白金 プラチナ platinum 触媒 catalyst catalysis catalytic カイロ 懐炉 hand warmer pocket warmer ベンジン benzine naphtha ナフサ ヘプタン heptane ハンドウォーマー 触媒燃焼 catalytic combustion 無炎燃焼 酸化 oxidation 燃焼 combustion 燃焼熱 発熱 放熱 熱収支 heat balance 着火 ignition 消火 extinction 立ち消え ヒステリシス hysteresis 活性化エネルギー activation energy アレニウス arrhenius 反応速度 酸素 oxygen 密閉 酸欠 使い捨てカイロ 鉄 さび 錆 rust 化学 chemistry 化学反応 シミュレータ simulator',
+  },
+  {
+    id: 'film-development',
+    c: '化学',
+    t: 'フィルムの現像',
+    d: '光が当たった粒が銀に変わり写真になるまでを拡大して確かめます',
+    ic: 'fi',
+    r: ['periodic-table', 'white-balance', 'lens', 'catalytic-warmer'],
+    k: '写真 フィルム 銀塩 銀塩写真 白黒 モノクロ film photography black and white 35mm 現像 development 現像液 developer 停止 stop bath 定着 fixing 定着液 fixer ハイポ チオ硫酸ナトリウム thiosulfate 水洗 暗室 darkroom 露出 exposure ev iso 感度 ハロゲン化銀 臭化銀 silver halide silver bromide agbr 銀 silver 結晶 crystal 粒 粒子 粒状性 grain 潜像 latent image ネガ negative ポジ プリント print 印画紙 引き伸ばし 特性曲線 h&d hurter driffield 濃度 density ガンマ gamma コントラスト contrast 増感 push 減感 pull 光かぶり light leak 温度 時間 還元 化学反応 拡大 顕微鏡 シミュレータ simulator webgl',
   },
   {
     id: 'transmission',
@@ -1034,8 +1061,17 @@ const LIST = [
     t: '信号つき交差点',
     d: '車線と信号の長さを変えて車と歩行者の流れを比べます',
     ic: 'sg',
-    r: ['roundabout', 'state-machine', 'network-topology', 'transmission'],
+    r: ['roundabout', 'state-machine', 'tcp', 'transmission'],
     k: 'signalized intersection signal intersection 信号つき交差点 信号付き交差点 信号のある交差点 信号交差点 交差点 十字路 crossroads junction 信号 信号機 traffic light traffic signal 青信号 黄信号 赤信号 右折信号 右折矢印 右折専用信号 矢印信号 arrow signal 時差式 現示 phase サイクル サイクル長 cycle length スプリット split 青時間 全赤 クリアランス 損失時間 飽和交通流率 saturation flow webster ウェブスター 車線 レーン lane 右折レーン 左折レーン 専用レーン 直進 右折 左折 導流線 停止線 スクランブル スクランブル交差点 scramble 歩車分離 横断歩道 crosswalk pedestrian 歩行者 歩行者信号 点滅 道路 road 交通 交通工学 traffic engineering 交通流 traffic flow 交通量 渋滞 congestion traffic jam 行列 待ち行列 queue 待ち時間 delay 交通容量 capacity 追従 car following idm intelligent driver model 車 自動車 car バス bus バイク 左側通行 道路交通法 シミュレーション simulation 立体 3d webgl',
+  },
+  {
+    id: 'elevator',
+    c: '交通',
+    t: 'エレベーターの待ち時間',
+    d: '4 つの割り当て方で箱の動きと待ち時間を比べます',
+    ic: 'ev',
+    r: ['signal-intersection', 'roundabout', 'clustering', 'binary-heap'],
+    k: 'elevator lift エレベーター エレベータ エレベーターが来ない 昇降機 かご 箱 ケージ 待ち時間 待つ 長待ち waiting time 乗車時間 群管理 群管理制御 group control dispatch dispatching 割り当て 割当 配車 呼び出し 乗り場呼び hall call 行き先 行先階 行先予約 行先階登録 destination dispatch destination control ゾーニング zoning 分担 低層 高層 最近接 nearest car eta 到着予測 estimated time of arrival 往復時間 round trip time rtt 輸送能力 handling capacity 朝の混雑 出勤 ピーク up peak 昼休み 夕方 退勤 ビル 高層ビル オフィス 事務所 建物 building 階 フロア 満員 定員 待ち行列 queue queueing 行列 混雑 スケジューリング scheduling 最適化 optimization シミュレーション simulation 交通 縦の交通 vertical transportation',
   },
   {
     id: 'pendulum-clock',
@@ -1178,7 +1214,7 @@ const LIST = [
     t: 'クラスタリング',
     d: '点のまとまりを見つける手法を動かして比べます',
     ic: 'gm',
-    r: ['sort', 'handwriting', 'gif', 'image-convolution'],
+    r: ['elevator', 'handwriting', 'gif', 'image-convolution'],
     k: 'clustering cluster クラスタ 分類 教師なし学習 unsupervised 機械学習 machine learning k-means kmeans k平均 k-means++ ミニバッチ mini-batch k-medoids pam メドイド k-medians fuzzy c-means ファジィ 二分 bisecting x-means bic カーネル kernel 階層 hierarchical 凝集 agglomerative デンドログラム 樹形図 dendrogram ウォード ward 最短距離 single linkage 最長距離 complete 群平均 average diana birch cf cure dbscan optics hdbscan 密度 density mean shift ミーンシフト quick shift density peaks denclue 混合ガウス gmm gaussian mixture em 変分ベイズ variational bayes スペクトラル spectral 固有ベクトル affinity propagation 最小全域木 mst ラベル伝播 label propagation markov mcl louvain ルーバン モジュラリティ 自己組織化マップ som kohonen neural gas growing neural gas gng clique 調整ランド指数 ari 散布図',
   },
   {
@@ -1223,7 +1259,7 @@ const LIST = [
     t: 'リスト・キュー・スタック',
     d: 'データ構造ごとの順序と計算量をバーの動きで比べます',
     ic: 'ls',
-    r: ['binary-heap', 'dictionary', 'b-tree', 'sort'],
+    r: ['binary-heap', 'dictionary', 'b-tree', 'tcp'],
     k: 'データ構造 data structure list queue stack リスト キュー スタック 片方向 双方向 連結リスト linked list 配列 array 両端キュー deque リングバッファ ring buffer 循環バッファ circular push pop enqueue dequeue lifo fifo 計算量 オーダー ビッグオー big o 償却',
   },
   {
@@ -1232,7 +1268,7 @@ const LIST = [
     t: '二分ヒープ',
     d: '追加と取り出しで木の中の値が動く様子を見ます',
     ic: 'hp',
-    r: ['sort', 'list-queue-stack', 'red-black-tree', 'b-tree'],
+    r: ['sort', 'list-queue-stack', 'red-black-tree', 'elevator'],
     k: 'binary heap ヒープ バイナリヒープ 優先度付きキュー priority queue ヒープソート heapsort 最大ヒープ 最小ヒープ max heap min heap 完全二分木 木 tree 配列 array d 分ヒープ 4 分ヒープ 左傾ヒープ leftist スキューヒープ skew 二項ヒープ binomial ペアリングヒープ pairing フィボナッチヒープ fibonacci マージ 構築 heapify 格納 取り出し 計算量 オーダー',
   },
   {

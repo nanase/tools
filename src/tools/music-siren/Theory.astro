@@ -1,0 +1,76 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+import { pitch, SOFT } from './core';
+import { GEAR, HOLES, RPS, TONES } from './spec';
+
+const REFS: readonly RefItem[] = [
+  {
+    for: 'ミュージックサイレンの構造・穴の数・届く距離',
+    src: '上野 正章, 兼古 勝史「ミュージックサイレンの歴史と現在」, 日本サウンドスケープ協会 浜松研究会報告, 2018',
+    url: 'http://www.soundscape-j.org/pressrelease/181225report_musicsiren.pdf',
+  },
+  {
+    for: 'サイレンの筒の働きと音の波形',
+    src: 'Civil Defence Museum, How Sirens Work',
+    url: 'https://civildefencemuseum.ca/how-sirens-work',
+  },
+  {
+    for: '穴の開く面積と波形の関係',
+    src: 'C. H. Allen, B. G. Watters, Siren Design for Producing Controlled Wave Form with Amplitude Modulation, JASA, Vol.31 No.4, 1959',
+    url: 'https://doi.org/10.1121/1.1907736',
+  },
+  {
+    for: 'ダイアフォンの溝とピストン',
+    src: 'J. P. Northey, US1016087A, 1912',
+    url: 'https://patents.google.com/patent/US1016087A/en',
+  },
+  {
+    for: '空気による音の吸収',
+    src: 'ISO 9613-1:1993, Acoustics — Attenuation of sound during propagation outdoors — Part 1: Calculation of the absorption of sound by the atmosphere',
+  },
+];
+const axis = (g: number): string => (g ? '遅い' : '速い');
+---
+<h3>音の高さ</h3>
+<p>回る筒の 1 周に穴が <math><mi>N</mi></math> 個並び、1 秒に <math><mi>n</mi></math> 回転するとします。外側の筒にも同じ数の穴があるので、すべての穴が同時に重なります。回る筒の中の羽根が空気を外へ押すので<Cite n={2} />、空気は 1 秒に <math><mrow><mi>N</mi><mi>n</mi></mrow></math> 回噴き出し、これが音の高さになります<Cite n={1} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>f</mi><mo>=</mo><mi>N</mi><mi>n</mi></mrow></math>
+</div>
+<p>8 個の穴を持つ筒が 1 秒に {RPS.music} 回転すると、{pitch(8, RPS.music)} Hz になります。</p>
+
+<h3>音の波形</h3>
+<p>穴の幅が、回る筒では穴の間隔の <math><mi>a</mi></math> 倍、外側の筒では <math><mi>b</mi></math> 倍だとします。筒が回るにつれて、穴の重なる面積は一定の割合で増えたり減ったりします。この変わり方が音の波形を決めます<Cite n={3} />。出ていく空気の量がこの面積に比例するなら、遠くで聞く音圧は面積の変化の速さに比例します。このとき <math><mi>k</mi></math> 番目の倍音の強さは次の値に比例します。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>p</mi><mi>k</mi></msub><mo>∝</mo><mi>k</mi><mfrac><mrow><mi>sin</mi><mo>⁡</mo><mi>π</mi><mi>k</mi><mi>a</mi></mrow><mrow><mi>π</mi><mi>k</mi><mi>a</mi></mrow></mfrac><mo>⋅</mo><mfrac><mrow><mi>sin</mi><mo>⁡</mo><mi>π</mi><mi>k</mi><mi>b</mi></mrow><mrow><mi>π</mi><mi>k</mi><mi>b</mi></mrow></mfrac></mrow></math>
+</div>
+<p>幅が間隔の半分に近いと、偶数番目の倍音が弱くなります。穴を細くすると高い倍音が増え、音が鋭くなります。</p>
+
+<h3>音階</h3>
+<p>同じ軸に付いた筒は同じ速さで回るので、音の高さの比は穴の数の比になります。穴の数が 8 : 9 : 10 : 12 の筒からはド・レ・ミ・ソの純正律の音程が得られます。ファとラの高さもドとの整数の比で表せますが、1 本の軸だけでそろえるには穴の数が多くなります。このページでは 2/3 の速さで回る軸をもう 1 本使います。</p>
+<div class="tt-w"><table class="tt">
+  <thead><tr><th>階名</th><th>穴の数</th><th>軸</th><th>音の高さ</th></tr></thead>
+  <tbody>{TONES.map((t) => <tr><td>{t.name}</td><td>{t.n}</td><td>{axis(t.g)}</td><td>{Math.round(pitch(t.n, RPS.music * t.r))} Hz</td></tr>)}</tbody>
+</table></div>
+
+<h3>遠くへ届く音</h3>
+<p>音は広がるほど弱くなり、空気にも吸収されます。高い音ほど大きく吸収され、気温 20 °C・湿度 50 % の空気では、4 km 進む間に 440 Hz の音が約 10 dB、2200 Hz の音が約 45 dB 弱まります<Cite n={5} />。遠くのサイレンが丸い音に聞こえるのはこのためです。1951 年に銀座に置かれたミュージックサイレンの音は、普段で約 4 km、風のないときで約 8 km の範囲に届くと当時の記事に書かれています<Cite n={1} />。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>8・9・10・12 個の穴は 1950 年の試作機の値<Cite n={1} />。ほかの筒の穴の数、2/3 の速さの軸、1 秒に {RPS.music} 回転という速さは、このページの 12 個の音がそろうように決めた値</li>
+  <li>440 Hz の音をドとする。実物の調とは関係しない</li>
+  <li>筒とモーターの並び方・大きさ、ふたの形は記録にある働きをもとに描いた想像図。特定の機械を写したものではない</li>
+  <li>音の波形は穴の重なりの式に {SOFT} Hz の低域通過を掛けて作る。穴の幅はサイレンで間隔の 0.45 倍、霧笛で 0.3〜0.34 倍とする</li>
+  <li>1 回転ごとの音のゆらぎ、空気の噴き出す雑音、ふたの動く速さは、測定値ではなくこのページで決めた値</li>
+  <li>手回しサイレンの穴は {HOLES.hand} 個、ハンドル 1 回転で筒が {GEAR} 回転するとする。回すのに合わせて音を大きくする割合も、このページで決めた</li>
+  <li>霧笛の回る筒は、穴が {HOLES.rotor} 個で 1 秒に {RPS.rotor} 回転とする。圧縮空気の圧力は計算していない</li>
+  <li>ダイアフォンは、ピストンが 1 往復する間に溝が 1 回重なるとする<Cite n={4} />。重なり方の波形は回る筒と同じ形で近似する。終わりに低くなる音は空気を止めた後にピストンが遅くなる動きで作る</li>
+  <li>遠くの音は実際の弱まり方のままでは聞こえないので、広がって弱まる量を dB で 4 割に縮めている。空気の吸収は縮めていない</li>
+  <li>町の反射は決まった時間だけ遅れた音と短い残響で作る。特定の町を測ったものではない</li>
+  <li>図の動きは立体の図で実際の 200 分の 1、断面で 1000 分の 1 を標準とする。音の低い霧笛の断面は 300 分の 1 とする</li>
+</ul>

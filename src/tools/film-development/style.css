@@ -1,0 +1,86 @@
+/* フィルムの現像のページ。図は、テーマによらず暗い地に置く */
+@media (--pc){
+  .fi-two{grid-template-columns:minmax(0,1fr) 364px;align-items:start}
+  .fi-all{grid-column:1/-1}
+}
+.fi-stage{position:relative;height:528px;margin:-12px -14px 0;overflow:hidden;background:#14110f;color:var(--vf-ink);isolation:isolate;user-select:none;-webkit-user-select:none}
+.fi-stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y}
+.fi-stage.fi-deep canvas{touch-action:none;cursor:grab}
+.fi-stage.fi-deep canvas:active{cursor:grabbing}
+.fi-stage canvas:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+.fi-stage.nogl>:not(.fi-msg){visibility:hidden}
+.fi-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:60px 20px;color:var(--vf-msg-ink);font-size:14px;line-height:1.8;text-align:center}
+.fi-msg[hidden]{display:none}
+/* 写真全体のとき: 丸い窓と、写真の上の印・引き出し線。用意ができるまでは隠す */
+.fi-lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fi-lead path{fill:none;stroke:#fff;stroke-opacity:.8;stroke-width:1.4;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000)}
+.fi-deep :is(.fi-lead,.fi-pin,.fi-lp),.fi-stage:has(.busy-mark:not([hidden])) :is(.fi-pin,.fi-lp){display:none}
+.fi-pin{position:absolute;width:44px;height:44px;margin:-22px;padding:0;border:0;background:none;cursor:move;touch-action:none}
+.fi-pin::before{content:"";position:absolute;inset:14px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px rgb(0 0 0/.55),inset 0 0 0 1.5px rgb(0 0 0/.45)}
+.fi-lp{position:absolute;border-radius:50%;cursor:zoom-in}
+.fi-lp button{position:absolute;inset:0;width:100%;height:100%;padding:0;border:2px solid #fff;border-radius:50%;background:none;cursor:inherit;box-shadow:0 2px 14px rgb(0 0 0/.5)}
+.fi-lp b{position:absolute;left:50%;bottom:-10px;translate:-50%;padding:1px 10px;border-radius:6px;background:var(--vf-shade-2);font-size:13px;line-height:1.6;white-space:nowrap}
+.fi-lp small{position:absolute;left:50%;top:calc(100% + 10px);translate:-50%;color:var(--vf-ink-2);font:600 11.5px/1.3 var(--mono);white-space:nowrap}
+:is(.fi-pin,.fi-lp button):focus-visible{outline:2px solid var(--vf-accent);outline-offset:2px}
+/* 拡大したとき: 見ている所の名前と、写真のどこを見ているか */
+.fi-map{display:none;position:absolute;border:1.5px solid #fff;pointer-events:none}
+.fi-deep .fi-map{display:block}
+.fi-map i{position:absolute;translate:-50% -50%;box-sizing:border-box;border:2px solid var(--vf-accent)}
+.fi-at{position:absolute;left:14px;top:12px;padding:2px 10px;border-radius:6px;background:var(--vf-shade-2);font-size:13px;font-weight:700;line-height:1.6;pointer-events:none}
+.fi-stage:not(.fi-deep) .fi-at,.fi-at[hidden]{display:none}
+.fi-bar{position:absolute;left:14px;bottom:12px;padding:3px 8px;border-radius:5px;background:var(--vf-shade-2);font:600 12.5px/1.3 var(--mono);pointer-events:none}
+.fi-bar:has(span:empty){display:none}
+.fi-bar i{display:inline-block;height:7px;margin-right:7px;border:1.6px solid currentColor;border-top:0;vertical-align:1px}
+/* 工程と再生 */
+.fi-ctl{display:grid;gap:8px;padding-top:12px}
+.fi-ctl .seg{justify-self:start;max-width:100%}
+.fi-ctl .tp{padding:0;border:0}
+.fi-ctl .tp-tm{display:none}
+.fi-ctl #tp-trk{margin-right:12px}
+.fi-say{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:0 .8em}
+.fi-say b{font-size:18px;line-height:1.35}
+.fi-say span{color:var(--ink-2);font:600 13px/1.4 var(--sans);font-variant-numeric:tabular-nums}
+.fi-say p{grid-column:1/-1;margin:0;font-size:13.5px;line-height:1.5}
+/* 計算結果 */
+.fi-why dd{text-align:left;font:500 13.5px/1.55 var(--sans);white-space:normal}
+.metrics dd small{margin-right:.9em;color:var(--ink-2);font:500 12.5px/1.3 var(--sans)}
+@media (--max-620){
+  .fi-stage{height:560px}
+  .fi-stage:not(.fi-deep) .fi-bar{display:none}
+  :is(#fi-stages,#fi-zoom) button{padding-inline:7px;font-size:12.5px}
+}
+/* しくみの図 */
+.fi-how{--o:#e8742c;--y:#e0a800;--cr:#8fa09a}
+.fi-how svg{max-width:228px}
+.fi-how :is(.fi-h-ln,.fi-h-gd,.fi-h-ax,.fi-h-ar,.fi-h-ray,.fi-h-fr){fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.fi-how .fi-h-gd{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:2.5 2.5}
+.fi-how .fi-h-ax{stroke:var(--ink-3);stroke-width:1.1}
+.fi-how .fi-h-ar{stroke:var(--ink)}
+.fi-how .fi-h-ray{stroke:var(--y);stroke-width:2.2}
+.fi-how .fi-h-on{stroke:var(--o);stroke-width:2.4}
+.fi-how .fi-h-fr{stroke:var(--ink-3);stroke-width:1}
+/* フィルムと粒の色は、銀の黒が見分けられるように配色を変えても同じにする */
+.fi-how .fi-h-gel{fill:#ece3c3}
+.fi-how .fi-h-base{fill:#b9bcb8}
+.fi-how .fi-h-cr{fill:#a3b1ab;stroke:#48514e;stroke-width:1;stroke-linejoin:round}
+.fi-how .fi-h-top{fill:#dbe2dc}
+.fi-how .fi-h-ag{fill:#17181a}
+.fi-how .fi-h-hole{fill:none;stroke:#7d7a69;stroke-width:1;stroke-dasharray:2.5 2.5}
+.fi-how .fi-h-sp{fill:var(--o);stroke:#fff;stroke-width:.7}
+.fi-how .fi-h-tx{fill:var(--ink);font:600 9.5px var(--sans);text-anchor:middle}
+.fi-how .fi-h-sm{font-size:8px;font-weight:500}
+.fi-how .fi-h-st{fill:color-mix(in srgb,var(--o) 72%,var(--ink))}
+.fi-how .fi-h-lt{fill:color-mix(in srgb,var(--y) 55%,var(--ink))}
+.fi-how .fi-h-in{fill:#17181a}
+/* しくみの図の動き（決まりは styles/how.css）。keyframes には始まりの姿だけを書く */
+.fi-k-show{--how-k:fi-k-show;--how-e:linear(0,0 12%,1 60%,1)}
+.fi-k-draw{stroke-dasharray:1;--how-k:fi-k-draw}
+.fi-k-down{--how-k:fi-k-down;--how-e:linear(0,1 30%,1)}
+.fi-k-pop{--how-k:fi-k-show;--how-e:linear(0,0 30%,1 55%,1)}
+.fi-k-grow{transform-box:fill-box;transform-origin:center;--how-k:fi-k-grow}
+.fi-k-gone{opacity:0;--how-k:fi-k-gone;--how-e:linear(0,0 15%,1 65%,1)}
+@keyframes fi-k-show{from{opacity:0}}
+@keyframes fi-k-draw{from{stroke-dashoffset:1}}
+@keyframes fi-k-down{from{transform:translate(-6px,-16px);opacity:0}}
+@keyframes fi-k-grow{from{transform:scale(.2);opacity:0}}
+@keyframes fi-k-gone{from{opacity:1}}

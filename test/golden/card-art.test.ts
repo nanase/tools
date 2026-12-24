@@ -20,6 +20,7 @@ const HASH: Record<string, string> = {
   jjy: 'aa126c1d90b184b4',
   jjyd: 'd3d64593f93454cd',
   qr: '669a2a1955b54fd3',
+  fi: 'd836caac5b5e692a',
   fir: '856a86f0d9cf671c',
   pz: '9569891733e64455',
   zt: 'c47f48ef4975a96a',
@@ -140,8 +141,11 @@ const HASH: Record<string, string> = {
   fl: 'b9d46bd9bfc1f28f',
   cd: '08bbbc455b9154f1',
   mbx: '47477628ddc3037c',
+  sr: '0184dc6aec7a9cf0',
   sk: '151e0698ccf67ab0',
   wi: 'b59c622f96551f10',
+  tc: '70a57838d32eae23',
+  ev: '60b93e885561c553',
 };
 
 describe('カードの図柄の出力', () => {
