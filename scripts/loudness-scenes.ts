@@ -101,3 +101,4 @@ put(['counter-tick'], { page: 'counter', js: ctPress(0, [13, 14, 15]), dur: 15 }
 /* 音は初めから入で、最初の操作（図を押す）で鳴り始める。全体の大きさは 場面の通しで決めたので、既定の場面（押しボタン式信号機）だけでは小さめに出る */
 put(['state-machine'], { click: ['#sm-sd'], dur: 30 });
 put(['music-box'], { click: ['#mbx-pp'], dur: 30 });
+put(['suikinkutsu'], { click: ['#sk-snd'], dur: 30 });
