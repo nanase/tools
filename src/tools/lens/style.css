@@ -9,40 +9,50 @@
 }
 
 /* 並び: 映像と入力 → 断面・収差 → 見取り図・計算結果 → レンズデータ → 式。
-   PC では断面と収差、見取り図と計算結果を左右に並べる。計算結果は補足が切れない幅を取る */
-.pair{display:grid;grid-template-columns:minmax(0,1fr);gap:18px 16px;min-width:0}
+   PC では断面と収差、見取り図と計算結果を左右に並べる。計算結果は 2 列にしても補足が切れない幅を取り、
+   見取り図が小さくなりすぎる幅では等分にして 1 列に並べる */
+.mp-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:18px 16px;min-width:0}
 @media (--pc){
-  .pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
-  .pair.p-map{grid-template-columns:minmax(0,1fr) minmax(0,652px)}
+  .mp-pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 }
+@media (min-width:1130px){.mp-pair.mp-pair-m{grid-template-columns:minmax(0,1fr) 652px}}
 /* 映像と入力: PC は映像の右に選択肢、下に数値の 4 行を横に並べる。
    映像の高さは、下の断面と収差の見出しが画面の下端に見えるように決める。続きがあると分かるようにするため。
    見出しまで入らない背の低い画面とスマホでは、代わりに断面へのリンクを見出しの右に出す */
-.vw>*{min-width:0}
-.vw .sbar{margin:8px 0 4px}
+.mp-vw>*{min-width:0}
+.mp-vw .sbar{margin:8px 0 4px}
 @media (--pc){
-  .vw{--vh:max(352px,calc(100dvh - 360px));display:grid;grid-template-columns:minmax(0,calc(var(--vh) * 1.5)) minmax(306px,1fr);gap:0 14px;align-items:start}
+  .mp-vw{--vh:max(352px,calc(100dvh - 360px));display:grid;grid-template-columns:minmax(0,calc(var(--vh) * 1.5)) minmax(322px,1fr);gap:0 14px;align-items:start}
   /* 状態の行（.sbar）は全幅の段に置き、映像が小さくても 1 行に収める */
-  .vw-v{display:contents}
-  .vw .lv{grid-area:1/1}
-  .vw-c{grid-area:1/2}
-  .vw .sbar{grid-area:2/1/auto/-1}
-  .vw-n{grid-area:3/1/auto/-1;border-top:1px solid var(--line)}
-  .vw-n>.ptab{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 12px;container-type:normal}
-  .vw-n .prow{--sw:20px;grid-template-columns:20px minmax(0,1fr) 30px 24px;grid-template-areas:"sym name name rst" ". val unit unit" ". sub sub sub";row-gap:2px;padding:6px 4px;border-bottom:0}
-  .vw-c .prow{--sw:0px;column-gap:4px;padding-inline:2px}
+  .mp-vw-v{display:contents}
+  .mp-vw .lv{grid-area:1/1}
+  .mp-vw-c{grid-area:1/2}
+  .mp-vw .sbar{grid-area:2/1/auto/-1}
+  .mp-vw-n{grid-area:3/1/auto/-1;border-top:1px solid var(--line)}
+  .mp-vw-n>.ptab{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 12px;container-type:normal}
+  .mp-vw-n .prow{--sw:20px;grid-template-columns:20px minmax(0,1fr) 30px 24px;grid-template-areas:"sym name name rst" ". val unit unit" ". sub sub sub";row-gap:2px;padding:6px 4px;border-bottom:0}
+  /* 左端の行の吹き出しは右寄せだと画面の外へ出るので、欄の左端にそろえる */
+  .mp-vw-n .prow:first-child .sc-pop{left:0;right:auto}
+  .mp-vw-n .prow:first-child .sc-pop::before{left:60px;right:auto}
+  .mp-vw-c .prow{--sw:0px;column-gap:4px;padding-inline:2px}
   /* 記号の欄がない分だけ狭くてもボタンを項目名の右に置ける。2 段にすると右の列が映像より長くなり、断面が画面の下へ出る */
-  .vw-c .prow.segr{grid-template-columns:0 minmax(0,1fr) minmax(186px,max-content) 24px;grid-template-areas:"sym name val rst" ". sub sub sub";row-gap:0;padding-bottom:4px}
+  .mp-vw-c .prow.segr{grid-template-columns:0 minmax(0,1fr) minmax(186px,max-content) 24px;grid-template-areas:"sym name val rst" ". sub sub sub";row-gap:0;padding-bottom:4px}
   .seid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 /* スマホは映像を画面の上に留め、入力を変えたときの変化を見えるようにする。背の低い画面では入力が隠れるので留めない */
 @media not all and (--pc){
-  .vw-v{position:sticky;top:var(--rail-h);z-index:12;margin:0 -14px;padding:0 14px 2px;background:var(--surface);border-bottom:1px solid var(--line)}
-  .vw .lv{width:min(100%,78dvh);margin-inline:auto}
-  .vw-c{border-top:1px solid var(--line)}
+  .mp-vw-v{position:sticky;top:var(--rail-h);z-index:12;margin:0 -14px;padding:0 14px 2px;background:var(--surface);border-bottom:1px solid var(--line)}
+  .mp-vw .lv{width:min(100%,78dvh);margin-inline:auto}
+  .mp-vw-c{border-top:1px solid var(--line)}
+  /* 値が変わって折り返しが増えても、下の入力の行を動かさない */
+  .mp-vw .sbar{align-content:start}
+  /* キーボードで前の行へ戻ったときに、留めた映像の下へ隠さない */
+  .mp-vw-n *,.mp-vw-c *{scroll-margin-top:calc(var(--rail-h) + min(67vw,52dvh) + 72px)}
 }
-@media (max-height:559px){.vw-v{position:static}.vw .lv{width:auto}}
-@media (--pc) and (min-height:760px){.vw-to{display:none}}
+@media (max-width:859px){.mp-vw .sbar{min-height:38px}}
+@media (--max-559){.mp-vw .sbar{min-height:60px}}
+@media (max-height:559px){.mp-vw-v{position:static}.mp-vw .lv{width:auto}.mp-vw-n *,.mp-vw-c *{scroll-margin-top:0}}
+@media (--pc) and (min-height:760px){.mp-to{display:none}}
 #hd-sec{scroll-margin-top:calc(var(--rail-h) + 20px)}
 
 /* レンズ越しの映像（映像そのものはテーマに依らない） */

@@ -20,9 +20,9 @@ import Theory from '../tools/lens/Theory.astro';
   <div class="tgrid">
 
     <Panel hid="hd-view" title="レンズ越しの映像" class="a-view" fixed>
-      <a slot="aux" class="aux vw-to" href="#hd-sec">断面と光線へ</a>
-      <div class="vw">
-        <div class="vw-v">
+      <a slot="aux" class="aux mp-to" href="#hd-sec">断面と光線へ</a>
+      <div class="mp-vw">
+        <div class="mp-vw-v">
           <div class="lv" id="lv">
             <canvas id="lvc" tabindex="0" role="img" aria-label="レンズ越しの映像"></canvas>
             <svg class="gd" id="gd" aria-hidden="true" preserveAspectRatio="none"></svg>
@@ -41,13 +41,13 @@ import Theory from '../tools/lens/Theory.astro';
             <span class="stag">PIXELS <b id="v-px">—</b></span>
           </div>
         </div>
-        <div class="vw-n"><div class="ptab">
+        <div class="mp-vw-n"><div class="ptab">
           <ParamRow d={FOCAL} />
           <ParamRow d={FNUM} />
           <ParamRow d={FOCUS} />
           <ParamRow d={EXPOSURE} />
         </div></div>
-        <div class="vw-c">
+        <div class="mp-vw-c">
           <div class="ptab">
             <ChoiceRow k="lens" name="レンズの種類" sub="公開されたレンズデータ。出典はレンズデータの枠にある。選ぶと焦点距離を、35 mm 判で設計の画角になる値にする" choices={LENSES.map((l) => [l.v, l.ab, l.sub] as const)} value="dgauss" layout="chips" msg />
             <ChoiceRow k="cmp" name="レンズの収差" sub="収差なし: 同じ焦点距離・F 値・ピントの収差のない薄いレンズ" choices={[['rx', '設計どおり', 'レンズデータのとおりの光線追跡'], ['ideal', '収差なし', '同じ焦点距離・F 値・ピントの収差のない薄いレンズ']]} value="rx" />
@@ -66,7 +66,7 @@ import Theory from '../tools/lens/Theory.astro';
       </div>
     </Panel>
 
-    <div class="pair">
+    <div class="mp-pair">
       <Panel hid="hd-sec" title="レンズの断面と光線" class="a-sec">
         <Seg slot="aux" id="p-sw" label="光線の波長" choices={[['spec', '可視光', '400〜700 nm の可視光（20 nm ごとの 16 波長）'], ['d', 'd 線', 'd 線（587.6 nm）だけ']]} value="spec" />
         <div class="sbar">
@@ -110,7 +110,7 @@ import Theory from '../tools/lens/Theory.astro';
       </Panel>
     </div>
 
-    <div class="pair p-map">
+    <div class="mp-pair mp-pair-m">
       <Panel hid="hd-map" title="見取り図" class="a-map">
         <span slot="aux" class="aux">斜め上から、距離は対数</span>
         <div class="scope mapw" id="mapw">
