@@ -14,6 +14,8 @@ export interface Line {
   y: Float32Array;
   /** 拍の境目の x */
   beats: number[];
+  /** 拍の境目のレールの高さ。骨組みの段数と筋交いの向きを決めるので、画素に丸めた y からは取らず、流れても同じ値を渡す */
+  tops: number[];
   /** 拍の番号が奇数か（筋交いの向き。流れても変わらないように、曲の頭から数える） */
   odd: boolean[];
   /** 地面の高さ */
@@ -63,7 +65,7 @@ export interface WoodColors {
 }
 /** 木の柱・横木・筋交いの骨組みと線路 */
 export function coaster(c: Ctx, l: Line, w: WoodColors): void {
-  const { beats, ground } = l,
+  const { beats, tops, ground } = l,
     STEP = 13;
   const frame = (dx: number, dy: number, post: string, brace: string, cross: boolean) => {
     c.strokeStyle = brace;
@@ -71,7 +73,7 @@ export function coaster(c: Ctx, l: Line, w: WoodColors): void {
     c.beginPath();
     for (let i = 0; i + 1 < beats.length; i++) {
       const [a, b] = [beats[i], beats[i + 1]],
-        [ya, yb] = [at(l, a), at(l, b)];
+        [ya, yb] = [tops[i], tops[i + 1]];
       /* 横木は決まった高さに渡し、レールより上へは出さない */
       let low = ground;
       for (let y = ground - STEP; y > Math.max(ya, yb) + 3; y -= STEP) {
@@ -94,10 +96,10 @@ export function coaster(c: Ctx, l: Line, w: WoodColors): void {
     c.strokeStyle = post;
     c.lineWidth = 2.4;
     c.beginPath();
-    for (const x of beats) {
-      c.moveTo(x + dx, at(l, x) + 2 + dy);
+    beats.forEach((x, i) => {
+      c.moveTo(x + dx, tops[i] + 2 + dy);
       c.lineTo(x + dx, ground + dy);
-    }
+    });
     c.stroke();
   };
   c.lineCap = 'butt';
