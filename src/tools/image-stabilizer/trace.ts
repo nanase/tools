@@ -58,7 +58,8 @@ export function drawTrace(cv: HTMLCanvasElement, s: Shoot, t: number, sans: stri
   line(off, s.on ? 'rgb(255 150 70/.5)' : OFF, 3);
   if (s.on) line(fix, ON, 4);
   g.globalCompositeOperation = 'source-over';
-  const bar = BARS.findLast((v) => (v / 1000) * k <= w * 0.3) ?? BARS[0],
+  /* 右下の凡例（約 165 px）と目盛りの数値に重ならない長さまで */
+  const bar = BARS.findLast((v) => (v / 1000) * k <= Math.min(w * 0.3, w - 232)) ?? BARS[0],
     len = (bar / 1000) * k,
     y = h - 12;
   g.strokeStyle = g.fillStyle = '#e8eef4';
