@@ -1,0 +1,123 @@
+---
+import Busy from '@components/Busy.astro';
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '@lib/street/colors.css';
+import '../tools/train-signal/style.css';
+import { STEPS } from '../tools/train-signal/how';
+import { STATIONS } from '../tools/train-signal/line';
+import { BLOCKS, DWELL, HEADWAY, SEC, SLACK, WIDE } from '../tools/train-signal/params';
+import { SCENES } from '../tools/train-signal/scenes';
+import Theory from '../tools/train-signal/Theory.astro';
+
+const SPEEDS = [
+  [4, '×4'],
+  [10, '×10'],
+  [30, '×30'],
+] as const;
+const MODES = [
+  ['fixed', '固定閉そく'],
+  ['moving', '移動閉そく'],
+] as const;
+const VIEWS = [
+  ['in', '＋', '拡大'],
+  ['out', '−', '縮小'],
+  ['home', '元の視点', undefined],
+  ['top', '真上', undefined],
+] as const;
+const SIGNALS = [
+  ['停止', 0],
+  ['警戒', 25],
+  ['注意', 45],
+  ['減速', 65],
+  ['進行', 80],
+] as const;
+const TAGS = 12;
+---
+<ToolLayout id="train-signal" note="列車の動きを単純にして計算しています。信号や速度は実際の路線と異なります。">
+  <Fragment slot="desc">閉そくは線路を区間に区切って 1 つの区間に列車を 1 本だけ入れ、衝突を防ぐしくみです。列車の発車を遅らせると、遅れがほかの列車へどう広がるかがわかります。移動閉そくでは区間を固定せず、先行列車の位置に合わせて間隔を保ちます。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-trs" title="線路を走る列車" class="trs-p" fixed>
+      <Seg slot="aux" id="trs-rate" label="再生速度" choices={SPEEDS} value={10} />
+      <LedToggle slot="aux" id="trs-play" label="再生" on />
+      <div id="trs-panel" data-scene={SCENES[0].v}>
+        <div class="trs-fig" id="trs-fig">
+          <canvas id="trs-cv" tabindex="0" role="img" aria-label="斜め上から見た街と線路。ドラッグか矢印キーで視点を変更"></canvas>
+          <Busy id="trs-busy" text="準備中…" />
+          <p class="trs-msg" id="trs-msg" role="status" hidden></p>
+          <div class="trs-top">
+            <PickMenu id="trs-ex" label="例" text={`例：${SCENES[0].name}`} items={SCENES.map(({ v, name, note }) => ({ v, name, note }))} value={SCENES[0].v} />
+            <Seg id="trs-mode" label="閉そくの方式" choices={MODES} value="fixed" nosave />
+          </div>
+          <p class="trs-hint" id="trs-hint">列車を選ぶと次の発車が遅れます</p>
+          {STATIONS.map((n) => <div class="trs-st" hidden>{n}</div>)}
+          {Array.from({ length: TAGS }, () => <div class="trs-tag" hidden><i></i><b></b><span></span></div>)}
+          <div class="trs-view" id="trs-view" role="group" aria-label="視点">
+            {VIEWS.map(([v, text, label]) => <button type="button" data-v={v} aria-label={label} title={label}>{text}</button>)}
+          </div>
+        </div>
+
+        <p class="trs-key trs-lim">
+          <span>信号と制限速度（km/h）</span>
+          {SIGNALS.map(([n, v], k) => <span><i style={`background:var(--trs-a${k})`}></i>{n} <b>{v}</b></span>)}
+          <span class="trs-shut"><i style="background:var(--line-2)"></i>進入の許可が出ていない区間</span>
+          <span class="trs-way"><svg viewBox="0 0 18 10" aria-hidden="true"><path d="M2 1l4 4-4 4M10 1l4 4-4 4"/></svg>列車が走れる向き</span>
+        </p>
+
+        <div class="trs-hd">
+          <h3>ダイヤ</h3>
+          <p class="trs-key">
+            <span><i class="trs-ln" style="border-color:var(--trs-run)"></i>定刻どおり</span>
+            <span class="trs-fast"><i class="trs-ln" style="border-color:var(--trs-run);border-width:4px"></i>急行</span>
+            <span><i class="trs-ln" style="border-color:var(--trs-late)"></i>遅れ</span>
+            <span><i class="trs-ds"></i>予定のダイヤ</span>
+            <span><i class="trs-sq" style="background:var(--trs-a0)"></i>駅間で停止</span>
+          </p>
+          <b class="hw" data-ph="40 分 00 秒" id="trs-time"></b>
+        </div>
+        <canvas class="trs-dia" id="trs-dia" tabindex="0" role="slider" aria-label="ダイヤの時刻。横軸が時刻、縦軸が駅" aria-valuemin="0" aria-valuemax="2400" aria-valuenow="0"></canvas>
+
+        <p class="trs-sum">
+          <span class="trs-all">40 分間の集計</span>
+          <span class="trs-two">遅れた列車</span>
+          <span><span id="trs-way0"></span> <b class="hw" data-ph="88" id="trs-late0"></b>本</span>
+          <span class="trs-two"><span id="trs-way1"></span> <b class="hw" data-ph="88" id="trs-late1"></b>本</span>
+          <span>駅間で停止した回数 <b class="hw" data-ph="88" id="trs-halt"></b>回</span>
+          <span class="trs-min">途中で減速しない最短の発車間隔 <b class="hw" data-ph="888" id="trs-min"></b>秒</span>
+          <em id="trs-tight" role="status"></em>
+        </p>
+
+        <div class="ptab trs-ps">
+          <ParamRow d={HEADWAY} /><ParamRow d={WIDE} />
+          <ParamRow d={DWELL} />
+          <ChoiceRow k="blocks" name="区間の長さ" sub="信号機から次の信号機までの距離の目安です。" choices={BLOCKS} value={3} />
+          <ParamRow d={SLACK} />
+          <ParamRow d={SEC} />
+          <div><button type="button" class="trs-btn" id="trs-clear">発車の遅延をすべて取り消し</button></div>
+        </div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ" class="trs-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/train-signal/client';
+    </script>
+  </Fragment>
+</ToolLayout>
