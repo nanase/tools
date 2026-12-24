@@ -139,6 +139,7 @@ const HASH: Record<string, string> = {
   cd: '08bbbc455b9154f1',
   mbx: '47477628ddc3037c',
   sk: '151e0698ccf67ab0',
+  tn: '8bf37286d44ee625',
 };
 
 describe('カードの図柄の出力', () => {

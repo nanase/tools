@@ -1,8 +1,35 @@
 /** ダイヤの図。横が時刻、縦が線路の位置。列車の真ん中の位置を線にする */
-import { type Colors, FONT } from '../ts-lib/colors';
+import { cssVars } from '@lib/ui/theme';
 import { LENGTH, STATIONS, STOPS, TRAIN } from './line';
 import { type Model, SPAN_T, T0, T1 } from './model';
 import { LATE, type Path, placeOf, REC } from './sim';
+
+export interface Colors {
+  /** 列車が駅間で停止した所 */
+  stop: string;
+  run: string;
+  late: string;
+  ink: string;
+  ink3: string;
+  line: string;
+  line2: string;
+  surface: string;
+  font: string;
+}
+export function readColors(): Colors {
+  const c = cssVars();
+  return {
+    stop: c('--trs-a0'),
+    run: c('--trs-run'),
+    late: c('--trs-late'),
+    ink: c('--ink'),
+    ink3: c('--ink-3'),
+    line: c('--line'),
+    line2: c('--line-2'),
+    surface: c('--surface'),
+    font: c('--sans'),
+  };
+}
 
 export interface Box {
   x: number;
@@ -79,7 +106,7 @@ export function lines(m: Model, b: Box, c: Colors, dpr: number): HTMLCanvasEleme
       }
       if (late !== null) g.stroke();
       /* 駅の間で止まった所 */
-      g.strokeStyle = c.asp[0];
+      g.strokeStyle = c.stop;
       g.lineWidth = 6;
       g.lineCap = 'round';
       for (const [a, z, p] of tr.halts) {
@@ -106,7 +133,7 @@ export function drawDia(
 ): void {
   const { t, run } = m;
   g.save();
-  g.font = `11px ${FONT}`;
+  g.font = `11px ${c.font}`;
   g.textBaseline = 'middle';
   g.lineWidth = 1;
   for (let q = 0; q * 60 <= SPAN_T + 1; q += step) {
@@ -129,7 +156,7 @@ export function drawDia(
     g.stroke();
     g.fillStyle = c.ink;
     g.textAlign = 'right';
-    g.font = `600 12px ${FONT}`;
+    g.font = `600 12px ${c.font}`;
     g.fillText(STATIONS[i], b.x - 8, y);
   });
   /* まだ来ていない時刻は薄くする */

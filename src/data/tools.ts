@@ -687,7 +687,7 @@ const LIST = [
     t: 'VVVF',
     d: '電車のモータ音を鳴らして同期と非同期のしくみを確かめます',
     ic: 'vv',
-    r: ['engine', 'doppler', 'outlet-voltage', 'transmission'],
+    r: ['engine', 'train-signal', 'outlet-voltage', 'transmission'],
     k: 'vvvf インバータ inverter 電車 鉄道 train railway モータ音 磁励音 走行音 誘導電動機 induction motor pwm パルス幅変調 同期 非同期 synchronous asynchronous キャリア carrier 基本波 1 パルス 3 パルス gto igbt シーメンス siemens ドレミファインバータ 歌う電車 東急 5000系 9000系 田園都市線 京急 新1000形 回生ブレーキ 全電気ブレーキ 物理モデル オーディオ audio 音響モデル',
   },
   {
@@ -998,7 +998,7 @@ const LIST = [
     t: 'ラウンドアバウト',
     d: '円形の交差点の大きさやルールを変えて車の流れを比べます',
     ic: 'ra',
-    r: ['signal-intersection', 'transmission', 'network-topology', 'state-machine'],
+    r: ['signal-intersection', 'transmission', 'network-topology', 'train-signal'],
     k: 'roundabout ラウンドアバウト 環状交差点 ロータリー rotary traffic circle 円形交差点 交差点 intersection junction 道路 road 交通 交通工学 traffic engineering 交通流 traffic flow 交通量 渋滞 congestion traffic jam 行列 待ち行列 queue 容量 交通容量 capacity すき間 ギャップ ギャップアクセプタンス gap acceptance 臨界流入ギャップ 追従 car following idm intelligent driver model 優先 priority yield give way 譲る ゆずれ 一時停止 横断歩道 crosswalk pedestrian crossing 歩行者 pedestrian 車 自動車 car バス bus バイク 右折 左折 左側通行 環道 エプロン 中央島 分離島 道路交通法 もしも what if シミュレーション simulation 立体 3d webgl',
   },
   {
@@ -1009,6 +1009,15 @@ const LIST = [
     ic: 'sg',
     r: ['roundabout', 'state-machine', 'network-topology', 'transmission'],
     k: 'signalized intersection signal intersection 信号つき交差点 信号付き交差点 信号のある交差点 信号交差点 交差点 十字路 crossroads junction 信号 信号機 traffic light traffic signal 青信号 黄信号 赤信号 右折信号 右折矢印 右折専用信号 矢印信号 arrow signal 時差式 現示 phase サイクル サイクル長 cycle length スプリット split 青時間 全赤 クリアランス 損失時間 飽和交通流率 saturation flow webster ウェブスター 車線 レーン lane 右折レーン 左折レーン 専用レーン 直進 右折 左折 導流線 停止線 スクランブル スクランブル交差点 scramble 歩車分離 横断歩道 crosswalk pedestrian 歩行者 歩行者信号 点滅 道路 road 交通 交通工学 traffic engineering 交通流 traffic flow 交通量 渋滞 congestion traffic jam 行列 待ち行列 queue 待ち時間 delay 交通容量 capacity 追従 car following idm intelligent driver model 車 自動車 car バス bus バイク 左側通行 道路交通法 シミュレーション simulation 立体 3d webgl',
+  },
+  {
+    id: 'train-signal',
+    c: '交通',
+    t: '閉そくと信号',
+    d: '線路の区切り方を変えて列車の間隔と遅れを比べます',
+    ic: 'tn',
+    r: ['signal-intersection', 'roundabout', 'vvvf', 'network-topology'],
+    k: 'train signal railway signalling 閉そくと信号 閉そく 閉塞 閉塞区間 閉そく区間 固定閉そく 固定閉塞 fixed block 移動閉そく 移動閉塞 moving block cbtc 自動閉塞 自動閉そく式 automatic block signal 鉄道 railway railroad 電車 列車 train 信号 信号機 signal 現示 aspect 色灯 進行 減速 注意 警戒 停止 制限速度 speed limit 運転間隔 運転時隔 時隔 headway 発車間隔 最小運転時隔 ダイヤ ダイヤグラム スジ 運行図表 train diagram timetable 時刻表 遅れ 遅延 delay 遅延の波及 delay propagation 余裕時分 停車時間 dwell time 駅間停止 運転見合わせ 単線 single track 複線 double track 行き違い 列車交換 すれ違い 対向列車 待避 待避線 追い越し 通過待ち 緩急接続 急行 各駅停車 折り返し 終点 渡り線 ポイント 分岐器 crossover ブレーキ 制動距離 braking distance 衝突 追突 安全 ats atc 輸送力 capacity 交通 シミュレーション simulation 立体 3d webgl',
   },
   {
     id: 'pendulum-clock',

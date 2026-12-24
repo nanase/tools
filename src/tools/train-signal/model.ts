@@ -41,8 +41,9 @@ export class Model {
   constructor(
     public setup: Setup,
     id: SceneId,
+    sec?: number,
   ) {
-    this.pick(id, setup.headway);
+    this.pick(id, setup.headway, sec);
   }
 
   /** 例を替える。間隔と発車の遅延は、その例の初めの値にする */
@@ -97,7 +98,12 @@ export class Model {
   }
   update(): void {
     const due = this.plans.map((p) => p.track.dep.map((d) => d + p.shift));
-    this.run = simulate(this.net, this.setup, this.services, T1 + 60, { holds: this.holds, due, order: this.order });
+    this.run = simulate(this.net, this.setup, this.services, T1 + 60, {
+      holds: this.holds,
+      due,
+      order: this.order,
+      from: T0,
+    });
     if (this.scene.alone) this.min = minHeadway(this.net.legs.a, this.plans[0].track, this.setup.mode);
     this.lates = this.run.tracks.map((tr, k) =>
       Float32Array.from({ length: Math.max(0, tr.p.length - 1) }, (_, i) => this.delay(k, tr.t0 + i * REC)),
@@ -132,6 +138,15 @@ export class Model {
   hold(train: number, stop: number, sec: number): void {
     this.holds = this.holds.filter((h) => h.train !== train || h.stop !== stop);
     if (sec > 0) this.holds.push({ train, stop, sec });
+    this.update();
+  }
+  /** 入っている発車の遅延を、すべて同じ秒数にする */
+  setSec(sec: number): void {
+    this.holds = this.holds.map((h) => ({ ...h, sec }));
+    this.update();
+  }
+  clear(): void {
+    this.holds = [];
     this.update();
   }
   extra(train: number, stop: number): number {
