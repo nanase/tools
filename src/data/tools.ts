@@ -146,7 +146,7 @@ const LIST = [
     t: 'FM ラジオ',
     d: '音楽を FM で放送して地形やアンテナで変わる音を聴きます',
     ic: 'fr',
-    r: ['am-radio', 'jjy-decoder', 'record', 'fm-synth'],
+    r: ['am-radio', 'jjy-decoder', 'record', 'wifi'],
     k: 'fm radio fmラジオ ラジオ 電波 受信 受信機 送信 送信塔 放送 放送局 fm放送 broadcast 変調 復調 検波 周波数変調 frequency modulation 周波数偏移 deviation アンテナ antenna 八木 八木アンテナ yagi ダイポール dipole ロッドアンテナ ステレオ stereo モノラル mono パイロット信号 pilot マルチパス multipath 反射 反射波 回折 山の陰 見通し 電波伝搬 propagation 電界強度 field strength erp 実効放射電力 混信 interference 弱肉強食 キャプチャ効果 capture effect しきい値 threshold 雑音 noise snr cnr sinad if 帯域幅 同調 tuning プリエンファシス ディエンファシス emphasis 等高線 飛行機 フラッター flutter スペクトル spectrum 音楽 オーディオ audio',
   },
   {
@@ -191,7 +191,7 @@ const LIST = [
     t: 'ネットワークトポロジー',
     d: 'ノードのつなぎ方を変えてパケットの届きやすさを比べます',
     ic: 'nt',
-    r: ['ping-traceroute', 'i2c', 'state-machine', 'roundabout'],
+    r: ['ping-traceroute', 'i2c', 'wifi', 'roundabout'],
     k: 'network topology ネットワーク トポロジ 通信網 グラフ理論 graph theory パケット packet ルーティング routing 経路 経路制御 中継 転送 forwarding ttl time to live 生存時間 ホップ hop ノード node 頂点 vertex エッジ edge リンク link 辺 次数 degree 直径 diameter 故障 障害 耐障害性 冗長 fault tolerance 消失 損失 packet loss ランダムウォーク random walk ポワソン過程 poisson process スター star ツリー tree 木 リング ring 閉路 メッシュ mesh 格子 grid 完全グラフ complete graph 正則グラフ regular graph ピーターセングラフ petersen heawood ヒーウッド ホフマン シングルトン hoffman singleton ムーアグラフ moore graph デザルグ desargues 正十二面体 スケールフリー scale-free barabasi albert スモールワールド small world watts strogatz ゾーンルーティング zone routing アドホックネットワーク ad hoc p2p',
   },
   {
@@ -202,6 +202,15 @@ const LIST = [
     ic: 'pg',
     r: ['network-topology', 'spi', 'i2c', 'state-machine'],
     k: 'ping traceroute tracert ピン ピング トレースルート トレースルータ ネットワーク network インターネット internet パケット packet icmp ip udp tcp/ip ttl time to live 生存時間 ホップ hop ルータ router 経路 route ルーティング routing 往復時間 往復遅延 rtt round trip time 遅延 レイテンシ latency 応答時間 エコー要求 echo request エコー応答 echo reply 時間超過 time exceeded ポート到達不能 port unreachable 到達不能 タイムアウト request timeout パケットロス packet loss 損失 海底ケーブル submarine cable 光ファイバー 疎通確認 ルーティングループ routing loop 端末 ターミナル terminal コマンド command サーバ server mtr',
+  },
+  {
+    id: 'wifi',
+    c: 'ネットワーク',
+    t: 'Wi-Fi',
+    d: '端末が電波を譲り合って送るしくみを家の中で確かめます',
+    ic: 'wi',
+    r: ['ping-traceroute', 'network-topology', 'i2c', 'fm-radio'],
+    k: 'wifi wi-fi wi fi ワイファイ ワイファイが遅い 無線 無線lan wlan wireless lan ネットワーク network ieee 802.11 802.11g 802.11a 802.11b csma/ca csma ca dcf 衝突 衝突回避 collision avoidance 搬送波感知 キャリアセンス carrier sense バックオフ backoff ランダムバックオフ コンテンションウィンドウ contention window スロット slot difs sifs ack 再送 送り直し retry アクセスポイント access point ap 親機 子機 ルータ router 端末 チャンネル channel 干渉 混信 interference 2.4ghz 隠れ端末 隠れ端末問題 hidden terminal hidden node 性能異常 performance anomaly スループット throughput 通信速度 速度 遅い mbps rssi dbm 電波強度 電波 壁 減衰 マンション ofdm ビアンキ bianchi',
   },
   {
     id: 'sampling-theorem',

@@ -130,6 +130,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   wavelet: 'wl',
   'wavelet-denoise': 'wd',
   'white-balance': 'wb',
+  wifi: 'wi',
   'wire-heating': 'wh',
   'z-transform': 'zt',
 };

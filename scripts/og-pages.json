@@ -16,6 +16,7 @@
   "spi": { "hues": ["yellow", "cyan"], "html": "a4b54cfc6475fcc6", "png": "43a58a56007f6d64" },
   "network-topology": { "hues": ["green", "yellow"], "html": "e80b7efa49d996b6", "png": "03a38634003305ce" },
   "ping-traceroute": { "hues": ["green", "cyan"], "html": "26aefbaa34559575", "png": "96eb004d599a8a13" },
+  "wifi": { "hues": ["green", "cyan"], "html": "0f370315099ff726", "png": "ed73871f4bf9b5b9" },
   "sampling-theorem": { "hues": ["cyan", "yellow"], "html": "9c6913d88ddf938a", "png": "37b6fb407656dbba" },
   "oversampling": { "hues": ["red", "cyan"], "html": "79b9c503cd23e05f", "png": "83c3880a55d4fe9a" },
   "fir": { "hues": ["yellow", "cyan"], "html": "973942847f81c00c", "png": "7c171e83637609b7" },

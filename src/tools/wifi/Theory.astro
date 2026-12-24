@@ -1,0 +1,126 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: '待ち時間の数え方と、台数と速さの式',
+    src: 'G. Bianchi, I. Tinnirello, “Remarks on IEEE 802.11 DCF Performance Analysis,” IEEE Communications Letters, vol. 9, no. 8, pp. 765–767, 2005',
+  },
+  {
+    for: '802.11g の時間の決まりと、台数ごとの速さの表',
+    src: 'K. Szczypiorski, J. Lubacz, “Saturation Throughput Analysis of IEEE 802.11g (ERP-OFDM) Networks,” PWC 2007',
+    url: 'https://ksz.tele.pw.edu.pl/pdf/pwc2007-szczypiorski-lubacz-cr.pdf',
+  },
+  {
+    for: '遅い端末がいると全員が遅くなること、RTS/CTS',
+    src: 'M. Heusse, F. Rousseau, G. Berger-Sabbatel, A. Duda, “Performance anomaly of 802.11b,” IEEE INFOCOM 2003',
+    url: 'https://drakkar.imag.fr/IMG/pdf/heusseduda.pdf',
+  },
+  {
+    for: 'チャンネルの間隔と重なり',
+    src: 'A. Mishra, E. Rozner, S. Banerjee, W. Arbaugh, “Exploiting Partially Overlapping Channels in Wireless Networks: Turning a Peril into an Advantage,” IMC 2005',
+    url: 'https://static.usenix.org/event/imc05/tech/full_papers/mishra/mishra.pdf',
+  },
+  {
+    for: '受信できる強さ、電波に気付く強さ、送信の広がり方',
+    src: 'M. Weiss, “WLAN Tests According to Standard 802.11a/b/g,” Application Note 1MA69, Rohde & Schwarz, 2014',
+    url: 'https://scdn.rohde-schwarz.com/ur/pws/dl_downloads/dl_application/application_notes/1ma69/1MA69_2e.pdf',
+  },
+  {
+    for: '屋内での電波の弱まり方',
+    src: 'ITU-R, “Propagation data and prediction methods for the planning of indoor radiocommunication systems and radio local area networks in the frequency range 900 MHz to 100 GHz,” Recommendation P.1238-3, 2003',
+    url: 'https://www.itu.int/dms_pubrec/itu-r/rec/p/R-REC-P.1238-3-200304-S!!PDF-E.pdf',
+  },
+  {
+    for: 'コンクリートの電気的な性質と、板を通り抜ける電波の式',
+    src: 'ITU-R, “Effects of building materials and structures on radio-wave propagation in the range of 1 MHz to 450 GHz,” Recommendation P.2040-4, 2025',
+    url: 'https://www.itu.int/rec/R-REC-P.2040-4-202509-I',
+  },
+];
+---
+<h3>順番を決める人がいない</h3>
+<p>同じチャンネルの端末は 1 つの電波を分け合います。2 台が同時に送ると親機の所で電波が重なり、どちらも読み取れません。Wi-Fi の基本の決まりには順番を割り当てる役がなく、端末がそれぞれ空きを確かめて送ります。この方式を CSMA/CA と呼びます。</p>
+<p>端末は送っている間、自分の電波が強すぎて相手の電波に気付けません。ぶつかったことは、親機からの返事（ACK）が来ないことで知ります。</p>
+
+<h3>送る前の待ち時間</h3>
+<p>電波が止まると、端末は DIFS と呼ぶ 28 µs の間を待ち、くじで決めた数 <math><mi>b</mi></math> を 9 µs ごとに 1 ずつ減らします<Cite n={[1, 2]} />。途中でほかの電波が出たら数をそのまま保ち、止まってから続きを数えます。電波が重なって読み取れなかった後は、28 µs の代わりに 88 µs 待ちます。</p>
+<div class="eqs">
+  <math display="block"><mrow><mtext>待ち時間</mtext><mo>=</mo><mn>28</mn><mspace width=".2em"/><mtext>µs</mtext><mo>+</mo><mi>b</mi><mo>×</mo><mn>9</mn><mspace width=".2em"/><mtext>µs</mtext></mrow></math>
+</div>
+<p>くじの範囲は初めが 0〜15 です。ぶつかるたびに 0〜31、0〜63 と約 2 倍に広がり、0〜1023 で止まります。届いたら 0〜15 に戻ります。混んでいるほど範囲が広がるので、同じ数を引く確率が下がります。</p>
+
+<h3>1 台でも 54 Mbps は出ない</h3>
+<p>1,500 バイトを 54 Mbps で送ると 254 µs かかります。待ち時間の平均、返事までの 10 µs、返事の 34 µs を足すと、1 回に使う時間は約 394 µs です。</p>
+<div class="eqs">
+  <math display="block"><mrow><mfrac><mrow><mn>1,500</mn><mo>×</mo><mn>8</mn><mspace width=".2em"/><mtext>ビット</mtext></mrow><mrow><mn>28</mn><mo>+</mo><mn>67.5</mn><mo>+</mo><mn>254</mn><mo>+</mo><mn>10</mn><mo>+</mo><mn>34</mn><mspace width=".2em"/><mtext>µs</mtext></mrow></mfrac><mo>≈</mo><mn>30.5</mn><mspace width=".2em"/><mtext>Mbps</mtext></mrow></math>
+</div>
+
+<h3>台数と速さ</h3>
+<p>どの端末もいつも送るデータを持っているとき、1 台が 1 スロットに送り始める確率を <math><mi>τ</mi></math> とします。<math><mi>n</mi></math> 台のうちの 1 台が送ってぶつかる確率 <math><mi>p</mi></math> は、ほかの <math><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></math> 台のどれかが同時に送る確率です<Cite n={1} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>p</mi><mo>=</mo><mn>1</mn><mo>−</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>τ</mi><mo>)</mo></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>
+</div>
+<p>互いに電波が届く端末がすべて 54 Mbps で送るとき、このツールの計算では次の速さになります。</p>
+<div class="tt-w"><table class="tt">
+  <thead><tr><th>端末の数</th><th>1 台あたり</th><th>合計</th><th>ぶつかった送信</th></tr></thead>
+  <tbody>
+    <tr><td>1 台</td><td>30.5 Mbps</td><td>30.5 Mbps</td><td>0 %</td></tr>
+    <tr><td>2 台</td><td>15.4 Mbps</td><td>30.7 Mbps</td><td>11 %</td></tr>
+    <tr><td>3 台</td><td>10.0 Mbps</td><td>30.1 Mbps</td><td>18 %</td></tr>
+    <tr><td>6 台</td><td>4.7 Mbps</td><td>28.4 Mbps</td><td>29 %</td></tr>
+    <tr><td>10 台</td><td>2.7 Mbps</td><td>27.0 Mbps</td><td>37 %</td></tr>
+    <tr><td>20 台</td><td>1.2 Mbps</td><td>24.9 Mbps</td><td>47 %</td></tr>
+  </tbody>
+</table></div>
+<p>合計はあまり減りません。台数が増えると 1 台が遅くなるのは、おもに時間を分け合うためです。</p>
+
+<h3>遅い端末がいると全員が遅くなる</h3>
+<p>順番はくじで決まるので、送る回数は平均するとどの端末もほぼ同じになります。1 回に使う時間は同じではありません。1,500 バイトを送る時間は 54 Mbps なら 254 µs、6 Mbps なら 2,078 µs です。遅い端末が 1 台いるだけで時間の大半を使われ、速い端末も遅い端末と同じくらいの速さに落ちます<Cite n={3} />。</p>
+
+<h3>電波の強さと送り方の速さ</h3>
+<p>端末は電波が弱いほど遅い送り方に変えます。親機が受け取るのに必要な強さは次のとおりです<Cite n={5} />。</p>
+<div class="tt-w"><table class="tt">
+  <thead><tr><th>送り方の速さ</th><th>54</th><th>48</th><th>36</th><th>24</th><th>18</th><th>12</th><th>9</th><th>6 Mbps</th></tr></thead>
+  <tbody><tr><td>必要な強さ</td><td>−65</td><td>−66</td><td>−70</td><td>−74</td><td>−77</td><td>−79</td><td>−81</td><td>−82 dBm</td></tr></tbody>
+</table></div>
+<p>電波は距離 <math><mi>d</mi></math> が 10 倍になるごとに 28 dB 弱まるとしました<Cite n={6} />。<math><mi>f</mi></math> は周波数 [MHz]、<math><mi>W</mi></math> は通り抜ける壁の弱まりの合計です。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>L</mi><mo>=</mo><mn>20</mn><mspace width="0.15em"/><msub><mi>log</mi><mn>10</mn></msub><mo>&#x2061;</mo><mspace width="0.15em"/><mi>f</mi><mo>+</mo><mn>28</mn><mspace width="0.15em"/><msub><mi>log</mi><mn>10</mn></msub><mo>&#x2061;</mo><mspace width="0.15em"/><mi>d</mi><mo>−</mo><mn>28</mn><mo>+</mo><mi>W</mi><mspace width="0.6em"/><mtext>dB</mtext></mrow></math>
+</div>
+
+<h3>互いに電波が届かない 2 台</h3>
+<p>親機をはさんで離れた 2 台は、相手が送っていても気付きません。空いていると思って送り始めるので、送信の途中でもぶつかります。「隠れ端末」と呼ぶ問題です。送る前に短い合図を親機とやり取りする RTS/CTS という方法で減らせますが、その分の時間がかかります<Cite n={3} />。このツールでは使っていません。</p>
+
+<h3>チャンネルの重なり</h3>
+<p>2.4 GHz のチャンネルは中心の周波数が 5 MHz ずつ離れています。1 つのチャンネルが約 20 MHz の幅を使うので、番号の近いチャンネルは重なります。1・6・11 のように 5 つ離せば、ほとんど重なりません<Cite n={4} />。</p>
+<ul class="tl">
+  <li>同じチャンネルなら、隣の家の端末とも順番を分け合う。遅くなるが、互いの送信は無駄になりにくい</li>
+  <li>1〜4 つ違いなら、相手の電波を Wi-Fi の信号として読み取れず、弱いうちは譲らない。互いの雑音になり、親機から遠い端末ほど遅くなりやすい。「もしも」の隣の端末は自分の親機に近く電波が強いので、ほとんど遅くならない</li>
+</ul>
+
+<h3>電波は強いのに遅いとき</h3>
+<p>端末の画面に出る電波の印は親機の電波の強さだけを表します。混み具合は分かりません。</p>
+<ul class="tl">
+  <li>同じ Wi-Fi でほかの端末がたくさん送っていれば、時間を分け合って遅くなる</li>
+  <li>電波の弱い端末がいるなら、その端末を親機に近づけると、ほかの端末も速くなる</li>
+  <li>隣の家の Wi-Fi と重なっているなら、チャンネルを 5 つ以上離すと影響が小さくなる</li>
+</ul>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>規格は 2.4 GHz の IEEE 802.11g で、古い 802.11b の端末はいないとする。新しい規格はまとめ送りや複数のアンテナで速くなるが、空きを待ってくじを引く基本の手順は同じ。Wi-Fi 6 からは、親機が順番を割り当てる方式も加わった</li>
+  <li>どの端末も 1,500 バイトのデータをいつも送り続ける。動画を見るときのような受け取る向きの通信は省いた</li>
+  <li>送信の強さは 15 dBm。壁は 1 枚で 15 dB 弱まるとした。厚さ 20 cm のコンクリートの計算値にあたる<Cite n={7} /></li>
+  <li>読み取れる電波は −82 dBm、読み取れない電波は −62 dBm から気付くとした。802.11a の決まりの値<Cite n={5} /></li>
+  <li>電波が重なったら、同じチャンネルならどちらも読み取れないとする。実際には強いほうが読めることもある</li>
+  <li>ずれたチャンネルの電波は雑音として足し、端末は読み取れる速さまで落とす</li>
+  <li>7 回送り直しても届かなければ、そのデータをあきらめて次を送る</li>
+  <li>時間の図と家の図は 1,000 分の 1 秒ほどの出来事を延ばして見せる。速さの値は同じ条件で 20 秒間送り続けたときの平均</li>
+  <li>電波は光の速さで進むので、本当は一瞬で家じゅうに届く。輪の広がりは、送っている間が分かるように付けた動き</li>
+</ul>
