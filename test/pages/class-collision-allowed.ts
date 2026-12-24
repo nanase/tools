@@ -23,7 +23,6 @@ export const ALLOWED: Allowed[] = [
     kind: 'override',
     note: '計算結果の枠。並び順（order・grid-area）を決める',
     pages: [
-      'bifurcation',
       'biquad',
       'colorcode',
       'convolution',
@@ -212,7 +211,7 @@ export const ALLOWED: Allowed[] = [
     base: 'styles/site.css',
     kind: 'override',
     note: '音の知らせ。間隔を変える',
-    pages: ['bifurcation', 'fm-synth', 'fm-synthesizer', 'noise', 'spatial-audio'],
+    pages: ['fm-synth', 'fm-synthesizer', 'noise', 'spatial-audio'],
   },
   { name: 't2', base: 'styles/site.css', kind: 'override', note: '図の 2 本目の線。太さを変える', pages: ['iir'] },
   {
@@ -227,7 +226,7 @@ export const ALLOWED: Allowed[] = [
     base: 'styles/site.css',
     kind: 'override',
     note: '再生のバー。上の間隔を変える',
-    pages: ['bifurcation', 'kalman'],
+    pages: ['kalman'],
   },
   {
     name: 'tp-tm',

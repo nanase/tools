@@ -1,46 +1,89 @@
 /* 分岐図のページだけのスタイル（共通は src/styles/site.css） */
 
-/* 枠の並び。スマホは 写像と分岐図 → 写像 → 音 → Feigenbaum 定数 → 式。
-   PC は上に写像と分岐図（全幅）、左の列に写像と音、右の列に Feigenbaum 定数、その下に式（全幅） */
-.a-fig{order:1}.a-map{order:2}.a-snd{order:3}.a-fg{order:4}.a-thy{order:5}
+/* 枠の並び。スマホは 分岐図 → 写像 → 詳細 → 式。PC は左に分岐図、右の列に写像と詳細、その下に式（全幅） */
+.a-fig{order:1}.a-map{order:2}.bf-view{order:3}.a-thy{order:4}
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+  .tgrid{grid-template-columns:minmax(0,1fr) 372px}
+}
+/* 右の列を送っても、分岐図は見えたままにする。画面が低くてパネルが入りきらないときは貼り付けない（下のボタンに届かなくなるため） */
+@media (--pc) and (min-height:600px){
+  .tgrid>.c1{position:sticky;top:calc(var(--rail-h) + 10px)}
 }
 
-/* 拡大の行 */
-.zrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px}
-.zl{font-size:12.5px;color:var(--ink-3);margin-right:2px}
-.zchips{display:contents}
-.zrow .chip{font-family:var(--sans)}
-.zrow .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
-.zrow .chip:disabled{opacity:.35;cursor:default}
-.zmode{margin-left:auto}
-.zmode button{font-family:var(--sans)}
+/* 見出しの右の読み値と、ドラッグの切り替え */
+.bf-rd{font:500 12.5px/1.3 var(--mono);color:var(--ink-3);white-space:nowrap}
+.bf-rd b{color:var(--ink);font-weight:700}
+.bf-rd i{font-family:var(--math);font-size:1.08em}
+.bf-mode button{font-family:var(--sans)}
 
-/* 4 面。クモの巣図（正方形）の右に分岐図（縦の x を共有）、下に縦向きの時系列（横の x を共有）、分岐図の下にリアプノフ指数（r を共有） */
-.quad{display:grid;gap:14px}
+/* 表示の範囲 */
+.bf-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px}
+.bf-bar .chips{gap:6px;margin:0}
+.bf-bar .chip{font-family:var(--sans)}
+.bf-bar #b-back{margin-left:auto}
+@media (--max-559){
+  .bf-bar{gap:4px}
+  .bf-bar .chips{display:contents}
+  .bf-bar #b-back{margin-left:0}
+}
+
+/* 図 */
 .q{display:flex;flex-direction:column;min-width:0}
-.vh{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:2px 10px;margin:0 0 5px;font-size:12.5px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+.bf-ly{margin-top:8px}
+.vh{display:flex;justify-content:space-between;gap:2px 10px;margin:0 0 5px;font-size:12.5px;font-weight:700;color:var(--ink-2);white-space:nowrap}
 .vh span{font-weight:400;color:var(--ink-3);font-family:var(--mono)}
 .vh span.vt{font-weight:700;color:var(--ink-2);font-family:inherit}
+.vh b{color:var(--ink)}
 .vh i{font-family:var(--math);font-size:1.08em}
-.quad canvas{display:block;width:100%;border:1px solid var(--line);border-radius:var(--r);box-shadow:inset 0 1px 3px rgb(0 0 0 / .19);background:var(--screen)}
-.quad canvas.drag{cursor:ew-resize;touch-action:pan-y}
-.quad canvas.drag:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+/* 周期と λ。値の桁が変わっても周期の位置を動かさない */
+.vh .bf-lam{display:flex;gap:14px}
+#b-lam{display:inline-block;min-width:6ch;text-align:right}
+.q canvas{display:block;width:100%;border:1px solid var(--line);border-radius:var(--r);box-shadow:inset 0 1px 3px rgb(0 0 0 / .19);background:var(--screen)}
+.q canvas.drag{cursor:ew-resize;touch-action:pan-y}
+.q canvas.drag:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .zoomdrag #cv-bif{cursor:crosshair;touch-action:none}
+#cv-bif{height:240px}
+#cv-ly{height:104px}
 #cv-cob{aspect-ratio:1/1}
-#cv-bif{aspect-ratio:2/1}
-#cv-ts{aspect-ratio:1/1.2}
-#cv-ly{aspect-ratio:2.6/1}
-@media (--min-760){
-  .quad{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 10px}
-  /* 分岐図の高さはクモの巣図に合わせる（縦の x を共有するため） */
-  #cv-bif{aspect-ratio:auto;flex:1 1 0;height:0;min-height:0}
+#cv-ts{height:170px}
+/* PC は、再生のボタンまでが最初の画面に収まるように、残りの高さを 2 つの図で分ける。
+   --bf-o は図のほかの部分の高さ。1100px より狭いと、表示の範囲のボタンと再生位置の文字が 2 行になる */
+@media (--pc){
+  .a-fig{--bf-o:405px}
+  #cv-bif{height:clamp(200px,(100dvh - var(--bf-o))*.78,520px)}
+  #cv-ly{height:clamp(72px,(100dvh - var(--bf-o))*.22,150px)}
 }
-.a-out{margin-top:12px}
+@media (--min-1100){
+  .a-fig{--bf-o:354px}
+}
 
 /* 掃引 */
-.tp{margin-top:14px}
+.bf-tp{margin-top:4px;padding:8px 4px;border:0}
+.bf-tpx{display:flex;align-items:center;gap:8px}
+@media not all and (--min-760){
+  .bf-tp{grid-template-columns:auto auto minmax(0,1fr)}
+  .bf-tpx{grid-column:1/-1;justify-content:space-between}
+}
+
+/* 式 */
+.eq{margin:0 0 6px;padding:7px 10px;border-radius:6px;background:var(--inset);font:15px/1.3 var(--math);color:var(--ink);white-space:nowrap;overflow-x:auto}
+.eq i{font-style:italic}
+
+/* 種類 */
+.a-map .chip{font-family:var(--sans)}
+
+/* 詳細（軌道・δ と α・音） */
+.bf-view .seg button{font-family:var(--sans)}
+.bf-v{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+/* 1 列の並びで幅があるときは、クモの巣図が大きくなりすぎないよう時系列と横に並べる */
+@media not all and (--max-559){
+  .bf-orb{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bf-orb #cv-ts{flex:1 1 0;height:0;min-height:0}
+}
+@media (--pc){
+  .bf-orb{grid-template-columns:minmax(0,1fr)}
+  .bf-orb #cv-ts{flex:none;height:clamp(120px,100dvh - 760px,190px)}
+}
 
 /* Feigenbaum 定数の表 */
 .ftw{overflow-x:auto}
@@ -54,12 +97,9 @@
 .ft tr.on td{background:var(--ink);color:var(--surface)}
 .ft .lim td{border-bottom:0;color:var(--ink-3)}
 .ft .lim td b{color:var(--ink);font-weight:500}
-.ft-none{margin:8px 0;color:var(--ink-3);font-size:13px}
-
-/* 式（見出しの下の帯） */
-.eq{font:15px/1.3 var(--math);color:var(--ink)}
-.eq i{font-style:italic}
-
-/* 音 */
-.snd-msg{margin:0 8px 6px}
-@media not all and (--min-760){#cv-ts{aspect-ratio:1/1}}
+.ft-none{margin:8px 0;text-align:left;color:var(--ink-3);font-size:13px}
+/* 右の列の幅に 5 列を収める */
+@media (--pc){
+  .ft{font-size:12px}
+  .ft th,.ft td{padding-inline:3px}
+}
