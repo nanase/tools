@@ -35,6 +35,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   fft: 'ff',
   fir: 'fir',
   floppy: 'fd',
+  'fluorescent-lamp': 'fl',
   'fm-radio': 'fr',
   'fm-synth': 'fms',
   'fm-synthesizer': 'fy',

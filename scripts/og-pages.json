@@ -45,6 +45,7 @@
   "z-transform": { "hues": ["orange", "cyan"], "html": "df8b8c2b8aa7c1b5", "png": "e2196c6aedd3fd1b" },
   "colorcode": { "hues": ["orange", "cyan"], "html": "8aabe27f2a8d2d70", "png": "b7833f60fdf9651e" },
   "led": { "hues": ["orange", "cyan"], "html": "9a3ef024fd90c871", "png": "a7f65921bb210872" },
+  "fluorescent-lamp": { "hues": ["orange", "yellow"], "html": "33b820f12527bb07", "png": "1e160f4c785807d5" },
   "pcb-coil": { "hues": ["orange", "cyan"], "html": "ccdd7553df58d045", "png": "9aa36f3c61ec3e1a" },
   "wire-heating": { "hues": ["yellow", "orange"], "html": "eea409e51acecb6b", "png": "27a16c58ba041696" },
   "outlet-voltage": { "hues": ["yellow", "cyan"], "html": "94cae9569d740636", "png": "9c56d1ad914d198b" },

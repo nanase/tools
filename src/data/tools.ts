@@ -289,7 +289,7 @@ const LIST = [
     t: 'CD',
     d: 'レーザーの光でピットを読むプレーヤーのしくみを確かめます',
     ic: 'cd',
-    r: ['pcm', 'mp3', 'led', 'qr-code'],
+    r: ['pcm', 'mp3', 'led', 'oversampling'],
     k: 'cd compact disc コンパクトディスク cd-da 音楽cd audio cd 光ディスク optical disc cdプレーヤー cdプレイヤー cd player 円盤 ディスク disc disk ピット pit ランド land トラック track らせん spiral レーザー laser 半導体レーザー laser diode 赤外線 infrared 780 nm 対物レンズ objective lens 開口数 numerical aperture na ピックアップ pickup 光ピックアップ optical pickup 受光部 フォトダイオード photodiode 非点収差法 astigmatism 円柱レンズ cylindrical lens ビームスプリッタ beam splitter ピント フォーカス focus サーボ servo トラッキング tracking 回折 diffraction 干渉 interference 反射 線速度一定 clv constant linear velocity 回転数一定 cav constant angular velocity 回転数 rpm 線速度 efm 8-14 変調 eight-to-fourteen modulation チャンネルビット channel bit 誤り訂正 error correction circ リードソロモン reed solomon インターリーブ interleave レッドブック red book iec 60908 ecma-130 44.1 khz 16 bit 反り warp プレーヤー シミュレータ simulator webgl',
   },
   {
@@ -460,8 +460,17 @@ const LIST = [
     t: 'LED',
     d: '電子が落ちて光になるしくみを色と電圧を変えて確かめます',
     ic: 'ld',
-    r: ['colorcode', 'timer555', 'color-space', 'ac-adapter'],
+    r: ['colorcode', 'fluorescent-lamp', 'color-space', 'ac-adapter'],
     k: 'led 発光ダイオード light emitting diode ダイオード diode 半導体 semiconductor pn接合 pn junction p型 n型 電子 electron 正孔 ホール hole 再結合 recombination バンドギャップ band gap bandgap バンド図 band diagram エネルギー 光子 photon 発光層 活性層 active layer 順方向 逆方向 順電圧 forward voltage vf 電流制限抵抗 抵抗器 resistor 過電流 波長 wavelength 赤外線 infrared 紫外線 ultraviolet 赤色 黄色 緑色 青色 砲弾型 窒化ガリウム gan ingan algainp gaas ショックレー shockley 電圧電流特性 iv curve 電池 回路 circuit シミュレータ simulator webgl',
+  },
+  {
+    id: 'fluorescent-lamp',
+    c: '電子回路',
+    t: '蛍光灯',
+    d: '放電で出た紫外線が光に変わるまでを拡大して確かめます',
+    ic: 'fl',
+    r: ['led', 'outlet-voltage', 'color-space', 'white-balance'],
+    k: '蛍光ランプ 蛍光管 直管 fluorescent lamp light tube 照明 lighting 器具 fixture 放電 discharge 低圧放電 グロー放電 glow アーク arc 点灯管 グロースタータ グローランプ glow starter スタータ式 安定器 ballast チョークコイル choke coil インダクタンス inductance バイメタル bimetal 電極 フィラメント filament electrode 予熱 preheat エミッタ emitter 電子放出 水銀 mercury hg 水銀蒸気 アルゴン argon 励起 excitation 紫外線 ultraviolet uv 254nm 蛍光体 phosphor 蛍光 fluorescence 三波長 rgb ちらつき flicker 点滅 切れかけ 寿命 黒化 黒ずみ エンドバンド fl20s 20形 100v 50hz シミュレータ simulator',
   },
   {
     id: 'pcb-coil',
@@ -487,7 +496,7 @@ const LIST = [
     t: 'コンセントの電圧',
     d: 'コンセントの電圧の決まり方と事故の起こり方を確かめます',
     ic: 'ov',
-    r: ['wire-heating', 'vvvf', 'oscilloscope', 'ac-adapter'],
+    r: ['wire-heating', 'vvvf', 'ac-adapter', 'fluorescent-lamp'],
     k: 'コンセント outlet socket プラグ plug 電源 商用電源 電灯線 mains 交流 ac 100v 200v 230v 400v 120v 電圧 voltage 実効値 rms 正弦波 波形 50hz 60hz 周波数 単相 単相3線式 単相三線式 split phase 三相 三相交流 three phase 三相4線式 V結線 Y結線 スター結線 変圧器 トランス transformer 柱上変圧器 電柱 中性線 neutral 活線 live 欠相 中性線欠相 断線 過電圧 overvoltage 漏電 感電 electric shock アース 接地 earth ground 漏電遮断器 elcb rcd gfci ブレーカ breaker 分電盤 tt tn 海外 アメリカ ヨーロッパ テスタ multimeter シミュレータ simulator',
   },
   {
@@ -731,7 +740,7 @@ const LIST = [
     t: 'ホワイトバランス',
     d: '光の色に合わせて写真の白を白に戻します',
     ic: 'wb',
-    r: ['demosaic', 'shading', 'prism-lens', 'color-space'],
+    r: ['demosaic', 'fluorescent-lamp', 'prism-lens', 'color-space'],
     k: 'white balance ホワイトバランス wb awb オートホワイトバランス auto white balance 色温度 color temperature ケルビン kelvin ミレッド mired 色かぶり 色かぶり補正 tint グリーン マゼンタ 色の転び 色転び グレーワールド gray world grey world ホワイトパッチ white patch レティネックス retinex スポイト カスタムホワイトバランス マニュアルホワイトバランス プリセット 太陽光 日陰 曇天 電球 白熱電球 蛍光灯 led ろうそく 混合光 ミックス光 mixed lighting 黒体放射 black body プランク planck 昼光 daylight d65 cie 分光 スペクトル spectrum 分光反射率 reflectance 分光感度 spectral sensitivity raw ゲイン gain 色順応 chromatic adaptation von kries フォン・クリース 相関色温度 cct mccamy カメラ camera 写真 photo',
   },
   {
