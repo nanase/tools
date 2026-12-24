@@ -8,9 +8,11 @@
 @media (--pc){
   .tgrid{grid-template-columns:404px minmax(0,1fr)}
   .a-sph,.a-thy{grid-column:1/-1}
+  /* 開いた 2 つは高さをそろえ、閉じたものは見出しだけにする */
+  .sh-aset.shut,.sh-aview.shut{align-self:start}
 }
 
-/* 切り替える中身。選んだものを data-v に写す。高さを取っておき、切り替えても下が動かないようにする */
+/* 切り替える中身。選んだものを data-v に写す。PC では高さを取っておき、切り替えても下が動かないようにする。スマホは下の図が遠くなるので取らない */
 .sh-tabs>[data-p]{display:none}
 .sh-tabs[data-v="mat"]>[data-p="mat"],
 .sh-tabs[data-v="lig"]>[data-p="lig"],

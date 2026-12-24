@@ -45,7 +45,7 @@ import { type Draw, type Mesh, ShadeRenderer, type Tile } from './render';
 import { INTERP, MODE } from './shader';
 
 initToolPage();
-addTip($('.a-sph .qbtn'), $('#sh-help'), $('.a-sph'));
+addTip($('.a-sph .qbtn'), $('#sh-help'), $('.a-sph'), true);
 
 const MAX_TILE = 512;
 const SPHERE_DIV = 64;
@@ -596,25 +596,31 @@ for (const el of $$('.sh-four,.sh-int,.sh-fur,#terms')) ro.observe(el);
 /* 狭い画面: 球が上へ外れたら、設定と図を見ている間は小さくして画面の上に残す */
 /** 小さくした球の下端 [px]。球がここより上へ外れたら切り替える（style.css の .sh-pin の高さ） */
 const PIN_BOTTOM = 174;
-/** 画面がこれより低いとき（スマートフォンの横向きなど）は、設定と図の場所がなくなるので残さない [px] */
-const PIN_MIN_H = 600;
+/**
+ * 画面がこれより低いとき（スマートフォンの横向き）は、設定と図の場所がなくなるので残さない [px]。
+ * 縦向きの小さな機種でアドレスバーが出入りしても、またがない値にする
+ */
+const PIN_MIN_H = 500;
 const narrow = widthQuery('--not-pc');
 const four = $('.sh-four');
 const hold = $('#sh-hold');
-const viewsEl = $('#sh-views');
+const viewPanel = $('.sh-aview');
 function pin(): void {
   const on =
     narrow.matches &&
     innerHeight >= PIN_MIN_H &&
     !four.classList.contains('nogl') &&
     hold.getBoundingClientRect().bottom < PIN_BOTTOM &&
-    viewsEl.getBoundingClientRect().bottom > PIN_BOTTOM + 80;
+    viewPanel.getBoundingClientRect().bottom > PIN_BOTTOM + 80;
   if (on === four.classList.contains('sh-pin')) return;
   /* 元の場所の高さを残し、下の設定が動かないようにする */
   hold.style.height = on ? `${hold.offsetHeight}px` : '';
   four.classList.toggle('sh-pin', on);
 }
 addEventListener('scroll', pin, { passive: true });
+/* パネルを開け閉めしたとき */
+const pinRo = new ResizeObserver(pin);
+for (const el of [$('.sh-aset'), viewPanel]) pinRo.observe(el);
 addEventListener('resize', () => {
   hold.style.height = '';
   four.classList.remove('sh-pin');
