@@ -1,0 +1,187 @@
+/* モンティ・ホール問題のページ */
+/* 変える場合（青）・変えない場合（橙）・どちらも同じ */
+:root{--mh-swap:#1f6fd6;--mh-stay:#d9730d;--mh-same:#eceee9}
+@media (--dark){:root{--mh-swap:#4b97f5;--mh-stay:#ee8a2e;--mh-same:#24292d}}
+.mh-swap{--c:var(--mh-swap)}
+.mh-stay{--c:var(--mh-stay)}
+@media (--pc){
+  .mh-page{grid-template-columns:minmax(0,1fr) 384px;align-items:start}
+  .mh-page>:is(.mh-how,.a-thy){grid-column:1/-1}
+}
+
+/* ---------- 舞台。明暗の配色によらず同じ色 ---------- */
+.mh-stage{position:relative;display:grid;grid-template-columns:218px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:544px;border-radius:var(--r);overflow:hidden;background:linear-gradient(#0000 0 78%,#5b3421 78% 78.6%,#a5683f 78.6%,#7a4727),radial-gradient(ellipse 60% 75% at 62% 40%,#3c7f86,#1c4f59 60%,#123640);color:#f4f1e6;user-select:none;-webkit-user-select:none}
+.mh-host{position:relative;grid-row:1/-1}
+.mh-host svg{position:absolute;left:28px;bottom:22px;width:138px;height:244px}
+.mh-say{position:absolute;left:14px;right:6px;bottom:284px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;min-height:80px;padding:11px 12px;border-radius:10px;background:#fbfaf4;color:#1b1f22;font:600 14px/1.5 var(--sans)}
+.mh-say::after{content:"";position:absolute;left:74px;bottom:-12px;border:7px solid;border-color:#fbfaf4 #0000 #0000 #fbfaf4}
+.mh-say p{flex:1;margin:0;word-break:auto-phrase;white-space:pre-line}
+.mh-act{display:flex;gap:6px}
+.mh-act .tg{flex:1;justify-content:center;min-height:36px;padding:0 6px;background:#fff;color:#1b1f22;border-color:#abb2aa;font-family:var(--sans);font-weight:700;box-shadow:0 1px 2px #0002}
+.mh-act .tg.mh-swap{background:#1f6fd6;border-color:#1f6fd6;color:#fff}
+.mh-act .tg.mh-stay{background:#b65c05;border-color:#b65c05;color:#fff}
+.mh-act .tg[hidden]{display:none}
+/* 得点板: 舞台の上から下がった表示盤 */
+.mh-board{justify-self:center;display:grid;grid-template-columns:repeat(3,auto);gap:5px 20px;align-items:baseline;margin:0 18px 0 8px;padding:9px 18px 10px;border-radius:0 0 10px 10px;background:#10181b;box-shadow:0 3px 10px #0006,inset 0 -1px 0 #fff2;font:600 13px/1.3 var(--sans);color:#d5dbd8;white-space:nowrap}
+.mh-board b{display:inline-block;min-width:4.1em;margin-left:7px;font:700 21px/1.2 var(--mono);font-variant-numeric:tabular-nums}
+.mh-board strong{grid-column:1/-1;justify-self:center;padding:2px 12px;border-radius:10px;background:#2b373c;color:#e6ebe8;font:700 13px/1.4 var(--sans)}
+.mh-board strong.mh-std{background:#ffd23f;color:#1b1f22}
+.mh-board .mh-swap b{color:#7db8ff}
+.mh-board .mh-stay b{color:#ffab5c}
+.mh-board em{display:inline-block;min-width:4.5em;margin-right:4px;font:600 14px/1.2 var(--mono);text-align:right}
+/* 扉。並べ方と大きさは doors.ts が --mh-* に入れる */
+.mh-doors{display:grid;grid-template-columns:repeat(var(--mh-cols),var(--mh-w));grid-auto-rows:calc(var(--mh-w)*1.9);gap:var(--mh-gy) var(--mh-gx);place-content:center;position:relative;bottom:var(--mh-up);padding:10px 18px 10px 8px;min-width:0;min-height:0}
+.mh-d{position:relative;width:100%;height:100%;padding:0;border:0;background:none;color:inherit;cursor:pointer;perspective:700px;font:700 calc(var(--mh-w)*.24)/1 var(--mono);-webkit-tap-highlight-color:transparent}
+.mh-d:disabled{cursor:default}
+/* 中の絵は isolation で枠の中に閉じ、閉じた扉より手前に出さない */
+.mh-fr{position:absolute;inset:0;border:calc(var(--mh-w)*.055) solid #e9d9b0;border-bottom-width:0;border-radius:calc(var(--mh-w)*.05) calc(var(--mh-w)*.05) 0 0;background:radial-gradient(ellipse at 50% 30%,#6b5a3e,#2a2118 75%);overflow:hidden;isolation:isolate;box-shadow:0 0 0 1px #0004,0 calc(var(--mh-w)*.05) calc(var(--mh-w)*.1) #0006}
+.mh-fr::after{content:"";position:absolute;inset:auto 0 0;height:20%;background:linear-gradient(#3a2b1c,#1b140e)}
+.mh-fr svg{position:absolute;z-index:1;left:6%;bottom:7%;width:88%;height:62%}
+.mh-leaf{position:absolute;inset:calc(var(--mh-w)*.055) calc(var(--mh-w)*.055) 0;display:grid;place-items:start center;padding-top:20%;border-radius:2px;background:linear-gradient(90deg,#fff2 0 3%,#0000 12%,#0000 85%,#0002),#c3452f;transform-origin:left;transition:transform .5s cubic-bezier(.4,0,.3,1);backface-visibility:hidden}
+.mh-leaf::before{content:"";position:absolute;inset:7% 12% 50%;border:max(1px,calc(var(--mh-w)*.02)) solid #8f2c1b;border-radius:3px;box-shadow:inset 0 1px 0 #fff2}
+.mh-leaf::after{content:"";position:absolute;right:9%;top:54%;width:9%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#d2a238 60%,#8a6417)}
+.mh-leaf span{position:relative;text-shadow:0 1px 2px #0008}
+.mh-on .mh-leaf{transform:rotateY(-104deg)}
+.mh-quick .mh-leaf{transition:none}
+.mh-dim{filter:brightness(.62) saturate(.7)}
+.mh-first .mh-fr{border-color:#ffd23f}
+.mh-d:is(.mh-first,.mh-to,.mh-bad)::after{content:"最初に選択";position:absolute;left:50%;top:100%;transform:translate(-50%,5px);padding:3px 7px;border-radius:9px;background:#ffd23f;color:#1b1f22;font:700 11px/1.2 var(--sans);white-space:nowrap}
+.mh-d.mh-to::after{content:"変えた先";background:#8fc1ff}
+.mh-quick .mh-d.mh-to::after{content:"変える先"}
+.mh-d.mh-bad::after{content:"司会者が開けた";background:#ff9d8f}
+.mh-many .mh-d::after{content:none!important}
+.mh-many .mh-first .mh-fr{box-shadow:0 0 0 3px #ffd23f}
+.mh-many .mh-to .mh-fr{box-shadow:0 0 0 3px #8fc1ff}
+.mh-doors .mh-win .mh-fr{border-color:#7ee08e;box-shadow:0 0 0 3px #7ee08e,0 0 26px #7ee08e88}
+.mh-doors .mh-bad .mh-fr{border-color:#ff8372;box-shadow:0 0 0 3px #ff8372}
+.mh-d:not(:disabled):hover .mh-leaf{filter:brightness(1.14)}
+.mh-d:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.mh-leaf{transition:none}}
+@media (--max-620){
+  .mh-stage{grid-template-columns:minmax(0,1fr);grid-template-rows:128px auto minmax(0,1fr);height:470px}
+  .mh-host{grid-row:1}
+  .mh-host svg{left:6px;bottom:0;width:66px;height:118px}
+  .mh-say{left:82px;right:10px;top:10px;bottom:auto;height:108px;min-height:0;padding:8px 11px;font-size:13px}
+  .mh-say::after{left:-12px;bottom:44px;border-color:#fbfaf4 #fbfaf4 #0000 #0000}
+  .mh-board{justify-self:stretch;grid-template-columns:auto auto;justify-content:space-between;gap:5px 12px;margin:0 8px;padding:7px 12px;border-radius:8px;font-size:12px}
+  .mh-board b{min-width:3.7em;margin-left:5px;font-size:16px}
+  .mh-board strong{grid-column:1;grid-row:1;justify-self:start;padding:2px 9px;font-size:12px}
+  .mh-board .mh-times{grid-column:2;grid-row:1;justify-self:end}
+  .mh-board em{min-width:0;font-size:12px}
+  .mh-doors{padding:8px 14px 14px}
+}
+
+/* 横に並べたまま舞台が狭いときは、表示板を 2 段にする */
+@media (--pc) and (max-width:1160px){
+  .mh-stage{grid-template-columns:176px minmax(0,1fr)}
+  .mh-host svg{left:14px}
+  .mh-say{left:10px;right:2px;padding:10px;font-size:13px}
+  .mh-say::after{left:62px}
+  .mh-board{grid-template-columns:auto auto;gap:5px 14px;margin:0 10px 0 6px;padding:8px 14px 9px}
+  .mh-board b{min-width:3.7em;margin-left:5px;font-size:17px}
+  .mh-board strong{grid-column:1;justify-self:start;padding:2px 9px;font-size:12px}
+  .mh-board .mh-times{grid-column:2;grid-row:1;justify-self:end}
+  .mh-board em{min-width:0;font-size:13px}
+  .mh-doors{padding-right:12px}
+}
+
+/* ---------- 条件 ---------- */
+/* 記号のない行だけなので、記号の欄を詰める */
+.mh-set .prow{--sw:0px}
+.mh-set .prow>.c-sym{display:none}
+.mh-set .prow.num{--fw:126px}
+.mh-set .c-name{word-break:auto-phrase}
+.mh-tip{margin:0;padding:7px 8px;min-height:calc(1.55em + 14px);font-size:12.5px;line-height:1.55;color:var(--ink-2);word-break:auto-phrase}
+/* 元の問題と同じ司会者は、ほかの例より大きく 1 段目に置く */
+#p-pre .chips{gap:6px 4px}
+#p-pre .chips::before{content:"条件を変えた例";order:1;flex:1 0 100%;margin-top:4px;font-size:12.5px;color:var(--ink-2)}
+#p-pre .chip{order:2}
+#p-pre .chip:first-child{order:0;flex:1 0 100%;justify-content:center;min-height:38px;border:2px solid #d9aa1f;font-size:14px;font-weight:700}
+#p-pre .chip:first-child[aria-pressed="true"]{background:#ffd23f;border-color:#c79a12;color:#1b1f22}
+@media (--max-620){
+  .mh-set .prow.num{--fw:112px;--uw:20px}
+  .mh-tip{min-height:calc(3.1em + 14px)}
+}
+
+/* ---------- 地図 ---------- */
+.mh-wide{container-type:inline-size}
+.mh-axes{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;margin-bottom:12px;font-size:13px;color:var(--ink-2)}
+.mh-two{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@container (min-width:640px){
+  .mh-axes{grid-template-columns:repeat(2,auto minmax(0,1fr))}
+  .mh-two{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+}
+:is(.mh-map,.mh-cut,.mh-trail){border:1px solid var(--line);border-radius:var(--r);background:var(--screen);overflow:hidden}
+:is(.mh-map,.mh-cut,.mh-trail) canvas{display:block;width:100%;height:100%}
+.mh-map{height:490px;cursor:crosshair;touch-action:pan-x pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.mh-map:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.mh-cutbar{display:flex;align-items:center;justify-content:space-between;height:32px;margin-bottom:8px;font-size:13px;color:var(--ink-2)}
+.mh-cut{height:450px}
+@media (--max-620){.mh-map{height:340px}.mh-cut{height:260px}}
+/* 凡例 */
+.mh-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:12.5px;color:var(--ink-2)}
+.mh-key span{display:inline-flex;align-items:center;gap:6px}
+.mh-key i{flex:none;box-sizing:border-box;width:12px;height:12px;border-radius:3px;background:var(--c)}
+.mh-key :is(.mh-k-line,.mh-k-dash,.mh-k-even){width:18px;height:0;border-top:2px solid var(--c);border-radius:0;background:none}
+.mh-key .mh-k-dash{border-top:2px dashed var(--ink)}
+.mh-key .mh-k-even{--c:var(--ink)}
+.mh-key .mh-k-ramp{width:120px;background:linear-gradient(90deg,var(--mh-stay),var(--mh-same),var(--mh-swap))}
+.mh-key .mh-k-now{width:14px;height:14px;border:2.5px solid var(--ink);border-radius:50%;background:var(--surface)}
+.mh-key .mh-k-big{width:14px;height:14px;border:2px solid var(--ink);border-radius:50%;background:linear-gradient(90deg,var(--mh-swap) 50%,var(--mh-stay) 50%)}
+.mh-key .mh-k-none{background:repeating-linear-gradient(135deg,var(--inset) 0 3px,var(--ink-3) 3px 4px);box-shadow:0 0 0 1px var(--line)}
+@media (--max-620){.mh-key .mh-k-ramp{width:64px}}
+
+/* ---------- 勝率 ---------- */
+.mh-note{margin:0 0 12px;font-size:12.5px;line-height:1.5;color:var(--ink-2)}
+.mh-rates{display:grid;gap:10px}
+.mh-rate{display:grid;grid-template-columns:5.2em minmax(0,1fr) 5.8em;gap:0 10px;align-items:center;font-size:14px}
+.mh-rate strong{font:700 20px/1.2 var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.mh-rate>span{grid-column:2/-1;font-size:12px;color:var(--ink-2)}
+.mh-rate em{font:500 12px/1 var(--mono)}
+.mh-bar{position:relative;height:30px}
+.mh-bar::before{content:"";position:absolute;inset:4px 0;border-radius:4px;background:var(--inset);box-shadow:inset 0 1px 3px var(--well),inset 0 0 0 1px var(--line)}
+.mh-bar i{position:absolute;inset:4px auto 4px 0;width:0;border-radius:4px;background:var(--c)}
+.mh-bar u{position:absolute;inset:0 auto 0 0;width:2px;margin-left:-1px;background:var(--ink)}
+.mh-counts{margin-top:14px}
+.mh-counts .m dt{max-width:78%}
+.m dd.mh-word{font-family:var(--sans);font-size:15px;font-weight:700}
+.mh-trail{height:176px;margin-top:14px}
+.mh-mine{display:grid;margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+.mh-mine b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+.mh-nw{white-space:nowrap}
+
+/* ---------- しくみの図 ---------- */
+.mh-how svg{max-width:228px}
+.mh-how text{fill:var(--ink);font:600 9.5px var(--sans);text-anchor:middle}
+.mh-how .mh-h-num{font:700 12px var(--mono)}
+.mh-how .mh-h-fr{fill:var(--screen);stroke:var(--ink-2);stroke-width:1.5}
+.mh-how .mh-h-leaf{fill:color-mix(in srgb,var(--ink-3) 30%,var(--screen))}
+.mh-how .mh-h-knob{fill:var(--ink-2)}
+.mh-how .mh-h-pick .mh-h-fr{stroke:var(--mh-stay);stroke-width:2.6}
+.mh-how .mh-h-pick .mh-h-leaf{fill:color-mix(in srgb,var(--mh-stay) 38%,var(--screen))}
+.mh-how .mh-h-to .mh-h-fr{stroke:var(--mh-swap);stroke-width:2.6}
+.mh-how .mh-h-to .mh-h-leaf{fill:color-mix(in srgb,var(--mh-swap) 38%,var(--screen))}
+.mh-how .mh-h-stay{fill:var(--mh-stay)}
+.mh-how .mh-h-swap{fill:var(--mh-swap)}
+.mh-how .mh-h-br{fill:none;stroke:var(--mh-swap);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mh-how .mh-h-goat{fill:none;stroke:var(--ink-2);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.mh-how .mh-h-goat path{fill:var(--screen)}
+.mh-how .mh-h-car{fill:#d8393b}
+.mh-how .mh-h-glass{fill:none;stroke:var(--ink-2);stroke-width:1.2;stroke-linejoin:round}
+.mh-how .mh-h-wheel{fill:var(--ink-2)}
+.mh-how .mh-h-mark{fill:none;stroke:var(--mh-stay);stroke-width:2}
+.mh-how .mh-h-no{fill:none;stroke:var(--line);stroke-width:1}
+/* 図の動き（決まりは styles/how.css）。keyframes には始まりの姿だけを書く */
+.mh-m-drop{--how-k:mh-m-drop}
+.mh-m-shut{transform-box:fill-box;transform-origin:left;--how-k:mh-m-shut}
+.mh-m-join{--how-k:mh-m-join}
+.mh-m-wide{--how-k:mh-m-wide}
+:is(.mh-m-a,.mh-m-b,.mh-m-c){--how-k:mh-m-fade;--how-e:linear(0,1 16%,1)}
+.mh-m-b{--how-e:linear(0,0 20%,1 36%,1)}
+.mh-m-c{--how-e:linear(0,0 42%,1 58%,1)}
+@keyframes mh-m-drop{from{transform:translateY(-14px);opacity:0}}
+@keyframes mh-m-shut{from{transform:scaleX(8)}}
+@keyframes mh-m-join{from{transform:translateX(21px)}}
+@keyframes mh-m-wide{from{d:path("M64 22V17H136V22")}}
+@keyframes mh-m-fade{from{opacity:0}}
