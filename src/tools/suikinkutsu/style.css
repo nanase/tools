@@ -52,6 +52,7 @@
 .sk-bar .snd-msg:not(:empty){position:absolute;left:0;bottom:calc(100% + 8px);z-index:2;margin:0;padding:5px 11px;border:1px solid var(--line);border-radius:7px;background:var(--surface)}
 
 /* かめの形を変える点と見本。かめに寄っている間だけ出す */
+.sk-pts{display:contents}
 .sk-hs{overflow:hidden;pointer-events:none}
 .sk-hs g{touch-action:none;outline:none;pointer-events:auto}
 .sk-ln{fill:none;stroke:#fff;stroke-width:1.4;stroke-dasharray:5 4;opacity:.7}
@@ -63,8 +64,8 @@
 .sk-hs g:is(:hover,:focus-visible) .sk-dot{fill:#ffcf4a}
 .sk-hs g:focus-visible .sk-dot{stroke:#ffcf4a;stroke-width:4}
 .sk-hs text{fill:#fff;font:600 12.5px var(--sans);paint-order:stroke;stroke:rgb(0 0 0/.75);stroke-width:3px;stroke-linejoin:round}
-.sk-hs,.sk-ed,.sk-dim{opacity:0;visibility:hidden;transition:opacity .25s}
-.sk-edit :is(.sk-hs,.sk-ed,.sk-dim){opacity:1;visibility:visible}
+.sk-hs,.sk-ed,.sk-dim{transition:opacity .25s}
+@starting-style{.sk-hs,.sk-ed,.sk-dim{opacity:0}}
 .sk-ed{position:absolute;left:14px;top:12px;display:grid;justify-items:start;gap:8px}
 .sk-ed p,.sk-dim{margin:0;padding:3px 9px;border-radius:5px;background:var(--sk-shade);color:var(--sk-ink);font-size:12.5px;line-height:1.5;font-variant-numeric:tabular-nums}
 .sk-ed p[hidden],#sk-undo[disabled]{display:none}

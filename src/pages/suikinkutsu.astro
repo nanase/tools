@@ -28,13 +28,13 @@ import Theory from '../tools/suikinkutsu/Theory.astro';
           <span class="sk-lb" data-k="air" hidden><span class="sk-w">空気の</span>圧力<i class="sk-hi"></i>高い<i class="sk-lo"></i>低い</span>
         </div>
         <svg class="sk-lead" aria-hidden="true"><path id="sk-lead" /></svg>
-        <svg class="sk-hs" id="sk-hs" role="group" aria-label="かめの形を変える点"></svg>
-        <div class="sk-ed">
+        <div class="sk-pts" id="sk-pts" hidden><svg class="sk-hs" id="sk-hs" role="group" aria-label="かめの形を変える点"></svg></div>
+        <div class="sk-ed" id="sk-ed" hidden>
           <Seg id="sk-pre" label="形の見本" choices={SHAPES.map((s) => [s.id, s.name, s.note] as const)} value="kame" nosave />
           <button type="button" class="pk-b sk-b" id="sk-undo" disabled>元の形に戻す</button>
           <p id="sk-tipp">白い点をドラッグして形を変更</p>
         </div>
-        <p class="sk-dim" id="sk-dim"></p>
+        <p class="sk-dim" id="sk-dim" hidden></p>
         <figure class="sk-photo" id="sk-photo" hidden>
           <canvas id="sk-ph" role="img" aria-label="水面の拡大。しずくのくぼみから泡が取り残され、縮んだりふくらんだりする"></canvas>
           <figcaption><b>水面の拡大</b><span id="sk-ph-t"></span></figcaption>

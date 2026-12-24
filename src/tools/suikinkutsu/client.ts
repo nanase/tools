@@ -172,7 +172,7 @@ const editor = new Editor($<SVGSVGElement>('#sk-hs'), shape, camera, reshape),
 
 function edit(on: boolean): void {
   editing = on;
-  stage.classList.toggle('sk-edit', on);
+  for (const id of ['#sk-pts', '#sk-ed', '#sk-dim']) $(id).hidden = !on;
   editBtn.setAttribute('aria-pressed', String(on));
   setText($('span', editBtn), on ? '全体を表示' : 'かめの形を変える');
 }
