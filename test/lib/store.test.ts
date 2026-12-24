@@ -162,4 +162,27 @@ describe('設定の保存', () => {
     expect(() => vi.advanceTimersByTime(300)).not.toThrow();
     expect(m.stored('p:r1')).toBe(1);
   });
+
+  it('follow は、ほかのタブが書いた値を取り込み、次の保存で古い値に戻さない', async () => {
+    const { m, ls, read } = await open('{"a":1,"song":"古い"}'),
+      got = vi.fn();
+    m.follow('song', got);
+    const [, hear] = vi.mocked(addEventListener).mock.calls.filter(([t]) => t === 'storage')[0] as unknown as [
+      string,
+      (e: { key: string | null }) => void,
+    ];
+    ls.setItem(KEY, '{"a":1,"song":"新しい"}');
+    hear({ key: 'ほかのキー' });
+    expect(got).not.toHaveBeenCalled();
+    hear({ key: KEY });
+    hear({ key: KEY });
+    expect(got.mock.calls).toEqual([['新しい']]);
+    m.store('a', 2);
+    vi.advanceTimersByTime(1000);
+    expect(read()).toEqual({ a: 2, song: '新しい' });
+    ls.removeItem(KEY);
+    hear({ key: null });
+    expect(got).toHaveBeenLastCalledWith(undefined);
+    expect(m.stored('song')).toBeUndefined();
+  });
 });
