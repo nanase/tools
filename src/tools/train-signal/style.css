@@ -1,0 +1,121 @@
+/* 信号の現示の色（a0 停止〜a4 進行）と、列車・遅れの色 */
+:root{--trs-a0:#d6402f;--trs-a1:#e47a1c;--trs-a2:#e8b400;--trs-a3:#9dbb2c;--trs-a4:#12a27c;--trs-run:#2a6a95;--trs-late:#a03c8c;--trs-late-ink:#fff}
+@media (--dark){:root{--trs-a0:#f0604e;--trs-a1:#f08c3c;--trs-a2:#f0c234;--trs-a3:#b5d044;--trs-a4:#25c79c;--trs-run:#7db8e4;--trs-late:#e58ad6;--trs-late-ink:#2a0d26}}
+
+/* 立体図 */
+.trs-fig{position:relative;height:560px;margin:-12px -14px 0;background:var(--street-sky);isolation:isolate;user-select:none;-webkit-user-select:none}
+.trs-fig canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.trs-fig canvas:active{cursor:grabbing}
+.trs-fig canvas:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+.trs-fig.nogl :is(canvas,.trs-st,.trs-tag,.trs-hint,.trs-view){visibility:hidden}
+.trs-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:60px 20px;text-align:center}
+.trs-msg[hidden]{display:none}
+.trs-top{position:absolute;left:12px;right:12px;top:12px;z-index:4;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.trs-top .seg{background:var(--surface);box-shadow:0 1px 4px var(--key-sh),inset 0 0 0 1px var(--line)}
+.trs-top .seg button{height:30px;padding:0 12px;font:500 13px/1 var(--sans);white-space:nowrap}
+.trs-hint{position:absolute;left:14px;top:58px;z-index:2;margin:0;padding:6px 12px;border-radius:9px;background:var(--ink);color:var(--surface);font:600 13px/1.5 var(--sans);pointer-events:none}
+.trs-hint[hidden]{display:none}
+.trs-view{position:absolute;right:12px;bottom:12px;z-index:2;display:flex;gap:6px}
+.trs-view button,.trs-btn{min-width:36px;min-height:34px;padding:0 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:600 13px/1.3 var(--sans);white-space:nowrap;cursor:pointer;box-shadow:0 1px 4px var(--key-sh)}
+.trs-view button:hover,.trs-btn:hover{border-color:var(--ink-3)}
+
+/* 駅名と列車の札 */
+.trs-st,.trs-tag{position:absolute;left:0;top:0;z-index:1;pointer-events:none;white-space:nowrap}
+.trs-st{padding:1px 9px;border-radius:4px;background:var(--surface);border:1px solid var(--line-2);font:700 12.5px/1.6 var(--sans)}
+.trs-tag{z-index:2;padding:1px 9px 2px;border-radius:12px;background:var(--surface);color:var(--ink);font:600 12px/1.6 var(--sans);box-shadow:0 1px 4px var(--key-sh)}
+.trs-st[hidden],.trs-tag[hidden]{display:none}
+.trs-tag i{font-style:normal}
+.trs-tag b{font:700 14px/1.4 var(--mono)}
+.trs-tag.trs-exp{border-left:5px solid var(--trs-run)}
+/* 遅れた列車は塗り、利用者が発車を遅らせる列車は縁取りにして分ける */
+.trs-tag.trs-late{background:var(--trs-late);color:var(--trs-late-ink)}
+.trs-tag.trs-wait{outline:2px solid var(--trs-late)}
+
+/* 凡例 */
+.trs-key{display:flex;flex-wrap:wrap;gap:3px 14px;margin:0;color:var(--ink-2);font-size:12px;line-height:1.6}
+.trs-key span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.trs-key i{flex:none;width:12px;height:12px;border-radius:50%}
+.trs-key .trs-ln{width:18px;height:0;border-radius:0;border-top:2.5px solid}
+.trs-key .trs-ds{width:18px;height:0;border-radius:0;border-top:1.5px dashed var(--ink-3)}
+.trs-key .trs-sq{border-radius:3px;height:6px;width:16px}
+.trs-key b{font:600 12px/1.4 var(--mono);color:var(--ink)}
+.trs-lim{margin:8px 0;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.trs-way svg{width:18px;height:10px;fill:none;stroke:var(--ink);stroke-width:2.4}
+
+/* ダイヤと集計 */
+.trs-hd{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;margin-bottom:2px}
+.trs-hd h3{margin:0;font:700 13px/1.6 var(--sans)}
+.trs-hd .trs-key{flex:1}
+.trs-dia{display:block;width:100%;height:230px;cursor:ew-resize;touch-action:pan-y}
+.trs-dia:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.trs-sum{display:flex;flex-wrap:wrap;gap:4px 28px;margin:6px 0 12px;padding:8px 0;border-block:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+.trs-sum b{margin:0 2px;font:700 17px/1.4 var(--mono);color:var(--ink);vertical-align:top}
+.trs-sum em{flex:1 1 370px;min-height:1.8em;line-height:1.8;font-style:normal;color:var(--warn);font-weight:600}
+.trs-all{color:var(--ink);font-weight:700}
+
+/* 例によって使わない凡例と集計 */
+#trs-panel:not([data-scene="single"]) .trs-way,
+#trs-panel:not([data-scene="pass"]) .trs-fast,
+#trs-panel:is([data-scene="rush"],[data-scene="pass"]) .trs-two,
+#trs-panel:is([data-scene="rush"],[data-scene="double"]) .trs-shut,
+#trs-panel:not([data-scene="rush"],[data-scene="double"]) .trs-min{display:none}
+
+/* 条件 */
+.trs-ps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+.trs-ps .prow{--sw:0px;--uw:28px;--fw:148px}
+.trs-ps .prow[hidden]{display:none}
+.trs-ps>div:has(>.trs-btn){padding:8px 0}
+
+@media (max-width:760px){
+  .trs-fig{height:min(120vw,520px)}
+  .trs-top{left:8px;right:8px;top:8px}
+  .trs-top .seg button{padding:0 9px;font-size:12px}
+  .trs-top .pk-b{min-height:34px;padding:0 10px;font-size:12.5px}
+  .trs-hint{top:auto;bottom:58px}
+  .trs-view [data-v="in"],.trs-view [data-v="out"]{display:none}
+  .trs-dia{height:210px}
+  .trs-sum em{font-size:12.5px}
+  .trs-ps{grid-template-columns:minmax(0,1fr)}
+}
+
+/* しくみの図 */
+.trs-how .trs-h0{fill:var(--trs-a0)}
+.trs-how .trs-h2{fill:var(--trs-a2)}
+.trs-how .trs-h3{fill:var(--trs-a3)}
+.trs-how .trs-h4{fill:var(--trs-a4)}
+.trs-how rect:is(.trs-h2,.trs-h3,.trs-h4){fill-opacity:.55}
+.trs-how rect.trs-soft{fill-opacity:.28}
+.trs-how .trs-hc{fill:var(--ink)}
+.trs-how .trs-hd{fill:var(--trs-run)}
+.trs-how .trs-hw{fill:none;stroke:var(--screen);stroke-width:2.4;stroke-dasharray:4 2}
+.trs-how .trs-hp{fill:none;stroke:var(--ink-3);stroke-width:1.4}
+.trs-how .trs-hr{fill:none;stroke:var(--ink-3);stroke-width:2}
+.trs-how .trs-pf{fill:color-mix(in srgb,var(--ink) 16%,var(--screen))}
+.trs-how .trs-ax{fill:none;stroke:var(--ink-3);stroke-width:1}
+.trs-how .trs-cv{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round}
+.trs-how .trs-pl{fill:none;stroke:var(--ink-3);stroke-width:1.3;stroke-dasharray:3 2.4}
+.trs-how .trs-lt{fill:none;stroke:var(--trs-late);stroke-width:2.2;stroke-linejoin:round}
+.trs-how .trs-st0{fill:none;stroke:var(--trs-a0);stroke-width:4;stroke-linecap:round}
+.trs-how .trs-cover{fill:var(--screen)}
+.trs-how .trs-pt{fill:var(--trs-run)}
+.trs-how .trs-back{transform:rotate(180deg);transform-origin:80px 55px}
+.trs-how .trs-tx{fill:var(--ink-2);font:600 9.5px var(--sans)}
+/* 1: 先行列車が次の区間に入りきると、手前の色が替わる */
+.trs-k-was{opacity:0;--how-k:trs-k-was;--how-e:linear(0,0 52%,1 53%,1)}
+@keyframes trs-k-was{from{opacity:1}}
+.trs-k-lead{--how-k:trs-k-lead;--how-e:linear(0,0 10%,.9 48%,1 60%,1)}
+@keyframes trs-k-lead{from{transform:translateX(-38px)}}
+/* 2: 曲線に沿って下る */
+.trs-k-dot{--how-k:trs-k-dot;--how-e:linear(0,1 65%,1)}
+@keyframes trs-k-dot{0%{transform:translate(-122px,-49.6px)}21%{transform:translate(-96px,-49.6px)}36%{transform:translate(-78px,-40.3px)}51%{transform:translate(-60px,-40.3px)}67%{transform:translate(-40px,-27.9px)}80%{transform:translate(-24px,-27.9px)}}
+/* 3: 図の続きを隠す面が、右へ退く */
+.trs-k-cover{--how-k:trs-k-cover;--how-e:linear(0,1 65%,1)}
+@keyframes trs-k-cover{from{transform:translateX(-147px)}}
+/* 4: 後続列車が、止まる所まで近づく */
+.trs-k-near{--how-k:trs-k-near;--how-e:linear(0,.8 42%,1 65%,1)}
+@keyframes trs-k-near{from{transform:translateX(-100px)}}
+/* 5: 先に着いた列車が待ち、対向列車が隣の線路に入る */
+.trs-k-go{--how-k:trs-k-go;--how-e:linear(0,1 32%,1)}
+@keyframes trs-k-go{0%{transform:translate(-110px,11px)}58%{transform:translate(-46px,11px)}71%{transform:translate(-32px,0)}}
+.trs-k-come{--how-k:trs-k-come;--how-e:linear(0,0 30%,1 65%,1)}
+@keyframes trs-k-come{0%{transform:translate(110px,-11px)}58%{transform:translate(46px,-11px)}71%{transform:translate(32px,0)}}

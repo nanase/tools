@@ -77,7 +77,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   'pole-zero':
     'a-coef a-fr a-geo a-imp a-z c-a c-b cont ctab fq geq grab imp lp lz pp psel ptw stw stz uc wa wl z-msg zbar zpl zz',
   'prism-lens': 'del gf nl over ry sep wk',
-  'proper-motion': 'on-star pin',
+  'proper-motion': 'on-star',
   'qr-code':
     'a-map a-mask alt bar best done e f k lost mk n3 n4 no over p q-bitbox q-bitbox-l q-bits q-blk q-capbar q-caplab q-cells q-chip q-chips q-cnt q-cwbox q-cws q-eq q-exp q-fig q-fmt q-insp q-left q-leg q-map q-mask q-masks q-masks-c q-meter q-meters q-mods q-more q-mrow q-ng q-note q-ok q-out q-pen q-pen-leg q-pill q-pills q-place q-replay q-right q-seg q-segs q-stage q-stagerow q-step q-stepnav q-sub q-sub2 q-tool q-tools q-txt s sc2 soil still x xd z',
   raytracing: 'a-cam a-img a-int a-lig a-ref gllost',
