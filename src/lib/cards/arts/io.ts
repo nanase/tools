@@ -43,14 +43,15 @@ function file(x: number, h: number, k: string, on: boolean): string {
 /* 動かすと、同じ大きさから 1 つずつ縮み、いちばん小さい JPEG にチェックが付く */
 export function art(t: number): string {
   const T = t ? mod(t, loop) : loop,
-    grow = ease(T / 0.5);
+    /* チェックが消えてから、JPEG を大きくする */
+    grow = ease((T - 0.15) / 0.45);
   let s = '';
   F.forEach((f, i) => {
-    const u = T < 0.5 ? 1 - grow : ease((T - 0.7 - i * 0.6) / 0.7),
+    const u = T < 0.6 ? 1 - grow : ease((T - 0.7 - i * 0.6) / 0.7),
       h = H + (hOf(f.kb) - H) * u;
-    s += file(f.x, h, f.k, i === 2 && (T < 0.3 || T > 2.9));
+    s += file(f.x, h, f.k, i === 2 && (T < 0.15 || T > 2.9));
   });
-  const c = T < 0.3 ? 1 - T / 0.3 : ease((T - 2.9) / 0.35);
+  const c = T < 0.15 ? 1 - T / 0.15 : ease((T - 2.9) / 0.35);
   if (c > 0.02) s += P('a w', 'M100 33.500L105 39L115 26', ` opacity="${r1(c)}"`);
   return s;
 }

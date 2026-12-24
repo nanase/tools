@@ -29,7 +29,7 @@ const cym = (x: number, y: number, r: number, tilt: number, on: boolean): string
 export function art(t: number): string {
   const f = mod(t * 8, 32),
     k = Math.floor(f + 1e-9),
-    /* 打った楽器は 1.6 刻みの間光る */
+    /* 打った楽器は 1.6 刻みの間光る。最後の刻みの余韻は次の周へ持ち越さない（止まった絵の 1 刻み目に低いタムが光らないように） */
     on = (n: string): boolean => PAT[n][k] !== '.' || (k > 0 && PAT[n][k - 1] !== '.' && f - k < 0.6),
     kick = on('kick'),
     dip = (n: string): number => (PAT[n][k] !== '.' ? r1(Math.sin((f - k) * Math.PI * 3) * 3 * (1 - (f - k))) : 0);
