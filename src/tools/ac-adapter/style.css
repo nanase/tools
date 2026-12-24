@@ -1,0 +1,112 @@
+/* ACアダプタのページ。100 V 側は橙、5 V 側は水色 */
+:root{--ac-hot:#b35c00;--ac-cold:#0a6e8a}
+@media (--dark){:root{--ac-hot:#ffb84a;--ac-cold:#66d6f2}}
+/* 立体の図。映像の色はテーマで変えない */
+.ac-film{position:relative;height:440px;margin:-12px -14px 0;background:#0a0d11;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.ac-film:active{cursor:grabbing}
+.ac-film:focus-visible{outline:2px solid #5a9cf0;outline-offset:-4px}
+.ac-film canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.ac-film.nogl :is(canvas,.ac-hint){visibility:hidden}
+.ac-hint{position:absolute;right:12px;bottom:10px;margin:0;color:#b9c7d5;font-size:12px;pointer-events:none;text-shadow:0 1px 3px #000}
+.ac-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;color:#d3dce4;font-size:14px;line-height:1.6;text-align:center}
+.ac-msg[hidden]{display:none}
+/* 段を選ぶ波形 */
+.ac-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0 -14px -14px;border-top:1px solid var(--line);border-radius:0 0 7px 7px;overflow:hidden;background:var(--screen)}
+.ac-tile{position:relative;display:grid;gap:4px;min-width:0;padding:10px 12px 11px;border:0;border-left:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ac-tile:first-child{border-left:0}
+.ac-tile:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.ac-tile[aria-pressed="true"]{background:var(--surface);box-shadow:inset 0 3px 0 var(--ink)}
+.ac-tile:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+.ac-tile canvas{display:block;width:100%;height:62px}
+.ac-t{display:flex;align-items:baseline;gap:6px;font-size:13.5px;font-weight:700;white-space:nowrap}
+.ac-t i{font:600 12px/1 var(--mono);color:var(--ink-3)}
+.ac-v{font:600 12.5px/1.3 var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-span{position:absolute;right:10px;top:12px;font:500 11px/1 var(--mono);color:var(--ink-3)}
+/* スイッチの周期まで拡大した波形 */
+.ac-span.ac-near{top:9px;padding:3px 5px;border-radius:3px;background:var(--ink-2);color:var(--surface)}
+/* 下の 3 つの枠 */
+.ac-low{display:grid;gap:18px 16px;align-items:start}
+.ac-low>*{min-width:0}
+@media (--pc){.ac-low{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 300px}}
+.ac-low .prow{--sw:0px}
+.ac-name{display:block;font-size:14px;line-height:1.6}
+.ac-line{margin:0 0 10px;font-size:14px;line-height:1.6}
+.ac-plot{padding:0;overflow:hidden}
+.ac-plot canvas{display:block;width:100%;height:236px}
+.ac-unit{margin-left:6px;font-size:15px;font-weight:500}
+/* 6 列では「スイッチング」と「拡大」が重なる幅から、3 列にする */
+@media (max-width:1179.98px){
+  .ac-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ac-tile:nth-child(4){border-left:0}
+  .ac-tile:nth-child(n+4){border-top:1px solid var(--line)}
+}
+@media (--max-760){
+  .ac-film{height:330px}
+  .ac-tile{padding:9px 8px}
+  .ac-tile canvas{height:46px}
+  .ac-t{font-size:12.5px;gap:4px}
+  .ac-v{font-size:11px;letter-spacing:-.04em}
+  .ac-tile .ac-span{position:static;justify-self:start}
+  .ac-span:not(.ac-near){padding:3px 0}
+  .ac-low .prow{--fw:136px;column-gap:5px}
+}
+/* しくみの図 */
+.ac-how{--h:var(--ac-hot);--c:var(--ac-cold);--g:#2f8a4b}
+@media (--dark){.ac-how{--g:#58c37a}}
+.ac-how svg{max-width:228px}
+.ac-how svg path,.ac-how svg rect{stroke-linejoin:round}
+.ac-how :is(.ac-h,.ac-c,.ac-ln,.ac-gd,.ac-off,.ac-g,.ac-m){fill:none;stroke:var(--ink-2);stroke-width:1.5}
+.ac-how .ac-h{stroke:var(--h);stroke-width:2.4}
+.ac-how .ac-c{stroke:var(--c);stroke-width:2.4}
+.ac-how .ac-off{stroke:var(--ink-3);stroke-width:2;opacity:.45}
+.ac-how .ac-offf{fill:var(--ink-3);opacity:.45}
+.ac-how .ac-g{stroke:var(--g);stroke-width:2.2}
+.ac-how .ac-m{stroke:var(--ink);stroke-width:2.2}
+.ac-how .ac-bold{stroke-width:2.8}
+.ac-how .ac-gd{stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:3 3}
+.ac-how .ac-hf{fill:color-mix(in srgb,var(--h) 30%,transparent)}
+.ac-how .ac-cf{fill:var(--c)}
+.ac-how .ac-cl{fill:color-mix(in srgb,var(--c) 22%,transparent)}
+.ac-how .ac-dot{fill:var(--screen);stroke:var(--ink-2);stroke-width:1.5}
+.ac-how .ac-core{fill:color-mix(in srgb,var(--h) 70%,var(--screen))}
+.ac-how .ac-core.ac-k-empty{fill:color-mix(in srgb,var(--c) 70%,var(--screen));opacity:.12}
+.ac-how .ac-fl{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:0 14}
+.ac-how .ac-hs{stroke:color-mix(in srgb,var(--h) 80%,var(--ink))}
+.ac-how .ac-thin{stroke-width:3.4}
+.ac-how .ac-cs{stroke:color-mix(in srgb,var(--c) 80%,var(--ink))}
+.ac-how .ac-box{fill:var(--screen);stroke:var(--ink-2);stroke-width:1.5}
+.ac-how .ac-bh{stroke:var(--h)}
+.ac-how .ac-bc{stroke:var(--c)}
+.ac-how .ac-ph{fill:color-mix(in srgb,var(--h) 14%,var(--screen))}
+.ac-how .ac-pc{fill:color-mix(in srgb,var(--c) 14%,var(--screen))}
+.ac-how .ac-iron{fill:var(--ink-2)}
+.ac-how .ac-wind{fill:color-mix(in srgb,var(--h) 55%,var(--screen))}
+.ac-how .ac-tx{fill:var(--ink);font:600 9.5px var(--sans);text-anchor:middle}
+.ac-how .ac-tx.ac-sm{font-size:8.5px}
+.ac-how .ac-halo{paint-order:stroke;stroke:var(--screen);stroke-width:3px}
+.ac-how .ac-th{fill:var(--h)}
+.ac-how .ac-tc{fill:var(--c)}
+/* しくみの図の動き（決まりは styles/how.css）。keyframes には始まりの姿だけを書く */
+.ac-k-flip{transform-origin:75px 45px;--how-k:ac-k-flip;--how-e:linear(0,0 15%,1 55%,1)}
+.ac-k-draw{stroke-dasharray:1;--how-k:ac-k-draw}
+.ac-k-show{--how-k:ac-k-hide;--how-e:linear(0,0 45%,1 65%,1)}
+.ac-k-fill{--how-k:ac-k-dim}
+.ac-k-empty{--how-k:ac-k-full}
+.ac-k-flow{--how-k:ac-k-flow}
+.ac-k-wipe{--how-k:ac-k-wipe}
+.ac-k-first{--how-k:ac-k-hide;--how-e:linear(0,0 8%,1 20%,1)}
+.ac-k-second{--how-k:ac-k-hide;--how-e:linear(0,0 28%,1 40%,1)}
+.ac-k-third{--how-k:ac-k-hide;--how-e:linear(0,0 48%,1 60%,1)}
+.ac-k-right{--how-k:ac-k-right}
+.ac-k-left{--how-k:ac-k-left}
+.ac-k-shrink{transform-origin:112px 67px;--how-k:ac-k-shrink;--how-e:linear(0,0 15%,1 60%,1)}
+@keyframes ac-k-flip{from{transform:scaleY(-1)}}
+@keyframes ac-k-draw{from{stroke-dashoffset:1}}
+@keyframes ac-k-hide{from{opacity:0}}
+@keyframes ac-k-dim{from{opacity:.08}}
+@keyframes ac-k-full{from{opacity:1}}
+@keyframes ac-k-flow{from{stroke-dashoffset:112}}
+@keyframes ac-k-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes ac-k-right{from{transform:translateX(-14px);opacity:0}}
+@keyframes ac-k-left{from{transform:translateX(14px);opacity:0}}
+@keyframes ac-k-shrink{from{transform:scale(2.5)}}

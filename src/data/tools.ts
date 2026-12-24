@@ -442,7 +442,7 @@ const LIST = [
     t: 'LED',
     d: '電子が落ちて光になるしくみを色と電圧を変えて確かめます',
     ic: 'ld',
-    r: ['colorcode', 'timer555', 'color-space', 'passive-combination'],
+    r: ['colorcode', 'timer555', 'color-space', 'ac-adapter'],
     k: 'led 発光ダイオード light emitting diode ダイオード diode 半導体 semiconductor pn接合 pn junction p型 n型 電子 electron 正孔 ホール hole 再結合 recombination バンドギャップ band gap bandgap バンド図 band diagram エネルギー 光子 photon 発光層 活性層 active layer 順方向 逆方向 順電圧 forward voltage vf 電流制限抵抗 抵抗器 resistor 過電流 波長 wavelength 赤外線 infrared 紫外線 ultraviolet 赤色 黄色 緑色 青色 砲弾型 窒化ガリウム gan ingan algainp gaas ショックレー shockley 電圧電流特性 iv curve 電池 回路 circuit シミュレータ simulator webgl',
   },
   {
@@ -469,8 +469,17 @@ const LIST = [
     t: 'コンセントの電圧',
     d: 'コンセントの電圧の決まり方と事故の起こり方を確かめます',
     ic: 'ov',
-    r: ['wire-heating', 'vvvf', 'oscilloscope', 'passive-combination'],
+    r: ['wire-heating', 'vvvf', 'oscilloscope', 'ac-adapter'],
     k: 'コンセント outlet socket プラグ plug 電源 商用電源 電灯線 mains 交流 ac 100v 200v 230v 400v 120v 電圧 voltage 実効値 rms 正弦波 波形 50hz 60hz 周波数 単相 単相3線式 単相三線式 split phase 三相 三相交流 three phase 三相4線式 V結線 Y結線 スター結線 変圧器 トランス transformer 柱上変圧器 電柱 中性線 neutral 活線 live 欠相 中性線欠相 断線 過電圧 overvoltage 漏電 感電 electric shock アース 接地 earth ground 漏電遮断器 elcb rcd gfci ブレーカ breaker 分電盤 tt tn 海外 アメリカ ヨーロッパ テスタ multimeter シミュレータ simulator',
+  },
+  {
+    id: 'ac-adapter',
+    c: '電子回路',
+    t: 'ACアダプタ',
+    d: 'コンセントの 100 V を 5 V の直流に変えるしくみを確かめます',
+    ic: 'ac',
+    r: ['outlet-voltage', 'led', 'vvvf', 'passive-combination'],
+    k: 'ac アダプタ acアダプタ エーシーアダプタ ac adapter 電源アダプタ 充電器 charger usb 充電 電源 電源回路 power supply スイッチング電源 switching power supply smps フライバック flyback コンバータ converter ac-dc 交流 直流 100 v 5 v 整流 rectifier ブリッジ整流 bridge ダイオード diode 平滑 コンデンサ capacitor リプル ripple トランス transformer 変圧器 トランジスタ mosfet pwm デューティ duty フォトカプラ photocoupler optocoupler 帰還 フィードバック feedback 絶縁 isolation 定電圧ダイオード ツェナー zener ヒューズ fuse 基板 立体 3d webgl シミュレータ simulator',
   },
   {
     id: 'logic-gates',
