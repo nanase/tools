@@ -1,0 +1,109 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import { EQ, fracRow, mi, mn, PL, par, sqrt, square, supRow, symUp } from '@lib/page/mathml';
+
+// 動作原理と式
+const f = mi('f'),
+  r = mi('r'),
+  d = mi('d'),
+  a = mi('a'),
+  L = mi('L'),
+  c = mi('c'),
+  u = mi('u'),
+  n = mi('n'),
+  g = mi('γ'),
+  rho = mi('ρ'),
+  pi = mi('π', true),
+  P = symUp('P', 'a'),
+  two = mn(2),
+  three = mn(3);
+const REFS = [
+  {
+    for: '水琴窟の作りと、水の深さ・かめの形の良し悪し',
+    src: '平山勝蔵, 庭園の水琴窟について, 造園雑誌 22(3), 14–17, 1959',
+    url: 'https://www.jstage.jst.go.jp/article/jila1934/22/3/22_3_14/_article/-char/ja/',
+  },
+  {
+    for: 'かめの響きの高さ',
+    src: '岸塚正昭, 水琴窟の音響構造に関する実験的考察, 造園雑誌 55(5), 133–138, 1992',
+    url: 'https://www.jstage.jst.go.jp/article/jila1934/55/5/55_5_133/_article/-char/ja/',
+  },
+  {
+    for: '響きの長さと、音の高さの分布',
+    src: '岩瀬昭雄, 伝統の仕掛けの音, 騒音制御 24(3), 198–201, 2000',
+    url: 'https://www.jstage.jst.go.jp/article/souonseigyo1977/24/3/24_3_198/_article/-char/ja/',
+  },
+  {
+    for: 'しずくの落ちる高さと泡の大きさ',
+    src: '大泉ほか, 水琴窟に関する研究, 日本機械学会 環境工学総合シンポジウム講演論文集, 114, 2000',
+    url: 'https://www.jstage.jst.go.jp/article/jsmeenv/2000.10/0/2000.10_61/_article/-char/ja',
+  },
+  {
+    for: '水面の下の泡から空気中の音が生まれる仕組み',
+    src: 'S. Phillips, A. Agarwal, P. Jordan, The sound produced by a dripping tap is driven by resonant oscillations of an entrapped air bubble, Scientific Reports 8, 9515, 2018',
+    url: 'https://www.nature.com/articles/s41598-018-27913-0',
+  },
+  {
+    for: '泡の音の弱まる速さ',
+    src: 'K. van den Doel, Physically based models for liquid sounds, ACM Transactions on Applied Perception 2(4), 534–546, 2005',
+    url: 'https://doi.org/10.1145/1101530.1101554',
+  },
+];
+---
+<h3>水琴窟の作り</h3>
+<p>水琴窟は、底に穴をあけたかめを伏せて埋め、手水鉢の水をしずくにして中へ落とす庭の仕掛けです。かめの下に溜まる水の深さは排水管の高さで決まります。1959 年の論文に載る断面図では、内径が 30 cm、深さが 39 cm、しずくの落ちる穴の直径が 3 cm です<Cite n={1} />。</p>
+
+<h3>泡の音</h3>
+<p>しずくが水面に当たる音はごく小さく、聞こえる音のほとんどは水の中に残った泡から出ます。泡は閉じ込めた空気がばねになって縮んだりふくらんだりし、その揺れが水面を動かして空気の音になります<Cite n={5} />。半径 <math set:html={r} /> の泡の周波数 <math set:html={f} /> と、音の弱まる速さ <math set:html={d} /> は次の式で求めます<Cite n={[4, 6]} />。</p>
+<div class="eqs">
+  <math display="block" set:html={`${f}${EQ}${fracRow(mn(1), `${two}${pi}${r}`)}${sqrt(fracRow(`${three}${g}${P}`, rho))}`} />
+  <math display="block" set:html={`${d}${EQ}${fracRow(mn('0.13'), r)}${PL}${fracRow(mn('0.0072'), supRow(r, `${three}<mo>/</mo>${two}`))}`} />
+</div>
+<ul class="tl">
+  <li><math set:html={P} />・<math set:html={rho} />: 大気圧と水の密度</li>
+  <li><math set:html={g} />: 空気の比熱比（1.4）</li>
+  <li><math set:html={d} />: 1 秒あたりの弱まり方。振れ幅が 1/e になる時間の逆数で、<math set:html={r} /> は m で入れる</li>
+</ul>
+<p>半径 1.7 mm の泡は約 1.9 kHz で鳴り、約 6 ミリ秒で 1/e に弱まります。しずくの落ちる高さが 14 cm・28 cm・40 cm のとき、泡の半径は 1.4 mm・1.7 mm・2.0 mm と測られています<Cite n={4} />。このツールもこの値をつないで使うので、水を深くすると落ちる高さが減り、泡が小さくなって音が高くなります。</p>
+
+<h3>かめの響き</h3>
+<p>泡の音は一瞬ですが、かめの中の空気には揺れやすい周波数がいくつもあり、その周波数の音だけが長く残ります。壁がまっすぐな円筒なら、周波数は次の式で決まります<Cite n={2} />。</p>
+<div class="eqs">
+  <math display="block" set:html={`${f}${EQ}${fracRow(c, `${two}${pi}`)}${sqrt(`${square(par(fracRow(u, a)))}${PL}${square(par(fracRow(`${n}${pi}`, L)))}`)}`} />
+</div>
+<ul class="tl">
+  <li><math set:html={c} />: 空気中の音の速さ（340 m/s とする）</li>
+  <li><math set:html={a} />・<math set:html={L} />: 円筒の半径と、水面から天井までの高さ</li>
+  <li><math set:html={u} />: 半径方向の揺れ方で決まる数（0・3.83・7.02…）</li>
+  <li><math set:html={n} />: 上下方向の揺れ方の番号（0・1・2…）</li>
+</ul>
+<p>図のかめは円筒とは限らないので、空気を細かな三角形に分けて同じ波の方程式を解きます。円筒の形で計算すると、式の値と 0.6 % 以内で合います。かめが大きいほど <math set:html={a} /> と <math set:html={L} /> が大きくなって音は低くなり、水を深くすると <math set:html={L} /> が縮んで音は高くなります。</p>
+<p>響きの長さは、壁で少しずつ失われる分で決まります。内径 60 cm の水琴窟で測った残響時間は 1〜2 kHz で約 1.7 秒、4 kHz で約 1.2 秒でした<Cite n={3} />。壁で失う割合はこの測定に合わせたので、大きなかめほど長く響きます。</p>
+
+<h3>図の色と速さ</h3>
+<p>橙は圧力がまわりより高い所、青は低い所です。本当の揺れは 1 秒に数百回から数千回で目で追えないので、色の動きは実際の 1/900 の速さにしています。「水面の拡大」も、泡ができる前後だけを遅くして見せます。</p>
+
+<h3>資料によって違うこと</h3>
+<ul class="tl">
+  <li><b>天井の形</b>: 釣り鐘のように丸いのが最もよいとする資料<Cite n={1} />と、水平がよいとする資料<Cite n={2} />がある</li>
+  <li><b>水切り</b>: 穴のまわりに突起を付けてしずくを切る作りを、要るとする資料<Cite n={1} />と、作らないとする資料<Cite n={2} />がある</li>
+  <li><b>泡の大きさ</b>: 半径 1.4〜2.0 mm（約 2 kHz）とする測定<Cite n={4} />のほか、直径 0.71 mm（約 9 kHz）の例<Cite n={5} />もある。しずくの大きさと速さが違うためと考えられる</li>
+  <li><b>強まる音</b>: 上下方向の揺れだけでほぼ説明できるとする資料<Cite n={4} />と、半径方向の揺れも合わせて説明する資料<Cite n={2} />がある</li>
+</ul>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>泡の大きさの測定値<Cite n={4} />は、資料では「直径」と書かれているが、周波数と合うのは半径なので半径とみなす</li>
+  <li>しずくは水面の中央に落ち、音は天井の中央の穴から出るとする。中心の軸について対称な揺れだけを計算する</li>
+  <li>穴は小さいので、穴の大きさによる響きの変化は計算しない</li>
+  <li>計算する音は約 4.5 kHz まで、大きなかめでは約 3.9 kHz までとする</li>
+  <li>壁で失う割合は、どの大きさと形のかめでも同じとする</li>
+  <li>しずくの間隔・泡の数・泡の大きさは、しずくごとに少しずつ変える</li>
+  <li>「水を流す」では、しずくの間隔を 1/6 に縮め、10 秒ほどかけて元に戻す</li>
+  <li>水面のくぼみと水柱の形は、水の流れを計算したものではなく、想像で描いた</li>
+  <li>庭の石・手水鉢・土の色も想像で描いた</li>
+</ul>

@@ -31,6 +31,7 @@
   "doppler": { "hues": ["orange", "cyan"], "html": "9e3bdbfe75a9b9d3", "png": "07f18128836c2cfe" },
   "reverb": { "hues": ["orange", "cyan"], "html": "d67fdedf4ea576d3", "png": "44785738dbaf176e" },
   "thunder": { "hues": ["cyan", "yellow"], "html": "ef13c09b13a9fef2", "png": "62e9cf31a1340931" },
+  "suikinkutsu": { "hues": ["cyan", "yellow"], "html": "2b3bdf5c227b1593", "png": "1e2a8aa951c0a1a6" },
   "shepard-tone": { "hues": ["cyan", "yellow"], "html": "989202f9cca6f720", "png": "d2d5c0bff2e0e646" },
   "spatial-audio": { "hues": ["orange", "cyan"], "html": "d283b8454313b91e", "png": "665f1c804de8474d" },
   "guitar": { "hues": ["yellow", "cyan"], "html": "69df5fe459edbc33", "png": "87242e6fef5ec2b6" },
