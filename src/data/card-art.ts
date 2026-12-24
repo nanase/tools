@@ -110,6 +110,7 @@ import * as sf from '@lib/cards/arts/sf';
 import * as sg from '@lib/cards/arts/sg';
 import * as sh from '@lib/cards/arts/sh';
 import * as shp from '@lib/cards/arts/shp';
+import * as sk from '@lib/cards/arts/sk';
 import * as sm from '@lib/cards/arts/sm';
 import * as smp from '@lib/cards/arts/smp';
 import * as snw from '@lib/cards/arts/snw';
@@ -134,6 +135,7 @@ import * as wb from '@lib/cards/arts/wb';
 import * as wd from '@lib/cards/arts/wd';
 import * as wf from '@lib/cards/arts/wf';
 import * as wh from '@lib/cards/arts/wh';
+import * as wi from '@lib/cards/arts/wi';
 import * as wv from '@lib/cards/arts/wv';
 import * as xo from '@lib/cards/arts/xo';
 import * as zt from '@lib/cards/arts/zt';
@@ -270,6 +272,8 @@ const ARTS = {
   fl,
   cd,
   mbx,
+  sk,
+  wi,
   tc,
 } satisfies Record<string, ArtModule>;
 
