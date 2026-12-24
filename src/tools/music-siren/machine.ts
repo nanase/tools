@@ -24,6 +24,9 @@ export interface Voicer {
   set(s: Setup): void;
   rps(v: number): void;
   open(i: number, v: number, at: number): void;
+  /** 手で押している音のふた。曲の開け閉めとは別に持つ */
+  hold(i: number, on: boolean): void;
+  /** open で送った分をすべて取り消して閉じる */
   clear(): void;
 }
 /** 変えた値の保存の形 */
@@ -47,8 +50,10 @@ export class Machine {
   readonly open: number[] = TONES.map(() => 0);
   private readonly want: number[] = TONES.map(() => 0);
   private readonly held = new Set<number>();
-  /** 選んでいる音 */
+  /** 選んでいる音。穴の数を変える相手 */
   pick = 2;
+  /** 断面に映す音。曲を追う間は pick と違う */
+  view = 2;
   playing = false;
   /** 先に音へ送る時間 [s]。画面が隠れて間引かれる間は長くする */
   ahead = AHEAD;
@@ -74,13 +79,13 @@ export class Machine {
   get busy(): boolean {
     return this.playing || this.crank || this.held.size > 0 || (this.kind === 'hand' && this.rps > STILL);
   }
-  n(i = this.pick): number {
+  n(i = this.view): number {
     return this.kind === 'music' ? this.holes[i] : this.one[this.kind];
   }
-  ratio(i = this.pick): number {
+  ratio(i = this.view): number {
     return this.kind === 'music' ? TONES[i].r : 1;
   }
-  hz(i = this.pick): number {
+  hz(i = this.view): number {
     return pitch(this.n(i), this.rps * this.ratio(i));
   }
   setHoles(n: number): void {
@@ -129,7 +134,7 @@ export class Machine {
   }
   setKind(k: Kind): void {
     if (k === this.kind) return;
-    this.held.clear();
+    for (const i of [...this.held]) this.press(i, false);
     this.stop();
     this.kind = k;
     this.crank = false;
@@ -147,13 +152,21 @@ export class Machine {
     this.run = 0;
     this.t0 = this.snd.now + 0.15 - this.beat * this.secPerBeat;
     this.sent = this.beat - 1e-6;
+    /* 音の途中から始めたら、残りを鳴らす */
+    const sb = this.secPerBeat;
+    for (const e of this.song.ev) {
+      const end = this.t0 + (e.t + e.d) * sb - GAP,
+        at = this.t0 + this.beat * sb;
+      if (e.t >= this.sent || end <= at) continue;
+      this.snd.open(e.i, 1, at);
+      this.snd.open(e.i, 0, end);
+    }
   }
   stop(): void {
     this.playing = false;
     this.snd.clear();
     this.last = 0;
     this.want.fill(0);
-    for (const i of this.held) this.snd.open(i, 1, 0);
   }
   setSong(s: Song): void {
     this.stop();
@@ -171,7 +184,7 @@ export class Machine {
     if (on === this.held.has(i)) return;
     if (on) this.held.add(i);
     else this.held.delete(i);
-    this.snd.open(i, on ? 1 : 0, 0);
+    this.snd.hold(i, on);
   }
   tick(dt: number): void {
     if (this.kind === 'music') {
@@ -224,7 +237,7 @@ export class Machine {
       if (e.t < this.sent || e.t >= upto) continue;
       const at = this.t0 + e.t * sb;
       snd.open(e.i, 1, at);
-      snd.open(e.i, this.held.has(e.i) ? 1 : 0, at + e.d * sb - GAP);
+      snd.open(e.i, 0, at + e.d * sb - GAP);
     }
     this.sent = Math.max(this.sent, upto);
     this.beat = Math.max(0, (snd.heard - this.t0) / sb);

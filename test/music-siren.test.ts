@@ -34,6 +34,7 @@ function opens(n: number, rps: number, a = WIDTH): number {
 class Fake implements Voicer {
   now = 0;
   log: { i: number; v: number; at: number }[] = [];
+  readonly held = new Set<number>();
   last: Setup | null = null;
   speed = 0;
   get heard(): number {
@@ -47,6 +48,9 @@ class Fake implements Voicer {
   }
   open(i: number, v: number, at: number): void {
     this.log.push({ i, v, at });
+  }
+  hold(i: number, on: boolean): void {
+    this.held[on ? 'add' : 'delete'](i);
   }
   clear(): void {
     this.log = [];
@@ -171,6 +175,40 @@ describe('機械', () => {
     run(m, f, 5);
     expect(f.log.some((e) => e.at > f.now)).toBe(true);
     expect(Math.max(...f.log.filter((e) => e.v).map((e) => e.at))).toBeLessThanOrEqual(f.now + AHEAD);
+  });
+  it('音の途中から始めても、残りを鳴らす', () => {
+    const f = new Fake(),
+      m = new Machine(f),
+      e = m.song.ev.find((v) => v.d >= 1);
+    if (!e) throw new Error('長い音がない');
+    m.beat = e.t + e.d / 2;
+    m.start();
+    const at = f.log.filter((v) => v.i === e.i);
+    expect(at.map((v) => v.v)).toEqual([1, 0]);
+    expect(at[1].at - at[0].at).toBeCloseTo((e.d / 2) * (60 / m.song.bpm) - 0.07, 6);
+  });
+  it('曲の間に音を押して離しても、曲の開け閉めは変わらない', () => {
+    const play = (hand: boolean): Fake => {
+      const f = new Fake(),
+        m = new Machine(f);
+      m.start();
+      run(m, f, 1);
+      if (hand) m.press(2, true);
+      run(m, f, 1);
+      expect(f.held.has(2)).toBe(hand);
+      if (hand) m.press(2, false);
+      run(m, f, 1);
+      expect(f.held.size).toBe(0);
+      return f;
+    };
+    expect(play(true).log).toEqual(play(false).log);
+  });
+  it('断面に映す音を替えても、穴の数は選んだ音だけが変わる', () => {
+    const m = new Machine(new Fake());
+    m.view = 5;
+    m.setHoles(11);
+    expect(m.holes[2]).toBe(11);
+    expect(m.holes[5]).toBe(TONES[5].n);
   });
   it('手回しは、回すと高くなり、離すと下がって止まる', () => {
     const f = new Fake(),

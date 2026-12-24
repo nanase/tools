@@ -7,6 +7,8 @@ export type Msg =
   | { t: 'rps'; v: number }
   /** 時刻 at に、音 i のふたを v（0〜1）まで開ける。i が −1 なら全部 */
   | { t: 'open'; i: number; v: number; at: number }
+  /** 手で押している音 */
+  | { t: 'hold'; i: number; on: boolean }
   | { t: 'clear' }
   /** 聴く場所までの吸収の係数 */
   | { t: 'air'; p: number };
@@ -22,6 +24,7 @@ registerProcessor(
     private open = new Float64Array(16);
     private mid = new Float64Array(16);
     private want = new Float64Array(16);
+    private hold = new Float64Array(16);
     private odd: number[][] = [];
     private rps = 0;
     private goal = 0;
@@ -29,7 +32,8 @@ registerProcessor(
     private n1 = 0;
     private n2 = 0;
     private air = new AirFilter();
-    private airTo = 0;
+    /** 負なら、まだ決まっていない */
+    private airTo = -1;
     private q: { i: number; v: number; at: number }[] = [];
     constructor() {
       super();
@@ -47,10 +51,14 @@ registerProcessor(
         else if (m.t === 'open') {
           this.q.push(m);
           this.q.sort((x, y) => x.at - y.at);
-        } else if (m.t === 'clear') {
+        } else if (m.t === 'hold') this.hold[m.i] = m.on ? 1 : 0;
+        else if (m.t === 'clear') {
           this.q = [];
           this.want.fill(0);
-        } else this.airTo = m.p;
+        } else {
+          if (this.airTo < 0) this.air.p = m.p;
+          this.airTo = m.p;
+        }
       };
     }
     process(_i: Float32Array[][], outs: Float32Array[][]): boolean {
@@ -63,7 +71,7 @@ registerProcessor(
         ko = 1 - Math.exp(-1 / (0.009 * fs)),
         kl = 1 - Math.exp((-TAU * SOFT) / fs),
         nv = s.voices.length;
-      this.air.p += (this.airTo - this.air.p) * 0.05;
+      if (this.airTo >= 0) this.air.p += (this.airTo - this.air.p) * 0.05;
       for (let j = 0; j < out.length; j++) {
         const now = currentTime + j / fs;
         while (this.q.length && this.q[0].at <= now) {
@@ -78,7 +86,7 @@ registerProcessor(
         const jet = this.n1 - this.n2;
         let y = 0;
         for (let i = 0; i < nv; i++) {
-          this.mid[i] += (this.want[i] - this.mid[i]) * ko;
+          this.mid[i] += (Math.max(this.want[i], this.hold[i]) - this.mid[i]) * ko;
           this.open[i] += (this.mid[i] - this.open[i]) * ko;
           const v = s.voices[i],
             w = v.r * this.rps;

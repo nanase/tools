@@ -179,12 +179,14 @@ export class Stage {
   draw(dt: number): void {
     const { c, pane, goal } = this;
     this.crank = (this.crank + (c.rps / GEAR) * TAU * dt) % TAU;
-    const e = this.hand ? 0 : 1 - Math.exp(-dt * 5),
+    const e = 1 - Math.exp(-dt * 5),
       m = (a: number, b: number): number => a + (b - a) * e,
+      /* 手で変えた向きは戻さない。距離と見る点は機械に合わせ続ける */
+      free = this.hand,
       k = this.cam;
     this.cam = {
-      yaw: m(k.yaw, goal.yaw),
-      pitch: m(k.pitch, goal.pitch),
+      yaw: free ? k.yaw : m(k.yaw, goal.yaw),
+      pitch: free ? k.pitch : m(k.pitch, goal.pitch),
       dist: m(k.dist, goal.dist),
       wide: m(k.wide, goal.wide),
       to: [m(k.to[0], goal.to[0]), m(k.to[1], goal.to[1]), m(k.to[2], goal.to[2])],
@@ -212,7 +214,7 @@ export class Stage {
       1600,
     );
   }
-  /** ピストンのずれ。0 で溝が重なる */
+  /** ピストンのずれ。溝の始まりが外側の筒と 1.4 違うので、1.4 で溝が重なる */
   private sway(): number {
     return 1.4 - 1.6 * (0.5 - 0.5 * Math.cos(TAU * this.turn.phase));
   }
@@ -273,7 +275,7 @@ export class Stage {
     for (const d of DRUMS)
       d.t.forEach((t, j) => {
         const on = c.open[t] > 0.4,
-          sel = t === c.pick;
+          sel = t === c.view;
         if (small && !on && !sel) return;
         const [x0, y] = pane.project([d.x + RINGX[j] - 1.6, 1.2, 12.5]),
           x = Math.max(x0, seen + (small ? 27 : 34));
@@ -354,8 +356,8 @@ export class Stage {
   /** 断面の図に映している位置の輪。筒の向こう側に隠れる所は薄くする */
   private mark(g: G): void {
     const { c, cam, pane } = this,
-      d = DRUMS.find((q) => q.t.includes(c.pick)) ?? DRUMS[0],
-      x = c.kind === 'music' ? d.x + RINGX[d.t.indexOf(c.pick)] : (c.kind === 'hand' ? HAND : FOG) + RINGX[0],
+      d = DRUMS.find((q) => q.t.includes(c.view)) ?? DRUMS[0],
+      x = c.kind === 'music' ? d.x + RINGX[d.t.indexOf(c.view)] : (c.kind === 'hand' ? HAND : FOG) + RINGX[0],
       r = RO + 1.5,
       N = 72,
       at = (t: number): [number, number] => pane.project([x, Y + r * Math.sin(t), r * Math.cos(t)]);

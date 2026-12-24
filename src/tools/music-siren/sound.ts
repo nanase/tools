@@ -80,6 +80,8 @@ export class Sound implements Voicer {
       rev = ac.createConvolver();
     this.dry = ac.createGain();
     this.wet = ac.createGain();
+    /* 1 の大きさから動かすと、最初の音の出だしだけ大きくなる */
+    [this.dry.gain.value, this.wet.gain.value] = levels(this.r);
     rev.normalize = false;
     rev.buffer = town(ac);
     node.connect(this.dry).connect(sum);
@@ -105,6 +107,9 @@ export class Sound implements Voicer {
   /** 音 i のふたを、時刻 at に v まで開ける */
   open(i: number, v: number, at: number): void {
     this.post({ t: 'open', i, v, at });
+  }
+  hold(i: number, on: boolean): void {
+    this.post({ t: 'hold', i, on });
   }
   clear(): void {
     this.post({ t: 'clear' });

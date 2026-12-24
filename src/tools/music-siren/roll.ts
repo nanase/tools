@@ -25,6 +25,9 @@ export class Roll {
       seek: (beat: number, play: boolean) => void;
     },
   ) {
+    /** 指で押した所。ページを送る動きと区別するため、離すまで曲の位置を移さない */
+    let tap: { id: number; x: number; y: number } | null = null;
+    const seek = (x: number, w: number): void => on.seek(((x - leftOf(w)) / (w - leftOf(w))) * c.song.len, true);
     cv.addEventListener('pointerdown', (e) => {
       if (c.kind !== 'music' || e.button) return;
       const r = cv.getBoundingClientRect(),
@@ -34,7 +37,18 @@ export class Roll {
       if (x < left) {
         cv.setPointerCapture(e.pointerId);
         on.press(i);
-      } else on.seek(((x - left) / (r.width - left)) * c.song.len, true);
+      } else if (e.pointerType === 'mouse') seek(x, r.width);
+      else tap = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    });
+    cv.addEventListener('pointerup', (e) => {
+      const t = tap;
+      tap = null;
+      if (t?.id !== e.pointerId || c.kind !== 'music' || Math.hypot(e.clientX - t.x, e.clientY - t.y) > 10) return;
+      const r = cv.getBoundingClientRect();
+      seek(t.x - r.left, r.width);
+    });
+    cv.addEventListener('pointercancel', () => {
+      tap = null;
     });
     cv.addEventListener('keydown', (e) => {
       if (c.kind !== 'music') return;

@@ -475,7 +475,7 @@ export class Slice {
     g.font = `700 ${small ? 16 : 19}px ${font}`;
     g.fillText(
       c.kind === 'music'
-        ? `「${TONES[c.pick].name}」の筒`
+        ? `「${TONES[c.view].name}」の筒`
         : c.kind === 'hand'
           ? '手回しの筒'
           : c.kind === 'rotor'

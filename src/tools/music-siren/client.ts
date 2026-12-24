@@ -51,8 +51,8 @@ function release(): void {
   held = -1;
 }
 function pick(i: number): void {
-  if (c.pick === i) return;
-  c.pick = i;
+  if (c.pick === i && c.view === i) return;
+  c.pick = c.view = i;
   sync();
 }
 async function wake(): Promise<boolean> {
@@ -78,10 +78,19 @@ pp.addEventListener('click', () => play(!c.playing));
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && c.playing) play(false);
 });
-const turnBy = (on: boolean): void => {
-  if (on) void wake();
-  c.crank = on;
-};
+/** ハンドルを押しているか */
+let turning = false;
+function turnBy(on: boolean): void {
+  turning = on;
+  if (!on) {
+    c.crank = false;
+    return;
+  }
+  /* 音の準備の前に回すと、ふたを開ける指示が届かない */
+  void wake().then(() => {
+    if (turning && c.kind === 'hand') c.crank = true;
+  });
+}
 crank.addEventListener('pointerdown', (e) => {
   if (e.button) return;
   crank.setPointerCapture(e.pointerId);
@@ -166,7 +175,7 @@ function sync(): void {
     piston = kind === 'piston',
     music = kind === 'music';
   dial(piston ? 'stroke' : 'rps', RPS[kind], c.rate[kind]);
-  dial('hole', music ? TONES[c.pick].n : HOLES[kind], c.n());
+  dial('hole', music ? TONES[c.pick].n : HOLES[kind], c.n(c.pick));
   for (const [q, on] of [
     ['#msr-fogs', c.fog],
     ['#p-song', music],
@@ -203,18 +212,26 @@ const pace = new Choice<string>($('#msr-slow'), (v) => {
 sync();
 
 /* ---------- 毎フレーム ---------- */
-let visible = true;
+let visible = true,
+  moved = false;
 function draw(dt: number): void {
   c.tick(dt);
+  let view = c.pick;
   if (follow && c.playing && c.kind === 'music') {
     const i = c.open.findLastIndex((v) => v > 0.6);
-    if (i >= 0) pick(i);
+    view = i < 0 ? c.view : i;
+  }
+  if (view !== c.view) {
+    c.view = view;
+    reshape();
   }
   pp.classList.toggle('on', c.playing);
   pp.setAttribute('aria-label', c.playing ? '停止' : '再生');
   if (!visible) return;
   /* 動きを減らす設定では、鳴らしている間だけ動かす */
   const move = !RM.matches || c.busy;
+  if (moved && !move) slice.still();
+  moved = move;
   slice.pace = move ? Number(pace.value) : 0;
   if (move) turn.step(c.rps, c.kind === 'piston', dt);
   stage.draw(dt);
