@@ -30,7 +30,7 @@ const VIEWS = [
 ] as const;
 ---
 <ToolLayout id="elevator" note="速さ 2.5 m/s の箱を使う事務所ビルを想定した計算です。実際の割り当て方はここで比べる方式よりも複雑です。">
-  <Fragment slot="desc">呼ばれた階へどの箱を送るかで待ち時間がどう変わるかを比べます。4 つの割り当て方のビルに同じ人が同じ時刻に来ます。</Fragment>
+  <Fragment slot="desc">呼ばれた階へどの箱を送るかで待ち時間がどう変わるかを見ます。4 つの割り当て方を同じ人が同じ時刻に来る条件で比べます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-fig" title="ビルの断面" fixed>
@@ -55,7 +55,7 @@ const VIEWS = [
         </div>
         <div class="ev-key">
           <span><i class="ev-ramp"></i>行き先の階（1 階は灰色）</span>
-          <span><i class="ev-tri">▲▼</i>その階へ来る箱と行く向き</span>
+          <span><i class="ev-tri">▲▼</i>箱が来る扉と進む向き</span>
           <span><i class="ev-late">人</i>60 秒以上待っている人</span>
           <span class="ev-say" id="ev-say">乗る階と降りる階を押すと自分も乗れます</span>
         </div>
@@ -71,9 +71,9 @@ const VIEWS = [
               <tr id={`ev-row-${m}`} style={`--ev-m:var(--ev-${m})`}>
                 <th scope="row"><i class="ev-dot"></i>{NAME[m]}</th>
                 <td class="ev-bc"><span class="ev-track"><i class="ev-bar"></i></span></td>
-                <td><span class="ev-wait">0</span><small>秒</small></td>
-                <td><span class="ev-long">0</span><small>%</small></td>
-                <td><span class="ev-ride">0</span><small>秒</small></td>
+                <td><span class="ev-wait">—</span><small>秒</small></td>
+                <td><span class="ev-long">—</span><small>%</small></td>
+                <td><span class="ev-ride">—</span><small>秒</small></td>
                 <td><span class="ev-me ev-none">—</span><small>秒</small></td>
               </tr>
             ))}
@@ -82,7 +82,7 @@ const VIEWS = [
         <p class="ev-nt">直近 10 分に来た人の値</p>
       </Panel>
       <Panel hid="hd-crv" title="混み具合と待ち時間">
-        <canvas class="ev-curve" id="ev-curve" role="img" aria-label="1 時間に来る人の数と平均の待ち時間のグラフ。左右に動かして来る人を変更"></canvas>
+        <canvas class="ev-curve" id="ev-curve" role="img" aria-label="1 時間に来る人数と平均の待ち時間のグラフ。左右に動かして来る人数を変更"></canvas>
         <p class="ev-tip" id="ev-tip" role="status"></p>
         <p class="ev-nt">人の来方を変えた {RUNS} 回の平均</p>
       </Panel>

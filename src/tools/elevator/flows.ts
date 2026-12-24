@@ -26,7 +26,7 @@ export const EXAMPLES: readonly Example[] = [
   {
     v: 'train',
     name: '電車が着くたび',
-    note: '5 分ごとに 1 階へまとまって来る',
+    note: '5 分ごとに 1 階へ人がまとまって来る',
     mix: [0.4, 0.4, 0.2],
     people: 960,
     wave: { share: 0.8, every: 300, within: 60, from: null },
@@ -36,7 +36,7 @@ export const EXAMPLES: readonly Example[] = [
   {
     v: 'top',
     name: '最上階の食堂',
-    note: '80 % の人が最上階と行き来する',
+    note: '最上階と行き来する人が 80 %',
     mix: [0.1, 0.1, 0.8],
     people: 840,
     top: true,

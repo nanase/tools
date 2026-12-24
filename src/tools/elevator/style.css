@@ -98,6 +98,8 @@
   .ev-view button[data-v],.ev-fs,.ev-fs:hover{height:40px}
 }
 @media (--max-520){
+  /* 割り当て方を 2 つ挙げた文は 1 行に収まらない */
+  .ev-tip{min-height:4.5em}
   .ev-tab .ev-bc{display:none}
   .ev-tab :is(th,td){padding-left:3px;padding-right:3px}
   .ev-tab th:first-child{padding-left:4px}

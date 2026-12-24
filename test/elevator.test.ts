@@ -134,6 +134,38 @@ describe('割り当て方', () => {
     expect(choice('eta')).toBe(1);
   });
 
+  it('いちばん近い箱でも、満員になって離れていく箱は別の箱に替える', () => {
+    const l = lift(only({ t: 0.05, from: 5, to: 9 }), 'near', { cars: 2, room: 1 }),
+      [a, b] = l.cars;
+    a.pos = 4;
+    b.pos = 0;
+    l.step();
+    expect(l.calls[0].car).toBe(0);
+    a.riders.push({ id: 1, t: 0, from: 4, to: 11, on: 0, off: -1, car: 0, call: null });
+    until(l, () => l.people[0].on >= 0, 60);
+    expect(l.people[0].car).toBe(1);
+  });
+
+  it('同じ向きに扉を開けている途中の箱があれば、別の箱を呼ばない', () => {
+    for (const m of ['near', 'eta'] as const) {
+      const l = lift(only({ t: 0.05, from: 5, to: 9 }), m, { cars: 2 }),
+        [a, b] = l.cars;
+      Object.assign(a, { pos: 5, dir: 1, mode: 'open', door: 0.2 });
+      a.riders.push({ id: 1, t: 0, from: 0, to: 5, on: 0, off: -1, car: 0, call: null });
+      b.pos = 4;
+      until(l, () => l.people[0]?.on >= 0, 60);
+      expect(l.people[0].car).toBe(0);
+      expect(b.pos).toBe(4);
+    }
+  });
+
+  it('着いた人を、着いた順に並べる', () => {
+    const l = makeLift(setup('am'), 'near', new Crowd(B.floors, flowOf(setup('am')), 2));
+    l.skip(600);
+    expect(l.gone.length).toBe(l.people.filter((p) => p.off >= 0).length);
+    expect(l.gone.map((p) => p.off)).toEqual(l.gone.map((p) => p.off).sort((x, y) => x - y));
+  });
+
   it('階ごとに分担すると、1 階から乗った人は担当の箱に乗る', () => {
     const l = makeLift(setup('am'), 'zone', new Crowd(B.floors, flowOf(setup('am')), 2));
     l.skip(900);
@@ -174,8 +206,9 @@ describe('人の流れ', () => {
   });
 
   it('4 つのビルに、同じ人が同じ時刻に来る', () => {
-    const w = new World(setup('noon')),
-      key = (m: Method): string => w.lifts[m].people.map((p) => `${p.id}:${p.t}:${p.from}:${p.to}`).join();
+    const w = new World(setup('noon'));
+    w.warm();
+    const key = (m: Method): string => w.lifts[m].people.map((p) => `${p.id}:${p.t}:${p.from}:${p.to}`).join();
     for (const m of METHODS) expect(key(m)).toBe(key('near'));
   });
 
@@ -214,10 +247,26 @@ describe('人の流れ', () => {
     }
   });
 
+  it('作り直している間は前のビルのままで、分けて進めても一度に進めたときと同じになる', () => {
+    const w = new World(setup('quiet')),
+      once = new World(setup('noon'));
+    w.warm();
+    once.warm();
+    const before = w.lifts;
+    w.build(setup('noon'));
+    let k = 0;
+    while (!w.warm(() => ++k % 500 === 0)) expect(w.lifts).toBe(before);
+    expect(w.busy).toBe(false);
+    expect(w.t).toBeCloseTo(WARM, 0);
+    for (const m of METHODS) expect(w.stats(m)).toEqual(once.stats(m));
+  });
+
   it('自分で足した人は、4 つのビルのどれでも運ばれる', () => {
     const w = new World(setup('quiet'));
+    w.warm();
     expect(w.me('near')).toBeNull();
     w.call(3, 9);
+    expect(w.you).toMatchObject({ from: 3, to: 9 });
     for (let i = 0; i < 300 / DT; i++) w.step();
     for (const m of METHODS) {
       const me = w.me(m);

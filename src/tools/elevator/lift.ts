@@ -68,6 +68,8 @@ export class Lift {
   readonly calls: Call[] = [];
   /** 来た人すべて */
   readonly people: Person[] = [];
+  /** 着いた人。着いた順 */
+  readonly gone: Person[] = [];
   readonly split: number;
   private next = 0;
   private again = 0;
@@ -134,12 +136,22 @@ export class Lift {
     }
     p.call = { floor: p.from, dir, lane, car: -1, since: this.t, people: [p] };
     this.calls.push(p.call);
-    /* 同じ向きで開いている箱があれば、それに乗る */
-    const here = this.cars.find(
-      (c) => c.mode === 'stay' && c.riders.length < this.b.room && this.takes(c, p.call as Call),
-    );
+    const here = this.cars.find((c) => this.opened(c, p.call as Call));
     if (here) p.call.car = here.id;
     else this.assign(p.call);
+  }
+
+  /** 箱 c が呼び出し q の階で同じ向きに開いているか開きかけで、降りる人が降りれば乗れる */
+  private opened(c: Car, q: Call): boolean {
+    return (
+      (c.mode === 'open' || c.mode === 'stay') &&
+      this.takes(c, q) &&
+      c.riders.filter((p) => p.to !== q.floor).length < this.b.room
+    );
+  }
+  /** 満員の箱 c が、呼び出し q の階を通り過ぎたか、そこから離れていく */
+  private passed(c: Car, q: Call): boolean {
+    return c.riders.length >= this.b.room && c.v * (q.floor - c.pos) < 0;
   }
 
   private pool(q: Call): Car[] {
@@ -203,7 +215,7 @@ export class Lift {
       ups = new Set(mine.filter((x) => x.dir > 0).map((x) => x.floor)),
       downs = new Set(mine.filter((x) => x.dir < 0).map((x) => x.floor));
     (q.dir > 0 ? ups : downs).add(q.floor);
-    if (c.mode === 'stay' && this.takes(c, q) && load < this.b.room) return 0;
+    if (this.opened(c, q)) return 0;
     for (let i = 0; i < 60; i++) {
       const full = load >= this.b.room,
         f = nextFloor(
@@ -328,11 +340,9 @@ export class Lift {
       for (const q of this.calls) {
         const c = this.cars[q.car];
         if (q.car < 0) this.assign(q);
-        else if (
-          this.method !== 'near' &&
-          !(Math.abs(c.pos - q.floor) < 0.05 && (c.mode === 'open' || c.mode === 'stay'))
-        )
-          this.assign(q);
+        else if (this.method === 'near') {
+          if (this.passed(c, q)) this.assign(q);
+        } else if (!(Math.abs(c.pos - q.floor) < 0.05 && (c.mode === 'open' || c.mode === 'stay'))) this.assign(q);
       }
     }
     for (const c of this.cars) this.run(c);
@@ -467,6 +477,7 @@ export class Lift {
     if (out >= 0) {
       const [p] = c.riders.splice(out, 1);
       p.off = this.t;
+      this.gone.push(p);
       c.timer = DWELL + MOVE;
       return;
     }

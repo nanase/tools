@@ -1,5 +1,5 @@
 /** 4 つの割り当て方のビル。同じ人を同じ時刻に送る */
-import { Crowd, type Flow } from './crowd';
+import { type Arrival, Crowd, type Flow } from './crowd';
 import { exampleOf, type FlowId } from './flows';
 import { DT, Lift, METHODS, type Method, type Person } from './lift';
 import type { Building } from './motion';
@@ -53,30 +53,63 @@ export function stats(l: Lift, since = 0): Stats {
   return { n, wait: n ? wait / n : 0, ride: rides ? ride / rides : 0, long: n ? long / n : 0 };
 }
 
+type Lifts = Readonly<Record<Method, Lift>>;
+interface Town {
+  crowd: Crowd;
+  lifts: Lifts;
+}
+
 export class World {
+  /** いまの条件。作り直している間は、次のビルの条件 */
   setup: Setup;
-  lifts!: Readonly<Record<Method, Lift>>;
-  private crowd!: Crowd;
-  /** 自分で足した最後の人の番号 */
-  private you = -1;
+  private town: Town;
+  /** 作り直しているビル。混み具合が落ち着くまで warm() で進める */
+  private next: Town | null = null;
+  /** 自分で足した最後の人 */
+  you: Arrival | null = null;
 
   constructor(
     setup: Setup,
     private readonly seed = SEED,
   ) {
     this.setup = setup;
-    this.build(setup);
+    this.town = this.make(setup);
+    this.next = this.town;
   }
 
-  /** ビルを作り直し、混み具合が落ち着くまで進める */
+  private make(s: Setup): Town {
+    const crowd = new Crowd(s.floors, flowOf(s), this.seed);
+    return {
+      crowd,
+      lifts: Object.fromEntries(METHODS.map((m) => [m, makeLift(s, m, crowd)])) as Record<Method, Lift>,
+    };
+  }
+  /** ビルを作り直し始める。warm() が済むまでは前のビルのまま */
   build(s: Setup): void {
     this.setup = s;
-    this.crowd = new Crowd(s.floors, flowOf(s), this.seed);
-    this.lifts = Object.fromEntries(METHODS.map((m) => [m, makeLift(s, m, this.crowd)])) as Record<Method, Lift>;
-    this.you = -1;
-    for (const m of METHODS) this.lifts[m].skip(WARM);
+    this.next = this.make(s);
+  }
+  /** 作り直しているビルを、stop が true を返すまで進める。落ち着いて入れ替わったら true */
+  warm(stop: () => boolean = () => false): boolean {
+    const { next } = this;
+    if (!next) return false;
+    while (next.lifts.near.t < WARM) {
+      for (const m of METHODS) next.lifts[m].step();
+      if (stop()) return false;
+    }
+    this.town = next;
+    this.next = null;
+    this.you = null;
+    return true;
+  }
+  /** 作り直している途中か */
+  get busy(): boolean {
+    return !!this.next;
   }
 
+  get lifts(): Lifts {
+    return this.town.lifts;
+  }
   get t(): number {
     return this.lifts.near.t;
   }
@@ -87,11 +120,12 @@ export class World {
 
   /** 自分が今すぐ from 階に来て、to 階へ向かう */
   call(from: number, to: number): void {
-    this.you = this.crowd.add({ t: this.t + DT / 2, from, to }).id;
+    this.you = this.town.crowd.add({ t: this.t + DT / 2, from, to });
   }
 
   me(m: Method): Person | null {
-    return this.you < 0 ? null : (this.lifts[m].people.findLast((p) => p.id === this.you) ?? null);
+    const { you } = this;
+    return you && (this.lifts[m].people.findLast((p) => p.id === you.id) ?? null);
   }
 
   stats(m: Method): Stats {

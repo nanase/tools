@@ -72,10 +72,16 @@ function rebuild(): void {
     if ((Object.keys(next) as (keyof Setup)[]).every((k) => next[k] === setup[k])) return;
     world.build(next);
     curve.set(world.setup);
-    view?.reset();
     board(-1);
-    showMethod();
   }, SETTLE_MS);
+}
+/** 作り直したビルに入れ替わった */
+function renew(): void {
+  acc = 0;
+  view?.reset();
+  board(-1);
+  showMethod();
+  showBusy();
 }
 function showMethod(): void {
   setText('#ev-note', noteOf(methods.value, world.lifts.zone.split));
@@ -100,9 +106,9 @@ function board(floor: number): void {
 }
 function rideText(): string {
   if (from >= 0) return '次に降りる階を押してください';
-  const me = world.me('near');
-  return me
-    ? `自分は ${floorName(me.from)} 階から ${floorName(me.to)} 階へ`
+  const { you } = world;
+  return you
+    ? `自分は ${floorName(you.from)} 階から ${floorName(you.to)} 階へ`
     : '乗る階と降りる階を押すと自分も乗れます';
 }
 
@@ -145,6 +151,8 @@ const curve = new Curve($<HTMLCanvasElement>('#ev-curve'), $('#ev-tip'), (people
 /* ---------- 進行 ---------- */
 let view: View | null = null,
   shown = true,
+  /** 初めのビルを見せられるようになった */
+  ready = false,
   acc = 0,
   reportAt = 0;
 const speed = new Choice($('#ev-rate'));
@@ -158,10 +166,15 @@ play.set(!RM.matches);
 const loop = frameLoop(
   (dt, now) => {
     let run = 0;
-    if (play.on) {
+    const end = performance.now() + WORK_MS;
+    if (world.busy) {
+      if (world.warm(() => performance.now() > end)) {
+        ready = true;
+        renew();
+      } else if (!dirty || !ready) return;
+    } else if (play.on) {
       run = dt * Number(speed.value);
       acc += run;
-      const end = performance.now() + WORK_MS;
       for (; acc >= DT; acc -= DT) {
         world.step();
         if (performance.now() > end) {
@@ -210,8 +223,11 @@ async function openView(): Promise<void> {
     };
   for (const b of $$('#ev-view button[data-v]')) b.addEventListener('click', act[b.dataset.v ?? '']);
   view = v;
-  busy.hidden = true;
   dirty = true;
+  showBusy();
+}
+function showBusy(): void {
+  if (!gl.lost) busy.hidden = !!view && ready;
 }
 openView().catch((e: unknown) => gl.fail(e, 'このブラウザでは立体図を表示できません（WebGL2 が必要です）'));
 

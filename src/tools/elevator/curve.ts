@@ -20,6 +20,8 @@ const STEP = 30;
 const TICKS = [300, 600, 900, 1200, 1500];
 /** 線の右に置く名前の、縦の間隔 [px] */
 const NAME_GAP = 16;
+/** 指で値を変え始めるまでの横の動き [px] */
+const DRAG_PX = 8;
 
 /** 短い割り当て方を 1 文にする */
 export function verdict(lines: readonly (readonly number[])[]): string {
@@ -92,7 +94,9 @@ export class Curve {
 
   private listen(): void {
     const { canvas } = this;
-    let on = false;
+    let on = false,
+      /** 指が触れた所。値を変え始めたら null */
+      down: number | null = null;
     const at = (e: PointerEvent): void => {
       const r = canvas.getBoundingClientRect(),
         u = clamp((e.clientX - r.left - LEFT) / (r.width - LEFT - RIGHT), 0, 1),
@@ -102,17 +106,28 @@ export class Curve {
     };
     canvas.addEventListener('pointerdown', (e) => {
       if (e.button) return;
-      on = true;
       canvas.setPointerCapture(e.pointerId);
-      at(e);
-    });
-    canvas.addEventListener('pointermove', (e) => {
+      /* 縦に送る指で値が変わらないよう、指では横に動いたか、動かさずに離したときに変える */
+      on = e.pointerType !== 'touch';
+      down = on ? null : e.clientX;
       if (on) at(e);
     });
-    for (const t of ['pointerup', 'pointercancel'] as const)
-      canvas.addEventListener(t, () => {
-        on = false;
-      });
+    canvas.addEventListener('pointermove', (e) => {
+      if (down !== null && Math.abs(e.clientX - down) >= DRAG_PX) {
+        on = true;
+        down = null;
+      }
+      if (on) at(e);
+    });
+    canvas.addEventListener('pointerup', (e) => {
+      if (down !== null) at(e);
+      on = false;
+      down = null;
+    });
+    canvas.addEventListener('pointercancel', () => {
+      on = false;
+      down = null;
+    });
   }
 
   draw(): void {
@@ -148,7 +163,7 @@ export class Curve {
     g.textAlign = 'left';
     g.fillText('平均の待ち時間（秒）', 6, 12);
     g.textAlign = 'right';
-    g.fillText('1 時間に来る人', right, h - 4);
+    g.fillText('1 時間に来る人数', right, h - 4);
 
     /* いまの混み具合 */
     const x = X(this.people);

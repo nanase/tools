@@ -21,6 +21,7 @@ export class Labels {
   private cars: HTMLElement[] = [];
   private late: HTMLElement[] = [];
   private lanes: HTMLElement[] = [];
+  private chosen = -1;
 
   constructor(
     private readonly root: HTMLElement,
@@ -50,10 +51,12 @@ export class Labels {
     this.late = Array.from({ length: floors + 1 }, () => span('ev-late'));
     this.lanes = Array.from({ length: cars }, () => span('ev-lane'));
     this.root.replaceChildren(...this.floors, ...this.cars, ...this.late, ...this.lanes);
+    this.choose(this.chosen);
   }
 
   /** 乗る階に選んだ階。選んでいなければ −1 */
   choose(floor: number): void {
+    this.chosen = floor;
     this.floors.forEach((b, f) => {
       b.setAttribute('aria-pressed', String(f === floor));
     });

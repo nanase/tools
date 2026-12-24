@@ -107,9 +107,10 @@ export class People {
         });
       }
     const right = l.b.cars * W + exit - 0.6;
-    for (const p of l.people.slice(-400))
-      if (p.off >= 0 && l.t - p.off < OUT)
-        out.set(p.id, { p, x: right, y: -2.4 + (p.id % 4) * 0.5, z: p.to * H, car: -1, out: true });
+    for (let i = l.gone.length - 1; i >= 0 && l.t - l.gone[i].off < OUT; i--) {
+      const p = l.gone[i];
+      out.set(p.id, { p, x: right, y: -2.4 + (p.id % 4) * 0.5, z: p.to * H, car: -1, out: true });
+    }
     return out;
   }
 
