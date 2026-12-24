@@ -28,6 +28,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'crystal-oscillator': 'xo',
   demosaic: 'dm',
   dictionary: 'dc',
+  dns: 'dn',
   doppler: 'dop',
   'electric-guitar': 'eg',
   engine: 'en',
