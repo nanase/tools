@@ -1,0 +1,86 @@
+/* 蛍光灯のページ */
+/* 映像の色はテーマで変えない */
+.fl-film{position:relative;height:580px;margin:-12px -14px 0;background:#0a0e13;overflow:hidden;color:var(--vf-ink);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.fl-film canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.fl-zoom{position:absolute;right:14px;top:50%;translate:0 -50%;display:grid;justify-items:center;gap:6px;padding:8px 6px;border:1px solid rgb(255 255 255/.18);border-radius:9px;background:rgb(12 17 23/.78)}
+.fl-zoom input{writing-mode:vertical-lr;direction:rtl;width:26px;height:210px;margin:0;accent-color:#e8eef4;cursor:pointer}
+.fl-zoom button{width:32px;height:30px;padding:0;border:0;border-radius:6px;background:none;color:#e8eef4;font:600 18px/1 var(--sans);cursor:pointer}
+.fl-zoom button:hover{background:rgb(255 255 255/.12)}
+.fl-zoom :focus-visible{outline:2px solid #5a9cf0;outline-offset:1px}
+.fl-mag.hw{text-align:center}
+.fl-mag{font:500 11.5px/1 var(--mono);color:#b9c7d5;white-space:nowrap}
+.fl-cord{position:absolute;width:44px;margin-left:-22px;padding:0;border:0;background:none;cursor:pointer}
+.fl-cord:focus-visible{outline:2px solid #5a9cf0;outline-offset:2px;border-radius:8px}
+.fl-wear,.fl-steps{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 0 0}
+.fl-wear>span{font-size:13.5px;color:var(--ink-2)}
+.fl-steps p{flex:1 1 300px;margin:0;font-size:13.5px;line-height:1.6;color:var(--ink-2)}
+#fl-step button:disabled{opacity:.45;cursor:default;color:var(--ink-3)}
+.fl-low{display:grid;gap:18px 16px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media (--pc){.fl-low{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,.85fr)}}
+.fl-flow{display:block;width:100%;height:196px}
+@media (--max-760){
+  .pnl:has(.fl-film) :is(.pha,.ph){flex-wrap:wrap}
+  .pnl:has(.fl-film) :is(.tg,.seg button){flex:none;white-space:nowrap}
+  .fl-film{height:500px}
+  :is(.fl-steps,.fl-wear) .seg{max-width:100%;overflow-x:auto}
+  :is(.fl-steps,.fl-wear) .seg button{padding-inline:7px;font-size:12px;letter-spacing:-.02em}
+  .fl-zoom{right:8px;top:auto;bottom:34px;translate:none}
+  .fl-zoom input{display:none}
+  .fl-flow{height:220px}
+}
+/* しくみの図 */
+.fl-how{--o:#e8742c;--e:#2a9dc0;--u:#9a5cf0;--y:#e0a800}
+.fl-how svg{max-width:228px}
+.fl-how :is(.fl-h-ln,.fl-h-gd,.fl-h-ax,.fl-h-ar,.fl-h-metal,.fl-h-hot,.fl-h-dead,.fl-h-flow,.fl-h-volt,.fl-h-tail,.fl-h-mk,.fl-h-orbit,.fl-h-uv,.fl-h-ray,.fl-h-bad,.fl-h-good){fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.fl-how .fl-h-gd{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:2.5 2.5}
+.fl-how .fl-h-ax{stroke:var(--ink-3);stroke-width:1.1}
+.fl-how .fl-h-ar{stroke:var(--ink)}
+.fl-how .fl-h-glass{fill:color-mix(in srgb,var(--ink) 7%,var(--screen));stroke:var(--ink-2);stroke-width:1.3;stroke-linejoin:round}
+.fl-how .fl-h-warm{fill:var(--o);opacity:.34}
+.fl-how .fl-h-glow{fill:var(--u);opacity:.2}
+.fl-how .fl-h-metal{stroke:color-mix(in srgb,var(--o) 72%,var(--ink));stroke-width:3.4}
+.fl-how .fl-h-hot{stroke:var(--o);stroke-width:2.2}
+.fl-how .fl-h-dead{stroke:#e4e6e8;stroke-width:1.8}
+.fl-how .fl-h-pt{fill:var(--ink)}
+.fl-how .fl-h-flow{stroke:var(--y);stroke-width:2.6;stroke-dasharray:.1 7}
+.fl-how .fl-h-volt{stroke:color-mix(in srgb,var(--ch2) 85%,var(--ink));stroke-width:2}
+.fl-how .fl-h-e{fill:var(--e)}
+.fl-how .fl-h-mk{stroke:var(--screen);stroke-width:1.3}
+.fl-how .fl-h-tail{stroke:var(--e);stroke-width:1.6;opacity:.6}
+.fl-how .fl-h-orbit{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:3 3}
+.fl-how .fl-h-hg{fill:color-mix(in srgb,var(--ink) 24%,var(--screen));stroke:var(--ink-2);stroke-width:1.2}
+.fl-how .fl-h-uv{stroke:var(--u);stroke-width:2}
+.fl-how .fl-h-ud{fill:var(--u)}
+.fl-how .fl-h-wall{fill:color-mix(in srgb,var(--e) 16%,var(--screen))}
+.fl-how .fl-h-gr{fill:color-mix(in srgb,var(--ink) 12%,var(--screen));stroke:var(--ink-3);stroke-width:.9}
+.fl-how .fl-h-shine{fill:var(--y);opacity:.55}
+.fl-how .fl-h-ray{stroke:var(--y);stroke-width:2.2}
+.fl-how .fl-h-good{stroke:color-mix(in srgb,var(--ch2) 85%,var(--ink));stroke-width:2.2}
+.fl-how .fl-h-bad{stroke:var(--o);stroke-width:2.2}
+.fl-how .fl-h-soot{fill:#24242d;opacity:.55}
+.fl-how .fl-h-tx{fill:var(--ink);font:600 9.5px var(--sans);text-anchor:middle}
+.fl-how .fl-h-sm{font-size:8px;font-weight:500}
+.fl-how .fl-h-sym{font-size:10px;font-weight:700}
+.fl-how :is(.fl-h-ot,.fl-h-bt){fill:color-mix(in srgb,var(--o) 72%,var(--ink))}
+.fl-how .fl-h-et{fill:color-mix(in srgb,var(--e) 72%,var(--ink))}
+.fl-how .fl-h-ut{fill:color-mix(in srgb,var(--u) 72%,var(--ink))}
+.fl-how :is(.fl-h-yt,.fl-h-ct){fill:color-mix(in srgb,var(--y) 55%,var(--ink))}
+.fl-how :is(.fl-h-vt,.fl-h-gt){fill:color-mix(in srgb,var(--ch2) 72%,var(--ink))}
+/* しくみの図の動き（決まりは styles/how.css）。keyframes には始まりの姿だけを書く */
+.fl-k-show{--how-k:fl-k-show;--how-e:linear(0,0 8%,1 45%,1)}
+.fl-k-bend{transform-origin:62px 66px;--how-k:fl-k-bend;--how-e:var(--how-eml)}
+.fl-k-run{--how-k:fl-k-run;--how-e:linear(0,1 65%,1)}
+.fl-k-draw{stroke-dasharray:1;--how-k:fl-k-draw;--how-e:linear(0,1 65%,1)}
+.fl-k-right{--how-k:fl-k-right;--how-e:linear(0,1 65%,1)}
+.fl-k-hit{--how-k:fl-k-hit;--how-e:linear(0,1 25%,1)}
+.fl-k-out{--how-k:fl-k-out;--how-e:linear(0,0 35%,1 65%,1)}
+.fl-k-in{--how-k:fl-k-in;--how-e:linear(0,1 30%,1)}
+.fl-k-down{--how-k:fl-k-show;--how-e:linear(0,0 42%,1 65%,1)}
+@keyframes fl-k-show{from{opacity:0}}
+@keyframes fl-k-bend{from{transform:rotate(-9deg)}}
+@keyframes fl-k-run{from{stroke-dashoffset:99.4}}
+@keyframes fl-k-draw{from{stroke-dashoffset:1}}
+@keyframes fl-k-right{from{transform:translateX(-22px);opacity:0}}
+@keyframes fl-k-hit{from{transform:translate(-26px,-15px)}}
+@keyframes fl-k-out{from{transform:translate(-34px,12px);opacity:0}}
+@keyframes fl-k-in{from{transform:translateY(-34px)}}
