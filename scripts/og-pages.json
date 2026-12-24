@@ -113,6 +113,7 @@
   "roundabout": { "hues": ["cyan", "yellow"], "html": "6f7afe1389d2a417", "png": "b8d9b4374e3f29ce" },
   "signal-intersection": { "hues": ["red", "cyan"], "html": "e0ac74f1ba487d2d", "png": "0bed06981625a825" },
   "elevator": { "hues": ["cyan", "yellow"], "html": "263af27442b76f6e", "png": "90eab7e06ab9cb03" },
+  "train-signal": { "hues": ["green", "red"], "html": "938455e405e0d9b3", "png": "d25f437cadcd1cbf" },
   "pendulum-clock": { "hues": ["cyan", "yellow"], "html": "147230573d3890ab", "png": "cad1bc2c72109d58" },
   "floppy": { "hues": ["orange", "cyan"], "html": "75b21f39c62f0e70", "png": "c21009fb5fc0981d" },
   "bifurcation": { "hues": ["yellow", "cyan"], "html": "22ed3976cece0885", "png": "a3a500da7c17f986" },

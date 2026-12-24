@@ -132,6 +132,7 @@ import * as td from '@lib/cards/arts/td';
 import * as tf from '@lib/cards/arts/tf';
 import * as th from '@lib/cards/arts/th';
 import * as tm from '@lib/cards/arts/tm';
+import * as tn from '@lib/cards/arts/tn';
 import * as tp from '@lib/cards/arts/tp';
 import * as tu from '@lib/cards/arts/tu';
 import * as tv from '@lib/cards/arts/tv';
@@ -286,6 +287,7 @@ const ARTS = {
   wi,
   tc,
   ev,
+  tn,
   is,
 } satisfies Record<string, ArtModule>;
 

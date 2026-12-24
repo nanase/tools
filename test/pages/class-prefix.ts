@@ -129,6 +129,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   thunder: 'th',
   tide: 'td',
   timer555: 't5',
+  'train-signal': 'trs',
   transmission: 'tm',
   trumpet: 'trp',
   tuner: 'tn',
