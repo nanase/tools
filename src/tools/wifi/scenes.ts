@@ -1,0 +1,83 @@
+/** 「もしも」の場面と、選べる値 */
+import type { Pos } from './radio';
+
+export type If = 'normal' | 'many' | 'slow' | 'hide' | 'same' | 'near';
+/** 隣の家の Wi-Fi のチャンネル */
+export type Next = 'no' | 'same' | 'near' | 'far';
+export type Speed = 's' | 'm' | 'f';
+
+export interface Scene {
+  v: If;
+  name: string;
+  note: string;
+  /** 端末の数 */
+  n: number;
+  next: Next;
+  /** はじめの場所から動かす端末 */
+  pos?: Readonly<Record<number, Pos>>;
+  /** 図の中の説明 */
+  say: string;
+}
+export const SCENES: readonly Scene[] = [
+  { v: 'normal', name: 'ふだんどおり', note: '3 台が順番に送る', n: 3, next: 'no', say: '端末はつかんで動かせます。' },
+  {
+    v: 'many',
+    name: '6 台に増えた',
+    note: '順番待ちが長くなり、ぶつかる回数も増える',
+    n: 6,
+    next: 'no',
+    say: '時間を 6 台で分け合ううえに、ぶつかる回数も増えます。1 台の速さは 3 台のときの半分より遅くなります。',
+  },
+  {
+    v: 'slow',
+    name: '遠くの遅い端末',
+    note: '1 台が時間を長く使い、全員が遅くなる',
+    n: 3,
+    next: 'no',
+    pos: { 2: { x: 6.8, y: 12.8 } },
+    say: '電波の弱いタブレットは、同じ量を送るのに長くかかります。その間はほかの 2 台も待つので、電波が強くても遅くなります。',
+  },
+  {
+    v: 'hide',
+    name: '互いに届かない 2 台',
+    note: '相手の電波に気付かず、送信が重なる',
+    n: 2,
+    next: 'no',
+    pos: { 0: { x: 3.6, y: 1 }, 1: { x: 2.4, y: 13.1 } },
+    say: '2 台は互いの電波が届かないので、空いていると思って送り、親機の所でぶつかります。互いに届く 2 台なら、1 台あたり約 15 Mbps です。',
+  },
+  {
+    v: 'same',
+    name: '隣と同じチャンネル',
+    note: '隣の家とも順番を分け合う',
+    n: 3,
+    next: 'same',
+    say: '隣の家の端末とも同じ順番待ちに並ぶので、その分だけ遅くなります。',
+  },
+  {
+    v: 'near',
+    name: '隣と 2 つ違いのチャンネル',
+    note: '譲り合えず、互いの雑音になる',
+    n: 3,
+    next: 'near',
+    say: '隣の電波は内容を読み取れず、互いに順番を待ちません。雑音を受けた端末は速さを落とすので、同じチャンネルのときより遅くなります。',
+  },
+];
+export const NEXTS: readonly (readonly [Next, string])[] = [
+  ['no', 'なし'],
+  ['same', '同じ'],
+  ['near', '2 つ違い'],
+  ['far', '5 つ違い'],
+];
+/** 自分の家と隣の家のチャンネルの番号 */
+export const CH = 6;
+export const NEXT_CH: Readonly<Record<Exclude<Next, 'no'>, number>> = { same: 6, near: 8, far: 11 };
+
+export const SPEEDS: readonly (readonly [Speed, string])[] = [
+  ['s', 'ゆっくり'],
+  ['m', 'ふつう'],
+  ['f', '速い'],
+];
+/** 実際の時間を何倍に延ばして見せるか */
+export const SLOW: Readonly<Record<Speed, number>> = { s: 7000, m: 2500, f: 700 };
+export const slowText = (v: Speed): string => `時間を ${SLOW[v].toLocaleString('en-US')} 倍に延ばして表示`;

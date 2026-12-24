@@ -102,6 +102,7 @@ export function railSvg(y: (x: number) => number, x0: number, x1: number, beats:
       x0,
       y: Float32Array.from({ length: x1 - x0 + 1 }, (_, i) => y(x0 + i)),
       beats,
+      tops: beats.map(y),
       odd: beats.map((_, i) => i % 2 > 0),
       ground,
     },

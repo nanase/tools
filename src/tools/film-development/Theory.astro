@@ -1,0 +1,106 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: '現像の時間と温度、特性曲線、停止の時間',
+    src: 'Kodak, “KODAK PROFESSIONAL TRI-X 320 and 400 Films,” Publication F-4017, October 2021',
+    url: 'https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf',
+  },
+  {
+    for: '定着と水洗の時間',
+    src: 'ILFORD, “HP5 Plus,” 製品の技術資料',
+    url: 'https://mail.kennethleegallery.com/pdf/HP5Plus.pdf',
+  },
+  {
+    for: '潜像の大きさと、現像で増える銀の量',
+    src: 'T. Tani, “Physics of the Photographic Latent Image,” Physics Today, vol. 42, no. 9, pp. 36–41, 1989',
+    url: 'https://doi.org/10.1063/1.881181',
+  },
+  {
+    for: '現像液の働き',
+    src: '“Photographic developer,” Wikipedia',
+    url: 'https://en.wikipedia.org/wiki/Photographic_developer',
+  },
+  {
+    for: '定着の反応、定着しないフィルムの変化',
+    src: '“Photographic fixer,” Wikipedia',
+    url: 'https://en.wikipedia.org/wiki/Photographic_fixer',
+  },
+  {
+    for: '濃度と特性曲線の定義',
+    src: '“Sensitometry,” Wikipedia',
+    url: 'https://en.wikipedia.org/wiki/Sensitometry',
+  },
+  {
+    for: '粒の大きさと重なり方',
+    src: 'T. Vitale, “Film Grain, Resolution and Fundamental Film Particles,” Version 24, 2010',
+    url: 'https://cool.culturalheritage.org/videopreservation/library/film_grain_resolution_and_perception_v24.pdf',
+  },
+  {
+    for: '現像でできた銀の糸の太さ',
+    src: 'T. Shiozawa and K. Hiraga, “Structure of Developed Silver Filaments Studied by High Resolution Electron Microscopy,” 日本写真学会誌, vol. 50, no. 2, pp. 150–151, 1987',
+    url: 'https://doi.org/10.11454/photogrst1964.50.150',
+  },
+  {
+    for: '露出と現像の失敗の見え方',
+    src: 'Evident, “Black & White Processing Errors”',
+    url: 'https://evidentscientific.com/en/microscope-resource/knowledge-hub/photomicrography/bwprocessingerrors',
+  },
+];
+---
+<h3>潜像と現像</h3>
+<p>ハロゲン化銀の結晶に光が当たると、銀イオンの一部が銀の原子に変わります。原子が 3〜4 個以上集まった結晶は、現像液で銀に変えられるようになります。この目に見えない像を潜像と呼びます。現像では結晶が丸ごと銀に変わるので、数個だった銀の原子が 10 億倍以上に増えます<Cite n={3} />。</p>
+<p>現像液は光の当たっていない結晶もわずかに銀へ変えます<Cite n={4} />。時間を延ばすほど、像のない所も少しずつ濃くなります。これをかぶりと呼びます。</p>
+
+<h3>ネガの濃さ</h3>
+<p>ネガの濃さは光を通す割合 <math><mi>T</mi></math> から求めた濃度 <math><mi>D</mi></math> で表します<Cite n={6} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>D</mi><mo>=</mo><mo>−</mo><msub><mi>log</mi><mn>10</mn></msub><mi>T</mi></mrow></math>
+</div>
+<p>濃度 1 では光の 10 % が、濃度 2 では 1 % が通り抜けます。</p>
+
+<h3>特性曲線と明暗の差</h3>
+<p>フィルムに当たった光の量（露光量）<math><mi>H</mi></math> の対数を横に、濃度を縦に取った曲線を特性曲線と呼びます<Cite n={6} />。光が少ない所ではほとんど傾かず、途中からほぼまっすぐに上がります。露出を 1 EV 増やすと光が 2 倍になり、写真全体が曲線の上を右へ 0.30 だけ動きます。</p>
+<p>「明暗の差の強さ」はこの曲線の平均の傾き <math><mi>G</mi></math> です。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>G</mi><mo>=</mo><mfrac><mrow><msub><mi>D</mi><mn>2</mn></msub><mo>−</mo><msub><mi>D</mi><mn>1</mn></msub></mrow><mrow><msub><mi>log</mi><mn>10</mn></msub><msub><mi>H</mi><mn>2</mn></msub><mo>−</mo><msub><mi>log</mi><mn>10</mn></msub><msub><mi>H</mi><mn>1</mn></msub></mrow></mfrac></mrow></math>
+</div>
+<p>メーカーの資料では、傾きが 0.56 になる時間を標準の現像時間としています<Cite n={1} />。時間を延ばすと、明るい所の濃度は大きく上がり、暗い所の濃度はあまり上がりません。暗い所の像は撮影のときの露出でほぼ決まり、現像では補いきれません。</p>
+
+<h3>温度と時間</h3>
+<p>液が温かいほど現像は速く進みます。液の温度を <math><mi>c</mi></math> [°C] とすると、標準の時間 <math><msub><mi>t</mi><mn>0</mn></msub></math> [分] はほぼ次の式になります。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>t</mi><mn>0</mn></msub><mo>=</mo><mn>7.75</mn><mo>×</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>0.0867</mn><mo stretchy="false">(</mo><mi>c</mi><mo>−</mo><mn>20</mn><mo stretchy="false">)</mo></mrow></msup></mrow></math>
+</div>
+<p>資料の表では 18 °C で 9.25 分、20 °C で 7.75 分、24 °C で 5.5 分です<Cite n={1} />。式の値はどれも 0.1 分以内で合います。</p>
+
+<h3>定着</h3>
+<p>定着液のチオ硫酸イオンは銀にならなかった結晶の銀イオンと結び付き、水に溶ける形に変えます<Cite n={5} />。臭化銀では次の反応になります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>AgBr</mi><mo>+</mo><mn>2</mn><msup><mrow><msub><mi mathvariant="normal">S</mi><mn>2</mn></msub><msub><mi mathvariant="normal">O</mi><mn>3</mn></msub></mrow><mrow><mn>2</mn><mo>−</mo></mrow></msup><mo>→</mo><msup><mrow><mo stretchy="false">[</mo><mi>Ag</mi><msub><mrow><mo stretchy="false">(</mo><msub><mi mathvariant="normal">S</mi><mn>2</mn></msub><msub><mi mathvariant="normal">O</mi><mn>3</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msub><mo stretchy="false">]</mo></mrow><mrow><mn>3</mn><mo>−</mo></mrow></msup><mo>+</mo><msup><mi>Br</mi><mo>−</mo></msup></mrow></math>
+</div>
+<p>定着には 2〜10 分、薬品を洗い流す水洗には 5〜30 分かけます。どちらも定着液の種類で変わります<Cite n={[1, 2]} />。定着しないと、残った結晶が光で少しずつ銀に変わり、フィルム全体が黒ずみます。</p>
+
+<h3>粒の姿</h3>
+<p>結晶の大きさは 0.2〜2 µm ほどです。乳剤の厚さの中に数十から数百の粒が重なっています<Cite n={7} />。現像でできた銀は細い糸が絡み合った塊で、糸は細いもので太さ 20 nm ほどです<Cite n={8} />。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>ISO 400 の白黒フィルム（35 mm）を、一般的な現像液の原液で、大型のタンクを使って現像する条件で計算する</li>
+  <li>特性曲線は資料の 6・8・10・12 分の 4 本に合わせた式で計算する。資料の値との差は濃度で 0.05 以内<Cite n={1} />。6 分より短い時間と 12 分より長い時間は、同じ式を延ばした目安</li>
+  <li>温度と時間の式は、資料にある 18〜24 °C の外でも同じように使う</li>
+  <li>写真の基準の明るさを、露光量の対数で −1.7 の所に当てる。「明るい所」は基準より 2 段明るい所、「暗い所」は 3 段暗い所</li>
+  <li>仕上がりの判定の境目は、プリントの見え方をもとに決めた。失敗の見え方は資料に沿う<Cite n={9} /></li>
+  <li>プリントは焼き付けの光の量と印画紙を変えずに比べる。印画紙の曲線は、標準の条件で自然に見えるように決めた</li>
+  <li>粒の大きさは 0.5〜2.2 µm、重なりは 3 層で描く。数と並び方は目安で、実際のフィルムではもっと多くの粒が重なる</li>
+  <li>潜像は見やすいように大きな橙の点で描く。実際は銀の原子が数個から集まったもので、この倍率では見えない</li>
+  <li>粒が銀に変わる速さは、その場所の濃度に合わせて決めた。1 つの粒の中で銀が広がる向きは目安</li>
+  <li>現像中に入る光の強さと形、定着を忘れたフィルムが黒ずむ色と速さは、見やすさで決めた</li>
+</ul>
