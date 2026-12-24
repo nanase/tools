@@ -1,0 +1,74 @@
+---
+import Collapsible from '@components/Collapsible.astro';
+import FsButton from '@components/FsButton.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '@lib/ui/pick-menu.css';
+import '../tools/suikinkutsu/style.css';
+import { STEPS } from '../tools/suikinkutsu/how';
+import { LABELS } from '../tools/suikinkutsu/labels';
+import { DIA, GAP, HGT, VOL, WAT } from '../tools/suikinkutsu/params';
+import { SHAPES } from '../tools/suikinkutsu/shapes';
+import Theory from '../tools/suikinkutsu/Theory.astro';
+---
+<ToolLayout id="suikinkutsu" note="泡の音とかめの響きを単純にした模型の計算結果です。実物の水琴窟の音を録ったものではありません。">
+  <Fragment slot="desc">伏せて埋めたかめの中で、しずくが水面に小さな泡を作り、その音が響いて地上へ届きます。図のかめを押すと形を変えられ、形によって音色も変わります。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="水琴窟の断面" fixed>
+      <div class="sk-stage" id="sk-stage">
+        <canvas class="sk-gl" id="sk-gl" role="img" aria-label="地面を切って見せた水琴窟。手水鉢の手前の穴から、埋めたかめの中へしずくが落ちる"></canvas>
+        <p class="sk-msg" id="sk-msg" role="status" hidden></p>
+        <div class="sk-lbs" aria-hidden="true">
+          {LABELS.map(([t, k]) => <span class="sk-lb" data-k={k} hidden>{t}</span>)}
+          <span class="sk-lb" data-k="air" hidden><span class="sk-w">空気の</span>圧力<i class="sk-hi"></i>高い<i class="sk-lo"></i>低い</span>
+        </div>
+        <svg class="sk-lead" aria-hidden="true"><path id="sk-lead" /></svg>
+        <div class="sk-pts" id="sk-pts" hidden><svg class="sk-hs" id="sk-hs" role="group" aria-label="かめの形を変える点"></svg></div>
+        <div class="sk-ed" id="sk-ed" hidden>
+          <Seg id="sk-pre" label="形の見本" choices={SHAPES.map((s) => [s.id, s.name, s.note] as const)} value="kame" nosave />
+          <button type="button" class="pk-b sk-b" id="sk-undo" disabled>元の形に戻す</button>
+          <p id="sk-tipp">白い点をドラッグして形を変更</p>
+        </div>
+        <p class="sk-dim" id="sk-dim" hidden></p>
+        <figure class="sk-photo" id="sk-photo" hidden>
+          <canvas id="sk-ph" role="img" aria-label="水面の拡大。しずくのくぼみから泡が取り残され、縮んだりふくらんだりする"></canvas>
+          <figcaption><b>水面の拡大</b><span id="sk-ph-t"></span></figcaption>
+        </figure>
+        <div class="sk-ring" id="sk-ring" hidden>
+          <p><b>かめで響く音の強さ</b><span class="sk-say"><span id="sk-top"></span><span id="sk-hz"></span></span></p>
+          <canvas id="sk-sp" tabindex="0" role="application" aria-label="かめで響く音の高さと強さ。左右の矢印キーで 1 つずつ鳴らす"></canvas>
+          <small>線を押すとその音だけが鳴る</small>
+        </div>
+        <FsButton id="sk-fs" class="sk-fs" />
+        <div class="sk-bar">
+          <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
+          <button type="button" class="pk-b sk-b" id="sk-snd" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sk-fill" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path class="sk-on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" /><path class="sk-off" d="M16 9.5l5 5M21 9.5l-5 5" /></svg><span>音を鳴らす</span></button>
+          <button type="button" class="pk-b sk-b" id="sk-pour">水を流す</button>
+          <button type="button" class="pk-b sk-b" id="sk-one">1 滴落とす</button>
+          <button type="button" class="pk-b sk-b sk-shape" id="sk-shape" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20C3.5 14 4 8 8.5 4.5h7C20 8 20.5 14 17 20z" /></svg><span>かめの形を変える</span></button>
+          <span class="sk-see" role="group" aria-label="図に表示するもの"><LedToggle id="sk-air" label="空気の圧力" /><LedToggle id="sk-vph" label="水面の拡大" /><LedToggle id="sk-vsp" label="音の強さ" /></span>
+        </div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-c" title="条件">
+      <div class="ptab sk-two">
+        <ParamRow d={GAP} />
+        <ParamRow d={DIA} />
+        <ParamRow d={WAT} />
+        <ParamRow d={HGT} />
+        <ParamRow d={VOL} />
+      </div>
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ" class="sk-how"><HowSteps bleed steps={STEPS} /></Panel>
+    <Collapsible hid="hd-thy" title="動作原理と式"><Theory /></Collapsible>
+  </div>
+
+  <Fragment slot="script"><script>import '../tools/suikinkutsu/client';</script></Fragment>
+</ToolLayout>

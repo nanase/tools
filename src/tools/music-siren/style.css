@@ -1,0 +1,73 @@
+/* 機械の全体・断面・波の 3 つの図。明るさは画面のテーマによらない */
+.msr-pair{display:grid;margin:-12px -14px 0}
+.msr-view{position:relative;height:380px;overflow:hidden;background:#2f3745;color:#eef2f4}
+.msr-slice{height:460px;background:#2b3240}
+.msr-view canvas,.msr-face{position:absolute;inset:0;display:block;width:100%;height:100%}
+.msr-view.nogl canvas{visibility:hidden}
+#msr-over,#msr-cover{pointer-events:none}
+.msr-face{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.msr-face:active{cursor:grabbing}
+.msr-face:focus-visible,.msr-roll:focus-visible{outline:2px solid #5a9cf0;outline-offset:-4px}
+.msr-busy{position:absolute;left:12px;right:12px;top:45%;margin:0;text-align:center;font-size:13px;pointer-events:none}
+.msr-key{position:absolute;left:12px;bottom:8px;margin:0;font-size:12.5px;color:rgb(238 242 244/.85);pointer-events:none}
+.msr-wave{display:block;width:100%;height:150px}
+#msr-kind button,#msr-slow button{white-space:nowrap}
+
+/* 演奏 */
+.msr-tp{border:0;padding-bottom:0;grid-template-columns:auto minmax(0,1fr) auto}
+.msr-roll{display:block;width:100%;height:216px;border-radius:5px;cursor:pointer;touch-action:pan-y;box-shadow:inset 0 0 0 1px var(--line-2)}
+.msr-crank{min-height:48px;touch-action:none;user-select:none;-webkit-user-select:none}
+
+
+@media (--pc){
+  .msr-pair{grid-template:370px 150px/minmax(0,1.25fr) minmax(0,1fr)}
+  .msr-view{height:auto}
+  .msr-slice{grid-area:1/2/span 2;border-left:1px solid rgb(238 242 244/.16)}
+}
+@media (--max-620){
+  .msr-fig .pha{flex-wrap:wrap;gap:6px}
+  .msr-fig .ph{height:auto}
+  .msr-stage{height:280px}
+  .msr-slice{height:400px}
+  .msr-wave{height:160px}
+  .msr-tp{grid-template-columns:minmax(0,1fr) auto}
+  .msr-tp .tp-pp{grid-column:1/-1;justify-self:center}
+  .msr-tp:has(.msr-crank:not([hidden])) .tp-pp{grid-column:1}
+  .msr-roll{order:-1;grid-column:1/-1;height:204px}
+}
+
+/* しくみの図 */
+.msr-how{--so:#6f949b;--ro:#e08636;--lo:#c03a2c}
+.msr-how svg{max-width:228px}
+.msr-how :is(.msr-so,.msr-ro,.msr-hn,.msr-hub){stroke:var(--ink-2);stroke-width:.9;stroke-linejoin:round}
+.msr-how .msr-so{fill:var(--so)}
+.msr-how .msr-ro{fill:var(--ro)}
+.msr-how .msr-hn{fill:var(--lo)}
+.msr-how .msr-hub{fill:#aeb7bf}
+.msr-how .msr-ax{fill:var(--ink-2)}
+.msr-how :is(.msr-ln,.msr-bl,.msr-air,.msr-wv,.msr-lo,.msr-box){fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.msr-how .msr-bl{stroke:var(--ro);stroke-width:2.4}
+.msr-how .msr-lo{stroke:var(--lo);stroke-width:3.6}
+.msr-how .msr-air{stroke:var(--ch2);stroke-width:1.8}
+.msr-how .msr-wv{stroke:var(--ch2);stroke-width:1.7}
+.msr-how .msr-thick{stroke-width:2.4}
+.msr-how .msr-dash{stroke-width:1;stroke-dasharray:3 3}
+.msr-how .msr-tx{fill:var(--ink);font:600 9.5px var(--sans);text-anchor:middle}
+.msr-k-draw{stroke-dasharray:1;--how-k:msr-k-draw}
+.msr-k-spin{--how-k:msr-k-spin}
+.msr-k-turn{--how-k:msr-k-turn;--how-e:linear}
+.msr-k-out{--how-k:msr-k-out;--how-e:linear}
+.msr-k-slide{--how-k:msr-k-slide;--how-e:linear}
+.msr-k-late{--how-k:msr-k-late}
+.msr-k-left{--how-k:msr-k-left}
+.msr-k-right{--how-k:msr-k-right}
+.msr-k-each{--how-k:msr-k-each;--how-e:linear(0,0 calc(var(--n)*14%),1 calc(20% + var(--n)*14%),1)}
+@keyframes msr-k-draw{from{stroke-dashoffset:1}}
+@keyframes msr-k-spin{from{transform:rotate(-270deg)}}
+@keyframes msr-k-turn{0%{transform:rotate(-360deg)}65%,to{transform:none}}
+@keyframes msr-k-out{0%,20%,40%{opacity:0;transform:scale(.72)}19%,39%{opacity:1;transform:scale(1.12)}60%,to{opacity:1;transform:none}}
+@keyframes msr-k-slide{0%{transform:translateX(-15px)}50%,to{transform:none}}
+@keyframes msr-k-late{0%,45%{opacity:0;transform:translateY(5px)}}
+@keyframes msr-k-left{0%,20%{transform:none}}
+@keyframes msr-k-right{0%,20%{transform:none}}
+@keyframes msr-k-each{from{opacity:.15}}
