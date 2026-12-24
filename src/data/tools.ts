@@ -200,7 +200,7 @@ const LIST = [
     t: 'ping と traceroute',
     d: 'パケットを追って往復の時間と経路を調べるしくみを確かめます',
     ic: 'pg',
-    r: ['network-topology', 'spi', 'i2c', 'state-machine'],
+    r: ['network-topology', 'spi', 'i2c', 'dns'],
     k: 'ping traceroute tracert ピン ピング トレースルート トレースルータ ネットワーク network インターネット internet パケット packet icmp ip udp tcp/ip ttl time to live 生存時間 ホップ hop ルータ router 経路 route ルーティング routing 往復時間 往復遅延 rtt round trip time 遅延 レイテンシ latency 応答時間 エコー要求 echo request エコー応答 echo reply 時間超過 time exceeded ポート到達不能 port unreachable 到達不能 タイムアウト request timeout パケットロス packet loss 損失 海底ケーブル submarine cable 光ファイバー 疎通確認 ルーティングループ routing loop 端末 ターミナル terminal コマンド command サーバ server mtr',
   },
   {
@@ -211,6 +211,15 @@ const LIST = [
     ic: 'tc',
     r: ['network-topology', 'ping-traceroute', 'list-queue-stack', 'signal-intersection'],
     k: 'tcp transmission control protocol tcp/ip 伝送制御プロトコル ネットワーク network インターネット internet 通信 プロトコル protocol 輻輳 輻輳制御 congestion control 混雑 渋滞 輻輳ウィンドウ congestion window cwnd ウィンドウ window スロースタート slow start 輻輳回避 congestion avoidance aimd reno リノ newreno cubic キュービック bbr パケット packet パケットロス packet loss 損失 消失 再送 送り直し retransmission 高速再送 fast retransmit 重複 ack 確認応答 acknowledgment タイムアウト timeout rto 待ち行列 キュー queue バッファ buffer バッファブロート bufferbloat ルータ router 帯域 帯域幅 bandwidth 帯域幅遅延積 bdp ボトルネック bottleneck 回線 速度 スループット throughput 使用率 往復時間 rtt round trip time 遅延 latency 公平性 fairness',
+  },
+  {
+    id: 'dns',
+    c: 'ネットワーク',
+    t: 'DNS',
+    d: '名前から IP アドレスを調べる流れとキャッシュの働きを確かめます',
+    ic: 'dn',
+    r: ['ping-traceroute', 'network-topology', 'dictionary', 'b-tree'],
+    k: 'dns domain name system ドメインネームシステム ディーエヌエス 名前解決 name resolution ネットワーク network インターネット internet ドメイン名 domain name ホスト名 hostname url アドレス ip address ネームサーバ name server ルートサーバ root server tld トップレベルドメイン top level domain 権威サーバ authoritative server 再帰リゾルバ recursive resolver フルサービスリゾルバ スタブリゾルバ stub resolver キャッシュサーバ キャッシュ cache ttl time to live 有効期間 生存時間 引っ越し 移転 サーバ移行 切り替え 浸透 propagation ネガティブキャッシュ negative cache nxdomain 委任 delegation ゾーン zone レコード record ns a dnssec doh dns over https 停止 障害 outage',
   },
   {
     id: 'wifi',
@@ -335,8 +344,17 @@ const LIST = [
     t: 'ドップラー効果',
     d: 'すれ違う救急車やエンジンの音の変化を計算して鳴らします',
     ic: 'dp',
-    r: ['engine', 'vvvf', 'spatial-audio', 'reverb'],
+    r: ['engine', 'vvvf', 'spatial-audio', 'music-siren'],
     k: 'doppler effect ドップラー 救急車 サイレン siren 電車 警笛 horn エンジン engine すれ違い 音速 マッハ mach 衝撃波 マッハコーン マッハ円錐 mach cone ソニックブーム sonic boom 波面 空気の吸収 air absorption iso 9613 地面の反射 ground reflection 遅延線 delay line オーディオ audio',
+  },
+  {
+    id: 'music-siren',
+    c: '音響',
+    t: 'サイレン',
+    d: '回る筒の穴で空気を断続させて曲を鳴らします',
+    ic: 'sr',
+    r: ['doppler', 'music-box', 'thunder', 'vvvf'],
+    k: 'siren music siren ミュージックサイレン 時報 手回しサイレン hand crank 霧笛 foghorn fog horn 霧信号 ダイアフォン diaphone 回転 rotor ローター 固定子 stator 穴 hole ポート port チョッパー chopper 遠心 centrifugal 羽根 fan 圧縮空気 compressed air ラッパ horn ふた シャッター shutter damper 純正律 just intonation 倍音 harmonics 遠く 空気の吸収 air absorption iso 9613 町 屋上 埴生の宿 home sweet home 家路 ドヴォルザーク dvorak 蛍の光 auld lang syne オーディオ audio',
   },
   {
     id: 'reverb',
@@ -425,7 +443,7 @@ const LIST = [
     t: 'オルゴール',
     d: 'ピンを打って作った曲をオルゴールの機械で鳴らします',
     ic: 'mbx',
-    r: ['piano-action', 'pendulum-clock', 'piano', 'rhythm-machine'],
+    r: ['piano-action', 'pendulum-clock', 'piano', 'music-siren'],
     k: 'music box musical box オルゴル 自動演奏 mechanical music 円筒 シリンダ シリンダー cylinder ドラム drum ピン pin 櫛 櫛歯 comb 歯 振動弁 tooth teeth lamella 片持ち梁 cantilever はじく pluck 撥 ぜんまい ゼンマイ mainspring spring 巻きかぎ 調速機 ガバナ governor 羽根 fan fly ウォーム worm 歯車 gear ダンパー damper おもり 鉛 lead 共鳴箱 soundbox 倍音 モード合成 modal synthesis 作曲 編集 打ち込み MIDI ミディ smf 自分の曲 保存 音色 残響 reverb 主よ人の望みの喜びよ バッハ bach きらきら星 twinkle エリーゼのために für elise ベートーヴェン beethoven カノン canon パッヘルベル pachelbel 子守歌 lullaby ブラームス brahms オーディオ audio 音響モデル',
   },
   {
@@ -1250,7 +1268,7 @@ const LIST = [
     t: 'ディクショナリ',
     d: 'キーが表のどこに入るかを方式ごとに比べます',
     ic: 'dc',
-    r: ['red-black-tree', 'b-tree', 'list-queue-stack', 'big-o'],
+    r: ['dns', 'b-tree', 'list-queue-stack', 'big-o'],
     k: 'dictionary dict ディクショナリ 辞書 連想配列 associative array map マップ hash table hashtable hashmap ハッシュテーブル ハッシュ表 ハッシュマップ hash function ハッシュ関数 fnv fnv-1a 衝突 collision バケット bucket スロット slot チェイン法 連鎖法 separate chaining 開番地法 オープンアドレス法 open addressing 線形探査 linear probing 二次探査 quadratic probing ダブルハッシュ double hashing ロビンフッド robin hood カッコウ cuckoo hashing 負荷率 load factor 再ハッシュ rehash 拡張 削除済み tombstone クラスタ clustering python dict java hashmap unordered_map 計算量 オーダー',
   },
 ] as const satisfies readonly ToolDef[];
