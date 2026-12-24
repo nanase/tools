@@ -1,0 +1,69 @@
+/* アナログテレビ。図は配色の設定に関わらず暗い */
+.tv-fig{position:relative;margin:-12px -14px 0;background:var(--vf-screen);color:var(--vf-ink)}
+.tv-stage{--tv-m:mid;position:relative;height:calc(208px + 37.4vw)}
+.tv-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tv-stage.nogl canvas{visibility:hidden}
+.tv-hit{position:absolute;touch-action:pan-x;cursor:ns-resize}
+.tv-hit:focus-visible{outline:2px solid var(--rail-focus);outline-offset:2px}
+.tv-top{position:absolute;left:14px;top:14px;z-index:4;width:130px}
+.tv-say{margin-top:10px;font-size:13px;line-height:1.6;text-wrap:pretty;color:var(--vf-ink-2)}
+.tv-msg{position:absolute;left:0;right:0;top:44%;padding:0 20px;text-align:center;color:var(--vf-msg-ink)}
+
+/* 受像機のつまみ。暗い図の一部なので、行の色も暗い配色にそろえる */
+.tv-knob{--surface:var(--vf-field);--inset:var(--vf-screen);--line:var(--vf-line);--line-2:var(--vf-line-2);--ink:var(--vf-ink);--ink-2:var(--vf-ink-2);--ink-3:var(--vf-ink-3);--focus:var(--rail-focus);padding:12px 14px 14px;border-top:1px solid var(--vf-line);color:var(--vf-ink)}
+.tv-knob h3{margin:0 0 4px;font-size:13px;font-weight:600;line-height:1.5}
+.tv-knob .prow{--sw:0px}
+@media (--min-720){.tv-knob .ptab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}}
+@media (--min-1100){
+  .tv-stage{--tv-m:wide;height:626px}
+  .tv-top{width:150px}
+  .tv-knob{position:absolute;right:14px;bottom:10px;width:calc(40% - 124px);z-index:2;padding:0;border:0}
+  .tv-knob .ptab{display:block}
+  .tv-knob .prow.num{grid-template-columns:0 minmax(0,1fr) 138px 22px 24px;grid-template-areas:"sym name val unit rst" ". sub sub sub sub";column-gap:7px;min-height:42px;padding:3px 0}
+}
+@media (--max-760){
+  .tv-stage{--tv-m:small;height:690px}
+  .tv-top{left:10px;right:10px;top:10px;width:auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}
+  .tv-say{margin:0;font-size:12px;line-height:1.5}
+}
+
+/* 再生・速さ・映像 */
+.tv-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 -14px -14px;padding:11px 14px;border-top:1px solid var(--line)}
+.tv-rate{color:var(--ink-2);font-size:13px}
+.tv-pic{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:13px;color:var(--ink-2)}
+.tv-pic .pk{z-index:3}
+.tv-pic .pk-l{left:auto;right:0}
+@media (--max-760){.tv-bar{gap:10px 12px}.tv-bar .seg{order:1}.tv-rate{order:2}}
+.tv-air .prow{--sw:0px}
+@media (--min-1100){
+  .tv-air .ptab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:22px}
+  .tv-air .prow.num{grid-template-columns:0 minmax(0,1fr) 150px 22px 24px;column-gap:7px}
+}
+
+/* しくみの図。線と塗りの名前は how.ts の頭にある */
+:root{--tv-chr:#b0368c}
+@media (--dark){:root{--tv-chr:#ee8fd4}}
+.tv-how svg{max-width:220px}
+.tv-how text{font:700 9px var(--sans)}
+.tv-h-syn{--c:var(--ch2)}
+.tv-h-lum{--c:var(--ch1)}
+.tv-h-chr{--c:var(--tv-chr)}
+.tv-h-ink{--c:var(--ink-2)}
+.tv-h-g{fill:none;stroke:var(--grid-2);stroke-width:1}
+.tv-h-b{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.5;stroke-linejoin:round}
+.tv-h-l{fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tv-h-w1{stroke-width:1.2}
+.tv-h-w3{stroke-width:3}
+.tv-h-dim{opacity:.4}
+.tv-h-dr{stroke-dasharray:1 1}
+.tv-h-ring{fill:none;stroke-width:6}
+.tv-h-f,.tv-h-t{fill:var(--c)}
+/* 動き（決まりは styles/how.css） */
+.tv-k-dr{--how-k:tv-k-dr}
+.tv-k-in{--how-k:tv-k-in}
+.tv-k-sl{--how-k:tv-k-sl}
+.tv-k-rot{--how-k:tv-k-rot;transform-origin:118px 43px}
+@keyframes tv-k-dr{from{stroke-dashoffset:1}}
+@keyframes tv-k-in{from{opacity:0}}
+@keyframes tv-k-sl{from{transform:translateX(var(--tv-x))}}
+@keyframes tv-k-rot{from{transform:rotate(var(--tv-a))}}

@@ -129,6 +129,7 @@ import * as th from '@lib/cards/arts/th';
 import * as tm from '@lib/cards/arts/tm';
 import * as tp from '@lib/cards/arts/tp';
 import * as tu from '@lib/cards/arts/tu';
+import * as tv from '@lib/cards/arts/tv';
 import * as vn from '@lib/cards/arts/vn';
 import * as vv from '@lib/cards/arts/vv';
 import * as wb from '@lib/cards/arts/wb';
@@ -259,6 +260,7 @@ const ARTS = {
   rm,
   fr,
   ame,
+  tv,
   snw,
   cw,
   ov,
