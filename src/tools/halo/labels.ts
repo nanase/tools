@@ -33,6 +33,8 @@ export function parDist(e: number): number {
 export const CZA_MAX = Math.acos(Math.sqrt(N550 * N550 - 1)) / D,
   CHA_MIN = Math.asin(Math.sqrt(N550 * N550 - 1)) / D,
   PAR_MAX = Math.asin(Math.sqrt((4 - N550 * N550) / 3)) / D;
+/** 120° 幻日が出る光源の高度か。低いと水平な底面から光が入れず、真上では方位の差がなくなる */
+export const p120On = (e: number): boolean => e >= 1 && e < 90;
 /** 環天頂アークの高度 [°]（光源の高度が CZA_MAX より上では NaN） */
 export const czaAlt = (e: number, n = N550): number =>
   n * n - Math.cos(e * D) ** 2 >= 1 || e > 90
@@ -96,7 +98,7 @@ export function labelsFor(e: number, pops: Population[], moon: boolean, extra: R
     L.push({ k: 'par', name: `幻${sp}`, d: altaz(e, pa), a: 'm', dx: 0, dy: 22 });
   }
   if (plate || col) L.push({ k: 'pc', name: `幻${sp}環`, d: altaz(e, 75), a: 'm', dx: 0, dy: -14 });
-  if (plate) {
+  if (plate && p120On(e)) {
     L.push({ k: 'p120', name: `120° 幻${sp}`, d: altaz(e, -120), a: 'm', dx: 0, dy: 20 });
     L.push({ k: 'p120', name: `120° 幻${sp}`, d: altaz(e, 120), a: 'm', dx: 0, dy: 20 });
   }

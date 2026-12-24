@@ -317,13 +317,14 @@ describe('空の名前を押したときの光路の図', () => {
   const sky = (R: FigRay): V3 => [-R.outDir[0], -R.outDir[1], -R.outDir[2]];
   const ray = (k: string, e: number) => findRay(figOf(k), e, 400000, 7) as FigRay;
 
-  it.each([1, 10, 15, 23, 30, 45, 60, 75])('光源の高度 %i°: 出ている名前のすべてに光線がある', (e) => {
+  it.each([0, 0.5, 1, 10, 15, 23, 30, 45, 54, 60, 75, 90])('光源の高度 %f°: 出ている名前のすべてに光線がある', (e) => {
     const keys = new Set<string>();
     for (const p of PRESETS) {
       /* 位置を探して決める名前は、画面と同じ方法で探す */
       const extra: Record<string, V3> = {};
       for (const k of ['parry', 'lowitz']) {
-        const R = p.pops.some((q) => q.orient === k) ? findRay(figOf(k), e, 150000, 11, 0) : null;
+        const R =
+          p.pops.some((q) => q.orient === k) && !figOf(k).none?.(e) ? findRay(figOf(k), e, 150000, 11, 0) : null;
         if (R) extra[k] = sky(R);
       }
       for (const l of labelsFor(e, p.pops, false, extra)) if (l.d[2] > 0) keys.add(l.k);

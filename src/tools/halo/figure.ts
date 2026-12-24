@@ -12,6 +12,7 @@ import {
   minDev,
   N550,
   PAR_MAX,
+  p120On,
   parAz,
   R22,
   R46,
@@ -129,7 +130,12 @@ export const FIG: FigHalo[] = [
     name: '120° 幻日',
     cry: '板状の結晶（底面が水平）',
     pop: PLATE,
-    none: (e) => (e < 1 ? '光源が地平線に近いと、水平な底面から光がほとんど入らないため、120° 幻日は出ません' : null),
+    none: (e) =>
+      p120On(e)
+        ? null
+        : e < 1
+          ? '光源が地平線に近いと、水平な底面から光がほとんど入らないため、120° 幻日は出ません'
+          : '光源が真上にあると、光が側面で反射しても方位が変わらないため、120° 幻日は出ません',
     ok: (p, d, e) =>
       p.length === 4 &&
       p[0] === 1 &&
@@ -184,6 +190,8 @@ export const FIG: FigHalo[] = [
     name: 'ローウィッツアーク',
     cry: '長い対角線のまわりに傾いた板',
     pop: P({ orient: 'lowitz', ca: 0.25, tilt: 0.5, rot: 20 }),
+    none: (e) =>
+      e >= 55 ? '光源の高度が約 55° を超えると、幻日のすぐ上へ向かう光線は、板をどれだけ傾けても見つかりません' : null,
     ok: (p, d, e) => {
       const a = ang(d, altaz(e, 0));
       return p.length === 2 && a > 20 && a < 26 && d[1] > 0 && altOf(d) > e + 2.5 && altOf(d) < e + 6;

@@ -17,11 +17,18 @@
   .a-sun>.ph{display:none}
 }
 @media not all and (--pc){
-  @media (min-height:640px){.a-view{position:sticky;top:var(--rail-h);z-index:5}}
+  /* 空の高さは画面の幅で決まるので、縦長の画面でだけ残す */
+  @media (min-height:640px) and (max-aspect-ratio:3/4){.a-view{position:sticky;top:var(--rail-h);z-index:5}}
 }
 
 /* 設定と結果: 選んだ内容だけを出す */
-.hl-tab [data-tab][hidden]{display:none}
+.hl-off{display:none}
+/* 既定値と違う設定のある内容に印を付ける */
+.hl-tab:has([data-tab="ray"] .mod) #p-tab [data-v="ray"]::after,
+.hl-tab:has([data-tab="cry"] .mod) #p-tab [data-v="cry"]::after,
+.hl-tab:has([data-tab="cloud"] .mod) #p-tab [data-v="cloud"]::after,
+.hl-tab:has([data-tab="view"] .mod) #p-tab [data-v="view"]::after{content:"";position:absolute;top:4px;right:3px;width:5px;height:5px;border-radius:50%;background:currentColor}
+#p-tab button{position:relative}
 /* 選んでいる母集団だけに当てはまる設定をまとめる */
 .hl-one{margin-top:8px;padding:4px 0 0 10px;border-left:3px solid var(--line-2)}
 .hl-cap{margin:2px 8px 0;color:var(--ink-2);font:700 13px/1.5 var(--sans)}

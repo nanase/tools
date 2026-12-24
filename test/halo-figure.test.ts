@@ -109,6 +109,15 @@ describe('色の開きの注記', () => {
     expect(figureSvg(ray('p120', 23) as FigRay, figOf('p120').pop, false)).not.toContain('色の開き');
     expect(figureSvg(ray('par', 23) as FigRay, figOf('par').pop, false)).toContain(`色の開きは${SPREAD}倍`);
   });
+
+  it('色の端が全反射して欠けても、残りの色が開いていれば出す', () => {
+    for (const [k, e] of [
+      ['cza', 31],
+      ['cza', 32],
+      ['cha', 59],
+    ] as const)
+      expect(figureSvg(ray(k, e) as FigRay, figOf(k).pop, false), `${k} ${e}°`).toContain(`色の開きは${SPREAD}倍`);
+  });
 });
 
 describe('光が面をかすめるときの図', () => {

@@ -99,9 +99,9 @@ const gnd$ = new Choice<'snow' | 'sea'>($('#p-gnd'), () => {
 const names$ = new Choice<'on' | 'off'>($('#p-names'), () => later('lab'));
 const hsel$ = new Choice<string>($('#p-hsel'), () => later('fig', 'lab'));
 
-/** 「設定と結果」の内容を切り替える */
+/** 「設定と結果」の内容を切り替える。hidden で隠すと、出していない内容の変えた設定が見出しの ↺ の件数から外れる */
 const showTab = (v: string): void => {
-  for (const s of $$('[data-tab]')) s.hidden = s.dataset.tab !== v;
+  for (const s of $$('[data-tab]')) s.classList.toggle('hl-off', s.dataset.tab !== v);
 };
 const tab$ = new Choice<string>($('#p-tab'), showTab);
 
@@ -459,6 +459,7 @@ function findExtra(): void {
   if (act.some((p) => p.orient === 'parry')) tasks.push(figOf('parry'));
   if (act.some((p) => p.orient === 'lowitz')) tasks.push(figOf('lowitz'));
   for (const h of tasks) {
+    if (h.none?.(e)) continue;
     const r = findRay(h, e, 150000, 11, 0);
     if (r) extra[h.k] = [-r.outDir[0], -r.outDir[1], -r.outDir[2]];
   }
@@ -520,8 +521,8 @@ function showRay(): void {
   const fig = $('#xsw'),
     r = fig.getBoundingClientRect(),
     sky = $('.a-view').getBoundingClientRect(),
-    /* スマホでは、上に残した空の下に図が隠れる */
-    top = sky.right <= r.left ? 0 : sky.bottom;
+    /* PC では上部バー、スマホでは上に残した空の下に図が隠れる */
+    top = sky.right <= r.left ? $('.rail').getBoundingClientRect().bottom : sky.bottom;
   if (r.top < top || r.bottom > innerHeight)
     fig.scrollIntoView({ block: 'end', behavior: RM.matches ? 'auto' : 'smooth' });
 }

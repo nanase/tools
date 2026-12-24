@@ -87,7 +87,7 @@ const TABS = [
           <p class="hl-foot" id="ray-aux"></p>
         </div>
 
-        <div data-tab="cry" hidden>
+        <div data-tab="cry" class="hl-off">
           <div class="ptab">
             <Row k="pop" name="母集団" nm="母集団" class="chr wide popc">
               <RowReset label="母集団をプリセットに戻す" />
@@ -113,7 +113,7 @@ const TABS = [
           </div>
         </div>
 
-        <div data-tab="cloud" hidden>
+        <div data-tab="cloud" class="hl-off">
           <div class="ptab">
             <ParamRow d={TAU} />
             <ParamRow d={ROUGH} />
@@ -122,7 +122,7 @@ const TABS = [
           </div>
         </div>
 
-        <div data-tab="view" hidden>
+        <div data-tab="view" class="hl-off">
           <div class="ptab">
             <ChoiceRow k="proj" name="投影" sub="魚眼: 等立体角（画素の明るさが光線の数に比例）。全天: 天頂が中心。カメラ: ふつうのレンズ（透視）" choices={[['fish', '魚眼'], ['sky', '全天'], ['rect', 'カメラ']]} value="fish" />
             <ChoiceRow k="gnd" name="地面" sub="地平線の下の眺め" choices={[['snow', '雪原'], ['sea', '海']]} value="snow" />
@@ -132,7 +132,7 @@ const TABS = [
           </div>
         </div>
 
-        <div data-tab="out" hidden>
+        <div data-tab="out" class="hl-off">
           <dl class="metrics">
             <div class="m m-main"><dt id="o-pt">幻日の離角</dt><dd><span id="o-p">—</span><span class="m-sub sans" id="o-ps"></span></dd></div>
             <div class="m"><dt>環天頂アークの高度</dt><dd><span id="o-cz">—</span><span class="m-sub sans" id="o-czs"></span></dd></div>

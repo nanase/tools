@@ -266,7 +266,8 @@ export function figureSvg(R: FigRay, pop: Population, moon: boolean, small = fal
     )}"/>`;
   }
   /* 平行な面から出る光は色が分かれない */
-  const [red, violet] = [edge[0][0], edge[BANDS][0]],
+  const lit = edge.filter((r) => r.length),
+    [red, violet] = [lit[0]?.[0], lit[lit.length - 1]?.[0]],
     colored = !!red && !!violet && dot(unit(add(red.e, red.p, -1)), unit(add(violet.e, violet.p, -1))) < 0.99999;
   const head = (from: V3, to: V3, sz: number) => {
     const A = pr(from),
