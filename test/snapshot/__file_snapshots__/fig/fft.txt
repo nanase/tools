@@ -357,7 +357,7 @@ return {
   },
   input: "4570 chars sha ae2cc94af65b \"<line class=\\\"gr\\\" x1=\\\"24\\\" x2=\\\"414\\\" y1=\\\"16\\\" y2=\\\"16\\\"/><line class=\\\"gr\\\" x1=\\\"24\\\" x2=\\\"\"",
   ops: 33,
-  skeleton: "40130 chars sha 753f0eda22ac \"<text class=\\\"hd\\\" x=\\\"102\\\" y=\\\"17\\\" text-anchor=\\\"middle\\\">入力</text><text class=\\\"hs\\\" x\"",
+  skeleton: "40130 chars sha 6a6f4b3f8839 \"<text class=\\\"hd\\\" x=\\\"102\\\" y=\\\"17\\\" text-anchor=\\\"middle\\\">入力</text><text class=\\\"hs\\\" x\"",
   view: [
     ["viewBox", "0 0 900 534"]
   ]

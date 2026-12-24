@@ -159,6 +159,11 @@ export function buildBf(svg: SVGSVGElement, R: Run, W0: number): BfFig {
     h += `<text class="hd" x="${g.x(c)}" y="17" text-anchor="middle">${a}</text><text class="hs" x="${g.x(c)}" y="32" text-anchor="middle">${b}</text>`;
   }
   h += `<text class="hd" x="${g.W - 8}" y="17" text-anchor="end">出力</text>`;
+  /* 番号（2 進数）を添える列。並べ替えの前と後 */
+  const cb = R.kind === 'dit' ? 0 : m,
+    ca = cb + 1,
+    /* 16 点は行が詰まっていて、番号と同じ列の W と − が隣の行の番号に当たる。番号の幅だけ横へずらす */
+    bw = N > 8 ? 6 * m + 4 : 0;
   /* 線（後から描くものが上） */
   R.ops.forEach((o, i) => {
     const x0 = g.x(o.c) + g.rad,
@@ -176,17 +181,17 @@ export function buildBf(svg: SVGSVGElement, R: Run, W0: number): BfFig {
     ])
       h += `<path class="ff-ln" data-op="${i}" data-s="${u === a ? 'a' : 'b'}" d="M${x0} ${g.y(u)}C${x0 + (x1 - x0) * 0.35} ${g.y(u)} ${x0 + (x1 - x0) * 0.65} ${g.y(v)} ${x1} ${g.y(v)}"/>`;
     const tri = twKind(N, p) === 'one' ? ' triv' : '',
-      ty = g.y(b) + (g.narrow ? 11 : 13);
+      ty = g.y(b) + (g.narrow ? 11 : 13),
+      dl = o.c === ca ? bw : 0,
+      dr = o.c + 1 === cb && !g.narrow ? bw : 0;
     h +=
       R.kind === 'dit'
-        ? `<text class="tw${tri}" x="${x0 + 3}" y="${ty}">${Ws(N, p)}</text>`
-        : `<text class="tw${tri}" x="${x1 - 3}" y="${ty}" text-anchor="end">${Ws(N, p)}</text>`;
-    h += `<text class="ng" x="${x1 - 4}" y="${g.y(b) - 5}" text-anchor="end">−</text>`;
+        ? `<text class="tw${tri}" x="${x0 + 3 + dl}" y="${ty}">${Ws(N, p)}</text>`
+        : `<text class="tw${tri}" x="${x1 - 3 - dr}" y="${ty}" text-anchor="end">${Ws(N, p)}</text>`;
+    h += `<text class="ng" x="${x1 - 4 - dr}" y="${g.y(b) - 5}" text-anchor="end">−</text>`;
   });
-  /* 番号（2 進数のビットに色）。並べ替えの前は上位から、後は逆の順の色 */
-  const cb = R.kind === 'dit' ? 0 : m,
-    ca = cb + 1,
-    last = g.cols - 1;
+  /* 番号（ビットに色）。並べ替えの前は上位から、後は逆の順の色 */
+  const last = g.cols - 1;
   for (let r = 0; r < N; r++) {
     if (!g.narrow) h += `<text class="xl" x="6" y="${g.y(r) + 4}">x[${r}]</text>`;
     if (cb === 0) h += `<text x="${g.L - 6}" y="${g.y(r) + 4}" text-anchor="end">${bits(r, m)}</text>`;
