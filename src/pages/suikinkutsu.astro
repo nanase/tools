@@ -35,11 +35,11 @@ import Theory from '../tools/suikinkutsu/Theory.astro';
           <p id="sk-tipp">白い点をドラッグして形を変更</p>
         </div>
         <p class="sk-dim" id="sk-dim"></p>
-        <figure class="sk-photo" id="sk-photo">
+        <figure class="sk-photo" id="sk-photo" hidden>
           <canvas id="sk-ph" role="img" aria-label="水面の拡大。しずくのくぼみから泡が取り残され、縮んだりふくらんだりする"></canvas>
           <figcaption><b>水面の拡大</b><span id="sk-ph-t"></span></figcaption>
         </figure>
-        <div class="sk-ring" id="sk-ring">
+        <div class="sk-ring" id="sk-ring" hidden>
           <p><b>かめで響く音の強さ</b><span class="sk-say"><span id="sk-top"></span><span id="sk-hz"></span></span></p>
           <canvas id="sk-sp" tabindex="0" role="application" aria-label="かめで響く音の高さと強さ。左右の矢印キーで 1 つずつ鳴らす"></canvas>
           <small>線を押すとその音だけが鳴る</small>
@@ -51,7 +51,7 @@ import Theory from '../tools/suikinkutsu/Theory.astro';
           <button type="button" class="pk-b sk-b" id="sk-pour">水を流す</button>
           <button type="button" class="pk-b sk-b" id="sk-one">1 滴落とす</button>
           <button type="button" class="pk-b sk-b sk-shape" id="sk-shape" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20C3.5 14 4 8 8.5 4.5h7C20 8 20.5 14 17 20z" /></svg><span>かめの形を変える</span></button>
-          <span class="sk-see" role="group" aria-label="図に表示するもの"><LedToggle id="sk-air" label="空気の圧力" on /><LedToggle id="sk-vph" label="水面の拡大" on /><LedToggle id="sk-vsp" label="音の強さ" on /></span>
+          <span class="sk-see" role="group" aria-label="図に表示するもの"><LedToggle id="sk-air" label="空気の圧力" /><LedToggle id="sk-vph" label="水面の拡大" /><LedToggle id="sk-vsp" label="音の強さ" /></span>
         </div>
       </div>
     </Panel>

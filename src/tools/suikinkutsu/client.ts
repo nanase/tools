@@ -154,7 +154,7 @@ $('#sk-pour').addEventListener('click', () => {
 
 /* ---------- 図 ---------- */
 let editing = false,
-  air = true,
+  air = false,
   /** 0 で庭まで入る全体、1 でかめに寄る */
   near = 0,
   shown = true,
