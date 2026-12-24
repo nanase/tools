@@ -1,0 +1,148 @@
+/* エレベーターのページ。--ev-near・eta・zone・dest は割り当て方の色で、図・表・グラフ・しくみで同じ色を使う。
+   行き先の階の色は colors.ts が --ev-l（明るさ）と --ev-c（鮮やかさ）から作る */
+:root{--ev-near:#7a8288;--ev-eta:#2467ad;--ev-zone:#a8690a;--ev-dest:#0d7f63;--ev-late:#cf3a2b;--ev-late-ink:#fff;
+  --ev-sky:#e4eaee;--ev-ground:#d3d9cf;--ev-slab:#b9bfc2;--ev-wall:#f3f1ea;--ev-window:#e2e6e6;--ev-shaft:#4a545c;--ev-car:#f7ead0;--ev-frame:#8b959b;--ev-glass:#b8d6eb;--ev-home:#7d868d;--ev-skin:#d9b596;--ev-lamp:#ffb52e;
+  --ev-l:.62;--ev-c:.15;--ev-ambient:.74;--ev-sun:.3}
+@media (--dark){:root{--ev-near:#a0a9af;--ev-eta:#6db0ee;--ev-zone:#e8ae4b;--ev-dest:#45c9a2;--ev-late:#f26a59;--ev-late-ink:#1b0a07;
+  --ev-sky:#12181c;--ev-ground:#1a211e;--ev-slab:#4d575d;--ev-wall:#2b3338;--ev-window:#1a2025;--ev-shaft:#0c1013;--ev-car:#c9b98f;--ev-frame:#707b82;--ev-home:#c8ced2;--ev-skin:#e0bf9f;--ev-lamp:#ffc24d;
+  --ev-l:.74;--ev-c:.14;--ev-ambient:.72}}
+
+/* 立体図。枠の縁まで広げ、人の流れ・割り当て方・凡例・視点のボタンを上に重ねる */
+.ev-stage{position:relative;margin:-12px -14px -14px}
+.ev-fig{position:relative;height:650px;border-radius:0 0 7px 7px;background:linear-gradient(var(--ev-sky),color-mix(in srgb,var(--ev-sky) 70%,var(--ev-ground)));isolation:isolate;user-select:none;-webkit-user-select:none}
+.ev-fig canvas{display:block;width:100%;height:100%;border-radius:inherit;touch-action:pan-y;cursor:grab}
+.ev-fig canvas:active{cursor:grabbing}
+.ev-fig canvas:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+.ev-fig.nogl :is(canvas,.ev-marks,.ev-view){visibility:hidden}
+.ev-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:60px 20px;font-size:14px;line-height:1.8;text-align:center}
+.ev-msg[hidden]{display:none}
+.ev-top{position:absolute;left:12px;top:12px;z-index:3;display:grid;gap:8px;width:278px}
+.ev-ops{display:none;gap:8px}
+.ev-top .pk{justify-self:start}
+.ev-top .pk-l{z-index:2}
+/* 割り当て方。平均の待ち時間（data-sec）を名前の下に出す */
+#ev-method{display:grid;grid-template-columns:1fr 1fr;background:var(--surface);box-shadow:0 1px 4px var(--key-sh),inset 0 0 0 1px var(--line)}
+#ev-method button{display:grid;gap:3px;align-content:center;justify-items:center;height:48px;padding:0 6px;font:500 13px/1.25 var(--sans);white-space:nowrap}
+#ev-method button::after{content:attr(data-sec);min-height:1.25em;font:700 14px/1.25 var(--mono);font-variant-numeric:tabular-nums}
+.ev-note,.ev-key{border:1px solid var(--line);border-radius:9px;background:var(--surface);box-shadow:0 1px 4px var(--key-sh)}
+.ev-note{margin:0;padding:7px 12px;font-size:13px;line-height:1.55}
+.ev-key{position:absolute;left:12px;bottom:12px;z-index:2;display:grid;gap:4px;width:278px;padding:8px 12px;font-size:12.5px;line-height:1.5}
+.ev-key span{display:flex;align-items:center;gap:7px}
+.ev-key i{flex:none;font-style:normal}
+.ev-ramp{width:42px;height:10px;border-radius:3px;background:linear-gradient(90deg,oklch(var(--ev-l) var(--ev-c) 88),oklch(var(--ev-l) var(--ev-c) 20),oklch(var(--ev-l) var(--ev-c) 300),oklch(var(--ev-l) var(--ev-c) 230))}
+.ev-tri{color:var(--ev-lamp);font-size:12px;line-height:1}
+.ev-view{position:absolute;right:12px;bottom:12px;z-index:2;display:flex;gap:6px}
+.ev-view button[data-v],.ev-fs,.ev-fs:hover{min-width:36px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);box-shadow:0 1px 4px var(--key-sh)}
+.ev-view button[data-v]{padding:0 11px;font:600 13px/1.3 var(--sans);white-space:nowrap;cursor:pointer}
+.ev-view button:hover{border-color:var(--ink-3)}
+.ev-fs{position:static}
+.ev-fig .busy-mark{top:14px;bottom:auto;left:auto;right:14px}
+
+/* 図に合わせて動かす文字。位置は labels.ts が決める */
+.ev-marks{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.ev-marks>*{position:absolute;left:0;top:0;white-space:nowrap}
+.ev-marks>[hidden]{display:none}
+.ev-f{min-width:34px;height:26px;padding:0 7px;border:1px solid var(--line);border-left:6px solid var(--ev-fc);border-radius:6px;background:var(--surface);color:var(--ink);font:700 13px/1 var(--mono);pointer-events:auto;cursor:pointer}
+.ev-f:hover{border-color:var(--ink-3);border-left-color:var(--ev-fc)}
+.ev-f:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.ev-f[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.ev-car{color:var(--ink);font:700 14px/1 var(--mono)}
+.ev-lane{padding:3px 7px;border-radius:5px;background:var(--ink);color:var(--bg);font:700 12px/1.2 var(--sans)}
+.ev-late{padding:1px 6px;border-radius:9px;background:var(--ev-late);color:var(--ev-late-ink);font:700 11.5px/1.4 var(--sans)}
+
+/* 比べる表・グラフ・条件 */
+.ev-low{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:inherit;align-items:stretch}
+.ev-tab{width:100%;border-collapse:collapse;font-size:13.5px}
+.ev-tab th{padding:4px 8px 6px;color:var(--ink-2);font-size:12px;font-weight:500;line-height:1.35;text-align:right;vertical-align:bottom;white-space:nowrap}
+.ev-tab th:first-child{padding-left:10px;text-align:left}
+.ev-tab td{padding:13px 8px;border-top:1px solid var(--line);font:500 16px/1.3 var(--mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.ev-tab td small{margin-left:.2em;color:var(--ink-2);font-size:11.5px}
+.ev-tab tbody th{padding:13px 8px 13px 10px;border-top:1px solid var(--line);color:var(--ink);font-size:13.5px;font-weight:600;vertical-align:middle}
+.ev-tab .ev-on :is(th,td){background:var(--inset)}
+.ev-dot{display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:2px;background:var(--ev-m)}
+.ev-tab .ev-bc{width:16%;padding-right:0}
+.ev-track{display:block;height:8px;border-radius:2px;background:var(--inset)}
+.ev-bar{display:block;height:100%;border-radius:2px;background:var(--ev-m)}
+.ev-yet,.ev-yet+small{color:var(--ink-3)}
+.ev-none+small{visibility:hidden}
+.ev-nt{margin:8px 0 0;color:var(--ink-2);font-size:12px;line-height:1.5}
+.ev-curve{display:block;width:100%;height:250px;touch-action:pan-y;cursor:ew-resize}
+.ev-tip{min-height:3em;margin:8px 0 0;font-size:13px;font-weight:600;line-height:1.5;white-space:pre-line}
+.ev-tip+.ev-nt{margin-top:2px}
+.ev-cond{grid-column:1/-1}
+.ev-cond .ptab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:40px}
+.ev-low .prow,.ev-stage .fs-pop .prow{--sw:0px;--uw:46px}
+@media (--not-pc){
+  .ev-low{grid-template-columns:minmax(0,1fr)}
+  /* 図の上に人の流れと割り当て方、下に説明と凡例を並べる（view.ts の stacked と同じ境目） */
+  .ev-stage{display:flex;flex-direction:column}
+  .ev-top{display:contents}
+  .ev-top>:is(.ev-ops,.pk,.seg){order:-1;margin:10px 12px 0;width:auto}
+  .ev-top>.pk{align-self:flex-start}
+  .ev-top>.seg{margin-bottom:10px}
+  .ev-top .pk-l{z-index:6}
+  .ev-fig{border-radius:0}
+  .ev-note,.ev-key{position:static;width:auto;border-width:1px 0 0;border-radius:0;box-shadow:none}
+  .ev-note{order:1}
+  .ev-key{order:2;grid-template-columns:repeat(3,auto);justify-content:start;gap:3px 22px}
+  .ev-key .ev-say{grid-column:1/-1}
+}
+@media (--max-720){
+  .ev-cond .ptab{grid-template-columns:minmax(0,1fr)}
+  .ev-fig{height:540px}
+  .ev-note{min-height:calc(3.1em + 15px)}
+  .ev-key{grid-template-columns:auto}
+  .ev-f{min-width:28px;height:24px;padding:0 5px;border-left-width:4px;font-size:12px}
+  .ev-lane{padding:2px 3px;font-size:11px}
+  .ev-late{padding:0 5px;font-size:10.5px}
+  .ev-view button[data-v],.ev-fs,.ev-fs:hover{height:40px}
+}
+@media (--max-520){
+  .ev-tab .ev-bc{display:none}
+  .ev-tab :is(th,td){padding-left:3px;padding-right:3px}
+  .ev-tab th:first-child{padding-left:4px}
+  .ev-tab th{font-size:11px;letter-spacing:-.02em}
+  .ev-tab td{font-size:15px}
+  .ev-tab tbody th{font-size:12.5px}
+  .ev-dot{width:8px;margin-right:5px}
+}
+
+/* 全画面: 図を画面いっぱいにし、再生と速さを人の流れの上へ移す */
+.ev-stage.fs-on{background:var(--surface)}
+.ev-stage.fs-on .ev-fig{height:100%;border-radius:0}
+.ev-stage.fs-on .ev-ops{display:flex}
+.ev-stage.fs-on .ev-ops .seg{align-items:center;background:var(--surface);box-shadow:0 1px 4px var(--key-sh),inset 0 0 0 1px var(--line)}
+.ev-stage.fs-on .ev-ops .tg{box-shadow:0 1px 4px var(--key-sh)}
+/* 左下は条件が入るので、凡例は右上へ移す */
+.ev-stage.fs-on .ev-key{left:auto;right:12px;top:12px;bottom:auto}
+.ev-stage.fs-on .fs-pop{top:auto;right:auto;left:12px;bottom:12px;width:320px;max-height:calc(100% - 400px)}
+@media (--not-pc){
+  .ev-stage.fs-on .ev-fig{flex:1;height:auto;min-height:0}
+  .ev-stage.fs-on .ev-note{flex:none}
+  .ev-stage.fs-on .ev-key{display:none}
+  .ev-stage.fs-on .fs-pop{position:static;order:3;flex:none;width:auto;max-height:34%;border-width:1px 0 0;border-radius:0;box-shadow:none}
+}
+
+/* しくみの図。線と塗りの名前は how.ts の頭にある */
+.ev-how svg{max-width:220px}
+.ev-how text{fill:var(--ink-2);font:600 9.5px var(--sans)}
+.ev-how text.ev-h-c{fill:var(--ev-m)}
+.ev-how .ev-h-near{--ev-m:var(--ev-near)}
+.ev-how .ev-h-eta{--ev-m:var(--ev-eta)}
+.ev-how .ev-h-zone{--ev-m:var(--ev-zone)}
+.ev-how .ev-h-dest{--ev-m:var(--ev-dest)}
+.ev-how .ev-h-lamp{--ev-m:var(--ev-lamp)}
+.ev-how .ev-h-bg{fill:color-mix(in srgb,var(--ink) 8%,var(--screen));stroke:var(--ink-3);stroke-width:1}
+.ev-how .ev-h-dl{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-linecap:round}
+.ev-how .ev-h-gh{fill:none;stroke:var(--ink-3);stroke-width:1.1;stroke-dasharray:2.5 2}
+.ev-how .ev-h-l{fill:none;stroke:var(--ev-m);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ev-how .ev-h-dr{stroke-dasharray:1 1}
+.ev-how .ev-h-f{fill:var(--ev-m)}
+.ev-how .ev-h-s{fill:var(--ev-m);fill-opacity:.24}
+/* 動き（決まりは styles/how.css）。keyframes には始まりの姿だけを書き、いつ動くかは図の style の --how-e で決める */
+.ev-k-mv{--how-k:ev-k-mv}
+.ev-k-in{--how-k:ev-k-in}
+.ev-k-dr{--how-k:ev-k-dr}
+@keyframes ev-k-mv{from{transform:translate(var(--ev-dx),var(--ev-dy))}}
+@keyframes ev-k-in{from{opacity:0}}
+@keyframes ev-k-dr{from{stroke-dashoffset:1}}

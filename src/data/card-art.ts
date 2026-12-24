@@ -31,6 +31,7 @@ import * as dp from '@lib/cards/arts/dp';
 import * as eg from '@lib/cards/arts/eg';
 import * as en from '@lib/cards/arts/en';
 import * as ep from '@lib/cards/arts/ep';
+import * as ev from '@lib/cards/arts/ev';
 import * as fd from '@lib/cards/arts/fd';
 import * as ff from '@lib/cards/arts/ff';
 import * as fir from '@lib/cards/arts/fir';
@@ -273,6 +274,7 @@ const ARTS = {
   mbx,
   sk,
   wi,
+  ev,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

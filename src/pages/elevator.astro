@@ -1,0 +1,108 @@
+---
+import Busy from '@components/Busy.astro';
+import Collapsible from '@components/Collapsible.astro';
+import FsButton from '@components/FsButton.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/elevator/style.css';
+import { EXAMPLES } from '../tools/elevator/flows';
+import { STEPS } from '../tools/elevator/how';
+import { METHODS } from '../tools/elevator/lift';
+import { NAME } from '../tools/elevator/names';
+import { DEFS } from '../tools/elevator/params';
+import { RUNS } from '../tools/elevator/sweep';
+import Theory from '../tools/elevator/Theory.astro';
+
+const SPEEDS = [
+  [1, '×1'],
+  [4, '×4'],
+  [12, '×12'],
+] as const;
+const VIEWS = [
+  ['in', '＋', '拡大'],
+  ['out', '−', '縮小'],
+  ['home', '元の向き', undefined],
+] as const;
+---
+<ToolLayout id="elevator" note="速さ 2.5 m/s の箱を使う事務所ビルを想定した計算です。実際の割り当て方はここで比べる方式よりも複雑です。">
+  <Fragment slot="desc">呼ばれた階へどの箱を送るかで待ち時間がどう変わるかを比べます。4 つの割り当て方のビルに同じ人が同じ時刻に来ます。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="ビルの断面" fixed>
+      <Seg slot="aux" id="ev-rate" label="速さ" choices={SPEEDS} value={4} />
+      <LedToggle slot="aux" id="ev-play" label="再生" on />
+      <div class="ev-stage" id="ev-stage">
+        <div class="ev-top">
+          <div class="ev-ops" id="ev-ops"></div>
+          <PickMenu id="ev-flow" label="人の流れ" text={`人の流れ：${EXAMPLES[0].name}`} items={EXAMPLES} value={EXAMPLES[0].v} />
+          <Seg id="ev-method" label="割り当て方" choices={METHODS.map((m) => [m, NAME[m]] as const)} value="eta" />
+          <p class="ev-note" id="ev-note"></p>
+        </div>
+        <div class="ev-fig" id="ev-fig">
+          <canvas id="ev-cv" tabindex="0" role="img" aria-label="正面の壁を外したビルの立体図。ドラッグか矢印キーで見る向きを変更"></canvas>
+          <div class="ev-marks" id="ev-marks"></div>
+          <Busy id="ev-busy" text="読み込み中…" />
+          <p class="ev-msg" id="ev-msg" role="status" hidden></p>
+          <div class="ev-view" id="ev-view" role="group" aria-label="視点">
+            {VIEWS.map(([v, text, label]) => <button type="button" data-v={v} aria-label={label} title={label}>{text}</button>)}
+            <FsButton id="ev-fs" class="ev-fs" />
+          </div>
+        </div>
+        <div class="ev-key">
+          <span><i class="ev-ramp"></i>行き先の階（1 階は灰色）</span>
+          <span><i class="ev-tri">▲▼</i>その階へ来る箱と行く向き</span>
+          <span><i class="ev-late">人</i>60 秒以上待っている人</span>
+          <span class="ev-say" id="ev-say">乗る階と降りる階を押すと自分も乗れます</span>
+        </div>
+      </div>
+    </Panel>
+
+    <div class="ev-low">
+      <Panel hid="hd-cmp" title="4 つの割り当て方の比較">
+        <table class="ev-tab">
+          <thead><tr><th scope="col">割り当て方</th><th class="ev-bc"></th><th scope="col">平均の<br>待ち時間</th><th scope="col">60 秒以上<br>待った人</th><th scope="col">乗っている<br>時間</th><th scope="col">自分の<br>待ち時間</th></tr></thead>
+          <tbody>
+            {METHODS.map((m) => (
+              <tr id={`ev-row-${m}`} style={`--ev-m:var(--ev-${m})`}>
+                <th scope="row"><i class="ev-dot"></i>{NAME[m]}</th>
+                <td class="ev-bc"><span class="ev-track"><i class="ev-bar"></i></span></td>
+                <td><span class="ev-wait">0</span><small>秒</small></td>
+                <td><span class="ev-long">0</span><small>%</small></td>
+                <td><span class="ev-ride">0</span><small>秒</small></td>
+                <td><span class="ev-me ev-none">—</span><small>秒</small></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="ev-nt">直近 10 分に来た人の値</p>
+      </Panel>
+      <Panel hid="hd-crv" title="混み具合と待ち時間">
+        <canvas class="ev-curve" id="ev-curve" role="img" aria-label="1 時間に来る人の数と平均の待ち時間のグラフ。左右に動かして来る人を変更"></canvas>
+        <p class="ev-tip" id="ev-tip" role="status"></p>
+        <p class="ev-nt">人の来方を変えた {RUNS} 回の平均</p>
+      </Panel>
+      <Panel hid="hd-cond" title="条件" class="ev-cond">
+        <div class="ptab">{DEFS.map((d) => <ParamRow d={d} />)}</div>
+      </Panel>
+    </div>
+
+    <Panel hid="hd-how" title="しくみ" class="ev-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/elevator/client';
+    </script>
+  </Fragment>
+</ToolLayout>

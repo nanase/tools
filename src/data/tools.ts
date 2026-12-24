@@ -1020,6 +1020,15 @@ const LIST = [
     k: 'signalized intersection signal intersection 信号つき交差点 信号付き交差点 信号のある交差点 信号交差点 交差点 十字路 crossroads junction 信号 信号機 traffic light traffic signal 青信号 黄信号 赤信号 右折信号 右折矢印 右折専用信号 矢印信号 arrow signal 時差式 現示 phase サイクル サイクル長 cycle length スプリット split 青時間 全赤 クリアランス 損失時間 飽和交通流率 saturation flow webster ウェブスター 車線 レーン lane 右折レーン 左折レーン 専用レーン 直進 右折 左折 導流線 停止線 スクランブル スクランブル交差点 scramble 歩車分離 横断歩道 crosswalk pedestrian 歩行者 歩行者信号 点滅 道路 road 交通 交通工学 traffic engineering 交通流 traffic flow 交通量 渋滞 congestion traffic jam 行列 待ち行列 queue 待ち時間 delay 交通容量 capacity 追従 car following idm intelligent driver model 車 自動車 car バス bus バイク 左側通行 道路交通法 シミュレーション simulation 立体 3d webgl',
   },
   {
+    id: 'elevator',
+    c: '交通',
+    t: 'エレベーターの待ち時間',
+    d: '4 つの割り当て方で箱の動きと待ち時間を比べます',
+    ic: 'ev',
+    r: ['signal-intersection', 'roundabout', 'clustering', 'binary-heap'],
+    k: 'elevator lift エレベーター エレベータ エレベーターが来ない 昇降機 かご 箱 ケージ 待ち時間 待つ 長待ち waiting time 乗車時間 群管理 群管理制御 group control dispatch dispatching 割り当て 割当 配車 呼び出し 乗り場呼び hall call 行き先 行先階 行先予約 行先階登録 destination dispatch destination control ゾーニング zoning 分担 低層 高層 最近接 nearest car eta 到着予測 estimated time of arrival 往復時間 round trip time rtt 輸送能力 handling capacity 朝の混雑 出勤 ピーク up peak 昼休み 夕方 退勤 ビル 高層ビル オフィス 事務所 建物 building 階 フロア 満員 定員 待ち行列 queue queueing 行列 混雑 スケジューリング scheduling 最適化 optimization シミュレーション simulation 交通 縦の交通 vertical transportation',
+  },
+  {
     id: 'pendulum-clock',
     c: '機械',
     t: '振り子時計',
@@ -1160,7 +1169,7 @@ const LIST = [
     t: 'クラスタリング',
     d: '点のまとまりを見つける手法を動かして比べます',
     ic: 'gm',
-    r: ['sort', 'handwriting', 'gif', 'image-convolution'],
+    r: ['elevator', 'handwriting', 'gif', 'image-convolution'],
     k: 'clustering cluster クラスタ 分類 教師なし学習 unsupervised 機械学習 machine learning k-means kmeans k平均 k-means++ ミニバッチ mini-batch k-medoids pam メドイド k-medians fuzzy c-means ファジィ 二分 bisecting x-means bic カーネル kernel 階層 hierarchical 凝集 agglomerative デンドログラム 樹形図 dendrogram ウォード ward 最短距離 single linkage 最長距離 complete 群平均 average diana birch cf cure dbscan optics hdbscan 密度 density mean shift ミーンシフト quick shift density peaks denclue 混合ガウス gmm gaussian mixture em 変分ベイズ variational bayes スペクトラル spectral 固有ベクトル affinity propagation 最小全域木 mst ラベル伝播 label propagation markov mcl louvain ルーバン モジュラリティ 自己組織化マップ som kohonen neural gas growing neural gas gng clique 調整ランド指数 ari 散布図',
   },
   {
@@ -1214,7 +1223,7 @@ const LIST = [
     t: '二分ヒープ',
     d: '追加と取り出しで木の中の値が動く様子を見ます',
     ic: 'hp',
-    r: ['sort', 'list-queue-stack', 'red-black-tree', 'b-tree'],
+    r: ['sort', 'list-queue-stack', 'red-black-tree', 'elevator'],
     k: 'binary heap ヒープ バイナリヒープ 優先度付きキュー priority queue ヒープソート heapsort 最大ヒープ 最小ヒープ max heap min heap 完全二分木 木 tree 配列 array d 分ヒープ 4 分ヒープ 左傾ヒープ leftist スキューヒープ skew 二項ヒープ binomial ペアリングヒープ pairing フィボナッチヒープ fibonacci マージ 構築 heapify 格納 取り出し 計算量 オーダー',
   },
   {
