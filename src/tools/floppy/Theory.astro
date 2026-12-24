@@ -1,0 +1,121 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const BS = 'https://ftp.mirrorservice.org/sites/www.bitsavers.org/pdf';
+const REFS: readonly RefItem[] = [
+  {
+    for: '寸法、トラックの位置、MFM、誤り検出符号',
+    src: 'ECMA, Standard ECMA-125, 1st Edition, December 1987',
+    url: 'https://ecma-international.org/wp-content/uploads/ECMA-125_1st_edition_december_1987.pdf',
+  },
+  {
+    for: '1 周の中の並び',
+    src: 'Intel, 82077AA CHMOS Single-Chip Floppy Disk Controller',
+    url: 'https://mirror.cs.msu.ru/oldlinux.org/Linux.old/study/hardware/Floppy/82077AA_FloppyControllerDatasheet.pdf',
+  },
+  {
+    for: '読み出した信号の形とピークシフト',
+    src: 'Bond, “Error Rate Prediction in Digital Magnetic Recording,” Santa Clara University, 1990',
+    url: `${BS}/santaClaraUniversity/IIST/Bond_-_Error_Rate_Prediction_in_Digital_Magnetic_Recording_1990.pdf`,
+  },
+  {
+    for: 'ドライブの動作時間、送りねじ',
+    src: 'TEAC, FD-235HF Specification, Rev. B',
+    url: `${BS}/teac/floppy/FD235/FD-235HF-A529_A540_A591_Specification_Rev_B.pdf`,
+  },
+  {
+    for: '起動・FAT・一覧の大きさ',
+    src: 'Microsoft, “Standard Floppy Disk Formats Supported by MS-DOS,” Article ID 75131, Revision 2.0',
+    url: 'https://www.minuszerodegrees.net/ms_kb_articles/Q75131%20revision%202.pdf',
+  },
+  {
+    for: 'FAT12 のしくみ',
+    src: 'Microsoft, “FAT: General Overview of On-Disk Format,” Version 1.02, 1999',
+    url: 'https://www.cs.miami.edu/home/burt/learning/Csc521.071/docs/FatFormat.pdf',
+  },
+];
+---
+<h3>容量</h3>
+<p>両面に 80 本ずつのトラックがあり、1 本は 18 のセクタに分かれています<Cite n={1} />。1 セクタには 512 バイトが入ります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mn>2</mn><mo>×</mo><mn>80</mn><mo>×</mo><mn>18</mn><mo>×</mo><mn>512</mn><mo>=</mo><mn>1,474,560</mn><mspace width="0.3em" /><mtext>バイト</mtext></mrow></math>
+</div>
+<p>1,024 で割ると 1,440 KB になります。「1.44 MB」はこれをさらに 1,000 で割った数です。</p>
+
+<h3>1 周の中の並び</h3>
+<p>円板は 0.2 秒で 1 周し、その間に毎秒 500,000 ビットの速さで 12,500 バイトがヘッドの下を通ります。ファイルの中身を入れられるのは 9,216 バイトで、残りはセクタを見つけるための目印、誤り検出符号、隙間です<Cite n={2} />。</p>
+<div class="tt-w"><table class="tt">
+  <thead><tr><th>1 つのセクタの中</th><th>バイト</th><th>役目</th></tr></thead>
+  <tbody>
+    <tr><td>同期と印</td><td>16</td><td>ビットの区切りと番地の始まりを知らせる</td></tr>
+    <tr><td>番地と検査</td><td>6</td><td>トラック・面・セクタの番号と、その誤り検出符号</td></tr>
+    <tr><td>隙間</td><td>22</td><td>番地を読んでから書き込みに切り替える時間を作る</td></tr>
+    <tr><td>同期と印</td><td>16</td><td>データの始まりを知らせる</td></tr>
+    <tr><td>データと検査</td><td>514</td><td>中身の 512 バイトと、その誤り検出符号</td></tr>
+    <tr><td>隙間</td><td>108</td><td>回転の速さがずれても、書き換えたデータが次のセクタに重ならないようにする</td></tr>
+  </tbody>
+</table></div>
+<p>この 682 バイトのまとまりが 18 個並びます。1 周の始まりに 146 バイト、終わりに 78 バイトの隙間があり、全体で 12,500 バイトになります。</p>
+
+<h3>1 ビットの長さ</h3>
+<p>どのトラックにも 1 周に 100,000 ビットが並びます。中心からの距離を <math><mi>r</mi></math> とすると、1 ビットの長さ <math><mi>ℓ</mi></math> は次の式になり、内側ほど短くなります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>ℓ</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mi>r</mi></mrow><mn>100000</mn></mfrac></mrow></math>
+</div>
+<p>最も外側のトラックでは 2.48 µm、最も内側では 1.46 µm です。上の面のトラックは下の面より 1.5 mm 内側にあります<Cite n={1} />。</p>
+
+<h3>ビットと磁化の反転</h3>
+<p>ビットは磁化の向きではなく反転する位置で表します。1 はビットの中央で、0 が続く所は 0 と 0 の境目で反転させます<Cite n={1} />。この記録方式を MFM と呼びます。反転の間隔は 1 ビット分・1.5 ビット分・2 ビット分の 3 通りだけです。反転が長く途切れないので、読み取り回路は回転の速さが少し変わっても、反転に合わせてビットの区切りを補正できます。</p>
+<p>番地やデータの前には A1 というバイトが 3 つ並びます。この A1 は反転を 1 か所抜いてあります。ふつうのデータには現れない並びなので、始まりの印になります。</p>
+
+<h3>読み出した信号</h3>
+<p>磁化が反転する所がヘッドの下を通ると、コイルに電圧が生じます。磁化の向きは交互に変わるため、信号の山と谷も交互に並びます。このページの信号は、反転の位置 <math><msub><mi>x</mi><mi>i</mi></msub></math> ごとに次の形の山か谷を足し合わせたものです<Cite n={3} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>v</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mfrac><msup><mrow><mo stretchy="false">(</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mi>i</mi></msup><mrow><mn>1</mn><mo>+</mo><msup><mrow><mo>(</mo><mfrac><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow><mi>w</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup></mrow></mfrac></mrow></math>
+</div>
+<p><math><mi>w</mi></math> は山の高さが半分になる所の幅です。反転の間隔が狭いと隣どうしの山と谷が打ち消し合い、信号が低くなって頂点もずれます。このずれをピークシフトと呼びます。このページの図では最大でも 1 ビットの 3 % ほどで、見た目では分かりにくい大きさです。</p>
+
+<h3>誤りの検出</h3>
+<p>番地とデータの後ろには 16 ビットの誤り検出符号（CRC）が付きます。符号は 3 つの A1 から始まるビットの列を次の式で割った余りで、計算は 16 進の FFFF から始めます。読んだビットから計算し直した値が記録された符号と違えば、読み誤りがあったと分かります<Cite n={1} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><msup><mi>x</mi><mn>16</mn></msup><mo>+</mo><msup><mi>x</mi><mn>12</mn></msup><mo>+</mo><msup><mi>x</mi><mn>5</mn></msup><mo>+</mo><mn>1</mn></mrow></math>
+</div>
+
+<h3>読み取りにかかる時間</h3>
+<p>離れたトラックにあるセクタを 1 つ読むときは、ヘッドの移動、揺れが収まるまでの待ち、回転待ち、読み取りの順に時間がかかります。トラックを <math><mi>n</mi></math> 本移るときの平均は、この 4 つを順に足した次の式になります<Cite n={4} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>T</mi><mo>=</mo><mn>3</mn><mi>n</mi><mo>+</mo><mn>15</mn><mo>+</mo><mn>100</mn><mo>+</mo><mn>9</mn><mspace width="0.6em" /><mo stretchy="false">[</mo><mi>ms</mi><mo stretchy="false">]</mo></mrow></math>
+</div>
+<p>100 ms は回転待ちの平均で、円板が半周する時間です。読み取りそのものの 9 ms よりずっと長いため、ファイルが細かく分かれて置かれるほど読み終わるのが遅くなります。止まっている円板を回し始めるときは、さらに 480 ms かかります。</p>
+
+<h3>ファイルの置き場所</h3>
+<p>MS-DOS のディスクには、先頭から次の順に情報が並びます<Cite n={5} />。</p>
+<div class="tt-w"><table class="tt">
+  <thead><tr><th>場所</th><th>セクタ</th><th>中身</th></tr></thead>
+  <tbody>
+    <tr><td>起動</td><td>1</td><td>起動用のプログラムとディスクの形式</td></tr>
+    <tr><td>FAT</td><td>9 × 2</td><td>ファイルの続きがある場所。同じものが 2 組ある</td></tr>
+    <tr><td>一覧</td><td>14</td><td>ファイルの名前・大きさ・最初の場所</td></tr>
+    <tr><td>ファイル</td><td>2,847</td><td>ファイルの中身</td></tr>
+  </tbody>
+</table></div>
+<p>ファイルの場所はクラスタという単位の番号で表します。1.44 MB のディスクでは 1 クラスタが 1 セクタです<Cite n={6} />。中身の場所は一覧と FAT を見ないと分からないため、この 2 つを先に読みます。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>ヘッドはトラック 0 から動き始め、円板は止まった状態から回り始める</li>
+  <li>ファイルは一覧・FAT・中身の順に、ディスク全体は先頭から順に、どれも 1 回だけ読む</li>
+  <li>OS が読み直す時間とパソコンへ送る時間は含めない</li>
+  <li>ヘッドの移動はトラック 1 本につき一定の 3 ms とし、番地を読んで確かめる時間は省く</li>
+  <li>山の幅 <math><mi>w</mi></math> は 1 ビットの長さの 0.95 倍とする。直接の測定値が見つからないため、見やすさも考えて選んだ</li>
+  <li>実際には内側のトラックほど山が重なりやすいが、この比はどのトラックでも同じにする</li>
+  <li>磁化は向きのそろった区画として描き、実際の境目にある幅と、粒の大きさによる乱れは省く</li>
+  <li>部品の細かな形は目安で、ばね・ねじ・配線は省く</li>
+  <li>ドライブの音は録音ではなく合成した音</li>
+</ul>

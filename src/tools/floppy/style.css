@@ -1,0 +1,120 @@
+/* フロッピーディスクのページ */
+/* 図。canvas を重ね、上の面で操作を受ける */
+.fd-stage{--bar:120px;position:relative;height:clamp(500px,calc(100vh - 250px),760px);margin:-12px -14px -14px;border-radius:0 0 7px 7px;overflow:hidden;user-select:none;-webkit-user-select:none}
+.fd-stage canvas,.fd-hand{position:absolute;inset:0;display:block;width:100%;height:100%}
+#fd-zoom{visibility:hidden}
+.fd-hand{cursor:grab;touch-action:pan-y}
+.fd-hand:active{cursor:grabbing}
+.fd-hand:focus-visible{outline:2px solid var(--focus);outline-offset:-4px;border-radius:0 0 7px 7px}
+/* 図の上の文字 */
+.fd-say,.fd-leg,.fd-info{position:absolute;margin:0;padding:4px 10px;border-radius:5px;background:color-mix(in srgb,var(--surface) 86%,transparent);pointer-events:none}
+.fd-say{left:12px;top:12px;color:var(--ink);font-size:13px;font-weight:600;line-height:1.5;font-variant-numeric:tabular-nums}
+.fd-say:empty{visibility:hidden}
+.fd-leg{left:12px;top:48px;flex-direction:column}
+.fd-info{right:12px;top:12px;display:grid;justify-items:end;gap:2px;color:var(--ink-2);font-size:12px;line-height:1.5}
+.fd-info b{color:var(--ink);font-size:13px;font-variant-numeric:tabular-nums}
+.fd-info b:empty{display:none}
+.fd-near .fd-leg,.fd-stage[data-mode=parts] .fd-leg{display:none}
+.fd-key{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--ink-2);font-size:12px;font-weight:500;line-height:1.5}
+.fd-key span{display:inline-flex;align-items:center;gap:6px}
+.fd-key i{flex:none;box-sizing:border-box;width:11px;height:11px;border-radius:2px}
+.fd-key .fd-ring{border:2px solid #f4f7fa;border-radius:50%;background:#5b4c43;box-shadow:0 0 0 1px #5b4c43}
+/* 図の下の操作 */
+.fd-bar{position:absolute;left:12px;right:12px;bottom:12px;display:grid;gap:4px;align-items:center;padding:2px 10px;border:1px solid var(--line);border-radius:9px;background:color-mix(in srgb,var(--surface) 94%,transparent)}
+.fd-bar .tp{border:0;padding:0}
+.fd-bar #tp-t{display:none}
+.fd-zooms{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding-top:6px}
+.fd-apart{display:none;grid-template-columns:auto 1fr;gap:14px;align-items:center;height:52px;font-size:13px}
+.fd-stage[data-mode=parts] :is(.tp,.fd-zooms){display:none}
+.fd-stage[data-mode=parts] .fd-apart{display:grid}
+.fd-note{margin:24px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink-2);text-align:center}
+.fd-note:empty{display:none}
+/* グラフ・入力・計算結果 */
+.fd-low,.fd-col{display:grid;gap:18px 16px;min-width:0}
+.fd-graph{position:relative;height:220px;margin-bottom:8px}
+.fd-graph canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.fd-share{display:flex;height:16px;margin:2px 0 8px;border-radius:4px;overflow:hidden}
+.fd-share i{flex:0 1 0;min-width:0}
+.fd-field{display:grid;gap:6px;margin:0 8px 10px 42px;font-size:13.5px;font-weight:600}
+.fd-field input{box-sizing:border-box;width:100%;height:38px;padding:0 12px;border:1px solid var(--line-2);border-radius:4px;background:var(--screen);color:var(--ink);font:700 17px var(--mono)}
+.fd-field input:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
+/* 2 列では、グラフを伸ばして左右の下端をそろえる */
+.fd-zooms .seg button:disabled,#fd-mode button:disabled{opacity:.45;cursor:default;color:var(--ink-3)}
+@media (--pc){
+  .fd-low{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+  .fd-col{align-content:start}
+  .fd-left{grid-template-rows:1fr auto}
+  .fd-plot{display:grid;grid-template-rows:auto 1fr auto}
+  .fd-graph{height:auto;min-height:220px}
+}
+@media (--not-pc){
+  .fd-stage{height:570px}
+  .fd-field{margin:0 6px 10px 34px}
+  /* 入力を先に、グラフと大きさを後に置く */
+  .fd-col{display:contents}
+  .fd-plot{order:1}
+  .fd-size{order:2}
+  .fd-say{left:8px;padding:4px 7px;font-size:11.5px}
+  .fd-info{left:8px;right:auto;top:42px;justify-items:start;padding:4px 7px}
+  .fd-info span{display:none}
+  .fd-info b{font-size:11.5px}
+  .fd-stage[data-mode=parts] .fd-info{display:none}
+  .fd-leg{top:auto;bottom:calc(var(--bar) + 2px);left:8px;right:8px;flex-direction:row;justify-content:center;gap:2px 10px;padding:3px 6px;font-size:11px}
+  .fd-bar{padding:4px 8px 2px}
+  .fd-zooms{grid-template-columns:minmax(0,1fr);gap:0}
+  .fd-zooms .seg{display:flex}
+  .fd-zooms .seg button{flex:1 1 auto;padding:0 3px;font-size:12px;white-space:nowrap}
+}
+/* しくみの図 */
+.fd-how{--r:#e0563f;--l:#3f7fd6;--on:#3fae5c}
+.fd-how svg{max-width:228px}
+.fd-how :is(.fd-h-ln,.fd-h-fat,.fd-h-gd,.fd-h-tr,.fd-h-spoke,.fd-h-ar,.fd-h-core,.fd-h-coil,.fd-h-mk,.fd-h-flip,.fd-h-sg,.fd-h-now){fill:none;stroke:var(--ink-2);stroke-width:1.3;stroke-linejoin:round}
+.fd-how .fd-h-gd{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:2.5 2.5}
+.fd-how .fd-h-fat{stroke-width:3}
+.fd-how .fd-h-ar{stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
+.fd-how .fd-h-body{fill:color-mix(in srgb,var(--l) 26%,var(--screen));stroke:var(--ink-2);stroke-width:1.1;stroke-linejoin:round}
+.fd-how .fd-h-gap{fill:var(--screen);stroke:var(--ink-2);stroke-width:1}
+.fd-how .fd-h-disk{fill:#5b4c43}
+.fd-how .fd-h-hub{fill:color-mix(in srgb,var(--ink) 22%,var(--screen));stroke:var(--ink-2);stroke-width:1}
+.fd-how .fd-h-hole{fill:var(--screen)}
+.fd-how .fd-h-motor{fill:color-mix(in srgb,var(--ink) 34%,var(--screen));stroke:var(--ink-2);stroke-width:1.1}
+.fd-how .fd-h-hd{fill:#e0b34a;stroke:var(--ink-2);stroke-width:1}
+.fd-how .fd-h-tr{stroke:#a08a7c;stroke-width:1.2}
+.fd-how .fd-h-spoke{stroke:#d9d6cd;stroke-width:.6;opacity:.7}
+.fd-how .fd-h-now{stroke:#f4f7fa;stroke-width:2.2}
+.fd-how .fd-h-on{fill:var(--on)}
+.fd-how .fd-h-r{fill:var(--r)}
+.fd-how .fd-h-l{fill:var(--l)}
+.fd-how .fd-h-mk{stroke:#fff;stroke-width:1.4;stroke-linecap:round}
+.fd-how .fd-h-core{stroke-width:5;stroke-linejoin:miter}
+.fd-how .fd-h-coil{stroke:#d08a3a;stroke-width:2;stroke-linecap:round}
+.fd-how .fd-h-flip{stroke:var(--ink);stroke-width:1.6}
+.fd-how .fd-h-sg{stroke:color-mix(in srgb,#e0a800 80%,var(--ink));stroke-width:2}
+.fd-how .fd-h-tx{fill:var(--ink);font:600 9.5px var(--sans);text-anchor:middle}
+.fd-how .fd-h-bit{fill:var(--ink-3);font:700 14px var(--mono)}
+.fd-how .fd-h-one{fill:var(--ink)}
+.fd-how .fd-h-st{text-anchor:start}
+.fd-how .fd-h-en{text-anchor:end;font-family:var(--mono)}
+.fd-how .fd-h-sm{font-size:8px;font-weight:500}
+/* しくみの図の動き（決まりは styles/how.css）。keyframes には始まりの姿だけを書く */
+.fd-k-down{--how-k:fd-k-down}
+.fd-k-up{--how-k:fd-k-up}
+.fd-k-carry{--how-k:fd-k-carry;--how-e:linear(0,0 5%,.25 11%,.25 20%,.5 26%,.5 35%,.75 41%,.75 50%,1 56%,1)}
+.fd-k-thread{--how-k:fd-k-thread;--how-e:linear(0,0 5%,.25 11%,.25 20%,.5 26%,.5 35%,.75 41%,.75 50%,1 56%,1)}
+.fd-k-show{--how-k:fd-k-show}
+.fd-k-turn{stroke-dasharray:1;--how-k:fd-k-draw;--how-e:linear(0,1 35%,1)}
+.fd-k-round{transform-origin:56px 43px;transform:rotate(10deg);--how-k:fd-k-round;--how-e:linear(0,1 65%,1)}
+.fd-k-pass{--how-k:fd-k-pass;--how-e:linear(0,0 8%,1 60%,1)}
+.fd-k-scan{--how-k:fd-k-scan;--how-e:linear(0,1 65%,1)}
+.fd-k-draw{stroke-dasharray:1;--how-k:fd-k-draw;--how-e:linear(0,1 65%,1)}
+.fd-k-grow{transform-origin:14px 0;--how-k:fd-k-grow}
+@keyframes fd-k-down{from{transform:translateY(-23px)}}
+@keyframes fd-k-up{from{transform:translateY(23px)}}
+@keyframes fd-k-carry{from{transform:translateX(-16px)}}
+@keyframes fd-k-thread{from{transform:translateX(-4px)}}
+@keyframes fd-k-show{from{opacity:0}}
+@keyframes fd-k-draw{from{stroke-dashoffset:1}}
+@keyframes fd-k-round{from{transform:rotate(-250deg)}}
+@keyframes fd-k-pass{from{transform:translateX(-112px)}}
+@keyframes fd-k-scan{from{transform:translateX(-126px)}}
+@keyframes fd-k-grow{from{transform:scaleX(0)}}

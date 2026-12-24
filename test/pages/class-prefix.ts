@@ -32,6 +32,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'expression-parsing': 'ep',
   fft: 'ff',
   fir: 'fir',
+  floppy: 'fd',
   'fm-radio': 'fr',
   'fm-synth': 'fms',
   'fm-synthesizer': 'fy',

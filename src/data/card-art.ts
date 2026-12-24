@@ -29,6 +29,7 @@ import * as dp from '@lib/cards/arts/dp';
 import * as eg from '@lib/cards/arts/eg';
 import * as en from '@lib/cards/arts/en';
 import * as ep from '@lib/cards/arts/ep';
+import * as fd from '@lib/cards/arts/fd';
 import * as ff from '@lib/cards/arts/ff';
 import * as fir from '@lib/cards/arts/fir';
 import * as fk from '@lib/cards/arts/fk';
@@ -252,6 +253,7 @@ const ARTS = {
   wf,
   ld,
   bx,
+  fd,
   rd,
 } satisfies Record<string, ArtModule>;
 
