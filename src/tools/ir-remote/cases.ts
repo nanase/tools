@@ -48,7 +48,7 @@ export const CASES: readonly (PickItem<CaseId> & { say: string; set: Partial<Cas
     name: '壁で跳ね返す',
     note: '横の壁に向けて押す',
     say: '壁で反射した光が受光部に届きます。',
-    set: { me: { x: 3.45, z: 3, yaw: 1 } },
+    set: { me: { x: 3.7, z: 3, yaw: 1.25 } },
   },
   {
     v: 'box',

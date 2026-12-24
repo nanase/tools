@@ -12,6 +12,7 @@
   "fm-radio": { "hues": ["orange", "cyan"], "html": "f5388f601e9700c3", "png": "e111af5f1e92a3d5" },
   "am-radio": { "hues": ["orange", "cyan"], "html": "8c9b6a94a065faf3", "png": "9fc8025771dd6a73" },
   "analog-tv": { "hues": ["blue", "cyan"], "html": "4ebbe58d693c9686", "png": "5c028a85612fdc4b" },
+  "ir-remote": { "hues": ["orange", "yellow"], "html": "8945961edf53d1d0", "png": "94cab4770fb91188" },
   "qr-code": { "hues": ["orange", "yellow"], "html": "0135186e5067e811", "png": "f604883f3dddb3d8" },
   "i2c": { "hues": ["orange", "cyan"], "html": "b0490dbee53a151f", "png": "9b5606fc040b3007" },
   "spi": { "hues": ["yellow", "cyan"], "html": "a4b54cfc6475fcc6", "png": "43a58a56007f6d64" },

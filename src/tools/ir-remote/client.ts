@@ -61,6 +61,8 @@ let small = false;
 let grab: Grab | null = null;
 /** リモコンを動かしたので、届くかを確かめ直す。1 コマに 1 回にまとめる */
 let moved = false;
+/** リモコンを動かしたことがある。ドラッグの案内を消す */
+let tried = false;
 /** 結果の知らせを読み上げるか。見本を順に送っている間は読み上げない */
 let heard = false;
 
@@ -82,7 +84,16 @@ function draw(dt: number): void {
   if (!g) return;
   g.clearRect(0, 0, fig.clientWidth, fig.clientHeight);
   if (stage.gl)
-    drawMarks(g, { l: link, box: stage.box, small, sans, see: stage.see, turning: grab === 'turn', at: stage.at });
+    drawMarks(g, {
+      l: link,
+      box: stage.box,
+      small,
+      sans,
+      see: stage.see,
+      turning: grab === 'turn',
+      hint: !small && !tried,
+      at: stage.at,
+    });
   waves.draw(g, wave);
   led.classList.toggle('ir-on', link.run && link.lit(link.t));
   setText('#ir-wide', `表示の幅 ${waves.width}`);
@@ -232,6 +243,7 @@ const point = (e: PointerEvent): [number, number] => {
 function shifted(): void {
   touched();
   moved = true;
+  tried = true;
   setText(say, 'リモコンを動かしました。ボタンを押すと送ります。');
   loop.start();
 }

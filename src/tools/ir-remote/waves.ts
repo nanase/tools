@@ -529,12 +529,17 @@ export class Waves {
     text(
       g,
       b.small ? '始まり' : '始まりの合図',
-      Math.max(b.x + (b.small ? 17 : 38), (x0 + x1) / 2),
+      this.startAt(b, x0, x1),
       y + (b.small ? 14 : 19),
       on ? COLOR.ink : COLOR.dim,
       this.font(b.small ? 11 : 12.5),
       'center',
     );
+  }
+
+  /** 「始まりの合図」の文字の中央。左の端からはみ出さない所に置く */
+  private startAt(b: Box, x0: number, x1: number): number {
+    return Math.max(b.x + (b.small ? 17 : START), (x0 + x1) / 2);
   }
 
   /** まとまりの名前と、読み取った番号。確かめる値は合ったかどうかを出す */
@@ -576,14 +581,19 @@ export class Waves {
     const nw = size(q.name, this.font(12.5));
     const vw = size(value, vf);
     let sw = sum.includes('+') ? size(sum, sf) : 0;
-    if (nw + vw + sw > x1 - x0 + 21) sw = 0;
-    const x = m - (nw + vw + sw - 7) / 2;
+    const left = (): number => m - (nw + vw + sw - 7) / 2;
+    /* 入りきらないか、「始まりの合図」に近づきすぎるときは、足し算を省く */
+    const lead = this.startAt(b, X(this.late), X(f.lead) - 6) + START + 10;
+    if (nw + vw + sw > x1 - x0 + 21 || left() < lead) sw = 0;
+    const x = Math.max(left(), lead);
     text(g, q.name, x, y + 19, nc, this.font(12.5));
     if (sw) text(g, sum, x + nw, y + 19, COLOR.sub, sf);
     text(g, value, x + nw + (sw ? sw - 3 : 0), y + 19.5, vc, vf);
   }
 }
 
+/** 「始まりの合図」の文字の幅の半分 [px] */
+const START = 38;
 /** 狭い幅で使う名前 */
 const SHORT: Record<Group['kind'], string> = { dev: '機器', btn: 'ボタン', inv: '反転', sum: '確認', sub: '補助' };
 function verdict(kind: Group['kind'], good: boolean, small: boolean): string {

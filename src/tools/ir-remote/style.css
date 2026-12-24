@@ -53,7 +53,7 @@
 
 @media (--max-760){
   .ir-fig{--ir-m:small;--ir-h:250px;height:672px}
-  .ir-fig.ir-shut{--ir-h:318px;height:572px}
+  .ir-fig.ir-shut{--ir-h:318px;height:590px}
   .ir-room{left:0}
   .ir-hit{touch-action:pan-y}
   .ir-wav{left:10px;right:10px;top:calc(var(--ir-h) + 171px);height:210px}
@@ -68,8 +68,37 @@
   .ir-rm{left:8px;right:8px;top:calc(var(--ir-h) + 8px);width:auto;padding:0 10px 12px;border-radius:16px}
   .ir-led{margin:0 auto 8px}
   .ir-keys{grid-template-columns:repeat(6,1fr);gap:7px 6px}
-  .ir-keys button{grid-column:auto;width:auto;height:42px}
+  .ir-keys :is(.ir-k-pw,.ir-k-vd,.ir-k-vu){grid-column:auto}
+  .ir-keys .ir-k-pw{width:auto;height:42px}
   .ir-keys :is(.ir-k-vd,.ir-k-vu)::before{content:'音量';margin-right:2px;font:600 10px/1 var(--sans)}
   .ir-vol{display:none}
   .ir-bar{gap:9px 12px}
 }
+
+/* しくみの図。線と塗りの名前は how.ts の頭にある */
+:root{--ir-c:#7d43c4}
+@media (--dark){:root{--ir-c:#cfa3ff}}
+.ir-how svg{max-width:220px}
+.ir-how text{font:700 9px var(--sans)}
+.ir-how .ir-h-big{font:700 13px var(--mono)}
+.ir-h-ir{--c:var(--ir-c)}
+.ir-h-num{--c:var(--ch1)}
+.ir-h-out{--c:var(--ch2)}
+.ir-h-ink{--c:var(--ink-2)}
+.ir-h-ng{--c:var(--warn)}
+.ir-h-g{fill:none;stroke:var(--grid-2);stroke-width:1}
+.ir-h-z{fill:var(--grid);opacity:.8}
+.ir-h-b{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.5}
+.ir-h-c{fill:var(--surface);stroke:var(--c);stroke-width:1.2}
+.ir-h-l{fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ir-h-h{fill:none;stroke:var(--c);stroke-width:1.5}
+.ir-h-w1{stroke-width:1.2}
+.ir-h-w3{stroke-width:3}
+.ir-h-da{stroke-dasharray:3 3}
+.ir-h-dr{stroke-dasharray:1 1}
+.ir-h-f,.ir-h-t{fill:var(--c)}
+/* 動き（決まりは styles/how.css） */
+.ir-k-dr{--how-k:ir-k-dr}
+.ir-k-in{--how-k:ir-k-in}
+@keyframes ir-k-dr{from{stroke-dashoffset:1}}
+@keyframes ir-k-in{from{opacity:0}}

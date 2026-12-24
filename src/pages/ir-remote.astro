@@ -1,5 +1,7 @@
 ---
 import Busy from '@components/Busy.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
 import LedToggle from '@components/LedToggle.astro';
 import Panel from '@components/Panel.astro';
 import PickMenu from '@components/PickMenu.astro';
@@ -7,7 +9,9 @@ import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/ir-remote/style.css';
 import { CASES } from '../tools/ir-remote/cases';
+import { STEPS } from '../tools/ir-remote/how';
 import Remote from '../tools/ir-remote/Remote.astro';
+import Theory from '../tools/ir-remote/Theory.astro';
 
 const ZOOMS = [
   ['all', '全体'],
@@ -57,6 +61,14 @@ const FORMATS = [
         <span class="ir-note" id="ir-note">光は実際には一瞬で届きます。並びが見えるように遅く描いています</span>
       </div>
     </Panel>
+
+    <Panel hid="hd-how" title="しくみ" class="ir-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
   </div>
 
   <Fragment slot="script">

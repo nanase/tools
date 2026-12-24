@@ -18,6 +18,8 @@ export interface Scene {
   see: boolean;
   /** 向きを変えている途中 */
   turning: boolean;
+  /** ドラッグの案内を出す */
+  hint: boolean;
   /** 部屋の点 → 図の点 */
   at: (p: P3) => [number, number];
 }
@@ -60,7 +62,7 @@ function label(
 
 /** リモコンの先から伸びる持ち手 */
 function handle(g: G, s: Scene): void {
-  const { l, at, small, turning } = s;
+  const { l, at, turning } = s;
   const { me } = l.c;
   const [a, b] = [at(tip(me)), at(grip(me))];
   g.strokeStyle = 'rgba(255,255,255,.75)';
@@ -79,7 +81,7 @@ function handle(g: G, s: Scene): void {
   g.beginPath();
   g.arc(...b, 3.4, -2.5, 1.6);
   g.stroke();
-  if (small) return;
+  if (!s.hint) return;
   const c = at([me.x, TOP, me.z]);
   label(g, s, 'ドラッグで移動・回転', c[0] + 62, c[1] + 34, 'left');
 }
