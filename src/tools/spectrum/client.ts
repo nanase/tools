@@ -401,7 +401,7 @@ function pkFind(now: number): void {
   mark = P
     ? track(
         (k) => Math.max(u1 ? P[0][k] : 0, u2 ? P[1][k] : 0),
-        { k0: Math.ceil(ax.lo / df), k1: Math.min(S.N / 2 - 1, Math.floor(ax.hi / df)), df, fwd: ax.fwd, inv: ax.inv },
+        { k0: Math.floor(ax.lo / df), k1: Math.min(S.N / 2 - 1, Math.ceil(ax.hi / df)), df, fwd: ax.fwd, inv: ax.inv },
         mark,
         now,
       )
@@ -438,8 +438,7 @@ function drawPk(dt: number, now: number): void {
     });
     svg.setAttribute('aria-label', `${name}。ピーク ${fv} ${fu}、${lv} dBFS${note && `、${note}`}`);
   }
-  /* 最も強い音が表示する範囲の外にあると、補間した周波数も範囲を少し出る。三角形は図の端に留める */
-  const p = Math.max(0, Math.min(1, ax.fwd(pk.f))),
+  const p = ax.fwd(pk.f),
     y = sg ? (1 - p) * H : Math.max(0, Math.min(H, yOf(10 ** (pk.db / 10)))),
     move = (el: Element, x: number, y: number) =>
       el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`),

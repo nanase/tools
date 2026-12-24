@@ -19,6 +19,23 @@ describe('印を付ける山', () => {
   test('無音は印なし', () => {
     expect(track(() => 0, r, { f: 1000, db: -10, since: 0, over: [null, null] }, 5000)).toBeNull();
   });
+  test('範囲の外の強い音の裾は選ばず、範囲の中の山を選ぶ', () => {
+    /* 1000〜2000 Hz だけを表示し、すぐ外に強い音を置く */
+    const zoom: Range = { k0: 100, k1: 200, df: 10, fwd: (f) => (f - 1000) / 1000, inv: (x) => 1000 + x * 1000 };
+    for (const f of [970, 994, 2006, 2030]) {
+      const m = track(hills([f, 0], [1500, -40]), zoom, null, 0);
+      expect(at(m)).toBe(1500);
+      expect(track(hills([f, 0]), zoom, null, 0)).toBeNull();
+    }
+    expect(track(hills([1002, 0]), zoom, null, 0)?.f).toBeCloseTo(1002, 1);
+    /* なだらかに下る裾に、1 dB ほどのぎざぎざがあるだけなら、山とみなさない */
+    const skirt = (d: number) => (k: number) => 10 ** ((-0.8 * Math.abs(k - d) + (k % 3 ? 0 : 1)) / 10);
+    for (const d of [95, 205]) {
+      expect(track(skirt(d), zoom, null, 0)).toBeNull();
+      const add = hills([1500, -10]);
+      expect(at(track((k) => skirt(d)(k) + add(k), zoom, null, 0))).toBe(1500);
+    }
+  });
   const mk = (f: number, db: number): Mark => ({ f, db, since: 0, over: [null, null] });
   /** t0 から t1 まで 1/60 秒ごとに同じ音を渡す */
   const run = (P: (k: number) => number, m: Mark | null, t0: number, t1: number, range = r) => {

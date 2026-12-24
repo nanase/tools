@@ -18,7 +18,7 @@ export interface Mark extends Peak {
   /** MOVE の条件ごとに、ほかの山の高さが続けて当たり始めた時刻 [ms]。当たっていなければ null */
   over: readonly (number | null)[];
 }
-/** 表示する範囲の bin と、周波数軸（0〜1）との対応 */
+/** 表示する範囲を覆う bin と、周波数軸（0〜1 が表示する範囲）との対応 */
 export interface Range {
   k0: number;
   k1: number;
@@ -38,24 +38,67 @@ const MOVE = [
   [500, 12],
   [1000, 0.5],
 ] as const;
+/** 範囲の外から続く裾の途中で、これより低い盛り上がりは山とみなさない（パワーの比。6 dB） */
+const RISE = 4;
 const START = MOVE.map(() => null);
 
-/** bin a〜b で最も高い頂点。端が最も高いのは隣の山の裾なので、頂点とみなさない */
-function hill(P: (k: number) => number, a: number, b: number, df: number): Peak | null {
+/** bin k の頂点。隣のほうが高い裾と、補間した周波数が表示する範囲の外に出るものは頂点とみなさない */
+function apex(P: (k: number) => number, k: number, r: Range): Peak | null {
+  if (!(P(k) > P(k - 1) && P(k) >= P(k + 1))) return null;
+  const p = peak(P, k, k, r.df),
+    x = p ? r.fwd(p.f) : -1;
+  return x >= 0 && x <= 1 ? p : null;
+}
+/** bin a〜b で最も高い bin */
+function maxBin(P: (k: number) => number, a: number, b: number): number {
   let k = a;
   for (let i = a + 1; i <= b; i++) if (P(i) > P(k)) k = i;
-  return a <= b && P(k) > P(k - 1) && P(k) >= P(k + 1) ? peak(P, k, k, df) : null;
+  return k;
+}
+/** 裾の始まり k から end へ下り、谷から RISE だけ立ち上がる所を探して、その谷の bin を返す。なければ null */
+function valley(P: (k: number) => number, k: number, end: number): number | null {
+  const s = Math.sign(end - k);
+  let v = k;
+  for (let i = k; i !== end; ) {
+    i += s;
+    if (P(i) < P(v)) v = i;
+    else if (P(i) > P(v) * RISE) return v;
+  }
+  return null;
+}
+/**
+ * 表示する範囲で最も高い山。範囲の外にもっと強い音があると、端が最も高くなる。
+ * その裾は細かく波打つので、谷まで飛ばしてから探す
+ */
+function highest(P: (k: number) => number, r: Range): Peak | null {
+  let a = Math.max(1, r.k0),
+    b = r.k1;
+  while (a <= b) {
+    const k = maxBin(P, a, b),
+      top = apex(P, k, r);
+    if (top) return top;
+    const left = k - a <= b - k,
+      v = valley(P, k, left ? b : a);
+    if (v === null) return null;
+    if (left) a = v;
+    else b = v;
+  }
+  return null;
+}
+/** bin a〜b で最も高い所が頂点ならその山。端が最も高いのは隣の山の裾なので、頂点とみなさない */
+function hill(P: (k: number) => number, a: number, b: number, r: Range): Peak | null {
+  return a <= b ? apex(P, maxBin(P, a, b), r) : null;
 }
 
 /** 印を付ける山を決める。P は bin のパワー、prev は前に印を付けた山 */
 export function track(P: (k: number) => number, r: Range, prev: Mark | null, now: number): Mark | null {
-  const top = peak(P, r.k0, r.k1, r.df);
+  const top = highest(P, r);
   if (!top) return null;
   if (!prev) return { ...top, since: now, over: START };
   const x = r.fwd(prev.f),
     k = prev.f / r.df,
     lo = Math.max(r.k0, 1),
-    seek = (a: number, b: number) => hill(P, Math.max(lo, Math.ceil(a)), Math.min(r.k1, Math.floor(b)), r.df),
+    seek = (a: number, b: number) => hill(P, Math.max(lo, Math.ceil(a)), Math.min(r.k1, Math.floor(b)), r),
     stay = seek(k - STAY, k + STAY),
     near = Math.abs(r.fwd(top.f) - x) <= NEAR || Math.abs(top.f / r.df - k) <= STAY;
   if (near && (!stay || top.db - stay.db >= PASS)) return { ...top, since: prev.since, over: START };
