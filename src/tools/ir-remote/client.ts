@@ -10,7 +10,7 @@ import { forget, store, storeToggle } from '@lib/ui/store';
 import { storedOneOf } from '@lib/ui/stored';
 import { Toggle } from '@lib/ui/toggle';
 import { CASES, type CaseId, caseOf } from './cases';
-import type { Fmt } from './code';
+import { type Fmt, POWER } from './code';
 import { RoomGL } from './gl';
 import { Link, type Pace } from './link';
 import { drawMarks } from './marks';
@@ -65,6 +65,8 @@ let moved = false;
 let tried = false;
 /** 結果の知らせを読み上げるか。見本を順に送っている間は読み上げない */
 let heard = false;
+/** 矢印キーで動かした後に送り直すまでの待ち */
+let wait = 0;
 
 /** 図の中の寸法。場所は style.css が決める */
 function measure(): void {
@@ -108,15 +110,15 @@ const loop = frameLoop(
     if (moved) {
       moved = false;
       link.probe();
-      stage.place(-1);
+      place();
     }
     const run = link.step(dt);
-    if (!link.run && !link.held) down(0);
+    down(link.held || (link.run ? link.shot.n : 0));
     waves.step(dt);
     draw(dt);
     return run || waves.busy || stage.busy;
   },
-  { maxDt: 0.1 },
+  { maxDt: 0.1, noNegative: true },
 );
 
 /* ---------- 部屋の絵 ---------- */
@@ -139,7 +141,7 @@ async function openRoom(): Promise<void> {
   busy.hidden = true;
   paintTv();
   stage.pattern();
-  stage.place(link.run ? link.shot.n : -1);
+  place();
   loop.start();
 }
 
@@ -153,6 +155,7 @@ function down(n: number): void {
   for (const b of keys) b.classList.toggle('ir-down', Number(b.dataset.n) === n);
   stage.gl?.press(n || -1);
 }
+const place = (): void => stage.place(shown || -1);
 /** 人が操作したので、見本をやめて結果を読み上げる */
 function touched(): void {
   link.auto = false;
@@ -160,18 +163,37 @@ function touched(): void {
   heard = true;
   res.setAttribute('role', 'status');
 }
-function press(n: number): void {
-  touched();
+/** ボタン n の点滅を、今の条件と場所で送り始める */
+function send(n: number): void {
+  clearTimeout(wait);
   link.press(n);
-  if (link.run) down(n);
+  if (moved) place();
+  moved = false;
+  /* 止まっていた間の時間を足すと、実際の速さでは 1 コマで送り終わる */
+  loop.rebase();
   loop.start();
 }
+function press(n: number): void {
+  touched();
+  send(n);
+}
+/** 押し下げたときに送ったボタン。続く click では送らない */
+let sent = 0;
 for (const b of keys) {
   const n = Number(b.dataset.n);
-  b.addEventListener('pointerdown', () => {
+  b.addEventListener('pointerdown', (e) => {
+    if (e.button) return;
     link.held = n;
+    /* 音量は押している間も変わり続けるので、離すのを待たない */
+    sent = n > POWER ? n : 0;
+    if (sent) press(n);
   });
-  b.addEventListener('click', () => press(n));
+  b.addEventListener('click', (e) => {
+    if (!e.detail || sent !== n) press(n);
+    sent = 0;
+  });
+  /* 長押しで出るメニューは、押し続ける操作を止めてしまう */
+  b.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 for (const k of ['pointerup', 'pointercancel'] as const)
   addEventListener(k, () => {
@@ -181,15 +203,16 @@ for (const k of ['pointerup', 'pointercancel'] as const)
 
 /* ---------- 条件 ---------- */
 const ids = CASES.map((c) => c.v);
+/** 保存した条件を戻し終えたか。戻すときは、見本をやめない */
+let ready = false;
+const change = (): void => (ready ? press : send)(link.shot.n);
 function choose(id: CaseId): void {
   link.c = caseOf(id);
   menu.set(id, id !== 'ok');
   setText(say, CASES.find((c) => c.v === id)?.say ?? '');
-  touched();
-  link.again();
-  stage.place(link.run ? link.shot.n : -1);
+  change();
+  place();
   stage.frame();
-  loop.start();
 }
 const menu = new PickMenu<CaseId>($('#ir-case'), (id) => {
   if (id === 'ok') forget('case');
@@ -202,11 +225,11 @@ const setPace = (v: Pace): void => {
 };
 new Choice<Pace>($('#ir-pace'), (v) => {
   setPace(v);
-  press(link.shot.n);
+  change();
 });
 new Choice<Fmt>($('#ir-fmt'), (v) => {
   link.fmt = v;
-  press(link.shot.n);
+  change();
   waves.go(waves.zoom, small);
 });
 const zoom = new Choice<Zoom>($('#ir-zoom'), (v) => {
@@ -235,7 +258,6 @@ storeToggle(open);
 let last: [number, number] = [0, 0];
 /** つかんでからリモコンを動かした */
 let dragged = false;
-let wait = 0;
 const point = (e: PointerEvent): [number, number] => {
   const r = fig.getBoundingClientRect();
   return [e.clientX - r.left, e.clientY - r.top];
@@ -248,12 +270,12 @@ function shifted(): void {
   loop.start();
 }
 function resend(): void {
-  stage.frame();
   press(link.shot.n);
+  stage.frame();
   setText(say, '動かした場所から送っています。');
 }
 hit.addEventListener('pointerdown', (e) => {
-  if (!stage.gl) return;
+  if (!stage.gl || !e.isPrimary || e.button) return;
   last = point(e);
   grab = stage.grab(last, e.pointerType === 'mouse');
   if (!grab) return;
@@ -271,7 +293,7 @@ hit.addEventListener(
   { passive: false },
 );
 hit.addEventListener('pointermove', (e) => {
-  if (!grab) return;
+  if (!grab || !e.isPrimary) return;
   const p = point(e);
   if (stage.drag(grab, last, p)) {
     dragged = true;
@@ -280,7 +302,8 @@ hit.addEventListener('pointermove', (e) => {
   last = p;
 });
 for (const k of ['pointerup', 'pointercancel'] as const)
-  hit.addEventListener(k, () => {
+  hit.addEventListener(k, (e) => {
+    if (!e.isPrimary) return;
     grab = null;
     if (dragged) resend();
     dragged = false;
@@ -307,11 +330,12 @@ const waved = (): void => {
   loop.start();
 };
 wav.addEventListener('pointerdown', (e) => {
+  if (e.button) return;
   wav.setPointerCapture(e.pointerId);
   fingers.set(e.pointerId, e.offsetX);
   pinch = 0;
   /* 上の線は全体を表すので、押した所へ移る */
-  if (e.offsetY < 18 && waves.zoom !== 'all') waves.jump(e.offsetX / wave.w);
+  if (!wave.fold && e.offsetY < 18 && waves.zoom !== 'all') waves.jump(e.offsetX / wave.w);
   waved();
 });
 wav.addEventListener('pointermove', (e) => {
@@ -360,7 +384,11 @@ new ResizeObserver(() => {
 measure();
 const kept = storedOneOf('case', ids);
 if (kept && kept !== 'ok') choose(kept);
-else if (still) link.press(link.shot.n);
+else if (still) send(link.shot.n);
+/* 選択肢の部品は、保存した値を戻したことをこの後に知らせる */
+queueMicrotask(() => {
+  ready = true;
+});
 openRoom().catch((e: unknown) => watch.fail(e, 'このブラウザでは部屋の絵を表示できません（WebGL2 が必要です）'));
 void document.fonts?.ready.then(() => {
   paintTv();

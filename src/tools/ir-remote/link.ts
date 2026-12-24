@@ -27,11 +27,14 @@ export interface Shot {
   read: Read;
 }
 
-const FAIL: Record<Exclude<End, 'ok'>, string> = {
+const FAIL: Record<Exclude<End, 'ok' | 'check'>, string> = {
   none: '光が弱くて点滅を見分けられません',
   len: '点滅の長さが合わないので読み取りをやめました',
-  check: '「その反転」と合わないので無視しました',
   other: '機器の番号が違うので無視しました',
+};
+const CHECK: Record<Fmt, string> = {
+  nec: '「その反転」と合わないので無視しました',
+  aeha: '「確認」の値と合わないので無視しました',
 };
 
 export function shoot(c: Case, fmt: Fmt, n: number): Shot {
@@ -104,12 +107,6 @@ export class Link {
     if (this.still) this.finish();
   }
 
-  /** 条件を替えて同じボタンを送り直す */
-  again(): void {
-    this.auto = false;
-    this.press(this.shot.n);
-  }
-
   /** リモコンを動かしている途中。送らずに、届くかだけを確かめる */
   probe(): void {
     this.auto = false;
@@ -121,7 +118,8 @@ export class Link {
 
   private act(): void {
     const { read } = this.shot;
-    if (read.end !== 'ok') this.said = FAIL[read.end];
+    if (read.end === 'check') this.said = CHECK[this.fmt];
+    else if (read.end !== 'ok') this.said = FAIL[read.end];
     else {
       this.said = this.tv.apply(read.n);
       this.on.tv();

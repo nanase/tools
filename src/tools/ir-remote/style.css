@@ -5,7 +5,7 @@
 .ir-room canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ir-room .busy-mark{--surface:var(--vf-field);--ink-2:var(--vf-ink-2)}
 .ir-ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.ir-hit{position:absolute;inset:0;touch-action:none;cursor:grab;outline-offset:-3px}
+.ir-hit{position:absolute;inset:0;touch-action:pan-y;cursor:grab;outline-offset:-3px}
 .ir-hit:active,.ir-wav:active{cursor:grabbing}
 .ir-wav{position:absolute;left:196px;right:16px;top:calc(var(--ir-h) + 39px);height:186px;cursor:grab;touch-action:pan-y}
 .ir-shut .ir-wav{height:40px}
@@ -34,7 +34,7 @@
 .ir-led{display:block;width:26px;height:9px;margin:-12px auto 12px;border-radius:0 0 6px 6px;background:#3a1024;box-shadow:inset 0 1px 2px #000;transition:background .1s,box-shadow .1s}
 .ir-led.ir-on{background:#e3c5ff;box-shadow:0 0 12px 3px #b98cff}
 .ir-keys{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px 7px}
-.ir-keys button{height:42px;padding:0;border:0;border-radius:9px;background:linear-gradient(#dfe2df,#bfc4c1);color:#16191c;font:700 17px/1 var(--mono);box-shadow:0 2px 0 #6e7673,0 3px 5px #0009;cursor:pointer;touch-action:manipulation}
+.ir-keys button{height:42px;padding:0;border:0;border-radius:9px;background:linear-gradient(#dfe2df,#bfc4c1);color:#16191c;font:700 17px/1 var(--mono);box-shadow:0 2px 0 #6e7673,0 3px 5px #0009;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .ir-keys button:hover{background:linear-gradient(#eef0ee,#cdd2cf)}
 .ir-keys button:focus-visible{outline:2px solid var(--rail-focus);outline-offset:2px}
 .ir-keys .ir-k-pw{grid-column:1/4;width:52px;height:30px;background:linear-gradient(#d8574c,#ad372e);color:#fff;font:600 12px/1 var(--sans);box-shadow:0 2px 0 #641d17,0 3px 5px #0009}
@@ -55,7 +55,6 @@
   .ir-fig{--ir-m:small;--ir-h:250px;height:672px}
   .ir-fig.ir-shut{--ir-h:318px;height:590px}
   .ir-room{left:0}
-  .ir-hit{touch-action:pan-y}
   .ir-wav{left:10px;right:10px;top:calc(var(--ir-h) + 171px);height:210px}
   .ir-top{left:10px;right:10px;top:10px}
   .ir-say{padding:3px 9px;font-size:12.5px}
