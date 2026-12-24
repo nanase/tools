@@ -1,0 +1,100 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+import { EXAMPLES } from './flows';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: '1 周の時間の式と、箱が動く時間の式',
+    src: 'R. D. Peters, “Improvements to the Up Peak Round Trip Time Calculation,” International Journal of Elevator Engineers, vol. 3, no. 1, 2000',
+    url: 'https://download.peters-research.com/library/Improvements_to_the_Up_Peak_Round_Trip_Time_Calculation.pdf',
+  },
+  {
+    for: 'いちばん近い箱の選び方、階を分担する方式',
+    src: 'M. du Plessis, “The relative effectiveness of destination dispatch in elevator control,” B.Eng. project, Stellenbosch University, 2017',
+    url: 'https://www.orssa.org.za/_files/ugd/568002_ef2ba2a8aaee49a0ba213f828c6f3672.pdf',
+  },
+  {
+    for: '着く時間の見積もりで選ぶ方式と、行き先でまとめる方式',
+    src: 'R. Smith, R. Peters, “ETD Algorithm with Destination Dispatch and Booster Options,” ELEVCON Milan, 2002',
+    url: 'https://download.peters-research.com/library/ETD_Algorithm_with_Destination_Dispatch_and_Booster_Options.pdf',
+  },
+  {
+    for: '朝と夕方の人の流れの割合',
+    src: 'J. Sorsa, T. Laine, “New Evidence on Lift Passenger Demand in High-Rise Office Buildings,” 13th Symposium on Lift & Escalator Technologies',
+    url: 'https://liftescalatorlibrary.org/paper_indexing/papers/00000513.pdf',
+  },
+  {
+    for: '昼の人の流れの割合と、乗り降りにかかる時間',
+    src: 'Peters Research, “PCA,” Elevate Knowledge base',
+    url: 'https://elevate-desktop.freshdesk.com/support/solutions/articles/203000003225-pca',
+  },
+];
+const pct = (v: number): string => `${Math.round(v * 100)} %`;
+---
+<h3>待ち時間</h3>
+<p>乗り場に来てから箱に乗り込むまでの時間です。1 回乗るたびに待ち時間と乗っている時間の両方がかかります。このツールは 2 つを分けて出します。</p>
+<p>平均が短くても一部の人が長く待つことがあります。60 秒以上待った人の割合も合わせて見ると違いが分かります。</p>
+
+<h3>止まる回数</h3>
+<p>1 階で <math><mi>P</mi></math> 人が乗り、<math><mi>N</mi></math> 個の階のどれかへ同じ確率で行くとします。1 つの階で誰も降りない確率は <math><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mn>1</mn><mo>/</mo><mi>N</mi><mo>)</mo></mrow><mi>P</mi></msup></math> なので、止まる階の数の平均 <math><mi>S</mi></math> は次の式になります<Cite n={1} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>S</mi><mo>=</mo><mi>N</mi><mrow><mo>{</mo><mn>1</mn><mo>−</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><mo>)</mo></mrow><mi>P</mi></msup><mo>}</mo></mrow></mrow></math>
+</div>
+<p>行き先になる階が 11 個で 12 人が乗ると <math><mi>S</mi></math> は 7.5 回です。箱が上る階数の平均 <math><mi>H</mi></math> は次の式から 10.6 階になります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>H</mi><mo>=</mo><mi>N</mi><mo>−</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></munderover><msup><mrow><mo>(</mo><mfrac><mi>j</mi><mi>N</mi></mfrac><mo>)</mo></mrow><mi>P</mi></msup></mrow></math>
+</div>
+
+<h3>1 周の時間と運べる人数</h3>
+<p>朝の箱は 1 階で人を乗せ、上の階で降ろしてから 1 階へ戻ります。1 階分を進む時間を <math><msub><mi>t</mi><mi>v</mi></msub></math>、1 回止まるために増える時間を <math><msub><mi>t</mi><mi>s</mi></msub></math>、1 人が乗る時間と降りる時間をそれぞれ <math><msub><mi>t</mi><mi>p</mi></msub></math> とします<Cite n={1} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mtext>1 周の時間</mtext><mo>=</mo><mn>2</mn><mi>H</mi><msub><mi>t</mi><mi>v</mi></msub><mo>+</mo><mo>(</mo><mi>S</mi><mo>+</mo><mn>1</mn><mo>)</mo><msub><mi>t</mi><mi>s</mi></msub><mo>+</mo><mn>2</mn><mi>P</mi><msub><mi>t</mi><mi>p</mi></msub></mrow></math>
+</div>
+<p>このツールの値は <math><msub><mi>t</mi><mi>v</mi></msub></math> が 1.6 秒、<math><msub><mi>t</mi><mi>s</mi></msub></math> が 10.4 秒、<math><msub><mi>t</mi><mi>p</mi></msub></math> が 1 秒です。12 人なら 1 周は 146 秒になり、そのうち 88 秒を止まるために使います。</p>
+<div class="eqs">
+  <math display="block"><mrow><mtext>5 分間に運べる人数</mtext><mo>=</mo><mfrac><mrow><mn>300</mn><mo>×</mo><mi>P</mi><mo>×</mo><mtext>箱の数</mtext></mrow><mtext>1 周の時間</mtext></mfrac></mrow></math>
+</div>
+<p>4 台なら 5 分間に 99 人です。1 時間に 1,200 人が来ると 5 分間では 100 人になり、箱が全員を運びきれるかどうかの境目にあたります。来る人がこの境目を超えると列が伸び続けます。</p>
+
+<h3>4 つの割り当て方</h3>
+<ul class="tl">
+  <li><b>いちばん近い箱</b>を送る方式は、呼ばれた階と同じ向きに近づいてくる箱を優先し、その中で近いものを選ぶ<Cite n={2} />。止まる回数は数えない。1 回決めたらその箱が満員で通り過ぎるまで替えない</li>
+  <li><b>早く着く箱</b>を送る方式は、途中の階に止まる時間も含めて呼ばれた階に着くまでの時間を見積もり、最も短い箱を選ぶ<Cite n={3} />。1 秒ごとに見直す</li>
+  <li><b>階ごとに分担</b>する方式は、箱を半分ずつ低い階と高い階に分ける<Cite n={2} />。低い階の箱と高い階の箱が同じくらい混むように、境の階を 1 周の時間の式から決める。それぞれの組の中では早く着く箱を選ぶ</li>
+  <li><b>行き先でまとめる</b>方式は、乗る前に行き先を聞いて 1 人ずつ箱を決める。その人を乗せたときに全員が着くまでの時間の合計が最も増えない箱を選ぶ<Cite n={3} />。乗り場で箱を知らせるので後から替えない</li>
+</ul>
+
+<h3>混み具合で最短の方式が変わる理由</h3>
+<p>朝の混雑では 1 階の人がほとんど上へ行きます。同じ階へ行く人を集めれば止まる回数が減り、箱が早く 1 階へ戻って運べる人数が増えます。階ごとに分担する方式と行き先でまとめる方式で朝の待ち時間が短いのはこのためです。</p>
+<p>人が少ないときは運べる人数に余裕があるので、どの箱でも選べる「早く着く箱」の待ち時間が短くなります。昼や夕方は乗る階がばらばらなので、まとめる効果が小さくなります<Cite n={3} />。</p>
+
+<h3>人の流れの例</h3>
+<div class="tt-w"><table class="tt">
+  <thead><tr><th>例</th><th>1 階から上へ</th><th>1 階へ下りる</th><th>上の階どうし</th><th>まとまって来る人</th></tr></thead>
+  <tbody>
+    {EXAMPLES.map((e) => {
+      const rest = 1 - (e.wave?.share ?? 0),
+        [up, down, inter] = e.mix.map((v) => v * rest);
+      return <tr><td>{e.name}</td><td>{pct(up)}</td><td>{pct(down)}</td><td>{pct(inter)}</td><td>{e.wave ? pct(e.wave.share) : 'なし'}</td></tr>;
+    })}
+  </tbody>
+</table></div>
+<p>朝の混雑・昼休み・夕方の帰りの割合は事務所ビルの設計で使われる値です<Cite n={[4, 5]} />。ほかの例はこのツールで決めました。まとまって来る人は決まった間隔の初めの 1 分間に集まります。「電車が着くたび」では 5 分ごとに 1 階から上へ行き、「会議のあと」では 10 分ごとに中ほどの階からほかの階へ戻ります。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>階の高さは 4 m、速さは 2.5 m/s、加速度は 1 m/s² とする。扉が閉まってから動き出すまでに 1.3 秒かかる</li>
+  <li>扉は 1.8 秒で開いて 2.9 秒で閉まる。最後の人が乗り降りしてから 2 秒後に閉まり始める。乗り降りは 1 人 1 秒とした<Cite n={5} /></li>
+  <li>人はばらばらの時刻に来る。働く人の数はどの階も同じとした。階段は使わない</li>
+  <li>満員の箱は誰かが降りるまで呼ばれた階に止まらない。乗れなかった人はもう一度呼ぶ</li>
+  <li>「朝の混雑」と「電車が着くたび」では空いた箱を 1 階へ戻しておく。ほかの例では最後に止まった階で待つ</li>
+  <li>行き先でまとめる方式でも列の順番は守らない。箱に乗っている人と同じ階へ行く人を先に乗せる</li>
+  <li>4 つのビルには同じ人が同じ時刻に来る。表は 15 分ほど動かした後から数え、直近 10 分に来た人の値を出す。まだ乗っていない人は今までの待ち時間で数える</li>
+  <li>グラフは人の来方を変えた 8 回の平均で、それぞれ動かし始めて 5 分後から 15 分後までに来た人を数える。混んで列が伸び続ける条件では長く動かすほど待ち時間も長くなる</li>
+</ul>

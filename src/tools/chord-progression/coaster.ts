@@ -69,15 +69,19 @@ export class Coaster {
     this.cv.style.height = `${h}px`;
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
+  /** 拍 from〜to にかかる周の番号の範囲。くり返すなら前後の周も描き、短い曲では何周も並ぶ */
+  private laps(st: CoasterState, from: number, to: number): [number, number] {
+    return st.loop && st.beats > 0 ? [Math.floor(from / st.beats), Math.floor(to / st.beats)] : [0, 0];
+  }
   /** 見せる駅と、見せる範囲の拍の数・左端 */
   private view(st: CoasterState): { items: Item[]; V: number; s0: number } {
     const V = Math.max(4, (this.W - PAD * 2) / PXB),
       s0 = st.cart - V * AT,
       { entries: es, beats: tot } = st,
-      items: Item[] = [];
+      items: Item[] = [],
+      [n0, n1] = this.laps(st, s0, s0 + V);
     es.forEach((e, k) => {
-      /* くり返すなら前後の周も描く */
-      for (const n of st.loop ? [-1, 0, 1, 2] : [0]) {
+      for (let n = n0; n <= n1; n++) {
         const b = e.start - s0 + n * tot;
         if (b < V && b + e.beats > 0) items.push({ k, e, b });
       }
@@ -131,17 +135,26 @@ export class Coaster {
       bot = this.H - STRIP - 10;
     return bot - t * (bot - top);
   }
-  /** レールの高さ: 駅の 6 割までは平ら、残りで次の駅の高さへなめらかに移る */
-  private yAt(st: CoasterState, items: Item[], V: number, x: number): number {
-    const it = items.find((q) => x < this.xOf(q.b + q.e.beats, V));
-    if (!it) return this.hy(items.at(-1)?.e.tension ?? 0.2);
-    const x0 = this.xOf(it.b, V),
-      f = Math.max(0, (x - x0) / (this.xOf(it.b + it.e.beats, V) - x0)),
-      a = it.e.tension,
-      b = this.nextOf(st, it.k)?.tension ?? a,
-      e = f < 0.6 ? 0 : (f - 0.6) / 0.4,
-      sm = e * e * (3 - 2 * e);
-    return this.hy(a + (b - a) * sm);
+  /** 曲の頭から b 拍の所のレールの高さ: 駅の 6 割までは平ら、残りで次の駅の高さへなめらかに移る */
+  private railAt(st: CoasterState, b: number): number {
+    const { entries: es, beats: tot } = st,
+      t = st.loop ? b - Math.floor(b / tot) * tot : b;
+    /* t を含む駅（二分探索。レールの 1 px ごとに呼ぶ） */
+    let k = 0;
+    for (let hi = es.length; hi - k > 1; ) {
+      const m = (k + hi) >> 1;
+      if (es[m].start <= t) k = m;
+      else hi = m;
+    }
+    const e = es[k],
+      f = Math.max(0, Math.min(1, (t - e.start) / e.beats)),
+      to = this.nextOf(st, k)?.tension ?? e.tension,
+      u = f < 0.6 ? 0 : (f - 0.6) / 0.4;
+    return this.hy(e.tension + (to - e.tension) * u * u * (3 - 2 * u));
+  }
+  /** 見せている範囲の x でのレールの高さ */
+  private yAt(st: CoasterState, V: number, s0: number, x: number): number {
+    return this.railAt(st, s0 + ((x - PAD) / (this.W - PAD * 2)) * V);
   }
   /** 上の段にトロッコのいる進行の名前（名前のある進行の中だけ）、その下にレールと駅 */
   draw(st: CoasterState): void {
@@ -163,25 +176,32 @@ export class Coaster {
     ctx.restore();
   }
   /** 絵に渡すレールの高さと拍の境目。流れるときに端の骨組みが急に出たり消えたりしないよう、見える範囲の外まで含める */
-  private line(st: CoasterState, items: Item[], V: number, s0: number, ground: number): Line {
-    const first = items[0],
-      last = items[items.length - 1],
+  private line(st: CoasterState, V: number, s0: number, ground: number): Line {
+    const tot = st.beats,
       beat = this.xOf(1, V) - this.xOf(0, V),
-      start = this.xOf(first.b, V),
-      /* くり返さない曲は、頭より左にレールがない */
-      x0 = start > PAD || (first.k === 0 && !st.loop) ? start : PAD - 2 * beat,
-      x1 = Math.min(this.W - PAD + beat, this.xOf(last.b + last.e.beats, V)),
+      /* くり返さない曲は、頭より左と終わりより右にレールがない */
+      x0 = Math.max(PAD - 2 * beat, st.loop ? Number.NEGATIVE_INFINITY : this.xOf(-s0, V)),
+      x1 = Math.min(this.W - PAD + 2 * beat, st.loop ? Number.POSITIVE_INFINITY : this.xOf(tot - s0, V)),
       y = new Float32Array(Math.max(1, Math.floor(x1 - x0) + 1)),
       beats: number[] = [],
-      odd: boolean[] = [];
-    for (let i = 0; i < y.length; i++) y[i] = this.yAt(st, items, V, x0 + i);
-    for (let b = Math.floor(s0) - 2; b <= s0 + V + 1; b++) {
-      const x = this.xOf(b - s0, V);
-      if (x < x0 - 0.5 || x > x1 + 0.5) continue;
-      beats.push(x);
-      odd.push(((b % st.beats) + st.beats) % 2 >= 1);
+      tops: number[] = [],
+      odd: boolean[] = [],
+      [n0, n1] = this.laps(st, s0 - 2, s0 + V + 2);
+    for (let i = 0; i < y.length; i++) y[i] = this.yAt(st, V, s0, x0 + i);
+    /* 高さと筋交いの向きは曲の頭からの拍 b で決める。流れた量から計算すると、わずかな差で組み方が変わって瞬く */
+    for (let n = n0; n <= n1; n++) {
+      const from = s0 - n * tot,
+        /* 拍の数が小数の MIDI ファイルをくり返すとき、次の周の頭の柱に近すぎる柱は立てない */
+        end = Math.min(st.loop ? tot - 0.25 : tot, from + V + 2);
+      for (let b = Math.max(0, Math.floor(from) - 2); b <= end; b++) {
+        const x = this.xOf(b + n * tot - s0, V);
+        if (x < x0 - 0.5 || x > x1 + 0.5) continue;
+        beats.push(x);
+        tops.push(this.railAt(st, b));
+        odd.push(b % 2 > 0);
+      }
     }
-    return { x0, y, beats, odd, ground };
+    return { x0, y, beats, tops, odd, ground };
   }
   private scene(st: CoasterState): void {
     const { ctx, W, H } = this,
@@ -202,7 +222,7 @@ export class Coaster {
     ctx.rect(PAD, 0, W - PAD * 2, H);
     ctx.clip();
     const w = (n: string) => css(`--cp-w-${n}`);
-    woodCoaster(ctx, this.line(st, items, V, s0, sy), {
+    woodCoaster(ctx, this.line(st, V, s0, sy), {
       front: w('front'),
       back: w('back'),
       brace: w('brace'),
@@ -277,7 +297,7 @@ export class Coaster {
       }
       /* 解決: ドミナントからトニックへ（最後から最初へ戻る所も） */
       if (this.solved(st, k)) {
-        const rail = this.yAt(st, items, V, xa + 3),
+        const rail = this.yAt(st, V, s0, xa + 3),
           /* 旗の上の端。乗っている人より高く立て、転調の札があればその下に置く */
           y = Math.max(rail - 58, to ? 19 : 0);
         signs.push(() => {
@@ -304,8 +324,8 @@ export class Coaster {
     }
     /* トロッコ。前後の車輪をレールに載せる */
     const x = this.xOf(st.cart - s0, V),
-      y = this.yAt(st, items, V, x),
-      [y0, y1] = [this.yAt(st, items, V, x - 6.5), this.yAt(st, items, V, x + 6.5)];
+      y = this.yAt(st, V, s0, x),
+      [y0, y1] = [this.yAt(st, V, s0, x - 6.5), this.yAt(st, V, s0, x + 6.5)];
     car(ctx, x, (y0 + y1) / 2 - 0.5, Math.atan2(y1 - y0, 13), {
       front: lv,
       rim: mix(lv, '#ffffff', 0.45),

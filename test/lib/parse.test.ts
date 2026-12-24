@@ -138,6 +138,21 @@ describe('parse: kHz と MHz（接頭辞を読まない）', () => {
   });
 });
 
+describe('parse: Mbps（接頭辞を読まない）', () => {
+  it.each([
+    ['10', 10],
+    ['10Mbps', 10],
+    ['10 mbps', 10],
+    ['2.5 Mbps', 2.5],
+    ['１０Ｍｂｐｓ', 10],
+  ] as const)('%s → %d', (raw, v) => {
+    expect(parse(raw, 'Mbps')).toBe(v);
+  });
+  it.each(['10M', '10k', '10kbps', '10Gbps', 'Mbps'])('%s は読まない', (raw) => {
+    expect(parse(raw, 'Mbps')).toBeNaN();
+  });
+});
+
 describe('parse: kPa と °C（接頭辞を読まない）', () => {
   it.each([
     ['3.5', 'kPa', 3.5],
