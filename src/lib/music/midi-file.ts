@@ -159,3 +159,17 @@ export function unreadableMsg(name: string, err: unknown): string {
     ? `${name} を読めませんでした。${err.message}`
     : `${name} を読めませんでした`;
 }
+
+/** 同時に始まるとみなす時間の差 [拍] */
+const EPS = 1e-6;
+/** 1 音ずつにする: 同時に始まる音は最も高い音、重なる音は前の音を次の音の始まりで切る */
+export function monophonic(notes: readonly FNote[]): FNote[] {
+  const out: FNote[] = [];
+  for (const x of [...notes].sort((a, b) => a.t - b.t || b.n - a.n)) {
+    const last = out[out.length - 1];
+    if (last && Math.abs(last.t - x.t) < EPS) continue;
+    if (last && last.t + last.d > x.t + EPS) last.d = x.t - last.t;
+    out.push({ ...x });
+  }
+  return out;
+}

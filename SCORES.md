@@ -59,6 +59,9 @@
 | [インヴェンション 第 8 番 ヘ長調 BWV 779](src/tools/fm-synth/SOURCES.md#インヴェンション-第-8-番-ヘ長調-bwv-779) | FM音源 | パブリックドメイン |
 | [アイネ・クライネ・ナハトムジーク 第 1 楽章](src/tools/fm-synth/SOURCES.md#アイネクライネナハトムジーク-第-1-楽章) | FM音源 | パブリックドメイン |
 | [エリーゼのために](src/tools/fm-synth/SOURCES.md#エリーゼのために) | FM音源 | パブリックドメイン |
+| [グリーンスリーブス](src/tools/recorder/SOURCES.md#グリーンスリーブス) | リコーダー | パブリックドメイン |
+| [歓喜の歌](src/tools/recorder/SOURCES.md#歓喜の歌) | リコーダー | パブリックドメイン |
+| [きらきら星](src/tools/recorder/SOURCES.md#きらきら星) | リコーダー | パブリックドメイン |
 
 パブリックドメインの曲のデータには、このリポジトリも著作権を主張しません。
 
