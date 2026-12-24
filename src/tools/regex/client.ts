@@ -1,5 +1,5 @@
 /**
- * 正規表現のページの入口。入力のたびに 5 つの方式で照合を記録し、上の枠に一致、下の図で照合の手順を再生する。
+ * 正規表現のページの入口。入力のたびに 5 つの方式で照合を記録し、一致を表に出し、照合の手順を図で再生する。
  * 表示は 単独（1 方式のコマ）・比較（全方式を比較の回数で同時に進める）・一覧（方式と例の表）の 3 つ。
  * 図の描き方（状態図・対応の線・表）は比較の枠としくみの小さな図にも使う
  */
@@ -46,6 +46,7 @@ const cv = $<HTMLCanvasElement>('#rx-cv');
 const patIn = $<HTMLInputElement>('#rx-in');
 const textIn = $<HTMLTextAreaElement>('#rx-tx');
 const repIn = $<HTMLInputElement>('#rx-rep');
+const smpSel = $<HTMLSelectElement>('#rx-smp');
 let pat = str('pat', PRESETS[0].pat, PAT_MAX);
 let text = str('text', PRESETS[0].text, TEXT_MAX);
 let rep = str('rep', PRESETS[0].rep, 200);
@@ -147,7 +148,7 @@ function renderMatches(): void {
   $('#rx-hl').innerHTML = html;
   const gh = Array.from(
     { length: ng },
-    (_, k) => `<th><i style="background:var(--rx-g${k + 1})" aria-hidden="true"></i>グループ ${k + 1}</th>`,
+    (_, k) => `<th><i style="background:var(--rx-g${k + 1})" aria-hidden="true"></i>グループ<wbr> ${k + 1}</th>`,
   ).join('');
   $('#rx-mt').innerHTML = ms.length
     ? `<thead><tr><th>#</th><th>位置</th><th>一致</th>${gh}</tr></thead><tbody>${ms
@@ -313,10 +314,19 @@ const FEAT: Record<EngineId, [string, string, string, string]> = {
   ldfa: ['×', '✓', '位置だけ', 'O(mn)'],
   dfa: ['×', '×', '×', 'O(n) と作成 O(2ᵐ)'],
 };
+/** 列の見出しに出す方式の名前。狭い列で折り返す所を決めておく */
+const HEAD: Record<EngineId, string> = {
+  bt: 'バック<wbr>トラック',
+  memo: 'バック<wbr>トラック<wbr>＋メモ化',
+  nfa: 'NFA<br>シミュ<wbr>レー<wbr>ション',
+  ldfa: '遅延<br>DFA',
+  dfa: 'DFA',
+};
 function buildList(): void {
   const lt = $('#rx-lt'),
     steps = tableCh.value === 'steps';
   $('#hd-mat').textContent = steps ? '方式と例の比較の回数' : '方式ごとの記法と手間';
+  lt.classList.toggle('rx-num', steps);
   if (steps) {
     presetRuns ??= PRESETS.map((p) => analyze(p.pat, p.text) as Analysis);
     const all = presetRuns.flatMap((a) =>
@@ -326,26 +336,24 @@ function buildList(): void {
       ),
       lmax = Math.log10(Math.max(10, ...all)),
       cur = PRESETS.findIndex((p) => p.pat === pat && p.text === text);
-    lt.innerHTML = `<thead><tr><th></th>${PRESETS.map((p, k) => `<th scope="col"><button type="button" class="rx-lh" data-p="${k}" title="${esc(p.name)}: 比較">${esc(p.name)}</button></th>`).join('')}</tr></thead><tbody>${ENGINES.map(
-      (e) =>
-        `<tr><th scope="row"><button type="button" class="rx-lr" data-e="${e.id}">${e.name}</button></th>${presetRuns
-          ?.map((a, k) => {
-            const r = a.runs[e.id];
-            if (r.unsup)
-              return `<td><button type="button" class="rx-c na" data-e="${e.id}" data-p="${k}" title="${esc(r.unsup)}">×</button></td>`;
-            const x = Math.log10(Math.max(1, r.steps)) / lmax,
-              hot = r.steps >= 1000;
-            return `<td><button type="button" class="rx-c${hot ? ' hot' : ''}${cur === k && eng === e.id ? ' sel' : ''}" style="--rx-c-bg:color-mix(in srgb,var(--rx-mov) ${Math.round(8 + 60 * x * x)}%,transparent)" data-e="${e.id}" data-p="${k}" title="${esc(PRESETS[k].name)}: ${e.name}">${comma(r.steps)}${r.aborted ? '+' : ''}</button></td>`;
-          })
-          .join('')}</tr>`,
-    ).join('')}</tbody>`;
+    const cell = (a: Analysis, k: number, e: (typeof ENGINES)[number]) => {
+      const r = a.runs[e.id];
+      if (r.unsup)
+        return `<td><button type="button" class="rx-c na" data-e="${e.id}" data-p="${k}" title="${esc(r.unsup)}">×</button></td>`;
+      const x = Math.log10(Math.max(1, r.steps)) / lmax,
+        hot = r.steps >= 1000;
+      return `<td><button type="button" class="rx-c${hot ? ' hot' : ''}${cur === k && eng === e.id ? ' sel' : ''}" style="--rx-c-bg:color-mix(in srgb,var(--rx-mov) ${Math.round(8 + 60 * x * x)}%,transparent)" data-e="${e.id}" data-p="${k}" title="${esc(PRESETS[k].name)}: ${e.name}">${comma(r.steps)}${r.aborted ? '+' : ''}</button></td>`;
+    };
+    lt.innerHTML = `<thead><tr><th></th>${ENGINES.map((e) => `<th scope="col"><button type="button" class="rx-le" data-e="${e.id}">${HEAD[e.id]}</button></th>`).join('')}</tr></thead><tbody>${presetRuns.map((a, k) => `<tr><th scope="row"><button type="button" class="rx-lh" data-p="${k}" title="5 つの方式で比較">${esc(PRESETS[k].name)}</button></th>${ENGINES.map((e) => cell(a, k, e)).join('')}</tr>`).join('')}</tbody>`;
   } else {
-    lt.innerHTML = `<thead><tr><th></th><th scope="col">後方参照</th><th scope="col">^ $ \\b</th><th scope="col">グループ</th><th scope="col">最悪の手間</th><th scope="col">使われている所</th></tr></thead><tbody class="rx-ft">${ENGINES.map(
+    lt.innerHTML = `<thead><tr><th></th><th scope="col">後方参照</th><th scope="col">^&nbsp;$&nbsp;\\b</th><th scope="col">グループ</th><th scope="col">最悪の<wbr>手間</th></tr></thead><tbody class="rx-ft">${ENGINES.map(
       (e) =>
-        `<tr><th scope="row"><button type="button" class="rx-lr" data-e="${e.id}">${e.name}</button></th>${FEAT[e.id]
+        `<tr><th scope="row"><button type="button" class="rx-lr" data-e="${e.id}">${e.name}</button><small>${e.who}</small></th>${FEAT[
+          e.id
+        ]
           .map((v, k) => `<td class="${k === 3 ? 'o' : ''}">${v}</td>`)
-          .join('')}<td>${e.who}</td></tr>`,
-    ).join('')}<tr><td class="nb" colspan="6">n 文章の長さ・m パターンの長さ</td></tr></tbody>`;
+          .join('')}</tr>`,
+    ).join('')}<tr><td class="nb" colspan="5">n 文章の長さ・m パターンの長さ</td></tr></tbody>`;
   }
 }
 
@@ -450,7 +458,9 @@ function syncInputs(): void {
   for (const b of $$('#rx-flags [data-f]')) b.setAttribute('aria-pressed', String(flags.includes(b.dataset.f ?? '')));
   $('#rx-flv').textContent = `g${flags}`;
   const k = PRESETS.findIndex((p) => p.pat === pat && p.text === text);
-  for (const b of $$('#rx-smp [data-p]')) b.setAttribute('aria-pressed', String(Number(b.dataset.p) === k));
+  /* 「自分で入力」は、例のどれとも違うときだけ選択欄に出す */
+  $<HTMLOptionElement>('option[value="-1"]', smpSel).hidden = k >= 0;
+  smpSel.value = String(k);
   for (const b of $$('#rx-eng [data-v]')) b.setAttribute('aria-pressed', String(b.dataset.v === eng));
   $('#rx-who').textContent = engineOf(eng)?.who ?? '';
 }
@@ -558,10 +568,15 @@ repIn.addEventListener('input', () => {
   store('rep', rep);
   renderMatches();
 });
-$('#rx-smp').addEventListener('click', (e) => {
-  const b = (e.target as Element).closest<HTMLElement>('[data-p]');
-  if (b) setPreset(Number(b.dataset.p));
-});
+smpSel.addEventListener('change', () => setPreset(Number(smpSel.value)));
+/** 前・次の例へ移る。端では反対の端へ回り、自分で入力しているときは端の例から始める */
+function turnPreset(d: 1 | -1): void {
+  const k = Number(smpSel.value),
+    n = PRESETS.length;
+  setPreset(k < 0 ? (d > 0 ? 0 : n - 1) : (k + d + n) % n);
+}
+$('#rx-prev').addEventListener('click', () => turnPreset(-1));
+$('#rx-next').addEventListener('click', () => turnPreset(1));
 $('#rx-flags').addEventListener('click', (e) => {
   const f = (e.target as Element).closest<HTMLElement>('[data-f]')?.dataset.f;
   if (!f) return;

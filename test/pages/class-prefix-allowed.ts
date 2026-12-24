@@ -82,7 +82,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
     'a-map a-mask alt bar best done e f k lost mk n3 n4 no over p q-bitbox q-bitbox-l q-bits q-blk q-capbar q-caplab q-cells q-chip q-chips q-cnt q-cwbox q-cws q-eq q-exp q-fig q-fmt q-insp q-left q-leg q-map q-mask q-masks q-masks-c q-meter q-meters q-mods q-more q-mrow q-ng q-note q-ok q-out q-pen q-pen-leg q-pill q-pills q-place q-replay q-right q-seg q-segs q-stage q-stagerow q-step q-stepnav q-sub q-sub2 q-tool q-tools q-txt s sc2 soil still x xd z',
   raytracing: 'a-cam a-img a-int a-lig a-ref gllost',
   'red-black-tree': 'ds-st m-w',
-  regex: 'a-eng a-how a-res a-try g1 na o',
+  regex: 'a-how a-try g1 na o',
   'relay-logic':
     'blade bp bs capg cname coil cref cref2 dot down hitc jn keyb kn kn2 kvv lamp lc ldg lk lref lx mlb mr nm op ov pkey pm pring pt ry-a-ckt ry-a-how ry-a-tt ry-bench ry-hint ry-lg ry-lk ry-op ry-sw skey',
   reverb: 'a-ir a-room bands edc faces fh fn late pick right rvw scn scn-l tri vd w-hard w-open w-soft',
