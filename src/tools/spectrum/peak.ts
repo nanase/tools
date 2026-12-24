@@ -11,9 +11,12 @@ export interface Peak {
   f: number;
   db: number;
 }
-/** 印を付けた山。since はその山へ移った時刻 [ms] */
+/** 印を付けた山 */
 export interface Mark extends Peak {
+  /** その山へ移った時刻 [ms] */
   since: number;
+  /** MOVE の条件ごとに、ほかの山の高さが続けて当たり始めた時刻 [ms]。当たっていなければ null */
+  over: readonly (number | null)[];
 }
 /** 表示する範囲の bin と、周波数軸（0〜1）との対応 */
 export interface Range {
@@ -26,33 +29,49 @@ export interface Range {
 
 /** 軸の上でこの距離までの動きは、同じ山が動いたとみなす（図の幅に対する割合） */
 const NEAR = 0.015;
-/** 低い周波数の対数軸では 1 bin の幅が NEAR より広いので、隣の bin までの動きも同じ山とみなす */
-const NEAR_BIN = 1.5;
-/** ほかの山へ移る条件: [印を付けてからの時間 ms, 今の山より高い分 dB]。どれかに当たれば移る */
+/** 印のあった bin からこの範囲に山の頂点があれば、その山は動かずに残っているとみなす */
+const STAY = 1.5;
+/** 残っている山より、すぐ近くの山がこれだけ高ければ、山が動いた跡とみなして追う [dB] */
+const PASS = 3;
+/** 離れた山へ移る条件: [続いた時間 ms, 今の山より高い分 dB]。どれかに当たれば移る */
 const MOVE = [
   [500, 12],
   [1000, 0.5],
 ] as const;
+const START = MOVE.map(() => null);
+
+/** bin a〜b で最も高い頂点。端が最も高いのは隣の山の裾なので、頂点とみなさない */
+function hill(P: (k: number) => number, a: number, b: number, df: number): Peak | null {
+  let k = a;
+  for (let i = a + 1; i <= b; i++) if (P(i) > P(k)) k = i;
+  return a <= b && P(k) > P(k - 1) && P(k) >= P(k + 1) ? peak(P, k, k, df) : null;
+}
 
 /** 印を付ける山を決める。P は bin のパワー、prev は前に印を付けた山 */
 export function track(P: (k: number) => number, r: Range, prev: Mark | null, now: number): Mark | null {
   const top = peak(P, r.k0, r.k1, r.df);
   if (!top) return null;
-  if (!prev) return { ...top, since: now };
+  if (!prev) return { ...top, since: now, over: START };
   const x = r.fwd(prev.f),
-    k0 = prev.f / r.df;
-  if (Math.abs(r.fwd(top.f) - x) <= NEAR || Math.abs(top.f / r.df - k0) <= NEAR_BIN)
-    return { ...top, since: prev.since };
-  const a = Math.max(r.k0, 1, Math.ceil(Math.min(r.inv(Math.max(0, x - NEAR)) / r.df, k0 - NEAR_BIN))),
-    b = Math.min(r.k1, Math.floor(Math.max(r.inv(Math.min(1, x + NEAR)) / r.df, k0 + NEAR_BIN))),
-    near = peak(P, a, b, r.df),
-    k = near ? Math.round(near.f / r.df) : 0;
-  /* 範囲の端が最も高いのは隣の山の裾で、印を付けた山はもうない。前の周波数の強さを出しながら、移れる時刻を待つ */
-  const own =
-    near && k > a && k < b ? near : { f: prev.f, db: toDb(P(Math.min(r.k1, Math.max(1, r.k0, Math.round(k0))))) };
-  const age = now - prev.since,
-    lead = top.db - own.db;
-  return MOVE.some(([t, d]) => age >= t && lead >= d) ? { ...top, since: now } : { ...own, since: prev.since };
+    k = prev.f / r.df,
+    lo = Math.max(r.k0, 1),
+    seek = (a: number, b: number) => hill(P, Math.max(lo, Math.ceil(a)), Math.min(r.k1, Math.floor(b)), r.df),
+    stay = seek(k - STAY, k + STAY),
+    near = Math.abs(r.fwd(top.f) - x) <= NEAR || Math.abs(top.f / r.df - k) <= STAY;
+  if (near && (!stay || top.db - stay.db >= PASS)) return { ...top, since: prev.since, over: START };
+  /* 山がなくなったら、前の周波数の強さを出しながら、移れる時刻を待つ */
+  const own = stay ??
+      seek(r.inv(Math.max(0, x - NEAR)) / r.df, r.inv(Math.min(1, x + NEAR)) / r.df) ?? {
+        f: prev.f,
+        db: toDb(P(Math.min(r.k1, Math.max(lo, Math.round(k))))),
+      },
+    over = MOVE.map(([, d], i) => (top.db - own.db >= d ? (prev.over[i] ?? now) : null));
+  return MOVE.some(([t], i) => {
+    const o = over[i];
+    return o !== null && now - o >= t;
+  })
+    ? { ...top, since: now, over: START }
+    : { ...own, since: prev.since, over };
 }
 
 /** 札の位置。left は印の左に置いているか */

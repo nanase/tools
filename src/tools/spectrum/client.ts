@@ -121,6 +121,7 @@ const SG_C = { 1: 'CH1', 2: 'CH2', mix: 'CH1 と CH2 の平均' } as const;
 new Choice<'1' | '2' | 'mix'>($('#p-sgc'), (v) => {
   S.sg = v;
   txt('#sg-c', SG_C[v]);
+  pkReset();
 });
 /* スペクトラムとスペクトログラムの切り替え（同じ枠に、選んだほうだけを出す）。スペクトログラムは隠している間も記録する */
 new Choice<'sp' | 'sg'>($('#p-view'), (v) => {
@@ -130,10 +131,12 @@ new Choice<'sp' | 'sg'>($('#p-view'), (v) => {
   $('.tgrid').classList.toggle('sg', v === 'sg');
   txt('#hd-sp', v === 'sg' ? 'スペクトログラム' : 'スペクトラム');
   sgDirty = true;
-  tag = null;
+  pkReset();
 });
 for (const q of [PC, SMALL])
   q.addEventListener('change', () => {
+    curX = null;
+    sgCur = null;
     dims();
     axes();
   });
@@ -376,8 +379,14 @@ let mark: Mark | null = null,
   /** 札の位置（なければ次に出すとき、印の横へすぐ置く） */
   tag: { x: number; y: number; left: boolean; since: number } | null = null,
   txtAt = Number.NEGATIVE_INFINITY;
+/** 印を探すチャンネル。スペクトログラムでは、絵に出ているチャンネルに合わせる */
+function pkCh(): [boolean, boolean] {
+  return S.view === 'sg' ? [S.sg !== '2', S.sg !== '1'] : [S.ch1 || !S.ch2, S.ch2 || !S.ch1];
+}
 /** 設定が変わったら、最も高い山から選び直す */
 function pkReset(): void {
+  const [u1, u2] = pkCh();
+  for (const el of $$('.spc-ch')) txt(el, u1 && u2 ? 'CH1 と CH2 の大きいほう' : u1 ? 'CH1' : 'CH2');
   mark = null;
   tag = null;
   pkFind(performance.now());
@@ -386,8 +395,7 @@ function pkReset(): void {
 function pkFind(now: number): void {
   const P = pw,
     df = a.fs / S.N,
-    u1 = S.ch1 || !S.ch2,
-    u2 = S.ch2 || !S.ch1;
+    [u1, u2] = pkCh();
   mark = P
     ? track(
         (k) => Math.max(u1 ? P[0][k] : 0, u2 ? P[1][k] : 0),
@@ -401,9 +409,12 @@ function pkFind(now: number): void {
 function drawPk(dt: number, now: number): void {
   const sg = S.view === 'sg',
     g = $(sg ? '#sg-pk' : '#sp-pk'),
+    svg = $(sg ? '#sg-svg' : '#sp-svg'),
+    name = sg ? 'スペクトログラム' : 'スペクトラム',
     pk = mark && mark.db >= (S.ym === 'db' ? S.bot : -120) ? mark : null;
   g.setAttribute('visibility', pk ? 'visible' : 'hidden');
   if (!pk) {
+    if (tag) svg.setAttribute('aria-label', name);
     tag = null;
     txtAt = Number.NEGATIVE_INFINITY;
     return;
@@ -437,10 +448,7 @@ function drawPk(dt: number, now: number): void {
   t.querySelectorAll('text').forEach((el, i) => {
     txt(el, sg && !i ? `ピーク ${s[0]}` : s[i]);
   });
-  $(sg ? '#sg-svg' : '#sp-svg').setAttribute(
-    'aria-label',
-    `${sg ? 'スペクトログラム' : 'スペクトラム'}。ピーク ${s.filter(Boolean).join('、')}`,
-  );
+  svg.setAttribute('aria-label', `${name}。ピーク ${s.filter(Boolean).join('、')}`);
 }
 
 /* ---------- 解析の値 ---------- */
@@ -448,16 +456,13 @@ function measure(): void {
   const fs = a.fs,
     N = S.N,
     df = fs / N,
-    w = winData(S.win, N),
-    u1 = S.ch1 || !S.ch2,
-    u2 = S.ch2 || !S.ch1;
+    w = winData(S.win, N);
   html('#o-df', ro(df, 'Hz', 4));
   html('#o-fl', ro(N / fs, 's', 4));
   html('#o-fs', ro(fs, 'Hz', 4));
   html('#o-enbw', `${w.enbw.toFixed(2)}<span class="u">bin</span>`);
   txt('#o-enbwf', fmtR(w.enbw * df, 'Hz', 3));
   html('#o-cg', `${minus(ampDb(w.cg).toFixed(2))}<span class="u">dB</span>`);
-  for (const el of $$('.spc-ch')) txt(el, u1 && u2 ? 'CH1 と CH2 の大きいほう' : u1 ? 'CH1' : 'CH2');
 }
 
 /* ---------- 毎フレーム ---------- */

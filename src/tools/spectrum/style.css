@@ -18,6 +18,8 @@
 .cv-sg canvas{left:calc(100% * 50 / 462);top:calc(100% * 14 / 342);width:calc(100% * 400 / 462);height:calc(100% * 300 / 342)}
 @media (--pc){
   #sp-svg,#sg-svg{aspect-ratio:622/400}
+  /* 低い画面でも、右の列を送る間に図の下端まで見えるようにする */
+  #sp-svg,.cv-sg{max-width:max(420px,calc((100dvh - var(--rail-h) - 188px) * 622 / 400));margin-inline:auto}
   .cv-sg canvas{left:calc(100% * 50 / 622);top:calc(100% * 14 / 400);width:calc(100% * 560 / 622);height:calc(100% * 358 / 400)}
 }
 /* スペクトログラムだけの設定（時間の幅・チャンネル）は、スペクトログラムを出している間だけ */

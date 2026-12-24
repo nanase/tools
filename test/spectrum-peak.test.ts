@@ -17,49 +17,62 @@ describe('印を付ける山', () => {
     expect(m?.db).toBeCloseTo(-10, 1);
   });
   test('無音は印なし', () => {
-    expect(track(() => 0, r, { f: 1000, db: -10, since: 0 }, 5000)).toBeNull();
+    expect(track(() => 0, r, { f: 1000, db: -10, since: 0, over: [null, null] }, 5000)).toBeNull();
   });
+  const mk = (f: number, db: number): Mark => ({ f, db, since: 0, over: [null, null] });
+  /** t0 から t1 まで 1/60 秒ごとに同じ音を渡す */
+  const run = (P: (k: number) => number, m: Mark | null, t0: number, t1: number, range = r) => {
+    let a = m;
+    for (let t = t0; t <= t1; t += 1000 / 60) a = track(P, range, a, t);
+    return a;
+  };
   test('近くへ動いた山はすぐ追い、移った時刻を変えない', () => {
-    const a = track(hills([1000, -10]), r, null, 0);
-    const b = track(hills([1050, -10]), r, a, 16);
+    const b = track(hills([1050, -10]), r, mk(1000, -10), 16);
     expect(at(b)).toBe(1050);
     expect(b?.since).toBe(0);
   });
-  test('わずかに高いだけの山へは、時間がたつまで移らない', () => {
-    const P = hills([1000, -11], [3000, -10]),
-      a: Mark = { f: 1000, db: -11, since: 0 };
-    expect(at(track(P, r, a, 999))).toBe(1000);
-    const b = track(P, r, a, 1000);
-    expect(at(b)).toBe(3000);
-    expect(b?.since).toBe(1000);
+  test('わずかに高いだけの山へは 1 秒続くまで移らない', () => {
+    const P = hills([1000, -11], [3000, -10]);
+    expect(at(run(P, mk(1000, -11), 0, 990))).toBe(1000);
+    expect(at(run(P, mk(1000, -11), 0, 1050))).toBe(3000);
   });
-  test('はっきり高い山へは早く移る', () => {
-    const P = hills([1000, -30], [3000, -10]),
-      a: Mark = { f: 1000, db: -10, since: 0 };
-    expect(at(track(P, r, a, 499))).toBe(1000);
-    expect(at(track(P, r, a, 500))).toBe(3000);
+  test('はっきり高い山へは 0.5 秒で移る', () => {
+    const P = hills([1000, -30], [3000, -10]);
+    expect(at(run(P, mk(1000, -30), 0, 490))).toBe(1000);
+    expect(at(run(P, mk(1000, -30), 0, 550))).toBe(3000);
+  });
+  test('長く付けていた山でも、一瞬だけの大きな音へは移らない', () => {
+    const tone = hills([1000, -20]),
+      m = run(hills([1000, -20], [3000, 0]), run(tone, null, 0, 10000), 10017, 10100);
+    expect(at(m)).toBe(1000);
+    expect(at(run(tone, m, 10117, 12000))).toBe(1000);
   });
   test('差が 0.5 dB に満たなければ移らない', () => {
-    const P = hills([1000, -10.3], [3000, -10]);
-    expect(at(track(P, r, { f: 1000, db: -10.3, since: 0 }, 1e6))).toBe(1000);
+    expect(at(run(hills([1000, -10.3], [3000, -10]), mk(1000, -10.3), 0, 5000))).toBe(1000);
   });
   test('山が消えても、裾を山と取り違えずに待ってから移る', () => {
     const P = hills([3000, -10]),
-      a: Mark = { f: 1000, db: -10, since: 0 };
-    const b = track(P, r, a, 100);
+      b = run(P, mk(1000, -10), 0, 400);
     expect(at(b)).toBe(1000);
     expect(b?.db).toBeLessThan(-100);
-    expect(at(track(P, r, b, 500))).toBe(3000);
+    expect(at(run(P, b, 417, 600))).toBe(3000);
   });
-  test('毎フレーム最も高い山が入れ替わっても、移るのは 1 秒に 1 回まで', () => {
-    let m: Mark | null = null,
-      n = 0;
-    for (let i = 0; i < 180; i++) {
-      const b = track(hills([1000, i % 2 ? -10 : -12], [3000, i % 2 ? -12 : -10]), r, m, (i * 1000) / 60);
-      if (m && b?.since !== m.since) n++;
-      m = b;
+  test.each([
+    ['離れた', 3000],
+    ['すぐ近くの', 1050],
+  ])('%s 2 つの山が毎フレーム入れ替わっても移らない', (_, f) => {
+    let m: Mark | null = null;
+    for (let i = 0; i < 300; i++) {
+      const [u, v] = i % 2 ? [-10, -11] : [-11, -10];
+      m = track(hills([1000, u], [f, v]), r, m, (i * 1000) / 60);
+      expect(at(m)).toBe(f);
     }
-    expect(n).toBeLessThanOrEqual(3);
+  });
+  test('低い周波数では隣の bin までを同じ山とみなす', () => {
+    const log: Range = { ...r, k0: 1, fwd: (f) => Math.log(f / 10) / Math.log(400), inv: (x) => 10 * 400 ** x },
+      b = track(hills([30, -10]), log, mk(20, -10), 16);
+    expect(at(b)).toBe(30);
+    expect(b?.since).toBe(0);
   });
 });
 
@@ -84,12 +97,6 @@ describe('札の置き場所', () => {
   test('遅れて追う間も印に重ならない', () => {
     expect(keepGap(100, 100, w, false)).toBeGreaterThan(104.5);
     expect(keepGap(400, 480, w, true) + w).toBeLessThan(475.5);
-  });
-  test('低い周波数では隣の bin までを同じ山とみなす', () => {
-    const log: Range = { ...r, k0: 1, fwd: (f) => Math.log(f / 10) / Math.log(400), inv: (x) => 10 * 400 ** x },
-      a: Mark = { f: 20, db: -10, since: 0 };
-    expect(track(hills([30, -10]), log, a, 16)?.since).toBe(0);
-    expect(at(track(hills([30, -10]), log, a, 16))).toBe(30);
   });
   test('左右の境で行き来しない', () => {
     const x = W - w - 14;
