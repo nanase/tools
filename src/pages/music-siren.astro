@@ -1,0 +1,75 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Row from '@components/Row.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/music-siren/style.css';
+import { STEPS } from '../tools/music-siren/how';
+import { DIST, HOLE, RATE, STROKE, VOL } from '../tools/music-siren/params';
+import { SONGS } from '../tools/music-siren/songs';
+import Theory from '../tools/music-siren/Theory.astro';
+---
+<ToolLayout id="music-siren" note="8・9・10・12 個の穴は 1950 年の試作機の値で、ほかの穴の数・回転数・大きさはこのページで決めた値です。">
+  <Fragment slot="desc">回る筒の穴が外側の筒の穴と重なるたびに空気が噴き出して音になります。ふたの開いた筒だけが鳴ります。立体の図で筒を押すとその音が鳴り、断面が切り替わります。音の名前は 440 Hz の音をドとした階名です。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="機械と筒の断面" class="msr-fig" fixed>
+      <Seg slot="aux" id="msr-kind" label="機械" choices={[['music', 'ミュージックサイレン'], ['hand', '手回しサイレン'], ['fog', '霧笛']]} value="music" />
+      <Seg slot="aux" id="msr-slow" label="断面の動き" choices={[['1', '断面はゆっくり'], ['0.3333', 'さらにゆっくり'], ['0', '停止']]} value="1" nosave />
+      <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
+      <div class="msr-pair">
+        <div class="msr-view msr-stage" id="msr-stage">
+          <canvas id="msr-gl" aria-hidden="true"></canvas>
+          <canvas id="msr-over" aria-hidden="true"></canvas>
+          <div class="msr-face" id="msr-face" tabindex="0" role="img" aria-label="サイレンの立体図。ドラッグか矢印キーで向きを変える"></div>
+          <p class="msr-busy" id="msr-busy">準備中…</p>
+          <p class="msr-busy" id="msr-msg" role="status" hidden></p>
+          <p class="msr-key" id="msr-key"></p>
+        </div>
+        <div class="msr-view msr-slice" id="msr-slice">
+          <canvas id="msr-cgl" aria-hidden="true"></canvas>
+          <canvas id="msr-cover" aria-hidden="true"></canvas>
+          <div class="msr-face" id="msr-cface" tabindex="0" role="img" aria-label="筒を輪切りにした立体の図と空気の流れ。ドラッグか矢印キーで向きを変える"></div>
+          <p class="msr-busy" id="msr-cbusy">準備中…</p>
+          <p class="msr-busy" id="msr-cmsg" role="status" hidden></p>
+          <p class="msr-key" id="msr-ckey"></p>
+        </div>
+        <canvas class="msr-wave" id="msr-wave" role="img" aria-label="穴の重なりと音圧の移り変わり"></canvas>
+      </div>
+      <div class="tp msr-tp">
+        <button type="button" class="tp-pp" id="msr-pp" aria-label="再生"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
+        <canvas class="msr-roll" id="msr-roll" tabindex="0" role="application" aria-label="曲の図。上下の矢印で音を選び、スペースキーでその音を鳴らし、左右の矢印で曲の位置を移る"></canvas>
+        <button type="button" class="tg msr-crank" id="msr-crank" hidden>押している間、回す</button>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-in" title="曲と回転">
+      <div class="ptab">
+        <Row k="song" for="song" name="曲" sub="どれも著作権の切れた曲か自作の旋律" class="pick">
+          <div class="c-val selbox"><select id="song" autocomplete="off" aria-describedby="t-song">{SONGS.map((s) => <option value={s.id} title={s.by}>{s.name}</option>)}</select></div>
+        </Row>
+        <div id="msr-fogs" hidden><ChoiceRow k="fog" name="霧笛の方式" sub="どちらも、別に作った圧縮空気を断続させる" choices={[['rotor', '回る筒'], ['piston', 'ダイアフォン']]} value="rotor" /></div>
+        <ChoiceRow k="cut" name="断面に映す筒" sub="曲の間に映す筒" choices={[['pick', '選んだ筒'], ['song', '鳴っている筒']]} value="pick" />
+        <ParamRow d={DIST} />
+        <ParamRow d={RATE} />
+        <div id="msr-strokes" hidden><ParamRow d={STROKE} /></div>
+        <ParamRow d={HOLE} />
+        <ParamRow d={VOL} />
+      </div>
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ" class="msr-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script"><script>import '../tools/music-siren/client';</script></Fragment>
+</ToolLayout>
