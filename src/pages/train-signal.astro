@@ -39,7 +39,7 @@ const SIGNALS = [
   ['減速', 65],
   ['進行', 80],
 ] as const;
-const TAGS = 14;
+const TAGS = 12;
 ---
 <ToolLayout id="train-signal" note="列車の動きを単純にして計算しています。信号や速度は実際の路線と異なります。">
   <Fragment slot="desc">閉そくは線路を区間に区切って 1 つの区間に列車を 1 本だけ入れ、衝突を防ぐしくみです。列車の発車を遅らせると、遅れがほかの列車へどう広がるかがわかります。移動閉そくでは区間を固定せず、先行列車の位置に合わせて間隔を保ちます。</Fragment>
@@ -91,7 +91,7 @@ const TAGS = 14;
           <span><span id="trs-way0"></span> <b class="hw" data-ph="88" id="trs-late0"></b>本</span>
           <span class="trs-two"><span id="trs-way1"></span> <b class="hw" data-ph="88" id="trs-late1"></b>本</span>
           <span>駅間で停止した回数 <b class="hw" data-ph="88" id="trs-halt"></b>回</span>
-          <span class="trs-min">遅れずに走れる最短の発車間隔 <b class="hw" data-ph="888" id="trs-min"></b>秒</span>
+          <span class="trs-min">途中で減速しない最短の発車間隔 <b class="hw" data-ph="888" id="trs-min"></b>秒</span>
           <em id="trs-tight" role="status"></em>
         </p>
 

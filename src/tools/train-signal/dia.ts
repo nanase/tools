@@ -1,7 +1,7 @@
 /** ダイヤの図。横が時刻、縦が線路の位置。列車の真ん中の位置を線にする */
 import { cssVars } from '@lib/ui/theme';
 import { LENGTH, STATIONS, STOPS, TRAIN } from './line';
-import { type Model, SPAN_T, T0, T1 } from './model';
+import { HALT, type Model, SPAN_T, T0, T1 } from './model';
 import { LATE, type Path, placeOf, REC } from './sim';
 
 export interface Colors {
@@ -111,7 +111,7 @@ export function lines(m: Model, b: Box, c: Colors, dpr: number): HTMLCanvasEleme
       g.lineCap = 'round';
       for (const [a, z, p] of tr.halts) {
         const y = mid(run.paths[k], p);
-        if (z - a < 2 || !inside(y)) continue;
+        if (z - a < HALT || !inside(y)) continue;
         g.beginPath();
         g.moveTo(X(a), Y(y));
         g.lineTo(X(z), Y(y));

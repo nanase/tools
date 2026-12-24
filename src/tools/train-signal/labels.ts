@@ -37,6 +37,14 @@ export class Labels {
     this.tags = $$('.trs-tag', fig).map((el) => ({ el, key: '', w: 0, h: 0 }));
   }
 
+  /** 列車が混んで札が足りないときに足す */
+  private add(): Tag {
+    const [{ el }] = this.tags,
+      tag = { el: el.cloneNode(true) as HTMLElement, key: '', w: 0, h: 0 };
+    this.tags[this.tags.length - 1].el.after(tag.el);
+    this.tags.push(tag);
+    return tag;
+  }
   /** p を基準に、高さ below の所へ置いたときの位置 */
   private place(p: { x: number; y: number }, w: number, h: number, below: number, near: readonly Box[]): Box {
     const { width, height } = this.view;
@@ -74,10 +82,12 @@ export class Labels {
     const shown: { tag: Tag; s: State; fresh: boolean }[] = [];
     m.run.tracks.forEach((_, k) => {
       const s = stateAt(m.run, k, m.t),
-        tag = this.tags[shown.length];
-      if (!s || !tag || Math.min(s.head, s.tail) < 0 || Math.max(s.head, s.tail) > LENGTH) return;
+        n = shown.length;
+      if (!s || Math.min(s.head, s.tail) < 0 || Math.max(s.head, s.tail) > LENGTH) return;
       const text = tagText(m, k, s, wait(k));
-      if (text) shown.push({ tag, s, fresh: this.write(tag, text) });
+      if (!text) return;
+      const tag = this.tags[n] ?? this.add();
+      shown.push({ tag, s, fresh: this.write(tag, text) });
     });
     this.tags.forEach((q, i) => {
       q.el.hidden = i >= shown.length;

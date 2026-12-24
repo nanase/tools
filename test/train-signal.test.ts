@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { minHeadway } from '../src/tools/train-signal/headway';
 import { tagText } from '../src/tools/train-signal/labels';
 import { brake, chain, IDLE, kmh, LIMIT, MARGIN, VMAX } from '../src/tools/train-signal/line';
-import { Model, T0, T1 } from '../src/tools/train-signal/model';
+import { HALT, Model, T0, T1 } from '../src/tools/train-signal/model';
 import { makeNet, type SceneId } from '../src/tools/train-signal/net';
 import { SCENES } from '../src/tools/train-signal/scenes';
 import { LATE, type Mode, type Setup, simulate, stateAt } from '../src/tools/train-signal/sim';
@@ -201,6 +201,20 @@ describe('遅れの広がり', () => {
     expect(m.tight).toBe(true);
     expect(m.summary().late[0]).toBeGreaterThan(5);
   });
+  it('注意は、発車を遅らせなくても遅れるときだけ出す', () => {
+    /* 途中で減速しても遅れないなら出さない */
+    expect(model('rush', { headway: 110 }).tight).toBe(false);
+    expect(model('rush').tight).toBe(false);
+    expect(model('turn').tight).toBe(false);
+    /* 停車が長くて途中で詰まる */
+    expect(model('turn', { dwell: 90 }).tight).toBe(true);
+  });
+  it('駅間で停止した回数に、線路の外での停止を入れない', () => {
+    const m = model('rush', { headway: 90 }),
+      all = m.run.tracks.flatMap((tr) => tr.halts.filter(([a, b]) => a < T1 && b > T0 && b - a >= HALT));
+    expect(m.summary().halts).toBe(all.filter(([, , p]) => p >= 0).length);
+    expect(m.summary().halts).toBeLessThan(all.length);
+  });
 });
 
 describe('条件の変更', () => {
@@ -221,6 +235,26 @@ describe('条件の変更', () => {
     m.hold(train, stop, 0);
     expect(m.extra(train, stop)).toBe(0);
     expect(m.holds).toHaveLength(1);
+  });
+  it('発車間隔を広げて移る先が重なったら、発車の遅延を 1 つにまとめる', () => {
+    const m = model('rush', { headway: 90 }),
+      { train, stop } = m.holds[0];
+    m.hold(train + 1, stop, 120);
+    expect(m.holds).toHaveLength(2);
+    m.set({ headway: 300 });
+    expect(m.holds).toHaveLength(1);
+    expect(m.picked).toBe(m.holds[0].train);
+  });
+  it('条件を変えると、印も発車の遅延と同じ列車へ移る', () => {
+    const m = model('rush'),
+      { train, stop } = m.holds[0];
+    expect(m.picked).toBe(-1);
+    m.hold(train + 3, stop, 120);
+    m.set({ headway: 300 });
+    expect(m.picked).not.toBe(train + 3);
+    expect(m.extra(m.picked, stop)).toBe(120);
+    m.clear();
+    expect(m.picked).toBe(-1);
   });
 });
 

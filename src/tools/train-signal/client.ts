@@ -56,7 +56,6 @@ const menu = new PickMenu<SceneId>($('#trs-ex'), (id) => {
   menu.set(id);
   params.set(s.wide ? 'wide' : 'headway', s.headway, { silent: true });
   values = params.values();
-  picked = -1;
   model.pick(id, s.headway, values.sec);
   changed();
 });
@@ -81,6 +80,9 @@ const play = new Toggle($('#trs-play'), {
 });
 play.set(!RM.matches);
 
+/** 注意の文を確かめるまでの間 [ms]。もう一度計算するので、つまみを引いている間は待つ */
+const WARN_AFTER = 200;
+let warn = 0;
 /** 計算し直した結果を、図と集計に出す */
 function changed(): void {
   dirty = true;
@@ -99,15 +101,16 @@ function changed(): void {
   });
   setText('#trs-halt', String(s.halts));
   setText('#trs-min', String(Math.ceil(model.min)));
-  setText('#trs-tight', model.tight ? '発車間隔が短すぎて、発車を遅らせなくても列車が遅れます' : '');
+  clearTimeout(warn);
+  warn = window.setTimeout(() => {
+    setText('#trs-tight', model.tight ? '発車間隔が短すぎて予定どおりに走れません' : '');
+  }, WARN_AFTER);
   blocks.setOff(setup.mode === 'moving', '固定閉そく用');
 }
 
 /* ---------- 列車を選ぶ ---------- */
 const cv = $<HTMLCanvasElement>('#trs-cv'),
   hint = $('#trs-hint');
-/** 最後に発車を遅らせた列車。立体図で印を付ける */
-let picked = -1;
 /** 次に止まる停車駅の番号（停車中ならその駅）。図の外の駅は除く */
 const nextStop = (k: number): number => {
   const s = stateAt(model.run, k, model.t);
@@ -121,10 +124,8 @@ const waitOf = (k: number): number => {
 function press(k: number): void {
   const s = nextStop(k);
   if (s < 0) return;
-  const on = !model.extra(k, s);
-  picked = on ? k : -1;
   hint.hidden = true;
-  model.hold(k, s, on ? values.sec : 0);
+  model.hold(k, s, model.extra(k, s) ? 0 : values.sec);
   changed();
 }
 let down: { x: number; y: number } | null = null;
@@ -143,7 +144,6 @@ cv.addEventListener('pointermove', (e) => {
     cv.style.cursor = view.pick(model.t, e.offsetX, e.offsetY) >= 0 ? 'pointer' : '';
 });
 $('#trs-clear').addEventListener('click', () => {
-  picked = -1;
   model.clear();
   changed();
 });
@@ -228,7 +228,7 @@ frameLoop(
     dirty = false;
     showDia();
     if (!view || !shown) return;
-    view.draw(model.t, picked);
+    view.draw(model.t, model.picked);
     labels?.update(model, controls(), waitOf);
   },
   { maxDt: 0.1 },
