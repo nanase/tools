@@ -56,6 +56,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'image-optimizer': 'io',
   'image-resize': 'rz',
   impact: 'ip',
+  'ir-remote': 'ir',
   jjy: 'jjy',
   'jjy-decoder': 'jd',
   jpeg: 'jpg',

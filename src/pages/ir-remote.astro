@@ -1,0 +1,67 @@
+---
+import Busy from '@components/Busy.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/ir-remote/style.css';
+import { CASES } from '../tools/ir-remote/cases';
+import Remote from '../tools/ir-remote/Remote.astro';
+
+const ZOOMS = [
+  ['all', '全体'],
+  ['bit', '0 と 1'],
+  ['cyc', '細かい点滅'],
+] as const;
+const PACES = [
+  ['slow', '1000 分の 1'],
+  ['mid', '100 分の 1'],
+  ['real', '実際の速さ'],
+] as const;
+const FORMATS = [
+  ['nec', 'NEC'],
+  ['aeha', '家製協'],
+] as const;
+---
+<ToolLayout id="ir-remote" note="点滅の長さは公開された形式に合わせています。機器とボタンの番号は説明用に決めた値です。光の強さは代表的な部品の値から求めた目安です。">
+  <Fragment slot="desc">リモコンはボタンごとに違う番号を目に見えない光の点滅で送ります。リモコンの向きや場所を変えて番号が届くかを試し、届いた光が番号に戻るまでの波形を拡大して確かめられます。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="リモコンからテレビへ届く光" fixed>
+      <div class="ir-fig" id="ir-fig">
+        <div class="ir-room" id="ir-room">
+          <canvas id="ir-gl" role="img" aria-label="リモコンとテレビのある部屋"></canvas>
+          <div class="ir-hit" id="ir-hit" tabindex="0" role="application" aria-label="リモコンの場所と向き。矢印キーの左右で向き、上下で距離を変更"></div>
+          <Busy id="ir-busy" text="読み込み中…" center />
+          <p class="ir-msg" id="ir-msg" role="status" hidden></p>
+        </div>
+        <canvas class="ir-ov" id="ir-ov" role="img" aria-label="届いた光が番号に戻るまでの 4 段の波形"></canvas>
+        <div class="ir-wav" id="ir-wav" tabindex="0" role="application" aria-label="波形の表示範囲。矢印キーの左右で移動、上下で拡大と縮小"></div>
+        <Remote />
+        <div class="ir-top">
+          <PickMenu id="ir-case" label="もしも" items={CASES} value="ok" />
+          <p class="ir-say" id="ir-say" role="status">{CASES[0].say}</p>
+        </div>
+        <LedToggle id="ir-see" label="赤外線を表示" on class="ir-see" />
+        <p class="ir-res" id="ir-res"></p>
+        <div class="ir-zoom">
+          <Seg id="ir-zoom" label="波形の拡大" choices={ZOOMS} value="all" nosave />
+          <span class="ir-wide" id="ir-wide"></span>
+          <LedToggle id="ir-open" label="波形" on />
+        </div>
+      </div>
+      <div class="ir-bar">
+        <span class="ir-lab"><span id="ir-pace-l">点滅の速さ</span><Seg id="ir-pace" labelledby="ir-pace-l" choices={PACES} value="mid" /></span>
+        <span class="ir-lab"><span id="ir-fmt-l">点滅の形式</span><Seg id="ir-fmt" labelledby="ir-fmt-l" choices={FORMATS} value="nec" /></span>
+        <span class="ir-note" id="ir-note">光は実際には一瞬で届きます。並びが見えるように遅く描いています</span>
+      </div>
+    </Panel>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/ir-remote/client';
+    </script>
+  </Fragment>
+</ToolLayout>

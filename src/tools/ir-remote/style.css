@@ -1,0 +1,75 @@
+/* 赤外線リモコン。図は配色の設定に関わらず暗い */
+.ir-fig{--ir-m:wide;--ir-h:392px;position:relative;height:662px;margin:-12px -14px 0;overflow:hidden;background:#0b0e12;color:var(--vf-ink)}
+.ir-fig.ir-shut{--ir-h:552px}
+.ir-room{position:absolute;left:180px;right:0;top:0;height:var(--ir-h)}
+.ir-room canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ir-room .busy-mark{--surface:var(--vf-field);--ink-2:var(--vf-ink-2)}
+.ir-ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ir-hit{position:absolute;inset:0;touch-action:none;cursor:grab;outline-offset:-3px}
+.ir-hit:active,.ir-wav:active{cursor:grabbing}
+.ir-wav{position:absolute;left:196px;right:16px;top:calc(var(--ir-h) + 39px);height:186px;cursor:grab;touch-action:pan-y}
+.ir-shut .ir-wav{height:40px}
+.ir-hit:focus-visible,.ir-wav:focus-visible{outline:2px solid var(--rail-focus)}
+.ir-fig.nogl :is(.ir-room canvas,.ir-hit,.ir-see){visibility:hidden}
+.ir-msg{position:absolute;left:0;right:0;top:44%;padding:0 20px;text-align:center;color:var(--vf-msg-ink)}
+
+/* 部屋の上の操作と文 */
+.ir-top{position:absolute;left:196px;right:150px;top:14px;z-index:4;display:flex;gap:12px;align-items:center;pointer-events:none}
+.ir-top>.pk{pointer-events:auto}
+.ir-say,.ir-res{border-radius:7px;background:rgb(10 13 17/.72)}
+.ir-say{margin:0;padding:4px 11px;color:var(--vf-ink);font-size:13.5px;line-height:1.6;text-wrap:pretty}
+.ir-see{position:absolute;right:14px;top:14px;z-index:3}
+.ir-res{position:absolute;right:16px;top:calc(var(--ir-h) - 34px);z-index:2;margin:0;padding:2px 10px;color:#8fe3a0;font-size:15px;font-weight:600;line-height:1.5;pointer-events:none}
+.ir-res.ir-ng{color:#ff9c8e}
+.ir-res:empty{visibility:hidden}
+
+/* 波形の上の操作 */
+.ir-zoom{position:absolute;left:196px;right:16px;top:calc(var(--ir-h) + 7px);z-index:3;display:flex;align-items:center;gap:12px;pointer-events:none}
+.ir-zoom>:is(.seg,.tg){pointer-events:auto}
+.ir-wide{margin-left:auto;font-size:12.5px;font-weight:600}
+.ir-shut :is(.ir-zoom>.seg,.ir-wide){visibility:hidden}
+
+/* リモコン */
+.ir-rm{position:absolute;left:12px;top:10px;z-index:3;width:156px;padding:12px 13px 14px;border-radius:20px 20px 26px 26px;background:linear-gradient(100deg,#2b2f35,#1b1e23 30%,#16191d 72%,#23272c);box-shadow:0 0 0 1px #3c434a,inset 0 1px 0 #59626a,inset 0 -6px 12px #0008,0 10px 24px #0009}
+.ir-led{display:block;width:26px;height:9px;margin:-12px auto 12px;border-radius:0 0 6px 6px;background:#3a1024;box-shadow:inset 0 1px 2px #000;transition:background .1s,box-shadow .1s}
+.ir-led.ir-on{background:#e3c5ff;box-shadow:0 0 12px 3px #b98cff}
+.ir-keys{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px 7px}
+.ir-keys button{height:42px;padding:0;border:0;border-radius:9px;background:linear-gradient(#dfe2df,#bfc4c1);color:#16191c;font:700 17px/1 var(--mono);box-shadow:0 2px 0 #6e7673,0 3px 5px #0009;cursor:pointer;touch-action:manipulation}
+.ir-keys button:hover{background:linear-gradient(#eef0ee,#cdd2cf)}
+.ir-keys button:focus-visible{outline:2px solid var(--rail-focus);outline-offset:2px}
+.ir-keys .ir-k-pw{grid-column:1/4;width:52px;height:30px;background:linear-gradient(#d8574c,#ad372e);color:#fff;font:600 12px/1 var(--sans);box-shadow:0 2px 0 #641d17,0 3px 5px #0009}
+.ir-keys .ir-k-pw:hover{background:linear-gradient(#e2665b,#bb4238)}
+.ir-keys button:is(.ir-down,:active){transform:translateY(2px);background:linear-gradient(#f7d469,#e6b730);box-shadow:none}
+.ir-keys .ir-k-pw:is(.ir-down,:active){background:linear-gradient(#ff8f7f,#d9584a)}
+.ir-k-vd{grid-column:1}
+.ir-k-vu{grid-column:3}
+.ir-vol{position:absolute;left:50%;bottom:11px;transform:translateX(-50%);color:#c3cace;font-size:12px}
+
+/* 図の下の設定 */
+.ir-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 -14px -14px;padding:11px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+.ir-lab{display:flex;align-items:center;gap:8px}
+.ir-note{margin-left:auto;color:var(--ink-3);font-size:12px}
+.ir-note[hidden]{display:block;visibility:hidden}
+
+@media (--max-760){
+  .ir-fig{--ir-m:small;--ir-h:250px;height:672px}
+  .ir-fig.ir-shut{--ir-h:318px;height:572px}
+  .ir-room{left:0}
+  .ir-hit{touch-action:pan-y}
+  .ir-wav{left:10px;right:10px;top:calc(var(--ir-h) + 171px);height:210px}
+  .ir-top{left:10px;right:10px;top:10px}
+  .ir-say{padding:3px 9px;font-size:12.5px}
+  .ir-see{right:10px;top:calc(var(--ir-h) - 42px)}
+  .ir-res{left:112px;right:auto;top:15px;font-size:13px}
+  .ir-told .ir-say{visibility:hidden}
+  .ir-zoom{left:8px;right:8px;top:calc(var(--ir-h) + 137px)}
+  .ir-wide{display:none}
+  .ir-zoom>.tg{margin-left:auto}
+  .ir-rm{left:8px;right:8px;top:calc(var(--ir-h) + 8px);width:auto;padding:0 10px 12px;border-radius:16px}
+  .ir-led{margin:0 auto 8px}
+  .ir-keys{grid-template-columns:repeat(6,1fr);gap:7px 6px}
+  .ir-keys button{grid-column:auto;width:auto;height:42px}
+  .ir-keys :is(.ir-k-vd,.ir-k-vu)::before{content:'音量';margin-right:2px;font:600 10px/1 var(--sans)}
+  .ir-vol{display:none}
+  .ir-bar{gap:9px 12px}
+}

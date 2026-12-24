@@ -56,6 +56,7 @@ import * as iir from '@lib/cards/arts/iir';
 import * as imp from '@lib/cards/arts/imp';
 import * as io from '@lib/cards/arts/io';
 import * as ip from '@lib/cards/arts/ip';
+import * as ir from '@lib/cards/arts/ir';
 import * as jjy from '@lib/cards/arts/jjy';
 import * as jjyd from '@lib/cards/arts/jjyd';
 import * as jp from '@lib/cards/arts/jp';
@@ -267,6 +268,7 @@ const ARTS = {
   fr,
   ame,
   tv,
+  ir,
   snw,
   cw,
   ov,
