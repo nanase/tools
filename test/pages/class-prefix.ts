@@ -34,6 +34,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   engine: 'en',
   'expression-parsing': 'ep',
   fft: 'ff',
+  'film-development': 'fi',
   fir: 'fir',
   floppy: 'fd',
   'fluorescent-lamp': 'fl',

@@ -804,7 +804,7 @@ const LIST = [
     t: 'ホワイトバランス',
     d: '光の色に合わせて写真の白を白に戻します',
     ic: 'wb',
-    r: ['demosaic', 'fluorescent-lamp', 'prism-lens', 'color-space'],
+    r: ['demosaic', 'fluorescent-lamp', 'prism-lens', 'film-development'],
     k: 'white balance ホワイトバランス wb awb オートホワイトバランス auto white balance 色温度 color temperature ケルビン kelvin ミレッド mired 色かぶり 色かぶり補正 tint グリーン マゼンタ 色の転び 色転び グレーワールド gray world grey world ホワイトパッチ white patch レティネックス retinex スポイト カスタムホワイトバランス マニュアルホワイトバランス プリセット 太陽光 日陰 曇天 電球 白熱電球 蛍光灯 led ろうそく 混合光 ミックス光 mixed lighting 黒体放射 black body プランク planck 昼光 daylight d65 cie 分光 スペクトル spectrum 分光反射率 reflectance 分光感度 spectral sensitivity raw ゲイン gain 色順応 chromatic adaptation von kries フォン・クリース 相関色温度 cct mccamy カメラ camera 写真 photo',
   },
   {
@@ -1007,7 +1007,7 @@ const LIST = [
     t: '元素の周期表',
     d: '温度と圧力で元素の状態がどう変わるかを見比べます',
     ic: 'pt',
-    r: ['catalytic-warmer', 'maxwell-demon', 'wire-heating', 'nuclide-chart'],
+    r: ['catalytic-warmer', 'maxwell-demon', 'film-development', 'nuclide-chart'],
     k: '周期表 元素周期表 periodic table element elements 元素 化学 chemistry 原子番号 元素記号 原子量 周期律 族 周期 ブロック 電子配置 電子殻 状態 固体 液体 気体 超流動 超臨界流体 状態図 相図 phase diagram 三重点 臨界点 融点 沸点 昇華 蒸気圧 温度 圧力 第一イオン化エネルギー イオン化エネルギー ionization energy 電子親和力 electron affinity 電気陰性度 electronegativity 原子半径 atomic radius 共有結合半径 融解熱 蒸発熱 比熱 熱伝導率 密度 density 電気抵抗率 結晶構造 crystal structure 磁性 同位体 isotope 半減期 half-life 崩壊 壊変 decay 放射性 安定同位体 地殻 存在量 発見年 長周期型 短周期型 long form 32 列 拡張周期表 extended periodic table 第 8 周期 未発見 left-step janet ピラミッド型 thomsen bohr スパイラル周期表 benfey 地のらせん vis tellurique chancourtois メンデレーエフ mendeleev シミュレータ simulator 水素 ヘリウム リチウム ベリリウム ホウ素 炭素 窒素 酸素 フッ素 ネオン ナトリウム マグネシウム アルミニウム ケイ素 リン 硫黄 塩素 アルゴン カリウム カルシウム スカンジウム チタン バナジウム クロム マンガン 鉄 コバルト ニッケル 銅 亜鉛 ガリウム ゲルマニウム ヒ素 セレン 臭素 クリプトン ルビジウム ストロンチウム イットリウム ジルコニウム ニオブ モリブデン テクネチウム ルテニウム ロジウム パラジウム 銀 カドミウム インジウム スズ アンチモン テルル ヨウ素 キセノン セシウム バリウム ランタン セリウム プラセオジム ネオジム プロメチウム サマリウム ユウロピウム ガドリニウム テルビウム ジスプロシウム ホルミウム エルビウム ツリウム イッテルビウム ルテチウム ハフニウム タンタル タングステン レニウム オスミウム イリジウム 白金 金 水銀 タリウム 鉛 ビスマス ポロニウム アスタチン ラドン フランシウム ラジウム アクチニウム トリウム プロトアクチニウム ウラン ネプツニウム プルトニウム アメリシウム キュリウム バークリウム カリホルニウム アインスタイニウム フェルミウム メンデレビウム ノーベリウム ローレンシウム ラザホージウム ドブニウム シーボーギウム ボーリウム ハッシウム マイトネリウム ダームスタチウム レントゲニウム コペルニシウム ニホニウム フレロビウム モスコビウム リバモリウム テネシン オガネソン hydrogen helium lithium beryllium boron carbon nitrogen oxygen fluorine neon sodium magnesium aluminium silicon phosphorus sulfur chlorine argon potassium calcium scandium titanium vanadium chromium manganese iron cobalt nickel copper zinc gallium germanium arsenic selenium bromine krypton rubidium strontium yttrium zirconium niobium molybdenum technetium ruthenium rhodium palladium silver cadmium indium tin antimony tellurium iodine xenon caesium barium lanthanum cerium praseodymium neodymium promethium samarium europium gadolinium terbium dysprosium holmium erbium thulium ytterbium lutetium hafnium tantalum tungsten rhenium osmium iridium platinum gold mercury thallium lead bismuth polonium astatine radon francium radium actinium thorium protactinium uranium neptunium plutonium americium curium berkelium californium einsteinium fermium mendelevium nobelium lawrencium rutherfordium dubnium seaborgium bohrium hassium meitnerium darmstadtium roentgenium copernicium nihonium flerovium moscovium livermorium tennessine oganesson',
   },
   {
@@ -1018,6 +1018,15 @@ const LIST = [
     ic: 'cw',
     r: ['periodic-table', 'maxwell-demon', 'wire-heating', 'engine'],
     k: '白金触媒カイロ 白金 プラチナ platinum 触媒 catalyst catalysis catalytic カイロ 懐炉 hand warmer pocket warmer ベンジン benzine naphtha ナフサ ヘプタン heptane ハンドウォーマー 触媒燃焼 catalytic combustion 無炎燃焼 酸化 oxidation 燃焼 combustion 燃焼熱 発熱 放熱 熱収支 heat balance 着火 ignition 消火 extinction 立ち消え ヒステリシス hysteresis 活性化エネルギー activation energy アレニウス arrhenius 反応速度 酸素 oxygen 密閉 酸欠 使い捨てカイロ 鉄 さび 錆 rust 化学 chemistry 化学反応 シミュレータ simulator',
+  },
+  {
+    id: 'film-development',
+    c: '化学',
+    t: 'フィルムの現像',
+    d: '光が当たった粒が銀に変わり写真になるまでを拡大して確かめます',
+    ic: 'fi',
+    r: ['periodic-table', 'white-balance', 'lens', 'catalytic-warmer'],
+    k: '写真 フィルム 銀塩 銀塩写真 白黒 モノクロ film photography black and white 35mm 現像 development 現像液 developer 停止 stop bath 定着 fixing 定着液 fixer ハイポ チオ硫酸ナトリウム thiosulfate 水洗 暗室 darkroom 露出 exposure ev iso 感度 ハロゲン化銀 臭化銀 silver halide silver bromide agbr 銀 silver 結晶 crystal 粒 粒子 粒状性 grain 潜像 latent image ネガ negative ポジ プリント print 印画紙 引き伸ばし 特性曲線 h&d hurter driffield 濃度 density ガンマ gamma コントラスト contrast 増感 push 減感 pull 光かぶり light leak 温度 時間 還元 化学反応 拡大 顕微鏡 シミュレータ simulator webgl',
   },
   {
     id: 'transmission',
