@@ -37,13 +37,13 @@ export interface Lay {
 }
 export const PITCH = 16;
 export const CHIP = { w: 150, h: 121 },
-  DISP = { w: 150, h: 34 };
+  DISP = { w: 150, h: 40 };
 export const WIDE: Lay = {
   tall: false,
   w: 160,
   d: 92,
   disp: { x: -4, z: -84 },
-  chip: { x: -4, z: -40 },
+  chip: { x: -4, z: -37.5 },
   pad: {
     x: -148,
     z: -82,
@@ -61,12 +61,12 @@ export const WIDE: Lay = {
 export const TALL: Lay = {
   tall: true,
   w: 84,
-  d: 153,
-  disp: { x: -75, z: -146 },
-  chip: { x: -75, z: -106 },
+  d: 155,
+  disp: { x: -75, z: -148 },
+  chip: { x: -75, z: -101 },
   pad: {
     x: -77,
-    z: 22,
+    z: 25,
     px: 30.8,
     pz: 30,
     rows: [

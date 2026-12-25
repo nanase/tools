@@ -64,7 +64,10 @@ function press(key: Key): void {
   setText('#cal-out', spoken());
   wake();
 }
-const spoken = (): string => `${desk.error ? 'エラー ' : ''}${desk.text.replace(/\.$/, '').replace('-', 'マイナス ')}`;
+const spoken = (): string => {
+  const { op } = desk.regs;
+  return `${desk.error ? 'エラー ' : ''}${desk.text.replace(/\.$/, '').replace('-', 'マイナス ')}${op ? ` ${SAY[op]}` : ''}`;
+};
 /** 人が押したキー。例を打っている途中なら、残りをやめる */
 function tap(key: Key): void {
   queue = [];
@@ -199,7 +202,7 @@ const loop = frameLoop(
 /** 実際の速さのときの姿 */
 function still(wait: boolean): View {
   const regs: Snap = wait && last ? last.prev : copySnap(desk.regs);
-  return { beat: null, u: 0, regs, shown: regs.A, error: desk.error, held };
+  return { beat: null, u: 0, regs, shown: regs.A, op: regs.op, error: desk.error && !wait, held };
 }
 function wake(): void {
   dirty = true;

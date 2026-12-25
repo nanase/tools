@@ -9,6 +9,8 @@
 - 出典: [US Patent 3,934,233 “Read-only-memory for electronic calculator”](https://patents.google.com/patent/US3934233A/en)（Texas Instruments、1973 年出願、1976 年登録）
 - 権利: 特許は期間が終わっている
 
+表示の左下の演算の記号とエラーの「E」は、このページで足したものです。特許の IC が出すのは、8 けたの数字と小数点、符号などを示すもう 1 けたです。エラーは表示全体の点滅で示します。
+
 各行の働きは、次の解説も参考にしました。
 
 - 出典: [Ken Shirriff “Simulating a TI calculator with crazy 11-bit opcodes”](http://files.righto.com/calculator/TI_calculator_simulator.html)

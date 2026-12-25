@@ -20,7 +20,7 @@ export function tally(evs: readonly Ev[]): { add: number; sub: number } {
 }
 /** 実際の速さで押した後の 1 行 */
 export function pressLine(p: Press | null, error: 'over' | 'zero' | null): string {
-  if (error) return `${error === 'zero' ? '0 では割れません' : '8 けたを超えました'}。C で戻ります`;
+  if (error) return `${error === 'zero' ? '0 では割れません' : '8 けたを超えました'}。C を押すと戻ります`;
   if (!p) return 'キーを押すと計算できます';
   /* いっぱいで入らなかった数字。符号だけの所へ押した 0 も入らないが、断らない */
   if (isDigit(p.key) && !p.evs.length) return p.prev.A.m[1] || p.prev.A.e ? '入るのは 8 けたまで' : '';

@@ -2,7 +2,7 @@
 
 import type { Take } from './desk';
 import { isDigit, WIRE } from './keys';
-import type { DigitStep, Ev, Key, Num, Snap } from './machine';
+import type { DigitStep, Ev, Key, Num, Op, Snap } from './machine';
 import { STEP_S } from './time';
 
 export type Beat = {
@@ -17,7 +17,7 @@ export type Beat = {
   | { kind: 'scan'; d: number }
   | { kind: 'code' }
   | { kind: 'ev'; ev: Ev; prev: Snap; step: DigitStep | null; at: number }
-  | { kind: 'light'; after: Num; error: boolean }
+  | { kind: 'light'; after: Num; op: Op | null; error: boolean }
 );
 /** 動きのうち、加算器を 1 けたが通るもの */
 export type AddBeat = Beat & { kind: 'ev'; step: DigitStep };
@@ -31,6 +31,8 @@ export interface View {
   regs: Snap;
   /** 表示している数。計算の間は前の数のまま */
   shown: Num;
+  /** 表示している演算の記号。数と一緒に変わる */
+  op: Op | null;
   error: boolean;
   /** 沈んでいるキー */
   held: Key | null;
@@ -39,7 +41,7 @@ const copy = (n: Num): Num => ({ m: [...n.m], e: n.e });
 export const copySnap = (s: Snap): Snap => ({ ...s, A: copy(s.A), B: copy(s.B), C: copy(s.C) });
 
 /** 1 つのキーの動き。rate は長さの倍率 */
-function beatsOf(key: Key, evs: readonly Ev[], start: Snap, after: Num, error: boolean, rate: number): Beat[] {
+function beatsOf(key: Key, evs: readonly Ev[], start: Snap, end: Snap, error: boolean, rate: number): Beat[] {
   const { d } = WIRE[key],
     o: Beat[] = [
       { kind: 'scan', key, d, dur: 0.16 + 0.055 * d, slow: 0.055 / STEP_S },
@@ -64,7 +66,7 @@ function beatsOf(key: Key, evs: readonly Ev[], start: Snap, after: Num, error: b
     }
     prev = ev.s;
   }
-  o.push({ kind: 'light', key, after, error, dur: 0.8, slow: 0.64 / 9 / STEP_S });
+  o.push({ kind: 'light', key, after: copy(end.A), op: end.op, error, dur: 0.8, slow: 0.64 / 9 / STEP_S });
   return rate === 1 ? o : o.map((b) => ({ ...b, dur: b.dur * rate, slow: b.slow * rate, brief: true }));
 }
 /** 0 と 0 を足して 0 のままのけた */
@@ -76,18 +78,20 @@ export class Flow {
   private t = 0;
   private regs: Snap;
   private shown: Num;
+  private op: Op | null;
   private error = false;
 
   constructor(take: Take) {
     const m = take.from.clone();
     this.regs = m.snap();
     this.shown = copy(this.regs.A);
+    this.op = this.regs.op;
     for (const [n, key] of take.keys.entries()) {
       const start = m.snap(),
         evs = m.press(key),
         /* 最初のキーと計算をゆっくり見せ、残りの数字は速く入れる */
         rate = n === 0 || evs.some((e) => e.d) || key === '=' ? 1 : isDigit(key) || key === '.' ? 0.22 : 0.45;
-      this.beats.push(...beatsOf(key, evs, start, copy(m.snap().A), m.error, rate));
+      this.beats.push(...beatsOf(key, evs, start, m.snap(), m.error, rate));
     }
   }
   get beat(): Beat | null {
@@ -104,6 +108,7 @@ export class Flow {
       u: beat ? Math.min(1, this.t / beat.dur) : 0,
       regs: this.regs,
       shown: this.shown,
+      op: this.op,
       error: this.error,
       held,
     };
@@ -125,6 +130,7 @@ export class Flow {
       } else this.regs = copySnap(b.ev.s);
     } else if (b.kind === 'light') {
       this.shown = copy(b.after);
+      this.op = b.op;
       this.error = b.error;
     }
     this.i++;

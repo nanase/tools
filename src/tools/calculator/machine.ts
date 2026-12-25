@@ -23,6 +23,7 @@ export type Key =
   | 'E'
   | 'C';
 type Oper = '+' | '-' | '*' | '/' | '=';
+export type Op = Exclude<Oper, '='>;
 const isOper = (k: Key): k is Oper => '+-*/='.includes(k);
 /** 数のけた数。先頭の 1 けたは桁あふれ用 */
 export const N = 9;
@@ -60,6 +61,8 @@ export interface Snap {
   sb: boolean;
   /** B が数ではなく、小数点の位置の印（2）を持っているか */
   mark: boolean;
+  /** 右の数を待っている演算 */
+  op: Op | null;
 }
 export type Why =
   | 'clear'
@@ -168,7 +171,16 @@ export class Machine {
     return Object.assign(new Machine(), structuredClone({ ...this, log: [] }));
   }
   snap(): Snap {
-    return { A: cp(this.A), B: cp(this.B), C: cp(this.C), sa: this.sa, sb: this.sb, mark: this.mark };
+    return { A: cp(this.A), B: cp(this.B), C: cp(this.C), sa: this.sa, sb: this.sb, mark: this.mark, op: this.waiting };
+  }
+  /**
+   * 右の数を待っている演算。「=」の後も、IC は「=」のくり返しのために演算を覚えているが、待ってはいない。
+   * エラーで止まると、C のほかのキーを受けないので無い
+   */
+  private get waiting(): Op | null {
+    const { any, mul, neg } = this.op;
+    if (!any || this.eq || this.error) return null;
+    return mul ? (neg ? '/' : '*') : neg ? '-' : '+';
   }
   private ev(t: Ev['t'], why: Why, r: Reg, more: Partial<Ev> = {}): void {
     this.log.push({ t, why, r, ...more, s: this.snap() });

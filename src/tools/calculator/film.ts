@@ -5,7 +5,7 @@
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { type Beat, isAdd, type View } from './flow';
 import { FACE, isDigit, WIRE } from './keys';
-import { cells, type Key, N, type Num, type Reg } from './machine';
+import { cells, type Key, N, type Num, type Op, type Reg } from './machine';
 import { type M4, move, mul, persp, project, type V3, view } from './matrix';
 import {
   adderBoxes,
@@ -307,7 +307,7 @@ export class Film {
       at = sweep ? s.u * 1.25 * N : N;
     for (const [i, c] of cs.entries()) {
       const x = colX(l, i),
-        z = l.disp.z + 6,
+        z = l.disp.z + 3.6,
         lit = at >= i ? base : 0,
         on = lit ? (LIT[c.ch] ?? '') : '';
       this.on([x - 5.5, DISP_Y, z], (q) => {
@@ -326,13 +326,13 @@ export class Film {
         q.arc(12.6, 18.8, 1.1, 0, 7);
         fill(c.dot && lit > 0);
       });
-      if (on) this.halo([x, DISP_Y, z + 10], 15, RED, 0.38 * lit);
+      if (on) this.halo([x, DISP_Y, z + 9.9], 15, RED, 0.38 * lit);
       if (sweep && at >= i && at < i + 1.1) {
         /* レジスタ A のけたから真上の表示へ */
         this.line(
           [
             [x, DIE_Y, l.chip.z + ROW.A + 6],
-            [x, DISP_Y, l.disp.z + DISP.h - 5],
+            [x, DISP_Y, l.disp.z + 25.5],
           ],
           COL.A,
           2.4,
@@ -341,9 +341,36 @@ export class Film {
       }
     }
     g.globalAlpha = 1;
-    this.text([l.disp.x + DISP.w - 2, DISP_Y, l.disp.z + 30.4], '7 セグメント表示', l.tall ? 5 : 4.4, '#c9a59d', {
+    /* エラーの印は点滅させない。数が暗いときも、止まった理由が残る */
+    if (s.error) this.sign('E', 1);
+    else {
+      const op = sweep ? sweep.op : s.op;
+      if (op) this.sign(op, base);
+    }
+    this.text([l.disp.x + DISP.w - 2, DISP_Y, l.disp.z + 36.2], '7 セグメント表示', l.tall ? 5 : 4.4, '#c9a59d', {
       align: 'right',
     });
+  }
+  /** 数字の下の段の左端に出す記号。演算か、エラーの E */
+  private sign(k: Op | 'E', a: number): void {
+    const { x, z } = this.lay.disp,
+      at: V3 = [x + 9, DISP_Y, z + 31.6];
+    this.on(at, (g) => {
+      g.globalAlpha = a;
+      g.strokeStyle = RED;
+      g.lineWidth = 2;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.stroke(new Path2D(SIGN[k]));
+      if (k === 'E') return;
+      /* 線で囲み、負の数の「−」と見分けられるようにする */
+      g.globalAlpha = a * 0.5;
+      g.lineWidth = 0.7;
+      g.beginPath();
+      g.roundRect(-7, -6.4, 14, 12.8, 2.5);
+      g.stroke();
+    });
+    this.halo(at, 13, RED, 0.4 * a);
   }
   private columnMark(i: number, r: Reg): void {
     this.box2([colX(this.lay, i), DIE_Y, this.lay.chip.z + ROW[r] + 14.3], PITCH - 1, 17.2, 1.6, WHITE, 0.7);
@@ -574,6 +601,14 @@ export class Film {
     );
   }
 }
+/** 演算とエラーの記号の線。原点を中心に、上下 5 mm に収める。÷ の点は長さ 0 の線で打つ */
+const SIGN: Readonly<Record<Op | 'E', string>> = {
+  '+': 'M-4.4 0H4.4M0 -4.4V4.4',
+  '-': 'M-4.4 0H4.4',
+  '*': 'M-3.4 -3.4L3.4 3.4M3.4 -3.4L-3.4 3.4',
+  '/': 'M-4.4 0H4.4M0 -4V-4M0 4V4',
+  E: 'M3 -4.6H-3V4.6H3M-3 0H2.2',
+};
 function disc(g: G, r: number, c: string): void {
   g.fillStyle = c;
   g.beginPath();

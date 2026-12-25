@@ -112,6 +112,51 @@ describe('電卓の計算', () => {
   });
 });
 
+describe('演算の記号', () => {
+  /** キーを 1 つ押すごとの記号。無いときは . で表す */
+  const ops = (keys: string): string => {
+    const m = new Machine();
+    return [...keys]
+      .map((k) => {
+        m.press(k as Key);
+        return m.snap().op ?? '.';
+      })
+      .join('');
+  };
+  it.each([
+    ['2+3*4=', '.++**.', '続けた計算では、次の演算に替わる'],
+    ['7+-*/2=', '.+-*//.', '押し直すと、最後の演算になる'],
+    ['2+===', '.+...', '「=」のくり返しの間は出さない'],
+    ['2+3=4', '.++..', '答えの後に打った数字では出さない'],
+    ['6*7=/2=', '.**.//.', '答えに続けて計算できる'],
+    ['8/4E2=', './///.', 'CE では残る'],
+    ['8/4C', './/.', 'C では消える'],
+    ['5*-3=', '.***.', '負の符号を入れても、かけ算のまま'],
+    ['5/0=', './/.', '0 で割ると消える'],
+    ['99999999+1+', '........++.', 'あふれると、次の演算も覚えない'],
+  ])('%s は %s（%s）', (keys, want) => expect(ops(keys)).toBe(want));
+  it('「=」の後に、覚えている演算で続けて計算する', () => expect(shown('2+3=4=')).toBe('7.'));
+  it('ゆっくり再生では、表示の数と同時に変わる', () => {
+    for (const { keys } of [...SAMPLES, { keys: '7+-*/2=' }, { keys: '8/4E2=' }]) {
+      const f = flowOf(keys),
+        m = new Machine();
+      let last = f.view.shown,
+        i = 0;
+      while (f.busy) {
+        const light = f.beat?.kind === 'light';
+        f.tick(f.beat?.dur ?? 0);
+        const { shown: now, op } = f.view;
+        if (light) {
+          m.press(keys[i++] as Key);
+          last = now;
+        }
+        expect(now).toEqual(last);
+        expect(op, `${keys} の ${i} 個目`).toBe(m.snap().op);
+      }
+    }
+  });
+});
+
 describe('実際の速さの電卓', () => {
   it('直前の計算を初めから控え、次の計算で入れ替える', () => {
     expect(desked('25+38=').take?.keys.join('')).toBe('25+38=');
