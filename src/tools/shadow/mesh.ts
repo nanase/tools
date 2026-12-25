@@ -142,7 +142,7 @@ export class Mesh {
     for (let j = 0; j < seg; j++)
       for (let k = 0; k < n; k++) {
         const o = s + j * (n + 1) + k;
-        this.i.push(o, o + n + 1, o + 1, o + 1, o + n + 1, o + n + 2);
+        this.i.push(o, o + 1, o + n + 1, o + 1, o + n + 2, o + n + 1);
       }
     if (cap)
       for (const [p, r, d] of [
@@ -153,7 +153,7 @@ export class Mesh {
         for (let k = 0; k <= n; k++) {
           const t = (k / n) * 2 * Math.PI;
           this.vert(add(p, mul(add(mul(x, Math.cos(t)), mul(z, Math.sin(t))), r)), d, r * Math.cos(t), r * Math.sin(t));
-          if (k) this.i.push(c, c + k, c + k + 1);
+          if (k) this.i.push(c, ...(p === a ? [c + k + 1, c + k] : [c + k, c + k + 1]));
         }
       }
     return this;

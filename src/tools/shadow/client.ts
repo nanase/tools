@@ -24,6 +24,10 @@ let ctl: Ctl | null = null,
   /** 深度の明暗の範囲。場面か条件が変わったら測り直す */
   range: readonly [number, number] | null = null;
 const wake = (): void => loop.start();
+/** 条件と見どころのメニューを操作できるか */
+function lock(on: boolean): void {
+  for (const q of ['.shd-low', '#shd-case']) $(q).inert = on;
+}
 
 const watch = watchGLLoss(
   cv,
@@ -33,6 +37,8 @@ const watch = watchGLLoss(
     stop: () => {
       ctl = null;
       loop.cancel();
+      lock(true);
+      $('#shd-scene').inert = true;
     },
   },
 );
@@ -41,12 +47,12 @@ const watch = watchGLLoss(
 const to = new Choice<Place>($('#shd-fly'), (v) => {
     tour.stop();
     tour.at = v;
-    move();
+    wake();
   }),
   show = new Choice<Show>($('#shd-show'), (v) => {
     tour.stop();
     tour.show = v;
-    move();
+    wake();
   }),
   play = new Toggle($('#shd-play'), {
     onChange(on) {
@@ -55,24 +61,20 @@ const to = new Choice<Place>($('#shd-fly'), (v) => {
       wake();
     },
   });
-function move(): void {
-  if (RM.matches) tour.jump();
-  wake();
-}
 /** ほかの操作をしたので順に見せるのをやめ、ふだんの画面に戻す */
 function halt(): void {
   if (!tour.on) return;
   tour.stop();
   tour.at = 'cam';
   tour.show = '0';
-  move();
+  wake();
 }
 /** 見る向きを変えるので、画面の視点へ戻す */
 function mine(): Ctl | null {
   halt();
   if (tour.at === 'light') {
     tour.at = 'cam';
-    move();
+    wake();
   }
   return ctl;
 }
@@ -137,13 +139,24 @@ const loop = frameLoop(
     const moving = tour.step(dt),
       dpr = sizeUp(ctl),
       e = ctl.eng;
+    /* 動きを減らす設定では、途中を見せずに行き先へ移す */
+    if (RM.matches) tour.jump();
     buttons();
     /* 動き始めと終わりをなめらかにする */
     const s = tour.t ** 3 * (tour.t * (6 * tour.t - 15) + 10),
       f = fly(ctl.cam(), e.light, s, e.size[0] / e.size[1], ctl.scene.reach ?? 45);
     range ??= e.span();
     const more = e.frame(
-      { cam: f.cam, fogEye: f.fogEye, show: tour.fade, grid: grid.on, range, split: split.at, dpr },
+      {
+        cam: f.cam,
+        fogEye: f.fogEye,
+        show: tour.fade,
+        grid: grid.on,
+        range,
+        split: split.at,
+        dpr,
+        back: (1 - Math.max(0, Math.min(1, s * 2 - 0.7))) * (1 - tour.fade[1]),
+      },
       4,
     );
     busy.hidden = true;
@@ -166,6 +179,8 @@ view.closest('.pnl')?.addEventListener(
   { once: true },
 );
 async function open(): Promise<void> {
+  lock(true);
+  $('#shd-scene').inert = true;
   const c = new Ctl(cv, {
     view: wake,
     cond() {
@@ -173,14 +188,17 @@ async function open(): Promise<void> {
       halt();
       wake();
     },
-    loading() {
-      busy.hidden = false;
+    loading(on) {
+      if (watch.lost) return;
+      lock(on);
+      if (on) busy.hidden = false;
     },
   });
   await c.eng.init();
   if (watch.lost) return;
   ctl = c;
   sizeUp(c);
+  $('#shd-scene').inert = false;
   await c.start();
   /* 開いた直後に 1 度だけ順に見せる。触れたらやめる */
   if (!RM.matches && !touched) tour.play();

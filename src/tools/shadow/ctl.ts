@@ -44,12 +44,14 @@ export interface Hooks {
   view: () => void;
   /** 条件か場面が変わった */
   cond: () => void;
-  /** 場面を替え始めた */
-  loading: () => void;
+  /** 場面を読み込んでいるか。読み終えると条件を入れ直すので、その間は条件を変えられない */
+  loading: (on: boolean) => void;
 }
 export class Ctl {
   readonly eng: Engine;
   scene: Scene = SCENES[0];
+  /** 選んだ場面。読み込みが済むと scene と同じになる */
+  private want = '';
   ready = false;
   private caseId: CaseId = 'jag';
   private slope = true;
@@ -87,7 +89,7 @@ export class Ctl {
     this.slopeC = new Choice($('#p-slope'), () => this.changed());
     this.filtC = new Choice($('#p-filt'), () => this.changed());
     this.sceneM = new PickMenu($('#shd-scene'), (id) => {
-      if (id !== this.scene.id) void this.load(id);
+      if (id !== this.want) void this.load(id);
     });
     this.caseM = new PickMenu<CaseId>($('#shd-case'), (id) => {
       this.useCase(id);
@@ -160,8 +162,9 @@ export class Ctl {
   private async load(id: string, kept: Kept = NONE): Promise<void> {
     const s = SCENES.find((x) => x.id === id) ?? SCENES[0],
       n = ++this.seq;
+    this.want = s.id;
     this.ready = false;
-    this.h.loading();
+    this.h.loading(true);
     this.sceneM.set(s.id);
     this.sceneM.btn.textContent = `場面：${s.name}`;
     /* 形を組む間は画面が止まるので、先に待ちの表示を出す */
@@ -186,6 +189,7 @@ export class Ctl {
     this.home();
     this.useCase(this.caseId, kept);
     this.ready = true;
+    this.h.loading(false);
     this.apply();
   }
 

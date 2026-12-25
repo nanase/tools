@@ -60,7 +60,7 @@
 @media (--max-600){
   .shd-top{left:8px;right:8px;top:8px;gap:6px}
   .shd-top .pk-b{padding:0 10px;font-size:12px}
-  #shd-case .pk-l{left:auto;right:0}
+  #shd-case{position:static}
   .shd-note{left:8px;top:54px;font-size:12px}
   .shd-key{right:8px;top:86px;font-size:12px}
   .shd-bl{left:8px;bottom:8px}

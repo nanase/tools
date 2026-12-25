@@ -44,7 +44,7 @@ const REFS: readonly RefItem[] = [
   <math display="block"><mrow><mi>Δ</mi><mo>=</mo><mfrac><mi>p</mi><mn>2</mn></mfrac><mspace width=".17em"/><mi>tan</mi><mspace width=".17em"/><mi>θ</mi></mrow></math>
 </div>
 <p>バイアスがこれより小さいと、面が自分の影に入ってしま模様が現れます<Cite n={[1, 4]} />。傾きに応じたバイアスは <math><mrow><mi>tan</mi><mspace width=".17em"/><mi>θ</mi></mrow></math> に比例した値を足す方法で、光が正面から当たる面のバイアスを大きくせずに済みます<Cite n={4} />。</p>
-<p>バイアスが大きすぎると、遮る物との深度の差がバイアスより小さい所に光が届いた扱いになります。水平な床に薄い板を立てたとき、太陽の高さを <math><mi>h</mi></math> とすると、影は板から <math><mrow><mi>b</mi><mspace width=".17em"/><mi>cos</mi><mspace width=".17em"/><mi>h</mi></mrow></math> だけ離れて始まります。</p>
+<p>バイアスが大きすぎると、遮る物との深度の差がバイアスより小さい所は光が届くと判定されます。水平な床に薄い板を立てたとき、太陽の高さを <math><mi>h</mi></math> とすると、影は板から <math><mrow><mi>b</mi><mspace width=".17em"/><mi>cos</mi><mspace width=".17em"/><mi>h</mi></mrow></math> だけ離れて始まります。</p>
 
 <h3>PCF</h3>
 <p>深度は平均しても正しい影になりません。近い物と遠い物の深度を平均した値は、どちらの面の位置も表さないからです。PCF（percentage-closer filtering）は先に画素ごとに深度を比べ、光が届くと判定された割合 <math><mi>s</mi></math> を明るさに使います<Cite n={2} />。</p>

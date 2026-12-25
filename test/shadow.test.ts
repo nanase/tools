@@ -3,7 +3,7 @@ import { orbit } from '../src/tools/shadow/engine';
 import { fly } from '../src/tools/shadow/fly';
 import { lightView, metres, sunDir } from '../src/tools/shadow/light';
 import { apply, project } from '../src/tools/shadow/mat4';
-import type { V3 } from '../src/tools/shadow/mesh';
+import { cross, dot, Mesh, sub, type V3 } from '../src/tools/shadow/mesh';
 import { BIAS, CASES, caseOpt, KERN, optOf, RES } from '../src/tools/shadow/params';
 import { SCENES } from '../src/tools/shadow/scenes';
 import { type Face, Map1, type P2, penumbra } from '../src/tools/shadow/section';
@@ -112,10 +112,21 @@ describe('光源の位置への移動', () => {
       const L = lightView(s.light);
       for (let t = 0.05; t < 1; t += 0.05)
         expect(apply(fly(c, L, t, 1.8, s.reach ?? 45).cam.m as Float32Array, s.cam.at)[3]).toBeGreaterThan(0);
-      const [a, b] = [0.999, 1].map((t) => fly(c, L, t, 1.8, s.reach ?? 45).cam.m as Float32Array);
-      const [p, q] = [project(a, s.cam.at), project(b, s.cam.at)];
-      expect(Math.hypot(p[0] - q[0], p[1] - q[1])).toBeLessThan(0.03);
     }
+  });
+  it('着く直前から着いた所へ飛ばない（縦長の画面と、高い太陽でも）', () => {
+    for (const s of SCENES)
+      for (const el of [undefined, 10, 80, 85])
+        for (const asp of [0.6, 0.87, 1.8]) {
+          const c = orbit(s.cam.at, s.cam.yaw, s.cam.pitch, s.cam.dist, s.cam.fov);
+          const L = lightView(s.light.kind === 'sun' && el ? { ...s.light, el } : s.light);
+          const [a, b] = [0.999, 1].map((t) => fly(c, L, t, asp, s.reach ?? 45).cam.m as Float32Array);
+          for (const d of PTS) {
+            const w: V3 = [s.light.at[0] + d[0], s.light.at[1] + d[1], s.light.at[2] + d[2]];
+            const [p, q] = [project(a, w), project(b, w)];
+            expect(Math.hypot(p[0] - q[0], p[1] - q[1]), `${s.id} ${el} ${asp}`).toBeLessThan(0.03);
+          }
+        }
   });
 });
 
@@ -155,6 +166,27 @@ describe('順に見せる動き', () => {
     t.show = '2';
     t.jump();
     expect([t.t, t.fade, t.moving]).toEqual([0, [0, 1], false]);
+  });
+});
+
+describe('場面の形', () => {
+  it('面の表の向きが、頂点の法線とそろう', () => {
+    const T: Record<string, Mesh> = {
+      棒: new Mesh().rod([0, 0, 0], [0.3, 1, 0.2], 0.1, 0.06, 10, 3),
+      箱: new Mesh().box([0, 0, 0], [0.5, 0.2, 0.1]),
+      角材: new Mesh().beam([0, 0, 0], [1, 1, 0], 0.1, 0.2),
+      球: new Mesh().ball([0, 0, 0], 1),
+      地面: new Mesh().ground(0, 1, 4, 0.3),
+    };
+    for (const [name, m] of Object.entries(T)) {
+      const at = (k: number, o: number): V3 => [m.v[k * 12 + o], m.v[k * 12 + o + 1], m.v[k * 12 + o + 2]];
+      for (let k = 0; k < m.i.length; k += 3) {
+        const [a, b, c] = [m.i[k], m.i[k + 1], m.i[k + 2]];
+        const f = cross(sub(at(b, 0), at(a, 0)), sub(at(c, 0), at(a, 0)));
+        /* 球の端では面がつぶれて向きがない */
+        if (Math.hypot(...f) > 1e-9) expect(dot(f, at(a, 3)), name).toBeGreaterThan(0);
+      }
+    }
   });
 });
 

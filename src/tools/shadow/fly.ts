@@ -62,20 +62,21 @@ export function fly(c: Cam, L: LightView, t: number, asp: number, reach: number)
   const d0 = len(sub(c.eye, c.at)),
     sun = L.def.kind === 'sun',
     at1 = L.def.at,
-    f1 = sun ? 1.2 : (L.def as { fov: number }).fov,
+    k1 = sun ? 0.01 : L.span / 2,
+    d1 = sun ? L.span / 2 / k1 : len(sub(L.pos, at1)),
+    /* 縦長の画面では、画像の左右が画面の幅に収まる画角にする */
+    f1 = (2 * Math.atan(k1 / Math.min(1, asp))) / RAD,
     h0 = 2 * d0 * Math.tan((c.fov * RAD) / 2),
-    d1 = sun ? L.span / 2 / Math.tan((f1 * RAD) / 2) : len(sub(L.pos, at1)),
     h1 = 2 * d1 * Math.tan((f1 * RAD) / 2);
   const fog = (b: V3): V3 => add(c.at, mul(b, d0));
   if (t >= 0.9995) {
-    /* 横長の画面では左右に余白が出る */
+    /* 横長の画面では左右に余白が出る。太陽では、記録する深度の範囲より手前と奥の地面も切れないように、奥行きの範囲を広げる */
     const k = Math.max(1, asp),
-      s = new Float32Array([1 / k, 0, 0, 0, 0, asp < 1 ? asp : 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+      s = new Float32Array([1 / k, 0, 0, 0, 0, asp < 1 ? asp : 1, 0, 0, 0, 0, sun ? 0.12 : 1, 0, 0, 0, 0, 1]);
     return { cam: { eye: L.pos, at: at1, fov: f1, m: mulM(s, L.m) }, fogEye: fog(L.dir) };
   }
-  const up = sun || Math.abs(L.dir[1]) < 0.98 ? ([0, 1, 0] as V3) : ([0, 0, -1] as V3),
-    v0 = look(c.eye, c.at, c.up),
-    v1 = look(add(at1, L.dir), at1, up),
+  const v0 = look(c.eye, c.at, c.up),
+    v1 = look(add(at1, L.dir), at1, L.up),
     r = mat(slerp(quat(v0), quat(v1), t)),
     h = Math.exp(Math.log(h0) + (Math.log(h1) - Math.log(h0)) * t),
     fov = Math.exp(Math.log(c.fov) + (Math.log(f1) - Math.log(c.fov)) * t),

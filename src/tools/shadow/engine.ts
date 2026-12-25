@@ -56,6 +56,8 @@ export interface Draw {
   split: number;
   /** CSS の 1 画素あたりの画素数 */
   dpr: number;
+  /** 影を落とさない背景の濃さ（0〜1）。光源の位置では、シャドウマップに写らない物を消す */
+  back: number;
 }
 type U = Record<string, WebGLUniformLocation | null>;
 interface Prog {
@@ -367,7 +369,9 @@ export class Engine {
     gl.bindFramebuffer(gl.FRAMEBUFFER, (this.ms as NonNullable<typeof this.ms>).fb);
     gl.viewport(0, 0, this.w, this.h);
     gl.enable(gl.DEPTH_TEST);
-    gl.clearColor(k.fog[0], k.fog[1], k.fog[2], 1);
+    /* 「深度」では、空も記録のない所と同じ暗さにする */
+    const [r, g, b] = k.fog.map((v) => v + (0.02 - v) * d.show[1]);
+    gl.clearColor(r, g, b, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(p);
     this.lightU(u, L, n);
@@ -398,7 +402,13 @@ export class Engine {
     this.bind(1, (this.ao as Target).tex, u.uAO);
     this.bind(2, this.texArr, u.uTex, gl.TEXTURE_2D_ARRAY);
     gl.bindVertexArray(this.vao);
-    gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0);
+    gl.drawElements(gl.TRIANGLES, this.cast, gl.UNSIGNED_INT, 0);
+    if (d.back > 0 && this.count > this.cast) {
+      gl.enable(gl.SAMPLE_COVERAGE);
+      gl.sampleCoverage(d.back, false);
+      gl.drawElements(gl.TRIANGLES, this.count - this.cast, gl.UNSIGNED_INT, this.cast * 4);
+      gl.disable(gl.SAMPLE_COVERAGE);
+    }
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, (this.ms as NonNullable<typeof this.ms>).fb);
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.one.fb);
     gl.blitFramebuffer(0, 0, this.w, this.h, 0, 0, this.w, this.h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
@@ -437,7 +447,7 @@ export class Engine {
   frame(d: Draw, per: number): boolean {
     const vm = this.viewM(d.cam, this.w / this.h),
       o = this.opt,
-      at = JSON.stringify([Array.from(vm), this.def, this.look, d.show, d.range, o.size]),
+      at = JSON.stringify([Array.from(vm), this.def, this.look, d.show, d.range, d.back, o.size]),
       ka = `${at}${JSON.stringify([o, d.grid])}`;
     if (this.keyA !== ka) this.accA.n = 0;
     if (this.keyB !== at) this.accB.n = 0;

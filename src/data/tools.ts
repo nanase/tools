@@ -859,7 +859,7 @@ const LIST = [
     t: 'レイトレーシング',
     d: '光線の反射と屈折をたどって絵を収束させます',
     ic: 'rt',
-    r: ['shading', 'antialias', 'normal-map', 'shadow'],
+    r: ['shading', 'antialias', 'shadow', 'lens'],
     k: 'ray tracing raytracing レイトレーシング レイトレ パストレーシング path tracing cg コンピュータグラフィックス レンダリング rendering モンテカルロ monte carlo 光線 反射 屈折 グローバルイルミネーション global illumination 間接光 コースティクス caustics コーネルボックス cornell box brdf ggx nee 次イベント推定 next event estimation mis 重点的サンプリング importance sampling ウィッテッド whitted ロシアンルーレット russian roulette 被写界深度 色温度 rmse spp サンプル数 ノイズ 収束',
   },
 
@@ -869,7 +869,7 @@ const LIST = [
     t: 'シェーディング',
     d: '同じ光と材質で反射モデルを並べて見比べます',
     ic: 'sh',
-    r: ['raytracing', 'normal-map', 'texture-filter', 'shadow'],
+    r: ['raytracing', 'normal-map', 'shadow', 'white-balance'],
     k: 'shading シェーディング brdf 反射モデル lambert ランバート phong フォン blinn ブリン cook-torrance クック トランス ggx trowbridge-reitz マイクロファセット microfacet pbr 物理ベース physically based レンダリング rendering ローブ lobe ハイライト specular 鏡面 拡散 diffuse フレネル fresnel schlick smith 遮蔽 粗さ roughness 金属 metal メタリック metallic ファーネステスト ホワイトファーネステスト white furnace test 多重散乱 kulla conty グーロー gouraud フラット flat 補間 cg コンピュータグラフィックス',
   },
   {
@@ -878,7 +878,7 @@ const LIST = [
     t: 'シャドウマップ',
     d: '光源から見た深度で 3D の影を描きます',
     ic: 'shd',
-    r: ['raytracing', 'antialias', 'normal-map', 'texture-filter'],
+    r: ['raytracing', 'shading', 'normal-map', 'solar-eclipse'],
     k: 'shadow map shadow mapping シャドウマップ シャドウマッピング 影 シャドウ shadow 光源 light 太陽 平行光源 directional light 点光源 スポットライト spot light 深度 depth デプス 深度バッファ depth buffer z バッファ デプスマップ depth map 奥行き 解像度 エイリアシング aliasing ジャギー ギザギザ シャドウアクネ shadow acne しま模様 バイアス bias depth bias slope scale bias ピーターパン現象 peter panning pcf percentage closer filtering pcss percentage closer soft shadows ソフトシャドウ soft shadow 半影 penumbra 本影 umbra 木漏れ日 フィルタ ポアソンディスク vogel cg コンピュータグラフィックス ゲーム gpu webgl レンダリング rendering',
   },
   {
