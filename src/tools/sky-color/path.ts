@@ -2,12 +2,10 @@
 import { column, type Opt, phaseR, straight } from './air';
 import { direct } from './scatter';
 import { lum, N, type Spec, toRgb } from './spectrum';
-import { graze, RAD, type Shot, SPACE, sky } from './view';
+import { graze, isDark, RAD, type Shot, SPACE, sky } from './view';
 
 /** 図に描く空気の上端 [km]。これより上の空気は 0.1 % に満たない */
 export const TOP = 60;
-/** 太陽がこの高さより低ければ、足もとには光が直接届かない [°] */
-export const DARK = -0.4;
 /** 沈んだ太陽の光のうち、図に描く 2 本が目の真上を通る高さ [km]。低いほうは分子、高いほうはオゾンが多い */
 export const OVER = { low: 12, high: 38 } as const;
 
@@ -24,7 +22,7 @@ export interface Pt {
 export interface Path {
   /** 遠いほうから近いほうへ並ぶ点 */
   pts: Pt[];
-  /** 通る空気の量（目の真上にある海面からの空気を 1 とする）。光が届かないときは null */
+  /** 通る空気の量（海面から真上を見たときの空気を 1 とする）。光が届かないときと空気がないときは null */
   mass: number | null;
 }
 
@@ -66,7 +64,7 @@ export function path(s: Shot, sun = s.sun, over: number = OVER.low, n = 90): Pat
     return { pts, mass: g ? (direct(o, g.h, g.mu)?.col[0] ?? null) : null };
   }
   const e = sun * RAD,
-    h = sun < DARK ? (R + over) / Math.cos(e) - R : Math.min(s.h, OVER.low),
+    h = isDark(s, sun) ? (R + Math.max(over, s.h)) / Math.cos(e) - R : s.h,
     r = R + h,
     mu = Math.sin(e),
     b = r * mu,
@@ -79,5 +77,5 @@ export function path(s: Shot, sun = s.sun, over: number = OVER.low, n = 90): Pat
       add(point(o, d * Math.cos(e), r + d * mu, d + b));
     }
   }
-  return { pts, mass: direct(o, s.h, mu)?.col[0] ?? null };
+  return { pts, mass: s.air.air > 0 ? (direct(o, s.h, mu)?.col[0] ?? null) : null };
 }

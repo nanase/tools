@@ -12,7 +12,7 @@ import { forget, store } from '@lib/ui/store';
 import { storedRecord, storedString } from '@lib/ui/stored';
 import type { Dust, Planet } from './air';
 import { drawBars, zoom } from './bars';
-import { AIRS, EXAMPLES, example, explain, FIRST } from './examples';
+import { AIRS, EXAMPLES, example, explain, FIRST, orbit } from './examples';
 import { GlobeView, massText, SUN, sunAtPoint } from './globe';
 import { LAM } from './grid';
 import { AIR, EYE, OZ, TAU } from './inputs';
@@ -22,7 +22,7 @@ import { SectionView } from './section';
 import { SkyGL } from './sky-gl';
 import { hue, lum, N, sunAt, toRgb } from './spectrum';
 import { readShot } from './state';
-import { graze, RAD, type Shot, SPACE, sky } from './view';
+import { dip, graze, RAD, type Shot, SPACE, sky } from './view';
 
 initToolPage();
 
@@ -54,10 +54,16 @@ function set(p: Partial<Shot>, keep = false): void {
   if (!keep) mark('');
   ask();
 }
+/** 宇宙の目から地上へ戻る。空気はそのままにする */
+function land(): void {
+  cur = { ...structuredClone(example('noon').s), air: cur.air };
+  turned = false;
+  photo.at = aimOf(cur);
+}
 /** 太陽の高さを変える。向きを自分で変えていなければ、太陽が低いほど太陽の側へ向ける */
 function low(v: number): void {
   if (cur.h > SPACE) {
-    cur = { ...structuredClone(example('noon').s), air: cur.air };
+    land();
     sync();
   }
   if (!turned) {
@@ -91,18 +97,22 @@ const params = new ParamGroup<'air' | 'tau' | 'oz' | 'eye'>(
   [AIR, TAU, OZ, EYE],
   (v, k) => {
     if (syncing || !k) return;
-    if (k === 'eye' && v.eye > SPACE && cur.h <= SPACE) return use('space');
-    if (k === 'eye' && v.eye <= SPACE && cur.h > SPACE) cur = { ...structuredClone(example('noon').s), air: cur.air };
-    set({
-      air: { ...cur.air, air: v.air, tau: v.tau, du: cur.air.planet === 'mars' ? 0 : v.oz },
-      h: v.eye,
-    });
+    const air = { ...cur.air, air: v.air, tau: v.tau, du: cur.air.planet === 'mars' ? 0 : v.oz };
+    if (k === 'eye' && v.eye > SPACE) {
+      cur = orbit(air, v.eye);
+      photo.at = aimOf(cur);
+      sync();
+      return set({});
+    }
+    if (k === 'eye' && cur.h > SPACE) land();
+    set({ air, h: v.eye });
   },
   null,
   { save: false },
 );
 const planet = new Choice<Planet>($('#p-pl'), (v) => {
   /* 太陽の高さはそのままで、空気を選んだ惑星のものに替える */
+  if (cur.h > SPACE) land();
   cur = { ...cur, air: { ...AIRS[v] }, h: EYE.v };
   turned = false;
   sync();
@@ -137,7 +147,7 @@ function mark(k: string): void {
 }
 /** 例の絵の中で、色を調べる向き */
 function aimOf(s: Shot): { az: number; el: number } {
-  if (s.h > SPACE) return { az: 0, el: -19.2 };
+  if (s.h > SPACE) return { az: 0, el: 0.6 - dip(s.air.planet, s.h) };
   if (s.fov < 30) return { az: s.az + 5, el: s.el + 3 };
   return { az: s.az + (s.az > 60 ? -6 : 9), el: s.el + 6 };
 }
@@ -199,7 +209,7 @@ function numbers(): void {
   globeCv.setAttribute('aria-valuenow', cur.sun.toFixed(1));
   globeCv.setAttribute(
     'aria-valuetext',
-    `太陽の高さ ${deg(cur.sun)}${d ? `、通る空気の量 ${massText(d.col[0])}` : ''}`,
+    `太陽の高さ ${deg(cur.sun)}${d && cur.air.air > 0 ? `、通る空気の量 ${massText(d.col[0])}` : ''}`,
   );
 
   /* 3 つの光 */
@@ -259,7 +269,7 @@ function keep(): void {
     store('ex', picked);
     forget('shot');
   } else {
-    store('shot', cur);
+    store('shot', { ...cur, turned });
     forget('ex');
   }
 }
@@ -283,11 +293,12 @@ new IntersectionObserver((es) => {
 new ResizeObserver(ask).observe($('#sky-figs'));
 
 /* ---------- 開いたとき ---------- */
-const back = readShot(storedRecord('shot')),
+const saved = storedRecord('shot'),
+  back = readShot(saved),
   ex = storedString('ex');
 if (back) {
   cur = back;
-  turned = true;
+  turned = saved?.turned !== false;
   photo.at = aimOf(cur);
   sync();
   mark('');

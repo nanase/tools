@@ -1,6 +1,6 @@
 /** 1 枚の絵の条件（太陽・目・カメラ）と、大気の計算の結果の使い回し。露出もここで決める。DOM に依存しない */
 import { type Air, BODY, type Opt, optics } from './air';
-import { look, type Multi, multi } from './scatter';
+import { direct, look, type Multi, multi, skyLight } from './scatter';
 import { lum, toRgb } from './spectrum';
 
 export interface Shot {
@@ -20,6 +20,12 @@ export interface Shot {
 export const RAD = Math.PI / 180;
 /** 目の高さがこれを超えたら、宇宙から見る絵にする [km] */
 export const SPACE = 60;
+/** 太陽が地平線からこれだけ下がれば、目には光が直接届かない [°] */
+export const DARK = -0.17;
+/** 目の高さ h [km] から見た地平線が、水平からどれだけ下にあるか [°] */
+export const dip = (p: Air['planet'], h: number): number => Math.acos(BODY[p].R / (BODY[p].R + h)) / RAD;
+/** 太陽が地平線の下に隠れているか。高い所ほど遅く隠れる */
+export const isDark = (s: Shot, sun = s.sun): boolean => s.h <= SPACE && sun < DARK - dip(s.air.planet, s.h);
 export type V3 = [number, number, number];
 /** 向きの単位ベクトル。y が真上、z が太陽の方位 */
 export const dir = (az: number, el: number): V3 => [
@@ -70,9 +76,16 @@ export function exposure(s: Shot, k = sky(s.air)): number {
       if (s.h > SPACE && L < 1e-5) continue;
       ys.push(Math.max(1e-9, L));
     }
-  /* 太陽のまわりの明るさに引かれないよう、中央の値に合わせる */
+  /* 太陽のまわりの明るさに引かれないよう、中央の値に合わせる。空がほとんど黒いときは、日の当たる地面が飛ばないようにする */
   ys.sort((p, q) => p - q);
-  return (0.6 / (ys[Math.floor(ys.length / 2)] ?? 1)) * 2 ** s.ev;
+  const g = s.h > SPACE ? 0 : groundLum(k, sun[1]);
+  return (0.6 / Math.max(1e-9, ys[Math.floor(ys.length / 2)] ?? g, 0.5 * g)) * 2 ** s.ev;
+}
+/** 平らな地面の明るさ。mu は太陽の高さの正弦 */
+function groundLum({ o, ms }: Sky, mu: number): number {
+  const E = skyLight(o, ms, 0, mu),
+    T = mu > 0 ? direct(o, 0, mu)?.T : null;
+  return lum(toRgb(E.map((e, i) => (o.alb[i] * (e + (T ? mu * T[i] : 0))) / Math.PI)));
 }
 /** 大気の外の目から見た太陽の光が、大気に入る所の高さと向き、いちばん低い所の高さ。大気を通らなければ null */
 export function graze(s: Shot): { h: number; mu: number; low: number } | null {

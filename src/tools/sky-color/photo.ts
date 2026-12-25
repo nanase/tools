@@ -6,7 +6,7 @@ import { SUN } from './globe';
 import { type Look, look } from './scatter';
 import type { SkyGL } from './sky-gl';
 import { N, tone, toRgb } from './spectrum';
-import { basis, dir, dot, enter, exposure, RAD, type Shot, SPACE, sky, type V3 } from './view';
+import { basis, dip, dir, dot, enter, exposure, RAD, type Shot, SPACE, sky, type V3 } from './view';
 
 export interface PhotoHooks {
   sun(v: number): void;
@@ -15,8 +15,8 @@ export interface PhotoHooks {
 }
 /** この幅まで動かさなければ、押しただけとみなす [px] */
 const SLOP = 5;
-/** 太陽をつまめる広さ [px] */
-const GRAB = 40;
+/** 太陽をつまめる広さ [px]。指では、画面を送る操作と分けるため印の上だけにする */
+const GRAB = { mouse: 40, touch: 24 } as const;
 const clampEl = (v: number): number => Math.max(-10, Math.min(80, v));
 
 export class PhotoView {
@@ -51,21 +51,18 @@ export class PhotoView {
       if (e.button || id >= 0) return;
       [x0, y0] = where(e);
       [a0, e0, id] = [this.s.az, this.s.el, e.pointerId];
-      const p = this.proj(dir(0, this.s.sun));
-      mode = p && this.s.h <= SPACE && Math.hypot(p[0] - x0, p[1] - y0) < GRAB ? 'sun' : 'tap';
-      if (mode === 'sun') {
-        e.preventDefault();
-        this.over.setPointerCapture(id);
-      }
+      const p = this.proj(dir(0, this.s.sun)),
+        near = e.pointerType === 'touch' ? GRAB.touch : GRAB.mouse;
+      mode = p && this.s.h <= SPACE && Math.hypot(p[0] - x0, p[1] - y0) < near ? 'sun' : 'tap';
+      if (mode === 'sun') e.preventDefault();
+      /* 絵の外で離しても、終わりの知らせを受ける */
+      this.over.setPointerCapture(id);
     });
     this.over.addEventListener('pointermove', (e) => {
       if (e.pointerId !== id) return;
       const [x, y] = where(e);
       if (mode === 'sun') return act.sun(Math.max(SUN[0], Math.min(SUN[1], this.ray(x, y).el)));
-      if (mode === 'tap' && Math.hypot(x - x0, y - y0) > SLOP) {
-        mode = 'turn';
-        this.over.setPointerCapture(id);
-      }
+      if (mode === 'tap' && Math.hypot(x - x0, y - y0) > SLOP) mode = 'turn';
       if (mode === 'turn' && this.s.h <= SPACE) {
         const k = this.s.fov / this.over.clientHeight;
         act.turn(a0 - (x - x0) * k, clampEl(e0 + (y - y0) * k));
@@ -145,7 +142,7 @@ export class PhotoView {
         el.style.top = `${p[1]}px`;
       }
     };
-    put(this.sunEl, this.proj(dir(0, s.sun)), !!gl && s.h <= SPACE && s.sun > -0.28);
+    put(this.sunEl, this.proj(dir(0, s.sun)), !!gl && s.h <= SPACE && s.sun > -0.05 - dip(s.air.planet, s.h));
     put(this.aim, this.proj(dir(this.at.az, this.at.el)), !!gl);
   }
 }

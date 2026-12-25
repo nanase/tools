@@ -147,9 +147,10 @@ export class SkyGL {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, NANG, 3, 0, gl.RGBA, gl.FLOAT, v);
       this.airKey = airKey;
     }
+    /* 夜の値は半精度の目の細かさに近いので、平方根にして送る */
     const m = new Float32Array(MU * MV * N);
     for (let q = 0; q < MU * MV; q++)
-      for (let i = 0; i < N; i++) m[4 * ((i >> 2) * MU * MV + q) + (i & 3)] = k.ms[N * q + i];
+      for (let i = 0; i < N; i++) m[4 * ((i >> 2) * MU * MV + q) + (i & 3)] = Math.sqrt(Math.max(0, k.ms[N * q + i]));
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.tMs);
     gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.RGBA16F, MU, MV, 3, 0, gl.RGBA, gl.FLOAT, m);
     this.key = k.key;

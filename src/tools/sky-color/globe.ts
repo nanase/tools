@@ -6,10 +6,10 @@
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { type Air, BODY } from './air';
 import { drawBeam, drawDots, drawGlow, drawLabel, drawSpot, type Mark } from './beam';
-import { DARK, type Pt, path, TOP } from './path';
+import { type Pt, path, TOP } from './path';
 import type { SkyGL } from './sky-gl';
 import { hue } from './spectrum';
-import { graze, RAD, type Shot, SPACE } from './view';
+import { graze, isDark, RAD, type Shot, SPACE } from './view';
 
 /** 空気の層の厚みを広げる倍率 */
 export const THICK = 10;
@@ -29,7 +29,8 @@ export interface Globe {
 }
 /** 図の大きさ → 惑星の置き場所。昼から夕方までの右上の 4 分の 1 を大きく見せる */
 export function globeAt(w: number, h: number): Globe {
-  const R = h * 0.56;
+  /* 狭い図でも、真昼の光が右に収まる大きさにする */
+  const R = Math.min(h * 0.56, (w / 2 - 6) / 0.68);
   return { R, cx: w / 2 - R * 0.42, cy: h * 0.79 };
 }
 /** 太陽の高さ sun [°] に見える所の位置。r は中心からの距離 [px] */
@@ -176,10 +177,12 @@ export class GlobeView {
   private light(g: CanvasRenderingContext2D, c: Globe, rt: number, s: Shot, w: number): void {
     const { cx, cy, R } = c,
       space = s.h > SPACE,
-      dark = s.sun < DARK && !space;
+      dark = isDark(s),
+      /* 目の高さも空気の厚みと同じだけ広げる */
+      at = radius(c, s.air, space ? 0 : s.h);
     /* 真昼 */
-    const [nx, ny] = spotAt(c, 90),
-      noon = path({ ...s, h: Math.min(s.h, SPACE) }, 90);
+    const [nx, ny] = spotAt(c, 90, at),
+      noon = path(space ? { ...s, h: 0.05 } : s, 90);
     if (s.sun < 60) {
       drawBeam(g, place(noon.pts, [cx + rt, ny], [nx, ny]), 2, 0.85);
       g.strokeStyle = 'rgb(255 255 255 / .45)';
@@ -188,12 +191,13 @@ export class GlobeView {
       g.moveTo(w, ny);
       g.lineTo(cx + rt, ny);
       g.stroke();
-      drawLabel(g, '真昼は 1 倍', w - 6, ny + 18, { align: 'right', color: '#c9d0d4' });
+      if (noon.mass !== null)
+        drawLabel(g, `真昼は ${massText(noon.mass)}`, w - 6, ny + 18, { align: 'right', color: '#c9d0d4' });
     }
     /* いまの光。沈んだ後は、立つ場所の真上の高い所を通る。宇宙の目には、空気の層をかすめて届く */
     const p = path(s),
-      spot = spotAt(c, s.sun),
-      up = dark ? BODY[s.air.planet].R * (1 / Math.cos(s.sun * RAD) - 1) + 25 : 0,
+      spot = spotAt(c, s.sun, at),
+      up = dark ? BODY[s.air.planet].R * (1 / Math.cos(s.sun * RAD) - 1) + Math.max(25, s.h) : 0,
       low = space ? graze(s) : null,
       to: [number, number] = low
         ? [cx + R * Math.tan(s.sun * RAD), cy - radius(c, s.air, low.low)]
@@ -251,7 +255,7 @@ export class GlobeView {
     const [lx, ly] = spotAt(c, s.sun, R - 28);
     if (space) drawLabel(g, '宇宙にある目', Math.max(46, mx), my - 18, { align: 'center', weight: 700 });
     else {
-      drawLabel(g, '立つ場所', Math.max(32, Math.min(w - 32, lx - (s.sun > 45 ? 14 : 0))), ly + (s.sun > 60 ? 18 : 6), {
+      drawLabel(g, '立つ場所', Math.max(32, Math.min(w - 32, lx - (s.sun > 45 ? 14 : 0))), ly + (s.sun > 40 ? 18 : 6), {
         align: 'center',
         weight: 700,
       });
@@ -276,4 +280,5 @@ export class GlobeView {
 }
 
 /** 通る空気の量の書き方 */
-export const massText = (v: number): string => `${v < 10 ? v.toFixed(1) : v.toFixed(0)} 倍`;
+export const massText = (v: number): string =>
+  `${v >= 10 ? v.toFixed(0) : v >= 0.95 ? v.toFixed(1) : Number(v.toPrecision(v < 0.1 ? 1 : 2))} 倍`;

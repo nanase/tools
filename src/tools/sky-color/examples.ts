@@ -1,6 +1,7 @@
 /** 選んで見られる例と、いまの条件で何が起きているかの説明 */
 import type { Air, Planet } from './air';
-import { type Shot, SPACE } from './view';
+import { direct } from './scatter';
+import { dip, isDark, RAD, type Shot, SPACE, sky } from './view';
 
 const EARTH: Air = { planet: 'earth', air: 1, tau: 0.06, dust: 'haze', du: 300 },
   MARS: Air = { planet: 'mars', air: 1, tau: 0.6, dust: 'mars', du: 0 };
@@ -37,8 +38,17 @@ export const EXAMPLES: readonly Example[] = [
 export const FIRST = 'late';
 export const example = (k: string): Example => EXAMPLES.find((e) => e.k === k) ?? EXAMPLES[1];
 
+/** 大気の外から、日が差す側の地平線を見る絵の条件。大気の中と同じ式で描けない高さは避ける */
+export function orbit(air: Air, h: number): Shot {
+  const v = Math.max(110, h),
+    d = dip(air.planet, v);
+  return { ...example('space').s, air, h: v, sun: 0.8 - d, el: 1 - d };
+}
+
 const SAY = {
   none: '光を散らすものがないので、昼でも空は黒く見えます。',
+  noAir: '空気の分子がないので、ちりの散らした光だけが見えます。',
+  noDust: 'ちりがないと、薄い空気の散らした弱い光だけが見えます。',
   marsDay: 'ちりが青い光を吸収し、残った光で空が黄褐色に見えます。',
   marsLow: 'ちりが青い光を前へ集めるので、太陽のまわりだけが青白く見えます。',
   space: '目のまわりに空気がないので空は黒く、大気の縁だけが青く光ります。',
@@ -53,13 +63,17 @@ const SAY = {
 /** いちばん長い説明。場所を先に取るのに使う */
 export const LONGEST = Object.values(SAY).reduce((a, b) => (b.length > a.length ? b : a));
 /** いまの条件で何が起きているか */
-export function explain({ air: a, sun, h }: Shot): string {
+export function explain(s: Shot): string {
+  const { air: a, sun, h } = s;
   if (a.air < 0.02 && a.tau < 0.02) return SAY.none;
+  if (a.planet === 'mars' && a.tau < 0.02) return SAY.noDust;
   if (a.planet === 'mars') return sun > 12 ? SAY.marsDay : SAY.marsLow;
   if (h > SPACE) return SAY.space;
+  if (a.air < 0.02) return SAY.noAir;
   if (a.dust === 'dust' && a.tau > 0.4) return SAY.dust;
   if (a.air > 2 && sun > 10) return SAY.thick;
-  if (sun < -0.5) return a.du > 100 ? SAY.twilight : SAY.noOzone;
-  if (sun < 12) return SAY.low;
+  if (isDark(s)) return a.du > 100 ? SAY.twilight : SAY.noOzone;
+  /* 太陽が低くても、高い所では通る空気が少ない。海面で高さ 12° のときの量で分ける */
+  if ((direct(sky(a).o, h, Math.sin(sun * RAD))?.col[0] ?? 9) > 4.6) return SAY.low;
   return h > 2.5 ? SAY.high : SAY.day;
 }

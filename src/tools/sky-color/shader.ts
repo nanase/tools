@@ -19,6 +19,7 @@ vec3 colm(float r,float mu){
   vec2 u=vec2(clamp((d-a)/(rho+H-a),0.,1.),min(1.,rho/H));
   return texture(tCol,(u*vec2(${TU - 1}.,${TV - 1}.)+.5)/vec2(${TU}.,${TV}.)).rgb;}
 vec2 msUv(float h,float mu){vec2 u=vec2(.5+.5*sign(mu)*sqrt(min(1.,abs(mu))),sqrt(clamp(h/uTop,0.,1.)));return (u*vec2(${MU - 1}.,${MV - 1}.)+.5)/vec2(${MU}.,${MV}.);}
+vec4 multi(vec2 q,int k){vec4 t=texture(tMs,vec3(q,float(k)));return t*t;}
 vec4 phM(int k,float nu){float x=sqrt(acos(clamp(nu,-1.,1.))/PI)*${NANG - 1}.;return exp(texture(tPh,vec2((x+.5)/${NANG}.,(float(k)+.5)/3.)));}
 /* 半径 r の点から向き（鉛直との余弦 vz）へ d0〜d1 を n 歩で進み、届く光 L と通る割合 T を求める。pw は歩幅の偏り */
 void march(float r,float vz,float sz,float nu,float d0,float d1,int n,float pw,float jit,out vec4 L[3],out vec4 T[3]){
@@ -31,7 +32,7 @@ void march(float r,float vz,float sz,float nu,float d0,float d1,int n,float pw,f
     vec3 D=vec3(exp(-h/uHr)/uHr,exp(-h/uHm)/uHm,uOz*max(0.,1.-abs(h-25.)/15.)/15.),c=colm(rr,m);float v=vis(rr,m);vec2 q=msUv(h,m);
     for(int k=0;k<3;k++){
       vec4 a=uTr[k]*D.x,b=uTm[k]*uW[k]*D.y,X=a+uTx[k]*D.y+uTo[k]*D.z+1e-9,e=exp(-X*ds);
-      vec4 S=(a*pr+b*pm[k])*v*exp(-(uTr[k]*c.x+uTx[k]*c.y+uTo[k]*c.z))+(a+uTq[k]*D.y)*texture(tMs,vec3(q,float(k)));
+      vec4 S=(a*pr+b*pm[k])*v*exp(-(uTr[k]*c.x+uTx[k]*c.y+uTo[k]*c.z))+(a+uTq[k]*D.y)*multi(q,k);
       L[k]+=T[k]*S*(1.-e)/X;T[k]*=e;}
   }}
 vec3 toRgb(vec4 L[3]){return uRgb[0]*L[0]+uRgb[1]*L[1]+uRgb[2]*L[2];}
@@ -47,7 +48,7 @@ float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*noise(p);p=mat2(1.6,
 `;
 export const VS_FULL = `#version 300 es
 in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
-/** 空（全画面）。uPano が 1 なら、向きの全体を小さな絵へ線形の色で描く（水面に映す空） */
+/** 空（全画面）。uPano が 1 なら、向きの全体を小さな絵へ露出を掛けた線形の色で描く（水面に映す空） */
 export const FS_SKY = `${COMMON}
 uniform vec2 uRes;uniform mat3 uCam;uniform float uTan,uPano,uLon,uPole;uniform int uN;uniform sampler2D tLand;
 out vec4 o;
@@ -65,7 +66,7 @@ void main(){
   vec3 c=toRgb(L);
   if(g){
     vec3 P=vec3(0.,r,0.)+v*dgd,n=P/uR;float m=dot(n,uSun);vec3 cc=colm(uR,m);float vs=vis(uR,m)*max(0.,m);vec4 G[3];
-    for(int k=0;k<3;k++)G[k]=T[k]*uAlb[k]*10./PI*(vs*exp(-(uTr[k]*cc.x+uTx[k]*cc.y+uTo[k]*cc.z))+PI*texture(tMs,vec3(msUv(0.,m),float(k))));
+    for(int k=0;k<3;k++)G[k]=T[k]*uAlb[k]*10./PI*(vs*exp(-(uTr[k]*cc.x+uTx[k]*cc.y+uTo[k]*cc.z))+PI*multi(msUv(0.,m),k));
     /* 陸・雪と氷・雲。惑星を北極の上から見るとき（uPole）は、極を中心にした向きで絵を読む */
     bool po=uPole>.5;vec2 ll=po?vec2(uLon+atan(-n.x,n.z),asin(clamp(n.y,-1.,1.))):vec2(uLon+atan(-n.z,n.y),asin(clamp(n.x,-1.,1.))),a=po?n.xz*5.5+3.:ll*5.;
     float land=smoothstep(.35,.65,textureLod(tLand,vec2(ll.x/(2.*PI)+.5,.5-ll.y/PI),0.).r),cl=smoothstep(.5,.78,fbm(a*vec2(1.2,2.4)+fbm(a*2.)*2.+11.)),lat=abs(ll.y)+.12*fbm(a*2.+5.);
@@ -73,7 +74,7 @@ void main(){
     c+=toRgb(G)*al;
     if(uOz>.5){vec3 hv=normalize(uSun-v);float nh=max(0.,dot(n,hv));c+=toRgb(T)*vs*(1.-cl)*(1.-land)*.02*pow(nh,180.)*8.;}
   }else if(nu>cos(uSunR)){float mu=sqrt(max(0.,1.-(1.-nu)/(1.-cos(uSunR))));if(r<Rt){float cy=colm(r,vz).y;for(int k=0;k<3;k++)T[k]*=exp(-(uTm[k]-uTx[k])*cy);}c+=toRgb(T)*(.4+.6*mu)/(PI*uSunR*uSunR);}
-  o=uPano>.5?vec4(c,1.):vec4(tone(c,dz),1.);
+  o=uPano>.5?vec4(c*uEv,1.):vec4(tone(c,dz),1.);
 }`;
 /** 地形。頂点で、目との間の空気が足す光と、日なた・空の光を求める */
 export const VS_LAND = `${COMMON}
@@ -98,7 +99,7 @@ void main(){
     float k=1./(1.+dist*.25);vec2 w=vec2(noise(vXY*vec2(180.,60.)),noise(vXY*vec2(70.,210.)+9.))-.5;w=(w+(vec2(noise(vXY*22.),noise(vXY*24.+5.))-.5)*.7)*.075*k;
     vec3 nn=normalize(vec3(w.x,1.,w.y)),R=reflect(v,nn);R.y=abs(R.y);
     float cv=max(.02,-v.y),F=.02+.98*pow(1.-max(0.,-dot(v,nn)),5.);F=min(F,.72);
-    vec3 sk=texture(tPano,vec2(atan(R.x,R.z)/(2.*PI),sqrt(asin(min(1.,R.y))/(PI*.5)))).rgb;
+    vec3 sk=texture(tPano,vec2(atan(R.x,R.z)/(2.*PI),sqrt(asin(min(1.,R.y))/(PI*.5)))).rgb/uEv;
     vec3 h=normalize(uSun-v);float t2=max(0.,1./max(1e-4,h.y*h.y)-1.),D=exp(-t2/.022)/(PI*.022*pow(max(.05,h.y),4.));
     float sp=smoothstep(.3,.85,noise(vXY*vec2(420.,150.))*.6+noise(vXY*vec2(150.,60.)+3.)*.5)*1.7*k+(1.-k)*.7;
     c=sk*vT*F+vSky*vec3(.004,.008,.012)+vSun*(.02+.98*pow(1.-max(0.,dot(h,-v)),5.))*D/(4.*max(.05,cv))*sp;

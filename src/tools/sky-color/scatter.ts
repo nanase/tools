@@ -114,7 +114,7 @@ export function multi(o: Opt): Multi {
   }
   return out;
 }
-/** 表を読む。高さ h [km]・太陽の高さの余弦 */
+/** 表を読む。高さ h [km]・太陽の高さの余弦。桁の違う値の間をとるので、平方根で補間する（GPU の半精度でも夜の値を残せる） */
 export function multiAt(ms: Multi, top: number, h: number, mu: number, i: number): number {
   const x = msU(mu) * (MU - 1),
     y = msV(h, top),
@@ -123,7 +123,8 @@ export function multiAt(ms: Multi, top: number, h: number, mu: number, i: number
     f = x - a,
     g = y - b,
     q = N * (b * MU + a) + i;
-  return (ms[q] * (1 - f) + ms[q + N] * f) * (1 - g) + (ms[q + N * MU] * (1 - f) + ms[q + N * MU + N] * f) * g;
+  const r = (j: number): number => Math.sqrt(Math.max(0, ms[j]));
+  return ((r(q) * (1 - f) + r(q + N) * f) * (1 - g) + (r(q + N * MU) * (1 - f) + r(q + N * MU + N) * f) * g) ** 2;
 }
 
 export interface Look {

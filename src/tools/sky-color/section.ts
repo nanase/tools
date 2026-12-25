@@ -1,9 +1,9 @@
 /** 立つ場所のまわりを拡大した断面図。縦と横の縮尺は同じで、惑星の丸みも実物どおり */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { drawBeam, drawDots, drawGlow, drawLabel, drawSpot, type Mark } from './beam';
-import { DARK, OVER, type Path, path, TOP } from './path';
+import { OVER, type Path, path, TOP } from './path';
 import { hue } from './spectrum';
-import { type Shot, SPACE, sky } from './view';
+import { isDark, type Shot, SPACE, sky } from './view';
 
 const DIM = '#aab3b8';
 
@@ -25,7 +25,7 @@ export class SectionView {
     const { R } = sky(s.air).o.c,
       mars = s.air.planet === 'mars',
       space = s.h > SPACE,
-      dark = s.sun < DARK && !space,
+      dark = isDark(s),
       small = w < 500,
       /* 1 km の幅 [px] */
       k = Math.max(small ? 0.42 : 0.62, (w * 0.9) / (mars ? 640 : 880)),

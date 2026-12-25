@@ -2,15 +2,15 @@
 import { describe, expect, it } from 'vitest';
 import { type Air, BODY, optics, tauR } from '../src/tools/sky-color/air';
 import { zoom } from '../src/tools/sky-color/bars';
-import { EXAMPLES, example, explain, FIRST, LONGEST } from '../src/tools/sky-color/examples';
-import { globeAt, SUN, spotAt, sunAtPoint } from '../src/tools/sky-color/globe';
+import { EXAMPLES, example, explain, FIRST, LONGEST, orbit } from '../src/tools/sky-color/examples';
+import { globeAt, massText, SUN, spotAt, sunAtPoint } from '../src/tools/sky-color/globe';
 import { LAM } from '../src/tools/sky-color/grid';
 import { STEPS } from '../src/tools/sky-color/how';
-import { DARK, path } from '../src/tools/sky-color/path';
+import { path } from '../src/tools/sky-color/path';
 import { direct, look } from '../src/tools/sky-color/scatter';
 import { N, toRgb } from '../src/tools/sky-color/spectrum';
 import { readShot } from '../src/tools/sky-color/state';
-import { dir, dot, exposure, graze, RAD, type Shot, sky } from '../src/tools/sky-color/view';
+import { dip, dir, dot, exposure, graze, isDark, RAD, type Shot, sky } from '../src/tools/sky-color/view';
 
 const EARTH: Air = { planet: 'earth', air: 1, tau: 0.06, dust: 'haze', du: 300 };
 const clean: Air = { ...EARTH, tau: 0, du: 0 };
@@ -108,13 +108,78 @@ describe('例', () => {
     const p = path(example('twi').s),
       { R } = BODY.earth,
       low = Math.min(...p.pts.map((v) => Math.hypot(v.x, v.y + R) - R));
-    expect(example('twi').s.sun).toBeLessThan(DARK);
+    expect(isDark(example('twi').s)).toBe(true);
     expect(p.pts.length).toBeGreaterThan(0);
     expect(low).toBeGreaterThan(3);
   });
 });
 
+describe('高い所から見る', () => {
+  const high = (sun: number, h: number): Shot => ({ ...example('noon').s, sun, h });
+  it('高い所ほど、太陽は遅く隠れる', () => {
+    expect(isDark(high(-2, 0.05))).toBe(true);
+    expect(isDark(high(-2, 11))).toBe(false);
+    expect(isDark(high(-5, 11))).toBe(true);
+    expect(direct(sky(EARTH).o, 11, Math.sin(-2 * RAD))?.T[RED]).toBeGreaterThan(0.1);
+  });
+  it('光の道すじは目の高さで終わる', () => {
+    for (const [sun, h] of [
+      [5, 40],
+      [-2, 11],
+      [25, 11],
+    ]) {
+      const s = high(sun, h),
+        p = path(s),
+        end = p.pts[p.pts.length - 1],
+        T = direct(sky(s.air).o, h, Math.sin(sun * RAD))?.T;
+      expect(end.y).toBeCloseTo(h, 1);
+      expect(end.T[BLUE]).toBeCloseTo(T?.[BLUE] ?? Number.NaN, 2);
+    }
+  });
+  it('太陽が低くても、通る空気が少なければ赤い光の説明を出さない', () => {
+    expect(explain(high(5, 40))).toBe(explain(high(25, 11)));
+    expect(explain(high(-2, 11))).toBe(explain(high(5, 0.05)));
+    expect(explain(high(13, 0.05))).toBe(explain(high(55, 0.05)));
+  });
+  it('大気の外の目には、どの高さでも太陽の光が大気をかすめて届く', () => {
+    for (const h of [70, 110, 200, 400]) {
+      const s = orbit({ ...EARTH, air: 6 }, h),
+        g = graze(s);
+      expect(s.h).toBeGreaterThanOrEqual(110);
+      expect(s.air.air).toBe(6);
+      expect(g?.low, `${h} km`).toBeGreaterThan(5);
+      expect(g?.low, `${h} km`).toBeLessThan(60);
+      expect(s.el).toBeGreaterThan(-dip('earth', s.h));
+      expect(readShot(JSON.parse(JSON.stringify(s)))).toEqual(s);
+    }
+  });
+  it('通る空気の量は、1 より小さくても 0 と書かない', () => {
+    expect([16.3, 1.99, 1, 0.27, 0.0088].map(massText)).toEqual(['16 倍', '2.0 倍', '1.0 倍', '0.27 倍', '0.009 倍']);
+  });
+});
+
+describe('空気とちりの量', () => {
+  it('空気もちりもないとき、日の当たる地面が飛ばない露出にする', () => {
+    const s = example('noon').s,
+      none = exposure({ ...s, air: { ...clean, air: 0 } });
+    expect(none).toBeLessThan(4 * exposure(s));
+    expect(none).toBeGreaterThan(exposure(s));
+  });
+  it('分子がない空と、ちりのない火星の空を、あるときと同じ文で説明しない', () => {
+    const s = example('noon').s,
+      m = example('mars').s;
+    expect(explain({ ...s, air: { ...EARTH, air: 0 } })).toContain('分子がない');
+    expect(explain({ ...m, air: { ...m.air, tau: 0 } })).toContain('ちりがない');
+  });
+});
+
 describe('惑星の図', () => {
+  it('狭い図でも、真昼の光が右に収まる', () => {
+    for (const w of [240, 252, 350, 392]) {
+      const { cx, R } = globeAt(w, 392);
+      expect(cx + 1.1 * R).toBeLessThan(w);
+    }
+  });
   const g = globeAt(392, 392);
   it('立つ場所の位置から、太陽の高さへ戻る', () => {
     for (const v of [-12, 0, 2.5, 45, 90]) {
