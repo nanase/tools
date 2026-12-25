@@ -117,6 +117,7 @@ import * as se from '@lib/cards/arts/se';
 import * as sf from '@lib/cards/arts/sf';
 import * as sg from '@lib/cards/arts/sg';
 import * as sh from '@lib/cards/arts/sh';
+import * as shd from '@lib/cards/arts/shd';
 import * as shp from '@lib/cards/arts/shp';
 import * as sk from '@lib/cards/arts/sk';
 import * as sm from '@lib/cards/arts/sm';
@@ -197,6 +198,7 @@ const ARTS = {
   rt,
   crp,
   sh,
+  shd,
   gif,
   so,
   gm,

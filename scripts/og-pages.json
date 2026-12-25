@@ -94,6 +94,7 @@
   "color-space": { "hues": ["violet", "blue"], "html": "352a09fbcb6ad1b8", "png": "ada0f91fc6f37769" },
   "raytracing": { "hues": ["cyan", "yellow"], "html": "510566d65ec11acd", "png": "92434a5b0bad3af8" },
   "shading": { "hues": ["yellow", "cyan"], "html": "31eac101409e0cc9", "png": "fd9ed00d3124bdf2" },
+  "shadow": { "hues": ["yellow", "cyan"], "html": "099f717a96dd09b1", "png": "6f7d290c4fb7cc79" },
   "normal-map": { "hues": ["yellow", "orange"], "html": "46fde5d541e54184", "png": "eb78177b969b1816" },
   "antialias": { "hues": ["yellow", "orange"], "html": "c01bd79c70676617", "png": "d9650c73fcb887bb" },
   "texture-filter": { "hues": ["red", "cyan"], "html": "d1c43dd1bdb93e75", "png": "c849cef9f1a4ec9a" },

@@ -49,6 +49,7 @@ const HASH: Record<string, string> = {
   rt: '5031760291a2afc9',
   crp: '5cf43feb231246dd',
   sh: 'a420e73192cfcaca',
+  shd: '97ce6f223aa42c6d',
   gif: '64c958e818c64560',
   so: '59df0adfd0ae5db2',
   gm: 'ffa56fffd071187c',
