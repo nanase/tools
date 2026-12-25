@@ -128,6 +128,7 @@ const HASH: Record<string, string> = {
   fr: '0f7775a0e8d984d0',
   ame: '94f5c32724c9f1c5',
   tv: 'dd338b8842181038',
+  ir: '605e5d2f852ac0d2',
   snw: '5f148f080fa0615b',
   cw: '88507f9643900175',
   ov: '6bdfc0952905454c',
@@ -139,6 +140,7 @@ const HASH: Record<string, string> = {
   dn: 'ff802b28c7a87f4e',
   ac: '7ee2b6711c23cb87',
   rd: 'ce2cdc210d0b82a7',
+  te: '6d48657445b2df0f',
   fl: 'b9d46bd9bfc1f28f',
   cd: '08bbbc455b9154f1',
   mbx: '47477628ddc3037c',
@@ -147,8 +149,11 @@ const HASH: Record<string, string> = {
   wi: 'b59c622f96551f10',
   tc: '70a57838d32eae23',
   ev: '60b93e885561c553',
+  xy: '725a55e68566460a',
   tn: '8bf37286d44ee625',
   is: '3f6a1ee653f35003',
+  sc: '1a970cc74c088957',
+  gl: 'f1784fc9eef8ce57',
   vc: 'dd0a26cb618308f7',
 };
 

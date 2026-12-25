@@ -50,7 +50,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
     'a-err a-fl a-tr k-band k-cross k-dash k-dot-e k-dot-o k-est k-est-f k-lab k-obs k-obs-f k-pri k-pri-f k-ruler k-sw-band k-sw-pri k-sw-tru k-tru ktw phs scn scn-l t-est t-obs t-pri t-tru vd vh',
   karnaugh: 'dot gb2 k0 k4 k5 k6 k7 lg-gl ov sm v1 v2 warn',
   laplace: 'lap sf',
-  lens: 'a-abr a-lens a-map a-rx a-sec a-view ab-t ab-t2 af cr dash fs-map fs-p fs-v gd gl0 ls-ax ls-g ls-ideal ls-ideal-h ls-lab ls-sen ls-sen-i ls-stop ls-tk lsk lsw lv lv-msg mapw ok rx-src rxt rxw s-C s-F s-d s-e s-g s-h s-r seid sp-airy sp-c sp-d sp-f spec stop v-spp wl-c wl-d wl-f',
+  lens: 'a-abr a-rx a-sec ab-t ab-t2 af cr dash fs-map fs-p fs-v gd gl0 ls-ax ls-g ls-ideal ls-ideal-h ls-lab ls-sen ls-sen-i ls-stop ls-tk lsk lsw lv lv-msg mapw ok rx-src rxt rxw s-C s-F s-d s-e s-g s-h s-r seid sp-airy sp-c sp-d sp-f spec stop v-spp wl-c wl-d wl-f',
   'logic-gates':
     'bus bv cf dot gate gb2 hb hi hov ht hzr lb-s ledc lg-a-ckt lg-a-how lg-a-tc lg-a-tt lg-a-use lg-bench lg-ex lg-foot lg-ghit lg-gl lg-hw lg-hz lg-led lg-note lg-rp lg-rpi lg-stat lg-sw lg-tinfo lg-tip lg-tip-j lg-tip-v lg-uses lg-xtr mid mis ov replay seq swb swv tn warn wr',
   mandelbrot: 'q',

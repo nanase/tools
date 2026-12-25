@@ -1,0 +1,110 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: 'NEC 形式の点滅の長さ、1/3 の点滅、送り直しの間隔と短い合図',
+    src: 'Renesas Electronics, “RL78/G23 Remote-Control Signal Transmission Using ELCL Function (NEC format),” R01AN7636EJ0100, 2025',
+    url: 'https://www.renesas.com/en/document/apn/rl78g23-remote-control-signal-transmission-using-elcl-function-nec-format',
+  },
+  {
+    for: 'NEC 形式と家製協の形式の並び、桁の順、反転した値と確認の値',
+    src: 'ChaN「赤外線リモコンの通信フォーマット」（2026 年 12 月 25 日に確認）',
+    url: 'https://elm-chan.org/docs/ir_format.html',
+  },
+  {
+    for: '家製協の形式の 48 ビットの並び',
+    src: 'ルネサス エレクトロニクス「リモコン受信処理（家製協フォーマット）」R01AN1266JJ0103',
+    url: 'https://www.renesas.com/ja/document/apn/874436',
+  },
+  {
+    for: '受光部の中の処理の順',
+    src: 'Vishay Semiconductors, “Circuit Description of the IR Receiver Modules,” Document 80069, 2025',
+    url: 'https://www.vishay.com/docs/80069/circuitdescription.pdf',
+  },
+  {
+    for: '読み取れる最小の強さ、明るい所での感度、向きと届く距離、通す周波数の幅',
+    src: 'Vishay Semiconductors, “TSOP382.., TSOP384.. IR Receiver Modules for Remote Control Systems,” Document 82491, 2025',
+    url: 'https://www.vishay.com/docs/82491/tsop382.pdf',
+  },
+  {
+    for: '日光や照明の影響',
+    src: 'Vishay Semiconductors, “Disturbance Sources,” Document 80072, 2016',
+    url: 'https://www.vishay.com/docs/80072/disturb.pdf',
+  },
+  {
+    for: '赤外線 LED の波長・光の広がり・強さ',
+    src: 'Vishay Semiconductors, “TSAL6200 High Power Infrared Emitting Diode, 940 nm,” Document 81010, 2014',
+    url: 'https://www.vishay.com/docs/81010/tsal6200.pdf',
+  },
+];
+---
+<h3>細かい点滅</h3>
+<p>リモコンの赤外線は波長が約 940 nm で、赤色の光よりも波長が長いため人の目には見えません<Cite n={7} />。日光や照明にも赤外線が含まれるので、リモコンは光を 1 秒に 38,000 回（38 kHz）点滅させ、受光部はこの速さの点滅だけを取り出します。</p>
+<p>点滅の 1 周期は約 26 µs で、そのうち 1/3 だけ光ります<Cite n={1} />。光る割合を <math><mi>D</mi></math>、光っている間の強さを <math><mi>E</mi></math> とすると、点滅に含まれる 38 kHz の成分の振幅 <math><mi>A</mi></math> は次のとおりです。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>A</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>E</mi></mrow><mi>π</mi></mfrac><mspace width=".17em"/><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>π</mi><mi>D</mi><mo stretchy="false">)</mo></mrow></math>
+</div>
+<p><math><mi>D</mi></math> が 1/2 なら約 <math><mrow><mn>0.64</mn><mi>E</mi></mrow></math>、1/3 なら約 <math><mrow><mn>0.55</mn><mi>E</mi></mrow></math> です。光る時間を 2/3 に減らしても成分は 13 % しか減らないので、電池の消費を抑えられます。</p>
+
+<h3>NEC 形式</h3>
+<p>点滅の長さは <math><mi>T</mi></math> = 562 µs を単位にします<Cite n={[1, 2]} />。始まりの合図は光ありが <math><mrow><mn>16</mn><mi>T</mi></mrow></math>、光なしが <math><mrow><mn>8</mn><mi>T</mi></mrow></math> です。続く 32 ビットはどれも <math><mi>T</mi></math> だけ光り、光り始めから次の光り始めまでの長さで 0 と 1 を表します。</p>
+<div class="eqs">
+  <math display="block"><mrow><mn>0</mn><mo>:</mo><mspace width=".4em"/><mn>2</mn><mi>T</mi><mo>≈</mo><mn>1.12</mn><mspace width=".2em"/><mtext>ms</mtext><mo>,</mo><mspace width="1em"/><mn>1</mn><mo>:</mo><mspace width=".4em"/><mn>4</mn><mi>T</mi><mo>≈</mo><mn>2.25</mn><mspace width=".2em"/><mtext>ms</mtext></mrow></math>
+</div>
+<p>32 ビットは機器の番号・その反転・ボタンの番号・その反転を 8 ビットずつ、下の桁から並べたものです。番号とその反転を合わせると 0 と 1 が必ず 16 個ずつになるので、1 回の長さ <math><mi>L</mi></math> はどのボタンでも同じです。最後の <math><mi>T</mi></math> は終わりを示します。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>L</mi><mo>=</mo><mo stretchy="false">(</mo><mn>24</mn><mo>+</mo><mn>16</mn><mo>×</mo><mn>2</mn><mo>+</mo><mn>16</mn><mo>×</mo><mn>4</mn><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi>T</mi></mrow></math>
+  <math display="block"><mrow><mi>L</mi><mo>=</mo><mn>121</mn><mi>T</mi><mo>≈</mo><mn>68</mn><mspace width=".2em"/><mtext>ms</mtext></mrow></math>
+</div>
+<p>ボタンを押し続けている間は、番号のない短い合図を 108 ms ごとに送ります。後に、機器の番号を反転と分けず 16 ビットにした並びも使われるようになりました<Cite n={2} />。</p>
+
+<h3>家製協の形式</h3>
+<p>家電製品協会が決めた形式です。<math><mi>T</mi></math> は約 425 µs で、始まりの合図は光ありが <math><mrow><mn>8</mn><mi>T</mi></mrow></math>、光なしが <math><mrow><mn>4</mn><mi>T</mi></mrow></math> です。機器の番号に 16 ビットを使い、続く 4 ビットでその番号を確認します<Cite n={[2, 3]} />。</p>
+<p>確認の 4 ビット <math><mi>P</mi></math> は機器の番号を 4 ビットずつ <math><mrow><msub><mi>c</mi><mn>1</mn></msub><mo>…</mo><msub><mi>c</mi><mn>4</mn></msub></mrow></math> に分けて求めます。<math><mo>⊕</mo></math> は桁ごとに 1 の数が奇数なら 1 とする計算です。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>P</mi><mo>=</mo><msub><mi>c</mi><mn>1</mn></msub><mo>⊕</mo><msub><mi>c</mi><mn>2</mn></msub><mo>⊕</mo><msub><mi>c</mi><mn>3</mn></msub><mo>⊕</mo><msub><mi>c</mi><mn>4</mn></msub></mrow></math>
+</div>
+<p>その後ろの長さと使い方は機器によって違います。多くは最後の 8 ビットを確認の値にします。</p>
+
+<h3>受光部</h3>
+<p>受光部には光を電流に変える部品と回路が入っていて、次の順に処理します<Cite n={4} />。</p>
+<ol class="tl">
+  <li>変わらない光の分を取り除き、残った変化を増幅する</li>
+  <li>38 kHz の近くだけを通すフィルタにかける。通す幅は約 3.8 kHz である<Cite n={5} /></li>
+  <li>点滅の強さを求め、基準より強い間を「光あり」とする</li>
+</ol>
+<p>フィルタの幅が狭いほど雑音は減りますが、出力の立ち上がりは遅くなります。このため、光が続く長さは 10 周期以上必要です<Cite n={5} />。<math><mi>T</mi></math> の 562 µs は約 21 周期にあたります。</p>
+<p>日光は点滅しないので、そのまま取り除けます。ただし強い光が当たると受光部の雑音が増え、弱い点滅を見分けられなくなります。蛍光灯には数十 kHz で点滅するものがあり、38 kHz に近い成分はフィルタを通り抜けます<Cite n={6} />。</p>
+
+<h3>届く光の強さ</h3>
+<p>正面の強さが <math><msub><mi>I</mi><mn>0</mn></msub></math> の光を、正面から角度 <math><mi>θ</mi></math> だけずれた向きに距離 <math><mi>d</mi></math> だけ離れて受けると、強さ <math><mi>E</mi></math> は次のとおりです。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>E</mi><mo>=</mo><mfrac><mrow><msub><mi>I</mi><mn>0</mn></msub><mspace width=".17em"/><msup><mi>cos</mi><mi>m</mi></msup><mspace width=".17em"/><mi>θ</mi></mrow><msup><mi>d</mi><mn>2</mn></msup></mfrac><mo>,</mo><mspace width="1em"/><mi>m</mi><mo>=</mo><mfrac><mrow><mi>ln</mi><mspace width=".17em"/><mn>0.5</mn></mrow><mrow><mi>ln</mi><mspace width=".17em"/><mi>cos</mi><mspace width=".17em"/><msub><mi>θ</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mrow></mfrac></mrow></math>
+</div>
+<p><math><msub><mi>θ</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></math> は強さが半分になる角度です。このツールの LED では 17° なので <math><mi>m</mi></math> は約 15.5 になります<Cite n={7} />。<math><msub><mi>I</mi><mn>0</mn></msub></math> = 130 mW/sr の光は、読み取れる最小の強さを 0.27 mW/m² とすると、正面で約 22 m 先まで届きます。</p>
+<p>壁に当たった光はさまざまな向きに散らばります。壁に当たる光の量を <math><mi>Φ</mi></math>、照り返す割合を <math><mi>ρ</mi></math>、壁の正面から測った受光部の向きを <math><mi>φ</mi></math>、壁から受光部までの距離を <math><mi>r</mi></math> とすると、受光部の強さは次のとおりです。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>E</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mi>Φ</mi><mspace width=".17em"/><mi>cos</mi><mspace width=".17em"/><mi>φ</mi></mrow><mrow><mi>π</mi><msup><mi>r</mi><mn>2</mn></msup></mrow></mfrac></mrow></math>
+</div>
+<p>まっすぐ届く光よりずっと弱くなりますが、部屋の中なら壁に向けても読み取れることがあります。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>機器の番号とボタンの番号は説明用に決めた値で、実在の機器とは関係がない</li>
+  <li>信号は 38 kHz の 8 倍の細かさで計算する。波形も判定も届いた光に雑音を足してから受光部の計算をした結果である</li>
+  <li>読み取れる最小の強さは部品の代表的な値の 1.5 倍とする。個体差で感度の低いものに合わせるためである</li>
+  <li>壁や家具はどれも赤外線の 70 % を照り返し、光はどの向きにも同じように散らばるとする</li>
+  <li>2 回目からの照り返しは部屋の全体に同じ強さで広がるとみなす</li>
+  <li>「照明が邪魔をする」の照明は 39.5 kHz で点滅し、明るさが 1 秒に 100 回増減するとする</li>
+  <li>家製協の形式の後ろの 28 ビットは補助 4・ボタンの番号 8・補助 8・確認の値 8 とする</li>
+  <li>押し続けたときの短い合図は図に出さず、「実際の速さ」で音量が変わり続けることだけを再現する</li>
+  <li>遅くした表示では、光が 1 m 進む間に信号の時間が 4.6 ms 進むとする。実際は約 3.3 ns である</li>
+  <li>リモコンは見やすいように実物の約 1.5 倍で描く</li>
+</ul>

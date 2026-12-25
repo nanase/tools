@@ -1,0 +1,46 @@
+---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
+// 動作原理と出典
+---
+<h3>崩れる範囲の違い</h3>
+<div class="tt-w"><table class="tt">
+  <thead><tr><th scope="col">形式</th><th scope="col">1 か所の書き換え</th><th scope="col">1 バイトの欠落</th><th scope="col">元に戻る所</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">PCM</th><td>値 1 つ</td><td>残り全部</td><td>なし。2 バイトの倍数の欠落なら、時刻がずれるだけ</td></tr>
+    <tr><th scope="row">ADPCM</th><td>ブロックの終わりまで</td><td>残り全部</td><td>次のブロックの先頭。位置がずれなければ戻る</td></tr>
+    <tr><th scope="row">MP3</th><td>1 フレームほど</td><td>数フレーム</td><td>次に見つかったフレームの目印</td></tr>
+  </tbody>
+</table></div>
+
+<h3>PCM</h3>
+<p>値をそのまま並べた形式です。<a href="../pcm/">PCM のページ</a>で、値を作る手順を見られます。ここでは 1 つの値を 2 バイトで表しています。値どうしに関係がないので、1 か所を書き換えても隣の値は変わりません。一方で値の区切りを示す目印がなく、1 バイト抜けると、ある値の後ろの半分と次の値の前の半分が組になります。</p>
+
+<h3>ADPCM</h3>
+<p>前の値から予測し、予測との差を 4 ビットで記録する形式です。くわしくは <a href="../adpcm/">ADPCM のページ</a>にあります。WAV の IMA ADPCM では、ブロックの先頭に値そのものと段階の番号を書き、ブロックごとに独立して戻せます<Cite n={1} />。1 か所の傷は値と段階の両方をずらし、ブロックの終わりまで残ります。ブロックの始まりはバイト数で決まるので、1 バイト抜けると次の先頭の値も別の所から読みます。</p>
+
+<h3>MP3</h3>
+<p>1152 個の値をまとめて波の強さに直し、縮める形式です。手順は <a href="../mp3/">MP3 のページ</a>で見られます。フレームの先頭には決まった並びの目印があるので、データが抜けても次の目印を探して読み直せます。</p>
+<p>MP3 は、先のフレームのデータを前のフレームの空きに入れられます。どこまで前に戻って読むかは、フレームごとに書かれています<Cite n={2} />。このため、壊した所の少し後ろの音が崩れたり、フレームが 1 つ欠けると続くフレームも読めなくなったりします。</p>
+
+<h3>ヘッダ</h3>
+<p>WAV は、サンプリング周波数をファイルの先頭に 1 度だけ書きます。ここが変わると、全体の速さと高さが変わります。MP3 は同じことをフレームごとに書くので、1 つ壊れてもほかのフレームは読めます。</p>
+
+<h3>出典</h3>
+<Refs>
+  <Ref for="IMA ADPCM のブロックの形と独立（DVI ADPCM の章）">Microsoft, <a href="https://www.mmsp.ece.mcgill.ca/Documents/AudioFormats/WAVE/Docs/RIFFNEW.pdf" target="_blank" rel="noopener">Multimedia Data Standards Update</a>, 1994-04-15</Ref>
+  <Ref for="前のフレームに置いたデータへの参照（3 章）">R. Finlayson, <a href="https://www.rfc-editor.org/rfc/rfc5219" target="_blank" rel="noopener">RFC 5219: A More Loss-Tolerant RTP Payload Format for MP3 Audio</a>, 2008</Ref>
+  <Ref for="壊れたフレームの扱い"><a href="https://github.com/lieff/minimp3" target="_blank" rel="noopener">minimp3</a>, minimp3.h の mp3d_find_frame と L3_restore_reservoir</Ref>
+</Refs>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li><b>崩れた音</b>: 壊す前のファイルを戻した音と違う所。時刻だけがずれて同じ音が続く所は数えない</li>
+  <li><b>図の範囲</b>: 4 秒の音のうち 1.85 秒</li>
+  <li><b>WAV</b>: ヘッダの値を信じて読む。長さの値は使わない</li>
+  <li><b>ADPCM の範囲を外れた段階の番号</b>: 0〜88 に収めて読み続ける</li>
+  <li><b>MP3 の読めないフレーム</b>: 目印があれば、詰めずに無音にする<Cite n={3} />。目印を見失ったフレームは抜けるので、後ろの音の時刻が早まる</li>
+  <li><b>符号化</b>: 44.1 kHz のモノラル。ADPCM は 1 ブロック 1024 バイト、MP3 は 64 kbps</li>
+  <li><b>音の大きさ</b>: 10 ms ごとの大きさと瞬間の振れを、元の音の最大までに抑える。崩れて続く所は、耳の感じ方に合わせた大きさ（ITU-R BS.1770 の K 特性）も元の音の平均までに抑える</li>
+</ul>
