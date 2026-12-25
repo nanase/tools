@@ -1,0 +1,85 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: 'シャドウマップの考え方と、深度からバイアスを引く方法',
+    src: 'L. Williams, “Casting Curved Shadows on Curved Surfaces,” Proceedings of SIGGRAPH ’78, pp. 270–274, 1978',
+    url: 'https://doi.org/10.1145/800248.807402',
+  },
+  {
+    for: '深度を比べた結果を平均する PCF',
+    src: 'W. T. Reeves, D. H. Salesin, and R. L. Cook, “Rendering Antialiased Shadows with Depth Maps,” Proceedings of SIGGRAPH ’87, pp. 283–291, 1987',
+    url: 'https://doi.org/10.1145/37401.37435',
+  },
+  {
+    for: '半影の幅の見積もりと、PCSS の 3 つの手順',
+    src: 'R. Fernando, “Percentage-Closer Soft Shadows,” NVIDIA, 2005',
+    url: 'https://developer.download.nvidia.com/shaderlibrary/docs/shadow_PCSS.pdf',
+  },
+  {
+    for: 'シャドウアクネとピーターパン現象、傾きに応じたバイアス',
+    src: 'Microsoft, “Common Techniques to Improve Shadow Depth Maps”（2026 年 12 月 25 日に確認）',
+    url: 'https://learn.microsoft.com/en-us/windows/win32/dxtecharts/common-techniques-to-improve-shadow-depth-maps',
+  },
+];
+---
+<h3>深度の記録と比較</h3>
+<p>初めに光源の位置から場面を描き、画素 <math><mrow><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math> ごとに最初に当たる面までの深度 <math><mi>z</mi></math> を記録します<Cite n={1} />。次に画面を描くときは、面の上の点を光源から見た座標に直し、画素の位置と点の深度 <math><mi>d</mi></math> を求めます。バイアスを <math><mi>b</mi></math> とすると、次の式が成り立つ点が影です。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>d</mi><mo>−</mo><mi>b</mi><mo>&gt;</mo><mi>z</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math>
+</div>
+<p>太陽の光は平行とみなし、深度を光の向きに沿って測ります。電球の光は 1 点から広がるので、遠い面ほど 1 画素が受け持つ範囲が広くなります。</p>
+
+<h3>必要なバイアス</h3>
+<p>シャドウマップに収める幅を <math><mi>W</mi></math>、一辺の画素数を <math><mi>N</mi></math> とすると、1 画素の幅 <math><mi>p</mi></math> は次のとおりです。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>p</mi><mo>=</mo><mfrac><mi>W</mi><mi>N</mi></mfrac></mrow></math>
+</div>
+<p>1 画素に記録できる深度は一つだけです。光の来る向きと面に垂直な向きのなす角を <math><mi>θ</mi></math> とすると、画素の中央から端までの間に深度は次の <math><mi>Δ</mi></math> だけ変わります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>Δ</mi><mo>=</mo><mfrac><mi>p</mi><mn>2</mn></mfrac><mspace width=".17em"/><mi>tan</mi><mspace width=".17em"/><mi>θ</mi></mrow></math>
+</div>
+<p>バイアスがこれより小さいと、面が自分の影に入ってしま模様が現れます<Cite n={[1, 4]} />。傾きに応じたバイアスは <math><mrow><mi>tan</mi><mspace width=".17em"/><mi>θ</mi></mrow></math> に比例した値を足す方法で、光が正面から当たる面のバイアスを大きくせずに済みます<Cite n={4} />。</p>
+<p>バイアスが大きすぎると、遮る物との深度の差がバイアスより小さい所に光が届いた扱いになります。水平な床に薄い板を立てたとき、太陽の高さを <math><mi>h</mi></math> とすると、影は板から <math><mrow><mi>b</mi><mspace width=".17em"/><mi>cos</mi><mspace width=".17em"/><mi>h</mi></mrow></math> だけ離れて始まります。</p>
+
+<h3>PCF</h3>
+<p>深度は平均しても正しい影になりません。近い物と遠い物の深度を平均した値は、どちらの面の位置も表さないからです。PCF（percentage-closer filtering）は先に画素ごとに深度を比べ、光が届くと判定された割合 <math><mi>s</mi></math> を明るさに使います<Cite n={2} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>s</mi><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><msub><mi>c</mi><mi>i</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub></mrow></mfrac></mrow></math>
+</div>
+<p><math><msub><mi>c</mi><mi>i</mi></msub></math> は画素 <math><mi>i</mi></math> で光が届けば 1、影なら 0 です。重み <math><msub><mi>w</mi><mi>i</mi></msub></math> には、平均する正方形と画素が重なる面積を使います。平均する範囲はどこでも同じなので、ぼけの幅は物からの距離で変わりません。</p>
+
+<h3>PCSS</h3>
+<p>太陽や電球には大きさがあるので、影の縁には光源の一部だけが見える半影ができます。PCSS（percentage-closer soft shadows）は、点ごとに次の順で半影の幅を見積もります<Cite n={3} />。</p>
+<ol class="tl">
+  <li>まわりの画素から、点より光源に近い深度を集めて平均する</li>
+  <li>平均した深度を遮る物の深度とみなし、半影の幅を求める</li>
+  <li>求めた幅の範囲で PCF をかける</li>
+</ol>
+<p>光源の直径を <math><mi>L</mi></math>、遮る物の深度を <math><msub><mi>d</mi><mi>b</mi></msub></math>、影を受ける点の深度を <math><msub><mi>d</mi><mi>r</mi></msub></math> とすると、半影の幅 <math><mi>w</mi></math> は相似な三角形から次のように決まります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>w</mi><mo>=</mo><mfrac><mrow><msub><mi>d</mi><mi>r</mi></msub><mo>−</mo><msub><mi>d</mi><mi>b</mi></msub></mrow><msub><mi>d</mi><mi>b</mi></msub></mfrac><mspace width=".17em"/><mi>L</mi></mrow></math>
+</div>
+<p>太陽では視直径を <math><mi>α</mi></math> として、次の式を使います。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>w</mi><mo>=</mo><mn>2</mn><mo stretchy="false">(</mo><msub><mi>d</mi><mi>r</mi></msub><mo>−</mo><msub><mi>d</mi><mi>b</mi></msub><mo stretchy="false">)</mo><mspace width=".17em"/><mi>tan</mi><mfrac><mi>α</mi><mn>2</mn></mfrac></mrow></math>
+</div>
+<p>遮る物を一つの深度で代表させるので、高さの違う物が重なる所では実際の影とずれます。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>「正解」は光源の面を 256 点に分け、それぞれから 2048 画素四方で記録した深度と比べた結果の平均である</li>
+  <li>傾きに応じたバイアスは 1 画素の幅の 0.75 倍に <math><mrow><mi>tan</mi><mspace width=".17em"/><mi>θ</mi></mrow></math> を掛けた値で、<math><mrow><mi>tan</mi><mspace width=".17em"/><mi>θ</mi></mrow></math> は 8 までとする。PCF と PCSS では平均する範囲に合わせて増やす</li>
+  <li>PCSS は遮る物を 36 点で探し、64 点の結果を平均する</li>
+  <li>画面が止まっている間は画素より細かくずらした 16 枚を重ね、画面の側の画素によるギザギザを抑える</li>
+  <li>空からの光は場面の頂点ごとに 96 の向きを調べて決め、シャドウマップの設定では変えない</li>
+  <li>奥の並木と生け垣はシャドウマップに入れず、影を落とさない</li>
+  <li>電球の光は笠の下に広がる分だけを 1 枚に記録する</li>
+</ul>

@@ -1,0 +1,189 @@
+/** シャドウマップのページの入口 */
+import { pixelRatio } from '@lib/gfx/canvas';
+import { watchGLLoss } from '@lib/gfx/context-loss';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, setText } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
+import { RM } from '@lib/ui/motion';
+import { Toggle } from '@lib/ui/toggle';
+import { Ctl } from './ctl';
+import { fly } from './fly';
+import { mountHow } from './how';
+import { splitter } from './splitter';
+import { type Place, type Show, Tour } from './tour';
+
+initToolPage();
+mountHow($('#shd-how'));
+
+const view = $('#shd-view'),
+  cv = $<HTMLCanvasElement>('#shd-cv'),
+  busy = $('#shd-busy'),
+  tour = new Tour();
+let ctl: Ctl | null = null,
+  /** 深度の明暗の範囲。場面か条件が変わったら測り直す */
+  range: readonly [number, number] | null = null;
+const wake = (): void => loop.start();
+
+const watch = watchGLLoss(
+  cv,
+  { msg: $('#shd-msg'), view, busy },
+  {
+    kept: () => false,
+    stop: () => {
+      ctl = null;
+      loop.cancel();
+    },
+  },
+);
+
+/* ---------- 視点と面の表示 ---------- */
+const to = new Choice<Place>($('#shd-fly'), (v) => {
+    tour.stop();
+    tour.at = v;
+    move();
+  }),
+  show = new Choice<Show>($('#shd-show'), (v) => {
+    tour.stop();
+    tour.show = v;
+    move();
+  }),
+  play = new Toggle($('#shd-play'), {
+    onChange(on) {
+      if (on) tour.play();
+      else halt();
+      wake();
+    },
+  });
+function move(): void {
+  if (RM.matches) tour.jump();
+  wake();
+}
+/** ほかの操作をしたので順に見せるのをやめ、ふだんの画面に戻す */
+function halt(): void {
+  if (!tour.on) return;
+  tour.stop();
+  tour.at = 'cam';
+  tour.show = '0';
+  move();
+}
+/** 見る向きを変えるので、画面の視点へ戻す */
+function mine(): Ctl | null {
+  halt();
+  if (tour.at === 'light') {
+    tour.at = 'cam';
+    move();
+  }
+  return ctl;
+}
+/** 視点と面の表示のボタンを、いまの状態に合わせる */
+function buttons(): void {
+  if (to.value !== tour.at) to.set(tour.at);
+  if (show.value !== tour.show) show.set(tour.show);
+  if (play.on !== tour.on) play.set(tour.on);
+}
+
+const grid = new Toggle($('#shd-grid'), { key: 'grid', onChange: wake }),
+  split = splitter(wake);
+
+let drag: { x: number; y: number; id: number; on: boolean } | null = null;
+cv.addEventListener('pointerdown', (e) => {
+  if (e.button || !e.isPrimary) return;
+  halt();
+  drag = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false };
+});
+cv.addEventListener('pointermove', (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x,
+    dy = e.clientY - drag.y;
+  if (!drag.on) {
+    if (Math.hypot(dx, dy) < 5) return;
+    drag.on = true;
+    cv.setPointerCapture(e.pointerId);
+  }
+  drag.x = e.clientX;
+  drag.y = e.clientY;
+  /* 指の上下はページを送るのに使う */
+  mine()?.turn(-dx * 0.006, e.pointerType === 'mouse' ? dy * 0.006 : 0);
+});
+for (const k of ['pointerup', 'pointercancel'] as const)
+  cv.addEventListener(k, () => {
+    drag = null;
+  });
+cv.addEventListener('keydown', (e) => {
+  const d = { ArrowLeft: [-0.08, 0], ArrowRight: [0.08, 0], ArrowUp: [0, 0.06], ArrowDown: [0, -0.06] }[e.key];
+  if (!d) return;
+  e.preventDefault();
+  mine()?.turn(d[0], d[1]);
+});
+$('#shd-ops').addEventListener('click', (e) => {
+  const v = (e.target as Element).closest<HTMLElement>('[data-v]')?.dataset.v;
+  if (!v) return;
+  const c = mine();
+  if (v === 'home') c?.home();
+  else c?.scale(v === 'in' ? 0.8 : 1.25);
+});
+
+/* ---------- 描画 ---------- */
+/** 表示の大きさに合わせてキャンバスの画素を決める */
+function sizeUp(c: Ctl): number {
+  const r = pixelRatio(2);
+  c.eng.resize(Math.max(1, Math.round(cv.clientWidth * r)), Math.max(1, Math.round(cv.clientHeight * r)));
+  return r;
+}
+const loop = frameLoop(
+  (dt) => {
+    if (!ctl?.ready) return false;
+    const moving = tour.step(dt),
+      dpr = sizeUp(ctl),
+      e = ctl.eng;
+    buttons();
+    /* 動き始めと終わりをなめらかにする */
+    const s = tour.t ** 3 * (tour.t * (6 * tour.t - 15) + 10),
+      f = fly(ctl.cam(), e.light, s, e.size[0] / e.size[1], ctl.scene.reach ?? 45);
+    range ??= e.span();
+    const more = e.frame(
+      { cam: f.cam, fogEye: f.fogEye, show: tour.fade, grid: grid.on, range, split: split.at, dpr },
+      4,
+    );
+    busy.hidden = true;
+    setText('#shd-cap', tour.caption);
+    $('#shd-key').hidden = tour.show !== '2';
+    $('#shd-trk').style.setProperty('--t', String(s));
+    return moving || more;
+  },
+  { maxDt: 0.05 },
+);
+new ResizeObserver(wake).observe(cv);
+
+/** 読み終える前に触れた */
+let touched = false;
+view.closest('.pnl')?.addEventListener(
+  'pointerdown',
+  () => {
+    touched = true;
+  },
+  { once: true },
+);
+async function open(): Promise<void> {
+  const c = new Ctl(cv, {
+    view: wake,
+    cond() {
+      range = null;
+      halt();
+      wake();
+    },
+    loading() {
+      busy.hidden = false;
+    },
+  });
+  await c.eng.init();
+  if (watch.lost) return;
+  ctl = c;
+  sizeUp(c);
+  await c.start();
+  /* 開いた直後に 1 度だけ順に見せる。触れたらやめる */
+  if (!RM.matches && !touched) tour.play();
+  wake();
+}
+open().catch((e: unknown) => watch.fail(e, 'このブラウザでは立体の図を表示できません（WebGL2 が必要です）'));

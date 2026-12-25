@@ -1,0 +1,79 @@
+/* シャドウマップのページだけのスタイル。クラス名には shd- を付ける。映像はテーマに依らず暗い地 */
+
+/* 並び: 映像と条件を 1 つにまとめる。狭い画面では映像を上に残し、見ながら条件を変えられるようにする */
+.shd-work{display:grid;gap:inherit;grid-template-columns:minmax(0,1fr);min-width:0}
+.shd-low{display:grid;gap:inherit;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.shd-low .prow{--sw:0px;--uw:36px}
+.shd-low .pn{word-break:auto-phrase}
+
+/* 映像 */
+.shd-stage{margin:-12px -14px -14px}
+.shd-view{position:relative;isolation:isolate;height:620px;background:var(--vf-black);overflow:hidden;user-select:none;-webkit-user-select:none}
+.shd-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.shd-view canvas:active{cursor:grabbing}
+.shd-view canvas:focus-visible{outline:2px solid var(--vf-ink);outline-offset:-3px}
+.shd-view.nogl canvas{visibility:hidden}
+.shd-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;color:var(--vf-msg-ink);font-size:14px;text-align:center;pointer-events:none}
+.shd-msg[hidden]{display:none}
+
+/* 映像に重ねるもの */
+.shd-top{position:absolute;left:12px;top:12px;z-index:4;display:flex;gap:8px}
+.shd-note,.shd-key,.shd-cap,.shd-tag{position:absolute;z-index:2;margin:0;border-radius:6px;background:var(--vf-veil-2);color:var(--vf-tag-ink);font-size:12.5px;line-height:1.6;white-space:nowrap;pointer-events:none}
+.shd-note{left:12px;top:54px;padding:3px 10px}
+.shd-note:empty{display:none}
+.shd-key{right:12px;top:12px;display:flex;align-items:center;gap:6px;padding:5px 12px}
+.shd-key[hidden]{display:none}
+.shd-key i{width:60px;height:8px;border-radius:4px;background:linear-gradient(90deg,#fff2d1,#6b99ad 50%,#12213d)}
+.shd-key .shd-hat{width:18px;height:12px;margin-left:10px;border-radius:2px;background:repeating-linear-gradient(135deg,#f97b2c 0 2px,#ffe7b5 2px 5px)}
+.shd-tag{bottom:118px;padding:2px 9px;font-size:12px}
+.shd-tag[hidden]{display:none}
+.shd-cap{left:50%;bottom:76px;transform:translateX(-50%);padding:4px 14px;font-size:14px;font-weight:600}
+.shd-cap:empty{visibility:hidden}
+.shd-fly{position:absolute;left:50%;bottom:12px;z-index:3;display:flex;align-items:flex-start;gap:8px;width:max-content;transform:translateX(-50%)}
+/* 視点の切り替えの下に、いまの位置を点で示す */
+.shd-trk{position:relative;height:3px;margin:5px 25% 0;border-radius:2px;background:#ffffff80;box-shadow:0 0 0 1px #0006}
+.shd-trk i{position:absolute;top:-4px;left:calc(var(--t,0)*100%);width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--ch1);border:2px solid #fff;box-shadow:0 0 3px #000a}
+.shd-bl,.shd-ops{position:absolute;bottom:12px;z-index:3;display:flex;gap:6px}
+.shd-bl{left:12px}
+.shd-ops{right:12px}
+.shd-ops button{min-width:36px;min-height:34px;padding:0 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:600 13px/1.3 var(--sans);white-space:nowrap;cursor:pointer;box-shadow:0 1px 4px var(--key-sh)}
+.shd-ops button:hover{border-color:var(--ink-3)}
+.shd-view .seg{background:var(--surface);box-shadow:0 1px 4px var(--key-sh),inset 0 0 0 1px var(--line)}
+.shd-view .seg button{height:30px;padding:0 11px;font:500 12.5px/1 var(--sans);white-space:nowrap}
+.shd-view .tg{min-height:34px;box-shadow:0 1px 4px var(--key-sh)}
+
+/* 正解の影との境目 */
+.shd-line{position:absolute;top:0;bottom:0;left:50%;z-index:2;width:32px;margin-left:-16px;cursor:ew-resize;touch-action:none}
+.shd-line[hidden]{display:none}
+.shd-line::before{content:"";position:absolute;left:15px;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 4px #000a}
+.shd-line::after{content:"";position:absolute;left:3px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;background:linear-gradient(#333,#333) 11px 50%/1.5px 10px no-repeat,linear-gradient(#333,#333) 14.5px 50%/1.5px 10px no-repeat,#fff;box-shadow:0 1px 5px #0009}
+.shd-line:focus-visible::after{outline:2px solid var(--vf-ink);outline-offset:3px}
+
+@media (--not-pc){
+  .shd-low{grid-template-columns:minmax(0,1fr)}
+  .shd-view{height:min(108vw,560px)}
+  .shd-fly{bottom:56px}
+  .shd-cap{bottom:118px;font-size:13px}
+  .shd-tag{bottom:158px}
+  .shd-key{top:54px}
+}
+@media (--max-600){
+  .shd-top{left:8px;right:8px;top:8px;gap:6px}
+  .shd-top .pk-b{padding:0 10px;font-size:12px}
+  #shd-case .pk-l{left:auto;right:0}
+  .shd-note{left:8px;top:54px;font-size:12px}
+  .shd-key{right:8px;top:86px;font-size:12px}
+  .shd-bl{left:8px;bottom:8px}
+  .shd-ops{right:8px;bottom:8px}
+  .shd-ops button{min-height:40px}
+  .shd-view .shd-bl .tg{min-height:40px}
+}
+/* 縦長の画面では、条件を変えている間も映像を上に残す */
+@media (max-width:899px) and (min-height:640px) and (max-aspect-ratio:3/4){
+  .shd-work>.shd-fig{position:sticky;top:calc(var(--rail-h) - 1px);z-index:12}
+}
+
+/* しくみの図。黄は光の届く所、青は影 */
+#shd-how{--shd-sun:#d9960a;--shd-dark:#2d5b94;--shd-solid:#8d8576}
+@media (--dark){#shd-how{--shd-sun:#f2c230;--shd-dark:#4a86d0;--shd-solid:#9a917f}}
+#shd-how canvas{aspect-ratio:172/104}
