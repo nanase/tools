@@ -2,7 +2,7 @@
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { comma } from '@lib/num/format';
 import { cssVars } from '@lib/ui/theme';
-import { type Coded, diffRgba, INTRA, MB, MB_BITS, type Pic, toRgba } from './codec';
+import { type Coded, diffRgba, INTRA, MB, MB_BITS, type Pic, SKIP, toRgba } from './codec';
 import { COLS, H, W } from './scenes';
 
 type G = CanvasRenderingContext2D;
@@ -176,7 +176,7 @@ export function bars(cv: HTMLCanvasElement, coded: readonly (Coded | undefined)[
       };
     box(c.kind === 'I' ? '--ink-3' : '--ch1', mv, c.bits * k);
     box('--ch2', 0, mv);
-    if (bw > 13 || c.kind === 'I')
+    if (c.kind === 'I')
       text(g, c.kind, x + ww / 2, h - 4, css(on ? '--ink' : '--ink-2'), {
         size: 12,
         align: 'center',
@@ -197,7 +197,8 @@ export interface Sheets {
 }
 /** ビット数のバーを絵の横に並べる幅 */
 const WIDE = 1000;
-export function block(cv: HTMLCanvasElement, c: Coded, i: number, im: Sheets): void {
+/** diff は動き補償なしのコマ。ベクトルを書かない */
+export function block(cv: HTMLCanvasElement, c: Coded, i: number, im: Sheets, diff: boolean): void {
   const w = cv.clientWidth,
     wide = w > WIDE,
     sep = wide ? 34 : 20,
@@ -254,20 +255,25 @@ export function block(cv: HTMLCanvasElement, c: Coded, i: number, im: Sheets): v
     text(g, '前のコマ', X(0) + T / 2, y0 - 8, css('--ink-2'), { align: 'center' });
     arrow(g, X(0) + T + 6, mid, X(1) - 6, mid, css('--ch2'), wide ? 9 : 7);
   }
-  tile(1, im.pred, intra ? '周りから予測' : '写したブロック', css('--ch2'));
+  tile(1, im.pred, intra ? '周りから予測' : '写し元', css('--ch2'));
   tile(2, im.diff, '残差', css('--ch1'));
-  tile(3, im.cur, '今のブロック', PICKED);
+  tile(3, im.cur, '今のコマ', PICKED);
   text(g, '＋', X(2) - sep / 2, mid + 7, ink, { size: 18, align: 'center' });
   text(g, '＝', X(3) - sep / 2, mid + 7, ink, { size: 18, align: 'center' });
   /* ビット数 */
   const lx = wide ? X(3) + T + 34 : 2,
     ly = wide ? y0 + 6 : y0 + T + 18,
-    lw = wide ? 196 : 146,
+    lw = 100,
     full = Math.min(300, w - lx - lw - 104);
   for (const [n, name, v, col] of [
-    [0, intra ? '予測の向きと種類' : wide ? '動きベクトルとブロックの種類' : '動きベクトルと種類', c.bMv[i], '--ch2'],
+    [
+      0,
+      intra ? '予測の向き' : c.mode[i] === SKIP ? 'スキップ' : diff ? 'ブロックの種類' : '動きベクトル',
+      c.bMv[i],
+      '--ch2',
+    ],
     [1, '残差', c.bRes[i], '--ch1'],
-    [2, wide ? '圧縮前（16 × 16 画素）' : '圧縮前', MB_BITS, '--ink-3'],
+    [2, '圧縮前', MB_BITS, '--ink-3'],
   ] as const) {
     const y = ly + n * (wide ? 36 : 23),
       bw = Math.max(v ? 2 : 0, Math.min(1, v / MB_BITS) * full);

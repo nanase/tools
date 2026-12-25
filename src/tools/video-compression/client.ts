@@ -1,4 +1,4 @@
-/** 動画の圧縮: 再生される映像と書くデータを並べて動かし、押したブロックの写し元と残差を開く */
+/** 動画の圧縮: 映像と書くデータを並べて動かし、押したブロックの写し元と残差を開く */
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice, choice } from '@lib/ui/choice';
 import { $, $$, setText } from '@lib/ui/dom';
@@ -9,10 +9,10 @@ import { store, stored, storeToggle } from '@lib/ui/store';
 import { onThemeChange } from '@lib/ui/theme';
 import { Toggle } from '@lib/ui/toggle';
 import { FileError, loadFile, loadScene } from './clips';
-import { type Coded, INTRA, MB_BITS, METHODS, type Method, newPic, type Pic, predictFrame, SKIP } from './codec';
+import { type Coded, INTRA, METHODS, type Method, newPic, type Pic, predictFrame, SKIP } from './codec';
 import { bars, block, frame, open, putDiff, putPic, sheet, vectors } from './draw';
 import { Engine } from './engine';
-import { HOW, kb, type Mode, NAME, rawText, UNREAD } from './say';
+import { HOW, kb, type Mode, MV_KEY, UNREAD } from './say';
 import { COLS, H, MAX_SIZE, RAW, ROWS, SCENE0, SCENES, type SceneId, sceneOf, sizeOf, W } from './scenes';
 
 initToolPage();
@@ -31,6 +31,8 @@ const src = $<HTMLCanvasElement>('#vc-src'),
 /** いまの映像と、見ているコマ・選んだブロック（なければ −1） */
 let pics: readonly Pic[] = [],
   scene: SceneId | 'file' = SCENE0,
+  /** 場面のボタンに出す名前。読み込めなかったときに戻す */
+  named = '',
   at = 0,
   picked = -1,
   mode: Mode = 'mc',
@@ -89,8 +91,8 @@ function screens(): void {
     b.globalAlpha = 1;
   }
   if (picked >= 0) for (const g of [a, b]) frame(g, picked, s);
-  setText('#vc-n', `${shown.n + 1} / ${shown.of} コマ目`);
-  setText('#vc-what', c.kind === 'I' ? 'I フレーム（このコマだけで圧縮）' : NAME[shown.mode]);
+  setText('#vc-n', `${shown.n + 1} / ${shown.of}`);
+  $('#vc-what').dataset.k = c.kind;
   setText('#vc-size', `${kb(c.bits / 8)} KB`);
 }
 
@@ -101,21 +103,12 @@ function detail(): void {
   box.hidden = picked < 0;
   if (picked < 0 || !shown) return;
   const c = shown.coded,
-    i = picked;
-  block($<HTMLCanvasElement>('#vc-bc'), c, i, im);
-  $('#vc-key').classList.toggle('vc-off', c.mode[i] === INTRA);
-  const total = Math.max(1, c.bMv[i] + c.bRes[i]),
-    shift = [toward(c.mv[i * 2], '左', '右'), toward(c.mv[i * 2 + 1], '上', '下')].filter(Boolean).join('、'),
-    from = shift ? `前のコマで${shift}ずれた所` : '前のコマの同じ場所',
-    rate = total * 1.5 < MB_BITS ? `1/${Math.round(MB_BITS / total)}` : `${Math.round((total / MB_BITS) * 100)} %`;
-  setText(
-    '#vc-say',
-    c.mode[i] === INTRA
-      ? `${c.kind === 'I' ? 'I フレームはほかのコマを使いません。' : 'このブロックに似た所は前のコマにありません。'}周りの画素から予測し、残差を足します。合わせて圧縮前の ${rate} です。`
-      : c.mode[i] === SKIP
-        ? `${from}を写すだけのスキップです。書くのは ${c.bMv[i]} ビットだけです。`
-        : `${from}を写し、残差を足します。合わせて圧縮前の ${rate} です。`,
-  );
+    i = picked,
+    cv = $<HTMLCanvasElement>('#vc-bc');
+  block(cv, c, i, im, shown.mode === 'diff');
+  const shift = [toward(c.mv[i * 2], '左', '右'), toward(c.mv[i * 2 + 1], '上', '下')].filter(Boolean).join('、'),
+    from = c.mode[i] === INTRA ? '周りから予測' : `写し元は${shift || '同じ場所'}`;
+  cv.setAttribute('aria-label', `${from}。${c.mode[i] === SKIP ? 'スキップ' : `残差 ${c.bRes[i]} ビット`}`);
 }
 
 /* ---------- 書き方ごとの量 ---------- */
@@ -135,8 +128,7 @@ function totals(): void {
       }
     }
     for (const [j, b] of $$('b', r).entries()) b.style.width = part[j] ? `max(2px, ${(part[j] / max) * 100}%)` : '0';
-    setText($('output', r), ready(m) ? `${kb(bytes(m))} KB` : '計算中…');
-    setText($('em', r), ready(m) ? `1/${Math.round((pics.length * RAW) / bytes(m))}` : '');
+    setText($('output', r), ready(m) ? `1/${Math.round((pics.length * RAW) / bytes(m))}` : '…');
     r.toggleAttribute('data-on', m === mode);
   }
 }
@@ -151,8 +143,8 @@ function list(): void {
     for (const [i, e] of $$('.vc-bs>span', r).entries()) {
       const m = METHODS[i],
         n = v === scene && ready(m) ? bytes(m) : sizeOf(v, m, +step.value, +gop.value);
-      $('i', e).style.width = `${Math.min(1, n / MAX_SIZE) * 76}%`;
-      setText($('b', e), `${kb(n)} KB`);
+      $('i', e).style.width = `${Math.min(1, n / MAX_SIZE) * 84}%`;
+      if (m === 'mc') setText($('b', e), `${kb(n)} KB`);
     }
   }
 }
@@ -211,6 +203,7 @@ function show(m: Mode): void {
   $<HTMLButtonElement>('#vc-vec').disabled = m === 'diff';
   $('#vc-lv').classList.toggle('vc-off', m === 'diff');
   setText('#vc-how', HOW[m]);
+  setText('#vc-mv', MV_KEY[m]);
   prepare();
   paint();
 }
@@ -234,27 +227,27 @@ const menu = new PickMenu<SceneId>($('#vc-scene'), (v) => void choose(v));
 function begin(p: readonly Pic[], v: SceneId | 'file', name: string): void {
   pics = p;
   scene = v;
+  named = name;
   at = RM.matches ? Math.min(5, p.length - 1) : 0;
   picked = -1;
   loading = false;
   /* ファイルを見ている間は、どの場面にも印を付けない */
   menu.set(v as SceneId);
-  setText(menu.btn, `場面: ${name}`);
-  setText('#vc-raw', rawText(p.length));
+  setText(menu.btn, name);
+  setText('#vc-raw', `${kb(p.length * RAW)} KB`);
   bar.setAttribute('aria-valuemax', String(p.length));
   encode();
 }
 async function choose(v: SceneId): Promise<void> {
   const my = ++turn,
-    { name } = sceneOf(v) ?? SCENES[0],
-    before = menu.btn.textContent ?? '';
+    { name } = sceneOf(v) ?? SCENES[0];
   fileTurn++;
   msg.className = 'msg';
   msg.textContent = msg.dataset.first ?? '';
   loading = true;
   menu.set(v);
-  setText(menu.btn, `場面: ${name}`);
-  busy.textContent = '映像を読み込み中…';
+  setText(menu.btn, name);
+  busy.textContent = '読み込み中…';
   try {
     const p = await loadScene(v);
     if (my !== turn) return;
@@ -265,7 +258,7 @@ async function choose(v: SceneId): Promise<void> {
     busy.textContent = UNREAD;
     if (!pics.length) return;
     menu.set(scene as SceneId);
-    setText(menu.btn, before);
+    setText(menu.btn, named);
   }
 }
 const input = $<HTMLInputElement>('#vc-fi');

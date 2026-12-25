@@ -33,21 +33,20 @@ const shot = (x: number, y: number, at: number, k = 1): string =>
 
 /* 1: 続けて撮った 2 コマと、その差。差には車だけが残る */
 const alike = (): string =>
-  text(27, 24, '前のコマ') +
-  text(80, 24, '今のコマ') +
-  text(133, 24, '差', 'vc-h-t') +
-  shot(3, 31, 10, 0.75) +
-  shot(56, 31, 20, 0.75) +
-  rect('vc-h-f', 109, 31, 48, 30) +
+  text(27, 28, '前のコマ') +
+  text(80, 28, '今のコマ') +
+  text(133, 28, '差', 'vc-h-t') +
+  shot(3, 35, 10, 0.75) +
+  shot(56, 35, 20, 0.75) +
+  rect('vc-h-f', 109, 35, 48, 30) +
   appear(
     30,
-    `<g transform="translate(109 31) scale(.75)">${path('vc-h-res', 'M10 31v-5q0 -1.5 1.5 -1.5h2l2.5 -4.5h7l3 4.5h6l-2 6.5z')}${path('vc-h-res vc-h-res2', 'M30 24.5h8q2 0 2 2v5h-9z')}</g>`,
-  ) +
-  text(80, 77, '動いた所だけが残る');
+    `<g transform="translate(109 35) scale(.75)">${path('vc-h-res', 'M10 31v-5q0 -1.5 1.5 -1.5h2l2.5 -4.5h7l3 4.5h6l-2 6.5z')}${path('vc-h-res vc-h-res2', 'M30 24.5h8q2 0 2 2v5h-9z')}</g>`,
+  );
 
 /* 2: コマを同じ大きさのブロックに区切る */
-const GX = 10,
-  GY = 7,
+const GX = 35,
+  GY = 15,
   GK = 1.4;
 const cells = (): string => {
   let s = '';
@@ -56,26 +55,16 @@ const cells = (): string => {
   return s;
 };
 const blocks = (): string =>
-  shot(GX, GY, 20, GK) +
-  cells() +
-  appear(
-    56,
-    rect('vc-h-now', GX + 24 * GK, GY + 16 * GK, 8 * GK) +
-      path('vc-h-d', `M${GX + 32 * GK} ${GY + 20 * GK}H108`) +
-      text(112, GY + 20 * GK - 2, '16×16', 'vc-h-t', 'start') +
-      text(112, GY + 20 * GK + 9, '画素', 'vc-h-t', 'start'),
-  ) +
-  text(80, 78, '1 つがマクロブロック');
+  shot(GX, GY, 20, GK) + cells() + appear(56, rect('vc-h-now', GX + 24 * GK, GY + 16 * GK, 8 * GK));
 
 /* 3: 前のコマの中で囲みを動かし、いちばん似た所で止める */
 const seek = (): string =>
-  text(38, 14, '前のコマ') +
-  text(122, 14, '今のコマ') +
-  shot(3, 20, 10, 1.1) +
-  shot(87, 20, 20, 1.1) +
-  rect('vc-h-now', 87 + 20 * 1.1, 20 + 18 * 1.1, 17.6) +
-  `<g class="vc-k-seek" style="${span(5, 60)}">${rect('vc-h-from', 3 + 10 * 1.1, 20 + 18 * 1.1, 17.6)}</g>` +
-  text(80, 80, 'いちばん似た所を選ぶ');
+  text(38, 20, '前のコマ') +
+  text(122, 20, '今のコマ') +
+  shot(3, 27, 10, 1.1) +
+  shot(87, 27, 20, 1.1) +
+  rect('vc-h-now', 87 + 20 * 1.1, 27 + 18 * 1.1, 17.6) +
+  `<g class="vc-k-seek" style="${span(5, 60)}">${rect('vc-h-from', 3 + 10 * 1.1, 27 + 18 * 1.1, 17.6)}</g>`;
 
 /* 4: 写し元までのずれを書く */
 const vector = (): string =>
@@ -83,13 +72,7 @@ const vector = (): string =>
   rect('vc-h-d', 27 + 34 * 1.65, 10 + 18 * 1.65, 26.4) +
   rect('vc-h-from', 27 + 10 * 1.65, 10 + 18 * 1.65, 26.4) +
   drawn('vc-h-ar', `M${27 + 42 * 1.65} ${10 + 26 * 1.65}H60`, 10, 45) +
-  appear(42, path('vc-h-ar', `M65 ${10 + 26 * 1.65 - 5}l-5 5l5 5`)) +
-  appear(
-    50,
-    text(136, 30, '左へ', 'vc-h-t', 'start') +
-      text(136, 41, '24', 'vc-h-t', 'start') +
-      text(136, 52, '画素', 'vc-h-t', 'start'),
-  );
+  appear(42, path('vc-h-ar', `M65 ${10 + 26 * 1.65 - 5}l-5 5l5 5`));
 
 /* 5: 今のブロックから写したブロックを引く */
 const CELL = [
@@ -112,8 +95,8 @@ const tile = (x: number, c: string, v: (i: number, j: number) => number): string
 /** 写したブロックが少しだけ違う所 */
 const OFF: Readonly<Record<string, number>> = { '1,1': 0.55, '2,0': 0.3, '1,2': 0.4 };
 const residual = (): string =>
-  text(28, 18, '今のブロック') +
-  text(80, 18, '写した所') +
+  text(28, 18, '今のコマ') +
+  text(80, 18, '写し元') +
   text(136, 18, '残差', 'vc-h-t') +
   tile(6, 'vc-h-px', (i, j) => CELL[j][i]) +
   slide(
@@ -129,8 +112,7 @@ const residual = (): string =>
   appear(
     44,
     tile(118, 'vc-h-rx', (i, j) => OFF[`${i},${j}`] ?? 0),
-  ) +
-  text(80, 78, '違う分だけを書く');
+  );
 
 /* 6: I フレームの後に P フレームが続く */
 const KINDS = 'IPPPPIP';
@@ -142,81 +124,78 @@ const group = (): string =>
         h = big ? 30 : [0, 8, 6, 9, 7, 0, 7][i];
       return appear(
         4 + i * 7,
-        rect('vc-h-f', x, 10, 18, 13) +
-          text(x + 9, 20, k, big ? 'vc-h-t' : '') +
-          (big ? '' : path('vc-h-ar vc-h-thin', `M${x - 4} 16.5h3.5`)) +
-          rect(big ? 'vc-h-i' : 'vc-h-rx', x + 3, 60 - h, 12, h),
+        rect('vc-h-f', x, 15, 18, 13) +
+          text(x + 9, 25, k, big ? 'vc-h-t' : '') +
+          (big ? '' : path('vc-h-ar vc-h-thin', `M${x - 4} 21.5h3.5`)) +
+          rect(big ? 'vc-h-i' : 'vc-h-rx', x + 3, 68 - h, 12, h),
       );
     })
-    .join('') +
-  path('vc-h-ax', 'M3 60H157') +
-  appear(56, path('vc-h-d', 'M6 66v4H109v-4') + text(57, 81, 'GOP', 'vc-h-t'));
+    .join('') + path('vc-h-ax', 'M3 68H157');
 
 /* 7: B フレームは前後の両方から写す */
 const both = (): string =>
   [
-    [6, 'I', '前のコマ'],
-    [59, 'B', '今のコマ'],
-    [112, 'P', '後のコマ'],
+    [6, 'I'],
+    [59, 'B'],
+    [112, 'P'],
   ]
-    .map(([x, k, n], i) => {
+    .map(([x, k], i) => {
       const at = Number(x);
       return (
-        `<g transform="translate(${at} 22) scale(.66)">${ground}${car(6 + i * 16)}</g>` +
-        text(at + 21, 60, String(k), 'vc-h-t') +
-        text(at + 21, 72, String(n))
+        `<g transform="translate(${at} 26) scale(.66)">${ground}${car(6 + i * 16)}</g>` +
+        text(at + 21, 65, String(k), 'vc-h-t')
       );
     })
     .join('') +
-  drawn('vc-h-ar', 'M27 18Q52 4 74 17', 8, 34) +
-  appear(32, path('vc-h-ar', 'M68 11.5L74 17L66.5 18.5')) +
-  drawn('vc-h-ar', 'M133 18Q108 4 86 17', 36, 62) +
-  appear(59, path('vc-h-ar', 'M92 11.5L86 17L93.5 18.5'));
+  drawn('vc-h-ar', 'M27 22Q52 8 74 21', 8, 34) +
+  appear(32, path('vc-h-ar', 'M68 15.5L74 21L66.5 22.5')) +
+  drawn('vc-h-ar', 'M133 22Q108 8 86 21', 36, 62) +
+  appear(59, path('vc-h-ar', 'M92 15.5L86 21L93.5 22.5'));
 
 const fig = (label: string, body: string): string =>
   `<svg viewBox="0 0 160 86" role="img" aria-label="${label}">${body}</svg>`;
 
 export const STEPS: readonly HowStep[] = [
   {
-    h: '隣のコマと比べる',
+    h: '隣のコマ',
     fig: fig('山の前を車が走る 2 つのコマと、その差。差には車のまわりだけが残る図', alike()),
-    p: '続けて撮ったコマは大部分が同じで、変わるのは動いた所だけです。',
+    p: '変わるのは動いた所だけです。',
     anim: 4,
   },
   {
-    h: 'ブロックに分ける',
+    h: 'マクロブロック',
     fig: fig('コマを同じ大きさの正方形に区切り、その 1 つを囲んだ図', blocks()),
-    p: 'コマを 16×16 画素のマクロブロックに区切って 1 つずつ書き方を決めます。',
+    p: 'コマを 16×16 画素に区切ります。',
     anim: 4,
   },
   {
-    h: '似た所を探す',
+    h: '動きの探索',
     fig: fig('前のコマの中で囲みを動かし、今のブロックに似た所で止める図', seek()),
-    p: '今のブロックにいちばん似た所を前のコマの中から探します。',
+    p: '前のコマから似た所を探します。',
     anim: 5,
   },
   {
     h: '動きベクトル',
-    fig: fig('今のブロックと同じ場所から写し元へ矢印を引き、左へ 24 画素と書いた図', vector()),
-    p: '今の位置から写し元までのずれを動きベクトルとして書きます。',
+    fig: fig('今のブロックと同じ場所から写し元へ矢印を引いた図', vector()),
+    p: '写し元までのずれです。',
     anim: 4,
   },
   {
-    h: '残差を書く',
+    h: '残差',
     fig: fig('今のブロックから写したブロックを引き、違う画素だけが残る図', residual()),
-    p: '合わなかった分の残差は JPEG と同じ DCT と量子化で小さくして書きます。',
+    p: '写しても残る違いです。',
     anim: 4,
   },
   {
-    h: 'I フレームを置く',
+    h: 'I・P フレーム',
     fig: fig('I フレームと P フレームの並びと、それぞれのデータ量。I フレームだけが大きい図', group()),
-    p: '1 コマだけで圧縮する I フレームをところどころに置くと、途中からも再生できます。',
+    p: 'I はそのコマだけで作り、P は前のコマから写します。',
     anim: 4.5,
   },
   {
-    h: '前後から写す',
+    h: 'B フレーム',
     fig: fig('前のコマと後のコマの両方から、間の B フレームへ矢印を引いた図', both()),
-    p: '実際の規格には前後のコマから写す B フレームもありますが、このページでは省いています。',
+    p: '前後のコマから写します。このページでは省いています。',
     anim: 4.5,
   },
 ];

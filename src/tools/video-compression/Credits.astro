@@ -19,13 +19,13 @@ const CLIPS = [
   ['場面の切り替わりの後半', YS, `${YELL}vl_bisonsummer.htm`],
 ] as const;
 ---
-<p class="vc-cr">場面の映像は米国国立公園局（National Park Service）の動画の一部です。大きさとコマ数を変え、暗い場面は明るさを下げてノイズを足しました。国立公園局はこのページの作成に関わっておらず、内容を推奨するものでもありません。</p>
+<p class="vc-cr">米国国立公園局（National Park Service）の動画の一部です。大きさとコマ数を変え、暗い場面にはノイズを足しました。国立公園局はこのページを作っておらず、推奨もしていません。</p>
 <Sources>
   {CLIPS.map(([title, park, url]) => (
     <Source title={title}>
       <ul class="tl">
         <Fact k="撮影地">{park}</Fact>
-        <Fact k="配布元"><a href={url}>National Park Service の動画のページ（{url.split('/').pop()}）</a></Fact>
+        <Fact k="配布元"><a href={url}>National Park Service（{url.split('/').pop()}）</a></Fact>
         <Fact k="ライセンス"><License lic="pd" /></Fact>
       </ul>
     </Source>

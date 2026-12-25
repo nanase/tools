@@ -37,18 +37,17 @@ export type SceneId = 'loco' | 'wolf' | 'sheep' | 'snow' | 'rapids' | 'air' | 'c
 export interface Scene {
   v: SceneId;
   name: string;
-  note: string;
   clips: readonly ClipId[];
 }
 export const SCENES: readonly Scene[] = [
-  { v: 'loco', name: '走る機関車', note: 'カメラは固定。機関車だけが動きます', clips: ['loco'] },
-  { v: 'wolf', name: '横へ動くカメラ', note: 'オオカミを追って画面の全体がずれます', clips: ['wolf'] },
-  { v: 'sheep', name: '休むヒツジ', note: 'ほとんど動きがありません', clips: ['sheep'] },
-  { v: 'snow', name: '降る雪', note: '細かい雪だけが動きます', clips: ['snow'] },
-  { v: 'rapids', name: '急流', note: '水面の模様が形を変え続けます', clips: ['rapids'] },
-  { v: 'air', name: '空から見た崖', note: '飛びながら撮り、近い所ほど大きくずれます', clips: ['air'] },
-  { v: 'cut', name: '場面の切り替わり', note: '途中で別の場面に変わります', clips: ['loco', 'bison'] },
-  { v: 'dark', name: '暗い場面のノイズ', note: '機関車の映像を暗くしてノイズを足しています', clips: ['loco'] },
+  { v: 'loco', name: '走る機関車', clips: ['loco'] },
+  { v: 'wolf', name: '横へ動くカメラ', clips: ['wolf'] },
+  { v: 'sheep', name: '休むヒツジ', clips: ['sheep'] },
+  { v: 'snow', name: '降る雪', clips: ['snow'] },
+  { v: 'rapids', name: '急流', clips: ['rapids'] },
+  { v: 'air', name: '空から見た崖', clips: ['air'] },
+  { v: 'cut', name: '場面の切り替わり', clips: ['loco', 'bison'] },
+  { v: 'dark', name: '暗い場面のノイズ', clips: ['loco'] },
 ];
 export const SCENE0: SceneId = 'wolf';
 export const sceneOf = (v: unknown): Scene | undefined => SCENES.find((s) => s.v === v);
@@ -89,7 +88,7 @@ export function sizeOf(v: SceneId, m: Method, step: number, gop: number): number
   const s = STEPS.indexOf(step as (typeof STEPS)[number]),
     g = GOPS.indexOf(gop as (typeof GOPS)[number]),
     row = (SIZES as Table)[v][m][s];
-  /* コマごとに書くなら、I フレームの間隔は関わらない */
+  /* すべて I フレームなら、I フレームの間隔は関わらない */
   return m === 'intra' ? row[0] : row[g];
 }
 /** 表の最大の大きさ。一覧のバーの長さは、条件を替えても比べられるようにこの値で決める */

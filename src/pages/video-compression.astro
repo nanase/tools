@@ -11,46 +11,44 @@ import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/video-compression/style.css';
 import Credits from '../tools/video-compression/Credits.astro';
 import { STEPS as HOW_STEPS } from '../tools/video-compression/how';
-import { HOW, kb, NAME, rawText } from '../tools/video-compression/say';
-import { GOP0, GOPS, N, SCENE0, SCENES, STEP0, STEPS, sceneOf, sizeOf } from '../tools/video-compression/scenes';
+import { HOW, kb, MV_KEY, NAME, UNSENT } from '../tools/video-compression/say';
+import { GOP0, GOPS, N, RAW, SCENE0, SCENES, STEP0, STEPS, sceneOf, sizeOf } from '../tools/video-compression/scenes';
 import Theory from '../tools/video-compression/Theory.astro';
 
-const WAYS = [
-  ['intra', NAME.intra],
-  ['diff', '同じ場所との差'],
-  ['mc', '動き補償'],
-] as const;
+const WAYS = ['intra', 'diff', 'mc'] as const;
+/** I は縦棒に見えないように字形を替える（.vc-i） */
+const I_FRAME = '<span class="vc-i">I</span> フレーム',
+  WAY = { intra: `すべて ${I_FRAME}`, ...NAME } as const;
 const QUALITY = ['高', '中', '低', '最低'];
 ---
-<ToolLayout id="video-compression" note="データ量は H.264 などに共通するしくみをブラウザで計算した値です。ループフィルタ・算術符号化・ブロックの分割は省いています。">
-  <Fragment slot="desc">動画の隣り合うコマはほとんど同じです。前のコマのブロックをずらして写し、残った差だけを書くとデータを大きく減らせます。</Fragment>
+<ToolLayout id="video-compression" note="データ量は H.264 などを簡単にした計算の値です。">
+  <Fragment slot="desc">隣り合うコマはほとんど同じです。前のコマを写し、残った差（残差）だけを書くとデータが減ります。動きベクトルの線は、実際のずれの 4 倍の長さです。</Fragment>
 
   <div class="tgrid vc-pg">
-    <Panel hid="hd-fig" title="再生される映像と書くデータ" class="vc-main" fixed>
+    <Panel hid="hd-fig" title="映像とデータ" class="vc-main" fixed>
       <Fragment slot="aux"><LedToggle id="vc-run" label="再生" on /></Fragment>
       <div class="vc-top">
-        <PickMenu id="vc-scene" label="場面" text={`場面: ${sceneOf(SCENE0)?.name}`} items={SCENES} value={SCENE0} />
+        <PickMenu id="vc-scene" label="場面" text={sceneOf(SCENE0)?.name ?? ''} items={SCENES.map((s) => ({ ...s, note: '' }))} value={SCENE0} />
         <LedToggle id="vc-vec" label="動きベクトル" on />
         <Seg id="vc-mode" class="vc-mode" label="書くデータ" choices={[['diff', NAME.diff], ['mc', NAME.mc]]} value="mc" />
       </div>
       <div class="vc-scr" id="vc-scr">
         <figure>
-          <canvas id="vc-src" tabindex="0" role="img" aria-label="再生される映像。矢印キーでブロックを選ぶ"></canvas>
-          <figcaption>再生される映像 <b id="vc-n">1 / {N} コマ目</b></figcaption>
+          <canvas id="vc-src" tabindex="0" role="img" aria-label="映像。矢印キーでブロックを選ぶ"></canvas>
+          <figcaption>映像 <b id="vc-n">1 / {N}</b></figcaption>
+          <p class="vc-in" id="vc-lv">今<svg viewBox="0 0 30 10" aria-hidden="true"><defs><linearGradient id="vc-gr"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/></linearGradient></defs><rect x="4" y="4" width="26" height="2" fill="url(#vc-gr)"/><circle cx="4" cy="5" r="3" fill="#fff"/></svg>写し元</p>
+          <p class="vc-in vc-in-r">押すと拡大</p>
         </figure>
         <figure>
           <canvas id="vc-res" role="img" aria-label="書くデータだけの映像"></canvas>
-          <figcaption><span id="vc-what">I フレーム（このコマだけで圧縮）</span> <b id="vc-size"></b></figcaption>
+          <figcaption><span id="vc-what" data-k="I" set:html={I_FRAME} /><span class="vc-res">残差</span> <b id="vc-size"></b></figcaption>
+          <p class="vc-in"><i></i>差なし</p>
         </figure>
         <p class="vc-busy" id="vc-busy" role="status">映像を読み込み中…</p>
       </div>
       <p class="vc-how hh" id="vc-how" data-ph={HOW.diff}>{HOW.mc}</p>
-      <p class="vc-lg"><span>灰色の所は差が 0（差は 3 倍に強めて表示）</span><span>映像を押すとブロックの中身を表示</span><span id="vc-lv">白い丸が今の位置、線の先が写し元（4 倍の長さ。一部のブロックだけ表示）</span></p>
       <div class="vc-blk" id="vc-blk" hidden>
-        <h3>押したブロックの中身</h3>
-        <canvas id="vc-bc" role="img" aria-label="写したブロックに残差を足すと今のブロックになる"></canvas>
-        <p class="vc-lg" id="vc-key"><span>前のコマの点線は今のブロックと同じ場所</span><span>水色は写し元</span></p>
-        <p id="vc-say"></p>
+        <canvas id="vc-bc" role="img" aria-label="ブロックの中身"></canvas>
         <button type="button" class="tp-sq" id="vc-x" aria-label="ブロックの中身を閉じる" title="閉じる"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
       </div>
       <div class="vc-tl">
@@ -58,27 +56,27 @@ const QUALITY = ['高', '中', '低', '最低'];
         <canvas id="vc-bars" tabindex="0" role="slider" aria-label="コマ" aria-valuemin="1" aria-valuemax={N} aria-valuenow="1"></canvas>
         <button type="button" class="tp-sq" id="vc-next" aria-label="次のコマ" title="次のコマ"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3l6 5-6 5M12 3v10"/></svg></button>
       </div>
-      <p class="vc-lg"><span>コマごとのデータ量</span><span><i class="vc-ki"></i>I フレーム（1 コマだけで圧縮）</span><span><i class="vc-kr"></i>P フレームの残差</span><span><i class="vc-km"></i>動きベクトルとブロックの種類</span></p>
+      <p class="vc-lg"><span><i class="vc-ki"></i><Fragment set:html={I_FRAME} /></span><span><i class="vc-kr"></i>残差</span><span><i class="vc-km"></i><span id="vc-mv">{MV_KEY.mc}</span></span></p>
       <div class="vc-sum" id="vc-sum" role="group" aria-label="書き方ごとのデータ量">
-        {WAYS.map(([m, name]) => <div data-m={m} data-on={m === 'mc' ? '' : undefined}><span>{name}</span><i><b></b><b></b><b></b></i><output>計算中…</output><em></em></div>)}
+        <div><span>圧縮前</span><i class="vc-raw"></i><output id="vc-raw">{kb(N * RAW)} KB</output></div>
+        {WAYS.map((m) => <div data-m={m} data-on={m === 'mc' ? '' : undefined}><span set:html={WAY[m]} /><i><b></b><b></b><b></b></i><output>…</output></div>)}
       </div>
-      <p class="vc-lg"><span id="vc-raw">{rawText(N)}</span></p>
     </Panel>
 
     <Panel hid="hd-tbl" title="場面ごとのデータ量">
-      <p class="vc-lg vc-k3"><span><i></i>{NAME.intra}</span><span><i></i>同じ場所との差</span><span><i></i>動き補償</span><span>バーが短いほどデータが少ない</span></p>
+      <p class="vc-lg vc-k3">{WAYS.map((m) => <span><i></i><Fragment set:html={WAY[m]} /></span>)}</p>
       <div class="vc-tbl" id="vc-tbl">
         {SCENES.map((s) => (
-          <button type="button" data-v={s.v} aria-pressed={s.v === SCENE0 ? 'true' : 'false'}><span>{s.name}</span><span class="vc-bs">{WAYS.map(([m]) => <span><i></i><b>{kb(sizeOf(s.v, m, STEP0, GOP0))} KB</b></span>)}</span></button>
+          <button type="button" data-v={s.v} aria-pressed={s.v === SCENE0 ? 'true' : 'false'}><span>{s.name}</span><span class="vc-bs">{WAYS.map((m) => <span><i></i>{m === 'mc' && <b>{kb(sizeOf(s.v, m, STEP0, GOP0))} KB</b>}</span>)}</span></button>
         ))}
       </div>
     </Panel>
 
     <Panel hid="hd-set" title="条件">
       <div class="ptab">
-        <ChoiceRow k="step" name="画質" sub="残差の量子化の幅です。低い画質では残差を粗く丸めるので、データが減って絵が荒れます。" choices={STEPS.map((v, i) => [v, QUALITY[i]] as const)} value={STEP0} />
-        <ChoiceRow k="gop" name="I フレームの間隔" sub="I フレームはほかのコマを使わずに書き、P フレームは前のコマから写します。I フレームから次の I フレームの前までを GOP と呼びます。" choices={GOPS.map((v) => [v, String(v)] as const)} value={GOP0} />
-        <FilePick btnId="vc-fb" inId="vc-fi" msgId="vc-fm" accept="video/*" name="自分の動画" sub="初めの 2.7 秒を 1 秒 15 コマ、480 × 272 画素に変えて使います。" msg="動画はこの端末の中だけで読み、送信しません。" />
+        <ChoiceRow k="step" name="画質" sub="低いほど残差を粗く丸めます。データは減り、絵は荒れます。" choices={STEPS.map((v, i) => [v, QUALITY[i]] as const)} value={STEP0} />
+        <ChoiceRow k="gop" name="I フレームの間隔" sub="I から次の I の前まで（GOP）の長さです。広げるとデータは減りますが、途中から再生しにくくなります。" choices={GOPS.map((v) => [v, String(v)] as const)} value={GOP0} />
+        <FilePick btnId="vc-fb" inId="vc-fi" msgId="vc-fm" accept="video/*" name="自分の動画" sub="初めの 2.7 秒だけを使います。" msg={UNSENT} />
       </div>
     </Panel>
 

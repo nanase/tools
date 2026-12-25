@@ -50,7 +50,7 @@ export class FileError extends Error {}
 export async function loadFile(f: File, onStep: (n: number) => boolean): Promise<Pic[] | null> {
   const url = URL.createObjectURL(f),
     v = document.createElement('video'),
-    bad = 'この動画は読めません。MP4 か WebM の動画を選んでください。',
+    bad = 'この動画は読めません。MP4 か WebM を選んでください。',
     /** 動画の知らせを 1 つ待つ */
     wait = (type: string): Promise<void> =>
       new Promise((ok, ng) => {
@@ -77,7 +77,7 @@ export async function loadFile(f: File, onStep: (n: number) => boolean): Promise
       out.push(grab((g) => g.drawImage(v, (W - dw) / 2, (H - dh) / 2, dw, dh)));
       if (!onStep(i + 1)) return null;
     }
-    if (out.length < 2) throw new FileError('動画が短すぎます。もう少し長い動画を選んでください。');
+    if (out.length < 2) throw new FileError('動画が短すぎます。長い動画を選んでください。');
     return out;
   } finally {
     v.removeAttribute('src');

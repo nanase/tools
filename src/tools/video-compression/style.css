@@ -17,6 +17,11 @@
 .vc-scr canvas:focus-visible{outline-offset:-2px}
 .vc-scr figcaption{position:absolute;left:6px;top:6px;padding:0 8px;border-radius:4px;background:rgb(12 16 20/.78);color:#fff;font:700 13px/24px var(--sans);font-variant-numeric:tabular-nums;pointer-events:none}
 .vc-scr figcaption b{margin-left:6px;color:#ffd873}
+/* 映像の中の凡例 */
+.vc-in{position:absolute;left:6px;bottom:6px;display:flex;align-items:center;gap:5px;margin:0;padding:0 8px;border-radius:4px;background:#0c1014;color:#fff;font:600 12px/22px var(--sans);pointer-events:none}
+.vc-in-r{left:auto;right:6px}
+.vc-in svg{width:30px;height:10px}
+.vc-in i{width:11px;height:11px;border:1px solid rgb(255 255 255/.6);background:#808080}
 .vc-busy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;margin:0;padding:4px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink-2);font-size:13px}
 .vc-busy:empty{display:none}
 .vc-how{margin:10px 2px 0;font-size:15px;font-weight:600;line-height:1.6}
@@ -33,25 +38,28 @@
 .vc-k3 span:nth-child(3) i,.vc-bs span:nth-child(3) i{background:var(--vc-km)}
 /* 押したブロックの中身 */
 .vc-blk{position:relative;padding:12px 44px 4px 0}
-.vc-blk h3{margin:0 0 8px 2px;font-size:14px;font-weight:600}
 .vc-blk canvas{display:block;width:100%}
-.vc-blk #vc-say{margin:4px 2px 0;font-size:14px;line-height:1.6}
 .vc-blk button{position:absolute;right:0;top:8px}
 /* コマ送り */
 .vc-tl{display:flex;align-items:center;gap:4px;margin-top:6px}
 .vc-tl canvas{display:block;flex:1;min-width:0;height:74px;border-radius:4px;cursor:ew-resize;touch-action:pan-y}
 /* 映像の出典 */
 .vc-cr{margin-bottom:14px}
+/* 縦棒に見えないように、横線のある字形にする */
+.vc-i{font-family:var(--mono)}
+#vc-what:not([data-k="I"]),#vc-what[data-k="I"]+.vc-res{display:none}
 /* 書き方ごとの量 */
 .vc-sum{display:grid;gap:3px;margin-top:10px}
-.vc-sum div{display:grid;grid-template-columns:9em minmax(0,1fr) 6em 3em;align-items:center;gap:10px;color:var(--ink-2);font-size:13px;line-height:20px}
+.vc-sum div{display:grid;grid-template-columns:9em minmax(0,1fr) 6em;align-items:center;gap:10px;color:var(--ink-2);font-size:13px;line-height:20px}
 .vc-sum i{display:flex;height:10px}
+/* 圧縮前は長さを比べられないので、輪郭だけにして途中を省く */
+.vc-sum .vc-raw{position:relative;border:1.5px solid var(--ink-3)}
+.vc-sum .vc-raw::after{content:"";position:absolute;right:12%;top:-4px;bottom:-4px;width:7px;border:solid var(--ink-3);border-width:0 1.5px;background:var(--surface);transform:skewX(-20deg)}
 .vc-sum b{flex:none;height:100%}
 .vc-sum b:nth-child(1){background:var(--ink-3)}
 .vc-sum b:nth-child(2){background:var(--ch1)}
 .vc-sum b:nth-child(3){background:var(--ch2)}
-.vc-sum :is(em,output){font:500 13px/20px var(--mono);text-align:right;white-space:nowrap}
-.vc-sum output{color:var(--ink)}
+.vc-sum output{color:var(--ink);font:500 13px/20px var(--mono);text-align:right;white-space:nowrap}
 .vc-sum [data-on]{color:var(--ink);font-weight:700}
 .vc-sum [data-on] output{font-weight:700}
 /* 場面ごとの一覧 */
@@ -71,10 +79,8 @@
   .vc-top .pk{flex:1;min-width:173px}
   .vc-top .pk-b{max-width:100%;padding:0 10px 0 11px;gap:7px}
   .vc-top .pk-b::after{flex:none}
-  .vc-blk{padding-right:0}
-  .vc-blk h3{line-height:36px;margin:0 0 4px 2px}
-  .vc-blk button{top:10px}
-  .vc-sum div{grid-template-columns:8.2em minmax(0,1fr) 5.4em 2.8em;gap:6px}
+  .vc-blk{padding-right:40px}
+  .vc-sum div{grid-template-columns:8.2em minmax(0,1fr) 5.4em;gap:6px}
   .vc-tbl button{grid-template-columns:minmax(0,1fr)}
 }
 /* しくみの図。線と塗りの名前は how.ts の頭にある */
