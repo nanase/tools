@@ -39,11 +39,6 @@ const REFS = [
     url: 'https://www.geidai.ac.jp/labs/koizumi/results/lecture1_uemura.pdf',
   },
   {
-    for: '琉球音階のよりどころの音の諸説',
-    src: '金城厚, 琉球音階再考, 東洋音楽研究 55, 91–118, 1990',
-    url: 'https://www.jstage.jst.go.jp/article/toyoongakukenkyu1936/1990/55/1990_55_91/_article/-char/ja/',
-  },
-  {
     for: 'ジャワ・タイ・エジプト・マラウイの実測値を集めたデータベース DaMuSc',
     src: 'J. M. McBride, S. Passmore, T. Tlusty, Convergent evolution in a large cross-cultural database of musical scales, PLoS ONE 18(12), e0284851, 2023',
     url: 'https://doi.org/10.1371/journal.pone.0284851',
@@ -51,6 +46,15 @@ const REFS = [
   {
     for: 'スレンドロとペロッグの実測（DaMuSc に収録）',
     src: 'W. Surjodiningrat, P. J. Sudarjana, A. Susanto, Tone measurements of outstanding Javanese gamelans in Jogjakarta and Surakarta, Gadjah Mada University Press, 1972',
+  },
+  {
+    for: 'ヴァリンバの実測（DaMuSc に収録）',
+    src: 'W. van Zanten, The equidistant heptatonic scale of the Asena in Malawi, African Music 6(1), 107–125, 1980',
+    url: 'https://doi.org/10.21504/amj.v6i1.1099',
+  },
+  {
+    for: 'ブルースの 3 つの音（論文の要旨の値）',
+    src: 'C. B. Cutting, Microtonal analysis of “blue notes” and the blues scale, Empirical Musicology Review 13(1–2), 84–99, 2018',
   },
   {
     for: 'タイの調律の間隔がそろっていないこと',
@@ -68,13 +72,9 @@ const REFS = [
     url: 'https://folkways-media.si.edu/docs/folkways/artwork/UNES08074.pdf',
   },
   {
-    for: 'ヴァリンバの実測（DaMuSc に収録）',
-    src: 'W. van Zanten, The equidistant heptatonic scale of the Asena in Malawi, African Music 6(1), 107–125, 1980',
-    url: 'https://doi.org/10.21504/amj.v6i1.1099',
-  },
-  {
-    for: 'ブルースの 3 つの音（論文の要旨の値）',
-    src: 'C. B. Cutting, Microtonal analysis of “blue notes” and the blues scale, Empirical Musicology Review 13(1–2), 84–99, 2018',
+    for: '琉球音階のよりどころの音の諸説',
+    src: '金城厚, 琉球音階再考, 東洋音楽研究 55, 91–118, 1990',
+    url: 'https://www.jstage.jst.go.jp/article/toyoongakukenkyu1936/1990/55/1990_55_91/_article/-char/ja/',
   },
 ];
 ---
@@ -91,14 +91,15 @@ const REFS = [
   <thead><tr><th scope="col">方法</th><th scope="col">計算</th><th scope="col">音階</th></tr></thead>
   <tbody>
     <tr><th scope="row">12 平均律</th><td>1 オクターブを 12 等分した 100 セントの倍数</td><td>長音階・旋律的短音階</td></tr>
-    <tr><th scope="row">5 度の積み重ね</th><td>周波数の比 3:2（約 702 セント）を足し引きし、1 オクターブの中に移す</td><td>民謡音階・律音階・琉球音階・五声の宮調式・ドリア旋法・フリギア旋法</td></tr>
+    <tr><th scope="row">5 度の積み重ね</th><td>周波数の比 3:2（約 702 セント）を足し引きし、1 オクターブの中に移す</td><td>民謡音階・律音階・琉球音階<Cite n={2} />・五声の宮調式・ドリア旋法・フリギア旋法</td></tr>
     <tr><th scope="row">簡単な整数の比</th><td>16:15（112 セント）・6:5（316 セント）・5:4（386 セント）などの比を組み合わせる</td><td>都節音階・ブーパーリー・バイラヴ・ビームパラーシー</td></tr>
     <tr><th scope="row">53 分割</th><td>1 オクターブを 53 に分け、9・8・5 個ずつ進む</td><td>ラスト（トルコ）</td></tr>
-    <tr><th scope="row">実測の平均</th><td>楽器や録音ごとの値を音ごとに平均する</td><td>スレンドロ・ペロッグ・ヴァリンバの 7 音・ブルースの 3 つの音</td></tr>
-    <tr><th scope="row">実測の 1 例</th><td>1 つの楽器や 1 つの報告の値</td><td>タイの 7 音・ラスト（エジプト）・バヤーティー・ヒジャーズ・ティジータ・アンバッセル</td></tr>
+    <tr><th scope="row">実測の平均</th><td>楽器や録音ごとの値を音ごとに平均する</td><td>スレンドロ・ペロッグ<Cite n={4} />・ヴァリンバの 7 音<Cite n={5} />・ブルースの 3 つの音<Cite n={6} /></td></tr>
+    <tr><th scope="row">実測の 1 例</th><td>1 つの楽器や 1 つの報告の値</td><td>タイの 7 音・ラスト（エジプト）・バヤーティー・ヒジャーズ<Cite n={8} />・ティジータ・アンバッセル<Cite n={9} /></td></tr>
   </tbody>
 </table></div>
-<p>バヤーティーとヒジャーズは、ラスト（エジプト）と同じカーヌーン（箱形の琴）で測った 1 オクターブの弦の値<Cite n={7} />から選び、レにあたる弦を 0 として数え直しました。</p>
+<p>ジャワ・タイ・エジプト・マラウイの実測値は、測定値のデータベース DaMuSc<Cite n={3} />から引きました。タイの楽器の間隔がそろっていないことは論文<Cite n={7} />でも確かめられています。</p>
+<p>バヤーティーとヒジャーズは、ラスト（エジプト）と同じカーヌーン（箱形の琴）で測った 1 オクターブの弦の値<Cite n={8} />から選び、レにあたる弦を 0 として数え直しました。</p>
 
 <h3>音階ごとの値</h3>
 <p>高さの単位はセントです。</p>
@@ -132,7 +133,7 @@ const REFS = [
 <h3>このツールで決めたこと</h3>
 <ul class="tl">
   <li>1 つの音階に 1 組の値を選び、代表の値としました</li>
-  <li>よりどころの音は並びの説明に広く使われる見方に合わせました。琉球音階のように別の説がある音階もあります<Cite n={2} /><Cite n={3} /></li>
+  <li>よりどころの音は並びの説明に広く使われる見方に合わせました。琉球音階のように別の説がある音階もあります<Cite n={2} /><Cite n={10} /></li>
   <li>ヴァリンバの 7 音は、いちばん低い鍵から 8 本分だけを使いました</li>
 </ul>
 

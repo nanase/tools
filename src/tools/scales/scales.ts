@@ -332,7 +332,7 @@ export const SCALES: readonly Scale[] = [
     core: [0, 4],
     about:
       '2 番目・4 番目・6 番目の音は古いブルースの録音 15 曲の平均です。歌い手が音の高さを動かしながら歌うため、高さは 1 つに決まりません。',
-    src: 'Cutting 2018（4 番目と 5 番目の音は計算値）',
+    src: 'Cutting 2018（3 番目と 5 番目の音は計算値）',
   },
 ];
 export const AREAS = [...new Set(SCALES.map((s) => s.area))];

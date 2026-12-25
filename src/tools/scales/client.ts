@@ -150,5 +150,7 @@ autoPause(sound, {
   },
 });
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) clearInterval(ticker);
+  if (document.hidden) return;
+  clearInterval(ticker);
+  p.rebook();
 });

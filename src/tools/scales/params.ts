@@ -16,7 +16,7 @@ export const TEMPO = linDef({
   notation: 'plain',
   pre: [],
 });
-export const VOL = { ...outVol(-10), sub: 'スピーカへ出す大きさ' };
+export const VOL = { ...outVol(-14), sub: 'スピーカへ出す大きさ' };
 export const TIMBRES = [
   ['string', '弦をはじく'],
   ['pipe', '笛'],

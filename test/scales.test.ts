@@ -113,6 +113,9 @@ describe('演奏', () => {
     note: (cents, t) => log.push({ cents, t }),
     hush: () => undefined,
     drone: () => undefined,
+    cut: (t) => {
+      log = log.filter((v) => v.t <= t);
+    },
   };
   const make = (): Player => {
     const p = new Player(voice);
@@ -181,6 +184,73 @@ describe('演奏', () => {
     expect(order('vs', 'minyo')).toEqual(['major', 'minyo', 'major']);
     expect(order('next', 'major')).toEqual(SCALES.slice(1, 4).map((s) => s.id));
     expect(order('next', 'blues')[0]).toBe('major');
+  });
+  it('最後の音の間に選んだ音階は、くり返しの頭でも鳴る', () => {
+    for (const mode of ['same', 'vs', 'next'] as const) {
+      const p = make();
+      p.repeat = mode;
+      p.play(true);
+      while (p.now?.k !== p.ev.length - 1) run(p, 0.02);
+      run(p, 0.3);
+      p.set(at('minyo'));
+      seen = [];
+      run(p, 2);
+      expect(p.scale.id, mode).toBe('minyo');
+      expect(seen[0].k, mode).toBe(0);
+    }
+  });
+  it('音の数が違う音階に替えてすぐ止めても、同じ拍から続けられる', () => {
+    for (const [from, to] of [
+      ['major', 'slendro'],
+      ['blues', 'bhimpalasi'],
+      ['slendro', 'major'],
+    ])
+      for (let sec = 0.5; sec < 9; sec += 0.4) {
+        const p = make();
+        p.pick(tune('run'));
+        p.set(at(from));
+        p.play(true);
+        run(p, sec);
+        const b = p.now?.b ?? 0;
+        p.set(at(to));
+        expect(p.now?.i ?? 0).toBeLessThanOrEqual(at(to).c.length);
+        p.play(false);
+        seen = [];
+        p.play(true);
+        run(p, 0.3);
+        const last = p.ev[p.ev.length - 1].b;
+        expect(Math.abs(seen[0].b - Math.min(b, last))).toBeLessThanOrEqual(1);
+      }
+  });
+  it('画面が戻ると、先に予約した音を取り消して、選んだ音階にすぐ替わる', () => {
+    const p = make();
+    p.repeat = 'next';
+    p.play(true);
+    run(p, 1.2);
+    p.step(2.5);
+    ms += 300;
+    p.rebook();
+    const n = log.length;
+    p.set(at('miyako'));
+    run(p, 3);
+    const e = events(TUNES[0], at('miyako'));
+    expect(log.slice(n, n + 4).map((v) => v.cents)).toEqual(e.slice(n, n + 4).map((v) => centsOf(at('miyako'), v)));
+    const beat = 60 / TUNES[0].bpm;
+    for (let i = 1; i < 7; i++) expect(log[i].t - log[i - 1].t).toBeCloseTo(beat, 6);
+  });
+  it('くり返しの頭を越えて予約していても、画面が戻ると取り消した音の音階から続ける', () => {
+    const p = make();
+    p.repeat = 'next';
+    p.play(true);
+    while (p.now?.k !== p.ev.length - 2) run(p, 0.02);
+    p.step(3);
+    expect(p.scale.id).toBe('minor');
+    p.rebook();
+    expect(p.scale.id).toBe('major');
+    seen = [];
+    run(p, 2);
+    expect(seen.slice(0, 2).map((h) => h.k)).toEqual([p.ev.length - 1, 0]);
+    expect(p.scale.id).toBe('minor');
   });
   it('見本の動きでは音を出さず、再生すると旋律の頭から始める', () => {
     const p = make();

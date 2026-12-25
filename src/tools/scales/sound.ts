@@ -134,6 +134,16 @@ export class Sound implements Voice {
     }
     this.live = [];
   }
+  cut(t: number): void {
+    const { ac } = this;
+    if (!ac) return;
+    const at = this.at(ac, t);
+    this.live = this.live.filter((v) => {
+      if (v.t <= at) return true;
+      v.s.stop();
+      return false;
+    });
+  }
   /** 音階のいちばん下の音と、その 1 オクターブ下を鳴らし続ける */
   drone(on: boolean): void {
     const { ac, bus } = this;

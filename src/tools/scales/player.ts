@@ -1,13 +1,15 @@
 /** 旋律を進め、鳴らす音を音階から決める。音階を替えると次の音から替わる。開いた直後は、音を出さずに動きだけを見せる */
 import { nowS } from '@lib/num/clock';
 import type { REPEAT } from './params';
-import { SCALES, type Scale } from './scales';
+import { full, SCALES, type Scale } from './scales';
 import { centsOf, type Ev, events, TUNES, type Tune } from './tunes';
 
 /** 音を出す側。時刻はどれも画面の時計（nowS）の目盛り [s] */
 export interface Voice {
   note(cents: number, t: number, dur: number): void;
   hush(): void;
+  /** 時刻 t [s] より後に鳴り始める音を取り消す */
+  cut(t: number): void;
   drone(on: boolean): void;
   /** 鳴らしてから耳に届くまでの遅れ [s] */
   readonly lag: number;
@@ -15,6 +17,8 @@ export interface Voice {
 export interface Hit extends Ev {
   /** 旋律の何番目の音か。段を押して鳴らした音は −1 */
   k: number;
+  /** i と k を数えた音階 */
+  of: Scale;
   cents: number;
   /** 鳴り始めと長さ [s] */
   t: number;
@@ -72,20 +76,39 @@ export class Player {
     if (!this.moving || !h || h.k < 0) return (this.ev[this.i]?.b ?? 0) / this.len;
     return Math.min(1, (h.b + Math.min(1, Math.max(0, this.clock - h.t) / h.s) * h.d) / this.len);
   }
+  /** 音階を選ぶ。くり返しの頭で替える予定より優先する */
   set(s: Scale): void {
+    this.turn = false;
+    this.change(s);
+  }
+  private change(s: Scale): void {
     if (s === this.scale) return;
-    const old = this.ev,
-      b = old[this.i]?.b ?? 0;
+    const b = this.ev[this.i]?.b ?? 0;
     this.scale = s;
     if (s !== SCALES[0]) this.rival = s;
     this.ev = events(this.tune, s);
     /* 上りで飛ばす音のある音階では音の数が違うので、同じ拍の音へ移る */
-    if (old.length !== this.ev.length)
-      this.i = Math.max(
-        0,
-        this.ev.findIndex((e) => e.b >= b - 1e-6),
-      );
+    this.i = Math.max(
+      0,
+      this.ev.findIndex((e) => e.b >= b - 1e-6),
+    );
+    if (this.now) this.now = this.recast(this.now);
     this.onScale();
+  }
+  /** 別の音階で鳴らした音を、今の音階の同じ拍の音（段を押した音は、いちばん近い高さの音）に読み替える */
+  private recast(h: Hit): Hit {
+    const { scale, ev } = this;
+    if (h.of === scale) return h;
+    if (h.k < 0) {
+      const f = full(scale),
+        far = f.map((c) => Math.abs(c - h.cents));
+      return { ...h, of: scale, i: far.indexOf(Math.min(...far)), down: false };
+    }
+    const k = Math.max(
+      0,
+      ev.findLastIndex((e) => e.b <= h.b + 1e-6),
+    );
+    return { ...h, of: scale, k, i: ev[k].i, down: ev[k].down };
   }
   /** 今の旋律で使う音か。一部の音を選んで使う音階だけで見分ける */
   uses(i: number): boolean {
@@ -100,6 +123,7 @@ export class Player {
   rewind(): void {
     this.voice.hush();
     this.i = 0;
+    this.now = null;
     this.drop();
   }
   private drop(): void {
@@ -117,7 +141,8 @@ export class Player {
     this.playing = on;
     if (!on) {
       /* 止めた音から続けられるようにする */
-      if (this.now && this.now.k >= 0) this.i = this.now.k;
+      const h = this.now && this.now.k >= 0 ? this.now : this.queue[0];
+      if (h) this.i = this.recast(h).k;
       this.voice.hush();
     }
     this.drop();
@@ -127,6 +152,19 @@ export class Player {
     this.low = on;
     this.voice.drone(on && this.playing);
   }
+  /** 先まで予約した音を取り消し、次に鳴る音から予約し直す。画面が戻ったときに、操作がすぐ音に出るようにする */
+  rebook(): void {
+    const t = nowS() + 0.05,
+      n = this.queue.findIndex((h) => h.t > t);
+    if (!this.playing || n < 0) return;
+    const h = this.queue[n];
+    this.voice.cut(t);
+    this.queue.length = n;
+    this.turn = false;
+    this.change(h.of);
+    this.i = h.k;
+    this.at = h.t;
+  }
   /** 段を押して 1 つの音だけ鳴らす */
   tap(i: number): void {
     if (this.demo) {
@@ -134,7 +172,7 @@ export class Player {
       this.rewind();
     }
     const cents = centsOf(this.scale, { i, down: false }),
-      h: Hit = { b: 0, d: 1, k: -1, i, down: false, cents, t: nowS(), s: 0.7 };
+      h: Hit = { b: 0, d: 1, k: -1, of: this.scale, i, down: false, cents, t: nowS(), s: 0.7 };
     this.voice.note(cents, h.t + 0.01, 0.9);
     if (!this.playing) this.now = h;
     this.onNote(h);
@@ -155,10 +193,10 @@ export class Player {
     while (this.at < t + ahead) {
       if (this.turn) {
         this.turn = false;
-        this.set(this.follow());
+        this.change(this.follow());
       }
       const e = this.ev[this.i],
-        h: Hit = { ...e, k: this.i, cents: centsOf(this.scale, e), t: this.at, s: e.d * beat };
+        h: Hit = { ...e, k: this.i, of: this.scale, cents: centsOf(this.scale, e), t: this.at, s: e.d * beat };
       if (this.playing) this.voice.note(h.cents, h.t, h.s * 0.92);
       this.queue.push(h);
       this.at += h.s;
@@ -171,10 +209,17 @@ export class Player {
     }
     const seen = this.clock;
     while (this.queue.length && this.queue[0].t <= seen) {
-      this.now = this.queue.shift() as Hit;
+      this.now = this.recast(this.queue.shift() as Hit);
       this.onNote(this.now);
     }
     const e = this.ev[this.i];
-    this.next = this.queue[0] ?? { ...e, k: this.i, cents: centsOf(this.scale, e), t: this.at, s: 0 };
+    this.next = (this.queue[0] && this.recast(this.queue[0])) ?? {
+      ...e,
+      k: this.i,
+      of: this.scale,
+      cents: centsOf(this.scale, e),
+      t: this.at,
+      s: 0,
+    };
   }
 }

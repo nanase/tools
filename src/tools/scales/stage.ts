@@ -60,6 +60,15 @@ interface Step {
 const top = (s: Step): number => LOW + s.y * UP;
 const mix = (a: number, b: number, u: number): number => a + (b - a) * u;
 
+/** 点が、角を順に並べた凸の四角形の中にあるか。並びの向きは問わない */
+function within(q: readonly (readonly [number, number])[], x: number, y: number): boolean {
+  const side = q.map(([ax, ay], i) => {
+    const [bx, by] = q[(i + 1) % q.length];
+    return (bx - ax) * (y - ay) - (by - ay) * (x - ax);
+  });
+  return side.every((v) => v >= 0) || side.every((v) => v <= 0);
+}
+
 export class Stage {
   private readonly over = $<HTMLCanvasElement>('#wsc-over');
   private readonly face = $('#wsc-face');
@@ -91,7 +100,7 @@ export class Stage {
     });
     this.face.addEventListener('keydown', (e) => {
       const v = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
-      if (!v) return;
+      if (!v || e.altKey || e.ctrlKey || e.metaKey) return;
       e.preventDefault();
       this.ring(Math.min(p.scale.c.length, Math.max(0, this.pick + v)));
     });
@@ -197,12 +206,43 @@ export class Stage {
   }
   /** 図の点にある段。なければ −1 */
   private hit(x: number, y: number): number {
+    const z = D / 2,
+      /* 手前の面は、床にある番号の所まで広げる */
+      floor = z + 44;
+    /* 左の段ほど手前に見えるので、左から順に確かめる */
     for (let i = 0; i <= this.p.scale.c.length; i++) {
-      const c = this.cur[i],
-        [x0, foot] = this.at(c.a, 0, D / 2),
-        [x1] = this.at(c.b, 0, D / 2),
-        [, edge] = this.at(c.b, top(c), -D / 2);
-      if (x > x0 && x < x1 && y > edge - 8 && y < foot + 14) return i;
+      const { a, b } = this.cur[i],
+        h = top(this.cur[i]),
+        faces: P3[][] = [
+          [
+            [a, h, z],
+            [b, h, z],
+            [b, 0, floor],
+            [a, 0, floor],
+          ],
+          [
+            [a, h, -z],
+            [b, h, -z],
+            [b, h, z],
+            [a, h, z],
+          ],
+          [
+            [a, h, -z],
+            [a, h, z],
+            [a, 0, z],
+            [a, 0, -z],
+          ],
+        ];
+      if (
+        faces.some((f) =>
+          within(
+            f.map((q) => this.at(...q)),
+            x,
+            y,
+          ),
+        )
+      )
+        return i;
     }
     return -1;
   }
