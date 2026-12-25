@@ -62,6 +62,12 @@
 | [グリーンスリーブス](src/tools/recorder/SOURCES.md#グリーンスリーブス) | リコーダー | パブリックドメイン |
 | [歓喜の歌](src/tools/recorder/SOURCES.md#歓喜の歌) | リコーダー | パブリックドメイン |
 | [きらきら星](src/tools/recorder/SOURCES.md#きらきら星) | リコーダー | パブリックドメイン |
+| [アメイジング・グレイス](src/tools/theremin/SOURCES.md#アメイジンググレイス) | テルミン | パブリックドメイン |
+| [家路](src/tools/theremin/SOURCES.md#家路) | テルミン | パブリックドメイン |
+| [歓喜の歌](src/tools/theremin/SOURCES.md#歓喜の歌) | テルミン | パブリックドメイン |
+| [きらきら星](src/tools/theremin/SOURCES.md#きらきら星) | テルミン | パブリックドメイン |
+| [蛍の光](src/tools/theremin/SOURCES.md#蛍の光) | テルミン | パブリックドメイン |
+| [ロンドンデリーの歌](src/tools/theremin/SOURCES.md#ロンドンデリーの歌) | テルミン | パブリックドメイン |
 
 パブリックドメインの曲のデータには、このリポジトリも著作権を主張しません。
 

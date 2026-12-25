@@ -125,6 +125,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   tcp: 'tcp',
   temperament: 'tem',
   'texture-filter': 'tf',
+  theremin: 'thm',
   thunder: 'th',
   tide: 'td',
   timer555: 't5',
