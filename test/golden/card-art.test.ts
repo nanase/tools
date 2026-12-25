@@ -151,6 +151,7 @@ const HASH: Record<string, string> = {
   xy: '725a55e68566460a',
   tn: '8bf37286d44ee625',
   is: '3f6a1ee653f35003',
+  bat: '26fb269ea6201daa',
 };
 
 describe('カードの図柄の出力', () => {

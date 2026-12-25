@@ -605,7 +605,7 @@ const LIST = [
     t: 'ACアダプタ',
     d: 'コンセントの 100 V を 5 V の直流に変えるしくみを確かめます',
     ic: 'ac',
-    r: ['outlet-voltage', 'led', 'vvvf', 'passive-combination'],
+    r: ['outlet-voltage', 'led', 'battery', 'passive-combination'],
     k: 'ac アダプタ acアダプタ エーシーアダプタ ac adapter 電源アダプタ 充電器 charger usb 充電 電源 電源回路 power supply スイッチング電源 switching power supply smps フライバック flyback コンバータ converter ac-dc 交流 直流 100 v 5 v 整流 rectifier ブリッジ整流 bridge ダイオード diode 平滑 コンデンサ capacitor リプル ripple トランス transformer 変圧器 トランジスタ mosfet pwm デューティ duty フォトカプラ photocoupler optocoupler 帰還 フィードバック feedback 絶縁 isolation 定電圧ダイオード ツェナー zener ヒューズ fuse 基板 立体 3d webgl シミュレータ simulator',
   },
   {
@@ -1052,7 +1052,7 @@ const LIST = [
     t: '元素の周期表',
     d: '温度と圧力で元素の状態がどう変わるかを見比べます',
     ic: 'pt',
-    r: ['catalytic-warmer', 'maxwell-demon', 'film-development', 'nuclide-chart'],
+    r: ['catalytic-warmer', 'battery', 'film-development', 'nuclide-chart'],
     k: '周期表 元素周期表 periodic table element elements 元素 化学 chemistry 原子番号 元素記号 原子量 周期律 族 周期 ブロック 電子配置 電子殻 状態 固体 液体 気体 超流動 超臨界流体 状態図 相図 phase diagram 三重点 臨界点 融点 沸点 昇華 蒸気圧 温度 圧力 第一イオン化エネルギー イオン化エネルギー ionization energy 電子親和力 electron affinity 電気陰性度 electronegativity 原子半径 atomic radius 共有結合半径 融解熱 蒸発熱 比熱 熱伝導率 密度 density 電気抵抗率 結晶構造 crystal structure 磁性 同位体 isotope 半減期 half-life 崩壊 壊変 decay 放射性 安定同位体 地殻 存在量 発見年 長周期型 短周期型 long form 32 列 拡張周期表 extended periodic table 第 8 周期 未発見 left-step janet ピラミッド型 thomsen bohr スパイラル周期表 benfey 地のらせん vis tellurique chancourtois メンデレーエフ mendeleev シミュレータ simulator 水素 ヘリウム リチウム ベリリウム ホウ素 炭素 窒素 酸素 フッ素 ネオン ナトリウム マグネシウム アルミニウム ケイ素 リン 硫黄 塩素 アルゴン カリウム カルシウム スカンジウム チタン バナジウム クロム マンガン 鉄 コバルト ニッケル 銅 亜鉛 ガリウム ゲルマニウム ヒ素 セレン 臭素 クリプトン ルビジウム ストロンチウム イットリウム ジルコニウム ニオブ モリブデン テクネチウム ルテニウム ロジウム パラジウム 銀 カドミウム インジウム スズ アンチモン テルル ヨウ素 キセノン セシウム バリウム ランタン セリウム プラセオジム ネオジム プロメチウム サマリウム ユウロピウム ガドリニウム テルビウム ジスプロシウム ホルミウム エルビウム ツリウム イッテルビウム ルテチウム ハフニウム タンタル タングステン レニウム オスミウム イリジウム 白金 金 水銀 タリウム 鉛 ビスマス ポロニウム アスタチン ラドン フランシウム ラジウム アクチニウム トリウム プロトアクチニウム ウラン ネプツニウム プルトニウム アメリシウム キュリウム バークリウム カリホルニウム アインスタイニウム フェルミウム メンデレビウム ノーベリウム ローレンシウム ラザホージウム ドブニウム シーボーギウム ボーリウム ハッシウム マイトネリウム ダームスタチウム レントゲニウム コペルニシウム ニホニウム フレロビウム モスコビウム リバモリウム テネシン オガネソン hydrogen helium lithium beryllium boron carbon nitrogen oxygen fluorine neon sodium magnesium aluminium silicon phosphorus sulfur chlorine argon potassium calcium scandium titanium vanadium chromium manganese iron cobalt nickel copper zinc gallium germanium arsenic selenium bromine krypton rubidium strontium yttrium zirconium niobium molybdenum technetium ruthenium rhodium palladium silver cadmium indium tin antimony tellurium iodine xenon caesium barium lanthanum cerium praseodymium neodymium promethium samarium europium gadolinium terbium dysprosium holmium erbium thulium ytterbium lutetium hafnium tantalum tungsten rhenium osmium iridium platinum gold mercury thallium lead bismuth polonium astatine radon francium radium actinium thorium protactinium uranium neptunium plutonium americium curium berkelium californium einsteinium fermium mendelevium nobelium lawrencium rutherfordium dubnium seaborgium bohrium hassium meitnerium darmstadtium roentgenium copernicium nihonium flerovium moscovium livermorium tennessine oganesson',
   },
   {
@@ -1072,6 +1072,15 @@ const LIST = [
     ic: 'fi',
     r: ['periodic-table', 'white-balance', 'lens', 'catalytic-warmer'],
     k: '写真 フィルム 銀塩 銀塩写真 白黒 モノクロ film photography black and white 35mm 現像 development 現像液 developer 停止 stop bath 定着 fixing 定着液 fixer ハイポ チオ硫酸ナトリウム thiosulfate 水洗 暗室 darkroom 露出 exposure ev iso 感度 ハロゲン化銀 臭化銀 silver halide silver bromide agbr 銀 silver 結晶 crystal 粒 粒子 粒状性 grain 潜像 latent image ネガ negative ポジ プリント print 印画紙 引き伸ばし 特性曲線 h&d hurter driffield 濃度 density ガンマ gamma コントラスト contrast 増感 push 減感 pull 光かぶり light leak 温度 時間 還元 化学反応 拡大 顕微鏡 シミュレータ simulator webgl',
+  },
+  {
+    id: 'battery',
+    c: '化学',
+    t: '電池',
+    d: '電池を切り開いて電子とイオンの動きを確かめます',
+    ic: 'bat',
+    r: ['ac-adapter', 'periodic-table', 'catalytic-warmer', 'led'],
+    k: '電池 battery cell バッテリー 乾電池 dry cell アルカリ乾電池 alkaline マンガン乾電池 zinc carbon 単3 単三 aa リチウムイオン電池 lithium ion li-ion 18650 ニッケル水素電池 nimh 充電池 二次電池 一次電池 rechargeable 充電 charge 放電 discharge 鉛蓄電池 lead acid ダニエル電池 daniell ボルタ電池 volta 電池の仕組み 化学電池 電気化学 electrochemistry 酸化還元 redox 酸化 oxidation 還元 reduction 正極 陽極 cathode 負極 陰極 anode 電解質 electrolyte 電解液 セパレータ separator 電子 electron イオン ion 水酸化物イオン 亜鉛 zinc 二酸化マンガン 黒鉛 グラファイト graphite 起電力 emf 電圧 voltage 電流 current 内部抵抗 internal resistance 分極 polarization 容量 capacity mah 放電曲線 discharge curve 残量 寿命 低温 寒さ 豆電球 電球 light bulb 突入電流 inrush イオン化傾向 理科 化学 chemistry シミュレータ simulator webgl',
   },
   {
     id: 'transmission',

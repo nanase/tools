@@ -12,6 +12,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   antialias: 'aa',
   autofocus: 'af',
   'b-tree': 'bt',
+  battery: 'bd',
   bifurcation: 'bf',
   'big-o': 'bo',
   'binary-heap': 'hp',
