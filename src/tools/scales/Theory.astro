@@ -1,0 +1,139 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import { EQ, frac, mi, mn, mo, row, sub, supRow, symMn } from '@lib/page/mathml';
+import { BASIS, full, SCALES, type Scale } from './scales';
+
+// 動作原理と式
+const c = mi('c'),
+  f = mi('f'),
+  f0 = symMn('f', 0),
+  log2 = `${sub(mi('log', true), mn(2))}<mo>⁡</mo>`,
+  X = mo('×');
+/** 楽器ごとの値がある音階の、音ごとのいちばん低い値と高い値 */
+const range = (s: Scale): string =>
+  (s.dots ?? [[]])[0]
+    .map((_, i) => {
+      const v = (s.dots ?? []).map((r) => r[i]),
+        lo = Math.min(...v),
+        hi = Math.max(...v);
+      return lo === hi ? `${lo}` : `${lo}〜${hi}`;
+    })
+    .join('・');
+/** 下りで高さが替わる音 */
+const down = (s: Scale): string =>
+  s.down
+    ? `（下りは ${Object.entries(s.down)
+        .map(([i, v]) => `${s.c[Number(i)]} が ${v}`)
+        .join('・')}）`
+    : '';
+const REFS = [
+  {
+    for: 'セントの単位と箏の 3 つの調弦',
+    src: 'A. J. Ellis, On the musical scales of various nations, Journal of the Society of Arts 33, 485–527, 1885',
+    url: 'https://soundandscience.net/wp-content/uploads/2023/03/435_Ellis1885_MusicalScales_pdf.pdf',
+  },
+  {
+    for: '都節・民謡・律・琉球音階の並びと、よりどころの音',
+    src: '植村幸生, 早わかり小泉理論, 東京藝術大学, 2017（小泉文夫『日本伝統音楽の研究 1』1958 の解説）',
+    url: 'https://www.geidai.ac.jp/labs/koizumi/results/lecture1_uemura.pdf',
+  },
+  {
+    for: '琉球音階のよりどころの音の諸説',
+    src: '金城厚, 琉球音階再考, 東洋音楽研究 55, 91–118, 1990',
+    url: 'https://www.jstage.jst.go.jp/article/toyoongakukenkyu1936/1990/55/1990_55_91/_article/-char/ja/',
+  },
+  {
+    for: 'ジャワ・タイ・エジプト・マラウイの実測値を集めたデータベース DaMuSc',
+    src: 'J. M. McBride, S. Passmore, T. Tlusty, Convergent evolution in a large cross-cultural database of musical scales, PLoS ONE 18(12), e0284851, 2023',
+    url: 'https://doi.org/10.1371/journal.pone.0284851',
+  },
+  {
+    for: 'スレンドロとペロッグの実測（DaMuSc に収録）',
+    src: 'W. Surjodiningrat, P. J. Sudarjana, A. Susanto, Tone measurements of outstanding Javanese gamelans in Jogjakarta and Surakarta, Gadjah Mada University Press, 1972',
+  },
+  {
+    for: 'タイの調律の間隔がそろっていないこと',
+    src: 'J. Garzoli, The myth of equidistance in Thai tuning, Analytical Approaches to World Music 4(2), 1–29, 2015',
+    url: 'https://www.oldaawmjournal.iftawm.org/articles/2015b/Garzoli_AAWM_Vol_4_2.pdf',
+  },
+  {
+    for: 'エジプトのカーヌーンの実測（DaMuSc に収録）',
+    src: 'M. Mokhtar, A. M. Mosharrafa, Modes in modern Egyptian music, Nature 140, 548–549, 1937',
+    url: 'https://doi.org/10.1038/140548b0',
+  },
+  {
+    for: 'ティジータとアンバッセルの間隔',
+    src: 'C. T. Kimberlin, Ethiopia: Three chordophone traditions（レコードの解説書）, UNESCO Collection',
+    url: 'https://folkways-media.si.edu/docs/folkways/artwork/UNES08074.pdf',
+  },
+  {
+    for: 'ヴァリンバの実測（DaMuSc に収録）',
+    src: 'W. van Zanten, The equidistant heptatonic scale of the Asena in Malawi, African Music 6(1), 107–125, 1980',
+    url: 'https://doi.org/10.21504/amj.v6i1.1099',
+  },
+  {
+    for: 'ブルースの 3 つの音（論文の要旨の値）',
+    src: 'C. B. Cutting, Microtonal analysis of “blue notes” and the blues scale, Empirical Musicology Review 13(1–2), 84–99, 2018',
+  },
+];
+---
+<h3>音の高さの目盛り</h3>
+<p>音階の値はセントで表します<Cite n={1} />。いちばん下の音の周波数を <math set:html={f0} /> とすると、周波数 <math set:html={f} /> の音の高さ <math set:html={c} /> は次の式になります。</p>
+<div class="eqs">
+  <math display="block" set:html={`${c}${EQ}${mn(1200)}${log2}${frac(f, f0)}`} />
+  <math display="block" set:html={`${f}${EQ}${f0}${X}${supRow(mn(2), row(c, mo('/'), mn(1200)))}`} />
+</div>
+<p>周波数が 2 倍になると 1200 セント上がり、1 オクターブ上の音になります。セントの差が同じなら、低い所でも高い所でも同じ広さの間隔に聴こえます。このページではどの音階もいちばん下の音を 261.63 Hz（ピアノの中央のド）にそろえます。</p>
+
+<h3>値の求め方</h3>
+<div class="tt-w"><table class="tt">
+  <thead><tr><th scope="col">方法</th><th scope="col">計算</th><th scope="col">音階</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">12 平均律</th><td>1 オクターブを 12 等分した 100 セントの倍数</td><td>長音階・旋律的短音階</td></tr>
+    <tr><th scope="row">5 度の積み重ね</th><td>周波数の比 3:2（約 702 セント）を足し引きし、1 オクターブの中に移す</td><td>民謡音階・律音階・琉球音階・五声の宮調式・ドリア旋法・フリギア旋法</td></tr>
+    <tr><th scope="row">簡単な整数の比</th><td>16:15（112 セント）・6:5（316 セント）・5:4（386 セント）などの比を組み合わせる</td><td>都節音階・ブーパーリー・バイラヴ・ビームパラーシー</td></tr>
+    <tr><th scope="row">53 分割</th><td>1 オクターブを 53 に分け、9・8・5 個ずつ進む</td><td>ラスト（トルコ）</td></tr>
+    <tr><th scope="row">実測の平均</th><td>楽器や録音ごとの値を音ごとに平均する</td><td>スレンドロ・ペロッグ・ヴァリンバの 7 音・ブルースの 3 つの音</td></tr>
+    <tr><th scope="row">実測の 1 例</th><td>1 つの楽器や 1 つの報告の値</td><td>タイの 7 音・ラスト（エジプト）・バヤーティー・ヒジャーズ・ティジータ・アンバッセル</td></tr>
+  </tbody>
+</table></div>
+<p>バヤーティーとヒジャーズは、ラスト（エジプト）と同じカーヌーン（箱形の琴）で測った 1 オクターブの弦の値<Cite n={7} />から選び、レにあたる弦を 0 として数え直しました。</p>
+
+<h3>音階ごとの値</h3>
+<p>高さの単位はセントです。</p>
+<div class="tt-w"><table class="tt wsc-vals">
+  <thead><tr><th scope="col">音階</th><th scope="col">値の種類</th><th scope="col">高さ</th></tr></thead>
+  <tbody>
+    {SCALES.map((s) => <tr><th scope="row">{s.name}</th><td>{BASIS[s.basis]}</td><td>{full(s).join('・')}{down(s)}</td></tr>)}
+  </tbody>
+</table></div>
+<p>楽器や調弦ごとの値がある音階では、音ごとの値が次のように広がります。</p>
+<div class="tt-w"><table class="tt wsc-vals">
+  <thead><tr><th scope="col">音階</th><th scope="col">測った数</th><th scope="col">いちばん低い値〜高い値</th></tr></thead>
+  <tbody>
+    {SCALES.map((s) => s.dots && <tr><th scope="row">{s.name}</th><td>{s.dots.length}</td><td>{range(s)}</td></tr>)}
+  </tbody>
+</table></div>
+
+<h3>旋律の置き換え</h3>
+<p>旋律は音の高さではなく、音階の下から何番目の音かで持っています。5 音の音階と 7 音の音階では番号が合わないので、2 通りの旋律を用意しました。リズムは同じで、音の動きもなるべく近づけています。</p>
+<ul class="tl">
+  <li>ペロッグは 7 つの音から 1・2・3・5・6 番目を選び、5 音の旋律で鳴らします</li>
+  <li>ブルースとビームパラーシーも、選んだ 5 つの音で鳴らします</li>
+  <li>下りで高さが替わる音階では、次に下がる音に下りの値を使います</li>
+  <li>「上りと下り」では、ビームパラーシーの 2 番目と 6 番目の音を下りだけ鳴らします</li>
+</ul>
+<p>節回しや装飾、拍の揺れは入れていません。どれも音階と並んで雰囲気を決める要素なので、実際の音楽とは違う響きになります。</p>
+
+<h3>音の作り方</h3>
+<p>録音は使わず、倍音の正弦波を足して作っています。弦をはじく音は高い倍音ほど早く消えます。音色による違いを除いて比べられるよう、どの音階も同じ音色で鳴らします。</p>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>1 つの音階に 1 組の値を選び、代表の値としました</li>
+  <li>よりどころの音は並びの説明に広く使われる見方に合わせました。琉球音階のように別の説がある音階もあります<Cite n={2} /><Cite n={3} /></li>
+  <li>ヴァリンバの 7 音は、いちばん低い鍵から 8 本分だけを使いました</li>
+</ul>
+
+<Refs items={REFS} />

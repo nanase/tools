@@ -62,6 +62,8 @@
 | [グリーンスリーブス](src/tools/recorder/SOURCES.md#グリーンスリーブス) | リコーダー | パブリックドメイン |
 | [歓喜の歌](src/tools/recorder/SOURCES.md#歓喜の歌) | リコーダー | パブリックドメイン |
 | [きらきら星](src/tools/recorder/SOURCES.md#きらきら星) | リコーダー | パブリックドメイン |
+| [喜びの歌](src/tools/scales/SOURCES.md#喜びの歌) | 世界の音階 | パブリックドメイン |
+| [きらきら星](src/tools/scales/SOURCES.md#きらきら星) | 世界の音階 | パブリックドメイン |
 
 パブリックドメインの曲のデータには、このリポジトリも著作権を主張しません。
 

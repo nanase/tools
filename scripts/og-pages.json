@@ -122,6 +122,7 @@
   "tuner": { "hues": ["orange", "cyan"], "html": "816a27ea67c44d0b", "png": "7898c3a0b210d6cf" },
   "temperament": { "hues": ["yellow", "orange"], "html": "6b27648c3ee61b25", "png": "d8184d82e96be043" },
   "chord-progression": { "hues": ["red", "cyan"], "html": "bbdf22111c85e744", "png": "b8a05c06d97627f4" },
+  "scales": { "hues": ["orange", "cyan"], "html": "a312a92a3ebf37e6", "png": "0af014c91de821a3" },
   "convolution": { "hues": ["yellow", "cyan"], "html": "1d248f02a581f4fb", "png": "0ecae487b14b75dd" },
   "fft": { "hues": ["cyan", "yellow"], "html": "dad19cdc63c01379", "png": "84a0a3b73736f9ab" },
   "wavelet": { "hues": ["yellow", "cyan"], "html": "d4335882958a7fe6", "png": "d609bdc7875b1d33" },

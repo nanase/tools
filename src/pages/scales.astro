@@ -1,0 +1,51 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/scales/style.css';
+import { HOW } from '../tools/scales/how';
+import Picker from '../tools/scales/Picker.astro';
+import { LOW, REPEAT, TEMPO, TIMBRES, VOL } from '../tools/scales/params';
+import { BASIS, NOTE, SCALES } from '../tools/scales/scales';
+import Theory from '../tools/scales/Theory.astro';
+import { TUNES } from '../tools/scales/tunes';
+---
+<ToolLayout id="scales" note="音階の値は計算や測定で得た代表の値です。実際の演奏では、楽器や曲、演奏する人によって高さが変わります。">
+  <Fragment slot="desc">同じ 1 オクターブでも、音を置く場所で旋律の雰囲気が変わります。音階を選ぶと、同じ旋律をその音階で鳴らします。置き換えた旋律は聴き比べのためのもので、その地域の曲ではありません。</Fragment>
+
+  <div class="tgrid wsc-grid">
+    <Panel hid="hd-fig" title="音の階段" class="wsc-fig" fixed><div class="wsc-main">
+      <div class="wsc-top"><div class="wsc-stage" id="wsc-stage"><canvas id="wsc-gl" aria-hidden="true"></canvas><canvas id="wsc-over" aria-hidden="true"></canvas><div class="wsc-face" id="wsc-face" tabindex="0" role="img" aria-label="音階を階段で表した立体図。段の高さが音の高さで、玉が旋律のとおりに跳ねる。矢印キーで隣の段を鳴らす"></div>
+        <p class="wsc-now" id="wsc-now">{SCALES[0].name}</p><p class="wsc-busy" id="wsc-busy">準備中…</p><p class="wsc-busy" id="wsc-msg" role="status" hidden></p>
+      </div>
+      <div class="wsc-tp">
+        <button type="button" class="tp-pp" id="wsc-pp" aria-label="再生"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
+        <label for="wsc-tune">旋律</label><div class="selbox"><select id="wsc-tune" autocomplete="off">{TUNES.map((t) => <option value={t.id}>{t.name}</option>)}</select></div><div class="wsc-pos" id="wsc-pos" aria-hidden="true"></div>
+      </div>
+      </div><div class="wsc-rep"><span id="n-rep">繰り返し</span><Seg id="p-rep" labelledby="n-rep" choices={REPEAT} value="same" /></div>
+      <dl class="wsc-lg">
+        <div><dt>黄色の数字</dt><dd>段の差（半音が 100）</dd></div>
+        <div><dt>奥の壁</dt><dd>ピアノの鍵盤の高さ</dd></div>
+        <div id="wsc-k-core"><dt>濃い段</dt><dd>よりどころの音</dd></div>
+        <div id="wsc-k-off" hidden><dt>灰色の段</dt><dd>この旋律では使わない音</dd></div>
+      </dl>
+      <Picker />
+    </div></Panel>
+    <Panel hid="hd-ab" title="この音階" class="wsc-abp">
+      <div class="wsc-abouts" id="wsc-abouts">{SCALES.map((s, i) => <div data-v={s.id} class:list={[!i && 'on']}>
+        <p class="wsc-nm"><b>{s.name}</b><span>{s.place}</span><span class="wsc-tag">{BASIS[s.basis]}</span></p>
+        <p>{s.about}</p>
+        <p class="wsc-src">値の出典: {s.src}。{s.area === SCALES[0].area ? '' : NOTE[s.basis]}</p>
+      </div>)}</div>
+      <p class="wsc-foot">旋律はリズムとおおまかな上がり下がりを保ち、各音階の音に置き換えています。よりどころの音は旋律の中で強調されたり落ち着いたりする音です。</p>
+    </Panel>
+    <Panel hid="hd-set" title="音" class="wsc-set"><div class="ptab"><ChoiceRow k="tb" name="音色" sub="どの音階も同じ音色で鳴らします" choices={TIMBRES} value="string" /><ChoiceRow k="lo" name="最低音" sub="音階のいちばん下の音を鳴らし続けると、旋律の音との間隔が聴き取りやすくなります" choices={LOW} value="off" /><ParamRow d={TEMPO} /><ParamRow d={VOL} /></div><p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p></Panel>
+    <Panel hid="hd-how" title="しくみ"><HowSteps steps={HOW} /></Panel>
+    <Collapsible hid="hd-thy" title="動作原理と式"><Theory /></Collapsible>
+  </div>
+  <Fragment slot="script"><script>import '../tools/scales/client';</script></Fragment>
+</ToolLayout>
