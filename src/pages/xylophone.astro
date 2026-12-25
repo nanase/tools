@@ -42,7 +42,7 @@ const shape = shapeRows(300, 10, 20);
       <div class="xy-play">
         <div>
           <div class="ptab">
-            <Row k="piece" for="piece" name="曲" class="pick"><div class="c-val selbox"><select id="piece" autocomplete="off">{songsFor(KINDS.xylo).map((s) => <option value={s.id}>{s.name}（{s.by}）</option>)}</select></div></Row>
+            <Row k="piece" for="piece" name="曲" class="xy-pick"><div class="c-val selbox"><select id="piece" autocomplete="off">{songsFor(KINDS.xylo).map((s) => <option value={s.id}>{s.name}（{s.by}）</option>)}</select></div></Row>
           </div>
           <p class="xy-oct" id="xy-oct"></p>
         </div>
