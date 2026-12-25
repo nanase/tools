@@ -143,5 +143,6 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'white-balance': 'wb',
   wifi: 'wi',
   'wire-heating': 'wh',
+  xylophone: 'xy',
   'z-transform': 'zt',
 };

@@ -147,6 +147,7 @@ import * as wh from '@lib/cards/arts/wh';
 import * as wi from '@lib/cards/arts/wi';
 import * as wv from '@lib/cards/arts/wv';
 import * as xo from '@lib/cards/arts/xo';
+import * as xy from '@lib/cards/arts/xy';
 import * as zt from '@lib/cards/arts/zt';
 import type { Art, ArtModule } from '@lib/cards/draw';
 
@@ -291,6 +292,7 @@ const ARTS = {
   wi,
   tc,
   ev,
+  xy,
   tn,
   is,
 } satisfies Record<string, ArtModule>;
