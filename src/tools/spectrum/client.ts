@@ -1,5 +1,5 @@
 /**
- * スペクトラムアナライザの入口: 入力（マイク・ファイル・テスト信号）→ FFT → スペクトラム・スペクトログラム・測定。
+ * スペクトラムアナライザの入口: 入力（マイク・ファイル・テスト信号）→ FFT → スペクトラム・スペクトログラム・ピークの印・解析の値。
  * 毎フレーム直近 N 点を変換する。スペクトログラムは 600 列 × 240 行の dB を輪にして持ち、右端に今を足していく
  */
 
@@ -19,30 +19,47 @@ import {
   fTicks,
   niceStep,
   noteOf,
-  peak,
   valAt,
 } from '@lib/plot/axis';
 import { sgLut } from '@lib/plot/colormap';
+import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
-import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
+import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { ParamGroup } from '@lib/ui/param';
 import { storeToggle } from '@lib/ui/store';
 import { svgXY } from '@lib/ui/svg-point';
 import { Toggle } from '@lib/ui/toggle';
 import { AVG, type Avg, type Key, PARAMS } from './params';
+import { fitText, type Mark, track } from './peak';
 
 initToolPage();
 const { a, tick: inTick } = initInput();
 
 const dbT = (v: number, d = 1) => (v < -150 ? '−∞' : minus(v.toFixed(d)));
 
-/* 表示窓: 400 × 240。スペクトラムは 801 点、スペクトログラムは 600 列 × 240 行 */
-const W = 400,
-  H = 240,
-  NP = 801,
+/* 表示窓: スペクトラムは 801 点、スペクトログラムは 600 列 × 240 行。窓の寸法 W × H は画面の幅で決める */
+const PC = widthQuery('--pc');
+let W = 346,
+  H = 300;
+const NP = 801,
   SGW = 600,
   SGH = 240;
+
+/**
+ * 図の寸法（縦横比とスペクトログラムの位置は style.css と対）。広い画面では字が大きくなりすぎないよう、細かく取る。
+ * 上と右の余白に、ピークを指す三角形と値を置く
+ */
+function dims(): void {
+  const [w, h, top, right] = PC.matches ? [510, 350, 32, 68] : [346, 300, 40, 72];
+  W = w;
+  H = h;
+  for (const id of ['#sp-svg', '#sg-svg'])
+    $(id).setAttribute('viewBox', `-50 ${-top} ${50 + W + right} ${top + H + 28}`);
+  const clip = $('#sp-clip rect');
+  clip.setAttribute('width', String(W));
+  clip.setAttribute('height', String(H + 2));
+}
 
 /* ---------- 状態 ---------- */
 const S = {
@@ -109,15 +126,23 @@ const SG_C = { 1: 'CH1', 2: 'CH2', mix: 'CH1 と CH2 の平均' } as const;
 new Choice<'1' | '2' | 'mix'>($('#p-sgc'), (v) => {
   S.sg = v;
   txt('#sg-c', SG_C[v]);
+  pkReset();
 });
 /* スペクトラムとスペクトログラムの切り替え（同じ枠に、選んだほうだけを出す）。スペクトログラムは隠している間も記録する */
 new Choice<'sp' | 'sg'>($('#p-view'), (v) => {
   S.view = v;
   $('#v-sp').hidden = v !== 'sp';
   $('#v-sg').hidden = v !== 'sg';
-  $('.a-sp').classList.toggle('sg', v === 'sg');
+  $('.tgrid').classList.toggle('sg', v === 'sg');
   txt('#hd-sp', v === 'sg' ? 'スペクトログラム' : 'スペクトラム');
   sgDirty = true;
+  pkReset();
+});
+PC.addEventListener('change', () => {
+  curX = null;
+  sgCur = null;
+  dims();
+  axes();
 });
 function setRun(on: boolean): void {
   S.run = on;
@@ -129,11 +154,13 @@ for (const k of ['ch1', 'ch2', 'hold'] as const)
     onChange: (on) => {
       S[k] = on;
       if (k === 'hold') hold = null;
+      else pkReset();
     },
   });
 function reset(): void {
   pw = null;
   hold = null;
+  mark = null;
 }
 
 /* ---------- 変換 ---------- */
@@ -228,6 +255,7 @@ function axes(): void {
   txt('#cb-lo', minus(String(S.bot)));
   txt('#cb-hi', minus(String(S.top)));
   measure();
+  pkReset();
 }
 
 /* ---------- スペクトラム ---------- */
@@ -346,41 +374,114 @@ function cursors(): void {
   );
 }
 
-/* ---------- 測定 ---------- */
+/* ---------- ピークの印 ---------- */
+/** 値の文字を書き換える間隔 [ms] */
+const PK_TXT = 200;
+let mark: Mark | null = null,
+  /** 値の文字の位置（なければ、次に出すとき三角形のそばへすぐ置く）。fx は上の文字の左端、ly は右の文字の高さ */
+  tag: { fx: number; ly: number; since: number } | null = null,
+  txtAt = Number.NEGATIVE_INFINITY;
+/** 印を探すチャンネル。スペクトログラムでは、絵に出ているチャンネルに合わせる */
+function pkCh(): [boolean, boolean] {
+  return S.view === 'sg' ? [S.sg !== '2', S.sg !== '1'] : [S.ch1 || !S.ch2, S.ch2 || !S.ch1];
+}
+/** 設定が変わったら、最も高い山から選び直す */
+function pkReset(): void {
+  const [u1, u2] = pkCh();
+  for (const el of $$('.spc-ch')) txt(el, u1 && u2 ? 'CH1 と CH2 の大きいほう' : u1 ? 'CH1' : 'CH2');
+  mark = null;
+  tag = null;
+  pkFind(performance.now());
+}
+/** 印を付ける山を決める */
+function pkFind(now: number): void {
+  const P = pw,
+    df = a.fs / S.N,
+    [u1, u2] = pkCh();
+  mark = P
+    ? track(
+        (k) => Math.max(u1 ? P[0][k] : 0, u2 ? P[1][k] : 0),
+        { k0: Math.floor(ax.lo / df), k1: Math.min(S.N / 2 - 1, Math.ceil(ax.hi / df)), df, fwd: ax.fwd, inv: ax.inv },
+        mark,
+        now,
+      )
+    : null;
+}
+/**
+ * ピークを指す三角形と値を描く。スペクトラムは上の縁に周波数、右の縁にレベル、
+ * スペクトログラムは右端の「今」の列に周波数、上の余白にレベルを出す。図の下端より弱い山（無音など）には付けない
+ */
+function drawPk(dt: number, now: number): void {
+  const sg = S.view === 'sg',
+    g = $(sg ? '#sg-pk' : '#sp-pk'),
+    svg = $(sg ? '#sg-svg' : '#sp-svg'),
+    name = sg ? 'スペクトログラム' : 'スペクトラム',
+    pk = mark && mark.db >= (S.ym === 'db' ? S.bot : -120) ? mark : null;
+  g.setAttribute('visibility', pk ? 'visible' : 'hidden');
+  if (!pk) {
+    if (tag) svg.setAttribute('aria-label', name);
+    tag = null;
+    txtAt = Number.NEGATIVE_INFINITY;
+    return;
+  }
+  const jump = tag?.since !== pk.since,
+    [fv, fu] = fmtR(pk.f, 'Hz', 5).split(' '),
+    lv = dbT(pk.db, 2),
+    nt = noteOf(pk.f),
+    note = nt ? `${nt.name} ${nt.cent >= 0 ? '+' : '−'}${Math.abs(nt.cent)} セント` : '',
+    v = g.querySelectorAll('tspan');
+  if (jump || now - txtAt >= PK_TXT) {
+    txtAt = now;
+    const s = sg ? [fv, fu, `${lv} dBFS`, note] : [`${fv} ${fu}`, note, lv, 'dBFS'];
+    v.forEach((el, i) => {
+      txt(el, s[i]);
+    });
+    svg.setAttribute('aria-label', `${name}。ピーク ${fv} ${fu}、${lv} dBFS${note && `、${note}`}`);
+  }
+  const p = ax.fwd(pk.f),
+    y = sg ? (1 - p) * H : Math.max(0, Math.min(H, yOf(10 ** (pk.db / 10)))),
+    move = (el: Element, x: number, y: number) =>
+      el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`),
+    /* 別の山へ移ったときはすぐ動かし、同じ山を追う間はゆっくり追わせて文字の揺れを抑える */
+    e = jump ? 1 : 1 - Math.exp(-dt / 120),
+    ease = (a: number | undefined, b: number) => (a ?? b) * (1 - e) + b * e,
+    [a, b, c, d] = g.children,
+    top = b as SVGTextElement;
+  tag = {
+    fx: sg ? 0 : ease(tag?.fx, fitText(p * W, top.getComputedTextLength(), 0, W)),
+    /* 右の文字は 2 行。端では、どちらの行も図の高さからはみ出さない所まで寄せる */
+    ly: ease(tag?.ly, Math.max(9, Math.min(H - 14, y + 4))),
+    since: pk.since,
+  };
+  if (sg) {
+    move(a, W, y);
+    move(b, W + 13, tag.ly);
+    move(c, W, 0);
+  } else {
+    move(a, p * W, 0);
+    move(b, tag.fx, 0);
+    move(c, W, y);
+    move(d, W + 13, tag.ly);
+  }
+}
+
+/* ---------- 解析の値 ---------- */
 function measure(): void {
   const fs = a.fs,
     N = S.N,
     df = fs / N,
-    w = winData(S.win, N),
-    u1 = S.ch1 || !S.ch2,
-    u2 = S.ch2 || !S.ch1;
+    w = winData(S.win, N);
   html('#o-df', ro(df, 'Hz', 4));
   html('#o-fl', ro(N / fs, 's', 4));
   html('#o-fs', ro(fs, 'Hz', 4));
   html('#o-enbw', `${w.enbw.toFixed(2)}<span class="u">bin</span>`);
   txt('#o-enbwf', fmtR(w.enbw * df, 'Hz', 3));
   html('#o-cg', `${minus(ampDb(w.cg).toFixed(2))}<span class="u">dB</span>`);
-  txt('#o-aux', u1 && u2 ? 'CH1 と CH2 の大きいほう' : u1 ? 'CH1' : 'CH2');
-  const P = pw,
-    pk = P
-      ? peak(
-          (k) => Math.max(u1 ? P[0][k] : 0, u2 ? P[1][k] : 0),
-          Math.ceil(ax.lo / df),
-          Math.min(N / 2 - 1, Math.floor(ax.hi / df)),
-          df,
-        )
-      : null,
-    nt = pk ? noteOf(pk.f) : null,
-    ntT = nt ? `${nt.name} ${nt.cent >= 0 ? '+' : '−'}${Math.abs(nt.cent)}` : '';
-  html('#o-pf', pk ? ro(pk.f, 'Hz', 5) : '—');
-  txt('#o-pn', nt ? `${ntT} セント` : '');
-  html('#o-pl', pk ? `${dbT(pk.db, 2)}<span class="u">dBFS</span>` : '—');
 }
 
 /* ---------- 毎フレーム ---------- */
 const frames = frameLoop(loop, { maxDt: 200, unit: 'ms', from: 'created' });
-let frame = 0,
-  lastFs = a.fs;
+let lastFs = a.fs;
 let epoch = a.epoch;
 function loop(dt: number, now: number): void {
   /* 入力元が変わったら、前の入力のスペクトラムとピークを消す（スペクトログラムの履歴は残す） */
@@ -388,7 +489,6 @@ function loop(dt: number, now: number): void {
     epoch = a.epoch;
     raw = null;
     reset();
-    measure();
   }
   const fresh = a.pull(now);
   inTick(fresh);
@@ -396,7 +496,10 @@ function loop(dt: number, now: number): void {
     lastFs = a.fs;
     axes();
   }
-  if (S.run && fresh) compute();
+  if (S.run && fresh) {
+    compute();
+    pkFind(now);
+  }
   if (S.run && a.run) {
     acc += (dt / 1000) * (SGW / S.span);
     const n = Math.min(30, Math.floor(acc));
@@ -406,8 +509,9 @@ function loop(dt: number, now: number): void {
   if (S.view === 'sg') sgRender();
   else drawSpec();
   cursors();
-  if (fresh && S.run && ++frame % 6 === 0) measure();
+  drawPk(dt, now);
 }
+dims();
 axes();
 for (const k of ['ch1', 'ch2', 'hold']) storeToggle($(`#${k}`));
 frames.start();

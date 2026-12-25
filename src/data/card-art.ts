@@ -9,6 +9,7 @@
 import * as aa from '@lib/cards/arts/aa';
 import * as ac from '@lib/cards/arts/ac';
 import * as adp from '@lib/cards/arts/adp';
+import * as af from '@lib/cards/arts/af';
 import * as ame from '@lib/cards/arts/ame';
 import * as bf from '@lib/cards/arts/bf';
 import * as bo from '@lib/cards/arts/bo';
@@ -57,6 +58,7 @@ import * as iir from '@lib/cards/arts/iir';
 import * as imp from '@lib/cards/arts/imp';
 import * as io from '@lib/cards/arts/io';
 import * as ip from '@lib/cards/arts/ip';
+import * as ir from '@lib/cards/arts/ir';
 import * as is from '@lib/cards/arts/is';
 import * as jjy from '@lib/cards/arts/jjy';
 import * as jjyd from '@lib/cards/arts/jjyd';
@@ -110,6 +112,7 @@ import * as rv from '@lib/cards/arts/rv';
 import * as rx from '@lib/cards/arts/rx';
 import * as rz from '@lib/cards/arts/rz';
 import * as sa from '@lib/cards/arts/sa';
+import * as sc from '@lib/cards/arts/sc';
 import * as se from '@lib/cards/arts/se';
 import * as sf from '@lib/cards/arts/sf';
 import * as sg from '@lib/cards/arts/sg';
@@ -130,6 +133,7 @@ import * as sun from '@lib/cards/arts/sun';
 import * as svg from '@lib/cards/arts/svg';
 import * as tc from '@lib/cards/arts/tc';
 import * as td from '@lib/cards/arts/td';
+import * as te from '@lib/cards/arts/te';
 import * as tf from '@lib/cards/arts/tf';
 import * as th from '@lib/cards/arts/th';
 import * as tm from '@lib/cards/arts/tm';
@@ -146,6 +150,7 @@ import * as wh from '@lib/cards/arts/wh';
 import * as wi from '@lib/cards/arts/wi';
 import * as wv from '@lib/cards/arts/wv';
 import * as xo from '@lib/cards/arts/xo';
+import * as xy from '@lib/cards/arts/xy';
 import * as zt from '@lib/cards/arts/zt';
 import type { Art, ArtModule } from '@lib/cards/draw';
 
@@ -208,6 +213,7 @@ const ARTS = {
   og,
   en,
   ln,
+  af,
   hl,
   fk,
   se,
@@ -269,6 +275,7 @@ const ARTS = {
   fr,
   ame,
   tv,
+  ir,
   snw,
   cw,
   ov,
@@ -280,6 +287,7 @@ const ARTS = {
   dn,
   ac,
   rd,
+  te,
   fl,
   cd,
   mbx,
@@ -288,8 +296,10 @@ const ARTS = {
   wi,
   tc,
   ev,
+  xy,
   tn,
   is,
+  sc,
   gl,
 } satisfies Record<string, ArtModule>;
 

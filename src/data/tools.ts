@@ -146,7 +146,7 @@ const LIST = [
     t: 'JJY デコーダ',
     d: '音声から読み取った JJY の信号を時刻とフラグに復号します',
     ic: 'jjyd',
-    r: ['jjy', 'am-radio', 'fm-radio', 'oscilloscope'],
+    r: ['jjy', 'am-radio', 'ir-remote', 'oscilloscope'],
     k: '電波時計 標準電波 タイムコード 復号 デコード 受信 マイク decoder',
   },
   {
@@ -175,6 +175,15 @@ const LIST = [
     ic: 'tv',
     r: ['am-radio', 'fm-radio', 'rolling-shutter', 'color-space'],
     k: 'analog tv television テレビ アナログテレビ アナログ放送 地上波 放送 broadcast 受像機 ブラウン管 crt cathode ray tube 電子ビーム electron beam 走査線 scanning line 走査 飛び越し走査 インターレース interlace フィールド field フレーム frame ntsc 映像信号 コンポジット composite video 輝度 luma 色信号 色差 chroma 副搬送波 subcarrier カラーバースト color burst yiq 同期 sync 水平同期 垂直同期 horizontal vertical hold 砂嵐 snow static 雑音 noise ゴースト ghost マルチパス multipath 反射波 色合い tint hue 白黒 残像 残光 停波 地デジ 映像 動画 video vhf uhf',
+  },
+  {
+    id: 'ir-remote',
+    c: '通信・符号',
+    t: '赤外線リモコン',
+    d: 'ボタンごとに違う光の点滅を番号に戻すしくみを見ます',
+    ic: 'ir',
+    r: ['jjy-decoder', 'i2c', 'led', 'fluorescent-lamp'],
+    k: 'infrared remote control 赤外線 リモコン リモートコントローラ rc テレビ tv 家電 赤外線リモコン 赤外線通信 ir led 発光ダイオード 940nm 点滅 38khz 38 khz 搬送波 副搬送波 subcarrier carrier 変調 復調 復号 デコード decode nec nec形式 necフォーマット 家製協 家電製品協会 aeha パルス位置変調 パルス間隔 ppm pulse distance リーダー leader カスタムコード customer code データコード リピート repeat 反転 チェック 誤り検出 error detection パリティ parity 受光部 受光モジュール リモコン受光モジュール フォトダイオード photodiode 受信モジュール 帯域通過フィルタ バンドパス bandpass 包絡線 envelope 自動利得制御 agc 外乱光 日光 蛍光灯 インバータ 反射 指向性 電池 混信 干渉 arduino irremote',
   },
   {
     id: 'qr-code',
@@ -299,7 +308,7 @@ const LIST = [
     t: 'FM音源',
     d: '4 つのオペレータの FM 音源で波形と音を作ります',
     ic: 'fm',
-    r: ['spectrum', 'oscilloscope', 'organ', 'waveform'],
+    r: ['spectrum', 'theremin', 'organ', 'waveform'],
     k: 'fm synth synthesizer ヤマハ yamaha シンセサイザー 周波数変調 オペレータ アルゴリズム 変調指数 opn ym2612 ym2203 ym2608 ベッセル 音色 演奏 曲 トルコ行進曲 エンターテイナー ラグ エリーゼのために オーディオ audio',
   },
   {
@@ -443,7 +452,7 @@ const LIST = [
     t: 'ピアノ',
     d: 'グランドピアノのハンマー・弦・響板を物理モデルで計算して鳴らします',
     ic: 'pn',
-    r: ['piano-action', 'temperament', 'organ', 'guitar'],
+    r: ['piano-action', 'temperament', 'xylophone', 'guitar'],
     k: 'piano grand acoustic physical model 物理モデル 弦 string ハンマー hammer フェルト felt 響板 soundboard 非調和性 inharmonicity ユニゾン unison 二段減衰 double decay ダンパー damper ペダル pedal 共鳴 sympathetic 残響 reverb モード合成 modal synthesis 演奏 バッハ ベートーヴェン 月光 サティ オーディオ audio 音響モデル',
   },
   {
@@ -461,7 +470,7 @@ const LIST = [
     t: 'オルゴール',
     d: 'ピンを打って作った曲をオルゴールの機械で鳴らします',
     ic: 'mbx',
-    r: ['piano-action', 'pendulum-clock', 'piano', 'music-siren'],
+    r: ['xylophone', 'pendulum-clock', 'piano', 'music-siren'],
     k: 'music box musical box オルゴル 自動演奏 mechanical music 円筒 シリンダ シリンダー cylinder ドラム drum ピン pin 櫛 櫛歯 comb 歯 振動弁 tooth teeth lamella 片持ち梁 cantilever はじく pluck 撥 ぜんまい ゼンマイ mainspring spring 巻きかぎ 調速機 ガバナ governor 羽根 fan fly ウォーム worm 歯車 gear ダンパー damper おもり 鉛 lead 共鳴箱 soundbox 倍音 モード合成 modal synthesis 作曲 編集 打ち込み MIDI ミディ smf 自分の曲 保存 音色 残響 reverb 主よ人の望みの喜びよ バッハ bach きらきら星 twinkle エリーゼのために für elise ベートーヴェン beethoven カノン canon パッヘルベル pachelbel 子守歌 lullaby ブラームス brahms オーディオ audio 音響モデル',
   },
   {
@@ -470,7 +479,7 @@ const LIST = [
     t: 'ヴァイオリン',
     d: 'ヴァイオリンの弓・弦・胴を物理モデルで計算して鳴らします',
     ic: 'vn',
-    r: ['guitar', 'tuner', 'piano', 'trumpet'],
+    r: ['guitar', 'tuner', 'theremin', 'trumpet'],
     k: 'violin bowed string acoustic physical model 物理モデル 弓 bow 擦弦 弓圧 bow force 弓速 bow speed 駒 bridge ヘルムホルツ運動 helmholtz motion シェレンゲ schelleng 摩擦 friction 松脂 rosin 重音 double stop ビブラート vibrato 胴 body 弱音器 mute 残響 reverb モード合成 modal synthesis 演奏 バッハ bach シャコンヌ chaconne パルティータ partita エクルズ eccles オーディオ audio 音響モデル',
   },
   {
@@ -490,6 +499,24 @@ const LIST = [
     ic: 'rd',
     r: ['trumpet', 'organ', 'tuner', 'temperament'],
     k: 'recorder リコーダー ソプラノリコーダー soprano descant 縦笛 たて笛 ブロックフレーテ blockflote 笛 flute 木管 woodwind acoustic physical model 物理モデル 運指 運指表 指使い 指孔 トーンホール tone hole バロック式 baroque ジャーマン式 german サミング thumbing 歌口 エッジ エッジトーン edge tone ラビューム labium ウィンドウェイ windway 噴流 ジェット jet 息 圧力 breath 共鳴 resonance 倍音 オーバーブロー overblow 音楽の授業 小学校 演奏 midi グリーンスリーブス greensleeves 歓喜の歌 ode to joy きらきら星 twinkle オーディオ audio 音響モデル',
+  },
+  {
+    id: 'theremin',
+    c: '楽器',
+    t: 'テルミン',
+    d: '手をかざして弾く楽器をパネルの上で試奏します',
+    ic: 'te',
+    r: ['fm-synth', 'violin', 'am-radio', 'crystal-oscillator'],
+    k: 'theremin テルミン テレミン レフ・テルミン 電子楽器 世界最古の電子楽器 触らない 手をかざす 空中 アンテナ antenna 静電容量 capacitance コンデンサ capacitor 発振 発振回路 oscillator lc 高周波 ヘテロダイン heterodyne うなり beat 差周波 音程 pitch 音量 volume ポルタメント portamento グリッサンド glissando ビブラート vibrato rca moog etherwave 音色 伴奏 ガイド 演奏 アメイジング・グレイス amazing grace 家路 新世界より 歓喜の歌 ode to joy きらきら星 twinkle 蛍の光 auld lang syne ロンドンデリーの歌 londonderry air オーディオ audio webgl',
+  },
+  {
+    id: 'xylophone',
+    c: '楽器',
+    t: '木琴と鉄琴',
+    d: '板の材料と形と叩く場所で変わる音のしくみを確かめます',
+    ic: 'xy',
+    r: ['music-box', 'piano', 'piano-action', 'suikinkutsu'],
+    k: 'xylophone 木琴 もっきん 鉄琴 てっきん シロフォン ザイロフォン マリンバ marimba グロッケン グロッケンシュピール glockenspiel ビブラフォン ヴィブラフォン vibraphone vibes 鍵盤打楽器 打楽器 percussion mallet マレット ばち 音板 おんばん 板 bar ローズウッド rosewood アルミ 鋼 鉄 ガラス 固有振動 固有振動数 振動モード mode 節 node 曲げ振動 梁 beam ティモシェンコ timoshenko 調律 チューニング tuning 倍音 アーチ 共鳴管 レゾネーター resonator 余韻 減衰 decay モード合成 modal synthesis 残響 reverb 演奏 天国と地獄 オッフェンバック offenbach galop ジ・エンターテイナー entertainer ジョプリン joplin バッハ bach チェロ組曲 ジムノペディ サティ satie チャイコフスキー tchaikovsky メヌエット minuet オーディオ audio 音響モデル',
   },
   {
     id: 'svg-theme-checker',
@@ -542,7 +569,7 @@ const LIST = [
     t: 'LED',
     d: '電子が落ちて光になるしくみを色と電圧を変えて確かめます',
     ic: 'ld',
-    r: ['colorcode', 'fluorescent-lamp', 'color-space', 'ac-adapter'],
+    r: ['colorcode', 'fluorescent-lamp', 'ir-remote', 'ac-adapter'],
     k: 'led 発光ダイオード light emitting diode ダイオード diode 半導体 semiconductor pn接合 pn junction p型 n型 電子 electron 正孔 ホール hole 再結合 recombination バンドギャップ band gap bandgap バンド図 band diagram エネルギー 光子 photon 発光層 活性層 active layer 順方向 逆方向 順電圧 forward voltage vf 電流制限抵抗 抵抗器 resistor 過電流 波長 wavelength 赤外線 infrared 紫外線 ultraviolet 赤色 黄色 緑色 青色 砲弾型 窒化ガリウム gan ingan algainp gaas ショックレー shockley 電圧電流特性 iv curve 電池 回路 circuit シミュレータ simulator webgl',
   },
   {
@@ -759,8 +786,17 @@ const LIST = [
     t: 'カメラレンズ',
     d: '実在のレンズのデータで光線を追跡してボケや収差を再現します',
     ic: 'ln',
-    r: ['focusing-mask', 'prism-lens', 'raytracing', 'rolling-shutter'],
+    r: ['focusing-mask', 'autofocus', 'raytracing', 'rolling-shutter'],
     k: 'lens camera optics レンズ カメラ 光学 光線追跡 ray tracing 絞り aperture f値 焦点距離 focal length ピント focus 被写界深度 depth of field ボケ bokeh 玉ボケ 収差 aberration ザイデル seidel 球面収差 コマ 非点収差 像面湾曲 歪曲 distortion 色収差 chromatic 周辺減光 vignetting ダブルガウス double gauss テッサー tessar トリプレット triplet アクロマート achromat 望遠 広角 webgl',
+  },
+  {
+    id: 'autofocus',
+    c: '画像・光学',
+    t: 'オートフォーカス',
+    d: '2 つの像のずれを測って写真の好きな所にピントを合わせます',
+    ic: 'af',
+    r: ['focusing-mask', 'image-stabilizer', 'rolling-shutter', 'pid'],
+    k: 'autofocus auto focus af オートフォーカス 自動焦点 ピント ピント合わせ 合焦 focus カメラ camera 写真 photo 位相差 位相差方式 位相差検出 phase detection pdaf 像面位相差 デュアルピクセル dual pixel コントラスト方式 コントラスト検出 contrast detection cdaf 山登り hill climbing 測距点 フォーカスポイント focus point 被写界深度 depth of field ボケ bokeh ピンぼけ defocus 絞り aperture f値 f-number 明るさ ev 暗所 薄いレンズ thin lens 射出瞳 pupil 撮像素子 イメージセンサ image sensor 視差 disparity 差の絶対値 sad 相関 correlation ミラーレス mirrorless 一眼レフ slr',
   },
   {
     id: 'halo',
@@ -786,7 +822,7 @@ const LIST = [
     t: 'フォーカシングマスク',
     d: 'バーティノフマスクなどを付けた星の像を回折で計算します',
     ic: 'fk',
-    r: ['lens', 'moon', 'proper-motion', 'halo'],
+    r: ['lens', 'moon', 'proper-motion', 'autofocus'],
     k: 'focusing mask フォーカスマスク ピント合わせ 合焦 focus bahtinov バーティノフ tri-bahtinov トライ・バーティノフ carey キャリー hartmann ハルトマン scheiner シャイナー 望遠鏡 telescope 天体写真 astrophotography 星 光条 回折 diffraction fraunhofer フラウンホーファー fft 点像 psf シーイング seeing 臨界焦点範囲 critical focus zone cfz 光軸 collimation コマ hfd',
   },
   {
@@ -1160,7 +1196,7 @@ const LIST = [
     t: 'チューナー',
     d: '楽器の音を聴いて音名とずれを針か 12 音のストロボで示します',
     ic: 'tu',
-    r: ['temperament', 'spectrum', 'guitar', 'oscilloscope'],
+    r: ['temperament', 'scales', 'guitar', 'oscilloscope'],
     k: 'tuner チューニング 調律 調弦 音合わせ クロマチック chromatic ストロボ strobe stroboconn 針 メータ meter セント cent 基準ピッチ a440 442 ギター guitar ベース bass ウクレレ ukulele ヴァイオリン バイオリン violin ヴィオラ チェロ cello コントラバス マンドリン バンジョー ハーモニカ harmonica 管楽器 移調 transpose 音律 temperament 純正律 just intonation ピッチ pitch mpm マイク オーディオ audio',
   },
   {
@@ -1169,7 +1205,7 @@ const LIST = [
     t: '音律とうなり',
     d: '音律ごとに和音を鳴らしてうなりの速さを比べます',
     ic: 'tm',
-    r: ['tuner', 'chord-progression', 'piano', 'shepard-tone'],
+    r: ['tuner', 'scales', 'piano', 'shepard-tone'],
     k: 'temperament tuning 音律 調律 うなり beat beats 平均律 equal temperament 純正律 just intonation ピタゴラス pythagorean ミーントーン meantone ヴェルクマイスター werckmeister キルンベルガー kirnberger ヴァロッティ vallotti ヤング young 古典調律 well temperament 和音 chord 長三和音 3 度 5 度 部分音 倍音 partial harmonic コンマ comma ウルフ wolf 非調和性 inharmonicity ストレッチ stretch ピアノ piano オルガン organ セント cent',
   },
   {
@@ -1180,6 +1216,15 @@ const LIST = [
     ic: 'cp',
     r: ['temperament', 'electric-guitar', 'rhythm-machine', 'fm-synthesizer'],
     k: 'chord progression コード進行 和音 コード 和声 harmony ダイアトニック diatonic 機能和声 トニック tonic サブドミナント subdominant ドミナント dominant 終止 cadence 完全終止 偽終止 変格終止 ツーファイブ ii-v-i カノン進行 王道進行 小室進行 丸サ進行 循環進行 ブルース blues トネッツ tonnetz ネオ・リーマン理論 neo-riemannian 和音の地図 緊張 解決 転調 modulation 移調 拍子 作曲 composition ローマ数字 度数 セカンダリードミナント 借用和音 バンド band ドラム drums ベース bass コーラス フィル fill ファンク funk ディスコ disco レゲエ reggae シャッフル shuffle ジャズ jazz ボサノバ bossa nova サンバ samba メトロノーム metronome オーディオ audio',
+  },
+  {
+    id: 'scales',
+    c: '調律・和声',
+    t: '世界の音階',
+    d: '同じ旋律を世界のいろいろな音階で聴き比べます',
+    ic: 'sc',
+    r: ['temperament', 'tuner', 'chord-progression', 'music-box'],
+    k: 'scale scales 音階 スケール 旋法 モード mode 民族音楽 world music 世界の音楽 旋律 メロディ melody セント cent 音程 interval 微分音 microtone 五音音階 ペンタトニック pentatonic 七音音階 heptatonic 長音階 major 短音階 minor 都節 陰音階 民謡音階 陽音階 律音階 琉球音階 沖縄 箏 平調子 雅楽 声明 中国 宮調式 ガムラン gamelan スレンドロ slendro ペロッグ pelog ジャワ java タイ thai ラーガ raga インド india ブーパーリー bhupali バイラヴ bhairav ビームパラーシー bhimpalasi マカーム maqam アラブ arab トルコ turkey makam ラスト rast バヤーティー bayati ヒジャーズ hijaz エチオピア ethiopia ケニェット qenet ティジータ tizita アンバッセル ambassel マラウイ malawi 木琴 教会旋法 ドリア dorian フリギア phrygian ブルース blues ブルーノート blue note きらきら星 喜びの歌 damusc',
   },
   {
     id: 'convolution',

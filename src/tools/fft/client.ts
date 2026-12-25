@@ -1,5 +1,5 @@
 /**
- * FFT のページの入口: 入力 → 段ごとの FFT の記録 → バタフライ図・拡大・式・計算結果。
+ * FFT のページの入口: 入力 → 段ごとの FFT の記録 → バタフライ図・拡大・式・演算の数。
  * 進み具合 pos（バタフライの数）は再生（requestAnimationFrame）・帯のドラッグ・キーで動かす
  */
 
@@ -119,7 +119,7 @@ function draw(force = false): void {
   if (force || key !== lastKey) html($('#ff-fx'), fxHtml(R, V));
   lastKey = key;
 }
-/** 入力と計算結果（入力・点の数・間引きが変わったとき） */
+/** 入力と演算の数（入力・点の数・間引きが変わったとき） */
 function drawStatic(): void {
   const N = R.N,
     f = fftOps(N, R.kind, '4/2', false);

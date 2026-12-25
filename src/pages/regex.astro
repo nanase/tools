@@ -10,53 +10,19 @@ import '../tools/regex/style.css';
 import { ENGINES, PAT_MAX, PRESETS, TEXT_MAX } from '../tools/regex/model';
 import { SPEED } from '../tools/regex/params';
 import Theory from '../tools/regex/Theory.astro';
-
-const ENGINE_LIST = ENGINES.map((e) => ({ id: e.id, name: e.name, who: e.who }));
-const PRESET_NAMES = PRESETS.map((p) => p.name);
 ---
 <ToolLayout id="regex">
   <Fragment slot="desc">文章の中から決まった形の文字列を探す書き方です。同じパターンでも、照合の方式で手間が大きく変わります。</Fragment>
 
-  <div class="tgrid" id="rx" data-mode="one">
-    <Panel hid="hd-try" title="パターンと文章" class="a-try">
-      <div class="rx-pat">
-        <span class="rx-sl" aria-hidden="true">/</span>
-        <input class="rx-in" id="rx-in" type="text" maxlength={PAT_MAX} spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="パターン" aria-describedby="rx-err" />
-        <span class="rx-sl" aria-hidden="true">/</span><span class="rx-fl" id="rx-flv" aria-hidden="true">g</span>
-      </div>
-      <p class="rx-err" id="rx-err" role="alert" hidden></p>
-      <div class="rx-row">
-        <h3>オプション</h3>
-        <div class="chips" id="rx-flags">
-          <button type="button" class="chip" data-f="i" aria-pressed="false">i 大文字と小文字の区別なし</button>
-          <button type="button" class="chip" data-f="m" aria-pressed="false" title="^ と $ を行ごとに">m 複数行</button>
-        </div>
-      </div>
-      <div class="rx-row rx-top">
-        <h3>例</h3>
-        <div class="chips" id="rx-smp">
-          {PRESET_NAMES.map((n, k) => <button type="button" class="chip" data-p={k} aria-pressed="false">{n}</button>)}
-        </div>
-      </div>
-      <label class="rx-lab" for="rx-tx">文章</label>
-      <textarea class="rx-tx" id="rx-tx" rows="3" maxlength={TEXT_MAX} spellcheck="false" autocapitalize="off"></textarea>
-    </Panel>
-
-    <Panel hid="hd-out" title="一致" class="a-out">
-      <span slot="aux" class="aux" id="rx-cnt"></span>
-      {/* 色付きの文章・一致の表・置換の結果は、入力した文章とパターンで大きさが決まるので検査から外す（design/page.md） */}
-      <div class="rx-hl" id="rx-hl" data-shift="ok"></div>
-      <div class="rx-mw" data-shift="ok"><table class="rx-mt" id="rx-mt"></table></div>
-      <div class="rx-row rx-top">
-        <h3><label for="rx-rep">置換</label></h3>
-        <input class="rx-rep" id="rx-rep" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="$1 $&amp;" />
-      </div>
-      <div class="rx-hl rx-ro" id="rx-ro" data-shift="ok" hidden></div>
-    </Panel>
-
+  <div class="tgrid" id="rx" data-l="own" data-mode="one">
     <Panel hid="hd-fig" title="照合の手順" class="a-fig" fixed>
       <span slot="aux" class="aux tp-st" id="rx-st" hidden><span class="led" id="rx-led" aria-hidden="true"></span><span id="rx-stT"></span></span>
       <Seg slot="aux" id="rx-mode" label="表示" choices={[['one', '単独'], ['cmp', '比較'], ['list', '一覧']]} value="one" />
+      <div class="chips" id="rx-eng" role="group" aria-label="方式">
+        {ENGINES.map((e) => <button type="button" class="chip" data-v={e.id} aria-pressed="false">{e.name}</button>)}
+      </div>
+      <div class="scope rx-scr rx-solo"><canvas id="rx-cv" role="img" aria-label="照合の手順"></canvas></div>
+      <div class="rx-race" id="rx-race"></div>
       <div class="sbar lg rx-lg">
         <span class="rx-lgl">
           <span class="stag"><i class="rx-sw rx-cmp" aria-hidden="true"></i>比較中</span>
@@ -72,38 +38,72 @@ const PRESET_NAMES = PRESETS.map((p) => p.name);
         </div>
         <span class="sr" id="rx-say" aria-live="polite"></span>
       </div>
-      <div class="scope rx-scr rx-solo"><canvas id="rx-cv" role="img" aria-label="照合の手順"></canvas></div>
-      <div class="rx-race" id="rx-race"></div>
-      <StepTransport unitId />
-      <div class="ptab rx-prow"><ParamRow d={SPEED} /></div>
+      <dl class="rx-res">
+        <div class="rx-main"><dt>文字の比較</dt><dd id="o-s">0</dd></div>
+        <div><dt>一致</dt><dd id="o-m">0 件</dd></div>
+        <div><dt id="o-aT">後戻り</dt><dd id="o-a">0</dd></div>
+        <div><dt id="o-bT">スタックの深さ</dt><dd id="o-b">0</dd></div>
+        <div class="rx-use"><dt>使われている所</dt><dd id="rx-who"></dd></div>
+      </dl>
+      <div class="rx-play">
+        <StepTransport unitId />
+        <div class="ptab rx-prow"><ParamRow d={SPEED} /></div>
+      </div>
     </Panel>
 
-    <Panel hid="hd-mat" title="方式と例の比較の回数" class="a-mat">
-      <Seg slot="aux" id="rx-tbl" label="表の内容" choices={[['steps', '比較の回数'], ['feat', '記法と手間']]} value="steps" />
-      {/* 表の中身は右上のボタンで入れ替える（表示の切り替え）ので検査から外す（design/page.md） */}
-      <div class="rx-mw" data-shift="ok"><table class="rx-lt" id="rx-lt"></table></div>
-    </Panel>
+    <div class="col c2">
+      <Panel hid="hd-mat" title="方式と例の比較の回数" class="a-mat">
+        <Seg slot="aux" id="rx-tbl" label="表の内容" choices={[['steps', '比較の回数'], ['feat', '記法と手間']]} value="steps" />
+        {/* 表の中身は右上のボタンで入れ替える（表示の切り替え）ので検査から外す（design/page.md） */}
+        <div class="rx-mw" data-shift="ok"><table class="rx-lt" id="rx-lt"></table></div>
+      </Panel>
+
+      <Panel hid="hd-try" title="パターンと文章" class="a-try">
+        <div class="rx-ex">
+          <label for="rx-smp">例</label>
+          <div class="selnav">
+            <button type="button" id="rx-prev" title="前の例" aria-label="前の例"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9.25 2.5L4.75 7l4.5 4.5"/></svg></button>
+            <div class="selbox bold">
+              <select id="rx-smp" autocomplete="off">
+                <option value="-1" hidden>自分で入力</option>
+                {PRESETS.map((p, k) => <option value={k} selected={k === 0}>{p.name}</option>)}
+              </select>
+            </div>
+            <button type="button" id="rx-next" title="次の例" aria-label="次の例"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4.75 2.5L9.25 7l-4.5 4.5"/></svg></button>
+          </div>
+        </div>
+        <div class="rx-pat">
+          <span class="rx-sl" aria-hidden="true">/</span>
+          <input class="rx-in" id="rx-in" type="text" maxlength={PAT_MAX} spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="パターン" aria-describedby="rx-err" />
+          <span class="rx-sl" aria-hidden="true">/</span><span class="rx-fl" id="rx-flv" aria-hidden="true">g</span>
+        </div>
+        <p class="rx-err" id="rx-err" role="alert" hidden></p>
+        <div class="chips" id="rx-flags" role="group" aria-label="オプション">
+          <button type="button" class="chip" data-f="i" aria-pressed="false">i 大文字と小文字の区別なし</button>
+          <button type="button" class="chip" data-f="m" aria-pressed="false" title="^ と $ を行ごとに">m 複数行</button>
+        </div>
+        <label class="rx-lab" for="rx-tx">文章</label>
+        <textarea class="rx-tx" id="rx-tx" rows="2" maxlength={TEXT_MAX} spellcheck="false" autocapitalize="off"></textarea>
+      </Panel>
+
+      <Panel hid="hd-out" title="一致" class="a-out">
+        <span slot="aux" class="aux" id="rx-cnt"></span>
+        {/* 色付きの文章・一致の表・置換の結果は、入力した文章とパターンで大きさが決まるので検査から外す（design/page.md） */}
+        <div class="rx-hl" id="rx-hl" data-shift="ok"></div>
+        <div class="rx-mw" data-shift="ok"><table class="rx-mt" id="rx-mt"></table></div>
+        <div class="rx-rp">
+          <label for="rx-rep">置換</label>
+          <input class="rx-rep" id="rx-rep" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="$1 $&amp;" />
+        </div>
+        <div class="rx-hl rx-ro" id="rx-ro" data-shift="ok" hidden></div>
+      </Panel>
+    </div>
 
     <Panel hid="hd-cmp" title="計算結果" class="a-cmp">
       <div class="rx-mw"><table class="rx-rk">
         <thead><tr><th class="l">方式</th><th>文字の比較</th><th>後戻り</th><th>同時に追跡した状態の最大</th><th>DFA の状態</th><th>一致</th><th class="l">使われている所</th></tr></thead>
         <tbody id="rx-rkb"></tbody>
       </table></div>
-    </Panel>
-
-    <Panel hid="hd-eng" title="方式" class="a-eng">
-      <div class="chips" id="rx-eng">
-        {ENGINE_LIST.map((e) => <button type="button" class="chip" data-v={e.id} aria-pressed="false">{e.name}</button>)}
-      </div>
-      <p class="rx-who" id="rx-who"></p>
-    </Panel>
-    <Panel hid="hd-res" title="計算結果" class="a-res">
-      <dl class="metrics rx-res">
-        <div class="m m-main"><dt>文字の比較</dt><dd id="o-s">0</dd></div>
-        <div class="m"><dt>一致</dt><dd id="o-m">0 件</dd></div>
-        <div class="m"><dt id="o-aT">後戻り</dt><dd id="o-a">0</dd></div>
-        <div class="m"><dt id="o-bT">スタックの深さ</dt><dd id="o-b">0</dd></div>
-      </dl>
     </Panel>
 
     <Panel hid="hd-how" title="しくみ" class="a-how">

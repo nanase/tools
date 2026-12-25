@@ -128,6 +128,9 @@ const panel = new DeckPanel(deck, {
   onToggle: () => starter.cancel(),
   onSelect: (e) => autoPlay(e),
 });
+/* 左右に並ぶパネルの一方だけを開閉しても根の大きさは変わらないので、図の大きさの変化でも描き直す */
+const figSize = new ResizeObserver(() => panel.touch());
+for (const c of [cvS, cvQ, spS, spQ]) figSize.observe(c);
 for (const k of panel.keys) {
   const sm = k.querySelector<HTMLElement>('small');
   if (sm) reserveHeight(sm, KEY_PH);

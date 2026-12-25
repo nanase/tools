@@ -88,6 +88,20 @@ export const ALLOW: Allow[] = [
     why: '歌口の拡大。計算は管の下まで行い、見せるのは上の部分だけにする',
   },
   {
+    page: 'pcm',
+    kind: 'overlap',
+    selector: '.pcm-dock *',
+    pair: ':not(.pcm-dock *)',
+    why: '画面の下に留まる試聴。その下を本文の操作が流れる作りで、しくみの手前まで送れば留まるのをやめる',
+  },
+  {
+    page: 'adpcm',
+    kind: 'overlap',
+    selector: '.pcm-dock *',
+    pair: ':not(.pcm-dock *)',
+    why: '画面の下に留まる試聴。その下を本文の操作が流れる作りで、しくみの手前まで送れば留まるのをやめる',
+  },
+  {
     page: 'png',
     kind: 'text-clip',
     selector: '#strip span',
@@ -145,6 +159,12 @@ export const ALLOW: Allow[] = [
     kind: 'invisible',
     selector: '.pg-off',
     why: '端末のまだ出ていない文字。出たときに行が動かないように場所だけ取っておく',
+  },
+  {
+    page: 'scales',
+    kind: 'invisible',
+    selector: '.wsc-abouts > div:not(.on)',
+    why: '選んでいない音階の説明。音階を替えても高さが変わらないように場所だけ取っておく',
   },
   {
     page: 'state-machine',

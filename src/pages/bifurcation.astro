@@ -8,82 +8,74 @@ import ParamRow from '@components/ParamRow.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/bifurcation/style.css';
-import { MAP_CHOICES, R, SCALES, SND_MODES, SPEEDS, VOL, X0, ZOOMS } from '../tools/bifurcation/params';
+import { MAP_CHOICES, MAP_INFO, R, SCALES, SND_MODES, SPEEDS, VOL, X0, ZOOMS } from '../tools/bifurcation/params';
 import Theory from '../tools/bifurcation/Theory.astro';
 ---
 <ToolLayout id="bifurcation" note="倍精度の浮動小数点で計算した参考値です。音はこの端末の中で作り、送信しません。">
   <Fragment slot="desc">ロジスティック写像など 9 つの写像のパラメータを動かし、周期倍分岐からカオスへ至る様子をクモの巣図・時系列・分岐図・リアプノフ指数で見ます。</Fragment>
-  <div class="tgrid" data-l="fig-cols">
-    <Panel hid="hd-fig" title="写像と分岐図" class="a-fig" fixed>
-      <span slot="aux" class="tp-st" id="b-st"></span>
-      <div class="sbar">
-        <span class="stag eq" id="b-eq"></span>
-        <span class="stag"><i class="sw" aria-hidden="true"></i>軌道</span>
-        <span class="stag"><i class="sw c2" aria-hidden="true"></i>λ</span>
-      </div>
-      <div class="zrow">
-        <span class="zl" aria-hidden="true">拡大</span>
-        <div class="zchips" id="b-zoom" role="group" aria-label="拡大">
-          {ZOOMS.map(([n, , t], i) => <button type="button" class="chip" data-i={i} title={t} aria-pressed={i === 0 ? 'true' : 'false'}>{n}</button>)}
+  <div class="tgrid" data-l="cols">
+    <div class="col c1">
+      <Panel hid="hd-fig" title="分岐図" class="a-fig" fixed>
+        <span slot="aux" class="bf-rd"><i id="b-sym">r</i> = <b id="b-r"></b></span>
+        <Seg slot="aux" id="b-mode" label="分岐図のドラッグ" choices={[['r', 'r を動かす', 'ドラッグでパラメータを変更'], ['z', '範囲を拡大', 'ドラッグで囲んだ範囲を拡大']]} value="r" nosave class="bf-mode" />
+        <div class="bf-bar">
+          <div class="chips" id="b-zoom" role="group" aria-label="表示の範囲">
+            {ZOOMS.map(([n, , t], i) => <button type="button" class="chip" data-i={i} title={t} aria-pressed={i === 0 ? 'true' : 'false'}>{n}</button>)}
+          </div>
+          <button type="button" class="chip" id="b-feig" title="Feigenbaum の段を 1 つ進めて δ 倍に拡大">δ 倍 ▸</button>
+          <button type="button" class="chip" id="b-back" title="1 つ前の範囲へ" disabled>◂ 1 つ前</button>
         </div>
-        <button type="button" class="chip" id="b-feig" title="Feigenbaum の段を 1 つ進めて δ 倍に拡大">δ 倍 ▸</button>
-        <button type="button" class="chip" id="b-back" title="1 つ前の範囲へ" disabled>◂ 1 つ前</button>
-        <Seg id="b-mode" label="分岐図のドラッグ" choices={[['r', 'r', 'ドラッグで r を変更'], ['z', '範囲', 'ドラッグで囲んだ範囲を拡大']]} value="r" nosave class="zmode" />
-      </div>
-      <div class="quad">
-        <div class="q q-cob"><h3 class="vh"><span class="vt" id="b-cobt">クモの巣図</span><span><i>x</i><sub><i>n</i></sub> → <i>x</i><sub><i>n</i>+1</sub></span></h3><canvas id="cv-cob" role="img" aria-label="クモの巣図"></canvas></div>
-        <div class="q q-bif"><h3 class="vh">分岐図<span><i id="b-sym">r</i> = <b id="b-r"></b></span></h3><canvas id="cv-bif" class="drag" tabindex="0" role="slider" aria-label="分岐図（ドラッグでパラメータを変える）"></canvas></div>
-        <div class="q q-ts"><h3 class="vh">時系列<span><i>n</i> ↓</span></h3><canvas id="cv-ts" role="img" aria-label="時系列"></canvas></div>
-        <div class="q q-ly"><h3 class="vh">リアプノフ指数<span><i>λ</i> = <b id="b-lam"></b></span></h3><canvas id="cv-ly" class="drag" aria-hidden="true"></canvas>
-          <div class="a-out">
-            <dl class="metrics">
-              <div class="m m-main"><dt>周期</dt><dd id="o-p"></dd></div>
-              <div class="m"><dt id="o-symt"><i>r</i></dt><dd id="o-r"></dd></div>
-              <div class="m"><dt>リアプノフ指数 <i>λ</i></dt><dd id="o-lam"></dd></div>
-              <div class="m"><dt>音の高さ</dt><dd id="o-hz"></dd></div>
-            </dl>
+        <div class="q"><canvas id="cv-bif" class="drag" tabindex="0" role="slider" aria-label="分岐図（ドラッグでパラメータを変える）"></canvas></div>
+        <div class="q bf-ly"><h3 class="vh">リアプノフ指数<span class="bf-lam"><b id="o-p"></b><span><i>λ</i> = <b id="b-lam"></b></span></span></h3><canvas id="cv-ly" class="drag" aria-hidden="true"></canvas></div>
+        <div class="tp bf-tp">
+          <button type="button" class="tp-ib" id="b-home" title="左端へ" aria-label="左端へ"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="tp-pp" id="b-pp" title="パラメータを左から右へ動かす" aria-label="掃引"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
+          <div class="tp-tl">
+            <div class="tp-trk" id="b-trk" tabindex="0" role="slider" aria-label="掃引の位置"><span class="tp-rail"></span><span class="tp-fill" id="b-fill"></span><span class="tp-th" id="b-th"></span></div>
+            <div class="tp-tm"><span id="b-rr"></span><span id="b-t"></span></div>
+          </div>
+          <div class="bf-tpx">
+            <Seg id="p-spd" label="掃引の速さ" choices={SPEEDS.map((v) => [v, v === 0.5 ? '×1/2' : `×${v}`, '表示の範囲を 24 秒（×1）で動かす'] as const)} value={1} />
+            <LedToggle id="playBtn" label="音" title="値の列の音を鳴らす" />
           </div>
         </div>
-      </div>
-      <div class="tp">
-        <button type="button" class="tp-ib" id="b-home" title="左端へ" aria-label="左端へ"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
-        <button type="button" class="tp-pp" id="b-pp" title="r を左から右へ" aria-label="掃引"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
-        <div class="tp-tl">
-          <div class="tp-trk" id="b-trk" tabindex="0" role="slider" aria-label="掃引の位置"><span class="tp-rail"></span><span class="tp-fill" id="b-fill"></span><span class="tp-th" id="b-th"></span></div>
-          <div class="tp-tm"><span id="b-rr"></span><span id="b-t"></span></div>
-        </div>
-      </div>
-      <p class="sr" id="b-live" aria-live="polite"></p>
-      <More id="g-fig" title="表示の設定"><div class="ptab">
-        <ChoiceRow k="spd" name="掃引の速さ" sub="表示の範囲を 24 秒（×1）で動かす" choices={SPEEDS.map((v) => [v, v === 0.5 ? '×1/2' : `×${v}`] as const)} value={1} />
-        <ChoiceRow k="flip" name="δ 倍の拡大の上下" sub="段ごとに枝の向きが入れ替わるのを反転してそろえる" choices={[['1', 'そろえる'], ['0', 'そのまま']]} value="1" />
-      </div></More>
-    </Panel>
+        <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
+      </Panel>
+    </div>
 
-    <div class="col c1">
+    <div class="col c2">
       <Panel hid="hd-map" title="写像" class="a-map">
+        <p class="eq" id="b-eq" set:html={MAP_INFO.logistic.eq} />
         <div class="ptab">
-          <ChoiceRow k="map" name="写像" sub="極大が 2 次なら δ = 4.669…（4 次は 7.285…、テントは折れ目で段がない）" layout="chips" choices={MAP_CHOICES} value="logistic" />
+          <ChoiceRow k="map" name="種類" sub="極大が 2 次なら δ = 4.669…（4 次は 7.285…、テントは折れ目で段がない）" layout="chips" choices={MAP_CHOICES} value="logistic" />
           <ParamRow d={R} />
         </div>
         <More id="g-map"><div class="ptab"><ParamRow d={X0} /></div></More>
       </Panel>
 
-      <Panel hid="hd-snd" title="音" class="a-snd">
-        <LedToggle slot="aux" id="playBtn" label="再生" title="値の列の音" />
-        <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
-        <div class="ptab">
-          <ChoiceRow k="mode" name="鳴らし方" sub="波形: 周期が倍になるたびに 1 オクターブ下がり、カオスで雑音になる／旋律: 値 0〜1 を 220〜880 Hz へ" choices={SND_MODES} value="wave" />
-          <ChoiceRow k="scale" name="音階" sub="旋律の高さを五音音階（ド・レ・ミ・ソ・ラ）に丸める" choices={SCALES} value="cont" />
-          <ParamRow d={VOL} />
+      <Panel hid="hd-view" title="詳細" class="bf-view">
+        <Seg slot="aux" id="b-view" label="詳細に出すもの" choices={[['orbit', '軌道', 'クモの巣図と時系列'], ['feig', 'δ と α', 'Feigenbaum 定数'], ['sound', '音', '鳴らし方と音量']]} value="orbit" />
+        <div class="bf-v bf-orb" data-view="orbit">
+          <div class="q"><h3 class="vh"><span class="vt" id="b-cobt">クモの巣図</span><span><i>x</i><sub><i>n</i></sub> → <i>x</i><sub><i>n</i>+1</sub></span></h3><canvas id="cv-cob" role="img" aria-label="クモの巣図"></canvas></div>
+          <div class="q"><h3 class="vh">時系列<span><i>n</i> →</span></h3><canvas id="cv-ts" role="img" aria-label="時系列"></canvas></div>
         </div>
-      </Panel>
-    </div>
-
-    <div class="col c2">
-      <Panel hid="hd-fg" title="Feigenbaum 定数" class="a-fg">
-        <span slot="aux" class="aux" id="fg-aux"></span>
-        <div class="ftw"><table class="ft" id="ft"></table></div>
+        <div class="bf-v" data-view="feig" hidden>
+          <div>
+            <h3 class="vh">Feigenbaum 定数<span id="fg-aux"></span></h3>
+            <div class="ftw"><table class="ft" id="ft"></table></div>
+          </div>
+          <div class="ptab">
+            <ChoiceRow k="flip" name="枝の向き" sub="δ 倍に拡大すると、枝の向きが段ごとに入れ替わります。「そろえる」では上下を反転して向きを保ちます。" choices={[['1', 'そろえる'], ['0', 'そのまま']]} value="1" />
+          </div>
+        </div>
+        <div class="bf-v" data-view="sound" hidden>
+          <h3 class="vh">音の高さ<span><b id="o-hz"></b></span></h3>
+          <div class="ptab">
+            <ChoiceRow k="mode" name="鳴らし方" sub="波形: 周期が倍になるたびに 1 オクターブ下がり、カオスで雑音になる／旋律: 値 0〜1 を 220〜880 Hz へ" choices={SND_MODES} value="wave" />
+            <ChoiceRow k="scale" name="音階" sub="旋律の高さを五音音階（ド・レ・ミ・ソ・ラ）に丸める" choices={SCALES} value="cont" />
+            <ParamRow d={VOL} />
+          </div>
+        </div>
       </Panel>
     </div>
 
