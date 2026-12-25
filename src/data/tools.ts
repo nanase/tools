@@ -425,7 +425,7 @@ const LIST = [
     t: 'ピアノ',
     d: 'グランドピアノのハンマー・弦・響板を物理モデルで計算して鳴らします',
     ic: 'pn',
-    r: ['piano-action', 'temperament', 'organ', 'guitar'],
+    r: ['piano-action', 'temperament', 'xylophone', 'guitar'],
     k: 'piano grand acoustic physical model 物理モデル 弦 string ハンマー hammer フェルト felt 響板 soundboard 非調和性 inharmonicity ユニゾン unison 二段減衰 double decay ダンパー damper ペダル pedal 共鳴 sympathetic 残響 reverb モード合成 modal synthesis 演奏 バッハ ベートーヴェン 月光 サティ オーディオ audio 音響モデル',
   },
   {
@@ -443,7 +443,7 @@ const LIST = [
     t: 'オルゴール',
     d: 'ピンを打って作った曲をオルゴールの機械で鳴らします',
     ic: 'mbx',
-    r: ['piano-action', 'pendulum-clock', 'piano', 'music-siren'],
+    r: ['xylophone', 'pendulum-clock', 'piano', 'music-siren'],
     k: 'music box musical box オルゴル 自動演奏 mechanical music 円筒 シリンダ シリンダー cylinder ドラム drum ピン pin 櫛 櫛歯 comb 歯 振動弁 tooth teeth lamella 片持ち梁 cantilever はじく pluck 撥 ぜんまい ゼンマイ mainspring spring 巻きかぎ 調速機 ガバナ governor 羽根 fan fly ウォーム worm 歯車 gear ダンパー damper おもり 鉛 lead 共鳴箱 soundbox 倍音 モード合成 modal synthesis 作曲 編集 打ち込み MIDI ミディ smf 自分の曲 保存 音色 残響 reverb 主よ人の望みの喜びよ バッハ bach きらきら星 twinkle エリーゼのために für elise ベートーヴェン beethoven カノン canon パッヘルベル pachelbel 子守歌 lullaby ブラームス brahms オーディオ audio 音響モデル',
   },
   {
@@ -472,6 +472,15 @@ const LIST = [
     ic: 'rd',
     r: ['trumpet', 'organ', 'tuner', 'temperament'],
     k: 'recorder リコーダー ソプラノリコーダー soprano descant 縦笛 たて笛 ブロックフレーテ blockflote 笛 flute 木管 woodwind acoustic physical model 物理モデル 運指 運指表 指使い 指孔 トーンホール tone hole バロック式 baroque ジャーマン式 german サミング thumbing 歌口 エッジ エッジトーン edge tone ラビューム labium ウィンドウェイ windway 噴流 ジェット jet 息 圧力 breath 共鳴 resonance 倍音 オーバーブロー overblow 音楽の授業 小学校 演奏 midi グリーンスリーブス greensleeves 歓喜の歌 ode to joy きらきら星 twinkle オーディオ audio 音響モデル',
+  },
+  {
+    id: 'xylophone',
+    c: '楽器',
+    t: '木琴と鉄琴',
+    d: '板の材料と形と叩く場所で変わる音のしくみを確かめます',
+    ic: 'xy',
+    r: ['music-box', 'piano', 'piano-action', 'organ'],
+    k: 'xylophone 木琴 もっきん 鉄琴 てっきん シロフォン ザイロフォン マリンバ marimba グロッケン グロッケンシュピール glockenspiel ビブラフォン ヴィブラフォン vibraphone vibes 鍵盤打楽器 打楽器 percussion mallet マレット ばち 音板 おんばん 板 bar ローズウッド rosewood アルミ 鋼 鉄 ガラス 固有振動 固有振動数 振動モード mode 節 node 曲げ振動 梁 beam ティモシェンコ timoshenko 調律 チューニング tuning 倍音 アーチ 共鳴管 レゾネーター resonator 余韻 減衰 decay モード合成 modal synthesis 残響 reverb 演奏 天国と地獄 オッフェンバック offenbach galop ジ・エンターテイナー entertainer ジョプリン joplin バッハ bach チェロ組曲 ジムノペディ サティ satie チャイコフスキー tchaikovsky メヌエット minuet オーディオ audio 音響モデル',
   },
   {
     id: 'svg-theme-checker',

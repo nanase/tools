@@ -57,7 +57,9 @@
     "data:trumpet-scores": "bun scripts/trumpet-scores.ts",
     "data:violin-figures": "bun src/tools/violin/bake/bake.ts",
     "data:violin-scores": "bun scripts/violin-scores.ts",
-    "data:white-balance-photos": "bun scripts/white-balance-photos.ts"
+    "data:white-balance-photos": "bun scripts/white-balance-photos.ts",
+    "data:xylophone-bars": "bun scripts/xylophone-bars.ts",
+    "data:xylophone-scores": "bun scripts/xylophone-scores.ts"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",

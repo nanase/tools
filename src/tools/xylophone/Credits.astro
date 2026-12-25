@@ -1,0 +1,99 @@
+---
+// 曲の出典
+import Fact from '@components/Fact.astro';
+import Source from '@components/Source.astro';
+import Sources from '@components/Sources.astro';
+import { mutopia } from '@lib/page/credits';
+
+interface Item {
+  title: string;
+  sub: string;
+  id: number;
+  no: string;
+  by: string;
+  book: string;
+  more?: string;
+}
+const ITEMS: readonly Item[] = [
+  {
+    title: '無伴奏チェロ組曲 第 1 番 前奏曲',
+    sub: 'J. S. バッハ、BWV 1007',
+    id: 517,
+    no: 'Mutopia-2018/01/19-517',
+    by: 'Andreas Scherer',
+    book: 'Schirmer、1916 年',
+  },
+  {
+    title: '前奏曲 ハ長調 BWV 846',
+    sub: 'J. S. バッハ「平均律クラヴィーア曲集 第 1 巻」から',
+    id: 5,
+    no: 'Mutopia-2011/09/12-5',
+    by: 'Shay Rojansky（編集: Han-Wen Nienhuys・Tobias Erbsland）',
+    book: '不明',
+  },
+  {
+    title: 'ジ・エンターテイナー',
+    sub: 'S. ジョプリン、1902 年',
+    id: 263,
+    no: 'Mutopia-2016/11/25-263',
+    by: 'Chris Sawer',
+    book: '1902 年の初版の複製',
+    more: '右手だけを使い、2 つ目の主題の反復までにしました。',
+  },
+  {
+    title: 'ジムノペディ 第 1 番',
+    sub: 'E. サティ',
+    id: 37,
+    no: 'Mutopia-2014/12/14-37',
+    by: 'Evin Robertson',
+    book: 'Dover Edition',
+    more: '反復を省き、最も低い 3 つの音を 1 オクターブ上げました。',
+  },
+  {
+    title: '古いフランスの歌',
+    sub: 'P. I. チャイコフスキー「子供のアルバム」作品 39 から',
+    id: 2080,
+    no: 'Mutopia-2015/11/27-2080',
+    by: 'David McNamara',
+    book: 'Schirmer、1904 年',
+  },
+  {
+    title: 'メヌエット ト長調',
+    sub: 'C. ペツォールト、BWV Anh. 114',
+    id: 75,
+    no: 'Mutopia-2017/01/19-75',
+    by: 'Allen Garvin',
+    book: 'Bach-Gesellschaft',
+    more: '右手だけを使いました。',
+  },
+  {
+    title: '木の兵隊の行進',
+    sub: 'P. I. チャイコフスキー「子供のアルバム」作品 39 から',
+    id: 1806,
+    no: 'Mutopia-2015/01/17-1806',
+    by: '匿名',
+    book: 'Schirmer、1904 年',
+  },
+];
+---
+<p>楽器の音域に合わせて、曲の全体をオクターブ単位で移しています。</p>
+<Sources>
+  {ITEMS.map((s) => (
+    <Source title={s.title} sub={s.sub}>
+      <p>音符は <a href={mutopia(s.id)}>Mutopia Project の楽譜</a>の MIDI から変換しました。{s.more}</p>
+      <ul class="tl">
+        <Fact k="楽譜の入力">{s.by}</Fact>
+        <Fact k="底本">{s.book}</Fact>
+        <Fact k="楽譜の番号">{s.no}</Fact>
+        <Fact k="ライセンス">パブリックドメイン</Fact>
+      </ul>
+    </Source>
+  ))}
+  <Source title="天国と地獄" sub="J. オッフェンバック「地獄のオルフェ」のギャロップから">
+    <p>旋律を <a href="https://archive.org/details/imslp-aux-enfers-offenbach-jacques">ピアノ伴奏譜</a>の右手の上の音から写しました。</p>
+    <ul class="tl">
+      <Fact k="底本">Bote &amp; Bock、1880 年ごろ（IMSLP 26815）</Fact>
+      <Fact k="ライセンス">パブリックドメイン</Fact>
+    </ul>
+  </Source>
+</Sources>

@@ -1,0 +1,164 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import {
+  blk,
+  EQ,
+  fracRow,
+  inl,
+  MI,
+  mi,
+  mn,
+  mo,
+  PL,
+  par,
+  row,
+  sqrt,
+  square,
+  sub,
+  symMi,
+  symUp,
+} from '@lib/page/mathml';
+
+// 動作原理と式
+const E = mi('E'),
+  G = mi('G'),
+  I = mi('I'),
+  A = mi('A'),
+  L = mi('L'),
+  f = mi('f'),
+  w = mi('w'),
+  x = mi('x'),
+  t = mi('t'),
+  r = mi('r'),
+  c = mi('c'),
+  rho = mi('ρ'),
+  phi = mi('φ'),
+  kappa = mi('κ'),
+  eta = mi('η'),
+  pi = mi('π'),
+  tc = symUp('t', 'c'),
+  fi = symMi('f', 'i'),
+  bi = symMi('β', 'i'),
+  ti = symMi('T', 'i'),
+  by = (y: string): string => fracRow(mi('∂'), `${mi('∂')}${y}`),
+  by2 = (n: string, y: string): string => fracRow(`${square(mi('∂'))}${n}`, `${mi('∂')}${square(y)}`);
+const REFS = [
+  {
+    for: '調律の比（マリンバ 1 : 4 : 10、シロフォン 1 : 3 : 7）とひもを通す穴の位置',
+    src: '特許 JP6179536B2',
+    url: 'https://patents.google.com/patent/JP6179536B2',
+  },
+  {
+    for: '木と金属の板の余韻の長さ',
+    src: '特許 US4411187',
+    url: 'https://patents.google.com/patent/US4411187',
+  },
+  {
+    for: '木琴の板の振動と調律の数学',
+    src: '鶴 秀生, 木琴の音板の振動と調律, 数理解析研究所講究録 1697, 95–109, 2010',
+    url: 'https://repository.kulib.kyoto-u.ac.jp/server/api/core/bitstreams/a45a3223-d1b4-4149-a70f-5caa449b3da5/content',
+  },
+  {
+    for: 'アルミの板の減衰と、共鳴管で音が大きく余韻が短くなること',
+    src: 'F. Soares ほか, Elche 2022, ID-187',
+    url: 'https://www.sea-acustica.es/archivo/congresos/Elche22/ID-187.pdf',
+  },
+  {
+    for: '裏を削る場所と音の高さ、共鳴管の口の補正',
+    src: 'J. L. La Favre, Tuning marimba bars and resonators',
+    url: 'https://lafavre.us/tuning-marimba.htm',
+  },
+  {
+    for: 'マリンバとシロフォンの板の寸法',
+    src: 'J. L. La Favre, Marimba bars',
+    url: 'https://lafavre.us/marimba-bars.htm',
+  },
+  {
+    for: 'マリンバの音域',
+    src: 'Thomann, Adams MAHA50',
+    url: 'https://thomannmusic.com/adams_maha50ha_alpha_443hz_e_mb.htm',
+  },
+  {
+    for: 'シロフォンの音域と板の幅',
+    src: 'Adams, Concert Series Xylophone',
+    url: 'https://www.adams-music.com/en/percussion/xylophone/concert-series',
+  },
+  {
+    for: 'ビブラフォンの音域と板の幅',
+    src: 'Adams, Alpha Vibraphone',
+    url: 'https://www.adams-music.com/en/percussion/vibraphone/alpha-vibraphone',
+  },
+];
+---
+<h3>計算の流れ</h3>
+<p>板の材料と寸法から、揺れの速さと形を低い順に 5 つ求めます。叩いた場所とばちの硬さで揺れごとの大きさを決め、減っていく正弦波を足し合わせて音にしています。録音した音は使っていません。</p>
+
+<h3>板の曲げの振動</h3>
+<p>両端がどこにも固定されていない細長い棒として計算します。厚い板では、曲げに加えて断面のずれ（せん断）と回転も揺れを遅くするので、それらも入れたティモシェンコ梁の式を使います。</p>
+<div class="eqs">
+  <Fragment set:html={blk(`${rho}${A}${by2(w, t)}${EQ}${by(x)}${row(mo('['), kappa, G, A, par(`${fracRow(`${mi('∂')}${w}`, `${mi('∂')}${x}`)}${MI}${phi}`), mo(']'))}`)} />
+  <Fragment set:html={blk(`${rho}${I}${by2(phi, t)}${EQ}${by(x)}${par(`${E}${I}${fracRow(`${mi('∂')}${phi}`, `${mi('∂')}${x}`)}`)}${PL}${kappa}${G}${A}${par(`${fracRow(`${mi('∂')}${w}`, `${mi('∂')}${x}`)}${MI}${phi}`)}`)} />
+</div>
+<ul class="tl">
+  <li><Fragment set:html={inl(w)} />: 板のたわみ、<Fragment set:html={inl(phi)} />: 断面の傾き</li>
+  <li><Fragment set:html={inl(E)} />: ヤング率（曲げにくさ）、<Fragment set:html={inl(G)} />: 横弾性係数（ずれにくさ）、<Fragment set:html={inl(rho)} />: 密度</li>
+  <li><Fragment set:html={inl(A)} />・<Fragment set:html={inl(I)} />: 断面積と断面二次モーメント。裏を削った所では小さい</li>
+  <li><Fragment set:html={inl(kappa)} />: 断面の形で決まる係数（5/6）</li>
+</ul>
+<p>板の半分を 28 の要素に分け、有限要素法で解きます。左右が同じ向きに揺れる形と、逆向きに揺れる形を別々に求めます。</p>
+
+<h3>長さと高さ</h3>
+<p>薄くて一様な板なら、<Fragment set:html={inl(mi('i'))} /> 番目の振動数は次の式になります。</p>
+<div class="eqs">
+  <Fragment set:html={blk(`${fi}${EQ}${fracRow(square(bi), `${mn(2)}${pi}${square(L)}`)}${sqrt(fracRow(`${E}${I}`, `${rho}${A}`))}`)} />
+</div>
+<p><Fragment set:html={inl(bi)} /> は 4.730・7.853・10.996 で、振動数の比は 1 : 2.76 : 5.40 です。弦の 1 : 2 : 3 と違い整数の比にならないため、金属の板では澄んだ高い音が混じって聞こえます。1 つ目の揺れの節は端から長さの 22.4 % の所にあり、板はその近くで支えます<Cite n={1} />。振動数は長さの 2 乗に反比例し、厚さに比例します。</p>
+
+<h3>裏を削る調律</h3>
+<p>1 つ目の揺れでは板の中央が最も強く曲がります。中央を薄くすると曲げに弱くなり、1 つ目の振動数が大きく下がります<Cite n={3} /><Cite n={5} />。高い揺れは曲がる場所が違うので下がり方が小さく、削る形で比を合わせられます。マリンバとビブラフォンは 1 : 4 : 10、シロフォンは 1 : 3 : 7 を狙います<Cite n={1} />。グロッケンの板は削りません。</p>
+
+<h3>ばちと叩く場所</h3>
+<p>ばちが板を押す力を、触れている時間 <Fragment set:html={inl(tc)} /> だけ続く半波の正弦とみなします。振動数 <Fragment set:html={inl(f)} /> の揺れを起こす強さは次の式になります。</p>
+<div class="eqs">
+  <Fragment set:html={blk(`${mi('F')}${par(f)}${EQ}<mrow><mo>|</mo>${fracRow(row(mi('cos', true), par(`${pi}${f}${tc}`)), `${mn(1)}${MI}${square(par(`${mn(2)}${f}${tc}`))}`)}<mo>|</mo></mrow>`)} />
+</div>
+<p>硬いばちほど <Fragment set:html={inl(tc)} /> が短く、高い揺れまで強く起こします。揺れごとの大きさは叩いた場所でのその揺れの振れにも比例します。揺れの節を叩くとその揺れは鳴りません。2 つ目の揺れは板の中央に節があるので、中央を叩くと鳴りません。</p>
+
+<h3>余韻</h3>
+<p>材料の中で失われる割合 <Fragment set:html={inl(eta)} /> が大きいほど早く消えます。音が 60 dB 小さくなるまでの時間 <Fragment set:html={inl(ti)} /> は次の式で求めます。</p>
+<div class="eqs">
+  <Fragment set:html={blk(`${ti}${EQ}${fracRow(mn('2.2'), `${fi}${eta}`)}`)} />
+</div>
+<p>同じ材料では高い音ほど早く消えます。木の <Fragment set:html={inl(eta)} /> は 0.0055、アルミと鋼は 440 Hz で 0.0005 前後です。</p>
+
+<h3>共鳴管</h3>
+<p>下を閉じた管の空気は、波長の 4 分の 1 が管の長さに合うときに大きく揺れます。口の外の空気も一緒に揺れるので、管の長さ <Fragment set:html={inl(sub(L, mi('t', true)))} /> はその分だけ短くします<Cite n={5} />。</p>
+<div class="eqs">
+  <Fragment set:html={blk(`${sub(L, mi('t', true))}${EQ}${fracRow(c, `${mn(4)}${f}`)}${MI}${mn('0.61')}${r}`)} />
+</div>
+<ul class="tl">
+  <li><Fragment set:html={inl(c)} />: 音の速さ（343 m/s）、<Fragment set:html={inl(r)} />: 管の半径</li>
+</ul>
+<p>管は板の揺れを音として早く外へ出すので、音は大きくなり余韻は短くなります<Cite n={4} />。</p>
+
+<h3>板の寸法</h3>
+<p>マリンバの長さ・幅・厚さは 5 オクターブの楽器を測った表<Cite n={6} />の値です。シロフォンの長さは同じ資料の 4 オクターブの楽器の値で、最も高い 1 オクターブは表にないので延長しました。音域と幅はメーカーの仕様<Cite n={7} /><Cite n={8} /><Cite n={9} />に合わせました。中央の厚さと削る形は音の高さと調律の比に合うように計算で決めています。</p>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>ビブラフォンの板の長さは資料が見つからず、414〜145 mm とした</li>
+  <li>グロッケンの板は幅 32.5 mm・厚さ 9 mm の鋼とし、長さは音の高さから計算した</li>
+  <li>高い側の板では 3 つ目の揺れの比を合わせていない。実物の寸法では削る余地が足りないため</li>
+  <li>材料の値は代表的な 1 つの値で、木目の向きや個体の差は入れていない</li>
+  <li>ばちが触れている時間は毛糸 1.6 ms・ゴム 0.8 ms・プラスチック 0.35 ms・真ちゅう 0.16 ms をもとに、軽い板ほど短くした</li>
+  <li>共鳴管は 1 つ目の揺れだけを 3.6 倍に強めるとし、板の高さが管とずれると効きを弱める</li>
+  <li>小さな板は低い音を出しにくいので、900 Hz より低い音を弱めた</li>
+  <li>板のひねりと横の揺れ、ひもや台で失われる分は省いた</li>
+  <li>ビブラフォンの曲は音符の長さだけ鳴らしてダンパーで止める</li>
+  <li>曲の強弱は拍の位置で付けた。楽譜の強弱は使っていない</li>
+  <li>音名は実際に鳴る高さで表す。シロフォンとグロッケンの楽譜は、鳴る音より低く書くことが多い</li>
+</ul>
+
+<h3>出典</h3>
+<Refs items={REFS} />

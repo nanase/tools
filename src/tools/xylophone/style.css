@@ -1,0 +1,82 @@
+.xy-fig .ph{position:relative;height:auto;min-height:40px}
+/* 演奏を始めても、楽器の切り替えの位置を変えない */
+.xy-fig .tp-st{order:-1}
+.xy-stage{position:relative;height:470px;margin:-12px -14px 0;overflow:hidden;background:#25292d}
+.xy-stage canvas,.xy-face{position:absolute;inset:0;display:block;width:100%;height:100%}
+.xy-stage.nogl canvas{visibility:hidden}
+.xy-face{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+.xy-face:focus-visible{outline:2px solid var(--vf-ink);outline-offset:-4px}
+.xy-tip{position:absolute;left:0;top:0;padding:2px 8px;border-radius:5px;background:var(--vf-veil-2);color:#fff;font-size:12.5px;white-space:nowrap;pointer-events:none}
+.xy-busy{position:absolute;inset:45% 14px auto;margin:0;text-align:center;color:#eef2f4;font-size:13px;pointer-events:none}
+.xy-map{display:block;width:calc(100% + 28px);height:44px;margin:0 -14px;background:#1b1f22;cursor:ew-resize;touch-action:pan-y}
+.xy-map[hidden]{display:none}
+.xy-play{display:grid;gap:0 24px;margin-top:12px}
+.xy-play .tp{border:0;padding:0;margin:0}
+.xy-play .pick{--sw:0px;--uw:0px;grid-template-columns:0 auto minmax(0,1fr) 0 0;padding-inline:0}
+.xy-play .pick select{width:100%}
+.xy-oct{height:21px;line-height:21px;margin:2px 0 0;font-size:12.5px;color:var(--ink-2)}
+.xy-side{position:relative}
+.xy-note{position:absolute;left:2px;top:-2px;margin:0;font-size:14px;color:var(--ink-2)}
+.xy-note b{margin-right:6px;font-size:17px;color:var(--ink)}
+.xy-close{display:block;width:100%;height:300px;cursor:pointer;touch-action:pan-y}
+.xy-parts{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
+.xy-parts li{display:grid;grid-template-columns:7em 5.6em 1fr;align-items:baseline;gap:3px 10px;font-size:14px}
+.xy-parts b{font:600 17px/1.2 var(--mono);text-align:right;white-space:nowrap}
+.xy-parts .u{margin-left:3px;font-size:12.5px;font-weight:500}
+.xy-parts em{font:500 14px var(--mono);color:var(--ink-2)}
+.xy-parts i{grid-column:1/-1;height:9px;border-radius:5px;background:linear-gradient(var(--ch1),var(--ch1)) 0/var(--v,0%) 100% no-repeat var(--line)}
+.xy-diff{margin:10px 0 0;font-size:14px}
+.xy-col{display:grid;gap:inherit;align-content:start;min-width:0}
+@media (--pc){
+  .xy-play{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:start}
+  .xy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .xy-grid>.xy-fig,.xy-grid>.xy-all{grid-column:1/-1}
+}
+@media (--max-620){
+  .xy-fig .pha{flex-wrap:wrap}
+  .xy-fig .tp-st{position:absolute;top:5px;right:12px}
+  .xy-stage{height:290px}
+  .xy-close{height:270px}
+}
+.xy-how{--wood:#a9583a;--metal:#b4bcc3}
+.xy-how svg{max-width:228px}
+.xy-how :is(.xy-wd,.xy-al,.xy-rim){vector-effect:non-scaling-stroke}
+.xy-how path.xy-wd{fill:none;stroke:var(--wood);stroke-width:8;stroke-linejoin:round}
+.xy-how path.xy-rim{stroke:var(--ink-2);stroke-width:10}
+.xy-how :is(.xy-wd2,rect.xy-al){stroke:var(--ink-2);stroke-width:1;stroke-linejoin:round}
+.xy-how .xy-wd2{fill:var(--wood)}
+.xy-how rect.xy-al{fill:var(--metal)}
+.xy-how .xy-chip{fill:none;stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:3 2.5}
+.xy-how .xy-sh{stroke:#c69a58;stroke-width:2.6;stroke-linecap:round}
+.xy-how .xy-hd{fill:#efece2;stroke:var(--ink-2);stroke-width:1}
+.xy-how .xy-yarn{fill:#b0353c;stroke:var(--ink-2);stroke-width:1}
+.xy-how .xy-gh{fill:var(--ch2);opacity:.2}
+.xy-how .xy-pt{fill:#fff;stroke:var(--ink);stroke-width:1.2}
+.xy-how :is(.xy-ln,.xy-wv,.xy-ar,.xy-pipe){fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.xy-how .xy-wv{stroke:var(--ch2);stroke-width:1.7}
+.xy-how .xy-ar{stroke:var(--ch2);stroke-width:1.8}
+.xy-how .xy-pipe{stroke-width:2.4}
+.xy-how .xy-air{fill:var(--ch2);opacity:.14}
+.xy-how .xy-tx{fill:var(--ink);font:600 9.5px var(--sans);text-anchor:middle}
+.xy-k-ring{--how-k:xy-k-ring;--how-e:linear}
+.xy-k-sway{--how-k:xy-k-sway;--how-e:linear}
+.xy-k-hit{--how-k:xy-k-hit;--how-e:linear}
+.xy-k-m0{--how-k:xy-k-m0;--how-e:linear}
+.xy-k-m1{--how-k:xy-k-m1;--how-e:linear}
+.xy-k-m2{--how-k:xy-k-m2;--how-e:linear}
+.xy-k-draw{stroke-dasharray:1;--how-k:xy-k-draw}
+.xy-k-shave{--how-k:xy-k-shave}
+.xy-k-air{--how-k:xy-k-air;--how-e:linear}
+.xy-k-out{--how-k:xy-k-out;--how-e:linear(0,0 calc(var(--n)*18%),1 calc(30% + var(--n)*18%),1)}
+@keyframes xy-k-draw{from{stroke-dashoffset:1}}
+@keyframes xy-k-shave{from{transform:translateY(-6px);opacity:0}}
+@keyframes xy-k-out{from{opacity:0}}
+@keyframes xy-k-hit{0%{transform:translate(8px,-14px)}9%{transform:translateY(12px)}24%{transform:translate(4px,-8px)}60%{transform:translate(8px,-14px)}100%{transform:none}}
+@keyframes xy-k-air{0%,40%,80%{transform:translateY(5px)}20%,60%,100%{transform:none}}
+/* 叩かれて下へ曲がり、だんだん小さく揺れる */
+@keyframes xy-k-ring{0%{transform:scaleY(0.00)}2.1%{transform:scaleY(0.00)}4.2%{transform:scaleY(0.00)}6.2%{transform:scaleY(0.00)}8.3%{transform:scaleY(0.00)}10.4%{transform:scaleY(-0.45)}12.5%{transform:scaleY(-0.86)}14.6%{transform:scaleY(-0.82)}16.7%{transform:scaleY(-0.39)}18.8%{transform:scaleY(0.18)}20.8%{transform:scaleY(0.61)}22.9%{transform:scaleY(0.71)}25%{transform:scaleY(0.47)}27.1%{transform:scaleY(0.03)}29.2%{transform:scaleY(-0.39)}31.2%{transform:scaleY(-0.58)}33.3%{transform:scaleY(-0.47)}35.4%{transform:scaleY(-0.16)}37.5%{transform:scaleY(0.20)}39.6%{transform:scaleY(0.43)}41.7%{transform:scaleY(0.44)}43.8%{transform:scaleY(0.23)}45.8%{transform:scaleY(-0.06)}47.9%{transform:scaleY(-0.30)}50%{transform:scaleY(-0.37)}52.1%{transform:scaleY(-0.26)}54.2%{transform:scaleY(-0.04)}56.2%{transform:scaleY(0.18)}58.3%{transform:scaleY(0.29)}60.4%{transform:scaleY(0.26)}62.5%{transform:scaleY(0.10)}64.6%{transform:scaleY(-0.09)}66.7%{transform:scaleY(-0.22)}68.8%{transform:scaleY(-0.23)}70.8%{transform:scaleY(-0.13)}72.9%{transform:scaleY(0.02)}75%{transform:scaleY(0.14)}77.1%{transform:scaleY(0.19)}79.2%{transform:scaleY(0.14)}81.2%{transform:scaleY(0.03)}83.3%{transform:scaleY(-0.08)}85.4%{transform:scaleY(-0.15)}87.5%{transform:scaleY(-0.14)}89.6%{transform:scaleY(-0.06)}91.7%{transform:scaleY(0.04)}93.8%{transform:scaleY(0.11)}95.8%{transform:scaleY(0.12)}97.9%{transform:scaleY(0.08)}100%{transform:scaleY(1)}}
+@keyframes xy-k-sway{0%{transform:scaleY(1)}10%{transform:scaleY(-1)}20%{transform:scaleY(1)}30%{transform:scaleY(-1)}40%{transform:scaleY(1)}50%{transform:scaleY(-1)}60%{transform:scaleY(1)}70%{transform:scaleY(-1)}80%{transform:scaleY(1)}90%{transform:scaleY(-1)}100%{transform:scaleY(1)}}
+/* 揺れの速さの比 1 : 2.8 : 5.4 に近い回数にする */
+@keyframes xy-k-m0{0%{transform:scaleY(1)}16.67%{transform:scaleY(-1)}33.33%{transform:scaleY(1)}50%{transform:scaleY(-1)}66.67%{transform:scaleY(1)}83.33%{transform:scaleY(-1)}100%{transform:scaleY(1)}}
+@keyframes xy-k-m1{0%{transform:scaleY(1)}6.25%{transform:scaleY(-1)}12.5%{transform:scaleY(1)}18.75%{transform:scaleY(-1)}25%{transform:scaleY(1)}31.25%{transform:scaleY(-1)}37.5%{transform:scaleY(1)}43.75%{transform:scaleY(-1)}50%{transform:scaleY(1)}56.25%{transform:scaleY(-1)}62.5%{transform:scaleY(1)}68.75%{transform:scaleY(-1)}75%{transform:scaleY(1)}81.25%{transform:scaleY(-1)}87.5%{transform:scaleY(1)}93.75%{transform:scaleY(-1)}100%{transform:scaleY(1)}}
+@keyframes xy-k-m2{0%{transform:scaleY(1)}3.12%{transform:scaleY(-1)}6.25%{transform:scaleY(1)}9.38%{transform:scaleY(-1)}12.5%{transform:scaleY(1)}15.62%{transform:scaleY(-1)}18.75%{transform:scaleY(1)}21.88%{transform:scaleY(-1)}25%{transform:scaleY(1)}28.12%{transform:scaleY(-1)}31.25%{transform:scaleY(1)}34.38%{transform:scaleY(-1)}37.5%{transform:scaleY(1)}40.62%{transform:scaleY(-1)}43.75%{transform:scaleY(1)}46.88%{transform:scaleY(-1)}50%{transform:scaleY(1)}53.12%{transform:scaleY(-1)}56.25%{transform:scaleY(1)}59.38%{transform:scaleY(-1)}62.5%{transform:scaleY(1)}65.62%{transform:scaleY(-1)}68.75%{transform:scaleY(1)}71.88%{transform:scaleY(-1)}75%{transform:scaleY(1)}78.12%{transform:scaleY(-1)}81.25%{transform:scaleY(1)}84.38%{transform:scaleY(-1)}87.5%{transform:scaleY(1)}90.62%{transform:scaleY(-1)}93.75%{transform:scaleY(1)}96.88%{transform:scaleY(-1)}100%{transform:scaleY(1)}}

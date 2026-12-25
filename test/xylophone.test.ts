@@ -1,0 +1,205 @@
+/** 木琴と鉄琴の計算: 板の振動と調律、板の並び、共鳴管、音の部品と波形、曲の音域 */
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { noteHz } from '../src/lib/music/note';
+import { carve, flat, MATS, modesOf, nodes } from '../src/tools/xylophone/bar';
+import { line } from '../src/tools/xylophone/galop';
+import { barOf, KIND_IDS, KINDS, makeBar, read, whites } from '../src/tools/xylophone/kinds';
+import { shapeRows } from '../src/tools/xylophone/params';
+import { layout, tubeLen } from '../src/tools/xylophone/scene';
+import { SOURCES, shiftOf, songFor, songsFor } from '../src/tools/xylophone/songs';
+import { Sound } from '../src/tools/xylophone/sound';
+import { hitOf, MALLETS, render, tuned } from '../src/tools/xylophone/tone';
+import { stubAudio } from './helpers/fake-audio';
+
+const cents = (a: number, b: number): number => 1200 * Math.log2(a / b);
+
+describe('板の振動', () => {
+  it('細長い一様な板の振動の比と節は、両端自由の棒の理論値になる', () => {
+    /* 薄い板では、せん断と回転の影響が小さく、オイラー梁の値へ近づく */
+    const m = modesOf(MATS.steel, 1, 0.03, flat(0.004), 4),
+      f1 = ((4.730041 ** 2 * 0.004) / (2 * Math.PI * Math.sqrt(12))) * Math.sqrt(MATS.steel.E / MATS.steel.rho);
+    expect(m[0].f / f1).toBeCloseTo(1, 2);
+    [1, 2.7565, 5.4039, 8.933].forEach((r, i) => {
+      expect(m[i].f / m[0].f).toBeCloseTo(r, 1);
+    });
+    const [a, b] = nodes(m[0].w);
+    expect((1 + a) / 2).toBeCloseTo(0.2242, 3);
+    expect((1 + b) / 2).toBeCloseTo(0.7758, 3);
+  });
+  it('長さを半分にすると約 4 倍の高さになり、中央を削ると低くなる', () => {
+    const f = (L: number, h1 = 0.004): number => modesOf(MATS.alu, L, 0.03, carve(0.004, h1, 0.7, 2), 1)[0].f;
+    expect(f(0.2) / f(0.4)).toBeCloseTo(4, 1);
+    expect(f(0.4, 0.002)).toBeLessThan(f(0.4) * 0.85);
+  });
+  it('中央を叩くと、2 つ目の振動は鳴らない', () => {
+    const { ps } = hitOf(barOf(KINDS.marimba, 60), MALLETS.plastic, 0, false);
+    expect(Math.abs(ps[1].a)).toBeLessThan(Math.abs(ps[0].a) * 1e-6);
+  });
+});
+
+describe('楽器', () => {
+  it('どの板も、音の名前の高さに 1 セント以内で合う', () => {
+    for (const id of KIND_IDS)
+      for (let n = KINDS[id].lo; n <= KINDS[id].hi; n++)
+        expect(Math.abs(cents(barOf(KINDS[id], n).modes[0].f, noteHz(n))), `${id} ${n}`).toBeLessThan(1);
+  });
+  it('低い側の板は、2 つ目の振動が調律の比になる', () => {
+    for (const id of KIND_IDS) {
+      const k = KINDS[id];
+      if (!k.r2) continue;
+      /* シロフォンの最も低い所では、実物の寸法のままだと少し上へ外れる */
+      const wide = id === 'xylo' ? 0.07 : 0.02;
+      for (let n = k.lo; n < k.lo + (k.hi - k.lo) * 0.5; n++) {
+        const { modes } = barOf(k, n);
+        expect(Math.abs(modes[1].f / modes[0].f / k.r2 - 1), `${id} ${n}`).toBeLessThan(wide);
+      }
+    }
+  });
+  it('低い板ほど長く、手前の列の板どうしは重ならない', () => {
+    for (const id of KIND_IDS) {
+      const k = KINDS[id];
+      for (let n = k.lo; n < k.hi; n++) expect(barOf(k, n).L).toBeGreaterThan(barOf(k, n + 1).L);
+      for (const acc of [false, true]) {
+        const row = layout(k).filter((s) => s.acc === acc);
+        for (let i = 1; i < row.length; i++)
+          expect(row[i].x - row[i].hw - (row[i - 1].x + row[i - 1].hw)).toBeGreaterThan(1);
+      }
+      expect(layout(k).filter((s) => !s.acc)).toHaveLength(whites(k).length);
+    }
+  });
+  it('寸法の表の間を補い、外では端の値にする', () => {
+    const t = [
+      [10, 1],
+      [20, 3],
+    ] as const;
+    expect([5, 10, 15, 20, 30].map((n) => read(t, n))).toEqual([1, 1, 2, 3, 3]);
+  });
+  it('材料だけを替えると高さが変わり、もとに戻すと同じ板になる', () => {
+    const k = KINDS.marimba,
+      was = barOf(k, 60);
+    expect(makeBar(k, 60, { mat: 'steel' }).modes[0].f).toBeGreaterThan(was.modes[0].f * 1.05);
+    expect(makeBar(k, 60, { L: was.L * 0.9 }).modes[0].f).toBeGreaterThan(was.modes[0].f);
+    expect(makeBar(k, 60, { h1: was.h[0] * 0.8 }).modes[0].f).toBeLessThan(was.modes[0].f);
+    expect(makeBar(k, 60).modes[0].f).toBe(was.modes[0].f);
+  });
+  it('板の形の行の範囲には、どの板でも既定値が入る', () => {
+    for (const id of KIND_IDS)
+      for (let n = KINDS[id].lo; n <= KINDS[id].hi; n++) {
+        const b = barOf(KINDS[id], n);
+        for (const d of Object.values(shapeRows(b.L * 1000, b.h[0] * 1000, b.h0 * 1000))) {
+          expect(d.v, `${id} ${n} ${d.k}`).toBeGreaterThanOrEqual(d.min);
+          expect(d.v, `${id} ${n} ${d.k}`).toBeLessThanOrEqual(d.max);
+        }
+      }
+  });
+  it('共鳴管は 4 分の 1 波長から口の補正を引いた長さで、板の高さが外れると効かなくなる', () => {
+    expect(tubeLen(343, 20)).toBeCloseTo(250 - 12.2, 6);
+    expect(tuned(440, 440)).toBe(1);
+    expect(tuned(noteHz(71), noteHz(69))).toBeLessThan(0.25);
+  });
+});
+
+describe('音', () => {
+  const t60 = (id: (typeof KIND_IDS)[number], n: number): number =>
+    hitOf(barOf(KINDS[id], n), MALLETS.yarn, 0.1, KINDS[id].tube).ps[0].t60;
+  it('木の余韻は金属より短く、共鳴管を付けると音は大きく余韻は短くなる', () => {
+    expect(t60('marimba', 72)).toBeLessThan(t60('vibes', 72) / 5);
+    const b = barOf(KINDS.marimba, 60),
+      on = hitOf(b, MALLETS.yarn, 0.1, true).ps[0],
+      off = hitOf(b, MALLETS.yarn, 0.1, false).ps[0];
+    expect(Math.abs(on.a)).toBeGreaterThan(Math.abs(off.a) * 2);
+    expect(on.t60).toBeLessThan(off.t60);
+  });
+  it('硬いばちほど、高い振動が強くなる', () => {
+    const b = barOf(KINDS.marimba, 60),
+      ratio = (['yarn', 'rubber', 'plastic', 'brass'] as const).map((m) => {
+        const { ps } = hitOf(b, MALLETS[m], 0.4, true);
+        return Math.abs(ps[2].a / ps[0].a);
+      });
+    for (let i = 1; i < ratio.length; i++) expect(ratio[i]).toBeGreaterThan(ratio[i - 1]);
+  });
+  it('どの楽器の両端の板でも、波形は有限で、終わりは 0 になる', () => {
+    for (const id of KIND_IDS)
+      for (const n of [KINDS[id].lo, KINDS[id].hi]) {
+        const { ps, tc } = hitOf(barOf(KINDS[id], n), MALLETS.plastic, 0.1, KINDS[id].tube),
+          d = render(ps, 48000, tc, 0.2);
+        expect(d.every(Number.isFinite)).toBe(true);
+        expect(Math.max(...d.subarray(0, 4800))).toBeGreaterThan(0);
+        expect(Math.abs(d[d.length - 1])).toBeLessThan(1e-4);
+      }
+  });
+});
+
+describe('曲', () => {
+  it('すべての曲のすべての音が、選べる楽器の音域に入る', () => {
+    for (const id of KIND_IDS) {
+      const k = KINDS[id],
+        list = songsFor(k);
+      expect(list.length, k.name).toBeGreaterThanOrEqual(2);
+      for (const s of list) {
+        const { notes, oct } = songFor(s.id, k);
+        expect(notes).toHaveLength(s.notes().length);
+        expect(Number.isInteger(oct), s.name).toBe(true);
+        for (const { n } of notes) {
+          expect(n, `${k.name}・${s.name}`).toBeGreaterThanOrEqual(k.lo);
+          expect(n, `${k.name}・${s.name}`).toBeLessThanOrEqual(k.hi);
+        }
+      }
+    }
+  });
+  it('薦める楽器では決めた高さのまま弾き、その楽器の一覧の先頭に並ぶ', () => {
+    for (const s of SOURCES) {
+      const k = KINDS[s.kind];
+      expect(shiftOf(s, k), s.name).toBe(s.up);
+      expect(songFor(s.id, k).oct).toBe(0);
+    }
+    for (const id of KIND_IDS) {
+      const own = SOURCES.filter((s) => s.kind === id);
+      expect(songsFor(KINDS[id]).slice(0, own.length)).toEqual(own);
+    }
+  });
+  it('マリンバの曲は、最も低い板まで使う', () => {
+    for (const id of ['cello', 'prelude'] as const)
+      expect(Math.min(...songFor(id, KINDS.marimba).notes.map((x) => x.n))).toBe(KINDS.marimba.lo);
+  });
+  it('音域に収まらない曲は、一覧に出さず、弾こうとすると例外にする', () => {
+    const prelude = SOURCES.filter((s) => s.id === 'prelude');
+    expect(songsFor(KINDS.glock)).not.toContain(prelude[0]);
+    expect(() => songFor('prelude', KINDS.glock)).toThrow();
+  });
+  it('音は始まりの順に並び、終わりは小節に収まる', () => {
+    for (const s of SOURCES) {
+      const { notes, line: l } = songFor(s.id, KINDS[s.kind]);
+      for (let i = 1; i < notes.length; i++) expect(notes[i].t).toBeGreaterThanOrEqual(notes[i - 1].t);
+      expect(l.end).toBeLessThanOrEqual(l.start(l.bars) + s.bar);
+      for (const { v } of notes) expect(v > 0 && v <= 1).toBe(true);
+    }
+  });
+  it('手で写した旋律の前打音は拍の直前に置き、拍を進めない', () => {
+    const [g, a, b] = line('(g#5) f#5:1 e5');
+    expect(g).toMatchObject({ n: 80, t: -0.12 });
+    expect(a).toMatchObject({ n: 78, t: 0, d: 1 });
+    expect(b).toMatchObject({ n: 76, t: 1, d: 1 });
+    expect(() => line('h5')).toThrow();
+  });
+});
+
+describe('音の出口', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+  it('鳴らさなくなって 30 秒たつと AudioContext を休ませ、suspend のあとは時間を数えない', async () => {
+    vi.useFakeTimers();
+    const fakes = stubAudio();
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    const s = new Sound(-12);
+    expect(await s.ready()).not.toBeNull();
+    const [ac] = fakes.acs;
+    vi.advanceTimersByTime(30000);
+    expect(ac.suspend).toHaveBeenCalledTimes(1);
+    await s.ready();
+    s.suspend();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
