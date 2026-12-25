@@ -161,6 +161,12 @@ export const ALLOW: Allow[] = [
     why: '端末のまだ出ていない文字。出たときに行が動かないように場所だけ取っておく',
   },
   {
+    page: 'scales',
+    kind: 'invisible',
+    selector: '.wsc-abouts > div:not(.on)',
+    why: '選んでいない音階の説明。音階を替えても高さが変わらないように場所だけ取っておく',
+  },
+  {
     page: 'state-machine',
     kind: 'invisible',
     selector: '#sm-nc',
