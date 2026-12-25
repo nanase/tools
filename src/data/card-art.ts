@@ -111,6 +111,7 @@ import * as rv from '@lib/cards/arts/rv';
 import * as rx from '@lib/cards/arts/rx';
 import * as rz from '@lib/cards/arts/rz';
 import * as sa from '@lib/cards/arts/sa';
+import * as sc from '@lib/cards/arts/sc';
 import * as se from '@lib/cards/arts/se';
 import * as sf from '@lib/cards/arts/sf';
 import * as sg from '@lib/cards/arts/sg';
@@ -297,6 +298,7 @@ const ARTS = {
   xy,
   tn,
   is,
+  sc,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

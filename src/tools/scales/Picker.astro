@@ -1,0 +1,13 @@
+---
+/** 音階を選ぶ所。地域ごとの行に並べ、小さな目盛りの絵で音を置く場所の違いを見せる */
+import { AREAS, full, SCALES } from './scales';
+---
+<div class="wsc-list" id="wsc-list" role="group" aria-labelledby="wsc-lh">
+  <h3 id="wsc-lh">音階</h3>
+  {AREAS.map((a, k) => <div class="wsc-grp" role="group" aria-labelledby={`wsc-g${k}`}><h4 id={`wsc-g${k}`} set:html={a.replace('・', '・<wbr>')} /><div class="wsc-chips">
+    {SCALES.filter((s) => s.area === a).map((s) => <button type="button" class="chip" data-v={s.id} aria-pressed="false">
+      <span>{s.name}</span>
+      <svg viewBox="-4 0 130 12" aria-hidden="true"><path d="M0 6H120" />{full(s).map((c, i) => <circle cx={(c / 10).toFixed(1)} cy="6" r="3" class={s.core.includes(i % s.c.length) ? '' : 'wsc-e'} />)}</svg>
+    </button>)}
+  </div></div>)}
+</div>

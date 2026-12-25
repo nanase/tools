@@ -1187,7 +1187,7 @@ const LIST = [
     t: 'チューナー',
     d: '楽器の音を聴いて音名とずれを針か 12 音のストロボで示します',
     ic: 'tu',
-    r: ['temperament', 'spectrum', 'guitar', 'oscilloscope'],
+    r: ['temperament', 'scales', 'guitar', 'oscilloscope'],
     k: 'tuner チューニング 調律 調弦 音合わせ クロマチック chromatic ストロボ strobe stroboconn 針 メータ meter セント cent 基準ピッチ a440 442 ギター guitar ベース bass ウクレレ ukulele ヴァイオリン バイオリン violin ヴィオラ チェロ cello コントラバス マンドリン バンジョー ハーモニカ harmonica 管楽器 移調 transpose 音律 temperament 純正律 just intonation ピッチ pitch mpm マイク オーディオ audio',
   },
   {
@@ -1196,7 +1196,7 @@ const LIST = [
     t: '音律とうなり',
     d: '音律ごとに和音を鳴らしてうなりの速さを比べます',
     ic: 'tm',
-    r: ['tuner', 'chord-progression', 'piano', 'shepard-tone'],
+    r: ['tuner', 'scales', 'piano', 'shepard-tone'],
     k: 'temperament tuning 音律 調律 うなり beat beats 平均律 equal temperament 純正律 just intonation ピタゴラス pythagorean ミーントーン meantone ヴェルクマイスター werckmeister キルンベルガー kirnberger ヴァロッティ vallotti ヤング young 古典調律 well temperament 和音 chord 長三和音 3 度 5 度 部分音 倍音 partial harmonic コンマ comma ウルフ wolf 非調和性 inharmonicity ストレッチ stretch ピアノ piano オルガン organ セント cent',
   },
   {
@@ -1207,6 +1207,15 @@ const LIST = [
     ic: 'cp',
     r: ['temperament', 'electric-guitar', 'rhythm-machine', 'fm-synthesizer'],
     k: 'chord progression コード進行 和音 コード 和声 harmony ダイアトニック diatonic 機能和声 トニック tonic サブドミナント subdominant ドミナント dominant 終止 cadence 完全終止 偽終止 変格終止 ツーファイブ ii-v-i カノン進行 王道進行 小室進行 丸サ進行 循環進行 ブルース blues トネッツ tonnetz ネオ・リーマン理論 neo-riemannian 和音の地図 緊張 解決 転調 modulation 移調 拍子 作曲 composition ローマ数字 度数 セカンダリードミナント 借用和音 バンド band ドラム drums ベース bass コーラス フィル fill ファンク funk ディスコ disco レゲエ reggae シャッフル shuffle ジャズ jazz ボサノバ bossa nova サンバ samba メトロノーム metronome オーディオ audio',
+  },
+  {
+    id: 'scales',
+    c: '調律・和声',
+    t: '世界の音階',
+    d: '同じ旋律を世界のいろいろな音階で聴き比べます',
+    ic: 'sc',
+    r: ['temperament', 'tuner', 'chord-progression', 'music-box'],
+    k: 'scale scales 音階 スケール 旋法 モード mode 民族音楽 world music 世界の音楽 旋律 メロディ melody セント cent 音程 interval 微分音 microtone 五音音階 ペンタトニック pentatonic 七音音階 heptatonic 長音階 major 短音階 minor 都節 陰音階 民謡音階 陽音階 律音階 琉球音階 沖縄 箏 平調子 雅楽 声明 中国 宮調式 ガムラン gamelan スレンドロ slendro ペロッグ pelog ジャワ java タイ thai ラーガ raga インド india ブーパーリー bhupali バイラヴ bhairav ビームパラーシー bhimpalasi マカーム maqam アラブ arab トルコ turkey makam ラスト rast バヤーティー bayati ヒジャーズ hijaz エチオピア ethiopia ケニェット qenet ティジータ tizita アンバッセル ambassel マラウイ malawi 木琴 教会旋法 ドリア dorian フリギア phrygian ブルース blues ブルーノート blue note きらきら星 喜びの歌 damusc',
   },
   {
     id: 'convolution',
