@@ -110,7 +110,7 @@ const pieces: Piece[] = [
     license: 'pd',
     tracks: PIANO,
     meter: [2, 4],
-    pickup: 0,
+    pickup: 0.5,
   },
   {
     name: 'minuet',

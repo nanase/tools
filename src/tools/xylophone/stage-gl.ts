@@ -96,18 +96,20 @@ precision mediump float;void main(){}`;
 
 type U = Record<string, WebGLUniformLocation | null>;
 export class StageGL {
-  private readonly gl: WebGL2RenderingContext;
-  private readonly main: WebGLProgram;
-  private readonly depth: WebGLProgram;
+  private gl!: WebGL2RenderingContext;
+  private main!: WebGLProgram;
+  private depth!: WebGLProgram;
   private mu: U = {};
   private du: U = {};
   private readonly meshes = new Map<string, { vao: WebGLVertexArrayObject; buf: WebGLBuffer; n: number }>();
-  private readonly tex: WebGLTexture;
-  private readonly fbo: WebGLFramebuffer;
+  private tex!: WebGLTexture;
+  private fbo!: WebGLFramebuffer;
   private lm: M4 = ident();
 
-  constructor(private readonly cv: HTMLCanvasElement) {
-    const gl = getGL2(cv, { alpha: false, antialias: true });
+  constructor(private readonly cv: HTMLCanvasElement) {}
+  /** WebGL2 を準備する。使えなければ例外にする */
+  async init(): Promise<void> {
+    const gl = getGL2(this.cv, { alpha: false, antialias: true });
     this.gl = gl;
     this.main = startProgram(gl, V, F);
     this.depth = startProgram(gl, SV, SF);
@@ -127,11 +129,8 @@ export class StageGL {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.tex, 0);
     gl.drawBuffers([gl.NONE]);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  }
-  async init(): Promise<void> {
-    const { gl } = this,
-      find = (p: WebGLProgram, s: string): U =>
-        Object.fromEntries(s.split(' ').map((n) => [n, gl.getUniformLocation(p, n)]));
+    const find = (p: WebGLProgram, s: string): U =>
+      Object.fromEntries(s.split(' ').map((n) => [n, gl.getUniformLocation(p, n)]));
     await Promise.all([programReady(gl, this.main), programReady(gl, this.depth)]);
     this.mu = find(this.main, 'vp m lm bw half_ eye col light metal rough glow kind sm seed bg');
     this.du = find(this.depth, 'vp m bw half_');

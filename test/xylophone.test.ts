@@ -5,11 +5,17 @@ import { carve, flat, MATS, modesOf, nodes } from '../src/tools/xylophone/bar';
 import { line } from '../src/tools/xylophone/galop';
 import { barOf, KIND_IDS, KINDS, makeBar, read, whites } from '../src/tools/xylophone/kinds';
 import { shapeRows } from '../src/tools/xylophone/params';
+import { Player } from '../src/tools/xylophone/player';
 import { layout, tubeLen } from '../src/tools/xylophone/scene';
 import { SOURCES, shiftOf, songFor, songsFor } from '../src/tools/xylophone/songs';
 import { Sound } from '../src/tools/xylophone/sound';
 import { hitOf, MALLETS, render, tuned } from '../src/tools/xylophone/tone';
 import { stubAudio } from './helpers/fake-audio';
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 const cents = (a: number, b: number): number => 1200 * Math.log2(a / b);
 
@@ -184,11 +190,37 @@ describe('曲', () => {
   });
 });
 
-describe('音の出口', () => {
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.unstubAllGlobals();
+describe('弱起と演奏', () => {
+  it('古いフランスの歌は半拍の弱起で始まり、低音のある小節の頭を強く弾く', () => {
+    const { line, notes } = songFor('french', KINDS.vibes);
+    expect(line.bars).toBe(32);
+    expect([line.start(1), line.start(2), line.start(3)]).toEqual([0, 2.5, 4.5]);
+    const at = (b: number): number => Math.max(...notes.filter((n) => n.t === b).map((n) => n.v));
+    expect(at(0.5)).toBe(1);
+    expect(at(0)).toBeLessThan(at(0.5));
   });
+  it('テンポを何度替えても、演奏の位置は戻らず、音を飛ばさない', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('document', { hidden: false });
+    let now = 10;
+    const hits: number[] = [],
+      song = songFor('galop', KINDS.xylo),
+      p = new Player({ now: () => now, strike: (n) => hits.push(n.t), ended: () => undefined });
+    p.start(song, 0, 1);
+    /* 最初の間にいる間も、弾き始めた拍より前を指さない */
+    expect(p.pos).toBe(0);
+    now += 3;
+    p.pump();
+    const was = p.pos;
+    hits.length = 0;
+    for (let k = 1; k <= 20; k++) p.retime(1 + k / 100);
+    expect(p.pos).toBeCloseTo(was, 9);
+    expect(hits[0]).toBe(song.notes.find((n) => n.t >= was)?.t);
+    p.stop();
+  });
+});
+
+describe('音の出口', () => {
   it('鳴らさなくなって 30 秒たつと AudioContext を休ませ、suspend のあとは時間を数えない', async () => {
     vi.useFakeTimers();
     const fakes = stubAudio();

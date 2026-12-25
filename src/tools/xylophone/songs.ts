@@ -1,7 +1,7 @@
 /** 演奏する曲。どの曲も、楽器を替えるとオクターブ単位で移し、すべての音が音域に入る楽器でだけ弾く */
 import { evenLine, type Line } from '@lib/music/transport';
 import { notes as galop } from './galop';
-import { KIND_IDS, KINDS, type Kind, type KindId } from './kinds';
+import type { Kind, KindId } from './kinds';
 import { notes as bwv846 } from './scores/bwv846';
 import { notes as bwv1007 } from './scores/bwv1007';
 import { notes as entertainer } from './scores/entertainer';
@@ -26,6 +26,8 @@ interface Source {
   bpm: number;
   /** 1 小節の拍の数 */
   bar: number;
+  /** 最初の小節線より前にある拍の数（弱起） */
+  pickup?: number;
   /** 伴奏として弱く叩く音 */
   soft?: (x: ScoreNote) => boolean;
   notes: () => ScoreNote[];
@@ -96,6 +98,7 @@ export const SOURCES: readonly Source[] = [
     up: 12,
     bpm: 66,
     bar: 2,
+    pickup: 0.5,
     soft: (x) => x.h === 1,
     notes: frenchSong,
   },
@@ -187,16 +190,13 @@ export function songFor(id: SongId, k: Kind): Song {
     oct: (up - s.up) / 12,
     notes,
     bpm: s.bpm,
-    line: evenLine({ bar: s.bar, pickup: 0, end, sec: (b) => (60 * b) / s.bpm }),
+    line: evenLine({ bar: s.bar, pickup: s.pickup ?? 0, end, sec: (b) => (60 * b) / s.bpm }),
   };
 }
 /** 強弱の書かれていない楽譜に付ける強さ: 小節の頭と拍の頭を少し強く、伴奏を弱くする */
 function strength(s: Source, x: ScoreNote): number {
-  const on = (step: number): boolean => Math.abs(x.t / step - Math.round(x.t / step)) < 0.01,
+  const b = x.t - (s.pickup ?? 0),
+    on = (step: number): boolean => Math.abs(b / step - Math.round(b / step)) < 0.01,
     v = on(s.bar) ? 1 : on(1) ? 0.88 : 0.76;
   return s.soft?.(x) ? v * 0.55 : v;
 }
-/** 楽器ごとに、弾ける曲の番号の一覧（画面を作るときに使う） */
-export const PLAYABLE: Record<KindId, readonly SongId[]> = Object.fromEntries(
-  KIND_IDS.map((id) => [id, songsFor(KINDS[id]).map((s) => s.id)]),
-) as Record<KindId, SongId[]>;

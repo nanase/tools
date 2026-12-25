@@ -33,7 +33,7 @@ const DATA =
 /** テンポの変化: [拍, 基本のテンポに対する比]。最初の項より前の比は 1 */
 export const TEMPO: readonly [number, number][] = [];
 
-/** 音符（188 音、32 小節と 0.5 拍。2/4 拍子） */
+/** 音符（188 音、32 小節。2/4 拍子、最初の 0.5 拍は弱起） */
 export function notes(): ScoreNote[] {
   return unpackNotes(DATA, false);
 }

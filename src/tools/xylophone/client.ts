@@ -48,6 +48,8 @@ let kind: Kind = KINDS.xylo,
   tempo = 1,
   song: Song = songFor('galop', kind),
   ready = false;
+/** 板が並んでいるか。図の準備が済むまでは並ばない */
+const built = (): boolean => stage.slots.length > 0;
 /** 作り替えた板。楽器を替えると、もとに戻る */
 const edits = new Map<number, Edit>();
 /** 板を作り替えた回数。覚えた波形が古いかを見分ける */
@@ -107,6 +109,7 @@ const spot = (i: number, u: number): { x: number; y: number; z: number } => {
 };
 /** 条件を変えたら、最後に叩いた板をもう一度鳴らして違いを聴かせる */
 function again(): void {
+  if (!built()) return;
   sel.ps = hitOf(stage.slots[sel.i].bar, mallet, sel.u, hasTube()).ps;
   showParts();
   if (sound.ac && !player.active) strike(sel.i, sel.u);
@@ -173,6 +176,7 @@ function fillShape(): void {
 }
 /** 選んだ板を作り替える */
 function reshape(p: Edit): void {
+  if (!built()) return;
   const e = { ...edits.get(sel.i), ...p };
   if (e.mat === kind.mat) e.mat = undefined;
   if (e.mat || e.L || e.h1) edits.set(sel.i, e);
@@ -214,9 +218,11 @@ function playing(on: boolean): void {
 }
 /** 今の楽器・ばちで曲に使う波形を、先に少しずつ作っておく */
 function warm(): void {
+  if (!built()) return;
   sound.warm([...new Set(song.notes.map((n) => n.n - kind.lo))].map((i) => () => void wave(i, usual(i))));
 }
 async function startSong(beat: number): Promise<void> {
+  if (!ready) return;
   const ok = await gate.start(async () => !!(await sound.ready()));
   if (ok === undefined) return;
   say(ok ? '' : NO_SOUND);
@@ -265,6 +271,7 @@ function setSong(id: SongId): void {
   warm();
 }
 piece.addEventListener('change', () => {
+  if (!ready) return;
   setSong(sourceOf(piece.value).id);
   transport.playNew();
 });
@@ -284,6 +291,8 @@ function setKind(id: KindId): void {
   kind = KINDS[id];
   rings.clear();
   edits.clear();
+  held.clear();
+  hover = null;
   stage.load(kind);
   const list = songsFor(kind),
     /* 演奏中でなければ、その楽器に合う曲を選び直す */
@@ -335,17 +344,18 @@ function greet(): void {
 }
 
 /* ---------- 図の操作 ---------- */
-let down = -1,
-  hover: { i: number; u: number } | null = null;
+/** 指（ポインタ）ごとの、最後に叩いた板 */
+const held = new Map<number, number>();
+let hover: { i: number; u: number } | null = null;
 const pick = (e: PointerEvent): { i: number; u: number } | null => {
   const r = face.getBoundingClientRect();
   return stage.pick(e.clientX - r.left, e.clientY - r.top);
 };
 face.addEventListener('pointerdown', (e) => {
-  const q = ready ? pick(e) : null;
+  const q = ready && !e.button ? pick(e) : null;
   if (!q) return;
   face.setPointerCapture(e.pointerId);
-  down = q.i;
+  held.set(e.pointerId, q.i);
   clearInterval(hello);
   strike(q.i, q.u);
 });
@@ -354,16 +364,13 @@ face.addEventListener('pointermove', (e) => {
   const q = pick(e);
   hover = e.pointerType === 'mouse' ? q : null;
   face.style.cursor = q ? 'pointer' : '';
-  if (down >= 0 && q && q.i !== down) {
-    down = q.i;
+  if (q && held.has(e.pointerId) && held.get(e.pointerId) !== q.i) {
+    held.set(e.pointerId, q.i);
     strike(q.i, q.u);
   }
   loop.resume();
 });
-for (const t of ['pointerup', 'pointercancel'] as const)
-  face.addEventListener(t, () => {
-    down = -1;
-  });
+for (const t of ['pointerup', 'pointercancel'] as const) face.addEventListener(t, (e) => held.delete(e.pointerId));
 face.addEventListener('pointerleave', () => {
   hover = null;
   loop.resume();
@@ -380,7 +387,7 @@ face.addEventListener('keydown', (e) => {
 });
 /* 横から見た図でも、板の好きな所を叩ける */
 close.addEventListener('pointerdown', (e) => {
-  if (!ready) return;
+  if (!ready || e.button) return;
   const r = close.getBoundingClientRect(),
     { bar } = stage.slots[sel.i];
   strike(sel.i, placeOf(r.width, e.clientX - r.left, bar, barOf(kind, bar.n)));
@@ -502,10 +509,9 @@ new ParamGroup<PlayKey>([TEMPO, outVol(VOL0)], (v, k) => {
   tempo = v.tempo / 100;
   if (player.active) {
     /* 今の位置から、新しい速さで弾き直す */
-    const at = player.pos;
     sound.cut();
     queue.length = 0;
-    player.start(song, at, tempo);
+    player.retime(tempo);
   } else if (k) transport.refresh();
 });
 
@@ -516,6 +522,7 @@ const watch = watchGLLoss(
   {
     kept: () => false,
     stop: () => {
+      breakSong();
       ready = false;
       loop.cancel();
     },
@@ -528,7 +535,9 @@ new ResizeObserver(() => {
 }).observe(stageEl);
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => loop.resume());
 new MutationObserver(() => loop.resume()).observe(document.documentElement, { attributes: true });
-const kinds = new Choice<KindId>($('#xy-kind'), setKind);
+const kinds = new Choice<KindId>($('#xy-kind'), (v) => {
+  if (ready) setKind(v);
+});
 stage.init().then(
   () => {
     setKind(kinds.value);
