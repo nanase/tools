@@ -197,6 +197,13 @@ describe('ゆっくり再生', () => {
       expect(f.view.error).toBe(m.error);
     }
   });
+  it('エラーになる計算は、最後の表示の動きからエラーになり、記号を出さない', () => {
+    for (const keys of ['5/0=', '99999999+1=', '99999999+1+']) {
+      const { beats } = flowOf(keys);
+      expect(beats.at(-1)).toMatchObject({ kind: 'light', error: true, op: null });
+      expect(beats.filter((b) => b.kind === 'light' && b.error)).toHaveLength(1);
+    }
+  });
   it('例は 1 分以内に終わる', () => {
     for (const { keys } of SAMPLES)
       expect(

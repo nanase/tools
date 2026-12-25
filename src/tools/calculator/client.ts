@@ -65,7 +65,8 @@ function press(key: Key): void {
   wake();
 }
 const spoken = (): string => {
-  const { op } = desk.regs;
+  /* 演算は押した直後だけ読む。数を打つ間も読むと、数の後に押したように聞こえる */
+  const op = last?.key === desk.regs.op ? desk.regs.op : null;
   return `${desk.error ? 'エラー ' : ''}${desk.text.replace(/\.$/, '').replace('-', 'マイナス ')}${op ? ` ${SAY[op]}` : ''}`;
 };
 /** 人が押したキー。例を打っている途中なら、残りをやめる */

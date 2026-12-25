@@ -342,11 +342,9 @@ export class Film {
     }
     g.globalAlpha = 1;
     /* エラーの印は点滅させない。数が暗いときも、止まった理由が残る */
-    if (s.error) this.sign('E', 1);
-    else {
-      const op = sweep ? sweep.op : s.op;
-      if (op) this.sign(op, base);
-    }
+    const { op, error } = sweep ?? s;
+    if (error) this.sign('E', 1);
+    else if (op) this.sign(op, base);
     this.text([l.disp.x + DISP.w - 2, DISP_Y, l.disp.z + 36.2], '7 セグメント表示', l.tall ? 5 : 4.4, '#c9a59d', {
       align: 'right',
     });
@@ -363,6 +361,13 @@ export class Film {
       g.lineJoin = 'round';
       g.stroke(new Path2D(SIGN[k]));
       if (k === 'E') return;
+      if (k === '/') {
+        g.fillStyle = RED;
+        g.beginPath();
+        g.arc(0, -4, 1.2, 0, 7);
+        g.arc(0, 4, 1.2, 0, 7);
+        g.fill();
+      }
       /* 線で囲み、負の数の「−」と見分けられるようにする */
       g.globalAlpha = a * 0.5;
       g.lineWidth = 0.7;
@@ -601,12 +606,12 @@ export class Film {
     );
   }
 }
-/** 演算とエラーの記号の線。原点を中心に、上下 5 mm に収める。÷ の点は長さ 0 の線で打つ */
+/** 演算とエラーの記号の線。原点を中心に、上下 5 mm に収める。÷ の点は sign が打つ */
 const SIGN: Readonly<Record<Op | 'E', string>> = {
   '+': 'M-4.4 0H4.4M0 -4.4V4.4',
   '-': 'M-4.4 0H4.4',
   '*': 'M-3.4 -3.4L3.4 3.4M3.4 -3.4L-3.4 3.4',
-  '/': 'M-4.4 0H4.4M0 -4V-4M0 4V4',
+  '/': 'M-4.4 0H4.4',
   E: 'M3 -4.6H-3V4.6H3M-3 0H2.2',
 };
 function disc(g: G, r: number, c: string): void {

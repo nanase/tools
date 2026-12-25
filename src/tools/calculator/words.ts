@@ -38,7 +38,7 @@ export function caption(b: Beat): string {
     case 'code':
       return isDigit(b.key) ? `「${b.key}」を BCD の ${bits(Number(b.key))} へ` : `「${FACE[b.key]}」の手順を開始`;
     case 'light':
-      return b.error ? 'エラーの点滅' : '7 セグメントの形に変換';
+      return b.error ? 'エラーの表示' : '7 セグメントの形に変換';
     case 'ev':
       return b.step ? passLine(b.ev, b.at) : moveLine(b.ev);
   }
