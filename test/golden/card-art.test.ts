@@ -154,6 +154,7 @@ const HASH: Record<string, string> = {
   is: '3f6a1ee653f35003',
   sc: '1a970cc74c088957',
   gl: 'f1784fc9eef8ce57',
+  vc: 'dd0a26cb618308f7',
 };
 
 describe('カードの図柄の出力', () => {
