@@ -777,7 +777,7 @@ const LIST = [
     t: 'ハロ（暈）',
     d: '氷晶に通した光線を追って日暈・幻日・環天頂アークの空を描きます',
     ic: 'hl',
-    r: ['lens', 'prism-lens', 'moon', 'snow-crystal'],
+    r: ['lens', 'prism-lens', 'sky-color', 'snow-crystal'],
     k: 'halo ハロー 日暈 月暈 暈 かさ 内暈 22度 外暈 46度 幻日 幻月 sun dog parhelion 幻日環 parhelic circle 環天頂アーク circumzenithal 環水平アーク circumhorizontal 太陽柱 sun pillar タンジェントアーク 上端接弧 外接ハロ tangent arc パリーアーク parry ローウィッツアーク lowitz ラテラルアーク 120度幻日 錐面 pyramidal 9度 氷晶 ice crystal 六角柱 巻雲 cirrus ダイヤモンドダスト diamond dust 大気光学 atmospheric optics 大気光象 薄明 夕焼け 地球の影 光線追跡 ray tracing モンテカルロ monte carlo webgl',
   },
   {
@@ -901,6 +901,15 @@ const LIST = [
     r: ['antialias', 'image-resize', 'shading', 'sampling-theorem'],
     k: 'texture filter filtering テクスチャフィルタ テクスチャフィルタリング テクスチャマッピング texture mapping ミップマップ mipmap mip map mipmapping lod 詳細度 level of detail 最近傍 nearest point バイリニア bilinear トライリニア トリリニア trilinear 異方性 異方性フィルタ anisotropic af 16x 8x ちらつき モアレ moire エイリアシング aliasing ジャギー 縮小 minification 拡大 magnification ピラミッド pyramid ゲーム 画質設定 レースゲーム 道路 白線 運転 アクセル ブレーキ エンジン音 gpu シェーダ shader webgl cg コンピュータグラフィックス',
   },
+  {
+    id: 'sky-color',
+    c: 'CG',
+    t: '空の色',
+    d: '空気やちりの量を変えて地球や火星の空の色を計算します',
+    ic: 'sky',
+    r: ['halo', 'sunrise', 'raytracing', 'color-space'],
+    k: 'sky color colour 空の色 空 青空 blue sky 夕焼け sunset 朝焼け sunrise 薄明 twilight ブルーアワー blue hour レイリー散乱 rayleigh scattering ミー散乱 mie scattering 散乱 大気 atmosphere 大気散乱 atmospheric scattering 空気 分子 光学的深さ optical depth エアマス air mass 消散 extinction 吸収 absorption オゾン ozone ちり dust エアロゾル aerosol かすみ haze 黄砂 kosa asian dust 火星 mars 青い夕日 blue sunset 宇宙 富士山 飛行機 成層圏 波長 wavelength スペクトル spectrum 多重散乱 multiple scattering 太陽 sun 地球 earth cg コンピュータグラフィックス レンダリング webgl',
+  },
 
   {
     id: 'solar-eclipse',
@@ -962,7 +971,7 @@ const LIST = [
     t: '日の出と日の入り',
     d: '世界の昼夜と選んだ地点の太陽の道すじを描きます',
     ic: 'sun',
-    r: ['moon', 'solar-eclipse', 'proper-motion', 'halo'],
+    r: ['sky-color', 'solar-eclipse', 'proper-motion', 'halo'],
     k: '日の出と日の入り sunrise sunset 日の出 日の入り 日没 南中 solar noon culmination 太陽の高度 altitude elevation 方位 azimuth 昼の長さ day length 日照時間 白夜 midnight sun 極夜 polar night 薄明 twilight 市民薄明 civil 航海薄明 nautical 天文薄明 astronomical マジックアワー golden hour blue hour 明暗境界 terminator 昼夜 day night 太陽直下点 subsolar point 夏至 summer solstice 冬至 winter solstice 春分 秋分 equinox 時差 time zone 夏時間 daylight saving 世界地図 world map 大気差 refraction vsop87 meeus 天文 astronomy 太陽 sun',
   },
   {

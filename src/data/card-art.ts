@@ -117,6 +117,7 @@ import * as sg from '@lib/cards/arts/sg';
 import * as sh from '@lib/cards/arts/sh';
 import * as shp from '@lib/cards/arts/shp';
 import * as sk from '@lib/cards/arts/sk';
+import * as sky from '@lib/cards/arts/sky';
 import * as sm from '@lib/cards/arts/sm';
 import * as smp from '@lib/cards/arts/smp';
 import * as snw from '@lib/cards/arts/snw';
@@ -272,6 +273,7 @@ const ARTS = {
   ame,
   tv,
   ir,
+  sky,
   snw,
   cw,
   ov,

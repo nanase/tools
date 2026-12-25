@@ -93,6 +93,7 @@
   "normal-map": { "hues": ["yellow", "orange"], "html": "46fde5d541e54184", "png": "eb78177b969b1816" },
   "antialias": { "hues": ["yellow", "orange"], "html": "c01bd79c70676617", "png": "d9650c73fcb887bb" },
   "texture-filter": { "hues": ["red", "cyan"], "html": "d1c43dd1bdb93e75", "png": "c849cef9f1a4ec9a" },
+  "sky-color": { "hues": ["orange", "cyan"], "html": "e89fef2adda99209", "png": "afead775e5de9470" },
   "solar-eclipse": { "hues": ["orange", "yellow"], "html": "4682832319e1959a", "png": "f7787e7e59547fb4" },
   "moon": { "hues": ["yellow", "cyan"], "html": "5f15b2f562b663f7", "png": "fdf56ac26e69c840" },
   "jupiter": { "hues": ["orange", "yellow"], "html": "dc3294340e2aef6c", "png": "b97748cd2abdb869" },

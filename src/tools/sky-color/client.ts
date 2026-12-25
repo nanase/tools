@@ -1,0 +1,344 @@
+import { watchGLLoss } from '@lib/gfx/context-loss';
+import { isUnsupportedGL } from '@lib/gfx/gl';
+import { minus } from '@lib/num/format';
+import { cssOf } from '@lib/optics/spectral-color';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$, setText } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
+import { RM } from '@lib/ui/motion';
+import { ParamGroup } from '@lib/ui/param';
+import { forget, store } from '@lib/ui/store';
+import { storedRecord, storedString } from '@lib/ui/stored';
+import type { Dust, Planet } from './air';
+import { drawBars, zoom } from './bars';
+import { AIRS, EXAMPLES, example, explain, FIRST } from './examples';
+import { GlobeView, massText, SUN, sunAtPoint } from './globe';
+import { LAM } from './grid';
+import { AIR, EYE, OZ, TAU } from './inputs';
+import { PhotoView } from './photo';
+import { direct } from './scatter';
+import { SectionView } from './section';
+import { SkyGL } from './sky-gl';
+import { hue, lum, N, sunAt, toRgb } from './spectrum';
+import { readShot } from './state';
+import { graze, RAD, type Shot, SPACE, sky } from './view';
+
+initToolPage();
+
+const COLORS = LAM.map((l) => cssOf(l)),
+  S0 = LAM.map((l) => sunAt(l)),
+  REF = S0.map((v) => v / Math.max(...S0));
+const pct = (v: number): string =>
+  v >= 0.1 ? `${Math.round(v * 100)} %` : v >= 0.001 ? `${(v * 100).toPrecision(2)} %` : v > 0 ? 'ほぼ 0 %' : '0 %';
+const deg = (v: number): string => `${minus(v.toFixed(Math.abs(v) < 10 ? 1 : 0))}°`;
+
+/* ---------- 状態 ---------- */
+let cur = structuredClone(example(FIRST).s);
+/** いま選んでいる例。条件を変えると空にする */
+let picked = '';
+/** 空の絵の向きを自分で変えたか。変えた後は、太陽の高さに合わせて向きを変えない */
+let turned = false;
+/** 条件の行へ値を写している間は、行からの知らせを受けない */
+let syncing = false;
+let gl: SkyGL | null = null;
+
+const slider = $<HTMLInputElement>('#sky-el');
+const chips = $$<HTMLElement>('[data-ex]');
+const globeCv = $<HTMLCanvasElement>('#sky-globe');
+const globe = new GlobeView(globeCv);
+const section = new SectionView($<HTMLCanvasElement>('#sky-sec'));
+
+function set(p: Partial<Shot>, keep = false): void {
+  cur = { ...cur, ...p };
+  if (!keep) mark('');
+  ask();
+}
+/** 太陽の高さを変える。向きを自分で変えていなければ、太陽が低いほど太陽の側へ向ける */
+function low(v: number): void {
+  if (cur.h > SPACE) {
+    cur = { ...structuredClone(example('noon').s), air: cur.air };
+    sync();
+  }
+  if (!turned) {
+    const q = Math.max(0, Math.min(1, (v - 12) / 26)),
+      k = q * q * (3 - 2 * q),
+      ev =
+        cur.air.planet === 'mars'
+          ? -1.5 + 1.5 * k
+          : cur.air.dust === 'dust' && cur.air.tau > 0.4
+            ? 0.1
+            : -0.4 + 0.2 * k;
+    cur = { ...cur, az: 4 + 106 * k, el: 11 + 3 * k, fov: 50, ev };
+    photo.at = { az: cur.az + 9 - 15 * k, el: cur.el + 6 };
+  }
+  set({ sun: Math.max(SUN[0], Math.min(SUN[1], v)) });
+}
+const photo = new PhotoView($('#sky-photo'), cur, {
+  sun: (v) => low(v),
+  turn: (az, el) => {
+    turned = true;
+    set({ az, el }, true);
+  },
+  pick: (az, el) => {
+    photo.at = { az, el };
+    ask();
+  },
+});
+
+/* ---------- 条件の行 ---------- */
+const params = new ParamGroup<'air' | 'tau' | 'oz' | 'eye'>(
+  [AIR, TAU, OZ, EYE],
+  (v, k) => {
+    if (syncing || !k) return;
+    if (k === 'eye' && v.eye > SPACE && cur.h <= SPACE) return use('space');
+    if (k === 'eye' && v.eye <= SPACE && cur.h > SPACE) cur = { ...structuredClone(example('noon').s), air: cur.air };
+    set({
+      air: { ...cur.air, air: v.air, tau: v.tau, du: cur.air.planet === 'mars' ? 0 : v.oz },
+      h: v.eye,
+    });
+  },
+  null,
+  { save: false },
+);
+const planet = new Choice<Planet>($('#p-pl'), (v) => {
+  /* 太陽の高さはそのままで、空気を選んだ惑星のものに替える */
+  cur = { ...cur, air: { ...AIRS[v] }, h: EYE.v };
+  turned = false;
+  sync();
+  low(cur.sun);
+});
+const dust = new Choice<Dust>($('#p-du'), (v) => {
+  /* 保存した選択が戻るときにも呼ばれるので、いまと同じなら何もしない */
+  if (cur.air.planet === 'earth' && v !== cur.air.dust) set({ air: { ...cur.air, dust: v } });
+});
+/** 条件の行を、いまの条件に合わせる */
+function sync(): void {
+  const { air, h } = cur,
+    mars = air.planet === 'mars';
+  syncing = true;
+  params.update('tau', { v: AIRS[air.planet].tau });
+  params.set('air', air.air);
+  params.set('tau', air.tau);
+  params.set('oz', mars ? OZ.v : air.du);
+  params.set('eye', h);
+  params.setOff('oz', mars, '火星にはほとんどない');
+  params.setOff('eye', mars, '火星では地面だけ');
+  dust.setOff(mars, '火星のちり');
+  planet.set(air.planet);
+  if (!mars) dust.choose(air.dust);
+  syncing = false;
+}
+
+/* ---------- 例 ---------- */
+function mark(k: string): void {
+  picked = k;
+  for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.ex === k));
+}
+/** 例の絵の中で、色を調べる向き */
+function aimOf(s: Shot): { az: number; el: number } {
+  if (s.h > SPACE) return { az: 0, el: -19.2 };
+  if (s.fov < 30) return { az: s.az + 5, el: s.el + 3 };
+  return { az: s.az + (s.az > 60 ? -6 : 9), el: s.el + 6 };
+}
+function use(k: string): void {
+  cur = structuredClone(example(k).s);
+  turned = false;
+  photo.at = aimOf(cur);
+  sync();
+  mark(k);
+  ask();
+}
+for (const c of chips) c.addEventListener('click', () => use(c.dataset.ex ?? FIRST));
+slider.addEventListener('input', () => low(Number(slider.value)));
+
+/* ---------- 惑星の図の操作 ---------- */
+let hold = -1;
+const aimSun = (e: PointerEvent): void => {
+  const r = globeCv.getBoundingClientRect();
+  low(sunAtPoint(globe.at, e.clientX - r.left, e.clientY - r.top));
+};
+globeCv.addEventListener('pointerdown', (e) => {
+  if (e.button || hold >= 0) return;
+  hold = e.pointerId;
+  globeCv.setPointerCapture(hold);
+  aimSun(e);
+});
+globeCv.addEventListener('pointermove', (e) => {
+  if (e.pointerId === hold) aimSun(e);
+});
+for (const n of ['pointerup', 'pointercancel'] as const)
+  globeCv.addEventListener(n, (e) => {
+    if (e.pointerId === hold) hold = -1;
+  });
+globeCv.addEventListener('keydown', (e) => {
+  const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+  if (!d || e.altKey || e.ctrlKey || e.metaKey) return;
+  e.preventDefault();
+  low(cur.sun + d * (e.shiftKey ? 5 : 1));
+});
+
+/* ---------- 描画 ---------- */
+/** まっすぐ届く光。宇宙の目には、空気をかすめた光が届く */
+function sunlight(s: Shot): ReturnType<typeof direct> {
+  const { o } = sky(s.air);
+  if (s.h <= SPACE) return direct(o, s.h, Math.sin(s.sun * RAD));
+  const g = graze(s);
+  return g && direct(o, g.h, g.mu);
+}
+function numbers(): void {
+  const d = sunlight(cur),
+    space = cur.h > SPACE;
+  slider.value = String(cur.sun);
+  slider.style.setProperty('--p', String((cur.sun - SUN[0]) / (SUN[1] - SUN[0])));
+  slider.disabled = space;
+  setText('#sky-elv', space ? '—' : deg(cur.sun));
+  setText('#sky-say', explain(cur));
+  setText('#sky-nb', d ? pct(d.T[3]) : '0 %');
+  setText('#sky-nr', d ? pct(d.T[10]) : '0 %');
+  globeCv.setAttribute('aria-valuenow', cur.sun.toFixed(1));
+  globeCv.setAttribute(
+    'aria-valuetext',
+    `太陽の高さ ${deg(cur.sun)}${d ? `、通る空気の量 ${massText(d.col[0])}` : ''}`,
+  );
+
+  /* 3 つの光 */
+  const near = photo.picked(),
+    through = REF.map((v, i) => (d ? v * d.T[i] : 0)),
+    z = d ? zoom(through) : 1,
+    scattered = S0.map((v, i) => v * near.L[i]),
+    top = Math.max(...scattered, 1e-12),
+    cv = (n: number) => $<HTMLCanvasElement>(`#sky-l${n} canvas`),
+    dot = (n: number) => $(`#sky-l${n} .sky-sw`).style;
+  drawBars(cv(0), REF, REF, LAM, COLORS);
+  drawBars(
+    cv(1),
+    through.map((v) => v * z),
+    REF,
+    LAM,
+    COLORS,
+  );
+  drawBars(
+    cv(2),
+    scattered.map((v) => v / top),
+    REF,
+    LAM,
+    COLORS,
+  );
+  const y = d ? lum(toRgb(d.T)) : 0;
+  dot(0).background = hue(new Float64Array(N).fill(1));
+  dot(1).background = d ? hue(d.T, Math.max(0.35, y ** 0.2)) : '#000';
+  dot(2).background = photo.color(near.L);
+  setText('#sky-l1 small', d ? `もとの明るさの ${pct(y)}${z > 1 ? `・グラフは ${z} 倍` : ''}` : '太陽が沈んで届かない');
+  setText('#sky-l2 small', near.ground ? '絵の ○ の所の地面' : '絵の ○ の所の空');
+}
+let queued = false;
+function paint(): void {
+  queued = false;
+  photo.draw(cur, gl);
+  globe.draw(cur, gl);
+  section.draw(cur);
+  numbers();
+  const t = RM.matches ? 0 : performance.now() / 1000;
+  globe.frame(t);
+  section.frame(t);
+  if (ready) keep();
+}
+function ask(): void {
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(paint);
+}
+/** 条件を保存する。初めの例のままなら、保存から消す */
+let ready = false;
+function keep(): void {
+  if (picked === FIRST) {
+    forget('ex');
+    forget('shot');
+  } else if (picked) {
+    store('ex', picked);
+    forget('shot');
+  } else {
+    store('shot', cur);
+    forget('ex');
+  }
+}
+
+/* 進む光の粒。図が画面にある間だけ動かす */
+let seen = false;
+const loop = frameLoop(
+  (_, now) => {
+    if (!queued) {
+      globe.frame(now / 1000);
+      section.frame(now / 1000);
+    }
+    return seen && !RM.matches;
+  },
+  { maxDt: 0.1 },
+);
+new IntersectionObserver((es) => {
+  seen = es.at(-1)?.isIntersecting ?? seen;
+  if (seen && !RM.matches) loop.start();
+}).observe($('#sky-figs'));
+new ResizeObserver(ask).observe($('#sky-figs'));
+
+/* ---------- 開いたとき ---------- */
+const back = readShot(storedRecord('shot')),
+  ex = storedString('ex');
+if (back) {
+  cur = back;
+  turned = true;
+  photo.at = aimOf(cur);
+  sync();
+  mark('');
+} else use(EXAMPLES.some((e) => e.k === ex) ? (ex ?? FIRST) : FIRST);
+ready = true;
+
+/* ---------- 空の絵の準備 ---------- */
+const busy = $('#sky-busy');
+async function open(): Promise<void> {
+  let v: SkyGL;
+  try {
+    v = new SkyGL();
+  } catch (e) {
+    busy.hidden = true;
+    const m = $('#sky-msg');
+    m.hidden = false;
+    m.textContent = isUnsupportedGL(e)
+      ? 'このブラウザでは空の絵を描けません（WebGL2 が必要です）'
+      : '空の絵を用意できませんでした';
+    return;
+  }
+  const watch = watchGLLoss(
+    v.cv,
+    { msg: $('#sky-msg'), view: $('#sky-photo'), busy },
+    {
+      kept: () => !!gl,
+      stop: () => {
+        gl = null;
+      },
+    },
+  );
+  try {
+    await v.prepare();
+  } catch (e) {
+    return watch.fail(e, '空の絵を用意できませんでした');
+  }
+  if (watch.lost) return;
+  gl = v;
+  busy.hidden = true;
+  globe.stale();
+  ask();
+  /* 陸の形は後から届く。届くまでは海と雲だけを描く */
+  const r = await fetch(`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}solar-eclipse/land110.json`);
+  if (!r.ok || !gl) return;
+  const rings = (await r.json()) as number[][];
+  gl.setLand(
+    rings.map((q) =>
+      Array.from({ length: q.length / 2 }, (_, i) => [q[2 * i] / 100, q[2 * i + 1] / 100] as [number, number]),
+    ),
+  );
+  globe.stale();
+  ask();
+}
+open().catch(() => {});
