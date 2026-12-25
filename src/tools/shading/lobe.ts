@@ -43,10 +43,13 @@ export function polarSvg(ids: readonly ModelId[], s: Shade, thetaI: number, log:
   }
   const sc = scaleOf(fmax, log);
   let o = '';
+  /* 目盛りの数字は、正反射の線と重ならない側へ置く */
+  const deg = (thetaI * 180) / Math.PI,
+    ang = ((deg > 42 && deg < 82 ? 22 : 62) * Math.PI) / 180;
   for (const [k, val] of sc.rings) {
     const r = R * k,
-      lx = CX + r * Math.sin((62 * Math.PI) / 180) + 3,
-      ly = CY - r * Math.cos((62 * Math.PI) / 180) - 2;
+      lx = CX + r * Math.sin(ang) + 3,
+      ly = CY - r * Math.cos(ang) - 2;
     o += `<path class="gl" fill="none" d="M${r1(CX - r)} ${CY}A${r1(r)} ${r1(r)} 0 0 1 ${r1(CX + r)} ${CY}"/>`;
     o += `<text x="${r1(lx)}" y="${r1(ly)}">${fmtV(val)}</text>`;
   }
@@ -58,7 +61,7 @@ export function polarSvg(ids: readonly ModelId[], s: Shade, thetaI: number, log:
       const r = R * sc.map(f);
       return `${r1(CX + r * Math.sin(q))} ${r1(CY - r * Math.cos(q))}`;
     });
-    o += `<path class="sh-lobe" style="stroke:var(${m.color})" d="M${CX} ${CY}L${pts.join('L')}Z"/>`;
+    o += `<path class="sh-lobe${m.id === 'blinn' ? ' sh-dash' : ''}" style="stroke:var(${m.color})" d="M${CX} ${CY}L${pts.join('L')}Z"/>`;
   }
   const ex = Math.sin(thetaI),
     ez = Math.cos(thetaI),
@@ -69,6 +72,6 @@ export function polarSvg(ids: readonly ModelId[], s: Shade, thetaI: number, log:
   o += `<path class="sh-ray" d="M${r1(lx)} ${r1(ly)}L${CX} ${CY}"/><circle class="sh-sun" cx="${r1(lx)}" cy="${r1(ly)}" r="4"/>`;
   o += `<path class="sh-mir" d="M${CX} ${CY}L${r1(mx)} ${r1(my)}"/>`;
   o += `<text x="${r1(lx + 8)}" y="${r1(Math.max(ly - 4, 10))}">光</text>`;
-  o += `<text x="${r1(Math.min(mx + 5, 332))}" y="${r1(Math.max(my - 2, 10))}">正反射</text>`;
+  o += `<text x="${r1(Math.min(mx + 5, 314))}" y="${r1(Math.max(my - (deg > 42 ? 12 : 2), 10))}">正反射</text>`;
   return o;
 }

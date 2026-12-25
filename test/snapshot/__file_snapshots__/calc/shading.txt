@@ -475,10 +475,10 @@
 
 ## lobe/断面の図
 {
-  all: "18168 18168 chars sha c931bc70d14f \"<path class=\\\"gl\\\" fill=\\\"none\\\" d=\\\"M14.0 186A166.0 166.0 0 0 1 346.0 186\\\"/><text x=\"",
-  allLog: "17033 17033 chars sha f00c2981719f \"<path class=\\\"gl\\\" fill=\\\"none\\\" d=\\\"M55.4 186A124.6 124.6 0 0 1 304.6 186\\\"/><text x=\"",
+  all: "18176 18176 chars sha 60205372b8a5 \"<path class=\\\"gl\\\" fill=\\\"none\\\" d=\\\"M14.0 186A166.0 166.0 0 0 1 346.0 186\\\"/><text x=\"",
+  allLog: "17041 17041 chars sha e05f2c297f5b \"<path class=\\\"gl\\\" fill=\\\"none\\\" d=\\\"M55.4 186A124.6 124.6 0 0 1 304.6 186\\\"/><text x=\"",
   ggx: "5018 5018 chars sha f6c06ff5c925 \"<path class=\\\"gl\\\" fill=\\\"none\\\" d=\\\"M14.0 186A166.0 166.0 0 0 1 346.0 186\\\"/><text x=\"",
-  low: "8848 8848 chars sha f9c6d719e1a5 \"<path class=\\\"gl\\\" fill=\\\"none\\\" d=\\\"M55.4 186A124.6 124.6 0 0 1 304.6 186\\\"/><text x=\"",
+  low: "8855 8855 chars sha 2aa3ea010750 \"<path class=\\\"gl\\\" fill=\\\"none\\\" d=\\\"M55.4 186A124.6 124.6 0 0 1 304.6 186\\\"/><text x=\"",
   none: "717 717 chars sha 86f06e00f52a \"<path class=\\\"gl\\\" fill=\\\"none\\\" d=\\\"M14.0 186A166.0 166.0 0 0 1 346.0 186\\\"/><text x=\""
 }
 

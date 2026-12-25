@@ -87,7 +87,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
     'blade bp bs capg cname coil cref cref2 dot down hitc jn keyb kn kn2 kvv lamp lc ldg lk lref lx mlb mr nm op ov pkey pm pring pt ry-a-ckt ry-a-how ry-a-tt ry-bench ry-hint ry-lg ry-lk ry-op ry-sw skey',
   reverb: 'a-ir a-room bands edc faces fh fn late pick right rvw scn scn-l tri vd w-hard w-open w-soft',
   'rolling-shutter': 'a-cam a-img a-sub ax bar',
-  shading: 'a-fur a-lig a-lob a-sph a-trm',
+  shading: 'a-sph',
   'shepard-tone': 'i-hold i-resume i-stop levels ring',
   'solar-eclipse': 'fbar fut hb hc hc2 old sgh sinfo slab slabs smap tile tiles vis',
   sort: 'a-alg au nf rg',
