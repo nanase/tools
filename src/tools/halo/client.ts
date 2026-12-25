@@ -23,6 +23,7 @@ import {
   CZA_MAX,
   chaAlt,
   czaAlt,
+  fitX,
   labelsFor,
   minDev,
   N550,
@@ -488,7 +489,6 @@ function drawLabels(): void {
     b.textContent = l.name;
     const lx = Math.min(v.W - 6, Math.max(6, p[0] + l.dx)),
       ly = Math.min(v.H - 8, Math.max(8, p[1] + l.dy));
-    b.style.left = `${lx}px`;
     b.style.top = `${ly}px`;
     b.title = '光路の図に表示';
     b.addEventListener('click', () => {
@@ -498,8 +498,7 @@ function drawLabels(): void {
       showRay();
     });
     labels.append(b);
-    /* 左へ伸ばす名前が画面の左で切れるなら、右へ寄せる */
-    if (l.a === 'e' && lx < b.offsetWidth + 4) b.style.left = `${b.offsetWidth + 4}px`;
+    b.style.left = `${fitX(lx, b.offsetWidth, v.W, l.a)}px`;
     const r = isSel ? 6 : 4;
     dots += `<circle class="ld${isSel ? ' sel' : ''}" cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r}"/>`;
     const dx = lx - p[0],

@@ -6,6 +6,7 @@ import {
   CZA_MAX,
   chaAlt,
   czaAlt,
+  fitX,
   labelsFor,
   PAR_MAX,
   parAz,
@@ -384,5 +385,20 @@ describe('空の名前を押したときの光路の図', () => {
 
   it('35° の暈は 80.2° のくさび', () => {
     for (const e of [10, 30]) expect(caption(figOf('p35'), ray('p35', e), false).wedge).toBe('80.2°');
+  });
+});
+
+describe('空の名前の左右の位置', () => {
+  it.each([
+    ['s', 0],
+    ['m', 30],
+    ['e', 60],
+  ] as const)('そろえ方 %s: 画面の端では内側へ寄せ、中ほどでは動かさない', (a, left) => {
+    for (const x of [6, 200, 394]) {
+      const l = fitX(x, 60, 400, a) - left;
+      expect(l).toBeGreaterThanOrEqual(4);
+      expect(l + 60).toBeLessThanOrEqual(396);
+    }
+    expect(fitX(200, 60, 400, a)).toBe(200);
   });
 });

@@ -179,3 +179,9 @@ export function project(p: Proj, d: V3): [number, number] | null {
   if (x < 0 || x > p.W || y < 0 || y > p.H) return null;
   return [x, y];
 }
+
+/** 幅 w の名前が、幅 W の画面の左右で切れない x。a は x にそろえる所（s: 左端、m: 中央、e: 右端） */
+export function fitX(x: number, w: number, W: number, a: Label['a']): number {
+  const left = { s: 0, m: w / 2, e: w }[a];
+  return Math.max(left + 4, Math.min(W - 4 - (w - left), x));
+}
