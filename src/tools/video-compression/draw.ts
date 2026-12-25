@@ -195,8 +195,8 @@ export interface Sheets {
   diff: HTMLCanvasElement;
   cur: HTMLCanvasElement;
 }
-/** 横に並べる幅。style.css の @container と同じ */
-const WIDE = 700;
+/** ビット数のバーを絵の横に並べる幅 */
+const WIDE = 1000;
 export function block(cv: HTMLCanvasElement, c: Coded, i: number, im: Sheets): void {
   const w = cv.clientWidth,
     wide = w > WIDE,
@@ -263,7 +263,7 @@ export function block(cv: HTMLCanvasElement, c: Coded, i: number, im: Sheets): v
   const lx = wide ? X(3) + T + 34 : 2,
     ly = wide ? y0 + 6 : y0 + T + 18,
     lw = wide ? 196 : 146,
-    full = w - lx - lw - 104;
+    full = Math.min(300, w - lx - lw - 104);
   for (const [n, name, v, col] of [
     [0, intra ? '予測の向きと種類' : wide ? '動きベクトルとブロックの種類' : '動きベクトルと種類', c.bMv[i], '--ch2'],
     [1, '残差', c.bRes[i], '--ch1'],

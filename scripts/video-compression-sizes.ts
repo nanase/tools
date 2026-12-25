@@ -64,7 +64,7 @@ else {
         console.log(v);
       }
     };
-  await Promise.all(Array.from({ length: Math.min(8, availableParallelism() - 2) }, one));
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(8, availableParallelism() - 2)) }, one));
   const body = SCENES.map((s) => `  "${s.v}": ${JSON.stringify(out[s.v])}`).join(',\n');
   writeFileSync(new URL('sizes.json', DIR), `{\n${body}\n}\n`);
 }

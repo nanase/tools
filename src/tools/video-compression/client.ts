@@ -13,7 +13,7 @@ import { type Coded, INTRA, MB_BITS, METHODS, type Method, newPic, type Pic, pre
 import { bars, block, frame, open, putDiff, putPic, sheet, vectors } from './draw';
 import { Engine } from './engine';
 import { HOW, kb, type Mode, NAME, rawText, UNREAD } from './say';
-import { COLS, H, RAW, ROWS, SCENE0, SCENES, type SceneId, sceneOf, sizeOf, W } from './scenes';
+import { COLS, H, MAX_SIZE, RAW, ROWS, SCENE0, SCENES, type SceneId, sceneOf, sizeOf, W } from './scenes';
 
 initToolPage();
 /** 1 コマを見せる時間と、最後のコマで止まる時間（秒）。実際の速さ（1 秒 15 コマ）では目で追えない */
@@ -21,9 +21,6 @@ const HOLD = 0.17,
   REST = 1.4,
   /** 書くデータの映像が切り替わる時間（秒） */
   FADE = 0.45;
-/** 場面ごとの一覧のバーの端のデータ量（バイト） */
-const FULL = 1.33 * 1024 * 1024;
-
 const src = $<HTMLCanvasElement>('#vc-src'),
   res = $<HTMLCanvasElement>('#vc-res'),
   bar = $<HTMLCanvasElement>('#vc-bars'),
@@ -39,7 +36,10 @@ let pics: readonly Pic[] = [],
   mode: Mode = 'mc',
   wait = 0,
   /** 書くデータの映像の切り替わり（0 → 1） */
-  fade = 1;
+  fade = 1,
+  faded = 0,
+  /** 映像を読み込んでいる間と、読み込めなかった後。busy の文を残す */
+  loading = false;
 
 /* ---------- 1 コマ分の絵 ---------- */
 const im = { cur: sheet(), prev: sheet(), pred: sheet(), diff: sheet() },
@@ -67,7 +67,7 @@ function prepare(): void {
   putDiff(im.diff, rec, pred);
   now.getContext('2d')?.drawImage(coded.kind === 'I' ? im.cur : im.diff, 0, 0);
   shown = { coded, rec, n: at, of: pics.length, mode, fresh: true };
-  busy.textContent = '';
+  if (!loading) busy.textContent = '';
 }
 
 /* ---------- 描く ---------- */
@@ -151,7 +151,7 @@ function list(): void {
     for (const [i, e] of $$('.vc-bs>span', r).entries()) {
       const m = METHODS[i],
         n = v === scene && ready(m) ? bytes(m) : sizeOf(v, m, +step.value, +gop.value);
-      $('i', e).style.width = `${Math.min(1, n / FULL) * 76}%`;
+      $('i', e).style.width = `${Math.min(1, n / MAX_SIZE) * 76}%`;
       setText($('b', e), `${kb(n)} KB`);
     }
   }
@@ -169,8 +169,9 @@ const clock = new StepClock({
     wait = 0;
     clock.dirty = true;
   },
-  draw: (dt) => {
-    fade = Math.min(1, fade + dt / FADE);
+  draw: (now) => {
+    if (fade < 1) fade = Math.min(1, fade + Math.min(0.1, Math.max(0, now - faded) / 1000) / FADE);
+    faded = now;
     clock.moving = fade < 1;
     prepare();
     screens();
@@ -206,6 +207,7 @@ function show(m: Mode): void {
   old.getContext('2d')?.drawImage(now, 0, 0);
   mode = m;
   fade = RM.matches || !shown ? 1 : 0;
+  faded = performance.now();
   $<HTMLButtonElement>('#vc-vec').disabled = m === 'diff';
   $('#vc-lv').classList.toggle('vc-off', m === 'diff');
   setText('#vc-how', HOW[m]);
@@ -223,8 +225,10 @@ const step = choice('step', encode),
   gop = choice('gop', encode);
 
 /* ---------- 映像 ---------- */
-/** 読み込みのたびに進める。後から選んだ方を優先する */
-let turn = 0;
+/** 場面を選ぶたびに進める。後から選んだ方を優先する */
+let turn = 0,
+  /** ファイルを選ぶか、場面を選ぶたびに進める。場面を選んだら、読んでいる途中のファイルはやめる */
+  fileTurn = 0;
 const menu = new PickMenu<SceneId>($('#vc-scene'), (v) => void choose(v));
 /** 新しい映像を初めから見せる */
 function begin(p: readonly Pic[], v: SceneId | 'file', name: string): void {
@@ -232,15 +236,22 @@ function begin(p: readonly Pic[], v: SceneId | 'file', name: string): void {
   scene = v;
   at = RM.matches ? Math.min(5, p.length - 1) : 0;
   picked = -1;
+  loading = false;
+  /* ファイルを見ている間は、どの場面にも印を付けない */
+  menu.set(v as SceneId);
   setText(menu.btn, `場面: ${name}`);
   setText('#vc-raw', rawText(p.length));
   bar.setAttribute('aria-valuemax', String(p.length));
-  if (v !== 'file') msg.textContent = msg.dataset.first ?? '';
   encode();
 }
 async function choose(v: SceneId): Promise<void> {
   const my = ++turn,
-    { name } = sceneOf(v) ?? SCENES[0];
+    { name } = sceneOf(v) ?? SCENES[0],
+    before = menu.btn.textContent ?? '';
+  fileTurn++;
+  msg.className = 'msg';
+  msg.textContent = msg.dataset.first ?? '';
+  loading = true;
   menu.set(v);
   setText(menu.btn, `場面: ${name}`);
   busy.textContent = '映像を読み込み中…';
@@ -250,7 +261,11 @@ async function choose(v: SceneId): Promise<void> {
     store('scene', v);
     begin(p, v, name);
   } catch {
-    if (my === turn) busy.textContent = UNREAD;
+    if (my !== turn) return;
+    busy.textContent = UNREAD;
+    if (!pics.length) return;
+    menu.set(scene as SceneId);
+    setText(menu.btn, before);
   }
 }
 const input = $<HTMLInputElement>('#vc-fi');
@@ -260,19 +275,19 @@ input.addEventListener('change', async () => {
   const f = input.files?.[0];
   input.value = '';
   if (!f) return;
-  const my = ++turn;
+  const my = ++fileTurn;
   msg.className = 'msg';
   try {
     const p = await loadFile(f, (n) => {
-      if (my === turn) msg.textContent = `読み込み中…（${n} コマ）`;
-      return my === turn;
+      if (my === fileTurn) msg.textContent = `読み込み中…（${n} コマ）`;
+      return my === fileTurn;
     });
-    if (!p || my !== turn) return;
+    if (!p || my !== fileTurn) return;
+    turn++;
     msg.textContent = `${f.name}（${p.length} コマ）`;
     begin(p, 'file', f.name);
   } catch (e) {
-    if (my !== turn) return;
-    busy.textContent = '';
+    if (my !== fileTurn) return;
     msg.className = 'msg er';
     msg.textContent = e instanceof FileError ? e.message : UNREAD;
   }
@@ -287,19 +302,20 @@ for (const cv of [src, res])
       i = y * COLS + x;
     pick(i === picked ? -1 : i);
   });
-src.addEventListener('keydown', (e) => {
-  const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -COLS, ArrowDown: COLS }[e.key];
-  if (e.key === 'Escape') pick(-1);
-  else if (d) {
-    const i = picked < 0 ? COLS * (ROWS >> 1) + (COLS >> 1) : picked + d;
-    if (i >= 0 && i < COLS * ROWS) pick(i);
-  } else return;
-  e.preventDefault();
-});
-$('#vc-x').addEventListener('click', () => {
+const close = (): void => {
   picked = -1;
   paint();
+};
+const inside = (v: number, n: number): number => Math.max(0, Math.min(n - 1, v));
+src.addEventListener('keydown', (e) => {
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (e.key === 'Escape') close();
+  else if (!d) return;
+  else if (picked < 0) pick(COLS * (ROWS >> 1) + (COLS >> 1));
+  else pick(inside(Math.floor(picked / COLS) + d[1], ROWS) * COLS + inside((picked % COLS) + d[0], COLS));
+  e.preventDefault();
 });
+$('#vc-x').addEventListener('click', close);
 $('#vc-prev').addEventListener('click', () => seek((at || pics.length) - 1));
 $('#vc-next').addEventListener('click', () => seek((at + 1) % Math.max(1, pics.length)));
 let held = false;

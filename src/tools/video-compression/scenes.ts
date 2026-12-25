@@ -92,3 +92,7 @@ export function sizeOf(v: SceneId, m: Method, step: number, gop: number): number
   /* コマごとに書くなら、I フレームの間隔は関わらない */
   return m === 'intra' ? row[0] : row[g];
 }
+/** 表の最大の大きさ。一覧のバーの長さは、条件を替えても比べられるようにこの値で決める */
+export const MAX_SIZE = Math.max(
+  ...Object.values(SIZES as Table).flatMap((v) => Object.values(v).flatMap((m) => m.flat())),
+);

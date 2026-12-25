@@ -67,6 +67,10 @@
 @media (--max-620){
   .vc-scr{grid-template-columns:minmax(0,1fr);width:100vw;margin-inline:calc(50% - 50vw)}
   .vc-mode{margin-left:0}
+  /* 場面の名前の長さで、動きベクトルのボタンが折り返さないようにする */
+  .vc-top .pk{flex:1;min-width:173px}
+  .vc-top .pk-b{max-width:100%;padding:0 10px 0 11px;gap:7px}
+  .vc-top .pk-b::after{flex:none}
   .vc-blk{padding-right:0}
   .vc-blk h3{line-height:36px;margin:0 0 4px 2px}
   .vc-blk button{top:10px}
