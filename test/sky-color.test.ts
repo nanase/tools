@@ -294,7 +294,7 @@ describe('夜の空', () => {
   it('火星では、太陽の光が残っている間は星だけの空と説明しない', () => {
     const m = (sun: number) => explain({ ...example('mars').s, sun });
     expect(m(-15)).toContain('ちり');
-    expect(m(-40)).toContain('星の光だけ');
+    expect(m(-40)).toContain('星の光で弱く');
     expect(explain({ ...night, sun: -16 })).toBe(explain(example('twi').s));
   });
   it('太陽をつまんでいる間、カメラの仰角は太陽より速く動かない', () => {
