@@ -19,6 +19,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'block-program': 'bp',
   'box-muller': 'bm',
   'catalytic-warmer': 'cw',
+  calculator: 'cal',
   cd: 'cd',
   'chord-progression': 'cp',
   clustering: 'cl',
