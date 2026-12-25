@@ -22,7 +22,7 @@
 .bd-cap .bd-p p{margin-left:-200px}
 /* 残りの量と放電曲線 */
 .bd-life{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;gap:8px 18px;align-items:start;margin-top:14px}
-.bd-life.bd-off{opacity:.4;pointer-events:none}
+.bd-life[inert]{opacity:.4}
 .bd-life dl{width:190px;margin:0}
 .bd-life dl div{display:flex;align-items:baseline;gap:10px;line-height:1.7}
 .bd-life dt{color:var(--ink-2);font-size:13.5px}

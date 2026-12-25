@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { CELLS, cellOf, lerp } from '../src/tools/battery/cells';
 import { Micro, type XY } from '../src/tools/battery/micro';
 import { between, curve, FREEZE, inner, type Load, ROOM, Run, round125, span, steady } from '../src/tools/battery/run';
@@ -204,6 +204,35 @@ describe('粒の図', () => {
       expect(m.els.length, c.name).toBe(0);
       expect(m.bias, c.name).toBeGreaterThanOrEqual(4);
     }
+  });
+  it.each([false, true])('使い切る手前まで、電流に合う数の電子が流れ続ける（充電 %s）', (charge) => {
+    for (const c of CELLS.filter((k) => !charge || k.charge)) {
+      const m = micro(c.id);
+      m.charge = charge;
+      if (charge) m.use(0.63);
+      const n = m.ions.length;
+      const send = vi.spyOn(m, 'send');
+      const steps = 2700;
+      m.rate = 2 / 1.5;
+      for (let k = 0; k < steps; k++) {
+        m.follow(charge ? 0.63 * (1 - k / steps) : (0.9 * k) / steps, 1 / 30);
+        m.step(1 / 30);
+        expect(m.ions.length, c.name).toBeLessThan(n * 1.8 + 12);
+      }
+      const sent = send.mock.results.map((r) => r.value);
+      expect(sent.length, c.name).toBeGreaterThan(55);
+      expect(sent.filter((ok) => !ok).length, c.name).toBe(0);
+    }
+  });
+  it('送っている途中は idle にならない', () => {
+    const m = micro('alk');
+    m.hand = true;
+    expect(m.idle).toBe(true);
+    m.send();
+    expect(m.els.length).toBe(0);
+    expect(m.idle).toBe(false);
+    for (let k = 0; k < 20 * 30; k++) m.step(1 / 30);
+    expect(m.idle).toBe(true);
   });
   it('変わった粒の割合が、使った割合についていく', () => {
     for (const c of CELLS) {

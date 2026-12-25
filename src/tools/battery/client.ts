@@ -197,7 +197,7 @@ function draw(): void {
   g.scale(scale, scale);
   const r = reading();
   const shown = held0() ? flow : Math.min(1, r.i / 0.03);
-  const ready = hand && !held && !m.els.length && m.bias < SHUT;
+  const ready = hand && !held && m.idle && m.bias < SHUT;
   drawShot(g, {
     plan: box,
     at,
@@ -215,6 +215,11 @@ function draw(): void {
 const loop = frameLoop(
   (dt) => {
     if (RM.matches && !hand) {
+      /* 動かさずに、止まったあとの場面を見せる */
+      if (what === 'block' && on) {
+        m.bias = SHUT;
+        m.els = [];
+      }
       ease(0, true);
       draw();
       return false;
@@ -254,7 +259,7 @@ function follow(): void {
 }
 function showLife(): void {
   const left = Math.round((1 - Math.min(1, run.d)) * 100);
-  const rate = held0() ? 0 : run.rate;
+  const rate = held0() || RM.matches ? 0 : run.rate;
   const key = `${left}|${span(run.t)}|${rate && round125(rate)}|${run.v.toFixed(2)}|${run.d.toFixed(3)}`;
   if (key === shown) return;
   shown = key;
@@ -286,17 +291,34 @@ function setUsed(d: number): void {
   redraw();
   loop.start();
 }
+/** 指で触れた位置。縦のスクロールと見分けるため、横に動くか、離すまで待つ */
+let touch: XY | null = null;
+const usedOf = (e: PointerEvent): number =>
+  usedAt(e.clientX - graphCanvas.getBoundingClientRect().left, graphCanvas.clientWidth);
 graph.addEventListener('pointerdown', (e) => {
   if (e.button) return;
+  if (e.pointerType === 'touch') {
+    touch = [e.clientX, e.clientY];
+    return;
+  }
   dragging = true;
   graph.setPointerCapture(e.pointerId);
-  setUsed(usedAt(e.offsetX, graphCanvas.clientWidth));
+  setUsed(usedOf(e));
 });
 graph.addEventListener('pointermove', (e) => {
-  if (dragging) setUsed(usedAt(e.clientX - graphCanvas.getBoundingClientRect().left, graphCanvas.clientWidth));
+  if (touch && Math.abs(e.clientX - touch[0]) > Math.max(4, Math.abs(e.clientY - touch[1]))) {
+    touch = null;
+    dragging = true;
+    graph.setPointerCapture(e.pointerId);
+  }
+  if (dragging) setUsed(usedOf(e));
+});
+graph.addEventListener('pointerup', (e) => {
+  if (touch) setUsed(usedOf(e));
 });
 for (const k of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
   graph.addEventListener(k, () => {
+    touch = null;
     dragging = false;
   });
 const KEYS: Record<string, (d: number) => number> = {
@@ -369,7 +391,7 @@ function say(): void {
       ? '使い切りました。'
       : run.full && !hand
         ? '満充電になりました。'
-        : hand && what !== 'same'
+        : hand && !still
           ? `電子を導線に沿って${what === 'charge' ? '負極' : '正極'}へ運んでください。`
           : (it?.say ?? '');
   setText('#bd-say', text);
@@ -389,7 +411,7 @@ function words(): void {
   $('#bd-if [data-v="cold"]').hidden = !c.cold;
   $('#bd-send').hidden = !hand || same;
   setText('#bd-new', ch ? 'はじめから' : '新しい電池');
-  $('#bd-life').classList.toggle('bd-off', same || what === 'block');
+  $('#bd-life').inert = same || what === 'block';
   sw.setAttribute('aria-pressed', String(on));
   const back = (s: string): string => (ch ? s.split(' → ').reverse().join(' → ') : s);
   setText('#bd-nn', c.neg);
@@ -402,6 +424,7 @@ function words(): void {
 }
 /** 図と文字を、いまの条件で作り直す */
 function make(): void {
+  if (RM.matches) run.rest();
   litAt = lit();
   flow = hand ? 0 : 1;
   place();
@@ -422,7 +445,7 @@ function flip(): void {
 }
 sw.addEventListener('click', flip);
 $('#bd-send').addEventListener('click', () => {
-  if (m.els.length) return;
+  if (!m.idle) return;
   m.send();
   loop.start();
 });
@@ -433,23 +456,26 @@ function home(): XY | null {
   const s = m.next;
   return s ? [s.x + (m.charge ? 4 : -4), Math.max(box.top + 16, s.y - 20)] : null;
 }
-const spot = (e: PointerEvent): XY => {
+const spot = (e: MouseEvent): XY => {
   const r = cv.getBoundingClientRect();
   return [(e.clientX - r.left) / scale, (e.clientY - r.top) / scale];
 };
+const onSwitch = (p: XY): boolean => Math.hypot(p[0] - at.sw[0], p[1] - at.sw[1]) < 34;
+/** 押し始めがスイッチの上だった。電子を運び終えた所がスイッチでも、切り替えない */
+let pressed = false;
 cv.addEventListener('pointerdown', (e) => {
   const p = spot(e);
-  /* スイッチの絵も押せる */
-  if (Math.hypot(p[0] - at.sw[0], p[1] - at.sw[1]) < 34) {
-    flip();
-    return;
-  }
-  if (!hand || held || m.els.length || m.bias >= SHUT || what === 'same') return;
+  pressed = onSwitch(p);
+  if (e.button || !hand || held || !m.idle || m.bias >= SHUT || what === 'same') return;
   const h = home();
   if (!h || Math.hypot(p[0] - h[0], p[1] - h[1]) > 46) return;
   held = { x: p[0], y: p[1], s: m.charge ? at.lane.length : 0, on: false, hit: 0 };
   cv.setPointerCapture(e.pointerId);
   e.preventDefault();
+});
+/* スイッチの絵も押せる */
+cv.addEventListener('click', (e) => {
+  if (pressed && onSwitch(spot(e))) flip();
 });
 cv.addEventListener('pointermove', (e) => {
   if (held) carry(held, spot(e));

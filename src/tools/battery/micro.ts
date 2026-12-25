@@ -29,6 +29,8 @@ export interface Pt {
   go: null | { x: number; y: number; done: () => void };
   hx: number;
   side: number;
+  /** 多すぎるので、薄くして消す */
+  leave: boolean;
 }
 export interface El {
   x: number;
@@ -112,8 +114,10 @@ export class Micro {
   same = false;
   /** 自分では送らない */
   hand = false;
-  /** 反応する物質が残っていない */
-  empty = false;
+  /** イオンが着くのを待っていて、まだ電子を放していない回数 */
+  private pending = 0;
+  /** 図に置くイオンの数 */
+  private readonly amount = new Map<Sp, number>();
   private acc = 0.9;
   private wait = 0;
 
@@ -132,6 +136,7 @@ export class Micro {
     const { top, bottom } = box;
     for (const [sp, n] of this.k.pool) {
       const m = Math.max(2, Math.round(n * box.many * Math.min(1, (this.R - this.L) / 430)));
+      this.amount.set(sp, m);
       for (let i = 0; i < m; i++) this.add(sp, this.spot(sp), top + 24 + ((i + 0.5) / m) * (bottom - top - 48), 1);
     }
   }
@@ -142,7 +147,7 @@ export class Micro {
     return L + 22 + rnd() * (R - L - 44);
   }
   private add(sp: Sp, x: number, y: number, a = 0): Pt {
-    const p: Pt = { sp, x, y, vx: 0, vy: 0, a, go: null, hx: x, side: Math.sign(x - this.mid) || 1 };
+    const p: Pt = { sp, x, y, vx: 0, vy: 0, a, go: null, hx: x, side: Math.sign(x - this.mid) || 1, leave: false };
     this.ions.push(p);
     return p;
   }
@@ -188,7 +193,6 @@ export class Micro {
   /** はじめから使った割合を d にする */
   use(d: number): void {
     this.roams = [];
-    this.empty = false;
     for (const [, sites] of this.worn()) {
       /* 表面に近い順を少し乱し、反応する物質が表面にも残るようにする */
       const o = sites
@@ -239,7 +243,7 @@ export class Micro {
     let best: Pt | null = null;
     let m = 1e9;
     for (const p of this.ions) {
-      if (p.sp !== sp || p.go) continue;
+      if (p.sp !== sp || p.go || p.leave) continue;
       if (!this.pass && Math.sign(p.x - this.mid) !== Math.sign(x - this.mid)) continue;
       const d = Math.hypot(p.x - x, (p.y - y) * 0.7);
       if (d < m) {
@@ -266,8 +270,17 @@ export class Micro {
       const face = sites.filter((q) => this.depth(q) < (s.grow ? 140 : 60));
       return Array.from({ length: s.per }, () => face[Math.floor(rnd() * face.length)] ?? sites[0]);
     }
-    const free = sites.filter((q) => !q.hold && q.s !== to);
-    return free.slice(0, s.per);
+    const fresh = sites.filter((q) => q.s !== to);
+    if (this.hand && !fresh.length) return [];
+    /* 残りが少ないときは、先に送った電子が向かっている粒と、変わったあとの粒も使い、電流に合う数の電子を送る */
+    return [...fresh.filter((q) => !q.hold), ...fresh.filter((q) => q.hold), ...sites.filter((q) => q.s === to)].slice(
+      0,
+      s.per,
+    );
+  }
+  /** 送っている途中の電子がない */
+  get idle(): boolean {
+    return !this.els.length && !this.pending;
   }
   /** 次の電子が出てくる所 */
   get next(): Site | undefined {
@@ -277,13 +290,12 @@ export class Micro {
   /** 電子 2 個を送る。start は、手で運んだときに放した位置 */
   send(start?: XY): boolean {
     if (this.same || !this.wire) return false;
-    if (this.bias + (this.pass ? 0 : this.els.length) >= (this.pass ? LIMIT : SHUT)) return false;
+    if (this.bias + (this.pass ? 0 : this.els.length + this.pending * 2) >= (this.pass ? LIMIT : SHUT)) return false;
     const from = this.turnOf(!this.charge);
     const to = this.turnOf(this.charge);
     const A = this.pick(from);
     const B = this.pick(to);
-    this.empty = A.length < from.s.per || B.length < to.s.per;
-    if (this.empty) return false;
+    if (!A.length || !B.length) return false;
     for (const s of [...A, ...B]) s.hold = true;
     const take = (n: number, sites: Site[], eat: Few, done: () => void): void => {
       if (!n) done();
@@ -316,7 +328,9 @@ export class Micro {
     };
     if (start) fly((i) => this.rest(start, B[i % B.length]));
     /* 必要なイオンが着いてから、電子を放す */
+    this.pending++;
     take(count(from.eat), A, from.eat, () => {
+      this.pending--;
       finish(from, A);
       if (!start) fly((i) => this.route(A[i % A.length], B[i % B.length], i));
     });
@@ -426,7 +440,11 @@ export class Micro {
         lean.set(sp, a.length ? mid - a.reduce((u, q) => u + q.x, 0) / a.length : 0);
       }
     for (const p of [...this.ions]) {
-      p.a = Math.min(1, p.a + dt * 3);
+      p.a = Math.min(1, p.a + dt * (p.leave ? -1.5 : 3));
+      if (p.a <= 0) {
+        this.ions.splice(this.ions.indexOf(p), 1);
+        continue;
+      }
       const o = IONS[p.sp];
       if (p.go) {
         const dx = p.go.x - p.x;
@@ -473,9 +491,19 @@ export class Micro {
       this.bias -= IONS[p.sp].q * s * dir;
       p.side = s;
     }
-    const sp = this.k.refill;
-    if (sp && this.ions.filter((p) => p.sp === sp).length < 11)
-      this.add(sp, this.spot(sp), top + 20 + rnd() * (bottom - top - 40));
+    this.balance();
+  }
+  /** 反応で増え減りしたイオンの数を、はじめの数に近づける。図の外の溶液と行き来するとみなす */
+  private balance(): void {
+    const { top, bottom } = this.box;
+    for (const sp of new Set([...this.amount.keys(), ...this.ions.map((p) => p.sp)])) {
+      const base = this.amount.get(sp) ?? 8;
+      const free = this.ions.filter((p) => p.sp === sp && !p.leave);
+      if (free.length < base * 0.75 && this.amount.has(sp) && !this.k.meet)
+        this.add(sp, this.spot(sp), top + 20 + rnd() * (bottom - top - 40));
+      const over = free.filter((p) => !p.go);
+      if (free.length > base * 1.3 + 1 && over.length) over[Math.floor(rnd() * over.length)].leave = true;
+    }
   }
   private wander(dt: number): void {
     for (const r of [...this.roams]) {

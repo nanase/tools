@@ -59,8 +59,6 @@ export interface Kind {
   wall: string;
   /** 亜鉛イオンと水酸化物イオンが溶けにくい粒になる */
   meet?: boolean;
-  /** 使われたイオンを、図の外の溶液から補う */
-  refill?: Sp;
   /** 仕切りの左右で溶液が違う */
   two?: boolean;
 }
@@ -194,7 +192,6 @@ export const KINDS: Record<CellId, Kind> = {
     ],
     water: '#12343f',
     wall: '素焼きの板',
-    refill: 'Cu',
     two: true,
     neg: ZINC,
     pos: { look: 'ball', a: CU, b: CU, per: 1, eat: [['Cu', 1]], put: [], grow: true, bg: '#3f2a20' },
@@ -206,7 +203,6 @@ export const KINDS: Record<CellId, Kind> = {
     ],
     water: '#17303a',
     wall: '',
-    refill: 'H',
     neg: ZINC,
     pos: { look: 'ball', a: CU, b: CU, per: 1, eat: [['H', 2]], put: [], gas: true, bg: '#3f2a20' },
   },
