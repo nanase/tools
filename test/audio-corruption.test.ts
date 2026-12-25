@@ -209,6 +209,12 @@ describe('ファイルの中身の図', () => {
       expect([cell(q, 0), cell(q, 127), cell(rows[i + 1], 0)], `${i} 行目`).toEqual([0, 2, 0]);
     });
   });
+  it('MP3 の行は、波形と再生の範囲をすき間なく覆う', () => {
+    const rows = rowsOf(SRC.mp3);
+    expect(rows[0].t0).toBeLessThanOrEqual(T0);
+    expect(rows.at(-1)?.t1).toBeGreaterThanOrEqual(T1);
+    for (let i = 1; i < rows.length; i++) expect(rows[i].t0).toBe(rows[i - 1].t1);
+  });
   it('押した位置の時刻が、その行のバイトに当たる', () => {
     for (const f of FMTS) {
       const s = SRC[f],

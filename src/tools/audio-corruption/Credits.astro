@@ -5,11 +5,11 @@ import Source from '@components/Source.astro';
 import Sources from '@components/Sources.astro';
 import { CREDITS } from '@lib/radio/credits';
 ---
-<p>FM ラジオのページの番組から 4 秒ずつ切り出し、モノラルにしました。</p>
+<p>FM ラジオのページの番組から 4 秒ずつ切り出し、モノラルにして大きさをそろえました。</p>
 <Sources>
   {CREDITS.map((c) => (
     <Source title={c.title}>
-      <p>{c.by}。<a href={c.url}>{c.from}</a>、<License lic={c.lic} />。{c.edit}</p>
+      <p>{c.by}。<a href={c.url}>{c.from}</a>、<License lic={c.lic} />。</p>
     </Source>
   ))}
 </Sources>

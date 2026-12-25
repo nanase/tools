@@ -2,7 +2,7 @@
 import { Deck } from '@lib/audio/deck';
 import { makeMusic } from '@lib/audio/sample-music';
 import type { Result } from './hurt';
-import { FMTS, type Fmt, FS, type Src } from './model';
+import { FMTS, type Fmt, FS, type Srcs } from './model';
 import { DUR, type SoundId } from './params';
 import { type Cap, capOf, safe } from './safe';
 
@@ -57,7 +57,7 @@ export class Player {
     this.cap = capOf(x);
   }
   /** 結果を音に入れる。なぞっている間は続けて呼ばれるので、最後の 1 回だけ入れる */
-  set(src: Readonly<Record<Fmt, Src>>, res: Readonly<Record<Fmt, Result>>): void {
+  set(src: Srcs, res: Readonly<Record<Fmt, Result>>): void {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
       this.deck.set(

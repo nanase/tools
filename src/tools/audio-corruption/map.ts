@@ -17,7 +17,8 @@ export interface Row {
   t1: number;
 }
 export function rowsOf(s: Src): Row[] {
-  if (s.fmt !== 'pcm') return s.units.filter((u) => u.t0 >= T0 - 60 && u.t0 < T1 - 60);
+  /* MP3 のフレームは範囲の端をまたぐので、少しでも重なるものを出す */
+  if (s.fmt !== 'pcm') return s.units.filter((u) => u.t1 > T0 && u.t0 < T1);
   return Array.from({ length: ROWS }, (_, i) => {
     const t0 = T0 + i * PER_BLOCK,
       t1 = t0 + PER_BLOCK;

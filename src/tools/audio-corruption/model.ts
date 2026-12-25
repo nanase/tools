@@ -22,7 +22,7 @@ export interface Src {
   bytes: Uint8Array;
   /** 音のデータの始まり */
   at: number;
-  /** PCM は値、ADPCM はブロック、MP3 はフレーム */
+  /** ADPCM はブロック、MP3 はフレーム。区切りのない PCM では空 */
   units: Unit[];
   /** 壊す前のファイルを戻した音 */
   clean: Float32Array;
@@ -36,7 +36,6 @@ export function make(fmt: Fmt, x: Float32Array): Src {
   if (fmt === 'pcm') {
     at = DATA_AT[1];
     bytes = wrap({ tag: 1, ch: 1, fs: FS, align: 2, bits: 16 }, new Uint8Array(s.buffer));
-    for (let i = 0; i < s.length; i++) units.push({ b0: at + i * 2, b1: at + i * 2 + 2, t0: i, t1: i + 1 });
   } else if (fmt === 'adpcm') {
     at = DATA_AT[17];
     bytes = wrap({ tag: 17, ch: 1, fs: FS, align: BLOCK, bits: 4 }, encodeIma(s), PER_BLOCK);
@@ -49,6 +48,13 @@ export function make(fmt: Fmt, x: Float32Array): Src {
   }
   return { fmt, bytes, at, units, clean: play(fmt, bytes) };
 }
+
+export type Srcs = Record<Fmt, Src>;
+export const makeAll = (x: Float32Array): Srcs => ({
+  pcm: make('pcm', x),
+  adpcm: make('adpcm', x),
+  mp3: make('mp3', x),
+});
 
 /** ファイルを戻して音にする。WAV はヘッダの値を信じて読む。どの速さのファイルも 44.1 kHz の標本にして返す */
 export function play(fmt: Fmt, b: Uint8Array): Float32Array {
@@ -73,10 +79,10 @@ export function play(fmt: Fmt, b: Uint8Array): Float32Array {
 }
 
 /** 音の時刻 t [標本] のデータがあるバイト。ブロックとフレームの中は、時間で割り振る */
-export function byteAt({ units, fmt }: Src, t: number): number {
-  const at = fmt === 'pcm' ? t : fmt === 'adpcm' ? t / PER_BLOCK : (t + DELAY) / FRAME,
-    u = units[Math.max(0, Math.min(units.length - 1, Math.floor(at)))];
-  if (fmt === 'pcm') return u.b0;
+export function byteAt({ units, fmt, at, clean }: Src, t: number): number {
+  if (fmt === 'pcm') return at + 2 * Math.max(0, Math.min(clean.length - 1, Math.floor(t)));
+  const k = Math.floor(fmt === 'adpcm' ? t / PER_BLOCK : (t + DELAY) / FRAME),
+    u = units[Math.max(0, Math.min(units.length - 1, k))];
   /* 区切りの先頭にある値（ADPCM のブロックの 4 バイト、MP3 の頭とサイド情報の 21 バイト）は、時間に割り振らない */
   const skip = fmt === 'adpcm' ? 4 : 21,
     f = Math.max(0, Math.min(0.999, (t - u.t0) / (u.t1 - u.t0)));

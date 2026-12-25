@@ -10,11 +10,12 @@ import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { onThemeChange } from '@lib/ui/theme';
 import { Toggle } from '@lib/ui/toggle';
+import { askWorker } from '@lib/ui/worker-ask';
 import { mountHow } from './how';
 import { type Hurt, hurtAll, judge, type Result, ratio, type Tool } from './hurt';
 import { PER_BLOCK } from './ima';
 import { drawMap, drawStrip, ROWS, type StateAt, spotAt, stateAt, T0, T1 } from './map';
-import { FMTS, type Fmt, make, type Src } from './model';
+import { FMTS, type Fmt, makeAll, type Srcs } from './model';
 import { inks } from './paint';
 import { DUR, type Example, type SoundId, VOL } from './params';
 import { decoder, mono, Player, sound } from './sound';
@@ -24,7 +25,7 @@ mountHow($('#auc-how'));
 
 const cv = $<HTMLCanvasElement>('#auc-map'),
   strips = FMTS.map((f) => [f, $<HTMLCanvasElement>(`#auc-w-${f}`), $(`#auc-m-${f}`)] as const);
-let src: Record<Fmt, Src> | null = null,
+let src: Srcs | null = null,
   res: Record<Fmt, Result> | null = null,
   state: StateAt = () => 0,
   list: Hurt[] = [],
@@ -56,43 +57,62 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ---------- 音源 ---------- */
+/** 音源を選ぶたびに進める番号。遅れて届いた前の音源を捨てる */
 let job = 0;
-function take(x: Float32Array): void {
-  player.source(x);
-  src = { pcm: make('pcm', x), adpcm: make('adpcm', x), mp3: make('mp3', x) };
-  stale = true;
-}
-function load(id: SoundId): void {
+const spawn = (): Worker => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+async function take(from: Promise<Float32Array>): Promise<void> {
   const mine = ++job;
   setText('#snd-msg', '');
-  sound(id).then(
-    (x) => {
-      if (mine === job) take(x);
-    },
-    () => {
-      if (mine === job) setText('#snd-msg', '音源を読み込めませんでした。ほかの音源を選んでください。');
-    },
-  );
+  try {
+    const x = await from;
+    if (mine !== job) return;
+    /* Worker を使えない環境では、ここで計算する */
+    const made = await askWorker<Float32Array, Srcs>(spawn, x).catch(() => makeAll(x));
+    if (mine !== job) return;
+    player.source(x);
+    src = made;
+    stale = true;
+  } catch {
+    if (mine === job) setText('#snd-msg', '音源を読み込めませんでした。ほかの音源を選んでください。');
+  }
+}
+const fileMsg = $('#fmsg'),
+  NO_FILE = fileMsg.textContent ?? '';
+function load(id: SoundId): void {
+  setText(fileMsg, NO_FILE);
+  fileMsg.classList.remove('er');
+  void take(sound(id));
 }
 const song = choice<SoundId | ''>('song', (v) => {
   if (v) load(v);
 });
 if (song.value) load(song.value);
+/** 復号したファイルの音 */
+let opened: Float32Array | null = null;
 bindAudioFile({
   input: $<HTMLInputElement>('#fin'),
   button: $('#fbtn'),
   drop: $('.auc-src'),
-  msg: $('#fmsg'),
+  msg: fileMsg,
   max: DUR,
   context: decoder,
   take: (b) => {
-    const x = mono(b);
-    job++;
-    setText('#snd-msg', '');
-    song.set('');
-    take(x);
+    opened = mono(b);
   },
-  onLoad: () => undefined,
+  /* ファイルを復号している間にほかの音源が選ばれたら、そちらを残す */
+  holdSwitch: () => {
+    const mine = job;
+    return () => {
+      if (mine === job) return false;
+      setText(fileMsg, NO_FILE);
+      return true;
+    };
+  },
+  onLoad: () => {
+    if (!opened) return;
+    song.set('');
+    void take(Promise.resolve(opened));
+  },
 });
 
 /* ---------- 形式と、聴く音 ---------- */
@@ -107,6 +127,10 @@ const which = new Choice<'hurt' | 'clean'>($('#auc-org'), () => show()),
 reserveHeight($('#auc-row'), Object.values(NOTE));
 function show(): void {
   player.select(which.value === 'clean' ? 'clean' : fmt.value);
+  dress();
+}
+/** 選んだ形式に、説明と図を合わせる。鳴らし直しはしない */
+function dress(): void {
   setText('#auc-row', NOTE[fmt.value]);
   for (const [f, , btn] of strips) btn.setAttribute('aria-pressed', String(f === fmt.value));
   if (res) state = stateAt(res[fmt.value]);
@@ -172,7 +196,8 @@ function stroke(e: PointerEvent): void {
   put([...list, { k: tool, t: p.t }]);
 }
 cv.addEventListener('pointerdown', (e) => {
-  if (e.button) return;
+  /* なぞっている間に触れた 2 本目の指は数えない */
+  if (e.button || finger >= 0) return;
   finger = e.pointerId;
   last = -1;
   cv.setPointerCapture(finger);
@@ -185,20 +210,20 @@ cv.addEventListener('pointermove', (e) => {
   for (const p of all.length ? all : [e]) stroke(p);
 });
 for (const k of ['pointerup', 'pointercancel'] as const)
-  cv.addEventListener(k, () => {
-    finger = -1;
+  cv.addEventListener(k, (e) => {
+    if (e.pointerId === finger) finger = -1;
   });
 
 /* ---------- 計算と描画 ---------- */
 const percent = (v: number): string =>
   v === 0 ? '0' : v < 0.1 ? '<0.1' : v < 9.95 ? v.toFixed(1) : String(Math.round(v));
-function calc(s: Record<Fmt, Src>): void {
+function calc(s: Srcs): void {
   const run = (f: Fmt): Result => judge(s[f], hurtAll(s[f], list));
   res = { pcm: run('pcm'), adpcm: run('adpcm'), mp3: run('mp3') };
   for (const f of FMTS) setText(`#auc-p-${f}`, percent(ratio(res[f].spans, T0, T1) * 100));
-  setText('#auc-hn', `${list.length} か所`);
+  setText('#auc-hn', `${list.length} か所${list.length >= MOST ? '（上限）' : ''}`);
   player.set(s, res);
-  show();
+  dress();
 }
 frameLoop(
   (dt) => {
