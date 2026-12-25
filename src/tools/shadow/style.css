@@ -32,7 +32,7 @@
 .shd-fly{position:absolute;left:50%;bottom:12px;z-index:3;display:flex;align-items:flex-start;gap:8px;width:max-content;transform:translateX(-50%)}
 /* 視点の切り替えの下に、いまの位置を点で示す */
 .shd-trk{position:relative;height:3px;margin:5px 25% 0;border-radius:2px;background:#ffffff80;box-shadow:0 0 0 1px #0006}
-.shd-trk i{position:absolute;top:-4px;left:calc(var(--t,0)*100%);width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--ch1);border:2px solid #fff;box-shadow:0 0 3px #000a}
+.shd-trk::after{content:"";position:absolute;top:-4px;left:calc(var(--t,0)*100%);width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--ch1);border:2px solid #fff;box-shadow:0 0 3px #000a}
 .shd-bl,.shd-ops{position:absolute;bottom:12px;z-index:3;display:flex;gap:6px}
 .shd-bl{left:12px}
 .shd-ops{right:12px}
