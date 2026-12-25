@@ -1,6 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { caption, figOf, findRay } from '../src/tools/halo/figure';
-import { CHA_MIN, CZA_MAX, chaAlt, czaAlt, PAR_MAX, parAz, parDist, R22 } from '../src/tools/halo/labels';
+import { caption, FIG, type FigRay, figOf, findRay } from '../src/tools/halo/figure';
+import {
+  around,
+  CHA_MIN,
+  CZA_MAX,
+  chaAlt,
+  czaAlt,
+  fitX,
+  labelsFor,
+  PAR_MAX,
+  parAz,
+  parDist,
+  R22,
+  type V3,
+} from '../src/tools/halo/labels';
 import { apparent, groundT, MAX_POP, moonRatio, PRESETS, phaseAngle, SYNODIC } from '../src/tools/halo/scene';
 import { mapIndex, newMap, pixelSr, simulate, WL_RGB } from '../src/tools/halo/sky';
 import {
@@ -296,5 +309,96 @@ describe('プリセットと光路の図', () => {
     if (par) expect(caption(figOf('par'), par, false).wedge).toBe('60.0°');
     if (cza) expect(caption(figOf('cza'), cza, false).wedge).toBe('90.0°');
     expect(figOf('cza').none?.(40)).toBeTruthy();
+  });
+});
+
+describe('空の名前を押したときの光路の図', () => {
+  const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const angle = (a: V3, b: V3) => Math.acos(Math.max(-1, Math.min(1, dot(a, b)))) / D;
+  const sky = (R: FigRay): V3 => [-R.outDir[0], -R.outDir[1], -R.outDir[2]];
+  const ray = (k: string, e: number) => findRay(figOf(k), e, 400000, 7) as FigRay;
+
+  it.each([0, 0.5, 1, 10, 15, 23, 30, 45, 54, 60, 75, 90])('光源の高度 %f°: 出ている名前のすべてに光線がある', (e) => {
+    const keys = new Set<string>();
+    for (const p of PRESETS) {
+      /* 位置を探して決める名前は、画面と同じ方法で探す */
+      const extra: Record<string, V3> = {};
+      for (const k of ['parry', 'lowitz']) {
+        const R =
+          p.pops.some((q) => q.orient === k) && !figOf(k).none?.(e) ? findRay(figOf(k), e, 150000, 11, 0) : null;
+        if (R) extra[k] = sky(R);
+      }
+      for (const l of labelsFor(e, p.pops, false, extra)) if (l.d[2] > 0) keys.add(l.k);
+    }
+    for (const k of keys) {
+      expect(
+        FIG.some((f) => f.k === k),
+        k,
+      ).toBe(true);
+      expect(figOf(k).none?.(e) ?? null, k).toBeNull();
+      expect(ray(k, e), k).not.toBeNull();
+    }
+  });
+
+  it.each([2, 10, 15, 23, 40])(
+    'ローウィッツアーク（光源の高度 %i°）: 稜 4-5 を通る水平な対角線のまわりに傾いた板の、60° をなす側面 2 枚を通る',
+    (e) => {
+      const R = ray('lowitz', e),
+        axis = R.axis as V3,
+        n = (id: number) => (R.faces.find((f) => f.id === id) as FigRay['faces'][0]).n;
+      expect(R.path).toHaveLength(2);
+      expect(family(R.path)).toBe(1);
+      expect(caption(figOf('lowitz'), R, false).wedge).toBe('60.0°');
+      /* 軸は底面に平行で、側面 4 と 5 から同じ角にある */
+      expect(dot(axis, n(1))).toBeCloseTo(0, 9);
+      expect(dot(axis, n(4))).toBeCloseTo(Math.sin(60 * D), 9);
+      expect(dot(axis, n(5))).toBeCloseTo(Math.sin(60 * D), 9);
+      expect(Math.abs(Math.asin(axis[2]) / D)).toBeLessThan(2);
+      /* 説明の角は底面の傾き。水平な板なら幻日になる */
+      const tilt = Math.acos(Math.abs(n(1)[2])) / D;
+      expect(tilt).toBeGreaterThan(5);
+      expect(caption(figOf('lowitz'), R, false).text).toContain(`長い対角線のまわりに ${tilt.toFixed(1)}° 傾いた板`);
+      /* 名前を置く向きの近くへ出る */
+      const L = findRay(figOf('lowitz'), e, 150000, 11, 0) as FigRay;
+      expect(angle(sky(R), sky(L))).toBeLessThan(6);
+    },
+  );
+
+  it('軸を持つのはローウィッツアークだけ', () => {
+    for (const f of FIG) if (f.k !== 'lowitz' && !f.none?.(23)) expect(ray(f.k, 23).axis, f.k).toBeUndefined();
+  });
+
+  it('120° 幻日: 上の底面から入り、隣り合う側面 2 枚で反射し、下の底面から出る', () => {
+    for (const e of [5, 23, 45]) {
+      const { path } = ray('p120', e);
+      expect([path.length, path[0], path[3]]).toEqual([4, 1, 2]);
+      expect([1, 5]).toContain(Math.abs(path[1] - path[2]));
+    }
+  });
+
+  it('下端接弧は内暈の真下、外接ハロは天頂を越えても内暈の真上へ出る', () => {
+    expect(angle(sky(ray('lta', 27)), around(27, R22, 180))).toBeLessThan(5);
+    expect(figOf('lta').none?.(15)).toContain('地平線の下');
+    expect(figOf('lta').none?.(40)).toContain('外接ハロ');
+    expect(angle(sky(ray('uta', 80)), around(80, R22, 0))).toBeLessThan(3);
+  });
+
+  it('35° の暈は 80.2° のくさび', () => {
+    for (const e of [10, 30]) expect(caption(figOf('p35'), ray('p35', e), false).wedge).toBe('80.2°');
+  });
+});
+
+describe('空の名前の左右の位置', () => {
+  it.each([
+    ['s', 0],
+    ['m', 30],
+    ['e', 60],
+  ] as const)('そろえ方 %s: 画面の端では内側へ寄せ、中ほどでは動かさない', (a, left) => {
+    for (const x of [6, 200, 394]) {
+      const l = fitX(x, 60, 400, a) - left;
+      expect(l).toBeGreaterThanOrEqual(4);
+      expect(l + 60).toBeLessThanOrEqual(396);
+    }
+    expect(fitX(200, 60, 400, a)).toBe(200);
   });
 });

@@ -1,8 +1,11 @@
-/** VVVF のページの図（canvas）: 基本波 1 周期の波形・モード図・流れるスペクトログラム。色はサイトの変数から読む */
+/** VVVF のページの図（canvas）: 基本波 1 周期の波形・モード図・走行の記録。色はサイトの変数から読む */
 import { COL, surface } from '@lib/gfx/wave-canvas';
 import { lutOfStops } from '@lib/plot/colormap';
+import { cssVars } from '@lib/ui/theme';
 import { type Car, f1Of, hzPerKmh, type ModeNow, modeOf, pick, type Run, V_MAX } from './cars';
+import type { DriveNow } from './drive';
 import { tri } from './inverter';
+import { AIR, ASYNC, COAST, type Pt, REC_CAP, REC_DT, REC_SPAN, STOP, Track } from './record';
 
 type Ctx = CanvasRenderingContext2D;
 const TAU = 2 * Math.PI;
@@ -20,24 +23,22 @@ function tag(g: Ctx, s: string, x: number, y: number, col: string, al: CanvasTex
   g.fillText(s, x, y);
 }
 
-const hz = (f: number): string => (f >= 100 ? f.toFixed(0) : f.toFixed(1));
-
-/** 図の下の文 */
-export function ratioText(M: ModeNow, r: Run): string {
-  if (!M.on) {
-    if (r.v > 0.1) return r.brake ? '空気ブレーキ: スイッチ停止' : '惰行: スイッチ停止';
-    return '停止中: 「自動」か「加速」で発車';
-  }
-  if (M.one) return `1 パルス: 基本波 ${hz(M.f1)} Hz の 1 周期に 1 回のオン・オフ`;
-  if (M.sync) return `同期: キャリア ${hz(M.fc)} Hz ÷ 基本波 ${hz(M.f1)} Hz = ちょうど ${M.n} 倍`;
-  const q = M.fc / Math.max(M.f1, 0.01);
-  return `非同期: キャリア ${hz(M.fc)} Hz ÷ 基本波 ${hz(M.f1)} Hz = ${q >= 1000 ? q.toFixed(0) : q.toFixed(2)} 倍`;
-}
-
-/** 右の枠のモードの名前 */
+/** 運転のパネルのモードの名前 */
 export function modeName(M: ModeNow, r: Run): string {
   if (!M.on) return r.v > 0.1 ? (r.brake ? '空気ブレーキ' : '惰行') : '停止';
-  return M.one ? '1 パルス' : M.sync ? `同期 ${M.n} 倍` : '非同期';
+  return M.one ? '1 パルス' : M.sync ? '同期' : '非同期';
+}
+/** モードの名前の下の補足 */
+export function modeNote(M: ModeNow, r: Run): string {
+  if (!M.on) return r.v > 0.1 ? 'スイッチ停止' : '「自動」か「加速」で発車';
+  return M.one ? '1 周期に 1 回のオン・オフ' : M.sync ? '基本波の整数倍' : '基本波と無関係';
+}
+/** キャリア ÷ 基本波 */
+export function timesText(M: ModeNow): string {
+  if (!M.on) return '—';
+  if (M.sync) return `${M.n} 倍`;
+  const q = M.fc / Math.max(M.f1, 0.01);
+  return `${q >= 100 ? q.toFixed(0) : q.toFixed(2)} 倍`;
 }
 
 /**
@@ -255,67 +256,232 @@ const SG: readonly (readonly [number, number, number])[] = [
 ];
 const LUT = lutOfStops(SG);
 
-/** 右から流れるスペクトログラム。0〜4 kHz */
-export class LiveSpec {
+/** 走行の記録の、音の高さの段の数と上限 [Hz] */
+const FH = 200,
+  F_MAX = 4000;
+
+const recName = (m: number): string => {
+  if (m > 1) return `${m} 倍`;
+  return { 1: '1 パルス', [STOP]: '停止', [ASYNC]: '非同期', [COAST]: '惰行', [AIR]: '空気ブレーキ' }[m] ?? '';
+};
+
+/** 走行の記録: 横軸は発車からの時間。スペクトログラムに速度・キャリアの線とモードの区間を重ね、自動運転の予定を点線で足す */
+export class RecordView {
+  private readonly track = new Track();
+  /** 音の列。x は track.pts の添字 */
   private readonly hist = document.createElement('canvas');
   private readonly hc: Ctx;
   private readonly col: ImageData;
   private data: Float32Array<ArrayBuffer> | null = null;
-  private acc = 0;
-  private used = false;
+  /** hist に写した記録の番号・捨てた列の数・描いた列の数 */
+  private runs = -1;
+  private lost = 0;
+  private drawn = 0;
+  /** 前に届いた状態の時刻 [s] */
+  private last = 0;
+  private readonly ink: Record<'ink' | 'ink2' | 'ch1' | 'ch2' | 'accent' | 'bg', string>;
+
   constructor(private readonly cv: HTMLCanvasElement) {
-    this.hist.width = 800;
-    this.hist.height = 200;
+    this.hist.width = REC_CAP;
+    this.hist.height = FH;
     this.hc = this.hist.getContext('2d') as Ctx;
-    this.hc.fillStyle = '#000';
-    this.hc.fillRect(0, 0, 800, 200);
-    this.col = this.hc.createImageData(2, 200);
+    this.col = this.hc.createImageData(1, FH);
+    const v = cssVars(cv);
+    this.ink = {
+      ink: v('--vf-ink'),
+      ink2: v('--vf-ink-2'),
+      ch1: v('--vf-ch1'),
+      ch2: v('--vf-ch2'),
+      accent: v('--vf-accent'),
+      bg: v('--vf-black'),
+    };
   }
-  /** an があれば dt [s] 分だけ右から足し、描く */
-  draw(an: AnalyserNode | null, run: boolean, dt: number): void {
-    if (an && run) {
-      this.acc += dt;
-      this.used = true;
-      while (this.acc > 0.03) {
-        this.acc -= 0.03;
-        this.data ??= new Float32Array(an.frequencyBinCount);
-        an.getFloatFrequencyData(this.data);
-        const df = an.context.sampleRate / an.fftSize,
-          d = this.col.data;
-        for (let y = 0; y < 200; y++) {
-          const f = ((200 - y) / 200) * 4000,
-            v = this.data[Math.round(f / df)],
-            q = Math.round(Math.max(0, Math.min(1, (v + 100) / 70)) * 255) * 3;
-          for (let x = 0; x < 2; x++) {
-            const o = (y * 2 + x) * 4;
-            d[o] = LUT[q];
-            d[o + 1] = LUT[q + 1];
-            d[o + 2] = LUT[q + 2];
-            d[o + 3] = 255;
-          }
-        }
-        this.hc.drawImage(this.hist, -2, 0);
-        this.hc.putImageData(this.col, 798, 0);
-      }
+
+  /** 緊急停止を押したとき・音を止めたときに呼ぶ */
+  halt(): void {
+    this.track.halt();
+  }
+  /** 運転の状態が届くたびに記録する。描画と分けるので、タブを裏に回していた間の走りも残る。t は音の時計 [s] */
+  add(s: DriveNow, car: Car, t: number): void {
+    this.track.step(s, car, t - this.last);
+    this.last = t;
+  }
+  /** 描く。変わっていなければ描かない（force は大きさが変わったとき） */
+  draw(an: AnalyserNode | null, s: DriveNow, car: Car, force = false): void {
+    const t = this.track;
+    /* 停止中は状態が届かないので、車種の変更をここで伝える */
+    if (!t.moving && s.kind === 'stop') t.step(s, car, 0);
+    this.syncHist();
+    const k = t.lost + t.pts.length - this.drawn;
+    this.drawn += k;
+    if (an && k) this.column(an, k);
+    if (!t.changed && !force) return;
+    t.changed = false;
+    this.paint();
+  }
+  /** 記録が消えたか左へ送られた分を、音の列にも写す */
+  private syncHist(): void {
+    const t = this.track,
+      k = t.runs === this.runs ? t.lost - this.lost : REC_CAP;
+    if (t.runs !== this.runs) this.drawn = 0;
+    this.runs = t.runs;
+    this.lost = t.lost;
+    if (k <= 0) return;
+    if (k < REC_CAP) this.hc.drawImage(this.hist, -k, 0);
+    this.hc.fillStyle = this.ink.bg;
+    this.hc.fillRect(Math.max(0, REC_CAP - k), 0, k, FH);
+  }
+  /** 今の音のスペクトルを右端の k 列に描く。長く止まっていた間の音は分からないので、最後の 1 列だけにする */
+  private column(an: AnalyserNode, k: number): void {
+    this.data ??= new Float32Array(an.frequencyBinCount);
+    an.getFloatFrequencyData(this.data);
+    const df = an.context.sampleRate / an.fftSize,
+      d = this.col.data,
+      n = this.track.pts.length;
+    for (let y = 0; y < FH; y++) {
+      const v = this.data[Math.round((((FH - y) / FH) * F_MAX) / df)],
+        q = Math.round(Math.max(0, Math.min(1, (v + 100) / 70)) * 255) * 3,
+        o = y * 4;
+      d[o] = LUT[q];
+      d[o + 1] = LUT[q + 1];
+      d[o + 2] = LUT[q + 2];
+      d[o + 3] = 255;
     }
+    for (let i = k > 8 ? 1 : k; i > 0; i--) this.hc.putImageData(this.col, n - i, 0);
+  }
+
+  private paint(): void {
     const s = surface(this.cv);
     if (!s) return;
-    const { g, w, h } = s;
+    const { g, w, h } = s,
+      C = this.ink,
+      { pts, plan, lost } = this.track,
+      T = 24,
+      B = 20,
+      H = h - T - B,
+      n = pts.length,
+      span = Math.max(REC_SPAN, n, plan.length + 40),
+      X = (i: number) => (i / span) * w,
+      Y = (v: number) => T + H - (v / V_MAX) * (H - 4),
+      YF = (f: number) => T + H * (1 - f / F_MAX),
+      colOf = (m: number) => (m === ASYNC ? C.ch2 : m > 0 ? C.ch1 : C.ink2);
+    g.fillStyle = C.bg;
+    g.fillRect(0, 0, w, h);
     g.imageSmoothingEnabled = true;
-    g.drawImage(this.hist, 0, 0, w, h);
-    g.fillStyle = 'rgba(255,255,255,.75)';
+    if (n) g.drawImage(this.hist, 0, 0, n, FH, 0, T, X(n), H);
+    g.font = `500 11px ${COL.mono}`;
     g.textBaseline = 'alphabetic';
-    if (!this.used) {
-      g.textAlign = 'center';
-      g.font = `13px ${COL.sans}`;
-      g.fillText('発車で右から流れる音の高さ', w / 2, h / 2);
+    g.lineJoin = 'round';
+    const text = (t: string, x: number, y: number, c: string, al: CanvasTextAlign = 'left'): void => {
+      g.textAlign = al;
+      g.lineWidth = 3;
+      g.strokeStyle = C.bg;
+      g.strokeText(t, x, y);
+      g.fillStyle = c;
+      g.fillText(t, x, y);
+    };
+    /* モードの区間。図の上端に色の線と名前、境に縦の点線 */
+    const modes = (P: readonly Pt[], from: number, alpha: number): void => {
+      g.globalAlpha = alpha;
+      for (let a = 0, b = 0; a < P.length; a = b) {
+        const m = P[a].m;
+        while (b < P.length && P[b].m === m) b++;
+        const x0 = X(from + a),
+          x1 = X(from + b),
+          full = recName(m),
+          /* 狭い区間は数字だけにする */
+          t = g.measureText(full).width + 6 < x1 - x0 ? full : m > 0 ? String(m) : '';
+        g.fillStyle = colOf(m);
+        g.fillRect(x0, T - 5, Math.max(1, x1 - x0 - 1), 3);
+        if (t && g.measureText(t).width < x1 - x0 - 1) text(t, (x0 + x1) / 2, T - 9, colOf(m), 'center');
+        if (a && x1 - x0 > 3) {
+          g.strokeStyle = 'rgba(255,255,255,.4)';
+          g.lineWidth = 1;
+          g.setLineDash([2, 3]);
+          g.beginPath();
+          g.moveTo(x0, T);
+          g.lineTo(x0, T + H);
+          g.stroke();
+          g.setLineDash([]);
+        }
+      }
+      g.globalAlpha = 1;
+    };
+    const speed = (P: readonly Pt[], from: number, planned: boolean): void => {
+      if (P.length < 2) return;
+      g.beginPath();
+      P.forEach((p, i) => {
+        g.lineTo(X(from + i), Y(p.v));
+      });
+      if (planned) {
+        g.setLineDash([5, 4]);
+        g.globalAlpha = 0.65;
+      } else {
+        g.strokeStyle = 'rgba(0,0,0,.7)';
+        g.lineWidth = 5;
+        g.stroke();
+      }
+      g.strokeStyle = C.ink;
+      g.lineWidth = 2;
+      g.stroke();
+      g.setLineDash([]);
+      g.globalAlpha = 1;
+    };
+    /* キャリアの線は、モードか車種が変わる所で切る */
+    const carrier = (P: readonly Pt[], from: number, alpha: number): void => {
+      g.globalAlpha = alpha;
+      g.lineWidth = 1.5;
+      for (let a = 0, b = 0; a < P.length; a = b) {
+        const { m, car } = P[a];
+        while (b < P.length && P[b].m === m && P[b].car === car) b++;
+        if (b - a < 2 || (m <= 0 && m !== ASYNC)) continue;
+        g.strokeStyle = colOf(m);
+        g.beginPath();
+        for (let i = a; i < b; i++) g.lineTo(X(from + i), YF(P[i].fc));
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+    };
+    modes(pts, 0, 1);
+    carrier(pts, 0, 1);
+    const next = plan.slice(n).filter((p) => !!p);
+    modes(next, n, 0.55);
+    carrier(next, n, 0.7);
+    speed(next, n, true);
+    speed(pts, 0, false);
+    if (n && this.track.moving) {
+      g.fillStyle = C.accent;
+      g.beginPath();
+      g.arc(X(n - 1), Y(pts[n - 1].v), 5, 0, TAU);
+      g.fill();
     }
-    g.textAlign = 'left';
-    g.font = `11px ${COL.mono}`;
+    /* 車種の名前。走行中に替えた所には縦線を引く */
+    for (let a = 0, b = 0; a < n; a = b) {
+      const { car } = pts[a];
+      while (b < n && pts[b].car === car) b++;
+      if (a) {
+        g.fillStyle = C.ink;
+        g.fillRect(X(a), T, 1.5, H);
+      }
+      if (b === n || g.measureText(car.name).width + 8 < X(b) - X(a)) text(car.name, X(a) + 5, T + 13, C.ink);
+    }
+    if (this.track.cut) text('緊急停止', Math.max(X(n) - 5, 56), T + H - 8, C.accent, 'right');
     for (const f of [1, 2, 3]) {
-      const y = h * (1 - f / 4);
-      g.fillRect(0, y, 6, 1);
-      g.fillText(`${f} kHz`, 9, y + 4);
+      g.fillStyle = 'rgba(255,255,255,.75)';
+      g.fillRect(0, YF(f * 1000), 6, 1);
+      text(`${f} kHz`, 9, YF(f * 1000) + 4, C.ink);
+    }
+    for (const v of [40, 80]) {
+      g.fillStyle = 'rgba(255,255,255,.75)';
+      g.fillRect(w - 6, Y(v), 6, 1);
+      text(`${v} km/h`, w - 9, Y(v) + 4, C.ink, 'right');
+    }
+    const t0 = lost * REC_DT,
+      step = span > 2000 ? 20 : 10;
+    for (let t = Math.ceil(t0 / step) * step; t < t0 + span * REC_DT; t += step) {
+      const x = X(t / REC_DT - lost);
+      if (t && (x < 18 || x > w - 18)) continue;
+      text(t ? `${t} 秒` : '発車', Math.max(4, x), h - 6, C.ink2, t ? 'center' : 'left');
     }
   }
 }

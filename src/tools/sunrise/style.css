@@ -7,40 +7,85 @@
 #o-date{font-size:22px;line-height:1.2}
 @media (--max-640){#o-date{font-size:19px}}
 
-/* 地点の数値: 値の長さで折り返しが変わらないよう、固定の列に並べる */
-.sr-facts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 12px;margin:0 0 12px}
-.sr-facts b{white-space:nowrap}
-@media (--max-640){.sr-facts{grid-template-columns:repeat(3,minmax(0,1fr))}.sr-facts b{white-space:normal}}
+/* 並び: 左に図、右に時刻と地点。狭い画面では上から順に積む */
+.sun-side{display:grid;gap:18px;align-content:start;min-width:0}
+@media (--pc){
+  .sun-grid{grid-template-columns:minmax(0,1fr) 308px;grid-template-areas:"main side" "thy thy"}
+  .sun-main{grid-area:main}
+  .sun-side{grid-area:side}
+}
 
-/* 地図・空・1 年の図: 色はテーマに依らない */
-.sr-map{position:relative;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#1e2638}
-.sr-sky{border-radius:var(--r);overflow:hidden;background:#1e2638}
-.sr-sky canvas{display:block;width:100%}
-.sr-map canvas{display:block;width:100%;cursor:crosshair;touch-action:pan-y}
-.sr-map canvas.drag{cursor:grabbing}
+/* 図: 大きな 1 つを上に、小さな 2 つを凡例の下に並べる。色はテーマに依らない */
+.sun-view{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.sun-v{position:relative;order:3;flex:1 1 0;min-width:0;height:150px;border:1px solid var(--line-2);border-radius:var(--r);overflow:hidden;background:#1e2638}
+.sun-v canvas{display:block;width:100%;height:100%}
+.sun-v .sr-map{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%)}
+.sun-v .pn-vctl{display:none}
+.sun-v.sun-on{order:1;flex:0 0 100%;height:400px}
+.sun-v.sun-on[data-k="map"]{height:auto}
+/* 小さな地図は、極に近い地点も切れないよう横を縦の 2 倍にし、残りの幅をもう 1 つの図に使う */
+.sun-v[data-k="map"]:not(.sun-on){flex:0 0 min(298px,calc(50% - 5px))}
+.sun-v.sun-on[data-k="year"]{border:0;background:none}
+.sun-on .sr-map{position:relative;top:auto;transform:none}
+.sun-on .pn-vctl{display:flex}
+.sr-map #mc{height:auto;aspect-ratio:2;cursor:crosshair;touch-action:pan-y}
+.sr-map #mc.drag{cursor:grabbing}
+.sr-map .pn-vz{height:28px;border-radius:4px;background:var(--vf-shade);line-height:28px}
+.sr-year{color:var(--ink-2);cursor:pointer;touch-action:pan-y}
+.sun-cap{position:absolute;left:8px;top:6px;margin:0;padding:3px 8px;border-radius:4px;background:var(--vf-veil-2);color:var(--vf-tag-ink);font:600 12.5px/1.4 var(--sans);pointer-events:none}
+.sun-on .sun-cap{display:none}
+.sun-pick{position:absolute;inset:0;width:100%;border:0;background:none;cursor:pointer}
+.sun-pick[hidden]{display:none}
+.sun-pick svg{position:absolute;left:8px;bottom:8px;width:26px;height:26px;padding:6px;border-radius:4px;background:var(--vf-veil-2);fill:none;stroke:var(--vf-tag-ink);stroke-width:1.6}
+.sun-pick:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.sun-pick:focus-visible{outline:2px solid var(--focus);outline-offset:-3px;border-radius:var(--r)}
+@media (--max-640){
+  .sun-v{height:86px}
+  .sun-v[data-k="map"]:not(.sun-on){flex-basis:min(170px,calc(50% - 5px))}
+  .sun-v.sun-on{height:230px}
+  .sun-cap{left:4px;top:4px;padding:2px 6px;font-size:12px}
+}
 
 /* 凡例 */
-.sr-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:13px;color:var(--ink-2)}
+.sun-foot{order:2;flex:0 0 100%;display:flex;flex-wrap:wrap;gap:4px 14px;min-height:22px}
+.sun-foot [hidden]{display:none}
+.sr-key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--ink-2)}
 .sr-key span{display:inline-flex;align-items:center;gap:5px}
 .sr-key i{display:inline-block;width:14px;height:10px;border-radius:2px;border:1px solid rgb(0 0 0 / .15)}
 .sr-key i.sr-ksun{width:10px;height:10px;border-radius:50%;background:#ffd23a;border-color:#3a2a00}
 .sr-key i.sr-kpin{width:10px;height:10px;border-radius:50%;background:#bf4308;border:2px solid #fff;box-shadow:0 0 0 1px var(--line-2)}
 .sr-key i.sr-kpath{height:4px;border:0;border-radius:2px;background:#ffd23a}
 .sr-key i.sr-kref{height:0;border:0;border-top:2px dotted var(--ink-2);border-radius:0}
-.sr-year{display:block;width:100%;color:var(--ink-2);cursor:pointer;touch-action:pan-y}
-.sr-read{margin:4px 0 0;min-height:1.5em;font:500 13px/1.5 var(--mono);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.sr-read{flex:1 0 100%;margin:0;min-height:1.5em;font:500 13px/1.5 var(--mono);color:var(--ink-2);font-variant-numeric:tabular-nums}
 
-/* 時刻の操作: 変速機のページの操作盤と同じく右下に浮かべる */
-.sr-flb{padding:0 7px}
-.sr-flb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.3}
-.sr-flb svg .sr-fi{fill:currentColor;stroke:none}
-.sr-fl{position:fixed;right:16px;bottom:16px;z-index:18;width:min(340px,calc(100vw - 32px));padding:6px 8px 10px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);box-shadow:0 10px 28px rgb(0 0 0 / .3)}
-.sr-fl[hidden]{display:none}
-.sr-fl-h{display:flex;align-items:center;gap:6px;padding:0 0 2px}
+/* 時刻 */
+.sun-side .pn-clock{margin:12px 0 10px}
+.sun-ops{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px}
+.sun-ops .tg,.sun-ops .seg button{white-space:nowrap}
+.sun-ops .seg{flex:1 0 100%}
+.sun-ops .seg button{flex:1;padding:0 4px}
+.sun-st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sun-st .tg{justify-content:center;min-height:34px;padding:0 4px;font-size:12.5px;white-space:nowrap;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+/* 細い列では、設定の今の値を見出しの下の行に出す */
+@media (--pc){
+  .sun-side .more-h{flex-wrap:wrap;row-gap:6px;padding-block:8px}
+  .sun-side .more-s{flex:0 1 auto;margin-left:0}
+}
+
+/* 地点の数値。地点を選ぶ小窓は、狭い画面でパネルの幅に収める */
+.sr-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:12px 0 0}
+.sr-facts b{white-space:nowrap}
+.sun-loc>.ph>.pha{z-index:15}
+.sun-loc .pn-locw{margin-right:0}
+@media (--max-640){
+  .sr-facts{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sr-facts b{white-space:normal}
+  .sun-loc .pn-locw{position:static}
+  .sun-loc .pn-locpop{left:8px;right:8px;top:46px;width:auto}
+}
+
+/* 右下に浮かべる時刻の操作は、時刻のパネルが図の下に離れる狭い画面だけ */
+@media (--pc){#sr-fl,#sr-fl-b{display:none}}
+#sr-fl .sun-st{margin-top:8px}
 .sr-fl-clk{display:grid;margin-left:4px;font:500 11px/1.3 var(--mono);color:var(--ink-2);font-variant-numeric:tabular-nums}
 .sr-fl-clk b{font-size:15px;color:var(--ink)}
-.sr-fl-x{display:grid;place-items:center;width:28px;height:28px;margin-left:auto;padding:0;border:0;border-radius:4px;background:none;color:var(--ink-3);cursor:pointer}
-.sr-fl-x:hover{color:var(--ink);background:var(--inset)}
-.sr-fl-x svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
-.sr-fl-st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
-.sr-fl-st .tg{justify-content:center;min-height:34px;padding:0 4px;font-size:12.5px;touch-action:manipulation;user-select:none;-webkit-user-select:none}

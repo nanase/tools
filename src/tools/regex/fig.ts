@@ -91,9 +91,12 @@ const rr = (g: G, x: number, y: number, w: number, h: number, r = 4): void => {
   g.beginPath();
   g.roundRect(x, y, w, h, r);
 };
-/** 改行と空白は記号で見せる */
-const shown = (ch: string): string => (ch === '\n' ? '↵' : ch === ' ' ? '␣' : ch);
-const labOf = (re: Regex, n: RNode): string => re.src.slice(n.s, n.e);
+/** 見えない文字の代わりに出す記号。ここにない見えない文字は、まとめて ◌ にする */
+const MARK: Record<string, string> = { ' ': '␣', '\n': '↵', '\t': '⇥', '\u3000': '□' };
+/** 1 文字を図や表に出す形にする。空白・改行・制御文字のような見えない文字は記号に替える */
+export const shown = (ch: string): string => MARK[ch] ?? (/^[\p{Z}\p{Cc}\p{Cf}]$/u.test(ch) ? '◌' : ch);
+/** 節にあたるパターンの文字。\n のような書き方はそのまま出し、じかに書いた空白だけを記号に替える */
+const labOf = (re: Regex, n: RNode): string => Array.from(re.src.slice(n.s, n.e), shown).join('');
 
 /* ---------- コマから読む値 ---------- */
 const frameAt = (run: Run, i: number): Frame => run.fr[Math.max(0, Math.min(i, run.fr.length - 1))];
@@ -273,7 +276,7 @@ function drawStrip(g: G, d: FigData, f: Frame, y: number, h: number, cols: Cols,
       fg = C.ink2;
     }
     const ch = text[p],
-      blank = ch === ' ' || ch === '\n';
+      blank = shown(ch) !== ch;
     txt(
       g,
       shown(ch),
@@ -845,7 +848,7 @@ function drawLine(g: G, W: number, H: number, d: FigData): void {
   const covered = new Array<boolean>(src.length).fill(false);
   for (const n of re.atoms) for (let k = n.s; k < n.e; k++) covered[k] = true;
   for (let k = 0; k < src.length; k++)
-    if (!covered[k]) txt(g, src[k], px(k) + pcw / 2, py + ph / 2, C.ink3, mini ? 14 : 17, 700, 'center', C.mono);
+    if (!covered[k]) txt(g, shown(src[k]), px(k) + pcw / 2, py + ph / 2, C.ink3, mini ? 14 : 17, 700, 'center', C.mono);
   for (const n of re.atoms) {
     const h = hot.get(n.id),
       x = px(n.s) + 1,
@@ -859,7 +862,7 @@ function drawLine(g: G, W: number, H: number, d: FigData): void {
       g.lineWidth = 2;
       g.stroke();
     }
-    txt(g, src.slice(n.s, n.e), x + w / 2, py + ph / 2 + 0.5, inkOf(h), mini ? 13 : 15, 700, 'center', C.mono);
+    txt(g, labOf(re, n), x + w / 2, py + ph / 2 + 0.5, inkOf(h), mini ? 13 : 15, 700, 'center', C.mono);
   }
   const ax = (pc: number) => {
     const id = re.P[pc]?.node?.id,

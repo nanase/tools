@@ -1,41 +1,55 @@
 import { mod, P, r1 } from '../draw';
 
-export const loop = 2;
-
-/* リズムマシン: 左にハイハット・スネア・バスドラムの絵、右に 16 分の刻みの格子。打点は弱・中・強の高さの塗り。
-     今の刻みの枠が 1 小節（1 周 2 s・16 コマ）を左から右へ進み、枠の中の打点と、鳴った楽器の絵が光る。
-     止まっている絵は 1 拍目の頭で、ハイハットとバスドラムが光っている */
+export const loop = 4;
+/* ページの楽器でそろえたドラムセット。左からハイハット・クラッシュ・スネア・高いタムと低いタム・バスドラム・フロアタム・ライド。
+   鳴った楽器が黄色に光る。下の点は 16 の刻み。1 小節目はプリセット「8 ビート」の A（1 刻み目はハイハットをクラッシュに替えた）、2 小節目は長いフィル */
+const PAT: Record<string, string> = {
+  hat: '..2.2.2.3.2.2.2.3.2.2.2.........',
+  crash: '3...............................',
+  snare: '....3.......3.......3..1223.....',
+  ht: '...........................22...',
+  lt: '..............................23',
+  kick: '3.....2.3.......3.....2.2...2...',
+};
+const drum = (x: number, y: number, w: number, h: number, on: boolean): string => {
+  const e = 2.2,
+    body = `M${x - w} ${y}V${y + h}A${w} ${e} 0 0 0 ${x + w} ${y + h}V${y}`,
+    top = `M${x - w} ${y}a${w} ${e} 0 1 0 ${2 * w} 0a${w} ${e} 0 1 0 ${-2 * w} 0Z`;
+  return (
+    P('hd', `${body}Z`) +
+    P('fb', `${body}Z`, ' opacity=".3"') +
+    P('c', body) +
+    P('hd', top) +
+    (on ? P('fa', top) : '') +
+    P(on ? 'a' : 'c', top)
+  );
+};
+const cym = (x: number, y: number, r: number, tilt: number, on: boolean): string =>
+  `<g transform="rotate(${tilt} ${x} ${y})">${P('hd', `M${x - r} ${y}a${r} 1.9 0 1 0 ${2 * r} 0a${r} 1.9 0 1 0 ${-2 * r} 0Z`)}<ellipse class="fa" cx="${x}" cy="${y}" rx="${r}" ry="1.9" opacity="${on ? 1 : 0.3}"/><ellipse class="${on ? 'a' : 'c'}" cx="${x}" cy="${y}" rx="${r}" ry="1.9"/></g>`;
 export function art(t: number): string {
-  /* 打点の強さ（0 なし・1 弱・2 中・3 強）。上からハイハット・スネア・バスドラム */
-  const ROWS = ['3020302030203020', '0000300100003001', '3000000230200000'],
-    YC = [10, 24, 38],
-    H = [0, 3.4, 6.4, 9.4],
-    cw = 3.4,
-    xAt = (i: number): number => 16.6 + i * (cw + 2.3) + Math.floor(i / 4) * 3.5,
-    k = mod(Math.floor(t * 8 + 1e-9), 16),
-    hit = ROWS.map((r) => r[k] !== '0');
-  /* 拍ごとの床の細線 */
-  let floor = '';
-  for (const y of YC) for (let b = 0; b < 4; b++) floor += `M${r1(xAt(b * 4))} ${y + 5}H${r1(xAt(b * 4 + 3) + cw)}`;
-  let s = P('c t g', floor),
-    on = '',
-    off = '';
-  ROWS.forEach((r, ri) => {
-    for (let i = 0; i < 16; i++) {
-      const v = +r[i];
-      if (!v) continue;
-      const rect = `M${r1(xAt(i))} ${r1(YC[ri] + 5 - H[v])}h${cw}V${YC[ri] + 5}h${-cw}Z`;
-      if (i === k) on += rect;
-      else off += rect;
-    }
-  });
-  s += P('fb', off) + P('fa', on);
-  /* 今の刻みの枠。隣の刻みの打点に掛からないよう、枠と打点のすきまは 0.5 にとどめる */
-  s += `<rect class="c" x="${r1(xAt(k) - 0.5)}" y="2.5" width="${cw + 1}" height="43" rx="1"/>`;
-  /* 楽器の絵: ハイハット（すきまを空けて重ねた 2 枚の皿と、下の皿から下りる軸）・スネア（胴）・バスドラム（正面の皮） */
-  s += P(hit[0] ? 'a' : 'c', 'M2.5 8Q8 3.6 13.5 8M2.5 10.6Q8 6.2 13.5 10.6M8 8.4V16.5');
-  s += P(hit[1] ? 'a' : 'c', 'M3 21a5 1.8 0 1 0 10 0a5 1.8 0 1 0 -10 0ZM3 21V27.2Q8 29.6 13 27.2V21');
-  s += P(hit[2] ? 'a' : 'c', 'M2.4 38a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0Z');
-  s += P(hit[2] ? 'a t' : 'c t', 'M6 38a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z');
-  return s;
+  const f = mod(t * 8, 32),
+    k = Math.floor(f + 1e-9),
+    /* 打った楽器は 1.6 刻みの間光る。最後の刻みの余韻は次の周へ持ち越さない（止まった絵の 1 刻み目に低いタムが光らないように） */
+    on = (n: string): boolean => PAT[n][k] !== '.' || (k > 0 && PAT[n][k - 1] !== '.' && f - k < 0.6),
+    kick = on('kick'),
+    dip = (n: string): number => (PAT[n][k] !== '.' ? r1(Math.sin((f - k) * Math.PI * 3) * 3 * (1 - (f - k))) : 0);
+  /* 台と脚 */
+  let s = P(
+    'c',
+    'M14 17V40M9 41.500L14 37L19 41.500M31 9V22M103 10V40M98 41.500L103 37L108 41.500M33 33V40M29 41.500L33 38L37 41.500M80 40V42M94 40V42',
+  );
+  s += drum(49, 9, 8.5, 7, on('ht')) + drum(70, 9, 9, 8, on('lt'));
+  /* バスドラム */
+  s += `<circle class="hd" cx="59.500" cy="28.500" r="13.500"/><circle class="${kick ? 'fa' : 'fb'}" cx="59.500" cy="28.500" r="13.500" opacity="${kick ? 0.55 : 0.18}"/><circle class="${kick ? 'a' : 'c'}" cx="59.500" cy="28.500" r="13.500"/><circle class="${kick ? 'a' : 'c'} t" cx="59.500" cy="28.500" r="${kick ? r1(9.6 + 1.2 * (1 - (f - k))) : 9.6}"/>`;
+  s += drum(33, 26, 9.5, 5.5, on('snare')) + drum(87, 24, 10, 14, false);
+  s += cym(14, 17, 9, 0, on('hat')) + cym(14, 14.6, 9, 0, on('hat'));
+  s += cym(31, 7.5, 10.5, -10 + dip('crash'), on('crash')) + cym(103, 9, 11.5, 9, false);
+  /* 刻みの点 */
+  let dots = '';
+  for (let i = 0; i < 16; i++) {
+    const x = r1(8 + i * 6.6 + Math.floor(i / 4) * 1.6);
+    if (i === k % 16) s += P('ka', `M${x - 2} 44.200h4v2.200h-4Z`);
+    else dots += `M${r1(x - 2)} 44.200h4v2.200h-4Z`;
+  }
+  return s + P('fc', dots, ' style="opacity:.4"');
 }

@@ -1,0 +1,112 @@
+/* 手ぶれ補正のページ。映像の色はテーマで変えない */
+.is-film{position:relative;height:590px;margin:-12px -14px 0;overflow:hidden;background:#07090c;color:var(--vf-ink)}
+.is-film canvas{display:block}
+.is-view,.is-view canvas,.is-turn{position:absolute;inset:0;width:100%;height:100%}
+.is-view>.busy-mark{left:30%}
+.is-turn{right:41%;width:auto;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.is-turn:active{cursor:grabbing}
+.is-turn:focus-visible{outline:2px solid #5a9cf0;outline-offset:-4px}
+.is-msg{position:absolute;inset:0 41% 0 0;display:grid;place-items:center;margin:0;padding:0 24px;color:var(--vf-msg-ink);font-size:14px;line-height:1.7;text-align:center}
+.is-photo .is-msg{inset:0}
+.is-photo .is-msg{background:rgb(7 9 12/.82)}
+.is-photo .is-load{background:#1a1f26}
+.is-msg[hidden]{display:none}
+.is-view.nogl canvas,.is-photo.nogl>canvas,.is-photo.nogl :is(.is-cap,.is-loupe){visibility:hidden}
+.is-case.is-case{position:absolute;left:12px;top:12px;z-index:2}
+.is-hint{position:absolute;left:14px;bottom:12px;margin:0;color:#b9c7d5;font-size:12px;line-height:1.6;pointer-events:none}
+.is-back{position:absolute;right:calc(39% + 28px);bottom:14px;z-index:1;height:28px;padding:0 10px;border:1px solid rgb(255 255 255/.22);border-radius:6px;background:#141d27;color:#e8eef4;font:500 12px/1 var(--sans);cursor:pointer}
+.is-back:hover{background:#0c131b}
+.is-back:disabled{display:none}
+/* 写真と、光の点の軌跡 */
+.is-side{position:absolute;top:14px;right:14px;bottom:14px;width:39%;display:flex;flex-direction:column;gap:12px}
+.is-shot{position:relative;z-index:1}
+.is-photo{position:relative;overflow:hidden;background:#111;border-radius:5px;box-shadow:0 0 0 1.5px rgb(255 255 255/.55)}
+.is-photo>canvas{width:100%;height:auto;aspect-ratio:3/2}
+.is-cap{position:absolute;left:8px;top:8px;padding:3px 9px;border-radius:5px;background:rgb(7 9 12/.72);color:#fff;font:600 12px/1.5 var(--sans);pointer-events:none}
+.is-cap.on{color:#ffcf5c}
+.is-loupe{position:absolute;left:8px;bottom:8px;width:36%;overflow:hidden;border:1.5px solid #fff;border-radius:5px;box-shadow:0 2px 10px rgb(0 0 0/.5)}
+.is-loupe canvas{width:100%;height:auto;aspect-ratio:1}
+.is-loupe span{position:absolute;left:0;right:0;bottom:0;padding:1px 6px;background:rgb(7 9 12/.72);color:#fff;font:500 11px/1.5 var(--sans);text-align:center}
+.is-subject.is-subject{position:absolute;right:8px;top:8px}
+.is-subject.pk-on .pk-b{border-color:var(--line);background:var(--surface);color:var(--ink)}
+.is-subject .pk-l{right:0;left:auto}
+.is-trace{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:5px;box-shadow:0 0 0 1px rgb(255 255 255/.25)}
+.is-trace canvas{position:absolute;inset:0;width:100%;height:100%}
+.is-trace p{position:absolute;left:10px;top:7px;z-index:1;margin:0;font:600 12.5px/1.5 var(--sans);pointer-events:none}
+.is-key{position:absolute;right:10px;bottom:6px;display:flex;gap:2px 14px;font:500 12px/1.6 var(--sans)}
+.is-key i{display:inline-block;width:16px;height:4px;margin-right:6px;border-radius:2px;background:#ff9646;vertical-align:middle}
+.is-key .is-c{background:#5fd2ea}
+/* 撮影の再生 */
+.is-tp{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;margin-top:6px;padding-bottom:0;border:0}
+.is-open{position:absolute;top:12px;height:6px;border-radius:3px;background:var(--ch1)}
+.is-legend i{display:inline-block;width:16px;height:5px;margin-right:6px;border-radius:3px;background:var(--ch1);vertical-align:middle}
+.is-again{margin-left:8px;white-space:nowrap}
+/* 条件と、ぶれの大きさ */
+.is-low{display:grid;gap:18px 16px;align-items:start}
+.is-low .m-main dd{justify-content:flex-start}
+.is-low .m-main dd>.m-sub{margin:0}
+.is-bad dd{color:var(--warn)}
+.is-fact{margin:8px 0 0;color:var(--ink-2);font-size:12.5px;line-height:1.6}
+@media (--pc){.is-low{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+@media (--max-760){
+  .is-film{height:auto;padding-top:360px}
+  .is-view,.is-turn{right:0;bottom:auto;width:100%;height:360px}
+  .is-view>.busy-mark{left:50%}
+  .is-view .is-msg{right:0}
+  .is-side{position:static;width:auto;padding:10px}
+  .is-trace{flex:none;height:230px}
+  .is-hint{top:328px;bottom:auto}
+  .is-back{top:290px;right:12px;bottom:auto}
+}
+@media (max-width:600px){
+  .is-open{top:16px}
+  .is-tp{grid-template-columns:auto minmax(0,1fr)}
+  .is-again{grid-column:1/-1;justify-self:end;min-height:40px}
+}
+/* しくみの図 */
+.is-how{--off:#e08a2e;--fix:#2b9ab8}
+.is-how svg{max-width:228px}
+.is-how :is(.is-h-ln,.is-h-gd,.is-h-ray,.is-h-ar,.is-h-off,.is-h-fix,.is-h-star,.is-h-tick){fill:none;stroke:var(--ink-2);stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
+.is-how .is-h-gd{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:2.5 2.5}
+.is-how .is-h-ray{stroke:#d9a400;stroke-width:1.8}
+.is-how .is-h-ar{stroke:var(--ink);stroke-width:1.6}
+.is-how .is-h-force{stroke:var(--fix)}
+.is-how .is-h-off{stroke:var(--off);stroke-width:2.2}
+.is-how .is-h-fix{stroke:var(--fix);stroke-width:2.2}
+.is-how .is-h-left{fill:color-mix(in srgb,var(--off) 40%,transparent)}
+.is-how .is-h-body{fill:color-mix(in srgb,var(--ink) 9%,var(--screen));stroke:var(--ink-2);stroke-width:1.2}
+.is-how .is-h-gl{fill:color-mix(in srgb,#6cb8e8 45%,var(--screen));stroke:var(--ink-2);stroke-width:1.1}
+.is-how .is-h-ss{fill:#2f9e63}
+.is-how .is-h-dot{fill:#d9a400;stroke:var(--ink-2);stroke-width:.8}
+.is-how .is-h-photo{fill:#1d2530;stroke:var(--ink-2);stroke-width:1}
+.is-how .is-h-star{stroke:#ffe08a;stroke-width:3.4}
+.is-how .is-h-mass{fill:var(--off);stroke:var(--ink-2);stroke-width:1.1}
+.is-how .is-h-frame{fill:color-mix(in srgb,var(--ink) 20%,var(--screen));stroke:var(--ink-2);stroke-width:1.1}
+.is-how .is-h-wire{fill:#d08a3a;stroke:var(--ink-2);stroke-width:1}
+.is-how .is-h-hall{fill:#2f9e63;stroke:var(--ink-2);stroke-width:.8}
+.is-how .is-h-n{fill:#d9503f}
+.is-how .is-h-s{fill:#3f7fd6}
+.is-how .is-h-tick{stroke:var(--ink);stroke-width:1.4}
+.is-how .is-h-tx{fill:var(--ink);font:600 9.5px var(--sans);text-anchor:middle}
+.is-how .is-h-sm{font-size:8.5px}
+.is-how .is-h-st{text-anchor:start}
+.is-how .is-h-tilt{transform-origin:84px 43px;transform:rotate(-9deg)}
+/* しくみの図の動き（決まりは styles/how.css）。keyframes には始まりの姿だけを書く */
+.is-k-tilt{--how-k:is-k-tilt}
+.is-k-swing{--how-k:is-k-swing}
+.is-k-draw{stroke-dasharray:1;--how-k:is-k-draw;--how-e:linear(0,1 65%,1)}
+.is-k-show{--how-k:is-k-show}
+.is-k-buzz{--how-k:is-k-buzz;--how-e:linear}
+.is-k-side{--how-k:is-k-side;--how-e:linear}
+.is-k-pull{--how-k:is-k-pull}
+.is-k-drop{--how-k:is-k-drop}
+.is-k-lift{--how-k:is-k-lift}
+@keyframes is-k-tilt{from{transform:rotate(0)}}
+@keyframes is-k-swing{from{transform:rotate(9deg)}}
+@keyframes is-k-buzz{0%,72%{transform:none}2%,10%,18%,26%,34%,42%,50%,58%,66%{transform:translateX(8px)}6%,14%,22%,30%,38%,46%,54%,62%,70%{transform:translateX(-8px)}}
+@keyframes is-k-side{0%,24%,72%{transform:none}26%,34%,42%,50%,58%,66%{transform:translateY(6px)}30%,38%,46%,54%,62%,70%{transform:translateY(-6px)}}
+@keyframes is-k-draw{from{stroke-dashoffset:1}}
+@keyframes is-k-show{from{opacity:0}}
+@keyframes is-k-pull{from{transform:translateX(-8px)}}
+@keyframes is-k-drop{from{transform:translateY(-7px)}}
+@keyframes is-k-lift{from{transform:translateY(4px)}}

@@ -266,4 +266,20 @@ describe('カードの図柄', () => {
   it('1 周で同じ絵に戻る', () => {
     expect(ART.pcl(0)).toBe(ART.pcl(LOOP.pcl));
   });
+
+  it('周の継ぎ目でも、がんぎ車とスポークが 1 コマで飛ばない', () => {
+    /* 黄色の塗り（がんぎ車）と線（スポーク）の端の点 */
+    const pts = (t: number): [number, number][] =>
+      [...ART.pcl(t).matchAll(/<path class="f?a" d="([^"]*)"/g)].flatMap(([, d]) =>
+        [...d.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map((m): [number, number] => [+m[1], +m[2]]),
+      );
+    /* 歯が替わる所（t + 0.13 が整数）の前後と、その間 */
+    for (let k = 0; k < 2 * LOOP.pcl; k++) {
+      const t = k / 2 + 0.3695,
+        next = pts(t + 0.001);
+      expect(next.length, `t=${t}`).toBeGreaterThan(90);
+      for (const [x, y] of pts(t))
+        expect(Math.min(...next.map(([p, q]) => Math.hypot(p - x, q - y))), `t=${t}`).toBeLessThan(0.5);
+    }
+  });
 });

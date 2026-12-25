@@ -1,12 +1,39 @@
 /* ハロのページだけのスタイル（共通は src/styles/site.css） */
 
-/* 並び: スマホは 空 → 太陽 → 氷晶 → 雲 → 計算結果 → 光路 → 写真 → 式。
-   PC は左の広い列に 空・光路、右の列に 太陽・氷晶・雲・計算結果、下に全幅で 写真・式 */
-.a-view{order:1}.a-sun{order:2}.a-cry{order:3}.a-cloud{order:4}.a-out{order:5}.a-ray{order:6}.a-ph{order:7}.a-thy{order:8}
+/* 並び: PC は左に 空・高度と結晶、右に 設定と結果。下に全幅で 写真・式。
+   右を切り替えたり下へ送ったりしても、左の空は画面に残す。スマホは縦に並べ、空だけを上に残す */
+.hl-top{display:grid;gap:18px 16px;grid-template-columns:minmax(0,1fr);min-width:0}
+.hl-left{display:contents}
+.a-sun .ptab{margin-top:6px}
+.a-sun :is(#p-el,#p-age){--fw:minmax(0,3.2fr)}
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"c1 c2" "ph ph" "thy thy"}
+  .tgrid[data-l="own"]{grid-template-areas:"top" "ph" "thy"}
+  .hl-top{grid-area:top;grid-template-columns:minmax(0,1fr) 384px;align-items:start}
   .a-ph{grid-area:ph}
+  /* 縦の flex にして、下のパネルの中の余白が外へ抜けて間が空くのを防ぐ */
+  .hl-left{position:sticky;top:calc(var(--rail-h) + 10px);display:flex;flex-direction:column;min-width:0}
+  /* 空と高度を 1 つの面につなげる */
+  .a-view{padding-bottom:0;border-bottom:0;border-radius:var(--r) var(--r) 0 0;box-shadow:none}
+  .a-sun{border-top:0;border-radius:0 0 var(--r) var(--r)}
+  .a-sun>.ph{display:none}
 }
+@media not all and (--pc){
+  /* 空の高さは画面の幅で決まるので、縦長の画面でだけ残す */
+  @media (min-height:640px) and (max-aspect-ratio:3/4){.a-view{position:sticky;top:var(--rail-h);z-index:5}}
+}
+
+/* 設定と結果: 選んだ内容だけを出す */
+.hl-off{display:none}
+/* 既定値と違う設定のある内容に印を付ける */
+.hl-tab:has([data-tab="ray"] .mod) #p-tab [data-v="ray"]::after,
+.hl-tab:has([data-tab="cry"] .mod) #p-tab [data-v="cry"]::after,
+.hl-tab:has([data-tab="cloud"] .mod) #p-tab [data-v="cloud"]::after,
+.hl-tab:has([data-tab="view"] .mod) #p-tab [data-v="view"]::after{content:"";position:absolute;top:4px;right:3px;width:5px;height:5px;border-radius:50%;background:currentColor}
+#p-tab button{position:relative}
+/* 選んでいる母集団だけに当てはまる設定をまとめる */
+.hl-one{margin-top:8px;padding:4px 0 0 10px;border-left:3px solid var(--line-2)}
+.hl-cap{margin:2px 8px 0;color:var(--ink-2);font:700 13px/1.5 var(--sans)}
+.hl-foot{margin:6px 0 0;color:var(--ink-3);font-size:12.5px;text-align:right}
 
 /* 空の映像（映像そのものはテーマに依らない） */
 .hv{position:relative;aspect-ratio:3/2;border:1px solid var(--line);border-radius:var(--r);background:var(--vf-black);overflow:hidden}
@@ -15,12 +42,13 @@
 .hv canvas:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .hv.nogl canvas{visibility:hidden}
 .hv.round{aspect-ratio:1}
+/* PC では、高度とプリセットまで 1 画面に入る高さにする */
+@media (--pc){.a-view .hv{aspect-ratio:auto;height:clamp(400px,calc(100vh - 385px),480px)}}
 .hv-msg{position:absolute;inset:0;display:grid;place-items:center;padding:20px;color:var(--vf-ink);font-size:14px;line-height:1.8;text-align:center}
 /* 名前（押すと光路の図をそのハロにする） */
 .hls{position:absolute;inset:0;pointer-events:none}
 .hl{position:absolute;padding:1px 4px;border:0;border-radius:3px;background:transparent;color:#fff;font:700 12.5px/1.2 var(--sans);white-space:nowrap;text-shadow:0 0 3px #000,0 0 2px #000;pointer-events:auto;cursor:pointer}
-.hl.nofig{cursor:default}
-.hl:hover:not(.nofig){background:rgb(0 0 0 / .45)}
+.hl:hover{background:rgb(0 0 0 / .45)}
 .hl.sel{background:#fff;color:#15191c;text-shadow:none}
 .hl:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .hl.a-s{transform:translate(0,-50%)}.hl.a-m{transform:translate(-50%,-50%)}.hl.a-e{transform:translate(-100%,-50%)}
@@ -44,16 +72,22 @@
 .xs .xin,.xs .xray,.xs .xout{fill:none;stroke:var(--ch1);stroke-width:1.8;stroke-linecap:round}
 .xs .xray{stroke-dasharray:5 3}
 .xs .xout{stroke:var(--ch2)}
+/* ローウィッツアークの、板が回る軸 */
+.xs .hl-axis{fill:none;stroke:#ffb3c7;stroke-width:1.6;stroke-dasharray:9 3 2 3}
+.xs .hl-axis.in{opacity:.45}.xs .hl-turn{fill:none;stroke:#ffb3c7;stroke-width:1.8}.xs .hl-axh{fill:#ffb3c7}
+.scope.xs text.hl-axt{fill:#ffc6d5}
 .xs .xar{fill:var(--ch2)}.xs .xar1{fill:var(--ch1)}
 .xs .xhz{fill:none;stroke:#b9d6ec;stroke-width:1.2;stroke-dasharray:6 4;opacity:.75}
 .scope.xs text{fill:#c9d8e6;stroke:#0a1626;stroke-width:3px;stroke-linejoin:round;paint-order:stroke;font-size:12px}
 .scope.xs text.xn{fill:#fff;font-size:14px;font-weight:700}.scope.xs text.xn.hl-back{fill:#9fe2f5}
 .scope.xs text.xc{fill:var(--ch2);font-weight:700}
 @media (--max-559){.scope.xs text{font-size:19px}.scope.xs text.xn{font-size:20px}.xs .xin,.xs .xray,.xs .xout{stroke-width:2.6}}
+/* PC では図の幅が狭いので、文字と線を太くする */
+@media (--pc){.hl-tab .scope.xs text{font-size:19px}.hl-tab .scope.xs text.xn{font-size:21px}.hl-tab .xs :is(.xin,.xray,.xout){stroke-width:2.6}}
 .xs .xnone{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;color:#c9d8e6;font-size:13.5px;line-height:1.8;text-align:center}
-.a-ray .sw{background:#f7c94b}.a-ray .sw.c2{background:#5fd0ea}
+.hl-tab .sw{background:#f7c94b}.hl-tab .sw.c2{background:#5fd0ea}
 .xcap{margin:8px 2px 0;color:var(--ink-2);font-size:13.5px;line-height:1.7}
-.a-ray .metrics{margin-top:8px}
+[data-tab="ray"] :is(.ptab,.metrics){margin-top:6px}
 
 /* 母集団の行: 選んでいる母集団の値を出す */
 .popc .chip{min-width:0}
