@@ -110,6 +110,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'rhythm-machine': 'rm',
   'rolling-shutter': 'rs',
   roundabout: 'rab',
+  'route-finding': 'rtf',
   'sampling-theorem': 'smp',
   scales: 'wsc',
   shading: 'sh',

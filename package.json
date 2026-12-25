@@ -47,6 +47,7 @@
     "data:proper-motion": "bun scripts/proper-motion.ts",
     "data:recorder-breath": "bun scripts/recorder-breath.ts",
     "data:redirects": "bun scripts/redirects-csv.ts",
+    "data:route-map": "bun scripts/route-map.ts",
     "data:saturn-moons": "bun scripts/saturn-moons.ts",
     "data:saturn-rings": "bun scripts/saturn-rings.ts",
     "data:snow-crystal-atlas": "bun scripts/snow-crystal-atlas.ts",

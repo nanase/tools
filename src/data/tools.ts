@@ -218,7 +218,7 @@ const LIST = [
     t: 'ネットワークトポロジー',
     d: 'ノードのつなぎ方を変えてパケットの届きやすさを比べます',
     ic: 'nt',
-    r: ['ping-traceroute', 'i2c', 'wifi', 'roundabout'],
+    r: ['ping-traceroute', 'route-finding', 'wifi', 'roundabout'],
     k: 'network topology ネットワーク トポロジ 通信網 グラフ理論 graph theory パケット packet ルーティング routing 経路 経路制御 中継 転送 forwarding ttl time to live 生存時間 ホップ hop ノード node 頂点 vertex エッジ edge リンク link 辺 次数 degree 直径 diameter 故障 障害 耐障害性 冗長 fault tolerance 消失 損失 packet loss ランダムウォーク random walk ポワソン過程 poisson process スター star ツリー tree 木 リング ring 閉路 メッシュ mesh 格子 grid 完全グラフ complete graph 正則グラフ regular graph ピーターセングラフ petersen heawood ヒーウッド ホフマン シングルトン hoffman singleton ムーアグラフ moore graph デザルグ desargues 正十二面体 スケールフリー scale-free barabasi albert スモールワールド small world watts strogatz ゾーンルーティング zone routing アドホックネットワーク ad hoc p2p',
   },
   {
@@ -1272,6 +1272,15 @@ const LIST = [
     k: 'big o notation オーダー記法 ランダウの記号 landau 計算量 時間計算量 time complexity 実行時間 running time 漸近記法 asymptotic 増加 growth 定数時間 constant 対数 log logarithmic 線形 linear 準線形 linearithmic n log n 二乗 quadratic 三乗 cubic 多項式 polynomial 指数 exponential 階乗 factorial 平方根 square root 反復対数 log star iterated logarithm 逆アッカーマン関数 inverse ackermann カラツバ karatsuba シュトラッセン strassen 行列積 matrix multiplication 素因数分解 factoring 素数判定 aks 巡回セールスマン問題 tsp np 困難 3-sat 量子計算 グローバー grover アルゴリズム algorithm グラフ 式 ドラッグ',
   },
   {
+    id: 'route-finding',
+    c: 'アルゴリズム',
+    t: '経路探索',
+    d: '最短の道が見つかるまでを地図の上で追います',
+    ic: 'nav',
+    r: ['binary-heap', 'network-topology', 'big-o', 'signal-intersection'],
+    k: 'route finding routing pathfinding path finding 経路探索 経路検索 最短経路 最短経路問題 shortest path 最短 道案内 ルート検索 ルート案内 ナビ ナビゲーション カーナビ car navigation ダイクストラ ダイクストラ法 dijkstra a* a-star astar a スター エースター a* 探索 ヒューリスティック heuristic 見積もり 重み付き weighted 双方向探索 bidirectional 貪欲 最良優先探索 greedy best-first 幅優先探索 bfs breadth-first グラフ graph グラフ理論 頂点 vertex 辺 edge 優先度付きキュー priority queue 地図 map openstreetmap osm 道路 road 交差点 通行止め 一方通行 one way 距離 所要時間 京都 広島 金沢',
+  },
+  {
     id: 'clustering',
     c: 'アルゴリズム',
     t: 'クラスタリング',
@@ -1331,7 +1340,7 @@ const LIST = [
     t: '二分ヒープ',
     d: '追加と取り出しで木の中の値が動く様子を見ます',
     ic: 'hp',
-    r: ['sort', 'list-queue-stack', 'red-black-tree', 'elevator'],
+    r: ['sort', 'route-finding', 'red-black-tree', 'elevator'],
     k: 'binary heap ヒープ バイナリヒープ 優先度付きキュー priority queue ヒープソート heapsort 最大ヒープ 最小ヒープ max heap min heap 完全二分木 木 tree 配列 array d 分ヒープ 4 分ヒープ 左傾ヒープ leftist スキューヒープ skew 二項ヒープ binomial ペアリングヒープ pairing フィボナッチヒープ fibonacci マージ 構築 heapify 格納 取り出し 計算量 オーダー',
   },
   {

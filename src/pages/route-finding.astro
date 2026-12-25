@@ -1,0 +1,79 @@
+---
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/route-finding/style.css';
+import { HOW } from '../tools/route-finding/how';
+import { SPEEDS } from '../tools/route-finding/network';
+import Pin from '../tools/route-finding/Pin.astro';
+import { METRICS, WEIGHT } from '../tools/route-finding/params';
+import { PLACES } from '../tools/route-finding/places';
+import { METHODS } from '../tools/route-finding/search';
+import Theory from '../tools/route-finding/Theory.astro';
+
+const OSM = 'https://www.openstreetmap.org/copyright';
+const NOTE = `地図は OpenStreetMap のデータです。所要時間は、細い道 ${SPEEDS[0]}・主な道 ${SPEEDS[1]}・幹線道路 ${SPEEDS[2]} km/h で走り続けた時間です。信号の待ち時間と右左折の禁止は入れていません。`;
+---
+<ToolLayout id="route-finding" note={NOTE}>
+  <Fragment slot="desc">交差点を頂点、道を辺とするグラフの上で最短の道を探します。A* 探索では、目的地までの直線距離を見積もり（ヒューリスティック）として足します。</Fragment>
+
+  <div class="tgrid rtf">
+    <Panel hid="hd-map" title="調べた範囲" fixed>
+      <Seg slot="aux" id="rtf-metric" label="最短の基準" choices={METRICS} value="dist" />
+      <div class="rtf-fig">
+        <div class="rtf-map" id="rtf-map">
+          <canvas id="rtf-ground" role="img" aria-label="街の地図。確定した道が出発点から近い順に色づき、最後に見つけた道が引かれる"></canvas>
+          <canvas id="rtf-area" aria-hidden="true"></canvas>
+          <canvas id="rtf-road" aria-hidden="true"></canvas>
+          <canvas id="rtf-over" aria-hidden="true"></canvas>
+          <canvas id="rtf-names" aria-hidden="true"></canvas>
+          <Pin id="rtf-start" label="出発点" />
+          <Pin id="rtf-goal" label="目的地" goal />
+        </div>
+        <div class="rtf-top">
+          <PickMenu id="rtf-place" label="街" text={PLACES[0].name} items={PLACES.map(({ v, name, note }) => ({ v, name, note }))} value={PLACES[0].v} />
+          <Seg id="rtf-how" label="探し方" choices={METHODS} value="dijkstra" />
+        </div>
+        <dl class="rtf-num">
+          <div><dt>確定した交差点</dt><dd><b id="rtf-count">0</b><em id="rtf-share"></em></dd></div>
+          <div class="rtf-cost"><dt id="rtf-cost-name">長さ</dt><dd><b id="rtf-cost">…</b><em id="rtf-excess"></em></dd></div>
+        </dl>
+        <div class="rtf-scale" aria-hidden="true"><i id="rtf-bar"></i>500 m</div>
+        <div class="rtf-act">
+          <button type="button" class="rtf-btn" id="rtf-clear" hidden>通行止めを解除</button>
+          <button type="button" class="rtf-btn" id="rtf-play">もう一度探す</button>
+        </div>
+        <a class="rtf-osm" href={OSM} target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+        <div class="rtf-wait" id="rtf-wait"><p id="rtf-wait-say" role="status">地図を読み込み中…</p><button type="button" class="rtf-btn" id="rtf-retry" hidden>もう一度読み込む</button></div>
+      </div>
+      <p class="rtf-key">
+        <span>出発点から　近い<i class="rtf-ramp"></i>遠い</span>
+        <span><b aria-hidden="true">›</b>一方通行</span>
+        <span>道を押すと通行止め</span>
+        <span id="rtf-key-open"><i class="rtf-dot"></i>候補</span>
+        <span id="rtf-key-goal"><i class="rtf-back"></i>目的地の側</span>
+      </p>
+      <p class="rtf-say" id="rtf-say" aria-live="polite"></p>
+      <div class="ptab"><ParamRow d={WEIGHT} /></div>
+    </Panel>
+    <Panel hid="hd-cmp" title="探し方の比較" fixed>
+      <div class="rtf-cmp">
+        {METHODS.map(([v, name]) => (
+          <button type="button" class="rtf-th" id={`rtf-t-${v}`} aria-pressed="false">
+            <canvas aria-hidden="true"></canvas>
+            <span class="rtf-th-t">{name}</span>
+            <span class="rtf-th-v"><span><b class="rtf-th-n"></b> か所</span><b class="rtf-th-c"></b></span>
+          </button>
+        ))}
+      </div>
+      <p class="rtf-key"><span>左：確定した交差点の数</span><span class="rtf-red"><b class="rtf-long">赤</b>：最短より長い</span></p>
+    </Panel>
+    <Panel hid="hd-how" title="しくみ"><HowSteps steps={HOW} /></Panel>
+    <Collapsible hid="hd-thy" title="動作原理と式"><Theory /></Collapsible>
+  </div>
+  <Fragment slot="script"><script>import '../tools/route-finding/client';</script></Fragment>
+</ToolLayout>
