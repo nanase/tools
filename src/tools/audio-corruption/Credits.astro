@@ -1,0 +1,15 @@
+---
+// 音源の出典。元の録音と加工は lib/radio/credits.ts、切り出した位置は SOURCES.md
+import License from '@components/License.astro';
+import Source from '@components/Source.astro';
+import Sources from '@components/Sources.astro';
+import { CREDITS } from '@lib/radio/credits';
+---
+<p>FM ラジオのページの番組から 4 秒ずつ切り出し、モノラルにしました。</p>
+<Sources>
+  {CREDITS.map((c) => (
+    <Source title={c.title}>
+      <p>{c.by}。<a href={c.url}>{c.from}</a>、<License lic={c.lic} />。{c.edit}</p>
+    </Source>
+  ))}
+</Sources>
