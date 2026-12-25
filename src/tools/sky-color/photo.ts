@@ -6,7 +6,7 @@ import { SUN } from './globe';
 import { type Look, look } from './scatter';
 import type { SkyGL } from './sky-gl';
 import { N, tone, toRgb } from './spectrum';
-import { basis, dip, dir, dot, enter, exposure, RAD, type Shot, SPACE, sky, type V3 } from './view';
+import { basis, cd, dip, dir, dot, enter, exposure, RAD, type Shot, SPACE, sky, type V3, view } from './view';
 
 export interface PhotoHooks {
   sun(v: number): void;
@@ -25,6 +25,8 @@ export class PhotoView {
   at = { az: 21, el: 17 };
   /** いまの絵の露出 */
   ev = 1;
+  /** 目で見た暗さと色で描く */
+  bare = false;
   private readonly over: HTMLElement;
   private readonly sunEl: HTMLElement;
   private readonly aim: HTMLElement;
@@ -110,29 +112,29 @@ export class PhotoView {
   }
   /** 選んだ向きから届く光 */
   picked(): Look {
+    const v = dir(this.at.az, this.at.el);
+    if (this.s.h <= BODY[this.s.air.planet].top) return view(this.s, v, 48);
     const k = sky(this.s.air),
-      sun = dir(0, this.s.sun),
-      v = dir(this.at.az, this.at.el);
-    if (this.s.h <= BODY[this.s.air.planet].top) return look(k.o, k.ms, this.s.h, v[1], sun[1], dot(v, sun), 48);
+      sun = dir(0, this.s.sun);
     const e = enter(this.s, v);
     if (!e) return { L: new Float64Array(N), T: new Float64Array(N).fill(1), ground: false, d: 0 };
     return look(k.o, k.ms, e.h - 0.01, dot(v, e.up), dot(sun, e.up), dot(v, sun), 48);
   }
   /** 絵に写っている色 */
   color(l: ArrayLike<number>): string {
-    return `rgb(${tone(toRgb(l), this.ev).join(' ')})`;
+    return `rgb(${tone(toRgb(l), this.ev, this.bare ? cd(this.s) : 0).join(' ')})`;
   }
   draw(s: Shot, gl: SkyGL | null): void {
     this.s = s;
     const w = this.cv.clientWidth,
       h = this.cv.clientHeight;
     if (!w || !h) return;
-    this.ev = exposure(s);
+    this.ev = exposure(s, sky(s.air), this.bare);
     if (gl) {
       const d = pixelRatio(1.5);
       resizeCanvas(this.cv, w, h, d);
       const g = this.cv.getContext('2d');
-      if (g) gl.draw(s, this.cv.width, this.cv.height, g, 0, 0, { ev: this.ev });
+      if (g) gl.draw(s, this.cv.width, this.cv.height, g, 0, 0, { ev: this.ev, bare: this.bare });
     }
     const put = (el: HTMLElement, p: [number, number] | null, on: boolean): void => {
       const ok = on && !!p && p[0] > 4 && p[0] < w - 4 && p[1] > 4 && p[1] < h - 4;

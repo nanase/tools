@@ -3,7 +3,7 @@ import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { drawBeam, drawDots, drawGlow, drawLabel, drawSpot, type Mark } from './beam';
 import { OVER, type Path, path, TOP } from './path';
 import { hue } from './spectrum';
-import { isDark, type Shot, SPACE, sky } from './view';
+import { isDark, moonUp, type Shot, SPACE, sky } from './view';
 
 const DIM = '#aab3b8';
 
@@ -29,7 +29,10 @@ export class SectionView {
       small = w < 500,
       /* 1 km の幅 [px] */
       k = Math.max(small ? 0.42 : 0.62, (w * 0.9) / (mars ? 640 : 880)),
-      x0 = space ? w * 0.42 : Math.max(small ? 34 : 40, w * 0.04),
+      /* 太陽の光が図に入らなくなるにつれて、立つ場所を中央へ寄せる */
+      q = space ? 0 : Math.min(1, Math.max(0, (s.sun + 7) / -5)),
+      side = Math.max(small ? 34 : 40, w * 0.04),
+      x0 = space ? w * 0.42 : side + (w * 0.5 - side) * q * q * (3 - 2 * q),
       y0 = Math.min(H - 34, 62 * k + 16),
       X = (x: number) => x0 + x * k,
       Y = (y: number) => y0 - y * k,
@@ -48,7 +51,10 @@ export class SectionView {
     g.fillStyle = '#08090a';
     g.fillRect(0, 0, w, H);
     /* 空気。濃いほど明るくする */
-    const dens = s.air.air <= 0 && s.air.tau <= 0 ? 0 : Math.min(2.2, Math.max(0.25, mars ? 0.5 : s.air.air ** 0.45));
+    const dens =
+      s.air.air <= 0 && s.air.tau <= 0
+        ? 0
+        : Math.min(2.2, Math.max(0.25, mars ? 0.5 : s.air.air ** 0.45)) * (1 - 0.5 * q);
     g.fillStyle = mars ? `rgb(214 150 100 / ${0.03 * dens})` : `rgb(120 170 235 / ${0.028 * dens})`;
     for (let i = 0; i < 26; i++) disk(TOP * (1 - i / 26) ** 1.6);
     g.strokeStyle = 'rgb(230 235 240 / .28)';
@@ -65,7 +71,7 @@ export class SectionView {
     drawGlow(g, high, 9, 35);
     g.fillStyle = mars ? '#5a3422' : '#2c3833';
     disk(0);
-    if (s.sun < 60 && !space) drawBeam(g, marks(path(s, 90)), 2, 0.55);
+    if (s.sun < 60 && s.sun > -7 && !space) drawBeam(g, marks(path(s, 90)), 2, 0.55);
     drawBeam(g, this.marks, dark ? 3 : 4);
     drawBeam(g, high, 3);
 
@@ -82,14 +88,53 @@ export class SectionView {
       g.stroke();
       g.setLineDash([]);
     }
+    if (!main.length && !space) this.night(g, s, [ex, ey], Y(TOP), marks, w);
     if (space) {
       const v = this.marks[this.marks.length - 1];
       if (v) drawLabel(g, '宇宙にある目へ', Math.max(8, v.X + 6), Math.max(30, v.Y - 12));
     } else {
       drawSpot(g, ex, ey, 5);
-      drawLabel(g, '立つ場所', small ? 6 : 14, ey + 22, { weight: 700 });
+      if (ex > 60) drawLabel(g, '立つ場所', ex, ey + 22, { weight: 700, align: 'center' });
+      else drawLabel(g, '立つ場所', small ? 6 : 14, ey + 22, { weight: 700 });
     }
     this.names(g, s, main, { w, H, k, x0, X, Y, R, space, dark, small });
+  }
+
+  /** 太陽の光が届かない夜。大気の外から来る星の光と、満月の光 */
+  private night(
+    g: CanvasRenderingContext2D,
+    s: Shot,
+    [x, y]: readonly [number, number],
+    top: number,
+    marks: (p: Path) => Mark[],
+    w: number,
+  ): void {
+    const mars = s.air.planet === 'mars',
+      up = y - top;
+    g.strokeStyle = 'rgb(200 210 225 / .5)';
+    g.lineWidth = 1.2;
+    for (const a of [-58, -30, 0, 30, 58]) {
+      const [sx, cy] = [Math.sin((a * Math.PI) / 180), Math.cos((a * Math.PI) / 180)],
+        [far, near] = [Math.min(up / cy, up * 1.7) * 0.98, 15];
+      g.beginPath();
+      g.moveTo(x + sx * far, y - cy * far);
+      g.lineTo(x + sx * near, y - cy * near);
+      for (const b of [0.45, -0.45]) {
+        const t = (a * Math.PI) / 180 + b;
+        g.moveTo(x + sx * near, y - cy * near);
+        g.lineTo(x + sx * near + Math.sin(t) * 6, y - cy * near - Math.cos(t) * 6);
+      }
+      g.stroke();
+    }
+    drawLabel(g, mars || s.air.air <= 0 ? '星の光' : '星と大気光', Math.min(w - 70, x + up * 1.45 + 8), top + up * 0.3);
+    if (!moonUp(s)) return;
+    /* 月は太陽の反対側にある。道すじは左右を裏返して描く */
+    const m = marks(path(s, -s.sun)).map((v) => ({ ...v, X: 2 * x - v.X }));
+    drawGlow(g, m, 7, 26);
+    drawBeam(g, m, 4, 0.8);
+    const f = m[0];
+    if (f)
+      drawLabel(g, '満月の光', Math.max(70, Math.min(x - 16, f.X - 10)), Math.max(16, f.Y + 4), { align: 'right' });
   }
 
   /** 名前・高さの線・物差し */

@@ -29,9 +29,12 @@ const DIRS = (() => {
 })();
 export type Multi = Float32Array;
 /** 高さごとの、まわりから届く光の平均（1 回散乱した光と地面の照り返しから始め、何度も散乱した後の値） */
-export function multi(o: Opt): Multi {
+export const multi = (o: Opt): Multi => solve(o).ms;
+/** up は、大気の外の全体が同じ明るさ 1 で光るときの、まわりから届く光の平均（まっすぐ届く分も入る）。夜の光に使う */
+export function solve(o: Opt): { ms: Multi; up: Multi } {
   const { c } = o,
     out = new Float32Array(N * MU * MV),
+    up = new Float32Array(N * MV),
     n = 14,
     iso = 1 / (4 * Math.PI),
     D = DIRS.length,
@@ -39,6 +42,8 @@ export function multi(o: Opt): Multi {
     /* K[i][v][w]: 高さ w の光が高さ v に届く割合。最後の行と列は地面 */
     K = Array.from({ length: N }, () => new Float64Array(M * M)),
     J = new Float64Array(N * MU * M),
+    /* S[i][v]: 大気の外からまっすぐ届く分 */
+    S0 = new Float64Array(N * M),
     T = new Float64Array(N),
     mus = Array.from({ length: MU }, (_, u) => msMu(u / (MU - 1))),
     sin = mus.map((m) => Math.sqrt(1 - m * m)),
@@ -83,36 +88,42 @@ export function multi(o: Opt): Multi {
         }
       }
       if (ground) for (let i = 0; i < N; i++) K[i][v * M + MV] += (T[i] * wt) / Math.PI;
+      else for (let i = 0; i < N; i++) S0[N * v + i] += T[i] * wt;
     }
   }
   for (let i = 0; i < N; i++) {
     /* 地面: 出ていく光 = 反射率 ×（受ける光 + 太陽の直射） */
     const k = K[i],
       A = new Float64Array(M * M),
-      B = new Float64Array(M * MU);
+      /* 最後の列は、大気の外の全体が光るとき */
+      Q = MU + 1,
+      B = new Float64Array(M * Q);
     for (let w = 0; w < M; w++) k[MV * M + w] *= o.alb[i];
     for (let u = 0; u < MU; u++) {
-      for (let v = 0; v < M; v++) B[v * MU + u] = J[N * (u * M + v) + i];
+      for (let v = 0; v < M; v++) B[v * Q + u] = J[N * (u * M + v) + i];
       const s = mus[u] > 0 ? column(c, c.R, mus[u], sc) : null;
-      B[MV * MU + u] = o.alb[i] * (B[MV * MU + u] + (s ? mus[u] * sc[3] * trans(o, sc, i) : 0));
+      B[MV * Q + u] = o.alb[i] * (B[MV * Q + u] + (s ? mus[u] * sc[3] * trans(o, sc, i) : 0));
     }
+    for (let v = 0; v < M; v++) B[v * Q + MU] = S0[N * v + i] * (v === MV ? o.alb[i] : 1);
     for (let v = 0; v < M; v++) for (let w = 0; w < M; w++) A[v * M + w] = (v === w ? 1 : 0) - k[v * M + w];
     for (let p = 0; p < M; p++)
       for (let v = p + 1; v < M; v++) {
         const f = A[v * M + p] / A[p * M + p];
         if (!f) continue;
         for (let w = p; w < M; w++) A[v * M + w] -= f * A[p * M + w];
-        for (let u = 0; u < MU; u++) B[v * MU + u] -= f * B[p * MU + u];
+        for (let u = 0; u < Q; u++) B[v * Q + u] -= f * B[p * Q + u];
       }
     for (let v = M - 1; v >= 0; v--)
-      for (let u = 0; u < MU; u++) {
-        let q = B[v * MU + u];
-        for (let w = v + 1; w < M; w++) q -= A[v * M + w] * B[w * MU + u];
-        B[v * MU + u] = q / A[v * M + v];
-        if (v < MV) out[N * (v * MU + u) + i] = B[v * MU + u];
+      for (let u = 0; u < Q; u++) {
+        let q = B[v * Q + u];
+        for (let w = v + 1; w < M; w++) q -= A[v * M + w] * B[w * Q + u];
+        B[v * Q + u] = q / A[v * M + v];
+        if (v === MV) continue;
+        if (u < MU) out[N * (v * MU + u) + i] = B[v * Q + u];
+        else up[N * v + i] = B[v * Q + u];
       }
   }
-  return out;
+  return { ms: out, up };
 }
 /** 表を読む。高さ h [km]・太陽の高さの余弦。桁の違う値の間をとるので、平方根で補間する（GPU の半精度でも夜の値を残せる） */
 export function multiAt(ms: Multi, top: number, h: number, mu: number, i: number): number {
@@ -125,6 +136,13 @@ export function multiAt(ms: Multi, top: number, h: number, mu: number, i: number
     q = N * (b * MU + a) + i;
   const r = (j: number): number => Math.sqrt(Math.max(0, ms[j]));
   return ((r(q) * (1 - f) + r(q + N) * f) * (1 - g) + (r(q + N * MU) * (1 - f) + r(q + N * MU + N) * f) * g) ** 2;
+}
+/** 夜の表を読む。高さ h [km] */
+export function upAt(up: Multi, top: number, h: number, i: number): number {
+  const y = msV(h, top),
+    b = Math.min(MV - 2, Math.floor(y)),
+    g = y - b;
+  return (Math.sqrt(up[N * b + i]) * (1 - g) + Math.sqrt(up[N * (b + 1) + i]) * g) ** 2;
 }
 
 export interface Look {
@@ -178,6 +196,35 @@ export function look(o: Opt, ms: Multi, h: number, vz: number, sun: number, nu: 
   }
   return { L, T, ground, d };
 }
+/** 大気の外から来る夜の光。over は視線の先の光、mean は上の半球の平均 */
+export function glow(o: Opt, up: Multi, h: number, vz: number, over: Spec, mean: Spec, n = 40): Spec {
+  const { c } = o,
+    r = c.R + h,
+    { d, ground } = reach(c, r, vz),
+    L = new Float64Array(N),
+    T = new Float64Array(N).fill(1);
+  let s0 = 0;
+  for (let k = 0; k < n; k++) {
+    const s1 = d * ((k + 1) / n) ** 2,
+      s = (s0 + s1) / 2,
+      ds = s1 - s0;
+    s0 = s1;
+    const hh = Math.max(0, Math.sqrt(r * r + s * s + 2 * r * vz * s) - c.R),
+      dr = Math.exp(-hh / c.hr) / c.hr,
+      dm = Math.exp(-hh / c.hm) / c.hm,
+      od = o3d(hh);
+    for (let i = 0; i < N; i++) {
+      const X = o.r[i] * dr + o.mx[i] * dm + o.o[i] * od,
+        e = Math.exp(-X * ds);
+      if (X > 1e-12) L[i] += ((1 - e) / X) * T[i] * (o.r[i] * dr + o.mq[i] * dm) * upAt(up, c.top, hh, i) * mean[i];
+      T[i] *= e;
+    }
+  }
+  for (let i = 0; i < N; i++) L[i] += T[i] * (ground ? floorE(o, up, i) * (o.alb[i] / Math.PI) * mean[i] : over[i]);
+  return L;
+}
+/** 大気の外の全体が明るさ 1 で光るときに、地面の受ける光。届く光の平均から、地面の照り返しの分を除く */
+export const floorE = (o: Opt, up: Multi, i: number): number => (2 * Math.PI * up[i]) / (1 + o.alb[i]);
 /** まっすぐ届く太陽の光（大気の外を 1 とした割合）と、通る空気の量。太陽が隠れているときは null */
 export function direct(o: Opt, h: number, sun: number): { T: Spec; col: [number, number, number] } | null {
   const c = column(o.c, o.c.R + h, sun);

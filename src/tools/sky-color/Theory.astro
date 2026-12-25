@@ -50,6 +50,36 @@ const REFS: readonly RefItem[] = [
     src: 'A. Lange et al., “Revisiting the question ‘Why is the sky blue?’,” Atmospheric Chemistry and Physics 23, 14829–14839, 2023',
     url: 'https://acp.copernicus.org/articles/23/14829/2023/',
   },
+  {
+    for: '大気光の明るさと、低い空ほど明るく見える割合',
+    src: 'S. Noll et al., “An atmospheric radiation model for Cerro Paranal. I. The optical spectral range,” Astronomy & Astrophysics 543, A92, 2012',
+    url: 'https://doi.org/10.1051/0004-6361/201219040',
+  },
+  {
+    for: '黄道光の明るさ',
+    src: 'Ch. Leinert et al., “The 1997 reference of diffuse night sky brightness,” Astronomy and Astrophysics Supplement Series 127, 1–99, 1998（表 17）',
+    url: 'https://doi.org/10.1051/aas:1998105',
+  },
+  {
+    for: '星の光の合計',
+    src: 'C. R. Benn, S. L. Ellison, “La Palma night-sky brightness,” arXiv:astro-ph/9909153, 1999',
+    url: 'https://arxiv.org/abs/astro-ph/9909153',
+  },
+  {
+    for: '満月の明るさと色',
+    src: 'H. H. Kieffer, T. C. Stone, “The Spectral Irradiance of the Moon,” The Astronomical Journal 129, 2887–2901, 2005',
+    url: 'https://doi.org/10.1086/430185',
+  },
+  {
+    for: '月夜の空の明るさ（計算との比べ合わせ）',
+    src: 'A. Jones et al., “An advanced scattered moonlight model for Cerro Paranal,” Astronomy & Astrophysics 560, A91, 2013',
+    url: 'https://doi.org/10.1051/0004-6361/201322433',
+  },
+  {
+    for: '暗い所で色が見分けられなくなる割合',
+    src: 'G. Krawczyk, “Perception-inspired Tone Mapping,” Universität des Saarlandes, 2007（式 4.7 と 4.15）',
+    url: 'https://people.mpi-inf.mpg.de/alumni/d4/2014/krawczyk/phd/krawczyk07phd_final.pdf',
+  },
 ];
 ---
 <h3>分子による散乱（レイリー散乱）</h3>
@@ -85,6 +115,17 @@ const REFS: readonly RefItem[] = [
 <h3>日が沈んだ後の青（オゾンの吸収）</h3>
 <p>日が沈んだ直後は、地面に光が当たらなくても高さ数十 km の空気には光が当たります。その光は高さ 25 km あたりに多いオゾンの中を長く通ります。オゾンは 600 nm あたりの黄色から橙色の光を吸収するので、頭の上の空は青く見えます<Cite n={9} />。オゾンの量を 0 にすると、この青が薄れます。</p>
 
+<h3>夜の空の光</h3>
+<p>太陽が地平線の 18° より下へ沈むと、空に太陽の光は届きません。月のない夜の空は、次の 3 つの光で弱く光ります。</p>
+<ul class="tl">
+  <li>大気光: 高さ 90 km ほどの空気が、昼に受けた太陽のエネルギーを使って自分で出す光<Cite n={10} /></li>
+  <li>星の光: 目に見えない暗い星の分も含む。天の川に近いほど明るい<Cite n={12} /></li>
+  <li>黄道光: 惑星のあいだに漂うちりが散らした太陽の光。太陽の通り道に沿って明るい<Cite n={11} /></li>
+</ul>
+<p>合わせても昼の空の 1000 万分の 1 ほどの明るさです。どれも青い光が少ないので、長い露出で写すと空は茶色がかって見えます。</p>
+<p>満月の光は、月の面で跳ね返った太陽の光です。明るさは太陽の 45 万分の 1 で、色は太陽より少し赤みがかっています<Cite n={13} />。空気の分子での散らばり方は太陽の光と同じなので、満月の夜の空も長い露出で写すと青くなります。計算した満月の夜の空の明るさは、天文台で使われている模型<Cite n={14} />の 0.90〜1.00 倍でした。</p>
+<p>空の明るさが 1 平方メートルあたり 0.04 カンデラを下回ると、目は色を見分けにくくなります<Cite n={15} />。「目」を選ぶと、色を薄め、暗さを残した絵になります。</p>
+
 <h3>ちりによる散乱（ミー散乱）</h3>
 <p>かすみや黄砂の粒は、大きさが光の波長と同じくらいか、それより大きくなります。このような球の粒による散乱をミー散乱といい、粒の半径 <math><mi>r</mi></math> と波長の比 <math><mi>x</mi></math> で様子が変わります。</p>
 <div class="eqs">
@@ -108,6 +149,11 @@ const REFS: readonly RefItem[] = [
   <li>「空気の量」を変えても、空気の高さの分布は変えない</li>
   <li>地面の照り返しは地球で 10 % とし、火星では赤い光ほど強くした</li>
   <li>惑星の図では、高さ 60 km までの空気の厚みを 10 倍に広げて描いた。断面図の比は実物どおり</li>
+  <li>場所は赤道、日は秋分とした。太陽はまっすぐ沈み、-90° が真夜中になる</li>
+  <li>月は満月だけで、いつも太陽の反対側にある。ちょうど反対側では月食になるので、5° ずらした</li>
+  <li>星は 8 等までを本物の位置・明るさ・色で描く。それより暗い星の光は、天の川からの角度だけで決まる滑らかな明るさにした</li>
+  <li>火星の夜は、星の光と黄道光だけで計算する。大気光はそろった観測値がなく、火星の月は暗いので入れていない</li>
+  <li>「目」の暗さは、昼との差が分かるように決めた目安</li>
   <li>地上の景色・宇宙から見た雲・火星の模様は架空のもの</li>
 </ul>
 

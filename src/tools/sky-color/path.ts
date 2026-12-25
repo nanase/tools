@@ -8,6 +8,8 @@ import { graze, isDark, RAD, type Shot, SPACE, sky } from './view';
 export const TOP = 60;
 /** 沈んだ太陽の光のうち、図に描く 2 本が目の真上を通る高さ [km]。低いほうは分子、高いほうはオゾンが多い */
 export const OVER = { low: 12, high: 38 } as const;
+/** 太陽がこれより下なら、光は図に入る空気を通らないので、道すじを描かない [°] */
+export const DEEP = -12;
 
 export interface Pt {
   /** 横（太陽の側が正）と、地面からの縦 [km]。原点は立つ場所 */
@@ -63,6 +65,8 @@ export function path(s: Shot, sun = s.sun, over: number = OVER.low, n = 90): Pat
     }
     return { pts, mass: g ? (direct(o, g.h, g.mu)?.col[0] ?? null) : null };
   }
+  /* 深く沈んだ太陽の光は、図に入る空気を通らない */
+  if (sun < DEEP) return { pts, mass: null };
   const e = sun * RAD,
     h = isDark(s, sun) ? (R + Math.max(over, s.h)) / Math.cos(e) - R : s.h,
     r = R + h,

@@ -61,12 +61,18 @@ export function toRgb(s: ArrayLike<number>): [number, number, number] {
 export const lum = (c: readonly number[]): number => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 /** 写真らしい明暗の差（1 なら差を付けない） */
 export const GAMMA = 1.25;
-/** 露出を掛けた線形の色 → 画面の色（0〜255）。明るすぎる所は色あいを保ちながら白へ寄せる。シェーダの tone と同じ式 */
-export function tone(c: readonly number[], ev: number): [number, number, number] {
+/** 色の分からない桿体だけで見ている度合い。y は明るさ [cd/m²]（Hunt 1995） */
+export const rods = (y: number): number => 0.04 / (0.04 + y);
+/** 桿体で見た光の色（Krawczyk 2007） */
+export const ROD_RGB = [1.05, 0.97, 1.27] as const;
+/** 露出を掛けた線形の色 → 画面の色（0〜255）。明るすぎる所は色あいを保ちながら白へ寄せる。シェーダの tone と同じ式。 eye は、目で見た色にするときの cd/m² への倍率 */
+export function tone(c: readonly number[], ev: number, eye = 0): [number, number, number] {
   const y = Math.max(1e-12, lum(c)),
     m = Math.min(c[0], c[1], c[2]),
-    k = m < 0 ? y / (y - m) : 1;
-  const q = [0, 1, 2].map((i) => Math.max(0, y + (c[i] - y) * k) * ev),
+    k = m < 0 ? y / (y - m) : 1,
+    /* 暗い所を見る目は、色が分からなくなる */
+    d = eye ? rods(y * eye) : 0;
+  const q = [0, 1, 2].map((i) => Math.max(0, (y + (c[i] - y) * k) * (1 - d) + ROD_RGB[i] * y * d) * ev),
     top = Math.max(q[0], q[1], q[2], 1e-12),
     t = 1 - Math.exp(-(top ** GAMMA)),
     w = 0.55 * (1 - Math.exp(-0.22 * Math.max(0, top - 1.2)));

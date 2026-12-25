@@ -1,16 +1,33 @@
 /** 空の色: 光学的深さ・通る空気の量・空の色の傾き・惑星の図の位置・例の説明・保存した条件の検証・しくみの図 */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { type Air, BODY, optics, tauR } from '../src/tools/sky-color/air';
 import { zoom } from '../src/tools/sky-color/bars';
-import { EXAMPLES, example, explain, FIRST, LONGEST, orbit } from '../src/tools/sky-color/examples';
-import { globeAt, massText, SUN, spotAt, sunAtPoint } from '../src/tools/sky-color/globe';
+import { EXAMPLES, example, explain, FIRST, framing, LONGEST, orbit } from '../src/tools/sky-color/examples';
+import { fromSlide, globeAt, massText, SLIDE, SUN, spotAt, sunAtPoint, toSlide } from '../src/tools/sky-color/globe';
 import { LAM } from '../src/tools/sky-color/grid';
 import { STEPS } from '../src/tools/sky-color/how';
+import { magE, readStars, STAR, turnSky } from '../src/tools/sky-color/night';
 import { path } from '../src/tools/sky-color/path';
 import { direct, look } from '../src/tools/sky-color/scatter';
-import { N, toRgb } from '../src/tools/sky-color/spectrum';
+import { lum, N, sunAt, tone, toRgb } from '../src/tools/sky-color/spectrum';
 import { readShot } from '../src/tools/sky-color/state';
-import { dip, dir, dot, exposure, graze, isDark, RAD, type Shot, sky } from '../src/tools/sky-color/view';
+import {
+  DAY_EV,
+  dip,
+  dir,
+  dot,
+  exposure,
+  graze,
+  isDark,
+  lights,
+  moonUp,
+  nightOf,
+  RAD,
+  type Shot,
+  sky,
+  view,
+} from '../src/tools/sky-color/view';
 
 const EARTH: Air = { planet: 'earth', air: 1, tau: 0.06, dust: 'haze', du: 300 };
 const clean: Air = { ...EARTH, tau: 0, du: 0 };
@@ -180,17 +197,130 @@ describe('惑星の図', () => {
       expect(cx + 1.1 * R).toBeLessThan(w);
     }
   });
-  const g = globeAt(392, 392);
   it('立つ場所の位置から、太陽の高さへ戻る', () => {
-    for (const v of [-12, 0, 2.5, 45, 90]) {
-      const [x, y] = spotAt(g, v);
-      expect(sunAtPoint(g, x, y)).toBeCloseTo(v, 6);
-    }
+    for (const [w, h] of [
+      [392, 392],
+      [350, 228],
+    ])
+      for (const v of [-89, -60, -30, -12, 0, 2.5, 45, 89]) {
+        const [x, y] = spotAt(globeAt(w, h, v), v);
+        expect(sunAtPoint(w, h, x, y)).toBeCloseTo(v, 4);
+      }
   });
   it('惑星の裏側では、近いほうの端で止まる', () => {
-    expect(sunAtPoint(g, g.cx + 5, g.cy + g.R)).toBe(SUN[1]);
-    expect(sunAtPoint(g, g.cx - g.R, g.cy)).toBe(SUN[0]);
-    expect(sunAtPoint(g, g.cx - g.R, g.cy + 20)).toBe(SUN[0]);
+    const { cx, cy, R } = globeAt(392, 392, 90);
+    expect(sunAtPoint(392, 392, cx + 5, cy + R)).toBeCloseTo(SUN[1], 4);
+    expect(sunAtPoint(392, 392, 20, 380)).toBeCloseTo(SUN[0], 4);
+  });
+  it('太陽の高さによらず、立つ場所が図の中にある', () => {
+    for (const [w, h] of [
+      [392, 392],
+      [350, 228],
+    ])
+      for (let v = -90; v <= 90; v += 2) {
+        const [x, y] = spotAt(globeAt(w, h, v), v);
+        expect(x, `${w} ${v}`).toBeGreaterThan(10);
+        expect(x).toBeLessThan(w - 10);
+        expect(y).toBeGreaterThan(10);
+        expect(y).toBeLessThan(h - 10);
+      }
+  });
+  it('スライダーの位置と太陽の高さを行き来でき、夕方と薄明では 1 対 1 になる', () => {
+    expect(SLIDE.map(fromSlide)).toEqual([...SUN]);
+    for (const v of [-90, -40, -18, -5, 0, 60]) expect(fromSlide(toSlide(v))).toBeCloseTo(v, 9);
+    expect(toSlide(-12)).toBe(-12);
+  });
+});
+
+describe('夜の空', () => {
+  const night = example('night').s,
+    moon = example('moon').s,
+    seeing = (s: Shot, az: number, el: number) => view(s, dir(az, el)).L;
+  it('月のない夜の空は、測られた明るさと色に近い（V で 21〜22 等/平方秒角、B−V で 1.0）', () => {
+    const L = seeing({ ...night, h: 2.64 }, 120, 60),
+      mean = (a: number, b: number) => L.slice(a, b).reduce((p, q) => p + q, 0) / (b - a),
+      mag = -26.74 - 2.5 * Math.log10(mean(5, 9) / 206265 ** 2);
+    expect(mag).toBeGreaterThan(21);
+    expect(mag).toBeLessThan(22);
+    expect(0.65 - 2.5 * Math.log10(mean(1, 4) / mean(5, 9))).toBeCloseTo(1, 1);
+  });
+  it('満月の夜の空は、ESO SkyCalc の値の 1.5 割以内に収まる', () => {
+    /* 天頂、月の高さ 45°。光子/s/m²/µm/平方秒角。ちりは観測所の高さで光学的深さ 0.05 */
+    const F = [5701, 5941, 6279, 5956, 5404, 4773, 4557, 4325, 4058, 3815, 3561, 3291],
+      L = seeing({ ...moon, sun: -45, h: 2.64, air: { ...EARTH, tau: 0.05 * Math.exp(2.64 / 1.2) } }, 0, 90);
+    F.forEach((f, i) => {
+      const ref = (f * 1.98645e-16 * 4.25452e7) / LAM[i] / sunAt(LAM[i]);
+      expect(Math.abs(L[i] / ref - 1), `${LAM[i]} nm`).toBeLessThan(0.15);
+    });
+  });
+  it('満月の夜の空は青く、月のない夜の空は青くない', () => {
+    const a = toRgb(seeing(moon, 10, 27)),
+      b = toRgb(seeing(night, 10, 27));
+    expect(a[2]).toBeGreaterThan(1.3 * a[0]);
+    expect(b[2]).toBeLessThan(b[0]);
+  });
+  it('昼から真夜中まで動かしても、絵の空の明るさが跳ばない', () => {
+    for (const [air, moonlit] of [
+      [EARTH, false],
+      [EARTH, true],
+      [example('mars').s.air, false],
+    ] as const) {
+      const ev = (v: number, bare: boolean) => {
+        const s = { ...example('noon').s, air, ...framing(air, v, moonlit), sun: v, moon: moonlit };
+        /* 露出を掛けた後の、写る空の明るさ */
+        return Math.log2(exposure(s, sky(air), bare) * lum(toRgb(view(s, dir(s.az, 22), 16).L)));
+      };
+      for (const bare of [false, true]) {
+        let last = ev(10, bare);
+        for (let v = 9.5; v >= -50; v -= 0.5) {
+          const x = ev(v, bare);
+          expect(Math.abs(x - last), `${air.planet} ${v}`).toBeLessThan(0.45);
+          last = x;
+        }
+      }
+    }
+  });
+  it('「昼の N 倍」の基準は、例の「昼」の露出になっている', () => {
+    expect(exposure(example('noon').s) / DAY_EV).toBeCloseTo(1, 1);
+  });
+  it('太陽が出ている間は、夜の光も満月も空に足さない', () => {
+    const s = { ...example('noon').s, moon: true };
+    expect(nightOf(s)).toBeNull();
+    expect(lights(s)).toHaveLength(1);
+    expect(moonUp({ ...moon, air: example('mars').s.air })).toBe(false);
+  });
+  it('秋分の日没のころ、太陽の近くの星は地平線にあり、南の星は左に見える', () => {
+    const turn = turnSky('earth', 0),
+      at = (ra: number, de: number) => {
+        const v = [
+          Math.cos(de * RAD) * Math.cos(ra * RAD),
+          Math.cos(de * RAD) * Math.sin(ra * RAD),
+          Math.sin(de * RAD),
+        ];
+        return turn.map((r) => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
+      };
+    /* 赤経 180° は秋分の太陽の位置。赤経が大きいほど遅れて沈む */
+    expect(at(180, 0)[2]).toBeCloseTo(1, 9);
+    expect(at(210, 0)[1]).toBeCloseTo(0.5, 9);
+    expect(at(210, -30)[0]).toBeCloseTo(-0.5, 9);
+  });
+  it('星の表を読み、明るさと色を求める', () => {
+    const buf = readFileSync('public/proper-motion/stars.bin'),
+      v = readStars(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer);
+    expect(v.length / STAR).toBeGreaterThan(40000);
+    /* いちばん明るいのはシリウス（-1.46 等、赤緯 -16.7°） */
+    expect(Math.asin(v[2]) / RAD).toBeCloseTo(-16.7, 1);
+    expect(lum([v[3], v[4], v[5]]) / (magE(-1.45) * 1e12)).toBeCloseTo(1, 1);
+    expect(v.every(Number.isFinite)).toBe(true);
+  });
+  it('暗い所を見る目の色は薄くなる', () => {
+    const c = toRgb(seeing(moon, 10, 27)),
+      [r, , b] = tone(c, 1e7),
+      [q, , e] = tone(c, 1e7, 133100);
+    expect(e - q).toBeLessThan(b - r);
+  });
+  it('太陽が深く沈んだら、光の道すじと通る空気の量を出さない', () => {
+    for (const s of [night, moon]) expect(path(s)).toEqual({ pts: [], mass: null });
   });
 });
 
@@ -198,6 +328,10 @@ describe('保存した条件', () => {
   const back = (v: unknown) => readShot(JSON.parse(JSON.stringify(v)));
   it('すべての例を読み戻せる', () => {
     for (const { s } of EXAMPLES) expect(back(s)).toEqual(s);
+  });
+  it('月の設定がない古い保存は、月なしとして読む', () => {
+    const { moon: _, ...old } = example('late').s;
+    expect(back(old)).toEqual(example('late').s);
   });
   it('範囲の外の値や、惑星に合わないちりは読まない', () => {
     const s = example('noon').s;

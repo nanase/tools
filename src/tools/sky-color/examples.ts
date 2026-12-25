@@ -1,7 +1,7 @@
 /** 選んで見られる例と、いまの条件で何が起きているかの説明 */
 import type { Air, Planet } from './air';
 import { direct } from './scatter';
-import { dip, isDark, RAD, type Shot, SPACE, sky } from './view';
+import { dip, isDark, moonUp, RAD, type Shot, SPACE, sky } from './view';
 
 const EARTH: Air = { planet: 'earth', air: 1, tau: 0.06, dust: 'haze', du: 300 },
   MARS: Air = { planet: 'mars', air: 1, tau: 0.6, dust: 'mars', du: 0 };
@@ -19,13 +19,32 @@ const ex = (
   air: Air,
   [sun, h]: [number, number],
   [az, el, fov = 50, ev = 0]: [number, number, number?, number?],
-): Example => ({ k, name, s: { air, sun, h, az, el, fov, ev } });
+): Example => ({ k, name, s: { air, sun, h, az, el, fov, ev, moon: false } });
+
+const smooth = (a: number, b: number, v: number): number => {
+  const q = Math.max(0, Math.min(1, (v - a) / (b - a)));
+  return q * q * (3 - 2 * q);
+};
+/** 太陽の高さに合う、カメラの向きと露出。太陽が低いほど太陽の側へ向け、沈んだ後は少し見上げる */
+export function framing(air: Air, sun: number, moon = false): Pick<Shot, 'az' | 'el' | 'fov' | 'ev'> {
+  const k = smooth(12, 38, sun),
+    n = smooth(-7, -20, sun),
+    ev = air.planet === 'mars' ? -1.5 + 1.5 * k : air.dust === 'dust' && air.tau > 0.4 ? 0.1 : -0.4 + 0.2 * k;
+  return { az: 4 + 106 * k, el: 11 + 3 * k + 10 * n, fov: 50, ev: ev + ((moon ? -1 : -2) - ev) * n };
+}
+const dark = (k: string, name: string, air: Air, sun: number, moon = false): Example => ({
+  k,
+  name,
+  s: { air, sun, h: 0.05, ...framing(air, sun, moon), moon },
+});
 
 export const EXAMPLES: readonly Example[] = [
   ex('noon', '昼', EARTH, [55, 0.05], [110, 14, 50, -0.2]),
   ex('late', '夕方', EARTH, [2.5, 0.05], [12, 11, 50, -0.8]),
   ex('set', '日の入り', { ...EARTH, tau: 0.08 }, [0.5, 0.05], [0, 11, 50, -0.3]),
   ex('twi', '薄明', EARTH, [-5, 0.05], [0, 15]),
+  dark('night', '真夜中', EARTH, -90),
+  dark('moon', '満月の夜', EARTH, -50, true),
   ex('mtn', '高い山の上', EARTH, [35, 3.8], [60, 5, 50, -0.4]),
   ex('plane', '飛行機', EARTH, [25, 11], [60, 6, 50, -0.9]),
   ex('space', '宇宙', EARTH, [-19, 400], [0, -18.8, 24, -3.2]),
@@ -58,13 +77,22 @@ const SAY = {
   noOzone: 'オゾンがないと橙色の光も残り、空の青が薄れます。',
   low: '光が空気の中を長く通り、青い光が途中で散らばって赤い光が残ります。',
   high: '目より上の空気が少ないので、空は暗く濃い青に見えます。',
+  night: '太陽が沈みきった空は、星の光と、高い所の空気が自分で出す大気光だけで光ります。',
+  stars: '太陽が沈みきった空は、星の光だけで光ります。',
+  moon: '月の光も空気の分子で散らばるので、空は昼と同じように青くなります。',
+  dim: '暗い所を見る目は、色をほとんど見分けられません。',
   day: '青い光は空気の分子で散らばりやすく、空のどこからも目に届きます。',
 } as const;
 /** いちばん長い説明。場所を先に取るのに使う */
 export const LONGEST = Object.values(SAY).reduce((a, b) => (b.length > a.length ? b : a));
-/** いまの条件で何が起きているか */
-export function explain(s: Shot): string {
+/** いまの条件で何が起きているか。bare は目で見た暗さと色で描いているとき */
+export function explain(s: Shot, bare = false): string {
   const { air: a, sun, h } = s;
+  if (h <= SPACE && sun < -14) {
+    if (bare) return SAY.dim;
+    if (a.air >= 0.02 && moonUp(s)) return SAY.moon;
+    return a.planet === 'mars' || a.air <= 0 ? SAY.stars : SAY.night;
+  }
   if (a.air < 0.02 && a.tau < 0.02) return SAY.none;
   if (a.planet === 'mars' && a.tau < 0.02) return SAY.noDust;
   if (a.planet === 'mars') return sun > 12 ? SAY.marsDay : SAY.marsLow;

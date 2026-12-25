@@ -34,5 +34,6 @@ export function readShot(v: Record<string, unknown> | undefined): Shot | null {
     el,
     fov,
     ev,
+    moon: v.moon === true,
   };
 }

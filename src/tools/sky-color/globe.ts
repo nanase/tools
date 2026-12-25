@@ -6,15 +6,21 @@
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { type Air, BODY } from './air';
 import { drawBeam, drawDots, drawGlow, drawLabel, drawSpot, type Mark } from './beam';
-import { type Pt, path, TOP } from './path';
+import { DEEP, type Pt, path, TOP } from './path';
 import type { SkyGL } from './sky-gl';
 import { hue } from './spectrum';
-import { graze, isDark, RAD, type Shot, SPACE } from './view';
+import { graze, isDark, moonUp, RAD, type Shot, SPACE } from './view';
 
 /** 空気の層の厚みを広げる倍率 */
 export const THICK = 10;
-/** 太陽の高さの範囲 [°] */
-export const SUN = [-12, 90] as const;
+/** 太陽の高さの範囲 [°]。-90° は真夜中 */
+export const SUN = [-90, 90] as const;
+/** スライダーの位置の範囲と、位置 ↔ 太陽の高さ。薄明の終わり（-18°）までは 1 対 1、その下は速く動かす */
+export const SLIDE = [-30, 90] as const;
+const TWI = -18,
+  FAST = (TWI - SUN[0]) / (TWI - SLIDE[0]);
+export const toSlide = (sun: number): number => (sun < TWI ? TWI + (sun - TWI) / FAST : sun);
+export const fromSlide = (v: number): number => (v < TWI ? TWI + (v - TWI) * FAST : v);
 /** 太陽の向きの経度 [rad]。日本が夕方の少し手前に来る */
 const LON = 95 * RAD;
 /** 目を置く高さ（惑星の半径の何倍か）と、絵の半分の幅に惑星の半径が占める割合 */
@@ -27,23 +33,33 @@ export interface Globe {
   cy: number;
   R: number;
 }
-/** 図の大きさ → 惑星の置き場所。昼から夕方までの右上の 4 分の 1 を大きく見せる */
-export function globeAt(w: number, h: number): Globe {
+/** 図の大きさ → 惑星の置き場所。昼から夕方までは右上の 4 分の 1 を大きく見せ、太陽が沈むにつれて全体が入るまで引く */
+export function globeAt(w: number, h: number, sun = 0): Globe {
   /* 狭い図でも、真昼の光が右に収まる大きさにする */
-  const R = Math.min(h * 0.56, (w / 2 - 6) / 0.68);
-  return { R, cx: w / 2 - R * 0.42, cy: h * 0.79 };
+  const R = Math.min(h * 0.56, (w / 2 - 6) / 0.68),
+    q = Math.min(1, Math.max(0, (sun + 5) / -85)),
+    k = q * q * (3 - 2 * q),
+    far = Math.min(w, h) * 0.4,
+    mix = (a: number, b: number): number => a + (b - a) * k;
+  return { R: mix(R, far), cx: mix(w / 2 - R * 0.42, w / 2 + 6), cy: mix(h * 0.79, h / 2) };
 }
 /** 太陽の高さ sun [°] に見える所の位置。r は中心からの距離 [px] */
 export const spotAt = (g: Globe, sun: number, r = g.R): [number, number] => [
   g.cx + r * Math.sin(sun * RAD),
   g.cy - r * Math.cos(sun * RAD),
 ];
-/** 図の上の位置 → 太陽の高さ [°] */
-export const sunAtPoint = (g: Globe, x: number, y: number): number => {
-  const v = Math.atan2(x - g.cx, g.cy - y) / RAD;
-  /* 図の下の半分では、近いほうの端に止める */
-  return v > 135 || v < SUN[0] - 60 ? (v > 135 ? SUN[1] : SUN[0]) : Math.max(SUN[0], Math.min(SUN[1], v));
-};
+/** 図の上の位置 → 太陽の高さ [°]。惑星の置き場所も太陽の高さで変わるので、2 つが合う所を探す */
+export function sunAtPoint(w: number, h: number, x: number, y: number): number {
+  let [a, b]: [number, number] = [...SUN];
+  for (let i = 0; i < 40; i++) {
+    const m = (a + b) / 2,
+      g = globeAt(w, h, m),
+      v = Math.atan2(x - g.cx, g.cy - y) / RAD;
+    if (v > m) a = m;
+    else b = m;
+  }
+  return (a + b) / 2;
+}
 /** 高さ h [km] → 惑星の中心からの距離 [px]。空気の層の厚みだけを広げる */
 export const radius = (g: Globe, air: Air, h: number): number => g.R * (1 + (THICK * h) / BODY[air.planet].R);
 
@@ -71,8 +87,9 @@ export class GlobeView {
   private h = 0;
   constructor(readonly cv: HTMLCanvasElement) {}
 
-  get at(): Globe {
-    return globeAt(this.cv.clientWidth, this.cv.clientHeight);
+  /** 図の上の位置 → 太陽の高さ [°] */
+  sunAt(x: number, y: number): number {
+    return sunAtPoint(this.cv.clientWidth, this.cv.clientHeight, x, y);
   }
   /** 陸の形が届いたときなど、惑星の絵を描き直させる */
   stale(): void {
@@ -89,7 +106,7 @@ export class GlobeView {
     const to = this.back.getContext('2d');
     if (!to) return;
     const fov = (2 * Math.atan(Math.tan(Math.asin(1 / (1 + FAR))) / FILL)) / RAD,
-      shot: Shot = { air: s.air, sun: 0, h: FAR * BODY[s.air.planet].R, az: -90, el: -90, fov, ev: 0 };
+      shot: Shot = { air: s.air, sun: 0, h: FAR * BODY[s.air.planet].R, az: -90, el: -90, fov, ev: 0, moon: false };
     gl.draw(shot, px, px, to, 0, 0, { ev: s.air.planet === 'mars' ? 24 : 11, lon: LON, pole: true });
     this.backKey = key;
   }
@@ -102,14 +119,15 @@ export class GlobeView {
     if (!g) return;
     this.w = w;
     this.h = h;
-    const c = globeAt(w, h),
+    const c = globeAt(w, h, s.sun),
       { R, cx, cy } = c,
       mars = s.air.planet === 'mars',
       rt = radius(c, s.air, TOP);
     g.fillStyle = '#000';
     g.fillRect(0, 0, w, h);
     if (gl) {
-      this.planet(gl, s, R);
+      /* 絵はいちばん大きいときに合わせて 1 枚だけ描き、縮めて使う */
+      this.planet(gl, s, globeAt(w, h).R);
       const S = (2 * R) / FILL;
       g.drawImage(this.back, cx - S / 2, cy - S / 2, S, S);
     } else {
@@ -183,7 +201,7 @@ export class GlobeView {
     /* 真昼 */
     const [nx, ny] = spotAt(c, 90, at),
       noon = path(space ? { ...s, h: 0.05 } : s, 90);
-    if (s.sun < 60) {
+    if (s.sun < 60 && s.sun > -5.5) {
       drawBeam(g, place(noon.pts, [cx + rt, ny], [nx, ny]), 2, 0.85);
       g.strokeStyle = 'rgb(255 255 255 / .45)';
       g.lineWidth = 1.2;
@@ -197,7 +215,8 @@ export class GlobeView {
     /* いまの光。沈んだ後は、立つ場所の真上の高い所を通る。宇宙の目には、空気の層をかすめて届く */
     const p = path(s),
       spot = spotAt(c, s.sun, at),
-      up = dark ? BODY[s.air.planet].R * (1 / Math.cos(s.sun * RAD) - 1) + Math.max(25, s.h) : 0,
+      deep = dark && s.sun < DEEP,
+      up = dark && !deep ? BODY[s.air.planet].R * (1 / Math.cos(s.sun * RAD) - 1) + Math.max(25, s.h) : 0,
       low = space ? graze(s) : null,
       to: [number, number] = low
         ? [cx + R * Math.tan(s.sun * RAD), cy - radius(c, s.air, low.low)]
@@ -205,7 +224,7 @@ export class GlobeView {
           ? spotAt(c, s.sun, radius(c, s.air, up))
           : spot,
       x0 = entry(c, rt, to[1]),
-      inside = low ? low.low < TOP : up < TOP && x0 > to[0];
+      inside = low ? low.low < TOP : !deep && up < TOP && x0 > to[0];
     this.marks = inside ? place(p.pts, [x0, to[1]], low ? [2 * cx - x0, to[1]] : to) : [];
     g.save();
     g.beginPath();
@@ -216,10 +235,13 @@ export class GlobeView {
     g.restore();
     g.strokeStyle = 'rgb(255 255 255 / .8)';
     g.lineWidth = 1.6;
-    g.beginPath();
-    g.moveTo(w, to[1]);
-    g.lineTo(inside && !low ? x0 : low ? to[0] : 0, to[1]);
-    g.stroke();
+    if (!deep) {
+      g.beginPath();
+      g.moveTo(w, to[1]);
+      g.lineTo(inside && !low ? x0 : low ? to[0] : 0, to[1]);
+      g.stroke();
+    }
+    if (moonUp(s)) this.moonlight(g, c, rt, spot);
     drawBeam(g, this.marks, 5);
     if (dark && inside) {
       g.setLineDash([3, 4]);
@@ -255,10 +277,19 @@ export class GlobeView {
     const [lx, ly] = spotAt(c, s.sun, R - 28);
     if (space) drawLabel(g, '宇宙にある目', Math.max(46, mx), my - 18, { align: 'center', weight: 700 });
     else {
-      drawLabel(g, '立つ場所', Math.max(32, Math.min(w - 32, lx - (s.sun > 45 ? 14 : 0))), ly + (s.sun > 40 ? 18 : 6), {
-        align: 'center',
-        weight: 700,
-      });
+      /* 夜の側では、印の右に添える */
+      if (s.sun < -25) drawLabel(g, '立つ場所', mx + 16, my + 4, { weight: 700 });
+      else
+        drawLabel(
+          g,
+          '立つ場所',
+          Math.max(32, Math.min(w - 32, lx - (s.sun > 45 ? 14 : 0))),
+          ly + (s.sun > 40 ? 18 : 6),
+          {
+            align: 'center',
+            weight: 700,
+          },
+        );
       if (inside && p.mass !== null) {
         const m = massText(p.mass);
         drawLabel(g, `通る空気 ${m}`, Math.min(w - 8, Math.max(x0 + 6, (x0 + to[0]) / 2 + 60)), to[1] - 9, {
@@ -268,6 +299,23 @@ export class GlobeView {
         });
       }
     }
+  }
+
+  /** 太陽の反対側から届く満月の光 */
+  private moonlight(g: CanvasRenderingContext2D, c: Globe, rt: number, [x, y]: readonly [number, number]): void {
+    const at = c.cx - Math.sqrt(Math.max(0, rt * rt - (c.cy - y) ** 2));
+    g.strokeStyle = '#c9d6ee';
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.moveTo(0, y);
+    g.lineTo(Math.min(at, x), y);
+    g.stroke();
+    g.lineWidth = 4;
+    g.beginPath();
+    g.moveTo(Math.min(at, x), y);
+    g.lineTo(x, y);
+    g.stroke();
+    drawLabel(g, '満月の光', 6, y - 9, { color: '#c9d6ee' });
   }
 
   /** 控えた絵に、進む光の粒を重ねて出す。t は秒で、0 なら粒を描かない */

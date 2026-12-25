@@ -15,6 +15,10 @@
 .sky-sun::before{bottom:calc(100% + 5px);border-top:0;border-bottom:8px solid #fff}
 .sky-sun::after{top:calc(100% + 5px);border-bottom:0;border-top:8px solid #fff}
 .sky-aim{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px rgb(0 0 0/.55),inset 0 0 0 1.5px rgb(0 0 0/.4);pointer-events:none}
+.sky-see{position:absolute;left:8px;top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.sky-see[hidden]{display:none}
+.sky-see .seg button{font-family:var(--sans)}
+.sky-see span{font-size:12.5px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
 .sky-msg{position:absolute;inset:0;display:grid;place-content:center;margin:0;padding:0 20px;color:var(--vf-msg-ink);text-align:center}
 .sky-msg[hidden]{display:none}
 
@@ -29,7 +33,7 @@
 .sky-sl label{font-weight:700}
 .sky-sl output{font:700 17px/1 var(--mono);text-align:right;white-space:nowrap}
 .sky-sl .sl{position:relative}
-.sky-hz{position:absolute;left:calc(11.76% + 2px);top:calc(100% - 6px);transform:translateX(-50%);font:500 11.5px/1 var(--sans);color:var(--ink-2);white-space:nowrap;pointer-events:none}
+.sky-hz{position:absolute;left:calc(25% + 4px);top:calc(100% - 6px);transform:translateX(-50%);font:500 11.5px/1 var(--sans);color:var(--ink-2);white-space:nowrap;pointer-events:none}
 .sky-say{margin:12px 0 8px;font-size:15.5px;line-height:1.65}
 
 /* 空気とちりの量 */
