@@ -68,7 +68,7 @@ const shape = shapeRows({ len: 100, mid: 100 }, RANGE.mid[1]);
           <Row k="scope" name="寸法を変える板" sub="選んだ板は、楽器の図で囲んだ板" nosave noreset class="chr segr long">
             <div class="c-val"><Seg labelledby="n-scope" describedby="t-scope" choices={[['all', 'すべての板'], ['one', '選んだ板だけ']]} value="all" /></div>
           </Row>
-          <p class="xy-to"><span id="xy-to" aria-live="polite"></span><span class="xy-wait" id="xy-wait">作り直し中…</span></p>
+          <p class="xy-to"><span id="xy-to" aria-live="polite"></span><span class="xy-wait" id="xy-wait"></span></p>
           <ParamRow d={shape.len} />
           <ParamRow d={shape.mid} />
         </div>
@@ -82,7 +82,7 @@ const shape = shapeRows({ len: 100, mid: 100 }, RANGE.mid[1]);
       <Panel hid="hd-one" title="選んだ板" class="xy-p2" fixed>
         <div class="xy-side">
           <p class="xy-note"><b id="xy-kana"></b><span id="xy-abc"></span><span id="xy-mat"></span></p>
-          <p class="xy-ghost" id="xy-ghost">破線: もとの板</p>
+          <p class="xy-ghost" id="xy-ghost"></p>
           <canvas class="xy-close" id="xy-close" role="img" aria-label="選んだ板を横から見た図。両端と中央が大きく揺れ、節はほとんど動かない"></canvas>
         </div>
         <p class="xy-dim"><span id="xy-dim"></span><span id="xy-diff"></span></p>

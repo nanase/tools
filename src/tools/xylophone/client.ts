@@ -154,8 +154,8 @@ function showBar(bar: Bar): void {
   setText('#xy-mat', bar.mat.name);
   setText('#xy-dim', `長さ ${mm(bar.L, 0)} mm・中央の厚さ ${mm(bar.h[0], 1)} mm`);
   setText('#xy-diff', t === '0.0' ? 'もとの高さと同じ' : `もとの高さより ${t} 半音${d > 0 ? '高い' : '低い'}`);
-  setText('#xy-ghost', `破線: もとの板${bar.mat.id === kind.mat ? '' : `\n（${MATS[kind.mat].name}）`}`);
-  $('#xy-ghost').classList.toggle('on', bar !== barOf(kind, bar.n));
+  const from = bar.mat.id === kind.mat ? '' : `\n（${MATS[kind.mat].name}）`;
+  setText('#xy-ghost', bar === barOf(kind, bar.n) ? '' : `破線: もとの板${from}`);
 }
 
 /* ---------- 板の設定 ---------- */
@@ -265,8 +265,8 @@ function* prepare(): Generator<void, void> {
 let slow: ReturnType<typeof setTimeout> | undefined;
 const rebuild = new Rebuild(prepare, (on) => {
   clearTimeout(slow);
-  if (on) slow = setTimeout(() => $('#xy-wait').classList.add('on'), 150);
-  else $('#xy-wait').classList.remove('on');
+  if (on) slow = setTimeout(() => setText('#xy-wait', '作り直し中…'), 150);
+  else setText('#xy-wait', '');
 });
 
 /* ---------- 曲 ---------- */

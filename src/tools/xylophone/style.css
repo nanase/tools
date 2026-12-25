@@ -27,18 +27,17 @@
 .xy-parts em{font:500 14px var(--mono);color:var(--ink-2)}
 .xy-parts i{grid-column:1/-1;height:9px;border-radius:5px;background:linear-gradient(var(--ch1),var(--ch1)) 0/var(--v,0%) 100% no-repeat var(--line)}
 .xy-note #xy-mat{margin-left:10px}
-.xy-ghost{position:absolute;right:2px;bottom:2px;text-align:right;white-space:pre-line;pointer-events:none;margin:0;font-size:12.5px;color:var(--ink-2);visibility:hidden}
-.xy-ghost.on{visibility:visible}
+.xy-ghost{position:absolute;right:2px;bottom:2px;text-align:right;white-space:pre-line;pointer-events:none;margin:0;font-size:12.5px;color:var(--ink-2)}
 .xy-dim{display:flex;flex-wrap:wrap;gap:2px 18px;margin:8px 0 0;font-size:14px}
 .xy-to{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;margin:8px 0 4px;font-size:14px;font-weight:600}
-.xy-own{display:flex;align-items:center;gap:8px;margin:10px 0 0 2px;font-size:14px}
+.xy-own{display:flex;min-height:32px;align-items:center;gap:8px;margin:10px 0 0 2px;font-size:14px}
 .xy-own::before{content:"";width:10px;height:10px;border-radius:50%;background:#5fd0f0;box-shadow:0 0 0 1.5px var(--ink)}
 .xy-own button{height:32px;margin-left:auto;padding:0 12px;border:1px solid var(--line-2);border-radius:7px;background:var(--surface);color:var(--ink);font:500 13px/1 var(--sans);cursor:pointer}
 .xy-own button:hover{border-color:var(--ink-2)}
-.xy-own:not(.mod){visibility:hidden}
+/* 出さない間も、行の高さは保つ */
+.xy-own:not(.mod)::before,.xy-own:not(.mod)>*{display:none}
 .xy-keep{margin:8px 0 0;font-size:12.5px;color:var(--ink-2)}
-.xy-wait{font-size:12.5px;font-weight:400;color:var(--ink-2);visibility:hidden}
-.xy-wait.on{visibility:visible}
+.xy-wait{font-size:12.5px;font-weight:400;color:var(--ink-2)}
 .xy-col{display:contents}
 .xy-p2{order:1}
 .xy-p3{order:2}
