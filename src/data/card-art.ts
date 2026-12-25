@@ -96,6 +96,7 @@ import * as pid from '@lib/cards/arts/pid';
 import * as pm from '@lib/cards/arts/pm';
 import * as pn from '@lib/cards/arts/pn';
 import * as png from '@lib/cards/arts/png';
+import * as pol from '@lib/cards/arts/pol';
 import * as prl from '@lib/cards/arts/prl';
 import * as pt from '@lib/cards/arts/pt';
 import * as pz from '@lib/cards/arts/pz';
@@ -261,6 +262,7 @@ const ARTS = {
   wh,
   cp,
   pcl,
+  pol,
   prl,
   wb,
   nm,

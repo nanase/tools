@@ -786,7 +786,7 @@ const LIST = [
     t: 'カメラレンズ',
     d: '実在のレンズのデータで光線を追跡してボケや収差を再現します',
     ic: 'ln',
-    r: ['focusing-mask', 'autofocus', 'raytracing', 'rolling-shutter'],
+    r: ['focusing-mask', 'autofocus', 'raytracing', 'polarization'],
     k: 'lens camera optics レンズ カメラ 光学 光線追跡 ray tracing 絞り aperture f値 焦点距離 focal length ピント focus 被写界深度 depth of field ボケ bokeh 玉ボケ 収差 aberration ザイデル seidel 球面収差 コマ 非点収差 像面湾曲 歪曲 distortion 色収差 chromatic 周辺減光 vignetting ダブルガウス double gauss テッサー tessar トリプレット triplet アクロマート achromat 望遠 広角 webgl',
   },
   {
@@ -813,8 +813,17 @@ const LIST = [
     t: 'プリズムとレンズ',
     d: 'プリズムやレンズを置いて光の分かれ方を見ます',
     ic: 'prl',
-    r: ['lens', 'halo', 'raytracing', 'color-space'],
+    r: ['lens', 'halo', 'raytracing', 'polarization'],
     k: 'prism lens optics プリズム レンズ 光学 ペンタプリズム pentaprism 半円形レンズ 半円レンズ semicircular 分光 spectrum スペクトル 虹 rainbow 分散 dispersion 屈折 refraction 屈折率 refractive index スネルの法則 snell 反射 reflection 全反射 total internal reflection 臨界角 critical angle フレネル fresnel 部分反射 凸レンズ 凹レンズ 焦点 焦点距離 focal length 色収差 chromatic aberration 凹面鏡 concave mirror 平面鏡 ハーフミラー beam splitter 水滴 droplet 光ファイバー optical fiber ニュートン newton 白色光 白い光 レーザー laser 波長 wavelength sellmeier セルマイヤー bk7 sf11 クラウンガラス フリントガラス アクリル ダイヤモンド 幾何光学 光線 ray 光学ベンチ',
+  },
+  {
+    id: 'polarization',
+    c: '画像・光学',
+    t: '偏光',
+    d: '偏光板を回して消える光と残る光を見比べます',
+    ic: 'pol',
+    r: ['prism-lens', 'halo', 'raytracing', 'analog-tv'],
+    k: 'polarization polarisation 偏光 偏光板 偏光フィルター polarizer polarizing filter cpl pl フィルター 偏光サングラス sunglasses 直線偏光 linear 円偏光 circular 楕円偏光 elliptical 透過軸 transmission axis マリュスの法則 malus ブリュースター角 brewster angle 反射 reflection フレネル fresnel 水面 water ショーウィンドウ ガラス glass 青空 blue sky レイリー散乱 rayleigh scattering 液晶 lcd liquid crystal tn 画素 pixel 複屈折 birefringence 波長板 wave plate 位相差 retardation セロハンテープ tape 旋光 optical rotation 3d 映画 立体映画 めがね glasses 振動 電場 electric field 横波 transverse wave ジョーンズ行列 jones matrix カメラ camera webgl',
   },
   {
     id: 'focusing-mask',
