@@ -101,8 +101,17 @@ const LIST = [
     t: 'カルマンフィルタ',
     d: '雑音のある測定値から台車の位置と速度を推定します',
     ic: 'kf',
-    r: ['pendulum', 'pid', 'box-muller', 'wavelet-denoise'],
+    r: ['pendulum', 'image-stabilizer', 'box-muller', 'wavelet-denoise'],
     k: 'kalman filter 推定 estimation 状態推定 state estimation ベイズ bayes 正規分布 gaussian 共分散 covariance 楕円 ellipse 予測 更新 predict update カルマンゲイン kalman gain イノベーション innovation nis 過程雑音 観測雑音 process noise measurement noise q r 発散 divergence 追跡 tracking センサ sensor',
+  },
+  {
+    id: 'image-stabilizer',
+    c: '制御',
+    t: '手ぶれ補正',
+    d: 'カメラの中のレンズやセンサーを動かして写真のぶれを抑えます',
+    ic: 'is',
+    r: ['kalman', 'pid', 'lens', 'rolling-shutter'],
+    k: 'image stabilization stabilizer 手ブレ補正 手振れ補正 手ぶれ 手ブレ 手振れ ぶれ ブレ is ois ibis vr vc oss 光学式 レンズシフト センサーシフト ボディ内手ぶれ補正 ジャイロセンサー gyro 角速度 ボイスコイルモーター vcm ホール素子 シャッター速度 焦点距離 露光 望遠 夜景 流し撮り カメラ camera 写真 photo',
   },
   {
     id: 'biquad',
@@ -813,7 +822,7 @@ const LIST = [
     t: 'ローリングシャッター',
     d: 'プロペラや電車がゆがんで写る様子を走査線で追います',
     ic: 'rs',
-    r: ['lens', 'sampling-theorem', 'demosaic', 'doppler'],
+    r: ['lens', 'sampling-theorem', 'demosaic', 'image-stabilizer'],
     k: 'rolling shutter ローリングシャッター グローバルシャッター global shutter cmos イメージセンサ image sensor 電子シャッター 走査 読み出し readout 露光 exposure シャッター速度 こんにゃく現象 ゆがみ 歪み skew wobble jello プロペラ propeller 電車 自動車 自転車 ゴルフ スイング モトクロス バックフリップ ヘリコプター ローター rotor スマートフォン iphone z9 r6 α7 gfx',
   },
   {

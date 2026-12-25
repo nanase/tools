@@ -57,6 +57,7 @@ import * as imp from '@lib/cards/arts/imp';
 import * as io from '@lib/cards/arts/io';
 import * as ip from '@lib/cards/arts/ip';
 import * as ir from '@lib/cards/arts/ir';
+import * as is from '@lib/cards/arts/is';
 import * as jjy from '@lib/cards/arts/jjy';
 import * as jjyd from '@lib/cards/arts/jjyd';
 import * as jp from '@lib/cards/arts/jp';
@@ -289,6 +290,7 @@ const ARTS = {
   tc,
   ev,
   tn,
+  is,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */
