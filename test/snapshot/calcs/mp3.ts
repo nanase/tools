@@ -3,7 +3,7 @@
  * encoder（全体の符号化と途中経過）・evaluate（NMR・遅れ・スペクトログラム）・story の札。
  * 音は 0.2〜0.4 秒の短いものを使う。fig・params・worker・描画の drawStory は対象外
  */
-import { mulberry32 } from '../../../src/lib/num/rng';
+
 import {
   BITRATES,
   type Capture,
@@ -12,7 +12,12 @@ import {
   encode,
   FS,
   SFB_L,
-} from '../../../src/tools/mp3/encoder';
+} from '../../../src/lib/mp3/encoder';
+import { ALIAS_CA, ALIAS_CS, lowpass, mdctGranule, polyphase, WINDOWS } from '../../../src/lib/mp3/filterbank';
+import { BitWriter, huffInfo, LIN, lineBits, MAX_IX, tabOf, writeHuffman } from '../../../src/lib/mp3/huffman';
+import { analyze, ath, FULL_SCALE_SPL, type PsyPrev, psyTable } from '../../../src/lib/mp3/psy';
+import { HUFF, SYNTH_D } from '../../../src/lib/mp3/tables';
+import { mulberry32 } from '../../../src/lib/num/rng';
 import {
   BAND_HI,
   bandOf,
@@ -23,12 +28,8 @@ import {
   shifted,
   spectrogram,
 } from '../../../src/tools/mp3/evaluate';
-import { ALIAS_CA, ALIAS_CS, lowpass, mdctGranule, polyphase, WINDOWS } from '../../../src/tools/mp3/filterbank';
-import { BitWriter, huffInfo, LIN, lineBits, MAX_IX, tabOf, writeHuffman } from '../../../src/tools/mp3/huffman';
-import { analyze, ath, FULL_SCALE_SPL, type PsyPrev, psyTable } from '../../../src/tools/mp3/psy';
 import { DUR, makeSource, SOURCES } from '../../../src/tools/mp3/sources';
 import { caption, STEPS, type StoryData } from '../../../src/tools/mp3/story';
-import { HUFF, SYNTH_D } from '../../../src/tools/mp3/tables';
 import type { Scenes } from '../support';
 
 const scenes: Scenes = {};

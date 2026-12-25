@@ -4,13 +4,13 @@
  */
 
 import { surface } from '@lib/gfx/wave-canvas';
+import type { Capture, Stats } from '@lib/mp3/encoder';
+import { FS, SFB_L } from '@lib/mp3/encoder';
+import { LIN, tabOf } from '@lib/mp3/huffman';
 import { clamp } from '@lib/num/clamp';
 import { powerDbPlus } from '@lib/num/db';
 import { comma, minus } from '@lib/num/format';
-import type { Capture, Stats } from './encoder';
-import { FS, SFB_L } from './encoder';
 import { alpha, COL, label } from './fig';
-import { LIN, tabOf } from './huffman';
 
 export const STEPS: readonly (readonly [string, string])[] = [
   ['音の波', '短く区切る'],
