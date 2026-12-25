@@ -10,6 +10,7 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$, esc, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { reserveHeight } from '@lib/ui/keep-height';
+import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { addRow, mark } from '@lib/ui/reset';
 import { forget, store, stored } from '@lib/ui/store';
@@ -22,6 +23,7 @@ import {
   CZA_MAX,
   chaAlt,
   czaAlt,
+  fitX,
   labelsFor,
   minDev,
   N550,
@@ -97,6 +99,12 @@ const gnd$ = new Choice<'snow' | 'sea'>($('#p-gnd'), () => {
 });
 const names$ = new Choice<'on' | 'off'>($('#p-names'), () => later('lab'));
 const hsel$ = new Choice<string>($('#p-hsel'), () => later('fig', 'lab'));
+
+/** 「設定と結果」の内容を切り替える。hidden で隠すと、出していない内容の変えた設定が見出しの ↺ の件数から外れる */
+const showTab = (v: string): void => {
+  for (const s of $$('[data-tab]')) s.classList.toggle('hl-off', s.dataset.tab !== v);
+};
+const tab$ = new Choice<string>($('#p-tab'), showTab);
 
 function showAge(): void {
   $('#p-age').hidden = src$.value !== 'moon';
@@ -193,17 +201,20 @@ function loadRows(): void {
   GP.setOff('rot', p.orient !== 'parry' && p.orient !== 'lowitz', 'Parry と Lowitz だけで使います');
 }
 
-/** 母集団のボタン（「板 50 %」）と、母集団が変わったときの描き直し */
+/** 母集団の名前（「板 50 %」） */
+const popName = (p: Population): string => `${ORI_NAME[p.orient]} ${sig(p.w, 3)} %`;
+/** 母集団のボタンと見出し、母集団が変わったときの描き直し */
 function popChanged(rows = true): void {
   popBtns.forEach((b, i) => {
     const p = pops[i];
     b.hidden = !p;
     if (!p) return;
-    b.textContent = `${ORI_NAME[p.orient]} ${sig(p.w, 3)} %`;
+    b.textContent = popName(p);
     b.setAttribute('aria-pressed', String(i === sel));
     b.title = `母集団 ${i + 1}`;
   });
   addBtn.hidden = pops.length >= MAX_POP;
+  txt('#one-cap', `${popName(pops[sel])} の設定`);
   if (rows) loadRows();
   mark();
   later('scene', 'view', 'fig', 'lab');
@@ -438,17 +449,6 @@ reserveHeight(
     `${h.cry}。太陽の光は錐面 13から入り、中で 錐面 15・底面 2 に反射してから、錐面 14から出ます。`,
   ]),
 );
-const LOWITZ: FigHalo = {
-  k: 'lowitz',
-  name: 'ローウィッツアーク',
-  cry: '',
-  pop: { orient: 'lowitz', ca: 0.25, tilt: 0.5, rot: 20, w: 1, d: 0, pyr: 0 },
-  ok: (p, d, e) => {
-    const a = (Math.acos(Math.max(-1, Math.min(1, d[0] * Math.cos(e * D) + d[2] * Math.sin(e * D)))) * 180) / Math.PI;
-    const alt = Math.asin(d[2]) / D;
-    return p.length === 2 && a > 20 && a < 26 && d[1] > 0 && alt > e + 2.5 && alt < e + 6;
-  },
-};
 function findExtra(): void {
   const e = elev(),
     act = pops.filter((p) => p.w > 0),
@@ -458,9 +458,10 @@ function findExtra(): void {
   extra = {};
   const tasks: FigHalo[] = [];
   if (act.some((p) => p.orient === 'parry')) tasks.push(figOf('parry'));
-  if (act.some((p) => p.orient === 'lowitz')) tasks.push(LOWITZ);
+  if (act.some((p) => p.orient === 'lowitz')) tasks.push(figOf('lowitz'));
   for (const h of tasks) {
-    const r = findRay(h, e, 150000, 11);
+    if (h.none?.(e)) continue;
+    const r = findRay(h, e, 150000, 11, 0);
     if (r) extra[h.k] = [-r.outDir[0], -r.outDir[1], -r.outDir[2]];
   }
 }
@@ -474,8 +475,7 @@ function drawLabels(): void {
   }
   findExtra();
   const v = view(),
-    L = labelsFor(elev(), pops, moon(), extra),
-    figs = new Set(FIG.map((f) => f.k));
+    L = labelsFor(elev(), pops, moon(), extra);
   let dots = '',
     lines = '';
   const f1 = (x: number) => String(Math.round(x * 10) / 10);
@@ -483,24 +483,22 @@ function drawLabels(): void {
     const p = project(v, toApparent(l.d));
     if (!p) continue;
     const isSel = l.k === hsel$.value,
-      hasFig = figs.has(l.k),
       b = document.createElement('button');
     b.type = 'button';
-    b.className = `hl a-${l.a}${isSel ? ' sel' : ''}${hasFig ? '' : ' nofig'}`;
+    b.className = `hl a-${l.a}${isSel ? ' sel' : ''}`;
     b.textContent = l.name;
     const lx = Math.min(v.W - 6, Math.max(6, p[0] + l.dx)),
       ly = Math.min(v.H - 8, Math.max(8, p[1] + l.dy));
-    b.style.left = `${lx}px`;
     b.style.top = `${ly}px`;
-    if (hasFig) {
-      b.title = '光路の図に表示';
-      b.addEventListener('click', () => {
-        hsel$.set(l.k);
-        store('c:p-hsel', l.k);
-        later('fig', 'lab');
-      });
-    } else b.tabIndex = -1;
+    b.title = '光路の図に表示';
+    b.addEventListener('click', () => {
+      hsel$.set(l.k);
+      store('c:p-hsel', l.k);
+      later('fig', 'lab');
+      showRay();
+    });
     labels.append(b);
+    b.style.left = `${fitX(lx, b.offsetWidth, v.W, l.a)}px`;
     const r = isSel ? 6 : 4;
     dots += `<circle class="ld${isSel ? ' sel' : ''}" cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r}"/>`;
     const dx = lx - p[0],
@@ -514,6 +512,20 @@ function drawLabels(): void {
 }
 
 /* ---------- 光路の図 ---------- */
+/** 空の名前を押したあとに、光路の図を見える所へ出す。全画面では図がいつも見えているので何もしない */
+function showRay(): void {
+  if ($('#fs').classList.contains('fs-on')) return;
+  tab$.set('ray');
+  showTab('ray');
+  const fig = $('#xsw'),
+    r = fig.getBoundingClientRect(),
+    sky = $('.a-view').getBoundingClientRect(),
+    /* PC では上部バー、スマホでは上に残した空の下に図が隠れる */
+    top = sky.right <= r.left ? $('.rail').getBoundingClientRect().bottom : sky.bottom;
+  if (r.top < top || r.bottom > innerHeight)
+    fig.scrollIntoView({ block: 'end', behavior: RM.matches ? 'auto' : 'smooth' });
+}
+
 const figCache = new Map<string, FigRay | null>();
 /** 描いた図の控え。鍵は、図を決めるすべて（ハロ・高度・太陽と月・大きさ） */
 const svgCache = new Map<string, string>();
