@@ -101,7 +101,7 @@
 | 環境 | 時間 |
 | --- | --- |
 | Apple M3 Pro | 0.5 秒 |
-| GPU を使わない描画（SwiftShader） | 6〜7 秒 |
+| GPU を使わない描画（SwiftShader） | 8〜9 秒 |
 
 - WebGL2 の canvas は画面に出さない 1 つだけを使い、惑星の図と空の絵を 2D の canvas に写す
 
