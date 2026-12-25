@@ -759,8 +759,17 @@ const LIST = [
     t: 'カメラレンズ',
     d: '実在のレンズのデータで光線を追跡してボケや収差を再現します',
     ic: 'ln',
-    r: ['focusing-mask', 'prism-lens', 'raytracing', 'rolling-shutter'],
+    r: ['focusing-mask', 'autofocus', 'raytracing', 'rolling-shutter'],
     k: 'lens camera optics レンズ カメラ 光学 光線追跡 ray tracing 絞り aperture f値 焦点距離 focal length ピント focus 被写界深度 depth of field ボケ bokeh 玉ボケ 収差 aberration ザイデル seidel 球面収差 コマ 非点収差 像面湾曲 歪曲 distortion 色収差 chromatic 周辺減光 vignetting ダブルガウス double gauss テッサー tessar トリプレット triplet アクロマート achromat 望遠 広角 webgl',
+  },
+  {
+    id: 'autofocus',
+    c: '画像・光学',
+    t: 'オートフォーカス',
+    d: '2 つの像のずれを測って写真の好きな所にピントを合わせます',
+    ic: 'af',
+    r: ['focusing-mask', 'image-stabilizer', 'rolling-shutter', 'pid'],
+    k: 'autofocus auto focus af オートフォーカス 自動焦点 ピント ピント合わせ 合焦 focus カメラ camera 写真 photo 位相差 位相差方式 位相差検出 phase detection pdaf 像面位相差 デュアルピクセル dual pixel コントラスト方式 コントラスト検出 contrast detection cdaf 山登り hill climbing 測距点 フォーカスポイント focus point 被写界深度 depth of field ボケ bokeh ピンぼけ defocus 絞り aperture f値 f-number 明るさ ev 暗所 薄いレンズ thin lens 射出瞳 pupil 撮像素子 イメージセンサ image sensor 視差 disparity 差の絶対値 sad 相関 correlation ミラーレス mirrorless 一眼レフ slr',
   },
   {
     id: 'halo',
@@ -786,7 +795,7 @@ const LIST = [
     t: 'フォーカシングマスク',
     d: 'バーティノフマスクなどを付けた星の像を回折で計算します',
     ic: 'fk',
-    r: ['lens', 'moon', 'proper-motion', 'halo'],
+    r: ['lens', 'moon', 'proper-motion', 'autofocus'],
     k: 'focusing mask フォーカスマスク ピント合わせ 合焦 focus bahtinov バーティノフ tri-bahtinov トライ・バーティノフ carey キャリー hartmann ハルトマン scheiner シャイナー 望遠鏡 telescope 天体写真 astrophotography 星 光条 回折 diffraction fraunhofer フラウンホーファー fft 点像 psf シーイング seeing 臨界焦点範囲 critical focus zone cfz 光軸 collimation コマ hfd',
   },
   {

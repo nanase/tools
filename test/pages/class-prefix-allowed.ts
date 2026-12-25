@@ -4,7 +4,7 @@
 export const ALLOWED: Readonly<Record<string, string>> = {
   antialias: 'a-fl loupe split',
   'b-tree': 'a-lv ds-ob ds-st',
-  bifurcation: 'a-fg a-map ft ft-none ftw lim q quad vh vt zchips zl zmode zoomdrag zrow',
+  bifurcation: 'a-map ft ft-none ftw lim q vh vt zoomdrag',
   'binary-heap': 'ds-ob',
   biquad: 'a-coef a-fr a-imp c-a c-b cbar coef egrp lvl o2 pick ptype s-ah stz',
   'chord-progression': 'below by f hit mu o ro',
@@ -82,7 +82,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
     'a-map a-mask alt bar best done e f k lost mk n3 n4 no over p q-bitbox q-bitbox-l q-bits q-blk q-capbar q-caplab q-cells q-chip q-chips q-cnt q-cwbox q-cws q-eq q-exp q-fig q-fmt q-insp q-left q-leg q-map q-mask q-masks q-masks-c q-meter q-meters q-mods q-more q-mrow q-ng q-note q-ok q-out q-pen q-pen-leg q-pill q-pills q-place q-replay q-right q-seg q-segs q-stage q-stagerow q-step q-stepnav q-sub q-sub2 q-tool q-tools q-txt s sc2 soil still x xd z',
   raytracing: 'a-cam a-img a-int a-lig a-ref gllost',
   'red-black-tree': 'ds-st m-w',
-  regex: 'a-eng a-how a-res a-try g1 na o',
+  regex: 'a-how a-try g1 na o',
   'relay-logic':
     'blade bp bs capg cname coil cref cref2 dot down hitc jn keyb kn kn2 kvv lamp lc ldg lk lref lx mlb mr nm op ov pkey pm pring pt ry-a-ckt ry-a-how ry-a-tt ry-bench ry-hint ry-lg ry-lk ry-op ry-sw skey',
   reverb: 'a-ir a-room bands edc faces fh fn late pick right rvw scn scn-l tri vd w-hard w-open w-soft',
@@ -95,8 +95,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   spectrum: 'a-fft a-sg a-sp cbar cv-sg hold sg-only st1 st2',
   spi: 'mi mo sp-box sp-dest sp-dot sp-fm sp-fs sp-fw sp-hB sp-hO sp-hZ sp-lm sp-ls sp-on',
   'state-machine': 'ahg ahp go ha hah hit hring hs ht hw2 nc ncl se ss ssc ssn ssr tmr',
-  sunrise:
-    'sr-facts sr-fi sr-fl sr-fl-clk sr-fl-h sr-fl-st sr-fl-x sr-flb sr-key sr-kpath sr-kpin sr-kref sr-ksun sr-map sr-read sr-sky sr-year',
+  sunrise: 'sr-facts sr-fl-clk sr-key sr-kpath sr-kpin sr-kref sr-ksun sr-map sr-read sr-year',
   'svg-theme-checker': 'a-code a-view cz dk exs grab gut hold ldr lt pane x-a x-cm x-k x-p x-t x-tx x-v',
   temperament:
     'a-chd a-tem ax band bl bt bx dt dv dvl e ear env envw idl k0 k12 kbw lad lamp lbl lc lmp na nf nl nts prs ring rt still z1 z2 za',

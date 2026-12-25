@@ -78,6 +78,7 @@
   "engine": { "hues": ["orange", "yellow"], "html": "b12d23d1ee7a5760", "png": "d80a8f91dcc5db3e" },
   "vvvf": { "hues": ["yellow", "cyan"], "html": "25c5f802fed7af4f", "png": "8958b417cb831c2b" },
   "lens": { "hues": ["cyan", "yellow"], "html": "3dba3d7665467d63", "png": "edffe76808dda5dc" },
+  "autofocus": { "hues": ["yellow", "cyan"], "html": "18ca23cd0201c95e", "png": "0e42ded599982c34" },
   "halo": { "hues": ["blue", "yellow"], "html": "fb5abc3d850bd345", "png": "7fd312b830f0542e" },
   "prism-lens": { "hues": ["violet", "orange"], "html": "24cf1a0f323efbf2", "png": "bdc4903647f2d5d2" },
   "focusing-mask": { "hues": ["yellow", "cyan"], "html": "3dcb1db248290ae0", "png": "16ac5fe7e2e07fde" },

@@ -1,0 +1,58 @@
+/* オートフォーカス */
+.af-g,.af-side{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-content:start}
+.af-lab{align-self:center;margin-right:4px;font-size:12px;color:var(--ink-2)}
+.af-spots{margin-bottom:10px}
+.af-spots .chip[hidden]{display:none}
+/* 写真。四角の大きさは、撮像素子 36×24 mm に対する測る範囲 4×2.6 mm */
+.af-photo{position:relative;aspect-ratio:3/2;overflow:hidden;border-radius:4px;background:#000;cursor:crosshair;touch-action:manipulation}
+.af-photo canvas{display:block;width:100%;height:100%}
+.af-box{position:absolute;box-sizing:border-box;width:11.11%;height:10.83%;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:2px;box-shadow:0 0 0 1px rgb(0 0 0/.55),inset 0 0 0 1px rgb(0 0 0/.4);pointer-events:none}
+.af-box.af-on{border-color:#ffd75e}
+.af-box.af-ok{border-color:#6fdc8c}
+.af-box.af-ng{border-color:#ff7a6b;border-style:dashed}
+.af-bar{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:10px}
+.af-bar .af-lab{margin:0 0 0 auto}
+.af-go{flex:none;min-height:38px;padding:0 16px;font-weight:700}
+.af-say{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--ink)}
+.af-scale{display:block;width:100%;height:56px;margin-top:8px;border-radius:4px;background:var(--vf-screen);cursor:ew-resize;touch-action:pan-y}
+.af-note{margin:6px 0 0;font-size:12px;color:var(--ink-2)}
+/* カメラの中の光。3 枚を重ねる */
+.af-in{position:relative;height:400px;overflow:hidden;border-radius:4px;background:var(--vf-screen);touch-action:pan-y}
+.af-in canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+#af-light{mix-blend-mode:screen;pointer-events:none}
+.af-twin{display:block;width:100%;height:440px;border-radius:4px;background:var(--vf-screen)}
+.af-race{display:block;width:100%;height:190px;margin-top:12px;border-radius:4px;background:var(--vf-screen)}
+@media (--pc){
+.af-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.af-in{height:541px}
+.af-twin{height:506px}
+}
+/* しくみの図。線と塗りの名前は how.ts の頭にある */
+:root{--af-left:#c4560c;--af-right:#1468b8;--af-key:#1c7d49}
+@media (--dark){:root{--af-left:#ff9b3d;--af-right:#46b6f6;--af-key:#6fdc8c}}
+.af-how svg{max-width:220px}
+.af-how text{fill:var(--ink-2);font:600 9px var(--sans)}
+.af-how .af-h-left{--c:var(--af-left)}
+.af-how .af-h-right{--c:var(--af-right)}
+.af-how .af-h-key{--c:var(--af-key)}
+.af-how .af-h-l{fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.af-how .af-h-b2{stroke-width:3.4}
+.af-how .af-h-dr{stroke-dasharray:1 1}
+.af-how .af-h-f{fill:var(--c)}
+.af-how .af-h-tile{fill:var(--c);fill-opacity:.16;stroke:var(--c);stroke-width:1}
+.af-how text.af-h-c{fill:var(--c)}
+.af-how text.af-h-b{font-size:10px;font-weight:700}
+.af-how .af-h-o{fill:var(--ink)}
+.af-how .af-h-g{fill:var(--ink-3);fill-opacity:.18;stroke:var(--ink-3);stroke-width:1.3}
+.af-how .af-h-w{fill:none;stroke:var(--ink-2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.af-how .af-h-m{fill:var(--ink-2)}
+.af-how .af-h-d{fill:none;stroke:var(--ink-3);stroke-width:1.1;stroke-dasharray:3 2.5}
+/* 動き（決まりは styles/how.css）。keyframes には始まりの姿だけを書き、いつ動くかは図の style の --how-e で決める */
+.af-k-go{--how-k:af-k-go}
+.af-k-in{--how-k:af-k-in}
+.af-k-out{--how-k:af-k-out;opacity:0}
+.af-k-dr{--how-k:af-k-dr}
+@keyframes af-k-go{from{transform:translate(var(--af-x),var(--af-y))}}
+@keyframes af-k-in{from{opacity:0}}
+@keyframes af-k-out{from{opacity:1}}
+@keyframes af-k-dr{from{stroke-dashoffset:1}}

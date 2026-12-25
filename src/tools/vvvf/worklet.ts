@@ -33,6 +33,8 @@ export type VvMsg =
 
 /** 主スレッドへ送るもの */
 export interface RunMsg {
+  /** 音の時計 [s] */
+  t: number;
   v: number;
   a: number;
   power: boolean;
@@ -85,6 +87,7 @@ registerProcessor(
     private send(): void {
       const d = this.drive;
       this.port.postMessage({
+        t: currentTime,
         v: d.v,
         a: d.a,
         power: d.power,

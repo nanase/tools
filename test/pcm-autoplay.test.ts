@@ -86,6 +86,12 @@ beforeEach(() => {
   page.played = 0;
   page.rec.preparing = false;
   vi.stubGlobal('Worker', class {});
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+    },
+  );
 });
 afterEach(() => {
   vi.unstubAllGlobals();
