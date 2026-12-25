@@ -99,6 +99,7 @@ export function drawSunMark(ctx: CanvasRenderingContext2D, x: number, y: number,
   ctx.restore();
 }
 
+export const haloFont = (size: number): string => `600 ${size}px system-ui,"Hiragino Sans","Noto Sans JP",sans-serif`;
 /** 縁取りした文字（地図・空の上の札） */
 export function haloText(
   ctx: CanvasRenderingContext2D,
@@ -108,7 +109,7 @@ export function haloText(
   size: number,
   align: CanvasTextAlign = 'left',
 ): void {
-  ctx.font = `600 ${size}px system-ui,"Hiragino Sans","Noto Sans JP",sans-serif`;
+  ctx.font = haloFont(size);
   ctx.textAlign = align;
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
@@ -119,16 +120,16 @@ export function haloText(
   ctx.fillText(s, x, y);
 }
 
-/** canvas の大きさを親の幅と cssH に合わせる（装置の画素は 2 倍まで） */
+/** canvas の画素を表示の大きさに合わせる（装置の画素は 2 倍まで）。cssH を渡すと、高さを幅から決めて付ける */
 export function fitCanvas(
   cv: HTMLCanvasElement,
-  cssH: (w: number) => number,
+  cssH?: (w: number) => number,
 ): { dpr: number; w: number; h: number; W: number; H: number; ctx: CanvasRenderingContext2D } {
   const dpr = pixelRatio(2);
   const w = cv.clientWidth || cv.parentElement?.clientWidth || 300;
-  const h = cssH(w);
+  const h = cssH ? cssH(w) : cv.clientHeight;
   resizeCanvas(cv, w, h, dpr);
-  cv.style.height = `${h}px`;
+  if (cssH) cv.style.height = `${h}px`;
   return { dpr, w, h, W: cv.width, H: cv.height, ctx: cv.getContext('2d') as CanvasRenderingContext2D };
 }
 
@@ -138,6 +139,8 @@ export interface MapInput {
   coast: Path2D | null;
   pin: { lat: number; lon: number; name: string };
   view: MapView;
+  /** 小さく出す（地点の名前を省く） */
+  mini?: boolean;
 }
 
 const imgs = new WeakMap<HTMLCanvasElement, ImageData>();
@@ -270,6 +273,7 @@ export function drawMap(cv: HTMLCanvasElement, o: MapInput): void {
     ctx.lineWidth = 2;
     ctx.strokeStyle = '#fff';
     ctx.stroke();
+    if (o.mini) continue;
     const right = px > w - 140;
     haloText(ctx, o.pin.name, px + (right ? -12 : 12), py, 13, right ? 'right' : 'left');
   }

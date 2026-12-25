@@ -30,6 +30,8 @@ export interface YearInput {
   cur: { day: number; min: number };
   /** 現地の分を、表示の時間帯の目盛りの文字にする */
   label: (localMin: number) => string;
+  /** 小さく出す（目盛りを省き、図をいっぱいに描く） */
+  mini?: boolean;
 }
 
 const imgs = new WeakMap<object, HTMLCanvasElement>();
@@ -53,33 +55,38 @@ function gridImage(g: { nd: number; cells: Uint8Array }): HTMLCanvasElement {
   return c;
 }
 
-export function drawYear(cv: HTMLCanvasElement, o: YearInput): YearGeom {
-  const f = fitCanvas(cv, (w) => (w < 560 ? 220 : 260));
-  const { ctx, w, h } = f;
-  ctx.setTransform(f.dpr, 0, 0, f.dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
-  const g: YearGeom = { L: 44, T: 6, pw: w - 44 - 8, ph: h - 6 - 22, nd: o.grid.nd, year: o.year };
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(gridImage(o.grid), g.L, g.T, g.pw, g.ph);
-  const fg = getComputedStyle(cv).color;
+/** 日と時刻の目盛り */
+function drawAxes(ctx: CanvasRenderingContext2D, w: number, g: YearGeom, fg: string, label: YearInput['label']): void {
   ctx.fillStyle = fg;
   ctx.font = '13px system-ui,"Hiragino Sans","Noto Sans JP",sans-serif';
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   for (let m = 0; m <= 1440; m += 360) {
     const y = g.T + (m / 1440) * g.ph;
-    ctx.fillText(o.label(m), g.L - 6, y);
+    ctx.fillText(label(m), g.L - 6, y);
     ctx.fillRect(g.L - 4, y - 0.5, 4, 1);
   }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
-  const y0 = Date.UTC(o.year, 0, 1);
+  const y0 = Date.UTC(g.year, 0, 1);
   for (let mo = 0; mo < 12; mo++) {
-    const d = (Date.UTC(o.year, mo, 1) - y0) / 864e5;
+    const d = (Date.UTC(g.year, mo, 1) - y0) / 864e5;
     const x = g.L + (d / g.nd) * g.pw;
     ctx.fillRect(x - 0.5, g.T + g.ph, 1, 4);
     if (w >= 560 || mo % 2 === 0) ctx.fillText(`${mo + 1}月`, x + (g.pw / g.nd) * 15, g.T + g.ph + 6);
   }
+}
+
+/** 1 年の図を描く。高さは CSS で決める */
+export function drawYear(cv: HTMLCanvasElement, o: YearInput): YearGeom {
+  const { ctx, w, h, dpr } = fitCanvas(cv);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const at = o.mini ? { L: 0, T: 0, pw: w, ph: h } : { L: 44, T: 8, pw: w - 44 - 8, ph: h - 8 - 22 };
+  const g: YearGeom = { ...at, nd: o.grid.nd, year: o.year };
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(gridImage(o.grid), g.L, g.T, g.pw, g.ph);
+  if (!o.mini) drawAxes(ctx, w, g, getComputedStyle(cv).color, o.label);
   const cx = g.L + ((o.cur.day + 0.5) / g.nd) * g.pw;
   const cy = g.T + (o.cur.min / 1440) * g.ph;
   ctx.strokeStyle = '#bf4308';
@@ -91,7 +98,9 @@ export function drawYear(cv: HTMLCanvasElement, o: YearInput): YearGeom {
   ctx.lineTo(g.L + g.pw, cy);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(cx, cy, 5, 0, 2 * Math.PI);
+  /* 小さな図では、端の日時の印が切れないよう内側へ寄せる */
+  const e = o.mini ? 8 : 0;
+  ctx.arc(Math.max(e, Math.min(w - e, cx)), Math.max(e, Math.min(h - e, cy)), 5, 0, 2 * Math.PI);
   ctx.fillStyle = '#bf4308';
   ctx.fill();
   ctx.strokeStyle = '#fff';
