@@ -209,7 +209,6 @@ export class SkyGL {
       ['uPole', opt.pole ? 1 : 0],
       ['uSunOn', on.some((q) => !q.moon) ? 1 : 0],
       ['uMoonOn', on.some((q) => q.moon) ? 1 : 0],
-      ['uMoonR', MOON_R],
       ['uNight', g ? 1 : 0],
       ['uEye', opt.bare ? cd(s) : 0],
       ['uBow', g?.bow ?? 0],
@@ -279,7 +278,9 @@ export class SkyGL {
         gl.uniform2f(u('uRes'), W, H);
         gl.uniform1f(u('uPano'), pano ? 1 : 0);
         gl.uniform1i(u('uN'), steps);
+        /* 太陽と月は、水面のきらめきとして別に足す */
         gl.uniform1f(u('uSunR'), pano ? 0 : BODY[s.air.planet].sun);
+        gl.uniform1f(u('uMoonR'), pano ? 0 : MOON_R);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       };
     gl.disable(gl.DEPTH_TEST);

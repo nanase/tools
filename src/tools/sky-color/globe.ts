@@ -37,8 +37,8 @@ export interface Globe {
 export function globeAt(w: number, h: number, sun = 0): Globe {
   /* 狭い図でも、真昼の光が右に収まる大きさにする */
   const R = Math.min(h * 0.56, (w / 2 - 6) / 0.68),
-    q = Math.min(1, Math.max(0, (sun + 5) / -85)),
-    k = q * q * (3 - 2 * q),
+    /* 急に引くと、図の上の位置から太陽の高さが 1 つに決まらなくなる */
+    k = Math.sin((Math.min(1, Math.max(0, (sun + 5) / -75)) * Math.PI) / 2),
     far = Math.min(w, h) * 0.4,
     mix = (a: number, b: number): number => a + (b - a) * k;
   return { R: mix(R, far), cx: mix(w / 2 - R * 0.42, w / 2 + 6), cy: mix(h * 0.79, h / 2) };
@@ -119,7 +119,7 @@ export class GlobeView {
     if (!g) return;
     this.w = w;
     this.h = h;
-    const c = globeAt(w, h, s.sun),
+    const c = globeAt(w, h, s.h > SPACE ? 0 : s.sun),
       { R, cx, cy } = c,
       mars = s.air.planet === 'mars',
       rt = radius(c, s.air, TOP);
@@ -201,7 +201,7 @@ export class GlobeView {
     /* 真昼 */
     const [nx, ny] = spotAt(c, 90, at),
       noon = path(space ? { ...s, h: 0.05 } : s, 90);
-    if (s.sun < 60 && s.sun > -5.5) {
+    if (s.sun < 60 && (space || s.sun > -5.5)) {
       drawBeam(g, place(noon.pts, [cx + rt, ny], [nx, ny]), 2, 0.85);
       g.strokeStyle = 'rgb(255 255 255 / .45)';
       g.lineWidth = 1.2;
@@ -315,7 +315,7 @@ export class GlobeView {
     g.moveTo(Math.min(at, x), y);
     g.lineTo(x, y);
     g.stroke();
-    drawLabel(g, '満月の光', 6, y - 9, { color: '#c9d6ee' });
+    drawLabel(g, '満月の光', 6, y - 17, { color: '#c9d6ee' });
   }
 
   /** 控えた絵に、進む光の粒を重ねて出す。t は秒で、0 なら粒を描かない */

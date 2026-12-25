@@ -219,7 +219,7 @@ describe('惑星の図', () => {
     ])
       for (let v = -90; v <= 90; v += 2) {
         const [x, y] = spotAt(globeAt(w, h, v), v);
-        expect(x, `${w} ${v}`).toBeGreaterThan(10);
+        expect(x, `${w} ${v}`).toBeGreaterThan(30);
         expect(x).toBeLessThan(w - 10);
         expect(y).toBeGreaterThan(10);
         expect(y).toBeLessThan(h - 10);
@@ -271,14 +271,34 @@ describe('夜の空', () => {
         return Math.log2(exposure(s, sky(air), bare) * lum(toRgb(view(s, dir(s.az, 22), 16).L)));
       };
       for (const bare of [false, true]) {
+        /* 火星では、惑星の影の縁が空のこの高さを通るときに明るさが早く落ちる */
         let last = ev(10, bare);
         for (let v = 9.5; v >= -50; v -= 0.5) {
           const x = ev(v, bare);
-          expect(Math.abs(x - last), `${air.planet} ${v}`).toBeLessThan(0.45);
+          expect(Math.abs(x - last), `${air.planet} ${v}`).toBeLessThan(air.planet === 'mars' ? 0.6 : 0.45);
           last = x;
         }
       }
     }
+  });
+  it('カメラと目は、太陽が地平線にあるときに同じ露出になる', () => {
+    for (const { air } of [example('noon').s, example('mars').s]) {
+      const s = { ...example('noon').s, air, ...framing(air, 0), sun: 0 };
+      expect(exposure(s, sky(air), true) / exposure(s)).toBeCloseTo(1, 1);
+    }
+  });
+  it('空が 1 か所も写らなくても、露出が決まる', () => {
+    for (const sun of [-5, -7, -9, -10, -90])
+      expect(Number.isFinite(exposure({ ...example('marsset').s, el: -10, sun })), `${sun}`).toBe(true);
+  });
+  it('火星では、太陽の光が残っている間は星だけの空と説明しない', () => {
+    const m = (sun: number) => explain({ ...example('mars').s, sun });
+    expect(m(-15)).toContain('ちり');
+    expect(m(-40)).toContain('星の光だけ');
+    expect(explain({ ...night, sun: -16 })).toBe(explain(example('twi').s));
+  });
+  it('太陽をつまんでいる間、カメラの仰角は太陽より速く動かない', () => {
+    for (let v = 10; v > -60; v--) expect(Math.abs(framing(EARTH, v - 1).el - framing(EARTH, v).el)).toBeLessThan(0.8);
   });
   it('「昼の N 倍」の基準は、例の「昼」の露出になっている', () => {
     expect(exposure(example('noon').s) / DAY_EV).toBeCloseTo(1, 1);

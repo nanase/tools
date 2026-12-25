@@ -25,12 +25,15 @@ const smooth = (a: number, b: number, v: number): number => {
   const q = Math.max(0, Math.min(1, (v - a) / (b - a)));
   return q * q * (3 - 2 * q);
 };
-/** 太陽の高さに合う、カメラの向きと露出。太陽が低いほど太陽の側へ向け、沈んだ後は少し見上げる */
+/**
+ * 太陽の高さに合う、カメラの向きと露出。太陽が低いほど太陽の側へ向け、沈んだ後は少し見上げる。
+ * 空の絵で太陽をつまんでいる間にも向きが変わるので、仰角は太陽より速く動かさない（速いと指の位置に落ち着かない）
+ */
 export function framing(air: Air, sun: number, moon = false): Pick<Shot, 'az' | 'el' | 'fov' | 'ev'> {
   const k = smooth(12, 38, sun),
     n = smooth(-7, -20, sun),
     ev = air.planet === 'mars' ? -1.5 + 1.5 * k : air.dust === 'dust' && air.tau > 0.4 ? 0.1 : -0.4 + 0.2 * k;
-  return { az: 4 + 106 * k, el: 11 + 3 * k + 10 * n, fov: 50, ev: ev + ((moon ? -1 : -2) - ev) * n };
+  return { az: 4 + 106 * k, el: 11 + 3 * k + 10 * smooth(-7, -32, sun), fov: 50, ev: ev + ((moon ? -1 : -2) - ev) * n };
 }
 const dark = (k: string, name: string, air: Air, sun: number, moon = false): Example => ({
   k,
@@ -70,6 +73,7 @@ const SAY = {
   noDust: 'ちりがないと、薄い空気の散らした弱い光だけが見えます。',
   marsDay: 'ちりが青い光を吸収し、残った光で空が黄褐色に見えます。',
   marsLow: 'ちりが青い光を前へ集めるので、太陽のまわりだけが青白く見えます。',
+  marsTwi: '高い所のちりだけに光が当たり、空がかすかに光ります。',
   space: '目のまわりに空気がないので空は黒く、大気の縁だけが青く光ります。',
   dust: '大きなちりの粒はどの色の光も同じように散らすので、空は白っぽく見えます。',
   thick: '青い光は何度も散らばって減り、空の青が薄れます。',
@@ -85,13 +89,19 @@ const SAY = {
 } as const;
 /** いちばん長い説明。場所を先に取るのに使う */
 export const LONGEST = Object.values(SAY).reduce((a, b) => (b.length > a.length ? b : a));
+/** 太陽がこれより下なら、空は夜の光で光る [°]。火星では高い所のちりが長く光を受ける */
+const NIGHT: Record<Planet, number> = { earth: -17, mars: -30 },
+  /** 太陽がこれより下なら、空は目で色を見分けられない暗さ（0.04 cd/m²）になる [°] */
+  DIM: Record<Planet, number> = { earth: -10, mars: -18 };
 /** いまの条件で何が起きているか。bare は目で見た暗さと色で描いているとき */
 export function explain(s: Shot, bare = false): string {
   const { air: a, sun, h } = s;
-  if (h <= SPACE && sun < -14) {
-    if (bare) return SAY.dim;
-    if (a.air >= 0.02 && moonUp(s)) return SAY.moon;
-    return a.planet === 'mars' || a.air <= 0 ? SAY.stars : SAY.night;
+  if (h <= SPACE) {
+    const mars = a.planet === 'mars';
+    if (bare && sun < DIM[a.planet]) return SAY.dim;
+    if (a.air >= 0.02 && moonUp(s) && sun < -12) return SAY.moon;
+    if (sun < NIGHT[a.planet]) return mars || a.air <= 0 ? SAY.stars : SAY.night;
+    if (mars && a.tau >= 0.02 && sun < -8) return SAY.marsTwi;
   }
   if (a.air < 0.02 && a.tau < 0.02) return SAY.none;
   if (a.planet === 'mars' && a.tau < 0.02) return SAY.noDust;

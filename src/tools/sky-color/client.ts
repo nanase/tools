@@ -256,7 +256,7 @@ function numbers(): void {
   setText(
     '#sky-l1 small',
     moon && d
-      ? `満月の光・太陽の ${Math.round(MOON_DIM / y / 1e4)} 万分の 1`
+      ? `満月の光・${y > 1e-3 ? `太陽の ${big(MOON_DIM / y)}分の 1` : 'ほとんど届かない'}`
       : d
         ? `もとの明るさの ${pct(y)}${z > 1 ? `・グラフは ${z} 倍` : ''}`
         : '太陽が沈んで届かない',
@@ -271,7 +271,10 @@ async function loadStars(): Promise<void> {
   if (starsAsked || !gl) return;
   starsAsked = true;
   const r = await fetch(`${BASE}proper-motion/stars.bin`);
-  if (!r.ok || !gl) return;
+  if (!r.ok || !gl) {
+    starsAsked = false;
+    return;
+  }
   gl.setStars(readStars(await r.arrayBuffer()));
   ask();
 }
@@ -279,7 +282,12 @@ let queued = false;
 function paint(): void {
   queued = false;
   photo.bare = how.value === 'eye' && cur.sun < 0 && cur.h <= SPACE;
-  if (cur.sun < -4) loadStars().catch(() => {});
+  if (cur.sun < -4) {
+    /* 読み込めなければ、次に条件を変えたときに試し直す */
+    loadStars().catch(() => {
+      starsAsked = false;
+    });
+  }
   photo.draw(cur, gl);
   globe.draw(cur, gl);
   section.draw(cur);

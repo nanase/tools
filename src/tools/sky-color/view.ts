@@ -126,14 +126,19 @@ export function exposure(s: Shot, k = sky(s.air), bare = false): number {
     }
   /* 太陽のまわりの明るさに引かれないよう、中央の値に合わせる。空がほとんど黒いときは、日の当たる地面が飛ばないようにする */
   const g = s.h > SPACE ? 0 : groundLum(k, s),
-    ends = ys.map((q) => q[0]).sort((p, q) => p - q)[Math.floor(ys.length / 2)],
-    mid = deep ? ends ** (1 - deep) * middle(ys) ** deep : ends,
+    old = ys.map((q) => q[0]).sort((p, q) => p - q)[Math.floor(ys.length / 2)],
+    /* 空が 1 か所も写らないときは undefined になり、地面の明るさに合わせる */
+    mid = deep && ys.length ? old ** (1 - deep) * middle(ys) ** deep : old,
     y = Math.max(1e-12, mid ?? g, 0.5 * g);
-  return (0.6 / y) * (bare ? 2 ** Math.max(-0.5, s.ev) * seen(y * cd(s)) : 2 ** s.ev);
+  return (
+    (0.6 / y) *
+    2 ** (bare ? s.ev + Math.max(0, -0.5 - s.ev) * Math.min(1, Math.max(0, s.sun / -8)) : s.ev) *
+    (bare ? seen(y * cd(s)) : 1)
+  );
 }
 /** 例の「昼」の露出。夜の露出を比べるのに使う */
 export const DAY_EV = 17;
-/** 重みを付けた中央の値。並びの間は直線でつなぐ */
+/** 重みを付けた中央の値。並びの間は、桁の違う値なので比でつなぐ */
 function middle(v: [number, number][]): number {
   v.sort((p, q) => p[0] - q[0]);
   const half = v.reduce((t, q) => t + q[1], 0) / 2;
@@ -141,7 +146,7 @@ function middle(v: [number, number][]): number {
     prev: [number, number] | null = null;
   for (const [y, w] of v) {
     const x = at + w / 2;
-    if (x >= half) return prev ? prev[1] + ((y - prev[1]) * (half - prev[0])) / Math.max(1e-9, x - prev[0]) : y;
+    if (x >= half) return prev ? prev[1] * (y / prev[1]) ** ((half - prev[0]) / Math.max(1e-9, x - prev[0])) : y;
     prev = [x, y];
     at += w;
   }
