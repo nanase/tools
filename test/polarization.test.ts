@@ -11,7 +11,7 @@ import {
 } from '../src/tools/polarization/cases';
 import { vibOf } from '../src/tools/polarization/glyph';
 import { STEPS } from '../src/tools/polarization/how';
-import { apply, polarizer, power, retarder, TN_DN, twisted } from '../src/tools/polarization/jones';
+import { apply, type E, polarizer, power, retarder, TN_DN, twisted } from '../src/tools/polarization/jones';
 import {
   BEST_PITCH,
   brewster,
@@ -74,12 +74,12 @@ describe('偏光板を並べた例', () => {
   });
   it('液晶は、電圧がなければ振動の向きを 90° 回し、強い電圧では回さない', () => {
     /* ねじれと厚さの条件から求まる式（550 nm で完全に回る）と比べる */
-    const e = twisted(0, 550).reduce((v, m) => apply(m, v), [1, 0, 0, 0] as const);
+    const e = twisted(0, 550).reduce<E>((v, m) => apply(m, v), [1, 0, 0, 0]);
     expect(e[2] ** 2 + e[3] ** 2).toBeCloseTo(1, 2);
     for (const nm of [450, 620]) {
       const u = (2 * TN_DN) / nm;
       const leak = Math.sin((Math.PI / 2) * Math.sqrt(1 + u * u)) ** 2 / (1 + u * u);
-      const [a, b] = twisted(0, nm).reduce((v, m) => apply(m, v), [1, 0, 0, 0] as const);
+      const [a, b] = twisted(0, nm).reduce<E>((v, m) => apply(m, v), [1, 0, 0, 0]);
       expect(a * a + b * b).toBeCloseTo(leak, 2);
     }
     expect(last('lcd', { ang: 90, lift: 0 })).toBeGreaterThan(0.49);
