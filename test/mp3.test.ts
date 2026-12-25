@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { BITRATES, encode, FS, SFB_L } from '../src/tools/mp3/encoder';
+import { BITRATES, encode, FS, SFB_L } from '../src/lib/mp3/encoder';
+import { lowpass } from '../src/lib/mp3/filterbank';
+import { HUFF } from '../src/lib/mp3/tables';
 import { evaluate, findDelay, shifted, spectrogram } from '../src/tools/mp3/evaluate';
-import { lowpass } from '../src/tools/mp3/filterbank';
 import { followLp, LAME_LP, LP_NONE, lpView, PARAMS } from '../src/tools/mp3/params';
 import { makeSource, SOURCES } from '../src/tools/mp3/sources';
 import { caption, type LpPair, STEPS, type StoryData } from '../src/tools/mp3/story';
-import { HUFF } from '../src/tools/mp3/tables';
 import { rms, sine as sineWave } from './helpers/audio';
 import { decode, frames } from './mp3-decoder';
 

@@ -71,6 +71,7 @@
   "pcm": { "hues": ["yellow", "cyan"], "html": "6b0abec594dfc580", "png": "56481598e086defc" },
   "adpcm": { "hues": ["cyan", "yellow"], "html": "d85e3c702f1861db", "png": "da83fbc6b89b2d2f" },
   "mp3": { "hues": ["cyan", "yellow"], "html": "9306f94fbfc1ed5f", "png": "563b66092bb408ae" },
+  "audio-corruption": { "hues": ["orange", "cyan"], "html": "92fb452e29b342b3", "png": "a6da6666897a89f2" },
   "png": { "hues": ["orange", "cyan"], "html": "f5fbc64fcd367d9a", "png": "7ed5fe7df1b9dd4e" },
   "gif": { "hues": ["blue", "yellow"], "html": "b2853aee4ad09f0f", "png": "d034bf8471b43678" },
   "jpeg": { "hues": ["orange", "yellow"], "html": "f43ff4dbff0ad8f5", "png": "df09397c0ce5e293" },

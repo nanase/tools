@@ -353,7 +353,7 @@ const LIST = [
     t: 'CD',
     d: 'レーザーの光でピットを読むプレーヤーのしくみを確かめます',
     ic: 'cd',
-    r: ['pcm', 'mp3', 'led', 'oversampling'],
+    r: ['audio-corruption', 'mp3', 'led', 'oversampling'],
     k: 'cd compact disc コンパクトディスク cd-da 音楽cd audio cd 光ディスク optical disc cdプレーヤー cdプレイヤー cd player 円盤 ディスク disc disk ピット pit ランド land トラック track らせん spiral レーザー laser 半導体レーザー laser diode 赤外線 infrared 780 nm 対物レンズ objective lens 開口数 numerical aperture na ピックアップ pickup 光ピックアップ optical pickup 受光部 フォトダイオード photodiode 非点収差法 astigmatism 円柱レンズ cylindrical lens ビームスプリッタ beam splitter ピント フォーカス focus サーボ servo トラッキング tracking 回折 diffraction 干渉 interference 反射 線速度一定 clv constant linear velocity 回転数一定 cav constant angular velocity 回転数 rpm 線速度 efm 8-14 変調 eight-to-fourteen modulation チャンネルビット channel bit 誤り訂正 error correction circ リードソロモン reed solomon インターリーブ interleave レッドブック red book iec 60908 ecma-130 44.1 khz 16 bit 反り warp プレーヤー シミュレータ simulator webgl',
   },
   {
@@ -700,6 +700,15 @@ const LIST = [
     k: 'mp3 mpeg-1 audio layer iii layer 3 圧縮 非可逆 lossy compression ビットレート bitrate kbps cbr ローパス lowpass low-pass 音質 聴き比べ スペクトログラム spectrogram マスキング masking 閾値 心理音響 psychoacoustics nmr mdct フィルタバンク 量子化 quantization ハフマン huffman フレーム frame グラニュール granule ビットリザーバ bit reservoir プリエコー pre-echo ジョイントステレオ joint stereo m/s lame エンコーダ encoder オーディオ audio',
   },
   {
+    id: 'audio-corruption',
+    c: '音声形式',
+    t: '音声の破損',
+    d: 'ファイルの中身をなぞって壊し音がどう崩れるかを聴きます',
+    ic: 'gl',
+    r: ['image-corruption', 'adpcm', 'mp3', 'cd'],
+    k: 'corruption corrupt glitch グリッチ グリッチノイズ データベンディング databending 破損 壊す 壊れる 壊れた音 音飛び ノイズ noise 雑音 ビット反転 bit flip ビット誤り 欠落 バイト byte ファイル file 復号 decode デコード pcm lpcm wav riff adpcm ima dvi ブロック block mp3 フレーム frame 同期 sync ビットリザーバ bit reservoir ヘッダ header サンプリング周波数 誤りの伝播 error propagation 誤り耐性 error resilience オーディオ audio',
+  },
+  {
     id: 'png',
     c: '画像形式',
     t: 'PNG',
@@ -732,7 +741,7 @@ const LIST = [
     t: '画像の破損',
     d: 'PNG・JPEG・GIF を同じ操作で壊して崩れ方を比べます',
     ic: 'crp',
-    r: ['png', 'jpeg', 'gif', 'qr-code'],
+    r: ['audio-corruption', 'jpeg', 'gif', 'qr-code'],
     k: 'corruption corrupt glitch グリッチ 破損 壊す 壊れる ビット反転 bit flip 16進 png jpeg gif deflate フィルタ filter crc adler dc 差分 リスタート restart rst dri lzw 辞書 clear サブブロック 砂嵐 ヘッダ header ihdr sof dqt dht',
   },
   {

@@ -45,6 +45,7 @@ import * as fr from '@lib/cards/arts/fr';
 import * as fy from '@lib/cards/arts/fy';
 import * as gb from '@lib/cards/arts/gb';
 import * as gif from '@lib/cards/arts/gif';
+import * as gl from '@lib/cards/arts/gl';
 import * as gm from '@lib/cards/arts/gm';
 import * as gt from '@lib/cards/arts/gt';
 import * as gy from '@lib/cards/arts/gy';
@@ -299,6 +300,7 @@ const ARTS = {
   tn,
   is,
   sc,
+  gl,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */
