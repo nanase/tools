@@ -25,7 +25,7 @@
 .shd-key[hidden]{display:none}
 .shd-key i{width:60px;height:8px;border-radius:4px;background:linear-gradient(90deg,#fff2d1,#6b99ad 50%,#12213d)}
 .shd-key .shd-hat{width:18px;height:12px;margin-left:10px;border-radius:2px;background:repeating-linear-gradient(135deg,#f97b2c 0 2px,#ffe7b5 2px 5px)}
-.shd-tag{bottom:118px;padding:2px 9px;font-size:12px}
+.shd-tag{top:88px;padding:2px 9px;font-size:12px}
 .shd-tag[hidden]{display:none}
 .shd-cap{left:50%;bottom:76px;transform:translateX(-50%);padding:4px 14px;font-size:14px;font-weight:600}
 .shd-cap:empty{visibility:hidden}
@@ -54,7 +54,6 @@
   .shd-view{height:min(108vw,560px)}
   .shd-fly{bottom:56px}
   .shd-cap{bottom:118px;font-size:13px}
-  .shd-tag{bottom:158px}
   .shd-key{top:54px}
 }
 @media (--max-600){
@@ -63,6 +62,9 @@
   #shd-case{position:static}
   .shd-note{left:8px;top:54px;font-size:12px}
   .shd-key{right:8px;top:86px;font-size:12px}
+  /* 物に重ならないよう、説明は見どころの注記と同じ所に出す */
+  .shd-cap{left:8px;top:54px;bottom:auto;transform:none;padding:3px 10px;font-size:12px}
+  .shd-tag{top:122px}
   .shd-bl{left:8px;bottom:8px}
   .shd-ops{right:8px;bottom:8px}
   .shd-ops button{min-height:40px}

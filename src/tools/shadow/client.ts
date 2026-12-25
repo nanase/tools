@@ -8,8 +8,10 @@ import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { Toggle } from '@lib/ui/toggle';
 import { Ctl } from './ctl';
+import type { Cam, Engine } from './engine';
 import { fly } from './fly';
 import { mountHow } from './how';
+import { len, sub } from './mesh';
 import { splitter } from './splitter';
 import { type Place, type Show, Tour } from './tour';
 
@@ -133,6 +135,14 @@ function sizeUp(c: Ctl): number {
   c.eng.resize(Math.max(1, Math.round(cv.clientWidth * r)), Math.max(1, Math.round(cv.clientHeight * r)));
   return r;
 }
+/** 画素の境目を描けるか。画面の上で 1 画素が細かすぎると、線がつぶれるので描かない（shader.ts の fade と同じ境） */
+function visible(e: Engine, cam: Cam): boolean {
+  const dist = len(sub(cam.eye, cam.at)),
+    L = e.light,
+    px = (L.span * (L.persp ? len(sub(L.pos, L.def.at)) : 1)) / e.opt.n,
+    screen = (2 * dist * Math.tan((cam.fov * Math.PI) / 360)) / e.size[1];
+  return px / screen > 3.4;
+}
 const loop = frameLoop(
   (dt) => {
     if (!ctl?.ready) return false;
@@ -155,12 +165,15 @@ const loop = frameLoop(
         range,
         split: split.at,
         dpr,
+        fine: tour.fine,
         back: (1 - Math.max(0, Math.min(1, s * 2 - 0.7))) * (1 - tour.fade[1]),
       },
       4,
     );
     busy.hidden = true;
-    setText('#shd-cap', tour.caption);
+    const cap = tour.caption || (grid.on && !visible(e, f.cam) ? '解像度を下げると境目が見える' : '');
+    setText('#shd-cap', cap);
+    $('#shd-note').hidden = cap !== '';
     $('#shd-key').hidden = tour.show !== '2';
     $('#shd-trk').style.setProperty('--t', String(s));
     return moving || more;
@@ -169,15 +182,6 @@ const loop = frameLoop(
 );
 new ResizeObserver(wake).observe(cv);
 
-/** 読み終える前に触れた */
-let touched = false;
-view.closest('.pnl')?.addEventListener(
-  'pointerdown',
-  () => {
-    touched = true;
-  },
-  { once: true },
-);
 async function open(): Promise<void> {
   lock(true);
   $('#shd-scene').inert = true;
@@ -200,8 +204,5 @@ async function open(): Promise<void> {
   sizeUp(c);
   $('#shd-scene').inert = false;
   await c.start();
-  /* 開いた直後に 1 度だけ順に見せる。触れたらやめる */
-  if (!RM.matches && !touched) tour.play();
-  wake();
 }
 open().catch((e: unknown) => watch.fail(e, 'このブラウザでは立体の図を表示できません（WebGL2 が必要です）'));

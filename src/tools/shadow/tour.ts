@@ -10,10 +10,12 @@ interface Step {
   show: Show;
   /** 着いてから次へ進むまで [秒] */
   hold: number;
+  /** 画素の粗さが見えない細かいシャドウマップで描くか */
+  fine?: true;
 }
 export const STEPS: readonly Step[] = [
-  { at: 'cam', show: '0', hold: 1.4 },
-  { at: 'light', show: '0', hold: 2.2 },
+  { at: 'cam', show: '0', hold: 1.4, fine: true },
+  { at: 'light', show: '0', hold: 2.2, fine: true },
   { at: 'light', show: '2', hold: 2.4 },
   { at: 'cam', show: '2', hold: 3.2 },
   { at: 'cam', show: '0', hold: 0 },
@@ -37,6 +39,10 @@ export class Tour {
   /** 順に見せている途中か */
   get on(): boolean {
     return this.i >= 0;
+  }
+  /** 細かいシャドウマップで描くか。物に隠れた面だけが影になる所を先に見せ、粗さは深度の記録から見せる */
+  get fine(): boolean {
+    return this.on && STEPS[this.i].fine === true;
   }
   /** 視点が動いているか */
   get moving(): boolean {

@@ -274,10 +274,19 @@ function steps(g: G, k = 1): void {
     line(g, [ZOOM.point(s - px / 2, z), ZOOM.point(s + px / 2, z)], C.mark, 2.4);
   });
 }
+/** 幅を示す画素 */
+const PXI = 4;
 function acne(g: G, k: number): void {
   const on = part(k, 0.55, 0.9);
   floor(g, GY, 0, W, (x) => (ZOOM.lit([x, GY]) ? 1 : 1 - on), 9);
   steps(g, part(k, 0, 0.5));
+  /* 1 画素の幅を、点線の間に示す */
+  const s = ZOOM.mid(PXI),
+    h = ZOOM.px / 2,
+    a = ZOOM.point(s - h, 46),
+    b = ZOOM.point(s + h, 46);
+  line(g, [a, b], C.ink, 1.6);
+  text(g, '1 画素', Math.max(a[0], b[0]) + 5, Math.max(a[1], b[1]) - 2, C.ink, 'left');
   text(g, '記録した深度', W / 2, 11, C.mark);
 }
 /** しま模様が消える大きさ */
@@ -302,8 +311,8 @@ function pan(g: G, k: number): void {
   /* 点から光源の側へバイアスの長さを取ると、影の始まりではちょうど板に届く */
   const to: P2 = [BX, FY + b * FINE.l[1]],
     from: P2 = [BX - b * FINE.l[0], FY];
-  arrow(g, from, to, C.mark);
-  if (k > 0.75) text(g, 'バイアス', from[0] - 2, to[1] + 6, C.mark, 'left');
+  arrow(g, from, to, C.ink);
+  if (k > 0.75) text(g, 'バイアス', from[0] - 2, to[1] + 6, C.ink, 'left');
 }
 
 /* ---------- 縁をならす（8・9） ---------- */
@@ -345,24 +354,17 @@ function pcf(g: G, k: number): void {
 /** 光源の高さと幅、床の高さ */
 const LY = 92,
   LW = 26,
-  SY = 14;
+  SY = 17;
 function pcss(g: G, k: number): void {
   const one = (x: number, y: number, x0: number, x1: number): void => {
     const t = part(k, 0, 0.5),
       w = penumbra(LW, LY - y, LY - SY),
       e = x + 2;
     /* 遮る物の右端を通る 2 本の光が、半影の両端を決める */
-    floor(
-      g,
-      SY,
-      x0,
-      x1,
-      (q) => {
-        const u = (q - (e - w / 2)) / w;
-        return q < e - 26 ? 1 : clamp(t < 1 ? (q > e ? 1 : 0) : u);
-      },
-      6,
-    );
+    floor(g, SY, x0, x1, (q) => {
+      const u = (q - (e - w / 2)) / w;
+      return clamp(t < 1 ? (q > e ? 1 : 0) : u);
+    });
     for (const s of [-1, 1]) {
       const L: P2 = [e + (s * LW) / 2, LY],
         F: P2 = [e - (s * w) / 2, SY];
@@ -371,10 +373,10 @@ function pcss(g: G, k: number): void {
     area(
       g,
       [
-        [e - 26, y - 2],
+        [x0, y - 2],
         [e, y - 2],
         [e, y + 2],
-        [e - 26, y + 2],
+        [x0, y + 2],
       ],
       C.solid,
     );
@@ -400,6 +402,7 @@ function pcss(g: G, k: number): void {
   };
   one(42, 32, 6, 82);
   one(124, 62, 90, W - 4);
+  if (k > 0.55) text(g, 'ぼけ', W - 2, 7, C.mark, 'right');
 }
 
 const FIGS: readonly HowFig[] = [

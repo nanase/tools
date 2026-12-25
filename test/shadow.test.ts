@@ -131,6 +131,15 @@ describe('光源の位置への移動', () => {
 });
 
 describe('順に見せる動き', () => {
+  it('深度の記録を見せるまでは細かいシャドウマップで描き、止めると選んだ設定に戻る', () => {
+    expect(ORDER.map((s) => s.fine === true)).toEqual([true, true, false, false, false]);
+    const t = new Tour();
+    expect(t.fine).toBe(false);
+    t.play();
+    expect(t.fine).toBe(true);
+    t.stop();
+    expect(t.fine).toBe(false);
+  });
   const run = (t: Tour, s: number): string[] => {
     const seen: string[] = [];
     for (let k = 0; k < s * 60; k++) {

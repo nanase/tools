@@ -56,6 +56,8 @@ export interface Draw {
   split: number;
   /** CSS の 1 画素あたりの画素数 */
   dpr: number;
+  /** 選んだ設定の代わりに、細かいシャドウマップで影を描くか */
+  fine: boolean;
   /** 影を落とさない背景の濃さ（0〜1）。光源の位置では、シャドウマップに写らない物を消す */
   back: number;
 }
@@ -102,6 +104,8 @@ export class Engine {
   private aoW = 256;
   private map: { fb: WebGLFramebuffer; tex: WebGLTexture; n: number } | null = null;
   private tmap: { fb: WebGLFramebuffer; tex: WebGLTexture; n: number } | null = null;
+  private fmap: { fb: WebGLFramebuffer; tex: WebGLTexture; n: number } | null = null;
+  private fineKey = '';
   private ms: { fb: WebGLFramebuffer; c: WebGLRenderbuffer; d: WebGLRenderbuffer } | null = null;
   private one!: Target;
   private accA!: Acc;
@@ -223,6 +227,7 @@ export class Engine {
     this.keyA = '';
     this.keyB = '';
     this.mapKey = '';
+    this.fineKey = '';
   }
 
   /** 頂点ごとに、空のどれだけが見えるかを数える（日陰の明るさに使う） */
@@ -311,6 +316,15 @@ export class Engine {
       this.map = this.depthMap(n);
     }
     this.renderDepth(this.map as NonNullable<typeof this.map>, this.light.m);
+  }
+
+  /** 今の光源の、細かいシャドウマップ */
+  private fineMap(): NonNullable<typeof this.fmap> {
+    this.fmap ??= this.depthMap(TRUE_N);
+    const k = JSON.stringify(this.def);
+    if (k !== this.fineKey) this.renderDepth(this.fmap, this.light.m);
+    this.fineKey = k;
+    return this.fmap;
   }
 
   resize(w: number, h: number): void {
@@ -448,7 +462,7 @@ export class Engine {
     const vm = this.viewM(d.cam, this.w / this.h),
       o = this.opt,
       at = JSON.stringify([Array.from(vm), this.def, this.look, d.show, d.range, d.back, o.size]),
-      ka = `${at}${JSON.stringify([o, d.grid])}`;
+      ka = `${at}${JSON.stringify([o, d.grid, d.fine])}`;
     if (this.keyA !== ka) this.accA.n = 0;
     if (this.keyB !== at) this.accB.n = 0;
     this.keyA = ka;
@@ -459,9 +473,9 @@ export class Engine {
         y = (2 * halton(n, 3) - 1) / this.h;
       return mulM(new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, 0, 1]), vm);
     };
-    const map = this.map as NonNullable<typeof this.map>;
+    const map = d.fine ? this.fineMap() : (this.map as NonNullable<typeof this.map>);
     if (this.accA.n < AA_MAX) {
-      this.scene(this.light, map.tex, map.n, o, d, jit(this.accA.n), this.accA.n * 2.4, false);
+      this.scene(this.light, map.tex, map.n, o, d, jit(this.accA.n), this.accA.n * 2.4, d.fine);
       this.push(this.accA);
     }
     let more = this.accA.n < AA_MAX;

@@ -83,7 +83,7 @@ void main(){
   if(vM!=9){float h=abs(fract((gl_FragCoord.x+gl_FragCoord.y)/uHatch)-.5)*uHatch;w=mix(w,uInk,(1.-smoothstep(uHatch*.09,uHatch*.09+1.,h))*(1.-(nl>0.?s:0.))*.75);}
   c=mix(c,w,uShow.y);
  }
- if(uGrid>0.){vec2 f=abs(fract(cell-.5)-.5)/max(fwidth(cell),vec2(1e-5));float e=1.-clamp(min(f.x,f.y)-.2,0.,1.);float fade=clamp(1.-max(fwidth(cell).x,fwidth(cell).y)*2.6,0.,1.);if(nl>0.)c=mix(c,vec3(.03,.2,.38),e*fade*uGrid*.6*mix(s,1.,uShow.y));}
+ if(uGrid>0.){vec2 f=abs(fract(cell-.5)-.5)/max(fwidth(cell),vec2(1e-5));float e=1.-clamp(min(f.x,f.y)-.2,0.,1.);float fade=1.-smoothstep(.22,.36,max(fwidth(cell).x,fwidth(cell).y));if(nl>0.)c=mix(c,mix(vec3(.25,.42,.55),vec3(.02,.12,.28),max(s,uShow.y)),e*fade*uGrid*.75);}
  c=max(mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,uSat),vec3(0.));
  o=vec4(min(c,vec3(8.)),1.);
 }`;
