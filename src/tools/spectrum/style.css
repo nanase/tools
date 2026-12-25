@@ -32,8 +32,9 @@
 .spc-der .m{padding:4px 0}
 .spc-der .m dd{font-size:15px}
 .spc-nb{margin-right:12px;font:500 12px/1 var(--mono);color:var(--ink-3)}
-/* モニタの再生ボタンは見出しの行の右端へ */
-.a-snd .thy-body>.ph{position:absolute;top:0;right:8px;min-height:40px;margin:0;padding:0;border:0}
+/* モニタの再生ボタンは見出しの行の右端へ。開閉を押せる見出しはボタンの手前で止め、下の線はボタンの側で続ける */
+.a-snd[open]>summary{margin-right:74px}
+.a-snd .thy-body>.ph{position:absolute;top:0;right:0;width:88px;margin:0;padding:0 8px 0 0;justify-content:flex-end}
 .a-snd:not([open]) .thy-body>.ph{display:none}
 
 /* 図の下の 1 行。左にピークを探すチャンネル、右にカーソルの読み値 */
