@@ -149,7 +149,7 @@ export function labels(id: SceneId, b: Beams, pitch: number, one: string, two: s
   /* 狭い幅では、光の名前と重なるので省く */
   if (!small) {
     things.sky.push({ text: '空気の分子', p: [FAR_X.sky, 1.12, 0.4], tone: 'obj' });
-    things.screen.push({ text: '画面の偏光板', p: [FAR_X.screen, 1.12, 0.6], tone: 'obj' });
+    things.screen.push({ text: '画面の偏光板', p: [FAR_X.screen, 1.38, 0.6], tone: 'obj' });
   }
   const f = id === 'pond' ? 0.5 : id === 'shop' || small ? 0.4 : 0.52;
   const s1 = b.one[b.one.length - 1];

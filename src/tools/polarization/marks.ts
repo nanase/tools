@@ -103,11 +103,12 @@ function sceneNames(g: G, sc: Scene, f: string): void {
   const r = small ? 10 : 12;
   for (const l of labels(s.id, beams, s.pitch, c.one, s.pass[1] === null ? '' : c.two, small)) {
     const [x, y] = px(l.p);
+    g.font = f;
     if (!l.seg) {
-      word(g, x, y, l.text, INK[l.tone], f);
+      /* 狭い図では左の端で切れるので、内側へ寄せる */
+      word(g, Math.max(x, g.measureText(l.text).width / 2 + 6), y, l.text, INK[l.tone], f);
       continue;
     }
-    g.font = f;
     const left = x - (g.measureText(l.text).width + 2 * r + 8) / 2;
     disc(g, left + r, y, r + 4, INK.shade);
     const { un, at } = l.seg;
