@@ -1,6 +1,6 @@
 /**
- * 分岐図のページの入口: 入力（写像・r・初めの値）→ クモの巣図・分岐図・時系列・リアプノフ指数・計算結果・Feigenbaum の表。
- * r は分岐図とリアプノフ指数の上のドラッグ、数値の行、掃引の再生のどれからでも変わり、4 面と音が同じ r を使う
+ * 分岐図のページの入口: 入力（写像・r・初めの値）→ 分岐図・リアプノフ指数・クモの巣図・時系列・Feigenbaum の表。
+ * r は分岐図とリアプノフ指数の上のドラッグ、数値の行、掃引の再生のどれからでも変わり、4 つの図と音が同じ r を使う
  */
 
 import { perfNow } from '@lib/num/clock';
@@ -152,7 +152,9 @@ function syncZoom(): void {
     b.disabled = !logi && i > 1;
     b.setAttribute('aria-pressed', String(z === 'all' ? sameView(S.view, allView()) : z === S.view));
   });
-  ($('#b-feig') as HTMLButtonElement).disabled = !cas(S.map);
+  const levels = !!cas(S.map);
+  ($('#b-feig') as HTMLButtonElement).disabled = !levels;
+  flipCh.setOff(!levels, levels ? '' : '段のない写像では使いません');
   ($('#b-back') as HTMLButtonElement).disabled = S.hist.length === 0;
   txt('#fg-aux', S.lev ? `段 ${S.lev}` : '');
   paintFt();
@@ -228,8 +230,11 @@ function paintFt(): void {
   h += `<tr class="lim"><td>∞</td><td></td><td><b>${minus(C.rInf.toFixed(9))}</b></td><td>${dl.toFixed(5)}</td><td>${al.toFixed(5)}</td></tr></tbody>`;
   ft.innerHTML = h;
 }
-/* 写像によって表がなく 1 行の文だけになり、下の枠が動く。段がいちばん多い表（9 段と極限）の高さを取っておく */
-{
+/**
+ * 写像によって表がなく 1 行の文だけになり、下の枠が動く。段がいちばん多い表（9 段と極限）の高さを取っておく。
+ * 隠れている間は測れないので、表を出すたびに呼ぶ
+ */
+function reserveFt(): void {
   const row = (a: string) => `<tr><td>${a}</td><td>512</td><td>−0.000000000</td><td>0.00000</td><td>−0.00000</td></tr>`;
   reserveHeight(
     $('.ftw'),
@@ -291,8 +296,11 @@ function draw(): void {
   per = period(s.m, S.r, S.x0);
   bif.draw(s, col);
   ly.draw(s, lam, col);
-  drawCob(cvCob, s, col);
-  drawTs(cvTs, s, col);
+  /* 「詳細」で軌道を選んでいない間は隠れている */
+  if (cvCob.clientWidth) {
+    drawCob(cvCob, s, col);
+    drawTs(cvTs, s, col);
+  }
   outs();
   refine();
 }
@@ -320,12 +328,10 @@ function outs(): void {
   txt('#b-cobt', cobT);
   if (cvCob.getAttribute('aria-label') !== cobT) cvCob.setAttribute('aria-label', cobT);
   txt('#b-sym', sym);
-  html('#o-symt', `<i>${sym}</i>`);
+  txt('#b-mode [data-v="r"]', `${sym} を動かす`);
   txt('#b-r', rs);
-  txt('#o-r', rs);
   txt('#b-lam', lamText(lam));
-  txt('#o-lam', lamText(lam));
-  txt('#o-p', ps);
+  txt('#o-p', per || ps === DASH ? `周期 ${ps}` : ps);
   let hz: string;
   if (modeCh.value === 'melody') hz = `${MELODY_LO}〜${MELODY_LO * 2 ** MELODY_OCT}<span class="u">Hz</span>`;
   else if (per > 1) hz = `${(WAVE_RATE / per).toFixed(1)}<span class="u">Hz</span>`;
@@ -434,7 +440,6 @@ const pp = $('#b-pp'),
 let playing = false,
   last = 0;
 function setSt(): void {
-  html('#b-st', playing ? '<span class="led on" aria-hidden="true"></span>掃引中' : '');
   pp.classList.toggle('on', playing);
   pp.setAttribute('aria-label', playing ? '一時停止' : '掃引');
 }
@@ -543,10 +548,22 @@ const recolor = () => {
 };
 onThemeChange(recolor);
 let rt: ReturnType<typeof setTimeout> | undefined;
-new ResizeObserver(() => {
+const ro = new ResizeObserver(() => {
   clearTimeout(rt);
   rt = setTimeout(redraw, 60);
-}).observe($('.quad'));
+});
+ro.observe(cvBif);
+ro.observe(cvCob);
+
+/* ---------- 詳細の切り替え ---------- */
+const views = $$('[data-view]');
+const viewCh = new Choice<string>($('#b-view'), showView);
+function showView(v: string): void {
+  for (const e of views) e.hidden = e.dataset.view !== v;
+  if (v === 'feig') reserveFt();
+  redraw();
+}
+showView(viewCh.value);
 
 /* ---------- 始める ---------- */
 S.map = mapCh.value;
