@@ -623,7 +623,7 @@ const LIST = [
     t: '論理ゲート',
     d: 'ゲートと回路の入力を切り替えて真理値表と見比べます',
     ic: 'lg',
-    r: ['karnaugh', 'state-machine', 'relay-logic', 'calculator'],
+    r: ['karnaugh', 'calculator', 'relay-logic', 'spi'],
     k: 'logic gate ロジック 論理回路 デジタル回路 digital and or not nand nor xor xnor 論理積 論理和 否定 排他的論理和 真理値表 truth table 論理式 ブール代数 boolean ド・モルガン de morgan 万能ゲート 半加算器 全加算器 加算器 adder マルチプレクサ multiplexer デコーダ decoder 比較器 comparator パリティ parity 多数決 majority ラッチ latch sr ラッチ d ラッチ フリップフロップ flip-flop リングオシレータ ring oscillator タイミングチャート timing chart 伝搬遅延 propagation delay ハザード hazard グリッチ glitch mil 記号 jis 記号 ieee 91',
   },
   {
@@ -659,7 +659,7 @@ const LIST = [
     t: '電卓',
     d: 'キーを押してから答えが光るまでを電卓の中で追います',
     ic: 'cal',
-    r: ['cpu', 'counter', 'karnaugh', 'relay-logic'],
+    r: ['cpu', 'counter', 'relay-logic', 'expression-parsing'],
     k: '電卓 計算機 calculator 電子式卓上計算機 ポケット電卓 lsi ic 集積回路 tms0800 キー key キーマトリクス key matrix 走査 スキャン scan チャタリング bounce bcd 二進化十進数 binary coded decimal 2 進数 二進数 レジスタ register 全加算器 full adder 加算器 adder 桁上がり 繰り上がり carry 桁借り 繰り下がり borrow 補数 complement 補正 シフト shift 足し算 引き算 かけ算 割り算 四則演算 7 セグメント seven segment ダイナミック点灯 multiplex led 表示 桁あふれ オーバーフロー overflow 0 で割る ゼロ除算 切り捨て 丸め 誤差 論理回路',
   },
   {

@@ -1,8 +1,11 @@
-.cal-pick .pk-l{left:auto;right:0;z-index:5;max-height:min(460px,70vh);overflow-y:auto}
+.cal-pick .pk-l{left:auto;right:0;z-index:5;width:min(380px,100vw - 60px)}
+.cal-pick .pk-l:not([hidden]){display:grid;grid-template-columns:1fr 1fr}
 .cal-film{position:relative;height:clamp(460px,100vh - 290px,612px);margin:-12px -14px 0;background:#3d3934;overflow:hidden;user-select:none;-webkit-user-select:none}
 .cal-film:focus{outline:none}
 .cal-film canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
 .cal-film canvas[hidden]{display:none}
+/* 初めて描くまでの黒い面を見せない */
+.cal-wait{visibility:hidden}
 /* 映像のキーに重ねる、見えないボタン */
 .cal-key{position:absolute;padding:0;border:0;border-radius:8px;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .cal-key:focus-visible{outline:3px solid #7fb4ff;outline-offset:-2px}
@@ -37,7 +40,9 @@
   .cal-b{padding:0 6px}
   .cal-go{min-width:0}
   .cal-line{min-height:3em;font-size:15px}
-  .cal-rate{grid-row:2;min-width:0;text-align:left}
+  /* 図のすぐ下で文を読めるように、操作より上に置く */
+  .cal-line{grid-row:1;align-items:center}
+  .cal-rate{min-width:0;text-align:left}
 }
 /* しくみの図 */
 .cal-h-tx{fill:var(--ink-2);font:600 9.5px var(--sans)}

@@ -16,7 +16,7 @@ import Theory from '../tools/calculator/Theory.astro';
     <Panel hid="hd-fig" title="電卓の中" fixed>
       <PickMenu slot="aux" id="cal-pick" label="計算の例" items={SAMPLES} value="" class="cal-pick" />
       <div class="cal-film" id="cal-film" role="group" aria-label="ふたを開けた電卓" tabindex="-1">
-        <canvas id="cal-gl" aria-hidden="true"></canvas><canvas id="cal-over" aria-hidden="true"></canvas>
+        <canvas id="cal-gl" class="cal-wait" aria-hidden="true"></canvas><canvas id="cal-over" aria-hidden="true"></canvas>
       </div>
       <output class="sr" id="cal-out"></output>
       <div class="cal-bar" id="cal-bar">

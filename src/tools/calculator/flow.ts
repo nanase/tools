@@ -11,6 +11,8 @@ export type Beat = {
   dur: number;
   /** 実物の何倍遅いか。決められない動きでは 0 */
   slow: number;
+  /** 初めのキーと同じ手順を速く済ませる間。文は 1 つにまとめる */
+  brief?: boolean;
 } & (
   | { kind: 'scan'; d: number }
   | { kind: 'code' }
@@ -50,19 +52,20 @@ function beatsOf(key: Key, evs: readonly Ev[], start: Snap, after: Num, error: b
     if (ev.d) {
       const cmp = ev.t === 'cmp',
         n = cmp ? 5 : seen.pass++,
-        base = n === 0 ? 0.62 : n === 1 ? 0.3 : n < 5 ? 0.07 : 0.02,
-        dur = ev.d.map((s) => (cmp ? Math.min(0.045, base) : quiet(s) ? base * 0.3 : base)),
+        base = n === 0 ? 1.1 : n === 1 ? 0.5 : n < 5 ? 0.07 : 0.02,
+        dur = ev.d.map((s) => (cmp ? 0.02 : quiet(s) ? Math.min(0.1, base) : base)),
         slow = dur.reduce((a, b) => a + b, 0) / STEP_S;
       for (const [at, step] of ev.d.entries()) o.push({ kind: 'ev', key, ev, prev, step, at, dur: dur[at], slow });
     } else {
-      const n = seen.move++,
-        dur = /justify|show|norm/.test(ev.why) ? 0.11 : n < 6 ? 0.34 : 0.1;
+      /* 置き場所が変わる動きは、文を読める長さにする。1 けたずつの移動は速く送る */
+      const shift = ev.t === 'shl' || ev.t === 'shr',
+        dur = !shift ? 0.9 : /justify|show|norm/.test(ev.why) ? 0.11 : seen.move++ < 6 ? 0.3 : 0.1;
       o.push({ kind: 'ev', key, ev, prev, step: null, at: 0, dur, slow: 0 });
     }
     prev = ev.s;
   }
   o.push({ kind: 'light', key, after, error, dur: 0.8, slow: 0.64 / 9 / STEP_S });
-  return rate === 1 ? o : o.map((b) => ({ ...b, dur: b.dur * rate, slow: b.slow * rate }));
+  return rate === 1 ? o : o.map((b) => ({ ...b, dur: b.dur * rate, slow: b.slow * rate, brief: true }));
 }
 /** 0 と 0 を足して 0 のままのけた */
 const quiet = (s: DigitStep): boolean => !(s.x || s.y || s.out || s.carry);

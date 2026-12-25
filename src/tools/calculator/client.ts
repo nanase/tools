@@ -68,6 +68,7 @@ const spoken = (): string => `${desk.error ? 'エラー ' : ''}${desk.text.repla
 /** 人が押したキー。例を打っている途中なら、残りをやめる */
 function tap(key: Key): void {
   queue = [];
+  menu.set('');
   press(key);
 }
 function fade(dt: number): boolean {
@@ -127,12 +128,10 @@ step.onclick = () => {
 end.onclick = toEnd;
 
 /* ---------- 計算の例 ---------- */
-const menu = new PickMenu($('#cal-pick'), (v) => {
-  menu.set(v);
-  sample(v);
-});
+const menu = new PickMenu($('#cal-pick'), sample);
 function sample(v: string): void {
   const keys = SAMPLES.find((s) => s.v === v)?.keys ?? '';
+  menu.set(v);
   press('C');
   queue = [...keys] as Key[];
   next = performance.now() + 250;
@@ -190,6 +189,7 @@ const loop = frameLoop(
       /* 点滅は 1.25 秒の周期で、消えきらない明るさまで落とす */
       blink && !RM.matches ? 0.68 + 0.32 * Math.cos((now / 1250) * 2 * Math.PI) : 1,
     );
+    solid.classList.toggle('cal-wait', !film.ready);
     const again = dirty || live || wait || blink || !!held || queue.length > 0 || (!!flow && playing);
     dirty = false;
     return again;
@@ -256,7 +256,7 @@ document.addEventListener(
   (e) => {
     const t = e.target as HTMLElement;
     if (!seen || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
-    if (t.closest('input,select,textarea,[contenteditable],.pk,#menu,dialog')) return;
+    if (menu.open || t.closest('input,select,textarea,[contenteditable],#menu,dialog')) return;
     if (e.key === 'Enter' && t.closest('button,a,summary')) return;
     /* 吹き出しやメニューを閉じる Esc は、電卓を消さない */
     if (e.key === 'Escape' && document.querySelector('[aria-expanded="true"]:not(.fold)')) return;
@@ -265,8 +265,8 @@ document.addEventListener(
     e.preventDefault();
     e.stopPropagation();
     if (e.repeat) return;
-    /* 押し終えたボタンにフォーカスが残っていると、Enter が「=」にならない */
-    if (t.closest('button') && !t.closest('.cal-key')) box.focus({ preventScroll: true });
+    /* ボタンにフォーカスが残っていると、次の Enter が「=」にならない */
+    if (t.closest('button')) box.focus({ preventScroll: true });
     tap(key);
   },
   true,

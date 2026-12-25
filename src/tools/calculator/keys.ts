@@ -91,7 +91,7 @@ export const SAMPLES = [
   { v: 'borrow', keys: '1000-1=', name: '1000 − 1', note: '続けて起きる桁借り' },
   { v: 'mul', keys: '123*45=', name: '123 × 45', note: '足し算 6 回のかけ算' },
   { v: 'div', keys: '84/7=', name: '84 ÷ 7', note: '引けた回数が答え' },
-  { v: 'third', keys: '1/3*3=', name: '1 ÷ 3 × 3', note: '切り捨てで 1 に届かない' },
+  { v: 'third', keys: '1/3*3=', name: '1 ÷ 3 × 3', note: '切り捨てで 0.9999999' },
   { v: 'tenth', keys: '.1+.2=', name: '0.1 + 0.2', note: '誤差のない 0.3' },
   { v: 'order', keys: '2+3*4=', name: '2 + 3 × 4', note: '押した順に計算して 20' },
   { v: 'again', keys: '2+===', name: '2 + = = =', note: '同じ数のくり返し' },

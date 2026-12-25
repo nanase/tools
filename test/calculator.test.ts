@@ -181,6 +181,34 @@ describe('ゆっくり再生', () => {
         expect(howNo(b)).toBeLessThanOrEqual(STEPS.length);
       }
   });
+  it('かけ算と割り算の文は、どの位の何回目かを示す', () => {
+    const heads = (keys: string): string[] => [
+      ...new Set(
+        flowOf(keys)
+          .beats.map(caption)
+          .filter((s) => s.includes('回目'))
+          .map((s) => s.replace(/:.*/, '')),
+      ),
+    ];
+    expect(heads('123*45=')).toEqual([
+      '一の位の 1 回目の足し算',
+      '一の位の 2 回目の足し算',
+      '一の位の 3 回目の足し算',
+      '十の位の 1 回目の足し算',
+      '十の位の 2 回目の足し算',
+      '百の位の 1 回目の足し算',
+    ]);
+    expect(heads('84/7=')).toEqual([
+      '答えの十の位の 1 回目の引き算',
+      '答えの一の位の 1 回目の引き算',
+      '答えの一の位の 2 回目の引き算',
+    ]);
+    expect(heads('1/4=')).toEqual([
+      '答えの小数第 1 位の 1 回目の引き算',
+      '答えの小数第 1 位の 2 回目の引き算',
+      ...[1, 2, 3, 4, 5].map((n) => `答えの小数第 2 位の ${n} 回目の引き算`),
+    ]);
+  });
   it('控えを写しても元のレジスタは変わらない', () => {
     const s = typed('12').snap(),
       c = copySnap(s);
@@ -221,6 +249,8 @@ describe('キーと文', () => {
     const d = desked('123*45'),
       p = d.press('=');
     expect(pressLine(p, null)).toMatch(/^足し算 6 回・約 0\.\d+ 秒$/);
+    expect(pressLine(desked('12345678').press('9'), null)).toBe('入るのは 8 けたまで');
+    expect(pressLine(desked('1234567').press('8'), null)).toBe('8 → 1000');
     expect(pressLine(null, null)).toBe('キーを押すと計算できます');
   });
 });

@@ -92,6 +92,10 @@ export class Film {
     this.scene = st && build(st, this.lay);
     this.solid = '';
   }
+  /** 立体を 1 度でも描いたか */
+  get ready(): boolean {
+    return this.solid !== '';
+  }
   /** 大きさに合わせて配置と向きを決める。大きさが変わったら true */
   resize(): boolean {
     const w = this.box.clientWidth,
@@ -99,7 +103,7 @@ export class Film {
     if (!w || !h || (w === this.w && h === this.h)) return false;
     this.w = w;
     this.h = h;
-    const lay = w < 640 ? TALL : WIDE;
+    const lay = w < h * 1.2 ? TALL : WIDE;
     if (lay !== this.lay) {
       this.lay = lay;
       this.boxes = keyBoxes(lay);
@@ -351,9 +355,9 @@ export class Film {
     g.save();
     g.globalAlpha = a;
     if (hot > 0) this.halo([x, DIE_Y, z + 13], 13, c, 0.42 * hot);
-    this.text([x, DIE_Y, z + 11.2], d === 14 ? '−' : String(d), 11.5, d ? WHITE : '#66707c', { w: 700 });
-    if (dot) this.on([x + PITCH / 2, DIE_Y, z + 14.6], (q) => disc(q, 1.25, WHITE));
-    for (let k = 0; k < 4; k++) this.lamp([x + (1.5 - k) * 3.5, DIE_Y, z + 20], bit(d, k), c, 1.6);
+    this.text([x, DIE_Y, z + 12], d === 14 ? '−' : String(d), 11.5, d ? WHITE : '#66707c', { w: 700 });
+    if (dot) this.on([x + PITCH / 2, DIE_Y, z + 15.4], (q) => disc(q, 1.25, WHITE));
+    for (let k = 0; k < 4; k++) this.lamp([x + (1.5 - k) * 3.5, DIE_Y, z + 20.6], bit(d, k), c, 1.6);
     g.restore();
   }
   private lamp(at: V3, on: boolean, c: string, r: number): void {
@@ -381,14 +385,14 @@ export class Film {
         dz = hot?.t === 'swap' ? (r === 'A' ? 1 : -1) * (ROW.B - ROW.A) * e : 0,
         a = set ? Math.abs(1 - 2 * e) : 1,
         sign = (r === 'A' && s.regs.sa) || (r === 'B' && s.regs.sb && !mark);
-      this.text([l.chip.x + 3.5, DIE_Y, z + 3.2], `レジスタ ${r}`, small, COL[r], { align: 'left', w: 700 });
+      this.text([l.chip.x + 3.5, DIE_Y, z + 2.6], `レジスタ ${r}`, small, COL[r], { align: 'left', w: 700 });
       /* 印の説明は、ゆっくり再生のときだけ出す */
       if (mark && s.beat)
-        this.text([l.chip.x + CHIP.w - 3.5, DIE_Y, z + 3.2], '小数点の位置の印', small * 0.92, '#9fb0be', {
+        this.text([l.chip.x + CHIP.w - 3.5, DIE_Y, z + 2.6], '小数点の位置の印', small * 0.92, '#9fb0be', {
           align: 'right',
         });
       else if (sign && !n.m.includes(14))
-        this.text([l.chip.x + 36, DIE_Y, z + 3.2], '負', small, '#f0a898', { w: 700 });
+        this.text([l.chip.x + 36, DIE_Y, z + 2.6], '負', small, '#f0a898', { w: 700 });
       const some = !mark && n.e > 0 && n.m.some(Boolean);
       for (const [i, d] of n.m.entries()) {
         const out = (dx < 0 && i === 0) || (dx > 0 && i === N - 1) ? Math.max(0, 1 - 2.5 * e) : 1;
@@ -397,7 +401,7 @@ export class Film {
           z + dz,
           d,
           COL[r],
-          a * out * (mark ? 0.6 : 1),
+          a * out * (mark ? (s.beat ? 0.6 : 0.3) : 1),
           some && i === N - 1 - n.e,
           trace?.fresh[r][i] ?? 0,
         );
