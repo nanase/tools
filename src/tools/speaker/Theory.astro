@@ -1,0 +1,145 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import { fixed } from '@lib/num/format';
+import {
+  blk,
+  brk,
+  CM,
+  EQ,
+  frac,
+  fracRow,
+  inl,
+  MI,
+  mi,
+  mn,
+  one,
+  PL,
+  par,
+  row,
+  SLASH,
+  sqrt,
+  square,
+  sumI,
+  supRow,
+  symMi,
+  symUp,
+} from '@lib/page/mathml';
+import { BOX_NAME } from './labels';
+import { BOXES, corner, level, MICRO, QL, WOOFER } from './model';
+
+// 動作原理と式
+const F = mi('F'),
+  B = mi('B'),
+  l = mi('l'),
+  i = mi('i'),
+  v = mi('v'),
+  j = mi('j', true),
+  w = mi('ω'),
+  pi = mi('π', true),
+  alpha = mi('α'),
+  M = symUp('M', 'ms'),
+  C = symUp('C', 'ms'),
+  fs = symUp('f', 's'),
+  fc = symUp('f', 'c'),
+  fb = symUp('f', 'b'),
+  ws = symUp('ω', 's'),
+  wb = symUp('ω', 'b'),
+  wc = symUp('ω', 'c'),
+  Vas = symUp('V', 'as'),
+  Vb = symUp('V', 'b'),
+  Qts = symUp('Q', 'ts'),
+  Qtc = symUp('Q', 'tc'),
+  E = mi('E'),
+  Ri = symMi('r', 'k'),
+  jw = row(j, w),
+  root = sqrt(row(one, PL, alpha)),
+  /** 中音より 3 dB 下がる高さと、50 Hz の大きさ */
+  rows = Object.entries(BOX_NAME).map(([id, name]) => {
+    const b = BOXES.find((x) => x.id === id);
+    if (!b) throw new Error(id);
+    const d = level(b, 50);
+    return { name, f: Math.round(corner(b, 3)), d: `${d < 0 ? '−' : '+'}${fixed(Math.abs(d), 0)}` };
+  }),
+  REFS = [
+    {
+      for: '密閉型の式（抄録と下の 3 による。本文は未確認）',
+      src: 'R. H. Small, Closed-Box Loudspeaker Systems, Part I: Analysis, J. Audio Eng. Soc. 20(10), 798–808, 1972',
+      url: 'https://www.aes.org/e-lib/browse.cfm?elib=2022',
+    },
+    {
+      for: 'バスレフ型の低音が 1 オクターブで 24 dB ずつ下がること（抄録。本文は未確認）',
+      src: 'R. H. Small, Vented-Box Loudspeaker Systems, Part I: Small-Signal Analysis, J. Audio Eng. Soc. 21(5), 363–372, 1973',
+      url: 'https://www.aes.org/e-lib/browse.cfm?elib=1967',
+    },
+    {
+      for: '等価回路、密閉型とバスレフ型の式、共振の近くでのポートとコーンの動き',
+      src: 'J. Meggitt, Microphone and Loudspeaker Design, Week 9–11（University of Salford の講義資料）',
+      url: 'https://meggitt-vibro.github.io/teaching/mlsd/Week%209.pdf',
+    },
+    {
+      for: '箱のないユニットで、前後の音が打ち消し合う大きさ',
+      src: 'S. Linkwitz, Models for a dipole loudspeaker design',
+      url: 'https://linkwitzlab.com/models.htm',
+    },
+    {
+      for: 'ウーファの値と寸法',
+      src: 'Visaton, W 170 S – 8 Ω',
+      url: 'https://www.visaton.de/en/products/drivers/woofers/w-170-s-8-ohm',
+    },
+    {
+      for: 'スマートフォン用の小型スピーカの寸法と、1 cm³ の箱に入れたときの共振の高さ',
+      src: 'Knowles, 2403-260-00107 データシート',
+      url: 'https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/533/2403-260-00107.pdf',
+    },
+  ];
+---
+<h3>計算の流れ</h3>
+<p>ユニットと箱を、おもり・ばね・抵抗の組み合わせに置き換えて解きます。この方法は値をまとめた 2 人の名前からティール・スモールの方法と呼ばれます。求めるのはコーンの動き、箱の中の圧力、ポートの空気の動き、正面に出る音の大きさの 4 つです。立体の図とグラフは同じ計算から描き、鳴らす音にも同じ特性を当てています。</p>
+
+<h3>コーンを動かす力</h3>
+<p>磁石のすき間の磁束密度を <Fragment set:html={inl(B)} />、すき間にある線の長さを <Fragment set:html={inl(l)} />、電流を <Fragment set:html={inl(i)} /> とすると、コイルに働く力は次の式になります。</p>
+<div class="eqs"><Fragment set:html={blk(row(F, EQ, B, l, i))} /></div>
+<p>コイルが速さ <Fragment set:html={inl(v)} /> で動くと、電流を減らす向きに電圧 <Fragment set:html={inl(row(B, l, v))} /> が生まれ、動きにブレーキがかかります。動く部分の質量 <Fragment set:html={inl(M)} /> と、エッジとダンパーのばね <Fragment set:html={inl(C)} /> は、次の高さで共振します<Cite n={3} />。</p>
+<div class="eqs"><Fragment set:html={blk(row(fs, EQ, fracRow(one, row(mn(2), pi, sqrt(row(M, C))))))} /></div>
+<p>共振より低い音ではコーンが電流にほぼ付いて動き、高い音ではコーンの動きが遅れて、電流と逆向きに近づきます。</p>
+
+<h3>密閉型</h3>
+<p>箱の中の空気はエッジとダンパーに加わるもう 1 つのばねです。ユニットのばねと同じ硬さになる空気の体積を <Fragment set:html={inl(Vas)} />、箱の容積を <Fragment set:html={inl(Vb)} /> とすると、共振の高さと鋭さは同じ割合で上がります<Cite n={[1, 3]} />。</p>
+<div class="eqs"><Fragment set:html={blk(row(alpha, EQ, frac(Vas, Vb), CM, fc, EQ, fs, root, CM, Qtc, EQ, Qts, root))} /></div>
+<p>音の大きさは次の式で、共振より低い音は 1 オクターブごとに 12 dB ずつ下がります。</p>
+<div class="eqs"><Fragment set:html={blk(fracRow(one, row(one, PL, fracRow(wc, row(jw, Qtc)), PL, square(par(frac(wc, jw))))))} /></div>
+
+<h3>バスレフ型</h3>
+<p>ポートの中の空気はおもり、箱の中の空気はばねになり、<Fragment set:html={inl(fb)} /> で共振します。この近くではコーンの動きが最も小さくなり、低音の大半をポートが出します<Cite n={3} />。</p>
+<div class="eqs"><Fragment set:html={blk(fracRow(one, row(brk(row(one, PL, fracRow(ws, row(jw, Qts)), PL, square(par(frac(ws, jw))))), brk(row(one, PL, square(par(frac(wb, jw))))), PL, alpha, square(par(frac(ws, jw))))))} /></div>
+<p><Fragment set:html={inl(fb)} /> より低い音では、ポートの空気がコーンと逆向きに動いて打ち消します。大きさは 1 オクターブごとに 24 dB ずつ下がり、密閉型より急です<Cite n={2} />。このツールの計算は上の式に箱のすき間などの損失も加えています。</p>
+
+<h3>箱なしと平面バッフル</h3>
+<p>後ろの逆向きの音は板の縁を回って前へ出ます。コーンの各点から縁まで、まわりの向きごとに線を引きます。全部で <Fragment set:html={inl(mi('n'))} /> 本の線の長さを <Fragment set:html={inl(Ri)} /> とし、長さの分だけ遅れて届く音を平均します。<Fragment set:html={inl(mi('c'))} /> は音速です。</p>
+<div class="eqs"><Fragment set:html={blk(row(E, EQ, frac(one, mi('n')), sumI('k'), supRow(mi('e'), `${MI}${jw}${Ri}${SLASH}${mi('c')}`)))} /></div>
+<p>前の音からこの分を引き、箱に入れたユニットの音で割ると、箱がないために変わる大きさになります。波長が板よりずっと長い低音では、音が 1 オクターブごとに 6 dB ずつ余分に下がります<Cite n={4} />。</p>
+<div class="eqs"><Fragment set:html={blk(fracRow(row(one, MI, E), row(one, MI, E, SLASH, mn(2))))} /></div>
+
+<h3>種類ごとの低音</h3>
+<div class="tt-w"><table class="tt">
+  <thead><tr><th scope="col">種類</th><th scope="col">中音より 3 dB 下がる高さ</th><th scope="col">50 Hz の大きさ</th></tr></thead>
+  <tbody>{rows.map((r) => <tr><th scope="row">{r.name}</th><td>{r.f} Hz</td><td>{r.d} dB</td></tr>)}</tbody>
+</table></div>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li><b>ウーファ</b>: 17 cm のユニットの公表値（<Fragment set:html={inl(fs)} /> {WOOFER.fs} Hz、<Fragment set:html={inl(Vas)} /> {WOOFER.vas * 1000} L、有効面積 {Math.round(WOOFER.sd * 1e4)} cm² など）を使う<Cite n={5} />。スマートフォンのほかはどの種類にも同じユニットを付ける</li>
+  <li><b>スマートフォン</b>: 小型スピーカの値は公表されていないものが多く、仮の値を使った。1 cm³ の箱に入れたときに、公表値の 800 Hz で共振するように決めた<Cite n={6} />（箱に入れる前の共振 {MICRO.fs} Hz、有効面積 {MICRO.sd * 1e4} cm²）。特定の機種の特性ではない</li>
+  <li><b>箱</b>: 密閉型は 5 L と 40 L、バスレフ型と 2 ウェイは 30 L でポートの共振を 39 Hz にした。箱の損失 <Fragment set:html={inl(symUp('Q', 'L'))} /> は設計でよく使われる {QL} とした</li>
+  <li><b>平面バッフル</b>: 60 cm 四方の板。箱なしはユニットの縁までの距離だけで回り込みを求めた</li>
+  <li><b>省いたもの</b>: 分割振動（コーンが部分ごとに別々に動く現象）、箱の板や中の空気の響き、部屋の反射、コイルのインダクタンス、大きな音でのひずみ</li>
+  <li><b>高い音</b>: ウーファは 8 kHz で 10 dB 下がる公表値に合わせて減らし、2 ウェイは高い音までそのまま出す</li>
+  <li><b>音の大きさ</b>: 種類を替えても中音の大きさが同じになるようにそろえ、低音の差だけを聴き比べられるようにした</li>
+  <li><b>コーンの動き</b>: 1 W を加えたときの大きさを、図に書いた倍率で広げた。外観では動きが見やすいように、断面より倍率を大きくする</li>
+  <li><b>空気の色と点</b>: 色はコーンとポートが押し出した空気の量と箱の中の圧力から決め、見やすいように濃くした。点の動く幅は実際の比率ではない</li>
+  <li><b>曲に合わせた動き</b>: 鳴っている音から低音の強い所を短く取り、1/40 の速さで見せる。160 Hz より高い音の細かな動きは省く</li>
+</ul>
+
+<h3>出典</h3>
+<Refs items={REFS} />

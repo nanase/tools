@@ -125,6 +125,7 @@ import * as snw from '@lib/cards/arts/snw';
 import * as so from '@lib/cards/arts/so';
 import * as sp from '@lib/cards/arts/sp';
 import * as spi from '@lib/cards/arts/spi';
+import * as spk from '@lib/cards/arts/spk';
 import * as sq from '@lib/cards/arts/sq';
 import * as sr from '@lib/cards/arts/sr';
 import * as ss from '@lib/cards/arts/ss';
@@ -301,6 +302,7 @@ const ARTS = {
   is,
   sc,
   gl,
+  spk,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

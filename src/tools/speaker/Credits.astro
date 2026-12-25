@@ -1,0 +1,18 @@
+---
+// 音源の出典。元の録音と加工は lib/radio/credits.ts、切り出した位置は SOURCES.md
+import License from '@components/License.astro';
+import Source from '@components/Source.astro';
+import Sources from '@components/Sources.astro';
+import { CREDITS } from '@lib/radio/credits';
+import { SOURCES } from './sound';
+
+const NAME: Partial<Record<string, string>> = Object.fromEntries(SOURCES);
+---
+<p>「電子音楽」「ビッグバンド」「朗読」は FM ラジオのページの番組から 24〜28 秒ずつ切り出し、モノラルにして大きさをそろえました。「ベース」「太鼓」はこのページで計算して作る音です。</p>
+<Sources>
+  {CREDITS.filter((c) => NAME[c.id]).map((c) => (
+    <Source title={`${NAME[c.id]}: ${c.title}`}>
+      <p>{c.by}。<a href={c.url}>{c.from}</a>、<License lic={c.lic} />。</p>
+    </Source>
+  ))}
+</Sources>
