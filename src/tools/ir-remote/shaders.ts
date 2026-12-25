@@ -195,11 +195,12 @@ void main(){
   o = vec4(vec3(.66, .34, 1.)*I, 0.);
 }`;
 
-/** 受光部までの道すじ。画面の上で決まった太さの線にする */
+/** 正面の光線と、受光部に届く光の道すじ。画面の上で決まった太さの線にする */
 export const RAY_V = `${HEAD}
 layout(location=0) in vec3 p;
 layout(location=1) in vec3 q; // 線の少し先
 layout(location=2) in vec4 a; // 道のり・線の左右・光の出る所・明るさ
+layout(location=3) in float wide; // 太さの割合
 uniform mat4 m;
 uniform vec2 px;
 out vec2 F;
@@ -209,7 +210,7 @@ void main(){
   vec4 A = m*vec4(p, 1.), B = m*vec4(q, 1.);
   vec2 d = normalize((B.xy/B.w - A.xy/A.w)*px);
   F = a.xy; W = int(a.z + .5); G = a.w;
-  A.xy += vec2(-d.y, d.x)*a.y/px*A.w*2.*max(2.6, px.y*.017/A.w);
+  A.xy += vec2(-d.y, d.x)*a.y/px*A.w*2.*wide*max(2.6, px.y*.017/A.w);
   A.z -= .004*A.w;
   gl_Position = A;
 }`;
@@ -222,7 +223,7 @@ ${LIGHT}
 void main(){
   // 送っていない間は、道すじだけを点線で示す
   if (now[W] < 0.) {
-    o = vec4(vec3(.315, .277, .378)*step(.5, fract(F.x*8.))*step(abs(F.y), .45), 0.);
+    o = vec4(vec3(.315, .277, .378)*step(.5, fract(F.x*8.))*step(abs(F.y), .45)*sqrt(min(1., G*1.25)), 0.);
     return;
   }
   float y = 1. - F.y*F.y;

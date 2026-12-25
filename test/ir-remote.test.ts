@@ -4,7 +4,7 @@ import { BTNS, deviceOf, type Fmt, frameOf, HOME, num, OTHER, POWER, parity, UNI
 import { STEPS } from '../src/tools/ir-remote/how';
 import { Link, shoot } from '../src/tools/ir-remote/link';
 import { rayPath, reachMap, shadowMatrix, sourceOf } from '../src/tools/ir-remote/optics';
-import { cast, EYE, ROOM, reach, solids } from '../src/tools/ir-remote/room';
+import { cast, EYE, ROOM, reach, solids, tip } from '../src/tools/ir-remote/room';
 import { decode, minE, pulses, receive, us } from '../src/tools/ir-remote/rx';
 import { MAP } from '../src/tools/ir-remote/shaders';
 import { Tv } from '../src/tools/ir-remote/tv';
@@ -163,6 +163,59 @@ describe('部屋の光', () => {
       expect(rayPath(c.me, r, 0, 1).every(Number.isFinite)).toBe(true);
     }
     for (const day of [true, false]) expect(shadowMatrix(day).every(Number.isFinite)).toBe(true);
+  });
+  describe('リモコンを -60°〜60° まで回す', () => {
+    const RAD = Math.PI / 180;
+    /** テレビに向けた向きから deg だけ回したリモコンと、届く光 */
+    const turn = (id: CaseId, deg: number) => {
+      const { me, box, ie } = caseOf(id);
+      const pose = { ...me, yaw: Math.atan2(EYE[0] - me.x, me.z - EYE[2]) + deg * RAD };
+      return { pose, r: reach(box, pose, ie) };
+    };
+    const range = (step: number) => Array.from({ length: 120 / step + 1 }, (_, i) => i * step - 60);
+
+    it('正面の光線は、いつもリモコンの向きに伸びる', () => {
+      for (const id of ['ok', 'wall', 'sun', 'box'] as const)
+        for (const deg of range(5)) {
+          const { pose, r } = turn(id, deg);
+          const o = tip(pose);
+          /* 初めの線の、初めの頂点と、線の少し先の点 */
+          const v = rayPath(pose, r, 0, 1);
+          expect(Math.atan2(v[3] - v[0], v[2] - v[5])).toBeCloseTo(pose.yaw, 5);
+          expect(Math.atan2(r.spot[0] - o[0], o[2] - r.spot[2])).toBeCloseTo(pose.yaw, 5);
+          /* 高さのずれは 3° まで */
+          expect(Math.abs(v[4] - v[1]) / 0.05).toBeLessThan(Math.sin(3 * RAD));
+        }
+    });
+    it('受光部への線は、向きをそらすほどなめらかに薄くなる', () => {
+      for (const id of ['ok', 'wall', 'sun'] as const) {
+        const s = range(1).map((deg) => turn(id, deg).r.straight);
+        const top = s.indexOf(Math.max(...s));
+        expect(Math.abs(top - 60)).toBeLessThanOrEqual(1);
+        s.slice(1).forEach((v, i) => {
+          if (i >= top) expect(v).toBeLessThanOrEqual(s[i]);
+          else expect(v).toBeGreaterThanOrEqual(s[i]);
+          expect(Math.abs(v - s[i])).toBeLessThan(0.05);
+        });
+        expect(s[60 + 30] / s[60]).toBeLessThan(0.5);
+        expect(s[60 + 60]).toBeLessThan(0.03);
+      }
+    });
+    it('反射した線も、急に現れたり消えたりしない', () => {
+      for (const id of ['ok', 'wall', 'sun'] as const) {
+        const v = range(0.5).map((deg) => turn(id, deg).r.via);
+        expect(v[120]).toBe(0);
+        expect(Math.max(...v)).toBeGreaterThan(0.6);
+        v.slice(1).forEach((q, i) => {
+          expect(Math.abs(q - v[i])).toBeLessThan(0.1);
+        });
+      }
+    });
+    it('箱でさえぎられている間は、受光部への線を描かない', () => {
+      for (const deg of range(5)) expect(turn('box', deg).r.straight).toBe(0);
+      expect(turn('box', 0).r.boxed).toBe(true);
+      expect(turn('box', 40).r.boxed).toBe(false);
+    });
   });
   it('画面の点と床の点を行き来できる', () => {
     const eye = new Eye();

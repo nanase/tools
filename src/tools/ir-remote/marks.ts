@@ -2,7 +2,7 @@
 import { clamp } from '@lib/num/clamp';
 import { LAMP } from './furniture';
 import type { Link } from './link';
-import { aim, EYE, type Pose, TOP, tip } from './room';
+import { aim, EYE, type Pose, ROOM, TOP, tip } from './room';
 import { lampAt } from './rx';
 import { add, type P3 } from './vec';
 import { COLOR } from './waves';
@@ -121,6 +121,11 @@ function lamp(g: G, s: Scene): void {
   label(g, s, '照明', p[0], p[1] - (small ? 20 : 30), 'center');
 }
 
+/** 反射する所の印を出す、反射した光の明るさ */
+export const SEEN = 0.3;
+/** 家具ではなく、部屋の壁の上の点か */
+const onWall = ([x, , z]: P3): boolean => Math.min(x, ROOM[0] - x, z, ROOM[2] - z) < 0.01;
+
 export function drawMarks(g: G, s: Scene): void {
   const { l, box, at } = s;
   const { r } = l.shot;
@@ -131,17 +136,20 @@ export function drawMarks(g: G, s: Scene): void {
   g.textBaseline = 'alphabetic';
   handle(g, s);
   eye(g, s);
-  if (r.blocked && l.c.box) {
+  if (r.boxed && l.c.box) {
     const p = at(add(l.c.box, [-0.36, 0.14, 0]));
     label(g, s, 'ここで止まる', p[0] - 4, p[1], 'right');
   }
-  if (r.via > 0.4) {
+  if (r.via > SEEN) {
     const p = at(r.spot);
+    g.save();
+    g.globalAlpha = Math.min(1, (r.via - SEEN) / 0.1);
     g.strokeStyle = '#fff';
     g.lineWidth = 1.6;
     circle(g, p, 5);
     g.stroke();
-    label(g, s, '壁で反射', p[0], p[1] - 13, 'center');
+    label(g, s, onWall(r.spot) ? '壁で反射' : 'ここで反射', p[0], p[1] - 13, 'center');
+    g.restore();
   }
   if (l.c.lamp) lamp(g, s);
   g.restore();

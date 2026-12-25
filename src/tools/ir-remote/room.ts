@@ -1,4 +1,5 @@
 /** 部屋の形と、受光部に届く光の強さ。光をさえぎる家具は箱で表す。見える形（furniture.ts）と大きさをそろえる */
+import { clamp } from '@lib/num/clamp';
 import { add, dot, mul, type P3, side, sub, unit } from './vec';
 
 /** 部屋の広さ */
@@ -113,13 +114,20 @@ export interface Reach {
   spot: P3;
   spotN: P3;
   spotD: number;
-  /** 受光部との間に物がある */
-  blocked: boolean;
-  /** まっすぐ届く分が主か */
-  straight: boolean;
-  /** 初めに当たった面から受光部へ届く光の、図での明るさ。0 なら届かない */
+  /** 光の軸が段ボール箱に当たる */
+  boxed: boolean;
+  /**
+   * まっすぐ届く光と、初めに当たった面から届く光の、図での明るさ（0〜1）。0 なら届かない。
+   * どちらかを選ばずに両方を出し、向きを変えたときに線が急に現れたり消えたりしないようにする
+   */
+  straight: number;
   via: number;
 }
+/** 0 から to までの間で、0 から 1 へなめらかに変わる */
+const rise = (v: number, to: number): number => {
+  const t = clamp(v / to, 0, 1);
+  return t * t * (3 - 2 * t);
+};
 
 /** 初めに当たった面で散った光が、受光部に届く強さと、道のりの平均。広がりの中を細かい向きに分けて足す */
 function scattered(list: readonly Solid[], o: P3, a: P3, ie: number): { e: number; len: number } {
@@ -149,6 +157,14 @@ function scattered(list: readonly Solid[], o: P3, a: P3, ie: number): { e: numbe
   return { e, len: e ? len / e : 0 };
 }
 
+/** 面の端を調べる向きの、片側の数 */
+const EDGE = 16;
+/** 向き d を、上から見て a [rad] だけ回す */
+const turn = (d: P3, a: number): P3 => {
+  const [c, s] = [Math.cos(a), Math.sin(a)];
+  return [d[0] * c - d[2] * s, d[1], d[2] * c + d[0] * s];
+};
+
 /** リモコン p から正面の強さ ie で出した光が、受光部にどう届くか */
 export function reach(box: P3 | null, p: Pose, ie: number): Reach {
   const list = solids(box);
@@ -166,22 +182,36 @@ export function reach(box: P3 | null, p: Pose, ie: number): Reach {
   const covered = !!box && Math.hypot(box[0] - EYE[0], box[2] - EYE[2]) <= 0.8;
   const around = s.e + (covered ? 0 : (0.2 * flux) / area);
 
-  const hit = cast(list, o, a);
-  const spot = add(o, a, hit.t);
-  const back = sub(EYE, spot);
-  const bl = Math.hypot(...back);
-  const bn = unit(back);
-  const clear = dot(bn, hit.n) > 0.02 && bn[2] < 0 && cast(list, add(spot, hit.n, 0.01), bn).t > bl - 0.03;
-  const straight = direct > around;
+  /* 受光部はリモコンの先より少し高い。テレビに向けたときだけ、軸の高さを受光部に合わせる */
+  const facing = Math.max(0, dot(u, a)) ** LOBE;
+  const axis = unit(add(a, [0, 1, 0], (v[1] / Math.hypot(v[0], v[2])) * facing));
+  /** 向き d の光が初めに当たる所と、そこから受光部が見えるか */
+  const land = (d: P3): { hit: Hit; spot: P3; bl: number; bn: P3; clear: boolean } => {
+    const hit = cast(list, o, d);
+    const spot = add(o, d, hit.t);
+    const back = sub(EYE, spot);
+    const bl = Math.hypot(...back);
+    const bn = unit(back);
+    const clear = dot(bn, hit.n) > 0 && bn[2] < 0 && cast(list, add(spot, hit.n, 0.01), bn).t > bl - 0.03;
+    return { hit, spot, bl, bn, clear };
+  };
+  const { hit, spot, bl, bn, clear } = land(axis);
+  const e = direct + around;
+  /* 面や受光部をかすめる向きでは薄くし、受光部に届く光のうちの割合に合わせる */
+  const graze = rise(dot(bn, hit.n), 0.3) * rise(-bn[2], 0.6);
+  /* 受光部の見える面の端に近いほど薄くする。端では、左右に少し振った向きの半分だけから見える */
+  let seen = 0;
+  for (let i = -EDGE; clear && i <= EDGE; i++) seen += Number(land(turn(axis, i * 0.006)).clear);
+  const edge = Math.max(0, (2 * seen) / (2 * EDGE + 1) - 1);
   return {
-    e: direct + around,
+    e,
     direct,
-    len: straight ? dist : clear ? hit.t + bl : s.len || dist,
+    len: direct > around ? dist : clear ? hit.t + bl : s.len || dist,
     spot,
     spotN: hit.n,
     spotD: hit.t,
-    blocked: !open,
-    straight,
-    via: straight || !clear ? 0 : Math.min(1, 0.25 + around / 0.4),
+    boxed: !!box && cast(solids(null), o, axis).t > hit.t + 0.01,
+    straight: open ? (facing * face(-u[2])) ** 0.36 : 0,
+    via: clear ? Math.min(1, 0.25 + around / 0.4) * graze * edge * Math.sqrt(around / e) : 0,
   };
 }

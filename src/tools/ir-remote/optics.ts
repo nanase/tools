@@ -81,26 +81,29 @@ export function reachMap(list: readonly Solid[], { o, a }: { o: P3; a: P3 }, spr
 }
 
 /** 道すじの 1 頂点の数 */
-export const RAY_FLOATS = 10;
-/** 受光部までの道すじの三角形。まっすぐ届かなければ、初めに当たった面を通る。w は光の出る所、k は明るさ */
+export const RAY_FLOATS = 11;
+/** まっすぐ届く線の太さ。正面の光線と重なったときに隠れる細さにする */
+const THIN = 0.66;
+/**
+ * 道すじの三角形。リモコンの正面へ伸びる光線と、受光部へまっすぐ届く線、初めに当たった面から受光部へ届く線。
+ * w は光の出る所、k は正面の光線の明るさ
+ */
 export function rayPath(pose: Pose, r: Reach, w: number, k: number): number[] {
   const out: number[] = [];
-  const line = (a: P3, b: P3, before: number, g0: number, g1: number): void => {
+  const line = (a: P3, b: P3, before: number, g0: number, g1: number, wide = 1): void => {
     const L = Math.hypot(...sub(b, a));
     const u = unit(sub(b, a));
     const N = 24;
     const v = (i: number, e: number): number[] => {
       const p = add(a, u, (L * i) / N);
-      return [...p, ...add(p, u, 0.05), before + (L * i) / N, e, w, (g0 + ((g1 - g0) * i) / N) * k];
+      return [...p, ...add(p, u, 0.05), before + (L * i) / N, e, w, (g0 + ((g1 - g0) * i) / N) * k, wide];
     };
     for (let i = 0; i < N; i++)
       out.push(...v(i, -1), ...v(i, 1), ...v(i + 1, 1), ...v(i, -1), ...v(i + 1, 1), ...v(i + 1, -1));
   };
   const o = tip(pose);
-  if (r.straight) line(o, EYE, 0, 1, 0.9);
-  else {
-    line(o, r.spot, 0, 1, 0.8);
-    if (r.via > 0) line(r.spot, EYE, r.spotD, 0.55 * r.via, 0.42 * r.via);
-  }
+  line(o, r.spot, 0, 1, 0.8);
+  if (r.straight > 0) line(o, EYE, 0, r.straight, 0.9 * r.straight, THIN);
+  if (r.via > 0) line(r.spot, EYE, r.spotD, 0.55 * r.via, 0.42 * r.via);
   return out;
 }

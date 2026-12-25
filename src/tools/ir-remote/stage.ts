@@ -3,7 +3,7 @@ import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { clamp } from '@lib/num/clamp';
 import type { Beam, Live, RoomGL } from './gl';
 import { FLIGHT, type Link } from './link';
-import { grip } from './marks';
+import { grip, SEEN } from './marks';
 import { EYE, IE, TOP } from './room';
 import type { P3 } from './vec';
 import { Eye } from './view';
@@ -68,7 +68,9 @@ export class Stage {
     const { r } = this.l.shot;
     const inside = (): boolean => {
       const near = [this.eye.proj([me.x - 0.24, TOP, me.z + 0.1]), this.eye.proj([me.x + 0.05, TOP, me.z + 0.27])];
-      return near.every(([u, v, z]) => z > 0.2 && v < 1 && u > 0.01) && (!r.via || this.eye.proj(r.spot)[0] < 0.96);
+      return (
+        near.every(([u, v, z]) => z > 0.2 && v < 1 && u > 0.01) && (r.via < SEEN || this.eye.proj(r.spot)[0] < 0.96)
+      );
     };
     for (this.goal = 1; this.goal < 1.5; this.goal += 0.04) {
       this.look(this.goal);

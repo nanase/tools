@@ -96,7 +96,7 @@ export class RoomGL {
     this.still = this.buffer([3, 3, 3, 3], FLOATS);
     this.moving = this.buffer([3, 3, 3, 3], FLOATS);
     this.fans = this.buffer([4], 4);
-    this.rays = this.buffer([3, 3, 4], RAY_FLOATS);
+    this.rays = this.buffer([3, 3, 4, 1], RAY_FLOATS);
     this.fill(this.fans, fans(), 4);
 
     const env = this.texture(gl.TEXTURE_2D, gl.LINEAR);
@@ -242,7 +242,9 @@ export class RoomGL {
     gl.depthMask(false);
     const f = this.use('fan', live);
     gl.uniform3fv(f('eye'), this.eye.pos);
-    gl.uniform1f(f('gain'), this.beams[0]?.r.straight ? 0.62 : 0.4);
+    /* すぐ近くの壁に向けたときは、照り返しと重なって明るくなりすぎるので抑える */
+    const r0 = this.beams[0]?.r;
+    gl.uniform1f(f('gain'), 0.4 + (r0 ? (0.22 * r0.direct) / r0.e : 0));
     this.go(this.fans);
     const r = this.use('ray', live);
     gl.uniform2f(r('px'), this.cv.width, this.cv.height);
