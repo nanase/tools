@@ -1,0 +1,80 @@
+---
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/autofocus/style.css';
+import { STEPS } from '../tools/autofocus/how';
+import { EV, FNUM } from '../tools/autofocus/params';
+import { LONGEST } from '../tools/autofocus/say';
+import { SCENES } from '../tools/autofocus/scenes';
+import Theory from '../tools/autofocus/Theory.astro';
+---
+<ToolLayout id="autofocus" note="像と信号は焦点距離 85 mm の薄いレンズ 1 枚として計算しています。レンズの速さとノイズの大きさは仮の値です。写真は実写と 3D の描画を距離ごとに重ねて作りました。">
+  <Fragment slot="desc">ピントが外れているとレンズの左側と右側を通った光は別々の位置に像を作ります。そのずれを測るとレンズを動かす向きと量が一度に決まります。</Fragment>
+
+  <div class="tgrid">
+    <div class="af-g">
+      <Panel hid="hd-cam" title="カメラの画面" fixed>
+        <Fragment slot="aux"><span class="af-lab" aria-hidden="true">写真</span><Seg id="af-scene" label="写真" choices={SCENES.map((s) => [s.k, s.name] as const)} value={SCENES[0].k} nosave /></Fragment>
+        <div class="af-spots chips" id="af-spots" role="group" aria-label="合わせる場所">
+          <span class="af-lab" aria-hidden="true">合わせる場所</span>
+          {SCENES.map((c, i) => c.spots.map((s, j) => <button type="button" class="chip" data-s={c.k} data-k={s.k} hidden={i > 0} aria-pressed={i + j === 0 ? 'true' : 'false'}>{s.name}</button>))}
+        </div>
+        <div class="af-photo" id="af-photo">
+          <canvas id="af-pic" role="img" aria-label="カメラの画面。押した場所にピントを合わせる"></canvas>
+          <div class="af-box" id="af-box" aria-hidden="true"></div>
+        </div>
+        <div class="af-bar">
+          <button type="button" class="tg af-go" id="af-go">ピント合わせ</button>
+          <span class="af-lab" aria-hidden="true">表示の速さ</span><Seg id="af-pace" label="表示の速さ" choices={[['slow', 'ゆっくり'], ['fast', '速い']]} value="slow" nosave />
+        </div>
+        <p class="af-say hh" id="af-say" role="status" data-ph={LONGEST}></p>
+        <canvas class="af-scale" id="af-scale" tabindex="0" role="slider" aria-label="ピントの位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
+        <p class="af-note">数字はピントの合う距離（m）です。目盛りの白い丸か図の中のレンズを左右に動かすとピントを手で変えられます。</p>
+      </Panel>
+
+      <Panel hid="hd-in" title="カメラの中の光" fixed>
+        <div class="af-in">
+          <canvas id="af-art"></canvas>
+          <canvas id="af-light" aria-hidden="true"></canvas>
+          <canvas id="af-top" role="img" aria-label="合わせる場所から出た光がレンズの左右を通り、撮像素子に届く様子。レンズは左右に動かせる"></canvas>
+        </div>
+      </Panel>
+
+      <Panel hid="hd-twin" title="2 つの像のずれ" fixed>
+        <canvas class="af-twin" id="af-twin" role="img" aria-label="左右の光が作る 2 つの像と、ずらして重ねたときの像の差"></canvas>
+      </Panel>
+
+      <div class="af-side">
+        <Panel hid="hd-set" title="条件">
+          <div class="ptab"><ParamRow d={EV} /><ParamRow d={FNUM} /></div>
+        </Panel>
+        <Panel hid="hd-out" title="測定の結果">
+          <dl class="metrics">
+            <div class="m"><dt>最初に測った像のずれ</dt><dd><span class="hw" id="af-o-shift" data-ph="−0.000 mm">—</span></dd></div>
+            <div class="m"><dt>計算したレンズの移動量（＋は被写体側）</dt><dd><span class="hw" id="af-o-move" data-ph="−0.000 mm">—</span></dd></div>
+            <div class="m"><dt>測った回数</dt><dd><span class="hw" id="af-o-reads" data-ph="00 回">—</span></dd></div>
+          </dl>
+          <canvas class="af-race" id="af-race" role="img" aria-label="時間とともに変わるピントの位置。位相差方式とコントラスト方式の比較"></canvas>
+        </Panel>
+      </div>
+    </div>
+
+    <Panel hid="hd-how" title="しくみ" class="af-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/autofocus/client';
+    </script>
+  </Fragment>
+</ToolLayout>
