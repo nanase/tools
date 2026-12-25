@@ -201,7 +201,7 @@ function show(m: Mode): void {
   fade = RM.matches || !shown ? 1 : 0;
   faded = performance.now();
   $<HTMLButtonElement>('#vc-vec').disabled = m === 'diff';
-  $('#vc-lv').classList.toggle('vc-off', m === 'diff');
+  $('#vc-lv').hidden = m === 'diff';
   setText('#vc-how', HOW[m]);
   setText('#vc-mv', MV_KEY[m]);
   prepare();

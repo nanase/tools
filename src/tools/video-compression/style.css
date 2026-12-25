@@ -19,6 +19,7 @@
 .vc-scr figcaption b{margin-left:6px;color:#ffd873}
 /* 映像の中の凡例 */
 .vc-in{position:absolute;left:6px;bottom:6px;display:flex;align-items:center;gap:5px;margin:0;padding:0 8px;border-radius:4px;background:#0c1014;color:#fff;font:600 12px/22px var(--sans);pointer-events:none}
+.vc-in[hidden]{display:none}
 .vc-in-r{left:auto;right:6px}
 .vc-in svg{width:30px;height:10px}
 .vc-in i{width:11px;height:11px;border:1px solid rgb(255 255 255/.6);background:#808080}
@@ -28,7 +29,6 @@
 /* 凡例 */
 .vc-lg{display:flex;flex-wrap:wrap;gap:2px 16px;margin:4px 2px 0;font-size:12px;color:var(--ink-2)}
 .vc-lg i{display:inline-block;width:12px;height:10px;margin-right:5px;border-radius:2px}
-.vc-off{visibility:hidden}
 .vc-ki{background:var(--ink-3)}
 .vc-kr{background:var(--ch1)}
 .vc-km{background:var(--ch2)}
