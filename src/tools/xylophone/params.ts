@@ -1,8 +1,9 @@
 /** 数値の行 */
 import { outVol } from '@lib/music/play-params';
 import { linDef, type ParamDef } from '@lib/ui/param-def';
+import { RANGE, type Shape } from './setup';
 
-export type ShapeKey = 'len' | 'mid';
+export type ShapeKey = keyof Shape;
 const row = <K extends string>(
   k: K,
   name: string,
@@ -12,24 +13,24 @@ const row = <K extends string>(
   ...linDef({ k, nm: name, sym: '', name, sub, ph: `例 ${o.v}`, notation: 'plain', ...o }),
   k,
 });
-/** 板の形の行。範囲と既定値は板ごとに違うので、選んだ板に合わせて作り直す（shapeRows） */
-export function shapeRows(len: number, mid: number, thick: number): Record<ShapeKey, ParamDef & { k: ShapeKey }> {
+/** 板の形の行。値は、もとの板に対する割合。既定値と厚さの上限は、対象の板と楽器で変わる */
+export function shapeRows(def: Shape, thickest: number): Record<ShapeKey, ParamDef & { k: ShapeKey }> {
   return {
-    len: row('len', '長さ', '短いほど高い音になる', {
-      unit: 'mm',
-      min: Math.round(len * 0.7),
-      max: Math.round(len * 1.3),
-      v: Math.round(len),
+    len: row('len', '長さ', '調律した長さに対する割合。短いほど高い音になる', {
+      unit: '%',
+      min: RANGE.len[0],
+      max: RANGE.len[1],
+      v: def.len,
       step: 1,
-      big: 10,
+      big: 5,
     }),
-    mid: row('mid', '中央の厚さ', '薄く削るほど低い音になる', {
-      unit: 'mm',
-      min: Math.max(2, Math.round(mid * 6) / 10),
-      max: Math.round(thick * 10) / 10,
-      v: Math.round(mid * 10) / 10,
-      step: 0.1,
-      big: 1,
+    mid: row('mid', '中央の厚さ', 'もとの厚さに対する割合。薄く削るほど低い音になる', {
+      unit: '%',
+      min: RANGE.mid[0],
+      max: thickest,
+      v: def.mid,
+      step: 1,
+      big: 5,
     }),
   };
 }

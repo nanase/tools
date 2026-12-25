@@ -20,8 +20,10 @@ export interface Slot {
 /** 隣の板とのすき間と、奥の列を高くする量 [mm] */
 const GAP = 7,
   UP = 16;
-/** 板を並べる */
-export function layout(k: Kind): Slot[] {
+/** 板の中央の奥行きの位置 [mm]。2 列の間のすき間を、板の長さによらず同じにする */
+const depth = (acc: boolean, hl: number): number => (acc ? -hl : hl) + 6;
+/** 板を並べる。bars は低い音からの板。左右の位置は板の幅で決まり、長さを変えた板は外側へ伸び縮みする */
+export function layout(k: Kind, bars?: readonly Bar[]): Slot[] {
   const xs = new Map<number, number>();
   let x = 0;
   for (const n of whites(k)) {
@@ -32,12 +34,12 @@ export function layout(k: Kind): Slot[] {
   const mid = (x - GAP) / 2,
     out: Slot[] = [];
   for (let n = k.lo; n <= k.hi; n++) {
-    const bar = barOf(k, n),
+    const bar = bars?.[n - k.lo] ?? barOf(k, n),
       acc = isBlack(n),
       hl = bar.L * 500,
       a = xs.get(acc ? n - 1 : n) ?? 0,
       b = xs.get(acc ? n + 1 : n) ?? 0;
-    out.push({ bar, x: (a + b) / 2 - mid, y: acc ? UP : 0, z: acc ? -hl + 6 : hl + 6, hl, hw: bar.b * 500, acc });
+    out.push({ bar, x: (a + b) / 2 - mid, y: acc ? UP : 0, z: depth(acc, hl), hl, hw: bar.b * 500, acc });
   }
   return out;
 }
@@ -83,8 +85,8 @@ export const tubeLen = (f: number, r: number): number => (343e3 / f) * 0.25 - 0.
 
 const BARMAT: Record<MatId, Mat> = {
   wood: { c: [0.2, 0.05, 0.024], metal: 0, rough: 0.3, kind: 1 },
-  alu: { c: [0.88, 0.75, 0.48], metal: 1, rough: 0.3, kind: 2 },
-  steel: { c: [0.8, 0.83, 0.87], metal: 1, rough: 0.2, kind: 2 },
+  alu: { c: [0.9, 0.9, 0.87], metal: 1, rough: 0.4, kind: 2 },
+  steel: { c: [0.56, 0.63, 0.73], metal: 1, rough: 0.2, kind: 2 },
   glass: { c: [0.3, 0.55, 0.58], metal: 0.25, rough: 0.08 },
 };
 const SILVER: Mat = { c: [0.55, 0.57, 0.6], metal: 0.55, rough: 0.33, kind: 3 };
@@ -141,9 +143,9 @@ export class Stage {
     );
     this.gl.mesh('rod', rod);
   }
-  load(k: Kind): void {
+  load(k: Kind, bars: readonly Bar[]): void {
     this.kind = k;
-    this.slots = layout(k);
+    this.slots = layout(k, bars);
     const { gl, slots } = this,
       last = slots[slots.length - 1];
     this.span = last.x + last.hw - (slots[0].x - slots[0].hw);
@@ -152,7 +154,7 @@ export class Stage {
       gl.mesh(`b${i}`, plank(s));
       return {
         mesh: `b${i}`,
-        mat: { ...BARMAT[k.mat] },
+        mat: { ...BARMAT[s.bar.mat.id] },
         at: move(s.x, s.y, s.z),
         half: s.hl,
         seed: ((i * 0.618) % 1) + 0.1,
@@ -166,6 +168,8 @@ export class Stage {
     const s = this.slots[i];
     s.bar = bar;
     s.hl = bar.L * 500;
+    s.z = depth(s.acc, s.hl);
+    this.bars[i].at = move(s.x, s.y, s.z);
     this.gl.mesh(`b${i}`, plank(s));
     this.bars[i].half = s.hl;
     this.bars[i].mat = { ...BARMAT[bar.mat.id] };
@@ -249,7 +253,7 @@ export class Stage {
       tall = (hl * (low ? 3.4 : 3)) / 2 / t,
       d = Math.max(need, tall),
       /* 縦に余る狭い画面では、管の下の空きより板を中央に寄せる */
-      to: P3 = [this.cx, low ? -hl * (a < 1.8 ? 0.45 : 0.8) : -10, hl * 0.12];
+      to: P3 = [this.cx, low ? -hl * (a < 2.4 ? 0.1 : 0.8) : -hl * 0.25, hl * 0.12];
     this.eye = [to[0], to[1] + d * Math.sin(PITCH), to[2] + d * Math.cos(PITCH)];
     this.vp = mul(persp(1 / t, a, 200, 14000), look(this.eye, to));
   }

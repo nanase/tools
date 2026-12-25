@@ -175,7 +175,7 @@ export function read(t: Sizes, n: number): number {
   }
   return t[t.length - 1][1];
 }
-/** 板の作り替え。省いた項目は、もとの板のまま */
+/** 板の寸法と材料の変更。省いた項目は、もとの板のまま */
 export interface Edit {
   mat?: MatId;
   /** 長さと中央の厚さ [m] */

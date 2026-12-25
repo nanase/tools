@@ -1,12 +1,14 @@
 /** 木琴と鉄琴の計算: 板の振動と調律、板の並び、共鳴管、音の部品と波形、曲の音域 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { noteHz } from '../src/lib/music/note';
-import { carve, flat, MATS, modesOf, nodes } from '../src/tools/xylophone/bar';
+import { carve, flat, MATS, type MatId, modesOf, nodes } from '../src/tools/xylophone/bar';
 import { line } from '../src/tools/xylophone/galop';
 import { barOf, KIND_IDS, KINDS, makeBar, read, whites } from '../src/tools/xylophone/kinds';
 import { shapeRows } from '../src/tools/xylophone/params';
 import { Player } from '../src/tools/xylophone/player';
+import { Rebuild } from '../src/tools/xylophone/rebuild';
 import { layout, tubeLen } from '../src/tools/xylophone/scene';
+import { buildBar, midMax, plainRig } from '../src/tools/xylophone/setup';
 import { SOURCES, shiftOf, songFor, songsFor } from '../src/tools/xylophone/songs';
 import { Sound } from '../src/tools/xylophone/sound';
 import { hitOf, MALLETS, render, tuned } from '../src/tools/xylophone/tone';
@@ -88,20 +90,81 @@ describe('楽器', () => {
     expect(makeBar(k, 60, { h1: was.h[0] * 0.8 }).modes[0].f).toBeLessThan(was.modes[0].f);
     expect(makeBar(k, 60).modes[0].f).toBe(was.modes[0].f);
   });
-  it('板の形の行の範囲には、どの板でも既定値が入る', () => {
+  it('板の形の行の範囲には、どの楽器でも既定値が入る', () => {
     for (const id of KIND_IDS)
-      for (let n = KINDS[id].lo; n <= KINDS[id].hi; n++) {
-        const b = barOf(KINDS[id], n);
-        for (const d of Object.values(shapeRows(b.L * 1000, b.h[0] * 1000, b.h0 * 1000))) {
-          expect(d.v, `${id} ${n} ${d.k}`).toBeGreaterThanOrEqual(d.min);
-          expect(d.v, `${id} ${n} ${d.k}`).toBeLessThanOrEqual(d.max);
-        }
+      for (const d of Object.values(shapeRows({ len: 100, mid: 100 }, midMax(KINDS[id])))) {
+        expect(d.v, `${id} ${d.k}`).toBeGreaterThanOrEqual(d.min);
+        expect(d.v, `${id} ${d.k}`).toBeLessThanOrEqual(d.max);
       }
   });
   it('共鳴管は 4 分の 1 波長から口の補正を引いた長さで、板の高さが外れると効かなくなる', () => {
     expect(tubeLen(343, 20)).toBeCloseTo(250 - 12.2, 6);
     expect(tuned(440, 440)).toBe(1);
     expect(tuned(noteHz(71), noteHz(69))).toBeLessThan(0.25);
+  });
+});
+
+describe('板の設定', () => {
+  const all = (id: (typeof KIND_IDS)[number]): number[] =>
+    Array.from({ length: KINDS[id].hi - KINDS[id].lo + 1 }, (_, i) => KINDS[id].lo + i);
+  it.each(KIND_IDS)('%s: 材料を替えても、高さを保つときはどの板も目標から 1 セント以内になる', (id) => {
+    const k = KINDS[id],
+      rig = plainRig(k);
+    for (const mat of Object.keys(MATS) as MatId[]) {
+      rig.all.mat = mat;
+      for (const n of all(id)) {
+        const b = buildBar(k, n, rig);
+        expect(Math.abs(cents(b.modes[0].f, noteHz(n))), `${mat} ${n}`).toBeLessThan(1);
+        expect(b.mat.id).toBe(mat);
+      }
+    }
+  });
+  it('高さを保たないときは、寸法が変わらず高さが変わる', () => {
+    const k = KINDS.marimba,
+      rig = plainRig(k);
+    Object.assign(rig.all, { mat: 'steel', keep: false });
+    const b = buildBar(k, 60, rig);
+    expect(b.L).toBe(barOf(k, 60).L);
+    expect(Math.abs(cents(b.modes[0].f, noteHz(60)))).toBeGreaterThan(50);
+  });
+  it('割合はすべての板に効き、1 枚だけ変えた板は自分の値を使う', () => {
+    const k = KINDS.xylo,
+      rig = plainRig(k);
+    expect(buildBar(k, 72, rig)).toBe(barOf(k, 72));
+    rig.all.len = 90;
+    rig.own.set(72, { len: 110, mid: 80 });
+    for (const n of all('xylo')) {
+      const b = buildBar(k, n, rig),
+        was = barOf(k, n);
+      expect(b.L / was.L).toBeCloseTo(n === 72 ? 1.1 : 0.9, 9);
+      expect(b.h[0] / was.h[0]).toBeCloseTo(n === 72 ? 0.8 : 1, 9);
+    }
+  });
+});
+
+describe('裏での作り直し', () => {
+  it('途中で何度頼まれても、終わってからもう 1 回だけやり直す', async () => {
+    let runs = 0;
+    const notes: boolean[] = [];
+    let end: () => void = () => {};
+    const done = new Promise<void>((r) => {
+      end = r;
+    });
+    const re = new Rebuild(
+      function* () {
+        runs++;
+        if (runs === 1) for (let i = 0; i < 3; i++) re.request();
+        yield;
+      },
+      (on) => {
+        notes.push(on);
+        if (!on) end();
+      },
+    );
+    re.request();
+    await done;
+    expect(runs).toBe(2);
+    expect(notes).toEqual([true, true, false]);
   });
 });
 

@@ -191,7 +191,9 @@ export class Sound {
   play(id: number, b: AudioBuffer, at: number, v: number, pan: number): void {
     const { ac, bus } = this;
     if (!ac || !bus) return;
-    this.damp(id, at, AGAIN);
+    /* 曲の先の音を予約してあれば、それは残し、今の音だけを重ねる */
+    const later = (this.live.get(id)?.at ?? 0) > Math.max(at, ac.currentTime);
+    if (!later) this.damp(id, at, AGAIN);
     const src = ac.createBufferSource(),
       g = ac.createGain(),
       p = ac.createStereoPanner(),
@@ -207,7 +209,7 @@ export class Sound {
       if (this.live.get(id) === voice) this.live.delete(id);
     };
     this.voices.add(voice);
-    this.live.set(id, voice);
+    if (!later) this.live.set(id, voice);
     this.idle.keep();
   }
   /** 板 id の音を、時刻 at から消す。tau は消える速さ [s] */

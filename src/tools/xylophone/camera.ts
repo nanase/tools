@@ -1,5 +1,6 @@
 /** 立体の図の見る範囲。板が細くなりすぎる幅では一部だけを写し、下の小さな図で左右に動かす */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
+import { OWN, PICKED } from './marks';
 import type { Stage } from './scene';
 
 /** 手前の列の板 1 枚に取る幅の下限 [px] */
@@ -81,7 +82,7 @@ export class Camera {
     return true;
   }
   /** 全体の小さな図 */
-  draw(lit: ReadonlySet<number>): void {
+  draw(lit: ReadonlySet<number>, sel: number, own: ReadonlyMap<number, unknown>): void {
     const { map, stage, full } = this;
     if (map.hidden) return;
     const w = map.clientWidth,
@@ -94,8 +95,13 @@ export class Camera {
     c.clearRect(0, 0, w, h);
     stage.slots.forEach((s, i) => {
       const len = 2 * s.hl * high;
-      c.fillStyle = lit.has(i) ? '#ffb454' : s.acc ? '#7d868e' : '#aab3ba';
-      c.fillRect(px(s.x - s.hw), s.acc ? h / 2 - 0.5 - len : h / 2 + 0.5, Math.max(1, 2 * s.hw * k), len);
+      const y = s.acc ? h / 2 - 0.5 - len : h / 2 + 0.5,
+        bw = Math.max(1, 2 * s.hw * k);
+      c.fillStyle = i === sel ? PICKED : lit.has(i) ? '#fff' : s.acc ? '#7d868e' : '#aab3ba';
+      c.fillRect(px(s.x - s.hw), y, bw, len);
+      if (!own.has(s.bar.n)) return;
+      c.fillStyle = OWN;
+      c.fillRect(px(s.x - s.hw), s.acc ? y : y + len - 4, bw, 4);
     });
     const x0 = px(stage.cx - stage.wide / 2) + 1;
     c.strokeStyle = '#fff';

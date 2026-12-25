@@ -16,16 +16,19 @@ import { $, $$, setHtml, setText } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
-import { addRow } from '@lib/ui/reset';
+import { addRow, mark } from '@lib/ui/reset';
 import { Toggle } from '@lib/ui/toggle';
-import type { MatId } from './bar';
+import { MATS, type MatId } from './bar';
 import { Camera } from './camera';
 import { drawClose, placeOf } from './close';
 import { Hands } from './hands';
-import { type Bar, barOf, type Edit, KINDS, type Kind, type KindId, kana, makeBar } from './kinds';
+import { type Bar, barOf, KIND_IDS, KINDS, type Kind, type KindId, kana } from './kinds';
+import { drawMarks } from './marks';
 import { DIST, type ShapeKey, shapeRows, VOL0 } from './params';
 import { Player } from './player';
+import { Rebuild } from './rebuild';
 import { Stage, sample } from './scene';
+import { buildBar, midMax, plainRig, type Rig } from './setup';
 import { type Song, type SongId, songFor, songsFor, sourceOf } from './songs';
 import { RATE, Sound } from './sound';
 import { hitOf, LEVEL, MALLETS, type MalletId, type Partial, render } from './tone';
@@ -34,6 +37,7 @@ initToolPage();
 const stageEl = $('#xy-stage'),
   face = $('#xy-face'),
   cv = $<HTMLCanvasElement>('#xy-gl'),
+  marks = $<HTMLCanvasElement>('#xy-marks'),
   close = $<HTMLCanvasElement>('#xy-close'),
   tip = $('#xy-tip'),
   piece = $<HTMLSelectElement>('#piece');
@@ -50,17 +54,18 @@ let kind: Kind = KINDS.xylo,
   ready = false;
 /** 板が並んでいるか。図の準備が済むまでは並ばない */
 const built = (): boolean => stage.slots.length > 0;
-/** 作り替えた板。楽器を替えると、もとに戻る */
-const edits = new Map<number, Edit>();
-/** 板を作り替えた回数。覚えた波形が古いかを見分ける */
-let made = 0;
+/** 楽器ごとの板の設定。楽器を替えても残し、ページを開き直すともとに戻す */
+const rigs = Object.fromEntries(KIND_IDS.map((id) => [id, plainRig(KINDS[id])])) as Record<KindId, Rig>;
+const rig = (): Rig => rigs[kind.id];
+/** 長さと中央の厚さを、すべての板で変えるか、選んだ板だけで変えるか */
+let scope: 'all' | 'one' = 'all';
 interface Ring {
   /** 叩いた時刻 [s] */
   t: number;
   ps: Partial[];
 }
 const rings = new Map<number, Ring>();
-/** 選んだ（最後に叩いた）板。t は叩いた時刻で、叩く前は負 */
+/** 選んだ板。図か鍵で叩くと替わり、曲では替わらない。u・t・ps は、その板が最後に叩かれた位置と時刻と音で、叩く前の t は負 */
 let sel: { i: number; u: number; t: number; ps: Partial[] } = { i: 0, u: 0.14, t: -1, ps: [] };
 /** これから図で叩いて見せる音 */
 const queue: { at: number; i: number; u: number }[] = [];
@@ -73,11 +78,11 @@ const hasTube = (): boolean => tube && kind.tube;
 const usual = (i: number): number => 0.13 + 0.05 * Math.sin(i * 2.4);
 /** 叩く位置の細かさ。これより近い位置は同じ波形で鳴らす */
 const FINE = 24;
-function wave(i: number, u: number): AudioBuffer {
+function wave(i: number, u: number, bar = stage.slots[i].bar): AudioBuffer {
   const q = Math.round(u * FINE) / FINE,
-    key = [kind.id, i, q, mallet.id, hasTube(), edits.has(i) ? made : ''].join('/');
+    key = [kind.id, i, q, mallet.id, hasTube(), bar.mat.id, bar.L, bar.h[0]].join('/');
   return sound.wave(key, () => {
-    const { ps, tc } = hitOf(stage.slots[i].bar, mallet, q, hasTube());
+    const { ps, tc } = hitOf(bar, mallet, q, hasTube());
     return render(ps, RATE, tc, LEVEL[kind.id]);
   });
 }
@@ -86,28 +91,30 @@ const panOf = (i: number): number => (0.55 * stage.slots[i].x) / (stage.span / 2
 /** 板 i が叩かれた様子を図に出す */
 function show(i: number, u: number): void {
   const { ps } = hitOf(stage.slots[i].bar, mallet, u, hasTube()),
-    t = nowS(),
-    other = i !== sel.i;
+    t = nowS();
   rings.set(i, { t, ps });
-  sel = { i, u, t, ps };
-  if (other) selected();
-  else showParts();
+  if (i === sel.i) {
+    sel = { i, u, t, ps };
+    showParts();
+  }
   loop.resume();
 }
-/** 図か鍵で板 i を叩く。曲は止める */
+/** 図か鍵で板 i を叩いて選ぶ。演奏中は、曲に重ねて鳴らす */
 function strike(i: number, u: number): void {
-  breakSong();
   const ac = sound.open();
   say(ac ? '' : NO_SOUND);
   if (ac) sound.play(i, wave(i, u), 0, 1, panOf(i));
   hands.strike(spot(i, u), nowS());
+  const other = i !== sel.i;
+  sel.i = i;
   show(i, u);
+  if (other) selected();
 }
 const spot = (i: number, u: number): { x: number; y: number; z: number } => {
   const s = stage.slots[i];
   return { x: s.x, y: s.y, z: s.z + u * s.hl };
 };
-/** 条件を変えたら、最後に叩いた板をもう一度鳴らして違いを聴かせる */
+/** 条件を変えたら、選んだ板をもう一度鳴らして違いを聴かせる。演奏中は、曲の次の音から違いが出る */
 function again(): void {
   if (!built()) return;
   sel.ps = hitOf(stage.slots[sel.i].bar, mallet, sel.u, hasTube()).ps;
@@ -135,59 +142,132 @@ function selected(): void {
   setText('#xy-kana', kana(bar.n));
   setText('#xy-abc', noteName(bar.n));
   showParts();
-  showDiff(bar);
-  if (!player.active) fillShape();
+  showBar(bar);
+  fillShape();
   if (!player.active) camera.show(stage.slots[sel.i].x);
 }
-/** 作り替えた板の高さと、もとの板との差 */
-function showDiff(bar: Bar): void {
-  const f = bar.modes[0].f,
-    d = 12 * Math.log2(f / bar.f0),
+const mm = (v: number, d: number): string => (v * 1000).toFixed(d);
+/** 選んだ板の材料と寸法、もとの高さとの差 */
+function showBar(bar: Bar): void {
+  const d = 12 * Math.log2(bar.modes[0].f / bar.f0),
     t = Math.abs(d).toFixed(1);
-  setText('#xy-diff', t === '0.0' ? 'もとの板と同じ高さ' : `もとの板より ${t} 半音${d > 0 ? '高い' : '低い'}`);
+  setText('#xy-mat', bar.mat.name);
+  setText('#xy-dim', `長さ ${mm(bar.L, 0)} mm・中央の厚さ ${mm(bar.h[0], 1)} mm`);
+  setText('#xy-diff', t === '0.0' ? 'もとの高さと同じ' : `もとの高さより ${t} 半音${d > 0 ? '高い' : '低い'}`);
+  setText('#xy-ghost', `破線: もとの板${bar.mat.id === kind.mat ? '' : `\n（${MATS[kind.mat].name}）`}`);
+  $('#xy-ghost').classList.toggle('on', bar !== barOf(kind, bar.n));
 }
 
-/* ---------- 板の形 ---------- */
+/* ---------- 板の設定 ---------- */
 const matRow = $('#p-mat'),
-  mats = new Choice<MatId>(matRow, (v) => reshape({ mat: v }));
-addRow(matRow, { isMod: () => mats.isMod(), reset: () => mats.reset() });
+  fitRow = $('#p-fit'),
+  ownRow = $('#xy-own');
+const mats = new Choice<MatId>(matRow, (v) => {
+  rig().all.mat = v;
+  change();
+});
+const fit = new Choice<'keep' | 'same'>(fitRow, (v) => {
+  rig().all.keep = v === 'keep';
+  change();
+});
+for (const [row, c] of [
+  [matRow, mats],
+  [fitRow, fit],
+] as const)
+  addRow(row, { isMod: () => c.isMod(), reset: () => c.reset() });
 const shape = new ParamGroup<ShapeKey>(
-  Object.values(shapeRows(300, 10, 20)),
-  (v, k) => {
-    if (k === 'len') reshape({ L: v.len === shape.def('len').v ? undefined : v.len / 1000 });
-    if (k === 'mid') reshape({ h1: v.mid === shape.def('mid').v ? undefined : v.mid / 1000 });
+  Object.values(shapeRows({ len: 100, mid: 100 }, 140)),
+  (v) => {
+    const { all, own } = rig(),
+      { len, mid } = v;
+    if (scope === 'all') Object.assign(all, { len, mid });
+    else if (len === all.len && mid === all.mid) own.delete(selNote());
+    else own.set(selNote(), { len, mid });
+    change();
   },
   null,
   { save: false },
 );
-/** 行の値と範囲を、選んだ板に合わせる */
+new Choice<typeof scope>($('#p-scope'), (v) => {
+  scope = v;
+  fillShape();
+});
+addRow(ownRow, { isMod: () => rig().own.size > 0, reset: clearOwn });
+$('#xy-own button').addEventListener('click', clearOwn);
+/** 1 枚だけ変えた板を、すべてほかの板と同じ設定に戻す */
+function clearOwn(): void {
+  rig().own.clear();
+  change();
+}
+const selNote = (): number => kind.lo + sel.i;
+/** 長さと中央の厚さの行を、対象の板の値と既定値に合わせる */
 function fillShape(): void {
-  const was = barOf(kind, stage.slots[sel.i].bar.n),
-    e = edits.get(sel.i) ?? {},
-    rows = shapeRows(was.L * 1000, was.h[0] * 1000, was.h0 * 1000);
-  mats.setDefault(kind.mat);
-  mats.set(e.mat ?? kind.mat);
+  const { all, own } = rig(),
+    n = selNote(),
+    one = scope === 'one',
+    now = (one && own.get(n)) || all,
+    rows = shapeRows(one ? all : { len: 100, mid: 100 }, midMax(kind));
   for (const k of ['len', 'mid'] as const) {
-    const { k: _k, pre: _pre, inputmode: _mode, ...def } = rows[k],
-      now = k === 'len' ? e.L : e.h1;
+    const { k: _k, pre: _pre, inputmode: _mode, ...def } = rows[k];
     shape.update(k, def);
-    shape.set(k, now === undefined ? def.v : Math.round(now * 1e4) / 10, { silent: true });
+    shape.set(k, now[k], { silent: true });
   }
+  setText(
+    '#xy-to',
+    one ? `対象: ${kana(n)}（${noteName(n)}）の 1 枚だけ` : `対象: ${kind.name}の ${kind.hi - kind.lo + 1} 枚すべて`,
+  );
+  setText('#xy-own span', `ほかと寸法が違う板: ${own.size} 枚`);
+  mark();
 }
-/** 選んだ板を作り替える */
-function reshape(p: Edit): void {
+/** 設定のすべての行を、今の楽器の値に合わせる */
+function fillRig(): void {
+  const { all } = rig();
+  mats.setDefault(kind.mat);
+  mats.set(all.mat);
+  fit.set(all.keep ? 'keep' : 'same');
+  fillShape();
+}
+/** 設定が変わった。板を裏で作り直し、できたら切り替える */
+function change(): void {
   if (!built()) return;
-  const e = { ...edits.get(sel.i), ...p };
-  if (e.mat === kind.mat) e.mat = undefined;
-  if (e.mat || e.L || e.h1) edits.set(sel.i, e);
-  else edits.delete(sel.i);
-  made++;
-  const { n } = stage.slots[sel.i].bar,
-    bar = edits.has(sel.i) ? makeBar(kind, n, e) : barOf(kind, n);
-  stage.swap(sel.i, bar);
-  showDiff(bar);
-  again();
+  fillShape();
+  rebuild.request();
 }
+const notesOf = (k: Kind): number[] => Array.from({ length: k.hi - k.lo + 1 }, (_, i) => k.lo + i);
+/** 切り替える前に波形を作っておく、曲の先の長さ [拍] */
+const SOON = 6;
+function* prepare(): Generator<void, void> {
+  const k = kind,
+    /* 途中で設定が変わっても、1 回の作り直しの中では同じ値を使う */
+    want = structuredClone(rig()),
+    next: Bar[] = [];
+  for (const n of notesOf(k)) {
+    next.push(buildBar(k, n, want));
+    yield;
+    if (kind !== k) return;
+  }
+  for (const n of new Set(player.soon(SOON))) {
+    wave(n - k.lo, usual(n - k.lo), next[n - k.lo]);
+    yield;
+    if (kind !== k) return;
+  }
+  const diff = next.flatMap((b, i) =>
+    b.L === stage.slots[i].bar.L && b.h[0] === stage.slots[i].bar.h[0] && b.mat === stage.slots[i].bar.mat ? [] : [i],
+  );
+  if (!diff.length) return;
+  if (diff.length === 1) stage.swap(diff[0], next[diff[0]]);
+  else stage.load(k, next);
+  showBar(next[sel.i]);
+  again();
+  warm();
+}
+/** 作り直しに時間がかかるときだけ、進めていることを知らせる */
+let slow: ReturnType<typeof setTimeout> | undefined;
+const rebuild = new Rebuild(prepare, (on) => {
+  clearTimeout(slow);
+  if (on) slow = setTimeout(() => $('#xy-wait').classList.add('on'), 150);
+  else $('#xy-wait').classList.remove('on');
+});
 
 /* ---------- 曲 ---------- */
 /** ビブラフォンの曲で、音符の長さだけ鳴らしたあとに板を止める速さ [s] */
@@ -204,22 +284,18 @@ const player = new Player({
     queue.push({ at, i, u });
   },
   ended: () => {
-    playing(false);
     transport.stopped(true);
   },
 });
 sound.busy = () => player.active;
-/** 演奏の始まりと終わりに、板の形の行の使える・使えないを替える */
-function playing(on: boolean): void {
-  mats.setOff(on, '演奏中は変更できません');
-  for (const k of ['len', 'mid'] as const) shape.setOff(k, on, '演奏中は変更できません');
-  if (!on) fillShape();
-  loop.resume();
-}
 /** 今の楽器・ばちで曲に使う波形を、先に少しずつ作っておく */
 function warm(): void {
   if (!built()) return;
-  sound.warm([...new Set(song.notes.map((n) => n.n - kind.lo))].map((i) => () => void wave(i, usual(i))));
+  const { notes } = song,
+    from = player.active ? notes.findIndex((n) => n.t >= player.pos) : 0,
+    /* 今の位置から先に使う順に作る */
+    order = [...notes.slice(Math.max(0, from)), ...notes].map((n) => n.n - kind.lo);
+  sound.warm([...new Set(order)].map((i) => () => void wave(i, usual(i))));
 }
 async function startSong(beat: number): Promise<void> {
   if (!ready) return;
@@ -231,7 +307,7 @@ async function startSong(beat: number): Promise<void> {
   sound.cut(true);
   queue.length = 0;
   player.start(song, beat, tempo);
-  playing(true);
+  loop.resume();
   transport.sync();
 }
 /** 演奏を止める。all なら鳴っている音も消す */
@@ -242,9 +318,9 @@ function halt(all: boolean): void {
   sound.cut(all);
   queue.length = 0;
   hands.rest(nowS());
-  playing(false);
+  loop.resume();
 }
-/** 演奏の操作の外（図・鍵）で曲を止める。止めた位置は残す */
+/** 図を描けなくなったときに曲を止める。止めた位置は残す */
 function breakSong(): void {
   if (!player.active && !gate.waiting) return;
   halt(false);
@@ -283,6 +359,12 @@ const mallets = new Choice<MalletId>($('#p-mallet'), (v) => {
   again();
   warm();
 });
+/** 曲で最もよく叩く音。初めに選んでおくと、演奏中に横から見た図が動く */
+function favorite({ notes }: Song): number {
+  const c = new Map<number, number>();
+  for (const { n } of notes) c.set(n, (c.get(n) ?? 0) + 1);
+  return [...c].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
+}
 /** 楽器を組み立てる。演奏中なら、同じ曲が弾けるときは続きから弾く */
 function setKind(id: KindId): void {
   const at = player.active ? player.pos : -1,
@@ -290,10 +372,12 @@ function setKind(id: KindId): void {
   halt(true);
   kind = KINDS[id];
   rings.clear();
-  edits.clear();
   held.clear();
   hover = null;
-  stage.load(kind);
+  stage.load(
+    kind,
+    notesOf(kind).map((n) => buildBar(kind, n, rig())),
+  );
   const list = songsFor(kind),
     /* 演奏中でなければ、その楽器に合う曲を選び直す */
     keep = at >= 0 && list.some((s) => s.id === was),
@@ -306,12 +390,13 @@ function setKind(id: KindId): void {
   mallet = MALLETS[mallets.value];
   $('#xy-tube').hidden = !kind.tube;
   setSong(next);
-  const i = Math.round(stage.slots.length * 0.45);
+  const i = favorite(song) - kind.lo;
   sel = { i, u: usual(i), t: -1, ps: hitOf(stage.slots[i].bar, mallet, usual(i), hasTube()).ps };
   camera.fit(stageEl.clientWidth);
   camera.jump(stage.slots[i].x);
   hands.place(kind.hands, Math.min(stage.span, stage.wide), stage.cx);
   selected();
+  fillRig();
   if (keep) void startSong(at);
   else greet();
 }
@@ -429,12 +514,11 @@ function shake(now: number): void {
       0.42 * g,
     ]);
   }
-  /* 下の図に出している板を、上の図でも明るく見せる */
-  if (!pool.has(sel.i)) pool.set(sel.i, [FLAT, kind.mat === 'wood' ? 0.3 : 0.12]);
 }
+/** 指している板の音名。選んだ板には、図の印に名前がある */
 function hint(): void {
-  tip.hidden = !hover;
-  if (!hover) return;
+  tip.hidden = !hover || hover.i === sel.i;
+  if (!hover || tip.hidden) return;
   const s = stage.slots[hover.i],
     [x, y] = stage.project([s.x, s.y, s.z + hover.u * s.hl]);
   setText(tip, `${kana(s.bar.n)} ${noteName(s.bar.n)}`);
@@ -468,7 +552,8 @@ function frame(dt: number): boolean {
   shake(now);
   stage.aim(stageEl.clientWidth, stageEl.clientHeight);
   stage.draw(dpr, pool, hands.step(now, dt), mallet);
-  camera.draw(new Set(pool.keys()));
+  drawMarks(marks, stageEl.clientWidth, stageEl.clientHeight, dpr, stage, sel.i, rig().own);
+  camera.draw(new Set(pool.keys()), sel.i, rig().own);
   hint();
   drawClose(close, close.clientWidth, close.clientHeight, dpr, {
     bar,

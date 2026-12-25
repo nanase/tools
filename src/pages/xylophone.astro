@@ -19,11 +19,12 @@ import Credits from '../tools/xylophone/Credits.astro';
 import { STEPS } from '../tools/xylophone/how';
 import { KIND_IDS, KINDS } from '../tools/xylophone/kinds';
 import { DIST, shapeRows, VOL } from '../tools/xylophone/params';
+import { RANGE } from '../tools/xylophone/setup';
 import { songsFor } from '../tools/xylophone/songs';
 import Theory from '../tools/xylophone/Theory.astro';
 import { MALLETS } from '../tools/xylophone/tone';
 
-const shape = shapeRows(300, 10, 20);
+const shape = shapeRows({ len: 100, mid: 100 }, RANGE.mid[1]);
 ---
 <ToolLayout id="xylophone" note="音は板の寸法と材料から計算した目安です。板の揺れは見えるように大きくゆっくり描いています。">
   <Fragment slot="desc">板を押すとその位置を叩いて鳴らします。板の材料や長さと裏の削り方を変えると音の高さと響きが変わります。</Fragment>
@@ -33,6 +34,7 @@ const shape = shapeRows(300, 10, 20);
       <Seg slot="aux" id="xy-kind" label="楽器の種類" choices={KIND_IDS.map((k) => [k, KINDS[k].name] as const)} value="xylo" nosave />
       <div class="xy-stage" id="xy-stage">
         <canvas id="xy-gl" aria-hidden="true"></canvas>
+        <canvas id="xy-marks" aria-hidden="true"></canvas>
         <div class="xy-face" id="xy-face" tabindex="0" role="application" aria-label="楽器の立体図。左右の矢印キーで板を選んで叩き、上下の矢印キーで叩く位置を変える"></div>
         <span class="xy-tip" id="xy-tip" hidden></span>
         <p class="xy-busy" id="xy-busy">準備中…</p>
@@ -53,38 +55,49 @@ const shape = shapeRows(300, 10, 20);
     </Panel>
 
     <div class="xy-col">
-    <Panel hid="hd-one" title="選んだ板" fixed>
-      <LedToggle slot="aux" id="xy-tube" label="共鳴管" on />
-      <div class="xy-side">
-        <p class="xy-note"><b id="xy-kana"></b><span id="xy-abc"></span></p>
-        <canvas class="xy-close" id="xy-close" role="img" aria-label="選んだ板を横から見た図。両端と中央が大きく揺れ、節はほとんど動かない"></canvas>
-      </div>
-      <div class="ptab">
-        <Row k="mat" name="材料" sub="同じ形でも、材料によって高さと余韻が変わる" nosave class="chr segr long">
-          <div class="c-val"><Seg labelledby="n-mat" describedby="t-mat" choices={Object.values(MATS).map((m) => [m.id, m.name] as const)} value="wood" /><p class="c-off" aria-live="polite"></p></div>
-          <RowReset label="材料を既定値に戻す" />
-        </Row>
-        <ParamRow d={shape.len} />
-        <ParamRow d={shape.mid} />
-      </div>
-      <p class="xy-diff" id="xy-diff" aria-live="polite"></p>
-    </Panel>
-    <Panel hid="hd-snd" title="音">
-      <div class="ptab">
-        <ParamRow d={TEMPO} />
-        <ParamRow d={VOL} />
-      </div>
-    </Panel>
+      <Panel hid="hd-set" title="板の設定" class="xy-p1" fixed>
+        <div class="ptab">
+          <Row k="mat" name="すべての板の材料" sub="材料によって響きと余韻が変わる" nosave class="chr segr long">
+            <div class="c-val"><Seg labelledby="n-mat" describedby="t-mat" choices={Object.values(MATS).map((m) => [m.id, m.name] as const)} value="wood" /></div>
+            <RowReset label="材料を既定値に戻す" />
+          </Row>
+          <Row k="fit" name="材料を替えたとき" sub="音の高さを保つときは、板の長さを計算し直す。寸法を保つときは、音の高さが変わる" nosave class="chr segr long">
+            <div class="c-val"><Seg labelledby="n-fit" describedby="t-fit" choices={[['keep', '音の高さを保つ'], ['same', '寸法を保つ']]} value="keep" /></div>
+            <RowReset label="材料を替えたときの扱いを既定値に戻す" />
+          </Row>
+          <Row k="scope" name="寸法を変える板" sub="選んだ板は、楽器の図で囲んだ板" nosave noreset class="chr segr long">
+            <div class="c-val"><Seg labelledby="n-scope" describedby="t-scope" choices={[['all', 'すべての板'], ['one', '選んだ板だけ']]} value="all" /></div>
+          </Row>
+          <p class="xy-to"><span id="xy-to" aria-live="polite"></span><span class="xy-wait" id="xy-wait">作り直し中…</span></p>
+          <ParamRow d={shape.len} />
+          <ParamRow d={shape.mid} />
+        </div>
+        <div class="xy-own" id="xy-own"><span></span><button type="button">ほかの板とそろえる</button></div>
+        <p class="xy-keep">設定は楽器ごとに残り、開き直すと元に戻ります。</p>
+      </Panel>
+      <div class="xy-p4"><RoomPanel sub="響きを付ける部屋" value="studio" dist={DIST} wide /></div>
     </div>
 
     <div class="xy-col">
-      <Panel hid="hd-cond" title="ばちと板の振動">
-        <div class="ptab"><ChoiceRow k="mallet" name="ばち" sub="硬いばちほど高い振動まで鳴る" choices={Object.values(MALLETS).map((m) => [m.id, m.name] as const)} value="plastic" long /></div>
+      <Panel hid="hd-one" title="選んだ板" class="xy-p2" fixed>
+        <div class="xy-side">
+          <p class="xy-note"><b id="xy-kana"></b><span id="xy-abc"></span><span id="xy-mat"></span></p>
+          <p class="xy-ghost" id="xy-ghost">破線: もとの板</p>
+          <canvas class="xy-close" id="xy-close" role="img" aria-label="選んだ板を横から見た図。両端と中央が大きく揺れ、節はほとんど動かない"></canvas>
+        </div>
+        <p class="xy-dim"><span id="xy-dim"></span><span id="xy-diff"></span></p>
         <ol class="xy-parts" id="xy-parts">
           {[1, 2, 3].map((k) => <li><span>{k} つ目の振動</span><b></b><em></em><i aria-hidden="true"></i></li>)}
         </ol>
       </Panel>
-      <RoomPanel sub="響きを付ける部屋" value="studio" dist={DIST} wide />
+      <Panel hid="hd-snd" title="音" class="xy-p3">
+        <LedToggle slot="aux" id="xy-tube" label="共鳴管" on />
+        <div class="ptab">
+          <ChoiceRow k="mallet" name="ばち" sub="硬いばちほど高い振動まで鳴る" choices={Object.values(MALLETS).map((m) => [m.id, m.name] as const)} value="plastic" long />
+          <ParamRow d={TEMPO} />
+          <ParamRow d={VOL} />
+        </div>
+      </Panel>
     </div>
 
     <Panel hid="hd-how" title="しくみ" class="xy-how xy-all"><HowSteps steps={STEPS} /></Panel>

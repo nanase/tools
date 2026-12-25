@@ -12,8 +12,8 @@ const rnd = (s: number): (() => number) => {
 };
 const LOOK: Record<MatId, { top: string; face: [string, string, string]; line: string }> = {
   wood: { top: '#b4674a', face: ['#8d432c', '#74321f', '#5a2416'], line: '#2b0f08' },
-  alu: { top: '#f7efd9', face: ['#d8c99f', '#b9a674', '#8f7d50'], line: '#4c4228' },
-  steel: { top: '#ffffff', face: ['#cfd8df', '#a3afb9', '#737f8a'], line: '#38424b' },
+  alu: { top: '#fbfbf8', face: ['#e3e3de', '#c9c9c3', '#a3a39d'], line: '#46463f' },
+  steel: { top: '#dfe8f0', face: ['#a9b7c5', '#7f8fa0', '#566473'], line: '#28323c' },
   glass: { top: '#f2ffff', face: ['#a9dfe2', '#7cc4cb', '#569ea9'], line: '#245a63' },
 };
 /** 質感の絵（板の長さ × 厚さ） */

@@ -1,7 +1,7 @@
 .xy-fig .ph{position:relative;height:auto;min-height:40px}
 /* 演奏を始めても、楽器の切り替えの位置を変えない */
 .xy-fig .tp-st{order:-1}
-.xy-stage{position:relative;height:470px;margin:-12px -14px 0;overflow:hidden;background:#25292d}
+.xy-stage{position:relative;height:370px;margin:-12px -14px 0;overflow:hidden;background:#25292d}
 .xy-stage canvas,.xy-face{position:absolute;inset:0;display:block;width:100%;height:100%}
 .xy-stage.nogl canvas{visibility:hidden}
 .xy-face{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
@@ -17,26 +17,43 @@
 .xy-oct{height:21px;line-height:21px;margin:2px 0 0;font-size:12.5px;color:var(--ink-2)}
 .xy-side{position:relative}
 .xy-note{position:absolute;left:2px;top:-2px;margin:0;font-size:14px;color:var(--ink-2)}
+.xy-note::before{content:"";display:inline-block;width:11px;height:14px;margin-right:8px;border:2.5px solid #ffb454;border-radius:2px;vertical-align:-1px}
 .xy-note b{margin-right:6px;font-size:17px;color:var(--ink)}
-.xy-close{display:block;width:100%;height:300px;cursor:pointer;touch-action:pan-y}
+.xy-close{display:block;width:100%;height:230px;cursor:pointer;touch-action:pan-y}
 .xy-parts{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
 .xy-parts li{display:grid;grid-template-columns:7em 5.6em 1fr;align-items:baseline;gap:3px 10px;font-size:14px}
 .xy-parts b{font:600 17px/1.2 var(--mono);text-align:right;white-space:nowrap}
 .xy-parts .u{margin-left:3px;font-size:12.5px;font-weight:500}
 .xy-parts em{font:500 14px var(--mono);color:var(--ink-2)}
 .xy-parts i{grid-column:1/-1;height:9px;border-radius:5px;background:linear-gradient(var(--ch1),var(--ch1)) 0/var(--v,0%) 100% no-repeat var(--line)}
-.xy-diff{margin:10px 0 0;font-size:14px}
-.xy-col{display:grid;gap:inherit;align-content:start;min-width:0}
+.xy-note #xy-mat{margin-left:10px}
+.xy-ghost{position:absolute;right:2px;bottom:2px;text-align:right;white-space:pre-line;pointer-events:none;margin:0;font-size:12.5px;color:var(--ink-2);visibility:hidden}
+.xy-ghost.on{visibility:visible}
+.xy-dim{display:flex;flex-wrap:wrap;gap:2px 18px;margin:8px 0 0;font-size:14px}
+.xy-to{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;margin:8px 0 4px;font-size:14px;font-weight:600}
+.xy-own{display:flex;align-items:center;gap:8px;margin:10px 0 0 2px;font-size:14px}
+.xy-own::before{content:"";width:10px;height:10px;border-radius:50%;background:#5fd0f0;box-shadow:0 0 0 1.5px var(--ink)}
+.xy-own button{height:32px;margin-left:auto;padding:0 12px;border:1px solid var(--line-2);border-radius:7px;background:var(--surface);color:var(--ink);font:500 13px/1 var(--sans);cursor:pointer}
+.xy-own button:hover{border-color:var(--ink-2)}
+.xy-own:not(.mod){visibility:hidden}
+.xy-keep{margin:8px 0 0;font-size:12.5px;color:var(--ink-2)}
+.xy-wait{font-size:12.5px;font-weight:400;color:var(--ink-2);visibility:hidden}
+.xy-wait.on{visibility:visible}
+.xy-col{display:contents}
+.xy-p2{order:1}
+.xy-p3{order:2}
+.xy-p4{order:3}
+.xy-all{order:4}
 @media (--pc){
   .xy-play{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:start}
   .xy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .xy-grid>.xy-fig,.xy-grid>.xy-all{grid-column:1/-1}
+  .xy-col{display:grid;gap:inherit;align-content:start;min-width:0}
 }
 @media (--max-620){
   .xy-fig .pha{flex-wrap:wrap}
   .xy-fig .tp-st{position:absolute;top:5px;right:12px}
-  .xy-stage{height:290px}
-  .xy-close{height:270px}
+  .xy-stage{height:210px}
 }
 .xy-how{--wood:#a9583a;--metal:#b4bcc3}
 .xy-how svg{max-width:228px}
