@@ -75,7 +75,10 @@ export class Desk {
   }
   private pickFile(): void {
     const input = $<HTMLInputElement>('#spk-fi');
-    this.fileBtn.addEventListener('click', () => input.click());
+    this.fileBtn.addEventListener('click', () => {
+      this.sound.ask();
+      input.click();
+    });
     input.addEventListener('change', async () => {
       const f = input.files?.[0],
         was = this.sound.id;

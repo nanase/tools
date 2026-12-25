@@ -1,5 +1,6 @@
 /** 音の出口。選んだ箱のインパルス応答を畳み込み、どの箱でも中音の大きさをそろえて鳴らす */
 import { makeContext } from '@lib/audio/context';
+import { wakeOnRelease } from '@lib/audio/gesture';
 import { IdleSuspend } from '@lib/audio/idle-suspend';
 import { MasterOut } from '@lib/audio/master-out';
 import type { Box } from './model';
@@ -22,7 +23,11 @@ const LOUD: Partial<Record<SourceId, number>> = { techno: 0.9, tone: 0.5, file: 
 const SETTLE = 0.09,
   SWAP = 0.025,
   /** 鳴らし始めと止めるときの速さ [s] */
-  FADE = 0.015;
+  FADE = 0.015,
+  /** 畳み込みと図の計算は標本の数で長さを決めているので、機器によらずこの周波数で動かす [Hz] */
+  RATE = 48000,
+  /** ブラウザが音を動かし始めるのを待つ長さ [ms] */
+  WAKE = 2000;
 
 interface Voice {
   node: AudioScheduledSourceNode;
@@ -51,6 +56,8 @@ export class Sound {
   private db = -14;
   /** 最後に頼んだ再生。読み込みを待つ間に別の操作があれば、古いほうを捨てる */
   private turn = 0;
+  /** 最後に選んだ音声ファイルの番号 */
+  private pick = 0;
   private starting = false;
   private readonly idle = new IdleSuspend({ ac: () => this.ac, busy: () => this.on });
 
@@ -71,7 +78,7 @@ export class Sound {
     if (this.ac) return this.ac;
     let ac: AudioContext | null = null;
     try {
-      ac = makeContext();
+      ac = makeContext({ sampleRate: RATE });
     } catch {
       /* 数の上限などで作れない */
     }
@@ -137,6 +144,23 @@ export class Sound {
     this.hz = hz;
     if (this.ac) this.voice?.osc?.frequency.setTargetAtTime(hz, this.ac.currentTime, 0.02);
   }
+  /**
+   * 音の装置を動かしておく。ファイルを選ぶ操作のように、鳴らすのが操作の後になるときに、操作の中で呼ぶ。
+   * iPhone の Safari は、操作の中で動かさないと鳴らない
+   */
+  wake(): Promise<unknown> {
+    const { ac } = this;
+    if (!ac) return Promise.resolve();
+    const p = ac.resume().catch(() => undefined);
+    wakeOnRelease(ac);
+    return p;
+  }
+  /** 音声ファイルを選び始めた */
+  ask(): void {
+    if (!this.open()) return;
+    void this.wake();
+    this.idle.keep();
+  }
   /** 鳴らす。押した操作の中で呼ぶ。鳴らし始められなければ false */
   async start(): Promise<boolean> {
     const ac = this.open(),
@@ -148,8 +172,8 @@ export class Sound {
     }
     this.on = this.starting = true;
     this.note('');
-    /* iPhone の Safari は、操作の中で待たずに動かさないと鳴らない */
-    const woke = ac.resume().catch(() => undefined);
+    /* 操作の外で呼ばれると、いつまでも動き始めないことがある */
+    const woke = Promise.race([this.wake(), new Promise((r) => setTimeout(r, WAKE))]);
     const { id } = this;
     let next: Voice;
     try {
@@ -164,6 +188,11 @@ export class Sound {
     }
     if (turn !== this.turn) return true;
     this.starting = false;
+    if (ac.state !== 'running') {
+      this.note('ブラウザが音を止めています。「再生」を押してください。');
+      this.stop();
+      return false;
+    }
     this.hush();
     const { g } = next;
     g.gain.value = 0;
@@ -185,17 +214,21 @@ export class Sound {
     this.idle.stop();
     void this.ac?.suspend();
   }
-  /** 音声ファイルを読む。鳴らすのは id を file にして start() */
+  /** 音声ファイルを読む。鳴らすのは id を file にして start()。読む間に別のファイルを選んだら、古いほうは false */
   async file(f: File): Promise<boolean> {
-    const ac = this.open();
+    const ac = this.open(),
+      pick = ++this.pick;
     if (!ac) {
       this.note('このブラウザでは音を鳴らせません。');
       return false;
     }
     try {
-      this.made.set('file', await ac.decodeAudioData(await f.arrayBuffer()));
+      const b = await ac.decodeAudioData(await f.arrayBuffer());
+      if (pick !== this.pick) return false;
+      this.made.set('file', b);
       return true;
     } catch {
+      if (pick !== this.pick) return false;
       this.note('このファイルは音として読めませんでした。');
       return false;
     }

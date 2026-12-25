@@ -37,7 +37,7 @@
 #spk-fb[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .spk-low{container-type:inline-size}
 .spk-low .prow{border-bottom:0}
-@media (max-width:700px){
+@media (--max-720){
   .spk-stage{height:auto;padding:520px 10px 10px}
   #spk-gl,#spk-ov,.spk-turn{bottom:auto;height:520px}
   .spk-msg{right:14px;top:240px}

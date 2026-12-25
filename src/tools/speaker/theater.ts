@@ -53,7 +53,8 @@ export class Theater {
   private readonly made = new Map<BoxId, Scene>();
   private readonly look: [number, number, number] = [0, 0, 0];
   private tall = 0;
-  private room: { items: Item[]; key: string } = { items: [], key: '' };
+  /** 床と壁。床の高さと大きさごとに 1 組だけ作る */
+  private readonly rooms = new Map<string, readonly Item[]>();
   private was: BoxId | null = null;
   private readonly hist = new Float32Array(HIST * 4);
   constructor(
@@ -87,18 +88,17 @@ export class Theater {
       base = s.air.mode ? s.air.outside[1] : s.air.wall[0],
       key = `${base},${k}`;
     if (dim <= 0) return [];
-    if (this.room.key !== key) {
+    let room = this.rooms.get(key);
+    if (!room) {
       const under = base - 30 * k,
         far = 620 * k;
-      this.room = {
-        key,
-        items: [
-          block(-3000 * k, 3000 * k, -2500 * k, far, under, base, { col: FLOOR, rough: 0.5, grain: 0.5 }),
-          block(-3000 * k, 3000 * k, far, far + 20, under, base + 2600 * k, { col: WALL, rough: 0.95 }),
-        ],
-      };
+      room = [
+        block(-3000 * k, 3000 * k, -2500 * k, far, under, base, { col: FLOOR, rough: 0.5, grain: 0.5 }),
+        block(-3000 * k, 3000 * k, far, far + 20, under, base + 2600 * k, { col: WALL, rough: 0.95 }),
+      ];
+      this.rooms.set(key, room);
     }
-    return this.room.items.map((r) => ({ ...r, col: [r.col[0] * dim, r.col[1] * dim, r.col[2] * dim] }));
+    return room.map((r) => ({ ...r, col: [r.col[0] * dim, r.col[1] * dim, r.col[2] * dim] }));
   }
   /** 見る所と大きさを、目標へなめらかに寄せる */
   private aim({ id, unit, open, w, h, pad, dt }: Shot, s: Scene): number {

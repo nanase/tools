@@ -128,7 +128,6 @@ function around({ db, hz }: Live, f: number): number {
 /** 記録する点の数と、1 秒あたりの点の数 */
 const LOG = 420;
 export const RATE = 90;
-export const LOG_SPAN = LOG / RATE;
 /** 電流とコーンの位置の記録。どちらも −1〜1 */
 export class Trace {
   private readonly current = new Float32Array(LOG);

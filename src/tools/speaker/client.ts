@@ -1,6 +1,7 @@
 /** スピーカのページの入口: 選んだ箱・見え方・電流と、鳴っている音 → 立体の図・グラフ */
 import { watchGLLoss } from '@lib/gfx/context-loss';
 import { initToolPage } from '@lib/page/tool-page';
+import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
 import { $, setHtml, setText } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
@@ -21,7 +22,9 @@ initToolPage();
 const stage = $('#spk-stage'),
   cv = $<HTMLCanvasElement>('#spk-gl'),
   chart = $<HTMLCanvasElement>('#spk-cv'),
-  sans = cssVars()('--sans', 'sans-serif');
+  sans = cssVars()('--sans', 'sans-serif'),
+  /** グラフを図の下へ置く幅。style.css の境目と同じ */
+  small = widthQuery('--max-720');
 /** スピーカユニットだけを見ているか */
 let unit = false,
   pick: BoxId = 'twoway',
@@ -121,6 +124,7 @@ new Choice<BoxId>($('#spk-box'), (v) => {
 });
 new Choice<'out' | 'cut'>($('#spk-cut'), (v) => {
   cut = v === 'cut';
+  dirty = true;
 });
 const turn = new Turn(stage, HOME, LIMIT, { prefix: 'spk', perPx: -0.006, perKey: 0.08 });
 
@@ -148,8 +152,7 @@ const frames = frameLoop(
       battery = unit && (feed === 'plus' || feed === 'minus'),
       /* 止めた図の電池は、落ち着いた所まで一度に進める */
       m = mover.step(still ? (battery ? 10 : 0) : dt, { feed: unit ? feed : null, live, cut }),
-      now = m.at(0),
-      narrow = w < 700;
+      now = m.at(0);
     /* 倍率が替わるときは、コーンの位置が跳ばないように寄せる */
     gain += (m.boost - gain) * (still || !dt ? 1 : 1 - Math.exp(-dt * 6));
     open = RM.matches ? Number(cut) : Math.max(0, Math.min(1, open + (cut ? dt : -dt) / 0.9));
@@ -164,7 +167,7 @@ const frames = frameLoop(
         pose: turn.pose,
         w,
         h,
-        pad: narrow
+        pad: small.matches
           ? { left: 6, right: 6, top: unit ? 96 : 150, bottom: 66 }
           : { left: 20, right: 330, top: 92, bottom: 34 },
         dt,
@@ -172,11 +175,16 @@ const frames = frameLoop(
     setText($('#spk-rate'), `図の速さ 1/${m.slow}・コーンの動き ${m.boost} 倍`);
     $('#spk-air').style.visibility = open > 0.9 ? '' : 'hidden';
     $('#spk-db').hidden = live || unit;
-    $('#spk-liv').hidden = !live;
+    $('#spk-liv').hidden = !desk.sound.on;
     desk.pitch(!live && (!unit || feed === 'sound'));
     if (unit) {
       if (!still) record(now, gain, dt);
-      else if (battery) trace.fill(() => mark(now, gain));
+      else if (dirty) {
+        /* 止めた図では、選んだ条件が続いている形で引き直す */
+        if (battery) trace.fill(() => mark(now, gain));
+        else rewind();
+        dirty = false;
+      }
       trace.draw(chart);
     } else if (dirty || desk.sound.on) {
       drawCurve(chart, b, live ? null : desk.hz, desk.sound.spectrum(), sans);
