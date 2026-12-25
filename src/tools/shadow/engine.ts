@@ -1,6 +1,6 @@
 /**
  * 場面を WebGL2 で描く。光源から見た深度を 1 枚の画像（シャドウマップ）に記録し、画面の点ごとに深度を比べて影を決める。
- * 正解の影は、光源の面を 256 点に分けた細かいシャドウマップの結果を平均して求める
+ * 理想の影は、光源の面を 256 点に分けた細かいシャドウマップの結果を平均して求める
  */
 import { bindFullscreenTriangle, getGL2 } from '@lib/gfx/gl';
 import { programReady, startProgram } from '@lib/gfx/gl-program';
@@ -52,7 +52,7 @@ export interface Draw {
   range: readonly [number, number];
   /** 霧の濃さを決める視点（光源の位置まで離れても霞まないように） */
   fogEye: V3;
-  /** 正解の影を並べる境目（0〜1）。1 なら並べない */
+  /** 理想の影を並べる境目（0〜1）。1 なら並べない */
   split: number;
   /** CSS の 1 画素あたりの画素数 */
   dpr: number;
@@ -75,9 +75,9 @@ interface Acc {
   b: Target;
   n: number;
 }
-/** 正解の影: シャドウマップの解像度と、光源を分ける数 */
-const TRUE_N = 2048,
-  TRUE_MAX = 256;
+/** 理想の影: シャドウマップの解像度と、光源を分ける数 */
+const IDEAL_N = 2048,
+  IDEAL_MAX = 256;
 /** 止まっている間に、画素より細かくずらして重ねる枚数 */
 const AA_MAX = 16;
 const halton = (i: number, b: number): number => {
@@ -320,7 +320,7 @@ export class Engine {
 
   /** 今の光源の、細かいシャドウマップ */
   private fineMap(): NonNullable<typeof this.fmap> {
-    this.fmap ??= this.depthMap(TRUE_N);
+    this.fmap ??= this.depthMap(IDEAL_N);
     const k = JSON.stringify(this.def);
     if (k !== this.fineKey) this.renderDepth(this.fmap, this.light.m);
     this.fineKey = k;
@@ -375,7 +375,7 @@ export class Engine {
     d: Draw,
     vm: M4,
     turn: number,
-    truth: boolean,
+    ideal: boolean,
   ): void {
     const gl = this.gl,
       { p, u } = this.P.scene,
@@ -391,10 +391,10 @@ export class Engine {
     this.lightU(u, L, n);
     gl.uniformMatrix4fv(u.uV, false, vm);
     gl.uniform1f(u.uSize, L.persp ? o.size : 2 * Math.tan((o.size * Math.PI) / 360));
-    gl.uniform1f(u.uBias, truth ? 0.004 : o.bias);
-    gl.uniform1f(u.uSlope, truth ? 1.4 : o.slope);
+    gl.uniform1f(u.uBias, ideal ? 0.004 : o.bias);
+    gl.uniform1f(u.uSlope, ideal ? 1.4 : o.slope);
     gl.uniform1f(u.uKern, o.kern);
-    gl.uniform1i(u.uFilt, truth ? 0 : o.filter);
+    gl.uniform1i(u.uFilt, ideal ? 0 : o.filter);
     gl.uniform1f(u.uTurn, turn);
     gl.uniform3fv(u.uDir, L.dir);
     gl.uniform3fv(u.uPos, L.pos);
@@ -411,7 +411,7 @@ export class Engine {
     gl.uniform1f(u.uHatch, 11 * d.dpr);
     gl.uniform3f(u.uInk, 0.95, 0.36, 0.06);
     gl.uniform1f(u.uSat, k.sat);
-    gl.uniform1f(u.uGrid, !truth && d.grid ? 1 : 0);
+    gl.uniform1f(u.uGrid, !ideal && d.grid ? 1 : 0);
     this.bind(0, map, u.uMap);
     this.bind(1, (this.ao as Target).tex, u.uAO);
     this.bind(2, this.texArr, u.uTex, gl.TEXTURE_2D_ARRAY);
@@ -455,8 +455,8 @@ export class Engine {
   }
 
   /**
-   * 1 コマ描く。止まっている間は少しずつずらして足し合わせ、縁と正解の影をなめらかにする。
-   * まだ足りなければ true を返す。per は 1 コマで足す正解の影の枚数
+   * 1 コマ描く。止まっている間は少しずつずらして足し合わせ、縁と理想の影をなめらかにする。
+   * まだ足りなければ true を返す。per は 1 コマで足す理想の影の枚数
    */
   frame(d: Draw, per: number): boolean {
     const vm = this.viewM(d.cam, this.w / this.h),
@@ -480,9 +480,9 @@ export class Engine {
     }
     let more = this.accA.n < AA_MAX;
     if (d.split < 1) {
-      this.tmap ??= this.depthMap(TRUE_N);
+      this.tmap ??= this.depthMap(IDEAL_N);
       const R = this.light.persp ? o.size / 2 : Math.tan((o.size * Math.PI) / 360);
-      for (let k = 0; k < per && this.accB.n < TRUE_MAX; k++) {
+      for (let k = 0; k < per && this.accB.n < IDEAL_MAX; k++) {
         const n = this.accB.n,
           r = Math.sqrt(halton(n, 5)),
           t = 2 * Math.PI * halton(n, 7),
@@ -490,13 +490,13 @@ export class Engine {
             this.def,
             [R * r * Math.cos(t), R * r * Math.sin(t)],
             [halton(n, 2) - 0.5, halton(n, 3) - 0.5],
-            TRUE_N,
+            IDEAL_N,
           );
         this.renderDepth(this.tmap, L.m);
-        this.scene(L, this.tmap.tex, TRUE_N, o, d, jit(n % AA_MAX), 0, true);
+        this.scene(L, this.tmap.tex, IDEAL_N, o, d, jit(n % AA_MAX), 0, true);
         this.push(this.accB);
       }
-      more ||= this.accB.n < TRUE_MAX;
+      more ||= this.accB.n < IDEAL_MAX;
     }
     const gl = this.gl,
       { p, u } = this.P.out;

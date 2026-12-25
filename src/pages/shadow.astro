@@ -37,9 +37,9 @@ const PLACES = [
         <div class="shd-stage">
           <div class="shd-view" id="shd-view">
             <canvas id="shd-cv" tabindex="0" role="img" aria-label="影のある場面。ドラッグか矢印キーで見る向きを変更"></canvas>
-            <div class="shd-line" id="shd-line" tabindex="0" role="slider" aria-label="正解の影との境目" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden></div>
+            <div class="shd-line" id="shd-line" tabindex="0" role="slider" aria-label="理想の影との境目" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden></div>
             <span class="shd-tag" id="shd-tl" hidden>シャドウマップ</span>
-            <span class="shd-tag" id="shd-tr" hidden>正解</span>
+            <span class="shd-tag" id="shd-tr" hidden>理想の影</span>
             <div class="shd-top">
               <PickMenu id="shd-scene" label="場面" text={`場面：${SCENES[0].name}`} items={scenes} value={SCENES[0].id} />
               <PickMenu id="shd-case" label="見どころ" text={`見どころ：${CASES[0].name}`} items={CASES} value={CASES[0].v} />
@@ -54,7 +54,7 @@ const PLACES = [
                 <div class="shd-trk" id="shd-trk" aria-hidden="true"><i></i></div>
               </div>
             </div>
-            <div class="shd-bl"><LedToggle id="shd-cmp" label="正解と並べる" /></div>
+            <div class="shd-bl"><LedToggle id="shd-cmp" label="理想と並べる" /></div>
             <div class="shd-ops" id="shd-ops" role="group" aria-label="視点の操作">
               <button type="button" data-v="in" aria-label="拡大" title="拡大">＋</button>
               <button type="button" data-v="out" aria-label="縮小" title="縮小">−</button>

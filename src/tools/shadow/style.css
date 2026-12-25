@@ -42,7 +42,7 @@
 .shd-view .seg button{height:30px;padding:0 11px;font:500 12.5px/1 var(--sans);white-space:nowrap}
 .shd-view .tg{min-height:34px;box-shadow:0 1px 4px var(--key-sh)}
 
-/* 正解の影との境目 */
+/* 理想の影との境目 */
 .shd-line{position:absolute;top:0;bottom:0;left:50%;z-index:2;width:32px;margin-left:-16px;cursor:ew-resize;touch-action:none}
 .shd-line[hidden]{display:none}
 .shd-line::before{content:"";position:absolute;left:15px;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 4px #000a}
@@ -70,9 +70,11 @@
   .shd-ops button{min-height:40px}
   .shd-view .shd-bl .tg{min-height:40px}
 }
-/* 縦長の画面では、条件を変えている間も映像を上に残す */
-@media (max-width:899px) and (min-height:640px) and (max-aspect-ratio:3/4){
+/* 縦長の画面では、条件を変えている間も映像を上に残す。映像の下に条件が 3 行ほど見える高さがあるときだけにする */
+@media (max-width:430px) and (min-height:700px),(max-width:899px) and (min-height:820px) and (max-aspect-ratio:3/4){
   .shd-work>.shd-fig{position:sticky;top:calc(var(--rail-h) - 1px);z-index:12}
+  /* キーで移ったときに、映像の下に隠れない */
+  .shd-low :is(button,input){scroll-margin-top:calc(var(--rail-h) + 56px + min(108vw,560px))}
 }
 
 /* しくみの図。黄は光の届く所、青は影 */
