@@ -137,6 +137,7 @@ import * as tn from '@lib/cards/arts/tn';
 import * as tp from '@lib/cards/arts/tp';
 import * as tu from '@lib/cards/arts/tu';
 import * as tv from '@lib/cards/arts/tv';
+import * as vc from '@lib/cards/arts/vc';
 import * as vn from '@lib/cards/arts/vn';
 import * as vv from '@lib/cards/arts/vv';
 import * as wb from '@lib/cards/arts/wb';
@@ -291,6 +292,7 @@ const ARTS = {
   ev,
   tn,
   is,
+  vc,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

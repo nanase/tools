@@ -56,6 +56,8 @@
     "data:still-images": "bun scripts/still-images.ts",
     "data:trumpet-calib": "bun scripts/trumpet-calib.ts",
     "data:trumpet-scores": "bun scripts/trumpet-scores.ts",
+    "data:video-compression-clips": "bun scripts/video-compression-clips.ts",
+    "data:video-compression-sizes": "bun scripts/video-compression-sizes.ts",
     "data:violin-figures": "bun src/tools/violin/bake/bake.ts",
     "data:violin-scores": "bun scripts/violin-scores.ts",
     "data:white-balance-photos": "bun scripts/white-balance-photos.ts"

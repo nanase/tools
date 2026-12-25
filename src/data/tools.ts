@@ -687,7 +687,7 @@ const LIST = [
     t: 'GIF',
     d: 'GIF の LZW 圧縮で辞書が育つ様子を 1 符号ずつ追います',
     ic: 'gif',
-    r: ['png', 'jpeg', 'clustering', 'svg-theme-checker'],
+    r: ['png', 'jpeg', 'clustering', 'video-compression'],
     k: 'gif graphics interchange format 画像 可逆圧縮 lossless compression lzw 辞書 dictionary 符号長 clear eoi kwkwk パレット palette カラーテーブル color table 減色 median cut ディザ dither 誤差拡散 floyd-steinberg インターレース interlace 透過色 transparent サブブロック sub-block 16進ダンプ hex dump',
   },
   {
@@ -696,7 +696,7 @@ const LIST = [
     t: 'JPEG',
     d: 'JPEG に符号化する過程を順に解説して圧縮の結果と画質を比べます',
     ic: 'jp',
-    r: ['png', 'image-optimizer', 'image-corruption', 'color-space'],
+    r: ['png', 'image-optimizer', 'image-corruption', 'video-compression'],
     k: 'jpeg jpg 画像 圧縮 image compression dct 離散コサイン変換 量子化 quantization ハフマン huffman ジグザグ zigzag ycbcr 色差 間引き chroma subsampling 4:2:0 ブロックノイズ psnr',
   },
   {
@@ -707,6 +707,15 @@ const LIST = [
     ic: 'crp',
     r: ['png', 'jpeg', 'gif', 'qr-code'],
     k: 'corruption corrupt glitch グリッチ 破損 壊す 壊れる ビット反転 bit flip 16進 png jpeg gif deflate フィルタ filter crc adler dc 差分 リスタート restart rst dri lzw 辞書 clear サブブロック 砂嵐 ヘッダ header ihdr sof dqt dht',
+  },
+  {
+    id: 'video-compression',
+    c: '画像形式',
+    t: '動画の圧縮',
+    d: '前のコマを写して差だけを書くしくみを追います',
+    ic: 'vc',
+    r: ['jpeg', 'gif', 'image-corruption', 'analog-tv'],
+    k: 'video compression 動画 圧縮 映像 ムービー movie コーデック codec h.264 h264 avc h.265 hevc mpeg mpeg-4 mp4 webm av1 vp9 フレーム間予測 inter prediction フレーム内予測 intra prediction 動き補償 motion compensation 動きベクトル motion vector 動き探索 motion estimation 残差 residual 差分 マクロブロック macroblock ブロック block iフレーム i frame pフレーム p frame bフレーム b frame キーフレーム key frame gop スキップ skip dct 量子化 quantization 指数ゴロム exp-golomb ビットレート bitrate データ量 ファイルサイズ 容量 コマ 4:2:0 差の絶対値 sad 非可逆 lossy',
   },
   {
     id: 'image-optimizer',
