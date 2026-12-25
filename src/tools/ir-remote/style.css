@@ -60,7 +60,8 @@
   .ir-say{padding:3px 9px;font-size:12.5px}
   .ir-see{right:10px;top:calc(var(--ir-h) - 42px)}
   .ir-res{left:112px;right:auto;top:15px;font-size:13px}
-  .ir-told .ir-say{visibility:hidden}
+  /* 結果の知らせを同じ場所に出す。説明は読み上げの対象なので、visibility では隠さない */
+  .ir-told .ir-say{opacity:0}
   .ir-zoom{left:8px;right:8px;top:calc(var(--ir-h) + 137px)}
   .ir-wide{display:none}
   .ir-zoom>.tg{margin-left:auto}
