@@ -89,7 +89,7 @@ return {
 }
 
 ## ref
-ops 928  steps 8a16d26c8190  all ef69928d203d
+ops 928  steps 8a16d26c8190  all e19970187bfe
   fillStyle=×139 fillText×106 font=×106 textAlign=×106 textBaseline=×106 beginPath×79 roundRect×75 lineWidth=×50 stroke×50 strokeStyle=×50 fill×29 setLineDash×8 bezierCurveTo×4 clearRect×4 fillRect×4 moveTo×4 setTransform×4 height=×2 width=×2
 return {
   bt: {
