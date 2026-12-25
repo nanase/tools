@@ -1,0 +1,62 @@
+/* PCM と ADPCM のページの並び（2 ページだけが読む。VVVF も読む部品は pcm.css）。
+ * 図とその図を変える設定を 1 つのパネルに入れて左右に並べ、試聴は画面の下に留める */
+/* --dock は画面の下から試聴の上の端までに、少しの余白を足した高さ。--safe は端末の下の端の余白 */
+.pcm-pg{--safe:env(safe-area-inset-bottom,0px);--dock:104px}
+.pcm-two{display:grid;gap:18px 16px;grid-template-columns:minmax(0,1fr)}
+.pcm-pg .a-set{order:0}
+
+/* 図の下の 1 行: 凡例と効果の文 */
+.pcm-ln{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;margin:6px 2px 0}
+.pcm-ln .pcm-lg{margin:0}
+.pcm-ln .pcm-eff{margin:0 0 0 auto}
+.pcm-ln+.ptab{margin-top:6px;border-top:1px solid var(--line)}
+.pcm-pg .pcm-w{height:190px}
+.pcm-pg .pcm-s{height:110px}
+.pcm-scr+.pcm-scr{margin-top:8px}
+
+.a-pre>.chips{margin-bottom:8px}
+
+/* 試聴: しくみの手前が本来の位置で、そこへ送るまで画面の下に留まる */
+.pcm-dock{position:sticky;bottom:calc(8px + var(--safe));z-index:12;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);align-items:center;gap:8px 16px;padding:8px 14px;box-shadow:0 4px 18px var(--pop-sh)}
+.pcm-dock .pcm-keys{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pcm-dock .pcm-tp{padding:0}
+.pcm-dock .pcm-wv{height:36px}
+.pcm-dock .tp-tl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+/* 時間の桁が増えても、波形の幅を変えない */
+.pcm-dock .tp-tm{min-width:15ch;margin:0}
+/* キーボードで移った先が、上の棒と下の試聴に隠れないようにする */
+.pcm-pg :is(button,input,select,summary,[tabindex]){scroll-margin-top:calc(var(--rail-h) + 8px)}
+.pcm-pg :is(.pcm-two,.a-all) :is(button,input,select,[tabindex]){scroll-margin-bottom:calc(var(--dock) + var(--safe))}
+
+@media (--pc){
+  .pcm-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* 並ぶパネルは高さをそろえる。閉じたパネルは伸ばさない */
+  .pcm-two>.shut{align-self:start}
+  /* 音量は、左のパネルの最後の行と同じ高さに置く */
+  .a-pre:not(.shut){display:flex;flex-direction:column}
+  .a-pre>.ptab{margin-top:auto}
+}
+@media (--not-pc){
+  .pcm-pg{--dock:164px}
+  .pcm-dock{grid-template-columns:minmax(0,1fr)}
+}
+@media (--max-620){
+  .pcm-pg{--dock:136px}
+  .pcm-pg .pcm-w{height:170px}
+  .pcm-pg .pcm-s{height:96px}
+  .pcm-ln .pcm-eff{margin-left:0}
+  .pcm-dock{padding:8px}
+  .pcm-dock .pcm-keys{gap:4px}
+  .pcm-dock .pcm-key{align-content:center;min-height:36px;padding:4px 4px 4px 9px}
+  .pcm-dock .pcm-key b{font-size:12px}
+  .pcm-dock .pcm-key small{display:none}
+}
+/* 横に持ったスマートフォンなど、低い画面では試聴を 1 行に縮めて図の場所を空ける */
+@media (min-width:621px) and (max-height:500px){
+  .pcm-pg{--dock:80px}
+  .pcm-dock{grid-template-columns:minmax(0,1fr) minmax(0,400px);padding:4px 8px}
+  .pcm-dock .pcm-keys{gap:4px}
+  .pcm-dock .pcm-key{align-content:center;min-height:36px;padding:4px 4px 4px 9px}
+  .pcm-dock .pcm-key b{font-size:12px}
+  .pcm-dock .pcm-key small{display:none}
+}

@@ -1,16 +1,35 @@
-/* ADPCM のページだけのスタイル。枠の並び・試聴・工程のカードは PCM のページの CSS をそのまま使う */
-.adp-whole{height:250px;cursor:ew-resize;touch-action:pan-y}
-.adp-zoom{height:280px}
-.adp-gap{height:92px}
+/* ADPCM のページだけのスタイル。並びと試聴は PCM のページと同じ styles/pcm-page.css */
+.adp-whole{height:112px;cursor:ew-resize;touch-action:pan-y}
+.adp-zoom{height:164px}
+.adp-gap{height:164px}
 .adp-whole:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+@media (--not-pc){
+  .adp-whole{height:130px}
+  .adp-zoom{height:180px}
+  .adp-gap{height:120px}
+}
+/* PC では段階の間隔の図を伸ばし、設定の行が少ない右のパネルを左の高さにそろえる */
+@media (--pc){
+  .adp-adapt:not(.shut){display:flex;flex-direction:column}
+  .adp-adapt .pcm-scr{flex:1 0 164px}
+  .adp-adapt .adp-gap{position:absolute;inset:0;height:100%}
+}
 
 /* 凡例 */
 .adp-sw-l{background:var(--ink-3)}
 .adp-dot-e{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--pcm-e)}
 
 /* 移動先 */
-.adp-jump{display:flex;flex-wrap:wrap;gap:4px;margin:8px 2px 2px}
+.adp-jump{display:flex;flex-wrap:wrap;gap:4px}
+.adp-jump .chip{min-height:28px}
+@media (pointer:coarse){.adp-jump .chip{min-height:36px}}
 
-/* 設定 */
-:where(#ls-tab:not([data-adapt="false"])) #p-gap{display:none}
+.a-all:not(.shut){padding-bottom:4px}
+/* 全体: 凡例の右に表示の幅 */
+.adp-all{display:grid;grid-template-columns:minmax(0,1fr) 360px;align-items:center}
+@media (--max-620){.adp-all{grid-template-columns:minmax(0,1fr)}}
+
+/* 段階の間隔は適応なしのときだけ選ぶ。隠した間は、手前の行の線も消す */
+#adpcm:has(#ls-tab:not([data-adapt="false"])) #p-gap{display:none}
+#adpcm:has(#ls-tab:not([data-adapt="false"])) #p-adapt{border-bottom:0}
 @media (--max-620){#adpcm .prow{--fw:136px}}

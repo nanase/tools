@@ -3,27 +3,10 @@
  * 日の出・日の入りの方位、今の太陽を描く。地点の数値の文言もここで作る。色はテーマに依らない
  */
 import { type Day, STEP } from './day';
-import { drawSunMark, fitCanvas, haloText, type RGB, rgb } from './map';
+import { drawSunMark, fitCanvas, haloFont, haloText, type RGB, rgb } from './map';
+import { boxOf, DIR16, type Label, placeLabels, type SkyFrame } from './sky-labels';
 import { apparent, band } from './sun';
 
-const DIR16 = [
-  '北',
-  '北北東',
-  '北東',
-  '東北東',
-  '東',
-  '東南東',
-  '南東',
-  '南南東',
-  '南',
-  '南南西',
-  '南西',
-  '西南西',
-  '西',
-  '西北西',
-  '北西',
-  '北北西',
-];
 /** 段ごとの空と地面の色 */
 const SKY: readonly RGB[] = [
   [160, 202, 230],
@@ -86,23 +69,57 @@ export interface SkyInput {
   now: { h: number; hGeo: number; az: number };
   lat: number;
   fmt: (ms: number) => string;
+  /** 小さく出す（目盛りと文字を省き、図をいっぱいに描く） */
+  mini?: boolean;
 }
 
 const A0 = -20;
 const A1 = 90;
 
+/** 前に置いた文字。その日・大きさ・時刻の表し方が同じ間は置き直さない */
+const placed = new WeakMap<HTMLCanvasElement, { key: readonly unknown[]; labels: Label[] }>();
+function labelsOf(cv: HTMLCanvasElement, ctx: CanvasRenderingContext2D, frame: SkyFrame, o: SkyInput): Label[] {
+  const key = [o.day, o.solstice, frame.w, frame.h, o.fmt(o.day.d0), o.fmt(o.day.d1)];
+  const c = placed.get(cv);
+  if (c?.key.every((v, i) => v === key[i])) return c.labels;
+  const [nJun, nDec] = solsticeNames(o.lat);
+  const labels = placeLabels({
+    frame,
+    day: o.day,
+    solstice: [
+      [o.solstice[0], nJun],
+      [o.solstice[1], nDec],
+    ],
+    floor: A0,
+    fmt: o.fmt,
+    measure: (s, size) => {
+      ctx.font = haloFont(size);
+      return ctx.measureText(s).width;
+    },
+  });
+  placed.set(cv, { key, labels });
+  return labels;
+}
+
+/** 幅 w・高さ h の図で、方位と高度を置く位置。小さな図は余白を取らない */
+export function skyFrame(w: number, h: number, lat: number, mini = false): SkyFrame {
+  const L = mini ? 0 : 34;
+  const T = mini ? 0 : 8;
+  const pw = w - L - (mini ? 0 : 6);
+  const ph = h - T - (mini ? 0 : 30);
+  const center = skyCenter(lat);
+  return { w, h, X: (az) => skyX(az, center, L, pw), Y: (a) => T + ((A1 - a) / (A1 - A0)) * ph };
+}
+
+/** 空の図を描く。高さは CSS で決める */
 export function drawSky(cv: HTMLCanvasElement, o: SkyInput): void {
-  const f = fitCanvas(cv, (w) => (w < 560 ? 200 : 250));
-  const { ctx, w, h } = f;
-  ctx.setTransform(f.dpr, 0, 0, f.dpr, 0, 0);
+  const { ctx, w, h, dpr } = fitCanvas(cv);
+  const mini = !!o.mini;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   /* 空と地面の境目の行は塗りが画素を覆いきらないので、消さないと前に描いた色が残る */
   ctx.clearRect(0, 0, w, h);
-  const L = 34;
-  const pw = w - L - 6;
-  const ph = h - 8 - 30;
-  const center = skyCenter(o.lat);
-  const X = (az: number) => skyX(az, center, L, pw);
-  const Y = (a: number) => 8 + ((A1 - a) / (A1 - A0)) * ph;
+  const frame = skyFrame(w, h, o.lat, mini);
+  const { X, Y } = frame;
   const k = band(o.now.hGeo);
   ctx.fillStyle = rgb(SKY[k]);
   ctx.fillRect(0, 0, w, Y(0));
@@ -112,10 +129,9 @@ export function drawSky(cv: HTMLCanvasElement, o: SkyInput): void {
     ctx.strokeStyle = 'rgba(255,255,255,.22)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(L, Y(a));
-    ctx.lineTo(L + pw, Y(a));
+    ctx.moveTo(mini ? 0 : 34, Y(a));
+    ctx.lineTo(w - (mini ? 0 : 6), Y(a));
     ctx.stroke();
-    haloText(ctx, `${a}°`, L - 4, Y(a), 13, 'right');
   }
   ctx.strokeStyle = 'rgba(255,255,255,.8)';
   ctx.lineWidth = 1.5;
@@ -131,22 +147,26 @@ export function drawSky(cv: HTMLCanvasElement, o: SkyInput): void {
     ctx.moveTo(x, Y(0));
     ctx.lineTo(x, Y(0) + 5);
     ctx.stroke();
-    haloText(ctx, DIR16[az / 22.5], x, h - 12, 13, 'center');
   }
-  /* 道すじ: 地平線の上は実線、下は破線。左右の端で折り返す所は線をつながない */
-  const trace = (d: Day) => {
+  /* 道すじ: 地平線の上は実線、下は破線。左右の端で折り返す所は線をつながない。
+     図の下の端より低い所は、今日の道すじだけ下の端の線にする */
+  const trace = (d: Day, floor: boolean) => {
     ctx.beginPath();
     let px: number | null = null;
     for (let i = 0; i <= d.N; i++) {
       const x = X(d.azs[i]);
-      const y = Y(Math.max(A0 - 5, d.hs[i]));
-      if (px === null || Math.abs(x - px) > pw / 2) ctx.moveTo(x, y);
+      const y = Y(Math.max(A0, d.hs[i]));
+      if (!floor && d.hs[i] < A0) {
+        px = null;
+        continue;
+      }
+      if (px === null || Math.abs(x - px) > w / 2) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
       px = x;
     }
     ctx.stroke();
   };
-  const path = (d: Day, color: string, width: number, above: number[], below: number[]) => {
+  const path = (d: Day, color: string, width: number, above: number[], below: number[], floor: boolean) => {
     for (const [top, dash, alpha] of [
       [true, above, 1],
       [false, below, 0.55],
@@ -160,27 +180,16 @@ export function drawSky(cv: HTMLCanvasElement, o: SkyInput): void {
       ctx.lineWidth = width;
       ctx.globalAlpha = alpha;
       ctx.setLineDash(dash);
-      trace(d);
+      trace(d, floor);
       ctx.restore();
     }
   };
-  const peak = (d: Day, s: string, dy: number) => {
-    let im = 0;
-    for (let i = 1; i <= d.N; i++) if (d.hs[i] > d.hs[im]) im = i;
-    if (d.hs[im] > A0) haloText(ctx, s, X(d.azs[im]), Y(d.hs[im]) + dy, 13, 'center');
-  };
   const [jun, dec] = o.solstice;
-  const [nJun, nDec] = solsticeNames(o.lat);
-  path(jun, 'rgba(255,255,255,.75)', 1.2, [3, 4], [3, 4]);
-  path(dec, 'rgba(255,255,255,.75)', 1.2, [3, 4], [3, 4]);
+  path(jun, 'rgba(255,255,255,.75)', 1.2, [3, 4], [3, 4], false);
+  path(dec, 'rgba(255,255,255,.75)', 1.2, [3, 4], [3, 4], false);
   const d = o.day;
-  path(d, SUN_LINE, 2.5, [], [5, 4]);
-  /* 高い道すじの札は頂点の上、低い道すじの札は頂点の下に置き、今日の道すじと重ねない */
-  const top = (x: Day) => Math.max(...x.hs);
-  const junHigh = top(jun) >= top(dec);
-  peak(jun, nJun, junHigh ? -10 : 12);
-  peak(dec, nDec, junHigh ? 12 : -10);
-  /* 1 時間ごとの点と、3 時間ごとの時刻 */
+  path(d, SUN_LINE, 2.5, [], [5, 4], true);
+  /* 1 時間ごとの点 */
   const per = 36e5 / STEP;
   for (let i = 0; i <= d.N; i += per) {
     const a = d.hs[i];
@@ -191,12 +200,10 @@ export function drawSky(cv: HTMLCanvasElement, o: SkyInput): void {
     ctx.arc(x, y, 2.6, 0, 2 * Math.PI);
     ctx.fillStyle = SUN_LINE;
     ctx.fill();
-    if ((i / per) % 3 === 0 && a > 0)
-      haloText(ctx, o.fmt(d.d0 + i * STEP).replace(/:00$/, '時'), x, y - 11, 13, 'center');
   }
   /* 日の出・日の入りの方位の印 */
-  const mark = (t: number | null, az: number | null, s: string) => {
-    if (t === null || az === null) return;
+  for (const az of [d.riseAz, d.setAz]) {
+    if (az === null) continue;
     const x = X(az);
     ctx.fillStyle = SUN_LINE;
     ctx.beginPath();
@@ -204,12 +211,16 @@ export function drawSky(cv: HTMLCanvasElement, o: SkyInput): void {
     ctx.lineTo(x - 5, Y(0) + 8);
     ctx.lineTo(x + 5, Y(0) + 8);
     ctx.fill();
-    haloText(ctx, `${s} ${o.fmt(t)}`, x, Y(0) + 18, 15, 'center');
-  };
-  mark(d.rise, d.riseAz, '日の出');
-  mark(d.set, d.setAz, '日の入り');
+  }
   const sx = X(o.now.az);
   const sy = Y(Math.max(A0, o.now.h));
+  if (!mini)
+    for (const l of labelsOf(cv, ctx, frame, o)) {
+      /* 太陽の印に掛かる時刻は、通り過ぎるまで消す */
+      const b = boxOf(l);
+      if (l.kind === 'hour' && sx > b.l - 14 && sx < b.r + 14 && sy > b.t - 14 && sy < b.b + 14) continue;
+      haloText(ctx, l.s, l.x, l.y, l.size, 'center');
+    }
   if (o.now.h >= 0) drawSunMark(ctx, sx, sy, 8);
   else {
     ctx.beginPath();

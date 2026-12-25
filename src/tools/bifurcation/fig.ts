@@ -1,6 +1,6 @@
 /**
- * 分岐図のページの図（Canvas）: 枠と目盛り、分岐図の濃さの画像、リアプノフ指数、クモの巣図、縦向きの時系列。
- * 隣り合う図は軸を 1 本ずつ共有するので、上下の余白（クモの巣図と分岐図）と左右の余白（クモの巣図と時系列）をそろえる
+ * 分岐図のページの図（Canvas）: 枠と目盛り、分岐図の濃さの画像、リアプノフ指数、クモの巣図、時系列。
+ * 分岐図とリアプノフ指数は横の軸、クモの巣図と時系列は縦の軸を共有するので、どの図も余白をそろえる
  */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { parseRgb } from '@lib/gfx/color';
@@ -41,7 +41,7 @@ const rgba = (h: string, a: number): string => {
   return `rgba(${r},${g},${b},${a})`;
 };
 
-/** 図の余白 [px]。上下はクモの巣図と分岐図、左右はクモの巣図と時系列で同じ値を使う */
+/** 図の余白 [px]。軸を共有する図の目盛りがそろうよう、どの図も同じ値を使う */
 const PAD = { l: 38, r: 12, t: 8, b: 20 };
 const MONO = '10px "Fira Mono", ui-monospace, monospace';
 const MATH = 'italic 12px "Cambria Math", "STIX Two Math", serif';
@@ -432,29 +432,29 @@ export function drawCob(cv: HTMLCanvasElement, s: BifState, col: Col): void {
   c.restore();
 }
 
-/* ---------- 時系列（縦向き） ---------- */
+/* ---------- 時系列 ---------- */
 /** 時系列の段の数 */
 const TS_N = 60;
-/** 横が x（クモの巣図の横軸とそろえる）、縦が n（下へ進む） */
+/** 横が n（右へ進む）、縦が x（クモの巣図の縦軸とそろえる） */
 export function drawTs(cv: HTMLCanvasElement, s: BifState, col: Col): void {
   const F = fitCanvas(cv),
     { m, r } = s,
     c = F.c,
     o = path(m, r, s.x0, TS_N),
     [a0, a1] = winX(m, r);
-  const P = frame(F, { x0: a0, x1: a1, y0: 0, y1: TS_N, flip: true }, col, { xl: 'xₙ', yl: 'n' });
+  const P = frame(F, { x0: 0, x1: TS_N, y0: a0, y1: a1 }, col, { xl: 'n', yl: 'xₙ' });
   c.strokeStyle = rgba(col.ch1, 0.5);
   c.lineWidth = 1;
   c.beginPath();
   for (let n = 0; n < o.length; n++) {
-    if (n) c.lineTo(P.X(o[n]), P.Y(n));
-    else c.moveTo(P.X(o[n]), P.Y(n));
+    if (n) c.lineTo(P.X(n), P.Y(o[n]));
+    else c.moveTo(P.X(n), P.Y(o[n]));
   }
   c.stroke();
   c.fillStyle = col.ch1;
   for (let n = 0; n < o.length; n++) {
     c.beginPath();
-    c.arc(P.X(o[n]), P.Y(n), 2, 0, 7);
+    c.arc(P.X(n), P.Y(o[n]), 2, 0, 7);
     c.fill();
   }
 }

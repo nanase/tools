@@ -1,5 +1,5 @@
 /**
- * VVVF のページの入口。上は運転しながら波形・モード図・スペクトログラムと音を確かめる。
+ * VVVF のページの入口。上は運転しながら走行の記録・波形・モード図と音を確かめる。
  * 下は「VVVF のしくみ」（固定の値で 8 つの工程を順に動かす）。音と運転はワークレットで計算し、図は送られた値で描く
  */
 
@@ -10,22 +10,24 @@ import { asleep } from '@lib/ui/device';
 import { $, $$, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { HowPlayer } from '@lib/ui/how-player';
-import { reserveHeight } from '@lib/ui/keep-height';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
+import { forget, store } from '@lib/ui/store';
+import { storedOneOf } from '@lib/ui/stored';
 import { onThemeChange } from '@lib/ui/theme';
 import { VvvfAudio } from './audio';
 import { CARS, type CarId, modeOf } from './cars';
 import type { DriveKind } from './drive';
 import type { EchoKind, MotorEcho } from './echo';
-import { drawCycle, drawMap, LiveSpec, modeName, ratioText } from './fig';
-import { PARAMS, type PKey } from './params';
+import { drawCycle, drawMap, modeName, modeNote, RecordView, timesText } from './fig';
+import { CAR_IDS, PARAMS, type PKey } from './params';
 import { CAPTIONS, drawStory, drawThumb, STEPS } from './story';
 
 initToolPage();
 
 const root = $('#vvvf'),
-  audio = new VvvfAudio();
+  audio = new VvvfAudio(),
+  rec = new RecordView($<HTMLCanvasElement>('#vv-sp'));
 
 const S = {
   car: CARS.tokyu5000,
@@ -39,7 +41,9 @@ const S = {
   notch: 0,
   drift: 0,
 };
-let dirtyMap = true;
+let dirtyMap = true,
+  dirtyCycle = true,
+  dirtyRec = true;
 
 /* ---------- 運転 ---------- */
 const NO_SOUND = '音を出せませんでした';
@@ -71,6 +75,7 @@ audio.onRun = (m) => {
   S.kind = m.kind;
   S.lever = m.lever;
   S.notch = m.notch;
+  rec.add(S, S.car, m.t);
   dirtyMap = true;
   if (change) syncUi();
 };
@@ -79,7 +84,10 @@ autoBtn.addEventListener('click', () => {
   if (S.kind === 'auto') audio.post({ type: 'hand', lever: 0 });
   else audio.post({ type: 'auto' });
 });
-stopBtn.addEventListener('click', () => audio.halt());
+stopBtn.addEventListener('click', () => {
+  rec.halt();
+  audio.halt();
+});
 $('#vv-lev').addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>('button[data-l]');
   if (!b) return;
@@ -87,11 +95,28 @@ $('#vv-lev').addEventListener('click', (e) => {
   audio.post({ type: 'hand', lever: Number(b.dataset.l) });
 });
 /* 車種を変えても速度と運転の状態は保つ（同じ速度で音を比べられる） */
-new Choice<CarId>($('#vv-car'), (v) => {
+const sel = $<HTMLSelectElement>('#vv-sel'),
+  /* 前のチップの群（#vv-car）のときのキーのまま。保存した車種を引き継ぐ */
+  CAR_KEY = 'c:vv-car';
+function setCar(v: CarId): void {
+  sel.value = v;
   S.car = CARS[v];
   audio.car(v);
   dirtyMap = true;
-});
+  dirtyCycle = true;
+}
+function pickCar(v: CarId): void {
+  setCar(v);
+  if (v === CAR_IDS[0]) forget(CAR_KEY);
+  else store(CAR_KEY, v);
+}
+const stepCar = (d: number): void =>
+  pickCar(CAR_IDS[(CAR_IDS.indexOf(S.car.id) + d + CAR_IDS.length) % CAR_IDS.length]);
+sel.addEventListener('change', () => pickCar(sel.value as CarId));
+$('#vv-prev').addEventListener('click', () => stepCar(-1));
+$('#vv-next').addEventListener('click', () => stepCar(1));
+const savedCar = storedOneOf(CAR_KEY, CAR_IDS);
+if (savedCar) setCar(savedCar);
 
 /* ---------- 音 ---------- */
 const snd = $('#vv-snd');
@@ -126,7 +151,9 @@ new Choice<string>($('#p-st'), (v) => {
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (asleep()) audio.sleep();
+  if (!asleep()) return;
+  rec.halt();
+  audio.sleep();
 });
 
 /* ---------- VVVF のしくみ ---------- */
@@ -141,14 +168,6 @@ const cvH = $<HTMLCanvasElement>('#how-cv'),
   }),
   thumbs = how.cards.map((b) => $<HTMLCanvasElement>('canvas', b));
 let thumbsDirty = true;
-/* 走り方で変わる図の下の文は、いちばん長くなる形（数値の桁がいちばん多い形）の高さを取っておく */
-reserveHeight($('#vv-ratio'), [
-  '停止中: 「自動」か「加速」で発車',
-  '空気ブレーキ: スイッチ停止',
-  '1 パルス: 基本波 99.9 Hz の 1 周期に 1 回のオン・オフ',
-  '同期: キャリア 1050 Hz ÷ 基本波 99.9 Hz = ちょうど 45 倍',
-  '非同期: キャリア 1050 Hz ÷ 基本波 99.9 Hz = 999.99 倍',
-]);
 function drawHow(dt: number): void {
   if (!how.seen) return;
   how.advance(dt);
@@ -164,9 +183,7 @@ function drawHow(dt: number): void {
 
 /* ---------- 毎フレーム ---------- */
 const cvC = $<HTMLCanvasElement>('#vv-cy'),
-  cvM = $<HTMLCanvasElement>('#vv-map'),
-  spec = new LiveSpec($<HTMLCanvasElement>('#vv-sp'));
-let dirtyCycle = true;
+  cvM = $<HTMLCanvasElement>('#vv-map');
 const recolor = () => {
   readCols(root);
   dirtyMap = true;
@@ -174,9 +191,15 @@ const recolor = () => {
   thumbsDirty = true;
 };
 onThemeChange(recolor);
+/* 走行の記録とモード図は変わったときだけ描くので、書体が届いたら描き直す */
+void document.fonts.ready.then(() => {
+  dirtyMap = true;
+  dirtyRec = true;
+});
 new ResizeObserver(() => {
   dirtyMap = true;
   dirtyCycle = true;
+  dirtyRec = true;
   thumbsDirty = true;
 }).observe(root);
 
@@ -191,17 +214,19 @@ function loop(dt: number): void {
     dirtyCycle = false;
     lastV = S.v;
     drawCycle(cvC, M, S, S.car, S.drift);
-    txt('#vv-ratio', ratioText(M, S));
     txt('#m-v', S.v.toFixed(1));
     txt('#m-f', `${M.f1.toFixed(1)} Hz`);
     txt('#m-c', !M.on ? '—' : M.one ? 'なし' : `${M.fc >= 100 ? M.fc.toFixed(0) : M.fc.toFixed(1)} Hz`);
+    txt('#m-q', timesText(M));
     txt('#m-m', modeName(M, S));
+    txt('#m-n', modeNote(M, S));
   }
   if (dirtyMap) {
     dirtyMap = false;
     drawMap(cvM, S, M.on, S.car);
   }
-  spec.draw(audio.analyser, moving, dt);
+  rec.draw(audio.analyser, S, S.car, dirtyRec);
+  dirtyRec = false;
 }
 readCols(root);
 syncUi();

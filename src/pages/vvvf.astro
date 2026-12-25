@@ -2,13 +2,14 @@
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import LedToggle from '@components/LedToggle.astro';
+import More from '@components/More.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import '../styles/how.css';
 import '../styles/pcm.css';
 import '../tools/vvvf/style.css';
-import { CARS } from '../tools/vvvf/cars';
+import { CARS, type CarId } from '../tools/vvvf/cars';
 import {
   CAR_IDS,
   ECHO_OPT,
@@ -25,6 +26,11 @@ import { STEPS } from '../tools/vvvf/story';
 import Theory from '../tools/vvvf/Theory.astro';
 
 const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
+/* 選択欄に収まるよう、JR の会社名を省いて括弧を 1 組にする */
+const carLabel = (k: CarId): string => {
+  const { name, sub } = CARS[k];
+  return `${name}（${sub.replace(/^JR.日本・/, '').replace(/（(.+)）/, '・$1')}）`;
+};
 const playIcon =
   '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg>';
 ---
@@ -32,65 +38,73 @@ const playIcon =
   <Fragment slot="desc">電車のモータ音を鳴らし、同期と非同期のしくみを確かめます。</Fragment>
 
   <div class="tgrid" id="vvvf">
-    <div class="pcm-main">
-    <div class="col">
-      <Panel hid="hd-wave" title="波形">
-        <span slot="aux" class="aux tp-st"><span class="led" id="vv-led" aria-hidden="true"></span><span id="vv-st" aria-live="polite">停止</span></span>
-        <div class="scope pcm-scr"><canvas class="pcm-cv vv-cy" id="vv-cy" role="img" aria-label="基本波とキャリアと出力の波形"></canvas></div>
-        <p class="vv-ratio" id="vv-ratio"></p>
-      </Panel>
-
-      <Panel hid="hd-map" title="モード図">
-        <div class="scope pcm-scr"><canvas class="pcm-cv vv-map" id="vv-map" role="img" aria-label="速度とキャリアの周波数の図"></canvas></div>
-        <div class="sbar lg pcm-lg"><span class="stag"><i class="sw c2"></i>非同期（基本波と無関係なキャリア）</span><span class="stag"><i class="sw"></i>同期（基本波の整数倍のキャリア）</span></div>
-      </Panel>
-
-      <Panel hid="hd-sp" title="スペクトログラム">
-        <div class="vv-spec"><canvas class="pcm-cv vv-sp" id="vv-sp" role="img" aria-label="音の高さの変化"></canvas></div>
-      </Panel>
-    </div>
-
-    <div class="col pcm-side">
-      <Panel hid="hd-run" title="運転">
-        <div class="chips vv-cars" id="vv-car" role="group" aria-label="車種">
-          {CAR_IDS.map((k, i) => <button type="button" class="chip" data-v={k} aria-pressed={i === 0 ? 'true' : 'false'} title={CARS[k].sub}>{CARS[k].name}</button>)}
-        </div>
-        <div class="vv-cmd">
-          <LedToggle id="vv-auto" label="自動" title="発車から停止までの自動運転" />
-          <button type="button" id="vv-stop" title="速度 0 km/h と消音">緊急停止</button>
-        </div>
-        <div class="vv-drive">
-          <div class="vv-lev" id="vv-lev" role="group" aria-label="手動の運転">
-            {LEVERS.map(([l, n, c]) => <button type="button" data-l={l} class={c} aria-pressed="false">{n}</button>)}
+    <div class="vv-grid">
+      <div class="col vv-figs">
+        <Panel hid="hd-sp" title="走行の記録" class="vv-prec">
+          <div class="vv-spec">
+            <canvas class="pcm-cv vv-rec" id="vv-sp" role="img" aria-label="走行中の音の高さ・速度・モードの変化"></canvas>
+            <div class="sbar lg pcm-lg"><span class="stag"><i class="sw vv-sv"></i>速度</span><span class="stag"><i class="sw c2"></i>キャリア（非同期）</span><span class="stag"><i class="sw"></i>キャリア（同期）</span><span class="stag"><i class="sw vv-sp"></i>自動運転の予定</span></div>
           </div>
-          <dl class="vv-mt">
-            <div class="vv-main"><dt>速度</dt><dd><span id="m-v">0.0</span> <small>km/h</small></dd></div>
-            <div><dt>基本波</dt><dd id="m-f">0.0 Hz</dd></div>
-            <div><dt>キャリア</dt><dd id="m-c">—</dd></div>
-            <div class="vv-wide"><dt>モード</dt><dd id="m-m">停止</dd></div>
-          </dl>
-        </div>
-        <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
-      </Panel>
+        </Panel>
 
-      <Panel hid="hd-snd" title="音">
-        <div class="ptab">
-          <ParamRow d={P.forceMix} />
-          <ParamRow d={P.vol} />
-        </div>
-        <h3 class="vv-gh">臨場感</h3>
-        <div class="ptab" id="vv-snd" data-road="1" data-rail="25">
-          <ChoiceRow k="road" name="走行音" sub="歯車と転がりの音" choices={ROAD} value="1" />
-          <ParamRow d={P.roadDb} />
-          <ChoiceRow k="equip" name="車内の機器" sub="電源装置のうなりと空調の送風。止まっても鳴り続ける" choices={EQUIP_OPT} value="1" />
-          <ChoiceRow k="motorEcho" name="VVVF の反響" sub="スイッチの音だけに付く短い反響" choices={MOTOR_OPT} value="strong" />
-          <ChoiceRow k="echo" name="反響" sub="車両のまわりの壁や地面の反射" choices={ECHO_OPT} value="ground" />
-          <ChoiceRow k="rail" name="レールの音" sub="継ぎ目の間隔。速度と車軸の間隔で鳴る時刻が決まる" choices={RAIL_OPT} value="25" />
-          <ChoiceRow k="seat" name="席" sub="レールの音を聞く場所" choices={SEAT_OPT} value="end" />
-          <ChoiceRow k="st" name="ステレオ" sub="インバータを左右へ振り、継ぎ目の音は前から後ろへ移る" choices={ST_OPT} value="1" />
-        </div>
-      </Panel>
-    </div>
+        <Panel hid="hd-wave" title="波形" class="vv-pcy">
+          <div class="scope pcm-scr"><canvas class="pcm-cv vv-cy" id="vv-cy" role="img" aria-label="基本波とキャリアと出力の波形"></canvas></div>
+        </Panel>
+
+        <Panel hid="hd-map" title="モード図" class="vv-pmap">
+          <div class="scope pcm-scr"><canvas class="pcm-cv vv-map" id="vv-map" role="img" aria-label="速度とキャリアの周波数の図"></canvas></div>
+          <div class="sbar lg pcm-lg"><span class="stag"><i class="sw c2"></i>非同期（端数のある倍率）</span><span class="stag"><i class="sw"></i>同期（整数の倍率）</span></div>
+        </Panel>
+      </div>
+
+      <div class="col pcm-side">
+        <Panel hid="hd-run" title="運転" class="vv-prun">
+          <span slot="aux" class="aux tp-st"><span class="led" id="vv-led" aria-hidden="true"></span><span id="vv-st" aria-live="polite">停止</span></span>
+          <div class="selnav">
+            <button type="button" id="vv-prev" title="前の車種" aria-label="前の車種"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9.25 2.5L4.75 7l4.5 4.5"/></svg></button>
+            <div class="selbox bold"><select id="vv-sel" aria-label="車種" autocomplete="off">{CAR_IDS.map((k) => <option value={k}>{carLabel(k)}</option>)}</select></div>
+            <button type="button" id="vv-next" title="次の車種" aria-label="次の車種"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4.75 2.5L9.25 7l-4.5 4.5"/></svg></button>
+          </div>
+          <div class="vv-cmd">
+            <LedToggle id="vv-auto" label="自動" title="発車から停止までの自動運転" />
+            <button type="button" id="vv-stop" title="速度 0 km/h と消音">緊急停止</button>
+          </div>
+          <div class="vv-drive">
+            <div class="vv-lev" id="vv-lev" role="group" aria-label="手動の運転">
+              {LEVERS.map(([l, n, c]) => <button type="button" data-l={l} class={c} aria-pressed="false">{n}</button>)}
+            </div>
+            <dl class="metrics">
+              <div class="m m-main"><dt>速度</dt><dd><span id="m-v">0.0</span><span class="u">km/h</span></dd></div>
+              <div class="m"><dt>基本波</dt><dd id="m-f">0.0 Hz</dd></div>
+              <div class="m"><dt>キャリア</dt><dd id="m-c">—</dd></div>
+              <div class="m"><dt>キャリア ÷ 基本波</dt><dd id="m-q">—</dd></div>
+              <div class="m"><dt>モード</dt><dd><span id="m-m">停止</span><span class="m-sub sans" id="m-n"></span></dd></div>
+            </dl>
+          </div>
+          <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
+        </Panel>
+
+        <Panel hid="hd-snd" title="音" class="vv-psnd">
+          <div id="vv-snd" data-road="1" data-rail="25">
+            <div class="ptab">
+              <ParamRow d={P.vol} />
+              <ParamRow d={P.forceMix} />
+            </div>
+            <More id="vv-more" title="臨場感（反響・レールの音など）">
+              <div class="ptab">
+                <ChoiceRow k="road" name="走行音" sub="歯車と転がりの音" choices={ROAD} value="1" />
+                <ParamRow d={P.roadDb} />
+                <ChoiceRow k="equip" name="車内の機器" sub="電源装置のうなりと空調の送風。止まっても鳴り続ける" choices={EQUIP_OPT} value="1" />
+                <ChoiceRow k="motorEcho" name="VVVF の反響" sub="スイッチの音だけに付く短い反響" choices={MOTOR_OPT} value="strong" />
+                <ChoiceRow k="echo" name="反響" sub="車両のまわりの壁や地面の反射" choices={ECHO_OPT} value="ground" />
+                <ChoiceRow k="rail" name="レールの音" sub="継ぎ目の間隔。速度と車軸の間隔で鳴る時刻が決まる" choices={RAIL_OPT} value="25" />
+                <ChoiceRow k="seat" name="席" sub="レールの音を聞く場所" choices={SEAT_OPT} value="end" />
+                <ChoiceRow k="st" name="ステレオ" sub="インバータを左右へ振り、継ぎ目の音は前から後ろへ移る" choices={ST_OPT} value="1" />
+              </div>
+            </More>
+          </div>
+        </Panel>
+      </div>
     </div>
 
     <Panel hid="hd-how" title="しくみ" class="a-how">
