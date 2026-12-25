@@ -96,11 +96,12 @@ export class Bench {
     const w = row(3);
     return [(row(0) / w / 2 + 0.5) * this.w, (0.5 - row(1) / w / 2) * this.h];
   };
-  private readonly knobAt = (i: number): XY => {
+  /** つまみの場所。far なら板の反対側 */
+  private readonly knobAt = (i: number, far = false): XY => {
     const { c, d } = placeOf(this.s, i);
     /* めがねは 2 枚を一緒に回すので、まっすぐのときに真上へ置く */
     const a = this.s.id === 'glass' ? (90 + this.s.ang) * D2R : axisOf(this.s, i);
-    const r = R + 0.19;
+    const r = (R + 0.19) * (far ? -1 : 1);
     return this.px(add(add(c, SIDE, Math.cos(a) * r), upOf(d), Math.sin(a) * r));
   };
 

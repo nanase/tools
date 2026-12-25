@@ -127,11 +127,14 @@ function showAmount(): void {
 
 /* ---------- 描画 ---------- */
 const pace = new Pace();
+/** 図が画面の中にあるか。外では、値が変わったときの 1 コマだけを描く */
+let seen = true;
 const loop = frameLoop(
   (dt) => {
     const still = RM.matches;
     const step = still ? 0 : dt;
-    pace.note(dt);
+    /* 動きを減らす設定では操作のたびに 1 コマだけ描くので、間隔は速さを表さない */
+    if (!still) pace.note(dt);
     t += step;
     if (auto) play(step);
     if (s.lift !== volt) {
@@ -142,7 +145,7 @@ const loop = frameLoop(
     if (isScene(s.id)) view?.draw(t, step, Math.min(1.75, dpr));
     bench?.draw(t, dpr);
     show();
-    return !still;
+    return !still && seen;
   },
   { maxDt: 0.1, noNegative: true },
 );
@@ -213,6 +216,8 @@ const see = new Toggle($('#pol-see'), {
 });
 storeToggle($('#pol-see'));
 for (const el of [slider, more]) el.addEventListener('pointerdown', touched);
+/* 選んである値を押したときも、見本を止める */
+$('#pol-volt').addEventListener('click', touched);
 slider.addEventListener('input', () => {
   s.ang = Number(slider.value);
   touched();
@@ -233,7 +238,7 @@ more.addEventListener('input', () => {
 function turnTo(deg: number, near: number): void {
   const [lo, hi] = CASES[s.id].range;
   /* めがねの傾きは、つまみが真上にあるときが 0° */
-  const a = s.id === 'glass' ? clamp(deg - 90, lo, hi) : ((deg % 180) + 180) % 180;
+  const a = s.id === 'glass' ? clamp(((deg + 450) % 360) - 180, lo, hi) : ((deg % 180) + 180) % 180;
   const round = Math.round(a / 45) * 45;
   s.ang = Math.abs(a - round) < near ? round : a;
 }
@@ -267,7 +272,7 @@ function drag({ el, hit }: Fig, start: (x: number, y: number) => Grab['to'] | nu
     });
   hit.addEventListener('keydown', (e) => {
     const d = { ArrowLeft: 5, ArrowRight: -5 }[e.key];
-    if (!d) return;
+    if (!d || e.altKey || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     const { range: r } = CASES[s.id];
     s.ang = s.id === 'glass' ? clamp(s.ang + d, ...r) : (s.ang + d + 180) % 180;
@@ -304,8 +309,11 @@ viewFig.hit.addEventListener('pointermove', (e) => {
 /* ---------- 開始 ---------- */
 new ResizeObserver(measure).observe(root);
 new IntersectionObserver((es) => {
-  if (es.at(-1)?.isIntersecting) loop.resume();
-  else loop.cancel();
+  seen = es.at(-1)?.isIntersecting ?? false;
+  if (seen) {
+    pace.rest();
+    loop.resume();
+  }
 }).observe(root);
 RM.addEventListener('change', () => loop.start());
 

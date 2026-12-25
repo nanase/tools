@@ -19,7 +19,7 @@ export interface Scene {
   /** 時刻 [s] */
   t: number;
   /** i 番目の板のつまみの場所 */
-  knobAt: (i: number) => XY;
+  knobAt: (i: number, far?: boolean) => XY;
 }
 const YELLOW = '#ffd65c';
 const css = (c: P3): string => `rgb(${c.map((v) => Math.round(255 * v)).join(' ')})`;
@@ -171,5 +171,7 @@ export function drawMarks(g: G, sc: Scene): void {
     readings(g, sc);
     names(g, sc, f);
   }
+  /* 透過軸は 180° で元に戻るので、反対側にも目印を置く */
+  if (s.id !== 'glass') knob(g, ...sc.knobAt(turn[0], true), 5, false);
   knob(g, ...sc.knobAt(turn[0]), 10);
 }
