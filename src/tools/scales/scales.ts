@@ -75,7 +75,7 @@ export const SCALES: readonly Scale[] = [
     dots: KOTO,
     about:
       '箏や三味線の曲に多い並びです。いちばん下の音のすぐ上は間隔が狭く、その先は大きく開きます。1885 年の論文にある 3 つの箏の調弦は互いに少しずつ違います。',
-    src: 'Ellis 1885（箏の平調子）・小泉文夫 1958',
+    src: 'Ellis 1885（箏の平調子）・小泉文夫の説（植村幸生 2017 の解説による）',
   },
   {
     id: 'minyo',
@@ -88,7 +88,7 @@ export const SCALES: readonly Scale[] = [
     core: [0, 2, 3],
     about:
       '民謡やわらべ歌に多い並びです。ドとファのように離れた 2 つの音がよりどころで、その間に 1 つだけ音が入ります。',
-    src: '小泉文夫 1958 の並びを 5 度の積み重ねで計算',
+    src: '小泉文夫の説（植村幸生 2017 の解説による）の並びを 5 度の積み重ねで計算',
   },
   {
     id: 'ritsu',
@@ -100,7 +100,7 @@ export const SCALES: readonly Scale[] = [
     oct: 1200,
     core: [0, 2, 3],
     about: '雅楽や声明に多い並びです。よりどころの音は民謡音階と同じで、間に入る音だけが低くなります。',
-    src: '小泉文夫 1958 の並びを 5 度の積み重ねで計算',
+    src: '小泉文夫の説（植村幸生 2017 の解説による）の並びを 5 度の積み重ねで計算',
   },
   {
     id: 'ryukyu',
@@ -113,7 +113,7 @@ export const SCALES: readonly Scale[] = [
     core: [0, 2, 3],
     about:
       '沖縄の音楽に多い並びです。間に入る音が高く、すぐ上のよりどころの音に近づきます。どの音をよりどころとみるかには別の説もあり、3 番目の音は歌で高めになることがあります。',
-    src: '小泉文夫 1958 の並びを 5 度の積み重ねで計算・金城厚 1990',
+    src: '小泉文夫の説（植村幸生 2017 の解説による）の並びを 5 度の積み重ねで計算（別の説は金城厚 1990）',
   },
   {
     id: 'gong',
@@ -139,7 +139,7 @@ export const SCALES: readonly Scale[] = [
     dots: SPREAD.slendro,
     about:
       'ガムランの 5 音の調律です。5 つの間隔がどれも近い広さで、いちばん上の音は 1 オクターブより少し高くなります。値は 28 組の楽器の平均で、組ごとに少しずつ違います。',
-    src: 'Surjodiningrat ほか 1972（28 組の平均）',
+    src: 'Surjodiningrat ほか 1972（28 組の平均・データベース DaMuSc に収録）',
   },
   {
     id: 'pelog',
@@ -153,7 +153,7 @@ export const SCALES: readonly Scale[] = [
     dots: SPREAD.pelog,
     about:
       'ガムランの 7 音の調律です。狭い間隔と広い間隔が混ざります。曲ではおもに 5 つの音を選んで使うため、旋律もそのうちの 5 音で鳴らします。',
-    src: 'Surjodiningrat ほか 1972（23 組の平均）',
+    src: 'Surjodiningrat ほか 1972（23 組の平均・データベース DaMuSc に収録）',
   },
   {
     id: 'thai',
@@ -167,7 +167,7 @@ export const SCALES: readonly Scale[] = [
     dots: SPREAD.thai,
     about:
       'ゴングを並べた楽器コーン・ウォン・ヤイ 1 台の値です。1 オクターブを 7 等分した調律といわれてきましたが、測った間隔はそろっていません。',
-    src: 'Garzoli の実測（データベース DaMuSc に収録）・Morton 1976',
+    src: 'Garzoli の実測（データベース DaMuSc に収録）',
   },
   {
     id: 'bhupali',
@@ -220,7 +220,7 @@ export const SCALES: readonly Scale[] = [
     down: { 6: 997 },
     core: [0, 4],
     about: '3 番目の音が鍵盤のミ♭とミの間にあります。下りでは 7 番目の音が低くなります。',
-    src: 'Mokhtar & Mosharrafa 1937（カーヌーンの実測）',
+    src: 'Mokhtar & Mosharrafa 1937（カーヌーンの実測・データベース DaMuSc に収録）',
   },
   {
     id: 'rastt',
@@ -245,7 +245,7 @@ export const SCALES: readonly Scale[] = [
     oct: 1200,
     core: [0, 3],
     about: '2 番目の音が鍵盤のレ♭とレの間にあります。4 番目の音もよりどころになります。',
-    src: 'Mokhtar & Mosharrafa 1937 の実測から計算',
+    src: 'Mokhtar & Mosharrafa 1937 の実測（データベース DaMuSc に収録）から計算',
   },
   {
     id: 'hijaz',
@@ -257,7 +257,7 @@ export const SCALES: readonly Scale[] = [
     oct: 1200,
     core: [0, 3],
     about: '2 番目と 3 番目の音の間が大きく開きます。演奏では、この間を少し狭めることが多いといわれます。',
-    src: 'Mokhtar & Mosharrafa 1937 の実測から計算',
+    src: 'Mokhtar & Mosharrafa 1937 の実測（データベース DaMuSc に収録）から計算',
   },
   {
     id: 'tizita',
@@ -269,7 +269,7 @@ export const SCALES: readonly Scale[] = [
     oct: 1190,
     core: [0],
     about: 'アムハラの歌に使われる 5 音のケニェット（音階の型）です。値は録音から求めたおよその間隔です。',
-    src: 'Kimberlin 1976',
+    src: 'Kimberlin のレコードの解説書（Kimberlin 1976 の値）',
   },
   {
     id: 'ambassel',
@@ -281,7 +281,7 @@ export const SCALES: readonly Scale[] = [
     oct: 1195,
     core: [0],
     about: 'ティジータと同じケニェットの 1 つです。いちばん下の音のすぐ上は間隔が狭く、日本の都節音階に似ています。',
-    src: 'Kimberlin 1976',
+    src: 'Kimberlin のレコードの解説書（Kimberlin 1976 の値）',
   },
   {
     id: 'asena',
@@ -294,7 +294,7 @@ export const SCALES: readonly Scale[] = [
     dots: SPREAD.asena,
     about:
       'アセナの人びとの木琴ヴァリンバの調律です。7 つの間隔がどれも近い広さになります。値は 11 台の平均で、いちばん低い鍵から 8 本分を並べました。',
-    src: 'Van Zanten 1980',
+    src: 'Van Zanten 1980（データベース DaMuSc に収録）',
   },
   {
     id: 'dorian',
@@ -332,7 +332,7 @@ export const SCALES: readonly Scale[] = [
     core: [0, 4],
     about:
       '2 番目・4 番目・6 番目の音は古いブルースの録音 15 曲の平均です。歌い手が音の高さを動かしながら歌うため、高さは 1 つに決まりません。',
-    src: 'Cutting 2018（3 番目と 5 番目の音は計算値）',
+    src: 'Cutting 2018 の要旨（3 番目と 5 番目の音は計算値）',
   },
 ];
 export const AREAS = [...new Set(SCALES.map((s) => s.area))];

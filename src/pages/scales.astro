@@ -41,7 +41,7 @@ import { TUNES } from '../tools/scales/tunes';
         <p>{s.about}</p>
         <p class="wsc-src">値の出典: {s.src}。{s.area === SCALES[0].area ? '' : NOTE[s.basis]}</p>
       </div>)}</div>
-      <p class="wsc-foot">旋律はリズムとおおまかな上がり下がりを保ち、各音階の音に置き換えています。よりどころの音は旋律の中で強調されたり落ち着いたりする音です。</p>
+      <p class="wsc-foot">旋律はリズムとおおまかな上がり下がりを保ち、各音階の音に置き換えています。よりどころの音は、旋律の中で強調される音や、旋律が落ち着く音です。</p>
     </Panel>
     <Panel hid="hd-set" title="音" class="wsc-set"><div class="ptab"><ChoiceRow k="tb" name="音色" sub="どの音階も同じ音色で鳴らします" choices={TIMBRES} value="string" /><ChoiceRow k="lo" name="最低音" sub="音階のいちばん下の音を鳴らし続けると、旋律の音との間隔が聴き取りやすくなります" choices={LOW} value="off" /><ParamRow d={TEMPO} /><ParamRow d={VOL} /></div><p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p></Panel>
     <Panel hid="hd-how" title="しくみ"><HowSteps steps={HOW} /></Panel>
