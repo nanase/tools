@@ -41,6 +41,8 @@ export class Guide {
   hi = 79;
   private acc = 0;
   private last = 0;
+  /** 今の音へは、同じ高さのまま音を切らずに上下に動かして移った */
+  slid = false;
   /** 前の音の後に、音が切れた */
   private cut = true;
 
@@ -125,6 +127,7 @@ export class Guide {
       const s = this.age / p.b;
       if (s > 0.12 && s < 3) this.spb += (s - this.spb) * 0.3;
     }
+    this.slid = t.same && !this.cut;
     this.cur = this.i++;
     this.age = 0;
     this.acc = 0;

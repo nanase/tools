@@ -1,9 +1,10 @@
 /**
  * しくみの工程。絵は viewBox 0 0 160 86 の SVG で、線と塗りの class は style.css にある:
- * thm-h-rod アンテナ、thm-h-hand 手、thm-h-e 電気の力線、thm-h-fix 固定の発振、thm-h-var 手で変わる発振、
- * thm-h-snd 音、thm-h-ax 軸、thm-h-tx 文字。
- * 押すと動く部品には thm-k-* を付ける（動きは style.css の keyframes）
+ * tmn-h-rod アンテナ、tmn-h-hand 手、tmn-h-e 電気の力線、tmn-h-fix 固定の発振、tmn-h-var 手で変わる発振、
+ * tmn-h-snd 音、tmn-h-ax 軸、tmn-h-tx 文字。
+ * 押すと動く部品には tmn-k-* を付ける（動きは style.css の keyframes）
  */
+import { hand as HAND_D } from '@lib/cards/arts/te';
 import type { HowStep } from '@lib/ui/how';
 import { loud, Tuning } from './field';
 import { VOICES } from './tone';
@@ -12,37 +13,36 @@ const TAU = 2 * Math.PI;
 const f = (v: number): string => String(Math.round(v * 100) / 100);
 const path = (c: string, d: string, ex = ''): string => `<path class="${c}" d="${d}"${ex}/>`;
 const text = (x: number, y: number, s: string, anchor = 'middle'): string =>
-  `<text class="thm-h-tx" x="${f(x)}" y="${f(y)}" text-anchor="${anchor}">${s}</text>`;
+  `<text class="tmn-h-tx" x="${f(x)}" y="${f(y)}" text-anchor="${anchor}">${s}</text>`;
 const svg = (label: string, s: string): string =>
   `<svg viewBox="0 0 160 86" role="img" aria-label="${label}">${s}</svg>`;
 /** x0 から幅 w の曲線。y は 0〜1 の位置から高さを返す */
 const curve = (x0: number, w: number, y: (u: number) => number, n = 120): string =>
   `M${Array.from({ length: n + 1 }, (_, i) => `${f(x0 + (w * i) / n)} ${f(y(i / n))}`).join('L')}`;
 /** 左から順に描く線（pathLength を 1 にそろえ、破線をずらして見せる） */
-const draw = (c: string, d: string): string => path(`${c} thm-k-draw`, d, ' pathLength="1"');
+const draw = (c: string, d: string): string => path(`${c} tmn-k-draw`, d, ' pathLength="1"');
 
-/** 横から見た右手。指先は (0, 0) で、右を向く */
-const HAND =
-  'M0 0C-1-2.6-3.6-3-7-3.4L-17-6C-22-7.6-27-8-32-7L-54-5V10L-34 9C-28 9.4-24 9-19 7.4L-9 4.6C-6.6 3.8-6 1.8-8 1.2L-3.4 1.8C-1.4 2 .4 1.4 0 0Z';
+/** 上から見た右手と袖。中ほどの指先が (x, y) に来る */
+const HAND = HAND_D.replace(/\s+/g, ' ');
 const hand = (x: number, y: number, k = 1): string =>
-  `<g transform="translate(${f(x)} ${f(y)}) scale(${k})">${path('thm-h-hand', HAND)}</g>`;
+  `<g transform="translate(${f(x - 65 * k)} ${f(y - 20 * k)}) scale(${k})">${path('tmn-h-hand', HAND)}${path('tmn-h-coat', 'M13 34L24 26L32 37L21 45Z')}</g>`;
 
 /* 1: 手が近いほど、力線が増える */
 const field = svg(
   '手をアンテナに近づけると、間の電気の力線が増える様子',
-  path('thm-h-rod', 'M124 8V74') +
+  path('tmn-h-rod', 'M112 6V70') +
     [-3, -2, -1, 0, 1, 2, 3]
       .map((i) =>
         path(
-          `thm-h-e${i % 2 ? ' thm-k-in' : ''}`,
-          `M82 ${40 + i * 1.6}C96 ${40 + i * 5} 108 ${f(40 + i * 8.5)} 122 ${f(40 + i * 8.5)}`,
+          `tmn-h-e${i % 2 ? ' tmn-k-in' : ''}`,
+          `M80 ${f(38 + i * 3)}C90 ${f(38 + i * 5)} 98 ${f(38 + i * 8)} 110 ${f(38 + i * 8)}`,
         ),
       )
       .join('') +
-    `<g class="thm-k-near">${hand(82, 40)}</g>` +
-    text(56, 68, '手') +
-    text(130, 44, 'アンテナ', 'start') +
-    text(80, 82, '近いほど静電容量が大きい'),
+    `<g class="tmn-k-near">${hand(79, 38)}</g>` +
+    text(20, 38, '手') +
+    text(119, 41, 'アンテナ', 'start') +
+    text(80, 83, '近いほど静電容量が大きい'),
 );
 
 /* 2: 静電容量が増えると、振動が遅くなる */
@@ -50,9 +50,9 @@ const wave = (y: number, n: number): string => curve(44, 108, (u) => y - 11 * Ma
 const slow = svg(
   '手が遠いときの速い振動と、手が近いときの遅い振動',
   text(38, 26, '遠い手', 'end') +
-    draw('thm-h-fix', wave(22, 9)) +
+    draw('tmn-h-fix', wave(22, 9)) +
     text(38, 62, '近い手', 'end') +
-    draw('thm-h-var', wave(58, 7)) +
+    draw('tmn-h-var', wave(58, 7)) +
     text(98, 82, '違いは広げて表示'),
 );
 
@@ -62,19 +62,19 @@ const A = 9,
 const beat = svg(
   '周波数の少し違う 2 つの振動を重ねると、強弱が現れる様子',
   path(
-    'thm-h-fix',
+    'tmn-h-fix',
     curve(30, 122, (u) => 11 - 6 * Math.sin(TAU * 20 * u), 240),
   ) +
     path(
-      'thm-h-var',
+      'tmn-h-var',
       curve(30, 122, (u) => 29 - 6 * Math.sin(TAU * 17 * u), 240),
     ) +
     draw(
-      'thm-h-sum',
+      'tmn-h-sum',
       curve(30, 122, (u) => 59 - (A / 1.1) * sum(u), 300),
     ) +
     draw(
-      'thm-h-snd',
+      'tmn-h-snd',
       curve(30, 122, (u) => 56 - A * 1.82 * Math.abs(Math.cos(Math.PI * 3 * u))),
     ) +
     text(24, 14.5, '固定', 'end') +
@@ -97,32 +97,32 @@ const RISE = `${Array.from({ length: 13 }, (_, i) => {
 }).join(',')},1`;
 const spacing = svg(
   '手の距離と音の高さの関係。同じ 1 オクターブでも、手が近いほど動かす距離が短い',
-  path('thm-h-ax', `M30 4V72H156`) +
+  path('tmn-h-ax', `M30 4V72H156`) +
     DO.slice(1)
-      .map((hz) => path('thm-h-grid', `M30 ${f(gy(hz))}H${f(gx(tune.dist(hz)))}V72`))
+      .map((hz) => path('tmn-h-grid', `M30 ${f(gy(hz))}H${f(gx(tune.dist(hz)))}V72`))
       .join('') +
     path(
-      'thm-h-snd',
+      'tmn-h-snd',
       curve(gx(close), gx(far) - gx(close), (u) => gy(tune.beat(close + (far - close) * u))),
     ) +
-    DO.map((hz) => `<circle class="thm-h-dot" cx="${f(gx(tune.dist(hz)))}" cy="${f(gy(hz))}" r="2.6"/>`).join('') +
-    `<g class="thm-k-run" style="--thm-x:${f(gx(far) - gx(close))}px"><g class="thm-k-rise" style="--thm-y:${f(gy(DO[0]) - gy(DO[3]))}px;--how-e:linear(${RISE})"><circle class="thm-h-run" cx="${f(gx(close))}" cy="${f(gy(DO[3]))}" r="4.4"/></g></g>` +
+    DO.map((hz) => `<circle class="tmn-h-dot" cx="${f(gx(tune.dist(hz)))}" cy="${f(gy(hz))}" r="2.6"/>`).join('') +
+    `<g class="tmn-k-run" style="--tmn-x:${f(gx(far) - gx(close))}px"><g class="tmn-k-rise" style="--tmn-y:${f(gy(DO[0]) - gy(DO[3]))}px;--how-e:linear(${RISE})"><circle class="tmn-h-run" cx="${f(gx(close))}" cy="${f(gy(DO[3]))}" r="4.4"/></g></g>` +
     text(26, 13, '高い', 'end') +
     text(26, 71, '低い', 'end') +
     text(34, 82, '近い', 'start') +
     text(154, 82, '遠い', 'end'),
 );
 /* 5: 左手の高さと音の大きさ */
-const amp = (h: number): number => 13 * loud(h),
+const amp = (h: number): number => 10 * loud(h),
   tone = (x: number, w: number, y: number, a: number): string => curve(x, w, (u) => y - a * Math.sin(TAU * 4 * u), 100);
 const volume = svg(
   '左手を輪に近づけると音が小さくなり、上げると大きくなる様子',
-  path('thm-h-ax', 'M80 6V74') +
-    [0, 80].map((x) => path('thm-h-rod', `M${x + 72} 72H${x + 16}`)).join('') +
-    hand(60, 60, 0.62) +
-    `<g class="thm-k-up">${hand(140, 42, 0.62)}</g>` +
-    path('thm-h-snd', tone(16, 52, 20, amp(9))) +
-    `<g class="thm-k-big">${path('thm-h-snd', tone(96, 52, 20, amp(24)))}</g>` +
+  path('tmn-h-ax', 'M80 6V74') +
+    [0, 80].map((x) => path('tmn-h-rod', `M${x + 72} 72H${x + 16}`)).join('') +
+    hand(54, 60, 0.55) +
+    `<g class="tmn-k-up">${hand(134, 43, 0.55)}</g>` +
+    path('tmn-h-snd', tone(16, 52, 14, amp(9.4))) +
+    `<g class="tmn-k-big">${path('tmn-h-snd', tone(96, 52, 14, amp(24)))}</g>` +
     text(40, 84, '輪に近い') +
     text(120, 84, '輪から遠い'),
 );
@@ -138,9 +138,9 @@ const shape = (id: string, y: number): string => {
 const color = svg(
   '澄んだ音のなめらかな波と、太い音の四角に近い波',
   text(50, 25, '澄んだ音', 'end') +
-    draw('thm-h-snd', shape('clear', 21)) +
+    draw('tmn-h-snd', shape('clear', 21)) +
     text(50, 67, '太い音', 'end') +
-    draw('thm-h-snd', shape('warm', 63)),
+    draw('tmn-h-snd', shape('warm', 63)),
 );
 
 export const STEPS: readonly HowStep[] = [

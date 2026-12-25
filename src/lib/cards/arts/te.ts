@@ -5,8 +5,8 @@ const skin = (d: string): string => P('hd', d) + P('ka', d, ' fill-opacity=".45"
 
 export const loop = 3.2;
 
-/** 右手の甲。親指、人差し指、中指、薬指、小指の順に描く */
-const hand = `M24 28
+/** 右手の甲。親指、人差し指、中指、薬指、小指の順に描く。ページのしくみの図でも使う */
+export const hand = `M24 28
   C28.5 23.8 28 19.2 31 15
   L36.3 6.8 C39 3.2 43 5.7 41 9.7
   L38.6 14.8 Q37.7 16.6 40 15.5

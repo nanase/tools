@@ -4,7 +4,7 @@ import type { ChoiceList } from '@lib/ui/choice';
 import { linDef, type ParamDef } from '@lib/ui/param-def';
 import { VOICES } from './tone';
 
-export const VOL = { ...outVol(-12), sub: 'スピーカへ出す大きさ' };
+export const VOL = { ...outVol(-18), sub: 'スピーカへ出す大きさ' };
 export const VIB: ParamDef & { k: 'vib' } = {
   ...linDef({
     k: 'vib',

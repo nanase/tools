@@ -138,6 +138,7 @@ const HASH: Record<string, string> = {
   dn: 'ff802b28c7a87f4e',
   ac: '7ee2b6711c23cb87',
   rd: 'ce2cdc210d0b82a7',
+  te: '6d48657445b2df0f',
   fl: 'b9d46bd9bfc1f28f',
   cd: '08bbbc455b9154f1',
   mbx: '47477628ddc3037c',

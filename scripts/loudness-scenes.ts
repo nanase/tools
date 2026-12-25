@@ -36,7 +36,7 @@ put(['sort', 'list-queue-stack', 'binary-heap', 'b-tree', 'red-black-tree', 'dic
   play: '#tp-pp',
   dur: 20,
 });
-put(['theremin'], { click: ['#thm-demo'], dur: 25 });
+put(['theremin'], { click: ['#tmn-demo'], dur: 25 });
 put(['thunder'], { click: ['#th-pp'], dur: 25 });
 put(['noise', 'doppler', 'reverb', 'temperament', 'bifurcation', 'biquad', 'fir', 'iir', 'pole-zero', 'jjy'], {
   click: ['#playBtn'],

@@ -91,10 +91,12 @@ export class Tone {
   private ac: AudioContext | null = null;
   private buf: Float32Array<ArrayBuffer> = new Float32Array(0);
   private loud = false;
-  private readonly idle = new IdleSuspend({ ac: () => this.ac, busy: () => this.loud || !!this.bank });
+  private readonly idle = new IdleSuspend({ ac: () => this.ac, busy: () => this.loud || !!this.bank || this.held() });
+  /** 弾いている間か（いちばん下で音が消えていても、休ませない） */
+  held = (): boolean => false;
   /** 端末の都合で音が止まったとき */
   onLost: (() => void) | null = null;
-  private db = -12;
+  private db = -18;
   private swap = 0;
   vol(db: number): void {
     this.db = db;
@@ -147,6 +149,7 @@ export class Tone {
       });
       return ac;
     } catch {
+      void this.ac?.close().catch(() => undefined);
       this.ac = null;
       return null;
     }

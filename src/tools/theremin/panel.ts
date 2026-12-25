@@ -253,7 +253,7 @@ export class Panel {
   private cursor(g: CanvasRenderingContext2D, now: number): void {
     const { p } = this,
       s = p.shown;
-    if (p.touched && !p.on && !(p.auto && s.on)) return;
+    if (p.touched && !p.on && !(p.auto ? s.on : p.aim)) return;
     const x = this.x(p.m),
       y = this.y(s.v),
       ghost = !p.touched;

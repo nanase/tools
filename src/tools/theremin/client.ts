@@ -23,18 +23,18 @@ import { SONGS } from './songs';
 
 initToolPage();
 const p = new Perf(),
-  pad = $('#thm-pad'),
-  panel = new Panel($<HTMLCanvasElement>('#thm-panel'), p),
-  view = $('#thm-stage'),
-  chain = $<HTMLCanvasElement>('#thm-chain'),
-  strip = $<HTMLCanvasElement>('#thm-strip'),
-  osc = $<SVGPathElement>('#thm-osc-t'),
-  pick = $<HTMLSelectElement>('#thm-song'),
-  demo = $<HTMLButtonElement>('#thm-demo'),
-  again = $<HTMLButtonElement>('#thm-again'),
-  home = $<HTMLButtonElement>('#thm-home'),
-  back = $<HTMLButtonElement>('#thm-back'),
-  fwd = $<HTMLButtonElement>('#thm-fwd');
+  pad = $('#tmn-pad'),
+  panel = new Panel($<HTMLCanvasElement>('#tmn-panel'), p),
+  view = $('#tmn-stage'),
+  chain = $<HTMLCanvasElement>('#tmn-chain'),
+  strip = $<HTMLCanvasElement>('#tmn-strip'),
+  osc = $<SVGPathElement>('#tmn-osc-t'),
+  pick = $<HTMLSelectElement>('#tmn-song'),
+  demo = $<HTMLButtonElement>('#tmn-demo'),
+  again = $<HTMLButtonElement>('#tmn-again'),
+  home = $<HTMLButtonElement>('#tmn-home'),
+  back = $<HTMLButtonElement>('#tmn-back'),
+  fwd = $<HTMLButtonElement>('#tmn-fwd');
 const cam = (narrow: boolean): Cam =>
   narrow
     ? { yaw: 2.5, pitch: 0.2, to: [-195, 172, 90], span: 540, wide: 850 }
@@ -42,10 +42,10 @@ const cam = (narrow: boolean): Cam =>
 const sc = new Scene(
   {
     view,
-    gl: $<HTMLCanvasElement>('#thm-gl'),
-    over: $<HTMLCanvasElement>('#thm-over'),
-    msg: $('#thm-msg'),
-    busy: $('#thm-busy'),
+    gl: $<HTMLCanvasElement>('#tmn-gl'),
+    over: $<HTMLCanvasElement>('#tmn-over'),
+    msg: $('#tmn-msg'),
+    busy: $('#tmn-busy'),
   },
   cam,
 );
@@ -63,6 +63,7 @@ const press = (m: number, v: number): void => {
 pad.addEventListener('pointerdown', (e) => {
   if (e.button || id >= 0) return;
   id = e.pointerId;
+  p.aim = false;
   pad.setPointerCapture(id);
   const q = where(e);
   press(q.m, q.v);
@@ -80,6 +81,7 @@ for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
   });
 /* 矢印キーで位置を動かし、スペースキーを押している間だけ鳴らす */
 pad.addEventListener('keydown', (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === ' ') {
     e.preventDefault();
     if (!e.repeat) press(p.at.m, p.at.v);
@@ -108,7 +110,7 @@ const jump = (i: number): void => {
 };
 const choose = (v: string): void => {
   p.pick(v);
-  $('#thm-song-row').classList.toggle('free', !p.song);
+  $('#tmn-song-row').classList.toggle('tmn-free', !p.song);
 };
 pick.onchange = () => {
   choose(pick.value);
@@ -144,12 +146,12 @@ for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
   });
 
 /* ---------- 設定 ---------- */
-new Toggle($('#thm-assist'), {
+new Toggle($('#tmn-assist'), {
   onChange: (on) => {
     p.assist = on;
   },
 });
-storeToggle($('#thm-assist'));
+storeToggle($('#tmn-assist'));
 new Choice($('#p-voice'), (v) => p.tone.pick(v));
 new Choice<Backing>($('#p-back'), (v) => {
   p.backing = v;
@@ -199,7 +201,7 @@ const controls = (): void => {
   again.disabled = !p.canReplay;
   home.disabled = back.disabled = G.i === 0;
   fwd.disabled = G.i >= G.notes.length - 1;
-  setText($('#thm-count'), p.song ? `${Math.min(at + 1, G.notes.length)} / ${G.notes.length}` : '');
+  setText($('#tmn-count'), p.song ? `${Math.min(at + 1, G.notes.length)} / ${G.notes.length}` : '');
 };
 onThemeChange(() => {
   was = '';
@@ -223,6 +225,7 @@ const look = new IntersectionObserver((es) => {
   for (const e of es) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
   if (seen.size) loop.resume();
 });
-for (const el of [pad, view, chain]) look.observe(el);
+/* 曲の行も見る。図が見えなくても、ボタンを押したら動くようにする */
+for (const el of [pad, view, chain, $('#tmn-song-row')]) look.observe(el);
 loop.start();
 void sc.start();

@@ -69,6 +69,8 @@ export class Perf {
   tol = 0.5;
   tv = 0.09;
   touched = false;
+  /** 矢印キーで位置を選んでいる。押していない間もパネルに位置を出す */
+  aim = false;
   /** 音の高さ（寄せた後）と、パネルに出す位置 */
   m = 60;
   shown = { m: 60, v: 0.3, on: false };
@@ -87,8 +89,11 @@ export class Perf {
   private hush = 9;
   private heard = false;
   private at0 = 0;
-  /** 音の高さが落ち着いてからの時間 [s] */
+  /** ビブラート: 続けて鳴っている・高さが落ち着いてからの時間 [s]・ならした速さ [半音/秒]・揺れの位置 [周期] */
+  private steady = false;
   private calm = 0;
+  private speed = 0;
+  private phase = 0;
   private prevM = 60;
   pose: Pose = { x: 20, h: 5.5 };
   /** 映像の手。跳んだときに滑らかに追いつかせる */
@@ -100,12 +105,16 @@ export class Perf {
   constructor() {
     this.pick(SONGS[0].id);
     this.tone.onLost = () => this.halt();
+    this.tone.held = () => this.on || this.auto;
   }
   /** 演奏も見本も止めて、音をすぐに消す */
   halt(): void {
     this.release();
     this.stopDemo();
     this.tone.mute();
+    /* 画面に戻ったときに、伴奏や音が少しだけ鳴るのを防ぐ */
+    this.hush = 9;
+    this.amp = 0;
   }
   /** 音を出せる状態か。出せなくても、図の動きは続ける */
   sound = true;
@@ -120,6 +129,7 @@ export class Perf {
     this.song = SONGS.find((s) => s.id === id) ?? null;
     this.stopDemo();
     this.guide.load(this.song);
+    this.at.m = clamp(this.at.m, this.guide.lo, this.guide.hi);
     this.trail = [];
     this.rec = [];
   }
@@ -143,7 +153,7 @@ export class Perf {
   nudge(dm: number, dv: number, fine: boolean): void {
     const { lo, hi } = this.guide;
     this.stopDemo();
-    this.touched = true;
+    this.touched = this.aim = true;
     this.at = { m: clamp((fine ? this.at.m : Math.round(this.at.m)) + dm, lo, hi), v: clamp(this.at.v + dv, 0.1, 1) };
   }
   release(): void {
@@ -256,7 +266,7 @@ export class Perf {
       const cut =
         !!G.notes.length &&
         G.step(dt, this.on && levelOf(this.at.v) > 0.01, this.at.m, this.at.v, this.tol, this.tv) &&
-        G.notes[G.cur].same;
+        G.slid;
       if (cut) this.dip = now;
       this.note(dt, cut);
     }
@@ -302,16 +312,26 @@ export class Perf {
       cut,
     });
   }
-  /** 自動のビブラート。高さが落ち着いてから、ゆっくり深くする [半音] */
+  /**
+   * 自動のビブラート。高さが落ち着いてから、ゆっくり深くする [半音]。
+   * 指の細かいぶれで揺れが途切れないように、動く速さをならし、深さは少しずつ戻す
+   */
   private shake(dt: number, to: { m: number; on: boolean }): number {
+    if (!to.on) {
+      this.steady = false;
+      return 0;
+    }
+    if (!this.steady) {
+      this.steady = true;
+      this.calm = this.speed = this.phase = 0;
+      this.prevM = to.m;
+    }
     const v = Math.abs(to.m - this.prevM) / Math.max(dt, 0.004);
     this.prevM = to.m;
-    this.calm = to.on && v < 5 ? this.calm + dt : 0;
-    return (
-      (this.vib / 100) *
-      Math.sin(2 * Math.PI * 5.6 * this.calm) *
-      ease(Math.min(1, Math.max(0, (this.calm - 0.12) / 0.35)))
-    );
+    this.speed += (v - this.speed) * (1 - Math.exp(-dt / 0.08));
+    this.calm = clamp(this.calm + (this.speed < 5 ? dt : -4 * dt), 0, 0.47);
+    this.phase += dt * 5.6;
+    return (this.vib / 100) * Math.sin(2 * Math.PI * this.phase) * ease(clamp((this.calm - 0.12) / 0.35, 0, 1));
   }
   /** 伴奏。和音は、弾く人が次の音へ進んだときだけ替わる */
   private back(on: boolean): void {
