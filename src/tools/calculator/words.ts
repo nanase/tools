@@ -60,8 +60,7 @@ function passLine(ev: Ev, at: number): string {
   const c = ev.d?.[at - 1]?.carry,
     head = passHead(ev, s.i);
   if (!s.x && !s.y && !s.out) return ev.why === 'add' || ev.why === 'sub' ? '0 どうしのけた' : head;
-  if (ev.t === 'add')
-    return `${head}: ${s.x} + ${s.y}${c ? ' + 桁上がり 1' : ''} = ${s.x + s.y + (c ?? 0)}${s.carry ? '（桁上がり）' : ''}`;
+  if (ev.t === 'add') return `${head}: ${s.x} + ${s.y}${c ? ' + 桁上がり 1' : ''} = ${s.x + s.y + (c ?? 0)}`;
   return `${head}: ${s.carry ? '10 + ' : ''}${s.x} − ${s.y}${c ? ' − 桁借り 1' : ''} = ${s.out}`;
 }
 const MOVE: Readonly<Record<Ev['why'], string>> = {
