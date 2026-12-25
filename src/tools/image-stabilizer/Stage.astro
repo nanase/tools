@@ -1,0 +1,52 @@
+---
+/** カメラの切断模型・撮れる写真・光の点の跡と、撮影の再生の操作。動作は client.ts */
+import Busy from '@components/Busy.astro';
+import PickMenu from '@components/PickMenu.astro';
+import { CASES } from './params';
+import { SUBJECTS } from './subjects';
+
+const subjects = SUBJECTS.map(({ id, name, note }) => ({ v: id, name, note }));
+---
+<div class="is-film" id="is-film">
+  <div class="is-view" id="is-view">
+    <canvas id="is-gl" role="img" aria-label="カメラとレンズを切り開いた立体の図。手の揺れに合わせて部品が動く"></canvas>
+    <canvas id="is-ov" aria-hidden="true"></canvas>
+    <Busy id="is-busy" text="読み込み中…" center />
+    <p class="is-msg" role="status" hidden></p>
+  </div>
+  <div class="is-turn" tabindex="0" role="group" aria-roledescription="回せる図" aria-label="カメラの図の視点。矢印キーで回す"></div>
+  <PickMenu id="is-case" label="揺れ方" text="揺れ方：手持ち" items={CASES} value="hand" class="is-case" />
+  <p class="is-hint" id="is-hint"></p>
+  <button type="button" class="is-back" disabled>視点を戻す</button>
+  <div class="is-side">
+    <div class="is-shot">
+      <div class="is-photo" id="is-photo">
+        <canvas id="is-ph" role="img" aria-label="撮れた写真"></canvas>
+        <span class="is-cap" id="is-now"></span>
+        <div class="is-loupe"><canvas id="is-lp" aria-hidden="true"></canvas><span>一部を拡大</span></div>
+        <Busy id="is-busy2" text="読み込み中…" center />
+        <p class="is-msg" role="status" hidden></p>
+        <p class="is-msg is-load" id="is-load" role="status" hidden>写真を読み込めませんでした。「撮り直し」を押すと、もう一度読み込みます。</p>
+      </div>
+      <PickMenu id="is-subject" label="被写体" text={`被写体：${SUBJECTS[0].name}`} items={subjects} value={subjects[0].v} class="is-subject" />
+    </div>
+    <div class="is-trace">
+      <p>センサー上の光の点の軌跡</p>
+      <canvas id="is-tr" role="img" aria-label="露光中に光の点がセンサーの上を動いた軌跡"></canvas>
+      <div class="is-key"><span><i></i>補正なし</span><span><i class="is-c"></i>補正あり</span></div>
+    </div>
+  </div>
+</div>
+<div class="tp is-tp">
+  <button type="button" class="tp-pp" id="is-pp" aria-label="再生">
+    <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" /></svg>
+    <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6" /><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6" /></svg>
+  </button>
+  <div class="tp-tl">
+    <div class="tp-trk" id="is-trk" role="slider" tabindex="0" aria-label="撮影の時刻" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="tp-rail"></div><i class="is-open" id="is-open"></i><div class="tp-th" id="is-th"></div>
+    </div>
+    <div class="tp-tm"><span class="is-legend"><i></i>シャッターが開いている間</span><span id="is-rate"></span></div>
+  </div>
+  <button type="button" class="tg is-again" id="is-again">撮り直し</button>
+</div>

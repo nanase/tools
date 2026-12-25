@@ -33,6 +33,8 @@ const SLIP_FULL = 2.6,
 
 export type DriveKind = 'stop' | 'auto' | 'hand';
 type Phase = 'acc' | 'coast' | 'brk';
+/** 途中から続けるときに渡す状態 */
+export type DriveNow = Pick<Drive, 'kind' | 'v' | 'a' | 'power' | 'brake' | 'slip' | 'lever' | 'notch'>;
 
 /** ブレーキの強さ: 止まる直前は弱めてなめらかに止める */
 const brakeTarget = (b: number, v: number): number => -Math.min(b, Math.sqrt(2 * JERK_BR * Math.max(v, 0)));
@@ -59,6 +61,20 @@ export class Drive implements Run {
     this.kind = 'auto';
     this.phase = this.v >= V_TOP ? 'coast' : 'acc';
     this.hold = 0;
+  }
+  /** s の状態から続ける。自動の段階は段から決める。held は惰行に入ってからの時間 [s] */
+  resume(s: DriveNow, held: number): void {
+    this.v = s.v;
+    this.a = s.a;
+    this.power = s.power;
+    this.brake = s.brake;
+    this.slip = s.slip;
+    this.lever = s.lever;
+    this.notch = s.notch;
+    this.notchWait = 0;
+    this.kind = s.kind;
+    this.phase = s.lever > 0 ? 'acc' : s.lever < 0 ? 'brk' : 'coast';
+    this.hold = held;
   }
   /** 手動の段を選ぶ */
   hand(lever: number): void {

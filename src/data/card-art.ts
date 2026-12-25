@@ -9,6 +9,7 @@
 import * as aa from '@lib/cards/arts/aa';
 import * as ac from '@lib/cards/arts/ac';
 import * as adp from '@lib/cards/arts/adp';
+import * as af from '@lib/cards/arts/af';
 import * as ame from '@lib/cards/arts/ame';
 import * as bf from '@lib/cards/arts/bf';
 import * as bo from '@lib/cards/arts/bo';
@@ -56,6 +57,8 @@ import * as iir from '@lib/cards/arts/iir';
 import * as imp from '@lib/cards/arts/imp';
 import * as io from '@lib/cards/arts/io';
 import * as ip from '@lib/cards/arts/ip';
+import * as ir from '@lib/cards/arts/ir';
+import * as is from '@lib/cards/arts/is';
 import * as jjy from '@lib/cards/arts/jjy';
 import * as jjyd from '@lib/cards/arts/jjyd';
 import * as jp from '@lib/cards/arts/jp';
@@ -131,8 +134,10 @@ import * as td from '@lib/cards/arts/td';
 import * as tf from '@lib/cards/arts/tf';
 import * as th from '@lib/cards/arts/th';
 import * as tm from '@lib/cards/arts/tm';
+import * as tn from '@lib/cards/arts/tn';
 import * as tp from '@lib/cards/arts/tp';
 import * as tu from '@lib/cards/arts/tu';
+import * as tv from '@lib/cards/arts/tv';
 import * as vn from '@lib/cards/arts/vn';
 import * as vv from '@lib/cards/arts/vv';
 import * as wb from '@lib/cards/arts/wb';
@@ -205,6 +210,7 @@ const ARTS = {
   og,
   en,
   ln,
+  af,
   hl,
   fk,
   se,
@@ -265,6 +271,8 @@ const ARTS = {
   rm,
   fr,
   ame,
+  tv,
+  ir,
   snw,
   cw,
   ov,
@@ -285,6 +293,8 @@ const ARTS = {
   tc,
   ev,
   xy,
+  tn,
+  is,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

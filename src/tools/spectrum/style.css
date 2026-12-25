@@ -1,13 +1,57 @@
 /* スペクトラムアナライザのページだけのスタイル（共通は src/styles/site.css、入力とモニタの枠は src/styles/audio-input.css） */
 
-/* 枠の並び。スマホは 入力 → モニタ → スペクトラム（スペクトログラムと切り替え） → 解析 → 測定 → 式。
-   PC は左の列に 入力・モニタ・解析・測定、右の列に スペクトラム */
-.a-in{order:1}.a-snd{order:2}.a-sp{order:3}.a-fft{order:4}.a-out{order:5}.a-thy{order:6}
-/* スペクトログラムだけの設定（時間の幅・チャンネル）は、スペクトログラムを出している間だけ */
-.a-sp:not(.sg) .sg-only{display:none}
-.a-sp:not(.sg) .ptab .prow:nth-last-child(2){border-bottom:0}
+/* 枠の並び。スマホは スペクトラム（スペクトログラムと切り替え） → 入力 → モニタ → 解析 → 表示の設定 → 式。
+   PC は左に図（右の列を送っても画面に残る）、右の列に操作 */
+.a-sp{order:1}.a-in{order:2}.a-snd{order:3}.a-fft{order:4}.spc-disp{order:5}.a-thy{order:6}
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+  .tgrid{grid-template-columns:minmax(0,1fr) 384px;grid-template-areas:"c1 c2" "thy thy"}
+  /* 列ごと留めると、同じグリッドにある下の式の枠まで下がって重なる。列を右の列と同じ高さまで伸ばし、その中で図を留める */
+  .tgrid>.c1{align-self:stretch}
+  .c1>.a-sp{position:sticky;top:calc(var(--rail-h) + 12px)}
+}
+/* スマホでは図をすぐ見せるため、目盛りの表示を図の下へ回す */
+@media (--not-pc){
+  :is(#v-sp,#v-sg):not([hidden]){display:flex;flex-direction:column}
+  :is(#v-sp,#v-sg)>.sbar{order:2;margin:8px 0 0}
+  :is(#v-sp,#v-sg)>.spc-foot{order:1}
+}
+/* 図の縦横比。スクリプトが寸法を入れる前から同じ高さにする（寸法は client.ts の dims と対） */
+#sp-svg,#sg-svg{aspect-ratio:468/368}
+.cv-sg canvas{left:calc(100% * 50 / 468);top:calc(100% * 40 / 368);width:calc(100% * 346 / 468);height:calc(100% * 300 / 368)}
+@media (--pc){
+  #sp-svg,#sg-svg{aspect-ratio:628/410}
+  /* 低い画面でも、右の列を送る間に図の下端まで見えるようにする */
+  #sp-svg,.cv-sg{max-width:max(420px,calc((100dvh - var(--rail-h) - 188px) * 628 / 410));margin-inline:auto}
+  .cv-sg canvas{left:calc(100% * 50 / 628);top:calc(100% * 32 / 410);width:calc(100% * 510 / 628);height:calc(100% * 350 / 410)}
+}
+/* スペクトログラムだけの設定（時間の幅・チャンネル）は、スペクトログラムを出している間だけ */
+.tgrid:not(.sg) .sg-only{display:none}
+.tgrid:not(.sg) .spc-disp .prow:nth-last-child(3){border-bottom:0}
+/* FFT の長さと窓関数で決まる値 */
+.spc-der{margin-top:6px}
+.spc-der .m{padding:4px 0}
+.spc-der .m dd{font-size:15px}
+.spc-nb{margin-right:12px;font:500 12px/1 var(--mono);color:var(--ink-3)}
+/* モニタの再生ボタンは見出しの行の右端へ。開閉を押せる見出しはボタンの手前で止め、下の線はボタンの側で続ける */
+.a-snd[open]>summary{margin-right:74px}
+.a-snd .thy-body>.ph{position:absolute;top:0;right:0;width:88px;margin:0;padding:0 8px 0 0;justify-content:flex-end}
+.a-snd:not([open]) .thy-body>.ph{display:none}
+
+/* 図の下の 1 行。左にピークを探すチャンネル、右にカーソルの読み値 */
+.spc-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;margin-top:6px}
+.spc-foot>.stag{font:500 12px/1.3 var(--sans);color:var(--ink-2)}
+.spc-foot>.stag b{font-weight:500;color:var(--ink)}
+.spc-foot .rdbar{margin:0 0 0 auto}
+
+/* ピークを指す三角形と値。図の外側の余白に置き、波形やスペクトログラムに重ねない */
+.spc-pk{--spc-ink:var(--ink);pointer-events:none}
+.a-sg .spc-pk{--spc-ink:var(--vf-ink)}
+.spc-pk path{fill:var(--spc-ink)}
+.scope .spc-pk text{fill:var(--spc-ink);font:500 10.5px var(--mono);font-variant-numeric:tabular-nums}
+.spc-pk .spc-v{font-size:12.5px;font-weight:700}
+@media (--max-559){
+  .scope .spc-pk text{font-size:13px}
+  .spc-pk .spc-v{font-size:13.5px}
 }
 
 /* スペクトラム: PEAK HOLD は同じ色の点線 */
@@ -17,5 +61,4 @@
 /* スペクトログラム: テーマに依らず黒い地。色は強度の弱い順に 黒 → 紫 → 青 → 緑 → 赤 → 白 */
 .a-sg{--sg0:var(--vf-sg0);--sg1:var(--vf-sg1);--sg2:var(--vf-sg2);--sg3:var(--vf-sg3);--sg4:var(--vf-sg4);--sg5:var(--vf-sg5)}
 .a-sg .scope{--screen:var(--vf-black);--grid-2:var(--vf-grid-2);--screen-ink:var(--vf-ink-2);border-color:var(--vf-line)}
-.cv-sg canvas{left:calc(100% * 50 / 462);top:calc(100% * 14 / 282);width:calc(100% * 400 / 462);height:calc(100% * 240 / 282)}
-.cbar{display:inline-block;width:72px;height:8px;border:1px solid var(--line);border-radius:2px;background:linear-gradient(90deg,var(--sg0),var(--sg1),var(--sg2),var(--sg3),var(--sg4),var(--sg5))}
+.cbar{display:inline-block;margin:0 5px;width:72px;height:8px;border:1px solid var(--line);border-radius:2px;background:linear-gradient(90deg,var(--sg0),var(--sg1),var(--sg2),var(--sg3),var(--sg4),var(--sg5))}

@@ -24,7 +24,7 @@ const one = (f: number): Mode => syn(f, 1, 2, 2);
 export interface Car {
   id: CarId;
   name: string;
-  /** 制御装置（ボタンの title に出す） */
+  /** 制御装置。車種の選択欄で名前の後の括弧に出す */
   sub: string;
   /** 歯車比 */
   gear: number;
