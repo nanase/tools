@@ -146,7 +146,7 @@ const LIST = [
     t: 'JJY デコーダ',
     d: '音声から読み取った JJY の信号を時刻とフラグに復号します',
     ic: 'jjyd',
-    r: ['jjy', 'am-radio', 'fm-radio', 'oscilloscope'],
+    r: ['jjy', 'am-radio', 'ir-remote', 'oscilloscope'],
     k: '電波時計 標準電波 タイムコード 復号 デコード 受信 マイク decoder',
   },
   {
@@ -175,6 +175,15 @@ const LIST = [
     ic: 'tv',
     r: ['am-radio', 'fm-radio', 'rolling-shutter', 'color-space'],
     k: 'analog tv television テレビ アナログテレビ アナログ放送 地上波 放送 broadcast 受像機 ブラウン管 crt cathode ray tube 電子ビーム electron beam 走査線 scanning line 走査 飛び越し走査 インターレース interlace フィールド field フレーム frame ntsc 映像信号 コンポジット composite video 輝度 luma 色信号 色差 chroma 副搬送波 subcarrier カラーバースト color burst yiq 同期 sync 水平同期 垂直同期 horizontal vertical hold 砂嵐 snow static 雑音 noise ゴースト ghost マルチパス multipath 反射波 色合い tint hue 白黒 残像 残光 停波 地デジ 映像 動画 video vhf uhf',
+  },
+  {
+    id: 'ir-remote',
+    c: '通信・符号',
+    t: '赤外線リモコン',
+    d: 'ボタンごとに違う光の点滅を番号に戻すしくみを見ます',
+    ic: 'ir',
+    r: ['jjy-decoder', 'i2c', 'led', 'fluorescent-lamp'],
+    k: 'infrared remote control 赤外線 リモコン リモートコントローラ rc テレビ tv 家電 赤外線リモコン 赤外線通信 ir led 発光ダイオード 940nm 点滅 38khz 38 khz 搬送波 副搬送波 subcarrier carrier 変調 復調 復号 デコード decode nec nec形式 necフォーマット 家製協 家電製品協会 aeha パルス位置変調 パルス間隔 ppm pulse distance リーダー leader カスタムコード customer code データコード リピート repeat 反転 チェック 誤り検出 error detection パリティ parity 受光部 受光モジュール リモコン受光モジュール フォトダイオード photodiode 受信モジュール 帯域通過フィルタ バンドパス bandpass 包絡線 envelope 自動利得制御 agc 外乱光 日光 蛍光灯 インバータ 反射 指向性 電池 混信 干渉 arduino irremote',
   },
   {
     id: 'qr-code',
@@ -542,7 +551,7 @@ const LIST = [
     t: 'LED',
     d: '電子が落ちて光になるしくみを色と電圧を変えて確かめます',
     ic: 'ld',
-    r: ['colorcode', 'fluorescent-lamp', 'color-space', 'ac-adapter'],
+    r: ['colorcode', 'fluorescent-lamp', 'ir-remote', 'ac-adapter'],
     k: 'led 発光ダイオード light emitting diode ダイオード diode 半導体 semiconductor pn接合 pn junction p型 n型 電子 electron 正孔 ホール hole 再結合 recombination バンドギャップ band gap bandgap バンド図 band diagram エネルギー 光子 photon 発光層 活性層 active layer 順方向 逆方向 順電圧 forward voltage vf 電流制限抵抗 抵抗器 resistor 過電流 波長 wavelength 赤外線 infrared 紫外線 ultraviolet 赤色 黄色 緑色 青色 砲弾型 窒化ガリウム gan ingan algainp gaas ショックレー shockley 電圧電流特性 iv curve 電池 回路 circuit シミュレータ simulator webgl',
   },
   {
