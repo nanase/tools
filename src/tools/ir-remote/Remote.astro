@@ -1,0 +1,14 @@
+---
+/** 手元のリモコン。押したボタンの番号を送る。動作は client.ts */
+import { BTNS, POWER, VOL_DOWN, VOL_UP } from './code';
+
+const SHORT: Partial<Record<number, string>> = { [VOL_DOWN]: '−', [VOL_UP]: '＋' };
+const CLS: Partial<Record<number, string>> = { [POWER]: 'ir-k-pw', [VOL_DOWN]: 'ir-k-vd', [VOL_UP]: 'ir-k-vu' };
+---
+<div class="ir-rm" id="ir-rm" role="group" aria-label="リモコン">
+  <span class="ir-led" id="ir-led" aria-hidden="true"></span>
+  <div class="ir-keys">
+    {BTNS.map((b) => <button type="button" data-n={b.n} class={CLS[b.n]} aria-label={b.name}>{SHORT[b.n] ?? b.name}</button>)}
+    <span class="ir-vol" aria-hidden="true">音量</span>
+  </div>
+</div>

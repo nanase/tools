@@ -1,0 +1,12 @@
+---
+/** 小さな図に重ねる名前と、押すと大きな図と入れ替えるボタン */
+interface Props {
+  k: string;
+  name: string;
+  /** 初めから大きく出している図（ボタンを隠す） */
+  on?: boolean;
+}
+const { k, name, on } = Astro.props;
+---
+<p class="sun-cap" aria-hidden="true">{name}</p>
+<button type="button" class="sun-pick" data-k={k} aria-label={`${name}を大きく表示`} title="大きく表示" hidden={on}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>

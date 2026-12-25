@@ -3,92 +3,114 @@ import Busy from '@components/Busy.astro';
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import DatePicker from '@components/DatePicker.astro';
+import FloatButton from '@components/FloatButton.astro';
+import FloatPanel from '@components/FloatPanel.astro';
 import LedToggle from '@components/LedToggle.astro';
 import More from '@components/More.astro';
 import Panel from '@components/Panel.astro';
 import PlanetSite from '@components/PlanetSite.astro';
+import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import '@lib/planet/planet.css';
 import '../tools/sunrise/style.css';
 import { LANDC, rgb } from '../tools/sunrise/map';
-import { DSTS, SPEEDS, STEPS, ZONES } from '../tools/sunrise/params';
+import Pick from '../tools/sunrise/Pick.astro';
+import { DSTS, SPEEDS, ZONES } from '../tools/sunrise/params';
+import Steps from '../tools/sunrise/Steps.astro';
 import { BANDS } from '../tools/sunrise/sun';
 import Theory from '../tools/sunrise/Theory.astro';
 ---
 <ToolLayout id="sunrise" note="陸地: Natural Earth（パブリックドメイン） · 時間帯の境界: timezone-boundary-builder（© OpenStreetMap contributors, ODbL）を tz-lookup（CC0）で引く">
   <Fragment slot="desc">世界の昼と夜、選んだ地点の太陽の道すじを描きます。</Fragment>
 
-  <div class="tgrid">
+  <div class="tgrid sun-grid" data-l="own">
 
-    <Panel hid="hd-map" title="昼と夜" fixed>
-      <button slot="aux" type="button" class="tg sr-flb" id="sr-flb" aria-pressed="false" title="時刻の操作を右下に表示" aria-label="時刻の操作を右下に表示"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><rect class="sr-fi" x="8" y="8" width="5" height="4" rx=".6"/></svg></button>
-      <PlanetSite slot="aux" />
-      <LedToggle slot="aux" id="play" label="再生" title="時刻の再生（表示の設定の速さ）" />
-      <div class="pn-clock">
-        <button type="button" class="pn-nowbtn" id="nowbtn" aria-pressed="true" title="現在の日時へ"><span class="led on" id="nowLed" aria-hidden="true"></span>現在</button>
-        <span class="pn-clk"><span id="clk">—</span><small id="clkz">—</small></span>
-        <span class="pn-st"><span class="pn-dtrow"><b id="o-date">—</b><DatePicker /></span></span>
-      </div>
-      <div class="sr-facts">
-        <span class="pn-st">高度<b id="f0">—</b></span>
-        <span class="pn-st">方位<b id="f1">—</b></span>
-        <span class="pn-st">日の出<b id="f2">—</b></span>
-        <span class="pn-st">南中<b id="f3">—</b></span>
-        <span class="pn-st">日の入り<b id="f4">—</b></span>
-        <span class="pn-st">昼の長さ<b id="f5">—</b></span>
-      </div>
-      <div class="sr-map" id="mview">
-        <canvas id="mc" role="img" aria-label="昼と夜の世界地図。押すとその地点を選ぶ。ドラッグで移動、ホイールと 2 本指で拡大・縮小"></canvas>
-        <Busy id="m-busy" text="読み込み中…" />
-        <div class="pn-vctl" role="group" aria-label="地図の拡大・縮小"><button type="button" class="pn-vbtn" id="mout" aria-label="縮小" title="縮小">−</button><span class="pn-vz" id="mzoom">×1.00</span><button type="button" class="pn-vbtn" id="min" aria-label="拡大" title="拡大">＋</button><button type="button" class="pn-vbtn" id="mreset" hidden>元の表示</button></div>
-      </div>
-      <div class="sr-key">
-        {BANDS.map((b, i) => <span><i style={`background:${rgb(LANDC[i])}`}></i>{b}</span>)}
-        <span><i class="sr-ksun"></i>太陽が真上の地点</span>
-        <span><i class="sr-kpin"></i>選んだ地点</span>
-      </div>
-      <More id="g-view" title="表示の設定"><div class="ana2">
-        <div class="ptab">
-          <ChoiceRow k="tz" name="時刻" choices={ZONES} value="local" />
-          <ChoiceRow k="dst" name="夏時間" sub="使わないと現地の時刻を 1 年を通して標準時で数える" choices={DSTS} value="on" />
+    {/* 図は 1 つを大きく、残りを下に小さく出す。小さな図を押すと入れ替わり、見出し・凡例も替わる */}
+    <Panel hid="hd-fig" title="昼と夜" class="sun-main" fixed>
+      <FloatButton slot="aux" for="sr-fl" label="時刻の操作" />
+      <div class="sun-view">
+        <div class="sun-v sun-on" data-k="map">
+          <div class="sr-map" id="mview">
+            <canvas id="mc" role="img" aria-label="昼と夜の世界地図。押すとその地点を選ぶ。ドラッグで移動、ホイールと 2 本指で拡大・縮小"></canvas>
+            <Busy id="m-busy" text="読み込み中…" />
+            <div class="pn-vctl" role="group" aria-label="地図の拡大・縮小"><button type="button" class="pn-vbtn" id="mout" aria-label="縮小" title="縮小">−</button><span class="pn-vz" id="mzoom">×1.00</span><button type="button" class="pn-vbtn" id="min" aria-label="拡大" title="拡大">＋</button><button type="button" class="pn-vbtn" id="mreset" hidden>元の表示</button></div>
+          </div>
+          <Pick k="map" name="昼と夜" on />
         </div>
-        <div class="ptab">
-          <ChoiceRow k="sp" name="再生の速さ" choices={SPEEDS} value="hour" />
+        <div class="sun-v" data-k="sky">
+          <canvas id="kc" role="img" aria-label="地点から見た太陽の 1 日の道すじ（横は方位、縦は高度）"></canvas>
+          <Pick k="sky" name="この地点から見た空" />
         </div>
-      </div></More>
-    </Panel>
-
-    <Panel hid="hd-sky" title="この地点から見た空">
-      <div class="sr-sky"><canvas id="kc" role="img" aria-label="地点から見た太陽の 1 日の道すじ（横は方位、縦は高度）"></canvas></div>
-      <div class="sr-key">
-        <span><i class="sr-kpath"></i>今日の道すじ（破線は地平線の下）</span>
-        <span><i class="sr-kref"></i>夏至・冬至の道すじ</span>
+        <div class="sun-v" data-k="year">
+          <canvas id="yc" class="sr-year" role="img" aria-label="地点の 1 年の昼と夜（横は日付、縦は時刻）。押すとその日時へ移る"></canvas>
+          <Pick k="year" name="この地点の 1 年" />
+        </div>
+        <div class="sun-foot">
+          <div class="sr-key" data-for="map year">{BANDS.map((b, i) => <span><i style={`background:${rgb(LANDC[i])}`}></i>{b}</span>)}</div>
+          <div class="sr-key" data-for="map">
+            <span><i class="sr-ksun"></i>太陽が真上の地点</span>
+            <span><i class="sr-kpin"></i>選んだ地点</span>
+            <span>押した所の地点を選択</span>
+          </div>
+          <div class="sr-key" data-for="sky" hidden>
+            <span><i class="sr-kpath"></i>今日の道すじ（破線は地平線の下）</span>
+            <span><i class="sr-kref"></i>夏至・冬至の道すじ</span>
+          </div>
+          <div class="sr-key" data-for="year" hidden>
+            <span>横は日付、縦は時刻</span>
+            <span>押した所の日時へ移動</span>
+          </div>
+          <p class="sr-read" id="y-read" aria-live="polite" data-for="year" hidden>&nbsp;</p>
+        </div>
       </div>
     </Panel>
 
-    <Panel hid="hd-year" title="この地点の 1 年">
-      <span slot="aux" class="aux">横は日付、縦は時刻</span>
-      <canvas id="yc" class="sr-year" role="img" aria-label="地点の 1 年の昼と夜（横は日付、縦は時刻）。押すとその日時へ移る"></canvas>
-      <p class="sr-read" id="y-read" aria-live="polite">&nbsp;</p>
-    </Panel>
+    <div class="sun-side">
+      <Panel hid="hd-time" title="時刻" fixed>
+        <div class="pn-clock">
+          <span class="pn-clk"><span id="clk">—</span><small id="clkz">—</small></span>
+          <span class="pn-st"><span class="pn-dtrow"><b id="o-date">—</b><DatePicker /></span></span>
+        </div>
+        <div class="sun-ops">
+          <button type="button" class="pn-nowbtn" data-now aria-pressed="true" title="現在の日時へ"><span class="led on" aria-hidden="true"></span>現在</button>
+          <LedToggle data-play label="再生" title="時刻の再生" />
+          <Seg id="p-sp" label="再生の速さ" choices={SPEEDS} value="hour" />
+        </div>
+        <Steps />
+        <More id="g-view" title="表示の設定"><div class="ana2">
+          <div class="ptab"><ChoiceRow k="tz" name="時刻" choices={ZONES} value="local" /></div>
+          <div class="ptab"><ChoiceRow k="dst" name="夏時間" sub="使わないと現地の時刻を 1 年を通して標準時で数える" choices={DSTS} value="on" /></div>
+        </div></More>
+      </Panel>
+
+      <Panel hid="hd-site" title="この地点" class="sun-loc" fixed>
+        <PlanetSite slot="aux" />
+        {/* 日の出から昼の長さまでを先に出す。番号は factsOf の並び */}
+        <div class="sr-facts">
+          <span class="pn-st">日の出<b id="f2">—</b></span>
+          <span class="pn-st">南中<b id="f3">—</b></span>
+          <span class="pn-st">日の入り<b id="f4">—</b></span>
+          <span class="pn-st">昼の長さ<b id="f5">—</b></span>
+          <span class="pn-st">高度<b id="f0">—</b></span>
+          <span class="pn-st">方位<b id="f1">—</b></span>
+        </div>
+      </Panel>
+    </div>
 
     <Collapsible hid="hd-thy" title="動作原理と式">
       <Theory />
     </Collapsible>
   </div>
 
-  <div class="sr-fl" id="sr-fl" role="region" aria-label="時刻の操作" hidden>
-    <div class="sr-fl-h">
-      <LedToggle id="sr-fl-now" label="現在" on title="現在の日時へ" />
-      <LedToggle id="sr-fl-play" label="再生" />
+  {/* 狭い画面では時刻のパネルが図の下に離れるので、同じ操作を右下に浮かべられる */}
+  <FloatPanel id="sr-fl" label="時刻の操作">
+    <Fragment slot="head">
+      <LedToggle data-now label="現在" on title="現在の日時へ" />
+      <LedToggle data-play label="再生" />
       <span class="sr-fl-clk"><b id="sr-fl-time">—</b><span id="sr-fl-date">—</span></span>
-      <button type="button" class="sr-fl-x" id="sr-fl-x" title="閉じる" aria-label="時刻の操作を閉じる"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
-    </div>
-    <div class="sr-fl-st" role="group" aria-label="時刻を戻す・進める">
-      {STEPS.map(([s, l]) => <button type="button" class="tg" data-step={-s} aria-label={`${l}戻す`}>−{l}</button>)}
-      {STEPS.map(([s, l]) => <button type="button" class="tg" data-step={s} aria-label={`${l}進める`}>＋{l}</button>)}
-    </div>
-  </div>
+    </Fragment>
+    <Steps />
+  </FloatPanel>
 
   <Fragment slot="script">
     <script>

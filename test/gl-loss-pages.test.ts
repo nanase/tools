@@ -111,9 +111,9 @@ const SPECS: Spec[] = [
       '#p-expo': 'q',
       '#p-norm': '1',
       '#p-scale': 'log',
-      '#p-tm': 'phong',
-      '#p-im': 'phong',
-      '#p-fm': 'phong',
+      '#p-md': 'phong',
+      '#p-set': 'mat',
+      '#p-view': 'lob',
       '#p-ms': '1',
     },
   },
@@ -289,7 +289,7 @@ async function openPage(s: Spec, fail: Error | null = null) {
       };
     },
   }));
-  vi.doMock('../src/lib/page/tool-page', () => ({ initToolPage: () => undefined }));
+  vi.doMock('../src/lib/page/tool-page', () => ({ addTip: () => undefined, initToolPage: () => undefined }));
   vi.doMock(s.render, async (orig) => ({
     ...(await orig<object>()),
     [s.cls]: class {

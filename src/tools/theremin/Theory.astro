@@ -1,0 +1,114 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import { EQ, fracRow, MI, mi, mn, PL, par, row, sqrt, square, symMn, symUp } from '@lib/page/mathml';
+import { ROD, TANK } from './field';
+
+// 動作原理と式
+const C = symUp('C', 'h'),
+  C0 = symMn('C', 0),
+  E0 = symMn('ε', 0),
+  L = mi('L'),
+  h = mi('h'),
+  d = mi('d'),
+  x = mi('x'),
+  Q = mi('Q'),
+  pi = mi('π', true),
+  fv = symUp('f', 'v'),
+  f0 = symMn('f', 0),
+  REFS = [
+    {
+      for: '手とアンテナの静電容量の式。原典の本文は未確認で、下の 2 の引用による',
+      src: 'K. D. Skeldon, L. M. Reid, V. McInally, B. Dougan, C. Fulton, Physics of the Theremin, Am. J. Phys. 66, 945–955, 1998',
+      url: 'https://doi.org/10.1119/1.19004',
+    },
+    {
+      for: '1 の式の引用',
+      src: 'Physics Forums, Theremin hand capacitance approximation needed',
+      url: 'https://www.physicsforums.com/threads/theremin-hand-capacitance-approximation-needed.673974/',
+    },
+    {
+      for: '固定と可変の発振の周波数、コイルの値',
+      src: 'theremin.us, RCA Theremin',
+      url: 'https://theremin.us/RCA/rca_theremin.html',
+    },
+    {
+      for: '音域、手を近づけたときの高さ、音量の輪で音が消える高さ、箱の寸法',
+      src: 'RCA Theremin Service Notes, 1929（Theremin Vox の転載）',
+      url: 'https://thereminvox.com/stories/tech/rca-theremin-service-notes/4/',
+    },
+    {
+      for: '2 つの発振の差から音を取り出すしくみ',
+      src: 'Physics Today, Playing with electromagnetic waves: The science of the theremin',
+      url: 'https://physicstoday.aip.org/news/playing-with-electromagnetic-waves-the-science-of-the-theremin',
+    },
+    {
+      for: '波形の幅の範囲と、倍音を減らす調整',
+      src: 'Sound on Sound, Moog Etherwave',
+      url: 'https://www.soundonsound.com/reviews/moog-etherwave',
+    },
+    {
+      for: '検波した波を増幅器で切って四角に近い波にする方法',
+      src: 'Understanding, Customizing, and Hot-Rodding Your Etherwave Theremin',
+      url: 'https://www.mikrocontroller.net/attachment/161695/HotRodEtherwav.pdf',
+    },
+  ];
+---
+<h3>計算の流れ</h3>
+<p>操作パネルで押した位置から両手の位置を決め、右手の距離から静電容量・発振の周波数・音の高さを順に求めます。映像の手、3 段の図、鳴っている音は、どれも同じ手の位置から計算しています。録音した音は使っていません。</p>
+
+<h3>手とアンテナの静電容量</h3>
+<p>手と縦のアンテナの間の静電容量 <math set:html={C} /> は、細長い棒の近似で次の式になります<Cite n={[1, 2]} />。</p>
+<div class="eqs">
+  <math display="block" set:html={`${C}${EQ}${fracRow(`${pi}${E0}${h}`, `${mn(10)}${row(mi('ln', true), par(fracRow(`${mn(4)}${x}`, d)))}`)}`} />
+</div>
+<ul class="tl">
+  <li><math set:html={E0} />: 真空の誘電率（8.854 pF/m）</li>
+  <li><math set:html={h} />: アンテナの長さ（{ROD.h} cm）</li>
+  <li><math set:html={d} />: アンテナの直径（{ROD.d} cm）</li>
+  <li><math set:html={x} />: アンテナから手までの距離</li>
+</ul>
+<p>値は 0.2〜0.5 pF ほどで、手の動きによる変化はさらに小さくなります。</p>
+
+<h3>発振の周波数</h3>
+<p>アンテナはコイルとコンデンサの回路につながっています。手がないときの静電容量 <math set:html={C0} /> に手の分が加わり、発振の周波数 <math set:html={fv} /> が下がります。</p>
+<div class="eqs">
+  <math display="block" set:html={`${fv}${EQ}${fracRow(mn(1), `${mn(2)}${pi}${sqrt(`${L}${par(`${C0}${PL}${C}`)}`)}`)}`} />
+</div>
+<ul class="tl">
+  <li><math set:html={L} />: コイルのインダクタンス（{TANK.L * 1000} mH）<Cite n={3} /></li>
+  <li><math set:html={C0} />: 手がないときの静電容量（{TANK.C} pF）</li>
+</ul>
+
+<h3>2 つの発振の差</h3>
+<p>もう 1 つの回路は決まった周波数 <math set:html={f0} />（約 173.4 kHz）で発振します<Cite n={3} />。2 つを重ねると、差の周波数で強弱が繰り返されます。この強弱を取り出したものが音です<Cite n={5} />。</p>
+<div class="eqs">
+  <math display="block" set:html={`${mi('f')}${EQ}${f0}${MI}${fv}`} />
+</div>
+<p>どちらの発振も耳には聞こえない高さですが、差は 0〜1400 Hz ほどになり、手の動きだけで約 3 オクターブ半を行き来します<Cite n={4} />。</p>
+
+<h3>左手と音の大きさ</h3>
+<p>輪のアンテナも別の発振の回路につながっています。左手を近づけると共鳴の周波数がずれ、輪の回路を流れる電流が弱まります。共鳴の鋭さを <math set:html={Q} />、周波数のずれの割合を <math set:html={mi('δ')} /> とすると、電流は次の割合になります。</p>
+<div class="eqs">
+  <math display="block" set:html={fracRow(mn(1), sqrt(`${mn(1)}${PL}${square(par(`${mn(2)}${Q}${mi('δ')}`))}`))} />
+</div>
+<p>RCA の調整の手順に合わせ、左手が輪の上 7.6 cm（3 インチ）に来ると音が消えるようにしました<Cite n={4} />。</p>
+
+<h3>音色</h3>
+<p>取り出した波は増幅器で上下を切ると四角に近くなり、倍音が増えます<Cite n={7} />。山の幅を狭めた波や、高い倍音を弱めた波も作れます<Cite n={6} />。このツールでは 4 種類の波形を倍音に分け、聞こえる大きさをそろえて鳴らしています。</p>
+
+<h3>曲のガイド</h3>
+<p>黄色い丸は次に鳴らす音で、時間では進みません。丸の高さに合わせて 0.09 秒保つと次の音へ移ります。横切っただけの音で進まないように、速く動いている間は数えません。</p>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>アンテナの長さと直径、静電容量 <math set:html={C0} /> は、手が 1 インチのときに約 1240 Hz、60 cm で音が消えるように決めた。サービスノートの値は 1 インチで 1100〜1400 Hz である<Cite n={4} /></li>
+  <li>手の形や体の向き、床や周りの物の静電容量は計算に入れていない</li>
+  <li>輪の回路の鋭さ <math set:html={mi('Q')} /> は 200 とし、手の静電容量には縦のアンテナと同じ式を使う</li>
+  <li>音色の波形は山の幅が 30 % 弱〜60 % 強という測定の記事を目安に作った<Cite n={6} />。特定の機種の音ではない</li>
+  <li>「音程の補正」は、丸の近くで音の高さを丸の真ん中へ寄せる。実物にはない働きである</li>
+  <li>音の高さは A = 440 Hz の平均律で表す</li>
+</ul>
+
+<h3>出典</h3>
+<Refs items={REFS} />

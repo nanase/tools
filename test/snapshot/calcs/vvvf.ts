@@ -1,7 +1,7 @@
 /**
  * vvvf の計算の固定。cars（車種の表・諸元と、基本波の周波数からモード・キャリア・変調率を引く関数）・
  * drive（自動・手動・緊急停止で速度を決める運転の模型）・echo（反響のインパルス応答）・
- * inverter の純関数（三角波 tri・打音の距離による減り railLevel）を通す。長い配列は要約とハッシュで固定する。
+ * inverter の純関数（三角波 tri・打音の距離による減り railLevel）・record（走行の記録と自動運転の予定）を通す。長い配列は要約とハッシュで固定する。
  * 対象外: Inverter（音を作るクラス）・audio・worklet・fig・params・story・client
  */
 
@@ -25,6 +25,7 @@ import {
 import { coastDecel, Drive, NOTCH_STEP, V_TOP } from '../../../src/tools/vvvf/drive';
 import { ECHO, MOTOR_MIX, makeIr, makeMotorIr } from '../../../src/tools/vvvf/echo';
 import { railLevel, tri } from '../../../src/tools/vvvf/inverter';
+import { type Pt, planFrom, planFromStop } from '../../../src/tools/vvvf/record';
 import { roundNums, type Scenes, strTol } from '../support';
 
 const scenes: Scenes = {};
@@ -395,6 +396,29 @@ scenes['inverter/railLevel'] = () => ({
   距離: [-1, 0, 0.5, 1, 2, 5, 10, 20, 50, 100, 200].map((d) => [d, railLevel(d)]),
   車軸の位置: roundNums(
     JSON.stringify(axleOffsets(CARS.tokyu5000).map((x) => railLevel(Math.abs(x - seatAt(CARS.tokyu5000, true))))),
+  ),
+});
+
+/** 予定を、モードの変わる所と終わりの列だけにする */
+const turns = (p: Pt[]): unknown[] =>
+  p.flatMap((q, i) => (!i || p[i - 1].m !== q.m || i === p.length - 1 ? [[i, q.m, r7(q.v), r7(q.fc)]] : []));
+scenes['record/予定'] = () => ({
+  発車から: Object.fromEntries(IDS.map((id) => [id, turns(planFromStop(CARS[id]))])),
+  加速の途中から: turns(
+    planFrom(
+      CARS.e233,
+      { v: 40, a: 2, power: true, brake: false, slip: 2, kind: 'auto', lever: 3, notch: 3 },
+      0,
+      false,
+    ),
+  ),
+  惰行で押した直後: turns(
+    planFrom(
+      CARS.e233,
+      { v: 40, a: -0.1, power: false, brake: false, slip: 0, kind: 'auto', lever: 0, notch: 0 },
+      9,
+      true,
+    ),
   ),
 });
 

@@ -13,6 +13,8 @@ const h = vi.hoisted(() => ({
   dom: null as null | ReturnType<typeof fakeDom>,
   /** 選択肢の行ごとの、選んだときの処理 */
   picks: new Map<string, (v: string) => void>(),
+  /** 「設定と結果」で切り替える内容 */
+  tabs: [] as { dataset: { tab: string }; off: boolean; classList: { toggle: (c: string, on: boolean) => void } }[],
   /** 「写真と比べる」を描き直した回数 */
   compared: 0,
   /** 映像を描いたときの、地平線の下を海にするか */
@@ -23,7 +25,7 @@ const h = vi.hoisted(() => ({
 
 vi.mock('../src/lib/ui/dom', async () => {
   h.dom = (await import('./helpers/fake-page')).fakeDom();
-  return { ...h.dom, esc: (s: string) => s };
+  return { ...h.dom, $$: (s: string) => (s === '[data-tab]' ? h.tabs : []), esc: (s: string) => s };
 });
 vi.mock('../src/lib/page/tool-page', () => ({ initToolPage: () => undefined }));
 vi.mock('../src/lib/ui/fullscreen', () => ({ initFullscreen: () => undefined }));
@@ -47,6 +49,7 @@ vi.mock('../src/lib/ui/choice', () => ({
         '#p-names': 'off',
         '#p-gnd': 'snow',
         '#p-hsel': '22',
+        '#p-tab': 'ray',
       };
       this.value = first[root.sel] ?? '';
     }
@@ -157,6 +160,18 @@ beforeEach(() => {
   h.made.length = 0;
   h.seas.length = 0;
   h.compared = 0;
+  h.tabs = ['ray', 'cry', 'cloud', 'view', 'out'].map((tab) => {
+    const t = {
+      dataset: { tab },
+      off: tab !== 'ray',
+      classList: {
+        toggle: (c: string, on: boolean) => {
+          if (c === 'hl-off') t.off = on;
+        },
+      },
+    };
+    return t;
+  });
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -172,6 +187,16 @@ describe('地面の切り替え', () => {
     p.step();
     expect(h.seas.at(-1)).toBe(true);
     expect(h.compared).toBe(1);
+  });
+});
+
+describe('設定と結果の切り替え', () => {
+  it('選んだ内容だけを出す', async () => {
+    await openPage();
+    h.picks.get('#p-tab')?.('cloud');
+    expect(h.tabs.filter((t) => !t.off).map((t) => t.dataset.tab)).toEqual(['cloud']);
+    h.picks.get('#p-tab')?.('ray');
+    expect(h.tabs.filter((t) => !t.off).map((t) => t.dataset.tab)).toEqual(['ray']);
   });
 });
 

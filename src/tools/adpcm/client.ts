@@ -125,6 +125,9 @@ $('#all-jump').addEventListener('click', (e) => {
 
 /* ---------- 試聴 ---------- */
 const panel = new DeckPanel(deck, { root });
+/* 左右に並ぶパネルの一方だけを開閉しても根の大きさは変わらないので、図の大きさの変化でも描き直す */
+const figSize = new ResizeObserver(() => panel.touch());
+for (const c of [cvA, cvZ, cvG]) figSize.observe(c);
 
 /* ---------- 入力 ---------- */
 let ready = false;

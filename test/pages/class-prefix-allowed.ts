@@ -4,7 +4,7 @@
 export const ALLOWED: Readonly<Record<string, string>> = {
   antialias: 'a-fl loupe split',
   'b-tree': 'a-lv ds-ob ds-st',
-  bifurcation: 'a-fg a-map ft ft-none ftw lim q quad vh vt zchips zl zmode zoomdrag zrow',
+  bifurcation: 'a-map ft ft-none ftw lim q vh vt zoomdrag',
   'binary-heap': 'ds-ob',
   biquad: 'a-coef a-fr a-imp c-a c-b cbar coef egrp lvl o2 pick ptype s-ah stz',
   'chord-progression': 'below by f hit mu o ro',
@@ -31,7 +31,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   gif: 'big hx-app hx-comment hx-data hx-desc hx-ext hx-gce hx-gct hx-header hx-junk hx-lct hx-lsd hx-mincode hx-sub hx-text hx-trailer k-app k-comment k-data k-desc k-ext k-gce k-gct k-header k-junk k-lct k-lsd k-mincode k-text k-trailer new nw nx',
   guitar:
     'a-body a-chd a-midi a-neck a-pk a-play a-room a-wave band chd chd-keys ck ck-s ckb cnx cnx-e cq cv-seg cv-shape est ky mkp neck nkw ny pbtns pick pl-bar sm stw wd',
-  halo: 'a-cloud a-cry a-e a-m a-ph a-ray a-s a-sun a-view add fs-cap fs-map fs-p fs-sec fs-v hls hv hv-msg ld ln nofig ph-meta ph-pair ph-pick ph-sim phs popc round v-rate xar xar1 xc xcap xe xfe xh xhz xin xn xnone xout xray xs',
+  halo: 'a-e a-m a-ph a-s a-sun a-view add fs-cap fs-map fs-p fs-sec fs-v hls hv hv-msg ld ln ph-meta ph-pair ph-pick ph-sim phs popc round v-rate xar xar1 xc xcap xe xfe xh xhz xin xn xnone xout xray xs',
   handwriting: 'ar bar blank diff flash k kl nodata p top',
   i2c: 'i2-addr i2-hB i2-hO i2-hZ i2-mk i2-sq i2-sq-m i2-sq-m2 i2-sq-s s',
   iir: 'a-coef a-fr a-pz a-tm axl bagrid batab c-a c-b ctab iin m1 m2 mk0 msk mskl mul ng ok oob pm presp pz pzf pzw qtab stz tblw uc zm',
@@ -50,7 +50,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
     'a-err a-fl a-tr k-band k-cross k-dash k-dot-e k-dot-o k-est k-est-f k-lab k-obs k-obs-f k-pri k-pri-f k-ruler k-sw-band k-sw-pri k-sw-tru k-tru ktw phs scn scn-l t-est t-obs t-pri t-tru vd vh',
   karnaugh: 'dot gb2 k0 k4 k5 k6 k7 lg-gl ov sm v1 v2 warn',
   laplace: 'lap sf',
-  lens: 'a-abr a-lens a-map a-rx a-sec a-view ab-t ab-t2 af cr dash fs-map fs-p fs-v gd gl0 ls-ax ls-g ls-ideal ls-ideal-h ls-lab ls-sen ls-sen-i ls-stop ls-tk lsk lsw lv lv-msg mapw ok rx-src rxt rxw s-C s-F s-d s-e s-g s-h s-r seid sp-airy sp-c sp-d sp-f spec stop v-spp wl-c wl-d wl-f',
+  lens: 'a-abr a-rx a-sec ab-t ab-t2 af cr dash fs-map fs-p fs-v gd gl0 ls-ax ls-g ls-ideal ls-ideal-h ls-lab ls-sen ls-sen-i ls-stop ls-tk lsk lsw lv lv-msg mapw ok rx-src rxt rxw s-C s-F s-d s-e s-g s-h s-r seid sp-airy sp-c sp-d sp-f spec stop v-spp wl-c wl-d wl-f',
   'logic-gates':
     'bus bv cf dot gate gb2 hb hi hov ht hzr lb-s ledc lg-a-ckt lg-a-how lg-a-tc lg-a-tt lg-a-use lg-bench lg-ex lg-foot lg-ghit lg-gl lg-hw lg-hz lg-led lg-note lg-rp lg-rpi lg-stat lg-sw lg-tinfo lg-tip lg-tip-j lg-tip-v lg-uses lg-xtr mid mis ov replay seq swb swv tn warn wr',
   mandelbrot: 'q',
@@ -82,12 +82,12 @@ export const ALLOWED: Readonly<Record<string, string>> = {
     'a-map a-mask alt bar best done e f k lost mk n3 n4 no over p q-bitbox q-bitbox-l q-bits q-blk q-capbar q-caplab q-cells q-chip q-chips q-cnt q-cwbox q-cws q-eq q-exp q-fig q-fmt q-insp q-left q-leg q-map q-mask q-masks q-masks-c q-meter q-meters q-mods q-more q-mrow q-ng q-note q-ok q-out q-pen q-pen-leg q-pill q-pills q-place q-replay q-right q-seg q-segs q-stage q-stagerow q-step q-stepnav q-sub q-sub2 q-tool q-tools q-txt s sc2 soil still x xd z',
   raytracing: 'a-cam a-img a-int a-lig a-ref gllost',
   'red-black-tree': 'ds-st m-w',
-  regex: 'a-eng a-how a-res a-try g1 na o',
+  regex: 'a-how a-try g1 na o',
   'relay-logic':
     'blade bp bs capg cname coil cref cref2 dot down hitc jn keyb kn kn2 kvv lamp lc ldg lk lref lx mlb mr nm op ov pkey pm pring pt ry-a-ckt ry-a-how ry-a-tt ry-bench ry-hint ry-lg ry-lk ry-op ry-sw skey',
   reverb: 'a-ir a-room bands edc faces fh fn late pick right rvw scn scn-l tri vd w-hard w-open w-soft',
   'rolling-shutter': 'a-cam a-img a-sub ax bar',
-  shading: 'a-fur a-lig a-lob a-sph a-trm',
+  shading: 'a-sph',
   'shepard-tone': 'i-hold i-resume i-stop levels ring',
   'solar-eclipse': 'fbar fut hb hc hc2 old sgh sinfo slab slabs smap tile tiles vis',
   sort: 'a-alg au nf rg',
@@ -95,8 +95,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   spectrum: 'a-fft a-sg a-sp cbar cv-sg hold sg-only st1 st2',
   spi: 'mi mo sp-box sp-dest sp-dot sp-fm sp-fs sp-fw sp-hB sp-hO sp-hZ sp-lm sp-ls sp-on',
   'state-machine': 'ahg ahp go ha hah hit hring hs ht hw2 nc ncl se ss ssc ssn ssr tmr',
-  sunrise:
-    'sr-facts sr-fi sr-fl sr-fl-clk sr-fl-h sr-fl-st sr-fl-x sr-flb sr-key sr-kpath sr-kpin sr-kref sr-ksun sr-map sr-read sr-sky sr-year',
+  sunrise: 'sr-facts sr-fl-clk sr-key sr-kpath sr-kpin sr-kref sr-ksun sr-map sr-read sr-year',
   'svg-theme-checker': 'a-code a-view cz dk exs grab gut hold ldr lt pane x-a x-cm x-k x-p x-t x-tx x-v',
   temperament:
     'a-chd a-tem ax band bl bt bx dt dv dvl e ear env envw idl k0 k12 kbw lad lamp lbl lc lmp na nf nl nts prs ring rt still z1 z2 za',
