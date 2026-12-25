@@ -11,7 +11,7 @@
 #rtf-area{opacity:var(--rtf-area)}
 
 /* 出発点と目的地 */
-.rtf-pin{position:absolute;left:0;top:0;z-index:3;width:44px;height:52px;margin:-47px 0 0 -22px;padding:0;border:0;background:none;cursor:grab;touch-action:none;filter:drop-shadow(0 2px 2px rgb(0 0 0/.35))}
+.rtf-pin{position:absolute;left:0;top:0;z-index:6;width:44px;height:52px;margin:-47px 0 0 -22px;padding:0;border:0;background:none;cursor:grab;touch-action:none;filter:drop-shadow(0 2px 2px rgb(0 0 0/.35))}
 .rtf-pin:active{cursor:grabbing}
 .rtf-pin svg{display:block;width:44px;height:52px;fill:#fff}
 .rtf-drop{fill:var(--rtf-start);stroke:#fff;stroke-width:2.4}
@@ -19,7 +19,8 @@
 .rtf-pin b{position:absolute;left:50%;bottom:-19px;transform:translateX(-50%);padding:0 7px;border-radius:9px;background:var(--rtf-tag);color:var(--rtf-text);font:700 12px/18px var(--sans);white-space:nowrap}
 .rtf-pin:focus-visible{outline:2px solid var(--focus);border-radius:8px}
 
-/* 地図に重ねる部品 */
+/* 地図に重ねる部品。印は部品の上に出し、どこへ動かしてもつかめるようにする。開いたメニューと出典は印より上に出す */
+.rtf-top:has(.pk-l:not([hidden])){z-index:8}
 .rtf-top{position:absolute;left:12px;right:96px;top:12px;z-index:5;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-start;pointer-events:none}
 .rtf-top>*{pointer-events:auto}
 .rtf-top .seg{background:var(--surface);box-shadow:0 1px 4px var(--key-sh),inset 0 0 0 1px var(--line)}
@@ -38,9 +39,9 @@
 .rtf-btn{min-height:34px;padding:0 13px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:600 13px/1.3 var(--sans);white-space:nowrap;cursor:pointer;box-shadow:0 1px 4px var(--key-sh)}
 .rtf-btn:hover{border-color:var(--ink-3)}
 .rtf-btn[hidden]{display:none}
-.rtf-osm{position:absolute;right:0;bottom:0;z-index:4;padding:2px 7px;border-radius:6px 0 0;background:color-mix(in srgb,var(--surface) 88%,transparent);color:var(--ink-2);font:500 11px/1.5 var(--sans);text-decoration:none}
+.rtf-osm{position:absolute;right:0;bottom:0;z-index:7;padding:2px 7px;border-radius:6px 0 0;background:color-mix(in srgb,var(--surface) 88%,transparent);color:var(--ink-2);font:500 11px/1.5 var(--sans);text-decoration:none}
 .rtf-osm:hover{text-decoration:underline}
-.rtf-wait{position:absolute;left:50%;top:50%;z-index:6;display:grid;justify-items:center;gap:8px;translate:-50% -50%;padding:12px 18px;border-radius:10px;background:var(--surface);box-shadow:0 1px 5px var(--key-sh)}
+.rtf-wait{position:absolute;left:50%;top:50%;z-index:8;display:grid;justify-items:center;gap:8px;translate:-50% -50%;padding:12px 18px;border-radius:10px;background:var(--surface);box-shadow:0 1px 5px var(--key-sh)}
 .rtf-wait[hidden]{display:none}
 .rtf-wait p{margin:0;font-size:14px;white-space:nowrap}
 
@@ -71,6 +72,7 @@
   .rtf-map,.rtf-top .pk,.rtf-num,.rtf-act,.rtf-osm,.rtf-scale{grid-area:1/1}
   .rtf-top{display:contents}
   .rtf-top .pk{z-index:5;place-self:start;margin:8px;pointer-events:auto}
+  .rtf-top .pk:has(.pk-l:not([hidden])){z-index:8}
   .rtf-top .pk-b{min-height:34px;padding:0 10px;font-size:13px}
   .rtf-top #rtf-how{grid-area:2/1;display:flex;flex-wrap:wrap;margin:8px 8px 0;pointer-events:auto}
   .rtf-top #rtf-how button{flex:1 1 30%;height:34px;padding:0 10px;font-size:13px}
@@ -83,6 +85,7 @@
   .rtf-act{place-self:end end;flex-direction:column;margin:8px 8px 28px}
   .rtf-osm{place-self:end end}
   .rtf-scale{place-self:start end;margin:10px 8px}
+  .rtf-key .rtf-one{display:none}
   .rtf-say{font-size:14.5px}
   .rtf-cmp{grid-template-columns:repeat(2,minmax(0,1fr))}
 }

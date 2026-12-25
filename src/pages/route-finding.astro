@@ -16,10 +16,10 @@ import { METHODS } from '../tools/route-finding/search';
 import Theory from '../tools/route-finding/Theory.astro';
 
 const OSM = 'https://www.openstreetmap.org/copyright';
-const NOTE = `地図は OpenStreetMap のデータです。所要時間は、細い道 ${SPEEDS[0]}・主な道 ${SPEEDS[1]}・幹線道路 ${SPEEDS[2]} km/h で走り続けた時間です。信号の待ち時間と右左折の禁止は入れていません。`;
+const NOTE = `地図は OpenStreetMap のデータです。所要時間は細い道 ${SPEEDS[0]}・主な道 ${SPEEDS[1]}・幹線道路 ${SPEEDS[2]} km/h で走り続けた時間です。信号の待ち時間と右左折の禁止は入れていません。`;
 ---
 <ToolLayout id="route-finding" note={NOTE}>
-  <Fragment slot="desc">交差点を頂点、道を辺とするグラフの上で最短の道を探します。A* 探索では、目的地までの直線距離を見積もり（ヒューリスティック）として足します。</Fragment>
+  <Fragment slot="desc">交差点を頂点、道を辺とするグラフの上で最短の道を探します。A* 探索では目的地までの直線距離を見積もり（ヒューリスティック）として足します。</Fragment>
 
   <div class="tgrid rtf">
     <Panel hid="hd-map" title="調べた範囲" fixed>
@@ -52,7 +52,7 @@ const NOTE = `地図は OpenStreetMap のデータです。所要時間は、細
       </div>
       <p class="rtf-key">
         <span>出発点から　近い<i class="rtf-ramp"></i>遠い</span>
-        <span><b aria-hidden="true">›</b>一方通行</span>
+        <span class="rtf-one"><b aria-hidden="true">›</b>一方通行</span>
         <span>道を押すと通行止め</span>
         <span id="rtf-key-open"><i class="rtf-dot"></i>候補</span>
         <span id="rtf-key-goal"><i class="rtf-back"></i>目的地の側</span>

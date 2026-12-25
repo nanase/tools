@@ -32,6 +32,9 @@ export interface Network {
 /** 道の種類ごとの速さ [km/h]。3 つの街の最高速度の中央値（SOURCES.md） */
 export const SPEEDS: Readonly<Record<RoadClass, number>> = { 0: 30, 1: 40, 2: 50, 3: 60 };
 
+/** 交差点 v から道 r へ入れるか。back なら、一方通行を逆にたどる（双方向探索の目的地の側） */
+export const canEnter = (r: Road, v: number, back = false): boolean => !r.one || (back ? r.b : r.a) === v;
+
 /** 道を通る長さ [m] か時間 [s] */
 export const costOf = (r: Road, m: Metric): number => (m === 'dist' ? r.len : r.len / (r.kmh / 3.6));
 
@@ -98,11 +101,12 @@ export function nearRoad(n: Network, x: number, y: number): { road: number; dist
   return { road, dist: Math.sqrt(d) };
 }
 
-/** 矢印キーの向き（dx, dy）で v の次に当たる交差点。その向きになければ v のまま */
-export function stepNode(n: Network, v: number, dx: number, dy: number): number {
+/** 矢印キーの向き（dx, dy）で v の次に当たる交差点。その向きになければ v のまま。skip（もう一方の印の交差点）は飛ばす */
+export function stepNode(n: Network, v: number, dx: number, dy: number, skip = -1): number {
   let best = v,
     score = Infinity;
   for (let i = 0; i < n.xs.length; i++) {
+    if (i === skip) continue;
     const x = n.xs[i] - n.xs[v],
       y = n.ys[i] - n.ys[v],
       along = x * dx + y * dy,

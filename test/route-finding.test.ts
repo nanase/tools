@@ -14,9 +14,9 @@ import {
   type RoadClass,
   stepNode,
 } from '../src/tools/route-finding/network';
-import { routeLine } from '../src/tools/route-finding/paint';
+import { routeLine, Spread } from '../src/tools/route-finding/paint';
 import { WEIGHT } from '../src/tools/route-finding/params';
-import { cut, PLACES, type PlaceJson, VIEW } from '../src/tools/route-finding/places';
+import { carry, cut, PLACES, type PlaceJson, VIEW } from '../src/tools/route-finding/places';
 import { estimate, METHODS, type Method, type Query, type Result, search } from '../src/tools/route-finding/search';
 import { isLonger, describe as say, showCost, showExcess } from '../src/tools/route-finding/words';
 
@@ -209,6 +209,49 @@ describe('地図の操作', () => {
     expect(net.ys[stepNode(net, v, 0, -1)]).toBeLessThan(net.ys[v]);
     const right = net.xs.indexOf(Math.max(...net.xs));
     expect(stepNode(net, right, 1, 0)).toBe(right);
+  });
+  it('矢印キーは、もう一方の印がある交差点を飛ばす', () => {
+    const v = TOWNS[0].town.start,
+      next = stepNode(net, v, 1, 0),
+      over = stepNode(net, v, 1, 0, next);
+    expect(over).not.toBe(next);
+    expect(net.xs[over]).toBeGreaterThan(net.xs[v]);
+  });
+  it('候補の丸は、一方通行を逆走しないと行けない交差点には出さない', () => {
+    const { start, goal } = TOWNS[0].town;
+    for (const how of ['dijkstra', 'bi'] as const) {
+      const r = run(net, how, { start, goal, metric: 'dist' }),
+        g = new Proxy({}, { get: () => () => {}, set: () => true }) as CanvasRenderingContext2D,
+        C = new Proxy({}, { get: () => '#000000' }) as never,
+        spread = new Spread(g, g, { n: net, r, C, z: { k: 1, w: 1 }, closed: new Set(), far: 1 });
+      spread.to(200);
+      const done = [new Set<number>(), new Set<number>()];
+      for (let i = 0; i < 200; i++) done[r.side[i]].add(r.order[i]);
+      expect(spread.open.size).toBeGreaterThan(10);
+      for (const u of spread.open) {
+        const reachable = net.roads.some(
+          ({ a, b, one }) =>
+            (b === u && done[0].has(a)) ||
+            (!one && a === u && done[0].has(b)) ||
+            (a === u && done[1].has(b)) ||
+            (!one && b === u && done[1].has(a)),
+        );
+        expect(reachable, `${how} ${u}`).toBe(true);
+      }
+    }
+  });
+  it('縦長と横長を替えても、2 つの印と通行止めが同じ所に残る', () => {
+    const { place, data } = DATA[0],
+      wide = cut(data, place, ...VIEW.wide),
+      tall = cut(data, place, ...VIEW.tall),
+      at = (t: typeof wide, v: number): number[] => [t.net.xs[v] + t.origin[0], t.net.ys[v] + t.origin[1]],
+      goal = stepNode(wide.net, stepNode(wide.net, wide.goal, -1, 0), 0, -1),
+      road = wide.net.via[wide.net.head[wide.start]],
+      moved = carry({ ...wide, goal }, tall, new Set([road]));
+    expect(goal).not.toBe(wide.goal);
+    expect(at(tall, moved.start)).toEqual(at(wide, wide.start));
+    expect(at(tall, moved.goal)).toEqual(at(wide, goal));
+    expect(moved.closed.map((k) => tall.source[k])).toEqual([wide.source[road]]);
   });
   it('見つけた道の線は、逆向きにたどる道でも途切れない', () => {
     const { start, goal } = TOWNS[0].town,

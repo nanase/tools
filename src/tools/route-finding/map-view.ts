@@ -32,18 +32,27 @@ export class MapView {
   private town: Town | null = null;
   private colors: Colors | null = null;
 
-  /** 縦横の大きさ [px] と文脈を合わせ、下地と名前を描く。pins は 2 つの印のある交差点 */
+  /** 縦横の大きさ [px] と文脈を合わせ、下地と名前を描く。pins は 2 つの印のある交差点（names も同じ） */
   fit(town: Town, C: Colors, pins: readonly number[]): void {
     this.town = town;
     this.colors = C;
     const { net, ground } = town,
-      { W, H } = this.size;
+      { W } = this.size;
     this.z = { k: W / net.W, w: Math.max(0.62, Math.min(1.1, W / 1150)) };
     const g = this.clear('ground');
     drawGround(g, net, ground, C, this.z);
-    if (this.z.w > 0.65) drawOneWay(g, net, C, this.z);
+    /* 縦長の図では印が小さすぎて読めない。凡例も style.css で隠す */
+    if (net.W > net.H) drawOneWay(g, net, C, this.z);
+    $('#rtf-bar').style.width = `${SCALE_M * this.z.k}px`;
+    this.names(pins);
+  }
 
-    const at = this.root.getBoundingClientRect(),
+  /** 名前を、重ねた部品と 2 つの印を避けて書き直す */
+  names(pins: readonly number[]): void {
+    const { town, colors: C } = this;
+    if (!town || !C) return;
+    const { W, H } = this.size,
+      at = this.root.getBoundingClientRect(),
       keep = [...(this.root.parentElement as HTMLElement).querySelectorAll(OVERLAYS)].map((e) => {
         const b = e.getBoundingClientRect(),
           grow = e.matches('.rtf-num') && W > EXCESS_PX * 4 ? EXCESS_PX : 0;
@@ -58,10 +67,9 @@ export class MapView {
       const [x, y] = this.toPx(v);
       keep.push({ x0: x - 30, x1: x + 30, y0: y - 50, y1: y + 22 });
     }
-    const names = this.context('names');
-    names.clearRect(0, 0, W, H);
-    drawNames(names, ground, C, { W, H, k: this.z.k, font: getComputedStyle(document.body).fontFamily, keep });
-    $('#rtf-bar').style.width = `${SCALE_M * this.z.k}px`;
+    const g = this.context('names');
+    g.clearRect(0, 0, W, H);
+    drawNames(g, town.ground, C, { W, H, k: this.z.k, font: getComputedStyle(document.body).fontFamily, keep });
   }
 
   /** 調べた範囲を消し、描き足す用意をする */

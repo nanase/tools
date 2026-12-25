@@ -91,6 +91,10 @@ export interface Town {
   ground: Ground;
   start: number;
   goal: number;
+  /** 切り出した範囲の北西の隅（データの座標） */
+  origin: readonly [x: number, y: number];
+  /** net.roads の、データの中での番号 */
+  source: number[];
 }
 
 /** 差で書いた並びを座標に戻す */
@@ -139,13 +143,15 @@ export function cut(d: PlaceJson, place: Place, W: number, H: number): Town {
     }
 
   const roads: Road[] = [],
+    source: number[] = [],
     unused: Ground['unused'] = [];
-  for (const { a, b, cls, one, len, mid } of all) {
+  all.forEach(({ a, b, cls, one, len, mid }, k) => {
     const ax = P[2 * a],
       ay = P[2 * a + 1],
       bx = P[2 * b],
       by = P[2 * b + 1];
-    if (keep[a] && keep[b])
+    if (keep[a] && keep[b]) {
+      source.push(k);
       roads.push({
         a: id[a],
         b: id[b],
@@ -156,8 +162,8 @@ export function cut(d: PlaceJson, place: Place, W: number, H: number): Town {
         len: Math.max(len, Math.hypot(ax - bx, ay - by)),
         kmh: SPEEDS[cls],
       });
-    else unused.push({ cls, line: [ax, ay, ...mid, bx, by] });
-  }
+    } else unused.push({ cls, line: [ax, ay, ...mid, bx, by] });
+  });
   const net = connect({ W, H, xs, ys, roads }),
     near = (at: LatLon): number => {
       const [x, y] = toXY(at);
@@ -177,5 +183,24 @@ export function cut(d: PlaceJson, place: Place, W: number, H: number): Town {
     },
     start: near(place.start),
     goal: near(place.goal),
+    origin: [X, Y],
+    source,
+  };
+}
+
+/** 切り出す範囲を替えたあとも、2 つの印と通行止めを同じ所に残す。範囲の外に出た通行止めは消える */
+export function carry(
+  from: Town,
+  to: Town,
+  closed: ReadonlySet<number>,
+): Pick<Town, 'start' | 'goal'> & { closed: number[] } {
+  const same = (v: number): number =>
+      nearNode(to.net, from.net.xs[v] + from.origin[0] - to.origin[0], from.net.ys[v] + from.origin[1] - to.origin[1]),
+    start = same(from.start),
+    goal = same(from.goal),
+    ids = new Set([...closed].map((k) => from.source[k]));
+  return {
+    ...(start === goal ? { start: to.start, goal: to.goal } : { start, goal }),
+    closed: to.source.flatMap((id, k) => (ids.has(id) ? [k] : [])),
   };
 }

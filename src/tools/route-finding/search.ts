@@ -1,5 +1,5 @@
 /** 最短の道の探し方。どれも、交差点を確定した順に記録する */
-import { costOf, type Metric, type Network } from './network';
+import { canEnter, costOf, type Metric, type Network } from './network';
 
 export type Method = 'dijkstra' | 'astar' | 'bi' | 'greedy' | 'bfs';
 export const METHODS: readonly (readonly [Method, string])[] = [
@@ -138,7 +138,7 @@ export function search(n: Network, how: Method, q: Query): Result {
       const u = n.to[e],
         k = n.via[e],
         r = n.roads[k];
-      if (done[u] || cost[k] === Infinity || (r.one && r.a !== v) || !better(v, u, k)) continue;
+      if (done[u] || cost[k] === Infinity || !canEnter(r, v) || !better(v, u, k)) continue;
       dist[u] = dist[v] + cost[k];
       hops[u] = hops[v] + 1;
       from[u] = k;
@@ -215,7 +215,7 @@ function bidirectional(n: Network, q: Query): Result {
         k = n.via[e],
         r = n.roads[k];
       /* 目的地の側は、一方通行を逆にたどる */
-      if (cost[k] === Infinity || (r.one && (i ? r.b : r.a) !== v)) continue;
+      if (cost[k] === Infinity || !canEnter(r, v, i === 1)) continue;
       const d = dist[i][v] + cost[k];
       if (!done[i][u] && d < dist[i][u] - EPS) {
         dist[i][u] = d;

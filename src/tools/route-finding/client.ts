@@ -17,7 +17,7 @@ import { MapView } from './map-view';
 import { type Metric, nearNode, nearRoad, stepNode } from './network';
 import { type Colors, readColors, routeLine, type Spread } from './paint';
 import { WEIGHT } from './params';
-import { cut, PLACES, type PlaceId, type PlaceJson, type Town, VIEW } from './places';
+import { carry, cut, PLACES, type Place, type PlaceId, type PlaceJson, type Town, VIEW } from './places';
 import { METHODS, type Method, type Result, search } from './search';
 import { Thumbs } from './thumbs';
 import { describe, NO_ROUTE, sayings, showCost, showExcess } from './words';
@@ -51,7 +51,9 @@ const params = new ParamGroup([WEIGHT], (_, changed) => {
 
 /* ---------- 今の状態 ---------- */
 const PLACE_IDS = PLACES.map((p) => p.v);
+/** 地図に出ている街と、最後に選んだ街（読み込みが済むまでは違う） */
 let place = PLACES.find((p) => p.v === storedOneOf('place', PLACE_IDS)) ?? PLACES[0],
+  wanted = place,
   town: Town | null = null,
   colors: Colors = readColors(),
   start = 0,
@@ -138,8 +140,9 @@ function show(): void {
 /** 読み込みを頼むたびに増やす。古い頼みの結果を、後から選んだ街に重ねない */
 let asked = 0;
 
-async function open(next: (typeof PLACES)[number], play: boolean): Promise<void> {
+async function open(next: Place, play: boolean): Promise<void> {
   const mine = ++asked;
+  wanted = next;
   busy(town ? '' : '地図を読み込み中…');
   let data: PlaceJson;
   try {
@@ -151,11 +154,15 @@ async function open(next: (typeof PLACES)[number], play: boolean): Promise<void>
   }
   if (mine !== asked) return;
   busy('');
+  const [W, H] = VIEW[narrow.matches ? 'tall' : 'wide'],
+    before = town && place === next ? { ...town, start, goal } : null,
+    fresh = cut(data, next, W, H),
+    kept = before && !play ? carry(before, fresh, closed) : { start: fresh.start, goal: fresh.goal, closed: [] };
   place = next;
-  const [W, H] = VIEW[narrow.matches ? 'tall' : 'wide'];
-  town = cut(data, place, W, H);
-  ({ start, goal } = town);
+  town = fresh;
+  ({ start, goal } = kept);
   closed.clear();
+  for (const k of kept.closed) closed.add(k);
   syncPlace();
   loop.cancel();
   view.fit(town, colors, [start, goal]);
@@ -203,13 +210,18 @@ const ARROWS: Record<string, readonly [number, number]> = {
 for (const { el, get, other, set } of PINS) {
   /** 押した所と、印の先とのずれ [px] */
   let grab: { id: number; dx: number; dy: number } | null = null;
+  const drop = (): void => {
+    if (!grab) return;
+    grab = null;
+    view.names([start, goal]);
+  };
   const move = (v: number): void => {
     if (v === get() || v === other()) return;
     set(v);
     solve(false);
   };
   el.addEventListener('pointerdown', (e) => {
-    if (!town || grab) return;
+    if (!town || grab || e.button !== 0) return;
     const at = mapEl.getBoundingClientRect(),
       [x, y] = view.toPx(get());
     grab = { id: e.pointerId, dx: x - (e.clientX - at.left), dy: y - (e.clientY - at.top) };
@@ -219,15 +231,14 @@ for (const { el, get, other, set } of PINS) {
     if (town && grab?.id === e.pointerId)
       move(nearNode(town.net, ...view.toMap(e.clientX + grab.dx, e.clientY + grab.dy)));
   });
-  for (const k of ['pointerup', 'pointercancel'] as const)
-    el.addEventListener(k, (e) => {
-      if (grab?.id === e.pointerId) grab = null;
-    });
+  /* 押したままほかの画面へ移ったときも、離したことにする */
+  el.addEventListener('lostpointercapture', drop);
   el.addEventListener('keydown', (e) => {
     const d = ARROWS[e.key];
     if (!d || !town || e.ctrlKey || e.metaKey || e.altKey) return;
     e.preventDefault();
-    move(stepNode(town.net, get(), d[0], d[1]));
+    move(stepNode(town.net, get(), d[0], d[1], other()));
+    view.names([start, goal]);
   });
 }
 
@@ -268,7 +279,7 @@ onThemeChange(() => {
 });
 /** 縦長と横長では切り出す範囲が違うので、街を開き直す */
 narrow.addEventListener('change', () => {
-  if (town) void open(place, false);
+  if (town) void open(wanted, wanted !== place);
 });
 let width = mapEl.clientWidth;
 new ResizeObserver(() => {

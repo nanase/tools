@@ -1,6 +1,6 @@
 /** 地図の下地・調べた範囲・見つけた道の描画。どれも m の座標で描く。m を px に直す変換は、呼ぶ側が設定しておく */
 import { cssVars } from '@lib/ui/theme';
-import { lineOf, type Network } from './network';
+import { canEnter, lineOf, type Network } from './network';
 import type { Ground } from './places';
 import type { Result } from './search';
 
@@ -205,7 +205,7 @@ export class Spread {
           k = n.via[e];
         if (closed.has(k)) continue;
         if (!done[side][u]) {
-          if (!done[1 - side][u]) open.add(u);
+          if (!done[1 - side][u] && canEnter(n.roads[k], v, side === 1)) open.add(u);
           continue;
         }
         const p = lineOf(n, k);
