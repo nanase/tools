@@ -1,0 +1,52 @@
+---
+// 曲の出典。旋律の音の高さと長さだけを、下の楽譜から取った
+import Fact from '@components/Fact.astro';
+import Source from '@components/Source.astro';
+import Sources from '@components/Sources.astro';
+
+const wiki = (page: string, lang = 'en'): string => `https://${lang}.wikipedia.org/wiki/${encodeURI(page)}`;
+const LIST = [
+  {
+    t: 'アメイジング・グレイス',
+    sub: 'アメリカの賛美歌の旋律「New Britain」',
+    u: wiki('Amazing_Grace'),
+    k: '英語版「Amazing Grace」',
+  },
+  {
+    t: '家路（交響曲「新世界より」）',
+    sub: 'ドヴォルザーク「交響曲 第 9 番」作品 95 の第 2 楽章から',
+    u: wiki('Symphonie_nº_9_de_Dvořák', 'fr'),
+    k: 'フランス語版「Symphonie nº 9 de Dvořák」',
+  },
+  {
+    t: '歓喜の歌（交響曲第 9 番）',
+    sub: 'ベートーヴェン「交響曲 第 9 番」作品 125 から',
+    u: wiki('Symphony_No._9_(Beethoven)'),
+    k: '英語版「Symphony No. 9 (Beethoven)」',
+  },
+  {
+    t: 'きらきら星',
+    sub: 'フランスの民謡',
+    u: wiki('Twinkle,_Twinkle,_Little_Star'),
+    k: '英語版「Twinkle, Twinkle, Little Star」',
+  },
+  {
+    t: '蛍の光（オールド・ラング・サイン）',
+    sub: 'スコットランドの民謡',
+    u: wiki('Auld_Lang_Syne'),
+    k: '英語版「Auld Lang Syne」',
+  },
+  { t: 'ロンドンデリーの歌', sub: 'アイルランドの民謡', u: wiki('Londonderry_Air'), k: '英語版「Londonderry Air」' },
+];
+---
+<p>どの曲も著作権の保護期間が終わった旋律です。Wikipedia の記事にある楽譜から音の高さと長さだけを取りました。伴奏の和音はこのツールで付けました。</p>
+<Sources>
+  {LIST.map((s) => (
+    <Source title={s.t} sub={s.sub}>
+      <ul class="tl">
+        <Fact k="楽譜">Wikipedia <a href={s.u}>{s.k}</a></Fact>
+        <Fact k="ライセンス">パブリックドメイン（旋律）</Fact>
+      </ul>
+    </Source>
+  ))}
+</Sources>

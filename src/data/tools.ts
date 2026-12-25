@@ -308,7 +308,7 @@ const LIST = [
     t: 'FM音源',
     d: '4 つのオペレータの FM 音源で波形と音を作ります',
     ic: 'fm',
-    r: ['spectrum', 'oscilloscope', 'organ', 'waveform'],
+    r: ['spectrum', 'theremin', 'organ', 'waveform'],
     k: 'fm synth synthesizer ヤマハ yamaha シンセサイザー 周波数変調 オペレータ アルゴリズム 変調指数 opn ym2612 ym2203 ym2608 ベッセル 音色 演奏 曲 トルコ行進曲 エンターテイナー ラグ エリーゼのために オーディオ audio',
   },
   {
@@ -479,7 +479,7 @@ const LIST = [
     t: 'ヴァイオリン',
     d: 'ヴァイオリンの弓・弦・胴を物理モデルで計算して鳴らします',
     ic: 'vn',
-    r: ['guitar', 'tuner', 'piano', 'trumpet'],
+    r: ['guitar', 'tuner', 'theremin', 'trumpet'],
     k: 'violin bowed string acoustic physical model 物理モデル 弓 bow 擦弦 弓圧 bow force 弓速 bow speed 駒 bridge ヘルムホルツ運動 helmholtz motion シェレンゲ schelleng 摩擦 friction 松脂 rosin 重音 double stop ビブラート vibrato 胴 body 弱音器 mute 残響 reverb モード合成 modal synthesis 演奏 バッハ bach シャコンヌ chaconne パルティータ partita エクルズ eccles オーディオ audio 音響モデル',
   },
   {
@@ -499,6 +499,15 @@ const LIST = [
     ic: 'rd',
     r: ['trumpet', 'organ', 'tuner', 'temperament'],
     k: 'recorder リコーダー ソプラノリコーダー soprano descant 縦笛 たて笛 ブロックフレーテ blockflote 笛 flute 木管 woodwind acoustic physical model 物理モデル 運指 運指表 指使い 指孔 トーンホール tone hole バロック式 baroque ジャーマン式 german サミング thumbing 歌口 エッジ エッジトーン edge tone ラビューム labium ウィンドウェイ windway 噴流 ジェット jet 息 圧力 breath 共鳴 resonance 倍音 オーバーブロー overblow 音楽の授業 小学校 演奏 midi グリーンスリーブス greensleeves 歓喜の歌 ode to joy きらきら星 twinkle オーディオ audio 音響モデル',
+  },
+  {
+    id: 'theremin',
+    c: '楽器',
+    t: 'テルミン',
+    d: '手をかざして弾く楽器をパネルの上で試奏します',
+    ic: 'te',
+    r: ['fm-synth', 'violin', 'am-radio', 'crystal-oscillator'],
+    k: 'theremin テルミン テレミン レフ・テルミン 電子楽器 世界最古の電子楽器 触らない 手をかざす 空中 アンテナ antenna 静電容量 capacitance コンデンサ capacitor 発振 発振回路 oscillator lc 高周波 ヘテロダイン heterodyne うなり beat 差周波 音程 pitch 音量 volume ポルタメント portamento グリッサンド glissando ビブラート vibrato rca moog etherwave 音色 伴奏 ガイド 演奏 アメイジング・グレイス amazing grace 家路 新世界より 歓喜の歌 ode to joy きらきら星 twinkle 蛍の光 auld lang syne ロンドンデリーの歌 londonderry air オーディオ audio webgl',
   },
   {
     id: 'xylophone',
