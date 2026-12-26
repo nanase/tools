@@ -1,5 +1,6 @@
 /** 受動素子の組み合わせのページの入口: 入力 → 探索（Worker）→ 結果・回路・候補・代入式 */
 
+import { perfNow } from '@lib/num/clock';
 import { eList, inSeries, type Series, same } from '@lib/num/eseries';
 import { fmt, fmtR, parts, ro } from '@lib/num/format';
 import { parse } from '@lib/num/parse';
@@ -11,9 +12,22 @@ import { ParamGroup } from '@lib/ui/param';
 import { addRow, mark } from '@lib/ui/reset';
 import { store, stored } from '@lib/ui/store';
 import { BOX_H, BOX_W, circuitSvg } from './circuit';
-import { errTxt, type TyState, usable } from './model';
+import { type Cand, errTxt, type TyState, usable } from './model';
 import { K, type N, NS, NUM_KEYS, type NumKey, numDef, numPatch, STOPS, TY, TYPES, type Ty } from './params';
-import { apply, begin, busy, halt, LATE, late, type Res, type Results, type Run, type St, settling } from './results';
+import {
+  apply,
+  begin,
+  busy,
+  choose,
+  halt,
+  LATE,
+  late,
+  type Res,
+  type Results,
+  type Run,
+  type St,
+  settling,
+} from './results';
 import type { FromWorker, ToWorker } from './worker';
 
 initToolPage();
@@ -251,12 +265,13 @@ function stopWorker(): void {
 }
 function run(): void {
   clearTimeout(runT);
+  runT = undefined;
   stopWorker();
   const s = ST[ty],
     vals = usable(es, s);
   const rq: Run = { ty, t: s.t };
   RUN = rq;
-  const rs = begin(RES, rq, vals.length > 0, performance.now());
+  const rs = begin(RES, rq, vals.length > 0, perfNow());
   RES = rs;
   if (vals.length) {
     try {
@@ -277,15 +292,24 @@ function run(): void {
     }
   }
   /* 候補が届かないままでも、前の結果だと知らせる。続けて始めたときも、最初に古くなった時刻から数える */
-  const now = performance.now(),
+  const now = perfNow(),
     first = Math.min(...NS.map((n) => rs[n].old ?? Infinity));
   clearTimeout(lateT);
   if (first < Infinity) lateT = setTimeout(paint, Math.max(0, first + LATE - now) + 20);
   paint();
 }
 function abort(): void {
+  /* 描き直す前に探索が終わっていたら、することはない。待っている探索も残す */
+  if (!RES || !busy(RES)) return;
   stopWorker();
-  if (RES) halt(RES, 'abort', RUN);
+  if (runT !== undefined) {
+    /* 入力を変えた後に待っている探索も取りやめる。届いていた候補は変える前の条件のものなので、残さない */
+    clearTimeout(runT);
+    runT = undefined;
+    RUN = { ty, t: ST[ty].t };
+    RES = begin(null, RUN, true, perfNow());
+  }
+  halt(RES, 'abort', RUN);
   paint();
 }
 function onMsg(rs: Results, d: FromWorker, rq: Run): void {
@@ -315,8 +339,9 @@ let paintRaf = 0;
 function paint(): void {
   if (!paintRaf) paintRaf = requestAnimationFrame(render);
 }
-/** いま #cmbw に出している図と、出している本数・候補の探索 */
+/** いま #cmbw に出している図と、出している本数・候補・候補の探索 */
 let figShown = '',
+  listShown: Cand[] = [],
   nShown: N | null = null,
   listRun: Run | null = null;
 function render(): void {
@@ -324,7 +349,7 @@ function render(): void {
   if (!RES) return;
   const r = RES[nSel],
     rs = RES,
-    now = performance.now(),
+    now = perfNow(),
     old = late(r, now),
     c = r.list[r.sel],
     T = TY[r.run.ty],
@@ -373,6 +398,7 @@ function render(): void {
   /* 別の探索の候補に替わったら、選んだ候補が見えるよう先頭へ戻す */
   if (listRun !== r.run) $('#clist').scrollTop = 0;
   listRun = r.run;
+  listShown = r.list;
   /* 回路がないときも、回路図と同じ縦横比の枠を取っておく */
   const fig = c
     ? circuitSvg(c, r.run.ty)
@@ -402,9 +428,10 @@ new Choice($('#nsel'), (v) => {
 $('#clist').addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLElement>('button.cr');
   if (!b) return;
-  if (RES) RES[nSel].sel = Number(b.dataset.i);
+  if (!RES) return;
+  choose(RES[nSel], listShown[Number(b.dataset.i)]);
   render();
-  $<HTMLElement>(`#clist button[data-i="${b.dataset.i}"]`).focus();
+  $('#clist').querySelector<HTMLElement>(`button[data-i="${RES[nSel].sel}"]`)?.focus();
 });
 runBtn.addEventListener('click', () => {
   if (runBtn.dataset.a === 'stop') abort();

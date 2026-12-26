@@ -21,6 +21,7 @@ import {
   apply,
   begin,
   busy,
+  choose,
   halt,
   LATE,
   late,
@@ -216,14 +217,46 @@ describe('探索と結果の入れ替え', () => {
     }
   });
 
-  it('同じ探索の途中経過では、選んだ候補を値で選び直す', () => {
+  it('自分で選んでいなければ、途中で良い候補が見つかるたびに一番良い候補を出す', () => {
+    const rs = begin(null, A, true, 0),
+      best: Found = { v: 1234, t: ['S', 1200, ['S', 12, 22]] };
+    apply(rs, { k: 'p', n: 3, p: 0.1, list: fa }, A);
+    apply(rs, { k: 'p', n: 3, p: 0.2, list: [best, ...fa] }, A);
+    expect(rs[3].sel).toBe(0);
+    apply(rs, { k: 'e', n: 3, r: 'all', list: [best, ...fa] }, A);
+    expect(rs[3].sel).toBe(0);
+    /* 前の探索で選んだことは、新しい探索に持ち越さない */
+    choose(rs[3], rs[3].list[2]);
+    const next = begin(rs, B, true, 0);
+    expect(next[3].sel).toBe(2);
+    apply(next, { k: 'p', n: 3, p: 0.1, list: fb }, B);
+    apply(next, { k: 'p', n: 3, p: 0.2, list: [{ v: 1e-6, t: ['S', 5e-7, 5e-7] }, ...fb] }, B);
+    expect(next[3].sel).toBe(0);
+  });
+
+  it('同じ探索の途中経過では、自分で選んだ候補を値で選び直す', () => {
     const rs = begin(null, A, true, 0);
     apply(rs, { k: 'p', n: 3, p: 0.1, list: fa }, A);
-    rs[3].sel = 1;
+    const shown = rs[3].list;
+    choose(rs[3], shown[1]);
+    expect(rs[3].sel).toBe(1);
     apply(rs, { k: 'p', n: 3, p: 0.2, list: [{ v: 1234, t: ['S', 1234, 0] }, ...fa] }, A);
     expect(rs[3].sel).toBe(2);
+    /* 描き直す前の一覧で押しても、押した候補を選ぶ。もうない候補なら変えない */
+    choose(rs[3], shown[0]);
+    expect(rs[3].sel).toBe(1);
     apply(rs, { k: 'e', n: 3, r: 'all', list: fa.slice(0, 1) }, A);
+    choose(rs[3], shown[1]);
     expect(rs[3].sel).toBe(0);
+  });
+
+  it('値がごく近い候補が並んでいても、選んだ候補を取り違えない', () => {
+    const near = [0, 1e-11, 2e-11].map((d): Found => ({ v: 1234 * (1 + d), t: ['S', 1200, 34] })),
+      rs = begin(null, A, true, 0);
+    apply(rs, { k: 'p', n: 4, p: 0.1, list: near.slice(1) }, A);
+    choose(rs[4], rs[4].list[1]);
+    apply(rs, { k: 'e', n: 4, r: 'all', list: near }, A);
+    expect(rs[4].sel).toBe(2);
   });
 });
 
