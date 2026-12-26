@@ -23,7 +23,7 @@ export interface WalkHead {
 const HEAD_Z = 5.4;
 const POLE_R = 0.12;
 const WALK_POLE_R = 0.07;
-/** 縁石から柱の中心まで。歩行者は縁石から 1.1 m より奥を歩く */
+/** 縁石から柱の中心まで。歩道に沿って歩く人は、縁石から 1.1 m より奥を通る。横断歩道の近くでは縁石まで寄るので、柱を道に沿って動かすと当たる */
 const SETBACK = 0.55;
 /** 灯器の中心から、その後ろの腕と柱の中心まで */
 const ARM_BACK = 0.15;

@@ -294,6 +294,7 @@ describe('車と歩行者の流れ', () => {
       timing({ arrow: [6, 0] }),
       flow(450, { walkers: 600 }),
     ],
+    ['横断歩道なし', layout([2, 'right'], [1, 'none'], 'none'), heavy, flow(500, { left: 0.4, bus: 0.2 })],
   ];
   it.each(cases)('%s で、車が車・歩行者・信号機の柱に重ならず、流れが止まらない', (_, l, t, f) => {
     const s = new Traffic(new Road(l), t, f, 5),
