@@ -1,0 +1,514 @@
+/**
+ * DCT と DFT のページの入口。写真全体を 2 次元の DFT と DCT にかけ、波の細かさで 6 つの層に分けて重ねる。
+ * 計算は core.ts（頼み方は engine.ts）、絵は draw.ts、画像の読み込みは photos.ts にある
+ */
+import { bindFileInput, loadImageElement } from '@lib/imgfmt/file';
+import { clamp } from '@lib/num/clamp';
+import { initToolPage } from '@lib/page/tool-page';
+import { widthQuery } from '@lib/ui/breakpoints';
+import { Choice } from '@lib/ui/choice';
+import { $, $$, setText } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
+import { initFullscreen } from '@lib/ui/fullscreen';
+import { RM } from '@lib/ui/motion';
+import { drawChart, drawPhoto, HELD, type Mark, put, type Sheets, sheet } from './draw';
+import { Engine } from './engine';
+import { mountHow } from './how';
+import { EDGE, type Hand, LAYERS, type Reply, type Side, TILE } from './msg';
+import { loadPhoto, OWN, PHOTO0, square } from './photos';
+
+initToolPage();
+
+/** 写真の一辺の画素。狭い画面では半分にして、計算を 4 分の 1 にする */
+const N = matchMedia(widthQuery('--min-720')).matches ? 1024 : 512;
+/** 波の細かさの上限（右下の角） */
+const FINEST = N * Math.SQRT1_2;
+
+const photo = $<HTMLCanvasElement>('#dct-photo'),
+  spec = $<HTMLCanvasElement>('#dct-spec'),
+  why = $<HTMLButtonElement>('#dct-why'),
+  stage = $('#dct-stage'),
+  setup = $('#dct-set'),
+  fileMsg = $('#dct-file-msg'),
+  layers = $$<HTMLButtonElement>('#dct-layers button');
+const thumb = (l: number): HTMLCanvasElement => $<HTMLCanvasElement>('canvas', layers[l]);
+
+const sides: Sheets[] = [0, 1].map(() => ({
+  pic: sheet(N),
+  dim: sheet(1),
+  lit: sheet(1),
+  red: sheet(1),
+  tile: Array<null>(LAYERS).fill(null),
+  made: null,
+  ready: false,
+}));
+
+/* ---------- 選んでいる波 ---------- */
+let kind: Side = 0,
+  mode: 'layers' | Hand = 'layers',
+  hand: Hand = 'in',
+  ring = 24,
+  trail: Mark[] = [];
+/** 層ごとの行き先（0 か 1）と、今の重み */
+const on = Array<number>(LAYERS).fill(0),
+  w = Array<number>(LAYERS).fill(0);
+
+/* ---------- 計算の頼み ---------- */
+let song = 0,
+  /** 今の写真。頼み先を替えたときに渡し直す */
+  source: HTMLCanvasElement | null = null,
+  photoId: string = PHOTO0,
+  /** 反対側の端とつながる写真か。計算が届くまでは分からない */
+  joined: boolean | null = null,
+  /** 選んだ波が変わり、絵を作り直していない */
+  stale = false,
+  drag = false;
+
+const engine = new Engine({
+  spawn: () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
+  local: () => import('./core'),
+  onReply: receive,
+  onSwitch: handOver,
+  onDead: () => setText('#dct-state', '計算できませんでした。'),
+});
+
+function receive(m: Reply): void {
+  if (m.t === 'fail' || m.no !== song) return;
+  const s = sides[m.kind];
+  if (m.t === 'made') {
+    s.made = m;
+    put(s.pic, m.n, m.px);
+    label();
+  } else if (m.t === 'chart') {
+    put(s.dim, m.n, m.dim);
+    put(s.lit, m.n, m.lit);
+    if (m.red) put(s.red, m.n, m.red);
+    s.ready = true;
+    joined = m.joined;
+    note();
+  } else {
+    const c = sheet(TILE);
+    put(c, TILE, m.px);
+    s.tile[m.l] = c;
+    if (m.kind === kind) face(m.l);
+  }
+  loop.start();
+  behind();
+}
+/** 写真となぞった所を渡し、計算を初めから頼む */
+function handOver(): void {
+  const x = source?.getContext('2d', { willReadFrequently: true });
+  if (!x) return;
+  const rgba = x.getImageData(0, 0, N, N).data as Uint8ClampedArray<ArrayBuffer>;
+  song++;
+  joined = null;
+  setText('#dct-state', '');
+  for (const s of sides) {
+    s.made = null;
+    s.ready = false;
+    s.tile.fill(null);
+  }
+  engine.ask({ t: 'load', no: song, n: N, rgba }, [rgba.buffer]);
+  for (const [x0, y0, r, from] of trail) engine.ask({ t: 'dabs', kind: from, at: [[x0, y0]], r });
+  stale = true;
+  loop.start();
+}
+/** 頼んだ絵が戻るまで次を頼まない。その間に変わった分は、戻ってからまとめて頼む */
+function order(): void {
+  if (!stale || engine.waiting || !source) return;
+  engine.order({ t: 'want', no: song, kind, mode, ring, w: [...w], draft: drag });
+  stale = false;
+}
+
+/** 層の見本を、今の変換のものに替える */
+function face(l: number): void {
+  const c = sides[kind].tile[l];
+  if (c) thumb(l).getContext('2d')?.drawImage(c, 0, 0);
+}
+/** 写真の左下の知らせ */
+function label(): void {
+  const m = sides[kind].made;
+  if (!m) return;
+  const t = m.same
+    ? '元と同じ'
+    : m.gain > 1
+      ? `明暗を ${m.gain} 倍に強調`
+      : m.miss === null
+        ? ''
+        : `元との差 ${m.miss.toFixed(1)} %`;
+  setText('#dct-state', t);
+}
+/** 写真の外側を見ているときの説明 */
+function note(): void {
+  const stripe = photoId === 'stripe';
+  setText('#dct-edge', kind ? '端で折り返す' : '端と端をつなぐ');
+  setText(
+    '#dct-red',
+    joined === null
+      ? ''
+      : kind
+        ? stripe
+          ? '縞が折れて余分な波が出る'
+          : '端の段差から出る波がない'
+        : joined
+          ? `${stripe ? '縞' : '端'}がつながり余分な波はほとんど出ない`
+          : '赤は端の段差から出た波',
+  );
+}
+
+/* ---------- 動き ---------- */
+/** 写真の外側へ引く進みと、行き先 */
+let zoom = 0,
+  aim = 0,
+  /** DFT から DCT への切り替わりの進み */
+  turn = 0,
+  /** 光らせる層と、残りの秒数 */
+  mark = -1,
+  glow = 0;
+/** 開いた直後に層を重ねていく動きの秒数（−1 で動きなし）と、重ねた層の数 */
+let intro = -1,
+  sent = 0;
+/** 重ね始めるまでと、次の層までの秒数 */
+const LEAD = 0.4,
+  STEP = 0.8;
+/** 輪のつまみの向き。1 度触るまでの秒数を idle で数える */
+let grip = Math.PI / 4,
+  tried = false,
+  idle = 0;
+/** 触っていない間だけ、つまみのある輪を小さく揺らす。2 秒揺れて 4 秒休み、3 回で終える */
+const swaying = (): boolean => !tried && !RM.matches && idle < 18;
+function sway(): number {
+  const t = idle % 6;
+  return swaying() && t < 2 ? 18 * Math.sin(Math.PI * t) * Math.sin((Math.PI * t) / 2) : 0;
+}
+const smooth = (v: number): number => v * v * (3 - 2 * v);
+const slide = (v: number, to: number, dt: number): number =>
+  RM.matches ? to : to > v ? Math.min(to, v + dt) : Math.max(to, v - dt);
+
+function draw(): void {
+  const knob =
+    mode === 'layers'
+      ? intro < 0 && hand !== 'pen'
+        ? { r: EDGE[HELD] + sway(), angle: grip }
+        : null
+      : mode === 'pen'
+        ? null
+        : { r: ring, angle: grip };
+  const v = { n: N, kind, mode, w, ring, zoom: smooth(zoom), turn: smooth(turn), trail, mark, glow, knob };
+  drawPhoto(photo, sides, v);
+  drawChart(spec, sides, v);
+}
+const loop = frameLoop(
+  (dt) => {
+    engine.tick(dt);
+    if (intro >= 0) stackUp(dt);
+    for (let l = 0; l < LAYERS; l++) {
+      if (w[l] === on[l]) continue;
+      w[l] = slide(w[l], on[l], dt / (on[l] ? 0.3 : 0.25));
+      if (mode === 'layers') stale = true;
+    }
+    zoom = slide(zoom, aim, dt / 0.7);
+    /* 絵ができる前に切り替えると黒く見えるので、待つ */
+    if (sides[kind].made) turn = slide(turn, kind, dt / 0.55);
+    if (glow > 0) glow -= dt;
+    if (intro < 0) idle += dt;
+    const ask = aim === 0 && kind === 0 && joined === false && mode === 'layers' && !on.includes(0) && intro < 0;
+    why.style.visibility = ask ? '' : 'hidden';
+    order();
+    draw();
+    /* 変わるものがなければ止める。次に何かが変わる所で loop.start() を呼ぶ */
+    return (
+      engine.waiting ||
+      stale ||
+      intro >= 0 ||
+      zoom !== aim ||
+      turn !== kind ||
+      glow > 0 ||
+      swaying() ||
+      w.some((v, l) => v !== on[l])
+    );
+  },
+  { maxDt: 0.05 },
+);
+/** 層を 1 つずつ重ねる。見本の計算が間に合わないときは待つ */
+function stackUp(dt: number): void {
+  if (sides[kind].tile[sent] || intro < LEAD) intro += dt;
+  while (sent < LAYERS && sides[kind].tile[sent] && (RM.matches || intro >= LEAD + sent * STEP)) {
+    add(sent);
+    sent++;
+  }
+  if (sent === LAYERS) intro = -1;
+}
+
+/**
+ * 裏のタブではコマが進まないので、重ねる動きを省いて出来上がりだけを描いておく。動きは表に出たときに見せる
+ */
+let unseen = false,
+  timer = 0;
+function behind(): void {
+  if (!document.hidden) return;
+  if (intro >= 0) {
+    unseen = true;
+    settle();
+  }
+  /* 裏では計算が遅いので、1 枚目はいちばんゆるやかな層だけで描く */
+  const rough = !sides[kind].made;
+  for (let l = 0; l < LAYERS; l++) {
+    const v = rough && l ? 0 : on[l];
+    if (w[l] === v) continue;
+    w[l] = v;
+    stale = true;
+  }
+  zoom = aim;
+  if (sides[kind].made) turn = kind;
+  order();
+  draw();
+}
+function watch(): void {
+  clearInterval(timer);
+  if (document.hidden)
+    timer = window.setInterval(() => {
+      if (stale) behind();
+    }, 300);
+  else {
+    if (unseen && mode === 'layers' && !aim) replay();
+    unseen = false;
+    loop.start();
+  }
+}
+document.addEventListener('visibilitychange', watch);
+
+/* ---------- 層 ---------- */
+/** 結果の絵で、その層の範囲を光らせる */
+function point(l: number): void {
+  mark = l;
+  glow = 0.9;
+  loop.start();
+}
+function add(l: number): void {
+  on[l] = 1;
+  press();
+  point(l);
+}
+/** 層のうち、使っている割合（0〜1）。輪が層の途中を通るときは半端になる */
+function used(l: number): number {
+  if (mode === 'layers') return on[l];
+  if (mode === 'pen') return 0;
+  /* 境目のすぐ近くは、境目ちょうどとみなす */
+  const r = EDGE.find((e) => Math.abs(e - ring) <= 0.5) ?? ring,
+    lo = l ? EDGE[l - 1] : 0,
+    q = clamp((r - lo) / ((EDGE[l] ?? FINEST) - lo), 0, 1);
+  return mode === 'in' ? q : 1 - q;
+}
+function press(): void {
+  for (const [l, b] of layers.entries()) {
+    const q = used(l);
+    b.setAttribute('aria-pressed', q === 1 ? 'true' : q > 0 ? 'mixed' : 'false');
+    thumb(l).style.opacity = q > 0 && q < 1 ? (0.28 + 0.6 * q).toFixed(2) : '';
+  }
+}
+/** 重ねていく動きを終え、すべての層を重ねる */
+function settle(): void {
+  if (intro < 0) return;
+  intro = -1;
+  on.fill(1);
+  press();
+}
+function use(m: typeof mode): void {
+  settle();
+  mode = m;
+  stale = true;
+  press();
+  loop.start();
+}
+function replay(): void {
+  mode = 'layers';
+  on.fill(0);
+  w.fill(0);
+  intro = 0;
+  sent = 0;
+  stale = true;
+  press();
+  loop.start();
+}
+for (const [l, b] of layers.entries()) {
+  b.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'mouse' && intro < 0) point(l);
+  });
+  b.addEventListener('click', () => {
+    /* 操作の案内は、1 度押したら消す */
+    $('#dct-tip').hidden = true;
+    if (mode === 'layers') settle();
+    else {
+      /* 輪で丸ごと使っていた層から始める */
+      for (const [i, q] of layers.map((_, j) => Math.floor(used(j))).entries()) {
+        on[i] = q;
+        w[i] = q;
+      }
+      use('layers');
+    }
+    if (on[l]) {
+      on[l] = 0;
+      press();
+      point(l);
+    } else add(l);
+  });
+}
+
+/* ---------- 結果の絵をつかむ・なぞる ---------- */
+let last: readonly [x: number, y: number] | null = null;
+function setRing(r: number): void {
+  tried = true;
+  ring = clamp(r, 1.5, FINEST);
+  spec.ariaValueNow = String(Math.round(ring));
+  spec.ariaValueText = `写真の幅の中で ${Math.round(ring)} 回くり返す波${hand === 'out' ? 'より細かい波' : 'まで'}`;
+  use(hand);
+}
+function trace(e: PointerEvent): void {
+  const box = spec.getBoundingClientRect(),
+    per = (kind ? N / 2 : N) / box.width,
+    mid = kind ? 0 : box.width / 2,
+    x = (e.clientX - box.left - mid) * per,
+    y = (e.clientY - box.top - mid) * per;
+  if (hand !== 'pen') {
+    grip = Math.atan2(y, x);
+    setRing(Math.hypot(x, y));
+    return;
+  }
+  tried = true;
+  /* 前の点との間を、丸が途切れない間隔で埋める */
+  const r = Math.max(7, 5 * per),
+    [px, py] = last ?? [x, y],
+    steps = Math.max(1, Math.ceil(Math.hypot(x - px, y - py) / (r * 0.7))),
+    at: [number, number][] = [];
+  for (let q = 1; q <= steps; q++) at.push([px + ((x - px) * q) / steps, py + ((y - py) * q) / steps]);
+  for (const [a, b] of at) trail.push([a, b, r, kind]);
+  engine.ask({ t: 'dabs', kind, at, r });
+  last = [x, y];
+  use('pen');
+}
+spec.addEventListener('pointerdown', (e) => {
+  spec.setPointerCapture(e.pointerId);
+  drag = true;
+  last = null;
+  stage.classList.add('dct-drag');
+  trace(e);
+});
+spec.addEventListener('pointermove', (e) => {
+  if (drag) trace(e);
+});
+function lift(): void {
+  if (!drag) return;
+  drag = false;
+  /* 粗い絵を、細かい絵に描き直す */
+  stale = true;
+  stage.classList.remove('dct-drag');
+  loop.start();
+}
+spec.addEventListener('pointerup', lift);
+spec.addEventListener('pointercancel', lift);
+spec.addEventListener('keydown', (e) => {
+  const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
+  if (!d || hand === 'pen') return;
+  e.preventDefault();
+  setRing((mode === 'layers' ? EDGE[HELD] : ring) * 1.12 ** d);
+});
+
+/* ---------- ボタン ---------- */
+const view = new Choice<'in' | 'out'>($('#dct-view'), (v) => look(v === 'out'));
+/** 写真の外側を見せる・戻す */
+function look(out: boolean): void {
+  settle();
+  aim = out ? 1 : 0;
+  view.set(out ? 'out' : 'in');
+  stage.classList.toggle('dct-out', out);
+  loop.start();
+}
+photo.addEventListener('click', () => look(!aim));
+why.addEventListener('click', () => {
+  look(true);
+  /* スマートフォンでは写真が画面の上に隠れているので、写真と結果の両方が見える所へ戻す */
+  if (photo.getBoundingClientRect().top < 0)
+    stage.scrollIntoView({ block: 'start', behavior: RM.matches ? 'auto' : 'smooth' });
+});
+new Choice<'0' | '1'>($('#dct-kind'), (v) => {
+  kind = v === '1' ? 1 : 0;
+  for (let l = 0; l < LAYERS; l++) face(l);
+  stale = true;
+  note();
+  label();
+  loop.start();
+});
+new Choice<Hand>($('#dct-hand'), (v) => {
+  hand = v;
+  stage.classList.toggle('dct-pen', v === 'pen');
+  trail = [];
+  engine.ask({ t: 'wipe' });
+  ring = 24;
+  use(v);
+});
+$('#dct-again').addEventListener('click', () => {
+  look(false);
+  replay();
+});
+initFullscreen({
+  root: stage,
+  btn: $<HTMLButtonElement>('#dct-fs'),
+  move: () => [[$('#dct-kind'), $('#dct-tools')]],
+});
+new ResizeObserver(() => loop.start()).observe(stage);
+
+/* ---------- 画像 ---------- */
+const EMPTY = fileMsg.textContent ?? '';
+let own: { name: string; pic: HTMLCanvasElement } | null = null,
+  /** 画像を選ぶたびに進める。後から届いた前の画像は使わない */
+  pick = 0;
+function tell(text: string, bad = false): void {
+  fileMsg.classList.toggle('er', bad);
+  setText(fileMsg, text);
+}
+function show(id: string, pic: HTMLCanvasElement): void {
+  source = pic;
+  photoId = id;
+  trail = [];
+  handOver();
+  note();
+  if (mode === 'layers' && !aim) replay();
+  behind();
+}
+async function choose(v: string): Promise<void> {
+  const mine = ++pick;
+  tell(own?.name ?? EMPTY);
+  if (v === OWN) {
+    if (own) {
+      show(OWN, own.pic);
+      return;
+    }
+    /* 手元の画像は保存しないので、開き直したときは初めの見本に戻す */
+    photo$.choose(PHOTO0);
+  }
+  const id = v === OWN ? PHOTO0 : v,
+    pic = await loadPhoto(id, N).catch(() => null);
+  if (mine !== pick) return;
+  if (pic) show(id, pic);
+  else setText('#dct-state', '写真を読み込めませんでした。');
+}
+bindFileInput($('#dct-file-btn'), $<HTMLInputElement>('#dct-file'), [stage, setup], async (f) => {
+  const mine = ++pick;
+  try {
+    const pic = square(await loadImageElement(f), N);
+    if (mine !== pick) return;
+    own = { name: f.name, pic };
+    setup.classList.add('dct-has-own');
+    photo$.set(OWN);
+    tell(f.name);
+    show(OWN, pic);
+  } catch {
+    if (mine === pick) tell(`${f.name} を画像として読めませんでした`, true);
+  }
+});
+const photo$ = new Choice<string>($('#p-photo'), (v) => void choose(v));
+watch();
+void choose(photo$.value);
+spec.ariaValueMax = String(Math.round(FINEST));
+mountHow($('#dct-how'));

@@ -795,7 +795,7 @@ const LIST = [
     t: 'JPEG',
     d: 'JPEG に符号化する過程を順に解説して圧縮の結果と画質を比べます',
     ic: 'jp',
-    r: ['png', 'image-optimizer', 'video-compression', 'color-space'],
+    r: ['png', 'image-optimizer', 'video-compression', 'dct-dft'],
     k: 'jpeg jpg 画像 圧縮 image compression dct 離散コサイン変換 量子化 quantization ハフマン huffman ジグザグ zigzag ycbcr 色差 間引き chroma subsampling 4:2:0 ブロックノイズ psnr',
   },
   {
@@ -1367,8 +1367,17 @@ const LIST = [
     t: 'FFT',
     d: 'バタフライ図の上を値が流れる様子を見ます',
     ic: 'ff',
-    r: ['spectrum', 'convolution', 'wavelet', 'focusing-mask'],
+    r: ['spectrum', 'convolution', 'wavelet', 'dct-dft'],
     k: 'fft 高速フーリエ変換 fast fourier transform dft 離散フーリエ変換 バタフライ butterfly cooley tukey クーリー テューキー 時間間引き decimation in time dit 周波数間引き decimation in frequency dif gentleman sande ビット反転 bit reversal 並べ替え 回転因子 twiddle factor 基数 2 radix-2 基数 4 分割基数 split radix 計算量 演算量 n log n 複素数 complex gauss ガウス 数学 math',
+  },
+  {
+    id: 'dct-dft',
+    c: '数学',
+    t: 'DCT と DFT',
+    d: '写真を波の層に分けて重ね DFT と DCT の違いを見比べます',
+    ic: 'dct',
+    r: ['fft', 'jpeg', 'wavelet', 'image-convolution'],
+    k: 'dct 離散コサイン変換 discrete cosine transform dft 離散フーリエ変換 discrete fourier transform 2 次元 2d フーリエ変換 fourier 画像 写真 image 空間周波数 spatial frequency 周波数成分 スペクトル spectrum 振幅 対数 波 層 低周波 高周波 ローパス low-pass ハイパス high-pass フィルタ filter 係数 coefficient 正規直交 orthonormal 基底 basis 端 境界 段差 十字 cross artifact 周期 periodic 折り返し 対称 symmetric extension jpeg 逆変換 inverse 再構成 数学 math',
   },
   {
     id: 'wavelet',

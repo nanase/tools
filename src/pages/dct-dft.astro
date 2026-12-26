@@ -1,0 +1,71 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import FilePick from '@components/FilePick.astro';
+import FsButton from '@components/FsButton.astro';
+import HowSteps from '@components/HowSteps.astro';
+import Panel from '@components/Panel.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/dct-dft/style.css';
+import { LAYERS, TILE } from '../tools/dct-dft/msg';
+import { OWN, PHOTO0, PHOTOS } from '../tools/dct-dft/photos';
+import { STEPS } from '../tools/dct-dft/steps';
+import Theory from '../tools/dct-dft/Theory.astro';
+
+const LEVELS = Array.from({ length: LAYERS }, (_, l) => l + 1);
+---
+<ToolLayout id="dct-dft" note="画像は端末の中だけで処理して送信しません。">
+  <Fragment slot="desc">写真全体を波に変換し、ゆるやかな波から細かい波まで {LAYERS} つの層に分けて重ねます。右の絵は弱い波も明るく（対数）、層の見本は明暗を強めて表示します。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="波の層を重ねると元に戻る" fixed>
+      <Seg slot="aux" id="dct-kind" label="変換" nosave choices={[['0', 'DFT'], ['1', 'DCT']]} value="0" />
+      <div class="dct-stage" id="dct-stage">
+        <div class="dct-cv dct-pic">
+          <canvas id="dct-photo" role="img" aria-label="選んだ波を重ねた写真"></canvas>
+          <span class="dct-chip dct-now" id="dct-state" role="status"></span>
+          <span class="dct-chip dct-edge" id="dct-edge"></span>
+          <Seg id="dct-view" label="見る範囲" nosave choices={[['in', '写真'], ['out', '写真の外側']]} value="in" />
+        </div>
+        <div class="dct-cv dct-res">
+          <canvas class="dct-spec" id="dct-spec" tabindex="0" role="slider" aria-label="使う波の範囲（変換した結果の上の輪）" aria-valuemin="2" aria-valuemax="724" aria-valuenow="110"></canvas>
+        </div>
+        <div class="dct-row">
+          <div class="dct-layers" id="dct-layers" role="group" aria-label="波の層">
+            {LEVELS.map((l) => <button type="button" aria-pressed="false" aria-label={`層 ${l}`}><canvas width={TILE} height={TILE}></canvas></button>)}
+          </div>
+          <p class="dct-ends"><span>ゆるやか</span><span id="dct-tip">押すと付け外し</span><span>細かい</span></p>
+        </div>
+        <div class="dct-tools" id="dct-tools">
+          <Seg id="dct-hand" label="右の絵で使う波" nosave choices={[['in', '輪の内側'], ['out', '輪の外側'], ['pen', 'なぞった所']]} value="in" />
+          <button type="button" class="tg" id="dct-again">もう一度重ねる</button>
+          <button type="button" class="tg" id="dct-why" style="visibility:hidden">なぜ十字？</button>
+          <FsButton id="dct-fs" />
+          <p class="dct-note" id="dct-red"></p>
+        </div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-set" title="画像">
+      <div class="ptab dct-set" id="dct-set">
+        <ChoiceRow k="photo" name="画像" layout="chips" choices={[...PHOTOS.map((p) => [p.id, p.name] as const), [OWN, '自分の画像']]} value={PHOTO0} />
+        <FilePick btnId="dct-file-btn" inId="dct-file" msgId="dct-file-msg" accept="image/*" name="自分の画像" sub="中央を正方形に切り取ります。透明な所は白になります。写真の上へのドロップもできます。" />
+      </div>
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ">
+      <HowSteps id="dct-how" bleed steps={STEPS.map((s) => ({ ...s, fig: `<canvas role="img" aria-label="${s.h}"></canvas>`, anim: true }))} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/dct-dft/client';
+    </script>
+  </Fragment>
+</ToolLayout>

@@ -1,0 +1,70 @@
+/* DCT と DFT */
+.dct-stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;grid-template-areas:"pic" "layers" "spec" "tools";scroll-margin-top:64px}
+.dct-cv{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;background:var(--vf-black)}
+.dct-cv canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:pointer}
+.dct-cv canvas:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.dct-pic{grid-area:pic}.dct-res{grid-area:spec}.dct-row{grid-area:layers}
+.dct-tools{grid-area:tools;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.dct-cv .dct-spec{cursor:grab;touch-action:none}
+.dct-stage.dct-drag .dct-spec{cursor:grabbing}
+.dct-stage.dct-pen .dct-spec{cursor:crosshair}
+:is(.dct-stage,.dct-set).drop{outline:2px dashed var(--focus);outline-offset:4px}
+
+/* 写真に重ねる知らせと切り替え */
+.dct-chip{position:absolute;left:8px;bottom:8px;padding:2px 8px;border-radius:5px;background:rgb(0 0 0/.62);color:#fff;font-size:13px;line-height:1.5;pointer-events:none}
+.dct-chip:empty,.dct-stage:not(.dct-out) :is(.dct-edge,.dct-note),.dct-stage.dct-out .dct-now{display:none}
+.dct-pic .seg{position:absolute;top:8px;right:8px}
+.dct-note{flex:0 0 100%;order:-1;margin:0;font-size:13px;line-height:1.4;color:var(--ink-2)}
+
+/* 層の見本 */
+.dct-layers{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:2px 2px 0}
+.dct-layers button{appearance:none;display:block;aspect-ratio:1;padding:0;border:0;border-radius:5px;overflow:hidden;background:var(--vf-black);cursor:pointer;box-shadow:0 0 0 2px transparent}
+.dct-layers canvas{display:block;width:100%;height:100%;opacity:.28;transition:opacity .2s}
+.dct-layers button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
+.dct-layers button[aria-pressed="mixed"]{box-shadow:0 0 0 2px var(--ink-3)}
+.dct-layers button[aria-pressed="true"] canvas{opacity:1}
+.dct-layers button:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.dct-ends{display:flex;justify-content:space-between;margin:4px 2px 0;font-size:13px;line-height:1.4;color:var(--ink-2)}
+.dct-ends span:nth-child(2){color:var(--ink)}
+
+.dct-tools .tg{min-height:36px;padding-inline:14px}
+.dct-tools .fs-btn{position:relative;inset:auto;margin-left:auto}
+@media (--min-720){
+  .dct-stage{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"pic spec" "layers tools"}
+  .dct-tools{align-content:start;gap:8px 12px;padding-top:2px}
+  .dct-note{order:9}
+}
+/* 操作の行に 1 列で入らない幅では、全画面のボタンを先に置き、「なぜ十字？」を次の行へ送る */
+@media (min-width:720px) and (max-width:1060px){
+  .dct-stage:not(.fs-on) .fs-btn{order:1}
+  .dct-stage:not(.fs-on) #dct-why{order:2}
+  .dct-stage.dct-out:not(.fs-on) #dct-why{display:none}
+}
+@media not all and (--min-720){
+  .dct-tools .fs-btn{order:1}
+  .dct-tools #dct-hand{order:2}
+  .dct-tools #dct-kind{order:3}
+  .seg button{height:32px}
+  .dct-set .chip{min-height:36px}
+  .dct-set .chips{row-gap:10px}
+}
+/* 全画面。変換の切り替えを操作の行へ移すので、写真と結果の 1 辺をその分だけ縮める */
+.dct-stage.fs-on{align-content:safe center;justify-content:center;grid-template-rows:repeat(4,max-content);grid-template-columns:min(100vw - 24px,max(260px,50vh - 148px));padding:12px;overflow:auto;background:var(--bg)}
+@media (--min-720){
+  .dct-stage.fs-on{grid-template-columns:repeat(2,min(50vw - 18px,100vh - 140px));grid-template-rows:repeat(2,max-content)}
+  .dct-stage.fs-on .dct-row{max-width:560px}
+}
+
+/* 見本の行。枠の見出しが「画像」なので、行の名前は出さない */
+#p-photo{display:block;padding-block:0 8px}
+#p-photo :is(.c-sym,.c-name,.c-rst),#p-file .c-sym{display:none}
+#p-file{display:flex;flex-wrap:wrap;gap:4px 14px;padding-inline:12px}
+#p-file .c-sub{flex:1 1 200px;padding:0}
+#p-file .seg button{height:32px;padding-inline:14px}
+/* 手元の画像の選択肢は、画像を読んでから出す */
+.dct-set:not(.dct-has-own) .chip[data-v="own"]{display:none}
+/* 指で押せる範囲を縦 44px 以上にする。見た目は変えない */
+:is(.dct-stage .seg button,.dct-set .chip,.dct-set .seg button,.dct-tools .tg,.dct-tools .fs-btn){position:relative}
+:is(.dct-stage .seg button,.dct-set .chip,.dct-set .seg button,.dct-tools .tg,.dct-tools .fs-btn)::after{content:"";position:absolute;inset:calc((100% - 46px)/2) -1px}
+
+#dct-how canvas{aspect-ratio:172/104}
