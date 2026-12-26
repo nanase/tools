@@ -1,0 +1,175 @@
+/* 送電。黒い図は明暗のどちらのテーマでも同じ見え方にする */
+.pwr-stage{display:grid;grid-template:"eg mode r" auto "lanes lanes lanes" minmax(0,1fr) "dock dock dock" auto/auto auto 1fr;gap:0 10px;height:clamp(580px,76vh,740px);border-radius:6px;background:radial-gradient(120% 90% at 50% 22%,#3d4a63 0,#27313f 45%,#151b22 100%);color:var(--vf-ink);user-select:none;-webkit-user-select:none}
+.pwr-eg{grid-area:eg;margin:10px 0 0 12px;z-index:7}
+.pwr-mode{grid-area:mode;align-self:start;margin-top:10px;z-index:6}
+.pwr-r{grid-area:r;display:flex;gap:8px;justify-self:end;margin:10px 12px 0 0;z-index:6}
+.pwr-r .tg,.pwr-eg .pk-b{min-height:40px}
+.pwr-mode button{min-height:36px}
+.pwr-lanes{grid-area:lanes;position:relative;display:flex;flex-direction:column;min-height:0}
+.pwr-lane{position:relative;flex:1;min-height:0;overflow:hidden}
+.pwr-lane[hidden],.pwr-ov[hidden],.pwr-vals[hidden]{display:none}
+.pwr-lane:not([hidden])+.pwr-lane{border-top:1px solid var(--vf-edge)}
+.pwr-stage.nogl .pwr-lane{visibility:hidden}
+.pwr-msg{position:absolute;left:50%;top:40%;max-width:min(90%,460px);margin:0;padding:8px 14px;border-radius:6px;background:#0b0e10e0;font-size:14px;line-height:1.6;transform:translateX(-50%);z-index:2}
+.pwr-view{position:absolute;inset:0}
+.pwr-view canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline-offset:-3px}
+.pwr-view canvas:active{cursor:grabbing}
+.pwr-view canvas.pwr-hit{cursor:pointer}
+.pwr-hd{position:absolute;left:14px;top:12px;z-index:2;display:none;align-items:baseline;gap:9px;margin:0;font:600 13px/1.2 var(--sans);font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #000;pointer-events:none}
+.pwr-hd b{font-size:16px}
+[data-m=both] .pwr-hd{display:flex}
+
+/* 図に重ねる文字とボタン。位置は view.ts が transform で決める */
+.pwr-km{position:absolute;left:0;top:0;padding:2px 9px;border-radius:10px;background:var(--vf-veil);font:600 12.5px/1.4 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+.pwr-km::before{content:"← "}
+.pwr-km::after{content:" →"}
+.pwr-pin{position:absolute;left:0;top:0;z-index:3;display:grid;place-items:center;min-width:64px;height:44px;padding:0;border:0;background:none;color:#1d2126;cursor:ew-resize;touch-action:none}
+.pwr-pin span{display:block;padding:3px 8px;border:2px solid #fff;border-radius:13px;background:#f2f2ee;font:700 12px/1.25 var(--sans);white-space:nowrap;box-shadow:0 2px 7px #0009}
+.pwr-pin:hover span{background:#fff}
+.pwr-pin[aria-expanded=true] span{border-color:#ffd58a;background:#ffd58a}
+.pwr-pin:focus-visible{border-radius:12px;outline:3px solid #8fe0f5;outline-offset:-2px}
+.tg.pwr-dev{position:absolute;left:0;top:0;z-index:2;min-height:34px}
+.pwr-vals{position:absolute;inset:0;pointer-events:none}
+.pwr-ld{position:absolute;left:0;top:0;width:1px;background:#f2f2ee99}
+.pwr-box{position:absolute;left:0;top:0;z-index:1;padding:6px 11px 7px;border-radius:9px;background:var(--vf-veil);font:600 14px/1.3 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pwr-vals small{display:block;color:var(--vf-ink-2);font:500 12px/1.3 var(--sans)}
+.pwr-vals b{color:#ffd58a;font:700 22px/1.15 var(--sans)}
+.pwr-vals b i{margin-left:3px;font-size:14px;font-style:normal;font-weight:600}
+.pwr-vals em{display:block;color:#8fe0f5;font-style:normal}
+.pwr-box :is([data-o=w],[data-o=ph]){color:var(--vf-ink)}
+.pwr-box[data-b=line]{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:baseline}
+.pwr-box[data-b=line] :is(small,[data-o=i]){grid-column:1/-1}
+.pwr-box[data-b=line] b{color:var(--pwr-lost,#fff)}
+.pwr-box strong{display:block;margin:3px -4px 0;padding:2px 6px;border-radius:5px;background:#b3261e;color:#fff;font:600 12px/1.35 var(--sans)}
+.pwr-box strong[hidden]{display:none}
+.pwr-card{position:absolute;left:0;top:0;z-index:4;display:flex;align-items:center;padding-left:12px;border-radius:9px;background:#10151a;box-shadow:0 4px 14px #0008,inset 0 0 0 1px #ffd58a88;font:600 13px/1.35 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:auto}
+.pwr-card[hidden]{display:none}
+.pwr-card>div{display:flex;align-items:baseline;gap:10px}
+.pwr-card b{font-size:16px}
+.pwr-card b i{font-size:12px}
+.pwr-x{width:40px;height:36px;border:0;background:none;color:var(--vf-ink-2);font:400 20px/1 var(--sans);cursor:pointer}
+.pwr-x:hover{color:var(--vf-ink)}
+
+/* つまみ */
+.pwr-dock{grid-area:dock;display:grid;grid-template-columns:3fr 2fr;border-radius:0 0 6px 6px;background:var(--vf-shade-2)}
+.pwr-dial{min-width:0;padding:9px 20px 11px}
+.pwr-dial+.pwr-dial{border-left:1px solid var(--vf-edge)}
+.pwr-lb{display:flex;align-items:baseline;gap:10px;font:600 13px/1.3 var(--sans);font-variant-numeric:tabular-nums}
+.pwr-lb output{color:#fff;font:700 24px/1.1 var(--sans);white-space:nowrap}
+.pwr-lb output i{margin-left:4px;font-size:14px;font-style:normal}
+.pwr-now{display:flex;gap:4px 12px;align-items:baseline;margin-left:auto}
+.pwr-now span{white-space:nowrap}
+.pwr-now b{margin-left:4px;font-size:18px}
+.pwr-now i{display:inline-block;width:11px;height:12px;margin-right:4px;border:1px solid var(--vf-ink-2);border-radius:2px;background:linear-gradient(var(--vf-ink) 50%,#0000 0);vertical-align:-1px}
+.pwr-now i.pwr-lo{background:linear-gradient(#0000 50%,var(--vf-ink) 0)}
+.pwr-now em{margin:0 2px 0 5px;color:var(--vf-ink-2);font-style:normal;font-weight:500}
+[data-m=ac]~.pwr-dock .pwr-now::before,[data-m=dc]~.pwr-dock .pwr-now::before{content:"損失"}
+.pwr-dial .sl{--ink:#f2f2ee;--ink-2:#cfd6d9;--surface:#2a3239;--inset:#12171b;--line-2:#5a646d;--well:#000a;--key-sh:#0008}
+.pwr-dial .sl::after{display:none}
+.pwr-dial .sl input{height:44px}
+.pwr-tr{position:absolute;left:0;right:0;top:50%;height:12px;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px #0009;translate:0 -50%;pointer-events:none}
+[data-m=both]~.pwr-dock .pwr-tr{height:16px}
+.pwr-tr>span{position:absolute;left:0;right:0}
+.pwr-tr>.pwr-fix{background:#5b636d}
+.pwr-tr>u{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 0 1px #0009}
+.pwr-sv input::-webkit-slider-runnable-track{background:none;box-shadow:none}
+.pwr-sv input:is(::-moz-range-track,::-moz-range-progress){background:none;box-shadow:none}
+.pwr-tick{position:relative;height:15px;margin:-6px 8px 0;color:var(--vf-ink-2);font:500 12px/1 var(--sans);font-variant-numeric:tabular-nums}
+.pwr-tick span{position:absolute;white-space:nowrap;translate:-50% 0}
+.pwr-tick span:first-child{translate:-8px 0}
+.pwr-tick span:last-child{translate:calc(-100% + 8px) 0}
+.pwr-lg{display:flex;flex-wrap:wrap;gap:2px 14px;margin:5px 0 0;color:var(--vf-ink-2);font:500 12px/1.3 var(--sans)}
+.pwr-lg span{white-space:nowrap}
+/* 出たり消えたりする凡例は、場所を残して隠す */
+.pwr-dock [inert]{visibility:hidden}
+#pwr-charge{color:var(--vf-ink)}
+.pwr-lg i{display:inline-block;width:38px;height:8px;margin:0 5px;border-radius:2px;background:linear-gradient(90deg,rgb(72 178 205),rgb(240 207 99) 50%,rgb(255 146 72) 75%,rgb(240 78 62));vertical-align:0}
+.pwr-lg .pwr-ng{width:20px;margin-left:0;background:repeating-linear-gradient(120deg,#000a 0 3px,#0000 3px 8px),rgb(240 78 62)}
+.pwr-lg .pwr-mn{width:4px;height:11px;margin-left:0;border-radius:0;background:#fff;vertical-align:-1px}
+.pwr-new{animation:pwr-new 1.6s}
+@keyframes pwr-new{0%,60%{color:#ffd58a}}
+
+/* 図の下に開く欄 */
+.pwr-cp,.pwr-note{scroll-margin:12px}
+.pwr-cp [hidden],.pwr-cp[hidden],.pwr-note[hidden]{display:none}
+.pwr-note{display:flex;align-items:center;gap:14px;padding:12px 4px 2px}
+.pwr-note p{flex:1;min-width:0;margin:0;font-size:15px;line-height:1.7}
+.pwr-note .chip{min-width:72px;min-height:44px}
+
+@media not (--max-640){
+.pwr-stage:has([data-m=both]){height:clamp(600px,76vh,780px)}
+[data-m=both] .pwr-box[data-b=line]{grid-template-columns:repeat(4,auto)}
+[data-m=both] .pwr-box[data-b=line] :is(small,[data-o=i]){grid-column:auto}
+}
+@media (--max-640){
+.pwr-stage{height:auto;grid-template:"mode mode" auto "lanes lanes" auto "dock dock" auto "eg r" auto/minmax(0,1fr) auto;gap:0 8px}
+.pwr-mode{display:flex;margin:8px 8px 0}
+.pwr-mode button{flex:1;height:44px;font-size:14px}
+.pwr-eg{min-width:0;margin:8px 0 8px 8px}
+.pwr-eg .pk-b{width:100%;min-height:44px;padding:0 10px;overflow:hidden}
+.pwr-r{gap:6px;margin:8px 8px 8px 0}
+.pwr-r .tg{min-height:44px;padding:0 9px 0 8px}
+.pwr-lanes{min-height:200px}
+.pwr-lane{flex:none}
+.pwr-view{position:relative;inset:auto;height:clamp(180px,52vw,250px)}
+[data-m=both] .pwr-view{height:clamp(112px,30vw,150px)}
+.pwr-hd{left:10px;top:10px}
+.tg.pwr-dev{left:auto;right:6px;top:4px;min-height:44px;padding:0 9px 0 8px}
+.pwr-pin span{padding:2px 5px;border-width:1px;font-size:11px}
+.pwr-km{font-size:12px}
+.pwr-ld,.pwr-w{display:none}
+/* 値は図の下に並べる。途中の値は「電線の損失」の所に重ね、図とボタンを隠さない */
+.pwr-vals{position:static;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.05fr);min-height:104px;border-top:1px solid var(--vf-edge);background:var(--vf-shade)}
+.pwr-box,.pwr-card{position:static;padding:6px 4px 7px 10px;border-radius:0;font-size:13px;line-height:1.3}
+.pwr-box{background:none}
+.pwr-box+.pwr-box{border-left:1px solid var(--vf-edge)}
+.pwr-vals b,.pwr-card b{font-size:19px}
+.pwr-vals b i{font-size:13px}
+.pwr-vals small{line-height:1.2}
+.pwr-box strong{margin:2px 2px 0 -4px;padding:1px 4px;font-size:11px;white-space:normal}
+.pwr-box[data-b=line]{display:flex;flex-wrap:wrap;align-content:start;gap:0 7px}
+.pwr-box[data-b=line] :is(small,[data-o=i]){flex:0 0 100%}
+.pwr-box [data-o=i]{white-space:pre}
+.pwr-box[data-b=gen]{grid-area:1/1}
+.pwr-box[data-b=home]{grid-area:1/3}
+.pwr-box[data-b=line],.pwr-card{grid-area:1/2}
+.pwr-card{position:relative;align-items:start;box-shadow:inset 0 0 0 2px #ffd58a}
+.pwr-card>div{display:block}
+.pwr-x{position:absolute;right:0;top:0;width:44px;height:44px}
+.pwr-dock{grid-template-columns:minmax(0,1fr);border-radius:0}
+.pwr-dial{padding:7px 14px 9px}
+.pwr-dial+.pwr-dial{border-left:0;border-top:1px solid var(--vf-edge)}
+.pwr-lb output{font-size:21px}
+.pwr-now{flex-direction:column;gap:0;align-items:flex-end;font-size:12.5px}
+.pwr-now b{font-size:14px}
+/* 1 本だけのときは図の下に出ているので、途中の値と入れ替わった間だけつまみの右に出す */
+.pwr-lanes:is([data-m=ac],[data-m=dc])~.pwr-dock .pwr-now{flex-direction:row}
+.pwr-note{align-items:end}
+}
+
+/* しくみの図 */
+.pwr-how{--u:#d9a21b;--f:#2a9dc0;--h:#d8402e}
+.pwr-how svg{max-width:228px}
+.pwr-how :is(.pwr-ax,.pwr-gd,.pwr-u,.pwr-f,.pwr-ac,.pwr-dc){fill:none;stroke-linejoin:round;stroke-linecap:round}
+.pwr-how .pwr-ax{stroke:var(--ink-2);stroke-width:1.6}
+.pwr-how .pwr-gd{stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:3 2.5}
+.pwr-how .pwr-u{stroke:color-mix(in srgb,var(--u) 85%,var(--ink));stroke-width:2.6}
+.pwr-how .pwr-bad{stroke:var(--h)}
+.pwr-how .pwr-f{stroke:var(--f);stroke-width:2}
+.pwr-how .pwr-ac{stroke:var(--h);stroke-width:2.6}
+.pwr-how .pwr-dc{stroke:color-mix(in srgb,var(--f) 85%,var(--ink));stroke-width:2.6}
+.pwr-how .pwr-p{fill:var(--u)}
+.pwr-how .pwr-h{fill:var(--h)}
+.pwr-how .pwr-tx{fill:var(--ink);font:600 9.5px var(--sans);text-anchor:middle}
+.pwr-how .pwr-on{fill:#241a02}
+.pwr-how .pwr-sg{font-size:13px;fill:color-mix(in srgb,var(--h) 70%,var(--ink))}
+.pwr-how .pwr-bg{paint-order:stroke;stroke:var(--screen);stroke-width:5px}
+/* しくみの図の動き（決まりは styles/how.css）。keyframes には始まりの姿だけを書く */
+.pwr-k-rise{transform-origin:0 68px;--how-k:pwr-k-rise}
+.pwr-k-in{--how-k:pwr-k-in}
+.pwr-k-wipe{--how-k:pwr-k-wipe}
+.pwr-k-swap{transform-origin:75px 42px;--how-k:pwr-k-swap;--how-e:linear}
+@keyframes pwr-k-rise{from{transform:scaleY(.25) scaleX(1.01)}}
+@keyframes pwr-k-in{from{opacity:0;transform:translateY(-6px)}}
+@keyframes pwr-k-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes pwr-k-swap{0%,24%{transform:none}25%,49%{transform:scaleY(-1)}50%,74%{transform:none}75%,99%{transform:scaleY(-1)}}

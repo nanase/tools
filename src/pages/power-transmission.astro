@@ -1,0 +1,71 @@
+---
+import Busy from '@components/Busy.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/power-transmission/style.css';
+import { STEPS } from '../tools/power-transmission/how';
+import { EXAMPLES, KM, KM_TICKS, LANES, PARAMS } from '../tools/power-transmission/params';
+import Theory from '../tools/power-transmission/Theory.astro';
+import { LONGEST } from '../tools/power-transmission/talk';
+---
+<ToolLayout id="power-transmission" note="交流は 50 Hz の実効値です。長い交流の電線では電圧と電流が変わる時刻がずれるため、2 つを掛けても電力と一致しません。電線の損失は往復 2 本分です。変圧器と変換器の損失は 0 としています。">
+  <Fragment slot="desc">送る電圧と電線の長さを変えて風車から家までの損失を比べられます。送り出した電力のうち失われる割合を電線とつまみの溝の色で表します。</Fragment>
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="風車から家まで" fixed>
+      <div class="pwr-stage" id="pwr-stage">
+        <PickMenu id="pwr-eg" class="pwr-eg" label="例" text={EXAMPLES[0].name} items={EXAMPLES} value="std" />
+        <Seg id="pwr-mode" class="pwr-mode" label="送り方" choices={[['ac', '交流'], ['dc', '直流'], ['both', '比べる']]} value="ac" />
+        <div class="pwr-r"><LedToggle id="pwr-cond" label="条件" aria-controls="pwr-cp" /><LedToggle id="pwr-tell" label="解説" aria-controls="pwr-note" /></div>
+        <div class="pwr-lanes" id="pwr-lanes" data-m="ac">
+          {LANES.map(([k, name, dev]) => (
+            <div class="pwr-lane" data-l={k} hidden={k === 'dc'}>
+              <div class="pwr-view">
+                <canvas tabindex="0" role="img" aria-label={`${name}で風車から家まで送る模型。ドラッグか左右の矢印キーで向きを変更`}></canvas>
+                <p class="pwr-hd"><b>{name}</b><span data-o="at"></span></p>
+                <div class="pwr-ov" hidden>
+                  <span class="pwr-km" data-o="km"></span>
+                  <button type="button" class="pwr-pin" aria-label={`${name}の電線の途中の値`} aria-expanded="false"><span>◂ 電線 ▸</span></button>
+                  <LedToggle class="pwr-dev" label={dev} on />
+                </div>
+              </div>
+              <div class="pwr-vals" hidden>
+                <i class="pwr-ld"></i>
+                <div class="pwr-box" data-b="gen"><small>風車</small><b><span data-o="vg"></span><i>V</i></b><em><span data-o="ig"></span> A</em></div>
+                <div class="pwr-box" data-b="line"><small>電線の損失</small><b><span data-o="lost"></span><i>%</i></b><em data-o="w"></em><em data-o="i"></em></div>
+                <div class="pwr-box" data-b="home"><small>家</small><b><span data-o="vh"></span><i>V</i></b><em><span data-o="ih"></span> A</em><em data-o="ph"></em><strong data-o="st" hidden></strong></div>
+                <div class="pwr-card" hidden><div role="status"><small data-o="cd"></small><b><span data-o="cv"></span><i>V</i></b><em data-o="ci"></em><span><span class="pwr-w">ここまでの</span>損失 <span data-o="cl"></span></span></div><button type="button" class="pwr-x" aria-label="途中の値を閉じる">×</button></div>
+              </div>
+            </div>
+          ))}
+          <p class="pwr-msg" id="pwr-msg" role="status" hidden></p>
+          <Busy id="pwr-busy" text="読み込み中…" center />
+        </div>
+        <div class="pwr-dock">
+          <div class="pwr-dial">
+            <div class="pwr-lb"><label for="pwr-v" id="pwr-vn">送る電圧</label><output for="pwr-v"><span id="pwr-vo"></span><i>V</i></output><div class="pwr-now" id="pwr-now"></div></div>
+            <div class="sl pwr-sv"><div class="pwr-tr" id="pwr-tr" aria-hidden="true"></div><input type="range" id="pwr-v" min="0" max="1" step="0.002" value="0" /></div>
+            <div class="pwr-tick" id="pwr-tick" aria-hidden="true"></div>
+            <p class="pwr-lg"><span>損失 小<i></i>大</span><span id="pwr-short" inert><i class="pwr-ng"></i>電力が足りない</span><span id="pwr-best" inert><i class="pwr-mn"></i>交流の損失が最小</span></p>
+          </div>
+          <div class="pwr-dial">
+            <div class="pwr-lb"><label for="pwr-l">電線の長さ</label><output for="pwr-l"><span id="pwr-lo"></span><i id="pwr-lu"></i></output></div>
+            <div class="sl"><input type="range" id="pwr-l" min="0" max={KM.length - 1} step="1" value={KM.indexOf(1)} /></div>
+            <div class="pwr-tick" aria-hidden="true">{KM_TICKS.map((t, i) => <span style={`left:${(i * 100) / (KM_TICKS.length - 1)}%`}>{t}</span>)}</div>
+            <p class="pwr-lg"><span id="pwr-charge" inert>充電電流を打ち消す設備がない場合の交流の値</span></p>
+          </div>
+        </div>
+      </div>
+      <section class="pwr-cp" id="pwr-cp" aria-label="条件" hidden><div class="ptab">{PARAMS.map((d) => <ParamRow d={d} />)}</div></section>
+      <section class="pwr-note" id="pwr-note" aria-label="解説" hidden><p class="hh" id="pwr-say" aria-live="polite" data-ph={LONGEST}></p><button type="button" class="chip" id="pwr-next">次へ</button></section>
+    </Panel>
+    <Collapsible hid="hd-how" title="しくみ" class="a-thy pwr-how"><HowSteps steps={STEPS} /></Collapsible>
+    <Collapsible hid="hd-thy" title="動作原理と式"><Theory /></Collapsible>
+  </div>
+  <Fragment slot="script"><script>import '../tools/power-transmission/client';</script></Fragment>
+</ToolLayout>

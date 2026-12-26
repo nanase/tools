@@ -10,7 +10,6 @@
 | フォルダ | ページ | 廃案にした日 | 残っているもの |
 | --- | --- | --- | --- |
 | [dc-motor/](dc-motor/) | DC モータ | 2026-10-08 ごろ | 記録だけ |
-| [power-transmission/](power-transmission/) | 送電 | 2026-11-18 | デザイン 1 回目・計算 |
 | [gravitational-lens/](gravitational-lens/) | 重力レンズ | 2026-11-22 | デザイン 1 回目・計算 |
 | [roche-tidal/](roche-tidal/) | ロッシュ限界（潮汐） | 2026-11-22 | デザイン 2 回分・計算 |
 | [flac/](flac/) | FLAC | 2026-12-26 | デザイン 2 回分・カード・計算・検査 |
@@ -25,6 +24,7 @@
 | [intersection/](intersection/) | 交差点 | 2026-11-29 | 2026-12-23 | [信号つき交差点](../pages/signal-intersection.md)・[ラウンドアバウト](../pages/roundabout.md) | デザイン 4 回分・カード・計算・検査 |
 | [galaxy-collision/](galaxy-collision/) | 銀河の衝突 | 2026-11-22 | 2026-12-26 | [N 体問題](../pages/n-body.md)の「銀河の衝突」の場面 | デザイン 1 回目・計算 |
 | [dct-dft/](dct-dft/) | DCT と DFT | 2026-10-30 | 2026-12-26 | [DFT と DCT](../pages/dft-dct.md) | デザイン 2 回目・下調べ |
+| [power-transmission/](power-transmission/) | 送電 | 2026-11-18 | 2026-12-26 | [送電](../pages/power-transmission.md) | デザイン 1 回目・計算 |
 
 ## 新しく足すとき
 
