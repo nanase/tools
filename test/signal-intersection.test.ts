@@ -1,6 +1,7 @@
 /** 信号つき交差点の計算: 道の寸法、信号の切り替わり、車と歩行者の流れ、設定を変えた後の見込み */
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { corners, front, SPEC, tail } from '../src/tools/signal-intersection/driving';
+import { roadOutline } from '../src/tools/signal-intersection/ground';
 import { ARROW_MAX, TIME_DEFS } from '../src/tools/signal-intersection/params';
 import {
   axisOf,
@@ -11,9 +12,10 @@ import {
   exampleOf,
   PRESETS,
 } from '../src/tools/signal-intersection/presets';
-import { type Cross, type Layout, Road } from '../src/tools/signal-intersection/road';
+import { type Cross, type Layout, Road, SIDEWALK, toArm } from '../src/tools/signal-intersection/road';
 import { Scenario } from '../src/tools/signal-intersection/scenario';
 import { Plan, type Timing } from '../src/tools/signal-intersection/signal';
+import { heads, poles } from '../src/tools/signal-intersection/town';
 import { type Flow, Traffic } from '../src/tools/signal-intersection/traffic';
 
 const BAYS: readonly Bay[] = ['none', 'left', 'right', 'both'];
@@ -70,22 +72,21 @@ function overlap(a: Points, b: Points): boolean {
     }
   return true;
 }
-function collisions({ cars, walkers, road }: Traffic): number {
+function collisions({ cars, walkers, road }: Traffic, still: readonly { x: number; y: number; r: number }[]): number {
   let n = 0;
   const near = cars.filter((c) => Math.hypot(c.x, c.y) < 75),
     shapes = near.map((c) => corners(c, 0.08));
   for (let a = 0; a < near.length; a++)
     for (let b = a + 1; b < near.length; b++)
       if (Math.hypot(near[a].x - near[b].x, near[a].y - near[b].y) < 14 && overlap(shapes[a], shapes[b])) n++;
-  for (const p of walkers) {
-    if (p.s < p.route.k0 || p.s > p.route.k1) continue;
-    const w = road.walkAt(p.route, p.s, p.off);
-    n += near.filter((c) => {
+  const touch = (w: { x: number; y: number }, r = 0): number =>
+    near.filter((c) => {
       const ahead = (w.x - c.x) * c.hx + (w.y - c.y) * c.hy,
         side = (w.y - c.y) * c.hx - (w.x - c.x) * c.hy;
-      return ahead < SPEC[c.kind].nose && ahead > -tail(c) && Math.abs(side) < SPEC[c.kind].wid / 2;
+      return ahead < SPEC[c.kind].nose + r && ahead > -tail(c) - r && Math.abs(side) < SPEC[c.kind].wid / 2 + r;
     }).length;
-  }
+  for (const p of still) n += touch(p, p.r);
+  for (const p of walkers) if (p.s >= p.route.k0 && p.s <= p.route.k1) n += touch(road.walkAt(p.route, p.s, p.off));
   return n;
 }
 
@@ -120,6 +121,104 @@ describe('道の寸法', () => {
     expect([lane(0, 'R'), lane(0, 'L')]).toEqual([-1, 2]);
     expect([lane(1, 'R'), lane(1, 'L')]).toEqual([0, 0]);
   });
+});
+
+describe('信号機の位置', () => {
+  type XY = { x: number; y: number };
+  /** 描いている車道の輪郭を o だけ広げた多角形 */
+  const outline = (road: Road, o: number): XY[] => {
+    const pts: XY[] = [],
+      g = { beginPath() {}, closePath() {}, lineTo: (x: number, y: number) => pts.push({ x, y }) };
+    roadOutline(g as unknown as CanvasRenderingContext2D, road, o);
+    return pts;
+  };
+  const inside = (p: XY, pts: readonly XY[]): boolean =>
+    pts.reduce((odd, a, i) => {
+      const b = pts[(i + 1) % pts.length];
+      return a.y > p.y !== b.y > p.y && p.x < a.x + ((p.y - a.y) * (b.x - a.x)) / (b.y - a.y) ? !odd : odd;
+    }, false);
+  /** 点 p と線分 ab の距離 */
+  const away = (p: XY, a: XY, b: XY): number => {
+    const dx = b.x - a.x,
+      dy = b.y - a.y,
+      t = Math.min(1, Math.max(0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(a.x + dx * t - p.x, a.y + dy * t - p.y);
+  };
+  const axes = [1, 2, 3].flatMap((through) => BAYS.map((bay): [number, Bay] => [through, bay]));
+
+  /* 位置には使わない、道すじどうしの関係の計算を省いて速くする */
+  beforeAll(() => {
+    vi.spyOn(Road.prototype as unknown as { relate(): void }, 'relate').mockImplementation(() => {});
+  });
+  afterAll(() => {
+    vi.restoreAllMocks();
+  });
+  /** すべての車線の組で、外れたものを集める */
+  const each = (cross: Cross, look: (road: Road, check: (ok: boolean, what: string) => void) => void): string[] => {
+    const bad: string[] = [];
+    for (const ew of axes)
+      for (const ns of axes)
+        look(new Road(layout(ew, ns, cross)), (ok, what) => {
+          if (!ok) bad.push(`東西 ${ew.join('・')}、南北 ${ns.join('・')}: ${what}`);
+        });
+    return bad;
+  };
+
+  it.each(CROSSES)('横断歩道が %s のとき、どの車線の組でも、柱は縁石から 0.5 m 以上離れて歩道に立つ', (cross) => {
+    expect(
+      each(cross, (road, check) => {
+        const all = poles(road),
+          kerb = outline(road, 0.5),
+          back = outline(road, SIDEWALK - 0.5);
+        check(all.length === (cross === 'none' ? 8 : 16), '柱の数');
+        for (const [i, p] of all.entries()) {
+          check(!inside(p, kerb), `柱 ${i} が縁石に近い`);
+          check(inside(p, back), `柱 ${i} が歩道の外`);
+          check(
+            all.slice(i + 1).every((q) => Math.hypot(p.x - q.x, p.y - q.y) > 1),
+            `柱 ${i} がほかの柱に近い`,
+          );
+        }
+      }),
+    ).toEqual([]);
+  });
+  it.each(CROSSES)('横断歩道が %s のとき、どの車線の組でも、灯器は来る車の車線の上にある', (cross) => {
+    expect(
+      each(cross, (road, check) => {
+        for (const [i, { arm, at }] of heads(road).entries()) {
+          const [x, y] = at(0, 0, 0),
+            l = toArm(arm, x, y),
+            sec = road.sec(arm);
+          check(l.y > sec.mid && l.y < sec.in, `灯器 ${i} が車線の外`);
+          /* 1 つは交差点の向こう側、もう 1 つは停止線の横 */
+          check(i % 2 ? Math.abs(l.x - road.stopX[arm % 2]) < 1 : l.x < -road.other(arm).in, `灯器 ${i} の前後の位置`);
+        }
+      }),
+    ).toEqual([]);
+  });
+  it.each(['zebra', 'scramble'] as const)(
+    '横断歩道が %s のとき、どの車線の組でも、歩行者の体は柱に触れない',
+    (cross) => {
+      const steps = [0, 0.25, 0.5, 0.75, 1];
+      expect(
+        each(cross, (road, check) => {
+          const all = poles(road);
+          for (let arm = 0; arm < 4; arm++)
+            for (const u of steps)
+              for (const v of steps) {
+                const routes = [road.walkAcross(arm, 1, u, v), road.walkAcross(arm, -1, u, v)];
+                if (cross === 'scramble') routes.push(road.walkDiagonal(arm, u, v));
+                for (const { pts } of routes)
+                  for (const [i, p] of all.entries()) {
+                    const gap = Math.min(...pts.slice(1).map((b, k) => away(p, pts[k], b))) - p.r;
+                    /* 体の半分の幅は 0.24 m */
+                    check(gap > 0.25, `柱 ${i} と道 ${arm} の歩行者（${u}・${v}）の間が ${gap.toFixed(2)} m`);
+                  }
+              }
+        }),
+      ).toEqual([]);
+    },
+  );
 });
 
 describe('信号の切り替わり', () => {
@@ -195,13 +294,15 @@ describe('車と歩行者の流れ', () => {
       timing({ arrow: [6, 0] }),
       flow(450, { walkers: 600 }),
     ],
+    ['横断歩道なし', layout([2, 'right'], [1, 'none'], 'none'), heavy, flow(500, { left: 0.4, bus: 0.2 })],
   ];
-  it.each(cases)('%s で、車どうしも車と歩行者も重ならず、流れが止まらない', (_, l, t, f) => {
-    const s = new Traffic(new Road(l), t, f, 5);
+  it.each(cases)('%s で、車が車・歩行者・信号機の柱に重ならず、流れが止まらない', (_, l, t, f) => {
+    const s = new Traffic(new Road(l), t, f, 5),
+      still = poles(s.road);
     let hits = 0,
       k = 0;
     run(s, 600, () => {
-      if (k++ % 2) hits += collisions(s);
+      if (k++ % 2) hits += collisions(s, still);
     });
     expect(hits).toBe(0);
     expect(s.done.filter((d) => d.t > 300).length).toBeGreaterThan(60);
