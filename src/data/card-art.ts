@@ -17,6 +17,7 @@ import * as bp from '@lib/cards/arts/bp';
 import * as bq from '@lib/cards/arts/bq';
 import * as bt from '@lib/cards/arts/bt';
 import * as bx from '@lib/cards/arts/bx';
+import * as cal from '@lib/cards/arts/cal';
 import * as cc from '@lib/cards/arts/cc';
 import * as cd from '@lib/cards/arts/cd';
 import * as cp from '@lib/cards/arts/cp';
@@ -176,6 +177,7 @@ const ARTS = {
   fir,
   pz,
   zt,
+  cal,
   cc,
   os,
   sp,

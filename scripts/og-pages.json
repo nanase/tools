@@ -66,6 +66,7 @@
   "relay-logic": { "hues": ["yellow", "cyan"], "html": "7bc6a02c6113cd33", "png": "98c29ab5010193bb" },
   "karnaugh": { "hues": ["orange", "yellow"], "html": "5892fcbb9d122026", "png": "07a692301b01b247" },
   "cpu": { "hues": ["cyan", "yellow"], "html": "ad9e434cba525bc3", "png": "1516be349c291d9c" },
+  "calculator": { "hues": ["yellow", "cyan"], "html": "c2f87cb2214defbc", "png": "909c9d511e2555b3" },
   "counter": { "hues": ["yellow", "cyan"], "html": "e70090dbd905bddd", "png": "3860197bb478d7e0" },
   "state-machine": { "hues": ["red", "cyan"], "html": "a7ae30378230d6e7", "png": "410849cb0375e103" },
   "pcm": { "hues": ["yellow", "cyan"], "html": "6b0abec594dfc580", "png": "56481598e086defc" },

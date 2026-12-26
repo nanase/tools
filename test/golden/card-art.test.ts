@@ -24,6 +24,7 @@ const HASH: Record<string, string> = {
   fir: '856a86f0d9cf671c',
   pz: '9569891733e64455',
   zt: 'c47f48ef4975a96a',
+  cal: '9bc899512739ca33',
   cc: 'c2cd053683a1f532',
   os: '05ff7e55f2e38fe1',
   sp: '2cc865879e62fc86',
