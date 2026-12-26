@@ -317,7 +317,7 @@ const LIST = [
     t: 'FMシンセサイザ',
     d: 'FM 音源で複数のパートを鳴らして MIDI でも弾けます',
     ic: 'fy',
-    r: ['fm-synth', 'chord-progression', 'electric-guitar', 'rhythm-machine'],
+    r: ['fm-synth', 'chord-progression', 'game-sound', 'rhythm-machine'],
     k: 'fm synthesizer synth シンセサイザー シンセ 音源 gm general midi midi ファイル smf 打ち込み パート チャンネル 合奏 ドラム 打楽器 adsr エンベロープ lfo ビブラート トレモロ オペレータ アルゴリズム 音色 プログラムチェンジ オーディオ audio',
   },
   {
@@ -326,8 +326,17 @@ const LIST = [
     t: '波形と音色',
     d: '矩形波や三角波などの波形を選び同じ曲で音色を聴き比べます',
     ic: 'wf',
-    r: ['fm-synth', 'noise', 'sampling-theorem', 'record'],
+    r: ['fm-synth', 'game-sound', 'sampling-theorem', 'record'],
     k: 'waveform 波形 音色 timbre 聴き比べ 矩形波 square wave 方形波 三角波 triangle wave のこぎり波 ノコギリ波 鋸歯状波 sawtooth saw パルス波 pulse wave デューティ比 duty 正弦波 サイン波 sine 台形波 trapezoid 階段波 階段状 staircase 倍音 harmonics overtone スペクトル spectrum チップチューン chiptune 8 ビット 8bit ファミコン ゲーム音楽 アナログシンセ シンセサイザー synth オシレータ oscillator vco トルコ行進曲 エンターテイナー オーディオ audio',
+  },
+  {
+    id: 'game-sound',
+    c: '音響機器',
+    t: 'レトロゲーム音源',
+    d: '4 つの音で鳴る曲を波形で見ながら音色を変えて聴けます',
+    ic: 'gsnd',
+    r: ['waveform', 'fm-synthesizer', 'rhythm-machine', 'adpcm'],
+    k: 'game sound レトロゲーム retro game ゲーム音楽 ゲーム音源 psg 8 ビット 8bit パルス波 pulse wave 矩形波 square wave 三角波 triangle wave ノイズ noise デューティ比 duty エンベロープ envelope アルペジオ arpeggio ビブラート vibrato エコー echo lfsr 線形帰還シフトレジスタ 音色 timbre 楽譜 天国と地獄 トルコ行進曲 エリーゼのために 山の魔王の宮殿にて 歓喜の歌 カルメン 美しく青きドナウ 結婚行進曲 カノン きよしこの夜 さくらさくら シンセサイザー synth オーディオ audio',
   },
   {
     id: 'record',

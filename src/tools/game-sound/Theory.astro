@@ -1,0 +1,90 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import { blk, EQ, fracRow, inl, mi, mn, mo, one, PL, par, row, sub, symUp } from '@lib/page/mathml';
+import { CPU, NOISE } from './chip';
+
+// 動作原理と式
+const t = mi('t'),
+  k = mi('k'),
+  d = mi('d'),
+  p = mi('p'),
+  pi = mi('π', true),
+  fc = symUp('f', 'CPU'),
+  ak = sub(mi('a'), k),
+  clock = (CPU / 1e6).toFixed(6).replace(/0+$/, ''),
+  khz = (v: number): string => (v >= 1000 ? `${Number((v / 1000).toPrecision(3))} kHz` : `${Math.round(v)} Hz`);
+const REFS = [
+  {
+    for: '音源の動作（音の高さの式、デューティ比、32 段の三角波、ノイズの列と周期、4 つの音を混ぜる割合）',
+    src: 'NESdev Wiki, APU Pulse・APU Triangle・APU Noise・APU Mixer',
+    url: 'https://www.nesdev.org/wiki/APU',
+  },
+  {
+    for: '同じ音源の動作をまとめた資料',
+    src: 'blargg, NES APU Sound Hardware Reference',
+    url: 'https://www.nesdev.org/apu_ref.txt',
+  },
+  {
+    for: '1 つの音のアルペジオ、デューティ比と音色、三角波の低音',
+    src: 'M. Gutierrez Rojas, Programmed Baroque ’n’ Roll: Composition Techniques for Video Game Music on the NES, Utrecht University, 2016（卒業論文）',
+    url: 'https://studenttheses.uu.nl/handle/20.500.12932/23510',
+  },
+  {
+    for: '三角波とノイズを組み合わせた太鼓',
+    src: 'D. Yerrick, Pently manual',
+    url: 'https://pineight.com/nes/pently_manual.html',
+  },
+  {
+    for: '音符のないところに小さな音を置くエコー',
+    src: 'NESdev BBS, 1 つの音で作るエコーの話題',
+    url: 'https://nesdev.nes.science/f6/t5397.xhtml',
+  },
+];
+---
+<h3>手本にした音源</h3>
+<p>1980 年代の家庭用ゲーム機の音源を手本にしています。使える音は、パルス波が 2 つ、三角波とノイズが 1 つずつの 4 つです<Cite n={1} />。ゲーム機のプログラムは音源の値（高さ・音量・デューティ比）を画面の 1 コマごとに書き換え、音に変化を付けます。1 コマは約 1/60 秒です。</p>
+
+<h3>音の高さ</h3>
+<p>音源はゲーム機のクロック <Fragment set:html={inl(fc)} />（{clock} MHz）を数えて波形を 1 段ずつ進めます。何クロックごとに進めるかを 0〜2047 の整数 <Fragment set:html={inl(t)} /> で指定します。1 周期の段の数はパルス波が 8、三角波が 32 です。高さは次の式になります<Cite n={[1, 2]} />。</p>
+<div class="eqs">
+  <Fragment set:html={blk(row(symUp('f', 'パルス波'), EQ, fracRow(fc, row(mn(16), par(row(t, PL, one))))))} />
+  <Fragment set:html={blk(row(symUp('f', '三角波'), EQ, fracRow(fc, row(mn(32), par(row(t, PL, one))))))} />
+</div>
+<p><Fragment set:html={inl(t)} /> は整数なので、高い音ほど出せる高さの間隔が広くなり、音程が少しずれます。同じ <Fragment set:html={inl(t)} /> では三角波がパルス波より 1 オクターブ低く鳴るため、三角波は低音によく使われます。</p>
+
+<h3>デューティ比と音色</h3>
+<p>パルス波の山が 1 周期に占める割合 <Fragment set:html={inl(d)} /> がデューティ比です。<Fragment set:html={inl(k)} /> 番目の倍音の大きさは次の式になります。</p>
+<div class="eqs"><Fragment set:html={blk(row(ak, EQ, fracRow(mn(2), row(pi, k)), row(mo('|'), row(mi('sin', true), par(row(pi, k, d))), mo('|'))))} /></div>
+<p>50 % では偶数番目の倍音がなくなり、丸みのある音になります。12.5 % では高い倍音が基音に近い大きさで残り、細く鋭い音になります<Cite n={3} />。</p>
+
+<h3>音量</h3>
+<p>パルス波とノイズの音量は 0〜15 の 16 段階です。このページでは、1 コマごとの値を立ち上がり・減衰・持続の 3 つから計算します。音量の変化の図の縦の目盛りがこの 16 段階です。三角波の音量は変えられず、鳴らすか止めるかだけを選べます<Cite n={1} />。</p>
+
+<h3>1 つの音で作る和音・太鼓・エコー</h3>
+<ul class="tl">
+  <li><b>アルペジオ</b>: 和音の音を 1 コマから数コマごとに切り替える。速く切り替えると、1 つの音でも和音に近く聴こえる<Cite n={3} />。「速さ」を 1/32 倍速にすると 1 音ずつ聴き分けられる</li>
+  <li><b>バスドラム</b>: 三角波の高さを数コマで急に下げ、短いノイズを重ねる<Cite n={4} />。太鼓が鳴る間は低音が休む</li>
+  <li><b>エコー</b>: 音符のないところで、少し前の音を小さく鳴らす<Cite n={5} /></li>
+</ul>
+
+<h3>ノイズ</h3>
+<p>ノイズは 15 ビットの列をずらしながら 0 と 1 を取り出して作ります。取り出すたびに、列の端のビットともう 1 つのビットの排他的論理和を反対の端に入れます。もう 1 つに隣のビットを使うと 32767 回でくり返す長い列になり、6 つ離れたビットを使うと 93 回か 31 回でくり返す短い列になります<Cite n={[1, 2]} />。短い列にははっきりした高さがあり、金属をたたいたような音に聴こえます。</p>
+<p>1 秒間に取り出す回数はクロック数 <Fragment set:html={inl(p)} /> の 16 段階から選びます。最も速い {NOISE[0]} では {khz(CPU / NOISE[0])}、最も遅い {NOISE[15]} では {khz(CPU / NOISE[15])} です。</p>
+<div class="eqs"><Fragment set:html={blk(row(symUp('f', 'ノイズ'), EQ, fracRow(fc, p)))} /></div>
+
+<h3>折り返しのない波形</h3>
+<p>角のある波形をそのまま標本にすると、再生できる範囲より高い倍音が低い音に化けて混ざります（折り返し雑音）。このページでは、音の高さに合わせて倍音の数を抑えた波形の表を使います。ノイズは標本 1 つの長さの間の平均を取ります。</p>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li><b>4 つの音の割合</b>: 実際の音源では、ほかの音が大きいほど混ぜた音が少し小さくなる。このページでは資料にある近似の割合（パルス波 0.00752、三角波 0.00851、ノイズ 0.00494）で足し合わせる<Cite n={1} /></li>
+  <li><b>角の処理</b>: 音量と音色が切り替わるときの「プツッ」という音を減らすため、約 1 ミリ秒かけて変える</li>
+  <li><b>三角波の段</b>: 32 段の形のまま鳴らし、段の角が作る高い音も含める</li>
+  <li><b>省いたもの</b>: 録音した音を鳴らす 5 つ目の音、音の高さと音量を自動で変える機能、機器の出力のフィルタ</li>
+  <li><b>書き換えの間隔</b>: どの値も 1 コマに 1 回だけ書き換える。曲の速さも 1 コマの整数倍にそろえている</li>
+  <li><b>楽譜</b>: 1 目盛りは 16 分音符。アルペジオとビブラートで動く前の高さを描く</li>
+</ul>
+
+<h3>出典</h3>
+<Refs items={REFS} />
