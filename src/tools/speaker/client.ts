@@ -173,7 +173,8 @@ const frames = frameLoop(
         dt,
       });
     setText($('#spk-rate'), `図の速さ 1/${m.slow}・コーンの動き ${m.boost} 倍`);
-    $('#spk-air').style.visibility = open > 0.9 ? '' : 'hidden';
+    /* 外観では空気を描かないので、凡例も場所を残して隠す（style.css の [inert]） */
+    $('#spk-air').inert = open <= 0.9;
     $('#spk-db').hidden = live || unit;
     $('#spk-liv').hidden = !desk.sound.on;
     desk.pitch(!live && (!unit || feed === 'sound'));
