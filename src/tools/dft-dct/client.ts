@@ -437,9 +437,9 @@ function readOut(): void {
   if (hand === 'spot') {
     const c = cycles(kind, spot),
       t = c < 10 ? Number(c.toFixed(1)) : Math.round(c);
-    /* DCT の格子模様は縞として数えられないので、同じ細かさの縞の本数で言う */
+    /* DCT の格子模様は縞として数えられないので、同じ細かさの縞の本数で言う。狭い画面では幅のない空白で折り返す */
     const grid = kind && spot.u && spot.v;
-    if (shown) setText('#dct-wave', grid ? `縞\u00a0${t}\u00a0本と 同じ細かさ` : `写真の幅あたり 縞\u00a0${t}\u00a0本`);
+    if (shown) setText('#dct-wave', grid ? `縞\u00a0${t}\u00a0本と\u200b同じ細かさ` : `写真の幅あたり 縞\u00a0${t}\u00a0本`);
     spec.ariaValueNow = String(t);
     spec.ariaValueText = `写真の幅あたり縞 ${t} 本の波`;
     return;
