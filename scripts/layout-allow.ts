@@ -88,6 +88,12 @@ export const ALLOW: Allow[] = [
     why: '歌口の拡大。計算は管の下まで行い、見せるのは上の部分だけにする',
   },
   {
+    page: 'route-finding',
+    kind: 'text-clip',
+    selector: '.rtf-pin b',
+    why: '出発点と目的地の名前。印の先が指す交差点を隠さないよう、印のボタンの下に出す',
+  },
+  {
     page: 'pcm',
     kind: 'overlap',
     selector: '.pcm-dock *',
@@ -114,6 +120,13 @@ export const ALLOW: Allow[] = [
     why: '圧縮の手順の升。幅は長さに比例させ、入らない説明は切る',
   },
   { page: 'shading', kind: 'frame-overflow', selector: '.sh-t u', why: '基準の目盛り。バーの上下へ 2 px 出す' },
+  {
+    page: 'video-compression',
+    kind: 'frame-overflow',
+    selector: '.vc-scr',
+    widths: [412],
+    why: '映像。狭い画面では、カードの枠を越えて画面の端まで広げる',
+  },
   /* 状態に応じて出す表示。出していない間も場所を取っておくため、visibility: hidden で隠す */
   {
     page: 'colorcode',
@@ -159,6 +172,12 @@ export const ALLOW: Allow[] = [
     kind: 'invisible',
     selector: '.pg-off',
     why: '端末のまだ出ていない文字。出たときに行が動かないように場所だけ取っておく',
+  },
+  {
+    page: 'route-finding',
+    kind: 'invisible',
+    selector: '#rtf-key-goal',
+    why: '凡例の「目的地の側」。双方向探索のときだけ出し、ほかの探し方では場所だけ取っておく',
   },
   {
     page: 'scales',

@@ -218,7 +218,7 @@ const LIST = [
     t: 'ネットワークトポロジー',
     d: 'ノードのつなぎ方を変えてパケットの届きやすさを比べます',
     ic: 'nt',
-    r: ['ping-traceroute', 'i2c', 'wifi', 'roundabout'],
+    r: ['ping-traceroute', 'route-finding', 'wifi', 'roundabout'],
     k: 'network topology ネットワーク トポロジ 通信網 グラフ理論 graph theory パケット packet ルーティング routing 経路 経路制御 中継 転送 forwarding ttl time to live 生存時間 ホップ hop ノード node 頂点 vertex エッジ edge リンク link 辺 次数 degree 直径 diameter 故障 障害 耐障害性 冗長 fault tolerance 消失 損失 packet loss ランダムウォーク random walk ポワソン過程 poisson process スター star ツリー tree 木 リング ring 閉路 メッシュ mesh 格子 grid 完全グラフ complete graph 正則グラフ regular graph ピーターセングラフ petersen heawood ヒーウッド ホフマン シングルトン hoffman singleton ムーアグラフ moore graph デザルグ desargues 正十二面体 スケールフリー scale-free barabasi albert スモールワールド small world watts strogatz ゾーンルーティング zone routing アドホックネットワーク ad hoc p2p',
   },
   {
@@ -623,7 +623,7 @@ const LIST = [
     t: 'ACアダプタ',
     d: 'コンセントの 100 V を 5 V の直流に変えるしくみを確かめます',
     ic: 'ac',
-    r: ['outlet-voltage', 'led', 'vvvf', 'passive-combination'],
+    r: ['outlet-voltage', 'led', 'battery', 'passive-combination'],
     k: 'ac アダプタ acアダプタ エーシーアダプタ ac adapter 電源アダプタ 充電器 charger usb 充電 電源 電源回路 power supply スイッチング電源 switching power supply smps フライバック flyback コンバータ converter ac-dc 交流 直流 100 v 5 v 整流 rectifier ブリッジ整流 bridge ダイオード diode 平滑 コンデンサ capacitor リプル ripple トランス transformer 変圧器 トランジスタ mosfet pwm デューティ duty フォトカプラ photocoupler optocoupler 帰還 フィードバック feedback 絶縁 isolation 定電圧ダイオード ツェナー zener ヒューズ fuse 基板 立体 3d webgl シミュレータ simulator',
   },
   {
@@ -632,7 +632,7 @@ const LIST = [
     t: '論理ゲート',
     d: 'ゲートと回路の入力を切り替えて真理値表と見比べます',
     ic: 'lg',
-    r: ['karnaugh', 'state-machine', 'relay-logic', 'spi'],
+    r: ['karnaugh', 'calculator', 'relay-logic', 'spi'],
     k: 'logic gate ロジック 論理回路 デジタル回路 digital and or not nand nor xor xnor 論理積 論理和 否定 排他的論理和 真理値表 truth table 論理式 ブール代数 boolean ド・モルガン de morgan 万能ゲート 半加算器 全加算器 加算器 adder マルチプレクサ multiplexer デコーダ decoder 比較器 comparator パリティ parity 多数決 majority ラッチ latch sr ラッチ d ラッチ フリップフロップ flip-flop リングオシレータ ring oscillator タイミングチャート timing chart 伝搬遅延 propagation delay ハザード hazard グリッチ glitch mil 記号 jis 記号 ieee 91',
   },
   {
@@ -661,6 +661,15 @@ const LIST = [
     ic: 'cpu',
     r: ['logic-gates', 'counter', 'expression-parsing', 'block-program'],
     k: 'cpu central processing unit プロセッサ processor マイコン 4 ビット 4bit 命令 instruction 命令セット isa 機械語 machine code アセンブリ assembly rom メモリ memory レジスタ register アキュムレータ プログラムカウンタ program counter pc alu 算術論理演算装置 加算 桁上げ キャリー carry フラグ flag バス bus データパス datapath フェッチ fetch デコード decode 実行 execute ジャンプ jump 条件分岐 branch クロック clock ノイマン型 von neumann プログラム内蔵方式 stored program',
+  },
+  {
+    id: 'calculator',
+    c: '論理回路',
+    t: '電卓',
+    d: 'キーを押してから答えが光るまでを電卓の中で追います',
+    ic: 'cal',
+    r: ['cpu', 'counter', 'relay-logic', 'expression-parsing'],
+    k: '電卓 計算機 calculator 電子式卓上計算機 ポケット電卓 lsi ic 集積回路 tms0800 キー key キーマトリクス key matrix 走査 スキャン scan チャタリング bounce bcd 二進化十進数 binary coded decimal 2 進数 二進数 レジスタ register 全加算器 full adder 加算器 adder 桁上がり 繰り上がり carry 桁借り 繰り下がり borrow 補数 complement 補正 シフト shift 足し算 引き算 かけ算 割り算 四則演算 7 セグメント seven segment ダイナミック点灯 multiplex led 表示 桁あふれ オーバーフロー overflow 0 で割る ゼロ除算 切り捨て 丸め 誤差 論理回路',
   },
   {
     id: 'counter',
@@ -732,7 +741,7 @@ const LIST = [
     t: 'GIF',
     d: 'GIF の LZW 圧縮で辞書が育つ様子を 1 符号ずつ追います',
     ic: 'gif',
-    r: ['png', 'jpeg', 'clustering', 'svg-theme-checker'],
+    r: ['png', 'jpeg', 'clustering', 'video-compression'],
     k: 'gif graphics interchange format 画像 可逆圧縮 lossless compression lzw 辞書 dictionary 符号長 clear eoi kwkwk パレット palette カラーテーブル color table 減色 median cut ディザ dither 誤差拡散 floyd-steinberg インターレース interlace 透過色 transparent サブブロック sub-block 16進ダンプ hex dump',
   },
   {
@@ -741,7 +750,7 @@ const LIST = [
     t: 'JPEG',
     d: 'JPEG に符号化する過程を順に解説して圧縮の結果と画質を比べます',
     ic: 'jp',
-    r: ['png', 'image-optimizer', 'image-corruption', 'color-space'],
+    r: ['png', 'image-optimizer', 'video-compression', 'color-space'],
     k: 'jpeg jpg 画像 圧縮 image compression dct 離散コサイン変換 量子化 quantization ハフマン huffman ジグザグ zigzag ycbcr 色差 間引き chroma subsampling 4:2:0 ブロックノイズ psnr',
   },
   {
@@ -752,6 +761,15 @@ const LIST = [
     ic: 'crp',
     r: ['audio-corruption', 'jpeg', 'gif', 'qr-code'],
     k: 'corruption corrupt glitch グリッチ 破損 壊す 壊れる ビット反転 bit flip 16進 png jpeg gif deflate フィルタ filter crc adler dc 差分 リスタート restart rst dri lzw 辞書 clear サブブロック 砂嵐 ヘッダ header ihdr sof dqt dht',
+  },
+  {
+    id: 'video-compression',
+    c: '画像形式',
+    t: '動画の圧縮',
+    d: '前のコマを写して差だけを書くしくみを追います',
+    ic: 'vc',
+    r: ['jpeg', 'gif', 'image-corruption', 'analog-tv'],
+    k: 'video compression 動画 圧縮 映像 ムービー movie コーデック codec h.264 h264 avc h.265 hevc mpeg mpeg-4 mp4 webm av1 vp9 フレーム間予測 inter prediction フレーム内予測 intra prediction 動き補償 motion compensation 動きベクトル motion vector 動き探索 motion estimation 残差 residual 差分 マクロブロック macroblock ブロック block iフレーム i frame pフレーム p frame bフレーム b frame キーフレーム key frame gop スキップ skip dct 量子化 quantization 指数ゴロム exp-golomb ビットレート bitrate データ量 ファイルサイズ 容量 コマ 4:2:0 差の絶対値 sad 非可逆 lossy',
   },
   {
     id: 'image-optimizer',
@@ -795,7 +813,7 @@ const LIST = [
     t: 'カメラレンズ',
     d: '実在のレンズのデータで光線を追跡してボケや収差を再現します',
     ic: 'ln',
-    r: ['focusing-mask', 'autofocus', 'raytracing', 'rolling-shutter'],
+    r: ['focusing-mask', 'autofocus', 'raytracing', 'polarization'],
     k: 'lens camera optics レンズ カメラ 光学 光線追跡 ray tracing 絞り aperture f値 焦点距離 focal length ピント focus 被写界深度 depth of field ボケ bokeh 玉ボケ 収差 aberration ザイデル seidel 球面収差 コマ 非点収差 像面湾曲 歪曲 distortion 色収差 chromatic 周辺減光 vignetting ダブルガウス double gauss テッサー tessar トリプレット triplet アクロマート achromat 望遠 広角 webgl',
   },
   {
@@ -813,7 +831,7 @@ const LIST = [
     t: 'ハロ（暈）',
     d: '氷晶に通した光線を追って日暈・幻日・環天頂アークの空を描きます',
     ic: 'hl',
-    r: ['lens', 'prism-lens', 'moon', 'snow-crystal'],
+    r: ['lens', 'prism-lens', 'sky-color', 'snow-crystal'],
     k: 'halo ハロー 日暈 月暈 暈 かさ 内暈 22度 外暈 46度 幻日 幻月 sun dog parhelion 幻日環 parhelic circle 環天頂アーク circumzenithal 環水平アーク circumhorizontal 太陽柱 sun pillar タンジェントアーク 上端接弧 外接ハロ tangent arc パリーアーク parry ローウィッツアーク lowitz ラテラルアーク 120度幻日 錐面 pyramidal 9度 氷晶 ice crystal 六角柱 巻雲 cirrus ダイヤモンドダスト diamond dust 大気光学 atmospheric optics 大気光象 薄明 夕焼け 地球の影 光線追跡 ray tracing モンテカルロ monte carlo webgl',
   },
   {
@@ -822,8 +840,17 @@ const LIST = [
     t: 'プリズムとレンズ',
     d: 'プリズムやレンズを置いて光の分かれ方を見ます',
     ic: 'prl',
-    r: ['lens', 'halo', 'raytracing', 'color-space'],
+    r: ['lens', 'halo', 'raytracing', 'polarization'],
     k: 'prism lens optics プリズム レンズ 光学 ペンタプリズム pentaprism 半円形レンズ 半円レンズ semicircular 分光 spectrum スペクトル 虹 rainbow 分散 dispersion 屈折 refraction 屈折率 refractive index スネルの法則 snell 反射 reflection 全反射 total internal reflection 臨界角 critical angle フレネル fresnel 部分反射 凸レンズ 凹レンズ 焦点 焦点距離 focal length 色収差 chromatic aberration 凹面鏡 concave mirror 平面鏡 ハーフミラー beam splitter 水滴 droplet 光ファイバー optical fiber ニュートン newton 白色光 白い光 レーザー laser 波長 wavelength sellmeier セルマイヤー bk7 sf11 クラウンガラス フリントガラス アクリル ダイヤモンド 幾何光学 光線 ray 光学ベンチ',
+  },
+  {
+    id: 'polarization',
+    c: '画像・光学',
+    t: '偏光',
+    d: '偏光板を回して消える光と残る光を見比べます',
+    ic: 'pol',
+    r: ['prism-lens', 'halo', 'raytracing', 'analog-tv'],
+    k: 'polarization polarisation 偏光 偏光板 偏光フィルター polarizer polarizing filter cpl pl フィルター 偏光サングラス sunglasses 直線偏光 linear 円偏光 circular 楕円偏光 elliptical 透過軸 transmission axis マリュスの法則 malus ブリュースター角 brewster angle 反射 reflection フレネル fresnel 水面 water ショーウィンドウ ガラス glass 青空 blue sky レイリー散乱 rayleigh scattering 液晶 lcd liquid crystal tn 画素 pixel 複屈折 birefringence 波長板 wave plate 位相差 retardation セロハンテープ tape 旋光 optical rotation 3d 映画 立体映画 めがね glasses 振動 電場 electric field 横波 transverse wave ジョーンズ行列 jones matrix カメラ camera webgl',
   },
   {
     id: 'focusing-mask',
@@ -895,7 +922,7 @@ const LIST = [
     t: 'レイトレーシング',
     d: '光線の反射と屈折をたどって絵を収束させます',
     ic: 'rt',
-    r: ['shading', 'antialias', 'normal-map', 'lens'],
+    r: ['shading', 'antialias', 'shadow', 'lens'],
     k: 'ray tracing raytracing レイトレーシング レイトレ パストレーシング path tracing cg コンピュータグラフィックス レンダリング rendering モンテカルロ monte carlo 光線 反射 屈折 グローバルイルミネーション global illumination 間接光 コースティクス caustics コーネルボックス cornell box brdf ggx nee 次イベント推定 next event estimation mis 重点的サンプリング importance sampling ウィッテッド whitted ロシアンルーレット russian roulette 被写界深度 色温度 rmse spp サンプル数 ノイズ 収束',
   },
 
@@ -905,8 +932,17 @@ const LIST = [
     t: 'シェーディング',
     d: '同じ光と材質で反射モデルを並べて見比べます',
     ic: 'sh',
-    r: ['raytracing', 'normal-map', 'texture-filter', 'white-balance'],
+    r: ['raytracing', 'normal-map', 'shadow', 'white-balance'],
     k: 'shading シェーディング brdf 反射モデル lambert ランバート phong フォン blinn ブリン cook-torrance クック トランス ggx trowbridge-reitz マイクロファセット microfacet pbr 物理ベース physically based レンダリング rendering ローブ lobe ハイライト specular 鏡面 拡散 diffuse フレネル fresnel schlick smith 遮蔽 粗さ roughness 金属 metal メタリック metallic ファーネステスト ホワイトファーネステスト white furnace test 多重散乱 kulla conty グーロー gouraud フラット flat 補間 cg コンピュータグラフィックス',
+  },
+  {
+    id: 'shadow',
+    c: 'CG',
+    t: 'シャドウマップ',
+    d: '光源から見た深度で 3D の影を描きます',
+    ic: 'shd',
+    r: ['raytracing', 'shading', 'normal-map', 'solar-eclipse'],
+    k: 'shadow map shadow mapping シャドウマップ シャドウマッピング 影 シャドウ shadow 光源 light 太陽 平行光源 directional light 点光源 スポットライト spot light 深度 depth デプス 深度バッファ depth buffer z バッファ デプスマップ depth map 奥行き 解像度 エイリアシング aliasing ジャギー ギザギザ シャドウアクネ shadow acne しま模様 バイアス bias depth bias slope scale bias ピーターパン現象 peter panning pcf percentage closer filtering pcss percentage closer soft shadows ソフトシャドウ soft shadow 半影 penumbra 本影 umbra 木漏れ日 フィルタ ポアソンディスク vogel cg コンピュータグラフィックス ゲーム gpu webgl レンダリング rendering',
   },
   {
     id: 'normal-map',
@@ -936,6 +972,15 @@ const LIST = [
     ic: 'tf',
     r: ['antialias', 'image-resize', 'shading', 'sampling-theorem'],
     k: 'texture filter filtering テクスチャフィルタ テクスチャフィルタリング テクスチャマッピング texture mapping ミップマップ mipmap mip map mipmapping lod 詳細度 level of detail 最近傍 nearest point バイリニア bilinear トライリニア トリリニア trilinear 異方性 異方性フィルタ anisotropic af 16x 8x ちらつき モアレ moire エイリアシング aliasing ジャギー 縮小 minification 拡大 magnification ピラミッド pyramid ゲーム 画質設定 レースゲーム 道路 白線 運転 アクセル ブレーキ エンジン音 gpu シェーダ shader webgl cg コンピュータグラフィックス',
+  },
+  {
+    id: 'sky-color',
+    c: 'CG',
+    t: '空の色',
+    d: '空気やちりの量を変えて地球や火星の空の色を計算します',
+    ic: 'sky',
+    r: ['halo', 'sunrise', 'raytracing', 'color-space'],
+    k: 'sky color colour 空の色 空 青空 blue sky 夕焼け sunset 朝焼け sunrise 薄明 twilight ブルーアワー blue hour レイリー散乱 rayleigh scattering ミー散乱 mie scattering 散乱 大気 atmosphere 大気散乱 atmospheric scattering 空気 分子 光学的深さ optical depth エアマス air mass 消散 extinction 吸収 absorption オゾン ozone ちり dust エアロゾル aerosol かすみ haze 黄砂 kosa asian dust 火星 mars 青い夕日 blue sunset 宇宙 富士山 飛行機 成層圏 波長 wavelength スペクトル spectrum 多重散乱 multiple scattering 太陽 sun 地球 earth cg コンピュータグラフィックス レンダリング webgl',
   },
 
   {
@@ -998,7 +1043,7 @@ const LIST = [
     t: '日の出と日の入り',
     d: '世界の昼夜と選んだ地点の太陽の道すじを描きます',
     ic: 'sun',
-    r: ['moon', 'solar-eclipse', 'proper-motion', 'halo'],
+    r: ['sky-color', 'solar-eclipse', 'proper-motion', 'halo'],
     k: '日の出と日の入り sunrise sunset 日の出 日の入り 日没 南中 solar noon culmination 太陽の高度 altitude elevation 方位 azimuth 昼の長さ day length 日照時間 白夜 midnight sun 極夜 polar night 薄明 twilight 市民薄明 civil 航海薄明 nautical 天文薄明 astronomical マジックアワー golden hour blue hour 明暗境界 terminator 昼夜 day night 太陽直下点 subsolar point 夏至 summer solstice 冬至 winter solstice 春分 秋分 equinox 時差 time zone 夏時間 daylight saving 世界地図 world map 大気差 refraction vsop87 meeus 天文 astronomy 太陽 sun',
   },
   {
@@ -1079,7 +1124,7 @@ const LIST = [
     t: '元素の周期表',
     d: '温度と圧力で元素の状態がどう変わるかを見比べます',
     ic: 'pt',
-    r: ['catalytic-warmer', 'maxwell-demon', 'film-development', 'nuclide-chart'],
+    r: ['catalytic-warmer', 'battery', 'film-development', 'nuclide-chart'],
     k: '周期表 元素周期表 periodic table element elements 元素 化学 chemistry 原子番号 元素記号 原子量 周期律 族 周期 ブロック 電子配置 電子殻 状態 固体 液体 気体 超流動 超臨界流体 状態図 相図 phase diagram 三重点 臨界点 融点 沸点 昇華 蒸気圧 温度 圧力 第一イオン化エネルギー イオン化エネルギー ionization energy 電子親和力 electron affinity 電気陰性度 electronegativity 原子半径 atomic radius 共有結合半径 融解熱 蒸発熱 比熱 熱伝導率 密度 density 電気抵抗率 結晶構造 crystal structure 磁性 同位体 isotope 半減期 half-life 崩壊 壊変 decay 放射性 安定同位体 地殻 存在量 発見年 長周期型 短周期型 long form 32 列 拡張周期表 extended periodic table 第 8 周期 未発見 left-step janet ピラミッド型 thomsen bohr スパイラル周期表 benfey 地のらせん vis tellurique chancourtois メンデレーエフ mendeleev シミュレータ simulator 水素 ヘリウム リチウム ベリリウム ホウ素 炭素 窒素 酸素 フッ素 ネオン ナトリウム マグネシウム アルミニウム ケイ素 リン 硫黄 塩素 アルゴン カリウム カルシウム スカンジウム チタン バナジウム クロム マンガン 鉄 コバルト ニッケル 銅 亜鉛 ガリウム ゲルマニウム ヒ素 セレン 臭素 クリプトン ルビジウム ストロンチウム イットリウム ジルコニウム ニオブ モリブデン テクネチウム ルテニウム ロジウム パラジウム 銀 カドミウム インジウム スズ アンチモン テルル ヨウ素 キセノン セシウム バリウム ランタン セリウム プラセオジム ネオジム プロメチウム サマリウム ユウロピウム ガドリニウム テルビウム ジスプロシウム ホルミウム エルビウム ツリウム イッテルビウム ルテチウム ハフニウム タンタル タングステン レニウム オスミウム イリジウム 白金 金 水銀 タリウム 鉛 ビスマス ポロニウム アスタチン ラドン フランシウム ラジウム アクチニウム トリウム プロトアクチニウム ウラン ネプツニウム プルトニウム アメリシウム キュリウム バークリウム カリホルニウム アインスタイニウム フェルミウム メンデレビウム ノーベリウム ローレンシウム ラザホージウム ドブニウム シーボーギウム ボーリウム ハッシウム マイトネリウム ダームスタチウム レントゲニウム コペルニシウム ニホニウム フレロビウム モスコビウム リバモリウム テネシン オガネソン hydrogen helium lithium beryllium boron carbon nitrogen oxygen fluorine neon sodium magnesium aluminium silicon phosphorus sulfur chlorine argon potassium calcium scandium titanium vanadium chromium manganese iron cobalt nickel copper zinc gallium germanium arsenic selenium bromine krypton rubidium strontium yttrium zirconium niobium molybdenum technetium ruthenium rhodium palladium silver cadmium indium tin antimony tellurium iodine xenon caesium barium lanthanum cerium praseodymium neodymium promethium samarium europium gadolinium terbium dysprosium holmium erbium thulium ytterbium lutetium hafnium tantalum tungsten rhenium osmium iridium platinum gold mercury thallium lead bismuth polonium astatine radon francium radium actinium thorium protactinium uranium neptunium plutonium americium curium berkelium californium einsteinium fermium mendelevium nobelium lawrencium rutherfordium dubnium seaborgium bohrium hassium meitnerium darmstadtium roentgenium copernicium nihonium flerovium moscovium livermorium tennessine oganesson',
   },
   {
@@ -1099,6 +1144,15 @@ const LIST = [
     ic: 'fi',
     r: ['periodic-table', 'white-balance', 'lens', 'catalytic-warmer'],
     k: '写真 フィルム 銀塩 銀塩写真 白黒 モノクロ film photography black and white 35mm 現像 development 現像液 developer 停止 stop bath 定着 fixing 定着液 fixer ハイポ チオ硫酸ナトリウム thiosulfate 水洗 暗室 darkroom 露出 exposure ev iso 感度 ハロゲン化銀 臭化銀 silver halide silver bromide agbr 銀 silver 結晶 crystal 粒 粒子 粒状性 grain 潜像 latent image ネガ negative ポジ プリント print 印画紙 引き伸ばし 特性曲線 h&d hurter driffield 濃度 density ガンマ gamma コントラスト contrast 増感 push 減感 pull 光かぶり light leak 温度 時間 還元 化学反応 拡大 顕微鏡 シミュレータ simulator webgl',
+  },
+  {
+    id: 'battery',
+    c: '化学',
+    t: '電池',
+    d: '電池を切り開いて電子とイオンの動きを確かめます',
+    ic: 'bat',
+    r: ['ac-adapter', 'periodic-table', 'catalytic-warmer', 'led'],
+    k: '電池 battery cell バッテリー 乾電池 dry cell アルカリ乾電池 alkaline マンガン乾電池 zinc carbon 単3 単三 aa リチウムイオン電池 lithium ion li-ion 18650 ニッケル水素電池 nimh 充電池 二次電池 一次電池 rechargeable 充電 charge 放電 discharge 鉛蓄電池 lead acid ダニエル電池 daniell ボルタ電池 volta 電池の仕組み 化学電池 電気化学 electrochemistry 酸化還元 redox 酸化 oxidation 還元 reduction 正極 陽極 cathode 負極 陰極 anode 電解質 electrolyte 電解液 セパレータ separator 電子 electron イオン ion 水酸化物イオン 亜鉛 zinc 二酸化マンガン 黒鉛 グラファイト graphite 起電力 emf 電圧 voltage 電流 current 内部抵抗 internal resistance 分極 polarization 容量 capacity mah 放電曲線 discharge curve 残量 寿命 低温 寒さ 豆電球 電球 light bulb 突入電流 inrush イオン化傾向 理科 化学 chemistry シミュレータ simulator webgl',
   },
   {
     id: 'transmission',
@@ -1290,6 +1344,15 @@ const LIST = [
     k: 'big o notation オーダー記法 ランダウの記号 landau 計算量 時間計算量 time complexity 実行時間 running time 漸近記法 asymptotic 増加 growth 定数時間 constant 対数 log logarithmic 線形 linear 準線形 linearithmic n log n 二乗 quadratic 三乗 cubic 多項式 polynomial 指数 exponential 階乗 factorial 平方根 square root 反復対数 log star iterated logarithm 逆アッカーマン関数 inverse ackermann カラツバ karatsuba シュトラッセン strassen 行列積 matrix multiplication 素因数分解 factoring 素数判定 aks 巡回セールスマン問題 tsp np 困難 3-sat 量子計算 グローバー grover アルゴリズム algorithm グラフ 式 ドラッグ',
   },
   {
+    id: 'route-finding',
+    c: 'アルゴリズム',
+    t: '経路探索',
+    d: '最短の道が見つかるまでを地図の上で追います',
+    ic: 'nav',
+    r: ['binary-heap', 'network-topology', 'big-o', 'signal-intersection'],
+    k: 'route finding routing pathfinding path finding 経路探索 経路検索 最短経路 最短経路問題 shortest path 最短 道案内 ルート検索 ルート案内 ナビ ナビゲーション カーナビ car navigation ダイクストラ ダイクストラ法 dijkstra a* a-star astar a スター エースター a* 探索 ヒューリスティック heuristic 見積もり 重み付き weighted 双方向探索 bidirectional 貪欲 最良優先探索 greedy best-first 幅優先探索 bfs breadth-first グラフ graph グラフ理論 頂点 vertex 辺 edge 優先度付きキュー priority queue 地図 map openstreetmap osm 道路 road 交差点 通行止め 一方通行 one way 距離 所要時間 京都 広島 金沢',
+  },
+  {
     id: 'clustering',
     c: 'アルゴリズム',
     t: 'クラスタリング',
@@ -1313,7 +1376,7 @@ const LIST = [
     t: '式の構文解析',
     d: '式が木になる手順を追って決まりで変わる答えを見ます',
     ic: 'ep',
-    r: ['regex', 'list-queue-stack', 'logic-gates', 'karnaugh'],
+    r: ['regex', 'list-queue-stack', 'logic-gates', 'calculator'],
     k: '構文解析 parser parsing 式 expression 数式 字句解析 lexer tokenizer トークン 構文木 抽象構文木 ast 木 tree スタック stack 優先順位 precedence 結合 associativity 左結合 右結合 操車場 shunting yard ダイクストラ dijkstra 逆ポーランド シフト還元 shift reduce lr 再帰下降 recursive descent pratt バックトラック backtracking パックラット packrat peg 括弧 電卓 calculator excel apl コンパイラ compiler アルゴリズム algorithm',
   },
   {
@@ -1349,7 +1412,7 @@ const LIST = [
     t: '二分ヒープ',
     d: '追加と取り出しで木の中の値が動く様子を見ます',
     ic: 'hp',
-    r: ['sort', 'list-queue-stack', 'red-black-tree', 'elevator'],
+    r: ['sort', 'route-finding', 'red-black-tree', 'elevator'],
     k: 'binary heap ヒープ バイナリヒープ 優先度付きキュー priority queue ヒープソート heapsort 最大ヒープ 最小ヒープ max heap min heap 完全二分木 木 tree 配列 array d 分ヒープ 4 分ヒープ 左傾ヒープ leftist スキューヒープ skew 二項ヒープ binomial ペアリングヒープ pairing フィボナッチヒープ fibonacci マージ 構築 heapify 格納 取り出し 計算量 オーダー',
   },
   {

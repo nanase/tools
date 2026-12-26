@@ -1,0 +1,12 @@
+---
+/** 地図の上の印。先が交差点を指し、ドラッグか矢印キーで動く */
+interface Props {
+  id: string;
+  label: string;
+  goal?: boolean;
+}
+const { id, label, goal } = Astro.props;
+---
+<button type="button" class:list={['rtf-pin', { 'rtf-goal': goal }]} id={id} aria-label={`${label}。ドラッグか矢印キーで移動`}>
+  <svg viewBox="0 0 44 52" aria-hidden="true"><path class="rtf-drop" d="M22 48C15 37 8 30 8 19a14 14 0 1 1 28 0c0 11-7 18-14 29z"/>{goal ? <path d="M17.5 27V12h10l-2.6 3.6 2.6 3.6h-7.6V27z"/> : <circle cx="22" cy="19" r="5.4"/>}</svg><b>{label}</b>
+</button>

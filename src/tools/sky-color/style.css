@@ -1,0 +1,101 @@
+/* 惑星の図・空の絵・断面図。上の 2 つを並べ、下に断面図を置く */
+.sky-figs{display:grid;gap:10px;min-width:0;grid-template-columns:392px minmax(0,1fr)}
+.sky-figs canvas{display:block;width:100%}
+.sky-globe{height:392px;border-radius:4px;background:var(--vf-black);cursor:grab;touch-action:none}
+.sky-globe:active{cursor:grabbing}
+.sky-sec{grid-column:1/-1;height:158px;border-radius:4px;background:var(--vf-screen)}
+.sky-photo{position:relative;height:392px;border-radius:4px;background:var(--vf-black);overflow:hidden}
+.sky-photo canvas{height:100%}
+.sky-photo.nogl :is(canvas,.sky-over){visibility:hidden}
+.sky-over{position:absolute;inset:0;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.sky-over:active{cursor:grabbing}
+:is(.sky-globe,.sky-over):focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:4px}
+.sky-sun{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px rgb(0 0 0/.45),inset 0 0 0 1.5px rgb(0 0 0/.3);touch-action:none}
+.sky-sun::before,.sky-sun::after{content:"";position:absolute;left:50%;margin-left:-7px;border:7px solid transparent;filter:drop-shadow(0 0 1.5px rgb(0 0 0/.8))}
+.sky-sun::before{bottom:calc(100% + 5px);border-top:0;border-bottom:8px solid #fff}
+.sky-sun::after{top:calc(100% + 5px);border-bottom:0;border-top:8px solid #fff}
+.sky-aim{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px rgb(0 0 0/.55),inset 0 0 0 1.5px rgb(0 0 0/.4);pointer-events:none}
+.sky-see{position:absolute;left:8px;top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.sky-see[hidden]{display:none}
+.sky-see .seg button{font-family:var(--sans)}
+.sky-see span{font-size:12.5px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+.sky-msg{position:absolute;inset:0;display:grid;place-content:center;margin:0;padding:0 20px;color:var(--vf-msg-ink);text-align:center}
+.sky-msg[hidden]{display:none}
+
+/* 断面図の数値と、太陽の高さ */
+.sky-num{display:flex;flex-wrap:wrap;gap:4px 28px;margin:9px 0 0}
+.sky-num div{display:flex;gap:9px;align-items:baseline}
+.sky-num dt{font-size:13px;color:var(--ink-2)}
+.sky-num dd{min-width:3.6em;margin:0;font:700 16px/1.4 var(--mono);white-space:nowrap}
+.sky-bl{color:#2f6fd0}
+.sky-rd{color:#c8372d}
+.sky-sl{display:grid;grid-template-columns:auto minmax(0,1fr) 4.4em;align-items:center;gap:4px 12px;margin-top:10px}
+.sky-sl label{font-weight:700}
+.sky-sl output{font:700 17px/1 var(--mono);text-align:right;white-space:nowrap}
+.sky-sl .sl{position:relative}
+.sky-hz{position:absolute;left:calc(25% + 4px);top:calc(100% - 6px);transform:translateX(-50%);font:500 11.5px/1 var(--sans);color:var(--ink-2);white-space:nowrap;pointer-events:none}
+.sky-say{margin:12px 0 8px;font-size:15.5px;line-height:1.65}
+
+/* 空気とちりの量 */
+.sky-main{display:grid;gap:0 28px}
+@media (--min-900){.sky-main{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 例 */
+.sky-ex{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.sky-ex .chip{min-height:32px;font-family:var(--sans)}
+
+/* 3 つの光 */
+.sky-lights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.sky-l{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px 12px;align-items:center;align-content:start}
+.sky-l h3{margin:0;font:700 14.5px/1.4 var(--sans)}
+.sky-l small{display:block;min-height:1.6em;font-weight:400;font-size:12.5px;color:var(--ink-2)}
+.sky-sw{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line-2)}
+.sky-l canvas{grid-column:1/-1;display:block;width:100%;height:54px;color:var(--ink-2)}
+
+@media not all and (--min-900){
+  .sky-figs{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+  .sky-lights{gap:10px}
+}
+@media (--max-620){
+  .sky-figs{grid-template-columns:minmax(0,1fr);gap:7px}
+  .sky-globe{height:228px}
+  .sky-photo{height:236px}
+  .sky-sec{height:128px}
+  .sky-num{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .sky-num div{display:block}
+  .sky-num dt{font-size:12px;line-height:1.35}
+  .sky-ex{flex-wrap:nowrap;margin-inline:-4px;padding:2px 4px;overflow-x:auto;scrollbar-width:none}
+  .sky-ex .chip{flex:none}
+  .sky-l{grid-template-columns:minmax(0,1fr)}
+  .sky-sw{width:30px;height:30px}
+  .sky-l h3{font-size:13px}
+  .sky-l small{min-height:3.2em;font-size:12px}
+}
+
+/* しくみの図 */
+.sky-how{--sky-b:#2f6fd0;--sky-r:#cf4233;--sky-y:#d99a10;--sky-d:#a8683c}
+.sky-how :is(.sky-h-b,.sky-h-r,.sky-h-y,.sky-h-i,.sky-h-d){color:var(--ink-2)}
+.sky-how .sky-h-b{color:var(--sky-b)}
+.sky-how .sky-h-r{color:var(--sky-r)}
+.sky-how .sky-h-y{color:var(--sky-y)}
+.sky-how .sky-h-d{color:var(--sky-d)}
+.sky-h-l{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sky-h-g{fill:none;stroke:currentColor;stroke-width:1.2;stroke-dasharray:3 3;opacity:.7}
+.sky-h-f{fill:currentColor}
+.sky-h-w{fill:var(--surface);stroke:currentColor;stroke-width:1.5}
+.sky-h-a{fill:currentColor;opacity:.16}
+.sky-h-s{fill:currentColor;opacity:.45}
+.sky-h-o{fill:currentColor;opacity:.3}
+.sky-h-c{fill:#fff}
+.sky-h-m{fill:#c99a6c}
+.sky-h-z{fill:none;stroke:var(--sky-y);stroke-width:7;opacity:.3}
+.sky-h-t{font:600 9.5px/1 var(--sans);fill:currentColor}
+.sky-k-dr{--how-k:sky-k-dr}
+.sky-k-in{--how-k:sky-k-in}
+@keyframes sky-k-dr{from{stroke-dashoffset:1}}
+@keyframes sky-k-in{from{opacity:0}}
+@media (--dark){
+  .sky-bl{color:#7fb2ff}
+  .sky-rd{color:#ff8d80}
+  .sky-how{--sky-b:#7fb2ff;--sky-r:#ff8d80;--sky-y:#f2c230;--sky-d:#c88a5c}
+}

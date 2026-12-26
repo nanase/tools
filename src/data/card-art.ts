@@ -11,12 +11,14 @@ import * as ac from '@lib/cards/arts/ac';
 import * as adp from '@lib/cards/arts/adp';
 import * as af from '@lib/cards/arts/af';
 import * as ame from '@lib/cards/arts/ame';
+import * as bat from '@lib/cards/arts/bat';
 import * as bf from '@lib/cards/arts/bf';
 import * as bo from '@lib/cards/arts/bo';
 import * as bp from '@lib/cards/arts/bp';
 import * as bq from '@lib/cards/arts/bq';
 import * as bt from '@lib/cards/arts/bt';
 import * as bx from '@lib/cards/arts/bx';
+import * as cal from '@lib/cards/arts/cal';
 import * as cc from '@lib/cards/arts/cc';
 import * as cd from '@lib/cards/arts/cd';
 import * as cp from '@lib/cards/arts/cp';
@@ -78,6 +80,7 @@ import * as mh from '@lib/cards/arts/mh';
 import * as mn from '@lib/cards/arts/mn';
 import * as mp3 from '@lib/cards/arts/mp3';
 import * as mxd from '@lib/cards/arts/mxd';
+import * as nav from '@lib/cards/arts/nav';
 import * as nb from '@lib/cards/arts/nb';
 import * as nc from '@lib/cards/arts/nc';
 import * as nm from '@lib/cards/arts/nm';
@@ -96,6 +99,7 @@ import * as pid from '@lib/cards/arts/pid';
 import * as pm from '@lib/cards/arts/pm';
 import * as pn from '@lib/cards/arts/pn';
 import * as png from '@lib/cards/arts/png';
+import * as pol from '@lib/cards/arts/pol';
 import * as prl from '@lib/cards/arts/prl';
 import * as pt from '@lib/cards/arts/pt';
 import * as pz from '@lib/cards/arts/pz';
@@ -117,8 +121,10 @@ import * as se from '@lib/cards/arts/se';
 import * as sf from '@lib/cards/arts/sf';
 import * as sg from '@lib/cards/arts/sg';
 import * as sh from '@lib/cards/arts/sh';
+import * as shd from '@lib/cards/arts/shd';
 import * as shp from '@lib/cards/arts/shp';
 import * as sk from '@lib/cards/arts/sk';
+import * as sky from '@lib/cards/arts/sky';
 import * as sm from '@lib/cards/arts/sm';
 import * as smp from '@lib/cards/arts/smp';
 import * as snw from '@lib/cards/arts/snw';
@@ -142,6 +148,7 @@ import * as tn from '@lib/cards/arts/tn';
 import * as tp from '@lib/cards/arts/tp';
 import * as tu from '@lib/cards/arts/tu';
 import * as tv from '@lib/cards/arts/tv';
+import * as vc from '@lib/cards/arts/vc';
 import * as vn from '@lib/cards/arts/vn';
 import * as vv from '@lib/cards/arts/vv';
 import * as wb from '@lib/cards/arts/wb';
@@ -172,6 +179,7 @@ const ARTS = {
   fir,
   pz,
   zt,
+  cal,
   cc,
   os,
   sp,
@@ -197,6 +205,7 @@ const ARTS = {
   rt,
   crp,
   sh,
+  shd,
   gif,
   so,
   gm,
@@ -262,6 +271,7 @@ const ARTS = {
   wh,
   cp,
   pcl,
+  pol,
   prl,
   wb,
   nm,
@@ -277,6 +287,7 @@ const ARTS = {
   ame,
   tv,
   ir,
+  sky,
   snw,
   cw,
   ov,
@@ -301,7 +312,10 @@ const ARTS = {
   tn,
   is,
   sc,
+  nav,
   gl,
+  vc,
+  bat,
   spk,
 } satisfies Record<string, ArtModule>;
 

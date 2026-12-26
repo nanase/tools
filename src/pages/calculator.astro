@@ -1,0 +1,41 @@
+---
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import Panel from '@components/Panel.astro';
+import PickMenu from '@components/PickMenu.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/calculator/style.css';
+import { STEPS } from '../tools/calculator/how';
+import { SAMPLES } from '../tools/calculator/keys';
+import Theory from '../tools/calculator/Theory.astro';
+---
+<ToolLayout id="calculator" note="1974 年ごろの 8 けたの電卓用 IC の特許をもとにした模型です。" noReset>
+  <Fragment slot="desc">パソコンのキーボードでも計算できます。「ゆっくり再生」で、いま押した計算をレジスタの中で追えます。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="電卓の中" fixed>
+      <PickMenu slot="aux" id="cal-pick" label="計算の例" items={SAMPLES} value="" class="cal-pick" />
+      <div class="cal-film" id="cal-film" role="group" aria-label="ふたを開けた電卓" tabindex="-1">
+        <canvas id="cal-gl" class="cal-wait" aria-hidden="true"></canvas><canvas id="cal-over" aria-hidden="true"></canvas>
+      </div>
+      <output class="sr" id="cal-out"></output>
+      <div class="cal-bar" id="cal-bar">
+        <div class="cal-btns">
+          <button type="button" class="cal-b cal-go" id="cal-go" disabled><svg viewBox="0 0 12 12" aria-hidden="true"><path class="cal-i1" d="M3 1.8 10 6 3 10.2z" /><path class="cal-i2" d="M2.4 1.8h2.6v8.4H2.4zM7 1.8h2.6v8.4H7z" /></svg><span id="cal-go-t">ゆっくり再生</span></button>
+          <button type="button" class="cal-b" id="cal-step" disabled>1 けた送り</button>
+          <button type="button" class="cal-b" id="cal-end" disabled>答えまで</button>
+        </div>
+        <p class="cal-line"><b id="cal-no"></b><span id="cal-line">キーを押すと計算できます</span></p>
+        <p class="cal-rate" id="cal-rate">実際の速さ</p>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ">
+      <button slot="aux" type="button" class="cal-b cal-how" id="cal-how">999 + 1 をゆっくり再生</button>
+      <HowSteps steps={STEPS} />
+    </Panel>
+    <Collapsible hid="hd-thy" title="動作原理と式"><Theory /></Collapsible>
+  </div>
+
+  <Fragment slot="script"><script>import '../tools/calculator/client';</script></Fragment>
+</ToolLayout>

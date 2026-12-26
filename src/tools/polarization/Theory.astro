@@ -1,0 +1,115 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: '偏光板で明るさが半分になること、マリュスの法則、ブリュースター角',
+    src: 'S. J. Ling, J. Sanny, and W. Moebs, “1.7 Polarization,” University Physics Volume 3, OpenStax, 2016',
+    url: 'https://openstax.org/books/university-physics-volume-3/pages/1-7-polarization',
+  },
+  {
+    for: '振動の向きごとの反射率の式',
+    src: '“Fresnel equations,” Wikipedia（2026 年 12 月 25 日に確認）',
+    url: 'https://en.wikipedia.org/wiki/Fresnel_equations',
+  },
+  {
+    for: '青空の偏光の割合の式と、測定した最大値',
+    src: 'D. M. Harrington, J. R. Kuhn, and S. Hall, “Deriving Telescope Mueller Matrices Using Daytime Sky Polarization Observations,” arXiv:1105.2615, 2011',
+    url: 'https://arxiv.org/abs/1105.2615',
+  },
+  {
+    for: 'ねじれた液晶を通る光の割合',
+    src: 'N. Gheorghiu and G. Y. Panasyuk, “Computational physics approaches to light transmission through a twisted nematic liquid crystal slab,” arXiv:1705.02683, 2017',
+    url: 'https://arxiv.org/abs/1705.02683',
+  },
+  {
+    for: 'テープの複屈折と、直交した偏光板の間で通る割合',
+    src: 'A. D. Slepkov, “Quantitative measurement of birefringence in transparent films across the visible spectrum,” American Journal of Physics, 2022',
+    url: 'https://arxiv.org/abs/2206.06983',
+  },
+  {
+    for: '3D 映画の円偏光と、傾けても左右が分かれること',
+    src: '“Polarized 3D system,” Wikipedia（2026 年 12 月 25 日に確認）',
+    url: 'https://en.wikipedia.org/wiki/Polarized_3D_system',
+  },
+];
+---
+<h3>偏光板とマリュスの法則</h3>
+<p>光は電場と磁場の振動が伝わる波です。このページで「振動」と呼ぶのは電場の振動で、その向きは光の進む向きと直角です。太陽や電球の光にはあらゆる向きの振動が同じだけ混ざっています。</p>
+<p>理想的な偏光板は透過軸の向きの振動だけを通すので、振動が混ざった光の明るさは半分になります<Cite n={1} />。明るさ <math><msub><mi>I</mi><mn>0</mn></msub></math> の直線偏光を、振動の向きから <math><mi>θ</mi></math> だけ傾いた透過軸に通すと、明るさ <math><mi>I</mi></math> は次のとおりです。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>I</mi><mo>=</mo><msub><mi>I</mi><mn>0</mn></msub><mspace width=".17em"/><msup><mi>cos</mi><mn>2</mn></msup><mspace width=".17em"/><mi>θ</mi></mrow></math>
+</div>
+<p>これがマリュスの法則です。振動を透過軸の向きとそれに直角な向きに分けると、通る側の振れ幅は <math><mi>cos</mi><mspace width=".17em"/><mi>θ</mi></math> 倍になり、明るさは振れ幅の 2 乗に比例します。</p>
+<p>直交した 2 枚の間に 45° の 1 枚を入れると、2 枚目と 3 枚目で半分ずつになり、元の光の 1/8 が通ります。偏光板を通った光は透過軸の向きの振動に変わるので、次の板との角度の差が 45° ずつになるためです。</p>
+
+<h3>反射とブリュースター角</h3>
+<p>屈折率 <math><mi>n</mi></math> の面に空気から入射角 <math><msub><mi>θ</mi><mi>i</mi></msub></math> で光が当たるとします。屈折角を <math><msub><mi>θ</mi><mi>t</mi></msub></math> とすると、面に平行な振動の反射率 <math><msub><mi>R</mi><mi>s</mi></msub></math> と、それに直角な振動の反射率 <math><msub><mi>R</mi><mi>p</mi></msub></math> はフレネルの式で決まります<Cite n={2} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>R</mi><mi>s</mi></msub><mo>=</mo><msup><mrow><mo>(</mo><mfrac><mrow><mi>cos</mi><mspace width=".17em"/><msub><mi>θ</mi><mi>i</mi></msub><mo>−</mo><mi>n</mi><mspace width=".17em"/><mi>cos</mi><mspace width=".17em"/><msub><mi>θ</mi><mi>t</mi></msub></mrow><mrow><mi>cos</mi><mspace width=".17em"/><msub><mi>θ</mi><mi>i</mi></msub><mo>+</mo><mi>n</mi><mspace width=".17em"/><mi>cos</mi><mspace width=".17em"/><msub><mi>θ</mi><mi>t</mi></msub></mrow></mfrac><mo>)</mo></mrow><mn>2</mn></msup></mrow></math>
+  <math display="block"><mrow><msub><mi>R</mi><mi>p</mi></msub><mo>=</mo><msup><mrow><mo>(</mo><mfrac><mrow><mi>n</mi><mspace width=".17em"/><mi>cos</mi><mspace width=".17em"/><msub><mi>θ</mi><mi>i</mi></msub><mo>−</mo><mi>cos</mi><mspace width=".17em"/><msub><mi>θ</mi><mi>t</mi></msub></mrow><mrow><mi>n</mi><mspace width=".17em"/><mi>cos</mi><mspace width=".17em"/><msub><mi>θ</mi><mi>i</mi></msub><mo>+</mo><mi>cos</mi><mspace width=".17em"/><msub><mi>θ</mi><mi>t</mi></msub></mrow></mfrac><mo>)</mo></mrow><mn>2</mn></msup></mrow></math>
+</div>
+<p>次の式を満たすブリュースター角 <math><msub><mi>θ</mi><mi>B</mi></msub></math> では <math><msub><mi>R</mi><mi>p</mi></msub></math> が 0 になり、反射した光は面に平行な振動だけになります<Cite n={1} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>tan</mi><mspace width=".17em"/><msub><mi>θ</mi><mi>B</mi></msub><mo>=</mo><mi>n</mi></mrow></math>
+</div>
+<p>水（<math><mrow><mi>n</mi><mo>=</mo><mn>1.333</mn></mrow></math>）では 53.1°、ガラス（<math><mrow><mi>n</mi><mo>=</mo><mn>1.52</mn></mrow></math>）では 56.7° です。入射角は面に垂直な線から測るので、水面では水平から約 37° 見下ろした所にあたります。</p>
+<p>面に平行な振動は、水面では横、垂直に立つガラスを横から見たときは縦になります。反射を消す透過軸の向きが池とショーウィンドウで違うのはこのためです。板ガラスでは表と裏の面で反射を繰り返すので、1 つの面の反射率 <math><mi>R</mi></math> から、すべての反射を足した値を求めます。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>R</mi><mtext>板</mtext></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>R</mi></mrow><mrow><mn>1</mn><mo>+</mo><mi>R</mi></mrow></mfrac></mrow></math>
+</div>
+
+<h3>青空の偏光</h3>
+<p>青空の光は、空気の分子が散乱した太陽の光です。太陽の向きと見る向きの角度を <math><mi>γ</mi></math> とすると、偏光した光の割合 <math><mi>p</mi></math> は次のとおりです<Cite n={3} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>p</mi><mo>=</mo><msub><mi>p</mi><mtext>max</mtext></msub><mspace width=".17em"/><mfrac><mrow><mn>1</mn><mo>−</mo><msup><mi>cos</mi><mn>2</mn></msup><mspace width=".17em"/><mi>γ</mi></mrow><mrow><mn>1</mn><mo>+</mo><msup><mi>cos</mi><mn>2</mn></msup><mspace width=".17em"/><mi>γ</mi></mrow></mfrac></mrow></math>
+</div>
+<p>太陽から 90° 離れた空で最大になり、振動の向きは太陽と見る点を結ぶ線に直角です。分子による 1 回の散乱だけなら最大値 <math><msub><mi>p</mi><mtext>max</mtext></msub></math> は 1 ですが、実際の空では何度も散乱した光が混ざるため小さくなります。測定では太陽の高さによって約 60〜85 % でした<Cite n={3} />。</p>
+<p>雲の中では水滴が光を何度も散乱し、振動の向きがほぼ混ざります。透過軸を回すと青空だけが暗くなるのはこのためです。</p>
+
+<h3>景色の明るさ</h3>
+<p>景色の光は明るさ <math><mi>I</mi></math>・偏光した割合 <math><mi>p</mi></math>・振動の向き <math><mi>ψ</mi></math> の 3 つで表せます。透過軸の向きを <math><mi>φ</mi></math> とすると、偏光板を通った後の明るさ <math><msup><mi>I</mi><mo>′</mo></msup></math> は次のとおりです。</p>
+<div class="eqs">
+  <math display="block"><mrow><msup><mi>I</mi><mo>′</mo></msup><mo>=</mo><mfrac><mi>I</mi><mn>2</mn></mfrac><mo>(</mo><mn>1</mn><mo>+</mo><mi>p</mi><mspace width=".17em"/><mi>cos</mi><mspace width=".17em"/><mn>2</mn><mo stretchy="false">(</mo><mi>φ</mi><mo>−</mo><mi>ψ</mi><mo stretchy="false">)</mo><mo>)</mo></mrow></math>
+</div>
+<p><math><mrow><mi>p</mi><mo>=</mo><mn>1</mn></mrow></math> なら <math><mrow><mi>I</mi><mspace width=".17em"/><msup><mi>cos</mi><mn>2</mn></msup><mspace width=".17em"/><mo stretchy="false">(</mo><mi>φ</mi><mo>−</mo><mi>ψ</mi><mo stretchy="false">)</mo></mrow></math> となり、マリュスの法則と同じです。<math><mrow><mi>p</mi><mo>=</mo><mn>0</mn></mrow></math> なら、どの向きでも半分になります。</p>
+
+<h3>液晶の 1 画素</h3>
+<p>図の液晶は TN（ねじれネマティック）方式で、分子の向きが入口から出口までに 90° ねじれています。分子に平行な振動と直角な振動では屈折率が <math><mi>Δ</mi><mi>n</mi></math> だけ違います。層の厚さを <math><mi>d</mi></math>、光の波長を <math><mi>λ</mi></math> とすると、2 枚の透過軸を平行にしたときに漏れる光の割合 <math><mi>T</mi></math> は次のとおりです<Cite n={4} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>T</mi><mo>=</mo><mfrac><mrow><msup><mi>sin</mi><mn>2</mn></msup><mo>(</mo><mfrac><mi>π</mi><mn>2</mn></mfrac><msqrt><mrow><mn>1</mn><mo>+</mo><msup><mi>u</mi><mn>2</mn></msup></mrow></msqrt><mo>)</mo></mrow><mrow><mn>1</mn><mo>+</mo><msup><mi>u</mi><mn>2</mn></msup></mrow></mfrac><mo>,</mo><mspace width="1em"/><mi>u</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>d</mi><mspace width=".17em"/><mi>Δ</mi><mi>n</mi></mrow><mi>λ</mi></mfrac></mrow></math>
+</div>
+<p><math><mrow><mi>u</mi><mo>=</mo><msqrt><mn>3</mn></msqrt></mrow></math> で <math><mi>T</mi></math> が初めて 0 になり、振動の向きがちょうど 90° 回ります。電圧をかけると分子が光の進む向きに立ち、振動の向きを回さなくなるので、直交した 2 枚目で遮られます。</p>
+<p>液晶の画面には分子を画面と平行な面の中で回す IPS 方式や、電圧のないときに分子が立つ VA 方式もあります。分子の並びが違っても、振動を変えて偏光板で明るさを決めるところは同じです。</p>
+
+<h3>テープの色</h3>
+<p>引き伸ばして作る透明なテープは、向きによって屈折率が <math><mi>Δ</mi><mi>n</mi></math> だけ違います（複屈折）。厚さ <math><mi>d</mi></math> のテープを通ると、2 つの向きの振動に位相差 <math><mi>δ</mi></math> が付きます。直交した 2 枚の偏光板の間に 45° 傾けて入れると、通る割合 <math><mi>T</mi></math> は次のとおりです<Cite n={5} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>δ</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mi>d</mi><mspace width=".17em"/><mi>Δ</mi><mi>n</mi></mrow><mi>λ</mi></mfrac><mo>,</mo><mspace width="1em"/><mi>T</mi><mo>=</mo><mrow><msup><mi>sin</mi><mn>2</mn></msup><mo>(</mo><mfrac><mi>δ</mi><mn>2</mn></mfrac><mo>)</mo></mrow></mrow></math>
+</div>
+<p><math><mi>δ</mi></math> が波長で変わるので、通る割合も色ごとに変わります。2 枚目を 90° 回すと <math><mrow><mn>1</mn><mo>−</mo><mi>T</mi></mrow></math> になり、補色が見えます。</p>
+
+<h3>円偏光と 3D 映画</h3>
+<p>横と縦の振動の大きさが同じで、位相が 1/4 周期ずれた光では、振動の向きが 1 周期に 1 回転します。これが円偏光です。1/4 波長板は <math><mrow><mi>δ</mi><mo>=</mo><mfrac><mi>π</mi><mn>2</mn></mfrac></mrow></math> の複屈折の板で、直線偏光を 45° 傾けて通すと円偏光になります。もう一度 1/4 波長板を通すと直線偏光に戻ります。</p>
+<p>円偏光を使う 3D 映画では、右目用と左目用の映像を逆回りの円偏光で送ります。円偏光は傾けても同じなので、めがねを傾けても左右の映像が混ざりません<Cite n={6} />。直線偏光を使う方式では、傾けるほど反対の目の映像が漏れます。</p>
+<p>途中の光は横と縦の振動を 2 つの複素数で表すジョーンズベクトルと、板ごとの 2×2 の行列で計算しています。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>波の長さと進む速さは見やすい値にする。実際の波長は約 0.4〜0.7 µm で、1 秒に数百兆回振動する</li>
+  <li>偏光板は理想的なものとし、透過軸の向きの振動を減らさない</li>
+  <li>「偏光板を通る割合」は円の中の光を 24×24 の点で計算して平均した値である。「景色の全体」では中央の正方形を使う。水面の波は入れない</li>
+  <li>景色の円の中は見比べやすいように計算より 1.25 倍明るくする</li>
+  <li>青空の偏光の割合は最大 80 % とする。写真の青い所だけを青空の光とみなす</li>
+  <li>液晶の画面の光は 45° の向きに振動するとする。向きは画面によって違う</li>
+  <li>液晶の層は 550 nm の光がちょうど 90° 回る厚さとし、40 層に分けて計算する。電圧と分子の傾きの関係は見やすさで決めた</li>
+  <li>テープは荷造り用のものを想定し、1 枚の <math><mrow><mi>d</mi><mspace width=".17em"/><mi>Δ</mi><mi>n</mi></mrow></math> を 360 nm とする。波長による違いは入れない</li>
+  <li>1/4 波長板はどの波長でも 1/4 周期ずれるとする</li>
+  <li>池・店・机の景色は写真と 3D の素材から作ったもので、実際の場所を測った値ではない</li>
+</ul>
