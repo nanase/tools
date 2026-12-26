@@ -2,8 +2,8 @@ import { FPS } from './chip';
 import { Synth } from './synth';
 export type Msg =
   | { type: 'tab'; tab: Float32Array[][] }
-  /** 1 コマごとの値の表。at があれば位置も移す */
-  | { type: 'take'; f: Float32Array; n: number; at?: number }
+  /** 1 コマごとの値の表と、その長さ・終わりから戻る先。at があれば位置も移す */
+  | { type: 'take'; f: Float32Array; n: number; back: number; at?: number }
   | { type: 'play'; on: boolean; at?: number }
   | { type: 'speed'; s: number }
   | { type: 'mute'; m: boolean[] };
@@ -25,6 +25,7 @@ registerProcessor(
         if (m.type === 'take') {
           s.frames = m.f;
           s.n = m.n;
+          s.back = m.back;
           if (m.at !== undefined) s.pos = m.at;
           if (s.pos >= s.n) s.pos = 0;
         } else if (m.type === 'play') {

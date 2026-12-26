@@ -15,7 +15,7 @@ import { applyPreset, type Group, ITEMS, SAME, SPEED_ITEMS, VOL } from './params
 import { LIST, tune } from './songs';
 import { makeTables, Synth } from './synth';
 import { KIND, type Kind, type Patch, PRESETS, preset, render, type Take, type Tune } from './tune';
-import { curve, type Look, roll, rowsIn, tag, wave } from './view';
+import { cell, curve, type Look, roll, rowsIn, tag, wave } from './view';
 
 const root = $('#gsn'),
   wide = widthQuery('--min-900'),
@@ -38,7 +38,7 @@ let w: Tune = tune(key),
   tab: Group = 'vol',
   /** 再生位置 [コマ] */
   pos = 0,
-  /** 頭から終わりまで 1 度は通して鳴らしたか。楽譜の頭の左に、終わりの部分を描く */
+  /** 曲の終わりから戻り先へ移ったか。楽譜の戻り先の左に、終わりの部分を描く */
   lapped = false,
   playing = false,
   speed = 1,
@@ -46,23 +46,33 @@ let w: Tune = tune(key),
   resume = false,
   /** 音源から最後に位置が届いた時刻 */
   heard = 0,
+  /** 音源へ最後に位置を送った時刻 */
+  sent = 0,
   dirty = true;
 const heardOf = (): boolean[] => [0, 1, 2, 3].map((c) => hear === 'all' || (hear === 'one') === (c === sel));
 const audio = new ChipAudio((f, on) => {
   heard = performance.now();
   if (!playing || !on) return;
   /* 画面の位置は時計で進め、音源の位置へ少しずつ寄せる。大きくずれたら合わせる */
-  const n = take.n,
-    d = ((f - audio.late * speed - pos + n * 1.5) % n) - n / 2;
+  const { n, loop } = take,
+    span = n - loop,
+    at = f < n ? f : f - span;
+  let d = at - audio.late * speed - pos;
+  if (Math.min(at, pos) >= loop && Math.abs(d) > span / 2) d -= Math.sign(d) * span;
+  /* 位置を移した直後は、移す前の位置が遅れて届く */
+  if (Math.abs(d) > 6 && heard - sent < 120) return;
   move(Math.abs(d) > 6 ? pos + d : pos + d * 0.15);
 });
 function move(f: number): void {
-  const n = take.n;
+  const { n, loop } = take;
   if (f >= n) lapped = true;
   /* 鳴らし始めは、届くまでの遅れの分だけ頭より前になる */
-  pos = f >= n ? f - n : f < 0 ? (lapped ? f + n : 0) : f;
+  pos = f >= n ? f - n + loop : lapped && f < loop ? f + n - loop : Math.max(0, f);
 }
-const post = (at?: number): void => audio.post({ type: 'take', f: take.f, n: take.n, at });
+/** 値の表の中の、いまの番号 */
+const here = (): number => cell(take, Math.min(take.n - 1, Math.floor(pos)), lapped);
+const post = (at?: number): void =>
+  audio.post({ type: 'take', f: take.f, n: take.n + take.tail, back: take.loop + take.tail, at });
 const mutes = (): void => {
   audio.post({ type: 'mute', m: heardOf().map((v) => !v) });
   dirty = true;
@@ -76,7 +86,8 @@ function changed(): void {
 /* ---------- 再生 ---------- */
 function run(on: boolean): void {
   playing = on;
-  audio.post({ type: 'play', on, at: pos });
+  sent = performance.now();
+  audio.post({ type: 'play', on, at: here() + (pos % 1) });
   dirty = true;
 }
 async function start(row: number): Promise<void> {
@@ -359,9 +370,9 @@ function frozen(): void {
   const y = new Synth(48000, tables, FPS),
     o = new Float32Array(4096);
   y.frames = take.f;
-  y.n = take.n;
+  y.n = take.n + take.tail;
   y.speed = 0;
-  y.pos = Math.min(take.n - 0.5, Math.floor(pos) + 0.5);
+  y.pos = here() + 0.5;
   y.on = true;
   y.mute = heardOf().map((v) => !v);
   y.process(o, buf);
@@ -380,15 +391,15 @@ function draw(): void {
     still = Math.floor(pos);
     frozen();
   }
+  const j = here();
   for (let c = 0; c < 4; c++) {
     const ms = (c === 2 ? 26 : 13) * (wide.matches ? 1.4 : 1);
     wave(waves[c], c, live ? got[c] : buf[c], live ? audio.rate : 48000, ms, !l.heard[c]);
-    const t = tag(l, c, pos);
+    const t = tag(l, c, j);
     if (tags[c].textContent !== t) tags[c].textContent = t;
   }
   roll(score, l, pos, lapped);
-  const j = Math.min(take.n - 1, Math.floor(pos)),
-    i = take.who[sel][j],
+  const i = take.who[sel][j],
     x = i ? w.tr[sel][i - 1] : null;
   curve(
     cv,

@@ -117,6 +117,8 @@ export interface Tune {
   fpr: number;
   bar: number;
   rows: number;
+  /** 終わりまで鳴らした後に戻る行 */
+  loop: number;
   /** 1 拍の行数 */
   beat: number;
   /** エコーの遅れ [行] */
@@ -129,7 +131,14 @@ export interface Tune {
   pat: Patch[];
 }
 export interface Take {
+  /** 曲の長さと、終わりから戻る先 */
   n: number;
+  loop: number;
+  /**
+   * 曲の後に続く、戻った直後の 1 小節の長さ。曲の終わりのエコーと太鼓の余韻が重なるので、
+   * 1 周目の同じ小節とは別に持つ
+   */
+  tail: number;
   f: Float32Array;
   /** 高さ（MIDI の番号、ノイズは周期の番号）・音量・デューティ比 */
   pit: Float32Array[];
@@ -164,9 +173,12 @@ export const stepsOf = (p: Patch, chd: readonly number[] | null, n: number): rea
   p.arp === 1 ? OCT : p.arp === 2 ? above(chd, n) : [0];
 export function render(w: Tune): Take {
   const F = w.fpr,
-    n = w.rows * F,
+    tail = w.bar * F,
+    n = w.rows * F + tail,
     t: Take = {
-      n,
+      n: w.rows * F,
+      loop: w.loop * F,
+      tail,
       f: new Float32Array(n * R.size),
       pit: [0, 1, 2, 3].map(() => new Float32Array(n)),
       vol: [0, 1, 2, 3].map(() => new Uint8Array(n)),
@@ -179,7 +191,7 @@ export function render(w: Tune): Take {
       vol = t.vol[c],
       who = t.who[c];
     let last: Note | null = null;
-    w.tr[c].forEach((x, i) => {
+    const put = (x: Note, i: number): void => {
       const a = Math.round(x.t * F),
         full = Math.round((x.t + x.d) * F) - a;
       if (c === 3) {
@@ -206,7 +218,7 @@ export function render(w: Tune): Take {
         }
         return;
       }
-      const steps = stepsOf(p, w.chd[Math.floor(x.t)], x.n),
+      const steps = stepsOf(p, w.chd[Math.floor(x.t < w.rows ? x.t : x.t - w.rows + w.loop)], x.n),
         prev = last && x.t - (last.t + last.d) <= 1 ? last.n - x.n : 0;
       last = x;
       /* 次の音との間に短いすき間を作る */
@@ -222,6 +234,10 @@ export function render(w: Tune): Take {
         who[j] = i + 1;
         if (c < 2) duty[c][j] = p.duty;
       }
+    };
+    w.tr[c].forEach(put);
+    w.tr[c].forEach((x, i) => {
+      if (x.t >= w.loop && x.t < w.loop + w.bar) put({ ...x, t: x.t + w.rows - w.loop }, i);
     });
     /* エコー: 音符のない所で、少し前の音を小さく鳴らす */
     if (c < 2 && p.ec) {

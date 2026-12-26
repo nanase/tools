@@ -33,6 +33,9 @@ function range(w: Tune): [number, number] {
 /** 高さから縦の位置へ */
 const yOf = (n: number, lo: number, hi: number, y0: number, y1: number): number =>
   y1 - ((n - lo) / (hi - lo)) * (y1 - y0);
+/** 値の表の番号。曲の終わりから戻った後（again）の 1 小節は、終わりの余韻が重なった別の値を読む */
+export const cell = (k: Take, j: number, again: boolean): number =>
+  again && j >= k.loop && j < k.loop + k.tail ? j - k.loop + k.n : j;
 /** 選んだ音を 1 コマずつの高さと音量で描く。from〜to は画面に入る行で、曲の外の行は描かない */
 function shape(
   g: G,
@@ -45,6 +48,7 @@ function shape(
   y1: number,
   th: number,
   r2: [number, number],
+  again: boolean,
 ): void {
   const { w, take } = l,
     F = w.fpr,
@@ -62,23 +66,26 @@ function shape(
     if (!x.hit && x.t + x.d > from && x.t < to)
       g.fillRect(X(x.t), yOf(x.n, lo, hi, y0, y1) - th / 2 - 1, X(x.d) - X(0) - 1, th + 2);
   for (let j = Math.max(0, Math.floor(from * F)); j < b; ) {
-    const v = vol[j];
-    if (!v || w.tr[c][who[j] - 1]?.hit) {
+    const i = cell(take, j, again),
+      v = vol[i];
+    if (!v || w.tr[c][who[i] - 1]?.hit) {
       j++;
       continue;
     }
     let e = j + 1;
-    while (e < b && pit[e] === pit[j] && vol[e] === v && who[e] === who[j]) e++;
-    const y = Math.min(y1 + th / 2, Math.max(y0 - th / 2, yOf(pit[j], lo, hi, y0, y1)));
+    for (; e < b; e++) {
+      const q = cell(take, e, again);
+      if (pit[q] !== pit[i] || vol[q] !== v || who[q] !== who[i]) break;
+    }
+    const y = Math.min(y1 + th / 2, Math.max(y0 - th / 2, yOf(pit[i], lo, hi, y0, y1)));
     g.globalAlpha = dim * (0.3 + (0.7 * v) / 15);
     g.fillRect(X(j / F), y - th / 2, Math.max(1, (e - j) * pf), th);
     j = e;
   }
   g.globalAlpha = 1;
 }
-const dot = (g: G, l: Look, c: number, pos: number, x: number, y0: number, y1: number, r2: [number, number]): void => {
-  const j = Math.min(l.take.n - 1, Math.floor(pos)),
-    v = l.take.vol[c][j];
+const dot = (g: G, l: Look, c: number, j: number, x: number, y0: number, y1: number, r2: [number, number]): void => {
+  const v = l.take.vol[c][j];
   if (!v || !l.heard[c]) return;
   const y = Math.min(y1 + 2, Math.max(y0 - 2, yOf(l.take.pit[c][j], r2[0], r2[1], y0, y1)));
   g.fillStyle = '#fff';
@@ -90,7 +97,7 @@ const dot = (g: G, l: Look, c: number, pos: number, x: number, y0: number, y1: n
 export const rowsIn = (w: number): number => Math.max(24, Math.min(72, w / 12));
 /**
  * 4 つの音を重ねた楽譜。再生位置の線は真ん中に置き、音符を右から左へ流す。
- * 曲の終わりの右には、くり返しの頭を続けて描く。left は曲の頭の左に終わりの部分を描くか（1 周した後だけ）
+ * 曲の終わりの右には、戻り先からの音符を続けて描く。left は戻り先の左に曲の終わりを描くか（戻った後だけ）
  */
 export function roll(cv: HTMLCanvasElement, l: Look, pos: number, left: boolean): void {
   const s = surface(cv);
@@ -112,10 +119,13 @@ export function roll(cv: HTMLCanvasElement, l: Look, pos: number, left: boolean)
   g.fillRect(0, 0, W, h);
   g.font = `600 11.5px ${FONT}`;
   g.textBaseline = 'middle';
-  for (let k = Math.max(left ? -9 : 0, Math.floor(a / w.rows)); k * w.rows < b; k++) {
+  const span = w.rows - w.loop;
+  for (let k = left ? -1 : 0; k * span + w.loop < b || k === 0; k++) {
     /* k 周目。画面に入る行を、曲の中の行で表す */
-    const o = k * w.rows,
-      from = Math.max(0, a - o),
+    const o = k * span,
+      again = left || k > 0,
+      head = again ? w.loop : 0,
+      from = Math.max(head, a - o),
       to = Math.min(w.rows, b - o),
       X = (r: number): number => mid + (r + o - p) * px;
     if (to <= from) continue;
@@ -123,17 +133,17 @@ export function roll(cv: HTMLCanvasElement, l: Look, pos: number, left: boolean)
       g.fillStyle = r % w.bar ? '#192126' : '#35424a';
       g.fillRect(Math.round(X(r)), 0, 1, h);
     }
-    /* 曲の頭は太い線で区切る */
-    if (from === 0) {
+    /* 曲の頭と、終わりから戻った所は太い線で区切る */
+    if (from === head) {
       g.fillStyle = '#7d8a92';
-      g.fillRect(Math.round(X(0)) - 1, 0, 3, h);
+      g.fillRect(Math.round(X(head)) - 1, 0, 3, h);
     }
     g.fillStyle = INK2;
     for (let r = Math.floor(from / w.bar) * w.bar; r < to; r += w.bar) g.fillText(String(r / w.bar + 1), X(r) + 6, 13);
     for (const c of order) {
       const dim = l.heard[c] ? 1 : 0.2;
       if (c < 3 && c === l.sel) {
-        shape(g, l, c, from, to, X, top, y1, 7, r2);
+        shape(g, l, c, from, to, X, top, y1, 7, r2, again);
         continue;
       }
       g.fillStyle = HUE[c];
@@ -154,9 +164,10 @@ export function roll(cv: HTMLCanvasElement, l: Look, pos: number, left: boolean)
   g.fillRect(0, h - dr - 4, W, 1);
   g.fillStyle = '#fff';
   g.fillRect(mid - 1, 0, 2, h);
+  const j = cell(take, Math.min(take.n - 1, Math.floor(pos)), left);
   for (let c = 0; c < 3; c++) {
-    const i = take.who[c][Math.min(take.n - 1, Math.floor(pos))];
-    if (!i || !w.tr[c][i - 1].hit) dot(g, l, c, pos, mid, top, y1, r2);
+    const i = take.who[c][j];
+    if (!i || !w.tr[c][i - 1].hit) dot(g, l, c, j, mid, top, y1, r2);
   }
 }
 /** 波形。左端を波の立ち上がりにそろえる。横は ms ミリ秒 */
@@ -286,10 +297,9 @@ export function curve(
     g.fillRect(X(at) - 0.75, 4, 1.5, axis - 4);
   }
 }
-/** 選んだ音の名前と、いまの音名 */
-export const tag = (l: Look, c: number, pos: number): string => {
-  const j = Math.min(l.take.n - 1, Math.floor(pos)),
-    i = l.take.who[c][j];
+/** いまの音名。j は値の表の番号 */
+export const tag = (l: Look, c: number, j: number): string => {
+  const i = l.take.who[c][j];
   if (!i || c === 3) return '';
   const x = l.w.tr[c][i - 1];
   return x.hit ? '' : noteName(x.n);

@@ -24,8 +24,8 @@ const SONGS: readonly Song[] = [
       e: { p2: '=', dr: 'k.h.s.h.k.s.ssss' },
       f: { p2: 'x.xxx.xxx.xxx.xx', ba: '1.111.111.111.11', dr: 's.sss.sss.sss.ss' },
     },
-    form: 'T A B L T',
-    plan: 'aaabaaab cccbcccb aaabaaab ccff dddeddde',
+    form: 'T A T B L',
+    plan: 'aaabaaab cccbcccb dddeddde aaabaaab ccff',
     parts: {
       T: {
         mel: `C5-5 r-3 D5-2 F5-2 E5-2 D5-2 | G5-3 r-1 G5-3 r-1 G5-2 A5-2 E5-2 F5-2 | D5-3 r-1 D5-3 r-1 D5-2 F5-2 E5-2 D5-2 | C5-2 C6-2 B5-2 A5-2 G5-2 F5-2 E5-2 D5-2 |
@@ -64,14 +64,15 @@ B5-4 G5-4 E5-4 D5-4 | D5-2 A4-2 B4-2 C5-2 B4-2 A4-2 G4-3 r-1 | B5-4 G5-4 E5-4 D5
       c: { p2: 'x.x.x.x.', ba: '1-------', dr: 'h...h...' },
       e: { p2: 'x.xxx.xx', ba: '1.1.8.1.', dr: 'k.hhs.hh' },
       f: { p2: 'x.xxx.xx', ba: '1.1.8.1.', dr: 'k.hhssss' },
-      g: { p2: 'x...x...', ba: '1---1---', dr: 'k...s...' },
+      h: { p2: 'x...x...', ba: '1-..1-..', dr: 'k.h.s.ss' },
       n: { p2: '', ba: '', dr: '' },
     },
-    form: 'A M V Z',
-    plan: 'naaabaaab aaabaaab aaabaaab eeefeee cccccccb ccccccccb ccccccb eeefeeef eeefeeefeeefef gggggn',
+    form: 'U : A M V W',
+    plan: 'n aaabaaab aaabaaab aaabaaab eeefeee cccccccb ccccccccb ccccccb eeefeeef h',
     parts: {
+      U: { mel: 'r-4 B4-1 A4-1 G#4-1 A4-1', chd: '-:8' },
       A: {
-        mel: `r-4 B4-1 A4-1 G#4-1 A4-1 | C5-2 r-2 D5-1 C5-1 B4-1 C5-1 | E5-2 r-2 F5-1 E5-1 D#5-1 E5-1 | B5-1 A5-1 G#5-1 A5-1 B5-1 A5-1 G#5-1 A5-1 | C6-4 A5-2 C6-2 |
+        mel: `C5-2 r-2 D5-1 C5-1 B4-1 C5-1 | E5-2 r-2 F5-1 E5-1 D#5-1 E5-1 | B5-1 A5-1 G#5-1 A5-1 B5-1 A5-1 G#5-1 A5-1 | C6-4 A5-2 C6-2 |
 B5-2 A5-2 G5-2 A5-2 | B5-2 A5-2 G5-2 A5-2 | B5-2 A5-2 G5-2 F#5-2 | E5-4 E5-2 F5-2 |
 G5-2 G5-2 A5-1 G5-1 F5-1 E5-1 | D5-2 G4-2 E5-2 F5-2 | G5-2 G5-2 A5-1 G5-1 F5-1 E5-1 | D5-4 C5-2 D5-2 |
 E5-2 E5-2 F5-1 E5-1 D5-1 C5-1 | B4-2 E4-2 C5-2 D5-2 | E5-2 E5-2 F5-1 E5-1 D5-1 C5-1 | B4-4 B4-1 A4-1 G#4-1 A4-1 |
@@ -79,7 +80,7 @@ C5-2 r-2 D5-1 C5-1 B4-1 C5-1 | E5-2 r-2 F5-1 E5-1 D#5-1 E5-1 | B5-1 A5-1 G#5-1 A
 C6-2 B5-2 A5-2 G#5-2 | A5-2 E5-2 F5-2 D5-2 | C5-4 B4-4 | A4-4 A5-2 B5-2 |
 C#6-4 A5-2 B5-2 | C#6-2 B5-2 A5-2 G#5-2 | F#5-2 G#5-2 A5-2 B5-2 | G#5-2 E5-2 A5-2 B5-2 |
 C#6-4 A5-2 B5-2 | C#6-2 B5-2 A5-2 G#5-2 | F#5-2 B5-2 G#5-2 E5-2`,
-        chd: '-:8 Am:8 Am:8 Am:8 Am:8 Em:8 Em:8 Em:4 B7:4 Em:8 C:8 G:8 C:8 G:8 Am:8 E:8 Am:8 E:8 Am:8 Am:8 Am:8 F7:8 Am:4 Dm:4 Am:4 Dm:4 Am:4 E:4 Am:4 A:4 A:8 A:8 D:4 B7:4 E:8 A:8 A:8 D:4 E:4',
+        chd: 'Am:8 Am:8 Am:8 Am:8 Em:8 Em:8 Em:4 B7:4 Em:8 C:8 G:8 C:8 G:8 Am:8 E:8 Am:8 E:8 Am:8 Am:8 Am:8 F7:8 Am:4 Dm:4 Am:4 Dm:4 Am:4 E:4 Am:4 A:4 A:8 A:8 D:4 B7:4 E:8 A:8 A:8 D:4 E:4',
       },
       M: {
         mel: `A5-4 C#6-1 D6-1 C#6-1 B5-1 | A5-1 B5-1 A5-1 G#5-1 F#5-1 A5-1 G#5-1 F#5-1 | F5-1 F#5-1 G#5-1 F5-1 C#5-1 D#5-1 F5-1 C#5-1 | F#5-1 F5-1 F#5-1 G#5-1 A5-1 G#5-1 A5-1 B5-1 |
@@ -95,12 +96,7 @@ C#6-1 C6-1 C#6-1 C6-1 C#6-1 C6-1 C#6-1 A#5-1 | D6-1 C#6-1 D6-1 C#6-1 D6-1 C#6-1 
 C#5-1 C#6-1 r-2 A4-1 A5-1 B4-1 B5-1 | C#5-1 C#6-1 B4-1 B5-1 A4-1 A5-1 G#4-1 G#5-1 | F#4-1 F#5-1 B4-1 B5-1 G#4-1 G#5-1 E4-1 E5-1`,
         chd: 'F#m:4 A:4 A:8 A:8 D:4 B7:4 E:8 A:8 A:8 D:4 E:4',
       },
-      Z: {
-        mel: `A5-4 A5-4 | C#6-3 C#6-1 C#6-4 | C#6-4 C#6-4 | C#6-4 D6-1 C#6-1 B5-1 C#6-1 | D6-1 C#6-1 B5-1 C#6-1 D6-4 | D6-4 C#6-1 r-1 C#6-1 r-1 | C#6-1 r-1 C#6-1 r-1 B5-4 | B5-2 E6-2 C#6-4 |
-C#6-4 C#6-4 | C#6-4 D6-1 C#6-1 B5-1 C#6-1 | D6-1 C#6-1 B5-1 C#6-1 D6-4 | D6-4 C#6-1 r-3 | r-4 B5-1 r-1 B5-1 r-1 | B5-1 r-1 B5-1 r-1 A5-4 |
-r-2 C#6-2 A5-4 | A5-2 E6-2 A5-4 | A5-2 C#6-2 A5-2 C#6-2 | A5-2 E6-2 A5-4 | A5-4 A5-4 | r-8`,
-        chd: 'A:8 A:8 A:8 A:8 A:4 D:4 D:4 A:4 A:4 E:4 E:4 A:4 A:8 A:8 A:4 D:4 D:4 A:4 E:8 E:4 A:4 A:8 A:8 A:8 A:8 A:8 -:8',
-      },
+      W: { mel: 'A5-4 B4-1 A4-1 G#4-1 A4-1', chd: 'A:4 E7:4' },
     },
   },
   {
@@ -113,22 +109,19 @@ r-2 C#6-2 A5-4 | A5-2 E6-2 A5-4 | A5-2 C#6-2 A5-2 C#6-2 | A5-2 E6-2 A5-4 | A5-4 
     lo: 52,
     pat: ['bell', 'broken', 'bass', 'tight'],
     ec: 20,
-    db: 0.9,
+    db: 0.7,
     echo: 2,
     st: {
       a: { p2: 'x-----', ba: '158...', dr: 'k...h.' },
       n: { p2: '', ba: '', dr: '' },
       c: { p2: 'x-----', ba: '1.8.1.', dr: 'k.h.s.' },
       d: { p2: '..x-x-', ba: '1.1.1.', dr: 'k.k.k.' },
-      e: { p2: '', ba: '', dr: 'k.....' },
+      e: { p2: '', ba: '', dr: 'k...h.' },
     },
-    form: 'A B F G T P T',
-    plan: 'nnaaanaa aaaannn naaanaa accccacca aaaannnn naaanaa addddddddddddddddeaaaen naaana',
+    form: 'U : T B F G T P',
+    plan: 'n naaanaa aaaannnnaaanaa accccacc aaaaannn naaanaa addddddddddddddddaaaaee',
     parts: {
-      A: {
-        mel: 'r-4 E5-1 D#5-1 | E5-1 D#5-1 E5-1 B4-1 D5-1 C5-1 | A4-2 r-1 C4-1 E4-1 A4-1 | B4-2 r-1 E4-1 G#4-1 B4-1 | C5-2 r-1 E4-1 E5-1 D#5-1 | E5-1 D#5-1 E5-1 B4-1 D5-1 C5-1 | A4-2 r-1 C4-1 E4-1 A4-1 | B4-2 r-1 E4-1 C5-1 B4-1',
-        chd: '-:6 -:6 Am:6 E:6 Am:6 -:6 Am:6 E:6',
-      },
+      U: { mel: 'r-4 E5-1 D#5-1', chd: '-:6' },
       B: {
         mel: `A4-2 r-1 B4-1 C5-1 D5-1 | E5-3 G4-1 F5-1 E5-1 | D5-3 F4-1 E5-1 D5-1 | C5-3 E4-1 D5-1 C5-1 | B4-2 r-1 E4-1 E5-1 r-1 | r-1 E5-1 E6-1 r-2 D#5-1 | E5-2 r-1 D#5-1 E5-1 D#5-1 |
 E5-1 D#5-1 E5-1 B4-1 D5-1 C5-1 | A4-2 r-1 C4-1 E4-1 A4-1 | B4-2 r-1 E4-1 G#4-1 B4-1 | C5-2 r-1 E4-1 E5-1 D#5-1 | E5-1 D#5-1 E5-1 B4-1 D5-1 C5-1 | A4-2 r-1 C4-1 E4-1 A4-1 | B4-2 r-1 E4-1 C5-1 B4-1`,
@@ -164,7 +157,7 @@ C#5-6 | D5-4 E5-1 F5-1 | F5-4 F5-2 | F5-6 | D#5-4 D5-1 C5-1 | A#4-4 A4-2 | G#4-4
     lo: 54,
     pat: ['pluck', 'pluck', 'short', 'drum'],
     ec: 35,
-    db: 0.2,
+    db: 0,
     st: {
       a: { p2: '..x-..x-..x-..x-', ba: '1-..5-..1-..5-..', dr: 'k.h.s.h.k.h.s.h.' },
       n: { dr: '' },
@@ -173,10 +166,9 @@ C#5-6 | D5-4 E5-1 F5-1 | F5-4 F5-2 | F5-6 | D#5-4 D5-1 C5-1 | A#4-4 A4-2 | G#4-4
       d: { p2: '=', ba: '1-1-5-1-1-1-5-1-', dr: 'k.hhs.hhk.hhs.hh' },
       e: { p2: '=', ba: '1-1-5-1-1-1-5-1-', dr: 'k.hhs.hhssssssss' },
       z: { p2: 'x-..x-..........', ba: '1-..8-..........', dr: 'k...s...........' },
-      y: { p2: 'x-..x-..x-..x-..', ba: '1-..8-..8-..8-..', dr: 'k...s...s...s...' },
     },
-    form: 'A B C D',
-    plan: 'nnnncccc cccbaaab aaab ddde zzdezzdezzyz',
+    form: 'A : B C B D',
+    plan: 'nnnncccb aaabaaab aaabaaab dddeddde zzdezzde',
     parts: {
       A: {
         mel: `B3-2 C#4-2 D4-2 E4-2 F#4-2 D4-2 F#4-4 | F4-2 C#4-2 F4-4 E4-2 C4-2 E4-4 | B3-2 C#4-2 D4-2 E4-2 F#4-2 D4-2 F#4-2 B4-2 | A4-2 F#4-2 D4-2 F#4-2 A4-6 r-2 |
@@ -195,9 +187,8 @@ B5-2 C#6-2 D6-2 E6-2 F#6-2 D6-2 F#6-4 | F6-2 C#6-2 F6-4 E6-2 C6-2 E6-4 | B5-2 C#
       },
       D: {
         mel: `r-3 A#5-1 B5-2 r-10 | r-3 A#5-1 B5-3 r-9 | B4-2 C#5-2 D5-2 E5-2 F#5-2 D5-2 F#5-2 B5-2 | A#5-2 F#5-2 A#5-2 C#6-2 B5-6 r-2 |
-r-3 A#5-1 B5-2 r-10 | r-3 A#5-1 B5-3 r-9 | B5-2 C#6-2 D6-2 E6-2 F#6-2 D6-2 F#6-2 B6-2 | A#6-2 F#6-2 A#6-2 C#7-2 B6-6 r-2 |
-r-3 A#5-1 B5-2 r-10 | r-3 A#5-1 B5-2 r-10 | r-4 B5-3 r-1 B5-3 r-1 B5-3 r-1 | B5-6 r-10`,
-        chd: 'Bm:16 Bm:16 Bm:16 F#7:8 Bm:8 Bm:16 Bm:16 Bm:16 F#7:8 Bm:8 Bm:16 Bm:16 Bm:16 Bm:16',
+r-3 A#5-1 B5-2 r-10 | r-3 A#5-1 B5-3 r-9 | B5-2 C#6-2 D6-2 E6-2 F#6-2 D6-2 F#6-2 B6-2 | A#6-2 F#6-2 A#6-2 C#7-2 B6-6 r-2`,
+        chd: 'Bm:16 Bm:16 Bm:16 F#7:8 Bm:8 Bm:16 Bm:16 Bm:16 F#7:8 Bm:8',
       },
     },
   },
@@ -219,7 +210,7 @@ r-3 A#5-1 B5-2 r-10 | r-3 A#5-1 B5-2 r-10 | r-4 B5-3 r-1 B5-3 r-1 B5-3 r-1 | B5-
       d: { ba: '1-1-8-1-1-1-8-1-', dr: 'k.hhs.hhk.hhs.hh' },
       e: { ba: '1-1-8-1-1-1-8-1-', dr: 'k.hhs.hhk.s.ssss' },
     },
-    form: 'A B V W',
+    form: 'A : B V W',
     plan: 'ccccaaab aaabaaab dddeddde dddeddde',
     parts: {
       A: {
@@ -254,7 +245,7 @@ B5-2 D6-2 B5-2 G5-2 C6-2 E6-2 D6-2 B5-2 | D6-2 G5-2 C6-2 F#5-2 B5-2 D5-2 A5-2 C5
     lo: 55,
     pat: ['lead', 'short', 'short', 'drum'],
     ec: 20,
-    db: 1,
+    db: 1.1,
     st: {
       a: { p2: '..x-..x-', ba: '1-..1-..', dr: 'k.hhs.hh' },
       b: { dr: 'k.hhsstt' },
@@ -263,9 +254,10 @@ B5-2 D6-2 B5-2 G5-2 C6-2 E6-2 D6-2 B5-2 | D6-2 G5-2 C6-2 F#5-2 B5-2 D5-2 A5-2 C5
       e: { p2: '=', dr: 'k.hhsstt' },
       m: { p2: 'x.x.x.x.', ba: '1---5---', dr: 'k.h.s.h.' },
       n: { p2: 'x.x.x.x.', ba: '1---5---', dr: 'k.h.s.ss' },
+      o: { p2: 'x-..x.x.', ba: '1---1.1.', dr: 'k.h.ssss' },
     },
-    form: 'A B M L B T B',
-    plan: 'aaabaaab aaabaaab aaabaaab ccabccabab dddeddde mmmnmmmnmmmnmmmnmmmnmn dddeddde',
+    form: 'A B M L B T',
+    plan: 'aaabaaab aaabaaab aaabaaab ccabccabab dddeddde mmmnmmmnmmmnmmmnmmmnmo',
     parts: {
       A: {
         mel: `A5-2 A5-1 A5-1 A5-1 E5-1 D5-1 E5-1 | A5-2 A5-1 A5-1 A5-1 B5-1 C#6-1 B5-1 | A5-2 A5-1 A5-1 B5-1 A5-1 G#5-1 A5-1 | B5-7 r-1 |
@@ -290,8 +282,8 @@ D5-1 D5-1 D5-2 E5-1 E5-1 E5-2 | F#5-1 F#5-1 F#5-2 D5-1 D5-1 D5-2 | G#4-4 G#5-4 |
       T: {
         mel: `C5-4 D5-3 C5-1 | A4-4 A4-3 A#4-1 | A4-3 G4-1 A4-3 A#4-1 | A4-4 F4-2 r-2 | A#4-4 G4-3 C5-1 | A4-4 F4-2 r-2 | F4-4 D4-3 G4-1 | C4-7 r-1 |
 G4-8 | G4-2 D5-2 C5-2 A#4-2 | A4-2 G4-2 A4-2 A#4-2 | A4-7 r-1 | E4-4 A4-4 | A4-4 G#4-3 B4-1 | E5-4 E4-2 r-2 | A4-2 r-2 A4-2 r-2 |
-G4-2 D5-1 E5-1 C5-2 D5-2 | G4-2 A4-2 A#4-4 | A#4-2 A4-1 A#4-1 F4-2 D5-2 | C5-7 r-1 | r-2 F4-1 G4-1 C4-2 A#4-2 | A4-4 A4-1 r-3`,
-        chd: 'F:8 F:8 F:8 F:8 Gm:4 C7:4 F:8 Dm:4 G7:4 C:8 Gm:8 Gm:8 Dm:8 Dm:8 Am:8 E7:8 A:8 A7:8 Gm:4 C7:4 Gm:8 F:4 A#:4 C7:8 F:4 C7:4 F:8',
+G4-2 D5-1 E5-1 C5-2 D5-2 | G4-2 A4-2 A#4-4 | A#4-2 A4-1 A#4-1 F4-2 D5-2 | C5-7 r-1 | r-2 F4-1 G4-1 C4-2 A#4-2 | A4-4 E4-1 G#4-1 B4-1 D5-1`,
+        chd: 'F:8 F:8 F:8 F:8 Gm:4 C7:4 F:8 Dm:4 G7:4 C:8 Gm:8 Gm:8 Dm:8 Dm:8 Am:8 E7:8 A:8 A7:8 Gm:4 C7:4 Gm:8 F:4 A#:4 C7:8 F:4 C7:4 F:4 E7:4',
       },
     },
   },
@@ -363,20 +355,21 @@ G5-4 r-4 A5-6 G5-1 F#5-1 | F#5-4 r-4 B5-2 C#6-1 D6-1 C#6-2 B5-2 | B5-2 A5-2 F#5-
       n: { p2: '', ba: '', dr: '' },
       b: { p2: '....x-..x-..', ba: '1-------5---', dr: 'k...s...s...' },
     },
-    form: 'A B',
-    plan: 'nnaaaaaa aaaaaaaa aaaaaaaa aaaaaaaaa bbbbbbbbbbbbbbbb',
+    form: 'U : A B',
+    plan: 'naaaaaaa aaaaaaaa aaaaaaaa aaaaaaaaa bbbbbbbbbbbbbbbb',
     parts: {
+      U: { mel: 'r-8 C4-4', chd: '-:12' },
       A: {
-        mel: `r-8 C4-4 | C4-4 E4-4 G4-4 | G4-8 G5-3 r-1 | G5-4 r-4 E5-3 r-1 | E5-4 r-4 C4-4 | C4-4 E4-4 G4-4 | G4-8 G5-3 r-1 | G5-4 r-4 F5-3 r-1 | F5-4 r-4 B3-4 |
+        mel: `C4-4 E4-4 G4-4 | G4-8 G5-3 r-1 | G5-4 r-4 E5-3 r-1 | E5-4 r-4 C4-4 | C4-4 E4-4 G4-4 | G4-8 G5-3 r-1 | G5-4 r-4 F5-3 r-1 | F5-4 r-4 B3-4 |
 B3-4 D4-4 A4-4 | A4-8 A5-3 r-1 | A5-4 r-4 F5-3 r-1 | F5-4 r-4 B3-4 | B3-4 D4-4 A4-4 | A4-8 A5-3 r-1 | A5-4 r-4 E5-3 r-1 | E5-4 r-4 C4-4 |
 C4-4 E4-4 G4-4 | C5-8 C6-3 r-1 | C6-4 r-4 G5-3 r-1 | G5-4 r-4 C4-4 | C4-4 E4-4 G4-4 | C5-8 C6-3 r-1 | C6-4 r-4 A5-3 r-1 | A5-4 r-4 D4-4 |
 D4-4 F4-4 A4-4 | A4-12 | A4-4 F#4-4 G4-4 | E5-12 | E5-4 C5-4 E4-4 | E4-8 D4-4 | A4-8 G4-4 | C4-4 C6-4 B5-4`,
-        chd: '-:12 C!:12 C:12 C:12 C:12 C:12 G7:12 G7:12 G7:12 G7:12 G7:12 G7:12 G7:12 G7:12 C:12 C:12 C:12 C:12 C:12 C:12 C:12 C:12 Dm:12 Dm:12 Dm:12 Dm:12 G7:12 G7:12 C:12 C:12 F:12 G:12 C:12',
+        chd: 'C:12 C:12 C:12 C:12 C:12 G7:12 G7:12 G7:12 G7:12 G7:12 G7:12 G7:12 G7:12 C:12 C:12 C:12 C:12 C:12 C:12 C:12 C:12 Dm:12 Dm:12 Dm:12 Dm:12 G7:12 G7:12 C:12 C:12 F:12 G:12 C:12',
       },
       B: {
         mel: `B5-4 A5-4 A5-4 | r-4 A5-4 G#5-4 | G#5-4 A5-4 A5-4 | r-4 D5-4 D5-4 | E5-8 D5-4 | r-4 D5-4 D5-4 | A5-8 G5-4 | r-4 C6-4 B5-4 |
-B5-4 A5-4 A5-4 | r-4 A5-4 B5-4 | D6-4 C6-4 C6-4 | r-4 F#5-4 A5-4 | A5-8 G5-4 | F#5-6 E5-2 C5-2 A4-2 | E5-2 E5-2 E5-4 D5-4 | G5-4 r-8`,
-        chd: 'D7:12 D7:12 D7:12 D7:12 G:12 G:12 G:12 G:12 D7:12 D7:12 D7:12 B7/D#:12 Em:12 Am6:12 D7:12 G:12',
+B5-4 A5-4 A5-4 | r-4 A5-4 B5-4 | D6-4 C6-4 C6-4 | r-4 F#5-4 A5-4 | A5-8 G5-4 | F#5-6 E5-2 C5-2 A4-2 | E5-2 E5-2 E5-4 D5-4 | G5-4 r-4 C4-4`,
+        chd: 'D7:12 D7:12 D7:12 D7:12 G:12 G:12 G:12 G:12 D7:12 D7:12 D7:12 B7/D#:12 Em:12 Am6:12 D7:12 G7:12',
       },
     },
   },
@@ -389,7 +382,7 @@ B5-4 A5-4 A5-4 | r-4 A5-4 B5-4 | D6-4 C6-4 C6-4 | r-4 F#5-4 A5-4 | A5-8 G5-4 | F
     lo: 55,
     pat: ['brass', 'octave', 'bass', 'drum'],
     ec: 20,
-    db: -1.2,
+    db: -1.4,
     st: {
       a: { p2: 'x---x---x---x---', ba: '1-..1-..1-..1-..', dr: 'k.h.s.h.k.h.s.h.' },
       b: { dr: 'k.h.s.h.k.s.ssss' },
@@ -399,20 +392,32 @@ B5-4 A5-4 A5-4 | r-4 A5-4 B5-4 | D6-4 C6-4 C6-4 | r-4 F#5-4 A5-4 | A5-8 G5-4 | F
       f: { p2: '=', ba: '1-1-8-1-1-1-8-1-', dr: 'k.hhs.hhk.hhs.hh' },
       g: { p2: '=', ba: '1-1-8-1-1-1-8-1-', dr: 'k.hhs.hhk.s.ssss' },
     },
-    form: 'I A M A',
-    plan: 'cc aaabaaab ddddddde fffgfffg',
+    form: 'I : A Y M A Z P Q',
+    plan: 'cc aaabaaab ddddddde fffgfffg ddddde dddeddde',
     parts: {
       I: {
         mel: 'C5-5 C5-1 C5-1 C5-1 E5-5 E5-1 E5-1 E5-1 | G5-5 G5-1 G5-1 G5-1 G5-7 r-1',
         chd: 'C!:16 C!:16',
       },
       A: {
-        mel: `C6-8 B5-6 F#5-2 | A5-4 G5-4 F5-2 r-2 D5-2 r-2 | C5-8 D5-4 G4-3 D5-1 | E5-4 r-6 C5-1 r-1 E5-1 r-1 G5-1 r-1 | C6-8 B5-6 F#5-2 | A5-4 G5-4 F5-2 r-2 A5-2 r-2 | C5-8 E5-4 D5-3 E5-1 | D5-7 r-1 C5-6 r-2`,
-        chd: 'Am6:8 B7:8 Em:8 Dm:8 C/G:8 G7:8 C:16 Am6:8 B7:8 Em:8 Dm:8 C/G:8 G:8 G7:8 C:8',
+        mel: `C6-8 B5-6 F#5-2 | A5-4 G5-4 F5-2 r-2 D5-2 r-2 | C5-8 D5-4 G4-3 D5-1 | E5-4 r-6 C5-1 r-1 E5-1 r-1 G5-1 r-1 | C6-8 B5-6 F#5-2 | A5-4 G5-4 F5-2 r-2 A5-2 r-2 | C5-8 E5-4 D5-3 E5-1`,
+        chd: 'Am6:8 B7:8 Em:8 Dm:8 C/G:8 G7:8 C:16 Am6:8 B7:8 Em:8 Dm:8 C/G:8 G:8',
       },
+      Y: { mel: 'D5-7 r-1 C5-6 r-2', chd: 'G7:8 C:8' },
+      Z: { mel: 'D5-7 r-1 C5-6 r-1 G4-1', chd: 'G7:8 C:8' },
       M: {
         mel: `C5-8 C5-6 C5-2 | E5-4 D5-4 B4-2 r-2 G4-2 r-2 | G4-6 C5-2 C5-6 E5-2 | E5-4 D5-4 B4-2 r-2 G4-2 r-2 | G4-6 E5-2 E5-6 G5-2 | G5-8 F5-4 E5-4 | D5-4 C#5-3 E5-1 D5-4 A4-3 C5-1 | B4-4 G5-4 A5-4 B5-4`,
         chd: 'C:16 C/G:4 G7:12 C:16 C/G:4 G7:12 C:16 F:16 F:8 D7/F#:8 G:16',
+      },
+      P: {
+        mel: `G4-3 G3-1 G3-3 B4-1 B4-3 D4-1 D4-3 D5-1 | D5-3 G4-1 G4-3 G5-1 G5-3 G4-1 G4-3 E5-1 | D5-3 G4-1 G4-3 E5-1 E5-3 G4-1 G4-3 C5-1 | B4-3 G4-1 G4-3 D5-1 D5-3 D4-1 D4-3 B4-1 |
+A4-3 D4-1 D4-3 D5-1 D5-3 D4-1 D4-3 B4-1 | A4-3 D4-1 D4-3 D4-1 D4-4 F#5-4`,
+        chd: 'G:16 G/B:8 C/E:8 G/B:8 C:8 G:16 D:8 G:8 D:16',
+      },
+      Q: {
+        mel: `B5-3 B4-1 B4-3 D#5-1 D#5-3 F#4-1 F#4-3 F#5-1 | F#5-3 B4-1 B4-3 B5-1 B5-3 B4-1 B4-3 G5-1 | F#5-3 B4-1 B4-3 G5-1 G5-3 B4-1 B4-3 E5-1 | D#5-3 B4-1 B4-3 D#5-1 D#5-4 D5-4 |
+G5-3 G4-1 G4-3 B4-1 B4-3 D4-1 D4-3 D5-1 | D5-3 G4-1 G4-3 G5-1 G5-3 G4-1 G4-3 E5-1 | D5-3 D4-1 D4-3 E5-1 E5-3 F#4-1 F#4-3 C5-1 | B4-7 r-1 G4-5 G4-1 G4-1 G4-1`,
+        chd: 'B:16 B/D#:8 Em/G:8 B/D#:8 Em:8 B:12 D7:4 G:16 G/B:8 C:8 D7:16 G:16',
       },
     },
   },
@@ -425,7 +430,7 @@ B5-4 A5-4 A5-4 | r-4 A5-4 B5-4 | D6-4 C6-4 C6-4 | r-4 F#5-4 A5-4 | A5-8 G5-4 | F
     lo: 54,
     pat: ['square', 'chord', 'bass', 'drum'],
     ec: 30,
-    db: -0.8,
+    db: -1.1,
     st: {
       a: { p2: 'x---x---x---x---', ba: '1-1-8-1-1-1-8-1-', dr: 'k.h.s.h.k.k.s.h.' },
       b: { dr: 'k.h.s.h.ssssstts' },
@@ -434,8 +439,8 @@ B5-4 A5-4 A5-4 | r-4 A5-4 B5-4 | D6-4 C6-4 C6-4 | r-4 F#5-4 A5-4 | A5-8 G5-4 | F
       p: { p2: '_', ba: '1-------1-------', dr: '' },
       q: { p2: 'x-------x-------', ba: '1-------1-------', dr: 'k.......k.......' },
     },
-    form: 'A B F',
-    plan: 'ooonn ooooppqqq aaabaaaabaab',
+    form: 'A B : F',
+    plan: 'ooonn ooooppqqq aaabaaaab aaabaaabab aaabaaabab',
     parts: {
       A: {
         mel: `A5-1 G5-1 A5-5 r-1 G5-1 F5-1 E5-1 D5-1 C#5-2 D5-2 | A4-1 G4-1 A4-5 r-1 E4-2 F4-2 C#4-2 D4-2 | A4-1 G4-1 A4-5 r-1 G4-1 F4-1 E4-1 D4-1 C#4-2 D4-2 | C#4-2 E4-2 G4-2 A#4-2 C#5-2 E5-6 | D5-12 r-3 C#4-1`,
@@ -452,8 +457,13 @@ B5-4 A5-4 A5-4 | r-4 A5-4 B5-4 | D6-4 C6-4 C6-4 | r-4 F#5-4 A5-4 | A5-8 G5-4 | F
         mel: `r-1 A4-1 G4-1 A4-1 F4-1 A4-1 E4-1 A4-1 D4-1 A4-1 C#4-1 A4-1 D4-1 A4-1 E4-1 A4-1 | F4-1 A4-1 A3-1 A4-1 B3-1 A4-1 C#4-1 A4-1 D4-1 A4-1 C#4-1 A4-1 D4-1 A4-1 E4-1 A4-1 |
 F4-1 D5-1 C5-1 D5-1 A#4-1 D5-1 A4-1 D5-1 G4-1 D5-1 F#4-1 D5-1 G4-1 D5-1 A4-1 D5-1 | A#4-1 D5-1 D4-1 D5-1 E4-1 D5-1 F#4-1 D5-1 G4-1 D5-1 F#4-1 D5-1 G4-1 D5-1 A4-1 D5-1 |
 A#4-2 D5-2 A#4-2 D5-2 D#5-2 G4-2 D#5-2 G4-2 | C5-2 A4-2 C5-2 A4-2 D5-2 F4-2 D5-2 F4-2 | A#4-2 G4-2 A#4-2 G4-2 C#5-2 E4-2 C#5-2 E4-2 | A4-2 F4-2 A4-2 F4-2 G4-2 C#4-2 G4-2 C#4-2 | F4-2 D4-2 F4-2 D4-2 E4-2 A#3-2 E4-2 A#3-2 |
-r-1 A5-1 G5-1 A5-1 F5-1 A5-1 E5-1 A5-1 D5-1 A5-1 C#5-1 A5-1 D5-1 A5-1 E5-1 A5-1 | F5-1 A5-1 A4-1 A5-1 B4-1 A5-1 C#5-1 A5-1 D5-1 A5-1 C#5-1 A5-1 D5-1 A5-1 E5-1 A5-1 | F5-2 E5-2 D5-2 C#5-2 D5-6 r-2`,
-        chd: 'Dm:16 Dm:2 A7:6 Dm:8 Gm:16 Gm:2 D7:6 Gm:8 Gm:8 Cm:8 F:8 A#:8 Gm:8 A7:8 Dm:8 A7:8 Dm:8 C#dim:8 Dm:16 Dm:2 A7:6 Dm:8 A7:8 Dm:8',
+r-1 A5-1 G5-1 A5-1 F5-1 A5-1 E5-1 A5-1 D5-1 A5-1 C#5-1 A5-1 D5-1 A5-1 E5-1 A5-1 | F5-1 A5-1 A4-1 A5-1 B4-1 A5-1 C#5-1 A5-1 D5-1 A5-1 C#5-1 A5-1 D5-1 A5-1 E5-1 A5-1 |
+F5-1 A5-1 E5-1 A5-1 D5-1 A5-1 C5-1 A5-1 A#4-1 A5-1 C5-1 A5-1 D5-1 G5-1 A#4-1 G5-1 | E5-1 G5-1 D5-1 G5-1 C5-1 G5-1 A#4-1 G5-1 A4-1 G5-1 A#4-1 G5-1 C5-1 F5-1 A4-1 F5-1 | D5-1 F5-1 C5-1 F5-1 A#4-1 F5-1 A4-1 F5-1 G4-1 F5-1 A4-1 F5-1 A#4-1 E5-1 G4-1 E5-1 | C#5-1 E5-1 A#4-1 E5-1 A4-1 E5-1 G4-1 E5-1 F4-1 E5-1 G4-1 E5-1 A4-1 D5-1 F4-1 D5-1 |
+E4-1 E5-1 E4-1 E5-1 F4-1 D5-1 F4-1 D5-1 A#4-1 C#5-1 A#4-1 C#5-1 A4-1 D5-1 F4-1 D5-1 | E4-1 E5-1 E4-1 E5-1 F4-1 D5-1 F4-1 D5-1 r-1 D5-1 C#5-1 D5-1 B4-1 D5-1 C#5-1 B4-1 | C#5-1 A4-1 G4-1 A4-1 E4-1 G4-1 F4-1 E4-1 F4-1 D5-1 C#5-1 D5-1 F5-1 D5-1 C#5-1 B4-1 | C#5-1 A4-1 G4-1 A4-1 E5-1 G4-1 F4-1 E4-1 D5-1 C5-1 A#4-1 A4-1 G4-1 F4-1 E4-1 D4-1 |
+E5-1 D5-1 C5-1 A#4-1 A4-1 G4-1 F4-1 E4-1 F5-1 E5-1 D5-1 C5-1 A#4-1 A4-1 G4-1 F4-1 | G5-1 F5-1 E5-1 D5-1 C5-1 A#4-1 A4-1 G4-1 A5-1 F5-1 E5-1 F5-1 C5-1 F5-1 E5-1 F5-1 | A5-1 F5-1 E5-1 F5-1 C5-1 F5-1 E5-1 F5-1 G5-1 E5-1 D5-1 E5-1 C5-1 E5-1 D5-1 E5-1 |
+G5-1 E5-1 D5-1 E5-1 C5-1 E5-1 D5-1 E5-1 A5-1 F5-1 E5-1 F5-1 C5-1 F5-1 E5-1 F5-1 | A5-1 F5-1 E5-1 F5-1 C5-1 F5-1 E5-1 F5-1 G5-1 E5-1 D5-1 E5-1 C5-1 E5-1 D5-1 E5-1 | G5-1 E5-1 D5-1 E5-1 C5-1 E5-1 D5-1 E5-1 F5-1 G5-1 F5-1 E5-1 D5-1 C5-1 B4-1 A4-1 |
+B4-1 G4-1 B4-1 D5-1 F5-1 A5-1 F5-1 D5-1 B4-1 G4-1 B4-1 D5-1 F5-1 A5-1 F5-1 D5-1 | A#4-1 G4-1 A#4-1 C5-1 E5-1 G5-1 E5-1 C5-1 A#4-1 G4-1 A#4-1 C5-1 E5-1 G5-1 E5-1 C5-1 | A4-1 F4-1 A4-1 C5-1 D5-1 F5-1 D5-1 A#4-1 A4-1 F4-1 A4-1 C5-1 D5-1 F5-1 D5-1 A#4-1 | G4-1 E4-1 G4-1 A#4-1 C#5-1 E5-1 C#5-1 A#4-1 G4-1 E4-1 G4-1 A#4-1 C#5-1 E5-1 C#5-1 A#4-1`,
+        chd: 'Dm:16 Dm:2 A7:6 Dm:8 Gm:16 Gm:2 D7:6 Gm:8 Gm:8 Cm:8 F:8 A#:8 Gm:8 A7:8 Dm:8 A7:8 Dm:8 C#dim:8 Dm:16 Dm:2 A7:6 Dm:8 Dm:8 Gm:8 C7:8 F:8 A#:8 Edim:8 A7:8 Dm:8 C#dim:4 Dm:4 C#dim:4 Dm:4 C#dim:4 Dm:8 G:4 A7:8 Dm:8 A7:8 Dm:8 C7:8 F:8 C7:8 F:16 C7:16 F:16 C7:16 Dm:8 G7:16 C7:16 F:4 A#:4 F:4 A#:4 C#dim:16',
       },
     },
   },
@@ -482,8 +492,8 @@ D5-4 G4-2 A4-2 B4-2 C5-2 | D5-4 G4-4 G4-4 | E5-4 C5-2 D5-2 E5-2 F#5-2 | G5-4 G4-
       },
       B: {
         mel: `B5-4 G5-2 A5-2 B5-2 G5-2 | A5-4 D5-2 E5-2 F#5-2 D5-2 | G5-4 E5-2 F#5-2 G5-2 D5-2 | C#5-4 B4-2 C#5-2 A4-4 | A4-2 B4-2 C#5-2 D5-2 E5-2 F#5-2 | G5-4 F#5-4 E5-4 | F#5-4 A4-4 C#5-4 | D5-10 r-2 |
-D5-4 G4-2 F#4-2 G4-4 | E5-4 G4-2 F#4-2 G4-4 | D5-4 C5-4 B4-4 | A4-2 G4-2 F#4-2 G4-2 A4-4 | D4-2 E4-2 F#4-2 G4-2 A4-2 B4-2 | C5-4 B4-4 A4-4 | B4-2 D5-2 G4-4 F#4-4 | G4-10 r-2`,
-        chd: 'G:12 D:12 Em:12 A7:12 A:12 Em:12 D:4 A7:8 D:12 G:12 C:12 G:12 D:12 D:12 Am:4 G:4 D7:4 G:8 D7:4 G:12',
+D5-4 G4-2 F#4-2 G4-4 | E5-4 G4-2 F#4-2 G4-4 | D5-4 C5-4 B4-4 | A4-2 G4-2 F#4-2 G4-2 A4-4 | D4-2 E4-2 F#4-2 G4-2 A4-2 B4-2 | C5-4 B4-4 A4-4 | B4-2 D5-2 G4-4 F#4-4 | G4-6 B4-2 A4-2 C5-2`,
+        chd: 'G:12 D:12 Em:12 A7:12 A:12 Em:12 D:4 A7:8 D:12 G:12 C:12 G:12 D:12 D:12 Am:4 G:4 D7:4 G:8 D7:4 G:8 D7:4',
       },
     },
   },
@@ -496,7 +506,7 @@ D5-4 G4-2 F#4-2 G4-4 | E5-4 G4-2 F#4-2 G4-4 | D5-4 C5-4 B4-4 | A4-2 G4-2 F#4-2 G
     lo: 54,
     pat: ['flute', 'pluck', 'bass', 'drum'],
     ec: 0,
-    db: -0.8,
+    db: -0.7,
     chase: 64,
     st: {
       a: { p2: '', ba: '1------.1------.', dr: 'k...h...s...h...' },
@@ -505,8 +515,8 @@ D5-4 G4-2 F#4-2 G4-4 | E5-4 G4-2 F#4-2 G4-4 | D5-4 C5-4 B4-4 | A4-2 G4-2 F#4-2 G
       d: { dr: 'k.h.s.h.k.h.s.h.' },
       e: { dr: 'k.h.s.h.k.s.ssss' },
     },
-    form: 'A B C D E F G',
-    plan: 'cccc cccc aaab aaab aaab ddde ddde',
+    form: 'A : B C D E F G A',
+    plan: 'cccc aaab aaab aaab ddde ddde ddde aaab',
     parts: {
       A: {
         mel: 'F#5-7 r-1 E5-7 r-1 | D5-7 r-1 C#5-7 r-1 | B4-7 r-1 A4-7 r-1 | B4-7 r-1 C#5-7 r-1',
@@ -554,10 +564,10 @@ B4-2 D5-1 C#5-1 B4-2 A4-1 G4-1 A4-1 G4-1 F#4-1 G4-1 A4-1 B4-1 C#5-1 D5-1 | B4-2 
     db: -0.1,
     st: {
       a: { p2: 'x-----x-----', ba: '1----.5----.', dr: 'k...h.s...h.' },
-      c: { p2: 'x-----------', ba: '1----------.', dr: '' },
+      c: { p2: 'x-----------', ba: '1----------.', dr: 'k.....h.....' },
     },
     form: 'A B',
-    plan: 'ccccaaaaaaaa aaaaaaaaaaaa',
+    plan: 'ccccaaaaaaaa aaaaaaaaaaac',
     parts: {
       A: {
         mel: `G4-3 A4-1 G4-2 E4-4 r-2 | G4-3 A4-1 G4-2 E4-4 r-2 | D5-4 D5-2 B4-4 r-2 | C5-4 C5-2 G4-4 r-2 | A4-4 A4-2 C5-3 B4-1 A4-2 | G4-3 A4-1 G4-2 E4-4 r-2 |
@@ -566,10 +576,10 @@ A4-4 A4-2 C5-3 B4-1 A4-2 | G4-3 A4-1 G4-2 E4-4 r-2 | D5-4 D5-2 F5-3 D5-1 B4-2 | 
       },
       B: {
         mel: `G5-3 A5-1 G5-2 E5-4 r-2 | G5-3 A5-1 G5-2 E5-4 r-2 | D6-4 D6-2 B5-4 r-2 | C6-4 C6-2 G5-4 r-2 | A5-4 A5-2 C6-3 B5-1 A5-2 | G5-3 A5-1 G5-2 E5-4 r-2 |
-A5-4 A5-2 C6-3 B5-1 A5-2 | G5-3 A5-1 G5-2 E5-4 r-2 | D6-4 D6-2 F6-3 D6-1 B5-2 | C6-5 r-1 E6-5 r-1 | C6-3 G5-1 E5-2 G5-3 F5-1 D5-2 | C5-9 r-3`,
+A5-4 A5-2 C6-3 B5-1 A5-2 | G5-3 A5-1 G5-2 E5-4 r-2 | D6-4 D6-2 F6-3 D6-1 B5-2 | C6-5 r-1 E6-5 r-1 | C6-3 G5-1 E5-2 G5-3 F5-1 D5-2 | C5-6 D5-2 B4-2 F4-2`,
         sub: `E4-3 F4-1 E4-2 C4-4 r-2 | E4-3 F4-1 E4-2 C4-4 r-2 | F4-4 F4-2 D4-4 r-2 | E4-4 E4-2 E4-4 r-2 | F4-4 F4-2 A4-3 G4-1 F4-2 | E4-3 F4-1 E4-2 C4-4 r-2 |
-F4-4 F4-2 A4-3 G4-1 F4-2 | E4-3 F4-1 E4-2 C4-4 r-2 | D4-4 D4-2 F4-3 E4-1 D4-2 | E4-5 r-1 G4-5 r-1 | E4-3 E4-1 C4-2 E4-3 D4-1 B3-2 | C4-9 r-3`,
-        chd: 'C:12 C:12 G:12 C:12 F:12 C:12 F:12 C:12 G7:12 C:12 C:6 G7:6 C:12',
+F4-4 F4-2 A4-3 G4-1 F4-2 | E4-3 F4-1 E4-2 C4-4 r-2 | D4-4 D4-2 F4-3 E4-1 D4-2 | E4-5 r-1 G4-5 r-1 | E4-3 E4-1 C4-2 E4-3 D4-1 B3-2 | C4-6 F4-2 D4-2 B3-2`,
+        chd: 'C:12 C:12 G:12 C:12 F:12 C:12 F:12 C:12 G7:12 C:12 C:6 G7:6 C:6 G7:6',
       },
     },
   },
@@ -586,11 +596,11 @@ F4-4 F4-2 A4-3 G4-1 F4-2 | E4-3 F4-1 E4-2 C4-4 r-2 | D4-4 D4-2 F4-3 E4-1 D4-2 | 
     db: 0.4,
     st: {
       a: { p2: 'x-------x-------', ba: '1------.5------.', dr: 'k.......h...h...' },
-      c: { dr: '' },
       d: { p2: 'x---x---x---x---', ba: '1--.1--.5--.1--.', dr: 'k...h...s...h...' },
+      e: { dr: 'k...h...h...h...' },
     },
     form: 'A V',
-    plan: 'ccaaaaaaaaaaaa ddddddddddddcc',
+    plan: 'aaaaaaaaaaaaaa ddddddddddddae',
     parts: {
       A: {
         mel: `A4-4 A4-4 B4-5 r-3 | A4-4 A4-4 B4-5 r-3 | A4-4 B4-4 C5-4 B4-4 | A4-4 B4-2 A4-2 F4-5 r-3 | E4-4 C4-4 E4-4 F4-4 | E4-4 E4-2 C4-2 B3-5 r-3 |
@@ -599,7 +609,7 @@ A4-4 B4-4 C5-4 B4-4 | A4-4 B4-2 A4-2 F4-5 r-3 | E4-4 C4-4 E4-4 F4-4 | E4-4 E4-2 
       },
       V: {
         mel: `A4-1 A4-1 A5-2 A4-1 A4-1 A5-2 B4-1 B4-1 B5-2 B4-3 r-1 | A4-1 A4-1 A5-2 A4-1 A4-1 A5-2 B4-1 C5-1 B4-1 A4-1 B4-3 r-1 | A4-2 A4-1 B4-1 B4-2 B4-1 C5-1 C5-2 C5-1 B4-1 B4-2 B4-1 C5-1 | A4-2 C5-2 B4-2 A4-2 F4-1 A4-1 F4-1 E4-1 F4-3 r-1 | E4-2 F4-1 E4-1 C4-2 E4-2 E4-2 F4-1 E4-1 F4-2 A4-2 | E4-2 F4-2 E4-2 C4-2 B3-2 C4-2 B3-3 r-1 |
-A5-2 E5-2 B5-2 E5-2 C6-2 E5-2 B5-2 E5-2 | A5-2 E5-2 B5-2 A5-2 F5-1 A5-1 F5-1 E5-1 F5-3 r-1 | E5-2 B4-2 C5-2 B4-2 E5-2 B4-2 F5-2 E5-2 | E5-2 F5-1 E5-1 C5-2 B4-2 B4-5 r-3 | A4-1 A4-1 A5-2 A4-1 A4-1 A5-2 B4-1 B4-1 B5-2 B4-3 r-1 | A4-1 A4-1 A5-2 A4-1 A4-1 A5-2 B4-1 C5-1 B4-1 A4-1 B4-3 r-1 | E4-4 F4-4 B4-2 A4-2 F4-4 | E4-11 r-5`,
+A5-2 E5-2 B5-2 E5-2 C6-2 E5-2 B5-2 E5-2 | A5-2 E5-2 B5-2 A5-2 F5-1 A5-1 F5-1 E5-1 F5-3 r-1 | E5-2 B4-2 C5-2 B4-2 E5-2 B4-2 F5-2 E5-2 | E5-2 F5-1 E5-1 C5-2 B4-2 B4-5 r-3 | A4-1 A4-1 A5-2 A4-1 A4-1 A5-2 B4-1 B4-1 B5-2 B4-3 r-1 | A4-1 A4-1 A5-2 A4-1 A4-1 A5-2 B4-1 C5-1 B4-1 A4-1 B4-3 r-1 | E4-4 F4-4 B4-2 A4-2 F4-4 | E4-6 r-2 B3-2 C4-2 E4-2 F4-2`,
         chd: 'Am:16 Am:16 Am:16 F:16 Am:16 E:16 Am:16 F:16 Am:16 E:16 Am:16 Am:16 F:16 E:16',
       },
     },
@@ -620,10 +630,12 @@ A5-2 E5-2 B5-2 E5-2 C6-2 E5-2 B5-2 E5-2 | A5-2 E5-2 B5-2 A5-2 F5-1 A5-1 F5-1 E5-
       c: { p2: 'x-------x-------', ba: '1---1---1---1---', dr: 'k...h...s...h...' },
       d: { p2: 'x-------x-------', ba: '1---1---1---1---', dr: 'k...h...s.s.ssss' },
       s: { p2: 'x-x-x-x-x-x-x-x-', ba: '1.1.8.1.1.1.8.1.', dr: 'k.h.k.h.k.h.k.h.' },
-      z: { p2: 'x---------------', ba: '1---------------', dr: 'k...............' },
+      e: { p2: '=' },
+      f: { p2: '=', dr: 'k.hhs.h.k.s.s.ss' },
+      i: { p2: 'x-------x-------', ba: '1-------1-------', dr: 'h...h...h...h...' },
     },
-    form: 'A B C A E',
-    plan: 'aaabaaab cccdcccd sssbsssb aaabaaab aaaz',
+    form: 'I : A B C A D',
+    plan: 'iiid aaabaaab cccdcccd sssbsssb eeefeeef aaabaaab',
     parts: {
       A: {
         mel: `E5-2 r-1 E5-1 G5-2 F#5-2 E5-2 D5-2 B4-2 r-2 | C5-2 r-1 C5-1 E5-2 D5-2 C5-2 B4-2 G4-2 r-2 | A4-2 D5-2 F#5-4 E5-2 D5-2 A4-2 r-2 | B4-6 D#5-2 F#5-5 r-3 |
@@ -639,9 +651,14 @@ G5-2 r-1 G5-1 B5-2 A5-2 G5-2 F#5-2 E5-2 r-2 | E5-2 r-1 E5-1 G5-2 F#5-2 E5-2 D5-2
 G5-1 E5-1 B4-1 E5-1 G5-1 E5-1 B5-1 E5-1 A5-1 E5-1 G5-1 E5-1 F#5-1 E5-1 B4-1 E5-1 | F#5-1 D5-1 A4-1 D5-1 F#5-1 D5-1 A5-1 D5-1 G5-1 D5-1 F#5-1 D5-1 E5-1 D5-1 A4-1 D5-1 | E5-1 C5-1 G4-1 C5-1 E5-1 C5-1 G5-1 C5-1 F#5-1 C5-1 E5-1 C5-1 D5-1 C5-1 G4-1 C5-1 | D#5-2 F#5-2 B5-4 A5-2 F#5-2 D#5-3 r-1`,
         chd: 'Em:16 C:16 Am:16 B7:16 Em:16 D:16 C:16 B7:16',
       },
-      E: {
-        mel: `E5-4 G5-4 B5-6 r-2 | C6-4 B5-2 G5-2 E5-6 r-2 | D6-4 C6-2 A5-2 F#5-4 A5-4 | B5-13 r-3`,
-        chd: 'Em:16 C:16 D7:16 B:16',
+      I: {
+        mel: `E4-1 G4-1 B4-1 E5-1 B4-1 G4-1 E4-1 G4-1 B4-1 E5-1 G5-1 E5-1 B4-1 G4-1 E4-1 G4-1 | E4-1 G4-1 C5-1 E5-1 C5-1 G4-1 E4-1 G4-1 C5-1 E5-1 G5-1 E5-1 C5-1 G4-1 E4-1 G4-1 | F#4-1 A4-1 D5-1 F#5-1 D5-1 A4-1 F#4-1 A4-1 D5-1 F#5-1 A5-1 F#5-1 D5-1 A4-1 F#4-1 A4-1 | F#4-1 A4-1 B4-1 D#5-1 B4-1 A4-1 F#4-1 A4-1 B4-1 D#5-1 F#5-1 D#5-1 B4-4`,
+        chd: 'Em:16 C:16 D:16 B7:16',
+      },
+      D: {
+        mel: `B5-3 A5-3 G5-2 A5-3 G5-3 F#5-2 | A5-3 G5-3 F#5-2 G5-3 F#5-3 E5-2 | G5-3 F#5-3 E5-2 F#5-3 E5-3 D5-2 | F#5-6 D#5-2 B4-4 D#5-4 |
+E5-2 G5-2 B5-2 E6-2 D6-4 B5-4 | A5-2 D6-2 F#5-2 A5-2 D6-4 C6-4 | C6-4 B5-2 A5-2 E5-4 A5-4 | B5-4 A5-2 F#5-2 D#5-2 F#5-2 B4-2 D#5-2`,
+        chd: 'Em:16 D:16 C:16 B7:16 Em:16 D7:16 Am:16 B7:16',
       },
     },
   },
@@ -662,10 +679,12 @@ G5-1 E5-1 B4-1 E5-1 G5-1 E5-1 B5-1 E5-1 A5-1 E5-1 G5-1 E5-1 F#5-1 E5-1 B4-1 E5-1
       d: { p2: 'x-------x-------', ba: '1-------1---5---', dr: 'k.......s.s.ssss' },
       s: { p2: 'x..x..x.x..x..x.', ba: '1..1..1.1..1..1.', dr: 'k.hkh.k.s.hkh.k.' },
       t: { p2: 'x..x..x.x..x..x.', ba: '1..1..1.1..1..1.', dr: 'k.hkh.k.s.ttssss' },
-      z: { p2: 'x---------------', ba: '1---------------', dr: 'k...............' },
+      e: { p2: '=' },
+      f: { p2: '=', dr: 'k.h.s.hkttssssss' },
+      i: { p2: 'x-------x-------', ba: '1..1..1.1..1..1.', dr: 'k..k..h.k..k..h.' },
     },
-    form: 'A B C A E',
-    plan: 'aaabaaab cccdcccd ssstssst aaabaaab aaaz',
+    form: 'I : A B C A D',
+    plan: 'iiid aaabaaab cccdcccd ssstssst eeefeeef aaabaaab',
     parts: {
       A: {
         mel: `D5-1 r-1 D5-1 F5-1 r-1 D5-1 A5-2 G5-1 r-1 F5-2 E5-2 C5-2 | D5-1 r-1 D5-1 F5-1 r-1 D5-1 C6-2 A5-1 r-1 G5-2 F5-2 r-2 | D5-1 r-1 D5-1 F5-1 r-1 D5-1 A#5-2 A5-1 r-1 G5-2 F5-2 D5-2 | E5-1 r-1 E5-1 G5-1 r-1 E5-1 C6-2 A#5-1 r-1 A5-2 G5-2 r-2 |
@@ -681,9 +700,14 @@ A5-4 F5-2 D5-2 A5-4 r-2 D5-1 E5-1 | F5-4 C5-2 A4-2 F5-4 r-4 | G5-3 F5-1 D5-2 A#4
 D5-1 D5-1 r-1 D5-1 F5-1 D5-1 G5-1 D5-1 G#5-2 G5-1 F5-1 D5-2 r-2 | F5-1 F5-1 r-1 F5-1 A5-1 F5-1 C6-1 F5-1 A5-2 G5-1 F5-1 C5-2 r-2 | G5-2 A#5-2 D6-4 C6-2 A#5-2 A5-2 G5-2 | A5-2 C#6-2 E6-4 D6-1 C#6-1 A#5-1 A5-1 G5-1 F5-1 E5-1 C#5-1`,
         chd: 'Dm:16 Dm:16 A#:16 C:16 Dm:16 F:16 Gm:16 A7:16',
       },
-      E: {
-        mel: 'D5-4 F5-4 A5-4 D6-4 | C6-6 A5-2 F5-7 r-1 | G5-4 A#5-4 A5-4 E5-4 | D5-13 r-3',
-        chd: 'Dm:16 F:16 Gm:8 A7:8 Dm:16',
+      I: {
+        mel: `D4-3 D4-1 D4-2 F4-2 D4-3 D4-1 D4-2 A4-2 | D4-3 D4-1 D4-2 F4-2 G4-2 F4-2 E4-2 C4-2 | D4-3 D4-1 D4-2 F4-2 D4-3 D4-1 D4-2 A#4-2 | A4-4 C#5-4 E5-4 G5-4`,
+        chd: 'Dm:16 Dm:8 C:8 A#:16 A7:16',
+      },
+      D: {
+        mel: `A5-4 D6-4 C6-2 A#5-2 A5-4 | A#5-4 G5-4 D5-4 G5-4 | G5-4 C6-4 A#5-2 A5-2 G5-4 | A5-4 F5-4 C5-4 F5-4 |
+F5-4 A#5-4 A5-2 G5-2 F5-4 | D5-2 G5-2 A#5-2 D6-2 C6-2 A#5-2 A5-2 G5-2 | A5-6 G5-2 E5-4 C#5-4 | E5-2 G5-2 A5-2 C#6-2 A5-1 G5-1 E5-1 C#5-1 A4-2 C#5-2`,
+        chd: 'Dm:16 Gm:16 C:16 F:16 A#:16 Gm:16 A7:16 A7:16',
       },
     },
   },
@@ -703,7 +727,7 @@ D5-1 D5-1 r-1 D5-1 F5-1 D5-1 G5-1 D5-1 G#5-2 G5-1 F5-1 D5-2 r-2 | F5-1 F5-1 r-1 
       c: { p2: '0-1-2-3-4-3-2-1-', ba: '1-----5-1-----8-', dr: 'k.h.s.h.k.h.s.h.' },
     },
     form: 'A B C',
-    plan: 'aaaaaaaa bbbbbbbb cccccccc',
+    plan: 'aaaaaaaa bbbbbbbb cccccccb',
     parts: {
       A: {
         mel: `F#5-4 E5-2 D5-2 A4-6 r-2 | B4-4 D5-2 F#5-2 E5-6 r-2 | F#5-4 G5-2 A5-2 D5-6 r-2 | E5-4 C#5-2 B4-2 A4-6 r-2 | G5-4 F#5-2 E5-2 B4-6 r-2 | A4-4 D5-2 F#5-2 A5-6 r-2 | G5-2 F#5-2 E5-2 D5-2 C#5-4 E5-4 | D5-12 r-4`,
@@ -714,8 +738,8 @@ D5-1 D5-1 r-1 D5-1 F5-1 D5-1 G5-1 D5-1 G#5-2 G5-1 F5-1 D5-2 r-2 | F5-1 F5-1 r-1 
         chd: 'Bm:16 G:16 D:16 A:16 Bm:16 G:16 Em:16 A7:16',
       },
       C: {
-        mel: `F#5-2 G5-1 F#5-1 E5-2 D5-2 A4-4 D5-2 E5-2 | B4-2 C#5-1 B4-1 D5-2 F#5-2 E5-6 r-2 | F#5-2 A5-2 G5-2 A5-2 D6-4 A5-4 | E5-2 F#5-1 E5-1 C#5-2 B4-2 A4-4 C#5-2 E5-2 | G5-4 F#5-2 E5-2 B5-6 r-2 | A5-4 F#5-2 D5-2 A5-4 D6-4 | B5-2 A5-2 G5-2 E5-2 F#5-4 E5-4 | D5-12 r-4`,
-        chd: 'D:16 G:16 D:16 A:16 Em:16 D:16 A7:16 D:16',
+        mel: `F#5-2 G5-1 F#5-1 E5-2 D5-2 A4-4 D5-2 E5-2 | B4-2 C#5-1 B4-1 D5-2 F#5-2 E5-6 r-2 | F#5-2 A5-2 G5-2 A5-2 D6-4 A5-4 | E5-2 F#5-1 E5-1 C#5-2 B4-2 A4-4 C#5-2 E5-2 | G5-4 F#5-2 E5-2 B5-6 r-2 | A5-4 F#5-2 D5-2 A5-4 D6-4 | B5-2 A5-2 G5-2 E5-2 F#5-4 E5-4 | D5-6 r-2 C#5-2 E5-2 A5-2 G5-2`,
+        chd: 'D:16 G:16 D:16 A:16 Em:16 D:16 A7:16 D:8 A7:8',
       },
     },
   },
@@ -736,7 +760,7 @@ D5-1 D5-1 r-1 D5-1 F5-1 D5-1 G5-1 D5-1 G#5-2 G5-1 F5-1 D5-2 r-2 | F5-1 F5-1 r-1 
       d: { p2: 'x-------x-------', ba: '1-----8-1-----5-', dr: 'k..kh.s.k.t.t.ss' },
       s: { p2: '=', ba: '1..1..1.1..1..1.', dr: 'k.ths.thk.ths.th' },
     },
-    form: 'A B C A',
+    form: 'A B C D',
     plan: 'aaabaaab cccdcccd ssss aaabaaab',
     parts: {
       A: {
@@ -751,6 +775,11 @@ A5-3 B5-1 C6-2 B5-2 A5-4 E5-2 r-2 | A5-2 G#5-2 F5-2 E5-2 F5-4 C5-2 r-2 | D5-2 F5
       C: {
         mel: `E5-1 F5-1 E5-1 D5-1 E5-2 G#4-2 B4-1 C5-1 B4-1 A4-1 G#4-3 r-1 | F5-1 G5-1 F5-1 E5-1 F5-2 A4-2 C5-1 D5-1 C5-1 B4-1 A4-3 r-1 | D5-1 E5-1 D5-1 C5-1 D5-2 F5-2 A5-1 G#5-1 F5-1 E5-1 D5-3 r-1 | G#5-1 A5-1 G#5-1 F5-1 E5-2 D5-2 C5-1 D5-1 C5-1 B4-1 B4-3 r-1`,
         chd: 'E:16 F:16 Dm:16 E:16',
+      },
+      D: {
+        mel: `A4-2 C5-2 E5-4 D5-2 C5-2 B4-4 | B4-2 D5-2 G5-4 F5-2 E5-2 D5-4 | C5-2 F5-2 A5-4 G5-2 F5-2 E5-4 | G#5-3 A5-1 B5-4 G#5-4 E5-3 r-1 |
+C6-3 B5-1 A5-4 E5-2 A5-2 C6-4 | D6-3 C6-1 A5-4 F5-2 A5-2 D6-4 | C6-2 B5-2 A5-2 G#5-2 A5-2 G#5-2 F5-2 E5-2 | F5-2 A5-2 G#5-2 F5-2 D5-2 F5-2 A5-1 G#5-1 F5-1 D5-1`,
+        chd: 'Am:16 G:16 F:16 E:16 Am:16 Dm:16 Am:8 F:8 F:8 Dm:8',
       },
     },
   },

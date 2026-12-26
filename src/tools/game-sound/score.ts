@@ -38,13 +38,16 @@ export interface Song {
   /** パルス波 2 の和音のいちばん低い音の下限 */
   lo: number;
   parts: Record<string, Part>;
-  /** 部分の並び */
+  /** 部分の並び。: の所が、曲の終わりから戻る先（ないときは曲の頭） */
   form: string;
   /** 小節ごとの伴奏の形の名前。空白は読み飛ばす */
   plan: string;
   /** 伴奏の形。a を土台にして、ほかは違う所だけを書く */
   st: { a: Style } & Record<string, Partial<Style>>;
-  /** パルス波 2 で旋律を追いかける遅れ [行]（カノン） */
+  /**
+   * パルス波 2 で旋律を追いかける遅れ [行]（カノン）。
+   * 曲の終わりの chase 行の旋律は、戻り先の直前の chase 行と同じにする
+   */
   chase?: number;
   /** 4 つの音のプリセットと、パルス波 1 のエコーの音量 [%]・遅れ [行] */
   pat: readonly [string, string, string, string];
@@ -118,9 +121,15 @@ export function compile(s: Song): Tune {
     key = s.tr ?? 0,
     plan = s.plan.replace(/\s/g, ''),
     sub: boolean[] = [];
-  let t = 0;
+  let t = 0,
+    loop = 0;
   const chord: { t: number; end: number; r: number; low: number | null; set: readonly number[]; play: boolean }[] = [];
   for (const k of s.form.split(/\s+/)) {
+    if (k === ':') {
+      if (loop) throw new Error(`${s.k} の戻り先が 2 つある`);
+      loop = t;
+      continue;
+    }
     const p = s.parts[k];
     if (!p) throw new Error(`${s.k} の部分 ${k}`);
     const m = line(s, p.mel, t);
@@ -153,6 +162,7 @@ export function compile(s: Song): Tune {
     }
     if (t !== m.t) throw new Error(`${s.k} の ${k} の和音が ${t}、旋律が ${m.t}`);
   }
+  if (loop >= t) throw new Error(`${s.k} の戻り先が曲の終わりにある`);
   const rows = t,
     chd: Tune['chd'] = Array(rows).fill(null);
   if (plan.length !== rows / s.bar) throw new Error(`${s.k} の plan が ${plan.length} 小節、曲が ${rows / s.bar} 小節`);
@@ -186,13 +196,20 @@ export function compile(s: Song): Tune {
       a = z;
     }
   }
+  if (s.chase) {
+    /* 追いかける声部は、継ぎ目の後で終わりの旋律を鳴らす。戻り先の直前と違うと、声部がつながらない */
+    const last = (end: number): string =>
+      tr[0].flatMap((x) => (x.t >= end - (s.chase ?? 0) && x.t < end ? [`${end - x.t}:${x.n}`] : [])).join();
+    if (last(loop) !== last(rows)) throw new Error(`${s.k} の終わりの旋律が、戻り先の直前と違う`);
+  }
   /* 旋律に付ける 2 つ目の声部 */
   for (const x of tr[0]) {
     const r = Math.floor(x.t),
       p2 = style(Math.floor(r / s.bar)).p2,
       set = chd[r];
-    if (s.chase) tr[1].push({ ...x, t: (x.t + s.chase) % rows });
-    else if (sub[r]) continue;
+    if (s.chase) {
+      if (x.t + s.chase < rows) tr[1].push({ ...x, t: x.t + s.chase });
+    } else if (sub[r]) continue;
     else if (p2 === '_') tr[1].push({ ...x, n: x.n - 12 });
     else if (p2 === '=' && set) tr[1].push({ ...x, n: under(x.n, set) });
   }
@@ -216,6 +233,7 @@ export function compile(s: Song): Tune {
     fpr: s.fpr,
     bar: s.bar,
     rows,
+    loop,
     beat: s.beat ?? 4,
     echo: s.echo ?? 3,
     db: s.db,

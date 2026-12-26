@@ -37,6 +37,8 @@ const GP = 0.00752,
 export class Synth {
   frames: Float32Array = new Float32Array(R.size);
   n = 1;
+  /** 表の終わりから戻る先 */
+  back = 0;
   pos = 0;
   speed = 1;
   on = false;
@@ -71,7 +73,7 @@ export class Synth {
     for (let i = 0; i < out.length; i++) {
       if (this.on) {
         this.pos += (this.fps * this.speed) / this.sr;
-        if (this.pos >= this.n) this.pos -= this.n;
+        if (this.pos >= this.n) this.pos -= this.n - this.back;
       }
       const o = Math.min(this.n - 1, Math.floor(this.pos)) * R.size;
       let s = 0;

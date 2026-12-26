@@ -81,6 +81,24 @@ describe('曲', () => {
       [28, 4],
     ]);
   });
+  it.each(LIST.map((s, i) => [s.name, i] as const))('%s は、くり返しの継ぎ目でも拍が止まらない', (_, i) => {
+    const w = tunes[i],
+      span = w.rows - w.loop,
+      beat = Math.max(4, w.beat);
+    expect(w.loop % w.bar).toBe(0);
+    expect((span * w.fpr) / FPS).toBeGreaterThan(40);
+    /* 終わりの 1 小節と、戻った先の 1 小節で、音の始まりの間隔を見る */
+    const on = w.tr
+      .flat()
+      .flatMap((x) => [x.t - w.rows, x.t - w.loop].filter((t) => t >= -w.bar && t <= w.bar))
+      .sort((a, b) => a - b);
+    for (let j = 1; j < on.length; j++) expect(on[j] - on[j - 1], `${on[j]}`).toBeLessThanOrEqual(beat);
+  });
+  it('カノンの追いかける声部は、継ぎ目でも同じ旋律を追う', () => {
+    const w = tune('canon'),
+      part = (a: number): number[][] => w.tr[0].filter((x) => x.t >= a && x.t < a + 64).map((x) => [x.t - a, x.d, x.n]);
+    expect(part(w.rows - 64)).toEqual(part(w.loop - 64));
+  });
   it('旋律の音符は重ならない', () => {
     for (const w of tunes)
       for (let i = 1; i < w.tr[0].length; i++) {
@@ -113,6 +131,11 @@ describe('曲', () => {
       [2, 1, 62],
       [3, 1, 64],
     ]);
+    expect(compile(s).loop).toBe(0);
+    expect(compile({ ...s, form: 'A : A', plan: 'aa' }).loop).toBe(4);
+    expect(() => compile({ ...s, form: 'A :' })).toThrow('戻り先');
+    expect(() => compile({ ...s, form: 'A : A : A', plan: 'aaa' })).toThrow('戻り先');
+    expect(() => compile({ ...s, chase: 4 })).toThrow('終わりの旋律');
     expect(() => compile({ ...s, parts: { A: { mel: 'C4-3', chd: 'C:4' } } })).toThrow('小節目が 3 行');
     expect(() => compile({ ...s, parts: { A: { mel: 'C4-4', chd: 'C:8' } } })).toThrow('和音');
     expect(() => compile({ ...s, plan: 'aa' })).toThrow('plan');
@@ -139,6 +162,30 @@ describe('1 コマごとの値', () => {
         expect(t.who[0][Math.round(x.t * w.fpr)], `${w.name} ${x.t}`).toBe(i + 1);
       });
     }
+  });
+  it('戻った直後の 1 小節は、終わりの余韻が重なるほかは戻り先と同じになる', () => {
+    for (const w of tunes) {
+      const t = render(w);
+      for (let c = 0; c < 3; c++)
+        for (let j = 0; j < t.tail; j++) {
+          const a = t.loop + j,
+            b = t.n + j;
+          if (!t.who[c][a]) continue;
+          expect(t.who[c][b], `${w.name} ${c} ${j}`).toBe(t.who[c][a]);
+          expect(t.vol[c][b], `${w.name} ${c} ${j}`).toBe(t.vol[c][a]);
+        }
+    }
+  });
+  it('曲の終わりのエコーは、戻った後も続く', () => {
+    const w: Tune = { ...tune('galop'), rows: 32, loop: 0, chd: Array(32).fill(null) };
+    w.tr = [[{ t: 30, d: 2, n: 60 }], [], [], []];
+    const t = render(w),
+      at = (r: number): number => t.vol[0][Math.round(r * w.fpr) + 1];
+    expect(at(30)).toBeGreaterThan(0);
+    /* 3 行遅れのエコーは、曲の終わりを越えた 1〜3 行目に出る */
+    expect(at(33)).toBeGreaterThan(0);
+    expect(at(33)).toBeLessThan(at(30));
+    expect(at(1)).toBe(0);
   });
   it('音量は立ち上がり・減衰・持続の順に変わる', () => {
     const p = { ...preset(0, 'square'), vol: 15, atk: 4, dec: 10, sus: 40 },
@@ -241,6 +288,15 @@ describe('音の合成', () => {
     Object.assign(s, { frames: hold({ h1: 440, v1: 15 }, 30), n: 30, on: true, pos: 29.5 });
     s.process(new Float32Array(SR / 10));
     expect(s.pos).toBeCloseTo(29.5 + FPS / 10 - 30, 3);
+  });
+});
+
+describe('途中へ戻る曲', () => {
+  it('表の終わりから、戻り先の続きへ移る', () => {
+    const s = new Synth(SR, tab, FPS);
+    Object.assign(s, { frames: hold({ h1: 440, v1: 15 }, 30), n: 30, back: 12, on: true, pos: 29.5 });
+    s.process(new Float32Array(SR / 10));
+    expect(s.pos).toBeCloseTo(29.5 + FPS / 10 - 18, 3);
   });
 });
 
