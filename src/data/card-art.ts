@@ -79,6 +79,7 @@ import * as ln from '@lib/cards/arts/ln';
 import * as lp from '@lib/cards/arts/lp';
 import * as ls from '@lib/cards/arts/ls';
 import * as mb from '@lib/cards/arts/mb';
+import * as mbr from '@lib/cards/arts/mbr';
 import * as mbx from '@lib/cards/arts/mbx';
 import * as mh from '@lib/cards/arts/mh';
 import * as mn from '@lib/cards/arts/mn';
@@ -329,6 +330,7 @@ const ARTS = {
   cas,
   sci,
   vo,
+  mbr,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

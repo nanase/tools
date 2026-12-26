@@ -1,0 +1,121 @@
+/* 可動橋のページ。映像に重ねる物は、明るい配色でも暗い地にする（色は design/site.md の --vf-*） */
+.mvb-fig{--mvb-paper:light;--mvb-on:#ffb38c;position:relative;height:min(660px,calc(100dvh - 170px));min-height:460px;margin:-12px -14px -14px;border-radius:0 0 7px 7px;background:#9fb4c4;isolation:isolate;overflow:hidden;user-select:none;-webkit-user-select:none}
+@media (--dark){.mvb-fig{--mvb-paper:dark}}
+.mvb-fig>canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.mvb-fig>canvas:active{cursor:grabbing}
+.mvb-fig>canvas:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+.mvb-fig>.mvb-ghost{position:absolute;inset:0;pointer-events:none}
+.mvb-fig.nogl :is(canvas,#mvb-marks,.mvb-bar,.mvb-cap){visibility:hidden}
+.mvb-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:60px 30px;color:#15191c;font-size:14px;line-height:1.8;text-align:center}
+.mvb-msg[hidden]{display:none}
+/* 前の橋を映したまま出す知らせは、操作をふさがない */
+.mvb-fig:not(.nogl) .mvb-msg{inset:45% auto auto 50%;z-index:3;width:max-content;max-width:calc(100% - 40px);padding:10px 16px;border-radius:10px;background:var(--vf-shade-2);color:var(--vf-tag-ink);transform:translateX(-50%);pointer-events:none}
+/* 映像に重ねる押せる物 */
+.mvb-ob,.mvb-view .pk-b,.mvb-tr .tg{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;min-height:44px;padding:0 15px;border:1px solid rgb(255 255 255 / .2);border-radius:10px;background:var(--vf-shade);box-shadow:none;color:var(--vf-tag-ink);font:600 14px/1.2 var(--sans);white-space:nowrap;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mvb-ob:hover,.mvb-view .pk-b:hover,.mvb-tr .tg:hover{border-color:rgb(255 255 255 / .2);background:var(--vf-shade-2)}
+.mvb-ob:focus-visible,.mvb-view .pk-b:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.mvb-ob svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mvb-ob[aria-pressed="true"]{border-color:var(--vf-accent);box-shadow:inset 0 0 0 1px var(--vf-accent);color:var(--mvb-on)}
+.mvb-sq{width:44px;padding:0}
+.mvb-ob.mvb-call{margin-left:auto;border-color:transparent;background:var(--vf-tag-ink);color:#15191c}
+.mvb-ob.mvb-call:hover{background:#fff}
+.mvb-ob.mvb-call:disabled{background:var(--vf-shade);color:#c3c8c6;cursor:default}
+#mvb-play .mvb-i-stop,#mvb-play .mvb-i-go{fill:currentColor;stroke:none}
+#mvb-play[data-on] .mvb-i-go,#mvb-play:not([data-on]) .mvb-i-stop{display:none}
+.mvb-tl{position:absolute;left:12px;top:12px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:calc(100% - 80px);pointer-events:none}
+.mvb-pick{max-width:100%;font-size:16px;pointer-events:auto}
+.mvb-pick span{overflow:hidden;text-overflow:ellipsis}
+.mvb-pick::after{content:"";flex:none;width:7px;height:7px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.mvb-cap{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;margin:0;padding:5px 12px;border-radius:8px;background:var(--vf-shade);color:var(--vf-tag-ink);font-size:14px;line-height:1.5}
+.mvb-cap[hidden]{display:none}
+.mvb-cap small{font-size:13px;opacity:.85}
+.mvb-cap small:empty{display:none}
+.mvb-tr{position:absolute;right:64px;top:12px;z-index:3}
+.fs-btn.mvb-fs,.fs-btn.mvb-fs:hover{top:12px;right:12px;display:grid;width:44px;border-radius:10px}
+.mvb-side{position:absolute;top:50%;z-index:3;margin-top:-22px}
+.mvb-prev{left:12px}
+.mvb-next{right:12px}
+.mvb-bar{position:absolute;left:12px;right:12px;bottom:12px;z-index:4;display:flex;gap:8px;pointer-events:none}
+.mvb-bar>*{pointer-events:auto}
+.mvb-view .pk-b::after{margin-top:4px;transform:rotate(225deg)}
+.mvb-view .pk-b[aria-expanded="true"]::after{margin-top:-4px;transform:rotate(45deg)}
+.mvb-view .pk-l{top:auto;bottom:calc(100% + 6px);width:168px;border-color:transparent;border-radius:11px;background:var(--vf-shade-2);color:var(--vf-tag-ink)}
+.mvb-view .pk-l button{height:44px;color:inherit;font-size:14px}
+.mvb-view .pk-l button::before{top:15px!important}
+.mvb-view .pk-l button:hover{background:rgb(255 255 255 / .14)}
+.mvb-view .pk-l small{display:none}
+
+/* 「しくみ」の札。d は力を出す部品、h はおもりと軸 */
+.mvb-mk{--c:#1464ad;position:absolute;left:0;top:0;z-index:2;color:#15191c;font-size:13px;font-weight:700;line-height:20px;white-space:nowrap;pointer-events:none}
+.mvb-mk[hidden]{display:none}
+.mvb-mk-d{--c:#d8480f}
+.mvb-mk span{position:relative;display:block;padding:3px 10px 3px 24px;border-radius:14px;background:var(--vf-tag-ink);box-shadow:0 1px 5px rgb(0 0 0 / .35)}
+.mvb-mk span::before{content:"";position:absolute;left:9px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--c)}
+.mvb-mk i{position:absolute;left:50%;top:50%;width:var(--l);height:2px;margin-top:-1px;background:var(--c);transform:rotate(var(--r));transform-origin:0 50%}
+.mvb-mk i::after{content:"";position:absolute;right:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px var(--vf-tag-ink)}
+
+/* 橋の一覧。動き方の組ごとに並べる */
+.mvb-sheet{position:absolute;inset:0;z-index:6;overflow:auto;overscroll-behavior:contain;padding:0 14px 16px;background:#161b1e;color:var(--vf-tag-ink)}
+.mvb-sheet[hidden]{display:none}
+.mvb-sheet header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;margin:0 -14px;padding:10px 12px 6px 16px;background:inherit;font-weight:700;font-size:16px}
+.mvb-sheet section{display:grid;grid-template-columns:8.6em minmax(0,1fr);gap:0 12px;padding:10px 0;border-top:1px solid rgb(255 255 255 / .14)}
+.mvb-sheet h3{margin:4px 0 0;font-size:14px;line-height:1.5}
+.mvb-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mvb-cards button{display:flex;flex-direction:column;padding:0;border:2px solid transparent;border-radius:10px;background:rgb(255 255 255 / .08);color:inherit;font:13px/1.4 var(--sans);text-align:left;overflow:hidden;cursor:pointer}
+.mvb-cards button:hover{background:rgb(255 255 255 / .16)}
+.mvb-cards button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.mvb-cards button[aria-current]{border-color:var(--vf-accent)}
+.mvb-cards img{display:block;width:100%;height:auto;aspect-ratio:12/7;object-fit:cover;background:rgb(255 255 255 / .06)}
+.mvb-cards :is(b,i){display:block;padding:7px 10px 0;word-break:auto-phrase}
+.mvb-cards i{padding:1px 10px 9px;font-style:normal;font-size:12.5px;opacity:.8}
+
+/* 橋のある場所 */
+.mvb-info{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+.mvb-maps{display:flex;gap:10px;align-items:flex-start}
+.mvb-map{position:relative;flex:calc(1/var(--h)) 1 0;margin:0;aspect-ratio:1/var(--h);border-radius:7px;background:var(--mvb-sea);overflow:hidden}
+.mvb-info{--mvb-sea:#dfe8ea;--mvb-land:#bfc8b9;--mvb-pin:#1f6f94;--mvb-rare:#b27a10}
+@media (--dark){.mvb-info{--mvb-sea:#12181c;--mvb-land:#364047;--mvb-pin:#52c4dd;--mvb-rare:#e6b450}}
+.mvb-map svg{position:absolute;left:0;top:0;width:100%;height:auto}
+.mvb-land{fill:var(--mvb-land)}
+.mvb-lead{fill:none;stroke:var(--mvb-pin);stroke-width:4;stroke-linecap:round}
+.mvb-map.mvb-aim{cursor:pointer}
+.mvb-map i{position:absolute;width:14px;height:14px;border:2px solid var(--surface);border-radius:50%;background:var(--mvb-pin);transform:translate(-50%,-50%)}
+.mvb-map .mvb-aim{width:18px;height:18px}
+.mvb-map [aria-current]{z-index:1;width:22px;height:22px;background:var(--accent)}
+.mvb-map figcaption{position:absolute;left:9px;bottom:6px;color:var(--ink-2);font-size:12px;pointer-events:none}
+.mvb-facts{min-height:242px}
+.mvb-facts article:not(.on){display:none}
+.mvb-facts h3{margin:0;font-size:20px;line-height:1.4;word-break:auto-phrase}
+.mvb-facts p{margin:0 0 10px;color:var(--ink-3);font-size:13px}
+.mvb-facts dl{display:grid;gap:5px;margin:0;font-size:14px;line-height:1.6}
+.mvb-facts dl div{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:12px}
+.mvb-facts dt{color:var(--ink-3)}
+.mvb-facts dd{margin:0}
+.mvb-facts :is([data-s="rare"],[data-s="no"])::before{content:"";display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:var(--mvb-rare)}
+.mvb-facts [data-s="no"]::before{background:var(--ink-3)}
+
+#mvb-how{--mvb-d:#d8480f;--mvb-h:#1f6fb5;--mvb-dim:#a9b1b4;--mvb-land:#c9ccc0;--mvb-sea:#b4d3e0;--mvb-red:#d0342c}
+@media (--dark){#mvb-how{--mvb-d:#ff8a4c;--mvb-h:#5fb0ee;--mvb-dim:#5d6970;--mvb-land:#3a433f;--mvb-sea:#1c4557;--mvb-red:#ff5a4f}}
+#mvb-how canvas{aspect-ratio:172/104}
+
+@media (max-width:900px){
+  .mvb-info{grid-template-columns:minmax(0,1fr);gap:16px}
+  .mvb-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .mvb-fig{height:min(640px,calc(100dvh - 150px))}
+  .mvb-ob,.mvb-view .pk-b{padding:0 12px;font-size:13.5px}
+  .mvb-ob.mvb-sq{padding:0}
+  .mvb-pick{font-size:15px}
+  .mvb-bar{gap:6px}
+  .mvb-side{top:64px;margin:0}
+  .mvb-prev{left:auto;right:62px}
+  .mvb-sheet section{grid-template-columns:minmax(0,1fr)}
+  .mvb-sheet h3{margin:0 0 6px}
+}
+@media (max-width:520px){
+  .mvb-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .mvb-bar{left:8px;right:8px;gap:5px}
+  .mvb-bar :is(.mvb-ob:not(.mvb-sq),.pk-b){padding:0 10px}
+}
+.mvb-fig.fs-on{height:100%!important}

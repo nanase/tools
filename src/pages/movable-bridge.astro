@@ -1,0 +1,105 @@
+---
+import Busy from '@components/Busy.astro';
+import Collapsible from '@components/Collapsible.astro';
+import FsButton from '@components/FsButton.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import PickMenu from '@components/PickMenu.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/movable-bridge/style.css';
+import { CALL, GROUPS, INFOS, yearText } from '../tools/movable-bridge/catalog';
+import { LAND } from '../tools/movable-bridge/land';
+import { AREAS, pins, tall } from '../tools/movable-bridge/map';
+import { STEPS } from '../tools/movable-bridge/steps';
+import Theory from '../tools/movable-bridge/Theory.astro';
+
+const base = import.meta.env.BASE_URL;
+const first = INFOS[0];
+const VIEWS = [
+  { v: 'sky', name: '空から', note: '' },
+  { v: 'auto', name: 'おまかせ', note: '' },
+  { v: 'shore', name: '岸から', note: '' },
+  { v: 'ship', name: '船から', note: '' },
+  { v: 'deck', name: '橋の上から', note: '' },
+] as const;
+const MAPS = AREAS.map((a) => ({ ...a, h: tall(a), pins: pins(a, a.id === 'europe' ? 0.088 : 0.1) }));
+const pct = (v: number): string => `${(v * 100).toFixed(2)}%`;
+---
+<ToolLayout id="movable-bridge" note="橋の開く速さや車の量は、見やすいように変えています。細かな寸法には、写真から見積もった所があります。" noReset>
+  <Fragment slot="desc">実在する 14 の可動橋が動いて船を通すようすを、立体の映像で眺められます。橋を選んで船を呼ぶと、渡っていた人と車が止まり、橋が動きます。</Fragment>
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="橋と船" fixed>
+      <LedToggle slot="aux" id="mvb-snd" label="音" on />
+      <div class="mvb-fig" id="mvb-fig">
+        <canvas id="mvb-cv" tabindex="0" role="img" aria-label="橋と船の立体の映像。ドラッグか矢印キーで見る向きを変更"></canvas>
+        <div id="mvb-marks"></div>
+        <Busy id="mvb-busy" text="読み込み中…" center />
+        <p class="mvb-msg" id="mvb-msg" role="status" hidden></p>
+        <div class="mvb-tl">
+          <button type="button" class="mvb-ob mvb-pick" id="mvb-pick" aria-haspopup="dialog" aria-expanded="false" aria-controls="mvb-sheet"><span>{first.name}</span></button>
+          <p class="mvb-cap" id="mvb-cap" role="status" hidden><b></b><small></small></p>
+        </div>
+        <div class="mvb-tr" id="mvb-tr"></div>
+        <FsButton id="mvb-fs" class="mvb-ob mvb-fs" />
+        <button type="button" class="mvb-ob mvb-sq mvb-side mvb-prev" id="mvb-prev" aria-label="前の橋" title="前の橋"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+        <button type="button" class="mvb-ob mvb-sq mvb-side mvb-next" id="mvb-next" aria-label="次の橋" title="次の橋"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+        <div class="mvb-bar">
+          <button type="button" class="mvb-ob mvb-sq" id="mvb-play" aria-label="一時停止" title="一時停止" data-on><svg class="mvb-i-stop" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg><svg class="mvb-i-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.2 13.5 8 4 13.8z"/></svg></button>
+          <PickMenu id="mvb-view" class="mvb-view" label="視点" text="空から" items={VIEWS} value="sky" />
+          <button type="button" class="mvb-ob" id="mvb-x2" aria-pressed="false" aria-label="2 倍の速さ">2 倍</button>
+          <button type="button" class="mvb-ob" id="mvb-xray" aria-pressed="false">しくみ</button>
+          <button type="button" class="mvb-ob mvb-call" id="mvb-call" disabled>{CALL}</button>
+        </div>
+        <div class="mvb-sheet" id="mvb-sheet" role="dialog" aria-label="橋を選ぶ" hidden>
+          <header>橋を選ぶ<button type="button" class="mvb-ob mvb-sq" id="mvb-shut" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></header>
+          {GROUPS.map((g) => (
+            <section>
+              <h3>{g.name}</h3>
+              <div class="mvb-cards">
+                {g.list.map((b) => <button type="button" data-bridge={b.id} aria-current={b.id === first.id ? 'true' : undefined}><img src={`${base}movable-bridge/${b.id}.webp`} width="480" height="280" alt="" loading="lazy" decoding="async" /><b>{b.name}</b><i>{b.motion}</i></button>)}
+              </div>
+            </section>
+          ))}
+        </div>
+      </div>
+    </Panel>
+    <Panel hid="hd-place" title="橋のある場所">
+      <div class="mvb-info">
+        <div class="mvb-maps">
+          {MAPS.map((a) => (
+            <figure class={`mvb-map mvb-${a.id}`} style={`--h:${a.h.toFixed(4)}`}>
+              <svg viewBox={`0 0 1000 ${Math.round(a.h * 1000)}`} aria-hidden="true">
+                <path class="mvb-land" d={LAND[a.id]} />
+                {a.pins.map((p) => <path class="mvb-lead" d={`M${p.at.map((v) => Math.round(v * 1000)).join(' ')}L${p.put.map((v) => Math.round(v * 1000)).join(' ')}`} />)}
+              </svg>
+              {a.pins.map((p) => <i data-bridge={p.b.id} aria-hidden="true" aria-current={p.b.id === first.id ? 'true' : undefined} style={`left:${pct(p.put[0])};top:${pct(p.put[1] / a.h)}`}></i>)}
+              <figcaption>{a.name}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <div class="mvb-facts">
+          {INFOS.map((b) => (
+            <article data-fact={b.id} class:list={{ on: b.id === first.id }}>
+              <h3>{b.name}</h3>
+              <p>{b.en}</p>
+              <dl>
+                <div><dt>場所</dt><dd>{b.place}</dd></div>
+                <div><dt>渡る水路</dt><dd>{b.water}</dd></div>
+                <div><dt>動き方</dt><dd>{b.motion}</dd></div>
+                <div><dt>完成</dt><dd>{yearText(b)}</dd></div>
+                {b.real && <div><dt>かかる時間</dt><dd>{b.real}</dd></div>}
+                <div><dt>{b.now === 'yes' ? '動くとき' : '現在'}</dt><dd data-s={b.now}>{b.status}</dd></div>
+              </dl>
+            </article>
+          ))}
+        </div>
+      </div>
+    </Panel>
+    <Panel hid="hd-how" title="しくみ">
+      <HowSteps id="mvb-how" bleed steps={STEPS.map((s) => ({ ...s, fig: `<canvas role="img" aria-label="${s.h}"></canvas>`, anim: true }))} />
+    </Panel>
+    <Collapsible hid="hd-thy" title="動作原理と式"><Theory /></Collapsible>
+  </div>
+  <Fragment slot="script"><script>import '../tools/movable-bridge/client';</script></Fragment>
+</ToolLayout>
