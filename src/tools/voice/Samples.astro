@@ -1,0 +1,14 @@
+---
+/** 見本の文の選択欄。値は rows.ts の TEXTS の番号 */
+import { GROUPS, TEXTS } from './rows';
+
+let n = 0;
+const sets = GROUPS.map(([name, l]) => ({
+  name,
+  l: l.map((s) => {
+    const i = n++;
+    return { i, name: s.name ?? TEXTS[i][0] };
+  }),
+}));
+---
+<div class="selbox vo-pick"><select id="vo-sel" aria-label="見本の文" autocomplete="off"><option value="">見本の文を選ぶ</option>{sets.map((g) => <optgroup label={g.name}>{g.l.map((s) => <option value={s.i}>{s.name}</option>)}</optgroup>)}</select></div>

@@ -1,0 +1,65 @@
+/* FLAC のページ */
+.fl-pg{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.fl-scr{padding:0;overflow:hidden;position:relative}
+.fl-scr canvas{display:block;width:100%}
+.fl-busy{position:absolute;right:10px;top:8px;margin:0;padding:2px 9px;border-radius:9px;background:var(--surface);border:1px solid var(--line);font-size:12px;color:var(--ink-2)}
+#fa-cv{height:620px;touch-action:pan-x pan-y;outline-offset:-2px}
+#fa-rd{height:214px}
+#fb-cv{height:600px;touch-action:pan-x pan-y;outline-offset:-2px}
+#fc-cv{height:560px;touch-action:pan-x pan-y;outline-offset:-2px}
+#fr-cv{height:394px;cursor:pointer;touch-action:pan-y}
+@media (--max-620){#fr-cv{height:480px}}
+.fl-aux{display:flex;align-items:center;gap:8px}
+.fl-aux .seg button{min-height:34px}
+.fl-bar2{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:10px}
+.fl-44{min-width:44px;min-height:44px}
+.fl-mn{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.fl-pg .pk-b{min-height:44px;font-size:14px}
+.pnl .ph .fl-pk .pk-b{min-height:36px}
+.fl-pk .pk-l{left:auto;right:0;z-index:6;width:min(320px,100vw - 60px);max-height:min(440px,60vh);overflow:auto}
+.fl-pk .pk-l button{min-height:44px}
+.fl-pk .pk-l small:empty,.fl-up .pk-l small:empty{display:none}
+.fl-up .pk-l{top:auto;bottom:calc(100% + 5px);width:220px;z-index:6}
+.fl-up .pk-l button{min-height:44px}
+@media (--max-620){.pnl .ph .fl-pk .pk-b,.fl-aux .seg button{min-height:44px}.fl-bar2{gap:8px}.fl-mn>span{font-size:12px}.fl-mn{flex:1 1 40%;display:grid;gap:3px}.fl-bar2>.tp-side{order:9}.fl-bar2>.chip{order:10}}
+.fl-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.fl-set{max-width:560px}
+/* 試聴 */
+.fl-ls{margin-top:8px}
+.fl-ls .pcm-keys{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.fl-ls .pcm-tp{padding:6px 0 8px}
+.fl-ls .pcm-wv{height:36px}
+.fl-ls .pcm-key{min-height:44px;padding:4px 6px 4px 12px;align-content:center}
+.fl-ls .pcm-key small:empty{display:none}
+/* 大きさ */
+.fl-sz{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px;margin:12px 0 2px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+.fl-sz>:nth-child(n+7){grid-column:span 2}
+.fl-sz>:nth-child(7),.fl-sz>:nth-child(9){grid-column:1}
+.fl-sz>:nth-child(8),.fl-sz>:nth-child(10){grid-column:2/4}
+.fl-sz b{min-width:7ch;text-align:right;font:500 14px/1.3 var(--mono);color:var(--ink)}
+.fl-sz b.fl-big{min-width:0;text-align:left;font-size:18px;font-weight:700}
+.fl-bar{display:block;height:16px;border-radius:3px;background:var(--inset);box-shadow:inset 0 1px 2px var(--well)}
+.fl-bar i{display:block;height:100%;border-radius:3px;background:var(--ink-3)}
+.fl-bar.y i{background:var(--ch1);transition:width .5s}
+.fl-pb #fr-cv{height:478px}
+.fl-pg .tp-side .tp-sq{min-width:44px;min-height:44px}
+@media (--max-620){.fl-pb #fr-cv{height:566px}}
+/* C 案: 図と本物の音の間に置き、送っても画面の端に留まるつまみ */
+.fc-bar{position:sticky;top:calc(var(--rail-h,52px) + 6px);bottom:8px;z-index:4;display:grid;grid-template-columns:auto 172px minmax(0,1fr) 172px;align-items:center;gap:12px;padding:8px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);box-shadow:0 4px 14px var(--pop-sh)}
+.fc-b{display:grid;align-content:center;gap:1px;min-height:52px;padding:4px 10px;border:1px solid var(--line-2);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 1px 3px var(--key-sh)}
+.fc-b:hover{border-color:var(--ink-3)}.fc-b:disabled{opacity:.45;cursor:default}
+.fc-b b{font-size:15px}.fc-b small{min-height:1.4em;font-size:12px;color:var(--ink-2);white-space:nowrap}
+.fc-tr{padding:0 10%}
+#fc-names{display:grid;grid-template-columns:repeat(5,1fr)}
+#fc-names button{min-height:26px;padding:0;border:0;background:none;color:var(--ink-2);font:13px/1.2 var(--sans);cursor:pointer}
+#fc-names [data-on]{color:var(--ink);font-weight:700}
+@media (--max-620){.fc-bar{grid-template-columns:auto 1fr 1fr;gap:6px 8px;padding:8px}.fc-mid{grid-column:1/-1;grid-row:1}.fc-b{padding:4px}.fc-b small{font-size:11px}#fc-names button{min-height:30px}}
+.fl-pc #fr-cv{height:404px}
+@media (--max-620){.fl-pc #fr-cv{height:490px}}
+.fl-mn[hidden]{display:none}
+.fl-h3{margin:14px 0 6px;font-size:13px}
+.fl-cmp{display:grid;gap:5px}
+.fl-cmp>div{display:grid;grid-template-columns:8em minmax(0,1fr) 5ch;align-items:center;gap:10px;font-size:13px;color:var(--ink-2)}
+.fl-cmp b{text-align:right;font:500 13px/1.3 var(--mono);color:var(--ink)}
+.fl-cmp .fl-bar{height:12px}
+.fl-cmp [data-on] span{color:var(--ink);font-weight:700}

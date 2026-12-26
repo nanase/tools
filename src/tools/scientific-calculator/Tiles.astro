@@ -1,0 +1,28 @@
+---
+/** 部品の並び。空白は空ける。@で始まるものは操作。動作は desk.ts */
+import { tile } from './tiles';
+
+interface Props {
+  label: string;
+  keys: readonly string[];
+  class?: string;
+}
+const { label, keys, class: cls } = Astro.props;
+const ACT: Record<string, [string, string]> = {
+  '@back': ['⌫', '1 つ削除'],
+  '@clear': ['AC', '全消去'],
+  '@left': ['←', 'カーソルを左へ'],
+  '@right': ['→', 'カーソルを右へ'],
+  '@close': [')', '括弧を閉じる'],
+  '@enter': ['=', '確定'],
+};
+---
+<div class:list={['sci-pal', cls]} role="group" aria-label={label}>
+  {keys.map((k) => {
+    if (k === '') return <span />;
+    if (k === 'ans') return <button type="button" class="sci-t sci-a" data-ref="ans" data-face="Ans" aria-label="直前の答え" data-tip="直前の答え">Ans</button>;
+    if (k[0] === '@') return <button type="button" class:list={['sci-t', 'sci-c', { 'sci-eq': k === '@enter' }]} data-act={k.slice(1)} aria-label={ACT[k][1]} data-tip={k === '@enter' ? undefined : ACT[k][1]} data-tip-hold="off">{ACT[k][0]}</button>;
+    const t = tile(k);
+    return <button type="button" class="sci-t" data-t={k} data-d={/^[\d.]$/.test(k) ? '' : undefined} data-o={/^([+*-]|div)$/.test(k) ? '' : undefined} aria-label={t.nm} data-tip={/^([\d.+*-]|div)$/.test(k) ? undefined : t.nm} set:html={t.h} />;
+  })}
+</div>

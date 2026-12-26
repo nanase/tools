@@ -83,7 +83,7 @@ const LIST = [
     t: 'PID制御',
     d: 'フィードバック制御の一種であるPID制御の応答を計算します',
     ic: 'pid',
-    r: ['pendulum', 'kalman', 'pole-zero', 'laplace'],
+    r: ['pendulum', 'kalman', 'abs', 'laplace'],
     k: 'フィードバック 比例 積分 微分 control ボート 川 自動調整 itae',
   },
   {
@@ -112,6 +112,15 @@ const LIST = [
     ic: 'is',
     r: ['kalman', 'pid', 'lens', 'rolling-shutter'],
     k: 'image stabilization stabilizer 手ブレ補正 手振れ補正 手ぶれ 手ブレ 手振れ ぶれ ブレ is ois ibis vr vc oss 光学式 レンズシフト センサーシフト ボディ内手ぶれ補正 ジャイロセンサー gyro 角速度 ボイスコイルモーター vcm ホール素子 シャッター速度 焦点距離 露光 望遠 夜景 流し撮り カメラ camera 写真 photo',
+  },
+  {
+    id: 'abs',
+    c: '制御',
+    t: 'ABS',
+    d: '急ブレーキを掛けた車が止まる距離を ABS のありなしで比べます',
+    ic: 'ab',
+    r: ['pid', 'engine', 'signal-intersection', 'kalman'],
+    k: 'abs anti-lock braking system antilock brake アンチロックブレーキ アンチロックブレーキシステム アンチロック・ブレーキ・システム ブレーキ brake braking 急ブレーキ 制動 制動距離 停止距離 braking distance stopping distance 車輪 タイヤ tire tyre ロック wheel lock 滑り スリップ スリップ率 slip ratio 摩擦 摩擦係数 friction 路面 舗装 濡れた路面 雨 砂利 gravel 雪道 圧雪 snow 氷 凍結 ice burckhardt ハンドル 操舵 steering 回避 キャリパー caliper ディスクブレーキ disc brake ブレーキパッド マスターシリンダー master cylinder 油圧 hydraulic 保持弁 減圧弁 ソレノイドバルブ solenoid valve 車輪速センサー wheel speed sensor 自動車 車 car vehicle',
   },
   {
     id: 'biquad',
@@ -344,8 +353,17 @@ const LIST = [
     t: 'レコード',
     d: '溝まで拡大して針が音を読むしくみを確かめます',
     ic: 'lp',
-    r: ['pcm', 'waveform', 'fm-radio', 'electric-guitar'],
+    r: ['pcm', 'waveform', 'fm-radio', 'cassette-tape'],
     k: 'record vinyl lp レコード アナログ盤 レコード盤 レコードプレーヤー ターンテーブル turntable 蓄音機 phonograph gramophone 針 レコード針 スタイラス stylus カートリッジ cartridge mm型 mc型 トーンアーム tonearm 溝 音溝 groove マイクログルーヴ 45/45 ステレオ 逆相 カッティング cutting riaa イコライザ equalizer フォノ phono 丸針 楕円針 ラインコンタクト 内周歪み トレース歪み tracing distortion スクラッチノイズ 傷 ほこり 反り 偏心 ワウ wow 33回転 45回転 78回転 オーディオ audio',
+  },
+  {
+    id: 'cassette-tape',
+    c: '音響機器',
+    t: 'カセットテープ',
+    d: 'テープの傷みや調整のずれによる音の変化を聴き比べます',
+    ic: 'cas',
+    r: ['record', 'floppy', 'audio-corruption', 'noise'],
+    k: 'cassette tape カセットテープ カセット コンパクトカセット compact cassette テープ 磁気テープ magnetic tape 磁気記録 magnetic recording テープレコーダー tape recorder カセットデッキ cassette deck ラジカセ ウォークマン walkman ミックステープ アナログ analog 磁気ヘッド head ヘッド すき間 ギャップ head gap 録音レベル 飽和 saturation テープコンプレッション 歪み distortion 高調波 harmonic バイアス bias 交流バイアス ac bias ヒスノイズ tape hiss s/n ヘッドの汚れ クリーニング こもり スペーシングロス spacing loss アジマス azimuth 傾き 回転むら ワウフラッター ワウ フラッター wow flutter キャプスタン capstan ピンチローラー pinch roller ドロップアウト dropout しわ 磁性体 酸化鉄 転写 プリントスルー print-through ダビング dubbing コピー 劣化 type i ノーマルポジション lo-fi ローファイ オーディオ audio シミュレータ simulator webgl',
   },
   {
     id: 'noise',
@@ -382,6 +400,15 @@ const LIST = [
     ic: 'rm',
     r: ['chord-progression', 'fm-synthesizer', 'noise', 'electric-guitar'],
     k: 'rhythm machine drum machine リズムボックス rhythm box ドラムマシン シーケンサ sequencer ステップシーケンサ step sequencer 打ち込み ビート beat パターン pattern 小節 フィル fill クラッシュ crash シンバル cymbal ライド ride ハイハット hi-hat スネア snare バスドラム キック kick bass drum タム tom フロアタム floor tom リムショット rim shot クラップ clap ハンドクラップ カウベル cowbell タンバリン tambourine 8 ビート 16 ビート 4 つ打ち シャッフル shuffle ボサノヴァ ボサノバ bossa nova ワルツ waltz ファンク funk レゲエ reggae サンバ samba ハーフタイム half time ブレイクビーツ breakbeat マーチ march ロック rock 6/8 バラード ballad ディスコ disco ドラムンベース drum and bass ヒップホップ hip hop トラップ trap スウィング swing ジャズ jazz トレインビート train beat カントリー country クラーベ clave ソン son アフロビート afrobeat ポルカ polka 5 拍子 5/4 変拍子 3 連符 triplet ベロシティ velocity 自分のリズム 保存 テンポ tempo bpm ドラム drums オーディオ audio',
+  },
+  {
+    id: 'voice',
+    c: '音響',
+    t: '声のしくみ',
+    d: '声が口の形で「あ」や「い」に変わる様子を計算して鳴らします',
+    ic: 'vo',
+    r: ['recorder', 'trumpet', 'waveform', 'spectrum'],
+    k: '声 voice speech 音声 音声合成 speech synthesis 読み上げ text to speech tts しゃべる 話す 喋る 発声 発音 音声学 phonetics 調音 articulation 口 mouth 舌 tongue 唇 lips のど 喉 声帯 vocal folds vocal cords 声門 glottis 声道 vocal tract 口蓋 軟口蓋 velum 鼻音 nasal 母音 vowel 子音 consonant 破裂音 stop plosive 摩擦音 fricative 破擦音 affricate はじき音 flap 五十音 ひらがな あいうえお フォルマント formant 共鳴 resonance ソースフィルタ source filter 音源フィルタ理論 lf モデル 声門流 断面積 area function 管 音響管 acoustic tube 国際音声記号 ipa 発音記号 アクセント accent 高低 イントネーション intonation 藤崎モデル fujisaki 基本周波数 f0 スペクトログラム spectrogram 声紋 ささやき声 whisper 男性 女性 子ども 早口言葉 横顔 断面 オーディオ audio 物理モデル',
   },
   {
     id: 'doppler',
@@ -506,7 +533,7 @@ const LIST = [
     t: 'トランペット',
     d: 'トランペットの唇・管・ピストンを物理モデルで計算して鳴らします',
     ic: 'tp',
-    r: ['organ', 'recorder', 'tuner', 'violin'],
+    r: ['organ', 'recorder', 'voice', 'violin'],
     k: 'trumpet brass lip acoustic physical model 物理モデル 金管 唇 lips マウスピース mouthpiece リードパイプ leadpipe ピストン piston valve 弁 抜差し slide ベル bell 入力インピーダンス input impedance 共鳴 resonance 倍音 自然倍音 harmonic series 導波管 waveguide 伝達行列 transfer matrix 非線形 nonlinear ブラスネス brassiness 衝撃波 shock wave タンギング tonguing スラー slur ビブラート vibrato 残響 reverb 演奏 ヘンデル handel 王宮の花火の音楽 ラ・レジュイサンス メサイア messiah バッハ bach メヌエット minuet グノー gounod アヴェ・マリア ave maria チャイコフスキー tchaikovsky ナポリの踊り 消灯ラッパ taps オーディオ audio 音響モデル',
   },
   {
@@ -515,7 +542,7 @@ const LIST = [
     t: 'リコーダー',
     d: 'リコーダーの管と歌口を物理モデルで計算して鳴らします',
     ic: 'rd',
-    r: ['trumpet', 'organ', 'tuner', 'temperament'],
+    r: ['trumpet', 'organ', 'tuner', 'voice'],
     k: 'recorder リコーダー ソプラノリコーダー soprano descant 縦笛 たて笛 ブロックフレーテ blockflote 笛 flute 木管 woodwind acoustic physical model 物理モデル 運指 運指表 指使い 指孔 トーンホール tone hole バロック式 baroque ジャーマン式 german サミング thumbing 歌口 エッジ エッジトーン edge tone ラビューム labium ウィンドウェイ windway 噴流 ジェット jet 息 圧力 breath 共鳴 resonance 倍音 オーバーブロー overblow 音楽の授業 小学校 演奏 midi グリーンスリーブス greensleeves 歓喜の歌 ode to joy きらきら星 twinkle オーディオ audio 音響モデル',
   },
   {
@@ -804,7 +831,7 @@ const LIST = [
     t: 'エンジン',
     d: 'CT125 をもとにした単気筒エンジンの排気音とトルク・出力を再現します',
     ic: 'en',
-    r: ['vvvf', 'transmission', 'doppler', 'spectrum'],
+    r: ['vvvf', 'transmission', 'doppler', 'abs'],
     k: 'engine エンジン honda ホンダ 空冷 単気筒 single cylinder 4 stroke 4 ストローク ハンターカブ hunter cub ct125 スーパーカブ super cub ja65 ja55 排気音 exhaust マフラー muffler silencer 触媒 吸気 intake トルク torque 出力 power 回転数 rpm 空ぶかし アイドリング idle 燃焼 combustion wiebe 筒内圧 p-v 体積効率 導波管 waveguide 物理モデル physical model オーディオ audio 音響モデル',
   },
   {
@@ -1223,7 +1250,7 @@ const LIST = [
     t: 'フロッピーディスク',
     d: 'ドライブ全体から 1 ビットの磁化まで続けて拡大します',
     ic: 'fd',
-    r: ['b-tree', 'image-corruption', 'pendulum-clock', 'transmission'],
+    r: ['b-tree', 'image-corruption', 'pendulum-clock', 'cassette-tape'],
     k: 'フロッピーディスク フロッピー floppy disk diskette フロッピーディスクドライブ floppy disk drive fdd fd 3.5 インチ 3.5 inch 2hd 1.44 mb 磁気ディスク magnetic disk 磁気記録 magnetic recording 記録媒体 ストレージ storage 記憶装置 外部記憶 磁化 magnetization 磁化反転 flux reversal 磁気ヘッド head トラック track シリンダ cylinder セクタ sector シーク seek 回転待ち latency ステッピングモータ stepper motor 送りねじ lead screw スピンドル spindle シャッター shutter ハブ hub ライナー liner mfm 符号化 エンコード crc 巡回冗長検査 fat fat12 ファイルシステム file system クラスタ cluster 断片化 fragmentation デフラグ defrag フォーマット format 書式化 ms-dos パソコン pc レトロ シミュレータ simulator 立体 3d webgl',
   },
   {
@@ -1250,7 +1277,7 @@ const LIST = [
     t: 'ボックス＝ミュラー法',
     d: '円の形を変えて乱数の分布がどう変わるかを確かめます',
     ic: 'bx',
-    r: ['noise', 'kalman', 'bifurcation', 'monty-hall'],
+    r: ['noise', 'kalman', 'scientific-calculator', 'monty-hall'],
     k: 'box-muller transform ボックスミュラー法 ボックス・ミュラー法 ボックス ミュラー 乱数 random number 一様乱数 uniform random 正規乱数 確率 probability 確率分布 distribution 確率変数 random variable 確率密度 density 正規分布 normal distribution ガウス分布 gaussian 一様分布 ラプラス分布 laplace 半円分布 semicircle 逆正弦分布 arcsine 三角分布 triangular コーシー分布 cauchy t分布 student 一般化正規分布 generalized normal ベータ分布 beta ガンマ分布 gamma レイリー分布 rayleigh 独立 independent 超楕円 superellipse 円 ひし形 正方形 極座標 polar ヒストグラム histogram モンテカルロ monte carlo シミュレーション simulation webgl',
   },
   {
@@ -1261,6 +1288,15 @@ const LIST = [
     ic: 'mh',
     r: ['box-muller', 'maxwell-demon', 'clustering', 'big-o'],
     k: "monty hall problem モンティホール問題 モンティ・ホール モンティ ホール monty hall dilemma three doors 3 枚の扉 3つのドア ドア 扉 ヤギ goat 車 car 司会者 host クイズ番組 ゲームショー game show let's make a deal レッツ・メイク・ア・ディール 確率 probability 条件付き確率 conditional probability ベイズの定理 bayes theorem 直感 パラドックス paradox サヴァント vos savant marilyn 乱数 random モンテカルロ monte carlo シミュレーション simulation 勝率 期待値 選び直し switch stay",
+  },
+  {
+    id: 'scientific-calculator',
+    c: '数学',
+    t: '関数電卓',
+    d: '分数や根号の入った式を組み立てて計算します',
+    ic: 'sci',
+    r: ['big-o', 'expression-parsing', 'box-muller', 'bifurcation'],
+    k: '関数電卓 scientific calculator 電卓 calculator 計算機 計算 calc 数式 式 expression 教科書 natural display 分数 fraction 根号 ルート 平方根 square root 立方根 cube root 累乗 べき乗 指数 power exponent 対数 log ln logarithm 三角関数 trigonometric sin cos tan サイン コサイン タンジェント 逆三角関数 arcsin 双曲線関数 hyperbolic sinh 度 degree ラジアン radian 円周率 π pi ネイピア数 e 階乗 factorial 順列 組合せ permutation combination ncr npr 余り 剰余 mod 最大公約数 最小公倍数 gcd lcm グラフ graph 方程式 解 逆算 微分 傾き 積分 面積 単位円 unit circle 単位換算 unit conversion 進数 2進数 16進数 binary hexadecimal 割合 パーセント percent 割引 消費税 変数 variable 統計 statistics 平均 標準偏差 物理定数 physical constants 素因数分解 多倍長 有効桁数 ローン 複利 ドラッグ',
   },
   {
     id: 'tuner',
@@ -1349,7 +1385,7 @@ const LIST = [
     t: '計算量のオーダー',
     d: '式を組み立てて実行時間の増え方を比べます',
     ic: 'bo',
-    r: ['sort', 'dictionary', 'binary-heap', 'regex'],
+    r: ['sort', 'scientific-calculator', 'binary-heap', 'regex'],
     k: 'big o notation オーダー記法 ランダウの記号 landau 計算量 時間計算量 time complexity 実行時間 running time 漸近記法 asymptotic 増加 growth 定数時間 constant 対数 log logarithmic 線形 linear 準線形 linearithmic n log n 二乗 quadratic 三乗 cubic 多項式 polynomial 指数 exponential 階乗 factorial 平方根 square root 反復対数 log star iterated logarithm 逆アッカーマン関数 inverse ackermann カラツバ karatsuba シュトラッセン strassen 行列積 matrix multiplication 素因数分解 factoring 素数判定 aks 巡回セールスマン問題 tsp np 困難 3-sat 量子計算 グローバー grover アルゴリズム algorithm グラフ 式 ドラッグ',
   },
   {

@@ -1,0 +1,29 @@
+---
+import Panel from '@components/Panel.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../styles/pcm.css';
+import '../tools/flac/style.css';
+import Real from '../tools/flac/Real.astro';
+---
+<ToolLayout id="fl-a" note="音声はこの端末の中だけで処理し、送信しません。">
+  <Fragment slot="desc">FLAC は前の値から次の値を予測し、外れた分（残差）だけを短い符号で書きます。読む側も同じ予測をして残差を足すので、値は 1 つも変わりません。</Fragment>
+  <div data-tool="flac"><div class="fl-pg" id="fl">
+    <Panel hid="hd-fig" title="点を上下に動かす" fixed>
+      <div slot="aux" class="fl-aux"><Seg id="fa-src" label="図に出す値" choices={[['demo', '小さい例'], ['real', '本物の音']]} value="demo" nosave /></div>
+      <div class="scope fl-scr"><canvas id="fa-cv" tabindex="0" role="application" aria-label="10 個の値。左右の矢印キーで選び、上下の矢印キーで値を変える"></canvas></div>
+      <div class="fl-bar2">
+        <div class="tp-side"><button type="button" class="tp-sq fl-44" id="fa-prev" title="前の値" aria-label="前の値"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button><button type="button" class="tp-sq fl-44" id="fa-next" title="次の値" aria-label="次の値"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></div>
+        <span class="fl-mn"><span>予測に使う値</span><PickMenu id="fa-order" label="予測に使う値の数" text="前の 2 個" items={[{ v: '1', name: '前の 1 個', note: '前と同じ値' }, { v: '2', name: '前の 2 個', note: '2 個を結ぶ直線の先' }, { v: '3', name: '前の 3 個', note: '3 個を通る曲線の先' }]} value="2" class="fl-up" /></span>
+        <span class="fl-mn" id="fa-kr"><span>符号の組</span><PickMenu id="fa-k" label="符号の組の大きさ" text="2 個ずつ" items={[{ v: '0', name: '1 個ずつ', note: '' }, { v: '1', name: '2 個ずつ', note: '' }, { v: '2', name: '4 個ずつ', note: '' }, { v: '3', name: '8 個ずつ', note: '' }]} value="1" class="fl-up" /></span>
+        <button type="button" class="chip fl-44" id="fa-reset">例を元に戻す</button>
+      </div>
+    </Panel>
+    <Panel hid="hd-back" title="読む側が元に戻せる理由" fixed>
+      <div class="scope fl-scr"><canvas id="fa-rd" role="img" aria-label="書く側と読む側が同じ予測をして、渡したビットから値を戻す図"></canvas></div>
+    </Panel>
+    <Real title="本物の音で確かめる" label="音の波形と、ブロックごとのビット数" />
+  </div></div>
+  <Fragment slot="script"><script>import '../tools/flac/a';</script></Fragment>
+</ToolLayout>

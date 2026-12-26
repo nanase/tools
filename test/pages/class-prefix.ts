@@ -5,6 +5,7 @@
    - 初めて CSS を持つページは、ここに接頭辞を足す */
 
 export const PREFIX: Readonly<Record<string, string>> = {
+  abs: 'ab',
   'ac-adapter': 'ac',
   adpcm: 'adp',
   'am-radio': 'am',
@@ -20,6 +21,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   biquad: 'bq',
   'block-program': 'bp',
   'box-muller': 'bm',
+  'cassette-tape': 'cas',
   'catalytic-warmer': 'cw',
   calculator: 'cal',
   cd: 'cd',
@@ -119,6 +121,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'route-finding': 'rtf',
   'sampling-theorem': 'smp',
   scales: 'wsc',
+  'scientific-calculator': 'sci',
   shading: 'sh',
   shadow: 'shd',
   'shepard-tone': 'sht',
@@ -148,6 +151,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   tuner: 'tn',
   violin: 'vn',
   'video-compression': 'vc',
+  voice: 'vo',
   vvvf: 'vv',
   waveform: 'wf',
   wavelet: 'wl',

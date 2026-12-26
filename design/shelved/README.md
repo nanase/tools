@@ -15,6 +15,7 @@
 | [gravitational-lens/](gravitational-lens/) | 重力レンズ | 2026-11-22 | デザイン 1 回目・計算 |
 | [galaxy-collision/](galaxy-collision/) | 銀河の衝突 | 2026-11-22 | デザイン 1 回目・計算 |
 | [roche-tidal/](roche-tidal/) | ロッシュ限界（潮汐） | 2026-11-22 | デザイン 2 回分・計算 |
+| [flac/](flac/) | FLAC | 2026-12-26 | デザイン 2 回分・カード・計算・検査 |
 
 ## 廃案を解消したページ
 

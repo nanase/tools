@@ -47,7 +47,17 @@
 - 右折専用レーンのある道だけに描く。レーンのない道では、実際の交差点でも標示のないことが多い
 - 破線の先の横線は、計算で右折車が止まる位置（`Road.waitAt`）に合わせる。車線の数を変えても、標示と車の位置はずれない
 - 寸法の正式な基準は見つからなかったので、このツールで決めた
-- スクランブルでは、斜めの横断歩道に重なる部分を描かない
+- スクランブルでは描かない。スクランブルでは描かれないことが多いというユーザーの指摘による。確かめた実例（下の「スクランブルの斜めの横断歩道」）にもなかった
+  - 右折車が待つ位置の計算は、描かないときも変えない
+
+### スクランブルの斜めの横断歩道
+
+斜めの 2 本が重なる中央には、縞を描かない（`ground.ts` の `diagonalBlank`）。
+
+- 警察庁の[交通規制基準](https://www.pref.shizuoka.jp/police/_res/projects/project_police/_page_/002/005/384/kijyun08.pdf)の「斜め横断可」の図例も、中央を空けている。空ける広さの数値は書かれていない
+- 縞は、もう 1 本の横断歩道に掛かる手前で終える。[札幌市の大通東の交差点の写真](https://commons.wikimedia.org/wiki/File:Odori-higashi_intersection,_Chuo_ward,_Sapporo_-_Jul_15,_2018.jpg)にならった。[八戸市の中心街](https://commons.wikimedia.org/wiki/File:Hachinohe-centerterminal1-002.jpg)と[新潟市の万代シテイ](https://commons.wikimedia.org/wiki/File:BandaiCityPanorama_201909_2.jpg)の実例は、もっと広く空けている
+- 空ける広さは 2 本の交わる角度から求めるので、車線の数を変えても合う
+- 掛かる縞は 1 本ごと省く。途中で切ると、細い切れ端が残る
 
 ## 計算
 

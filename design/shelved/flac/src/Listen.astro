@@ -1,0 +1,19 @@
+---
+/** 試聴: 再生・位置・聴く音 */
+interface Props { keys: readonly (readonly [string, string, string])[]; sel: number }
+const { keys, sel } = Astro.props;
+const playIcon =
+  '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg>';
+---
+<div class="fl-ls">
+  <div class="tp pcm-tp">
+    <button type="button" class="tp-pp" id="ls-pp" title="再生" aria-label="再生" set:html={playIcon} />
+    <div class="tp-tl">
+      <div class="pcm-wv" id="ls-wv" role="slider" tabindex="0" aria-label="再生の位置" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><canvas id="ls-wc"></canvas><span class="pcm-ph" id="ls-ph"></span></div>
+      <div class="tp-tm"><span id="ls-tm">0.00 / 0.00 s</span></div>
+    </div>
+  </div>
+  <div class="pcm-keys" id="ls-keys" role="group" aria-label="試聴する音" style={`--n:${keys.length}`}>
+    {keys.map(([l, c, d], i) => <button type="button" class:list={['pcm-key', c]} data-i={i} aria-pressed={i === sel ? 'true' : 'false'}><b>{l}</b><small id={`k-${i}`}>{d}</small></button>)}
+  </div>
+</div>

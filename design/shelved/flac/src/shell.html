@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>@TITLE@</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16191b);--ink:light-dark(#15191c,#e6e8e4);--line:light-dark(#cfd4ce,#363e44)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.6 system-ui,sans-serif}
+nav{height:44px;display:flex;align-items:center;gap:4px;padding:0 8px;border-bottom:1px solid var(--line);overflow-x:auto}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:6px;height:32px;padding:0 10px;cursor:pointer;white-space:nowrap;flex:none}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#note{margin-left:auto}
+iframe{border:0;width:100%;height:calc(100dvh - 44px);display:block}
+#pop{position:fixed;top:52px;right:10px;width:min(420px,calc(100vw - 20px));max-height:calc(100dvh - 64px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+#pop p,#pop ul{margin:0 0 8px}#pop ul{padding-left:1.3em}
+</style></head><body>
+<nav id="nav"><button type="button" id="note" aria-pressed="false">説明</button></nav>
+<iframe id="view" title="案"></iframe>
+<section id="pop" hidden></section>
+<script type="application/json" id="data">@DATA@</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent), nav = document.getElementById('nav'), note = document.getElementById('note'), pop = document.getElementById('pop'), view = document.getElementById('view');
+/* 案の画面から読む。Worker の中身は 1 回だけ持つ */
+window.flacWorkers = D.workers;
+const BOOT = "window.flacWorker=n=>new Worker(URL.createObjectURL(new Blob([parent.flacWorkers[n]],{type:'text/javascript'})))";
+const tag = (n, s, a = '') => '<' + n + a + '>' + s.replaceAll('</' + n, '<\\/' + n) + '</' + n + '>';
+function show(k) {
+  const p = D.pages.find((q) => q.k === k) ?? D.pages[0];
+  for (const b of nav.querySelectorAll('[data-k]')) b.setAttribute('aria-pressed', String(b.dataset.k === p.k));
+  pop.replaceChildren(Object.assign(document.createElement('p'), { textContent: p.about }));
+  if (p.look.length) {
+    const ul = document.createElement('ul');
+    for (const t of p.look) ul.append(Object.assign(document.createElement('li'), { textContent: t }));
+    pop.append(ul);
+  }
+  if (D.note) pop.append(Object.assign(document.createElement('p'), { textContent: D.note }));
+  view.srcdoc = p.html.replace('<!--flac:head-->', () => tag('style', D.css) + tag('style', p.css) + tag('script', BOOT)).replace('<!--flac:body-->', () => tag('script', p.js, ' type="module"'));
+  history.replaceState(null, '', '#' + p.k);
+}
+for (const p of D.pages) {
+  const b = Object.assign(document.createElement('button'), { type: 'button', textContent: p.label });
+  b.dataset.k = p.k;
+  b.onclick = () => show(p.k);
+  nav.insertBefore(b, note);
+}
+note.onclick = () => {
+  pop.hidden = !pop.hidden;
+  note.setAttribute('aria-pressed', String(!pop.hidden));
+};
+show(location.hash.slice(1));
+</script></body></html>

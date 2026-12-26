@@ -69,3 +69,6 @@ button.cr:focus-visible{outline-offset:-2px}
 /* 組み合わせの回路（計算結果の下）。枠の大きさは本数・つなぎ方によらず同じ */
 .cmb-w{padding:10px 0 2px;border-top:1px solid var(--line)}
 .cmb-w .sch{max-width:none}
+
+/* 探索が長引く間に出している前の結果。新しい結果に替わるときは、すぐ元の濃さに戻す */
+:is(.a-out,.a-sch)[data-old] :is(#o-v,#o-e,#o-k,#o-x,.sch,.clist),#subst[data-old]{opacity:.5;transition:opacity .2s}

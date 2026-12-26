@@ -1,0 +1,5 @@
+---
+/** 地図で鳴らす子音のボタン（あ行からぱ行まで）。押したときの動きは client.ts の setRow */
+import { ROWS } from './rows';
+---
+<div class="vo-rows" role="group" aria-label="地図で鳴らす子音">{ROWS.map(([r, s]) => <button type="button" class="chip" data-row={r} aria-pressed={r === 'a' ? 'true' : 'false'}>{s[0]}</button>)}</div>
