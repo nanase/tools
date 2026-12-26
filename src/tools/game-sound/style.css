@@ -1,0 +1,112 @@
+.gsn-page { --gsn-0: #dfba55; --gsn-1: #68b4c6; --gsn-2: #8fb886; --gsn-3: #c3a0b4; --gsn-bg: #0d1114; --gsn-ln: #263036; }
+.gsn-song { padding: 12px 14px; z-index: 6; }
+.gsn-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.gsn-bar .tp-ib { width: 44px; height: 44px; }
+.gsn-bar .pk-b, .gsn-pk .pk-b { min-height: 44px; }
+.gsn-bar .pk { z-index: 5; }
+.gsn-pk { z-index: 4; }
+.gsn-pk .pk-l { left: auto; right: 0; }
+.gsn-page .pk[hidden] { display: none; }
+.gsn-page .pk-l { scroll-margin: 12px; max-height: min(62vh, 520px); overflow: auto; overscroll-behavior: contain; }
+.gsn-page .pk-l button { min-height: 48px; }
+#gsn-tune .pk-b { width: 310px; justify-content: space-between; font-size: 14.5px; }
+#gsn-speed .pk-l { width: 230px; }
+.gsn-vol { display: grid; align-items: center; padding: 6px 14px; }
+.gsn-vol .prow { --sw: 0px; border: 0; padding: 0; }
+/* 波形と楽譜。どちらのテーマでも暗い地に描く */
+.gsn-fig { border-radius: var(--r); overflow: hidden; background: var(--gsn-bg); box-shadow: inset 0 0 0 1px var(--vf-line); }
+.gsn-fig canvas { display: block; width: 100%; }
+.gsn-ls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gsn-l { position: relative; }
+.gsn-l:nth-child(even) { border-left: 1px solid var(--gsn-ln); }
+.gsn-l:nth-child(n + 3) { border-top: 1px solid var(--gsn-ln); }
+.gsn-l[data-c="0"] { --c: var(--gsn-0); }
+.gsn-l[data-c="1"] { --c: var(--gsn-1); }
+.gsn-l[data-c="2"] { --c: var(--gsn-2); }
+.gsn-l[data-c="3"] { --c: var(--gsn-3); }
+.gsn-w { height: 138px; }
+.gsn-b { position: relative; display: grid; width: 100%; margin: 0; padding: 0; border: 0; background: none; color: #e6e8e4; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gsn-b:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+.gsn-l[data-on] .gsn-b::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--c); pointer-events: none; }
+.gsn-n { position: absolute; z-index: 1; top: 7px; left: 10px; display: flex; gap: 9px; align-items: baseline; font: 600 12.5px/1.2 var(--sans); pointer-events: none; }
+.gsn-n i { font: 500 12px/1 var(--mono); color: #aab3b8; }
+.gsn-n b { padding: 2px 6px; margin: -2px 0 -2px -4px; border-radius: 4px; background: #232d33; }
+.gsn-l[data-on] .gsn-n b { background: var(--c); color: var(--gsn-bg); }
+.gsn-l:not([data-on]) .gsn-b:hover .gsn-n b { background: #3a4851; }
+.gsn-roll { height: 262px; border-top: 1px solid var(--gsn-ln); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.gsn-roll.drag { cursor: grabbing; }
+/* 曲の中の位置。1 行に収める */
+.gsn-tl { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; margin-top: 6px; padding-inline: 8px 2px; }
+.gsn-tl .tp-tm { gap: 14px; margin: 0; }
+#gsn #tp-time { min-width: 13ch; text-align: right; }
+/* 調整 */
+.gsn-adj { padding-bottom: 8px; }
+.gsn-adj > .ph { min-height: 56px; }
+.gsn-adj > .ph h2 { font-size: 15px; }
+.gsn-adj > .ph h2::before { background: var(--c); height: 18px; width: 5px; }
+.gsn-adj .prow { --sw: 0px; --fw: 158px; --uw: 40px; column-gap: 6px; padding-inline: 2px; }
+.gsn-adj .pn { white-space: nowrap; }
+.gsn-r[hidden], .gsn-g[hidden] { display: none; }
+.gsn-r:last-child .prow { border-bottom: 0; }
+.gsn-cv { display: block; width: 100%; height: 190px; margin: 10px 0; border-radius: var(--r); }
+.gsn-tab { display: flex; width: 100%; margin-top: 10px; }
+.gsn-tab button { flex: 1; height: 40px; font: 600 13.5px/1 var(--sans); }
+.gsn-tab button[hidden] { display: none; }
+.gsn-adj .c-val .seg button { height: 30px; font-family: var(--sans); }
+@media (min-width: 900px) {
+  .gsn-page { grid-template-columns: minmax(0, 1fr) 396px; align-items: start; }
+  .gsn-vol { align-self: stretch; }
+  .gsn-work { display: contents; }
+  .gsn-page > :nth-child(n + 4) { grid-column: 1 / -1; }
+}
+@media (max-width: 899px) {
+  .gsn-page { gap: 12px; }
+  /* 波形を留めるのは、調整のパネルの終わりまで */
+  .gsn-work { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .gsn-figp > .ph { display: none; }
+  .gsn-song { padding: 10px; }
+  .gsn-figp { display: flex; flex-direction: column; padding: 0; }
+  .gsn-fig { border-radius: 7px; }
+  .gsn-bar { gap: 8px; }
+  #gsn-tune { flex: 1 1 0; min-width: 0; }
+  #gsn-tune .pk-b { width: 100%; padding-inline: 12px; }
+  #gsn-tune .pk-l { left: -104px; }
+  #gsn-speed .pk-l { left: auto; right: 0; }
+  #gsn-speed .pk-b { padding-inline: 11px; gap: 8px; }
+  .gsn-vol { order: 0; }
+  .gsn-page .prow { --fw: 150px; min-height: 52px; }
+  .gsn-page :is(.sc, .sc-in) { height: 44px; }
+  .gsn-page .sc { grid-template-columns: 40px minmax(0, 1fr) 40px; }
+  .gsn-adj .c-val .seg { height: 44px; }
+  .gsn-adj .c-val .seg button { height: 100%; font-size: 13px; }
+  .gsn-tab button { height: 44px; }
+  .gsn-w { height: 88px; }
+  .gsn-cv { height: 116px; margin: 8px 0; }
+}
+/* 狭い画面では、位置・楽譜・波形の順に並べる。高さがあれば波形だけを画面の上に留めて、調整しながら見られるようにする */
+@media (max-width: 899px) {
+  .gsn-tl { order: -1; height: 44px; margin: 0; padding-inline: 14px 10px; }
+  .gsn-fig { display: flex; flex-direction: column; }
+  .gsn-ls { order: 1; border-top: 1px solid var(--gsn-ln); }
+  .gsn-roll { height: 176px; border-top: 0; }
+}
+@media (max-width: 899px) and (min-height: 600px) {
+  .gsn-figp { position: sticky; top: calc(52px - 44px - 176px); z-index: 5; box-shadow: 0 6px 14px var(--pop-sh); }
+}
+/* しくみの図 */
+.gsn-how .gsn-h0 { --h: var(--ch1); }
+.gsn-how .gsn-h1 { --h: var(--ch2); }
+.gsn-how .gsn-h2 { --h: #5f9459; }
+.gsn-how .gsn-h3 { --h: #a2708b; }
+.gsn-how .gsn-h-w { fill: none; stroke: var(--h); stroke-width: 1.8; stroke-linejoin: round; }
+.gsn-how .gsn-k-line { stroke-dasharray: 1 1; }
+.gsn-how .gsn-h-b { fill: var(--h); }
+.gsn-how .gsn-h-soft { opacity: .35; }
+.gsn-how .gsn-h-ax { fill: none; stroke: var(--grid-2); stroke-width: 1; }
+.gsn-how .gsn-h-tx { fill: var(--ink-2); font: 600 9.5px var(--sans); }
+.gsn-k-line { --how-k: gsn-k-line; }
+@keyframes gsn-k-line { from { stroke-dashoffset: 1; } }
+.gsn-k-on { --how-k: gsn-k-on; }
+@keyframes gsn-k-on { from { opacity: 0; } }
+.gsn-k-wide { --how-k: gsn-k-wide; transform-box: fill-box; transform-origin: 0 0; }
+@keyframes gsn-k-wide { from { transform: scaleX(0); } }

@@ -1,0 +1,135 @@
+---
+// 曲の出典。旋律は下の楽譜と照らし合わせて songs.ts に書き、伴奏はこのページで作った
+import Fact from '@components/Fact.astro';
+import License from '@components/License.astro';
+import Source from '@components/Source.astro';
+import Sources from '@components/Sources.astro';
+import { type LicenseId, mutopia, repoTree } from '@lib/page/credits';
+
+interface Item {
+  title: string;
+  sub: string;
+  /** Mutopia Project の楽譜 */
+  m?: { id: number; no: string; by?: string; src: string };
+  /** そのほかの楽譜 */
+  a?: readonly (readonly [string, string])[];
+  /** 楽譜のライセンス。書いていないものは空 */
+  lic?: LicenseId;
+  /** 表示 - 継承の楽譜では、同じライセンスで公開するデータの名前 */
+  k?: string;
+  more?: string;
+}
+const abc = (p: string): string => `https://abcnotation.com/tunePage?a=${p}`,
+  JC = 'trillian.mit.edu/~jc/music';
+const ITEMS: readonly Item[] = [
+  {
+    title: '天国と地獄',
+    sub: 'オッフェンバック「地獄のオルフェ」のギャロップ',
+    a: [
+      ['J. Chambers の ABC 譜', abc(`${JC}/abc/classical/Offenbach_Jacques/Galop/0000`)],
+      ['T. Traub の ABC 譜', abc('terrytraub.org/abc/CanCan/0000')],
+    ],
+  },
+  {
+    title: 'トルコ行進曲',
+    sub: 'モーツァルト「ピアノ・ソナタ 第 11 番」K. 331 の第 3 楽章',
+    m: { id: 108, no: '2015/08/13-108', by: 'Rune Zedeler・Chris Sawer', src: 'IMSLP の楽譜' },
+    lic: 'pd',
+  },
+  {
+    title: 'エリーゼのために',
+    sub: 'ベートーヴェン、WoO 59',
+    m: { id: 931, no: '2015/08/18-931', by: 'Stelios Samelis', src: 'Breitkopf & Härtel, 1888' },
+    lic: 'pd',
+  },
+  {
+    title: '山の魔王の宮殿にて',
+    sub: 'グリーグ「ペール・ギュント」第 1 組曲 作品 46',
+    m: { id: 1888, no: '2013/12/07-1888', by: 'Coyau', src: 'The University Society, 1918' },
+    lic: 'pd',
+  },
+  {
+    title: '歓喜の歌',
+    sub: 'ベートーヴェン「交響曲 第 9 番」作品 125 の第 4 楽章',
+    m: { id: 528, no: '2009/08/05-528', by: 'Peter Chubb', src: '複数の楽譜' },
+    lic: 'pd',
+    more: '後半はもとの旋律をパルス波 2 に置いた自作の変奏です。',
+  },
+  {
+    title: 'カルメン前奏曲',
+    sub: 'ビゼー「カルメン」',
+    m: { id: 635, no: '2005/11/22-635', by: 'Alex O’S', src: 'Schirmer, 1895' },
+    lic: 'by-sa-2.5',
+    k: 'carmen',
+  },
+  {
+    title: 'アイネ・クライネ・ナハトムジーク',
+    sub: 'モーツァルト、K. 525 の第 1 楽章',
+    m: { id: 900, no: '2007/01/01-900', src: 'IMSLP の楽譜' },
+    lic: 'pd',
+  },
+  {
+    title: '美しく青きドナウ',
+    sub: 'ヨハン・シュトラウス 2 世、作品 314',
+    m: { id: 519, no: '2014/03/24-519', by: 'Nikos Kouremenos', src: 'Christian Mondrup の楽譜' },
+    a: [
+      ['J. Chambers の ABC 譜', `http://${JC}/abc/Germany/waltz/Blue_Danube_C.abc`],
+      ['Kerr’s Merry Melodies 第 4 巻の 387 番', abc(`${JC}/book/Kerr/MM4-V1/0781`)],
+    ],
+    lic: 'by-sa-4.0',
+    k: 'danube',
+  },
+  {
+    title: '結婚行進曲',
+    sub: 'メンデルスゾーン「真夏の夜の夢」作品 61',
+    m: { id: 2198, no: '2017/10/24-2198', by: 'Alexander Brock', src: 'Durand & Cie., 1909 年ごろ' },
+    lic: 'by-sa-4.0',
+    k: 'wedding',
+  },
+  {
+    title: 'トッカータとフーガ ニ短調',
+    sub: 'バッハ、BWV 565',
+    m: { id: 1780, no: '2011/09/11-1780', src: 'Bach-Gesellschaft, 1867' },
+    lic: 'pd',
+  },
+  {
+    title: 'メヌエット ト長調',
+    sub: 'ペツォールト、BWV Anh. 114',
+    m: { id: 75, no: '2017/01/19-75', by: 'Allen Garvin', src: 'Bach-Gesellschaft' },
+    lic: 'pd',
+  },
+  {
+    title: 'カノン',
+    sub: 'パッヘルベル「カノンとジーグ」',
+    a: [['C. Hume の ABC 譜', abc('colinhume.com/ABC.txt/1054')]],
+  },
+  {
+    title: 'きよしこの夜',
+    sub: 'グルーバー',
+    a: [['ウィキペディア英語版「Silent Night」の譜例', 'https://en.wikipedia.org/wiki/Silent_Night']],
+    lic: 'by-sa-4.0',
+    k: 'silent',
+    more: '2 番の下の声部も同じ譜例から取りました。',
+  },
+  {
+    title: 'さくらさくら',
+    sub: '日本の古謡',
+    a: [['J. Chambers の ABC 譜', abc(`${JC}/abc/Japan/Sakura_Am.utf8/0000`)]],
+    more: '後半は自作の変奏です。',
+  },
+];
+---
+<p>クラシックなどの 14 曲の旋律は、どれも著作権の保護期間が終わっています。下の楽譜と照らし合わせて打ち込み、伴奏はこのページのために作りました。「夜の高架」「歯車の広間」「帰り道」「砂の市場」の 4 曲は自作です。ゲームの曲は使っていません。</p>
+<Sources>
+  {ITEMS.map((x) => <Source title={x.title} sub={x.sub}>
+    <ul class="tl">
+      {x.m && <Fact k="楽譜"><a href={mutopia(x.m.id)}>Mutopia Project</a>（Mutopia-{x.m.no}）</Fact>}
+      {x.m?.by && <Fact k="楽譜の入力">{x.m.by}</Fact>}
+      {x.m && <Fact k="底本">{x.m.src}</Fact>}
+      {x.a?.map(([name, url]) => <Fact k={x.m ? '後半の楽譜' : '楽譜'}><a href={url}>{name}</a></Fact>)}
+      {x.lic && <Fact k="楽譜のライセンス"><License lic={x.lic} /></Fact>}
+    </ul>
+    {x.k && <p>この曲の音符のデータ（<a href={repoTree('src/tools/game-sound')}>songs.ts</a> の {x.k}）も同じライセンスで公開します。</p>}
+    {x.more && <p>{x.more}</p>}
+  </Source>)}
+</Sources>

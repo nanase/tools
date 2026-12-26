@@ -78,6 +78,20 @@
 | [古いフランスの歌](src/tools/xylophone/SOURCES.md#古いフランスの歌) | 木琴と鉄琴 | パブリックドメイン |
 | [メヌエット ト長調](src/tools/xylophone/SOURCES.md#メヌエット-ト長調) | 木琴と鉄琴 | パブリックドメイン |
 | [木の兵隊の行進](src/tools/xylophone/SOURCES.md#木の兵隊の行進) | 木琴と鉄琴 | パブリックドメイン |
+| [天国と地獄](src/tools/game-sound/SOURCES.md#天国と地獄) | レトロゲーム音源 | パブリックドメイン |
+| [トルコ行進曲](src/tools/game-sound/SOURCES.md#トルコ行進曲) | レトロゲーム音源 | パブリックドメイン |
+| [エリーゼのために](src/tools/game-sound/SOURCES.md#エリーゼのために) | レトロゲーム音源 | パブリックドメイン |
+| [山の魔王の宮殿にて](src/tools/game-sound/SOURCES.md#山の魔王の宮殿にて) | レトロゲーム音源 | パブリックドメイン |
+| [歓喜の歌](src/tools/game-sound/SOURCES.md#歓喜の歌) | レトロゲーム音源 | パブリックドメイン |
+| [カルメン前奏曲](src/tools/game-sound/SOURCES.md#カルメン前奏曲) | レトロゲーム音源 | CC BY-SA 2.5 |
+| [アイネ・クライネ・ナハトムジーク](src/tools/game-sound/SOURCES.md#アイネクライネナハトムジーク) | レトロゲーム音源 | パブリックドメイン |
+| [美しく青きドナウ](src/tools/game-sound/SOURCES.md#美しく青きドナウ) | レトロゲーム音源 | CC BY-SA 4.0 |
+| [結婚行進曲](src/tools/game-sound/SOURCES.md#結婚行進曲) | レトロゲーム音源 | CC BY-SA 4.0 |
+| [トッカータとフーガ ニ短調](src/tools/game-sound/SOURCES.md#トッカータとフーガ-ニ短調) | レトロゲーム音源 | パブリックドメイン |
+| [メヌエット ト長調](src/tools/game-sound/SOURCES.md#メヌエット-ト長調) | レトロゲーム音源 | パブリックドメイン |
+| [カノン](src/tools/game-sound/SOURCES.md#カノン) | レトロゲーム音源 | パブリックドメイン |
+| [きよしこの夜](src/tools/game-sound/SOURCES.md#きよしこの夜) | レトロゲーム音源 | CC BY-SA 4.0 |
+| [さくらさくら](src/tools/game-sound/SOURCES.md#さくらさくら) | レトロゲーム音源 | パブリックドメイン |
 
 パブリックドメインの曲のデータには、このリポジトリも著作権を主張しません。
 

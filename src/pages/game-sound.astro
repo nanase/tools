@@ -1,0 +1,80 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import TransportState from '@components/TransportState.astro';
+import '../tools/game-sound/style.css';
+import Credits from '../tools/game-sound/Credits.astro';
+import { CH } from '../tools/game-sound/chip';
+import { STEPS } from '../tools/game-sound/how';
+import { GROUPS, HEAR, ITEMS, SONG_ITEMS, SPEED_ITEMS, soundItems, VOL } from '../tools/game-sound/params';
+import Theory from '../tools/game-sound/Theory.astro';
+---
+<ToolLayout id="game-sound">
+  <Fragment slot="desc">4 つの音だけで鳴る曲を、波形と楽譜で見ながら聴けます。音を選んで音色・音量・高さを変えると、曲の響きがすぐに変わります。</Fragment>
+
+  <div class="tgrid gsn-page" id="gsn">
+    <section class="pnl gsn-song" aria-label="曲と再生">
+      <div class="gsn-bar">
+        <button type="button" class="tp-ib" id="tp-home" title="曲の頭へ" aria-label="曲の頭へ"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="tp-pp" id="tp-pp" aria-label="演奏"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
+        <PickMenu id="gsn-tune" label="曲" text={SONG_ITEMS[0].name} items={SONG_ITEMS} value={SONG_ITEMS[0].v} />
+        <PickMenu id="gsn-speed" label="速さ" text={SPEED_ITEMS[0].name} items={SPEED_ITEMS} value="1" />
+      </div>
+      <p class="msg er sr-empty" id="gsn-msg" aria-live="polite"></p>
+    </section>
+    <section class="pnl gsn-vol" aria-label="全体の音量"><ParamRow d={VOL} /></section>
+
+    <div class="gsn-work">
+      <Panel hid="hd-fig" title="波形と楽譜" fixed class="gsn-figp">
+        <TransportState slot="aux" />
+        <div class="gsn-fig">
+          <div class="gsn-ls" role="group" aria-label="調整する音">{CH.map((name, c) => <div class="gsn-l" data-c={c}><button type="button" class="gsn-b" aria-pressed="false" aria-label={name}><span class="gsn-n"><b>{name}</b><i></i></span><canvas class="gsn-w"></canvas></button></div>)}</div>
+          <canvas id="gsn-roll" class="gsn-roll" role="img" aria-label="4 つの音の楽譜。中央の線が今の位置で、音符は右から左へ流れる"></canvas>
+        </div>
+        <div class="tp-tl gsn-tl">
+          <div class="tp-trk" id="tp-trk" role="slider" tabindex="0" aria-label="演奏の位置" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1">
+            <div class="tp-rail"></div>
+            <div class="tp-fill" id="tp-fill"></div>
+            <svg class="tp-tk" id="tp-tk" aria-hidden="true"><path class="mn"/><path class="mj"/></svg>
+            <div class="tp-th" id="tp-th"></div>
+          </div>
+          <div class="tp-tm"><span><b id="tp-bar">1</b> / <span id="tp-bars">–</span> 小節</span><span id="tp-time"></span></div>
+        </div>
+      </Panel>
+
+      <section class="pnl gsn-adj" id="gsn-adj" aria-labelledby="hd-adj">
+        <div class="ph"><h2 id="hd-adj">{CH[0]}</h2><div class="pha"><button type="button" class="prst" hidden></button>
+          {(['pulse', 'tri', 'noise'] as const).map((k) => <PickMenu id={`gsn-p-${k}`} label="プリセット" text="プリセット" items={soundItems(k)} value="" class="gsn-pk" />)}
+        </div></div>
+        <ChoiceRow k="hear" name="鳴らす音" sub="1 つの音だけを聴いたり、その音を除いて聴いたりできます。" choices={HEAR} value="all" />
+        <canvas id="gsn-cv" class="gsn-cv" role="img" aria-label="選んだ音の高さと音量の変化"></canvas>
+        <Seg id="gsn-tab" class="gsn-tab" label="調整する項目" choices={GROUPS} value="vol" nosave />
+        <div class="gsn-gs">{GROUPS.map(([g]) => <div class="gsn-g" data-g={g}>
+          {ITEMS.filter((x) => x.g === g).map((x) => <div class="gsn-r">{x.d ? <ParamRow d={x.d} /> : x.c && <ChoiceRow k={x.c.k} name={x.c.name} sub={x.c.sub} choices={x.c.choices} value={x.c.choices[0][0]} />}</div>)}
+        </div>)}</div>
+      </section>
+    </div>
+
+    <Panel hid="hd-how" title="しくみ" class="gsn-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+    <Collapsible hid="hd-src" title="曲の出典">
+      <Credits />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/game-sound/client';
+    </script>
+  </Fragment>
+</ToolLayout>

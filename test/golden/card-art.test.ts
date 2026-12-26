@@ -32,6 +32,7 @@ const HASH: Record<string, string> = {
   fy: '292cb8585857f48b',
   dp: '681a87a958825a07',
   nz: '8738f2f4e8d8ace8',
+  gsnd: '51dd960cc8159331',
   gt: '1101232548949fe4',
   gy: 'c01cb4ef4dda595b',
   eg: '8bbee0313dada409',
