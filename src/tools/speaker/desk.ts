@@ -8,6 +8,7 @@ import { Toggle } from '@lib/ui/toggle';
 import type { Box } from './model';
 import { HZ, VOL } from './params';
 import { Sound, type SourceId } from './sound';
+import { vacate } from './vacate';
 
 /** ファイルのボタンに出す名前の長さ */
 const NAME = 16;
@@ -67,7 +68,7 @@ export class Desk {
   }
   /** 音の高さの行を出すか。行の場所は空けておき、下の行を動かさない */
   pitch(show: boolean): void {
-    this.row.style.visibility = show ? '' : 'hidden';
+    vacate(this.row, !show);
   }
   private use(id: SourceId): void {
     this.sound.id = id;
