@@ -327,6 +327,10 @@ export function graph(app: App): Tool & { show(a: number, b: number): void } {
         return `<tr data-x="${x}"${x === me ? ' class="on"' : ''}><td>${html(show(exact(x), 12, 'std'))}</td><td>${v ? num(v, Math.min(9, digitsOf())) : '<small>計算できない</small>'}</td></tr>`;
       })
       .join('')}</tbody></table></div>`;
+    /* 今の値の行を、表のまん中に見せる */
+    const box = out.firstElementChild as HTMLElement,
+      on = box.querySelector<HTMLElement>('.on');
+    if (on) box.scrollTop = on.offsetTop - (box.clientHeight - on.offsetHeight) / 2;
   }
   /** 答えが g になる所を、範囲 [a, b] から探す */
   function roots(g: number, a: number, b: number): number[] {

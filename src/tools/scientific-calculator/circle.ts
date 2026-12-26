@@ -59,6 +59,8 @@ export function circle(app: App): Tool {
       ? `${math({ id: 0, i: mainRow(app).i.length ? [fnItem(hit.f as Fn3, arg)] : [] }, (k) => app.desk.label(k))}`
       : '角度';
     head.classList.toggle('sci-dim', !hit);
+    /* 関数の名前を、図の線と同じ色にする */
+    head.dataset.f = hit?.f ?? '';
     if (a.t !== 'ok') {
       out.innerHTML = '<p class="sci-msg">角度を入力すると、円の上に表示します。</p>';
       paint(null);

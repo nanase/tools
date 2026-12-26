@@ -58,7 +58,8 @@ export function parts(app: App): Tool {
   const text = (s: Step): string => {
     if (!s.v) return '計算できない';
     const q = show(s.v, 6, app.fmt.mode === 'std' ? 'std' : app.fmt.mode);
-    return `${q.eq ? '' : '<i>≒</i>'}${html(q)}`;
+    /* 式と値を並べたときは、続けて読み違えないように = も付ける */
+    return `${q.eq ? (el.classList.contains('sci-flow') ? '<i>=</i>' : '') : '<i>≒</i>'}${html(q)}`;
   };
   function place(): void {
     el.classList.toggle('sci-flow', line.classList.contains('sci-wrap'));

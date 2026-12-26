@@ -314,6 +314,7 @@
 /* 単位円 */
 .sci-c-in{display:grid;justify-items:center;gap:6px}
 .sci-c-head{min-height:30px;font-size:21px}.sci-c-head.sci-dim{font:600 13px/30px var(--sans);color:var(--ink-3)}
+.sci-c-head[data-f=sin]{--c-fn:var(--ch1)}.sci-c-head[data-f=tan]{--c-fn:var(--sp5)}
 .sci-c-plot{width:260px;max-width:100%;touch-action:none;user-select:none;-webkit-user-select:none;overflow:visible}
 .sci-c-plot *{fill:none}
 .sci-c-plot .sci-gr{stroke:var(--ink-3);stroke-width:1.5}.sci-c-plot .sci-ax{stroke:var(--line-2)}.sci-c-plot .sci-tk{stroke:var(--ink-3)}
