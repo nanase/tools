@@ -99,7 +99,15 @@
 .vo-key span{grid-column:1/-1}
 .vo-map{height:288px}
 .vo-bar{position:absolute;right:0;top:44px;z-index:1}
+/* 面の高さは決まっているので、子音のボタンと濁音の列を折り返さず、足りない分だけ縮める */
+.vo-rows,.vo-keys{flex-wrap:nowrap}
+.vo-rows .chip{flex:0 1 32px;min-width:0}
+.vo-50{min-width:0}
 .vo-col{grid-template-rows:repeat(5,52px)}
+}
+/* ボタンが狭い幅では、「ず」の発音記号が縁にかからないように縮める */
+@media (min-width:1000px) and (max-width:1059.98px){
+.vo-col .vo-ipa{font-size:11.5px}
 }
 /* 小さい画面では、口・時間の図・文を先に置き、選んだ面をその下に出す */
 @media (--not-pc){
