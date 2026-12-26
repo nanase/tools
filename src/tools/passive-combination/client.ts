@@ -5,15 +5,15 @@ import { fmt, fmtR, parts, ro } from '@lib/num/format';
 import { parse } from '@lib/num/parse';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, esc, writeHtml as html, writeText as txt } from '@lib/ui/dom';
+import { $, esc, writeHtml as html, setText, writeText as txt } from '@lib/ui/dom';
 import { reserveHeight } from '@lib/ui/keep-height';
 import { ParamGroup } from '@lib/ui/param';
 import { addRow, mark } from '@lib/ui/reset';
 import { store, stored } from '@lib/ui/store';
 import { BOX_H, BOX_W, circuitSvg } from './circuit';
-import { type Cand, cand, errTxt, type TyState, usable } from './model';
+import { errTxt, type TyState, usable } from './model';
 import { K, type N, NS, NUM_KEYS, type NumKey, numDef, numPatch, STOPS, TY, TYPES, type Ty } from './params';
-import type { Found } from './search';
+import { apply, begin, busy, halt, LATE, late, type Res, type Results, type Run, type St, settling } from './results';
 import type { FromWorker, ToWorker } from './worker';
 
 initToolPage();
@@ -231,19 +231,12 @@ new Choice($('#ctype'), (v) => {
 });
 
 /* ---------- 探索（Web Worker） ---------- */
-type St = 'wait' | 'run' | 'none' | 'reach' | 'all' | 'abort' | 'err';
-interface Res {
-  st: St;
-  p: number;
-  list: Cand[];
-  sel: number;
-}
-const RES = {} as Record<N, Res>;
-/** 探索を始めたときの種類と目標（結果の表示に使う） */
-let RUN: { ty: Ty; t: number } | null = null;
+let RES: Results | null = null;
+/** 今の探索の種類と目標。出している候補の条件は、候補の側（Res の run）にある */
+let RUN: Run = { ty, t: ST[ty].t };
 let W: Worker | null = null,
-  runT: ReturnType<typeof setTimeout> | undefined;
-const busy = () => NS.some((n) => RES[n].st === 'run' || RES[n].st === 'wait');
+  runT: ReturnType<typeof setTimeout> | undefined,
+  lateT: ReturnType<typeof setTimeout> | undefined;
 
 /** 入力が続けて変わるときは 0.25 秒待ってから探索する */
 /** 入力が変わったら保存して、少し待って探し直す */
@@ -261,62 +254,44 @@ function run(): void {
   stopWorker();
   const s = ST[ty],
     vals = usable(es, s);
-  RUN = { ty, t: s.t };
-  for (const n of NS) RES[n] = { st: vals.length ? 'wait' : 'none', p: 0, list: [], sel: 0 };
+  const rq: Run = { ty, t: s.t };
+  RUN = rq;
+  const rs = begin(RES, rq, vals.length > 0, performance.now());
+  RES = rs;
   if (vals.length) {
     try {
       const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
       W = w;
+      /* 前の探索の知らせが遅れて届いても使わない */
       w.onmessage = (e: MessageEvent<FromWorker>) => {
-        if (w === W) onMsg(e.data);
+        if (w === W) onMsg(rs, e.data, rq);
       };
       w.onerror = (e) => {
         e.preventDefault();
-        if (w === W) onMsg({ k: 'x', msg: e.message });
+        if (w === W) onMsg(rs, { k: 'x', msg: e.message }, rq);
       };
       const msg: ToWorker = { t: s.t, v: vals, stop: STOPS[stopI][0], ns: NS, K };
       w.postMessage(msg);
     } catch {
-      for (const n of NS) RES[n].st = 'err';
+      halt(rs, 'err', rq);
     }
   }
+  /* 候補が届かないままでも、前の結果だと知らせる。続けて始めたときも、最初に古くなった時刻から数える */
+  const now = performance.now(),
+    first = Math.min(...NS.map((n) => rs[n].old ?? Infinity));
+  clearTimeout(lateT);
+  if (first < Infinity) lateT = setTimeout(paint, Math.max(0, first + LATE - now) + 20);
   paint();
 }
 function abort(): void {
   stopWorker();
-  for (const n of NS) if (RES[n].st === 'run' || RES[n].st === 'wait') RES[n].st = 'abort';
+  if (RES) halt(RES, 'abort', RUN);
   paint();
 }
-function onMsg(d: FromWorker): void {
-  if (d.k === 'x') {
-    for (const n of NS) if (RES[n].st === 'run' || RES[n].st === 'wait') RES[n].st = 'err';
-    stopWorker();
-    paint();
-    return;
-  }
-  const r = RES[d.n as N];
-  if (d.k === 's') {
-    r.st = 'run';
-    r.p = 0;
-  } else if (d.k === 'p') {
-    r.p = d.p;
-    if (d.list) setList(r, d.list);
-  } else {
-    r.st = d.r;
-    r.p = 1;
-    setList(r, d.list);
-    if (d.n === NS[NS.length - 1]) stopWorker();
-  }
+function onMsg(rs: Results, d: FromWorker, rq: Run): void {
+  apply(rs, d, rq);
+  if (d.k === 'x' || (d.k === 'e' && d.n === NS[NS.length - 1])) stopWorker();
   paint();
-}
-/** 候補を差し替える。選んでいた候補があれば、同じ値の候補を選び直す */
-function setList(r: Res, list: Found[]): void {
-  if (!RUN) return;
-  const { ty: t, t: target } = RUN,
-    keep = r.list[r.sel]?.v;
-  r.list = list.map((f) => cand(f, t, target));
-  const i = keep == null ? -1 : r.list.findIndex((c) => same(c.v, keep));
-  r.sel = i < 0 ? 0 : i;
 }
 
 /* ---------- 表示 ---------- */
@@ -340,14 +315,19 @@ let paintRaf = 0;
 function paint(): void {
   if (!paintRaf) paintRaf = requestAnimationFrame(render);
 }
-/** いま #cmbw に出している図 */
-let figShown = '';
+/** いま #cmbw に出している図と、出している本数・候補の探索 */
+let figShown = '',
+  nShown: N | null = null,
+  listRun: Run | null = null;
 function render(): void {
   paintRaf = 0;
-  if (!RUN) return;
+  if (!RES) return;
   const r = RES[nSel],
+    rs = RES,
+    now = performance.now(),
+    old = late(r, now),
     c = r.list[r.sel],
-    T = TY[RUN.ty],
+    T = TY[r.run.ty],
     u = T.u;
   txt('#o-vl', `${T.syn}（${nSel} 本）`);
   html('#o-v', c ? ro(c.v, u, 6) : '—');
@@ -360,15 +340,24 @@ function render(): void {
   );
   html('#o-k', c ? `${c.k}<span class="u">種</span>` : '—');
   txt('#o-x', c ? c.x : '—');
-  txt('#o-s', stTxt(r));
-  const anyRun = busy(),
-    anyAbort = NS.some((n) => RES[n].st === 'abort' || RES[n].st === 'err');
-  /* 出ても消えても探索の行の高さが変わらないよう、場所は残す */
-  runBtn.style.visibility = anyRun || anyAbort ? '' : 'hidden';
-  runBtn.textContent = anyRun ? '中止' : 'もう一度探索';
-  runBtn.dataset.a = anyRun ? 'stop' : 'run';
+  /* 候補がすぐ届く探索では、状態の文も中止のボタンも変えない。
+     「もう一度探索」を押したときと、本数を切り替えたときは、すぐに変える */
+  const hidden = runBtn.style.visibility === 'hidden';
+  if (!settling(r, now) || nShown !== nSel || (!hidden && runBtn.dataset.a === 'run')) setText('#o-s', stTxt(r));
+  nShown = nSel;
+  const anyRun = busy(rs),
+    anyAbort = NS.some((n) => rs[n].st === 'abort' || rs[n].st === 'err');
+  if (!(anyRun && hidden && NS.some((n) => settling(rs[n], now)))) {
+    /* 出ても消えても探索の行の高さが変わらないよう、場所は残す */
+    runBtn.style.visibility = anyRun || anyAbort ? '' : 'hidden';
+    runBtn.textContent = anyRun ? '中止' : 'もう一度探索';
+    runBtn.dataset.a = anyRun ? 'stop' : 'run';
+  }
+  /* 前の結果を出したまま探索が長引いたら、薄くして知らせる */
+  for (const s of ['.a-out', '.a-sch', '#subst']) $(s).toggleAttribute('data-old', old);
+  setText('#o-old', old ? '探索しています。前の条件の結果を表示しています。' : '');
   /* 候補 */
-  txt('#cmb-aux', c ? `${r.sel + 1} 番目の候補` : '');
+  txt('#cmb-aux', old ? '前の条件の結果' : c ? `${r.sel + 1} 番目の候補` : '');
   html(
     '#clist',
     r.list.length
@@ -381,9 +370,12 @@ function render(): void {
             .join('')
       : `<p class="empty-c">${r.st === 'run' || r.st === 'wait' ? '探索しています…' : r.st === 'none' ? '使える値がありません。範囲か E 系列を変えてください' : 'まだ候補がありません'}</p>`,
   );
+  /* 別の探索の候補に替わったら、選んだ候補が見えるよう先頭へ戻す */
+  if (listRun !== r.run) $('#clist').scrollTop = 0;
+  listRun = r.run;
   /* 回路がないときも、回路図と同じ縦横比の枠を取っておく */
   const fig = c
-    ? circuitSvg(c, RUN.ty)
+    ? circuitSvg(c, r.run.ty)
     : `<p class="empty-c" style="aspect-ratio:${BOX_W} / ${BOX_H}">組み合わせが見つかると、ここに回路を描きます</p>`;
   /* 探索の途中経過のたびに呼ばれる。図の要素が多いので、同じ図は書き直さない */
   if (fig !== figShown) {
@@ -392,7 +384,7 @@ function render(): void {
   }
   /* 代入した式 */
   const X = `<msub><mi>${T.s}</mi><mi mathvariant="normal">T</mi></msub>`,
-    t = RUN.t;
+    t = r.run.t;
   html(
     '#subst',
     c
@@ -410,7 +402,7 @@ new Choice($('#nsel'), (v) => {
 $('#clist').addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLElement>('button.cr');
   if (!b) return;
-  RES[nSel].sel = Number(b.dataset.i);
+  if (RES) RES[nSel].sel = Number(b.dataset.i);
   render();
   $<HTMLElement>(`#clist button[data-i="${b.dataset.i}"]`).focus();
 });

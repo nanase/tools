@@ -47,20 +47,34 @@ export interface Drawn {
 const SX = 0.62,
   SY = -0.26;
 
-/** 足: 本体の出口から外へ伸び、曲がって面の穴へ下りる。z は出口の高さ、x0 は出口、x1 は穴 */
-const lead = (x: number, y: number, z: number, x0: number, x1: number): string => {
+/** はんだ付けの足の太さ */
+const LW = 3;
+/** 足元のはんだの山。面の (x, y) に置く。すそが広がり、上は足の太さにそろう */
+const solder = (x: number, y: number): string => {
+  const [u, v] = P(x, y),
+    q = (d: string, fill: string) => `<path d="${d}" fill="${fill}"/>`;
+  return `<g transform="translate(${f1(u)} ${f1(v)})">${
+    q('M-3.9 .1Q-1.7-.6-1.5-2.7Q0-3.5 1.5-2.7Q1.7-.6 3.9 .1A3.9 2.8 0 0 1-3.9 .1Z', '#8d969d') +
+    q('M-3.2 .4Q-1.3-.5-1.1-2.7Q-.2-3.1.5-2.7Q.5-.3 1 2.3Q-2.1 2.4-3.2 .4Z', '#c3cad0') +
+    q('M-2.5 .6Q-1-.5-.8-2.6L-.1-2.8Q-.3-.2-1 1.7Q-2 1.6-2.5 .6Z', '#f3f6f8')
+  }</g>`;
+};
+/** 足の線: 本体の出口から外へまっすぐ伸び、丸く曲がって面の穴へ下りる。z は出口の高さ、x0 は出口、x1 は穴。曲がりは、はんだの山より上で終える */
+const leadPts = (x: number, y: number, z: number, x0: number, x1: number): Pt[] => {
   const s = Math.sign(x1 - x0) || 1,
-    b = Math.min(4, z * 0.6, Math.abs(x1 - x0)),
+    b = Math.min(5, z - 4.6, Math.abs(x1 - x0)),
     ps: Pt[] = [P(x + x0, y, z)];
-  for (let i = 0; i <= 6; i++) {
-    const a = (i * Math.PI) / 12;
+  for (let i = 0; i <= 8; i++) {
+    const a = (i * Math.PI) / 16;
     ps.push(P(x + x1 - s * b * (1 - Math.sin(a)), y, z - b * (1 - Math.cos(a))));
   }
-  ps.push(P(x + x1, y, 0));
-  return wire(ps, 2.6, TIN, 'butt');
+  ps.push(P(x + x1, y, 1));
+  return ps;
 };
+const lead = (x: number, y: number, z: number, x0: number, x1: number): string =>
+  wire(leadPts(x, y, z, x0, x1), LW, TIN, 'butt') + solder(x + x1, y);
 const leadSh = (x: number, y: number, z: number, x0: number, x1: number) =>
-  `<path d="M${f1(x + x1)} ${f1(y)}L${f1(x + x1 + z * SX * 0.8)} ${f1(y + z * SY * 0.8)}L${f1(x + x0 + z * SX)} ${f1(y + z * SY)}" fill="none" stroke-width="2.4" stroke-linejoin="round"/>`;
+  `<path d="M${f1(x + x1)} ${f1(y)}L${f1(x + x1 - Math.sign(x1 - x0) * 1.5 + z * SX)} ${f1(y + z * SY)}L${f1(x + x0 + z * SX)} ${f1(y + z * SY)}" fill="none" stroke-width="2.6" stroke-linejoin="round"/>`;
 /** 軸が x の回転体の影 */
 const axSh = (x: number, y: number, z: number, H: number, rho: (t: number) => number) => {
   const up: string[] = [],
@@ -93,11 +107,16 @@ const METAL = new Map([
   [SILVER, ['#aab1b6', '#eceff1', '#c0c6cb', '#a4abb0', '#888f95']],
 ]);
 const CUTS = [-180, -62, -34, 18, 52, 180];
-/** 色の線の入った軸リードの本体 */
-const coded = (it: Item, base: string, lo: string, H: number, R: number, z: number): Drawn => {
-  const rho = boneOf(H, R, R * 0.86, R * 0.66, H * 0.36, 1.3),
+/** 抵抗カラーコードの本体の半分の長さ。両端の丸みと首の形は、この大きさで決めて縮める */
+const BONE = 72;
+/** 色の線の入った軸リードの本体。両端は首のように細くなり、その先から足が出る */
+const coded = (it: Item, base: string, lo: string, H: number, R: number): Drawn => {
+  const k = BONE / H,
+    big = boneOf(BONE, R * k, R * k * 0.86, 16, 26, (LW / 2) * k),
+    rho = (t: number) => big(t * k) / k,
+    z = R + 1,
     b = axial(it.x, it.y, z, rho),
-    E = H + 2,
+    E = H + 6 / k,
     bd = codeOf(it.v, it.k === 'choke' ? 'L' : 'R') ?? [],
     ts = (bd.length === 4 ? [-0.76, -0.44, -0.14, 0.72] : [-0.78, -0.48, -0.2, 0.08, 0.73]).map((t) => t * H),
     w = H * (bd.length === 4 ? 0.185 : 0.165);
@@ -109,15 +128,17 @@ const coded = (it: Item, base: string, lo: string, H: number, R: number, z: numb
     else flat += F(b, ts[i] - w / 2, ts[i] + w / 2, -180, 180, c[1]);
   });
   return {
-    sh: axSh(it.x, it.y, z, H, rho) + leadSh(it.x, it.y, z, -H, -it.pad) + leadSh(it.x, it.y, z, H, it.pad),
+    sh: axSh(it.x, it.y, z, E, rho) + leadSh(it.x, it.y, z, -H, -it.pad) + leadSh(it.x, it.y, z, H, it.pad),
     b:
       lead(it.x, it.y, z, H, it.pad) +
       F(b, -E, E, -180, 180, base) +
       flat +
       facets(b, E, lo) +
-      F(b, H - 4, E, -180, 180, lo, 0.16) +
+      F(b, H - 9 / k, E, -180, 180, lo, 0.1) +
+      F(b, H - 4 / k, E, -180, 180, lo, 0.14) +
+      F(b, -E, -H + 7 / k, -180, 180, '#fff', 0.16) +
       metal +
-      lead(it.x, it.y, z, -H + 1.4, -it.pad),
+      lead(it.x, it.y, z, -E + 0.4, -it.pad),
   };
 };
 
@@ -157,7 +178,7 @@ const cylSh = (x: number, y: number, r: number, z: number) =>
 /** 立てた円筒の電解コンデンサ。側面の右寄りに負極の印 */
 const can = (it: Item, r: number, h: number, cols: readonly string[], mark: string): Drawn => {
   const { x, y } = it,
-    z0 = 3,
+    z0 = 7,
     z1 = z0 + h;
   const minus = (a0: number, a1: number, u0: number, u1: number, c: string) =>
     poly(
@@ -172,10 +193,10 @@ const can = (it: Item, r: number, h: number, cols: readonly string[], mark: stri
       c,
     );
   return {
-    sh: cylSh(x, y, r, z1) + leadSh(x, y, 4, 0, -it.pad) + leadSh(x, y, 4, 0, it.pad),
+    sh: cylSh(x, y, r, z1) + leadSh(x, y, 7, 0, -it.pad) + leadSh(x, y, 7, 0, it.pad),
     b:
-      lead(x, y, 2.4, 0, it.pad) +
-      lead(x, y, 2.4, 0, -it.pad) +
+      lead(x, y, 7, 0, it.pad) +
+      lead(x, y, 7, 0, -it.pad) +
       poly(ring(x, y, r, z0), '#14181c') +
       wall(x, y, r, z0, z1, cols, A0) +
       minus(302, 334, z0, z1, mark) +
@@ -203,20 +224,7 @@ const disc = (it: Item): Drawn => {
       return P(x + r * k * c, y + dy, z + r * k * s);
     });
   const legs = [-1, 1]
-    .map((d) =>
-      wire(
-        [
-          P(x + d * 5, y, 12),
-          P(x + d * 5, y, 5),
-          P(x + d * 7, y, 2.6),
-          P(x + d * (it.pad - 2), y, 2.6),
-          P(x + d * it.pad, y, 0),
-        ],
-        2.6,
-        TIN,
-        'butt',
-      ),
-    )
+    .map((d) => wire([P(x + d * it.pad, y, 15), P(x + d * it.pad, y, 1)], LW, TIN, 'butt') + solder(x + d * it.pad, y))
     .join('');
   const sh: Pt[] = Array.from({ length: 28 }, (_, i) => {
     const a = (i * Math.PI) / 14,
@@ -224,7 +232,7 @@ const disc = (it: Item): Drawn => {
     return [x + r * Math.cos(a) + h * SX, y + h * SY];
   });
   return {
-    sh: `<path d="${dd(sh)}" stroke-width="3"/>${leadSh(x, y, 9, -6, -it.pad)}${leadSh(x, y, 9, 6, it.pad)}`,
+    sh: `<path d="${dd(sh)}" stroke-width="3"/>${[-1, 1].map((d) => `<path d="M${f1(x + d * it.pad)} ${f1(y)}l${f1(15 * SX)} ${f1(15 * SY)}" fill="none" stroke-width="2.6"/>`).join('')}`,
     b:
       legs +
       poly(face(2.6), '#8f5a1c') +
@@ -241,14 +249,14 @@ const film = (it: Item): Drawn => {
     w = 18,
     d = 6.5,
     h = 24,
-    z0 = 2.4;
+    z0 = 6;
   const c = ['#e2574a', '#c23a31', '#98291f'];
   return {
-    sh: boxSh(x - w, y - d, x + w, y + d, h + z0) + leadSh(x, y, 4, 0, -it.pad) + leadSh(x, y, 4, 0, it.pad),
+    sh: boxSh(x - w, y - d, x + w, y + d, h + z0) + leadSh(x, y, 7, 0, -it.pad) + leadSh(x, y, 7, 0, it.pad),
     b:
-      lead(x, y, 2.2, 14, it.pad) +
+      lead(x, y, 7, 14, it.pad) +
       box(x - w, y - d, x + w, y + d, z0, z0 + h, c) +
-      lead(x, y, 2.2, -17, -it.pad) +
+      lead(x, y, 7.5, -17.5, -it.pad) +
       line([P(x - w, y - d, z0 + h), P(x + w, y - d, z0 + h)], '#f08d80', 0.9),
   };
 };
@@ -256,7 +264,7 @@ const film = (it: Item): Drawn => {
 /** 白い箱のセメント抵抗（色の線を持たない、ごく小さい抵抗値） */
 const cement = (it: Item): Drawn => {
   const { x, y } = it,
-    w = 25;
+    w = 22;
   return {
     sh: boxSh(x - w, y - 7, x + w, y + 7, 15) + leadSh(x, y, 8, -w, -it.pad) + leadSh(x, y, 8, w, it.pad),
     b:
@@ -282,23 +290,24 @@ const air = (it: Item): Drawn => {
     p = Math.min(6.4, 34 / n),
     H = (n * p) / 2,
     r = 9.5,
-    z = r + 2;
+    z = r + 7;
   /* θ=−90° が下。巻き始めと終わりは下で、そのまま足になる */
   const at = (th: number): Pt => {
     const a = ((th - 90) * Math.PI) / 180;
     return P(x - H + (p * th) / 360, y - r * Math.cos(a), z + r * Math.sin(a));
   };
-  const front: string[] = [],
-    back: string[] = [];
+  const seg = (a0: number, a1: number) => Array.from({ length: 13 }, (_, k) => at(a0 + ((a1 - a0) * k) / 12)),
+    foot = (s: number) => leadPts(x, y, z - r, s * H, s * it.pad),
+    end = 360 * n;
+  let front = '',
+    back = '';
   for (let i = 0; i < n; i++) {
-    const seg = (a0: number, a1: number) =>
-      Array.from({ length: 13 }, (_, k) => at(i * 360 + a0 + ((a1 - a0) * k) / 12));
-    /* 見えるのは手前と上の半分 */
-    front.push(wire(seg(0, 225), 3, COPPER));
-    back.push(line(seg(215, 360), '#56260f', 3, 'round') + line(seg(230, 350), '#753c18', 1.3, 'round'));
+    const a = i * 360;
+    /* 見えるのは手前と上の半分。巻き始めと終わりは、足まで 1 本の線で描く */
+    front += wire([...(i ? [] : foot(-1).reverse()), ...seg(a, a + 225)], LW, COPPER);
+    back += line(seg(a + 215, a + 360), '#56260f', LW, 'round') + line(seg(a + 230, a + 350), '#753c18', 1.3, 'round');
   }
-  const leg = (s: number) =>
-    wire([P(x + s * H, y, z - r), P(x + s * it.pad, y, z - r), P(x + s * it.pad, y, 0)], 3, COPPER);
+  const tail = wire([...seg(end - 50, end), ...foot(1)], LW, COPPER);
   return {
     sh:
       `<path d="M${Array.from({ length: n * 16 + 1 }, (_, k) => {
@@ -307,8 +316,9 @@ const air = (it: Item): Drawn => {
           h = z + r * Math.sin(a);
         return `${f1(x - H + (p * th) / 360 + h * SX)} ${f1(y - r * Math.cos(a) + h * SY)}`;
       }).join('L')}" fill="none" stroke-width="2.4"/>` +
-      `<path d="M${f1(x - it.pad)} ${f1(y - 1)}H${f1(x + it.pad)}" fill="none" stroke-width="2.6"/>`,
-    b: back.join('') + leg(-1) + leg(1) + front.join(''),
+      leadSh(x, y, z - r, -H, -it.pad) +
+      leadSh(x, y, z - r, H, it.pad),
+    b: back + tail + front + solder(x - it.pad, y) + solder(x + it.pad, y),
   };
 };
 
@@ -337,8 +347,34 @@ const toroid = (it: Item): Drawn => {
     if (isFront(a))
       outer += wire([c(R + 0.8, a, z1 + 1), c(R + 0.8, a, z0)], w, ['#6b3114', '#a85a28', '#d08a55'], 'butt');
   }
+  /** 巻き始めと終わりの線の点（面の座標と高さ）。磁心の手前の側面を下り、面に沿って丸く回って足元へ行く */
+  const tail = (s: number): (readonly [number, number, number])[] => {
+    const a = ((270 + s * 12) * Math.PI) / 180,
+      ex = x + (R + 0.8) * Math.cos(a),
+      ey = y + (R + 0.8) * Math.sin(a),
+      q = [
+        [ex, ey, z0 + 5],
+        [ex, ey, z0 - 3],
+        [x + s * (it.pad + 2), y - 19, 2],
+        [x + s * it.pad, y, 1.6],
+      ];
+    return Array.from({ length: 17 }, (_, i) => {
+      const t = i / 16,
+        k = [(1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3],
+        v = (c: number) => k.reduce((sum, w, j) => sum + w * q[j][c], 0);
+      return [v(0), v(1), v(2)] as const;
+    });
+  };
+  const tails = [tail(-1), tail(1)];
   return {
-    sh: cylSh(x, y, R, h) + leadSh(x, y, 3, -R, -it.pad) + leadSh(x, y, 3, R, it.pad),
+    sh:
+      cylSh(x, y, R, h) +
+      tails
+        .map(
+          (t) =>
+            `<path d="M${t.map(([u, v, z]) => `${f1(u + z * SX)} ${f1(v + z * SY)}`).join('L')}" fill="none" stroke-width="2.4"/>`,
+        )
+        .join(''),
     b:
       poly(ring(x, y, r, z0), '#14181c') +
       wall(x, y, r, z0, z1, ['#23272b', '#2c3136', '#30363b', '#2c3136'], A0 - 180) +
@@ -347,8 +383,17 @@ const toroid = (it: Item): Drawn => {
       `<path fill-rule="evenodd" fill="#5b636a" d="${dd(ring(x, y, R, z1))}${dd(ring(x, y, r, z1))}"/>` +
       outer +
       top +
-      wire([c(R, 258, z0 + 1), P(x - it.pad + 5, y - 9, 1.5), P(x - it.pad, y, 0.5)], 2.6, COPPER) +
-      wire([c(R, 282, z0 + 1), P(x + it.pad - 5, y - 9, 1.5), P(x + it.pad, y, 0.5)], 2.6, COPPER),
+      tails
+        .map((t) =>
+          wire(
+            t.map((q) => P(...q)),
+            2.6,
+            COPPER,
+          ),
+        )
+        .join('') +
+      solder(x - it.pad, y) +
+      solder(x + it.pad, y),
   };
 };
 
@@ -359,10 +404,10 @@ export const draw = (it: Item): Drawn => {
   switch (it.k) {
     case 'res': {
       const five = codeOf(it.v, 'R')?.length === 5;
-      return coded(it, five ? '#9accda' : '#ecc79c', five ? '#123c4c' : '#6b3d17', 25, 10, 11);
+      return coded(it, five ? '#9accda' : '#ecc79c', five ? '#123c4c' : '#6b3d17', 22, 8.8);
     }
     case 'choke':
-      return coded(it, '#7cc4a4', '#0f4a33', 25, 11, 12);
+      return coded(it, '#7cc4a4', '#0f4a33', 22, 9.6);
     case 'cement':
       return cement(it);
     case 'disc':

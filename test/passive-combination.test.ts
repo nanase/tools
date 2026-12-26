@@ -17,6 +17,17 @@ import {
   usable,
 } from '../src/tools/passive-combination/model';
 import { numDef, type Ty } from '../src/tools/passive-combination/params';
+import {
+  apply,
+  begin,
+  busy,
+  halt,
+  LATE,
+  late,
+  type Results,
+  type Run,
+  settling,
+} from '../src/tools/passive-combination/results';
 import { createSearch, type Found, type Tree } from '../src/tools/passive-combination/search';
 
 const P = (a: number, b: number) => (a * b) / (a + b);
@@ -142,6 +153,77 @@ describe('結果の組み立て', () => {
     expect(errTxt(0.012346)).toBe('+1.235 %');
     expect(errTxt(1.2345e-7)).toBe('+0.000012 %');
     expect(errTxt(-4.75e-8)).toBe('−0.0000048 %');
+  });
+});
+
+describe('探索と結果の入れ替え', () => {
+  const A: Run = { ty: 'R', t: 1234 },
+    B: Run = { ty: 'C', t: 1e-6 },
+    fa: Found[] = [
+      { v: 1233, t: ['S', 1200, 33] },
+      { v: 1239, t: ['S', 1200, 39] },
+    ],
+    fb: Found[] = [{ v: 1.1e-6, t: ['S', 1e-6, 1e-7] }];
+  const done = (): Results => {
+    const rs = begin(null, A, true, 0);
+    for (const n of [2, 3, 4, 5]) apply(rs, { k: 'e', n, r: 'all', list: fa }, A);
+    return rs;
+  };
+
+  it('新しい候補が届くまで、前の候補を前の目標・種類のまま残す', () => {
+    const prev = done();
+    prev[3].sel = 1;
+    const rs = begin(prev, B, true, 1000);
+    expect(busy(rs)).toBe(true);
+    apply(rs, { k: 's', n: 3 }, B);
+    apply(rs, { k: 'p', n: 3, p: 0.1, list: null }, B);
+    expect(rs[3]).toMatchObject({ st: 'run', p: 0.1, run: A, old: 1000, sel: 1 });
+    expect(rs[3].list).toEqual(prev[3].list);
+    apply(rs, { k: 'p', n: 3, p: 0.2, list: fb }, B);
+    expect(rs[3]).toMatchObject({ run: B, old: null, sel: 0 });
+    expect(rs[3].list.map((c) => c.x)).toEqual(['1μ ∥ 100n']);
+    expect(rs[3].list[0].e).toBeCloseTo(0.1, 9);
+    /* ほかの本数は、まだ前の候補のまま */
+    expect(rs[4]).toMatchObject({ st: 'wait', run: A, old: 1000 });
+  });
+
+  it('続けて探索を始めても、前の結果になった時刻は最初のまま。過ぎたら古いと知らせる', () => {
+    let rs = begin(done(), B, true, 1000);
+    expect([settling(rs[5], 1000), late(rs[5], 1000)]).toEqual([true, false]);
+    rs = begin(rs, A, true, 1000 + LATE / 2);
+    expect([settling(rs[5], 1000 + LATE), late(rs[5], 1000 + LATE)]).toEqual([false, true]);
+    apply(rs, { k: 'e', n: 5, r: 'all', list: fa }, A);
+    expect([settling(rs[5], 9999), late(rs[5], 9999)]).toEqual([false, false]);
+  });
+
+  it('使える値がないときは、前の結果を残さない', () => {
+    const rs = begin(done(), B, false, 0);
+    expect(rs[3]).toMatchObject({ st: 'none', list: [], run: B, old: null });
+    expect(busy(rs)).toBe(false);
+  });
+
+  it('中止とエラーでは、候補の届いた本数だけを残す', () => {
+    for (const st of ['abort', 'err'] as const) {
+      const rs = begin(done(), B, true, 0);
+      apply(rs, { k: 'e', n: 2, r: 'all', list: fb }, B);
+      apply(rs, { k: 'p', n: 3, p: 0.5, list: fb }, B);
+      if (st === 'err') apply(rs, { k: 'x', msg: '' }, B);
+      else halt(rs, st, B);
+      expect(rs[2]).toMatchObject({ st: 'all', run: B });
+      expect(rs[3]).toMatchObject({ st, run: B });
+      expect(rs[3].list).toHaveLength(1);
+      expect(rs[4]).toMatchObject({ st, list: [], run: B, old: null });
+    }
+  });
+
+  it('同じ探索の途中経過では、選んだ候補を値で選び直す', () => {
+    const rs = begin(null, A, true, 0);
+    apply(rs, { k: 'p', n: 3, p: 0.1, list: fa }, A);
+    rs[3].sel = 1;
+    apply(rs, { k: 'p', n: 3, p: 0.2, list: [{ v: 1234, t: ['S', 1234, 0] }, ...fa] }, A);
+    expect(rs[3].sel).toBe(2);
+    apply(rs, { k: 'e', n: 3, r: 'all', list: fa.slice(0, 1) }, A);
+    expect(rs[3].sel).toBe(0);
   });
 });
 
