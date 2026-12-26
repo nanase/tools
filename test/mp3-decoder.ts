@@ -2,7 +2,7 @@
  * テストのための MP3 デコーダ（MPEG-1 Layer III・44.1 kHz）。エンコーダのビット列が規格どおりに読めるかを、
  * エンコーダの部品を使わずに確かめる。共有するのは規格の表（tables.ts）だけ
  */
-import { HUFF, SYNTH_D } from '../src/tools/mp3/tables';
+import { HUFF, SYNTH_D } from '../src/lib/mp3/tables';
 
 const SFB_L = [0, 4, 8, 12, 16, 20, 24, 30, 36, 44, 52, 62, 74, 90, 110, 134, 162, 196, 238, 288, 342, 418, 576];
 const SFB_S = [0, 4, 8, 12, 16, 22, 30, 40, 52, 66, 84, 106, 136, 192];

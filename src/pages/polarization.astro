@@ -1,0 +1,96 @@
+---
+import Busy from '@components/Busy.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/polarization/style.css';
+import { ITEMS } from '../tools/polarization/cases';
+import { STEPS } from '../tools/polarization/how';
+import Theory from '../tools/polarization/Theory.astro';
+
+const FIGS = {
+  bench: {
+    label: '光の道すじ',
+    help: '光の道すじ。偏光板をドラッグするか左右の矢印キーで回転、ほかの所のドラッグで見る向きの変更',
+  },
+  view: {
+    label: '偏光板ごしに見た景色',
+    help: '景色の前の偏光板。ドラッグで移動、縁をドラッグするか左右の矢印キーで回転',
+  },
+};
+const VOLTS = [
+  ['0', '電圧なし'],
+  ['0.42', '弱い電圧'],
+  ['1', '強い電圧'],
+] as const;
+const EYES = [
+  ['1', '右目用のレンズ'],
+  ['-1', '左目用のレンズ'],
+] as const;
+const RANGES = [
+  ['disc', '円の中だけ'],
+  ['all', '景色の全体'],
+] as const;
+---
+<ToolLayout id="polarization" note="波の長さと速さは見やすい値に変えています。">
+  <Fragment slot="desc">光は進む向きに対して横に振動しています。偏光板は 1 つの向き（透過軸）の振動だけを通します。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="光の道すじ" fixed>
+      <div class="pol-main pol-duo" id="pol">
+        <div class="pol-top">
+          <PickMenu id="pol-case" label="例" text="池の水面" items={ITEMS} value="pond" />
+          <p class="pol-say" id="pol-say" role="status"></p>
+        </div>
+        <div class="pol-figs">
+          <div class="pol-fig" id="pol-bench">
+            <canvas id="pol-bench-gl" role="img" aria-label={FIGS.bench.label}></canvas>
+            <canvas id="pol-bench-ov" aria-hidden="true"></canvas>
+            <div class="pol-hit" id="pol-bench-hit" tabindex="0" role="application" aria-label={FIGS.bench.help}></div>
+            <Busy id="pol-bench-busy" text="読み込み中…" center />
+            <p class="pol-msg" id="pol-bench-msg" role="status" hidden></p>
+          </div>
+          <div class="pol-scene">
+            <div class="pol-fig" id="pol-view">
+              <canvas id="pol-view-gl" role="img" aria-label={FIGS.view.label}></canvas>
+              <canvas id="pol-view-ov" aria-hidden="true"></canvas>
+              <div class="pol-hit" id="pol-view-hit" tabindex="0" role="application" aria-label={FIGS.view.help}></div>
+              <Busy id="pol-view-busy" text="読み込み中…" center />
+              <p class="pol-msg" id="pol-view-msg" role="status" hidden></p>
+            </div>
+            <div class="pol-pass">
+              <span class="pol-cap">偏光板を通る割合</span>
+              {[0, 1].map((i) => <div class="pol-row" id={`pol-r${i}`}><span id={`pol-l${i}`}></span><b id={`pol-n${i}`}></b><i></i></div>)}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pol-bar">
+        <div class="pol-ctl"><label for="pol-a" id="pol-an">透過軸</label><span class="sl"><input id="pol-a" type="range" min="0" max="180" step="1" value="0" /></span><output id="pol-ao" for="pol-a"></output></div>
+        <div class="pol-ctl" id="pol-xb"><label for="pol-x" id="pol-xn">見下ろす角度</label><span class="sl pol-short"><input id="pol-x" type="range" min="30" max="75" step="1" value="37" /></span><output id="pol-xo" for="pol-x"></output></div>
+        <div class="pol-ctl" id="pol-vb" hidden><Seg id="pol-volt" label="電圧" choices={VOLTS} value="0" nosave /></div>
+        <div class="pol-ctl" id="pol-eb" hidden><Seg id="pol-eye" label="めがねのレンズ" choices={EYES} value="1" nosave /></div>
+        <div class="pol-ctl pol-scene"><Seg id="pol-range" label="偏光板の範囲" choices={RANGES} value="disc" /></div>
+        <div class="pol-ctl pol-scene"><LedToggle id="pol-see" label="振動の向き" on /></div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ" class="pol-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/polarization/client';
+    </script>
+  </Fragment>
+</ToolLayout>

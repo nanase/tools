@@ -36,6 +36,7 @@ put(['sort', 'list-queue-stack', 'binary-heap', 'b-tree', 'red-black-tree', 'dic
   play: '#tp-pp',
   dur: 20,
 });
+put(['theremin'], { click: ['#tmn-demo'], dur: 25 });
 put(['thunder'], { click: ['#th-pp'], dur: 25 });
 put(['noise', 'doppler', 'reverb', 'temperament', 'bifurcation', 'biquad', 'fir', 'iir', 'pole-zero', 'jjy'], {
   click: ['#playBtn'],
@@ -55,6 +56,7 @@ put(['vvvf'], { click: ['#vv-auto'], dur: 40 });
 put(['chord-progression'], { click: ['#cp-pp'], dur: 30 });
 put(['rhythm-machine'], { click: ['#rm-pp'], dur: 30 });
 put(['waveform'], { click: ['#wf-pp'], dur: 20 });
+put(['audio-corruption'], { click: ['#auc-play'], dur: 15 });
 put(['cd'], { click: ['#cd-snd'], dur: 30 });
 put(['fm-radio'], { click: ['#fr-pp'], dur: 30 });
 put(['am-radio'], { click: ['#am-pp'], dur: 30 });
@@ -102,6 +104,7 @@ put(['counter-tick'], { page: 'counter', js: ctPress(0, [13, 14, 15]), dur: 15 }
 put(['state-machine'], { click: ['#sm-sd'], dur: 30 });
 put(['music-box'], { click: ['#mbx-pp'], dur: 30 });
 put(['music-siren'], { click: ['#msr-pp'], dur: 30 });
+put(['scales'], { click: ['#wsc-pp'], dur: 30 });
 put(['suikinkutsu'], { click: ['#sk-snd'], dur: 30 });
 /* 楽器ごとに板も曲も違うので、4 つとも測る */
 put(['xylophone'], { click: ['#tp-pp'], dur: 30 });

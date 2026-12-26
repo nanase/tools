@@ -370,13 +370,14 @@ export class Road {
 
   /* ---------- 横断歩道と歩道 ---------- */
 
-  /** 縁石の y（腕の x の所）。角の丸みで広がる。side は入口側が 1・出口側が −1 */
-  kerb(arm: number, side: number, x: number): number {
+  /** 縁石の y（腕の x の所）。角の丸みで広がる。side は入口側が 1・出口側が −1。back を渡すと、縁石から歩道の側へ back だけ離れた線の y */
+  kerb(arm: number, side: number, x: number, back = 0): number {
     const sec = this.sec(arm),
+      r = CORNER - back,
       base = side > 0 ? this.kerbIn(arm, x) : sec.out,
       across = side > 0 ? this.other(arm).out : this.other(arm).in,
       u = across + CORNER - x;
-    return u <= 0 ? base : base + CORNER - Math.sqrt(Math.max(0, CORNER ** 2 - Math.min(u, CORNER) ** 2));
+    return u <= 0 ? base + back : base + CORNER - Math.sqrt(Math.max(0, r ** 2 - Math.min(u, r) ** 2));
   }
 
   /** 腕 arm の横断歩道の長さ */
@@ -436,7 +437,8 @@ export class Road {
   walkDiagonal(i: number, u: number, v: number): WalkRoute {
     const a = this.cornerPoint(i),
       b = this.cornerPoint((i + 2) % 4),
-      side = (u - 0.5) * 3.4,
+      /* 列の幅は、角に立つ信号機の柱に体が触れない広さ */
+      side = (u - 0.5) * 3,
       deep = 0.4 + v * 1.4,
       on = (c: Pose, d: number, k: number) => ({ x: c.x + c.hx * d - c.hy * k, y: c.y + c.hy * d + c.hx * k }),
       out = (arm: number, c: Pose, k: number) => {

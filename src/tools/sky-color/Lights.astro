@@ -1,0 +1,17 @@
+---
+// 3 つの光の比べ方。棒と色の見本は client.ts が描く
+const LIGHTS = [
+  ['太陽を出た光', 'ほかのグラフでは灰色', '大気に入る前の太陽の光の、波長ごとの強さ'],
+  ['まっすぐ届く光', '', '空気を通り抜けてまっすぐ届く光の、波長ごとの強さ'],
+  ['散らばって届く光', '', '選んだ空から届く光の、波長ごとの強さ'],
+] as const;
+---
+<div class="sky-lights">
+  {LIGHTS.map(([name, sub, label], i) => (
+    <section class="sky-l" id={`sky-l${i}`}>
+      <span class="sky-sw" aria-hidden="true"></span>
+      <h3>{name}<small>{sub}</small></h3>
+      <canvas role="img" aria-label={label}></canvas>
+    </section>
+  ))}
+</div>

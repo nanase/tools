@@ -3,10 +3,10 @@
 import { pixelRatio } from '@lib/gfx/canvas';
 import { parseRgb } from '@lib/gfx/color';
 import { surface } from '@lib/gfx/wave-canvas';
+import { FS } from '@lib/mp3/encoder';
 import { clamp } from '@lib/num/clamp';
 import { powerDb } from '@lib/num/db';
 import { cssVars } from '@lib/ui/theme';
-import { FS } from './encoder';
 import { bandOf, type Spectrogram } from './evaluate';
 
 export interface Col {
