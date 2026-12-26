@@ -52,6 +52,7 @@ import * as gif from '@lib/cards/arts/gif';
 import * as gl from '@lib/cards/arts/gl';
 import * as gm from '@lib/cards/arts/gm';
 import * as gp from '@lib/cards/arts/gp';
+import * as gsnd from '@lib/cards/arts/gsnd';
 import * as gt from '@lib/cards/arts/gt';
 import * as gy from '@lib/cards/arts/gy';
 import * as hl from '@lib/cards/arts/hl';
@@ -154,6 +155,7 @@ import * as tu from '@lib/cards/arts/tu';
 import * as tv from '@lib/cards/arts/tv';
 import * as vc from '@lib/cards/arts/vc';
 import * as vn from '@lib/cards/arts/vn';
+import * as vo from '@lib/cards/arts/vo';
 import * as vv from '@lib/cards/arts/vv';
 import * as wb from '@lib/cards/arts/wb';
 import * as wd from '@lib/cards/arts/wd';
@@ -191,6 +193,7 @@ const ARTS = {
   fy,
   dp,
   nz,
+  gsnd,
   gt,
   gy,
   eg,
@@ -325,6 +328,7 @@ const ARTS = {
   ab,
   cas,
   sci,
+  vo,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

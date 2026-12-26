@@ -59,6 +59,7 @@ put(['waveform'], { click: ['#wf-pp'], dur: 20 });
 put(['audio-corruption'], { click: ['#auc-play'], dur: 15 });
 put(['cd'], { click: ['#cd-snd'], dur: 30 });
 put(['speaker'], { click: ['#spk-on'], dur: 30 });
+put(['game-sound'], { click: ['#tp-pp'], dur: 30 });
 put(['fm-radio'], { click: ['#fr-pp'], dur: 30 });
 put(['am-radio'], { click: ['#am-pp'], dur: 30 });
 put(['record'], { click: ['#rd-play'], dur: 30 });
@@ -112,3 +113,8 @@ put(['suikinkutsu'], { click: ['#sk-snd'], dur: 30 });
 put(['xylophone'], { click: ['#tp-pp'], dur: 30 });
 for (const k of ['marimba', 'glock', 'vibes'])
   put([`xylophone-${k}`], { page: 'xylophone', click: [`#xy-kind [data-v="${k}"]`, '#tp-pp'], dur: 30 });
+/* 話す人とささやき声で、大きさが変わらないかを見る。設定は次の場面にも残るので、毎回選び直す */
+put(['voice'], { click: ['#vo-play'], dur: 4 });
+put(['voice-female'], { page: 'voice', click: ['#vo-who [data-v="f"]', '#vo-play'], dur: 4 });
+put(['voice-child'], { page: 'voice', click: ['#vo-who [data-v="c"]', '#vo-play'], dur: 4 });
+put(['voice-whisper'], { page: 'voice', click: ['#vo-who [data-v="m"]', '#vo-wh', '#vo-play'], dur: 4 });

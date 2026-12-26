@@ -1,0 +1,25 @@
+---
+/** 五十音のボタン。左に清音、右に濁音と半濁音。「を」「ん」は、わ行の空きに置く。押したときの動きは client.ts */
+import { ipaOf } from './ipa';
+import { kanaOf, one, ROWS, V5 } from './rows';
+
+const EX: Partial<Record<string, string>> = { u: 'を', o: 'ん' };
+const cols = ROWS.map(([r]) =>
+  V5.map((v) => {
+    const ex = r === 'w' ? EX[v] : undefined,
+      k = ex ?? kanaOf(r, v);
+    return { k, r: ex ? 'a' : r, v, ipa: k && ipaOf([one(k)], 0) };
+  }),
+);
+---
+<div class="vo-keys" role="group" aria-label="1 音ずつ鳴らす">
+  {[cols.slice(0, 10), cols.slice(10)].map((g) => (
+    <div class="vo-50">
+      {g.map((c) => (
+        <div class="vo-col">
+          {c.map(({ k, r, v, ipa }) => k ? <button type="button" class="chip" data-kn={k} data-kr={r} data-kv={v}>{k}<span class="vo-ipa">{ipa}</span></button> : <span></span>)}
+        </div>
+      ))}
+    </div>
+  ))}
+</div>
