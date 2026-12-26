@@ -410,11 +410,14 @@ function make(m: Want): void {
     p ??= restore(s, use);
     if (!base) for (let i = 1; i < M; i++) if (use(i)) sum += power(s, i) / (3 * M);
   }
-  const gain = base > 0.5 || sum < 1e-6 ? 1 : boost(sum, m.mode === 'pen' ? 256 : 16),
-    up = 128 * (1 - base),
+  /* 平均の明るさを含まない絵は、灰色を中心にして強める。いちばんゆるやかな層を付け外しする途中は、平均の明るさに倍率を掛けず、倍率も少しずつ変える */
+  const top = sum < 1e-6 ? 1 : boost(sum, m.mode === 'pen' ? 256 : 16),
+    gain = top ** (1 - base),
+    mid = [s.co[0][0], s.co[1][0], s.co[2][0]].map((v) => (base * v) / N),
     o = new Uint8ClampedArray(4 * n * n);
   for (let i = 0; i < n * n; i++) {
-    for (let c = 0; c < 3; c++) o[4 * i + c] = up + gain * p[c][i];
+    for (let c = 0; c < 3; c++)
+      o[4 * i + c] = gain === 1 ? 128 * (1 - base) + p[c][i] : 128 * (1 - base) + mid[c] + gain * (p[c][i] - mid[c]);
     o[4 * i + 3] = 255;
   }
   let e = 0;
@@ -438,7 +441,7 @@ function make(m: Want): void {
       kind: m.kind,
       n,
       px: o,
-      gain,
+      gain: base ? 1 : gain,
       miss: base === 1 && whole ? (Math.sqrt(e / (3 * M)) / 255) * 100 : null,
       same: whole && e === 0,
       gapX,

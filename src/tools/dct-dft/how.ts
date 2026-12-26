@@ -167,15 +167,16 @@ class Tiny {
       cx = dct ? x : x + s / 2,
       cy = dct ? y : y + s / 2,
       r = Math.max(0, lit) * u * (dct ? 2 : 1);
+    const shown = g.globalAlpha;
     g.save();
     g.beginPath();
     g.rect(x, y, s, s);
     g.clip();
     g.fillStyle = '#000';
     g.fillRect(x, y, s, s);
-    g.globalAlpha = 0.28;
+    g.globalAlpha = 0.28 * shown;
     g.drawImage(this.spec, x, y, s, s);
-    g.globalAlpha = 1;
+    g.globalAlpha = shown;
     g.save();
     g.beginPath();
     g.arc(cx, cy, r, 0, TAU);

@@ -34,6 +34,8 @@ export class Engine {
   private quiet = 0;
   /** 注文した絵が戻るのを待っている */
   waiting = false;
+  /** どの頼み先でも計算できなかった。以後の頼みは捨てる */
+  dead = false;
 
   constructor(private readonly h: EngineHooks) {
     this.open();
@@ -72,7 +74,7 @@ export class Engine {
     this.waiting = false;
     this.quiet = 0;
     if (++this.fails > TRIES) {
-      this.send = () => {};
+      this.dead = true;
       this.h.onDead();
       return;
     }
@@ -91,12 +93,14 @@ export class Engine {
   }
 
   ask(m: Ask, move: Transferable[] = []): void {
+    if (this.dead) return;
     if (m.t === 'load') this.waiting = false;
     this.send(m, move);
   }
 
   /** 絵を注文する。戻るまで waiting になる */
   order(m: Want): void {
+    if (this.dead) return;
     this.waiting = true;
     this.quiet = 0;
     this.send(m, []);

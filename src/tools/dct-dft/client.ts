@@ -20,7 +20,7 @@ import { loadPhoto, OWN, PHOTO0, square } from './photos';
 initToolPage();
 
 /** 写真の一辺の画素。狭い画面では半分にして、計算を 4 分の 1 にする */
-const N = matchMedia(widthQuery('--min-720')).matches ? 1024 : 512;
+const N = widthQuery('--min-720').matches ? 1024 : 512;
 /** 波の細かさの上限（右下の角） */
 const FINEST = N * Math.SQRT1_2;
 
@@ -69,7 +69,10 @@ const engine = new Engine({
   local: () => import('./core'),
   onReply: receive,
   onSwitch: handOver,
-  onDead: () => setText('#dct-state', '計算できませんでした。'),
+  onDead: () => {
+    settle();
+    setText('#dct-state', '計算できませんでした。');
+  },
 });
 
 function receive(m: Reply): void {
@@ -98,7 +101,7 @@ function receive(m: Reply): void {
 /** 写真となぞった所を渡し、計算を初めから頼む */
 function handOver(): void {
   const x = source?.getContext('2d', { willReadFrequently: true });
-  if (!x) return;
+  if (!x || engine.dead) return;
   const rgba = x.getImageData(0, 0, N, N).data as Uint8ClampedArray<ArrayBuffer>;
   song++;
   joined = null;
@@ -319,9 +322,11 @@ function use(m: typeof mode): void {
   mode = m;
   stale = true;
   press();
+  readOut();
   loop.start();
 }
 function replay(): void {
+  if (engine.dead) return;
   mode = 'layers';
   on.fill(0);
   w.fill(0);
@@ -329,6 +334,7 @@ function replay(): void {
   sent = 0;
   stale = true;
   press();
+  readOut();
   loop.start();
 }
 for (const [l, b] of layers.entries()) {
@@ -357,19 +363,25 @@ for (const [l, b] of layers.entries()) {
 
 /* ---------- 結果の絵をつかむ・なぞる ---------- */
 let last: readonly [x: number, y: number] | null = null;
+/** 読み上げる輪の大きさ */
+function readOut(): void {
+  const r = Math.round(mode === 'layers' ? EDGE[HELD] : ring);
+  spec.ariaValueNow = String(r);
+  spec.ariaValueText = `写真の幅の中で ${r} 回くり返す波${hand === 'out' ? 'より細かい波' : 'まで'}`;
+}
 function setRing(r: number): void {
   tried = true;
   ring = clamp(r, 1.5, FINEST);
-  spec.ariaValueNow = String(Math.round(ring));
-  spec.ariaValueText = `写真の幅の中で ${Math.round(ring)} 回くり返す波${hand === 'out' ? 'より細かい波' : 'まで'}`;
   use(hand);
 }
 function trace(e: PointerEvent): void {
   const box = spec.getBoundingClientRect(),
     per = (kind ? N / 2 : N) / box.width,
     mid = kind ? 0 : box.width / 2,
-    x = (e.clientX - box.left - mid) * per,
-    y = (e.clientY - box.top - mid) * per;
+    /* DCT の絵の外へはみ出しても、反対の向きには折り返さない */
+    least = kind ? 0 : -Infinity,
+    x = Math.max(least, (e.clientX - box.left - mid) * per),
+    y = Math.max(least, (e.clientY - box.top - mid) * per);
   if (hand !== 'pen') {
     grip = Math.atan2(y, x);
     setRing(Math.hypot(x, y));
@@ -388,6 +400,7 @@ function trace(e: PointerEvent): void {
   use('pen');
 }
 spec.addEventListener('pointerdown', (e) => {
+  if (e.button) return;
   spec.setPointerCapture(e.pointerId);
   drag = true;
   last = null;
@@ -407,9 +420,10 @@ function lift(): void {
 }
 spec.addEventListener('pointerup', lift);
 spec.addEventListener('pointercancel', lift);
+spec.addEventListener('lostpointercapture', lift);
 spec.addEventListener('keydown', (e) => {
   const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
-  if (!d || hand === 'pen') return;
+  if (!d || hand === 'pen' || e.altKey || e.ctrlKey || e.metaKey) return;
   e.preventDefault();
   setRing((mode === 'layers' ? EDGE[HELD] : ring) * 1.12 ** d);
 });
@@ -473,7 +487,13 @@ function show(id: string, pic: HTMLCanvasElement): void {
   trail = [];
   handOver();
   note();
-  if (mode === 'layers' && !aim) replay();
+  if (mode === 'layers') {
+    if (aim) {
+      /* 写真の外側を見ている間は、重ねる動きを省く */
+      on.fill(1);
+      press();
+    } else replay();
+  }
   behind();
 }
 async function choose(v: string): Promise<void> {
@@ -490,8 +510,14 @@ async function choose(v: string): Promise<void> {
   const id = v === OWN ? PHOTO0 : v,
     pic = await loadPhoto(id, N).catch(() => null);
   if (mine !== pick) return;
-  if (pic) show(id, pic);
-  else setText('#dct-state', '写真を読み込めませんでした。');
+  if (pic) {
+    show(id, pic);
+    return;
+  }
+  /* 選び直せるように、選択を今の写真へ戻す */
+  photo$.set(photoId);
+  tell('写真を読み込めませんでした。', true);
+  if (!source) setText('#dct-state', '写真を読み込めませんでした。');
 }
 bindFileInput($('#dct-file-btn'), $<HTMLInputElement>('#dct-file'), [stage, setup], async (f) => {
   const mine = ++pick;
@@ -511,4 +537,5 @@ const photo$ = new Choice<string>($('#p-photo'), (v) => void choose(v));
 watch();
 void choose(photo$.value);
 spec.ariaValueMax = String(Math.round(FINEST));
+readOut();
 mountHow($('#dct-how'));

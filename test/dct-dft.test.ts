@@ -213,6 +213,20 @@ describe('写真の計算', () => {
       expect(worst(m.px, src)).toBe(0);
     }
   });
+  it('いちばんゆるやかな層を付け外しする途中も、平均の明るさは灰色と元の写真の間に収まる', async () => {
+    const src = await load(),
+      mean = (px: ArrayLike<number>): number => {
+        let s = 0;
+        for (let i = 0; i < px.length; i += 4) s += px[i];
+        return s / (px.length / 4);
+      };
+    const whole = mean(src);
+    for (const w0 of [0.05, 0.1, 0.3, 0.5, 0.7, 0.95]) {
+      const m = await made({ mode: 'layers', w: [w0, 0, 0, 0, 0, 0] });
+      expect(Math.abs(mean(m.px) - (128 + (whole - 128) * w0))).toBeLessThan(2);
+      expect(m.gain).toBe(1);
+    }
+  });
   it('輪を広げるほど元の写真に近づく', async () => {
     await load();
     for (const kind of [0, 1] as const) {
@@ -374,13 +388,15 @@ describe('計算の頼み先', () => {
     await vi.waitFor(() => expect(local.take).toHaveBeenCalledWith({ t: 'wipe' }));
   });
   it('画面側でも計算できなければ、1 度だけ知らせる', async () => {
-    const { hooks } = setup({
+    const { hooks, engine } = setup({
       spawn: () => {
         throw new Error('作れない');
       },
       local: () => Promise.reject(new Error('読めない')),
     });
     await vi.waitFor(() => expect(hooks.onDead).toHaveBeenCalledTimes(1));
+    engine.order(want);
+    expect(engine.waiting).toBe(false);
   });
 });
 
