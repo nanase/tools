@@ -32,6 +32,11 @@ import { math, trim } from './view';
 
 initToolPage();
 initTips($('.sci-page'));
+/* 式の欄の高さ。画面より高いときに留める位置を、style.css で決めるのに使う */
+new ResizeObserver(([e]) => {
+  const el = e.target as HTMLElement;
+  el.style.setProperty('--sci-h', `${el.offsetHeight}px`);
+}).observe($('.sci-main'));
 interface Past {
   id: number;
   root: Row;

@@ -152,13 +152,12 @@
   .sci-num5 .sci-t{height:42px}
 }
 @media (--pc){
-  .sci-page{grid-template-columns:minmax(0,1fr) 392px;grid-template-areas:"fig side";align-items:start}
-  .sci-page>.sci-main{grid-area:fig}
-  .sci-page>.col{grid-area:side}
-  .sci-page>.a-thy{grid-column:1/-1}
-  /* 右の欄が長くても、式と答えを画面に残す */
-  .sci-page>.sci-main{position:sticky;top:calc(var(--rail-h) + 12px)}
+  /* 左右の 2 列だけを包み、式の留まる範囲をその中に限る。「計算の決まりと出典」に重ねないため */
+  .sci-cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) 392px;align-items:start}
+  /* 右の欄が長くても、式と答えを画面に残す。画面に入りきらない高さなら、下端のキーまで見えてから留める */
+  .sci-main{position:sticky;top:min(calc(var(--rail-h) + 12px),calc(100vh - var(--sci-h,0px) - 12px))}
 }
+@media (--not-pc){.sci-cols{display:contents}}
 .sci-page{--c-fn:var(--ch2);--c-k:var(--ch1);--c-op:var(--ink-2)}
 /* 関数・定数・演算の色。部品と式でそろえる */
 .sci-page :is(.sci-nm,.sci-low>.sci-nm){color:var(--c-fn)}
