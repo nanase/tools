@@ -650,7 +650,7 @@ const LIST = [
     t: '配線の発熱',
     d: '電流を流した導線の発熱と熱の広がりを計算します',
     ic: 'wh',
-    r: ['pcb-coil', 'outlet-voltage', 'passive-combination', 'catalytic-warmer'],
+    r: ['pcb-coil', 'outlet-voltage', 'passive-combination', 'power-transmission'],
     k: 'ジュール熱 温度上昇 許容電流 溶断 ヒューズ 表皮効果 対流 放射 プルーム 銅線 電線 パターン 基板 プリント基板 ipc-2152 joule heating ampacity fusing current trace temperature',
   },
   {
@@ -659,8 +659,17 @@ const LIST = [
     t: 'コンセントの電圧',
     d: 'コンセントの電圧の決まり方と事故の起こり方を確かめます',
     ic: 'ov',
-    r: ['wire-heating', 'vvvf', 'ac-adapter', 'fluorescent-lamp'],
+    r: ['wire-heating', 'vvvf', 'ac-adapter', 'power-transmission'],
     k: 'コンセント outlet socket プラグ plug 電源 商用電源 電灯線 mains 交流 ac 100v 200v 230v 400v 120v 電圧 voltage 実効値 rms 正弦波 波形 50hz 60hz 周波数 単相 単相3線式 単相三線式 split phase 三相 三相交流 three phase 三相4線式 V結線 Y結線 スター結線 変圧器 トランス transformer 柱上変圧器 電柱 中性線 neutral 活線 live 欠相 中性線欠相 断線 過電圧 overvoltage 漏電 感電 electric shock アース 接地 earth ground 漏電遮断器 elcb rcd gfci ブレーカ breaker 分電盤 tt tn 海外 アメリカ ヨーロッパ テスタ multimeter シミュレータ simulator',
+  },
+  {
+    id: 'power-transmission',
+    c: '電子回路',
+    t: '送電',
+    d: '家で使う電力や電線の長さを変えて交流と直流を比べます',
+    ic: 'pwr',
+    r: ['outlet-voltage', 'ac-adapter', 'wire-heating', 'battery'],
+    k: '送電 送電線 power transmission transmission line 電力 電力網 送電網 power grid 配電 distribution 交流 ac alternating current 直流 dc direct current 直流送電 hvdc 高圧直流送電 電圧 voltage 高圧 高電圧 high voltage 昇圧 降圧 変圧器 トランス transformer 変換器 変換所 インバータ converter 変電所 substation 送電ロス 送電損失 電力損失 損失 loss ジュール熱 joule heating 電圧降下 voltage drop 抵抗 resistance オームの法則 ohm 充電電流 charging current 静電容量 capacitance インダクタンス inductance 分布定数 分路リアクトル shunt reactor フェランチ効果 ferranti effect 風車 風力発電 wind turbine 発電機 generator 電線 電柱 6600v 50hz エジソン edison テスラ tesla 電流戦争',
   },
   {
     id: 'ac-adapter',
