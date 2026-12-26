@@ -92,7 +92,14 @@ function line(s: Song, text: string, t0: number): { t: number; ev: Note[] } {
 /** 記号の並びから、始まりと長さを取り出す */
 function* steps(p: string, from: number, to: number, bar: number): Generator<[number, number, string]> {
   for (let r = from; r < to; r++) {
-    const x = p[r % bar];
+    let x = p[r % bar];
+    /* 伸ばしている間に和音が替わったら、新しい和音の音で鳴らし直す */
+    if (r === from && x === '-')
+      x =
+        p
+          .slice(0, r % bar)
+          .replace(/-+$/, '')
+          .at(-1) ?? x;
     if (!x || x === '-' || x === '.') continue;
     let d = 1;
     while (r + d < to && (r + d) % bar && p[(r + d) % bar] === '-') d++;

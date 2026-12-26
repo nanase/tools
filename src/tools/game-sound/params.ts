@@ -282,4 +282,9 @@ export const SAME: Record<Kind, readonly Key[]> = {
   tri: ['len', 'arp', 'as', 'vd', 'vr', 'sl'],
   noise: ['vol', 'len', 'pit', 'mode'],
 };
-export const applyPreset = (now: Patch, p: Patch): Patch => ({ ...p, ec: p.ec || now.ec, kick: now.kick });
+/** ひな形を当てる。エコーのないひな形では、曲（song）のエコーに戻す */
+export const applyPreset = (now: Patch, p: Patch, song: Patch): Patch => ({
+  ...p,
+  ec: p.ec || song.ec,
+  kick: now.kick,
+});

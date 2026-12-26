@@ -31,7 +31,8 @@ export class ChipAudio {
       n.port.postMessage({ type: 'tab', tab: makeTables() } satisfies Msg);
       this.taps = [1, 2, 3, 4].map((k) => {
         const t = ac.createAnalyser();
-        t.fftSize = 4096;
+        /* 三角波の 36 ミリ秒と、左端をそろえるための余りが入る長さ */
+        t.fftSize = 2 ** Math.ceil(Math.log2(ac.sampleRate * 0.08));
         n.connect(t, k);
         return t;
       });

@@ -71,6 +71,16 @@ describe('曲', () => {
       }
     }
   });
+  it('伸ばしている間に和音が替わっても、低音が途切れない', () => {
+    /* 2 小節目は G・D7・G・D が 4 行ずつで、低音は 8 行ずつ伸ばす */
+    const b = tune('ode').tr[2].filter((x) => !x.hit && x.t >= 16 && x.t < 32);
+    expect(b.map((x) => [x.t, x.d])).toEqual([
+      [16, 4],
+      [20, 4],
+      [24, 4],
+      [28, 4],
+    ]);
+  });
   it('旋律の音符は重ならない', () => {
     for (const w of tunes)
       for (let i = 1; i < w.tr[0].length; i++) {
@@ -258,7 +268,10 @@ describe('調整の項目', () => {
         ).toBe(true);
   });
   it('プリセットを選んでも、曲のエコーとバスドラムは残る', () => {
-    const p = applyPreset({ ...preset(0, 'lead'), ec: 30, kick: 0 }, preset(0, 'bell'));
+    const p = applyPreset({ ...preset(0, 'lead'), ec: 50, kick: 0 }, preset(0, 'bell'), {
+      ...preset(0, 'lead'),
+      ec: 30,
+    });
     expect(p.ec).toBe(30);
     expect(p.kick).toBe(0);
     expect(p.dec).toBe(40);
@@ -276,8 +289,6 @@ describe('楽譜としくみ', () => {
   it('しくみは 6 工程で、文は 25〜45 字', () => {
     expect(STEPS).toHaveLength(6);
     for (const s of STEPS)
-      for (const t of s.p.split('。').filter(Boolean)) {
-        expect(t.length, t).toBeLessThanOrEqual(45);
-      }
+      for (const t of [s.p].flat().join('').split('。').filter(Boolean)) expect(t.length, t).toBeLessThanOrEqual(45);
   });
 });

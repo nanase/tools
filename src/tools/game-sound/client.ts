@@ -1,6 +1,7 @@
 /** レトロゲーム音源のページ: 曲・4 つの波形と流れる楽譜・選んだ音の調整をつなぐ */
 import { evenLine, Transport } from '@lib/music/transport';
 import { initToolPage } from '@lib/page/tool-page';
+import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
 import { asleep } from '@lib/ui/device';
 import { $, $$, setText } from '@lib/ui/dom';
@@ -17,7 +18,7 @@ import { KIND, type Kind, type Patch, PRESETS, preset, render, type Take, type T
 import { curve, type Look, roll, rowsIn, tag, wave } from './view';
 
 const root = $('#gsn'),
-  phone = matchMedia('(max-width:899px)'),
+  wide = widthQuery('--min-900'),
   calm = matchMedia('(prefers-reduced-motion:reduce)');
 /* 選択肢の行の値は曲ごとに決まるので、前に選んだ値を戻さない */
 for (const k of ['hear', 'duty', 'mode', 'kick', 'arp']) forget(`c:p-${k}`);
@@ -41,6 +42,8 @@ let w: Tune = tune(key),
   lapped = false,
   playing = false,
   speed = 1,
+  /** 楽譜を引く前に鳴っていたか */
+  resume = false,
   /** 音源から最後に位置が届いた時刻 */
   heard = 0,
   dirty = true;
@@ -77,7 +80,10 @@ function run(on: boolean): void {
   dirty = true;
 }
 async function start(row: number): Promise<void> {
-  pos = Math.round(row * w.fpr);
+  const at = Math.round(row * w.fpr);
+  /* 別の位置へ移ったら、1 周目として扱う */
+  if (Math.abs(at - pos) > 1) lapped = false;
+  pos = at;
   run(true);
   tp.sync();
   const ok = await audio.ready();
@@ -109,7 +115,10 @@ function jump(f: number): void {
   tp.pause();
 }
 document.addEventListener('visibilitychange', () => {
-  if (asleep()) tp.pause();
+  if (!asleep()) return;
+  /* 楽譜を引いている間に隠れたら、離しても鳴らし直さない */
+  resume = false;
+  tp.pause();
 });
 
 const menu = new PickMenu($('#gsn-tune'), (k) => {
@@ -182,7 +191,7 @@ const menus = (Object.keys(PRESETS) as Kind[]).map((kind) => ({
   kind,
   el: $(`#gsn-p-${kind}`),
   menu: new PickMenu($(`#gsn-p-${kind}`), (k) => {
-    w.pat[sel] = applyPreset(w.pat[sel], preset(sel, k));
+    w.pat[sel] = applyPreset(w.pat[sel], preset(sel, k), base[sel]);
     fill();
     changed();
     if (!playing) void start(pos / w.fpr);
@@ -220,7 +229,7 @@ function fill(): void {
       prm.set(x.d.k, on ? to(p[x.key]) : x.d.v, { silent: true });
     } else if (x.c) {
       const c = picks.get(x.c.k),
-        none = x.c.choices[0][0];
+        none = String(x.c.choices[0][0]);
       c?.setDefault(on ? String(b[x.key]) : none);
       c?.set(on ? String(p[x.key]) : none);
     }
@@ -297,8 +306,7 @@ const score = $<HTMLCanvasElement>('#gsn-roll');
   let id: number | null = null,
     x0 = 0,
     from = 0,
-    moved = false,
-    was = false;
+    moved = false;
   score.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || id !== null) return;
     id = e.pointerId;
@@ -309,14 +317,16 @@ const score = $<HTMLCanvasElement>('#gsn-roll');
     if (e.pointerId !== id) return;
     const d = e.clientX - x0;
     if (!moved) {
-      if (Math.abs(d) < 4) return;
+      /* 楽譜の外で離したマウスは、離した知らせが届かない */
+      if (e.pointerType === 'mouse' && !(e.buttons & 1)) id = null;
+      if (id === null || Math.abs(d) < 4) return;
       moved = true;
-      was = playing;
+      resume = playing;
       from = pos;
       x0 = e.clientX;
       score.setPointerCapture(id);
       score.classList.add('drag');
-      if (was) run(false);
+      if (resume) run(false);
       return;
     }
     const W = score.clientWidth;
@@ -330,7 +340,7 @@ const score = $<HTMLCanvasElement>('#gsn-roll');
     id = null;
     score.classList.remove('drag');
     if (!moved) return;
-    playing = was;
+    playing = resume;
     jump(pos);
   };
   score.addEventListener('pointerup', end);
@@ -340,6 +350,7 @@ const score = $<HTMLCanvasElement>('#gsn-roll');
 /* ---------- 描画 ---------- */
 const tables = makeTables(),
   buf = [0, 1, 2, 3].map(() => new Float32Array(4096)),
+  got: Float32Array<ArrayBuffer>[] = [],
   waves = $$<HTMLCanvasElement>('.gsn-w'),
   tags = $$('.gsn-n i'),
   cv = $<HTMLCanvasElement>('#gsn-cv');
@@ -360,15 +371,18 @@ function draw(): void {
   const live = playing && audio.taps.length === 4 && performance.now() - heard < 400,
     l: Look = { w, take, heard: heardOf(), sel };
   if (live) {
-    for (let c = 0; c < 4; c++) audio.taps[c].getFloatTimeDomainData(buf[c] as Float32Array<ArrayBuffer>);
+    audio.taps.forEach((t, c) => {
+      if (got[c]?.length !== t.fftSize) got[c] = new Float32Array(t.fftSize);
+      t.getFloatTimeDomainData(got[c]);
+    });
     still = -1;
   } else if (dirty || still !== Math.floor(pos)) {
     still = Math.floor(pos);
     frozen();
   }
   for (let c = 0; c < 4; c++) {
-    const ms = (c === 2 ? 26 : 13) * (phone.matches ? 1 : 1.4);
-    wave(waves[c], c, buf[c], live ? audio.rate : 48000, ms, !l.heard[c]);
+    const ms = (c === 2 ? 26 : 13) * (wide.matches ? 1.4 : 1);
+    wave(waves[c], c, live ? got[c] : buf[c], live ? audio.rate : 48000, ms, !l.heard[c]);
     const t = tag(l, c, pos);
     if (tags[c].textContent !== t) tags[c].textContent = t;
   }
@@ -402,6 +416,11 @@ frameLoop(
     if (playing) {
       if (performance.now() - heard < 400) move(pos + dt * FPS * speed);
       tp.setPos(pos / w.fpr);
+    } else if (Math.abs(tp.at * w.fpr - pos) > 1e-3) {
+      /* 止まっている間に、位置の欄か頭へ戻るボタンで動かした */
+      lapped = false;
+      pos = tp.at * w.fpr;
+      dirty = true;
     }
     if (dirty || playing) draw();
     dirty = false;

@@ -425,7 +425,7 @@ B5-4 A5-4 A5-4 | r-4 A5-4 B5-4 | D6-4 C6-4 C6-4 | r-4 F#5-4 A5-4 | A5-8 G5-4 | F
     lo: 54,
     pat: ['square', 'chord', 'bass', 'drum'],
     ec: 30,
-    db: -0.6,
+    db: -0.8,
     st: {
       a: { p2: 'x---x---x---x---', ba: '1-1-8-1-1-1-8-1-', dr: 'k.h.s.h.k.k.s.h.' },
       b: { dr: 'k.h.s.h.ssssstts' },
