@@ -67,16 +67,16 @@ export function drawPhoto(cv: HTMLCanvasElement, sides: readonly Sheets[], v: Vi
   g.save();
   g.translate(W / 2, W / 2);
   g.scale(k, k);
-  if (v.turn < 1) spread(g, sides[0].pic, 1, k, v);
-  if (v.turn > 0) spread(g, sides[1].pic, v.turn, k, v);
+  if (v.turn < 1) spread(g, sides[0].pic, 1, v);
+  if (v.turn > 0) spread(g, sides[1].pic, v.turn, v);
   if (v.zoom > 0) frame(g, sides[v.kind].made, k, v);
   g.restore();
 }
 /** 写真を並べる。DFT から DCT へ切り替わるにつれて、隣の写真が裏返る */
-function spread(g: G, pic: HTMLCanvasElement, alpha: number, k: number, { n, zoom, turn }: View): void {
+function spread(g: G, pic: HTMLCanvasElement, alpha: number, { n, zoom, turn }: View): void {
   const R = zoom > 0 ? 2 : 0,
-    /* 隣との間に地の色のすき間が出ないよう、わずかに重ねる */
-    lap = zoom > 0 ? 0.35 / k : 0;
+    /* 隣との間に地の色が透けないよう、画面の 0.6 画素ずつ重ねる（両側で 1 画素を超えないと透ける） */
+    lap = zoom > 0 ? 0.6 / g.getTransform().a : 0;
   for (let j = -R; j <= R; j++)
     for (let i = -R; i <= R; i++) {
       g.save();

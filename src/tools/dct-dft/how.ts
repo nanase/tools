@@ -278,22 +278,27 @@ function tiles(g: G, k: number, flip: boolean): void {
     x = (W - s) / 2,
     y = (H - s) / 2,
     q = part(k, 0.08, 0.62),
-    /* 隣との間に地の色のすき間が出ないよう、わずかに重ねる */
-    lap = 0.3;
+    /* 隣との間に地の色のすき間が出ないよう、画面の 1 画素ずつ重ねる */
+    lap = 1 / g.getTransform().a,
+    gap = 16 * (1 - q),
+    turn = 0.15 + 0.85 * q;
   for (let j = -1; j <= 1; j++)
     for (let i = -2; i <= 2; i++) {
       if (!i && !j) continue;
       g.save();
-      g.globalAlpha = 0.72 * q;
       if (flip) {
         /* 辺を軸にして、裏返しながら開く */
         g.translate(x + s / 2 + i * s, y + s / 2 + j * s);
-        const turn = 0.15 + 0.85 * q;
         g.scale(i & 1 ? -turn : 1, j & 1 ? -turn : 1);
-        g.drawImage(pic, -s / 2 - lap, -s / 2 - lap, s + 2 * lap, s + 2 * lap);
-      } else g.drawImage(pic, x + i * (s + 16 * (1 - q)), y + j * (s + 16 * (1 - q)), s + lap, s + lap);
+      } else g.translate(x + s / 2 + i * (s + gap), y + s / 2 + j * (s + gap));
+      g.drawImage(pic, -s / 2 - lap, -s / 2 - lap, s + 2 * lap, s + 2 * lap);
       g.restore();
     }
+  /* 1 枚ずつ薄くすると重ねた所だけが濃い線になるので、並べた後で全体を 1 度だけ薄くする */
+  g.globalAlpha = 1 - 0.72 * q;
+  g.fillStyle = C.bg;
+  g.fillRect(0, 0, W, H);
+  g.globalAlpha = 1;
   g.drawImage(pic, x, y, s, s);
   const e = part(k, 0.62, 0.92);
   edge(g, x, y, s, '#fff', 1.6);
