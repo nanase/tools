@@ -87,26 +87,3 @@ export function site(lat: number, lon: number): Site {
     e: V3 = [-Math.sin(b), Math.cos(b), 0];
   return { u, e, n: cross(u, e), pos: scale(u, RE) };
 }
-
-export interface Sat {
-  name: string;
-  /** 地球に固定した座標での位置 [m] */
-  ecef: V3;
-  /** 地点から見た位置 [m]。東・北・上 */
-  p: V3;
-  /** 地点からの距離 [m] */
-  r: number;
-  /** 方位と高さ [°] */
-  az: number;
-  el: number;
-}
-/** 地点 s から、高さ mask [°] より上に見える衛星。5° は SPS PS が受信の条件にしている高さ */
-export function sky(s: Site, t: number, mask = 5): Sat[] {
-  return SLOTS.map(([name], i): Sat => {
-    const ecef = satAt(i, t),
-      v = sub(ecef, s.pos),
-      p: V3 = [dot(v, s.e), dot(v, s.n), dot(v, s.u)],
-      r = len(p);
-    return { name, ecef, p, r, az: (Math.atan2(p[0], p[1]) / D2R + 360) % 360, el: Math.asin(p[2] / r) / D2R };
-  }).filter((q) => q.el >= mask);
-}

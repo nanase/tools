@@ -52,6 +52,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'focusing-mask': 'fmk',
   geyser: 'gy',
   gif: 'gf',
+  gps: 'gps',
   guitar: 'nk',
   halo: 'hl',
   handwriting: 'hw',

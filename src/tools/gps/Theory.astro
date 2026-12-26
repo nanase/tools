@@ -1,0 +1,96 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import { EQ, frac, mi, mn, mo, row, sqrt, squareRow, supRow, symMi, symMn, symUp } from '@lib/page/mathml';
+
+// 動作原理と式
+const c = mi('c'),
+  delta = mi('δ'),
+  sigma = mi('σ'),
+  tu = symUp('t', 'u'),
+  ti = symMi('t', 'i'),
+  rho = symMi('ρ', 'i'),
+  A = mi('A'),
+  T = mi('T', true),
+  PLUS = mo('+'),
+  MINUS = mo('−'),
+  diff = (v: string): string => squareRow(row(mo('('), mi(v), MINUS, symMi(v, 'i'), mo(')'))),
+  dist = sqrt(row(diff('x'), PLUS, diff('y'), PLUS, diff('z')));
+const pseudo = row(rho, EQ, c, mo('('), tu, MINUS, ti, mo(')'));
+const range = row(rho, EQ, symMi('r', 'i'), PLUS, c, delta);
+const length = row(symMi('r', 'i'), EQ, dist);
+const Q = row(mi('Q'), EQ, supRow(row(mo('('), supRow(A, T), A, mo(')')), row(MINUS, mn(1))));
+const hdop = row(mi('HDOP', true), EQ, sqrt(row(symMn('q', 11), PLUS, symMn('q', 22))));
+const err = row(symUp('σ', 'H'), EQ, mi('HDOP', true), mo('×'), sigma);
+const cell = (v: string): string => frac(row(mi(v), MINUS, symMi(v, 'i')), symMi('r', 'i'));
+const line = row(mo('('), cell('x'), mo(','), cell('y'), mo(','), cell('z'), mo(','), mn(1), mo(')'));
+const REFS = [
+  {
+    for: 'PRN コードの作り方、電波に載る時刻、光の速さ、地球の自転の速さ',
+    src: 'IS-GPS-200N, NAVSTAR GPS Space Segment/Navigation User Segment Interfaces, 2022',
+    url: 'https://archive.gps.gov/technical/icwg/IS-GPS-200N.pdf',
+  },
+  {
+    for: '標準の 24 機の配置と、衛星の並びによる誤差の広がり',
+    src: 'U.S. Department of Defense, Global Positioning System Standard Positioning Service Performance Standard, 5th edition, 2020',
+    url: 'https://archive.gps.gov/technical/ps/2020-SPS-performance-standard.pdf',
+  },
+  {
+    for: 'コードをずらして重ねて擬似距離を測る手順',
+    src: 'J. Sanz Subirana, J. M. Juan Zornoza, M. Hernández-Pajares, GNSS Basic Observables, Navipedia, ESA',
+    url: 'https://gssc.esa.int/navipedia/index.php/GNSS_Basic_Observables',
+  },
+  {
+    for: '擬似距離から場所と時計のずれを求める手順',
+    src: 'J. Sanz Subirana, J. M. Juan Zornoza, M. Hernández-Pajares, Code Based Positioning (SPS), Navipedia, ESA',
+    url: 'https://gssc.esa.int/navipedia/index.php/Code_Based_Positioning_(SPS)',
+  },
+  {
+    for: '航法メッセージの中身',
+    src: 'GPS Navigation Message, Navipedia, ESA',
+    url: 'https://gssc.esa.int/navipedia/index.php/GPS_Navigation_Message',
+  },
+];
+---
+<h3>届くまでの時間</h3>
+<p>受信機は受信したときの自分の時計の時刻 <math set:html={tu} /> から、衛星 <math set:html={mi('i')} /> が電波を送った時刻 <math set:html={ti} /> を引き、光の速さ <math set:html={c} /> を掛けて距離を求めます。受信機の時計がずれているとこの値もずれるので、擬似距離 <math set:html={rho} /> と呼びます<Cite n={3} />。</p>
+<div class="eqs"><math display="block" set:html={pseudo} /></div>
+<p>時計が 100 万分の 1 秒ずれると、擬似距離は約 300 m 変わります。</p>
+
+<h3>送った時刻の読み取り</h3>
+<p>PRN コードは 1,023 個の 0 と 1 の並びで、衛星ごとに違います。どの衛星も時計に合わせて 1 ミリ秒に 1 回ずつ繰り返し送ります<Cite n={1} />。受信機は同じコードを自分で作り、時間をずらしながら重ねて、最もよく一致するずれを探します<Cite n={3} />。</p>
+<p>コードだけでは何回目の繰り返しかがわかりません。電波には 6 秒ごとに時刻の情報も載っているので、そこからの回数を数えて送った時刻を決めます<Cite n={1} /><Cite n={5} />。同じ電波で衛星の軌道の情報も届き、送った時刻の衛星の位置がわかります。</p>
+
+<h3>場所と時計のずれ</h3>
+<p>受信機の場所を <math set:html={row(mo('('), mi('x'), mo(','), mi('y'), mo(','), mi('z'), mo(')'))} />、受信機の時計の進みを <math set:html={delta} /> とすると、衛星ごとに次の式が 1 つできます。<math set:html={symMi('r', 'i')} /> は衛星 <math set:html={mi('i')} /> までの距離で、衛星の位置 <math set:html={row(mo('('), symMi('x', 'i'), mo(','), symMi('y', 'i'), mo(','), symMi('z', 'i'), mo(')'))} /> はわかっています。</p>
+<div class="eqs"><math display="block" set:html={range} /><math display="block" set:html={length} /></div>
+<p>求める値は <math set:html={row(mi('x'), mo(','), mi('y'), mo(','), mi('z'), mo(','), delta)} /> の 4 つなので、式も 4 つ要ります。大まかな場所のまわりで式を直線とみなして解き、その答えのまわりで解き直すことを繰り返します<Cite n={4} />。受信機に正確な時計がなくても、場所と一緒に正しい時刻が決まります。</p>
+
+<h3>衛星の並びと誤差</h3>
+<p>場所の誤差は擬似距離の誤差 <math set:html={sigma} /> と衛星の並びで決まります。衛星ごとに次の行を縦に並べた行列を <math set:html={A} /> とします。<math set:html={mi('x')} /> は東、<math set:html={mi('y')} /> は北、<math set:html={mi('z')} /> は上の向きです。</p>
+<div class="eqs"><math display="block" set:html={line} /></div>
+<p>水平の誤差 <math set:html={symUp('σ', 'H')} /> は、<math set:html={mi('Q')} /> の対角の成分から次のように求まります<Cite n={2} />。</p>
+<div class="eqs"><math display="block" set:html={Q} /><math display="block" set:html={hdop} /><math display="block" set:html={err} /></div>
+<p>HDOP（水平精度低下率）は、衛星が空に広く散らばっているほど小さくなります。ビルで空が狭くなると、使える衛星が減るうえに向きもかたより、誤差が大きくなります。</p>
+
+<h3>衛星の軌道</h3>
+<p>標準の配置は 24 機で、赤道から 55° 傾いた 6 つの軌道に 4 機ずつ並びます<Cite n={2} />。軌道の半径は 26,559.8 km で、約 11 時間 58 分で地球を 1 周します。</p>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>地球は半径 6,378.137 km の球、衛星の軌道は円とする</li>
+  <li>高さが 8° を超える衛星を見えるとみなし、建物に当たった電波は届かないものとする</li>
+  <li>擬似距離の誤差は標準偏差 1.9 m とし、「±」に水平の誤差を出す</li>
+  <li>軌道では時間を約 330 倍に速め、信号では約 13 分の 1 に遅くする</li>
+  <li>時刻では正しい時刻の 12:00:00.1 に 4 機の電波を受けた瞬間を扱う</li>
+</ul>
+
+<h3>扱わないこと</h3>
+<ul class="tl">
+  <li>電離層と大気による電波の遅れ</li>
+  <li>衛星の時計のずれと、相対性理論による補正</li>
+  <li>建物で反射して遅れて届く電波</li>
+  <li>GPS 以外の測位衛星</li>
+</ul>
+
+<Refs items={REFS} />

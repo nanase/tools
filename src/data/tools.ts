@@ -146,7 +146,7 @@ const LIST = [
     t: 'JJY',
     d: '電波時計などで利用されているJJYの信号をシミュレートします',
     ic: 'jjy',
-    r: ['jjy-decoder', 'fm-radio', 'pendulum-clock', 'i2c'],
+    r: ['jjy-decoder', 'fm-radio', 'pendulum-clock', 'gps'],
     k: '電波時計 標準電波 タイムコード シミュレータ simulator',
   },
   {
@@ -193,6 +193,15 @@ const LIST = [
     ic: 'ir',
     r: ['jjy-decoder', 'i2c', 'led', 'fluorescent-lamp'],
     k: 'infrared remote control 赤外線 リモコン リモートコントローラ rc テレビ tv 家電 赤外線リモコン 赤外線通信 ir led 発光ダイオード 940nm 点滅 38khz 38 khz 搬送波 副搬送波 subcarrier carrier 変調 復調 復号 デコード decode nec nec形式 necフォーマット 家製協 家電製品協会 aeha パルス位置変調 パルス間隔 ppm pulse distance リーダー leader カスタムコード customer code データコード リピート repeat 反転 チェック 誤り検出 error detection パリティ parity 受光部 受光モジュール リモコン受光モジュール フォトダイオード photodiode 受信モジュール 帯域通過フィルタ バンドパス bandpass 包絡線 envelope 自動利得制御 agc 外乱光 日光 蛍光灯 インバータ 反射 指向性 電池 混信 干渉 arduino irremote',
+  },
+  {
+    id: 'gps',
+    c: '通信・符号',
+    t: 'GPS',
+    d: '電波が届くまでの時間から自分の場所を求めます',
+    ic: 'gp',
+    r: ['jjy', 'wifi', 'route-finding', 'kalman'],
+    k: 'gps global positioning system 全地球測位システム 衛星測位 測位 位置 場所 現在地 位置情報 gnss 人工衛星 衛星 satellite 軌道 orbit 電波 信号 signal 受信 受信機 receiver 地図 ナビ カーナビ スマホ スマートフォン 到達時間 伝搬時間 光の速さ 光速 距離 擬似距離 pseudorange 三辺測量 trilateration 球面 時計 時計の誤差 原子時計 atomic clock 時刻 時刻同期 prn コード 疑似乱数 擬似雑音 c/a コード gold code ゴールド符号 相関 correlation 精度 誤差 dop hdop 精度低下率 地球 ビル 遮蔽 24 機 4 機',
   },
   {
     id: 'qr-code',
@@ -1376,7 +1385,7 @@ const LIST = [
     t: '経路探索',
     d: '最短の道が見つかるまでを地図の上で追います',
     ic: 'nav',
-    r: ['binary-heap', 'network-topology', 'big-o', 'signal-intersection'],
+    r: ['binary-heap', 'network-topology', 'gps', 'signal-intersection'],
     k: 'route finding routing pathfinding path finding 経路探索 経路検索 最短経路 最短経路問題 shortest path 最短 道案内 ルート検索 ルート案内 ナビ ナビゲーション カーナビ car navigation ダイクストラ ダイクストラ法 dijkstra a* a-star astar a スター エースター a* 探索 ヒューリスティック heuristic 見積もり 重み付き weighted 双方向探索 bidirectional 貪欲 最良優先探索 greedy best-first 幅優先探索 bfs breadth-first グラフ graph グラフ理論 頂点 vertex 辺 edge 優先度付きキュー priority queue 地図 map openstreetmap osm 道路 road 交差点 通行止め 一方通行 one way 距離 所要時間 京都 広島 金沢',
   },
   {
