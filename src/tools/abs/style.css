@@ -1,0 +1,139 @@
+/* ABS のページだけのスタイル */
+:root{--ab-dark:0;--ab-off:#bd4a2e;--ab-on:#1f6796;--ab-good:#178a66;--ab-bad:#cf3f2b;--ab-lens:#e6ebee;--ab-pu:#c94f1d;--ab-ph:#6b767d;--ab-pd:#2372a8}
+@media (--dark){:root{--ab-dark:1;--ab-off:#ef8064;--ab-on:#6db3e2;--ab-good:#2fc797;--ab-bad:#f26a55;--ab-lens:#20282d}}
+/* 例と条件。広い画面では 1 行に並べる */
+.ab-stage{display:grid;grid-template-columns:auto minmax(0,1fr);margin:-12px -14px 0;isolation:isolate}
+.ab-eg{display:flex;align-items:center;gap:10px;padding:10px 0 10px 14px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700}
+.ab-eg .selbox{width:236px}
+.ab-cond{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.ab-cond .seg button{height:30px;padding:0 9px;font:500 12.5px/1 var(--sans);white-space:nowrap}
+/* 図 */
+.ab-fig{position:relative;grid-column:1/-1;height:570px;overflow:hidden;background:var(--ab-lens);user-select:none;-webkit-user-select:none}
+.ab-fig>canvas{display:block;width:100%;height:100%}
+#ab-cv{touch-action:pan-y;cursor:grab}
+#ab-cv:active{cursor:grabbing}
+#ab-cv:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+.ab-fig>.ab-in{position:absolute;z-index:3;inset:0}
+/* 見ていないほうの映像の部品 */
+.ab-fig>[inert]{visibility:hidden}
+.ab-fig.nogl>:is(#ab-cv,.ab-tag,.ab-m){visibility:hidden}
+.ab-msg{position:absolute;left:50%;top:38%;z-index:2;width:min(90%,460px);margin:0;font:600 14px/1.6 var(--sans);text-align:center;text-wrap:balance;transform:translate(-50%,-50%)}
+.ab-view,.ab-car{position:absolute;z-index:4;top:10px;left:12px}
+.ab-car{left:auto;right:12px}
+:is(.ab-view,.ab-car) .seg{background:var(--surface);box-shadow:0 1px 4px var(--key-sh),inset 0 0 0 1px var(--line)}
+:is(.ab-view,.ab-car) .seg button{height:32px;padding:0 12px;font:700 13px/1 var(--sans);white-space:nowrap}
+/* 車の札・距離の目盛り・当たった瞬間の印 */
+.ab-tag{position:absolute;left:0;top:0;z-index:1;padding:2px 10px;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:7px;background:var(--surface);box-shadow:0 1px 4px var(--key-sh);font-size:13px;font-weight:700;line-height:1.6;white-space:nowrap;pointer-events:none}
+.ab-tag[hidden],.ab-m[hidden],.ab-hit[hidden],.ab-boom[hidden],.ab-tick[hidden]{display:none}
+.ab-tag b{display:inline-block;min-width:2ch;font:700 15px/1.4 var(--mono);text-align:right}
+.ab-tag small{color:var(--ink-2);font:400 12px var(--sans)}
+#ab-tag1::after{content:"";position:absolute;left:80%;top:100%;width:2px;height:20px;background:var(--c)}
+.ab-hit{margin:2px -10px -2px;padding:2px 10px;border-radius:0 0 6px;background:var(--ab-bad);color:#fff}
+.ab-hit small{color:inherit}
+@media (--dark){.ab-hit{background:#b8321f}}
+.ab-m{position:absolute;left:0;top:0;padding:0 5px;border-radius:4px;background:color-mix(in srgb,var(--surface) 82%,transparent);color:var(--ink);font:600 12px/1.5 var(--mono);white-space:nowrap;pointer-events:none}
+.ab-boom{position:absolute;left:0;top:0;z-index:1;width:150px;height:150px;pointer-events:none}
+.ab-boom svg{display:block}
+.ab-boom path{fill:none;stroke:var(--ab-bad);stroke-width:4.5;stroke-linecap:round}
+.ab-boom .ab-rim{stroke:#fff;stroke-width:9}
+/* 前輪の拡大と、摩擦の曲線 */
+.ab-card{position:absolute;z-index:2;bottom:12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);box-shadow:0 1px 4px var(--key-sh)}
+.ab-lens{left:12px;display:flex;overflow:hidden}
+.ab-lens>div{width:186px}
+.ab-lens>div+div{border-left:1px solid var(--line)}
+.ab-lens canvas{display:block;width:100%;height:104px}
+.ab-lens p{display:flex;align-items:baseline;gap:6px;margin:0;padding:3px 10px 4px;font-size:12.5px;line-height:1.6;white-space:nowrap}
+.ab-lens strong{color:var(--c)}
+.ab-lens b{margin-left:auto;font:700 15px/1.4 var(--mono);white-space:pre}
+.ab-lens small{color:var(--ink-2);font-size:12px}
+.ab-mu{right:12px;padding:4px 6px 2px}
+.ab-mu p{margin:0;padding:3px 6px 0;font-size:12.5px;font-weight:700;line-height:1.5}
+.ab-mu p:empty{display:none}
+.ab-mu canvas{display:block;width:292px;height:196px}
+/* 時間のバー */
+.ab-tp{margin:0 -14px -4px;padding:18px 16px 10px;border-bottom:0}
+.ab-t{min-width:5ch}
+.ab-ticks{position:relative;height:0}
+.ab-tick{position:absolute;top:-13px;color:var(--c);font-size:12px;font-weight:700;line-height:1;white-space:nowrap;transform:translateX(-50%);pointer-events:none}
+.ab-tick::after{content:"";position:absolute;left:50%;top:14px;width:2px;height:13px;margin-left:-1px;background:var(--c)}
+/* 速さのグラフと、止まるまでの距離 */
+.ab-low{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:inherit;align-items:start}
+.ab-sp{display:block;width:100%;height:290px}
+.ab-key{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--ink-2);font-size:12.5px}
+.ab-key span{display:inline-flex;align-items:center;gap:7px}
+.ab-key i{width:22px;border-top:3px solid var(--ink-2)}
+.ab-key .ab-dash{border-top:2px dashed var(--ink)}
+.ab-res{display:grid;gap:14px;margin:0 0 12px}
+.ab-res>div{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:2px 12px}
+.ab-res strong{color:var(--c);font-size:14px}
+.ab-res b{justify-self:end;font:700 26px/1.2 var(--mono)}
+.ab-res small{margin-left:4px;color:var(--ink-2);font:400 13px var(--sans)}
+.ab-res i{grid-column:1/-1;height:10px;border-radius:5px;background:var(--inset);overflow:hidden}
+.ab-res i::before{content:"";display:block;width:var(--w);height:100%;background:var(--c)}
+.ab-res em{grid-column:1/-1;color:var(--ink-2);font-size:12.5px;font-style:normal}
+/* 動作原理の表 */
+.ab-tt td:first-child{white-space:nowrap}
+@media (max-width:900px){
+  .ab-stage{display:flex;flex-direction:column}
+  .ab-eg{padding:8px 14px}
+  .ab-eg .selbox{flex:1;max-width:320px}
+  .ab-cond{order:1;padding:10px 12px;border-top:1px solid var(--line)}
+  .ab-cond .seg{flex:1}
+  .ab-cond .seg button{flex:auto;height:36px;padding:0 5px;font-size:12px}
+  .ab-fig{height:auto}
+  #ab-cv{height:330px}
+  :is(.ab-view,.ab-car){top:7px;left:8px}
+  .ab-car{left:auto;right:8px}
+  :is(.ab-view,.ab-car) .seg button{height:34px;padding:0 9px;font-size:12px}
+  .ab-msg{top:165px}
+  .ab-card{position:relative;inset:auto;border-width:1px 0 0;border-radius:0;box-shadow:none}
+  .ab-lens>div{width:50%}
+  /* 注記はグラフの上の余白に重ね、出し入れで高さを変えない */
+  .ab-mu p{position:absolute;right:12px;top:4px;padding:0}
+  .ab-mu canvas{width:100%;height:190px}
+  .ab-boom{width:104px;height:104px}
+  .ab-low{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  #ab-tag1::after{height:10px}
+  .ab-tp{padding:18px 12px 10px}
+  .ab-tp .tp-tm span:last-child{display:none}
+  /* 結果の文は 1 行と 2 行を行き来するので、2 行ぶんを空けておく */
+  .ab-res em{min-height:2lh}
+}
+/* しくみの図 */
+.ab-how svg{max-width:228px}
+.ab-how .ab-ti{fill:var(--ink-2)}
+.ab-how .ab-ho{fill:var(--screen)}
+.ab-how .ab-sp{fill:none;stroke:var(--ink-2);stroke-width:2.2}
+.ab-how .ab-ring{fill:none;stroke:var(--ink-2);stroke-width:6}
+.ab-how .ab-tooth{fill:none;stroke:var(--ink-2);stroke-width:4.4}
+.ab-how .ab-g{fill:var(--ink-3);stroke:var(--screen);stroke-width:1}
+.ab-how :is(.ab-w,.ab-ar,.ab-f,.ab-cu,.ab-up,.ab-hold,.ab-down){fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ab-how .ab-f{stroke:var(--ab-bad);stroke-width:3}
+.ab-how .ab-cu{stroke:var(--ab-on);stroke-width:2.6}
+.ab-how .ab-dash{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:3 2.5}
+.ab-how .ab-v{fill:var(--ab-on)}
+.ab-how .ab-gap{fill:color-mix(in srgb,var(--ab-bad) 34%,var(--screen))}
+.ab-how .ab-top{fill:var(--ab-good)}
+.ab-how .ab-x{fill:var(--ink);font:600 9.5px var(--sans);text-anchor:middle}
+.ab-how .ab-hot{fill:var(--ab-bad)}
+.ab-how .ab-up{stroke:var(--ab-pu);stroke-width:3}
+.ab-how .ab-hold{stroke:var(--ab-ph);stroke-width:3}
+.ab-how .ab-down{stroke:var(--ab-pd);stroke-width:3}
+.ab-how .ab-tu{fill:color-mix(in srgb,var(--ab-pu) 72%,var(--ink))}
+.ab-how .ab-th{fill:color-mix(in srgb,var(--ab-ph) 60%,var(--ink))}
+.ab-how .ab-td{fill:color-mix(in srgb,var(--ab-pd) 60%,var(--ink))}
+/* しくみの図の動き（決まりは styles/how.css）。keyframes には始まりの姿だけを書く */
+.ab-k-turn{transform-origin:31px 42px;--how-k:ab-k-turn}
+.ab-k-spin{transform-origin:32px 40px;--how-k:ab-k-spin}
+.ab-k-slow{transform-origin:68px 0;--how-k:ab-k-slow}
+.ab-k-pull{--how-k:ab-k-pull}
+.ab-k-heap{--how-k:ab-k-heap}
+.ab-k-wipe{--how-k:ab-k-wipe}
+@keyframes ab-k-turn{from{transform:rotate(-200deg)}}
+@keyframes ab-k-spin{from{transform:rotate(-140deg)}}
+@keyframes ab-k-slow{from{transform:scaleX(1.407)}}
+@keyframes ab-k-pull{from{opacity:0}}
+@keyframes ab-k-heap{from{transform:translate(22px,8px);opacity:0}}
+@keyframes ab-k-wipe{from{clip-path:inset(-6px 100% -6px -6px)}to{clip-path:inset(-6px)}}

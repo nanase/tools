@@ -83,7 +83,7 @@ const LIST = [
     t: 'PID制御',
     d: 'フィードバック制御の一種であるPID制御の応答を計算します',
     ic: 'pid',
-    r: ['pendulum', 'kalman', 'pole-zero', 'laplace'],
+    r: ['pendulum', 'kalman', 'abs', 'laplace'],
     k: 'フィードバック 比例 積分 微分 control ボート 川 自動調整 itae',
   },
   {
@@ -112,6 +112,15 @@ const LIST = [
     ic: 'is',
     r: ['kalman', 'pid', 'lens', 'rolling-shutter'],
     k: 'image stabilization stabilizer 手ブレ補正 手振れ補正 手ぶれ 手ブレ 手振れ ぶれ ブレ is ois ibis vr vc oss 光学式 レンズシフト センサーシフト ボディ内手ぶれ補正 ジャイロセンサー gyro 角速度 ボイスコイルモーター vcm ホール素子 シャッター速度 焦点距離 露光 望遠 夜景 流し撮り カメラ camera 写真 photo',
+  },
+  {
+    id: 'abs',
+    c: '制御',
+    t: 'ABS',
+    d: '急ブレーキを掛けた車が止まる距離を ABS のありなしで比べます',
+    ic: 'ab',
+    r: ['pid', 'engine', 'signal-intersection', 'kalman'],
+    k: 'abs anti-lock braking system antilock brake アンチロックブレーキ アンチロックブレーキシステム アンチロック・ブレーキ・システム ブレーキ brake braking 急ブレーキ 制動 制動距離 停止距離 braking distance stopping distance 車輪 タイヤ tire tyre ロック wheel lock 滑り スリップ スリップ率 slip ratio 摩擦 摩擦係数 friction 路面 舗装 濡れた路面 雨 砂利 gravel 雪道 圧雪 snow 氷 凍結 ice burckhardt ハンドル 操舵 steering 回避 キャリパー caliper ディスクブレーキ disc brake ブレーキパッド マスターシリンダー master cylinder 油圧 hydraulic 保持弁 減圧弁 ソレノイドバルブ solenoid valve 車輪速センサー wheel speed sensor 自動車 車 car vehicle',
   },
   {
     id: 'biquad',
@@ -335,8 +344,17 @@ const LIST = [
     t: 'レコード',
     d: '溝まで拡大して針が音を読むしくみを確かめます',
     ic: 'lp',
-    r: ['pcm', 'waveform', 'fm-radio', 'electric-guitar'],
+    r: ['pcm', 'waveform', 'fm-radio', 'cassette-tape'],
     k: 'record vinyl lp レコード アナログ盤 レコード盤 レコードプレーヤー ターンテーブル turntable 蓄音機 phonograph gramophone 針 レコード針 スタイラス stylus カートリッジ cartridge mm型 mc型 トーンアーム tonearm 溝 音溝 groove マイクログルーヴ 45/45 ステレオ 逆相 カッティング cutting riaa イコライザ equalizer フォノ phono 丸針 楕円針 ラインコンタクト 内周歪み トレース歪み tracing distortion スクラッチノイズ 傷 ほこり 反り 偏心 ワウ wow 33回転 45回転 78回転 オーディオ audio',
+  },
+  {
+    id: 'cassette-tape',
+    c: '音響機器',
+    t: 'カセットテープ',
+    d: 'テープの傷みや調整のずれによる音の変化を聴き比べます',
+    ic: 'cas',
+    r: ['record', 'floppy', 'audio-corruption', 'noise'],
+    k: 'cassette tape カセットテープ カセット コンパクトカセット compact cassette テープ 磁気テープ magnetic tape 磁気記録 magnetic recording テープレコーダー tape recorder カセットデッキ cassette deck ラジカセ ウォークマン walkman ミックステープ アナログ analog 磁気ヘッド head ヘッド すき間 ギャップ head gap 録音レベル 飽和 saturation テープコンプレッション 歪み distortion 高調波 harmonic バイアス bias 交流バイアス ac bias ヒスノイズ tape hiss s/n ヘッドの汚れ クリーニング こもり スペーシングロス spacing loss アジマス azimuth 傾き 回転むら ワウフラッター ワウ フラッター wow flutter キャプスタン capstan ピンチローラー pinch roller ドロップアウト dropout しわ 磁性体 酸化鉄 転写 プリントスルー print-through ダビング dubbing コピー 劣化 type i ノーマルポジション lo-fi ローファイ オーディオ audio シミュレータ simulator webgl',
   },
   {
     id: 'noise',
@@ -795,7 +813,7 @@ const LIST = [
     t: 'エンジン',
     d: 'CT125 をもとにした単気筒エンジンの排気音とトルク・出力を再現します',
     ic: 'en',
-    r: ['vvvf', 'transmission', 'doppler', 'spectrum'],
+    r: ['vvvf', 'transmission', 'doppler', 'abs'],
     k: 'engine エンジン honda ホンダ 空冷 単気筒 single cylinder 4 stroke 4 ストローク ハンターカブ hunter cub ct125 スーパーカブ super cub ja65 ja55 排気音 exhaust マフラー muffler silencer 触媒 吸気 intake トルク torque 出力 power 回転数 rpm 空ぶかし アイドリング idle 燃焼 combustion wiebe 筒内圧 p-v 体積効率 導波管 waveguide 物理モデル physical model オーディオ audio 音響モデル',
   },
   {
@@ -1214,7 +1232,7 @@ const LIST = [
     t: 'フロッピーディスク',
     d: 'ドライブ全体から 1 ビットの磁化まで続けて拡大します',
     ic: 'fd',
-    r: ['b-tree', 'image-corruption', 'pendulum-clock', 'transmission'],
+    r: ['b-tree', 'image-corruption', 'pendulum-clock', 'cassette-tape'],
     k: 'フロッピーディスク フロッピー floppy disk diskette フロッピーディスクドライブ floppy disk drive fdd fd 3.5 インチ 3.5 inch 2hd 1.44 mb 磁気ディスク magnetic disk 磁気記録 magnetic recording 記録媒体 ストレージ storage 記憶装置 外部記憶 磁化 magnetization 磁化反転 flux reversal 磁気ヘッド head トラック track シリンダ cylinder セクタ sector シーク seek 回転待ち latency ステッピングモータ stepper motor 送りねじ lead screw スピンドル spindle シャッター shutter ハブ hub ライナー liner mfm 符号化 エンコード crc 巡回冗長検査 fat fat12 ファイルシステム file system クラスタ cluster 断片化 fragmentation デフラグ defrag フォーマット format 書式化 ms-dos パソコン pc レトロ シミュレータ simulator 立体 3d webgl',
   },
   {

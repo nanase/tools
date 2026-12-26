@@ -1,0 +1,99 @@
+/* カセットテープのページだけのスタイル。図とその上下の操作は、配色の設定に関わらず暗い */
+.cas-wrap{position:relative;margin:-12px -14px -14px;border-radius:0 0 7px 7px;background:#14191d;color:var(--vf-ink)}
+.cas-stage{position:relative;display:grid;grid-template:minmax(0,484px) 118px/minmax(0,56fr) minmax(0,44fr);overflow:hidden;user-select:none;-webkit-user-select:none}
+.cas-stage canvas{display:block;width:100%;height:100%;min-width:0;min-height:0}
+#cas-gl,#cas-link,.cas-turn{grid-area:1/1}
+#cas-link{pointer-events:none}
+#cas-cut{grid-area:1/2}
+#cas-wave{grid-area:2/1/3/3}
+:is(.cas-turn,#cas-cut,#cas-wave){touch-action:pan-y}
+:is(.cas-turn,.cas-hold #cas-cut,.cas-hold #cas-wave){cursor:grab}
+:is(.cas-turn,.cas-hold #cas-cut,.cas-hold #cas-wave):active{cursor:grabbing}
+:is(.cas-turn,#cas-cut,#cas-wave):focus-visible{outline:2px solid #80acee;outline-offset:-3px}
+.cas-stage.nogl :is(#cas-gl,#cas-link,.cas-turn){visibility:hidden}
+.cas-page.drop .cas-stage{outline:3px solid #ff9a4d;outline-offset:-3px}
+.cas-msg{position:absolute;left:14px;top:38%;width:calc(56% - 28px);margin:0;color:var(--vf-msg-ink);font-size:14px;text-align:center}
+.cas-notes{position:absolute;left:12px;top:60px;max-width:calc(100% - 24px);pointer-events:none}
+.cas-notes p{margin:0;width:fit-content;padding:3px 9px;border-radius:6px;background:rgb(13 17 20/.72);font-size:15px;font-weight:700;line-height:1.5;word-break:auto-phrase}
+.cas-notes p:empty{display:none}
+#cas-fmsg{margin-top:6px;font-size:13px;font-weight:500;overflow-wrap:anywhere}
+#cas-fmsg.er{color:#ffb39a}
+.cas-back{position:absolute;left:12px;bottom:130px;height:32px;padding:0 11px;border:1px solid var(--vf-edge);border-radius:6px;background:var(--vf-shade);color:var(--vf-msg-ink);font:500 12px/1 var(--sans);cursor:pointer}
+.cas-back:disabled{display:none}
+/* 図の上のメニューと、下の再生・調整 */
+.cas-top,.cas-ctl{color-scheme:dark;--surface:#1d2126;--inset:#14181c;--ink:#e6e8e4;--ink-2:#c3cace;--ink-3:#8d969c;--line:#3a4048;--line-2:#5a646d;--bg:#14181c;--focus:#80acee;--accent:#ff8a4c;--key-hi:rgb(255 255 255/.07);--key-sh:rgb(0 0 0/.4);--well:rgb(0 0 0/.4);--pop-sh:rgb(0 0 0/.55)}
+.cas-top{position:absolute;left:12px;top:12px;z-index:4;display:flex;gap:8px}
+.cas-wrap :is(.tg,.pk-b){min-height:40px;border-radius:7px;font:600 14px/1.3 var(--sans);white-space:nowrap}
+.cas-top .pk-b{justify-content:space-between}
+.cas-top .pk-l{width:370px;max-height:min(590px,74vh);overflow:auto}
+@media (min-width:721px){
+  #cas-cause .pk-b{min-width:268px}
+  #cas-src .pk-b{min-width:196px}
+}
+.cas-ctl{position:relative;z-index:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:9px 12px;border-top:1px solid #2b3238;color:var(--ink)}
+.cas-bar,.cas-dial{display:flex;align-items:center;gap:8px}
+.cas-ctl .seg button{min-height:34px;padding-inline:14px}
+.cas-ctl .seg button[aria-pressed="true"]{color:#14181c}
+.cas-dial .ptab{container-type:normal}
+.cas-dial .prow{--sw:0px;--fw:120px;--uw:26px;min-height:40px;border-bottom:0}
+.cas-dial .pn{white-space:nowrap}
+/* 図の下の端に置くので、入力の吹き出しは上へ開く */
+.cas-dial .sc-pop{top:auto;bottom:calc(100% + 9px)}
+.cas-dial .sc-pop::before{top:auto;bottom:-6px;transform:rotate(225deg)}
+@media (--max-720){
+  .cas-wrap{display:flex;flex-direction:column}
+  .cas-top{position:relative;left:0;top:0;order:0;display:grid;grid-template-columns:1.25fr 1fr;padding:8px 10px}
+  .cas-top .pk .pk-b{width:100%;min-width:0;min-height:44px;padding-inline:12px;font-size:13px;text-align:left;white-space:normal;word-break:auto-phrase}
+  .cas-top .pk-l{width:calc(100vw - 52px)}
+  #cas-src .pk-l{left:auto;right:0}
+  .cas-stage{order:1;grid-template:204px 204px 112px/minmax(0,1fr)}
+  #cas-cut{grid-area:2/1}
+  #cas-wave{grid-area:3/1}
+  .cas-msg{top:90px;width:calc(100% - 28px)}
+  .cas-notes{left:8px;top:7px;max-width:calc(100% - 16px)}
+  .cas-notes p{font-size:14px}
+  .cas-back{left:auto;right:8px;top:160px;bottom:auto;height:36px}
+  .cas-ctl{order:2;flex-direction:column;align-items:stretch}
+  .cas-ctl .seg{flex:1}
+  .cas-ctl .seg button{flex:1;min-height:44px;padding-inline:4px}
+  .cas-bar .tg{min-height:44px}
+  .cas-dial{flex-wrap:wrap}
+  .cas-dial .ptab{flex:1 1 100%}
+  .cas-dial .prow{--fw:132px;min-height:48px}
+}
+
+/* しくみの図（how.ts） */
+.cas-how svg{max-width:228px}
+.cas-h-film{fill:color-mix(in srgb,#8fb0bd 45%,var(--screen))}
+.cas-h-coat{fill:color-mix(in srgb,#7a5238 70%,var(--screen))}
+.cas-h-r{fill:#d8542f}
+.cas-h-l{fill:#3f8ad0}
+.cas-h-core{fill:color-mix(in srgb,var(--ink) 26%,var(--screen));stroke:var(--ink-2);stroke-width:.8}
+.cas-h-coil{fill:#c98a45}
+.cas-h-slit{fill:color-mix(in srgb,var(--screen) 45%,transparent);stroke:var(--ink);stroke-width:1.4}
+.cas-h-shaft{fill:color-mix(in srgb,var(--ink) 18%,var(--screen));stroke:var(--ink-2);stroke-width:1.2}
+.cas-h-rub{fill:color-mix(in srgb,var(--ink) 34%,var(--screen));stroke:var(--ink-2);stroke-width:1.2}
+:is(.cas-h-ar,.cas-h-ln,.cas-h-leak,.cas-h-orig,.cas-h-tape,.cas-h-top,.cas-h-gd){fill:none;stroke-linecap:round;stroke-linejoin:round}
+.cas-h-ar{stroke:#fff;stroke-width:1.3}
+.cas-h-ln{stroke:var(--ink);stroke-width:2}
+.cas-h-leak{stroke:var(--accent);stroke-width:2}
+.cas-h-orig{stroke:var(--ink-3);stroke-width:1.6}
+.cas-h-tape{stroke:var(--ch1);stroke-width:2.4}
+.cas-h-top{stroke:var(--accent);stroke-width:1.2;stroke-dasharray:4 3}
+.cas-h-gd{stroke:var(--ink-3);stroke-width:1.2}
+.cas-h-tx{fill:var(--ink-2);font:600 9.5px var(--sans)}
+.cas-h-hot{fill:var(--accent)}
+.cas-h-mid{text-anchor:middle}
+/* しくみの図の動き（決まりは styles/how.css）。keyframes には始まりの姿だけを書く */
+.cas-k-draw{stroke-dasharray:1;--how-k:cas-k-draw;--how-e:linear(0,1 65%,1)}
+.cas-k-tape{--how-k:cas-k-tape;--how-e:linear(0,1 65%,1)}
+.cas-k-slide{--how-k:cas-k-slide;--how-e:linear(0,1 65%,1)}
+.cas-k-spin{transform-origin:80px 18px;--how-k:cas-k-spin;--how-e:linear(0,1 65%,1)}
+.cas-k-roll{transform-origin:80px 59px;--how-k:cas-k-roll;--how-e:linear(0,1 65%,1)}
+.cas-k-show{--how-k:cas-k-show}
+@keyframes cas-k-draw{from{stroke-dashoffset:1}}
+@keyframes cas-k-tape{from{transform:translateX(-64px)}}
+@keyframes cas-k-slide{from{transform:translateX(-52px)}}
+@keyframes cas-k-spin{from{transform:rotate(407deg)}}
+@keyframes cas-k-roll{from{transform:rotate(-153deg)}}
+@keyframes cas-k-show{from{opacity:0}}

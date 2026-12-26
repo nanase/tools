@@ -7,6 +7,7 @@
  */
 
 import * as aa from '@lib/cards/arts/aa';
+import * as ab from '@lib/cards/arts/ab';
 import * as ac from '@lib/cards/arts/ac';
 import * as adp from '@lib/cards/arts/adp';
 import * as af from '@lib/cards/arts/af';
@@ -19,6 +20,7 @@ import * as bq from '@lib/cards/arts/bq';
 import * as bt from '@lib/cards/arts/bt';
 import * as bx from '@lib/cards/arts/bx';
 import * as cal from '@lib/cards/arts/cal';
+import * as cas from '@lib/cards/arts/cas';
 import * as cc from '@lib/cards/arts/cc';
 import * as cd from '@lib/cards/arts/cd';
 import * as cp from '@lib/cards/arts/cp';
@@ -318,6 +320,8 @@ const ARTS = {
   vc,
   bat,
   spk,
+  ab,
+  cas,
   sci,
 } satisfies Record<string, ArtModule>;
 
