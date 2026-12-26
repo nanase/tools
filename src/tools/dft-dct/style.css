@@ -36,6 +36,7 @@
 
 .dct-use{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--ink-2)}
 .dct-tools .tg{min-height:36px;padding-inline:10px}
+#dct-why[inert]{opacity:0}
 .dct-big{display:flex;gap:10px;margin-left:auto}
 .dct-tools .fs-btn{position:relative;inset:auto}
 .dct-only{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:6px;background:rgb(0 0 0/.45);color:#fff;cursor:pointer}
@@ -55,7 +56,7 @@
   .dct-tools #dct-why{order:4}
   .dct-use .seg button{padding-inline:7px;white-space:nowrap}
   /* 全画面では縦が足りないので、出さないボタンの分を空けない */
-  .dct-stage.fs-on #dct-why[style*="hidden"]{display:none}
+  .dct-stage.fs-on #dct-why[inert]{display:none}
   .seg button{height:32px}
   .dct-set .chip{min-height:36px}
   .dct-set .chips{row-gap:10px}

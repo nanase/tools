@@ -48,7 +48,7 @@ const LEVELS = Array.from({ length: LAYERS }, (_, l) => l + 1);
           </div>
           <LedToggle id="dct-spot" label="選んだ点の縞を重ねる" />
           <button type="button" class="tg" id="dct-again">層を順に重ねる</button>
-          <button type="button" class="tg" id="dct-why" style="visibility:hidden">なぜ十字？</button>
+          <button type="button" class="tg" id="dct-why" inert>なぜ十字？</button>
           <div class="dct-big">
             <button type="button" class="dct-only" id="dct-only" aria-label="写真と変換結果だけを表示" title="写真と変換結果だけを表示"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8S4 3.8 8 3.8 14.5 8 14.5 8 12 12.2 8 12.2 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg></button>
             <FsButton id="dct-fs" />

@@ -258,7 +258,8 @@ const loop = frameLoop(
     if (glow > 0) glow -= dt;
     if (intro < 0) idle += dt;
     const ask = aim === 0 && kind === 0 && joined === false && mode === 'layers' && !on.includes(0) && intro < 0;
-    why.style.visibility = ask ? '' : 'hidden';
+    /* 出さない間も場所を空けておき、ほかのボタンを動かさない */
+    if (why.inert === ask) why.inert = !ask;
     order();
     draw();
     /* 変わるものがなければ止める。次に何かが変わる所で loop.start() を呼ぶ */
