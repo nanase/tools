@@ -51,13 +51,13 @@ import { LONGEST } from '../tools/power-transmission/talk';
             <div class="pwr-lb"><label for="pwr-v" id="pwr-vn">送る電圧</label><output for="pwr-v"><span id="pwr-vo"></span><i>V</i></output><div class="pwr-now" id="pwr-now"></div></div>
             <div class="sl pwr-sv"><div class="pwr-tr" id="pwr-tr" aria-hidden="true"></div><input type="range" id="pwr-v" min="0" max="1" step="0.002" value="0" /></div>
             <div class="pwr-tick" id="pwr-tick" aria-hidden="true"></div>
-            <p class="pwr-lg"><span>損失 小<i></i>大</span><span id="pwr-short" class="pwr-no"><i class="pwr-ng"></i>電力が足りない</span><span id="pwr-best" class="pwr-no"><i class="pwr-mn"></i>交流の損失が最小</span></p>
+            <p class="pwr-lg"><span>損失 小<i></i>大</span><span id="pwr-short" inert><i class="pwr-ng"></i>電力が足りない</span><span id="pwr-best" inert><i class="pwr-mn"></i>交流の損失が最小</span></p>
           </div>
           <div class="pwr-dial">
             <div class="pwr-lb"><label for="pwr-l">電線の長さ</label><output for="pwr-l"><span id="pwr-lo"></span><i id="pwr-lu"></i></output></div>
             <div class="sl"><input type="range" id="pwr-l" min="0" max={KM.length - 1} step="1" value={KM.indexOf(1)} /></div>
             <div class="pwr-tick" aria-hidden="true">{KM_TICKS.map((t, i) => <span style={`left:${(i * 100) / (KM_TICKS.length - 1)}%`}>{t}</span>)}</div>
-            <p class="pwr-lg"><span id="pwr-charge" class="pwr-no">交流は、充電電流を打ち消す設備がない場合の値</span></p>
+            <p class="pwr-lg"><span id="pwr-charge" inert>交流は、充電電流を打ち消す設備がない場合の値</span></p>
           </div>
         </div>
       </div>

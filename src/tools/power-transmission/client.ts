@@ -154,7 +154,8 @@ function show(): void {
   update();
 }
 function showProbe(): void {
-  lanes.toggleAttribute('data-open', probe.open);
+  /* 狭い画面で 1 本だけのときは、途中の値が「電線の損失」の所を使う間だけ、つまみの右に全体の損失を出す */
+  $('#pwr-now').inert = slim.matches && mode.value !== 'both' && !probe.open;
   for (const v of live()) v.pick(probe, c.km);
   draw();
 }
@@ -231,8 +232,8 @@ function paint(): void {
     }),
   );
   $('#pwr-tr').innerHTML = html;
-  $('#pwr-short').classList.toggle('pwr-no', !short);
-  $('#pwr-best').classList.toggle('pwr-no', !best);
+  $('#pwr-short').inert = !short;
+  $('#pwr-best').inert = !best;
 }
 /** つまみの右に出す、損失の割合 */
 function sum(): string {
@@ -300,7 +301,7 @@ function update(): void {
   for (const w of live()) w.set(c, slim.matches);
   setHtml('#pwr-now', sum());
   const ac = live().find((w) => !w.dc)?.line;
-  $('#pwr-charge').classList.toggle('pwr-no', !(ac && c.km >= 10 && ac.i0 > ac.i1 * 1.3));
+  $('#pwr-charge').inert = !(ac && c.km >= 10 && ac.i0 > ac.i1 * 1.3);
   showProbe();
 }
 
