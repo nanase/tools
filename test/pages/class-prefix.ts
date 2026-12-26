@@ -79,6 +79,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'music-siren': 'msr',
   'n-body': 'nb',
   'network-topology': 'nt',
+  'sky-color': 'sky',
   'snow-crystal': 'sn',
   noise: 'ns',
   'normal-map': 'nm',

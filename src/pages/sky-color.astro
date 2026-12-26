@@ -1,0 +1,103 @@
+---
+import Busy from '@components/Busy.astro';
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import More from '@components/More.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/sky-color/style.css';
+import { EXAMPLES, LONGEST } from '../tools/sky-color/examples';
+import { SLIDE } from '../tools/sky-color/globe';
+import { STEPS } from '../tools/sky-color/how';
+import { AIR, EYE, OZ, TAU } from '../tools/sky-color/inputs';
+import Lights from '../tools/sky-color/Lights.astro';
+import Theory from '../tools/sky-color/Theory.astro';
+
+const PLANETS = [
+  ['earth', '地球'],
+  ['mars', '火星'],
+] as const;
+const DUSTS = [
+  ['haze', 'かすみ'],
+  ['dust', '黄砂'],
+] as const;
+const MOONS = [
+  ['off', 'なし'],
+  ['on', '満月'],
+] as const;
+const SEE = [
+  ['cam', 'カメラ'],
+  ['eye', '目'],
+] as const;
+---
+<ToolLayout id="sky-color" note="星: HYG Database v3.8（David Nash、CC BY-SA 4.0）">
+  <Fragment slot="desc">立つ場所と空気を選び、そこから見える空の色を計算します。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="立つ場所と空の色" fixed>
+      <Seg slot="aux" id="p-pl" label="惑星" choices={PLANETS} value="earth" nosave />
+      <div class="sky-figs" id="sky-figs">
+        <canvas class="sky-globe" id="sky-globe" tabindex="0" role="slider" aria-label="立つ場所から見た太陽の高さ" aria-valuemin="-90" aria-valuemax="90" aria-valuenow="2.5"></canvas>
+        <div class="sky-photo" id="sky-photo">
+          <canvas role="img" aria-label="立つ場所から見た空"></canvas>
+          <div class="sky-over" tabindex="0" role="application" aria-label="空の絵。矢印キーで見る向きを変更">
+            <span class="sky-sun" hidden></span>
+            <span class="sky-aim" hidden></span>
+          </div>
+          <div class="sky-see" id="sky-see" hidden>
+            <Seg id="sky-bare" label="夜の空の見せ方" choices={SEE} value="cam" />
+            <span id="sky-ev"></span>
+          </div>
+          <Busy id="sky-busy" text="読み込み中…" center />
+          <p class="sky-msg" id="sky-msg" role="status" hidden></p>
+        </div>
+        <canvas class="sky-sec" id="sky-sec" role="img" aria-label="大気の断面。太陽の光が立つ場所に届くまでに通る道と、途中で散らばる光の色"></canvas>
+      </div>
+      <dl class="sky-num">
+        <div><dt>まっすぐ届く青い光</dt><dd id="sky-nb" class="sky-bl"></dd></div>
+        <div><dt>まっすぐ届く赤い光</dt><dd id="sky-nr" class="sky-rd"></dd></div>
+      </dl>
+      <div class="sky-sl">
+        <label for="sky-el">太陽の高さ</label>
+        <span class="sl"><input id="sky-el" type="range" min={SLIDE[0]} max={SLIDE[1]} step="0.1" value="2.5" /><i class="sky-hz" aria-hidden="true">0° 地平線</i></span>
+        <output id="sky-elv" for="sky-el"></output>
+      </div>
+      <p class="sky-say hh" data-ph={LONGEST}><span id="sky-say" role="status"></span></p>
+      <div class="sky-main">
+        <div class="ptab"><ParamRow d={AIR} /></div>
+        <div class="ptab"><ParamRow d={TAU} /></div>
+      </div>
+      <div class="sky-ex" role="group" aria-label="例">{EXAMPLES.map((e) => <button type="button" class="chip" data-ex={e.k} aria-pressed="false">{e.name}</button>)}</div>
+      <More id="sky-more" title="そのほかの条件">
+        <div class="ana2">
+          <div class="ptab">
+            <ChoiceRow k="du" name="ちりの種類" choices={DUSTS} value="haze" />
+            <ParamRow d={EYE} />
+          </div>
+          <div class="ptab">
+            <ChoiceRow k="mo" name="月" choices={MOONS} value="off" />
+            <ParamRow d={OZ} />
+          </div>
+        </div>
+      </More>
+      <Lights />
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ" class="sky-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/sky-color/client';
+    </script>
+  </Fragment>
+</ToolLayout>
