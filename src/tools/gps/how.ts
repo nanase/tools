@@ -5,6 +5,7 @@
  */
 import { type HowFig, mountHowAnim } from '@lib/ui/how-anim';
 import { cssVars } from '@lib/ui/theme';
+import { C as LIGHT } from './orbit';
 import { chips } from './prn';
 
 type G = CanvasRenderingContext2D;
@@ -110,9 +111,10 @@ function code(
 const BITS = chips(21, 200);
 
 /* ---------- 1〜4: 時間から距離 ---------- */
-/** 送った時刻と、受信機の時計の時刻。差は 73.4 ミリ秒 */
+/** 送った時刻と、受信機の時計の時刻。差は GAP ミリ秒 */
 const SENT = '12:00:00.0266',
-  GOT = '12:00:00.1000';
+  GOT = '12:00:00.1000',
+  GAP = 73.4;
 function send(g: G, k: number): void {
   const [a, b]: P2[] = [
       [24, 24],
@@ -166,7 +168,7 @@ function gap(g: G, k: number): void {
   if (k > 0.82)
     text(
       g,
-      '差 73.4 ms',
+      `差 ${GAP} ms`,
       (x0 + x1) / 2,
       y + 24,
       C.ink,
@@ -192,10 +194,10 @@ function length(g: G, k: number): void {
     g.stroke();
   }
   g.globalAlpha = 1;
-  text(g, `${(t * 0.07).toFixed(2)} 秒`, 86, 20, C.ink);
+  text(g, `${(t * GAP).toFixed(1)} ms`, 86, 20, C.ink);
   text(
     g,
-    `${(Math.round(t * 209.85) * 100).toLocaleString('en-US')} km`,
+    `${(Math.round((t * GAP * LIGHT) / 1e8) * 100).toLocaleString('en-US')} km`,
     86,
     76,
     C.ink,

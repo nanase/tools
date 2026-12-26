@@ -385,4 +385,8 @@ describe('しくみの文', () => {
       expect([...p].length, h).toBeLessThanOrEqual(45);
     }
   });
+  it('距離に直す文の時間と距離が、光の速さで合う', () => {
+    const [, ms, km] = STEPS[3].p.match(/([\d.]+) ms.* ([\d,]+) km/) ?? [];
+    expect(Math.round((Number(ms) * C) / 1e8) * 100).toBe(Number(km.replace(',', '')));
+  });
 });
