@@ -213,6 +213,30 @@ describe('ページとファイルの対応', () => {
     expect(every.has('src/tools/a/SOURCES.md')).toBe(false);
     expect(every.has('scripts/layout-page.ts')).toBe(false);
   });
+
+  it('同じ道筋で中身の違う 2 つの木を続けて読んでも、読む先と指す素材を取り違えない', () => {
+    const other = tree(
+      change({
+        'src/tools/a/client.ts': "import { EXTRA } from '@lib/extra';\nfetch('b/map.png');\nEXTRA;",
+        'src/lib/extra.ts': 'export const EXTRA = 1;',
+      }),
+    );
+    const reads = (t: Tree) => {
+      const own = groupsOf(t).own.get('a');
+      return ['src/lib/num/clamp.ts', 'src/lib/num/clamp/index.ts', 'src/lib/extra.ts', 'public/b/map.png'].filter(
+        (f) => own?.has(f),
+      );
+    };
+    const base = tree(BASE);
+    expect(reads(base)).toEqual(['src/lib/num/clamp.ts']);
+    expect(reads(other)).toEqual(['src/lib/extra.ts', 'public/b/map.png']);
+    // 読み込む側が同じ中身でも、先のファイルの置き場所が違えば、その木のファイルを読む
+    const moved = tree(
+      change({ 'src/lib/num/clamp.ts': null, 'src/lib/num/clamp/index.ts': 'export const clamp = 1;' }),
+    );
+    expect(reads(moved)).toEqual(['src/lib/num/clamp/index.ts']);
+    expect(reads(base)).toEqual(['src/lib/num/clamp.ts']);
+  });
 });
 
 describe('部品の見本（src/gallery/）', () => {
