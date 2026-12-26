@@ -344,8 +344,17 @@ const LIST = [
     t: 'レコード',
     d: '溝まで拡大して針が音を読むしくみを確かめます',
     ic: 'lp',
-    r: ['pcm', 'waveform', 'fm-radio', 'electric-guitar'],
+    r: ['pcm', 'waveform', 'fm-radio', 'cassette-tape'],
     k: 'record vinyl lp レコード アナログ盤 レコード盤 レコードプレーヤー ターンテーブル turntable 蓄音機 phonograph gramophone 針 レコード針 スタイラス stylus カートリッジ cartridge mm型 mc型 トーンアーム tonearm 溝 音溝 groove マイクログルーヴ 45/45 ステレオ 逆相 カッティング cutting riaa イコライザ equalizer フォノ phono 丸針 楕円針 ラインコンタクト 内周歪み トレース歪み tracing distortion スクラッチノイズ 傷 ほこり 反り 偏心 ワウ wow 33回転 45回転 78回転 オーディオ audio',
+  },
+  {
+    id: 'cassette-tape',
+    c: '音響機器',
+    t: 'カセットテープ',
+    d: 'テープの傷みや調整のずれによる音の変化を聴き比べます',
+    ic: 'cas',
+    r: ['record', 'floppy', 'audio-corruption', 'noise'],
+    k: 'cassette tape カセットテープ カセット コンパクトカセット compact cassette テープ 磁気テープ magnetic tape 磁気記録 magnetic recording テープレコーダー tape recorder カセットデッキ cassette deck ラジカセ ウォークマン walkman ミックステープ アナログ analog 磁気ヘッド head ヘッド すき間 ギャップ head gap 録音レベル 飽和 saturation テープコンプレッション 歪み distortion 高調波 harmonic バイアス bias 交流バイアス ac bias ヒスノイズ tape hiss s/n ヘッドの汚れ クリーニング こもり スペーシングロス spacing loss アジマス azimuth 傾き 回転むら ワウフラッター ワウ フラッター wow flutter キャプスタン capstan ピンチローラー pinch roller ドロップアウト dropout しわ 磁性体 酸化鉄 転写 プリントスルー print-through ダビング dubbing コピー 劣化 type i ノーマルポジション lo-fi ローファイ オーディオ audio シミュレータ simulator webgl',
   },
   {
     id: 'noise',
@@ -1223,7 +1232,7 @@ const LIST = [
     t: 'フロッピーディスク',
     d: 'ドライブ全体から 1 ビットの磁化まで続けて拡大します',
     ic: 'fd',
-    r: ['b-tree', 'image-corruption', 'pendulum-clock', 'transmission'],
+    r: ['b-tree', 'image-corruption', 'pendulum-clock', 'cassette-tape'],
     k: 'フロッピーディスク フロッピー floppy disk diskette フロッピーディスクドライブ floppy disk drive fdd fd 3.5 インチ 3.5 inch 2hd 1.44 mb 磁気ディスク magnetic disk 磁気記録 magnetic recording 記録媒体 ストレージ storage 記憶装置 外部記憶 磁化 magnetization 磁化反転 flux reversal 磁気ヘッド head トラック track シリンダ cylinder セクタ sector シーク seek 回転待ち latency ステッピングモータ stepper motor 送りねじ lead screw スピンドル spindle シャッター shutter ハブ hub ライナー liner mfm 符号化 エンコード crc 巡回冗長検査 fat fat12 ファイルシステム file system クラスタ cluster 断片化 fragmentation デフラグ defrag フォーマット format 書式化 ms-dos パソコン pc レトロ シミュレータ simulator 立体 3d webgl',
   },
   {

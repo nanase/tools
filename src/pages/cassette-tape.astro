@@ -1,0 +1,87 @@
+---
+import Busy from '@components/Busy.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import License from '@components/License.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import Source from '@components/Source.astro';
+import Sources from '@components/Sources.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/cassette-tape/style.css';
+import { CREDITS } from '@lib/radio/credits';
+import { CAUSE_ITEMS, CAUSES } from '../tools/cassette-tape/causes';
+import { STEPS } from '../tools/cassette-tape/how';
+import { VOL } from '../tools/cassette-tape/params';
+import { SOURCE_ITEMS } from '../tools/cassette-tape/sources';
+import Theory from '../tools/cassette-tape/Theory.astro';
+---
+<ToolLayout id="cassette-tape" note="ふつうのテープ（タイプ I）を 4.76 cm/s で録って読む音を、式から計算しています。ノイズを減らす回路は入れていません。">
+  <Fragment slot="desc">「変化」で原因を選び、元の音とテープの音を聴き比べます。変化は、違いが分かるように実物より強い値から始まります。「実物に近い」を押すと、弱い値に変わります。</Fragment>
+
+  <div class="tgrid cas-page">
+    <Panel hid="hd-fig" title="テープとヘッド" fixed>
+      <div class="cas-wrap">
+        <div class="cas-stage" id="cas-stage">
+          <canvas id="cas-gl" aria-hidden="true"></canvas>
+          <canvas id="cas-link" aria-hidden="true"></canvas>
+          <div class="cas-turn" tabindex="0" role="img" aria-label="ふたを外したカセットとデッキの立体の図。ドラッグか矢印キーで向きが変わる"></div>
+          <canvas id="cas-cut" tabindex="0" role="img" aria-label="テープとヘッドを拡大した図。ドラッグか左右の矢印キーでテープが動く"></canvas>
+          <canvas id="cas-wave" tabindex="0" role="img" aria-label="元の音とテープの音を重ねたグラフ。ドラッグか左右の矢印キーでテープが動く"></canvas>
+          <Busy id="cas-prep" text="図を準備中…" />
+          <Busy id="cas-busy" text="曲を読み込み中…" center hidden />
+          <p class="cas-msg" id="cas-msg" role="status" hidden></p>
+          <div class="cas-notes">
+            <p id="cas-say" aria-live="polite"></p>
+            <p id="cas-fmsg" aria-live="polite"></p>
+          </div>
+          <button type="button" class="cas-back" disabled>視点を戻す</button>
+        </div>
+        <div class="cas-top">
+          <PickMenu id="cas-cause" label="音の変化" text={`変化：${CAUSES[0].name}`} items={CAUSE_ITEMS} value="none" />
+          <PickMenu id="cas-src" label="聴く音" text={`音：${SOURCE_ITEMS[0].name}`} items={SOURCE_ITEMS} value={SOURCE_ITEMS[0].v} />
+          <input type="file" id="cas-file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac" aria-label="音楽ファイル" hidden />
+        </div>
+        <div class="cas-ctl">
+          <div class="cas-bar">
+            <LedToggle id="cas-play" label="再生" />
+            <Seg id="cas-ab" label="聴く音" choices={[['orig', '元の音'], ['tape', 'テープの音']]} value="tape" nosave />
+          </div>
+          <div class="cas-dial" id="cas-dial">
+            <Seg id="cas-real" label="変化の強さ" choices={[['real', '実物に近い'], ['more', '強調']]} value="more" nosave hidden />
+            {CAUSES.map((c) => c.knob && <div class="ptab" data-c={c.id} hidden><ParamRow d={c.knob.def} /></div>)}
+            <div class="ptab"><ParamRow d={VOL} /></div>
+          </div>
+        </div>
+      </div>
+      <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ" class="cas-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+
+    <Collapsible hid="hd-cred" title="音源の出典" class="a-src">
+      <Sources>
+        {CREDITS.map((c) => (
+          <Source title={c.title}>
+            <p>{c.by}。<a href={c.url}>{c.from}</a>、<License lic={c.lic} />。{c.edit}</p>
+          </Source>
+        ))}
+      </Sources>
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/cassette-tape/client';
+    </script>
+  </Fragment>
+</ToolLayout>

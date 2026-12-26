@@ -21,6 +21,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   biquad: 'bq',
   'block-program': 'bp',
   'box-muller': 'bm',
+  'cassette-tape': 'cas',
   'catalytic-warmer': 'cw',
   calculator: 'cal',
   cd: 'cd',

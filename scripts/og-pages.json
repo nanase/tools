@@ -32,6 +32,7 @@
   "fm-synthesizer": { "hues": ["yellow", "cyan"], "html": "c212fc6745a0b7ea", "png": "3e054ec617ee862f" },
   "waveform": { "hues": ["yellow", "cyan"], "html": "c6f5fd0921b50e5a", "png": "d60c68cf4beb6dd1" },
   "record": { "hues": ["orange", "yellow"], "html": "c79d7e01bdf455f1", "png": "d03f11e5dbee54da" },
+  "cassette-tape": { "hues": ["orange", "cyan"], "html": "5be60ad3b72ac953", "png": "cfbd329cc18e3ee0" },
   "noise": { "hues": ["yellow", "cyan"], "html": "c8724d116359e83e", "png": "422b5f66fc5281db" },
   "cd": { "hues": ["orange", "yellow"], "html": "b9402dafe62b7530", "png": "1336b5124cba2c44" },
   "speaker": { "hues": ["orange", "yellow"], "html": "4ba407af1f5b41f6", "png": "b9684c7cc186f30b" },

@@ -1,0 +1,81 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: 'テープの速さと厚さ、ヘッドの寸法、読むときの損失の式、回転むらの成分',
+    src: 'Philips Technical Review, Vol. 31, No. 3, 1970（コンパクトカセットの特集）',
+    url: 'https://www.musicaememoria.com/docs/PTechReview-31-1970-077.pdf',
+  },
+  {
+    for: '磁性層とフィルムの厚さ、歪みが 3 % になる磁気の強さ、ノイズの大きさ',
+    src: 'Mulann, “FOX C90 Technical Data”',
+    url: 'https://images.static-thomann.de/pics/atg/atgdata/document/specs/501989_fox_c90_technical_data.pdf',
+  },
+  {
+    for: '転写の強さとテープの厚さ、時間、巻き直しの関係',
+    src: '3M, “Analog Audio Mastering Tape Print-Through,” 1994',
+    url: 'https://aes2.org/wp-content/uploads/2025/02/printthrough.pdf',
+  },
+];
+---
+<h3>音の高さと磁気の縞</h3>
+<p>テープには、音の波が磁気の強弱と向きの縞になって残ります。テープの速さを <math><mi>v</mi></math>、音の周波数を <math><mi>f</mi></math> とすると、縞の 1 周期の長さ <math><mi>λ</mi></math> は次の式で求まります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>λ</mi><mo>=</mo><mfrac><mrow><mi>v</mi></mrow><mrow><mi>f</mi></mrow></mfrac></mrow></math>
+</div>
+<p>カセットの速さは 4.76 cm/s です<Cite n={1} />。1 kHz の縞は約 48 µm ですが、10 kHz の縞は約 4.8 µm しかありません。このあとの損失は、どれもこの長さとの比で決まります。</p>
+
+<h3>磁気の上限とバイアス</h3>
+<p>磁性体の粒は、それぞれ決まった強さを超える磁界で向きを変えます。弱い磁界では向きの変わる粒が少なく、小さい音ほど残りません。録音ヘッドに高い周波数の電流（バイアス）を加えると、粒の向きが何度も入れ替わる中で音の分だけ片寄り、小さい音も大きさに比例して残ります。</p>
+<p>すべての粒の向きがそろうと、磁気はそれ以上強くなりません。このページでは、基準（250 nWb/m）より 2.2 dB 強い所で 3 次の歪みが 3 % になる曲線を使います<Cite n={2} />。</p>
+
+<h3>読むときに減る高い音</h3>
+<p>ヘッドのすき間の幅を <math><mi>g</mi></math>、テープとヘッドの距離を <math><mi>a</mi></math> とすると、読める大きさはそれぞれ次の割合に減ります<Cite n={1} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>G</mi><mi mathvariant="normal">g</mi></msub><mo>=</mo><mfrac><mrow><mi>sin</mi><mo>⁡</mo><mrow><mo stretchy="false">(</mo><mi>π</mi><mi>g</mi><mo>/</mo><mi>λ</mi><mo stretchy="false">)</mo></mrow></mrow><mrow><mi>π</mi><mi>g</mi><mo>/</mo><mi>λ</mi></mrow></mfrac></mrow></math>
+  <math display="block"><mrow><msub><mi>G</mi><mi mathvariant="normal">a</mi></msub><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi>π</mi><mi>a</mi><mo>/</mo><mi>λ</mi></mrow></msup></mrow></math>
+</div>
+<p>10 kHz の音は、すき間が 2 µm なら約 3 dB、6 µm なら約 15 dB 減ります。汚れでテープが 1 µm 浮くだけでも、約 11 dB 減ります。</p>
+<p>ヘッドが角度 <math><mi>α</mi></math> だけ傾くと、トラックの幅 <math><mi>w</mi></math> の両端で、読む位置が <math><mi>s</mi></math> だけずれます。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>s</mi><mo>=</mo><mi>w</mi><mspace width=".17em" /><mi>tan</mi><mo>⁡</mo><mspace width=".17em" /><mi>α</mi></mrow></math>
+  <math display="block"><mrow><msub><mi>G</mi><mi mathvariant="normal">s</mi></msub><mo>=</mo><mfrac><mrow><mi>sin</mi><mo>⁡</mo><mrow><mo stretchy="false">(</mo><mi>π</mi><mi>s</mi><mo>/</mo><mi>λ</mi><mo stretchy="false">)</mo></mrow></mrow><mrow><mi>π</mi><mi>s</mi><mo>/</mo><mi>λ</mi></mrow></mfrac></mrow></math>
+</div>
+<p>片側のトラックの幅は 0.6 mm です<Cite n={1} />。0.4° の傾きでも読む位置は約 4 µm ずれ、10 kHz の音は約 18 dB 減ります。</p>
+
+<h3>回転むらと音の高さ</h3>
+<p>録ったときとテープの速さが違うと、音の高さも同じ割合で変わります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mfrac><mrow><mi>Δ</mi><mi>f</mi></mrow><mrow><mi>f</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>Δ</mi><mi>v</mi></mrow><mrow><mi>v</mi></mrow></mfrac></mrow></math>
+</div>
+<p>速さの揺れは、ベルト・クラッチ・キャプスタン・モータの回る周期に合わせて、それぞれ約 3・4.6・7.5・32 Hz で起きます<Cite n={1} />。</p>
+
+<h3>転写しやすい音の高さ</h3>
+<p>隣の層へ移る磁気は、縞の長さがテープの厚さ <math><mi>d</mi></math> の <math><mn>2</mn><mi>π</mi></math> 倍のとき最も強くなります<Cite n={3} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>λ</mi><mo>=</mo><mn>2</mn><mi>π</mi><mi>d</mi></mrow></math>
+</div>
+<p>厚さ 13 µm の C90 のテープ<Cite n={2} />では、580 Hz ほどの音がいちばん移りやすくなります。大半は巻いてから数分のうちに移り、巻き直すと弱まります<Cite n={3} />。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>タイプ I の C90 のテープを、すき間 2 µm のヘッドで録って読む。テープとヘッドの距離は 0.2 µm</li>
+  <li>すき間・距離・傾きの損失は、ふつうのヘッドで減る分だけ回路で補う。磁性層の厚さで減る分は、すべて補えているとみなす</li>
+  <li>強調の値は、違いを聴き取れるように実物より強くしている</li>
+  <li>転写の実物に近い値（−55 dB）と、先に聞こえる側を 0.7 倍に弱めた割合は仮の値</li>
+  <li>はがれとしわの数・長さ・深さは測定値ではなく、このページで仮に決めた値。場所は乱数で決め、いつも同じ</li>
+  <li>バイアスがずれたときの高い音の増減は、傾向だけを表す仮の値</li>
+  <li>回転むらの「ふつうのテープ」は 0.05 %。ダビングでは、毎回少し傾いた別のデッキを使う</li>
+  <li>録音レベルとバイアスを変えたときは、音の質だけを比べられるように、再生の音量を元の音にそろえる</li>
+  <li>ノイズを減らす回路、裏面の音のもれ、左右の音のもれは扱わない</li>
+  <li>拡大図と波形は、どの変化でも画面の上を同じ速さで流す。細かい所を見せる変化ほど実際より遅く、数秒ごとに再生中の所の図に替わる。回転むらと転写のグラフは、音と同じ速さで進む</li>
+  <li>立体のリールは、近くから見るときほど遅く回す</li>
+  <li>回転むらの図の線と数値では、5 Hz より速い揺れを省いている。音には入っている</li>
+</ul>
