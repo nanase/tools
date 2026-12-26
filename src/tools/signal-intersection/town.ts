@@ -8,7 +8,7 @@ import { ARMS, armPoint, type Road, SIDEWALK } from './road';
 
 const CASE = rgb('#4b5459');
 
-/** 灯器を置く所。at は灯器の中心で、前（x）が車の来る側・左（y が正）が青の側。reach は歩道の柱までの腕の長さ */
+/** 灯器を置く所。at は灯器の中心で、前（x）が車の来る側・左（y が正）が青の側。reach は柱までの腕の長さ */
 export interface Head {
   arm: number;
   at: Place;
@@ -23,6 +23,11 @@ export interface WalkHead {
 const HEAD_Z = 5.4;
 const POLE_R = 0.12;
 const WALK_POLE_R = 0.07;
+/** 縁石から柱の中心まで。歩行者は縁石から 1.1 m より奥を歩く */
+const SETBACK = 0.55;
+/** 灯器の中心から、その後ろの腕と柱の中心まで */
+const ARM_BACK = 0.15;
+const WALK_BACK = 0.1;
 
 /**
  * 腕ごとに、交差点の向こう側と停止線の横に 1 つずつ。向こう側は横断歩道の手前の縁に合わせ、横断歩道がなくても同じ所に置く。
@@ -32,15 +37,20 @@ export function heads(road: Road): Head[] {
   const out: Head[] = [];
   for (let arm = 0; arm < ARMS; arm++) {
     const sec = road.sec(arm),
-      middle = sec.mid + sec.through * 1.6 + 0.6,
-      stop = road.stopX[arm % 2],
-      put = (x: number, y: number, reach: number): void => {
+      far = road.c0[arm % 2] - 0.9,
+      near = road.stopX[arm % 2] + 0.6,
+      /* pole は柱の y */
+      put = (x: number, y: number, pole: number): void => {
         const p = armPoint(arm, x, y),
           h = armPoint(arm, 1, 0);
-        out.push({ arm, at: placed(p.x, p.y, h.x, h.y), reach });
+        out.push({ arm, at: placed(p.x, p.y, h.x, h.y), reach: pole - y });
       };
-    put(0.9 - road.c0[arm % 2], middle, sec.out - middle + 1.3);
-    put(stop + 0.6, road.kerbIn(arm, stop) - 0.7, 1.9);
+    put(
+      -far,
+      sec.mid + sec.through * 1.6 + 0.6,
+      Math.max(sec.out + 1.3, road.kerb((arm + 2) % 4, -1, far + ARM_BACK, SETBACK)),
+    );
+    put(near, road.kerbIn(arm, near) - 0.7, road.kerb(arm, 1, near - ARM_BACK, SETBACK));
   }
   return out;
 }
@@ -51,7 +61,7 @@ export function walkHeads(road: Road): WalkHead[] {
   for (let arm = 0; arm < ARMS; arm++)
     for (const s of [1, -1] as const) {
       const x = road.c1[arm % 2] + 0.5,
-        p = armPoint(arm, x, s * (road.kerb(arm, s, x) + 0.6)),
+        p = armPoint(arm, x, s * (road.kerb(arm, s, x, SETBACK) - WALK_BACK)),
         h = armPoint(arm, 0, -s);
       out.push({ arm, at: placed(p.x, p.y, h.x, h.y) });
     }
@@ -65,11 +75,11 @@ interface Pole {
   r: number;
 }
 const poleOf = ({ at, reach }: Head): Pole => {
-  const [x, y] = at(-0.15, reach, 0);
+  const [x, y] = at(-ARM_BACK, reach, 0);
   return { x, y, r: POLE_R };
 };
 const walkPoleOf = ({ at }: WalkHead): Pole => {
-  const [x, y] = at(-0.1, 0, 0);
+  const [x, y] = at(-WALK_BACK, 0, 0);
   return { x, y, r: WALK_POLE_R };
 };
 export const poles = (road: Road): Pole[] => [...heads(road).map(poleOf), ...walkHeads(road).map(walkPoleOf)];
