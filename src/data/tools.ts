@@ -101,7 +101,7 @@ const LIST = [
     t: 'カルマンフィルタ',
     d: '雑音のある測定値から台車の位置と速度を推定します',
     ic: 'kf',
-    r: ['pendulum', 'image-stabilizer', 'box-muller', 'wavelet-denoise'],
+    r: ['pendulum', 'image-stabilizer', 'box-muller', 'gps'],
     k: 'kalman filter 推定 estimation 状態推定 state estimation ベイズ bayes 正規分布 gaussian 共分散 covariance 楕円 ellipse 予測 更新 predict update カルマンゲイン kalman gain イノベーション innovation nis 過程雑音 観測雑音 process noise measurement noise q r 発散 divergence 追跡 tracking センサ sensor',
   },
   {
@@ -1394,7 +1394,7 @@ const LIST = [
     t: 'ウェーブレット変換',
     d: '信号に短い波を掛けて足した値からいつ・どの高さの音が鳴ったかを見ます',
     ic: 'wv',
-    r: ['wavelet-denoise', 'fft', 'convolution', 'mp3'],
+    r: ['wavelet-denoise', 'fft', 'convolution', 'dft-dct'],
     k: 'wavelet ウェーブレット 変換 transform cwt dwt 連続ウェーブレット変換 離散ウェーブレット変換 morlet モルレ haar ハール daubechies ドベシィ スカログラム scalogram 多重解像度 multiresolution mra mallat フィルタバンク filter bank 時間周波数 time-frequency stft 短時間フーリエ変換 不確定性 heisenberg gabor ガボール 内積 inner product 平均と差 位相 phase フーリエ fourier 数学 math',
   },
   {
