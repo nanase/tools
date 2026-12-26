@@ -1,0 +1,50 @@
+---
+import Busy from '@components/Busy.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/battery/style.css';
+import { CASES, CELL_ITEMS, LAMPS } from '../tools/battery/cases';
+import { STEPS } from '../tools/battery/how';
+import Theory from '../tools/battery/Theory.astro';
+---
+<ToolLayout id="battery" note="粒の数・大きさ・速さは実際と異なり、水の分子は省略。">
+  <Fragment slot="desc">起電力は、電流を流さないときの電圧です。電流を流すと、内部抵抗と分極のぶんだけ端子の電圧が下がります。</Fragment>
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="電池と回路" fixed>
+      <Seg slot="aux" id="bd-mode" label="動かし方" choices={[['auto', '連続'], ['hand', '1 回ずつ']]} value="auto" nosave />
+      <div class="bd-fig">
+        <div class="bd-top"><PickMenu id="bd-cell" label="電池の種類" text="アルカリ乾電池" items={CELL_ITEMS} value="alk" /><PickMenu id="bd-lamp" label="電球" text="3.3 Ω の電球" items={LAMPS} value="3.3" /><PickMenu id="bd-if" label="条件" text="常温" items={CASES} value="run" /></div>
+        <p class="bd-lg"><span><i style="background:#4fc3ea"></i>電子</span><span><i style="background:#e8b93a"></i>主に動くイオン</span></p>
+        <div class="bd-stage" id="bd-fig">
+          <canvas id="bd-gl" aria-hidden="true"></canvas>
+          <canvas id="bd-cv" role="img" aria-label="負極から出た電子が導線を通って電球を光らせ、正極へ戻る図。負極と正極の間の電解質をイオンが動く"></canvas>
+          <LedToggle id="bd-sw" class="bd-sw" label="スイッチ" on />
+          <p class="bd-msg" id="bd-msg" role="status" hidden></p>
+          <Busy id="bd-busy" text="読み込み中…" center />
+        </div>
+      </div>
+      <p class="bd-say"><span id="bd-say" role="status"></span> <button type="button" class="chip" id="bd-send" hidden>電子を送る</button></p>
+      <div class="bd-cap">
+        <div><h3><b id="bd-nn"></b><span id="bd-nw"></span></h3><p id="bd-nq"></p></div>
+        <div class="bd-e"><h3 id="bd-en"></h3></div>
+        <div class="bd-p"><h3><b id="bd-pn"></b><span id="bd-pw"></span></h3><p id="bd-pq"></p></div>
+      </div>
+      <div class="bd-life" id="bd-life">
+        <dl>
+          <div><dt>残り</dt><dd id="bd-left">100 %</dd></div>
+          <div><dt>経過</dt><dd><span id="bd-span"></span> <small id="bd-rate"></small></dd></div>
+        </dl>
+        <button type="button" class="chip" id="bd-new">新しい電池</button>
+        <div class="scope bd-curve" id="bd-curve" role="slider" tabindex="0" aria-label="電池の残り" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><canvas></canvas></div>
+      </div>
+    </Panel>
+    <Collapsible hid="hd-how" title="しくみ" class="a-thy bd-how"><HowSteps steps={STEPS} /></Collapsible>
+    <Collapsible hid="hd-thy" title="動作原理と式"><Theory /></Collapsible>
+  </div>
+  <Fragment slot="script"><script>import '../tools/battery/client';</script></Fragment>
+</ToolLayout>

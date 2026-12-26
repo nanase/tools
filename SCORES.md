@@ -62,6 +62,22 @@
 | [グリーンスリーブス](src/tools/recorder/SOURCES.md#グリーンスリーブス) | リコーダー | パブリックドメイン |
 | [歓喜の歌](src/tools/recorder/SOURCES.md#歓喜の歌) | リコーダー | パブリックドメイン |
 | [きらきら星](src/tools/recorder/SOURCES.md#きらきら星) | リコーダー | パブリックドメイン |
+| [喜びの歌](src/tools/scales/SOURCES.md#喜びの歌) | 世界の音階 | パブリックドメイン |
+| [きらきら星](src/tools/scales/SOURCES.md#きらきら星) | 世界の音階 | パブリックドメイン |
+| [アメイジング・グレイス](src/tools/theremin/SOURCES.md#アメイジンググレイス) | テルミン | パブリックドメイン |
+| [家路](src/tools/theremin/SOURCES.md#家路) | テルミン | パブリックドメイン |
+| [歓喜の歌](src/tools/theremin/SOURCES.md#歓喜の歌) | テルミン | パブリックドメイン |
+| [きらきら星](src/tools/theremin/SOURCES.md#きらきら星) | テルミン | パブリックドメイン |
+| [蛍の光](src/tools/theremin/SOURCES.md#蛍の光) | テルミン | パブリックドメイン |
+| [ロンドンデリーの歌](src/tools/theremin/SOURCES.md#ロンドンデリーの歌) | テルミン | パブリックドメイン |
+| [無伴奏チェロ組曲 第 1 番 前奏曲](src/tools/xylophone/SOURCES.md#無伴奏チェロ組曲-第-1-番-前奏曲) | 木琴と鉄琴 | パブリックドメイン |
+| [前奏曲 ハ長調 BWV 846](src/tools/xylophone/SOURCES.md#前奏曲-ハ長調-bwv-846) | 木琴と鉄琴 | パブリックドメイン |
+| [天国と地獄](src/tools/xylophone/SOURCES.md#天国と地獄) | 木琴と鉄琴 | パブリックドメイン |
+| [ジ・エンターテイナー](src/tools/xylophone/SOURCES.md#ジエンターテイナー) | 木琴と鉄琴 | パブリックドメイン |
+| [ジムノペディ 第 1 番](src/tools/xylophone/SOURCES.md#ジムノペディ-第-1-番) | 木琴と鉄琴 | パブリックドメイン |
+| [古いフランスの歌](src/tools/xylophone/SOURCES.md#古いフランスの歌) | 木琴と鉄琴 | パブリックドメイン |
+| [メヌエット ト長調](src/tools/xylophone/SOURCES.md#メヌエット-ト長調) | 木琴と鉄琴 | パブリックドメイン |
+| [木の兵隊の行進](src/tools/xylophone/SOURCES.md#木の兵隊の行進) | 木琴と鉄琴 | パブリックドメイン |
 
 パブリックドメインの曲のデータには、このリポジトリも著作権を主張しません。
 

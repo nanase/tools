@@ -1,0 +1,80 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import FilePick from '@components/FilePick.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/audio-corruption/style.css';
+import Credits from '../tools/audio-corruption/Credits.astro';
+import { FMTS, NAME } from '../tools/audio-corruption/model';
+import { EXAMPLES, SOUNDS, TOOLS, VOL } from '../tools/audio-corruption/params';
+import { STEPS } from '../tools/audio-corruption/steps';
+import Theory from '../tools/audio-corruption/Theory.astro';
+---
+<ToolLayout id="audio-corruption" note="符号化と復号はこのツールの実装によるものです。読み込んだ音声はこの端末の中だけで処理します。">
+  <Fragment slot="desc">ファイルの中身を 1 行ずつ並べた図です。なぞると、その所のデータが壊れます。マスの濃さは、データの値の大きさです。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="ファイルの中身" fixed>
+      <Seg slot="aux" id="auc-fmt" label="形式" choices={FMTS.map((f) => [f, NAME[f]] as const)} value="adpcm" />
+      <Seg slot="aux" id="auc-org" label="聴く音" nosave choices={[['hurt', '壊れた音'], ['clean', '元の音']]} value="hurt" />
+      <LedToggle slot="aux" id="auc-play" label="再生" />
+      <div class="auc-g">
+        <div class="auc-l">
+          <canvas id="auc-map" role="img" aria-label="ファイルのバイトを並べた図。壊した所と、崩れた音の範囲"></canvas>
+          <div class="auc-cmp" role="group" aria-label="同じ所を壊した 3 つの形式の音">
+            {FMTS.map((f) => (
+              <button type="button" class="auc-m" id={`auc-m-${f}`} aria-pressed="false" title={`${NAME[f]} のファイルを上の図に出す`}>
+                <span>{NAME[f]}</span><canvas id={`auc-w-${f}`}></canvas><b><span id={`auc-p-${f}`}>—</span><i>%</i></b>
+              </button>
+            ))}
+            <p class="auc-cap"><span>同じ所を壊した音</span><span>崩れた割合</span></p>
+          </div>
+        </div>
+        <div class="auc-r">
+          <p class="auc-row" id="auc-row"></p>
+          <p class="auc-t">壊した所 <b id="auc-hn">0 か所</b></p>
+          <div class="seg auc-un"><button type="button" id="auc-undo">すべて元に戻す</button></div>
+          <ul class="auc-key">
+            <li><i style="background:var(--ic-red)"></i>壊した所</li>
+            <li><i style="background:var(--sp1)"></i>崩れた音</li>
+            <li><i style="background:var(--sp5)"></i>時刻だけずれた音</li>
+            <li><i style="background:var(--ink-2)"></i>ブロックやフレームの始まり</li>
+          </ul>
+        </div>
+      </div>
+    </Panel>
+
+    <div class="auc-low">
+      <Panel hid="hd-op" title="壊し方">
+        <div class="ptab">
+          <ChoiceRow k="ex" name="壊し方の例" choices={EXAMPLES} value="" layout="chips" />
+          <ChoiceRow k="tool" name="なぞったとき" choices={TOOLS} value="flip" layout="chips" />
+        </div>
+      </Panel>
+      <Panel hid="hd-src" title="音源" class="auc-src">
+        <div class="ptab">
+          <ChoiceRow k="song" name="音源" choices={SOUNDS} value="jazz" layout="chips" />
+          <FilePick btnId="fbtn" inId="fin" msgId="fmsg" accept="audio/*" sub="先頭の 4 秒だけを使う。ここへのドロップも可。短い音は繰り返す" />
+          <ParamRow d={VOL} />
+        </div>
+        <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
+      </Panel>
+    </div>
+
+    <Panel hid="hd-how" title="しくみ">
+      <HowSteps id="auc-how" steps={STEPS} />
+    </Panel>
+    <Collapsible hid="hd-thy" title="動作原理と出典">
+      <Theory />
+    </Collapsible>
+    <Collapsible hid="hd-cred" title="音源の出典" class="a-src">
+      <Credits />
+    </Collapsible>
+  </div>
+  <Fragment slot="script"><script>import '../tools/audio-corruption/client';</script></Fragment>
+</ToolLayout>

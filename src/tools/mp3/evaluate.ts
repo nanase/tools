@@ -3,9 +3,9 @@
  * （自分の答えを自分で採点しないため）。あわせて遅れの検出とスペクトログラムを置く
  */
 import { fftRecurrence } from '@lib/dsp/fft-recurrence';
+import { FS } from '@lib/mp3/encoder';
+import { ath, FULL_SCALE_SPL } from '@lib/mp3/psy';
 import { dbToPower, powerDbPlus } from '@lib/num/db';
-import { FS } from './encoder';
-import { ath, FULL_SCALE_SPL } from './psy';
 
 const PI = Math.PI,
   NF = 2048,

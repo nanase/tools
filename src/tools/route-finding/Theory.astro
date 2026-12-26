@@ -1,0 +1,123 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import { EQ, fnPar, frac, mi, mn, mo, row, symMi, symUp } from '@lib/page/mathml';
+import { SPEEDS } from './network';
+
+// 動作原理と式
+const u = mi('u'),
+  v = mi('v'),
+  t = mi('t'),
+  w = mi('w'),
+  g = (x: string): string => fnPar('g', x),
+  h = (x: string): string => fnPar('h', x),
+  len = (a: string, b: string): string => fnPar('ℓ', `${a}<mo separator="true">,</mo>${b}`),
+  straight = fnPar('d', `${v}<mo separator="true">,</mo>${t}`),
+  PLUS = mo('+'),
+  LE = mo('≤');
+const relax = row(
+  g(v),
+  mo('←'),
+  mi('min', true),
+  mo('{'),
+  g(v),
+  '<mo separator="true">,</mo>',
+  g(u),
+  PLUS,
+  len(u, v),
+  mo('}'),
+);
+const rank = row(fnPar('f', v), EQ, g(v), PLUS, w, h(v));
+const lower = row(h(u), LE, len(u, v), PLUS, h(v));
+const time = row(h(v), EQ, frac(row(straight), symUp('V', 'max')));
+const stop = row(symMi('k', 's'), PLUS, symMi('k', 't'), mo('≥'), mi('μ'));
+const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
+const REFS = [
+  {
+    for: 'ダイクストラ法',
+    src: 'E. W. Dijkstra, A note on two problems in connexion with graphs, Numerische Mathematik 1, 269–271, 1959',
+    url: 'https://ir.cwi.nl/pub/9256/9256D.pdf',
+  },
+  {
+    for: 'A* 探索と見積もりの条件',
+    src: 'P. E. Hart, N. J. Nilsson, B. Raphael, A formal basis for the heuristic determination of minimum cost paths, IEEE Transactions on Systems Science and Cybernetics 4(2), 100–107, 1968',
+    url: 'https://ai.stanford.edu/~nilsson/OnlinePubs-Nils/PublishedPapers/astar.pdf',
+  },
+  {
+    for: '重みを付けた A* 探索の長さの上限',
+    src: 'R. C. Holte, R. Majadas, A. Pozanco, D. Borrajo, Error analysis and correction for weighted A*’s suboptimality (extended version), arXiv:1905.11346, 2019',
+    url: 'https://arxiv.org/abs/1905.11346',
+  },
+  {
+    for: '双方向探索の止め方',
+    src: 'A. V. Goldberg, C. Harrelson, H. Kaplan, R. F. Werneck, Efficient point-to-point shortest path algorithms（プリンストン大学の講義資料）',
+    url: 'https://www.cs.princeton.edu/courses/archive/spr06/cos423/Handouts/EPP%20shortest%20path%20algorithms.pdf',
+  },
+  {
+    for: '最短経路問題と、幅優先探索との関係',
+    src: 'J. Erickson, Algorithms, 8 章 Shortest paths, 2019',
+    url: 'https://jeffe.cs.illinois.edu/teaching/algorithms/book/08-sssp.pdf',
+  },
+  {
+    for: '生活道路の法定速度',
+    src: '警視庁, 生活道路における法定速度について',
+    url: 'https://www.keishicho.metro.tokyo.lg.jp/kotsu/doro/Residential_roads.html',
+  },
+  {
+    for: '地図と最高速度',
+    src: 'OpenStreetMap contributors, OpenStreetMap',
+    url: 'https://www.openstreetmap.org/copyright',
+  },
+];
+---
+<h3>ダイクストラ法</h3>
+<p>出発点から交差点 <math set:html={v} /> までの、今わかっている最短の長さを <math set:html={g(v)} /> とします。<math set:html={g(v)} /> の最も小さい候補 <math set:html={u} /> を確定し、道 <math set:html={row(u, v)} /> の長さ <math set:html={len(u, v)} /> を使って隣の候補を更新します<Cite n={1} />。</p>
+<div class="eqs"><math display="block" set:html={relax} /></div>
+<p>道の長さは負にならないので、確定していない交差点を回っても <math set:html={g(u)} /> より短くはなりません。所要時間で探すときは、長さを速さで割った時間を <math set:html={len(u, v)} /> に使います。候補から最も小さいものを取り出すには<a href={`${base}binary-heap/`}>二分ヒープ</a>を使っています。</p>
+
+<h3>A* 探索</h3>
+<p>目的地 <math set:html={t} /> までの残りの見積もり <math set:html={h(v)} /> を足し、次の値の小さい順に確定します<Cite n={2} />。</p>
+<div class="eqs"><math display="block" set:html={rank} /></div>
+<p>重み <math set:html={w} /> が 1 以下で、隣り合うどの交差点でも次の式が成り立てば、見つかる道は必ず最短です。</p>
+<div class="eqs"><math display="block" set:html={lower} /></div>
+<p>直線距離はこの条件を満たします。所要時間では、直線距離 <math set:html={straight} /> を最も速い道の速さ <math set:html={symUp('V', 'max')} /> で割ります。</p>
+<div class="eqs"><math display="block" set:html={time} /></div>
+<p><math set:html={w} /> が 1 より大きいと調べる交差点が減ることが多く、見つかる道は長くても最短の <math set:html={w} /> 倍までに収まります<Cite n={3} />。</p>
+
+<h3>双方向探索</h3>
+<p>目的地の側は一方通行を逆にたどります。両側の次の候補の長さを <math set:html={symMi('k', 's')} /> と <math set:html={symMi('k', 't')} />、これまでにつながった最も短い道の長さを <math set:html={mi('μ')} /> とすると、次の式が成り立ったところで終わります<Cite n={4} />。</p>
+<div class="eqs"><math display="block" set:html={stop} /></div>
+<p>両側の範囲が初めて出会った交差点を通る道が、最短とは限らないためです。</p>
+
+<h3>探し方の違い</h3>
+<div class="tt-w"><table class="tt">
+  <thead><tr><th scope="col">探し方</th><th scope="col">小さい順に確定する値</th><th scope="col">見つかる道</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">ダイクストラ法</th><td><math set:html={g(v)} /></td><td>最短</td></tr>
+    <tr><th scope="row">A* 探索</th><td><math set:html={row(g(v), PLUS, w, h(v))} /></td><td><math set:html={row(w, LE, mn(1))} /> なら最短</td></tr>
+    <tr><th scope="row">双方向探索</th><td>両側それぞれの <math set:html={g(v)} /></td><td>最短</td></tr>
+    <tr><th scope="row">貪欲最良優先探索</th><td><math set:html={h(v)} /></td><td>最短とは限らない</td></tr>
+    <tr><th scope="row">幅優先探索</th><td>出発点からの道の本数</td><td>本数が最も少ない<Cite n={5} /></td></tr>
+  </tbody>
+</table></div>
+
+<h3>地図と速さ</h3>
+<p>道は OpenStreetMap<Cite n={7} />のデータで、交差点の間を 1 本にまとめ、位置と長さを 1 m 単位に丸めています。互いに行き来できない道は、地図に描くだけで探索には使いません。</p>
+<div class="tt-w"><table class="tt">
+  <thead><tr><th scope="col">道</th><th scope="col">OpenStreetMap の種類</th><th scope="col">速さ</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">細い道</th><td>residential・unclassified・living_street など</td><td>{SPEEDS[0]} km/h</td></tr>
+    <tr><th scope="row">主な道</th><td>secondary・tertiary</td><td>{SPEEDS[1]} km/h</td></tr>
+    <tr><th scope="row">幹線道路</th><td>trunk・primary</td><td>{SPEEDS[2]} km/h</td></tr>
+  </tbody>
+</table></div>
+<p>速さは 3 つの街で登録されている最高速度を道の長さで重み付けした中央値です。細い道は登録が全体の 1 % ほどしかありませんが、中央線などのない生活道路の法定速度 30 km/h<Cite n={6} />とも合います。</p>
+
+<h3>扱わないこと</h3>
+<ul class="tl">
+  <li>信号の待ち時間・渋滞・右左折にかかる時間</li>
+  <li>右左折の禁止と、時間帯で変わる規制</li>
+  <li>広い地図で速く答えるために、前もって計算しておく方法</li>
+</ul>
+
+<Refs items={REFS} />

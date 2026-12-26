@@ -1,0 +1,19 @@
+---
+import Panel from '@components/Panel.astro';
+import StepTransport from '@components/StepTransport.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../styles/pcm.css';
+import '../tools/flac/style.css';
+import Real from '../tools/flac/Real.astro';
+---
+<ToolLayout id="fl-b" note="音声はこの端末の中だけで処理し、送信しません。">
+  <Fragment slot="desc">FLAC は前の値から次の値を予測し、外れた分（残差）だけを短い符号で書きます。読む側も同じ予測をして残差を足すので、値は 1 つも変わりません。</Fragment>
+  <div data-tool="flac"><div class="fl-pg fl-pb" id="fl">
+    <Panel hid="hd-fig" title="書く側から読む側へ" fixed>
+      <div class="scope fl-scr"><canvas id="fb-cv" role="img" aria-label="書く側と読む側。同じ予測をして、残差の符号だけを渡し、読む側が値を戻す"></canvas></div>
+      <StepTransport unit="段" noun="段" />
+    </Panel>
+    <Real title="本物の音を渡す" label="書く側の波形、ブロックごとのビット、読む側で戻した波形" />
+  </div></div>
+  <Fragment slot="script"><script>import '../tools/flac/b';</script></Fragment>
+</ToolLayout>

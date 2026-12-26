@@ -2,22 +2,44 @@
 :root{--rx-done:#3fb36b;--rx-cmp:#0a6e8a;--rx-mov:#e0a21a;--rx-node:#e4e7e1;--rx-line:#8a948d;--rx-past:#efdcae;--rx-on-mov:#15191c;--rx-on-cmp:#fff;--rx-on-done:#15191c;--rx-ok:#1d8a45;--rx-g1:#0a6e8a;--rx-g2:#c27e00;--rx-g3:#8a4fc0;--rx-mbg:#cdebd6}
 @media (--dark){:root{--rx-done:#49d17f;--rx-cmp:#52c4dd;--rx-mov:#f2c230;--rx-node:#262e33;--rx-line:#5d6a72;--rx-past:#4a4126;--rx-on-mov:#08090a;--rx-on-cmp:#08090a;--rx-on-done:#08090a;--rx-ok:#49d17f;--rx-g1:#52c4dd;--rx-g2:#f2c230;--rx-g3:#c69bf0;--rx-mbg:#1d4a2e}}
 
-/* 枠の並び。上にパターンと一致、その下に照合の手順。PC は 2 列で、図・表・しくみは幅いっぱい */
-#rx .a-try{order:1}#rx .a-out{order:2}#rx .a-fig{order:3}#rx .a-mat{order:4}#rx .a-cmp{order:4}#rx .a-eng{order:5}#rx .a-res{order:6}#rx .a-how{order:7}#rx .a-thy{order:8}
+/* パネルの並び。広い幅では左に図と再生、右に入力と一致を置く。狭い幅では .col が外れて 1 列になり、入力・図・一致の順に並ぶ */
+#rx .a-try{order:0}#rx .a-fig{order:1}#rx .a-mat{order:2}#rx .a-out{order:3}#rx .a-cmp{order:4}#rx .a-how{order:5}#rx .a-thy{order:6}
 @media (--pc){
-  #rx{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
-  #rx .a-fig,#rx .a-cmp,#rx .a-how,#rx .a-thy,#rx .a-mat{grid-column:1/-1}
+  #rx{grid-template-columns:minmax(0,1fr) 408px;grid-template-areas:"fig c2" "how how" "thy thy"}
+  #rx[data-mode="cmp"]{grid-template-areas:"fig c2" "cmp cmp" "how how" "thy thy"}
   /* 一覧は図の横に表を置く。押した結果が隣で見える */
-  #rx[data-mode="list"] .a-fig{grid-column:1}
-  #rx[data-mode="list"] .a-mat{grid-column:2}
+  #rx[data-mode="list"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #rx .c2{gap:14px}#rx .a-cmp{grid-area:cmp}#rx .a-how{grid-area:how}
+  #rx .a-mat{order:-1}
 }
-#rx:not([data-mode="list"]) .a-mat{display:none}
-#rx[data-mode="cmp"] .a-res,#rx[data-mode="cmp"] .a-eng,#rx:not([data-mode="cmp"]) .a-cmp{display:none}
+#rx:not([data-mode="list"]) .a-mat,#rx:not([data-mode="cmp"]) .a-cmp{display:none}
+#rx[data-mode="cmp"] :is(#rx-eng,.rx-res){display:none}
 #rx .a-fig,#rx .a-mat{scroll-margin-top:calc(var(--rail-h) + 20px)}
+
+/* 図のパネルの中の並び。狭い幅では図のすぐ下に再生を置く。比較は図が 3 段になるので、どの幅でも再生を図の上に置く */
+#rx .a-fig{display:flex;flex-direction:column;container-type:inline-size}
+#rx-eng{margin-bottom:8px}
+@media (--not-pc){
+  #rx .a-fig>.rx-lg{order:1}
+  #rx .a-fig>.rx-res{order:2}
+  #rx-eng{order:3;margin:10px 0 0}
+}
+#rx[data-mode="cmp"] .rx-race{order:1;margin-top:8px}
+#rx[data-mode="cmp"] .a-fig>.rx-lg{order:2}
+
+/* 再生と速さ。図の幅が足りれば 1 行に並べる */
+#rx .rx-play .tp{margin-top:8px;border-bottom:0}
+#rx[data-mode="cmp"] .rx-play .tp{margin-top:0;border-top:0}
+@container (min-width:640px){
+  .rx-play{display:grid;grid-template-columns:minmax(0,1fr) 236px;column-gap:14px;align-items:center;margin-top:10px;border-top:1px solid var(--line)}
+  #rx .rx-play .tp{margin-top:0;border-top:0}
+  #rx[data-mode="cmp"] .rx-play{margin-top:0;border-top:0}
+  .rx-play .prow{padding-block:2px}
+}
 .rx-prow .prow{--sw:0px}
 .rx-prow .c-sym{display:none}
 
-/* 見出しの帯の右端 */
+/* 見出しの右端 */
 #rx .pha .seg button,#rx .a-fig .tp-st,#rx .pha .prst{font-family:var(--sans)}
 .led.rx-ok{background:var(--rx-ok);box-shadow:0 0 5px var(--rx-ok)}
 @media (--max-720){
@@ -25,48 +47,50 @@
 }
 
 /* パターンと文章 */
-.rx-pat{display:flex;align-items:center;gap:2px;height:46px;padding:0 10px;border:1px solid var(--line-2);border-radius:4px;background:var(--screen)}
+.rx-ex{display:flex;align-items:center;gap:8px}
+.rx-ex>label{flex:none}
+.rx-ex>.selnav{flex:1 1 auto}
+.rx-ex select{font-family:var(--sans)}
+.rx-ex>label,.rx-rp>label,.rx-lab{font-size:12.5px;font-weight:700;color:var(--ink-2)}
+.rx-pat{display:flex;align-items:center;height:46px;margin:8px 0;padding:0 8px;border:1px solid var(--line-2);border-radius:4px;background:var(--screen)}
 .rx-pat:focus-within{outline:2px solid var(--accent);outline-offset:-1px}
 .rx-pat.bad{border-color:var(--warn)}
-.rx-sl,.rx-fl{flex:none;font:700 18px var(--mono);color:var(--ink-3)}
+.rx-sl,.rx-fl{flex:none;font:700 16px var(--mono);color:var(--ink-3)}
 .rx-fl{min-width:1.6em}
-.rx-in{flex:1 1 auto;min-width:0;height:100%;padding:0 4px;border:0;outline:0;background:none;color:var(--ink);font:700 18px var(--mono)}
-.rx-err{margin:6px 2px 0;color:var(--warn);font-size:13px}
+.rx-in{flex:1 1 auto;min-width:0;height:100%;padding:0 4px;border:0;outline:0;background:none;color:var(--ink);font:700 16px var(--mono)}
+.rx-err{margin:0 2px 8px;color:var(--warn);font-size:13px}
 .rx-err[hidden]{display:none}
-.rx-row{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:6px 8px;padding:7px 2px;border-bottom:1px solid var(--line);align-items:center}
-.rx-row>h3{margin:0;font-size:12.5px;font-weight:700;line-height:1.3;color:var(--ink-2)}
-.rx-top{align-items:start}
-.rx-top>h3{padding-top:7px}
-#rx-flags .chip,#rx-smp .chip,#rx-eng .chip{font-family:var(--sans)}
-.rx-lab{display:block;margin:10px 2px 4px;font-size:12.5px;font-weight:700;color:var(--ink-2)}
+#rx-flags .chip,#rx-eng .chip{font-family:var(--sans)}
+.rx-lab{display:block;margin:8px 2px 4px}
 .rx-tx,.rx-rep{box-sizing:border-box;width:100%;padding:8px 10px;border:1px solid var(--line-2);border-radius:4px;background:var(--screen);color:var(--ink);font:500 15px/1.6 var(--mono);resize:vertical}
 .rx-rep{height:36px;padding:0 10px}
 .rx-tx:focus-visible,.rx-rep:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
 
 /* 一致 */
-.rx-hl{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--inset);font:500 15px/1.9 var(--mono);white-space:pre-wrap;word-break:break-all}
+.rx-hl{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--inset);font:500 15px/1.7 var(--mono);white-space:pre-wrap;word-break:break-all}
 .rx-hl mark{padding:1px 0;border-radius:2px;background:var(--rx-mbg);color:var(--ink);cursor:pointer}
 .rx-hl mark.sel{outline:2px solid var(--rx-done)}
 .rx-hl .g1{box-shadow:inset 0 -3px 0 var(--rx-g1)}
 .rx-hl .g2{box-shadow:inset 0 -3px 0 var(--rx-g2)}
 .rx-hl .g3{box-shadow:inset 0 -3px 0 var(--rx-g3)}
+.rx-rp{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;margin-top:10px}
 .rx-ro{margin-top:6px}
 .rx-ro[hidden]{display:none}
 .rx-ro b{font-weight:500;background:var(--rx-mbg);border-radius:2px}
 .rx-mw{overflow-x:auto}
 .rx-mt{width:100%;margin-top:8px;border-collapse:collapse;font-size:13px}
-.rx-mt th{padding:4px 6px;border-bottom:1px solid var(--line-2);font:500 12px/1.3 var(--sans);color:var(--ink-2);text-align:left;white-space:nowrap}
+.rx-mt th{padding:4px 6px;border-bottom:1px solid var(--line-2);font:500 12px/1.3 var(--sans);color:var(--ink-2);text-align:left;word-break:keep-all}
 .rx-mt th i{display:inline-block;width:9px;height:3px;margin-right:4px;vertical-align:middle}
 .rx-mt td{padding:4px 6px;border-bottom:1px solid var(--line);font:500 13.5px/1.35 var(--mono);white-space:nowrap}
 .rx-mt tbody tr{cursor:pointer}
 .rx-mt tbody tr:hover td{background:var(--inset)}
 .rx-mt tr.sel td{background:color-mix(in srgb,var(--rx-done) 14%,transparent)}
 .rx-mt .n{color:var(--ink-3);width:2em}
-.rx-nil{color:var(--ink-3)}
+.rx-nil,.rx-ws{color:var(--ink-3)}
 
 /* 凡例と図の描き方 */
-.rx-lg{justify-content:space-between;min-height:24px;font-family:var(--sans)}
-.rx-lgl{display:flex;flex-wrap:wrap;gap:4px 14px}
+.rx-lg{justify-content:space-between;min-height:30px;margin:8px 0;font-family:var(--sans)}
+.rx-lgl{display:flex;flex-wrap:wrap;gap:4px 10px}
 .rx-sw{display:inline-block;box-sizing:border-box;width:12px;height:12px;border-radius:2px;background:var(--rx-node);border:1px solid var(--rx-line)}
 .rx-sw.rx-cmp{background:var(--rx-cmp);border:0}
 .rx-sw.rx-mov{background:var(--rx-mov);border:0}
@@ -74,18 +98,15 @@
 .rx-sw.rx-done{background:var(--rx-done);border:0}
 .rx-vw button{display:inline-flex;align-items:center;gap:6px;font-family:var(--sans)}
 .rx-vw svg{width:20px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round}
-@media (--max-720){.rx-vw{margin-left:auto}}
+.rx-vw{margin-left:auto}
 
 /* 図 */
 #rx[data-mode="cmp"] .rx-solo,#rx:not([data-mode="cmp"]) .rx-race{display:none}
 .rx-scr{padding:0;overflow:hidden}
 .rx-scr canvas{display:block;width:100%}
-#rx .a-fig .tp{margin-top:10px}
-#rx .a-fig .ptab{margin-top:2px}
 
-/* 比較の枠 */
-.rx-race{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
-@media (max-width:900px){.rx-race{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 比較の図 */
+.rx-race{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (--max-620){.rx-race{grid-template-columns:minmax(0,1fr)}}
 .rx-cell{min-width:0;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);color:var(--ink);overflow:hidden}
 .rx-cell canvas{display:block;width:100%}
@@ -101,10 +122,22 @@
 .rx-cell[data-done] .rx-cb b{background:var(--rx-ok)}
 .rx-cell[data-na]{opacity:.6}
 
-/* 方式 */
-.rx-who{margin:8px 2px 0;font-size:12.5px;color:var(--ink-2)}
-
-/* 計算結果 */
+/* 計算結果。再生中に桁が増えても区切りが動かないよう、項目の幅を決めておく */
+.rx-res{display:flex;flex-wrap:wrap;margin:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.rx-res>div{flex:1 1 80px;min-width:0;padding:6px 10px 7px;box-shadow:-1px -1px 0 var(--line)}
+.rx-res dt{font-size:12px;line-height:1.4;color:var(--ink-2);white-space:nowrap}
+.rx-res dd{margin:0;font:600 17px/1.35 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rx-res .rx-main dd{font-size:21px;font-weight:700;line-height:1.1}
+/* 項目名は「同時に追跡した状態」と「スタックの深さ」がいちばん長い */
+.rx-res>:nth-child(3){flex-basis:130px}
+.rx-res>:nth-child(4){flex-basis:106px}
+.rx-res>.rx-use{flex:2 1 260px}
+.rx-res .rx-use dd{font:500 12.5px/1.8 var(--sans)}
+@media (--max-480){
+  .rx-res>:nth-child(-n+4){flex-basis:40%}
+  .rx-res>.rx-use{flex-basis:100%}
+  .rx-res .rx-use dd{white-space:normal}
+}
 .rx-rk{width:100%;border-collapse:collapse;font:500 12.5px/1.3 var(--mono);font-variant-numeric:tabular-nums}
 .rx-rk thead th{padding:4px 8px;font:700 12px/1.3 var(--sans);color:var(--ink-2);text-align:right;border-bottom:1px solid var(--line-2);white-space:nowrap}
 .rx-rk td,.rx-rk tbody th{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -114,23 +147,33 @@
 .rx-rk td.w{font:500 12px/1.3 var(--sans);color:var(--ink-2)}
 .rx-rk td.na{text-align:left;font-family:var(--sans);color:var(--ink-3)}
 
-/* 一覧の表 */
-.rx-lt{width:100%;min-width:560px;border-collapse:collapse;font-size:12.5px}
-.rx-lt thead th{padding:5px 3px;border-bottom:1px solid var(--line-2);font:500 12px/1.25 var(--sans);color:var(--ink-2);vertical-align:bottom}
-.rx-lt tbody th{position:sticky;left:0;z-index:1;padding:2px;background:var(--bg);border-bottom:1px solid var(--line);text-align:left}
+/* 一覧の表。比較の回数（.rx-num）は縦に例、横に方式を並べ、横へ送らずに全部見せる */
+.rx-lt{width:100%;border-collapse:collapse;font-size:12.5px}
+.rx-lt thead th{padding:5px;border-bottom:1px solid var(--line-2);font:500 12px/1.25 var(--sans);color:var(--ink-2);text-align:left;vertical-align:bottom;word-break:keep-all}
+.rx-lt tbody th{padding:2px;border-bottom:1px solid var(--line);text-align:left}
 .rx-lt td{padding:2px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
 .rx-lt tr:last-child td,.rx-lt tr:last-child th{border-bottom:0}
-.rx-lr,.rx-lh{padding:3px 5px;border:0;border-radius:3px;background:none;color:inherit;font:inherit;white-space:nowrap;cursor:pointer}
-.rx-lr{font:700 12.5px var(--sans)}
-.rx-lr:hover,.rx-lh:hover{background:var(--inset)}
+.rx-lr,.rx-lh,.rx-le{padding:3px 5px;border:0;border-radius:3px;background:none;color:inherit;font:700 12.5px/1.3 var(--sans);text-align:left;cursor:pointer}
+.rx-lr:hover,.rx-lh:hover,.rx-le:hover{background:var(--inset)}
+.rx-num{table-layout:fixed}
+.rx-num thead th{padding-inline:3px;text-align:center}
+.rx-num thead th:first-child{width:27%}
+.rx-le{padding:3px 2px;font-size:12px;text-align:center;word-break:keep-all}
 .rx-c{display:block;width:100%;min-height:30px;padding:0 4px;border:1px solid transparent;border-radius:3px;background:var(--rx-c-bg,transparent);color:var(--ink);font:700 12.5px var(--mono);cursor:pointer}
 .rx-c.na{color:var(--ink-3);font-weight:500}
 .rx-c.hot{background:var(--warn);color:var(--surface)}
 .rx-c:hover{border-color:var(--ink-3)}
 .rx-c.sel{outline:2px solid var(--accent);outline-offset:-2px}
-.rx-ft td{padding:6px;font:500 12.5px/1.35 var(--sans);text-align:left;white-space:nowrap}
-.rx-ft td:last-child{min-width:200px;white-space:normal}
-.rx-ft td.o{font:700 13px var(--mono);white-space:nowrap}
+@media (--max-480){
+  .rx-num thead th:first-child{width:25%}
+  .rx-num td{padding:2px 1px}
+  .rx-c{padding:0;font-size:12px}
+}
+/* 記法と手間。使われている所は方式の名前の下に出す */
+.rx-ft th small{display:block;padding:0 5px 3px;font:500 12px/1.35 var(--sans);color:var(--ink-3)}
+.rx-ft td{padding:6px 5px;font:500 12.5px/1.35 var(--sans);text-align:left;white-space:normal;word-break:keep-all}
+.rx-ft td.o{font:700 13px var(--mono)}
+.rx-ft .rx-lr{word-break:keep-all}
 .rx-ft td.nb{color:var(--ink-3)}
 
 /* しくみ */

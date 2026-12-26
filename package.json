@@ -47,8 +47,10 @@
     "data:proper-motion": "bun scripts/proper-motion.ts",
     "data:recorder-breath": "bun scripts/recorder-breath.ts",
     "data:redirects": "bun scripts/redirects-csv.ts",
+    "data:route-map": "bun scripts/route-map.ts",
     "data:saturn-moons": "bun scripts/saturn-moons.ts",
     "data:saturn-rings": "bun scripts/saturn-rings.ts",
+    "data:sky-color-aerosol": "bun src/tools/sky-color/bake/aerosol.ts",
     "data:snow-crystal-atlas": "bun scripts/snow-crystal-atlas.ts",
     "data:solar-data": "bun scripts/solar-data.ts",
     "data:solar-eclipse-land": "bun scripts/solar-eclipse-land.ts",
@@ -56,9 +58,13 @@
     "data:still-images": "bun scripts/still-images.ts",
     "data:trumpet-calib": "bun scripts/trumpet-calib.ts",
     "data:trumpet-scores": "bun scripts/trumpet-scores.ts",
+    "data:video-compression-clips": "bun scripts/video-compression-clips.ts",
+    "data:video-compression-sizes": "bun scripts/video-compression-sizes.ts",
     "data:violin-figures": "bun src/tools/violin/bake/bake.ts",
     "data:violin-scores": "bun scripts/violin-scores.ts",
-    "data:white-balance-photos": "bun scripts/white-balance-photos.ts"
+    "data:white-balance-photos": "bun scripts/white-balance-photos.ts",
+    "data:xylophone-bars": "bun scripts/xylophone-bars.ts",
+    "data:xylophone-scores": "bun scripts/xylophone-scores.ts"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",

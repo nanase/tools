@@ -1,6 +1,8 @@
 /** 信号つき交差点の計算: 道の寸法、信号の切り替わり、車と歩行者の流れ、設定を変えた後の見込み */
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import type { Palette } from '../src/lib/street/colors';
 import { corners, front, SPEC, tail } from '../src/tools/signal-intersection/driving';
+import { paintGround, roadOutline } from '../src/tools/signal-intersection/ground';
 import { ARROW_MAX, TIME_DEFS } from '../src/tools/signal-intersection/params';
 import {
   axisOf,
@@ -11,9 +13,10 @@ import {
   exampleOf,
   PRESETS,
 } from '../src/tools/signal-intersection/presets';
-import { type Cross, type Layout, Road } from '../src/tools/signal-intersection/road';
+import { CROSSWALK, type Cross, type Layout, Road, SIDEWALK, toArm } from '../src/tools/signal-intersection/road';
 import { Scenario } from '../src/tools/signal-intersection/scenario';
 import { Plan, type Timing } from '../src/tools/signal-intersection/signal';
+import { heads, poles } from '../src/tools/signal-intersection/town';
 import { type Flow, Traffic } from '../src/tools/signal-intersection/traffic';
 
 const BAYS: readonly Bay[] = ['none', 'left', 'right', 'both'];
@@ -52,6 +55,14 @@ const settle = (s: Scenario): Scenario => {
   return s;
 };
 
+type XY = { x: number; y: number };
+/** 点が多角形の内側にあるか */
+const inside = (p: XY, pts: readonly XY[]): boolean =>
+  pts.reduce((odd, a, i) => {
+    const b = pts[(i + 1) % pts.length];
+    return a.y > p.y !== b.y > p.y && p.x < a.x + ((p.y - a.y) * (b.x - a.x)) / (b.y - a.y) ? !odd : odd;
+  }, false);
+
 type Points = ReturnType<typeof corners>;
 /** 2 つの長方形が重なるか（分離軸） */
 function overlap(a: Points, b: Points): boolean {
@@ -70,22 +81,21 @@ function overlap(a: Points, b: Points): boolean {
     }
   return true;
 }
-function collisions({ cars, walkers, road }: Traffic): number {
+function collisions({ cars, walkers, road }: Traffic, still: readonly { x: number; y: number; r: number }[]): number {
   let n = 0;
   const near = cars.filter((c) => Math.hypot(c.x, c.y) < 75),
     shapes = near.map((c) => corners(c, 0.08));
   for (let a = 0; a < near.length; a++)
     for (let b = a + 1; b < near.length; b++)
       if (Math.hypot(near[a].x - near[b].x, near[a].y - near[b].y) < 14 && overlap(shapes[a], shapes[b])) n++;
-  for (const p of walkers) {
-    if (p.s < p.route.k0 || p.s > p.route.k1) continue;
-    const w = road.walkAt(p.route, p.s, p.off);
-    n += near.filter((c) => {
+  const touch = (w: { x: number; y: number }, r = 0): number =>
+    near.filter((c) => {
       const ahead = (w.x - c.x) * c.hx + (w.y - c.y) * c.hy,
         side = (w.y - c.y) * c.hx - (w.x - c.x) * c.hy;
-      return ahead < SPEC[c.kind].nose && ahead > -tail(c) && Math.abs(side) < SPEC[c.kind].wid / 2;
+      return ahead < SPEC[c.kind].nose + r && ahead > -tail(c) - r && Math.abs(side) < SPEC[c.kind].wid / 2 + r;
     }).length;
-  }
+  for (const p of still) n += touch(p, p.r);
+  for (const p of walkers) if (p.s >= p.route.k0 && p.s <= p.route.k1) n += touch(road.walkAt(p.route, p.s, p.off));
   return n;
 }
 
@@ -119,6 +129,271 @@ describe('道の寸法', () => {
       lane = (arm: number, move: string) => road.paths.find((p) => p.arm === arm && p.move === move)?.lane;
     expect([lane(0, 'R'), lane(0, 'L')]).toEqual([-1, 2]);
     expect([lane(1, 'R'), lane(1, 'L')]).toEqual([0, 0]);
+  });
+});
+
+describe('信号機の位置', () => {
+  /** 描いている車道の輪郭を o だけ広げた多角形 */
+  const outline = (road: Road, o: number): XY[] => {
+    const pts: XY[] = [],
+      g = { beginPath() {}, closePath() {}, lineTo: (x: number, y: number) => pts.push({ x, y }) };
+    roadOutline(g as unknown as CanvasRenderingContext2D, road, o);
+    return pts;
+  };
+  /** 点 p と線分 ab の距離 */
+  const away = (p: XY, a: XY, b: XY): number => {
+    const dx = b.x - a.x,
+      dy = b.y - a.y,
+      t = Math.min(1, Math.max(0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(a.x + dx * t - p.x, a.y + dy * t - p.y);
+  };
+  const axes = [1, 2, 3].flatMap((through) => BAYS.map((bay): [number, Bay] => [through, bay]));
+
+  /* 位置には使わない、道すじどうしの関係の計算を省いて速くする */
+  beforeAll(() => {
+    vi.spyOn(Road.prototype as unknown as { relate(): void }, 'relate').mockImplementation(() => {});
+  });
+  afterAll(() => {
+    vi.restoreAllMocks();
+  });
+  /** すべての車線の組で、外れたものを集める */
+  const each = (cross: Cross, look: (road: Road, check: (ok: boolean, what: string) => void) => void): string[] => {
+    const bad: string[] = [];
+    for (const ew of axes)
+      for (const ns of axes)
+        look(new Road(layout(ew, ns, cross)), (ok, what) => {
+          if (!ok) bad.push(`東西 ${ew.join('・')}、南北 ${ns.join('・')}: ${what}`);
+        });
+    return bad;
+  };
+
+  it.each(CROSSES)('横断歩道が %s のとき、どの車線の組でも、柱は縁石から 0.5 m 以上離れて歩道に立つ', (cross) => {
+    expect(
+      each(cross, (road, check) => {
+        const all = poles(road),
+          kerb = outline(road, 0.5),
+          back = outline(road, SIDEWALK - 0.5);
+        check(all.length === (cross === 'none' ? 8 : 16), '柱の数');
+        for (const [i, p] of all.entries()) {
+          check(!inside(p, kerb), `柱 ${i} が縁石に近い`);
+          check(inside(p, back), `柱 ${i} が歩道の外`);
+          check(
+            all.slice(i + 1).every((q) => Math.hypot(p.x - q.x, p.y - q.y) > 1),
+            `柱 ${i} がほかの柱に近い`,
+          );
+        }
+      }),
+    ).toEqual([]);
+  });
+  it.each(CROSSES)('横断歩道が %s のとき、どの車線の組でも、灯器は来る車の車線の上にある', (cross) => {
+    expect(
+      each(cross, (road, check) => {
+        for (const [i, { arm, at }] of heads(road).entries()) {
+          const [x, y] = at(0, 0, 0),
+            l = toArm(arm, x, y),
+            sec = road.sec(arm);
+          check(l.y > sec.mid && l.y < sec.in, `灯器 ${i} が車線の外`);
+          /* 1 つは交差点の向こう側、もう 1 つは停止線の横 */
+          check(i % 2 ? Math.abs(l.x - road.stopX[arm % 2]) < 1 : l.x < -road.other(arm).in, `灯器 ${i} の前後の位置`);
+        }
+      }),
+    ).toEqual([]);
+  });
+  it.each(['zebra', 'scramble'] as const)(
+    '横断歩道が %s のとき、どの車線の組でも、歩行者の体は柱に触れない',
+    (cross) => {
+      const steps = [0, 0.25, 0.5, 0.75, 1];
+      expect(
+        each(cross, (road, check) => {
+          const all = poles(road);
+          for (let arm = 0; arm < 4; arm++)
+            for (const u of steps)
+              for (const v of steps) {
+                const routes = [road.walkAcross(arm, 1, u, v), road.walkAcross(arm, -1, u, v)];
+                if (cross === 'scramble') routes.push(road.walkDiagonal(arm, u, v));
+                for (const { pts } of routes)
+                  for (const [i, p] of all.entries()) {
+                    const gap = Math.min(...pts.slice(1).map((b, k) => away(p, pts[k], b))) - p.r;
+                    /* 体の半分の幅は 0.24 m */
+                    check(gap > 0.25, `柱 ${i} と道 ${arm} の歩行者（${u}・${v}）の間が ${gap.toFixed(2)} m`);
+                  }
+              }
+        }),
+      ).toEqual([]);
+    },
+  );
+});
+
+describe('道路の標示', () => {
+  interface Mark {
+    kind: 'fill' | 'stroke';
+    pts: XY[];
+    dash: boolean;
+    /** 塗ったときに効いていた切り抜きの輪郭 */
+    clips: readonly XY[][];
+  }
+  /** 地面の絵の塗りと線を、点の並びと切り抜きの輪郭で集める */
+  const marks = (road: Road): Mark[] => {
+    const out: Mark[] = [];
+    let pts: XY[] = [],
+      dash = false,
+      clips: XY[][] = [];
+    const saved: XY[][][] = [];
+    const g = {
+      beginPath() {
+        pts = [];
+      },
+      lineTo: (x: number, y: number) => pts.push({ x, y }),
+      setLineDash(d: number[]) {
+        dash = d.length > 0;
+      },
+      fill: () => out.push({ kind: 'fill', pts, dash, clips }),
+      stroke: () => out.push({ kind: 'stroke', pts, dash, clips }),
+      closePath() {},
+      ellipse() {},
+      fillRect() {},
+      save: () => saved.push(clips),
+      restore() {
+        clips = saved.pop() ?? [];
+      },
+      clip() {
+        clips = [...clips, pts];
+      },
+    };
+    paintGround(g as unknown as CanvasRenderingContext2D, road, { css: {} } as unknown as Palette);
+    return out;
+  };
+  const axes = [1, 2, 3].flatMap((through) => BAYS.map((bay): [number, Bay] => [through, bay]));
+  const roads = (cross: Cross, list: readonly [number, Bay][]): [string, Road][] =>
+    axes.flatMap((ew) =>
+      list.map((ns): [string, Road] => [
+        `東西 ${ew.join('・')}、南北 ${ns.join('・')}`,
+        new Road(layout(ew, ns, cross)),
+      ]),
+    );
+  /** すべての車線の組。縞の位置には使わない、道すじどうしの関係の計算を省いて速くする */
+  const plain = (cross: Cross): [string, Road][] => {
+    const spy = vi.spyOn(Road.prototype as unknown as { relate(): void }, 'relate').mockImplementation(() => {});
+    try {
+      return roads(cross, axes);
+    } finally {
+      spy.mockRestore();
+    }
+  };
+  /** 交差点の中（横断歩道より内側）にある標示 */
+  const within = (road: Road, list: readonly Mark[]): Mark[] =>
+    list.filter(
+      ({ pts }) => pts.length > 1 && pts.every((p) => Math.abs(p.x) < road.c0[0] && Math.abs(p.y) < road.c0[1]),
+    );
+  /** 斜めの横断歩道の縞 */
+  const diagonals = (road: Road): Mark[] =>
+    marks(road).filter(
+      ({ kind, clips, pts: [a, b, c, d] }) =>
+        kind === 'fill' &&
+        d &&
+        /* 切り抜きで隠れる縞は数えない */
+        clips.every((o) => inside({ x: (a.x + c.x) / 2, y: (a.y + c.y) / 2 }, o)) &&
+        Math.abs(Math.hypot(b.x - a.x, b.y - a.y) - 0.45) < 1e-6 &&
+        Math.abs(Math.hypot(c.x - b.x, c.y - b.y) - CROSSWALK) < 1e-6 &&
+        Math.abs((b.x - a.x) * (b.y - a.y)) > 1e-6,
+    );
+
+  it('スクランブルの斜めの縞は、どの車線の組でも、もう 1 本の横断歩道に掛からない', () => {
+    for (const [name, road] of plain('scramble')) {
+      const list = diagonals(road),
+        ways = [road.cornerPoint(0), road.cornerPoint(1)].map((p) => {
+          const l = Math.hypot(p.x, p.y);
+          return { x: p.x / l, y: p.y / l };
+        }),
+        /* 道のりの中心線からの、点の離れ */
+        off = (p: XY, u: XY): number => u.x * p.y - u.y * p.x,
+        count = [0, 0, 0, 0],
+        near = [1e9, 1e9, 1e9, 1e9];
+      for (const { pts } of list) {
+        const own = ways.findIndex((u) => pts.every((p) => Math.abs(off(p, u)) < CROSSWALK / 2 + 1e-6)),
+          other = pts.map((p) => off(p, ways[1 - own]));
+        expect(own, name).toBeGreaterThanOrEqual(0);
+        /* 縞の全体が、もう 1 本の片側にある */
+        expect(Math.min(...other) >= CROSSWALK / 2 - 1e-6 || Math.max(...other) <= -CROSSWALK / 2 + 1e-6, name).toBe(
+          true,
+        );
+        const side = own * 2 + (other[0] > 0 ? 1 : 0);
+        count[side]++;
+        near[side] = Math.min(near[side], ...other.map((v) => Math.abs(v) - CROSSWALK / 2));
+      }
+      /* 四隅から同じ数ずつ残る */
+      for (const own of [0, 2]) expect(count[own], name).toBe(count[own + 1]);
+      expect(Math.min(...count), name).toBeGreaterThanOrEqual(3);
+      /* 空けすぎない。重なる範囲の端から縞の 1 周期（0.9 m）以内に、次の縞がある */
+      expect(Math.max(...near), name).toBeLessThan(0.9);
+    }
+  });
+  it.each(['zebra', 'scramble'] as const)(
+    '横断歩道が %s のとき、4 辺の横断歩道の縞は、途中で欠けずに等間隔に並ぶ',
+    (cross) => {
+      for (const [name, road] of plain(cross))
+        for (let arm = 0; arm < 4; arm++) {
+          const at = marks(road)
+            .filter(({ kind, pts }) => kind === 'fill' && pts.length === 4)
+            .map(({ pts }) => pts.map((p) => toArm(arm, p.x, p.y)))
+            .filter((pts) => {
+              const x = pts.map((p) => p.x);
+              return (
+                Math.abs(Math.min(...x) - road.c0[arm % 2]) < 1e-6 && Math.abs(Math.max(...x) - road.c1[arm % 2]) < 1e-6
+              );
+            })
+            .map((pts) => Math.min(...pts.map((p) => p.y)))
+            .sort((a, b) => a - b);
+          expect(at.length, name).toBe(Math.floor((road.crossing(arm) - 0.45) / 0.9) + 1);
+          for (const [i, y] of at.slice(1).entries()) expect(y - at[i], name).toBeCloseTo(0.9, 6);
+        }
+    },
+  );
+  /** 右折車の待つ所の破線。道すじに沿う破線は、点が 3 つ以上並ぶ */
+  const dashes = (list: readonly Mark[]): Mark[] =>
+    list.filter((m) => m.kind === 'stroke' && m.dash && m.pts.length > 2);
+  it('スクランブルでは、交差点の中に右折車の待つ所の線を描かない', () => {
+    for (const [name, road] of plain('scramble')) {
+      const all = marks(road);
+      expect(dashes(all), name).toEqual([]);
+      expect(
+        within(road, all).filter((m) => m.kind === 'stroke'),
+        name,
+      ).toEqual([]);
+    }
+  });
+  it.each(['none', 'zebra'] as const)(
+    '横断歩道が %s のとき、右折専用レーンの道ごとに、2 本の破線と、車の止まる位置の横線を描く',
+    (cross) => {
+      const ns: [number, Bay][] = [
+        [1, 'none'],
+        [2, 'right'],
+        [3, 'both'],
+      ];
+      for (const [name, road] of roads(cross, ns)) {
+        const all = marks(road),
+          turns = road.paths.filter((p) => p.move === 'R' && p.lane < 0),
+          bars = all.filter((m) => m.kind === 'stroke' && !m.dash && m.pts.length === 2);
+        expect(dashes(all).length, name).toBe(turns.length * 2);
+        for (const p of turns) {
+          const at = road.at(p, road.waitAt(p));
+          expect(
+            bars.filter(({ pts: [a, b] }) => Math.hypot((a.x + b.x) / 2 - at.x, (a.y + b.y) / 2 - at.y) < 1e-6).length,
+            name,
+          ).toBe(1);
+        }
+      }
+    },
+  );
+  it('横断歩道が「なし」なら、縞を描かない', () => {
+    for (const [name, road] of plain('none'))
+      expect(
+        marks(road).filter(
+          ({ kind, pts: [a, , c, d] }) =>
+            kind === 'fill' && d && Math.abs(Math.hypot(c.x - a.x, c.y - a.y) - Math.hypot(CROSSWALK, 0.45)) < 1e-6,
+        ),
+        name,
+      ).toEqual([]);
   });
 });
 
@@ -195,13 +470,15 @@ describe('車と歩行者の流れ', () => {
       timing({ arrow: [6, 0] }),
       flow(450, { walkers: 600 }),
     ],
+    ['横断歩道なし', layout([2, 'right'], [1, 'none'], 'none'), heavy, flow(500, { left: 0.4, bus: 0.2 })],
   ];
-  it.each(cases)('%s で、車どうしも車と歩行者も重ならず、流れが止まらない', (_, l, t, f) => {
-    const s = new Traffic(new Road(l), t, f, 5);
+  it.each(cases)('%s で、車が車・歩行者・信号機の柱に重ならず、流れが止まらない', (_, l, t, f) => {
+    const s = new Traffic(new Road(l), t, f, 5),
+      still = poles(s.road);
     let hits = 0,
       k = 0;
     run(s, 600, () => {
-      if (k++ % 2) hits += collisions(s);
+      if (k++ % 2) hits += collisions(s, still);
     });
     expect(hits).toBe(0);
     expect(s.done.filter((d) => d.t > 300).length).toBeGreaterThan(60);

@@ -1,0 +1,78 @@
+/* 偏光。図は配色の設定に関わらず暗い。色は黄が消したい光、緑が残る光、水色が透過軸（glyph.ts の INK） */
+.pol-main{--pol-one:#f2cf6e;--pol-two:#8fd6a4;container-type:inline-size;margin:-12px -14px 0;background:#0b0e12;color:var(--vf-ink)}
+.pol-top{display:flex;gap:14px;align-items:center;position:relative;z-index:5;padding:12px 14px 10px}
+.pol-top>.pk{flex:none}
+.pol-top small:empty{display:none}
+.pol-say{margin:0;min-height:1.6em;font-size:13.5px;line-height:1.55;text-wrap:balance}
+
+/* 高さは図の幅で決め、広い幅では例を替えても変えない */
+.pol-figs{--pol-h:min(480px,49cqw)}
+.pol-fig{position:relative;height:calc(var(--pol-h) + 56px);overflow:hidden;user-select:none;-webkit-user-select:none}
+.pol-fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pol-duo .pol-figs{display:grid;grid-template-columns:45fr 55fr;gap:2px}
+.pol-scene[hidden]{display:none}
+.pol-scene>.pol-fig{height:var(--pol-h)}
+.pol-hit{position:absolute;inset:0;touch-action:pan-y;cursor:grab;outline-offset:-3px}
+.pol-hit:active{cursor:grabbing}
+.pol-hit[data-zone=""]{cursor:default}
+.pol-hit[data-zone="turn"]{cursor:crosshair}
+.pol-hit:focus-visible{outline:2px solid var(--rail-focus)}
+.pol-fig .busy-mark{--surface:var(--vf-field);--ink-2:var(--vf-ink-2)}
+.pol-fig.nogl :is(canvas,.pol-hit){visibility:hidden}
+.pol-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:0 20px;text-align:center;color:var(--vf-msg-ink)}
+.pol-msg[hidden]{display:none}
+
+/* 偏光板を通る割合 */
+.pol-pass{display:grid;grid-template-columns:auto 1fr 1fr;gap:20px;align-items:center;box-sizing:border-box;height:56px;padding:6px 14px;font-size:12.5px}
+.pol-cap{color:var(--vf-ink-2)}
+.pol-row{display:grid;grid-template-columns:1fr auto;gap:1px 8px;align-items:baseline}
+.pol-row b{font:500 17px/1.2 var(--mono);font-variant-numeric:tabular-nums}
+.pol-row i{grid-column:1/-1;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--pol-one) calc(var(--v,0)*100%),rgb(255 255 255/.14) 0)}
+.pol-row+.pol-row i{background:linear-gradient(90deg,var(--pol-two) calc(var(--v,0)*100%),rgb(255 255 255/.14) 0)}
+
+/* 図の下の操作 */
+.pol-bar{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding:12px 0 2px;font-size:13.5px}
+.pol-ctl{display:flex;align-items:center;gap:10px}
+.pol-ctl[hidden]{display:none}
+.pol-ctl label{min-width:6.8em}
+.pol-ctl .sl{width:230px}
+.pol-ctl .pol-short{width:150px}
+.pol-ctl output{min-width:3.2em;font:500 15px/1 var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+
+@media (--max-760){
+  .pol-top{flex-wrap:wrap;gap:6px;padding:10px 10px 8px}
+  .pol-say{flex:1 0 100%;min-height:3em;font-size:12.5px;line-height:1.5;text-wrap:pretty}
+  .pol-figs{--pol-h:min(420px,64cqw)}
+  .pol-fig{height:410px}
+  .pol-duo .pol-figs{display:flex;flex-direction:column-reverse;gap:0}
+  .pol-duo #pol-bench{height:226px}
+  .pol-pass{grid-template-columns:1fr 1fr;gap:1px 14px;height:auto;padding:5px 10px 8px;font-size:12px}
+  .pol-cap{grid-column:1/-1;font-size:11.5px}
+  .pol-ctl{flex:1 1 100%}
+  .pol-ctl .sl{flex:1;width:auto}
+}
+
+/* しくみの図。線と塗りの名前は how.ts の頭にある */
+.pol-how svg{max-width:220px}
+.pol-how text{font:700 9.5px var(--sans)}
+.pol-h-light{--c:var(--ch1)}
+.pol-h-axis{--c:var(--ch2)}
+.pol-h-ink{--c:var(--ink-2)}
+.pol-h-red{--c:#d6483b}
+.pol-h-green{--c:#2f9a55}
+.pol-h-blue{--c:#3f74d9}
+.pol-h-g{fill:none;stroke:var(--grid-2);stroke-width:1}
+.pol-h-b{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.5}
+.pol-h-clear{fill-opacity:.55}
+.pol-h-l{fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pol-h-h{fill:none;stroke:var(--c);stroke-width:1.5}
+.pol-h-thin{stroke-width:1.2}
+.pol-h-rod{stroke-width:4.5}
+.pol-h-da{stroke-dasharray:3 3}
+.pol-h-dr{stroke-dasharray:1 1}
+.pol-h-f{fill:var(--c)}
+/* 動き（決まりは styles/how.css） */
+.pol-k-dr{--how-k:pol-k-dr}
+.pol-k-in{--how-k:pol-k-in}
+@keyframes pol-k-dr{from{stroke-dashoffset:1}}
+@keyframes pol-k-in{from{opacity:0}}

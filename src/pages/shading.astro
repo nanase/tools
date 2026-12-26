@@ -28,100 +28,109 @@ const INTS = [
 
   <div class="tgrid">
     <Panel hid="hd-sph" title="反射モデル" class="a-sph" fixed>
+      <button slot="help" type="button" class="qbtn" aria-expanded="false" aria-controls="sh-help" aria-label="絵の操作" title="絵の操作">?</button>
       <Seg slot="aux" id="p-shape" label="形" choices={[['sphere', '球'], ['floor', '床']]} value="sphere" />
-      <div class="sh-four">
-        <Busy id="sh-busy" text="計算中…" center />
-        {MODELS.map((m) => (
-          <figure>
-            <div class="sh-st" data-light><canvas data-sph={m.id} role="img" aria-label={`${m.name} で描いた形`}></canvas></div>
-            <figcaption class="sh-cap"><i style={`background:var(${m.color})`}></i><b>{m.name}</b><span class="hw" id={`o-xp-${m.id}`} data-ph="α = 0.000"></span></figcaption>
-          </figure>
-        ))}
-        <p class="sh-msg" id="st-msg" hidden></p>
-      </div>
-    </Panel>
-
-    <Panel hid="hd-lig" title="光源" class="a-lig">
-      <div class="ptab">
-        <ChoiceRow k="kind" name="種類" value="dir" choices={[['dir', '平行光'], ['point', '点光源']]} />
-        <ParamRow d={INC} />
-        <ParamRow d={AZ} />
-        <ParamRow d={DIST} />
-        <ParamRow d={POWER} />
-        <ParamRow d={KELVIN} />
-        <ParamRow d={AMB} />
-      </div>
-    </Panel>
-
-    <Panel hid="hd-mat" title="材質" class="a-mat">
-      <div class="sh-mat" id="p-mat" role="group" aria-label="材質のプリセット">
-        {PRESETS.map((m) => <button type="button" class="chip" data-v={m.id} aria-pressed={m.id === 'plastic' ? 'true' : 'false'}>{m.name}</button>)}
-      </div>
-      <div class="ptab">
-        <ParamRow d={ROUGH} />
-        <Row k="color" name="色" class="segr">
-          <div class="c-val"><input class="sh-color" id="in-color" type="color" value={DEFAULT_HEX} aria-labelledby="n-color"></div>
-          <RowReset label="色を既定値に戻す" />
-        </Row>
-        <ParamRow d={METAL} />
-        <ParamRow d={F0} />
-        <ChoiceRow k="expo" name="Phong の指数" sub="同じ指数だと Phong の方が太くなる" value="q" choices={[['q', 'Blinn の 1/4'], ['s', 'Blinn と同じ']]} />
-        <ChoiceRow k="norm" name="正規化" sub="切: Phong・Blinn-Phong は元の式でエネルギー保存なし" value="1" choices={[['1', '入'], ['0', '切']]} />
-      </div>
-    </Panel>
-
-    <Panel hid="hd-lob" title="ローブ" class="a-lob">
-      <Seg slot="aux" id="p-scale" label="半径の目盛り" choices={[['log', '対数'], ['lin', '線形']]} value="log" />
-      <div class="sh-show" id="p-show" role="group" aria-label="ローブに出す反射モデル">
-        {MODELS.map((m) => <button type="button" class="chip" data-v={m.id} aria-pressed="true"><i style={`background:var(${m.color})`}></i>{m.name}</button>)}
-      </div>
-      <div class="scope"><svg id="polar" viewBox="0 0 360 208" role="img" aria-label="入射面でのローブ"></svg></div>
-    </Panel>
-
-    <div class="sh-right">
-      <Panel hid="hd-ref" title="反射率" class="a-ref">
-        <span slot="aux" class="aux" id="o-ti"></span>
-        <dl class="sh-bars">
+      <p class="desc" id="sh-help" role="tooltip" hidden>絵をドラッグすると光の向きが変わります。丸い印は、球では光に正面を向けた所、床ではハイライトの中心です。</p>
+      <div id="sh-hold">
+        <div class="sh-four">
+          <Busy id="sh-busy" text="計算中…" center />
           {MODELS.map((m) => (
-            <div class="sh-bar">
-              <dt>{m.name}</dt>
-              <dd><span class="sh-t"><i id={`b-r-${m.id}`} style={`background:var(${m.color})`}></i><u></u></span><b id={`o-r-${m.id}`}>—</b></dd>
-            </div>
-          ))}
-        </dl>
-      </Panel>
-
-      <Panel hid="hd-int" title="シェーディングの補間" class="a-int">
-        <Seg slot="aux" id="p-im" label="反射モデル" choices={MODELS.map((m) => [m.id, short[m.id]] as const)} value="blinn" />
-        <div class="sh-int">
-          {INTS.map(([v, l]) => (
             <figure>
-              <div class="sh-st" data-light><canvas data-int={v} role="img" aria-label={`${l}シェーディング`}></canvas></div>
-              <figcaption>{l}</figcaption>
+              <div class="sh-st" data-light><canvas data-sph={m.id} role="img" aria-label={`${m.name} で描いた形`}></canvas></div>
+              <figcaption class="sh-cap"><i style={`background:var(${m.color})`}></i><b>{m.name}</b><span class="hw" id={`o-xp-${m.id}`} data-ph="α = 0.000"></span></figcaption>
             </figure>
           ))}
+          <p class="sh-msg" id="st-msg" hidden></p>
         </div>
-        <div class="ptab"><ParamRow d={DIV} /></div>
-      </Panel>
-    </div>
-
-    <Panel hid="hd-trm" title="項の内訳" class="a-trm">
-      <Seg slot="aux" id="p-tm" label="反射モデル" choices={MODELS.map((m) => [m.id, short[m.id]] as const)} value="ggx" />
-      <div class="sh-terms" id="terms"></div>
+      </div>
     </Panel>
 
-    <Panel hid="hd-fur" title="ファーネステスト" class="a-fur">
-      <Seg slot="aux" id="p-fm" label="反射モデル" choices={MODELS.map((m) => [m.id, short[m.id]] as const)} value="ggx" />
-      <div class="sh-fur">
-        {FUR.map((r) => (
-          <figure>
-            <div class="sh-st sh-still"><canvas data-fur={r} role="img" aria-label={`粗さ ${r} の球`}></canvas></div>
-            <figcaption>r = {r.toFixed(1)}<b data-furv={r}>—</b></figcaption>
-          </figure>
-        ))}
+    <Panel hid="hd-set" title="設定" class="sh-aset">
+      <Seg slot="aux" id="p-set" label="設定の種類" choices={[['mat', '材質'], ['lig', '光源'], ['eq', '計算式']]} value="mat" />
+      <div class="sh-tabs" id="sh-sets" data-v="mat">
+        <div data-p="mat">
+          <div class="sh-mat" id="p-mat" role="group" aria-label="材質のプリセット">
+            {PRESETS.map((m) => <button type="button" class="chip" data-v={m.id} aria-pressed={m.id === 'plastic' ? 'true' : 'false'}>{m.name}</button>)}
+          </div>
+          <div class="ptab">
+            <ParamRow d={ROUGH} />
+            <Row k="color" name="色" class="segr">
+              <div class="c-val"><input class="sh-color" id="in-color" type="color" value={DEFAULT_HEX} aria-labelledby="n-color"></div>
+              <RowReset label="色を既定値に戻す" />
+            </Row>
+            <ParamRow d={METAL} />
+            <ParamRow d={F0} />
+          </div>
+        </div>
+        <div data-p="lig">
+          <div class="ptab">
+            <ChoiceRow k="kind" name="種類" value="dir" choices={[['dir', '平行光'], ['point', '点光源']]} />
+            <ParamRow d={INC} />
+            <ParamRow d={AZ} />
+            <ParamRow d={DIST} />
+            <ParamRow d={POWER} />
+            <ParamRow d={KELVIN} />
+            <ParamRow d={AMB} />
+          </div>
+        </div>
+        <div data-p="eq">
+          <div class="ptab">
+            <ChoiceRow k="expo" name="Phong の指数" sub="同じ指数だと Phong の方が太くなる" value="q" choices={[['q', 'Blinn の 1/4'], ['s', 'Blinn と同じ']]} />
+            <ChoiceRow k="norm" name="正規化" sub="切: Phong・Blinn-Phong は元の式でエネルギー保存なし" value="1" choices={[['1', '入'], ['0', '切']]} />
+            <ChoiceRow k="ms" name="多重散乱の補正" sub="マイクロファセットの間で跳ね返る光を GGX に足す" value="0" choices={[['0', '切'], ['1', '入']]} />
+          </div>
+        </div>
       </div>
-      <div class="ptab">
-        <ChoiceRow k="ms" name="多重散乱の補正" sub="マイクロファセットの間で跳ね返る光。ほかの枠の GGX にも適用" value="0" choices={[['0', '切'], ['1', '入']]} />
+    </Panel>
+
+    <Panel hid="hd-view" title="反射モデルの詳細" class="sh-aview">
+      <Seg slot="aux" id="p-view" label="図の種類" choices={[['lob', 'ローブ'], ['trm', '項の内訳'], ['int', '補間', 'シェーディングの補間'], ['fur', 'ファーネステスト']]} value="lob" />
+      <div class="sh-tabs" id="sh-views" data-v="lob">
+        <div class="sh-pick"><Seg id="p-md" label="反射モデル" choices={MODELS.map((m) => [m.id, short[m.id]] as const)} value="ggx" /></div>
+        <div data-p="lob">
+          <div class="sh-lh">
+            <div class="sh-show" id="p-show" role="group" aria-label="ローブに出す反射モデル">
+              {MODELS.map((m) => <button type="button" class="chip" data-v={m.id} aria-pressed="true"><i style={`--c:var(${m.color})`}></i>{m.name}</button>)}
+            </div>
+            <Seg id="p-scale" label="半径の目盛り" choices={[['log', '対数'], ['lin', '線形']]} value="log" />
+          </div>
+          <div class="sh-lr">
+            <div class="scope"><svg id="polar" viewBox="0 0 360 208" role="img" aria-label="入射面でのローブ"></svg></div>
+            <div>
+              <p class="sh-rh">反射率<span id="o-ti"></span></p>
+              <dl class="sh-bars">
+                {MODELS.map((m) => (
+                  <div class="sh-bar">
+                    <dt>{m.name}</dt>
+                    <dd><span class="sh-t"><i id={`b-r-${m.id}`} style={`background:var(${m.color})`}></i><u></u></span><b id={`o-r-${m.id}`}>—</b></dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        </div>
+        <div data-p="trm"><div class="sh-terms" id="terms"></div></div>
+        <div data-p="int">
+          <div class="sh-int">
+            {INTS.map(([v, l]) => (
+              <figure>
+                <div class="sh-st" data-light><canvas data-int={v} role="img" aria-label={`${l}シェーディング`}></canvas></div>
+                <figcaption>{l}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <div class="ptab"><ParamRow d={DIV} /></div>
+        </div>
+        <div data-p="fur">
+          <div class="sh-fur">
+            {FUR.map((r) => (
+              <figure>
+                <div class="sh-st sh-still"><canvas data-fur={r} role="img" aria-label={`粗さ ${r} の球`}></canvas></div>
+                <figcaption>r = {r.toFixed(1)}<b data-furv={r}>—</b></figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
       </div>
     </Panel>
 

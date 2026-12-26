@@ -2,7 +2,7 @@
  * 音の計算をメインスレッドの外で行う。エンコードしたバイト列はメインスレッドへ返してブラウザに復号してもらい
  * （decodeAudioData はワーカーで使えない）、復号した音を受け取って原音と比べる
  */
-import { encode, type Stats } from './encoder';
+import { encode, type Stats } from '@lib/mp3/encoder';
 import { type Evaluation, evaluate, findDelay, type Spectrogram, shifted, spectrogram } from './evaluate';
 import { makeSource, type SrcName } from './sources';
 

@@ -18,7 +18,8 @@
       "!public/moon/*.json",
       "!public/jupiter/*.json",
       "!public/saturn/*.json",
-      "!public/proper-motion/*.json"
+      "!public/proper-motion/*.json",
+      "!public/route-finding/*.json"
     ]
   },
   "formatter": {

@@ -1,0 +1,27 @@
+---
+import Panel from '@components/Panel.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../styles/pcm.css';
+import '../tools/flac/style.css';
+import Ctl from '../tools/flac/Ctl.astro';
+import Listen from '../tools/flac/Listen.astro';
+import Size from '../tools/flac/Size.astro';
+---
+<ToolLayout id="fl-c" note="音声はこの端末の中だけで処理し、送信しません。">
+  <Fragment slot="desc">FLAC は音を予測と残りに分け、残りと予測の方法を書きます。戻すときは同じ予測を計算して残りを足すので、元の音と 1 つも違いません。</Fragment>
+  <div data-tool="flac"><div class="tgrid fl-pg" id="fl">
+    <div class="fl-main fl-side"><Panel hid="hd-fig" title="予測と残りに分けて戻す" fixed>
+      <div class="scope fl-scr"><canvas id="fc-top" role="img" aria-label="予測の波形に残りの波形を足すと、元の音の波形になる図"></canvas><p class="fl-busy" id="ls-busy">計算中…</p></div>
+      <Listen sel={0} keys={[['元の音', 'k1', ''], ['残り', 'k2', ''], ['FLAC', 'k1', ''], ['FLAC との差', 'k2', ''], ['MP3', 'k3', ''], ['MP3 との差', 'k3', '']]} />
+    </Panel>
+    <Panel hid="hd-df" title="元の音との差">
+      <div slot="aux" class="fl-aux"><Seg id="fc-kbps" label="MP3 のビットレート" choices={[['128', 'MP3 128 kbps'], ['320', '320 kbps']]} value="128" nosave /><Seg id="fc-zoom" label="差の拡大" choices={[['1', '×1'], ['16', '×16'], ['128', '×128']]} value="16" nosave /></div>
+      <div class="scope fl-scr"><canvas id="fc-low" role="img" aria-label="左が FLAC で戻した音との差、右が MP3 で戻した音との差"></canvas></div>
+      <div class="fl-df"><span class="y">FLAC で元と違う標本<b id="fc-f">—</b></span><span class="e">MP3 で元と違う標本<b id="fc-m">—</b></span></div>
+    </Panel>
+    </div>
+    <div class="fl-side"><Size /><Ctl method="f2" /></div>
+  </div></div>
+  <Fragment slot="script"><script>import '../tools/flac/c';</script></Fragment>
+</ToolLayout>

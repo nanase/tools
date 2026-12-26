@@ -1,0 +1,21 @@
+---
+/** 音と圧縮の設定 */
+import ChoiceRow from '@components/ChoiceRow.astro';
+import FilePick from '@components/FilePick.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import { BLOCKS, GAIN, METHODS, VOL } from './params';
+import { SOUNDS } from './sounds';
+interface Props { method: string; list?: boolean }
+const { method, list } = Astro.props;
+---
+<Panel hid="hd-set" title={list ? '圧縮の設定' : '音と圧縮の設定'} class="a-set">
+  <div class="ptab nosym">
+    <ChoiceRow k="src" name="見本の音" choices={SOUNDS} value="piano" layout="chips" wide class={list ? 'fl-hide' : undefined} />
+    <ChoiceRow k="method" name="予測に使う標本の数" sub="4 個までは決まった式、8 個からは音に合わせて計算した係数を使います" choices={METHODS} value={method} layout="chips" />
+    <ChoiceRow k="block" name="ブロックの長さ" sub="予測のしかたを決め直す間隔。単位は標本" choices={BLOCKS} value="4096" long />
+    <ParamRow d={GAIN} />
+    <ParamRow d={VOL} />
+    <FilePick btnId="ls-fileBtn" inId="ls-file" msgId="ls-fileMsg" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac" sub="先頭の 10 秒を 16 ビット・44.1 kHz にして使います" />
+  </div>
+</Panel>

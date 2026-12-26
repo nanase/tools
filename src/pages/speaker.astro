@@ -1,0 +1,75 @@
+---
+import Busy from '@components/Busy.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/speaker/style.css';
+import Credits from '../tools/speaker/Credits.astro';
+import { STEPS } from '../tools/speaker/how';
+import { BOX_NAME, FEEDS } from '../tools/speaker/labels';
+import { HZ, VOL } from '../tools/speaker/params';
+import { SOURCES } from '../tools/speaker/sound';
+import Theory from '../tools/speaker/Theory.astro';
+---
+<ToolLayout id="speaker" note="低音はティールとスモールの式による計算です。箱や部屋の響きは入れていません。">
+  <Fragment slot="desc">コイルに電流が流れるとコーンが前後に動き、音になります。後ろへは逆向きの音が出るので、エンクロージャ（箱）で閉じ込めるか、ポートで向きをそろえて前へ出します。100 Hz より低い音は小さなスピーカでは聞こえないことがあります。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="外観と断面" fixed>
+      <div class="spk-stage" id="spk-stage">
+        <canvas id="spk-gl" aria-hidden="true"></canvas>
+        <canvas id="spk-ov" aria-hidden="true"></canvas>
+        <div class="spk-turn" tabindex="0" role="img" aria-label="スピーカの立体の図。外観と断面を切り替えられる。ドラッグか矢印キーで向きが変わる"></div>
+        <Busy id="spk-busy" text="読み込み中…" center />
+        <p class="spk-msg" id="spk-msg" aria-live="polite" hidden></p>
+        <div class="spk-pick">
+          <div class="spk-row">
+            <Seg id="spk-tab" label="見る部分" choices={[['enc', 'エンクロージャ'], ['unit', 'スピーカユニット']]} value="enc" />
+            <Seg id="spk-cut" label="見え方" choices={[['out', '外観'], ['cut', '断面']]} value="out" />
+          </div>
+          <Seg id="spk-box" label="エンクロージャの種類" choices={Object.entries(BOX_NAME)} value="twoway" />
+          <Seg id="spk-feed" label="流す電流" choices={FEEDS} value="slow" nosave hidden />
+        </div>
+        <p class="spk-say" id="spk-say" aria-live="polite"></p>
+        <p class="spk-rate" id="spk-rate"></p>
+        <button type="button" class="spk-back" disabled>視点を戻す</button>
+        <div class="spk-side">
+          <figure>
+            <figcaption><b id="spk-cap">低音の出方</b><span id="spk-db"></span></figcaption>
+            <canvas id="spk-cv" role="img" aria-label="音の高さと大きさのグラフ、または電流とコーンの動き"></canvas>
+            <p class="spk-key spk-e"><span><i class="spk-ln" style="background:#8a949c"></i>ほかの種類</span><span id="spk-liv" hidden><i style="background:#9a6538;border-radius:2px"></i>鳴っている音</span></p>
+            <p class="spk-key spk-u"><span><i class="spk-ln" style="background:#ffd75e"></i>電流</span><span><i class="spk-ln" style="background:#fff"></i>コーンの位置</span></p>
+          </figure>
+          <p class="spk-key" id="spk-air" inert><span><i style="background:#fa9942"></i>空気を押す</span><span><i style="background:#4da8f0"></i>空気を引く</span><span><i style="width:4px;height:4px;vertical-align:3px;background:#dfe6ec"></i>空気の動き</span></p>
+        </div>
+      </div>
+      <div class="spk-play">
+        <LedToggle id="spk-on" label="再生" />
+        <Seg id="spk-src" label="鳴らす音" choices={SOURCES} value="bass" />
+        <button type="button" class="tg" id="spk-fb" aria-pressed="false">音声ファイル…</button><input type="file" id="spk-fi" accept="audio/*" hidden />
+      </div>
+      <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
+      <div class="spk-low">
+        <div class="ana2">
+          <div class="ptab" id="spk-pitch"><ParamRow d={HZ} /></div>
+          <div class="ptab"><ParamRow d={VOL} /></div>
+        </div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ">
+      <HowSteps id="spk-how" steps={STEPS} />
+    </Panel>
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+    <Collapsible hid="hd-cred" title="音源の出典" class="a-src">
+      <Credits />
+    </Collapsible>
+  </div>
+  <Fragment slot="script"><script>import '../tools/speaker/client';</script></Fragment>
+</ToolLayout>

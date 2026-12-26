@@ -1,0 +1,88 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: '位相差方式の手順。ずれの向きと量からレンズを動かし、測り直して詰める',
+    src: 'M. Levoy, N. Willett, A. Adams, “Autofocus: phase detection,” Stanford CS 178, 2010',
+    url: 'https://graphics.stanford.edu/courses/cs178-14/applets/autofocusPD.html',
+  },
+  {
+    for: 'コントラスト方式の手順。山を越えるまで動かして戻る',
+    src: 'M. Levoy, N. Willett, A. Adams, “Autofocus: contrast detection,” Stanford CS 178, 2010',
+    url: 'https://graphics.stanford.edu/courses/cs178/applets/autofocusCD.html',
+  },
+  {
+    for: '画素を左右に分ける方法、像のずれとぼけの大きさの関係',
+    src: 'R. Garg, N. Wadhwa, S. Ansari, J. T. Barron, “Learning Single Camera Depth Estimation Using Dual-Pixels,” ICCV 2019',
+    url: 'https://arxiv.org/abs/1904.05822',
+  },
+  {
+    for: '半分を覆った画素が作る 2 つの像',
+    src: 'P. Śliwiński, P. Wachel, “A Simple Model for On-Sensor Phase-Detection Autofocusing Algorithm,” J. Computer and Communications, 1, 11–17, 2013',
+    url: 'https://file.scirp.org/Html/39976.html',
+  },
+  {
+    for: '差の絶対値の合計と、画素より細かいずれの求め方',
+    src: 'US Patent 9,973,679 B2',
+    url: 'https://patents.google.com/patent/US9973679B2/en',
+  },
+];
+---
+<h3>2 つの像のずれ</h3>
+<p>焦点距離 <math><mi>f</mi></math> のレンズから距離 <math><mi>u</mi></math> の物の像は、レンズから <math><mi>v</mi></math> の位置にできます。撮像素子が <math><mi>s</mi></math> の位置にあると、ピントは <math><mrow><mi>v</mi><mo>−</mo><mi>s</mi></mrow></math> だけ外れています。</p>
+<div class="eqs">
+  <math display="block"><mrow><mfrac><mn>1</mn><mi>f</mi></mfrac><mo>=</mo><mfrac><mn>1</mn><mi>u</mi></mfrac><mo>+</mo><mfrac><mn>1</mn><mi>v</mi></mfrac></mrow></math>
+</div>
+<p>光の通る円の直径は F 値を <math><mi>N</mi></math> として <math><mrow><mi>D</mi><mo>=</mo><mi>f</mi><mo>/</mo><mi>N</mi></mrow></math> です。この円を左右の半円に分け、それぞれを通った光を半円の重心を通る光で代表させます。重心どうしの間隔 <math><mi>b</mi></math> は次の値になります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>b</mi><mo>=</mo><mfrac><mrow><mn>4</mn><mi>D</mi></mrow><mrow><mn>3</mn><mi>π</mi></mrow></mfrac><mo>≈</mo><mn>0.42</mn><mi>D</mi></mrow></math>
+</div>
+<p>左右の光は <math><mi>v</mi></math> の位置で交わるので、撮像素子の上での 2 つの像のずれ <math><mi>d</mi></math> は相似な三角形から決まります。ずれはぼけの大きさに比例します<Cite n={3} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>d</mi><mo>=</mo><mi>b</mi><mspace width=".15em"/><mfrac><mrow><mi>v</mi><mo>−</mo><mi>s</mi></mrow><mi>v</mi></mfrac></mrow></math>
+</div>
+
+<h3>レンズを動かす量</h3>
+<p>測ったずれ <math><mi>d</mi></math> から逆に計算すると、ピントが合うまでにレンズと撮像素子の間隔を変える量 <math><mi>Δ</mi></math> が求まります。符号が動かす向きを表し、正なら間隔を広げます。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>Δ</mi><mo>=</mo><mfrac><mrow><mi>d</mi><mi>s</mi></mrow><mrow><mi>b</mi><mo>−</mo><mi>d</mi></mrow></mfrac></mrow></math>
+</div>
+<p>絞り込むと <math><mi>b</mi></math> が小さくなり、同じだけピントが外れていても像のずれは小さくなります。その代わり、ピントが合って見える範囲は広がります。</p>
+
+<h3>ずれの測り方</h3>
+<p>撮像素子で左右の光を分けるには、画素の半分を覆う方法<Cite n={4} />と、1 つの画素を左右に分ける方法<Cite n={3} />があります。どちらの方法でも左右の像が別々に得られます。</p>
+<p>左の像を <math><msub><mi>I</mi><mtext>L</mtext></msub></math>、右の像を <math><msub><mi>I</mi><mtext>R</mtext></msub></math> とし、片方を <math><mi>k</mi></math> 画素だけずらしながら差の絶対値を合計します。合計が最も小さくなる <math><mi>k</mi></math> が像のずれです。その両隣の値も使うと、画素より細かいずれまで求まります<Cite n={5} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mi>x</mi></munder><mrow><mo>|</mo><msub><mi>I</mi><mtext>L</mtext></msub><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>k</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>I</mi><mtext>R</mtext></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>|</mo></mrow></mrow></math>
+</div>
+
+<h3>コントラスト方式との違い</h3>
+<p>コントラスト方式はピントが合うほど明暗の差が大きくなることを使います。1 枚の写真では、ピントが手前と奥のどちらに外れているかが分かりません。レンズを少しずつ動かして明暗の差を比べ、最も大きい所を通り過ぎてから戻ります<Cite n={2} />。</p>
+<p>位相差方式は 1 回の測定で向きと量が分かるので、すぐに目標の近くまで動かせます。動かした後に測り直して残ったずれを詰めます<Cite n={1} />。</p>
+
+<h3>苦手な被写体</h3>
+<ul class="tl">
+  <li>模様のない壁や空では、どれだけずらしても差が変わらない</li>
+  <li>横じまは左右にずらしても同じ見え方になる。縦の線があれば測れる</li>
+  <li>同じ模様が並んでいると、1 つ隣にずれた位置でも像が重なる</li>
+  <li>手前の金網と奥の動物のように距離の違う物が混ざると、狙った物に合わないことがある</li>
+  <li>暗い所では光の量が少ないので、像の明暗がノイズに埋もれる</li>
+</ul>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>レンズは厚みと収差のない 1 枚とし、撮像素子は 36×24 mm、いちばん近い撮影距離は 0.9 m とする</li>
+  <li>レンズの円の中に点を取り、点ごとにずらした写真を足して左右の像を作る。画面の写真と測定には同じ像を使う</li>
+  <li>測る範囲は撮像素子の 4×2.6 mm。縦に平均して 1 列の信号にする</li>
+  <li>レンズの速さは 45 mm/s まで、測る間隔は 1/60 秒とする。どちらも仮の値で、実際のカメラとは異なる</li>
+  <li>コントラスト方式は同じ位置から同じ速さのレンズで始める</li>
+  <li>レンズが動いても、物からレンズまでの距離は変わらないとする</li>
+  <li>暗い場面の写真は見やすい明るさにしてある。明るさの違いはノイズの量に表れる</li>
+</ul>

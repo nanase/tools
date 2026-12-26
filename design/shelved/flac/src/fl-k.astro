@@ -1,0 +1,20 @@
+---
+import ToolCard from '@components/ToolCard.astro';
+import { TOOLS, type Tool } from '../data/tools';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import names from '../tools/flac/card-names.json';
+const get = (id: string) => TOOLS.find((t) => t.id === id) as Tool;
+const rows = (['a', 'b', 'c'] as const).map((k, i) => [k, `${'ABC'[i]} 案`, names[i]] as const);
+const near = ['pcm', 'adpcm', 'mp3', 'audio-corruption', 'cd', 'video-compression'].map(get);
+---
+<SiteLayout title="FLAC カードの案" description="カードの案">
+  <h1 class="ch">FLAC のカードの図柄</h1>
+  <p class="cp">マウスを乗せると動きます。スマートフォンでは指を置いている間だけ動きます。</p>
+  <div class="cg">{rows.map(([k, n, s]) => <section><h2>{n}</h2><p>{s}</p><div class="units"><ToolCard t={get(`fl-${k}`)} /></div></section>)}</div>
+  <h2 class="cn">今あるカードと並べたところ</h2>
+  <div class="units cu">{rows.flatMap(([k], i) => [<ToolCard t={get(`fl-${k}`)} />, <ToolCard t={near[2 * i]} />, <ToolCard t={near[2 * i + 1]} />])}</div>
+  <style is:global>
+    .ch{font-size:24px;margin:8px 0 4px}.cp{margin:0 0 18px}.cg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.cg h2,.cn{font-size:18px;margin:0}.cg section>p{margin:2px 0 8px;font-size:14px}.cg .units{display:block}.cn{margin:32px 0 10px}.cu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    @media(max-width:700px){.cg{grid-template-columns:minmax(0,1fr)}.cu{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  </style>
+</SiteLayout>

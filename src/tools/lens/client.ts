@@ -313,6 +313,10 @@ function coc(c: number): void {
   lastDof = d;
   const tot = d.far - d.near;
   html('#o-dof', Number.isFinite(tot) ? fmtR(tot / 1000, 'm', 3).replace(/ (\S+)$/, '<span class="u">$1</span>') : '∞');
+  /* 近点と遠点が同じ値に見えないよう、範囲が狭いほど桁を増やす */
+  const n = Number.isFinite(tot) && tot > 0 ? Math.min(6, Math.max(3, Math.ceil(Math.log10(d.far / tot)) + 1)) : 3;
+  const at = (v: number) => sig(v / 1000, n, true);
+  txt('#v-dof', Number.isFinite(d.far) ? `${at(d.near)}〜${at(d.far)} m` : `${at(d.near)} m〜∞`);
   txt('#o-dofs', `近点 ${dist(d.near)}・遠点 ${dist(d.far)}（センサから、c = ${sig(c, 3)} mm）`);
   html('#o-hyp', fmtR(d.hyper / 1000, 'm', 3).replace(/ (\S+)$/, '<span class="u">$1</span>'));
   txt('#o-hyps', `ピントを合わせると ${dist(d.hyper / 2)} くらいから無限遠まで`);
@@ -773,9 +777,10 @@ function afState(): void {
 
 /* ---------- 全画面 ---------- */
 {
-  /** 全画面へ移す行（右の列） */
+  /** 全画面へ移す入力の行 */
   const ROWS = [
     '#p-lens',
+    '#p-cmp',
     '#p-f',
     '#p-N',
     '#p-ev',

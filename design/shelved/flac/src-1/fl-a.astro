@@ -1,0 +1,25 @@
+---
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../styles/pcm.css';
+import '../tools/flac/style.css';
+import Ctl from '../tools/flac/Ctl.astro';
+import Listen from '../tools/flac/Listen.astro';
+import Size from '../tools/flac/Size.astro';
+---
+<ToolLayout id="fl-a" note="音声はこの端末の中だけで処理し、送信しません。">
+  <Fragment slot="desc">FLAC は前の標本から次の値を予測し、外れた分を書きます。小さい数ほど短い符号になるので、予測が当たるほどデータが小さくなります。</Fragment>
+  <div data-tool="flac"><div class="tgrid fl-pg" id="fl">
+    <Panel hid="hd-fig" title="予測と残り" class="fl-main" fixed>
+      <div slot="aux" class="fl-aux"><Seg id="fa-dir" label="向き" choices={[['go', '小さくする'], ['back', '元に戻す']]} value="go" nosave /><LedToggle id="fa-run" label="自動送り" on /></div>
+      <div class="scope fl-scr"><canvas id="fa-cv" role="img" aria-label="標本ごとの予測と実際の値、その差、書くビットの列"></canvas><p class="fl-busy" id="ls-busy">計算中…</p></div>
+      <div style="display:flex;gap:8px;align-items:center"><div class="fl-now" id="fa-now" style="flex:1"></div>
+        <button type="button" class="tp-sq" id="fa-prev" title="前の標本" aria-label="前の標本"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12 3L6 8l6 5M4 3v10"/></svg></button><button type="button" class="tp-sq" id="fa-next" title="次の標本" aria-label="次の標本"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3l6 5-6 5M12 3v10"/></svg></button></div>
+      <Listen sel={0} keys={[['元の音', 'k1', ''], ['残りだけ', 'k2', ''], ['戻した音', 'k1', '']]} />
+    </Panel>
+    <div class="fl-side"><Size /><Ctl method="f2" /></div>
+  </div></div>
+  <Fragment slot="script"><script>import '../tools/flac/a';</script></Fragment>
+</ToolLayout>

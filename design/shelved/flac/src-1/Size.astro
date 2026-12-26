@@ -1,0 +1,15 @@
+---
+/** 大きさと、戻した音の照合 */
+import Panel from '@components/Panel.astro';
+---
+<Panel hid="hd-sz" title="データの大きさ" class="a-sz">
+  <div slot="aux"><button type="button" class="chip" id="ls-save">FLAC を保存</button></div>
+  <div class="fl-sz">
+    <span>WAV</span><i class="fl-bar"><i style="width:100%"></i></i><b id="sz-w">—</b>
+    <span>FLAC</span><i class="fl-bar y"><i id="sz-b" style="width:100%"></i></i><b><span id="sz-f">—</span></b>
+  </div>
+  <dl class="metrics">
+    <div class="m"><dt>WAV と比べた大きさ</dt><dd><b id="sz-p">—</b><span class="fl-av">1 標本に <span id="sz-a">—</span> ビット</span></dd></div>
+    <div class="m"><dt>元と違う標本</dt><dd><b id="sz-m">—</b> / <span id="sz-n">—</span> 個</dd></div>
+  </dl>
+</Panel>

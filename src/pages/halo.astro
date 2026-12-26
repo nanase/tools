@@ -23,105 +23,128 @@ const ORIENTS = [
   ['parry', 'Parry', 'c 軸が水平で、側面 2 枚も水平。パリーアーク'],
   ['lowitz', 'Lowitz', '長い対角線のまわりに傾く板。ローウィッツアーク'],
 ] as const;
+/** 「設定と結果」で切り替える内容（data-tab） */
+const TABS = [
+  ['ray', '光路'],
+  ['cry', '氷晶'],
+  ['cloud', '雲'],
+  ['view', '表示'],
+  ['out', '計算結果'],
+] as const;
 ---
 <ToolLayout id="halo" note="空の映像は氷晶の中を通る光線を幾何光学で追跡したものです（回折・大気・雲は近似）。">
   <Fragment slot="desc">上空の巻雲に浮かぶ氷晶（六角柱の結晶）に太陽や月の光線を何千万本も通し、出ていく向きを空に足し合わせます。結晶の面がプリズムになって光を曲げたり反射したりするので、結晶の形と向きと太陽の高度によって、内暈・幻日・環天頂アークなどのハロが現れます。結晶の中の光の通り道も図で確かめられます。</Fragment>
 
   <div class="tgrid" data-l="own">
-    <div class="col c1">
-      <Panel hid="hd-view" title="空" class="a-view">
-        <Seg slot="aux" id="p-mode" label="映像" choices={[['photo', '写真風', '青空と巻雲のベールの上にハロの光を足した見え方'], ['only', 'ハロだけ', '結晶で曲がった光だけ（黒い地）']]} value="photo" />
-        <div class="sbar">
-          <span class="stag"><span id="v-src">SUN</span> <b id="v-e"></b></span>
-          <span class="stag">VIEW <b id="v-view"></b></span>
-          <span class="stag">CRYSTAL <b id="v-cry"></b></span>
-          <span class="stag v-rate">RAYS <b id="v-rays">—</b></span>
-        </div>
-        <div class="hv" id="hv">
-          <canvas id="hvc" tabindex="0" role="img" aria-label="計算した空"></canvas>
-          <div class="hls" id="hls"><svg id="hls-g" aria-hidden="true"></svg></div>
-          <FsButton id="hv-fs" />
-          <p class="hv-msg" id="hv-msg" hidden></p>
-          <Busy id="hv-busy" text="計算中…" center />
-        </div>
-        <More id="g-view" title="表示の設定"><div class="ptab">
-          <ChoiceRow k="proj" name="投影" sub="魚眼: 等立体角（画素の明るさが光線の数に比例）。全天: 天頂が中心。カメラ: ふつうのレンズ（透視）" choices={[['fish', '魚眼'], ['sky', '全天'], ['rect', 'カメラ']]} value="fish" />
-          <ChoiceRow k="gnd" name="地面" sub="地平線の下の眺め" choices={[['snow', '雪原'], ['sea', '海']]} value="snow" />
-          <ChoiceRow k="names" name="名前" sub="ハロの名前（押すと光路の図を切り替え）" choices={[['on', '表示'], ['off', 'なし']]} value="on" />
-          <ParamRow d={FOV} />
-          <ParamRow d={EV} />
-        </div></More>
-      </Panel>
+    <!-- 左の空は動かさず、右だけを切り替える。スマホでは空だけを上に残す -->
+    <div class="hl-top">
+      <div class="hl-left">
+        <Panel hid="hd-view" title="空" class="a-view" fixed>
+          <Fragment slot="aux">
+            <Seg id="p-src" label="光源" choices={[['sun', '太陽'], ['moon', '月', '月の光（太陽の約 40 万分の 1）。写真のように長く露出したときの見え方']]} value="sun" />
+            <Seg id="p-mode" label="映像" choices={[['photo', '写真風', '青空と巻雲のベールの上にハロの光を足した見え方'], ['only', 'ハロだけ', '結晶で曲がった光だけ（黒い地）']]} value="photo" />
+          </Fragment>
+          <div class="sbar">
+            <span class="stag"><span id="v-src">SUN</span> <b id="v-e"></b></span>
+            <span class="stag">VIEW <b id="v-view"></b></span>
+            <span class="stag">CRYSTAL <b id="v-cry"></b></span>
+            <span class="stag v-rate">RAYS <b id="v-rays">—</b></span>
+          </div>
+          <div class="hv" id="hv">
+            <canvas id="hvc" tabindex="0" role="img" aria-label="計算した空"></canvas>
+            <div class="hls" id="hls"><svg id="hls-g" aria-hidden="true"></svg></div>
+            <FsButton id="hv-fs" />
+            <p class="hv-msg" id="hv-msg" hidden></p>
+            <Busy id="hv-busy" text="計算中…" center />
+          </div>
+        </Panel>
 
-      <Panel hid="hd-ray" title="結晶の中の光路" class="a-ray">
-        <span slot="aux" class="aux" id="ray-aux"></span>
-        <div class="ptab">
-          <ChoiceRow k="hsel" name="ハロ" sub="そのハロへ向かう光線 1 本（今の光源の高度）" choices={FIG.map((f) => [f.k, f.name] as const)} value="par" layout="chips" />
-        </div>
-        <div class="sbar" style="margin-top:10px"><span class="stag"><i class="sw" aria-hidden="true"></i>光源の光</span><span class="stag"><i class="sw c2" aria-hidden="true"></i>出ていく光</span><span class="stag v-rate" id="ray-path"></span></div>
-        <div class="scope xs" id="xsw"><svg viewBox="0 0 560 380" id="xs" role="img" aria-label="結晶の中の光路"><g id="xs-b"></g><g id="xs-f"></g></svg><p class="xnone" id="xnone" hidden></p></div>
-        <p class="xcap" id="xcap"></p>
-        <dl class="metrics">
-          <div class="m"><dt>くさびの角 <i>A</i></dt><dd id="r-a">—</dd></div>
-          <div class="m"><dt>最小偏角 <i>D</i><sub>m</sub></dt><dd id="r-d">—</dd></div>
-          <div class="m"><dt>この光線の曲がり</dt><dd id="r-dev">—</dd></div>
-          <div class="m"><dt>屈折率 <i>n</i>（550 nm）</dt><dd id="r-n">—</dd></div>
-        </dl>
-      </Panel>
-    </div>
+        <Panel hid="hd-sun" title="高度と結晶" class="a-sun" fixed>
+          <div class="ptab">
+            <ParamRow d={ELEV} />
+            <ParamRow d={AGE} />
+            <ChoiceRow k="pre" name="プリセット" sub="文献で再現された結晶の組み合わせなど（光源の高度も連動）" choices={PRESETS.map((p) => [p.k, p.name, p.title] as const)} value="cirrus" layout="chips" />
+          </div>
+        </Panel>
+      </div>
 
-    <div class="col c2">
-      <Panel hid="hd-sun" title="光源" class="a-sun">
-        <Seg slot="aux" id="p-src" label="光源" choices={[['sun', '太陽'], ['moon', '月', '月の光（太陽の約 40 万分の 1）。写真のように長く露出したときの見え方']]} value="sun" />
-        <div class="ptab">
-          <ParamRow d={ELEV} />
-          <ParamRow d={AGE} />
-        </div>
-      </Panel>
+      <Panel hid="hd-tab" title="設定と結果" class="hl-tab" fixed>
+        <Seg slot="aux" id="p-tab" label="表示する内容" choices={TABS} value="ray" nosave />
 
-      <Panel hid="hd-cry" title="氷晶" class="a-cry">
-        <div class="ptab">
-          <ChoiceRow k="pre" name="プリセット" sub="文献で再現された結晶の組み合わせなど（光源の高度も連動）" choices={PRESETS.map((p) => [p.k, p.name, p.title] as const)} value="cirrus" layout="chips" />
-          <Row k="pop" name="母集団" nm="母集団" class="chr wide popc">
-            <RowReset label="母集団をプリセットに戻す" />
-            <div class="c-sub"><div class="chips" role="group" aria-labelledby="n-pop">
-              {Array.from({ length: MAX_POP }, (_, i) => <button type="button" class="chip" data-i={i} aria-pressed="false" hidden></button>)}
-              <button type="button" class="chip add" id="pop-add" title="母集団の追加">＋</button>
-            </div></div>
-          </Row>
-          <ChoiceRow k="ori" name="姿勢" sub="選んでいる母集団の結晶の向き" choices={ORIENTS} value="plate" layout="chips" />
-          <ParamRow d={W} />
-          <ParamRow d={TILT} />
-          <ParamRow d={ROT} />
-          <ParamRow d={CA} />
+        <div data-tab="ray">
+          <div class="sbar"><span class="stag"><i class="sw" aria-hidden="true"></i>光源の光</span><span class="stag"><i class="sw c2" aria-hidden="true"></i>出ていく光</span><span class="stag v-rate" id="ray-path"></span></div>
+          <div class="scope xs" id="xsw"><svg viewBox="0 0 560 380" id="xs" role="img" aria-label="結晶の中の光路"><g id="xs-b"></g><g id="xs-f"></g></svg><p class="xnone" id="xnone" hidden></p></div>
+          <p class="xcap" id="xcap"></p>
+          <div class="ptab">
+            <ChoiceRow k="hsel" name="ハロ" sub="そのハロへ向かう光線 1 本（今の光源の高度）" choices={FIG.map((f) => [f.k, f.name] as const)} value="par" layout="chips" />
+          </div>
+          <dl class="metrics">
+            <div class="m"><dt>くさびの角 <i>A</i></dt><dd id="r-a">—</dd></div>
+            <div class="m"><dt>最小偏角 <i>D</i><sub>m</sub></dt><dd id="r-d">—</dd></div>
+            <div class="m"><dt>この光線の曲がり</dt><dd id="r-dev">—</dd></div>
+            <div class="m"><dt>屈折率 <i>n</i>（550 nm）</dt><dd id="r-n">—</dd></div>
+          </dl>
+          <p class="hl-foot" id="ray-aux"></p>
         </div>
-        <More id="g-cry"><div class="ptab">
-          <ParamRow d={PYR} />
-          <ParamRow d={SIZE} />
-          <ParamRow d={P2} />
-        </div></More>
-      </Panel>
 
-      <Panel hid="hd-cloud" title="雲" class="a-cloud">
-        <div class="ptab">
-          <ParamRow d={TAU} />
-          <ParamRow d={ROUGH} />
-          <ParamRow d={HC} />
+        <div data-tab="cry" class="hl-off">
+          <div class="ptab">
+            <Row k="pop" name="母集団" nm="母集団" class="chr wide popc">
+              <RowReset label="母集団をプリセットに戻す" />
+              <div class="c-sub"><div class="chips" role="group" aria-labelledby="n-pop">
+                {Array.from({ length: MAX_POP }, (_, i) => <button type="button" class="chip" data-i={i} aria-pressed="false" hidden></button>)}
+                <button type="button" class="chip add" id="pop-add" title="母集団の追加">＋</button>
+              </div></div>
+            </Row>
+          </div>
+          <div class="hl-one" role="group" aria-labelledby="one-cap">
+            <p class="hl-cap" id="one-cap"></p>
+            <div class="ptab">
+              <ChoiceRow k="ori" name="姿勢" sub="選んでいる母集団の結晶の向き" choices={ORIENTS} value="plate" layout="chips" />
+              <ParamRow d={W} />
+              <ParamRow d={TILT} />
+              <ParamRow d={ROT} />
+              <ParamRow d={CA} />
+            </div>
+            <More id="g-cry"><div class="ptab">
+              <ParamRow d={PYR} />
+              <ParamRow d={SIZE} />
+            </div></More>
+          </div>
         </div>
-      </Panel>
 
-      <Panel hid="hd-out" title="計算結果" class="a-out">
-        <dl class="metrics">
-          <div class="m m-main"><dt id="o-pt">幻日の離角</dt><dd><span id="o-p">—</span><span class="m-sub sans" id="o-ps"></span></dd></div>
-          <div class="m"><dt>環天頂アークの高度</dt><dd><span id="o-cz">—</span><span class="m-sub sans" id="o-czs"></span></dd></div>
-          <div class="m"><dt>環水平アークの高度</dt><dd><span id="o-ch">—</span><span class="m-sub sans" id="o-chs"></span></dd></div>
-          <div class="m"><dt>内暈の半径</dt><dd><span id="o-22">—</span><span class="m-sub sans" id="o-22s"></span></dd></div>
-          <div class="m"><dt>外暈の半径</dt><dd><span id="o-46">—</span><span class="m-sub sans" id="o-46s"></span></dd></div>
-          <div class="m"><dt>見かけの高度</dt><dd><span id="o-ap">—</span><span class="m-sub sans" id="o-aps"></span></dd></div>
-          <div class="m"><dt>雲に届く光</dt><dd><span id="o-il">—</span><span class="m-sub sans" id="o-ils"></span></dd></div>
-          <div class="m"><dt>追跡した光線</dt><dd><span id="o-r">—</span><span class="m-sub sans" id="o-rs"></span></dd></div>
-          <div class="m"><dt>追跡の速さ</dt><dd><span id="o-sp">—</span><span class="m-sub sans static" id="o-sps"></span></dd></div>
-        </dl>
+        <div data-tab="cloud" class="hl-off">
+          <div class="ptab">
+            <ParamRow d={TAU} />
+            <ParamRow d={ROUGH} />
+            <ParamRow d={HC} />
+            <ParamRow d={P2} />
+          </div>
+        </div>
+
+        <div data-tab="view" class="hl-off">
+          <div class="ptab">
+            <ChoiceRow k="proj" name="投影" sub="魚眼: 等立体角（画素の明るさが光線の数に比例）。全天: 天頂が中心。カメラ: ふつうのレンズ（透視）" choices={[['fish', '魚眼'], ['sky', '全天'], ['rect', 'カメラ']]} value="fish" />
+            <ChoiceRow k="gnd" name="地面" sub="地平線の下の眺め" choices={[['snow', '雪原'], ['sea', '海']]} value="snow" />
+            <ChoiceRow k="names" name="名前" sub="ハロの名前（押すと光路の図を切り替え）" choices={[['on', '表示'], ['off', 'なし']]} value="on" />
+            <ParamRow d={FOV} />
+            <ParamRow d={EV} />
+          </div>
+        </div>
+
+        <div data-tab="out" class="hl-off">
+          <dl class="metrics">
+            <div class="m m-main"><dt id="o-pt">幻日の離角</dt><dd><span id="o-p">—</span><span class="m-sub sans" id="o-ps"></span></dd></div>
+            <div class="m"><dt>環天頂アークの高度</dt><dd><span id="o-cz">—</span><span class="m-sub sans" id="o-czs"></span></dd></div>
+            <div class="m"><dt>環水平アークの高度</dt><dd><span id="o-ch">—</span><span class="m-sub sans" id="o-chs"></span></dd></div>
+            <div class="m"><dt>内暈の半径</dt><dd><span id="o-22">—</span><span class="m-sub sans" id="o-22s"></span></dd></div>
+            <div class="m"><dt>外暈の半径</dt><dd><span id="o-46">—</span><span class="m-sub sans" id="o-46s"></span></dd></div>
+            <div class="m"><dt>見かけの高度</dt><dd><span id="o-ap">—</span><span class="m-sub sans" id="o-aps"></span></dd></div>
+            <div class="m"><dt>雲に届く光</dt><dd><span id="o-il">—</span><span class="m-sub sans" id="o-ils"></span></dd></div>
+            <div class="m"><dt>追跡した光線</dt><dd><span id="o-r">—</span><span class="m-sub sans" id="o-rs"></span></dd></div>
+            <div class="m"><dt>追跡の速さ</dt><dd><span id="o-sp">—</span><span class="m-sub sans static" id="o-sps"></span></dd></div>
+          </dl>
+        </div>
       </Panel>
     </div>
 
