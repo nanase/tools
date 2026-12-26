@@ -82,6 +82,10 @@ export class Show {
   veil = 1;
   /** 時刻のシーン */
   locks = [0, 0, 0, 0];
+  /** 前のコマで使っていたか */
+  private used = [true, true, true, true];
+  /** 時間を進めているか */
+  private running = true;
   private clockAge = 0;
   private idle = 0;
   held = false;
@@ -182,7 +186,7 @@ export class Show {
       this.idle = 0;
       this.solved = false;
       this.clockAge = 0;
-      this.locks = k === 1 ? [0, 0, 0, 0] : [1, 1, 1, 1];
+      this.locks = k === 1 && this.running ? [0, 0, 0, 0] : [1, 1, 1, 1];
       if (k === 1 && Math.abs(w.err) < 1e-6) w.err = 0.0043;
     }
   }
@@ -214,7 +218,8 @@ export class Show {
   }
   private restartClock(): void {
     this.clockAge = 0;
-    this.locks = [0, 0, 0, 0];
+    /* 止めている間は、重ね終わった所から見せる */
+    this.locks = this.running ? [0, 0, 0, 0] : [1, 1, 1, 1];
     this.solved = false;
     this.idle = 0;
     if (Math.abs(this.w.err) < 1e-6) this.w.err = 0.0043;
@@ -372,7 +377,8 @@ export class Show {
       }
     }
     for (const i of [...this.got.keys()]) if (!w.sats[i].up) this.got.delete(i);
-    const key = [...this.got.keys()].sort((a, b) => a - b).join();
+    /* 場所や時刻が変わると、同じ衛星でも向きが変わる */
+    const key = [w.lat, w.lon, w.t, ...[...this.got.keys()].sort((a, b) => a - b)].join();
     if (key !== this.key) {
       this.key = key;
       this.dots.aim([...this.got.keys()].map((i) => ({ i, dir: this.dirOf(w.sats[i]) })));
@@ -382,16 +388,26 @@ export class Show {
     this.dots.step(dt);
     this.flash = Math.max(0, this.flash - dt * 0.9);
   }
+  /** 利用者が受信機の時計をずらす。直し始めるまで、いつも少し待つ */
+  turnClock(err: number): void {
+    this.w.err = err;
+    this.idle = 0;
+  }
+  /** dt は自動で進む分。止めている間は 0 で、時計や衛星を変えたときだけ応える */
   private stepClock(dt: number, still: boolean): void {
     const { w } = this,
       on = this.main.map((q) => !w.off.has(q.i)),
       n = on.filter(Boolean).length;
     this.clockAge += dt;
+    const back = on.map((v, k) => v && !this.used[k]);
+    this.used = on;
     this.locks = this.locks.map((v, k) => {
       if (!on[k]) return 0;
+      /* 止めている間に戻した衛星は、すぐに合わせる */
+      if (back[k] && !this.running) return 1;
       const slow = this.tell === 1,
         go = this.tell === 2 || this.clockAge > (slow ? 0.8 + k * 2.1 : 1.4 + k * 1.25) || still;
-      return go ? Math.min(1, v + (still ? 1 : dt / (slow ? 2 : 1.1))) : 0;
+      return go ? Math.min(1, v + (still ? 1 : dt / (slow ? 2 : 1.1))) : v;
     });
     if (this.tell && this.explainClock(dt, still)) return;
     const ready = this.locks.filter((v, k) => on[k] && v >= 1).length === n;
@@ -406,7 +422,7 @@ export class Show {
       if (!f) return;
       this.found = f.x;
       const pos = clockPos(f.b / C);
-      if (Math.abs(w.err) > 1e-9 && (still || this.idle > 1.5)) {
+      if (Math.abs(w.err) > 1e-9 && (still || (dt > 0 && this.idle > 1.5))) {
         const v = 0.085 + Math.abs(pos) * 0.16,
           next = Math.sign(pos) * Math.max(0, Math.abs(pos) - v * dt * Math.min(1, (this.idle - 1.5) * 1.6));
         w.err = still || Math.abs(next) < 1e-5 ? 0 : clockErr(next);
@@ -462,6 +478,7 @@ export class Show {
   step(dt: number, still = false, run = true): void {
     const { w } = this,
       go = run ? dt : 0;
+    this.running = run;
     this.time += go;
     this.age += dt;
     const ground = this.scene === 'rx',
@@ -510,7 +527,7 @@ export class Show {
         }
       }
     }
-    if (this.scene === 'clock' && this.climbT > 0.8) this.stepClock(dt, still);
+    if (this.scene === 'clock' && this.climbT > 0.8) this.stepClock(go, still);
     this.aim();
   }
 

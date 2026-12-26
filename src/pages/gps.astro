@@ -43,10 +43,10 @@ const SCENES = [
         <div class="gps-hud gps-h1"><div id="gps-pips" role="group" aria-label="使う衛星"></div><strong id="gps-acc" aria-label="場所のずれ">± ？ m</strong></div>
         <div class="gps-hud gps-h2">見える衛星 <strong id="gps-num">8</strong><small>/ 24</small></div>
         <div class="gps-hud gps-h3"><div id="gps-rule" role="img" aria-label="電波が届くまでの時間"><span>届くまでの時間</span><u style="left:20%">70</u><u style="left:60%">80</u><u style="left:100%">90 ms</u></div></div>
-        <div class="gps-ph" id="gps-ph">
+        <div class="gps-ph" id="gps-ph" inert>
           <h3><span>PRN コード</span><span>送った時刻</span></h3>
           <div id="gps-rows"></div>
-          <div class="gps-own"><h3><span>受信機の時計</span><i id="gps-okay"></i></h3><output id="gps-own">12:00:00.1043</output><input type="range" id="gps-err" min="-1" max="1" step="0.0005" value="0.1" aria-label="受信機の時計をずらす" /></div>
+          <div class="gps-own"><h3><span>受信機の時計</span><i id="gps-okay"></i></h3><output id="gps-own">12:00:00.1043</output><input type="range" id="gps-err" min="-1" max="1" step="0.005" value="0.1" aria-label="受信機の時計をずらす" /></div>
         </div>
         <button type="button" id="gps-home" aria-label="元の向き" title="元の向き"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10a6.5 6.5 0 1 0 2.2-4.9M5.4 2.2v3.2h3.2"/></svg></button>
       </div>

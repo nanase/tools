@@ -5,6 +5,7 @@ import { solve } from '../src/tools/gps/fix';
 import { add, C, dot, len, ORBIT, RE, SPIN, satAt, site, sub, type V3 } from '../src/tools/gps/orbit';
 import type { Scene } from '../src/tools/gps/path';
 import { chips } from '../src/tools/gps/prn';
+import { shore } from '../src/tools/gps/shore';
 import { Show } from '../src/tools/gps/show';
 import { Spread } from '../src/tools/gps/spread';
 import { STEPS } from '../src/tools/gps/steps';
@@ -163,6 +164,29 @@ describe('時計のつまみ', () => {
   });
 });
 
+describe('海を押したとき', () => {
+  /** 北緯 20〜40°・東経 130〜140° と、北緯 20〜40°・西経 180〜170° だけが陸の地図。1 画素が 1° */
+  const m = { w: 360, h: 180, data: new Uint8Array(360 * 180) };
+  for (let y = 50; y < 70; y++) for (const x0 of [310, 0]) m.data.fill(1, y * 360 + x0, y * 360 + x0 + 10);
+
+  it('陸なら押した所のまま、海なら近い陸へ寄せる', () => {
+    expect(shore(m, 35.68, 139.6)).toEqual([35.68, 139.6]);
+    const [lat, lon] = shore(m, 30, 143);
+    expect(lat).toBeCloseTo(30, 0);
+    expect(lon).toBeGreaterThan(138);
+    expect(lon).toBeLessThan(140);
+  });
+  it('経度 180° をまたいで寄せる', () => {
+    const [, lon] = shore(m, 30, 178);
+    expect(lon).toBeGreaterThanOrEqual(-180);
+    expect(lon).toBeLessThan(-177);
+  });
+  it('近くに陸がないか、陸の形を読めていないと動かさない', () => {
+    expect(shore(m, -60, 20)).toEqual([-60, 20]);
+    expect(shore(null, 30, 143)).toEqual([30, 143]);
+  });
+});
+
 describe('シーンの進み方', () => {
   const town = buildTown();
   const stage = (w = 1280, h = 640): Show => {
@@ -172,9 +196,9 @@ describe('シーンの進み方', () => {
     s.tall = w / h < 1.05;
     return s;
   };
-  const run = (s: Show, sec: number, dt = 0.05): void => {
-    for (let t = 0; t < sec; t += dt) {
-      s.step(dt);
+  const run = (s: Show, sec: number, play = true): void => {
+    for (let t = 0; t < sec; t += 0.05) {
+      s.step(0.05, false, play);
       s.shot(1, false);
     }
   };
@@ -211,6 +235,58 @@ describe('シーンの進み方', () => {
     s.w.off.add(s.main[0].i);
     run(s, 4);
     expect(s.solved).toBe(false);
+  });
+  it('時刻でも、止めている間は時計を直さず、つまみと衛星の切り替えには応える', () => {
+    const s = stage();
+    s.go('clock');
+    run(s, 4);
+    const { err } = s.w,
+      locks = [...s.locks];
+    run(s, 20, false);
+    expect(s.w.err).toBe(err);
+    expect(s.locks).toEqual(locks);
+    s.w.off.add(s.main[0].i);
+    run(s, 0.1, false);
+    expect(s.locks[0]).toBe(0);
+    s.w.off.delete(s.main[0].i);
+    run(s, 0.1, false);
+    expect(s.locks[0]).toBe(1);
+    s.go('rx');
+    s.go('clock');
+    run(s, 10, false);
+    expect(s.locks).toEqual([1, 1, 1, 1]);
+    s.turnClock(0);
+    run(s, 0.1, false);
+    expect(s.solved).toBe(true);
+  });
+  it('時計をずらすと、1 秒は待ってから直し始める', () => {
+    const s = stage();
+    s.go('clock');
+    run(s, 22);
+    s.turnClock(0.005);
+    run(s, 1);
+    expect(s.w.err).toBe(0.005);
+    run(s, 6);
+    expect(s.solved).toBe(true);
+  });
+  it('信号の解説の途中で場所を変えても、距離の札が出続ける', () => {
+    const s = stage();
+    s.go('wave');
+    s.explain(1);
+    run(s, 8);
+    expect(s.km).not.toBeNull();
+    s.move(34, 136);
+    run(s, 0.5);
+    expect(s.km).not.toBeNull();
+  });
+  it('場所が変わると、受信の誤差を計算し直す', () => {
+    const s = stage();
+    run(s, 16);
+    const e = s.error as number;
+    s.move(36.5, 141);
+    run(s, 1);
+    expect(s.fixed.length).toBeGreaterThanOrEqual(4);
+    expect(s.error).not.toBe(e);
   });
   it('時刻で別の場所を選ぶと、そこから見える 4 機に替わる', () => {
     const s = stage();

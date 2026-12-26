@@ -10,7 +10,7 @@ import { flight, type Star } from './world';
 
 export class Space {
   /** 信号の解説で距離を測る衛星 */
-  private lead: Star | null = null;
+  private lead: number | null = null;
 
   /** 点をつなぐ線。hide なら地球に隠れる所を消す */
   private polyline(show: Show, ink: Ink, ps: readonly V3[], w: number, col: (t: number) => Col, hide = true): void {
@@ -64,19 +64,19 @@ export class Space {
       }
     /* 信号の解説では、線が長く見える 1 機を選んで距離を測る */
     if (mode === 'wave' && tell && show.climbT >= 1 && show.glide >= 1) {
-      if (!this.lead || !seen.has(this.lead.i)) {
+      if (this.lead === null || !seen.has(this.lead)) {
         const far = (q: Star): number => {
           const c = cam.see(q.pos);
           return Math.hypot((c[0] - rc[0]) * cam.asp, c[1] - rc[1]) + (show.tall ? 0 : 0.5 * Math.sign(c[0] - rc[0]));
         };
-        this.lead = [...w.seen].sort((a, b) => far(b) - far(a))[0] ?? null;
+        this.lead = [...w.seen].sort((a, b) => far(b) - far(a))[0]?.i ?? null;
       }
     } else this.lead = null;
     const lead = this.lead;
     /* 衛星と、受信機への線 */
     for (const q of w.sats) {
       const c = cam.see(q.pos),
-        dim = lead && lead.i !== q.i ? 0.42 : 1,
+        dim = lead !== null && lead !== q.i ? 0.42 : 1,
         vis = c[2] > 0 && show.sees(q.pos),
         see = seen.has(q.i),
         k = mainSet.indexOf(q.i),
@@ -141,7 +141,7 @@ export class Space {
             (s) => [h[0], h[1], h[2], a * s ** 1.6 * 0.6],
           );
           const landed = show.tau - T0;
-          if (lead === q) {
+          if (lead === q.i) {
             /* 電波が進んだ長さを、衛星から測った線で見せる */
             const p0 = cam.see(q.pos),
               p1 = cam.see(at(u)),

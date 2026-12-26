@@ -1,6 +1,7 @@
-import { isLand, landMask, loadLand } from '@lib/geo/land';
+import { landMask, loadLand } from '@lib/geo/land';
 import { GL_LOST, watchGL } from '@lib/gfx/context-loss';
 import { isUnsupportedGL } from '@lib/gfx/gl';
+import { initToolPage } from '@lib/page/tool-page';
 import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
@@ -11,10 +12,14 @@ import { clockErr, clockPos } from './dial';
 import { Painter } from './gl';
 import { mountHow } from './how';
 import type { Scene } from './path';
+import { shore } from './shore';
 import { Show } from './show';
 import { Strip } from './strip';
 import type { Box } from './tags';
 import { flight, World } from './world';
+
+initToolPage();
+mountHow($('#gps-how'));
 
 const stage = $('#gps-stage'),
   cv = $<HTMLCanvasElement>('#gps-cv'),
@@ -176,6 +181,7 @@ function hud(): void {
     size();
   }
   stage.classList.toggle('gps-mv', show.moving);
+  phone.inert = show.moving || show.scene !== 'clock';
   /* 札 */
   const on = new Set<number>();
   for (const t of show.tags.list) {
@@ -324,34 +330,19 @@ const at = (e: PointerEvent): [number, number] => {
   return [((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2];
 };
 let mask: ReturnType<typeof landMask> | null = null;
-/** 近い陸へ寄せる */
-function land(lat: number, lon: number): [number, number] {
-  const m = mask;
-  if (!m || isLand(m, lat, lon)) return [lat, lon];
-  for (let r = 0.5; r < 40; r += 0.7)
-    for (let k = 0; k < 24; k++) {
-      const a = (k / 24) * 2 * Math.PI,
-        y = Math.max(-84, Math.min(84, lat + r * Math.sin(a))),
-        x = lon + (r * Math.cos(a)) / Math.max(0.2, Math.cos((lat * Math.PI) / 180));
-      const w = ((x + 540) % 360) - 180;
-      if (isLand(m, y, w)) return [y, w];
-    }
-  return [lat, lon];
-}
 function place(e: PointerEvent): void {
   const p = show.pick(...at(e));
   if (!p) return;
   if ('x' in p) show.walk(p.x, p.z);
   else {
-    const to = land(p.lat, p.lon);
-    show.move(...to);
+    show.move(...shore(mask, p.lat, p.lon));
     sync();
   }
 }
 /** 図を用意できてから、図の上の操作を受ける */
 function listen(): void {
   cv.addEventListener('pointerdown', (e) => {
-    if (show.moving && show.scene === 'rx') return;
+    if (drag || e.button !== 0 || (show.moving && show.scene === 'rx')) return;
     const [x, y] = at(e),
       m = show.manAt(),
       man = show.scene === 'rx' && Math.hypot(((x - m.x) * W) / 2, ((y - m.y) * H) / 2) < Math.max(34, m.r / dpr);
@@ -380,22 +371,22 @@ function listen(): void {
     }
   });
   const end = (e: PointerEvent): void => {
-    if (drag && e.type === 'pointerup' && !drag.moved) place(e);
+    if (e.pointerId !== drag?.id) return;
+    if (e.type === 'pointerup' && !drag.moved) place(e);
     drag = null;
   };
   cv.addEventListener('pointerup', end);
   cv.addEventListener('pointercancel', end);
   cv.addEventListener('keydown', (e) => {
     const d = { ArrowLeft: [30, 0], ArrowRight: [-30, 0], ArrowUp: [0, 24], ArrowDown: [0, -24] }[e.key];
-    if (!d) return;
+    if (!d || e.altKey || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     show.rotate(d[0], d[1]);
     wake();
   });
   slider.addEventListener('input', () => {
     show.held = true;
-    const p = Number(slider.value);
-    world.err = Math.abs(p) < 0.004 ? 0 : clockErr(p);
+    show.turnClock(clockErr(Number(slider.value)));
     wake();
   });
   for (const n of ['change', 'pointerup', 'blur'])
@@ -449,7 +440,6 @@ async function main(): Promise<void> {
   /* 陸の形を読めなくても、押した所にそのまま置ける */
   mask = await loadLand(import.meta.env.BASE_URL).then(landMask, () => null);
 }
-mountHow($('#gps-how'));
 main().catch((e: unknown) => {
   gl.fail(
     e,
