@@ -50,6 +50,11 @@ const REFS: readonly RefItem[] = [
     src: 'Hitachi Energy「WindSTAR 変圧器」',
     url: 'https://www.hitachienergy.com/jp/ja/products-and-solutions/transformers/special-application-transformers/windstar-transformers',
   },
+  {
+    for: '標準電圧 100 V の供給で維持すべき電圧の範囲',
+    src: 'e-Gov 法令検索「電気事業法施行規則」第 38 条',
+    url: 'https://laws.e-gov.go.jp/law/407M50000400077',
+  },
 ];
 ---
 <h3>電圧と損失</h3>
@@ -96,7 +101,7 @@ const REFS: readonly RefItem[] = [
   <li>家の電気製品は、電圧が変わっても同じ電力を使い、力率は 1 とする</li>
   <li>変圧器と変換器の損失、電線の周りの空気へ漏れる電流、温度による抵抗の変化は省く</li>
   <li>電線が耐えられる電流と電圧は考えない</li>
-  <li>「電圧が低い」は 95 V 未満、「電圧が高い」は 107 V を超えたときに示す</li>
+  <li>「電圧が低い」は 95 V 未満、「電圧が高い」は 107 V を超えたときに示す。標準電圧 100 V で電気を供給するときに保つと定められた 101 ± 6 V の範囲を、この家に当てはめた<Cite n={10} /></li>
   <li>家の灯りは、家の側の電圧が送り出した電圧の 3 割を切ると消えるように描く</li>
   <li>電流の点は、交流では 3 秒で 1 往復させる。実際は 1 秒に 50 往復する</li>
   <li>電線の長さは、10 km 前後から途中を省いて描く</li>

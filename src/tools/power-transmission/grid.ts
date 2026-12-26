@@ -26,7 +26,7 @@ const sinh = (a: Cx): Cx => [Math.sinh(a[0]) * Math.cos(a[1]), Math.cosh(a[0]) *
 
 /** 家の電気製品の電圧 [V] */
 export const HOME = 100;
-/** 家の電圧がこの範囲を外れたら知らせる [V]。このページで決めた値 */
+/** 家の電圧がこの範囲を外れたら知らせる [V]。標準電圧 100 V の供給で維持すべき値（電気事業法施行規則 第 38 条）の 101 ± 6 V */
 export const LOW = 95;
 export const HIGH = 107;
 
