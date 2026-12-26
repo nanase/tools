@@ -24,7 +24,7 @@
 | [geyser/](geyser/) | 間欠泉 | 2026-11-09 | 2026-12-23 | [間欠泉](../pages/geyser.md) | デザイン・カード・模型 |
 | [intersection/](intersection/) | 交差点 | 2026-11-29 | 2026-12-23 | [信号つき交差点](../pages/signal-intersection.md)・[ラウンドアバウト](../pages/roundabout.md) | デザイン 4 回分・カード・計算・検査 |
 | [galaxy-collision/](galaxy-collision/) | 銀河の衝突 | 2026-11-22 | 2026-12-26 | [N 体問題](../pages/n-body.md)の「銀河の衝突」の場面 | デザイン 1 回目・計算 |
-| [dct-dft/](dct-dft/) | DCT と DFT | 2026-10-30 | 2026-12-26 | [DCT と DFT](../pages/dct-dft.md) | デザイン 2 回目・下調べ |
+| [dct-dft/](dct-dft/) | DCT と DFT | 2026-10-30 | 2026-12-26 | [DFT と DCT](../pages/dft-dct.md) | デザイン 2 回目・下調べ |
 
 ## 新しく足すとき
 

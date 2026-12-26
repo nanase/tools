@@ -15,8 +15,8 @@ interface Photo {
   crop?: Crop;
 }
 export const PHOTOS: readonly Photo[] = [
-  { id: 'teapot', name: 'ティーポット', src: 'dct-dft/teapot.webp' },
-  { id: 'tulip', name: 'チューリップ', src: 'dct-dft/tulip.webp' },
+  { id: 'teapot', name: 'ティーポット', src: 'dft-dct/teapot.webp' },
+  { id: 'tulip', name: 'チューリップ', src: 'dft-dct/tulip.webp' },
   { id: 'night', name: '夜の橋', src: 'image-stabilizer/night-0.webp', crop: [520, 0, 1333] },
   { id: 'wheel', name: '観覧車', src: 'image-stabilizer/wheel-0.webp', crop: [208, 0, 1066] },
   { id: 'clock', name: '時計塔', src: 'image-stabilizer/clock-1.webp', crop: [330, 0, 1333] },

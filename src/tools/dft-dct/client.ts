@@ -1,5 +1,5 @@
 /**
- * DCT と DFT のページの入口。写真全体を 2 次元の DFT と DCT にかけ、波の細かさで 6 つの層に分けて重ねる。
+ * DFT と DCT のページの入口。写真全体を 2 次元の DFT と DCT にかけ、波の細かさで 6 つの層に分けて重ねる。
  * 計算は core.ts（頼み方は engine.ts）、絵は draw.ts、画像の読み込みは photos.ts にある
  */
 import { bindFileInput, loadImageElement } from '@lib/imgfmt/file';

@@ -8,15 +8,15 @@ import LedToggle from '@components/LedToggle.astro';
 import Panel from '@components/Panel.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
-import '../tools/dct-dft/style.css';
-import { LAYERS, TILE } from '../tools/dct-dft/msg';
-import { OWN, PHOTO0, PHOTOS } from '../tools/dct-dft/photos';
-import { STEPS } from '../tools/dct-dft/steps';
-import Theory from '../tools/dct-dft/Theory.astro';
+import '../tools/dft-dct/style.css';
+import { LAYERS, TILE } from '../tools/dft-dct/msg';
+import { OWN, PHOTO0, PHOTOS } from '../tools/dft-dct/photos';
+import { STEPS } from '../tools/dft-dct/steps';
+import Theory from '../tools/dft-dct/Theory.astro';
 
 const LEVELS = Array.from({ length: LAYERS }, (_, l) => l + 1);
 ---
-<ToolLayout id="dct-dft" note="画像は端末の中だけで処理して送信しません。">
+<ToolLayout id="dft-dct" note="画像は端末の中だけで処理して送信しません。">
   <Fragment slot="desc">写真を縞模様の波に分け、細かさの違う {LAYERS} つの層にして重ねます。変換結果は 1 点が 1 つの波を表し、明るい点ほど写真に多く含まれる波です。</Fragment>
 
   <div class="tgrid">
@@ -81,7 +81,7 @@ const LEVELS = Array.from({ length: LAYERS }, (_, l) => l + 1);
 
   <Fragment slot="script">
     <script>
-      import '../tools/dct-dft/client';
+      import '../tools/dft-dct/client';
     </script>
   </Fragment>
 </ToolLayout>

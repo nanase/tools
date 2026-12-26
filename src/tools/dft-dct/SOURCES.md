@@ -1,4 +1,4 @@
-# DCT と DFT の出典
+# DFT と DCT の出典
 
 写真はどれも CC0 で公開されたものです。縞・しくみの図・カードの図柄は自作しました。
 
@@ -6,8 +6,8 @@
 
 | `id` | 見本 | 出所 | 作者 | ライセンス | ファイル |
 | --- | --- | --- | --- | --- | --- |
-| `teapot` | ティーポット | [Teapot and mug on table (Unsplash)](https://commons.wikimedia.org/wiki/File:Teapot_and_mug_on_table_(Unsplash).jpg) | Jorge Garcia | CC0 1.0 | `public/dct-dft/teapot.webp` |
-| `tulip` | チューリップ | [Tulip Field (Unsplash)](https://commons.wikimedia.org/wiki/File:Tulip_Field_(Unsplash).jpg) | Peter Kasprzyk | CC0 1.0 | `public/dct-dft/tulip.webp` |
+| `teapot` | ティーポット | [Teapot and mug on table (Unsplash)](https://commons.wikimedia.org/wiki/File:Teapot_and_mug_on_table_(Unsplash).jpg) | Jorge Garcia | CC0 1.0 | `public/dft-dct/teapot.webp` |
+| `tulip` | チューリップ | [Tulip Field (Unsplash)](https://commons.wikimedia.org/wiki/File:Tulip_Field_(Unsplash).jpg) | Peter Kasprzyk | CC0 1.0 | `public/dft-dct/tulip.webp` |
 | `night` | 夜の橋 | [手ぶれ補正の出典](../image-stabilizer/SOURCES.md)の `night` | Jan Senderek | CC0 1.0 | `public/image-stabilizer/night-0.webp` |
 | `wheel` | 観覧車 | 同じく `wheel` | DimiTalen | CC0 1.0 | `public/image-stabilizer/wheel-0.webp` |
 | `clock` | 時計塔 | 同じく `clock` | UK bus Image | CC0 1.0 | `public/image-stabilizer/clock-1.webp` |

@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import * as core from '../src/tools/dct-dft/core';
-import { Engine, type EngineHooks, type Local } from '../src/tools/dct-dft/engine';
-import { backward, forward, type Kind } from '../src/tools/dct-dft/fast';
-import { type Ask, type Chart, LAYERS, type Made, type Reply, type Tile, type Want } from '../src/tools/dct-dft/msg';
-import { middle, PHOTO0, PHOTOS, STRIPES, stripes } from '../src/tools/dct-dft/photos';
-import { boundary, cosines, isJoined, share } from '../src/tools/dct-dft/seam';
-import { carry, cycles, FINE, mirror, placeOf, type Spot, spotAt, waveRows, zoomFor } from '../src/tools/dct-dft/wave';
+import * as core from '../src/tools/dft-dct/core';
+import { Engine, type EngineHooks, type Local } from '../src/tools/dft-dct/engine';
+import { backward, forward, type Kind } from '../src/tools/dft-dct/fast';
+import { type Ask, type Chart, LAYERS, type Made, type Reply, type Tile, type Want } from '../src/tools/dft-dct/msg';
+import { middle, PHOTO0, PHOTOS, STRIPES, stripes } from '../src/tools/dft-dct/photos';
+import { boundary, cosines, isJoined, share } from '../src/tools/dft-dct/seam';
+import { carry, cycles, FINE, mirror, placeOf, type Spot, spotAt, waveRows, zoomFor } from '../src/tools/dft-dct/wave';
 
 /** 決まった並びの乱数（0〜1） */
 function random(seed: number): () => number {
