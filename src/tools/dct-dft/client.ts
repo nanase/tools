@@ -33,6 +33,7 @@ const photo = $<HTMLCanvasElement>('#dct-photo'),
   setup = $('#dct-set'),
   fileMsg = $('#dct-file-msg'),
   layers = $$<HTMLButtonElement>('#dct-layers button'),
+  spotBtn = $<HTMLButtonElement>('#dct-spot'),
   bareWave = $<HTMLButtonElement>('#dct-bar-wave'),
   bareSolo = $<HTMLButtonElement>('#dct-bar-solo');
 const thumb = (l: number): HTMLCanvasElement => $<HTMLCanvasElement>('canvas', layers[l]);
@@ -53,7 +54,7 @@ let kind: Side = 0,
   hand: Hand = 'in',
   ring = 24,
   trail: Mark[] = [],
-  /** 指した波。初めは斜めのゆるやかな波 */
+  /** 縞を重ねる点。初めは斜めのゆるやかな波 */
   spot: Spot = { u: 9, v: 5 };
 /** 層ごとの行き先（0 か 1）と、今の重み */
 const on = Array<number>(LAYERS).fill(0),
@@ -69,7 +70,7 @@ let song = 0,
   /** 選んだ波が変わり、絵を作り直していない */
   stale = false,
   drag = false,
-  /** 画像を渡し、新しい結果の絵を待っている。届くまで前の写真と結果の絵を残す */
+  /** 画像を渡し、新しい変換結果を待っている。届くまで前の写真と変換結果を残す */
   coming = false;
 
 const engine = new Engine({
@@ -108,7 +109,7 @@ function receive(m: Reply): void {
   loop.start();
   behind();
 }
-/** 写真と結果の絵を、新しい画像のものへ同時に入れ替える */
+/** 写真と変換結果を、新しい画像のものへ同時に入れ替える */
 function swap(): void {
   coming = false;
   setText('#dct-state', '');
@@ -150,31 +151,38 @@ function face(l: number): void {
 function label(): void {
   const m = sides[kind].made;
   if (!m) return;
-  const t = m.same
-    ? '元と同じ'
-    : m.gain > 1
-      ? `明暗を ${m.gain} 倍に強調`
-      : m.miss === null
-        ? ''
-        : `元との差 ${m.miss.toFixed(1)} %`;
+  const blank = mode === 'pen' && !trail.length;
+  const t = blank
+    ? '使う波がまだありません。'
+    : m.same
+      ? '元の写真と同じ'
+      : m.gain > 1
+        ? `明暗を ${m.gain} 倍に強調`
+        : m.miss === null
+          ? ''
+          : `元の写真との差 ${m.miss.toFixed(1)} %`;
   setText('#dct-state', t);
 }
-/** 写真の外側を見ているときの説明 */
+/** 図の下の説明。写真を並べて見ているとき・縞を重ねているとき・まだなぞっていないときに出す */
 function note(): void {
-  const stripe = photoId === 'stripe';
-  setText('#dct-edge', kind ? '端で折り返す' : '端と端をつなぐ');
-  setText(
-    '#dct-red',
-    joined === null
-      ? ''
-      : kind
-        ? stripe
-          ? '縞が折れて余分な波が出る'
-          : '端の段差から出る波がない'
-        : joined
-          ? `${stripe ? '縞' : '端'}がつながり余分な波はほとんど出ない`
-          : '赤は端の段差から出た波',
-  );
+  setText('#dct-edge', kind ? 'DCT は裏返した写真が並ぶとみなす' : 'DFT は同じ写真が並ぶとみなす');
+  setText('#dct-note', aim ? noteEdge() : noteHand());
+}
+function noteEdge(): string {
+  if (joined === null) return '';
+  if (photoId === 'stripe')
+    return kind ? '縞が境目で折れ曲がるので多くの波が要る' : '縞が境目でつながるので少ない波で表せる';
+  if (kind) return '境目に明るさの段差がなく、段差を表すための波も要らない';
+  return joined
+    ? '境目がほぼつながり、段差を表すための波は少ない'
+    : '写真の赤は境目の明るさの段差、変換結果の赤は段差を表すのに要る波';
+}
+function noteHand(): string {
+  if (hand === 'spot')
+    return kind
+      ? '変換結果の別の点を選ぶと模様も変わる'
+      : '変換結果の別の点を選ぶと縞も変わる。小さい丸は同じ縞になる点';
+  return mode === 'pen' && !trail.length ? '変換結果をなぞると、なぞった所の波で写真を描く' : '';
 }
 
 /* ---------- 動き ---------- */
@@ -320,7 +328,7 @@ function watch(): void {
 document.addEventListener('visibilitychange', watch);
 
 /* ---------- 層 ---------- */
-/** 結果の絵で、その層の範囲を光らせる */
+/** 変換結果で、その層の範囲を光らせる */
 function point(l: number): void {
   mark = l;
   glow = 0.9;
@@ -356,25 +364,25 @@ function settle(): void {
   press();
   readOut();
 }
-function use(m: typeof mode): void {
+function use(m: Mode): void {
   settle();
   mode = m;
+  use$.set(m);
   stale = true;
   press();
   readOut();
   loop.start();
 }
-/** 層で見せる間は「輪の外側」を選んだままにしない。選び直しても何も起きなくなる */
-function dropOuter(): void {
-  if (hand !== 'out') return;
-  hand$.set('in');
-  setHand('in');
+/** 選んだ層で写真を描く。輪をつかめば輪の内側に替わるように、「輪の外側」と「なぞった所」はやめる */
+function byLayers(): void {
+  if (hand === 'out' || hand === 'pen') setHand('in');
+  mode = 'layers';
+  use$.set('layers');
 }
 /** すべての層を重ねた状態に戻す */
 function whole(): void {
-  dropOuter();
+  byLayers();
   intro = -1;
-  mode = 'layers';
   on.fill(1);
   w.fill(1);
   stale = true;
@@ -385,8 +393,7 @@ function whole(): void {
 /** 層を初めから順に重ねる */
 function replay(): void {
   if (engine.dead) return;
-  dropOuter();
-  mode = 'layers';
+  byLayers();
   on.fill(0);
   w.fill(0);
   intro = 0;
@@ -410,7 +417,7 @@ for (const [l, b] of layers.entries()) {
         on[i] = q;
         w[i] = q;
       }
-      dropOuter();
+      byLayers();
       use('layers');
     }
     if (on[l]) {
@@ -421,7 +428,7 @@ for (const [l, b] of layers.entries()) {
   });
 }
 
-/* ---------- 結果の絵をつかむ・なぞる ---------- */
+/* ---------- 変換結果をつかむ・なぞる ---------- */
 let last: readonly [x: number, y: number] | null = null;
 /** 読み上げる輪の大きさ */
 function readOut(): void {
@@ -430,14 +437,16 @@ function readOut(): void {
   if (hand === 'spot') {
     const c = cycles(kind, spot),
       t = c < 10 ? Number(c.toFixed(1)) : Math.round(c);
-    if (shown) setText('#dct-wave', `写真の幅で ${t} 回`);
+    /* DCT の格子模様は縞として数えられないので、同じ細かさの縞の本数で言う */
+    const grid = kind && spot.u && spot.v;
+    if (shown) setText('#dct-wave', grid ? `縞\u00a0${t}\u00a0本と 同じ細かさ` : `写真の幅あたり 縞\u00a0${t}\u00a0本`);
     spec.ariaValueNow = String(t);
-    spec.ariaValueText = `写真の幅の中で ${t} 回くり返す波`;
+    spec.ariaValueText = `写真の幅あたり縞 ${t} 本の波`;
     return;
   }
   const r = Math.round(mode === 'layers' ? EDGE[HELD] : ring);
   spec.ariaValueNow = String(r);
-  spec.ariaValueText = `写真の幅の中で ${r} 回くり返す波${hand === 'out' ? 'より細かい波' : 'まで'}`;
+  spec.ariaValueText = `写真の幅あたり縞 ${r} 本の波${hand === 'out' ? 'より細かい波' : 'まで'}`;
 }
 function aimAt(s: Spot): void {
   if (s.u === spot.u && s.v === spot.v) return;
@@ -479,6 +488,7 @@ function trace(e: PointerEvent): void {
   engine.ask({ t: 'dabs', kind, at, r });
   last = [x, y];
   use('pen');
+  note();
 }
 spec.addEventListener('pointerdown', (e) => {
   if (e.button || (bare.on && hand !== 'spot')) return;
@@ -533,6 +543,7 @@ function look(out: boolean): void {
   aim = out ? 1 : 0;
   view.set(out ? 'out' : 'in');
   stage.classList.toggle('dct-out', out);
+  note();
   loop.start();
 }
 photo.addEventListener('click', () => {
@@ -561,20 +572,30 @@ const RING_LABEL = spec.ariaLabel;
 function setHand(v: Hand): void {
   hand = v;
   stage.classList.toggle('dct-pen', v === 'pen' || v === 'spot');
-  bareWave.setAttribute('aria-pressed', String(v === 'spot'));
-  spec.ariaLabel = v === 'spot' ? '指した波の細かさ' : RING_LABEL;
+  for (const b of [spotBtn, bareWave]) b.setAttribute('aria-pressed', String(v === 'spot'));
+  spec.ariaLabel = v === 'spot' ? '縞の細かさ' : RING_LABEL;
   spec.ariaValueMin = v === 'spot' ? '0' : '2';
   trail = [];
   engine.ask({ t: 'wipe' });
   ring = 24;
+  note();
 }
-const hand$ = new Choice<Hand>($('#dct-hand'), (v) => {
+const use$ = new Choice<Mode>($('#dct-hand'), (v) => {
+  setHand(v === 'layers' ? 'in' : v);
+  if (v === 'layers') whole();
+  else use(v);
+  note();
+});
+/** 選んだ点の縞を出す・消す。写真はすべての層を重ねたまま、縞だけを重ねる */
+function flip(): void {
+  const v = hand === 'spot' ? 'in' : 'spot';
   setHand(v);
-  if (v === 'spot') {
-    /* 写真はすべての層を重ねたまま、縞だけを重ねる */
-    whole();
-    bringUp();
-  } else use(v);
+  if (v === 'spot') solo(false);
+  whole();
+}
+spotBtn.addEventListener('click', () => {
+  flip();
+  if (hand === 'spot') bringUp();
 });
 $('#dct-again').addEventListener('click', () => {
   look(false);
@@ -615,24 +636,17 @@ $('#dct-bar-end').addEventListener('click', () => {
   }
   $('#dct-only').focus({ preventScroll: true });
 });
-/** 結果の絵だけを大きく出す。写真に縞を重ねる間は使わない */
+/** 変換結果だけを大きく出す。写真に縞を重ねる間は使わない */
 function solo(on: boolean): void {
   stage.classList.toggle('dct-solo', on);
   bareSolo.setAttribute('aria-pressed', String(on));
 }
 bareSolo.addEventListener('click', () => {
   const on = !stage.classList.contains('dct-solo');
-  if (on && hand === 'spot') bareWave.click();
+  if (on && hand === 'spot') flip();
   solo(on);
 });
-bareWave.addEventListener('click', () => {
-  /* やめるときは輪の内側に戻すが、写真はすべての層を重ねたままにする */
-  const v = hand === 'spot' ? 'in' : 'spot';
-  hand$.set(v);
-  setHand(v);
-  if (v === 'spot') solo(false);
-  whole();
-});
+bareWave.addEventListener('click', flip);
 new ResizeObserver(() => loop.start()).observe(stage);
 
 /* ---------- 画像 ---------- */
@@ -689,7 +703,7 @@ bindFileInput($('#dct-file-btn'), $<HTMLInputElement>('#dct-file'), [stage, setu
     tell(f.name);
     show(OWN, pic);
   } catch {
-    if (mine === pick) tell(`${f.name} を画像として読めませんでした`, true);
+    if (mine === pick) tell(`${f.name} を画像として読めませんでした。`, true);
   }
 });
 const photo$ = new Choice<string>($('#p-photo'), (v) => void choose(v));

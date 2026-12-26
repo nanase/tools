@@ -1,4 +1,4 @@
-/** 写真と、変換した結果の絵を描く */
+/** 写真と、変換結果を描く */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { EDGE, LAYERS, type Made, type Mode, type Side } from './msg';
 import { cycles, mirror, placeOf, type Spot, waveRows, zoomFor } from './wave';
@@ -10,7 +10,7 @@ const TAU = 2 * Math.PI;
 export interface Sheets {
   /** 選んだ波を重ねた写真 */
   pic: HTMLCanvasElement;
-  /** 結果の絵の、使わない波（灰色）・使う波（色）・段差から出た波（赤） */
+  /** 変換結果の、使わない波（灰色）・使う波（色）・段差を表す波（赤） */
   dim: HTMLCanvasElement;
   lit: HTMLCanvasElement;
   red: HTMLCanvasElement;
@@ -40,7 +40,7 @@ export interface View {
   glow: number;
   /** 輪のつまみ。大きさと向き */
   knob: { r: number; angle: number } | null;
-  /** 指した波。写真に縞を重ねる */
+  /** 選んだ点の縞。写真に縞を重ねる */
   spot: Spot | null;
   /** 指した所に印を付ける */
   pin: boolean;
@@ -130,8 +130,8 @@ function frame(g: G, made: Made | null, k: number, { n, kind, zoom, turn }: View
   }
 }
 
-/* ---------- 指した波 ---------- */
-/** 縞の山の色。結果の絵の色とそろえる。谷は黒 */
+/* ---------- 選んだ点の縞 ---------- */
+/** 縞の山の色。変換結果の色とそろえる。谷は黒 */
 const CREST = [
   [255, 206, 92],
   [112, 240, 230],

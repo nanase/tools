@@ -3,9 +3,9 @@
 type Pixels = Uint8ClampedArray<ArrayBuffer>;
 /** 0 が DFT、1 が DCT */
 export type Side = 0 | 1;
-/** 結果の絵の使い方。輪の内側・輪の外側・なぞった所・指した波 */
+/** 変換結果の使い方。輪の内側・輪の外側・なぞった所・選んだ点の縞 */
 export type Hand = 'in' | 'out' | 'pen' | 'spot';
-/** 写真に使う波の選び方。指した波を見る間は、選んだ層をそのまま使う */
+/** 写真に使う波の選び方。選んだ点の縞を見る間は、選んだ層をそのまま使う */
 export type Mode = 'layers' | Exclude<Hand, 'spot'>;
 
 /** 層の境目。写真の幅の中で波が何回くり返すか */
@@ -63,7 +63,7 @@ export interface Made {
   gapX: Float32Array;
   gapY: Float32Array;
 }
-/** 変換した結果の絵。使わない波（灰色）・使う波（色）・使う波のうち端の段差から出た分を赤くしたもの（DFT だけ） */
+/** 変換結果。使わない波（灰色）・使う波（色）・使う波のうち端の段差から出た分を赤くしたもの（DFT だけ） */
 export interface Chart {
   t: 'chart';
   no: number;

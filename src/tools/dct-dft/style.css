@@ -1,8 +1,12 @@
 /* DCT と DFT */
-.dct-stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;grid-template-areas:"pic" "layers" "spec" "tools";scroll-margin-top:64px}
+.dct-stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;grid-template-areas:"pic" "layers" "capb" "spec" "tools";scroll-margin-top:64px}
 .dct-cv{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;background:var(--vf-black)}
 .dct-cv canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:pointer}
 .dct-cv canvas:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+/* 絵の見出し。図の中には文字を書かないので、絵の上に出す */
+.dct-cap{margin:0 2px -3px;font-size:13px;font-weight:600;line-height:1.4;color:var(--ink)}
+.dct-cap span{margin-left:10px;font-weight:400;color:var(--ink-2)}
+.dct-cap-a{grid-area:capa;display:none}.dct-cap-b{grid-area:capb}
 .dct-pic{grid-area:pic}.dct-res{grid-area:spec}.dct-row{grid-area:layers}
 .dct-tools{grid-area:tools;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
 .dct-cv .dct-spec{cursor:grab;touch-action:none}
@@ -12,10 +16,12 @@
 
 /* 写真に重ねる知らせと切り替え */
 .dct-chip{position:absolute;left:8px;bottom:8px;padding:2px 8px;border-radius:5px;background:rgb(0 0 0/.62);color:#fff;font-size:13px;line-height:1.5;pointer-events:none}
-.dct-chip:empty,.dct-stage:not(.dct-out) :is(.dct-edge,.dct-note),.dct-stage.dct-out .dct-now{display:none}
+/* 拡大した窓に重ならない幅で折り返す */
+.dct-wave{max-width:calc(43% - 12px);word-break:keep-all}
+.dct-chip:empty,.dct-note:empty,.dct-stage:not(.dct-out) .dct-edge,.dct-stage.dct-out .dct-now{display:none}
 .dct-pic:has(.dct-wave:not(:empty)) :is(.dct-now,.dct-edge){display:none}
 .dct-pic .seg{position:absolute;top:8px;right:8px}
-.dct-note{flex:0 0 100%;order:-1;margin:0;font-size:13px;line-height:1.4;color:var(--ink-2)}
+.dct-note{flex:0 0 100%;order:1;margin:0;font-size:13px;line-height:1.4;color:var(--ink-2)}
 
 /* 層の見本 */
 .dct-layers{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:2px 2px 0}
@@ -28,6 +34,7 @@
 .dct-ends{display:flex;justify-content:space-between;margin:4px 2px 0;font-size:13px;line-height:1.4;color:var(--ink-2)}
 .dct-ends span:nth-child(2){color:var(--ink)}
 
+.dct-use{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--ink-2)}
 .dct-tools .tg{min-height:36px;padding-inline:10px}
 .dct-big{display:flex;gap:10px;margin-left:auto}
 .dct-tools .fs-btn{position:relative;inset:auto}
@@ -36,27 +43,27 @@
 .dct-only:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .dct-only svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round}
 @media (--min-720){
-  .dct-stage{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"pic spec" "layers tools"}
+  .dct-stage{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"capa capb" "pic spec" "layers tools"}
+  .dct-cap-a{display:block}
   .dct-tools{align-content:start;gap:8px;padding-top:2px}
+  .dct-use{flex:0 0 100%}
   .dct-note{order:9}
 }
-/* 操作が 1 行に入らない幅では、波の選び方とボタンを 2 行に分ける */
-@media (min-width:720px) and (max-width:1240px){
-  .dct-stage:not(.fs-on) .dct-tools{display:grid;grid-template-columns:auto auto 1fr}
-  .dct-stage:not(.fs-on) :is(#dct-hand,.dct-note){grid-column:1/-1;justify-self:start}
-}
 @media not all and (--min-720){
-  .dct-big{order:1}
-  .dct-tools #dct-hand{order:2}
-  .dct-tools #dct-kind{order:3}
+  .dct-use{order:2}
+  .dct-tools :is(#dct-again,#dct-kind){order:3}
+  .dct-tools #dct-why{order:4}
+  .dct-use .seg button{padding-inline:7px;white-space:nowrap}
+  /* 全画面では縦が足りないので、出さないボタンの分を空けない */
+  .dct-stage.fs-on #dct-why[style*="hidden"]{display:none}
   .seg button{height:32px}
   .dct-set .chip{min-height:36px}
   .dct-set .chips{row-gap:10px}
 }
 /* 全画面。変換の切り替えを操作の行へ移すので、写真と結果の 1 辺をその分だけ縮める */
-.dct-stage.fs-on{align-content:safe center;justify-content:center;grid-template-rows:repeat(4,max-content);grid-template-columns:min(100vw - 24px,max(260px,50vh - 148px));padding:12px;overflow:auto;background:var(--bg)}
+.dct-stage.fs-on{align-content:safe center;justify-content:center;grid-template-rows:repeat(5,max-content);grid-template-columns:min(100vw - 24px,max(260px,50vh - 172px));padding:12px;overflow:auto;background:var(--bg)}
 @media (--min-720){
-  .dct-stage.fs-on{grid-template-columns:repeat(2,min(50vw - 18px,100vh - 140px));grid-template-rows:repeat(2,max-content)}
+  .dct-stage.fs-on{grid-template-columns:repeat(2,min(50vw - 18px,100vh - 176px));grid-template-rows:repeat(3,max-content)}
   .dct-stage.fs-on .dct-row{max-width:560px}
 }
 
@@ -65,15 +72,17 @@
 .dct-stage.dct-bare{--s:min(50vw - 3px,100dvh);gap:6px;grid-template-areas:"pic spec";grid-template-columns:repeat(2,var(--s));grid-template-rows:var(--s);padding:0;overflow:hidden;background:#000;cursor:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 @media (max-aspect-ratio:1/1){
   .dct-stage.dct-bare{--s:min(100vw,50dvh - 3px);grid-template-areas:"pic" "spec";grid-template-columns:var(--s);grid-template-rows:repeat(2,var(--s))}
+  /* 縦長では 1 枚にしても大きくならないので、切り替えを出さない */
+  .dct-stage.dct-bare:not(.dct-solo) #dct-bar-solo{display:none}
 }
 .dct-stage.dct-bare.dct-solo{--s:min(100vw,100dvh);grid-template-areas:"spec";grid-template-columns:var(--s);grid-template-rows:var(--s)}
-.dct-bare :is(.dct-row,.dct-tools,#dct-view,.dct-now,.dct-edge),.dct-bare:not(.dct-awake) .dct-wave,.dct-bare.dct-solo .dct-pic{display:none}
+.dct-bare :is(.dct-cap,.dct-row,.dct-tools,#dct-view,.dct-now,.dct-edge),.dct-bare:not(.dct-awake) .dct-wave,.dct-bare.dct-solo .dct-pic{display:none}
 .dct-bare .dct-cv{border-radius:0}
 .dct-bare .dct-cv canvas{cursor:none}
 .dct-bare .dct-cv canvas:focus-visible{outline:0}
 .dct-bare.dct-awake,.dct-bare.dct-awake .dct-cv canvas{cursor:default}
 .dct-bare.dct-awake.dct-pen .dct-spec{cursor:crosshair}
-.dct-bare .dct-bar{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:2;display:flex;align-items:center;gap:6px;padding:6px;border-radius:10px;background:var(--surface);box-shadow:0 4px 18px rgb(0 0 0/.5);cursor:default;transition:opacity .25s}
+.dct-bare .dct-bar{position:absolute;max-width:calc(100% - 20px);flex-wrap:wrap;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:2;display:flex;align-items:center;gap:6px;padding:6px;border-radius:10px;background:var(--surface);box-shadow:0 4px 18px rgb(0 0 0/.5);cursor:default;transition:opacity .25s}
 .dct-bare:not(.dct-awake) .dct-bar{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.dct-bare .dct-bar{transition:none}}
 

@@ -59,7 +59,7 @@ class Tiny {
   constructor(
     at: (x: number, y: number) => Rgb,
     readonly kind: Kind,
-    /** 結果の絵の点を太らせる幅。少ない点だけになる絵で使う */
+    /** 変換結果の点を太らせる幅。少ない点だけになる絵で使う */
     private readonly fat = 0,
   ) {
     /* 縁がぎざぎざにならないよう、1 画素の中の 9 点を平均する */
@@ -117,7 +117,7 @@ class Tiny {
     put(this.out, N, this.pixels(p, from > 0 ? 128 : 0, gain));
     return this.out;
   }
-  /** 結果の絵と、段差から出た波だけを赤くした絵 */
+  /** 変換結果と、段差を表す波だけを赤くした絵 */
   private look(a: Float32Array): HTMLCanvasElement {
     const { kind } = this,
       dft = kind === 'dft',
@@ -161,7 +161,7 @@ class Tiny {
       }
     return top;
   }
-  /** 一辺 s の結果の絵。lit は明るくする輪の大きさ、red は赤い線の伸び */
+  /** 一辺 s の変換結果。lit は明るくする輪の大きさ、red は赤い線の伸び */
   drawSpec(g: G, x: number, y: number, s: number, lit = 2 * N, red = 0): void {
     const u = s / N,
       dct = this.kind === 'dct',
@@ -350,7 +350,7 @@ function tiles(g: G, k: number, flip: boolean): void {
   edge(g, x, y, s, C.red, 3);
   g.globalAlpha = 1;
 }
-/** 段差の縁から、結果の絵に十字が伸びる */
+/** 段差の縁から、変換結果に十字が伸びる */
 function cross(g: G, k: number): void {
   clear(g);
   const t = tiny('dusk', 'dft');

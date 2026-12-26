@@ -93,7 +93,7 @@ describe('2 次元の変換', () => {
   });
 });
 
-describe('端の段差から出た波', () => {
+describe('端の段差を表す波', () => {
   const n = 32;
   /** 写真のうち、段差をならす滑らかな絵の変換 */
   function smoothPart(x: Float32Array): [Float32Array, Float32Array] {
@@ -130,7 +130,7 @@ describe('端の段差から出た波', () => {
     forward('dft', n, v, vi);
     for (const k of [1, 2, 5, 9]) expect(share(x[k], zero[k], v[k], vi[k], c[k] + c[0] - 4)).toBeGreaterThan(0.95);
   });
-  it('段差のない絵には、段差から出た波がない', () => {
+  it('段差のない絵には、段差を表す波がない', () => {
     expect(share(100, 0, 0, 0, -1)).toBe(0);
   });
   it('端までちょうどくり返す縞はつながり、横へ一様に明るくなる絵と上下だけ違う絵はつながらない', () => {
@@ -195,7 +195,7 @@ describe('写真の計算', () => {
     return until<Made>((m) => m.t === 'made');
   }
 
-  it('写真を渡すと、結果の絵が 2 枚と、層の見本が 6 枚ずつ届く', async () => {
+  it('写真を渡すと、変換結果が 2 枚と、層の見本が 6 枚ずつ届く', async () => {
     await load();
     expect(got.filter((m) => m.t === 'chart').map((m) => (m as Chart).kind)).toEqual([0, 1]);
     for (const k of [0, 1])
@@ -205,7 +205,7 @@ describe('写真の計算', () => {
     expect(dct.red).toBeNull();
     expect(dft.joined).toBe(false);
   });
-  it('DCT を見ているときは、DCT の結果の絵を先に返す', async () => {
+  it('DCT を見ているときは、DCT の変換結果を先に返す', async () => {
     got.length = 0;
     core.take({ t: 'load', no: ++no, n: N, rgba: scene(), first: 1 });
     await until((m) => m.t === 'tile' && m.kind === 0 && m.l === LAYERS - 1);
@@ -314,7 +314,7 @@ describe('写真の計算', () => {
   });
 });
 
-describe('指した波', () => {
+describe('選んだ点の縞', () => {
   const n = 64;
   /** 写真の画素の真ん中での縞 */
   function wave(kind: 0 | 1, s: Spot): number[] {
@@ -327,7 +327,7 @@ describe('指した波', () => {
     }
     return out;
   }
-  /** 結果の絵のその 1 点だけを残して、絵に戻したもの。いちばん濃い所を 1 にそろえる */
+  /** 変換結果のその 1 点だけを残して、絵に戻したもの。いちばん濃い所を 1 にそろえる */
   function restored(kind: 0 | 1, { u, v }: Spot): number[] {
     const a = new Float32Array(n * n),
       b = new Float32Array(n * n),
@@ -338,7 +338,7 @@ describe('指した波', () => {
     const top = kind ? Math.sqrt((u ? 2 : 1) * (v ? 2 : 1)) / n : a[0];
     return Array.from(a, (x) => x / top);
   }
-  it('結果の絵の 1 点を絵に戻したものと、縞の形が合う', () => {
+  it('変換結果の 1 点を絵に戻したものと、縞の形が合う', () => {
     const dft: Spot[] = [
         { u: 0, v: 0 },
         { u: 5, v: 0 },

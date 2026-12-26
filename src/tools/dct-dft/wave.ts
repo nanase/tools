@@ -1,4 +1,4 @@
-/** 結果の絵で指した 1 点が表す波。写真の上に重ねる縞を作る */
+/** 変換結果で指した 1 点が表す波。写真の上に重ねる縞を作る */
 import { clamp } from '@lib/num/clamp';
 import type { Side } from './msg';
 
@@ -8,12 +8,12 @@ export interface Spot {
   v: number;
 }
 
-/** 結果の絵の上の位置（0〜1）にある波 */
+/** 変換結果の上の位置（0〜1）にある波 */
 export function spotAt(kind: Side, n: number, x: number, y: number): Spot {
   const at = (p: number): number => clamp(Math.floor(p * n), 0, n - 1) - (kind ? 0 : n / 2);
   return { u: at(x), v: at(y) };
 }
-/** 波の、結果の絵の上の位置（0〜1）。画素の真ん中を指す */
+/** 波の、変換結果の上の位置（0〜1）。画素の真ん中を指す */
 export function placeOf(kind: Side, n: number, { u, v }: Spot): [x: number, y: number] {
   const at = (k: number): number => (k + 0.5) / n + (kind ? 0 : 0.5);
   return [at(u), at(v)];

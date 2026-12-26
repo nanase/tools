@@ -1,7 +1,7 @@
 /**
  * 計算の本体。写真全体を 2 次元の DFT と DCT にかけ、選んだ波だけを絵に戻す。
  * Worker（worker.ts）の中でも、Worker を使えないときの画面側（engine.ts）でも動く。
- * 写真を受け取ると、変換した結果の絵と層の見本を 1 つずつ返す。その合間に、届いた絵の注文を先に片づける
+ * 写真を受け取ると、変換結果と層の見本を 1 つずつ返す。その合間に、届いた絵の注文を先に片づける
  */
 import { clamp } from '@lib/num/clamp';
 import { backward, forward, type Kind } from './fast';
@@ -18,7 +18,7 @@ interface State {
   rank: Uint32Array;
   /** 係数。0・1 が赤と緑、2・3 が青と 0 をそれぞれ実部と虚部に入れて変換したもの */
   co: Float32Array[];
-  /** 結果の絵の明るさ（対数） */
+  /** 変換結果の明るさ（対数） */
   mag: Uint8Array;
   /** 波のうち端の段差から出た割合（DFT だけ） */
   seam: Float32Array;
@@ -111,7 +111,7 @@ function size(n: number): void {
   }));
 }
 
-/* ---------- 変換と、結果の絵の明るさ ---------- */
+/* ---------- 変換と、変換結果の明るさ ---------- */
 function analyse(s: State): void {
   s.co = [0, 1, 2, 3].map((c) => {
     const a = new Float32Array(M);
@@ -458,7 +458,7 @@ let want: Want | null = null,
   /** 先に用意する変換。画面に出しているほう */
   first: Side = 0,
   busy = false;
-/** 結果の絵 1 枚と層の見本で、1 つの変換の用意が整う */
+/** 変換結果 1 枚と層の見本で、1 つの変換の用意が整う */
 const SET = 1 + LAYERS;
 
 export function take(m: Ask): void {
