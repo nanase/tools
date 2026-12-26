@@ -166,7 +166,8 @@ function label(): void {
 /** 図の下の説明。写真を並べて見ているとき・縞を重ねているとき・まだなぞっていないときに出す */
 function note(): void {
   setText('#dct-edge', kind ? 'DCT は裏返した写真が並ぶとみなす' : 'DFT は同じ写真が並ぶとみなす');
-  setText('#dct-note', aim ? noteEdge() : noteHand());
+  const empty = mode === 'pen' && !trail.length;
+  setText('#dct-note', empty ? '変換結果をなぞると、なぞった所の波で写真を描く' : aim ? noteEdge() : noteHand());
 }
 function noteEdge(): string {
   if (joined === null) return '';
@@ -178,11 +179,8 @@ function noteEdge(): string {
     : '写真の赤は境目の明るさの段差、変換結果の赤は段差を表すのに要る波';
 }
 function noteHand(): string {
-  if (hand === 'spot')
-    return kind
-      ? '変換結果の別の点を選ぶと模様も変わる'
-      : '変換結果の別の点を選ぶと縞も変わる。小さい丸は同じ縞になる点';
-  return mode === 'pen' && !trail.length ? '変換結果をなぞると、なぞった所の波で写真を描く' : '';
+  if (hand !== 'spot') return '';
+  return kind ? '変換結果の別の点を選ぶと模様も変わる' : '変換結果の別の点を選ぶと縞も変わる。小さい丸は同じ縞になる点';
 }
 
 /* ---------- 動き ---------- */
@@ -375,9 +373,10 @@ function use(m: Mode): void {
 }
 /** 選んだ層で写真を描く。輪をつかめば輪の内側に替わるように、「輪の外側」と「なぞった所」はやめる */
 function byLayers(): void {
-  if (hand === 'out' || hand === 'pen') setHand('in');
   mode = 'layers';
+  if (hand === 'out' || hand === 'pen') setHand('in');
   use$.set('layers');
+  note();
 }
 /** すべての層を重ねた状態に戻す */
 function whole(): void {
@@ -442,7 +441,7 @@ function readOut(): void {
     if (shown)
       setText('#dct-wave', grid ? `縞\u00a0${t}\u00a0本と\u200b同じ細かさ` : `写真の幅あたり 縞\u00a0${t}\u00a0本`);
     spec.ariaValueNow = String(t);
-    spec.ariaValueText = `写真の幅あたり縞 ${t} 本の波`;
+    spec.ariaValueText = grid ? `写真の幅あたり縞 ${t} 本と同じ細かさの格子` : `写真の幅あたり縞 ${t} 本の波`;
     return;
   }
   const r = Math.round(mode === 'layers' ? EDGE[HELD] : ring);
