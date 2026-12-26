@@ -83,7 +83,7 @@ const best =
   path('pwr-ax', 'M20 8V68H138') +
   g('pwr-k-wipe', path('pwr-ac', curve(true)) + path('pwr-dc', curve(false))) +
   text(114, 43, '交流') +
-  text(58, 64, '直流') +
+  text(34, 65, '直流') +
   text(36, 14, '損失') +
   text(108, 80, '送る電圧 →');
 

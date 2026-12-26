@@ -650,7 +650,7 @@ const LIST = [
     t: '配線の発熱',
     d: '電流を流した導線の発熱と熱の広がりを計算します',
     ic: 'wh',
-    r: ['pcb-coil', 'outlet-voltage', 'passive-combination', 'power-transmission'],
+    r: ['pcb-coil', 'outlet-voltage', 'power-transmission', 'catalytic-warmer'],
     k: 'ジュール熱 温度上昇 許容電流 溶断 ヒューズ 表皮効果 対流 放射 プルーム 銅線 電線 パターン 基板 プリント基板 ipc-2152 joule heating ampacity fusing current trace temperature',
   },
   {

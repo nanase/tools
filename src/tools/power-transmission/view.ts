@@ -2,7 +2,7 @@
 import { $, setText } from '@lib/ui/dom';
 import { Toggle } from '@lib/ui/toggle';
 import type { Pad } from './camera';
-import { type Cond, HIGH, type Line, LOW, solve } from './grid';
+import { type Cond, HIGH, HOME, type Line, LOW, solve } from './grid';
 import { Lane } from './lane';
 import type { V3 } from './math';
 import type { Mode } from './params';
@@ -229,8 +229,13 @@ export class View {
   /** 家の様子の知らせ。何もなければ空 */
   private state(r: Line, slim: boolean): string {
     if (!r.enough) return slim ? '電力不足' : '電力が足りない';
-    if (r.vh > HIGH) return this.device.on || slim ? '電圧が高い' : `${volt(r.vg)} V 用の家電が必要`;
-    return r.vh < LOW ? '電圧が低い' : '';
+    /* 装置を外したら、発電機の電圧に合う家電を使うものとして比べる */
+    const base = this.device.on ? HOME : r.vg,
+      v = (r.vh / base) * HOME,
+      odd = base > HIGH,
+      off = v > HIGH ? '高い' : v < LOW ? '低い' : '';
+    if (slim || !odd) return off ? `電圧が${off}` : odd ? '電圧が高い' : '';
+    return off ? `${volt(base)} V 用には${off}` : `${volt(base)} V 用の家電が必要`;
   }
 
   /** 途中の値を出す・消す */

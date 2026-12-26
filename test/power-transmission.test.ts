@@ -189,6 +189,7 @@ describe('値の表し方', () => {
       '11.1 kW',
       '123 kW',
     ]);
+    expect([percent(0.9985), percent(1), percent(2e-8)]).toEqual(['99.8', '100', '<0.0001']);
     expect([percent(0), percent(0.276), percent(0.0127), percent(0.00005)]).toEqual(['0', '28', '1.3', '0.0050']);
     expect([amp(20), amp(0.3), amp(120)]).toEqual(['20.0', '0.30', '120']);
     expect([volt(99.4), volt(72.4), volt(6600)]).toEqual(['99.4', '72', '6,600']);

@@ -38,6 +38,8 @@ const keep = (k: 'km' | 'vs'): void => {
 const probe: Probe = { open: false, u: 0.5 };
 /** 図を描く準備ができた */
 let ready = false;
+/** 図が画面に入っている */
+let seen = true;
 const slim = widthQuery('--max-640');
 const lanes = $('#pwr-lanes');
 const mode = new Choice<Mode>($('#pwr-mode'), () => show());
@@ -63,7 +65,7 @@ const host: Host = {
       v.lane.dirty = true;
       v.stale = true;
     }
-    loop.start();
+    draw();
   },
 };
 const views: View[] = [];
@@ -81,6 +83,12 @@ const loop = frameLoop(
   },
   { maxDt: 0.05, noNegative: true },
 );
+
+/** 図を描き始める。画面の外にある間は、入ったときに描く */
+function draw(): void {
+  if (ready && seen) loop.start();
+}
+RM.addEventListener('change', draw);
 
 async function prepare(): Promise<void> {
   const els = { msg: $('#pwr-msg'), view: $('#pwr-stage'), busy: $('#pwr-busy') },
@@ -118,9 +126,12 @@ async function prepare(): Promise<void> {
   els.busy.hidden = true;
   for (const el of $$('.pwr-ov, .pwr-vals', lanes)) el.hidden = false;
   show();
+  /* 準備の間に解説を開いていたら、その段の実演をここで始める */
+  if (!$('#pwr-note').hidden) TALK[page].demo(demo);
   new IntersectionObserver((es) => {
     if (!ready) return;
-    if (es.at(-1)?.isIntersecting) loop.resume();
+    seen = es.at(-1)?.isIntersecting ?? true;
+    if (seen) loop.resume();
     else loop.cancel();
   }).observe(lanes);
 }
@@ -129,7 +140,7 @@ new ResizeObserver(() => refresh()).observe(lanes);
 void document.fonts.ready.then(() => refresh());
 function refresh(): void {
   for (const v of views) v.stale = true;
-  if (ready) loop.start();
+  draw();
 }
 
 /** 選んだ送り方の列だけを出す */
@@ -145,7 +156,7 @@ function show(): void {
 function showProbe(): void {
   lanes.toggleAttribute('data-open', probe.open);
   for (const v of live()) v.pick(probe, c.km);
-  if (ready) loop.start();
+  draw();
 }
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && probe.open) host.pick(false);
@@ -231,7 +242,7 @@ function sum(): string {
       if (!line) return '';
       const fixed = !device.on && !own() ? `<em>${volt(line.v0)} V<span class="pwr-w"> のまま</span></em>` : '',
         name = both ? `<i${dc ? ' class="pwr-lo"' : ''}></i>${dc ? '直流' : '交流'}${fixed}` : '';
-      return `<span>${name}<b style="color:${tint(line.enough ? line.lost : 1)}">${percent(line.lost)}</b> %</span>`;
+      return `<span>${name}<b style="color:${tint(line.enough ? line.lost : 1)}">${percent(line.lost).replace('<', '&lt;')}</b> %</span>`;
     })
     .join('');
 }

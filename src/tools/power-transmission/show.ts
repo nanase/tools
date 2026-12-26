@@ -30,6 +30,9 @@ export const watt = (w: number): string => {
 export const percent = (x: number): string => {
   const p = x * 100;
   if (p <= 0) return '0';
+  if (p < 0.0001) return '<0.0001';
+  /* 電力が届いているのに、丸めて 100 % にしない */
+  if (p >= 99.5 && p < 100) return (Math.floor(p * 10) / 10).toFixed(1);
   if (p >= 9.95) return p.toFixed(0);
   if (p >= 0.995) return p.toFixed(1);
   if (p >= 0.0995) return p.toFixed(2);
