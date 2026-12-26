@@ -7,6 +7,7 @@
  */
 
 import * as aa from '@lib/cards/arts/aa';
+import * as ab from '@lib/cards/arts/ab';
 import * as ac from '@lib/cards/arts/ac';
 import * as adp from '@lib/cards/arts/adp';
 import * as af from '@lib/cards/arts/af';
@@ -318,6 +319,7 @@ const ARTS = {
   vc,
   bat,
   spk,
+  ab,
   cas,
 } satisfies Record<string, ArtModule>;
 

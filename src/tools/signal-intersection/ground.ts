@@ -142,8 +142,8 @@ function armMarks(g: Ctx, road: Road, arm: number): void {
   }
 }
 
-/** 縞。a から b へ向かう幅 CROSSWALK の横断歩道 */
-function stripes(g: Ctx, a: XY, b: XY): void {
+/** 縞。a から b へ向かう幅 CROSSWALK の横断歩道。blank を渡すと、中ほどから両側へ blank までの範囲に掛かる縞を省く */
+function stripes(g: Ctx, a: XY, b: XY, blank = 0): void {
   const l = Math.hypot(b.x - a.x, b.y - a.y),
     ux = (b.x - a.x) / l,
     uy = (b.y - a.y) / l,
@@ -151,11 +151,21 @@ function stripes(g: Ctx, a: XY, b: XY): void {
     from = (l - n * 0.9 - 0.45) / 2,
     h = CROSSWALK / 2;
   for (let i = 0; i <= n; i++) {
-    const d = from + i * 0.9,
-      p = (e: number, k: number): XY => ({ x: a.x + ux * e - uy * k, y: a.y + uy * e + ux * k });
+    const d = from + i * 0.9;
+    if (blank && d < l / 2 + blank && d + 0.45 > l / 2 - blank) continue;
+    const p = (e: number, k: number): XY => ({ x: a.x + ux * e - uy * k, y: a.y + uy * e + ux * k });
     trace(g, [p(d, -h), p(d + 0.45, -h), p(d + 0.45, h), p(d, h)]);
     g.fill();
   }
+}
+
+/** 斜めの 2 本の横断歩道が重なる範囲の、中心から道のりに沿った長さ。ここより外の縞は、もう 1 本に掛からない */
+function diagonalBlank(road: Road): number {
+  const [a, b] = [road.cornerPoint(0), road.cornerPoint(1)],
+    l = Math.hypot(a.x, a.y) * Math.hypot(b.x, b.y),
+    cos = Math.abs(a.x * b.x + a.y * b.y) / l,
+    sin = Math.abs(a.x * b.y - a.y * b.x) / l;
+  return ((CROSSWALK / 2) * (1 + cos)) / sin;
 }
 
 function crosswalks(g: Ctx, road: Road): void {
@@ -177,7 +187,7 @@ function crosswalks(g: Ctx, road: Road): void {
       { x, y: -y },
     ]);
     g.clip();
-    for (const i of [0, 1]) stripes(g, road.cornerPoint(i), road.cornerPoint(i + 2));
+    for (const i of [0, 1]) stripes(g, road.cornerPoint(i), road.cornerPoint(i + 2), diagonalBlank(road));
   }
   g.restore();
 }
@@ -187,23 +197,12 @@ const GUIDE = 1.35;
 
 /**
  * 右折の導流線。右折専用レーンの車が対向車を待つ所まで、道すじの両側に破線を引き、先端を横線で閉じる。
- * 横断歩道には重ねない
+ * 横断歩道には重ねない。スクランブルには、実物にならって描かない
  */
 function guides(g: Ctx, road: Road): void {
-  const cross = road.layout.cross !== 'none';
+  if (road.layout.cross === 'scramble') return;
+  const cross = road.layout.cross === 'zebra';
   g.save();
-  if (road.layout.cross === 'scramble')
-    for (const i of [0, 1]) {
-      /* 斜めの横断歩道の外側だけに描く */
-      const a = road.cornerPoint(i),
-        b = road.cornerPoint(i + 2),
-        l = Math.hypot(b.x - a.x, b.y - a.y),
-        w = (CROSSWALK / 2 + 0.3) / l,
-        at = (p: XY, k: number): XY => ({ x: p.x - (b.y - a.y) * w * k, y: p.y + (b.x - a.x) * w * k });
-      trace(g, [at(a, -1), at(b, -1), at(b, 1), at(a, 1)]);
-      g.rect(-REACH, -REACH, 2 * REACH, 2 * REACH);
-      g.clip('evenodd');
-    }
   g.lineWidth = 0.17;
   for (const p of road.paths) {
     if (p.move !== 'R' || p.lane >= 0) continue;
