@@ -84,9 +84,9 @@ export function circuitSvg(c: Cand, ty: Ty): string {
   const plane =
     `<path d="${wires.map((w) => `M${w.map((q) => `${f1(q[0])} ${f1(q[1])}`).join('L')}`).join('')}" fill="none" stroke="${TRACE}" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/>` +
     ends.map((q) => circle(q, 8.4, TRACE) + circle(q, 7, PAD) + circle(q, 3.4, HOLE)).join('') +
-    `<g fill="${SHADE}" stroke="${SHADE}" opacity=".5">${drawn.map((d) => d.sh).join('')}</g>` +
     pads.map((q) => circle(q, 5.4, TRACE) + circle(q, 4.4, PAD)).join('') +
     p.joints.map((q) => circle(q, 6.6, TRACE) + circle(q, 5, JOINT)).join('') +
+    `<g fill="${SHADE}" stroke="${SHADE}" opacity=".5">${drawn.map((d) => d.sh).join('')}</g>` +
     items
       .map(
         (it) =>

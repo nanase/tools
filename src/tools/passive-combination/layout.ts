@@ -31,19 +31,19 @@ export interface Cell {
 export function cellOf(k: Kind, v: number): Cell {
   switch (k) {
     case 'can':
-      return { w: 76, up: 17 + 25 * canK(v), dn: 16 + 13.5 * canK(v), pad: 13.5 * canK(v) + 9 };
+      return { w: 76, up: 20 + 25 * canK(v), dn: 16 + 13.5 * canK(v), pad: 13.5 * canK(v) + 9 };
     case 'coin':
-      return { w: 76, up: 32, dn: 34, pad: 26 };
+      return { w: 76, up: 35, dn: 34, pad: 26 };
     case 'disc':
-      return { w: 76, up: 31, dn: 25, pad: 18 };
+      return { w: 76, up: 31, dn: 25, pad: 10 };
     case 'film':
-      return { w: 76, up: 29, dn: 27, pad: 26 };
+      return { w: 76, up: 32, dn: 27, pad: 26 };
     case 'air':
-      return { w: 76, up: 22, dn: 27, pad: 28 };
+      return { w: 76, up: 25, dn: 27, pad: 28 };
     case 'toroid':
       return { w: 76, up: 26, dn: 39, pad: 27 };
     default:
-      return { w: 76, up: 21, dn: 29, pad: 32 };
+      return { w: 76, up: 21, dn: 29, pad: 35 };
   }
 }
 /** 直列の間隔、並列の組どうしの間隔、並列の両側の縦の線までの長さ */
