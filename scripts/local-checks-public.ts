@@ -12,6 +12,35 @@
  */
 import ts from 'typescript';
 
+/**
+ * 構文木の節ごとに呼ぶ関数。vitest は typescript の既定の書き出しを Proxy で包み、ts.～ の参照が 1 回ごとに遅いので、
+ * 先に取り出しておく
+ */
+const {
+  forEachChild,
+  isAsExpression,
+  isBinaryExpression,
+  isCallExpression,
+  isExportDeclaration,
+  isFunctionLike,
+  isIdentifier,
+  isImportDeclaration,
+  isImportTypeNode,
+  isNewExpression,
+  isNonNullExpression,
+  isParenthesizedExpression,
+  isPropertyAccessExpression,
+  isPropertyAssignment,
+  isPropertyDeclaration,
+  isStringLiteralLike,
+  isTemplateExpression,
+  isTemplateHead,
+  isTemplateMiddle,
+  isTemplateTail,
+  isVariableDeclaration,
+  SyntaxKind,
+} = ts;
+
 export const PUBLIC_DIR = 'public/';
 
 /** ほかの public/ の素材を読むことのあるファイル。中は見ないので、どのフォルダにあっても全ページに効くとみなす */
@@ -54,13 +83,12 @@ const MAYBE_UNKNOWN = /\bbase(_?url)?\b|\/tools\/|\bpublic\b/i;
 
 /** テンプレート文字列と + のつなぎを、文字列（string）と式（ts.Expression）の並びにする */
 function partsOf(n: ts.Expression): (string | ts.Expression)[] {
-  if (ts.isStringLiteralLike(n)) return [n.text];
-  if (ts.isTemplateExpression(n))
+  if (isStringLiteralLike(n)) return [n.text];
+  if (isTemplateExpression(n))
     return [n.head.text, ...n.templateSpans.flatMap((s) => [...partsOf(s.expression), s.literal.text])];
-  if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.PlusToken)
+  if (isBinaryExpression(n) && n.operatorToken.kind === SyntaxKind.PlusToken)
     return [...partsOf(n.left), ...partsOf(n.right)];
-  if (ts.isParenthesizedExpression(n) || ts.isNonNullExpression(n) || ts.isAsExpression(n))
-    return partsOf(n.expression);
+  if (isParenthesizedExpression(n) || isNonNullExpression(n) || isAsExpression(n)) return partsOf(n.expression);
   return [n];
 }
 
@@ -68,7 +96,7 @@ function partsOf(n: ts.Expression): (string | ts.Expression)[] {
 const isBase = (p: string | ts.Expression | undefined, bases: ReadonlySet<string>): boolean => {
   if (p === undefined) return false;
   if (typeof p === 'string') return BASE_TEXT.test(p);
-  const name = ts.isIdentifier(p) ? p.text : ts.isPropertyAccessExpression(p) ? p.name.text : null;
+  const name = isIdentifier(p) ? p.text : isPropertyAccessExpression(p) ? p.name.text : null;
   return name !== null && (BASE_NAME.test(name) || bases.has(name));
 };
 
@@ -99,39 +127,39 @@ function unknownFirst(parts: readonly (string | ts.Expression)[]): boolean {
 
 /** 関数を含むか */
 function hasFunction(n: ts.Node): boolean {
-  return ts.isFunctionLike(n) || ts.forEachChild(n, hasFunction) === true;
+  return isFunctionLike(n) || forEachChild(n, hasFunction) === true;
 }
 
 /** bases は、BASE_URL を入れた変数の名前。見つけたものを足す */
 function tsRefs(code: string, re: RegExp, out: PublicRefs, bases = new Set<string>()): void {
   const visit = (n: ts.Node): void => {
     // import の指定（../moon/model など）は import としてたどる
-    if (ts.isImportDeclaration(n) || ts.isExportDeclaration(n) || ts.isImportTypeNode(n)) return;
-    if (ts.isStringLiteralLike(n) || ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n)) {
+    if (isImportDeclaration(n) || isExportDeclaration(n) || isImportTypeNode(n)) return;
+    if (isStringLiteralLike(n) || isTemplateHead(n) || isTemplateMiddle(n) || isTemplateTail(n)) {
       // HTML の属性が フォルダ/ で終わるもの（`<a href="${BASE}moon/">`）は、素材ではなくページへのリンク
       textRefs(n.text, re, out, /^["']/);
       if (PUBLIC_TEXT.test(n.text)) out.any = true;
     }
     // new URL(`${dir}/a.png`, base)
-    if (ts.isNewExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === 'URL') {
+    if (isNewExpression(n) && isIdentifier(n.expression) && n.expression.text === 'URL') {
       const [a, b] = n.arguments ?? [];
       if (a && b && partsOf(b).some((p) => isBase(p, bases)) && unknownFirst(partsOf(a).filter((p) => p !== '')))
         out.any = true;
     }
-    if ((ts.isTemplateExpression(n) || ts.isBinaryExpression(n)) && unknownDir(n, bases)) out.any = true;
-    if (ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword) return;
-    ts.forEachChild(n, visit);
+    if ((isTemplateExpression(n) || isBinaryExpression(n)) && unknownDir(n, bases)) out.any = true;
+    if (isCallExpression(n) && n.expression.kind === SyntaxKind.ImportKeyword) return;
+    forEachChild(n, visit);
   };
   const names = (n: ts.Node): void => {
-    if ((ts.isVariableDeclaration(n) || ts.isPropertyDeclaration(n) || ts.isPropertyAssignment(n)) && n.initializer) {
+    if ((isVariableDeclaration(n) || isPropertyDeclaration(n) || isPropertyAssignment(n)) && n.initializer) {
       // BASE_URL.replace(…) のように加工したものも base とみなす。関数の中で使うだけのものは除く
-      if (ts.isIdentifier(n.name) && !hasFunction(n.initializer) && /\bBASE_URL\b/.test(n.initializer.getText(sf)))
+      if (isIdentifier(n.name) && !hasFunction(n.initializer) && /\bBASE_URL\b/.test(n.initializer.getText(sf)))
         bases.add(n.name.text);
       // const DIR = 'moon'; `${DIR}/a.png` のように、フォルダの名前だけを変数に入れたもの
-      if (ts.isVariableDeclaration(n) && ts.isStringLiteralLike(n.initializer) && !n.initializer.text.includes('.'))
+      if (isVariableDeclaration(n) && isStringLiteralLike(n.initializer) && !n.initializer.text.includes('.'))
         textRefs(`${n.initializer.text}/`, re, out);
     }
-    ts.forEachChild(n, names);
+    forEachChild(n, names);
   };
   const sf = ts.createSourceFile('x.ts', code, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS);
   names(sf);

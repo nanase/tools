@@ -107,40 +107,58 @@ interface Spec {
   type?: true;
 }
 
+/**
+ * 構文木の節ごとに呼ぶ関数。vitest は typescript の既定の書き出しを Proxy で包み、ts.～ の参照が 1 回ごとに遅いので、
+ * 先に取り出しておく
+ */
+const {
+  forEachChild,
+  isArrayLiteralExpression,
+  isCallExpression,
+  isExportDeclaration,
+  isIdentifier,
+  isImportDeclaration,
+  isMetaProperty,
+  isNewExpression,
+  isPropertyAccessExpression,
+  isStringLiteralLike,
+  SyntaxKind,
+} = ts;
+
 /** TypeScript のコードが読む先。型だけの読み込みには type を付ける */
 export function tsSpecs(code: string): Spec[] {
   const out: Spec[] = [];
-  const str = (n: ts.Node | undefined): string | null => (n && ts.isStringLiteralLike(n) ? n.text : null);
+  const str = (n: ts.Node | undefined): string | null => (n && isStringLiteralLike(n) ? n.text : null);
   const isMeta = (n: ts.Node, name: string): boolean =>
-    ts.isPropertyAccessExpression(n) &&
+    isPropertyAccessExpression(n) &&
     n.name.text === name &&
-    ts.isMetaProperty(n.expression) &&
-    n.expression.keywordToken === ts.SyntaxKind.ImportKeyword;
+    isMetaProperty(n.expression) &&
+    n.expression.keywordToken === SyntaxKind.ImportKeyword;
   const visit = (n: ts.Node): void => {
-    if (ts.isImportDeclaration(n)) {
+    if (isImportDeclaration(n)) {
       const s = str(n.moduleSpecifier);
       if (s !== null)
-        out.push(n.importClause?.phaseModifier === ts.SyntaxKind.TypeKeyword ? { spec: s, type: true } : { spec: s });
-    } else if (ts.isExportDeclaration(n)) {
+        out.push(n.importClause?.phaseModifier === SyntaxKind.TypeKeyword ? { spec: s, type: true } : { spec: s });
+    } else if (isExportDeclaration(n)) {
       const s = str(n.moduleSpecifier);
       if (s !== null) out.push(n.isTypeOnly ? { spec: s, type: true } : { spec: s });
-    } else if (ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword) {
+    } else if (isCallExpression(n) && n.expression.kind === SyntaxKind.ImportKeyword) {
       const s = str(n.arguments[0]);
       if (s !== null) out.push({ spec: s });
-    } else if (ts.isCallExpression(n) && isMeta(n.expression, 'glob')) {
+    } else if (isCallExpression(n) && isMeta(n.expression, 'glob')) {
       const a = n.arguments[0];
-      const items = a && ts.isArrayLiteralExpression(a) ? [...a.elements] : a ? [a] : [];
+      const items = a && isArrayLiteralExpression(a) ? [...a.elements] : a ? [a] : [];
       for (const e of items) {
         const s = str(e);
         if (s !== null) out.push({ spec: s, glob: true });
       }
-    } else if (ts.isNewExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === 'URL') {
+    } else if (isNewExpression(n) && isIdentifier(n.expression) && n.expression.text === 'URL') {
       // new URL('./worker.ts', import.meta.url)
       const [a, b] = n.arguments ?? [];
       const s = str(a);
       if (s !== null && b && isMeta(b, 'url')) out.push({ spec: s });
     }
-    ts.forEachChild(n, visit);
+    forEachChild(n, visit);
   };
   visit(ts.createSourceFile('x.ts', code, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS));
   return out;
