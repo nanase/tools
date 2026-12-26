@@ -64,6 +64,7 @@ put(['fm-radio'], { click: ['#fr-pp'], dur: 30 });
 put(['am-radio'], { click: ['#am-pp'], dur: 30 });
 put(['record'], { click: ['#rd-play'], dur: 30 });
 put(['cassette-tape'], { click: ['#cas-play'], dur: 30 });
+put(['movable-bridge'], { click: ['#mvb-call'], dur: 14 });
 /* コード進行のページで MIDI ファイル（FMシンセサイザの同梱曲。開発サーバでだけ取れる）を開いて鳴らす */
 const openMidi = (f: string, band: boolean) =>
   `(async () => { const r = await fetch('/tools/src/tools/fm-synthesizer/songs/${f}'); if (!r.ok) throw new Error('${f} が取れません');

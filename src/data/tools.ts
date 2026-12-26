@@ -1214,7 +1214,7 @@ const LIST = [
     t: 'ラウンドアバウト',
     d: '円形の交差点の大きさやルールを変えて車の流れを比べます',
     ic: 'ra',
-    r: ['signal-intersection', 'transmission', 'network-topology', 'train-signal'],
+    r: ['signal-intersection', 'movable-bridge', 'network-topology', 'train-signal'],
     k: 'roundabout ラウンドアバウト 環状交差点 ロータリー rotary traffic circle 円形交差点 交差点 intersection junction 道路 road 交通 交通工学 traffic engineering 交通流 traffic flow 交通量 渋滞 congestion traffic jam 行列 待ち行列 queue 容量 交通容量 capacity すき間 ギャップ ギャップアクセプタンス gap acceptance 臨界流入ギャップ 追従 car following idm intelligent driver model 優先 priority yield give way 譲る ゆずれ 一時停止 横断歩道 crosswalk pedestrian crossing 歩行者 pedestrian 車 自動車 car バス bus バイク 右折 左折 左側通行 環道 エプロン 中央島 分離島 道路交通法 もしも what if シミュレーション simulation 立体 3d webgl',
   },
   {
@@ -1241,8 +1241,17 @@ const LIST = [
     t: '閉そくと信号',
     d: '線路の区切り方を変えて列車の間隔と遅れを比べます',
     ic: 'tn',
-    r: ['signal-intersection', 'roundabout', 'vvvf', 'network-topology'],
+    r: ['signal-intersection', 'roundabout', 'vvvf', 'movable-bridge'],
     k: 'train signal railway signalling 閉そくと信号 閉そく 閉塞 閉塞区間 閉そく区間 固定閉そく 固定閉塞 fixed block 移動閉そく 移動閉塞 moving block cbtc 自動閉塞 自動閉そく式 automatic block signal 鉄道 railway railroad 電車 列車 train 信号 信号機 signal 現示 aspect 色灯 進行 減速 注意 警戒 停止 制限速度 speed limit 運転間隔 運転時隔 時隔 headway 発車間隔 最小運転時隔 ダイヤ ダイヤグラム スジ 運行図表 train diagram timetable 時刻表 遅れ 遅延 delay 遅延の波及 delay propagation 余裕時分 停車時間 dwell time 駅間停止 運転見合わせ 単線 single track 複線 double track 行き違い 列車交換 すれ違い 対向列車 待避 待避線 追い越し 通過待ち 緩急接続 急行 各駅停車 折り返し 終点 渡り線 ポイント 分岐器 crossover ブレーキ 制動距離 braking distance 衝突 追突 安全 ats atc 輸送力 capacity 交通 シミュレーション simulation 立体 3d webgl',
+  },
+  {
+    id: 'movable-bridge',
+    c: '交通',
+    t: '可動橋',
+    d: '跳ね上がる橋や沈む橋が船を通す様子を立体の映像で見ます',
+    ic: 'mbr',
+    r: ['train-signal', 'roundabout', 'elevator', 'abs'],
+    k: 'movable bridge moveable bridge 可動橋 動く橋 跳開橋 跳ね橋 はね橋 bascule bridge drawbridge 昇開橋 昇降橋 vertical lift bridge 旋回橋 旋開橋 廻旋橋 swing bridge 沈下 沈む橋 submersible bridge 引き込み橋 retractable bridge 傾く橋 tilt bridge 運搬橋 transporter bridge 折りたたみ橋 folding bridge 巻く橋 curling bridge 浮体橋 floating bridge 水路橋 aqueduct タワーブリッジ tower bridge ロンドン スラウエルホフ橋 slauerhoffbrug ペガサス橋 pegasus bridge マヘレ橋 magere brug 筑後川昇開橋 ポシドニア コリントス運河 corinth canal 天橋立 小天橋 バートン水路橋 barton swing aqueduct 夢舞大橋 yumemai ゲーツヘッド・ミレニアム・ブリッジ gateshead millennium bridge ローリング・ブリッジ rolling bridge ヘルン橋 horn インダーハウン橋 inderhavnsbroen ビスカヤ橋 vizcaya 世界遺産 橋 bridge 船 ship 運河 canal 川 遮断機 踏切 信号 汽笛 horn 油圧 シリンダー モーター 歯車 おもり 釣り合い counterweight 滑車 綱 交通 土木 立体 3d webgl',
   },
   {
     id: 'pendulum-clock',

@@ -1,0 +1,111 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import { EQ, frac, mi, mn, mo, row, symMn } from '@lib/page/mathml';
+
+// 動作原理と式
+const TIMES = mo('×'),
+  g = mi('g'),
+  theta = mi('θ'),
+  cos = row(mi('cos', true), theta),
+  m1 = symMn('m', 1),
+  m2 = symMn('m', 2),
+  d1 = symMn('d', 1),
+  d2 = symMn('d', 2),
+  r1 = symMn('r', 1),
+  r2 = symMn('r', 2),
+  T1 = symMn('T', 1),
+  T2 = symMn('T', 2),
+  w1 = symMn('ω', 1),
+  w2 = symMn('ω', 2);
+const balance = row(m1, g, d1, cos, EQ, m2, g, d2, cos);
+const mass = row(m2, EQ, m1, frac(d1, d2));
+const speed = row(w2, EQ, w1, frac(r1, r2));
+const torque = row(T2, EQ, T1, frac(r2, r1));
+const roll = row(mi('x'), EQ, mi('R'), theta);
+const example = row(mn('8.4'), mi('m', true), TIMES, frac(row(mn(50), mi('π')), mn(180)), EQ, mn('7.3'), mi('m', true));
+const REFS = [
+  {
+    for: 'タワーブリッジの桁・おもり・扇形の歯車の配置',
+    src: 'R. M. Routledge, Discoveries and Inventions of the Nineteenth Century（Project Gutenberg）',
+    url: 'https://www.gutenberg.org/files/54475/54475-h/54475-h.htm',
+  },
+  {
+    for: '筑後川昇開橋の巻き上げの方式とおもりの重さ',
+    src: '日本機械学会誌 2020 年 12 月号',
+    url: 'https://www.jsme.or.jp/kaisi/1225-14/',
+  },
+  {
+    for: 'ペガサス橋の跳ねる桁の長さ',
+    src: 'Site de Pegasus, Mairie de Bénouville',
+    url: 'https://www.mairie-benouville.fr/tourisme/site-pegasus/',
+  },
+  {
+    for: 'バートン水路橋の回る部分・ころ・扉',
+    src: 'Barton Swing Aqueduct, Wikipedia（英語版）',
+    url: 'https://en.wikipedia.org/wiki/Barton_Swing_Aqueduct',
+  },
+  {
+    for: 'インダーハウン橋の車輪・レール・綱',
+    src: 'Copenhagen Inner Harbour Bridge, Heavy Movable Structures 14th Biennial Symposium, 2012',
+    url: 'https://heavymovablestructures.org/wp-content/uploads/2017/12/20HMS2012-CPH-Rev2.pdf',
+  },
+  {
+    for: '船の長さと汽笛の高さの決まり',
+    src: '33 CFR 86.01, Legal Information Institute',
+    url: 'https://www.law.cornell.edu/cfr/text/33/86.01',
+  },
+];
+---
+<h3>おもりのつり合い</h3>
+<p>軸から橋の重心までの距離を <math set:html={d1} />、反対側のおもりまでの距離を <math set:html={d2} /> とします。橋の質量は <math set:html={m1} />、おもりの質量は <math set:html={m2} />、開いた角度は <math set:html={theta} /> です。軸のまわりに回そうとする働きが両側で等しければ、橋は止まったまま動きません。</p>
+<div class="eqs"><math display="block" set:html={balance} /><math display="block" set:html={mass} /></div>
+<p>両辺の <math set:html={cos} /> は消えるので、軸・重心・おもりが一直線に並んでいれば、どの角度でもつり合います。動かす力は、摩擦や風に打ち勝つ分だけで足ります。</p>
+<p>筑後川昇開橋では、48 t の桁を 20 t のおもり 2 つと 8 t のおもり 1 つでつり合わせています<Cite n={2} />。</p>
+
+<h3>歯車の力</h3>
+<p>タワーブリッジでは、小さな歯車が橋に付いた扇形の歯車を回します<Cite n={1} />。かみ合う 2 つの歯車は、歯の動く速さが同じです。半径 <math set:html={r1} /> の小さな歯車が速さ <math set:html={w1} />・トルク <math set:html={T1} /> で回ると、半径 <math set:html={r2} /> の大きな歯車は次の速さとトルクで回ります。</p>
+<div class="eqs"><math display="block" set:html={speed} /><math display="block" set:html={torque} /></div>
+<p>半径の比が大きいほど、ゆっくり強く回ります。</p>
+
+<h3>転がる橋</h3>
+<p>ペガサス橋は、桁の根元の円弧がレールの上を転がります。円弧の半径を <math set:html={mi('R')} /> とすると、角度 <math set:html={theta} />（ラジアン）だけ開く間に、橋は次の長さだけ岸の側へ下がります。</p>
+<div class="eqs"><math display="block" set:html={roll} /></div>
+<p>このページの模型は、円弧の半径を写真から 8.4 m と見積もり、50° 開きます。下がる長さは <math set:html={example} /> です。桁の長さは 45.7 m です<Cite n={3} />。</p>
+
+<h3>水を入れたまま回る橋</h3>
+<p>バートン水路橋は、両端の扉を閉めて水をためたまま回ります<Cite n={4} />。浮いている船は、自分と同じ重さの水を押しのけています。水面の高さが同じなら、船が中にいてもいなくても、橋が支える重さは変わりません。</p>
+
+<h3>引き込む橋</h3>
+<p>インダーハウン橋の桁は、前の車輪が下から支え、後ろの車輪が固定の桁のレールを走ります。桁を引き込むと、後ろの車輪に掛かる力は上向きから下向きに変わります<Cite n={5} />。</p>
+
+<h3>汽笛</h3>
+<p>汽笛の高さは船の長さごとに範囲が決まっていて、大きな船ほど低い音です<Cite n={6} />。</p>
+<div class="tt-w"><table class="tt">
+  <thead><tr><th>船の長さ</th><th>基本の周波数</th></tr></thead>
+  <tbody>
+    <tr><td>200 m 以上</td><td>70〜200 Hz</td></tr>
+    <tr><td>75 m 以上 200 m 未満</td><td>130〜350 Hz</td></tr>
+    <tr><td>75 m 未満</td><td>250〜700 Hz</td></tr>
+  </tbody>
+</table></div>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>橋が動く時間は 11〜18 秒に縮める</li>
+  <li>長い橋では、人と車が渡り終えるのを待つ時間を途中で省く</li>
+  <li>車・人・船の数と速さ、船の形は見やすさで決める</li>
+  <li>岸の建物・木・道の形は、場所の雰囲気に合わせた架空のもの</li>
+  <li>資料に寸法がない部分は写真から見積もる</li>
+  <li>「しくみ」では、資料で確かめた部品だけを描く。歯の数や部品の大きさは見積もり</li>
+  <li>近年は動いていない橋も、動いていたころの姿で動かす</li>
+</ul>
+
+<h3>扱わないこと</h3>
+<ul class="tl">
+  <li>風・波・潮の満ち引き</li>
+  <li>桁のたわみと振動</li>
+  <li>故障したときや非常時の手順</li>
+</ul>
+
+<Refs items={REFS} />

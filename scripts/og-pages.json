@@ -131,6 +131,7 @@
   "signal-intersection": { "hues": ["red", "cyan"], "html": "e0ac74f1ba487d2d", "png": "0bed06981625a825" },
   "elevator": { "hues": ["cyan", "yellow"], "html": "263af27442b76f6e", "png": "90eab7e06ab9cb03" },
   "train-signal": { "hues": ["green", "red"], "html": "938455e405e0d9b3", "png": "d25f437cadcd1cbf" },
+  "movable-bridge": { "hues": ["yellow", "cyan"], "html": "0cac70bffb254aa5", "png": "1c9786bee6fb64f1" },
   "pendulum-clock": { "hues": ["orange", "yellow"], "html": "a08c60c54751f829", "png": "8ed9d3ff14c686d5" },
   "floppy": { "hues": ["orange", "cyan"], "html": "75b21f39c62f0e70", "png": "c21009fb5fc0981d" },
   "bifurcation": { "hues": ["yellow", "cyan"], "html": "22ed3976cece0885", "png": "a3a500da7c17f986" },
