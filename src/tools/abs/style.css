@@ -14,8 +14,8 @@
 #ab-cv:active{cursor:grabbing}
 #ab-cv:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
 .ab-fig>.ab-in{position:absolute;z-index:3;inset:0}
-.ab-fig:not(.in)>:is(.ab-in,.ab-car){visibility:hidden}
-.ab-fig.in>:not(.ab-in,.ab-view,.ab-car){visibility:hidden}
+/* 見ていないほうの映像の部品 */
+.ab-fig>[inert]{visibility:hidden}
 .ab-fig.nogl>:is(#ab-cv,.ab-tag,.ab-m){visibility:hidden}
 .ab-msg{position:absolute;left:50%;top:38%;z-index:2;width:min(90%,460px);margin:0;font:600 14px/1.6 var(--sans);text-align:center;text-wrap:balance;transform:translate(-50%,-50%)}
 .ab-view,.ab-car{position:absolute;z-index:4;top:10px;left:12px}
@@ -53,6 +53,7 @@
 /* 時間のバー */
 .ab-tp{margin:0 -14px -4px;padding:18px 16px 10px;border-bottom:0}
 .ab-t{min-width:5ch}
+.ab-ticks{position:relative;height:0}
 .ab-tick{position:absolute;top:-13px;color:var(--c);font-size:12px;font-weight:700;line-height:1;white-space:nowrap;transform:translateX(-50%);pointer-events:none}
 .ab-tick::after{content:"";position:absolute;left:50%;top:14px;width:2px;height:13px;margin-left:-1px;background:var(--c)}
 /* 速さのグラフと、止まるまでの距離 */

@@ -304,7 +304,9 @@ const setRate = (v: string): void => {
 const rate = new Choice($('#ab-rate'), setRate);
 setRate(rate.value);
 const setView = (v: string): void => {
-  fig.classList.toggle('in', v === 'in');
+  const inner = v === 'in';
+  for (const e of fig.querySelectorAll<HTMLElement>(':scope > :not(.ab-view)'))
+    e.inert = e.matches('.ab-in,.ab-car') !== inner;
   play.touch();
 };
 const view = new Choice<'road' | 'in'>($('#ab-view'), setView);
