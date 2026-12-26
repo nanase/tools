@@ -58,6 +58,7 @@ put(['rhythm-machine'], { click: ['#rm-pp'], dur: 30 });
 put(['waveform'], { click: ['#wf-pp'], dur: 20 });
 put(['audio-corruption'], { click: ['#auc-play'], dur: 15 });
 put(['cd'], { click: ['#cd-snd'], dur: 30 });
+put(['speaker'], { click: ['#spk-on'], dur: 30 });
 put(['fm-radio'], { click: ['#fr-pp'], dur: 30 });
 put(['am-radio'], { click: ['#am-pp'], dur: 30 });
 put(['record'], { click: ['#rd-play'], dur: 30 });

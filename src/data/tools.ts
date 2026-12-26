@@ -299,7 +299,7 @@ const LIST = [
     t: 'スペクトラムアナライザ',
     d: 'マイクや音楽ファイルの音の周波数成分を表示します',
     ic: 'sp',
-    r: ['oscilloscope', 'fft', 'pcm', 'wavelet'],
+    r: ['oscilloscope', 'fft', 'speaker', 'wavelet'],
     k: 'spectrum analyzer fft スペクトル スペクトログラム spectrogram 周波数 窓関数 メル mel マイク 音声 オーディオ audio',
   },
   {
@@ -355,6 +355,15 @@ const LIST = [
     ic: 'cd',
     r: ['audio-corruption', 'mp3', 'led', 'oversampling'],
     k: 'cd compact disc コンパクトディスク cd-da 音楽cd audio cd 光ディスク optical disc cdプレーヤー cdプレイヤー cd player 円盤 ディスク disc disk ピット pit ランド land トラック track らせん spiral レーザー laser 半導体レーザー laser diode 赤外線 infrared 780 nm 対物レンズ objective lens 開口数 numerical aperture na ピックアップ pickup 光ピックアップ optical pickup 受光部 フォトダイオード photodiode 非点収差法 astigmatism 円柱レンズ cylindrical lens ビームスプリッタ beam splitter ピント フォーカス focus サーボ servo トラッキング tracking 回折 diffraction 干渉 interference 反射 線速度一定 clv constant linear velocity 回転数一定 cav constant angular velocity 回転数 rpm 線速度 efm 8-14 変調 eight-to-fourteen modulation チャンネルビット channel bit 誤り訂正 error correction circ リードソロモン reed solomon インターリーブ interleave レッドブック red book iec 60908 ecma-130 44.1 khz 16 bit 反り warp プレーヤー シミュレータ simulator webgl',
+  },
+  {
+    id: 'speaker',
+    c: '音響機器',
+    t: 'スピーカ',
+    d: 'スピーカの中を開いて音の出るしくみと箱の役目を調べます',
+    ic: 'spk',
+    r: ['record', 'electric-guitar', 'pcb-coil', 'reverb'],
+    k: 'speaker loudspeaker スピーカ スピーカー ラウドスピーカー ダイナミック型 dynamic driver スピーカユニット ドライバー ウーファ ウーファー woofer ツイータ ツイーター tweeter フルレンジ コーン cone 振動板 diaphragm エッジ surround ダンパー spider ボイスコイル voice coil 磁石 magnet 磁気回路 フレミングの左手の法則 ローレンツ力 lorentz force エンクロージャ エンクロージャー enclosure キャビネット cabinet 箱 密閉型 closed box sealed バスレフ バスレフ型 bass reflex vented ported ポート ダクト port duct ヘルムホルツ共鳴 helmholtz 平面バッフル baffle 音響短絡 後面開放 2 ウェイ 2way ネットワーク クロスオーバー crossover 低音 bass 周波数特性 frequency response 最低共振周波数 f0 fs ティール スモール thiele small ts パラメータ q0 qts vas スマートフォン スマホ マイクロスピーカー オーディオ audio 断面 webgl',
   },
   {
     id: 'rhythm-machine',
@@ -425,7 +434,7 @@ const LIST = [
     t: '立体音響',
     d: '両耳に届く音の違いから音の来る向きを聞き分けます',
     ic: 'sa',
-    r: ['reverb', 'doppler', 'thunder', 'convolution'],
+    r: ['reverb', 'doppler', 'thunder', 'speaker'],
     k: 'spatial audio 立体音響 3d audio 3d オーディオ バイノーラル binaural 頭部伝達関数 hrtf hrir 両耳間時間差 itd 両耳間レベル差 ild iid 音像定位 定位 localization 方向 前後 耳介 pinna 頭の陰 head shadow 球の頭 spherical head woodworth brown duda ヘッドホン headphones パン pan panning モノラル mono 反射 鏡像法 image source 残響 reverb fdn 自然の音 小川 鳥 たき火 朗読 オーディオ audio 音響モデル',
   },
   {
