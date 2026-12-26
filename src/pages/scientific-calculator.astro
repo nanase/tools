@@ -1,0 +1,179 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/scientific-calculator/style.css';
+import { CONSTS } from '../tools/scientific-calculator/consts';
+import { ICON } from '../tools/scientific-calculator/icons';
+import { KITS } from '../tools/scientific-calculator/kit';
+import { DIGITS } from '../tools/scientific-calculator/params';
+import Theory from '../tools/scientific-calculator/Theory.astro';
+import Tiles from '../tools/scientific-calculator/Tiles.astro';
+
+const FN = [
+  'pow',
+  'sqrt',
+  'cbrt',
+  'root',
+  'inv',
+  'sin',
+  'cos',
+  'tan',
+  'abs',
+  'fact',
+  'asin',
+  'acos',
+  'atan',
+  'npr',
+  'ncr',
+  'ln',
+  'log',
+  'logb',
+  'ex',
+  'tenx',
+  'k:pi',
+  'k:e',
+  'mod',
+  'gcd',
+  'lcm',
+];
+const NUM = [
+  'par',
+  '@close',
+  '@left',
+  '@right',
+  '@clear',
+  '7',
+  '8',
+  '9',
+  'div',
+  '@back',
+  '4',
+  '5',
+  '6',
+  '*',
+  'ans',
+  '1',
+  '2',
+  '3',
+  '-',
+  'sq',
+  '0',
+  '.',
+  'x10',
+  '+',
+  '@enter',
+];
+const HYP = ['sinh', 'cosh', 'tanh', 'asinh', 'acosh', 'atanh'];
+const PHYS = CONSTS.filter((c) => c.v);
+/** 定数の値を、3 けたごとのカンマと 10 の累乗で書く */
+const digits = (v: string): string => {
+  const [m, e] = v.split('e'),
+    [i, f] = m.split('.');
+  return `${i.replace(/\B(?=(\d{3})+$)/g, ',')}${f ? `.${f}` : ''}${e ? `×10<sup>${e.replace('-', '−')}</sup>` : ''}`;
+};
+---
+<ToolLayout id="scientific-calculator" toast>
+  <Fragment slot="desc">ボタンを押すか、式へドラッグして入力します。入力の途中でも答えを計算します。グラフや単位換算などは「機能」から使えます。</Fragment>
+  <div class="sci-page tgrid">
+    <Panel hid="hd-main" title="式" class="sci-main" fixed>
+      <button slot="aux" type="button" class="sci-ib" data-act="undo" aria-label="取り消し" data-tip="取り消し" set:html={ICON.undo} />
+      <button slot="aux" type="button" class="sci-ib" data-act="redo" aria-label="やり直し" data-tip="やり直し" set:html={ICON.redo} />
+      <Seg slot="aux" id="sci-angle" label="角度の単位" choices={[['deg', '度'], ['rad', 'ラジアン']]} value="deg" />
+      <div class="sci-well">
+        <div class="sci-prev" id="sci-prev"></div>
+        <div class="sci-lw"><div class="sci-line" id="sci-line" role="group" aria-label="式"></div><button type="button" class="sci-ib" id="sci-copyf" aria-label="式をコピー" data-tip="式をコピー" set:html={ICON.copy} /></div>
+        <div class="sci-pw" data-kit="parts" hidden><div class="sci-parts" id="sci-parts"></div><button type="button" class="sci-ib sci-x" data-close="parts" aria-label="途中の計算を閉じる" data-tip="途中の計算を閉じる" set:html={ICON.close} /></div>
+        <button type="button" class="sci-note" id="sci-note" data-open="names" data-tip="変数を開く" hidden></button>
+        <div class="sci-aw"><div class="sci-ans" id="sci-ans" aria-live="polite"></div><button type="button" class="sci-ib" id="sci-copy" aria-label="答えをコピー" data-tip="答えをコピー" set:html={ICON.copy} /></div>
+        <canvas class="sci-dial" id="sci-dial" aria-hidden="true" data-tip="▲ 今の答え　△ 直前の答え" data-tip-tap></canvas>
+      </div>
+      <p class="sci-whole" id="sci-whole" hidden></p>
+      <div class="sci-under" id="sci-under"></div>
+      <div class="sci-pals">
+        <Tiles label="関数" keys={FN} class="sci-fnp" />
+        <Tiles label="数と演算" keys={NUM} class="sci-num5" />
+      </div>
+      <div class="sci-keys" data-kit="hyp" hidden><p>双曲線関数<button type="button" class="sci-ib" data-close="hyp" aria-label="双曲線関数を閉じる" data-tip="閉じる" set:html={ICON.close} /></p><Tiles label="双曲線関数" keys={HYP} class="sci-fnp sci-six" /></div>
+      <div class="sci-keys" data-kit="phys" hidden><p>物理定数<button type="button" class="sci-ib" data-close="phys" aria-label="物理定数を閉じる" data-tip="閉じる" set:html={ICON.close} /></p><div class="sci-phys" role="group" aria-label="物理定数">{PHYS.map((c) => <div><button type="button" class="sci-t" data-t={`k:${c.k}`} aria-label={c.nm} set:html={c.h} /><span>{c.nm}<small set:html={`${digits(c.v ?? '')} ${c.u}`} /></span></div>)}</div></div>
+    </Panel>
+    <div class="col">
+      <div class="sci-side" id="sci-side">
+        <div class="sci-dock" id="sci-dock">
+          <div class="sci-row"><button type="button" class="tg sci-more" id="sci-more" aria-expanded="false" aria-controls="sci-menu">機能<Fragment set:html={ICON.chevron} /></button><div class="sci-tabs" id="sci-tabs" role="group" aria-label="開いている機能"></div></div>
+          <div class="sci-menu" id="sci-menu" hidden>
+            {KITS.map((g) => (
+              <section><h3>{g.nm}</h3><div>{g.l.map((q) => <button type="button" data-k={q.k} aria-pressed="false" data-tip={q.d}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={q.ic} />{q.nm}</button>)}</div></section>
+            ))}
+          </div>
+        </div>
+        <div class="sci-panels" id="sci-panels">
+          <div data-kit="graph" hidden><Panel hid="hd-graph" title="グラフ" fixed>
+            <div slot="aux" class="sci-g-zoom"><button type="button" class="sci-ib" id="sci-g-in" aria-label="拡大" data-tip="拡大" set:html={ICON.zoomIn} /><button type="button" class="sci-ib" id="sci-g-wide" aria-label="縮小" data-tip="縮小" set:html={ICON.zoomOut} /><button type="button" class="sci-ib" id="sci-g-home" aria-label="表示範囲を元に戻す" data-tip="表示範囲を元に戻す" set:html={ICON.reset} /></div>
+            <button slot="aux" type="button" class="sci-ib" data-close="graph" aria-label="グラフを閉じる" data-tip="閉じる" set:html={ICON.close} />
+            <div id="sci-g-none" class="sci-empty"><p class="sci-msg">式に数値か変数 𝑥 を入力すると、その値を変えたときの答えをグラフに表示します。</p><div class="sci-n-act"><button type="button" class="tg" data-x-in><span class="sci-let">𝑥</span>を入力</button><button type="button" class="tg" id="sci-g-eg">入力例</button></div></div>
+            <div id="sci-g-body" hidden>
+              <div class="sci-g-top"><span>変える数</span><div class="chips" id="sci-g-pick" role="group" aria-label="変える数"></div><button type="button" class="tg" data-x-in><span class="sci-let">𝑥</span>を入力</button></div>
+              <div class="sci-g-fig"><svg id="sci-g-plot" tabindex="0" role="slider" aria-label="変える数の値" data-own></svg></div>
+              <Seg id="sci-g-mode" label="グラフの読み取り" class="sci-g-mode" choices={[['tab', '表'], ['goal', '逆算'], ['slope', '傾き'], ['area', '面積']]} value="tab" />
+              <label class="sci-g-goal" id="sci-g-goalrow" hidden>答えが<input id="sci-g-goal" class="sci-in" inputmode="decimal" autocomplete="off" spellcheck="false">になるとき</label>
+              <div id="sci-g-out"></div>
+            </div>
+          </Panel></div>
+          <div data-kit="circle" hidden><Panel hid="hd-circle" title="単位円" fixed>
+            <button slot="aux" type="button" class="sci-ib" data-close="circle" aria-label="単位円を閉じる" data-tip="閉じる" set:html={ICON.close} />
+            <div class="sci-c-in"><div class="sci-c-head" id="sci-c-head"></div><svg id="sci-c-plot" class="sci-c-plot" viewBox="0 0 260 260" tabindex="0" role="slider" aria-label="角度" data-own></svg><div id="sci-c-out"></div></div>
+          </Panel></div>
+          <div data-kit="forms" hidden><Panel hid="hd-forms" title="分数・進数" fixed>
+            <button slot="aux" type="button" class="sci-ib" data-close="forms" aria-label="分数・進数を閉じる" data-tip="閉じる" set:html={ICON.close} />
+            <ul class="sci-list" id="sci-f-list"></ul>
+          </Panel></div>
+          <div data-kit="units" hidden><Panel hid="hd-units" title="単位換算" fixed>
+            <button slot="aux" type="button" class="sci-ib" data-close="units" aria-label="単位換算を閉じる" data-tip="閉じる" set:html={ICON.close} />
+            <div class="sci-u-top"><div class="selbox"><select id="sci-u-kind" aria-label="単位の種類"></select></div><b id="sci-u-now"></b><div class="selbox"><select id="sci-u-from" aria-label="換算元の単位"></select></div></div>
+            <ul class="sci-list sci-u-list" id="sci-u-list"></ul>
+          </Panel></div>
+          <div data-kit="ratio" hidden><Panel hid="hd-ratio" title="割合" fixed>
+            <button slot="aux" type="button" class="sci-ib" data-close="ratio" aria-label="割合を閉じる" data-tip="閉じる" set:html={ICON.close} />
+            <div class="sci-r-top"><label>答えの<input id="sci-r-p" class="sci-in" inputmode="decimal" autocomplete="off" value="10" aria-label="割合">%</label><div class="chips" id="sci-r-chips">{['5', '8', '10', '20', '30', '50'].map((p) => <button type="button" class="chip" data-p={p} aria-pressed="false">{p}</button>)}</div></div>
+            <div class="sci-r-bar" id="sci-r-bar" aria-hidden="true"></div>
+            <ul class="sci-list" id="sci-r-list"></ul>
+            <div class="sci-r-tail" id="sci-r-tail"><span>式に追加</span><button type="button" class="tg" data-k="of"></button><button type="button" class="tg" data-k="add"></button><button type="button" class="tg" data-k="sub"></button></div>
+          </Panel></div>
+          <div data-kit="names" hidden><Panel hid="hd-names" title="変数" fixed>
+            <button slot="aux" type="button" class="sci-ib" id="sci-n-add" aria-label="変数を追加" data-tip="変数を追加" set:html={ICON.plus} />
+            <button slot="aux" type="button" class="sci-ib" data-close="names" aria-label="変数を閉じる" data-tip="閉じる" set:html={ICON.close} />
+            <p class="sci-msg" id="sci-n-none">値や式を変数に保存すると、ほかの式でも使えます。</p>
+            <ul class="sci-n-list" id="sci-n-list"></ul>
+            <div class="sci-n-act"><button type="button" class="tg" id="sci-n-from">入力中の式を変数に保存</button></div>
+            <div class="sci-n-eg" id="sci-n-eg"><span>入力例</span>{[['shop', '割引と消費税'], ['tri', '三角形の辺'], ['loan', 'ローン'], ['grow', '複利']].map(([k, t]) => <button type="button" class="chip" data-s={k}>{t}</button>)}</div>
+          </Panel></div>
+          <div data-kit="stat" hidden><Panel hid="hd-stat" title="統計" fixed>
+            <button slot="aux" type="button" class="sci-ib" data-close="stat" aria-label="統計を閉じる" data-tip="閉じる" set:html={ICON.close} />
+            <textarea id="sci-s-data" class="sci-s-data" rows="3" spellcheck="false" aria-label="データ" placeholder="数値を空白か改行で区切って入力"></textarea>
+            <p class="sci-err" id="sci-s-bad"></p>
+            <div class="sci-n-act"><button type="button" class="tg" id="sci-s-add">答えをデータに追加</button><button type="button" class="tg" id="sci-s-eg">入力例</button></div>
+            <svg id="sci-s-plot" class="sci-s-plot" aria-hidden="true"></svg>
+            <ul class="sci-list sci-s-list" id="sci-s-list"></ul>
+          </Panel></div>
+        </div>
+      </div>
+      <Panel hid="hd-hist" title="履歴">
+        <button slot="aux" type="button" class="sci-ib" id="sci-wipe" aria-label="履歴を全消去" data-tip="履歴を全消去" set:html={ICON.trash} />
+        <p class="sci-none" id="sci-none">「=」を押すと、式と答えが履歴に残ります。</p>
+        <ul class="sci-hist" id="sci-hist"></ul>
+      </Panel>
+      <Panel hid="hd-set" title="表示設定">
+        <div class="ptab">
+          <ChoiceRow k="mode2" name="数値の形式" choices={[['std', '標準'], ['sci', '指数'], ['eng', '工学']]} value="std" />
+          <ParamRow d={DIGITS} />
+        </div>
+      </Panel>
+    </div>
+    <Collapsible hid="hd-thy" title="計算の決まりと出典"><Theory /></Collapsible>
+  </div>
+  <Fragment slot="script"><script>import '../tools/scientific-calculator/client';</script></Fragment>
+</ToolLayout>

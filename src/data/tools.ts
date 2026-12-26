@@ -1241,7 +1241,7 @@ const LIST = [
     t: 'ボックス＝ミュラー法',
     d: '円の形を変えて乱数の分布がどう変わるかを確かめます',
     ic: 'bx',
-    r: ['noise', 'kalman', 'bifurcation', 'monty-hall'],
+    r: ['noise', 'kalman', 'scientific-calculator', 'monty-hall'],
     k: 'box-muller transform ボックスミュラー法 ボックス・ミュラー法 ボックス ミュラー 乱数 random number 一様乱数 uniform random 正規乱数 確率 probability 確率分布 distribution 確率変数 random variable 確率密度 density 正規分布 normal distribution ガウス分布 gaussian 一様分布 ラプラス分布 laplace 半円分布 semicircle 逆正弦分布 arcsine 三角分布 triangular コーシー分布 cauchy t分布 student 一般化正規分布 generalized normal ベータ分布 beta ガンマ分布 gamma レイリー分布 rayleigh 独立 independent 超楕円 superellipse 円 ひし形 正方形 極座標 polar ヒストグラム histogram モンテカルロ monte carlo シミュレーション simulation webgl',
   },
   {
@@ -1252,6 +1252,15 @@ const LIST = [
     ic: 'mh',
     r: ['box-muller', 'maxwell-demon', 'clustering', 'big-o'],
     k: "monty hall problem モンティホール問題 モンティ・ホール モンティ ホール monty hall dilemma three doors 3 枚の扉 3つのドア ドア 扉 ヤギ goat 車 car 司会者 host クイズ番組 ゲームショー game show let's make a deal レッツ・メイク・ア・ディール 確率 probability 条件付き確率 conditional probability ベイズの定理 bayes theorem 直感 パラドックス paradox サヴァント vos savant marilyn 乱数 random モンテカルロ monte carlo シミュレーション simulation 勝率 期待値 選び直し switch stay",
+  },
+  {
+    id: 'scientific-calculator',
+    c: '数学',
+    t: '関数電卓',
+    d: '分数や根号の入った式を組み立てて計算します',
+    ic: 'sci',
+    r: ['big-o', 'expression-parsing', 'box-muller', 'bifurcation'],
+    k: '関数電卓 scientific calculator 電卓 calculator 計算機 計算 calc 数式 式 expression 教科書 natural display 分数 fraction 根号 ルート 平方根 square root 立方根 cube root 累乗 べき乗 指数 power exponent 対数 log ln logarithm 三角関数 trigonometric sin cos tan サイン コサイン タンジェント 逆三角関数 arcsin 双曲線関数 hyperbolic sinh 度 degree ラジアン radian 円周率 π pi ネイピア数 e 階乗 factorial 順列 組合せ permutation combination ncr npr 余り 剰余 mod 最大公約数 最小公倍数 gcd lcm グラフ graph 方程式 解 逆算 微分 傾き 積分 面積 単位円 unit circle 単位換算 unit conversion 進数 2進数 16進数 binary hexadecimal 割合 パーセント percent 割引 消費税 変数 variable 統計 statistics 平均 標準偏差 物理定数 physical constants 素因数分解 多倍長 有効桁数 ローン 複利 ドラッグ',
   },
   {
     id: 'tuner',
@@ -1340,7 +1349,7 @@ const LIST = [
     t: '計算量のオーダー',
     d: '式を組み立てて実行時間の増え方を比べます',
     ic: 'bo',
-    r: ['sort', 'dictionary', 'binary-heap', 'regex'],
+    r: ['sort', 'scientific-calculator', 'binary-heap', 'regex'],
     k: 'big o notation オーダー記法 ランダウの記号 landau 計算量 時間計算量 time complexity 実行時間 running time 漸近記法 asymptotic 増加 growth 定数時間 constant 対数 log logarithmic 線形 linear 準線形 linearithmic n log n 二乗 quadratic 三乗 cubic 多項式 polynomial 指数 exponential 階乗 factorial 平方根 square root 反復対数 log star iterated logarithm 逆アッカーマン関数 inverse ackermann カラツバ karatsuba シュトラッセン strassen 行列積 matrix multiplication 素因数分解 factoring 素数判定 aks 巡回セールスマン問題 tsp np 困難 3-sat 量子計算 グローバー grover アルゴリズム algorithm グラフ 式 ドラッグ',
   },
   {
