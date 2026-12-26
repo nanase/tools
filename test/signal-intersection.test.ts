@@ -13,15 +13,7 @@ import {
   exampleOf,
   PRESETS,
 } from '../src/tools/signal-intersection/presets';
-import {
-  CROSSWALK,
-  type Cross,
-  type Layout,
-  Road,
-  SIDEWALK,
-  STOP_GAP,
-  toArm,
-} from '../src/tools/signal-intersection/road';
+import { CROSSWALK, type Cross, type Layout, Road, SIDEWALK, toArm } from '../src/tools/signal-intersection/road';
 import { Scenario } from '../src/tools/signal-intersection/scenario';
 import { Plan, type Timing } from '../src/tools/signal-intersection/signal';
 import { heads, poles } from '../src/tools/signal-intersection/town';
@@ -62,6 +54,14 @@ const settle = (s: Scenario): Scenario => {
   while (s.busy) s.work(50);
   return s;
 };
+
+type XY = { x: number; y: number };
+/** 点が多角形の内側にあるか */
+const inside = (p: XY, pts: readonly XY[]): boolean =>
+  pts.reduce((odd, a, i) => {
+    const b = pts[(i + 1) % pts.length];
+    return a.y > p.y !== b.y > p.y && p.x < a.x + ((p.y - a.y) * (b.x - a.x)) / (b.y - a.y) ? !odd : odd;
+  }, false);
 
 type Points = ReturnType<typeof corners>;
 /** 2 つの長方形が重なるか（分離軸） */
@@ -133,7 +133,6 @@ describe('道の寸法', () => {
 });
 
 describe('信号機の位置', () => {
-  type XY = { x: number; y: number };
   /** 描いている車道の輪郭を o だけ広げた多角形 */
   const outline = (road: Road, o: number): XY[] => {
     const pts: XY[] = [],
@@ -141,11 +140,6 @@ describe('信号機の位置', () => {
     roadOutline(g as unknown as CanvasRenderingContext2D, road, o);
     return pts;
   };
-  const inside = (p: XY, pts: readonly XY[]): boolean =>
-    pts.reduce((odd, a, i) => {
-      const b = pts[(i + 1) % pts.length];
-      return a.y > p.y !== b.y > p.y && p.x < a.x + ((p.y - a.y) * (b.x - a.x)) / (b.y - a.y) ? !odd : odd;
-    }, false);
   /** 点 p と線分 ab の距離 */
   const away = (p: XY, a: XY, b: XY): number => {
     const dx = b.x - a.x,
@@ -231,17 +225,20 @@ describe('信号機の位置', () => {
 });
 
 describe('道路の標示', () => {
-  type XY = { x: number; y: number };
   interface Mark {
     kind: 'fill' | 'stroke';
     pts: XY[];
     dash: boolean;
+    /** 塗ったときに効いていた切り抜きの輪郭 */
+    clips: readonly XY[][];
   }
-  /** 地面の絵の塗りと線を、点の並びで集める */
+  /** 地面の絵の塗りと線を、点の並びと切り抜きの輪郭で集める */
   const marks = (road: Road): Mark[] => {
     const out: Mark[] = [];
     let pts: XY[] = [],
-      dash = false;
+      dash = false,
+      clips: XY[][] = [];
+    const saved: XY[][][] = [];
     const g = {
       beginPath() {
         pts = [];
@@ -250,27 +247,39 @@ describe('道路の標示', () => {
       setLineDash(d: number[]) {
         dash = d.length > 0;
       },
-      fill: () => out.push({ kind: 'fill', pts, dash }),
-      stroke: () => out.push({ kind: 'stroke', pts, dash }),
+      fill: () => out.push({ kind: 'fill', pts, dash, clips }),
+      stroke: () => out.push({ kind: 'stroke', pts, dash, clips }),
       closePath() {},
       ellipse() {},
       fillRect() {},
-      save() {},
-      restore() {},
-      clip() {},
+      save: () => saved.push(clips),
+      restore() {
+        clips = saved.pop() ?? [];
+      },
+      clip() {
+        clips = [...clips, pts];
+      },
     };
     paintGround(g as unknown as CanvasRenderingContext2D, road, { css: {} } as unknown as Palette);
     return out;
   };
   const axes = [1, 2, 3].flatMap((through) => BAYS.map((bay): [number, Bay] => [through, bay]));
-  /** すべての車線の組 */
-  const roads = (cross: Cross): [string, Road][] =>
+  const roads = (cross: Cross, list: readonly [number, Bay][]): [string, Road][] =>
     axes.flatMap((ew) =>
-      axes.map((ns): [string, Road] => [
+      list.map((ns): [string, Road] => [
         `東西 ${ew.join('・')}、南北 ${ns.join('・')}`,
         new Road(layout(ew, ns, cross)),
       ]),
     );
+  /** すべての車線の組。縞の位置には使わない、道すじどうしの関係の計算を省いて速くする */
+  const plain = (cross: Cross): [string, Road][] => {
+    const spy = vi.spyOn(Road.prototype as unknown as { relate(): void }, 'relate').mockImplementation(() => {});
+    try {
+      return roads(cross, axes);
+    } finally {
+      spy.mockRestore();
+    }
+  };
   /** 交差点の中（横断歩道より内側）にある標示 */
   const within = (road: Road, list: readonly Mark[]): Mark[] =>
     list.filter(
@@ -279,16 +288,18 @@ describe('道路の標示', () => {
   /** 斜めの横断歩道の縞 */
   const diagonals = (road: Road): Mark[] =>
     marks(road).filter(
-      ({ kind, pts: [a, b, c, d] }) =>
+      ({ kind, clips, pts: [a, b, c, d] }) =>
         kind === 'fill' &&
         d &&
+        /* 切り抜きで隠れる縞は数えない */
+        clips.every((o) => inside({ x: (a.x + c.x) / 2, y: (a.y + c.y) / 2 }, o)) &&
         Math.abs(Math.hypot(b.x - a.x, b.y - a.y) - 0.45) < 1e-6 &&
         Math.abs(Math.hypot(c.x - b.x, c.y - b.y) - CROSSWALK) < 1e-6 &&
         Math.abs((b.x - a.x) * (b.y - a.y)) > 1e-6,
     );
 
   it('スクランブルの斜めの縞は、どの車線の組でも、もう 1 本の横断歩道に掛からない', () => {
-    for (const [name, road] of roads('scramble')) {
+    for (const [name, road] of plain('scramble')) {
       const list = diagonals(road),
         ways = [road.cornerPoint(0), road.cornerPoint(1)].map((p) => {
           const l = Math.hypot(p.x, p.y);
@@ -320,7 +331,7 @@ describe('道路の標示', () => {
   it.each(['zebra', 'scramble'] as const)(
     '横断歩道が %s のとき、4 辺の横断歩道の縞は、途中で欠けずに等間隔に並ぶ',
     (cross) => {
-      for (const [name, road] of roads(cross))
+      for (const [name, road] of plain(cross))
         for (let arm = 0; arm < 4; arm++) {
           const at = marks(road)
             .filter(({ kind, pts }) => kind === 'fill' && pts.length === 4)
@@ -338,34 +349,51 @@ describe('道路の標示', () => {
         }
     },
   );
+  /** 右折車の待つ所の破線。道すじに沿う破線は、点が 3 つ以上並ぶ */
+  const dashes = (list: readonly Mark[]): Mark[] =>
+    list.filter((m) => m.kind === 'stroke' && m.dash && m.pts.length > 2);
   it('スクランブルでは、交差点の中に右折車の待つ所の線を描かない', () => {
-    for (const [name, road] of roads('scramble'))
+    for (const [name, road] of plain('scramble')) {
+      const all = marks(road);
+      expect(dashes(all), name).toEqual([]);
       expect(
-        within(road, marks(road)).filter((m) => m.kind === 'stroke'),
+        within(road, all).filter((m) => m.kind === 'stroke'),
         name,
       ).toEqual([]);
-  });
-  it('横断歩道が「あり」なら、右折専用レーンの道ごとに、2 本の破線と、車の止まる位置の横線を描く', () => {
-    let count = 0;
-    for (const [name, road] of roads('zebra')) {
-      const lines = within(road, marks(road)).filter((m) => m.kind === 'stroke'),
-        /* 待つ所までが短い道には描かない */
-        turns = road.paths.filter(
-          (p) => p.move === 'R' && p.lane < 0 && road.waitAt(p) - (p.stop + STOP_GAP + CROSSWALK + 0.6) >= 2,
-        );
-      count += turns.length;
-      expect(lines.filter((m) => m.dash).length, name).toBe(turns.length * 2);
-      const bars = lines.filter((m) => !m.dash);
-      expect(bars.length, name).toBe(turns.length);
-      for (const p of turns) {
-        const at = road.at(p, road.waitAt(p));
-        expect(
-          bars.some(({ pts: [a, b] }) => Math.hypot((a.x + b.x) / 2 - at.x, (a.y + b.y) / 2 - at.y) < 1e-6),
-          name,
-        ).toBe(true);
-      }
     }
-    expect(count).toBeGreaterThan(0);
+  });
+  it.each(['none', 'zebra'] as const)(
+    '横断歩道が %s のとき、右折専用レーンの道ごとに、2 本の破線と、車の止まる位置の横線を描く',
+    (cross) => {
+      const ns: [number, Bay][] = [
+        [1, 'none'],
+        [2, 'right'],
+        [3, 'both'],
+      ];
+      for (const [name, road] of roads(cross, ns)) {
+        const all = marks(road),
+          turns = road.paths.filter((p) => p.move === 'R' && p.lane < 0),
+          bars = all.filter((m) => m.kind === 'stroke' && !m.dash && m.pts.length === 2);
+        expect(dashes(all).length, name).toBe(turns.length * 2);
+        for (const p of turns) {
+          const at = road.at(p, road.waitAt(p));
+          expect(
+            bars.filter(({ pts: [a, b] }) => Math.hypot((a.x + b.x) / 2 - at.x, (a.y + b.y) / 2 - at.y) < 1e-6).length,
+            name,
+          ).toBe(1);
+        }
+      }
+    },
+  );
+  it('横断歩道が「なし」なら、縞を描かない', () => {
+    for (const [name, road] of plain('none'))
+      expect(
+        marks(road).filter(
+          ({ kind, pts: [a, , c, d] }) =>
+            kind === 'fill' && d && Math.abs(Math.hypot(c.x - a.x, c.y - a.y) - Math.hypot(CROSSWALK, 0.45)) < 1e-6,
+        ),
+        name,
+      ).toEqual([]);
   });
 });
 
