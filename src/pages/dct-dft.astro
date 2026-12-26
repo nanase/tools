@@ -16,7 +16,7 @@ import Theory from '../tools/dct-dft/Theory.astro';
 const LEVELS = Array.from({ length: LAYERS }, (_, l) => l + 1);
 ---
 <ToolLayout id="dct-dft" note="画像は端末の中だけで処理して送信しません。">
-  <Fragment slot="desc">写真全体を波に変換し、ゆるやかな波から細かい波まで {LAYERS} つの層に分けて重ねます。右の絵は弱い波も明るく（対数）、層の見本は明暗を強めて表示します。</Fragment>
+  <Fragment slot="desc">写真を波に変換し、細かさで {LAYERS} つの層に分けて重ねます。右の絵は弱い波も明るくします（対数）。「指した波」では右の絵で指した波の縞を写真に重ねます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-fig" title="波の層を重ねると元に戻る" fixed>
@@ -26,6 +26,7 @@ const LEVELS = Array.from({ length: LAYERS }, (_, l) => l + 1);
           <canvas id="dct-photo" role="img" aria-label="選んだ波を重ねた写真"></canvas>
           <span class="dct-chip dct-now" id="dct-state" role="status"></span>
           <span class="dct-chip dct-edge" id="dct-edge"></span>
+          <span class="dct-chip dct-wave" id="dct-wave"></span>
           <Seg id="dct-view" label="見る範囲" nosave choices={[['in', '写真'], ['out', '写真の外側']]} value="in" />
         </div>
         <div class="dct-cv dct-res">
@@ -38,11 +39,19 @@ const LEVELS = Array.from({ length: LAYERS }, (_, l) => l + 1);
           <p class="dct-ends"><span>ゆるやか</span><span id="dct-tip">押すと付け外し</span><span>細かい</span></p>
         </div>
         <div class="dct-tools" id="dct-tools">
-          <Seg id="dct-hand" label="右の絵で使う波" nosave choices={[['in', '輪の内側'], ['out', '輪の外側'], ['pen', 'なぞった所']]} value="in" />
-          <button type="button" class="tg" id="dct-again">もう一度重ねる</button>
+          <Seg id="dct-hand" label="右の絵で使う波" nosave choices={[['in', '輪の内側'], ['out', '輪の外側'], ['pen', 'なぞった所'], ['spot', '指した波']]} value="in" />
+          <button type="button" class="tg" id="dct-again">順に重ねる</button>
           <button type="button" class="tg" id="dct-why" style="visibility:hidden">なぜ十字？</button>
-          <FsButton id="dct-fs" />
+          <div class="dct-big">
+            <button type="button" class="dct-only" id="dct-only" aria-label="図だけを表示" title="図だけを表示"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8S4 3.8 8 3.8 14.5 8 14.5 8 12 12.2 8 12.2 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg></button>
+            <FsButton id="dct-fs" />
+          </div>
           <p class="dct-note" id="dct-red"></p>
+        </div>
+        <div class="dct-bar" id="dct-bar" role="group" aria-label="図だけの表示の操作">
+          <button type="button" class="tg" id="dct-bar-wave" aria-pressed="false">指した波</button>
+          <button type="button" class="tg" id="dct-bar-solo" aria-pressed="false">結果だけ</button>
+          <button type="button" class="tg" id="dct-bar-end">戻る</button>
         </div>
       </div>
     </Panel>

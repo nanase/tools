@@ -5,6 +5,7 @@ import { backward, forward, type Kind } from '../src/tools/dct-dft/fast';
 import { type Ask, type Chart, LAYERS, type Made, type Reply, type Tile, type Want } from '../src/tools/dct-dft/msg';
 import { middle, PHOTO0, PHOTOS, STRIPES, stripes } from '../src/tools/dct-dft/photos';
 import { boundary, cosines, isJoined, share } from '../src/tools/dct-dft/seam';
+import { carry, cycles, FINE, mirror, placeOf, type Spot, spotAt, waveRows, zoomFor } from '../src/tools/dct-dft/wave';
 
 /** 決まった並びの乱数（0〜1） */
 function random(seed: number): () => number {
@@ -184,7 +185,7 @@ describe('写真の計算', () => {
   }
   async function load(rgba = scene()): Promise<Uint8ClampedArray> {
     got.length = 0;
-    core.take({ t: 'load', no: ++no, n: N, rgba });
+    core.take({ t: 'load', no: ++no, n: N, rgba, first: 0 });
     await until((m) => m.t === 'tile' && m.kind === 1 && m.l === LAYERS - 1);
     return rgba;
   }
@@ -203,6 +204,13 @@ describe('写真の計算', () => {
     expect(dft.red).not.toBeNull();
     expect(dct.red).toBeNull();
     expect(dft.joined).toBe(false);
+  });
+  it('DCT を見ているときは、DCT の結果の絵を先に返す', async () => {
+    got.length = 0;
+    core.take({ t: 'load', no: ++no, n: N, rgba: scene(), first: 1 });
+    await until((m) => m.t === 'tile' && m.kind === 0 && m.l === LAYERS - 1);
+    expect(got.filter((m) => m.t === 'chart').map((m) => (m as Chart).kind)).toEqual([1, 0]);
+    expect((await made({ kind: 1, mode: 'layers' })).same).toBe(true);
   });
   it('すべての層を重ねると、全画素が元の写真と同じになる', async () => {
     const src = await load();
@@ -301,8 +309,125 @@ describe('写真の計算', () => {
   });
   it('一辺が 2 の累乗でない写真では、計算できなかったと返す', async () => {
     got.length = 0;
-    core.take({ t: 'load', no: ++no, n: 12, rgba: new Uint8ClampedArray(4 * 144) });
+    core.take({ t: 'load', no: ++no, n: 12, rgba: new Uint8ClampedArray(4 * 144), first: 0 });
     expect((await until((m) => m.t === 'fail')).t).toBe('fail');
+  });
+});
+
+describe('指した波', () => {
+  const n = 64;
+  /** 写真の画素の真ん中での縞 */
+  function wave(kind: 0 | 1, s: Spot, x0 = 0, w = n): number[] {
+    const fill = waveRows(kind, n, s, w, x0, x0, 1),
+      line = new Float32Array(w),
+      out: number[] = [];
+    for (let y = 0; y < w; y++) {
+      fill(y, line);
+      out.push(...line);
+    }
+    return out;
+  }
+  /** 結果の絵のその 1 点だけを残して、絵に戻したもの。いちばん濃い所を 1 にそろえる */
+  function restored(kind: 0 | 1, { u, v }: Spot): number[] {
+    const a = new Float32Array(n * n),
+      b = new Float32Array(n * n),
+      at = (p: number): number => (p + n) % n;
+    a[at(v) * n + at(u)] = 1;
+    if (!kind) a[at(-v) * n + at(-u)] = 1;
+    backward(kind ? 'dct' : 'dft', n, a, b);
+    const top = kind ? Math.sqrt((u ? 2 : 1) * (v ? 2 : 1)) / n : a[0];
+    return Array.from(a, (x) => x / top);
+  }
+  it('結果の絵の 1 点を絵に戻したものと、縞の形が合う', () => {
+    const dft: Spot[] = [
+        { u: 0, v: 0 },
+        { u: 5, v: 0 },
+        { u: 0, v: -9 },
+        { u: 7, v: 3 },
+        { u: -12, v: 20 },
+        { u: 31, v: 31 },
+        { u: -32, v: 0 },
+        { u: -32, v: -32 },
+      ],
+      dct: Spot[] = [
+        { u: 0, v: 0 },
+        { u: 1, v: 0 },
+        { u: 0, v: 6 },
+        { u: 9, v: 14 },
+        { u: 63, v: 63 },
+      ];
+    for (const s of dft) expect(worst(wave(0, s), restored(0, s))).toBeLessThan(1e-3);
+    for (const s of dct) expect(worst(wave(1, s), restored(1, s))).toBeLessThan(1e-3);
+  });
+  it('DFT で中心を挟んで反対側の点は同じ縞になり、横だけ反対の点は別の縞になる', () => {
+    const s = { u: 7, v: 3 },
+      m = mirror(0, n, s);
+    expect(m).toEqual({ u: -7, v: -3 });
+    expect(worst(wave(0, s), wave(0, m as Spot))).toBeLessThan(1e-6);
+    expect(worst(wave(0, s), wave(0, { u: -7, v: 3 }))).toBeGreaterThan(1);
+    expect(mirror(0, n, { u: 0, v: 0 })).toBeNull();
+    expect(mirror(0, n, { u: 5, v: 0 })).toEqual({ u: -5, v: 0 });
+    expect(mirror(1, n, s)).toBeNull();
+  });
+  it('中央・軸の上・端を指すと、その番号の波になる', () => {
+    expect(spotAt(0, 1024, 0.5, 0.5)).toEqual({ u: 0, v: 0 });
+    expect(spotAt(0, 1024, 0.75, 0.5)).toEqual({ u: 256, v: 0 });
+    expect(spotAt(0, 1024, 0, 0)).toEqual({ u: -512, v: -512 });
+    expect(spotAt(0, 1024, 1, 1)).toEqual({ u: 511, v: 511 });
+    expect(spotAt(1, 1024, 0, 0)).toEqual({ u: 0, v: 0 });
+    expect(spotAt(1, 1024, 1.2, -0.3)).toEqual({ u: 1023, v: 0 });
+    for (const kind of [0, 1] as const)
+      for (const p of [0.001, 0.31, 0.5, 0.999]) {
+        const s = spotAt(kind, 512, p, 1 - p);
+        expect(spotAt(kind, 512, ...placeOf(kind, 512, s))).toEqual(s);
+      }
+  });
+  it('くり返しの回数は、縞の山を数えた値と合う', () => {
+    /** 端から端までに、濃さが 0 を下から上へ横切る回数 */
+    const count = (kind: 0 | 1, u: number): number => {
+      const line = new Float32Array(1000);
+      waveRows(kind, n, { u, v: 0 }, 1000, 0, 0, n / 1000)(0, line);
+      return line.reduce((c, x, i) => c + (i && x > 0 && line[i - 1] <= 0 ? 1 : 0), 0);
+    };
+    expect(count(0, 12)).toBe(cycles(0, { u: 12, v: 0 }));
+    expect(count(1, 24)).toBe(cycles(1, { u: 24, v: 0 }));
+    expect(cycles(0, { u: 3, v: -4 })).toBe(5);
+    expect(cycles(1, { u: 1, v: 0 })).toBe(0.5);
+  });
+  it('写真の外側では、DFT の縞は同じ写真のくり返しに、DCT の縞は端での折り返しになる', () => {
+    const row = (kind: 0 | 1): Float32Array => {
+      const line = new Float32Array(3 * n);
+      waveRows(kind, n, { u: 5, v: 0 }, 3 * n, -n, 0, 1)(0, line);
+      return line;
+    };
+    const [dft, dct] = [row(0), row(1)];
+    for (let i = 0; i < n; i++) {
+      expect(dft[i]).toBeCloseTo(dft[n + i], 4);
+      expect(dct[n - 1 - i]).toBeCloseTo(dct[n + i], 4);
+      expect(dct[3 * n - 1 - i]).toBeCloseTo(dct[n + i], 4);
+    }
+  });
+  it('どの細かさでも、画面に出す縞 1 本は決めた長さより短くならない', () => {
+    for (const [side, size] of [
+      [1024, 900],
+      [1024, 555],
+      [512, 298],
+    ])
+      for (const zoom of [1, 0.44])
+        for (const c of [0, 1, 40, 90, 150, 343, 511, 724]) {
+          const k = (size / side) * zoom,
+            m = zoomFor(side, c, k);
+          expect(m === 1 || m >= 4).toBe(true);
+          if (c) expect((k * m * side) / c).toBeGreaterThanOrEqual(FINE);
+        }
+    expect(zoomFor(1024, 24, 555 / 1024)).toBe(1);
+  });
+  it('変換を切り替えると、同じ細かさの波に移る', () => {
+    const s = { u: 20, v: -10 };
+    expect(carry(1, 1024, s)).toEqual({ u: 40, v: 20 });
+    expect(cycles(1, carry(1, 1024, s))).toBe(cycles(0, s));
+    expect(carry(0, 1024, { u: 40, v: 20 })).toEqual({ u: 20, v: 10 });
+    expect(carry(0, 1024, { u: 1023, v: 0 })).toEqual({ u: 511, v: 0 });
   });
 });
 

@@ -3,8 +3,10 @@
 type Pixels = Uint8ClampedArray<ArrayBuffer>;
 /** 0 が DFT、1 が DCT */
 export type Side = 0 | 1;
-/** 輪の内側・輪の外側・なぞった所 */
-export type Hand = 'in' | 'out' | 'pen';
+/** 結果の絵の使い方。輪の内側・輪の外側・なぞった所・指した波 */
+export type Hand = 'in' | 'out' | 'pen' | 'spot';
+/** 写真に使う波の選び方。指した波を見る間は、選んだ層をそのまま使う */
+export type Mode = 'layers' | Exclude<Hand, 'spot'>;
 
 /** 層の境目。写真の幅の中で波が何回くり返すか */
 export const EDGE = [8, 20, 48, 110, 220] as const;
@@ -18,13 +20,15 @@ export interface Load {
   no: number;
   n: number;
   rgba: Pixels;
+  /** 先に用意する変換 */
+  first: Side;
 }
 /** 選んだ波だけで絵を作る。w は層ごとの重み、draft はなぞっている間の粗い絵でよいという印 */
 export interface Want {
   t: 'want';
   no: number;
   kind: Side;
-  mode: 'layers' | Hand;
+  mode: Mode;
   ring: number;
   w: number[];
   draft: boolean;

@@ -1,6 +1,7 @@
 /** 写真と、変換した結果の絵を描く */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
-import { EDGE, type Hand, LAYERS, type Made, type Side } from './msg';
+import { EDGE, LAYERS, type Made, type Mode, type Side } from './msg';
+import { cycles, mirror, placeOf, type Spot, waveRows, zoomFor } from './wave';
 
 type G = CanvasRenderingContext2D;
 const TAU = 2 * Math.PI;
@@ -24,7 +25,7 @@ export interface View {
   /** 写真の一辺の画素 */
   n: number;
   kind: Side;
-  mode: 'layers' | Hand;
+  mode: Mode;
   /** 層ごとの重み */
   w: readonly number[];
   /** 輪の大きさ（くり返しの回数） */
@@ -39,6 +40,12 @@ export interface View {
   glow: number;
   /** 輪のつまみ。大きさと向き */
   knob: { r: number; angle: number } | null;
+  /** 指した波。写真に縞を重ねる */
+  spot: Spot | null;
+  /** 指した所に印を付ける */
+  pin: boolean;
+  /** 図だけを見せる。輪や印を描かない */
+  bare: boolean;
 }
 
 export function sheet(n: number): HTMLCanvasElement {
@@ -69,8 +76,17 @@ export function drawPhoto(cv: HTMLCanvasElement, sides: readonly Sheets[], v: Vi
   g.scale(k, k);
   if (v.turn < 1) spread(g, sides[0].pic, 1, v);
   if (v.turn > 0) spread(g, sides[1].pic, v.turn, v);
+  const m = v.spot ? zoomFor(v.n, cycles(v.kind, v.spot), k) : 1;
+  /* 囲みの線が縞で途切れて見えないよう、縞を先に描く */
+  if (v.spot && m === 1) {
+    const w = Math.round(W),
+      a = W / k,
+      from = (v.n - a) / 2;
+    g.drawImage(wide.get(v.kind, v.n, v.spot, w, from, from, a / w), -a / 2, -a / 2, a, a);
+  }
   if (v.zoom > 0) frame(g, sides[v.kind].made, k, v);
   g.restore();
+  if (v.spot && m > 1) lens(g, W, k, m, v, v.spot);
 }
 /** 写真を並べる。DFT から DCT へ切り替わるにつれて、隣の写真が裏返る */
 function spread(g: G, pic: HTMLCanvasElement, alpha: number, { n, zoom, turn }: View): void {
@@ -114,6 +130,86 @@ function frame(g: G, made: Made | null, k: number, { n, kind, zoom, turn }: View
   }
 }
 
+/* ---------- 指した波 ---------- */
+/** 縞の山の色。結果の絵の色とそろえる。谷は黒 */
+const CREST = [
+  [255, 206, 92],
+  [112, 240, 230],
+] as const;
+/** 縞の絵を取っておき、同じ縞なら作り直さない */
+class Cloth {
+  private readonly cv = sheet(1);
+  private key = '';
+  private px = new ImageData(1, 1);
+  /** 一辺 w の縞。写真の (x0, y0) から、1 升に step 画素ずつ進む */
+  get(kind: Side, n: number, spot: Spot, w: number, x0: number, y0: number, step: number): HTMLCanvasElement {
+    const key = [kind, n, spot.u, spot.v, w, x0, y0, step].join();
+    if (key === this.key) return this.cv;
+    this.key = key;
+    if (this.px.width !== w) {
+      this.px = new ImageData(w, w);
+      this.cv.width = w;
+      this.cv.height = w;
+    }
+    const o = this.px.data,
+      [r, g, b] = CREST[kind],
+      line = new Float32Array(w),
+      fill = waveRows(kind, n, spot, w, x0, y0, step);
+    for (let y = 0, p = 0; y < w; y++) {
+      fill(y, line);
+      for (let x = 0; x < w; x++, p += 4) {
+        const s = line[x],
+          up = s > 0;
+        o[p] = up ? r : 0;
+        o[p + 1] = up ? g : 0;
+        o[p + 2] = up ? b : 0;
+        o[p + 3] = up ? 150 * s : -165 * s;
+      }
+    }
+    this.cv.getContext('2d')?.putImageData(this.px, 0, 0);
+    return this.cv;
+  }
+}
+const wide = new Cloth(),
+  close = new Cloth();
+/** 拡大した窓の一辺と右下の余白、拡大する所の写真の上の位置。どれも写真の一辺に対する割合 */
+const LENS = { size: 0.53, right: 0.03, bottom: 0.03, from: 0.22 };
+
+/** 細かくて縞を見分けられない波を、写真の一部を m 倍に拡大した窓に出す */
+function lens(g: G, W: number, k: number, m: number, { n, kind }: View, spot: Spot): void {
+  const L = Math.round(W * LENS.size),
+    x = Math.round(W * (1 - LENS.right) - L),
+    y = Math.round(W * (1 - LENS.bottom) - L),
+    /** 拡大する所の一辺（画面の長さ）と、左上の角 */
+    a = L / m,
+    ax = W / 2 + (LENS.from - 0.5) * n * k - a / 2,
+    d = pixelRatio(2);
+  /* 描き終えた写真の一部をそのまま広げる */
+  g.save();
+  g.shadowColor = 'rgb(0 0 0 / .7)';
+  g.shadowBlur = 14;
+  g.fillStyle = '#000';
+  g.fillRect(x, y, L, L);
+  g.restore();
+  g.drawImage(g.canvas, ax * d, ax * d, a * d, a * d, x, y, L, L);
+  const px = (ax - W / 2) / k + n / 2;
+  g.drawImage(close.get(kind, n, spot, L, px, px, a / k / L), x, y, L, L);
+  /* 広げた所を四角で示し、窓と線でつなぐ */
+  g.beginPath();
+  g.rect(ax, ax, a, a);
+  g.rect(x, y, L, L);
+  g.moveTo(ax + a, ax);
+  g.lineTo(x + L, y);
+  g.moveTo(ax, ax + a);
+  g.lineTo(x, y + L);
+  g.lineWidth = 3.5;
+  g.strokeStyle = 'rgb(0 0 0 / .45)';
+  g.stroke();
+  g.lineWidth = 1.5;
+  g.strokeStyle = '#fff';
+  g.stroke();
+}
+
 /* ---------- 変換した結果 ---------- */
 export function drawChart(cv: HTMLCanvasElement, sides: readonly Sheets[], v: View): void {
   const S = cv.clientWidth,
@@ -125,6 +221,26 @@ export function drawChart(cv: HTMLCanvasElement, sides: readonly Sheets[], v: Vi
   if (v.turn < 1) result(g, S, sides[0], 0, 1, v);
   if (v.turn > 0) result(g, S, sides[1], 1, v.turn, v);
   g.globalAlpha = 1;
+  if (v.spot && v.pin) pin(g, S, v, v.spot);
+}
+/** 指した所の印。DFT では、同じ縞になる反対側の点にも細い印を付ける */
+function pin(g: G, S: number, { n, kind }: View, spot: Spot): void {
+  const twin = mirror(kind, n, spot);
+  for (const [at, r] of [
+    [twin, 5],
+    [spot, 8],
+  ] as const) {
+    if (!at) continue;
+    const [x, y] = placeOf(kind, n, at);
+    g.beginPath();
+    g.arc(x * S, y * S, r, 0, TAU);
+    g.lineWidth = 4;
+    g.strokeStyle = 'rgb(0 0 0 / .6)';
+    g.stroke();
+    g.lineWidth = 2;
+    g.strokeStyle = '#fff';
+    g.stroke();
+  }
 }
 /** 使っている波の所だけ、色つきの絵を重ねる。k は描く変換で、切り替わりの間は両方を描く */
 function result(g: G, S: number, s: Sheets, k: Side, alpha: number, v: View): void {
@@ -170,6 +286,7 @@ function result(g: G, S: number, s: Sheets, k: Side, alpha: number, v: View): vo
     });
   else if (s.ready) g.drawImage(traced(S, s, k, mid, u, z, v.trail), 0, 0, S, S);
 
+  if (v.bare) return;
   const arc = (r: number): void => {
     g.beginPath();
     g.arc(mid, mid, r * u, 0, TAU);
@@ -186,6 +303,7 @@ function result(g: G, S: number, s: Sheets, k: Side, alpha: number, v: View): vo
       g.strokeStyle = `rgb(255 255 255 / ${a})`;
       g.stroke();
     }
+    if (v.spot) return;
     g.lineWidth = 1;
     g.strokeStyle = 'rgb(255 255 255 / .38)';
     for (const [l, r] of EDGE.entries()) if (!v.knob || l !== HELD) arc(r);

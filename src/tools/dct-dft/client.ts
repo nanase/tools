@@ -11,11 +11,13 @@ import { $, $$, setText } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { RM } from '@lib/ui/motion';
+import { Bare } from './bare';
 import { drawChart, drawPhoto, HELD, type Mark, put, type Sheets, sheet } from './draw';
 import { Engine } from './engine';
 import { mountHow } from './how';
-import { EDGE, type Hand, LAYERS, type Reply, type Side, TILE } from './msg';
+import { EDGE, type Hand, LAYERS, type Mode, type Reply, type Side, TILE } from './msg';
 import { loadPhoto, OWN, PHOTO0, square } from './photos';
+import { carry, cycles, type Spot, spotAt } from './wave';
 
 initToolPage();
 
@@ -30,7 +32,9 @@ const photo = $<HTMLCanvasElement>('#dct-photo'),
   stage = $('#dct-stage'),
   setup = $('#dct-set'),
   fileMsg = $('#dct-file-msg'),
-  layers = $$<HTMLButtonElement>('#dct-layers button');
+  layers = $$<HTMLButtonElement>('#dct-layers button'),
+  bareWave = $<HTMLButtonElement>('#dct-bar-wave'),
+  bareSolo = $<HTMLButtonElement>('#dct-bar-solo');
 const thumb = (l: number): HTMLCanvasElement => $<HTMLCanvasElement>('canvas', layers[l]);
 
 const sides: Sheets[] = [0, 1].map(() => ({
@@ -45,10 +49,12 @@ const sides: Sheets[] = [0, 1].map(() => ({
 
 /* ---------- 選んでいる波 ---------- */
 let kind: Side = 0,
-  mode: 'layers' | Hand = 'layers',
+  mode: Mode = 'layers',
   hand: Hand = 'in',
   ring = 24,
-  trail: Mark[] = [];
+  trail: Mark[] = [],
+  /** 指した波。初めは斜めのゆるやかな波 */
+  spot: Spot = { u: 9, v: 5 };
 /** 層ごとの行き先（0 か 1）と、今の重み */
 const on = Array<number>(LAYERS).fill(0),
   w = Array<number>(LAYERS).fill(0);
@@ -62,7 +68,9 @@ let song = 0,
   joined: boolean | null = null,
   /** 選んだ波が変わり、絵を作り直していない */
   stale = false,
-  drag = false;
+  drag = false,
+  /** 画像を渡し、新しい結果の絵を待っている。届くまで前の写真と結果の絵を残す */
+  coming = false;
 
 const engine = new Engine({
   spawn: () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
@@ -78,6 +86,7 @@ const engine = new Engine({
 function receive(m: Reply): void {
   if (m.t === 'fail' || m.no !== song) return;
   const s = sides[m.kind];
+  if (coming && m.t === 'chart') swap();
   if (m.t === 'made') {
     s.made = m;
     put(s.pic, m.n, m.px);
@@ -98,20 +107,30 @@ function receive(m: Reply): void {
   loop.start();
   behind();
 }
+/** 写真と結果の絵を、新しい画像のものへ同時に入れ替える */
+function swap(): void {
+  coming = false;
+  setText('#dct-state', '');
+  for (const s of sides) {
+    s.made = null;
+    s.ready = false;
+    /* すべての層を重ねた絵は元の画像と同じなので、計算を待たずに出す */
+    if (mode === 'layers' && intro < 0 && on.every((v) => v === 1) && source) {
+      s.pic.width = N;
+      s.pic.height = N;
+      s.pic.getContext('2d')?.drawImage(source, 0, 0);
+    }
+  }
+}
 /** 写真となぞった所を渡し、計算を初めから頼む */
 function handOver(): void {
   const x = source?.getContext('2d', { willReadFrequently: true });
   if (!x || engine.dead) return;
   const rgba = x.getImageData(0, 0, N, N).data as Uint8ClampedArray<ArrayBuffer>;
   song++;
-  joined = null;
-  setText('#dct-state', '');
-  for (const s of sides) {
-    s.made = null;
-    s.ready = false;
-    s.tile.fill(null);
-  }
-  engine.ask({ t: 'load', no: song, n: N, rgba }, [rgba.buffer]);
+  coming = true;
+  for (const s of sides) s.tile.fill(null);
+  engine.ask({ t: 'load', no: song, n: N, rgba, first: kind }, [rgba.buffer]);
   for (const [x0, y0, r, from] of trail) engine.ask({ t: 'dabs', kind: from, at: [[x0, y0]], r });
   stale = true;
   loop.start();
@@ -178,8 +197,10 @@ const LEAD = 0.4,
 let grip = Math.PI / 4,
   tried = false,
   idle = 0;
+/** 輪をつかんで使っている */
+const ringed = (): boolean => hand === 'in' || hand === 'out';
 /** 触っていない間だけ、つまみのある輪を小さく揺らす。2 秒揺れて 4 秒休み、3 回で終える */
-const swaying = (): boolean => !tried && !RM.matches && idle < 18;
+const swaying = (): boolean => !tried && !RM.matches && idle < 18 && ringed() && !bare.on;
 function sway(): number {
   const t = idle % 6;
   return swaying() && t < 2 ? 18 * Math.sin(Math.PI * t) * Math.sin((Math.PI * t) / 2) : 0;
@@ -191,13 +212,29 @@ const slide = (v: number, to: number, dt: number): number =>
 function draw(): void {
   const knob =
     mode === 'layers'
-      ? intro < 0 && hand !== 'pen'
+      ? intro < 0 && ringed()
         ? { r: EDGE[HELD] + sway(), angle: grip }
         : null
       : mode === 'pen'
         ? null
         : { r: ring, angle: grip };
-  const v = { n: N, kind, mode, w, ring, zoom: smooth(zoom), turn: smooth(turn), trail, mark, glow, knob };
+  const v = {
+    n: N,
+    kind,
+    mode,
+    w,
+    ring,
+    zoom: smooth(zoom),
+    turn: smooth(turn),
+    trail,
+    mark,
+    glow,
+    knob,
+    spot: hand === 'spot' && intro < 0 && source ? spot : null,
+    /* 図だけの表示では、操作を出している間だけ付ける */
+    pin: !bare.on || bare.awake,
+    bare: bare.on,
+  };
   drawPhoto(photo, sides, v);
   drawChart(spec, sides, v);
 }
@@ -240,7 +277,9 @@ function stackUp(dt: number): void {
     add(sent);
     sent++;
   }
-  if (sent === LAYERS) intro = -1;
+  if (sent < LAYERS) return;
+  intro = -1;
+  readOut();
 }
 
 /**
@@ -316,6 +355,7 @@ function settle(): void {
   intro = -1;
   on.fill(1);
   press();
+  readOut();
 }
 function use(m: typeof mode): void {
   settle();
@@ -325,6 +365,18 @@ function use(m: typeof mode): void {
   readOut();
   loop.start();
 }
+/** すべての層を重ねた状態に戻す */
+function whole(): void {
+  intro = -1;
+  mode = 'layers';
+  on.fill(1);
+  w.fill(1);
+  stale = true;
+  press();
+  readOut();
+  loop.start();
+}
+/** 層を初めから順に重ねる */
 function replay(): void {
   if (engine.dead) return;
   mode = 'layers';
@@ -365,11 +417,31 @@ for (const [l, b] of layers.entries()) {
 let last: readonly [x: number, y: number] | null = null;
 /** 読み上げる輪の大きさ */
 function readOut(): void {
+  if (hand !== 'spot' || intro >= 0) setText('#dct-wave', '');
+  if (hand === 'spot') {
+    const c = cycles(kind, spot),
+      t = c < 10 ? Number(c.toFixed(1)) : Math.round(c);
+    if (intro < 0) setText('#dct-wave', `写真の幅で ${t} 回`);
+    spec.ariaValueNow = String(t);
+    spec.ariaValueText = `写真の幅の中で ${t} 回くり返す波`;
+    return;
+  }
   const r = Math.round(mode === 'layers' ? EDGE[HELD] : ring);
   spec.ariaValueNow = String(r);
   spec.ariaValueText = `写真の幅の中で ${r} 回くり返す波${hand === 'out' ? 'より細かい波' : 'まで'}`;
 }
+function aimAt(s: Spot): void {
+  if (s.u === spot.u && s.v === spot.v) return;
+  spot = s;
+  readOut();
+  loop.start();
+}
+function pointAt(e: PointerEvent): void {
+  const box = spec.getBoundingClientRect();
+  aimAt(spotAt(kind, N, (e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height));
+}
 function setRing(r: number): void {
+  if (hand !== 'in' && hand !== 'out') return;
   tried = true;
   ring = clamp(r, 1.5, FINEST);
   use(hand);
@@ -400,15 +472,22 @@ function trace(e: PointerEvent): void {
   use('pen');
 }
 spec.addEventListener('pointerdown', (e) => {
-  if (e.button) return;
+  if (e.button || (bare.on && hand !== 'spot')) return;
   spec.setPointerCapture(e.pointerId);
+  if (hand === 'spot') {
+    pointAt(e);
+    return;
+  }
   drag = true;
   last = null;
   stage.classList.add('dct-drag');
   trace(e);
 });
 spec.addEventListener('pointermove', (e) => {
-  if (drag) trace(e);
+  /* マウスは置くだけ、指は押さえてなぞる */
+  if (hand === 'spot') {
+    if (e.pointerType === 'mouse' || e.buttons) pointAt(e);
+  } else if (drag) trace(e);
 });
 function lift(): void {
   if (!drag) return;
@@ -424,6 +503,15 @@ spec.addEventListener('lostpointercapture', lift);
 spec.addEventListener('keydown', (e) => {
   const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
   if (!d || hand === 'pen' || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (hand === 'spot') {
+    e.preventDefault();
+    const s = d * (e.shiftKey ? 10 : 1),
+      flat = e.key === 'ArrowRight' || e.key === 'ArrowLeft',
+      [lo, hi] = kind ? [0, N - 1] : [-N / 2, N / 2 - 1];
+    aimAt({ u: clamp(spot.u + (flat ? s : 0), lo, hi), v: clamp(spot.v - (flat ? 0 : s), lo, hi) });
+    return;
+  }
+  if (bare.on) return;
   e.preventDefault();
   setRing((mode === 'layers' ? EDGE[HELD] : ring) * 1.12 ** d);
 });
@@ -438,37 +526,97 @@ function look(out: boolean): void {
   stage.classList.toggle('dct-out', out);
   loop.start();
 }
-photo.addEventListener('click', () => look(!aim));
-why.addEventListener('click', () => {
-  look(true);
-  /* スマートフォンでは写真が画面の上に隠れているので、写真と結果の両方が見える所へ戻す */
+photo.addEventListener('click', () => {
+  if (!bare.on) look(!aim);
+});
+/** スマートフォンでは写真が画面の上に隠れているので、写真と結果の両方が見える所へ戻す */
+function bringUp(): void {
   if (photo.getBoundingClientRect().top < 0)
     stage.scrollIntoView({ block: 'start', behavior: RM.matches ? 'auto' : 'smooth' });
+}
+why.addEventListener('click', () => {
+  look(true);
+  bringUp();
 });
 new Choice<'0' | '1'>($('#dct-kind'), (v) => {
   kind = v === '1' ? 1 : 0;
+  spot = carry(kind, N, spot);
+  readOut();
   for (let l = 0; l < LAYERS; l++) face(l);
   stale = true;
   note();
   label();
   loop.start();
 });
-new Choice<Hand>($('#dct-hand'), (v) => {
+function setHand(v: Hand): void {
   hand = v;
-  stage.classList.toggle('dct-pen', v === 'pen');
+  stage.classList.toggle('dct-pen', v === 'pen' || v === 'spot');
+  bareWave.setAttribute('aria-pressed', String(v === 'spot'));
   trail = [];
   engine.ask({ t: 'wipe' });
   ring = 24;
-  use(v);
+}
+const hand$ = new Choice<Hand>($('#dct-hand'), (v) => {
+  setHand(v);
+  if (v === 'spot') {
+    /* 写真はすべての層を重ねたまま、縞だけを重ねる */
+    whole();
+    bringUp();
+  } else use(v);
 });
 $('#dct-again').addEventListener('click', () => {
   look(false);
   replay();
 });
-initFullscreen({
+const fs = initFullscreen({
   root: stage,
   btn: $<HTMLButtonElement>('#dct-fs'),
   move: () => [[$('#dct-kind'), $('#dct-tools')]],
+  change: (open) => {
+    if (!open) bare.leave();
+  },
+});
+/** 図だけの表示。操作は bar に出し、しばらく触らなければ消える */
+const bare = new Bare(
+  stage,
+  (at) => $('#dct-bar').contains(at) || (hand === 'spot' && at === spec),
+  () => loop.start(),
+);
+let fromPage = false;
+$('#dct-only').addEventListener('click', () => {
+  settle();
+  fromPage = !fs.on();
+  fs.open();
+  if (hand === 'spot') solo(false);
+  $('#dct-bar').prepend($('#dct-kind'));
+  bare.enter();
+  $('#dct-bar-end').focus({ preventScroll: true });
+});
+$('#dct-bar-end').addEventListener('click', () => {
+  if (fromPage) fs.close();
+  else {
+    $('#dct-tools').append($('#dct-kind'));
+    bare.leave();
+  }
+  $('#dct-only').focus({ preventScroll: true });
+});
+/** 結果の絵だけを大きく出す。写真に縞を重ねる間は使わない */
+function solo(on: boolean): void {
+  stage.classList.toggle('dct-solo', on);
+  bareSolo.setAttribute('aria-pressed', String(on));
+}
+bareSolo.addEventListener('click', () => {
+  const on = !stage.classList.contains('dct-solo');
+  if (on && hand === 'spot') bareWave.click();
+  solo(on);
+});
+bareWave.addEventListener('click', () => {
+  /* やめるときは輪の内側に戻すが、写真はすべての層を重ねたままにする */
+  const v = hand === 'spot' ? 'in' : 'spot';
+  hand$.set(v);
+  setHand(v);
+  if (v === 'spot') solo(false);
+  whole();
 });
 new ResizeObserver(() => loop.start()).observe(stage);
 
@@ -482,18 +630,14 @@ function tell(text: string, bad = false): void {
   setText(fileMsg, text);
 }
 function show(id: string, pic: HTMLCanvasElement): void {
+  const first = !source;
   source = pic;
   photoId = id;
   trail = [];
   handOver();
-  note();
-  if (mode === 'layers') {
-    if (aim) {
-      /* 写真の外側を見ている間は、重ねる動きを省く */
-      on.fill(1);
-      press();
-    } else replay();
-  }
+  /* 層を順に重ねる動きは、開いた直後だけ見せる */
+  if (first) replay();
+  else whole();
   behind();
 }
 async function choose(v: string): Promise<void> {

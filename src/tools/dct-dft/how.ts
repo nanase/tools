@@ -1,5 +1,5 @@
 /**
- * しくみの枠の 7 つの図（172 × 104）。文は steps.ts にある。
+ * しくみの枠の 8 つの図（172 × 104）。文は steps.ts にある。
  * 小さな絵を実際に変換して描く。黄は DFT、青緑は DCT、赤は端の段差。
  * 止まっているときは完成した絵で、図を押すと初めから順に進む
  */
@@ -9,6 +9,7 @@ import { cssVars } from '@lib/ui/theme';
 import { put, sheet } from './draw';
 import { backward, forward, type Kind } from './fast';
 import { boundary, cosines, share } from './seam';
+import { waveRows } from './wave';
 
 type G = CanvasRenderingContext2D;
 type Rgb = readonly [number, number, number];
@@ -270,6 +271,48 @@ function rings(g: G, k: number): void {
   tiny('dusk', 'dft').drawSpec(g, X, Y, S, r);
   tiny('dusk', 'dct').drawSpec(g, W - X - S, Y, S, r);
 }
+let cloth: HTMLCanvasElement | null = null;
+/** 点が真ん中から離れながら回ると、縞が細かくなりながら傾く。反対側の点も同じ縞を表す */
+function point(g: G, k: number): void {
+  clear(g);
+  const t = tiny('dusk', 'dft'),
+    q = part(k, 0, 0.9),
+    r = 4 + 18 * q,
+    a = -0.9 * q,
+    at = { u: r * Math.cos(a), v: r * Math.sin(a) },
+    m = 2 * N,
+    px = new Uint8ClampedArray(4 * m * m),
+    line = new Float32Array(m),
+    fill = waveRows(0, N, at, m, 0, 0, N / m);
+  for (let y = 0, p = 0; y < m; y++) {
+    fill(y, line);
+    for (let x = 0; x < m; x++, p += 4) {
+      const up = line[x] > 0;
+      px.set(up ? HUE.dft : [0, 0, 0], p);
+      px[p + 3] = 190 * Math.abs(line[x]);
+    }
+  }
+  cloth ??= sheet(m);
+  put(cloth, m, px);
+  g.drawImage(t.pic, X, Y, S, S);
+  g.drawImage(cloth, X, Y, S, S);
+  const left = W - X - S,
+    u = S / N;
+  t.drawSpec(g, left, Y, S);
+  for (const [d, size] of [
+    [-1, 2.4],
+    [1, 4],
+  ] as const) {
+    g.beginPath();
+    g.arc(left + S / 2 + d * at.u * u, Y + S / 2 + d * at.v * u, size, 0, TAU);
+    g.lineWidth = 2.6;
+    g.strokeStyle = '#000';
+    g.stroke();
+    g.lineWidth = 1.4;
+    g.strokeStyle = '#fff';
+    g.stroke();
+  }
+}
 /** 隣に並べた写真。flip なら 1 枚おきに裏返す */
 function tiles(g: G, k: number, flip: boolean): void {
   clear(g);
@@ -335,6 +378,7 @@ const FIGS: readonly HowFig[] = [
   { draw: split, dur: 2.8 },
   { draw: gather, dur: 3.2 },
   { draw: rings, dur: 2.4 },
+  { draw: point, dur: 3 },
   { draw: (g, k) => tiles(g, k, false), dur: 2.4 },
   { draw: cross, dur: 2.6 },
   { draw: (g, k) => tiles(g, k, true), dur: 2.4 },

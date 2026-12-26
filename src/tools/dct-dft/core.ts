@@ -455,6 +455,8 @@ function make(m: Want): void {
 /** 絵の注文は、いちばん新しい 1 つだけを持つ */
 let want: Want | null = null,
   todo: (() => void)[] = [],
+  /** 先に用意する変換。画面に出しているほう */
+  first: Side = 0,
   busy = false;
 /** 結果の絵 1 枚と層の見本で、1 つの変換の用意が整う */
 const SET = 1 + LAYERS;
@@ -465,8 +467,8 @@ export function take(m: Ask): void {
     src = m.rgba;
     want = null;
     todo = [() => size(m.n)];
-    /* 初めに見せる DFT から順に用意する */
-    for (const k of [0, 1] as const) {
+    first = m.first;
+    for (const k of first ? ([1, 0] as const) : ([0, 1] as const)) {
       todo.push(() => {
         analyse(states[k]);
         chart(k);
@@ -484,7 +486,7 @@ async function run(): Promise<void> {
   busy = true;
   try {
     while (want || todo.length) {
-      const ready = want && want.no === song && todo.length < SET * (want.kind ? 1 : 2);
+      const ready = want && want.no === song && todo.length < SET * (want.kind === first ? 2 : 1);
       if (want && ready) {
         const m = want;
         want = null;
