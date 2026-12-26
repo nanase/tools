@@ -3,6 +3,7 @@
  * 極で出入りした電荷と、真ん中を通ったイオンの電荷の差（bias）を覚えておき、差が大きいほどイオンを強く引く。
  * イオンを止めると差がたまり、電子も出られなくなる
  */
+import { random } from '@lib/num/rng';
 import type { CellId } from './cells';
 import { type Few, IONS, KINDS, type Kind, type Side, type Sp } from './kinds';
 
@@ -75,7 +76,6 @@ interface Turn {
   put: Few;
   to: 0 | 1;
 }
-const rnd = Math.random;
 const hash = (v: number): number => {
   const x = Math.sin(v * 12.9898 + 4.1) * 43758.5453;
   return x - Math.floor(x);
@@ -142,9 +142,9 @@ export class Micro {
   }
   private spot(sp: Sp): number {
     const { L, R, mid } = this;
-    if (this.k.two && sp === 'Zn') return L + 20 + rnd() * (mid - L - 50);
-    if (this.k.two && sp === 'Cu') return mid + 30 + rnd() * (R - mid - 50);
-    return L + 22 + rnd() * (R - L - 44);
+    if (this.k.two && sp === 'Zn') return L + 20 + random() * (mid - L - 50);
+    if (this.k.two && sp === 'Cu') return mid + 30 + random() * (R - mid - 50);
+    return L + 22 + random() * (R - L - 44);
   }
   private add(sp: Sp, x: number, y: number, a = 0): Pt {
     const p: Pt = { sp, x, y, vx: 0, vy: 0, a, go: null, hx: x, side: Math.sign(x - this.mid) || 1, leave: false };
@@ -220,7 +220,7 @@ export class Micro {
       const to = over > 0 ? 0 : 1;
       const free = sites.filter((q) => !q.hold && q.s !== to && this.t - q.t > 1);
       if (!free.length) continue;
-      const site = free.reduce((a, b) => (b.t < a.t || (b.t === a.t && rnd() < 0.3) ? b : a));
+      const site = free.reduce((a, b) => (b.t < a.t || (b.t === a.t && random() < 0.3) ? b : a));
       this.bring(side, site, to);
       this.wait = 0.22;
     }
@@ -268,7 +268,7 @@ export class Micro {
     if (s.gas || s.grow) {
       /* 銅の表面 */
       const face = sites.filter((q) => this.depth(q) < (s.grow ? 140 : 60));
-      return Array.from({ length: s.per }, () => face[Math.floor(rnd() * face.length)] ?? sites[0]);
+      return Array.from({ length: s.per }, () => face[Math.floor(random() * face.length)] ?? sites[0]);
     }
     const fresh = sites.filter((q) => q.s !== to);
     if (this.hand && !fresh.length) return [];
@@ -366,10 +366,10 @@ export class Micro {
     return s.x < this.mid ? this.L + 16 : this.R - 16;
   }
   private out(sp: Sp, s: Site): void {
-    const p = this.add(sp, s.x, s.y + (rnd() - 0.5) * 14);
+    const p = this.add(sp, s.x, s.y + (random() - 0.5) * 14);
     p.go = {
-      x: this.edge(s) + (s.x < this.mid ? 1 : -1) * rnd() * 26,
-      y: s.y + (rnd() - 0.5) * 34,
+      x: this.edge(s) + (s.x < this.mid ? 1 : -1) * random() * 26,
+      y: s.y + (random() - 0.5) * 34,
       done: () => undefined,
     };
   }
@@ -431,7 +431,8 @@ export class Micro {
     const { L, R, mid } = this;
     const { top, bottom } = this.box;
     const dir = this.charge ? -1 : 1;
-    const pull = Math.max(0, Math.min(3, this.bias)) * 26;
+    /* 電流が大きく、差が 6 を超えたら、上限に届いて電子が止まる前に取り戻せるよう強く引く */
+    const pull = (Math.max(0, Math.min(3, this.bias)) + Math.max(0, Math.min(6, this.bias - 6)) * 0.5) * 26;
     /* 種類ごとに、まん中からの寄りを戻す */
     const lean = new Map<Sp, number>();
     if (this.pass && !this.k.two)
@@ -468,8 +469,8 @@ export class Micro {
       }
       /* 極のすぐ前に溜まらないように散らす */
       const wall = Math.max(0, 60 - (p.x - L)) - Math.max(0, 60 - (R - p.x));
-      p.vx += (wall * 5 + (lean.get(p.sp) ?? 0) * 2.2 + (rnd() - 0.5) * 1260) * dt;
-      p.vy += (rnd() - 0.5) * 1260 * dt;
+      p.vx += (wall * 5 + (lean.get(p.sp) ?? 0) * 2.2 + (random() - 0.5) * 1260) * dt;
+      p.vy += (random() - 0.5) * 1260 * dt;
       p.vx *= Math.exp(-dt * 3.2);
       p.vy *= Math.exp(-dt * 3.2);
       const before = p.x;
@@ -499,10 +500,21 @@ export class Micro {
     for (const sp of new Set([...this.amount.keys(), ...this.ions.map((p) => p.sp)])) {
       const base = this.amount.get(sp) ?? 8;
       const free = this.ions.filter((p) => p.sp === sp && !p.leave);
-      if (free.length < base * 0.75 && this.amount.has(sp) && !this.k.meet)
-        this.add(sp, this.spot(sp), top + 20 + rnd() * (bottom - top - 40));
-      const over = free.filter((p) => !p.go);
-      if (free.length > base * 1.3 + 1 && over.length) over[Math.floor(rnd() * over.length)].leave = true;
+      /* 電流を運ぶイオンの、まん中を通る前の側。ここが足りなくなると、電子が止まる */
+      const { q, main } = IONS[sp];
+      const from = main ? -Math.sign(q) * (this.charge ? -1 : 1) : 0;
+      if (free.length < base * 0.75 && this.amount.has(sp) && !this.k.meet) {
+        /* 差がたまっていれば通る前の側へ、運びすぎていれば通ったあとの側へ足す */
+        const x = this.spot(sp);
+        const flip = !this.k.two && (x - this.mid) * from * (this.bias > 0 ? 1 : -1) < 0;
+        this.add(sp, flip ? 2 * this.mid - x : x, top + 20 + random() * (bottom - top - 40));
+      }
+      if (free.length <= base * 1.3 + 1) continue;
+      /* 通る前の側には、はじめの数の 6 割を残す */
+      const still = free.filter((p) => !p.go);
+      const after = still.filter((p) => (p.x - this.mid) * from <= 0);
+      const over = still.length - after.length > base * 0.6 ? still : after;
+      if (over.length) over[Math.floor(random() * over.length)].leave = true;
     }
   }
   private wander(dt: number): void {

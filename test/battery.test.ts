@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mulberry32, setRandomSource } from '../src/lib/num/rng';
 import { CELLS, cellOf, lerp } from '../src/tools/battery/cells';
 import { Micro, type XY } from '../src/tools/battery/micro';
 import { between, curve, FREEZE, inner, type Load, ROOM, Run, round125, span, steady } from '../src/tools/battery/run';
@@ -172,15 +173,37 @@ describe('表示', () => {
   });
 });
 
-describe('粒の図', () => {
-  const lane: XY[] = [
-    [125, 280],
-    [125, 140],
-    [875, 140],
-    [875, 280],
-  ];
-  const micro = (id: (typeof CELLS)[number]['id'], w = 1000): Micro =>
-    new Micro(id, { w, top: 276, bottom: 576, edge: w / 4, many: 1.4 }, lane);
+const lane: XY[] = [
+  [125, 280],
+  [125, 140],
+  [875, 140],
+  [875, 280],
+];
+const micro = (id: (typeof CELLS)[number]['id'], w = 1000): Micro =>
+  new Micro(id, { w, top: 276, bottom: 576, edge: w / 4, many: 1.4 }, lane);
+/** 1 秒に rate 個の電子を送りながら 90 秒進め、送れなかった回数を返す */
+function refused(m: Micro, charge: boolean, rate: number): number {
+  m.charge = charge;
+  if (charge) m.use(0.63);
+  m.rate = rate;
+  const most = m.ions.length * 1.8 + 12;
+  const send = vi.spyOn(m, 'send');
+  const steps = 2700;
+  for (let k = 0; k < steps; k++) {
+    m.follow(charge ? 0.63 * (1 - k / steps) : (0.9 * k) / steps, 1 / 30);
+    m.step(1 / 30);
+    expect(m.ions.length, m.id).toBeLessThan(most);
+    /* 負の側へ離れると、イオンを止めても電子がなかなか止まらない */
+    expect(m.bias, m.id).toBeGreaterThan(-30);
+  }
+  const sent = send.mock.results.map((r) => r.value);
+  expect(sent.length, m.id).toBeGreaterThan(42 * rate);
+  return sent.filter((ok) => !ok).length;
+}
+/* 粒は乱数で揺れるので、種を決めて毎回同じ動きにし、いくつかの種で確かめる */
+describe.each([1, 2, 3])('粒の図（種 %i）', (seed) => {
+  beforeEach(() => setRandomSource(mulberry32(seed)));
+  afterEach(() => setRandomSource(null));
   const changed = (m: Micro): number => m.neg.filter((s) => s.s === 1).length / m.neg.length;
 
   it('スマホの幅で、コマの刻みが細かくても電子が流れる', () => {
@@ -206,23 +229,8 @@ describe('粒の図', () => {
     }
   });
   it.each([false, true])('使い切る手前まで、電流に合う数の電子が流れ続ける（充電 %s）', (charge) => {
-    for (const c of CELLS.filter((k) => !charge || k.charge)) {
-      const m = micro(c.id);
-      m.charge = charge;
-      if (charge) m.use(0.63);
-      const n = m.ions.length;
-      const send = vi.spyOn(m, 'send');
-      const steps = 2700;
-      m.rate = 2 / 1.5;
-      for (let k = 0; k < steps; k++) {
-        m.follow(charge ? 0.63 * (1 - k / steps) : (0.9 * k) / steps, 1 / 30);
-        m.step(1 / 30);
-        expect(m.ions.length, c.name).toBeLessThan(n * 1.8 + 12);
-      }
-      const sent = send.mock.results.map((r) => r.value);
-      expect(sent.length, c.name).toBeGreaterThan(55);
-      expect(sent.filter((ok) => !ok).length, c.name).toBe(0);
-    }
+    for (const c of CELLS.filter((k) => !charge || k.charge))
+      expect(refused(micro(c.id), charge, 2 / 1.5), c.name).toBe(0);
   });
   it('送っている途中は idle にならない', () => {
     const m = micro('alk');
@@ -243,6 +251,21 @@ describe('粒の図', () => {
         m.step(1 / 30);
         if (k % 150 === 149) expect(Math.abs(changed(m) - k / (40 * 30)), c.name).toBeLessThan(0.2);
       }
+    }
+  });
+});
+
+describe('電流を運ぶイオンが足りなくなりやすい電池', () => {
+  afterEach(() => setRandomSource(null));
+  /* イオンを足す側と消す側を選ばずにいたとき、電子が止まった種 */
+  it.each([
+    ['dan', 2 / 1.5, [29, 62, 105, 118, 160]],
+    ['dan', 1.6, [5, 15]],
+    ['pb', 2.3, [92, 125, 149, 189]],
+  ] as const)('%s に 1 秒 %d 個の電子を送っても途切れない', (id, rate, seeds) => {
+    for (const seed of seeds) {
+      setRandomSource(mulberry32(seed));
+      expect(refused(micro(id), false, rate), `種 ${seed}`).toBe(0);
     }
   });
 });
