@@ -107,6 +107,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'ping-traceroute': 'pg',
   polarization: 'pol',
   'pole-zero': 'pz',
+  'power-transmission': 'pwr',
   'prism-lens': 'pl',
   'proper-motion': 'pm',
   'qr-code': 'qr',
