@@ -2,7 +2,7 @@
  * エンコードは本物（encoder.ts）で行い、復号はブラウザの decodeAudioData に頼るため、
  * ここでは原音を粗く丸めた列を復号した音の代わりに使う。図の描画の確認が目的で、音質は問わない
  */
-import { encode, FS } from '../../../src/tools/mp3/encoder';
+import { encode, FS } from '../../../src/lib/mp3/encoder';
 import { evaluate, NBANDS, shifted, spectrogram } from '../../../src/tools/mp3/evaluate';
 import { COL, drawSg, readCols, type SgMode, sgBottom, sgF, sgTime, sgY } from '../../../src/tools/mp3/fig';
 import { makeSource, type SrcName } from '../../../src/tools/mp3/sources';

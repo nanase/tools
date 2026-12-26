@@ -45,6 +45,7 @@ import * as fr from '@lib/cards/arts/fr';
 import * as fy from '@lib/cards/arts/fy';
 import * as gb from '@lib/cards/arts/gb';
 import * as gif from '@lib/cards/arts/gif';
+import * as gl from '@lib/cards/arts/gl';
 import * as gm from '@lib/cards/arts/gm';
 import * as gt from '@lib/cards/arts/gt';
 import * as gy from '@lib/cards/arts/gy';
@@ -111,10 +112,12 @@ import * as rv from '@lib/cards/arts/rv';
 import * as rx from '@lib/cards/arts/rx';
 import * as rz from '@lib/cards/arts/rz';
 import * as sa from '@lib/cards/arts/sa';
+import * as sc from '@lib/cards/arts/sc';
 import * as se from '@lib/cards/arts/se';
 import * as sf from '@lib/cards/arts/sf';
 import * as sg from '@lib/cards/arts/sg';
 import * as sh from '@lib/cards/arts/sh';
+import * as shd from '@lib/cards/arts/shd';
 import * as shp from '@lib/cards/arts/shp';
 import * as sk from '@lib/cards/arts/sk';
 import * as sky from '@lib/cards/arts/sky';
@@ -132,6 +135,7 @@ import * as sun from '@lib/cards/arts/sun';
 import * as svg from '@lib/cards/arts/svg';
 import * as tc from '@lib/cards/arts/tc';
 import * as td from '@lib/cards/arts/td';
+import * as te from '@lib/cards/arts/te';
 import * as tf from '@lib/cards/arts/tf';
 import * as th from '@lib/cards/arts/th';
 import * as tm from '@lib/cards/arts/tm';
@@ -139,6 +143,7 @@ import * as tn from '@lib/cards/arts/tn';
 import * as tp from '@lib/cards/arts/tp';
 import * as tu from '@lib/cards/arts/tu';
 import * as tv from '@lib/cards/arts/tv';
+import * as vc from '@lib/cards/arts/vc';
 import * as vn from '@lib/cards/arts/vn';
 import * as vv from '@lib/cards/arts/vv';
 import * as wb from '@lib/cards/arts/wb';
@@ -148,6 +153,7 @@ import * as wh from '@lib/cards/arts/wh';
 import * as wi from '@lib/cards/arts/wi';
 import * as wv from '@lib/cards/arts/wv';
 import * as xo from '@lib/cards/arts/xo';
+import * as xy from '@lib/cards/arts/xy';
 import * as zt from '@lib/cards/arts/zt';
 import type { Art, ArtModule } from '@lib/cards/draw';
 
@@ -193,6 +199,7 @@ const ARTS = {
   rt,
   crp,
   sh,
+  shd,
   gif,
   so,
   gm,
@@ -285,6 +292,7 @@ const ARTS = {
   dn,
   ac,
   rd,
+  te,
   fl,
   cd,
   mbx,
@@ -293,8 +301,12 @@ const ARTS = {
   wi,
   tc,
   ev,
+  xy,
   tn,
   is,
+  sc,
+  gl,
+  vc,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

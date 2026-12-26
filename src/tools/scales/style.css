@@ -1,0 +1,89 @@
+.wsc-main{display:grid;margin:-12px -14px -14px;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"st st" "tp rp" "pk pk"}
+/* 図と再生の行をまとめ、狭い画面で一緒に留める */
+.wsc-top{display:contents}
+.wsc-stage{grid-area:st;position:relative;overflow:hidden;margin:0;background:radial-gradient(120% 90% at 45% 30%,#4a5359,#262c30);height:470px}
+.wsc-stage canvas,.wsc-face{position:absolute;inset:0;display:block;width:100%;height:100%}
+.wsc-face{cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.wsc-face:focus-visible{outline:2px solid var(--focus);outline-offset:-4px}
+.wsc-busy{position:absolute;inset:45% 0 auto;margin:0;text-align:center;color:#eef2f4;font-size:13px;pointer-events:none}
+.wsc-now{position:absolute;left:10px;top:8px;margin:0;padding:2px 10px;border-radius:6px;background:var(--vf-shade);color:var(--vf-tag-ink);font-size:14px;font-weight:700;pointer-events:none}
+.wsc-lg{grid-area:st;align-self:end;justify-self:end;z-index:1;margin:0 10px 10px 0;display:grid;gap:3px;padding:6px 10px;border-radius:6px;background:var(--vf-shade);color:var(--vf-tag-ink);font-size:12px;line-height:1.4;pointer-events:none}
+.wsc-lg div{display:flex;gap:8px}
+.wsc-lg dt{font-weight:700}
+.wsc-lg dd{margin:0}
+.wsc-lg [hidden]{display:none}
+.wsc-tp{grid-area:tp;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px 12px;align-items:center;padding:10px 14px;background:var(--surface)}
+.wsc-tp .tp-pp{grid-row:1/3}
+.wsc-tp label,.wsc-rep>span,.wsc-list h3{font-size:13px;font-weight:600}
+.wsc-tp select{width:100%}
+.wsc-pos{grid-column:3;height:5px;border-radius:3px;background:linear-gradient(var(--ink),var(--ink)) 0/var(--p,0%) 100% no-repeat var(--line)}
+.wsc-rep{grid-area:rp;display:flex;align-items:center;gap:10px;padding:10px 14px}
+.wsc-rep .seg button{font-family:var(--sans)}
+.wsc-list{grid-area:pk;display:grid;gap:7px;align-content:start;padding:12px 14px;border-top:1px solid var(--line)}
+.wsc-list h3{margin:0}
+.wsc-grp{display:grid;grid-template-columns:68px minmax(0,1fr);gap:6px;align-items:center}
+.wsc-grp h4{margin:0;font-size:11px;font-weight:600;line-height:1.35;color:var(--ink-2);word-break:keep-all}
+.wsc-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:5px}
+.wsc-chips .chip,.wsc-chips .chip[aria-pressed="true"]{display:grid;gap:2px;justify-items:start;min-width:0;padding:4px 8px;border-radius:7px;font:600 12px/1.25 var(--sans);text-align:left;height:auto;white-space:nowrap}
+.wsc-chips .chip::before,.wsc-chips .chip[aria-pressed="true"]::before{display:none}
+.wsc-chips svg{width:100%;height:10px;fill:currentColor}
+.wsc-chips path{stroke:currentColor;stroke-width:1;opacity:.45}
+.wsc-chips .wsc-e{fill:none;stroke:currentColor;stroke-width:1.6}
+.wsc-stage.nogl canvas{visibility:hidden}
+/* 説明は同じマスに重ねて置き、選んだものだけを見せる。音階を替えてもパネルの高さは変わらない */
+.wsc-abouts{display:grid}
+.wsc-abouts>div{grid-area:1/1;visibility:hidden}
+.wsc-abouts>.on{visibility:visible}
+.wsc-abouts p,.wsc-foot{margin:0 0 8px;font-size:14px;line-height:1.75}
+.wsc-nm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.wsc-nm b{font-size:19px}
+.wsc-tag{padding:1px 8px;border:1px solid var(--line-2);border-radius:4px;font-size:12px}
+.wsc-abouts .wsc-src,.wsc-foot{margin:0;font-size:12.5px;color:var(--ink-2)}
+.wsc-foot{margin-top:8px}
+@media (--pc){
+  .wsc-grid{grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);align-items:start}
+  .wsc-grid>*{grid-column:1/-1}
+  .wsc-grid>:is(.wsc-abp,.wsc-set){grid-column:auto}
+  .wsc-main{grid-template-columns:minmax(0,1fr) auto 386px;grid-template-rows:1fr auto;grid-template-areas:"st st pk" "tp rp pk"}
+  .wsc-stage{height:auto;min-height:440px}
+  .wsc-list{border-top:0;border-left:1px solid var(--line)}
+  .wsc-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* 狭い画面では、階段と再生を上に留めたまま音階の一覧を動かす */
+@media (--max-620){
+  .wsc-main{display:flex;flex-direction:column}
+  .wsc-top{display:block;position:sticky;top:var(--rail-h);z-index:3}
+  .wsc-stage{height:clamp(200px,34svh,300px)}
+  .wsc-tp{border-bottom:1px solid var(--line)}
+  .wsc-lg{align-self:stretch;margin:0;display:flex;flex-wrap:wrap;gap:2px 14px;padding:8px 14px 0;border-radius:0;background:none;color:var(--ink-2);font-size:12px}
+  /* 図の外に置く凡例は、行を隠しても場所を残す */
+  .wsc-lg [hidden]{display:flex;visibility:hidden}
+  .wsc-rep{flex-wrap:wrap}
+  .wsc-list{border-top:0}
+  .wsc-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* 値の表。狭い画面では横に送る */
+.wsc-vals :is(th,td){white-space:nowrap}
+
+/* しくみの図 */
+.wsc-h{max-width:228px}
+.wsc-h text{font:600 11px var(--sans,sans-serif);fill:var(--ink-2)}
+.wsc-h .wsc-h-n{font:700 12px var(--mono);fill:var(--ch1)}
+.wsc-h .wsc-h-g{fill:var(--ink-3)}
+.wsc-h-l{stroke:var(--line-2);stroke-width:1.5;fill:none}
+.wsc-h-t{stroke:var(--ink-2);stroke-width:1.5;fill:none}
+.wsc-h-m{stroke:var(--ch1);stroke-width:1.5;fill:none}
+.wsc-h-b{stroke:var(--ch2);stroke-width:4;fill:none}
+.wsc-h-d{fill:var(--ch1);stroke:var(--screen);stroke-width:1.5}
+.wsc-h-o{fill:var(--ink-3)}
+.wsc-h-p{fill:var(--ch2);opacity:.75}
+.wsc-h-kw{fill:#f4f3ee;stroke:var(--grid-2);stroke-width:1}
+.wsc-h-kb{fill:#33383b;stroke:var(--grid-2);stroke-width:1}
+.wsc-h-gh{fill:none;stroke:var(--line-2);stroke-width:1.5;stroke-dasharray:3 3}
+.wsc-h-box{fill:none;stroke:var(--ch1);stroke-width:2}
+.wsc-k-slide{--how-k:wsc-slide}
+.wsc-k-drop{--how-k:wsc-drop}
+.wsc-k-wipe{--how-k:wsc-wipe}
+@keyframes wsc-slide{from{transform:translateX(var(--dx))}}
+@keyframes wsc-drop{from{transform:translateY(var(--dy))}}
+@keyframes wsc-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}

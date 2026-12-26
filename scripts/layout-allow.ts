@@ -114,6 +114,13 @@ export const ALLOW: Allow[] = [
     why: '圧縮の手順の升。幅は長さに比例させ、入らない説明は切る',
   },
   { page: 'shading', kind: 'frame-overflow', selector: '.sh-t u', why: '基準の目盛り。バーの上下へ 2 px 出す' },
+  {
+    page: 'video-compression',
+    kind: 'frame-overflow',
+    selector: '.vc-scr',
+    widths: [412],
+    why: '映像。狭い画面では、カードの枠を越えて画面の端まで広げる',
+  },
   /* 状態に応じて出す表示。出していない間も場所を取っておくため、visibility: hidden で隠す */
   {
     page: 'colorcode',
@@ -159,6 +166,12 @@ export const ALLOW: Allow[] = [
     kind: 'invisible',
     selector: '.pg-off',
     why: '端末のまだ出ていない文字。出たときに行が動かないように場所だけ取っておく',
+  },
+  {
+    page: 'scales',
+    kind: 'invisible',
+    selector: '.wsc-abouts > div:not(.on)',
+    why: '選んでいない音階の説明。音階を替えても高さが変わらないように場所だけ取っておく',
   },
   {
     page: 'state-machine',
