@@ -53,7 +53,8 @@ const LEVELS = Array.from({ length: LAYERS }, (_, l) => l + 1);
             <button type="button" class="dct-only" id="dct-only" aria-label="写真と変換結果だけを表示" title="写真と変換結果だけを表示"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8S4 3.8 8 3.8 14.5 8 14.5 8 12 12.2 8 12.2 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg></button>
             <FsButton id="dct-fs" />
           </div>
-          <p class="dct-note" id="dct-note"></p>
+          {/* 切り替えのたびに出る・消える・別の文に入れ替わる案内なので、行の数の違いは揺れに数えない */}
+          <p class="dct-note" id="dct-note" data-shift="ok"></p>
         </div>
         <div class="dct-bar" id="dct-bar" role="group" aria-label="写真と変換結果だけの表示の操作">
           <LedToggle id="dct-bar-wave" label="選んだ点の縞を重ねる" />
