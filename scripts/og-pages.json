@@ -134,6 +134,7 @@
   "mandelbrot": { "hues": ["yellow", "orange"], "html": "c77290678f037f50", "png": "8c74278efa4bc518" },
   "box-muller": { "hues": ["yellow", "cyan"], "html": "e264c6c5b3882576", "png": "72a0584d428b60d3" },
   "monty-hall": { "hues": ["red", "yellow"], "html": "b23ee04594f0cb99", "png": "bd79a5410ce78f69" },
+  "scientific-calculator": { "hues": ["cyan", "yellow"], "html": "75375c1d060676d5", "png": "0bb70bb769204a91" },
   "tuner": { "hues": ["orange", "cyan"], "html": "816a27ea67c44d0b", "png": "7898c3a0b210d6cf" },
   "temperament": { "hues": ["yellow", "orange"], "html": "6b27648c3ee61b25", "png": "d8184d82e96be043" },
   "chord-progression": { "hues": ["red", "cyan"], "html": "bbdf22111c85e744", "png": "b8a05c06d97627f4" },

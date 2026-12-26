@@ -120,6 +120,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'route-finding': 'rtf',
   'sampling-theorem': 'smp',
   scales: 'wsc',
+  'scientific-calculator': 'sci',
   shading: 'sh',
   shadow: 'shd',
   'shepard-tone': 'sht',
