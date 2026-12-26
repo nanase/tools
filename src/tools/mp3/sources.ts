@@ -1,6 +1,6 @@
 /** サンプル音源（44.1 kHz・4 秒）。音は PCM のページと共有する */
 import { MUSIC, type MusicName, makeMusic } from '@lib/audio/sample-music';
-import { FS } from './encoder';
+import { FS } from '@lib/mp3/encoder';
 
 export type SrcName = MusicName;
 export const SOURCES = MUSIC;

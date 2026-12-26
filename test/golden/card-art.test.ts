@@ -50,6 +50,7 @@ const HASH: Record<string, string> = {
   rt: '5031760291a2afc9',
   crp: '5cf43feb231246dd',
   sh: 'a420e73192cfcaca',
+  shd: '97ce6f223aa42c6d',
   gif: '64c958e818c64560',
   so: '59df0adfd0ae5db2',
   gm: 'ffa56fffd071187c',
@@ -115,6 +116,7 @@ const HASH: Record<string, string> = {
   wh: '96a65fa94bfaf8c7',
   cp: 'd92265bd22ae6333',
   pcl: 'ceefc88c208f7c7f',
+  pol: '6c71c13f0c323752',
   prl: 'aa4d55b1f32771eb',
   wb: '9d8ac0b096ba9500',
   nm: 'd177f2f13713a67a',
@@ -130,6 +132,7 @@ const HASH: Record<string, string> = {
   ame: '94f5c32724c9f1c5',
   tv: 'dd338b8842181038',
   ir: '605e5d2f852ac0d2',
+  sky: '5dc12301e02ce5db',
   snw: '5f148f080fa0615b',
   cw: '88507f9643900175',
   ov: '6bdfc0952905454c',
@@ -153,6 +156,10 @@ const HASH: Record<string, string> = {
   xy: '725a55e68566460a',
   tn: '8bf37286d44ee625',
   is: '3f6a1ee653f35003',
+  sc: '1a970cc74c088957',
+  nav: 'dc6c25f4c6ec8fa6',
+  gl: 'f1784fc9eef8ce57',
+  vc: 'dd0a26cb618308f7',
 };
 
 describe('カードの図柄の出力', () => {
