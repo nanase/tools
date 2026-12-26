@@ -18,10 +18,13 @@ export function placeOf(kind: Side, n: number, { u, v }: Spot): [x: number, y: n
   const at = (k: number): number => (k + 0.5) / n + (kind ? 0 : 0.5);
   return [at(u), at(v)];
 }
-/** 中心を挟んで反対側にある、同じ縞になる波。DCT と、結果の絵の端で相手がない波では null */
+/** 中心を挟んで反対側にある、同じ縞になる波。DCT と、自分自身が相手になる波では null */
 export function mirror(kind: Side, n: number, { u, v }: Spot): Spot | null {
-  if (kind || (!u && !v) || u === -n / 2 || v === -n / 2) return null;
-  return { u: -u || 0, v: -v || 0 };
+  if (kind) return null;
+  /* 端の −n/2 回は、逆向きの n/2 回と同じ波 */
+  const back = (k: number): number => (k === -n / 2 ? k : -k || 0),
+    m = { u: back(u), v: back(v) };
+  return m.u === u && m.v === v ? null : m;
 }
 /** 写真の幅と同じ長さの中でくり返す回数 */
 export const cycles = (kind: Side, { u, v }: Spot): number => Math.hypot(u, v) / (kind ? 2 : 1);

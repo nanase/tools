@@ -317,11 +317,11 @@ describe('写真の計算', () => {
 describe('指した波', () => {
   const n = 64;
   /** 写真の画素の真ん中での縞 */
-  function wave(kind: 0 | 1, s: Spot, x0 = 0, w = n): number[] {
-    const fill = waveRows(kind, n, s, w, x0, x0, 1),
-      line = new Float32Array(w),
+  function wave(kind: 0 | 1, s: Spot): number[] {
+    const fill = waveRows(kind, n, s, n, 0, 0, 1),
+      line = new Float32Array(n),
       out: number[] = [];
-    for (let y = 0; y < w; y++) {
+    for (let y = 0; y < n; y++) {
       fill(y, line);
       out.push(...line);
     }
@@ -367,6 +367,10 @@ describe('指した波', () => {
     expect(worst(wave(0, s), wave(0, { u: -7, v: 3 }))).toBeGreaterThan(1);
     expect(mirror(0, n, { u: 0, v: 0 })).toBeNull();
     expect(mirror(0, n, { u: 5, v: 0 })).toEqual({ u: -5, v: 0 });
+    expect(mirror(0, n, { u: -32, v: -32 })).toBeNull();
+    const edge = { u: -32, v: 10 };
+    expect(mirror(0, n, edge)).toEqual({ u: -32, v: -10 });
+    expect(worst(wave(0, edge), wave(0, { u: -32, v: -10 }))).toBeLessThan(1e-3);
     expect(mirror(1, n, s)).toBeNull();
   });
   it('中央・軸の上・端を指すと、その番号の波になる', () => {

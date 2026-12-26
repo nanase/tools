@@ -79,6 +79,7 @@ const engine = new Engine({
   onSwitch: handOver,
   onDead: () => {
     settle();
+    readOut();
     setText('#dct-state', '計算できませんでした。');
   },
 });
@@ -114,12 +115,10 @@ function swap(): void {
   for (const s of sides) {
     s.made = null;
     s.ready = false;
-    /* すべての層を重ねた絵は元の画像と同じなので、計算を待たずに出す */
-    if (mode === 'layers' && intro < 0 && on.every((v) => v === 1) && source) {
-      s.pic.width = N;
-      s.pic.height = N;
-      s.pic.getContext('2d')?.drawImage(source, 0, 0);
-    }
+    /* 前の写真を消し、計算を待たずに元の画像を出す。すべての層を重ねた絵と同じになる */
+    s.pic.width = N;
+    s.pic.height = N;
+    if (intro < 0 && source) s.pic.getContext('2d')?.drawImage(source, 0, 0);
   }
 }
 /** 写真となぞった所を渡し、計算を初めから頼む */
@@ -365,8 +364,15 @@ function use(m: typeof mode): void {
   readOut();
   loop.start();
 }
+/** 層で見せる間は「輪の外側」を選んだままにしない。選び直しても何も起きなくなる */
+function dropOuter(): void {
+  if (hand !== 'out') return;
+  hand$.set('in');
+  setHand('in');
+}
 /** すべての層を重ねた状態に戻す */
 function whole(): void {
+  dropOuter();
   intro = -1;
   mode = 'layers';
   on.fill(1);
@@ -379,6 +385,7 @@ function whole(): void {
 /** 層を初めから順に重ねる */
 function replay(): void {
   if (engine.dead) return;
+  dropOuter();
   mode = 'layers';
   on.fill(0);
   w.fill(0);
@@ -403,6 +410,7 @@ for (const [l, b] of layers.entries()) {
         on[i] = q;
         w[i] = q;
       }
+      dropOuter();
       use('layers');
     }
     if (on[l]) {
@@ -417,11 +425,12 @@ for (const [l, b] of layers.entries()) {
 let last: readonly [x: number, y: number] | null = null;
 /** 読み上げる輪の大きさ */
 function readOut(): void {
-  if (hand !== 'spot' || intro >= 0) setText('#dct-wave', '');
+  const shown = hand === 'spot' && intro < 0 && !!source && !engine.dead;
+  if (!shown) setText('#dct-wave', '');
   if (hand === 'spot') {
     const c = cycles(kind, spot),
       t = c < 10 ? Number(c.toFixed(1)) : Math.round(c);
-    if (intro < 0) setText('#dct-wave', `写真の幅で ${t} 回`);
+    if (shown) setText('#dct-wave', `写真の幅で ${t} 回`);
     spec.ariaValueNow = String(t);
     spec.ariaValueText = `写真の幅の中で ${t} 回くり返す波`;
     return;
@@ -548,10 +557,13 @@ new Choice<'0' | '1'>($('#dct-kind'), (v) => {
   label();
   loop.start();
 });
+const RING_LABEL = spec.ariaLabel;
 function setHand(v: Hand): void {
   hand = v;
   stage.classList.toggle('dct-pen', v === 'pen' || v === 'spot');
   bareWave.setAttribute('aria-pressed', String(v === 'spot'));
+  spec.ariaLabel = v === 'spot' ? '指した波の細かさ' : RING_LABEL;
+  spec.ariaValueMin = v === 'spot' ? '0' : '2';
   trail = [];
   engine.ask({ t: 'wipe' });
   ring = 24;
@@ -573,7 +585,10 @@ const fs = initFullscreen({
   btn: $<HTMLButtonElement>('#dct-fs'),
   move: () => [[$('#dct-kind'), $('#dct-tools')]],
   change: (open) => {
-    if (!open) bare.leave();
+    if (open || !bare.on) return;
+    /* Esc で閉じたときは、開くボタンが隠れている間にフォーカスが移される */
+    bare.leave();
+    $('#dct-only').focus({ preventScroll: true });
   },
 });
 /** 図だけの表示。操作は bar に出し、しばらく触らなければ消える */

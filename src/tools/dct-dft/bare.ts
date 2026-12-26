@@ -17,6 +17,8 @@ export class Bare {
   private last = '';
   /** 指を置いた所。操作が出ているときに動かさず離したら消す */
   private tap: { x: number; y: number } | null = null;
+  /** 操作を出すために押した。指の下に出てきたボタンまで押したことにしない */
+  private waking = false;
 
   constructor(
     private readonly root: HTMLElement,
@@ -34,6 +36,7 @@ export class Bare {
     });
     root.addEventListener('pointerdown', (e) => {
       if (!this.on) return;
+      this.waking = !this.awake;
       this.tap =
         e.pointerType !== 'mouse' && this.awake && !this.keep(e.target as Node) ? { x: e.clientX, y: e.clientY } : null;
       this.wake();
@@ -42,7 +45,20 @@ export class Bare {
       if (this.on && this.tap) this.sleep();
       this.tap = null;
     });
-    for (const t of ['keydown', 'focusin']) root.addEventListener(t, () => this.on && this.wake());
+    root.addEventListener(
+      'click',
+      (e) => {
+        if (!this.on || !this.waking) return;
+        this.waking = false;
+        e.preventDefault();
+        e.stopPropagation();
+      },
+      true,
+    );
+    root.addEventListener('keydown', () => {
+      this.waking = false;
+      if (this.on) this.wake();
+    });
   }
 
   enter(): void {
