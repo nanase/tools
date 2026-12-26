@@ -1,0 +1,74 @@
+---
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import { outVol } from '@lib/music/play-params';
+import '../tools/voice/style.css';
+import Consonants from '../tools/voice/Consonants.astro';
+import { STEPS } from '../tools/voice/how';
+import Kana from '../tools/voice/Kana.astro';
+import { LENGTH, PITCH, RATE, VOL0 } from '../tools/voice/params';
+import Samples from '../tools/voice/Samples.astro';
+import Theory from '../tools/voice/Theory.astro';
+---
+<ToolLayout id="voice" note="声と図は、のどから唇までの管と鼻の通り道を短い管に分けて計算したものです。録音は使っていません。">
+  <Fragment slot="desc">声はのどの音が口の中で響いて生まれます。舌と唇の形で母音が変わり、閉じる・すき間を作る・鼻へ抜く動きで子音になります。ひらがなの文を入力すると、口を動かして話します。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="口の動きと声" fixed>
+      <div slot="aux" class="vo-aux">
+        <LedToggle id="vo-wh" label="ささやき声" />
+        <Seg id="vo-who" label="話す人" choices={[['m', '男性'], ['f', '女性'], ['c', '子ども']]} value="m" />
+      </div>
+      <div class="vo-app" id="vo-app" data-tab="map">
+        <Seg id="vo-tab" class="vo-tab" label="図の横に出すもの" choices={[['none', '図を大きく'], ['map', '口の形'], ['keys', '五十音'], ['set', '声の設定']]} value="map" />
+        <div class="vo-fig" id="vo-stage">
+          <canvas id="vo-air" aria-hidden="true"></canvas>
+          <canvas id="vo-head" role="img" aria-label="話している口の断面。舌・唇・軟口蓋・声帯が動く"></canvas>
+          <p class="vo-say"><b id="vo-now"></b><i class="vo-ipa" id="vo-ipa"></i><span id="vo-near"></span><span id="vo-how"></span></p>
+          <p class="vo-lg"><span class="vo-key"><span>空気の圧力の揺れ</span>小<i aria-hidden="true"></i>大</span><span class="vo-br"><i aria-hidden="true"></i>子音の息</span></p>
+          <p class="vo-gl" id="vo-gl" aria-live="polite"></p>
+        </div>
+        <div class="vo-side">
+          <div class="vo-pane" data-p="map">
+            <Consonants />
+            <div class="vo-map" id="vo-map" tabindex="0" role="application" aria-label="母音の地図。矢印キーでも点を動かせる">
+              <canvas id="vo-land"></canvas><canvas id="vo-top"></canvas>
+              <span class="vo-ax vo-up">口を閉じる ↑</span><span class="vo-ax vo-dn">口を開く ↓</span><span class="vo-ax vo-lf">← 舌を奥へ</span><span class="vo-ax vo-rt">舌を前へ →</span>
+              <span class="vo-ax vo-xn">2 番目の共鳴 <b id="vo-r2"></b></span><span class="vo-ax vo-yn">1 番目の共鳴 <b id="vo-r1"></b></span>
+            </div>
+            <div class="vo-bar"><LedToggle id="vo-hold" label="声を出し続ける" /><span class="vo-note" id="vo-cross"></span></div>
+          </div>
+          <div class="vo-pane" data-p="keys"><Kana /></div>
+          <div class="vo-pane" data-p="set"><div class="ptab vo-set"><ParamRow d={RATE} /><ParamRow d={PITCH} /><ParamRow d={LENGTH} /><ParamRow d={outVol(VOL0)} /></div></div>
+        </div>
+        <div class="vo-time">
+          <div class="vo-strip" id="vo-strip" tabindex="0" role="group" aria-label="話す文の時間の図。左右の矢印キーで位置を動かせる">
+            <div class="vo-inn" id="vo-inn"><canvas id="vo-sp"></canvas><div id="vo-kana"></div><i id="vo-ph" hidden></i></div>
+          </div>
+          <p class="vo-tn" aria-hidden="true"><span>高さ</span><span>成分</span></p>
+        </div>
+        <div class="vo-dock">
+          <div class="vo-talk">
+            <button type="button" class="tp-pp" id="vo-play" aria-label="話す"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" /></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" rx="1" /></svg></button>
+            <input class="vo-in" id="vo-text" type="text" maxlength="60" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="go" aria-label="話す文（ひらがな・カタカナ）" placeholder="ひらがなで入力" />
+          </div>
+          <Samples />
+          <div class="vo-cap"><p class="msg er sr-empty vo-msg" id="vo-msg" aria-live="polite"></p><span>かなを押すと声の高低が変わる</span><LedToggle id="vo-sym" label="発音記号" on /></div>
+        </div>
+      </div>
+      <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
+    </Panel>
+    <Panel hid="hd-how" title="しくみ">
+      <HowSteps id="vo-steps" bleed steps={STEPS} />
+    </Panel>
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+  <Fragment slot="script"><script>import '../tools/voice/client';</script></Fragment>
+</ToolLayout>

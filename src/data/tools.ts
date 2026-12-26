@@ -375,6 +375,15 @@ const LIST = [
     k: 'rhythm machine drum machine リズムボックス rhythm box ドラムマシン シーケンサ sequencer ステップシーケンサ step sequencer 打ち込み ビート beat パターン pattern 小節 フィル fill クラッシュ crash シンバル cymbal ライド ride ハイハット hi-hat スネア snare バスドラム キック kick bass drum タム tom フロアタム floor tom リムショット rim shot クラップ clap ハンドクラップ カウベル cowbell タンバリン tambourine 8 ビート 16 ビート 4 つ打ち シャッフル shuffle ボサノヴァ ボサノバ bossa nova ワルツ waltz ファンク funk レゲエ reggae サンバ samba ハーフタイム half time ブレイクビーツ breakbeat マーチ march ロック rock 6/8 バラード ballad ディスコ disco ドラムンベース drum and bass ヒップホップ hip hop トラップ trap スウィング swing ジャズ jazz トレインビート train beat カントリー country クラーベ clave ソン son アフロビート afrobeat ポルカ polka 5 拍子 5/4 変拍子 3 連符 triplet ベロシティ velocity 自分のリズム 保存 テンポ tempo bpm ドラム drums オーディオ audio',
   },
   {
+    id: 'voice',
+    c: '音響',
+    t: '声のしくみ',
+    d: '声が口の形で「あ」や「い」に変わる様子を計算して鳴らします',
+    ic: 'vo',
+    r: ['recorder', 'trumpet', 'waveform', 'spectrum'],
+    k: '声 voice speech 音声 音声合成 speech synthesis 読み上げ text to speech tts しゃべる 話す 喋る 発声 発音 音声学 phonetics 調音 articulation 口 mouth 舌 tongue 唇 lips のど 喉 声帯 vocal folds vocal cords 声門 glottis 声道 vocal tract 口蓋 軟口蓋 velum 鼻音 nasal 母音 vowel 子音 consonant 破裂音 stop plosive 摩擦音 fricative 破擦音 affricate はじき音 flap 五十音 ひらがな あいうえお フォルマント formant 共鳴 resonance ソースフィルタ source filter 音源フィルタ理論 lf モデル 声門流 断面積 area function 管 音響管 acoustic tube 国際音声記号 ipa 発音記号 アクセント accent 高低 イントネーション intonation 藤崎モデル fujisaki 基本周波数 f0 スペクトログラム spectrogram 声紋 ささやき声 whisper 男性 女性 子ども 早口言葉 横顔 断面 オーディオ audio 物理モデル',
+  },
+  {
     id: 'doppler',
     c: '音響',
     t: 'ドップラー効果',
@@ -497,7 +506,7 @@ const LIST = [
     t: 'トランペット',
     d: 'トランペットの唇・管・ピストンを物理モデルで計算して鳴らします',
     ic: 'tp',
-    r: ['organ', 'recorder', 'tuner', 'violin'],
+    r: ['organ', 'recorder', 'voice', 'violin'],
     k: 'trumpet brass lip acoustic physical model 物理モデル 金管 唇 lips マウスピース mouthpiece リードパイプ leadpipe ピストン piston valve 弁 抜差し slide ベル bell 入力インピーダンス input impedance 共鳴 resonance 倍音 自然倍音 harmonic series 導波管 waveguide 伝達行列 transfer matrix 非線形 nonlinear ブラスネス brassiness 衝撃波 shock wave タンギング tonguing スラー slur ビブラート vibrato 残響 reverb 演奏 ヘンデル handel 王宮の花火の音楽 ラ・レジュイサンス メサイア messiah バッハ bach メヌエット minuet グノー gounod アヴェ・マリア ave maria チャイコフスキー tchaikovsky ナポリの踊り 消灯ラッパ taps オーディオ audio 音響モデル',
   },
   {
@@ -506,7 +515,7 @@ const LIST = [
     t: 'リコーダー',
     d: 'リコーダーの管と歌口を物理モデルで計算して鳴らします',
     ic: 'rd',
-    r: ['trumpet', 'organ', 'tuner', 'temperament'],
+    r: ['trumpet', 'organ', 'tuner', 'voice'],
     k: 'recorder リコーダー ソプラノリコーダー soprano descant 縦笛 たて笛 ブロックフレーテ blockflote 笛 flute 木管 woodwind acoustic physical model 物理モデル 運指 運指表 指使い 指孔 トーンホール tone hole バロック式 baroque ジャーマン式 german サミング thumbing 歌口 エッジ エッジトーン edge tone ラビューム labium ウィンドウェイ windway 噴流 ジェット jet 息 圧力 breath 共鳴 resonance 倍音 オーバーブロー overblow 音楽の授業 小学校 演奏 midi グリーンスリーブス greensleeves 歓喜の歌 ode to joy きらきら星 twinkle オーディオ audio 音響モデル',
   },
   {
