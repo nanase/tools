@@ -78,6 +78,7 @@ import * as mh from '@lib/cards/arts/mh';
 import * as mn from '@lib/cards/arts/mn';
 import * as mp3 from '@lib/cards/arts/mp3';
 import * as mxd from '@lib/cards/arts/mxd';
+import * as nav from '@lib/cards/arts/nav';
 import * as nb from '@lib/cards/arts/nb';
 import * as nc from '@lib/cards/arts/nc';
 import * as nm from '@lib/cards/arts/nm';
@@ -307,6 +308,7 @@ const ARTS = {
   tn,
   is,
   sc,
+  nav,
   gl,
   vc,
 } satisfies Record<string, ArtModule>;
