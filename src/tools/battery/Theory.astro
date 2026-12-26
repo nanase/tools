@@ -1,0 +1,126 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: '電池の反応、標準電極電位',
+    src: 'P. Flowers et al., “Chemistry 2e,” 17.2・17.5・付録 L, OpenStax, 2019',
+    url: 'https://openstax.org/books/chemistry-2e/pages/17-5-batteries-and-fuel-cells',
+  },
+  {
+    for: 'アルカリ乾電池の構造・内部抵抗・休ませたときの回復',
+    src: 'Energizer, “Alkaline Manganese Dioxide Handbook and Application Manual”',
+    url: 'https://data.energizer.com/pdfs/alkaline_appman.pdf',
+  },
+  {
+    for: 'マンガン乾電池の構造・内部抵抗・低温の特性',
+    src: 'Energizer, “Carbon Zinc Handbook and Application Manual”',
+    url: 'https://data.energizer.com/pdfs/carbonzinc_appman.pdf',
+  },
+  {
+    for: 'ニッケル水素電池の放電と充電',
+    src: 'Energizer, “Nickel Metal Hydride Handbook and Application Manual,” NiMH02.01',
+    url: 'https://data.energizer.com/wp-content/uploads/2020/11/nimhhandbook_ver2-2.pdf',
+  },
+  {
+    for: 'リチウムイオン電池の放電曲線と充電の条件',
+    src: 'Panasonic, NCR18650B のデータシート',
+    url: 'https://files.batteryjunction.com/frontend/files/Panasonic-NCR18650B.pdf',
+  },
+  {
+    for: '鉛蓄電池の容量と充電の電圧',
+    src: 'Yuasa, “NP Valve Regulated Lead Acid Battery Manual”',
+    url: 'https://cdn.adiglobaldistribution.co.uk/pim/Original/10000/Upload_UZ-NP3812_UserManual.pdf',
+  },
+  {
+    for: '遅れて変わる電圧を表す等価回路と、その時定数',
+    src: 'M. Chen and G. A. Rincón-Mora, “Accurate Electrical Battery Model Capable of Predicting Runtime and I–V Performance,” IEEE Trans. Energy Conversion, vol. 21, no. 2, pp. 504–511, 2006',
+    url: 'https://rincon-mora.gatech.edu/publicat/jrnls/tec05_batt_mdl.pdf',
+  },
+  {
+    for: '亜鉛と二酸化マンガンの電池で、電圧が落ち着くまでの時定数',
+    src: 'J. Electrochem. Soc., doi: 10.1149/1945-7111/adbc25',
+    url: 'https://iopscience.iop.org/article/10.1149/1945-7111/adbc25',
+  },
+  {
+    for: '電球の電圧・電流・明るさの関係',
+    src: 'SPIE, “Tungsten Lamps,” Field Guide to Illumination, p. 21',
+    url: 'https://spie.org/publications/fg11_p21_tungsten_lamps',
+  },
+  {
+    for: '冷えたフィラメントの抵抗',
+    src: 'Toshiba Lighting & Technology, “Miniature Lamps: Technical Information”',
+    url: 'https://www.tlt.co.jp/tlt/english/products/industrial_light/miniature_lamp/catalog/info.htm',
+  },
+  {
+    for: '電球の突入電流の大きさと長さ',
+    src: 'JKL Components, “FAQs”',
+    url: 'https://www.jkllamps.com/home/faqs/',
+  },
+  {
+    for: 'ダニエル電池の内部抵抗',
+    src: 'H. S. Carhart, “Primary Batteries,” pp. 37–38, 1891',
+    url: 'https://archive.org/details/bub_gb_6aA3AAAAMAAJ',
+  },
+  {
+    for: 'ボルタ電池の電圧の下がり方',
+    src: '松江南高等学校の教材研究「ボルタの電池」',
+    url: 'http://satchem.cocolog-nifty.com/blog/files/Volta.doc',
+  },
+  {
+    for: '低温で増える鉛蓄電池の内部抵抗',
+    src: 'Battery University, “How does Internal Resistance affect Performance?”',
+    url: 'https://www.batteryuniversity.com/article/how-does-internal-resistance-affect-performance/',
+  },
+];
+---
+<h3>電子とイオン</h3>
+<p>負極の物質は電子を手放し（酸化）、正極の物質は電子を受け取ります（還元）<Cite n={1} />。電子は電解質の中を通れないため、外の導線を回って正極へ届きます。このとき電解質の中ではイオンが動き、両極に生まれる電荷のかたよりを打ち消します。イオンが動けなくなると、かたよりが電子を引き止め、電流も止まります。</p>
+<p>電流の向きは正の電荷が動く向きと決められているため、電子の動く向きとは逆になります。</p>
+
+<h3>起電力</h3>
+<p>電流を流さないときの電圧が起電力 <math><mi>E</mi></math> です。2 つの極の物質が電子を手放しやすい度合い（電極電位）の差で決まります<Cite n={1} />。ダニエル電池では次のようになります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>E</mi><mo>=</mo><msub><mi>E</mi><mtext>正極</mtext></msub><mo>−</mo><msub><mi>E</mi><mtext>負極</mtext></msub><mo>=</mo><mn>0.34</mn><mo>−</mo><mo stretchy="false">(</mo><mo>−</mo><mn>0.76</mn><mo stretchy="false">)</mo><mo>=</mo><mn>1.10</mn><mtext>&nbsp;V</mtext></mrow></math>
+</div>
+<p>両極を同じ物質にすると差がなくなり、起電力は 0 V です。</p>
+
+<h3>内部抵抗と分極</h3>
+<p>電流 <math><mi>I</mi></math> を流すと、端子の電圧 <math><mi>V</mi></math> は起電力より低くなります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>V</mi><mo>=</mo><mi>E</mi><mo>−</mo><mi>I</mi><msub><mi>r</mi><mn>0</mn></msub><mo>−</mo><mi>u</mi></mrow></math>
+</div>
+<p><math><msub><mi>r</mi><mn>0</mn></msub></math> は、電流を流すとすぐに電圧を下げる抵抗です。<math><mi>u</mi></math> は遅れて増える電圧で、反応する所の物質が足りなくなることなどから生まれます。これを分極といいます。このページでは、抵抗とコンデンサを並べた回路と同じ式で表します<Cite n={7} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mfrac><mrow><mi>d</mi><mi>u</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>I</mi><msub><mi>r</mi><mn>1</mn></msub><mo>−</mo><mi>u</mi></mrow><mi>τ</mi></mfrac></mrow></math>
+</div>
+<p>スイッチを切ると <math><mi>I</mi><msub><mi>r</mi><mn>0</mn></msub></math> はすぐに消え、分極は時間をかけて消えます。使ったあとに休ませた電池の電圧が少しずつ戻るのは、反応する物質が行きわたるためです<Cite n={2} />。連続して流している間は 2 つを区別しにくいので、図ではまとめて「内部抵抗」と示します。</p>
+
+<h3>容量と放電曲線</h3>
+<p>取り出せる電気の量を容量といい、電流と時間の積（mAh）で表します。使った割合が増えると起電力が下がり、内部抵抗も増えるため、電圧は放電曲線に沿って下がっていきます。大きな電流を流すときと寒いときは、取り出せる容量が減ります<Cite n={[2, 3]} />。</p>
+
+<h3>電球の電流</h3>
+<p>冷えたフィラメントの抵抗は点灯中の約 1/10 です<Cite n={10} />。そのためスイッチを入れた直後に大きな電流（突入電流）が流れ、温まる 30〜40 ミリ秒ほどで落ち着きます<Cite n={11} />。明るさは電圧の約 3.4 乗に比例するので<Cite n={9} />、電圧が少し下がるだけで目に見えて暗くなります。</p>
+
+<h3>充電できる電池とできない電池</h3>
+<p>充電は、外から逆向きに電流を流して両極の物質を元に戻す操作です。リチウムイオン電池では、リチウムイオンが黒鉛の層と正極の層の間を行き来するだけなので、極の形がほとんど変わりません。乾電池では反応で極の物質の形が変わり、逆向きに電流を流しても元に戻りません。ガスが出て液が漏れたり破裂したりするため、充電してはいけません<Cite n={2} />。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>起電力・内部抵抗・容量は、資料の図と表から読み取って直線でつないだ値<Cite n={[2, 3, 4, 5, 6]} />。製品による差は扱わない</li>
+  <li>内部抵抗のうち分極が占める割合と時定数は、リチウムイオン電池とニッケル水素電池では文献の値<Cite n={7} />。乾電池と鉛蓄電池では、近い組み合わせの電池で測られた 75 秒<Cite n={8} />と、割合 4 割を当てた仮の値</li>
+  <li>ダニエル電池の内部抵抗は、0 ℃ と 100 ℃ の実測値の間を補った 1.6 Ω<Cite n={12} />。鉛蓄電池の −20 ℃ の値は、−18 ℃ の増え方から決めた<Cite n={14} /></li>
+  <li>ボルタ電池は、使い始めの約 1 V が数分で約 0.3 V に下がる報告<Cite n={13} />に合わせ、3.6 Ω の内部抵抗と分極で表す。ダニエル電池とボルタ電池の容量 300 mAh は、亜鉛 0.37 g が溶けるとした仮の値</li>
+  <li>電球の抵抗は、電池ごとに決めた定格電圧（乾電池 1.5 V、リチウムイオン電池 3.7 V など）で点灯しているときの値</li>
+  <li>使い切ったあとは、内部抵抗が急に増えて電流が止まるとする。リチウムイオン電池に付く保護回路は省く</li>
+  <li>充電の電流は、リチウムイオン電池と鉛蓄電池が 1.6 A、ニッケル水素電池が 0.8 A。流した電気はすべてたまるとする</li>
+  <li>時間は、変化の速い間はゆっくり、落ち着くと最大で数百倍から千倍に早送りする。残りの量を動かしたときの経過時間は、はじめからその条件で使ったとして求める</li>
+  <li>図の粒は、実際の数を大きく減らしている。残りの量に合わせるため、反応した水素やリチウムを極の奥とのあいだで動かし、亜鉛や鉛は奥から補って描く</li>
+  <li>図のイオンは、種類ごとの数がほぼ一定になるように出し入れしている。鉛蓄電池の硫酸が放電で薄くなることや、ダニエル電池の溶液の濃さが変わることは、イオンの数には表していない</li>
+</ul>
