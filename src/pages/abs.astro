@@ -1,0 +1,83 @@
+---
+import Busy from '@components/Busy.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/abs/style.css';
+import { STEPS } from '../tools/abs/how';
+import { EXAMPLES, OWN, V0, WAYS } from '../tools/abs/params';
+import { ROAD_IDS, ROADS } from '../tools/abs/road';
+import Theory from '../tools/abs/Theory.astro';
+
+const RATES = [
+  [1, '実際の速さ'],
+  [0.25, '1/4'],
+  [0.05, '1/20'],
+] as const;
+const CARS = [
+  { name: 'ABS なし', col: '--c:var(--ab-off)' },
+  { name: 'ABS あり', col: '--c:var(--ab-on)' },
+];
+/** 当たった瞬間の印。長い線と短い線を交互に、中心から放射状に並べる */
+const BOOM = Array.from({ length: 14 }, (_, k) => {
+  const a = ((k + 0.5) * Math.PI) / 7;
+  const at = (r: number) => `${(r * Math.sin(a)).toFixed(1)} ${(-r * Math.cos(a)).toFixed(1)}`;
+  return k % 2 ? `M${at(31)}L${at(40)}` : `M${at(28)}L${at(47)}`;
+}).join('');
+---
+<ToolLayout id="abs" note="4 つの車輪を単純にしたモデルの計算結果です。実際の車が止まる距離とは異なります。">
+  <Fragment slot="desc">同じ速さの 2 台が同じ線から強くブレーキを踏みます。ABS のある車は車輪が滑りすぎる前にブレーキを緩めるので、止まりながら曲がれます。</Fragment>
+  <div class="tgrid">
+    <Panel hid="hd-f" title="急ブレーキの様子" fixed>
+      <Seg slot="aux" id="ab-rate" label="見る速さ" choices={RATES} value={0.25} />
+      <div class="ab-stage">
+        <label class="ab-eg"><span>例</span><span class="selbox bold"><select id="ab-eg" autocomplete="off">{EXAMPLES.map((e, i) => <option value={i}>{e.name}</option>)}<option value={OWN} hidden>自分で選んだ条件</option></select></span></label>
+        <div class="ab-cond">
+          <Seg id="ab-road" label="路面" choices={ROAD_IDS.map((r) => [r, ROADS[r].name] as const)} value="wet" />
+          <Seg id="ab-way" label="走り方" choices={WAYS} value="dodge" />
+        </div>
+        <div class="ab-fig" id="ab-fig">
+          <canvas id="ab-cv" tabindex="0" role="img" aria-label="並んでブレーキを掛ける 2 台の車。ドラッグか矢印キーで見る向きを変更"></canvas>
+          <canvas class="ab-in" id="ab-in" inert role="img" aria-label="前輪のブレーキの断面。ペダルから ABS ユニットを通って前輪のブレーキまで届く液の圧力"></canvas>
+          <div class="ab-view"><Seg id="ab-view" label="見る所" choices={[['road', '試験コース'], ['in', 'ブレーキの中']]} value="road" /></div>
+          <div class="ab-car" inert><Seg id="ab-car" label="見る車" choices={[['0', 'ABS なし'], ['1', 'ABS あり']]} value="1" /></div>
+          {CARS.map(({ name, col }, i) => (
+            <div class="ab-tag" id={`ab-tag${i}`} style={col} hidden><div>{name} <b></b> <small>km/h</small></div><div class="ab-hit" id={`ab-hit${i}`} hidden>衝突時 <b></b> <small>km/h</small></div></div>
+            <div class="ab-boom" id={`ab-boom${i}`} hidden><svg viewBox="-50 -50 100 100" aria-hidden="true"><path class="ab-rim" d={BOOM} /><path d={BOOM} /></svg></div>
+          ))}
+          <div class="ab-card ab-lens">
+            {CARS.map(({ name, col }, i) => <div style={col}><canvas id={`ab-wh${i}`} role="img" aria-label={`${name}の前輪と路面`}></canvas><p><strong>{name}</strong><b id={`ab-slip${i}`}></b><small id={`ab-unit${i}`}>%</small></p></div>)}
+          </div>
+          <div class="ab-card ab-mu"><p id="ab-note"></p><canvas id="ab-mu" role="img" aria-label="滑りと摩擦の関係"></canvas></div>
+          <p class="ab-msg" id="ab-msg" role="status" hidden></p>
+          <Busy id="ab-busy" text="読み込み中…" center />
+        </div>
+      </div>
+      <div class="tp ab-tp">
+        <button type="button" class="tp-ib" id="ab-home" title="最初へ" aria-label="最初へ"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="tp-pp" id="ab-pp" title="再生" aria-label="再生"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
+        <div class="tp-tl">
+          <div class="ab-ticks">{CARS.map(({ col }, i) => <span class="ab-tick" id={`ab-tick${i}`} style={col} hidden>衝突</span>)}</div>
+          <div class="tp-trk" id="ab-trk" role="slider" tabindex="0" aria-label="ブレーキを掛けてからの時間" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><div class="tp-rail"></div><div class="tp-fill" id="ab-fill"></div><div class="tp-th" id="ab-th"></div></div>
+          <div class="tp-tm"><span><b class="ab-t" id="ab-t">0.00</b> 秒</span><span>ブレーキを掛けてからの時間</span></div>
+        </div>
+      </div>
+    </Panel>
+    <div class="ab-low" id="ab-low">
+      <Panel hid="hd-s" title="車と車輪の速さ">
+        <canvas class="ab-sp" id="ab-sp" role="img" aria-label="車と前輪の速さの移り変わり"></canvas>
+        <div class="ab-key"><span><i class="ab-dash"></i>車の速さ</span><span><i></i>前輪の外周の速さ</span></div>
+      </Panel>
+      <Panel hid="hd-r" title="止まるまでの距離">
+        <div class="ab-res">{CARS.map(({ name, col }, i) => <div id={`ab-res${i}`} style={col}><strong>{name}</strong><b><span></span><small>m</small></b><i></i><em></em></div>)}</div>
+        <div class="ptab"><ParamRow d={V0} /></div>
+      </Panel>
+    </div>
+    <Collapsible hid="hd-how" title="しくみ" class="a-thy ab-how"><HowSteps steps={STEPS} /></Collapsible>
+    <Collapsible hid="hd-thy" title="動作原理と式"><Theory /></Collapsible>
+  </div>
+  <Fragment slot="script"><script>import '../tools/abs/client';</script></Fragment>
+</ToolLayout>

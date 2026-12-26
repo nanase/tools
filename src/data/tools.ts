@@ -83,7 +83,7 @@ const LIST = [
     t: 'PID制御',
     d: 'フィードバック制御の一種であるPID制御の応答を計算します',
     ic: 'pid',
-    r: ['pendulum', 'kalman', 'pole-zero', 'laplace'],
+    r: ['pendulum', 'kalman', 'abs', 'laplace'],
     k: 'フィードバック 比例 積分 微分 control ボート 川 自動調整 itae',
   },
   {
@@ -112,6 +112,15 @@ const LIST = [
     ic: 'is',
     r: ['kalman', 'pid', 'lens', 'rolling-shutter'],
     k: 'image stabilization stabilizer 手ブレ補正 手振れ補正 手ぶれ 手ブレ 手振れ ぶれ ブレ is ois ibis vr vc oss 光学式 レンズシフト センサーシフト ボディ内手ぶれ補正 ジャイロセンサー gyro 角速度 ボイスコイルモーター vcm ホール素子 シャッター速度 焦点距離 露光 望遠 夜景 流し撮り カメラ camera 写真 photo',
+  },
+  {
+    id: 'abs',
+    c: '制御',
+    t: 'ABS',
+    d: '急ブレーキを掛けた車が止まる距離を ABS のありなしで比べます',
+    ic: 'ab',
+    r: ['pid', 'engine', 'signal-intersection', 'kalman'],
+    k: 'abs anti-lock braking system antilock brake アンチロックブレーキ アンチロックブレーキシステム アンチロック・ブレーキ・システム ブレーキ brake braking 急ブレーキ 制動 制動距離 停止距離 braking distance stopping distance 車輪 タイヤ tire tyre ロック wheel lock 滑り スリップ スリップ率 slip ratio 摩擦 摩擦係数 friction 路面 舗装 濡れた路面 雨 砂利 gravel 雪道 圧雪 snow 氷 凍結 ice burckhardt ハンドル 操舵 steering 回避 キャリパー caliper ディスクブレーキ disc brake ブレーキパッド マスターシリンダー master cylinder 油圧 hydraulic 保持弁 減圧弁 ソレノイドバルブ solenoid valve 車輪速センサー wheel speed sensor 自動車 車 car vehicle',
   },
   {
     id: 'biquad',
@@ -795,7 +804,7 @@ const LIST = [
     t: 'エンジン',
     d: 'CT125 をもとにした単気筒エンジンの排気音とトルク・出力を再現します',
     ic: 'en',
-    r: ['vvvf', 'transmission', 'doppler', 'spectrum'],
+    r: ['vvvf', 'transmission', 'doppler', 'abs'],
     k: 'engine エンジン honda ホンダ 空冷 単気筒 single cylinder 4 stroke 4 ストローク ハンターカブ hunter cub ct125 スーパーカブ super cub ja65 ja55 排気音 exhaust マフラー muffler silencer 触媒 吸気 intake トルク torque 出力 power 回転数 rpm 空ぶかし アイドリング idle 燃焼 combustion wiebe 筒内圧 p-v 体積効率 導波管 waveguide 物理モデル physical model オーディオ audio 音響モデル',
   },
   {
