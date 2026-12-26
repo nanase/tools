@@ -1,6 +1,7 @@
 /** 信号つき交差点の計算: 道の寸法、信号の切り替わり、車と歩行者の流れ、設定を変えた後の見込み */
 import { describe, expect, it } from 'vitest';
 import { corners, front, SPEC, tail } from '../src/tools/signal-intersection/driving';
+import { roadOutline } from '../src/tools/signal-intersection/ground';
 import { ARROW_MAX, TIME_DEFS } from '../src/tools/signal-intersection/params';
 import {
   axisOf,
@@ -11,9 +12,10 @@ import {
   exampleOf,
   PRESETS,
 } from '../src/tools/signal-intersection/presets';
-import { type Cross, type Layout, Road } from '../src/tools/signal-intersection/road';
+import { type Cross, type Layout, Road, SIDEWALK, toArm } from '../src/tools/signal-intersection/road';
 import { Scenario } from '../src/tools/signal-intersection/scenario';
 import { Plan, type Timing } from '../src/tools/signal-intersection/signal';
+import { heads, poles } from '../src/tools/signal-intersection/town';
 import { type Flow, Traffic } from '../src/tools/signal-intersection/traffic';
 
 const BAYS: readonly Bay[] = ['none', 'left', 'right', 'both'];
@@ -119,6 +121,58 @@ describe('道の寸法', () => {
       lane = (arm: number, move: string) => road.paths.find((p) => p.arm === arm && p.move === move)?.lane;
     expect([lane(0, 'R'), lane(0, 'L')]).toEqual([-1, 2]);
     expect([lane(1, 'R'), lane(1, 'L')]).toEqual([0, 0]);
+  });
+});
+
+describe('信号機の位置', () => {
+  type XY = { x: number; y: number };
+  /** 描いている車道の輪郭を o だけ広げた多角形 */
+  const outline = (road: Road, o: number): XY[] => {
+    const pts: XY[] = [],
+      g = { beginPath() {}, closePath() {}, lineTo: (x: number, y: number) => pts.push({ x, y }) };
+    roadOutline(g as unknown as CanvasRenderingContext2D, road, o);
+    return pts;
+  };
+  const inside = (p: XY, pts: readonly XY[]): boolean =>
+    pts.reduce((odd, a, i) => {
+      const b = pts[(i + 1) % pts.length];
+      return a.y > p.y !== b.y > p.y && p.x < a.x + ((p.y - a.y) * (b.x - a.x)) / (b.y - a.y) ? !odd : odd;
+    }, false);
+  const axes = [1, 2, 3].flatMap((through) => BAYS.map((bay): [number, Bay] => [through, bay]));
+
+  it.each(CROSSES)('横断歩道が %s のとき、どの車線の組でも、柱は歩道の上に、灯器は来る車の車線の上にある', (cross) => {
+    /* 組が多いので、外れたものだけを集めて最後に 1 回比べる */
+    const bad: string[] = [];
+    /* 東西と南北を入れ替えた組は、90 度回した同じ形なので省く */
+    for (const [n, ew] of axes.entries())
+      for (const ns of axes.slice(n)) {
+        const road = new Road(layout(ew, ns, cross)),
+          all = poles(road),
+          r = Math.max(...all.map((p) => p.r)),
+          kerb = outline(road, r),
+          back = outline(road, SIDEWALK - r),
+          check = (ok: boolean, what: string): void => {
+            if (!ok) bad.push(`東西 ${ew.join('・')}、南北 ${ns.join('・')}: ${what}`);
+          };
+        check(all.length === (cross === 'none' ? 8 : 16), '柱の数');
+        for (const [i, p] of all.entries()) {
+          check(!inside(p, kerb), `柱 ${i} が車道の中`);
+          check(inside(p, back), `柱 ${i} が歩道の外`);
+          check(
+            all.slice(i + 1).every((q) => Math.hypot(p.x - q.x, p.y - q.y) > 1),
+            `柱 ${i} がほかの柱に近い`,
+          );
+        }
+        for (const [i, { arm, at }] of heads(road).entries()) {
+          const [x, y] = at(0, 0, 0),
+            l = toArm(arm, x, y),
+            sec = road.sec(arm);
+          check(l.y > sec.mid && l.y < sec.in, `灯器 ${i} が車線の外`);
+          /* 1 つは交差点の向こう側、もう 1 つは停止線の横 */
+          check(i % 2 ? Math.abs(l.x - road.stopX[arm % 2]) < 1 : l.x < -road.other(arm).in, `灯器 ${i} の前後の位置`);
+        }
+      }
+    expect(bad).toEqual([]);
   });
 });
 
