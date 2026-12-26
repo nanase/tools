@@ -154,6 +154,10 @@
 @media (--pc){
   /* 左右の 2 列だけを包み、式の留まる範囲をその中に限る。「計算の決まりと出典」に重ねないため */
   .sci-cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) 392px;align-items:start}
+  /* 2 列にしてすぐの幅ではキーが狭いので、tan⁻¹ や ×10ⁿ が収まるまで字を縮める。幅 1160 からは元の大きさ */
+  .sci-pals{gap:clamp(10px,calc(10px + (100vw - 1000px)/40),14px)}
+  .sci-pals .sci-pal{gap:clamp(5px,calc(5px + (100vw - 1000px)/160),6px)}
+  .sci-pals .sci-t:not([data-o],[data-d],[data-act],.sci-eq,.sci-a){font-size:clamp(17px,calc(17px + (100vw - 1000px)/40),21px)}
   /* 右の欄が長くても、式と答えを画面に残す。画面に入りきらない高さなら、下端のキーまで見えてから留める */
   .sci-main{position:sticky;top:min(calc(var(--rail-h) + 12px),calc(100vh - var(--sci-h,0px) - 12px))}
 }
