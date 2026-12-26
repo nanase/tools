@@ -58,38 +58,38 @@ const REFS: readonly RefItem[] = [
 ];
 ---
 <h3>電圧と損失</h3>
-<p>電力 <math><mi>P</mi></math> を電圧 <math><mi>V</mi></math> で送ると、電流は <math><mi>I</mi><mo>=</mo><mi>P</mi><mo>/</mo><mi>V</mi></math> です。電線で失われる電力は次のようになります。</p>
+<p>電力 <math><mi>P</mi></math> を電圧 <math><mi>V</mi></math> で送ると電流は <math><mi>I</mi><mo>=</mo><mi>P</mi><mo>/</mo><mi>V</mi></math> です。電線で失われる電力は次のようになります。</p>
 <div class="eqs"><math display="block"><mrow><msub><mi>P</mi><mtext>損失</mtext></msub><mo>=</mo><mi>R</mi><msup><mi>I</mi><mn>2</mn></msup><mo>=</mo><mi>R</mi><msup><mrow><mo>(</mo><mfrac><mi>P</mi><mi>V</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mspace width="1.6em"/><mi>R</mi><mo>=</mo><mn>2</mn><mi>r</mi><mi>l</mi></mrow></math></div>
-<p>記号: <math><mi>r</mi></math> は電線 1 本の 1 km あたりの抵抗、<math><mi>l</mi></math> は電線の長さです。行きと帰りの 2 本に電流が流れるため、2 倍します。</p>
-<p>電圧を 2 倍にすると電流は半分、損失は 4 分の 1 になります。短い電線なら、この関係は交流でも直流でも同じです。</p>
+<p>記号: <math><mi>r</mi></math> は電線 1 本の 1 km あたりの抵抗、<math><mi>l</mi></math> は電線の長さです。行きと帰りの 2 本に電流が流れるので 2 倍します。</p>
+<p>電圧を 2 倍にすると電流は半分、損失は 4 分の 1 になります。この関係は短い電線なら交流でも直流でも同じです。</p>
 
 <h3>届く電力の上限</h3>
 <p>電流が増えると電線の途中で電圧が下がり、家の側の電圧 <math><msub><mi>V</mi><mn>1</mn></msub></math> は送り出した電圧 <math><msub><mi>V</mi><mn>0</mn></msub></math> より低くなります。直流では次の式になります。</p>
 <div class="eqs"><math display="block"><mrow><msub><mi>V</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mn>0</mn></msub><mo>+</mo><msqrt><mrow><msubsup><mi>V</mi><mn>0</mn><mn>2</mn></msubsup><mo>−</mo><mn>4</mn><mi>R</mi><mi>P</mi></mrow></msqrt></mrow><mn>2</mn></mfrac></mrow></math>
 <math display="block"><mrow><msub><mi>P</mi><mtext>上限</mtext></msub><mo>=</mo><mfrac><msubsup><mi>V</mi><mn>0</mn><mn>2</mn></msubsup><mrow><mn>4</mn><mi>R</mi></mrow></mfrac></mrow></math></div>
-<p>家で使う電力が上限を超えると、電流を増やしても届く電力は増えません。図では、上限まで届いた状態に「電力が足りない」と示します。</p>
+<p>家で使う電力が上限を超えると電流を増やしても届く電力は増えません。図では上限まで届いた状態に「電力が足りない」と示します。</p>
 
 <h3>長い交流の電線</h3>
-<p>交流では、電流が作る磁界（インダクタンス）と、2 本の電線の間にたまる電気（静電容量）も影響します。どちらも長さに沿って散らばっているため、次の式で解きます<Cite n={1} />。</p>
+<p>交流では電流が作る磁界（インダクタンス）と 2 本の電線の間にたまる電気（静電容量）も影響します。どちらも長さに沿って散らばっているので次の式で解きます<Cite n={1} />。</p>
 <div class="eqs"><math display="block"><mrow><msub><mi>V</mi><mn>0</mn></msub><mo>=</mo><msub><mi>V</mi><mn>1</mn></msub><mi>cosh</mi><mi>γ</mi><mi>l</mi><mo>+</mo><mi>Z</mi><msub><mi>I</mi><mn>1</mn></msub><mi>sinh</mi><mi>γ</mi><mi>l</mi></mrow></math>
 <math display="block"><mrow><msub><mi>I</mi><mn>0</mn></msub><mo>=</mo><mfrac><msub><mi>V</mi><mn>1</mn></msub><mi>Z</mi></mfrac><mi>sinh</mi><mi>γ</mi><mi>l</mi><mo>+</mo><msub><mi>I</mi><mn>1</mn></msub><mi>cosh</mi><mi>γ</mi><mi>l</mi></mrow></math>
 <math display="block"><mrow><mi>γ</mi><mo>=</mo><msqrt><mrow><mo stretchy="false">(</mo><mn>2</mn><mi>r</mi><mo>+</mo><mi>j</mi><mi>ω</mi><mi>L</mi><mo stretchy="false">)</mo><mi>j</mi><mi>ω</mi><mi>C</mi></mrow></msqrt></mrow></math>
 <math display="block"><mrow><mi>Z</mi><mo>=</mo><msqrt><mfrac><mrow><mn>2</mn><mi>r</mi><mo>+</mo><mi>j</mi><mi>ω</mi><mi>L</mi></mrow><mrow><mi>j</mi><mi>ω</mi><mi>C</mi></mrow></mfrac></msqrt></mrow></math></div>
-<p>記号: 添字の 0 は風車の側、1 は家の側です。<math><mi>ω</mi></math> は 50 Hz の角周波数、<math><mi>L</mi></math> と <math><mi>C</mi></math> は 1 km あたりのインダクタンスと静電容量で、電線の半径 <math><mi>a</mi></math> と 2 本の間隔 <math><mi>D</mi></math> から求めます<Cite n={[1, 2]} />。</p>
+<p>記号: 添字の 0 は風車の側、1 は家の側です。<math><mi>ω</mi></math> は 50 Hz の角周波数です。<math><mi>L</mi></math> と <math><mi>C</mi></math> は 1 km あたりのインダクタンスと静電容量で、電線の半径 <math><mi>a</mi></math> と 2 本の間隔 <math><mi>D</mi></math> から求めます<Cite n={[1, 2]} />。</p>
 <div class="eqs"><math display="block"><mrow><mi>L</mi><mo>=</mo><mfrac><msub><mi>μ</mi><mn>0</mn></msub><mi>π</mi></mfrac><mrow><mo>(</mo><mi>ln</mi><mfrac><mi>D</mi><mi>a</mi></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><mo>)</mo></mrow></mrow></math>
 <math display="block"><mrow><mi>C</mi><mo>=</mo><mfrac><mrow><mi>π</mi><msub><mi>ε</mi><mn>0</mn></msub></mrow><mrow><mi>ln</mi><mo stretchy="false">(</mo><mi>D</mi><mo>/</mo><mi>a</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></math></div>
 
 <h3>充電電流</h3>
-<p>静電容量に出入りする電流が充電電流です。家で電気を使わなくても流れ、大きさはおよそ次のとおりです。</p>
+<p>静電容量に出入りする電流が充電電流です。家で電気を使わなくても流れます。大きさはおよそ次のとおりです。</p>
 <div class="eqs"><math display="block"><mrow><msub><mi>I</mi><mtext>充電</mtext></msub><mo>≈</mo><mi>ω</mi><mi>C</mi><mi>l</mi><mi>V</mi></mrow></math></div>
-<p>電圧を上げると、家へ送る電流は減り、充電電流は増えます。そのため、長い交流の電線には損失が最小になる電圧があります。家の側の電圧が、送り出した電圧より高くなることもあります<Cite n={6} />。</p>
-<p>直流で充電電流が流れるのは、送り始めと電圧を変えたときだけです<Cite n={4} />。</p>
+<p>電圧を上げると家へ送る電流は減り、充電電流は増えます。そのため長い交流の電線には損失が最小になる電圧があります。送り出した電圧より家の側の電圧が高くなることもあります<Cite n={6} />。</p>
+<p>直流で充電電流が流れるのは送り始めと電圧を変えたときだけです<Cite n={4} />。</p>
 
 <h3>実際の送電との違い</h3>
-<p>この模型では、家 1 軒の電力だけを長い電線で送ります。使う電力に比べて充電電流がとても大きくなるため、長い交流の損失の割合は実際の送電網よりずっと大きく出ます。</p>
-<p>実際の送電線は、多くの家や工場の電力をまとめて送ります。さらに、途中の変電所などに分路リアクトルという設備を置いて充電電流を打ち消し、電圧の上がりすぎも抑えます<Cite n={5} />。</p>
-<p>交流には、変圧器で電圧を手軽に変えられる利点があります。直流は電圧を変える設備が高価なので、電線の費用の差がそれを上回る長い送電や、充電電流が大きい海底ケーブルなどで選ばれます<Cite n={4} />。</p>
-<p>大型の風車の発電機は多くが 660 V ほどで<Cite n={8} />、風車の中の変圧器で 36,000 V 級などに上げます<Cite n={9} />。配電用の変電所では 6,600 V に、電柱の変圧器では 100 V か 200 V に下げます<Cite n={7} />。</p>
+<p>この模型では家 1 軒の電力だけを長い電線で送ります。使う電力に比べて充電電流がとても大きくなるため、長い交流の電線では損失の割合が実際の送電網よりずっと大きく出ます。</p>
+<p>実際の送電線は多くの家や工場の電力をまとめて送ります。途中の変電所などには分路リアクトルという設備を置いて充電電流を打ち消し、電圧の上がりすぎも抑えます<Cite n={5} />。</p>
+<p>交流には変圧器で電圧を手軽に変えられる利点があります。直流は電圧を変える設備が高価です。そのため電線の費用の差がそれを上回る長い送電や、充電電流が大きい海底ケーブルなどで選ばれます<Cite n={4} />。</p>
+<p>大型の風車の発電機は多くが 660 V ほどです<Cite n={8} />。これを風車の中の変圧器で 36,000 V 級などに上げます<Cite n={9} />。配電用の変電所では 6,600 V に、電柱の変圧器では 100 V か 200 V に下げます<Cite n={7} />。</p>
 
 <h3>出典</h3>
 <Refs items={REFS} />
@@ -97,12 +97,12 @@ const REFS: readonly RefItem[] = [
 <h3>このツールで決めたこと</h3>
 <ul class="tl">
   <li>電線の抵抗の標準は 1 本 1 km あたり 0.5 Ω。断面積 58 mm² の鋼心アルミより線の 0.497 Ω に合わせた<Cite n={3} /></li>
-  <li>1 km あたりのインダクタンス 2.0 mH と静電容量 5.8 nF は、半径 5 mm の電線 2 本を 60 cm 離して張ったとする計算値。抵抗を変えても、この 2 つは変えない</li>
-  <li>家の電気製品は、電圧が変わっても同じ電力を使い、力率は 1 とする</li>
+  <li>1 km あたりのインダクタンス 2.0 mH と静電容量 5.8 nF は半径 5 mm の電線 2 本を 60 cm 離して張ったとする計算値。抵抗を変えてもこの 2 つは変えない</li>
+  <li>家の電気製品は電圧が変わっても同じ電力を使い、力率は 1 とする</li>
   <li>変圧器と変換器の損失、電線の周りの空気へ漏れる電流、温度による抵抗の変化は省く</li>
   <li>電線が耐えられる電流と電圧は考えない</li>
-  <li>「電圧が低い」は 95 V 未満、「電圧が高い」は 107 V を超えたときに示す。標準電圧 100 V で電気を供給するときに保つと定められた 101 ± 6 V の範囲を、この家に当てはめた<Cite n={10} /></li>
-  <li>家の灯りは、家の側の電圧が送り出した電圧の 3 割を切ると消えるように描く</li>
-  <li>電流の点は、交流では 3 秒で 1 往復させる。実際は 1 秒に 50 往復する</li>
-  <li>電線の長さは、10 km 前後から途中を省いて描く</li>
+  <li>「電圧が低い」は 95 V 未満、「電圧が高い」は 107 V を超えたときに示す。標準電圧 100 V の供給で保つと定められた 101 ± 6 V の範囲をこの家に当てはめた<Cite n={10} /></li>
+  <li>家の側の電圧が、送り出した電圧の 3 割を切ると家の灯りが消えるように描く</li>
+  <li>交流の電流の点は 3 秒で 1 往復させる。実際は 1 秒に 50 往復する</li>
+  <li>電線は 10 km 前後の長さから途中を省いて描く</li>
 </ul>

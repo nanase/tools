@@ -14,8 +14,8 @@ import { EXAMPLES, KM, KM_TICKS, LANES, PARAMS } from '../tools/power-transmissi
 import Theory from '../tools/power-transmission/Theory.astro';
 import { LONGEST } from '../tools/power-transmission/talk';
 ---
-<ToolLayout id="power-transmission" note="交流は 50 Hz の実効値です。長い交流の電線では電圧と電流が変わる時刻がずれるため、2 つを掛けても電力と一致しません。電線の損失は往復 2 本分で、変圧器と変換器の損失は 0 としています。">
-  <Fragment slot="desc">送る電圧と電線の長さを変えて、風車から家までの損失を比べられます。電線とつまみの溝の色は、送り出した電力のうち失われる割合を表します。</Fragment>
+<ToolLayout id="power-transmission" note="交流は 50 Hz の実効値です。長い交流の電線では電圧と電流が変わる時刻がずれるため、2 つを掛けても電力と一致しません。電線の損失は往復 2 本分です。変圧器と変換器の損失は 0 としています。">
+  <Fragment slot="desc">送る電圧と電線の長さを変えて風車から家までの損失を比べられます。送り出した電力のうち失われる割合を電線とつまみの溝の色で表します。</Fragment>
   <div class="tgrid">
     <Panel hid="hd-fig" title="風車から家まで" fixed>
       <div class="pwr-stage" id="pwr-stage">
@@ -57,7 +57,7 @@ import { LONGEST } from '../tools/power-transmission/talk';
             <div class="pwr-lb"><label for="pwr-l">電線の長さ</label><output for="pwr-l"><span id="pwr-lo"></span><i id="pwr-lu"></i></output></div>
             <div class="sl"><input type="range" id="pwr-l" min="0" max={KM.length - 1} step="1" value={KM.indexOf(1)} /></div>
             <div class="pwr-tick" aria-hidden="true">{KM_TICKS.map((t, i) => <span style={`left:${(i * 100) / (KM_TICKS.length - 1)}%`}>{t}</span>)}</div>
-            <p class="pwr-lg"><span id="pwr-charge" inert>交流は、充電電流を打ち消す設備がない場合の値</span></p>
+            <p class="pwr-lg"><span id="pwr-charge" inert>充電電流を打ち消す設備がない場合の交流の値</span></p>
           </div>
         </div>
       </div>

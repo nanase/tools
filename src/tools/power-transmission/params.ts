@@ -52,7 +52,7 @@ export const PARAMS: readonly (ParamDef & { k: Key })[] = [
     nm: '発電機の電圧',
     sym: '',
     name: '発電機の電圧',
-    sub: '変圧器や変換器を外すと、この電圧のまま送る',
+    sub: '変圧器や変換器を外すとこの電圧のまま送る',
     unit: 'V',
     min: 100,
     max: 690,
