@@ -353,7 +353,7 @@ const LIST = [
     t: 'CD',
     d: 'レーザーの光でピットを読むプレーヤーのしくみを確かめます',
     ic: 'cd',
-    r: ['pcm', 'mp3', 'led', 'oversampling'],
+    r: ['audio-corruption', 'mp3', 'led', 'oversampling'],
     k: 'cd compact disc コンパクトディスク cd-da 音楽cd audio cd 光ディスク optical disc cdプレーヤー cdプレイヤー cd player 円盤 ディスク disc disk ピット pit ランド land トラック track らせん spiral レーザー laser 半導体レーザー laser diode 赤外線 infrared 780 nm 対物レンズ objective lens 開口数 numerical aperture na ピックアップ pickup 光ピックアップ optical pickup 受光部 フォトダイオード photodiode 非点収差法 astigmatism 円柱レンズ cylindrical lens ビームスプリッタ beam splitter ピント フォーカス focus サーボ servo トラッキング tracking 回折 diffraction 干渉 interference 反射 線速度一定 clv constant linear velocity 回転数一定 cav constant angular velocity 回転数 rpm 線速度 efm 8-14 変調 eight-to-fourteen modulation チャンネルビット channel bit 誤り訂正 error correction circ リードソロモン reed solomon インターリーブ interleave レッドブック red book iec 60908 ecma-130 44.1 khz 16 bit 反り warp プレーヤー シミュレータ simulator webgl',
   },
   {
@@ -700,6 +700,15 @@ const LIST = [
     k: 'mp3 mpeg-1 audio layer iii layer 3 圧縮 非可逆 lossy compression ビットレート bitrate kbps cbr ローパス lowpass low-pass 音質 聴き比べ スペクトログラム spectrogram マスキング masking 閾値 心理音響 psychoacoustics nmr mdct フィルタバンク 量子化 quantization ハフマン huffman フレーム frame グラニュール granule ビットリザーバ bit reservoir プリエコー pre-echo ジョイントステレオ joint stereo m/s lame エンコーダ encoder オーディオ audio',
   },
   {
+    id: 'audio-corruption',
+    c: '音声形式',
+    t: '音声の破損',
+    d: 'ファイルの中身をなぞって壊し音がどう崩れるかを聴きます',
+    ic: 'gl',
+    r: ['image-corruption', 'adpcm', 'mp3', 'cd'],
+    k: 'corruption corrupt glitch グリッチ グリッチノイズ データベンディング databending 破損 壊す 壊れる 壊れた音 音飛び ノイズ noise 雑音 ビット反転 bit flip ビット誤り 欠落 バイト byte ファイル file 復号 decode デコード pcm lpcm wav riff adpcm ima dvi ブロック block mp3 フレーム frame 同期 sync ビットリザーバ bit reservoir ヘッダ header サンプリング周波数 誤りの伝播 error propagation 誤り耐性 error resilience オーディオ audio',
+  },
+  {
     id: 'png',
     c: '画像形式',
     t: 'PNG',
@@ -714,7 +723,7 @@ const LIST = [
     t: 'GIF',
     d: 'GIF の LZW 圧縮で辞書が育つ様子を 1 符号ずつ追います',
     ic: 'gif',
-    r: ['png', 'jpeg', 'clustering', 'svg-theme-checker'],
+    r: ['png', 'jpeg', 'clustering', 'video-compression'],
     k: 'gif graphics interchange format 画像 可逆圧縮 lossless compression lzw 辞書 dictionary 符号長 clear eoi kwkwk パレット palette カラーテーブル color table 減色 median cut ディザ dither 誤差拡散 floyd-steinberg インターレース interlace 透過色 transparent サブブロック sub-block 16進ダンプ hex dump',
   },
   {
@@ -723,7 +732,7 @@ const LIST = [
     t: 'JPEG',
     d: 'JPEG に符号化する過程を順に解説して圧縮の結果と画質を比べます',
     ic: 'jp',
-    r: ['png', 'image-optimizer', 'image-corruption', 'color-space'],
+    r: ['png', 'image-optimizer', 'video-compression', 'color-space'],
     k: 'jpeg jpg 画像 圧縮 image compression dct 離散コサイン変換 量子化 quantization ハフマン huffman ジグザグ zigzag ycbcr 色差 間引き chroma subsampling 4:2:0 ブロックノイズ psnr',
   },
   {
@@ -732,8 +741,17 @@ const LIST = [
     t: '画像の破損',
     d: 'PNG・JPEG・GIF を同じ操作で壊して崩れ方を比べます',
     ic: 'crp',
-    r: ['png', 'jpeg', 'gif', 'qr-code'],
+    r: ['audio-corruption', 'jpeg', 'gif', 'qr-code'],
     k: 'corruption corrupt glitch グリッチ 破損 壊す 壊れる ビット反転 bit flip 16進 png jpeg gif deflate フィルタ filter crc adler dc 差分 リスタート restart rst dri lzw 辞書 clear サブブロック 砂嵐 ヘッダ header ihdr sof dqt dht',
+  },
+  {
+    id: 'video-compression',
+    c: '画像形式',
+    t: '動画の圧縮',
+    d: '前のコマを写して差だけを書くしくみを追います',
+    ic: 'vc',
+    r: ['jpeg', 'gif', 'image-corruption', 'analog-tv'],
+    k: 'video compression 動画 圧縮 映像 ムービー movie コーデック codec h.264 h264 avc h.265 hevc mpeg mpeg-4 mp4 webm av1 vp9 フレーム間予測 inter prediction フレーム内予測 intra prediction 動き補償 motion compensation 動きベクトル motion vector 動き探索 motion estimation 残差 residual 差分 マクロブロック macroblock ブロック block iフレーム i frame pフレーム p frame bフレーム b frame キーフレーム key frame gop スキップ skip dct 量子化 quantization 指数ゴロム exp-golomb ビットレート bitrate データ量 ファイルサイズ 容量 コマ 4:2:0 差の絶対値 sad 非可逆 lossy',
   },
   {
     id: 'image-optimizer',
@@ -777,7 +795,7 @@ const LIST = [
     t: 'カメラレンズ',
     d: '実在のレンズのデータで光線を追跡してボケや収差を再現します',
     ic: 'ln',
-    r: ['focusing-mask', 'autofocus', 'raytracing', 'rolling-shutter'],
+    r: ['focusing-mask', 'autofocus', 'raytracing', 'polarization'],
     k: 'lens camera optics レンズ カメラ 光学 光線追跡 ray tracing 絞り aperture f値 焦点距離 focal length ピント focus 被写界深度 depth of field ボケ bokeh 玉ボケ 収差 aberration ザイデル seidel 球面収差 コマ 非点収差 像面湾曲 歪曲 distortion 色収差 chromatic 周辺減光 vignetting ダブルガウス double gauss テッサー tessar トリプレット triplet アクロマート achromat 望遠 広角 webgl',
   },
   {
@@ -795,7 +813,7 @@ const LIST = [
     t: 'ハロ（暈）',
     d: '氷晶に通した光線を追って日暈・幻日・環天頂アークの空を描きます',
     ic: 'hl',
-    r: ['lens', 'prism-lens', 'moon', 'snow-crystal'],
+    r: ['lens', 'prism-lens', 'sky-color', 'snow-crystal'],
     k: 'halo ハロー 日暈 月暈 暈 かさ 内暈 22度 外暈 46度 幻日 幻月 sun dog parhelion 幻日環 parhelic circle 環天頂アーク circumzenithal 環水平アーク circumhorizontal 太陽柱 sun pillar タンジェントアーク 上端接弧 外接ハロ tangent arc パリーアーク parry ローウィッツアーク lowitz ラテラルアーク 120度幻日 錐面 pyramidal 9度 氷晶 ice crystal 六角柱 巻雲 cirrus ダイヤモンドダスト diamond dust 大気光学 atmospheric optics 大気光象 薄明 夕焼け 地球の影 光線追跡 ray tracing モンテカルロ monte carlo webgl',
   },
   {
@@ -804,8 +822,17 @@ const LIST = [
     t: 'プリズムとレンズ',
     d: 'プリズムやレンズを置いて光の分かれ方を見ます',
     ic: 'prl',
-    r: ['lens', 'halo', 'raytracing', 'color-space'],
+    r: ['lens', 'halo', 'raytracing', 'polarization'],
     k: 'prism lens optics プリズム レンズ 光学 ペンタプリズム pentaprism 半円形レンズ 半円レンズ semicircular 分光 spectrum スペクトル 虹 rainbow 分散 dispersion 屈折 refraction 屈折率 refractive index スネルの法則 snell 反射 reflection 全反射 total internal reflection 臨界角 critical angle フレネル fresnel 部分反射 凸レンズ 凹レンズ 焦点 焦点距離 focal length 色収差 chromatic aberration 凹面鏡 concave mirror 平面鏡 ハーフミラー beam splitter 水滴 droplet 光ファイバー optical fiber ニュートン newton 白色光 白い光 レーザー laser 波長 wavelength sellmeier セルマイヤー bk7 sf11 クラウンガラス フリントガラス アクリル ダイヤモンド 幾何光学 光線 ray 光学ベンチ',
+  },
+  {
+    id: 'polarization',
+    c: '画像・光学',
+    t: '偏光',
+    d: '偏光板を回して消える光と残る光を見比べます',
+    ic: 'pol',
+    r: ['prism-lens', 'halo', 'raytracing', 'analog-tv'],
+    k: 'polarization polarisation 偏光 偏光板 偏光フィルター polarizer polarizing filter cpl pl フィルター 偏光サングラス sunglasses 直線偏光 linear 円偏光 circular 楕円偏光 elliptical 透過軸 transmission axis マリュスの法則 malus ブリュースター角 brewster angle 反射 reflection フレネル fresnel 水面 water ショーウィンドウ ガラス glass 青空 blue sky レイリー散乱 rayleigh scattering 液晶 lcd liquid crystal tn 画素 pixel 複屈折 birefringence 波長板 wave plate 位相差 retardation セロハンテープ tape 旋光 optical rotation 3d 映画 立体映画 めがね glasses 振動 電場 electric field 横波 transverse wave ジョーンズ行列 jones matrix カメラ camera webgl',
   },
   {
     id: 'focusing-mask',
@@ -877,7 +904,7 @@ const LIST = [
     t: 'レイトレーシング',
     d: '光線の反射と屈折をたどって絵を収束させます',
     ic: 'rt',
-    r: ['shading', 'antialias', 'normal-map', 'lens'],
+    r: ['shading', 'antialias', 'shadow', 'lens'],
     k: 'ray tracing raytracing レイトレーシング レイトレ パストレーシング path tracing cg コンピュータグラフィックス レンダリング rendering モンテカルロ monte carlo 光線 反射 屈折 グローバルイルミネーション global illumination 間接光 コースティクス caustics コーネルボックス cornell box brdf ggx nee 次イベント推定 next event estimation mis 重点的サンプリング importance sampling ウィッテッド whitted ロシアンルーレット russian roulette 被写界深度 色温度 rmse spp サンプル数 ノイズ 収束',
   },
 
@@ -887,8 +914,17 @@ const LIST = [
     t: 'シェーディング',
     d: '同じ光と材質で反射モデルを並べて見比べます',
     ic: 'sh',
-    r: ['raytracing', 'normal-map', 'texture-filter', 'white-balance'],
+    r: ['raytracing', 'normal-map', 'shadow', 'white-balance'],
     k: 'shading シェーディング brdf 反射モデル lambert ランバート phong フォン blinn ブリン cook-torrance クック トランス ggx trowbridge-reitz マイクロファセット microfacet pbr 物理ベース physically based レンダリング rendering ローブ lobe ハイライト specular 鏡面 拡散 diffuse フレネル fresnel schlick smith 遮蔽 粗さ roughness 金属 metal メタリック metallic ファーネステスト ホワイトファーネステスト white furnace test 多重散乱 kulla conty グーロー gouraud フラット flat 補間 cg コンピュータグラフィックス',
+  },
+  {
+    id: 'shadow',
+    c: 'CG',
+    t: 'シャドウマップ',
+    d: '光源から見た深度で 3D の影を描きます',
+    ic: 'shd',
+    r: ['raytracing', 'shading', 'normal-map', 'solar-eclipse'],
+    k: 'shadow map shadow mapping シャドウマップ シャドウマッピング 影 シャドウ shadow 光源 light 太陽 平行光源 directional light 点光源 スポットライト spot light 深度 depth デプス 深度バッファ depth buffer z バッファ デプスマップ depth map 奥行き 解像度 エイリアシング aliasing ジャギー ギザギザ シャドウアクネ shadow acne しま模様 バイアス bias depth bias slope scale bias ピーターパン現象 peter panning pcf percentage closer filtering pcss percentage closer soft shadows ソフトシャドウ soft shadow 半影 penumbra 本影 umbra 木漏れ日 フィルタ ポアソンディスク vogel cg コンピュータグラフィックス ゲーム gpu webgl レンダリング rendering',
   },
   {
     id: 'normal-map',
@@ -918,6 +954,15 @@ const LIST = [
     ic: 'tf',
     r: ['antialias', 'image-resize', 'shading', 'sampling-theorem'],
     k: 'texture filter filtering テクスチャフィルタ テクスチャフィルタリング テクスチャマッピング texture mapping ミップマップ mipmap mip map mipmapping lod 詳細度 level of detail 最近傍 nearest point バイリニア bilinear トライリニア トリリニア trilinear 異方性 異方性フィルタ anisotropic af 16x 8x ちらつき モアレ moire エイリアシング aliasing ジャギー 縮小 minification 拡大 magnification ピラミッド pyramid ゲーム 画質設定 レースゲーム 道路 白線 運転 アクセル ブレーキ エンジン音 gpu シェーダ shader webgl cg コンピュータグラフィックス',
+  },
+  {
+    id: 'sky-color',
+    c: 'CG',
+    t: '空の色',
+    d: '空気やちりの量を変えて地球や火星の空の色を計算します',
+    ic: 'sky',
+    r: ['halo', 'sunrise', 'raytracing', 'color-space'],
+    k: 'sky color colour 空の色 空 青空 blue sky 夕焼け sunset 朝焼け sunrise 薄明 twilight ブルーアワー blue hour レイリー散乱 rayleigh scattering ミー散乱 mie scattering 散乱 大気 atmosphere 大気散乱 atmospheric scattering 空気 分子 光学的深さ optical depth エアマス air mass 消散 extinction 吸収 absorption オゾン ozone ちり dust エアロゾル aerosol かすみ haze 黄砂 kosa asian dust 火星 mars 青い夕日 blue sunset 宇宙 富士山 飛行機 成層圏 波長 wavelength スペクトル spectrum 多重散乱 multiple scattering 太陽 sun 地球 earth cg コンピュータグラフィックス レンダリング webgl',
   },
 
   {
@@ -980,7 +1025,7 @@ const LIST = [
     t: '日の出と日の入り',
     d: '世界の昼夜と選んだ地点の太陽の道すじを描きます',
     ic: 'sun',
-    r: ['moon', 'solar-eclipse', 'proper-motion', 'halo'],
+    r: ['sky-color', 'solar-eclipse', 'proper-motion', 'halo'],
     k: '日の出と日の入り sunrise sunset 日の出 日の入り 日没 南中 solar noon culmination 太陽の高度 altitude elevation 方位 azimuth 昼の長さ day length 日照時間 白夜 midnight sun 極夜 polar night 薄明 twilight 市民薄明 civil 航海薄明 nautical 天文薄明 astronomical マジックアワー golden hour blue hour 明暗境界 terminator 昼夜 day night 太陽直下点 subsolar point 夏至 summer solstice 冬至 winter solstice 春分 秋分 equinox 時差 time zone 夏時間 daylight saving 世界地図 world map 大気差 refraction vsop87 meeus 天文 astronomy 太陽 sun',
   },
   {
