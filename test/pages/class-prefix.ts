@@ -34,6 +34,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   cpu: 'cpu',
   'crystal-oscillator': 'xo',
   demosaic: 'dm',
+  'dft-dct': 'dct',
   dictionary: 'dc',
   dns: 'dn',
   doppler: 'dop',

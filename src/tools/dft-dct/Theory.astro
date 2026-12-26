@@ -1,0 +1,87 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+import { fnBrk, fracRow, mi } from '@lib/page/mathml';
+import { EDGE } from './msg';
+import { FINE } from './wave';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: '端の段差が作る十字、折り返しと DCT の関係、段差を表す波を分ける式',
+    src: 'L. Moisan, “Periodic plus Smooth Image Decomposition,” J. Math. Imaging Vision, 39(2), 161–179, 2011',
+    url: 'https://doi.org/10.1007/s10851-010-0227-1',
+  },
+  {
+    for: 'DCT の式と係数の大きさのそろえ方、折り返し、JPEG での使い方、DFT と畳み込み',
+    src: 'G. Strang, “The Discrete Cosine Transform,” SIAM Review, 41(1), 135–147, 1999',
+    url: 'https://doi.org/10.1137/S0036144598336745',
+  },
+];
+const pair = (a: string, b: string): string => `${mi(a)}<mo>,</mo>${mi(b)}`;
+const N = mi('N');
+const X = fnBrk('X', pair('u', 'v'));
+const SUM = `<munderover><mo>∑</mo><mrow><mi>m</mi><mo>,</mo><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mrow>${N}<mo>−</mo><mn>1</mn></mrow></munderover>`;
+const pic = fnBrk('x', pair('m', 'n'));
+const fn = (name: string, body: string): string => `<mi>${name}</mi><mo>⁡</mo>${body}`;
+const turn = (k: string, n: string): string =>
+  fn(
+    'cos',
+    fracRow(
+      `<mi>π</mi><mo stretchy="false">(</mo><mn>2</mn>${mi(n)}<mo>+</mo><mn>1</mn><mo stretchy="false">)</mo>${mi(k)}`,
+      `<mn>2</mn>${N}`,
+    ),
+  );
+const wave = (k: string): string => `<mn>2</mn>${fn('cos', fracRow(`<mn>2</mn><mi>π</mi>${mi(k)}`, N))}`;
+---
+<h3>2 つの変換</h3>
+<p>一辺 <math set:html={N} /> 画素の写真の明るさを <math set:html={pic} /> とします。DFT は写真を次の <math set:html={X} /> に変換します。</p>
+<div class="eqs">
+  <math display="block" set:html={`${X}<mo>=</mo>${fracRow('<mn>1</mn>', N)}${SUM}${pic}<mspace width="0.2em"/><msup><mi>e</mi><mrow><mo>−</mo><mi>i</mi><mn>2</mn><mi>π</mi><mo stretchy="false">(</mo><mi>u</mi><mi>m</mi><mo>+</mo><mi>v</mi><mi>n</mi><mo stretchy="false">)</mo><mo>/</mo>${N}</mrow></msup>`} />
+</div>
+<p>DCT は余弦波だけを使います<Cite n={2} />。</p>
+<div class="eqs">
+  <math display="block" set:html={`${X}<mo>=</mo>${fnBrk('c', mi('u'))}${fnBrk('c', mi('v'))}${SUM}${pic}<mspace width="0.2em"/>${turn('u', 'm')}<mspace width="0.2em"/>${turn('v', 'n')}`} />
+  <math display="block" set:html={`${fnBrk('c', '<mn>0</mn>')}<mo>=</mo><msqrt><mrow><mn>1</mn><mo>/</mo>${N}</mrow></msqrt><mo>,</mo><mspace width="1em"/>${fnBrk('c', mi('k'))}<mo>=</mo><msqrt><mrow><mn>2</mn><mo>/</mo>${N}</mrow></msqrt><mspace width="0.4em"/><mo stretchy="false">(</mo>${mi('k')}<mo>≥</mo><mn>1</mn><mo stretchy="false">)</mo>`} />
+</div>
+<p>1 つ 1 つの <math set:html={X} /> を係数と呼びます。1 つの係数が 1 つの波の強さを表し、変換結果の 1 点になります。DFT の波はまっすぐな縞、DCT の波は横の余弦波と縦の余弦波を掛けた格子模様です。</p>
+<p>どちらの式も係数の 2 乗の和が画素の 2 乗の和と等しくなるようにそろえました。逆の変換をすると元の写真に戻ります。</p>
+<p>DFT の係数は複素数ですが、向きが逆の波の係数は互いに複素共役です。そのため写真を表す実数の個数はどちらの変換でも画素の数と同じです。「選んだ点の縞を重ねる」では組になる 2 つの点の両方に印が付きます。</p>
+
+<h3>写真の端</h3>
+<p>DFT は同じ写真が縦横に並んでいるとみなします。反対側の端と明るさが違うと境目に段差ができ、変換結果の縦と横の軸に強い波が並びます<Cite n={1} />。</p>
+<p>DCT は写真が端で折り返しながら並んでいるとみなします<Cite n={2} />。明るさの段差はなくなりますが、明るさの傾きは境目で折れます。折れを表す波は細かくなるほど段差を表す波より速く弱まるので十字は目立ちません<Cite n={1} />。</p>
+
+<h3>段差を表す波</h3>
+<p>DFT で「並べた写真」を選ぶと、変換結果のうち段差を表す波が赤くなります。赤い所を求めるには写真を 2 枚の絵に分けます<Cite n={1} />。1 枚は反対側の端とつながる絵、もう 1 枚は段差をならす滑らかな絵です。向かい合う端の差だけを端の画素に置いた絵の変換を <math set:html={fnBrk('V', pair('u', 'v'))} /> とすると、滑らかな絵の変換 <math set:html={fnBrk('S', pair('u', 'v'))} /> は次の式で決まります。</p>
+<div class="eqs">
+  <math display="block" set:html={`${fnBrk('S', pair('u', 'v'))}<mo>=</mo>${fracRow(fnBrk('V', pair('u', 'v')), `${wave('u')}<mo>+</mo>${wave('v')}<mo>−</mo><mn>4</mn>`)}`} />
+</div>
+<p>滑らかな絵の占める割合が大きい波ほど濃い赤にします。</p>
+
+<h3>使い分け</h3>
+<ul class="tl">
+  <li>写真のように反対側の端とつながらない画像の圧縮は DCT が向く。<a href="../jpeg/">JPEG</a> は 8×8 画素ごとに使う<Cite n={2} /></li>
+  <li>端までちょうどくり返す模様は DFT のほうが少ない波で表せる</li>
+  <li>DFT では<a href="../convolution/">畳み込み</a>が波ごとの掛け算になる<Cite n={2} /></li>
+  <li>DFT は右上がりの波と右下がりの波を分ける。DCT の 1 つの波は両方を含む</li>
+</ul>
+<p>DFT を速く計算する手順は <a href="../fft/">FFT</a> のページで解説しています。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>写真は一辺 1024 画素（狭い画面では 512 画素）の正方形にそろえ、赤・緑・青を別々に変換する</li>
+  <li>層の境目は写真の幅あたり縞 {EDGE.join('・')} 本の波。層と輪で使う実数の個数は DFT と DCT で同じにする</li>
+  <li>変換結果は写真の明るさだけを変換したもの。弱い波も見えるように、波の強さに 1 を足した値の対数を明るさにする</li>
+  <li>まわりより飛び抜けて強い波は小さな丸に広げて見せる</li>
+  <li>いちばんゆるやかな層を外した絵は灰色を中心にして明暗を強める。倍率は写真の左下に出す</li>
+  <li>「選んだ点の縞を重ねる」の縞は向きと細かさだけを表す。濃さと山の位置は写真に含まれる波に合わせていない</li>
+  <li>「写真の幅あたり縞 n 本」は縞と直角に写真の幅と同じ長さだけ進む間に横切る縞の本数。DCT の格子模様では横と縦の本数をそれぞれ 2 乗して足し平方根をとり「縞 n 本と同じ細かさ」と出す</li>
+  <li>縞 1 本が画面の {FINE} px より細かい波は写真の一部を拡大した窓に出す。そのまま重ねると画面の画素の並びと重なり別の粗い縞に見えるため</li>
+  <li>層の見本も明暗を強める。縮めるときは升目ごとに灰色からいちばん離れた画素を選ぶ</li>
+  <li>「元の写真と同じ」は 8 ビットに丸めた画素の値がすべて一致したとき</li>
+</ul>

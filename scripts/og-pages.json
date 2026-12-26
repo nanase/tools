@@ -146,6 +146,7 @@
   "scales": { "hues": ["orange", "cyan"], "html": "a312a92a3ebf37e6", "png": "0af014c91de821a3" },
   "convolution": { "hues": ["yellow", "cyan"], "html": "1d248f02a581f4fb", "png": "0ecae487b14b75dd" },
   "fft": { "hues": ["cyan", "yellow"], "html": "dad19cdc63c01379", "png": "84a0a3b73736f9ab" },
+  "dft-dct": { "hues": ["yellow", "cyan"], "html": "e7b33bf17cbda4bf", "png": "4096172078044e1d" },
   "wavelet": { "hues": ["yellow", "cyan"], "html": "d4335882958a7fe6", "png": "d609bdc7875b1d33" },
   "wavelet-denoise": { "hues": ["cyan", "yellow"], "html": "07cedd95312c25d9", "png": "35a651e078e9fc73" },
   "sort": { "hues": ["orange", "yellow"], "html": "c4932cc2fef0367a", "png": "0e66ff6d1562cbb2" },

@@ -101,6 +101,7 @@ const HASH: Record<string, string> = {
   rv: '835a9b85c7bfe853',
   th: 'c618319d469f4d1e',
   ff: '03b867044038fe38',
+  dct: '1caea42077185e07',
   mxd: 'ee145c72a28adeb4',
   nc: '1d686e1bc22b86bb',
   i2c: 'ac503b593a1d7fe1',
