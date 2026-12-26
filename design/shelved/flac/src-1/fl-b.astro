@@ -1,0 +1,28 @@
+---
+import Panel from '@components/Panel.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../styles/pcm.css';
+import '../tools/flac/style.css';
+import Ctl from '../tools/flac/Ctl.astro';
+import Listen from '../tools/flac/Listen.astro';
+import Size from '../tools/flac/Size.astro';
+import { SOUNDS } from '../tools/flac/sounds';
+---
+<ToolLayout id="fl-b" note="音声はこの端末の中だけで処理し、送信しません。">
+  <Fragment slot="desc">FLAC は前の標本から次の値を予測し、外れた分を書きます。小さい数ほど短い符号になるので、予測が当たるほどデータが小さくなります。</Fragment>
+  <div data-tool="flac"><div class="tgrid fl-pg" id="fl">
+    <Panel hid="hd-fig" title="音の全体" class="fl-main" fixed>
+      <div class="scope fl-scr"><canvas id="fb-top" role="img" aria-label="音の波形と、ブロックごとの 1 標本あたりのビット数"></canvas><p class="fl-busy" id="ls-busy">計算中…</p></div>
+      <div class="sbar lg pcm-lg"><span class="stag"><i class="sw" style="background:color-mix(in srgb,var(--ink-3) 40%,transparent);height:10px"></i>WAV は 16 ビット</span><span class="stag"><i class="sw" style="height:10px"></i>FLAC</span></div>
+      <div class="scope fl-scr"><canvas id="fb-dist" role="img" aria-label="選んだブロックの、元の値と残りの桁数の分布"></canvas></div>
+      <div class="sbar lg pcm-lg"><span class="stag"><i class="sw" style="background:var(--ch2);height:10px"></i>元の値</span><span class="stag"><i class="sw" style="height:10px"></i>残り</span></div>
+      <div class="fl-two"><span id="fb-no"></span><span id="fb-how"></span><span class="x">大きさの平均: 元の値 <b id="fb-mx"></b></span><span class="y">残り <b id="fb-mr"></b></span></div>
+      <Listen sel={0} keys={[['元の音', 'k1', ''], ['残りだけ', 'k2', ''], ['戻した音', 'k1', '']]} />
+    </Panel>
+    <div class="fl-side">
+      <Panel hid="hd-ls" title="音ごとのデータの大きさ"><div class="fl-list" id="fb-list" role="group" aria-label="見本の音">{SOUNDS.map(([k, n, d]) => <button type="button" data-v={k} title={d} aria-pressed={k === 'piano' ? 'true' : 'false'}><span>{n}</span><i></i><b>…</b></button>)}</div></Panel>
+      <Ctl method="auto" list /><Size />
+    </div>
+  </div></div>
+  <Fragment slot="script"><script>import '../tools/flac/b';</script></Fragment>
+</ToolLayout>

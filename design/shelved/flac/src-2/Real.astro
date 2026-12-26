@@ -1,0 +1,38 @@
+---
+/** 本物の音: 見本の選択・図・試聴・大きさ・閉じておく詳しい設定 */
+import Collapsible from '@components/Collapsible.astro';
+import FilePick from '@components/FilePick.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Listen from './Listen.astro';
+import { BLOCKS, GAIN, METHODS, VOL } from './params';
+import { SOUNDS } from './sounds';
+interface Props { title: string; keys?: readonly (readonly [string, string, string])[]; label: string }
+const CMP = (['sine', 'voice', 'piano', 'drums', 'pad', 'noise'] as const).map((k) => SOUNDS.find((s) => s[0] === k) as (typeof SOUNDS)[number]);
+const { title, label, keys = [['元の音', 'k1', ''], ['残差だけ', 'k2', ''], ['戻した音', 'k1', '']] } = Astro.props;
+---
+<Panel hid="hd-real" title={title} class="fl-real" fixed>
+  <div slot="aux"><PickMenu id="fl-src" label="見本の音" text="ピアノ" items={SOUNDS.map(([v, name, note]) => ({ v, name, note }))} value="piano" class="fl-pk" /></div>
+  <div class="scope fl-scr"><canvas id="fr-cv" role="img" aria-label={label}></canvas><p class="fl-busy" id="ls-busy">計算中…</p></div>
+  <slot />
+  <Listen sel={0} keys={keys} />
+  <div class="fl-sz">
+    <span>そのまま（WAV）</span><i class="fl-bar"><i style="width:100%"></i></i><b id="sz-w">—</b>
+    <span>FLAC</span><i class="fl-bar y"><i id="sz-b" style="width:100%"></i></i><b><span id="sz-f">—</span></b>
+    <span>元の大きさの</span><b class="fl-big" id="sz-p">—</b>
+    <span>元と違う値</span><span class="fl-same"><b class="fl-big" id="sz-m">—</b> / <span id="sz-n">—</span> 個</span>
+  </div>
+  <h3 class="fl-h3">音による違い</h3>
+  <div class="fl-cmp" id="fl-cmp">{CMP.map(([v, n]) => <div data-v={v}><span>{n}</span><i class="fl-bar y"><i style="width:0"></i></i><b>…</b></div>)}</div>
+</Panel>
+<Collapsible hid="hd-set" title="詳しい設定" class="fl-adv">
+  <div class="ptab nosym fl-set">
+    <div class="fl-row"><span>予測に使う値の数</span><PickMenu id="fl-method" label="予測に使う値の数" text="自動" items={METHODS.map(([v, name, note = '']) => ({ v, name, note }))} value="auto" class="fl-pk" /></div>
+    <div class="fl-row"><span>ブロックの長さ</span><PickMenu id="fl-block" label="ブロックの長さ" text="4096 個" items={BLOCKS.map(([v, name]) => ({ v, name: `${name} 個`, note: '' }))} value="4096" class="fl-pk" /></div>
+    <ParamRow d={GAIN} />
+    <ParamRow d={VOL} />
+    <FilePick btnId="ls-fileBtn" inId="ls-file" msgId="ls-fileMsg" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac" sub="先頭の 10 秒を 16 ビット・44.1 kHz にして使います" />
+    <button type="button" class="chip" id="ls-save">FLAC を保存</button>
+  </div>
+</Collapsible>

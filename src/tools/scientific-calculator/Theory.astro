@@ -1,0 +1,52 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+
+// 計算の決まりと出典
+const REFS = [
+  {
+    for: '物理定数の値',
+    src: 'NIST, CODATA Internationally recommended 2022 values of the Fundamental Physical Constants',
+    url: 'https://physics.nist.gov/cuu/Constants/',
+  },
+  {
+    for: '記号を省いた掛け算の順番と、関数電卓で広く使われる機能の範囲',
+    src: 'カシオ計算機, fx-JP700・fx-JP900 取扱説明書',
+    url: 'https://support.casio.jp/pdf/004/fx-JP700_900_JA.pdf',
+  },
+];
+---
+<h3>計算の順番</h3>
+<ul class="tl">
+  <li>累乗・階乗、記号を省いた掛け算、× と ÷、＋ と − の順に計算する</li>
+  <li>2π や 2(3 + 4) のように記号を省いた掛け算は、÷ より先に計算する<Cite n={2} />。「/」や ÷ で分数にすると、どこまでが分母かを形で確かめられる</li>
+  <li>−2<sup>2</sup> は −4、2<sup>3<sup>2</sup></sup> は 2<sup>9</sup> になる</li>
+</ul>
+
+<h3>答えの精度</h3>
+<ul class="tl">
+  <li>分数・根号・π のまま計算できる間は丸めない。0.1 + 0.2 は 0.3、sin 180° は 0 になる</li>
+  <li>丸めが要る計算は 50 桁以上で行う。桁数を変えた 2 回の計算が一致しなければ、桁を増やしてやり直す</li>
+  <li>「=」は表示した数字が正確な答え、「≒」は丸めた答えを表す</li>
+  <li>グラフの線と面積は約 15 桁の計算で求める</li>
+</ul>
+
+<h3>関数の決まり</h3>
+<ul class="tl">
+  <li>負の数の累乗根は、奇数乗根だけを実数で求める。(−8)<sup>1/3</sup> は −2 になる</li>
+  <li>mod の答えは割る数と同じ符号になる。−7 を 3 で割った余りは 2</li>
+  <li>階乗は 3000 まで計算できる</li>
+  <li>「%」のキーは 10% を 0.1 に直す。式の終わりの「+10%」は 1 割増し、「−10%」は 1 割引きになる</li>
+</ul>
+
+<h3>値の出どころ</h3>
+<ul class="tl">
+  <li>物理定数は CODATA 2022 の値<Cite n={1} /></li>
+  <li>単位は法令や国際的な取り決めの大きさ。1 インチは 25.4 mm、1 ポンドは 0.45359237 kg、1 cal は 4.184 J とした</li>
+</ul>
+
+<h3>保存</h3>
+<p>履歴・変数・表示の設定はこのブラウザの中だけに保存します。右上のリセットで消えます。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
