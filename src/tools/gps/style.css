@@ -1,0 +1,104 @@
+.gps-stage{position:relative;height:640px;margin:-12px -14px -14px;border-radius:0 0 7px 7px;overflow:hidden;background:#141a2b;color:#eef3f6;isolation:isolate;user-select:none;-webkit-user-select:none;--g:rgb(10 15 24/.62);--b:rgb(255 255 255/.16)}
+.gps-stage>canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s;touch-action:pan-y;cursor:grab}
+.gps-stage>canvas:active{cursor:grabbing}.gps-stage>canvas:focus-visible{outline:2px solid #8fc7ff;outline-offset:-3px}
+.gps-on>canvas{opacity:1}
+#gps-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;font-size:14px}.gps-on #gps-msg{display:none}
+.gps-stage:not(.gps-on)>:not(canvas,#gps-msg){visibility:hidden}
+/* シーンの切り替え */
+.gps-stage .gps-sc.seg{position:absolute;box-shadow:none;left:12px;top:12px;z-index:3;background:var(--g);border:1px solid var(--b);border-radius:11px;padding:3px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.gps-sc.seg button{height:38px;min-width:62px;padding:0 14px;border-radius:8px;font:700 14.5px/1 var(--sans);color:#dfe7ec;background:none}
+.gps-sc.seg button[aria-pressed="true"]{background:#f4f7f8;color:#10161c}
+/* 選んだ所の塗りは共通の部品が動かす */
+.gps-sc.seg[data-sl]::before{background:#f4f7f8}.gps-sc.seg[data-sl] button[aria-pressed="true"]{background:none}
+.gps-sc.seg button:focus-visible{outline:2px solid #8fc7ff}
+/* 衛星の札 */
+#gps-tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.gps-tag{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;height:22px;padding:0 7px;border:0;border-radius:11px;background:rgb(8 12 20/.6);color:#fff;font:700 13px/1 var(--mono);white-space:nowrap}
+.gps-tag[hidden]{display:none}
+.gps-tag b{color:var(--c)}.gps-tag em{font-style:normal;font-variant-numeric:tabular-nums}.gps-tag em[hidden]{display:none}
+.gps-tag.gps-in{background:var(--c);color:#0b1119}.gps-tag.gps-in b{color:#0b1119}
+:is([data-sc=wave],[data-sc=clock]) .gps-tag:not(.gps-in){background:rgb(8 12 20/.9)}
+.gps-tag.gps-off{opacity:.55!important;text-decoration:line-through}
+:is([data-sc=orbit],[data-sc=wave]) .gps-tag{pointer-events:auto;cursor:pointer}
+:is([data-sc=orbit],[data-sc=wave]) .gps-tag::after{content:"";position:absolute;inset:-11px -6px -34px}
+.gps-tag:focus-visible{outline:2px solid #8fc7ff}
+/* 左下の表示 */
+.gps-hud{position:absolute;left:12px;bottom:12px;z-index:2;display:none;align-items:center;gap:14px;padding:4px 14px;min-height:48px;border:1px solid var(--b);border-radius:11px;background:var(--g);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:13.5px;font-weight:600;white-space:nowrap}
+[data-sc=rx] .gps-h1,[data-sc=orbit] .gps-h2,[data-sc=wave] .gps-h3{display:flex}
+.gps-hud strong{font:700 21px/1 var(--mono)}.gps-hud small{color:#b9c5cd;font-weight:500;font-size:12.5px}
+#gps-pips{display:flex}
+#gps-pips button{display:grid;justify-items:center;align-content:center;gap:4px;width:31px;height:44px;padding:0;border:0;background:none;color:#cbd5db;font:600 11px/1 var(--mono);cursor:pointer}
+#gps-pips i{width:14px;height:14px;border:2px solid color-mix(in srgb,var(--c) 75%,#0a0f18);border-radius:50%;transition:background .3s,border-color .3s,box-shadow .3s}
+#gps-pips [data-s=on]{color:#fff}#gps-pips [data-s=on] i{border-color:var(--c);background:var(--c);box-shadow:0 0 9px var(--c)}
+#gps-pips [data-s=wall] i{border-color:#77838c;background:linear-gradient(135deg,transparent 43%,#77838c 43% 57%,transparent 57%)}
+#gps-pips [data-s=off]{opacity:.45;text-decoration:line-through}
+#gps-pips button:focus-visible{outline:2px solid #8fc7ff;border-radius:6px}
+#gps-acc{min-width:4.4em;text-align:right;color:#aab6be}#gps-acc.gps-ok{color:#8fd0ff}
+#gps-rule{position:relative;width:310px;margin-right:16px;height:122px;--t:0}#gps-rule span{position:absolute;left:0;top:0;font-size:12.5px;line-height:1.3;color:#cbd5db}
+.gps-h3{opacity:0;transition:opacity .4s}.gps-h3:has(.gps-go){opacity:1}
+#gps-rule::before{content:"";position:absolute;left:0;right:0;bottom:20px;height:2px;border-radius:2px;background:linear-gradient(90deg,#dfe7ec calc(var(--t)*100%),#56616a 0)}
+#gps-rule i{position:absolute;bottom:calc(24px + var(--r,0)*20px);width:24px;height:18px;margin-left:-12px;border-radius:9px;background:var(--c);color:#0b1119;font:700 12px/18px var(--mono);text-align:center;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}
+#gps-rule i.on{opacity:1;transform:none}
+#gps-rule u{position:absolute;bottom:2px;transform:translateX(-50%);text-decoration:none;font:500 11.5px/1 var(--mono);color:#b9c5cd}
+#gps-home{position:absolute;right:12px;bottom:12px;z-index:3;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--b);border-radius:11px;background:var(--g);color:#eef3f6;cursor:pointer}
+#gps-home:focus-visible{outline:2px solid #8fc7ff}
+/* 受信機の画面 */
+.gps-ph{position:absolute;left:26px;bottom:22px;z-index:2;width:330px;padding:30px 14px 18px;border:3px solid #2b3036;border-radius:36px;background:#0a0e13;box-shadow:0 18px 50px rgb(0 0 0/.55),inset 0 0 0 1.5px #555d65;opacity:0;transform:translateY(40px);transition:opacity .5s,transform .7s cubic-bezier(.2,.7,.3,1)}
+.gps-ph::before{content:"";position:absolute;left:50%;top:11px;width:62px;height:9px;margin-left:-31px;border-radius:5px;background:#1b2026}
+[data-sc=clock]:not(.gps-mv) .gps-ph{opacity:1;transform:none}
+.gps-ph h3{display:flex;justify-content:space-between;margin:0 4px 5px;font:600 12.5px/1.4 var(--sans);color:#aab7c0}
+#gps-rows{display:grid;gap:2px}
+#gps-rows button{display:grid;grid-template-columns:14px 20px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;height:44px;padding:0 6px 0 4px;border:0;border-radius:9px;background:none;color:#7e8b94;font:600 13px/1 var(--mono);cursor:pointer}
+#gps-rows button:hover{background:#141a21}
+#gps-rows i{width:14px;height:14px;border:2px solid var(--c);border-radius:50%;background:var(--c)}#gps-rows [aria-pressed=false] i{background:none}
+#gps-rows b{color:var(--c);font-size:14px}#gps-rows canvas{width:100%;height:28px;border-radius:3px}
+#gps-rows em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}#gps-rows .on em{color:#fff}
+#gps-rows [aria-pressed=false]{opacity:.45;text-decoration:line-through}
+#gps-rows button:focus-visible{outline:2px solid #8fc7ff}
+.gps-own{margin-top:10px;padding:10px 10px 4px;border-radius:14px;background:#151b22}
+.gps-own h3{margin:0 0 3px}
+#gps-own{display:block;font:700 25px/1.25 var(--mono);color:#ff9a4a;font-variant-numeric:tabular-nums;white-space:nowrap;transition:color .4s}
+.gps-ok #gps-own{color:#53d6a4}
+.gps-own h3 i{font-style:normal;color:#ff9a4a}.gps-ok .gps-own h3 i{color:#53d6a4}
+#gps-err{display:block;width:100%;height:44px;margin:0;accent-color:#ff9a4a;cursor:ew-resize;touch-action:pan-y}
+.gps-ok #gps-err{accent-color:#53d6a4}
+/* 解説。話している所と、文の中の同じ言葉を同じ色で示す */
+.gps-stage{--tell:#ffe08a;--low:0px}
+.gps-stage .gps-tell{position:absolute;left:286px;top:12px;z-index:3;height:46px;padding:0 15px;border:1px solid var(--b);border-radius:11px;background:var(--g);color:#eef3f6;font:700 14.5px/1 var(--sans);box-shadow:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.gps-stage .gps-tell:focus-visible{outline:2px solid #8fc7ff}
+.gps-note{position:absolute;left:12px;top:68px;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) 44px;width:372px;padding:3px 0 3px 15px;border:1px solid var(--b);border-radius:11px;background:rgb(10 15 24/.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);user-select:text;-webkit-user-select:text}
+.gps-note[hidden],.gps-note p[hidden],.gps-note button[hidden]{display:none}
+.gps-note div{grid-row:1/3}
+.gps-note p{margin:0;padding:9px 0 10px;font-size:14.5px;line-height:1.7;word-break:auto-phrase;text-wrap:pretty}
+.gps-note mark{background:none;color:var(--tell);font-weight:700;white-space:nowrap}
+.gps-note button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:9px;background:none;color:#dfe7ec;font:700 13px/1 var(--sans);cursor:pointer}
+#gps-shut{grid-area:1/2}
+.gps-note[data-n='2']{grid-template-columns:minmax(0,1fr) 58px}.gps-note[data-n='2'] #gps-shut{justify-self:end}
+#gps-next{grid-area:2/2;align-self:end;width:52px;height:44px;margin:0 6px 5px 0;border:1px solid var(--b);background:rgb(255 255 255/.12);font-size:14px}
+.gps-note button:hover{background:rgb(255 255 255/.1)}.gps-note button:focus-visible{outline:2px solid #8fc7ff;outline-offset:-2px}
+.gps-spot{position:absolute;left:0;top:0;width:54px;height:54px;border:3px solid var(--tell);border-radius:50%;box-shadow:0 0 0 2px rgb(8 12 20/.45),inset 0 0 0 2px rgb(8 12 20/.45);pointer-events:none}.gps-spot[hidden]{display:none}
+.gps-km{position:absolute;left:0;top:0;padding:4px 9px;border-radius:12px;background:rgb(8 12 20/.78);color:var(--tell);font:700 15px/1.2 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}.gps-km[hidden]{display:none}.gps-km.gps-in{background:var(--tell);color:#0b1119}
+.gps-hud,#gps-rows,.gps-own{transition:box-shadow .3s,opacity .3s}
+[data-tell=rx1] .gps-h1,[data-tell=orbit1] .gps-h2,[data-tell=clock2] .gps-own{box-shadow:0 0 0 2px var(--tell)}
+[data-tell=clock1] #gps-rows{border-radius:9px;box-shadow:0 0 0 2px var(--tell)}
+[data-tell=clock1] .gps-own,[data-tell=clock2] :is(#gps-rows,.gps-ph>h3){opacity:.45}
+[data-tell=wave1] .gps-h3{display:none}
+.gps-ph>h3 span{transition:color .3s}[data-tell=clock1] .gps-ph>h3 span:first-child{color:var(--tell)}
+@media (--max-760){
+  .gps-stage{height:min(155vw,640px)}
+  .gps-stage .gps-sc.seg{left:8px;right:8px;top:8px;display:flex}.gps-sc.seg button{flex:1;min-width:0;height:44px;padding:0;font-size:15px}
+  .gps-hud{left:8px;bottom:8px;gap:8px;padding:3px 9px}.gps-h1{right:60px;justify-content:space-between}#gps-pips{flex:1;justify-content:space-between}#gps-pips button{width:auto;min-width:24px;flex:1}.gps-hud strong{font-size:18px}#gps-acc{min-width:3.9em}
+  #gps-rule{width:calc(100vw - 154px);max-width:420px}#gps-home{right:8px;bottom:8px}
+  .gps-tag{font-size:12px;height:20px;padding:0 6px;gap:4px}
+  .gps-ph{left:8px;right:8px;bottom:8px;width:auto;padding:22px 10px 8px;border-radius:26px}.gps-ph::before{top:8px;height:7px}
+  #gps-rows button{height:44px}#gps-rows canvas{height:24px}.gps-own{margin-top:4px;padding:7px 10px 0}#gps-own{font-size:22px}
+  [data-sc=clock] #gps-home{bottom:auto;top:66px}
+  .gps-stage .gps-tell{left:8px;top:66px;height:44px}
+  .gps-note{left:8px;right:8px;top:auto;bottom:8px;width:auto}
+  .gps-hud,#gps-home{bottom:calc(8px + var(--low));transition:bottom .3s}.gps-ph{bottom:calc(8px + var(--low))}
+  [data-tell=clock1] .gps-own,[data-tell=clock2] :is(#gps-rows,.gps-ph>h3){display:none}
+}
+/* しくみの図 */
+#gps-how{--gps-a:#2f7fb8;--gps-b:#c2503f;--gps-c:#3f8f3a;--gps-d:#7a5bc4;--gps-dim:#9aa3a8;--gps-hit:#d9960a}
+@media (--dark){#gps-how{--gps-a:#5cc2eb;--gps-b:#f2806e;--gps-c:#85d173;--gps-d:#b09cff;--gps-dim:#66737c;--gps-hit:#f2c230}}
+#gps-how canvas{aspect-ratio:172/104}

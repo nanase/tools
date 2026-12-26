@@ -53,6 +53,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'game-sound': 'gsn',
   geyser: 'gy',
   gif: 'gf',
+  gps: 'gps',
   guitar: 'nk',
   halo: 'hl',
   handwriting: 'hw',

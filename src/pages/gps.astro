@@ -1,0 +1,60 @@
+---
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/gps/style.css';
+import { STEPS } from '../tools/gps/steps';
+import Theory from '../tools/gps/Theory.astro';
+
+const SCENES = [
+  ['rx', '受信'],
+  ['orbit', '軌道'],
+  ['wave', '信号'],
+  ['clock', '時刻'],
+] as const;
+---
+<ToolLayout id="gps" note="街は架空です。衛星の配置は GPS の標準の 24 機をもとに計算し、PRN 番号は仮に割り当てています。衛星は実際より大きく描いています。" noReset>
+  <Fragment slot="desc">空を回る衛星の電波から自分の場所が決まるようすを眺められます。人を歩かせたり地球の別の場所を選んだりすると、受信できる衛星が変わります。</Fragment>
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="電波で場所を求める" fixed>
+      <LedToggle slot="aux" id="gps-play" label="再生" on />
+      <div class="gps-stage" id="gps-stage" data-sc="rx">
+        <canvas id="gps-cv" tabindex="0" role="img" aria-label="街に立つ人と空の衛星。ドラッグか矢印キーで見る向きを変更"></canvas>
+        <div id="gps-tags"></div>
+        <p id="gps-msg">読み込み中…</p>
+        <Seg id="gps-sc" class="gps-sc" label="シーン" choices={SCENES} value="rx" nosave />
+        <LedToggle id="gps-tell" class="gps-tell" label="解説" aria-controls="gps-note" />
+        <section class="gps-note" id="gps-note" aria-label="解説" hidden>
+          <div aria-live="polite">
+            <p data-k="rx1"><mark>4&nbsp;機</mark>の電波がそろうと場所が決まります。3&nbsp;機では範囲が広く残ります。</p>
+            <p data-k="orbit1">地球のどこにいても <mark>4&nbsp;機以上</mark>の電波が届くように、24&nbsp;機が 6&nbsp;つの軌道を回っています。</p>
+            <p data-k="wave1">届くまでの時間に光の速さを掛けると、衛星までの<mark>距離</mark>になります。</p>
+            <p data-k="clock1"><mark>PRN&nbsp;コード</mark>は衛星ごとに違う目印です。受信機は同じ模様（白）をずらして重ね、その量から送った時刻を求めます。</p>
+            <p data-k="clock2">輪は衛星から同じ距離の所で、<mark>時計</mark>が狂うと 4&nbsp;つとも同じだけずれます。1&nbsp;点で交わるように時計を合わせると、<mark>今いる場所</mark>も決まります。</p>
+          </div>
+          <button type="button" id="gps-next">次へ</button>
+          <button type="button" id="gps-shut" aria-label="解説を閉じる"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg></button>
+        </section>
+        <output class="gps-km" id="gps-km" hidden></output>
+        <i class="gps-spot" id="gps-spot" aria-hidden="true" hidden></i>
+        <div class="gps-hud gps-h1"><div id="gps-pips" role="group" aria-label="使う衛星"></div><strong id="gps-acc" aria-label="場所のずれ">± ？ m</strong></div>
+        <div class="gps-hud gps-h2">見える衛星 <strong id="gps-num">8</strong><small>/ 24</small></div>
+        <div class="gps-hud gps-h3"><div id="gps-rule" role="img" aria-label="電波が届くまでの時間"><span>届くまでの時間</span><u style="left:20%">70</u><u style="left:60%">80</u><u style="left:100%">90 ms</u></div></div>
+        <div class="gps-ph" id="gps-ph" inert>
+          <h3><span>PRN コード</span><span>送った時刻</span></h3>
+          <div id="gps-rows"></div>
+          <div class="gps-own"><h3><span>受信機の時計</span><i id="gps-okay"></i></h3><output id="gps-own">12:00:00.1043</output><input type="range" id="gps-err" min="-1" max="1" step="0.005" value="0.1" aria-label="受信機の時計をずらす" /></div>
+        </div>
+        <button type="button" id="gps-home" aria-label="元の向き" title="元の向き"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10a6.5 6.5 0 1 0 2.2-4.9M5.4 2.2v3.2h3.2"/></svg></button>
+      </div>
+    </Panel>
+    <Panel hid="hd-how" title="しくみ">
+      <HowSteps id="gps-how" bleed steps={STEPS.map((s) => ({ ...s, fig: `<canvas role="img" aria-label="${s.h}"></canvas>`, anim: true }))} />
+    </Panel>
+    <Collapsible hid="hd-thy" title="動作原理と式"><Theory /></Collapsible>
+  </div>
+  <Fragment slot="script"><script>import '../tools/gps/client';</script></Fragment>
+</ToolLayout>
