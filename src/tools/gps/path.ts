@@ -20,6 +20,14 @@ export const POSES: Record<Exclude<Scene, 'rx'>, Pose> = {
   wave: { tr: RE + 4e6, yaw: -32 * D, pitch: 82 * D, dist: 76e6, tan: 0.34, ox: 0, oy: 0.02 },
   clock: { tr: RE, yaw: 0, pitch: 64 * D, dist: 12.5e6, tan: 0.36, ox: 0.3, oy: -0.04 },
 };
+/**
+ * 信号のシーンで、左下の「届くまでの時間」に衛星が隠れないよう、絵を右へずらす量と縮める比。w は図の幅 [CSS の画素]。
+ * 衛星は絵の中心から左へ 186、右へ 310 画素の間に並び、左下の表示は番号の幅も入れて 382 画素を占める
+ */
+export function dodge(w: number): { ox: number; k: number } {
+  const k = Math.min(1, (w - 382) / 496);
+  return { ox: (2 * Math.max(0, 382 + 186 * k - w / 2)) / w, k };
+}
 /** 上るとき・下りるときの長さ [s]、宇宙のシーンの間の長さ */
 export const RISE = 7;
 export const GLIDE = 3.6;

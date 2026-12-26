@@ -176,12 +176,36 @@ export class Tags {
     this.ringAt.set(q.i, p);
     this.list.push({ i: q.i, x: p.x, y: p.y, a: 1, ms });
   }
-  /** 信号のシーンで重なった札を上下に離す */
+  /** 時間の付いた札 q を縦に図の中へ収め、操作や表示に重なっていたら、図の中に収まる向きのうち、いちばん近い所へ出す */
+  private clear(q: Tag, px: number): void {
+    const { cam } = this,
+      half = 50 * px,
+      tall = (TALL + 2) * px,
+      edge = 1 - (2 * (cam.h - 4 * px)) / cam.h;
+    q.y = Math.max(edge, Math.min(1 - (2 * tall) / cam.h, q.y));
+    for (const [l, t, r, b] of this.avoid) {
+      const x = ((q.x + 1) / 2) * cam.w,
+        y = ((1 - q.y) / 2) * cam.h;
+      if (x + half <= l || x - half >= r || y <= t || y - tall >= b) continue;
+      const to = [
+          [r + half, y],
+          [l - half, y],
+          [x, t],
+          [x, b + tall],
+        ].filter(([u, v]) => u >= half && u <= cam.w - half && v >= tall && v <= cam.h - 4 * px),
+        far = ([u, v]: number[]): number => Math.abs(u - x) + Math.abs(v - y),
+        near = to.sort((a, c) => far(a) - far(c))[0];
+      if (!near) continue;
+      q.x = (2 * near[0]) / cam.w - 1;
+      q.y = 1 - (2 * near[1]) / cam.h;
+    }
+  }
+  /** 信号のシーンで重なった札を上下に離し、操作と表示に隠れる札は近い辺の外へ出す */
   part(px: number): void {
     const { cam, list: t } = this,
       cw = (2 * px) / cam.w,
       ch = (2 * px) / cam.h;
-    for (let n = 0; n < 10; n++)
+    for (let n = 0; n < 10; n++) {
       for (let a = 0; a < t.length; a++)
         for (let b = a + 1; b < t.length; b++) {
           const gap = 24 * ch - Math.abs(t[a].y - t[b].y);
@@ -190,5 +214,7 @@ export class Tags {
           t[a].y += (s * gap) / 2;
           t[b].y -= (s * gap) / 2;
         }
+      for (const q of t) this.clear(q, px);
+    }
   }
 }

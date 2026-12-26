@@ -137,6 +137,7 @@ function size(): void {
   show.cam.w = cv.width;
   show.cam.h = cv.height;
   show.tall = W / H < 1.05;
+  show.width = W;
   /* 解説の高さを先に決めてから、電話の位置を読む */
   const low = narrow.matches && show.tell ? note.offsetHeight + 8 : 0;
   stage.style.setProperty('--low', `${low}px`);
@@ -153,7 +154,7 @@ function size(): void {
   show.lift = low && show.scene !== 'clock' ? ((2 * low) / H) * (show.scene === 'rx' ? 0.85 : 0.5) : 0;
 }
 /** 札を重ねない操作と表示 */
-const COVERS = [$('#gps-sc'), tellB, note, $('.gps-h1'), $('#gps-home')];
+const COVERS = [$('#gps-sc'), tellB, note, $('.gps-h1'), $('.gps-h3'), $('#gps-home')];
 const narrow = widthQuery('--max-760');
 /** 解説を開く・替える・閉じる。k は時刻のシーンの 2 つの話の番号 */
 function explain(k: number): void {

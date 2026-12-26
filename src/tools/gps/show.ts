@@ -6,7 +6,7 @@ import { type Craft, GLOW, type Ring, type Shot } from './gl';
 import { Ink } from './ink';
 import { PHONE } from './models';
 import { add, C, cross, dot, len, RE, scale, sub, unit, type V3 } from './orbit';
-import { climb, D, ease, GLIDE, HEAD, mix, POSES, type Pose, RISE, type Scene } from './path';
+import { climb, D, dodge, ease, GLIDE, HEAD, mix, POSES, type Pose, RISE, type Scene } from './path';
 import { Space } from './space';
 import { Spread } from './spread';
 import { DOME, Street } from './street';
@@ -102,6 +102,8 @@ export class Show {
   tick = 0;
   /** 縦長の画面か */
   tall = false;
+  /** 図の幅 [CSS の画素] */
+  width = 1280;
   private readonly inks = { space: new Ink(), shade: new Ink(), street: new Ink() };
   /** 時刻のシーンで使う 4 機 */
   main: Star[];
@@ -489,10 +491,12 @@ export class Show {
       this.glide = still ? 1 : Math.min(1, this.glide + dt / GLIDE);
       const p = POSES[this.scene],
         t = ease(0, 1, this.glide),
-        far = this.tall && this.scene !== 'clock' ? Math.max(1, 1.02 / this.cam.asp) : 1,
+        aside = this.scene === 'wave' && !this.tall ? dodge(this.width) : { ox: 0, k: 1 },
+        far = this.tall && this.scene !== 'clock' ? Math.max(1, 1.02 / this.cam.asp) : 1 / aside.k,
         to: Pose = {
           ...p,
           dist: p.dist * far,
+          ox: p.ox + aside.ox,
           ...(this.tall ? (this.scene === 'clock' ? { ox: 0, oy: 0.44, tan: 0.5 } : { ox: 0, oy: 0.04 }) : {}),
         };
       for (const k of Object.keys(to) as (keyof Pose)[])

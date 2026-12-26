@@ -194,6 +194,7 @@ describe('シーンの進み方', () => {
     s.cam.w = w;
     s.cam.h = h;
     s.tall = w / h < 1.05;
+    s.width = w;
     return s;
   };
   const run = (s: Show, sec: number, play = true): void => {
@@ -318,6 +319,62 @@ describe('シーンの進み方', () => {
     run(s, 12);
     for (const t of s.tags.list) if (t.ms !== null) expect(t.ms).toBeCloseTo((s.w.sats[t.i].r / C) * 1000, 6);
     expect(s.tags.list.some((t) => t.ms !== null)).toBe(true);
+  });
+  it('信号の番号と時間は、どの時刻と向きでも操作と表示に隠れない', () => {
+    for (const [w, h, covers] of [
+      [
+        412,
+        638,
+        [
+          [8, 8, 370, 58],
+          [8, 66, 78, 110],
+          [8, 500, 302, 630],
+          [326, 586, 370, 630],
+        ] as Box[],
+      ],
+      [
+        968,
+        640,
+        [
+          [12, 12, 274, 58],
+          [286, 12, 356, 58],
+          [12, 496, 368, 628],
+          [912, 584, 956, 628],
+        ] as Box[],
+      ],
+    ] as const)
+      for (const turn of [0, 300, 700]) {
+        const s = stage(w, h);
+        s.tags.avoid = covers;
+        s.go('orbit');
+        run(s, 12 + turn / 50);
+        s.go('wave');
+        s.rotate(turn, 0);
+        run(s, 6);
+        expect(s.tags.list.length).toBeGreaterThanOrEqual(4);
+        for (const t of s.tags.list) {
+          const x = ((t.x + 1) / 2) * w,
+            y = ((1 - t.y) / 2) * h;
+          expect(y).toBeGreaterThanOrEqual(22);
+          expect(y).toBeLessThanOrEqual(h);
+          for (const c of covers) expect(over([x - 45, y - 20, x + 45, y - 1], c), `${w} px`).toBe(false);
+        }
+      }
+  });
+  it('信号の衛星は、横長の図のどの幅でも左下の表示に隠れず、図からはみ出さない', () => {
+    for (const w of [729, 868, 968, 1008, 1048, 1088, 1128, 1146]) {
+      const s = stage(w);
+      s.go('wave');
+      run(s, 12);
+      expect(s.tags.list.length).toBeGreaterThanOrEqual(7);
+      for (const t of s.tags.list) {
+        const x = ((t.x + 1) / 2) * w,
+          y = ((1 - t.y) / 2) * s.cam.h;
+        /* 番号と時間の札は、横の半分が 45 画素 */
+        if (y > 480) expect(x - 45, `${w} px の PRN ${s.w.sats[t.i].prn}`).toBeGreaterThanOrEqual(368);
+        expect(x, `${w} px の PRN ${s.w.sats[t.i].prn}`).toBeLessThan(w);
+      }
+    }
   });
   it('どのシーンへ移っても、カメラは地面より上にある', () => {
     const s = stage(412, 640);
