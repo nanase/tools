@@ -1,0 +1,104 @@
+---
+import Busy from '@components/Busy.astro';
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/shadow/style.css';
+import { AZ, BIAS, BULB, CASES, EL, FILTERS, KERN, RES, SUN } from '../tools/shadow/params';
+import { SCENES } from '../tools/shadow/scenes';
+import { STEPS } from '../tools/shadow/steps';
+import Theory from '../tools/shadow/Theory.astro';
+
+const scenes = SCENES.map((s) => ({ v: s.id, name: s.name, note: s.note }));
+const FACES = [
+  ['0', '通常'],
+  ['1', '光が届く面'],
+  ['2', '深度'],
+] as const;
+const PLACES = [
+  ['cam', '画面の視点'],
+  ['light', '光源の位置'],
+] as const;
+---
+<ToolLayout id="shadow">
+  <Fragment slot="desc">シャドウマップは光源から見た深度の画像です。光源から見えない面が影になります。</Fragment>
+
+  <div class="tgrid">
+    <div class="shd-work">
+      <Panel hid="hd-fig" title="影と視点" class="shd-fig" fixed>
+        <Seg slot="aux" id="shd-show" label="面の表示" choices={FACES} value="0" nosave />
+        <LedToggle slot="aux" id="shd-grid" label="画素の境目" />
+        <div class="shd-stage">
+          <div class="shd-view" id="shd-view">
+            <canvas id="shd-cv" tabindex="0" role="img" aria-label="影のある場面。ドラッグか矢印キーで見る向きを変更"></canvas>
+            <div class="shd-line" id="shd-line" tabindex="0" role="slider" aria-label="理想の影との境目" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden></div>
+            <span class="shd-tag" id="shd-tl" hidden>シャドウマップ</span>
+            <span class="shd-tag" id="shd-tr" hidden>理想の影</span>
+            <div class="shd-top">
+              <PickMenu id="shd-scene" label="場面" text={`場面：${SCENES[0].name}`} items={scenes} value={SCENES[0].id} />
+              <PickMenu id="shd-case" label="見どころ" text={`見どころ：${CASES[0].name}`} items={CASES} value={CASES[0].v} />
+            </div>
+            <p class="shd-note" id="shd-note">{CASES[0].note}</p>
+            <div class="shd-key" id="shd-key" hidden>記録した深度　近い<i></i>遠い<i class="shd-hat"></i>影</div>
+            <p class="shd-cap" id="shd-cap" role="status"></p>
+            <div class="shd-fly">
+              <LedToggle id="shd-play" label="順に見る" />
+              <div>
+                <Seg id="shd-fly" label="視点" choices={PLACES} value="cam" nosave />
+                <div class="shd-trk" id="shd-trk" aria-hidden="true"></div>
+              </div>
+            </div>
+            <div class="shd-bl"><LedToggle id="shd-cmp" label="理想と並べる" /></div>
+            <div class="shd-ops" id="shd-ops" role="group" aria-label="視点の操作">
+              <button type="button" data-v="in" aria-label="拡大" title="拡大">＋</button>
+              <button type="button" data-v="out" aria-label="縮小" title="縮小">−</button>
+              <button type="button" data-v="home">元の向き</button>
+            </div>
+            <Busy id="shd-busy" text="読み込み中…" center />
+            <p class="shd-msg" id="shd-msg" role="status" hidden></p>
+          </div>
+        </div>
+      </Panel>
+
+      <div class="shd-low">
+        <Panel hid="hd-map" title="シャドウマップの設定">
+          <div class="ptab">
+            <ParamRow d={RES} />
+            <ParamRow d={BIAS} />
+            <ChoiceRow k="slope" name="傾きに応じたバイアス" sub="光が斜めに当たる面ほど大きくします。" choices={[['off', 'なし'], ['on', 'あり']]} value="on" />
+            <ChoiceRow k="filt" name="フィルタ" choices={FILTERS} value={0} />
+            <ParamRow d={KERN} />
+          </div>
+        </Panel>
+        <Panel hid="hd-light" title="光源">
+          <div class="ptab">
+            <ParamRow d={EL} />
+            <ParamRow d={AZ} />
+            <ParamRow d={SUN} />
+            <ParamRow d={BULB} />
+          </div>
+        </Panel>
+      </div>
+    </div>
+
+    <Panel hid="hd-how" title="しくみ">
+      <HowSteps id="shd-how" bleed steps={STEPS.map((s) => ({ ...s, fig: `<canvas role="img" aria-label="${s.h}"></canvas>`, anim: true }))} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/shadow/client';
+    </script>
+  </Fragment>
+</ToolLayout>

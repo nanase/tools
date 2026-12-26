@@ -118,8 +118,10 @@ import * as se from '@lib/cards/arts/se';
 import * as sf from '@lib/cards/arts/sf';
 import * as sg from '@lib/cards/arts/sg';
 import * as sh from '@lib/cards/arts/sh';
+import * as shd from '@lib/cards/arts/shd';
 import * as shp from '@lib/cards/arts/shp';
 import * as sk from '@lib/cards/arts/sk';
+import * as sky from '@lib/cards/arts/sky';
 import * as sm from '@lib/cards/arts/sm';
 import * as smp from '@lib/cards/arts/smp';
 import * as snw from '@lib/cards/arts/snw';
@@ -142,6 +144,7 @@ import * as tn from '@lib/cards/arts/tn';
 import * as tp from '@lib/cards/arts/tp';
 import * as tu from '@lib/cards/arts/tu';
 import * as tv from '@lib/cards/arts/tv';
+import * as vc from '@lib/cards/arts/vc';
 import * as vn from '@lib/cards/arts/vn';
 import * as vv from '@lib/cards/arts/vv';
 import * as wb from '@lib/cards/arts/wb';
@@ -197,6 +200,7 @@ const ARTS = {
   rt,
   crp,
   sh,
+  shd,
   gif,
   so,
   gm,
@@ -278,6 +282,7 @@ const ARTS = {
   ame,
   tv,
   ir,
+  sky,
   snw,
   cw,
   ov,
@@ -303,6 +308,7 @@ const ARTS = {
   is,
   sc,
   gl,
+  vc,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

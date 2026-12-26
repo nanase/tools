@@ -1,0 +1,33 @@
+---
+// 映像の出典。グランドキャニオンの動画は「国立公園局が推奨していると受け取れる使い方をしない」ことが条件なので、出所だけを書く
+import Fact from '@components/Fact.astro';
+import License from '@components/License.astro';
+import Source from '@components/Source.astro';
+import Sources from '@components/Sources.astro';
+
+const GRCA = 'https://www.nps.gov/grca/learn/photosmultimedia/',
+  YELL = 'https://www.nps.gov/yell/learn/photosmultimedia/';
+const GC = 'グランドキャニオン国立公園',
+  YS = 'イエローストーン国立公園';
+const CLIPS = [
+  ['走る機関車・場面の切り替わり・暗い場面のノイズ', GC, `${GRCA}b-roll_hd29.htm`],
+  ['横へ動くカメラ', YS, `${YELL}vl_wolf.htm`],
+  ['休むヒツジ', GC, `${GRCA}b-roll_hd20.htm`],
+  ['降る雪', YS, `${YELL}vl_snowfalling.htm`],
+  ['急流', GC, `${GRCA}b-roll_hd12.htm`],
+  ['空から見た崖', GC, `${GRCA}b-roll_hd10.htm`],
+  ['場面の切り替わりの後半', YS, `${YELL}vl_bisonsummer.htm`],
+] as const;
+---
+<p class="vc-cr">米国国立公園局（National Park Service）の動画の一部です。大きさとコマ数を変え、暗い場面にはノイズを足しました。国立公園局はこのページを作っておらず、推奨もしていません。</p>
+<Sources>
+  {CLIPS.map(([title, park, url]) => (
+    <Source title={title}>
+      <ul class="tl">
+        <Fact k="撮影地">{park}</Fact>
+        <Fact k="配布元"><a href={url}>National Park Service（{url.split('/').pop()}）</a></Fact>
+        <Fact k="ライセンス"><License lic="pd" /></Fact>
+      </ul>
+    </Source>
+  ))}
+</Sources>

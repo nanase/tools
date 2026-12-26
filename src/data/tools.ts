@@ -723,7 +723,7 @@ const LIST = [
     t: 'GIF',
     d: 'GIF の LZW 圧縮で辞書が育つ様子を 1 符号ずつ追います',
     ic: 'gif',
-    r: ['png', 'jpeg', 'clustering', 'svg-theme-checker'],
+    r: ['png', 'jpeg', 'clustering', 'video-compression'],
     k: 'gif graphics interchange format 画像 可逆圧縮 lossless compression lzw 辞書 dictionary 符号長 clear eoi kwkwk パレット palette カラーテーブル color table 減色 median cut ディザ dither 誤差拡散 floyd-steinberg インターレース interlace 透過色 transparent サブブロック sub-block 16進ダンプ hex dump',
   },
   {
@@ -732,7 +732,7 @@ const LIST = [
     t: 'JPEG',
     d: 'JPEG に符号化する過程を順に解説して圧縮の結果と画質を比べます',
     ic: 'jp',
-    r: ['png', 'image-optimizer', 'image-corruption', 'color-space'],
+    r: ['png', 'image-optimizer', 'video-compression', 'color-space'],
     k: 'jpeg jpg 画像 圧縮 image compression dct 離散コサイン変換 量子化 quantization ハフマン huffman ジグザグ zigzag ycbcr 色差 間引き chroma subsampling 4:2:0 ブロックノイズ psnr',
   },
   {
@@ -743,6 +743,15 @@ const LIST = [
     ic: 'crp',
     r: ['audio-corruption', 'jpeg', 'gif', 'qr-code'],
     k: 'corruption corrupt glitch グリッチ 破損 壊す 壊れる ビット反転 bit flip 16進 png jpeg gif deflate フィルタ filter crc adler dc 差分 リスタート restart rst dri lzw 辞書 clear サブブロック 砂嵐 ヘッダ header ihdr sof dqt dht',
+  },
+  {
+    id: 'video-compression',
+    c: '画像形式',
+    t: '動画の圧縮',
+    d: '前のコマを写して差だけを書くしくみを追います',
+    ic: 'vc',
+    r: ['jpeg', 'gif', 'image-corruption', 'analog-tv'],
+    k: 'video compression 動画 圧縮 映像 ムービー movie コーデック codec h.264 h264 avc h.265 hevc mpeg mpeg-4 mp4 webm av1 vp9 フレーム間予測 inter prediction フレーム内予測 intra prediction 動き補償 motion compensation 動きベクトル motion vector 動き探索 motion estimation 残差 residual 差分 マクロブロック macroblock ブロック block iフレーム i frame pフレーム p frame bフレーム b frame キーフレーム key frame gop スキップ skip dct 量子化 quantization 指数ゴロム exp-golomb ビットレート bitrate データ量 ファイルサイズ 容量 コマ 4:2:0 差の絶対値 sad 非可逆 lossy',
   },
   {
     id: 'image-optimizer',
@@ -804,7 +813,7 @@ const LIST = [
     t: 'ハロ（暈）',
     d: '氷晶に通した光線を追って日暈・幻日・環天頂アークの空を描きます',
     ic: 'hl',
-    r: ['lens', 'prism-lens', 'moon', 'snow-crystal'],
+    r: ['lens', 'prism-lens', 'sky-color', 'snow-crystal'],
     k: 'halo ハロー 日暈 月暈 暈 かさ 内暈 22度 外暈 46度 幻日 幻月 sun dog parhelion 幻日環 parhelic circle 環天頂アーク circumzenithal 環水平アーク circumhorizontal 太陽柱 sun pillar タンジェントアーク 上端接弧 外接ハロ tangent arc パリーアーク parry ローウィッツアーク lowitz ラテラルアーク 120度幻日 錐面 pyramidal 9度 氷晶 ice crystal 六角柱 巻雲 cirrus ダイヤモンドダスト diamond dust 大気光学 atmospheric optics 大気光象 薄明 夕焼け 地球の影 光線追跡 ray tracing モンテカルロ monte carlo webgl',
   },
   {
@@ -895,7 +904,7 @@ const LIST = [
     t: 'レイトレーシング',
     d: '光線の反射と屈折をたどって絵を収束させます',
     ic: 'rt',
-    r: ['shading', 'antialias', 'normal-map', 'lens'],
+    r: ['shading', 'antialias', 'shadow', 'lens'],
     k: 'ray tracing raytracing レイトレーシング レイトレ パストレーシング path tracing cg コンピュータグラフィックス レンダリング rendering モンテカルロ monte carlo 光線 反射 屈折 グローバルイルミネーション global illumination 間接光 コースティクス caustics コーネルボックス cornell box brdf ggx nee 次イベント推定 next event estimation mis 重点的サンプリング importance sampling ウィッテッド whitted ロシアンルーレット russian roulette 被写界深度 色温度 rmse spp サンプル数 ノイズ 収束',
   },
 
@@ -905,8 +914,17 @@ const LIST = [
     t: 'シェーディング',
     d: '同じ光と材質で反射モデルを並べて見比べます',
     ic: 'sh',
-    r: ['raytracing', 'normal-map', 'texture-filter', 'white-balance'],
+    r: ['raytracing', 'normal-map', 'shadow', 'white-balance'],
     k: 'shading シェーディング brdf 反射モデル lambert ランバート phong フォン blinn ブリン cook-torrance クック トランス ggx trowbridge-reitz マイクロファセット microfacet pbr 物理ベース physically based レンダリング rendering ローブ lobe ハイライト specular 鏡面 拡散 diffuse フレネル fresnel schlick smith 遮蔽 粗さ roughness 金属 metal メタリック metallic ファーネステスト ホワイトファーネステスト white furnace test 多重散乱 kulla conty グーロー gouraud フラット flat 補間 cg コンピュータグラフィックス',
+  },
+  {
+    id: 'shadow',
+    c: 'CG',
+    t: 'シャドウマップ',
+    d: '光源から見た深度で 3D の影を描きます',
+    ic: 'shd',
+    r: ['raytracing', 'shading', 'normal-map', 'solar-eclipse'],
+    k: 'shadow map shadow mapping シャドウマップ シャドウマッピング 影 シャドウ shadow 光源 light 太陽 平行光源 directional light 点光源 スポットライト spot light 深度 depth デプス 深度バッファ depth buffer z バッファ デプスマップ depth map 奥行き 解像度 エイリアシング aliasing ジャギー ギザギザ シャドウアクネ shadow acne しま模様 バイアス bias depth bias slope scale bias ピーターパン現象 peter panning pcf percentage closer filtering pcss percentage closer soft shadows ソフトシャドウ soft shadow 半影 penumbra 本影 umbra 木漏れ日 フィルタ ポアソンディスク vogel cg コンピュータグラフィックス ゲーム gpu webgl レンダリング rendering',
   },
   {
     id: 'normal-map',
@@ -936,6 +954,15 @@ const LIST = [
     ic: 'tf',
     r: ['antialias', 'image-resize', 'shading', 'sampling-theorem'],
     k: 'texture filter filtering テクスチャフィルタ テクスチャフィルタリング テクスチャマッピング texture mapping ミップマップ mipmap mip map mipmapping lod 詳細度 level of detail 最近傍 nearest point バイリニア bilinear トライリニア トリリニア trilinear 異方性 異方性フィルタ anisotropic af 16x 8x ちらつき モアレ moire エイリアシング aliasing ジャギー 縮小 minification 拡大 magnification ピラミッド pyramid ゲーム 画質設定 レースゲーム 道路 白線 運転 アクセル ブレーキ エンジン音 gpu シェーダ shader webgl cg コンピュータグラフィックス',
+  },
+  {
+    id: 'sky-color',
+    c: 'CG',
+    t: '空の色',
+    d: '空気やちりの量を変えて地球や火星の空の色を計算します',
+    ic: 'sky',
+    r: ['halo', 'sunrise', 'raytracing', 'color-space'],
+    k: 'sky color colour 空の色 空 青空 blue sky 夕焼け sunset 朝焼け sunrise 薄明 twilight ブルーアワー blue hour レイリー散乱 rayleigh scattering ミー散乱 mie scattering 散乱 大気 atmosphere 大気散乱 atmospheric scattering 空気 分子 光学的深さ optical depth エアマス air mass 消散 extinction 吸収 absorption オゾン ozone ちり dust エアロゾル aerosol かすみ haze 黄砂 kosa asian dust 火星 mars 青い夕日 blue sunset 宇宙 富士山 飛行機 成層圏 波長 wavelength スペクトル spectrum 多重散乱 multiple scattering 太陽 sun 地球 earth cg コンピュータグラフィックス レンダリング webgl',
   },
 
   {
@@ -998,7 +1025,7 @@ const LIST = [
     t: '日の出と日の入り',
     d: '世界の昼夜と選んだ地点の太陽の道すじを描きます',
     ic: 'sun',
-    r: ['moon', 'solar-eclipse', 'proper-motion', 'halo'],
+    r: ['sky-color', 'solar-eclipse', 'proper-motion', 'halo'],
     k: '日の出と日の入り sunrise sunset 日の出 日の入り 日没 南中 solar noon culmination 太陽の高度 altitude elevation 方位 azimuth 昼の長さ day length 日照時間 白夜 midnight sun 極夜 polar night 薄明 twilight 市民薄明 civil 航海薄明 nautical 天文薄明 astronomical マジックアワー golden hour blue hour 明暗境界 terminator 昼夜 day night 太陽直下点 subsolar point 夏至 summer solstice 冬至 winter solstice 春分 秋分 equinox 時差 time zone 夏時間 daylight saving 世界地図 world map 大気差 refraction vsop87 meeus 天文 astronomy 太陽 sun',
   },
   {
