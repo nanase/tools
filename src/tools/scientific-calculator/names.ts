@@ -3,6 +3,7 @@ import { $ } from '@lib/ui/dom';
 import { toast } from '@lib/ui/toast';
 import { uses } from './answer';
 import { type App, answers, bare, face, mainRow, type Name, nameOf, type Tool } from './app';
+import type { Val } from './calc';
 import { doc } from './edit';
 import { html, show } from './format';
 import { ICON } from './icons';
@@ -54,6 +55,21 @@ export interface NamesHost extends App {
   setNames(n: readonly Name[]): void;
   read(s: string): Item[] | null;
 }
+/** 式の中の名前 key を値 v に替える。lit は値を表す数字の並びで、隣とつながらない所だけに使う */
+export const inline = (r: Row, key: string, v: Val | null, lit: readonly Item[] | null): Row => {
+  const q = mapRows(r, (c) => inline(c, key, v, lit)),
+    /** 数字になる部品か。隣も同じ名前なら、その部品も数字に替わる */
+    dig = (x: Item | undefined): boolean => x?.t === 'd' || (x?.t === 'k' && x.k === key);
+  return {
+    ...q,
+    i: q.i.flatMap((x, n) => {
+      if (x.t !== 'k' || x.k !== key) return [x];
+      if (lit && !dig(q.i[n - 1]) && !dig(q.i[n + 1])) return copy(lit);
+      return v ? [ref(v, '')] : [];
+    }),
+  };
+};
+
 export function names(
   app: NamesHost,
 ): Tool & { row(n: Name): HTMLElement; valid(nm: string, key?: string): string | null; remove(key: string): void } {
@@ -109,32 +125,11 @@ export function names(
   function remove(key: string): void {
     const a = answers(app).get(key),
       l0 = app.desk.lines.get(key),
-      by = (): Item[] =>
-        l0 && bare(l0.d.root) && l0.d.root.i.every((x) => x.t === 'd')
-          ? copy(l0.d.root.i)
-          : a?.t === 'ok'
-            ? [ref(a.v, '')]
-            : [],
-      swap = (r: Row): Row => {
-        const q = mapRows(r, swap);
-        return q.i.some((x) => x.t === 'k' && x.k === key)
-          ? {
-              ...q,
-              i: q.i.flatMap((x, n) =>
-                x.t === 'k' && x.k === key
-                  ? q.i[n - 1]?.t === 'd' || q.i[n + 1]?.t === 'd'
-                    ? a?.t === 'ok'
-                      ? [ref(a.v, '')]
-                      : []
-                    : by()
-                  : [x],
-              ),
-            }
-          : q;
-      };
+      v = a?.t === 'ok' ? a.v : null,
+      lit = l0 && bare(l0.d.root) && l0.d.root.i.every((x) => x.t === 'd') ? l0.d.root.i : null;
     for (const l of app.desk.lines.values())
       if (l.id !== key && uses(l.d.root).has(key)) {
-        const root = swap(l.d.root);
+        const root = inline(l.d.root, key, v, lit);
         l.d = { root, sel: null, pos: { row: root.id, at: root.i.length } };
       }
     app.setNames(app.names.filter((n) => n.key !== key));

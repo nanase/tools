@@ -72,7 +72,7 @@ export function parts(app: App): Tool {
     const r = mainRow(app),
       tag = (s: Step, n: number, st = ''): string =>
         `<button type="button" class="sci-step-bar sci-ref sci-k-${s.k}" data-s="${n}"${s.v ? ` data-ref="${app.reg(`part${n}`, s.v)}"` : ' disabled'}${st}><b>${text(s)}</b></button>`;
-    if (el.classList.contains('list')) {
+    if (el.classList.contains('sci-flow')) {
       /* 折り返した式では、部分の式と値を並べる */
       el.style.height = '';
       el.innerHTML = steps

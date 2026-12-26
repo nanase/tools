@@ -9,6 +9,7 @@ import {
   unpackVal,
   view,
 } from '../src/tools/scientific-calculator/answer';
+import { integrate } from '../src/tools/scientific-calculator/area';
 import * as B from '../src/tools/scientific-calculator/big';
 import { calc, literal, type Val } from '../src/tools/scientific-calculator/calc';
 import { doc } from '../src/tools/scientific-calculator/edit';
@@ -16,9 +17,10 @@ import * as X from '../src/tools/scientific-calculator/exact';
 import { compile, numOf } from '../src/tools/scientific-calculator/fast';
 import { exactForm } from '../src/tools/scientific-calculator/format';
 import { factor, formsOf } from '../src/tools/scientific-calculator/forms';
+import { inline } from '../src/tools/scientific-calculator/names';
 import { kids, parse } from '../src/tools/scientific-calculator/parse';
 import { percent } from '../src/tools/scientific-calculator/ratio';
-import { type Item, ref, row } from '../src/tools/scientific-calculator/rows';
+import { cst, type Item, num, ref, row } from '../src/tools/scientific-calculator/rows';
 import { readData, statsOf } from '../src/tools/scientific-calculator/stat';
 import { fromText, toText } from '../src/tools/scientific-calculator/text';
 import { convert, KINDS } from '../src/tools/scientific-calculator/units';
@@ -300,5 +302,48 @@ describe('保存', () => {
     const v = val('sqrt(3)/7+pi');
     expect(unpackVal(JSON.parse(JSON.stringify(packVal(v))))).toEqual(v);
     expect(X.same(literal('1.25e-3'), X.rat(1n, 800n))).toBe(true);
+  });
+});
+
+describe('グラフの面積', () => {
+  const sq = (x: number): number => x * x;
+
+  it.each([
+    ['x²', sq, 0, 3, 9],
+    ['0 をまたぐ x', (x: number) => x, -1, 3, 4],
+    ['打ち消し合う x³', (x: number) => x ** 3, -2, 2, 0],
+    ['細かい波', (x: number) => Math.sin(40 * x), 0, 10, (1 - Math.cos(400)) / 40],
+    ['折れ線', (x: number) => Math.abs(x - 1 / 3), 0, 1, 5 / 18],
+    ['端で傾きが無限の √x', Math.sqrt, 0, 1, 2 / 3],
+    ['端で発散し、面積はある ln x', Math.log, 0, 1, -1],
+    ['0', () => 0, -1, 1, 0],
+  ])('%s', (_, f, a, b, w) => {
+    expect(integrate(f, a, b)).toBeCloseTo(w, 9);
+  });
+
+  it.each([
+    ['中央に発散のある 1/x', (x: number) => 1 / x, -1, 1],
+    ['中央から外れた所に発散のある 1/x', (x: number) => 1 / x, -1, 2],
+    ['1/x³', (x: number) => x ** -3, -1, 15],
+    ['度の tan x', (x: number) => Math.tan((x * Math.PI) / 180), 0, 180],
+    ['1/x²', (x: number) => x ** -2, -1, 1],
+    ['計算できない所のある √x', Math.sqrt, -1, 1],
+  ])('%s は求めない', (_, f, a, b) => {
+    expect(integrate(f, a, b)).toBeNull();
+  });
+});
+
+describe('変数の削除', () => {
+  const five = val('5'),
+    swap = (i: Item[]): string => {
+      const a = solve(inline(row(i), '#1', five, num('5')), { deg: true });
+      return a.t === 'ok' ? view(a.v, { digits: 12, mode: 'std' }).plain : a.t;
+    };
+
+  it('隣の数や、続けて書いた同じ変数とつながらない', () => {
+    expect(swap([cst('#1')])).toBe('5');
+    expect(swap([cst('#1'), cst('#1')])).toBe('25');
+    expect(swap([...num('2'), cst('#1')])).toBe('10');
+    expect(swap([cst('#1'), ...num('2')])).toBe('10');
   });
 });

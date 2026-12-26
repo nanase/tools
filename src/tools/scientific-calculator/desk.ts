@@ -4,7 +4,7 @@ import { RM } from '@lib/ui/motion';
 import { toast } from '@lib/ui/toast';
 import type { Doc, Held, Piece, Site } from './edit';
 import * as D from './edit';
-import { copy, findRow, fn, type Item, isOp, isPost, ownerOf, type Row, row } from './rows';
+import { copy, findRow, fn, type Item, isOp, isPost, type Row, row, setRow } from './rows';
 import { exact, heldOf, lookup, type Tile, tile } from './tiles';
 import { box, math, rowHtml, spot, trim } from './view';
 
@@ -68,6 +68,10 @@ export class Desk {
   private opened = 0;
   /** ÷ や ^ で開いた欄。次の演算を打つと外に出る */
   private quick = new Set<number>();
+  /** 「exp(」のように、括弧を打って開いた指数の欄。「)」を打つまで中に留まる */
+  private held = new Set<number>();
+  /** 「log1」「log10」と打った直後の、log の欄。続けて「(」を打てば、10 は底として読む */
+  private ten = 0;
   private past: { lines: [string, Doc][]; on: string; extra: unknown }[] = [];
   private future: typeof this.past = [];
   private layer = document.createElement('div');
@@ -274,7 +278,7 @@ export class Desk {
         return;
       case 'close':
         this.accept();
-        this.set(D.close(this.line.d));
+        this.set(D.close(this.line.d, this.held));
         return;
       case 'undo':
         this.undo();
@@ -284,7 +288,9 @@ export class Desk {
         return;
       case 'enter':
         this.accept();
+        this.out();
         this.quick.clear();
+        this.draw();
         this.hooks.enter(this.line);
     }
   }
@@ -343,6 +349,8 @@ export class Desk {
       (e) => {
         const t = e.target as Element;
         if (t.closest('input,textarea,select,[contenteditable],dialog,[role="dialog"],[role="menu"]')) return;
+        /* 表示設定の値では、キーを値の操作に使う */
+        if (t.closest('[role="slider"]:not([data-own])')) return;
         /* 図の上では、矢印のキーを図の操作に使う */
         if (t.closest('[data-own]') && /^(Arrow|Home|End)/.test(e.key)) return;
         const cmd = e.ctrlKey || e.metaKey;
@@ -382,8 +390,25 @@ export class Desk {
     this.put({ make: () => copy(i) });
     return true;
   }
+  /** 「log10(100)」と「log10 100」の 10 を、底として読み直す */
+  private base10(k: string): void {
+    const id = this.ten,
+      d = this.line.d,
+      s = findRow(d.root, id)
+        ?.i.map((x) => (x.t === 'd' ? x.c : '?'))
+        .join('');
+    this.ten = 0;
+    if (!id || (s !== '1' && s !== '10')) return;
+    const out = d.pos.row !== id;
+    if ((s === '1' && k === '0') || (s === '10' && k === ' ' && !out)) this.ten = id;
+    else if (s === '10' && (k === '(' || (out && /^[\d.]$/.test(k)))) {
+      this.set({ root: setRow(d.root, id, []), pos: { row: id, at: 0 }, sel: null });
+      this.opened = id;
+    }
+  }
   /** 1 つのキー。受け取ったら true */
   key(k: string, shift = false): boolean {
+    this.base10(k);
     const d = this.line.d,
       r = findRow(d.root, d.pos.row) ?? d.root,
       prev = r.i[d.pos.at - 1];
@@ -394,7 +419,10 @@ export class Desk {
       if (k !== '+') this.tap(tile(k));
       return true;
     }
-    if (/^\d$/.test(k) && this.word && lookup(this.word + k).length) this.letter(k);
+    if (k === '1' && this.word === 'log') {
+      this.tap(tile(k));
+      this.ten = this.line.d.pos.row;
+    } else if (/^\d$/.test(k) && this.word && lookup(this.word + k).length) this.letter(k);
     else if (/^[\d.]$/.test(k)) this.tap(tile(k));
     else if (k === '-' && !this.word && D.negate(d)) this.set(D.negate(d) as Doc);
     else if (k === '*' && !this.word && prev?.t === 'op' && prev.c === '*') {
@@ -416,24 +444,24 @@ export class Desk {
       const p = this.line.d;
       if (this.opened === p.pos.row && !findRow(p.root, p.pos.row)?.i.length) {
         this.opened = 0;
+        this.quick.delete(p.pos.row);
+        this.held.add(p.pos.row);
         this.draw();
       } else this.tap(tile('par'));
     } else if (k === ')') this.act('close');
     else if (k === ',') {
       this.accept();
       const e = this.line.d,
-        o = ownerOf(e.root, e.pos.row),
-        f = o?.row.i[o.at];
-      if (f?.t === 'fn' && f.f === 'log') toast('底を指定する対数は logb(2,8) のように入力してください');
-      else if (f?.t === 'fn' && f.a.length === 2 && f.f !== 'frac' && o?.k === 0) this.set(D.close(e));
+        o = D.paren(e.root, e.pos.row, this.held);
+      if (o?.x.f === 'log') toast('底を指定する対数は logb(2,8) のように入力してください');
+      else if (o && o.x.a.length === 2 && o.k === 0) this.set(D.close(e, this.held));
       /* 1,000 の区切りは読み飛ばす */
     } else if (k === '|') {
       this.accept();
       const e = this.line.d,
-        o = ownerOf(e.root, e.pos.row),
-        f = o?.row.i[o.at],
+        o = D.paren(e.root, e.pos.row, this.held),
         q = findRow(e.root, e.pos.row)?.i ?? [];
-      if (f?.t === 'fn' && f.f === 'abs' && q.length && !isOp(q[q.length - 1])) this.act('close');
+      if (o?.x.f === 'abs' && q.length && !isOp(q[q.length - 1])) this.act('close');
       else this.tap(tile('abs'));
     } else if (k === '%') this.hooks.percent();
     else if (/^[&$#@;:<>{}[\]~\\"'_]$/.test(k)) toast(`「${k}」は使えません`);

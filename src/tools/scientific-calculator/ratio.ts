@@ -16,10 +16,15 @@ export const TAILS: Record<string, (p: string) => Item[]> = {
   add: (p) => [op('*'), fn('par', row([...num('1'), op('+'), ...num(p)]))],
   sub: (p) => [op('*'), fn('par', row([...num('1'), op('-'), ...num(p)]))],
 };
-/** p % を小数で書く */
+/** 小数で書ける p について、p % を小数で書く。小さくても指数を使わない */
 export const point = (p: Exact): string => {
-  const r = X.asRat(X.mul(p, X.rat(1n, 100n)) as Exact);
-  return r ? show({ x: [r], b: X.toBig([r], 40) }, 30, 'std').s.replaceAll(',', '') : '0';
+  const r = X.asRat(p);
+  if (!r) return '0';
+  const d = r.d * 100n;
+  let k = 0;
+  while ((r.n * B.p10(k)) % d) k++;
+  const s = ((r.n * B.p10(k)) / d).toString().padStart(k + 1, '0');
+  return k ? `${s.slice(0, -k)}.${s.slice(-k)}` : s;
 };
 
 export function ratio(app: App): Tool {

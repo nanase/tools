@@ -46,7 +46,7 @@ let hist: Past[] = [],
   now: Ans = { t: 'none' },
   peek: Ans | null = null,
   seq = 1,
-  nseq = 1,
+  nseq = 0,
   ready = false,
   /** 大きな整数の全桁を出しているか */
   all = false,
@@ -94,7 +94,9 @@ const app: NamesHost = {
   name(nm) {
     const n = app.names.find((q) => q.nm === nm);
     if (n) return n.key;
-    const key = `#${nseq++}`;
+    /* 消した名前の番号は履歴に残る。ほかのタブとも重ならないように、時刻から番号を決める */
+    nseq = Math.max(nseq + 1, Date.now());
+    const key = `#${nseq}`;
     app.setNames([...app.names, { key, nm }]);
     return key;
   },
@@ -633,7 +635,6 @@ desk.add('main', line);
 const ns: [string, Row][] = [];
 read<Saved>('names', ([k, nm, s]) => {
   const r = unpackRow(s);
-  nseq = Math.max(nseq, Number(k.slice(1)) + 1);
   app.names = [...app.names, { key: k, nm }];
   ns.push([k, r]);
 });

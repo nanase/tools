@@ -123,7 +123,7 @@ export function insert(d: Doc, p: Piece): Doc {
       let a = n - 1;
       while (isOp(r.i[a - 1])) a--;
       if (a === 0 && c.c !== '-') return put(d.root, r.id, splice(r.i, 0, n, []), 0);
-      return put(d.root, r.id, splice(r.i, a, n, x), a + 1);
+      return settle(d.root, r.id, splice(r.i, a, n, x), x, a + x.length);
     }
   }
   /* 累乗は、土台がなければ土台の空きにカーソルを置く */
@@ -168,26 +168,52 @@ export function negate(d: Doc): Doc | null {
   if (d.sel || !isOp(r.i[n - 1]) || n < 2 || isOp(r.i[n - 2])) return null;
   return put(d.root, r.id, splice(r.i, n, n, [op('-')]), n + 1);
 }
-/** 閉じ括弧。いちばん近い括弧か関数の外に出る。なければ、列の始まりからを括弧で囲む */
-export function close(d: Doc): Doc {
-  let id = d.pos.row;
-  for (;;) {
-    const o = ownerOf(d.root, id);
-    if (!o) break;
+/**
+ * カーソルを囲む、いちばん近い括弧か関数と、その欄の番号。なければ null。
+ * 分数と累乗は括弧がないので飛ばす。ただし「exp(」のように括弧を打って開いた欄（held）は数える
+ */
+export function paren(
+  root: Row,
+  id: number,
+  held: ReadonlySet<number>,
+): { x: Item & { t: 'fn' }; row: Row; at: number; k: number } | null {
+  for (let r = id; ; ) {
+    const o = ownerOf(root, r);
+    if (!o) return null;
     const x = o.row.i[o.at] as Item & { t: 'fn' };
-    if (x.f !== 'frac' && x.f !== 'sup') {
+    if ((x.f !== 'frac' && x.f !== 'sup') || held.has(r)) return { ...o, x };
+    r = o.row.id;
+  }
+}
+/**
+ * 分母・指数・根号の中の全体を囲む括弧を外す。線や位置で範囲が分かるため。
+ * 「1/(1+1)^2」のように続きがあると意味が変わるので、欄から出るときにだけ行う
+ */
+function peel(root: Row, id: number): Row {
+  const o = ownerOf(root, id),
+    x = o?.row.i[o.at],
+    i = findRow(root, id)?.i ?? [],
+    p = i[0];
+  return x?.t === 'fn' &&
+    (x.f === 'frac' || x.f === 'sup' || x.f === 'sqrt') &&
+    i.length === 1 &&
+    p.t === 'fn' &&
+    p.f === 'par' &&
+    p.a[0].i.length
+    ? setRow(root, id, p.a[0].i)
+    : root;
+}
+/** 閉じ括弧。いちばん近い括弧か関数の外に出る。なければ、列の始まりからを括弧で囲む */
+export function close(d: Doc, held: ReadonlySet<number>): Doc {
+  const o = paren(d.root, d.pos.row, held);
+  if (o) {
+    const { x } = o,
       /* 2 つの欄を持つ関数は、次の空いた欄へ進む */
-      const next = x.a[o.k + 1];
-      if (next && !next.i.length) return { ...d, pos: { row: next.id, at: 0 }, sel: null };
-      const p = ownerOf(d.root, o.row.id);
-      /* 分母や指数を 1 つの括弧が占めていれば、線や位置で範囲が分かるので括弧を外す */
-      if (x.f === 'par' && o.row.i.length === 1 && p) {
-        const y = p.row.i[p.at] as Item & { t: 'fn' };
-        if (y.f === 'frac' || y.f === 'sup' || y.f === 'sqrt') return put(d.root, o.row.id, x.a[0].i, x.a[0].i.length);
-      }
-      return { ...d, pos: { row: o.row.id, at: o.at + 1 }, sel: null };
-    }
-    id = o.row.id;
+      next = x.a[o.k + 1];
+    if (next && !next.i.length) return { ...d, pos: { row: next.id, at: 0 }, sel: null };
+    let { root } = d;
+    for (let id = d.pos.row; id !== o.row.id; id = ownerOf(root, id)?.row.id ?? o.row.id) root = peel(root, id);
+    return { root, pos: { row: o.row.id, at: o.at + 1 }, sel: null };
   }
   const r = d.root,
     n = r.id === d.pos.row ? d.pos.at : r.i.length;
@@ -197,7 +223,7 @@ export function close(d: Doc): Doc {
 /** 今の欄の外へ、右に出る */
 export function leave(d: Doc): Doc {
   const o = ownerOf(d.root, d.pos.row);
-  return o ? { ...d, pos: { row: o.row.id, at: o.at + 1 }, sel: null } : d;
+  return o ? { root: peel(d.root, d.pos.row), pos: { row: o.row.id, at: o.at + 1 }, sel: null } : d;
 }
 
 export const removeRange = (d: Doc, s: Sel): Doc => {

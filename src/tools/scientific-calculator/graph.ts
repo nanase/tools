@@ -19,6 +19,7 @@ import {
   type Tool,
   write,
 } from './app';
+import { integrate } from './area';
 import * as B from './big';
 import { literal, type Val } from './calc';
 import * as X from './exact';
@@ -488,48 +489,14 @@ export function graph(app: App): Tool & { show(a: number, b: number): void } {
     extra = `<path class="sci-tn" d="M${px(cur - d).toFixed(1)} ${py(y - n(s) * d).toFixed(1)}L${px(cur + d).toFixed(1)} ${py(y + n(s) * d).toFixed(1)}"/>`;
     out.innerHTML = `<p class="sci-g-read"><span>傾き</span><b class="sci-ref sci-drag" data-new data-ref="${app.reg('slope', v)}">${sign(v, digitsOf())}${num(v)}</b></p>`;
   }
-  /** 区間 [a, b] の面積。半分に分けた結果と比べ、差が小さくなるまで分ける */
   function area(): void {
     if (ints) {
       out.innerHTML = '<p class="sci-msg">整数だけを使う計算のため、面積は求められません。</p>';
       return;
     }
-    const [a, b] = [Math.min(from, cur), Math.max(from, cur)];
-    let left = 20000,
-      bad = false;
-    const gx = [0.1488743389816312, 0.4333953941292472, 0.6794095682990244, 0.8650633666889845, 0.9739065285171717],
-      gw = [0.2955242247147529, 0.2692667193099963, 0.2190863625159821, 0.1494513491505806, 0.0666713443086881],
-      gauss = (l: number, r: number): number => {
-        const c = (l + r) / 2,
-          h = (r - l) / 2;
-        let s = 0;
-        for (let i = 0; i < 5; i++) s += gw[i] * (f(c - h * gx[i]) + f(c + h * gx[i]));
-        left -= 10;
-        return s * h;
-      },
-      go = (l: number, r: number, s: number, tol: number, n: number): number => {
-        const c = (l + r) / 2,
-          p = gauss(l, c),
-          q = gauss(c, r);
-        if (!Number.isFinite(p + q)) {
-          bad = true;
-          return 0;
-        }
-        if (Math.abs(p + q - s) <= tol) return p + q;
-        if (n > 40 || left < 0) {
-          bad = true;
-          return p + q;
-        }
-        return go(l, c, p, tol / 2, n + 1) + go(c, r, q, tol / 2, n + 1);
-      };
-    const s0 = a === b ? 0 : gauss(a, b),
-      rough =
-        samples()
-          .filter((q) => q[0] >= a && q[0] <= b && Number.isFinite(q[1]))
-          .reduce((m, q) => Math.max(m, Math.abs(q[1])), 0) *
-        (b - a),
-      s = a === b ? 0 : go(a, b, s0, 1e-12 * Math.max(rough, 1e-300), 0) * (cur < from ? -1 : 1);
-    if (bad || !Number.isFinite(s0)) {
+    const w = integrate(f, Math.min(from, cur), Math.max(from, cur)),
+      s = (w ?? 0) * (cur < from ? -1 : 1);
+    if (w === null) {
       out.innerHTML = '<p class="sci-msg">この範囲には計算できない値が含まれています。</p>';
       return;
     }
