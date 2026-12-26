@@ -37,6 +37,7 @@
   "cd": { "hues": ["orange", "yellow"], "html": "b9402dafe62b7530", "png": "1336b5124cba2c44" },
   "speaker": { "hues": ["orange", "yellow"], "html": "4ba407af1f5b41f6", "png": "b9684c7cc186f30b" },
   "rhythm-machine": { "hues": ["yellow", "orange"], "html": "1b21eb2a3b3870d7", "png": "26c8111317dc1473" },
+  "voice": { "hues": ["yellow", "cyan"], "html": "810f4507230f8421", "png": "65bebbe8b89a6497" },
   "doppler": { "hues": ["orange", "cyan"], "html": "9e3bdbfe75a9b9d3", "png": "07f18128836c2cfe" },
   "music-siren": { "hues": ["orange", "yellow"], "html": "5ff0004764085f97", "png": "444f351bfb4302f5" },
   "reverb": { "hues": ["orange", "cyan"], "html": "d67fdedf4ea576d3", "png": "44785738dbaf176e" },

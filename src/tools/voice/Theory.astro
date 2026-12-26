@@ -1,0 +1,162 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import {
+  blk,
+  CM,
+  EQ,
+  fnSpace,
+  frac,
+  fracRow,
+  inl,
+  MI,
+  mi,
+  mn,
+  mo,
+  one,
+  PL,
+  row,
+  sqrt,
+  subMi,
+  subRow,
+  symMi,
+  symMn,
+  symUp,
+} from '@lib/page/mathml';
+import { resonances } from './model';
+import { area, reach } from './tract';
+import { MEAN, VOWELS, WHO } from './vowels';
+
+// 動作原理と式
+const F0 = symMn('f', 0),
+  L = mi('L'),
+  c = mi('c'),
+  Rd = symUp('R', 'd'),
+  A = mi('A'),
+  U = mi('U'),
+  p = mi('p'),
+  S = mi('S'),
+  t = mi('t'),
+  v = mi('v'),
+  sum = (i: string): string => `<munder><mo>∑</mo><mi>${i}</mi></munder>`,
+  /** 男性の声道での、計算した共鳴と実測の平均 */
+  rows = VOWELS.map(({ v: k, kana, s }) => {
+    const f = { ...s, len: WHO.m.len },
+      r = resonances({ a: area(f), len: reach(f) });
+    return { kana, calc: r.slice(0, 2).map((x) => Math.round(x.f / 10) * 10), real: MEAN.m[k].slice(0, 2) };
+  }),
+  REFS = [
+    {
+      for: '舌と子音の形（中立の直径、2 つの変形、狭める場所と幅）',
+      src: 'B. H. Story, A parametric model of the vocal tract area function for vowel and consonant simulation, J. Acoust. Soc. Am. 117, 3231–3254, 2005',
+      url: 'https://doi.org/10.1121/1.1869752',
+    },
+    {
+      for: '管の壁の揺れと損失（値は二次資料による。本文は未確認）',
+      src: 'M. M. Sondhi, J. Schroeter, A hybrid time-frequency domain articulatory speech synthesizer, IEEE Trans. ASSP 35, 955–967, 1987',
+      url: 'https://doi.org/10.1109/TASSP.1987.1165240',
+    },
+    {
+      for: '口から音が出る所の抵抗（本文は未確認。4 の近似式と比べて確かめた）',
+      src: 'R. Caussé, J. Kergomard, X. Lurton, Input impedance of brass musical instruments, J. Acoust. Soc. Am. 75, 241–254, 1984',
+      url: 'https://doi.org/10.1121/1.390402',
+    },
+    {
+      for: '3 の式を確かめた、管の端の近似式',
+      src: 'F. Silva ほか, Approximation formulae for the acoustic radiation impedance of a cylindrical pipe, J. Sound Vib. 322, 255–263, 2009',
+      url: 'https://arxiv.org/abs/0811.3625',
+    },
+    {
+      for: '日本語の 5 母音の共鳴の平均（男性・女性・子ども）',
+      src: '粕谷英樹・鈴木久喜・城戸健一「年令，性別による日本語 5 母音のピッチ周波数とホルマント周波数の変化」日本音響学会誌 24(6), 355–364, 1968',
+      url: 'https://www.jstage.jst.go.jp/article/jasj/24/6/24_KJ00001452443/_article/-char/ja',
+    },
+    {
+      for: '声帯の音の形',
+      src: 'G. Fant, The LF-model revisited. Transformations and frequency domain analysis, STL-QPSR 36(2–3), 119–156, 1995',
+      url: 'https://www.speech.kth.se/qpsr/1995/1995_36_2-3_119-156.pdf',
+    },
+    {
+      for: '声の高さの細かな揺れ',
+      src: 'D. H. Klatt, L. C. Klatt, Analysis, synthesis, and perception of voice quality variations among female and male talkers, J. Acoust. Soc. Am. 87, 820–857, 1990',
+      url: 'https://doi.org/10.1121/1.398894',
+    },
+    {
+      for: '声に混じる息の音',
+      src: 'C. Gobl, Modelling aspiration noise during phonation using the LF voice source model, Interspeech 2006',
+      url: 'https://www.isca-archive.org/interspeech_2006/gobl06_interspeech.html',
+    },
+    {
+      for: '狭いすき間で生まれる息の音',
+      src: 'P. Birkholz, Enhanced area functions for noise source modeling in the vocal tract, ISSP 2014',
+      url: 'https://tu-dresden.de/ing/elektrotechnik/ias/stks/ressourcen/dateien/forschung/publikationen/birkholz-2014-issp.pdf',
+    },
+    {
+      for: '鼻の通り道の太さと、のどから分かれる場所',
+      src: 'T. Pruthi, C. Y. Espy-Wilson, B. H. Story, Simulation and analysis of nasalized vowels based on magnetic resonance imaging data, J. Acoust. Soc. Am. 121, 3858–3873, 2007',
+      url: 'https://doi.org/10.1121/1.2722220',
+    },
+    {
+      for: '文の声の高さ',
+      src: 'H. Fujisaki, K. Hirose, Analysis of voice fundamental frequency contours for declarative sentences of Japanese, J. Acoust. Soc. Jpn. (E) 5(4), 233–242, 1984',
+      url: 'https://www.jstage.jst.go.jp/article/ast1980/5/4/5_4_233/_article',
+    },
+    {
+      for: '子音と母音の長さ',
+      src: '平戸毅・匂坂芳典「種々の発話様式における韻律制御の検討」ATR テクニカルレポート TR-I-0149, 1990',
+      url: 'https://results.atr.jp/35th/techreport/TR-I-0149/TR-I-0149.pdf',
+    },
+    {
+      for: '発音記号と、まわりの音で変わる発音',
+      src: 'H. Okada, Japanese, Journal of the International Phonetic Association 21(2), 94–96, 1991',
+      url: 'https://doi.org/10.1017/S002510030000445X',
+    },
+  ];
+---
+<h3>計算の流れ</h3>
+<p>録音した声は使わず、口の形から音を計算しています。まず文をかなの 1 音ずつに分け、舌・唇・軟口蓋・声帯の動きを時間の順に並べます。次に、のどから唇までの管と鼻の通り道の響き方を 1/200 秒ごとに求めます。最後に声帯の音と息の音をその響きに通して足し合わせます。図の口の形と空気の色も同じ計算から描いています。</p>
+
+<h3>声帯の音</h3>
+<p>声帯は肺からの息で開閉をくり返し、息の流れを細かく区切ります。1 秒に開閉する回数 <Fragment set:html={inl(F0)} /> が声の高さです。1 回分の流れの形は LF モデルという式で決めます<Cite n={6} />。形を決める値は <Fragment set:html={inl(Rd)} /> の 1 つで、大きいほど息の混じったやわらかい声になります。実際の声は開閉の間隔が少しずつ揺れるので、その揺れと息の音も加えています<Cite n={[7, 8]} />。</p>
+
+<h3>口の中の響き</h3>
+<p>のどから唇までは、片方が声帯でほぼ閉じ、もう片方が唇で開いた管です。太さが同じ管なら、<Fragment set:html={inl(mi('n'))} /> 番目に響く高さは管の長さ <Fragment set:html={inl(L)} /> と音速 <Fragment set:html={inl(c)} /> で決まります。</p>
+<div class="eqs"><Fragment set:html={blk(row(symMi('F', 'n'), EQ, fracRow(row(`<mo stretchy="false">(</mo>`, mn(2), mi('n'), MI, one, `<mo stretchy="false">)</mo>`, c), row(mn(4), L))))} /></div>
+<p>長さ {WHO.m.len} cm の管では約 {Math.round(35000 / (4 * WHO.m.len) / 10) * 10} Hz、その 3 倍、5 倍と並びます。口の中では場所ごとに太さが違うため、響く高さはここから動きます。このツールは管を 44 個の短い管に分け、太さ <Fragment set:html={inl(symMi('A', 'k'))} /> の管の両端の圧力 <Fragment set:html={inl(p)} /> と流れ <Fragment set:html={inl(U)} /> を順につなぎます。損失を省いた形で書くと次の式になります。</p>
+<div class="eqs"><Fragment set:html={blk(row(symMi('p', 'k'), EQ, subRow('<mi>p</mi>', `${mi('k')}${PL}${one}`), fnSpace('cos', mi('θ')), PL, mi('j', true), frac(row(mi('ρ'), c), symMi('A', 'k')), subRow('<mi>U</mi>', `${mi('k')}${PL}${one}`), fnSpace('sin', mi('θ')), CM, mi('θ'), EQ, fracRow(row(mn(2), mi('π', true), mi('f'), mi('Δ', true), mi('x')), c)))} /></div>
+<p>実際の計算では壁の揺れと、空気の粘りや熱で失われる分も入れています<Cite n={2} />。唇からは音が外へ出ていくので、その分の抵抗を管の端に加えます<Cite n={[3, 4]} />。</p>
+
+<h3>母音</h3>
+<p>舌の形は中立の太さに 2 つの変形を足して作ります<Cite n={1} />。唇の開きと長さは別に動かします。母音の違いは低いほうから 2 つの響く高さでほぼ決まります。口の形の地図は縦に 1 番目、横に 2 番目の響く高さを取ったものです。5 つの母音の形は男性の実測の平均に近づくように決めました<Cite n={5} />。</p>
+<div class="tt-w"><table class="tt">
+  <thead><tr><th scope="col">母音</th><th scope="col">計算（1 番目・2 番目）</th><th scope="col">男性の実測の平均</th></tr></thead>
+  <tbody>{rows.map((r) => <tr><th scope="row">{r.kana}</th><td>{r.calc.join('・')} Hz</td><td>{r.real.join('・')} Hz</td></tr>)}</tbody>
+</table></div>
+
+<h3>子音</h3>
+<p>子音は母音から母音へ動く口の形に、狭い所を 1 つ加えて作ります<Cite n={1} />。か行・た行・ぱ行のように完全に閉じると音が止まり、開いた瞬間に短い息が出ます。さ行のように細いすき間を残すと、息の流れが乱れて「スー」という音になります。すき間の太さを <Fragment set:html={inl(symUp('A', 'c'))} />、そこを通る息の流れを <Fragment set:html={inl(U)} /> とすると、速さ <Fragment set:html={inl(v)} /> と音の強さ <Fragment set:html={inl(S)} /> は次のようになります<Cite n={9} />。</p>
+<div class="eqs"><Fragment set:html={blk(row(v, EQ, frac(U, symUp('A', 'c')), CM, S, mo('∝'), `<msup>${v}${mn(3)}</msup>`, sqrt(symUp('A', 'c'))))} /></div>
+<p>な行・ま行・「ん」では軟口蓋が下がり、音が鼻へ抜けます。鼻の通り道は声帯から約 8 cm の所でのどから分かれるもう 1 本の管として計算しています<Cite n={10} />。</p>
+
+<h3>声の高さ</h3>
+<p>文の声の高さは藤崎モデルで決めます<Cite n={11} />。文の始まりで上がってゆっくり下がる動き <Fragment set:html={inl(symUp('G', 'p'))} /> と、アクセントで高くなる動き <Fragment set:html={inl(symUp('G', 'a'))} /> を、対数にした高さで足し合わせます。</p>
+<div class="eqs"><Fragment set:html={blk(row(fnSpace('ln', F0), EQ, fnSpace('ln', symUp('f', 'b')), PL, sum('i'), subMi(A, 'i'), symUp('G', 'p'), `<mo stretchy="false">(</mo>`, t, MI, subMi(mi('T'), 'i'), `<mo stretchy="false">)</mo>`, PL, sum('j'), subMi(mi('B'), 'j'), `<mo stretchy="false">[</mo>`, symUp('G', 'a'), `<mo stretchy="false">(</mo>`, t, MI, subMi(mi('s'), 'j'), `<mo stretchy="false">)</mo>`, MI, symUp('G', 'a'), `<mo stretchy="false">(</mo>`, t, MI, subMi(mi('e'), 'j'), `<mo stretchy="false">)</mo>`, `<mo stretchy="false">]</mo>`))} /></div>
+<p><Fragment set:html={inl(symUp('f', 'b'))} /> はいちばん低い声の高さ、<Fragment set:html={inl(subMi(mi('s'), 'j'))} /> と <Fragment set:html={inl(subMi(mi('e'), 'j'))} /> はアクセントの高い所の始まりと終わりです。「？」で終わる文は、最後の音で声を上げます。</p>
+
+<h3>発音記号</h3>
+<p>発音記号は国際音声記号で、東京の発音に合わせています<Cite n={13} />。「ん」は次の音に合わせて口の形が変わるため、「しんぶん」では [m] と [ɴ]、「ばんち」では [ɲ] のように書き分けます。「です」の「す」のように声帯が震えない音には、下に小さな丸を付けます。</p>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li><b>話す人</b>: 声道の長さと声の高さは、男性 {WHO.m.len} cm・{WHO.m.f0} Hz、女性 {WHO.f.len} cm・{WHO.f.f0} Hz、子ども {WHO.c.len} cm・{WHO.c.f0} Hz とした。のどと口の長さの比の違いは入れていないため、女性と子どもの母音は実測の平均（地図の ×）から少しずれる</li>
+  <li><b>長さ</b>: 音ごとの長さは朗読の平均<Cite n={12} />に近づけ、拍がそろって聞こえるように差を小さくした。文の終わりと休みの前で伸ばす割合は、文献の値ではなくこのツールで決めた</li>
+  <li><b>高低</b>: 入力した文のアクセントは推定しない。語ごとに 1 音目を低く、あとを高くし、「です」「ます」などの文末だけ形に合わせて下げる。見本の文には 1 音ずつ高低を付けてある</li>
+  <li><b>音の強さ</b>: 声と息の音の比と、閉じた口が開く瞬間の音の強さは、文献の値ではなくこのツールで決めた</li>
+  <li><b>空気の色</b>: 揺れの強さを濃さで示す。1 回ごとの圧力の上下は速すぎて見えないため、ならした強さを使い、変化もゆるやかにした</li>
+  <li><b>声帯の動き</b>: 図では開閉を約 1 秒に 1 回まで遅くしている</li>
+  <li><b>断面の形</b>: 舌や唇の位置は管の太さから作った模型で、特定の人の形ではない</li>
+  <li><b>省いたもの</b>: 声帯そのものの振動の計算、舌の横から抜ける音、感情による声の変化</li>
+</ul>
+
+<h3>出典</h3>
+<Refs items={REFS} />
