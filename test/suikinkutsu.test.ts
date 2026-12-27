@@ -283,13 +283,13 @@ describe('図の上の位置', () => {
       }
   });
   it('柄杓は手水鉢から動き始めて、戻って終わる', () => {
-    for (const u of [0, 4.1]) for (const [i, v] of pouring(u).at.entries()) expect(v).toBeCloseTo(REST[i], 6);
+    for (const u of [0, POUR_S]) for (const [i, v] of pouring(u).at.entries()) expect(v).toBeCloseTo(REST[i], 6);
     expect(pouring(2).flow[0]).toBeGreaterThan(0.5);
     expect(Math.max(...pouring(0.5).flow)).toBe(0);
   });
   it('注ぐ水は、傾きが変わる間も合のいちばん低い縁から出る', () => {
     let seen = 0;
-    for (let u = 0; u <= 4.1; u += 0.01) {
+    for (let u = 0; u <= POUR_S; u += 0.01) {
       const { at, stream, flow } = pouring(u),
         c = Math.cos(at[3]),
         s = Math.sin(at[3]);

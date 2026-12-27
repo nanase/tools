@@ -148,7 +148,6 @@ $('#sk-one').addEventListener('click', () => en.drip());
 /** 柄杓で注ぎ始めてからの時間 [s]。注いでいなければ −1 */
 let pour = -1;
 $('#sk-pour').addEventListener('click', () => {
-  en.auto = true;
   if (pour < 0) pour = 0;
 });
 
@@ -298,7 +297,11 @@ frameLoop(
     if (pour >= 0) {
       const was = pour;
       pour += dt;
-      if (was < POUR_AT && pour >= POUR_AT) en.pour();
+      if (was < POUR_AT && pour >= POUR_AT) {
+        /* 止めていたしずくも、注いだ水が届いてから落とし始める */
+        en.auto = true;
+        en.pour();
+      }
       if (pour > POUR_S) pour = -1;
     }
     const goal = editing ? 1 : 0;
