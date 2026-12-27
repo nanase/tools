@@ -1,8 +1,8 @@
 /**
- * テクスチャのフィルタのページの入口。バイクで道路を走る映像（乗っている人の目から前を見た眺め）を WebGL2 で描き、
+ * テクスチャのフィルタのページのエントリポイント。バイクで道路を走る映像（乗っている人の目から前を見た眺め）を WebGL2 で描き、
  * アクセルとブレーキで速さを変える。離すとその速さを保つ。
  * 工程ごとに同じ映像へ載せるもの（段の絵・段の色・左右の比較）を変える。音はエンジンのページのバイクの音を、
- * 速さから決めた回転数で鳴らす。全画面では設定を図の隅の浮かぶ枠へ移す
+ * 速さから決めた回転数で鳴らす。全画面では設定を図の隅のフローティングパネルへ移す
  */
 
 import { EngineAudio } from '@lib/acoustics/engine/audio';
@@ -92,7 +92,7 @@ const glLoss = watchGLLoss(
   },
 );
 function noGl(e: unknown): void {
-  glLoss.fail(e, 'このブラウザでは WebGL2 が使えないため表示できません');
+  glLoss.fail(e, 'このブラウザでは WebGL2 を使えないため、映像を表示できません。');
 }
 /** 用意を頼む先。R は、描けるようになってから入れる */
 let gpu: DriveView | null = null;
@@ -215,7 +215,7 @@ function setStep(i: number): void {
 }
 for (const b of stepBtns) b.addEventListener('click', () => setStep(Number(b.dataset.i)));
 
-/* 縮めた絵の段（道路の絵） */
+/* 縮小画像の段（道路の画像） */
 let pyrBtns: HTMLButtonElement[] = [];
 function buildPyramid(): void {
   pyr.textContent = '';
@@ -349,7 +349,7 @@ function pedal(id: string, key: 'acc' | 'brk'): (on: boolean) => void {
 const setAcc = pedal('#tf-acc', 'acc'),
   setBrk = pedal('#tf-brk', 'brk');
 const KEYS: Record<string, (on: boolean) => void> = { ArrowUp: setAcc, KeyW: setAcc, ArrowDown: setBrk, KeyS: setBrk };
-/** キーで運転するのは、ページの図や枠の中にいるときだけ（入力欄とスライダは除く） */
+/** キーで運転するのは、ページの図やパネルの中にいるときだけ（入力欄とスライダは除く） */
 const driving = (e: KeyboardEvent): boolean => {
   const t = e.target;
   if (!(t instanceof Element) || !t.closest('#tf')) return false;
@@ -431,7 +431,7 @@ sndBtn.addEventListener('click', async () => {
   }
   sndMsg.textContent = '';
   if (!(await audio.ready())) {
-    sndMsg.textContent = 'この環境では音を鳴らせません';
+    sndMsg.textContent = 'この環境では音を鳴らせません。';
     return;
   }
   audio.start('ja65', 'stock', { mode: 'hold', rpm: engineAt(S.v).rpm, throttle: throttle() });
@@ -449,7 +449,7 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-/* ---------- 全画面: 表示の切り替え・音・設定を浮かぶ枠へ ---------- */
+/* ---------- 全画面: 表示の切り替え・音・設定をフローティングパネルへ ---------- */
 initFullscreen({
   root: $('#tf-stage'),
   btn: $<HTMLButtonElement>('#tf-fs'),

@@ -96,7 +96,7 @@ export const AZ: ParamDef = linDef({
   nm: '太陽の向き',
   sym: '',
   name: '太陽の向き',
-  sub: '初めの視点の手前が 0° で、上から見て左回りに増えます。',
+  sub: '最初の視点の手前が 0° で、上から見て反時計回りに増えます。',
   unit: '°',
   min: 0,
   max: 360,
@@ -172,8 +172,8 @@ export const CASES: readonly PickItem<CaseId>[] = [
   { v: 'jag', name: 'エイリアシング', note: '粗い画素によるギザギザ' },
   { v: 'acne', name: 'シャドウアクネ', note: 'バイアス不足のしま模様' },
   { v: 'pan', name: 'ピーターパン現象', note: 'バイアス過大で離れた影' },
-  { v: 'pcf', name: 'PCF', note: '比較の平均でならした縁' },
-  { v: 'pcss', name: 'PCSS', note: '遠い影ほど広いぼけ' },
+  { v: 'pcf', name: 'PCF', note: '比較の結果を平均したなめらかな縁' },
+  { v: 'pcss', name: 'PCSS', note: '遮る物から遠い影ほど大きなぼけ' },
   { v: 'good', name: '乱れを抑えた設定', note: '細かい画素と適切なバイアス' },
 ];
 export interface MapSetting {

@@ -2,7 +2,7 @@
  * 正規表現のページの図。同じコマを 3 つの描き方で描く。
  * 状態図: パターンを丸と矢印にし、今の状態を光らせる。対応の線: パターンの部品と文章の文字を線で結ぶ。
  * 表: 横に文章の位置、縦にパターンの部品を並べ、バックトラックの道すじと NFA の状態を描く。
- * 図の下（表では上）にいつも文章の帯を置く。長い文章は今の位置のまわりだけを見せる
+ * 図の下（表では上）に常に文章の列を置く。長い文章は今の位置のまわりだけを見せる
  */
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
@@ -15,7 +15,7 @@ export interface FigData {
   run: Run;
   /** コマの番号 */
   i: number;
-  /** 比較の枠・しくみの小さな図 */
+  /** 比較のパネル・「しくみ」の小さな図 */
   mini: boolean;
   /** 状態図の配置（描き方を変えたら捨てる） */
   lay?: Lay;
@@ -95,7 +95,7 @@ const rr = (g: G, x: number, y: number, w: number, h: number, r = 4): void => {
 const MARK: Record<string, string> = { ' ': '␣', '\n': '↵', '\t': '⇥', '\u3000': '□' };
 /** 1 文字を図や表に出す形にする。空白・改行・制御文字のような見えない文字は記号に替える */
 export const shown = (ch: string): string => MARK[ch] ?? (/^[\p{Z}\p{Cc}\p{Cf}]$/u.test(ch) ? '◌' : ch);
-/** 節にあたるパターンの文字。\n のような書き方はそのまま出し、じかに書いた空白だけを記号に替える */
+/** 節にあたるパターンの文字。\n のような書き方はそのまま出し、直接書いた空白だけを記号に替える */
 const labOf = (re: Regex, n: RNode): string => Array.from(re.src.slice(n.s, n.e), shown).join('');
 
 /* ---------- コマから読む値 ---------- */
@@ -171,7 +171,7 @@ export function narrate(re: Regex, text: string, f: Frame, alpha?: readonly stri
   return `位置 ${f.pos} ${ch(f.pos)} 状態 ${f.th?.length ?? 0} 個${tag}`;
 }
 
-/* ---------- 文章の帯 ---------- */
+/* ---------- 文章の列 ---------- */
 interface Cols {
   a: number;
   b: number;
@@ -179,7 +179,7 @@ interface Cols {
   x: (p: number) => number;
   vis: (p: number) => boolean;
 }
-/** 文章の帯の列。入り切らなければ今の位置のまわりだけ。最後の 1 列は文章の終わり */
+/** 文章の列の各マス。入り切らなければ今の位置のまわりだけ。最後の 1 列は文章の終わり */
 function stripCols(text: string, x0: number, w: number, pos: number, mini: boolean): Cols {
   return slotCols(text.length + 1, x0, w, pos, mini);
 }
@@ -197,14 +197,14 @@ function slotCols(slots: number, x0: number, w: number, pos: number, mini: boole
     ox = x0 + (w - cw * k) / 2;
   return { a, b: a + k, cw, x: (p) => ox + (p - a) * cw, vis: (p) => p >= a && p < a + k };
 }
-/** 文章の帯の列。DFA の作成中は試す文字の列 */
+/** 文章の列の各マス。DFA の作成中は試す文字の列 */
 function colsFor(d: FigData, f: Frame, x0: number, w: number): Cols {
   const al = d.run.alpha;
   return f.k === 'build' && al
     ? slotCols(al.length, x0, w, f.ci ?? 0, d.mini)
     : stripCols(d.text, x0, w, f.pos, d.mini);
 }
-/** DFA の作成中の帯: 試す文字を並べ、今の文字を塗る。最後は文章に出ない文字をまとめた「他」 */
+/** DFA の作成中の列: 試す文字を並べ、今の文字を塗る。最後は文章に出ない文字をまとめた「他」 */
 function drawAlpha(g: G, d: FigData, f: Frame, y: number, h: number, cols: Cols): void {
   const al = d.run.alpha ?? [],
     fs = d.mini ? 13 : 15;
@@ -747,7 +747,7 @@ function drawTable(g: G, W: number, H: number, d: FigData): void {
     g.fillRect(cols.x(p) + inset, y0 + r * rh + inset, cols.cw - 2 * inset, rh - 2 * inset);
   };
   if (build) {
-    /* 部分集合構成: DFA の状態ごとに、含む NFA の状態を塗る。今の状態は文字を試した結果、行き先は枠で囲む */
+    /* 部分集合構成: DFA の状態ごとに、含む NFA の状態を塗る。今の状態は文字を試した結果、行き先は枠線で囲む */
     const sets = run.dsets ?? [];
     for (let c = cols.a; c < Math.min(cols.b, nS); c++) {
       if (c === f.ds) continue;

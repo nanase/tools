@@ -1,4 +1,4 @@
-/** 地図の升目と、断面のグラフの点。条件ごとに、乱数で勝負した結果を数える */
+/** 地図のマスと、断面のグラフの点。条件ごとに、乱数で勝負した結果を数える */
 import { axisValues, withValue } from './axis';
 import { quick, type Rnd, Tally } from './game';
 import type { Key, Values } from './params';

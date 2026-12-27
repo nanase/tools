@@ -1,7 +1,7 @@
 /**
  * 図: 左に木、右に配列の 1 行リストを置き、同じ要素を両方で同時に動かす。狭い幅では上下に並べる。
  * 木の要素は丸の中に数字で描く。要素は時間をかけて動かし、交換する 2 つは弧を描いてすれ違う。
- * 比較の枠は枠ごとのキャンバスに木だけを描く。配列（参考）は配列だけを描く
+ * 比較のパネルはパネルごとのキャンバスに木だけを描く。配列（参考）は配列だけを描く
  */
 import { Tweener, type TweenMap } from '@lib/algo/tweener';
 import { cssVars } from '@lib/ui/theme';
@@ -10,9 +10,9 @@ import { type Frame, isPointer, levelOf, levelsOf, parentOf, type Trace, VM } fr
 /** 図の 1 行 */
 export interface Cell {
   trace: Trace;
-  /** 枠の見出し（比較） */
+  /** パネルの見出し（比較） */
   name: string;
-  /** 比較の枠のキャンバス */
+  /** 比較のパネルのキャンバス */
   cv?: HTMLCanvasElement;
   /** 要素の今の位置（アニメーション）。木は t、配列は a を id の前に付ける */
   pos: TweenMap;
@@ -126,7 +126,7 @@ function bothWays(g: CanvasRenderingContext2D, x0: number, y0: number, x1: numbe
 /* ---------- 大きさ ---------- */
 const PAD = 14;
 const narrowOf = (W: number): boolean => W < 620;
-/** 比較の枠の図の高さ */
+/** 比較のパネルの図の高さ */
 const CMP_H = 190;
 /** 配列の 1 行の高さ。数字が読める高さを優先し、要素が多いときは数字を諦める */
 const rowPx = (W: number, n: number): number => {
@@ -335,7 +335,7 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, full:
       hits.push({ x0: n.ax - r - 2, x1: n.ax + r + 2, y0: n.ay - r - 2, y1: n.ay + r + 2, idx: n.idx });
   }
   for (const fn of arrows) fn();
-  /* 最良の根に札を付ける */
+  /* 最良の根にラベルを付ける */
   if (full && P.length) {
     const better = (a: number, b: number) => (t.max ? t.vals[a] > t.vals[b] : t.vals[a] < t.vals[b]);
     let top = P.find((p) => p.parent < 0) as (typeof P)[number];
@@ -517,7 +517,7 @@ function drawOne(g: CanvasRenderingContext2D, c: Cell, W: number, H: number, o: 
   head(split + 14, 26);
   drawRows(g, c, f, { x: split + 14, y: 44, w: W - split - 14 - PAD, h: H - 56 }, o.hover);
 }
-/** 比較の枠を 1 つ描く */
+/** 比較のパネルを 1 つ描く */
 function drawCell(c: Cell, o: DrawOpt): void {
   const cv = c.cv;
   if (!cv) return;

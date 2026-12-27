@@ -28,11 +28,11 @@ const REFS: readonly RefItem[] = [
 ];
 ---
 <h3>深度の記録と比較</h3>
-<p>初めに光源の位置から場面を描き、画素 <math><mrow><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math> ごとに最初に当たる面までの深度 <math><mi>z</mi></math> を記録します<Cite n={1} />。次に画面を描くときは、面の上の点を光源から見た座標に直し、画素の位置と点の深度 <math><mi>d</mi></math> を求めます。バイアスを <math><mi>b</mi></math> とすると、次の式が成り立つ点が影です。</p>
+<p>初めに光源の位置から場面を描き、画素 <math><mrow><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math> ごとに最初に当たる面までの深度 <math><mi>z</mi></math> を記録します<Cite n={1} />。次に画面を描くときは、面の上の点を光源から見た座標に変換し、画素の位置と点の深度 <math><mi>d</mi></math> を求めます。バイアスを <math><mi>b</mi></math> とすると、次の式が成り立つ点が影です。</p>
 <div class="eqs">
   <math display="block"><mrow><mi>d</mi><mo>−</mo><mi>b</mi><mo>&gt;</mo><mi>z</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math>
 </div>
-<p>太陽の光は平行とみなし、深度を光の向きに沿って測ります。電球の光は 1 点から広がるので、遠い面ほど 1 画素が受け持つ範囲が広くなります。</p>
+<p>太陽の光は平行とみなし、深度を光の向きに沿って測ります。電球の光は 1 点から広がるので、遠い面ほど 1 画素に対応する範囲が広くなります。</p>
 
 <h3>必要なバイアス</h3>
 <p>シャドウマップに収める幅を <math><mi>W</mi></math>、一辺の画素数を <math><mi>N</mi></math> とすると、1 画素の幅 <math><mi>p</mi></math> は次のとおりです。</p>
@@ -43,7 +43,7 @@ const REFS: readonly RefItem[] = [
 <div class="eqs">
   <math display="block"><mrow><mi>Δ</mi><mo>=</mo><mfrac><mi>p</mi><mn>2</mn></mfrac><mspace width=".17em"/><mi>tan</mi><mspace width=".17em"/><mi>θ</mi></mrow></math>
 </div>
-<p>バイアスがこれより小さいと、面が自分の影に入ってしま模様が現れます<Cite n={[1, 4]} />。傾きに応じたバイアスは <math><mrow><mi>tan</mi><mspace width=".17em"/><mi>θ</mi></mrow></math> に比例した値を足す方法で、光が正面から当たる面のバイアスを大きくせずに済みます<Cite n={4} />。</p>
+<p>バイアスがこれより小さいと、面が自分の影に入り、しま模様が現れます<Cite n={[1, 4]} />。傾きに応じたバイアスは <math><mrow><mi>tan</mi><mspace width=".17em"/><mi>θ</mi></mrow></math> に比例した値を足す方法で、光が正面から当たる面のバイアスを大きくせずに済みます<Cite n={4} />。</p>
 <p>バイアスが大きすぎると、遮る物との深度の差がバイアスより小さい所は光が届くと判定されます。水平な床に薄い板を立てたとき、太陽の高さを <math><mi>h</mi></math> とすると、影は板から <math><mrow><mi>b</mi><mspace width=".17em"/><mi>cos</mi><mspace width=".17em"/><mi>h</mi></mrow></math> だけ離れて始まります。</p>
 
 <h3>PCF</h3>
@@ -75,11 +75,11 @@ const REFS: readonly RefItem[] = [
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">
-  <li>「理想の影」は光源の面を 256 点に分け、それぞれから 2048 画素四方で記録した深度と比べた結果の平均である</li>
+  <li>「理想の影」は光源の面に置いた 256 点のそれぞれから 2048 画素四方で深度を記録して影を判定し、その結果を平均したものである</li>
   <li>傾きに応じたバイアスは 1 画素の幅の 0.75 倍に <math><mrow><mi>tan</mi><mspace width=".17em"/><mi>θ</mi></mrow></math> を掛けた値で、<math><mrow><mi>tan</mi><mspace width=".17em"/><mi>θ</mi></mrow></math> は 8 までとする。PCF と PCSS では平均する範囲に合わせて増やす</li>
   <li>PCSS は遮る物を 36 点で探し、64 点の結果を平均する</li>
-  <li>画面が止まっている間は画素より細かくずらした 16 枚を重ね、画面の側の画素によるギザギザを抑える</li>
-  <li>空からの光は場面の頂点ごとに 96 の向きを調べて決め、シャドウマップの設定では変えない</li>
+  <li>画面が静止している間は 1 画素未満ずつずらした 16 枚を重ね、画面の画素によるギザギザを抑える</li>
+  <li>空からの光は場面の頂点ごとに 96 方向を調べて決め、シャドウマップの設定では変えない</li>
   <li>奥の並木と生け垣はシャドウマップに入れず、影を落とさない</li>
   <li>電球の光は笠の下に広がる分だけを 1 枚に記録する</li>
 </ul>

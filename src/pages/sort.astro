@@ -34,7 +34,7 @@ const firstOfGroup = new Set(GROUPS.map((g) => ALGS.find((a) => a.g === g)?.id))
         <button type="button" class="tg" id="so-t-fix" aria-pressed="true" hidden><i class="so-sw fx" aria-hidden="true"></i><span>確定</span></button>
         <button type="button" class="tg" id="so-t-info" aria-pressed="true" hidden><i class="so-sw nf" aria-hidden="true"></i><span>ギャップ</span></button>
         <button type="button" class="tg" id="so-t-aux" aria-pressed="true" hidden><i class="so-sw au" aria-hidden="true"></i><span>補助配列</span></button>
-        <Seg id="so-axis" label="比べるもの" choices={[['alg', 'アルゴリズムを比較'], ['data', 'データを比較']]} value="alg" hidden class="so-axis" />
+        <Seg id="so-axis" label="比較の対象" choices={[['alg', 'アルゴリズムを比較'], ['data', 'データを比較']]} value="alg" hidden class="so-axis" />
       </div>
       <div class="so-solo">
         <div class="scope so-scr">
@@ -80,7 +80,7 @@ const firstOfGroup = new Set(GROUPS.map((g) => ALGS.find((a) => a.g === g)?.id))
       </Panel>
       <Panel hid="hd-data" title="データ" class="a-data">
         <button slot="aux" type="button" class="prst" id="so-new">新しいデータ</button>
-        <div class="so-dists" id="so-dists" role="group" aria-label="データの偏り">
+        <div class="so-dists" id="so-dists" role="group" aria-label="データの並び方">
           {DISTS.map(([k, nm]) => <button type="button" class="so-d" data-v={k} aria-pressed={k === 'random' ? 'true' : 'false'}><Fragment set:html={shapeSvg(k)} /><span>{nm}</span></button>)}
           <button type="button" class="so-d" data-v="draw" aria-pressed="false"><svg viewBox="0 0 32 12" preserveAspectRatio="none" aria-hidden="true"><path d="M1 10c5-9 8-9 12-4s8 6 18-5" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span>手描き</span></button>
         </div>

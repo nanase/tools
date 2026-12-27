@@ -126,7 +126,7 @@ export class BlockAudio {
     this.voice('sine', f * 4, t, 0.18, 0.2, out);
   }
 
-  /** 休符の「ドン」。胴は 190 Hz から 70 Hz へ下げ、頭に 1.8 kHz 付近のノイズを短く重ねる */
+  /** 休符の「ドン」。本体は 190 Hz から 70 Hz へ下げ、先頭に 1.8 kHz 付近のノイズを短く重ねる */
   private thump(delay: number): void {
     const L = this.live();
     if (!L) return;

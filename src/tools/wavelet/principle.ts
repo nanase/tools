@@ -3,7 +3,7 @@
  */
 import { type Cwt, coiPeriod, cwt, fourierFactor, PSI0, scales, W0 } from './cwt';
 
-/** 標本の数（区間 1 s、標本化周波数 256 Hz） */
+/** サンプルの数（区間 1 s、標本化周波数 256 Hz） */
 export const PN = 256;
 export const PDT = 1 / PN;
 /** スカログラムの尺度: 周波数 128 Hz から 2 Hz まで、1 オクターブ 12 行 */
@@ -17,7 +17,7 @@ export const PCOI = coiPeriod(PN, PDT);
 export const freqOfJ = (j: number): number => 1 / (FF * PS[j]);
 /** 周波数 Hz → 尺度の番号（小数） */
 export const jOfFreq = (f: number): number => Math.log2(1 / (FF * PS0 * f)) / PDJ;
-/** 尺度の番号 j の影響の円錐の外か（端の 0 埋めの影響が残る所） */
+/** 尺度の番号 j の影響円錐の中か（端の 0 埋めの影響が残る範囲） */
 export const outCoi = (j: number, n: number): boolean => FF * PS[j] > PCOI[n];
 
 /** 2 つの音: 前半 6 Hz・後半 32 Hz（それぞれハンの包絡）。swap で入れ替える（半周の回転なので |DFT| は変わらない） */
@@ -72,7 +72,7 @@ export function scaloOf(x: ArrayLike<number>): Scalo {
 }
 
 /**
- * 位置 u（標本の番号）・尺度 s に Morlet を重ねて掛けて足す（スカログラムと同じ W/√s）。
+ * 位置 u（サンプルの番号）・尺度 s に Morlet を重ねて掛けて足す（スカログラムと同じ W/√s）。
  * cos と sin の 2 つで掛けて足し、波の山の位置（位相 ph）を一番よく合う所へずらす。
  * ずらした波 psi で掛けた prod を足すと、ちょうど大きさ mag になる
  */

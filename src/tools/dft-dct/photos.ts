@@ -49,7 +49,7 @@ export function square(im: HTMLImageElement, n: number, crop?: Crop): HTMLCanvas
   return c;
 }
 
-/** 縞が写真の幅の中でくり返す回数。整数なので、反対側の端へ段差なくつながる */
+/** 縞が写真の幅の中で繰り返す回数。整数なので、反対側の端へ段差なくつながる */
 export const STRIPES = 32;
 const DARK = [28, 74, 122],
   LIGHT = [240, 234, 214];

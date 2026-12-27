@@ -122,7 +122,7 @@ function scale(re: F32, im: F32, g: number): void {
   }
 }
 
-/** 縦と横の複素 FFT を、その場で行う。on の印がない行は 0 だけなので、横の変換を飛ばす */
+/** 縦と横の複素 FFT を、その場で行う。on のフラグがない行は 0 だけなので、横の変換を飛ばす */
 function dft(n: number, re: F32, im: F32, sign: number, on?: Uint8Array): void {
   const p = plan(n),
     { a, b } = p,
@@ -145,7 +145,7 @@ function dft(n: number, re: F32, im: F32, sign: number, on?: Uint8Array): void {
 }
 
 /**
- * DCT-II は、偶数番の標本を前から、奇数番の標本を後ろから並べた列の FFT に、番号ごとの回転を掛けて求まる。
+ * DCT-II は、偶数番のサンプルを前から、奇数番のサンプルを後ろから並べた列の FFT に、番号ごとの回転を掛けて求まる。
  * 虚部に入れた 2 枚目の絵は、番号 k と n − k の値の和と差から分ける
  */
 function dctForward(n: number, re: F32, im: F32): void {
@@ -242,7 +242,7 @@ export function forward(kind: Kind, n: number, re: F32, im: F32): void {
   else dctForward(n, re, im);
 }
 
-/** その場で元に戻す。on を渡すと、0 だけの行（印が 0）の計算を飛ばす */
+/** その場で元に戻す。on を渡すと、0 だけの行（フラグが 0）の計算を飛ばす */
 export function backward(kind: Kind, n: number, re: F32, im: F32, on?: Uint8Array): void {
   if (kind === 'dft') dft(n, re, im, 1, on);
   else dctBackward(n, re, im, on);

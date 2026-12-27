@@ -88,7 +88,7 @@ export function stat(app: App, set: (m: Map<string, Val>) => void): Tool & { loa
   inp.addEventListener('input', change);
   $('#sci-s-add').addEventListener('click', () => {
     if (app.ans.t !== 'ok') {
-      toast('式を入力してください');
+      toast('式を入力してください。');
       return;
     }
     inp.value = `${inp.value.trim()}${inp.value.trim() ? '\n' : ''}${plainText(show(app.ans.v, 15, 'std'))}`;

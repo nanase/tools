@@ -86,7 +86,7 @@ describe('照合', () => {
   });
 });
 
-describe('手間', () => {
+describe('計算量', () => {
   it('破滅的バックトラックはバックトラックだけ比較が膨らむ', () => {
     const a = ok(analyze('(a+)+b', 'a'.repeat(12)));
     expect(a.runs.bt.steps).toBeGreaterThan(20_000);
@@ -196,7 +196,7 @@ describe('見えない文字の表示', () => {
     installDom();
     readColors();
   });
-  /* パターンにじかに書いた空白・タブ・全角の空白と、文字の組の中の空白 */
+  /* パターンに直接書いた空白・タブ・全角の空白と、文字の組の中の空白 */
   const text = 'a \t\u3000 b';
   const a = ok(analyze('a \t\u3000[ x]b', text));
   it.each<[View, boolean]>([

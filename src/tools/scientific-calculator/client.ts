@@ -235,7 +235,7 @@ const desk = new Desk($('.sci-page'), {
       return;
     }
     if (now.t !== 'ok' || now.part) {
-      if (now.t === 'ok') toast('空欄に数値を入力してください');
+      if (now.t === 'ok') toast('空欄に数値を入力してください。');
       return;
     }
     if (desk.fresh) return;
@@ -284,7 +284,7 @@ const desk = new Desk($('.sci-page'), {
   },
   paste: (s) => {
     const i = app.read(s);
-    if (!i) toast('式として読み取れませんでした');
+    if (!i) toast('式として読み取れませんでした。');
     return i;
   },
   words: (w): Tile[] => {
@@ -300,7 +300,7 @@ const desk = new Desk($('.sci-page'), {
   percent: () => {
     const d = percent(desk.line.d);
     if (d) desk.set(d);
-    else toast('% は数値の後に入力してください');
+    else toast('% は数値の後に入力してください。');
   },
 });
 

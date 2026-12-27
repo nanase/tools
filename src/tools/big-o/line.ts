@@ -52,7 +52,7 @@ export function lineHtml(root: E, pick: number, typing: Typing | null): string {
   };
   function draw(e: E): string {
     if (e.t === 'hole')
-      return `<span class="bo-h" data-id="${e.id}" role="button" tabindex="0" aria-label="空き" aria-pressed="${e.id === pick}"></span>`;
+      return `<span class="bo-h" data-id="${e.id}" role="button" tabindex="0" aria-label="空欄" aria-pressed="${e.id === pick}"></span>`;
     if (e.t === 'n') return part(e, '𝑛');
     if (e.t === 'num') return part(e, typing?.id === e.id ? `${typing.s}<i class="bo-car"></i>` : numT(e.v));
     return `<span class="bo-g" data-g="${e.id}">${body(e)}</span>`;

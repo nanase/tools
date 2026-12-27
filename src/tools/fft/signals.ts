@@ -1,4 +1,4 @@
-/** 入力の見本（DOM に依存しない）。長さ N の複素数列 [実部, 虚部] を返す */
+/** 入力のプリセット（DOM に依存しない）。長さ N の複素数列 [実部, 虚部] を返す */
 import { mulberry32 } from '@lib/num/rng';
 
 export type Sig = 'imp' | 'shift' | 'dc' | 'cos' | 'rot' | 'step' | 'mix' | 'rand';
@@ -7,10 +7,10 @@ export const SIGS: readonly (readonly [Sig, string])[] = [
   ['imp', 'インパルス'],
   ['shift', 'ずれたインパルス'],
   ['dc', '一定'],
-  ['cos', '余弦 1 周'],
-  ['rot', '回転 2 周'],
-  ['step', '段'],
-  ['mix', '余弦 1 周＋3 周'],
+  ['cos', '余弦波 1 周期'],
+  ['rot', '複素正弦波 2 周期'],
+  ['step', 'ステップ'],
+  ['mix', '余弦波 1 周期＋3 周期'],
   ['rand', '乱数'],
 ];
 

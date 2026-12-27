@@ -1,8 +1,8 @@
 /**
- * 赤黒木のページの入口。操作の列を先に記録し、再生で 1 手ずつ図と音へ出す。
+ * 赤黒木のページのエントリポイント。操作の列を先に記録し、再生で 1 手ずつ図と音へ出す。
  * 工程は追加・検索・削除の 3 つで、切り替えるとその工程を初めから再生する。
  * 表示は 単独（1 つの木）・比較（複数の木を同時に）・一覧（1 つの木と計算量の表）の 3 つ。
- * 再生と枠の組み立ては lib/algo/ds-page.ts が受け持つ
+ * 再生とパネルの組み立ては lib/algo/ds-page.ts が行う
  */
 
 import type { BarShape } from '@lib/algo/bar-shapes';
@@ -157,7 +157,7 @@ function span(c: Cell): readonly [number, number] {
 }
 
 /* ---------- 描く ---------- */
-/** 工程のボタン: 選択中・個数・次に押すボタンの印。工程の回数は同じ行の下の段に出す */
+/** 工程のボタン: 選択中・個数・次に押すボタンの表示。工程の回数は同じ行の下の段に出す */
 function syncStages(): void {
   const one = page.mode !== 'cmp',
     c = page.cells[0];
@@ -217,7 +217,7 @@ function syncResults(): void {
   $('#o-n').textContent = comma(z.n);
 }
 
-/* ---------- 操作の枠 ---------- */
+/* ---------- 操作のパネル ---------- */
 const avgs = new Map<string, Avg>();
 function avgOf(d: Def): Avg {
   let v = avgs.get(d.id);

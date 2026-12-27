@@ -111,8 +111,8 @@ const F = (v: string): string => inl(v);
   <li><Fragment set:html={F(row(mi('c'), mo('→'), mn(0)))} /> で半径が 1 に決まり、逆正弦分布</li>
   <li><Fragment set:html={F(row(NU, EQ, one))} /> でコーシー分布。<Fragment set:html={F(NU)} /> を大きくすると正規分布に近づく</li>
 </ul>
-<p>計算結果に出る式は、1 つ目の式を <Fragment set:html={F(sqrt(row(two, mi('c'), PL, two)))} /> 倍したものです。</p>
-<p>ただし、円のままで <Fragment set:html={F(X)} /> と <Fragment set:html={F(Y)} /> が独立になるのは正規分布だけです<Cite n={3} />。ほかの分布では片方が決まるともう片方の出方も変わるので、独立な乱数が要るときは片方だけを使います。</p>
+<p>計算結果に出る式は 1 つ目の式を <Fragment set:html={F(sqrt(row(two, mi('c'), PL, two)))} /> 倍したものです。</p>
+<p>ただし、円のままで <Fragment set:html={F(X)} /> と <Fragment set:html={F(Y)} /> が独立になるのは正規分布だけです<Cite n={3} />。ほかの分布では片方が決まるともう片方の出方も変わるので、独立な乱数が必要なときは片方だけを使います。</p>
 
 <h3>曲線の形も変える</h3>
 <p>円の代わりに、次の曲線を使います。<Fragment set:html={F(row(P, EQ, one))} /> でひし形、<Fragment set:html={F(row(P, EQ, two))} /> で円になり、<Fragment set:html={F(P)} /> を大きくすると正方形に近づきます。1 より小さいと内側にへこみます。</p>
@@ -123,7 +123,7 @@ const F = (v: string): string => inl(v);
 <div class="eqs bm-split">
   {power.map((v) => <Fragment set:html={blk(v)} />)}
 </div>
-<p>このときの <Fragment set:html={F(X)} /> と <Fragment set:html={F(Y)} /> の分布を、一般化正規分布といいます。<Fragment set:html={F(row(P, EQ, one))} /> ではラプラス分布、<Fragment set:html={F(row(P, EQ, two))} /> では正規分布になり、<Fragment set:html={F(P)} /> を限りなく大きくすると一様分布になります。この曲線では、<Fragment set:html={F(X)} /> と <Fragment set:html={F(Y)} /> が独立になる分布が <Fragment set:html={F(P)} /> の値ごとに 1 種類に決まります。違ってよいのは広がりの大きさだけです<Cite n={5} />。地図の太い横線がその分布の並びです。</p>
+<p>このときの <Fragment set:html={F(X)} /> と <Fragment set:html={F(Y)} /> の分布を、一般化正規分布といいます。<Fragment set:html={F(row(P, EQ, one))} /> ではラプラス分布、<Fragment set:html={F(row(P, EQ, two))} /> では正規分布になり、<Fragment set:html={F(P)} /> を限りなく大きくすると一様分布になります。この曲線では、<Fragment set:html={F(X)} /> と <Fragment set:html={F(Y)} /> が独立になる分布は、広がりの大きさの違いを除けば <Fragment set:html={F(P)} /> の値ごとに 1 種類だけです<Cite n={5} />。地図の太い横線がその分布の並びです。</p>
 <p>正方形の中に均等に散らばる点では、<Fragment set:html={F(X)} /> と <Fragment set:html={F(Y)} /> がそれぞれ一様分布になり、互いに独立です。</p>
 
 <h3>出典</h3>
@@ -132,10 +132,10 @@ const F = (v: string): string => inl(v);
 <h3>このツールで決めたこと</h3>
 <ul class="tl">
   <li>地図の縦の位置は <Fragment set:html={F(sup(R, P))} /> の分布で決める。太い線より下はベータ分布、上はベータプライム分布で、どちらも定数倍する。線に近づくとガンマ分布になる</li>
-  <li>ベータ分布とベータプライム分布の 1 つ目の形状パラメータは <Fragment set:html={F(row(two, SLASH, P))} />。2 つ目の <Fragment set:html={F(A)} /> は、線の上で無限大、下の端で 0、上へ行くほど小さくなる</li>
-  <li>太い線の上と下では <Fragment set:html={F(sup(abs(X), P))} /> の平均を 1 にそろえる。円では分散が 1 になる</li>
+  <li>ベータ分布とベータプライム分布の 1 つ目の形状パラメータは <Fragment set:html={F(row(two, SLASH, P))} />。2 つ目の <Fragment set:html={F(A)} /> は太い線に重なるとき無限大、下の端で 0 になり、線から上へ離れるほど小さくなる</li>
+  <li>太い線より上側と下側では <Fragment set:html={F(sup(abs(X), P))} /> の平均を 1 にそろえる。円では分散が 1 になる</li>
   <li>地図の右端の近くは正方形として計算する。右下の角を除き、縦に動かしても同じ分布になる</li>
   <li>手で曲げた曲線では曲げる前の倍率の式をそのまま使う</li>
   <li>山の高さは見やすさで決めた値。平らな山は後ろの分布を隠さないよう低くしている</li>
-  <li>壁の分布と遠い値の割合は、点を数えずに式から計算する</li>
+  <li>壁の分布と遠い値の割合は点を数えずに式から計算する</li>
 </ul>

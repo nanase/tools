@@ -1,6 +1,6 @@
 /**
- * FFT のページの入口: 入力 → 段ごとの FFT の記録 → バタフライ図・拡大・式・演算の数。
- * 進み具合 pos（バタフライの数）は再生（requestAnimationFrame）・帯のドラッグ・キーで動かす
+ * FFT のページのエントリポイント: 入力 → 段ごとの FFT の記録 → バタフライ図・拡大・式・演算の数。
+ * 進み具合 pos（バタフライの数）は再生（requestAnimationFrame）・シークバーのドラッグ・キーで動かす
  */
 
 import { commaJa } from '@lib/num/format';
@@ -130,7 +130,7 @@ function drawStatic(): void {
   txt($('#o-mul'), commaJa(f.mul));
   txt($('#o-add'), commaJa(f.add));
 }
-/** 再生の帯の目盛り: 段の区切り */
+/** シークバーの目盛り: 段の区切り */
 function ticks(): void {
   const tk = $<SVGSVGElement>('#tp-tk'),
     w = Math.max(1, tk.clientWidth),
@@ -164,7 +164,7 @@ bfSvg.addEventListener('click', (e) => {
   draw();
 });
 
-/* ---------- 入力の棒をドラッグ: 凡例で選んだ方（実部か虚部）だけを動かす ---------- */
+/* ---------- 入力のバーをドラッグ: 凡例で選んだ方（実部か虚部）だけを動かす ---------- */
 const inSvg = $<SVGSVGElement>('#ff-in');
 function putIn(e: PointerEvent): void {
   const h = inputAt(inSvg, R.N, e);
@@ -246,7 +246,7 @@ trk.addEventListener('keydown', (e) => {
   setRun(false);
 });
 
-/* 枠の幅が変わったら図を描き直す */
+/* パネルの幅が変わったら図を描き直す */
 let lw = 0;
 new ResizeObserver(() => {
   const w = bfw.clientWidth;

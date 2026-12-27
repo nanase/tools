@@ -27,11 +27,11 @@ export interface Alg {
   m: string;
   /** 安定か */
   st: boolean;
-  /** ピボットの印の名前 */
+  /** ピボットのマークの名前 */
   pv?: string;
-  /** 範囲の印の名前 */
+  /** 範囲のマークの名前 */
   rg?: string;
-  /** ギャップなどの印の名前 */
+  /** ギャップなどのマークの名前 */
   inf?: string;
   /** 操作の回数の上限 */
   lim?: number;

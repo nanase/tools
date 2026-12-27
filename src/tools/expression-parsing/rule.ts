@@ -1,4 +1,4 @@
-/** 順位の決まりの実行用への変換と、順位の編集（保存した決まりの確認・行の入れ替え・結合の向き） */
+/** 順位の規則の実行用への変換と、順位の編集（保存した規則の確認・行の入れ替え・結合の向き） */
 
 import { BIN_OPS, type Op, type RuleDef, SYM } from './defs';
 
@@ -40,7 +40,7 @@ export function compileRule(def: RuleDef): Rule {
   return { def, prec, right, levels, negMin: prec.neg + (right.neg ? 0 : 1), noImp: !!def.noImp };
 }
 
-/** 保存した決まりが使えるか調べ、使えなければ null を返す */
+/** 保存した規則が使えるか調べ、使えなければ null を返す */
 export function checkRule(v: unknown): RuleDef | null {
   if (!v || typeof v !== 'object') return null;
   const o = v as Partial<RuleDef>;
@@ -51,13 +51,13 @@ export function checkRule(v: unknown): RuleDef | null {
   if (!o.right.every((p) => all.includes(p))) return null;
   return { id: 'custom', name: '編集中', rank: o.rank, right: o.right, noImp: !!o.noImp };
 }
-/** 順位を入れ替えた決まりを作る。i と j は rank の行 */
+/** 順位を入れ替えた規則を作る。i と j は rank の行 */
 export function swapRows(d: RuleDef, i: number, j: number): RuleDef {
   const rank = d.rank.map((r) => r.slice());
   [rank[i], rank[j]] = [rank[j], rank[i]];
   return { id: 'custom', name: '編集中', rank, right: d.right.slice(), noImp: d.noImp };
 }
-/** 行の結合を変えた決まりを作る */
+/** 行の結合を変えた規則を作る */
 export function setAssoc(d: RuleDef, i: number, right: boolean): RuleDef {
   const row = d.rank[i],
     keep = d.right.filter((o) => !row.includes(o));

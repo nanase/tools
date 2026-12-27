@@ -1,5 +1,5 @@
 ## sy
-ops 2317  steps 492b40c00330  all c8c126ab5967
+ops 2317  steps 492b40c00330  all e992e874c3e2
   fillStyle=×357 beginPath×253 font=×246 fillText×229 textAlign=×229 lineWidth=×167 stroke×167 strokeStyle=×167 roundRect×162 fill×128 lineTo×68 moveTo×50 arc×41 measureText×17 clearRect×10 setTransform×10 textBaseline=×10 closePath×4 height=×1 width=×1
 return {
   ans: 29,
@@ -9,7 +9,7 @@ return {
 }
 
 ## sr
-ops 2358  steps c1f113e3789b  all c8b39a45e877
+ops 2358  steps c1f113e3789b  all fb76872dca8a
   fillStyle=×366 beginPath×258 font=×251 fillText×234 textAlign=×234 lineWidth=×168 stroke×168 strokeStyle=×168 roundRect×167 fill×132 lineTo×68 moveTo×50 arc×41 measureText×17 clearRect×10 setTransform×10 textBaseline=×10 closePath×4 height=×1 width=×1
 return {
   ans: 29,
@@ -19,7 +19,7 @@ return {
 }
 
 ## rd
-ops 2330  steps b9684c591777  all 2a82941be6be
+ops 2330  steps b9684c591777  all dfd162d3e7b5
   fillStyle=×348 beginPath×254 font=×247 fillText×230 textAlign=×230 lineWidth=×176 stroke×176 strokeStyle=×176 roundRect×165 fill×118 lineTo×68 moveTo×50 arc×39 measureText×17 clearRect×10 setTransform×10 textBaseline=×10 closePath×4 height=×1 width=×1
 return {
   ans: 29,
@@ -29,7 +29,7 @@ return {
 }
 
 ## pr
-ops 2323  steps 3dc652cdef61  all 77cbbf40d6e3
+ops 2323  steps 3dc652cdef61  all 775726d3b152
   fillStyle=×351 beginPath×253 font=×246 fillText×229 textAlign=×229 lineWidth=×173 stroke×173 strokeStyle=×173 roundRect×162 fill×122 lineTo×68 moveTo×50 arc×41 measureText×17 clearRect×10 setTransform×10 textBaseline=×10 closePath×4 height=×1 width=×1
 return {
   ans: 29,
@@ -39,7 +39,7 @@ return {
 }
 
 ## bt
-ops 2334  steps 787dbcee98a9  all 990e160eb643
+ops 2334  steps 787dbcee98a9  all 42a05a38106a
   fillStyle=×352 beginPath×255 font=×246 fillText×229 textAlign=×229 lineWidth=×174 stroke×174 strokeStyle=×174 roundRect×162 fill×123 lineTo×70 moveTo×52 arc×41 measureText×17 clearRect×10 setTransform×10 textBaseline=×10 closePath×4 height=×1 width=×1
 return {
   ans: 29,
@@ -49,7 +49,7 @@ return {
 }
 
 ## pk
-ops 2322  steps 7100d4b5a67b  all 2e2fc56ad0bc
+ops 2322  steps 7100d4b5a67b  all aac1be1f6736
   fillStyle=×346 beginPath×253 font=×246 fillText×229 textAlign=×229 lineWidth=×176 stroke×176 strokeStyle=×176 roundRect×164 fill×117 lineTo×68 moveTo×50 arc×39 measureText×17 clearRect×10 setTransform×10 textBaseline=×10 closePath×4 height=×1 width=×1
 return {
   ans: 29,
@@ -59,7 +59,7 @@ return {
 }
 
 ## rule-imp
-ops 1289  steps 6a8526845ebf  all 9211513572ba
+ops 1289  steps 6a8526845ebf  all bac0aff6b2da
   fillStyle=×197 beginPath×135 font=×135 fillText×127 textAlign=×127 lineWidth=×89 stroke×89 strokeStyle=×89 roundRect×78 fill×70 lineTo×52 moveTo×34 arc×23 clearRect×10 setTransform×10 textBaseline=×10 measureText×8 closePath×4 height=×1 width=×1
 return {
   ans: 512,
@@ -69,7 +69,7 @@ return {
 }
 
 ## rule-xl
-ops 1289  steps 6a8526845ebf  all ca996a83dadf
+ops 1289  steps 6a8526845ebf  all 3d5604190691
   fillStyle=×197 beginPath×135 font=×135 fillText×127 textAlign=×127 lineWidth=×89 stroke×89 strokeStyle=×89 roundRect×78 fill×70 lineTo×52 moveTo×34 arc×23 clearRect×10 setTransform×10 textBaseline=×10 measureText×8 closePath×4 height=×1 width=×1
 return {
   ans: 64,
@@ -79,7 +79,7 @@ return {
 }
 
 ## rule-calc
-ops 1289  steps 6a8526845ebf  all ca996a83dadf
+ops 1289  steps 6a8526845ebf  all 3d5604190691
   fillStyle=×197 beginPath×135 font=×135 fillText×127 textAlign=×127 lineWidth=×89 stroke×89 strokeStyle=×89 roundRect×78 fill×70 lineTo×52 moveTo×34 arc×23 clearRect×10 setTransform×10 textBaseline=×10 measureText×8 closePath×4 height=×1 width=×1
 return {
   ans: 64,

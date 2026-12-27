@@ -1,4 +1,4 @@
-/** モンティ・ホール問題のページの入口: 条件（lab）→ 舞台・勝率・地図 */
+/** モンティ・ホール問題のページのエントリポイント: 条件（lab）→ 舞台・勝率・地図 */
 import { initToolPage } from '@lib/page/tool-page';
 import { Lab } from './lab';
 import { mountMap } from './map';

@@ -102,7 +102,7 @@ export class DriveView {
           if (!s.road.length) s.road = L;
           if (!t) {
             t = this.newTexture(L, layers);
-            /* 路面の左右の端の外は、地面の絵が受け持つ */
+            /* 路面の左右の端の外は、地面の画像で描く */
             if (layers === c.roads) gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
             s.tex.push(t);
           }

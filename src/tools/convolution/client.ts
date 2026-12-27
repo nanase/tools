@@ -1,6 +1,6 @@
 /**
- * 畳み込みのページの入口: 入力と核の形 → 畳み込み → 2 つの見方の図・出力・周波数・計算結果。
- * 滑らせる位置 t は再生（requestAnimationFrame）・帯のドラッグ・キーで動かす。入力と核の小さい図はなぞって描ける
+ * 畳み込みのページのエントリポイント: 入力とカーネルの形 → 畳み込み → 2 つの見方の図・出力・周波数・計算結果。
+ * 滑らせる位置 t は再生（requestAnimationFrame）・シークバーのドラッグ・キーで動かす。入力とカーネルの小さい図はなぞって描ける
  */
 
 import { initToolPage } from '@lib/page/tool-page';
@@ -35,7 +35,7 @@ const modeCh = new Choice<Mode>($('#cv-mode'), (m) => {
 });
 const viewCh = new Choice<'out' | 'in'>($('#cv-view'), () => draw());
 const xsCh = new Choice<Kind>($('#p-xs'), (v) => {
-  /* サイコロの和: 核もサイコロにする */
+  /* サイコロの和: カーネルもサイコロにする */
   if (v === 'dice') hsCh.set('dice');
   else if (hsCh.value === 'dice') hsCh.set('exp');
   update();
@@ -52,11 +52,11 @@ flipBtn.addEventListener('click', () => {
   flipOn = !flipOn;
   flipBtn.setAttribute('aria-pressed', String(flipOn));
   flipBtn.querySelector('.led')?.classList.toggle('on', flipOn);
-  flipBtn.title = flipOn ? '押すと反転せずに滑らせる（相関）' : '押すと反転して滑らせる（畳み込み）';
+  flipBtn.title = flipOn ? 'オフにすると反転せずに滑らせる（相関）' : 'オンにすると反転して滑らせる（畳み込み）';
   update();
 });
 
-/** 手で描いた形（モードと入力・核ごと）。なぞり始めた時点の形を写して書き換える */
+/** 手で描いた形（モードと入力・カーネルごと）。なぞり始めた時点の形をコピーして書き換える */
 const HAND: Record<Mode, Record<Which, Float64Array | null>> = { c: { x: null, h: null }, d: { x: null, h: null } };
 
 function make(which: Which, mode: Mode): Sig {
@@ -67,14 +67,14 @@ function make(which: Which, mode: Mode): Sig {
   if (kind === 'dice') {
     const die = shape('dice', 0, g[0], g[2], 1);
     if (which === 'h') return die;
-    /* 入力は n − 1 個の和（核と畳み込むと n 個の和） */
+    /* 入力は n − 1 個の和（カーネルと畳み込むと n 個の和） */
     const s = sumOf(shape('dice', 0, 0, 7, 1), Number(dnCh.value) - 1),
       v = new Float64Array(g[2]);
     for (let i = 0; i < g[2]; i++) v[i] = at(s, g[0] + i);
     return { t0: g[0], dt: 1, v };
   }
   const w = mode === 'c' ? W[which === 'x' ? 'xa' : 'ha'] : W[which === 'x' ? 'xn' : 'hn'];
-  /* 核の見本は面積 1（ステップ・正弦波・雑音は面積を決められないので高さ 1） */
+  /* カーネルの用意した形は面積 1（ステップ・正弦波・雑音は面積を決められないので高さ 1） */
   const norm = which === 'h' && kind !== 'step' && kind !== 'noise' && kind !== 'burst';
   return shape(kind === 'hand' ? 'rect' : kind, w, g[0], g[2], g[1], norm);
 }
@@ -173,7 +173,7 @@ function draw(): void {
   const yt = inView ? slide(F.x, F.hh, t).area : overlay(fOv, F, 250);
   if (inView) inputSide(fIn, F, 330);
   output(fY, F, yt, 170);
-  /* 帯と値 */
+  /* シークバーと値 */
   const [a, b] = F.tr,
     p = (t - a) / (b - a),
     ts = F.mode === 'c' ? t.toFixed(2) : String(Math.round(t));
@@ -218,7 +218,7 @@ function drawStatic(): void {
     for (const id of ['#o-mu', '#o-var']) txt($(id), '—');
     for (const id of ['#o-mus', '#o-vars']) txt($(id), '');
   }
-  $('#lg-h').textContent = flipOn ? '核 h（反転して t へ）' : '核 h（反転せずに t へ）';
+  $('#lg-h').textContent = flipOn ? 'カーネル h（反転して t だけずらす）' : 'カーネル h（反転せずに t だけずらす）';
 }
 function update(): void {
   const mode = modeCh.value;

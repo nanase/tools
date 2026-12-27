@@ -44,7 +44,7 @@ export function mountMap(lab: Lab): void {
   /** 地図の点を動かしている間は、軸の範囲を変えない */
   let dragging = false,
     wide = false,
-    /** 今の升目を作った条件（軸の 2 項目を除く） */
+    /** 今のマスを作った条件（軸の 2 項目を除く） */
     made = '';
 
   const values = (): Values => Object.fromEntries(KEYS.map((k) => [k, lab.get(k)])) as Record<Key, number>,

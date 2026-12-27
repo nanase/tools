@@ -44,7 +44,7 @@ export interface Frame {
   got: readonly number[];
   /** 下る枝 [ノード, 枝の添字] */
   edge: readonly [number, number] | null;
-  /** 今のノードの上に出す札。q は探している札（検索・削除・範囲）、hi は範囲の終わり */
+  /** 今のノードの上に出すラベル。q は探しているラベル（検索・削除・範囲）、hi は範囲の終わり */
   cur: { k: number; at: number; q: boolean; hi?: number } | null;
   cnt: Counts;
   /** 追加した個数 */

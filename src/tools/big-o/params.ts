@@ -1,4 +1,4 @@
-/** 条件の行: データの数・横軸の右端・計算の速さ・制限時間 */
+/** 条件の行: データの数・横軸の右端・計算速度・制限時間 */
 import { type ParamDef, rangeFix } from '@lib/ui/param-def';
 
 export const N_MAX = 1e6;
@@ -82,9 +82,9 @@ const RATE_DEF: ParamDef = {
     [1e12, '1 兆'],
   ]),
   k: 'rate',
-  nm: '計算の速さ',
+  nm: '計算速度',
   sym: '',
-  name: '計算の速さ',
+  name: '計算速度',
   sub: '1 秒に実行できるステップの数',
   unit: '/秒',
   v: 1e9,

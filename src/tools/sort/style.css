@@ -2,7 +2,7 @@
 :root{--so-pv:#a03c8c;--so-ok:#1d8a45;--so-fix:#bcc3b6}
 @media (--dark){:root{--so-pv:#e58ad6;--so-ok:#49d17f;--so-fix:#e6e8e4}}
 
-/* 枠の並び。スマホは図 → 表 → アルゴリズム → データ → 計算結果 → 音。
+/* パネルの並び。スマホは図 → 表 → アルゴリズム → データ → 計算結果 → 音。
    PC の単独と比較は図の下に 2 列、一覧は図の右に表を置き、左に計算結果と音を積む */
 .a-fig{order:1}.a-mat{order:2}.col{order:3}.a-alg{order:3}.a-data{order:4}.a-out{order:5}.a-snd{order:6}.a-thy{order:7}
 .so-row .prow{--sw:0px}
@@ -24,7 +24,7 @@
 #so[data-mode="cmp"] .so-solo,#so:not([data-mode="cmp"]) .so-race,#so:not([data-mode="cmp"]) .so-rank{display:none}
 #so[data-mode="cmp"] .so-res{display:none}
 
-/* 見出しの帯の右端: 状態と表示の切り替え */
+/* ヘッダの右端: 状態と表示の切り替え */
 .a-fig>.ph>.pha .seg button{font-family:var(--sans)}
 .a-fig .tp-st{font-family:var(--sans)}
 .led.so-ok{background:var(--so-ok);box-shadow:0 0 5px var(--so-ok)}

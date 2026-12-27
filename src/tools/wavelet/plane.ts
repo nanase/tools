@@ -20,7 +20,7 @@ export interface Tile {
 
 /**
  * STFT の箱: 長さ L のハン窓を L/4 ずつずらし、箱の中に中心がある 4 つの窓の最大を箱の値にする
- * （窓の裾にかかる箱の端の出来事を見落とさない）。周波数の番号 k の箱は [k, k+1)·fs/L で、中心の周波数で変換する
+ * （窓の裾にかかる箱の端のイベントを見落とさない）。周波数の番号 k の箱は [k, k+1)·fs/L で、中心の周波数で変換する
  */
 export function stftTiles(x: ArrayLike<number>, L: number): Tile[] {
   const N = x.length,

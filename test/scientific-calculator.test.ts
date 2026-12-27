@@ -37,7 +37,7 @@ const val = (s: string, deg = true): Val => {
   if (a.t !== 'ok') throw new Error(`答えがない: ${s}（${a.t === 'err' ? a.msg : '空き'}）`);
   return a.v;
 };
-/** 答えの文字。「=」か「≒」を頭に付ける */
+/** 答えの文字。「=」か「≒」を先頭に付ける */
 const out = (s: string, digits = 12, deg = true): string => {
   const v = view(val(s, deg), { digits, mode: 'std' });
   return v.sign + v.plain;

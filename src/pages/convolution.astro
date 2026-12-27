@@ -18,33 +18,33 @@ const W = (k: string) => {
 const SH = SHAPES.map(([v, l, t]) => [v, l, t] as const);
 ---
 <ToolLayout id="convolution" note="連続の信号は刻み 0.01 の格子で近似した計算です。">
-  <Fragment slot="desc">核 <i>h</i> を反転して入力 <i>x</i> の上を滑らせ、重なった部分の積の面積を出力 <i>y</i> の 1 点にします。入力と核は形を選ぶか、図をなぞって描けます。</Fragment>
+  <Fragment slot="desc">カーネル <i>h</i> を反転して入力 <i>x</i> の上を滑らせ、重なった部分の積の面積（積分）を出力 <i>y</i> の 1 点にします。入力とカーネルは形を選ぶか、図をなぞって描けます。</Fragment>
   <div class="tgrid" data-l="own">
     <Panel hid="hd-fig" title="2 つの見方" class="a-fig" fixed>
       <div slot="aux" class="cv-aux">
-        <Seg id="cv-view" label="見方" choices={[['out', '出力の側から', '核を反転して滑らせ、重なりの面積を出力にする'], ['in', '入力の側から', '入力の各点が核の写しを出し、それが重なって出力になる']]} value="out" />
+        <Seg id="cv-view" label="見方" choices={[['out', '出力側から', 'カーネルを反転して滑らせ、重なりの面積を出力にする'], ['in', '入力側から', '入力の各点がカーネルのコピーを作り、それらが重なって出力になる']]} value="out" />
         <Seg id="cv-mode" label="連続と離散" choices={[['c', '連続'], ['d', '離散']]} value="c" />
       </div>
       <div id="v-out">
         <div class="sbar lg">
           <span class="stag"><i class="sw cv-sw-x" aria-hidden="true"></i>入力 x</span>
-          <span class="stag"><i class="sw cv-sw-h" aria-hidden="true"></i><span id="lg-h" class="hw" data-ph="核 h（反転せずに t へ）">核 h（反転して t へ）</span></span>
+          <span class="stag"><i class="sw cv-sw-h" aria-hidden="true"></i><span id="lg-h" class="hw" data-ph="カーネル h（反転せずに t だけずらす）">カーネル h（反転して t だけずらす）</span></span>
           <span class="stag"><i class="sw cv-sw-p" aria-hidden="true"></i>積</span>
           <span class="stag"><i class="sw" aria-hidden="true"></i>出力 y</span>
         </div>
-        <div class="scope"><svg id="f-ov" role="img" aria-label="入力と、反転して滑らせた核と、その積"></svg></div>
+        <div class="scope"><svg id="f-ov" role="img" aria-label="入力、反転して滑らせたカーネル、その積"></svg></div>
       </div>
       <div id="v-in" hidden>
         <div class="sbar">
-          <span class="stag"><i class="sw cv-sw-h" aria-hidden="true"></i>核の写し</span>
-          <span class="stag"><i class="sw" aria-hidden="true"></i>写しの和</span>
+          <span class="stag"><i class="sw cv-sw-h" aria-hidden="true"></i>カーネルのコピー</span>
+          <span class="stag"><i class="sw" aria-hidden="true"></i>コピーの和</span>
         </div>
-        <div class="scope"><svg id="f-in" role="img" aria-label="入力の各点が出す核の写しと、その和"></svg></div>
+        <div class="scope"><svg id="f-in" role="img" aria-label="入力の各点が作るカーネルのコピーと、その和"></svg></div>
       </div>
       <div class="scope"><svg id="f-y" role="img" aria-label="出力 y(t)"></svg></div>
       <div class="tp">
         <button type="button" class="tp-ib" id="tp-home" title="最初へ" aria-label="最初へ"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
-        <button type="button" class="tp-pp" id="tp-pp" title="滑らせる" aria-label="滑らせる"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
+        <button type="button" class="tp-pp" id="tp-pp" title="再生" aria-label="再生"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
         <div class="tp-tl">
           <div class="tp-trk" id="tp-trk" role="slider" tabindex="0" aria-label="滑らせる位置 t" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
             <div class="tp-rail"></div>
@@ -54,7 +54,7 @@ const SH = SHAPES.map(([v, l, t]) => [v, l, t] as const);
           <div class="tp-tm"><span><i>t</i> = <b id="tp-t"></b></span><span><i>y</i>(<i>t</i>) = <b id="tp-y"></b></span></div>
         </div>
         <div class="tp-side">
-          <button type="button" class="tp-sq" id="tp-step" title="1 刻み進める" aria-label="1 刻み進める"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3l6 5-6 5M12 3v10"/></svg></button>
+          <button type="button" class="tp-sq" id="tp-step" title="1 ステップ進める" aria-label="1 ステップ進める"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3l6 5-6 5M12 3v10"/></svg></button>
         </div>
       </div>
     </Panel>
@@ -63,7 +63,7 @@ const SH = SHAPES.map(([v, l, t]) => [v, l, t] as const);
       <dl class="metrics">
         <div class="m m-main"><dt>出力 <i>y</i>(<i>t</i>)（重なりの面積）</dt><dd id="o-yt"></dd></div>
         <div class="m"><dt>入力の面積 ∫<i>x</i></dt><dd id="o-ax"></dd></div>
-        <div class="m"><dt>核の面積 ∫<i>h</i></dt><dd id="o-ah"></dd></div>
+        <div class="m"><dt>カーネルの面積 ∫<i>h</i></dt><dd id="o-ah"></dd></div>
         <div class="m"><dt>出力の面積 ∫<i>y</i></dt><dd id="o-ay"></dd></div>
         <div class="m"><dt>出力の長さ</dt><dd><span id="o-len"></span><span class="m-sub mono" id="o-lens"></span></dd></div>
         <div class="m"><dt>出力の重心</dt><dd><span id="o-mu"></span><span class="m-sub mono" id="o-mus"></span></dd></div>
@@ -75,28 +75,28 @@ const SH = SHAPES.map(([v, l, t]) => [v, l, t] as const);
       <Panel hid="hd-x" title="入力 x" class="a-x">
         <div class="ptab">
           <ChoiceRow k="xs" name="形" choices={SH} value="rect" layout="chips" />
-          <ChoiceRow k="dn" sym="<i>n</i>" name="サイコロの数" sub="出力が n 個のサイコロの目の和の分布になる。入力は n − 1 個の和、核は 1 個" choices={DICE.map((v) => [v, `${v} 個`] as const)} value={2} class="cv-dice" />
+          <ChoiceRow k="dn" sym="<i>n</i>" name="サイコロの数" sub="出力が n 個のサイコロの目の和の分布になる。入力は n − 1 個の和、カーネルは 1 個" choices={DICE.map((v) => [v, `${v} 個`] as const)} value={2} class="cv-dice" />
           <ParamRow d={W('xa')} />
           <ParamRow d={W('xn')} />
         </div>
         <div class="scope cv-draw"><svg id="mn-x" role="img" aria-label="入力 x(t)。なぞると手で描ける"></svg></div>
         <p class="cv-hint" aria-hidden="true">✎ なぞって描く</p>
       </Panel>
-      <Panel hid="hd-h" title="核 h" class="a-h">
-        <LedToggle slot="aux" id="cv-flip" label="反転" on title="押すと反転せずに滑らせる（相関）" />
+      <Panel hid="hd-h" title="カーネル h" class="a-h">
+        <LedToggle slot="aux" id="cv-flip" label="反転" on title="オフにすると反転せずに滑らせる（相関）" />
         <div class="ptab">
           <ChoiceRow k="hs" name="形" choices={SH} value="exp" layout="chips" />
           <ParamRow d={W('ha')} />
           <ParamRow d={W('hn')} />
         </div>
-        <div class="scope cv-draw"><svg id="mn-h" role="img" aria-label="核 h(t)。なぞると手で描ける"></svg></div>
+        <div class="scope cv-draw"><svg id="mn-h" role="img" aria-label="カーネル h(t)。なぞると手で描ける"></svg></div>
         <p class="cv-hint" aria-hidden="true">✎ なぞって描く</p>
       </Panel>
       <Panel hid="hd-fq" title="周波数で見る" class="a-fq">
         <span slot="aux" class="aux">畳み込み → 積</span>
         <div class="cv-fq">
           <span class="op" aria-hidden="true"></span><div class="scope"><svg id="fq-x" role="img" aria-label="入力の振幅スペクトル"></svg></div>
-          <span class="op" aria-hidden="true">×</span><div class="scope"><svg id="fq-h" role="img" aria-label="核の振幅スペクトル"></svg></div>
+          <span class="op" aria-hidden="true">×</span><div class="scope"><svg id="fq-h" role="img" aria-label="カーネルの振幅スペクトル"></svg></div>
           <span class="op" aria-hidden="true">=</span><div class="scope"><svg id="fq-y" role="img" aria-label="出力の振幅スペクトル"></svg></div>
         </div>
       </Panel>

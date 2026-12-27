@@ -107,7 +107,7 @@ export function drawGround(g: G2, n: Network, q: Ground, C: Colors, z: Scale): v
   g.lineCap = 'round';
 }
 
-/** 一方通行の向きの印。短い道には付けない */
+/** 一方通行の向きのマーク。短い道には付けない */
 export function drawOneWay(g: G2, n: Network, C: Colors, z: Scale): void {
   const s = (1.5 * z.w) / z.k;
   g.beginPath();
@@ -278,7 +278,7 @@ export function drawRoute(g: G2, p: readonly number[], C: Colors, z: Scale, u = 
   }
 }
 
-/** 通行止めの道。赤い破線と、中ほどの進入禁止の印 */
+/** 通行止めの道。赤い破線と、中ほどの進入禁止のマーク */
 export function drawClosed(g: G2, n: Network, closed: Iterable<number>, C: Colors, z: Scale): void {
   const px = 1 / z.k,
     s = 5.5 * Math.max(0.85, z.w) * px;

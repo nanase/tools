@@ -18,7 +18,7 @@
   --bp-act-bg:#e4f0e6;--bp-act-line:#97bca8;
   --bp-disc:#fbfcf9f0;--bp-disc-2:#fbfcf980;--bp-disc-line:#cdd8cf;--bp-pi-line:#bccabf;
   --bp-bub-line:#8fb5a7;--bp-bub-top:#5f998a;--bp-glow:#e2611c;
-  /* 分かれ目の濃い色・地の色・輪郭・番号 */
+  /* 分かれ目の濃い色・背景色・輪郭・番号 */
   --bp-swi:#3e3a2f;--bp-swc:#fffaf0;--bp-swr:#9c8f6e;--bp-swn:#8d8064;
   /* ブロックの面・縁・文字・譜面の点 */
   --bp-S-face:#235f56;--bp-S-edge:#194e47;--bp-S-fg:#fff;
@@ -82,7 +82,7 @@
 .bp-num{font-family:var(--mono);font-variant-numeric:tabular-nums}
 
 /* ===== 課題の番号・むずかしい・音 =====
-   番号は 10 ずつのまとまりに分け、入らない幅ではまとまりごとに折り返す。むずかしいで解いた印は右上の菱形 */
+   番号は 10 ずつのまとまりに分け、入らない幅ではまとまりごとに折り返す。むずかしいで解いたマークは右上の菱形 */
 .bp-mast{display:flex;align-items:center;gap:8px 16px;margin-bottom:12px;min-height:34px}
 .bp-progress{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;min-width:0}
 .bp-pgroup{display:flex;gap:2px}
@@ -93,7 +93,7 @@
 .bp-progress button.bp-hpassed::before{content:"";position:absolute;top:-3px;right:-3px;width:6px;height:6px;background:var(--accent);border-radius:1px;transform:rotate(45deg);box-shadow:0 0 0 1.5px var(--bp-halo)}
 .bp-modes{display:flex;align-items:center;gap:8px;margin-left:auto;flex:none}
 
-/* ===== 枠の並び: PC は左に組み立て、右に課題とブロック。スマホは課題 → ブロック → 組み立て ===== */
+/* ===== パネルの並び: PC は左に組み立て、右に課題とブロック。スマホは課題 → ブロック → 組み立て ===== */
 .bp-main{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"work mission" "work parts";gap:14px;align-items:start}
 .bp-panel{min-width:0;background:var(--bp-panel);border:1px solid var(--bp-panel-line);box-shadow:0 2px 3px var(--bp-shadow),0 5px 15px var(--bp-shadow);border-radius:18px}
 .bp-work{grid-area:work;padding:15px 17px 14px;display:flex;flex-direction:column;gap:11px}
@@ -122,7 +122,7 @@
 .bp-app .bp-cell.bp-opened{outline:2.5px dashed var(--accent);outline-offset:3px;z-index:2}
 .bp-cell>*{pointer-events:none}
 
-/* 今のブロックを示す枠。1 つの枠がマスからマスへ滑る */
+/* 今のブロックを示す枠線。1 つの枠線がマスからマスへ滑る */
 .bp-cursor{position:absolute;left:0;top:0;pointer-events:none;z-index:60;border:3px solid var(--accent);border-radius:14px;box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 13%,transparent);transition:transform var(--move,200ms) cubic-bezier(.35,.1,.25,1)}
 .bp-cursor.bp-snap{transition:none}
 .bp-cursor::before{content:"";position:absolute;inset:-3px;border-radius:inherit;border:3px solid var(--accent);animation:bp-ring 1.1s ease-out infinite}
@@ -170,7 +170,7 @@
 @container (width >= 62px){.bp-sw .bp-art.bp-v-full{display:block}}
 @container (38px <= width < 62px){.bp-sw .bp-art.bp-v-sm{display:block}}
 @container (30px <= width < 38px){.bp-sw .bp-art.bp-v-row{display:block}}
-/* 吹き出しの中は 30 px 未満でも矢印の列を描く（課題の文の中だけ細い棒） */
+/* 吹き出しの中は 30 px 未満でも矢印の列を描く（課題の文の中だけ細い線） */
 @container (width < 30px){.bp-sw .bp-art.bp-v-xs{display:block}.bp-bubble .bp-sw .bp-art.bp-v-xs{display:none}.bp-bubble .bp-sw .bp-art.bp-v-row{display:block}}
 .bp-art .bp-s1{fill:var(--bp-swi);stroke:var(--bp-swi)}
 .bp-art .bp-bx0{fill:var(--bp-swc);stroke:var(--bp-swr)}
@@ -320,7 +320,7 @@
 .bp-options>button .bp-num{color:var(--bp-muted);min-width:26px}
 .bp-marks{margin-left:auto;display:flex;align-items:center;gap:4px}
 .bp-options>button .bp-check{color:var(--bp-teal)}
-/* むずかしいで解いた印は、塗った丸の中の印にして形でも見分ける */
+/* むずかしいで解いたマークは、塗った丸の中のマークにして形でも見分ける */
 .bp-options>button .bp-hcheck{color:#fff;background:var(--accent);border-radius:50%;padding:2px}
 .bp-app .bp-hcheck svg{width:13px;height:13px}
 .bp-app .bp-options>button.bp-active{background:var(--bp-act-bg);border-color:var(--bp-act-line)}
@@ -344,7 +344,7 @@
 .bp-cursorfade{transform-origin:center}
 .bp-bubble{pointer-events:auto;box-sizing:border-box;padding:0 6px 6px;background:var(--bp-panel);border:1.5px solid var(--bp-bub-line);border-radius:12px;box-shadow:0 10px 26px var(--bp-pop-sh),0 2px 5px var(--bp-pop-sh)}
 .bp-bubble.bp-top{border-color:var(--bp-bub-top)}
-/* 見出しは上に寄せ、流れの枠の左上の丸と重ならない高さを取る */
+/* 見出しは上に寄せ、流れの枠線の左上の丸と重ならない高さを取る */
 .bp-bhead{height:24px;padding:2px 0 0 4px;display:flex;align-items:flex-start;gap:3px;white-space:nowrap;font-size:11px;font-weight:750;line-height:1;color:var(--bp-deep)}
 .bp-app .bp-bhead svg{width:12px;height:12px}
 .bp-bgrid{display:grid;gap:4px}
@@ -357,7 +357,7 @@
 .bp-btail polygon{fill:var(--bp-panel)}
 .bp-btail polyline{fill:none;stroke:var(--bp-bub-line);stroke-width:1.5;stroke-linejoin:round}
 .bp-bubble.bp-top .bp-btail polyline{stroke:var(--bp-bub-top)}
-/* 編集で箱に入る・出るときの、前の盤の写し。入るときは盤の下、出るときは盤の上に重ねる */
+/* 編集で箱に入る・出るときの、前の盤のコピー。入るときは盤の下、出るときは盤の上に重ねる */
 .bp-shot{position:absolute;inset:0;pointer-events:none}
 .bp-shot.bp-over{z-index:9}
 /* 閉じている途中の吹き出し。新しい吹き出しが開くと見出しを隠して薄くする */

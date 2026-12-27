@@ -1,4 +1,4 @@
-/** 保存した条件の読み戻し。人が書き換えられ、古い版の形のこともあるので、範囲の外の値は無かったことにする */
+/** 保存した条件の読み戻し。人が書き換えられ、古い形式のこともあるので、範囲の外の値は無かったことにする */
 import type { Air, Dust } from './air';
 import { AIR, OZ, TAU } from './inputs';
 import type { Shot } from './view';

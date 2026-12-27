@@ -275,7 +275,7 @@ export const TASKS: readonly Task[] = [
   t(
     'roundout',
     'めぐってぬける',
-    '1 周を超えて数える',
+    '1 周より先まで数える',
     '1345034',
     '右の {Y} を ← ← → に',
     [{ 12: 'S>', 13: '1>', 14: 'Y^v', 8: '3>', 9: '4v', 15: 'Y<<>', 20: '5>', 21: '0^', 16: 'E' }],
@@ -497,7 +497,7 @@ export const TASKS: readonly Task[] = [
   ),
 ];
 
-/** 前の版（12 問）の保存の番号から課題の名前へ */
+/** 前のバージョン（12 問）の保存の番号から課題の名前へ */
 export const OLD_IDS = [
   'bridge',
   'rest',
@@ -529,7 +529,7 @@ export function hardInitial(task: Task): Doc {
   return [Object.fromEntries(Object.entries(b).filter(([, x]) => x[0] === 'S' || x[0] === 'E'))];
 }
 
-/** 盤 k を新しい箱へ写し、盤 k を「開始 → 箱 → ゴール」にする。新しい箱の記号を返す */
+/** 盤 k を新しい箱へコピーし、盤 k を「開始 → 箱 → ゴール」にする。新しい箱の記号を返す */
 export function wrap(doc: Doc, k: number): string {
   const c = key(doc.push(doc[k]) - 1);
   doc[k] = path(12, `S${c}E`);
@@ -645,7 +645,7 @@ export function runAll(doc: Doc): Machine {
   return m;
 }
 
-/** 動きを見るための写し（盤は共有し、流れの状態だけを写す） */
+/** 動きを見るためのコピー（盤は共有し、流れの状態だけをコピーする） */
 export const probe = <M extends Machine>(m: M): M => ({
   ...m,
   stack: clone(m.stack),

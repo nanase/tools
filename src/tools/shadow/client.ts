@@ -1,4 +1,4 @@
-/** シャドウマップのページの入口 */
+/** シャドウマップのページのエントリポイント */
 import { pixelRatio } from '@lib/gfx/canvas';
 import { watchGLLoss } from '@lib/gfx/context-loss';
 import { initToolPage } from '@lib/page/tool-page';
@@ -107,7 +107,7 @@ cv.addEventListener('pointermove', (e) => {
   }
   drag.x = e.clientX;
   drag.y = e.clientY;
-  /* 指の上下はページを送るのに使う */
+  /* 指の上下はページのスクロールに使う */
   mine()?.turn(-dx * 0.006, e.pointerType === 'mouse' ? dy * 0.006 : 0);
 });
 for (const k of ['pointerup', 'pointercancel'] as const)
@@ -171,7 +171,8 @@ const loop = frameLoop(
       4,
     );
     busy.hidden = true;
-    const cap = tour.caption || (grid.on && !visible(e, f.cam) ? '解像度を下げると境目が見える' : '');
+    const cap =
+      tour.caption || (grid.on && !visible(e, f.cam) ? '解像度を下げるとシャドウマップの画素の境目が見える' : '');
     setText('#shd-cap', cap);
     $('#shd-note').hidden = cap !== '';
     $('#shd-key').hidden = tour.show !== '2';
@@ -205,4 +206,4 @@ async function open(): Promise<void> {
   $('#shd-scene').inert = false;
   await c.start();
 }
-open().catch((e: unknown) => watch.fail(e, 'このブラウザでは立体の図を表示できません（WebGL2 が必要です）'));
+open().catch((e: unknown) => watch.fail(e, 'このブラウザでは WebGL2 を使えないため、映像を表示できません。'));

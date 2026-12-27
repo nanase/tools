@@ -1,5 +1,5 @@
 /**
- * 法線マップのページの入口: 入力 → 模様の用意（Worker）→ 板を描く（WebGL2）。
+ * 法線マップのページのエントリポイント: 入力 → 模様の用意（Worker）→ 板を描く（WebGL2）。
  * 光は図に触れている間は指やカーソルに付いてくる。離すとその位置から回り続ける（「光を回す」は切らない）
  */
 
@@ -90,7 +90,7 @@ function fail(e: unknown, w: GLWatch): void {
   failed = { e, w };
   /* 失ったあとに届いた別の失敗で、読み込み直しの頼みを書き換えない */
   if (stopped) return;
-  w.fail(e, 'このブラウザでは WebGL2 が使えないため表示できません');
+  w.fail(e, 'このブラウザでは WebGL2 を使えないため、板の図を表示できません。');
 }
 const v0 = makeView(c0);
 /* 比較の 2 枚は初めて比較にしたときに作る */
@@ -162,7 +162,7 @@ function textPattern(): PatData {
   normalize(h);
   return { h, nm: normalMap(h), col: materialMap('text', h) };
 }
-/** 画像を開くまでの見本: 空と山と太陽の絵 */
+/** 画像を開くまでのサンプル画像: 空と山と太陽 */
 function samplePixels(): Uint8ClampedArray {
   const [, g] = canvas2d(),
     sky = g.createLinearGradient(0, 0, 0, HR);
@@ -467,7 +467,7 @@ const inv$ = new Choice<string>($('#p-inv'), (v) => {
   imgVer++;
   if (st.pat === 'image') loadPattern('image');
 });
-/** 画像として読めなかったファイルの知らせ */
+/** 画像として読めなかったファイルのメッセージ */
 const mFile = $('#m-file');
 /** ファイルを選ぶか、画像でない模様を押すたびに増やす。その後に届いた前の読み込みは、成功も失敗も画面に出さない */
 let picked = 0;
@@ -490,7 +490,7 @@ bindFileInput($('#nm-openb'), imgFile, [], (f) => {
     () => {
       if (id !== picked) return;
       busy.hidden = cache.has(want);
-      mFile.textContent = `${f.name} を画像として読めませんでした`;
+      mFile.textContent = `${f.name} を画像として読み込めませんでした。`;
     },
   );
 });
@@ -502,7 +502,7 @@ const pat$ = new Choice<PatId>($('#p-pat'), (v) => {
   showImgRows();
   loadPattern(v);
 });
-/* 画像でない模様を押したら、読み込みを取り消して知らせを消す。選んでいる模様の押し直しは Choice が知らせないので、押下で受ける */
+/* 画像でない模様を押したら、読み込みを取り消してメッセージを消す。選んでいる模様の押し直しは Choice が知らせないので、押下で受ける */
 $('#p-pat').addEventListener('click', (e) => {
   const v = (e.target as Element).closest<HTMLElement>('button[data-v]')?.dataset.v;
   if (!v || v === 'image') return;

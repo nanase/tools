@@ -22,7 +22,7 @@ export const PITCH: ParamDef = {
   notation: 'plain',
   inputmode: 'decimal',
   format: { input: int, step: int, text: (x) => `${int(x)}°` },
-  bad: '数を入れてください（例 5）',
+  bad: '数値を入力してください（例: 5）。',
   fix: (v) => {
     const r = Math.round(v);
     if (r < 2) return [2, `${int(v)}° は範囲外のため下限 2° にしました`];

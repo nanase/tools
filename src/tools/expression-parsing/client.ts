@@ -1,7 +1,7 @@
 /**
- * 式の構文解析のページの入口。式を手順ごとに先に記録し、再生で 1 手ずつ図と音へ出す。
+ * 式の構文解析のページのエントリポイント。式を手順ごとに先に記録し、再生で 1 手ずつ図と音へ出す。
  * 字句解析・構文解析・計算は別の工程で、切り替えるとその工程を初めから再生する。
- * 表示は 単独・比較（決まりか手法を並べる）・一覧（1 つの図と、式ごとの表）の 3 つ
+ * 表示は 単独・比較（規則か手法を並べる）・一覧（1 つの図と、式ごとの表）の 3 つ
  */
 
 import { SortAudio, TONE_MAX } from '@lib/algo/sort-audio';
@@ -178,7 +178,7 @@ function syncStatus(): void {
   if (t.textContent !== txt) t.textContent = txt;
   $('#ep-st').hidden = !txt;
 }
-/** 工程のボタン: 選択中・手順の数・次に押すボタンの印 */
+/** 工程のボタン: 選択中・手順の数・次に押すボタンの表示 */
 function syncStages(): void {
   const cmp = mode === 'cmp',
     head = cells[0]?.trace,
@@ -232,7 +232,7 @@ function syncResults(): void {
   $('#o-d').textContent = t.err || t.aborted ? '–' : String(t.depth);
 }
 
-/* ---------- 枠 ---------- */
+/* ---------- パネル ---------- */
 function setPressed(host: HTMLElement, v: string): void {
   for (const b of $$('[data-v]', host)) b.setAttribute('aria-pressed', String(b.dataset.v === v));
 }
@@ -268,7 +268,7 @@ function buildRule(): void {
   });
   holdRuleRows(body);
 }
-/** 表の段の数（決まりで 1〜5）で下の枠が動かないよう、いちばん多い段の数の高さを取っておく */
+/** 表の段の数（規則で 1〜5）で下のパネルが動かないよう、いちばん多い段の数の高さを取っておく */
 const RANK_MAX = Math.max(...RULES.map((r) => r.rank.length));
 function holdRuleRows(body: HTMLTableSectionElement | HTMLElement): void {
   const rw = body.closest<HTMLElement>('.ep-rw'),
@@ -316,7 +316,7 @@ function buildRace(): void {
 }
 function buildRank(): void {
   const body = $('#ep-rkb');
-  $('#ep-rkh').textContent = byCh.value === 'rule' ? '決まり' : '手法';
+  $('#ep-rkh').textContent = byCh.value === 'rule' ? '規則' : '手法';
   body.textContent = '';
   cells.forEach((c, i) => {
     const t = c.trace,
@@ -357,14 +357,14 @@ $('#ep-rkb').addEventListener('click', (e) => {
   const tr = (e.target as Element).closest<HTMLElement>('tr[data-i]');
   if (tr && (e.target as Element).closest('.ep-hear')) setHear(Number(tr.dataset.i));
 });
-/** 一覧の表。行は見本の式、列は決まりか手法。自分で編集した決まりも手順の数の表に使う */
+/** 一覧の表。行はサンプルの式、列は規則か手法。自分で編集した規則も手順の数の表に使う */
 function buildMatrix(): void {
   const mx = $('#ep-mx'),
     ans = table === 'ans';
-  $('#hd-mat').textContent = ans ? '式と決まりの答え' : '式と手法の手順の数';
+  $('#hd-mat').textContent = ans ? '式と規則ごとの答え' : '式と手法ごとの手順の数';
   $('#ep-matN').textContent = ans
     ? '色付きは数学の慣習と違う答え'
-    : `決まりは ${ruleDef().name}。色付きは最少の 3 倍以上`;
+    : `規則は ${ruleDef().name}。色付きは最少の 3 倍以上`;
   const cols = ans ? RULES.map((r) => ({ id: r.id, name: r.name })) : METHODS.map((m) => ({ id: m.id, name: m.name }));
   mx.textContent = '';
   const head = document.createElement('thead'),
@@ -436,7 +436,7 @@ function syncAll(): void {
   syncStages();
 }
 
-/** 記録し直す。end なら工程の最後の手順へ移る（決まりを変えたときは組み変わる様子を見せる） */
+/** 記録し直す。end なら工程の最後の手順へ移る（規則を変えたときは組み変わる様子を見せる） */
 function rebuild(end: boolean, play = false): void {
   clock.set(false);
   buildCells();

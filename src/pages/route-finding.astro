@@ -19,14 +19,14 @@ const OSM = 'https://www.openstreetmap.org/copyright';
 const NOTE = `地図は OpenStreetMap のデータです。所要時間は細い道 ${SPEEDS[0]}・主な道 ${SPEEDS[1]}・幹線道路 ${SPEEDS[2]} km/h で走り続けた時間です。信号の待ち時間と右左折の禁止は入れていません。`;
 ---
 <ToolLayout id="route-finding" note={NOTE}>
-  <Fragment slot="desc">交差点を頂点、道を辺とするグラフの上で最短の道を探します。A* 探索では目的地までの直線距離を見積もり（ヒューリスティック）として足します。</Fragment>
+  <Fragment slot="desc">交差点を頂点、道を辺とするグラフの上で最短経路を探します。A* 探索では目的地までの直線距離を見積もり（ヒューリスティック）として足します。</Fragment>
 
   <div class="tgrid rtf">
     <Panel hid="hd-map" title="調べた範囲" fixed>
       <Seg slot="aux" id="rtf-metric" label="最短の基準" choices={METRICS} value="dist" />
       <div class="rtf-fig">
         <div class="rtf-map" id="rtf-map">
-          <canvas id="rtf-ground" role="img" aria-label="街の地図。確定した道が出発点から近い順に色づき、最後に見つけた道が引かれる"></canvas>
+          <canvas id="rtf-ground" role="img" aria-label="街の地図。確定した道が出発点から近い順に色づき、最後に見つかった経路が描かれる"></canvas>
           <canvas id="rtf-area" aria-hidden="true"></canvas>
           <canvas id="rtf-road" aria-hidden="true"></canvas>
           <canvas id="rtf-over" aria-hidden="true"></canvas>

@@ -86,7 +86,7 @@ export class RefSource {
   onReady: () => void = () => {};
   private worker: Worker | null = null;
   private seq = 0;
-  /** この番号以下の返事は捨てる（その場で計算した基準より古い） */
+  /** この番号以下の応答は捨てる（その場で計算した基準より古い） */
   private floor = 0;
   /** Worker が計算中か。計算中の依頼は 1 件だけにし、新しい依頼は next に置いて最新の 1 件だけ残す */
   private busy = false;
@@ -119,7 +119,7 @@ export class RefSource {
     w.onmessage = (e: MessageEvent<Reply>) => {
       const r = e.data;
       this.busy = false;
-      /* 途中の依頼の返事も、式が同じで近ければ使える。使えるかは get の refStale が決める */
+      /* 途中の依頼の応答も、式が同じで近ければ使える。使えるかは get の refStale が決める */
       if (r.id > this.floor)
         this.ref = { x: r.x, y: r.y, orbit: { data: r.data, len: r.len }, want: r.want, key: r.key };
       const job = this.next;

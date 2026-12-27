@@ -1,5 +1,5 @@
 /**
- * 時間と周波数の平面の枠: 同じ信号の STFT と DWT の箱を左右に並べ、係数の大きさで塗る。
+ * 時間と周波数の平面のパネル: 同じ信号の STFT と DWT の箱を左右に並べ、係数の大きさで塗る。
  * 箱に触れる（押して選ぶ・矢印キー）と、その箱の波形を上の信号に重ね、もう一方の平面に同じ所を点線で出す
  */
 
@@ -13,7 +13,7 @@ import { el, fx, maxAbs, rgb, trace } from './fig';
 import { atom, dwtTiles, planeDwt, stftTiles, type Tile, tileName } from './plane';
 import { type Sig, sample } from './signals';
 
-/** 標本の数（区間 1 s、標本化周波数 256 Hz） */
+/** サンプルの数（区間 1 s、標本化周波数 256 Hz） */
 const N = 256,
   FS = N,
   /** 描く範囲（SVG の単位） */
@@ -114,7 +114,7 @@ export function initPlane(): void {
     }
   }
 
-  /** 選んだ箱の枠と波形（触れている間はその箱） */
+  /** 選んだ箱の枠線と波形（触れている間はその箱） */
   function overlay(): void {
     const s = hover ?? sel,
       b = s ? find(s.side, s.t, s.f) : null;

@@ -1,6 +1,6 @@
 /**
- * 法線マップの画像の模様: 読めないファイルの知らせ、選び直し、読み込みの順。
- * ページの入口（client.ts）をそのまま読み込み、画面の部品と WebGL だけを偽物にする
+ * 法線マップの画像の模様: 読めないファイルのメッセージ、選び直し、読み込みの順。
+ * ページのエントリポイント（client.ts）をそのまま読み込み、画面の部品と WebGL だけを偽物にする
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -172,7 +172,7 @@ async function openPage() {
   await vi.advanceTimersByTimeAsync(0);
 
   const input = page.el('#nm-file');
-  /** 模様のボタンを押す。すでに選んでいるボタン（chosen）を押しても、選択肢の部品は知らせを送らない */
+  /** 模様のボタンを押す。すでに選んでいるボタン（chosen）を押しても、選択肢の部品は通知を送らない */
   const press = (v: string, chosen = false) => {
     if (!chosen) page.choices.get(page.el('#p-pat'))?.(v);
     page.el('#p-pat').fire('click', { target: { closest: () => ({ dataset: { v } }) } });
@@ -206,7 +206,7 @@ describe('法線マップの読めない画像', () => {
   it('画像として復号できないファイルは、名前を添えて知らせる', async () => {
     const p = await openPage();
     await p.choose('broken.png');
-    expect(p.msg()).toBe('broken.png を画像として読めませんでした');
+    expect(p.msg()).toBe('broken.png を画像として読み込めませんでした。');
   });
 
   it('読めなかったときは、前の画像の名前のまま、板も変えない', async () => {

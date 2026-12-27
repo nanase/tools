@@ -16,7 +16,7 @@ import Theory from '../tools/b-tree/Theory.astro';
 
 const name = 'B木';
 /* 並びがほかのデータ構造のページと違うので、同じ id（bt-…）でここに書く。動きは lib/algo/ds-page.ts */
-/** 図の上の数値。名前・id・幅を取り置く最も長い値・凡例と同じ色の印 */
+/** 図の上の数値。名前・id・幅を取り置く最も長い値・凡例と同じ色のマーク */
 const NUM = [
   ['読み込み', 'o-r', '0000', 'bt-cmp'],
   ['書き込み', 'o-w', '0000', 'bt-mov'],
@@ -79,7 +79,7 @@ const NUM = [
       <Panel hid="hd-ops" title="操作" class="a-ops">
         <button slot="aux" type="button" class="prst" id="bt-reset" hidden>リセット</button>
         <div class="ds-ow"><table class="ds-ot">
-          <thead><tr><th scope="col">実行</th><th scope="col" class="ds-how">内容</th><th scope="col" class="r">計算量</th><th scope="col" class="r" title="キー 31 個で 8 通りのデータを試した 1 回の平均。読み込みと書き込みの合計">n = 31 の平均</th></tr></thead>
+          <thead><tr><th scope="col">実行</th><th scope="col" class="ds-how">内容</th><th scope="col" class="r">計算量</th><th scope="col" class="r" title="キー 31 個のデータ 8 通りで試した、操作 1 回あたりの平均。読み込みと書き込みの合計">n = 31 の平均</th></tr></thead>
           <tbody id="bt-ops"></tbody>
         </table></div>
       </Panel>
@@ -99,7 +99,7 @@ const NUM = [
           <ParamRow d={SIZE} />
           <DsShapeRow id="bt" label="キーの順番" />
           <ChoiceRow k="method" name="追加の方法" choices={[['add', '1 個ずつ'], ['bulk', 'まとめて構築']]} value="add" msg />
-          <ChoiceRow k="del" name="削除の方法" choices={[['half', '半分で併合'], ['empty', '空で解放']]} value="half" msg />
+          <ChoiceRow k="del" name="削除の方法" choices={[['half', '半分未満で調整'], ['empty', '空になれば解放']]} value="half" msg />
         </div>
       </Panel>
       <Panel hid="hd-snd" title="音" class="a-snd">

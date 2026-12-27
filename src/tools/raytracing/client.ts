@@ -1,5 +1,5 @@
 /**
- * レイトレーシングのページの入口: 入力 → サンプルをためて画像を描く（WebGL2）→ 計算結果。
+ * レイトレーシングのページのエントリポイント: 入力 → サンプルをためて画像を描く（WebGL2）→ 計算結果。
  * 区画は大きな画像 1 つと反射の回数ごとの小さな画像 6 つ。入力を動かしている間は大きな画像だけ粗く描く
  */
 
@@ -47,7 +47,7 @@ let noWebGl = false;
 let drawn = false;
 /** 次の更新（tick）を頼んだ番号。0 なら頼んでいない */
 let raf = 0;
-/** 止まった絵が残るので、知らせが読めるよう暗くする（style.css） */
+/** 止まった絵が残るので、メッセージが読めるよう暗くする（style.css） */
 const dim = (): void => stage.classList.add('gllost');
 /** 文脈を失ったら、描くのをやめて読み込み直しを頼む（戻ったあとの作り直しはしない）。大きな画像と小さな画像は止まった絵が残る */
 const glLoss = watchGLLoss(
@@ -66,7 +66,7 @@ const glLoss = watchGLLoss(
 );
 function noGl(e: unknown): void {
   noWebGl = true;
-  glLoss.fail(e, 'このブラウザでは WebGL2 の浮動小数点テクスチャが使えないため表示できません');
+  glLoss.fail(e, 'このブラウザでは WebGL2 の浮動小数点テクスチャを使えないため、画像を表示できません。');
 }
 try {
   const r = new PathRenderer(glCanvas);
@@ -105,7 +105,7 @@ let shareT = 0;
 
 /* ---------- 入力 ---------- */
 let V = {} as Record<Key, number>;
-/** 入力の群の生成中の知らせを無視する */
+/** 入力の群の生成中の通知を無視する */
 let ready = false;
 const scene$ = new Choice<string>($('#p-sc'), () => change());
 const integ$ = new Choice<string>($('#p-integ'), () => change());
@@ -213,7 +213,7 @@ function change(drag = false): void {
 function syncRows(): void {
   const kind = kind$.value,
     integ = Number(integ$.value);
-  G.setOff('ls', kind === 'point' || kind === 'sky', kind === 'point' ? '点では使いません' : '空では使いません');
+  G.setOff('ls', kind === 'point' || kind === 'sky', kind === 'point' ? '点光源では使いません' : '空では使いません');
   rr$.setOff(integ === INTEG.WHITTED, 'ウィッテッド式では使いません');
   minis.forEach((b, i) => {
     b.disabled = MINI_B[i] > V.mb;
@@ -221,7 +221,7 @@ function syncRows(): void {
   if (pick >= 0 && MINI_B[pick] > V.mb) setPick(-1);
   if (noWebGl) return;
   const dark = integ === INTEG.BRDF && kind === 'point';
-  msg.textContent = dark ? 'BRDF だけでは点の光源に当たりません' : '';
+  msg.textContent = dark ? 'BRDF だけでは点光源に当たりません。' : '';
   msg.hidden = !dark;
 }
 
@@ -463,7 +463,7 @@ syncRows();
 setPlaying(true);
 setPick(-1);
 
-/** シェーダの準備ができたら始める。最初の絵は枠を描いてから */
+/** シェーダの準備ができたら始める。最初の絵はパネルを描いてから */
 function begin(): void {
   pushScene();
   requestAnimationFrame(() => {

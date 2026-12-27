@@ -1,6 +1,6 @@
 /**
- * 式の板。四隅に各種類の全体の小さな絵を置き、横軸をかける前の |x|・|y|、縦軸をかけた後の |Re| を混ぜる量にする。
- * 浮かぶ枠の暗い地に描く（テーマに依らない）。つまみは現在地の印なので橙
+ * 式のパッド。四隅に各種類の全体の小さな画像を置き、横軸を掛ける前の |x|・|y|、縦軸を掛けた後の |Re| を混ぜる量にする。
+ * フローティングパネルの暗い背景に描く（テーマによらない）。つまみは現在地のマークなので橙
  */
 import type { FamId, Formula } from '@lib/cards/shared/mandelbrot-formula';
 import { FAMS } from '@lib/cards/shared/mandelbrot-formula';
@@ -15,7 +15,7 @@ export const CORNERS: readonly (readonly [FamId, 0 | 1, 0 | 1])[] = [
 const INK = '#e6e8e4',
   BG = '#15191c',
   KNOB = '#e8833a';
-/** 内側の正方形の余白（板の幅に対する割合） */
+/** 内側の正方形の余白（パッドの幅に対する割合） */
 const MARGIN = 0.2;
 
 export function drawPad(cv: HTMLCanvasElement, f: Formula, thumbs: Partial<Record<FamId, CanvasImageSource>>): void {

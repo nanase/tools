@@ -1,5 +1,5 @@
 /**
- * しくみの枠の 5 つの図。止まっているときは完成した絵で、図を押すと初めから順に進んでくり返す（lib/ui/how-anim.ts）。
+ * 「しくみ」の 5 つの図。止まっているときは完成した図で、押すと初めから順に進んで繰り返す（lib/ui/how-anim.ts）。
  * 3 は単精度を模した計算（演算ごとに Math.fround）と倍精度の計算を並べ、拡大していくと左だけ四角く崩れる
  */
 
@@ -63,7 +63,7 @@ function label(c: G, s: string, x: number, y: number, col: string, al: CanvasTex
   c.fillStyle = col;
   c.fillText(s, x, y);
 }
-/** 絵の上に重ねる札（暗い地に白い字） */
+/** 画像の上に重ねるラベル（暗い背景に白い字） */
 function tag(c: G, s: string, x: number, y: number): void {
   c.font = '500 11px "Fira Mono",ui-monospace,Consolas,monospace';
   const w = c.measureText(s).width;
@@ -103,7 +103,7 @@ function values(cx: number, cy: number, h: number, N: number, f32: boolean, w = 
   return out;
 }
 
-/** ν を配色の帯で塗った絵。lim より遅く発散する点（と内側）は黒。putImageData は拡大されないので別の canvas に作る */
+/** ν を配色のグラデーションで塗った画像。lim より遅く発散する点（と内側）は黒。putImageData は拡大されないので別の canvas に作る */
 function paint(v: Float32Array, lim: number, den: number, w = CW, ht = CH): HTMLCanvasElement {
   const cv = document.createElement('canvas');
   cv.width = w;
@@ -158,7 +158,7 @@ function rebaseTrace(cr: number, ci: number, Cr: number, Ci: number, N: number):
   return out;
 }
 
-/* 1 くり返しと発散: 半径 2 の円。0 と −1 を行き来して円の中に残る軌道（青）と、11 歩さまよってから円をわずかに抜ける軌道（黄）を 1 点ずつ */
+/* 1 繰り返しと発散: 半径 2 の円。0 と −1 を行き来して円の中に残る軌道（青）と、11 歩さまよってから円をわずかに抜ける軌道（黄）を 1 点ずつ */
 const O1 = { in: orbitPts(-1, 0, 24), out: escapePts(-0.89, 0.28) };
 /** 円 |z| = 2 を最初に抜けた点までの軌道 */
 function escapePts(cr: number, ci: number): [number, number][] {
@@ -190,7 +190,7 @@ const F1: HowFig = {
       out.map(([x, y]) => P(x, y)),
       C.a,
     );
-    /* 円を抜けたら、その点に札 */
+    /* 円を抜けたら、その点にラベル */
     if (out.length === O1.out.length) {
       const [ex, ey] = P(...out[out.length - 1]);
       label(c, '発散', ex + (ex < ox ? -5 : 5), ey + 4, C.a, ex < ox ? 'right' : 'left');
@@ -200,7 +200,7 @@ const F1: HowFig = {
   },
 };
 
-/* 2 発散する速さで色: くり返しの回数を増やすと、外側から順に色が付き、残った黒が集合 */
+/* 2 発散する速さで色: 繰り返しの回数を増やすと、外側から順に色が付き、残った黒が集合 */
 /** 図 2 の画素数（広げて出す大きさに合わせる） */
 const W2 = CW * 1.5,
   H2 = CH * 1.5;
@@ -295,7 +295,7 @@ const F4: HowFig = {
   },
 };
 
-/* 5 基準の初めへ戻す: 使う基準の番号 m（縦）と回数 n（横）。m が 0 へ落ちる所が初めへ戻した所 */
+/* 5 基準の先頭へ戻す: 使う基準の番号 m（縦）と回数 n（横）。m が 0 になる点が先頭へ戻した点 */
 const M5 = rebaseTrace(-0.743643887037158 + 2e-6, 0.131825904205312 - 1e-6, -0.743643887037158, 0.131825904205312, 400);
 const F5: HowFig = {
   dur: 4,

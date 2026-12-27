@@ -1,4 +1,4 @@
-/** 答えの大きさの目盛り。対数の目盛りが答えに合わせて左右へ滑る。白い印は、1 つ前の答えの位置 */
+/** 答えの大きさの目盛り。対数の目盛りが答えに合わせて左右へ滑る。白いマークは 1 つ前の答えの位置 */
 import { RM } from '@lib/ui/motion';
 import * as B from './big';
 import type { Val } from './calc';

@@ -1,7 +1,7 @@
 /**
- * 赤黒木のページの模型。操作の列を実行して、1 手ごとのコマを記録する。図と音は記録を再生する。
+ * 赤黒木のページのモデル。操作の列を実行して、1 手ごとのコマを記録する。図と音は記録を再生する。
  * 比較はキーを比べた数、回転は回転の数、色の変更は色が変わったノードの数である。回数は工程ごとに 0 から数える。
- * 木は親へのポインタを持つノードをその場で書き換え、コマには木の写しを残す
+ * 木は親へのポインタを持つノードをその場で書き換え、コマには木のコピーを残す
  */
 import { findDelKeys, makeKeys, vmOf } from '@lib/algo/tree-keys';
 
@@ -48,19 +48,19 @@ export const RULES: Record<Kind, readonly Rule[]> = {
     ['i3', 'おじが黒・外側', '祖父で回転'],
     ['d1', '兄弟が赤', '親で回転'],
     ['d2', '兄弟の子が両方黒', '兄弟を赤に'],
-    ['d3', '兄弟の遠い子が黒', '兄弟で回転'],
-    ['d4', '兄弟の遠い子が赤', '親で回転'],
+    ['d3', '兄弟の遠いほうの子が黒', '兄弟で回転'],
+    ['d4', '兄弟の遠いほうの子が赤', '親で回転'],
   ],
   llrb: [
     ['l1', '右だけが赤', '左回転'],
-    ['l2', '左と左の左が赤', '右回転'],
+    ['l2', '左の子とその左の子が赤', '右回転'],
     ['l3', '左右が赤', '色の反転'],
-    ['l4', '左へ赤を借りる', '色の反転と回転'],
-    ['l5', '右へ赤を借りる', '色の反転と回転'],
+    ['l4', '左の子へ赤を移す', '色の反転と回転'],
+    ['l5', '右の子へ赤を移す', '色の反転と回転'],
   ],
   aa: [
-    ['a1', '左が同じ段', '右回転'],
-    ['a2', '右の右が同じ段', '左回転と段の繰り上げ'],
+    ['a1', '左の子が同じ段', '右回転'],
+    ['a2', '右の子の右の子が同じ段', '左回転と段の繰り上げ'],
     ['a3', '子が 2 段下', '段の繰り下げ'],
   ],
   avl: [
@@ -98,7 +98,7 @@ const HOW: Record<Kind, Record<OpKey, string>> = {
     find: '根から下る',
     del: '消して、黒が足りなければ回転と色の変更',
   },
-  llrb: { add: '葉に赤でつなぎ、戻りながら 3 つの規則', find: '根から下る', del: '下りながら赤を借り、戻りながら直す' },
+  llrb: { add: '葉に赤でつなぎ、戻りながら 3 つの規則', find: '根から下る', del: '下りながら赤を移し、戻りながら直す' },
   aa: { add: '葉につなぎ、戻りながら右回転と左回転', find: '根から下る', del: '消して、戻りながら段を下げる' },
   avl: { add: '葉につなぎ、高さの差が 2 なら回転', find: '根から下る', del: '消して、高さの差が 2 なら回転' },
   bst: { add: '根から下り、空いた枝につなぐ', find: '根から下る', del: '消して、右の最小を上げる' },
@@ -139,7 +139,7 @@ export interface Counts {
   /** 色の変更 */
   pt: number;
 }
-/** 札: 探している・入れるキーと、今いるノード。q は探している札（検索・削除） */
+/** ラベル: 探している・入れるキーと、今いるノード。q は探しているラベル（検索・削除） */
 export interface Badge {
   k: number;
   at: number | null;
@@ -433,7 +433,7 @@ function skew(R: Run, t: Nd | null): Nd | null {
   if (t?.l && t.l.lv === t.lv) {
     const a = t.k,
       x = R.rotR(t);
-    R.snap(`${a} の左が同じ段 → 右回転`, { mov: [x.k, a], rule: 'a1' });
+    R.snap(`${a} の左の子が同じ段 → 右回転`, { mov: [x.k, a], rule: 'a1' });
     return x;
   }
   return t;
@@ -627,7 +627,7 @@ function aaDel(R: Run, z: Nd): void {
 function moveRedLeft(R: Run, h0: Nd): Nd {
   let h = h0;
   flip(h);
-  R.snap(`${h.k} の左へ赤を借りる → 色の反転`, { mov: [h.k, (h.l as Nd).k, (h.r as Nd).k], rule: 'l4' });
+  R.snap(`${h.k} の左へ赤を移す → 色の反転`, { mov: [h.k, (h.l as Nd).k, (h.r as Nd).k], rule: 'l4' });
   if (isRed((h.r as Nd).l)) {
     llRotR(R, h.r as Nd);
     h = llRotL(R, h);
@@ -639,7 +639,7 @@ function moveRedLeft(R: Run, h0: Nd): Nd {
 function moveRedRight(R: Run, h0: Nd): Nd {
   let h = h0;
   flip(h);
-  R.snap(`${h.k} の右へ赤を借りる → 色の反転`, { mov: [h.k, (h.l as Nd).k, (h.r as Nd).k], rule: 'l5' });
+  R.snap(`${h.k} の右へ赤を移す → 色の反転`, { mov: [h.k, (h.l as Nd).k, (h.r as Nd).k], rule: 'l5' });
   if (isRed((h.l as Nd).l)) {
     h = llRotR(R, h);
     flip(h);

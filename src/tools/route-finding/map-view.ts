@@ -32,7 +32,7 @@ export class MapView {
   private town: Town | null = null;
   private colors: Colors | null = null;
 
-  /** 縦横の大きさ [px] と文脈を合わせ、下地と名前を描く。pins は 2 つの印のある交差点（names も同じ） */
+  /** 縦横の大きさ [px] とコンテキストを合わせ、下地と名前を描く。pins は 2 つのピンのある交差点（names も同じ） */
   fit(town: Town, C: Colors, pins: readonly number[]): void {
     this.town = town;
     this.colors = C;
@@ -41,13 +41,13 @@ export class MapView {
     this.z = { k: W / net.W, w: Math.max(0.62, Math.min(1.1, W / 1150)) };
     const g = this.clear('ground');
     drawGround(g, net, ground, C, this.z);
-    /* 縦長の図では印が小さすぎて読めない。凡例も style.css で隠す */
+    /* 縦長の図ではマークが小さすぎて読めない。凡例も style.css で隠す */
     if (net.W > net.H) drawOneWay(g, net, C, this.z);
     $('#rtf-bar').style.width = `${SCALE_M * this.z.k}px`;
     this.names(pins);
   }
 
-  /** 名前を、重ねた部品と 2 つの印を避けて書き直す */
+  /** 名前を、重ねた部品と 2 つのピンを避けて書き直す */
   names(pins: readonly number[]): void {
     const { town, colors: C } = this;
     if (!town || !C) return;

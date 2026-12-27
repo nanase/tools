@@ -54,7 +54,7 @@ const name = '赤黒木';
         <button slot="aux" type="button" class="prst" id="rb-reset" hidden>リセット</button>
         {/* 左のボタンは工程、「1 個だけ」は今の木への 1 回の操作。行の中身は client が入れる */}
         <table class="ds-ot" id="rb-steps">
-          <thead><tr><th scope="col" colspan="2">実行</th><th scope="col" class="r">計算量</th><th scope="col" class="r" title="キー 31 個で 8 通りのデータを試した 1 回の平均">n = 31 の平均</th></tr></thead>
+          <thead><tr><th scope="col" colspan="2">実行</th><th scope="col" class="r">計算量</th><th scope="col" class="r" title="キー 31 個のデータ 8 通りで試した、操作 1 回あたりの平均">n = 31 の平均</th></tr></thead>
           <tbody id="rb-ops">
             {STAGES.map(([k, t, d], i) => (
               <tr data-k={k}>

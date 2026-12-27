@@ -1,4 +1,4 @@
-/** 舞台: 扉を選ぶ → 司会者がはずれを開ける → 変えるかを決める。自動では、無作為に選んだ勝負をくり返す */
+/** 舞台: 扉を選ぶ → 司会者がはずれを開ける → 変えるかを決める。自動では、無作為に選んだ勝負を繰り返す */
 import { random } from '@lib/num/rng';
 import { Choice } from '@lib/ui/choice';
 import { $, setText } from '@lib/ui/dom';

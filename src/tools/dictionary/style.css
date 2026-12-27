@@ -1,6 +1,6 @@
 /*
  * 図の色。赤黒木と同じ考え方で、調べている場所は濃い青、書いた場所は黄、見つけたキーは緑にする。
- * キーの札は二分ヒープの格納済みと同じ薄い灰。--dc-on-* は塗りの上の文字の色
+ * キーのラベルは二分ヒープの格納済みと同じ薄い灰。--dc-on-* は塗りの上の文字の色
  */
 :root{--dc-bar:#b9c0ba;--dc-on-bar:#15191c;--dc-on-cmp:#fff}
 @media (--dark){:root{--dc-bar:#aab3b8;--dc-on-bar:#08090a;--dc-on-cmp:#08090a}}
@@ -85,7 +85,7 @@
   .dc-set .prow:first-child{grid-column:auto}
 }
 
-/* データ構造の選択。単独は 1 つ、比較は複数を選ぶので、印の形を丸と四角で分ける */
+/* データ構造の選択。単独は 1 つ、比較は複数を選ぶので、マークの形を丸と四角で分ける */
 .dc-pick{display:grid;margin:-6px -6px 0}
 .dc-pick>div{border-bottom:1px solid var(--line)}
 .dc-pick>div:last-child{border-bottom:0}

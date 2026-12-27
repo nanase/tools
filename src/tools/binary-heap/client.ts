@@ -1,8 +1,8 @@
 /**
- * 二分ヒープのページの入口。操作の列を先に記録し、再生で 1 手ずつ図と音へ出す。
+ * 二分ヒープのページのエントリポイント。操作の列を先に記録し、再生で 1 手ずつ図と音へ出す。
  * 格納とソートは別の工程で、切り替えるとその工程を初めから再生する。
  * 表示は 単独（1 行）・比較（複数の行を同時に）・一覧（1 行と計算量の表）の 3 つ。
- * 再生と枠の組み立ては lib/algo/ds-page.ts が受け持つ
+ * 再生とパネルの組み立ては lib/algo/ds-page.ts が行う
  */
 
 import { DsPage } from '@lib/algo/ds-page';
@@ -201,7 +201,7 @@ function tonesAt(c: HeapCell, s: number): number[] {
 }
 
 /* ---------- 描く ---------- */
-/** 工程のボタン: 選択中・回数・次に押すボタンの印 */
+/** 工程のボタン: 選択中・回数・次に押すボタンの表示 */
 function syncStages(): void {
   const one = page.mode !== 'cmp',
     c = page.cells[0],
@@ -261,7 +261,7 @@ function syncResults(): void {
   $('#o-s').textContent = comma(c.totStore + c.totSort);
 }
 
-/* ---------- 操作の枠 ---------- */
+/* ---------- 操作のパネル ---------- */
 const counts = new Map<string, number>();
 function countOf(d: Def, k: OpKey): number {
   const key = `${d.id}:${k}`;

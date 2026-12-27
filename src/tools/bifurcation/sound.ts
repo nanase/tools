@@ -1,7 +1,7 @@
 /**
  * 値の列を音にする（worklet.ts が出力のサンプリング周波数で呼ぶ。テストからも直接呼べる）。
  * 値は表示の x の範囲（winX）を 0〜1 に直して使う。
- * - 波形: 写像を毎秒 rate 回まわし、値をそのまま波形の標本にする。周期 p の軌道は rate/p Hz の音になり、
+ * - 波形: 写像を毎秒 rate 回まわし、値をそのまま波形のサンプルにする。周期 p の軌道は rate/p Hz の音になり、
  *   周期が倍になるたびに 1 オクターブ下がる。カオスでは雑音になる
  * - 旋律: 毎秒 rate 回の音符にし、値 0〜1 を高さ lo〜lo·2^oct へ写す（scale が 'penta' なら五音音階へ丸める）
  */
@@ -81,7 +81,7 @@ export class MapVoice {
     return (this.x - a) / (b - a);
   }
 
-  /** n 個の標本を out へ書く（大きさは ±1 以内） */
+  /** n 個のサンプルを out へ書く（大きさは ±1 以内） */
   render(out: Float32Array, n: number, fs: number): void {
     const m = MAPS[this.p.map],
       { r, rate, mode } = this.p,

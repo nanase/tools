@@ -4,9 +4,9 @@
 
 ## 素材
 
-面に貼る画像は [Poly Haven](https://polyhaven.com/) の CC0 の素材です。色の画像（1K）だけを取り、1024 × 1024 の WebP に変えて `public/shadow/` に置いています。CC0 なので表記は必須ではありませんが、作者を記録します。
+面に貼る画像は [Poly Haven](https://polyhaven.com/) の CC0 の素材です。色の画像（1K）だけをダウンロードし、1024 × 1024 の WebP に変換して `public/shadow/` に置いています。CC0 なので表記は必須ではありませんが、作者を記録します。
 
-| ファイル | 使う所 | 素材 | 作者 | 利用条件 |
+| ファイル | 使用箇所 | 素材 | 作者 | 利用条件 |
 | --- | --- | --- | --- | --- |
 | `pave.webp` | 敷石・歩道 | [Concrete Pavement 02](https://polyhaven.com/a/concrete_pavement_02) | Charlotte Baglioni | CC0 |
 | `asphalt.webp` | 街路の車道 | [Asphalt 02](https://polyhaven.com/a/asphalt_02) | Rob Tuytel | CC0 |
@@ -27,13 +27,13 @@
 - 建物・街灯・車・横断歩道
 - 部屋の電球・笠・湯のみ・花瓶・本
 
-## 計算の出どころ
+## 計算の出典
 
-| 内容 | 出どころ |
+| 内容 | 出典 |
 | --- | --- |
 | 光源から見た深度を記録して比べる方法、面が自分に影を落とすのを防ぐバイアス | Williams 1978 |
 | 比べた結果を平均する PCF | Reeves・Salesin・Cook 1987 |
-| 半影の幅の式 `(dr − db) × L ÷ db`、遮る物の探索 36 点・平均 64 点 | Fernando 2005（PCSS）とその見本のシェーダ |
+| 半影の幅の式 `(dr − db) × L ÷ db`、遮る物の探索 36 点・平均 64 点 | Fernando 2005（PCSS）とそのサンプルのシェーダ |
 | シャドウアクネとピーターパン現象の呼び名、傾きに応じたバイアス | Microsoft Learn “Common Techniques to Improve Shadow Depth Maps” |
 
 論文と文書の一覧は [Theory.astro](Theory.astro) の「出典」にあります。

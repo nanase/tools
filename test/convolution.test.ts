@@ -45,14 +45,14 @@ describe('離散の畳み込みの和（Smith 6 章・7 章）', () => {
       s = conv(x, hc).v;
     for (let i = 0; i < s.length; i++) expect(s[i]).toBeCloseTo(a[i] + b[i], 12);
   });
-  it('出力の和は入力の和と核の和の積', () => {
+  it('出力の和は入力の和とカーネルの和の積', () => {
     expect(area(conv(x, h))).toBeCloseTo(area(x) * area(h), 12);
   });
   it('滑らせた位置の積の和が出力の 1 点になる', () => {
     const y = conv(x, h);
     for (let n = 0; n < y.v.length; n++) expect(slide(x, h, n).area).toBeCloseTo(y.v[n], 12);
   });
-  it('相関は核を反転した畳み込み（Goodfellow ほか 9.1 節の式 9.6）', () => {
+  it('相関はカーネルを反転した畳み込み（Goodfellow ほか 9.1 節の式 9.6）', () => {
     const r = corr(x, h);
     /* r[n] = Σ_m x[n + m] h[m] */
     for (let i = 0; i < r.v.length; i++) {

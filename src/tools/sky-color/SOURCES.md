@@ -12,11 +12,11 @@
 | 地上の景色（海・山・火星の地面） | [land.ts](land.ts)・[shader.ts](shader.ts) | このリポジトリで描いた架空の地形。外部の素材は使っていない |
 | 火星のちりの屈折率と粒の大きさ | [bake/aerosol.ts](bake/aerosol.ts) の `HEM` と `mars` | [CosmoScout VR](https://github.com/cosmoscout/cosmoscout-vr) の設定ファイル（`csp-atmospheres` の `mie-settings/mars_realistic.json`）の値。CC0 1.0（同じフォルダの `REUSE.toml` に書かれている） |
 | 太陽の光の強さとオゾンの吸収の表 | [spectrum.ts](spectrum.ts) の `SUN`、[air.ts](air.ts) の `O3` | [Precomputed Atmospheric Scattering](https://github.com/ebruneton/precomputed_atmospheric_scattering) の `demo.cc` の値を丸めた。3 条項 BSD License（下に全文） |
-| 星の位置・明るさ・色 | [stars.bin](../../../public/proper-motion/stars.bin)（固有運動のページと共用） | [HYG Database v3.8](https://github.com/astronexus/HYG-Database)（David Nash）。CC BY-SA 4.0。ページのフッタに名前と利用条件を出す |
+| 星の位置・明るさ・色 | [stars.bin](../../../public/proper-motion/stars.bin)（固有運動のページと共用） | [HYG Database v3.8](https://github.com/astronexus/HYG-Database)（David Nash）。CC BY-SA 4.0。ページのフッタに名前と利用条件を表示する |
 
-## 値の出どころ
+## 値の出典
 
-| 値 | 出どころ |
+| 値 | 出典 |
 | --- | --- |
 | 分子の光学的深さ（550 nm で 0.0971） | Bodhaine ほか 1999 の式 30。[doi:10.1175/1520-0426(1999)016<1854:ORODC>2.0.CO;2](https://doi.org/10.1175/1520-0426%281999%29016%3C1854%3AORODC%3E2.0.CO%3B2) |
 | 大気の外の太陽の光 | ASTM G173 の ETR。Bruneton の `demo.cc` の 10 nm ごとの平均 |
@@ -28,7 +28,7 @@
 | かすみ・黄砂の粒の大きさと屈折率 | Dubovik ほか 2002 の表 1。かすみは GSFC（アメリカ東部）、黄砂は Solar Village（サウジアラビア） |
 | 火星のちり（半径 0.04 µm と 1.4 µm、長石に赤鉄鉱 3 %） | Schneegans ほか 2024 と、同じ著者の CosmoScout VR の設定。[PDF](https://cgvr.cs.uni-bremen.de/papers/cgf24/v43i2_15_15010.pdf) |
 | 2 回目より後の散乱を向きによらない光とみなす近似 | Hillaire 2020 の考え方。[PDF](https://sebh.github.io/publications/egsr2020.pdf) |
-| 大気光の明るさと色 | [ESO SkyCalc](https://www.eso.org/observing/etc/bin/gen/form?INS.MODE=swspectr+INS.NAME=SKYCALC) 2.0.9 の天頂の値（太陽活動 130 sfu）を 25 nm ごとに平均した。模型は Noll ほか 2012（[doi:10.1051/0004-6361/201219040](https://doi.org/10.1051/0004-6361/201219040)） |
+| 大気光の明るさと色 | [ESO SkyCalc](https://www.eso.org/observing/etc/bin/gen/form?INS.MODE=swspectr+INS.NAME=SKYCALC) 2.0.9 の天頂の値（太陽活動 130 sfu）を 25 nm ごとに平均した。モデルは Noll ほか 2012（[doi:10.1051/0004-6361/201219040](https://doi.org/10.1051/0004-6361/201219040)） |
 | 大気光が低い空ほど明るく見える割合 | 高さ 90 km の薄い層を斜めに見る長さ（van Rhijn の式）。Noll ほか 2012 の式 23 |
 | 広がった光が大気で弱まる割合（まっすぐ来る光の 0.715 倍の深さ） | Noll ほか 2012 の式 24 |
 | 黄道光の明るさ（500 nm） | Leinert ほか 1998 の表 17（[doi:10.1051/aas:1998105](https://doi.org/10.1051/aas:1998105)）。太陽に近い空欄は隣の値で埋めた |
@@ -45,18 +45,18 @@
 - 火星の空気の量: 二酸化炭素 610 Pa とみなし、地球の分子の光学的深さの 0.0268 倍とした
 - 火星の地面の反射率: 赤い光で 27 %、青い光で 7 % に近づく曲線
 - 例に選んだちりの量: 澄んだ日 0.06、黄砂の日 1.2、火星 0.5〜0.6
-- 露出: 絵に写る範囲の明るさの中央の値に合わせる。例ごとの補正は見やすさで決めた
+- 露出: 画像に写る範囲の明るさの中央値に合わせる。例ごとの補正は見やすさで決めた
 - 雲・海の波・地面の色
-- 「目」の絵の暗さ: 明るさが 1 万分の 1 になると 10 分の 1 に見せる
-- 星の光を広げるぼけの幅: 絵の高さ 392 px で 0.62 px
+- 「目」の画像の暗さ: 明るさが 1 万分の 1 になると 10 分の 1 に見せる
+- 星の光を広げるぼけの幅: 画像の高さ 392 px で 0.62 px
 - 8 等より暗い星の光: 8 + 223 exp(−\|b\| / 20°) S10。上の合計から HYG の 8 等までの星の光を銀緯ごとに差し引いた
 
 ## 省いたものと近似
 
 - 2 回以上の散乱は近似で計算している。散らばる向きに差がないとみなし、高さ 16 段と地面の明るさを連立方程式で解く
   - 逆向きのモンテカルロ法で何度でも散乱させた計算と、太陽と直角の方位の高さ 90°・30°・10° の空の明るさを比べた
-  - 明るさの比は、いまの地球 0.95〜1.01、空気が 3 倍・6 倍の地球 0.96〜1.02、黄砂 0.88〜0.99、火星 0.91〜1.04
-- 夜の空の明るさは、次の値と比べた
+  - 明るさの比は現在の地球 0.95〜1.01、空気が 3 倍・6 倍の地球 0.96〜1.02、黄砂 0.88〜0.99、火星 0.91〜1.04
+- 夜の空の明るさは次の値と比べた
   - 月のない夜の高さ 60° の空は、V で 21〜22 等/平方秒角、B−V で 1.0。Patat 2003 の測定は天頂で V 21.6 等、B−V 1.0
   - 満月の夜の天頂の明るさは、ESO SkyCalc（Jones ほか 2013）の 0.90〜1.00 倍。月の高さ 45°、ちりの光学的深さ 0.05 で比べた。SkyCalc の月は真の満月で、このページの 5° ずれた月より 2 割ほど明るい
 - 計算に入れていないもの

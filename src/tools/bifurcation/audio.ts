@@ -1,6 +1,6 @@
 /**
  * 値の列を Web Audio API で鳴らす: AudioWorklet（worklet.ts）→ 音量 → 出力。
- * 鳴らしている間に送った条件（r・写像・音の種類）は、次の処理の区切り（128 標本）から効く
+ * 鳴らしている間に送った条件（r・写像・音の種類）は、次の処理の区切り（128 サンプル）から反映される
  */
 import { WorkletHost } from '@lib/audio/context';
 import { dbToAmp } from '@lib/num/db';
