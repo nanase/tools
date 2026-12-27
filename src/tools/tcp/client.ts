@@ -25,7 +25,7 @@ const fig = $('#tcp-fig'),
   cv = $<HTMLCanvasElement>('#tcp-cv'),
   graph = $<HTMLCanvasElement>('#tcp-gr'),
   note = $('#tcp-act');
-/** 図が狭い画面の形に替わる幅 [px]。style.css の @container と同じ */
+/** 図が狭い画面の形に替わる幅 [px]。style.css の @container の境目に左右の余白を足した幅 */
 const NARROW_W = 670;
 /** 数の表示を書き直す間隔 [画面の秒] */
 const TELL = 0.5;
