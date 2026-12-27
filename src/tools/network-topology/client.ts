@@ -22,7 +22,7 @@ import { PARAMS, type PKey } from './params';
 import { isPreset, type PresetId, preset } from './presets';
 import { type Cond, DEF, type Stats } from './sim';
 import { dragScroll, drawThumb, markStrip } from './strip';
-import { type Pad, type Tool, View } from './view';
+import { hitsLegend, type Pad, type Tool, View } from './view';
 
 initToolPage();
 
@@ -168,7 +168,7 @@ function open(id: PresetId, pairs?: readonly Pair[], pos?: readonly XY[]): void 
   if (pairs) net.setEdges(pairs);
   if (pos) place(pos);
   live = newLive();
-  view.setNet(net, live);
+  view.setNet(net, live, pads());
   lower.renew();
   graphChanged();
 }
@@ -205,7 +205,7 @@ undoBtn.addEventListener('click', () => {
     place(s.pos);
     live.edited();
     view.select(null);
-    view.glide();
+    fitPads();
     graphChanged();
   } else open(s.base, s.edited ? s.pairs : undefined, s.moved ? s.pos : undefined);
   lower.trail = s.trail;
@@ -256,8 +256,8 @@ const lower = new Lower({
 });
 for (const t of ['pointerdown', 'keydown'] as const) view.cv.addEventListener(t, () => (before = shot()), true);
 
-/** 図の上の部品をよけて、グラフの全体を置く範囲を決める。resized は図の大きさが変わったとき */
-function fitPads(resized = false): void {
+/** 図の上の部品をよけて、グラフの全体を置く範囲を決める */
+function pads(): Pad {
   const left = setBox.classList.contains('nt-left') && !setBox.hidden,
     right = !info.hidden || (!setBox.hidden && !left);
   /* 右をふさぐとグラフが左へ寄るので、左上の消失率にも重ねない */
@@ -266,8 +266,12 @@ function fitPads(resized = false): void {
   /* 低い画面や横向きのスマートフォンでは、よけるとグラフが小さくなりすぎるので、部品の下に重ねる */
   if (view.w - l - r < FIT_MIN) l = r = 60;
   if (view.h - t - b < FIT_MIN) b = 84;
-  view.fit([t, r, b, l], resized);
+  /* 右も左も開いていないときに左上の消失率か凡例とノードが重なるグラフは、消失率の右に置く */
+  if (view.w >= SMALL && !left && !right && hitsLegend(net, view.w, view.h, [t, r, b, l])) l = 222;
+  return [t, r, b, l];
 }
+/** resized は図の大きさが変わったとき */
+const fitPads = (resized = false): void => view.fit(pads(), resized);
 new ResizeObserver(() => {
   fitPads(true);
   markStrip(strip, base, edited);
@@ -307,7 +311,11 @@ for (const b of $$<HTMLButtonElement>('[data-z]'))
   b.addEventListener('click', () => {
     const z = Number(b.dataset.z);
     if (z) view.zoom(z);
-    else view.showAll();
+    else {
+      /* 動かしたノードの位置に合わせて、余白を決め直す */
+      fitPads();
+      view.showAll();
+    }
   });
 new Choice<Tool>($('#nt-tools'), (t) => view.setTool(t));
 

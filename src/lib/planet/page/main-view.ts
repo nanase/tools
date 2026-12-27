@@ -8,6 +8,7 @@ import type { PlanetModel, PlanetState } from '../ephem';
 import type { PlanetRenderer, PlanetU } from '../render';
 import { facing, type Orient, screenOf, shadowPoint } from '../view';
 import { txt } from './format';
+import { labelUp, labelWidth, labelX } from './label';
 
 /** 窓の大きさと、惑星の中心と赤道半径 [px] */
 export interface Lay {
@@ -81,8 +82,12 @@ export function shadowLabels(
     const px = L.cx + sx * L.rad,
       py = L.cy - sy * L.rad;
     if (px < 0 || px > L.W || py < 0 || py > L.H) return;
+    const name = `${m.name}の影`,
+      lx = labelX(px, labelWidth(name), L.W),
+      r = (m.r / M.re) * L.rad,
+      up = labelUp(false, py, r, false, L.H);
     h.push(
-      `<span class="pn-sl pn-sh" style="left:${px.toFixed(1)}px;top:${(py + (m.r / M.re) * L.rad + 4).toFixed(1)}px">${esc(m.name)}の影</span>`,
+      `<span class="pn-sl pn-sh${up ? ' pn-up' : ''}" style="left:${lx.toFixed(1)}px;top:${(up ? py - r - 4 : py + r + 4).toFixed(1)}px">${esc(name)}</span>`,
     );
   });
   return h;
