@@ -1,5 +1,5 @@
 /**
- * 状態の判定。欄の色・粒子、ポップアップの状態図、周期性の状態の帯は、どれもこの関数から作る。
+ * 状態の判定。欄の色・粒子、ポップアップの状態図、周期性の状態のバーは、どれもこの関数から作る。
  * 単位は K と atm。蒸気圧の曲線は log10 P を 1/T の一次で補間する（資料の点の外は端の傾きで外挿）
  */
 import type { ElementData, MeltRow, PhaseData } from './data';
@@ -172,7 +172,7 @@ export function stateName(e: Pick<ElementData, 'z' | 'ph'>, st: State, T: number
 }
 
 /**
- * 圧力 P で温度を 1〜1 万 K に動かしたときの状態の区切り [下の温度, 上の温度, 状態]（周期性の状態の帯）。
+ * 圧力 P で温度を 1〜1 万 K に動かしたときの状態の区切り [下の温度, 上の温度, 状態]（周期性の状態のバー）。
  * 対数の等間隔の点と、転移の温度の前後を調べ、状態の変わる温度を二分法で求める。T は今の温度（細い領域を見落とさないため）
  */
 export function stateSegs(e: Pick<ElementData, 'ph'>, P: number, T: number): [number, number, State][] {

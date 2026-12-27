@@ -138,7 +138,7 @@ function pyPos(e: AnyElem): [number, number] {
   return [x0 + e.idx * PY.c, PY.y0 + (e.p - 1) * PY.pitch];
 }
 
-/* ---------- 長周期型と拡張周期表: 2 族と 3 族のあいだに幅 SL の欄（f ブロックが入る位置の印）を空ける ---------- */
+/* ---------- 長周期型と拡張周期表: 2 族と 3 族のあいだに幅 SL の欄（f ブロックが入る位置の目印）を空ける ---------- */
 export const SL = 30;
 export const STD = { c: 58, x0: (W - 18 * 58 - SL) / 2, y0: 24 },
   EXT = { c: 42, x0: (W - 20 * 42 - SL) / 2, y0: 20 };

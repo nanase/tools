@@ -6,7 +6,7 @@ import { tBoil, tMelt } from './phase';
 
 /**
  * 融点・沸点（1 atm）を、状態の判定と同じ曲線の値にそろえる。一覧の値と 0.005 K より離れていれば置き換え、元の値を mOrig・bpOrig に残す。
- * ヘリウムの沸点は模型の 1 atm の沸点。1 atm で昇華する元素（炭素・ヒ素）はそのまま
+ * ヘリウムの沸点はモデルの 1 atm の沸点。1 atm で昇華する元素（炭素・ヒ素）はそのまま
  */
 export function alignMeltBoil(e: Elem): void {
   const ph = e.ph;

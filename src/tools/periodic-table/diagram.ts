@@ -8,10 +8,10 @@ import { LAMP, LAMT, lpv, phaseOf, type State, tMelt } from './phase';
 
 /**
  * 図の色。図の中の塗りはどの配色でも明るい色なので、図の中の線と文字（ink〜scLine）は明るい配色の値にする。
- * 図の外の枠と目盛り（axis・axisInk）だけ配色に従う
+ * 図の外枠と目盛り（axis・axisInk）だけ配色に従う
  */
 export interface Palette {
-  /** 図の枠 */
+  /** 図の外枠 */
   axis: string;
   /** 目盛りの文字 */
   axisInk: string;
@@ -134,7 +134,7 @@ export function buildDiagram(e: Elem, C: Palette, dpr: number): Diagram | null {
     rgbSc = rgbOf(C.st.sc),
     rgbL = rgbOf(C.st.liq),
     rgbG = rgbOf(C.st.gas),
-    /* 移り変わりの幅: 領域が狭くても角では超臨界流体の色になるよう、領域の短いほうの辺の 3/4（8〜44 px） */
+    /* 色が変わる部分の幅: 領域が狭くても角では超臨界流体の色になるよう、領域の短いほうの辺の 3/4（8〜44 px） */
     SOFT = Math.max(8, Math.min(44, 0.75 * Math.min(ML + PW - xc, yc - MT)));
   const scColor = (x: number, y: number): string => {
     const dl = Math.max(0, x - xc),
