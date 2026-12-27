@@ -7,7 +7,7 @@
 | [発見済みの 118 元素](#発見済みの-118-元素) | [elements.json](elements.json) | CRC Handbook・NIST・CoolProp・NUBASE2020 ほか。一部の値は英語版 Wikipedia の表から（CC BY-SA 4.0） |
 | [未発見の 50 元素](#未発見の-50-元素119168-番) | [undiscovered.json](undiscovered.json) | IUPAC の系統名、日本語版・英語版 Wikipedia（CC BY-SA 4.0） |
 
-ページのフッタには、英語版・日本語版 Wikipedia から値と名前を引用したことを表示します。数値そのものは事実の値ですが、表の選び方と並べ方に配慮して出所を示します。
+ページのフッタには、英語版・日本語版 Wikipedia から値と名前を取得したことを表示します。数値そのものは事実の値ですが、表の選び方と並べ方に配慮して出所を示します。
 
 ## 作り方
 

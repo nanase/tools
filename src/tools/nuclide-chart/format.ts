@@ -43,7 +43,7 @@ const PART: Readonly<Record<string, string>> = {
   p: '陽子',
   A: 'α',
   d: '重陽子',
-  t: '三重陽子',
+  t: '三重水素核',
   pA: '陽子・α',
 };
 

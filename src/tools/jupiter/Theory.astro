@@ -32,7 +32,7 @@ const mu0 = symMn('μ', '0');
   <math display="block" set:html={`${symMn('δ', '0')}<mo>=</mo><mn>64.495303</mn><mo>+</mo><mn>0.002413</mn><mi>T</mi><mo>+</mo><mo>∑</mo>${symMi('b', 'k')}${cos(symMi('J', 'k'))}`} />
   <math display="block" set:html={`${symText('W', 'III')}<mo>=</mo><mn>284.95</mn>${deg}<mo>+</mo><mn>870.536</mn>${deg}${sp}<mi>d</mi>`} />
 </div>
-<p>System I（赤道帯の雲の流れ）と System II（それ以外）は観測で慣習的に使う系で、Meeus 43 章の自転角を使います<Cite n={1} />。これらはその日の赤道との昇交点から測ります。</p>
+<p>System I（赤道帯の雲の流れ）と System II（それ以外）は観測で慣習的に使う系で、Meeus 43 章の自転角を使います<Cite n={1} />。これらはその時点の赤道との昇交点から測ります。</p>
 <div class="eqs">
   <math display="block" set:html={`${symText('W', 'I')}<mo>=</mo><mn>17.710</mn>${deg}<mo>+</mo><mn>877.90003539</mn>${deg}${sp}${symText('d', '1950')}<mspace width="1em"/>${symText('W', 'II')}<mo>=</mo><mn>16.838</mn>${deg}<mo>+</mo><mn>870.27003539</mn>${deg}${sp}${symText('d', '1950')}`} />
   <math display="block" set:html={`<mtext>中央子午線</mtext><mo>=</mo><mi>W</mi><mo>−</mo><mi>atan2</mi>${par(`<mi mathvariant="bold">o</mi><mo>·</mo><mi mathvariant="bold">e</mi><mo>,</mo><mi mathvariant="bold">o</mi><mo>·</mo><mi mathvariant="bold">q</mi>`)}`} />
@@ -114,7 +114,7 @@ const mu0 = symMn('μ', '0');
 <h3>このツールで決めたこと</h3>
 <ul class="tl">
   <li>VSOP87D の打ち切りの閾値（3 × 10<sup>−7</sup>、329 項）</li>
-  <li>System I・II をその日の赤道との昇交点から測ること</li>
+  <li>System I・II をその時点の赤道との昇交点から測ること</li>
   <li>衛星の中心から地球や太陽への線が、扁平な楕円体の木星に当たるかで現象を判定すること</li>
   <li>地図の大きさ（3072 × 1536）</li>
   <li>撮れていない極を、端に近い行の平均の色で埋めること</li>

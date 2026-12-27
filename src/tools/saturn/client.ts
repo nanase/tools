@@ -460,7 +460,10 @@ function drawKeys(): void {
   };
   chip(nextOpp, '衝');
   chip(tiltReady ? (tiltWide.find((p) => p[0] > clock.jd)?.[0] ?? null) : undefined, '環の開きが最大');
-  chip(tiltReady ? (tiltCross.find((c) => c.who === 'earth' && c.t > clock.jd)?.t ?? null) : undefined, '次に環が真横になる日');
+  chip(
+    tiltReady ? (tiltCross.find((c) => c.who === 'earth' && c.t > clock.jd)?.t ?? null) : undefined,
+    '次に環が真横になる日',
+  );
   chip(nextTitan, 'タイタンの影');
   showKeys(ch.join(''));
 }

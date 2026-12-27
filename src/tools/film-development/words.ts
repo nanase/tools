@@ -20,7 +20,8 @@ export function verdict(q: Setup): readonly [name: string, why: string] {
     mid = paper(densityAt(q.ev, t));
   if (q.ev <= -1.5) {
     if (g < 0.42) return ['露出不足と現像不足', 'ネガが薄く、像がほとんど見えません。'];
-    if (g > 0.72) return ['コントラストが強すぎる', '露出の不足を長い現像で補いましたが、明暗の差が大きくなりすぎました。'];
+    if (g > 0.72)
+      return ['コントラストが強すぎる', '露出の不足を長い現像で補いましたが、明暗の差が大きくなりすぎました。'];
     if (lost) return ['露出不足', '暗い所に像が残らず、プリントでは黒くつぶれます。'];
     if (mid > 0.95) return ['やや露出不足', '暗い所の像が薄く、プリントが暗くなります。'];
   }
