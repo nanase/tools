@@ -119,7 +119,7 @@ const rows = new ParamGroup<JarKey>([DIA, HGT, WAT, GAP], (v, k) => {
   undo.disabled = asFirst();
   if (k !== undefined && shape.w !== v.wat) {
     rows.set('wat', shape.w, { silent: true });
-    rows.note('wat', `水面の上に空気が必要なので ${shape.w} cm までです`, 'er');
+    rows.note('wat', `水面の上に空気が必要なので ${shape.w} cm までです。`, 'er');
   }
 });
 new ParamGroup([VOL], (v) => sound.vol(v.vol));

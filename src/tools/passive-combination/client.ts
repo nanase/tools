@@ -78,13 +78,13 @@ for (const k of NUM_KEYS)
 g.on('min', (v) => {
   if (v > g.get('max')) {
     g.set('max', v, { silent: true });
-    g.note('max', '最小値に合わせました');
+    g.note('max', '最小値に合わせました。');
   }
 });
 g.on('max', (v) => {
   if (v < g.get('min')) {
     g.set('min', v, { silent: true });
-    g.note('min', '最大値に合わせました');
+    g.note('min', '最大値に合わせました。');
   }
 });
 

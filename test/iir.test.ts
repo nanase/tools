@@ -451,8 +451,8 @@ describe('入力の定義', () => {
     const p = edgePatch(1000, 500, 2000, 'fst1（500 Hz）', 'fst2（2 kHz）');
     expect(p.min).toBe(630);
     expect(p.max).toBe(1600);
-    expect(p.fix?.(2500)).toEqual([1600, 'fst2（2 kHz） より低くするため 1.6 kHz にしました']);
-    expect(p.fix?.(400)).toEqual([630, 'fst1（500 Hz） より高くするため 630 Hz にしました']);
+    expect(p.fix?.(2500)).toEqual([1600, 'fst2（2 kHz） より低くするため 1.6 kHz にしました。']);
+    expect(p.fix?.(400)).toEqual([630, 'fst1（500 Hz） より高くするため 630 Hz にしました。']);
     expect(p.fix?.(1100)).toEqual([1100, '']);
   });
 
@@ -476,7 +476,7 @@ describe('入力の定義', () => {
   it('次数は整数に丸める', () => {
     const n = PARAMS.find((d) => d.k === 'n');
     if (!n) throw new Error('n');
-    expect(resolve(n, [], formatter(n), 4.6)).toEqual({ w: 5, why: '次数は整数のため 5 にしました' });
+    expect(resolve(n, [], formatter(n), 4.6)).toEqual({ w: 5, why: '次数は整数のため 5 にしました。' });
     expect(resolve(n, [], formatter(n), 30).w).toBe(20);
   });
 });

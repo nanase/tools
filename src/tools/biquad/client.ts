@@ -158,7 +158,7 @@ function limitLen(N: number): void {
   if (len > N) {
     len = N;
     len$.set(String(N));
-    len$.note(`N に合わせて ${N} にしました`, 'er');
+    len$.note(`N に合わせて ${N} にしました。`, 'er');
   }
 }
 function drawImp(): void {
@@ -515,7 +515,7 @@ G.on('fs', (fs) => {
     const L = G.list('fc'),
       w = prevOf(L, h) ?? L[0];
     G.set('fc', w, { silent: true });
-    G.note('fc', `fs/2 = ${hzT(h)} 未満にするため ${hzT(w)} にしました`, 'er');
+    G.note('fc', `fs/2 = ${hzT(h)} 未満にするため ${hzT(w)} にしました。`, 'er');
   }
 });
 G.on('n', limitLen);

@@ -16,7 +16,7 @@ const intFix =
   (v: number): readonly [number, string] => {
     const c = Math.min(max, Math.max(min, v)),
       w = Math.round(c);
-    return [w, c !== v ? `${text(v)} は範囲外のため${w === max ? '上限' : '下限'} ${text(w)} にしました` : ''];
+    return [w, c !== v ? `${text(v)} は範囲外のため${w === max ? '上限' : '下限'} ${text(w)} にしました。` : ''];
   };
 
 const pctIn = (v: number) => String(Math.round(v));

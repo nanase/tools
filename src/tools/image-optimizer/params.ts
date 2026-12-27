@@ -21,7 +21,7 @@ export const LIMIT: ParamDef = {
   fix: (v) => {
     const c = Math.min(60, Math.max(20, v)),
       w = Math.round(c * 2) / 2;
-    return [w, c === v ? '' : `${String(v)} dB は範囲外のため${w === 60 ? '上限' : '下限'} ${w} dB にしました`];
+    return [w, c === v ? '' : `${String(v)} dB は範囲外のため${w === 60 ? '上限' : '下限'} ${w} dB にしました。`];
   },
   pre: [
     [30, '30'],

@@ -43,10 +43,10 @@ export function fcPatch(fs: number): ParamPatch {
     list,
     sub: `fs/2 = ${hzT(h)} 未満`,
     fix: (v) => {
-      if (v < 1) return [1, `${hzT(v)} は範囲外のため下限 1 Hz にしました`];
+      if (v < 1) return [1, `${hzT(v)} は範囲外のため下限 1 Hz にしました。`];
       if (v >= h * (1 - 1e-9)) {
         const w = prevOf(list, h) ?? list[0];
-        return [w, `fs/2 = ${hzT(h)} 未満にするため ${hzT(w)} にしました`];
+        return [w, `fs/2 = ${hzT(h)} 未満にするため ${hzT(w)} にしました。`];
       }
       return [v, ''];
     },

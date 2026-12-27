@@ -55,7 +55,7 @@ export const VER: ParamDef = {
   notation: 'plain',
   inputmode: 'decimal',
   bad: '0〜40 の整数を入力してください（例: 5）。0 は自動です。',
-  fix: (v) => (Number.isInteger(v) ? null : [Math.round(v), '整数に丸めました']),
+  fix: (v) => (Number.isInteger(v) ? null : [Math.round(v), '整数に丸めました。']),
   format: {
     input: (v) => String(v),
     view: verText,

@@ -145,8 +145,8 @@ export const rangeFix =
   (min: number, max: number, text: (v: number) => string, step?: number) =>
   (v: number): readonly [number, string] => {
     const w = step ? snapStep(v, step) : v;
-    if (w < min) return [min, `${text(v)} は範囲外のため下限 ${text(min)} にしました`];
-    if (w > max) return [max, `${text(v)} は範囲外のため上限 ${text(max)} にしました`];
+    if (w < min) return [min, `${text(v)} は範囲外のため下限 ${text(min)} にしました。`];
+    if (w > max) return [max, `${text(v)} は範囲外のため上限 ${text(max)} にしました。`];
     return [w, ''];
   };
 
@@ -155,7 +155,7 @@ export const clampFix =
   (min: number, max: number, text: (v: number) => string) =>
   (v: number): readonly [number, string] => {
     const w = Math.min(max, Math.max(min, v));
-    return [w, w === v ? '' : `${text(v)} は範囲外のため${w === max ? '上限' : '下限'} ${text(w)} にしました`];
+    return [w, w === v ? '' : `${text(v)} は範囲外のため${w === max ? '上限' : '下限'} ${text(w)} にしました。`];
   };
 
 /** 一様な刻みの数値の行。表記は sigFormat で、確定する値は rangeFix */

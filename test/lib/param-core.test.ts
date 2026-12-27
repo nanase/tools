@@ -100,8 +100,8 @@ describe('555 の行（E 系列はグループに従う・一様な刻み）', (
       L = valueList(VCC, 12);
     expect(resolve(VCC, L, f, 5)).toEqual({ w: 5, why: '' });
     const r = resolve(VCC, L, f, 20);
-    expect(r).toEqual({ w: 18, why: '20 V は範囲外のため上限 18 V にしました', bound: 'max' });
-    expect(previewText(r, 20, f)).toBe('→ 20 V（上限 18 V に丸めます）');
+    expect(r).toEqual({ w: 18, why: '20 V は範囲外のため上限 18 V にしました。', bound: 'max' });
+    expect(previewText(r, 20, f)).toBe('→ 20 V（上限 18 V に丸めます）。');
     expect(previewText(resolve(VCC, L, f, 3.3), 3.3, f)).toBe('→ 3.3 V');
     expect(accept(R1, 0)).toBe(false);
     expect(badText(R1)).toBe('数値を入力してください（例: 4.7k・4k7・100n・1e3）。');
@@ -210,7 +210,7 @@ describe('負の値を含む一様な刻み（PID の流速）', () => {
     expect(f.input(-1)).toBe('−1');
     expect(f.text(-12.5)).toBe('−12.5 m/s');
     expect(titleText(W, 12, f)).toBe('−100 m/s – 100 m/s　↑↓: ±0.1 m/s（Shift で ±1 m/s）　Enter: 確定　Esc: 取り消し');
-    expect(resolve(W, L, f, -150).why).toBe('−150 m/s は範囲外のため下限 −100 m/s にしました');
+    expect(resolve(W, L, f, -150).why).toBe('−150 m/s は範囲外のため下限 −100 m/s にしました。');
     expect(stepValue(W, L, -1, -1, false)).toBe(-1.1);
     expect(stepValue(W, L, -99.5, -1, true)).toBe(-100);
   });
@@ -245,9 +245,9 @@ describe('並びを与える行（双2次フィルタ）', () => {
     expect(L[0]).toBe(256);
     expect(L.at(-1)).toBe(32768);
     const f = formatter(N);
-    expect(resolve(N, L, f, 3000)).toEqual({ w: 4096, why: '3000 は選べないため 4096 にしました' });
+    expect(resolve(N, L, f, 3000)).toEqual({ w: 4096, why: '3000 は選べないため 4096 にしました。' });
     expect(resolve(N, L, f, 1e6).w).toBe(32768);
-    expect(previewText(resolve(N, L, f, 3000), 3000, f)).toBe('→ 4096（3000 は選べないため 4096 にします）');
+    expect(previewText(resolve(N, L, f, 3000), 3000, f)).toBe('→ 4096（3000 は選べないため 4096 にします）。');
     expect(stepValue(N, L, 1024, 1, false)).toBe(2048);
     expect(stepValue(N, L, 1024, 1, true)).toBe(4096);
     expect(stepValue(N, L, 16384, 1, true)).toBe(32768);
@@ -272,11 +272,14 @@ describe('並びを与える行（双2次フィルタ）', () => {
       list: [10, 100, 1000, 10_000, 20_000],
       snap: false,
       format: undefined,
-      fix: (v) => (v >= 24_000 ? [20_000, 'fs/2 = 24 kHz 未満にするため 20 kHz にしました'] : null),
+      fix: (v) => (v >= 24_000 ? [20_000, 'fs/2 = 24 kHz 未満にするため 20 kHz にしました。'] : null),
     };
     const f = formatter(FC),
       LL = valueList(FC, 12);
-    expect(resolve(FC, LL, f, 30_000)).toEqual({ w: 20_000, why: 'fs/2 = 24 kHz 未満にするため 20 kHz にしました' });
+    expect(resolve(FC, LL, f, 30_000)).toEqual({ w: 20_000, why: 'fs/2 = 24 kHz 未満にするため 20 kHz にしました。' });
+    expect(previewText(resolve(FC, LL, f, 30_000), 30_000, f)).toBe(
+      '→ 20 kHz（fs/2 = 24 kHz 未満にするため 20 kHz にします）。',
+    );
     expect(resolve(FC, LL, f, 1500)).toEqual({ w: 1500, why: '' });
     expect(f.input(1500)).toBe('1.5 k');
     expect(f.text(1500)).toBe('1.5 kHz');

@@ -212,7 +212,7 @@ const STEPS = [
     if (!g.params) throw new Error('見本に数値の行がありません');
     g.params.set('gm', MOD_GAIN);
     g.params.note('gn', '強調のメッセージ', 'pv');
-    g.params.note('ge', '範囲外のため上限にしました', 'er');
+    g.params.note('ge', '範囲外のため上限にしました。', 'er');
     g.params.setOff('go', true, 'この設定では使いません');
     $('#tg-man-led').classList.add('on');
     const menu = new PickMenu($('#s-menu'), (v) => menu.set(v, v !== 'a'));

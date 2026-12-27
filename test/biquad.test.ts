@@ -198,26 +198,26 @@ describe('入力の定義', () => {
 
   it('fc は fs/2 未満に直す（画面案の言い回し）', () => {
     const p = fcPatch(48e3);
-    expect(p.fix?.(30e3)).toEqual([20000, 'fs/2 = 24 kHz 未満にするため 20 kHz にしました']);
-    expect(p.fix?.(0.5)).toEqual([1, '500 mHz は範囲外のため下限 1 Hz にしました']);
+    expect(p.fix?.(30e3)).toEqual([20000, 'fs/2 = 24 kHz 未満にするため 20 kHz にしました。']);
+    expect(p.fix?.(0.5)).toEqual([1, '500 mHz は範囲外のため下限 1 Hz にしました。']);
     expect(p.fix?.(1500)).toEqual([1500, '']);
     expect(p.sub).toBe('fs/2 = 24 kHz 未満');
     expect(fcPatch(44100).sub).toBe('fs/2 = 22.05 kHz 未満');
   });
 
-  it('範囲外は「… は範囲外のため上限 … にしました」、並びにない点数は吸着', () => {
+  it('範囲外は「… は範囲外のため上限 … にしました。」、並びにない点数は吸着', () => {
     const def = (k: string) => {
       const d = PARAMS.find((x) => x.k === k);
       if (!d) throw new Error(k);
       return d;
     };
     const q = def('q');
-    expect(resolve(q, [], formatter(q), 200).why).toBe('200 は範囲外のため上限 128 にしました');
+    expect(resolve(q, [], formatter(q), 200).why).toBe('200 は範囲外のため上限 128 にしました。');
     const g = def('g');
-    expect(resolve(g, [], formatter(g), -50)).toEqual({ w: -40, why: '−50 dB は範囲外のため下限 −40 dB にしました' });
+    expect(resolve(g, [], formatter(g), -50)).toEqual({ w: -40, why: '−50 dB は範囲外のため下限 −40 dB にしました。' });
     const n = def('n'),
       L = [256, 512, 1024, 2048];
-    expect(resolve(n, L, formatter(n), 1000)).toEqual({ w: 1024, why: '1000 は選べないため 1024 にしました' });
+    expect(resolve(n, L, formatter(n), 1000)).toEqual({ w: 1024, why: '1000 は選べないため 1024 にしました。' });
   });
 
   it('表記: fs は 5 桁、G は符号つき、点数は 2 の累乗', () => {

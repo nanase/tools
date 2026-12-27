@@ -185,7 +185,7 @@ export const badText = (d: ParamDef): string => d.bad ?? '数値を入力して�
 export interface Resolved {
   /** 確定する値 */
   w: number;
-  /** 変えた理由（「〜にしました」）。変えなければ '' */
+  /** 変えた理由（「〜にしました。」など、「ました。」で終える文）。変えなければ '' */
   why: string;
   /** 範囲に丸めたなら、どちらの端か */
   bound?: 'min' | 'max';
@@ -198,21 +198,21 @@ export function resolve(d: ParamDef, L: readonly number[], f: Fmt, v: number): R
   const c = Math.min(d.max, Math.max(d.min, v));
   if (d.snap && L.length) {
     const w = L[nearest(L, keyOf(d, L), c)];
-    return { w, why: same(w, v) ? '' : `${f.text(v)} は選べないため ${f.text(w)} にしました` };
+    return { w, why: same(w, v) ? '' : `${f.text(v)} は選べないため ${f.text(w)} にしました。` };
   }
   if (same(c, v)) return { w: v, why: '' };
   const bound = c === d.max ? 'max' : 'min';
   return {
     w: c,
-    why: `${f.text(v)} は範囲外のため${bound === 'max' ? '上限' : '下限'} ${f.text(c)} にしました`,
+    why: `${f.text(v)} は範囲外のため${bound === 'max' ? '上限' : '下限'} ${f.text(c)} にしました。`,
     bound,
   };
 }
 
 /** 入力中のメッセージ */
 export function previewText(r: Resolved, v: number, f: Fmt): string {
-  if (r.bound) return `→ ${f.text(v)}（${r.bound === 'max' ? '上限' : '下限'} ${f.text(r.w)} に丸めます）`;
-  if (r.why) return `→ ${f.text(r.w)}（${r.why.replace(/にしました$/, 'にします')}）`;
+  if (r.bound) return `→ ${f.text(v)}（${r.bound === 'max' ? '上限' : '下限'} ${f.text(r.w)} に丸めます）。`;
+  if (r.why) return `→ ${f.text(r.w)}（${r.why.replace(/ました。$/, 'ます')}）。`;
   return `→ ${f.preview(v)}`;
 }
 

@@ -53,7 +53,7 @@ export const TRANSPOSE: ParamDef & { k: 'tr' } = {
   fix: (v) => {
     const c = Math.min(12, Math.max(-12, v)),
       w = Math.round(c);
-    return [w, c !== v ? `${semT(v)} は範囲外のため${w === 12 ? '上限' : '下限'} ${semT(w)} にしました` : ''];
+    return [w, c !== v ? `${semT(v)} は範囲外のため${w === 12 ? '上限' : '下限'} ${semT(w)} にしました。` : ''];
   },
   bad: '数値を入力してください（例: −2・+5）。',
   pre: [

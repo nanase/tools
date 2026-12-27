@@ -25,8 +25,8 @@ export const PITCH: ParamDef = {
   bad: '数値を入力してください（例: 5）。',
   fix: (v) => {
     const r = Math.round(v);
-    if (r < 2) return [2, `${int(v)}° は範囲外のため下限 2° にしました`];
-    if (r > 30) return [30, `${int(v)}° は範囲外のため上限 30° にしました`];
+    if (r < 2) return [2, `${int(v)}° は範囲外のため下限 2° にしました。`];
+    if (r > 30) return [30, `${int(v)}° は範囲外のため上限 30° にしました。`];
     return [r, ''];
   },
   pre: [

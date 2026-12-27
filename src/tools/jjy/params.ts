@@ -48,7 +48,7 @@ export const PARAMS: (ParamDef & { k: Key })[] = [
     format: DB,
     fix: (v) => {
       const w = Math.min(0, Math.max(-60, v));
-      return [w, w === v ? '' : `${dbT(v)} は範囲外のため${w === 0 ? '上限' : '下限'} ${dbT(w)} にしました`];
+      return [w, w === v ? '' : `${dbT(v)} は範囲外のため${w === 0 ? '上限' : '下限'} ${dbT(w)} にしました。`];
     },
     bad: '数値を入力してください（例: −6・−20）。',
     pre: [],

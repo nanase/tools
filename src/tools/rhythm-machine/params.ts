@@ -29,7 +29,7 @@ export const BPM: ParamDef & { k: 'bpm' } = {
   fix: (v) => {
     const r = Math.round(v),
       w = Math.min(BPM_MAX, Math.max(BPM_MIN, r));
-    return [w, w !== r ? `${bpmT(r)} は範囲外のため${w === BPM_MAX ? '上限' : '下限'} ${bpmT(w)} にしました` : ''];
+    return [w, w !== r ? `${bpmT(r)} は範囲外のため${w === BPM_MAX ? '上限' : '下限'} ${bpmT(w)} にしました。` : ''];
   },
   bad: '数値を入力してください（例: 96・120）。',
   pre: [

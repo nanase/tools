@@ -516,7 +516,7 @@ function fitFreqs(why: string): void {
   const f = fitHz(type.v, val('fs'), freqs());
   for (const k of f.fixed) {
     G.set(k, f.v[k], { silent: true });
-    G.note(k, `${why}${hzT(f.v[k])} にしました`, 'er');
+    G.note(k, `${why}${hzT(f.v[k])} にしました。`, 'er');
   }
   syncRanges();
 }
@@ -546,7 +546,7 @@ function applyType(): void {
   const n = val('n');
   if (odd && n % 2 === 0) {
     G.set('n', n + 1, { silent: true });
-    G.note('n', `${type.ab} は奇数にするため ${n + 1} にしました`, 'er');
+    G.note('n', `${type.ab} は奇数にするため ${n + 1} にしました。`, 'er');
   }
 }
 
