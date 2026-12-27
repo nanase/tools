@@ -1,5 +1,5 @@
 /**
- * フォーカシングマスクのページの入口: 入力 → 星の像（Worker で回折を計算）→ カメラの映像・光条の解析・
+ * フォーカシングマスクのページのエントリポイント: 入力 → 星の像（Worker で回折を計算）→ カメラの映像・光条の解析・
  * グラフ・横から見た光の通り道・計算結果。
  * 画像の入力は image-input.ts、像の計算は render.ts、入力で決まる図は panels.ts、カメラの映像は camera-view.ts、
  * 計算結果は results.ts、ピントの位置の操作は focus.ts、拡大と移動は zoom.ts にあり、ここでつなぐ。
@@ -148,7 +148,7 @@ function cond(): Cond {
   txt('#src-n', sk === 'image' ? (images.light()?.name ?? '') : '');
   G.setOff('T', !star, 'この光源では使いません');
   ov$.setOff(sk !== 'star');
-  /* 解析が使えないときは、ボタンの代わりに破線の枠で理由を出す */
+  /* 解析が使えないときは、ボタンの代わりに破線の囲みで理由を出す */
   $('#p-ov').hidden = sk !== 'star';
   $('#ov-off').hidden = sk === 'star';
   const W = v.sw * 60 * RAD_AS;
@@ -229,7 +229,7 @@ const zoomer = bindZoom({ view: () => camera.view(), refresh: () => render.refre
 
 ready = true;
 images.restoreMask();
-/* 全画面: 映像を画面いっぱいに。ピントの位置・重ねる線・マスクの種類・シーイング・表示の設定は浮かぶ枠に */
+/* 全画面: 映像を画面いっぱいに。ピントの位置・重ねる線・マスクの種類・シーイング・表示の設定はフローティングパネルに */
 initFullscreen({
   root: $('#sv-fs'),
   btn: $<HTMLButtonElement>('#sv-fs-b'),

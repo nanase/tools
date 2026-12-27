@@ -8,17 +8,17 @@
   .a-out{grid-area:out}
 }
 .a-out .m-sub.hh{display:block}
-/* 3 つ組のマスクの主役の値は 3 つの数を並べ、狭い枠では 1 行に入らない。「/」の後で折り返す。
-   折り返すかは値の桁（ピントが合う近くでは +0.00123 のように長い）で変わるので、狭い枠ではいつも 2 行を取る。
-   1 つ 8 字の 3 つと単位は 32 px の字で 601 px あり、それより狭い枠では 2 行を取る。
-   8 字の 2 つは約 322 px の枠から 1 行に入らなくなり、1 行に 1 つずつになるので 3 行を取る（境目はどちらも少し広げる） */
+/* 3 つ組のマスクの主役の値は 3 つの数を並べ、狭い欄では 1 行に入らない。「/」の後で折り返す。
+   折り返すかは値の桁（ピントが合う近くでは +0.00123 のように長い）で変わるので、狭い欄ではいつも 2 行を取る。
+   1 つ 8 字の 3 つと単位は 32 px の字で 601 px あり、それより狭い欄では 2 行を取る。
+   8 字の 2 つは約 322 px の欄から 1 行に入らなくなり、1 行に 1 つずつになるので 3 行を取る（境目はどちらも少し広げる） */
 .tri-v{white-space:normal}
 @container (max-width:609.98px){#o-mv:has(.tri-v){min-height:2lh}}
 @container (max-width:329.98px){#o-mv:has(.tri-v){min-height:3lh}}
 /* 主な結果の下の案内（ピントを送る向きと量）は省かずに折り返す。高さは data-ph の最も長い文で取っておく（.hh） */
 .a-out .m-sub.hh{white-space:normal}
 /* 光源の行の名前（「最も明るい星の等級」など）は光源で変わり、その最長の高さを取っておく（client.ts）。
-   狭い枠では名前の列が 1〜2 字幅になり 5 行に積まれるので、値の欄を少し狭めて名前の列を広げる */
+   狭い欄では名前の列が 1〜2 字幅になり 5 行に積まれるので、値の欄を少し狭めて名前の列を広げる */
 @container (max-width:400px){.a-src .prow{--fw:120px}}
 /* 高さは名前の列の幅で測るので、名前を列いっぱいに広げる（中身の幅のままだと短い名前の幅で測ってしまう） */
 #n-mag,#n-T{flex:1 1 0}
@@ -38,7 +38,7 @@
 .sv-z svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 /* 全画面のボタンは拡大の並びの右端に */
 .sv-z .fs-btn{position:static;width:auto;height:30px;border-radius:0;background:none}
-/* 全画面: 正方形の映像を画面に収まる最大の大きさで真ん中に。ピントの位置と表示の設定は浮かぶ枠に */
+/* 全画面: 正方形の映像を画面に収まる最大の大きさで真ん中に。ピントの位置と表示の設定はフローティングパネルに */
 .sv-fs.fs-on{display:flex;align-items:center;justify-content:center;background:var(--vf-black)}
 .sv-fs.fs-on .sv{width:min(100%,100dvh);border:0;border-radius:0}
 @media (max-aspect-ratio:4/5){.sv-fs.fs-on{align-items:flex-start;padding-top:8px}}
@@ -106,7 +106,7 @@
 
 /* 横から見た光の通り道 */
 .ray{padding:0;overflow:hidden}
-/* 図は明るい配色でも黒地なので、凡例も暗い地の色にそろえる */
+/* 図は明るい配色でも黒地なので、凡例も暗い背景の配色にそろえる */
 .a-ray .sw{background:var(--vf-ch1)}.a-ray .sw.c2{background:var(--vf-ch2)}
 #ray{display:block;width:100%;aspect-ratio:560/268}
 .note{margin:8px 0 0;font-size:12.5px;line-height:1.7;color:var(--ink-3)}

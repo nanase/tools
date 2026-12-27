@@ -21,8 +21,8 @@ const I_FRAME = '<span class="vc-i">I</span> フレーム',
   WAY = { intra: `すべて ${I_FRAME}`, ...NAME } as const;
 const QUALITY = ['高', '中', '低', '最低'];
 ---
-<ToolLayout id="video-compression" note="データ量は H.264 などを簡単にした計算の値です。">
-  <Fragment slot="desc">隣り合うコマはほとんど同じです。前のコマを写し、残った差（残差）だけを書くとデータが減ります。動きベクトルの線は、実際のずれの 4 倍の長さです。</Fragment>
+<ToolLayout id="video-compression" note="データ量は H.264 などを簡略化した方式で計算した値です。">
+  <Fragment slot="desc">隣り合うコマはほとんど同じです。前のコマをコピーし、残った差（残差）だけを記録するとデータが減ります。動きベクトルの線は、実際のずれの 4 倍の長さです。</Fragment>
 
   <div class="tgrid vc-pg">
     <Panel hid="hd-fig" title="映像とデータ" class="vc-main" fixed>
@@ -30,17 +30,17 @@ const QUALITY = ['高', '中', '低', '最低'];
       <div class="vc-top">
         <PickMenu id="vc-scene" label="場面" text={sceneOf(SCENE0)?.name ?? ''} items={SCENES.map((s) => ({ ...s, note: '' }))} value={SCENE0} />
         <LedToggle id="vc-vec" label="動きベクトル" on />
-        <Seg id="vc-mode" class="vc-mode" label="書くデータ" choices={[['diff', NAME.diff], ['mc', NAME.mc]]} value="mc" />
+        <Seg id="vc-mode" class="vc-mode" label="記録するデータ" choices={[['diff', NAME.diff], ['mc', NAME.mc]]} value="mc" />
       </div>
       <div class="vc-scr" id="vc-scr">
         <figure>
           <canvas id="vc-src" tabindex="0" role="img" aria-label="映像。矢印キーでブロックを選ぶ"></canvas>
           <figcaption>映像 <b id="vc-n">1 / {N}</b></figcaption>
-          <p class="vc-in" id="vc-lv">今<svg viewBox="0 0 30 10" aria-hidden="true"><defs><linearGradient id="vc-gr"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/></linearGradient></defs><rect x="4" y="4" width="26" height="2" fill="url(#vc-gr)"/><circle cx="4" cy="5" r="3" fill="#fff"/></svg>写し元</p>
-          <p class="vc-in vc-in-r">押すと拡大</p>
+          <p class="vc-in" id="vc-lv">今<svg viewBox="0 0 30 10" aria-hidden="true"><defs><linearGradient id="vc-gr"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/></linearGradient></defs><rect x="4" y="4" width="26" height="2" fill="url(#vc-gr)"/><circle cx="4" cy="5" r="3" fill="#fff"/></svg>参照元</p>
+          <p class="vc-in vc-in-r">クリックで拡大</p>
         </figure>
         <figure>
-          <canvas id="vc-res" role="img" aria-label="書くデータだけの映像"></canvas>
+          <canvas id="vc-res" role="img" aria-label="記録するデータだけの映像"></canvas>
           <figcaption><span id="vc-what" data-k="I" set:html={I_FRAME} /><span class="vc-res">残差</span> <b id="vc-size"></b></figcaption>
           <p class="vc-in"><i></i>差なし</p>
         </figure>
@@ -57,7 +57,7 @@ const QUALITY = ['高', '中', '低', '最低'];
         <button type="button" class="tp-sq" id="vc-next" aria-label="次のコマ" title="次のコマ"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3l6 5-6 5M12 3v10"/></svg></button>
       </div>
       <p class="vc-lg"><span><i class="vc-ki"></i><Fragment set:html={I_FRAME} /></span><span><i class="vc-kr"></i>残差</span><span><i class="vc-km"></i><span id="vc-mv">{MV_KEY.mc}</span></span></p>
-      <div class="vc-sum" id="vc-sum" role="group" aria-label="書き方ごとのデータ量">
+      <div class="vc-sum" id="vc-sum" role="group" aria-label="記録方法ごとのデータ量">
         <div><span>圧縮前</span><i class="vc-raw"></i><output id="vc-raw">{kb(N * RAW)} KB</output></div>
         {WAYS.map((m) => <div data-m={m} data-on={m === 'mc' ? '' : undefined}><span set:html={WAY[m]} /><i><b></b><b></b><b></b></i><output>…</output></div>)}
       </div>
@@ -74,9 +74,9 @@ const QUALITY = ['高', '中', '低', '最低'];
 
     <Panel hid="hd-set" title="条件">
       <div class="ptab">
-        <ChoiceRow k="step" name="画質" sub="低いほど残差を粗く丸めます。データは減り、絵は荒れます。" choices={STEPS.map((v, i) => [v, QUALITY[i]] as const)} value={STEP0} />
+        <ChoiceRow k="step" name="画質" sub="低いほど残差を粗く丸めます。データは減り、映像は荒れます。" choices={STEPS.map((v, i) => [v, QUALITY[i]] as const)} value={STEP0} />
         <ChoiceRow k="gop" name="I フレームの間隔" sub="I から次の I の前まで（GOP）の長さです。広げるとデータは減りますが、途中から再生しにくくなります。" choices={GOPS.map((v) => [v, String(v)] as const)} value={GOP0} />
-        <FilePick btnId="vc-fb" inId="vc-fi" msgId="vc-fm" accept="video/*" name="自分の動画" sub="初めの 2.7 秒だけを使います。" msg={UNSENT} />
+        <FilePick btnId="vc-fb" inId="vc-fi" msgId="vc-fm" accept="video/*" name="自分の動画" sub="最初の 2.7 秒だけを使います。" msg={UNSENT} />
       </div>
     </Panel>
 

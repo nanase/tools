@@ -35,7 +35,7 @@ export type Reply =
 /** フィルタの比較に使う圧縮レベル（ファイルをそのまま読むとき） */
 export const FILE_CMP_LEVEL = 6;
 
-/** 1 回分の計算（Worker を使えないときはメインスレッドで呼ぶ）。返事は reply に 2 回渡す */
+/** 1 回分の計算（Worker を使えないときはメインスレッドで呼ぶ）。応答は reply に 2 回渡す */
 export function run(j: EncJob | FileJob, cur: ImgJob | null, reply: (r: Reply, tr: ArrayBuffer[]) => void): void {
   let m: Model | null = null;
   try {

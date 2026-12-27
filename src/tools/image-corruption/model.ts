@@ -1,5 +1,5 @@
 /**
- * 「壊す」枠の設定から、形式ごとの壊す操作を作る。3 形式で同じ役割の場所を同じ割合の位置で壊す
+ * 「壊す」パネルの設定から、形式ごとの壊す操作を作る。3 形式で同じ役割の場所を同じ割合の位置で壊す
  */
 import {
   type Decoded,
@@ -55,15 +55,15 @@ export function locate(fmt: Fmt, e: Encoded, place: Place): { start: number; end
     return { start: s, end: s + 2 };
   }
   if (place === 'color') {
-    /* PNG は色の型、JPEG は量子化テーブル、GIF は色表 */
+    /* PNG はカラータイプ、JPEG は量子化テーブル、GIF はカラーテーブル */
     if (fmt === 'png') return { start: 25, end: 26 };
     if (fmt === 'jpeg') {
       const p = partOf(e, 'DQT');
       return { start: p.start + 4, end: p.end };
     }
-    return partOf(e, '色表');
+    return partOf(e, 'カラーテーブル');
   }
-  /* 符号の表: PNG は Deflate の先頭（チャンクの頭 8 バイトと zlib の頭 2 バイトの後）、JPEG は DHT、GIF は最小符号長 */
+  /* 符号表: PNG は Deflate の先頭（チャンクの先頭 8 バイトと zlib の先頭 2 バイトの後）、JPEG は DHT、GIF は最小符号長 */
   if (fmt === 'png') {
     const s = dataOf(e).start + 10;
     return { start: s, end: Math.min(s + DEFLATE_HEAD, dataOf(e).end) };
@@ -97,7 +97,7 @@ export function planOps(fmt: Fmt, e: Encoded, p: Plan): Op[] {
   /* データは位置の後ろに散らし、ヘッダは範囲の中に散らす。短い範囲に何か所も当てると値が読めなくなるだけなので、8 バイトに 1 か所まで */
   const near = p.place === 'data',
     n = near ? p.n : Math.min(p.n, Math.max(1, span >> 3)),
-    /* PNG の色の型は下位 3 ビットだけが読める値（0・2・3・4・6）の間を動く */
+    /* PNG のカラータイプは下位 3 ビットだけが読める値（0・2・3・4・6）の間を動く */
     bits = fmt === 'png' && p.place === 'color' ? 3 : 8,
     r = rng(p.seed * 7919 + 1),
     ops: Op[] = [];

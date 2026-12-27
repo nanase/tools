@@ -11,7 +11,7 @@ import { worldGlsl } from './world';
 /** 瞳の範囲の表の行数（analysis.ts の pupilTable と同じ） */
 export const NP = 24;
 
-/** 標本の 7 次元の低食い違い列（Roberts の R7 列、2^32 倍の整数） */
+/** サンプルの 7 次元の低食い違い列（Roberts の R7 列、2^32 倍の整数） */
 const R7 = [3915259345, 3569120481, 3253582939, 2965941329, 2703729436, 2464699080, 2246800835];
 
 export const VERT = `#version 300 es
@@ -173,7 +173,7 @@ void main() {
     }
     vec3 ro = uEye + (uRight * o.x + uUp * o.y + uFwd * o.z) * 1e-3;
     vec3 rd = normalize(uRight * d.x + uUp * d.y + uFwd * d.z);
-    /* 照明の光線は LIT 本に 1 回だけ足し、LIT 倍で数える（画面に出すのは LIT の倍数の本数のときだけ）。4 本に 1 回では標本の列が偏り、雑音が増える */
+    /* 照明の光線は LIT 本に 1 回だけ足し、LIT 倍で数える（画面に出すのは LIT の倍数の本数のときだけ）。4 本に 1 回ではサンプルの列が偏り、ノイズが増える */
     vec4 xi = vec4(rq(n / ${LIT}U, 3518319155U, sd[5]), rq(n / ${LIT}U, 2882110345U, sd[6]), rq(n / ${LIT}U, 2360945575U, sd[3]), rq(n / ${LIT}U, 1640531527U, sd[1]));
     sum += radiance(ro, rd, xi, n % ${LIT}U == 0U ? ${LIT}.0 : 0.0) * wc * w;
   }

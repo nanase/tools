@@ -1,5 +1,5 @@
 /**
- * 同じ画像を 3 形式に符号化し、壊れたバイト列を止まらない自前の復号器で戻す。
+ * 同じ画像を 3 形式に符号化し、壊れたバイト列を途中で止まらない独自のデコーダで復号する。
  * 読めなかった画素は透明（α 0）にする
  */
 import { deinterlace, encodeGif, parseGif } from '@lib/imgfmt/gif/gif';
@@ -13,7 +13,7 @@ import { decodePng, encodePng, type PngReason } from '@lib/imgfmt/png/png';
 export type Fmt = 'png' | 'jpeg' | 'gif';
 export const FMTS: readonly Fmt[] = ['png', 'jpeg', 'gif'];
 
-/** 自前の復号器が開ける画素の数の上限（壊れた大きさの値でタブが固まらないように） */
+/** 独自のデコーダが開ける画素の数の上限（壊れた大きさの値でタブが固まらないように） */
 export const MAX_PIXELS = 4194304;
 
 export interface Source {
@@ -54,7 +54,7 @@ export interface Encoded {
 /** PNG の区画（チャンクごと） */
 export function pngParts(bytes: Uint8Array): Part[] {
   const d = decodePng(bytes, { tolerant: true, ignoreCrc: true, trace: false, maxPixels: MAX_PIXELS }),
-    parts: Part[] = [{ name: '署名', start: 0, end: 8, data: false }];
+    parts: Part[] = [{ name: 'シグネチャ', start: 0, end: 8, data: false }];
   for (const c of d.chunks) {
     const last = parts[parts.length - 1],
       end = c.offset + 12 + c.length;
@@ -76,14 +76,14 @@ export function gifParts(bytes: Uint8Array): Part[] {
     names: Record<string, string> = {
       header: 'ヘッダ',
       lsd: '画面',
-      gct: '色表',
+      gct: 'カラーテーブル',
       gce: '制御',
       app: '拡張',
       comment: '拡張',
       text: '拡張',
       ext: '拡張',
       desc: '画像',
-      lct: '色表',
+      lct: 'カラーテーブル',
       mincode: '符号長',
       data: 'LZW',
       trailer: '終端',
@@ -147,7 +147,7 @@ export interface Decoded {
 }
 
 const PNG_NAMES: Partial<Record<PngReason, string>> = {
-  signature: '署名の不一致',
+  signature: 'シグネチャの不一致',
   truncated: 'チャンクの途切れ',
   'chunk-length': 'チャンクの長さの不正',
   'chunk-type': 'チャンクの種類の不正',
@@ -215,7 +215,7 @@ function decodeJpegLax(b: Uint8Array): Decoded {
   };
 }
 
-/** 色表がないときの代わり（番号をそのまま灰色に） */
+/** カラーテーブルがないときの代わり（番号をそのまま灰色に） */
 const GRAY = Uint8Array.from({ length: 768 }, (_, i) => Math.floor(i / 3));
 
 function decodeGifLax(b: Uint8Array): Decoded {
@@ -224,15 +224,15 @@ function decodeGifLax(b: Uint8Array): Decoded {
   if (!g) return { ...none, issues: ['長さ不足'] };
   const issues: string[] = [],
     f = g.frames[0];
-  if (!/^GIF8[79]a$/.test(g.version)) issues.push('署名の不一致');
-  if (g.brokenAt >= 0) issues.push('区画の並びの乱れ');
-  if (!f) return { ...none, issues: uniq([...issues, '画像の区画なし']) };
+  if (!/^GIF8[79]a$/.test(g.version)) issues.push('シグネチャの不一致');
+  if (g.brokenAt >= 0) issues.push('ブロックの並びの乱れ');
+  if (!f) return { ...none, issues: uniq([...issues, '画像のブロックなし']) };
   const W = Math.max(g.w, f.x + f.w),
     H = Math.max(g.h, f.y + f.h);
   if (!f.w || !f.h || !W || !H) return { ...none, issues: uniq([...issues, '大きさ 0']) };
   if (W * H > MAX_PIXELS || f.w * f.h > MAX_PIXELS) return { ...none, issues: uniq([...issues, '大きさの上限超え']) };
   const pal = f.lct ?? g.gct ?? GRAY;
-  if (!f.lct && !g.gct) issues.push('色表なし');
+  if (!f.lct && !g.gct) issues.push('カラーテーブルなし');
   const lz = decodeLzw(f.data, f.minCode, f.w * f.h, { keepGoing: true }),
     idx = f.interlace ? deinterlace(lz.out, f.w, f.h) : lz.out,
     rgba = new Uint8ClampedArray(W * H * 4);

@@ -37,7 +37,7 @@ export function createCameraView(hooks: CameraViewCtx) {
       fr = V.frame;
     const noImg = c.src === 'image' && !c.obj;
     $('#sv-zm').hidden = !!c.obj || noImg;
-    /* 画像を選ぶまでは拡大の操作と画素の表示を隠し、ドロップの枠と重ねない */
+    /* 画像を選ぶまでは拡大の操作と画素の表示を隠し、ドロップの領域と重ねない */
     $('#sv .sv-z').hidden = noImg;
     $('#sv-lab').hidden = noImg;
     if (!fr || noImg) {

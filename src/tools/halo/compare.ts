@@ -1,6 +1,6 @@
 /**
  * 写真と比べる: 写真を 1 枚選ぶと、撮影したときの光源の高度・画角・向きと、写真から見積もった結晶の組み合わせで
- * 空を計算し、写真の隣に並べる。描画は本体とは別の WebGL2 の画面で、枠を開いている間だけ動かす
+ * 空を計算し、写真の隣に並べる。描画は本体とは別の WebGL2 の画面で、パネルを開いている間だけ動かす
  */
 
 import { GL_LOST, watchGL } from '@lib/gfx/context-loss';
@@ -17,7 +17,7 @@ const metaOf = (p: Photo) => `${p.date}、${p.place}。${p.lens}。写ってい�
 const attrOf = (p: Photo) =>
   `写真: ${esc(p.author)}「${esc(p.title)}」<a href="${esc(p.page)}" rel="noopener">Wikimedia Commons</a>、` +
   (p.licenseUrl ? `<a href="${esc(p.licenseUrl)}" rel="noopener">${esc(p.license)}</a>` : esc(p.license)) +
-  '。縮めて載せています。';
+  '。縮小して掲載しています。';
 
 /** sea は、地平線の下を海にするか。戻り値は、それが変わったときに呼ぶ描き直し */
 export function initCompare(sea: () => boolean): () => void {
@@ -96,7 +96,7 @@ export function initCompare(sea: () => boolean): () => void {
     const p = b && PHOTOS.find((x) => x.id === b.dataset.id);
     if (p) show(p);
   });
-  /** 計算した空を出せないとき、説明の行へ理由を出す（文言は本体の空の映像の知らせに合わせる） */
+  /** 計算した空を出せないとき、説明の行へ理由を出す（文言は本体の空の映像のメッセージに合わせる） */
   const say = (text: string) => {
     note = text;
     $('#ph-scap').textContent = note;

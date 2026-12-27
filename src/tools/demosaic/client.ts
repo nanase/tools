@@ -1,5 +1,5 @@
 /**
- * デモザイクのページの入口: テスト画像（か手持ちの画像）をベイヤー配列で 1 画素 1 色にし、選んだ手法で復元して描く。
+ * デモザイクのページのエントリポイント: テスト画像（か手持ちの画像）をベイヤー配列で 1 画素 1 色にし、選んだ手法で復元して描く。
  * 押した画素は拡大鏡に映し、その画素で足りない色をどう求めたかを「画素の計算」に出す。
  * 「手法の比較」の表は 6 手法をすべて計算して、少しずつ埋める
  */
@@ -94,13 +94,13 @@ function cover(im: HTMLImageElement): Rgb | null {
 const IMG: Partial<Record<SrcName, Rgb>> = {};
 /** 画像ごとの押した画素。ない画像は、前の画像の位置のまま */
 const SPOT: Partial<Record<SrcName, [px: number, py: number]>> = { desk: [49, 192] };
-/** 元の画像が変わるたびに増やす（控えの鍵に入れる） */
+/** 元の画像が変わるたびに増やす（キャッシュのキーに入れる） */
 let gen = 0;
 /** 画像を 1 度でも表示したか。それまでは何も計算しない */
 let shown = false;
 const base = () => IMG[S.src] as Rgb;
 
-/* ---------- 計算の控え ---------- */
+/* ---------- 計算のキャッシュ ---------- */
 const memo = new Map<string, unknown>();
 function keep<T>(k: string, f: () => T): T {
   const key = `${gen}|${S.pat}|${S.lp}|${S.med}|${k}`;
@@ -164,7 +164,7 @@ function paint(): void {
   g?.putImageData(id, 0, 0);
   drawLoupe(id);
 }
-/** 拡大鏡: 押した画素の周り 16 × 16 を、画素の格子と押した画素の枠を付けて描く */
+/** 拡大鏡: クリックした画素の周り 16 × 16 を、画素の格子とクリックした画素の枠線を付けて描く */
 function drawLoupe(id: ImageData): void {
   if (!lg) return;
   const n = LOUPE,
@@ -218,9 +218,9 @@ function placeLoupe(): void {
   loupe.style.top = `${Math.min(Math.max(0, y - lh / 2), Math.max(0, r.height - lh))}px`;
 }
 
-/* ---------- 結果の帯 ---------- */
+/* ---------- 結果のバー ---------- */
 const fmt = (v: number) => (v === Infinity ? '∞' : v.toFixed(1));
-/* 手法の説明は長さが違い、短いと CPSNR と同じ行に入る。いちばん高くなる組み合わせの高さを帯に取っておく */
+/* 手法の説明は長さが違い、短いと CPSNR と同じ行に入る。いちばん高くなる組み合わせの高さをバーに確保する */
 reserveHeight(
   $('.dm-sbar'),
   METHOD_L.map(
@@ -295,7 +295,7 @@ function calc(): void {
     const j = reflect(py + dy, H) * W + reflect(px + dx, W);
     return { c: m.c[j] as Ch, v: m.v[j] };
   };
-  /* 使う画素の印と、その上に書く係数 */
+  /* 使う画素のマークと、その上に書く係数 */
   const use = new Map<string, string>();
   const key = (dx: number, dy: number) => `${dx},${dy}`;
   const lines: string[] = [];
@@ -372,7 +372,7 @@ function calc(): void {
     });
     cmpSvg.innerHTML = `<circle cx="60" cy="60" r="${(8 + (info.t / mx) * R).toFixed(1)}" class="ct"/>${bars}`;
     cmpW.hidden = false;
-    eq(`閾値 T = <b>${b8(info.t)}</b>`);
+    eq(`しきい値 T = <b>${b8(info.t)}</b>`);
     eq(`T 以下の ${info.sel.length} 方向　${nm} = <b>${b8(resRaw[t])}</b>`);
   } else {
     const s = ahdInfo(),
@@ -423,7 +423,7 @@ function fillTable(): void {
       setTimeout(() => step(n + 1), 0);
       return;
     }
-    /* 棒は最も悪い手法より 3 dB 下を 0 にして、差を見やすくする */
+    /* バーは最も悪い手法より 3 dB 下を 0 にして、差を見やすくする */
     const all = METHODS.map((k) => sc(k)),
       fin = all.map((s) => s.cpsnr).filter((v) => v < Infinity),
       hi = Math.max(...fin, 1),
@@ -497,7 +497,7 @@ const mCh = new Choice<Method>($('#p-m'), (v) => {
   S.method = v;
   render();
 });
-/** 画像を読めなかったときの知らせ */
+/** 画像を読めなかったときのメッセージ */
 const mFile = $('#m-file'),
   busy = $('#cv-busy');
 /** ファイルを選ぶか、テスト画像を押すたびに増やす。その後に届いた前のファイルは、成功も失敗も画面に出さない */
@@ -528,7 +528,7 @@ function openScene(v: SceneName): void {
     if (id !== sceneJob) return;
     busy.hidden = true;
     srcCh.set(S.src);
-    mFile.textContent = 'テスト画像を読み込めませんでした。もう一度押すと読み込み直します';
+    mFile.textContent = 'テスト画像を読み込めませんでした。もう一度クリックすると再読み込みします。';
     /* 待つ間に前のテスト画像が届いていたら、それを出す */
     if (!shown && IMG[S.src]) show(S.src);
   };
@@ -554,7 +554,7 @@ const srcCh = new Choice<SrcName>($('#p-src'), (v) => {
   }
   openScene(v);
 });
-/* テスト画像を押したら、ファイルの読み込みを取り消して知らせを消す。表示中のものなら、ほかのテスト画像の読み込みも取り消す。
+/* テスト画像をクリックしたら、ファイルの読み込みを取り消してメッセージを消す。表示中のものなら、ほかのテスト画像の読み込みも取り消す。
    選んでいる種類の押し直しは Choice が知らせないので、押下で受ける */
 $('#p-src').addEventListener('click', (e) => {
   const v = (e.target as Element).closest<HTMLElement>('button[data-v]')?.dataset.v as SrcName | undefined;
@@ -578,7 +578,7 @@ function ownImage(f: File): void {
   const id = ++picked;
   mFile.textContent = '';
   const fail = (): void => {
-    if (id === picked) mFile.textContent = `${f.name} を画像として読めませんでした`;
+    if (id === picked) mFile.textContent = `${f.name} を画像として読めませんでした。`;
   };
   if (!f.type.startsWith('image/')) {
     fail();
@@ -594,7 +594,7 @@ function ownImage(f: File): void {
     show('own');
   }, fail);
 }
-/* 選んでいるボタンを押しても Choice は知らせないので、選択の窓はボタンから直に開く */
+/* 選んでいるボタンを押しても Choice は知らせないので、選択のダイアログはボタンから直接開く */
 bindFileInput($('#p-src button[data-v="own"]'), $<HTMLInputElement>('#fileIn'), [stage], ownImage, {
   strictDrag: false,
 });

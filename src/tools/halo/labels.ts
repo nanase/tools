@@ -76,7 +76,7 @@ export interface Label {
   dy: number;
 }
 
-/** 光源の高度 e と母集団から、出ているはずのハロの名前を並べる。extra は探して見つけた位置（パリーアークなど） */
+/** 光源の高度 e と結晶の種類から、出ているはずのハロの名前を並べる。extra は探して見つけた位置（パリーアークなど） */
 export function labelsFor(e: number, pops: Population[], moon: boolean, extra: Record<string, V3>): Label[] {
   const act = pops.filter((p) => p.w > 0),
     has = (...o: Population['orient'][]) => act.some((p) => o.includes(p.orient)),

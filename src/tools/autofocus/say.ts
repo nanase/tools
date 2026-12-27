@@ -68,7 +68,7 @@ function why({ spot, dark, sharp = 0, things }: State): Why | 'mix' | 'dark' {
 }
 const lost = (o: State): string => {
   const w = why(o);
-  if (w === 'mix') return '手前と奥の物が混ざり、ずれが 1 つに決まりません。';
+  if (w === 'mix') return '手前と奥の被写体が混ざり、ずれが 1 つに決まりません。';
   if (w === 'line') return '横じまは左右にずらしても見え方が同じなので、ずれを測れません。';
   if (w === 'grid') return '同じ模様が並んでいるので、ずれが 1 つに決まりません。';
   return w === 'dark' ? '暗くて像がノイズに埋もれ、ずれを測れません。' : '模様がないので、ずれを測れません。';
@@ -96,7 +96,7 @@ export function result(o: State): [Tone, string] {
   }
   if (!me) {
     if (spot?.why === 'grid')
-      return ['ng', '同じ模様が並んでいるので、1 本隣とのずれを測りました。ピントは合っていません。'];
+      return ['ng', '同じ模様が並んでいるので、1 本隣の模様とのずれを測りました。ピントは合っていません。'];
     if (Math.abs(delta) > Math.max(0.05, depth(s, N) * 2))
       return ['ng', '重なって見える位置がいくつもあり、測るたびに違う位置を選びました。ピントは合っていません。'];
     return ['ng', 'ずれを正しく測れませんでした。ピントは合っていません。'];
@@ -112,7 +112,7 @@ export function result(o: State): [Tone, string] {
     const big = (off(soft, s) * (F / N)) / imageAt(soft.u) > 1.2;
     text += `${other(soft, me)}は${big ? '大きく' : ''}ぼけて${big && front.length && spot?.through ? '見えなくなります' : 'います'}。`;
   }
-  if (spot?.why === 'grid' && o.slip) text += '最初の測定では 1 本隣とのずれを測りました。';
+  if (spot?.why === 'grid' && o.slip) text += '最初の測定では 1 本隣の模様とのずれを測りました。';
   return ['ok', text + rival];
 }
 
@@ -132,7 +132,7 @@ export function stage(o: State, hold: boolean, n: number): [Tone, string] {
   if (o.phase === 'scan') return ['on', 'ずれを測れないので、レンズを端まで動かして探しています。'];
   if (o.phase === 'done' || o.phase === 'fail') return result(o);
   if (o.phase === 'read') return ['on', '左右の像を読み取っています。'];
-  if (o.phase === 'idle') return ['', 'レンズを手で動かしました。「ピント合わせ」を押すと測り直します。'];
+  if (o.phase === 'idle') return ['', 'レンズを手動で動かしました。「ピント合わせ」を押すと測り直します。'];
   return [
     'on',
     `ずれから計算した ${Math.abs(o.delta).toFixed(2)} mm だけ、レンズを${o.delta > 0 ? '被写体' : '撮像素子'}側へ動かしています。`,

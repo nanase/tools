@@ -1,4 +1,4 @@
-/** 景色のある例の、立体の図での光の道すじと札の場所。黄色が消したい光、緑が残る光 */
+/** 景色のある例の、立体図での光の道すじとラベルの場所。黄色が消したい光、緑が残る光 */
 import type { SceneId, State } from './cases';
 import type { E } from './jones';
 import { fresnel, N_GLASS, N_WATER, pane, SKY_MAX } from './optics';
@@ -131,7 +131,7 @@ export interface Label {
   p: P3;
   text: string;
   tone: 'one' | 'two' | 'obj';
-  /** 振動の印を付ける光 */
+  /** 振動のマークを付ける光 */
   seg?: Seg;
 }
 /** 光と物の名前を置く場所。two が空なら、残る光が円の中にない */

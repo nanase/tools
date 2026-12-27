@@ -1,4 +1,4 @@
-/** 偏光板ごしの景色。絵・割合・振動の印・円い偏光板 */
+/** 偏光板ごしの景色。絵・割合・振動のマーク・円い偏光板 */
 import { fitContext, pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { bindFullscreenTriangle, getGL2 } from '@lib/gfx/gl';
 import { programReady, startProgram } from '@lib/gfx/gl-program';
@@ -10,10 +10,10 @@ import { D2R, TAU } from './vec';
 import { VIEW_V, viewShader } from './view-shaders';
 
 const BASE = import.meta.env.BASE_URL;
-/** 割合を読む絵の 1 辺と、振動の印のために図の全体を読む絵の横の画素の数 */
+/** 割合を読む絵の 1 辺と、振動のマークのために図の全体を読む絵の横の画素の数 */
 const PROBE = 24;
 const GRID = 48;
-/** 円の中の印の場所。円と一緒に動く。狭い幅では初めの 2 つだけ */
+/** 円の中のマークの場所。円と一緒に動く。狭い幅では初めの 2 つだけ */
 const INNER = [
   [-0.42, -0.24],
   [0.42, 0.24],
@@ -52,7 +52,7 @@ export class View {
   readonly lens: Lens = { x: 0, y: 0, r: 0.3 };
   /** 偏光板を景色の全体にかける */
   all = false;
-  /** 振動の印を出す */
+  /** 振動のマークを表示する */
   see = true;
   private readonly fish = fishes();
   /** 割合は、いつも同じ場所の鯉で読む */
@@ -259,7 +259,7 @@ export class View {
     const { lens: l, w, h } = this;
     return [w / 2 + l.x * h, h / 2 - l.y * h, l.r * h];
   }
-  /** 消したい光のある所に、振動の印を描く。円の中では偏光板を通った後の振動にする */
+  /** 消したい光のある所に、振動のマークを描く。円の中では偏光板を通った後の振動にする */
   private arrows(g: G, t: number): void {
     const { w, h, all } = this;
     const small = w < 500;

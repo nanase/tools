@@ -39,11 +39,11 @@ const REFS: readonly RefItem[] = [
 ---
 <h3>偏光板とマリュスの法則</h3>
 <p>光は電場と磁場の振動が伝わる波です。このページで「振動」と呼ぶのは電場の振動で、その向きは光の進む向きと直角です。太陽や電球の光にはあらゆる向きの振動が同じだけ混ざっています。</p>
-<p>理想的な偏光板は透過軸の向きの振動だけを通すので、振動が混ざった光の明るさは半分になります<Cite n={1} />。明るさ <math><msub><mi>I</mi><mn>0</mn></msub></math> の直線偏光を、振動の向きから <math><mi>θ</mi></math> だけ傾いた透過軸に通すと、明るさ <math><mi>I</mi></math> は次のとおりです。</p>
+<p>理想的な偏光板は透過軸の向きの振動だけを通すので、偏光していない光の明るさは半分になります<Cite n={1} />。明るさ <math><msub><mi>I</mi><mn>0</mn></msub></math> の直線偏光を、振動の向きから <math><mi>θ</mi></math> だけ傾いた透過軸に通すと、明るさ <math><mi>I</mi></math> は次のとおりです。</p>
 <div class="eqs">
   <math display="block"><mrow><mi>I</mi><mo>=</mo><msub><mi>I</mi><mn>0</mn></msub><mspace width=".17em"/><msup><mi>cos</mi><mn>2</mn></msup><mspace width=".17em"/><mi>θ</mi></mrow></math>
 </div>
-<p>これがマリュスの法則です。振動を透過軸の向きとそれに直角な向きに分けると、通る側の振れ幅は <math><mi>cos</mi><mspace width=".17em"/><mi>θ</mi></math> 倍になり、明るさは振れ幅の 2 乗に比例します。</p>
+<p>これがマリュスの法則です。振動を透過軸の向きとそれに直角な向きに分けると、通る側の振幅は <math><mi>cos</mi><mspace width=".17em"/><mi>θ</mi></math> 倍になり、明るさは振幅の 2 乗に比例します。</p>
 <p>直交した 2 枚の間に 45° の 1 枚を入れると、2 枚目と 3 枚目で半分ずつになり、元の光の 1/8 が通ります。偏光板を通った光は透過軸の向きの振動に変わるので、次の板との角度の差が 45° ずつになるためです。</p>
 
 <h3>反射とブリュースター角</h3>
@@ -57,18 +57,18 @@ const REFS: readonly RefItem[] = [
   <math display="block"><mrow><mi>tan</mi><mspace width=".17em"/><msub><mi>θ</mi><mi>B</mi></msub><mo>=</mo><mi>n</mi></mrow></math>
 </div>
 <p>水（<math><mrow><mi>n</mi><mo>=</mo><mn>1.333</mn></mrow></math>）では 53.1°、ガラス（<math><mrow><mi>n</mi><mo>=</mo><mn>1.52</mn></mrow></math>）では 56.7° です。入射角は面に垂直な線から測るので、水面では水平から約 37° 見下ろした所にあたります。</p>
-<p>面に平行な振動は、水面では横、垂直に立つガラスを横から見たときは縦になります。反射を消す透過軸の向きが池とショーウィンドウで違うのはこのためです。板ガラスでは表と裏の面で反射を繰り返すので、1 つの面の反射率 <math><mi>R</mi></math> から、すべての反射を足した値を求めます。</p>
+<p>面に平行な振動は水面では横、垂直に立つガラスを横から見たときは縦になります。反射を消す透過軸の向きが池とショーウィンドウで違うのはこのためです。板ガラスでは表と裏の面で反射を繰り返すので、1 つの面の反射率 <math><mi>R</mi></math> から、すべての反射を足した値を求めます。</p>
 <div class="eqs">
   <math display="block"><mrow><msub><mi>R</mi><mtext>板</mtext></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>R</mi></mrow><mrow><mn>1</mn><mo>+</mo><mi>R</mi></mrow></mfrac></mrow></math>
 </div>
 
 <h3>青空の偏光</h3>
-<p>青空の光は、空気の分子が散乱した太陽の光です。太陽の向きと見る向きの角度を <math><mi>γ</mi></math> とすると、偏光した光の割合 <math><mi>p</mi></math> は次のとおりです<Cite n={3} />。</p>
+<p>青空の光は空気の分子が散乱した太陽の光です。太陽の向きと見る向きの角度を <math><mi>γ</mi></math> とすると、偏光した光の割合 <math><mi>p</mi></math> は次のとおりです<Cite n={3} />。</p>
 <div class="eqs">
   <math display="block"><mrow><mi>p</mi><mo>=</mo><msub><mi>p</mi><mtext>max</mtext></msub><mspace width=".17em"/><mfrac><mrow><mn>1</mn><mo>−</mo><msup><mi>cos</mi><mn>2</mn></msup><mspace width=".17em"/><mi>γ</mi></mrow><mrow><mn>1</mn><mo>+</mo><msup><mi>cos</mi><mn>2</mn></msup><mspace width=".17em"/><mi>γ</mi></mrow></mfrac></mrow></math>
 </div>
 <p>太陽から 90° 離れた空で最大になり、振動の向きは太陽と見る点を結ぶ線に直角です。分子による 1 回の散乱だけなら最大値 <math><msub><mi>p</mi><mtext>max</mtext></msub></math> は 1 ですが、実際の空では何度も散乱した光が混ざるため小さくなります。測定では太陽の高さによって約 60〜85 % でした<Cite n={3} />。</p>
-<p>雲の中では水滴が光を何度も散乱し、振動の向きがほぼ混ざります。透過軸を回すと青空だけが暗くなるのはこのためです。</p>
+<p>雲の中では水滴が光を何度も散乱し、振動の向きがほぼ均等に混ざります。透過軸を回すと青空だけが暗くなるのはこのためです。</p>
 
 <h3>景色の明るさ</h3>
 <p>景色の光は明るさ <math><mi>I</mi></math>・偏光した割合 <math><mi>p</mi></math>・振動の向き <math><mi>ψ</mi></math> の 3 つで表せます。透過軸の向きを <math><mi>φ</mi></math> とすると、偏光板を通った後の明るさ <math><msup><mi>I</mi><mo>′</mo></msup></math> は次のとおりです。</p>
@@ -108,7 +108,7 @@ const REFS: readonly RefItem[] = [
   <li>景色の円の中は見比べやすいように計算より 1.25 倍明るくする</li>
   <li>青空の偏光の割合は最大 80 % とする。写真の青い所だけを青空の光とみなす</li>
   <li>液晶の画面の光は 45° の向きに振動するとする。向きは画面によって違う</li>
-  <li>液晶の層は 550 nm の光がちょうど 90° 回る厚さとし、40 層に分けて計算する。電圧と分子の傾きの関係は見やすさで決めた</li>
+  <li>液晶の層は 550 nm の光の振動の向きがちょうど 90° 回る厚さとし、40 層に分けて計算する。電圧と分子の傾きの関係は見やすさで決めた</li>
   <li>テープは荷造り用のものを想定し、1 枚の <math><mrow><mi>d</mi><mspace width=".17em"/><mi>Δ</mi><mi>n</mi></mrow></math> を 360 nm とする。波長による違いは入れない</li>
   <li>1/4 波長板はどの波長でも 1/4 周期ずれるとする</li>
   <li>池・店・机の景色は写真と 3D の素材から作ったもので、実際の場所を測った値ではない</li>

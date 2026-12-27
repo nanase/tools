@@ -1,6 +1,6 @@
 /**
  * 色空間のページの色の計算（DOM に依存しない）。sRGB の値は 0〜1 の [r, g, b] で持つ。
- * 定数の出典は SOURCES.md と動作原理の枠（Theory.astro）にある
+ * 定数の出典は SOURCES.md と動作原理のパネル（Theory.astro）にある
  */
 import { linearToSrgb, srgbToLinear } from '@lib/gfx/color';
 

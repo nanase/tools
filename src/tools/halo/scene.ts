@@ -1,7 +1,7 @@
-/** ハロのページの場面: 結晶の母集団のプリセット、光源（太陽・月）、大気の透過率（CPU 版） */
+/** ハロのページの場面: 結晶の種類のプリセット、光源（太陽・月）、大気の透過率（CPU 版） */
 import type { Population } from './trace';
 
-/** 母集団の数の上限 */
+/** 結晶の種類の数の上限 */
 export const MAX_POP = 6;
 
 export interface Preset {
@@ -41,7 +41,7 @@ export const PRESETS: Preset[] = [
   {
     k: 'columns',
     name: '柱の多い空',
-    title: '水平な柱 76 %・ランダムな柱 10 %・板 11 %・Parry 3 %（atoptics が英国 2001-02-09 のハロを再現した割合）',
+    title: '水平な柱 76 %・ランダムな柱 10 %・板 11 %・パリー 3 %（atoptics が英国 2001-02-09 のハロを再現した割合）',
     e: 22,
     pops: [
       P({ orient: 'column', ca: 1.2, tilt: 1, w: 76, d: 100 }),
@@ -68,7 +68,7 @@ export const PRESETS: Preset[] = [
   {
     k: 'diamond',
     name: 'ダイヤモンドダスト',
-    title: '板・柱・Parry・Lowitz・ランダムの混合（割合はこのツールで決めた例）',
+    title: '板・柱・パリー・ローウィッツ・ランダムの混合（割合はこのツールで決めた例）',
     e: 15,
     pops: [
       P({ orient: 'plate', ca: 0.2, tilt: 0.5, w: 35, d: 200 }),
@@ -118,7 +118,7 @@ function hitSphere(p: number[], d: number[], r: number): number {
 }
 
 /**
- * エーロゾルの量: Hillaire 2020 の Mie の係数（鉛直の光学的厚さ約 0.005、とても澄んだ空）を何倍にするか。
+ * エーロゾルの量: Hillaire 2020 のミー散乱の係数（鉛直の光学的厚さ約 0.005、とても澄んだ空）を何倍にするか。
  * 晴れた日の全球平均（550 nm で約 0.12）よりは澄んだ空にする（このツールで決めたこと）
  */
 export const AOD = 5;

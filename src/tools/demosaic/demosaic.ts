@@ -375,14 +375,14 @@ function vngTerms(d: number, ownG: boolean): Term[] {
   return d % 2 === 0 ? ORTHO[d / 2] : (ownG ? DIAG_G : DIAG_RB)[(d - 1) / 2];
 }
 
-/** 閾値 T = k1 · 最小 + k2 · (最大 − 最小)（Chang ら 1999） */
+/** しきい値 T = k1 · 最小 + k2 · (最大 − 最小)（Chang ら 1999） */
 export const VNG_K1 = 1.5;
 export const VNG_K2 = 0.5;
 
 export interface VngInfo {
   /** 8 方向の勾配 */
   grad: number[];
-  /** 閾値 */
+  /** しきい値 */
   t: number;
   /** 選ばれた方向（DIRS の番号） */
   sel: number[];
@@ -390,7 +390,7 @@ export interface VngInfo {
   rgb: [number, number, number];
 }
 
-/** 1 画素の VNG。勾配・閾値・選んだ方向も返す */
+/** 1 画素の VNG。勾配・しきい値・選んだ方向も返す */
 export function vngPixel(m: Mosaic, x: number, y: number, rd = reader(m)): VngInfo {
   const own = rd.c(x, y),
     v0 = rd.v(x, y);
@@ -640,7 +640,7 @@ export function ahd(m: Mosaic): Rgb {
 
 /**
  * R − G と B − G に 3 × 3 のメディアンをかけ、測った色はそのままに残りの 2 色を作り直す（Freeman の方法）。
- * times 回くり返す
+ * times 回繰り返す
  */
 export function medianChroma(m: Mosaic, im: Rgb, times = 1): Rgb {
   const { w, h } = im,

@@ -39,7 +39,7 @@ export interface Bake {
   flat: 0 | 1;
   /** 後ろに空を描くか。値は地平線の y */
   sky?: number;
-  /** 札の絵 */
+  /** 看板とプレートの画像 */
   atlas?: HTMLCanvasElement;
   /** 遠くのぼけ */
   lens?: number;
@@ -279,7 +279,7 @@ export class Baker {
     if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float'))
       throw new Error('float');
     gl.getExtension('EXT_float_blend');
-    // 札の絵は、透けた縁の色がにじまないように、濃さを掛けて送る
+    // 看板とプレートの画像は、透けた縁の色がにじまないように、濃さを掛けて送る
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     this.main = startProgram(gl, VERT, FRAG);
     this.shadow = startProgram(gl, SHADOW_VERT, SHADOW_FRAG);

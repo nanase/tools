@@ -37,7 +37,7 @@ function def(
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: show, step: show, text: (x) => `${show(x)} ${unit}` },
-    bad: `数を入れてください（例 ${show(v)}）`,
+    bad: `数値を入力してください（例: ${show(v)}）。`,
     pre: pre.map((x) => [x, show(x)] as [number, string]),
     ...extra,
   };
@@ -62,7 +62,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
 /** 部品ごとの範囲と既定値（mm・°・nm） */
 type Rng = { min: number; max: number; v: number; sub?: string };
 export const RANGE: Record<PartType, Partial<Record<PKey, Rng>>> = {
-  beam: { lam: { min: 400, max: 700, v: 532 }, w: { min: 1, max: 30, v: 3, sub: '光の帯の幅' } },
+  beam: { lam: { min: 400, max: 700, v: 532 }, w: { min: 1, max: 30, v: 3, sub: '光の束の幅' } },
   laser: { lam: { min: 400, max: 700, v: 532 } },
   lamp: { lam: { min: 400, max: 700, v: 532 } },
   prism: { apex: { min: 20, max: 90, v: 60 }, size: { min: 8, max: 32, v: 17 } },
@@ -94,7 +94,7 @@ export const EV: ParamDef = {
   notation: 'plain',
   inputmode: 'decimal',
   format: { input: fix1, step: fix1, text: (x) => `${fix1(x)} EV` },
-  bad: '数を入れてください（例 0）',
+  bad: '数値を入力してください（例: 0）。',
   pre: [
     [-2, '−2'],
     [0, '0'],

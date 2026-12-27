@@ -93,7 +93,7 @@ describe('符号化とファイルの読み取り', () => {
     const e = model(encodeModel(grad(8, 8), 8, 8, { colorType: 6, filter: 'adaptive', level: 6, interlace: false })),
       huge = e.bytes.slice(),
       v = new DataView(huge.buffer);
-    /* 署名 8・長さ 4・種類 4 の後が IHDR の幅と高さ。CRC は読むときに無視する */
+    /* シグネチャ 8・長さ 4・種類 4 の後が IHDR の幅と高さ。CRC は読むときに無視する */
     v.setUint32(16, 65535);
     v.setUint32(20, 65535);
     expect(fileModel(huge)).toEqual({ fail: 'too-large' });
@@ -141,8 +141,8 @@ describe('画像に描く層', () => {
   });
 });
 
-describe('見本', () => {
-  it('試験図の各段は、狙ったフィルタで最も小さくなる', () => {
+describe('サンプル画像', () => {
+  it('テスト画像の上の 5 段は、狙ったフィルタで最も小さくなる', () => {
     const all = chart(),
       W = CHART_W,
       B = CHART_BAND;
@@ -155,7 +155,7 @@ describe('見本', () => {
     });
   });
 
-  it('画面とイラストはパレットにでき、写真風と試験図はできない', () => {
+  it('画面とイラストはパレットにでき、写真風とテスト画像はできない', () => {
     const ok = (s: (typeof SAMPLES)[number]) =>
       !('fail' in encodeModel(s.draw(), s.w, s.h, { colorType: 3, filter: 'adaptive', level: 6, interlace: false }));
     expect(SAMPLES.map((s) => [s.id, ok(s)])).toEqual([

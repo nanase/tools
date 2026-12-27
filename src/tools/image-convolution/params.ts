@@ -69,7 +69,7 @@ function listed(
     sign: 'pos',
     inputmode: 'decimal',
     snap: true,
-    bad: '数を入れてください（例 5）',
+    bad: '数値を入力してください（例: 5）。',
     format: plainF(d.unit ?? ''),
   };
 }

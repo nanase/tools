@@ -1,4 +1,4 @@
-/** ファイルの項目: 区画の帯・16 進ダンプ・LZW のバイトの中の符号の境 */
+/** ファイルの項目: 区画のバー・16 進ダンプ・LZW のバイトの中の符号の境 */
 
 import { byteCells, hex2 } from '@lib/imgfmt/bits';
 import { HexView } from '@lib/imgfmt/hexdump';

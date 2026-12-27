@@ -18,7 +18,7 @@ const caps = SCENE_KEYS.map((k) => SCENES[k].cap);
 const longest = caps.reduce((a, b) => (b.length > a.length ? b : a), '');
 ---
 <ToolLayout id="prism-lens">
-  <Fragment slot="desc">光源とプリズム・レンズ・鏡を自由に置いて回し、光が曲がり、色ごとに分かれ、跳ね返る様子を見ます。</Fragment>
+  <Fragment slot="desc">光源・プリズム・レンズ・鏡を自由に置いて回し、光が曲がったり跳ね返ったり、色ごとに分かれたりする様子を見ます。</Fragment>
 
   <div class="tgrid" id="pl">
     <Panel hid="hd-stage" title="光と部品" fixed>

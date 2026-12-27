@@ -1,6 +1,6 @@
 /**
- * ローリングシャッターのページの入口: 入力 → 走査をゆっくり再生しながら描く（WebGL2）→ 計算結果。
- * 再生中は走査線より上に撮れた像、下に今の様子を暗く描く。1 回の走査が終わると少し止めて、次のコマへ進む
+ * ローリングシャッターのページのエントリポイント: 入力 → 走査をゆっくり再生しながら描く（WebGL2）→ 計算結果。
+ * 再生中は走査線より上に撮れた画像、下に今の様子を暗く描く。1 回の走査が終わると少し止めて、次のコマへ進む
  */
 
 import { showGLNotice, watchGLLoss } from '@lib/gfx/context-loss';
@@ -149,7 +149,10 @@ const glLoss = watchGLLoss(
 );
 function noGl(e: unknown): void {
   waiting = false;
-  glLoss.fail(e, 'このブラウザでは WebGL2（浮動小数点の描画）が使えないため、像を表示できません。計算結果は使えます');
+  glLoss.fail(
+    e,
+    'このブラウザでは WebGL2（浮動小数点の描画）を使えないため、画像を表示できません。計算結果は使えます。',
+  );
   frames.start();
 }
 try {
@@ -164,7 +167,7 @@ try {
       console.error(e);
       broken = s;
       waiting = false;
-      showGLNotice({ msg, view, busy }, '図を作れませんでした。題材を選び直してください');
+      showGLNotice({ msg, view, busy }, '被写体の画像を作れませんでした。被写体を選び直してください。');
     },
   });
   /* 立体の計算は、シェーダの準備と並べて始める */
@@ -227,7 +230,7 @@ function draw(): void {
   $('#trk').setAttribute('aria-valuenow', String(pct));
   $('#o-row').textContent = `${pct}%`;
   $('#o-t').textContent = sig3(cut * V.tr * 1e3);
-  $('#o-tag').textContent = S.phase >= 1 ? '撮れた像' : '読み出し中';
+  $('#o-tag').textContent = S.phase >= 1 ? '撮れた画像' : '読み出し中';
   /* 絵ができるまでは、前の場面の絵を残して待つ */
   waiting = R.draw(f) === false;
   busy.hidden = !waiting;
@@ -261,7 +264,7 @@ function frame(dt: number): boolean {
   draw();
   return run && !waiting;
 }
-/** 次のコマへ進める。題材の時刻を入力で決める題材は、その入力を進めて範囲の端で頭へ戻す */
+/** 次のコマへ進める。題材の時刻を入力で決める題材は、その入力を進めて範囲の端で先頭へ戻す */
 function next(): void {
   const k = TIME_KEY[S.subject];
   if (!k) {

@@ -1,5 +1,5 @@
 /**
- * PNG のページの入口: 画像（見本・ファイル）→ 符号化かファイルの読み取り（Worker）→
+ * PNG のページのエントリポイント: 画像（サンプル・ファイル）→ 符号化かファイルの読み取り（Worker）→
  * 計算結果、画像と重ねる層、フィルタの比較、行の符号化、ハフマン表、ファイルの構成
  */
 
@@ -81,7 +81,7 @@ let M: Model | null = null,
   CMP: Compare | null = null;
 /** 比較の残差の画像（求めたものから持っておく） */
 let cmpImg: (Uint8ClampedArray | null)[] = [];
-/** 選んだ行と窓 */
+/** 選んだ行と表示範囲 */
 let row = 0,
   x0 = 0,
   hb = 0;
@@ -160,9 +160,9 @@ function request(): void {
   );
 }
 const FAIL: Record<Fail, string> = {
-  'too-many-colors': '色が 256 を超えるため、パレットにできません',
-  'not-png': 'PNG ファイルとして読めませんでした',
-  'too-large': '画素が多すぎるため、元のファイルのままでは調べられません',
+  'too-many-colors': '256 色を超えるため、パレットにできません。',
+  'not-png': 'PNG ファイルとして読めませんでした。',
+  'too-large': '画素が多すぎるため、元のファイルのままでは調べられません。',
 };
 function done(r: Reply): void {
   if (r.kind === 'cmp') {
@@ -176,7 +176,7 @@ function done(r: Reply): void {
     return;
   }
   if (!img || r.img !== img.id) {
-    /* 前の画像の返事は捨てる。モデルが無い返事には比較の返事が続かないので、ここで計算を終えて待たせた依頼を流す */
+    /* 前の画像の応答は破棄する。モデルが無い応答には比較の応答が続かないので、ここで計算を終えて待たせた依頼を実行する */
     if (!r.m) {
       if (lw.settle()) request();
       else setBusy(false);
@@ -189,7 +189,7 @@ function done(r: Reply): void {
     const queued = lw.settle();
     setBusy(false);
     if (r.fail === 'too-many-colors') {
-      /* パレットを選べなくして、ほかの色の型で符号化し直す */
+      /* パレットを選べなくして、ほかのカラータイプで符号化し直す */
       palette(false);
       request();
       return;
@@ -203,14 +203,14 @@ function done(r: Reply): void {
         request();
         return;
       }
-    } else toast('符号化できませんでした');
+    } else toast('符号化できませんでした。');
     if (queued) request();
   }
 }
 
 /* ---------- 結果を出す ---------- */
 function apply(m: Model): void {
-  /* 前の結果で見ていた画素を、新しい結果の行と窓に移す（色の型やインターレースで行とバイトの並びが変わる） */
+  /* 前の結果で見ていた画素を、新しい結果の行と表示範囲に移す（カラータイプやインターレースで行とバイトの並びが変わる） */
   const o = M?.layout,
     L = m.layout;
   if (o && o.width === L.width && o.height === L.height) {
@@ -326,10 +326,10 @@ new ResizeObserver(() => {
   }
 }).observe($('.a-img'));
 let curN = 32;
-/** 行の符号化の窓のバイト数（枠の幅で決める） */
+/** 行の符号化で表示するバイト数（パネルの幅で決める） */
 const winN = (): number => ($('.ladw').clientWidth >= 860 ? LADDER_N[0] : LADDER_N[1]);
 
-/** フィルタの帯: 画像の各行のフィルタ（Adam7 はパスごとの列） */
+/** フィルタの列: 画像の各行のフィルタ（Adam7 はパスごとの列） */
 function drawBand(): void {
   const m = M;
   if (!m) return;
@@ -407,12 +407,12 @@ function drawMain(): void {
   else if (k === 'r') lg = `${filterName(m.types[row])} ほかの残差 · 灰色が 0`;
   else if (k === 'b') lg = `0 → ${bitsTop} ビット/画素`;
   else if (k === 'p') lg = 'パス 1〜7';
-  else if (k === 'm') lg = '選んだ行の一致 → 写し元';
+  else if (k === 'm') lg = '選んだ行の一致 → コピー元';
   if (k === 'r' && preview < 0) lg = '残差 · 灰色が 0';
   txt('#iv-lg', lg);
   drawOverlay();
 }
-/** 選んだ行・窓、一致の矢印、パスの番号 */
+/** 選んだ行・表示範囲、一致の矢印、パスの番号 */
 function drawOverlay(): void {
   const m = M;
   ox.clearRect(0, 0, ov.width, ov.height);
@@ -423,7 +423,7 @@ function drawOverlay(): void {
     dpr = ov.width / Math.max(1, iv.clientWidth),
     [p, py] = rowPass(L, row),
     y = p.y0 + py * p.dy;
-  /* 一致: 選んだ行の一致を塗り、写し元へ弧を引く */
+  /* 一致: 選んだ行の一致を塗り、コピー元へ弧を引く */
   if (lay$.value === 'm' && preview < 0) {
     ox.fillStyle = 'rgba(0,0,0,.45)';
     ox.fillRect(0, 0, ov.width, ov.height);
@@ -458,7 +458,7 @@ function drawOverlay(): void {
       );
     }
   }
-  /* 選んだ行（両端の印）と窓 */
+  /* 選んだ行（両端のマーク）と表示範囲 */
   const [pa, pb] = [Math.floor((x0 * 8) / L.bitsPerPixel), Math.floor(((x0 + curN) * 8 - 1) / L.bitsPerPixel)],
     [xa] = rowPixelXY(L, row, Math.min(p.w - 1, pa)),
     [xb] = rowPixelXY(L, row, Math.min(p.w - 1, pb)),
@@ -479,7 +479,7 @@ function drawOverlay(): void {
   txt('#iv-row', String(row));
 }
 
-/* 画像を押して行と窓を選ぶ。指を乗せた所は読み値に出す */
+/* 画像をクリックして行と表示範囲を選ぶ。マウスを乗せた位置の値を下に表示する */
 function pixelAt(e: PointerEvent | MouseEvent): [number, number] | null {
   const m = M;
   if (!m) return null;
@@ -516,7 +516,7 @@ iv.addEventListener('keydown', (e) => {
   } else x0 += d[1] * Math.max(1, curN >> 1);
   update();
 });
-/** 行 r の画素 px を窓の 1/4 ほどの所に置く */
+/** 行 r の画素 px を表示範囲の 1/4 ほどの位置に置く */
 function select(r: number, px: number): void {
   const m = M;
   if (!m) return;
@@ -586,7 +586,7 @@ function drawCmp(): void {
     cvs.height = L.height;
     if (d) ctx2d(cvs).putImageData(new ImageData(d as Uint8ClampedArray<ArrayBuffer>, L.width, L.height), 0, 0);
     if (cmpv$.value === 'o') {
-      /* 元の画像に行ごとのフィルタの帯を重ねる */
+      /* 元の画像に行ごとのフィルタの列を重ねる */
       const x = ctx2d(cvs),
         col = FC.map(css),
         w = Math.max(2, Math.round(L.width / 24));
@@ -701,7 +701,7 @@ function countColors(d: Uint8ClampedArray): number {
 function palette(ok: boolean): void {
   ct$.disable('3', !ok);
   const b = $<HTMLButtonElement>('#p-ct button[data-v="3"]');
-  b.title = ok ? COLOR_TYPES[3][2] : '色が 256 を超えるため選べません';
+  b.title = ok ? COLOR_TYPES[3][2] : '256 色を超えるため選べません';
   if (!ok && ct$.value === '3') ct$.set('6');
 }
 /** 元のファイルのままでは読めず、対象を「再符号化」に切り替えたか */
@@ -732,7 +732,7 @@ async function loadFile(f: File): Promise<void> {
     $('#in-tab').dataset.src = 'file';
     setImage(imgs.file, [r.h >> 1, r.w >> 2]);
   } catch {
-    /* ブラウザが読めない PNG（CRC の誤り・途中で切れたものなど）は、自前の復号器で読めた所まで出す */
+    /* ブラウザが読めない PNG（CRC の誤り・途中で切れたものなど）は、独自のデコーダで読めた所まで表示する */
     const b = new Uint8Array(await f.arrayBuffer());
     try {
       if (!isPng(b)) throw new Error('PNG でない');
@@ -753,9 +753,9 @@ async function loadFile(f: File): Promise<void> {
       setImage(imgs.file, [d.height >> 1, d.width >> 2]);
     } catch {
       ms.className = 'msg er';
-      ms.textContent = `${f.name} を画像として読めませんでした`;
-      /* 見本を選んでいる間はこの行が隠れているので、知らせでも出す */
-      toast(`${f.name} を画像として読めませんでした`);
+      ms.textContent = `${f.name} を画像として読めませんでした。`;
+      /* サンプル画像を選んでいる間はこの行が隠れているので、通知でも表示する */
+      toast(`${f.name} を画像として読めませんでした。`);
     }
   }
 }

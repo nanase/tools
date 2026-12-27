@@ -1,6 +1,6 @@
 /**
  * 光路の図の背景: 巻雲の高さから見下ろした雲海と、まわりに浮かぶ同じ姿勢の氷の粒。
- * 粒の向きは選んだハロの母集団から引くので、板は水平にそろい、向きのそろわない結晶はばらばらに散る
+ * 粒の向きは選んだハロの結晶の種類から引くので、板は水平にそろい、向きのそろわない結晶はばらばらに散る
  */
 import { dot, type RGB, type View } from './ice';
 import type { V3 } from './labels';
@@ -45,7 +45,7 @@ const DAY: Tone = [
     [74, 96, 132],
   ];
 
-/** 背景の控え（高度が 14° より上なら色が変わらないので、高度を動かす間も作り直さない） */
+/** 背景のキャッシュ（高度が 14° より上なら色が変わらないので、高度を動かす間も作り直さない） */
 const kept = new Map<string, string>();
 export function backdrop(e: number, moon: boolean, W = 560, H = 380): string {
   const t = moon ? 1 : Math.round(20 * step(1, 14, e)) / 20,
@@ -95,7 +95,7 @@ interface Grain {
   r: number;
   faces: { n: V3; d: string }[];
 }
-/** 粒の控え。場所と向きは結晶の種類だけで決めるので、高度を動かしても粒は跳ばない */
+/** 粒のキャッシュ。場所と向きは結晶の種類だけで決めるので、高度を動かしても粒は跳ばない */
 const grains = new WeakMap<Population, Grain[]>();
 
 function grow(pop: Population, V: View, W: number, H: number): Grain[] {

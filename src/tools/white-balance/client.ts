@@ -1,5 +1,5 @@
 /**
- * ホワイトバランスのページの入口。場面を画素の表にし（重いので少しずつ）、光を当てて RAW を作り、
+ * ホワイトバランスのページのエントリポイント。場面を画素の表にし（重いので少しずつ）、光を当てて RAW を作り、
  * 選んだホワイトバランスのゲインで現像して描く。光を変えたときだけ RAW を作り直し、設定を変えたときは現像だけする
  */
 
@@ -164,7 +164,7 @@ const endPick = (): void => {
 cv.addEventListener('pointerup', endPick);
 cv.addEventListener('pointercancel', endPick);
 
-/* 色温度の帯: 上半分で ▼（光）、下半分で △（設定） */
+/* 色温度のバー: 上半分で ▼（光）、下半分で △（設定） */
 const PAD = 14;
 let dragging: 'l0' | 'l1' | 's' | null = null;
 const stripAt = (e: PointerEvent): { T: number; top: boolean } => {
@@ -347,7 +347,7 @@ function draw(): void {
     const p = S.pt ?? [...S.scene.pick];
     Sw = rawAt(sh, W, H, p[0], p[1]);
     at = p as [number, number];
-    mode = '<b>スポイト</b>　押した所を白に';
+    mode = '<b>スポイト</b>　クリックした位置を白に';
   } else {
     Sw = rawOf(ONE, cctSpec(S.sT));
     const p = PRESET[S.wb];
@@ -372,7 +372,7 @@ function draw(): void {
   setText('#wb-ro', `WB ${local ? '場所ごと' : `${wbName(S.wb)}${sT ? ` ${fmtK(sT)}` : ''}`}`);
   setText('#n-l0', isTwo ? '光 1' : '光');
 
-  /* 帯 */
+  /* 色温度のバー */
   const marks: Mark[] = [{ T: S.l0T, label: isTwo ? '光 1' : '光' }];
   if (isTwo) marks.push({ T: l1T, label: '光 2' });
   if (sT) marks.push({ T: sT, up: true });
@@ -425,19 +425,23 @@ function draw(): void {
     );
     setText(
       '#o-r3s',
-      !sT || Math.abs(dT) < 100 ? '' : dT > 0 ? '光より青い光と見なし、赤を強める' : '光より赤い光と見なし、青を強める',
+      !sT || Math.abs(dT) < 100
+        ? ''
+        : dT > 0
+          ? '実際より青い光と見なし、赤を強める'
+          : '実際より赤い光と見なし、青を強める',
     );
   }
 }
 
-/* ---------- 色温度の帯 ---------- */
+/* ---------- 色温度のバー ---------- */
 interface Mark {
   T: number;
   label?: string;
   up?: boolean;
 }
 let grad: string[] | null = null;
-/** 帯の色: 太陽光の設定で写した、その色温度の光の白 */
+/** バーの色: 太陽光の設定で撮影した、その色温度の光の白 */
 function gradCols(): string[] {
   if (grad) return grad;
   const g = gainsFrom(rawOf(ONE, cctSpec(5200)));

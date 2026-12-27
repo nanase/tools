@@ -1,5 +1,5 @@
 /**
- * 画像の拡大縮小のページの入口。単独は結果の画像と拡大鏡、比較は同じ範囲を手法ごとに並べ、一覧は手法 × 画像の表にする。
+ * 画像の拡大縮小のページのエントリポイント。単独は結果の画像と拡大鏡、比較は同じ範囲を手法ごとに並べ、一覧は手法 × 画像の表にする。
  * 画面の 1 画素に出力の 1 画素が対応するよう、キャンバスは端末の画素の大きさで描く
  */
 
@@ -63,10 +63,10 @@ interface Entry extends Omit<Sample, 'c'> {
   failed?: boolean;
 }
 const images: Entry[] = SAMPLES.map((s) => ({ ...s }));
-/** 画像ファイルの見本を読み終える前の代わり。大きさは見本と同じにして、操作と大きさの表示を先に使えるようにする */
+/** 画像ファイルのサンプル画像を読み終える前の代わり。大きさはサンプル画像と同じにして、操作と大きさの表示を先に使えるようにする */
 const BLANK = mkImg(768, 512, new Uint8ClampedArray(768 * 512 * 4));
 const entry = (id: string): Entry => images.find((e) => e.id === id) ?? images[0];
-/** 画像ファイルの見本は、選んだときに読む */
+/** 画像ファイルのサンプル画像は、選んだときに読む */
 function load(e: Entry): void {
   if (!e.file || e.img || e.loading) return;
   e.loading = true;
@@ -85,7 +85,7 @@ function load(e: Entry): void {
   el.onerror = () => {
     e.loading = false;
     e.failed = true;
-    if (S.img === e.id) $('#rz-msg').textContent = 'この画像を読み込めませんでした';
+    if (S.img === e.id) $('#rz-msg').textContent = 'この画像を読み込めませんでした。';
     schedule();
   };
   el.src = `${BASE}image-resize/${e.file}.webp`;
@@ -207,7 +207,7 @@ function drawView(cv: HTMLCanvasElement, img: Img, s: number, m: Method, cx: num
   blit(c, out, v.win.w, v.win.h, v.dx, v.dy, v.z);
   return v;
 }
-/** どの色の画像でも見える黒と白の枠 */
+/** どの色の画像でも見える黒と白の枠線 */
 function dualRect(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
   c.lineWidth = 3;
   c.strokeStyle = '#000';
@@ -378,7 +378,7 @@ function drawCmp(): void {
     r.classList.toggle('top', rank === 1);
     const pv = el.querySelector('.v') as HTMLElement;
     pv.textContent = ps[i] === null ? waitText(S.img) : `${psnrText(ps[i])} dB`;
-    pv.title = '正解との PSNR。拡大は縮めて戻した画像と元の画像、縮小は Lanczos8 の結果との差';
+    pv.title = '正解との PSNR。拡大では縮めて戻した画像と元の画像の差、縮小では Lanczos8 の結果との差';
   });
 }
 
@@ -565,8 +565,8 @@ function barStop(): void {
   bar.playing = false;
   S.playing = false;
   pp.classList.remove('on');
-  pp.title = '倍率を再生';
-  pp.setAttribute('aria-label', '倍率を再生');
+  pp.title = '倍率の変化を再生';
+  pp.setAttribute('aria-label', '倍率の変化を再生');
   barFrames.cancel();
   store('rz-s', S.s);
   schedule();
@@ -735,10 +735,10 @@ bindFileInput(null, fileIn, [], async (f) => {
     listKey = '';
     pickImage(id);
   } catch {
-    msg.textContent = 'この画像を読み込めませんでした';
+    msg.textContent = 'この画像を読み込めませんでした。';
   }
 });
-/* 重い見本は 1 枚ずつ、画面を止めないように作る */
+/* 重いサンプル画像は 1 枚ずつ、画面を止めないように作る */
 {
   const thumbs = $$<HTMLButtonElement>('button[data-i]', imgHost).map(
       (b) => [b.querySelector('canvas') as HTMLCanvasElement, b.dataset.i as string] as const,
@@ -757,11 +757,11 @@ function hint(): void {
   $('#rz-hint').textContent =
     S.mode === 'one'
       ? coarse
-        ? '押して拡大鏡　ドラッグで移動　2 本指で倍率'
-        : 'なぞって拡大鏡　ドラッグで移動　ホイールで倍率'
+        ? 'タップで拡大鏡　ドラッグで移動　2 本指で倍率を変更'
+        : 'マウスを乗せて拡大鏡　ドラッグで移動　ホイールで倍率を変更'
       : coarse
-        ? 'ドラッグで全部を移動'
-        : 'ドラッグで全部を移動　ホイールで倍率';
+        ? 'ドラッグですべての画像を移動'
+        : 'ドラッグですべての画像を移動　ホイールで倍率を変更';
 }
 function setMode(v: Mode): void {
   S.mode = v;

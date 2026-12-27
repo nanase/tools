@@ -16,8 +16,8 @@ const lam = '<mi>λ</mi>';
 <ul class="tl">
   <li>ろうそく・電球は黒体放射（プランクの式）で近似する。温度 <math><mi>T</mi></math> が低いほど赤い側が強い<Cite n={1} /></li>
   <li>晴天・曇天・日陰は CIE の昼光。色温度から <math set:html={`${symMi('M', '1')}<mo>,</mo>${symMi('M', '2')}`} /> を求め、3 つの基底を混ぜる<Fragment set:html={cite(2) + cite(3)} /></li>
-  <li>帯の上で動かした光は、4,000 K 未満を黒体、5,000 K 以上を昼光にし、その間は 2 つを混ぜる</li>
-  <li>蛍光灯は水銀の線と 3 つの蛍光体の山、LED は青の山と黄の蛍光体の広い山で近似する</li>
+  <li>色温度のバーで動かした光は、4,000 K 未満を黒体、5,000 K 以上を昼光にし、その間は 2 つを混ぜる</li>
+  <li>蛍光灯は水銀の輝線と 3 つの蛍光体のピーク、LED は青のピークと黄の蛍光体の広いピークで近似する</li>
 </ul>
 
 <h3>カメラの RAW</h3>
@@ -26,7 +26,7 @@ const lam = '<mi>λ</mi>';
 </div>
 <ul class="tl">
   <li><math><mi>R</mi></math> は物の分光反射率、<math><mi>E</mi></math> は光、<math set:html={symMi('S', 'k')} /> はカメラの感度</li>
-  <li>同じ白い紙でも、光が変われば <math set:html={`${symMi('C', 'R')}<mo>:</mo>${symMi('C', 'G')}<mo>:</mo>${symMi('C', 'B')}`} /> の比が変わる。これが色の転びの元</li>
+  <li>同じ白い紙でも、光が変われば <math set:html={`${symMi('C', 'R')}<mo>:</mo>${symMi('C', 'G')}<mo>:</mo>${symMi('C', 'B')}`} /> の比が変わる。これが色かぶりの原因</li>
   <li>色の名前の判定と色見本の分光反射率は、CIE 1931 の等色関数の近似で求める<Cite n={4} /></li>
 </ul>
 
@@ -37,8 +37,8 @@ const lam = '<mi>λ</mi>';
 </div>
 <ul class="tl">
   <li><math><mi>W</mi></math> は「白と見なす光」の RAW。光と同じなら白い紙の R・G・B がそろい、白く写る</li>
-  <li>色ごとに倍率を掛けるだけの補正で、目の順応のモデル（von Kries）と同じ形<Cite n={5} /></li>
-  <li><math><mi>M</mi></math> は 3 × 3 の色の行列。白をそろえた RAW を画面の線形 sRGB へ移す</li>
+  <li>色ごとに倍率を掛けるだけの補正で、色順応のモデル（von Kries）と同じ形<Cite n={5} /></li>
+  <li><math><mi>M</mi></math> は 3 × 3 の色変換行列。白をそろえた RAW を画面の線形 sRGB に変換する</li>
   <li>色かぶり補正は G の倍率を <math><mi>exp</mi><mo stretchy="false">(</mo><mo>−</mo><mn>0.006</mn><mo>×</mo><mtext>補正</mtext><mo stretchy="false">)</mo></math> にする</li>
 </ul>
 
@@ -47,16 +47,16 @@ const lam = '<mi>λ</mi>';
   <thead><tr><th>方法</th><th>白と見なす光 <math><mi>W</mi></math></th></tr></thead>
   <tbody>
     <tr><th>太陽光・電球など</th><td>決まった色温度の光の白の RAW</td></tr>
-    <tr><th>色温度</th><td>帯の △ の色温度の光の白の RAW</td></tr>
-    <tr><th>スポイト</th><td>押した所のまわり 7 × 7 画素の RAW の平均</td></tr>
+    <tr><th>色温度</th><td>バーの △ の色温度の光の白の RAW</td></tr>
+    <tr><th>スポイト</th><td>クリックした位置の周り 7 × 7 画素の RAW の平均</td></tr>
     <tr><th>オート（平均を灰色に）<Cite n={6} /></th><td>写真全体の RAW の平均</td></tr>
     <tr><th>オート（最も明るい所を白に）<Cite n={7} /></th><td>R + G + B の大きい 0.5 % の画素の RAW の平均</td></tr>
     <tr><th>場所ごと</th><td>画素ごとに、届いている光を混ぜた白の RAW</td></tr>
   </tbody>
 </table></div>
 <ul class="tl">
-  <li>グレーワールドは「世界の平均は灰色」と仮定する。青い海や緑の葉ばかりの写真では、その色を打ち消して反対の色に転ぶ</li>
-  <li>最も明るい所を白とする方法は、白い物か光の照り返しが写っていれば当たる</li>
+  <li>グレーワールドは「世界の平均は灰色」と仮定する。青い海や緑の葉ばかりの写真では、その色を打ち消して反対の色に偏る</li>
+  <li>最も明るい所を白とする方法は、白い物か光の反射が写っていればうまく補正できる</li>
 </ul>
 
 <h3>色温度とミレッド</h3>
@@ -65,19 +65,19 @@ const lam = '<mi>λ</mi>';
   <math display="block" set:html={`<mi>n</mi><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mn>0.3320</mn></mrow><mrow><mn>0.1858</mn><mo>−</mo><mi>y</mi></mrow></mfrac><mo>,</mo><mspace width="0.6em"/><mi>T</mi><mo>≈</mo><mn>449</mn><msup><mi>n</mi><mn>3</mn></msup><mo>+</mo><mn>3525</mn><msup><mi>n</mi><mn>2</mn></msup><mo>+</mo><mn>6823.3</mn><mi>n</mi><mo>+</mo><mn>5520.33</mn>`} />
 </div>
 <ul class="tl">
-  <li>色の違いは色温度の差より逆数（ミレッド）の差によく合う。帯はミレッドで等間隔に並べる</li>
+  <li>見た目の色の違いは、色温度の差よりもその逆数（ミレッド）の差によく対応する。バーの目盛りはミレッドで等間隔に並べる</li>
   <li>蛍光灯や LED の色温度は色度 <math><mi>x</mi><mo>,</mo><mi>y</mi></math> から求める相関色温度<Cite n={8} /></li>
-  <li>オートやスポイトで決めた <math><mi>W</mi></math> は、B と R の比が同じになる色温度を帯の △ に出す</li>
+  <li>オートやスポイトのときは、決まった <math><mi>W</mi></math> と B・R の比が同じになる色温度をバーの △ に表示する</li>
 </ul>
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">
   <li>波長は 380〜730 nm を 5 nm ごと</li>
-  <li>カメラの感度は仮の値。R・G・B をそれぞれ 600・535・462 nm を中心とするガウスにし、650 nm から上を赤外カットで落とす</li>
-  <li>色の行列 <math><mi>M</mi></math> は、色見本 24 色を昼光 D65 で写した値に最小二乗で合わせ、白が白に移るように行ごとに縮める</li>
+  <li>カメラの感度は仮の値。R・G・B をそれぞれ 600・535・462 nm を中心とするガウスにし、650 nm 以上の波長を赤外カットフィルタで落とす</li>
+  <li>色変換行列 <math><mi>M</mi></math> は、色見本 24 色を昼光 D65 で撮影した値に最小二乗法で合わせ、白が白に変換されるように行ごとに倍率を掛ける</li>
   <li>色見本などの分光反射率は昼光で同じ色に見えるもののうち最も滑らかなもの（2 階差分の 2 乗和が最小）</li>
-  <li>カメラの設定の色温度は太陽光 5,200 K、日陰 7,000 K、曇天 6,000 K、電球 2,700 K（光の電球に合わせた）、蛍光灯 5,000 K（色かぶり補正 +16）</li>
-  <li>露出は光の当たる強さの大きい方から 10 % の所に合わせ、さらに 0.82 倍にする</li>
+  <li>カメラの設定の色温度は太陽光 5,200 K、日陰 7,000 K、曇天 6,000 K、電球 2,700 K（光の「電球」と同じ値）、蛍光灯 5,000 K（色かぶり補正 +16）</li>
+  <li>露出は光の当たる強さの大きい方から 10 % の位置に合わせ、さらに 0.82 倍にする</li>
   <li>写真は 800 × 500 画素で、画素ごとに 2 × 2 の点を平均する</li>
 </ul>
 
@@ -87,7 +87,7 @@ const lam = '<mi>λ</mi>';
   <Ref for="昼光の基底">D. B. Judd, D. L. MacAdam, and G. Wyszecki, “Spectral distribution of typical daylight as a function of correlated color temperature,” <i>JOSA</i>, vol. 54, no. 8, pp. 1031–1040, 1964</Ref>
   <Ref for="CIE の昼光と等色関数">CIE 015:2018, <i>Colorimetry</i>, 4th ed., 2018</Ref>
   <Ref for="等色関数の近似">C. Wyman, P.-P. Sloan, and P. Shirley, “Simple analytic approximations to the CIE XYZ color matching functions,” <i>Journal of Computer Graphics Techniques</i>, vol. 2, no. 2, pp. 1–11, 2013</Ref>
-  <Ref for="色ごとの倍率による順応">J. von Kries, “Chromatic adaptation,” <i>Festschrift der Albrecht-Ludwigs-Universität</i>, 1902（D. L. MacAdam 訳, <i>Sources of Color Science</i>, MIT Press, 1970）</Ref>
+  <Ref for="色ごとの倍率による色順応">J. von Kries, “Chromatic adaptation,” <i>Festschrift der Albrecht-Ludwigs-Universität</i>, 1902（D. L. MacAdam 訳, <i>Sources of Color Science</i>, MIT Press, 1970）</Ref>
   <Ref for="グレーワールド">G. Buchsbaum, “A spatial processor model for object colour perception,” <i>Journal of the Franklin Institute</i>, vol. 310, no. 1, pp. 1–26, 1980</Ref>
   <Ref for="最も明るい所を白に">E. H. Land and J. J. McCann, “Lightness and retinex theory,” <i>JOSA</i>, vol. 61, no. 1, pp. 1–11, 1971</Ref>
   <Ref for="相関色温度の近似">C. S. McCamy, “Correlated color temperature as an explicit function of chromaticity coordinates,” <i>Color Research &amp; Application</i>, vol. 17, no. 2, pp. 142–144, 1992</Ref>

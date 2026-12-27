@@ -76,7 +76,7 @@ export const FIG: FigHalo[] = [
     pop: PLATE,
     none: (e) =>
       Number.isNaN(parAz(e))
-        ? `光源の高度が ${PAR_MAX.toFixed(1)}° を超えると、側面から入った光が次の側面で全反射して出られないため、幻日は出ません`
+        ? `光源の高度が ${PAR_MAX.toFixed(1)}° を超えると、側面から入った光が次の側面で全反射して出られないため、幻日は出ません。`
         : null,
     ok: (p, d, e) => p.length === 2 && family(p) === 1 && Math.abs(altOf(d) - e) < 0.6 && azOf(d) < -10,
   },
@@ -88,8 +88,8 @@ export const FIG: FigHalo[] = [
     none: (e) =>
       Number.isNaN(czaAlt(e))
         ? e < 0
-          ? '光源が地平線の下にあると、光が上の底面に入れないため、環天頂アークは出ません'
-          : `光源の高度が ${CZA_MAX.toFixed(1)}° を超えると、上の底面から入った光が側面で全反射して出られないため、環天頂アークは出ません`
+          ? '光源が地平線の下にあると光が上の底面に入れないため、環天頂アークは出ません。'
+          : `光源の高度が ${CZA_MAX.toFixed(1)}° を超えると、上の底面から入った光が側面で全反射して出られないため、環天頂アークは出ません。`
         : null,
     ok: (p, d) => p.length === 2 && p[0] === 1 && family(p) === 2 && Math.abs(azOf(d)) < 8 && d[2] > 0,
   },
@@ -111,9 +111,9 @@ export const FIG: FigHalo[] = [
     pop: COLUMN,
     none: (e) =>
       e < R22 + 1
-        ? `光源の高度が約 ${Math.ceil(R22 + 1)}° より低いと、下端接弧は地平線の下に隠れます`
+        ? `光源の高度が約 ${Math.ceil(R22 + 1)}° より低いと、下端接弧は地平線の下に隠れます。`
         : e >= 32
-          ? '光源の高度が 32° 以上では、下端接弧は上端接弧とつながって外接ハロになります'
+          ? '光源の高度が 32° 以上では、下端接弧は上端接弧とつながって外接ハロになります。'
           : null,
     ok: (p, d, e) => p.length === 2 && family(p) === 1 && Math.abs(azOf(d)) < 3 && altOf(d) < e - 15 && d[2] > 0,
     gap: 0.04,
@@ -134,8 +134,8 @@ export const FIG: FigHalo[] = [
       p120On(e)
         ? null
         : e < 1
-          ? '光源が地平線に近いと、水平な底面から光がほとんど入らないため、120° 幻日は出ません'
-          : '光源が真上にあると、光が側面で反射しても方位が変わらないため、120° 幻日は出ません',
+          ? '光源が地平線に近いと水平な底面から光がほとんど入らないため、120° 幻日は出ません。'
+          : '光源が真上にあると光が側面で反射しても方位が変わらないため、120° 幻日は出ません。',
     ok: (p, d, e) =>
       p.length === 4 &&
       p[0] === 1 &&
@@ -161,7 +161,7 @@ export const FIG: FigHalo[] = [
     pop: PLATE,
     none: (e) =>
       Number.isNaN(chaAlt(e))
-        ? `光源の高度が ${CHA_MIN.toFixed(1)}° より低いと、側面から入った光が下の底面で全反射して出られないため、環水平アークは出ません`
+        ? `光源の高度が ${CHA_MIN.toFixed(1)}° より低いと、側面から入った光が下の底面で全反射して出られないため、環水平アークは出ません。`
         : null,
     ok: (p, d) => p.length === 2 && p[1] === 2 && family(p) === 2 && Math.abs(azOf(d)) < 8 && d[2] > 0,
   },
@@ -170,13 +170,13 @@ export const FIG: FigHalo[] = [
     name: '太陽柱',
     cry: '少し傾いた薄い板',
     pop: P({ orient: 'plate', ca: 0.15, tilt: 4 }),
-    none: (e) => (e > 15 ? '光源が高いと柱は短く淡くなり、見分けにくくなります' : null),
+    none: (e) => (e > 15 ? '光源が高いと柱は短く淡くなり、見分けにくくなります。' : null),
     ok: (_p, d, e) => Math.abs(azOf(d)) < 0.8 && altOf(d) > e + 1.5 && altOf(d) < e + 10,
   },
   {
     k: 'parry',
     name: 'パリーアーク',
-    cry: 'Parry の向きの柱（側面 2 枚が水平）',
+    cry: 'パリーの向きの柱（側面 2 枚が水平）',
     pop: P({ orient: 'parry', ca: 2 }),
     ok: (p, d, e) =>
       p.length === 2 &&
@@ -191,7 +191,7 @@ export const FIG: FigHalo[] = [
     cry: '長い対角線のまわりに傾いた板',
     pop: P({ orient: 'lowitz', ca: 0.25, tilt: 0.5, rot: 20 }),
     none: (e) =>
-      e >= 55 ? '光源の高度が約 55° を超えると、幻日のすぐ上へ向かう光線は、板をどれだけ傾けても見つかりません' : null,
+      e >= 55 ? '光源の高度が約 55° を超えると、幻日のすぐ上へ向かう光線は板をどれだけ傾けても見つかりません。' : null,
     ok: (p, d, e) => {
       const a = ang(d, altaz(e, 0));
       return p.length === 2 && a > 20 && a < 26 && d[1] > 0 && altOf(d) > e + 2.5 && altOf(d) < e + 6;
@@ -232,7 +232,7 @@ export interface FigRay {
   pts: V3[];
   inDir: V3;
   outDir: V3;
-  /** Lowitz の姿勢だけ: 板が回る軸（向かい合う頂点を結ぶ長い対角線）の向き */
+  /** ローウィッツの姿勢だけ: 板が回る軸（向かい合う頂点を結ぶ長い対角線）の向き */
   axis?: V3;
 }
 
@@ -392,11 +392,11 @@ export function caption(
   const w = Number.isNaN(wedge) ? '—' : `${wedge.toFixed(1)}°`,
     md = Number.isNaN(wedge) ? '—' : `${minDev(N550, wedge).toFixed(2)}°`,
     cry = R.axis ? h.cry.replace('傾いた', ` ${tiltOf(R).toFixed(1)}° 傾いた`) : h.cry,
-    mid = R.path.length > 2 ? `、中で ${R.path.slice(1, -1).map(faceName).join('・')} に反射してから` : '';
+    mid = R.path.length > 2 ? `、中で${R.path.slice(1, -1).map(faceName).join('・')} に反射してから` : '';
   return {
     path: R.path.map(faceName).join(' → '),
     text:
-      `${cry}。${src}の光は${faceName(a)}から入り${mid}、${faceName(b)}から出ます。` +
+      `${cry}。${src}の光は${faceName(a)} から入り${mid}、${faceName(b)} から出ます。` +
       (R.path.length === 2 ? `2 つの面のなす角は ${w} で、プリズムと同じように光を曲げます。` : ''),
     wedge: w,
     minDev: md,

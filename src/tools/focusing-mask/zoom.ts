@@ -35,7 +35,7 @@ export function bindZoom(hooks: ZoomCtx) {
     else store('zoom', V.zoom);
     hooks.view();
     if (nfftOf(V.C) !== n0) {
-      /* 点像の範囲だけが変わるので、少ない帯の計算を飛ばす */
+      /* 点像の範囲だけが変わるので、少ない波長域の計算を飛ばす */
       hooks.rerun(true);
     } else hooks.refresh();
   }

@@ -65,14 +65,14 @@ function face(n: number, N: number, whole: boolean): HTMLCanvasElement {
 const CELL = 4,
   SHIFT = [0.15, 0.17],
   SPREAD = 0.03;
-/** 板の影: 板を粗い升目に平均し、ずらしてぼかす */
+/** 板の影: 板を粗いマス目に平均し、ずらしてぼかす */
 function shadow(p: Plate): HTMLCanvasElement {
   const M = 40,
     ext = 1.5,
     sum = new Float32Array(M * M),
     cnt = new Float32Array(M * M),
     at = Uint8Array.from({ length: p.N }, (_, i) => (((i + 0.5 - p.N / 2) * 2) / p.n / ext + 1) * (M / 2));
-  /* 升目より十分に細かいので、1 つおきに拾う */
+  /* マス目より十分に細かいので、1 つおきに拾う */
   for (let j = 0; j < p.N; j += 2)
     for (let i = 0; i < p.N; i += 2) {
       const c = at[j] * M + at[i];

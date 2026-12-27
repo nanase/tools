@@ -135,7 +135,7 @@ describe('LZW', () => {
   });
 
   it('辞書が埋まったまま続く（deferred clear の）データも読める', () => {
-    /* Clear を出さない符号化器を試験の中で作る */
+    /* Clear を出さないエンコーダを試験の中で作る */
     const a = noise(40000, 4, 5),
       m = 2,
       clear = 4,
@@ -336,7 +336,7 @@ describe('画面の計算', () => {
       d = decodeLzw(e.data, 3, a.length, { trace: true }),
       v = encView(d.trace as NonNullable<typeof d.trace>, 8);
     for (let i = 0; i < e.trace.n; i++) {
-      /* Clear の直前に足した番号は、復号器の記録に現れない */
+      /* Clear の直前に足した番号は、デコーダの記録に現れない */
       if (e.trace.code[i + 1] === 8) continue;
       expect(v.added[i]).toBe(e.trace.added[i]);
     }
@@ -412,7 +412,7 @@ describe('画面の計算', () => {
     expect(b.rows).toBe(v.f.h);
   });
 
-  it('途中まで受信したインターレースは粗い絵で全体を埋める', () => {
+  it('途中まで受信したインターレースは粗い画像で全体を埋める', () => {
     const img = noise(64 * 64, 4),
       e = encodeLzw(interlace(img, 64, 64), 2),
       /* 1 パス目（8 行）より少し多い長さ */

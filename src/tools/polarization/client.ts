@@ -24,19 +24,19 @@ const more = $<HTMLInputElement>('#pol-x');
 const s = initial();
 
 /* ---------- 時刻と自動の回転 ---------- */
-/** 触るまでは見本として自動で回す。動きを減らす設定では、見どころの角度で止めておく */
+/** 操作されるまではデモとして自動で回す。動きを減らす設定では、見どころの角度で止めておく */
 let auto = !RM.matches;
-/** 例を開いてからの時間 [s]。見本の進み方を決める */
+/** 例を開いてからの時間 [s]。デモの進み方を決める */
 let demo = 0;
 let t = 0;
 /** 電圧の行き先。分子は少しずつ向きを変える */
 let volt = 0;
-/** 見本の 1 往復の半分と、その中で回り始める時刻・回る長さ [s] */
+/** デモの 1 往復の半分と、その中で回り始める時刻・回る長さ [s] */
 const LEG = 7;
 const WAIT = 1.2;
 const TURN = 3.4;
 
-/** 人が触ったので、見本をやめる */
+/** 操作されたので、デモをやめる */
 function touched(): void {
   auto = false;
   loop.start();
@@ -85,7 +85,7 @@ const viewLoss = watch(viewFig, () => {
 const reason = (e: unknown): string =>
   isUnsupportedGL(e)
     ? 'このブラウザでは WebGL2 を使えないため、図を表示できません。'
-    : '図を準備できませんでした。ページを読み込み直してください。';
+    : '図を準備できませんでした。ページを再読み込みしてください。';
 
 /** 図の大きさを CSS に合わせる */
 function measure(): void {
@@ -216,7 +216,7 @@ const see = new Toggle($('#pol-see'), {
 });
 storeToggle($('#pol-see'));
 for (const el of [slider, more]) el.addEventListener('pointerdown', touched);
-/* 選んである値を押したときも、見本を止める */
+/* 選んである値をクリックしたときも、デモを止める */
 $('#pol-volt').addEventListener('click', touched);
 slider.addEventListener('input', () => {
   s.ang = Number(slider.value);
@@ -243,7 +243,7 @@ function turnTo(deg: number, near: number): void {
   s.ang = Math.abs(a - round) < near ? round : a;
 }
 type Grab = { x: number; y: number; to: (x: number, y: number, dx: number, dy: number) => void };
-/** 押した所で start が返す動作を、離すまで続ける */
+/** 押した位置で start が返す動作を、離すまで続ける */
 function drag({ el, hit }: Fig, start: (x: number, y: number) => Grab['to'] | null): void {
   let g: Grab | null = null;
   const at = (e: PointerEvent): [number, number] => {
@@ -279,7 +279,7 @@ function drag({ el, hit }: Fig, start: (x: number, y: number) => Grab['to'] | nu
     touched();
   });
 }
-/** 板を回している間は、指でページを送らない */
+/** 板を回している間は、指でスクロールさせない */
 let turning = false;
 for (const { hit } of [benchFig, viewFig]) {
   hit.addEventListener('touchmove', (e) => turning && e.cancelable && e.preventDefault(), { passive: false });

@@ -1,7 +1,7 @@
 /* カメラレンズのページだけのスタイル（共通は src/styles/site.css） */
 
 /* 断面と収差の図（.lsk）: 光を描くので、地はテーマによらず黒にし、図の中は暗いテーマの色で描く。
-   波長の色は F・d・C 線（収差の図）と、断面の拡大図の印の h・g・F・e・d・C・r 線 */
+   波長の色は F・d・C 線（収差の図）と、断面の拡大図のマークの h・g・F・e・d・C・r 線 */
 .lsk{
   --screen:var(--vf-black);--grid:var(--vf-grid);--grid-2:var(--vf-grid-2);--screen-ink:var(--vf-ink-2);--ink:var(--vf-ink);--ch1:var(--vf-ch1);--ch2:var(--vf-ch2);
   --wl-f:#7ea2ff;--wl-d:#6cd085;--wl-c:#ff7d70;
@@ -72,7 +72,7 @@
 /* 天体のガイド（月のほかの天体の位置に、月と同じ大きさの円） */
 .gd{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;filter:drop-shadow(0 0 1px #000)}
 .gd circle{fill:none;stroke:#ff9a1f;stroke-width:1.5px;vector-effect:non-scaling-stroke}
-/* 計算中の印は、右上の全画面のボタンの左へ */
+/* 計算中の表示は、右上の全画面のボタンの左へ */
 .lv .busy-mark:not(.center){right:48px;top:13px}
 
 /* 全画面: 左に映像（3:2 で収まる大きさ）と左下の見取り図、右に入力の行 */
@@ -91,7 +91,7 @@
 .v-spp{margin-left:auto}
 @media (--max-559){.v-spp{margin-left:0}}
 
-/* 見取り図（map.ts）。夕暮れの模型なので、色はテーマによらない */
+/* 見取り図（map.ts）。夕暮れの場面なので、色はテーマによらない */
 .mapw{background:#0b0f14;overflow:hidden}
 .mapw svg{display:block;width:100%;height:auto;overflow:visible}
 .scope text.mp-t{font-size:10px;fill:#e6e8e4;paint-order:stroke;stroke:rgb(0 0 0 / .6);stroke-width:2.4px;stroke-linejoin:round}

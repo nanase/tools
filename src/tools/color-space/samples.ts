@@ -1,5 +1,5 @@
 /**
- * 見本の絵。写真はホワイトバランスのページの public/white-balance/<photo>.jpg（800 × 500、画像生成で作ったもの）を同じ URL で読む。
+ * サンプル画像。写真はホワイトバランスのページの public/white-balance/<photo>.jpg（800 × 500、画像生成で作ったもの）を同じ URL で読む。
  * 色票はコードで描く（写真では色の値が決まらないため）
  */
 import { mulberry32 } from '@lib/num/rng';
@@ -45,8 +45,8 @@ export const CHART_HEX = [
 ] as const;
 
 /**
- * 色票を描く。地は暗い灰色。面ごとの色が立体の 1 点に重ならないよう、±3 の小さなざらつきを足す
- * （種つきの乱数で毎回同じ絵にする）
+ * 色票を描く。背景は暗い灰色。面ごとの色が立体の 1 点に重ならないよう、±3 の小さなノイズを足す
+ * （シードを固定した乱数で毎回同じ画像にする）
  */
 export function drawChart(c: CanvasRenderingContext2D): void {
   c.fillStyle = '#262626';

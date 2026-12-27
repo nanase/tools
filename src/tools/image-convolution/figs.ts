@@ -23,7 +23,7 @@ export interface Proj {
 }
 const at = (p: Proj, u: number, v: number, z = 0): P2 => [p.ox + u * p.ux + v * p.vx, p.oy + u * p.uy + v * p.vy - z];
 
-/* ---------- カーネルの表: 升ごとの柱（正）と穴（負） ---------- */
+/* ---------- カーネルの表: マスごとの柱（正）と穴（負） ---------- */
 export interface Bar {
   g: SVGGElement;
   /** 面を高さ h（負は穴の深さ）に置き直す */
@@ -31,13 +31,13 @@ export interface Bar {
   text: SVGTextElement;
 }
 let uid = 0;
-/** 升 sh × sv の台を作る。avail は使える幅 */
+/** マス sh × sv の台を作る。avail は使える幅 */
 export function barTable(box: HTMLElement, sh: number, sv: number, avail: number): { bars: Bar[]; hmax: number } {
   const V = 0.74,
     SX = 0.4,
     SY = 0.13,
     s = Math.min(sh > 3 || sv > 3 ? 50 : 60, (avail - 14) / (sh + SX * sv)),
-    /* 段が多いほど低くして、後ろの升の数値を隠さない */
+    /* 段が多いほど低くして、後ろのマスの数値を隠さない */
     hmax = s * (sh > 5 || sv > 5 ? 0.28 : sh > 3 || sv > 3 ? 0.3 : 0.33),
     M = 0.12 * s,
     p: Proj = { ux: s, uy: SY * s, vx: -SX * s, vy: V * s, ox: SX * s * sv + 7 + M * 0.3, oy: hmax + M + 2 },
@@ -166,7 +166,7 @@ export function surface(
   }
   poly([at(p, 0, n, Z), at(p, 0, 0, Z), at(p, n, 0, Z)], false);
   g.stroke();
-  /* 端の 1 列をくり返して、面を外の縁まで延ばす */
+  /* 端の 1 列を繰り返して、面を外の縁まで延ばす */
   const z = (j: number, i: number) => (H ? Math.min(1, H[Math.min(n - 1, j) * n + Math.min(n - 1, i)] / top) : 0);
   for (let j = 0; j < n; j++)
     for (let i = 0; i < n; i++) {
@@ -213,15 +213,15 @@ export function surface(
 /* ---------- 窓の計算: 画素の板の上に、カーネルの板を重ねる ---------- */
 export interface Layers {
   key: string;
-  /** 画素の升（(sh + 2) × (sv + 2)）と、その値の文字 */
+  /** 画素のマス（(sh + 2) × (sv + 2)）と、その値の文字 */
   cells: { p: SVGPolygonElement; h: SVGPolygonElement; t: SVGTextElement }[];
-  /** カーネルの升と係数の文字 */
+  /** カーネルのマスと係数の文字 */
   plate: { p: SVGPolygonElement; t: SVGTextElement }[];
   svg: SVGSVGElement;
   /** カーネルの板を、垂直の軸のまわりに th [rad] 回して置く */
   turn(th: number): void;
 }
-/** 図の寸法。升が多いほど斜めの傾きを小さくして升を広げ、7 × 7 でも数値を読める大きさに保つ */
+/** 図の寸法。マスが多いほど斜めの傾きを小さくしてマスを広げ、7 × 7 でも数値を読める大きさに保つ */
 export function layerSize(sh: number, sv: number, avail: number) {
   const cols = sh + 2,
     rows = sv + 2,

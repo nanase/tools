@@ -116,7 +116,7 @@ export const CASES: Readonly<Record<CaseId, Case>> = {
   },
   tape: {
     name: '透明なテープ',
-    say: 'テープを出た光は色ごとに振動が違い、2 枚目を通ると色が付きます。',
+    say: 'テープを出た光は色ごとに振動のしかたが違い、2 枚目を通ると色が付きます。',
     els: [P(-2.8, 0), { k: 'tape', x: -0.2, a: 45, name: '透明なテープ' }, P(2.7, 90)],
     turn: [2],
     knob: '2 枚目の透過軸',
@@ -144,7 +144,7 @@ export const IDS = Object.keys(CASES) as CaseId[];
 export const ITEMS: readonly PickItem<CaseId>[] = IDS.map((v) => ({ v, name: CASES[v].name, note: '' }));
 export const isScene = (id: CaseId): id is SceneId => id in SCENES;
 
-/** 立体の図と景色で共有する値 */
+/** 立体図と景色で共有する値 */
 export interface State {
   id: CaseId;
   /** 回している偏光板の透過軸 [度] */

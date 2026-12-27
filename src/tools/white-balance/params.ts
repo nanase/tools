@@ -21,7 +21,7 @@ export const LP: ParamDef = {
   notation: 'plain',
   inputmode: 'decimal',
   format: { input: int, step: int, text: (x) => `${int(x)} %` },
-  bad: '数を入れてください（例 100）',
+  bad: '数値を入力してください（例: 100）。',
   pre: [
     [0, '0'],
     [50, '50'],
@@ -47,7 +47,7 @@ export const TINT: ParamDef = {
   notation: 'plain',
   inputmode: 'decimal',
   format: { input: int, view: signed, step: signed, text: signed },
-  bad: '数を入れてください（例 0）',
+  bad: '数値を入力してください（例: 0）。',
   pre: [
     [-20, '−20'],
     [0, '0'],

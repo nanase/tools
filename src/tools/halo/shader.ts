@@ -45,7 +45,7 @@ mat3 rz(float t) { float c = cos(t), s = sin(t); return mat3(c, s, 0.0, -s, c, 0
 mat3 ry(float t) { float c = cos(t), s = sin(t); return mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c); }
 mat3 rx(float t) { float c = cos(t), s = sin(t); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }
 
-/* 姿勢（結晶 → 世界）: 0 ランダム、1 板、2 柱、3 Parry、4 Lowitz */
+/* 姿勢（結晶 → 世界）: 0 ランダム、1 板、2 柱、3 パリー、4 ローウィッツ */
 mat3 orient(vec4 a) {
   int o = int(a.x + 0.5);
   float tw = 2.0 * PI;
@@ -82,7 +82,7 @@ int pick() {
   return k;
 }
 
-/* 母集団 k の結晶 1 個に、進む向き dw（世界の座標）の光を通す。当たって出れば dw を出ていく向きにして true */
+/* 種類 k の結晶 1 個に、進む向き dw（世界の座標）の光を通す。当たって出れば dw を出ていく向きにして true */
 bool through(int k, inout vec3 dw, float n) {
   vec4 B = uPopB[k], C = uPopC[k];
   int np = C.y > 0.5 ? 20 : 8;
@@ -209,7 +209,7 @@ const float BMS = 3.996e-3, BME = 4.44e-3, HM = 1.2, GM = 0.8;
 const vec3 BO = vec3(0.650e-3, 1.881e-3, 0.085e-3);
 uniform float uAod;
 
-/* 高さ h [km] の密度: Rayleigh・Mie・オゾン（25 km を頂点にした三角形） */
+/* 高さ h [km] の密度: 空気の分子・エーロゾル・オゾン（25 km を頂点にした三角形） */
 vec3 dens(float h) { return vec3(exp(-h / HR), exp(-h / HM), max(0.0, 1.0 - abs(h - 25.0) / 15.0)); }
 vec3 ext(vec3 dn) { return BR * dn.x + vec3(BME * uAod) * dn.y + BO * dn.z; }
 

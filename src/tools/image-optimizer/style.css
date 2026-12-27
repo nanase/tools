@@ -1,6 +1,6 @@
 /* 画像の最適化のページだけのスタイル（共通は src/styles/site.css） */
 
-/* 枠の並び（B 案）。スマホは 入力 → 画像 → 計算結果 → 候補。
+/* パネルの並び（B 案）。スマホは 入力 → 画像 → 計算結果 → 候補。
    PC は左の列に 入力・計算結果、右の列に 画像、その下に全幅で 候補 */
 .a-in{order:1}.a-img{order:2}.a-out{order:3}.a-cand{order:4}
 @media (--pc){
@@ -8,7 +8,7 @@
   .a-cand{grid-area:cand}
 }
 
-/* WebP の印の色（このページだけの色。紫はサイトの決まりの値） */
+/* WebP のマークの色（このページだけの色。紫はサイトの決まりの値） */
 .a-cand{--io-webp:#a03c8c}
 @media (--dark){.a-cand{--io-webp:#e58ad6}}
 
@@ -30,7 +30,7 @@
 .io-fms{min-width:0;overflow:hidden;text-overflow:ellipsis;font:500 13px/1.35 var(--mono);color:var(--ink-2)}
 .m.key dt,.m.key dd{font-weight:700;color:var(--ink)}
 
-/* ファイルの大きさの横の探索の状態。桁が増えても切れないよう縮めない。押すと候補の枠へ移る */
+/* ファイルの大きさの横の探索の状態。桁が増えても切れないよう縮めない。クリックすると候補のパネルへ移る */
 .io-size{display:flex;align-items:center;gap:10px;min-width:0;white-space:nowrap}
 .io-size>#o-size{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .io-st{display:inline-flex;align-items:center;gap:6px;flex:none;font:400 12px/1.5 var(--sans);letter-spacing:0;color:var(--ink-2);text-decoration:none;border-radius:3px}
@@ -42,7 +42,7 @@
 .io-ic.done::before{content:"";width:12px;height:7px;margin-top:-3px;box-sizing:border-box;border:solid var(--ink);border-width:0 0 2px 2px;rotate:-45deg}
 @media (prefers-reduced-motion:reduce){.io-ic.run::before{animation:none}}
 
-/* 保存の分割ボタン: 左で保存、右の ▾ でほかの取り出し方のメニューを開く（このページで作った部品） */
+/* 保存の分割ボタン: 左で保存、右の ▾ でコピーのメニューを開く（このページで作った部品） */
 .io-split{position:relative;display:inline-flex;align-items:stretch;border:1px solid var(--line-2);border-radius:4px;background:var(--surface)}
 .io-split>button{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;padding:0 11px;border:0;background:none;color:var(--ink);font:500 12.5px/1 var(--sans);cursor:pointer}
 .io-split>button:hover:not(:disabled){background:var(--inset)}
@@ -64,7 +64,7 @@
 .io-menu small{font-size:12px;font-weight:400;color:var(--ink-3)}
 
 /* ---------- 画像 ---------- */
-/* 画像の上に描く印（拡大の範囲）は、どの色の画像でも見えるよう黒と白を重ねる。透明な所は市松で見せる */
+/* 画像の上に描くマーク（拡大の範囲）は、どの色の画像でも見えるよう黒と白を重ねる。透明な所は市松模様で見せる */
 /* 画像は原寸より大きくせず、PC では高さ 400px までに収める（画素は縮めず、表示だけを縮める）。
    入力・計算結果・画像・候補を一度に見渡せるようにするため */
 .iv{position:relative;width:100%;max-width:min(100%,var(--iw,9999px),calc(var(--ivh,560px) * var(--ar,1.333)));margin:0 auto;border:1px solid var(--line);line-height:0;cursor:crosshair;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
@@ -124,7 +124,7 @@
 .io-tb td{padding:6px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
 .io-tb .n{text-align:right;font-family:var(--mono)}
 .io-tb tr.bad td{color:var(--ink-3)}
-/* 選んだ候補は見出しの下に固定する。下限未満でも選んだ印（左の橙の線）は残す */
+/* 選んだ候補は見出しの下に固定する。下限未満でも選んだマーク（左の橙の線）は残す */
 .io-tb tr.best td{position:sticky;top:var(--th,31px);z-index:1;font-weight:700;background:var(--inset);border-bottom-color:var(--line-2)}
 .io-tb tr.best td:first-child{box-shadow:inset 3px 0 var(--accent)}
 .io-tb tr.best.bad td{color:var(--warn)}

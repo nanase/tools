@@ -24,13 +24,13 @@
 
 /* 設定と結果: 選んだ内容だけを出す */
 .hl-off{display:none}
-/* 既定値と違う設定のある内容に印を付ける */
+/* 既定値と違う設定のある内容に点を付ける */
 .hl-tab:has([data-tab="ray"] .mod) #p-tab [data-v="ray"]::after,
 .hl-tab:has([data-tab="cry"] .mod) #p-tab [data-v="cry"]::after,
 .hl-tab:has([data-tab="cloud"] .mod) #p-tab [data-v="cloud"]::after,
 .hl-tab:has([data-tab="view"] .mod) #p-tab [data-v="view"]::after{content:"";position:absolute;top:4px;right:3px;width:5px;height:5px;border-radius:50%;background:currentColor}
 #p-tab button{position:relative}
-/* 選んでいる母集団だけに当てはまる設定をまとめる */
+/* 選んでいる結晶の種類だけに当てはまる設定をまとめる */
 .hl-one{margin-top:8px;padding:4px 0 0 10px;border-left:3px solid var(--line-2)}
 .hl-cap{margin:2px 8px 0;color:var(--ink-2);font:700 13px/1.5 var(--sans)}
 .hl-foot{margin:6px 0 0;color:var(--ink-3);font-size:12.5px;text-align:right}
@@ -89,7 +89,7 @@
 .xcap{margin:8px 2px 0;color:var(--ink-2);font-size:13.5px;line-height:1.7}
 [data-tab="ray"] :is(.ptab,.metrics){margin-top:6px}
 
-/* 母集団の行: 選んでいる母集団の値を出す */
+/* 結晶の種類の行: 選んでいる種類の値を出す */
 .popc .chip{min-width:0}
 .popc .chip.add{border-style:dashed}
 
@@ -104,7 +104,7 @@
 .ph-pair figcaption{margin-top:4px;color:var(--ink-3);font-size:12.5px;line-height:1.6}
 .ph-meta{margin:0;color:var(--ink-2);font-size:13px;line-height:1.7}
 
-/* 全画面: 左に空（枠を埋めるよう端を切る）、右に入力の行、左下に小さな光路の図 */
+/* 全画面: 左に空（領域を埋めるよう端を切る）、右に入力の行、左下に小さな光路の図 */
 .fs{position:fixed;inset:0;z-index:40;display:grid;grid-template-columns:minmax(0,1fr) 360px;background:var(--bg)}
 .fs-v{position:relative;min-width:0;min-height:0;background:var(--vf-black);container-type:size}
 .fs-v>.hv{width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0}

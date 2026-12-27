@@ -1,6 +1,6 @@
 /**
  * プリズムとレンズのページの描画。光線は浮動小数の画像（lib/optics/light-buffer.ts）に足し込んで黒地に出す。
- * 部品と選んだ印はその上に Canvas 2D で描く
+ * 部品と選択中の表示はその上に Canvas 2D で描く
  */
 import { LightBuffer } from '@lib/optics/light-buffer';
 import { cssOf, enc } from '@lib/optics/spectral-color';
@@ -15,7 +15,7 @@ export interface View {
   dpr: number;
 }
 export const KNOB_GAP = 18;
-/** 選んだ印・つまみの色（黒地に合わせた橙） */
+/** 選択中の表示・つまみの色（黒地に合わせた橙） */
 const ACC = '#ff8a4c';
 const NB = 90;
 
@@ -50,7 +50,7 @@ export class Light extends LightBuffer {
   }
 }
 
-/** 部品・スクリーンに映った色・選んだ印を描く */
+/** 部品・スクリーンに映った色・選択中の表示を描く */
 export function drawParts(
   ctx: CanvasRenderingContext2D,
   v: View,

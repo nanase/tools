@@ -13,11 +13,11 @@ export interface Done {
   method: Method;
   n: number;
   coded: Coded;
-  /** 復号した絵 */
+  /** 復号した画像 */
   rec: Pic;
 }
 
-/** コマごとに書くときは、どのコマも前のコマに頼らない。まとめて渡すコマ数 */
+/** コマごとに記録するときは、どのコマも前のコマに依存しない。まとめて渡すコマ数 */
 const INTRA_CHUNK = 5;
 /** 映像を仕事に分ける */
 export function jobsOf(src: readonly Pic[], method: Method, step: number, gop: number): Job[] {

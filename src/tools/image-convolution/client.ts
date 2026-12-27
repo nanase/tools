@@ -1,7 +1,7 @@
 /**
- * 画像の畳み込みのページの入口: 画像とカーネル → 出力の画像を計算し、走査線より上を出力・下を入力にした 1 枚の画像、
+ * 画像の畳み込みのページのエントリポイント: 画像とカーネル → 出力の画像を計算し、走査線より上を出力・下を入力にした 1 枚の画像、
  * 止めている間だけ窓に付く拡大鏡、窓の積和、カーネルの係数（上下のドラッグで編集）と |H| を描く。
- * 「入力ごとに配る」では、入力の画素ごとにカーネルの写しを配って足していく（Smith の図 24-14）
+ * 「入力ごとに配る」では、入力の画素ごとにカーネルのコピーを配って足していく（Smith の図 24-14）
  */
 
 import { bindFileInput, loadImageElement } from '@lib/imgfmt/file';
@@ -179,7 +179,7 @@ const px = (r: number, c: number) => {
   return rr < 0 || cc < 0 ? 0 : SRC.v[rr * W + cc];
 };
 
-/* ---------- 入力ごとに配る: 入力の画素ごとにカーネルの写しを足す（外の画素も配り終えると出力と同じ） ---------- */
+/* ---------- 入力ごとに配る: 入力の画素ごとにカーネルのコピーを足す（外の画素も配り終えると出力と同じ） ---------- */
 let ACC: Float32Array | null = null,
   ACCQ = 0;
 const kr = (): [number, number] => {
@@ -292,7 +292,7 @@ function overlay(): void {
 /* ---------- 窓に付く小さな拡大鏡 ---------- */
 let loupeKey = '',
   loupeCells: HTMLElement[] = [];
-/** 窓の中と、まわり 1 画素。升の幅は cs。橙の四角がカーネルの範囲 */
+/** 窓の中と、まわり 1 画素。マスの幅は cs。橙の四角がカーネルの範囲 */
 function magnifier(cs: number): void {
   const k = curK(),
     [r0, c0] = curRC(),
@@ -520,7 +520,7 @@ function editK(n: number, v: number): void {
   knCh.set('' as KindName);
   recompute(true);
 }
-/** 係数の升に、上下のドラッグと矢印キーの編集を付ける */
+/** 係数のマスに、上下のドラッグと矢印キーの編集を付ける */
 function bindCell(c: SVGGElement, n: number): void {
   c.setAttribute('tabindex', '0');
   c.dataset.n = String(n);
@@ -608,7 +608,7 @@ function kernelUI(): void {
   for (const p of PARAMS) $(`#p-${p.k}`).hidden = !!S.kern || !(USES[S.kn] ?? []).includes(p.k as ParamKey);
   viewCh.disable('in', isNC());
   paintH();
-  txt($('#o-op'), isMedian() ? 'メディアン' : isGrad() ? '勾配の大きさ' : S.corr ? '相関' : '畳み込み');
+  txt($('#o-op'), isMedian() ? 'メディアン' : isGrad() ? '勾配強度' : S.corr ? '相関' : '畳み込み');
 }
 /** カーネルの周波数特性 |H|（0 の周波数を中央に、直線の目盛り） */
 function paintH(): void {
@@ -650,7 +650,7 @@ function render(): void {
   txt(oY, scatter() ? '—' : f3(OUT.v[r * W + c] ?? 0));
   txt(sShow, SHOW === 'clip' ? '0〜1' : SHOW === 'abs' ? `0〜${GAIN}` : `±${GAIN}（0 が灰色）`);
   txt(sLg, scatter() ? '線より上: 途中の出力　下: 入力' : '線より上: 出力　下: 入力');
-  txt(sSt, S.view === 'in' && isNC() ? '「配る」は線形のカーネルだけです' : '');
+  txt(sSt, S.view === 'in' && isNC() ? '「入力ごとに配る」を使えるのは線形のカーネルだけです' : '');
   trkF.style.width = `${p * 100}%`;
   trkT.style.left = `${p * 100}%`;
   trk.setAttribute('aria-valuenow', String(Math.round(p * 100)));
@@ -666,20 +666,20 @@ const P = new ParamGroup<ParamKey>(PARAMS, (v) => {
   recompute(true);
 });
 V = P.values();
-/** 画像として読めなかったファイルと、取得できなかった月面の画像の知らせ */
+/** 画像として読めなかったファイルと、取得できなかった月面の画像のメッセージ */
 const mFile = $('#m-file');
 /** ファイルを選ぶか、手持ちでない画像の種類を押すか、手描きで描くたびに増やす。その後に届いた前の読み込みは、成功も失敗も画面に出さない */
 let picked = 0;
-/** 選んだファイルを読めなかった知らせを出している。後から届いた同梱の画像の失敗で消さない */
+/** 選んだファイルを読めなかったメッセージを表示している。後から届いた同梱の画像の失敗で消さない */
 let unread = false;
 /** 取得できなかった画像。選んでいる間は、代わりの画像を表示していることを知らせる */
 const failed = { chart: false, moon: false };
 function failNote(): void {
   const alt = failed.chart ? '点と線の絵' : 'テスト画像';
   if (S.src === 'moon' && failed.moon)
-    mFile.textContent = `月面の画像を取得できませんでした。代わりに${alt}を表示しています`;
+    mFile.textContent = `月面の画像を取得できませんでした。代わりに${alt}を表示しています。`;
   if (S.src === 'chart' && failed.chart)
-    mFile.textContent = `テスト画像を取得できませんでした。代わりに${alt}を表示しています`;
+    mFile.textContent = `テスト画像を取得できませんでした。代わりに${alt}を表示しています。`;
 }
 const srcCh = new Choice<SrcName>($('#p-src'), (v) => {
   if (v === 'own') {
@@ -692,7 +692,7 @@ const srcCh = new Choice<SrcName>($('#p-src'), (v) => {
   useSrc();
   recompute();
 });
-/* 手持ちでない画像の種類を押したら、読み込みを取り消して知らせを消す。選んでいる種類の押し直しは Choice が知らせないので、押下で受ける */
+/* 手持ちでない画像の種類を押したら、読み込みを取り消してメッセージを消す。選んでいる種類の押し直しは Choice が知らせないので、押下で受ける */
 $('#p-src').addEventListener('click', (e) => {
   const v = (e.target as Element).closest<HTMLElement>('button[data-v]')?.dataset.v;
   if (!v || v === 'own') return;
@@ -733,7 +733,7 @@ function ownImage(f: File): void {
   unread = false;
   const fail = (): void => {
     if (id !== picked) return;
-    mFile.textContent = `${f.name} を画像として読めませんでした`;
+    mFile.textContent = `${f.name} を画像として読めませんでした。`;
     unread = true;
   };
   if (!f.type.startsWith('image/')) {
@@ -750,7 +750,7 @@ function ownImage(f: File): void {
     recompute();
   }, fail);
 }
-/* 選んでいるボタンを押しても Choice は知らせないので、選択の窓はボタンから直に開く */
+/* 選んでいるボタンを押しても Choice は知らせないので、選択のダイアログはボタンから直接開く */
 bindFileInput($('#p-src button[data-v="own"]'), $<HTMLInputElement>('#fileIn'), [stage], ownImage, {
   strictDrag: false,
 });

@@ -1,6 +1,6 @@
 /**
- * 色空間のページの入口。絵の画素を色の立体・色度図・分布に並べ、載せた色と選んだ範囲をどの図でも同じに示す。
- * 立体は stage.ts、色度図・分布・絵の上の印は charts.ts、計算は color.ts・pixels.ts・solid.ts が受け持つ
+ * 色空間のページのエントリポイント。画像の画素を色の立体・色度図・分布に並べ、追加した色と選んだ範囲をどの図でも同じに示す。
+ * 立体は stage.ts、色度図・分布・画像の上のマークは charts.ts、計算は color.ts・pixels.ts・solid.ts が受け持つ
  */
 
 import { pixelRatio } from '@lib/gfx/canvas';
@@ -90,7 +90,7 @@ const cv = $<HTMLCanvasElement>('#cs-cv'),
   mk = $<HTMLCanvasElement>('#cs-mk'),
   grid = $('#cs-grid');
 
-/* ---------- 設定（色空間・形・表示・見本の絵は Choice が保存する） ---------- */
+/* ---------- 設定（色空間・形・表示・サンプル画像は Choice が保存する） ---------- */
 
 const spC = new Choice<Space>($('#cs-sp'), (v) => go(v, st.shape));
 const shC = new Choice<Shape>($('#cs-sh'), (v) => go(st.sp, v));
@@ -156,7 +156,7 @@ cutIn.addEventListener('input', () => {
 function syncMotion(): void {
   st.dur = RM.matches ? 0 : DUR;
   spinBtn.toggleAttribute('disabled', RM.matches);
-  spinBtn.title = RM.matches ? '動きを減らす設定のため止めています' : '';
+  spinBtn.title = RM.matches ? '動きを減らす設定のため停止しています' : '';
   if (RM.matches && st.spin) {
     st.spin = false;
     spinBtn.setAttribute('aria-pressed', 'false');
@@ -304,7 +304,7 @@ cv.addEventListener('pointercancel', endPtr);
 cv.addEventListener(
   'wheel',
   (ev) => {
-    /* 拡大・縮小の端ではページを送る */
+    /* 拡大・縮小の端ではページをスクロールする */
     if ((ev.deltaY > 0 && st.zoom <= ZMIN + 1e-6) || (ev.deltaY < 0 && st.zoom >= ZMAX - 1e-6)) return;
     ev.preventDefault();
     const r = cv.getBoundingClientRect();
@@ -336,10 +336,10 @@ cv.addEventListener('keydown', (ev) => {
   else if (ev.key === '0') resetView();
 });
 
-/* ---------- 絵 ---------- */
+/* ---------- 画像 ---------- */
 
 let loadSeq = 0;
-/** 見本の絵を読む。写真はホワイトバランスのページの写真を同じ URL で読み、320 × 200 に縮める */
+/** サンプル画像を読む。写真はホワイトバランスのページの写真を同じ URL で読み、320 × 200 に縮める */
 async function loadSample(id: string): Promise<void> {
   const s = SAMPLES.find((x) => x.id === id) ?? SAMPLES[0],
     seq = ++loadSeq;
@@ -359,10 +359,10 @@ async function loadSample(id: string): Promise<void> {
     if (seq === loadSeq) failName(s.name);
   }
 }
-/** 読み込めなかったことを絵の上に知らせる。絵・名前・大きさは前の画像のまま残す（食い違わないように） */
+/** 読み込めなかったことを画像の上に表示する。画像・名前・大きさは前の画像のまま残す（食い違わないように） */
 const perr = $('#cs-perr');
 function failName(name: string): void {
-  setText(perr, `読み込めない画像 · ${name}。前の絵のままです`);
+  setText(perr, `${name} を画像として読めませんでした。前の画像を表示しています。`);
   perr.hidden = false;
 }
 /** 手元の画像を読む（読み込みのボタンと、ページへのドラッグ＆ドロップ） */
@@ -394,7 +394,7 @@ async function loadFile(file: File | undefined): Promise<void> {
   }
 }
 
-/** 絵を画素の表にし、図に載せる点・載せる色を決め直す */
+/** 画像を画素の表にし、図に描く点・追加する色を決め直す */
 function setImage(
   src: CanvasImageSource | ((c: CanvasRenderingContext2D) => void),
   w: number,
@@ -409,7 +409,7 @@ function setImage(
   const P = analyze(pctx.getImageData(0, 0, w, h).data, w, h),
     pts = samplePoints(P);
   im = { P, name, ...pts, ...axesOf(P, st.sp) };
-  /* 載せた色: 前の絵から取った色は外し、空なら色相のまとまりから 4 色を選ぶ */
+  /* 追加した色: 前の画像から取った色は外し、空なら色相のまとまりから 4 色を選ぶ */
   st.cols = st.cols.filter((c) => !c.px);
   if (!st.cols.length) st.cols = autoPick(P);
   st.sel = 0;
@@ -456,13 +456,13 @@ document.addEventListener('drop', (ev) => {
   void loadFile(ev.dataTransfer?.files[0]);
 });
 
-/* 絵の上: 選んだ画素のほかを暗くし、載せた色の印を出す */
+/* 画像の上: 選んだ画素のほかを暗くし、追加した色のマークを表示する */
 let PR: PicRect | null = null;
 function layoutPic(): void {
   if (!im) return;
   const box = mk.getBoundingClientRect();
   PR = picRect(box.width, box.height, im.P.w, im.P.h);
-  /* 絵の canvas を絵の置き場に合わせる（地の市松を絵の内側だけに出す） */
+  /* 画像の canvas を画像の表示範囲に合わせる（背景の市松模様を画像の内側だけに表示する） */
   for (const c of [pic, dim]) {
     const t = c.style;
     /* 小さい画像を大きく出すときは、画素の境界を保つ（ぼかすと、押しても取れない中間の色が見える） */
@@ -518,7 +518,7 @@ function drawLinked(): void {
 
 /* ---------- 選択 ---------- */
 
-/** 指で触る画面か（選び方の知らせを替える） */
+/** 指で触る画面か（選び方の案内を切り替える） */
 const COARSE = matchMedia('(pointer:coarse)');
 const selT = $('#cs-selt'),
   selX = $<HTMLButtonElement>('#cs-selx'),
@@ -554,7 +554,7 @@ function selText(k: SelKey, pct: string): string {
   if (k.k === 'pic') {
     const [x0, x1] = lohi(k.x0, k.x1),
       [y0, y1] = lohi(k.y0, k.y1);
-    return selHtml(['絵の範囲', `${x1 - x0 + 1} × ${y1 - y0 + 1} 画素`], [pct]);
+    return selHtml(['画像の範囲', `${x1 - x0 + 1} × ${y1 - y0 + 1} 画素`], [pct]);
   }
   return selHtml([`${k.n + 1} 番の色に近い色`, '（ΔE OK &lt; 0.05）'], [pct]);
 }
@@ -578,7 +578,7 @@ function clearSelection(redraw = true): void {
   st.mask = null;
   st.selN = 0;
   /* 指で触る画面の案内も、語の途中で折らない（selHtml） */
-  if (COARSE.matches) setHtml(selT, selHtml(['なし'], ['指で選ぶときは', '「範囲の選択」を入れます']));
+  if (COARSE.matches) setHtml(selT, selHtml(['なし'], ['指で選ぶときは', '「範囲の選択」をオンにします']));
   else setText(selT, 'なし');
   selT.classList.add('cs-none');
   selX.disabled = true;
@@ -607,7 +607,7 @@ function colsChanged(n: number, removed: boolean): void {
 
 /*
  * 指で範囲を選ぶ切り替え（指で触る画面だけに出す。2 つのボタンは同じ状態）。
- * 色度図と絵は縦にも横にも範囲を取るので、切りの間は縦に払うとページを送り、入れた間だけ指でなぞって選ぶ
+ * 色度図と画像は縦にも横にも範囲を取るので、オフの間は縦のスワイプでページをスクロールし、オンの間だけ指でなぞって選ぶ
  */
 const brBtns = [...document.querySelectorAll<HTMLButtonElement>('.cs-br')];
 const brushOn = (): boolean => brBtns[0]?.getAttribute('aria-pressed') === 'true';
@@ -618,7 +618,7 @@ for (const b of brBtns)
     grid.classList.toggle('cs-brush', on);
   });
 
-/* 色度図と分布の上のドラッグで範囲を選ぶ（分布は横だけなので、縦に払うとページを送る） */
+/* 色度図と分布の上のドラッグで範囲を選ぶ（分布は横だけなので、縦のスワイプでページをスクロールする） */
 function brush(c: HTMLCanvasElement, kind: 'xy' | 'hue' | 'lt'): void {
   const at = (ev: PointerEvent): [number, number] => {
     const r = c.getBoundingClientRect();
@@ -626,7 +626,7 @@ function brush(c: HTMLCanvasElement, kind: 'xy' | 'hue' | 'lt'): void {
   };
   c.addEventListener('pointerdown', (ev) => {
     if (!im || !primary(ev)) return;
-    /* 色度図は縦にも範囲を取るので、指では「範囲の選択」を入れた間だけ選ぶ（切りの間はページを送る） */
+    /* 色度図は縦にも範囲を取るので、指では「範囲の選択」がオンの間だけ選ぶ（オフの間はページをスクロールする） */
     if (kind === 'xy' && ev.pointerType === 'touch' && !brushOn()) return;
     c.setPointerCapture(ev.pointerId);
     const [px, py] = at(ev);
@@ -676,7 +676,7 @@ brush(xyc, 'xy');
 brush(hHue, 'hue');
 brush(hLt, 'lt');
 
-/* 絵: 押すと画素の色を載せる（6 色あれば選んだ色を置き換える）。ドラッグすると囲んだ範囲の画素を選ぶ */
+/* 画像: クリックすると画素の色を追加する（6 色あれば選んだ色を置き換える）。ドラッグすると囲んだ範囲の画素を選ぶ */
 let picDrag: {
   x0: number;
   y0: number;
@@ -739,7 +739,7 @@ pic.addEventListener('pointercancel', () => {
   drawMarks();
 });
 
-/* ---------- 載せた色 ---------- */
+/* ---------- 追加した色 ---------- */
 
 function refreshCols(): void {
   syncList();

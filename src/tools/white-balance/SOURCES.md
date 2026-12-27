@@ -1,8 +1,8 @@
 # ホワイトバランスの写真の作り方
 
-ホワイトバランスのページの 12 場面は、どれも画像生成で作った写真から作ります。
+ホワイトバランスのページの 12 場面は、すべて画像生成で作った写真から作ります。
 
-| 場面 | ファイル | 手直し |
+| 場面 | ファイル | 加工 |
 | --- | --- | --- |
 | 食卓 | [table.jpg](../../../public/white-balance/table.jpg) | なし |
 | 洗面所 | [washroom.jpg](../../../public/white-balance/washroom.jpg) | タイルと戸の青を強める |
@@ -10,7 +10,7 @@
 | 夜の書斎 | [study.jpg](../../../public/white-balance/study.jpg) | なし |
 | 部屋 | [room.jpg](../../../public/white-balance/room.jpg) | なし |
 | カフェ | [cafe.jpg](../../../public/white-balance/cafe.jpg) | なし |
-| 色見本 | [chart.jpg](../../../public/white-balance/chart.jpg) | 見本の面を灰色にして明るさをそろえる。色は 24 色の分光反射率で付ける |
+| 色見本 | [chart.jpg](../../../public/white-balance/chart.jpg) | 色見本の面を灰色にして明るさをそろえる。色は 24 色の分光反射率で付ける |
 | 紅葉の林 | [autumn.jpg](../../../public/white-balance/autumn.jpg) | なし |
 | 海辺 | [beach.jpg](../../../public/white-balance/beach.jpg) | なし |
 | 水槽 | [aquarium.jpg](../../../public/white-balance/aquarium.jpg) | 水の青を少し緑へ寄せる |
@@ -22,22 +22,22 @@
 ## 作り直し
 
 ```sh
-bun run data:white-balance-photos <置き場> [id ...]
+bun run data:white-balance-photos <フォルダ> [id ...]
 ```
 
-置き場はリポジトリの外のディレクトリで、元の写真 `<id>.png` を置きます。元の写真はリポジトリに入れません。縮小に ffmpeg を使います。手直しの中身は [scripts/white-balance-photos.ts](../../../scripts/white-balance-photos.ts) にあります。
+フォルダはリポジトリの外に置き、元の写真 `<id>.png` を置きます。元の写真はリポジトリに入れません。縮小に ffmpeg を使います。加工の内容は [scripts/white-balance-photos.ts](../../../scripts/white-balance-photos.ts) にあります。
 
 場面を足すときは、次の順に進めます。
 
-1. 下の指示文にならって写真を生成し、置き場に `<id>.png` として置く
-2. スクリプトの `PHOTOS` に id を足し、要るなら `TWEAKS` に手直しを書く
-3. スクリプトを動かし、`public/white-balance/<id>.jpg` を作る
-4. 場面のファイルで `surface('<id>', …)` を呼び、白い物や光る物の範囲を書く
+1. 下の指示文にならって写真を生成し、フォルダに `<id>.png` として置く
+2. スクリプトの `PHOTOS` に id を足し、必要なら `TWEAKS` に加工を書く
+3. スクリプトを実行し、`public/white-balance/<id>.jpg` を作る
+4. 場面のファイルで `surface('<id>', …)` を呼び、白い物や光る物の範囲を指定する
 
 ## 元の写真
 
 - 作り方: Codex の組み込みの画像生成（`image_gen`。OpenAI の画像生成）
-- ページの注記: 画像生成で作った画像から求めたこと、実在の場所や物を写したものではないことを書く
+- ページの注記: 画像生成で作った画像から求めたことと、実在の場所や物を写したものではないことを書く
 - 作った日: 2026-12-14
 - 大きさ: 約 1,580×1,000。スクリプトが 800×500 に縮める
 

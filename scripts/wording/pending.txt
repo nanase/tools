@@ -42,8 +42,6 @@ src/tools/antialias/style.css
 src/tools/antialias/view.ts
 # audio-corruption
 # autofocus
-design/pages/autofocus.md
-src/tools/autofocus/scenes.ts
 # b-tree
 design/pages/b-tree.md
 src/tools/b-tree/client.ts
@@ -112,13 +110,6 @@ src/tools/clustering/fig.ts
 src/tools/clustering/prototype.ts
 src/tools/clustering/style.css
 # color-space
-design/pages/color-space.md
-src/pages/color-space.astro
-src/tools/color-space/Theory.astro
-src/tools/color-space/charts.ts
-src/tools/color-space/client.ts
-src/tools/color-space/stage.ts
-src/tools/color-space/style.css
 # colorcode
 src/tools/colorcode/client.ts
 src/tools/colorcode/params.ts
@@ -148,11 +139,6 @@ src/tools/crystal-oscillator/client.ts
 src/tools/crystal-oscillator/cutaway.ts
 src/tools/crystal-oscillator/schematic.ts
 # demosaic
-design/pages/demosaic.md
-src/tools/demosaic/Theory.astro
-src/tools/demosaic/client.ts
-src/tools/demosaic/demosaic.ts
-src/tools/demosaic/params.ts
 # dft-dct
 design/pages/dft-dct.md
 src/pages/dft-dct.astro
@@ -262,23 +248,9 @@ test/fm-radio-play.test.ts
 # fm-synth
 # fm-synthesizer
 # focusing-mask
-design/pages/focusing-mask.md
-src/pages/focusing-mask.astro
-src/tools/focusing-mask/Theory.astro
-src/tools/focusing-mask/client.ts
-src/tools/focusing-mask/geometry.ts
-src/tools/focusing-mask/mask-view.ts
-src/tools/focusing-mask/panels.ts
-src/tools/focusing-mask/results.ts
-src/tools/focusing-mask/scope-view.ts
-src/tools/focusing-mask/state.ts
-src/tools/focusing-mask/style.css
 # game-sound
 # geyser
 # gif
-src/tools/gif/board.ts
-src/tools/gif/client.ts
-src/tools/gif/style.css
 # gps
 design/pages/gps.md
 src/tools/gps/SOURCES.md
@@ -305,15 +277,6 @@ src/tools/guitar/style.css
 src/tools/guitar/view.ts
 test/guitar-reopen.test.ts
 # halo
-src/tools/halo/Theory.astro
-src/tools/halo/client.ts
-src/tools/halo/compare.ts
-src/tools/halo/flock.ts
-src/tools/halo/notice.ts
-src/tools/halo/render.ts
-test/halo-client.test.ts
-test/halo-compare.test.ts
-test/halo-figure.test.ts
 # handwriting
 design/pages/handwriting.md
 scripts/handwriting-data.ts
@@ -333,30 +296,9 @@ src/tools/i2c/scene.ts
 src/tools/iir/client.ts
 src/tools/iir/style.css
 # image-convolution
-design/pages/image-convolution.md
-src/tools/image-convolution/client.ts
-src/tools/image-convolution/figs.ts
-src/tools/image-convolution/image.ts
-src/tools/image-convolution/params.ts
-src/tools/image-convolution/style.css
-test/image-convolution.test.ts
 # image-corruption
-src/tools/image-corruption/client.ts
-src/tools/image-corruption/params.ts
 # image-optimizer
-design/pages/image-optimizer.md
-src/pages/image-optimizer.astro
-src/tools/image-optimizer/client.ts
-src/tools/image-optimizer/params.ts
 # image-resize
-design/pages/image-resize.md
-scripts/image-resize-moon.ts
-scripts/image-resize-samples.ts
-src/tools/image-resize/SOURCES.md
-src/tools/image-resize/Theory.astro
-src/tools/image-resize/client.ts
-src/tools/image-resize/mech.ts
-src/tools/image-resize/resample.ts
 # image-stabilizer
 design/pages/image-stabilizer.md
 scripts/image-stabilizer-photos.ts
@@ -383,11 +325,6 @@ src/tools/jjy/params.ts
 # jjy-decoder
 src/tools/jjy-decoder/params.ts
 # jpeg
-design/pages/jpeg.md
-src/pages/jpeg.astro
-src/tools/jpeg/client.ts
-src/tools/jpeg/params.ts
-src/tools/jpeg/style.css
 # jupiter
 # kalman
 src/pages/kalman.astro
@@ -413,18 +350,6 @@ src/tools/led/energy-flat.ts
 src/tools/led/how.ts
 src/tools/led/kinds.ts
 # lens
-design/pages/lens.md
-src/tools/lens/Theory.astro
-src/tools/lens/client.ts
-src/tools/lens/lenses.ts
-src/tools/lens/map.ts
-src/tools/lens/notice.ts
-src/tools/lens/params.ts
-src/tools/lens/plot.ts
-src/tools/lens/render.ts
-src/tools/lens/section-light.ts
-src/tools/lens/spot-art.ts
-src/tools/lens/style.css
 # list-queue-stack
 design/pages/list-queue-stack.md
 src/tools/list-queue-stack/client.ts
@@ -608,16 +533,7 @@ src/tools/ping-traceroute/how.ts
 src/tools/ping-traceroute/player.ts
 src/tools/ping-traceroute/story.ts
 # png
-design/pages/png.md
-src/pages/png.astro
-src/tools/png/client.ts
-src/tools/png/huff.ts
-src/tools/png/params.ts
 # polarization
-design/pages/polarization.md
-src/tools/polarization/SOURCES.md
-src/tools/polarization/client.ts
-src/tools/polarization/scenery.ts
 # pole-zero
 src/tools/pole-zero/client.ts
 src/tools/pole-zero/style.css
@@ -636,9 +552,6 @@ src/tools/power-transmission/stage.ts
 src/tools/power-transmission/view.ts
 src/tools/power-transmission/world.ts
 # prism-lens
-design/pages/prism-lens.md
-src/tools/prism-lens/client.ts
-src/tools/prism-lens/params.ts
 # proper-motion
 # qr-code
 src/pages/qr-code.astro
@@ -695,14 +608,6 @@ src/tools/reverb/view.ts
 test/reverb-figure.test.ts
 # rhythm-machine
 # rolling-shutter
-src/pages/rolling-shutter.astro
-src/tools/rolling-shutter/Theory.astro
-src/tools/rolling-shutter/bake/gl.ts
-src/tools/rolling-shutter/bake/mesh.ts
-src/tools/rolling-shutter/bake/train.ts
-src/tools/rolling-shutter/client.ts
-src/tools/rolling-shutter/motion.ts
-src/tools/rolling-shutter/style.css
 # roundabout
 design/pages/roundabout.md
 src/tools/roundabout/client.ts
@@ -797,9 +702,6 @@ src/tools/suikinkutsu/client.ts
 src/tools/suikinkutsu/how.ts
 # sunrise
 # svg-theme-checker
-design/pages/svg-theme-checker.md
-src/tools/svg-theme-checker/client.ts
-src/tools/svg-theme-checker/style.css
 # tcp
 design/pages/tcp.md
 src/tools/tcp/SOURCES.md
@@ -869,8 +771,6 @@ src/tools/trumpet/solid-view.ts
 src/tools/trumpet/style.css
 # tuner
 # video-compression
-design/pages/video-compression.md
-src/tools/video-compression/clips.ts
 # violin
 design/pages/violin.md
 src/pages/violin.astro
@@ -915,15 +815,6 @@ src/tools/wavelet-denoise/client.ts
 src/tools/wavelet-denoise/params.ts
 test/wavelet-denoise-input.test.ts
 # white-balance
-design/pages/white-balance.md
-scripts/white-balance-photos.ts
-src/pages/white-balance.astro
-src/tools/white-balance/SOURCES.md
-src/tools/white-balance/Theory.astro
-src/tools/white-balance/client.ts
-src/tools/white-balance/how.ts
-src/tools/white-balance/params.ts
-src/tools/white-balance/wb.ts
 # wifi
 design/pages/wifi.md
 src/tools/wifi/SOURCES.md

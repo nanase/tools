@@ -1,5 +1,5 @@
 /**
- * カメラレンズのページの入口: レンズデータ → 近軸と実光線の計算 → 映像（WebGL2）・図・計算結果
+ * カメラレンズのページのエントリポイント: レンズデータ → 近軸と実光線の計算 → 映像（WebGL2）・図・計算結果
  */
 
 import { onContextLoss } from '@lib/gfx/context-loss';
@@ -156,7 +156,7 @@ if (R) {
     (e) => console.warn('lens: sky textures', e),
   );
 }
-/* 文脈を失ったら、描くのをやめて読み込み直しを頼む（halo と同じ知らせ）。準備の途中に失ったときも、描画の側が同じ知らせにする */
+/* 文脈を失ったら、描くのをやめて再読み込みを促す（halo と同じメッセージ）。準備の途中に失ったときも、描画側が同じメッセージにする */
 onContextLoss(canvas, {
   lost: () => {
     if (R) R.lose();
@@ -188,7 +188,7 @@ function view(): { x0: number; y0: number; w: number; h: number } {
   const z = Number(zoom$.value) || 1;
   let w = SENSOR.w / z,
     h = SENSOR.h / z;
-  /* 全画面で表示の枠が 3:2 でなければ、枠を埋めるようにセンサの端を切る */
+  /* 全画面で表示領域が 3:2 でなければ、領域を埋めるようにセンサの端を切る */
   const a = canvas.clientHeight ? canvas.clientWidth / canvas.clientHeight : SENSOR.w / SENSOR.h;
   if (a < (w / h) * 0.999) w = h * a;
   else if (a > (w / h) * 1.001) h = w / a;
@@ -364,7 +364,7 @@ function drawSection(): void {
   secView.set(p.light);
   $('#sec').setAttribute('aria-label', p.label);
   txt('#sec-st', ideal ? '収差なし' : `${st.sys.rx.name}`);
-  /* 凡例: 可視光のときは波長の帯、d 線だけのときは光束の色 */
+  /* 凡例: 可視光のときは波長の色の並び、d 線だけのときは光束の色 */
   const many = spec && !ideal;
   for (const e of document.querySelectorAll<HTMLElement>('.sec-d'))
     e.hidden = many || (!corner && e.classList.contains('sec-k'));

@@ -319,7 +319,7 @@ export function genTopo(): Img {
       }
     c.restore();
   };
-  /** 近くのいちばん高い所に印と高さを置く */
+  /** 近くのいちばん高い位置に標高点の記号と高さを置く */
   const peak = (x0: number, y0: number, n: string, sz: number): void => {
     let x = x0,
       y = y0;

@@ -1,4 +1,4 @@
-/** 立体の図に重ねる、振動の印・割合・名前・つまみ */
+/** 立体図に重ねる、振動のマーク・割合・名前・つまみ */
 import { CASES, isScene, pct, SCENES, type State } from './cases';
 import { disc, font, type G, INK, knob, vib, vibOf, word } from './glyph';
 import { type E, isLinear, power, swing } from './jones';

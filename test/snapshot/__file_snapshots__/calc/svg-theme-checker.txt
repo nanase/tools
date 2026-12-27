@@ -54,7 +54,7 @@
     {
       group: "よくある失敗",
       id: "ng-partial",
-      name: "背景だけ対応したカード",
+      name: "背景だけダークに対応したカード",
       本体: "2064 chars sha 7804c7b0d3a6 \"<svg xmlns=\\\"http://www.w3.org/2000/svg\\\" width=\\\"320\\\" height=\\\"170\\\" viewBox=\\\"0 0 32\"",
       行数: 42
     },

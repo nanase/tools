@@ -28,18 +28,18 @@ const MASK_NOTE: Record<MaskKind, string> = {
   carey:
     '<b>キャリー・マスク</b>（2009）。四分円 4 つの斜めの格子が、開きの違う 2 つの X 字の光条を作ります。ピントが合うと 2 つの X が対称に重なります。',
   hartmann:
-    '<b>ハルトマンマスク</b>。3 つの穴の像が、ピントが合うと 1 つに重なります。三角形の向きで手前か奥かが分かります。',
-  scheiner: '<b>シャイナーの円板</b>（C. Scheiner、1619）。2 つの穴の像が、ピントが合うと 1 つに重なります。',
+    '<b>ハルトマンマスク</b>。ピントが合うと 3 つの穴の像が 1 つに重なります。三角形の向きで手前か奥かが分かります。',
+  scheiner: '<b>シャイナーの円板</b>（C. Scheiner、1619）。ピントが合うと 2 つの穴の像が 1 つに重なります。',
   jwst: '<b>JWST の主鏡</b>。六角形 18 枚の鏡の縁が 6 本の大きな光条を、副鏡の縦の支柱が横の細い光条を作ります。口径は外接円の径です。',
-  image: '<b>画像のマスク</b>。白（または黒）の所が光を通します。',
+  image: '<b>画像のマスク</b>。白（または黒）の部分が光を通します。',
 };
 const IMAGE_HINT =
-  '<b>画像のマスク</b>。画像を選ぶか、左の円にドロップしてください。白（または黒）の所が光を通します。';
+  '<b>画像のマスク</b>。画像を選ぶか、左の円にドロップしてください。白（または黒）の部分が光を通します。';
 export const maskNote = (kind: MaskKind, hasImage: boolean): string =>
   kind === 'image' && !hasImage ? IMAGE_HINT : MASK_NOTE[kind];
 /** 説明の候補すべて（高さを測るときに、どの説明が高くなっても収まるようにする） */
 export const allMaskNotes = (): string[] => [...Object.values(MASK_NOTE), IMAGE_HINT];
-/** 説明の欄の data-ph に置く見本。いちばん長い説明（タグを除いた文字）。読み込み前の高さを仮に取る。測り直しは panels.ts の reserveHeight */
+/** 説明の欄の data-ph に置く仮の文。いちばん長い説明（タグを除いた文字）。読み込み前の高さを仮に取る。測り直しは panels.ts の reserveHeight */
 export const longestMaskNote = (): string =>
   allMaskNotes()
     .map((t) => t.replace(/<[^>]+>/g, ''))

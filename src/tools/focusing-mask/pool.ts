@@ -56,9 +56,9 @@ export class Pool {
     });
   }
 
-  /** 1 枚の点像（帯をすべて足したもの）。後から同じ lane に別の依頼が来たら null */
+  /** 1 枚の点像（波長域をすべて足したもの）。後から同じ lane に別の依頼が来たら null */
   async render(s: Scene, lane = ''): Promise<Img | null> {
-    /* 帯を交互に配る（短い波長ほど瞳の標本が多く遅いので、続きの区間で分けると偏る） */
+    /* 波長域を交互に配る（短い波長ほど瞳のサンプルが多く遅いので、続きの区間で分けると偏る） */
     const k = Math.min(this.ws.length, s.nb, s.N >= 2048 ? BIG_K : Infinity),
       parts = await this.run<Img>(
         lane,

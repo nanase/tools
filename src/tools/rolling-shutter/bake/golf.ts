@@ -154,7 +154,7 @@ export function course(): Mesh {
   }
   M.slab(-200, 200, -0.6, -0.12, -400, zf + 0.02, rough);
   M.slab(-200, 200, -0.3, -0.16, zf - 0.4, 4, rough);
-  // ティーの印と、球を載せる木のティー
+  // ティーマーカーと、球を載せる木のティー
   for (const x of [-1.55, 1.62]) M.ball([x, 0.045, -0.95], 0.055, mat('#d8402c', 0.2), 20);
   const bx = GOLF_BALL0[0];
   M.lathe(

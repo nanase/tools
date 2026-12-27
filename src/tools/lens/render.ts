@@ -186,7 +186,7 @@ export class Renderer {
       (next) => this.progs.set(ns, next),
       (e) => {
         this.failed.set(ns, { e });
-        /* 知らせは tick が出す */
+        /* メッセージは tick が出す */
         this.kick();
       },
     );
@@ -387,7 +387,7 @@ export class Renderer {
     if (!this.disp) return;
     const gl = this.gl,
       { p, u } = this.disp;
-    /* 失ったあとの描画は画面に届かない（失ったことの知らせは、このあとにイベントで届く） */
+    /* 失ったあとの描画は画面に届かない（失ったことの通知は、このあとにイベントで届く） */
     if (!gl.isContextLost()) this.drawn = true;
     gl.useProgram(p);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);

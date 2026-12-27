@@ -11,7 +11,7 @@ const plainF = (u: string, s = 3): ParamFormat => unitFormat((v) => sig(v, s), u
 
 /** 全体の入力（保存する） */
 export type Key = 'el' | 'age' | 'tau' | 'rough' | 'hc' | 'p2' | 'fov' | 'ev';
-/** 母集団ごとの入力（選んでいる母集団の値を出す） */
+/** 結晶の種類ごとの入力（選んでいる種類の値を出す） */
 export type PopKey = 'w' | 'tilt' | 'rot' | 'ca' | 'pyr' | 'd';
 
 export const ELEV: ParamDef = {
@@ -67,7 +67,7 @@ export const TAU: ParamDef = {
   nm: 'τ',
   sym: '<i>τ</i>',
   name: '雲の厚さ',
-  sub: '巻雲の光学的厚さ（真上に通したとき）。ハロが最も目立つのは 1 前後',
+  sub: '巻雲の光学的厚さ（鉛直に通したとき）。ハロが最も目立つのは 1 前後',
   unit: '',
   min: 0.02,
   max: 3,
@@ -199,21 +199,21 @@ export const EV: ParamDef = {
 
 export const PARAMS: ParamDef[] = [ELEV, AGE, TAU, ROUGH, HC, P2, FOV, EV];
 
-/* ---------- 母集団 ---------- */
+/* ---------- 結晶の種類 ---------- */
 
 export const W: ParamDef = {
   k: 'w',
   nm: '割合',
   sym: '<i>w</i>',
   name: '割合',
-  sub: '母集団の結晶の数の比（表面積をそろえた結晶で数える）。ほかの母集団との比だけが効く',
+  sub: '結晶の種類ごとの数の比（表面積をそろえた結晶で数える）。結果を左右するのはほかの種類との比だけ',
   unit: '%',
   min: 0,
   max: 100,
   v: 50,
   ph: '例 50',
   pre: [
-    [0, '0', 'この母集団を使わない'],
+    [0, '0', 'この種類を使わない'],
     [25, '25'],
     [50, '50'],
     [100, '100'],
@@ -228,7 +228,7 @@ export const TILT: ParamDef = {
   nm: 'σ',
   sym: '<i>σ</i>',
   name: '傾き',
-  sub: '向きのばらつき（標準偏差）。板は c 軸と鉛直、柱と Parry は c 軸と水平のなす角。小さいほどハロが鋭い',
+  sub: '向きのばらつき（標準偏差）。板は c 軸と鉛直、柱とパリーは c 軸と水平のなす角。小さいほどハロが鋭い',
   unit: '°',
   min: 0,
   max: 30,
@@ -250,7 +250,7 @@ export const ROT: ParamDef = {
   nm: '回転',
   sym: '',
   name: '回転',
-  sub: 'Parry は側面が水平からずれる角、Lowitz は長い対角線のまわりに回る角のばらつき（標準偏差）。90° は一様に全回転',
+  sub: 'パリーは側面が水平からずれる角、ローウィッツは長い対角線のまわりに回る角のばらつき（標準偏差）。90° は一様に全回転',
   unit: '°',
   min: 0,
   max: 90,
@@ -260,7 +260,7 @@ export const ROT: ParamDef = {
     [1, '1'],
     [15, '15'],
     [20, '20'],
-    [90, '90', '全回転（古典的な Lowitz）'],
+    [90, '90', '全回転（古典的なローウィッツ）'],
   ],
   list: [0, 0.3, 0.5, 1, 2, 3, 5, 8, 10, 15, 20, 25, 30, 45, 60, 90],
   notation: 'plain',

@@ -80,7 +80,7 @@ export function place(key: SolidKey, r: number, g: number, b: number): Vec3 {
   return [rad * Math.cos(t), y - 0.5, -rad * Math.sin(t)];
 }
 
-/** place の逆。高さ y（0〜1）と水平 (px, pz) の点が sRGB の中なら色、外なら null（断面の絵に使う） */
+/** place の逆。高さ y（0〜1）と水平 (px, pz) の点が sRGB の中なら色、外なら null（断面の図に使う） */
 export function unplace(key: SolidKey, px: number, pz: number, y: number): Vec3 | null {
   const inb = (c: number): boolean => c >= -1e-6 && c <= 1 + 1e-6;
   let rgb: Vec3;
@@ -202,7 +202,7 @@ export const CORNERS: readonly [string, Vec3][] = [
   ['黒', [0, 0, 0]],
 ];
 
-/** 立方体の表面の格子（面）・網・辺・角を作る */
+/** 立方体の表面の格子（面）・線・辺・角を作る */
 export function buildMesh(): Mesh {
   const base: number[] = [];
   const add = (c: readonly number[]): number => {
@@ -243,7 +243,7 @@ export function buildMesh(): Mesh {
           });
         }
     }
-  /* 網は面ごとの正方形の格子で描く（輪の格子だと白と黒の角に線が集まって読みにくい） */
+  /* 線は面ごとの正方形の格子で描く（輪の格子だと白と黒の角に線が集まって読みにくい） */
   const netSegs: Seg[] = [];
   const mid = (a: number, b: number): string =>
     rgb2hex(...(([0, 1, 2] as const).map((k) => (base[a * 3 + k] + base[b * 3 + k]) / 2) as Vec3));

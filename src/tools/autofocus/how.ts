@@ -85,7 +85,7 @@ const halves = (): string => {
   return (
     pixel(42, 'left') +
     pixel(118, 'right') +
-    text(80, 58, '覆い') +
+    text(80, 58, '遮光') +
     path('af-h-d', 'M68 55H63M92 55H97') +
     text(80, 70, '画素')
   );
@@ -158,7 +158,7 @@ const fig = (label: string, body: string): string =>
 export const STEPS: readonly HowStep[] = [
   {
     h: '光が集まる',
-    fig: fig('物の 1 点から出てレンズの左側と右側を通った光が、撮像素子の 1 点に集まる図', together()),
+    fig: fig('被写体の 1 点から出てレンズの左側と右側を通った光が、撮像素子の 1 点に集まる図', together()),
     p: 'ピントが合うとレンズの左側と右側を通った光は撮像素子の同じ位置に集まります。',
     anim: 4,
   },
@@ -170,8 +170,8 @@ export const STEPS: readonly HowStep[] = [
   },
   {
     h: '左右の光を分ける',
-    fig: fig('覆いを付けた 2 つの画素。片方は左側の光だけ、もう片方は右側の光だけを受ける図', halves()),
-    p: '画素を半分だけ覆うと片側の光だけが届くので、左右の像を別々に記録できます。',
+    fig: fig('遮光膜を付けた 2 つの画素。片方は左側の光だけ、もう片方は右側の光だけを受ける図', halves()),
+    p: '画素の半分を遮光すると片側の光だけが届くので、左右の像を別々に記録できます。',
     anim: 4,
   },
   {

@@ -46,7 +46,7 @@ interface Line {
   w: number;
   c: boolean;
 }
-/** 拡大図の 1 つ: 光線、輝線ごとの印（中心はピントの位置 z、隅はセンサの上の高さ y。w は SPECTRAL の番号、
+/** 拡大図の 1 つ: 光線、輝線ごとのマーク（中心はピントの位置 z、隅はセンサの上の高さ y。w は SPECTRAL の番号、
    d 線だけなら -1）、縦の中心 */
 interface Inset {
   lines: Line[];
@@ -54,7 +54,7 @@ interface Inset {
   yc: number;
 }
 
-/** 印を付ける波長: [記号, 波長, 番号] */
+/** マークを付ける波長: [記号, 波長, 番号] */
 const waves = (spec: boolean): [string, number, number][] =>
   spec ? SPECTRAL.map(([n, l], i) => [n, l, i]) : [['d', LD, -1]];
 const wcls = (w: number) => (w < 0 ? '' : ` s-${SPECTRAL[w][0]}`);
@@ -150,7 +150,7 @@ export function sectionSvg(p: SecIn): { svg: string; label: string; light: SecLi
   return { svg: g, label, light };
 }
 
-/** 拡大図の光線（センサの面での直線）と、波長ごとの印 */
+/** 拡大図の光線（センサの面での直線）と、波長ごとのマーク */
 function insetOf(p: SecIn, h: number, spec: boolean): Inset {
   const { st } = p;
   const lines: Line[] = [],
@@ -221,10 +221,10 @@ function insetSvg(p: SecIn, t: Inset, i: number, title: string): { svg: string; 
     left = t.lines.filter((l) => l.w === mid).map((l) => Y(l.y - l.s * Lz)),
     span = left.length > 1 ? Math.max(...left) - Math.min(...left) : 0,
     amp = (Math.max(1, span) * NR) / Math.max(1, left.length);
-  /* 波長ごとの印（中心は光軸の上のピントの位置、隅はセンサの上の高さ）と、重ならない所に波長 [nm]（間隔はスマホの大きい字で決める） */
+  /* 波長ごとのマーク（中心は光軸の上のピントの位置、隅はセンサの上の高さ）と、重ならない所に波長 [nm]（間隔はスマホの大きい字で決める） */
   const at = (v: number) => (i ? Y(v) : X(v));
   const ms = [...t.marks].sort((a, b) => at(a.v) - at(b.v));
-  /* 印がほぼ 1 か所に重なるときは、どの波長の印か読めないので波長を書かない */
+  /* マークがほぼ 1 か所に重なるときは、どの波長か読めないので波長を書かない */
   const gap = i ? 13 : 26,
     apart = ms.length > 1 && at(ms[ms.length - 1].v) - at(ms[0].v) >= gap;
   let lab = '',
@@ -261,7 +261,7 @@ const BOX = 118,
   GAP = 13;
 const bx = (i: number) => 4 + i * (BOX + GAP);
 
-/** 点像 3 つ（中心・0.7・隅）。中心は d 線の重心。img は升 i・半幅 half [µm] の光の画像の URL を返す */
+/** 点像 3 つ（中心・0.7・隅）。中心は d 線の重心。img はセル i・半幅 half [µm] の光の画像の URL を返す */
 export function spotSvg(
   sp: Spot[],
   Nw: number,
@@ -292,7 +292,7 @@ export function spotSvg(
     svg: g,
     scale: half,
     airy,
-    label: `スポットダイアグラム。中心・0.7・隅の像の点の広がり。表示範囲 ±${half} µm。RMS 半径 ${sp.map((s) => `${num(s.rms * 1000)} µm`).join('・')}`,
+    label: `スポットダイアグラム。中心・中心から隅までの 0.7 倍の位置・隅の点像の広がり。表示範囲 ±${half} µm。RMS 半径 ${sp.map((s) => `${num(s.rms * 1000)} µm`).join('・')}`,
   };
 }
 

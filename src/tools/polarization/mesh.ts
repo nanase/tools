@@ -1,4 +1,4 @@
-/** 立体の図の部品の形を三角形で集める。1 頂点は位置 3・法線 3・色 3・材質 2 */
+/** 立体図の部品の形を三角形で集める。1 頂点は位置 3・法線 3・色 3・材質 2 */
 import { add, cross, mul, type P3, TAU, unit } from './vec';
 
 export const STRIDE = 11;

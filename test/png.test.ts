@@ -34,7 +34,7 @@ const randomBytes = (n: number, seed = 1) => {
   const r = xorshift32(seed);
   return Uint8Array.from({ length: n }, () => Math.floor(r() * 256));
 };
-/** 試験用の画像: なめらかな模様に雑音を足したもの */
+/** 試験用の画像: なめらかな模様にノイズを足したもの */
 function testImage(w: number, h: number, seed = 1, noise = 40, alpha = false): Uint8ClampedArray {
   const r = xorshift32(seed),
     d = new Uint8ClampedArray(w * h * 4);
@@ -577,7 +577,7 @@ describe('PNG', () => {
     [6, 8, () => testImage(13, 7, 2, 30, true)],
   ];
   for (const [ct, depth, make] of combos)
-    it(`色の型 ${ct}・深度 ${depth}: インターレース 2 通り × フィルタ 6 通りで元に戻り、node の zlib でも IDAT が戻る`, () => {
+    it(`カラータイプ ${ct}・深度 ${depth}: インターレース 2 通り × フィルタ 6 通りで元に戻り、node の zlib でも IDAT が戻る`, () => {
       const img = make();
       for (const interlace of [false, true])
         for (const filter of [0, 1, 2, 3, 4, 'adaptive'] as const) {
@@ -739,7 +739,7 @@ describe('PNG', () => {
     expect(t.chunks.find((c) => c.offset === idat.offset)?.crcOk).toBe(false);
     expect(t.error?.reason).toBe('crc');
     expect(t.rows).toBeLessThan(32);
-    /* 署名だけ壊す: 寛容モードなら読める */
+    /* シグネチャだけ壊す: 寛容モードなら読める */
     const sig = Uint8Array.from(e.bytes);
     sig[1] = 0;
     expect(() => decodePng(sig)).toThrow(/署名/);

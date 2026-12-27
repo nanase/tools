@@ -56,7 +56,7 @@ describe('氷の光学定数', () => {
     expect(nIce(550)).toBeCloseTo(1.311, 3);
     expect(nIce(700)).toBeCloseTo(1.3069, 3);
   });
-  it('Fresnel: 垂直入射は ((n−1)/(n+1))²、臨界角を超えると全反射', () => {
+  it('フレネルの式: 垂直入射は ((n−1)/(n+1))²、臨界角を超えると全反射', () => {
     const n = 1.31;
     expect(fresnel(1, 1 / n)).toBeCloseTo(((n - 1) / (n + 1)) ** 2, 6);
     expect(fresnel(Math.cos(60 * D), n)).toBe(1);
@@ -230,7 +230,7 @@ describe('全天図', () => {
     for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) s[k] += WL_RGB[3 * i + k] / n;
     for (const v of s) expect(v).toBeCloseTo(1, 6);
   });
-  it('母集団を混ぜて光線を足せる', () => {
+  it('結晶の種類を混ぜて光線を足せる', () => {
     const m = newMap(32);
     simulate(m, [pop({ orient: 'plate', ca: 0.3, w: 0.5 }), pop({ w: 0.5 })], 20, 20000, 1);
     expect(m.rays).toBe(20000);
@@ -291,7 +291,7 @@ describe('月と大気', () => {
 });
 
 describe('プリセットと光路の図', () => {
-  it('プリセットの母集団はどれも割合が正で、上限の数以内', () => {
+  it('プリセットの結晶の種類はどれも割合が正で、上限の数以内', () => {
     for (const p of PRESETS) {
       expect(p.pops.length).toBeGreaterThan(0);
       expect(p.pops.length).toBeLessThanOrEqual(MAX_POP);

@@ -9,7 +9,7 @@ import { drawPlan, PLAN } from './scope-plan';
 
 export type RayIn = Pick<FigIn, 'sc' | 'm' | 'beams' | 'tops' | 'upper' | 'z'> & { form: ScopeKind };
 
-/** ピントで変わらない部分の絵の置き場。鍵と canvas の大きさが同じ間は使い回す */
+/** ピントで変わらない部分の画像のキャッシュ。キーと canvas の大きさが同じ間は使い回す */
 function stills(): FigIn['still'] {
   const kept = { tube: keepLast<HTMLCanvasElement | null>(), front: keepLast<HTMLCanvasElement | null>() };
   return (id, key, g, draw) => {
