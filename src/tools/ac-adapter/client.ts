@@ -90,7 +90,9 @@ async function openFilm(): Promise<void> {
   } catch (e) {
     watch.fail(
       e,
-      isUnsupportedGL(e) ? 'このブラウザでは WebGL2 を使えないため、立体図を表示できません。' : '立体図を準備できませんでした。',
+      isUnsupportedGL(e)
+        ? 'このブラウザでは WebGL2 を使えないため、立体図を表示できません。'
+        : '立体図を準備できませんでした。',
     );
   }
 }

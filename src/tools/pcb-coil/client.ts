@@ -64,7 +64,10 @@ function compute(v: Record<Key, number>): void {
       ? `1 層 ${fmtR(r.L1, 'H', 4)} の ${sig(r.L / r.L1, 3, true)} 倍・隣り合う層の結合 ${r.k.map((k) => sig(k, 2, true)).join('・')}`
       : '',
   );
-  txt('#o-Ln', r.s > 3 * r.w ? '間隔が幅の 3 倍を超えるため、誤差が理論値の最大 8 % より大きくなることがあります。' : '');
+  txt(
+    '#o-Ln',
+    r.s > 3 * r.w ? '間隔が幅の 3 倍を超えるため、誤差が理論値の最大 8 % より大きくなることがあります。' : '',
+  );
   html('#o-Lmw', ro(r.Lmw, 'H'));
   txt('#o-Lmws', shape.K ? diff(r.Lmw) : '円形の係数は論文にありません');
   html('#o-Lmn', ro(r.Lmn, 'H'));

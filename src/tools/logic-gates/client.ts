@@ -264,7 +264,8 @@ function drawStatic(): void {
   sel.value = c.id;
   $('#lg-sub').textContent = c.sub;
   $('#lg-ex').innerHTML = c.expr.map((e) => `<span>${e}</span>`).join('');
-  $('#lg-stat').textContent = `ゲート ${p.gateCount} 個・${p.depth == null ? 'ループのある回路' : `最長 ${p.depth} 段`}`;
+  $('#lg-stat').textContent =
+    `ゲート ${p.gateCount} 個・${p.depth == null ? 'ループのある回路' : `最長 ${p.depth} 段`}`;
   $('#lg-uses').innerHTML = c.uses.map((u) => `<li>${u}</li>`).join('');
   hideTip();
   drawCircuit();
