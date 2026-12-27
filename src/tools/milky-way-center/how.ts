@@ -206,9 +206,9 @@ const F4: HowFig = {
   dur: 4,
   draw(c, k) {
     const s = starOf('S2'),
-      z = 370,
-      x0 = 104,
-      y0 = 28,
+      z = 530,
+      x0 = 100,
+      y0 = 86,
       at = (p: readonly [number, number, ...number[]]): [number, number] => [x0 + p[0] * z, y0 - p[1] * z];
     faint(c, 0.45, () =>
       line(
@@ -220,14 +220,14 @@ const F4: HowFig = {
     );
     const t0 = S2.tp + S2.period * 0.35,
       trail: [number, number][] = [];
-    for (let i = 0; i <= 60 * k; i++) trail.push(at(s.at(t0 + (S2.period * i) / 60)));
+    for (let i = 0; i <= 400 * k; i++) trail.push(at(s.at(t0 + (S2.period * i) / 400)));
     if (trail.length > 1) line(c, trail, C.a, 2.4);
     const p = at(s.at(t0 + S2.period * k));
     cross(c, x0, y0, C.ink);
     dot(c, p[0], p[1], 4, C.a);
-    text(c, 'いて座A*', x0 + 11, y0 + 4);
-    text(c, `${Math.round(16 * k)} 年`, W - 8, H - 8, C.a, 'right', 13);
-    text(c, 'S2', p[0] - 8, p[1] + (p[1] > 80 ? -6 : 12), C.a, 'right');
+    text(c, 'いて座A*', x0 + 15, y0 + 4);
+    text(c, `${Math.round(16 * k)} 年`, W - 8, 20, C.a, 'right', 13);
+    text(c, 'S2', p[0] + 9, p[1] + 10, C.a);
   },
 };
 

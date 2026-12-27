@@ -254,7 +254,7 @@ export class SkyGL {
   /* ---------- 画像の読み込み ---------- */
   private async fetchPicture(name: string, wide: boolean): Promise<void> {
     const p = this.pics.get(name);
-    if (!p || p.st !== 'none') return;
+    if (p?.st !== 'none') return;
     p.st = 'wait';
     try {
       const blob = new Blob([await bytes(`${name}.avif`)], { type: 'image/avif' });

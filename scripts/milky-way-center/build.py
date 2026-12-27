@@ -9,6 +9,7 @@
 
 import csv
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
@@ -69,8 +70,13 @@ def crop(name, folder):
 def fetch(folder):
     folder.mkdir(parents=True, exist_ok=True)
     for name, url in FILES.items():
-        if not (folder / name).exists():
+        if (folder / name).exists():
+            continue
+        try:
             (folder / name).write_bytes(get(url))
+        except urllib.error.URLError as e:
+            # 2MASS の配布元は中間の証明書を送らないので、Python の設定によっては取れない
+            sys.exit(f"{name} を取れませんでした（{e.reason}）。ブラウザなどで {url} を {folder / name} に保存して、もう一度実行してください。")
     for name in CROPS:
         if not (folder / name).exists():
             crop(name, folder)

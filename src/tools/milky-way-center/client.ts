@@ -360,7 +360,7 @@ initFullscreen({ root: fig, btn: $<HTMLButtonElement>('#mw-fs') });
 /* ---------- 文字とボタンの状態 ---------- */
 const orbitBtn = $<HTMLButtonElement>('#mw-o-orbit'),
   timeBtn = $<HTMLButtonElement>('#mw-o-time'),
-  ringStopBtn = $('#mw-stops [data-go="ring"]');
+  ringMark = $('#mw-stops span:last-child');
 function sync(): void {
   const { v } = view,
     radio = v < V_RADIO,
@@ -384,7 +384,7 @@ function sync(): void {
     '#mw-note',
     band === 'v' && v < 1.2
       ? '中心は塵に隠れて見えません'
-      : band === 'i' && perfNow() < noteEnd
+      : band === 'i' && v > V_LIVE && perfNow() < noteEnd
         ? '塵に隠れるため近赤外線に切り替えました'
         : '',
   );
@@ -515,7 +515,7 @@ function resize(): void {
   dpr = pixelRatio(2);
   resizeCanvas(cv, view.w, view.h, dpr);
   fitView(view);
-  ringStopBtn.style.setProperty('--at', String(toPos(ring())));
+  ringMark.style.setProperty('--at', String(toPos(ring())));
   wake();
   if (sky) render();
 }
