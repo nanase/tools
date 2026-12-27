@@ -1,4 +1,4 @@
-/** 上から見た図の部品: 描くときに渡す値・名前の置き場・球と土星の環 */
+/** 上から見た図の部品: 描くときに渡す値・名前の位置・球と土星の環 */
 import type { Vec3 } from '@lib/astro/vec';
 import { type Ball, ball } from './ball';
 import { type Id, NAME, ORBIT } from './model';

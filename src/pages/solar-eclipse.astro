@@ -35,8 +35,8 @@ import Theory from '../tools/solar-eclipse/Theory.astro';
           <button type="button" class="se-pick" data-k="sky" aria-label="空全体を大きく表示">空全体</button>
         </div>
         <div class="se-v" data-k="reg">
-          <canvas id="reg" width="218" height="92" role="img" aria-label="観測地のまわりの地図と月の影。押すと観測地が移り、ドラッグで地図が動く"></canvas>
-          <p class="se-cap"><b>地図</b><span>押して観測地を移動・ドラッグで地図を移動</span></p>
+          <canvas id="reg" width="218" height="92" role="img" aria-label="観測地のまわりの地図と月の影。クリックで観測地が移り、ドラッグで地図が動く"></canvas>
+          <p class="se-cap"><b>地図</b><span>クリックで観測地を選択・ドラッグで地図を移動</span></p>
           <p class="se-lg" id="lg-reg"><span><i class="se-i-zone"></i><span id="lg-zone">皆既帯</span></span><span><i class="se-i-line"></i>中心線</span></p>
           <button type="button" class="vbtn" id="reg-home" hidden>観測地を中心に</button>
           <button type="button" class="se-pick" data-k="reg" aria-label="地図を大きく表示">地図</button>
@@ -61,7 +61,7 @@ import Theory from '../tools/solar-eclipse/Theory.astro';
           <button type="button" class="se-pick" data-k="saros" aria-label="サロスを大きく表示">サロス</button>
         </div>
         <div class="se-now">
-          <div><span>様子</span><b id="o-ph">—</b></div>
+          <div><span>状態</span><b id="o-ph">—</b></div>
           <div><span>面積比</span><b id="o-ob">—</b></div>
           <div><span>光の量</span><b id="o-f">—</b></div>
           <div><span>空の明るさ（昼 = 1）</span><b id="o-sb">—</b></div>

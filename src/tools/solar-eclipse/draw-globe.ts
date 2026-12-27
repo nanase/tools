@@ -117,7 +117,7 @@ export function drawGlobe(ctx: CanvasRenderingContext2D, sc: GlobeScene) {
       const polar = Math.abs(lat) > 1.15 && land;
       const base = polar ? ICE : land ? LAND : OCEAN;
       const cosi = dot(P, snap.k);
-      // 球の点をそのまま地表の点として使う（扁平の分は見た目に効かない）
+      // 球の点をそのまま地表の点として使う（扁平の分は見た目に影響しない）
       const s = fluxAt(lut, P);
       const day = Math.max(0, Math.min(1, (cosi + 0.03) / 0.08));
       const light = Math.max(0, cosi) * 0.85 + 0.15;

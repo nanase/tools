@@ -47,7 +47,7 @@ import Theory from '../tools/jupiter/Theory.astro';
         <div class="pn-lab" id="s-lab"></div>
         <div class="pn-scale" id="s-scale"><i></i>1′</div>
       </div>
-      <svg class="pn-nb" id="band" viewBox="0 -24 1000 176" role="slider" tabindex="0" aria-label="日時の帯" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="500"></svg>
+      <svg class="pn-nb" id="band" viewBox="0 -24 1000 176" role="slider" tabindex="0" aria-label="日時のタイムライン" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="500"></svg>
       <div class="pn-tchips" id="keys" role="group" aria-label="主な日時"></div>
       <div class="pn-tstep"><div class="seg" id="tstep" role="group" aria-label="日時の微調整"><button type="button" data-s="-86400">−1 日</button><button type="button" data-s="-3600">−1 時間</button><button type="button" data-s="-600">−10 分</button><button type="button" data-s="600">+10 分</button><button type="button" data-s="3600">+1 時間</button><button type="button" data-s="86400">+1 日</button></div></div>
       <More id="g-view" title="表示の設定"><div class="ana2">
@@ -86,7 +86,7 @@ import Theory from '../tools/jupiter/Theory.astro';
 
     <Panel hid="hd-wig" title="衛星の動き" class="pn-a-wig">
       <Seg slot="aux" id="p-wr" label="期間" choices={[['1', '±1 日'], ['3', '±3 日'], ['8', '±8 日']]} value="3" />
-      <svg class="pn-of pn-wig" id="wig" viewBox="-40 0 600 486" role="img" aria-label="ガリレオ衛星の東西の離れの変化（縦が時刻）"></svg>
+      <svg class="pn-of pn-wig" id="wig" viewBox="-40 0 600 486" role="img" aria-label="ガリレオ衛星の東西方向の離角の変化（縦が時刻）"></svg>
       <div class="pn-key" id="wkey"></div>
     </Panel>
 

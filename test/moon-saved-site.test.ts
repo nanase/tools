@@ -1,5 +1,5 @@
 /**
- * 月のページが保存した観測地を読み戻すとき。ページの入口（client.ts）と lib/ui/store.ts をそのまま読み込み、
+ * 月のページが保存した観測地を読み戻すとき。ページのエントリポイント（client.ts）と lib/ui/store.ts をそのまま読み込み、
  * 画面の部品だけを偽物にする
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';

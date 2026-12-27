@@ -15,14 +15,14 @@
 @media (--max-640){.mview{aspect-ratio:1/1}}
 .mview canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .mview canvas.drag{cursor:grabbing}
-/* 拡大・縮小と、もとに戻す（窓の右上） */
+/* 拡大・縮小と、元に戻すボタン（図の右上） */
 .vctl{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:4px}
 .vbtn{min-width:30px;height:28px;padding:0 8px;border:1px solid var(--vf-line-2);border-radius:4px;background:var(--vf-shade);color:var(--vf-ink);font:500 13px/1 var(--sans);cursor:pointer}
 .vz{min-width:3.6em;text-align:center;font:500 11.5px var(--mono);color:var(--vf-ink);text-shadow:0 0 3px #000}
 /* 全画面のボタンは拡大・縮小の並びの右端に */
 .vctl .fs-btn{position:static;width:30px;height:28px;border:1px solid var(--vf-line-2);border-radius:4px;background:var(--vf-shade)}
 .vctl .fs-btn:hover{background:var(--vf-shade-2)}
-/* 全画面: 月の図を画面いっぱいに。時刻・月の帯・表示の設定は浮かぶ枠に */
+/* 全画面: 月の図を画面いっぱいに。時刻・月のタイムライン・表示の設定は図に重ねたパネルに */
 .mview.fs-on{aspect-ratio:auto;border:0}
 .fs-pop .bigclock{gap:6px 16px;margin:0}
 .fs-pop .month{margin-top:0}
@@ -44,7 +44,7 @@
 .loupe .lh b{color:var(--vf-ink);font-family:var(--sans)}
 .loupe .x{flex:none;width:28px;height:28px;border:1px solid var(--vf-line-2);border-radius:4px;background:rgb(10 12 14 / .8);color:var(--vf-ink);font:500 15px/1 var(--sans);cursor:pointer}
 .loupe .x:hover{background:rgb(10 12 14 / .95)}
-/* 向きの印（天頂・天の北・月の北） */
+/* 向きの矢印（天頂・天の北・月の北） */
 .orient{position:absolute;left:10px;top:30px;width:96px;height:96px;pointer-events:none}
 .orient line,.orient path,.orient circle{stroke:var(--vf-ink);stroke-width:1.4;fill:none}
 .orient .n{stroke:var(--vf-ch2)}
@@ -54,7 +54,7 @@
 .orient .tn{fill:var(--vf-ch2)}
 .orient .tp{fill:var(--vf-ch1)}
 
-/* 1 か月の帯: 満ち欠けの小さな月と時刻の軸 */
+/* 1 か月のタイムライン: 満ち欠けの小さな月と時刻の軸 */
 .month{margin-top:12px}
 .phrow{position:relative;height:30px}
 .phrow button{position:absolute;top:0;width:26px;height:26px;margin-left:-13px;padding:0;border:0;border-radius:50%;background:var(--vf-black);box-shadow:0 0 0 1px var(--line);cursor:pointer}
@@ -65,7 +65,7 @@
 .tsv .q{fill:var(--ink);font:600 11px var(--sans)}
 .tsv .ap{fill:none;stroke:var(--ink-2);stroke-width:1.2}
 .tsv .apt{fill:var(--ink-2);font:500 10.5px var(--sans)}
-/* 日時の札。現在に合わせて進んでいる間は橙（「現在」の LED と同じ色）。そうでないときは現在を橙の三角で示す */
+/* 日時のラベル。現在に合わせて進んでいる間は橙（「現在」の LED と同じ色）。そうでないときは現在を橙の三角で示す */
 .tsv .tagr{fill:var(--ink)}
 .tsv .tagt{fill:var(--surface);font:700 11px var(--mono);text-anchor:middle}
 .tsv .cur.now{stroke:var(--accent)}
@@ -88,7 +88,7 @@
 .cal .d{display:grid;justify-items:center;gap:2px;padding:4px 2px 5px;border:1px solid var(--line);border-radius:4px;background:none;color:var(--ink-2);font:500 11px/1.2 var(--mono);min-width:0;cursor:pointer}
 .cal .d:hover{border-color:var(--line-2)}
 .cal .d canvas{width:34px;height:34px;max-width:100%;border-radius:50%;background:var(--vf-black)}
-/* 印（上弦・遠地点など）のない週も同じ高さにする（行の高さを決めないと、印のある行だけ 3 px 高くなる） */
+/* 記号（上弦・遠地点など）のない週も同じ高さにする（行の高さを決めないと、記号のある行だけ 3 px 高くなる） */
 .cal .d small{font:600 10.5px/1.5 var(--sans);color:var(--ink);min-height:1.5em;white-space:nowrap;overflow:hidden;max-width:100%}
 .cal .d .ag{font:500 10px var(--mono);color:var(--ink-3)}
 .cal .d[aria-current="date"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);color:var(--ink);font-weight:700}
@@ -103,7 +103,7 @@
 /* 今夜の月 */
 .a-out .m-sub{display:block;font:500 14px/1.45 var(--sans);color:var(--ink-2)}
 
-/* 月食の札: 押すとその月食の最大へ */
+/* 月食のカード: 押すとその月食の最大へ */
 .pager{display:flex;align-items:center;gap:4px}
 .pager span{font:600 12px var(--mono);color:var(--ink-2);min-width:3.6em;text-align:center}
 .ecard{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
@@ -118,7 +118,7 @@
 .mfig{display:block;width:100%;height:auto;overflow:visible}
 .mfig .ax{stroke:var(--line-2);stroke-width:1;fill:none}
 .mfig .gr{stroke:var(--grid);stroke-width:1;fill:none}
-/* 秤動と距離の線は灰にして、黒い縁の月の絵（いまの印）と見分ける */
+/* 秤動と距離の線は灰にして、黒い縁の月の絵（現在のマーク）と見分ける */
 .mfig .ln{stroke:var(--ink-3);stroke-width:1.6;fill:none}
 .mfig .ln3{stroke:var(--ink-3);stroke-width:1;fill:none;stroke-dasharray:1.5 2.5;opacity:.65}
 .mfig .ln2{stroke:var(--ink-2);stroke-width:1.2;fill:none;stroke-dasharray:4 3}
@@ -158,7 +158,7 @@
 .note{margin:6px 2px 0;font-size:12.5px;line-height:1.6;color:var(--ink-2)}
 .note b{color:var(--ink)}
 
-/* スマホ: 向きの選択肢を短くし、帯の小さな月と時刻のボタンを詰める。拡大を開いている間は下の注記を隠す */
+/* スマホ: 向きの選択肢を短くし、タイムラインの小さな月と時刻のボタンを詰める。拡大を開いている間は下の注記を隠す */
 @media (--max-640){
   #p-or .w{display:none}
   .phrow{height:14px}
@@ -167,7 +167,7 @@
   .tstep .seg button{min-width:0;white-space:nowrap}
   .mview.zoomed .lab.b{display:none}
 }
-/* 見出しの右の操作（向きと早送り）は、見出しと重なる幅では惑星のページと同じく枠の中の 1 行目に下ろす */
+/* 見出しの右の操作（向きと早送り）は、見出しと重なる幅では惑星のページと同じくパネルの中の 1 行目に下ろす */
 @media (--max-420){
   .a-moon>.ph>.pha{flex-wrap:wrap;justify-content:flex-end}
 }

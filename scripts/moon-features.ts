@@ -1,9 +1,9 @@
 /**
  * 月のページの地名（src/tools/moon/features.json と features.meta.json）を作る。
  *
- *   bun run data:moon-features [置き場]
+ *   bun run data:moon-features [保存先]
  *
- * 置き場（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-moon）に
+ * 保存先（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-moon）に
  * 元のファイルがなければダウンロードする。
  * 1 件は [日本語名 | null, 英語名（IAU）, 緯度, 経度（東が正、−180〜180）, 直径 [km], 種類]。
  * 種類は 'mare'（海・大洋・湖・入江・沼）・'crater'・'mons'（山・山脈）・'other'（断崖・谷・岬）。

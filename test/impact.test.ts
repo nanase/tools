@@ -461,12 +461,12 @@ describe('計算結果の欄の幅', () => {
     expect(css()).not.toMatch(/#impact \.prow\.num/);
   });
   it('衝突のエネルギーは、欄に入らない枠（幅 520px 未満）では行の全幅に置く', () => {
-    /* 値の「7.4 × 10⁴ Mt」は 137px、補足の「広島型原爆の約 4.9 × 10⁶ 倍」は 153px。欄は 2 列で 119〜139px、3 列で 116〜135px の枠がある */
+    /* 値の「7.4 × 10⁴ Mt」は 137px、補足の「広島型原爆の約 4.9 × 10⁶ 倍」は 153px。欄は 2 列で 119〜139px、3 列で 116〜135px になるパネルがある */
     expect(read('pages/impact.astro')).toMatch(/<div class="m ip-energy"><dt>衝突のエネルギー/);
     expect(css()).toMatch(/@container \(max-width:519\.98px\)\{\.ip-energy\{grid-column:1\/-1\}\}/);
   });
   it('形の名前は、欄の幅に収まる字の大きさにする（いちばん長い「中央丘クレーター」は 8 字）', () => {
-    /* 2 列は枠の幅 360px 未満と 280px 未満、3 列は 360px 以上 508px 未満。508px 以上は 19px のまま */
+    /* 2 列はパネルの幅 360px 未満と 280px 未満、3 列は 360px 以上 508px 未満。508px 以上は 19px のまま */
     for (const w of ['max-width:359\\.98px', 'max-width:279\\.98px', 'min-width:360px\\) and \\(max-width:507\\.98px'])
       expect(css(), w).toMatch(new RegExp(`@container \\(${w}\\)\\{#impact #o-kind\\{font-size:`));
   });

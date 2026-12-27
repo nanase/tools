@@ -46,7 +46,7 @@
 .se-lg .se-i-fut{border-color:#e0a82e}
 .se-lg .se-i-vis{width:14px;height:9px;border:1.5px solid #101418;border-radius:2px;background:#fff}
 .se-seg{position:absolute;right:8px;bottom:8px;background:var(--vf-shade-2);box-shadow:inset 0 0 0 1px var(--vf-line-2)}
-/* サロスの地図は右下まで札が並ぶので、地図のかからない右上に置く */
+/* サロスの地図は右下までラベルが並ぶので、地図のかからない右上に置く */
 .se-v[data-k="saros"]>.se-seg{top:6px;bottom:auto}
 .se-seg button{background:none;color:var(--vf-ink-2)}
 .se-seg button:hover{background:var(--vf-line-2);color:var(--vf-ink)}
@@ -77,14 +77,14 @@
 .se-clock>b{min-width:4.9em;font:700 25px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .se-steps button{min-width:42px;padding:0 5px;font-size:11.5px}
 .se-play{display:flex;align-items:center;gap:8px;margin-left:auto}
-/* 出来事のボタン。中身を読み込む前も高さを取っておく */
+/* イベントのボタン。中身を読み込む前も高さを取っておく */
 .se-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:6px;min-height:66px}
 .se-key{display:grid;justify-items:center;padding:5px 2px;border:1px solid var(--line-2);border-radius:7px;background:var(--surface);box-shadow:0 1px 0 var(--key-sh);color:var(--ink);cursor:pointer}
 .se-key span{max-width:100%;overflow:hidden;font-size:11px;font-weight:600;letter-spacing:-.03em;text-overflow:ellipsis;white-space:nowrap}
 .se-key b{font:600 13px/1.4 var(--mono);font-variant-numeric:tabular-nums}
 .se-key small{color:var(--ink-3);font-size:11px;white-space:nowrap}
 .se-key:hover{border-color:var(--ink-3)}
-/* 太陽が地平線の下にある出来事 */
+/* 太陽が地平線の下にあるイベント */
 .se-key.se-low{border-style:dashed;color:var(--ink-3)}
 .se-key[aria-pressed="true"]{border-color:var(--ink);border-style:solid;background:var(--ink);color:var(--surface)}
 .se-key[aria-pressed="true"] small{color:inherit}
@@ -167,7 +167,7 @@
 .fbar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:8px}
 .fbar input{width:7em;height:30px;padding:0 8px;border:1px solid var(--line-2);border-radius:4px;background:var(--inset);color:var(--ink);font:500 13px var(--mono)}
 
-/* サロス系列の地図: 下地の陸地に、経路の線と年の札を重ねる（地図はテーマに依らない） */
+/* サロス系列の地図: 下地の陸地に、経路の線と年のラベルを重ねる（地図はテーマに依らない） */
 .se-v[data-k="saros"]{container-type:size;display:grid;place-items:end center}
 .se-v[data-k="saros"]:not(.se-on){place-items:center}
 /* 大きい図では、上に見出しの分（26px）を空ける。205.3 は地図の横と縦の比（1160 / 565） */
@@ -182,7 +182,7 @@
 .smap .hc{fill:none;stroke:#fff;stroke-width:4.5;stroke-linejoin:round;opacity:.9}
 .smap .hc2{fill:none;stroke:#101418;stroke-width:2;stroke-linejoin:round}
 .slabs{position:absolute;inset:0;pointer-events:none}
-/* 札は最大食の地点を中心に置き、地図の端では中心を内側へ寄せて切らせない。--x・--y は地点、--n は字数。半幅・半高には vis の縁の 1.5 px を含める */
+/* ラベルは最大食の地点を中心に置き、地図の端では中心を内側へ寄せて切らせない。--x・--y は地点、--n は字数。半幅・半高には vis の縁の 1.5 px を含める */
 .slab{--hw:calc(var(--n) * .5ch + 4.5px);--hh:calc(.65em + 1.5px);position:absolute;left:clamp(var(--hw),var(--x),calc(100% - var(--hw)));top:clamp(var(--hh),var(--y),calc(100% - var(--hh)));transform:translate(-50%,-50%);padding:0 3px;border-radius:2px;font:600 10.5px/1.3 var(--mono);color:#101418;background:rgb(255 255 255 / .72);white-space:nowrap}
 .slab.on{background:#101418;color:#fff;font-size:12px}
 .slab.vis{box-shadow:0 0 0 1.5px #101418;background:rgb(255 255 255 / .9)}

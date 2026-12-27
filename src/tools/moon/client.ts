@@ -1,5 +1,5 @@
 /**
- * 月のページ: 日時と観測地から月の状態を計算し、望遠の月・1 か月の帯・暦・月食・図を描く
+ * 月のページ: 日時と観測地から月の状態を計算し、望遠の月・1 か月のタイムライン・暦・月食・図を描く
  */
 
 import {
@@ -105,7 +105,7 @@ const kmStr = (km: number) => `${comma(Math.round(km))} km`;
 const sgn = (v: number, d = 2) => minus(v.toFixed(d));
 
 /* ---------- 状態 ---------- */
-/** 1 秒ごとに「現在」へ進めるときは、全体を描き直さない。「現在」に合わせていない間は、帯の今の時刻の印だけ動かす */
+/** 1 秒ごとに「現在」へ進めるときは、全体を描き直さない。「現在」に合わせていない間は、タイムラインの今の時刻のマークだけ動かす */
 const clock = new PageClock({
   now: nowJd,
   speed: () => Number(sp$.value),
@@ -359,7 +359,7 @@ function drawMoon(): void {
       Math.abs((x - zp[0]) * Rz) < zw / 2 - 4 && Math.abs((y - zp[1]) * Rz) < zh / 2 - 4;
     placeLabels(zlabs, pickLabels('near', inBox, 8, 8), zw / 2 - zp[0] * Rz, zh / 2 + zp[1] * Rz, Rz, zw, zh);
     const c = pickLabels('near', (x, y) => Math.hypot((x - zp[0]) * Rz, (y - zp[1]) * Rz) < 40, 1, 5)[0];
-    $('#zcap').innerHTML = `<b>押した所の拡大</b> ×${ZOOM}${
+    $('#zcap').innerHTML = `<b>クリックした位置の拡大</b> ×${ZOOM}${
       c ? ` · ${esc(fname(c.f))}の太陽の高度 ${sgn(sunAltAt(st, c.f[2], c.f[3]), 1)}°` : ''
     }`;
   }
@@ -441,7 +441,7 @@ function drawNumbers(): void {
 }
 const datePicker = clockPicker(clock, local, tzh);
 
-/* ---------- 1 か月の帯 ---------- */
+/* ---------- 1 か月のタイムライン ---------- */
 let W0 = 0;
 let bandKey = '';
 let bandIcons = '';
@@ -450,7 +450,7 @@ let bandAp: ReturnType<typeof apsides> = [];
 const band = $<SVGSVGElement>('#band');
 const BX = (t: number) => ((t - W0) / 32) * 1000;
 const QN = ['新月', '上弦', '満月', '下弦'];
-/** 帯の 30 日の 20:00（表示の時刻帯） */
+/** タイムラインの 30 日の 20:00（表示の時刻帯） */
 const bandDays = () => {
   const d0 = dayStart(W0) + 1;
   return Array.from({ length: 30 }, (_, k) => d0 + k + 20 / 24);
@@ -504,7 +504,7 @@ function drawBand(): void {
   }
   const x = BX(clock.jd);
   $('#bcur').setAttribute('d', `M${x.toFixed(1)} -4V102`);
-  /* 日時の札。幅は字数から見積もり、帯からはみ出さないよう寄せる */
+  /* 日時のラベル。幅は字数から見積もり、タイムラインからはみ出さないよう寄せる */
   const t = whenStr();
   const tw = [...t].reduce((w, c) => w + (c.charCodeAt(0) > 0xff ? 11.5 : 6.7), 14);
   const tx = Math.min(1000 - tw / 2, Math.max(tw / 2, x));
@@ -529,7 +529,7 @@ function drawBand(): void {
     });
   }
 }
-/** 帯の現在の印（三角）。現在に合わせて進んでいる間と、日時の札に重なるときは出さない */
+/** タイムラインの現在のマーク（三角）。現在に合わせて進んでいる間と、日時のラベルに重なるときは出さない */
 function placeNow(): void {
   const x = BX(nowJd());
   const off = clock.live || x < 0 || x > 1000 || Math.abs(x - BX(clock.jd)) < 56;
@@ -548,7 +548,7 @@ function bandPick(e: PointerEvent): void {
   const x = Math.min(1000, Math.max(0, ((e.clientX - r.left) / r.width) * 1000));
   clock.setJd(W0 + (x / 1000) * 32);
 }
-/* 帯の小さな月を押すと、その日の 20:00 へ */
+/* タイムラインの小さな月を押すと、その日の 20:00 へ */
 $('#phrow').addEventListener('click', (e) => {
   const c = (e.target as Element).closest('button');
   if (!c) return;
@@ -674,7 +674,7 @@ function drawCal(): void {
     else b.removeAttribute('aria-current');
   });
 }
-/* 月によって週の数が 4〜6 と変わり、下の枠が動く。6 週ぶんの高さを取っておく */
+/* 月によって週の数が 4〜6 と変わり、下のパネルが動く。6 週ぶんの高さを取っておく */
 reserveHeight(
   $('#cal'),
   [
@@ -706,7 +706,7 @@ $('#cal-prev').addEventListener('click', () => shiftMonth(-1));
 $('#cal-next').addEventListener('click', () => shiftMonth(1));
 
 /* ---------- 図: 軌道・秤動・距離 ---------- */
-/** 図の印にする小さな月。輝面比と、満ちていくか欠けていくかで明るい側の形を変える（右が西の空の向き） */
+/** 図のマークにする小さな月。輝面比と、満ちていくか欠けていくかで明るい側の形を変える（右が西の空の向き） */
 function moonIcon(x: number, y: number, r: number, s: MoonState, w = 1): string {
   const f = (v: number) => v.toFixed(1),
     wax = s.elong < 180,
@@ -714,7 +714,7 @@ function moonIcon(x: number, y: number, r: number, s: MoonState, w = 1): string 
     c = `cx="${f(x)}" cy="${f(y)}" r="${r}"`;
   return `<circle class="mhalo" style="stroke-width:${w * 5}" ${c}></circle><circle class="drk" ${c}></circle><path class="lit" d="M${f(x)} ${f(y - r)}A${r} ${r} 0 0 ${wax ? 1 : 0} ${f(x)} ${f(y + r)}A${f(rx)} ${r} 0 0 ${s.illum > 0.5 === wax ? 1 : 0} ${f(x)} ${f(y - r)}Z"></path><circle class="rim" style="stroke-width:${w}" ${c}></circle>`;
 }
-/** 帯の 32 日の地心の状態（6 時間おき）。帯が変わったときだけ作り直す */
+/** タイムラインの 32 日の地心の状態（6 時間おき）。タイムラインが変わったときだけ作り直す */
 let serW0 = Number.NaN;
 let ser: MoonState[] = [];
 let tserKey = '';
@@ -732,7 +732,7 @@ function drawFigs(): void {
     return [150 + r * Math.cos(a), 150 - r * Math.sin(a)];
   };
   const [mx, my] = pos(clock.jd, st);
-  /* 帯の新月から次の新月までの道すじ。近地点が太陽に対して回るので、1 周しても閉じない */
+  /* タイムラインの新月から次の新月までの道すじ。近地点が太陽に対して回るので、1 周しても閉じない */
   const nm = bandPh.find((p) => p.q === 0)?.jd ?? W0 + 1;
   const orbD = ser
     .filter((s) => s.jd >= nm && s.jd <= nm + 29.53)
@@ -818,7 +818,7 @@ function drawFigs(): void {
   txt('#size-aux', `地心 · ${md(W0)}〜${md(W0 + 32)}`);
 }
 
-/** 帯の日時の札と、見かけの大きさの中央の札。現在に合わせて進んでいる間は「現在」 */
+/** タイムラインの日時のラベルと、見かけの大きさの中央のラベル。現在に合わせて進んでいる間は「現在」 */
 const whenStr = () => (clock.live ? `現在 ${hm(clock.jd)}` : `${md(clock.jd)} ${hm(clock.jd)}`);
 
 /* 見かけの大きさ: その年で最も遠い・近いときと今（地心）。小さな月は満月として描く。
@@ -920,7 +920,7 @@ let eImgKey = '';
 function drawEcl(): void {
   txt('#hd-ecl', `${site.name}で見える月食`);
   if (!ecls.length) {
-    txt('#e-title', eclRows ? '見える月食がありません' : '読み込み中…');
+    txt('#e-title', eclRows ? '見える月食がありません。' : '読み込み中…');
     return;
   }
   const e = ecls[eIdx];
@@ -1112,14 +1112,14 @@ try {
       if (glLoss.lost) return;
       const m = $('#v-msg');
       m.hidden = false;
-      m.textContent = '月面のデータを読み込めませんでした';
+      m.textContent = '月面のデータを読み込めませんでした。';
     })
     .finally(() => {
       busy.hidden = true;
     });
 } catch (e) {
   renderer = null;
-  glLoss.fail(e, 'このブラウザでは WebGL2 が使えないため表示できません');
+  glLoss.fail(e, 'このブラウザでは WebGL2 を使えないため、月の映像を表示できません。');
 }
 /* 全画面: 月の図を画面いっぱいに。時刻と表示の操作は右上に浮かべる */
 initFullscreen({

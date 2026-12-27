@@ -1,6 +1,6 @@
 /**
  * 断面の図の画素: 岩・飛ぶ物・圧力・熱の光を 1 枚の画像にまとめる。計算の範囲の中は粒子をつないでなめらかに描き、
- * 外は深さの色で塗る。文字や印は fig.ts が上に重ねる
+ * 外は深さの色で塗る。文字やマークは fig.ts が上に重ねる
  */
 import { lcgNr } from '@lib/num/rng';
 import { coolTable, EMIT, HEAT, IMPACTOR, PRESS, pressAlpha, pressLevel, rockColor, SKY, SPACE } from './fig-color';

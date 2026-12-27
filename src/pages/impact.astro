@@ -24,7 +24,7 @@ import Theory from '../tools/impact/Theory.astro';
 
 const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
 ---
-<ToolLayout id="impact" note="天体の断面だけを解く簡略な模型です。球を円柱に置き換えて大きさを文献の式に合わせ、細かい噴出物は式から足しています。">
+<ToolLayout id="impact" note="天体の断面だけを解く簡略なモデルです。球を円柱に置き換えて大きさを文献の式に合わせ、細かい噴出物は式で計算して加えています。">
   <Fragment slot="desc">衝突の条件からクレーターと噴出物の行方を計算します。</Fragment>
 
   <div class="tgrid" id="impact">
@@ -42,7 +42,7 @@ const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
         <div class="ip-wrap">
           <canvas id="ip-cv" role="img" aria-label="天体の断面と衝突の様子"></canvas>
           <div class="ip-tag" id="ip-tag" hidden></div>
-          <div class="ip-msg" id="ip-msg" hidden>地面に届く前に爆発するので、クレーターはできません</div>
+          <div class="ip-msg" id="ip-msg" hidden>地面に届く前に爆発するので、クレーターはできません。</div>
           <i class="ip-busy" aria-hidden="true"></i>
           <FsButton id="ip-fs" />
         </div>
@@ -61,7 +61,7 @@ const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
             <div class="tp-trk" id="ip-trk" role="slider" tabindex="0" aria-label="衝突からの時間" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><svg class="tp-tk" id="ip-tk" aria-hidden="true"></svg><div class="tp-rail"></div><div class="tp-fill" id="ip-fill"></div><div class="tp-th" id="ip-th"></div></div>
             <div class="tp-tm"><span id="ip-now"></span><span id="ip-end"></span></div>
           </div>
-          <Seg id="ip-rate" label="再生の速さ" choices={RATE_CHOICES} value="1" />
+          <Seg id="ip-rate" label="再生速度" choices={RATE_CHOICES} value="1" />
         </div>
       </div>
     </Panel>
@@ -111,7 +111,7 @@ const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
         <li>小さいクレーターは文献の式より浅く、大きいクレーターは深い。バリンジャーは 130 m（式は 208 m）、チクシュルーブは 5.59 km（式は 1.93 km）</li>
         <li>噴出物の飛ぶ距離が長すぎる可能性がある。1 km の衝突で、99% が落ちる距離は約 3,900 km</li>
         <li>中央丘が弱い</li>
-        <li>地面が水のとき、穴がふさがったあとに計算の範囲の端で水面に段差が残る</li>
+        <li>地面が水のとき、穴がふさがったあとに計算範囲の端で水面に段差が残る</li>
         <li>天体全体を解いた結果は目安。残った質量を 3 次元の計算と比べていない。直径 1,000 km より小さい衝突体では質量を大きめに見積もる</li>
         <li>天体全体を解くときも、密度は中心まで同じとする。実際の重い核は残りやすい</li>
       </ul>

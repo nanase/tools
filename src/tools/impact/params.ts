@@ -47,7 +47,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
       step: lenView,
       text: lenView,
     },
-    bad: '数を入れてください（例 1k）',
+    bad: '数値を入力してください（例: 1k）。',
     pre: [
       [100, '100 m'],
       [1000, '1 km'],
@@ -71,7 +71,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: String, step: String, text: (v) => `${v} km/s` },
-    bad: '数を入れてください（例 20）',
+    bad: '数値を入力してください（例: 20）。',
     pre: [
       [11, '11'],
       [20, '20'],
@@ -94,7 +94,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: String, step: String, text: (v) => `${v}°` },
-    bad: '数を入れてください（例 45）',
+    bad: '数値を入力してください（例: 45）。',
     pre: [
       [30, '30'],
       [45, '45'],

@@ -1,6 +1,6 @@
 /* 天体衝突のページだけのスタイル（共通は src/styles/site.css）。断面の図はテーマに依らず同じ色で描く */
 
-/* 枠の並び: 図 → 条件と結果 → 式 */
+/* パネルの並び: 図 → 条件と結果 → 式 */
 @media (--pc){
   #impact{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
   #impact .a-fig,#impact .a-thy{grid-column:1/-1}
@@ -28,7 +28,7 @@
 .ip-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;color:#e8e6df;font:600 15px/1.5 var(--sans);text-align:center}
 .ip-msg[hidden],.ip-tag[hidden]{display:none}
 
-/* 全画面: 断面を縦横比を保って画面に収める。縦長の画面では上に寄せ、下の浮かぶ枠と重ねない */
+/* 全画面: 断面を縦横比を保って画面に収める。縦長の画面では上に寄せ、下の図に重ねたパネルと重ねない */
 .ip-wrap.fs-on{display:flex;align-items:center;justify-content:center;border-radius:0}
 .ip-wrap.fs-on #ip-cv{width:min(100%,calc(100dvh / .56))}
 @media (max-aspect-ratio:4/5){.ip-wrap.fs-on{align-items:flex-start;padding-top:48px}}
@@ -57,7 +57,7 @@
 .ip-st button[aria-pressed="true"] span{color:inherit}
 @media (--max-640){.ip-st{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* 再生の枠 */
+/* 再生の操作欄 */
 .ip-tp{grid-template-columns:auto auto minmax(0,1fr) auto;border-bottom:0;padding-bottom:0}
 .ip-tp .seg button{font:500 12.5px/1 var(--sans)}
 @media (--max-640){
@@ -69,13 +69,13 @@
 #ip-tk line{stroke:var(--ink-2);stroke-width:1.4}
 
 /* 計算結果 */
-/* 値の欄に入らず … で切れるものを、枠（.a-out）の幅で直す。2 列は枠の幅 360px 未満、3 列はそれ以上。
-   形の名前（いちばん長い「中央丘クレーター」は 8 字）は字を小さくする。欄の幅は 2 列が (枠 - 20px) / 2、3 列が (枠 - 40px) / 3。
-   2 列は 16px（欄が 128px 以上）、枠が 280px 未満と 3 列は、欄の幅の 1/8 から 0.5px 引いた大きさにする。3 列は 19px になる 508px から先は変えない */
+/* 値の欄に入らず … で切れるものを、パネル（.a-out）の幅で直す。2 列はパネルの幅 360px 未満、3 列はそれ以上。
+   形の名前（いちばん長い「中央丘クレーター」は 8 字）は字を小さくする。欄の幅は 2 列が (パネル - 20px) / 2、3 列が (パネル - 40px) / 3。
+   2 列は 16px（欄が 128px 以上）、パネルが 280px 未満と 3 列は、欄の幅の 1/8 から 0.5px 引いた大きさにする。3 列は 19px になる 508px から先は変えない */
 @container (max-width:359.98px){#impact #o-kind{font-size:16px}}
 @container (max-width:279.98px){#impact #o-kind{font-size:calc((100cqi - 20px) / 16 - .5px)}}
 @container (min-width:360px) and (max-width:507.98px){#impact #o-kind{font-size:calc((100cqi - 40px) / 24 - .5px)}}
-/* 衝突のエネルギーは、値の「7.4 × 10⁴ Mt」（137px）と補足の「広島型原爆の約 4.9 × 10⁶ 倍」（153px）が欄に入らない枠では行の全幅に置く。
+/* 衝突のエネルギーは、値の「7.4 × 10⁴ Mt」（137px）と補足の「広島型原爆の約 4.9 × 10⁶ 倍」（153px）が欄に入らないパネルでは行の全幅に置く。
    3 列で欄が 160px になる 520px から先は、ほかの欄と同じ 1 欄 */
 @container (max-width:519.98px){.ip-energy{grid-column:1/-1}}
 /* 形の補足と軌道に残った物の補足は 1 行に入らないので、決まった所で改行する。高さを取る data-ph にも同じ改行を入れる */
@@ -86,7 +86,7 @@
 .ip-pre .chips+.pn{margin-top:10px}
 .ip-pre .pn{display:block;margin-bottom:6px;font-size:13.5px;font-weight:700}
 
-/* 計算中の灯り（LED と同じオレンジ）と回る輪 */
+/* 計算中のランプ（LED と同じオレンジ）と回る輪 */
 .ip-led{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--led-off);vertical-align:1px}
 .ip-led.on{background:var(--accent);box-shadow:0 0 6px var(--accent)}
 .ip-busy{position:absolute;right:10px;bottom:10px;display:none;width:16px;height:16px;border:2px solid rgb(232 230 223 / .4);border-top-color:var(--vf-accent);border-radius:50%;animation:ip-spin .8s linear infinite}
