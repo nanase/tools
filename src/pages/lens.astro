@@ -16,7 +16,7 @@ import { ABR, SEC } from '../tools/lens/plot';
 import Theory from '../tools/lens/Theory.astro';
 ---
 <ToolLayout id="lens" note="映像は公開されたレンズデータのとおりに光線を幾何光学で追跡したものです（回折は近似）。月の模様: NASA's Scientific Visualization Studio の CGI Moon Kit（LRO LROC WAC）· 火星の模様: NASA/USGS Astrogeology Science Center の Viking Global Color Mosaic を加工 · 木星と土星の模様: NASA/ESA Hubble OPAL（PI: Simon, GO13937, STScI, DOI 10.17909/T9G593, CC BY 4.0）を加工 · 土星の環の透け具合: NASA PDS Cassini VIMS · 環の色: NASA/JPL/Space Science Institute（PIA11142）">
-  <Fragment slot="desc">写真用のレンズの断面の形（面の曲率・間隔・ガラスの種類）のとおりに、センサの各点から光線をレンズへ逆にたどって 3D の被写体に当て、レンズ越しの映像を作ります。ボケ、被写界深度、球面収差やコマ、像面の湾曲、歪曲、色のにじみ、周辺の暗さが、実際のレンズと同じしくみで現れます。収差のない理想のレンズとも比べられます。</Fragment>
+  <Fragment slot="desc">写真用レンズの設計データ（面の曲率・間隔・ガラスの種類）をもとに、センサの各点から光線を逆向きに追跡し、レンズ越しの映像を作ります。ボケ・被写界深度・球面収差・コマ収差・像面湾曲・歪曲・色収差・周辺光量の低下が、実際のレンズと同じしくみで現れます。収差のない理想のレンズとも比べられます。</Fragment>
   <div class="tgrid">
 
     <Panel hid="hd-view" title="レンズ越しの映像" class="a-view" fixed>
@@ -49,15 +49,15 @@ import Theory from '../tools/lens/Theory.astro';
         </div></div>
         <div class="mp-vw-c">
           <div class="ptab">
-            <ChoiceRow k="lens" name="レンズの種類" sub="公開されたレンズデータ。出典はレンズデータの枠にある。選ぶと焦点距離を、35 mm 判で設計の画角になる値にする" choices={LENSES.map((l) => [l.v, l.ab, l.sub] as const)} value="dgauss" layout="chips" msg />
-            <ChoiceRow k="cmp" name="レンズの収差" sub="収差なし: 同じ焦点距離・F 値・ピントの収差のない薄いレンズ" choices={[['rx', '設計どおり', 'レンズデータのとおりの光線追跡'], ['ideal', '収差なし', '同じ焦点距離・F 値・ピントの収差のない薄いレンズ']]} value="rx" />
-            <ChoiceRow k="fm" name="ピント合わせ" sub="AF: 向き・焦点距離・レンズを変えるたびに合わせ直し。MF: 映像を押したときだけ。枠が緑なら被写界深度の中" choices={[['af', 'AF', 'オートフォーカス'], ['mf', 'MF', 'マニュアルフォーカス']]} value="af" />
-            <ChoiceRow k="zm" name="拡大" sub="ピントを合わせた点（枠）を中心にセンサの一部を拡大" choices={ZOOMS.map((z) => [z, `×${z}`] as const)} value={1} />
+            <ChoiceRow k="lens" name="レンズの種類" sub="公開されたレンズデータ。出典は「レンズデータ」に記載。選ぶと焦点距離が 35 mm 判で設計の画角になる値に変わる" choices={LENSES.map((l) => [l.v, l.ab, l.sub] as const)} value="dgauss" layout="chips" msg />
+            <ChoiceRow k="cmp" name="レンズの収差" sub="収差なし: 同じ焦点距離・F 値・ピントの収差のない薄いレンズ" choices={[['rx', '設計どおり', 'レンズデータどおりの光線追跡'], ['ideal', '収差なし', '同じ焦点距離・F 値・ピントの収差のない薄いレンズ']]} value="rx" />
+            <ChoiceRow k="fm" name="ピント合わせ" sub="AF: 向き・焦点距離・レンズを変えるたびに合わせ直し。MF: 映像をクリックしたときだけ。AF 枠が緑なら被写界深度の中" choices={[['af', 'AF', 'オートフォーカス'], ['mf', 'MF', 'マニュアルフォーカス']]} value="af" />
+            <ChoiceRow k="zm" name="拡大" sub="ピントを合わせた点（AF 枠）を中心にセンサの一部を拡大" choices={ZOOMS.map((z) => [z, `×${z}`] as const)} value={1} />
             <ChoiceRow k="tod" name="時間帯" sub="空と地上の明るさと露出（暗いほど空の天体が目立つ）" choices={[['day', '昼'], ['dusk', '夕暮れ'], ['night', '夜']]} value="dusk" />
             <ChoiceRow k="bl" name="絞り羽根" sub="絞りの形（正多角形、開放では円）" choices={BLADES.map((b) => [b, b ? `${b} 枚` : '円'] as const)} value={7} layout="chips" msg />
           </div>
           <More id="g-view" title="表示の設定"><div class="ptab">
-            <ChoiceRow k="ch" name="色収差" sub="含めないときは全波長が d 線（587.6 nm）の屈折率" choices={[['on', '含める'], ['off', '含めない']]} value="on" />
+            <ChoiceRow k="ch" name="色収差" sub="含めないときは全波長を d 線（587.6 nm）の屈折率で計算" choices={[['on', '含める'], ['off', '含めない']]} value="on" />
             <ChoiceRow k="df" name="回折" sub="実効 F 値で決まるエアリー円盤の広がり（近似）" choices={[['on', '含める'], ['off', '含めない']]} value="on" />
             <ChoiceRow k="gd" name="天体のガイド" sub="金星・火星・木星・土星・天王星の位置に月と同じ大きさのオレンジ色の円" choices={[['on', '表示'], ['off', 'なし']]} value="on" />
             <ParamRow d={COC} />
@@ -73,7 +73,7 @@ import Theory from '../tools/lens/Theory.astro';
           <span class="stag sec-d" hidden><i class="sw" aria-hidden="true"></i>CH1 軸上の光束</span>
           <span class="stag sec-d sec-k" hidden><i class="sw c2" aria-hidden="true"></i>CH2 隅への光束</span>
           <span class="stag sec-d" hidden>λ <b>587.6 nm</b></span>
-          <span class="stag sec-s"><i class="sw spec" aria-hidden="true"></i>λ <b>400〜700 nm</b>（印は h・g・F・e・d・C・r 線）</span>
+          <span class="stag sec-s"><i class="sw spec" aria-hidden="true"></i>λ <b>400〜700 nm</b>（マークは h・g・F・e・d・C・r 線）</span>
           <span class="stag" id="sec-st"></span>
           <span class="stag sec-n">光線 <b id="sec-n">0.0 万本</b></span>
         </div>
@@ -81,13 +81,13 @@ import Theory from '../tools/lens/Theory.astro';
           <div class="lsw"><canvas id="sec-c" aria-hidden="true"></canvas><svg viewBox={`0 0 ${SEC.w} ${SEC.h}`} id="sec" role="img" aria-label="レンズの断面図"></svg></div>
         </div>
         <div class="ptab">
-          <ChoiceRow k="bm" name="描く光" sub="写真の中心と隅のどちらに写る光か。隅へ向かう光は、レンズに斜めに入る" choices={[['axis', '中心だけ'], ['both', '中心と隅']]} value="axis" />
+          <ChoiceRow k="bm" name="描く光" sub="写真の中心と隅のどちらに写る光か。隅へ向かう光はレンズに斜めに入る" choices={[['axis', '中心だけ'], ['both', '中心と隅']]} value="axis" />
           <ChoiceRow k="rf" name="面での反射" sub="ガラスの面で一部が跳ね返る光。コーティングのないガラスとして計算" choices={[['on', '表示'], ['off', '非表示']]} value="on" />
         </div>
       </Panel>
 
       <Panel hid="hd-abr" title="収差" class="a-abr">
-        <Seg slot="aux" id="p-av" label="収差の図" choices={[['spot', 'スポット', '中心・0.7・隅の点の像の広がり（ピントの面の点）'], ['curve', '曲線', '球面収差・非点収差・歪曲の曲線']]} value="spot" />
+        <Seg slot="aux" id="p-av" label="収差の図" choices={[['spot', 'スポット', '中心・対角の 0.7 倍・隅の点像の広がり（ピント面上の点）'], ['curve', '曲線', '球面収差・非点収差・歪曲の曲線']]} value="spot" />
         <div class="sbar">
           <span class="stag"><i class="sw wl-f" aria-hidden="true"></i>F 486 nm</span>
           <span class="stag"><i class="sw wl-d" aria-hidden="true"></i>d 588 nm</span>

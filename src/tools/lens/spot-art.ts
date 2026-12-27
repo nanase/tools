@@ -48,7 +48,7 @@ export function cloud(st: State, h: number, rays: number): Float32Array[] {
   return L;
 }
 
-/** 光を n×n の升に足し込む（half は半幅 [µm]）。値は 1 本を 1 とした面密度の相対値 */
+/** 光を n×n のセルに加算する（half は半幅 [µm]）。値は 1 本を 1 とした面密度の相対値 */
 function splat(L: Float32Array[], half: number, { n, rays }: SpotQ): Float32Array[] {
   const k = n / 2 / half,
     e = (0.5 * n * n) / rays;
@@ -72,7 +72,7 @@ function splat(L: Float32Array[], half: number, { n, rays }: SpotQ): Float32Arra
     return a;
   });
 }
-/** 縦横に分けたぼかし（s は半径 [升]） */
+/** 縦横に分けたぼかし（s は半径 [セル]） */
 function blur(a: Float32Array, n: number, s: number): Float32Array {
   const r = Math.ceil(s * 2.5),
     g = Float32Array.from({ length: 2 * r + 1 }, (_, i) => Math.exp(-((i - r) ** 2) / (2 * s * s)));
@@ -100,7 +100,7 @@ function density(L: Float32Array[], half: number, q: SpotQ): Float32Array[] {
   const { n, rays } = q,
     s = n / 240,
     raw = splat(L, half, q),
-    /** 1 升に 1 本のときの値 */
+    /** 1 セルに 1 本のときの値 */
     one = (0.5 * n * n) / rays;
   return raw.map((a) => {
     const m = blur(a, n, s * 2);

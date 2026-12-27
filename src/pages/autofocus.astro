@@ -24,7 +24,7 @@ import Theory from '../tools/autofocus/Theory.astro';
           {SCENES.map((c, i) => c.spots.map((s, j) => <button type="button" class="chip" data-s={c.k} data-k={s.k} hidden={i > 0} aria-pressed={i + j === 0 ? 'true' : 'false'}>{s.name}</button>))}
         </div>
         <div class="af-photo" id="af-photo">
-          <canvas id="af-pic" role="img" aria-label="カメラの画面。押した場所にピントを合わせる"></canvas>
+          <canvas id="af-pic" role="img" aria-label="カメラの画面。クリックした場所にピントを合わせる"></canvas>
           <div class="af-box" id="af-box" aria-hidden="true"></div>
         </div>
         <div class="af-bar">
@@ -33,7 +33,7 @@ import Theory from '../tools/autofocus/Theory.astro';
         </div>
         <p class="af-say hh" id="af-say" role="status" data-ph={LONGEST}></p>
         <canvas class="af-scale" id="af-scale" tabindex="0" role="slider" aria-label="ピントの位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
-        <p class="af-note">数字はピントの合う距離（m）です。目盛りの白い丸か図の中のレンズを左右に動かすとピントを手で変えられます。</p>
+        <p class="af-note">数字はピントの合う距離（m）です。目盛りの白い丸か図の中のレンズを左右に動かすとピントを手動で変えられます。</p>
       </Panel>
 
       <Panel hid="hd-in" title="カメラの中の光" fixed>

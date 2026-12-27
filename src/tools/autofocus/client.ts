@@ -142,7 +142,7 @@ function compare(): void {
 /* ---------- 描画 ---------- */
 const piece = document.createElement('canvas'),
   face = document.createElement('canvas');
-/** 立体の図の板に使う切り抜きの大きさ [mm] と画素 */
+/** 3D の図の板に使う切り抜きの大きさ [mm] と画素 */
 const PIECE = { w: 17, h: 14, px: 24 } as const;
 const FACE = { w: 420, h: 280 } as const;
 piece.width = PIECE.w * PIECE.px;
@@ -153,7 +153,7 @@ face.height = FACE.h;
 const drawn = { piece: '', lens: '', pic: '' };
 let at: [number, number, number, number] = [0, 0, PIECE.w, PIECE.h];
 
-/** 立体の図の板に置く物。合わせ終えたら合った物、それまでは選んだ場所の物 */
+/** 3D の図の板に置く物。合わせ終えたら合った物、それまでは選んだ場所の物 */
 const subject = (): Thing =>
   (af.phase === 'done' ? nearest(things, af.drive.s) : things.find((t) => t.u === spot?.u)) ??
   things[0] ?? { name: '', u: 5 };
@@ -345,7 +345,7 @@ scale.addEventListener('keydown', (e) => {
   manual(lensAt(posOf(af.drive.s) + d));
 });
 
-/* 立体の図のレンズを引いて動かす */
+/* 3D の図のレンズをドラッグで動かす */
 let grab: { x: number; s: number } | null = null;
 const { top } = inside;
 const over = (e: PointerEvent): boolean => {

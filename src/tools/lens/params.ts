@@ -18,7 +18,7 @@ export const FOCAL: ParamDef = {
   nm: 'f',
   sym: '<i>f</i>',
   name: '焦点距離',
-  sub: 'レンズデータの相似の拡大・縮小（長いほど画角が狭くボケが大きい）。映像の上のホイールでも変更（枠の点を中央へ寄せながら拡大・縮小）',
+  sub: 'レンズデータを相似に拡大・縮小（長いほど画角が狭くボケが大きい）。映像の上のホイールでも変更（AF 枠を中央へ寄せながら拡大・縮小）',
   unit: 'mm',
   min: 8,
   max: 3000,
@@ -79,7 +79,7 @@ export const FOCUS: ParamDef = {
   nm: 's',
   sym: '<i>s</i>',
   name: '撮影距離',
-  sub: 'センサの面からピントを合わせる面まで（映像を押すとその点）',
+  sub: 'センサの面からピントを合わせる面まで（映像をクリックするとその点）',
   unit: 'm',
   min: 0.2,
   max: INF,
@@ -128,9 +128,9 @@ export const FOCUS: ParamDef = {
   log: true,
   notation: 'plain',
   format: { input: (v) => (isInf(v) ? '∞' : sig(v, 4)), step: (v) => (isInf(v) ? '∞' : sig(v, 3)), text: mT },
-  /* 無限遠より遠い値（1e6 など）は、範囲外の知らせを出さずに無限遠にする */
+  /* 無限遠より遠い値（1e6 など）は、範囲外のメッセージを出さずに無限遠にする */
   fix: (v) => (isInf(v) ? [INF, ''] : null),
-  bad: '読めない値です（例 1.5・3m。無限遠は ∞ のボタン）',
+  bad: '数値を入力してください（例: 1.5・3m）。無限遠は ∞ のボタンで選べます。',
 };
 
 export const COC: ParamDef = {

@@ -11,7 +11,7 @@ const REFS: readonly RefItem[] = [
     url: 'https://graphics.stanford.edu/courses/cs178-14/applets/autofocusPD.html',
   },
   {
-    for: 'コントラスト方式の手順。山を越えるまで動かして戻る',
+    for: 'コントラスト方式の手順。明暗の差が最大になる位置を通り過ぎてから戻る',
     src: 'M. Levoy, N. Willett, A. Adams, “Autofocus: contrast detection,” Stanford CS 178, 2010',
     url: 'https://graphics.stanford.edu/courses/cs178/applets/autofocusCD.html',
   },
@@ -78,11 +78,11 @@ const REFS: readonly RefItem[] = [
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">
-  <li>レンズは厚みと収差のない 1 枚とし、撮像素子は 36×24 mm、いちばん近い撮影距離は 0.9 m とする</li>
+  <li>レンズは厚みと収差のない 1 枚とし、撮像素子は 36×24 mm、最短撮影距離は 0.9 m とする</li>
   <li>レンズの円の中に点を取り、点ごとにずらした写真を足して左右の像を作る。画面の写真と測定には同じ像を使う</li>
   <li>測る範囲は撮像素子の 4×2.6 mm。縦に平均して 1 列の信号にする</li>
   <li>レンズの速さは 45 mm/s まで、測る間隔は 1/60 秒とする。どちらも仮の値で、実際のカメラとは異なる</li>
-  <li>コントラスト方式は同じ位置から同じ速さのレンズで始める</li>
-  <li>レンズが動いても、物からレンズまでの距離は変わらないとする</li>
+  <li>コントラスト方式も同じ位置から始め、レンズの速さも同じにする</li>
+  <li>レンズが動いても物からレンズまでの距離は変わらないとする</li>
   <li>暗い場面の写真は見やすい明るさにしてある。明るさの違いはノイズの量に表れる</li>
 </ul>

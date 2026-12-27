@@ -132,7 +132,7 @@ export function stage(o: State, hold: boolean, n: number): [Tone, string] {
   if (o.phase === 'scan') return ['on', 'ずれを測れないので、レンズを端まで動かして探しています。'];
   if (o.phase === 'done' || o.phase === 'fail') return result(o);
   if (o.phase === 'read') return ['on', '左右の像を読み取っています。'];
-  if (o.phase === 'idle') return ['', 'レンズを手で動かしました。「ピント合わせ」を押すと測り直します。'];
+  if (o.phase === 'idle') return ['', 'レンズを手動で動かしました。「ピント合わせ」を押すと測り直します。'];
   return [
     'on',
     `ずれから計算した ${Math.abs(o.delta).toFixed(2)} mm だけ、レンズを${o.delta > 0 ? '被写体' : '撮像素子'}側へ動かしています。`,

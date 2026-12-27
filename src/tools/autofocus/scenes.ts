@@ -1,6 +1,6 @@
 /** 選べる写真と、合わせる場所の候補。場面ごとに奥行きの差とピントの合いにくさが違う */
 
-/** 合いにくい理由。flat 模様がない、line 横じま、grid 同じ模様のくり返し */
+/** 合いにくい理由。flat 模様がない、line 横じま、grid 同じ模様の繰り返し */
 export type Why = 'flat' | 'line' | 'grid';
 export interface Spot {
   k: string;
