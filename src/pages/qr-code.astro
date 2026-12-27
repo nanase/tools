@@ -33,7 +33,7 @@ const TOOLS_SOIL = [
 ];
 ---
 <ToolLayout id="qr-code" note="符号化と復号には、このツール独自の実装を使います。画像から格子を読み取る処理はしません。QRコードは株式会社デンソーウェーブの登録商標です。">
-  <Fragment slot="desc">文字列から QR コードができるまでを段階に分けて追います。押した符号語のビットがどの文字のどの部分を表し、どこに配置されたかが分かります。「誤り訂正実験」で図をなぞると、壊れた符号語をリード・ソロモン符号で訂正して読み取ります。訂正できる上限を超えると読み取れなくなります。</Fragment>
+  <Fragment slot="desc">文字列から QR コードができるまでを段階に分けて追います。押した符号語（8 ビットのまとまり）がどの文字のどの部分を表し、どこに配置されたかが分かります。「誤り訂正実験」で図をなぞると、壊れた符号語をリード・ソロモン符号で訂正して読み取ります。訂正できる上限を超えると読み取れなくなります。</Fragment>
 
   <div class="tgrid" data-l="own">
     <Panel hid="hd-map" title="QR コードの構造" class="a-map" fixed>
@@ -81,7 +81,7 @@ const TOOLS_SOIL = [
             <div class="c-val"><textarea id="q-text" rows="2" maxlength={MAX_LEN} spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="q-cnt m-text">{TEXT0}</textarea></div>
             <div class="c-sub"><p class="q-cnt" id="q-cnt"></p><p class="msg" id="m-text" aria-live="polite"></p></div>
           </div>
-          <ChoiceRow k="ecc" name="誤り訂正" sub="誤り訂正語の割合。高いほど汚れに強いが、同じ文字列でもバージョンが大きくなる" choices={ECC_CHOICES} value="M" />
+          <ChoiceRow k="ecc" name="誤り訂正" sub="誤り訂正語の割合。高いほど汚れに強いが、同じ文字列でもバージョンが大きくなることがある" choices={ECC_CHOICES} value="M" />
           <ParamRow d={VER} />
         </div>
         <More id="g-in"><div class="ptab">

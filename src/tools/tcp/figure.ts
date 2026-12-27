@@ -231,7 +231,12 @@ export function drawFigure(g: G, l: Lay, sim: Sim, watch: Watch, v: View): void 
   name(`細い回線 ${sim.c.mbps} Mbps`, [ax - (l.narrow ? 18 : 36), ay + (l.narrow ? 24 : 42)], 'end');
   const [px, py] = P(l.pit.x + B * 3, l.pit.y + B * 2.5, 0);
   if (lost.size)
-    name('破棄されたパケット', [px - (l.narrow ? 3 : 6), py + (l.narrow ? 11 : 20)], 'end', dark ? '#ff9a8c' : '#a81f14');
+    name(
+      '破棄されたパケット',
+      [px - (l.narrow ? 3 : 6), py + (l.narrow ? 11 : 20)],
+      'end',
+      dark ? '#ff9a8c' : '#a81f14',
+    );
   const [bx, by] = P(l.back[0][0], (l.l0 + l.l1) / 2 + 0.4, 0);
   if (l.narrow) name('確認応答（ACK）', [l.W - 5, by - 24], 'end');
   else name('確認応答（ACK）', [bx + 20, by - 14], 'start');

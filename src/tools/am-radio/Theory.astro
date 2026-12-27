@@ -54,7 +54,7 @@ const REFS = [
   <math display="block"><mrow><mi>e</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>max</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mn>0</mn><mo>,</mo><mspace width="0.2em"/><mn>1</mn><mo>+</mo><mi>m</mi><mspace width="0.1em"/><mi>x</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>)</mo></mrow></mrow></math>
 </div>
 <p>放送局は過変調を避けながら平均の変調度を上げるために、送る前に音を処理します。番組は左右を足してモノラルにしてから処理します。</p>
-<p>「自動音量」は、0.3 s で平滑化した音の実効値を目標に近づけます。目標は、「自動音量の目標」の「標準」で 0.3、「高め」で 0.5 です。利得は ±12 dB の範囲で、1.5 s の時定数でゆっくり動かします。「リミッタ」は、その後の音のピークを 1 に抑え、抑えた利得を約 100 ms の時定数で戻します。リミッタをオフにすると、自動音量で持ち上げたピークがそのまま変調に入ります。</p>
+<p>「自動音量」は、0.3 s で平滑化した音の実効値を目標に近づけます。目標は「自動音量の目標」の「標準」で 0.3、「高め」で 0.5 です。利得は ±12 dB の範囲で、1.5 s の時定数でゆっくり動かします。「リミッタ」はその後の音のピークを 1 に抑え、抑えた利得を約 100 ms の時定数で戻します。リミッタをオフにすると、自動音量で持ち上げたピークがそのまま変調に入ります。</p>
 <p>場面の「変調度 130 %」では、<math><mi>m</mi></math> を 1.3 にし、リミッタをオフにして自動音量の目標を「高め」にしています。</p>
 
 <h3>地上波</h3>
@@ -63,7 +63,7 @@ const REFS = [
 <div class="eqs">
   <math display="block"><mrow><mi>E</mi><mo>=</mo><mn>109.5</mn><mo>+</mo><mn>10</mn><mspace width="0.15em"/><msub><mi>log</mi><mn>10</mn></msub><mo>&#x2061;</mo><mspace width="0.15em"/><mi>P</mi><mo>+</mo><mn>20</mn><mspace width="0.15em"/><msub><mi>log</mi><mn>10</mn></msub><mo>&#x2061;</mo><mrow><mo>|</mo><mi>W</mi><mo>|</mo></mrow><mo>−</mo><mn>20</mn><mspace width="0.15em"/><msub><mi>log</mi><mn>10</mn></msub><mo>&#x2061;</mo><mspace width="0.15em"/><mi>d</mi><mspace width="0.6em"/><mtext>dBµV/m</mtext></mrow></math>
 </div>
-<p>記号: <math><mi>P</mi></math> は送信電力（kW）、<math><mi>d</mi></math> は距離（km）です。<math><mi>W</mi></math> は大地による減衰の係数で、完全な導体の平らな大地なら 1 になります。<math><mi>W</mi></math> は、大地の複素比誘電率 <math><mi>η</mi><mo>=</mo><msub><mi>ε</mi><mi>r</mi></msub><mo>−</mo><mi>j</mi><mi>σ</mi><mo>/</mo><mo stretchy="false">(</mo><mi>ω</mi><msub><mi>ε</mi><mn>0</mn></msub><mo stretchy="false">)</mo></math> と地球の丸みから決まります。<math><mi>ω</mi></math> は角周波数、<math><msub><mi>ε</mi><mn>0</mn></msub></math> は真空の誘電率です。</p>
+<p>記号: <math><mi>P</mi></math> は送信電力（kW）、<math><mi>d</mi></math> は距離（km）です。<math><mi>W</mi></math> は大地による減衰の係数で、完全導体の平らな大地なら 1 になります。<math><mi>W</mi></math> は、大地の複素比誘電率 <math><mi>η</mi><mo>=</mo><msub><mi>ε</mi><mi>r</mi></msub><mo>−</mo><mi>j</mi><mi>σ</mi><mo>/</mo><mo stretchy="false">(</mo><mi>ω</mi><msub><mi>ε</mi><mn>0</mn></msub><mo stretchy="false">)</mo></math> と地球の丸みから決まります。<math><mi>ω</mi></math> は角周波数、<math><msub><mi>ε</mi><mn>0</mn></msub></math> は真空の誘電率です。</p>
 <p>近い距離では平らな大地の式に丸みの補正を加えた式で、遠い距離では剰余級数で <math><mi>W</mi></math> を求めます <Cite n={2} />。2 つを切り替える距離は <math><mn>80</mn><mspace width="0.1em"/><msup><mi>f</mi><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mn>3</mn></mrow></msup></math> km（<math><mi>f</mi></math> は MHz）で、1 MHz なら 80 km です。大気で電波が曲がる分は、地表の大気の屈折率を 1.000315（N 値で 315）とし、地球の半径を約 8730 km に広げて計算に含めます。</p>
 <p>途中で大地が変わる経路では、Millington の方法 <Cite n={3} /> を使います。大地 1 を <math><msub><mi>d</mi><mn>1</mn></msub></math>、大地 2 を <math><msub><mi>d</mi><mn>2</mn></msub></math> 進む経路では、送信側から求めた値と受信側から求めた値を平均します。</p>
 <div class="eqs">
@@ -99,7 +99,7 @@ const REFS = [
 <div class="eqs">
   <math display="block"><mrow><mi>g</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>a</mi><mrow><mo>(</mo><msqrt><mrow><mn>1</mn><mo>−</mo><mi>F</mi></mrow></msqrt><mspace width="0.15em"/><msup><mi>e</mi><mrow><mi>j</mi><mi>φ</mi></mrow></msup><mo>+</mo><msqrt><mrow><mi>F</mi><mo>/</mo><mn>8</mn></mrow></msqrt><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mn>8</mn></munderover><msup><mi>e</mi><mrow><mi>j</mi><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><mi>ν</mi><msub><mi>f</mi><mi>n</mi></msub><mi>t</mi><mo>+</mo><msub><mi>θ</mi><mi>n</mi></msub><mo stretchy="false">)</mo></mrow></msup><mo>)</mo></mrow><mspace width="1.2em"/><msub><mi>f</mi><mi>n</mi></msub><mo>=</mo><mi>cos</mi><mo>&#x2061;</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><msub><mi>u</mi><mi>n</mi></msub><mo stretchy="false">)</mo></mrow><mn>8</mn></mfrac></mrow></math>
 </div>
-<p>記号: <math><mi>a</mi></math> は経路の平均の振幅、<math><mi>F</mi></math> は揺らぐ成分の電力の割合、<math><mi>ν</mi></math> は揺らぎの最高の速さ（Hz）です。<math><msub><mi>u</mi><mi>n</mi></msub></math> と <math><msub><mi>θ</mi><mi>n</mi></msub></math> は経路ごとに決めた乱数です。空間波は <math><mi>F</mi><mo>=</mo><mn>1</mn></math> とし、強さの分布はレイリー分布に近くなります。<math><mi>ν</mi></math> は 1 回反射で 0.06 Hz、2 回反射で 0.11 Hz で、数秒から 20 秒ほどの周期で強まったり弱まったりします。</p>
+<p>記号: <math><mi>a</mi></math> は経路の平均の振幅、<math><mi>F</mi></math> は揺らぐ成分の電力の割合、<math><mi>ν</mi></math> は揺らぎの最高周波数（Hz）です。<math><msub><mi>u</mi><mi>n</mi></msub></math> と <math><msub><mi>θ</mi><mi>n</mi></msub></math> は経路ごとに決めた乱数です。空間波は <math><mi>F</mi><mo>=</mo><mn>1</mn></math> とし、強さの分布はレイリー分布に近くなります。<math><mi>ν</mi></math> は 1 回反射で 0.06 Hz、2 回反射で 0.11 Hz で、数秒から 20 秒ほどの周期で強まったり弱まったりします。</p>
 <p>地上波と空間波が同じくらいの強さで届くと、2 つが干渉します。夕方や明け方のように空間波が強まり始める時刻や、夜でも地上波の強さが残る距離で起きます。遅れの差を <math><mi>τ</mi></math> とすると、受ける電波の強さは周波数によって変わります。</p>
 <div class="eqs">
   <math display="block"><mrow><mrow><mo>|</mo><mi>H</mi><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">)</mo><mo>|</mo></mrow><mo>=</mo><mrow><mo>|</mo><msub><mi>a</mi><mi>g</mi></msub><mo>+</mo><msub><mi>a</mi><mi>s</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mspace width="0.15em"/><msup><mi>e</mi><mrow><mo>−</mo><mi>j</mi><mn>2</mn><mi>π</mi><mi>f</mi><mi>τ</mi></mrow></msup><mo>|</mo></mrow></mrow></math>
@@ -110,8 +110,8 @@ const REFS = [
 <h3>混信</h3>
 <p>「B 局」は、A 局と同じ周波数の遠くの局です。昼はほとんど届きませんが、夜は空間波で届きます。2 局の搬送波の周波数はわずかに違うので、その差の周波数でうなりが生じます。差が数 Hz なら音の大きさがゆっくり揺れ、数十 Hz なら低い音が鳴ります。差は「B 局の周波数のずれ」で 0〜60 Hz から選びます。</p>
 <p>「C 局」は、A 局より 9 kHz 上（A 局が 1602 kHz のときは 9 kHz 下）の近くの局です。C 局の搬送波が IF フィルタを通ると、A 局の搬送波との差の 9 kHz の音（ピー）が出ます。C 局の側波帯も A 局の側波帯に重なります。「IF 帯域」を狭めるとどちらも減りますが、A 局の高い音も弱まります。このツールの計算で、A 局と同じ強さの C 局を受けて測ると、音の SINAD は IF 帯域 6 kHz で約 35 dB、10 kHz で約 21 dB です。</p>
-<p>バーアンテナは向きで受け方が変わるので、バーの軸を混信の局へ向けるとその局を弱められます。局の来る向きは、A 局が 0°、B 局が 300°（場面「夜の同じ周波数の局」では 330°）、C 局が 120° です。</p>
-<p>数値の「混信との差」は、A 局と、最も強い混信の局の強さの差（dB）です。どの局も地上波と空間波を電力で足した強さに、その局の来る向きのアンテナの受け方を掛けて比べます。</p>
+<p>バーアンテナは向きで感度が変わるので、バーの軸を混信の局へ向けるとその局を弱められます。局の来る向きは、A 局が 0°、B 局が 300°（場面「夜の同じ周波数の局」では 330°）、C 局が 120° です。</p>
+<p>数値の「混信との差」は、A 局と、最も強い混信の局の強さの差（dB）です。どの局も地上波と空間波を電力で足した強さに、その局の来る向きのアンテナの感度を掛けて比べます。</p>
 
 <h3>雑音</h3>
 <p>外から来る雑音には、大気雑音と人工雑音があります。大気雑音は世界中の雷の空電が重なったもので、夜と夏に強くなります。ITU-R P.372 <Cite n={6} /> は、雑音の強さを熱雑音 <math><mi>k</mi><msub><mi>T</mi><mn>0</mn></msub><mi>b</mi></math> と比べた値 <math><msub><mi>F</mi><mi>a</mi></msub></math>（dB）で表します。</p>
@@ -129,7 +129,7 @@ const REFS = [
   <math display="block"><mrow><msub><mi>E</mi><mi>n</mi></msub><mo>=</mo><msub><mi>F</mi><mi>a</mi></msub><mo>+</mo><mn>20</mn><mspace width="0.15em"/><msub><mi>log</mi><mn>10</mn></msub><mo>&#x2061;</mo><mspace width="0.15em"/><mi>f</mi><mo>+</mo><mn>10</mn><mspace width="0.15em"/><msub><mi>log</mi><mn>10</mn></msub><mo>&#x2061;</mo><mspace width="0.15em"/><mi>b</mi><mo>−</mo><mn>95.5</mn><mspace width="0.6em"/><mtext>dBµV/m</mtext></mrow></math>
 </div>
 <p>記号: <math><mi>b</mi></math> は帯域幅（Hz）で、9000 とします。</p>
-<p>「雷」は、近くの雷雲から届く空電です。1 回の閃光は、30〜120 ms おきの 1〜5 回の放電と、それぞれの後に続く小さな放電（パチパチと聞こえる。5〜20 個、20〜80 ms）でできています。雷雲は、景色の左端から 260 km の位置に置いたまま動きません。空電の強さは、雷を送信所とみなして、雷雲から受信する人までの地上波の弱まり方で決めます。</p>
+<p>「雷」は、近くの雷雲から届く空電です。1 回の閃光は、30〜120 ms おきの 1〜5 回の放電と、それぞれの後に続く小さな放電（パチパチと聞こえる。5〜20 個、20〜80 ms）でできています。雷雲は、断面図の左端から 260 km の位置に置いたまま動きません。空電の強さは、雷を送信所とみなして、雷雲から受信する人までの地上波の弱まり方で決めます。</p>
 <div class="eqs">
   <math display="block"><mrow><msub><mi>E</mi><mtext>sf</mtext></msub><mo>=</mo><mn>67</mn><mo>+</mo><msub><mi>E</mi><mi>g</mi></msub><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>E</mi><mtext>陸</mtext></msub><mo stretchy="false">(</mo><mn>160</mn><mspace width="0.2em"/><mtext>km</mtext><mo stretchy="false">)</mo><mspace width="0.6em"/><mtext>dBµV/m</mtext></mrow></math>
 </div>
@@ -144,7 +144,7 @@ const REFS = [
 </div>
 <p>記号: <math><mi>f</mi></math> は同調した周波数からの差、<math><mi>B</mi></math> は「IF 帯域」で選ぶ −6 dB の幅（両側）です。<math><mi>B</mi></math> が 6 kHz なら、±7.5 kHz で −36.6 dB、±9 kHz で −42.9 dB になります。</p>
 <p>AGC は、搬送波の強さに合わせて利得を変え、音の大きさを保ちます。搬送波の強さは、包絡線を時定数 25 ms の平滑化に 2 回通して求めます。強まるときは時定数の 1/4（20 ms 以上）で、弱まるときは時定数で追います。時定数は、「AGC」の「速い」で 0.1 s、「標準」で 0.3 s、「遅い」で 1 s です。「なし」は選んだ時点の利得のまま止めるので、フェージングがそのまま音の大きさの揺れになります。その後に電力や距離を変えると、電界強度の変わった分だけ音の大きさも変わります。</p>
-<p>バーアンテナとループアンテナは電波の磁界を受けるので、受け方が 8 の字になります。</p>
+<p>バーアンテナとループアンテナは電波の磁界を受けるので、指向性が 8 の字になります。</p>
 <div class="eqs">
   <math display="block"><mrow><mi>g</mi><mo stretchy="false">(</mo><mi>φ</mi><mo stretchy="false">)</mo><mo>=</mo><mi>max</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mrow><mo>|</mo><mi>sin</mi><mo>&#x2061;</mo><mo stretchy="false">(</mo><mi>φ</mi><mo>−</mo><msub><mi>φ</mi><mi>a</mi></msub><mo stretchy="false">)</mo><mo>|</mo></mrow><mo>,</mo><mspace width="0.2em"/><msup><mn>10</mn><mrow><mo>−</mo><mn>25</mn><mo>/</mo><mn>20</mn></mrow></msup><mo>)</mo></mrow></mrow></math>
 </div>
@@ -162,9 +162,9 @@ const REFS = [
   <math display="block"><mrow><mi>N</mi><mo>=</mo><mn>10</mn><mspace width="0.15em"/><msub><mi>log</mi><mn>10</mn></msub><mo>&#x2061;</mo><mrow><mo>(</mo><msup><mn>10</mn><mrow><mo stretchy="false">(</mo><msub><mi>E</mi><mi>a</mi></msub><mo>+</mo><mn>10</mn><msub><mi>log</mi><mn>10</mn></msub><mo>&#x2061;</mo><mi>ρ</mi><mo stretchy="false">)</mo><mo>/</mo><mn>10</mn></mrow></msup><mo>+</mo><msup><mn>10</mn><mrow><mo stretchy="false">(</mo><msub><mi>E</mi><mi>r</mi></msub><mo>+</mo><msub><mi>L</mi><mi>w</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mn>10</mn></mrow></msup><mo>)</mo></mrow></mrow></math>
   <math display="block"><mrow><mtext>CNR</mtext><mo>=</mo><mi>E</mi><mo>+</mo><mn>20</mn><mspace width="0.15em"/><msub><mi>log</mi><mn>10</mn></msub><mo>&#x2061;</mo><mspace width="0.15em"/><mi>g</mi><mo>−</mo><mi>N</mi><mo>−</mo><mn>10</mn><mspace width="0.15em"/><msub><mi>log</mi><mn>10</mn></msub><mo>&#x2061;</mo><mfrac><msub><mi>B</mi><mi>n</mi></msub><mrow><mn>9</mn><mspace width="0.2em"/><mtext>kHz</mtext></mrow></mfrac><mspace width="0.6em"/><mtext>dB</mtext></mrow></math>
 </div>
-<p>記号: <math><msub><mi>E</mi><mi>a</mi></msub></math> は外の雑音、<math><msub><mi>E</mi><mi>r</mi></msub></math> は受信機の中の雑音を電界強度に換算した値で、どちらも 9 kHz の帯域の dBµV/m です。<math><mi>ρ</mi></math> はアンテナが四方からの雑音を受ける割合（8 の字で 1/2）、<math><msub><mi>L</mi><mi>w</mi></msub></math> は建物での弱まり（dB）、<math><mi>g</mi></math> は A 局の来る向きの受け方です。<math><msub><mi>B</mi><mi>n</mi></msub></math> は IF フィルタの等価雑音帯域幅で、IF 帯域 6 kHz で約 5.4 kHz です。家電の雑音と雷の空電の平均の電力も <math><mi>N</mi></math> に足します。同調がずれているときは、搬送波が IF フィルタを通る分 <math><msup><mrow><mo>|</mo><mi>H</mi><mo stretchy="false">(</mo><mi>Δ</mi><mi>f</mi><mo stretchy="false">)</mo><mo>|</mo></mrow><mn>2</mn></msup></math> も掛けます。</p>
+<p>記号: <math><msub><mi>E</mi><mi>a</mi></msub></math> は外の雑音、<math><msub><mi>E</mi><mi>r</mi></msub></math> は受信機の中の雑音を電界強度に換算した値で、どちらも 9 kHz の帯域の dBµV/m です。<math><mi>ρ</mi></math> はアンテナが四方からの雑音を受ける割合（8 の字で 1/2）、<math><msub><mi>L</mi><mi>w</mi></msub></math> は建物での弱まり（dB）、<math><mi>g</mi></math> は A 局の来る向きの感度です。<math><msub><mi>B</mi><mi>n</mi></msub></math> は IF フィルタの等価雑音帯域幅で、IF 帯域 6 kHz で約 5.4 kHz です。家電の雑音と雷の空電の平均の電力も <math><mi>N</mi></math> に足します。同調がずれているときは、搬送波が IF フィルタを通る分 <math><msup><mrow><mo>|</mo><mi>H</mi><mo stretchy="false">(</mo><mi>Δ</mi><mi>f</mi><mo stretchy="false">)</mo><mo>|</mo></mrow><mn>2</mn></msup></math> も掛けます。</p>
 <p>届く範囲の図・受ける電波の強さの図・時刻のグラフの「雑音」は、どれも CNR が 0 dB になる A 局の電界強度で描きます。A 局の電界強度との差がそのまま CNR になります。時刻のグラフでは大気雑音だけを時刻ごとの値に切り替えます。</p>
-<p>「音の SINAD」は、音の電力を雑音と歪みの電力で割った比です。受信機の試験と同じく分子に雑音と歪みも含めるので、0 dB を下回りません。</p>
+<p>「音の SINAD」は、信号・雑音・歪みを合わせた電力を雑音と歪みの電力で割った比です。受信機の試験と同じ定義で、0 dB を下回りません。</p>
 <div class="eqs">
   <math display="block"><mrow><mtext>SINAD</mtext><mo>=</mo><mn>10</mn><mspace width="0.15em"/><msub><mi>log</mi><mn>10</mn></msub><mo>&#x2061;</mo><mfrac><mrow><mi>S</mi><mo>+</mo><mi>N</mi><mo>+</mo><mi>D</mi></mrow><mrow><mi>N</mi><mo>+</mo><mi>D</mi></mrow></mfrac><mspace width="0.6em"/><mtext>dB</mtext></mrow></math>
 </div>

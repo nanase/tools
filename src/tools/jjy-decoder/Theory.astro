@@ -44,7 +44,7 @@ import { EQG } from './math';
 
 <h3>時刻の確定</h3>
 <p>パリティ、値の範囲、年と通算日から求めた曜日がすべて合った分だけで時計を合わせます。最初の分がそろうまでは、受信中の分の時と分から仮に表示します。</p>
-<p>コールサインの分は年を送らないため、前の分の年を引き継ぎます<Cite n={4} />。</p>
+<p>コールサインを送る分には年が含まれないため、前の分の年を引き継ぎます<Cite n={4} />。</p>
 <div class="eqs">
   <Fragment set:html={EQG.time} />
   <div class="subst" id="subst" role="group" aria-label="この分の符号を代入した式"></div>

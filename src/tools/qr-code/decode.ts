@@ -95,13 +95,13 @@ export function parse(data: readonly number[], ver: number): Parsed {
     if (ind === 0) break;
     const m = (Object.keys(MODE_IND) as Mode[]).find((k) => MODE_IND[k] === ind);
     if (!m) {
-      err = `モードの指示子 ${ind.toString(2).padStart(4, '0')} を読めません`;
+      err = `モード指示子 ${ind.toString(2).padStart(4, '0')} を読めません`;
       break;
     }
     mode ??= m;
     const cb = ccBits(m, ver);
     if (p + cb > total) {
-      err = '文字数の欄の途中で終わりました';
+      err = '文字数指示子の途中で終わりました';
       break;
     }
     const count = take(cb);

@@ -19,7 +19,14 @@ export interface Scene {
   say: string;
 }
 export const SCENES: readonly Scene[] = [
-  { v: 'normal', name: 'ふだんどおり', note: '3 台が順番に送る', n: 3, next: 'no', say: '端末はドラッグして動かせます。' },
+  {
+    v: 'normal',
+    name: 'ふだんどおり',
+    note: '3 台が順番に送る',
+    n: 3,
+    next: 'no',
+    say: '端末はドラッグして動かせます。',
+  },
   {
     v: 'many',
     name: '6 台に増えた',

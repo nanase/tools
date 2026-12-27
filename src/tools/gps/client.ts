@@ -121,7 +121,7 @@ function buildRows(): void {
   for (const s of strips) {
     const off = world.off.has(s.i);
     s.el.setAttribute('aria-pressed', String(!off));
-    s.el.setAttribute('aria-label', `PRN ${world.sats[s.i].prn} ${off ? '隠している' : '使う'}`);
+    s.el.setAttribute('aria-label', `PRN ${world.sats[s.i].prn} ${off ? '使わない' : '使う'}`);
   }
 }
 /* ---------- 毎フレーム ---------- */

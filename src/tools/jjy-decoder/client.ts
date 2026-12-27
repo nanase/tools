@@ -112,7 +112,11 @@ function showCarrier(): void {
     auto = ui.fm === 'auto';
   $('#p-f').hidden = auto;
   fm.note(
-    !auto ? '' : f > 0 ? `自動: ${fmtR(f, 'Hz', 5)} を使っています。` : '自動: 入力から最も振幅の大きい周波数を探します。',
+    !auto
+      ? ''
+      : f > 0
+        ? `自動: ${fmtR(f, 'Hz', 5)} を使っています。`
+        : '自動: 入力から最も振幅の大きい周波数を探します。',
   );
   if (!auto && g.get('f') !== manualF) g.set('f', manualF, { silent: true });
 }

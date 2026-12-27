@@ -146,7 +146,7 @@ export type Role = (typeof Role)[keyof typeof Role];
 export const ROLE_NAME = [
   'データ',
   'ファインダー',
-  '分離帯',
+  '分離パターン',
   'タイミング',
   '位置合わせ',
   '形式情報',

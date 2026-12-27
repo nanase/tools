@@ -389,7 +389,9 @@ else if (still) send(link.shot.n);
 queueMicrotask(() => {
   ready = true;
 });
-openRoom().catch((e: unknown) => watch.fail(e, 'このブラウザでは WebGL2 を使えないため、部屋の立体図を表示できません。'));
+openRoom().catch((e: unknown) =>
+  watch.fail(e, 'このブラウザでは WebGL2 を使えないため、部屋の立体図を表示できません。'),
+);
 void document.fonts?.ready.then(() => {
   paintTv();
   loop.start();

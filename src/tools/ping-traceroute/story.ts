@@ -60,7 +60,11 @@ export function story(tool: Tool, s: Show, t: number): Story {
     /* 前半は着いた要求、後半は作った応答を見せる */
     if (t - span.t0 < (span.t1 - span.t0) / 2)
       return go(p.steps.filter((x) => x.m === 'req').at(-1)?.ttl ?? 0, 'サーバへ到着');
-    return come(m, 64, tool === 'ping' ? 'サーバがエコー応答を作成' : 'サーバのポートが閉じているので、ポート到達不能メッセージを作成');
+    return come(
+      m,
+      64,
+      tool === 'ping' ? 'サーバがエコー応答を作成' : 'サーバのポートが閉じているので、ポート到達不能メッセージを作成',
+    );
   };
   return { ...now(), ms, arrived: false };
 }
@@ -80,7 +84,9 @@ function doneSay(tool: Tool, p: Probe): string {
   if (p.m === 'echo') return `残りの TTL は ${p.back}。帰りに ${64 - p.back} 台のルータを通った`;
   if (p.m === 'port') return 'サーバに届いたことが分かり、調査を終了';
   const who = NODES[p.at].name;
-  return tool === 'ping' ? `${who}から時間超過メッセージが届いた。パケットはサーバに届いていない` : `${who}のアドレスが判明`;
+  return tool === 'ping'
+    ? `${who}から時間超過メッセージが届いた。パケットはサーバに届いていない`
+    : `${who}のアドレスが判明`;
 }
 const GIVE_UP: Record<Tool, string> = {
   ping: '1 秒待っても応答がないのでタイムアウト',

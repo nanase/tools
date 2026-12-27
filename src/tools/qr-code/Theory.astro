@@ -11,10 +11,10 @@ const al = (i: string) => `<msup><mi>α</mi>${i}</msup>`;
 <div class="tt-w"><table class="tt">
   <thead><tr><th>模様</th><th>役割</th></tr></thead>
   <tbody>
-    <tr><td>ファインダー</td><td>3 つの角の 7 × 7 の同心の正方形。どの向きから横切っても暗・明・暗・明・暗が 1:1:3:1:1 で並ぶ</td></tr>
-    <tr><td>分離帯</td><td>ファインダーのまわりの明るい 1 列</td></tr>
-    <tr><td>タイミング</td><td>6 行目と 6 列目の、暗・明が交互の並び。モジュールの間隔を測る</td></tr>
-    <tr><td>位置合わせ</td><td>バージョン 2 以上の 5 × 5 の模様。ゆがみを補正する目印</td></tr>
+    <tr><td>ファインダー（位置検出パターン）</td><td>3 つの角の 7 × 7 の同心の正方形。どの向きから横切っても暗・明・暗・明・暗が 1:1:3:1:1 で並ぶ</td></tr>
+    <tr><td>分離パターン</td><td>ファインダーのまわりの明るい 1 列</td></tr>
+    <tr><td>タイミングパターン</td><td>6 行目と 6 列目の、暗・明が交互の並び。モジュールの間隔を測る</td></tr>
+    <tr><td>位置合わせパターン</td><td>バージョン 2 以上の 5 × 5 の模様。ゆがみを補正する目印</td></tr>
     <tr><td>形式情報・バージョン情報</td><td>誤り訂正のレベルとマスク（15 ビット）、バージョン 7 以上はバージョン（18 ビット）。どちらも 2 か所に置く</td></tr>
   </tbody>
 </table></div>
@@ -23,7 +23,7 @@ const al = (i: string) => `<msup><mi>α</mi>${i}</msup>`;
 <h3>文字列をビット列にする</h3>
 <p>文字列は文字の種類に合ったモードで符号化します<Cite n={2} />。使える文字が少ないモードほど、1 文字に使うビットが少なくなります。</p>
 <div class="tt-w"><table class="tt">
-  <thead><tr><th>モード</th><th>指示子</th><th>使える文字</th><th>単位</th><th>文字数の欄（バージョン 1〜9・10〜26・27〜40）</th></tr></thead>
+  <thead><tr><th>モード</th><th>指示子</th><th>使える文字</th><th>単位</th><th>文字数指示子（バージョン 1〜9・10〜26・27〜40）</th></tr></thead>
   <tbody>
     <tr><td>数字</td><td>0001</td><td>0〜9</td><td>3 文字を 10 ビット（余りは 2 文字 7・1 文字 4）</td><td>10・12・14 ビット</td></tr>
     <tr><td>英数字</td><td>0010</td><td>0〜9・A〜Z・空白 $ % * + - . / :</td><td>2 文字を 45 進で 11 ビット（余りは 6）</td><td>9・11・13 ビット</td></tr>
@@ -94,16 +94,16 @@ const al = (i: string) => `<msup><mi>α</mi>${i}</msup>`;
 <ul class="tl">
   <li>Chien 探索は <math><mi>Λ</mi><mo stretchy="false">(</mo><msup><mi>α</mi><mrow><mo>−</mo><mi>j</mi></mrow></msup><mo stretchy="false">)</mo></math> をすべての位置 <math><mi>j</mi></math> で計算して根を探す<Cite n={7} /></li>
   <li>Forney の式は、生成多項式の根が <math set:html={al('<mn>0</mn>')} /> から始まる QR コードの形では、<math><msub><mi>X</mi><mi>l</mi></msub></math> を 1 つ掛けた形になる<Cite n={8} /><Cite n={4} /></li>
-  <li>誤りが <math><mi>n</mi><mo>/</mo><mn>2</mn></math> 語を超えると、<math><mi>Λ</mi></math> の次数が上限を超えるか、根の数が次数と合わず、訂正できないと分かることが多い。まれに別の正しい符号語に近づき、誤った文字列に訂正してしまう</li>
+  <li>誤りが <math><mi>n</mi><mo>/</mo><mn>2</mn></math> 語を超えると、<math><mi>Λ</mi></math> の次数が上限を超えるか、根の数が次数と合わず、訂正できないと分かることが多い。まれに別の正しい符号語の並びに近づき、誤った文字列に訂正してしまう</li>
 </ul>
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">
   <li>文字列全体を 1 つのモードで符号化する。モードを途中で切り替えてビット列を短くする最適化と、ECI（文字コードの指定）はしない</li>
-  <li>バイトモードは UTF-8 にする。漢字モードの Shift_JIS はブラウザの TextDecoder で作った対応表を使う</li>
+  <li>8 ビットバイトモードは UTF-8 にする。漢字モードの Shift_JIS はブラウザの TextDecoder で作った対応表を使う</li>
   <li>自動のモードは符号化できるモードのうちビット列が最も短いもの。自動のバージョンは選んだレベルで入る最小のもの</li>
   <li>「レベルを上げる」は同じバージョンに入る範囲で最も高いレベルにする</li>
-  <li>N3 の数え方は Nayuki の実装に合わせ、記号の外の余白も明るいモジュールとして数える<Cite n={5} /></li>
+  <li>N3 の数え方は Nayuki の実装に合わせ、QR コードの外の余白も明るいモジュールとして数える<Cite n={5} /></li>
   <li>読み取りはモジュールの格子から始める。画像からファインダーを探して格子を読み取る処理と、消失（位置の分かる誤り）を使う訂正はしない。形式情報は 2 か所のうち近い方で決める</li>
   <li>誤り訂正実験の道具の大きさ（しみは半径 1.35、こすれは半径 0.75 モジュール）と、ランダムで入れ替える数（8 個）</li>
   <li>図と表の区分の色</li>
@@ -112,7 +112,7 @@ const al = (i: string) => `<msup><mi>α</mi>${i}</msup>`;
 <h3>出典</h3>
 <Refs>
   <Ref for="QR コードの規格（有料のため、このツールでは直接は参照していない）">ISO/IEC 18004:2024, <i>Information technology — Automatic identification and data capture techniques — QR code bar code symbology specification</i></Ref>
-  <Ref for="モードと文字数の欄、容量と誤り訂正の表、ブロックの並べ方、配置、マスクとペナルティ、形式情報とバージョン情報">Thonky.com, <a href="https://www.thonky.com/qr-code-tutorial/" target="_blank" rel="noopener">QR Code Tutorial</a></Ref>
+  <Ref for="モードと文字数指示子、容量と誤り訂正の表、ブロックの並べ方、配置、マスクとペナルティ、形式情報とバージョン情報">Thonky.com, <a href="https://www.thonky.com/qr-code-tutorial/" target="_blank" rel="noopener">QR Code Tutorial</a></Ref>
   <Ref for="リード・ソロモン符号">I. S. Reed and G. Solomon, “Polynomial Codes Over Certain Finite Fields,” <i>Journal of the Society for Industrial and Applied Mathematics</i>, vol. 8, no. 2, pp. 300–304, 1960, <a href="https://doi.org/10.1137/0108018" target="_blank" rel="noopener">doi:10.1137/0108018</a></Ref>
   <Ref for="GF(2⁸) の計算、QR コードの形のリード・ソロモン符号の符号化と復号（シンドローム・Berlekamp–Massey 法・誤りの位置の探し方・Forney の式）">Wikiversity, <a href="https://en.wikiversity.org/wiki/Reed%E2%80%93Solomon_codes_for_coders" target="_blank" rel="noopener">Reed–Solomon codes for coders</a>（CC BY-SA 4.0）</Ref>
   <Ref for="符号化の照合（このツールの出力と、バージョン 1〜40 の模様が一致することをテストで確認した）とペナルティの数え方">Project Nayuki, <a href="https://www.nayuki.io/page/qr-code-generator-library" target="_blank" rel="noopener">QR Code generator library</a>（MIT License）</Ref>

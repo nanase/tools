@@ -27,7 +27,7 @@ export interface WhatIf {
 }
 
 export const WHAT_IFS: readonly WhatIf[] = [
-  { rule: 'none', name: 'なし', note: '環道（中央の島を回る道）の車が優先です' },
+  { rule: 'none', name: 'なし', note: '環道（中央島を回る道）の車が優先です' },
   { rule: 'enter', name: '入る車が優先', note: '環道の車が道を譲り、出口までふさがります' },
   {
     rule: 'kind',

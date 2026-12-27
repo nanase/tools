@@ -20,7 +20,7 @@ const playIcon =
   '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg>';
 ---
 <ToolLayout id="i2c">
-  <Fragment slot="desc">2 本の線で機器がやり取りする I2C の信号を追います。</Fragment>
+  <Fragment slot="desc">マイコンやセンサが 2 本の線でやり取りする I2C の信号を追います。</Fragment>
 
   <div class="tgrid i2-grid" id="i2c">
     <div class="i2-main">
@@ -94,7 +94,7 @@ const playIcon =
         </div>
       </Panel>
 
-      <Panel hid="hd-ele" title="電気">
+      <Panel hid="hd-ele" title="電気的条件">
         <div class="ptab">
           <ChoiceRow k="mode" name="速度" choices={MODE_OPT} value="sm" />
           <ChoiceRow k="vdd" name="電源電圧" choices={VDD_OPT} value="3.3" />

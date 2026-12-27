@@ -56,7 +56,7 @@ export const rolling: Bridge = {
   sky: { a: -62, e: 30, x: [-9, 9], y: [9, 4], z: 7.4, p: { a: -52, e: 36, x: [-8, 7] } },
   marks: [
     { t: '油圧シリンダー', c: 'd', at: (o) => add(knee(segs(o), 2, -HALF).base, [0, 0, 0.7]), x: 64, y: -84 },
-    { t: '丁番', c: 'h', at: (o) => knee(segs(o), 1, -HALF).base, x: 20, y: 66 },
+    { t: 'ヒンジ', c: 'h', at: (o) => knee(segs(o), 1, -HALF).base, x: 20, y: 66 },
   ],
   say: {
     warn: '橋を動かす合図',

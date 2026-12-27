@@ -49,7 +49,7 @@ const grips = [
 const stages = ['入力', '多重信号', 'FM 変調', '電波', '検波', '出力'];
 ---
 <ToolLayout id="fm-radio">
-  <Fragment slot="desc">音楽を FM で放送して地形やアンテナで変わる音を聴きます。</Fragment>
+  <Fragment slot="desc">FM で放送した音楽の聞こえ方が、地形やアンテナでどう変わるかを試せます。</Fragment>
 
   <div class="tgrid fr-page">
     <Panel hid="hd-scn" title="電波の届き方" class="fr-scene" fixed>
@@ -115,7 +115,7 @@ const stages = ['入力', '多重信号', 'FM 変調', '電波', '検波', '出�
         <div class="fr-gr">
           <figure><figcaption>電波のスペクトル<span>中心から kHz・dB</span></figcaption><canvas id="fr-rf" role="slider" aria-label="B 局との周波数の差" aria-valuemin="0" aria-valuemax="200" aria-valuenow="0" aria-disabled="true"></canvas></figure>
           <figure><figcaption>検波した信号<span>細線 送った信号・kHz・dB</span></figcaption><canvas id="fr-mpx" role="img" aria-label="検波した信号のスペクトル"></canvas></figure>
-          <figure><figcaption>アンテナの前後の CNR<span>m・dB</span></figcaption><canvas id="fr-fine" tabindex="0" role="slider" aria-label="アンテナの前後の位置" aria-valuemin="-6" aria-valuemax="6" aria-valuenow="0"></canvas></figure>
+          <figure><figcaption>アンテナの前後の位置と CNR<span>m・dB</span></figcaption><canvas id="fr-fine" tabindex="0" role="slider" aria-label="アンテナの前後の位置" aria-valuemin="-6" aria-valuemax="6" aria-valuenow="0"></canvas></figure>
         </div>
       </Panel>
       <Panel hid="hd-mus" title="音源と再生" class="fr-music">

@@ -55,8 +55,8 @@ export const hoern: Bridge = {
   span: 28,
   sky: { a: -58, e: 34, x: [-28, 24], y: [36, 6], z: 14, p: { a: -46, e: 40, x: [-22, 23] } },
   marks: [
-    { t: '丁番', c: 'h', at: (o) => add(joint(o, 1), [0, -2.6, -0.1]), x: 120, y: -64 },
-    { t: '引き上げるワイヤ', c: 'd', at: (o) => add(topOf(GATES[0], o, -GY), [0.4, 0, -0.5]), x: 96, y: -28 },
+    { t: 'ヒンジ', c: 'h', at: (o) => add(joint(o, 1), [0, -2.6, -0.1]), x: 120, y: -64 },
+    { t: '引き上げ用のワイヤ', c: 'd', at: (o) => add(topOf(GATES[0], o, -GY), [0.4, 0, -0.5]), x: 96, y: -28 },
   ],
   say: { open: '橋が 3 つに折れる', close: '橋がまっすぐに戻る' },
   shipX: 2.6,

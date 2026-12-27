@@ -68,7 +68,7 @@ export const CASES: readonly (PickItem<CaseId> & { say: string; set: Partial<Cas
     v: 'sun',
     name: '日が当たる',
     note: '離れた場所から押し、受光部に直射日光が入る',
-    say: '離れた場所からの弱い点滅が日光に含まれる赤外線に埋もれます。',
+    say: '日光で受光部の雑音が増え、離れた場所からの弱い点滅が埋もれます。',
     set: { day: true, dc: 100, me: facing(1.12, 3.75) },
   },
   {
