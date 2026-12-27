@@ -20,6 +20,6 @@ export const SAMPLES: readonly Sample[] = [
   { id: 'text', n: '新聞', c: [120, 131, 114, 131], gen: genNewspaper },
   { id: 'topo', n: '地形図', c: [270, 152, 262, 166], gen: genTopo },
   { id: 'pixel', n: 'ドット絵', c: [60, 60, 64, 66], gen: genDusk },
-  { id: 'chart', n: 'テストカード', c: [262, 300, 268, 290], gen: genTestCard },
+  { id: 'chart', n: 'テスト画像', c: [262, 300, 268, 290], gen: genTestCard },
   { id: 'floor', n: '市松', c: [590, 285, 598, 280], file: 'spheres' },
 ];

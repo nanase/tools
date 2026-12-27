@@ -23,7 +23,7 @@ import Theory from '../tools/png/Theory.astro';
 
 const CMP = ['None', 'Sub', 'Up', 'Average', 'Paeth', '適応'];
 ---
-<ToolLayout id="png" note="画像はこの端末の中だけで処理し、送信しません。符号化と復号には、このツールに組み込んだ実装を使います。" toast>
+<ToolLayout id="png" note="画像はこの端末の中だけで処理し、送信しません。符号化と復号には独自の実装を使います。" toast>
   <Fragment slot="desc">PNG の行ごとのフィルタと Deflate の圧縮を、画像の上で 1 行ずつ追います。</Fragment>
 
   <div class="tgrid pgrid">

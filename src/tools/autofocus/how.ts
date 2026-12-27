@@ -85,7 +85,7 @@ const halves = (): string => {
   return (
     pixel(42, 'left') +
     pixel(118, 'right') +
-    text(80, 58, '遮光膜') +
+    text(80, 58, '遮光') +
     path('af-h-d', 'M68 55H63M92 55H97') +
     text(80, 70, '画素')
   );

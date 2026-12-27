@@ -9,8 +9,8 @@ export const NAME: Readonly<Record<Mode, string>> = {
   mc: '動き補償',
 };
 export const HOW: Readonly<Record<Mode, string>> = {
-  mc: '前のコマをずらしてコピーし、残差だけを記録します。',
-  diff: '前のコマをそのままコピーし、残差だけを記録します。',
+  mc: '前のコマをずらしてコピーし、残差を記録します。',
+  diff: '前のコマをそのままコピーし、残差を記録します。',
 };
 /** データ量のバーの青緑の凡例。動き補償なしではベクトルを記録しない */
 export const MV_KEY: Readonly<Record<Mode, string>> = { mc: '動きベクトルなど', diff: 'ブロックの種類' };
