@@ -205,7 +205,7 @@ const metBtn = $<HTMLButtonElement>('#cp-met');
 export function syncMet(): void {
   metBtn.setAttribute('aria-pressed', String(S.met));
   metBtn.querySelector('.led')?.classList.toggle('on', S.met);
-  clickGroup.setOff('clk', !S.met, 'メトロノームを止めている間は使いません');
+  clickGroup.setOff('clk', !S.met, 'オフの間は使いません');
 }
 metBtn.addEventListener('click', () => {
   S.met = !S.met;

@@ -88,7 +88,7 @@ function glassware(g: G, h: number, lens: number): void {
     g.fillStyle = '#6d7780';
     g.fillRect(x + s * 46 - 6, 116, 12, 32);
   }
-  /* 光を分ける部品（ビームスプリッタ） */
+  /* 光を分ける部品（ハーフミラー） */
   g.fillStyle = 'rgb(160 205 225/.26)';
   g.strokeStyle = 'rgb(200 230 240/.75)';
   g.fillRect(x - 20, SPLIT_Y - 20, 40, 40);
@@ -149,7 +149,7 @@ export function drawLightPath(cv: HTMLCanvasElement, { gap, lift, err }: LightPa
   label(g, '半導体レーザー', LENS.x - 22, h - 24, { align: 'right' });
   label(g, '円柱レンズ', SIDE_X - 18, SPLIT_Y + 34, { align: 'center' });
   label(g, 'コイル', LENS.x - 58, 138, { align: 'right' });
-  label(g, 'ビームスプリッタ', LENS.x - 28, SPLIT_Y + 5, { align: 'right' });
+  label(g, 'ハーフミラー', LENS.x - 28, SPLIT_Y + 5, { align: 'right' });
   /* 光の形と、ディスクの遠さの対応 */
   (['近い', '合う', '遠い'] as const).forEach((s, i) => {
     const x = w - 128 + i * 50,
