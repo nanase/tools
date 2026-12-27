@@ -315,7 +315,7 @@ class Param {
       if (onBlur || !raw) {
         if (close) this.endEdit();
         this.set(this.v, true);
-        if (raw) this.msg('er', `「${raw}」は数値として読み取れないため元の値に戻しました`);
+        if (raw) this.msg('er', `「${raw}」は数値として読み取れないため元の値に戻しました。`);
         return true;
       }
       this.row.classList.add('bad');
