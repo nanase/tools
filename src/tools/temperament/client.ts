@@ -261,7 +261,7 @@ function draw(): void {
   /* 音の組: 一覧と、選んだ組の拡大図 */
   $('#prs-b').innerHTML = pairs
     .map((p, i) => {
-      const dir = !p.c ? '協和しない' : pure(p) ? '純正' : p.ct > 0 ? '広い' : '狭い';
+      const dir = !p.c ? '一致なし' : pure(p) ? '純正' : p.ct > 0 ? '広い' : '狭い';
       return (
         `<button type="button" class="r${i === S.sel ? ' on' : ''}${p.c ? '' : ' na'}" data-i="${i}" aria-pressed="${i === S.sel}">` +
         `<span class="lc"><i class="${lampCls(p, i)}" data-i="${i}" aria-hidden="true"></i></span>` +

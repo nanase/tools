@@ -251,7 +251,7 @@ bindAudioFile({
   },
 });
 new Picker<PanId>($('#rd-pan'), {
-  name: '刻む壁',
+  name: '音を刻む壁',
   items: PAN_ITEMS,
   onPick: (v) => {
     pan = v;

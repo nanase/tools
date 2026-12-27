@@ -202,7 +202,7 @@ export function renderParts(): void {
         by = band && (p.drum || on),
         voice = voiceName(p.drum, prog.get(p.id) ?? 0),
         dis = p.drum || (on && last);
-      return `<div class="cp-pl${mu ? ' mu' : ''}${by ? ' by' : ''}" data-p="${esc(p.id)}"><span class="cp-pi">${partIcon(p.drum, prog.get(p.id) ?? 0)}</span><span class="cp-pn">${esc(p.name)}</span><span class="cp-pg">${esc(voice === p.name ? '' : voice)}</span><span class="cp-rng" aria-hidden="true"><i style="left:${pc(p.lo)}%;width:${Math.max(1.5, pc(p.hi) - pc(p.lo))}%"></i></span><span class="cp-pu"><input type="checkbox" data-a="use"${on ? ' checked' : ''}${dis ? ' disabled' : ''} aria-label="${esc(`${p.name}を解析に使う`)}"${p.drum ? ' title="打楽器は解析に使いません"' : ''} /></span><button type="button" class="cp-pm" data-a="mute" aria-pressed="${mu}" aria-label="${esc(`${p.name}をミュート`)}" title="${mu ? '鳴らす' : 'ミュート'}">${mu ? ICON.mute : ICON.aud}</button></div>`;
+      return `<div class="cp-pl${mu ? ' mu' : ''}${by ? ' by' : ''}" data-p="${esc(p.id)}"><span class="cp-pi">${partIcon(p.drum, prog.get(p.id) ?? 0)}</span><span class="cp-pn">${esc(p.name)}</span><span class="cp-pg">${esc(voice === p.name ? '' : voice)}</span><span class="cp-rng" aria-hidden="true"><i style="left:${pc(p.lo)}%;width:${Math.max(1.5, pc(p.hi) - pc(p.lo))}%"></i></span><span class="cp-pu"><input type="checkbox" data-a="use"${on ? ' checked' : ''}${dis ? ' disabled' : ''} aria-label="${esc(`${p.name}を解析に使う`)}"${p.drum ? ' title="打楽器は解析に使いません"' : ''} /></span><button type="button" class="cp-pm" data-a="mute" aria-pressed="${mu}" aria-label="${esc(`${p.name}をミュート`)}" title="${mu ? 'ミュートを解除' : 'ミュート'}">${mu ? ICON.mute : ICON.aud}</button></div>`;
     })
     .join('')}`;
 }

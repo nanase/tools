@@ -114,7 +114,7 @@ const CENTS = TEMPERAMENTS.map((t) => ({ name: t.name, c: cents(t) }));
   <math display="block"><msub><mi>c</mi><mtext>M3</mtext></msub><mo>=</mo><mn>1200</mn><mspace width="0.1em"/><msub><mi>log</mi><mn>2</mn></msub><mo>&#x2061;</mo><mfrac><mn>5</mn><mn>4</mn></mfrac><mo>=</mo><mn>386.314</mn></math>
   <math display="block"><msub><mi>c</mi><mtext>m3</mtext></msub><mo>=</mo><mn>1200</mn><mspace width="0.1em"/><msub><mi>log</mi><mn>2</mn></msub><mo>&#x2061;</mo><mfrac><mn>6</mn><mn>5</mn></mfrac><mo>=</mo><mn>315.641</mn></math>
 </div>
-<p>純正の 5 度（3:2）を 12 個積んでも、7 オクターブにちょうどは戻りません。4 個積んで 2 オクターブ下げた音も、純正の長 3 度（5:4）より高くなります。この食い違いがコンマです<Cite n={2} />。</p>
+<p>純正の 5 度（3:2）を 12 個積んでも、ちょうど 7 オクターブにはなりません。4 個積んで 2 オクターブ下げた音も、純正の長 3 度（5:4）より高くなります。この食い違いがコンマです<Cite n={2} />。</p>
 <div class="eqs">
   <math display="block"><msub><mi>κ</mi><mi mathvariant="normal">P</mi></msub><mo>=</mo><mn>12</mn><msub><mi>c</mi><mtext>P5</mtext></msub><mo>−</mo><mn>7</mn><mo>·</mo><mn>1200</mn><mo>=</mo><mn>1200</mn><mspace width="0.1em"/><msub><mi>log</mi><mn>2</mn></msub><mo>&#x2061;</mo><mfrac><mn>531441</mn><mn>524288</mn></mfrac><mo>=</mo><mn>23.460</mn></math>
   <math display="block"><msub><mi>κ</mi><mi mathvariant="normal">S</mi></msub><mo>=</mo><mn>4</mn><msub><mi>c</mi><mtext>P5</mtext></msub><mo>−</mo><mn>2</mn><mo>·</mo><mn>1200</mn><mo>−</mo><msub><mi>c</mi><mtext>M3</mtext></msub><mo>=</mo><mn>1200</mn><mspace width="0.1em"/><msub><mi>log</mi><mn>2</mn></msub><mo>&#x2061;</mo><mfrac><mn>81</mn><mn>80</mn></mfrac><mo>=</mo><mn>21.506</mn></math>
@@ -171,7 +171,7 @@ const CENTS = TEMPERAMENTS.map((t) => ({ name: t.name, c: cents(t) }));
   <dt><math><msub><mi>F</mi><mn>0</mn></msub></math></dt><dd>目盛りの間隔 [Hz]。根音の第 1 部分音 <math><msub><mi>f</mi><mn>1</mn></msub></math> を <math><msub><mi>r</mi><mn>1</mn></msub></math> で割った値</dd>
   <dt><math><msub><mi>u</mi><mrow><mi>k</mi><mo>,</mo><mi>n</mi></mrow></msub></math></dt><dd>音 <math><mi>k</mi></math> の第 <math><mi>n</mi></math> 部分音 <math><msub><mi>f</mi><mrow><mi>k</mi><mo>,</mo><mi>n</mi></mrow></msub></math> を描く位置（<math><msub><mi>F</mi><mn>0</mn></msub></math> の何倍か）</dd>
 </dl>
-<p>ずれは音律が純正からずらした分と、ピアノでは弦の非調和性で高い部分音ほど上がる分の和です。同じ目盛りの 2 つの点が離れているほど、速くうなります。一致する部分音の組は 1 倍の組のほか、2 倍・3 倍…の組（長三和音の C の第 6 と G の第 4 部分音など）も、両方が鳴っていれば描きます。</p>
+<p>ずれは、音律による純正からのずれと、ピアノでは弦の非調和性で部分音が上がる分（高い部分音ほど大きい）の和です。同じ目盛りの 2 つの点が離れているほど、速くうなります。一致する部分音の組は 1 倍の組のほか、2 倍・3 倍…の組（長三和音の C の第 6 と G の第 4 部分音など）も、両方が鳴っていれば描きます。</p>
 <h4>うなりの包絡</h4>
 <p>一致する 2 つの部分音の振幅を <math><mi>a</mi></math>・<math><mi>b</mi></math> とすると、和の振幅は 2 つの位相の差で決まり、<math><mn>1</mn><mo>/</mo><mi>β</mi></math> 秒ごとに大きくなったり小さくなったりします。うなりのランプはこれを振幅の和で割った <math><mi>E</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></math> で描きます。</p>
 <div class="eqs">
@@ -181,7 +181,7 @@ const CENTS = TEMPERAMENTS.map((t) => ({ name: t.name, c: cents(t) }));
 <p><math><mi>E</mi></math> は 1 と <math><mrow><mo>|</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo>|</mo></mrow><mo>/</mo><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></math> の間を行き来します。2 つの振幅が近いほど、深くうなります。</p>
 <h4>2 次のうなり</h4>
 <p>一致する部分音がなくても、2 つの音の比が簡単な整数比から少しずれるとうなりが聞こえます。正弦波（純音）どうしでも聞こえ、2 次のうなり（second-order beats、beats of mistuned consonances）と呼ばれます。速さは上の <math><mi>β</mi></math> と同じ式で、下の音の <math><mi>n</mi></math> 倍と上の音の <math><mi>m</mi></math> 倍の差です<Cite n={[17, 18]} />。平均律の C4–E4 なら、正弦波でもオルガンと同じ <math set:html={mn(bt(SINE_M3))} /> 回/秒です。</p>
-<p>2 つの正弦波を足した音では、音の大きさ（実効値）は揺れません。波の形が <math><mn>1</mn><mo>/</mo><mi>β</mi></math> 秒ごとに同じ変化を繰り返し、耳の神経の処理がそれをうなりとして捉えます<Cite n={18} />。Plomp は耳の中の歪みでできる倍音や結合音の周波数を雑音で隠しても聞こえることを確認しました。基底膜の振動の形の周期的な変化が神経の発火の時間のパターンに表れるためと考えました<Cite n={17} />。下の音がおよそ 1500 Hz より低いときに聞こえます<Cite n={18} />。</p>
+<p>2 つの正弦波を足した音では、音の大きさ（実効値）は揺れません。波の形が <math><mn>1</mn><mo>/</mo><mi>β</mi></math> 秒ごとに同じ変化を繰り返し、耳の神経の処理がそれをうなりとして捉えます<Cite n={18} />。Plomp は耳の中の歪みでできる倍音や結合音の周波数を雑音で隠しても聞こえることを確認し、基底膜の振動の形の周期的な変化が神経の発火の時間のパターンに表れるためと考えました<Cite n={17} />。下の音がおよそ 1500 Hz より低いときに聞こえます<Cite n={18} />。</p>
 <p>このツールでは、一致する部分音のどちらかが鳴らない組（正弦波ではすべての組）を 2 次のうなりとし、速さに「2 次」と添えます。ランプは同じ速さで浅く明滅させます。</p>
 <h4>全体の音の揺れ</h4>
 <p>グラフは鳴っているすべての部分音を足した波の山の高さです。部分音 <math><mi>j</mi></math> の周波数を <math><msub><mi>F</mi><mn>0</mn></msub></math> の <math><msub><mi>k</mi><mi>j</mi></msub></math> 倍とずれ <math><msub><mi>δ</mi><mi>j</mi></msub></math> に分けると、共通の周期の中の波形は <math><msub><mi>δ</mi><mi>j</mi></msub></math> の分だけ少しずつ形を変えます。時刻 <math><mi>t</mi></math> の山 <math><mi>P</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></math> はその波形の最大を振幅の和で割った値です。</p>
@@ -349,7 +349,7 @@ const CENTS = TEMPERAMENTS.map((t) => ({ name: t.name, c: cents(t) }));
   <li>すべての部分音を同じ時刻に位相 0 で鳴らし始める。うなりの包絡は鳴り始めで最大になる</li>
   <li>うなりのランプは、一致する 2 つの部分音の振幅（ピアノは減衰の前の値）で求めた <math><mi>E</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></math> で描く。ランプは <math><msup><mi>E</mi><mn>2</mn></msup></math> で明るさを変え、部分音が一致しない組は暗く、純正の組は点灯したままにする。2 次のうなりのランプは 0.2〜1 の間で明滅させる</li>
   <li>全体の音の揺れのグラフは鳴り始めから 2 秒を 300 点で描く。ピアノは 600 点で求め、その時刻の振幅の和で割って減衰を除く。非調和性で高い部分音の位相が速く回る細かな震えは 30 ms の移動平均で平滑化する。縦軸は値の範囲に合わせて 0.1 刻みで広げる</li>
-  <li>純正の目盛りの色は部分音が一致する組が 3 つまでなら組ごとに分ける。4 つ以上の和音（属七の和音・開いた長三和音）では、音程の一覧で選んだ組だけに色をつけ、ほかの組は灰色にする</li>
+  <li>純正の目盛りの色は部分音が一致する組が 3 つまでなら組ごとに分ける。4 つ以上の和音（属七の和音・開離配置の長三和音）では、音程の一覧で選んだ組だけに色をつけ、ほかの組は灰色にする</li>
   <li>ピアノの <math><mi>B</mi></math> とストレッチは、ピアノのページの弦と調律（コンサートグランド・グランド・アップライト）をそのまま使う</li>
   <li>調ごとの表は選んだオクターブに主音を置いた主和音の 3 度（短調は短 3 度）と 5 度</li>
   <li>音律の一覧の右の 2 列は、今の根音の主和音の 3 度（短調は短 3 度）と 5 度の、純正からのずれ</li>

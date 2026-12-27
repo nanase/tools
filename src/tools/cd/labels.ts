@@ -43,7 +43,7 @@ export function playerLabels(g: G, player: Player, w: number, { r, lift, cut }: 
   /* ディスクの全体を見せている間は、陰になる部品の名前を出さない */
   const bare = cut || r > 55;
   if (bare) put('対物レンズ', [r, LENS_Y + lift, 1.5], small ? 40 : 34, small ? -36 : 44);
-  if (cut) put('回転モータ', [-3, -16, 14.6], -52 * k, 34 * k);
+  if (cut) put('スピンドルモータ', [-3, -16, 14.6], -52 * k, 34 * k);
   if (bare && r < 42) put('読み取り部', [r - 6, -11.6, 14], -52 * k, 84 * k);
   else if (bare) put('読み取り部', [r + 10, -11.6, 14], 34 * k, 84 * k);
   put('送りモータ', [58, -20, 50], 26 * k, 30 * k);

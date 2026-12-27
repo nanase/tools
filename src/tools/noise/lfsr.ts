@@ -306,7 +306,7 @@ export const PRESETS: readonly Preset[] = [
   },
   {
     v: 'snp',
-    l: 'SN76489 周期',
+    l: 'SN76489 周期ノイズ',
     t: 'SN76489 の周期ノイズ。帰還はビット 0 だけで、1 つの 1 が 15 ビットを回り、15 ステップごとのパルスになる',
     c: { n: 15, exps: 0, form: 'fib', xnor: false, init: 0x4000 },
     clk: SN_CLK,

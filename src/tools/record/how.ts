@@ -45,7 +45,7 @@ const cutting =
   drawn('rd-ink', line(plot(14, 136, wave(8, 17)))) +
   '<rect class="rd-disc" x="4" y="36" width="142" height="44" rx="3"/>' +
   drawn('rd-cut', line(plot(14, 136, wave(6, 58)))) +
-  `<g class="rd-k-go">${sway('bob', sine(6, 3), path('rd-knife', 'M136 50L144 54V62L136 66Z'))}${text(140, 77, '刃')}</g>` +
+  `<g class="rd-k-go">${sway('bob', sine(6, 3), path('rd-knife', 'M136 50L144 54V62L136 66Z'))}${text(140, 77, 'カッター')}</g>` +
   text(8, 9, '音', 'rd-st') +
   text(9, 46, '溝', 'rd-st');
 
@@ -246,7 +246,7 @@ export const STEPS: readonly HowStep[] = [
   {
     h: '音を溝に刻む',
     fig: svg(cutting),
-    p: '音の波に合わせて刃を動かし、盤の表面に波打つ溝を刻みます。',
+    p: '音の波に合わせてカッター針を動かし、盤の表面に波打つ溝を刻みます。',
     anim: 4,
   },
   {

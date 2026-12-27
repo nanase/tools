@@ -68,7 +68,7 @@ function draw(): void {
 /* ---------- 読み取り結果と音 ---------- */
 const sound = new Sound(TRACKS[0].id, (e) => {
   snd.set(false);
-  setText($('#snd-msg'), e === 'audio' ? '音を出せませんでした。' : '音源を読み込めません。');
+  setText($('#snd-msg'), e === 'audio' ? '音を出せませんでした。' : '音源を読み込めませんでした。');
 });
 /** 速さの差がこれより小さければ、元のままとみなす */
 const SAME = 0.003;

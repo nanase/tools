@@ -26,7 +26,7 @@ function renderKeyPop(): void {
       ['min', 'マイナー'],
     ],
     k.m,
-  )}<p class="cp-en">主音を変えると和音ごと移る（移調）</p>`;
+  )}<p class="cp-en">主音を変えるとすべての和音が同じ幅だけ移る（移調）</p>`;
 }
 /** 地図の上の小窓（調・曲）をどちらも閉じる。閉じたら true */
 export function closePops(): boolean {

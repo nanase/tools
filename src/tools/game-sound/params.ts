@@ -7,7 +7,7 @@ import { LIST } from './songs';
 import { type Key, type Kind, type Patch, PRESETS } from './tune';
 export const SONG_ITEMS: PickItem[] = LIST.map((s) => ({ v: s.k, name: s.name, note: s.by }));
 export const SPEED_ITEMS: PickItem[] = [
-  { v: '1', name: '等速', note: 'もとの速さ' },
+  { v: '1', name: '等速', note: '元の速さ' },
   { v: '0.5', name: '1/2 倍速', note: '音符を目で追う速さ' },
   { v: '0.125', name: '1/8 倍速', note: 'アルペジオを 1 音ずつ' },
   { v: '0.03125', name: '1/32 倍速', note: '1 コマずつの変化' },
@@ -196,7 +196,7 @@ export const ITEMS: readonly Item[] = [
       k: 'nlen',
       nm: '余韻',
       name: '余韻',
-      sub: '音が消えるまでの長さです。もとの太鼓を 100 % とします。',
+      sub: '音が消えるまでの長さです。元の太鼓を 100 % とします。',
       unit: '%',
       v: 100,
       list: [25, 35, 50, 70, 80, 100, 140, 160, 200, 250, 300, 400],

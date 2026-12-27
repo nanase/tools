@@ -105,7 +105,7 @@ export const CHORDS: readonly Chord[] = [
   { v: 'maj', name: '長三和音', iv: [0, 4, 7] },
   { v: 'min', name: '短三和音', iv: [0, 3, 7] },
   { v: 'dom7', name: '属七の和音', iv: [0, 4, 7, 10] },
-  { v: 'open', name: '開いた長三和音', iv: [-12, 0, 7, 16] },
+  { v: 'open', name: '長三和音（開離）', iv: [-12, 0, 7, 16] },
 ];
 /** 2 音の音程 */
 export const INTERVALS: readonly Chord[] = [

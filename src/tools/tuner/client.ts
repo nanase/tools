@@ -534,7 +534,7 @@ function measure(): void {
   txt(
     el.flg,
     m
-      ? `エコー除去 ${flag(m.echoCancellation)} · 雑音抑圧 ${flag(m.noiseSuppression)} · 自動ゲイン ${flag(m.autoGainControl)}`
+      ? `エコー除去 ${flag(m.echoCancellation)} · ノイズ抑制 ${flag(m.noiseSuppression)} · 自動ゲイン ${flag(m.autoGainControl)}`
       : '—',
   );
 }

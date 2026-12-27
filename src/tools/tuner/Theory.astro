@@ -27,7 +27,7 @@ import Refs from '@components/Refs.astro';
 <ul class="tl">
   <li><b>窓</b>: 前半・後半はそれぞれハン窓。長さは音の 12 周期（前半・後半に 6 周期ずつ）が入る 2 の累乗にし、隣の部分音の漏れを抑える。16384 点を超える低い音は MPM の値のまま</li>
   <li><b>どの部分音で求めるか</b>: 第 1〜3 部分音のうち、いちばん強いものの 1/10（−20 dB）以上ある最も低いもの。スマホのマイクで基音が弱くても、第 2・第 3 部分音から求められる</li>
-  <li><b>音ごとに固定</b>: 弦と胴の結合により、整数倍からのずれは部分音ごとに違う。途中で切り替えると値が跳ぶので、音の出し始めに選んだ部分音を音が途切れるまで使う。それが −20 dB より弱くなったら表示を止める</li>
+  <li><b>音ごとに固定</b>: 弦と胴の結合により、整数倍からのずれは部分音ごとに違う。途中で切り替えると値が跳ぶので、音の出だしで選んだ部分音を、音が途切れるまで使う。それが −20 dB より弱くなったら表示を止める</li>
 </ul>
 
 <h3>音の追跡</h3>
@@ -42,10 +42,10 @@ import Refs from '@components/Refs.astro';
 <ul class="tl">
   <li><b>高域通過</b>: 直流や低い揺れが残ると NSDF が負にならず、周期の山を探し始められない</li>
   <li><b>出だし</b>: 5 ms ごとの 2 乗の平均が直前 50 ms の最大の 4 倍（6 dB）を超えたら新しい音の出だしとする。その 30 ms 後からのサンプルだけを窓に入れる。撥弦の出だしは打撃音で、音高も高めに出る（ギターの高音弦の第 2 部分音で約 1 Hz、約 2.6 セント高く、約 1.5 秒で戻る<Cite n={6} />）</li>
-  <li><b>中央値</b>: 推定は毎フレーム（1 回の推定に時間がかかる端末では、かかった時間の 3 倍は間を空ける）。直近 5 回の推定の中央値を使う。音の出始めは 3 回の推定が半音の半分以内にそろうのを待つ</li>
+  <li><b>中央値</b>: 推定は毎フレーム（1 回の推定に時間がかかる端末では、かかった時間の 3 倍は間を空ける）。直近 5 回の推定の中央値を使う。音の出だしは 3 回の推定が半音の半分以内にそろうのを待つ</li>
   <li><b>針の平滑化</b>: 1€ フィルタ<Cite n={7} />。値の動く速さで遮断周波数を変える 1 次の低域通過で、止まっている間は「針の動き」の時定数で平滑化し、糸巻きを回している間は速さに応じて遅れを減らす</li>
   <li><b>折り返し</b>: 音が続いている間に、1 オクターブ、1 オクターブと 5 度、2 オクターブのどれかだけ跳んだ推定は、倍音を基音と取り違えたものとして元の音へ戻す。音がない状態から始めるときは、1 オクターブ下の奇数倍の部分音を確認する（あれば、MPM は第 2 倍音の周期を選んでいる）</li>
-  <li><b>最も近い音・弦</b>: 境目で表示が行き来しないよう、前の音からは半音の 0.65 倍を越えたときだけ離れ、前の弦からはほかの弦のほうが 0.3 半音より近いときだけ離れる。新しい音の出だしでは前の音を忘れる</li>
+  <li><b>最も近い音・弦</b>: 境目で表示が行き来しないよう、前の音からは半音の 0.65 倍を越えたときだけ離れ、前の弦からはほかの弦のほうが 0.3 半音より近いときだけ離れる。新しい音の出だしでは前の音の判定をリセットする</li>
 </ul>
 
 <h3>ずれと目標の音</h3>
@@ -91,7 +91,7 @@ import Refs from '@components/Refs.astro';
 
 <h3>マイクとブラウザ</h3>
 <ul class="tl">
-  <li><b>マイクの処理</b>: エコー除去・雑音抑圧・自動ゲインはどれも音高や音量を変えるので、オフにするようブラウザに求める。指定どおりになるとは限らず、Safari は雑音抑圧と自動ゲインの指定に対応していない<Cite n={18} />。Safari ではエコー除去をオフにすると自動ゲインもオフになる<Cite n={19} />。実際に適用された設定は「入力」パネルに表示する</li>
+  <li><b>マイクの処理</b>: エコー除去・ノイズ抑制・自動ゲインはどれも音高や音量を変えるので、オフにするようブラウザに求める。指定どおりになるとは限らず、Safari はノイズ抑制と自動ゲインの指定に対応していない<Cite n={18} />。Safari ではエコー除去をオフにすると自動ゲインもオフになる<Cite n={19} />。実際に適用された設定は「入力」パネルに表示する</li>
   <li><b>低い音</b>: iOS 端末の内蔵マイクは約 250 Hz から 24 dB/oct で低域を削るという報告がある<Cite n={20} />。ベースやチェロの開放弦の基音はほとんど届かないので、周期と第 2・第 3 部分音から求める</li>
 </ul>
 
@@ -114,7 +114,7 @@ import Refs from '@components/Refs.astro';
   <Ref for="機械式のストロボ（12 枚の円盤、同心円状の輪）">R. W. Young and A. Loomis (C. G. Conn Ltd.), <a href="https://patents.google.com/patent/US2286030A/en" target="_blank" rel="noopener">US Patent 2,286,030 “Stroboscope”</a>, 1942</Ref>
   <Ref for="直交する基準との位相比較">A. E. Sanderson (Inventronics), <a href="https://patents.google.com/patent/US4014242" target="_blank" rel="noopener">US Patent 4,014,242 “Apparatus for use in the tuning of musical instruments”</a>, 1977</Ref>
   <Ref for="電子式の仮想ストロボ">M. J. Skubic (Peterson Electro-Musical Products), <a href="https://patents.google.com/patent/US6580024" target="_blank" rel="noopener">US Patent 6,580,024 “Electronic strobe tuning aid”</a>, 2003</Ref>
-  <Ref for="自動ゲイン・雑音抑圧の指定と対応状況">MDN, <a href="https://developer.mozilla.org/en-US/docs/Web/API/MediaTrackConstraints/autoGainControl" target="_blank" rel="noopener">“MediaTrackConstraints: autoGainControl property”</a>・<a href="https://github.com/mdn/browser-compat-data" target="_blank" rel="noopener">browser-compat-data</a></Ref>
+  <Ref for="自動ゲイン・ノイズ抑制の指定と対応状況">MDN, <a href="https://developer.mozilla.org/en-US/docs/Web/API/MediaTrackConstraints/autoGainControl" target="_blank" rel="noopener">“MediaTrackConstraints: autoGainControl property”</a>・<a href="https://github.com/mdn/browser-compat-data" target="_blank" rel="noopener">browser-compat-data</a></Ref>
   <Ref for="Safari のエコー除去と自動ゲイン"><a href="https://bugs.webkit.org/show_bug.cgi?id=179411" target="_blank" rel="noopener">WebKit Bug 179411</a></Ref>
   <Ref for="iOS 端末の内蔵マイクの低域">Studio Six Digital, <a href="https://studiosixdigital.com/audio-hardware/generic-audio-hardware/iphone_3gs_microphone/" target="_blank" rel="noopener">“iPhone 3GS Microphone”</a></Ref>
 </Refs>
@@ -124,7 +124,7 @@ import Refs from '@components/Refs.astro';
   <li>MPM の山を選ぶ比 0.9 と、音高を表示する明瞭度の下限 0.9</li>
   <li>窓の長さ: MPM は 2048 点から音の 4 周期が入るまで倍にする（上限は探す最低音の 2.5 周期）。周波数を精密に求めるのは音の 12 周期（上限 16384 点）、1 オクターブ下を確認するのは f/2 の 6 周期。推定は毎フレーム</li>
   <li>精密に求める部分音の下限 −20 dB、1 オクターブ下を確認するときの奇数倍の比 0.2</li>
-  <li>中央値は 5 回、音の出始めは 3 回、途切れとみなすまでは 8 回</li>
+  <li>中央値は 5 回、音の出だしは 3 回、途切れとみなすまでは 8 回</li>
   <li>出だし: 5 ms ごと、直前 50 ms の 4 倍、30 ms 後から使う</li>
   <li>合格の幅の既定 ±2 セント（撥弦の出だしの約 2.6 セントの高さで、±1 では最初にランプが点いたり消えたりするため）</li>
   <li>針の平滑化（1€ フィルタ）: 止まっているときの時定数は速い 0.06 s・標準 0.16 s・ゆっくり 0.4 s、速さの係数 0.05 Hz/(セント/s)、速さの平滑化 1 Hz</li>

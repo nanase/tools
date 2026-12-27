@@ -94,7 +94,7 @@ export const CAUSES: readonly Cause[] = [
   {
     id: 'gap',
     name: 'ヘッドのすき間が広い',
-    note: '細かい磁気が打ち消し合い、高い音が消える',
+    note: '細かい磁気の縞が打ち消し合い、高い音が消える',
     when: '再生時',
     place: 'head',
     knob: { def: GAP, key: 'gap', real: 3 },
@@ -111,7 +111,7 @@ export const CAUSES: readonly Cause[] = [
     knob: { def: DIRT, key: 'space', real: 1 },
     span: 0.0016,
     high: true,
-    say: '細かい磁気ほど離れたヘッドまで届かない',
+    say: '細かい磁気の縞ほど離れたヘッドまで届かない',
   },
   {
     id: 'azi',

@@ -17,10 +17,6 @@ src/tools/ac-adapter/model.ts
 src/tools/ac-adapter/turn.ts
 src/tools/ac-adapter/words.ts
 # adpcm
-design/pages/adpcm.md
-src/tools/adpcm/Theory.astro
-src/tools/adpcm/client.ts
-src/tools/adpcm/params.ts
 # am-radio
 design/pages/am-radio.md
 src/tools/am-radio/SOURCES.md
@@ -45,11 +41,6 @@ src/tools/antialias/scenes/city.ts
 src/tools/antialias/style.css
 src/tools/antialias/view.ts
 # audio-corruption
-design/pages/audio-corruption.md
-src/tools/audio-corruption/how.ts
-src/tools/audio-corruption/steps.ts
-src/tools/audio-corruption/style.css
-src/tools/audio-corruption/toy.ts
 # autofocus
 design/pages/autofocus.md
 src/tools/autofocus/scenes.ts
@@ -115,52 +106,13 @@ src/tools/calculator/time.ts
 src/tools/calculator/words.ts
 test/calculator.test.ts
 # cassette-tape
-design/pages/cassette-tape.md
-src/tools/cassette-tape/causes.ts
-src/tools/cassette-tape/chunks.ts
-src/tools/cassette-tape/client.ts
-src/tools/cassette-tape/look.ts
-src/tools/cassette-tape/magnet.ts
-src/tools/cassette-tape/sound.ts
-src/tools/cassette-tape/sources.ts
-src/tools/cassette-tape/tape.ts
-src/tools/cassette-tape/worklet.ts
-test/cassette-tape.test.ts
 # catalytic-warmer
 design/pages/catalytic-warmer.md
 src/tools/catalytic-warmer/client.ts
 src/tools/catalytic-warmer/paint.ts
 src/tools/catalytic-warmer/params.ts
 # cd
-design/pages/cd.md
-src/tools/cd/SOURCES.md
-src/tools/cd/Theory.astro
-src/tools/cd/client.ts
-src/tools/cd/encode.ts
-src/tools/cd/how.ts
-src/tools/cd/tracks.ts
 # chord-progression
-design/pages/chord-progression.md
-src/pages/chord-progression.astro
-src/tools/chord-progression/How.astro
-src/tools/chord-progression/SOURCES.md
-src/tools/chord-progression/Theory.astro
-src/tools/chord-progression/audio.ts
-src/tools/chord-progression/band.ts
-src/tools/chord-progression/client.ts
-src/tools/chord-progression/coaster.ts
-src/tools/chord-progression/controls.ts
-src/tools/chord-progression/how-solid.ts
-src/tools/chord-progression/how.ts
-src/tools/chord-progression/map.ts
-src/tools/chord-progression/midi-play.ts
-src/tools/chord-progression/params.ts
-src/tools/chord-progression/play.ts
-src/tools/chord-progression/rail-art.ts
-src/tools/chord-progression/state.ts
-src/tools/chord-progression/style.css
-test/chord-progression-coaster.test.ts
-test/chord-progression-play.test.ts
 # clustering
 design/pages/clustering.md
 src/tools/clustering/client.ts
@@ -324,17 +276,7 @@ src/tools/fm-radio/reception.ts
 src/tools/fm-radio/stage.ts
 test/fm-radio-play.test.ts
 # fm-synth
-design/pages/fm-synth.md
-src/tools/fm-synth/client.ts
-src/tools/fm-synth/params.ts
-src/tools/fm-synth/view.ts
 # fm-synthesizer
-design/pages/fm-synthesizer.md
-src/pages/fm-synthesizer.astro
-src/tools/fm-synthesizer/client.ts
-src/tools/fm-synthesizer/params.ts
-src/tools/fm-synthesizer/songs/index.ts
-src/tools/fm-synthesizer/style.css
 # focusing-mask
 design/pages/focusing-mask.md
 src/pages/focusing-mask.astro
@@ -348,12 +290,6 @@ src/tools/focusing-mask/scope-view.ts
 src/tools/focusing-mask/state.ts
 src/tools/focusing-mask/style.css
 # game-sound
-design/pages/game-sound.md
-src/tools/game-sound/SOURCES.md
-src/tools/game-sound/Theory.astro
-src/tools/game-sound/chip.ts
-src/tools/game-sound/client.ts
-src/tools/game-sound/how.ts
 # geyser
 design/pages/geyser.md
 scripts/geyser-regimes.ts
@@ -593,13 +529,6 @@ src/tools/movable-bridge/stage.ts
 src/tools/movable-bridge/steps.ts
 src/tools/movable-bridge/style.css
 # mp3
-design/pages/mp3.md
-src/pages/mp3.astro
-src/tools/mp3/client.ts
-src/tools/mp3/fig.ts
-src/tools/mp3/params.ts
-src/tools/mp3/story.ts
-test/mp3-input.test.ts
 # music-box
 design/pages/music-box.md
 src/pages/music-box.astro
@@ -636,8 +565,6 @@ design/pages/network-topology.md
 src/tools/network-topology/Theory.astro
 src/tools/network-topology/client.ts
 # noise
-src/tools/noise/params.ts
-src/tools/noise/style.css
 # normal-map
 design/pages/normal-map.md
 src/pages/normal-map.astro
@@ -669,9 +596,6 @@ src/tools/organ/pipes.ts
 src/tools/organ/stops.ts
 src/tools/organ/style.css
 # oscilloscope
-src/tools/oscilloscope/client.ts
-src/tools/oscilloscope/params.ts
-src/tools/oscilloscope/style.css
 # outlet-voltage
 design/pages/outlet-voltage.md
 src/tools/outlet-voltage/Theory.astro
@@ -695,13 +619,6 @@ design/pages/pcb-coil.md
 src/tools/pcb-coil/client.ts
 src/tools/pcb-coil/params.ts
 # pcm
-design/pages/pcm.md
-src/tools/pcm/Theory.astro
-src/tools/pcm/client.ts
-src/tools/pcm/params.ts
-src/tools/pcm/pcm.ts
-src/tools/pcm/text.ts
-test/pcm-autoplay.test.ts
 # pendulum
 src/pages/pendulum.astro
 src/tools/pendulum/Theory.astro
@@ -821,11 +738,6 @@ src/tools/qr-code/view.ts
 src/tools/raytracing/client.ts
 src/tools/raytracing/style.css
 # record
-design/pages/record.md
-src/pages/record.astro
-src/tools/record/client.ts
-src/tools/record/how.ts
-src/tools/record/table.ts
 # recorder
 design/pages/recorder.md
 scripts/recorder-breath.ts
@@ -867,15 +779,6 @@ src/tools/reverb/stage.ts
 src/tools/reverb/view.ts
 test/reverb-figure.test.ts
 # rhythm-machine
-design/pages/rhythm-machine.md
-src/tools/rhythm-machine/Theory.astro
-src/tools/rhythm-machine/client.ts
-src/tools/rhythm-machine/icons.ts
-src/tools/rhythm-machine/mine.ts
-src/tools/rhythm-machine/params.ts
-src/tools/rhythm-machine/song.ts
-src/tools/rhythm-machine/state.ts
-src/tools/rhythm-machine/style.css
 # rolling-shutter
 src/pages/rolling-shutter.astro
 src/tools/rolling-shutter/Theory.astro
@@ -908,8 +811,6 @@ scripts/saturn-rings.ts
 src/tools/saturn/SOURCES.md
 src/tools/saturn/client.ts
 # scales
-src/tools/scales/client.ts
-src/tools/scales/player.ts
 # scientific-calculator
 design/pages/scientific-calculator.md
 src/tools/scientific-calculator/Theory.astro
@@ -991,15 +892,7 @@ src/tools/spatial-audio/params.ts
 src/tools/spatial-audio/render.ts
 src/tools/spatial-audio/solid.ts
 # speaker
-src/tools/speaker/client.ts
-src/tools/speaker/params.ts
-src/tools/speaker/parts.ts
-src/tools/speaker/sound.ts
-src/tools/speaker/vacate.ts
 # spectrum
-src/tools/spectrum/client.ts
-src/tools/spectrum/params.ts
-src/tools/spectrum/style.css
 # spi
 design/pages/spi.md
 src/tools/spi/board.ts
@@ -1041,8 +934,6 @@ src/tools/tcp/scene.ts
 src/tools/tcp/sim.ts
 src/tools/tcp/watch.ts
 # temperament
-src/tools/temperament/Theory.astro
-src/tools/temperament/params.ts
 # texture-filter
 design/pages/texture-filter.md
 src/tools/texture-filter/Theory.astro
@@ -1106,12 +997,6 @@ src/tools/trumpet/side.ts
 src/tools/trumpet/solid-view.ts
 src/tools/trumpet/style.css
 # tuner
-design/pages/tuner.md
-src/tools/tuner/Theory.astro
-src/tools/tuner/client.ts
-src/tools/tuner/params.ts
-src/tools/tuner/style.css
-src/tools/tuner/tracker.ts
 # video-compression
 design/pages/video-compression.md
 src/tools/video-compression/clips.ts
@@ -1149,8 +1034,6 @@ src/tools/vvvf/client.ts
 src/tools/vvvf/fig.ts
 src/tools/vvvf/params.ts
 # waveform
-src/tools/waveform/how.ts
-src/tools/waveform/parts.ts
 # wavelet
 src/pages/wavelet.astro
 src/tools/wavelet/client.ts

@@ -43,11 +43,11 @@ const INSTS = [['chr', 'クロマチック'] as const, ...INSTRUMENTS.map((i) =>
 const PCS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 ---
 <ToolLayout id="tuner" note="音声はこの端末の中だけで処理し、送信しません。">
-  <Fragment slot="desc">マイクに入った楽器の音から最も近い音名を求め、そこからのずれ（セント）を針で示します。ストロボに切り替えると、12 の音名の窓のうち鳴っている音の窓の縞が止まって見えます。</Fragment>
+  <Fragment slot="desc">マイクに入った楽器の音から最も近い音名を求め、そこからのずれ（セント）を針で示します。ストロボに切り替えると、12 の音名の窓が並び、鳴っている音の窓では縞が止まって見えます。</Fragment>
   <div class="tgrid" data-l="fig-cols">
     <Panel hid="hd-fig" title="メータ" class="a-fig" fixed>
       <div slot="aux" class="pbar">
-        <Seg id="p-view" label="表示" choices={[['meter', 'メータ', '針の位置でずれを表示'], ['strobe', 'ストロボ', '12 の音名の窓の縞の動きでずれを表示']]} value="meter" />
+        <Seg id="p-view" label="表示" choices={[['meter', 'メータ', '針の位置でずれを表示'], ['strobe', 'ストロボ', '音名ごとの窓に出る縞の動きでずれを表示']]} value="meter" />
         <LedToggle id="runBtn" label="マイク" title="マイク入力の開始・停止" />
       </div>
       {/* 表示・音律・楽器の設定を並べた行。設定を変えると中身ごと替わり、狭い幅では折り返す位置も変わる */}
@@ -140,7 +140,7 @@ const PCS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯
         <Row name="明瞭度" sub="周期がどれだけはっきりしているか（0〜1）。0.90（縦線）未満は音高なし" class="wide">
           <div class="c-sub"><div class="lvs"><div class="lvr"><span>NSDF</span><span class="lvb cl" aria-hidden="true"><i id="cl-bar"></i></span><b id="cl-t">—</b></div></div></div>
         </Row>
-        <Row name="マイクの処理" sub="実際に適用された設定。Safari は雑音抑圧と自動ゲインの指定に非対応" class="wide">
+        <Row name="マイクの処理" sub="実際に適用された設定。Safari はノイズ抑制と自動ゲインの指定に非対応" class="wide">
           <div class="c-sub"><p class="flg" id="flg">—</p></div>
         </Row>
       </InputPanel>

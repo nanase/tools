@@ -88,5 +88,5 @@ export function drawCapstan(g: G, f: Frame, w: number, h: number): void {
   speed(g, Math.max(14, w * 0.05), Math.max(42, y - th - Math.max(44, h * 0.2)), Math.min(200, w * 0.3), k);
   text(g, 'キャプスタン', x + c + 12, cy - 4);
   /* 図が縦に長いとローラーが右の端まで届くので、そのときはローラーに重ねる */
-  text(g, 'ゴムのローラー', Math.min(x + r * 0.86 + 12, w - 108), y + r * 0.6);
+  text(g, 'ピンチローラー', Math.min(x + r * 0.86 + 12, w - 108), y + r * 0.6);
 }

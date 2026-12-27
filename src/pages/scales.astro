@@ -14,7 +14,7 @@ import { BASIS, NOTE, SCALES } from '../tools/scales/scales';
 import Theory from '../tools/scales/Theory.astro';
 import { TUNES } from '../tools/scales/tunes';
 ---
-<ToolLayout id="scales" note="音階の値は計算や測定で得た代表の値です。実際の演奏では、楽器や曲、演奏する人によって高さが変わります。">
+<ToolLayout id="scales" note="音階の値は計算や測定で得た代表値です。実際の演奏では、楽器や曲、演奏する人によって高さが変わります。">
   <Fragment slot="desc">同じ 1 オクターブでも、音を置く場所で旋律の雰囲気が変わります。音階を選ぶと、同じ旋律をその音階で鳴らします。置き換えた旋律は聴き比べのためのもので、その地域の曲ではありません。</Fragment>
 
   <div class="tgrid wsc-grid">
@@ -28,8 +28,8 @@ import { TUNES } from '../tools/scales/tunes';
       </div>
       </div><div class="wsc-rep"><span id="n-rep">繰り返し</span><Seg id="p-rep" labelledby="n-rep" choices={REPEAT} value="same" /></div>
       <dl class="wsc-lg">
-        <div><dt>黄色の数字</dt><dd>段の差（半音が 100）</dd></div>
-        <div><dt>奥の壁</dt><dd>ピアノの鍵盤の高さ</dd></div>
+        <div><dt>黄色の数字</dt><dd>隣の段との差（半音が 100）</dd></div>
+        <div><dt>奥の壁</dt><dd>ピアノの鍵盤の音の高さ</dd></div>
         <div id="wsc-k-core"><dt>濃い段</dt><dd>よりどころの音</dd></div>
         <div id="wsc-k-off" hidden><dt>灰色の段</dt><dd>この旋律では使わない音</dd></div>
       </dl>

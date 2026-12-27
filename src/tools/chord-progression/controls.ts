@@ -88,7 +88,7 @@ function syncBand(): void {
   for (const m of MEMBERS) {
     const b = memberEl[m];
     b.setAttribute('aria-pressed', String(S.on[m]));
-    b.title = `${MEMBER_NAMES[m]}（押すと${S.on[m] ? 'ミュート' : '戻す'}）`;
+    b.title = `${MEMBER_NAMES[m]}（押すと${S.on[m] ? 'ミュート' : 'ミュートを解除'}）`;
     showArt(artEl[m], artOf(m));
     cardEl[m].classList.toggle('off', !S.on[m]);
     const v = voiceBtn[m],
