@@ -1,5 +1,5 @@
 /**
- * オルガンのページの入口: ストップ・風・調律・整音・部屋の入力 → 管の設定と調律（Worker）→
+ * オルガンのページのエントリポイント: ストップ・風・調律・整音・部屋の入力 → 管の設定と調律（Worker）→
  * 管と鍵盤の図・計算結果・音の波形・音。鍵や管を押すと、その鍵盤の入っているストップの管が鳴る。
  * 曲の演奏は先の音を少しずつ予約する。手で押した鍵と曲の鍵は、鍵ごとに押している数を数え、
  * 押したときに弁を開いた管を覚えておいて、その管の弁を閉じる。
@@ -46,7 +46,7 @@ const voicing: Record<string, { scale?: number; cut?: number }> = (() => {
   return v && typeof v === 'object' ? (v as Record<string, { scale?: number; cut?: number }>) : {};
 })();
 
-/** 鍵盤ごとに選んだ、図に表示するストップ（保存する）と、整音の枠に出すストップ（最後に選んだもの） */
+/** 鍵盤ごとに選んだ、図に表示するストップ（保存する）と、「整音」に表示するストップ（最後に選んだもの） */
 const chosen: Record<Div, string> = { ...VIEW0 };
 let voStop = VIEW0.I;
 {
@@ -54,7 +54,7 @@ let voStop = VIEW0.I;
   if (v)
     for (const [d, id] of Object.entries(v))
       if (STOPS.some((s) => s.id === id && s.div === d)) chosen[d as Div] = id as string;
-  /* 以前の保存（図に表示するストップ 1 つ）は、その鍵盤の選択と整音の枠へ移す */
+  /* 以前の保存（図に表示するストップ 1 つ）は、その鍵盤の選択と「整音」へ移す */
   const old = storedString('c:p-view');
   if (old !== undefined && STOPS.some((s) => s.id === old)) {
     chosen[stopOf(old).div] = old;
@@ -103,8 +103,8 @@ const specOf = (): OrganSpec => ({
   a4: Number(a4.value),
   voicing,
 });
-/** 調律の Worker を読み込めなかったとき（途中で例外を投げたときも）の知らせ。鳴らせない管があるので、開き直すよう促す */
-const TUNE_FAILED = '調律できませんでした。ページを読み込み直してください';
+/** 調律の Worker を読み込めなかったとき（途中で例外を投げたときも）のメッセージ。鳴らせない管があるので、再読み込みを促す */
+const TUNE_FAILED = '調律できませんでした。ページを再読み込みしてください。';
 let tuner: Worker | null = null;
 /** 調律したサンプリング周波数（音を出すときに違っていれば、調律し直す） */
 let tunedFs = 0;
@@ -289,7 +289,7 @@ function syncVoice(): void {
 /* ---------- MIDI ---------- */
 createMidi({ choice, audio, press: (d, k) => void press(d, k), lift: (d, k) => lift(d, k) });
 
-/* テンポと音量（演奏中も効く） */
+/* テンポと音量（演奏中も反映する） */
 movePlayStore();
 new ParamGroup<PlayKey>([TEMPO, outVol(VOL0)], (v, k) => {
   V.tempo = v.tempo;

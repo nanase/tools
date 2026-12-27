@@ -15,12 +15,12 @@ export interface PieceData {
 }
 
 export interface Piece extends PieceHead {
-  /** 標準のテンポ（4 分音符 / 分）と、出典の枠に出す表記 */
+  /** 標準のテンポ（4 分音符 / 分）と、「出典」に表示する表記 */
   qpm: number;
   tempo: string;
   /** 1 小節の拍（4 分音符）の数 */
   meter: number;
-  /** 楽句の小節数 */
+  /** フレーズの小節数 */
   phraseBars: number;
   /** 強弱の予定 [拍, dB（mf = 0）]。楽譜の記号を使う曲では省く */
   plan?: readonly (readonly [number, number])[];
@@ -206,7 +206,7 @@ const stepAt = (v0: number, map: readonly (readonly [number, number])[] | undefi
   return v;
 };
 
-/** 表情: 楽譜どおり（強弱の目安とテンポだけ）か、楽句の弧と揺らぎを付けるか */
+/** 表情: 楽譜どおり（強弱の目安とテンポだけ）か、抑揚と揺らぎを付けるか */
 export type Expr = 'plain' | 'phrase';
 
 /** 曲を演奏の音符の列にする。tempo は標準のテンポに対する比 */

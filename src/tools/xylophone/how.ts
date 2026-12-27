@@ -1,5 +1,5 @@
 /**
- * しくみの枠の工程。絵は viewBox 0 0 150 84 の SVG で、線と塗りの class は style.css の .xy-how にある:
+ * しくみの工程。図は viewBox 0 0 150 84 の SVG で、線と塗りの class は style.css の .xy-how にある:
  * xy-wd 木、xy-al 金属、xy-sh ばちの柄、xy-hd ばちの頭、xy-ln 線、xy-gh 揺れの幅、xy-wv 音の波、xy-tx 文字。
  * 板は太い線で描き、縦に伸び縮みさせて曲げる（xy-k-* の動き。線の太さは変わらない）
  */
@@ -162,7 +162,7 @@ export const STEPS: readonly HowStep[] = [
   {
     h: '叩くと板が曲がる',
     fig: svg(hit),
-    p: '板はばちに叩かれて弓なりに曲がり、もとの形に戻ろうとして細かく揺れ続けます。',
+    p: '板はばちに叩かれて弓なりに曲がり、元の形に戻ろうとして細かく揺れ続けます。',
     anim: true,
   },
   {

@@ -39,33 +39,33 @@ import { bodyGrid } from '../tools/violin/plot';
 import { PIECES } from '../tools/violin/score';
 import Theory from '../tools/violin/Theory.astro';
 
-/** 弓の状態の行（表示だけ）。帯はよく鳴る範囲、目盛りは左・中・右 */
+/** 弓の状態の行（表示だけ）。色付きの部分はよく鳴る範囲、目盛りは左・中・右 */
 const METERS = [
   {
     k: 'v',
     name: '<i>v</i><sub>b</sub> 弓の速さ',
     unit: 'm/s',
     ticks: ['0', '0.5', '1'],
-    title: '帯は曲で使う 0.22〜0.5 m/s',
+    title: '色付きの部分は曲で使う範囲（0.22〜0.5 m/s）',
   },
   {
     k: 'f',
     name: '<i>F</i> 弓圧',
     unit: 'N',
     ticks: ['0', '2', '4'],
-    title: '触れている弦の和。帯は Schelleng の上限と測定した下限の間',
+    title: '触れている弦の和。色付きの部分は Schelleng の式の上限から測定に基づく下限まで',
   },
   {
     k: 'b',
     name: '<i>β</i> 駒からの距離',
     unit: '× L',
     ticks: ['駒', '0.125', '0.25'],
-    title: '駒から弓までの距離 ÷ 振動する長さ L。帯は曲で使う範囲',
+    title: '駒から弓までの距離 ÷ 振動する長さ L。色付きの部分は曲で使う範囲',
   },
 ];
 ---
-<ToolLayout id="violin" note="音と計算結果は論文の模型を簡略化した物理モデルによるものです。">
-  <Fragment slot="desc">弓と弦の摩擦（接触の温度で変わる松脂の摩擦）、ねじれも含む弦の振動、駒とつながった胴（シグネチャモードと多数の高いモード）を計算して、ヴァイオリンの音を作ります。弦を押すと、その位置を押さえて弓で弾き続けます。弓の速さ・弓圧・駒からの距離を変えると、弦の振れ方と音がすぐに変わります。弓の傾きで弾く弦（重音を含む 7 段）を選び、曲の演奏もできます。</Fragment>
+<ToolLayout id="violin" note="音と計算結果は、論文のモデルを簡略化した物理モデルで求めています。">
+  <Fragment slot="desc">松脂を塗った弓と弦の摩擦から弦の振動、駒でつながった胴の振動までを計算してヴァイオリンの音を合成します。弦を押すとその位置を押さえて弓で弾き続けます。弓の速さ・弓圧・駒からの距離を変えると、弦の振れ方と音がすぐに変わります。弾く弦は弓の傾きで選び、重音も鳴らせます。曲の演奏もできます。</Fragment>
 
   <div class="tgrid" data-l="fig-cols-src">
     <Panel hid="hd-fig" title="ヴァイオリン" class="a-fig" fixed>
@@ -78,10 +78,10 @@ const METERS = [
         <span class="stag" id="vf-tm"></span>
       </div>
       <div class="vwrap">
-        <div class="vw" id="vw-top" tabindex="0" role="group" aria-roledescription="ヴァイオリンの図" aria-label="上から見たヴァイオリンと弓。弦を押すと、その位置を押さえて弓で弾き続ける。上下の矢印キーで弦、左右の矢印キーで押さえる位置を選び、スペースキーで弓を当てる・離す">
+        <div class="vw" id="vw-top" tabindex="0" role="group" aria-roledescription="ヴァイオリンの図" aria-label="上から見たヴァイオリンと弓。弦を押すとその位置を押さえて弓で弾き続ける。上下の矢印キーで弦、左右の矢印キーで押さえる位置を選び、スペースキーで弓を当てる・離す">
           <svg class="vf" id="vtop" viewBox="0 0 1000 320" aria-hidden="true"></svg>
         </div>
-        <div class="vw" id="vw-pl" tabindex="0" role="group" aria-roledescription="ヴァイオリンの図" aria-label="構えたヴァイオリンを演奏者の目の位置から見た図。弦を押すと、その位置を押さえて弓で弾き続ける。上下の矢印キーで弦、左右の矢印キーで押さえる位置を選び、スペースキーで弓を当てる・離す" hidden>
+        <div class="vw" id="vw-pl" tabindex="0" role="group" aria-roledescription="ヴァイオリンの図" aria-label="構えたヴァイオリンを演奏者の目の位置から見た図。弦を押すとその位置を押さえて弓で弾き続ける。上下の矢印キーで弦、左右の矢印キーで押さえる位置を選び、スペースキーで弓を当てる・離す" hidden>
           <svg class="vf" id="vpl" viewBox="0 0 1000 360" aria-hidden="true"></svg>
         </div>
         <div class="vnote" id="vf-note" aria-hidden="true"></div>
@@ -90,11 +90,11 @@ const METERS = [
       <p class="sr" id="vf-live" aria-live="polite"></p>
       <div class="vrow">
         <div>
-          <p class="vcap">駒の側から<span>弓の傾き（7 段）</span></p>
-          <div class="vw"><svg class="vf vbr" id="vbr" viewBox="0 0 440 272" role="img" aria-label="駒の側から見た弦と弓。弓の傾きと、触れている弦"></svg></div>
+          <p class="vcap">駒側から<span>弓の傾き（7 段）</span></p>
+          <div class="vw"><svg class="vf vbr" id="vbr" viewBox="0 0 440 272" role="img" aria-label="駒側から見た弦と弓。弓の傾きと、触れている弦"></svg></div>
         </div>
         <div>
-          <p class="vcap">弓の状態<span>帯はよく鳴る範囲</span></p>
+          <p class="vcap">弓の状態<span>色付きの部分はよく鳴る範囲</span></p>
           <div class="bstat">
             {METERS.map((m) => (
               <div class="bs-r" title={m.title}>
@@ -103,7 +103,7 @@ const METERS = [
                 <span class="bs-v"><span id={`bm-${m.k}-i`}></span><span id={`bm-${m.k}-f`}></span><small>{m.unit}</small></span>
               </div>
             ))}
-            <div class="bs-r" title="毛の元（毛箱の側）から弦に触れている点までの長さ。元が右（演奏者から見た向き）">
+            <div class="bs-r" title="毛の元（毛箱側）から弦に触れている点までの長さ。元が右（演奏者から見た向き）">
               <span class="bs-n">弓の位置</span>
               <div class="bs-m bwm"><div class="bw-ic" aria-hidden="true"><svg class="bw-tip" viewBox="-680 0 40 34"><path class="h" d="M-650 30H-640"/><path class="s" d="M-638.00 6.59L-642.00 6.28L-646.00 6.05L-646.00 10.95L-642.00 11.20L-638.00 11.53Z"/><path class="s" d="M-650.00 30.00L-649.80 21.10L-648.90 14.40L-645.00 11.00L-641.00 6.20L-647.80 5.60L-654.40 4.70L-659.60 4.90L-661.60 10.00L-664.40 15.60L-668.90 20.00L-673.30 22.40L-675.80 23.60L-674.40 25.60L-667.80 27.80L-660.00 29.30Z"/><path class="p" d="M-675.6 23.4L-674.2 25.4L-667.8 27.6L-660 29.1"/></svg><svg class="bw-mid" viewBox="0 0 100 34" preserveAspectRatio="none"><path class="h" d="M0 30H100"/><path class="s" d="M100.00 0.80L96.88 2.47L93.75 4.06L90.62 5.55L87.50 6.94L84.38 8.25L81.25 9.46L78.12 10.58L75.00 11.60L71.88 12.54L68.75 13.38L65.62 14.13L62.50 14.78L59.38 15.35L56.25 15.82L53.12 16.20L50.00 16.48L46.88 16.68L43.75 16.78L40.62 16.77L37.50 16.66L34.38 16.43L31.25 16.09L28.12 15.63L25.00 15.06L21.88 14.38L18.75 13.59L15.62 12.68L12.50 11.66L9.38 10.52L6.25 9.27L3.12 7.91L0.00 6.44L0.00 11.36L3.12 12.95L6.25 14.42L9.38 15.77L12.50 17.02L15.62 18.15L18.75 19.16L21.88 20.07L25.00 20.86L28.12 21.54L31.25 22.10L34.38 22.55L37.50 22.89L40.62 23.11L43.75 23.22L46.88 23.23L50.00 23.15L53.12 22.97L56.25 22.70L59.38 22.34L62.50 21.88L65.62 21.33L68.75 20.69L71.88 19.96L75.00 19.14L78.12 18.22L81.25 17.21L84.38 16.10L87.50 14.91L90.62 13.62L93.75 12.24L96.88 10.77L100.00 9.20Z"/></svg><svg class="bw-frog" viewBox="-1 0 89 34"><path class="h" d="M-1 30H0"/><path class="s" d="M65.50 0.80L0.00 0.80L0.00 9.20L65.50 9.20Z"/><path class="m" d="M68.60 0.45L65.50 0.45L65.50 9.55L68.60 9.55Z"/><path class="e" d="M80.40 0.60L68.60 0.60L68.60 9.40L80.40 9.40Z"/><path class="m" d="M82.80 0.45L80.40 0.45L80.40 9.55L82.80 9.55Z"/><path class="e" d="M86.00 0.70L82.80 0.70L82.80 9.30L86.00 9.30Z"/><path class="e" d="M86 0.7A1.2 4.3 0 0 0 86 9.3Z"/><path class="f" d="M1.00 8.80L1.70 10.30L4.60 11.50L9.20 12.60L12.60 14.10L14.70 16.70L15.20 19.80L14.30 22.40L12.30 24.20L10.00 24.90L10.00 31.40L47.60 31.40L49.60 30.90L50.70 28.60L51.00 24.00L51.00 14.00L50.50 10.20L49.40 8.80Z"/><path class="m" d="M48.80 31.40L49.60 30.90L50.70 28.60L51.00 24.00L51.00 14.00L50.50 10.20L49.40 8.80L48.60 8.80L49.30 10.40L49.20 14.00L49.20 24.00L48.90 28.40L48.10 30.10Z"/><path class="m" d="M10.00 31.40L48.60 31.40L48.10 29.90L10.00 29.90Z"/><path class="m" d="M0.20 31.60L-0.40 28.60L0.00 25.50L10.00 24.80L10.00 31.60Z"/><circle class="m" cx="33.5" cy="19.8" r="3.9"/><circle class="i" cx="33.5" cy="19.8" r="3"/></svg><i class="bw-nd" id="bm-p-nd"></i></div><div class="bs-t"><span>先 0.65</span><span>元</span></div></div>
               <span class="bs-v"><span id="bm-p-i"></span><span id="bm-p-f"></span><small>m</small></span>
@@ -135,7 +135,7 @@ const METERS = [
           <TransportButton id="muteBtn" icon="mute" label="消音" title="鳴っている弦をすべて停止（曲の演奏中は使用不可）" />
         </Transport>
         <div class="ptab">
-          <ChoiceRow k="expr" name="表情" sub="楽譜どおり: 決めたテンポと強弱の目安だけ。楽句の弧と揺らぎ: 中ほどで少し速く大きく、終わりの延ばし、長い音のふくらみ、弓の出だしのばらつき" choices={[['plain', '楽譜どおり'], ['phrase', '楽句の弧と揺らぎ']]} value="phrase" />
+          <ChoiceRow k="expr" name="表情" sub="楽譜どおり: 決めたテンポと強弱の目安だけ。抑揚と揺らぎ: フレーズの中ほどで少し速く大きくし、終わりを延ばす。長い音のふくらみと弓の出だしのばらつきも付ける" choices={[['plain', '楽譜どおり'], ['phrase', '抑揚と揺らぎ']]} value="phrase" />
           <ParamRow d={TEMPO} />
           <ParamRow d={outVol(VOL0)} />
         </div>
@@ -145,7 +145,7 @@ const METERS = [
       <MidiPanel />
 
       <Panel hid="hd-bow" title="弓" class="a-bow">
-        <Seg slot="aux" id="p-dir" label="弓の向き" choices={[['1', '下げ弓', '毛箱の側（元）から先の側へ'], ['-1', '上げ弓', '先の側から毛箱の側（元）へ']]} value="1" nosave />
+        <Seg slot="aux" id="p-dir" label="弓の向き" choices={[['1', '下げ弓', '毛箱側（元）から先側へ'], ['-1', '上げ弓', '先側から毛箱側（元）へ']]} value="1" nosave />
         <div class="ptab">
           <ChoiceRow k="lv" name="弾く弦" sub="弓の傾きで決まる弦。隣の 2 本で重音" choices={LEVELS.map((l, i) => [i, l.n, l.s.length > 1 ? '2 本を同時に（重音）' : `${l.n} 線だけ`] as const)} value={4} layout="chips" />
           <ParamRow d={BOW_V} />
@@ -165,7 +165,7 @@ const METERS = [
           <div class="m"><dt>1 周期の滑りの割合</dt><dd id="m-slip"></dd></div>
         </dl>
         <More id="g-bow"><div class="ptab">
-          <ChoiceRow k="fl" name="揺らぎ" sub="弓の速さ・弓圧・駒からの距離に足す、ゆっくりした揺らぎの大きさ（人の手の揺れ）" choices={[['0', 'なし'], ['1', '標準'], ['2', '大きい']]} value="1" />
+          <ChoiceRow k="fl" name="揺らぎ" sub="弓の速さ・弓圧・駒からの距離に加えるゆっくりした揺らぎの大きさ（人の手の揺れ）" choices={[['0', 'なし'], ['1', '標準'], ['2', '大きい']]} value="1" />
           <ChoiceRow k="rs" name="松脂のむら" sub="弓の毛の上の摩擦係数のむら（標準偏差）。音の細かなざらつきの元" choices={[['0', '0 %'], ['0.03', '3 %'], ['0.1', '10 %']]} value="0.03" />
         </div></More>
       </Panel>
@@ -192,7 +192,7 @@ const METERS = [
 
     <div class="col c2">
       <Panel hid="hd-body" title="胴" class="a-body">
-        <Seg slot="aux" id="p-hold" label="支え方" choices={[['0', '支えなし', '糸で吊るして測ったときの減衰'], ['1', '構えたとき', 'あごと肩、左手で支えたときの減衰（低いモードの減衰が増える）']]} value="1" />
+        <Seg slot="aux" id="p-hold" label="支え方" choices={[['0', '支えなし', '糸で吊るして測定したときの減衰'], ['1', '構えたとき', 'あごと肩、左手で支えたときの減衰（低いモードの減衰が増える）']]} value="1" />
         <div class="ptab">
           <ChoiceRow k="mute" name="弱音器" sub="駒の上端に載せる重り。駒の揺れの共振を下げ、高い音を弱める（ゴムは約 1 g、金属は 5 g とした）" choices={MUTES.map(([v, l, m]) => [v, l, m ? `${m * 1000} g` : '弱音器なし'] as const)} value="0" />
           <ChoiceRow k="inst" name="個体" sub="760 Hz より上の胴のモードを作る乱数（シグネチャモードはどの個体も同じ）" choices={SEEDS.map((s, i) => [String(s), String(i + 1)] as const)} value="40" />
@@ -224,12 +224,12 @@ const METERS = [
         <ReadBar id="b-rd" ph="1.76 kHz  CH1 −33.4 dB  CH2 −20.6 dB" />
       </Panel>
 
-      <RoomPanel sub="響きを付ける部屋。再生の音だけで、音の波形と計算結果は対象外" value="small" dist={DIST} wide />
+      <RoomPanel sub="響きを付ける部屋。再生音だけに付き、音の波形と計算結果には含まない" value="small" dist={DIST} wide />
 
       <WavePanel views={[['yt', '波形', '1 m 先の音圧の時間変化（残響を除く）'], ['sp', 'スペクトル', '周波数ごとの大きさ（直前の 0.17 秒）']]} spans={SPANS} spanSub="直前の音の長さ" span={0.02} />
 
       <Collapsible hid="hd-res" title="計算結果" class="a-out">
-        <p class="aux res-aux" id="res-aux">弓が触れている弦（いちばん高い弦）</p>
+        <p class="aux res-aux" id="res-aux">弓が触れている弦（最も高い弦）</p>
         <dl class="metrics">
           <div class="m m-main"><dt>第 1 部分音 <i>f</i><sub>1</sub></dt><dd><span id="o-f1"></span><span class="m-sub sans" id="o-f1s"></span></dd></div>
           <div class="m"><dt>振動する長さ <i>L</i></dt><dd id="o-l"></dd></div>
@@ -238,7 +238,7 @@ const METERS = [
           <div class="m"><dt>波の速さ <i>c</i></dt><dd id="o-c"></dd></div>
           <div class="m"><dt>特性インピーダンス <i>Z</i><sub>0</sub></dt><dd id="o-z0"></dd></div>
           <div class="m"><dt>駒の力の振幅 <i>Z</i><sub>0</sub><i>v</i><sub>b</sub>/<i>β</i></dt><dd id="o-fb"></dd></div>
-          <div class="m"><dt>弦の中ほどの全振幅</dt><dd><span id="o-amp"></span><span class="m-sub sans" id="o-amps"></span></dd></div>
+          <div class="m"><dt>弦の中央の全振幅</dt><dd><span id="o-amp"></span><span class="m-sub sans" id="o-amps"></span></dd></div>
         </dl>
       </Collapsible>
     </div>

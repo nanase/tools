@@ -1,6 +1,6 @@
 /**
  * トランペットの音を作る AudioWorklet。audio.ts が ?worker&url で読み込み、'trumpet-model' として使う。
- * 奏者（player.ts）と楽器（instrument.ts）を標本ごとに回し、1 m 先の音圧 [Pa] に部屋の残響を足して出す
+ * 奏者（player.ts）と楽器（instrument.ts）をサンプルごとに回し、1 m 先の音圧 [Pa] に部屋の残響を足して出す
  * （音量は主スレッドの GainNode）。約 25 回/秒、鳴っている音の 1 周期を 24 の位相に分けて、唇の開き・
  * マウスピースの圧力・流量と、管の中の圧力（図が頼んだ点）を写して送る（図のスローと振れ幅に使う）
  */
@@ -36,7 +36,7 @@ export type TpMsg =
 export type TpOut =
   | {
       type: 'frame';
-      /** AudioContext の時刻 [s]、曲の頭からの時刻 [s]、曲の中の音の番号（なければ −1） */
+      /** AudioContext の時刻 [s]、曲の先頭からの時刻 [s]、曲の中の音の番号（なければ −1） */
       t: number;
       time: number;
       idx: number;
@@ -69,7 +69,7 @@ registerProcessor(
     private readonly rv = new Reverb(sampleRate);
     private opts: Opts = { temp: 27, brass: 1, onAxis: true, vib: false, noise: 0.01, slides: true };
     private pts: Float32Array = new Float32Array(0);
-    /* 写し取り: 次に始める標本、写している位相（−1 は待ち）、次の位相の標本、1 位相の長さ */
+    /* 記録: 次に始めるサンプル、記録中の位相（−1 は待ち）、次の位相のサンプル、1 位相の長さ */
     private n = 0;
     private next = 0;
     private ph = -1;
@@ -172,7 +172,7 @@ registerProcessor(
           if (this.cross.length > 9) this.cross.shift();
         }
         this.last = v;
-        /* 写し取り */
+        /* 1 周期の記録 */
         if (this.ph < 0 && this.n >= this.next) {
           const f = this.f0() || (pl.ctl.m >= 0 ? 440 * 2 ** ((pl.ctl.m - 69) / 12) : 233);
           this.step = sampleRate / f / PHASES;

@@ -336,7 +336,7 @@ export class Keys {
   private readonly vHeld: SVGPathElement;
   private readonly vTail: SVGPathElement;
   private readonly vRes: SVGPathElement;
-  /** 打つ点の印と、押している鍵の打つ点の黄の点 */
+  /** 打弦点のマークと、押している鍵の打弦点の黄の点 */
   private readonly gHam: SVGGElement;
   private readonly gHeld: SVGGElement;
   private readonly gRip: SVGGElement;
@@ -588,12 +588,12 @@ export class Keys {
     };
   }
 
-  /** ケース・響板・鉄骨・駒・ピンと、止まった弦（巻弦は太く）。打つ点の印 */
+  /** ケース・響板・鉄骨・駒・ピンと、止まった弦（巻弦は太く）。打弦点のマーク */
   private drawStatic(): void {
     if (!this.geo.length) return;
     const sg = this.sceneGeo(),
       { back, front } = sceneSvg(sg);
-    /* 動かない部品は薄い層にまとめ、揺れる弦・ダンパー・打つ点の印より控えめに見せる */
+    /* 動かない部品は薄い層にまとめ、揺れる弦・ダンパー・打弦点のマークより控えめに見せる */
     let h = `<g class="pno-fix">${back}</g>`;
     this.geo.forEach((x, i) => {
       h += `<path class="kb-s${x.wound ? ' wd' : ''}" d="M${sg.x[i].toFixed(1)} ${SY0}V${sg.bridge[i].toFixed(1)}"/>`;
@@ -795,7 +795,7 @@ export class Keys {
       }
       return null;
     }
-    /* 弦の振動・楽譜の図では、鍵の上の縦の帯がその鍵 */
+    /* 弦の振動・楽譜の図では、鍵の上の縦に長い範囲がその鍵 */
     if (this.view !== 'str') return keyAtX(x);
     const k = Math.round((x - KX0) / SP - 0.5) + KEY_LO;
     if (k < KEY_LO || k > KEY_HI) return null;

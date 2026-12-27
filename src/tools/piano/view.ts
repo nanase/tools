@@ -30,7 +30,7 @@ export interface ViewCtx {
   S: { readonly type: string; last: number; readonly lastV: number | null };
   V: { readonly vel: number };
   audio: PianoAudio;
-  /** 模型（設定を変えるたびに作り直す） */
+  /** モデル（設定を変えるたびに作り直す） */
   M: { readonly PM: Piano; readonly BD: BoardDesc };
   nowS: () => number;
   qv: (v: number) => number;
@@ -260,7 +260,7 @@ export function createView(c: ViewCtx) {
     html('#b-axes', pl.axes);
     $('#b-svg').setAttribute(
       'aria-label',
-      `響板の応答。横軸 20 Hz から 10 kHz の対数、CH1 は駒のアドミタンス（上端 ${minus(String(Y1_TOP))} dB）、CH2 は 1 m 先の音圧 ÷ 力（上端 ${Y2_TOP} dB）。下端の印は ${noteName(S.last)} の部分音`,
+      `響板の応答。横軸 20 Hz から 10 kHz の対数、CH1 は駒のアドミタンス（上端 ${minus(String(Y1_TOP))} dB）、CH2 は 1 m 先の音圧 ÷ 力（上端 ${Y2_TOP} dB）。下端のマークは ${noteName(S.last)} の部分音`,
     );
   }
   bindWindowCursor($<SVGSVGElement>('#b-svg'), BH, (x) => {

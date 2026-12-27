@@ -247,17 +247,6 @@ src/tools/doppler/pointer.ts
 src/tools/doppler/sources.ts
 src/tools/doppler/worklet.ts
 # electric-guitar
-design/pages/electric-guitar.md
-src/pages/electric-guitar.astro
-src/tools/electric-guitar/How.astro
-src/tools/electric-guitar/Theory.astro
-src/tools/electric-guitar/client.ts
-src/tools/electric-guitar/how-art.ts
-src/tools/electric-guitar/pedals.ts
-src/tools/electric-guitar/phrases.ts
-src/tools/electric-guitar/style.css
-src/tools/electric-guitar/view.ts
-test/electric-guitar-midi.test.ts
 # elevator
 design/pages/elevator.md
 src/tools/elevator/SOURCES.md
@@ -387,18 +376,6 @@ src/tools/gps/style.css
 src/tools/gps/tags.ts
 test/gps.test.ts
 # guitar
-design/pages/guitar.md
-src/pages/guitar.astro
-src/tools/guitar/Theory.astro
-src/tools/guitar/chord-box.ts
-src/tools/guitar/client.ts
-src/tools/guitar/midi.ts
-src/tools/guitar/model.ts
-src/tools/guitar/noise.ts
-src/tools/guitar/play.ts
-src/tools/guitar/style.css
-src/tools/guitar/view.ts
-test/guitar-reopen.test.ts
 # halo
 src/tools/halo/Theory.astro
 src/tools/halo/client.ts
@@ -601,18 +578,6 @@ src/tools/mp3/params.ts
 src/tools/mp3/story.ts
 test/mp3-input.test.ts
 # music-box
-design/pages/music-box.md
-src/pages/music-box.astro
-src/tools/music-box/SOURCES.md
-src/tools/music-box/client.ts
-src/tools/music-box/deck.ts
-src/tools/music-box/how.ts
-src/tools/music-box/mine.ts
-src/tools/music-box/overview.ts
-src/tools/music-box/roll.ts
-src/tools/music-box/scene.ts
-src/tools/music-box/shapes.ts
-src/tools/music-box/shelf.ts
 # music-siren
 design/pages/music-siren.md
 src/tools/music-siren/SOURCES.md
@@ -656,18 +621,6 @@ src/tools/nuclide-chart/format.ts
 src/tools/nuclide-chart/style.css
 src/tools/nuclide-chart/terrain.ts
 # organ
-design/pages/organ.md
-src/pages/organ.astro
-src/tools/organ/Theory.astro
-src/tools/organ/client.ts
-src/tools/organ/engine.ts
-src/tools/organ/fig-scene.ts
-src/tools/organ/keys.ts
-src/tools/organ/model.ts
-src/tools/organ/params.ts
-src/tools/organ/pipes.ts
-src/tools/organ/stops.ts
-src/tools/organ/style.css
 # oscilloscope
 src/tools/oscilloscope/client.ts
 src/tools/oscilloscope/params.ts
@@ -730,26 +683,7 @@ src/tools/periodic-table/elements.ts
 src/tools/periodic-table/modes.ts
 src/tools/periodic-table/style.css
 # piano
-design/pages/piano.md
-src/pages/piano.astro
-src/tools/piano/Credits.astro
-src/tools/piano/Theory.astro
-src/tools/piano/client.ts
-src/tools/piano/kbview.ts
-src/tools/piano/play.ts
-src/tools/piano/strgraph.ts
-src/tools/piano/style.css
-src/tools/piano/view.ts
-test/piano-play.test.ts
 # piano-action
-design/pages/piano-action.md
-scripts/piano-action-table.ts
-src/pages/piano-action.astro
-src/tools/piano-action/client.ts
-src/tools/piano-action/fig.ts
-src/tools/piano-action/model.ts
-src/tools/piano-action/params.ts
-test/piano-action-frames.test.ts
 # pid
 design/pages/pid.md
 src/pages/pid.astro
@@ -827,14 +761,6 @@ src/tools/record/client.ts
 src/tools/record/how.ts
 src/tools/record/table.ts
 # recorder
-design/pages/recorder.md
-scripts/recorder-breath.ts
-src/tools/recorder/audio.ts
-src/tools/recorder/breath.ts
-src/tools/recorder/client.ts
-src/tools/recorder/flute.ts
-src/tools/recorder/how.ts
-src/tools/recorder/worklet.ts
 # red-black-tree
 design/pages/red-black-tree.md
 src/tools/red-black-tree/client.ts
@@ -1056,9 +982,6 @@ src/tools/texture-filter/drive.ts
 src/tools/texture-filter/params.ts
 src/tools/texture-filter/style.css
 # theremin
-src/pages/theremin.astro
-src/tools/theremin/panel.ts
-src/tools/theremin/scene.ts
 # thunder
 src/pages/thunder.astro
 src/tools/thunder/client.ts
@@ -1093,18 +1016,6 @@ src/tools/transmission/side.ts
 src/tools/transmission/solid.ts
 src/tools/transmission/style.css
 # trumpet
-design/pages/trumpet.md
-src/pages/trumpet.astro
-src/tools/trumpet/Theory.astro
-src/tools/trumpet/brass.ts
-src/tools/trumpet/client.ts
-src/tools/trumpet/guide.ts
-src/tools/trumpet/perform.ts
-src/tools/trumpet/score.ts
-src/tools/trumpet/shapes.ts
-src/tools/trumpet/side.ts
-src/tools/trumpet/solid-view.ts
-src/tools/trumpet/style.css
 # tuner
 design/pages/tuner.md
 src/tools/tuner/Theory.astro
@@ -1116,23 +1027,6 @@ src/tools/tuner/tracker.ts
 design/pages/video-compression.md
 src/tools/video-compression/clips.ts
 # violin
-design/pages/violin.md
-src/pages/violin.astro
-src/tools/violin/Credits.astro
-src/tools/violin/SOURCES.md
-src/tools/violin/Theory.astro
-src/tools/violin/audio.ts
-src/tools/violin/body.ts
-src/tools/violin/bow.ts
-src/tools/violin/client.ts
-src/tools/violin/engine.ts
-src/tools/violin/perform.ts
-src/tools/violin/player.ts
-src/tools/violin/score.ts
-src/tools/violin/strings.ts
-src/tools/violin/synth.ts
-test/violin-audio.test.ts
-test/violin-client.test.ts
 # voice
 design/pages/voice.md
 src/tools/voice/Theory.astro
@@ -1191,11 +1085,6 @@ src/tools/wire-heating/plume.ts
 src/tools/wire-heating/types.ts
 src/tools/wire-heating/worker.ts
 # xylophone
-design/pages/xylophone.md
-src/tools/xylophone/client.ts
-src/tools/xylophone/how.ts
-src/tools/xylophone/rebuild.ts
-src/tools/xylophone/stage-gl.ts
 # 共通: DEVELOPMENT.md
 DEVELOPMENT.md
 # 共通: design
@@ -1395,18 +1284,15 @@ test/snapshot/calcs/counter.ts
 test/snapshot/calcs/cpu.ts
 test/snapshot/calcs/engine.ts
 test/snapshot/calcs/focusing-mask.ts
-test/snapshot/calcs/guitar.ts
 test/snapshot/calcs/jupiter.ts
 test/snapshot/calcs/karnaugh.ts
 test/snapshot/calcs/mp3.ts
-test/snapshot/calcs/organ.ts
 test/snapshot/calcs/piano.ts
 test/snapshot/calcs/saturn.ts
 test/snapshot/calcs/siphon.ts
 test/snapshot/calcs/solar.ts
 test/snapshot/calcs/sunrise.ts
 test/snapshot/calcs/transmission.ts
-test/snapshot/calcs/trumpet.ts
 test/snapshot/calcs/violin.ts
 test/snapshot/calcs/vvvf.ts
 test/snapshot/calcs/white-balance.ts

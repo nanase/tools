@@ -1,5 +1,5 @@
 /**
- * トランペットのページの入口: ピストン・倍音・吹き方・楽器・部屋の入力 → 奏者と楽器（AudioWorklet）→
+ * トランペットのページのエントリポイント: ピストン・倍音・吹き方・楽器・部屋の入力 → 奏者と楽器（AudioWorklet）→
  * 図（気柱・ピストン・唇とマウスピースの断面・倍音のはしご）・管の共鳴・音の波形・計算結果・音。
  * 「吹く」（スペースキー）を押している間だけ吹き、ピストン（J・K・L）と倍音（↑↓）で音を選ぶ。曲は worklet が演奏する
  */
@@ -43,7 +43,7 @@ initToolPage();
 /* ---------- 入力 ---------- */
 let started = false;
 const audio = new TrumpetAudio();
-const NO_SOUND = '音を出せませんでした';
+const NO_SOUND = '音を出せませんでした。';
 const sndMsg = (s: string) => txt('#snd-msg', s);
 
 const nv = choice<FigMode>('nv', (v) => {
@@ -289,7 +289,7 @@ function ladderNames(): void {
     (c.querySelector('.nm') as HTMLElement).textContent = nm(m);
     (c.querySelector('.dv') as HTMLElement).textContent = `${dv > 0 ? '+' : dv < 0 ? '−' : '±'}${Math.abs(dv)}c`;
     c.className = `cell${n === 7 ? ' skip' : std ? ' std' : ' alt'}${dv < -10 ? ' flat' : dv > 10 ? ' sharp' : ''}`;
-    c.title = `${nm(m)}（第 ${n} 倍音・${g.name}）${n === 7 ? '。低すぎてふつう使わない音' : std ? '。ふつうの指使い' : '。替え指'}`;
+    c.title = `${nm(m)}（第 ${n} 倍音・${g.name}）${n === 7 ? '。低すぎて通常は使わない音' : std ? '。標準の指使い' : '。替え指'}`;
   }
 }
 /** ふつうの指使いか（notes.ts の fingering と同じ選び方） */
@@ -439,7 +439,7 @@ wave.box.addEventListener('toggle', () => audio.scope(wave.box.open));
 audio.onWave = (y, fs) => wave.set(y, fs, y);
 
 /* ---------- 曲の演奏 ---------- */
-/** 演奏中の曲。h は曲の頭の拍（弱起の音は負の拍）、b0 は弾き始めた位置の拍（位置の欄の拍）、from は弾き始めた時刻 [s] */
+/** 演奏中の曲。h は曲の先頭の拍（弱起の音は負の拍）、b0 は弾き始めた位置の拍（位置の欄の拍）、from は弾き始めた時刻 [s] */
 let P: { pc: Piece; data: PieceData; perf: Performance; h: number; b0: number; from: number } | null = null;
 /* 曲（ドロップダウン）。選んだ曲は保存する。手持ちの MIDI ファイル: 曲の一覧の「MIDI ファイルを開く…」と、パートの一覧（1 つ選ぶ） */
 const piece = $<HTMLSelectElement>('#piece');
@@ -468,9 +468,9 @@ const retry = scoreRetry<PieceData>(
 /** 曲の音符のデータ（ファイルの曲は読み込み済み） */
 const dataOf = (pc: Piece): Promise<PieceData> =>
   pc.v === 'file' && player.file ? Promise.resolve(player.file.data) : retry(() => loadScore(pc.file), pc.file);
-/** 途中から弾くとき、小節の頭の音とみなす前のずれ [s]（出だしのばらつきは ±12 ms） */
+/** 途中から弾くとき、小節の先頭の音とみなす前のずれ [s]（出だしのばらつきは ±12 ms） */
 const HEAD_TOL = 0.02;
-/** 曲の頭の拍（弱起の音は負の拍から始まる）。演奏の位置の欄の拍は、ここを 0 とする */
+/** 曲の先頭の拍（弱起の音は負の拍から始まる）。演奏の位置の欄の拍は、ここを 0 とする */
 const headOf = (d: PieceData) => (d.voices[0]?.length ? Math.min(...d.voices[0].map((x) => x.t)) : 0);
 /** 演奏の位置の欄の小節と時間（テンポ 100 %・楽譜どおりの時刻。小節線の表の前の弱起を 1 小節目とする） */
 const lineOf = (pc: Piece, d: PieceData): Line => {
@@ -494,7 +494,7 @@ async function showLine(): Promise<void> {
   try {
     data = await dataOf(pc);
   } catch {
-    if (player.revision === rev) sndMsg('曲のデータを読めませんでした');
+    if (player.revision === rev) sndMsg('曲のデータを読み込めませんでした。');
     return;
   }
   if (player.revision === rev) transport.setLine(lineOf(pc, data));
@@ -506,7 +506,7 @@ function syncPlay(): void {
 }
 /** 音の準備と曲の読み込みを待っている弾き始め */
 const gate = new StartGate();
-/** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null。弾き始めを取りやめたら（live が false）、知らせずに null */
+/** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null。弾き始めを中止したら（live が false）、知らせずに null */
 async function loadPiece(live: () => boolean): Promise<{ pc: Piece; data: PieceData } | null> {
   const ok = await audio.ready();
   if (!live()) return null;
@@ -524,17 +524,17 @@ async function loadPiece(live: () => boolean): Promise<{ pc: Piece; data: PieceD
   try {
     data = await dataOf(pc);
   } catch {
-    if (live()) sndMsg('曲のデータを読めませんでした');
+    if (live()) sndMsg('曲のデータを読み込めませんでした。');
     return null;
   }
   return live() ? { pc, data } : null;
 }
 /**
  * 演奏の位置の欄の拍から演奏する。待つ間の操作は弾き始めたあとの同じ操作と同じにする: 押し直し・手で吹く・
- * 曲やパートの選び直し（ファイルを開くのも含む）は取りやめ、位置を動かしたら動かした先から弾く
+ * 曲やパートの選び直し（ファイルを開くのも含む）は中止し、位置を動かしたら動かした先から弾く
  */
 async function startPiece(): Promise<void> {
-  /* 待つ間に押し直したときと、取りやめたときは、始めない */
+  /* 待つ間に押し直したときと、中止したときは始めない */
   const loaded = await gate.start(loadPiece);
   if (!loaded || P) return;
   const { pc, data } = loaded,
@@ -544,7 +544,7 @@ async function startPiece(): Promise<void> {
     h = headOf(data);
   /*
    * 途中から弾くときは、その拍より前の音を渡さない（前の音がないので、スラーの途中でも舌で吹き始める）。
-   * その拍で吹いている音があれば、その拍から吹き直す。その拍に音があれば、その音の頭（出だしのばらつきで少し前のこともある）から、
+   * その拍で吹いている音があれば、その拍から吹き直す。その拍に音があれば、その音の出だし（出だしのばらつきで少し前のこともある）から、
    * 休符やタイで始まるときはその拍から
    */
   let notes = perf.notes,
@@ -570,7 +570,7 @@ async function startPiece(): Promise<void> {
 }
 /** 曲を止める。keep は手で吹いて止めたとき: 止めた小節から続けられるように位置を残す */
 function stopPiece(keep = false): void {
-  /* 待っている弾き始めも取りやめる（手で吹いたとき・曲やパートを選び直したとき） */
+  /* 待っている弾き始めも中止する（手で吹いたとき・曲やパートを選び直したとき） */
   gate.cancel();
   if (!P) return;
   P = null;
@@ -656,7 +656,7 @@ function tick(now: number): void {
     const dh = cyc.h[(k + 1) % cyc.h.length] - cyc.h[(k + cyc.h.length - 1) % cyc.h.length];
     txt(
       '#mp-state',
-      cyc.h[k] <= 0 ? '唇が閉じている' : dh > 0 ? '唇が開いていく（カップの側へ）' : '唇が閉じていく（口の側へ）',
+      cyc.h[k] <= 0 ? '唇が閉じている' : dh > 0 ? '唇が開いていく（カップ側へ）' : '唇が閉じていく（口側へ）',
     );
   } else {
     txt('#mp-p', '');

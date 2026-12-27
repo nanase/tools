@@ -35,7 +35,7 @@ export class Sound {
   /** 作っている途中の応答 */
   private making: ReturnType<typeof setTimeout> | undefined;
   private makingKey = '';
-  /** 音の番号 → 波形と、それを作ったときの音色の版 */
+  /** 音の番号 → 波形と、それを作ったときの音色のバージョン */
   private readonly bank = new Map<number, { ver: number; b: AudioBuffer }>();
   private ver = 0;
   private tone: Tone = TONE;

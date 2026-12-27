@@ -4,7 +4,7 @@
  * 高い音を抑え（全方向の平均）、ベルの軸の方向に聴くときは指向係数を掛ける（RAD_SIDE・RAD_FRONT）。
  * 奏者が直す音程: 1+2 は第 1 抜差し、2+3・1+3・1+2+3 は第 3 抜差しを出す（弁の組み合わせが高くなる分）。
  * 温度を変えるときは作り直さず、作った温度の楽器の時間の刻みを音速の比で伸び縮みさせ、出力を 3 次の補間で
- * 元の標本の時刻に戻す（setTemp。どの共鳴も音速の比で動く。密度と損失の変化は省く）
+ * 元のサンプルの時刻に戻す（setTemp。どの共鳴も音速の比で動く。密度と損失の変化は省く）
  */
 import { type Air, air, type BoreSpec, profile, SPEC } from './bore';
 import { Bore } from './guide';
@@ -100,7 +100,7 @@ export class Trumpet {
   readonly target = [0, 0, 0];
   /** 直近の出力（1 m 先の音圧 [Pa]） */
   out = 0;
-  /** 時間の刻みの倍率（音速の比）、次の出力までの端数、楽器の直近 4 標本の出力（古い順） */
+  /** 時間の刻みの倍率（音速の比）、次の出力までの端数、楽器の直近 4 サンプルの出力（古い順） */
   private rate = 1;
   private ph = 0;
   private readonly hist = [0, 0, 0, 0];
@@ -151,8 +151,8 @@ export class Trumpet {
   }
 
   /**
-   * 1 標本: 口の圧力 pm [Pa]、唇の共振周波数 fl [Hz]。1 m 先の音圧 [Pa] を返す。
-   * 楽器は 1 標本に rate 回（端数は持ち越す）進め、2 標本前の時刻を Catmull-Rom の 3 次で補間する
+   * 1 サンプル: 口の圧力 pm [Pa]、唇の共振周波数 fl [Hz]。1 m 先の音圧 [Pa] を返す。
+   * 楽器は 1 サンプルに rate 回（端数は持ち越す）進め、2 サンプル前の時刻を Catmull-Rom の 3 次で補間する
    */
   step(pm: number, fl: number): number {
     const h = this.hist;
@@ -173,7 +173,7 @@ export class Trumpet {
     return this.out;
   }
 
-  /** 楽器の 1 標本 */
+  /** 楽器の 1 サンプル */
   private tick(pm: number, fl: number): number {
     const V = this.bore.valves,
       dv = 1 / (VALVE_TIME * this.fs);

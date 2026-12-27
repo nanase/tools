@@ -1,5 +1,5 @@
 /**
- * ギターのページのコードの枠: 根音と種類を選んでコードを押さえ、押さえ方を選ぶ・かき鳴らす。次によく続くコードを並べ、
+ * ギターのページのコードのパネル: 根音と種類を選んでコードを押さえ、押さえ方を選ぶ・かき鳴らす。次によく続くコードを並べ、
  * キーでも選べる。曲の演奏中は、鳴っている弦の音からコードを推定して出す
  */
 
@@ -28,10 +28,10 @@ import {
 } from './chords';
 import type { Neck } from './neck';
 
-/** コードの枠が読むページの状態と、ほかの部分の操作（client.ts が渡す） */
+/** コードのパネルが読むページの状態と、ほかの部分の操作（client.ts が渡す） */
 export interface ChordBoxCtx {
   S: { left: number[]; mute: boolean[] };
-  /** 模型（設定を変えるたびに作り直す） */
+  /** モデル（設定を変えるたびに作り直す） */
   M: { readonly G: Guitar; readonly BD: BodyDesc };
   audio: GuitarAudio;
   neck: Neck;
@@ -64,7 +64,7 @@ export function createChordBox(c: ChordBoxCtx) {
   let NX: Next[] = [];
   /** 曲の演奏中に、鳴っている音から推定したコード（押さえているコードがなく、3 本以上の弦が鳴っている間） */
   let EST: { root: number; q: Quality } | null = null;
-  /** コードの枠の表示を、押さえているコード（なければ演奏から推定したコード）に合わせる */
+  /** コードのパネルの表示を、押さえているコード（なければ演奏から推定したコード）に合わせる */
   function chordView(): void {
     const cur = CH ?? EST,
       /* 次によく続くコード: 根音の鍵は、その根音の最も重い種類の重みで色を付けて種類を添え、種類のボタンは同じ根音のままの重み */
@@ -98,7 +98,7 @@ export function createChordBox(c: ChordBoxCtx) {
       CH
         ? n
           ? `${name}  ${CH.i + 1} / ${n}`
-          : `${name}  押さえ方が見つかりません`
+          : `${name}  押さえ方が見つかりません。`
         : EST
           ? `${name}（演奏から推定）`
           : '',
@@ -111,8 +111,8 @@ export function createChordBox(c: ChordBoxCtx) {
   /** 次によく続くコードの行で、大きく出す候補の数（それより後は小さく） */
   const NEXT_BIG = 3;
   /**
-   * 次によく続くコードを 1 行に並べる。行に入りきらない候補は外す（行の高さを変えない。キーは並んでいるものだけに効く）。
-   * 枠を閉じている間は幅が測れないので、開いたときに並べ直す
+   * 次によく続くコードを 1 行に並べる。行に入りきらない候補は外す（行の高さを変えない。キーは並んでいるものだけで使える）。
+   * パネルを閉じている間は幅が測れないので、開いたときに並べ直す
    */
   function showNext(list: Next[]): void {
     const row = $('#cnx');
@@ -123,7 +123,7 @@ export function createChordBox(c: ChordBoxCtx) {
             return `<button type="button" class="chip${i >= NEXT_BIG ? ' sm' : ''}" data-i="${i}" style="--w:${x.w.toFixed(2)}" aria-label="${esc(nm)}（キー ${NEXT_KEYS[i]}）">${esc(nm)}<span class="ky">${NEXT_KEYS[i]}</span></button>`;
           })
           .join('')
-      : '<span class="cnx-e">コードを押さえると出ます</span>';
+      : '<span class="cnx-e">コードを押さえると表示されます。</span>';
     NX = list;
     if (!chdBox.open || !list.length) return;
     const right = row.getBoundingClientRect().right,
@@ -271,7 +271,7 @@ export function createChordBox(c: ChordBoxCtx) {
   $('#chdRel').addEventListener('click', releaseChord);
 
   /*
-   * コードの枠を開いている間は、キーでコードを選ぶ（入力欄・指板の図で使うキーは除く）。
+   * コードのパネルを開いている間は、キーでコードを選ぶ（入力欄・指板の図で使うキーは除く）。
    * 押し続けたときの繰り返しは無視する（「コードを鳴らす」で何度も鳴らさない）
    */
   document.addEventListener('keydown', (e) => {

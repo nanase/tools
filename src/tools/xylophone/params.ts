@@ -24,7 +24,7 @@ export function shapeRows(def: Shape, thickest: number): Record<ShapeKey, ParamD
       step: 1,
       big: 5,
     }),
-    mid: row('mid', '中央の厚さ', 'もとの厚さに対する割合。薄く削るほど低い音になる', {
+    mid: row('mid', '中央の厚さ', '元の厚さに対する割合。薄く削るほど低い音になる', {
       unit: '%',
       min: RANGE.mid[0],
       max: thickest,

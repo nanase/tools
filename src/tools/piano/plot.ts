@@ -41,7 +41,7 @@ export function boardGrid(): string {
   return R.grid();
 }
 
-/** 駒のアドミタンスと音圧の周波数特性。fs は印を付ける部分音の周波数 */
+/** 駒のアドミタンスと音圧の周波数特性。fs はマークを付ける部分音の周波数 */
 export function boardPlot(b: Board, fs: readonly number[]): ResponseCurves {
   return R.plot(yOf(b), pOf(b), fs);
 }

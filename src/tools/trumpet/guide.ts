@@ -1,6 +1,6 @@
 /**
- * 管の時間領域の模型（DOM に依存しない）。平面波の進行波（圧力）で、
- * マウスピースとリードパイプ、ベルは 1 標本の長さの円筒の階段（Kelly–Lochbaum の散乱）、
+ * 管の時間領域のモデル（DOM に依存しない）。平面波の進行波（圧力）で、
+ * マウスピースとリードパイプ、ベルは 1 サンプルの長さの円筒の階段（Kelly–Lochbaum の散乱）、
  * 円筒部と弁の迂回管は遅延線で表す。弁は主管・既定の通路・迂回管の 3 管の接合（圧力が等しく、流量の和が 0）。
  * 粘性・熱の損失は区間ごとに e^{−K√ω (1 + j)} を 1 次の最小位相の区間 3 つの縦続で近似し、開口は非フランジ管の
  * 放射インピーダンス（質量と抵抗の並列）の 1 次の反射フィルタで閉じる
@@ -35,7 +35,7 @@ export class Cascade {
   clone(): Cascade {
     return new Cascade(this.c);
   }
-  /** 周波数応答（ω は 1 標本あたりのラジアン）: [大きさ, 位相] */
+  /** 周波数応答（ω は 1 サンプルあたりのラジアン）: [大きさ, 位相] */
   response(w: number): [number, number] {
     const cr = Math.cos(w),
       ci = -Math.sin(w),
@@ -147,7 +147,7 @@ export class Delay {
   private buf: Float64Array;
   private mask: number;
   private w = 0;
-  /** 読む遅延 [標本]（2 以上） */
+  /** 読む遅延 [サンプル]（2 以上） */
   d: number;
   constructor(maxLen: number, d: number) {
     let n = 4;
@@ -160,7 +160,7 @@ export class Delay {
     this.buf[this.w] = x;
     this.w = (this.w + 1) & this.mask;
   }
-  /** 書く前に読む: d 標本前に書いた値 */
+  /** 書く前に読む: d サンプル前に書いた値 */
   read(): number {
     return this.readAt(this.d);
   }
@@ -181,7 +181,7 @@ export class Delay {
       c3 = ((t + 1) * t * (t - 1)) / 6;
     return c0 * xm1 + c1 * x0 + c2 * x1 + c3 * x2;
   }
-  /** k 標本前に書いた値（表示用、補間なし） */
+  /** k サンプル前に書いた値（表示用、補間なし） */
   peek(k: number): number {
     return this.buf[(this.w - Math.max(1, Math.round(k)) + 2 * (this.mask + 1)) & this.mask];
   }
@@ -192,14 +192,14 @@ export class Delay {
 
 /**
  * 1 本の円筒（往き・帰りの遅延線と、片道の損失）。nl > 0 なら往きの波に非線形の伝搬をまとめて掛ける:
- * 圧力 p の部分は速く進み、遅延が nl·p [標本] 縮む（Cooper・Abel 2010 の集中型）
+ * 圧力 p の部分は速く進み、遅延が nl·p [サンプル] 縮む（Cooper・Abel 2010 の集中型）
  */
 class Tube {
   fwd: Delay;
   bwd: Delay;
   lf: Cascade;
   lb: Cascade;
-  /** 出口に着いた波（この標本で読んだ値） */
+  /** 出口に着いた波（このサンプルで読んだ値） */
   outF = 0;
   outB = 0;
   nl = 0;
@@ -237,7 +237,7 @@ class Tube {
   }
 }
 
-/** 階段の円筒の列（各 1 標本）。損失は指定した継ぎ目でまとめて掛ける */
+/** 階段の円筒の列（各 1 サンプル）。損失は指定した継ぎ目でまとめて掛ける */
 class Steps {
   readonly n: number;
   /** 継ぎ目 i（区間 i と i+1 の間）の圧力の反射率 */
@@ -275,7 +275,7 @@ class Steps {
     const i = Math.min(this.n - 1, Math.max(0, Math.floor(s * this.n)));
     return this.F[i] + this.B[i];
   }
-  /** 1 標本進める。左端に入る往きの波 inL、右端に入る帰りの波 inR */
+  /** 1 サンプル進める。左端に入る行きの波 inL、右端に入る帰りの波 inR */
   step(inL: number, inR: number) {
     const n = this.n,
       F = this.F,
@@ -325,14 +325,14 @@ class Valve {
   /** 迂回管を回しているか（閉じたら中の空気を静止に戻す） */
   private live = false;
   private liveD = true;
-  /** 抜差しを出していないときの迂回管の遅延 [標本] */
+  /** 抜差しを出していないときの迂回管の遅延 [サンプル] */
   private base: number;
   constructor(d0: number, dB: number, K0: number, KB: number, fs: number) {
     this.dflt = new Tube(d0, K0, fs);
     this.byp = new Tube(dB, KB, fs);
     this.base = dB;
   }
-  /** 抜差しを出した長さ（往復で足す管の長さ）[標本]。12 標本まで */
+  /** 抜差しを出した長さ（往復で足す管の長さ）[サンプル]。12 サンプルまで */
   setSlide(extra: number) {
     const d = this.base + Math.max(0, Math.min(12, extra));
     this.byp.fwd.d = d;
@@ -408,11 +408,11 @@ export class Bore {
   private ra1: number;
   private rx = 0;
   private ry = 0;
-  /** 開口から出た体積流量 [m³/s]（この標本） */
+  /** 開口から出た体積流量 [m³/s]（このサンプル） */
   uEnd = 0;
   /** 開口の放射の抵抗と特性インピーダンスの比 */
   static RAD_R = 1.25;
-  /** 非線形の伝搬の実効円筒長 z = ∫ D0/D dx [m]（マウスピースの後から開口まで、弁は押していないとき）と、1 Pa あたりの遅延の縮み [標本] */
+  /** 非線形の伝搬の実効円筒長 z = ∫ D0/D dx [m]（マウスピースの後から開口まで、弁は押していないとき）と、1 Pa あたりの遅延の縮み [サンプル] */
   readonly zEff: number;
   readonly nlPerPa: number;
 
@@ -443,7 +443,7 @@ export class Bore {
     };
     const H = steps(p.head),
       T = steps(p.tail);
-    /* 損失をまとめる継ぎ目: 頭はマウスピースの終わりとリードパイプの終わり、ベルは半ばと終わりの手前 */
+    /* 損失をまとめる継ぎ目: マウスピース側はマウスピースの終わりとリードパイプの終わり、ベルは半ばと終わりの手前 */
     const sumLa = (la: Float64Array, a: number, b: number) => {
       let s = 0;
       for (let i = a; i < b; i++) s += la[i];
@@ -540,7 +540,7 @@ export class Bore {
     return this.head.B[0];
   }
 
-  /** 1 標本進める。入口から入る往きの波 p⁺ を与える */
+  /** 1 サンプル進める。入口から入る行きの波 p⁺ を与える */
   step(pPlus: number) {
     const head = this.head,
       tail = this.tail,

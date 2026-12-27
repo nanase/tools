@@ -13,7 +13,7 @@ import type { GuitarAudio } from './audio';
 
 /** MIDI の入力が読むページの状態と、ほかの部分の操作（client.ts が渡す） */
 export interface MidiCtx {
-  /** 模型（設定を変えるたびに作り直す） */
+  /** モデル（設定を変えるたびに作り直す） */
   M: { readonly G: Guitar; readonly BD: BodyDesc };
   audio: GuitarAudio;
   tun: Choice<string>;

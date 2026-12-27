@@ -33,12 +33,12 @@ const COUPLERS = [
   ['II/P', 'ペダルの鍵で第 2 手鍵盤のストップ'],
 ] as const;
 ---
-<ToolLayout id="organ" note="音と計算結果は論文の模型を簡略化した物理モデルによるものです。">
-  <Fragment slot="desc">フルー管（唇管）は、口から吹き出す空気の薄い流れ（ジェット）が管の中の音で揺れ、唇の内と外へ振り分けられて音を保つ自励振動として、リード管（舌管）は、真鍮の舌がシャロットに当たって風を断続させる自励振動として計算します。管の長さと太さ、口の寸法、風圧から、管ごとの音が決まります。ストップを選んで鍵を押すと、その管が鳴ります。教会の残響を付けて、曲の演奏もできます。</Fragment>
+<ToolLayout id="organ" note="音と計算結果は、論文のモデルを簡略化した物理モデルで求めています。">
+  <Fragment slot="desc">パイプオルガンの 2 種類の管の発音を計算して音を合成します。フルー管（唇管）では、吹き出した空気の薄い流れが管の中の音で揺れ、唇の内と外へ交互に向かうことで鳴り続けます。リード管（舌管）では、真鍮の舌が細かく開閉して風を断続させます。管ごとの音は、管の長さと太さ、口の寸法、風圧で決まります。ストップ（音色ごとの管の組）を選んで鍵を押すと、その管が鳴ります。教会の残響を付けた曲の演奏もできます。</Fragment>
 
   <div class="tgrid" data-l="own">
     <Panel hid="hd-pp" title="管と鍵盤" class="a-pp" fixed>
-      <Seg slot="aux" id="p-nv" label="振動の見せ方" choices={[['blur', '残像', '実際の速さの管の中の音圧の振れる範囲'], ['slow', 'スロー', 'ゆっくりにした管の中の音圧の分布']]} value="blur" />
+      <Seg slot="aux" id="p-nv" label="振動の見せ方" choices={[['blur', '残像', '管の中の音圧が振れる範囲を実際の速さで表示'], ['slow', 'スロー', '管の中の音圧の分布をゆっくり表示']]} value="blur" />
       <div class="sbar">
         <span class="stag"><i class="sw" aria-hidden="true"></i>管の中の音圧 <b id="pp-ex"></b></span>
         <span class="stag" id="pp-tm"></span>
@@ -48,7 +48,7 @@ const COUPLERS = [
       </div>
       <div class="ppw" id="ppw">
         <Busy id="pp-busy" text="読み込み中…" center />
-        <svg class="ppd" id="ppd" tabindex="0" role="group" aria-roledescription="鍵盤" aria-label="上から第 2 手鍵盤・第 1 手鍵盤・ペダルの 3 つの鍵盤と、鍵盤ごとに 1 列の管。鍵か管を押すと、その鍵盤の入っているストップの管が鳴る。左右の矢印キーで半音、上下の矢印キーで鍵盤、Page Up と Page Down でオクターブを選び、Enter で弾く"></svg>
+        <svg class="ppd" id="ppd" tabindex="0" role="group" aria-roledescription="鍵盤" aria-label="上から第 2 手鍵盤・第 1 手鍵盤・ペダルの 3 つの鍵盤と、鍵盤ごとに 1 列の管。鍵か管を押すと、その鍵盤でオンのストップの管が鳴る。左右の矢印キーで半音、上下の矢印キーで鍵盤、Page Up と Page Down でオクターブを選び、Enter で弾く"></svg>
       </div>
       <p class="sr" id="pp-live" aria-live="polite"></p>
       <div class="cons" id="stops">
@@ -56,12 +56,12 @@ const COUPLERS = [
           <h3 class="cons-t">ストップ</h3>
           <span class="aux s-key"><span class="led on" aria-hidden="true"></span>発音中</span>
           <span class="aux s-key"><span class="s-view" aria-hidden="true"><svg class="ic-v" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M3.5 8c1.2-3.6 2.8-3.6 4 0s2.8 3.6 4 0"/></svg></span>図に表示</span>
-          <span class="aux s-key"><span class="s-view wait" aria-hidden="true"><svg class="ic-v" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M3.5 8c1.2-3.6 2.8-3.6 4 0s2.8 3.6 4 0"/></svg></span>選択中・切</span>
+          <span class="aux s-key"><span class="s-view wait" aria-hidden="true"><svg class="ic-v" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M3.5 8c1.2-3.6 2.8-3.6 4 0s2.8 3.6 4 0"/></svg></span>選択中・オフ</span>
         </div>
         <div class="seg cd-tabs" id="p-cd" role="group" aria-label="表示する鍵盤">
           {CONSOLE.map((d) => <button type="button" data-v={d.v} aria-pressed={d.v === 'I' ? 'true' : 'false'}>{d.short}<span class="cd-n"></span></button>)}
         </div>
-        <div class="cdivs" role="group" aria-label="ストップ。名前のボタンで入・切、右の小さなボタンで鍵盤ごとに図に表示するストップを選ぶ">
+        <div class="cdivs" role="group" aria-label="ストップ。名前のボタンでオン・オフ、右の小さなボタンで鍵盤ごとに図に表示するストップを選ぶ">
           {CONSOLE.map((d) => (
             <div class="cdiv" data-div={d.v}>
               <div class="cdh">
@@ -73,8 +73,8 @@ const COUPLERS = [
               <div class="cst" role="group" aria-label={`${d.name}のストップ`}>
                 {STOPS.filter((s) => s.div === d.v).map((s) => (
                   <span class="st">
-                    <button type="button" class="chip stop" data-stop={s.id} aria-pressed="false" title={`${s.note}。管が鳴っている間は印が点く`}><span class="led" aria-hidden="true"></span>{s.name}</button>
-                    <button type="button" class="drw" data-v={s.id} aria-pressed={s.id === VIEW0[s.div] ? 'true' : 'false'} aria-label={`${s.name}（${d.name}）を図に表示`} title="この鍵盤の列に管と管の中の音圧を表示 · 切の間は同じ鍵盤の入っているストップを表示"><svg class="ic-v" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M3.5 8c1.2-3.6 2.8-3.6 4 0s2.8 3.6 4 0"/></svg></button>
+                    <button type="button" class="chip stop" data-stop={s.id} aria-pressed="false" title={`${s.note}。管が鳴っている間はランプが点く`}><span class="led" aria-hidden="true"></span>{s.name}</button>
+                    <button type="button" class="drw" data-v={s.id} aria-pressed={s.id === VIEW0[s.div] ? 'true' : 'false'} aria-label={`${s.name}（${d.name}）を図に表示`} title="この鍵盤の列に管と管の中の音圧を表示 · オフの間は同じ鍵盤でオンのストップを表示"><svg class="ic-v" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M3.5 8c1.2-3.6 2.8-3.6 4 0s2.8 3.6 4 0"/></svg></button>
                   </span>
                 ))}
               </div>
@@ -149,7 +149,7 @@ const COUPLERS = [
         </dl>
       </Panel>
 
-      <RoomPanel sub="響きを付ける部屋 · 再生の音だけで、音の波形と計算結果は対象外" value="church" dist={DIST} />
+      <RoomPanel sub="響きを付ける部屋 · 再生音だけに付き、音の波形と計算結果には含まない" value="church" dist={DIST} />
 
       <WavePanel views={[['yt', '波形', '1 m 先の音圧の時間変化'], ['sp', 'スペクトル', '周波数ごとの大きさ（定常の部分）']]} spans={SPANS} spanSub="弁を開いてからの時間" span={0.2} cursor />
 

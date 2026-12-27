@@ -32,7 +32,7 @@ export function fileSong(
         })),
       )
       .sort((a, b) => a.t - b.t || a.n - b.n);
-  /* ペダル: 選んだパートのトラックとチャンネルの CC 64（64 以上で踏む）。同じ状態が続く出来事は捨てる */
+  /* ペダル: 選んだパートのトラックとチャンネルの CC 64（64 以上で踏む）。同じ状態が続くイベントは捨てる */
   const ids = new Set(parts.map((p) => p.id)),
     pedal: [number, number][] = [];
   for (const e of smf.ev) {

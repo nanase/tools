@@ -293,14 +293,14 @@ export function pedalPoints(notes: readonly ScoreNote[], minGap = 0.9): number[]
   return pts;
 }
 
-/** 演奏の出来事。時刻は拍で持ち、予約するときに今のテンポで秒に直す。打鍵の i は音符の番号 */
+/** 演奏のイベント。時刻は拍で持ち、予約するときに今のテンポで秒に直す。打鍵の i は音符の番号 */
 export type PlayEv =
   | { b: number; type: 'on'; key: number; v: number; jit: number; i: number }
   | { b: number; type: 'off'; key: number }
   | { b: number; type: 'pedal'; on: boolean };
 
 /**
- * 曲の出来事: 音符の打鍵と離鍵（同じ鍵を続けて打つときは、離鍵を打鍵の少し前に）とペダル。vel は mf の
+ * 曲のイベント: 音符の打鍵と離鍵（同じ鍵を続けて打つときは、離鍵を打鍵の少し前に）とペダル。vel は mf の
  * ハンマーの速さ [m/s]、pedal はダンパーペダル（自動・踏む・踏まない）。自動は、曲に演奏の記録のペダル rec があればそのとおりに、
  * なければ低音の変わるところで踏みかえる。同じ拍なら 離鍵・ペダル → 打鍵 の順。
  * 打鍵の v は自動のベロシティ（ハンマーの速さ [m/s]）: 曲の強弱の目安 × 楽譜の強弱 × 声部の強さ × 小さなばらつき。
@@ -342,7 +342,7 @@ const rank = (e: PlayEv) => (e.type === 'off' ? 0 : e.type === 'pedal' ? 1 : 2);
 const byBeat = (a: PlayEv, b: PlayEv) => a.b - b.b || rank(a) - rank(b);
 
 /**
- * 拍 b0 から弾くときの出来事（playEvents の列から）と、その拍でのペダル。b0 より前の出来事は飛ばし、b0 で押している鍵
+ * 拍 b0 から弾くときのイベント（playEvents の列から）と、その拍でのペダル。b0 より前のイベントは飛ばし、b0 で押している鍵
  * （前に打って、まだ離していない鍵）は b0 で打ち直す。同じ鍵を重ねて押していれば 1 回だけ打ち、余る離鍵は除く
  */
 export function eventsFrom(ev: readonly PlayEv[], b0: number): { ev: PlayEv[]; pedal: boolean } {

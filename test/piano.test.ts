@@ -432,7 +432,7 @@ describe('音', () => {
       { e, y } = run(true);
     expect(y.every(Number.isFinite)).toBe(true);
     expect(rms(y, 2.5, 3)).toBeLessThan(rms(held, 2.5, 3) / 30);
-    /* 次のペダルの出来事から、また離した鍵の音が響き続ける */
+    /* 次のペダルのイベントから、また離した鍵の音が響き続ける */
     e.setPedal(true);
     e.strike(strikeKey(P, { key: 60, v: 3, soft: false, free: () => true }, FS).msg);
     e.release(60);

@@ -45,7 +45,7 @@ export const drone = (song: string | undefined): number[] => {
     low = r < 5 ? 48 + r : 36 + r;
   return [low, low + 7, low + 12];
 };
-/** 曲の頭から at 拍の位置の和音の名前 */
+/** 曲の先頭から at 拍の位置の和音の名前 */
 export const chordName = (song: string, at: number): string => {
   const h = HARMONY[song],
     q = at - h.pick,

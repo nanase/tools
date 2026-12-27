@@ -32,7 +32,7 @@ const row = <K extends string>(
   }),
   k,
 });
-export const VOL = { ...outVol(-19), sub: 'スピーカへ出す大きさ' };
+export const VOL = { ...outVol(-19), sub: 'スピーカへ出す音量' };
 export const REV = row('rev', '1 周の時間', '羽根の空気抵抗で決まる速さ', {
   unit: '秒',
   min: REV_MIN,
@@ -44,8 +44,8 @@ export const REV = row('rev', '1 周の時間', '羽根の空気抵抗で決ま�
     [40, '40'],
   ],
 });
-export const FROM = row('from', '始まりの小節', '円筒に入れる最初の小節', { min: 1, max: 999, v: 1 });
-export const BARS = row('bars', '小節の数', '円筒 1 周に入れる長さ。多いほど、入らない音が増える', {
+export const FROM = row('from', '開始小節', '円筒に入れる最初の小節', { min: 1, max: 999, v: 1 });
+export const BARS = row('bars', '小節数', '円筒 1 周に入れる長さ。多いほど、入らない音が増える', {
   min: 1,
   max: 999,
   v: 8,

@@ -1,6 +1,6 @@
 /**
  * ヴァイオリンのページの、曲と弓の失敗の扱いと、曲の準備を待つ間の操作。
- * ページの入口（client.ts）と演奏の操作（lib/music/transport.ts）・音の出口（audio.ts）はそのまま読み込み、
+ * エントリポイント（client.ts）と演奏の操作（lib/music/transport.ts）・音の出口（audio.ts）はそのまま読み込み、
  * 画面の部品・図・AudioContext・Worker だけを偽物にする
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -112,7 +112,7 @@ vi.mock('../src/tools/violin/figure', () => ({
   },
 }));
 
-const NO_SOUND = '音を出せませんでした';
+const NO_SOUND = '音を出せませんでした。';
 const text = (s: string) => el(s).textContent;
 /** たまった処理と、ms 後までのタイマーを済ませる */
 const wait = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
@@ -290,7 +290,7 @@ describe('曲と弓の失敗', () => {
 });
 
 describe('曲の準備を待つ間の操作', () => {
-  it('操作しなければ、曲の頭から弾く', async () => {
+  it('操作しなければ、曲の先頭から弾く', async () => {
     const p = await openPage(true);
     await p.play();
     p.release();

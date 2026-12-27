@@ -1,6 +1,6 @@
 /**
  * trumpet の計算の固定。bore（管の形・空気の定数・折れ線の読み取り）・tmm（伝達行列による入力インピーダンス）・
- * plot（インピーダンスの曲線と山）・guide（管の時間領域の模型の部品: 損失のフィルタ・縦続・遅延線）・notes（音名と指使い）・
+ * plot（インピーダンスの曲線と山）・guide（管の時間領域のモデルの部品: 損失のフィルタ・縦続・遅延線）・notes（音名と指使い）・
  * calib・score・scores/types・scores/load（曲の一覧と音符の読み込み）・perform（演奏の規則）・player の control・
  * file（MIDI ファイルからの曲）・side（横から見た図の形と気柱の四角）・instrument の定数を通す。
  * 図の SVG 文字列は長さとハッシュで固定する。対象外: Trumpet（instrument）・Bore（guide。作るときの損失フィルタの当てはめだけで 0.7 秒かかる）・Player の音を作る部分・audio・worklet・

@@ -5,5 +5,5 @@
 
 /** 1 周期を分ける数 */
 export const PHASES = 24;
-/** 音の波形に送る長さ [標本] */
+/** 音の波形に送る長さ [サンプル] */
 export const SCOPE_N = 8192;

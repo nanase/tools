@@ -1,4 +1,4 @@
-/** 円筒 1 周を開いた小さな図。演奏の位置を示し、押した所から演奏する */
+/** 円筒 1 周を開いた小さな図。演奏の位置を示し、押した位置から演奏する */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { clamp } from '@lib/num/clamp';
 import { frac, type Machine } from './machine';

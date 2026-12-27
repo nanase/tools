@@ -1,8 +1,8 @@
 /**
- * パイプオルガンの管の模型（DOM に依存しない）。フルー管（唇管）は Verge・Fabre・Hirschberg らの集中定数の
- * ジェット駆動模型を、リード管（舌管）は打ちつけるリードの 1 自由度の振動子を、管のデジタル導波管とつないで
+ * パイプオルガンの管のモデル（DOM に依存しない）。フルー管（唇管）は Verge・Fabre・Hirschberg らの集中定数の
+ * ジェット駆動モデルを、リード管（舌管）は打ちつけるリードの 1 自由度の振動子を、管のデジタル導波管とつないで
  * 自励振動させる。出力は 1 m 先の音圧 [Pa]（out に足す）。
- * 風箱の圧力は区分（風箱）ごとに外から標本ごとに与え、管は弁（パレット）と足の穴を通して受ける
+ * 風箱の圧力は区分（風箱）ごとに外からサンプルごとに与え、管は弁（パレット）と足の穴を通して受ける
  */
 import { ampDb } from '@lib/num/db';
 import { xorshift32Step } from '@lib/num/rng';
@@ -31,11 +31,11 @@ export const END_CORR = 0.6133;
  */
 export const WALL = 2.95e-5;
 
-/** 1 次の低域通過 g (1 − p) / (1 − p z⁻¹) の大きさ（ω は標本あたりの角周波数） */
+/** 1 次の低域通過 g (1 − p) / (1 − p z⁻¹) の大きさ（ω はサンプルあたりの角周波数） */
 function lpMag(g: number, p: number, w: number): number {
   return (g * (1 - p)) / Math.sqrt(1 - 2 * p * Math.cos(w) + p * p);
 }
-/** 同じ低域通過の位相遅延 [標本] */
+/** 同じ低域通過の位相遅延 [サンプル] */
 function lpDelay(p: number, w: number): number {
   return Math.atan2(p * Math.sin(w), 1 - p * Math.cos(w)) / w;
 }
@@ -90,7 +90,7 @@ export interface LossFit {
 
 /** 導波管の設計値 */
 interface BoreDesign {
-  /** 行き（入口 → 端）の整数の遅延 [標本]・帰り（端 → 入口）の整数の遅延 [標本] */
+  /** 行き（入口 → 端）の整数の遅延 [サンプル]・帰り（端 → 入口）の整数の遅延 [サンプル] */
   n1: number;
   n2: number;
   /** 帰りの分数遅延（1 次の全域通過）の係数 */
@@ -185,7 +185,7 @@ export interface FlueSpec extends WindSpec {
   sign?: number;
   /** tanh を近似（tanhP）で計算するか（省くと近似） */
   fastTanh?: boolean;
-  /** 乱数の種 */
+  /** 乱数のシード */
   seed?: number;
   /** ジェットの増幅 e^{α_i W} の上限（省くと AMP_MAX）と、立ち上がりの小さい振れでの倍率（省くと AMP_ONSET。1 でなし） */
   ampMax?: number;
@@ -199,7 +199,7 @@ export interface FlueSpec extends WindSpec {
   mode?: number;
 }
 
-/** ジェットの速さを求める間隔 [標本]（間は線形に補間する。足の圧力の変化は数 ms より遅い） */
+/** ジェットの速さを求める間隔 [サンプル]（間は線形に補間する。足の圧力の変化は数 ms より遅い） */
 const CTRL = 16;
 /** ジェットの対流速度 ÷ ジェットの速さ（0.3〜0.5 の中の 0.4。Terrien ら 2013、de la Cuadra ら 2007） */
 export const CP = 0.4;
@@ -257,7 +257,7 @@ export function flueF1(s: Pick<FlueSpec, 'l' | 'd' | 'H' | 'stopped'>): number {
 /**
  * フルー管。管の中の圧力の進行波を 2 本の遅延線（口 → 端、端 → 口）で持ち、口では
  * 口の空気の慣性（端補正 M の質量）・管の特性インピーダンス・唇の渦の損失と、ジェット駆動の圧力の釣り合いを
- * 台形則で解く（渦の損失 k_v |u| u の |u| は 1 標本前の値で置いて 1 次にする）。
+ * 台形則で解く（渦の損失 k_v |u| u の |u| は 1 サンプル前の値で置いて 1 次にする）。
  * ジェットの変位は η = (h / U_j) e^{α_i W} v_ac(t − τ)（α_i = 0.4 / h、τ = W / (0.4 U_j)。増幅は AMP_MAX で切り、
  * 立ち上がりの小さい振れでは AMP_ONSET まで大きくする）に乱流の雑音を足し、
  * 管に入る流量は Bickley の分布で Q_in = b H U_j (1 + tanh((η − y0) / b))（b = 0.4 h）、
@@ -332,7 +332,7 @@ export class FluePipe {
   private gate = 0;
   private nz = 0;
   private seed: number;
-  /* ジェットの速さとその逆数（CTRL 標本ごとに求めて、間は線形に補間する） */
+  /* ジェットの速さとその逆数（CTRL サンプルごとに求めて、間は線形に補間する） */
   private Uj = 0;
   private dUj = 0;
   private iU = 0;
@@ -450,7 +450,7 @@ export class FluePipe {
   }
 
   /**
-   * out[off] から len 標本に、1 m 先の音圧 [Pa] を足す。wind は風箱の圧力 [Pa]（out と同じ標本の並び、
+   * out[off] から len サンプルに、1 m 先の音圧 [Pa] を足す。wind は風箱の圧力 [Pa]（out と同じサンプルの並び、
    * wind[i] が out[off + i] に対応）
    */
   render(out: Float32Array | Float64Array, off: number, len: number, wind: Float64Array): void {
@@ -518,7 +518,7 @@ export class FluePipe {
       const dps = kSf * (Qn - Q);
       Q = Qn;
       /*
-       * 口: (2m/T + Z_c) u + k_v |u| u = (2m/T) u⁻ + F⁻ + Δp − 2 p⁻。|u| は 1 標本前の値で置いて 1 次にする
+       * 口: (2m/T + Z_c) u + k_v |u| u = (2m/T) u⁻ + F⁻ + Δp − 2 p⁻。|u| は 1 サンプル前の値で置いて 1 次にする
        * （2 次方程式を閉じた形で解くのと、音程は 1 セント未満・倍音は 0.2 dB 以内で同じで、平方根が要らない）
        */
       const au = u < 0 ? -u : u,
@@ -612,7 +612,7 @@ export interface ReedSpec extends WindSpec {
   d1: number;
   /** シャロットと足の、リードの内側の容積 [m³]（円錐は切り取った頂点の容積にすると倍音がそろう） */
   Vs: number;
-  /** 転がる接触のばねの強さと、効き始める隙間 ÷ y0（省くと KC・HC） */
+  /** 転がる接触のばねの強さと、働き始める隙間 ÷ y0（省くと KC・HC） */
   Kc?: number;
   hc?: number;
   /** 先に求めた往復の損失（省くと作るときに求める） */
@@ -658,7 +658,7 @@ export function resF1(s: Pick<ReedSpec, 'bore' | 'L' | 'd0' | 'd1'>): number {
  * 共鳴管の入口では圧力 p = 2 p⁻ + Z_c (U − U_L − U_C)。円錐は頂点側の慣性 ρ x0 / S0 が並列に入り（U_L。球面波の
  * 特性インピーダンス (ρc/S)·ikx/(1 + ikx)。Scavone 1997 の式 (1.62)–(1.63)、§3.5.4）、シャロットの容積の圧縮
  * （U_C）も並列に入る。どちらも台形則で離散化すると p は U の 1 次式になり、ベルヌーイの式と合わせた 2 次方程式を
- * 閉じた形で解ける（Guillemain・Kergomard・Voinier 2005 の §IV.D と同じ方法。舌の位置は 1 標本前の圧力の差で
+ * 閉じた形で解ける（Guillemain・Kergomard・Voinier 2005 の §IV.D と同じ方法。舌の位置は 1 サンプル前の圧力の差で
  * 進めるので遅れのない環はできず、舌の動きの流量も既知の量として入る）
  */
 export class ReedPipe {
@@ -792,7 +792,7 @@ export class ReedPipe {
       let acc = 0;
       if (g !== gate) g = gate > g ? Math.min(gate, g + dg) : Math.max(gate, g - dg);
       pf += kF * (pc * g - pf);
-      /* 舌（前の標本の圧力の差で押す） */
+      /* 舌（前のサンプルの圧力の差で押す） */
       let fa = -dp * invMu;
       const hn = y0 + y;
       if (hn < hcy) {

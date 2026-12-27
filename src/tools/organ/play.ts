@@ -104,7 +104,7 @@ export function createPlay(c: PlayCtx) {
   const hand = new Set<string>();
 
   /* ---------- 鍵盤 ---------- */
-  const NO_SOUND = '音を出せませんでした';
+  const NO_SOUND = '音を出せませんでした。';
   const sndMsg = (s: string) => txt('#snd-msg', s);
   /** 鍵盤 d の鍵 k を手で押す（曲の演奏中も、一時停止の間も弾ける） */
   async function press(d: Div, k: number): Promise<void> {
@@ -135,7 +135,7 @@ export function createPlay(c: PlayCtx) {
 
   /*
    * 消音: すべての弁を閉じる。演奏は続け、鳴っている曲の音は離したことにする。止めたときに消えた先の予約は、
-   * 今から先の出来事として予約し直す（レジストレーションも、その位置のものに戻してから）
+   * 今から先のイベントとして予約し直す（レジストレーションも、その位置のものに戻してから）
    */
   $('#muteBtn').addEventListener('click', () => {
     audio.stop();
@@ -202,7 +202,7 @@ export function createPlay(c: PlayCtx) {
   });
 
   /* ---------- 演奏 ---------- */
-  /** 曲の音 1 つ。st は 0 = まだ・1 = 押している・2 = 離した、vis は図の鍵の印（0 = まだ・1 = 出している・2 = 消した） */
+  /** 曲の音 1 つ。st は 0 = まだ・1 = 押している・2 = 離した、vis は図の鍵のマーク（0 = まだ・1 = 出している・2 = 消した） */
   interface Note {
     key: number;
     div: Div;
@@ -213,7 +213,7 @@ export function createPlay(c: PlayCtx) {
   }
   type Ev = { b: number; type: 'on' | 'off'; n: Note } | { b: number; type: 'reg'; reg: number };
   interface Play {
-    /** 拍と AudioContext の時刻の対応と、出来事の予約 */
+    /** 拍と AudioContext の時刻の対応と、イベントの予約 */
     clock: PlayClock<Ev>;
     tm: TempoMap;
     last: number;
@@ -228,7 +228,7 @@ export function createPlay(c: PlayCtx) {
   );
   const cache = new PieceCache<Piece, PieceData>((pc) => retry(pc.load, pc.v));
   const spbOf = (pc: Piece) => 60 / (pc.bpm * (V.tempo / 100));
-  /** 曲の出来事（音の始まりと終わり、レジストレーションの切り替え）。同じ拍では 終わり → 切り替え → 始まり の順 */
+  /** 曲のイベント（音の始まりと終わり、レジストレーションの切り替え）。同じ拍では 終わり → 切り替え → 始まり の順 */
   function eventsOf(pc: Piece, notes: ScoreNote[], reg: readonly (readonly [number, number])[] = []): Ev[] {
     const ev: Ev[] = [],
       marks = reg.filter(([, r]) => pc.regs?.[r]).sort((a, b) => a[0] - b[0]);
@@ -253,7 +253,7 @@ export function createPlay(c: PlayCtx) {
   const endOf = (d: PieceData) => Math.max(...d.notes.map((x) => x.t + x.d));
   const firstOf = (d: PieceData) => Math.min(...d.notes.map((x) => x.t));
   const tempoOf = (pc: Piece, d: PieceData) => new TempoMap(pc.tempoMap.length ? pc.tempoMap : d.tempo);
-  /** 出来事の列の i 番目の前で入っているレジストレーション（切り替えがまだなら曲の始めのもの） */
+  /** イベントの列の i 番目の前で入っているレジストレーション（切り替えがまだなら曲の始めのもの） */
   function regAt(pc: Piece, ev: Ev[], i: number): Registration {
     for (let j = i - 1; j >= 0; j--) {
       const e = ev[j];
@@ -281,19 +281,19 @@ export function createPlay(c: PlayCtx) {
     const d = await cache.get(pc);
     if (player.revision !== rev) return;
     if (d) transport.setLine(lineOf(pc, d));
-    else sndMsg('曲を読み込めませんでした');
+    else sndMsg('曲を読み込めませんでした。');
   }
   function syncPlay(): void {
     transport.sync();
   }
   /**
-   * 途中から弾くときに、弾き始める拍より前でも含める音の拍。演奏の記録（BWV 565）では、小節の頭の音が少し早く弾かれていることがある
-   * （楽譜から変換した曲では、小節の頭の直前の短い音も 1/16 拍以上前にある）
+   * 途中から弾くときに、弾き始める拍より前でも含める音の拍。演奏の記録（BWV 565）では、小節の先頭の音が少し早く弾かれていることがある
+   * （楽譜から変換した曲では、小節の先頭の直前の短い音も 1/16 拍以上前にある）
    */
   const EARLY = 0.05;
   /** 音の準備と曲の読み込みを待っている弾き始め */
   const gate = new StartGate();
-  /** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null。弾き始めを取りやめたら（live が false）、知らせずに null */
+  /** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null。弾き始めを中止したら（live が false）、知らせずに null */
   async function loadPiece(live: () => boolean): Promise<{ pc: Piece; data: PieceData } | null> {
     const ok = await audio.ready();
     if (!live()) return null;
@@ -311,24 +311,24 @@ export function createPlay(c: PlayCtx) {
     const data = await cache.get(pc);
     if (!live()) return null;
     if (!data) {
-      sndMsg('曲を読み込めませんでした');
+      sndMsg('曲を読み込めませんでした。');
       return null;
     }
     return { pc, data };
   }
   /**
    * 演奏の位置の拍から演奏する。待つ間の操作は弾き始めたあとの同じ操作と同じにする: 押し直しと曲やパートの
-   * 選び直し（ファイルを開くのも含む）は取りやめ、位置を動かしたら動かした先から弾く
+   * 選び直し（ファイルを開くのも含む）は中止し、位置を動かしたら動かした先から弾く
    */
   async function startPiece(): Promise<void> {
-    /* 待つ間に押し直したときと、取りやめたときは、始めない */
+    /* 待つ間に押し直したときと、中止したときは始めない */
     const loaded = await gate.start(loadPiece);
     if (!loaded || PL) return;
     const { pc, data } = loaded,
       b0 = transport.at;
     /*
-     * 途中から弾くときは、その拍より前の出来事を飛ばし、レジストレーションはその時点のものにする。その拍で伸ばしている音
-     * （前に始まり、まだ終わらない音）は、その拍で弾き直す。曲の頭からなら、最初の音の前の無音は飛ばす
+     * 途中から弾くときは、その拍より前のイベントを飛ばし、レジストレーションはその時点のものにする。その拍で伸ばしている音
+     * （前に始まり、まだ終わらない音）は、その拍で弾き直す。曲の先頭からなら、最初の音の前の無音は飛ばす
      * （演奏の記録は、始めに数秒の間があることがある）
      */
     const all = eventsOf(pc, data.notes, data.reg),
@@ -341,7 +341,7 @@ export function createPlay(c: PlayCtx) {
     for (const e of rest) if (e.type === 'off') ends.set(e.n, e.b);
     for (const e of all.slice(0, i))
       if (e.type === 'on' && (ends.get(e.n) ?? 0) > b0 + 1e-6) rest.push({ ...e, b: b0 });
-    /* 飛ばした出来事も残す（消音でレジストレーションを戻すときに、前の切り替えを探す） */
+    /* 飛ばしたイベントも残す（消音でレジストレーションを戻すときに、前の切り替えを探す） */
     const ev = [...all.slice(0, i), ...rest.sort(byBeat)];
     setRegistration(regAt(pc, ev, i));
     audio.setWind(windDesc());

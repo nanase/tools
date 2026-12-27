@@ -67,8 +67,8 @@ const PIANO = ROOTS.map((_, i) => {
   return k;
 });
 ---
-<ToolLayout id="guitar" note="音と計算結果は論文の模型を簡略化した物理モデルによるものです。">
-  <Fragment slot="desc">弦の振動と駒でつながった胴（表板とサウンドホールの空気の共振、高い周波数の多数のモード）を計算して、ギターの音を作ります。弦を押すとそのフレットを押さえて弾きます。押したまま動かすとビブラート、胴の上でなでると横切った弦が鳴ります。部屋の残響を付けて、曲の演奏もできます。</Fragment>
+<ToolLayout id="guitar" note="音と計算結果は、論文のモデルを簡略化した物理モデルで求めています。">
+  <Fragment slot="desc">弦の振動と、駒でつながった胴（表板とサウンドホールの空気など）の振動を計算してギターの音を合成します。弦を押すとそのフレットを押さえて弾きます。押したまま動かすとビブラートがかかり、胴の上でなでると横切った弦が鳴ります。部屋の残響を付けた曲の演奏もできます。</Fragment>
 
   <div class="tgrid" data-l="own">
     <Panel hid="hd-neck" title="指板" class="a-neck" fixed>
@@ -110,7 +110,7 @@ const PIANO = ROOTS.map((_, i) => {
             </div></div>
           </Row>
           <Row k="cnx" name="次によく続くコード" sub="和声の教本とポピュラー音楽によくある進行の目安 · 色が濃いほどよく続く · 右はキー（下段の Z〜,）" class="chr wide">
-            <div class="c-sub"><div class="chips cnx" id="cnx" role="group" aria-labelledby="n-cnx" aria-describedby="t-cnx"><span class="cnx-e">コードを押さえると出ます</span></div></div>
+            <div class="c-sub"><div class="chips cnx" id="cnx" role="group" aria-labelledby="n-cnx" aria-describedby="t-cnx"><span class="cnx-e">コードを押さえると表示されます。</span></div></div>
           </Row>
           <Row k="cv" name="押さえ方" sub="調弦とフレットの数から自動で求めた形（6 弦から。x は鳴らさない弦） · 位置の変更は左右のボタンか ↑↓ キー" class="chr segr">
             <div class="c-val"><div class="seg cv-seg" role="group" aria-labelledby="n-cv" aria-describedby="t-cv">
@@ -126,7 +126,7 @@ const PIANO = ROOTS.map((_, i) => {
         <LedToggle id="chdSnd" label="コードを鳴らす" on title="押さえたときのかき鳴らし（太い弦から順）" />
         <button type="button" class="tg" id="chdRel" title="左手を弦から離してすべて開放弦に（Esc キー）" disabled>リリース</button>
       </div>
-      <p class="aux chd-keys">この枠を開いている間はボタンに書いたキーでも選べます。↑↓ キーで押さえ方、Esc キーでリリース</p>
+      <p class="aux chd-keys">このパネルを開いている間はボタンに書いたキーでも選べます。↑↓ キーで押さえ方、Esc キーでリリースします。</p>
     </Collapsible>
 
     <div class="col c1">
@@ -224,7 +224,7 @@ const PIANO = ROOTS.map((_, i) => {
 
       <RoomPanel sub="寸法と吸音率から残響時間を計算 · 再生の音だけに付き、音の波形と計算結果には含まない" value="small" dist={DIST} wide />
 
-      <WavePanel views={[['yt', '波形', '1 m 先の音圧の時間変化'], ['sp', 'スペクトル', '周波数ごとの大きさ（初めの 1.37 秒）']]} spans={SPANS} spanSub="弾いてからの時間" span={0.2} cursor />
+      <WavePanel views={[['yt', '波形', '1 m 先の音圧の時間変化'], ['sp', 'スペクトル', '周波数ごとの大きさ（最初の 1.37 秒）']]} spans={SPANS} spanSub="弾いてからの時間" span={0.2} cursor />
 
       <Collapsible hid="hd-res" title="計算結果" class="a-out">
         <p class="aux res-aux" id="res-aux">最後に弾いた音</p>

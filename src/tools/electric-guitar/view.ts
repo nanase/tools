@@ -79,7 +79,7 @@ const fmtHz = (f: number): string =>
   f >= 1000 ? `${Number((f / 1000).toFixed(f >= 10000 ? 0 : 1))}k` : `${Math.round(f)}`;
 
 /* ---------- 波形 ---------- */
-/** 切り出しの頭: 最初の段が負から正へ変わる点のうち、傾きの大きいもの */
+/** 切り出しの先頭: 最初の段が負から正へ変わる点のうち、傾きの大きいもの */
 function trig(pu: Float32Array, W: number): number {
   const n = pu.length;
   let best = n - W - 1,
@@ -235,7 +235,7 @@ const n = (v: Vals, k: string): number => Number(v[k]);
 function charOf(a: Any, v: Vals, fs: number): Char {
   if (a === 'pu') {
     const p = pickupPoly(v.coil as 'single' | 'hum', n(v, 'cable'), n(v, 'tone'));
-    return { kind: 'resp', f: (f) => smag(p, f), lo: -24, hi: 12, label: 'ピックアップの電気の応答', peak: true };
+    return { kind: 'resp', f: (f) => smag(p, f), lo: -24, hi: 12, label: 'ピックアップの電気的な応答', peak: true };
   }
   if (a === 'comp') {
     const T = compThr(n(v, 'sus'));
@@ -258,7 +258,7 @@ function charOf(a: Any, v: Vals, fs: number): Char {
       },
       lo: -24,
       hi: 18,
-      label: `ワウの応答 · 山 ${fmtHz(fc)}Hz${v.mode === 'manual' ? '' : '（弾く強さで動く）'}`,
+      label: `ワウの応答 · ピーク ${fmtHz(fc)}Hz${v.mode === 'manual' ? '' : '（弾く強さで動く）'}`,
     };
   }
   if (a === 'od' || a === 'ds' || a === 'fuzz')
@@ -279,7 +279,7 @@ function charOf(a: Any, v: Vals, fs: number): Char {
       f: (f) => smag(p, f),
       lo: -36,
       hi: 6,
-      label: `トーンの応答 · 増幅の段 ${AMPS[v.type as keyof typeof AMPS].stages}`,
+      label: `トーンの応答 · 増幅段 ${AMPS[v.type as keyof typeof AMPS].stages}`,
     };
   }
   if (a === 'cab') {
@@ -295,7 +295,7 @@ function charOf(a: Any, v: Vals, fs: number): Char {
       label: 'スピーカとマイクの応答',
     };
   }
-  if (a === 'dly') return { kind: 'taps', label: `くり返す音 · ${Math.round(n(v, 'time') * 1000)} ms ごと` };
+  if (a === 'dly') return { kind: 'taps', label: `繰り返す音 · ${Math.round(n(v, 'time') * 1000)} ms ごと` };
   return { kind: 'decay', label: `残響の減衰 · ${a === 'spring' ? 'スプリング' : 'ルーム'}` };
 }
 /** 種類 a・設定 v の機材の特性の図。off ならスルーとして薄く描く */
@@ -467,7 +467,7 @@ export function drawFret(cv: HTMLCanvasElement, sn: Snap | null, flash: Flash[],
   const label = { s: keyLabel(key, true), short: keyLabel(key, false), ink: C.sink, key: C.ch1 };
   paintFret(cv, fretGeom(cv.clientWidth, cv.clientHeight), sn, glow, flash, now, label, SHOW_FRETS);
 }
-/** 指板の押した所: 弦とフレット。右端の四角は弦を止める */
+/** 指板のクリックした位置: 弦とフレット。右端の四角は弦を止める */
 export function fretHit(cv: HTMLCanvasElement, cx: number, cy: number): { si: number; fr: number; mute: boolean } {
   const r = cv.getBoundingClientRect(),
     x = cx - r.left,

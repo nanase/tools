@@ -1,7 +1,7 @@
 /** 開いている曲と、曲ごとの編集の記録。DOM に触れない */
 import { copy, same, type Work } from './work';
 
-/** 取り消しで戻す 1 回分。sel は選んでいた歯、more は曲の出どころごとに一緒に戻すもの */
+/** 取り消しで戻す 1 回分。sel は選んでいた歯、more は曲の取得元ごとに一緒に戻すもの */
 export interface Step<T> {
   work: Work;
   sel: number;
@@ -60,7 +60,7 @@ export class Deck<T> {
   saveAs(id: string, keep: boolean): void {
     const { work, undo } = this.cur;
     if (!keep) this.slots.delete(this.id);
-    /* 控えの曲は、元の曲と別にする。MIDI の範囲と編集前の曲は、保存した曲には関わらない */
+    /* バックアップの曲は、元の曲と別にする。MIDI の範囲と編集前の曲は、保存した曲には関わらない */
     this.cur = {
       work: copy(work),
       base: copy(work),

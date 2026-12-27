@@ -22,7 +22,7 @@ export interface Part {
   /** 木目をずらす種 */
   seed?: number;
 }
-/** 図の地の色 */
+/** 図の背景色 */
 const BG = [0.146, 0.16, 0.177];
 const LIGHT = norm([-0.42, 0.86, 0.38]);
 /** 影の地図の一辺 [画素] */

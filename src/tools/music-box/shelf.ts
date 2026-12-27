@@ -14,7 +14,7 @@ import {
 } from './mine';
 import { unpack, type Work } from './work';
 
-/** 曲の欄の値の頭。後ろに名前が付く */
+/** 曲の欄の値の接頭辞。後ろに名前が付く */
 const HEAD = 'm:';
 /** 確かめている間の長さ [ms] と、ダブルクリックを 2 回目に数えないための間隔 */
 const ASK_MS = 4000,
@@ -50,7 +50,7 @@ export class Shelf {
     this.fill('');
     this.input.addEventListener('input', () => this.calm());
     this.input.addEventListener('keydown', (e) => {
-      /* 変換を確定する Enter は保存しない（Safari は isComposing を立てず keyCode 229 で送ることがある）。押し続けのくり返しも受けない */
+      /* 変換を確定する Enter は保存しない（Safari は isComposing を立てず keyCode 229 で送ることがある）。押し続けの繰り返しも受けない */
       if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
       e.preventDefault();
       if (!e.repeat) this.save();

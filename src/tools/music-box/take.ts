@@ -47,7 +47,7 @@ export interface Taken {
   /** 元の速さに対する、円筒の速さ */
   speed: number;
 }
-/** 小節 from（0 から）の頭から n 小節の終わりまでの秒 */
+/** 小節 from（0 から）の先頭から n 小節の終わりまでの秒 */
 export function seconds(smf: Smf, from: number, n: number): number {
   const tm = new TempoMap(smf.tempo);
   return ((tm.tau(barAt(smf, from + n)) - tm.tau(barAt(smf, from))) * 60) / smf.bpm;
@@ -66,7 +66,7 @@ function beatOf(smf: Smf, t: number): number {
   if (!s || s[2] <= 4) return 1;
   return s[1] > 3 && s[1] % 3 === 0 ? 12 / s[2] : 4 / s[2];
 }
-/** 範囲の中の音に、旋律（同じ時刻の最も高い音）の印を付ける */
+/** 範囲の中の音に、旋律（同じ時刻の最も高い音）のフラグを付ける */
 function pickNotes(
   smf: Smf,
   notes: readonly FNote[],

@@ -72,7 +72,7 @@ export class Player {
       until = now + lookahead(AHEAD);
     while (this.next < song.notes.length) {
       const n = song.notes[this.next],
-        /* 前打音は曲の頭より前に出ることがある */
+        /* 前打音は曲の先頭より前に出ることがある */
         at = Math.max(now, zero + n.t * beat);
       if (at >= until) break;
       this.next++;

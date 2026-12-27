@@ -1,10 +1,10 @@
-/** ピアノのアクションのページの入力の定義（整調の数値の行・打鍵・再生の速さ・鍵盤の速さ） */
+/** ピアノのアクションのページの入力の定義（整調の数値の行・打鍵・再生速度・鍵盤の速さ） */
 
 import type { Unit } from '@lib/num/parse';
 import { type ParamDef, type ParamFormat, unitFormat } from '@lib/ui/param-def';
 import type { Reg } from './model';
 
-const BAD = '数を入れてください（例 2・2.5）';
+const BAD = '数値を入力してください（例: 2・2.5）。';
 const sig = (v: number, s: number) => String(Number(v.toPrecision(s))).replace('-', '−');
 const plainF = (u: string): ParamFormat => unitFormat((v) => sig(v, 3), u);
 function listed(
@@ -93,7 +93,7 @@ export const REGS: ParamDef[] = [
   }),
 ];
 
-/** 欄の値（mm・%）を模型の単位（m・割合）に */
+/** 欄の値（mm・%）をモデルの単位（m・割合）に */
 export const toReg = (v: Record<RegKey, number>): Reg => ({
   dip: v.dip / 1000,
   blow: v.blow / 1000,
@@ -112,8 +112,8 @@ export const TOUCHES = [
 
 /** 見方。段階で見るときは決めた打鍵を段階ごとに再生し、鍵盤で弾くときは押した鍵に合わせてその場で動かす */
 export const MODES = [
-  ['steps', '段階で見る', '1 回の打鍵を段階に分けて、順に再生する'],
-  ['keys', '鍵盤で弾く', '鍵盤を押して、その場で動かす'],
+  ['steps', '段階で見る', '1 回の打鍵を段階に分けて順に再生する'],
+  ['keys', '鍵盤で弾く', '鍵盤を押してその場で動かす'],
 ] as const;
 export type Mode = (typeof MODES)[number][0];
 /** 鍵盤で弾くときの打鍵。連打は自分で押し直せるので置かない */

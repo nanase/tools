@@ -11,27 +11,27 @@ import Refs from '@components/Refs.astro';
   <li><b>発音</b><span>ジェットか舌</span></li>
   <li><b>管</b><span>進行波が反射を繰り返す</span></li>
   <li><b>放射</b><span>1 m 先の音圧</span></li>
-  <li><b>残響</b><span>再生の音だけ</span></li>
+  <li><b>残響</b><span>再生音だけ</span></li>
 </ol>
 
 <h3>フルー管</h3>
-<p>フルー管（唇管）では、風箱から足を通った空気が、フルー（細い隙間）から薄いジェットになって吹き出します。ジェットは口を渡って、唇（上の縁）に当たります。</p>
+<p>フルー管（唇管）では、風箱から足を通った空気が、フルー（細い隙間）から薄いジェットになって吹き出します。ジェットは口を渡って唇（上の縁）に当たります。</p>
 <dl class="syms">
   <dt><math><mi>h</mi></math></dt><dd>ジェットの厚さ</dd>
   <dt><math><msub><mi>U</mi><mi mathvariant="normal">j</mi></msub></math></dt><dd>ジェットの速さ</dd>
   <dt><math><msub><mi>v</mi><mi>ac</mi></msub></math></dt><dd>管の中の音の速さ</dd>
   <dt><math><mi>τ</mi></math></dt><dd>ジェットが唇まで運ばれる走行時間</dd>
 </dl>
-<h4>ジェット駆動の模型</h4>
+<h4>ジェット駆動モデル</h4>
 <p>ジェットは口を渡る間に、管の中の音の速さ <math><msub><mi>v</mi><mi>ac</mi></msub></math> で横に揺らされます。その揺れは指数的に育ちながら、ジェットの速さの約 0.4 倍で唇まで運ばれます。唇に着いたジェットが管の内と外へ振り分けられ、その流量の変化が管を押す圧力の源になります<Cite n={[1, 2, 3, 4]} />。</p>
-<ol class="flow" aria-label="ジェット駆動の模型">
+<ol class="flow" aria-label="ジェット駆動モデル">
   <li><b>揺らされる</b><span>口で、管の中の音の速さで</span></li>
   <li><b>運ばれる</b><span>指数的に育ちながら唇へ</span></li>
   <li><b>振り分けられる</b><span>唇で、管の内と外へ</span></li>
   <li><b>管を押す</b><span>流量の変化が圧力の源</span></li>
 </ol>
 <h4>飽和と立ち上がり</h4>
-<p>ジェットの揺れはジェットの厚さほどに振れると渦に崩れて飽和します。そのため、増幅には上限を設けます。</p>
+<p>ジェットの揺れはジェットの厚さほどまで大きくなると、渦に崩れて飽和します。そのため、増幅には上限を設けます。</p>
 <p>弁を開いた直後の振れが小さいうちは、鳴らす音（第 1 モード）の周波数の成分を上限より大きく増幅します。その分だけ速く立ち上がります。この増幅は実測の管の立ち上がりに合わせています<Cite n={5} />。</p>
 <h4>唇での損失</h4>
 <p>唇では、口を出入りする流れが渦をつくって音のエネルギーを失います<Cite n={6} />。</p>
@@ -42,7 +42,7 @@ import Refs from '@components/Refs.astro';
   <li>開いた端からの放射による損失<Cite n={8} /></li>
   <li>端の補正<Cite n={[8, 9]} /></li>
 </ul>
-<p>閉管（ゲダクト）は、閉じた端で圧力が同じ向きに返ります。そのため、奇数次の倍音が中心になります。</p>
+<p>閉管（ゲダクト）は、閉じた端で圧力が同じ向きに反射します。そのため、奇数次の倍音が中心になります。</p>
 <div class="eqs">
   <math display="block"><msub><mi>U</mi><mi mathvariant="normal">j</mi></msub><mo>=</mo><msqrt><mfrac><mrow><mn>2</mn><msub><mi>p</mi><mtext>足</mtext></msub></mrow><mi>ρ</mi></mfrac></msqrt></math>
   <math display="block"><mi>η</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mi>h</mi><msub><mi>U</mi><mi mathvariant="normal">j</mi></msub></mfrac><msup><mi>e</mi><mrow><msub><mi>α</mi><mi mathvariant="normal">i</mi></msub><mi>W</mi></mrow></msup><msub><mi>v</mi><mi>ac</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><mi>τ</mi><mo stretchy="false">)</mo></math>
@@ -65,10 +65,10 @@ import Refs from '@components/Refs.astro';
   <li><b>ジェットの厚さ <math><mi>h</mi></math>:</b> 口の幅の 0.02</li>
 </ul>
 <p>ジェットの無次元の速さ <math><mi>θ</mi></math> が大きすぎると、上のモードへ跳んで倍音で鳴ります。そこで、足の圧力を下げて <math><mi>θ</mi></math> を 10 以下にします。実際のオルガンが足の穴を絞って整音するのと同じです。</p>
-<p>管は短く鳴らして周波数を測り<Cite n={11} />、管の長さを直して調律します。オルガン職人が管の長さで合わせるのと同じです。</p>
+<p>管は短く鳴らして周波数を測り<Cite n={11} />、管の長さを変えて調律します。オルガン職人が管の長さで合わせるのと同じです。</p>
 
 <h3>ストップ</h3>
-<p>ストップは 2 段の手鍵盤とペダルに 28 あります。ドイツのバロックのプリンシパルの合唱に、フランスのロマン派の色を足した折衷型です。足した色は、弦、ハーモニック・フルート、オーボエ、箱に入った第 2 手鍵盤です。</p>
+<p>ストップは 2 段の手鍵盤とペダルに 28 あります。ドイツのバロックのプリンシパル・コーラスに、フランスのロマン派の音色を加えた折衷型です。加えたのは弦、ハーモニック・フルート、オーボエ、箱に入った第 2 手鍵盤です。</p>
 <p>並びと名前は Mühleisen が建てた次の 2 つのオルガンの仕様を参考にしました<Cite n={12} />。</p>
 <div class="tt-w"><table class="tt">
   <thead><tr><th>オルガン</th><th class="num">年</th><th>鍵盤</th><th class="num">ストップ</th></tr></thead>
@@ -80,11 +80,11 @@ import Refs from '@components/Refs.astro';
 <h4>ストップの作り方</h4>
 <ul class="tl">
   <li><b>弦（サリツィオナール）:</b> 細い管と、Fletcher の弦の口の比で作る</li>
-  <li><b>ヴォア・セレスト:</b> 同じ管を少し高く調律し、いっしょに鳴らすとうなりが出るようにする。高くする量は、低音で 19 セント、高音で 4 セント</li>
-  <li><b>ハーモニック・フルート:</b> c' から b'' を倍の長さの開管にし、ジェットの走行時間を鳴らす高さに合わせて第 2 モードで鳴らす。実際の管は中ほどの小さな穴で第 1 モードを抑えるが、模型には穴がない</li>
+  <li><b>ヴォア・セレスト:</b> 同じ管を少し高く調律し、一緒に鳴らすとうなりが出るようにする。高くする量は、低音で 19 セント、高音で 4 セント</li>
+  <li><b>ハーモニック・フルート:</b> c' から b'' を倍の長さの開管にし、ジェットの走行時間を鳴らす高さに合わせて第 2 モードで鳴らす。実際の管は中ほどの小さな穴で第 1 モードを抑えるが、モデルには穴がない</li>
   <li><b>コルネット:</b> c' から上の 5 列。8' だけ閉管</li>
 </ul>
-<p>実際のガンバの鋭い音や、煙突の付いたロールフレーテ、円錐のシュピッツフレーテ、ベルの付いたオーボエの共鳴管は、この模型では作れません。作れるストップに替えるか、寸法だけを近づけています。</p>
+<p>実際のガンバの鋭い音や、煙突の付いたロールフレーテ、円錐のシュピッツフレーテ、ベルの付いたオーボエの共鳴管は、このモデルでは作れません。作れるストップに替えるか、寸法だけを近づけています。</p>
 <h4>カプラー</h4>
 <p>カプラーは別の鍵盤のストップを同じ高さで鳴らします。</p>
 <ul class="tl">
@@ -92,10 +92,10 @@ import Refs from '@components/Refs.astro';
   <li><b>I/P・II/P:</b> 手鍵盤のストップをペダルの鍵で鳴らす</li>
 </ul>
 <h4>スウェル</h4>
-<p>第 2 手鍵盤は箱に入っています。スウェルで扉を閉じると、扉を通る音が減り、閉じた箱を通る音が残ります<Cite n={13} />。閉じた箱を通る音は 160 Hz の 1 次の低域通過なので、低い音より高い音が大きく弱まります。</p>
+<p>第 2 手鍵盤は箱に入っています。スウェルで扉を閉じると、扉を通る音が減り、閉じた箱を通る音が残ります<Cite n={13} />。閉じた箱を通る音は 160 Hz の 1 次の低域通過フィルタに相当するので、低い音より高い音が大きく弱まります。</p>
 
 <h3>リード管</h3>
-<p>リード管（舌管）では、風が長靴（ブーツ）の中から、真鍮の舌とシャロット（溝のある管）の隙間を通って共鳴管へ流れます<Cite n={[14, 15]} />。</p>
+<p>リード管（舌管）では、風がブーツ（根元の筒）の中から、真鍮の舌とシャロット（溝のある管）の隙間を通って共鳴管へ流れます<Cite n={[14, 15]} />。</p>
 <ul class="tl">
   <li><b>舌:</b> 1 自由度の振動子。隙間を挟んだ圧力の差で閉じる向きに押され、閉じきるとシャロットに当たって止まる</li>
   <li><b>流れ:</b> ベルヌーイの式で決まる。共鳴管の入口の圧力と同時に解く</li>
@@ -103,11 +103,11 @@ import Refs from '@components/Refs.astro';
 <div class="tt-w"><table class="tt">
   <thead><tr><th>ストップ</th><th>共鳴管</th><th>倍音</th></tr></thead>
   <tbody>
-    <tr><th>トランペット</th><td>円錐<Cite n={16} /></td><td>全部の倍音</td></tr>
+    <tr><th>トランペット</th><td>円錐<Cite n={16} /></td><td>すべての倍音</td></tr>
     <tr><th>クルムホルン</th><td>円筒</td><td>奇数次の倍音</td></tr>
   </tbody>
 </table></div>
-<p>鳴る高さは主に舌の長さで決まりますが、共鳴管にも引かれます。そのため調律では舌の固有振動数を直し、それで届かないときは共鳴管の長さも直します<Cite n={9} />。</p>
+<p>鳴る高さは主に舌の長さで決まりますが、共鳴管にも引かれます。そのため調律では舌の固有振動数を変え、それで届かないときは共鳴管の長さも変えます<Cite n={9} />。</p>
 <div class="eqs">
   <math display="block"><mover><mi>y</mi><mo>¨</mo></mover><mo>+</mo><mfrac><msub><mi>ω</mi><mi mathvariant="normal">r</mi></msub><msub><mi>Q</mi><mi mathvariant="normal">r</mi></msub></mfrac><mover><mi>y</mi><mo>˙</mo></mover><mo>+</mo><msubsup><mi>ω</mi><mi mathvariant="normal">r</mi><mn>2</mn></msubsup><mi>y</mi><mo>=</mo><mo>−</mo><mfrac><mrow><msub><mi>p</mi><mtext>足</mtext></msub><mo>−</mo><msub><mi>p</mi><mtext>管</mtext></msub></mrow><mi>μ</mi></mfrac></math>
   <math display="block"><mi>U</mi><mo>=</mo><mi>w</mi><mo stretchy="false">(</mo><msub><mi>y</mi><mn>0</mn></msub><mo>+</mo><mi>y</mi><mo stretchy="false">)</mo><msqrt><mfrac><mrow><mn>2</mn><mo stretchy="false">|</mo><msub><mi>p</mi><mtext>足</mtext></msub><mo>−</mo><msub><mi>p</mi><mtext>管</mtext></msub><mo stretchy="false">|</mo></mrow><mi>ρ</mi></mfrac></msqrt></math>
@@ -118,7 +118,7 @@ import Refs from '@components/Refs.astro';
 
 <h3>放射と残響</h3>
 <p>音は口と開いた端から出る空気の量の変化から求めた 1 m 先の音圧です。1 Pa を出力のフルスケールとします。</p>
-<p>部屋の残響は、部屋の容積・表面積・吸音率から残響時間を Eyring の式で求め<Cite n={17} />、16 本の遅延線のフィードバック遅延網で作ります<Cite n={18} />。全体の大きさは、直接音と残響音のエネルギーの和が 1 m 先の直接音と同じになるようにそろえます。</p>
+<p>部屋の残響は、部屋の容積・表面積・吸音率から残響時間を Eyring の式で求め<Cite n={17} />、遅延線 16 本のフィードバック遅延ネットワーク（FDN）で作ります<Cite n={18} />。全体の大きさは、直接音と残響音のエネルギーの和が 1 m 先の直接音と同じになるようにそろえます。</p>
 <div class="eqs">
   <math display="block"><mi>p</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mi>ρ</mi><mrow><mn>4</mn><mi>π</mi><mi>r</mi></mrow></mfrac><mfrac><mi>d</mi><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mrow><mo stretchy="false">(</mo><msub><mi>U</mi><mtext>口</mtext></msub><mo>+</mo><msub><mi>U</mi><mtext>端</mtext></msub><mo stretchy="false">)</mo></mrow></math>
   <math display="block"><msub><mi>T</mi><mn>60</mn></msub><mo>=</mo><mfrac><mrow><mn>0.161</mn><mi>V</mi></mrow><mrow><mo>−</mo><mi>S</mi><mi>ln</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mover><mi>α</mi><mo>¯</mo></mover><mo stretchy="false">)</mo><mo>+</mo><mn>4</mn><mi>m</mi><mi>V</mi></mrow></mfrac></math>
@@ -127,17 +127,17 @@ import Refs from '@components/Refs.astro';
 <h3>出力</h3>
 <p>計算結果と音の波形は、ステレオにする前の 1 m 先の音圧で、残響を含みません。スピーカから出す音だけに、次の処理をします。</p>
 <ul class="tl">
-  <li><b>ステレオ:</b> 管ごとに左右へ散らす。鍵盤ごとの並びと、C 側・C♯ 側の振り分けの目安で、模型には基づかない</li>
-  <li><b>残響:</b> 再生の音だけに付ける</li>
+  <li><b>ステレオ:</b> 管ごとに左右へ散らす。鍵盤ごとの並びと、C 側・C♯ 側の振り分けの目安で、物理モデルには基づかない</li>
+  <li><b>残響:</b> 再生音だけに付ける</li>
   <li><b>リミッタ:</b> 音量の後ろに入れる。フルスケールを超えそうなときだけ働く</li>
 </ul>
 
 <h3>出典</h3>
 <Refs>
-  <Ref for="ジェット駆動の模型の式のまとめ">S. Terrien, C. Vergez, P. de la Cuadra and B. Fabre, “Is the jet-drive flute model able to produce modulated sounds like Flautas de Chinos?,” Stockholm Music Acoustics Conference 2013</Ref>
-  <Ref for="ジェット駆動の模型">M.-P. Verge, A. Hirschberg and R. Caussé, “Sound production in recorderlike instruments. II. A simulation model,” <i>J. Acoust. Soc. Am.</i>, vol. 101, no. 5, pp. 2925–2939, 1997</Ref>
-  <Ref for="ジェット駆動の模型">M.-P. Verge, B. Fabre, A. Hirschberg and A. P. J. Wijnands, “Sound production in recorderlike instruments. I,” 同誌 pp. 2914–2924</Ref>
-  <Ref for="ジェット駆動の模型">J. W. Coltman, “Jet drive mechanisms in edge tones and organ pipes,” <i>J. Acoust. Soc. Am.</i>, vol. 60, no. 3, pp. 725–733, 1976</Ref>
+  <Ref for="ジェット駆動モデルの式のまとめ">S. Terrien, C. Vergez, P. de la Cuadra and B. Fabre, “Is the jet-drive flute model able to produce modulated sounds like Flautas de Chinos?,” Stockholm Music Acoustics Conference 2013</Ref>
+  <Ref for="ジェット駆動モデル">M.-P. Verge, A. Hirschberg and R. Caussé, “Sound production in recorderlike instruments. II. A simulation model,” <i>J. Acoust. Soc. Am.</i>, vol. 101, no. 5, pp. 2925–2939, 1997</Ref>
+  <Ref for="ジェット駆動モデル">M.-P. Verge, B. Fabre, A. Hirschberg and A. P. J. Wijnands, “Sound production in recorderlike instruments. I,” 同誌 pp. 2914–2924</Ref>
+  <Ref for="ジェット駆動モデル">J. W. Coltman, “Jet drive mechanisms in edge tones and organ pipes,” <i>J. Acoust. Soc. Am.</i>, vol. 60, no. 3, pp. 725–733, 1976</Ref>
   <Ref for="立ち上がりの長さ">M. Castellengo, “Flute-like instrument transients: An analytical study of mouth-tone production versus pressure rise time,” ISMA 2004, Nara</Ref>
   <Ref for="唇での渦の損失">B. Fabre, A. Hirschberg and A. P. J. Wijnands, “Vortex shedding in steady oscillation of a flue organ pipe,” <i>Acta Acustica united with Acustica</i>, vol. 82, no. 6, pp. 863–877, 1996</Ref>
   <Ref for="管壁の損失">D. H. Keefe, “Acoustical wave propagation in cylindrical ducts,” <i>J. Acoust. Soc. Am.</i>, vol. 75, no. 1, pp. 58–62, 1984</Ref>

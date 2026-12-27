@@ -1,5 +1,5 @@
 /**
- * ギターのページの模型: 弦と胴の模型を作り直し、弦とフレットごとのモードを覚えておく。
+ * ギターのページの物理モデル: 弦と胴のモデルを作り直し、弦とフレットごとのモードを覚えておく。
  * 弾き方の指定（弾く位置・強さ・角度）と、撥弦を音を作る部分へ渡す形（弦の共鳴・ステレオの定位）を作る
  */
 
@@ -24,7 +24,7 @@ import type { GuitarAudio } from './audio';
 import type { Neck } from './neck';
 import { TEN } from './params';
 
-/** 模型が読むページの状態と、ほかの部分の操作（client.ts が渡す） */
+/** モデルが読むページの状態と、ほかの部分の操作（client.ts が渡す） */
 export interface ModelCtx {
   S: {
     readonly set: 'nylon' | 'steel';
@@ -150,7 +150,7 @@ export function createModel(c: ModelCtx) {
   const handFrets = () => S.left.map((f, j) => (S.mute[j] ? null : f));
 
   /*
-   * ステレオの定位（再生だけ。−1 が左、1 が右）。模型ではなく聞こえ方の目安で、図の向き（左がヘッド、右が駒）に合わせる。
+   * ステレオの定位（再生だけ。−1 が左、1 が右）。物理モデルには基づかない聞こえ方の目安で、図の向き（左がヘッド、右が駒）に合わせる。
    * 低い弦をわずかに左、高い弦を右に置き、弾く点が駒に近いほど右、ネックに寄るほど左へずらす。
    * 押さえるフレットが高いほど、振動する部分が駒の側へ寄るので少し右へ。胴のモードごとの広がりは lib/acoustics/guitar/engine.ts で付ける
    */
@@ -211,7 +211,7 @@ export function createModel(c: ModelCtx) {
     /* 調弦とフレットの数でギターの音域が変わるので、MIDI ファイルのパートの図と移す幅を求め直す */
     player().fileBox.redraw();
   }
-  /** 図・演奏・コードが読む模型 */
+  /** 図・演奏・コードが読むモデル */
   const M = {
     get G() {
       return G;

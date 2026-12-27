@@ -1,7 +1,7 @@
 /**
  * 指板と弦の図（ギターを横に倒した向き。左がヘッド、右が駒、1 弦が上）。弦を押さえる指と、弦の振動を描き、
  * 押して弾く・キーボードで弾く操作と、押したまま動かす操作（胴の上で弦をなでて弾く・押さえた弦を動かすビブラート・
- * 弾く位置の印をつかんで動かす）を受ける。振動は弦のモードの和で描き、振幅は強調できる。
+ * 弾く位置のマークをつかんで動かす）を受ける。振動は弦のモードの和で描き、振幅は強調できる。
  * 弦の間隔は見やすいように実際より広げて描く（横は弦長に比例）。動かない部分の絵は neck-art.ts
  */
 
@@ -37,11 +37,11 @@ export interface Sounding {
 /** 弾いた点に出して消す丸の時間 [s] と、最大の半径（図の単位） */
 const RIP_S = 0.35,
   RIP_R = 9;
-/** 弾く位置の印: 端の弦から延ばす長さと、三角の幅の半分・高さ */
+/** 弾く位置のマーク: 端の弦から延ばす長さと、三角の幅の半分・高さ */
 const POS_EXT = 16,
   TRI_W = 8,
   TRI_H = 13;
-/** ナットの左の、開放（○）と鳴らさない弦（×）の印の x */
+/** ナットの左の、開放（○）と鳴らさない弦（×）の記号の x */
 const MARK_X = X0 - 13;
 
 export interface NeckOpt {
@@ -106,7 +106,7 @@ export class Neck {
   private readonly edge: SVGPathElement[] = [];
   private readonly vib: SVGPathElement[] = [];
   private readonly dots: SVGCircleElement[] = [];
-  /** 弦の番号の灯り（鳴っている間だけ点く） */
+  /** 弦の番号のランプ（鳴っている間だけ点く） */
   private readonly leds: SVGCircleElement[] = [];
   private readonly hover: SVGRectElement;
   private readonly cursor: SVGRectElement;
@@ -114,7 +114,7 @@ export class Neck {
   private raf = 0;
   /** キーボードの位置（弦・フレット） */
   private cur = { si: 0, fret: 0 };
-  /** 弾く位置の印のつかむ所: 1 弦の上と 6 弦の下へ延ばした線（端と弦の上の点）と、下の三角の中心 */
+  /** 弾く位置のマークのつかめる部分: 1 弦の上と 6 弦の下へ延ばした線（端と弦の上の点）と、下の三角の中心 */
   private hnd: { top: number[]; p0: number[]; p5: number[]; bot: number[]; tri: number[] } | null = null;
   /** 押したまま動かしている操作（ポインタごと） */
   private readonly drag = new Map<number, Drag>();
@@ -262,7 +262,7 @@ export class Neck {
     this.drawHold();
   }
 
-  /** 弾く位置の印: 各弦の弾く点を結ぶ線（両端は少し延ばす）と、下の三角。延ばした線と三角をつかんで動かす */
+  /** 弾く位置のマーク: 各弦の弾く点を結ぶ線（両端は少し延ばす）と、下の三角。延ばした線と三角をつかんで動かす */
   private drawPos(): void {
     const g = this.geo;
     if (!g) return;
@@ -277,7 +277,7 @@ export class Neck {
     this.hnd = { top, p0: pt[0], p5: pt[5], bot, tri: [bx, by + 1 + TRI_H / 2] };
     this.posMk.innerHTML = `<path class="nk-pl" d="M${[top, ...pt, bot].map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}"/><path class="nk-pm" d="M${(bx - TRI_W).toFixed(1)} ${(by + 1 + TRI_H).toFixed(1)}L${bx.toFixed(1)} ${(by + 1).toFixed(1)}L${(bx + TRI_W).toFixed(1)} ${(by + 1 + TRI_H).toFixed(1)}Z"/>`;
   }
-  /** 図の座標 (x, y) が弾く位置の印のつかむ所か（弦の上は弾くので除く） */
+  /** 図の座標 (x, y) が弾く位置のマークのつかめる部分か（弦の上は弾くので除く） */
   private onHandle(x: number, y: number): boolean {
     const h = this.hnd;
     if (!h) return false;
@@ -308,7 +308,7 @@ export class Neck {
   }
 
   /**
-   * コードの形: 押さえる点（輪）、セーハ（最も低いフレットを細い弦から太い側へ渡す帯）、
+   * コードの形: 押さえる点（輪）、セーハ（最も低いフレットを細い弦から太い側へ渡すバー）、
    * ナットの左に開放（○）と鳴らさない弦（×）。鳴らさない弦は薄くする
    */
   private drawHold(): void {
@@ -606,7 +606,7 @@ export class Neck {
       }
     });
     /*
-     * 弦をなでる範囲と弾く位置の印で始めたタッチは、スクロールさせない。SVG の中の要素の touch-action は効かないブラウザが
+     * 弦をなでる範囲と弾く位置のマークで始めたタッチは、スクロールさせない。SVG の中の要素の touch-action は効かないブラウザが
      * あるので、touchstart を止める（指板の上で始めたタッチは、図を横にスクロールする）
      */
     svg.addEventListener(

@@ -1,6 +1,6 @@
 /**
- * リコーダーのページの入口: 指孔・鍵盤・MIDI 機器・曲 → 運指 → 管の共鳴と息（tone.ts）→ 音（AudioWorklet）。
- * 図と表示は、同じ模型を画面の側でも少しずつ動かして（shadow.ts）、鳴っている高さと振れ幅を読む
+ * リコーダーのページのエントリポイント: 指孔・鍵盤・MIDI 機器・曲 → 運指 → 管の共鳴と息（tone.ts）→ 音（AudioWorklet）。
+ * 図と表示は、同じモデルを画面側でも少しずつ動かして（shadow.ts）、鳴っている高さと振れ幅を読む
  */
 import { bindRoom } from '@lib/audio/room-panel';
 import { GL_LOST, watchGL } from '@lib/gfx/context-loss';
@@ -57,12 +57,12 @@ let sys: Sys = 'b',
   blown = false,
   wave = true,
   timer: ReturnType<typeof setTimeout> | undefined;
-/** 演奏中の曲。from は弾き始めた時間 [s]、i は鳴らしている出来事の番号、pos は今の拍 */
+/** 演奏中の曲。from は弾き始めた時間 [s]、i は鳴らしているイベントの番号、pos は今の拍 */
 let playing: { song: Song; part: Part; from: number; i: number; pos: number } | null = null;
 const now = (): Tone => tone(sys, fingers),
   breath = (): number => Math.min(PMAX, now().p * strength),
   blowing = (): boolean => (playing ? !!playing.part.notes[playing.i] : pressing || trying || hold.on);
-const NO_SOUND = '音を出せませんでした';
+const NO_SOUND = '音を出せませんでした。';
 const say = (s: string): void => setText('#snd-msg', s);
 
 /* ---------- 手で鳴らす ---------- */
@@ -148,7 +148,7 @@ const gate = new StartGate();
 function playFrom(song: Song, beat: number): void {
   const part = partOf(song, sys, beat, tempo);
   if (!part.ev.length) {
-    /* 終わりの位置からは、頭に戻って弾く */
+    /* 終わりの位置からは、先頭に戻って弾く */
     if (beat > 0) playFrom(song, 0);
     return;
   }
@@ -235,7 +235,7 @@ autoPause(audio, {
 /* ---------- フレームごと ---------- */
 /** 音と動きが止まってから、描くのをやめるまでの時間 [s] */
 const REST = 3;
-/** 画面の側の模型を 1 フレームに進める時間の上限 [s] */
+/** 画面側のモデルを 1 フレームに進める時間の上限 [s] */
 const SHADOW_STEP = 0.014;
 let phase = 0,
   idle = 0,
@@ -363,7 +363,7 @@ new ParamGroup<PlayKey>([TEMPO, outVol(VOL0)], (v, k) => {
 });
 
 /* ---------- 図の準備 ---------- */
-/** 図を用意する。使えなければ、図の所に知らせを出す（音は鳴らせる） */
+/** 図を用意する。使えなければ、図の位置にメッセージを表示する（音は鳴らせる） */
 function prepare(fig: Figure | Zoom, box: HTMLElement): void {
   const msg = $('.rc-msg', box),
     tell = (s: string): void => {
@@ -381,8 +381,8 @@ function prepare(fig: Figure | Zoom, box: HTMLElement): void {
       watch[0].fail(
         e,
         isUnsupportedGL(e)
-          ? 'このブラウザでは WebGL2 が使えないため、図を表示できません。'
-          : '図を準備できませんでした。ページを読み込み直してください。',
+          ? 'このブラウザでは WebGL2 を使えないため、図を表示できません。音は再生できます。'
+          : '図を準備できませんでした。ページを再読み込みしてください。',
       );
     },
   );

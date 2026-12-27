@@ -35,7 +35,7 @@ export interface Snap {
   str: StrSnap[];
   /** フレーズの拍（弾いていなければ -1） */
   beat: number;
-  /** 前の写しから後に弾いた弦とフレット */
+  /** 前のスナップショットより後に弾いた弦とフレット */
   plucks: { si: number; fret: number }[];
 }
 

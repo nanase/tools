@@ -45,7 +45,7 @@ export interface Hit {
 export const loss = (m: Material, f: number): number => m.loss0 * (f / 440) ** m.lossP;
 /** ばちが板に触れる時間。軽い板ほど早く離れる */
 export const touch = (tc: number, mass: number): number => tc * Math.min(1.25, Math.max(0.3, (mass / 0.3) ** 0.45));
-/** 共鳴管が f の音にどれだけ合うか。管はもとの板の高さ f0 に合わせてあり、板の高さがずれるほど効かなくなる */
+/** 共鳴管が f の音にどれだけ合うか。管は元の板の高さ f0 に合わせてあり、板の高さがずれるほど強まり方が小さくなる */
 export const tuned = (f: number, f0: number): number => 1 / (1 + (12 * Math.log2(f / f0)) ** 2);
 export function partials(h: Hit): Partial[] {
   const root = Math.sqrt(h.mass);

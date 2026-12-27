@@ -1,4 +1,4 @@
-/* 立体の図。明るさは画面のテーマによらず暗い台の上に置く */
+/* 立体図。明るさは画面のテーマによらず暗い台の上に置く */
 .mbx-stage{position:relative;height:540px;margin:-12px -14px 0;overflow:hidden;background:#0d0a08;color:#f3ece2}
 .mbx-stage.mbx-low{height:320px}
 .mbx-stage canvas,.mbx-face{position:absolute;inset:0;display:block;width:100%;height:100%}

@@ -90,7 +90,7 @@ export class MidiPanel {
     new ResizeObserver(() => this.draw()).observe(this.cv);
     onThemeChange(() => this.draw());
   }
-  /** 新しく開いたファイルか。真なら、曲の頭から取り込む */
+  /** 新しく開いたファイルか。真なら、曲の先頭から取り込む */
   openFresh(): boolean {
     const { smf } = this.file;
     if (!smf || this.opened === smf) return false;
@@ -179,7 +179,7 @@ export class MidiPanel {
   /** 図をドラッグして、円筒に入れる所を動かす。離したときに取り込み直す */
   private bind(): void {
     const { cv } = this;
-    /** つかんだ小節が、入れる所の頭から何小節目か */
+    /** つかんだ小節が、入れる範囲の先頭から何小節目か */
     let grip = 0;
     const barOf = (e: PointerEvent, smf: Smf): number => {
         const r = cv.getBoundingClientRect(),

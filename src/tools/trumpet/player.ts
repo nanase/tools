@@ -1,5 +1,5 @@
 /**
- * 奏者（DOM に依存しない）: 口の圧力・唇の共振・弁を標本ごとに決めて、トランペットを吹く。
+ * 奏者（DOM に依存しない）: 口の圧力・唇の共振・弁をサンプルごとに決めて、トランペットを吹く。
  * 強弱は、その音が鳴る口の圧力の範囲（calib.ts）の中で対数に割り振り、同じ表から音高が合う唇の比を引く。
  * 舌（タ・ダ）は口の圧力を止めて離す弁として、立ち上がりの速さと少しの行き過ぎで表す（Hruska ら 2015 の
  * 口圧の形）。舌を離す瞬間、唇はタでは閉じた位置、ダでは半ば閉じた位置から動き始める（開いた位置から
@@ -12,16 +12,16 @@ import { CALIB } from './calib';
 import type { Trumpet } from './instrument';
 import { FINGERS, fingering } from './notes';
 
-/** 演奏する音（主スレッドが楽譜から作る。時刻は曲の頭から [s]） */
+/** 演奏する音（メインスレッドが楽譜から作る。時刻は曲の先頭から [s]） */
 export interface PNote {
   t: number;
   /** 鳴らす長さ [s]（スタッカートなどで短くした後） */
   d: number;
-  /** 次の音の頭までの長さ [s] */
+  /** 次の音の出だしまでの長さ [s] */
   span: number;
   /** 実音の MIDI 番号 */
   m: number;
-  /** 強弱（0 = pp 〜 1 = ff）の、音の頭と終わり */
+  /** 強弱（0 = pp 〜 1 = ff）の、音の出だしと終わり */
   d0: number;
   d1: number;
   /** 次の音へスラーでつなぐ */
@@ -78,7 +78,7 @@ export interface Manual {
   tongue: 'ta' | 'da' | 'slur';
 }
 
-/** 標本ごとの制御の量（表示にも使う） */
+/** サンプルごとの制御の量（表示にも使う） */
 export interface Ctl {
   pm: number;
   fl: number;
@@ -114,7 +114,7 @@ export class Player {
   private k = 0;
   /** 唇を閉じた位置から始めた音（曲の音の番号） */
   private begun = -1;
-  /** 曲の頭からの時刻 [s] */
+  /** 曲の先頭からの時刻 [s] */
   time = 0;
   playing = false;
   readonly ctl: Ctl = { pm: 0, fl: 0, m: -1, idx: -1 };
@@ -158,7 +158,7 @@ export class Player {
     this.notes = [];
   }
 
-  /** 1 標本ぶん進めて、楽器を鳴らす。1 m 先の音圧 [Pa] を返す */
+  /** 1 サンプル分進めて、楽器を鳴らす。1 m 先の音圧 [Pa] を返す */
   step(tr: Trumpet): number {
     let want = 0,
       fGoal = this.fl,
