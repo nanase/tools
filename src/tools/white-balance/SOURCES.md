@@ -25,7 +25,7 @@
 bun run data:white-balance-photos <フォルダ> [id ...]
 ```
 
-フォルダはリポジトリの外に作り、元の写真 `<id>.png` を置きます。元の写真はリポジトリに入れません。縮小に ffmpeg を使います。加工の内容は [scripts/white-balance-photos.ts](../../../scripts/white-balance-photos.ts) にあります。
+フォルダはリポジトリの外に置き、元の写真 `<id>.png` を置きます。元の写真はリポジトリに入れません。縮小に ffmpeg を使います。加工の内容は [scripts/white-balance-photos.ts](../../../scripts/white-balance-photos.ts) にあります。
 
 場面を足すときは、次の順に進めます。
 

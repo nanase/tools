@@ -87,7 +87,7 @@ import Theory from '../tools/lens/Theory.astro';
       </Panel>
 
       <Panel hid="hd-abr" title="収差" class="a-abr">
-        <Seg slot="aux" id="p-av" label="収差の図" choices={[['spot', 'スポット', '中心・対角の 0.7 倍・隅の点像の広がり（ピント面上の点）'], ['curve', '曲線', '球面収差・非点収差・歪曲の曲線']]} value="spot" />
+        <Seg slot="aux" id="p-av" label="収差の図" choices={[['spot', 'スポット', '中心・中心から隅までの 0.7 倍の位置・隅の点像の広がり（ピント面上の点）'], ['curve', '曲線', '球面収差・非点収差・歪曲の曲線']]} value="spot" />
         <div class="sbar">
           <span class="stag"><i class="sw wl-f" aria-hidden="true"></i>F 486 nm</span>
           <span class="stag"><i class="sw wl-d" aria-hidden="true"></i>d 588 nm</span>

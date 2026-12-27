@@ -13,7 +13,7 @@ export function planck(nm: number, T: number): number {
 }
 
 /**
- * 色温度 T の星を、n 個の波長（nm0〜nm1 を等分）の波長域に分ける。
+ * 色温度 T の星の光を、nm0〜nm1 を等分した n 個の波長域に分ける。
  * 同じ温度の星を白（D65）と見なすよう、輝度で割ったあと 6500 K の色で割る
  */
 export function starBands(T: number, n: number, nm0 = 400, nm1 = 700): Band[] {

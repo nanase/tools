@@ -59,7 +59,7 @@
 /* 画像の canvas は client.ts が画像の表示範囲（picRect）に合わせて置く。背景の市松模様は透明・半透明の画素（数えない画素）を見せる */
 .cs-pic canvas{position:absolute;left:10px;top:10px;width:calc(100% - 20px);height:calc(100% - 20px)}
 #cs-pic{background:repeating-conic-gradient(#3c3c3c 0 25%,#262626 0 50%) 0 0/12px 12px}
-/* 縦のスワイプでページをスクロールする。横か斜めのドラッグと、クリックを画像の上で受ける */
+/* 縦のスワイプでページをスクロールする。横か斜めのドラッグと、クリックやタップを画像の上で受ける */
 #cs-pic{cursor:crosshair;touch-action:pan-y}
 /* 指で範囲を選ぶ間（「範囲の選択」がオンの間）は、色度図と画像の上でページをスクロールしない */
 .cs-brush #cs-xy,.cs-brush #cs-pic{touch-action:none}

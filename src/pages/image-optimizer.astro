@@ -39,8 +39,8 @@ const ICON_PIC = 'M4.5 5.5h15v13h-15zM4.5 15.5l4.5-4.5 4 4 2.5-2.5 4 4M15 9.25a1
       <Panel hid="hd-out" title="計算結果" class="a-out">
         <div slot="aux" class="io-split">
           <button type="button" class="io-save" id="saveBtn" title="選んだ候補のファイルを保存" disabled><svg class="ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d={ICON_SAVE}/></svg>保存</button>
-          <button type="button" class="io-more" id="moreBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="io-menu" aria-label="ほかの保存方法" title="ほかの保存方法" disabled><svg class="io-caret" viewBox="0 0 9 6" aria-hidden="true"><path d="M.5 1L4.5 5L8.5 1"/></svg></button>
-          <ul class="io-menu" id="io-menu" role="menu" aria-label="ほかの保存方法" hidden>
+          <button type="button" class="io-more" id="moreBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="io-menu" aria-label="コピーのメニュー" title="コピーのメニュー" disabled><svg class="io-caret" viewBox="0 0 9 6" aria-hidden="true"><path d="M.5 1L4.5 5L8.5 1"/></svg></button>
+          <ul class="io-menu" id="io-menu" role="menu" aria-label="コピーのメニュー" hidden>
             <li role="none"><button type="button" role="menuitem" id="uriBtn" tabindex="-1"><svg class="ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d={ICON_URI}/></svg><span class="two"><span>データ URI のコピー</span><small>HTML や CSS に埋め込める文字列</small></span></button></li>
             <li role="none"><button type="button" role="menuitem" id="copyBtn" tabindex="-1"><svg class="ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d={ICON_PIC}/></svg><span class="two"><span>画像のコピー</span><small>最適化なしの PNG として貼り付け</small></span></button></li>
           </ul>

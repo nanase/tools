@@ -160,7 +160,7 @@ function request(): void {
   );
 }
 const FAIL: Record<Fail, string> = {
-  'too-many-colors': '色が 256 を超えるため、パレットにできません',
+  'too-many-colors': '256 色を超えるため、パレットにできません。',
   'not-png': 'PNG ファイルとして読めませんでした。',
   'too-large': '画素が多すぎるため、元のファイルのままでは調べられません。',
 };
@@ -701,7 +701,7 @@ function countColors(d: Uint8ClampedArray): number {
 function palette(ok: boolean): void {
   ct$.disable('3', !ok);
   const b = $<HTMLButtonElement>('#p-ct button[data-v="3"]');
-  b.title = ok ? COLOR_TYPES[3][2] : '色が 256 を超えるため選べません';
+  b.title = ok ? COLOR_TYPES[3][2] : '256 色を超えるため選べません';
   if (!ok && ct$.value === '3') ct$.set('6');
 }
 /** 元のファイルのままでは読めず、対象を「再符号化」に切り替えたか */

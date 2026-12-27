@@ -392,11 +392,11 @@ export function caption(
   const w = Number.isNaN(wedge) ? '—' : `${wedge.toFixed(1)}°`,
     md = Number.isNaN(wedge) ? '—' : `${minDev(N550, wedge).toFixed(2)}°`,
     cry = R.axis ? h.cry.replace('傾いた', ` ${tiltOf(R).toFixed(1)}° 傾いた`) : h.cry,
-    mid = R.path.length > 2 ? `、中で ${R.path.slice(1, -1).map(faceName).join('・')} に反射してから` : '';
+    mid = R.path.length > 2 ? `、中で${R.path.slice(1, -1).map(faceName).join('・')} に反射してから` : '';
   return {
     path: R.path.map(faceName).join(' → '),
     text:
-      `${cry}。${src}の光は${faceName(a)}から入り${mid}、${faceName(b)}から出ます。` +
+      `${cry}。${src}の光は${faceName(a)} から入り${mid}、${faceName(b)} から出ます。` +
       (R.path.length === 2 ? `2 つの面のなす角は ${w} で、プリズムと同じように光を曲げます。` : ''),
     wedge: w,
     minDev: md,

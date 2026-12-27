@@ -209,7 +209,7 @@ const float BMS = 3.996e-3, BME = 4.44e-3, HM = 1.2, GM = 0.8;
 const vec3 BO = vec3(0.650e-3, 1.881e-3, 0.085e-3);
 uniform float uAod;
 
-/* 高さ h [km] の密度: レイリー散乱・ミー散乱・オゾン（25 km を頂点にした三角形） */
+/* 高さ h [km] の密度: 空気の分子・エーロゾル・オゾン（25 km を頂点にした三角形） */
 vec3 dens(float h) { return vec3(exp(-h / HR), exp(-h / HM), max(0.0, 1.0 - abs(h - 25.0) / 15.0)); }
 vec3 ext(vec3 dn) { return BR * dn.x + vec3(BME * uAod) * dn.y + BO * dn.z; }
 

@@ -42,7 +42,7 @@
 .io-ic.done::before{content:"";width:12px;height:7px;margin-top:-3px;box-sizing:border-box;border:solid var(--ink);border-width:0 0 2px 2px;rotate:-45deg}
 @media (prefers-reduced-motion:reduce){.io-ic.run::before{animation:none}}
 
-/* 保存の分割ボタン: 左で保存、右の ▾ でほかの取り出し方のメニューを開く（このページで作った部品） */
+/* 保存の分割ボタン: 左で保存、右の ▾ でコピーのメニューを開く（このページで作った部品） */
 .io-split{position:relative;display:inline-flex;align-items:stretch;border:1px solid var(--line-2);border-radius:4px;background:var(--surface)}
 .io-split>button{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;padding:0 11px;border:0;background:none;color:var(--ink);font:500 12.5px/1 var(--sans);cursor:pointer}
 .io-split>button:hover:not(:disabled){background:var(--inset)}

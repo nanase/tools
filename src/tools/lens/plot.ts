@@ -292,7 +292,7 @@ export function spotSvg(
     svg: g,
     scale: half,
     airy,
-    label: `スポットダイアグラム。中心・0.7・隅の像の点の広がり。表示範囲 ±${half} µm。RMS 半径 ${sp.map((s) => `${num(s.rms * 1000)} µm`).join('・')}`,
+    label: `スポットダイアグラム。中心・中心から隅までの 0.7 倍の位置・隅の点像の広がり。表示範囲 ±${half} µm。RMS 半径 ${sp.map((s) => `${num(s.rms * 1000)} µm`).join('・')}`,
   };
 }
 
@@ -351,6 +351,6 @@ export function curveSvg(st: State): { svg: string; label: string; ranges: [numb
   return {
     svg: g,
     ranges: [r1, r2, r3],
-    label: `収差の曲線。球面収差（横 ±${num(r1)} mm、F・d・C 線）、非点収差（横 ±${num(r2)} mm、縦は像高）、歪曲（横 ±${num(r3)} %${last ? `、隅で ${num(last[1])} %` : ''}）`,
+    label: `収差の曲線。球面収差（横 ±${num(r1)} mm、F・d・C 線）、非点収差（横 ±${num(r2)} mm、縦は像の高さ）、歪曲（横 ±${num(r3)} %${last ? `、隅で ${num(last[1])} %` : ''}）`,
   };
 }

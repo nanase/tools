@@ -15,7 +15,7 @@ const OFFON = [
 ] as const;
 ---
 <ToolLayout id="demosaic" note={`画像は端末の中だけで処理して送信しません。${IMG_W} × ${IMG_H} 画素に縮めます。`}>
-  <Fragment slot="desc">カメラのセンサはベイヤー配列という並びで、画素ごとに 1 色だけを測ります。足りない 2 色を周りの画素から補う手法を 6 つ比べます。画像をクリックすると、その画素の計算を下に表示します。</Fragment>
+  <Fragment slot="desc">ベイヤー配列のカメラのセンサは、画素ごとに 1 色だけを測ります。足りない 2 色を周りの画素から補う手法を 6 つ比べます。画像をクリックすると、その画素の計算を下に表示します。</Fragment>
 
   <div class="tgrid" data-l="own">
     <Panel hid="hd-img" title="画像" class="a-img" fixed>

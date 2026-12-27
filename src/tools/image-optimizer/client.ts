@@ -847,7 +847,7 @@ $('#copyBtn').addEventListener('click', () => {
     return;
   }
   navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob() })]).then(
-    () => toast('画像をコピーしました（最適化なしの PNG）'),
+    () => toast('画像をコピーしました（PNG の画像として渡ります）'),
     () => toast('画像をコピーできませんでした'),
   );
 });
