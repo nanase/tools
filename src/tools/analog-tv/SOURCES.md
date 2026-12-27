@@ -9,7 +9,7 @@
 | 車窓の景色 | [Scottish plains and forests - train from Edinburgh to Inverness.webm](https://commons.wikimedia.org/wiki/File:Scottish_plains_and_forests_-_train_from_Edinburgh_to_Inverness.webm)（Wikimedia Commons） | Rose Abrams | CC0 1.0 | 30〜34 秒の中央の 4:3 |
 | 泳ぐマス | [Video Library - Cutthroat Trout](https://www.nps.gov/yell/learn/photosmultimedia/vl_cutthroattrout.htm)（イエローストーン国立公園） | 米国国立公園局 | パブリックドメイン（配布元のページに記載） | 5〜9 秒の中央の 4:3 |
 | 間欠泉 | [Video Library - Castle Geyser](https://www.nps.gov/yell/learn/photosmultimedia/vl_castlegeyser.htm)（イエローストーン国立公園） | 米国国立公園局 | パブリックドメイン（配布元のページに記載） | 13 秒の 1 コマの左寄りの 4:3 |
-| 回る風車・港・文字と線 | [pictures.ts](pictures.ts) で描いた絵 | このリポジトリ | リポジトリと同じ | |
+| 回る風車・港・文字と線 | [pictures.ts](pictures.ts) で描いた画像 | このリポジトリ | リポジトリと同じ | |
 
 2026-12-24 に取得した。人の顔・ロゴ・音楽は入っていない。
 
@@ -31,17 +31,17 @@ PNG は sharp で AVIF にして `public/analog-tv/` に置いた。
 - 動く映像: `{ quality: 36, effort: 6, chromaSubsampling: '4:2:0' }`
 - 間欠泉: 800 × 600 に縮めて `{ quality: 55, effort: 6 }`
 
-## 値の出どころ
+## 値の出典
 
-| 値 | 出どころ |
+| 値 | 出典 |
 | --- | --- |
 | 走査線 525 本・映像の始まり・同期と等化パルスの長さ | ITU-R BT.470-6 |
 | 電波の強さの割り当て（同期の先端 100 %・黒 75 %・白 12.5 %） | ITU-R BT.470-6 |
 | 明るさと色の式、明るさの帯域 4.2 MHz、I と Q の帯域 | ITU-R BT.470-6 |
-| 同期の前の休み 1.5 µs、バーストの始まり 19 周期・長さ 9 周期 | SMPTE 170M-2004 |
+| 同期の前の休止期間（フロントポーチ）1.5 µs、バーストの始まり 19 周期・長さ 9 周期 | SMPTE 170M-2004 |
 | 副搬送波 315/88 MHz、1 本に 227.5 周期 | SMPTE 170M-2004 |
 
-次の値には出典がなく、見やすさと一般的な受像機の働きから決めました。
+次の値には出典がなく、見やすさと一般的な受像機の動作を基準に決めました。
 
 - 水平の発振の引き込みの速さ、垂直の発振の自走の周期（正しい周期の 1.06 倍）
 - 自動利得制御の速さ、色を消すしきい値

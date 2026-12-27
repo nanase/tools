@@ -14,7 +14,7 @@ import { AIR, CASES, KNOBS, RATE_TEXT, SPEEDS } from '../tools/analog-tv/params'
 import { FIRST, PICS } from '../tools/analog-tv/pictures';
 import Theory from '../tools/analog-tv/Theory.astro';
 ---
-<ToolLayout id="analog-tv" toast note="信号の時間と強さは NTSC の規格（ITU-R BT.470）に合わせています。受像機の回路は一般的なしくみを簡略化したもので、画面の赤・緑・青の蛍光体の並びは省いています。">
+<ToolLayout id="analog-tv" toast note="信号の時間と強さは NTSC の規格（ITU-R BT.470）に合わせています。受像機の回路は一般的なしくみを簡略化したもので、画面の赤・緑・青の蛍光体の並びは省略しています。">
   <Fragment slot="desc">電波から取り出した映像信号には、明るさ・色・同期信号がまとめて入っています。受像機はこれらを分け、走査線を上から順に並べて映像にします。画面を上下にドラッグすると、その位置の走査線の信号を確認できます。</Fragment>
 
   <div class="tgrid">
@@ -38,7 +38,7 @@ import Theory from '../tools/analog-tv/Theory.astro';
       </div>
       <div class="tv-bar">
         <LedToggle id="tv-run" label="再生" on />
-        <Seg id="tv-speed" label="走査の速さ" choices={SPEEDS} value="line" />
+        <Seg id="tv-speed" label="走査の速度" choices={SPEEDS} value="line" />
         <span class="tv-rate" id="tv-rate">{RATE_TEXT.line}</span>
         <div class="tv-pic">
           <span>映像</span>

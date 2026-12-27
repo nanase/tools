@@ -256,7 +256,7 @@ describe('1 回の送信', () => {
     l.press(ch === 7 ? 6 : 7);
     run(l);
     expect(l.tv.ch).toBe(ch);
-    expect(l.said).toBe('光が弱くて点滅を見分けられません');
+    expect(l.said).toBe('光が弱くて点滅を見分けられません。');
   });
   it('動きを減らす設定では、すぐに終わった所を見せる', () => {
     const { l } = make(true);

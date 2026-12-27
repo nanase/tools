@@ -129,7 +129,7 @@ export class Stage {
     if (Math.hypot(x - g[0], y - g[1]) < 22) return 'turn';
     const c = this.at([me.x, TOP - 0.1, me.z]);
     if (Math.hypot((x - c[0]) * 0.8, y - c[1]) < this.box.h * 0.17) return 'move';
-    /* 指でなぞったときは、ページを送る */
+    /* 指でなぞったときは、ページをスクロールする */
     return mouse ? 'look' : null;
   }
 

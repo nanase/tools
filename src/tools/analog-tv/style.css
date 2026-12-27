@@ -40,7 +40,7 @@
   .tv-air .prow.num{grid-template-columns:0 minmax(0,1fr) 150px 22px 24px;column-gap:7px}
 }
 
-/* しくみの図。線と塗りの名前は how.ts の頭にある */
+/* 「しくみ」の図。線と塗りの名前は how.ts の先頭にある */
 :root{--tv-chr:#b0368c}
 @media (--dark){:root{--tv-chr:#ee8fd4}}
 .tv-how svg{max-width:220px}

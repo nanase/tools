@@ -63,7 +63,7 @@ let grab: Grab | null = null;
 let moved = false;
 /** リモコンを動かしたことがある。ドラッグの案内を消す */
 let tried = false;
-/** 結果の知らせを読み上げるか。見本を順に送っている間は読み上げない */
+/** 結果のメッセージを読み上げるか。例を順に送っている間は読み上げない */
 let heard = false;
 /** 矢印キーで動かした後に送り直すまでの待ち */
 let wait = 0;
@@ -272,7 +272,7 @@ function shifted(): void {
 function resend(): void {
   press(link.shot.n);
   stage.frame();
-  setText(say, '動かした場所から送っています。');
+  setText(say, '動かした位置から送っています。');
 }
 hit.addEventListener('pointerdown', (e) => {
   if (!stage.gl || !e.isPrimary || e.button) return;
@@ -284,7 +284,7 @@ hit.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   hit.focus({ preventScroll: true });
 });
-/* リモコンをつかんだときは、ページを送らない */
+/* リモコンをつかんだときは、ページをスクロールしない */
 hit.addEventListener(
   'touchstart',
   (e) => {
@@ -334,7 +334,7 @@ wav.addEventListener('pointerdown', (e) => {
   wav.setPointerCapture(e.pointerId);
   fingers.set(e.pointerId, e.offsetX);
   pinch = 0;
-  /* 上の線は全体を表すので、押した所へ移る */
+  /* 上の線は全体を表すので、押した位置へ移る */
   if (!wave.fold && e.offsetY < 18 && waves.zoom !== 'all') waves.jump(e.offsetX / wave.w);
   waved();
 });
@@ -355,7 +355,7 @@ for (const k of ['pointerup', 'pointercancel'] as const)
     fingers.delete(e.pointerId);
     pinch = 0;
   });
-/* ホイールは、波形を選んでいるときだけ使う。選んでいなければページを送る */
+/* ホイールは、波形を選んでいるときだけ使う。選んでいなければページをスクロールする */
 wav.addEventListener(
   'wheel',
   (e) => {
@@ -389,7 +389,7 @@ else if (still) send(link.shot.n);
 queueMicrotask(() => {
   ready = true;
 });
-openRoom().catch((e: unknown) => watch.fail(e, 'このブラウザでは部屋の絵を表示できません（WebGL2 が必要です）'));
+openRoom().catch((e: unknown) => watch.fail(e, 'このブラウザでは WebGL2 を使えないため、部屋の立体図を表示できません。'));
 void document.fonts?.ready.then(() => {
   paintTv();
   loop.start();

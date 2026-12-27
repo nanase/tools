@@ -28,13 +28,13 @@ export interface Shot {
 }
 
 const FAIL: Record<Exclude<End, 'ok' | 'check'>, string> = {
-  none: '光が弱くて点滅を見分けられません',
-  len: '点滅の長さが合わないので読み取りをやめました',
-  other: '機器の番号が違うので無視しました',
+  none: '光が弱くて点滅を見分けられません。',
+  len: '点滅の長さが合わないので読み取りを中止しました。',
+  other: '機器の番号が違うので無視しました。',
 };
 const CHECK: Record<Fmt, string> = {
-  nec: '「その反転」と合わないので無視しました',
-  aeha: '「確認」の値と合わないので無視しました',
+  nec: '「その反転」と合わないので無視しました。',
+  aeha: '「確認」の値と合わないので無視しました。',
 };
 
 export function shoot(c: Case, fmt: Fmt, n: number): Shot {
@@ -57,7 +57,7 @@ export class Link {
   t = 0;
   /** 送っている途中か */
   run = false;
-  /** 結果の知らせ */
+  /** 結果のメッセージ */
   said = '';
   /** 押し続けているボタン。0 ならなし */
   held = 0;

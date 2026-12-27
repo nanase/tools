@@ -1,25 +1,25 @@
 /**
- * NTSC の映像信号を作る。1 標本は色副搬送波の 1/4 周期（14.318 MHz）で、1 本の走査線が 910 標本になる。
- * 明るさは消去を 0・白を 1 とし、同期の先端は −0.4。数値の出どころは SOURCES.md
+ * NTSC の映像信号を作る。1 サンプルは色副搬送波の 1/4 周期（14.318 MHz）で、1 本の走査線が 910 サンプルになる。
+ * 明るさは消去を 0・白を 1 とし、同期の先端は −0.4。数値の出典は SOURCES.md
  */
 export const FS = (315 / 22) * 1e6;
-/** 1 本の走査線の標本の数と、1 フレーム・1 フィールドの長さ */
+/** 1 本の走査線のサンプルの数と、1 フレーム・1 フィールドの長さ */
 export const SPL = 910;
 export const LINES = 525;
 export const FRAME = SPL * LINES;
 export const FIELD = FRAME / 2;
-/** 走査線の中の区切り [標本]。0 は同期パルスの前の縁 */
+/** 走査線の中の区切り [サンプル]。0 は同期パルスの前の縁 */
 export const SYNC = 67;
 export const BURST = 76;
 export const BURST_END = 112;
 export const ACT = 135;
 export const ACT_END = 888;
-/** 絵の 1 行の標本の数と行の数（2 フィールドぶん） */
+/** 画像の 1 行のサンプルの数と行の数（2 フィールド分） */
 export const PW = ACT_END - ACT;
 export const PH = 484;
 /** フィールドの中で映像が始まる走査線 */
 export const V0 = 21;
-/** 標本の番号の下 2 ビットに対する副搬送波の sin・cos */
+/** サンプルの番号の下 2 ビットに対する副搬送波の sin・cos */
 export const SIN = [0, 1, 0, -1] as const;
 export const COS = [1, 0, -1, 0] as const;
 const BURST_AMP = 0.2;
@@ -73,7 +73,7 @@ export const RING = 2 * FRAME;
 
 /** 送り続ける信号。受像機が読む所まで、走査線を 1 本ずつ作る */
 export class Signal {
-  /** 標本 s の値は ring[s % RING] */
+  /** サンプル s の値は ring[s % RING] */
   readonly ring = new Float32Array(RING);
   /** 絵を進めない（走査だけを進めて結果を見せる間に使う） */
   freeze = false;
@@ -100,7 +100,7 @@ export class Signal {
     if (!this.freeze) this.at += 2;
     if (this.at >= this.pic.fields) this.at = 0;
   }
-  /** 標本 end の手前まで作る */
+  /** サンプル end の手前まで作る */
   ensure(end: number): void {
     while (this.line * SPL < end) this.make();
   }
