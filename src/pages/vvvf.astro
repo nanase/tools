@@ -67,10 +67,10 @@ const playIcon =
           </div>
           <div class="vv-cmd">
             <LedToggle id="vv-auto" label="自動" title="発車から停止までの自動運転" />
-            <button type="button" id="vv-stop" title="速度 0 km/h と消音">緊急停止</button>
+            <button type="button" id="vv-stop" title="すぐに速度を 0 km/h にして消音">緊急停止</button>
           </div>
           <div class="vv-drive">
-            <div class="vv-lev" id="vv-lev" role="group" aria-label="手動の運転">
+            <div class="vv-lev" id="vv-lev" role="group" aria-label="手動運転">
               {LEVERS.map(([l, n, c]) => <button type="button" data-l={l} class={c} aria-pressed="false">{n}</button>)}
             </div>
             <dl class="metrics">
@@ -92,14 +92,14 @@ const playIcon =
             </div>
             <More id="vv-more" title="臨場感（反響・レールの音など）">
               <div class="ptab">
-                <ChoiceRow k="road" name="走行音" sub="歯車と転がりの音" choices={ROAD} value="1" />
+                <ChoiceRow k="road" name="走行音" sub="歯車と車輪の転がりの音" choices={ROAD} value="1" />
                 <ParamRow d={P.roadDb} />
                 <ChoiceRow k="equip" name="車内の機器" sub="電源装置のうなりと空調の送風。止まっても鳴り続ける" choices={EQUIP_OPT} value="1" />
-                <ChoiceRow k="motorEcho" name="VVVF の反響" sub="スイッチの音だけに付く短い反響" choices={MOTOR_OPT} value="strong" />
-                <ChoiceRow k="echo" name="反響" sub="車両のまわりの壁や地面の反射" choices={ECHO_OPT} value="ground" />
-                <ChoiceRow k="rail" name="レールの音" sub="継ぎ目の間隔。速度と車軸の間隔で鳴る時刻が決まる" choices={RAIL_OPT} value="25" />
-                <ChoiceRow k="seat" name="席" sub="レールの音を聞く場所" choices={SEAT_OPT} value="end" />
-                <ChoiceRow k="st" name="ステレオ" sub="インバータを左右へ振り、継ぎ目の音は前から後ろへ移る" choices={ST_OPT} value="1" />
+                <ChoiceRow k="motorEcho" name="VVVF の反響" sub="スイッチングの音だけに付く短い反響" choices={MOTOR_OPT} value="strong" />
+                <ChoiceRow k="echo" name="反響" sub="車両のまわりの壁や地面での反射" choices={ECHO_OPT} value="ground" />
+                <ChoiceRow k="rail" name="レールの音" sub="継ぎ目の間隔。鳴る時刻は速度と車軸の間隔で決まる" choices={RAIL_OPT} value="25" />
+                <ChoiceRow k="seat" name="席" sub="レールの音を聞く位置" choices={SEAT_OPT} value="end" />
+                <ChoiceRow k="st" name="ステレオ" sub="インバータの音を左右に振り分け、継ぎ目の音は前から後ろへ移動" choices={ST_OPT} value="1" />
               </div>
             </More>
           </div>

@@ -24,7 +24,7 @@ const prm = (k: string) => {
 };
 ---
 <ToolLayout id="pole-zero" note="特性・係数・共振の値は、極と零点の位置から倍精度で求めた参考値です。" toast>
-  <Fragment slot="desc">z 平面に極と零点を置いて動かし、デジタルフィルタの周波数特性（振幅・位相・群遅延）、インパルス応答、伝達関数の係数と双2次の縦続を求めます。周波数特性の上の点から極と零点へ引いた線の長さと角度で、振幅と位相が決まる様子を見られます。ホワイトノイズや鋸歯状波に掛けた音も聞けます。</Fragment>
+  <Fragment slot="desc">z 平面に極と零点を置いて動かし、デジタルフィルタの周波数特性（振幅・位相・群遅延）、インパルス応答、伝達関数の係数と双2次の縦続を求めます。単位円の上の点から極と零点へ引いた線の長さと角度で、振幅と位相が決まる様子を見られます。ホワイトノイズや鋸歯状波に掛けた音も聞けます。</Fragment>
   <div class="tgrid" data-l="own">
     <div class="col c-a">
       <Panel hid="hd-z" title="z 平面" class="a-z">
@@ -50,7 +50,7 @@ const prm = (k: string) => {
         <div class="ptab">
           <ChoiceRow k="pre" name="プリセット" sub="よく使う配置" choices={PRESETS.map((p) => [p.v, p.name, p.t] as const)} value={PRESET0} layout="chips" />
           {SEL.map((d) => <ParamRow d={d} />)}
-          <ChoiceRow k="km" sym="<i>k</i>" nm="k" name="利得" sub="H(z) に掛ける定数。1 なら振幅は線の長さの積の比そのもの" choices={GAINS} value={GAIN0} />
+          <ChoiceRow k="km" sym="<i>k</i>" nm="k" name="利得" sub="H(z) に掛ける定数。1 なら振幅は零点までの長さの積 ÷ 極までの長さの積" choices={GAINS} value={GAIN0} />
         </div>
         <More id="g-z"><div class="ptab"><ParamRow d={prm('fs')} /></div></More>
       </Panel>
@@ -102,7 +102,7 @@ const prm = (k: string) => {
 
     <div class="col c-b">
       <Panel hid="hd-fr" title="周波数特性" class="a-fr">
-        <Seg slot="aux" id="p-ch2" label="CH2 に描くもの" choices={[['ph', '位相', '位相 ∠H'], ['gd', '群遅延', '群遅延 τ = −dφ/dω（サンプル）']]} value="ph" />
+        <Seg slot="aux" id="p-ch2" label="CH2 の表示" choices={[['ph', '位相', '位相 ∠H'], ['gd', '群遅延', '群遅延 τ = −dφ/dω（サンプル）']]} value="ph" />
         <div class="sbar">
           <button type="button" class="tg" id="ch1f" aria-pressed="true" title="振幅"><i class="sw" aria-hidden="true"></i>CH1 MAG <b id="fr-vd"></b>/div</button>
           <button type="button" class="tg" id="ch2f" aria-pressed="true" title="位相か群遅延"><i class="sw c2" aria-hidden="true"></i>CH2 <span id="fr-c2"></span> <b id="fr-vd2"></b>/div</button>
@@ -129,8 +129,8 @@ const prm = (k: string) => {
         <div class="geq" id="geo-eq"></div>
         <div class="stw pz-sc">
           <table class="stab gtab" id="geo-tab">
-            <caption class="sr">e の jω 乗から各根への線の長さと角度</caption>
-            <thead><tr><th scope="col">根</th><th scope="col">位置</th><th scope="col">長さ <i>d</i></th><th scope="col">角度 <i>φ</i></th></tr></thead>
+            <caption class="sr">e の jω 乗から極と零点への線の長さと角度</caption>
+            <thead><tr><th scope="col">点</th><th scope="col">位置</th><th scope="col">長さ <i>d</i></th><th scope="col">角度 <i>φ</i></th></tr></thead>
             <tbody></tbody>
           </table>
         </div>

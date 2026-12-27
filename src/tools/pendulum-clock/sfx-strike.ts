@@ -529,7 +529,7 @@ function knock(
 export type SfxKind = 'gong' | 'clickT' | 'clickS' | 'lock';
 /** 開いたときに作っておく音（ゴングは初めて鳴らすときに作る） */
 export const SFX_PRELOAD: readonly SfxKind[] = ['clickT', 'clickS', 'lock'];
-/** 出来事 1 つで鳴らす音。dt は出来事の時刻からのずれ [s] */
+/** イベント 1 つで鳴らす音。dt はイベントの時刻からのずれ [s] */
 export interface Cue {
   kind: SfxKind;
   gain: number;
@@ -538,8 +538,8 @@ export interface Cue {
 /** 音圧 [Pa] から音の値へ（ページの他の音と大きさをそろえる値） */
 const K_GONG = 7;
 /**
- * 出来事を音へ割り当てる（時打ち・こはぜ・止めの音）。live は実際の速さ以下で動かしているとき。
- * 刻む音は sfx-tick.ts が受け持つ
+ * イベントを音へ割り当てる（時打ち・こはぜ・止めの音）。live は実際の速さ以下で動かしているとき。
+ * 刻む音は sfx-tick.ts が担当する
  */
 export function cue(e: ClockEvent, live: boolean): Cue[] {
   if (e.k === 'click') return [{ kind: e.w === 'T' ? 'clickT' : 'clickS', gain: 0.22 }];

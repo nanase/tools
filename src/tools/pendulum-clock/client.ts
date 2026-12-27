@@ -1,5 +1,5 @@
 /**
- * 振り子時計のページの入口。時計の模型を毎フレーム進めて描く。
+ * 振り子時計のページの初期化。時計のモデルを毎フレーム進めて描く。
  * 状態をブラウザに保存し、開き直すと閉じていた間を表で進めて戻す。
  * 1/10・早送りから実際の速さに戻しても、進めた結果（時刻とゼンマイ）のまま続ける
  */
@@ -116,12 +116,12 @@ function capture(el: Element, id: number): void {
   try {
     el.setPointerCapture(id);
   } catch {
-    /* 結びつけられなくても、押した所の処理は続ける */
+    /* ポインタを捕捉できなくても、押した位置の処理は続ける */
   }
 }
 
 /* ===== ゼンマイ・振り子・揺れ・時刻合わせ ===== */
-/* ゼンマイのバー: 押した所（ドラッグした所）まで巻く・緩める。矢印キーで 1/4 回転ずつ */
+/* ゼンマイのバー: クリックした位置（ドラッグした位置）まで巻く・緩める。矢印キーで 1/4 回転ずつ */
 for (const bar of $$<HTMLElement>('[data-bar]')) {
   const k = bar.dataset.bar as 'T' | 'S',
     cur = () => (k === 'T' ? clock.nT : clock.nS);
@@ -313,7 +313,7 @@ function zoomAt(k: number, px: number, py: number): void {
     },
     { passive: false },
   );
-  /* おもりをつかむ: 押した所から吊り点を見た角を、振り子の目標の角にする */
+  /* おもりをつかむ: 押した位置から吊り点を見た角を、振り子の目標の角にする */
   let grabId: number | null = null;
   const grabAt = (e: PointerEvent) => {
     const r = front.getBoundingClientRect(),
@@ -438,7 +438,7 @@ function zoomAt(k: number, px: number, py: number): void {
   front.addEventListener('dblclick', toFull);
   $('#pc-zin').addEventListener('click', () => zoomAt(1.5, front.clientWidth / 2, front.clientHeight / 2));
   $('#pc-zout').addEventListener('click', () => zoomAt(1 / 1.5, front.clientWidth / 2, front.clientHeight / 2));
-  /* 全体の図: 押した所を表示の中心にする（全体を映しているときは高さ 50 mm まで寄る） */
+  /* 全体の図: クリックした位置を表示の中心にする（全体を映しているときは高さ 50 mm まで寄る） */
   const go = (e: PointerEvent) => {
     const r = mini.getBoundingClientRect(),
       v = viewOf(mini);
@@ -737,7 +737,7 @@ const caseCh = new Choice<'on' | 'off'>($('#p-case'), (v) => {
 SND.case = caseCh.value === 'on';
 SND.room = roomCh.value;
 
-/** 出来事は 1 こまの間に起きる。こまの終わりからのずれを保って、少し遅らせて鳴らす */
+/** イベントは 1 フレームの間に起きる。フレームの終わりからのずれを保って、少し遅らせて鳴らす */
 const LAG = 0.06;
 /** w: こまの時刻 [s] */
 function sounds(w: number): void {

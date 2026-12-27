@@ -12,7 +12,7 @@
 
 @media (--max-479){.ptype button,#p-method button{padding:0 6px}}
 
-/* 表示窓: CH の切替、カーソル、仕様の枠、インパルス応答の棒、窓 */
+/* 表示窓: CH の切替、カーソル、仕様の範囲、インパルス応答の縦線、窓 */
 .sw.sp{height:0;background:none;border-top:2px dashed var(--screen-ink);border-radius:0}
 .tg[aria-pressed="false"] .sw.sp{box-shadow:none;opacity:.5}
 .spec{fill:none;stroke:var(--screen-ink);stroke-width:1.3;stroke-dasharray:6 3;opacity:.9}
@@ -29,7 +29,7 @@
 .zsel{fill:none;stroke:var(--screen-ink);stroke-width:1.2}
 .zsw{display:inline-block;width:9px;height:9px;border:2px solid var(--ch1);border-radius:50%}
 
-/* カットオフ周波数の行の項目名: 取っておく高さを枠の幅で測るため、名前の欄を幅いっぱいにする */
+/* カットオフ周波数の行の項目名: 取っておく高さをパネルの幅で測るため、名前の欄を幅いっぱいにする */
 #n-f1{flex-grow:1}
 
 /* 計算結果 */
@@ -39,7 +39,7 @@
 .cbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
 /* タップ数で行の数が変わるので、上限ではなく高さを決めて中をスクロールさせる */
 .coefs{height:340px;margin:0;overflow:auto;padding:10px 12px;background:var(--inset);border-radius:var(--r);font:500 12.5px/1.6 var(--mono);color:var(--ink);white-space:pre;tab-size:4}
-/* PC では隣の零点の枠の高さに合わせる */
+/* PC では隣の零点のパネルの高さに合わせる */
 @media (--pc){.coefs{height:452px}}
 
 /* 動作原理と式 */

@@ -18,7 +18,7 @@ import { acoustics, BANDS, C0, dist, NB, type Room } from './room';
 
 /**
  * 周波数 f [Hz] での帯域 b の重み。隣り合う中心周波数の間を、対数周波数で cos² と sin² で受け渡す。
- * どの f でも帯域の重みの和は 1。最も低い帯域は 125 Hz より下、最も高い帯域は 4 kHz より上をすべて受け持つ
+ * どの f でも帯域の重みの和は 1。最も低い帯域は 125 Hz より下、最も高い帯域は 4 kHz より上をすべて含む
  */
 export function bandWeight(b: number, f: number): number {
   if (f <= 0) return b === 0 ? 1 : 0;
@@ -177,7 +177,7 @@ const BIN = 0.005;
 
 /**
  * 帯域 b の鏡像の反射の強さ（区間 BIN ごとのエネルギー）を、指数 E(t) = K e^{−t/τ} に最小二乗で当てはめる。
- * 区間は [t1, t2)。返すのは [ln K, 1/τ]（1 標本あたりのエネルギー）
+ * 区間は [t1, t2)。返すのは [ln K, 1/τ]（1 サンプルあたりのエネルギー）
  */
 function fitDecay(im: Images, b: number, t1: number, t2: number, fs: number): [number, number] | null {
   const nb = Math.floor((t2 - t1) / BIN);
@@ -216,7 +216,7 @@ export function synth(room: Room, o: SynthOpts): Synth {
     ac = acoustics(room),
     im = images(room, { tMax: dur, nMax: ac.closed ? (o.nMax ?? 20000) : undefined, c }),
     xs = Array.from({ length: NB }, () => new Float64Array(L));
-  /* 鏡像: 届く時刻を 2 つの標本に線形に分ける */
+  /* 鏡像: 届く時刻を 2 つのサンプルに線形に分ける */
   for (let i = 0; i < im.n; i++) {
     const u = im.t[i] * fs,
       k = Math.floor(u),
@@ -327,7 +327,7 @@ export interface Params {
   d50: number[];
 }
 
-/** 直接音の届く標本 k0 から測った、[k0 + a, k0 + b) のエネルギー */
+/** 直接音の届くサンプル k0 から測った、[k0 + a, k0 + b) のエネルギー */
 function energy(h: ArrayLike<number>, k1: number, k2: number): number {
   let s = 0;
   for (let i = Math.max(0, k1); i < Math.min(h.length, k2); i++) s += h[i] * h[i];
@@ -357,7 +357,7 @@ export function params(h: ArrayLike<number>, fs: number, t0: number): Params {
 
 /* ---------- 直接音・初期反射・後部残響 ---------- */
 
-/** 初期反射と後部残響の境目（直接音から） [s]。C80 と同じ 80 ms（部屋ごとの混合時間は図に印だけ出す） */
+/** 初期反射と後部残響の境目（直接音から） [s]。C80 と同じ 80 ms（部屋ごとの混合時間は図にマークだけ出す） */
 export const EARLY_S = 0.08;
 
 export type Part = 'direct' | 'early' | 'late';

@@ -9,21 +9,21 @@ const e_ = (s: string) => subMi(s, 'e');
 const MR = '<msub><mi>M</mi><mi>r</mi></msub>';
 ---
 <h3>聞こえるのは少し前に出た音</h3>
-<p>時刻 <math><mi>t</mi></math> に聞き手 <math set:html={bold('L')} /> に届く音は、音源 <math set:html={bold('S')} /> が放射時刻 <math set:html={e_('<mi>t</mi>')} /> に出した音です<Cite n={1} />。図の点線の、音源の側の端が <math set:html={`${bold('S')}<mo stretchy="false">(</mo>${e_('<mi>t</mi>')}<mo stretchy="false">)</mo>`} /> です。</p>
+<p>時刻 <math><mi>t</mi></math> に聞き手 <math set:html={bold('L')} /> に届く音は、音源 <math set:html={bold('S')} /> が放射時刻 <math set:html={e_('<mi>t</mi>')} /> に出した音です<Cite n={1} />。図の点線の音源側の端が <math set:html={`${bold('S')}<mo stretchy="false">(</mo>${e_('<mi>t</mi>')}<mo stretchy="false">)</mo>`} /> です。</p>
 <div class="eqs">
   <math display="block" set:html={`<mi>c</mi><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo>${e_('<mi>t</mi>')}<mo stretchy="false">)</mo><mo>=</mo><mo>|</mo>${bold('L')}<mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo>${bold('S')}<mo stretchy="false">(</mo>${e_('<mi>t</mi>')}<mo stretchy="false">)</mo><mo>|</mo>`} />
 </div>
 
 <h3>周波数</h3>
-<p>ドップラー効果は Doppler が 1842 年に唱え<Cite n={9} />、Buys Ballot が 1845 年に列車の上で吹いたラッパの音で確かめました<Cite n={10} />。</p>
-<p>上の式を <math><mi>t</mi></math> で微分すると、放射時刻の進む速さが出ます。音源が出した周波数 <math><msub><mi>f</mi><mn>0</mn></msub></math> の音はこの比だけ高く（低く）聞こえます<Cite n={1} />。</p>
+<p>ドップラー効果は Doppler が 1842 年に提唱し<Cite n={9} />、Buys Ballot が 1845 年に列車の上で吹いたラッパの音で実証しました<Cite n={10} />。</p>
+<p>上の式を <math><mi>t</mi></math> で微分すると、放射時刻の進む速さが求まります。音源が出した周波数 <math><msub><mi>f</mi><mn>0</mn></msub></math> の音はこの比だけ高く（低く）聞こえます<Cite n={1} />。</p>
 <div class="eqs">
   <math display="block" set:html={`${fracRow('<mi>f</mi>', '<msub><mi>f</mi><mn>0</mn></msub>')}<mo>=</mo>${fracRow(`<mi>d</mi>${e_('<mi>t</mi>')}`, '<mi>d</mi><mi>t</mi>')}<mo>=</mo>${fracRow(`<mi>c</mi><mo>−</mo>${bold('n')}<mo>·</mo>${bold('U')}`, `<mi>c</mi><mo>−</mo>${bold('n')}<mo>·</mo>${bold('V')}`)}`} />
   <math display="block" set:html={`<mtext>真っすぐ近づく</mtext><mspace width="0.5em"/>${fracRow('<mn>1</mn>', '<mn>1</mn><mo>−</mo><mi>M</mi>')}<mo>,</mo><mspace width="1em"/><mtext>遠ざかる</mtext><mspace width="0.5em"/>${fracRow('<mn>1</mn>', '<mn>1</mn><mo>+</mo><mi>M</mi>')}`} />
 </div>
 <dl class="syms">
-  <dt><math set:html={bold('n')} /></dt><dd>放射した位置から聞き手への向き（長さ 1）</dd>
-  <dt><math set:html={`${bold('V')}<mo>,</mo><mspace width="0.3em"/>${bold('U')}`} /></dt><dd>放射したときの音源の速度・いまの聞き手の速度</dd>
+  <dt><math set:html={bold('n')} /></dt><dd>放射した位置から聞き手へ向かう単位ベクトル</dd>
+  <dt><math set:html={`${bold('V')}<mo>,</mo><mspace width="0.3em"/>${bold('U')}`} /></dt><dd>放射したときの音源の速度・現在の聞き手の速度</dd>
   <dt><math><mi>M</mi></math></dt><dd>音源のマッハ数 <math><mi>v</mi><mo>/</mo><mi>c</mi></math></dd>
 </dl>
 <ul class="tl">
@@ -31,47 +31,47 @@ const MR = '<msub><mi>M</mi><mi>r</mi></msub>';
   <li>真横で出た音（<math set:html={`${bold('n')}<mo>⊥</mo>${bold('V')}`} />）は <math><msub><mi>f</mi><mn>0</mn></msub></math> のまま。届くのは真横を過ぎてから <math><mi>d</mi><mo>/</mo><mi>c</mi></math> 後</li>
 </ul>
 
-<h3>大きさ</h3>
-<p>動く点音源の遠方の音圧は、止まっているときの <math><mn>1</mn><mo>/</mo><mi>r</mi></math> に <math set:html={`<mn>1</mn><mo>/</mo>${squareRow(`<mn>1</mn><mo>−</mo>${MR}`)}`} /> が掛かります<Cite n={1} />。近づく向きで大きく、遠ざかる向きで小さくなります。</p>
+<h3>音の大きさ</h3>
+<p>動く点音源の遠方の音圧は、静止しているときの <math><mn>1</mn><mo>/</mo><mi>r</mi></math> に <math set:html={`<mn>1</mn><mo>/</mo>${squareRow(`<mn>1</mn><mo>−</mo>${MR}`)}`} /> が掛かります<Cite n={1} />。近づくときは大きく、遠ざかるときは小さくなります。</p>
 <div class="eqs">
   <math display="block" set:html={`<mi>p</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo>${fracRow(`<msub><mi>r</mi><mn>0</mn></msub>`, `<mi>r</mi>${squareRow(`<mn>1</mn><mo>−</mo>${MR}`)}`)}<mspace width="0.2em"/><msub><mi>p</mi><mn>0</mn></msub><mo stretchy="false">(</mo>${e_('<mi>t</mi>')}<mo stretchy="false">)</mo><mo>,</mo><mspace width="1em"/>${MR}<mo>=</mo>${fracRow(`${bold('n')}<mo>·</mo>${bold('V')}`, '<mi>c</mi>')}`} />
 </div>
 <ul class="tl">
   <li>空気の吸収: 距離 <math><mi>r</mi></math> で <math><mi>α</mi><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">)</mo><mi>r</mi></math> [dB] 減る。<math><mi>α</mi></math> は ISO 9613-1 の式で、気温・湿度・周波数で決まる<Cite n={2} />。20 °C・50 % では 1 kHz で 4.7 dB/km、4 kHz で 30 dB/km</li>
-  <li>地面の反射: アスファルトは流れ抵抗が大きく（20000 kPa·s/m² ほど）、音をほぼそのまま返す<Cite n={7} /><Cite n={8} />。地面の下の鏡像の音源からの音を足す。2 つの道のりの差で打ち消し合う周波数が、すれ違いとともに動く</li>
+  <li>地面の反射: アスファルトは流れ抵抗が大きく（20000 kPa·s/m² ほど）、音をほぼそのまま反射する<Cite n={7} /><Cite n={8} />。地面の下にある鏡像の音源からの音を加える。2 つの経路の差で打ち消し合う周波数が、すれ違いとともに変わる</li>
 </ul>
 
 <h3>音速を超えると</h3>
-<p>音源が音速より速いと、放射時刻の式の解は 0 か 2 つになります<Cite n={1} />。波面の包絡がマッハコーンで、聞き手はマッハコーンが来るまで何も聞かず、来た後は 2 つの音を同時に聞きます。</p>
+<p>音源が音速より速いと、放射時刻の式の解は 0 か 2 つになります<Cite n={1} />。波面の包絡がマッハコーンです。聞き手にはマッハコーンが届くまで何も聞こえず、届いた後は 2 つの音が同時に聞こえます。</p>
 <div class="eqs">
   <math display="block" set:html={`<mi>sin</mi><mi>μ</mi><mo>=</mo>${fracRow('<mn>1</mn>', '<mi>M</mi>')}`} />
 </div>
 <ul class="tl">
-  <li>マッハコーンの上では 2 つの解が重なり <math set:html={`<mn>1</mn><mo>−</mo>${MR}<mo>=</mo><mn>0</mn>`} />。大きさの式は限りなく大きくなるので、このツールでは抑える（下の「このツールで決めたこと」）</li>
-  <li>先に出た音（近づいていたときの音）は <math set:html={`${fracRow(`<mi>d</mi>${e_('<mi>t</mi>')}`, '<mi>d</mi><mi>t</mi>')}<mo>&lt;</mo><mn>0</mn>`} /> で、逆回しに聞こえる</li>
-  <li>本物のソニックブームは、機体が空気を押しのけてできる N 字形の圧力の波で、音が強すぎて線形の式から外れる。このツールは音源（サイレンなど）の音を線形の式で伝えるだけで、ブームは作らない</li>
+  <li>マッハコーンの上では 2 つの解が重なり <math set:html={`<mn>1</mn><mo>−</mo>${MR}<mo>=</mo><mn>0</mn>`} />。音圧の式は無限大になるので、このツールでは上限を設ける（下の「このツールで決めたこと」）</li>
+  <li>先に出た音（近づいていたときの音）は <math set:html={`${fracRow(`<mi>d</mi>${e_('<mi>t</mi>')}`, '<mi>d</mi><mi>t</mi>')}<mo>&lt;</mo><mn>0</mn>`} /> で、逆再生のように聞こえる</li>
+  <li>本物のソニックブームは、機体が空気を押しのけてできる N 字形の圧力波で、強すぎて線形の式では表せない。このツールは音源（サイレンなど）の音を線形の式で伝えるだけで、ソニックブームは再現しない</li>
 </ul>
 <p>マッハ角の式は NASA の解説によります<Cite n={3} />。</p>
 
-<h3>音の作り方</h3>
+<h3>音の計算</h3>
 <ol class="flow">
-  <li>音源の音を放射時刻ごとにためる</li>
+  <li>音源の音を放射時刻ごとに記録する</li>
   <li>聞き手の時刻ごとに放射時刻の解を探す</li>
-  <li>その時刻の音を補間して読む</li>
-  <li>距離・吸収・反射を掛けて足す</li>
+  <li>その時刻の音を補間して読み出す</li>
+  <li>距離減衰・吸収・反射を反映して足し合わせる</li>
 </ol>
-<p>読む速さが <math set:html={fracRow(`<mi>d</mi>${e_('<mi>t</mi>')}`, '<mi>d</mi><mi>t</mi>')} /> になるので、周波数の式を使わずに音の高さが変わります（可変の遅延線<Cite n={4} />）。音源が動いても聞き手が動いても、ドラッグで不規則に動かしても同じ計算です。</p>
+<p>読み出す速さが <math set:html={fracRow(`<mi>d</mi>${e_('<mi>t</mi>')}`, '<mi>d</mi><mi>t</mi>')} /> になるので、周波数の式を使わずに音の高さが変わります（可変遅延線<Cite n={4} />）。音源が動いても聞き手が動いても、ドラッグで不規則に動かしても同じ計算です。</p>
 <ul class="tl">
-  <li>速く読むと高い倍音がナイキスト周波数を超えて折り返すので、帯域を半分ずつ狭めた写しもためておき、読む速さに合う写しを読む</li>
+  <li>速く読み出すと高い倍音がナイキスト周波数を超えて折り返すので、帯域を半分ずつ狭めた信号も記録しておき、読み出す速さに合うものを使う</li>
 </ul>
 
 <h3>音源</h3>
 <div class="tt-w"><table class="tt">
-  <thead><tr><th>音源</th><th>音</th><th>大きさ</th></tr></thead>
+  <thead><tr><th>音源</th><th>音</th><th>音圧レベル</th></tr></thead>
   <tbody>
     <tr><td>救急車のサイレン</td><td>ピー 960 Hz・ポー 770 Hz を 0.65 s ずつ、ビブラート 10 Hz<Cite n={5} /></td><td>前方 20 m で 90〜120 dB<Cite n={5} /></td></tr>
     <tr><td>電車の警笛</td><td>370 Hz ± 20 Hz と 660 Hz ± 30 Hz（EN 15153-2 の組み合わせの 1 つ）<Cite n={6} /></td><td>25 m で 101〜109 dB(C)<Cite n={6} /></td></tr>
-    <tr><td>エンジン</td><td><a href="/tools/engine/">エンジン</a>のページの CT125（JA65）を、速さに合うギアと回転数で回す</td><td>模型の音圧（排気口から 0.5 m で 104〜111 dB）</td></tr>
+    <tr><td>エンジン</td><td><a href="/tools/engine/">エンジン</a>のページの CT125（JA65）を、速さに合うギアと回転数で回す</td><td>モデルの音圧レベル（排気口から 0.5 m で 104〜111 dB）</td></tr>
     <tr><td>正弦波</td><td>100〜4000 Hz</td><td>10 m で 90 dB</td></tr>
   </tbody>
 </table></div>
@@ -79,14 +79,14 @@ const MR = '<msub><mi>M</mi><mi>r</mi></msub>';
 <h3>このツールで決めたこと</h3>
 <ul class="tl">
   <li>音速は 20 °C の 343.2 m/s を絶対温度の平方根に比例させて換算する</li>
-  <li><math set:html={`<mo>|</mo><mn>1</mn><mo>−</mo>${MR}<mo>|</mo>`} /> は 0.1 より小さくしない（マッハコーンの上で無限大にしない）。近すぎる所は 1 m とみなす</li>
-  <li>空気の吸収は 1 次の低域通過 4 段で近似し、吸収が 10 dB になる周波数で式に合わせる。10 dB までの周波数では式との差が 2.5 dB 以内（20 m〜3 km）</li>
-  <li>地面は平らで硬く、反射の係数は 1</li>
-  <li>サイレンは奇数倍音（矩形波に近い）、警笛はすべての倍音（のこぎり波に近い）。ビブラートの深さは 30 %。大きさは範囲の中ほど（サイレン 20 m で 105 dB、警笛 25 m で 105 dB）</li>
+  <li><math set:html={`<mo>|</mo><mn>1</mn><mo>−</mo>${MR}<mo>|</mo>`} /> は 0.1 を下限とする（マッハコーンの上で無限大にしないため）。距離が 1 m より近いときは 1 m とみなす</li>
+  <li>空気の吸収は 1 次のローパスフィルタ 4 段で近似し、吸収が 10 dB になる周波数で式に合わせる。10 dB までの周波数では式との差が 2.5 dB 以内（20 m〜3 km）</li>
+  <li>地面は平らで硬く、反射係数は 1</li>
+  <li>サイレンは奇数倍音（矩形波に近い）、警笛はすべての倍音（のこぎり波に近い）。ビブラートの深さは 30 %。音圧レベルは範囲の中ほど（サイレン 20 m で 105 dB、警笛 25 m で 105 dB）</li>
   <li>エンジンは 5500 rpm を超えたら上のギアにする。計算結果の音圧レベルは 0.5 m で 108 dB とする</li>
   <li>高さはサイレン 2 m・警笛 3 m・エンジン 0.3 m・正弦波 1 m、聞き手の耳 1.5 m</li>
-  <li>図の波面はストロボで照らしたように描く。図の幅の 1/12 ごとに出た 9 本を、2 秒で 1 間隔ぶん広げる</li>
-  <li>図の波は、地面の上の音源の位置を中心とする半球で描く。地面や建物で反射した波は描かない</li>
+  <li>図の波面は実際の速さでは目で追えないので、ストロボで照らしたように見かけの動きを遅くして描く。図の幅の 1/12 の間隔で 9 本を並べ、2 秒で 1 間隔分だけ広げる</li>
+  <li>図の波は地面の上の音源の位置を中心とする半球で描く。地面や建物で反射した波は描かない</li>
   <li>図の乗り物と人は実際より大きく描き、位置と波は縮尺に合わせる。縮尺が小さくて聞き手が車道に入るときは、聞き手だけを道の外へずらして描く</li>
 </ul>
 
@@ -95,7 +95,7 @@ const MR = '<msub><mi>M</mi><mi>r</mi></msub>';
   <Ref for="放射時刻・周波数・動く点音源の音圧">S. W. Rienstra, A. Hirschberg: An Introduction to Acoustics, Eindhoven University of Technology（2026-09-06 版）, 9.2 節 式 (9.18)〜(9.21). <a target="_blank" rel="noopener" href="https://sjoerdr.win.tue.nl/papers/boek.pdf">PDF</a></Ref>
   <Ref for="空気の吸収">ISO 9613-1:1993 Acoustics — Attenuation of sound during propagation outdoors — Part 1: Calculation of the absorption of sound by the atmosphere</Ref>
   <Ref for="マッハ角">NASA Glenn Research Center: Mach Angle. <a target="_blank" rel="noopener" href="https://www.grc.nasa.gov/www/k-12/airplane/machang.html">Web</a></Ref>
-  <Ref for="可変の遅延線">J. O. Smith, S. Serafin, J. Abel, D. Berners: Doppler Simulation and the Leslie, Proc. DAFx-02, Hamburg (2002). <a target="_blank" rel="noopener" href="https://ccrma.stanford.edu/~jos/doppler/dafx02.pdf">PDF</a></Ref>
+  <Ref for="可変遅延線">J. O. Smith, S. Serafin, J. Abel, D. Berners: Doppler Simulation and the Leslie, Proc. DAFx-02, Hamburg (2002). <a target="_blank" rel="noopener" href="https://ccrma.stanford.edu/~jos/doppler/dafx02.pdf">PDF</a></Ref>
   <Ref for="救急車のサイレン">矢ヶ崎 孝・目黒 公一郎: 救急車電子サイレン音の分析結果について, 消防科学研究所報 30 号, pp. 109–123 (1993). <a target="_blank" rel="noopener" href="https://www.tfd.metro.tokyo.lg.jp/content/safetyreport/000007279.pdf">PDF</a></Ref>
   <Ref for="電車の警笛">Zöllner: Makrofon Signal Horn（カタログ）. <a target="_blank" rel="noopener" href="https://railway-news.com/wp-content/uploads/2022/07/Zollner-Makrofon-Signal-Horn.pdf">PDF</a></Ref>
   <Ref for="地面の流れ抵抗">FHWA: Ground and Pavement Effects using FHWA's Traffic Noise Model 2.5, 表 3・表 4. <a target="_blank" rel="noopener" href="https://www.fhwa.dot.gov/Environment/noise/resources/ground_and_pavement_effects/gpeffects02.cfm">Web</a></Ref>

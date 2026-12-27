@@ -25,7 +25,7 @@ export const CNT: GearDef[] = [
   { k: 'C3', g: 3, x: [62, 71], z: 23, r: 26.7, kind: 'slide' },
   { k: 'C1', g: 1, x: [77, 86], z: 35, r: 35.7, kind: 'free' },
 ];
-const KIND: Record<Kind, string> = { free: '空転するギア', slide: 'スライドするギア', fix: '軸に固定のギア' };
+const KIND: Record<Kind, string> = { free: '空転する歯車', slide: 'スライドする歯車', fix: '軸に固定の歯車' };
 /** 軸の間隔と、ドグの長さ（軸に沿った向き） */
 export const GAP = 50,
   DOG_L = 4;

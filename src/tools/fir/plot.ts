@@ -1,6 +1,6 @@
 /**
- * 表示窓に描く SVG の組み立て（DOM に依存しない）: 周波数特性（線形の周波数軸と仕様の枠）、
- * インパルス応答（係数の棒・理想の応答・窓）、z 平面の零点
+ * 表示窓に描く SVG の組み立て（DOM に依存しない）: 周波数特性（線形の周波数軸と仕様の範囲）、
+ * インパルス応答（係数の縦線・理想の応答・窓）、z 平面の零点
  */
 import { ampDb } from '@lib/num/db';
 import { parts, sig } from '@lib/num/format';
@@ -42,7 +42,7 @@ export interface FrIn {
 export interface FrPlot {
   mag: string;
   ch2: string;
-  /** 仕様の枠 */
+  /** 仕様の範囲 */
   mask: string;
   axes: string;
   /** CH1・CH2 の 1 div あたりの表記（単位つき） */
@@ -100,7 +100,7 @@ export function frPlot(p: FrIn): FrPlot {
       ch2 === 'ph' ? (v: number) => clampY(((top - v) / pdv) * DV, SH) : (v: number) => clampY(SH - (v / gdv) * DV, SH);
   const tr = (v: (k: number) => number, y: (x: number) => number, brk: boolean) => decimatedPath(K, xk, v, y, { brk });
 
-  /* 仕様の枠: 通過域は 1 ± δp、阻止域は δs。遷移帯域側の端は縦線で閉じる */
+  /* 仕様の範囲: 通過域は 1 ± δp、阻止域は δs。遷移帯域側の端は縦線で閉じる */
   let mask = '';
   const x = (f: number) => X(f).toFixed(1);
   for (const b of p.bands) {

@@ -172,7 +172,7 @@ export interface Judge {
   main: Comp;
   /** 主な成分の復元される周波数 */
   fa: number;
-  /** 1 周期の標本の数（fs / f） */
+  /** 1 周期のサンプルの数（fs / f） */
   spp: number;
   /** 折り返す成分（標本化周波数の半分以上で、ローパスで除かれないもの） */
   over: Comp[];
@@ -213,7 +213,7 @@ export function reconAt(sig: Sig, fs: number, aa: boolean, ts: ArrayLike<number>
   return y;
 }
 
-/* ---------- 自動で下げる: 16 kHz から 700 Hz まで 8 秒で下げる、の 10 秒のくり返し ---------- */
+/* ---------- 自動で下げる: 16 kHz から 700 Hz まで 8 秒で下げる、の 10 秒の繰り返し ---------- */
 export const CYC = 10,
   FS_HI = 16000,
   FS_LO = 700;

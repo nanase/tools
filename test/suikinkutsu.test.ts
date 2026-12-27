@@ -153,7 +153,7 @@ describe('音', () => {
     const m = solve(jarOf()),
       s = new Synth(FS),
       q = { f: m.f, d: m.d, g: Float64Array.from({ length: m.n }, (_, i) => gain(m, i)) },
-      /** sec 秒の間の、隣の標本との差の最大 */
+      /** sec 秒の間の、隣のサンプルとの差の最大 */
       jump = (sec: number): number => {
         let d = 0,
           was = s.next();

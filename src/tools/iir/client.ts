@@ -1,5 +1,5 @@
 /**
- * IIR フィルタのページの入口: 入力 → 設計 → 計算結果・周波数特性・極と零点・時間応答・係数・代入式、
+ * IIR フィルタのページの初期化: 入力 → 設計 → 計算結果・周波数特性・極と零点・時間応答・係数・代入式、
  * 試聴（Web Audio。再生装置のサンプリング周波数で設計し直した双2次の縦続）
  */
 
@@ -197,7 +197,7 @@ function reconcile(): void {
     G.set(k, vs[i], { silent: true });
     first ??= k;
   });
-  if (first) G.note(first, '端の並びに合わせて、周波数を直しました', 'er');
+  if (first) G.note(first, '通過域端と阻止域端の大小関係に合わせて周波数を修正しました', 'er');
 }
 
 /**
@@ -256,7 +256,7 @@ function applyState(): void {
   else if (cmp === 'imp') {
     cmp = 'ana';
     cmp$.set('ana');
-    cmp$.note('HPF・BSF ではインパルス不変法を使えないため、アナログと比べます', 'er');
+    cmp$.note('HPF・BSF ではインパルス不変法を使えないため、アナログと比較します。', 'er');
   }
 }
 
@@ -756,14 +756,14 @@ G.on('fs', (fs) => {
   if (top >= (fs / 2) * (1 - 1e-9)) {
     const r = fs / lastFs;
     for (const k of EDGES) G.set(k, Number((G.get(k) * r).toPrecision(4)), { silent: true });
-    G.note('fs', '端の周波数を fs に比例させて下げました', 'er');
+    G.note('fs', '帯域の端の周波数を fs に比例させて下げました', 'er');
   }
   lastFs = fs;
   reconcile();
   patchEdges();
 });
 /*
- * 端の行の項目名は近似・応答・設計の方法で変わる。入りうる名前をすべて見えない形で項目名と同じ升に重ね、
+ * 端の行の項目名は近似・応答・設計の方法で変わる。入りうる名前をすべて見えない形で項目名と同じセルに重ね、
  * いちばん高い名前の分の高さを取っておく（測らずに組むので、欄の幅が変わっても崩れない。style.css の .iir-gh）
  */
 for (const k of EDGES) {

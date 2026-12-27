@@ -30,7 +30,7 @@ import { AA, al, aS, bS, cosw, fcS, fsS, sinw, w0 } from './math';
 
 /** 双2次フィルタとは */
 export const THY_WHAT =
-  `<p>双2次フィルタは入力 ${inl(sq('x'))} の今と 2 サンプル前までの値、出力 ${inl(sq('y'))} の 2 サンプル前までの値に係数を掛けて足し、次の出力を求める 2 次の IIR フィルタです。</p>` +
+  `<p>双2次フィルタは入力 ${inl(sq('x'))} の現在と 2 サンプル前までの値、出力 ${inl(sq('y'))} の 2 サンプル前までの値に係数を掛けて足し、次の出力を求める 2 次の IIR フィルタです。</p>` +
   `<p>伝達関数 ${inl(mi('H') + par(mi('z')))} の分子と分母がどちらも ${inl(zi(1))} の 2 次式なので、この名で呼ばれます。</p>`;
 
 /** 係数の求め方 */
@@ -44,7 +44,7 @@ export const THY_COEF =
   '</dl>' +
   '<ol class="flow" aria-label="係数を求める流れ">' +
   `<li><b>${[fcS, mi('Q'), mi('G'), fsS].map(inl).join('・')}</b><span>入力した値</span></li>` +
-  `<li><b>${[w0, al, AA].map(inl).join('・')}</b><span>種類によらない中間の量</span></li>` +
+  `<li><b>${[w0, al, AA].map(inl).join('・')}</b><span>種類によらない中間変数</span></li>` +
   `<li><b>${inl(row(bS(0), mo('…'), bS(2)))}・${inl(row(aS(0), mo('…'), aS(2)))}</b><span>種類ごとの式</span></li>` +
   '</ol>';
 

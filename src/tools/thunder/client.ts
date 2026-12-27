@@ -1,5 +1,5 @@
 /**
- * 雷鳴のページの入口: 入力 → 放電路・届く時刻・波形を Worker で計算 → 断面・届く量・波形・スペクトルを描く。
+ * 雷鳴のページの初期化: 入力 → 放電路・届く時刻・波形を Worker で計算 → 断面・届く量・波形・スペクトルを描く。
  * 光らせると、光った瞬間から AudioContext の時計で波面を広げ、今届いている所を断面と波形に重ねる。
  * 波形を押すかドラッグすると、その時刻の様子を描き、そこから鳴らす（鳴らしている間はすぐ、止まっている間は次に光らせたとき）。
  * 一時停止すると今の時刻で止まり、次はそこから鳴らす。最初からのボタンで光る前へ戻す。
@@ -307,14 +307,14 @@ function outputs(): void {
   html('#o-len', unit(len.toFixed(1), 's'));
   txt('#o-lens', last - r.d1 > 0.05 ? `山の反射を含めて ${(last - r.d0).toFixed(1)} s` : '最初の音から最後の音まで');
   html('#o-pk', peakHz ? unit(peakHz.toFixed(0), 'Hz') : DASH);
-  txt('#o-pks', `放電路のそばの N 波は ${fewPeak(Number(eCh.value), C).toFixed(0)} Hz`);
+  txt('#o-pks', `放電路の近くでのピークは ${fewPeak(Number(eCh.value), C).toFixed(0)} Hz`);
   const rel = ampDb(Math.max(r.peak, 1e-12) / Math.max(r.ref, 1e-12));
   html('#o-db', unit(`${rel >= 0.5 ? '+' : rel <= -0.5 ? '−' : '±'}${Math.abs(rel).toFixed(0)}`, 'dB'));
   const R = bendRadius(AIR0.t, V.lapse);
   if (Number.isFinite(R)) {
     const rng = audibleRange(CH0.base, SCENE0.ear, R);
     html('#o-rng', unit((rng / 1000).toFixed(1), 'km'));
-    txt('#o-rngs', d > rng ? '聞き手は影の領域の中（雲の中からの音はほとんど届かない）' : '聞き手は届く範囲の中');
+    txt('#o-rngs', d > rng ? '聞き手は範囲の外（雲の底からの音はほとんど届かない）' : '聞き手は範囲の中');
   } else {
     html('#o-rng', '制限なし');
     txt('#o-rngs', '気温が高さで変わらないので音は曲がりません');
@@ -349,7 +349,7 @@ function start(from?: number): void {
   play = { flash, skip, r: cur };
   cue = null;
   ppState();
-  txt('#th-live', from ? '続きから鳴らします' : '光りました');
+  txt('#th-live', from ? '続きから再生します' : '光りました');
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(frame);
 }
@@ -364,7 +364,7 @@ function frame(): void {
   draw(tau);
   raf = requestAnimationFrame(frame);
 }
-/** 再生・一時停止の印と名前: 鳴らしている間は一時停止、止まっているときは光らせる（途中なら続きから） */
+/** 再生・一時停止のアイコンと名前: 鳴らしている間は一時停止、止まっているときは光らせる（途中なら続きから） */
 function ppState(): void {
   const s = play ? '一時停止' : cue ? '続きから再生' : '光らせる';
   pp.classList.toggle('on', !!play);
@@ -411,7 +411,7 @@ home.addEventListener('click', () => {
 /* ---------- 時刻: 波形を押す・ドラッグして選ぶ ---------- */
 /** 指で横にこれだけ動くまでは、縦のスクロールかもしれないので時刻を変えない [px] */
 const SLOP = 4;
-/** on は時刻を選び始めたか、still は押した所から動いていないか、resume は離したら鳴らすか。先に置いた指だけを追う */
+/** on は時刻を選び始めたか、still は押した位置から動いていないか、resume は離したら鳴らすか。先に置いた指だけを追う */
 let seek: { id: number; x: number; y: number; on: boolean; still: boolean; resume: boolean } | null = null;
 function seekTo(tau: number): void {
   cue = Math.min(tEnd, Math.max(0, tau));
@@ -493,7 +493,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ---------- 聞き手・山をドラッグ ---------- */
-/** 押した所へ聞き手（か山）を動かす。落雷点をまたげば左右も変える */
+/** 押した位置へ聞き手（か山）を動かす。落雷点をまたげば左右も変える */
 function dragTo(e: PointerEvent): void {
   if (!dragView) return;
   const r = sec.getBoundingClientRect(),

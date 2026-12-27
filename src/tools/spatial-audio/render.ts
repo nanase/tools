@@ -46,7 +46,7 @@ export interface SceneSpec {
   cues: Cues;
 }
 
-/** 録音: くり返す波形と、大きさをそろえる係数 */
+/** 録音: 繰り返す波形と、大きさをそろえる係数 */
 export interface Clip {
   data: Float32Array;
   gain: number;
@@ -129,7 +129,7 @@ interface Voice {
   fade: number;
 }
 
-/** 8 本の遅延線（標本数は 48 kHz のとき。互いに素） */
+/** 8 本の遅延線（サンプル数は 48 kHz のとき。互いに素） */
 const LEN0 = [1031, 1327, 1523, 1871, 2053, 2311, 2647, 2953];
 class Fdn {
   private readonly bufs: Float32Array[];
@@ -155,7 +155,7 @@ class Fdn {
     this.preN = Math.max(1, Math.round(late.pre * fs));
     this.pre = new Float32Array(this.preN + 1);
   }
-  /** 入力 x の 1 標本を入れ、左右の出力を out に書く */
+  /** 入力 x の 1 サンプルを入れ、左右の出力を out に書く */
   step(x: number, out: [number, number]): void {
     const { bufs, idx, lp, g, o } = this;
     this.pre[this.pw] = x;
@@ -190,7 +190,7 @@ export class Binaural {
   private readonly K: number;
   private readonly B = (2 * CS) / HEAD_A;
   private readonly cRear: number;
-  /** 補間の速さ（1 標本あたり） */
+  /** 補間の速さ（1 サンプルあたり） */
   private readonly sm: number;
   constructor(readonly fs: number) {
     this.K = 2 * fs;
@@ -307,7 +307,7 @@ export class Binaural {
     }
   }
 
-  /** n 標本を L・R に書く（足さずに上書き） */
+  /** n サンプルを L・R に書く（足さずに上書き） */
   render(L: Float32Array, R: Float32Array, n: number): void {
     L.fill(0, 0, n);
     R.fill(0, 0, n);
@@ -320,7 +320,7 @@ export class Binaural {
     for (const v of this.voices) {
       const clip = this.clips.get(v.sound);
       this.targets(v, s);
-      /* 標本ごとの繰り返しで Map をたどらないよう、両耳の状態を配列にしておく */
+      /* サンプルごとの繰り返しで Map をたどらないよう、両耳の状態を配列にしておく */
       const ears = [...v.paths.values()].flat();
       for (const e of ears) {
         e.alpha += (e.at - e.alpha) * 0.3;

@@ -148,7 +148,7 @@ export const M = {
   floor: { c: [0.3, 0.31, 0.32], metal: 0, rough: 0.95, kind: 1 } as Mat,
   horn: paint(0.3, 0.025, 0.015, 0.42, 0),
 };
-/** 筒ごとの左端の位置と、受け持つ 2 音 */
+/** 筒ごとの左端の位置と、担当する 2 音 */
 export const DRUMS: readonly { x: number; t: readonly [number, number] }[] = [
   { x: -49.5, t: [0, 2] },
   { x: -37.5, t: [3, 4] },

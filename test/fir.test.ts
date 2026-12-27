@@ -430,7 +430,7 @@ describe('表示窓', () => {
     expect(f.dv1).toBe('15 dB');
     /* 0 dB は上から 1 div */
     expect(f.Ym(1)).toBeCloseTo(40, 9);
-    /* 仕様の枠: 通過域の端 4.5 kHz、阻止域の端 7.5 kHz に縦線 */
+    /* 仕様の範囲: 通過域の端 4.5 kHz、阻止域の端 7.5 kHz に縦線 */
     expect(f.mask).toContain('M75.0 40.1V280');
     expect(f.mask).toContain('M125.0 200.0V-40');
     /* 線形の縦軸は 0 … 1.2（下端の目盛りに丸め誤差を出さない） */

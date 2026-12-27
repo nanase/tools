@@ -65,9 +65,9 @@ const runSet = () => ({
   mass: VEHICLE + rider,
 });
 
-/* ---------- 図のための模型（音と同じ回転数・スロットルで回転数を保つ） ---------- */
+/* ---------- 図のためのモデル（音と同じ回転数・スロットルで回転数を保つ） ---------- */
 const VIS_FS = 48000;
-/** 図の模型の、直前の 1 サイクルの筒内の様子 */
+/** 図のモデルの、直前の 1 サイクルの筒内の様子 */
 const cycle = new CycleLog();
 const logCycle = (e: EngineSim) => cycle.record((e.phi * 180) / Math.PI, (e.pCyl - P_ATM) / 1000, e.firing);
 function makeVis(): EngineSim {
@@ -196,7 +196,7 @@ function showSpec(): void {
 }
 showSpec();
 
-/** エンジン・マフラーを替えたとき: 音の模型を替え（回っていれば回転と車体の状態を引き継ぐ）、図・曲線・諸元を作り直す */
+/** エンジン・マフラーを替えたとき: 音のモデルを替え（回っていれば回転と車体の状態を引き継ぐ）、図・曲線・諸元を作り直す */
 function rebuild(): void {
   spec = specOf(eng, muf);
   if (running) audio.start(eng, muf, runSet(), true);
@@ -225,7 +225,7 @@ function startRun(): Promise<boolean> {
   starting ??= (async () => {
     float.say('');
     if (!(await audio.ready())) {
-      float.say('この環境では音を鳴らせません');
+      float.say('この環境では音を鳴らせません。');
       return false;
     }
     if (!running) {
@@ -442,7 +442,7 @@ function drawCurve(): void {
     el('text', { x: Xr(r.powerRpm) + 8, y: Yp(r.power / 1000) - 8 }, `${r.power / 1000} kW`),
   );
   if (!curve) {
-    tqCurve.append(el('text', { x: SW / 2, y: H8 / 2, 'text-anchor': 'middle' }, '計算しています'));
+    tqCurve.append(el('text', { x: SW / 2, y: H8 / 2, 'text-anchor': 'middle' }, '計算中…'));
     return;
   }
   let dt = '',
@@ -462,7 +462,7 @@ function requestCurve(): void {
 }
 requestCurve();
 
-/* ---------- 筒内の圧力 ---------- */
+/* ---------- 筒内圧力 ---------- */
 const pvG = $<SVGGElement>('#pv-g'),
   pvAx = el('g', {}),
   pvOld = el('path', { class: 't1 dim' }),
@@ -538,14 +538,14 @@ const waveBox = $<HTMLDetailsElement>('details.a-wave'),
     ax.append(el('text', { x: -6, y: H4 - ((db - 20) / 80) * H4 + 4, 'text-anchor': 'end' }, String(db)));
 }
 let fdBuf = new Float32Array(8192),
-  /** 音の模型から届いた、燃焼の上死点でトリガを掛けた 2 サイクルの波形（クランク角の区間ごとの最小と最大） */
+  /** 音のモデルから届いた、燃焼の上死点でトリガを掛けた 2 サイクルの波形（クランク角の区間ごとの最小と最大） */
   wave: WaveMsg | null = null,
   waveDrawn: WaveMsg | null = null,
   scopeOn = false;
 audio.onWave = (m) => {
   wave = m;
 };
-/* 横軸（クランク角）の目盛りの名前と、排気弁が開く角度の印（エンジンを替えたときも描き直す） */
+/* 横軸（クランク角）の目盛りの名前と、排気弁が開く角度のマーク（エンジンを替えたときも描き直す） */
 {
   const ax = $<SVGGElement>('#w-axes'),
     X = (deg: number) => (deg / WAVE_DEG) * SW;
@@ -615,7 +615,7 @@ function drawWave(): void {
   }
 }
 
-/* ---------- 計算結果と上の帯 ---------- */
+/* ---------- 計算結果と上のバー ---------- */
 const vdM3 = () => (Math.PI / 4) * spec.bore ** 2 * spec.stroke;
 /** ガソリンの密度 [kg/L] */
 const FUEL_RHO = 0.74;
@@ -677,7 +677,7 @@ function showStat(): void {
   set('o-bmep', u(fx((4 * Math.PI * T) / vdM3() / 1e5, 2), 'bar'));
   set('o-ve', fx(s.ve, 3));
   set('o-pm', u(fx(s.pmax / 1e5, 1), 'bar'));
-  set('o-pms', s.pmax > 1.5e5 ? `上死点の後 ${Math.round(s.aPmax)}°` : '');
+  set('o-pms', s.pmax > 1.5e5 ? `上死点後 ${Math.round(s.aPmax)}°` : '');
   set('o-tx', u(grp(s.tExh), 'K'));
   set('o-xr', fx(s.xr, 3));
   set('o-map', u(fx(s.map / 1000, 1), 'kPa'));
@@ -733,7 +733,7 @@ function frame(dt: number, t: number): void {
   for (const p of thrPads) {
     showPad(p, thCur, thCur < 0.5 ? '全閉' : thP);
     /* 操作盤のパッドは狭いので、名前と開きの数値を並べず、始動の案内も出さない */
-    const rest = p.num || running ? p.hint : '「運転」を押すとエンジンが掛かります';
+    const rest = p.num || running ? p.hint : '「運転」を押すとエンジンがかかります';
     if (locked) setText(p.name, `固定 ${Math.round(held ? target : lockVal)} %`);
     else setText(p.name, thOpen && !p.num ? `スロットル ${thP}` : rest);
   }
@@ -748,7 +748,7 @@ function frame(dt: number, t: number): void {
     if (!p.num) setText(p.name, brHeld || brCur >= 0.005 ? `ブレーキ ${brP}` : p.hint);
   }
   if (brCur !== bPrev && running) audio.set({ brake: brCur });
-  /* 図の模型: 音の回転数に合わせ、スローなら 1/slow の速さで進める */
+  /* 図のモデル: 音の回転数に合わせ、スローなら 1/slow の速さで進める */
   const reads: number[][][] = [];
   let moved = 0,
     wheelMoved = 0;
@@ -810,7 +810,7 @@ function frame(dt: number, t: number): void {
   drawPV();
   $('#pv-st').textContent = running ? `${grp(vis.rpm)} rpm、スロットル ${Math.round(vis.throttle * 100)} %` : '停止';
   $('#pv-rd').textContent = pvLast.length
-    ? `最高圧力 ${fx(pm, 1)} bar（燃焼の上死点の後 ${Math.round(pmAt - 360)}°）　大きいループが燃焼の仕事、小さいループが吸排気のポンプの損失`
+    ? `最高圧力 ${fx(pm, 1)} bar（燃焼の上死点後 ${Math.round(pmAt - 360)}°）　大きいループが燃焼の仕事、小さいループが吸排気のポンプ損失`
     : '';
   /* 文字の表示は 1 秒に 8 回まで */
   if (t - lastUi > 125) {

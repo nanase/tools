@@ -81,7 +81,7 @@ function txt(
   g.textBaseline = 'middle';
   g.fillText(s, x, y);
 }
-/** 地を塗った札。x は中心 */
+/** 背景を塗ったラベル。x は中心 */
 function pill(g: G, s: string, x: number, y: number, fg: string, bg: string, px = 15): number {
   g.font = `700 ${px}px ${COL.mono}`;
   const w = g.measureText(s).width + 12;
@@ -100,7 +100,7 @@ export interface View {
   /** 窓の始まりの時刻 [s]（音楽だけ今の時刻。ほかは 0 で、入力の位相 0 から描く） */
   t0?: number;
 }
-/** 窓の幅 [s]: 正弦波は 6 周期、ほかは 4 周期（スイープは 4 ms、音楽は 5 ms）。標本が 8 個未満なら 2 倍ずつ広げる */
+/** 窓の幅 [s]: 正弦波は 6 周期、ほかは 4 周期（スイープは 4 ms、音楽は 5 ms）。サンプルが 8 個未満なら 2 倍ずつ広げる */
 function waveSpan(v: View, sweep: boolean): number {
   let W = isMusic(v.sig.src) ? 0.005 : sweep ? 0.004 : (v.sig.src === 'sine' ? 6 : 4) / v.sig.f;
   while (W * v.fs < 8 && W < 0.2) W *= 2;
@@ -171,7 +171,7 @@ export function drawWave(cv: HTMLCanvasElement, v: View, sweep: boolean): void {
     i ? g.lineTo(X(ts[i]), yy) : g.moveTo(X(ts[i]), yy);
   }
   g.stroke();
-  /* 標本 */
+  /* サンプル */
   const n0 = Math.ceil(T0 * v.fs - 1e-9),
     n1 = Math.floor((T0 + tB) * v.fs + 1e-9),
     x = samplesAt(v.sig, v.fs, v.aa, n0, n1),
@@ -190,13 +190,13 @@ export function drawWave(cv: HTMLCanvasElement, v: View, sweep: boolean): void {
     g.arc(px, py, r, 0, 2 * Math.PI);
     g.fill();
   }
-  /* 札: 1 周期の標本の数、入力と復元される周波数（音楽は標本の数だけ） */
+  /* ラベル: 1 周期のサンプルの数、入力と復元される周波数（音楽はサンプルの数だけ） */
   if (music) {
     txt(g, `${+(tB * 1000).toFixed(1)} ms に ${n1 - n0 + 1} 個`, x0, 16, COL.ink2, 15, 'left', 700);
     return;
   }
   txt(g, `1 周期に ${J.spp.toFixed(1)} 個`, x0, 16, J.spp <= 2 ? COL.warn : COL.ink2, 15, 'left', 700);
-  /* fs = 2f ちょうどの正弦波のように、標本がすべて 0 なら復元した波も 0（無音） */
+  /* fs = 2f ちょうどの正弦波のように、サンプルがすべて 0 なら復元した波も 0（無音） */
   let peak = 0;
   for (const yy of y) peak = Math.max(peak, Math.abs(yy));
   const heard = (J.main.f * 2 >= v.fs && v.aa) || peak < 0.01 ? '無音' : hz(J.fa),
@@ -227,7 +227,7 @@ export const specTop = (sig: Sig): number =>
   isMusic(sig.src) ? MUSIC_RATE / 2 : sig.src === 'sweep' ? 20000 : Math.min(96000, 10 * sig.f);
 export const specGeom = (w: number, h: number) => ({ x0: 14, x1: w - 18, yb: h - 54, yt: 64 });
 
-/** 寸法線（両端に短い縦線、真ん中に札）。向きのない長さなので矢じりは付けない */
+/** 寸法線（両端に短い縦線、真ん中にラベル）。向きのない長さなので矢じりは付けない */
 function dim(g: G, xa: number, xb: number, y: number, lb: string, col: string): void {
   if (Math.abs(xb - xa) < 2) return;
   g.strokeStyle = col;
@@ -288,7 +288,7 @@ export function drawSpec(cv: HTMLCanvasElement, sp: Spec): void {
     g.stroke();
     txt(g, f ? kTick(f) : '0 Hz', x, yb + 15, COL.ink3, 13, f ? (x > x1 - 20 ? 'right' : 'center') : 'left');
   }
-  /* fs の倍数（2fs から上は細い線と札だけ） */
+  /* fs の倍数（2fs から上は細い線とラベルだけ） */
   const kmax = Math.floor(F / fs);
   if (kmax <= 12)
     for (let k = 2; k <= kmax; k++) {
@@ -374,7 +374,7 @@ export function drawSpec(cv: HTMLCanvasElement, sp: Spec): void {
   const outs = list.filter((c) => c.f > F && !cut(c.f));
   if (outs.length && sp.sig.src !== 'sweep')
     txt(g, `${hz(outs[0].f)}${outs.length > 1 ? ` ほか ${outs.length - 1}` : ''} →`, x1, 39, COL.ch2, 13, 'right', 700);
-  /* 札: 入力と、折り返したときは聞こえる複製 */
+  /* ラベル: 入力と、折り返したときは聞こえる複製 */
   const pf = pill(g, `f ${hz(m.f)}`, clampLoWins(X(m.f), x0 + 60, x1 - 60), 15, COL.screen, COL.ch2);
   if (!cut(m.f) && 2 * m.f >= fs) {
     const xa = clampLoWins(X(J.fa), x0 + 90, x1 - 90),

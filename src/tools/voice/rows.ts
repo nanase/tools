@@ -47,7 +47,7 @@ const HOW: Record<Cons, string> = {
 };
 export const howOf = (m: Mora | undefined): string =>
   !m || m.v === '-' ? '' : m.v === 'N' ? '鼻へ抜く' : m.v === 'Q' ? '次の子音の\n形で待つ' : HOW[m.c];
-/** 見本の文。text は高低の印つき（] のあとで下がる。空白は語の切れ目） */
+/** 例文。text は高低の記号つき（] のあとで下がる。空白は語の切れ目） */
 export interface Sample {
   /** 選択欄に出す名前（なければ文そのもの） */
   name?: string;
@@ -110,7 +110,7 @@ export const GROUPS: readonly (readonly [string, readonly Sample[]])[] = [
     ],
   ],
 ];
-/** 高低の印を外した文と、拍ごとの高低 */
+/** 高低の記号を外した文と、拍ごとの高低 */
 export function sample(s: Sample): [string, string] {
   let high = '';
   for (const w of s.text.split(/\s+/)) {

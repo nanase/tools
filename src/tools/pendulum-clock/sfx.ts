@@ -16,7 +16,7 @@ export type SfxKind = T.SfxKind | S.SfxKind;
 const isTick = (k: string) => /^(h-|r-|tick[LR]$|bank$)/.test(k);
 /** 開いたときに作っておく音（時打ちの音は初めて鳴らすときに作る） */
 export const SFX_PRELOAD: readonly SfxKind[] = [...T.SFX_PRELOAD.filter(isTick), ...S.SFX_PRELOAD];
-/** 出来事 1 つで鳴らす音。dt は出来事の時刻からのずれ [s] */
+/** イベント 1 つで鳴らす音。dt はイベントの時刻からのずれ [s] */
 export interface Cue {
   kind: SfxKind;
   gain: number;

@@ -152,7 +152,7 @@ export class Strip {
       for (let c = 0; c < 3; c++) this.lut[3 * i + c] = s[k][c] + (s[k + 1][c] - s[k][c]) * f;
     }
   }
-  /** 音が to 番の標本までできたとき */
+  /** 音が to 番のサンプルまでできたとき */
   data(y: Float32Array, to: number, fs: number): void {
     this.y = y;
     this.fs = fs;

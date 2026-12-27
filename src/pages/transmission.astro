@@ -39,11 +39,14 @@ const RATES = [
   ['0.01', '1/100'],
 ] as const;
 const HOW = [
-  ['遠心クラッチ', 'シュー 3 個がドラムへ開き、2,000 rpm で触れ始めて約 2,900 rpm で滑走します。'],
+  [
+    '遠心クラッチ',
+    'シュー 3 個が遠心力で開いて 2,000 rpm でドラムに触れ始め、発進時は約 2,900 rpm で滑走しながら力を伝えます。',
+  ],
   ['ワンウェイクラッチ', 'ドラムからクランクへの向きだけ伝えるので、エンジンブレーキ・押しがけ・キックが効きます。'],
   ['1 次減速', 'ドラムと一体の 19 歯の歯車が 65 歯のクラッチアウターを回し、1 次減速比は 3.421 です。'],
   ['多板クラッチ', '摩擦板 4 枚とクラッチ板 3 枚から成り、チェンジペダルを踏み始めると切れます。'],
-  ['変速機', 'スライドする M2・C3 がドグで隣の空転する歯車 M3・M4・C1・C2 をつかみます。'],
+  ['変速機', '横に動く歯車 M2・C3 が、側面の突起（ドグ）で隣の空転する歯車 M3・M4・C1・C2 とつながります。'],
   ['シフトドラム', '溝 2 本でフォークを動かすドラムは 5 か所で止まり、停車中だけ 4 と N の間を回ります。'],
 ] as const;
 const DOG = ['C3 → C1', 'C3 → C2', 'M2 → M3', 'M2 → M4'];
@@ -51,7 +54,7 @@ const playIcon =
   '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg>';
 ---
 <ToolLayout id="transmission">
-  <Fragment slot="desc">CT125 の遠心クラッチから後輪のスプロケットまでの動きを追います。歯数は Honda の部品表、仕組みは特許、クラッチの効き方は実車の録音に合わせました。</Fragment>
+  <Fragment slot="desc">CT125 の遠心クラッチから後輪のスプロケットまでの動きを追います。歯数は Honda の部品表、仕組みは特許、クラッチのつながり方は実車の録音に合わせました。</Fragment>
 
   <div class="tgrid tm-g" id="tm">
     <Panel hid="hd-fig" title="駆動系" fixed>
@@ -110,8 +113,8 @@ const playIcon =
           <div class="tp-tm"><span>段階 <b id="tp-i">1</b> / <span id="tp-n">–</span></span><span id="tp-t"></span></div>
         </div>
         <div class="tp-side">
-          <button type="button" class="tp-sq" id="tp-prev" title="前の段階" aria-label="前の段階"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12 3L6 8l6 5M4 3v10"/></svg></button>
-          <button type="button" class="tp-sq" id="tp-next" title="次の段階" aria-label="次の段階"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3l6 5-6 5M12 3v10"/></svg></button>
+          <button type="button" class="tp-sq" id="tp-prev" title="前の段階へ" aria-label="前の段階へ"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12 3L6 8l6 5M4 3v10"/></svg></button>
+          <button type="button" class="tp-sq" id="tp-next" title="次の段階へ" aria-label="次の段階へ"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3l6 5-6 5M12 3v10"/></svg></button>
         </div>
       </div>
       <div class="tm-scrow">

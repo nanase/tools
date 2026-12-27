@@ -46,7 +46,7 @@ export class Voice {
     }
     const even = (EVEN / (e + 1e-12)) ** 0.25;
     this.hv = this.cv.spread(h, 0.75, (x) => even * head(x));
-    /* 声帯の音には周波数を掛けた形で効くので、雑音では割る。大きさは 1 kHz でそろえる */
+    /* 声帯の音には周波数を掛けた形になるので、雑音では割る。大きさは 1 kHz でそろえる */
     this.hn = this.cv.spread(h, 0.75, (x) => (even * 1000) / Math.max(150, x));
   }
   private open(): void {

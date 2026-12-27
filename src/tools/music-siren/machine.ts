@@ -61,7 +61,7 @@ export class Machine {
   beat = 0;
   /** 手でハンドルを回している */
   crank = false;
-  /** 曲の頭の時刻と、送り終えた拍 */
+  /** 曲の先頭の時刻と、送り終えた拍 */
   private t0 = 0;
   private sent = 0;
   /** 鳴らし始めてからの時間 [s] */
@@ -101,7 +101,7 @@ export class Machine {
       Object.entries(RPS).every(([k, v]) => this.rate[k as Kind] === v);
     return same ? null : { holes: [...this.holes], one: { ...this.one }, rate: { ...this.rate } };
   }
-  /** 保存した値に戻す。読めない値は標準のままにする */
+  /** 保存した値に戻す。読み取れない値は標準のままにする */
   unpack(v: unknown): void {
     if (!v || typeof v !== 'object') return;
     const s = v as Partial<Saved>,

@@ -28,7 +28,7 @@ const pzSvg = (id: string, label: string) =>
   `<svg viewBox="-46 -16 ${PZ + 76} ${PZ + 40}" id="${id}-svg" role="img" aria-label="${label}"><defs><clipPath id="${id}-clip"><rect x="-8" y="-8" width="${PZ + 16}" height="${PZ + 16}"/></clipPath></defs><g id="${id}-g"></g><g id="${id}-m" clip-path="url(#${id}-clip)"></g></svg>`;
 ---
 <ToolLayout id="iir" note="係数と特性は倍精度の数値計算による参考値で、試聴の音は再生装置のサンプリング周波数で設計し直したものです。" toast>
-  <Fragment slot="desc">バターワース・チェビシェフ I・チェビシェフ II・楕円・ベッセルのアナログ原型から、周波数変換と双一次変換で IIR フィルタ（LPF・HPF・BPF・BSF）を設計します。次数を指定するか、通過域と阻止域の仕様を満たす最小の次数を求め、周波数特性・極と零点・時間応答と、双2次の縦続（SOS）と直接形の係数を出します。ホワイトノイズに掛けた音も聞けます。</Fragment>
+  <Fragment slot="desc">バターワース・チェビシェフ I・チェビシェフ II・楕円・ベッセルのアナログ原型から、周波数変換と双一次変換で IIR フィルタ（LPF・HPF・BPF・BSF）を設計します。次数を指定するか、通過域と阻止域の仕様を満たす最小の次数を求め、周波数特性・極と零点・時間応答と、双2次の縦続（SOS）と直接形の係数を表示します。ホワイトノイズに掛けた音も聞けます。</Fragment>
   <div class="tgrid" data-l="own">
     <div class="col c-a">
       <Panel hid="hd-in" title="入力" class="a-in">
@@ -73,10 +73,10 @@ const pzSvg = (id: string, label: string) =>
 
     <div class="col c-b">
       <Panel hid="hd-fr" title="周波数特性" class="a-fr">
-        <Seg slot="aux" id="fview" label="表示" choices={[['mag', '振幅', '振幅 [dB] と仕様の枠'], ['ph', '位相', '位相 [°]'], ['gd', '群遅延', '群遅延 [サンプル]']]} value="mag" />
+        <Seg slot="aux" id="fview" label="表示" choices={[['mag', '振幅', '振幅 [dB] と仕様の範囲'], ['ph', '位相', '位相 [°]'], ['gd', '群遅延', '群遅延 [サンプル]']]} value="mag" />
         <div class="sbar">
           <button type="button" class="tg" id="fr-c1" aria-pressed="true" title="設計したフィルタ（双一次変換）"><i class="sw" aria-hidden="true"></i>CH1 <span id="fr-n1">MAG</span> <b id="fr-vd"></b>/div</button>
-          <button type="button" class="tg" id="fr-c2" aria-pressed="true" title="比べるもの"><i class="sw c2" aria-hidden="true"></i>CH2 <span id="fr-n2"></span></button>
+          <button type="button" class="tg" id="fr-c2" aria-pressed="true" title="比較対象"><i class="sw c2" aria-hidden="true"></i>CH2 <span id="fr-n2"></span></button>
           <span class="stag">X <span id="fr-xm"></span> <b id="fr-x"></b></span>
         </div>
         <div class="scope" id="fr-scope">
@@ -93,7 +93,7 @@ const pzSvg = (id: string, label: string) =>
         <ReadBar id="fr-rd" ph="CUR 22.05 kHz CH1 −123.45 dB CH2 −123.45 dB" />
         <More id="g-fr" title="表示の設定"><div class="ana2">
           <div class="ptab">
-            <ChoiceRow k="cmp" name="比べるもの" sub="CH2 に重ねるもの（極と零点・時間応答にも出す）" choices={CMPS} value="ana" layout="chips" msg />
+            <ChoiceRow k="cmp" name="比較対象" sub="CH2 に重ねるもの（極と零点・時間応答にも表示）" choices={CMPS} value="ana" layout="chips" msg />
             <ChoiceRow k="qz" name="係数の丸め" sub="直接形の丸めを比べるときの係数の精度" choices={QUANTS} value="f32" layout="chips" />
           </div>
           <div class="ptab">
@@ -107,7 +107,7 @@ const pzSvg = (id: string, label: string) =>
         <Seg slot="aux" id="tview" label="表示" choices={[['imp', 'インパルス', '単位インパルスを入れたときの出力'], ['step', 'ステップ', '単位ステップを入れたときの出力']]} value="imp" />
         <div class="sbar">
           <button type="button" class="tg" id="tm-c1" aria-pressed="true" title="設計したフィルタ（双一次変換）"><i class="sw" aria-hidden="true"></i>CH1 <span id="tm-n1"></span> <b id="tm-vd"></b>/div</button>
-          <button type="button" class="tg" id="tm-c2" aria-pressed="true" title="比べるもの"><i class="sw c2" aria-hidden="true"></i>CH2 <span id="tm-n2"></span></button>
+          <button type="button" class="tg" id="tm-c2" aria-pressed="true" title="比較対象"><i class="sw c2" aria-hidden="true"></i>CH2 <span id="tm-n2"></span></button>
           <span class="stag">H <b id="tm-hd"></b> S/div</span>
         </div>
         <div class="scope" id="tm-scope">
@@ -130,14 +130,14 @@ const pzSvg = (id: string, label: string) =>
       <span slot="aux" class="aux">× 極　○ 零点</span>
       <div class="sbar">
         <span class="stag"><i class="sw" aria-hidden="true"></i>CH1 <span id="pz-n1"></span></span>
-        <button type="button" class="tg" id="pz-c2" aria-pressed="true" title="比べるもの"><i class="sw c2" aria-hidden="true"></i>CH2 <span id="pz-n2"></span></button>
+        <button type="button" class="tg" id="pz-c2" aria-pressed="true" title="比較対象"><i class="sw c2" aria-hidden="true"></i>CH2 <span id="pz-n2"></span></button>
       </div>
       <div class="pzw" id="pzw">
         <figure class="pzf"><figcaption id="ps-cap">s 平面</figcaption><div class="scope" set:html={pzSvg('ps', 's 平面の極と零点')} /></figure>
         <figure class="pzf"><figcaption>z 平面（双一次変換）</figcaption><div class="scope" set:html={pzSvg('pz', 'z 平面の極と零点')} /></figure>
       </div>
       <More id="g-pz" title="表示の設定"><div class="ptab">
-        <ChoiceRow k="sv" name="s 平面に描くもの" sub="原型は基準の端を 1 rad/s にした LPF。周波数変換後はプリワーピングした周波数で、目盛りは Hz（σ/2π、Ω/2π）" choices={[['proto', '原型'], ['ana', '周波数変換後']]} value="proto" />
+        <ChoiceRow k="sv" name="s 平面の表示" sub="原型は基準の周波数を 1 rad/s にした LPF。周波数変換後はプリワーピングした周波数で、目盛りは Hz（σ/2π、Ω/2π）" choices={[['proto', '原型'], ['ana', '周波数変換後']]} value="proto" />
       </div></More>
     </Panel>
 

@@ -92,7 +92,7 @@ export class SceneView {
     return 200;
   }
 
-  /** 押した所にあるもの（音源・聞き手の頭・向きの取っ手・障害物） */
+  /** 押した位置にあるもの（音源・聞き手の頭・向きの取っ手・障害物） */
   hit(px: number, py: number, srcs: readonly Placed[], lis: Listener, obs: readonly Obstacle[] = []): Hit {
     for (let i = srcs.length - 1; i >= 0; i--)
       if (Math.hypot(this.sx(srcs[i].x) - px, this.sy(srcs[i].y) - py) < 16) return { kind: 'src', i };
@@ -111,7 +111,7 @@ export class SceneView {
     return null;
   }
 
-  /** 頭の中心から見た押した所の向き（時計回り [rad]、上が 0） */
+  /** 頭の中心から見た押した位置の向き（時計回り [rad]、上が 0） */
   angleAt(px: number, py: number, lis: Listener): number {
     return Math.atan2(px - this.sx(lis.x), this.sy(lis.y) - py);
   }

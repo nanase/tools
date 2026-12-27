@@ -1,6 +1,6 @@
 /* エンジンのページだけのスタイル（共通は src/styles/site.css、走行の表示とパッドは src/styles/drive.css） */
 
-/* 枠の並び。スマホは エンジン → 運転 → エンジンとマフラー → トルクと出力 → 筒内の圧力 → 音の波形 → 計算結果 → 式 → 出典。
+/* パネルの並び。スマホは エンジン → 運転 → エンジンとマフラー → トルクと出力 → 筒内の圧力 → 音の波形 → 計算結果 → 式 → 出典。
    PC は上に エンジン（全幅）、左の列に 運転・エンジンとマフラー、右の列に トルクと出力・筒内の圧力・音の波形・計算結果、その下に 式・出典（全幅） */
 .a-eng{order:1}.a-run{order:2}.a-cfg{order:3}.a-tq{order:4}.a-pv{order:5}.a-wave{order:6}.a-out{order:7}.a-thy{order:8}.a-src{order:9}
 @media (--pc){
@@ -11,7 +11,7 @@
 .en-aux{display:flex;align-items:center;gap:6px}
 /* 燃料と燃費は、速度と走行距離の下にそろえる */
 .drv-fu{grid-column:3}.drv-fe{grid-column:4}
-/* 4 列は、枠の中身が 309px・枠が 329px 必要で、画面の幅 409px 未満では収まらない（320px・360px では文書が 369px へあふれ、375px・390px では枠の外へ出る）。表にある幅 420px 以下で 2 列に組み直す */
+/* 4 列は、パネルの中身が 309px・パネルが 329px 必要で、画面の幅 409px 未満では収まらない（320px・360px では文書が 369px へあふれ、375px・390px ではパネルの外へ出る）。表にある幅 420px 以下で 2 列に組み直す */
 @media (--max-420){
   .a-run .drv{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
   .drv-fu,.drv-fe{grid-column:auto}
@@ -62,7 +62,7 @@ kbd{font:500 11px var(--mono);padding:0 4px;border:1px solid var(--line-2);borde
 /* 奥に隠れた部品 */
 .en-hid{fill:none;stroke:var(--ink-3);stroke-width:.9;stroke-dasharray:4 3;opacity:.7}
 .en-box{fill:color-mix(in srgb,var(--screen-ink) 8%,var(--screen));stroke:var(--ink-3)}
-/* 圧力の色。大気との差の大きさを --en-k（図が書く）の割合で地の色に混ぜる。大気より高いと CH1、低いと CH2 */
+/* 圧力の色。大気との差の大きさを --en-k（図が書く）の割合で背景色に混ぜる。大気より高いと CH1、低いと CH2 */
 .en-gas{fill:color-mix(in srgb,var(--ch1) var(--en-k,0%),var(--screen))}
 .en-lo{fill:color-mix(in srgb,var(--ch2) var(--en-k,0%),var(--screen))}
 /* 管: 薄い板・パンチングの穴・触媒の通り道・ゴムの管・スロットルの弁・流れの矢印・グラスウール */
@@ -78,7 +78,7 @@ kbd{font:500 11px var(--mono);padding:0 4px;border:1px solid var(--line-2);borde
 .en-dot{fill:var(--ink-3)}
 .en-win{fill:var(--screen);stroke:var(--grid-2)}
 .en-mag{fill:none;stroke:var(--ink-3);stroke-width:.9;opacity:.8}
-/* 点火の灯りと、回転の印（白黒に 4 分割した丸）・回転数 */
+/* 点火のランプと、回転のマーク（白黒に 4 分割した丸）・回転数 */
 .en-lamp{fill:var(--led-off)}
 .en-lamp.on{fill:var(--accent)}
 .en-disc{fill:var(--surface)}
@@ -105,7 +105,7 @@ kbd{font:500 11px var(--mono);padding:0 4px;border:1px solid var(--line-2);borde
 .evm{fill:var(--screen-ink)}
 .evt{font-size:10px}
 
-/* 音の波形（開閉できる枠）の表示の切り替え */
+/* 音の波形（開閉できるパネル）の表示の切り替え */
 .wv-sw{margin:4px 0 12px}
 .a-wave .t1{fill:none;stroke:var(--ch1);stroke-width:1.4;stroke-linejoin:round}
 

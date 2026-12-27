@@ -207,7 +207,7 @@ function later(): void {
   clearTimeout(redo);
   redo = setTimeout(refresh, RENEW);
 }
-/** 文の音が古いか作りかけなら、作り直す。話している途中なら頭から話し直し、1 拍が鳴っていれば終わるのを待つ */
+/** 文の音が古いか作りかけなら、作り直す。話している途中なら最初から話し直し、1 拍が鳴っていれば終わるのを待つ */
 function refresh(): void {
   const old = script,
     go = mode === 'text';
@@ -468,7 +468,7 @@ function tick(dt: number): boolean {
   return cue ? speak(cue, dt) : hold(dt);
 }
 
-/* 図は、置き場の大きさが決まってから描く */
+/* 図は、入れる要素の大きさが決まってから描く */
 const fit = new ResizeObserver(() => {
   map.fit();
   stage.fit();

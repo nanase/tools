@@ -197,7 +197,7 @@ export function drawSection(cv: HTMLCanvasElement, f: Snap, C: Colors, hl?: stri
       }
       ctx.restore();
     }
-    /* 回転の印（白黒 4 分割の丸を軸と同じ角で回す）と 1 回転の長さ */
+    /* 回転のマーク（白黒 4 分割の丸を軸と同じ角で回す）と 1 回転の長さ */
     const mx = X(a.x),
       my = Y(-31.4),
       ra = 2.4 * s,

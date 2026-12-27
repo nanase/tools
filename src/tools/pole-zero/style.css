@@ -9,7 +9,7 @@
   .a-snd{order:2}
 }
 
-/* 試聴: 入力の音と再生を枠の右上に並べる */
+/* 試聴: 入力の音と再生をパネルの右上に並べる */
 .srcbar{display:flex;align-items:center;gap:8px}
 @media (--max-479){.srcbar{gap:6px}.srcbar .seg button,.zbar button{padding:0 6px}}
 .z-msg{margin:8px 8px 0}
@@ -18,7 +18,7 @@
 .a-fr .prow{--sw:2.2rem}
 /* 選んだ点の半径・角度には既定値がない（client.ts）ので、吹き出しの「既定値」のボタンを出さない */
 #p-r .sc-df,#p-th .sc-df{display:none}
-/* 読み値は項目ごとに折り返す */
+/* 測定値は項目ごとに折り返す */
 .rdbar .stag{white-space:nowrap}
 .rdbar .stag+.stag{margin-left:14px}
 
@@ -49,7 +49,7 @@
 .scope text.pl.imp{opacity:.8}
 @media (--max-559){.scope text.fq,.scope text.pl{font-size:13px}}
 
-/* 表示窓: CH1・CH2 とも消せる、カーソル、インパルス応答の棒 */
+/* 表示窓: CH1・CH2 とも消せる、カーソル、インパルス応答の縦線 */
 #fr-svg,#im-svg{touch-action:pan-y}
 .stz{fill:none;stroke:var(--ch1);stroke-width:1;opacity:.5}
 

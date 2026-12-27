@@ -1,5 +1,5 @@
 /**
- * オーバーサンプリングのページの入口。音はワークレットで作り、図は設定と今の周波数が変わったときだけ描き直す。
+ * オーバーサンプリングのページの初期化。音はワークレットで作り、図は設定と今の周波数が変わったときだけ描き直す。
  * スペクトルを横に動かすと周波数が変わる。スイープは再生中だけ進み、図はワークレットから届く周波数で描く
  */
 
@@ -83,13 +83,13 @@ function syncPlay(): void {
   $('#os-led').classList.toggle('on', S.playing);
   txt('#os-st', S.playing ? '再生中' : '停止中');
 }
-const NO_SOUND = '音を出せませんでした';
+const NO_SOUND = '音を出せませんでした。';
 function start(): void {
   S.playing = true;
   syncPlay();
   send();
   void audio.ready().then((ok) => {
-    /* 失敗の知らせは再生中の分だけ出す。止めた後に届いた失敗では書き換えない */
+    /* 失敗のメッセージは再生中の分だけ表示する。止めた後に届いた失敗では書き換えない */
     if (ok || S.playing) txt('#snd-msg', ok ? '' : NO_SOUND);
     if (!ok || !S.playing) {
       S.playing = false;
@@ -115,7 +115,7 @@ function setSweep(on: boolean, e?: Event): void {
   S.sweep = on;
   swBtn.setAttribute('aria-pressed', String(on));
   params.setOff('f', on, 'スイープ中は使いません');
-  /* スイープは 1 周の頭から */
+  /* スイープは 1 周の先頭から */
   S.t = 0;
   S.fNow = S.f;
   send();

@@ -1,9 +1,9 @@
 /**
- * VVVF の音を 1 ブロックずつ作る。3 相 2 レベルのインバータのオン・オフを標本ごとに決め、次の 2 通りで音にする。
+ * VVVF の音を 1 ブロックずつ作る。3 相 2 レベルのインバータのオン・オフをサンプルごとに決め、次の 2 通りで音にする。
  * - 線間電圧: U 相と V 相の差をそのまま鳴らす
  * - 磁力: 固定子の 1 点の磁束の 2 乗（マクスウェルの応力に比例）を、仮の固有振動に通して鳴らす
  * 2 つは割合を決めて同時に鳴らせる。走行音（歯車と転がり）とレールの継ぎ目の音は別に足す。ステレオでは 2 台のインバータを左右へ振り、
- * 継ぎ目の音は聞く席より前の車軸（左）から後ろの車軸（右）へ移る。切り替えの折り返しを減らすため 8 倍の標本化周波数で計算して落とす
+ * 継ぎ目の音は聞く席より前の車軸（左）から後ろの車軸（右）へ移る。切り替えの折り返しを減らすため 8 倍のサンプリング周波数で計算して落とす
  */
 
 import { dbToAmp } from '@lib/num/db';
@@ -72,7 +72,7 @@ class Unit {
     private th: number,
   ) {
     const fO = fs * OS;
-    /* 6 次のバターワース: 下の標本化周波数へ落とす前に高い成分を切る */
+    /* 6 次のバターワース: 下のサンプリング周波数へ落とす前に高い成分を切る */
     const low = () => [0.518, Math.SQRT1_2, 1.932].map((q) => Biquad.make('lp', Math.min(16000, fs / 3), fO, q));
     this.lpV = low();
     this.lpF = low();
@@ -83,7 +83,7 @@ class Unit {
   reset(force: boolean): void {
     for (const b of force ? this.lpF : this.lpV) b.reset();
   }
-  /** n 標本を volt（線間電圧）と mag（磁力）に足す。null の音は計算しない */
+  /** n サンプルを volt（線間電圧）と mag（磁力）に足す。null の音は計算しない */
   run(car: Car, r: Run, n: number, volt: Float32Array | null, mag: Float32Array | null, gain: number): void {
     const dtO = this.dtO,
       lpV = this.lpV,
@@ -234,7 +234,7 @@ class Chain {
 
 /**
  * 打音の帯域。雑音を帯域に分け、速い減衰と弱い余韻で鳴らす。中心の周波数・大きさ・減衰は車内の録音の解析に合わせた。
- * 72 Hz の帯と 185 Hz の +4 dB は録音にない低音で、ユーザの試聴で足した（体に伝わる振動の代わり）。
+ * 72 Hz の帯域と 185 Hz の +4 dB は録音にない低音で、ユーザの試聴で足した（体に伝わる振動の代わり）。
  * dist は 5 m より先の帯域ごとの減り [dB/m] で、遠いほど音がこもる
  */
 const RAIL_BANDS = [
@@ -265,7 +265,7 @@ class Thumps {
   }[];
   private readonly fastEnv: Float64Array;
   private readonly slowEnv: Float64Array;
-  /** これから鳴る山の遅延線（標本ごとに 帯域 × 左右）。遠い音の遅れに使う */
+  /** これから鳴る山の遅延線（サンプルごとに 帯域 × 左右）。遠い音の遅れに使う */
   private readonly queue: Float32Array;
   private readonly size: number;
   private w = 0;
@@ -329,7 +329,7 @@ class Thumps {
     });
     this.left = Math.max(this.left, delay + this.ringN);
   }
-  /** 次の標本を L と Rv に出す */
+  /** 次のサンプルを L と Rv に出す */
   next(): void {
     if (this.left <= 0) {
       this.L = 0;
@@ -421,7 +421,7 @@ class Roll {
 
 export class Inverter {
   car: Car;
-  /** VVVF の直接音の倍率。残りは主スレッドの反響が受け持つ */
+  /** VVVF の直接音の倍率。残りはメインスレッドの反響が担当する */
   motorDry = 1;
   road = true;
   /** 走行音の音量の倍率（ページの既定の −6 dB） */
@@ -452,7 +452,7 @@ export class Inverter {
   private mix = 0;
   private gainV = 1;
   private gainF = 0;
-  /** 割合を動かし始めるまでの残りの標本数 */
+  /** 割合を動かし始めるまでの残りのサンプル数 */
   private warm = 0;
   private runV = true;
   private runF = false;
@@ -503,7 +503,7 @@ export class Inverter {
     this.gainV = Math.cos((q * Math.PI) / 2);
     this.gainF = Math.sin((q * Math.PI) / 2);
   }
-  /** 1 標本分、音源の混ざり具合を進める */
+  /** 1 サンプル分、音源の混ざり具合を進める */
   private stepMix(): void {
     const to = this.mixTo;
     if (this.mix === to) return;
@@ -580,7 +580,7 @@ export class Inverter {
     });
   }
   /**
-   * n 標本（1024 まで）を L[off] から書く。R を渡すと右も書く（ステレオでなければ左と同じ）。
+   * n サンプル（1024 まで）を L[off] から書く。R を渡すと右も書く（ステレオでなければ左と同じ）。
    * R がなければ左だけを書く。ML・MR を渡すと、走行音とレールの音を含まない VVVF の音だけ（motorDry を掛ける前）も書く
    */
   render(

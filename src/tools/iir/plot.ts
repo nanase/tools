@@ -1,6 +1,6 @@
 /**
  * 表示窓に描く SVG の組み立て（DOM に依存しない）:
- * 周波数特性（振幅・位相・群遅延と仕様の枠）、s 平面・z 平面の極と零点、時間応答
+ * 周波数特性（振幅・位相・群遅延と仕様の範囲）、s 平面・z 平面の極と零点、時間応答
  */
 import { minus, parts, sig } from '@lib/num/format';
 import { dbPerDiv } from '@lib/plot/db-div';
@@ -127,7 +127,7 @@ export function frPlot({ f, a, b, view, ax, bot, mask }: FrIn): FrPlot {
   const X = (k: number) => ax.X(f[k]);
   const t1 = line(n, X, (k) => ca[k], Y, view === 'ph'),
     t2 = cb ? line(n, X, (k) => cb[k], Y, view === 'ph') : '';
-  /* 仕様の枠: 通過域は −Ap より下、阻止域は −As より上を塗る */
+  /* 仕様の範囲: 通過域は −Ap より下、阻止域は −As より上を塗る */
   let m = '',
     ml = '';
   if (view === 'mag' && mask) {
@@ -252,7 +252,7 @@ export const TR = 6,
 
 export interface TimePlot {
   t1: string;
-  /** インパルス応答の棒の太さ */
+  /** インパルス応答の縦線の太さ */
   width: number;
   dots: string;
   t2: string;
@@ -267,7 +267,7 @@ export interface TimePlot {
 
 /**
  * n = 0 を 1 div 目に置き、表示長 len を 8 div に収める。縦軸は CH1 の符号の偏りで 0 の位置を決める。
- * stem ならインパルス応答（棒）、そうでなければステップ応答（折れ線）
+ * stem ならインパルス応答（縦線）、そうでなければステップ応答（折れ線）
  */
 export function timePlot(a: Float64Array, b: Float64Array | null, len: number, stem: boolean): TimePlot {
   const d = len / 8,

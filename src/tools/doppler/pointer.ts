@@ -65,7 +65,7 @@ export function bindPointer(cv: HTMLCanvasElement, { cam, viewer, motion, place,
     fingers.set(e.pointerId, [e.clientX, e.clientY]);
     gap = 0;
   });
-  /* 指で音源や聞き手をつかんだときは、ページを送らない */
+  /* 指で音源や聞き手をつかんだときは、ページをスクロールしない */
   cv.addEventListener(
     'touchstart',
     (e) => {
@@ -113,7 +113,7 @@ export function bindPointer(cv: HTMLCanvasElement, { cam, viewer, motion, place,
   };
   cv.addEventListener('pointerup', end);
   cv.addEventListener('pointercancel', end);
-  /* ただのホイールはページを送る */
+  /* Ctrl キーなしのホイールはページをスクロールする */
   cv.addEventListener(
     'wheel',
     (e) => {

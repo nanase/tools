@@ -25,7 +25,7 @@ const FADE_S = 0.25;
 const SCALE = 2.6e3;
 export class Synth {
   private bank: Bank | null = null;
-  /** 切り替える前の響きと、消し終わるまでの標本の数 */
+  /** 切り替える前の響きと、消し終わるまでのサンプル数 */
   private old: { b: Bank; left: number }[] = [];
   private readonly fade: number;
   private rings: Ring[] = [];

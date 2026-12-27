@@ -23,7 +23,7 @@ export interface Branch {
 }
 
 export interface ChannelSet {
-  /** 乱数の種 */
+  /** 乱数のシード */
   seed: number;
   /** 雲の底の高さ [m]。本流はここまで上へ進む */
   base: number;

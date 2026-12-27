@@ -10,7 +10,7 @@ import type { Sound } from './sound';
 
 /** 音の揺れは速すぎて見えないので、図では実際の 1/SLOW の速さで動かす */
 export const SLOW = 900;
-/** しずくの乱数の種 */
+/** しずくの乱数のシード */
 const SEED = 20261224;
 /** 図に残す揺れの長さ [s] */
 const KEEP_S = 4;

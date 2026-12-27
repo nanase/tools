@@ -1,5 +1,5 @@
 /**
- * 雑音除去と圧縮のページの入力の切り替え。ページの入口（client.ts）をそのまま読み込み、再生・録音・画面の部品を偽物にする。
+ * 雑音除去と圧縮のページの入力の切り替え。初期化のコード（client.ts）をそのまま読み込み、再生・録音・画面の部品を偽物にする。
  * 再生（deck.ts）は、偽の AudioContext で別に確かめる
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -101,7 +101,7 @@ async function open() {
   vi.resetModules();
   await import('../src/tools/wavelet-denoise/client');
   const { $ } = await import('../src/lib/ui/dom');
-  /* 計算中の表示の出し入れと、スカログラムの目盛りを消したかを控える */
+  /* 計算中の表示の出し入れと、スカログラムの目盛りを消したかを記録する */
   let busy = false;
   $('#ab-busy').classList = {
     add: () => {
@@ -355,10 +355,10 @@ describe('雑音除去と圧縮の入力の切り替え', () => {
     expect(p.headings()).toEqual(['原音', '圧縮後（DFT）']);
     p.pick('#ab-mode', 'dn');
     p.wait();
-    expect(p.headings()).toEqual(['雑音入り', '除いた後']);
+    expect(p.headings()).toEqual(['雑音入り', '雑音除去後']);
     p.pick('#p-noise', 'none');
     p.wait();
-    expect(p.headings()).toEqual(['処理の前', '除いた後']);
+    expect(p.headings()).toEqual(['処理の前', '雑音除去後']);
   });
   it('計算中に音の無い入力へ切り替えると、返事を待たずに前の音を止め、返事が届いても戻さない', async () => {
     const p = await open();

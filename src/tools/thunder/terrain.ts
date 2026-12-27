@@ -1,15 +1,15 @@
 /**
  * 雷鳴のページの地形の反響（DOM に依存しない）: 数 km 四方の丘・山・林で散った音が、何秒もかけて戻ってくる。
  * 戻るまでに地面と草木に高い音を吸われるので、残るのは低い音だけで、低いほど長く続く。
- * 低い音だけを扱うので、標本化周波数を 1/D に落として、帯ごとに減り方を変えた雑音の応答とたたみ込む。
- * 残響時間・帯の境・響きの大きさは仮の値
+ * 低い音だけを扱うので、標本化周波数を 1/D に落として、帯域ごとに減り方を変えた雑音の応答とたたみ込む。
+ * 残響時間・帯域の境界・響きの大きさは仮の値
  */
 
 import { type Coef, coef } from '@lib/dsp/biquad';
 import { fftArrays } from '@lib/dsp/fft';
 import { mulberry32 as mulberry, gaussRetry as normal } from '@lib/num/rng';
 
-/** 地形の例: 最も低い帯の残響時間 [s]、立ち上がりの時定数 [s]、最も低い帯の響きの大きさ（直接の音に対するエネルギーの比の平方根） */
+/** 地形の例: 最も低い帯域の残響時間 [s]、立ち上がりの時定数 [s]、最も低い帯域の響きの大きさ（直接の音に対するエネルギーの比の平方根） */
 interface Terrain {
   t60: number;
   rise: number;
@@ -22,19 +22,19 @@ const TABLE: Record<string, Terrain> = {
 };
 
 export const TERRAINS = [
-  ['0', 'なし', '低い音の響きを足さない'],
+  ['0', 'なし', '低い音の響きを加えない'],
   ['plain', '平野', '遠くの林や家並み'],
   ['hills', '丘陵', 'まわりに丘'],
   ['valley', '山あい', '山に囲まれた谷'],
 ] as const;
 
-/** 帯の上端 [Hz] と、最も低い帯に対する残響時間と響きのエネルギーの比 */
+/** 帯域の上端 [Hz] と、最も低い帯域に対する残響時間と響きのエネルギーの比 */
 export const BANDS = [
   { f: 60, k: 1 },
   { f: 150, k: 0.6 },
   { f: 400, k: 0.3 },
 ] as const;
-/** 落とした後の標本化周波数の目安 [Hz]（最も高い帯の上端の 7.5 倍） */
+/** 落とした後の標本化周波数の目安 [Hz]（最も高い帯域の上端の 7.5 倍） */
 const FS_LOW = 3000;
 
 /** 双 2 次フィルタを x にその場で掛ける */
@@ -58,9 +58,9 @@ const lp = (fs: number, f: number): Coef => coef('lowpass', fs, f, Math.SQRT1_2,
 const hp = (fs: number, f: number): Coef => coef('highpass', fs, f, Math.SQRT1_2, 0);
 
 /**
- * 応答（標本化周波数 fs）。帯ごとに雑音を帯域通過し、(1 − e^(−t/rise))·10^(−3t/T60) を掛けて足す。
- * 帯の中の周波数で、応答のエネルギーの大きさ |H|² が wet²·k になるようにそろえる
- * （帯の雑音のエネルギーを、帯の幅が全体（0〜fs/2）に占める割合の wet²·k 倍にする）
+ * 応答（標本化周波数 fs）。帯域ごとに雑音をバンドパスフィルタに通し、(1 − e^(−t/rise))·10^(−3t/T60) を掛けて足す。
+ * 帯域の中の周波数で、応答のエネルギーの大きさ |H|² が wet²·k になるようにそろえる
+ * （帯域の雑音のエネルギーを、帯域幅が全体（0〜fs/2）に占める割合の wet²·k 倍にする）
  */
 export function terrainIR(v: string, fs: number, seed: number): Float64Array | null {
   const s = TABLE[v];

@@ -74,7 +74,7 @@ export const SONGS: readonly Song[] = [
   song(
     'four',
     '4 音の合図',
-    'このページの自作',
+    'このツールの自作',
     100,
     `d1 m1 s2 | r1 m1 d2 | m1 s1 m1 r1 | d4 | s1 m1 r1 m1 | s2 m2 | r1 d1 r1 m1 | d4`,
     `-2 d2 | -4 | -4 | m4 | -4 | d4 | -4 | s4`,

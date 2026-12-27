@@ -16,21 +16,21 @@ import Credits from '../tools/engine/Credits.astro';
 import { CUT, IDLE, MASS, MECH, PRANGE, SLOPE, SLOW, SPEED, VOL } from '../tools/engine/params';
 import Theory from '../tools/engine/Theory.astro';
 ---
-<ToolLayout id="engine" note="音と計算結果は公表諸元と録音に合わせた簡略な物理モデルによるものです。">
-  <Fragment slot="desc">シリンダーの中の燃焼と、吸気・排気の管を行き来する圧力の波、マフラーの消音を計算して、空冷 4 ストローク単気筒エンジンの音を作ります。寸法は Honda CT125（JA65・JA55）の公表諸元をもとにし、公表されていない吸排気とマフラーの寸法は録音に合わせました。スロットルを開けると、回転・トルク・出力・排気音がすぐに変わります。4 段の変速で走らせ、坂やブレーキも試せます。</Fragment>
+<ToolLayout id="engine" note="音と計算結果は、公表諸元と録音に合わせた簡略な物理モデルで求めています。">
+  <Fragment slot="desc">シリンダー内の燃焼、吸排気管を往復する圧力波、マフラーの消音を計算し、空冷 4 ストローク単気筒エンジンの音を作ります。寸法は Honda CT125（JA65・JA55）の公表諸元がもとで、公表されていない吸排気とマフラーの寸法は録音に合わせました。スロットルを開けると、回転・トルク・出力・排気音がすぐに変わります。4 段変速での走行や坂、ブレーキも試せます。</Fragment>
   <div class="tgrid" data-l="own">
     <Panel hid="hd-eng" title="エンジン" class="a-eng" fixed>
-      <Seg slot="aux" id="p-dir" label="図の向き" choices={[['upright', '縦置き', 'シリンダーを立てた図とヘッドの拡大図'], ['bike', '実車の向き', '車体に載せた向き。左が前輪の側']]} value="upright" />
-      <Seg slot="aux" id="p-ev" label="動きの見せ方" choices={[['real', '実際の速さ', '動く部品は残像'], ['slow', 'スロー', '弁の開閉と管の中の圧力の波が見える速さ。音は実際の速さのまま']]} value="slow" />
+      <Seg slot="aux" id="p-dir" label="図の向き" choices={[['upright', '縦置き', 'シリンダーを立てた図とヘッドの拡大図'], ['bike', '実車の向き', '車体に載せた向き。左が前輪側']]} value="upright" />
+      <Seg slot="aux" id="p-ev" label="動きの見せ方" choices={[['real', '実際の速さ', '動く部品は残像'], ['slow', 'スロー', '弁の開閉と管の中の圧力波が見える速さ。音は実際の速さのまま']]} value="slow" />
       <div class="engw">
-        <svg class="eng" id="eng" viewBox="0 0 960 396" role="img" aria-label="エンジンの断面と吸気・排気の管。管の中の色は圧力の大気との差"></svg>
+        <svg class="eng" id="eng" viewBox="0 0 960 396" role="img" aria-label="エンジンの断面と吸気・排気の管。管の中の色は大気圧との差"></svg>
       </div>
       <More id="g-eng" title="表示の設定"><div class="ana2">
         <div class="ptab">
           <ChoiceRow k="sl" name="スローの速さ" long sub="クランク軸の回転を何分の 1 の速さで描くか。音は実際の速さのまま" choices={SLOW.map((v) => [v, `1/${v}`] as const)} value={50} />
         </div>
         <div class="ptab">
-          <ChoiceRow k="pr" name="圧力の色の範囲" long sub="最も濃い色にする圧力（大気との差）" choices={PRANGE.map((v) => [v, `±${v} kPa`] as const)} value={50} />
+          <ChoiceRow k="pr" name="圧力の色の範囲" long sub="最も濃い色にする圧力（大気圧との差）" choices={PRANGE.map((v) => [v, `±${v} kPa`] as const)} value={50} />
         </div>
       </div></More>
     </Panel>
@@ -42,7 +42,7 @@ import Theory from '../tools/engine/Theory.astro';
           <LedToggle id="runBtn" label="運転" title="エンジンの始動・停止（音が出る）" />
         </div>
         <div class="ptab">
-          <ChoiceRow k="load" name="走らせ方" sub="走行: 車体を走らせる（N なら空ぶかし）。回転数固定: 台上の動力計のように回転数を一定に" choices={[['drive', '走行'], ['hold', '回転数固定']]} value="drive" />
+          <ChoiceRow k="load" name="走らせ方" sub="走行: 車体を走らせる（N なら空ぶかし）。回転数固定: 動力計での測定のように回転数を一定に保つ" choices={[['drive', '走行'], ['hold', '回転数固定']]} value="drive" />
           <ParamRow d={SPEED} />
           <ParamRow d={SLOPE} />
           <ParamRow d={VOL} />
@@ -77,7 +77,7 @@ import Theory from '../tools/engine/Theory.astro';
       <Panel hid="hd-cfg" title="エンジンとマフラー" class="a-cfg">
         <div class="ptab">
           <ChoiceRow k="eng" name="エンジン" sub="JA65E は 2022 年 12 月からのロングストロークのエンジン、JA55E は 2020〜2022 年のもの。マフラーは同じものを付ける" choices={[['ja65', 'JA65E', '123 cm³、内径 50.0 mm × 行程 63.1 mm、圧縮比 10.0'], ['ja55', 'JA55E', '124 cm³、内径 52.4 mm × 行程 57.9 mm、圧縮比 9.3']]} value="ja65" />
-          <ChoiceRow k="muf" name="マフラー" sub="純正は 2 室の反射型、社外品はパンチングの芯とグラスウールのストレートの吸音型。内部の寸法はどちらも録音に合わせた値" choices={[['stock', '純正'], ['delta', '社外品']]} value="stock" />
+          <ChoiceRow k="muf" name="マフラー" sub="純正は 2 室の反射型、社外品はパンチングパイプとグラスウールのストレート構造の吸音型。内部の寸法はどちらも録音に合わせた値" choices={[['stock', '純正'], ['delta', '社外品']]} value="stock" />
         </div>
         <More id="g-cfg"><div class="ptab">
           <ParamRow d={IDLE} />
@@ -90,7 +90,7 @@ import Theory from '../tools/engine/Theory.astro';
           <div class="m"><dt>圧縮比 <i>ε</i></dt><dd id="c-cr"></dd></div>
           <div class="m"><dt>最大トルク（公表値）</dt><dd id="c-tq"></dd></div>
           <div class="m"><dt>最高出力（公表値）</dt><dd id="c-pw"></dd></div>
-          <div class="m"><dt>排気の通り道の長さ</dt><dd id="c-ex"></dd></div>
+          <div class="m"><dt>排気経路の長さ</dt><dd id="c-ex"></dd></div>
         </dl>
       </Panel>
     </div>
@@ -113,7 +113,7 @@ import Theory from '../tools/engine/Theory.astro';
         <ReadBar id="tq-rd" ph="● 12,000 rpm　−12.34 N·m　−12.34 kW" />
       </Panel>
 
-      <Panel hid="hd-pv" title="筒内の圧力" class="a-pv">
+      <Panel hid="hd-pv" title="筒内圧力" class="a-pv">
         <Seg slot="aux" id="p-pv" label="図の形" choices={[['pv', 'p–V', '圧力と容積（両対数）'], ['pt', 'p–θ', '圧力とクランク角']]} value="pv" />
         <div class="sbar">
           <span class="stag"><i class="sw" aria-hidden="true"></i>CH1 圧力 <b id="pv-ys">LOG</b></span>
@@ -126,7 +126,7 @@ import Theory from '../tools/engine/Theory.astro';
             <g id="pv-g"></g>
           </svg>
         </div>
-        <ReadBar id="pv-rd" ph="最高圧力 99.9 bar（燃焼の上死点の後 25°）　大きいループが燃焼の仕事、小さいループが吸排気のポンプの損失" />
+        <ReadBar id="pv-rd" ph="最高圧力 99.9 bar（燃焼の上死点後 25°）　大きいループが燃焼の仕事、小さいループが吸排気のポンプ損失" />
       </Panel>
 
       <Collapsible hid="hd-wave" title="音の波形" class="a-wave">
@@ -171,7 +171,7 @@ import Theory from '../tools/engine/Theory.astro';
           <div class="m"><dt>図示平均有効圧 IMEP</dt><dd id="o-imep"></dd></div>
           <div class="m"><dt>正味平均有効圧 BMEP</dt><dd id="o-bmep"></dd></div>
           <div class="m"><dt>体積効率 <i>η</i><sub>v</sub></dt><dd id="o-ve"></dd></div>
-          <div class="m"><dt>最高圧力 <i>p</i><sub>max</sub></dt><dd><span id="o-pm"></span><span class="m-sub sans hh" id="o-pms" data-ph="上死点の後 000°"></span></dd></div>
+          <div class="m"><dt>最高圧力 <i>p</i><sub>max</sub></dt><dd><span id="o-pm"></span><span class="m-sub sans hh" id="o-pms" data-ph="上死点後 000°"></span></dd></div>
           <div class="m"><dt>排気の温度</dt><dd id="o-tx"></dd></div>
           <div class="m"><dt>残留ガスの割合</dt><dd id="o-xr"></dd></div>
           <div class="m"><dt>吸気管の圧力</dt><dd id="o-map"></dd></div>
