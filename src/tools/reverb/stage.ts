@@ -1,6 +1,6 @@
 /**
- * 部屋の図の立体の部分: 正面の壁を外した部屋の模型と、その中に重ねる波面の面。
- * 模型は部屋・大きさ・色が変わったときだけ、波面は毎コマ描く。どちらも画面に出ない WebGL2 の canvas に描き、図の canvas へ写す
+ * 部屋の図の立体の部分: 正面の壁を外した部屋の 3D モデルと、その中に重ねる波面の面。
+ * 3D モデルは部屋・大きさ・色が変わったときだけ、波面は毎コマ描く。どちらも画面に出ない WebGL2 の canvas に描き、図の canvas へ写す
  */
 
 import { onContextLoss } from '@lib/gfx/context-loss';
@@ -22,7 +22,7 @@ const CALM_NIGHT: RGB = [0.6, 0.75, 0.85];
 /** 図の縁の余白 [CSS px] */
 const PAD = 12;
 
-/** 模型に見せる壁の高さ [m]。天井の高い部屋は、床が小さくなりすぎないところで切る */
+/** 3D モデルで見せる壁の高さ [m]。天井の高い部屋は、床が小さくなりすぎないところで切る */
 function showHeight(r: Room): number {
   const [Lx, Ly, H] = r.dim;
   return Math.min(H, Math.max(2.4, 1.12 * Math.max(r.src[2], r.rcv[2]) + 0.25, 0.55 * Math.sqrt(Lx * Ly)));
@@ -107,7 +107,7 @@ export class Stage {
     }
   }
 
-  /** 部屋の模型を g へ描く。視点と、音源・聞き手の立体の半径 [画素] を返す */
+  /** 部屋の 3D モデルを g へ描く。視点と、音源・聞き手の立体の半径 [画素] を返す */
   drawRoom(g: CanvasRenderingContext2D, s: Shot): { cam: Camera; radius: number } {
     const { room: r, w, h } = s,
       walls = wallsOf(r),

@@ -15,8 +15,8 @@ import { DIA, GAP, HGT, VOL, WAT } from '../tools/suikinkutsu/params';
 import { SHAPES } from '../tools/suikinkutsu/shapes';
 import Theory from '../tools/suikinkutsu/Theory.astro';
 ---
-<ToolLayout id="suikinkutsu" note="泡の音とかめの響きを単純にした模型の計算結果です。実物の水琴窟の音を録ったものではありません。">
-  <Fragment slot="desc">伏せて埋めたかめの中で、しずくが水面に小さな泡を作り、その音が響いて地上へ届きます。図のかめを押すと形を変えられ、形によって音色も変わります。</Fragment>
+<ToolLayout id="suikinkutsu" note="泡の音とかめの響きを簡略化したモデルで計算した音です。実物の水琴窟の録音ではありません。">
+  <Fragment slot="desc">伏せて埋めたかめの中でしずくが水面に小さな泡を作り、その音が響いて地上へ届きます。図のかめを押すと形を編集でき、音色も変わります。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-fig" title="水琴窟の断面" fixed>
@@ -30,13 +30,13 @@ import Theory from '../tools/suikinkutsu/Theory.astro';
         <svg class="sk-lead" aria-hidden="true"><path id="sk-lead" /></svg>
         <div class="sk-pts" id="sk-pts" hidden><svg class="sk-hs" id="sk-hs" role="group" aria-label="かめの形を変える点"></svg></div>
         <div class="sk-ed" id="sk-ed" hidden>
-          <Seg id="sk-pre" label="形の見本" choices={SHAPES.map((s) => [s.id, s.name, s.note] as const)} value="kame" nosave />
+          <Seg id="sk-pre" label="形の例" choices={SHAPES.map((s) => [s.id, s.name, s.note] as const)} value="kame" nosave />
           <button type="button" class="pk-b sk-b" id="sk-undo" disabled>元の形に戻す</button>
           <p id="sk-tipp">白い点をドラッグして形を変更</p>
         </div>
         <p class="sk-dim" id="sk-dim" hidden></p>
         <figure class="sk-photo" id="sk-photo" hidden>
-          <canvas id="sk-ph" role="img" aria-label="水面の拡大。しずくのくぼみから泡が取り残され、縮んだりふくらんだりする"></canvas>
+          <canvas id="sk-ph" role="img" aria-label="水面の拡大。しずくのくぼみから泡が取り残され、伸び縮みする"></canvas>
           <figcaption><b>水面の拡大</b><span id="sk-ph-t"></span></figcaption>
         </figure>
         <div class="sk-ring" id="sk-ring" hidden>

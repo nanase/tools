@@ -9,9 +9,9 @@ import { lcgNr } from '@lib/num/rng';
 export const F_MIN = 27.5;
 /** スペクトログラムの縦軸のオクターブ数（27.5 Hz〜14.08 kHz） */
 export const N_OCT = 9;
-/** 同時に持つオクターブの枠の数。山の幅の最大 9 と、倍音の分の余白を足した数より大きくする */
+/** 同時に持つオクターブのスロットの数。山の幅の最大 9 と、倍音の分の余白を足した数より大きくする */
 const SLOTS = 16;
-/** 音量と周波数を更新する間隔 [標本] */
+/** 音量と周波数を更新する間隔 [サンプル] */
 const BLOCK = 128;
 /** 鳴り始めに音量を上げる時間 [s] */
 const FADE_IN = 0.5;
@@ -143,7 +143,7 @@ export class Shepard {
   /** 12 の半音ごとの重みの目標と今の値（和音を替えるときに重みをなめらかに変える） */
   private readonly pcT = new Float32Array(12);
   private readonly pcW = new Float32Array(12);
-  /** 音ごとの位相と音量。添字は (半音, オクターブの枠, 部分音) */
+  /** 音ごとの位相と音量。添字は (半音, オクターブのスロット, 部分音) */
   private readonly ph = new Float64Array(12 * SLOTS * MAX_P);
   private readonly amp = new Float32Array(12 * SLOTS * MAX_P);
   private readonly lastF = new Float32Array(12 * SLOTS * MAX_P);
@@ -225,7 +225,7 @@ export class Shepard {
     return res;
   }
 
-  /** out の先頭から n 標本を書く（先に 0 で埋めておかなくてよい） */
+  /** out の先頭から n サンプルを書く（先に 0 で埋めておかなくてよい） */
   render(out: Float32Array, n: number): void {
     out.fill(0, 0, n);
     const sr = this.fs,
@@ -277,7 +277,7 @@ export class Shepard {
     this.pcW.forEach((w, k) => {
       this.pcW[k] = w + (this.pcT[k] - w) * kW;
     });
-    /* 使わなくなった音の音量を 0 へ下げるため、毎回使った音に印を付ける */
+    /* 使わなくなった音の音量を 0 へ下げるため、毎回使った音にフラグを付ける */
     this.used.fill(0);
     for (let k = 0; k < 12; k++) {
       const w = this.pcW[k];

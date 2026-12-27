@@ -227,7 +227,7 @@ export function drawSpectrum(cv: HTMLCanvasElement, h: number, r: Reply | null, 
     g.fillText(d ? `−${d}` : '0', 2, y + 4);
   }
   if (!r) return;
-  /* 帯ごとに平らにならす（1/12 オクターブの平均） */
+  /* 帯域ごとに平均する（1/12 オクターブの平均） */
   g.strokeStyle = pal.ch1;
   g.lineWidth = 1.6;
   g.beginPath();

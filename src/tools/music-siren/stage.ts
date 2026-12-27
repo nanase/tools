@@ -244,7 +244,7 @@ export class Stage {
     setText(
       $('#msr-key'),
       (c.kind === 'piston' ? '' : `黄色い輪: 断面の位置　${c.kind === 'music' && !small ? '数字: 穴の数　' : ''}`) +
-        (c.fog ? '筒を囲んで圧縮空気をためる箱は省略' : '外側の筒は一部を省略'),
+        (c.fog ? '筒を囲む圧縮空気のタンクは省略' : '外側の筒は一部を省略'),
     );
   }
   /** 1 列の穴から噴き出す空気。穴が重なるたびに 1 つずつ、筒の表面から離れていく */
@@ -390,7 +390,7 @@ export class Stage {
             ? [
                 ['羽根', [HAND - 1, Y + 1, 3.4], -90, -70],
                 ['外側の筒', [HAND + 5, Y - 5.4, 7.2], -150, 40],
-                ['歯車の箱', [3, Y + 6, 0], 40, -70],
+                ['ギアボックス', [3, Y + 6, 0], 40, -70],
                 ['ハンドル', [15.5, Y - 9 * Math.sin(this.crank), 9 * Math.cos(this.crank)], 90, 30],
               ]
             : [
@@ -422,7 +422,7 @@ export class Stage {
       g.fillText(s, X, ty);
     }
   }
-  /** 押した所の穴の列。なければ −1 */
+  /** 押した位置の穴の列。なければ −1 */
   private toneAt(e: PointerEvent): number {
     if (this.c.kind !== 'music') return -1;
     const r = this.face.getBoundingClientRect(),

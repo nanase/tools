@@ -120,7 +120,7 @@ const F0 = symMn('f', 0),
 <p>声帯は肺からの息で開閉を繰り返し、息の流れを細かく区切ります。1 秒に開閉する回数 <Fragment set:html={inl(F0)} /> が声の高さです。1 周期分の流れの波形は LF モデルという式で表します<Cite n={6} />。波形を決める値は <Fragment set:html={inl(Rd)} /> だけで、大きいほど息の混じったやわらかい声になります。実際の声は開閉の間隔が少しずつ揺れるので、その揺れと息の音も加えています<Cite n={[7, 8]} />。</p>
 
 <h3>口の中の響き</h3>
-<p>のどから唇までは、片方が声帯でほぼ閉じ、もう片方が唇で開いた管です。太さが同じ管なら、<Fragment set:html={inl(mi('n'))} /> 番目の共鳴周波数（フォルマント周波数）は管の長さ <Fragment set:html={inl(L)} /> と音速 <Fragment set:html={inl(c)} /> で決まります。</p>
+<p>のどから唇までは、片方が声帯でほぼ閉じ、もう片方が唇で開いた管です。太さが同じ管なら、<Fragment set:html={inl(mi('n'))} /> 番目に強く響く高さ（共鳴周波数。声ではフォルマント周波数という）は管の長さ <Fragment set:html={inl(L)} /> と音速 <Fragment set:html={inl(c)} /> で決まります。</p>
 <div class="eqs"><Fragment set:html={blk(row(symMi('F', 'n'), EQ, fracRow(row(`<mo stretchy="false">(</mo>`, mn(2), mi('n'), MI, one, `<mo stretchy="false">)</mo>`, c), row(mn(4), L))))} /></div>
 <p>長さ {WHO.m.len} cm の管では約 {Math.round(35000 / (4 * WHO.m.len) / 10) * 10} Hz とその 3 倍・5 倍…に並びます。口の中は場所ごとに太さが違うため、共鳴周波数はここからずれます。このツールは管を 44 個の短い管に分け、断面積 <Fragment set:html={inl(symMi('A', 'k'))} /> の管の両端の圧力 <Fragment set:html={inl(p)} /> と流量 <Fragment set:html={inl(U)} /> を順につなぎます。損失を省いた形で書くと次の式になります。</p>
 <div class="eqs"><Fragment set:html={blk(row(symMi('p', 'k'), EQ, subRow('<mi>p</mi>', `${mi('k')}${PL}${one}`), fnSpace('cos', mi('θ')), PL, mi('j', true), frac(row(mi('ρ'), c), symMi('A', 'k')), subRow('<mi>U</mi>', `${mi('k')}${PL}${one}`), fnSpace('sin', mi('θ')), CM, mi('θ'), EQ, fracRow(row(mn(2), mi('π', true), mi('f'), mi('Δ', true), mi('x')), c)))} /></div>

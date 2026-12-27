@@ -1,5 +1,5 @@
 /**
- * 立体音響のページの入口。場面（場所の種類・空間の値・音源・聞き手）を持ち、図のドラッグと矢印キーで動かす。
+ * 立体音響のページの初期化。場面（場所の種類・空間の値・音源・聞き手）を持ち、図のドラッグと矢印キーで動かす。
  * 変えるたびに場面を worklet へ送り、図を描き直す。場面はブラウザに保存する。
  * 開発者ツールのコンソールで saScene() を呼ぶと今の場面を場面の定義の形で返し、saLoad() で読み込める
  */
@@ -78,11 +78,11 @@ let solid: SolidView | null = null;
 /** 使っている図 */
 let view: SceneView | SolidView = flat;
 const lookChoice = new Choice<'solid' | 'flat'>($('#p-look'), () => useLook());
-/** 立体の図の準備を待つ間、平面の図を出さずにおく時間 [ms] */
+/** 立体図の準備を待つ間、平面図を出さずにおく時間 [ms] */
 const HOLD = 500;
 let holdUntil = 0;
 /**
- * 立体の図は、初めて選んだときに作る。使えなければ平面の図だけにする（保存した選択は変えない）。
+ * 立体図は初めて選んだときに作る。使えなければ平面図だけにする（保存した選択は変えない）。
  * 準備が HOLD より長引く間は、平面の図を出しておく
  */
 function useLook(): void {
@@ -268,12 +268,12 @@ function autoPlay(e: Event): void {
   if (pickAct(e, S.playing) === 'start') void start();
 }
 onPick($('#sa-scenes'), autoPlay);
-const NO_SOUND = '音を出せませんでした';
+const NO_SOUND = '音を出せませんでした。';
 async function start(): Promise<void> {
   S.playing = true;
   syncPlay();
   const ok = await audio.ready();
-  /* 失敗の知らせは再生中の分だけ出す。止めた後に届いた失敗では書き換えない */
+  /* 失敗のメッセージは再生中の分だけ出す。止めた後に届いた失敗では書き換えない */
   if (ok || S.playing) txt('#snd-msg', ok ? '' : NO_SOUND);
   if (!ok || !S.playing) {
     S.playing = false;
@@ -506,7 +506,7 @@ function sceneText(): string {
 function loadText(t: string | object): string {
   const sc = (typeof t === 'string' ? JSON.parse(t) : t) as Scene;
   if (!sc || !Array.isArray(sc.srcs) || !sc.lis || !sc.place)
-    return '読み込めませんでした（place・srcs・lis が要ります）';
+    return '読み込めませんでした（place・srcs・lis が必要です）';
   useScene(fromScene(sc), '');
   syncSrcVol();
   renderObs();

@@ -1,5 +1,5 @@
 /**
- * 無限音階のページの入口。音はワークレットで作り、画面は送られた位置で描く。
+ * 無限音階のページの初期化。音はワークレットで作り、画面は送られた位置で描く。
  * 開いた直後は自動で音を出せないので、計算で描いたスペクトログラムを音なしで流し、再生を押すと実際の音の分析に替える
  */
 
@@ -71,14 +71,14 @@ playBtn.addEventListener('click', () => {
   if (S.playing) stop();
   else start();
 });
-const NO_SOUND = '音を出せませんでした';
+const NO_SOUND = '音を出せませんでした。';
 function start(): void {
   S.playing = true;
   S.preview = false;
   audio.post({ type: 'play', on: true, pos: model.pos });
   syncUi();
   void audio.ready().then((ok) => {
-    /* 失敗の知らせは再生中の分だけ出す。止めた後に届いた失敗では書き換えない */
+    /* 失敗のメッセージは再生中の分だけ出す。止めた後に届いた失敗では書き換えない */
     if (ok || S.playing) txt('#snd-msg', ok ? '' : NO_SOUND);
     if (ok) {
       S.sounded = true;

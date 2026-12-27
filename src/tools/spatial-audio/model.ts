@@ -9,7 +9,7 @@ export const TAU = 2 * Math.PI;
 export const HEAD_A = 0.0875;
 /** 音速 [m/s] */
 export const CS = 343;
-/** 耳介の反射 5 本: 強さ・遅れの係数 A・B・D（遅れは 44.1 kHz の標本数。Brown・Duda 1998 の表 I） */
+/** 耳介の反射 5 本: 強さ・遅れの係数 A・B・D（遅れは 44.1 kHz のサンプル数。Brown・Duda 1998 の表 I） */
 export const PIN_R = [0.5, -1, 0.5, -0.25, 0.25] as const;
 const PIN_A = [1, 5, 5, 5, 5],
   PIN_B = [2, 4, 7, 11, 13],
@@ -26,7 +26,7 @@ export function unit(p: Vec3): Vec3 {
   return [p[0] / r, p[1] / r, p[2] / r];
 }
 
-/** 片方の耳の手がかり: 遅れ [s]、頭の陰のフィルタの α、耳介の反射の遅れ [44.1 kHz の標本]（なければ null）、後ろの音を曇らせる量 */
+/** 片方の耳の手がかり: 遅れ [s]、頭の陰のフィルタの α、耳介の反射の遅れ [44.1 kHz のサンプル]（なければ null）、後ろの音を曇らせる量 */
 export interface Ear {
   delay: number;
   alpha: number;
@@ -405,7 +405,7 @@ export interface Occ {
   fc: number;
 }
 /**
- * 線分の並び（道すじ）を遮る障害物の効き目。Maekawa の近似で、回り込む道のりの差 δ のとき
+ * 線分の列（経路）を遮る障害物による減衰。Maekawa の近似で、回り込みによる経路差 δ のとき
  * フレネル数 N = 2δf/c が 1 になる周波数 f = c/(2δ) より上を弱め、全体も約 4.8 dB（10 log 3）下げる。
  * skip の障害物（反射した面の持ち主）は数えない
  */
@@ -450,7 +450,7 @@ function hitPoint(lis: Vec3, q: Vec3, ax: number, v: number): Vec3 | null {
 
 /**
  * 音源 src から聞き手 lis（どちらも世界の座標）への道をすべて求める: 直接音、場所の面での 1 回反射（と 2 回反射）、
- * 障害物の側面での 1 回反射。どの道も、通る線分を遮る障害物の効き目を付ける
+ * 障害物の側面での 1 回反射。どの経路にも、通る線分を遮る障害物による減衰を付ける
  */
 export function paths(src: Vec3, lis: Vec3, place: Place, obs: readonly Obstacle[] = []): Path[] {
   const out: Path[] = [{ key: 'd', p: src, g: 1, fc: 0, occ: occlusion([[src, lis]], obs, place.floor) }];

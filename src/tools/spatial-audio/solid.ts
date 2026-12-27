@@ -1,6 +1,6 @@
 /**
  * 立体で描く「聞き手と音源」の図。地面・木・家具・音源の姿は WebGL2 で描き、
- * 名前・選んだ印・音の道すじ・向きの輪は上に重ねた 2D のキャンバスに描く
+ * 名前・選択のマーク・音の経路・向きの輪は上に重ねた 2D のキャンバスに描く
  */
 import { soundOf } from '@lib/audio/sounds';
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
@@ -150,7 +150,7 @@ export class SolidView {
       });
   }
 
-  /** 図を出す・隠す。描けるようになるまでは、上のキャンバスの地の色だけを見せる */
+  /** 図を出す・隠す。描けるようになるまでは、上のキャンバスの背景色だけを見せる */
   show(on: boolean): void {
     this.gc.hidden = !on || !this.ready;
     this.cv.classList.toggle('sa-over', on && this.ready);
@@ -203,7 +203,7 @@ export class SolidView {
   }
 
   /**
-   * 押した所の物。重なる物は、描いた姿に一番近い物を選ぶ。
+   * 押した位置の物。重なる物は、描いた姿に一番近い物を選ぶ。
    * 音源は小さいので、姿の外 CORE〜18 px もつかめるが、そこに障害物の姿があれば障害物を選ぶ
    */
   hit(px: number, py: number, srcs: readonly Placed[], lis: Listener, obs: readonly Obstacle[] = []): Hit {
@@ -515,12 +515,12 @@ export class SolidView {
       }
       ctx.globalCompositeOperation = 'source-over';
     }
-    /* 選んだ音源の印 */
+    /* 選んだ音源のマーク */
     if (s) {
       circle(s.x, s.y, 0.62 * S);
       line(2);
     }
-    /* 鳴っている音源の印 */
+    /* 鳴っている音源のマーク */
     srcs.forEach((p, i) => {
       if (!playing[i]) return;
       const [x, y] = cam.at(p.x, p.y, tallOf(p.sound, this.around) * S * 0.5);

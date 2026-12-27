@@ -1,6 +1,6 @@
 /**
  * 残響のページの図（canvas）: 部屋（波面・反射の経路・音源と聞き手）と、インパルス応答のグラフ。
- * 部屋は正面の壁を外した立体の模型で、WebGL2 が使えない環境では上から見た線の図にする。
+ * 部屋は正面の壁を外した 3D モデルで、WebGL2 が使えない環境では上から見た線の図にする。
  * 色はページの色の変数から読む
  */
 
@@ -107,7 +107,7 @@ export interface RoomDraw {
   hot: 'src' | 'rcv' | null;
   /** 部屋の例（家具の見せ方） */
   kind: string;
-  /** 描き直しの依頼（模型の準備が済んだとき） */
+  /** 描き直しの要求（3D モデルの準備が済んだとき） */
   redraw: () => void;
 }
 
@@ -133,7 +133,7 @@ const sides = ([Lx, Ly]: Vec3) =>
     ['n', 0, Ly, Lx, Ly],
   ] as const;
 
-/** 正面の壁を外した模型と、聞き手の高さの水平面に高さで見せる波面 */
+/** 正面の壁を外した 3D モデルと、聞き手の高さの水平面に高さで見せる波面 */
 function drawModel(cv: HTMLCanvasElement, o: RoomDraw, st: Stage): RoomView {
   const dpr = fitCanvas(cv),
     g = cv.getContext('2d') as CanvasRenderingContext2D,
@@ -188,7 +188,7 @@ function drawModel(cv: HTMLCanvasElement, o: RoomDraw, st: Stage): RoomView {
   return { pt, at: cam.at, reach: 1.25 * radius };
 }
 
-/** 模型の柄の上でも読めるように、縁を付けた文字 */
+/** 3D モデルの柄の上でも読めるように、縁を付けた文字 */
 function edged(g: CanvasRenderingContext2D, s: string, x: number, y: number, w: number, edge: string): void {
   g.strokeStyle = edge;
   g.lineWidth = w;
@@ -502,7 +502,7 @@ function irStatic(g: CanvasRenderingContext2D, d: IrData, T: number, W: number, 
     if (X(x) < W - 34 * dpr)
       g.fillText(T > 1 ? `${x.toFixed(1)} s` : `${Math.round(x * 1000)} ms`, X(x) + 3 * dpr, H - 5 * dpr);
   }
-  /* 初期反射の帯（直接音から 80 ms） */
+  /* 初期反射の範囲（直接音から 80 ms） */
   const xe = X(Math.min(T, t0 + EARLY_S));
   g.fillStyle = p.ch2;
   g.globalAlpha = 0.1;
@@ -515,7 +515,7 @@ function irStatic(g: CanvasRenderingContext2D, d: IrData, T: number, W: number, 
   g.lineTo(xe, Tp + ph);
   g.stroke();
   g.setLineDash([]);
-  /* 混合時間の印 */
+  /* 混合時間のマーク */
   if (Number.isFinite(d.tMix) && t0 + d.tMix < T) {
     const x = X(t0 + d.tMix);
     g.fillStyle = p.ink3;

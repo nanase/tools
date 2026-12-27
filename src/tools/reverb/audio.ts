@@ -1,5 +1,5 @@
 /**
- * 音: 乾いた音に部屋のインパルス応答を畳み込んで鳴らす（Web Audio の ConvolverNode）。
+ * 音: 原音に部屋のインパルス応答を畳み込んで鳴らす（Web Audio の ConvolverNode）。
  * インパルス応答は AudioContext と同じ標本化周波数で作る（ConvolverNode は違う周波数の応答を受け付けない）。
  * 大きさは応答のエネルギーで割ってそろえる（部屋や位置を変えても全体の大きさが大きく変わらないように）
  */
@@ -12,10 +12,10 @@ import { dbToAmp } from '@lib/num/db';
 const FADE = 0.03;
 /** 鳴り始めまでの余裕 [s] */
 const LEAD = 0.03;
-/** 音量 0 dB の倍率（乾いた音の最大 1 を、これだけ下げて出す） */
+/** 音量 0 dB の倍率（原音の最大 1 を、これだけ下げて出す） */
 const GAIN = 0.6;
 
-/** 聞き方: 部屋の応答・楽器のページの残響（左右）・乾いた音のまま */
+/** 聞き方: 部屋の応答・楽器のページの残響（左右）・原音のまま */
 export type Listen = 'room' | 'fdn' | 'dry';
 
 export class RoomAudio {
@@ -72,7 +72,7 @@ export class RoomAudio {
       for (const v of x) e += v * v;
     });
     e /= ch.length;
-    /* 応答のエネルギー（1 m 先の直接音を 1 とした標本の 2 乗和）で割る。白色雑音なら乾いた音と同じ大きさになる */
+    /* 応答のエネルギー（1 m 先の直接音を 1 としたサンプルの 2 乗和）で割る。白色雑音なら原音と同じ大きさになる */
     this.norm = GAIN / Math.sqrt(Math.max(e, 1e-12));
     const v = c.createConvolver();
     v.normalize = false;
@@ -85,7 +85,7 @@ export class RoomAudio {
   }
 
   /**
-   * 乾いた音 x（AudioContext と同じ標本化周波数）を鳴らす。dry なら畳み込まずに鳴らす。
+   * 原音 x（AudioContext と同じ標本化周波数）を鳴らす。dry なら畳み込まずに鳴らす。
    * vol [dB] は音量。戻り値は鳴り始めの時刻（AudioContext の目盛り [s]）
    */
   play(x: Float32Array, mode: Listen, vol: number): number {
@@ -98,7 +98,7 @@ export class RoomAudio {
     return t;
   }
 
-  /** 鳴らしている乾いた音を止める（畳み込みの残りは鳴りきる） */
+  /** 鳴らしている原音を止める（畳み込みの残りは鳴りきる） */
   stop(fade = FADE): void {
     this.shot.stop(this.ctx, fade);
   }

@@ -3,7 +3,7 @@ import { linList } from '@lib/num/eseries';
 import type { Unit } from '@lib/num/parse';
 import { intMinus as dbIn, type ParamDef, type ParamFormat, sigText as sig, unitFormat } from '@lib/ui/param-def';
 
-const BAD = '数を入れてください（例 3・0.5）';
+const BAD = '数値を入力してください（例: 3・0.5）。';
 const plainF = (u: string, s = 3): ParamFormat => unitFormat((v) => sig(v, s), u);
 
 /** 並びを与える行。min・max は並びの端 */
@@ -39,7 +39,7 @@ export const DIST: ParamDef = listed({
   nm: 'd',
   sym: '<i>d</i>',
   name: '聞き手の距離',
-  sub: '落雷点から聞き手までの水平の距離',
+  sub: '落雷点から聞き手までの水平距離',
   unit: 'km',
   v: 3,
   list: [0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50],
@@ -62,7 +62,7 @@ export const HILL_X: ParamDef = listed({
   nm: '山まで',
   sym: '',
   name: '落雷点から山まで',
-  sub: '落雷点から崖までの水平の距離',
+  sub: '落雷点から崖までの水平距離',
   unit: 'km',
   v: 4.5,
   list: [0.1, 0.2, 0.3, 0.5, 0.7, 1, 1.5, 2, 2.5, 3, 4, 4.5, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50],
@@ -84,7 +84,7 @@ export const LAPSE: ParamDef = listed({
   k: 'lapse',
   nm: 'Γ',
   sym: '<i>Γ</i>',
-  name: '気温の減り方（高さ 1 km ごと）',
+  name: '気温の低下量（高さ 1 km ごと）',
   sub: '0 で音は曲がらない。標準大気は 6.5 K',
   unit: 'K',
   v: 6.5,
@@ -97,7 +97,7 @@ export const VOL: ParamDef = {
   nm: '音量',
   sym: '',
   name: '音量',
-  sub: 'スピーカへ出す大きさ。雷ごとに 100 Hz より上の音の強さをそろえ、近い雷の鋭い山はリミッタで抑える',
+  sub: 'スピーカへの出力レベル。雷ごとに 100 Hz より上の音の強さをそろえ、近い雷の鋭いピークはリミッタで抑える',
   unit: 'dB',
   min: -40,
   max: 0,
@@ -112,7 +112,7 @@ export const VOL: ParamDef = {
       w = Math.round(c);
     return [w, c === v ? '' : `${dbIn(v)} dB は範囲外のため${w === 0 ? '上限' : '下限'} ${dbIn(w)} dB にしました`];
   },
-  bad: '読めない値です（例 −6・−20）',
+  bad: '数値を入力してください（例: −6・−20）。',
   pre: [],
 };
 
@@ -137,12 +137,12 @@ export const STROKES = [
   ['8', '8', '多い'],
 ] as const;
 export const GROUNDS = [
-  ['1', '硬い', '音をすべて返す（岩・舗装・固い土）'],
-  ['0', 'なし', '反射を除く（地面で返る音を聞かない）'],
+  ['1', '硬い', '音をすべて反射する（岩・舗装・固い土）'],
+  ['0', 'なし', '地面で反射する音を除く'],
 ] as const;
 export const HILLS = [
   ['0', 'なし'],
-  ['1', 'あり', '崖を置く（面は聞き手の側を向く）'],
+  ['1', 'あり', '崖を置く（面は聞き手側を向く）'],
 ] as const;
 export const WAITS = [
   ['1', '待つ', '光ってから音が届くまで、実際の時間だけ待つ'],

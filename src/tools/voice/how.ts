@@ -124,7 +124,7 @@ const bars = Array.from({ length: 26 }, (_, i) => {
   return path('vo-h-bar vo-k-bar', `M${f(X(hz) - 1.7)} 72v${f(-y)}h3.4v${f(y)}z`, ` style="--s:${s.toFixed(2)}"`);
 }).join('');
 const ring = svg(
-  '声帯の音の成分のうち、管の共鳴周波数の近くだけが強くなる様子',
+  '声帯の音の成分のうち、管が響く高さの近くだけが強くなる様子',
   bars +
     path(
       'vo-h-env',

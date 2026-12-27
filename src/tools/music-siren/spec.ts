@@ -1,4 +1,4 @@
-/** 機械ごとの穴の数・回転数。値の出どころは SOURCES.md */
+/** 機械ごとの穴の数・回転数。値の出典は SOURCES.md */
 import type { Kind, Setup, Voice } from './core';
 
 export interface Tone extends Voice {
@@ -6,7 +6,7 @@ export interface Tone extends Voice {
   /** 回転数を共にする筒の組 */
   g: 0 | 1;
 }
-/** 2 つ目の軸は 2/3 の速さで回り、穴の数だけでは作れない「ファ」と「ラ」を受け持つ */
+/** 2 つ目の軸は 2/3 の速さで回り、穴の数だけでは作れない「ファ」と「ラ」を担当する */
 const R = 2 / 3;
 export const TONES: readonly Tone[] = [
   { name: 'ソ', n: 6, r: 1, g: 0 },

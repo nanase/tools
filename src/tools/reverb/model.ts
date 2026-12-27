@@ -1,5 +1,5 @@
 /**
- * 部屋の模型（DOM に依存しない）: 寸法・面の材料と部屋の例から、床・壁・家具の立体を組む。
+ * 部屋の 3D モデル（DOM に依存しない）: 寸法・面の材料と部屋の例から、床・壁・家具の立体を組む。
  * 家具は実物の大きさのまま置き、部屋が広がれば数を増やし、入らなければ置かない。計算には入れない
  */
 import { type Face, OPEN, type Room, type Vec3 } from './room';
@@ -139,7 +139,7 @@ export function figures(r: Room, s: number, [cs, cr]: readonly [RGB, RGB]): Soli
   return m;
 }
 
-/** 部屋の模型。音源と聞き手は figures で別に組む */
+/** 部屋の 3D モデル。音源と聞き手は figures で別に組む */
 export function buildRoom(r: Room, kind: string, walls: Walls): Solid {
   const m = new Solid(),
     [Lx, Ly] = r.dim,
@@ -169,7 +169,7 @@ export function buildRoom(r: Room, kind: string, walls: Walls): Solid {
     if (has('f')) m.quad([0, 0, 0], [Lx, 0, 0], [Lx, Ly, 0], [0, Ly, 0], fl.c, fl.t);
   }
 
-  /* 壁。角は東西の壁が受け持つ */
+  /* 壁。角は東西の壁に含める */
   const wall = (f: 'w' | 'e' | 's' | 'n') => {
     const h = walls[f];
     if (!h || !has(f)) return;

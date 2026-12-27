@@ -25,7 +25,7 @@ export interface Around {
   /** 地面に海を描いている */
   sea: boolean;
 }
-/** 作る形の、だいたいの高さ（札と音の線の位置に使う） */
+/** 作る形の、だいたいの高さ（ラベルと音の線の位置に使う） */
 export const tallOf = (sound: string, a: Around): number => {
   if (sound === 'brook') return a.water ? 0.5 : 0.85;
   if (sound === 'waves') return a.sea ? 0.1 : 0.42;

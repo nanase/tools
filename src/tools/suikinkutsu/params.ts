@@ -8,7 +8,7 @@ export const DIA = linDef({
   nm: '最大内径',
   sym: '2<i>a</i>',
   name: '最大内径',
-  sub: 'いちばん広い所の内側の幅',
+  sub: '最も広い部分の内側の幅',
   unit: 'cm',
   min: 20,
   max: 90,
@@ -63,4 +63,4 @@ export const GAP = linDef({
   big: 1,
   pre: [0.6, 1, 2, 5].map((v) => [v, String(v)] as [number, string]),
 });
-export const VOL = { ...outVol(-8), sub: 'スピーカへ出す大きさ' };
+export const VOL = { ...outVol(-8), sub: 'スピーカへの出力レベル' };

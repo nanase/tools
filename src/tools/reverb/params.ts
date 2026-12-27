@@ -7,7 +7,7 @@ import { PRESETS } from './room';
 
 export type Key = 'W' | 'D' | 'H' | 'zs' | 'zr' | 'vol';
 
-const BAD = '数を入れてください（例 4・2.4）';
+const BAD = '数値を入力してください（例: 4・2.4）。';
 const mF: ParamFormat = { input: (v) => sig(v, 3), step: (v) => sig(v, 3), text: (v) => `${sig(v, 3)} m` };
 
 /** 寸法の並び（部屋の例の値を含む） */
@@ -81,7 +81,7 @@ export const VOL: ParamDef & { k: Key } = {
   nm: '音量',
   sym: '',
   name: '音量',
-  sub: 'スピーカへ出す大きさ',
+  sub: 'スピーカへの出力レベル',
   unit: 'dB',
   min: -60,
   max: 0,
@@ -96,15 +96,15 @@ export const VOL: ParamDef & { k: Key } = {
       w = Math.round(c);
     return [w, c === v ? '' : `${dbIn(v)} dB は範囲外のため${w === 0 ? '上限' : '下限'} ${dbIn(w)} dB にしました`];
   },
-  bad: '読めない値です（例 −6・−20）',
+  bad: '数値を入力してください（例: −6・−20）。',
   pre: [],
 };
 
 /** 聞き方 */
 export const MODES = [
   ['room', 'この部屋', '鏡像法で求めたこの部屋のインパルス応答で畳み込み'],
-  ['fdn', '楽器ページの残響', 'この部屋の残響時間と臨界距離にした楽器のページの残響'],
-  ['dry', '乾いた音', '畳み込みなし'],
+  ['fdn', '楽器ページの残響', '楽器のページと同じ残響を、この部屋の残響時間と臨界距離で適用'],
+  ['dry', '原音', '畳み込みなし'],
 ] as const;
 
 /** 応答のグラフの時間の幅 */

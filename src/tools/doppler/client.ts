@@ -195,7 +195,7 @@ const glLoss = watchGLLoss(
 );
 function noGL(e: unknown): void {
   road = null;
-  glLoss.fail(e, 'このブラウザでは WebGL2 が使えないため、立体図を表示できません。');
+  glLoss.fail(e, 'このブラウザでは WebGL2 を使えないため、立体図を表示できません。');
 }
 try {
   const r = new RoadGL(glCv);

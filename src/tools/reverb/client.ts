@@ -1,6 +1,6 @@
 /**
- * 残響のページの入口: 部屋（寸法・面の材料・音源と聞き手）→ 鏡像（図はメインスレッド、応答と指標は Worker）
- * → 部屋の波面と反射の経路・インパルス応答のグラフ・残響時間と指標 → 乾いた音に畳み込んで聞く
+ * 残響のページの初期化: 部屋（寸法・面の材料・音源と聞き手）→ 鏡像（図はメインスレッド、応答と指標は Worker）
+ * → 部屋の波面と反射の経路・インパルス応答のグラフ・残響時間と指標 → 原音に畳み込んで聞く
  */
 
 import { onPick, pickAct } from '@lib/audio/gesture';
@@ -156,7 +156,7 @@ const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'modu
 let jobId = 0,
   busy = false,
   dirty = false,
-  /** 図の応答の要求の番号（古い返事は捨てる） */
+  /** 図の応答の要求の番号（古い結果は捨てる） */
   viewId = 0;
 const waits = new Map<number, (r: Reply | DryReply) => void>();
 worker.onmessage = (e: MessageEvent<Reply | DryReply>) => {
@@ -502,7 +502,7 @@ fileIn.addEventListener('change', async () => {
     dryCh.note('');
   } catch {
     dryCh.set(prevDry);
-    dryCh.note('この形式の音は読めませんでした', 'er');
+    dryCh.note('この形式の音声は読み込めませんでした。', 'er');
   }
 });
 /* 選んでいるファイルのチップをもう一度押すと、選び直す */
@@ -564,7 +564,7 @@ function autoPlay(e: Event): void {
 autoPause(audio, { pause: stop, hidden: () => {} });
 function syncMode(): void {
   /* 楽器ページの残響は閉じた部屋だけ */
-  modeCh.note(modeCh.value === 'fdn' && !ac.closed ? '開いた空間では直接音だけになります' : '');
+  modeCh.note(modeCh.value === 'fdn' && !ac.closed ? '開いた空間では直接音だけになります。' : '');
 }
 
 /* ---------- 始める ---------- */

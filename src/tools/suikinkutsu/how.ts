@@ -1,5 +1,5 @@
 /**
- * しくみの枠の工程。絵は viewBox 0 0 160 86 の SVG の中身で、線と塗りの class は style.css の .sk-how にある:
+ * しくみの図の工程。絵は viewBox 0 0 160 86 の SVG の中身で、線と塗りの class は style.css の .sk-how にある:
  * sk-so 土、sk-cy かめ、sk-in かめの中、sk-wt 水、sk-sf 水面、sk-dp しずく、sk-bb 泡、sk-hz 泡の揺れる範囲、sk-wv 音の波、
  * sk-gd 道すじ、sk-ar 矢印、sk-br・sk-lo2 残る音と消える音、sk-ax 軸、sk-tx 文字。
  * 押すと動く部品には sk-k-* を付ける（動きは style.css の keyframes、決まりは styles/how.css）
@@ -181,13 +181,13 @@ export const STEPS: readonly HowStep[] = [
   {
     h: '泡の音',
     fig: svg(pitch()),
-    p: '泡は縮んだりふくらんだりして音を出します。小さな泡ほど速く揺れ、高く鳴ります。',
+    p: '泡は伸び縮みして音を出します。小さな泡ほど速く振動し、高い音になります。',
     anim: 4,
   },
   {
     h: 'かめの響き',
     fig: svg(ringing()),
-    p: 'かめの大きさと形に合う高さの音だけが、壁と水面の間で跳ね返りながら長く響きます。',
+    p: 'かめの大きさと形に合う高さの音だけが、壁と水面の間で反射しながら長く響きます。',
     anim: 4,
   },
   {

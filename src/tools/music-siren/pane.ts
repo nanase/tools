@@ -1,4 +1,4 @@
-/** 立体の図 1 枚分の土台: 描く場所・WebGL の準備と失敗の知らせ・見る向きのドラッグ・図の点から画面への投影 */
+/** 立体図 1 枚分の土台: 描く場所・WebGL の準備と失敗のメッセージ・見る向きのドラッグ・図の点から画面への投影 */
 import { onContextLoss, showGLNotice } from '@lib/gfx/context-loss';
 import { isUnsupportedGL } from '@lib/gfx/gl';
 import { ContextLostError } from '@lib/gfx/gl-program';
@@ -26,7 +26,7 @@ export class Pane {
     onContextLoss(el.gl, {
       lost: () => {
         this.gl = null;
-        showGLNotice(el, 'GPU の描画が止まりました。戻ると続きを表示します。');
+        showGLNotice(el, 'GPU の描画が止まりました。復帰すると続きを表示します。');
       },
       restored: () => void this.start(),
     });
@@ -43,13 +43,13 @@ export class Pane {
       el.msg.hidden = true;
       el.view.classList.remove('nogl');
     } catch (e) {
-      /* 準備の途中で文脈を失ったときは、失った知らせのほうを残す */
+      /* 準備の途中で文脈を失ったときは、失ったメッセージのほうを残す */
       if (e instanceof ContextLostError) return;
       showGLNotice(
         el,
         isUnsupportedGL(e)
-          ? 'このブラウザでは WebGL2 が使えないため、立体の図を表示できません。'
-          : '立体の図を準備できませんでした。',
+          ? 'このブラウザでは WebGL2 を使えないため、立体図を表示できません。'
+          : '立体図を準備できませんでした。',
       );
     }
   }

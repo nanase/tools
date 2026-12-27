@@ -60,7 +60,7 @@ void main(){
 const U = ['f', 'n', 'w', 'm', 'dim', 'z', 'A', 'c1', 'c2', 'base', 'light', 'eye', 'calm'] as const;
 const GRID = 320;
 /**
- * 格子の横と縦の数。細長い部屋でも升目が正方形に近くなるように分け、数の合計は変えない。
+ * 格子の横と縦の数。細長い部屋でもマス目が正方形に近くなるように分け、数の合計は変えない。
  * 寸法を動かす間に作り直しが続かないように、比は √2 倍ごとの段階で決める
  */
 export function gridOf(Lx: number, Ly: number): [number, number] {

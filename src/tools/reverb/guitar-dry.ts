@@ -1,5 +1,5 @@
 /**
- * 乾いた音のギター: ギターのページ（../guitar）で、クラシックギターの開放に近い E マイナーの分散和音を弾いた音。
+ * 原音のギター: ギターのページ（../guitar）で、クラシックギターの開放に近い E マイナーの分散和音を弾いた音。
  * 胴の放射を含み、部屋の響きは含まない（1 m 先の音圧）。部屋のページのために弾き方は既定値に固定する
  */
 import { BODY_TYPES, makeBody } from '@lib/acoustics/guitar/body';
@@ -40,7 +40,7 @@ export function guitar(fs: number): Float32Array {
       x = new Float32Array(n);
     e.setBody(body);
     e.pluck({ si, N: m.N, w: m.w, s: m.s, f: pl.f });
-    /* ギターの音の計算（guitar/worker.ts の renderPluck）と同じく 128 標本ずつ */
+    /* ギターの音の計算（guitar/worker.ts の renderPluck）と同じく 128 サンプルずつ */
     for (let i = 0; i < n; i += 128) e.render(x, i, Math.min(128, n - i));
     for (let k = 0; k < n; k++) y[k0 + k] += x[k];
   }

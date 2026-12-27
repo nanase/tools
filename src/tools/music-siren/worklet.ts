@@ -10,7 +10,7 @@ export type Msg =
   /** 手で押している音 */
   | { t: 'hold'; i: number; on: boolean }
   | { t: 'clear' }
-  /** 聴く場所までの吸収の係数 */
+  /** 聴く位置までの吸収の係数 */
   | { t: 'air'; p: number };
 
 const TAU = Math.PI * 2;
