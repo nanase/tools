@@ -71,7 +71,7 @@ export function tempSvg(s: Session, kind: Kind, W: number, H: number): string {
   o += label(4, 13, '℃', { cls: 'cw-tick' });
   o += label(right, 13, `横軸 ${name}`, { cls: 'cw-tick', anchor: 'end' });
 
-  /* 操作の印。新しい方から置き、名前を置く段が空いていない古い印は線ごと省く */
+  /* 操作のマーク。新しい方から置き、名前を置く段が空いていない古いマークは線ごと省く */
   const rows: [number, number][][] = Array.from({ length: ROWS }, () => []);
   for (const g of markGroups(s.marks, (right - PAD.l) / (t1 - t0), fe).reverse()) {
     if (g.to < t0 || g.from > t1) continue;

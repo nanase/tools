@@ -33,7 +33,7 @@ export function balanceSvg(s: Session, kind: Kind, W: number, H: number): string
     right = W - PAD.r,
     X = (T: number) => PAD.l + ((T - T0) / (ax.T - T0)) * (right - PAD.l),
     Y = (q: number) => PAD.t + (1 - q / ax.Q) * (bottom - PAD.t),
-    /* 塗りと印は枠の中に収める */
+    /* 塗りとマークはグラフの範囲に収める */
     Yc = (q: number) => Y(clamp(q, 0, ax.Q)),
     gen = (T: number) => (kind === 'fe' ? ironGen(T, iron.x, iron.left) : heatGen(T, w.Tb, w.x, w.fuel)),
     loss = (T: number) => (kind === 'fe' ? ironLoss(T, w.place) : heatLoss(T, w.Tb, w.place)),

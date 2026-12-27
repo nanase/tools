@@ -1,5 +1,5 @@
 /**
- * 白金触媒カイロのページの入口（src/pages/catalytic-warmer.astro）。毎フレーム時間を進め、図を描き直す。
+ * 白金触媒カイロのページのエントリポイント（src/pages/catalytic-warmer.astro）。毎フレーム時間を進め、図を描き直す。
  * グラフと数値は 1 秒に約 15 回にする
  */
 import { initToolPage } from '@lib/page/tool-page';
@@ -149,7 +149,7 @@ function values(): void {
   const no = s.noRefuel;
   refuel.disabled = fe || !!no;
   txt('#cw-refuel-t', fe ? '' : no || `+${Math.min(CUP, FULL - w.fuel).toFixed(1)} mL`);
-  /* 毎回呼ぶと入力の知らせが消えるので、変わったときだけにする */
+  /* 毎回呼ぶと入力のメッセージが消えるので、変わったときだけにする */
   if (bagged !== volOff) {
     volOff = bagged;
     params.setOff('vol', bagged, bagged ? '袋から出すと変更可' : '');
@@ -162,7 +162,7 @@ function values(): void {
 
 /** 前に描いたときの値。同じなら描き直さない */
 const last = new Map<string, string>();
-/** 枠の大きさいっぱいにグラフを描く。of は、グラフを決める値 */
+/** 表示領域いっぱいにグラフを描く。of は、グラフを決める値 */
 function plot(id: string, of: readonly unknown[], draw: (W: number, H: number) => string): void {
   if (away.has($(`#${id}-w`))) return;
   const box = $(`#${id}-w`),

@@ -26,7 +26,7 @@ import {
 } from '../src/tools/film-development/process';
 import { caption, LONGEST_TEXT, LONGEST_WHY, minutes, verdict } from '../src/tools/film-development/words';
 
-/* 値の出どころは SOURCES.md の「特性曲線」。露光量の対数 −3.4 から 0.2 おきの濃度 */
+/* 値の出典は SOURCES.md の「特性曲線」。露光量の対数 −3.4 から 0.2 おきの濃度 */
 const MEASURED: Readonly<Record<number, readonly number[]>> = {
   6: [
     0.271, 0.273, 0.283, 0.305, 0.342, 0.393, 0.462, 0.542, 0.632, 0.725, 0.831, 0.944, 1.057, 1.167, 1.273, 1.379,

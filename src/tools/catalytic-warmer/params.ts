@@ -40,7 +40,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (v) => sig(v, 3), step: (v) => sig(v, 3), text: (v) => `${sig(v, 3)} L` },
-    bad: '数を入れてください（例 0.25）',
+    bad: '数値を入力してください（例: 0.25）。',
     pre: [
       [0.1, '0.1'],
       [0.25, '0.25'],
