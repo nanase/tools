@@ -356,5 +356,5 @@ deck.init().then(
     $('#cas-prep').hidden = true;
     redraw();
   },
-  (e: unknown) => gl.fail(e, 'このブラウザでは WebGL2 を使えないため、立体図を表示できません。ほかの図と音は使えます。'),
+  (e: unknown) => gl.fail(e, '立体図を準備できませんでした。ほかの図と音は使えます。'),
 );

@@ -119,7 +119,7 @@ const PCS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯
           <ChoiceRow k="tol" name="合格の幅" sub="3 つのランプがすべて点灯する幅（セント）" choices={TOLS.map((t) => [String(t), `±${t}`] as const)} value="2" />
         </div>
         <div class="ptab">
-          <ChoiceRow k="resp" name="針の動き" sub="測定値を平滑化する強さ" choices={[['fast', '速い'], ['std', '標準'], ['slow', 'ゆっくり']]} value="std" class="mt-only" />
+          <ChoiceRow k="resp" name="針の動き" sub="測定値の揺れを抑える強さ" choices={[['fast', '速い'], ['std', '標準'], ['slow', 'ゆっくり']]} value="std" class="mt-only" />
         </div>
       </div></More>
     </Panel>

@@ -211,5 +211,5 @@ theater.init().then(
     drawable = true;
     $('#spk-busy').hidden = true;
   },
-  (e: unknown) => gl.fail(e, 'このブラウザでは WebGL2 を使えないため、立体図を表示できません。音とグラフは使えます。'),
+  (e: unknown) => gl.fail(e, '立体図を準備できませんでした。音とグラフは使えます。'),
 );
