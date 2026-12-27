@@ -5,7 +5,7 @@ import { STOPS } from '../src/tools/milky-way-center/controls';
 import { angle, angleRange, number, span, yearMonth } from '../src/tools/milky-way-center/format';
 import { FIELDS } from '../src/tools/milky-way-center/gl';
 import { HOW } from '../src/tools/milky-way-center/how';
-import { credits, GLOW, LAYERS, layerAlpha, TONE_ORDER, TONES } from '../src/tools/milky-way-center/layers';
+import { covers, credits, GLOW, LAYERS, layerAlpha, TONE_ORDER, TONES } from '../src/tools/milky-way-center/layers';
 import { NAMES } from '../src/tools/milky-way-center/names';
 import {
   drift,
@@ -176,9 +176,36 @@ describe('画像の層', () => {
   });
   it('映っている画像には、いつもクレジットがある', () => {
     for (const band of ['v', 'i'] as const)
-      for (let v = V_MAX; v > V_MIN; v /= 1.2) expect(credits(v, [band]).length, `${band} ${v}`).toBeGreaterThan(0);
-    expect(credits(V_MIN, ['i'])).toEqual(['EHT Collaboration']);
-    expect(credits(V_MAX, ['v'])).toEqual(['ESO/S. Brunier']);
+      for (let v = V_MAX; v > V_MIN; v /= 1.2)
+        expect(credits(view(v), [band]).length, `${band} ${v}`).toBeGreaterThan(0);
+    expect(credits(view(V_MIN), ['i'])).toEqual(['EHT Collaboration']);
+    expect(credits(view(V_MAX), ['v'])).toEqual(['ESO/S. Brunier']);
+  });
+});
+
+describe('画面の端', () => {
+  const tall = (v: number): View => ({ v, cx: 0, cy: 0, w: 378, h: 534 });
+  it('画面をおおうとみなす層は、ふちの透明な部分が画面に入らない', () => {
+    for (const l of LAYERS)
+      for (let v = 360; v > V_LIVE; v /= 1.02)
+        for (const s of [view(v), tall(v)])
+          if (covers(l, s)) {
+            expect(s.v / 2, l.name).toBeLessThanOrEqual(l.w * 0.4501);
+            expect((s.v * s.h) / s.w / 2, l.name).toBeLessThanOrEqual(l.h * 0.4501);
+          }
+  });
+  it('縦長の画面では、上下に見える外側の画像のクレジットも出す', () => {
+    expect(credits(tall(11.9), ['i'])).toEqual([
+      '2MASS/J. Carpenter, T. H. Jarrett, & R. Hurt',
+      'ESO/VVV Survey/D. Minniti',
+    ]);
+    expect(credits(tall(4), ['i'])).toEqual(['ESO/VVV Survey/D. Minniti']);
+    expect(credits(tall(V_ORBIT), ['i'])).toEqual(['ESO/S. Gillessen et al.', '恒星の位置: Gillessen et al. 2017']);
+  });
+  it('大きさが分かる前に縮尺を変えても、位置が壊れない', () => {
+    const s: View = { v: V_MAX, cx: 0, cy: 0, w: 0, h: 0 };
+    zoomBy(s, 3);
+    expect([s.v, s.cx, s.cy]).toEqual([120, 0, 0]);
   });
 });
 

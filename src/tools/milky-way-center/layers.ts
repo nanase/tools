@@ -2,7 +2,7 @@
  * 画像の層と、近づくにつれて替える縮尺。1 つの層には 1 つの元の画像だけが入っている（scripts/milky-way-center/build.py）。
  * 別の元の画像へ替わる層（soft）はふちが透明で、替わる瞬間は色と明るさを外側の画像に合わせ、近づくにつれて本来の調子に戻す
  */
-import { smooth, smoothLog, V_LIVE, V_RADIO } from './view';
+import { smooth, smoothLog, V_LIVE, V_RADIO, type View } from './view';
 
 /** v は可視光、i は近赤外線 */
 export type Band = 'v' | 'i';
@@ -74,6 +74,13 @@ export function layerAlpha(l: Layer, v: number): number {
   if (l.w > 200) return v < 1e-4 * l.w ? 0 : 1;
   return v < 1e-4 * l.w ? 0 : smoothLog(l.from, l.to, v);
 }
+/** 重ねない層のふちを透明にする幅。画像の幅・高さに対する割合 */
+export const FRINGE = 0.05;
+/** 画面が、層の中心から幅・高さの k 倍までの範囲に収まるか */
+const within = (l: Layer, s: View, k: number): boolean =>
+  Math.abs(s.cx) + s.v / 2 <= k * l.w && Math.abs(s.cy) + (s.v * s.h) / s.w / 2 <= k * l.h;
+/** この層が濃さ 1 で画面をおおい、外側の層を描かなくてよいか。ふちの透明な部分は除く */
+export const covers = (l: Layer, s: View): boolean => !l.soft && layerAlpha(l, s.v) === 1 && within(l, s, 0.5 - FRINGE);
 /** 外側の画像の調子に合わせる割合。wide は、画面の高さまで含めて画面をおおうのに要る幅 */
 export function toneShare(l: Layer, wide: number): number {
   if (!isTone(l.src)) return 0;
@@ -98,24 +105,23 @@ const CREDIT = {
   hawk: 'ESO/Nogueras-Lara et al.',
   naco: 'ESO/S. Gillessen et al.',
 } as const satisfies Record<Source, string>;
-/** 元の画像ごとの、映っている縮尺の範囲 [°]。広いほうの端と狭いほうの端 */
-const SHOWN: readonly [src: Source, from: number, to: number][] = [
-  ['brunier', Infinity, 14],
-  ['guisard', 46, 0],
-  ['twomass', Infinity, 12],
-  ['vvv', 34, 0.15],
-  ['hawk', 0.46, 0.0055],
-  ['naco', 0.0125, V_RADIO],
-];
-/** 縮尺 v で映っている画像のクレジット */
-export function credits(v: number, bands: readonly Band[]): string[] {
-  const out: string[] = [];
-  for (const [src, from, to] of SHOWN) {
-    const band = LAYERS.find((l) => l.src === src)?.band;
-    if (band && bands.includes(band) && v < from && v > to) out.push(CREDIT[src]);
+/** 画面に映っている画像のクレジット */
+export function credits(s: View, bands: readonly Band[]): string[] {
+  const { v } = s,
+    out = new Set<string>(),
+    infrared = bands.includes('i');
+  for (const band of bands) {
+    if (band === 'i' && v <= V_RADIO) continue;
+    const list = LAYERS.filter((l) => l.band === band && layerAlpha(l, v) > 0);
+    /* 内側の画像が画面をおおっていれば、外側は映らない。ふちの広い層（soft）は、広めに残す */
+    const from = list.findLastIndex((l) => covers(l, s) || (l.soft && layerAlpha(l, v) === 1 && within(l, s, 0.3)));
+    /* 恒星が動く縮尺では、中心の星団の画像から作った背景と星だけになる */
+    const shown =
+      band === 'i' && liveShare(v) === 1 ? list.filter((l) => l.src === 'naco') : list.slice(Math.max(0, from));
+    for (const l of shown) out.add(CREDIT[l.src]);
   }
-  if (bands.includes('v') && v < 9) out.push('ESA/Gaia/DPAC');
-  if (bands.includes('i') && v < V_LIVE && v > V_RADIO) out.push('恒星の位置: Gillessen et al. 2017');
-  if (bands.includes('i') && v <= V_RADIO) out.push('EHT Collaboration');
-  return out;
+  if (bands.includes('v') && v < 10.7) out.add('ESA/Gaia/DPAC');
+  if (infrared && v < V_LIVE && v > V_RADIO) out.add('恒星の位置: Gillessen et al. 2017');
+  if (infrared && v <= V_RADIO) out.add('EHT Collaboration');
+  return [...out];
 }

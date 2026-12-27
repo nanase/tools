@@ -1,7 +1,7 @@
 /** 天の川といて座A*のページのエントリポイント */
 
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
-import { showGLNotice, watchGLLoss } from '@lib/gfx/context-loss';
+import { watchGLLoss } from '@lib/gfx/context-loss';
 import { isUnsupportedGL } from '@lib/gfx/gl';
 import { clamp } from '@lib/num/clamp';
 import { nowDate, perfNow } from '@lib/num/clock';
@@ -55,7 +55,7 @@ const today = ((d: Date) => {
 type BandChoice = Band | 'both';
 const view: View = { v: V_MAX, cx: 0, cy: 0, w: 0, h: 0 };
 let band: BandChoice = 'v';
-/** 光の種類を自分で選んだか。選んだ後は、縮尺で勝手に替えない */
+/** 光の種類を自分で選んだか。選んだ後は、全体まで戻るまで縮尺で勝手に替えない */
 let chosen = false;
 /** 近赤外線の濃さ（0 は可視光、1 は近赤外線） */
 let mix = 0;
@@ -74,8 +74,6 @@ let arrived = false;
 let dirty = true;
 let dpr = 1;
 let sky: SkyGL | null = null;
-/** 映像を 1 度でも描いたか */
-let drawn = false;
 /** 映像が画面の中にあるか */
 let seen = true;
 
@@ -147,7 +145,7 @@ function zoom(k: number): void {
     setTimeout(wake, 6100);
   }
   if (!chosen && before <= V_IR && v > V_IR && band === 'i') setBand('v');
-  if (v > 200) chosen = false;
+  if (before <= 200 && v > 200) chosen = false;
   if (v < V_ORBIT * 5 && !arrived) {
     arrived = true;
     if (!RM.matches) setPlaying(true);
@@ -195,16 +193,17 @@ for (const [id, d] of [
     hold = d;
     vel = d * 0.5;
   });
-  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'])
-    b.addEventListener(t, () => {
-      hold = 0;
-    });
   /* キーボードと読み上げの操作では、押すごとに 1 段ずつ変える */
   b.addEventListener('click', (e) => {
     if (e.detail === 0) zoomByHand(1.4 ** d);
   });
   b.addEventListener('contextmenu', (e) => e.preventDefault());
 }
+/* 端まで進むとボタンが無効になり、ボタンにはイベントが届かないことがある */
+for (const t of ['pointerup', 'pointercancel', 'blur'])
+  window.addEventListener(t, () => {
+    hold = 0;
+  });
 const pos = $<HTMLInputElement>('#mw-pos'),
   yearIn = $<HTMLInputElement>('#mw-year');
 /** 動かしているスライダー。その間は、値を書き換えない */
@@ -301,7 +300,7 @@ top.addEventListener(
 );
 top.addEventListener('keydown', (e) => {
   const k = { '+': 1.25, ';': 1.25, '=': 1.25, ArrowUp: 1.25, '-': 0.8, ArrowDown: 0.8 }[e.key];
-  if (!k) return;
+  if (!k || e.altKey || e.ctrlKey || e.metaKey) return;
   e.preventDefault();
   zoomByHand(k);
 });
@@ -337,7 +336,9 @@ $('#mw-peri').addEventListener('click', () => {
 fig.style.setProperty('--mw-now', String((today - FIRST_YEAR) / (LAST_YEAR - FIRST_YEAR)));
 
 /* ---------- 表示するもの ---------- */
-const keep = $$('[data-keep]', fig);
+const keep = [...$$('[data-keep]', fig), $('#mw-fs'), cut];
+/** 境目のつまみの左右に付く「可視光」「近赤外線」の幅 [px] */
+const CUT_TEXT = 84;
 /** 映像の上の操作を消してよいまでの時計 */
 let idle = 0;
 /** 操作している間は、映像の上のボタンを出す */
@@ -389,7 +390,7 @@ function sync(): void {
         : '',
   );
   $('#mw-info').hidden = !info;
-  setText('#mw-credit', credits(v, band === 'both' ? ['v', 'i'] : [band]).join(' / '));
+  setText('#mw-credit', credits(view, band === 'both' ? ['v', 'i'] : [band]).join(' / '));
 
   setText('#mw-go-t', goal ? '止める' : atRing() ? '恒星の軌道へ戻る' : atOrbit() ? '光の輪まで進む' : '中心まで進む');
   goBtn.toggleAttribute('data-on', goal > 0);
@@ -439,6 +440,7 @@ function travel(dt: number, now: number): void {
   } else if (hold) {
     vel += (hold * 1.05 - vel) * Math.min(1, dt * 6);
     zoom(Math.exp(vel * dt));
+    if (hold > 0 ? view.v <= V_MIN : view.v >= V_MAX) hold = vel = 0;
   } else if (Math.abs(vel) > 0.01) {
     vel *= Math.exp(-dt * 9);
     zoom(Math.exp(vel * dt));
@@ -447,7 +449,7 @@ function travel(dt: number, now: number): void {
 function step(dt: number, now: number): void {
   if (!sky || !seen) return;
   travel(dt, now);
-  if (playing && view.v < V_LIVE) {
+  if (playing && view.v < V_LIVE && view.v > V_RADIO) {
     year += rate * dt;
     if (year >= LAST_YEAR) {
       year = LAST_YEAR;
@@ -483,21 +485,16 @@ function render(): void {
   const boxes = keep
     .filter((e) => e.offsetParent && e.textContent + (e.getAttribute('aria-label') ?? ''))
     .map((e): Box => {
-      const b = e.getBoundingClientRect();
-      return [b.left - f.left - 4, b.top - f.top - 4, b.right - f.left + 4, b.bottom - f.top + 4];
+      const b = e.getBoundingClientRect(),
+        x = e === cut ? CUT_TEXT : 4;
+      return [b.left - f.left - x, b.top - f.top - 4, b.right - f.left + x, b.bottom - f.top + 4];
     });
   over.draw({ ...view, dpr, band, split, t: year, names, pick, playing, shown, keep: boxes });
-  if (sky.failed) {
-    if (!drawn) showGLNotice(notice, FAIL);
-    else if (msg.hidden) {
-      msg.hidden = false;
-      setText(msg, FAIL);
-    }
-  }
-  if (!drawn && sky.ready(band === 'i' ? 'i' : 'v', view)) {
-    drawn = true;
-    busy.hidden = true;
-  }
+  const main = band === 'i' ? 'i' : 'v',
+    lost = view.v > V_LIVE && sky.failed(main, view.v);
+  setText(msg, lost ? FAIL : '');
+  msg.hidden = !lost;
+  if (!busy.hidden && (lost || sky.ready(main, view))) busy.hidden = true;
 }
 const FAIL = '画像を読み込めませんでした。通信の状態を確認して、ページを再読み込みしてください。';
 
@@ -529,13 +526,15 @@ const watch = watchGLLoss(cv, notice, {
 });
 try {
   const s = new SkyGL(cv, wake);
+  new ResizeObserver(resize).observe(fig);
+  new IntersectionObserver((list) => {
+    seen = list[list.length - 1].isIntersecting;
+  }).observe(fig);
+  resize();
   s.load().then(
     () => {
+      if (watch.lost) return;
       sky = s;
-      new ResizeObserver(resize).observe(fig);
-      new IntersectionObserver((list) => {
-        seen = list[list.length - 1].isIntersecting;
-      }).observe(fig);
       resize();
       loop.start();
     },

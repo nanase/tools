@@ -54,6 +54,7 @@ export interface View {
 /** 縮尺を範囲に収め、いて座A*を画面の中に残す。360° の端より外は映さない */
 export function fitView(s: View): void {
   s.v = clamp(s.v, V_MIN, V_MAX);
+  if (!s.w || !s.h) return;
   const high = (s.v * s.h) / s.w,
     mx = Math.min(0.36 * s.v, Math.max(0, (V_MAX - s.v) / 2)),
     my = Math.min(0.36 * high, Math.max(0, (180 - high) / 2));

@@ -4,7 +4,9 @@ import { clamp } from '@lib/num/clamp';
 import { perfNow } from '@lib/num/clock';
 import {
   type Band,
+  covers,
   darken,
+  FRINGE,
   GLOW,
   LAYERS,
   type Layer,
@@ -65,7 +67,7 @@ interface Picture {
   st: 'none' | 'wait' | 'ready' | 'on' | 'fail';
   bmp?: ImageBitmap;
   tex?: WebGLTexture;
-  /** テクスチャにした時刻 [ms] */
+  /** テクスチャにした時刻か、読めなかった時刻 [ms] */
   at: number;
 }
 
@@ -110,16 +112,26 @@ const AHEAD = 4;
 const FADE = 500;
 const LIVE_COLOR = [0.72, 0.86, 1] as const;
 
-async function bytes(name: string): Promise<ArrayBuffer> {
-  const r = await fetch(BASE + name);
-  if (!r.ok) throw new Error(`${name}: ${r.status}`);
-  return r.arrayBuffer();
+/** 読めなかったときに、もう一度読むまでの時間 [ms] */
+const RETRY = [1000, 4000];
+/** 読めなかった画像を、操作に合わせて読み直してよくなるまでの時間 [ms] */
+const AGAIN = 8000;
+async function bytes(name: string, n = 0): Promise<ArrayBuffer> {
+  try {
+    const r = await fetch(BASE + name);
+    if (!r.ok) throw new Error(`${name}: ${r.status}`);
+    return await r.arrayBuffer();
+  } catch (e) {
+    if (n >= RETRY.length) throw e;
+    await new Promise((done) => setTimeout(done, RETRY[n]));
+    return bytes(name, n + 1);
+  }
 }
+/** 星の表は、読めなくても画像だけで映せる */
+const skip = (): void => {};
 
 export class SkyGL {
   readonly gl: WebGL2RenderingContext;
-  /** 画像を読めなかった */
-  failed = false;
   private readonly pic: Program;
   private readonly dot: Program;
   private readonly quad: WebGLVertexArrayObject;
@@ -156,14 +168,15 @@ export class SkyGL {
 
   /** 表を読む。星の表は後から届いてよいので、調子の表だけを待つ */
   async load(): Promise<void> {
-    void bytes('stars.bin').then((b) => this.setFields(b), this.fail);
-    void bytes('center.bin').then((b) => this.setStill(b), this.fail);
+    void bytes('stars.bin').then((b) => this.setFields(b), skip);
+    void bytes('center.bin').then((b) => this.setStill(b), skip);
     this.setTones(await bytes('tone.bin'));
   }
-  private readonly fail = (): void => {
-    this.failed = true;
-    this.wake();
-  };
+  /** いま主に映す画像を読めなかったか */
+  failed(band: Band, v: number): boolean {
+    const l = LAYERS.findLast((q) => q.band === band && layerAlpha(q, v) > 0.5);
+    return !!l && this.pics.get(l.name)?.st === 'fail';
+  }
 
   private program(vs: string, fs: string): Program {
     const { gl } = this,
@@ -254,7 +267,7 @@ export class SkyGL {
   /* ---------- 画像の読み込み ---------- */
   private async fetchPicture(name: string, wide: boolean): Promise<void> {
     const p = this.pics.get(name);
-    if (p?.st !== 'none') return;
+    if (!p || (p.st !== 'none' && !(p.st === 'fail' && perfNow() - p.at > AGAIN))) return;
     p.st = 'wait';
     try {
       const blob = new Blob([await bytes(`${name}.avif`)], { type: 'image/avif' });
@@ -267,7 +280,8 @@ export class SkyGL {
       this.wake();
     } catch {
       p.st = 'fail';
-      this.fail();
+      p.at = perfNow();
+      this.wake();
     }
   }
   /** 届いた画像を、1 回に 1 枚だけテクスチャにする。まとめて送ると、動きが引っかかる */
@@ -370,13 +384,12 @@ export class SkyGL {
         age = p?.tex ? (now - p.at) / FADE : 0,
         a = layerAlpha(l, s.v) * Math.min(1, age);
       if (p?.tex && age < 1) this.wake();
-      const covers = a === 1 && !l.soft && Math.abs(s.cx) + s.v / 2 < l.w / 2 && Math.abs(s.cy) + high / 2 < l.h / 2;
-      return { l, tex: p?.tex, a, covers };
+      return { l, tex: p?.tex, a, whole: a === 1 && covers(l, s) };
     });
     /* 内側の画像が画面をおおっていれば、外側は描かない */
     const from = Math.max(
       0,
-      list.findLastIndex((e) => e.covers),
+      list.findLastIndex((e) => e.whole),
     );
     gl.useProgram(this.pic.p);
     gl.bindVertexArray(this.quad);
@@ -397,7 +410,7 @@ export class SkyGL {
         t = toneShare(l, Math.max(s.v, (high * l.w) / l.h)),
         tone = this.tones.get(l.src as ToneName);
       gl.uniform1f(u.al, a * share);
-      gl.uniform1f(u.fe, all || l.soft ? 0 : 0.05);
+      gl.uniform1f(u.fe, all || l.soft ? 0 : FRINGE);
       gl.uniform1f(u.fy, all ? 0.09 : 0);
       gl.uniform1f(u.ex, band === 'v' ? visibleGain(s.v) : 1);
       gl.uniform1f(u.q, darken(l, s.v));
