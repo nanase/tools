@@ -60,7 +60,7 @@ const MINIS = ['0 回', '1 回', '2 回', '3 回', '4 回', '5 回〜'];
 
     <Panel hid="hd-int" title="光線の追跡" class="a-int">
       <div class="ptab">
-        <ChoiceRow k="integ" name="手法" layout="chips" value="2" choices={[['0', 'BRDF', '反射した先が光源に当たるのを待つ'], ['1', 'NEE', '当たった点ごとに光源へシャドウレイを飛ばす'], ['2', 'MIS', 'BRDF と NEE を重み付きで混ぜる'], ['3', 'ウィッテッド式', '影は光源の中心だけで判定し、鏡とガラスだけを追跡する']]} />
+        <ChoiceRow k="integ" name="手法" layout="chips" value="2" choices={[['0', 'BRDF', '反射した光線が光源に当たるのを待つ'], ['1', 'NEE', '当たった点ごとに光源へ影を調べる光線を飛ばす'], ['2', 'MIS', 'BRDF と NEE を重み付きで混ぜる'], ['3', 'ウィッテッド式', '影は光源の中心だけで判定し、鏡とガラスだけを追跡する']]} />
         <ParamRow d={MB} />
         <ChoiceRow k="rr" name="ロシアンルーレット" sub="暗くなった経路を確率的に打ち切る" value="1" choices={[['1', 'オン'], ['0', 'オフ']]} />
       </div>

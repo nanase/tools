@@ -64,7 +64,7 @@ export function answers(app: App, over?: { key: string; v: Val }): Map<string, A
       if (busy.has(k))
         return k === id
           ? `${nm} の式で ${nm} 自身は使えません。`
-          : `${nm} の式と互いに参照し合っているため計算できません。`;
+          : `${nm} の式と参照が循環しているため計算できません。`;
       go(k);
       if (!vars.has(k)) return out.get(k)?.t === 'err' ? `${nm} を計算できません。` : `${nm} の値を入力してください。`;
     }

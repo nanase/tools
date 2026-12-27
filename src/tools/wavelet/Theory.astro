@@ -23,7 +23,7 @@ const dj = '<mi>δ</mi><mi>j</mi>';
 </div>
 <ul class="tl">
   <li>区間全体（図では 1 s）を一度に変換した場合</li><li>正弦波は区間の端から端まで続き、係数が持つのは「どの周波数がどれだけ」だけ</li><li>「いつ」は位相に散らばる</li>
-  <li>図の 2 つの音の入れ替えは、信号を長さの半分（<math><mi>m</mi><mo>=</mo><mi>N</mi><mo>/</mo><mn>2</mn></math>）だけ巡回シフトすることに当たる。強さ <math><mo stretchy="false">|</mo><mi>X</mi><mo stretchy="false">|</mo></math> は 1 つも変わらない</li>
+  <li>図の 2 つの音の入れ替えは、信号を長さの半分（<math><mi>m</mi><mo>=</mo><mi>N</mi><mo>/</mo><mn>2</mn></math>）だけずらし、はみ出した分を反対側へ回すこと（巡回シフト）に当たる。強さ <math><mo stretchy="false">|</mo><mi>X</mi><mo stretchy="false">|</mo></math> は 1 つも変わらない</li>
   <li>窓で短く区切ってから変換する STFT なら時刻もわかる</li><li>ただし窓の長さは周波数によらず 1 つで、時刻と周波数の細かさは窓で決まる（3）</li>
   <li>DFT を速く求めるアルゴリズムは <a href="../fft/">FFT</a></li>
 </ul>
@@ -102,7 +102,7 @@ const dj = '<mi>δ</mi><mi>j</mi>';
     <tr><td>Daubechies 4</td><td>8</td><td>4</td><td>0.2304, 0.7148, 0.6309, −0.0280, …</td><td><Cite n={2} /><Cite n={3} /></td></tr>
   </tbody>
 </table></div>
-<p><math><mi>p</mi></math> 次の消失モーメントをもつフィルタでは、<math><mi>p</mi><mo>−</mo><mn>1</mn></math> 次までの多項式の詳細が 0 になります<Cite n={2} />。滑らかな部分は係数が小さく、不連続点と山の部分だけ大きくなります。</p>
+<p><math><mi>p</mi></math> 次の消失モーメントをもつフィルタでは、<math><mi>p</mi><mo>−</mo><mn>1</mn></math> 次までの多項式の詳細が 0 になります<Cite n={2} />。滑らかな部分は係数が小さく、急に変わる部分と山の部分だけ大きくなります。</p>
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">

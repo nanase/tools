@@ -11,7 +11,7 @@ return {
 }
 
 ## llrb
-ops 1639  steps 798419751b02  all bb0b2f503b7a
+ops 1639  steps 798419751b02  all 691178e0215f
   fillStyle=×190 beginPath×155 strokeStyle=×155 lineWidth=×143 stroke×142 font=×130 fillText×122 textAlign=×122 globalAlpha=×80 setLineDash×65 arc×58 lineTo×57 moveTo×57 fill×52 roundRect×40 fillRect×16 strokeRect×13 clearRect×8 lineCap=×8 measureText×8 setTransform×8 textBaseline=×8 height=×1 width=×1
 return {
   frames: 164,
@@ -23,7 +23,7 @@ return {
 }
 
 ## aa
-ops 1712  steps 946e24a0b2c9  all 7ea12a43c47d
+ops 1712  steps 946e24a0b2c9  all a0ee68e7b545
   fillStyle=×194 strokeStyle=×166 beginPath×165 lineWidth=×153 stroke×151 font=×130 fillText×124 textAlign=×124 globalAlpha=×80 setLineDash×74 arc×64 lineTo×61 moveTo×61 fill×55 roundRect×40 fillRect×15 strokeRect×15 clearRect×8 lineCap=×8 setTransform×8 textBaseline=×8 measureText×6 height=×1 width=×1
 return {
   frames: 138,

@@ -99,7 +99,7 @@ const OPS = [8, 16, 64, 1024, 65536].map((n) => {
 <ul class="tl">
   <li>実数の演算の数は、複素数の掛け算 1 回を実数の掛け算 4 回と足し算 2 回と数える。<math set:html={`${W(N, '<mn>0</mn>')}<mo>=</mo><mn>1</mn>`} /> と <math set:html={`${W(N, `<mi>N</mi><mo>/</mo><mn>4</mn>`)}<mo>=</mo><mo>−</mo><mi>i</mi>`} /> の掛け算は数えず、実部と虚部の大きさが等しい <math set:html={W(N, `<mi>N</mi><mo>/</mo><mn>8</mn>`)} /> などは掛け算 2 回とする。合計は掛け算が <math><mn>2</mn><mi>N</mi><msub><mi>log</mi><mn>2</mn></msub><mi>N</mi><mo>−</mo><mn>7</mn><mi>N</mi><mo>+</mo><mn>12</mn></math>、足し算が <math><mn>3</mn><mi>N</mi><msub><mi>log</mi><mn>2</mn></msub><mi>N</mi><mo>−</mo><mn>3</mn><mi>N</mi><mo>+</mo><mn>4</mn></math>（表 8.5.1）<Cite n={6} /></li>
   <li>複素数の掛け算を実数の掛け算 3 回と足し算 3 回で数えると、掛け算が <math><mfrac><mn>3</mn><mn>2</mn></mfrac><mi>N</mi><msub><mi>log</mi><mn>2</mn></msub><mi>N</mi><mo>−</mo><mn>5</mn><mi>N</mi><mo>+</mo><mn>8</mn></math>、足し算が <math><mfrac><mn>7</mn><mn>2</mn></mfrac><mi>N</mi><msub><mi>log</mi><mn>2</mn></msub><mi>N</mi><mo>−</mo><mn>5</mn><mi>N</mi><mo>+</mo><mn>8</mn></math>（式 (25)、表 1・2）<Cite n={4} /></li>
-  <li>回転因子をすべて掛けると <math><mn>5</mn><mi>N</mi><msub><mi>log</mi><mn>2</mn></msub><mi>N</mi></math>。FFTW は速さの目安にこの数を使う<Cite n={8} /></li>
+  <li>回転因子の掛け算をすべて数えると <math><mn>5</mn><mi>N</mi><msub><mi>log</mi><mn>2</mn></msub><mi>N</mi></math>。FFTW は速さの目安にこの数を使う<Cite n={8} /></li>
   <li>100 MHz の Pentium で 1,024 点の DFT は約 25 s、FFT は約 70 ms<Cite n={5} /></li>
 </ul>
 

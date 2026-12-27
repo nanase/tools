@@ -75,7 +75,7 @@ const ONL =
 <p>根を取り出すと最大値が得られます。空いた根へ末尾の要素を移し、大きいほうの子と交換しながら下げると、条件が元に戻ります。これを全要素に行うと値の大きい順に出て、全体で <Fragment set:html={ONL} /> です <Cite n={1} />。図の配列のように、取り出した値を末尾から順に置けば、追加の領域なしで並べ替えられます。これがヒープソートです。</p>
 
 <h3>d 分ヒープ</h3>
-<p>子の数を <math><mi>d</mi></math> 個に増やすと段数が減り、追加は速くなります。取り出しでは 1 段ごとに子をすべて比べるので、比較は増えます <Cite n={4} />。オーダーはどちらも <Fragment set:html={OL} /> です。</p>
+<p>子の数を <math><mi>d</mi></math> 個に増やすと段数が減り、追加は速くなります。取り出しでは 1 段ごとに子をすべて比べるので、比較は増えます <Cite n={4} />。計算量はどちらも <Fragment set:html={OL} /> です。</p>
 <div class="eqs"><math display="block"><mrow><mi>parent</mi><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">⌊</mo><mo stretchy="false">(</mo><mi>i</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mi>d</mi><mo stretchy="false">⌋</mo><mspace width="1.2em"/><mi>child</mi><mo stretchy="false">(</mo><mi>i</mi><mo>,</mo><mi>k</mi><mo stretchy="false">)</mo><mo>=</mo><mi>d</mi><mi>i</mi><mo>+</mo><mi>k</mi><mspace width="1.2em"/><mo stretchy="false">(</mo><mn>1</mn><mo>≤</mo><mi>k</mi><mo>≤</mo><mi>d</mi><mo stretchy="false">)</mo></mrow></math></div>
 
 <h3>ポインタでつなぐヒープ</h3>

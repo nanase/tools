@@ -71,7 +71,7 @@ const REFS = [
 ];
 ---
 <h3>ダイクストラ法</h3>
-<p>出発点から交差点 <math set:html={v} /> までの現時点で最短の長さを <math set:html={g(v)} /> とします。<math set:html={g(v)} /> の最も小さい候補 <math set:html={u} /> を確定し、道 <math set:html={row(u, v)} /> の長さ <math set:html={len(u, v)} /> を使って隣の候補を更新します<Cite n={1} />。</p>
+<p>出発点から交差点 <math set:html={v} /> までの、今わかっている最短の長さを <math set:html={g(v)} /> とします。<math set:html={g(v)} /> の最も小さい候補 <math set:html={u} /> を確定し、道 <math set:html={row(u, v)} /> の長さ <math set:html={len(u, v)} /> を使って隣の候補を更新します<Cite n={1} />。</p>
 <div class="eqs"><math display="block" set:html={relax} /></div>
 <p>道の長さは負にならないので、確定していない交差点を回っても <math set:html={g(u)} /> より短くはなりません。所要時間で探すときは、長さを速さで割った時間を <math set:html={len(u, v)} /> に使います。候補から最も小さいものを取り出すには<a href={`${base}binary-heap/`}>二分ヒープ</a>を使っています。</p>
 

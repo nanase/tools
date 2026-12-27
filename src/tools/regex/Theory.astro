@@ -142,7 +142,7 @@ const COST: Record<EngineId, { run: string; pre: string; ref: string; src: K[] }
   <li>.NET 7 以降: RegexOptions.NonBacktracking で線形時間の照合を選べる。後方参照・先読み・後読み・アトミックグループは使えない <Cite n={num('netNb')} /></li>
   <li>V8: 試験的な線形時間のエンジンがあり、フラグを付けたときだけ動く。後戻りが 50,000 回を超えたら切り替える設定もある <Cite n={num('v8')} /></li>
 </ul>
-<p>メモ化の表の大きさは命令の数と位置の数の積なので、時間もメモリも <Fragment set:html={bigO('O(mn)')} /> です。</p>
+<p>メモ化の表の大きさは命令の数と位置の数の積です。時間もメモリも <Fragment set:html={bigO('O(mn)')} /> です。</p>
 
 <h3>後方参照が NFA・DFA で扱えない理由</h3>
 <p>後方参照 <code>\1</code> はキャプチャした文字列と同じ文字列がもう一度続くときだけ一致します。<code>^(a*)b\1$</code> に一致する文字列の集合は次のとおりです。</p>

@@ -33,7 +33,7 @@ const REFS: readonly Ref[] = [
     src: 'A. C.-C. Yao, On random 2–3 trees, Acta Informatica, Vol. 9, pp. 159–170, 1978',
   },
   {
-    for: '半分未満で併合する方法と空になれば解放する方法',
+    for: '半分未満で調整する方法と空になれば解放する方法',
     src: 'T. Johnson, D. Shasha, B-trees with inserts and deletes: Why free-at-empty is better than merge-at-half, Journal of Computer and System Sciences, Vol. 47, No. 1, pp. 45–76, 1993',
   },
   {
@@ -86,7 +86,7 @@ const FAN = `<div class="eqs"><math display="block"><mrow><mi>m</mi><mo>=</mo><m
 <h3>追加と削除の方法</h3>
 <ul class="tl">
   <li>まとめて構築: キーを整列してから葉を左から詰める。分割がなく、ページがほぼ埋まる <Cite n={10} /></li>
-  <li>半分未満で併合: キーが下限を割ったら借りるか併合する。充填率は保たれるが、構造の変更が増える</li>
+  <li>半分未満で調整: キーが下限を割ったら借りるか併合する。充填率は保たれるが、構造の変更が増える</li>
   <li>空になれば解放: 葉が空になるまでそのままにし、空になったら親から外す。追加が削除より多ければ充填率はあまり下がらず、構造の変更は少ない <Cite n={7} /></li>
 </ul>
 

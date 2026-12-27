@@ -755,7 +755,7 @@ class Sim {
         this.roots.push(this.next++);
         this.mov++;
       }
-      this.emit('残りの要素を 1 個だけの木にして並べる', [], fresh);
+      this.emit('残りを 1 個だけの木に分ける', [], fresh);
       const q = [...this.roots];
       while (q.length > 1) q.push(this.meld(q.shift() as number, q.shift() as number));
       return;

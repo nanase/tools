@@ -416,7 +416,7 @@ function llrbBalance(R: Run, h0: Nd): Nd {
       l = h.l as Nd;
     R.snap(`${l.k} と ${(l.l as Nd).k} が赤`, { bad: [l.k, (l.l as Nd).k] });
     h = llRotR(R, h);
-    R.snap(`左の子とその左の子が赤 → ${a} で右回転`, { mov: [h.k, a], rule: 'l2' });
+    R.snap(`左と左の左が赤 → ${a} で右回転`, { mov: [h.k, a], rule: 'l2' });
   }
   if (isRed(h.l) && isRed(h.r)) {
     flip(h);
@@ -443,7 +443,7 @@ function split(R: Run, t: Nd | null): Nd | null {
     const a = t.k,
       x = R.rotL(t);
     x.lv++;
-    R.snap(`${a} の右の子の右の子が同じ段 → 左回転し ${x.k} を 1 段上へ`, { mov: [x.k, a], rule: 'a2' });
+    R.snap(`${a} の右の右が同じ段 → 左回転し ${x.k} を 1 段上へ`, { mov: [x.k, a], rule: 'a2' });
     return x;
   }
   return t;
@@ -576,7 +576,7 @@ function rbDel(R: Run, z: Nd): void {
       w.red = true;
       if (left) R.rotR(w);
       else R.rotL(w);
-      R.snap(`兄弟の遠いほうの子が黒 → ${w.k} で回転`, { mov: [nr.k, w.k], rule: 'd3' });
+      R.snap(`兄弟の遠い子が黒 → ${w.k} で回転`, { mov: [nr.k, w.k], rule: 'd3' });
       w = (left ? p.r : p.l) as Nd;
     }
     const f = (left ? w.r : w.l) as Nd;
@@ -585,7 +585,7 @@ function rbDel(R: Run, z: Nd): void {
     f.red = false;
     if (left) R.rotL(p);
     else R.rotR(p);
-    R.snap(`兄弟の遠いほうの子が赤 → ${p.k} で回転`, { mov: [w.k, p.k, f.k], rule: 'd4' });
+    R.snap(`兄弟の遠い子が赤 → ${p.k} で回転`, { mov: [w.k, p.k, f.k], rule: 'd4' });
     x = R.root;
     break;
   }
@@ -627,23 +627,23 @@ function aaDel(R: Run, z: Nd): void {
 function moveRedLeft(R: Run, h0: Nd): Nd {
   let h = h0;
   flip(h);
-  R.snap(`${h.k} の左の子へ赤を移す → 色の反転`, { mov: [h.k, (h.l as Nd).k, (h.r as Nd).k], rule: 'l4' });
+  R.snap(`${h.k} の左へ赤を移す → 色の反転`, { mov: [h.k, (h.l as Nd).k, (h.r as Nd).k], rule: 'l4' });
   if (isRed((h.r as Nd).l)) {
     llRotR(R, h.r as Nd);
     h = llRotL(R, h);
     flip(h);
-    R.snap('右の子の左の子が赤 → 2 回の回転と色の反転', { mov: [h.k], rule: 'l4' });
+    R.snap('右の左が赤 → 2 回の回転と色の反転', { mov: [h.k], rule: 'l4' });
   }
   return h;
 }
 function moveRedRight(R: Run, h0: Nd): Nd {
   let h = h0;
   flip(h);
-  R.snap(`${h.k} の右の子へ赤を移す → 色の反転`, { mov: [h.k, (h.l as Nd).k, (h.r as Nd).k], rule: 'l5' });
+  R.snap(`${h.k} の右へ赤を移す → 色の反転`, { mov: [h.k, (h.l as Nd).k, (h.r as Nd).k], rule: 'l5' });
   if (isRed((h.l as Nd).l)) {
     h = llRotR(R, h);
     flip(h);
-    R.snap('左の子の左の子が赤 → 右回転と色の反転', { mov: [h.k], rule: 'l5' });
+    R.snap('左の左が赤 → 右回転と色の反転', { mov: [h.k], rule: 'l5' });
   }
   return h;
 }
