@@ -624,7 +624,10 @@ function refPath(): void {
   }
   $('#sp-ref').setAttribute('d', d);
   const sl = slopeOf(S.kind);
-  txt('#s-ref', S.kind === 'gray' ? 'A 特性の逆数' : S.kind === 'lfsr' ? 'sinc² の包絡線' : `${signed(sl ?? 0)} dB/oct`);
+  txt(
+    '#s-ref',
+    S.kind === 'gray' ? 'A 特性の逆数' : S.kind === 'lfsr' ? 'sinc² の包絡線' : `${signed(sl ?? 0)} dB/oct`,
+  );
 }
 function drawSpec(): void {
   let d = '';
