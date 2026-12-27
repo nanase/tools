@@ -66,7 +66,7 @@ export const PARAMS: (ParamDef & { k: Key })[] = [
     nm: 'fL',
     sym: '',
     name: '最低周波数',
-    sub: '対数の軸では Δf と 1 Hz より下は表示しない',
+    sub: '対数の軸では Δf と 1 Hz の大きいほうより下は表示しない',
     unit: 'Hz',
     min: 0,
     max: 5000,

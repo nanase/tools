@@ -13,7 +13,7 @@ export const BOX_NAME = {
 export const BOX_SAY: Readonly<Record<BoxId, string>> = {
   twoway: 'ポートが低音を補い高音はツイータが出す',
   bare: '後ろの音が前へ回り低音を打ち消す',
-  board: '板が回り道を延ばし低音が残る',
+  board: '音の回り道が延びて低音が残る',
   small: '中の空気が硬いばねになり低音が減る',
   large: '後ろの音を閉じ込め低音まで出る',
   reflex: '後ろの音の向きをそろえポートから出す',
@@ -30,7 +30,7 @@ export const FEEDS = [
 export type Feed = (typeof FEEDS)[number][0];
 export const FEED_SAY: Readonly<Record<Feed, string>> = {
   slow: '電流が逆になるとコーンを動かす力も逆になる',
-  sound: '速い電流にはコーンが遅れて付いていく',
+  sound: '速い変化にはコーンが遅れて付いていく',
   plus: '電流が一定だとコーンは前に出たまま',
   minus: '電流が逆ならコーンは奥へ動く',
 };

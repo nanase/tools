@@ -7,7 +7,7 @@ import { fracRow, subRow, supRow } from '@lib/page/mathml';
 // 動作原理と式
 ---
 <h3>全体の流れ</h3>
-<ol class="flow"><li>入力のローパス</li><li>32 帯域</li><li>MDCT</li><li>心理モデル</li><li>量子化</li><li>ハフマン符号</li><li>フレーム</li></ol>
+<ol class="flow"><li>入力のローパス</li><li>32 帯域</li><li>MDCT</li><li>心理聴覚モデル</li><li>量子化</li><li>ハフマン符号</li><li>フレーム</li></ol>
 <ul class="tl">
   <li>規格は ISO/IEC 11172-3 の Layer III で、MP3 はその通称<Cite n={1} /></li>
   <li>雑音をマスキングの閾値の下に隠してビットを減らす<Cite n={2} /></li>
@@ -19,7 +19,7 @@ import { fracRow, subRow, supRow } from '@lib/page/mathml';
   <li>32 帯域のフィルタバンクの後、帯域ごとに MDCT で 18 本に分け、合計 576 本にする</li>
   <li>MDCT は窓を半分ずつ重ね、隣の窓との間で折り返しの誤差を打ち消す<Cite n={3} /></li>
   <li>長いブロックは 36 点。打音のある所は 12 点の短いブロックを 3 つ使い、打音の前に雑音が広がるのを防ぐ</li>
-  <li>隣の帯域の境では、エイリアスの低減で重なりを減らす</li>
+  <li>隣の帯域の境では、エイリアス削減の処理で折り返しの成分を減らす</li>
 </ul>
 
 <h3>マスキングの閾値</h3>
@@ -31,12 +31,12 @@ import { fracRow, subRow, supRow } from '@lib/page/mathml';
 <dl class="syms">
   <dt><math><mtext>SFM</mtext></math></dt><dd>スペクトルの平坦度 [dB]。純音に近いほど小さい</dd>
   <dt><math><mi>z</mi></math></dt><dd>バーク尺度の周波数</dd>
-  <dt><math><mi>O</mi></math></dt><dd>閾値を広がったエネルギーから下げる量</dd>
+  <dt><math><mi>O</mi></math></dt><dd>広がったエネルギーから閾値までの下げ幅</dd>
   <dt><math><mi>T</mi></math></dt><dd>閾値。絶対閾値より小さければ絶対閾値を使う</dd>
 </dl>
 <ul class="tl">
   <li>大きな音のそばの小さな音は聞こえない<Cite n={4} /></li>
-  <li>純音は雑音より閾値が低く、雑音を隠しにくい<Cite n={2} /></li>
+  <li>純音がほかの音を隠す閾値は雑音より低く、純音は雑音を隠しにくい<Cite n={2} /></li>
   <li>NMR が 0 dB を超えると雑音が閾値より大きい</li>
   <li>絶対閾値は Terhardt の近似式で、20 kHz に近いほど高い<Cite n={5} /></li>
 </ul>
@@ -51,7 +51,7 @@ import { fracRow, subRow, supRow } from '@lib/page/mathml';
   <dt><math><mi>s</mi></math></dt><dd>スケールファクタ（帯域ごとの細かさ）</dd>
 </dl>
 <ul class="tl">
-  <li>内側のループが g をビットの予算に合わせ、外側のループが閾値を超えた帯域の s を上げる<Cite n={6} /></li>
+  <li>内側のループが g をビットの予算に合わせ、外側のループが、雑音が閾値を超えた帯域の s を上げる<Cite n={6} /></li>
   <li>16 kHz より上の帯域にはスケールファクタがない</li>
   <li>小さな値ほど短い符号にするハフマンの表を、領域ごとに選ぶ</li>
 </ul>
@@ -69,7 +69,7 @@ import { fracRow, subRow, supRow } from '@lib/page/mathml';
 <h3>ローパス</h3>
 <ul class="tl">
   <li>高音を捨てると、その分のビットが低い帯域に回って雑音が減る</li>
-  <li>捨てすぎると高音を失うので、ビットレートごとに最も良い値がある</li>
+  <li>捨てすぎると高音を失うので、ビットレートごとに最適な遮断周波数がある</li>
   <li>LAME の既定は 64 kbps で 11 kHz、128 kbps で 17 kHz、320 kbps で 20.5 kHz<Cite n={7} /></li>
   <li>高音を失ってこもった音は NMR に表れにくいので、耳でも確認する</li>
 </ul>
@@ -79,8 +79,8 @@ import { fracRow, subRow, supRow } from '@lib/page/mathml';
   <li>エンコーダは自作で、デコードはブラウザで行う（保存した MP3 はほかの再生ソフトでも読める）</li>
   <li>MPEG-1 の 44.1 kHz・固定ビットレート。ファイルは 44.1 kHz に直し、先頭 10 秒を使う</li>
   <li>使わない機能: scfsi・preflag・scalefac_scale・subblock_gain・混合ブロック・インテンシティステレオ</li>
-  <li>心理モデルは Model 2 の考え方を簡略にしたもので、純音 29 dB・雑音 6 dB はこのツールで決めた値</li>
-  <li>NMR は心理モデルとは別の式で測る（Johnston の式。左チャンネル。2,048 点のハン窓で 1,024 サンプルずつ）</li>
+  <li>心理聴覚モデルは Model 2 の考え方を簡略にしたもので、純音 29 dB・雑音 6 dB はこのツールで決めた値</li>
+  <li>NMR は心理聴覚モデルとは別の式で測る（Johnston の式。左チャンネル。2,048 点のハン窓で 1,024 サンプルずつ）</li>
   <li>閾値の広がりは下へ 27 dB/Bark、上へ 24 dB/Bark に固定。帯域の幅は 1/2 バーク</li>
   <li>フルスケールを 96 dB SPL とみなして絶対閾値と比べる</li>
   <li>「閾値を超えた雑音」はローパスより下のマス（帯域 × 時間）のうち閾値を超えた割合</li>

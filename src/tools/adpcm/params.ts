@@ -68,7 +68,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     nm: '間隔',
     sym: '',
     name: '段階の間隔',
-    sub: '適応なしのときの固定の値（16 ビットの値）',
+    sub: '適応なしのときの固定の間隔（16 ビットの値）',
     unit: '',
     min: STEP[0],
     max: STEP[STEP.length - 1],

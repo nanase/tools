@@ -74,9 +74,9 @@ export function caption(i: number, d: StoryData | null): string {
     case 1:
       return '32 帯域 → MDCT → 576 本の周波数';
     case 2:
-      return `大きな音のそばの小さな音は聞こえない・閾値を超える線 ${countAbove(c)} / 576 本`;
+      return `大きな音のそばの小さな音は聞こえない・閾値を超える周波数の線 ${countAbove(c)} / 576 本`;
     case 3:
-      return `帯域ごとに丸めの粗さを変える・0 になった線 ${c.ix.reduce((a, v) => a + (v === 0 ? 1 : 0), 0)} / 576 本`;
+      return `帯域ごとに丸めの粗さを変える・0 になった周波数の線 ${c.ix.reduce((a, v) => a + (v === 0 ? 1 : 0), 0)} / 576 本`;
     case 4:
       return `小さな値ほど短い符号・16 ビットなら 9,216 → ${num(c.bits)} ビット`;
     case 5:

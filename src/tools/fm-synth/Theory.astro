@@ -5,7 +5,7 @@ import Refs from '@components/Refs.astro';
 // 動作原理と式。代入した式（#subst）は view.ts が入れる
 ---
 <h3>FM の原理</h3>
-<p>FM（周波数変調）音源は正弦波の位相を別の正弦波でずらして倍音を作ります。変調する側をモジュレータ、変調される側をキャリアと呼びます<Cite n={1} />。</p>
+<p>FM（周波数変調）音源は、正弦波の位相を別の正弦波でずらして倍音を作ります。変調する側をモジュレータ、変調される側をキャリアと呼びます<Cite n={1} />。</p>
 <p>キャリアの周波数 <math><msub><mi>f</mi><mi>c</mi></msub></math> の両側に、モジュレータの周波数 <math><msub><mi>f</mi><mi>m</mi></msub></math> の間隔で側帯波が並びます。その大きさは変調指数 <math><mi>I</mi></math> を引数とするベッセル関数 <math><msub><mi>J</mi><mi>n</mi></msub></math> で決まります<Cite n={1} />。</p>
 <ul class="tl">
   <li><math><mi>I</mi></math> が大きいほど遠くの側帯波まで大きくなり、音が明るくなる</li>
@@ -24,7 +24,7 @@ import Refs from '@components/Refs.astro';
   <dt><math><msub><mi>L</mi><mi>k</mi></msub></math></dt><dd>出力レベル（dB）</dd>
   <dt><math><msub><mi>A</mi><mi>k</mi></msub></math></dt><dd>振幅。<math><msub><mi>L</mi><mi>k</mi></msub></math> を dB から換算したもの</dd>
 </dl>
-<p>アルゴリズムは 8 通りです<Cite n={2} />。アルゴリズムで決まったモジュレータの出力に変調指数を掛けてキャリアの位相に足します。キャリアの出力に振幅 <math><msub><mi>A</mi><mi>k</mi></msub></math> を掛けて足し合わせたものが出力です。</p>
+<p>アルゴリズムは 8 通りです<Cite n={2} />。アルゴリズムで決まる組み合わせに従い、モジュレータの出力に変調指数を掛けて変調先の位相に足します。キャリアの出力に振幅 <math><msub><mi>A</mi><mi>k</mi></msub></math> を掛けて足し合わせたものが出力です。</p>
 <ol class="flow" aria-label="オペレータの信号の流れ">
   <li><b>モジュレータ</b><span>出力に変調指数を掛ける</span></li>
   <li><b>キャリア</b><span>位相に足して発振する</span></li>
@@ -59,7 +59,7 @@ import Refs from '@components/Refs.astro';
 <dl class="syms">
   <dt><math><mi>v</mi></math></dt><dd>強さ ÷ 127。MIDI 機器と MIDI ファイルの音はベロシティ ÷ 127</dd>
   <dt><math><mi>g</mi></math></dt><dd>強さで変調指数と振幅に掛ける値。弱く弾くほど小さく、暗い音になる</dd>
-  <dt><math><msub><mi>d</mi><mi>k</mi></msub></math></dt><dd>デチューン（Hz）。音の高さによらず同じ速さでうなる</dd>
+  <dt><math><msub><mi>d</mi><mi>k</mi></msub></math></dt><dd>デチューン（Hz）。うなりの速さは音の高さによらず同じ</dd>
 </dl>
 <p>再生ボタンの音と、波形・スペクトルの図にはエンベロープを掛けません（<math><msub><mi>e</mi><mi>k</mi></msub><mo>=</mo><mn>1</mn></math>）。時間変化の図では、鍵を押して表示する時間の 3/4 で離したときの音を計算して描きます。</p>
 
@@ -77,7 +77,7 @@ import Refs from '@components/Refs.astro';
     <tr><th>四分波</th><td>qsin</td><td>全波整流の各半周期の後ろ半分を 0 にしたもの</td></tr>
   </tbody>
 </table></div>
-<p>半波整流・全波整流・四分波はヤマハの OPL2 の波形選択にならいます<Cite n={3} />。正弦波でない波形はもとから倍音を含むため、変調指数が小さくても音が明るくなります。</p>
+<p>半波整流・全波整流・四分波はヤマハの OPL2 の波形選択にならったものです<Cite n={3} />。正弦波でない波形はもとから倍音を含むため、変調指数が小さくても音が明るくなります。</p>
 
 <h3>計算と表示</h3>
 <p>時刻 0 ですべてのオペレータの位相を 0 にして計算します。</p>

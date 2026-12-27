@@ -30,7 +30,7 @@ export const STEPS = [
 export const CAPTIONS = [
   '音は空気を伝わる圧力の変化です。マイクはこれを電圧の波に変えます。',
   `1 秒に ${comma(FS)} 回、波の高さを測ります。表せる音は ${kHzLabel(FS / 2)} kHz までです。`,
-  `測った値を ${2 ** N} 段階のうち最も近い値に丸めます。丸めたずれは雑音になります。`,
+  `測った値を ${2 ** N} 段階のうち最も近い値に丸めます。丸めの誤差は雑音になります。`,
   `丸めた値を ${N} ビットの 2 進数にします。1 秒で ${comma(FS)} × ${N} = ${comma(FS * N)} ビットです。`,
   '数値を電圧に戻すと階段状の波になり、ローパスフィルタで滑らかにします。',
 ] as const;
@@ -353,7 +353,7 @@ export function drawStory(c: HTMLCanvasElement, st: number, u: number): void {
         Y = (yv(yAt(n)) + yv(sAt(n))) / 2,
         d = Y < cy ? -1 : 1;
       seg(g, X + 3, Y, X + 16, Y + d * 16, COL.err);
-      tag(g, X + 19, Y + d * 18, 'ずれ', COL.err, 'left');
+      tag(g, X + 19, Y + d * 18, '誤差', COL.err, 'left');
     }
   }
 }

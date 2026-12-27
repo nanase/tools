@@ -166,7 +166,7 @@ export function renderMine(mine: readonly Mine[], confirm: string | null, broken
         })
         .join('')
     : broken
-      ? '<p class="rm-mnone">保存済みの一覧が壊れていて読み込めません。新しく保存すると、壊れた一覧は別の場所に残します。</p>'
+      ? '<p class="rm-mnone">保存済みの一覧が壊れていて読み込めません。新しく保存すると、壊れた一覧はブラウザ内の別の場所に残します。</p>'
       : '<p class="rm-mnone">保存したリズムはまだありません。上の欄に名前を入力して保存できます。</p>';
 }
 

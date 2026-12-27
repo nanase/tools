@@ -163,7 +163,7 @@ const dithC = new Choice<string>($('#p-dith'), (v) => {
 function applyLaw(): void {
   const off = S.law !== 'lin';
   P.setOff('bits', off, 'G.711 は 8 bit です');
-  dithC.setOff(off, '線形で使います');
+  dithC.setOff(off, '線形のときだけ使います');
 }
 const lawC = new Choice<Law>($('#p-law'), (v) => {
   S.law = v;

@@ -48,7 +48,7 @@ const OP_SENS: [string, ReturnType<typeof sl>[]][] = [
   ['キースケール', [sl('s-ka', 'アタック'), sl('s-ks', '減衰')]],
 ];
 const FB_SENS = [sl('s-fbv', 'ベロシティ'), sl('s-fbk', '音の高さ')];
-const LFO_ROWS = [sl('s-lr', '速さ'), sl('s-lv', 'ビブラート'), sl('s-lt', 'トレモロ'), sl('s-ld', '遅れ')];
+const LFO_ROWS = [sl('s-lr', '速さ'), sl('s-lv', 'ビブラート'), sl('s-lt', 'トレモロ'), sl('s-ld', 'ディレイ')];
 const PART_ROWS = [sl('s-pv', '音量'), sl('s-pp', '定位'), sl('s-pr', '残響')];
 ---
 <ToolLayout id="fm-synthesizer">
@@ -67,7 +67,7 @@ const PART_ROWS = [sl('s-pv', '音量'), sl('s-pp', '定位'), sl('s-pr', '残�
         </Row>
       </div>
       <Transport>
-        <button type="button" class="tp-sq" id="panicBtn" title="すべてのチャンネルの音を停止" aria-label="すべてのチャンネルの音を停止"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h2.5L8 3v10l-3.5-3H2zM10.5 6l4 4M14.5 6l-4 4"/></svg></button>
+        <button type="button" class="tp-sq" id="panicBtn" title="鳴っている音をすべて止める" aria-label="鳴っている音をすべて止める"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h2.5L8 3v10l-3.5-3H2zM10.5 6l4 4M14.5 6l-4 4"/></svg></button>
       </Transport>
       <div class="ptab">
         <ParamRow d={TEMPO} />
@@ -96,8 +96,8 @@ const PART_ROWS = [sl('s-pv', '音量'), sl('s-pp', '定位'), sl('s-pr', '残�
             <div class="fy-vm" title="出力の大きさ"><i id="ms-vm"></i></div>
             <canvas class="cv c-w" id="ms-wave" aria-hidden="true"></canvas>
             <div class="ms-fx">
-              <div class="ms-ln"><label for="ms-room">残響</label><div class="selbox"><select id="ms-room" autocomplete="off" title="全パートで共有する部屋の残響（パートごとのセンド量は「音色」パネルの「パート」で設定）">{ROOMS.map((r) => <option value={r.v} selected={r.v === ROOM0}>{r.name}</option>)}</select></div></div>
-              <div class="ms-ln"><span id="ms-comp-l" title="全体の大きな音を抑え、音量のむらを減らす処理">コンプレッサー</span><Seg id="p-comp" labelledby="ms-comp-l" choices={[['on', 'オン'], ['off', 'オフ']]} value="on" as="span" /></div>
+              <div class="ms-ln"><label for="ms-room">残響</label><div class="selbox"><select id="ms-room" autocomplete="off" title="全パートに共通でかける残響（パートごとのセンド量は「音色」パネルの「パート」で設定）">{ROOMS.map((r) => <option value={r.v} selected={r.v === ROOM0}>{r.name}</option>)}</select></div></div>
+              <div class="ms-ln"><span id="ms-comp-l" title="全パートを合わせた音の大きい部分を抑え、音量のむらを減らす処理">コンプレッサー</span><Seg id="p-comp" labelledby="ms-comp-l" choices={[['on', 'オン'], ['off', 'オフ']]} value="on" as="span" /></div>
             </div>
           </div>
         </div>

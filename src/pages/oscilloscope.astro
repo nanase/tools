@@ -68,7 +68,7 @@ const TINT_SUB = '光の色だけを変える。残る時間は「残光の長�
       <InputPanel ratio song />
       <MonitorPanel vol={VOL} />
       <Panel hid="hd-scr" title="画面" class="osc-scr">
-        <Seg slot="aux" id="p-kind" label="描き方" choices={[['dg', 'デジタル', '一定の長さの線を毎回描き直す'], ['an', 'アナログ', '電子ビームの光と残光で描く']]} value="dg" />
+        <Seg slot="aux" id="p-kind" label="描き方" choices={[['dg', 'デジタル', '直近の一定時間の線を毎回描き直す'], ['an', 'アナログ', '電子ビームの光と残光で描く']]} value="dg" />
         <p class="msg er in-msg" id="m-kind" aria-live="polite" hidden></p>
         <div class="ptab">
           <ChoiceRow k="bk" name="画面の色" sub="サイトの配色が明るいときの画面の色" choices={[['auto', '配色に合わせる'], ['dark', '暗い']]} value="auto" />

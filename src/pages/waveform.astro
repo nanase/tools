@@ -20,7 +20,7 @@ const icons = PRESETS.map((p) => ({ ...p, d: wavePath(shapeOf(p, 512), 40, 18, 2
 const mid = pos({ x: 0, y: 0 })[1] + 48;
 ---
 <ToolLayout id="waveform">
-  <Fragment slot="desc">波形の形を選び、同じ曲で音色の違いを聴き比べます。地図の上で形を少しずつ変えたり、メロディ・伴奏・ベースに別の波形を割り当てたりできます。</Fragment>
+  <Fragment slot="desc">波形を選び、同じ曲で音色の違いを聴き比べます。地図の上で形を少しずつ変えたり、メロディ・伴奏・ベースに別の波形を割り当てたりできます。</Fragment>
 
   <div class="tgrid" id="wf">
     <Panel hid="hd-play" title="再生" class="wf-play" fixed>
@@ -41,7 +41,7 @@ const mid = pos({ x: 0, y: 0 })[1] + 48;
     <Panel hid="hd-map" title="波形の地図" fixed>
       <div class="wf-row">
         <div class="chips" id="wf-parts" role="group" aria-label="波形を選ぶパート">{PARTS.map((p, c) => <button type="button" class={`chip wf-c${c}`} data-v={c} aria-pressed={c ? 'false' : 'true'}>{p.name}<svg viewBox="-2 -3 44 24" aria-hidden="true"><path /></svg></button>)}</div>
-        <LedToggle id="wf-solo" label="選択パートだけ" />
+        <LedToggle id="wf-solo" label="選んだパートだけ再生" />
       </div>
       <div class="scope wf-scr wf-map">
         <canvas id="wf-land" aria-hidden="true"></canvas>
