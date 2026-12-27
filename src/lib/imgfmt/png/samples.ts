@@ -1,5 +1,5 @@
 /**
- * PNG のページの見本 5 枚。画像の破損のページでも使い、写真風は GIF のページでも使う。どれも画素ごとの式と決まった種の乱数で描き、毎回同じ画素になる。
+ * PNG のページのサンプル画像 5 枚。画像の破損のページでも使い、写真風は GIF のページでも使う。どれも画素ごとの式と決まったシードの乱数で描き、毎回同じ画素になる。
  * - 試験図: 棚に並ぶ物の 6 段。段ごとに Sub・Up・Paeth・Average・None が効くように作り、最後の段は LZ77 の一致が効く繰り返し
  * - 写真風: 空・山・湖の滑らかな絵にわずかな雑音。PNG が苦手な画像
  * - 画面: 窓の重なるデスクトップ。平らな 16 色でパレットにでき、一致が長くなる
@@ -16,7 +16,7 @@ export * from './samples/island';
 export * from './samples/screen';
 export * from './samples/soda';
 
-/** 決まった種から作る疑似乱数（xorshift、0〜1） */
+/** 決まったシードから作る疑似乱数（xorshift、0〜1） */
 const clamp8 = (v: number): number => Math.max(0, Math.min(255, Math.round(v)));
 /** 2 次元の滑らかな雑音（格子点の乱数を smoothstep でつなぐ。0〜1） */
 function valueNoise(seed: number): (x: number, y: number) => number {

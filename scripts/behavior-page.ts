@@ -171,7 +171,7 @@ export function prelude(
 
 /**
  * ページの時計とタイマー。w の setTimeout・setInterval・clear* を置き換え、時計（ms）を返す。
- * ページの時計は、仮想時間とも切り離して自前で進める。
+ * ページの時計は、仮想時間とも切り離して独自に進める。
  * 仮想時間は、読み込みの間は実時間の速さしだいで数 ms 揺れ、ブラウザのタイマーも数 ms 遅れて鳴ることがある。
  * setTimeout・setInterval は預かり、期限の早いもの（同じなら先に仕掛けたもの）から 1 つずつ、ブラウザの
  * setTimeout(0) のタスクで呼ぶ。呼ぶ前に時計をその期限へ進める。時計は scripts/page-driver.ts の advance が __behaviorUntil で

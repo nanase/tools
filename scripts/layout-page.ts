@@ -12,7 +12,7 @@ export interface ElRef {
   path: string;
   /** タグ名・id・クラス名（3 つまで） */
   label: string;
-  /** 中の文字の頭 */
+  /** 中の文字の先頭 */
   text: string;
   /** 文書の左上からの [x, y, 幅, 高さ]。0.1 px に丸める */
   rect: [number, number, number, number];
@@ -31,7 +31,7 @@ export interface Found {
   note?: string;
   /** 合った許可リストの番号（cfg.allow の中の位置）。合わなければ無い */
   allowed?: number;
-  /** 畳んだところ（details・閉じた枠・「その他」）を開いてから出た */
+  /** 折りたたみ（details・閉じたパネル・「その他」）を開いてから出た */
   opened?: boolean;
 }
 
@@ -41,13 +41,13 @@ export interface CheckCfg {
   /** 調べる範囲のセレクタ。null なら文書全体 */
   scope: string | null;
   /**
-   * 共通の部品（上部の帯・メニュー・フッター）の根のセレクタ。ページの CSS を外すと見た目が変わる要素を shared-style として出す
+   * 共通の部品（上部バー・メニュー・フッタ）の根のセレクタ。ページの CSS を外すと見た目が変わる要素を shared-style として出す
    */
   shared: string[];
   /**
    * 閉じている共通の部品（閉じたメニュー）の根のセレクタ。shared の根の中にあるもの。
    * 根の中は shared-style で比べず、根がページの CSS の有無のどちらでも描かれていない（display: none）ことを確かめる。
-   * 中はその部品を開いた状態で調べる（scripts/layout.ts の「メニュー」）。分けておくと、中だけに効く変更では本文を調べ直さずに済む
+   * 中はその部品を開いた状態で調べる（scripts/layout.ts の「メニュー」）。分けておくと、中だけに影響する変更では本文を調べ直さずに済む
    */
   closed: string[];
   /**
@@ -465,7 +465,7 @@ export function checkLayout(cfg: CheckCfg): Found[] {
   };
 
   /**
-   * ::before・::after の文字だけを中身にする箱（印やアイコンの字）で、字の幅が箱の内側に収まるかを見る。
+   * ::before・::after の文字だけを内容にする箱（マークやアイコンの字）で、字の幅が箱の内側に収まるかを見る。
    * 疑似要素の矩形は取れないので、計算後の書体で字の幅を測る。絶対配置の疑似要素（押せる範囲を広げる透明な箱など）は見ない
    */
   const checkPseudo = () => {
@@ -515,7 +515,7 @@ export function checkLayout(cfg: CheckCfg): Found[] {
   };
 
   /**
-   * 共通の部品にページの CSS が当たっていないか。部品の中の要素の大きさと見た目のプロパティを控え、サイト共通の CSS と
+   * 共通の部品にページの CSS が当たっていないか。部品の中の要素の大きさと見た目のプロパティを記録し、サイト共通の CSS と
    * @font-face と動きを止める CSS だけを残して控え直し、比べる。比べたらスタイルシートを元に戻す
    */
   const checkShared = () => {
@@ -579,7 +579,7 @@ export function checkLayout(cfg: CheckCfg): Found[] {
       'flex-direction',
       'text-align',
     ];
-    /** svg の中は箱の大きさや背景が効かないので、塗りと線だけを比べる */
+    /** svg の中は箱の大きさや背景が意味を持たないので、塗りと線だけを比べる */
     const SVG_PROPS = ['visibility', 'opacity', 'fill', 'stroke', 'stroke-width'];
     /*
      * margin・top・left は、getComputedStyle では配置から求めた値（used value）になり、配置が変わると揺れる。
@@ -617,7 +617,7 @@ export function checkLayout(cfg: CheckCfg): Found[] {
     /** 残すスタイルシート: サイト共通の CSS、@font-face だけのもの、scripts/page-driver.ts が足した動きを止める CSS */
     const before = snap();
     const off = sheets.filter((sh) => !sh.disabled && !keep(sh));
-    /* 外す CSS が無くても、閉じた部品が描かれていないことは確かめる（ページの CSS があってもなくても同じ版になる） */
+    /* 外す CSS が無くても、閉じた部品が描かれていないことは確認する（ページの CSS があってもなくても同じ結果になる） */
     /*
      * ページの CSS を外すと本文が崩れて広がり、スマホではビューポートまで広がって部品の幅が変わる。
      * 外している間は本文を隠す（部品は本文に依らない）
@@ -783,7 +783,7 @@ export function menuShown(): boolean {
 }
 
 /**
- * main の中の畳んだところを開く（閉じた details、閉じた枠 .pnl.shut、「その他」の .more）。
+ * main の中の折りたたみを開く（閉じた details、閉じたパネル .pnl.shut、「その他」の .more）。
  * 開いた数を返す。ポップアップ（aria-controls で開く吹き出しやメニュー）は開かない
  */
 export function expandAll(): number {

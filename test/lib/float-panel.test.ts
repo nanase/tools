@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const PATH = '/tools/engine/';
 const KEY = `settings:${PATH}`;
 
-/** パネル・ボタン・知らせの代わり。使う属性と押したときの処理だけを持つ */
+/** パネル・ボタン・メッセージの代わり。使う属性と押したときの処理だけを持つ */
 function element() {
   const attrs = new Map<string, string>(),
     handlers: (() => void)[] = [];
@@ -92,7 +92,7 @@ describe('右下に浮かべるパネル', () => {
     expect([p.panel.shown, p.saved()]).toEqual([true, undefined]);
   });
 
-  it('音の知らせは、開いている間はパネルの中に、閉じたらページの側に出す', async () => {
+  it('音のメッセージは、開いている間はパネルの中に、閉じたらページの側に出す', async () => {
     const p = await open({ wide: true });
     p.panel.say('この環境では音を鳴らせません。');
     expect([p.inner.textContent, p.msg.textContent]).toEqual(['この環境では音を鳴らせません。', '']);

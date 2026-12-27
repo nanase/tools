@@ -12,7 +12,7 @@ import type { ToolId } from '../data/tools';
 
 interface Props {
   title: string;
-  /** 保存する設定がないページでは、もとに戻すボタンを出さない */
+  /** 保存する設定がないページでは、「初期設定に戻す」ボタンを出さない */
   noReset?: boolean;
   /** 共有するページ */
   share: { id: ToolId; name: string; description: string };

@@ -1,7 +1,7 @@
 /**
- * 音の波形の枠（components/WavePanel.astro）の制御。渡された音の波形とスペクトルを、枠の中の表示窓へ描く。
+ * 音の波形のパネル（components/WavePanel.astro）の制御。渡された音の波形とスペクトルを、パネルの中の表示部へ描く。
  * 表示の切り替え（#p-ov）・表示する長さ（#p-span）・横軸の範囲（#p-fmax）の選択は、ここで持つ。
- * 表示窓の上でポインタを動かすと、その位置の読み値を出す（WavePanel の cursor を付けたとき）。
+ * 表示窓の上でポインタを動かすと、その位置の値を表示する（WavePanel の cursor を付けたとき）。
  * 音を作って渡す所（Worker での計算は wave-job.ts、鳴らしている音の受け取りはページ）は含まない。
  * 描く SVG の組み立ては plot.ts（DOM に依存しない）
  */
@@ -19,25 +19,25 @@ import { OH, specPlot, wavePlot } from './plot';
 export interface ExtraView {
   /** #p-ov の値。表示窓を入れる要素の id は v-<v> */
   v: string;
-  /** 線と読み値の id の頭（#<id>-cur・#<id>-rd） */
+  /** 線と値の id の接頭辞（#<id>-cur・#<id>-rd） */
   id: string;
   /** 描く。描くものがなければ false（カーソルも動かさない） */
   draw: () => boolean;
-  /** 表示窓の x の位置の読み値と線を出す */
+  /** 表示窓の x の位置の値と線を表示する */
   cursor: (x: number) => void;
 }
 
 export interface WaveViewOpts {
   /** スペクトルの FFT の長さ */
   nfft: number;
-  /** 渡された音の終わりから、表示する長さだけを描く（直前の音）。省くと、初めから描く。ポインタの読み値（f1）は初めから描くときだけ使える */
+  /** 渡された音の終わりから、表示する長さだけを描く（直前の音）。省くと、初めから描く。ポインタの位置の値（f1）は初めから描くときだけ使える */
   tail?: boolean;
   /** 波形の SVG の読み上げ（ピークは Pa）。省くと読み上げは変えない */
   label?: (span: number, peak: number) => string;
   /**
-   * 表示窓の上のポインタの位置を読み値にする。スペクトルの読み値の「何倍」は、この基音の周波数 [Hz] を 1 とする
+   * 表示窓の上のポインタの位置を値に変換する。スペクトルの値の「何倍」は、この基音の周波数 [Hz] を 1 とする
    * （0 なら出さない）。省くとポインタを受けない（WavePanel の cursor も付けない）。
-   * WavePanel の cursor を付けるページは f1 も渡す（片方だけでは、読み値の要素が空のままになるか、動かない要素が出る）
+   * WavePanel の cursor を付けるページは f1 も渡す（片方だけでは、値の要素が空のままになるか、動かない要素が出る）
    */
   f1?: () => number;
   extra?: ExtraView;
@@ -47,7 +47,7 @@ export class WaveView {
   readonly ov = new Choice($('#p-ov'), () => this.show());
   readonly span = new Choice($('#p-span'), () => this.draw());
   readonly fmax = new Choice($('#p-fmax'), () => this.draw());
-  /** 枠（Collapsible）。閉じている間は、音を計算しなくてよい */
+  /** パネル（Collapsible）。閉じている間は、音を計算しなくてよい */
   readonly box = $<HTMLDetailsElement>('details.a-wave');
   /** 描いている音のサンプリング周波数 [Hz]。次の音を頼むときに、頼む側が先に新しい値へ変える */
   fs = 48000;
@@ -80,7 +80,7 @@ export class WaveView {
     this.draw();
   }
 
-  /** 音を作れなかった: 前の音の表示を消して知らせる（知らせは次の set で消える） */
+  /** 音を作れなかった: 前の音の表示を消して知らせる（メッセージは次の set で消える） */
   fail(): void {
     this.y = null;
     for (const id of ['#w-t1', '#s-t1']) $(id).setAttribute('d', '');
@@ -89,7 +89,7 @@ export class WaveView {
     if (this.o.label) $('#w-svg').setAttribute('aria-label', '音の波形');
     /* 別の表示（ハンマーの力）は音を使わないので描く。波形とスペクトルは、音がないので描かない */
     this.draw();
-    /* ポインタの線と読み値も消す */
+    /* ポインタの位置の線と値も消す */
     if (this.o.f1)
       for (const id of ['w', 's']) {
         $(`#${id}-cur`).setAttribute('d', '');
@@ -140,7 +140,7 @@ export class WaveView {
     if (f1) this.drawCursor();
   }
 
-  /** ポインタの位置の線と読み値 */
+  /** ポインタの位置の線と値 */
   private drawCursor(): void {
     const { extra, nfft, f1 } = this.o,
       sp = this.ov.value === 'sp',

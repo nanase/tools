@@ -1,5 +1,5 @@
-/* タイムコード（Timecode.astro。旧ページの色分けバー表示を踏襲）。PC は 30 本 × 2 段、狭い枠は 15 本 × 4 段。
-   JJY のページと JJY デコーダで共有する。枠（.a-wave）に container-type を付けて使う */
+/* タイムコード（Timecode.astro。旧ページの色分けバー表示を踏襲）。PC は 30 本 × 2 段、狭いパネルは 15 本 × 4 段。
+   JJY のページと JJY デコーダで共有する。パネル（.a-wave）に container-type を付けて使う */
 .tg:disabled{border-color:var(--line);background:none;color:var(--ink-3);opacity:.6;cursor:default}
 .bi{margin-top:12px}
 /* 信号と意味の文は .hh で最も長い文の高さを取ってあるので、1 行に詰めずに折り返す */

@@ -1,6 +1,6 @@
 /**
  * 色の変換（JFIF 1.02 の RGB ⇄ YCbCr）と、色差の間引き・補間。
- * 成分の面（plane）は 8 ビットの標本を行ごとに並べたもので、MCU の大きさまで端の画素を繰り返して広げる
+ * 成分の面（plane）は 8 ビットのサンプルを行ごとに並べたもので、MCU の大きさまで端の画素を繰り返して広げる
  */
 
 export type Sub = '444' | '422' | '420';
@@ -76,7 +76,7 @@ export function downsample(p: Plane, fx: number, fy: number): Plane {
 export type Up = 'near' | 'lin';
 
 /**
- * 色差を fx × fy 倍に戻す（実数）。near は同じ値を繰り返し、lin は標本を受け持つ画素の中心に置いて線形に補間する
+ * 色差を fx × fy 倍に戻す（実数）。near は同じ値を繰り返し、lin は各サンプルを対応する画素の範囲の中心に置いて線形に補間する
  * （2 倍では libjpeg 6b の fancy upsampling と同じ 3:1 の重み）
  */
 export function upsample(p: Plane, fx: number, fy: number, mode: Up): Float32Array {
@@ -89,7 +89,7 @@ export function upsample(p: Plane, fx: number, fy: number, mode: Up): Float32Arr
       for (let x = 0; x < W; x++) o[y * W + x] = p.d[Math.floor(y / fy) * p.w + Math.floor(x / fx)];
     return o;
   }
-  /* 出力の画素 X の、元の標本の座標での位置は (X + 0.5)/f − 0.5 */
+  /* 出力の画素 X の、元のサンプルの座標での位置は (X + 0.5)/f − 0.5 */
   for (let y = 0; y < H; y++) {
     const sy = (y + 0.5) / fy - 0.5,
       y0 = Math.floor(sy),

@@ -46,7 +46,7 @@ function router(x: number, y: number): string {
     P('hd', `${side}Z`) + P('fb', `${side}Z`, ' opacity=".45"') + P('hd', top) + P('b', side + top) + P('b t', mark)
   );
 }
-/** 線で書いた数字。幅 1・高さ 2 の枠の中の折れ線 */
+/** 線で書いた数字。幅 1・高さ 2 の範囲の中の折れ線 */
 const DIGIT: Record<string, number[][][]> = {
   1: [
     [

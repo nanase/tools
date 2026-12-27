@@ -4,7 +4,7 @@ import { type Jst, nextCallSign } from './time';
 
 type Row<K extends keyof Options> = {
   k: K;
-  /** 置く枠: 1 は「夏時間・閏秒」、2 は「コールサイン・停波」 */
+  /** 置く欄: 1 は「夏時間・閏秒」、2 は「コールサイン・停波」 */
   tab: 1 | 2;
   /** ビット名（記号の列） */
   sym: string;

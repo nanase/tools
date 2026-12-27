@@ -1,7 +1,7 @@
 /**
  * 硝材: SCHOTT のカタログの Sellmeier の分散式（refractiveindex.info のデータベースに収めた
  * SCHOTT Zemax catalog 2017-01-20b の係数）。カタログにない硝材は、屈折率とアッベ数が近い
- * カタログの硝材の分散の形を借りて、nd・νd に合わせた「模型の硝材」にする
+ * カタログの硝材の分散の形を借りて、nd・νd に合わせた「モデルの硝材」にする
  */
 
 /** フラウンホーファー線の波長 [µm] */
@@ -71,11 +71,11 @@ export function sellmeier(g: Sellmeier, l: number): number {
 }
 
 /**
- * レンズの媒質。カタログの硝材そのもの（k = 1、off = 0）か、模型の硝材
+ * レンズの媒質。カタログの硝材そのもの（k = 1、off = 0）か、モデルの硝材
  * n(λ) = k·n_ref(λ) + off（nd と νd をそろえ、部分分散の形は n_ref に従う）
  */
 export interface Medium {
-  /** 表の表記（カタログ名、模型なら「模型（分散は N-SK16）」） */
+  /** 表の表記（カタログ名、モデルなら「モデル（分散は N-SK16）」） */
   name: string;
   nd: number;
   vd: number;
@@ -99,7 +99,7 @@ export function glass(name: string): Medium {
   return { name, nd: g.nd, vd: g.vd, ref: g, k: 1, off: 0 };
 }
 
-/** 屈折率 nd・アッベ数 νd の模型の硝材。分散の形はカタログの硝材 refName から借りる */
+/** 屈折率 nd・アッベ数 νd に合わせたモデルの硝材。分散曲線の形はカタログの硝材 refName のものを使う */
 export function model(nd: number, vd: number, refName: string): Medium {
   const r = CATALOG[refName];
   const r0 = sellmeier(r, LD),

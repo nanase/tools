@@ -5,7 +5,7 @@ export type Slope = 'up' | 'down' | 'both';
 
 /**
  * トリガの位置を探す。a がレベル lv を slope の向きに横切った点のうち、
- * lo 以上 hi 以下で最も新しいものを、標本の番号（小数で補間）で返す。なければ −1。
+ * lo 以上 hi 以下で最も新しいものを、サンプルの番号（小数で補間）で返す。なければ −1。
  * hy（ノイズ除去）: 波形がレベルから hy だけ反対側へ離れるまで、その向きの次のトリガを受け付けない
  */
 export function findTrig(a: ArrayLike<number>, lv: number, slope: Slope, hy: number, lo: number, hi: number): number {

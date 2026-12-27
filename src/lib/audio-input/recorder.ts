@@ -1,7 +1,7 @@
 /**
- * マイクで数秒を録る。雑音を消す・音量をそろえる処理（ブラウザの既定）は切り、生の標本をそのまま集める。
+ * マイクで数秒を録る。雑音を消す・音量をそろえる処理（ブラウザの既定）は切り、未加工のサンプルをそのまま集める。
  * 録っている間は鳴らさない（スピーカへはつながない）ので、ハウリングは起きない。
- * bindRecorder は、録音のボタンと知らせの文を Recorder につなぐ。
+ * bindRecorder は、録音のボタンとメッセージを Recorder につなぐ。
  * 押して始め、押すか上限で終わる 1 回の録音で、capture.ts の AudioIn（マイクを受け続けて解析器へ流す入力）とは別のもの
  */
 import { setText } from '@lib/ui/dom';
@@ -18,7 +18,7 @@ export class Recorder {
   private st: MediaStream | null = null;
   private node: AudioWorkletNode | null = null;
   private loaded = new WeakSet<AudioContext>();
-  /** マイクの準備の回ごとの印。準備していないときと、やめたときは null */
+  /** マイクの準備の回ごとの ID。準備していないときと、やめたときは null */
   private pending: object | null = null;
   /** start を呼んだ回数 */
   private starts = 0;
@@ -147,7 +147,7 @@ export class Recorder {
 export interface RecorderUi {
   /** 録音のボタン。aria-pressed に録っているかを入れ、押すと録り始める・止める（準備中はやめる） */
   button: Element;
-  /** 知らせを出す要素 */
+  /** メッセージを出す要素 */
   msg: Element;
   /** 録り終えたものの長さ [s]。まだ無ければ null */
   have: () => number | null;
@@ -156,8 +156,8 @@ export interface RecorderUi {
 }
 
 /**
- * Recorder の onChange にボタンの状態と知らせの文（録音中・録った長さ・まだ無いとき・失敗）を出させ、ボタンを押したときの
- * 録り始めと止め（準備中はやめる）を受け持つ。onDone は呼び出し側で入れ、録った音をしまってから rec.onChange() を呼ぶ
+ * Recorder の onChange にボタンの状態とメッセージ（録音中・録った長さ・まだ無いとき・失敗）を表示させ、ボタンを押したときの
+ * 録り始めと止め（準備中はやめる）を担当する。onDone は呼び出し側で入れ、録った音をしまってから rec.onChange() を呼ぶ
  */
 export function bindRecorder(rec: Recorder, ui: RecorderUi): void {
   rec.onChange = () => {

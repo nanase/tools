@@ -5,7 +5,7 @@ import { fanPath } from '../shared/jjy-fan';
 export const loop = 2;
 
 /* JJY: 秒の扇と、1・0・マーカで塗り分けたタイムコード。扇はページと同じく、
-     偶数の秒で 12 時から時計回りに開き、奇数の秒で同じ向きに閉じる。今の秒の枠が進む */
+     偶数の秒で 12 時から時計回りに開き、奇数の秒で同じ向きに閉じる。今の秒の囲みが進む */
 export function art(t: number): string {
   const u = t + 0.55,
     sec = Math.floor(u),

@@ -104,7 +104,7 @@ const box = (e: Eye): string =>
   FACES.filter(([, n]) => dot(n, e.d) > 0.001)
     .map(([q]) => P('fs', closed(q.map((i) => e.f(CORNERS[i])))))
     .join('');
-/** 球。地の色で抜いてから、線と薄い塗りを重ねる */
+/** 球。背景色で抜いてから、線と薄い塗りを重ねる */
 function orb(e: Eye): string {
   const [x, y] = e.f(BALL);
   const c = `cx="${r1(x)}" cy="${r1(y)}" r="${r1(R * e.k)}"`;

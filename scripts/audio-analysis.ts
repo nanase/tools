@@ -1,10 +1,10 @@
 /**
- * 取り出した PCM から、前後で比べる特徴（聞こえの大きさとスペクトルの包絡）を求め、2 つの特徴を比べる。
+ * 取り出した PCM から、前後で比べる特徴（ラウドネスとスペクトルの包絡）を求め、2 つの特徴を比べる。
  * scripts/audio-golden.ts が使う。ブラウザにも DOM にも依らない
  */
 import { activeRatio, integrated, kWeight } from './loudness-meter';
 
-/** 特徴の形式の版。式を変えたら上げる（版が違う記録は比べない） */
+/** 特徴の形式のバージョン。式を変えたら上げる（バージョンが違う記録は比べない） */
 export const FEATURE_VERSION = 1;
 
 /** 1/3 オクターブの帯域の中心 [Hz]（25 Hz から 20 kHz まで 30 本。1000 Hz の 2^(k/3) 倍） */
@@ -17,13 +17,13 @@ export interface Feature {
   fs: number;
   /** 取り出した長さ [s] */
   sec: number;
-  /** 聞こえの大きさ（ゲート付きの積分）[LUFS]。音が出ていなければ null */
+  /** ラウドネス（ゲート付きの積分）[LUFS]。音が出ていなければ null */
   lufs: number | null;
   /** 音が出ていた区間の割合（0〜1） */
   active: number;
   /** ピーク [dBFS] */
   peak: number;
-  /** 400 ms の聞こえの大きさ（ゲートを越えたもの）の 10・50・95 パーセンタイル [LUFS]。音が出ていなければ null。比べるのは 50・95 */
+  /** 400 ms のラウドネス（ゲートを越えたもの）の 10・50・95 パーセンタイル [LUFS]。音が出ていなければ null。比べるのは 50・95 */
   spread: [number, number, number] | null;
   /** 全帯域の二乗平均（左右の和）[dB re 1]。音が出ていなければ null */
   total: number | null;
@@ -31,13 +31,13 @@ export interface Feature {
   bands: number[];
 }
 
-/** 比べる許容の幅。理由は DEVELOPMENT.md の「音の出力の固定」 */
+/** 比べる許容の幅。理由は DEVELOPMENT.md の「音の出力の記録」 */
 export interface Tolerance {
-  /** 聞こえの大きさの差 [LU] */
+  /** ラウドネスの差 [LU] */
   lufs: number;
   /** 帯域ごとの差 [dB]（帯域ごとの許容は bandTol が決める） */
   band: number;
-  /** 400 ms の聞こえの大きさの分布（50・95 パーセンタイル）の差 [LU] */
+  /** 400 ms のラウドネスの分布（50・95 パーセンタイル）の差 [LU] */
   spread: number;
   /** 音が出ていた区間の割合の差 */
   active: number;
@@ -46,21 +46,21 @@ export interface Tolerance {
 }
 
 /**
- * 既定の許容の幅。3 回記録して比べたとき（間に main へ入ったのはファイルの移動だけ）、揺れのない 24 場面の差（3 組の最大）は、聞こえの大きさ 0.09 LU・
+ * 既定の許容の幅。3 回記録して比べたとき（間に main へ入ったのはファイルの移動だけ）、揺れのない 24 場面の差（3 組の最大）は、ラウドネス 0.09 LU・
  * 帯域 1.7 dB・分布 0.24 LU・音のある区間 0.07・ピーク 0.45 dB が最大だった。許容の幅は、その 1.7〜4 倍に決めた。
- * 揺れの残る場面は TOL_LOOSE・TOL_WIDE（LOOSE・WIDE の場面）で比べる。理由は DEVELOPMENT.md の「音の出力の固定」
+ * 揺れの残る場面は TOL_LOOSE・TOL_WIDE（LOOSE・WIDE の場面）で比べる。理由は DEVELOPMENT.md の「音の出力の記録」
  */
 export const TOL: Tolerance = { lufs: 0.15, band: 3, spread: 1, active: 0.15, peak: 1.5 };
 /**
- * 揺れのある 21 場面の許容の幅。3 回の記録の差の最大（聞こえの大きさ 0.86 LU・帯域 11.9 dB・分布 4.6 LU・
+ * 揺れのある 21 場面の許容の幅。3 回の記録の差の最大（ラウドネス 0.86 LU・帯域 11.9 dB・分布 4.6 LU・
  * 音のある区間 0.22・ピーク 4.9 dB）の 1.5〜2 倍
  */
 export const TOL_LOOSE: Tolerance = { lufs: 1.5, band: 18, spread: 7, active: 0.35, peak: 8 };
-/** 聞こえの大きさが 2 LU を越えて揺れた 2 場面（violin 2.23、chord-progression-midi-band 2.32）の許容の幅 */
+/** ラウドネスが 2 LU を越えて揺れた 2 場面（violin 2.23、chord-progression-midi-band 2.32）の許容の幅 */
 export const TOL_WIDE: Tolerance = { lufs: 4, band: 18, spread: 7, active: 0.35, peak: 9 };
 
 /**
- * 3 回記録して、差が既定の許容の幅を越えた場面。許容の幅を広げて比べる（根拠は DEVELOPMENT.md の「音の出力の固定」）。
+ * 3 回記録して、差が既定の許容の幅を越えた場面。許容の幅を広げて比べる（根拠は DEVELOPMENT.md の「音の出力の記録」）。
  * 原因は場面ごとには調べていない。差が出たのは、音の出る時刻が実時間のタイマー（演奏の予約・アニメーションの歩み）で揺れる場面と、
  * 音のない時間が長く、短い音の位置と大きさが記録ごとに変わる場面
  */
@@ -87,7 +87,7 @@ export const LOOSE = [
   'spatial-audio',
   'state-machine',
 ];
-/** 聞こえの大きさが 2 LU を越えて揺れた場面 */
+/** ラウドネスが 2 LU を越えて揺れた場面 */
 export const WIDE = ['violin', 'chord-progression-midi-band'];
 /** 場面の許容の幅 */
 export const toleranceOf = (name: string): Tolerance =>
@@ -97,7 +97,7 @@ const log10 = Math.log10;
 const round2 = (v: number) => Math.round(v * 100) / 100;
 const db = (ms: number) => (ms > 0 ? 10 * log10(ms) : Number.NEGATIVE_INFINITY);
 
-/** base64 の Float32 から、左右の標本を取り出す。並びは audio-tap の PcmDump と同じ（左 n 個、右 n 個） */
+/** base64 の Float32 から、左右のサンプルを取り出す。並びは audio-tap の PcmDump と同じ（左 n 個、右 n 個） */
 export function decodePcm(b64: string, n: number): [Float32Array, Float32Array] {
   const bytes = Buffer.from(b64, 'base64'),
     all = new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
@@ -210,7 +210,7 @@ export function kBlocks(ch: Float32Array[], fs: number): number[] {
   return out;
 }
 
-/** 400 ms の区間（100 ms ずつずらす）の聞こえの大きさのうち、−70 LUFS のゲートを越えたものの 10・50・95 パーセンタイル */
+/** 400 ms の区間（100 ms ずつずらす）のラウドネスのうち、−70 LUFS のゲートを越えたものの 10・50・95 パーセンタイル */
 function spreadOf(ms: number[]): [number, number, number] | null {
   const v: number[] = [];
   for (let i = 0; i + 4 <= ms.length; i++) {
@@ -254,14 +254,14 @@ export function analyze(l: Float32Array, r: Float32Array, fs: number): Feature {
 
 /**
  * 帯域の床。基準の全体の二乗平均より 60 dB 以上小さい帯域か、−80 dB（16 ビットの量子化の雑音に近い）より小さい帯域は、
- * 聞こえないので床に丸めて比べる。音のない時間の長い場面は、全体の二乗平均が小さく出るので、後者が効く
+ * 聞こえないので床に丸めて比べる。音のない時間の長い場面は、全体の二乗平均が小さく出るので、後者の床が使われやすい
  */
 const BAND_FLOOR = 60;
 const ABS_FLOOR = -80;
 
 /** 2 つの特徴の差 */
 export interface Diff {
-  /** 聞こえの大きさの差 [LU]（後 − 前）。どちらかが無音なら null */
+  /** ラウドネスの差 [LU]（後 − 前）。どちらかが無音なら null */
   lufs: number | null;
   /** 帯域ごとの差の最大 [dB] と、その帯域の中心 [Hz] */
   band: { db: number; hz: number };

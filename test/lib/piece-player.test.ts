@@ -47,7 +47,7 @@ interface P {
   extra?: number;
 }
 
-/** 曲の欄の代わり。change の受け口を控える */
+/** 曲の欄の代わり。change のハンドラを記録する */
 function fakeSelect(values: string[], value = values[0]) {
   const handlers: ((e: { isTrusted: boolean }) => void)[] = [];
   return {

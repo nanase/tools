@@ -57,7 +57,7 @@ describe('bandLevels', () => {
 });
 
 describe('analyze', () => {
-  it('振幅を半分にすると聞こえの大きさ・ピーク・全体の二乗平均が 6.02 下がる', () => {
+  it('振幅を半分にするとラウドネス・ピーク・全体の二乗平均が 6.02 下がる', () => {
     const a = sine(1000, 0.4, 5),
       b = sine(1000, 0.2, 5),
       fa = analyze(a, a, FS),
@@ -69,7 +69,7 @@ describe('analyze', () => {
     expect(fa.active).toBe(1);
   });
 
-  it('無音は聞こえの大きさ・分布・全体を null にし、ピークと帯域は床の値にする', () => {
+  it('無音はラウドネス・分布・全体を null にし、ピークと帯域は床の値にする', () => {
     const z = new Float32Array(FS * 2),
       f = analyze(z, z, FS);
     expect(f.lufs).toBeNull();
@@ -161,7 +161,7 @@ describe('compare', () => {
     expect(compare(a, b).issues).toEqual([]);
   });
 
-  it('特徴の版が違えば例外にする', () => {
+  it('特徴の形式のバージョンが違えば例外にする', () => {
     expect(() => compare(base, { ...base, v: base.v + 1 })).toThrow();
   });
 });

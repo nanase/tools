@@ -50,7 +50,7 @@ export class Orifice {
     return Math.sqrt(Math.max(0, this.k * (a - a * r ** ((this.g - 1) / this.g))));
   }
 
-  /** Φ(r) と dΦ/dr を f・d に入れる（標本ごとに呼ぶので配列を作らない） */
+  /** Φ(r) と dΦ/dr を f・d に入れる（サンプルごとに呼ぶので配列を作らない） */
   private f = 0;
   private d = 0;
   private phi(r: number): void {
@@ -94,7 +94,7 @@ export class Orifice {
 
 /** solveEnd の結果 */
 export interface EndState {
-  /** 管の端の圧力 [Pa]（次の標本の初期値にも使う） */
+  /** 管の端の圧力 [Pa]（次のサンプルの初期値にも使う） */
   pe: number;
   /** 容器から管へ入る質量流量 [kg/s] */
   m: number;

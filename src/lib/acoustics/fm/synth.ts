@@ -174,7 +174,7 @@ const ATTACK = 0,
   RELEASE = 2;
 
 /**
- * 1 音ぶんの発音の状態（4 つのオペレータの位相と、OP1 の直近 2 標本）。
+ * 1 音ぶんの発音の状態（4 つのオペレータの位相と、OP1 の直近 2 サンプル）。
  * start で鳴らし始めるとエンベロープを掛ける。start しなければエンベロープなしで鳴らし続ける（表示と再生ボタンの音）
  */
 export class Voice {
@@ -182,7 +182,7 @@ export class Voice {
   private readonly s = new Float64Array(4);
   /** 今の出力の大きさ（glide で目標へ近づける） */
   private readonly a = new Float64Array(4);
-  /** エンベロープの大きさと段、1 標本あたりの変化 */
+  /** エンベロープの大きさと段、1 サンプルあたりの変化 */
   private readonly lv = new Float64Array([1, 1, 1, 1]);
   private readonly stage = new Uint8Array(4);
   private readonly up = new Float64Array(4);
@@ -272,8 +272,8 @@ export class Voice {
   }
 
   /**
-   * len 標本を out に書く（上書き）。step は基本周波数 ÷ 標本化周波数、ts は 1 標本の時間 [s]（デチューンに使う。0 ならデチューンしない）。
-   * glide は出力の大きさを目標へ近づける 1 標本あたりの割合（1 ならすぐ変える。音のぷつ音を防ぐ）
+   * len サンプルを out に書く（上書き）。step は基本周波数 ÷ 標本化周波数、ts は 1 サンプルの時間 [s]（デチューンに使う。0 ならデチューンしない）。
+   * glide は出力の大きさを目標へ近づける 1 サンプルあたりの割合（1 ならすぐ変える。ぷつ音を防ぐ）
    */
   render(out: Float32Array | Float64Array, len: number, step: number, glide = 1, ts = 0): void {
     const { p, ph, s, a, src, lv, stage, up, kd, kr, vg } = this;
@@ -304,7 +304,7 @@ export class Voice {
           } else if (st === DECAY) lv[k] = sl[k] + (lv[k] - sl[k]) * kd[k];
           else lv[k] *= kr[k];
         }
-      /* OP1: 直近 2 標本の平均を帰還する */
+      /* OP1: 直近 2 サンプルの平均を帰還する */
       const x = waveAt(w[0], TAU * ph[0] + beta * (this.h1 + this.h2));
       this.h2 = this.h1;
       this.h1 = x;
@@ -345,7 +345,7 @@ export function waveOf(p: Patch, periods: number, vel = 1, f0 = 0): Float64Array
   return out;
 }
 
-/** 時間変化の表示用: 基本周波数 f0 [Hz] の音を、強さ vel で標本化周波数 sr で鳴らして hold [s] で離し、len 標本を返す */
+/** 時間変化の表示用: 基本周波数 f0 [Hz] の音を、強さ vel で標本化周波数 sr で鳴らして hold [s] で離し、len サンプルを返す */
 export function noteOf(p: Patch, f0: number, sr: number, len: number, vel: number, hold: number): Float32Array {
   const v = new Voice(),
     out = new Float32Array(len),

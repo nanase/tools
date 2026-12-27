@@ -1,9 +1,9 @@
 /**
  * インパルス応答・時間応答の棒グラフ（DOM に依存しない）。biquad・fir・iir・pole-zero の表示窓が使う。
  * - zeroPlace: 値の 0 を縦のどの線に置くか、1 div あたりをいくつにするか
- * - stems: 標本の棒（点の間隔が詰まるときは px ごとの縦線）と先端の点
- * - stemWidth・stemTicks: 棒の太さと、縦軸・横軸の目盛りの数値
- * - impPlot: 標本をそのまま描くインパルス応答（biquad・pole-zero）
+ * - stems: サンプルの縦棒（点の間隔が詰まるときは px ごとの縦線）と先端の点
+ * - stemWidth・stemTicks: 縦棒の太さと、縦軸・横軸の目盛りの数値
+ * - impPlot: サンプルをそのまま描くインパルス応答（biquad・pole-zero）
  */
 import { minus } from '../num/format';
 import { DV, nice, SW } from '../ui/scope';
@@ -29,12 +29,12 @@ export function zeroPlace(mx: number, mn: number, rows: number): { zj: number; v
   return { zj, vd };
 }
 
-/** 棒の太さ。sp は標本の間隔（px） */
+/** 縦棒の太さ。sp はサンプルの間隔（px） */
 export const stemWidth = (sp: number): number => (sp >= 4 ? 2 : sp >= 1.5 ? 1.3 : 1);
 
 /**
- * 標本 h[0 … n − 1] の棒（path の d）と先端の点（circle の並び）。X・Y は番号・値から座標、y0 は 0 の y、sp は標本の間隔（px）。
- * 間隔が 1 px 以上なら 1 本ずつ棒にし、6 px 以上なら点も打つ。1 px に複数の点が入るときは、px ごとに 0 を含む最小〜最大の縦線にする
+ * サンプル h[0 … n − 1] の縦棒（path の d）と先端の点（circle の並び）。X・Y は番号・値から座標、y0 は 0 の y、sp はサンプルの間隔（px）。
+ * 間隔が 1 px 以上なら 1 本ずつ縦棒にし、6 px 以上なら点も打つ。1 px に複数の点が入るときは、px ごとに 0 を含む最小〜最大の縦線にする
  */
 export function stems(
   n: number,

@@ -1,6 +1,6 @@
 /**
  * 観測地の選び方で、地名の一覧を読めないとき・読むのが遅いときと、保存した標高が数でないとき。
- * 小窓（lib/geo/site.ts の SitePicker）と月・日食のページの入口（client.ts）をそのまま読み込み、画面の部品だけを偽物にする
+ * 小窓（lib/geo/site.ts の SitePicker）と月・日食のページのエントリポイント（client.ts）をそのまま読み込み、画面の部品だけをモックにする
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type Place, type Row, TOKYO } from '../src/lib/geo/site';

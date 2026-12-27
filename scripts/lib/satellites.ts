@@ -21,7 +21,7 @@ const query = (p: Record<string, string>) =>
 export const seq = (j0: number, step: number, n: number) => Array.from({ length: n }, (_, k) => j0 + step * k);
 
 export interface StatesOpts {
-  /** 置き場のファイル */
+  /** 保存先のファイル */
   file: string;
   /** 衛星の番号 */
   id: string;

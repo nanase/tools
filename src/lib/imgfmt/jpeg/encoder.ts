@@ -1,5 +1,5 @@
 /**
- * ベースラインの JPEG 符号器（T.81 の順次 DCT・ハフマン符号、8 ビット、3 成分を 1 つのスキャンに混ぜる）。
+ * ベースラインの JPEG エンコーダ（T.81 の順次 DCT・ハフマン符号、8 ビット、3 成分を 1 つのスキャンに混ぜる）。
  * ファイルは JFIF 1.02（APP0）。色の変換・間引き・DCT・量子化・記号化・ハフマン符号の途中の値も返す
  */
 import { BitWriter, ByteWriter } from './bits';
@@ -33,7 +33,7 @@ export interface CompOut {
   /** ブロックの数（横・縦） */
   bw: number;
   bh: number;
-  /** 標本（MCU の倍数まで広げたもの） */
+  /** サンプル（MCU の倍数まで広げたもの） */
   plane: Plane;
   /** 量子化した係数（ブロック (bx, by) は (by·bw + bx)·64 から、自然順） */
   coef: Int16Array;

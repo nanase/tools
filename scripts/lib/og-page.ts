@@ -1,5 +1,5 @@
 /**
- * ページごとの共有の画像（public/og/<id>.png）の中身。HTML を組み立てるところまでを受け持ち、撮るのは scripts/og-pages.ts。
+ * ページごとの共有の画像（public/og/<id>.png）の内容。HTML を組み立てるところまでを担当し、撮るのは scripts/og-pages.ts。
  * 左にページ名と説明、右にカードの図柄の 3 つの時点を縦に並べる。中央は全体を見せ、上下は画像の端へ向かって消す。
  * 光と線の色は、図柄に使われている色からページごとに選ぶ（pickHues）。
  * 図柄の色と線の太さは site.css の暗い配色と .ic の規則を読んで使うので、サイトの図柄と食い違わない
@@ -12,7 +12,7 @@ export const W = 1200,
   H = 630;
 
 /**
- * 画像の作り方の版。HTML に出ない所（fit・色の選び方・撮り方・減色）を変えて画像が変わるときに 1 つ上げる。
+ * 画像の作り方のバージョン。HTML に出ない所（fit・色の選び方・撮り方・減色）を変えて画像が変わるときに 1 つ上げる。
  * HTML に出る所の変更は、ハッシュが変わるので上げなくてよい
  */
 const VERSION = 1;
@@ -219,7 +219,7 @@ export function hueHtml(t: Tool, site: string): string {
 
 const digest = (v: string | Uint8Array): string => createHash('sha256').update(v).digest('hex').slice(0, 16);
 
-/** 作った画像の控え（scripts/og-pages.json）。hues は選んだ色、html と png は作ったときの HTML と画像のハッシュ */
+/** 作った画像の記録（scripts/og-pages.json）。hues は選んだ色、html と png は作ったときの HTML と画像のハッシュ */
 export type OgRecord = Record<string, { hues: Hues; html: string; png: string }>;
 
 export const recordOf = (hues: Hues, html: string, png: Uint8Array): OgRecord[string] => ({

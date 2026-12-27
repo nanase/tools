@@ -1,6 +1,6 @@
 ---
 /**
- * 部品の見本: 汎用の部品。入力の行・枠・区切りボタン・切り替え・計算結果・図の上の表示・出典を、種類と状態ごとに並べる。
+ * 部品の見本: 汎用の部品。入力の行・パネル・セグメントボタン・切り替え・計算結果・図の上の表示・出典を種類と状態ごとに並べる。
  * 状態（既定値と違う・メッセージ・無効）は下の script が制御の set・note・setOff で付ける
  */
 import Busy from '@components/Busy.astro';
@@ -47,7 +47,7 @@ const STEPS = [
 ---
 <SiteLayout title="部品の見本: 汎用の部品" description="共通の部品を種類と状態ごとに並べた見本">
   <Nav current="index" />
-  {/* 枠の並びの型（design/site.md）の fig-cols-src: PC で上に図、その下に 2 列、動作原理と出典 */}
+  {/* パネルの並びの型（design/site.md）の fig-cols-src: PC で上に図、その下に 2 列、動作原理と出典 */}
   <div class="tgrid" data-l="fig-cols-src">
     <Panel hid="hd-sch" title="図の区画と回路図（a-fig・.sch）" class="a-fig" fixed>
       <svg class="sch" viewBox="0 0 240 90" role="img" aria-label="回路図の線と部品の見本">

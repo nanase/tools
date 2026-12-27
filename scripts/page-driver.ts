@@ -143,7 +143,7 @@ type Msg = {
 };
 
 export interface Browser {
-  /** CDP の命令を送って返事を待つ。ms を過ぎても返事がなければ例外にする */
+  /** CDP の命令を送って応答を待つ。ms を過ぎても応答がなければ例外にする */
   send(method: string, params?: object, sessionId?: string, ms?: number): Promise<Record<string, unknown>>;
   listeners: Set<(m: Msg) => void>;
   /** ブラウザとの接続が切れた。待っている命令はすべて失敗にし、残りのページは開かない */
@@ -373,10 +373,10 @@ export async function openPage<T>(b: Browser, o: OpenOpts, fn: (p: PageHandle) =
       await s('Emulation.setVirtualTimePolicy', { policy: 'pause', initialVirtualTime: EPOCH });
       await s('Page.navigate', { url: o.origin + path });
       /*
-       * Worker の計算が終わるまで、仮想時間を止めたまま待つ。Worker は仮想時間の外で動くので、待たないと返事の届く
-       * 仮想時刻が実時間の速さで揺れる。Worker に式を評価させると、計算の途中なら終わるまで返事が来ない。
+       * Worker の計算が終わるまで、仮想時間を止めたまま待つ。Worker は仮想時間の外で動くので、待たないと応答の届く
+       * 仮想時刻が実時間の速さで揺れる。Worker に式を評価させると、計算の途中なら終わるまで応答が来ない。
        * 送ったばかりの指示より先に評価されることがあるので、少し空けて 2 回評価する。
-       * 返事は仮想時間を止めている間は主スレッドへ届かず（MessageChannel も同じ）、次に進めた最初に処理される
+       * 応答は仮想時間を止めている間は主スレッドへ届かず（MessageChannel も同じ）、次に進めた最初に処理される
        */
       const quiesce = async () => {
         for (let k = 0; k < 2 && workers.size; k++) {

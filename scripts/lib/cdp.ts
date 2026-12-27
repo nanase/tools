@@ -15,7 +15,7 @@ export async function cdp(port: number): Promise<{ webSocketDebuggerUrl: string 
   throw new Error('ブラウザに CDP でつながりません');
 }
 
-/** CDP の返事とイベント。道具が読むところだけを型にしている */
+/** CDP の応答とイベント。道具が読むところだけを型にしている */
 export type Reply = { method?: string; result?: { result?: { value?: unknown }; exceptionDetails?: unknown } };
 
 export interface Socket {
@@ -24,7 +24,7 @@ export interface Socket {
 }
 
 export interface SocketOpts {
-  /** 届いたもの（返事とイベント）を見る */
+  /** 届いたもの（応答とイベント）を見る */
   onMessage?: (m: Reply, send: Socket['send']) => void;
   /** 接続が切れたときに、待っている命令へ返すもの。省くと待ったままになる */
   onCloseReply?: Reply;

@@ -96,7 +96,7 @@ describe('MIDI 入力', () => {
     expect(await new MidiIn(sink().s).start()).toBe('denied');
   });
 
-  it('返事を待つ間にもう一度始めたら、許可を重ねて求めず、同じ返事を受ける', async () => {
+  it('応答を待つ間にもう一度始めたら、許可を重ねて求めず、同じ応答を受ける', async () => {
     let asked = 0;
     const a = port('a', 'A');
     fakeMidi([a], (acc) => {
@@ -196,7 +196,7 @@ const NO_DEVICE = 'MIDI 機器が接続されていません。';
 
 const settle = () => new Promise((ok) => setTimeout(ok));
 
-/** MIDI の枠を開始する。sound.ok を変えると、その後の音の準備の結果が変わる */
+/** 「MIDI」パネルを開始する。sound.ok を変えると、その後の音の準備の結果が変わる */
 async function openBox({
   device = true,
   ok = false,
@@ -206,7 +206,7 @@ async function openBox({
   device?: boolean;
   ok?: boolean;
   unfold?: (msg: () => string) => void;
-  /** 許可の返事（既定はすぐ許可する）。返すまで開始は待つ */
+  /** 許可の応答（既定はすぐ許可する）。返すまで開始は待つ */
   request?: (acc: FakeAccess) => Promise<FakeAccess>;
 } = {}) {
   const a = port('a', 'A'),
@@ -225,9 +225,9 @@ async function openBox({
       replaceChildren: unknown;
     };
   };
-  /* 偽の要素は前のテストから残るので、知らせを空にしてから始める */
+  /* 偽の要素は前のテストから残るので、メッセージを空にしてから始める */
   $('#midi-msg').textContent = '';
-  /* 偽の枠は閉じているので、知らせを出すと見出しを押して開く */
+  /* 偽のパネルは閉じているので、メッセージを出すと見出しを押して開く */
   const unfold = vi.fn(() => onUnfold(() => $('#midi-msg').textContent));
   $('#hd-midi').click = unfold;
   const sound = { ok };
@@ -260,7 +260,7 @@ async function openBox({
   };
 }
 
-describe('MIDI の枠の「音を出せませんでした」', () => {
+describe('「MIDI」パネルの「音を出せませんでした」', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('後の打鍵で音の準備ができたら消す', async () => {
@@ -293,14 +293,14 @@ describe('MIDI の枠の「音を出せませんでした」', () => {
     expect(box.msg()).toBe(NO_DEVICE);
   });
 
-  it('閉じた枠の知らせは、枠を開いてから書く（隠れた枠へ書いた文は読み上げられない）', async () => {
+  it('閉じたパネルのメッセージは、パネルを開いてから書く（隠れたパネルへ書いた文は読み上げられない）', async () => {
     const seen: string[] = [];
     const box = await openBox({ unfold: (msg) => seen.push(msg()) });
     expect(box.msg()).toBe(NO_SOUND);
     expect(seen).toEqual(['']);
   });
 
-  it('確かめ直して知らせを替えるときは、閉じた枠を開かない', async () => {
+  it('確認し直してメッセージを替えるときは、閉じたパネルを開かない', async () => {
     const box = await openBox({ device: false });
     box.unfold.mockClear();
     box.sound.ok = true;
@@ -308,7 +308,7 @@ describe('MIDI の枠の「音を出せませんでした」', () => {
     expect(box.unfold).not.toHaveBeenCalled();
   });
 
-  it('知らせを出していなければ、打鍵や操作で音の準備をしない', async () => {
+  it('メッセージを出していなければ、打鍵や操作で音の準備をしない', async () => {
     const box = await openBox({ ok: true });
     await box.key();
     await box.act('pointerup');
@@ -333,7 +333,7 @@ describe('MIDI の枠の「音を出せませんでした」', () => {
     expect(box.msg()).toBe(NO_DEVICE);
   });
 
-  it('抜き差しで確かめ直して、機器がないことを知らせるときは枠を開く', async () => {
+  it('抜き差しで確認し直して、機器がないことを知らせるときはパネルを開く', async () => {
     const box = await openBox();
     box.unfold.mockClear();
     box.sound.ok = true;
@@ -365,7 +365,7 @@ describe('MIDI の枠の「音を出せませんでした」', () => {
     expect(box.msg()).toBe('');
   });
 
-  it('止めて開始し直したら、前の回の音の準備の失敗を今の回の知らせにしない', async () => {
+  it('止めて開始し直したら、前の回の音の準備の失敗を今の回のメッセージにしない', async () => {
     const box = await openBox({ ok: true });
     box.press(); // 停止
     let finish: (ok: boolean) => void = () => undefined;
@@ -383,10 +383,10 @@ describe('MIDI の枠の「音を出せませんでした」', () => {
   });
 });
 
-describe('MIDI の枠の許可の返事を待つ間の開始し直し', () => {
+describe('「MIDI」パネルの許可の応答を待つ間の開始し直し', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  /** 許可の返事を、押した順に好きなときへ返せるようにする */
+  /** 許可の応答を、押した順に好きなときへ返せるようにする */
   function answers() {
     const calls: { ok: (a: FakeAccess) => void; no: () => void }[] = [];
     const request = (acc: FakeAccess) =>
@@ -394,7 +394,7 @@ describe('MIDI の枠の許可の返事を待つ間の開始し直し', () => {
     return { calls, request };
   }
 
-  it('返事を待つ間に開始し直しても、許可を求めるのは 1 回だけにする', async () => {
+  it('応答を待つ間に開始し直しても、許可を求めるのは 1 回だけにする', async () => {
     const { calls, request } = answers();
     const box = await openBox({ ok: true, request });
     box.press();
@@ -402,19 +402,19 @@ describe('MIDI の枠の許可の返事を待つ間の開始し直し', () => {
     expect(calls).toHaveLength(1);
   });
 
-  it('返事を待つ間に開始し直したら、あとの返事が前の回の断りで書き換えられない', async () => {
+  it('応答を待つ間に開始し直したら、あとの応答が前の回の断りで書き換えられない', async () => {
     const { calls, request } = answers();
     const box = await openBox({ ok: true, request });
     box.press();
     await settle();
     calls.at(-1)?.ok(null as never);
     await settle();
-    calls[0].no(); // 前の回の返事が、あとから断りで届く
+    calls[0].no(); // 前の回の応答が、あとから断りで届く
     await settle();
     expect(box.msg()).toBe('');
   });
 
-  it('返事を待つ間に開始し直しても、機器の一覧を作るのは 1 回だけにする', async () => {
+  it('応答を待つ間に開始し直しても、機器の一覧を作るのは 1 回だけにする', async () => {
     const { calls, request } = answers();
     const box = await openBox({ ok: true, request });
     const rebuilt = vi.fn();
@@ -426,7 +426,7 @@ describe('MIDI の枠の許可の返事を待つ間の開始し直し', () => {
     expect(rebuilt).toHaveBeenCalledTimes(1);
   });
 
-  it('許可が断られたら、待っていた開始のどれでも知らせは 1 つだけ出す', async () => {
+  it('許可が断られたら、待っていた開始のどれでもメッセージは 1 つだけ出す', async () => {
     const { calls, request } = answers();
     const box = await openBox({ ok: true, request });
     box.press();

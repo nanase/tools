@@ -1,6 +1,6 @@
 /**
  * 出典（Credits.astro）で使う、リンク先とライセンスの表。
- * 出典の枠を描く部品は components/Sources.astro・Source.astro・Fact.astro・License.astro・Relicense.astro
+ * 「出典」パネルを描く部品は components/Sources.astro・Source.astro・Fact.astro・License.astro・Relicense.astro
  */
 
 /** Mutopia Project の楽譜のページ。id は Mutopia の番号 */

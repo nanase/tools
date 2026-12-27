@@ -78,7 +78,7 @@ export class Part {
       ons = new Map<number, number[]>();
     for (const e of this.ev) if (e.bytes[0] >> 4 === 9) ons.set(e.bytes[1], [...(ons.get(e.bytes[1]) ?? []), e.b]);
     for (let i = 1; i < this.ev.length; i++) {
-      /* note() は鳴らす知らせのすぐ後に離す知らせを置く */
+      /* note() はノートオンのすぐ後にノートオフを置く */
       const on = this.ev[i - 1],
         off = this.ev[i];
       if (on.bytes[0] >> 4 !== 9 || off.bytes[0] >> 4 !== 8) continue;
@@ -169,6 +169,6 @@ export interface SongMeta {
   name: string;
   /** ジャンル */
   genre: string;
-  /** 出典の枠の説明（パートの楽器を書く） */
+  /** 「出典」パネルの説明（パートの楽器を書く） */
   credit: string;
 }

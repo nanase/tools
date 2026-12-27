@@ -6,7 +6,7 @@
  *
  * 図柄・ページ名・説明・見た目のどれかが変わると画像は古くなり、test/scripts/og-pages.test.ts が落ちる。
  * 図柄・見た目には site.css の図柄の規則と色も入る。
- * 選んだ色と作ったときのハッシュを scripts/og-pages.json に控える。ツールの一覧にない画像は消す。
+ * 選んだ色と作ったときのハッシュを scripts/og-pages.json に記録する。ツールの一覧にない画像は消す。
  * 書体（LINE Seed JP、SIL OFL 1.1）は Google Fonts から読む。撮った PNG は 256 色に減らし、3 分の 1 ほどの大きさにする
  */
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -104,7 +104,7 @@ if (todo.length) {
         });
         for (let t = queue.shift(); t; t = queue.shift()) {
           const { id } = t;
-          /* 1 枚の失敗で、ほかの画像と控えを捨てない */
+          /* 1 枚の失敗で、ほかの画像と記録を捨てない */
           await make(s, dir, t).catch((e: unknown) =>
             failed.push(`${id}: ${e instanceof Error ? e.message : String(e)}`),
           );

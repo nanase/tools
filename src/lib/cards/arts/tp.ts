@@ -17,7 +17,7 @@ const F = [
   BX = 88,
   BY = 20.5;
 export function art(t: number): string {
-  /* 止まっている絵は 1・2 番を押した所 */
+  /* 止まっている絵は 1・2 番を押した状態 */
   const v = F[Math.floor(mod(t + 1.2, loop) / 0.6 + 1e-9) % F.length];
   let w = '',
     pist = '';

@@ -1,12 +1,12 @@
 /*
  * フィルタのページ（fir・iir・biquad・pole-zero）の共通のスタイル。ページごとの違いは各ページの style.css に置く。
  * 2 ページ以上の style.css に同じ値で書いてあった規則だけをここに置く。置いた規則は 4 ページとも読むので、
- * 使わないページには効かない名前だけを入れる。名前が同じで値が違う規則と、持たないページが同じ名前を使う規則は各ページに残す。
- * 枠の並び（order・grid-area・grid-template-areas）は、枠の並びの整理で扱うのでここに置かない。
+ * 使わないページには影響しない名前だけを入れる。名前が同じで値が違う規則と、規則がないページが同じ名前を使う規則は各ページに残す。
+ * パネルの並び（order・grid-area・grid-template-areas）は、並びの整理で扱うのでここに置かない。
  */
-/* 枠の右上のボタンが使えないとき */
+/* パネルの右上のボタンが使えないとき */
 .seg button:disabled{opacity:.45;cursor:default;color:var(--ink-3)}
-/* 表示窓: CH の切替、カーソル、インパルス応答の棒 */
+/* 表示部: CH の切り替え、カーソル、インパルス応答のバー */
 .scope svg{touch-action:pan-y}
 .tg[aria-pressed="false"] .sw{box-shadow:inset 0 0 0 1px var(--ch1)}
 .tg[aria-pressed="false"] .sw.c2{box-shadow:inset 0 0 0 1px var(--ch2)}

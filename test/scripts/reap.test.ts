@@ -104,7 +104,7 @@ describe('止めるものを選ぶ', () => {
     expect(run(procs, { worktree: wt })).toEqual(['止めるプロセスはありません']);
   });
 
-  it('終わったスクリプトのプロファイルだけを消す対象にする（PID のない名前の置き場には触れない）', () => {
+  it('終わったスクリプトのプロファイルだけを消す対象にする（PID のない名前の保存先には触れない）', () => {
     const dead = 'nanase-tools-x-o2000000000-a';
     const used = 'nanase-tools-x-o2000000001-a';
     for (const n of [dead, used, `nanase-tools-x-o${process.pid}-a`, 'nanase-tools-moon', 'unrelated'])

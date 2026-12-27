@@ -1,6 +1,6 @@
 /**
  * 聴き比べのページの入力: 試し音源・ファイル・マイクのどれかを選び、計算の Worker へ音源として渡す。
- * 入力の枠（#ls-src・#p-src・#ls-tab・#ls-file・#ls-rec）の配線と、Worker へ送る音源の控えを持つ。
+ * 入力のパネル（#ls-src・#p-src・#ls-tab・#ls-file・#ls-rec）の配線と、Worker へ送る音源のコピーを管理する。
  * 状態（種類・音源・周波数・ファイルとマイクの音）はページの状態の入れ物に置き、ページの計算もそこから読む。
  * Worker 側は lib/audio/listen-job.ts の SourceCache、計算の頼み方は lib/audio/calc-loop.ts の CalcLoop。
  * ファイルの入力は listen-file.ts、録音は recorder.ts。固定の id を使うので、1 ページに 1 本だけ置く
@@ -35,7 +35,7 @@ export interface ListenSourceOpts {
   max: number;
   /** 入力が変わった。計算を頼み直す */
   run: () => void;
-  /** 入力の枠の data 属性にページ固有の分を足す（syncTab の中で呼ぶ） */
+  /** 入力のパネルの data 属性にページ固有の分を足す（syncTab の中で呼ぶ） */
   tab?: (el: HTMLElement) => void;
 }
 
@@ -63,7 +63,7 @@ export class ListenSource {
       run();
     });
 
-    /* ファイル: 選ぶ・枠へ落とす */
+    /* ファイル: 選ぶ・パネルへ落とす */
     const syncFileAway = bindListenFile({
       max: o.max,
       context: () => deck.ctx(),
@@ -108,14 +108,14 @@ export class ListenSource {
     });
   }
 
-  /** 入力の枠へ、音源の種類と周波数の行を使うかを書く */
+  /** 入力のパネルへ、音源の種類と周波数の行を使うかを書く */
   syncTab(): void {
     this.tab.dataset.src = this.s.kind;
     this.tab.dataset.freq = String(this.s.kind === 'test' && hasFreq(this.s.src));
     this.o.tab?.(this.tab);
   }
 
-  /** Worker へ送った音源の控えを捨てる。次の send で送り直す */
+  /** Worker へ送った音源のコピーを捨てる。次の send で送り直す */
   forget(): void {
     this.key = '';
   }

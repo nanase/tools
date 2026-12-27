@@ -5,7 +5,7 @@
  * - 番組は、再生を押したときに選んでいる 1 曲だけを読む。止まっている間に替えた曲は、次の再生で読む
  * - 混信の局の番組は、その局が出ていて再生している間だけ読む。それまでは無音の短い音で、口だけ使える状態にしておく
  * - 読めなかった音源は外しておき、次の再生で読み直す。混信の局の番組が読めなくても、番組は鳴らし続ける
- * - 止まっている間に動かした再生位置は控えておき、次の再生で合わせる
+ * - 止まっている間に動かした再生位置は記録しておき、次の再生で合わせる
  */
 import { makeContext, WorkletHost } from '@lib/audio/context';
 import { MasterOut } from '@lib/audio/master-out';
@@ -14,7 +14,7 @@ import { musicUrl, type TrackId, trackOf } from './tracks';
 const BASE = import.meta.env.BASE_URL;
 /** 止めてから AudioContext を休ませるまで [ms]。音の終わりを切らない */
 const SUSPEND_MS = 150;
-/** 無音の短い音（8 kHz・8 bit・8 標本の WAV） */
+/** 無音の短い音（8 kHz・8 bit・8 サンプルの WAV） */
 const SILENCE = 'data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==';
 
 export type PlayerError = 'audio' | 'media';
@@ -52,7 +52,7 @@ interface Side {
 
 /**
  * 番組 1 つと混信の局 sides 局ぶんの <audio> を、1 つのワークレットへつなぐ。
- * 子のクラスは、ワークレットの名前・混信の局の番組・ワークレットへ送る中身を決める。M はワークレットへ送る知らせ、
+ * 子のクラスは、ワークレットの名前・混信の局の番組・ワークレットへ送る中身を決める。M はワークレットへ送るメッセージ、
  * S はワークレットから届く表示用の断片
  */
 export abstract class RadioPlayer<M, S> {
@@ -118,7 +118,7 @@ export abstract class RadioPlayer<M, S> {
 
   /** k 番の混信の局で鳴らす番組の URL。いまその局が要らなければ '' */
   protected abstract sideUrl(k: number): string;
-  /** k 番の混信の局の番組を読み始めたとき、合わせる再生位置 [s]。0 なら頭から */
+  /** k 番の混信の局の番組を読み始めたとき、合わせる再生位置 [s]。0 なら先頭から */
   protected sideStart(_k: number): number {
     return 0;
   }

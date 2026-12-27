@@ -1,18 +1,18 @@
 /**
  * リポジトリで共有するロック（scripts/lib/repo-lock.ts）を、来た順に取る。scripts/local-checks.ts が使う。
- * - 待ち手は <ロック>.queue/ に「来た時刻-PID」の札を置き、古い札から順に取る
- * - 同時に 1 つしか取らないことは、ロックの側で守る。札は順番を決めるだけ
- * - 札を置かずに tryLock で取る相手（前の版の local-checks）は、順番を守らない
- * - 終わったプロセスの札は、次に見た待ち手が捨てる
- * - 待ち手は見に来るたびに自分の札の時刻を更新する。しばらく更新のない札（止まっている待ち手・PID が使い回された札）は飛ばす。
- *   札は残すので、動き出した待ち手は元の順番に戻る
+ * - 待ち手は <ロック>.queue/ に「来た時刻-PID」の順番待ちファイルを置き、古いものから順に取る
+ * - 同時に 1 つしか取らないことは、ロックの側で守る。順番待ちファイルは順番を決めるだけ
+ * - 順番待ちファイルを置かずに tryLock で取る相手（以前のバージョンの local-checks）は、順番を守らない
+ * - 終わったプロセスの順番待ちファイルは、次に見た待ち手が削除する
+ * - 待ち手は見に来るたびに自分の順番待ちファイルの時刻を更新する。しばらく更新のないもの（止まっている待ち手・PID が使い回されたもの）は飛ばす。
+ *   飛ばしたファイルも残すので、動き出した待ち手は元の順番に戻る
  *
  * repo-lock.ts は崩れの検査の道具（scripts/layout.ts）も読むので、変えると全ページの検査が要る。そのため別のファイルに置く
  */
 import { mkdirSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { alive, holder, tryLock } from './repo-lock';
 
-/** この時間、更新のない札は飛ばす [ms]。待ち手が見に来る間隔（scripts/local-checks.ts の WAIT_MS）より十分に長くする */
+/** この時間、更新のない順番待ちファイルは飛ばす [ms]。待ち手が見に来る間隔（scripts/local-checks.ts の WAIT_MS）より十分に長くする */
 const STALE_MS = 60_000;
 
 /** 順番待ちの様子 */
@@ -32,7 +32,7 @@ export function tryLockInOrder(
 ): Waiting | null {
   const queue = `${dir}.queue`;
   mkdirSync(queue, { recursive: true });
-  /** 札が最近更新されたか。ほかの待ち手が消した札は、更新がないとみなす */
+  /** 順番待ちファイルが最近更新されたか。ほかの待ち手が消したファイルは、更新がないとみなす */
   const fresh = (name: string): boolean =>
     now() - (statSync(`${queue}/${name}`, { throwIfNoEntry: false })?.mtimeMs ?? Number.NEGATIVE_INFINITY) < STALE_MS;
   const read = () =>

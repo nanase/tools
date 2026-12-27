@@ -1,12 +1,12 @@
 /**
- * 改修の前後の見た目を、スクリーンショットで比べる。基準の版と比べる版を作業ツリーの外でビルドし、
+ * 改修の前後の見た目を、スクリーンショットで比べる。基準のバージョンと比べるバージョンを作業ツリーの外でビルドし、
  * 部品の見本（/tools/parts/、scripts/gallery.ts）と範囲のページを、ページの高さ全体で撮る。
- * 前後で画素の違う所を帯にして前・後・差を並べた一覧（index.html と index.json）を、作業ツリーの外に書く。
+ * 前後で画素の違う部分を切り出して前・後・差を並べた一覧（index.html と index.json）を、作業ツリーの外に書く。
  * 使い方は DEVELOPMENT.md の「前後の画像比較」
  *
  *   bun run shot-diff [ページ…]
- *     --base <rev>             基準の版。既定は origin/main から分かれた点
- *     --head <rev>             比べる版。既定は HEAD（コミットしていない変更は入らない）
+ *     --base <rev>             基準のバージョン。既定は origin/main から分かれた点
+ *     --head <rev>             比べるバージョン。既定は HEAD（コミットしていない変更は入らない）
  *     --all                    範囲によらず全ページ
  *     --width 412t,1280        幅（t はスマホとしてタッチを有効にする）。既定はページで 412t,1280、見本で 412t,1000,1280
  *     --scheme light,dark      配色（light・dark・auto）。既定はページで light、見本で light,dark
@@ -15,17 +15,17 @@
  *     --out <dir>              一覧を書くフォルダ（作業ツリーの外の、空かまだないフォルダ）。既定は一時フォルダ
  *
  * - ページを省くと、local-checks と同じ範囲（scripts/local-checks-scope.ts。ハッシュの違うページ）に、見本のページと、
- *   基準の版にだけあるページ（消したページ）を足す
+ *   基準のバージョンにだけあるページ（消したページ）を足す
  * - ビルドは一時フォルダの tools-shot-diff/build-<コミット> に置き、2 回目から使い回す。新しい 4 つだけを残す
- * - ほかの shot-diff とは同時に走らない（tools-shot-diff/lock。ビルドの片付けが使っている版を消さないように）
+ * - ほかの shot-diff とは同時に走らない（tools-shot-diff/lock。ビルドの片付けが使っているバージョンを消さないように）
  * - 状態
- *   - 既定: 開いた直後。開: 既定のあとに畳んだところ（閉じた details・閉じた枠・「その他」）を開いた後
- *   - a・b: scripts/layout.ts と同じ設定を読み込みの前に書いて開き直す。設定は基準の版で作り、両方の版に使う
+ *   - 既定: 開いた直後。開: 既定のあとに折りたたみ（閉じた details・閉じたパネル・「その他」）を開いた後
+ *   - a・b: scripts/layout.ts と同じ設定を読み込みの前に書いて開き直す。設定は基準のバージョンで作り、両方のバージョンに使う
  *   - メニュー: 既定のあとに上部のメニューを開いた後。開かなければ撮れない組として数える
  *   - 「開」は、メニューを撮らないときも同じだけ時間を進めてから撮る（状態の組み合わせで撮る時刻を変えない）
  * - 揺れを除く仕組みは scripts/page-driver.ts（behavior・style・layout と同じ）。加えて、文字のアンチエイリアスが
  *   描くたびに揺れないよう、ブラウザの描画を 1 本の糸と CPU に限る（RASTER）
- * - 前後で 1 画素でも違えば、両方の版を 1 つずつ開き直して撮り直す。どちらかの版が 1 回目と 2 回目で違えば（撮り直しで
+ * - 前後で 1 画素でも違えば、両方のバージョンを 1 つずつ開き直して撮り直す。どちらかのバージョンが 1 回目と 2 回目で違えば（撮り直しで
  *   状態が撮れなくなったときも）「揺れ」として分ける。載せるのは前後の違う回の画像で、どの回かは index.json の take
  * - 差は気にしない。差があっても終了コードは 0。撮れないページか、1 組も撮れなかったときは 1、引数の誤りは 2
  */
@@ -56,16 +56,16 @@ import { pagesOf, RELATED_FILE, scopeOf } from './local-checks-scope';
 import { launchBrowser, openPage, type PageHandle, serveDist } from './page-driver';
 
 const ROOT = realpathSync(fileURLToPath(new URL('..', import.meta.url)));
-/** ビルドと一覧の既定の置き場 */
+/** ビルドと一覧の既定の保存先 */
 const CACHE = join(tmpdir(), 'tools-shot-diff');
 /** 残すビルドと一覧の数 */
 const KEEP_BUILDS = 4;
 const KEEP_REPORTS = 3;
-/** 既定の置き場の一覧の名前（日時）。この形のフォルダだけを片付ける */
+/** 既定の保存先の一覧の名前（日時）。この形のフォルダだけを片付ける */
 const STAMP = /^\d{8}-\d{6}$/;
 /** ほかの shot-diff を待つ間隔 [ms] */
 const WAIT_MS = 5_000;
-/** 文字のアンチエイリアスを揺らさない描画の設定（同じ版を 2 回撮って画素が一致することを確かめた） */
+/** 文字のアンチエイリアスを揺らさない描画の設定（同じバージョンを 2 回撮って画素が一致することを確認した） */
 const RASTER = [
   '--disable-gpu',
   '--disable-gpu-rasterization',
@@ -82,13 +82,13 @@ const MENU_MS = 400;
 const SHOT_MS = 300_000;
 /** 撮る高さの上限 [px]。超える分は撮らない */
 const MAX_H = 30_000;
-/** 差の帯をまとめる行の間隔 [px] と、帯の周りに足す余白 [px] */
+/** 差のある範囲をまとめる行の間隔 [px] と、その周りに足す余白 [px] */
 const GAP = 24;
 const PAD = 24;
-/** 帯の切り出しの高さの上限 [px] と、幅の下限 [px] */
+/** 切り出す範囲の高さの上限 [px] と、幅の下限 [px] */
 const BAND_H = 1200;
 const BAND_MIN_W = 320;
-/** 1 項目に並べる帯の数の上限 */
+/** 1 項目に並べる差の範囲の数の上限 */
 const MAX_BANDS = 10;
 
 const STATES = ['既定', '開', 'a', 'b', 'メニュー'] as const;
@@ -171,7 +171,7 @@ function stamp(): string {
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
-/* ---------- 版とビルド ---------- */
+/* ---------- バージョンとビルド ---------- */
 const git = (a: string[]): string => gitIn(ROOT, a).trim();
 const commitOf = (rev: string): string => {
   try {
@@ -197,7 +197,7 @@ function run(cmd: string, a: string[], cwd: string, env?: NodeJS.ProcessEnv): vo
   }
 }
 
-/** sha の版を一時フォルダに出してビルドし、dist のフォルダを返す。見本（TOOLS_GALLERY=1）も入れる */
+/** sha のバージョンを一時フォルダに出してビルドし、dist のフォルダを返す。部品の見本（TOOLS_GALLERY=1）も入れる */
 function buildOf(sha: string): string {
   const dir = join(CACHE, `build-${sha.slice(0, 12)}`),
     dist = join(dir, 'dist'),
@@ -221,7 +221,7 @@ function buildOf(sha: string): string {
   return dist;
 }
 
-/** 置き場の中の古いものを消す。名前が match に合うフォルダのうち、新しい keep 個と、keepAlso を残す */
+/** 保存先の中の古いものを消す。名前が match に合うフォルダのうち、新しい keep 個と、keepAlso を残す */
 function prune(dir: string, match: (name: string) => boolean, keep: number, keepAlso: string[], mark = ''): void {
   if (!existsSync(dir)) return;
   const xs = readdirSync(dir)
@@ -256,7 +256,7 @@ lock();
 const baseDist = buildOf(base);
 const headDist = buildOf(head);
 prune(CACHE, (f) => f.startsWith('build-'), KEEP_BUILDS, [join(baseDist, '..'), join(headDist, '..')], '.done');
-/* 今回の一覧を含めて KEEP_REPORTS 個にする。--out で既定の置き場に書いた一覧も、名前が日時の形なら数える */
+/* 今回の一覧を含めて KEEP_REPORTS 個にする。--out で既定の保存先に書いた一覧も、名前が日時の形なら数える */
 prune(join(CACHE, 'reports'), (f) => STAMP.test(f), KEEP_REPORTS - 1, [outDir]);
 mkdirSync(outDir, { recursive: true });
 
@@ -282,7 +282,7 @@ else if (all)
 else {
   const [bt, ht] = [gitTree(ROOT, base), gitTree(ROOT, head)];
   const now = new Set(pagesOf(ht));
-  /* 範囲は比べる版のページだけを数えるので、基準の版にだけあるページ（消したページ）を足す */
+  /* 範囲は比べるバージョンのページだけを数えるので、基準のバージョンにだけあるページ（消したページ）を足す */
   pages = [
     ...gallery,
     ...scopeOf(bt, ht, { related: readFileSync(join(ROOT, RELATED_FILE), 'utf8') }).keys(),
@@ -411,7 +411,7 @@ function visit(
       const main = check.find((s) => s !== '開' && s !== 'メニュー') ?? (check.includes('開') ? '既定' : null);
       if (main && check.includes(main)) res.shots.set(main, await shot(h));
       /* 「開」は、メニューを撮らなくても同じだけ時間を進めてから撮る（scripts/layout.ts と同じ）。
-         --state の組み合わせや、片方の版にだけメニューがあることで、撮る時刻が変わらないようにする */
+         --state の組み合わせや、片方のバージョンにだけメニューがあることで、撮る時刻が変わらないようにする */
       let menuMs = 0;
       if (check.includes('メニュー')) {
         const toggle = `(() => { const b = document.getElementById('menuBtn'); if (!b) return false; b.click(); return true })()`;
@@ -443,7 +443,7 @@ interface Band {
   height: number;
   x: number;
   width: number;
-  /** 帯が BAND_H より高く、下を切った */
+  /** 差の範囲が BAND_H より高く、下を切った */
   cut?: true;
   before: string;
   after: string;
@@ -464,17 +464,17 @@ interface Item {
   /** 違う画素の数と、比べた広さに対する割合 */
   changed?: number;
   ratio?: number;
-  /** 画像の大きさ [幅, 高さ]。その版に無ければ null */
+  /** 画像の大きさ [幅, 高さ]。そのバージョンに無ければ null */
   size: { before: [number, number] | null; after: [number, number] | null };
   /** ページが MAX_H より高く、下を撮っていない */
   cut?: true;
-  /** 揺れた版（1 回目と 2 回目で画素が違ったか、2 回目に撮れなかった） */
+  /** 結果が揺れたバージョン（1 回目と 2 回目で画素が違ったか、2 回目に撮れなかった） */
   swayed?: ('基準' | '比較対象')[];
   /** 載せた画像を撮った回（1 か 2）。撮り直さなかった組は 1 */
   take: 1 | 2;
   full: { before?: string; after?: string };
   bands: Band[];
-  /** 並べなかった帯の数 */
+  /** 並べなかった差の範囲の数 */
   moreBands?: number;
 }
 
@@ -487,7 +487,7 @@ const save = (name: string, png: Buffer): string => {
   return name;
 };
 
-/** 違う画素を帯にまとめ、前・後・差の切り出しを書く */
+/** 違う画素を範囲ごとにまとめ、前・後・差の切り出しを書く */
 function compare(id: string, a: Image, b: Image): { changed: number; ratio: number; bands: Band[]; more: number } {
   const W = Math.max(a.width, b.width),
     H = Math.max(a.height, b.height);
@@ -572,7 +572,7 @@ const titleOf = (page: string, c: Combo, st: StateId) =>
 function record(page: string, c: Combo, st: StateId, r1: [Shot?, Shot?], r2?: [Shot?, Shot?]): Status {
   const id = `${page.replaceAll('/', '_')}-${c.id}-${STATE_SLUG[st]}`;
   const [b1, h1] = r1;
-  /* 撮り直したとき、1 回目と 2 回目で画素が違うか、2 回目に撮れなかった版は揺れた */
+  /* 撮り直したとき、1 回目と 2 回目で画素が違うか、2 回目に撮れなかったバージョンは揺れた */
   const swayed: ('基準' | '比較対象')[] = [];
   let take: 1 | 2 = 1;
   if (r2) {
@@ -631,7 +631,7 @@ async function shootPage(page: string, w: number): Promise<{ ms: number; counts:
   const addErrors = (label: string, es: string[]) => {
     for (const e of es) if (!errs.includes(`${label}: ${e}`)) errs.push(`${label}: ${e}`);
   };
-  /* a・b の設定は基準の版（無ければ比べる版）で、幅 1280 で開いて作る（scripts/layout.ts と同じ） */
+  /* a・b の設定は基準のバージョン（無ければ比べるバージョン）で、幅 1280 で開いて作る（scripts/layout.ts と同じ） */
   let derived: [string | null, string | null] | null = null;
   if (states.includes('a') || states.includes('b')) {
     const i = has[0] ? 0 : 1;
@@ -658,7 +658,7 @@ async function shootPage(page: string, w: number): Promise<{ ms: number; counts:
   for (const c of combosOf(page))
     for (const v of plan) {
       const label = `${page} ${c.id} ${v.check.join('・')}`;
-      /* 1 回目は両方の版を同時に開く。撮り直しは 1 つずつ開き、同時に開いた順番の差が前後の差として残らないようにする
+      /* 1 回目は両方のバージョンを同時に開く。撮り直しは 1 つずつ開き、同時に開いた順番の差が前後の差として残らないようにする
          （halo の写真のように、描き終わるのが計算の混み具合で変わるページがある） */
       const take = async (together: boolean): Promise<[Visit | null, Visit | null] | null> => {
         const one = (i: number) => (has[i] ? visit(origins[i] as string, page, c, v.storage, v.check) : null);
@@ -675,7 +675,7 @@ async function shootPage(page: string, w: number): Promise<{ ms: number; counts:
       if (!r1) continue;
       const side = (i: number) => (i ? '比較対象' : '基準');
       for (const [i, r] of r1.entries()) if (r) addErrors(`${side(i)} ${c.id}`, r.errors);
-      /* その状態にならなかった版があれば、その状態は撮れない組として数え、並べない */
+      /* その状態にならなかったバージョンがあれば、その状態は撮れない組として数え、並べない */
       const broken = new Set<StateId>();
       for (const [i, r] of r1.entries())
         for (const [st, why] of r?.failed ?? []) {

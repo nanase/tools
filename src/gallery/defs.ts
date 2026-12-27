@@ -1,4 +1,4 @@
-/** 部品の見本ページ（src/gallery/）の数値の行と選択肢。.astro の描画と、ブラウザの入口（各ページの script）の両方で使う */
+/** 部品の見本ページ（src/gallery/）の数値の行と選択肢。.astro の描画と、ブラウザで動く各ページの script の両方で使う */
 import { linList } from '@lib/num/eseries';
 import type { ChoiceList } from '@lib/ui/choice';
 import { intMinus, linDef, type ParamDef, type ParamFormat } from '@lib/ui/param-def';
@@ -81,7 +81,7 @@ export const CHIPS: ChoiceList = [
   ['g', '4096'],
 ];
 
-/** 楽器の枠のページの数値の行（RoomPanel の聴く位置と、演奏の枠の行） */
+/** 楽器のパネルのページの数値の行（RoomPanel の聴く位置と「演奏」パネルの行） */
 export const DIST: ParamDef = linDef({
   k: 'dist',
   nm: 'r',
@@ -112,7 +112,7 @@ export const TEMPO: ParamDef = linDef({
 });
 export const INSTRUMENT_PARAMS: readonly ParamDef[] = [DIST, TEMPO];
 
-/** 音の波形の枠の表示と、表示する長さ */
+/** 「音の波形」パネルの表示の種類と、表示する長さ */
 export const VIEWS: ChoiceList = [
   ['yt', '波形', '1 m 先の音圧の時間変化'],
   ['sp', 'スペクトル', '周波数ごとの大きさ'],

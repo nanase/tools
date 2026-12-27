@@ -131,7 +131,7 @@ describe('Tweener.fit', () => {
     expect(tw.moving).toBe(false);
   });
 
-  it('大きさが変わった枠だけ、その回の動きを飛ばす。次の fit で戻る', () => {
+  it('大きさが変わったキャンバスだけ、その回の動きを飛ばす。次の fit で戻る', () => {
     const tw = new Tweener();
     const pos: TweenMap = new Map();
     const same = sized().cv;

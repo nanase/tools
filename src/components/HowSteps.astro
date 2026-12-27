@@ -1,6 +1,6 @@
 ---
 /**
- * しくみの枠の工程を「01」からの番号を付けて 1 段に並べる。決まりは design/page.md の「しくみの枠」、見た目は styles/how.css、
+ * 「しくみ」パネルの工程を「01」からの番号を付けて 1 段に並べる。決まりは design/page.md の「しくみのパネル」、見た目は styles/how.css、
  * 動き（押した図の再生・中央寄せ・矢印・引いて送る）は lib/ui/how-steps.ts。
  * 動く図（anim のある工程）だけを button で包む。landscape は横長の図の段で、図面を浅くする。
  * bleed は画像の図（canvas）の段で、図を図面いっぱいに描く。
@@ -18,7 +18,7 @@ interface Props {
 }
 const { steps, landscape, bleed, html, id } = Astro.props;
 const paras = (p: HowStep['p']) => (typeof p === 'string' ? [p] : p);
-/* 縦の段の高さを、描く前に決める（後から決めると下の枠が動く）。式は lib/ui/how-steps.ts の fitHeight と同じ */
+/* 縦の段の高さを、描く前に決める（後から決めると下のパネルが動く）。式は lib/ui/how-steps.ts の fitHeight と同じ */
 const FIT =
   "(function(g){var o=g.querySelector('.how'),s=o.children,c=getComputedStyle(o);" +
   'if(s.length<4||!o.clientWidth||!/^row/.test(c.gridAutoFlow))return;' +

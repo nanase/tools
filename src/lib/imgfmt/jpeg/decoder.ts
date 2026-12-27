@@ -1,6 +1,6 @@
 /**
- * ベースラインの JPEG 復号器（T.81 の順次 DCT・ハフマン符号、8 ビット、1 成分か 3 成分）。
- * 自前の符号器が作ったビット列を画素に戻し、途中の係数も返す。プログレッシブ・算術符号には対応しない。
+ * ベースラインの JPEG デコーダ（T.81 の順次 DCT・ハフマン符号、8 ビット、1 成分か 3 成分）。
+ * このツールのエンコーダが作ったビット列を画素に戻し、途中の係数も返す。プログレッシブ・算術符号には対応しない。
  * tolerant なら壊れたファイルでも例外を投げず、読めた所までと見つけた問題を返す
  */
 import { BitReader } from './bits';
@@ -20,7 +20,7 @@ export interface DecComp {
   /** 量子化された係数（自然順） */
   coef: Int16Array;
   plane: Plane;
-  /** スキャンで読んだブロックの印（tolerant のときだけ。長さは bw·bh） */
+  /** スキャンで読んだブロックのフラグ（tolerant のときだけ。長さは bw·bh） */
   seen?: Uint8Array;
 }
 
@@ -75,7 +75,7 @@ export interface Decoded {
   rgba: Uint8ClampedArray;
   /** 出てきたマーカの名前の並び */
   markers: string[];
-  /** JFIF の版（APP0 があれば） */
+  /** JFIF のバージョン（APP0 があれば） */
   jfif: string;
   /** tolerant のとき見つけた問題（種類ごとに最初の 1 つ） */
   issues: JpegIssue[];

@@ -33,7 +33,7 @@ export function lowpass(taps: number, fc: number, att: number): Float32Array<Arr
 /** 標準正規分布の乱数の表の番号を作るビットの面（表は 65536 個） */
 export const GAUSS_MASK = 65535;
 
-/** 標準正規分布の乱数の表。1 標本ごとに対数と三角関数を計算しないよう、先に作っておく（Box–Muller） */
+/** 標準正規分布の乱数の表。1 サンプルごとに対数と三角関数を計算しないよう、先に作っておく（Box–Muller） */
 export const GAUSS: Float32Array = (() => {
   const t = new Float32Array(GAUSS_MASK + 1);
   let s = 12345;

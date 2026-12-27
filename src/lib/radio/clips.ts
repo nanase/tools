@@ -22,7 +22,7 @@ export function loudest([l, r]: Pcm, n: number): Pcm | null {
   return best < 0 ? null : [l.slice(at, at + n), r.slice(at, at + n)];
 }
 
-/** 短い音をくり返して n 点にする。空なら null */
+/** 短い音を繰り返して n 点にする。空なら null */
 export function looped(pcm: Pcm, n: number): Pcm | null {
   const len = pcm[0].length;
   if (!len) return null;
@@ -63,7 +63,7 @@ const CUT = 400_000;
 
 /**
  * 利用者のファイルの、再生位置 at（0〜1）のあたりの n 点の断片。ファイルの一部だけを復号する。途中から復号できない
- * 形式（m4a など）は先頭から取り、それもできなければ null。断片より短いファイルは、くり返して長さをそろえる
+ * 形式（m4a など）は先頭から取り、それもできなければ null。断片より短いファイルは、繰り返して長さをそろえる
  */
 export async function fileClip(f: File, at: number, n: number): Promise<Pcm | null> {
   for (const from of [Math.floor(f.size * Math.min(0.97, Math.max(0, at))), 0]) {

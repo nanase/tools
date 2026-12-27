@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-/** 置き場（引数の 1 つ目。省略すると OS の一時ディレクトリの nanase-tools-<name>）を作って返す */
+/** 保存先（引数の 1 つ目。省略すると OS の一時ディレクトリの nanase-tools-<name>）を作って返す */
 export function cacheDir(name: string): string {
   const dir = process.argv[2] ?? join(tmpdir(), `nanase-tools-${name}`);
   mkdirSync(dir, { recursive: true });
@@ -13,7 +13,7 @@ export function cacheDir(name: string): string {
 }
 
 /**
- * 置き場へ書く。一時ファイルに書いてから名前を変えるので、書いている途中で止まっても path には欠けたファイルが残らない
+ * 保存先へ書く。一時ファイルに書いてから名前を変えるので、書いている途中で止まっても path には欠けたファイルが残らない
  * （一時ファイルは残りうるが、path とは別の名前なので、次の実行は取り直す）
  */
 export function writeAtomic(path: string, data: string | Uint8Array): void {
@@ -27,7 +27,7 @@ export function writeAtomic(path: string, data: string | Uint8Array): void {
   }
 }
 
-/** url の本文を文字列で返す。応答が失敗のときは例外にする（エラーの応答を置き場に残さないため） */
+/** url の本文を文字列で返す。応答が失敗のときは例外にする（エラーの応答を保存先に残さないため） */
 export async function fetchText(url: string, init?: RequestInit): Promise<string> {
   const r = await fetch(url, init);
   if (!r.ok) throw new Error(`${url}: ${r.status}`);

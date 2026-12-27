@@ -1,7 +1,7 @@
 /** Worker を作る側（lib/ui/worker-ask.ts など）のテストで、Worker の代わりにする偽物と、Worker の側のファイルを読む手段 */
 import { vi } from 'vitest';
 
-/** 作った Worker は all に控える。reply で返事、fail で Worker の読み込みの失敗を届ける */
+/** 作った Worker は all に記録する。reply で応答、fail で Worker の読み込みの失敗を届ける */
 export class FakeWorker {
   static all: FakeWorker[] = [];
   onmessage: ((e: { data: unknown }) => void) | null = null;
@@ -25,14 +25,14 @@ export class FakeWorker {
   }
 }
 
-/** 偽物の Worker を global に置き、控えを空にする */
+/** モックの Worker を global に置き、記録を空にする */
 export function stubFakeWorker(): void {
   FakeWorker.all = [];
   vi.stubGlobal('Worker', FakeWorker);
 }
 
 /**
- * Worker の側のファイルを読み込む前に呼ぶ。返す関数に依頼を渡すと、Worker が返した返事を（実際の Worker と同じく写しで）返す。
+ * Worker の側のファイルを読み込む前に呼ぶ。返す関数に依頼を渡すと、Worker が返した応答を（実際の Worker と同じくコピーで）返す。
  * 呼ぶ前に vi.resetModules() し、終わったら vi.unstubAllGlobals() する
  */
 export function serveSelf<I>(): (msg: I) => Promise<unknown> {

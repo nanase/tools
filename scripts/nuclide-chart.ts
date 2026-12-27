@@ -1,9 +1,9 @@
 /**
  * 核図表のページの核種の表（src/tools/nuclide-chart/nuclides.json）を作る。
  *
- *   bun run data:nuclide-chart [置き場]
+ *   bun run data:nuclide-chart [保存先]
  *
- * 置き場（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-nuclide-chart）に
+ * 保存先（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-nuclide-chart）に
  * NUBASE2020 の表（AMDC の nubase_4.mas20.txt）を残し、なければ取る。
  *
  * - 出典: F. G. Kondev, M. Wang, W. J. Huang, S. Naimi, G. Audi, The NUBASE2020 evaluation of nuclear physics properties,

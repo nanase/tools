@@ -1,9 +1,9 @@
 /**
  * 経路探索のページの街（public/route-finding/<街>.json）を、OpenStreetMap のデータから作る。
  *
- *   bun run data:route-map [置き場]
+ *   bun run data:route-map [保存先]
  *
- * 置き場（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-route-map）に
+ * 保存先（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-route-map）に
  * <街>.osm.json がなければ、Overpass API から 1 街ずつ取る。混んでいるサーバには続けて頼まず、時間を置いてやり直す。
  * 出典と許諾、取得日は src/tools/route-finding/SOURCES.md
  *

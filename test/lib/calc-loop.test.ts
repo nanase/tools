@@ -8,7 +8,7 @@ vi.mock('../../src/lib/ui/toast', () => ({ toast }));
 /** `#ls-busy` の代わり。document.querySelector だけを使う */
 const spin = { hidden: true };
 
-/** Worker の代わり。送られたものを控え、返事は onmessage へ直接渡す */
+/** Worker の代わり。送られたものを記録し、応答は onmessage へ直接渡す */
 function workerOf() {
   const w = {
     posted: [] as unknown[],
@@ -17,7 +17,7 @@ function workerOf() {
     postMessage(j: unknown) {
       w.posted.push(j);
     },
-    /** 返事を渡す。id を省くと、最後に送った依頼の返事 */
+    /** 応答を渡す。id を省くと、最後に送った依頼の応答 */
     reply: (v: string, id = (w.posted.at(-1) as { id: number }).id) => w.onmessage?.({ data: { id, v } }),
     /** 計算の例外（message のある ErrorEvent） */
     fail: () => w.onerror?.({ message: 'Uncaught Error: boom', preventDefault: () => {} }),
@@ -103,7 +103,7 @@ describe('CalcLoop', () => {
     expect(empty).toHaveBeenCalledTimes(1);
     expect(spin.hidden).toBe(true);
   });
-  it('計算中に音源のない入力へ切り替えたら、返事を待たずに計算中の表示を消して empty を呼び、前の返事は渡さない', () => {
+  it('計算中に音源のない入力へ切り替えたら、応答を待たずに計算中の表示を消して empty を呼び、前の応答は渡さない', () => {
     const { input, w, calc, done, empty } = make();
     calc.run();
     vi.advanceTimersByTime(20);
@@ -117,7 +117,7 @@ describe('CalcLoop', () => {
     expect(done).toEqual([]);
     expect(spin.hidden).toBe(true);
   });
-  it('音源のない入力を通って音源のある入力へ戻したら、前の返事は渡さず、計算中を出して頼み直す', () => {
+  it('音源のない入力を通って音源のある入力へ戻したら、前の応答は渡さず、計算中を出して頼み直す', () => {
     const { input, w, calc, done } = make();
     calc.run();
     vi.advanceTimersByTime(20);
@@ -176,7 +176,7 @@ describe('CalcLoop', () => {
     w.reply('new');
     expect(done).toEqual(['new']);
   });
-  it('落ちた依頼の返事が後から届いても、渡さない', () => {
+  it('落ちた依頼の応答が後から届いても、渡さない', () => {
     const { w, calc, done } = make();
     calc.run();
     vi.advanceTimersByTime(20);

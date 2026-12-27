@@ -1,9 +1,9 @@
 /**
  * 木星のページの模様の地図（public/jupiter/j<年><回>.webp）を作る。WebP への変換に ImageMagick（magick）を使う。
  *
- *   bun run data:jupiter-maps [置き場]
+ *   bun run data:jupiter-maps [保存先]
  *
- * 置き場（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-jupiter）に
+ * 保存先（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-jupiter）に
  * 元の TIFF がなければ MAST からダウンロードする。
  * 元データ（許諾・出典表記は src/tools/jupiter/SOURCES.md）: Hubble の OPAL（Outer Planet Atmospheres Legacy）の
  * 全球の地図（色合成、3600×1800、1° あたり 10 画素、CC BY 4.0）https://archive.stsci.edu/hlsp/opal

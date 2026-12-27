@@ -1,5 +1,5 @@
 /**
- * 図の SVG（DOM に依存しない）: 今夜の帯・衛星の動きのグラフ・北から見た軌道・相互食の季節・減光の曲線。
+ * 図の SVG（DOM に依存しない）: 今夜のバー・衛星の動きのグラフ・北から見た軌道・相互食の季節・減光の曲線。
  * 衛星の色は CSS の pn-k1〜pn-k8（線と文字）と pn-f1〜pn-f8（塗り）で、番号は衛星の順。
  * 時刻はすべて UT の JD で受け、表示の文字は呼ぶ側が作って渡す
  */
@@ -8,10 +8,10 @@ import type { Phen } from './events';
 const f1 = (v: number): string => v.toFixed(1);
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
-/* ---------- 時刻の帯 ---------- */
+/* ---------- 時刻のバー ---------- */
 
 export interface BandOpt {
-  /** 帯の x = 0 の時刻と、描く範囲 */
+  /** バーの x = 0 の時刻と、描く範囲 */
   anchor: number;
   t0: number;
   t1: number;
@@ -24,19 +24,19 @@ export interface BandOpt {
   dark: [number, number][];
   twi: [number, number][];
   ticks: { t: number; label: string }[];
-  /** 帯の幅（24 時間）。省くと BAND_W */
+  /** バーの幅（24 時間）。省くと BAND_W */
   w?: number;
 }
 
-/** 帯の幅（24 時間）。今の時刻の線は中央に固定し、中身を横に動かす */
+/** バーの幅（24 時間）。今の時刻の線は中央に固定し、内容を横に動かす */
 export const BAND_W = 1000;
-/** 帯の行の高さと、行 i の中心 */
+/** バーの行の高さと、行 i の中心 */
 const ROW = 22;
 export const bandRowY = (i: number): number => 34 + ROW * i;
 /** 時刻の軸の高さ（行の下端） */
 export const bandAxisY = (n: number): number => bandRowY(n - 1) + 12;
 
-/** 帯の動く中身。x は (t − anchor) × 帯の幅 */
+/** バーの動く内容。x は (t − anchor) × バーの幅 */
 export function timeBand(o: BandOpt): string {
   const X = (t: number) => (t - o.anchor) * (o.w ?? BAND_W);
   const cx = (t: number) => X(Math.max(o.t0, Math.min(o.t1, t)));
@@ -71,7 +71,7 @@ export function timeBand(o: BandOpt): string {
   return h.join('');
 }
 
-/** 帯の行の名前（中身の上に重ねる） */
+/** バーの行の名前（内容の上に重ねる） */
 export function bandRows(rows: string[], grs: boolean): string {
   const names = grs ? [...rows, '大赤斑'] : rows;
   return names.map((r, i) => `<text class="pn-rl" x="4" y="${bandRowY(i) + 4}">${esc(r)}</text>`).join('');
@@ -88,9 +88,9 @@ export interface WiggleOpt {
   series: [number, number, boolean][][];
   /** 日付の目盛り */
   days: { t: number; label: string }[];
-  /** 印（相互食など） */
+  /** マーク（相互食など） */
   marks: { t: number; x: number }[];
-  /** 環の外縁（惑星の赤道半径）。あれば惑星の帯の外に薄い帯を足す */
+  /** 環の外縁（惑星の赤道半径）。あれば惑星の帯の外に薄い帯を加える */
   ring?: number;
 }
 

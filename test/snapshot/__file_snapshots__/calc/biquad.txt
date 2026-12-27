@@ -264,7 +264,7 @@
     "white|ホワイトノイズ|noise",
     "pink|ピンクノイズ|noise",
     "brown|ブラウンノイズ|noise",
-    "mix|混ぜた音|inst",
+    "mix|ミックス|inst",
     "drums|打楽器|inst",
     "pluck|撥弦|inst",
     "pad|持続音|inst",

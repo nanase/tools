@@ -1,4 +1,4 @@
-/** 拍子の変化の列で、小節 1, 2 … の頭の拍（オルガンの score.ts の barOf と同じ番号。弱起は含めない）。end は曲の終わりの拍 */
+/** 拍子の変化の列で、小節 1, 2 … の先頭の拍（オルガンの score.ts の barOf と同じ番号。弱起は含めない）。end は曲の終わりの拍 */
 export function barStarts(meter: readonly (readonly [number, number])[], pickup: number, end: number): number[] {
   const out: number[] = [];
   for (let i = 0; i < meter.length; i++) {

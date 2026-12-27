@@ -1,5 +1,5 @@
 /**
- * 音の出るページを既定のまま鳴らし、聞こえの大きさ（LUFS）を測る。目標と決め方は DEVELOPMENT.md の「音の大きさ」
+ * 音の出るページを既定のまま鳴らし、ラウドネス（LUFS）を測る。目標と決め方は DEVELOPMENT.md の「音の大きさ」
  *
  *   bun run dev                       # 別の端末で開発サーバを起動しておく
  *   bun run loudness                  # SCENES の全ページ

@@ -12,7 +12,7 @@ const HY = 15,
   gy = (z: number): number => HY + (EYE * F) / z;
 const PX = 7 / 3,
   ZN = (EYE * F) / (Y1 - HY);
-/** 道の両側の木の位置 [m]。20 m ごとにくり返す */
+/** 道の両側の木の位置 [m]。20 m ごとに繰り返す */
 const TREE = 20,
   TX = 8.2,
   TW = 2.6,

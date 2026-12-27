@@ -177,7 +177,7 @@ export function screen(): Uint8ClampedArray {
   quad(-170, 25, 340, 5.6, YL);
   quad(88, -150, 7.6, 300, G3);
   quad(89, -150, 5.6, 300, YL);
-  /* 経路と印 */
+  /* 経路とマーク */
   const path = [T(-82, 28), T(-0.5, 28), T(-0.5, -52), T(92, -52)];
   for (const [t, c] of [
     [6, WH],

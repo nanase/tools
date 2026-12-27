@@ -192,7 +192,7 @@ export interface PngEncodeFail {
 
 const luma = (r: number, g: number, b: number): number => Math.round((r * 299 + g * 587 + b * 114) / 1000);
 
-/** 画素ごとの標本（各チャンネル、指定の深度での値）とパレットを作る */
+/** 画素ごとのサンプル（各チャンネル、指定の深度での値）とパレットを作る */
 interface Samples {
   samp: Uint16Array;
   palette: Uint8Array | null;
@@ -301,7 +301,7 @@ function toSamples(
   return { samp, palette: null, trns };
 }
 
-/** 標本を行のバイト列に詰める（7.2。深度 8 未満は 1 バイトに上位ビットから） */
+/** サンプルを行のバイト列に詰める（7.2。深度 8 未満は 1 バイトに上位ビットから） */
 function packPass(samp: Uint16Array, width: number, p: PassLayout, ch: number, depth: number, out: Uint8Array): void {
   let o = p.rawOffset;
   for (let py = 0; py < p.h; py++) {
@@ -451,7 +451,7 @@ function lossOf(
   return { color, alpha };
 }
 
-/** 1 画素の標本を RGBA 8 ビットにする。key は tRNS の透明な色（グレー・RGB の標本値） */
+/** 1 画素のサンプルを RGBA 8 ビットにする。key は tRNS の透明な色（グレー・RGB のサンプル値） */
 function samplesToRgba(
   v: ArrayLike<number>,
   o: number,
@@ -490,13 +490,13 @@ function samplesToRgba(
   return true;
 }
 
-/** 標本を 8 ビットにする（16 ビットは上位バイト、8 未満は 255/(2^深度 − 1) 倍で割り切れる） */
+/** サンプルを 8 ビットにする（16 ビットは上位バイト、8 未満は 255/(2^深度 − 1) 倍で割り切れる） */
 const to8 = (x: number, depth: number): number =>
   depth === 8 ? x : depth === 16 ? x >> 8 : (x * 255) / ((1 << depth) - 1);
 
 /**
  * IDAT をつないだ列（zlib のストリーム）の位置 pos を、ファイルの中のバイト位置にする。範囲の外なら -1。
- * Deflate の記録のビット位置 bit は zlib の 2 バイトの頭の後から数えるので、pos = 2 + (bit >> 3)
+ * Deflate の記録のビット位置 bit は zlib の 2 バイトのヘッダの後から数えるので、pos = 2 + (bit >> 3)
  */
 export function idatToFile(chunks: readonly ChunkInfo[], pos: number): number {
   let o = 0;
@@ -883,13 +883,13 @@ export function decodePng(src: Uint8Array, opts: PngDecodeOptions = {}): PngDeco
   return res;
 }
 
-/** tRNS のグレー・RGB の透明な色（16 ビットの標本値。深度が 16 未満なら下位のビットだけが意味を持つ） */
+/** tRNS のグレー・RGB の透明な色（16 ビットのサンプル値。深度が 16 未満なら下位のビットだけが意味を持つ） */
 function sampleKey(trns: Uint8Array, ct: ColorType): number[] {
   const g = (i: number) => (trns[i] << 8) | trns[i + 1];
   return ct === 0 ? [g(0)] : [g(0), g(2), g(4)];
 }
 
-/** 行 r0 の px 番目の画素の標本を v に読む */
+/** 行 r0 の px 番目の画素のサンプルを v に読む */
 function readPixel(raw: Uint8Array, r0: number, px: number, ch: number, depth: number, v: Uint16Array): void {
   if (depth === 8) {
     for (let c = 0; c < ch; c++) v[c] = raw[r0 + px * ch + c];

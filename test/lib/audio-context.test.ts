@@ -343,7 +343,7 @@ describe('音の再開を待つ間の押し直し', () => {
   const held = (wake: boolean) => new WorkletHost({ url: 'w.js', wake, build: () => true });
   /** 押す操作。pointerup は指を離したとき、click はマウスとキー */
   const press = (type = 'click') => document.dispatchEvent(new Event(type));
-  /** 押し直しなら取りやめにする、準備を待つ仕組みを使うページ（piano・violin など）の押し方 */
+  /** もう一度押すと中止する、準備待ちの仕組みを使うページ（piano・violin など）の押し方 */
   const gated = (h: WorkletHost, gate: StartGate) => gate.start(async (live) => (await h.ready()) && live());
 
   beforeEach(() => {
@@ -360,7 +360,7 @@ describe('音の再開を待つ間の押し直し', () => {
       /* 1 回目: 指で押して動かなかった。離したときの resume も保留 */
       press('pointerup');
       log = [];
-      /* 2 回目: 押し直しは取りやめになるだけ */
+      /* 2 回目: もう一度押すと中止になるだけ */
       press('pointerup');
       const second = gated(h, gate);
       expect(await second).toBeUndefined();

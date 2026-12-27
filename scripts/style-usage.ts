@@ -74,7 +74,7 @@ function splitList(selector: string): string[] {
 const STATE =
   /:(hover|focus|focus-visible|focus-within|active|checked|disabled|enabled|invalid|valid|target|visited|placeholder-shown|read-only|indeterminate|fullscreen|popover-open)\b|::(placeholder|selection|backdrop|file-selector-button|marker|first-line|first-letter|-webkit-[\w-]+|-moz-[\w-]+)|:-webkit-[\w-]+|\[(open|hidden|aria-[\w-]+|data-[\w-]+)/;
 
-/** 規則の先頭の位置ごとに、囲んでいる @ 規則（@media など）の頭を返す */
+/** 規則の先頭の位置ごとに、囲んでいる @ 規則（@media など）の先頭部分を返す */
 function enclosing(text: string, offsets: number[]): Map<number, string[]> {
   const want = new Set(offsets),
     out = new Map<number, string[]>(),
@@ -137,7 +137,7 @@ export function unusedReport(
     dynamic: [],
     present: [],
   };
-  /** 名前の頭（k-header なら k-）が、文字列の組み立ての頭としてソースにある */
+  /** 名前の接頭辞（k-header なら k-）が、文字列の組み立ての先頭部分としてソースにある */
   const built = (token: string) => {
     const head = token
       .slice(1)

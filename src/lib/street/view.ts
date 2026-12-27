@@ -202,7 +202,7 @@ export abstract class StreetView {
     });
     for (const t of ['pointerup', 'pointercancel'] as const)
       canvas.addEventListener(t, (e) => void at.delete(e.pointerId));
-    /* ページを送るホイールは奪わない */
+    /* ページをスクロールするホイールは奪わない */
     canvas.addEventListener(
       'wheel',
       (e) => {

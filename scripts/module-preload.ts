@@ -5,7 +5,7 @@
  * ページのスクリプトは import を段ごとにたどるので、深いページでは往復が段の数だけ続く。
  * 全部の JS を HTML の時点で知らせれば、往復は 1 回で済む。遅い回線で 250 ms ほど短くなる。
  *
- * Vite の build.modulePreload を使わないのは、効かないため。それは Vite が HTML を作るときと動的 import の読み込みにだけ効く。
+ * Vite の build.modulePreload を使わないのは、効果がないため。それは Vite が HTML を作るときと動的 import の読み込みにだけ作用する。
  * Astro は <script type="module"> を自分で HTML へ書くので、build.modulePreload を変えても HTML は変わらない。
  *
  * - 足すのは静的 import（`import … from "./x.js"`・`export … from "./x.js"`・`import "./x.js"`）の先だけ。動的 import は足さない

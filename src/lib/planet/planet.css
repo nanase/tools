@@ -27,7 +27,7 @@
 /* 望遠の窓: 光の量そのものを描くので、テーマに依らず黒い地 */
 .pn-view{position:relative;aspect-ratio:2.2/1;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--vf-black);touch-action:manipulation}
 .pn-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-/* 映像を 1 度も出さずに文脈を失ったとき、描いていないキャンバスが白く出て知らせが読めないので隠す */
+/* 映像を 1 度も出さずに文脈を失ったとき、描いていないキャンバスが白く出てメッセージが読めないので隠す */
 .pn-view.nogl canvas{visibility:hidden}
 #pc,#ac{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #pc.drag,#ac.drag{cursor:grabbing}
@@ -58,13 +58,13 @@
 /* 全画面のボタンは拡大・縮小の並びの右端に */
 .pn-vctl .fs-btn{position:static;width:30px;height:28px;border:1px solid var(--vf-line-2);border-radius:4px;background:var(--vf-shade)}
 .pn-vctl .fs-btn:hover{background:var(--vf-shade-2)}
-/* 全画面: 惑星の図を画面いっぱいに。時刻・日時の帯・表示の設定は浮かぶ枠に */
+/* 全画面: 惑星の図を画面いっぱいに。時刻・日時のバー・表示の設定は浮かべたパネルに */
 .pn-view.fs-on{aspect-ratio:auto;border:0}
 .pn-vbtn:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .pn-vz{min-width:3.6em;text-align:center;font:500 11.5px var(--mono);color:var(--vf-ink);text-shadow:0 0 3px #000}
 .pn-vmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;color:var(--vf-ink-2);font:500 13px var(--sans)}
 
-/* 今夜の帯: 横に時刻、縦に衛星ごとの現象 */
+/* 今夜のバー: 横に時刻、縦に衛星ごとの現象 */
 .pn-nb{display:block;width:100%;height:auto;overflow:visible;margin-top:8px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .pn-nb.drag{cursor:grabbing}
 .pn-nb:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
@@ -172,7 +172,7 @@
 .pn-mut p{margin:0;font-size:12.5px;color:var(--ink-2)}
 .pn-mut p b{font-family:var(--mono);color:var(--ink)}
 
-/* 土星: タイタンの影の季節と環の傾きの枠、軌道の図の環 */
+/* 土星: タイタンの影の季節と環の傾きのパネル、軌道の図の環 */
 @media (--pc){
   .pn-grid.pn-sat{grid-template-areas:"scope scope" "all all" "top wig" "mut mut" "tilt tilt" "thy thy"}
   .pn-a-tilt{grid-area:tilt}
@@ -203,7 +203,7 @@
 /* スマホ: 向きの選択肢を短くし、時刻のボタンを詰める */
 @media (--max-640){
   .pn-w{display:none}
-  /* 見出しの右の操作は、見出しと重ならないよう枠の中の 1 行目に下ろす。観測地の小窓は枠の幅いっぱいに */
+  /* 見出しの右の操作は、見出しと重ならないようパネルの中の 1 行目に下ろす。観測地の小窓はパネルの幅いっぱいに */
   .pn-a-scope>.ph>.pha{flex-wrap:wrap;justify-content:flex-end}
   .pn-a-scope .pn-locw{position:static}
   .pn-a-scope .pn-locpop{left:8px;right:8px;top:62px;width:auto}

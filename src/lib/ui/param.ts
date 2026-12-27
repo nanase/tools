@@ -1,7 +1,7 @@
 /**
  * 数値入力の行の動作。数値欄そのものがスライダで、左右にドラッグすると値の並び（E 系列・list・lin）を移り、
  * ‹ › と矢印キーで 1 つずつ動く。動かさずに離すか Enter で入力欄に変わり、下に吹き出し（範囲・プリセット・既定値）を出す。
- * 入力中は値を動かさず、Enter か欄の外で確定する。既定値と違う行は印を付け、行末の ↺ で戻す（lib/ui/reset.ts）。
+ * 入力中は値を動かさず、Enter か欄の外で確定する。既定値と違う行はマークを付け、行末の ↺ で戻す（lib/ui/reset.ts）。
  * 描画は components/ParamRow.astro
  */
 
@@ -107,7 +107,7 @@ class Param {
     addRow(r, { isMod: () => this.isMod(), reset: () => this.resetDefault() });
   }
 
-  /** メッセージ。入力中は入力欄の吹き出しに、ほかは値の欄の角の印と吹き出しに出す（行の下の .msg は読み上げに使う） */
+  /** メッセージ。入力中は入力欄の吹き出しに、ほかは値の欄の角のマークと吹き出しに出す（行の下の .msg は読み上げに使う） */
   msg(cls: MsgKind, text: string): void {
     const el = this.editing ? this.popMsg : this.msgEl;
     el.className = `msg${cls ? ` ${cls}` : ''}${this.editing ? ' sc-m' : ''}`;
@@ -483,7 +483,7 @@ class Param {
 
 /**
  * 入力の行のまとまり。E 系列の切替を共有し、値が確定するたびに onChange を呼ぶ。
- * 行は id="p-{k}" で探すので、複数の .ptab・枠に分かれていてよい。
+ * 行は id="p-{k}" で探すので、複数の .ptab・パネルに分かれていてよい。
  * 確定した値と E 系列はブラウザに保存し（lib/ui/store.ts）、開き直したときに戻す。既定値（定義の v）に戻した項目は保存から消す
  */
 export class ParamGroup<K extends string = string> {

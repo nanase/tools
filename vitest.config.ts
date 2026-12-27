@@ -6,9 +6,9 @@ export default defineConfig({
   test: {
     /* 独自の matcher（toBeCloseToArray）を登録する */
     setupFiles: ['test/helpers/setup.ts'],
-    /* 計算の重い試験は、全体を並列に動かすと既定の 5 秒を超えることがある */
+    /* 計算の重いテストは、全体を並列に動かすと既定の 5 秒を超えることがある */
     testTimeout: 30000,
-    /* 網羅率は bun run coverage のときだけ測る。bun run test は測らない */
+    /* カバレッジは bun run coverage のときだけ測る。bun run test は測らない */
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],

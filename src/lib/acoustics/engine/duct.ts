@@ -58,7 +58,7 @@ export class Duct {
   private readonly bufL: Float64Array[];
   private readonly mask: number[];
   private w = 0;
-  /** 区間ごとの遅延 [標本]・波のインピーダンス zc = c/A・音速・温度 */
+  /** 区間ごとの遅延 [サンプル]・波のインピーダンス zc = c/A・音速・温度 */
   readonly delay: Float64Array;
   readonly zc: Float64Array;
   readonly c: Float64Array;
@@ -153,7 +153,7 @@ export class Duct {
     }
   }
 
-  /** 遅延線の d 標本前の値（線形補間） */
+  /** 遅延線の d サンプル前の値（線形補間） */
   private read(buf: Float64Array, mask: number, d: number): number {
     const x = this.w - d,
       i = Math.floor(x),
@@ -161,7 +161,7 @@ export class Duct {
     return buf[i & mask] * (1 - f) + buf[(i + 1) & mask] * f;
   }
 
-  /** この標本で端に着く波を求めて aR・aL に入れる（損失をかける） */
+  /** このサンプルで端に着く波を求めて aR・aL に入れる（損失をかける） */
   prepare(): void {
     for (let i = 0; i < this.n; i++) {
       const d = this.delay[i],
@@ -175,7 +175,7 @@ export class Duct {
   }
 
   /**
-   * 境目を解いて遅延線に書き、1 標本進める。left は左端から入る（右向きの）波、right は右端から入る（左向きの）
+   * 境目を解いて遅延線に書き、1 サンプル進める。left は左端から入る（右向きの）波、right は右端から入る（左向きの）
    * 波（開いた端なら無視して放射の反射を使う）
    */
   commit(left: number, right: number): void {
@@ -208,8 +208,8 @@ export class Duct {
 
   /**
    * 区間 i の位置 s（0 が左端、1 が右端）の圧力の変動 [Pa]（基準の圧力からの差）。図に描くのに使う。
-   * 右向きの波は左端から s·D 標本前に入ったもの、左向きの波は右端から (1 − s)·D 標本前に入ったもの
-   * （commit の後に呼ぶので、最後に書いた標本は 1 標本前）
+   * 右向きの波は左端から s·D サンプル前に入ったもの、左向きの波は右端から (1 − s)·D サンプル前に入ったもの
+   * （commit の後に呼ぶので、最後に書いたサンプルは 1 サンプル前）
    */
   pressureAt(i: number, s: number): number {
     const d = this.delay[i],

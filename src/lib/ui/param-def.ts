@@ -75,7 +75,7 @@ export interface ParamDef {
    * null・undefined なら既定（範囲への丸め、snap）に任せる
    */
   fix?: (v: number) => readonly [number, string] | null | undefined;
-  /** 読めないときのメッセージ（既定は「読めない値です（例 4.7k・4k7・100n・1e3）」） */
+  /** 数値として読み取れないときのメッセージ（既定は「数値を入力してください（例: 4.7k・4k7・100n・1e3）。」） */
   bad?: string;
   /** 入力欄の title のうち、範囲より後ろ（操作の説明）を差し替える */
   hint?: string;

@@ -50,7 +50,7 @@ export function maxIter(zoom: number): number {
 export const BAIL = 1000;
 
 /**
- * 発散の速さ ν = n + 1 − logₚ(log|z_n| / log R)（倍精度で直接くり返す。しくみの図とカードで使う）。
+ * 発散の速さ ν = n + 1 − logₚ(log|z_n| / log R)（倍精度で直接反復する。しくみの図とカードで使う）。
  * J を渡すとジュリア集合（z₀ が点、c = J）。発散しなければ N + 1
  */
 export function nu(cr: number, ci: number, f: Formula, N: number, R: number, J?: readonly [number, number]): number {

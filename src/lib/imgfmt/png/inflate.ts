@@ -41,7 +41,7 @@ export type InflateReason =
   | 'dist-too-far'
   /** 出力が上限 maxOut に達した */
   | 'out-limit'
-  /** zlib の頭の誤り（方式が 8 でない・窓が 32 KiB を超える・FCHECK・辞書つき） */
+  /** zlib のヘッダの誤り（方式が 8 でない・窓が 32 KiB を超える・FCHECK・辞書つき） */
   | 'zlib-method'
   | 'zlib-window'
   | 'zlib-check'

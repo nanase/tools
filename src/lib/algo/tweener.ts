@@ -23,7 +23,7 @@ export type TweenMap = Map<string, Tween>;
 export interface MoveOpt {
   /** 初めて出るものを、これらのキーのどれかの位置から動き出させる。先に見つかった方を使う */
   from?: readonly string[];
-  /** 道すじのふくらみ [px]。目標が変わった動きにだけ効く */
+  /** 道すじのふくらみ [px]。目標が変わった動きにだけ適用する */
   arc?: number;
 }
 
@@ -33,7 +33,7 @@ export interface BeginOpt {
   now: number;
   /** 再生の速さ */
   rate: number;
-  /** 動かさず、目標へ置く。fit のあとの move から効く */
+  /** 動かさず、目標へ置く。fit のあとの move から反映する */
   snap: boolean;
   /** 動く長さの上限 [ms] */
   max?: number;
@@ -45,8 +45,8 @@ export interface BeginOpt {
 export const ease = (u: number): number => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
 
 /**
- * 1 つの図の動きの状態。ページごとに 1 つ作り、その図の全部の行（比較の枠を含む）が共有する。
- * 描く回の頭で begin し、行ごとに fit・move・sweep を呼び、最後に moving を読む
+ * 1 つの図の動きの状態。ページごとに 1 つ作り、その図の全部の行（比較のパネルを含む）が共有する。
+ * 描く回の先頭で begin し、行ごとに fit・move・sweep を呼び、最後に moving を読む
  */
 export class Tweener {
   private now = 0;
@@ -57,7 +57,7 @@ export class Tweener {
   /** 今の回で、まだ動いているものがあるか */
   moving = false;
 
-  /** 描く回の頭で呼ぶ。動く長さを決め、moving を戻し、回の番号を進める */
+  /** 描く回の先頭で呼ぶ。動く長さを決め、moving を戻し、回の番号を進める */
   begin(o: BeginOpt): void {
     this.now = o.now;
     this.moveMs = Math.max(50, Math.min(o.max ?? 650, (o.span ?? 760) / o.rate));
@@ -66,7 +66,7 @@ export class Tweener {
     this.tickNo++;
   }
 
-  /** キャンバスの大きさを合わせて消す。大きさが変わったら、この枠の動きを飛ばす */
+  /** キャンバスの大きさを合わせて消す。大きさが変わったら、このキャンバスの動きを飛ばす */
   fit(cv: HTMLCanvasElement, W: number, H: number): CanvasRenderingContext2D | null {
     this.snapNow = this.baseSnap;
     return clearedFigure(cv, W, H, pixelRatio(Infinity), () => {

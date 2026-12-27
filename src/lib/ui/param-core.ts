@@ -1,6 +1,6 @@
 /**
  * 数値入力の行の計算部分（DOM に依存しない）: 値の並び、欄の地の位置とドラッグの刻み、表記、確定する値、
- * ‹ ›・矢印キーの行き先。動作は lib/ui/param.ts が受け持つ
+ * ‹ ›・矢印キーの行き先。動作は lib/ui/param.ts が担当する
  */
 import { eList, linList, nextOf, prevOf, type Series, same } from '../num/eseries';
 import { fmt, minus, parts, plain } from '../num/format';
@@ -179,7 +179,7 @@ export function accept(d: ParamDef, v: number): boolean {
   return s === 'any' || (s === 'nonneg' ? v >= 0 : v > 0);
 }
 
-/** 読めないときのメッセージ */
+/** 数値として読み取れないときのメッセージ */
 export const badText = (d: ParamDef): string => d.bad ?? '数値を入力してください（例: 4.7k・4k7・100n・1e3）。';
 
 export interface Resolved {

@@ -11,8 +11,8 @@
  *
  * 組み合わせは、幅 2 つ（スマホ 412 × 915 px・PC 1280 × 900 px）× 配色 3 つ（明・暗・自動）の 6 つ。ページごとに 6 回開く。
  * - 明: 配色を明に固定し、端末の設定は暗にする（固定が端末の設定に勝つことを見る）
- * - 暗: 配色を暗に固定し、端末の設定は明にする（[data-theme=dark] の規則だけが効く）
- * - 自動: 固定せず、端末の設定を暗にする（@media (prefers-color-scheme: dark) の規則だけが効く）
+ * - 暗: 配色を暗に固定し、OS の設定は明にする（[data-theme=dark] の規則だけが適用される）
+ * - 自動: 固定せず、OS の設定を暗にする（@media (prefers-color-scheme: dark) の規則だけが適用される）
  * ページを開いてから揺れを除く仕組みは scripts/behavior.ts と同じ（scripts/page-driver.ts）
  *
  * 記録するのは、head の外の全要素の計算後スタイル（PROPS）と矩形（文書の左上からの位置と大きさ）、
@@ -36,7 +36,7 @@ import { diffRec, group } from './style-diff';
 import { collectStyles, type StyleRec } from './style-page';
 import { readSrc, type Usage, unusedReport } from './style-usage';
 
-/** 記録するプロパティ。見た目と配置に効くもの。transition は止めてあるので含めない */
+/** 記録するプロパティ。見た目と配置に影響するもの。transition は止めてあるので含めない */
 const PROPS = [
   // 配置
   'display',
@@ -82,7 +82,7 @@ const PROPS = [
   'table-layout',
   'border-collapse',
   'border-spacing',
-  // 枠と背景
+  // 枠線と背景
   'border-top',
   'border-right',
   'border-bottom',

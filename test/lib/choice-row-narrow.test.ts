@@ -18,11 +18,11 @@ function containerBody(css: string, cond: string): string | null {
   return null;
 }
 
-describe('選択肢の行（.prow.segr）の狭い枠', () => {
+describe('選択肢の行（.prow.segr）を狭いパネルに置いたとき', () => {
   /* 値の欄は 186px（--fw 150 + --uw 28 + 8）より狭くならず、記号・項目名・↺ と並べると表の枠（.ptab）が 324px 未満で収まらない。
      画面の幅 320px では、ページが 355px へ横にあふれていた */
   const body = containerBody(site, 'max-width:323.98px');
-  it('枠が 324px 未満のときだけ、区切りボタンを項目名の下の段へ置く', () => {
+  it('パネルが 324px 未満のときだけ、セグメントボタンを項目名の下の段へ置く', () => {
     expect(body).not.toBeNull();
     expect(body).toMatch(
       /\.prow\.segr\{grid-template-columns:var\(--sw\) minmax\(0,1fr\) 24px;grid-template-areas:"sym name rst" "\. val val" "\. sub sub"/,
@@ -47,9 +47,9 @@ describe('選択肢の行（.prow.segr）の狭い枠', () => {
 });
 
 describe('選択肢の長い行（.prow.segr.long）', () => {
-  /* 値の欄には枠の幅から約 144px を引いた幅しか取れず、画面の幅 412px（枠 350px）では長い選択肢の並びの文字が切れていた */
+  /* 値の欄にはパネルの幅から約 144px を引いた幅しか取れず、画面の幅 412px（パネル 350px）では長い選択肢の並びの文字が切れていた */
   const body = containerBody(site, 'max-width:439.98px');
-  it('枠が 440px 未満のときは、long の行だけ区切りボタンを項目名の下の段へ置く', () => {
+  it('パネルが 440px 未満のときは、long の行だけセグメントボタンを項目名の下の段へ置く', () => {
     expect(body).not.toBeNull();
     expect(body).toMatch(
       /\.prow\.segr\.long\{grid-template-columns:var\(--sw\) minmax\(0,1fr\) 24px;grid-template-areas:"sym name rst" "\. val val" "\. sub sub";row-gap:4px;padding-bottom:8px\}/,

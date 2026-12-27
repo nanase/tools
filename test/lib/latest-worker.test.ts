@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { latestWorker } from '../../src/lib/ui/latest-worker';
 
-/** postMessage を記録するだけの Worker。返事とエラーは手で起こす */
+/** postMessage を記録するだけの Worker。応答とエラーは手で起こす */
 class FakeWorker {
   sent: { message: unknown; transfer?: Transferable[] }[] = [];
   onmessage: ((e: MessageEvent) => void) | null = null;
@@ -35,7 +35,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-/** latestWorker と、作った Worker・受けた返事・呼ばれた順の記録の組 */
+/** latestWorker と、作った Worker・受けた応答・呼ばれた順の記録の組 */
 function setup(spawn?: () => Worker, onSpawn?: () => void) {
   const workers: FakeWorker[] = [];
   const replies: unknown[] = [];
@@ -117,7 +117,7 @@ describe('latestWorker', () => {
     expect(lw.settle()).toBe(true);
   });
 
-  it('返事を onReply へ渡す', () => {
+  it('応答を onReply へ渡す', () => {
     const { lw, workers, replies } = setup();
     lw.request(() => 1, vi.fn());
     workers[0].reply('a');
@@ -163,7 +163,7 @@ describe('latestWorker', () => {
     expect(ev.prevented).toBe(true);
     expect(lw.alive).toBe(false);
     expect(log).toEqual(['spawn', 'fail']);
-    /* 待たせた印は、onFail の頼み直しが引き受けるので残さない */
+    /* 待機中のフラグは、onFail の頼み直しが引き受けるので残さない */
     const local = vi.fn();
     lw.request(() => 3, local);
     vi.advanceTimersByTime(16);
@@ -185,7 +185,7 @@ describe('latestWorker', () => {
     expect(lw.settle()).toBe(false);
   });
 
-  it('Worker のエラーの後、落ちた Worker の遅れた返事は受け取らない', () => {
+  it('Worker のエラーの後、落ちた Worker の遅れた応答は受け取らない', () => {
     const { lw, workers, replies } = setup();
     lw.request(() => 1, vi.fn());
     const dead = workers[0];

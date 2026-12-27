@@ -4,8 +4,8 @@ import { sndNotice } from '../../src/lib/ui/snd-notice';
 /** textContent だけを持つ要素の代わり */
 const el = () => ({ textContent: '' }) as unknown as HTMLElement;
 
-describe('音の知らせの出し先', () => {
-  it('操作盤が出ていなければ音の枠に出し、操作盤には出さない', () => {
+describe('音のメッセージの出力先', () => {
+  it('操作盤が出ていなければ音のパネルに出し、操作盤には出さない', () => {
     const panel = el(),
       float = el();
     sndNotice(panel, float, () => false).say('この環境では音を鳴らせません。');
@@ -13,7 +13,7 @@ describe('音の知らせの出し先', () => {
     expect(float.textContent).toBe('');
   });
 
-  it('操作盤が出ていれば、音の枠が画面の外でも見えるように操作盤に出し、音の枠には出さない', () => {
+  it('操作盤が出ていれば、音のパネルが画面の外でも見えるように操作盤に出し、音のパネルには出さない', () => {
     const panel = el(),
       float = el();
     sndNotice(panel, float, () => true).say('この環境では音を鳴らせません。');
@@ -21,7 +21,7 @@ describe('音の知らせの出し先', () => {
     expect(panel.textContent).toBe('');
   });
 
-  it('出している間に操作盤が出入りしたら、知らせをその出し先へ移して 2 か所に出さない', () => {
+  it('出している間に操作盤が出入りしたら、メッセージをその出力先へ移して 2 か所に出さない', () => {
     const panel = el(),
       float = el();
     let shown = false;

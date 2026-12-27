@@ -1,4 +1,4 @@
-/** 入力の枠（テスト信号）とモニタの枠の入力の定義。オシロスコープとスペクトラムアナライザで共有する */
+/** 入力のパネル（テスト信号）とモニタのパネルの入力の定義。オシロスコープとスペクトラムアナライザで共有する */
 import { linList } from '@lib/num/eseries';
 import { intMinus as dbIn, type ParamDef, type ParamFormat } from '@lib/ui/param-def';
 

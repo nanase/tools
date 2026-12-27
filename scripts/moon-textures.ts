@@ -1,9 +1,9 @@
 /**
  * 月のページの模様と高さのテクスチャ（public/moon/color8.jpg・height8.png）を作る。
  *
- *   bun run data:moon-textures [置き場]
+ *   bun run data:moon-textures [保存先]
  *
- * 置き場（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-moon）に
+ * 保存先（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-moon）に
  * 元の TIFF がなければ NASA SVS からダウンロードする。
  * 範囲は表側と秤動の分: 経度 −100°〜+100°、緯度 +90°〜−90° を 1° あたり 8 画素（1600×1440）。
  * 画素 (i, j) の中心は 経度 −100 + (i + 0.5)/8、緯度 90 − (j + 0.5)/8。
@@ -39,9 +39,9 @@ const PPD = 8,
 interface Tiff {
   w: number;
   h: number;
-  /** 画素ごとの標本の数 */
+  /** 画素ごとのサンプルの数 */
   spp: number;
-  /** 標本（行ごと、画素ごとに spp 個） */
+  /** サンプル（行ごと、画素ごとに spp 個） */
   data: Float32Array;
 }
 
@@ -94,7 +94,7 @@ function tiff(buf: Uint8Array, name: string): Tiff {
     const sv = new DataView(strip.buffer, strip.byteOffset, strip.byteLength);
     for (let i = 0, base = s * rps * w * spp; i < rows * w * spp; i++) {
       let v = bytes === 4 ? sv.getFloat32(i * 4, le) : sv.getUint16(i * 2, le);
-      // 横の差: 同じ行の 1 画素前の同じ標本に足す（16 ビットで桁あふれさせる）
+      // 横の差: 同じ行の 1 画素前の同じサンプルに足す（16 ビットで桁あふれさせる）
       if (pred === 2 && i % (w * spp) >= spp) v = (v + data[base + i - spp]) & 0xffff;
       data[base + i] = v;
     }

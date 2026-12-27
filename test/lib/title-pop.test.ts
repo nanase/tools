@@ -85,7 +85,7 @@ describe('見出しのポップアップ', () => {
   });
 });
 
-describe('設定をもとに戻す', () => {
+describe('初期設定に戻す', () => {
   it('見出しのボタンでは消さず、ポップアップの「リセット」で消す', () => {
     const rstq = new El(),
       resetBtn = new El(),

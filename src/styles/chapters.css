@@ -1,8 +1,8 @@
 /*
  * 章立てて解説するページ（z 変換・ラプラス変換）の共通の見た目。ルートに .chp を付ける。
- * 章（section.ch）・図の枠・操作の行・今の値の文・式・まとめ・部の見出し・下に貼り付くナビゲーション。
+ * 章（section.ch）・図のパネル・操作の行・今の値の文・式・まとめ・部の見出し・下に貼り付くナビゲーション。
  * サイトの .pnl・.scope・.tg・.chip と名前が重なるので、すべて .chp から書いて打ち消す。
- * --fill-in は安定な側（s 平面の左半分・単位円の内側）の塗り。図の中身のほかの色はページの CSS が受け持つ。HTML は lib/page/chapter-html.ts、動きは lib/page/chapter-page.ts
+ * --fill-in は安定な側（s 平面の左半分・単位円の内側）の塗り。図の中のほかの色はページの CSS が担当する。HTML は lib/page/chapter-html.ts、動きは lib/page/chapter-page.ts
  */
 .chp{--hl:#fde2e7;--fill-in:#e4ebe0;display:flex;flex-direction:column;font-size:14px;line-height:1.6}
 @media (--dark){.chp{--hl:#3d1822;--fill-in:#17241c}}
@@ -32,7 +32,7 @@
 .chp .ch>h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 14px;font-size:20px;line-height:1.4}
 .chp .ch>h2 .qn{font:700 12.5px var(--mono);color:var(--surface);background:var(--ink);padding:2px 8px;border-radius:10px;flex:none;transform:translateY(-2px)}
 .chp .pnl{padding:0 12px 12px}
-/* 見出しはサイトの .ph と同じ帯にする。凡例（.aux）は帯の右端に重ねる */
+/* 見出しはサイトの .ph と同じヘッダにする。凡例（.aux）はヘッダの右端に重ねる */
 .chp .pnl>h3{display:flex;align-items:center;gap:7px;min-height:40px;margin:0 -12px 10px;padding:5px 12px;border-bottom:1px solid var(--line);font-size:13.5px;font-weight:700;line-height:1.3;white-space:nowrap}
 .chp .pnl>h3::before{content:"";flex:none;width:3px;height:14px;border-radius:2px;background:var(--ink-2)}
 .chp .pnl>.aux{position:absolute;top:0;right:12px;height:40px;display:flex;gap:6px;align-items:center;font-size:12px;color:var(--ink-3)}

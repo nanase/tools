@@ -1,4 +1,4 @@
-/** GPS: 地球の上の 4 本の線が 1 点に集まり、そこに印が立つ。線は衛星からの距離が等しい所 */
+/** GPS: 地球の上の 4 本の線が 1 点に集まり、そこにピンが立つ。線は衛星からの距離が等しい所 */
 import { ease, mod, P, pl, r1, TAU } from '../draw';
 
 type V = readonly [number, number, number];
@@ -105,7 +105,7 @@ function globe(x: number, y: number, r: number, see: (v: V) => V): string {
   }).join('');
   return `<circle class="hd" cx="${x}" cy="${y}" r="${r}"/><circle class="fb" cx="${x}" cy="${y}" r="${r}" opacity=".2"/>${P('fa', land, ' opacity=".5"')}<circle class="c" cx="${x}" cy="${y}" r="${r}"/>`;
 }
-/** 地図の印。先が (x, y)、大きさ k、濃さ o */
+/** 地図のピン。先が (x, y)、大きさ k、濃さ o */
 const pin = (x: number, y: number, k = 1, o = 1): string =>
   `<g transform="translate(${r1(x)} ${r1(y)}) scale(${k})" opacity="${r1(o)}">${P('hl', 'M0 0C-1.500 -4 -5 -6 -5 -10A5 5 0 0 1 5 -10C5 -6 1.500 -4 0 0Z')}${P('ka', 'M0 0C-1.500 -4 -5 -6 -5 -10A5 5 0 0 1 5 -10C5 -6 1.500 -4 0 0Z')}<circle class="hd" cx="0" cy="-10" r="1.9"/></g>`;
 

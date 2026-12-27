@@ -1,7 +1,7 @@
 /**
  * MIDI 入力（Web MIDI API）: MIDI 機器の鍵盤とペダルで、楽器のページを弾く。
  * MidiIn は機器から届いた打鍵・離鍵・コントロールチェンジを渡す（DOM に依存しない）。
- * MidiBox は MIDI の枠（components/MidiPanel.astro）の開始・停止、機器とチャンネルの選択、入力の表示を受け持つ。
+ * MidiBox は 「MIDI」パネル（components/MidiPanel.astro）の開始・停止、機器とチャンネルの選択、入力の表示を担当する。
  * チャンネルは 1〜16 の 1 つか、すべて（0）を受ける
  */
 
@@ -75,7 +75,7 @@ export type StartResult = 'ok' | 'none' | 'denied';
  */
 export class MidiIn {
   private acc: MIDIAccess | null = null;
-  /** 許可の返事を待っている start */
+  /** 許可の結果を待っている start */
   private pending: Promise<StartResult> | null = null;
   private dev = '';
   private ch = 0;
@@ -102,7 +102,7 @@ export class MidiIn {
 
   /**
    * 許可を求めて聞き始める。機器がなくても聞き始め、あとでつないだ機器も聞く。
-   * 返事を待つ間にもう一度呼ばれたら、許可を重ねて求めず、同じ返事を待つ
+   * 結果を待つ間にもう一度呼ばれたら、許可を重ねて求めず、同じ結果を待つ
    */
   start(): Promise<StartResult> {
     if (this.acc) return Promise.resolve(this.inputs().length ? 'ok' : 'none');
@@ -201,9 +201,9 @@ const NO_SOUND = '音を出せませんでした。';
 const ALL = 'すべての機器';
 
 /**
- * MIDI の枠（MidiPanel.astro）。使えない環境では枠を出さない。
+ * 「MIDI」パネル（MidiPanel.astro）。使えない環境ではパネルを出さない。
  * 開始を押すと、音の準備（ready）と許可の求めを同じ操作で済ませる。
- * 準備に失敗した知らせは、後の打鍵・画面の操作・機器の抜き差しで準備ができたら消し、できないうちは残す
+ * 準備に失敗したときのメッセージは、後の打鍵・画面の操作・機器の抜き差しで準備ができたら消し、できないうちは残す
  */
 export class MidiBox {
   readonly midi: MidiIn;
@@ -212,9 +212,9 @@ export class MidiBox {
   private readonly dev = $<HTMLSelectElement>('#midi-dev');
   private readonly ch = $<HTMLSelectElement>('#midi-ch');
   private readonly msg = $('#midi-msg');
-  /** 音を出せなかった知らせを出している */
+  /** 音を出せなかったときのメッセージを出している */
   private failed = false;
-  /** 開始・停止のたびに進める印。やめた回の音の準備の結果が、今の回の知らせにならないようにする */
+  /** 開始・停止のたびに進める番号。やめた回の音の準備の結果が、今の回のメッセージにならないようにする */
   private gen = 0;
 
   constructor(
@@ -258,7 +258,7 @@ export class MidiBox {
     const gen = ++this.gen;
     const snd = this.opt.ready();
     const r = await this.midi.start();
-    /* 許可の返事を待つ間に開始し直したら、前の回の結果は捨てる（今の回が同じ返事を受けて表示する） */
+    /* 許可の結果を待つ間に開始し直したら、前の回の結果は捨てる（今の回が同じ結果を受けて表示する） */
     if (gen !== this.gen) return;
     if (r === 'denied') {
       this.say(NO_ACCESS);
@@ -274,8 +274,8 @@ export class MidiBox {
   }
 
   /**
-   * 音を出せなかった知らせを出していれば、音の準備を確かめ直し、できたら消す。
-   * open は、代わりに機器がないことを知らせるときに閉じた枠を開くか。打鍵と画面の操作では開かない
+   * 音を出せなかったときのメッセージを出していれば、音の準備を確かめ直し、できたら消す。
+   * open は、代わりに機器がないことを知らせるときに閉じたパネルを開くか。打鍵と画面の操作では開かない
    * （見出しを押して閉じる操作でも確かめ直しは走る）
    */
   private async recheck(open = false): Promise<void> {
@@ -284,7 +284,7 @@ export class MidiBox {
     this.sayDevice(open);
   }
 
-  /** 機器がつながっていなければ知らせ、つながっていれば知らせを消す */
+  /** 機器が未接続ならメッセージを出し、接続中なら消す */
   private sayDevice(open = true): void {
     this.say(this.midi.inputs().length ? '' : NO_DEVICE, open);
   }
@@ -327,14 +327,14 @@ export class MidiBox {
     this.dev.disabled = !on;
   }
 
-  /** メッセージを出す。閉じた枠では見えないので、出すときは枠を開く（open が false なら開かない）。隠れた枠へ書いた文は読み上げられないので、開いてから書く */
+  /** メッセージを出す。閉じたパネルでは見えないので、出すときはパネルを開く（open が false なら開かない）。隠れたパネルへ書いた文は読み上げられないので、開いてから書く */
   private say(s: string, open = true): void {
     if (open && s && this.box.classList.contains('shut')) $('#hd-midi').click();
     if (this.msg.textContent !== s) this.msg.textContent = s;
     this.msg.classList.toggle('er', !!s);
   }
 
-  /** 最後に弾いた音を出す: 音名・ベロシティ（1〜127）・楽器の値（「3.2 m/s」など）。入力の行のない枠では何もしない */
+  /** 最後に弾いた音を出す: 音名・ベロシティ（1〜127）・楽器の値（「3.2 m/s」など）。入力の行のないパネルでは何もしない */
   show(name: string, vel: number, val: string): void {
     const note = this.box.querySelector<HTMLElement>('#mi-note');
     if (!note) return;
@@ -343,7 +343,7 @@ export class MidiBox {
     $('#mi-v', this.box).textContent = vel ? `${vel}${val ? ` → ${val}` : ''}` : '';
   }
 
-  /** ペダルの灯り（null は MIDI から受けていない） */
+  /** ペダルのランプ（null は MIDI から受けていない） */
   pedals(damper: boolean | null, soft: boolean | null): void {
     this.box.querySelector('#mi-ped')?.classList.toggle('on', !!damper);
     this.box.querySelector('#mi-soft')?.classList.toggle('on', !!soft);

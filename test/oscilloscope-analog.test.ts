@@ -164,7 +164,7 @@ describe('線の色', () => {
   });
 });
 
-describe('見本の曲', () => {
+describe('サンプル曲', () => {
   it('4 つの場面のそれぞれで、最大を 0.7 にそろえる', () => {
     vi.stubGlobal('AudioBuffer', FakeBuffer);
     const b = song(9600),

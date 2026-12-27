@@ -1,5 +1,5 @@
 /**
- * 観測地の選び方（lib/geo/site.ts）を、集約する前の月・日食のページの写し（このファイルの legacy…）と引数ごとに比べる。
+ * 観測地の選び方（lib/geo/site.ts）を、集約する前の月・日食のページのコピー（このファイルの legacy…）と引数ごとに比べる。
  * 数は toBe（Object.is）で比べ、最下位ビットのずれも通さない。
  */
 import { describe, expect, it, vi } from 'vitest';

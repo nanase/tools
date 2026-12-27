@@ -1,7 +1,7 @@
 /**
  * 画面の右下に浮かべるパネル（components/FloatPanel.astro）の開閉。開くボタン（FloatButton.astro）とパネルの × で開閉し、
  * 開閉をページごとに保存する。保存がなければ広い画面で開き、狭い画面で閉じる。
- * msg を渡すと、音の知らせをパネルが出ている間はパネルの中に、出ていなければ msg に出す（snd-notice.ts）
+ * msg を渡すと、音のメッセージをパネルが出ている間はパネルの中に、出ていなければ msg に出す（snd-notice.ts）
  */
 import { widthQuery } from './breakpoints';
 import { $ } from './dom';
@@ -12,7 +12,7 @@ import { storedBoolean } from './stored';
 export interface FloatPanelOptions {
   /** 開閉を保存するキー */
   key: string;
-  /** パネルが閉じている間に音の知らせを出す、ページの要素。パネルの中の出し先は #<id>-msg */
+  /** パネルが閉じている間に音のメッセージを出す、ページの要素。パネルの中の出し先は #<id>-msg */
   msg: HTMLElement;
 }
 
@@ -22,7 +22,7 @@ export interface FloatPanel {
   readonly shown: boolean;
   /** 開閉する（保存しない。全画面の間だけ出すときなど） */
   show(on: boolean): void;
-  /** 音の知らせを替える（空なら消す） */
+  /** 音のメッセージを替える（空なら消す） */
   say(text: string): void;
 }
 

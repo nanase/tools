@@ -72,7 +72,7 @@ export function graySecs(fs: number): Sec[] {
   ];
 }
 
-/** 1 標本ずつ通すフィルタ */
+/** 1 サンプルずつ通すフィルタ */
 export interface Filt {
   step(x: number): number;
 }
@@ -248,7 +248,7 @@ export function energy(kind: Filtered, fs: number): number {
   return e;
 }
 
-/** 状態が定常になるまでの標本数（最も遅い極の時定数の 12 倍） */
+/** 状態が定常になるまでのサンプル数（最も遅い極の時定数の 12 倍） */
 export function settle(kind: Filtered, fs: number): number {
   const tau = (p: number) => -1 / Math.log(Math.abs(p));
   switch (kind) {

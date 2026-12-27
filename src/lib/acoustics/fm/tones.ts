@@ -400,7 +400,7 @@ const bell = (r0: number, i0: number, r2: number, i2: number, r3: number, l3: nu
     [r3, l3, 0, d * 0.7, 0, 0.1, 0.5, 0],
   ],
 ];
-/** ギロ: 低い比のモジュレータで雑音の帯を揺らし、こする音に似せる */
+/** ギロ: 低い比のモジュレータで雑音の帯域を揺らし、こする音に似せる */
 const guiro = (ar: number, d: number): Row => [
   1,
   7,

@@ -1,4 +1,4 @@
-/** git の 1 つの版のファイルを、範囲の計算（scripts/local-checks-scope.ts の Tree）の形で読む */
+/** git の 1 つのバージョンのファイルを、範囲の計算（scripts/local-checks-scope.ts の Tree）の形で読む */
 import { spawnSync } from 'node:child_process';
 import type { Tree } from '../local-checks-scope';
 
@@ -11,7 +11,7 @@ export function git(cwd: string, args: string[]): string {
 /** 中を読むファイル。範囲の計算が読むのは、これに当たるものだけ */
 const READ = /\.(ts|mts|js|mjs|astro|css)$|^package\.json$|^tsconfig\.json$/;
 
-/** rev の版のファイル。文字のファイルは、はじめに cat-file でまとめて読む */
+/** rev のバージョンのファイル。文字のファイルは、はじめに cat-file でまとめて読む */
 export function gitTree(cwd: string, rev: string): Tree {
   const oids = new Map<string, string>();
   for (const e of git(cwd, ['ls-tree', '-r', '-z', '--full-tree', rev]).split('\0')) {

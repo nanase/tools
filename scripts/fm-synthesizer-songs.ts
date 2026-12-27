@@ -289,7 +289,7 @@ function groove(): Uint8Array {
 }
 
 /**
- * 各トラックの頭にプログラムチェンジを足す（音色のない MIDI に楽器を当てる）。progs はチャンネル → プログラム。
+ * 各トラックの先頭にプログラムチェンジを足す（音色のない MIDI に楽器を当てる）。progs はチャンネル → プログラム。
  * トラックのチャンネルは、そのトラックで最初のチャンネルのメッセージで決める
  */
 function withPrograms(src: Uint8Array, progs: Record<number, number>): Uint8Array {

@@ -4,7 +4,7 @@ import { fakeElement } from '../helpers/fake-element';
 vi.mock('../../src/lib/page/site', () => ({ initSite: () => undefined }));
 vi.mock('../../src/lib/ui/bubble', () => ({ initClip: () => undefined }));
 
-/** 開閉できる枠（details.clps）が 1 つだけあるページ。閉じる動きの終わりは finish で起こす */
+/** 開閉できるパネル（details.clps）が 1 つだけあるページ。閉じる動きの終わりは finish で起こす */
 async function page() {
   const clicks: ((e: unknown) => void)[] = [];
   const anim = { onfinish: null as (() => void) | null };
@@ -41,7 +41,7 @@ afterEach(() => {
   vi.resetModules();
 });
 
-describe('開閉できる枠の見出しのクリック', () => {
+describe('開閉できるパネルの見出しのクリック', () => {
   it('閉じる動きの間は data-closing を付け、閉じたら外す', async () => {
     const p = await page();
     p.click();

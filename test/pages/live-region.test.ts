@@ -5,7 +5,7 @@ import postcss, { type Rule } from 'postcss';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { BASE, ORIGIN } from '../../src/data/redirects';
 
-/* 知らせ（aria-live の要素）が読み上げの対象から外れず、畳んだ枠でも出ること。全ページを描いて CSS と突き合わせる */
+/* メッセージ（aria-live の要素）が読み上げの対象から外れず、閉じたパネルでも出ること。全ページを描いて CSS と突き合わせる */
 const PAGES = import.meta.glob<{ default: AstroComponentFactory }>('../../src/pages/**/*.astro');
 
 interface El {
@@ -69,7 +69,7 @@ function within(el: El, compound: string): boolean {
   return false;
 }
 
-/** 空の間か、いつでも el を display:none（や visibility:hidden）にする選択子か。祖先の状態で隠すもの（畳んだ枠・使わない行）は数えない */
+/** 空の間か、いつでも el を display:none（や visibility:hidden）にするセレクタか。祖先の状態で隠すもの（閉じたパネル・使わない行）は数えない */
 function hidesEmpty(selector: string, el: El): boolean {
   const parts = selector
     .replace(/:has\([^)]*\)/g, ':has')
@@ -94,7 +94,7 @@ function hidesEmpty(selector: string, el: El): boolean {
   );
 }
 
-describe('知らせの読み上げ', () => {
+describe('メッセージの読み上げ', () => {
   it('aria-live の要素を、空の間も display:none や visibility:hidden にしない', () => {
     const live = els.filter((e) => e.live);
     expect(live.length).toBeGreaterThan(100);
@@ -108,8 +108,8 @@ describe('知らせの読み上げ', () => {
   });
 });
 
-describe('畳んだ枠の音と入力の知らせ', () => {
-  /** 開閉できる枠（section.pnl）の中の知らせ。details の枠は、開いている間だけ中の計算をする */
+describe('閉じたパネルの音と入力のメッセージ', () => {
+  /** 開閉できるパネル（section.pnl）の中のメッセージ。details のパネルは、開いている間だけ中の計算をする */
   const notes = () =>
     els.filter((e) => {
       if (!e.classes.some((c) => c === 'snd-msg' || c === 'in-msg')) return false;
@@ -117,7 +117,7 @@ describe('畳んだ枠の音と入力の知らせ', () => {
       return false;
     });
 
-  it('知らせは枠の直下に置く（深いと、途中の要素ごと隠れる）', () => {
+  it('メッセージはパネルの直下に置く（深いと、途中の要素ごと隠れる）', () => {
     expect(notes().length).toBeGreaterThan(20);
     const deep = notes()
       .filter((e) => !e.parent?.fold)
@@ -125,7 +125,7 @@ describe('畳んだ枠の音と入力の知らせ', () => {
     expect(deep).toEqual([]);
   });
 
-  it('畳んだ枠の中身を隠す規則は、知らせを除く', () => {
+  it('閉じたパネルの内容を隠す規則は、メッセージを除く', () => {
     const hide = rules.filter(
       ({ rule }) => rule.selector.startsWith('.pnl.shut>') && declares(rule, 'display', 'none'),
     );

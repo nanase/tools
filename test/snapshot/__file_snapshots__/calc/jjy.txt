@@ -707,7 +707,7 @@
     ],
     k: "stopAfter",
     name: "停波の予告",
-    sub: "50–52 秒・停波が始まるまで",
+    sub: "50〜52 秒・停波が始まるまで",
     sym: "ST1–3",
     tab: 2,
     wide: true
@@ -731,7 +731,7 @@
     ],
     k: "stopDuration",
     name: "停波の期間",
-    sub: "54–55 秒",
+    sub: "54〜55 秒",
     sym: "ST5–6",
     tab: 2,
     wide: true

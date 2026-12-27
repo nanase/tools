@@ -3,7 +3,7 @@ import { askWorker, serveWorker } from '../../src/lib/ui/worker-ask';
 import { FakeWorker, serveSelf } from '../helpers/fake-worker';
 
 describe('askWorker', () => {
-  it('Worker に依頼を送り、返事を受けたら Worker を捨てる', async () => {
+  it('Worker に依頼を送り、応答を受けたら Worker を捨てる', async () => {
     const w = new FakeWorker(),
       p = askWorker<number[], string>(() => w as unknown as Worker, [1, 2]);
     expect(w.asked).toEqual([[1, 2]]);
@@ -12,7 +12,7 @@ describe('askWorker', () => {
     expect(w.terminated).toBe(true);
   });
 
-  it('値が null の返事も読めた返事にする', async () => {
+  it('値が null の応答も読めた応答にする', async () => {
     const w = new FakeWorker(),
       p = askWorker<null, null>(() => w as unknown as Worker, null);
     w.reply({ ok: true, data: null });

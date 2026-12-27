@@ -44,7 +44,7 @@ export function redirectPage({ to }: Redirect): string {
 `;
 }
 
-/** Cloudflare Bulk Redirects の CSV（見出し行なし。スキームを省くと http と https の両方に効く） */
+/** Cloudflare Bulk Redirects の CSV（見出し行なし。スキームを省くと http と https の両方に適用される） */
 export function cloudflareCsv(): string {
   return REDIRECTS.flatMap(({ from, to }) =>
     [`${from}.html`, from].map(

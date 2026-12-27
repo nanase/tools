@@ -17,7 +17,7 @@ const R = 6.2;
 const RED0 = [3, 4, 5, 6],
   RED1 = [1, 5, 6];
 
-/* 赤黒木: 赤いノード 6 が入ると親 3 も赤で、赤が続く（橙の輪と注意の印）。おじ 4 も赤なので、親とおじを黒、
+/* 赤黒木: 赤いノード 6 が入ると親 3 も赤で、赤が続く（橙の輪と注意のマーク）。おじ 4 も赤なので、親とおじを黒、
    祖父 1 を赤に塗り替える。どの道を通っても黒の数は 2 つのまま。止まっている絵は塗り替えた直後で、変えた 3 つを黄の輪で囲む */
 export function art(t: number): string {
   const u = mod(t, loop),
@@ -40,7 +40,7 @@ export function art(t: number): string {
     if (ring && (i === 1 || i === 3 || i === 4)) s += `<circle class="a" ${c} r="${R + 1.3}"/>`;
     if (clash && (i === 3 || i === 6)) s += `<circle class="kr" ${c} r="${R + 1.3}"/>`;
   });
-  /* 注意の印 */
+  /* 注意のマーク */
   if (clash) s += P('ka', 'M12 10.5L20.5 25H3.5Z') + P('hd', 'M11 14.8h2v5.2h-2ZM11 21.4h2v2h-2Z');
   return s;
 }

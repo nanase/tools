@@ -102,7 +102,7 @@ describe('probeMeter', () => {
 describe('playOrToast', () => {
   const meter = { stop: vi.fn(), start: vi.fn(), clear: vi.fn() } as unknown as Parameters<typeof playOrToast>[2];
 
-  it('再生装置を開けなければ知らせを出す', async () => {
+  it('再生装置を開けなければメッセージを出す', async () => {
     await playOrToast(true, { ctx: () => undefined, open: () => null, setPlaying: () => {} }, meter);
     expect(toast).toHaveBeenCalledWith('この環境では音を鳴らせません。');
   });

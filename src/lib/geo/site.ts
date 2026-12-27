@@ -140,7 +140,7 @@ export const preloadPlaces = (): void => void loadPlaces().catch(() => undefined
 let begun = 0;
 /** 今の観測地を決めた操作の番号 */
 let decided = 0;
-/** 結果を待っている操作が、後に始まった操作に観測地を決められたときの知らせ（操作の番号 → 知らせ） */
+/** 結果を待っている操作が、後に始まった操作に観測地を決められたときに呼ぶ関数（操作の番号 → 関数） */
 const lost = new Map<number, () => void>();
 /**
  * 地名の一覧や位置を待つ操作の始まりに呼び、返る関数は観測地を決める直前に呼ぶ。後に始まった操作がもう観測地を
@@ -151,7 +151,7 @@ const lost = new Map<number, () => void>();
 export function claimSite(onLost?: () => void): (() => boolean) & { release: () => void } {
   const n = ++begun;
   if (onLost) lost.set(n, onLost);
-  /** 観測地を決めずに終わった操作が、知らせの登録を外す */
+  /** 観測地を決めずに終わった操作が、呼ぶ関数の登録を外す */
   const release = () => void lost.delete(n);
   const claim = () => {
     lost.delete(n);

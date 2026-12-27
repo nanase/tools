@@ -5,8 +5,8 @@
  * マウスを乗せている間だけブラウザで t を進めて描き直す（scripts/card-motion.ts）。
  * 線と塗りの class は site.css の .ic にある
  * - 線: a = ch1、b = ch2、c = 画面の線、s0〜s5 = 虹の 6 色、kr = 橙。足す t = 細線、w = 太線、d = 破線、g = 残像
- * - 塗り: fa・fb・fc = 線の a・b・c と同じ色、fr = 赤、ka = 橙、hd = 地の色、fs = 地の色と c の線、w0〜w4 = 紙の色（橙〜白〜青）
- * - hl = 地の色の太い線（縁取り）
+ * - 塗り: fa・fb・fc = 線の a・b・c と同じ色、fr = 赤、ka = 橙、hd = 背景色、fs = 背景色と c の線、w0〜w4 = 紙の色（橙〜白〜青）
+ * - hl = 背景色の太い線（縁取り）
  * - テーマによらない色: pl = 明るい面、pd = 暗い面、ih = 暗い面の線、sn・sr = 太陽の塗りと線、mn = 月、sk = 暗い面の文字
  */
 
@@ -51,7 +51,7 @@ export const hn = (i: number): number => {
 export const gbDot = (c: string, x: number, y: number, r: number): string =>
   `<circle class="${c}" cx="${r1(x)}" cy="${r1(y)}" r="${r}"/>`;
 
-/** 線分 [x1, y1, x2, y2] の並びを、塗りの上に地の色で抜く文字にする */
+/** 線分 [x1, y1, x2, y2] の並びを、塗りの上に背景色で抜く文字にする */
 export const cut = (L: number[][], ox = 0, oy = 0): string =>
   P(
     'hd',

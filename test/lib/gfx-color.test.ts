@@ -1,6 +1,6 @@
 /**
  * 色の計算（sRGB の変換・等色関数・XYZ → 線形 sRGB・16 進の色・色温度の色）と GLSL の断片を、
- * 集約する前の写し（このファイルの legacy…）と比べる。数は toBe（Object.is）で比べ、最下位ビットのずれも通さない。
+ * 集約する前のコピー（このファイルの legacy…）と比べる。数は toBe（Object.is）で比べ、最下位ビットのずれも通さない。
  */
 import { describe, expect, it } from 'vitest';
 import {
@@ -17,7 +17,7 @@ import {
 } from '../../src/lib/gfx/color';
 import { SRGB_ENCODE_GLSL, SRGB_GLSL, WAVELENGTH_RGB_GLSL } from '../../src/lib/gfx/glsl-color';
 
-/* ---------- 集約する前の写し ---------- */
+/* ---------- 集約する前のコピー ---------- */
 
 /** image-resize・focusing-mask・lens・demosaic・white-balance・optics/light の復号の式 */
 const legacyDecode = (c: number): number => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -36,7 +36,7 @@ function legacyCmf(nm: number): [number, number, number] {
     1.217 * g(437.0, 11.8, 36.0) + 0.681 * g(459.0, 26.0, 13.8),
   ];
 }
-/** prism-lens の cmf（定数の書き方が違う写し） */
+/** prism-lens の cmf（定数の書き方が違うコピー） */
 function legacyPrismXyz(l: number): [number, number, number] {
   const g = (x: number, m: number, a: number, b: number): number => {
     const t = (x - m) / (x < m ? a : b);

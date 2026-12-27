@@ -2,7 +2,7 @@ import { gbDot, mod, P, pl, r1, TAU } from '../draw';
 
 export const loop = 6;
 
-/* ADPCM: 静かな所と大きい音がくり返す波を、予測と適応のある 7 段階の ADPCM で追う。左は今の標本を拡大した段階
+/* ADPCM: 静かな所と大きい音が繰り返す波を、予測と適応のある 7 段階の ADPCM で追う。左は今のサンプルを拡大した段階
    （中央が予測値、青が実際の値、黄が選んだ段階）、右上は波、右下は段階の間隔。
    16 段階は線が重なるので 7 段階に減らし、間隔が線の太さに近づいたら線を消して塗りだけにする（ページの拡大の図と同じ） */
 const N = 72,
@@ -35,7 +35,7 @@ export function art(t: number): string {
     k = Math.floor(u),
     f = u - k,
     lerp = (a: number[], i: number, r: number): number => a[mod(i, N)] * (1 - r) + a[mod(i + 1, N)] * r,
-    /* 段階は 1 標本ごとに素早く動かす */
+    /* 段階は 1 サンプルごとに素早く動かす */
     e = Math.min(1, f / 0.4),
     G = 27 * lerp(S.g, k - 1, e),
     yb = Math.max(

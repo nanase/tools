@@ -10,7 +10,7 @@ import Ref from './Ref.astro';
 
 interface Props {
   items?: readonly RefItem[];
-  /** id の頭。章立てのページは ref- */
+  /** id の接頭辞。章立てのページは ref- */
   pre?: string;
 }
 const { items, pre = THY } = Astro.props;

@@ -6,11 +6,11 @@
 .fs-btn .i-close,.fs-btn[data-on] .i-open{display:none}
 .fs-btn[data-on] .i-close{display:block}
 
-/* 開いている間の枠。全画面専用の枠（hidden で置く）は配置をページの CSS で決める */
+/* 開いている間のパネル。全画面専用のパネル（hidden で置く）は配置をページの CSS で決める */
 .fs-on{position:fixed!important;inset:0;z-index:40;width:auto!important;max-width:none!important;height:auto!important;margin:0!important;border-radius:0!important}
 :root[data-fs]{overflow:hidden}
 
-/* 図の隅に浮かべる操作の枠（右上。狭い画面と縦長の画面では下） */
+/* 図の隅に浮かべる操作のパネル（右上。狭い画面と縦長の画面では下） */
 .fs-pop{position:absolute;top:48px;right:8px;z-index:5;display:flex;flex-direction:column;width:min(380px,calc(100% - 16px));max-height:calc(100% - 56px);border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);box-shadow:0 10px 28px rgb(0 0 0 / .35)}
 .fs-pop-h{display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:7px 12px;border:0;border-radius:8px;background:none;color:var(--ink-2);font:700 12.5px/1.3 var(--sans);text-align:left;cursor:pointer}
 .fs-pop-h:hover{color:var(--ink)}
@@ -19,7 +19,7 @@
 .fs-pop.shut .fs-pop-h svg{transform:rotate(-90deg)}
 .fs-pop-b{display:flex;flex-direction:column;gap:10px;min-height:0;padding:2px 12px 12px;overflow:auto;overscroll-behavior:contain}
 .fs-pop-b>*{flex-shrink:0}
-/* 浮かべる枠の知らせ（本体の下。畳んでも見える） */
+/* 浮かべるパネルのメッセージ（本体の下。閉じても見える） */
 .fs-pop>.msg{flex:none;margin:0 12px 10px}
 .fs-pop.shut .fs-pop-b{display:none}
 .fs-pop.shut{width:auto!important}

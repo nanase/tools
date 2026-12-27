@@ -5,7 +5,7 @@ export const loop = 5;
 const D = Math.PI / 180,
   /** 22° の内暈の半径。1° が 0.8 */
   K = 0.8;
-/** 太陽の高さ e [rad] での幻日の離角 [°]。傾いた光線には屈折率が大きく効く（Bravais） */
+/** 太陽の高さ e [rad] での幻日の離角 [°]。傾いた光線には屈折率が大きく影響する（Bravais） */
 const dog = (e: number): number => {
   const n = Math.sqrt(1.31 ** 2 - Math.sin(e) ** 2) / Math.cos(e),
     w = 2 * Math.asin(n / 2) - Math.PI / 3;

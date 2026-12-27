@@ -1,5 +1,5 @@
 /**
- * 時刻の帯（#band）: 衛星の現象と夜の明るさを時間の軸に並べ、つかんで流すと日時が動く
+ * 時刻のバー（#band）: 衛星の現象と夜の明るさを時間の軸に並べ、つかんで流すと日時が動く
  */
 import type { Obs } from '../../astro/observer';
 import { $ } from '../../ui/dom';
@@ -23,7 +23,7 @@ export interface BandOptions {
   grs?(t0: number, t1: number): { a: number; t: number; b: number }[];
 }
 
-/** 帯の中身は今の時刻の前後 1.6 日を先に作り、横に動かす。今の時刻が 0.9 日離れたら作り直す */
+/** バーの内容は今の時刻の前後 1.6 日を先に作り、横に動かす。今の時刻が 0.9 日離れたら作り直す */
 interface Span {
   key: string;
   anchor: number;
@@ -48,14 +48,14 @@ function runs(ts: number[], ok: boolean[]): [number, number][] {
 export class TimeBand {
   private readonly band = $<SVGSVGElement>('#band');
   private span: Span | null = null;
-  /** 帯の座標の幅（24 時間）。スマホでは実際の幅にして、文字を読める大きさに保つ */
+  /** バーの座標の幅（24 時間）。スマホでは実際の幅にして、文字を読める大きさに保つ */
   private bandW = BAND_W;
   private drag: { x: number; jd: number; moved: boolean } | null = null;
 
   constructor(private readonly o: BandOptions) {
     const { band } = this;
     const { clock } = o;
-    /* つかんで流す: 左へ動かすと時刻が進む。動かさずに離すと、押した所の時刻へ移る */
+    /* つかんで流す: 左へ動かすと時刻が進む。動かさずに離すと、押した位置の時刻へ移る */
     const bandX = (e: PointerEvent) => {
       const r = band.getBoundingClientRect();
       return ((e.clientX - r.left) / r.width) * this.bandW;

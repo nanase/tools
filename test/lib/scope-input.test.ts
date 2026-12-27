@@ -66,7 +66,7 @@ function button(id: string) {
   };
 }
 
-/** 表示窓の代わり。class の付け外しを控える */
+/** 表示窓の代わり。class の付け外しを記録する */
 function scopeOf() {
   const classes = new Set<string>();
   const el = {

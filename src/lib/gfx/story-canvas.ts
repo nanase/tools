@@ -9,7 +9,7 @@ export const ease = (u: number): number => {
   return v * v * (3 - 2 * v);
 };
 
-/** 縁取りのある文字の札 */
+/** 縁取りのある文字のラベル */
 export function tag(
   g: Ctx,
   x: number,

@@ -1,7 +1,7 @@
 /**
  * 画像の拡大縮小の見本のうち、立体の場面を経路追跡で描いて public/image-resize/<名前>.webp に書く。
  *
- *   bun scripts/image-resize-samples.ts <場面> [1 画素の光線の数] [出力の置き場]
+ *   bun scripts/image-resize-samples.ts <場面> [1 画素の光線の数] [出力先]
  *
  * 場面の形と材質は scripts/image-resize-scenes/<場面>.ts の GLSL。ヘッドレスのブラウザの WebGL2 で計算する。
  * cwebp が要る

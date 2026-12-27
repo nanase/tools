@@ -13,7 +13,7 @@ export interface Sound {
   /** 1 m 先の大きさ [dB]（録音の大きさをそろえたうえでの相対の値。このツールで決めた概数） */
   db: number;
 }
-/** 音源の録音（public/spatial-audio/<id>.mp3。出どころは src/tools/spatial-audio/SOURCES.md と sound-credits.ts） */
+/** 音源の録音（public/spatial-audio/<id>.mp3。出典は src/tools/spatial-audio/SOURCES.md と sound-credits.ts） */
 export const SOUNDS: readonly Sound[] = [
   { id: 'brook', name: '小川', short: '小川', kind: 'nature', db: 4 },
   { id: 'rain', name: '小雨', short: '小雨', kind: 'nature', db: 0 },

@@ -8,7 +8,7 @@ import { BEND, CC, type Kind, OFF, ON, PC } from '@lib/music/smf';
 import { DRUM_PART, PARTS, type Src, Synth, type Tone } from './engine';
 import { DRUM_DEFAULT, DRUM_TONES, GM_TONES } from './tones';
 
-/** 鳴らす出来事（smf.ts と同じ形。ch は 0〜15） */
+/** 鳴らすイベント（smf.ts と同じ形。ch は 0〜15） */
 export interface SynthEv {
   k: Kind;
   ch: number;
@@ -29,7 +29,7 @@ export type SynthMsg =
   | { type: 'panic' }
   /** 移調 [半音] */
   | { type: 'transpose'; semis: number }
-  /** 出来事を時刻 at（AudioContext の時刻。0 はすぐ）に鳴らす */
+  /** イベントを時刻 at（AudioContext の時刻。0 はすぐ）に処理する */
   | { type: 'ev'; at: number; src: Src; e: SynthEv }
   /** 曲の予約を消し、曲の音を離して、曲で変えたコントローラを戻す（MIDI 機器の音は残す） */
   | { type: 'stop' };
@@ -114,7 +114,7 @@ registerProcessor(
       const { L, R, SL, SR, WL, WR } = this;
       this.synth.render(L, R, len, SL, SR);
       if (this.revOn) {
-        /* 残響は送った音の写しに掛け、写しとの差（残響音だけ）を直接音に足す */
+        /* 残響は送った音のコピーに掛け、コピーとの差（残響音だけ）を直接音に加える */
         WL.set(SL.subarray(0, len));
         WR.set(SR.subarray(0, len));
         this.rev.process(WL, WR, 0, len);

@@ -1,7 +1,7 @@
 /**
  * 既定値に戻す。入力の行（ParamGroup・Choice の行。ページ固有の行も addRow で足せる）を登録すると、
- * 既定値と違う行に印（.mod: 左端の線と、行末の ↺）を付け、枠の見出しの右（Panel.astro の .prst）に
- * 「↺ n」を出す。印は値が変わるたびに mark() で合わせる（同じタスクの中の変更はまとめて 1 回）
+ * 既定値と違う行にマーク（.mod: 左端の線と、行末の ↺）を付け、パネルの見出しの右（Panel.astro の .prst）に
+ * 「↺ n」を出す。マークは値が変わるたびに mark() で合わせる（同じタスクの中の変更はまとめて 1 回）
  */
 
 export interface Resettable {
@@ -11,7 +11,7 @@ export interface Resettable {
   reset(): void;
 }
 
-/** 行の集まり（枠ごと）。DOM に依らない部分 */
+/** 行の集まり（パネルごと）。DOM に依らない部分 */
 export class ResetSet<G> {
   private readonly items: { g: G; r: Resettable }[] = [];
 
@@ -19,18 +19,18 @@ export class ResetSet<G> {
     this.items.push({ g, r });
   }
 
-  /** 枠 g の既定値と違う行の数 */
+  /** パネル g の既定値と違う行の数 */
   count(g: G): number {
     return this.items.filter((x) => x.g === g && x.r.isMod()).length;
   }
 
-  /** 登録した枠（重複なし、登録順） */
+  /** 登録したパネル（重複なし、登録順） */
   groups(): G[] {
     return [...new Set(this.items.map((x) => x.g))];
   }
 
   /**
-   * 枠 g の行をすべて既定値に戻し、戻した行の数を返す。範囲がほかの行で決まる行（fs で上限が決まる fc など）は
+   * パネル g の行をすべて既定値に戻し、戻した行の数を返す。範囲がほかの行で決まる行（fs で上限が決まる fc など）は
    * 先に戻した行の範囲で丸められて既定値に届かないことがあるので、違う行が残れば 3 回まで繰り返す
    */
   reset(g: G): number {
@@ -52,7 +52,7 @@ const set = new ResetSet<HTMLElement | null>();
 const rows: { row: HTMLElement; r: Resettable }[] = [];
 const bound = new Set<HTMLElement>();
 let queued = false;
-/** 枠の幅が変わったら「↺ n」を出すかを決め直す */
+/** パネルの幅が変わったら「↺ n」を出すかを決め直す */
 const fitter =
   typeof ResizeObserver === 'undefined'
     ? null
@@ -74,11 +74,11 @@ function shown(row: HTMLElement): boolean {
   return getComputedStyle(row).display !== 'none';
 }
 
-/** 枠の「↺ n」のボタン（Panel.astro・Collapsible.astro） */
+/** パネルの「↺ n」のボタン（Panel.astro・Collapsible.astro） */
 const panelBtn = (p: HTMLElement) => p.querySelector<HTMLButtonElement>(':scope > .ph .prst, :scope > .pha .prst');
 
 /**
- * 行を登録する。行末の ↺（.c-rst の button）を押すとその行を、枠の「↺ n」を押すと枠の行をまとめて戻す。
+ * 行を登録する。行末の ↺（.c-rst の button）を押すとその行を、パネルの「↺ n」を押すとパネルの行をまとめて戻す。
  * 行は .pnl の中に置く（外に置いた行は行末の ↺ だけ）。隠している行は数えない
  */
 export function addRow(row: HTMLElement, r0: Resettable): void {
@@ -108,7 +108,7 @@ export function addRow(row: HTMLElement, r0: Resettable): void {
   mark();
 }
 
-/** 値が変わったことを知らせる（印と件数を合わせ直す） */
+/** 値が変わったことを知らせる（マークと件数を合わせ直す） */
 export function mark(): void {
   if (queued || typeof document === 'undefined') return;
   queued = true;
@@ -138,7 +138,7 @@ function sync(): void {
 }
 
 /**
- * 枠の見出しと右端の補足・ボタンが重なるなら（狭い画面で選択肢が多い枠）、「↺ n」を出さない
+ * パネルの見出しと右端の補足・ボタンが重なるなら（狭い画面で選択肢が多いパネル）、「↺ n」を出さない
  * （行末の ↺ とページ見出しの ↺ は残る）
  */
 function fitBtn(p: HTMLElement): void {

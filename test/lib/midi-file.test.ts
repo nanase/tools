@@ -119,7 +119,7 @@ describe('拍子', () => {
   });
 });
 
-describe('MIDI ファイルを読めなかったときの知らせ', () => {
+describe('MIDI ファイルを読めなかったときのメッセージ', () => {
   it('SmfError は、読めない理由を添える', () => {
     expect(unreadableMsg('a.mid', new SmfError('MIDI ファイルではありません'))).toBe(
       'a.mid を読み込めませんでした。MIDI ファイルではありません。',

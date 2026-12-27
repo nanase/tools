@@ -12,7 +12,7 @@ interface Held {
 const held = new Map<HTMLElement, Held>();
 let ro: ResizeObserver | null = null;
 
-/** el の写しに候補を順に入れ、いちばん高いものを min-height にする */
+/** el の複製に候補を順に入れ、いちばん高いものを min-height にする */
 function measure(el: HTMLElement, h: Held): void {
   const parent = el.parentElement;
   if (!parent || !el.getClientRects().length) return;

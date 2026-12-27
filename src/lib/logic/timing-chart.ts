@@ -14,7 +14,7 @@ export const CHART_RV = 30;
 /** 下の軸の文字の高さ */
 const AXIS_H = 18;
 
-/** 幅 w の枠に描く図の幅 */
+/** 幅 w の範囲に描く図の幅 */
 export const chartWidth = (w: number): number => Math.max(240, w);
 
 /** 図の寸法 */
