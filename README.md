@@ -6,7 +6,7 @@
 
 ## 動かし方
 
-[mise](https://mise.jdx.dev/) で Node と bun を入れてから、次を実行します。
+[mise](https://mise.jdx.dev/) をインストールしてから、次を実行します。Node と bun は `mise install` で入ります。
 
 ```sh
 mise install
@@ -14,13 +14,13 @@ bun install
 bun run dev
 ```
 
-<http://localhost:4321/tools/> で開きます。ほかのコマンドと公開の仕組みは [DEVELOPMENT.md](DEVELOPMENT.md) にあります。
+<http://localhost:4321/tools/> で開きます。ほかのコマンドと公開のしくみは [DEVELOPMENT.md](DEVELOPMENT.md) にあります。
 
 ## ライセンス
 
 MIT です。
 
-ただし、次のデータには元のライセンスが付きます。出典とライセンスはリンク先にあります。
+ただし、次のデータには元のライセンスが適用されます。出典とライセンスはリンク先にあります。
 
 - 楽器のページの曲: [SCORES.md](SCORES.md)
 - ハロ（暈）のページの写真（`public/photos/halo/`）: [src/tools/halo/photos.ts](src/tools/halo/photos.ts)
