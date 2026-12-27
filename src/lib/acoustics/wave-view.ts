@@ -95,7 +95,7 @@ export class WaveView {
         $(`#${id}-cur`).setAttribute('d', '');
         txt(`#${id}-rd`, '');
       }
-    txt('#w-msg', '波形を計算できませんでした');
+    txt('#w-msg', '波形を計算できませんでした。');
   }
 
   /** 表示の切り替えに合わせて表示窓を出し入れして描く */

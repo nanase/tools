@@ -104,7 +104,7 @@ describe('playOrToast', () => {
 
   it('再生装置を開けなければ知らせを出す', async () => {
     await playOrToast(true, { ctx: () => undefined, open: () => null, setPlaying: () => {} }, meter);
-    expect(toast).toHaveBeenCalledWith('この環境では音を鳴らせません');
+    expect(toast).toHaveBeenCalledWith('この環境では音を鳴らせません。');
   });
 
   it('止める側は再生装置が無くても知らせない', async () => {

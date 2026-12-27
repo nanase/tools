@@ -37,7 +37,7 @@ export const TEMPO: ParamDef & { k: PlayKey } = {
   notation: 'plain',
   format: { input: pctIn, step: pctIn, text: pctT },
   fix: intFix(25, 150, pctT),
-  bad: '読めない値です（例 80・120）',
+  bad: '数値を入力してください（例: 80・120）。',
   pre: [
     [50, '50'],
     [75, '75'],
@@ -54,7 +54,7 @@ export const outVol = (v0: number): ParamDef & { k: PlayKey } => ({
   nm: '音量',
   sym: '',
   name: '音量',
-  sub: 'スピーカへ出す大きさ（0 dB で 1 m 先の音圧 1 Pa がフルスケール）',
+  sub: 'スピーカの出力レベル（0 dB で 1 m 先の音圧 1 Pa がフルスケール）',
   unit: 'dB',
   min: -60,
   max: 0,
@@ -65,7 +65,7 @@ export const outVol = (v0: number): ParamDef & { k: PlayKey } => ({
   sign: 'any',
   format: { input: dbIn, step: dbIn, text: dbT },
   fix: intFix(-60, 0, dbT),
-  bad: '読めない値です（例 −6・−20）',
+  bad: '数値を入力してください（例: −6・−20）。',
   pre: [],
 });
 

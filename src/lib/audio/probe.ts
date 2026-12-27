@@ -49,5 +49,5 @@ export function probeMeter(now: () => Probe | null): LevelMeter {
 
 /** 再生・停止ボタンの本体。再生装置を開けなかったら知らせを出す */
 export async function playOrToast(on: boolean, host: PlayHost, meter: LevelMeter): Promise<void> {
-  if (!(await playWithMeter(on, host, meter))) toast('この環境では音を鳴らせません');
+  if (!(await playWithMeter(on, host, meter))) toast('この環境では音を鳴らせません。');
 }

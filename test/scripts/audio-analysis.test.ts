@@ -118,7 +118,7 @@ describe('compare', () => {
     expect(compare(base, gain(10 ** (0.05 / 20))).issues).toEqual([]);
     const d = compare(base, gain(10 ** (0.3 / 20)));
     expect(d.lufs).toBeCloseTo(0.3, 1);
-    expect(d.issues.some((s) => s.startsWith('聞こえの大きさ'))).toBe(true);
+    expect(d.issues.some((s) => s.startsWith('ラウドネス'))).toBe(true);
     expect(TOL.lufs).toBe(0.15);
   });
 

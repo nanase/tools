@@ -53,7 +53,7 @@ export const OPT_ROWS: readonly OptRow[] = [
     k: 'stopAfter',
     sym: 'ST1–3',
     name: '停波の予告',
-    sub: '50–52 秒・停波が始まるまで',
+    sub: '50〜52 秒・停波が始まるまで',
     wide: true,
     ch: [
       [0, '予定なし'],
@@ -81,7 +81,7 @@ export const OPT_ROWS: readonly OptRow[] = [
     k: 'stopDuration',
     sym: 'ST5–6',
     name: '停波の期間',
-    sub: '54–55 秒',
+    sub: '54〜55 秒',
     wide: true,
     ch: [
       [3, '2 日間以内'],

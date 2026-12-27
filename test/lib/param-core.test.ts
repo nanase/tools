@@ -104,7 +104,7 @@ describe('555 の行（E 系列はグループに従う・一様な刻み）', (
     expect(previewText(r, 20, f)).toBe('→ 20 V（上限 18 V に丸めます）');
     expect(previewText(resolve(VCC, L, f, 3.3), 3.3, f)).toBe('→ 3.3 V');
     expect(accept(R1, 0)).toBe(false);
-    expect(badText(R1)).toBe('読めない値です（例 4.7k・4k7・100n・1e3）');
+    expect(badText(R1)).toBe('数値を入力してください（例: 4.7k・4k7・100n・1e3）。');
   });
 
   it('‹ ›・矢印キー: 隣の値、PgUp/PgDn は 10 倍か big ずつ、端で止まる', () => {

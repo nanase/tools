@@ -288,7 +288,7 @@ export function compare(before: Feature, after: Feature, tol: Tolerance = TOL): 
   else if (before.lufs !== null && after.lufs !== null) {
     lufs = after.lufs - before.lufs;
     if (Math.abs(lufs) > tol.lufs)
-      issues.push(`聞こえの大きさ ${f1(before.lufs)} → ${f1(after.lufs)} LUFS（差 ${f1(lufs)}）`);
+      issues.push(`ラウドネス ${f1(before.lufs)} → ${f1(after.lufs)} LUFS（差 ${f1(lufs)}）`);
   }
   /* 帯域: 基準の全体の大きさから BAND_FLOOR 下を床にして、床より下の差は数えない */
   const floor = Math.max((before.total ?? -100) - BAND_FLOOR, ABS_FLOOR);

@@ -40,8 +40,8 @@ const def = (k: string) => {
   return d;
 };
 const STEPS = [
-  { h: '音の波', p: '隣り合う標本は近い値になります。', sub: '灰色の 2 段目' },
-  { h: '予測', p: '前の標本の値を次の予測値にします。' },
+  { h: '音の波', p: '隣り合うサンプルは近い値になります。', sub: '灰色の 2 段目' },
+  { h: '予測', p: '前のサンプルの値を次の予測値にします。' },
   { h: '差', p: '予測と実際の値の差を測ります。' },
 ];
 ---
@@ -99,20 +99,20 @@ const STEPS = [
     </Panel>
 
     <Panel hid="hd-seg" title="Seg・LedToggle・PickMenu">
-      <Seg slot="aux" id="s-aux" label="枠の右上の区切りボタン" choices={SHORT} value="a" />
+      <Seg slot="aux" id="s-aux" label="パネルの右上のセグメントボタン" choices={SHORT} value="a" />
       <div class="ptab">
         <Row k="tg" name="LedToggle" class="wide">
           <div class="c-sub">
-            <LedToggle id="tg-off" label="切り" />
-            <LedToggle id="tg-on" label="入り" on />
-            <LedToggle id="tg-dis" label="使えない" disabled />
-            <LedToggle id="tg-man" label="LED だけ点ける" man ledId="tg-man-led" />
+            <LedToggle id="tg-off" label="オフ" />
+            <LedToggle id="tg-on" label="オン" on />
+            <LedToggle id="tg-dis" label="無効" disabled />
+            <LedToggle id="tg-man" label="LED だけ点灯" man ledId="tg-man-led" />
           </div>
         </Row>
       </div>
-      <p>文の中の区切りボタン <Seg as="span" id="s-span" label="文の中" choices={[['x', '縦'], ['y', '横']]} value="x" /> は span で置く。</p>
-      <Seg id="s-none" label="選んでいない群" choices={SHORT} value="z" />
-      <PickMenu id="s-menu" label="図の上のメニュー" value="a" items={[{ v: 'a', name: '項目', note: '1 行の説明' }, { v: 'b', name: '断りのある項目', note: '1 行の説明', tag: '断り' }]} />
+      <p>文の中のセグメントボタン <Seg as="span" id="s-span" label="文の中" choices={[['x', '縦'], ['y', '横']]} value="x" /> は span で置く。</p>
+      <Seg id="s-none" label="未選択のグループ" choices={SHORT} value="z" />
+      <PickMenu id="s-menu" label="図の上のメニュー" value="a" items={[{ v: 'a', name: '項目', note: '1 行の説明' }, { v: 'b', name: '注記のある項目', note: '1 行の説明', tag: '注記' }]} />
     </Panel>
 
     </div>
@@ -124,7 +124,7 @@ const STEPS = [
         <div class="m"><dt>ふつうの値</dt><dd>1.234<span class="u">kHz</span></dd></div>
         <div class="m"><dt>補足のある値</dt><dd>470<span class="u">Ω</span><span class="m-sub sans">E12 の値</span></dd></div>
         <div class="m"><dt>注意のある値</dt><dd>9.9<span class="u">V</span><span class="m-note">範囲の外です</span></dd></div>
-        <div class="m m-wide"><dt>幅いっぱいの値</dt><dd class="static">長い文の値は折り返して出す</dd></div>
+        <div class="m m-wide"><dt>幅いっぱいの値</dt><dd class="static">長い文の値は折り返して表示</dd></div>
       </dl>
     </Panel>
 
@@ -142,18 +142,18 @@ const STEPS = [
       </div>
       <div class="scope" style="position:relative;margin-top:12px">
         <Busy id="fig-busy2" text="読み込み中…" center />
-        <svg viewBox="-50 -14 462 134" role="img" aria-label="中央に輪を出す表示窓"><g set:html={gridSvg(2)} /></svg>
+        <svg viewBox="-50 -14 462 134" role="img" aria-label="中央に処理中の輪を出す表示窓"><g set:html={gridSvg(2)} /></svg>
       </div>
       <ReadBar id="fig-rd" ph="CUR 22.05 kHz −120.00 dB" />
       <div class="sbar lg"><span class="stag"><i class="sw" aria-hidden="true"></i>折り返す凡例（.sbar.lg）</span><span class="stag"><i class="sw c2" aria-hidden="true"></i>CH2 を隠した表示窓（.hide2）は下</span></div>
       <div class="scope hide2"><svg viewBox="-50 -14 462 94" role="img" aria-label="CH2 を隠した表示窓"><g set:html={gridSvg(1)} /><path class="t1" d="M0 20 L400 20" /><path class="t2 c2x" d="M0 30 L400 10" /></svg></div>
     </Panel>
 
-    <Panel hid="hd-shut" title="閉じた枠（Panel の shut）" shut>
-      <p>閉じた枠の中身。</p>
+    <Panel hid="hd-shut" title="閉じたパネル（Panel の shut）" shut>
+      <p>閉じたパネルの内容です。</p>
     </Panel>
 
-    <Panel hid="hd-fixed" title="開閉しない枠（Panel の fixed）" fixed>
+    <Panel hid="hd-fixed" title="開閉しないパネル（Panel の fixed）" fixed>
       <a slot="aux" class="aux" href="#hd-fixed">右上のリンク</a>
       <HowSteps steps={STEPS} />
     </Panel>
@@ -174,9 +174,9 @@ const STEPS = [
       <p class="cite">式の出典の注記（.cite）</p>
       <dl class="syms"><dt><i>a</i></dt><dd>記号の説明</dd><dt><i>x</i></dt><dd>入力</dd></dl>
       <div class="tt-w"><table class="tt"><thead><tr><th>項目</th><th>値</th></tr></thead><tbody><tr><th>行の見出し</th><td class="num">1.23</td></tr></tbody></table></div>
-      <ol class="flow"><li><b>入力</b><span>標本</span></li><li><b>予測</b><span>前の値</span></li><li><b>出力</b><span>差</span></li></ol>
+      <ol class="flow"><li><b>入力</b><span>サンプル</span></li><li><b>予測</b><span>前の値</span></li><li><b>出力</b><span>差</span></li></ol>
       <figure class="fig">
-        <svg viewBox="0 0 220 60" role="img" aria-label="図の見本"><rect class="b" x="10" y="15" width="60" height="30"/><path class="w" d="M70 30H140"/><path class="ah" d="M140 25L150 30L140 35z"/><rect class="b" x="150" y="15" width="60" height="30"/><text class="t" x="20" y="35">箱</text><text class="tm" x="160" y="35">H(z)</text><text class="n" x="90" y="24">注記</text></svg>
+        <svg viewBox="0 0 220 60" role="img" aria-label="図の見本"><rect class="b" x="10" y="15" width="60" height="30"/><path class="w" d="M70 30H140"/><path class="ah" d="M140 25L150 30L140 35z"/><rect class="b" x="150" y="15" width="60" height="30"/><text class="t" x="20" y="35">要素</text><text class="tm" x="160" y="35">H(z)</text><text class="n" x="90" y="24">注記</text></svg>
         <figcaption>図の説明（.fig）</figcaption>
       </figure>
       <h3>出典</h3>
@@ -212,7 +212,7 @@ const STEPS = [
     if (!g.params) throw new Error('見本に数値の行がありません');
     g.params.set('gm', MOD_GAIN);
     g.params.note('gn', '強調のメッセージ', 'pv');
-    g.params.note('ge', '範囲の外のため上限にしました', 'er');
+    g.params.note('ge', '範囲外のため上限にしました', 'er');
     g.params.setOff('go', true, 'この設定では使いません');
     $('#tg-man-led').classList.add('on');
     const menu = new PickMenu($('#s-menu'), (v) => menu.set(v, v !== 'a'));

@@ -105,7 +105,7 @@ export function model(nd: number, vd: number, refName: string): Medium {
   const r0 = sellmeier(r, LD),
     dr = sellmeier(r, LF) - sellmeier(r, LC);
   const k = (nd - 1) / vd / dr;
-  return { name: `模型（分散は ${refName}）`, nd, vd, ref: r, k, off: nd - k * r0 };
+  return { name: `モデル（分散は ${refName}）`, nd, vd, ref: r, k, off: nd - k * r0 };
 }
 
 /** 媒質の屈折率（λ は µm） */

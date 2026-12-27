@@ -8,16 +8,16 @@ describe('音の知らせの出し先', () => {
   it('操作盤が出ていなければ音の枠に出し、操作盤には出さない', () => {
     const panel = el(),
       float = el();
-    sndNotice(panel, float, () => false).say('この環境では音を鳴らせません');
-    expect(panel.textContent).toBe('この環境では音を鳴らせません');
+    sndNotice(panel, float, () => false).say('この環境では音を鳴らせません。');
+    expect(panel.textContent).toBe('この環境では音を鳴らせません。');
     expect(float.textContent).toBe('');
   });
 
   it('操作盤が出ていれば、音の枠が画面の外でも見えるように操作盤に出し、音の枠には出さない', () => {
     const panel = el(),
       float = el();
-    sndNotice(panel, float, () => true).say('この環境では音を鳴らせません');
-    expect(float.textContent).toBe('この環境では音を鳴らせません');
+    sndNotice(panel, float, () => true).say('この環境では音を鳴らせません。');
+    expect(float.textContent).toBe('この環境では音を鳴らせません。');
     expect(panel.textContent).toBe('');
   });
 

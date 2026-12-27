@@ -194,7 +194,7 @@ describe('WaveView の計算できなかったときの表示', () => {
     view.show();
     page.move('#w-svg', 100, 10);
     view.fail();
-    expect(page.el('#w-msg').textContent).toBe('波形を計算できませんでした');
+    expect(page.el('#w-msg').textContent).toBe('波形を計算できませんでした。');
     for (const id of ['#w-t1', '#s-t1']) expect(page.el(id).attrs.d, id).toBe('');
     for (const id of ['#w-axes', '#s-axes']) expect(page.el(id).innerHTML, id).toBe('');
     for (const id of ['#w-vd', '#w-hd', '#w-st', '#w-rd', '#s-x']) expect(page.el(id).textContent, id).toBe('');

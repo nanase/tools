@@ -37,7 +37,7 @@ export interface Fs {
 }
 
 const LABEL_OPEN = '全画面で表示',
-  LABEL_CLOSE = '全画面を閉じる',
+  LABEL_CLOSE = '全画面表示を終了',
   POP_KEY = 'fs-pop';
 
 function popBox(title: string): { box: HTMLElement; body: HTMLElement } {

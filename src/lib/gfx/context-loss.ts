@@ -11,7 +11,7 @@
 import { ContextLostError } from './gl-program';
 
 /** 文脈を失ったときの知らせ。戻ったあとの作り直しをしないページが、読み込み直しを頼む */
-export const GL_LOST = 'GPU の描画が止まりました。ページを読み込み直してください';
+export const GL_LOST = 'GPU の描画が止まりました。ページを再読み込みしてください。';
 
 /**
  * 文脈を失ったことを受ける。preventDefault するので、ブラウザは文脈を戻そうとする。

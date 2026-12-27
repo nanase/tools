@@ -5,8 +5,8 @@
  */
 
 /** Worker の計算が落ちたときと、Worker を読み込めなかったときの知らせ */
-export const CALC_FAIL = '計算できませんでした。設定か入力を変えてください';
-export const CALC_GONE = '計算の準備ができませんでした。ページを読み込み直してください';
+export const CALC_FAIL = '計算できませんでした。設定か入力を変えてください。';
+export const CALC_GONE = '計算の準備ができませんでした。ページを再読み込みしてください。';
 
 /**
  * Worker の error イベントが、スクリプトを読み込めなかったものか。

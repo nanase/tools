@@ -32,12 +32,12 @@ async function open(arrayBuffer: () => Promise<ArrayBuffer>) {
 describe('MIDI ファイルの枠の読めなかった知らせ', () => {
   it('MIDI ファイルではないときは、読めない理由を添える', async () => {
     const said = await open(async () => new TextEncoder().encode('not a midi file, just text').buffer as ArrayBuffer);
-    expect(said).toEqual(['a.mid を読めませんでした。MIDI ファイルではありません']);
+    expect(said).toEqual(['a.mid を読み込めませんでした。MIDI ファイルではありません。']);
   });
   it('読み出しの失敗などの英語の文は出さない', async () => {
     const said = await open(async () => {
       throw new TypeError('Cannot read properties of undefined');
     });
-    expect(said).toEqual(['a.mid を読めませんでした']);
+    expect(said).toEqual(['a.mid を読み込めませんでした。']);
   });
 });

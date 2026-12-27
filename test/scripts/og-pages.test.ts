@@ -42,7 +42,7 @@ describe('site.css から取り出す図柄の色', () => {
   };
   it('図柄が使わない色とコメントを変えても変わらない', () => {
     expect(css('--led-off:#3e454a', '--led-off:#ffffff')).toBe(artCss(site, 1, ''));
-    expect(css('/* 暗い地の文字・線', '/* 別のコメント')).toBe(artCss(site, 1, ''));
+    expect(css('/* 暗い背景の上の文字・線', '/* 別のコメント')).toBe(artCss(site, 1, ''));
     expect(artCss(site.replaceAll('\n', '\r\n'), 1, '')).toBe(artCss(site, 1, ''));
   });
   it('図柄が使う色を変えると変わる', () => {

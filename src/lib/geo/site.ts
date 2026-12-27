@@ -109,9 +109,9 @@ export async function nearestPlace(lat: number, lon: number, km: number): Promis
 }
 
 /** 地名の一覧を読めなかったときの案内 */
-const PLACES_FAILED = '地名の一覧を読み込めませんでした';
+const PLACES_FAILED = '地名の一覧を読み込めませんでした。';
 /** 入力に合う地名が一覧にないときの案内 */
-const PLACES_NONE = '該当する地名が見つかりません';
+const PLACES_NONE = '該当する地名が見つかりません。';
 
 /**
  * 検索欄の入力に合う地名を探す。地名の一覧を読めないときと、合う地名がないときは、案内を出して候補なしにする
@@ -188,9 +188,9 @@ export interface HereText {
 
 /** 月と日食のページの案内 */
 export const HERE_TEXT: HereText = {
-  none: 'このブラウザでは現在地を使えません',
-  busy: '現在地を調べています…',
-  denied: '現在地を使えませんでした（位置情報の許可を確かめてください）',
+  none: 'このブラウザでは現在地を使えません。',
+  busy: '現在地を取得中…',
+  denied: '現在地を取得できませんでした。位置情報の許可を確認してください。',
 };
 
 /** 案内を出している現在地の取得の番号（後の取得が始まったら、前の取得は案内を出さない） */
@@ -293,9 +293,9 @@ export function placeAtMap(e: MouseEvent, cv: HTMLCanvasElement): Promise<Place>
 
 /** 小窓の現在地の案内 */
 const PICKER_HERE_TEXT: HereText = {
-  none: 'このブラウザでは現在地を使えません',
+  none: 'このブラウザでは現在地を使えません。',
   busy: '現在地を取得中…',
-  denied: '現在地を使えません。位置情報の許可を確かめてください',
+  denied: '現在地を取得できませんでした。位置情報の許可を確認してください。',
 };
 
 export class SitePicker {

@@ -41,7 +41,7 @@ const held = (name: string): Promise<void> =>
   });
 
 vi.mock('../src/lib/music/midi-file-box', () => ({
-  NO_PART: 'パートを選んでください',
+  NO_PART: 'パートを選んでください。',
   MidiFileBox: class {
     shift = 0;
     constructor(

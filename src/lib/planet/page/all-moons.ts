@@ -189,7 +189,7 @@ export class AllMoons {
     this.dots = dots;
     const m = $('#a-msg');
     m.hidden = !outside;
-    if (outside) m.textContent = '外側の衛星は 2015〜2036 年だけ表示します';
+    if (outside) m.textContent = '外側の衛星は 2015〜2036 年だけ表示します。';
     /* 惑星 */
     c.fillStyle = this.o.body;
     c.beginPath();

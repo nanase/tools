@@ -141,7 +141,7 @@ class Param {
     this.list = valueList(d, s);
     this.key = keyOf(d, this.list);
     this.inp.title = titleText(d, s, this.f);
-    this.sc.title = `${this.f.text(d.min)} – ${this.f.text(d.max)}　ドラッグ・← →: 値の変更　押す・Enter: 入力`;
+    this.sc.title = `${this.f.text(d.min)} – ${this.f.text(d.max)}　ドラッグ・← →: 値の変更　クリック・Enter: 入力`;
     this.preEl.innerHTML = presetPos(d, this.list)
       .map((x) => `<i style="left:${pct(x)}"></i>`)
       .join('');
@@ -315,7 +315,7 @@ class Param {
       if (onBlur || !raw) {
         if (close) this.endEdit();
         this.set(this.v, true);
-        if (raw) this.msg('er', `「${raw}」を読めないため元に戻しました`);
+        if (raw) this.msg('er', `「${raw}」は数値として読み取れないため元の値に戻しました`);
         return true;
       }
       this.row.classList.add('bad');

@@ -25,7 +25,7 @@ const WAKE_MS = 500;
 
 const AC = audioCtor();
 /** マイクを使えない環境（AudioContext かマイクの取得の口が無い） */
-const NO_MIC = 'この環境ではマイクを使えません';
+const NO_MIC = 'この環境ではマイクを使えません。';
 
 /** 決めた標本化周波数で復号する。扱えない周波数なら null */
 async function decodeAt(d: ArrayBuffer, fs: number): Promise<AudioBuffer | null> {
@@ -398,7 +398,7 @@ export class AudioIn {
       /* 作れない環境 */
     }
     if (!g) {
-      this.failFile('この環境では音声を扱えません');
+      this.failFile('この環境では音声を扱えません。');
       this.onChange();
       return;
     }
@@ -419,7 +419,7 @@ export class AudioIn {
       this.take(buf, raw, f.name, g.ac.state === 'running');
     } catch {
       if (mine !== this.job) return;
-      this.failFile('このファイルを読み込めませんでした（WAV・MP3・FLAC など）');
+      this.failFile('このファイルを読み込めませんでした。WAV・MP3・FLAC などの音声ファイルを選んでください。');
     }
     this.loading = false;
     this.onChange();
@@ -450,7 +450,7 @@ export class AudioIn {
     } catch {
       /* 作れない環境 */
     }
-    if (!g) this.failFile('この環境では音声を扱えません');
+    if (!g) this.failFile('この環境では音声を扱えません。');
     else {
       await this.resume();
       if (mine !== this.job) return;

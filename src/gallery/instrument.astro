@@ -22,7 +22,7 @@ import '../styles/instrument.css';
 import { DIST, SHORT, SPANS, TEMPO, VIEWS } from './defs';
 import Nav from './Nav.astro';
 ---
-<SiteLayout title="部品の見本: 楽器の枠" description="楽器のページの枠を種類と状態ごとに並べた見本">
+<SiteLayout title="部品の見本: 楽器のパネル" description="楽器のページのパネルを種類と状態ごとに並べた見本">
   <Nav current="instrument" />
   <div class="tgrid" data-l="cols-src">
     <div class="col c1">
@@ -35,7 +35,7 @@ import Nav from './Nav.astro';
           <MidiFileParts />
         </div>
         <Transport>
-          <TransportButton id="relBtn" icon="up" label="リリース" title="押しているすべての鍵から手を離す" />
+          <TransportButton id="relBtn" icon="up" label="リリース" title="押さえているすべての鍵を離す" />
           <TransportButton id="muteBtn" icon="mute" label="消音" title="鳴っている音を止める" disabled />
         </Transport>
         <div class="ptab">

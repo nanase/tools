@@ -191,8 +191,8 @@ describe('MIDI 入力', () => {
   });
 });
 
-const NO_SOUND = '音を出せませんでした';
-const NO_DEVICE = 'MIDI 機器がつながっていません';
+const NO_SOUND = '音を出せませんでした。';
+const NO_DEVICE = 'MIDI 機器が接続されていません。';
 
 const settle = () => new Promise((ok) => setTimeout(ok));
 
@@ -433,6 +433,6 @@ describe('MIDI の枠の許可の返事を待つ間の開始し直し', () => {
     await settle();
     for (const c of calls) c.no();
     await settle();
-    expect(box.msg()).toBe('MIDI の使用が許可されていません');
+    expect(box.msg()).toBe('MIDI の使用が許可されていません。ブラウザの設定を確認してください。');
   });
 });

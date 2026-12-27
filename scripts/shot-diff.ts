@@ -296,7 +296,7 @@ for (const p of pages)
   else if (!existsSync(pageFile(baseDist, p)) && !existsSync(pageFile(headDist, p)))
     usage(`${p} というページは、どちらの版にもありません`);
 console.log(`基準: ${base.slice(0, 12)} ${subject(base)}`);
-console.log(`比べる版: ${head.slice(0, 12)} ${subject(head)}`);
+console.log(`比較対象: ${head.slice(0, 12)} ${subject(head)}`);
 console.log(`撮るページ（${pages.length}）: ${pages.join(' ') || 'なし'}`);
 
 interface Combo {
@@ -469,7 +469,7 @@ interface Item {
   /** ページが MAX_H より高く、下を撮っていない */
   cut?: true;
   /** 揺れた版（1 回目と 2 回目で画素が違ったか、2 回目に撮れなかった） */
-  swayed?: ('基準' | '比べる版')[];
+  swayed?: ('基準' | '比較対象')[];
   /** 載せた画像を撮った回（1 か 2）。撮り直さなかった組は 1 */
   take: 1 | 2;
   full: { before?: string; after?: string };
@@ -573,13 +573,13 @@ function record(page: string, c: Combo, st: StateId, r1: [Shot?, Shot?], r2?: [S
   const id = `${page.replaceAll('/', '_')}-${c.id}-${STATE_SLUG[st]}`;
   const [b1, h1] = r1;
   /* 撮り直したとき、1 回目と 2 回目で画素が違うか、2 回目に撮れなかった版は揺れた */
-  const swayed: ('基準' | '比べる版')[] = [];
+  const swayed: ('基準' | '比較対象')[] = [];
   let take: 1 | 2 = 1;
   if (r2) {
     const [b2, h2] = r2;
     const moved = (x1?: Shot, x2?: Shot) => !!x1 && (!x2 || !samePixels(x1, x2));
     if (moved(b1, b2)) swayed.push('基準');
-    if (moved(h1, h2)) swayed.push('比べる版');
+    if (moved(h1, h2)) swayed.push('比較対象');
     /* 載せるのは同じ回の組。2 回目もそろって前後が違えば 2 回目、そうでなければ前後の違った 1 回目 */
     if (b2 && h2 && !samePixels(b2, h2)) take = 2;
   }
@@ -640,7 +640,7 @@ async function shootPage(page: string, w: number): Promise<{ ms: number; counts:
       failed.push(`${page} a・b の設定の用意: ${String(e).slice(0, 300)}`);
       return null;
     });
-    if (r) addErrors(`${i ? '比べる版' : '基準'} a・b の設定の用意`, r.errors);
+    if (r) addErrors(`${i ? '比較対象' : '基準'} a・b の設定の用意`, r.errors);
     derived = r?.derived ?? null;
   }
   const plan: { check: StateId[]; storage: string | null }[] = [];
@@ -673,7 +673,7 @@ async function shootPage(page: string, w: number): Promise<{ ms: number; counts:
       };
       const r1 = await take(true);
       if (!r1) continue;
-      const side = (i: number) => (i ? '比べる版' : '基準');
+      const side = (i: number) => (i ? '比較対象' : '基準');
       for (const [i, r] of r1.entries()) if (r) addErrors(`${side(i)} ${c.id}`, r.errors);
       /* その状態にならなかった版があれば、その状態は撮れない組として数え、並べない */
       const broken = new Set<StateId>();
@@ -763,7 +763,7 @@ writeFileSync(join(outDir, 'index.html'), html());
 
 console.log(
   `\n${pages.length} ページ・${items.length} 組  ${seconds} 秒（同時に ${par}）。` +
-    `差あり ${count('diff')}・揺れ ${count('sway')}・基準だけ ${count('base-only')}・比べる版だけ ${count('head-only')}・差なし ${count('same')}`,
+    `差あり ${count('diff')}・揺れ ${count('sway')}・基準だけ ${count('base-only')}・比較対象だけ ${count('head-only')}・差なし ${count('same')}`,
 );
 for (const f of failed) console.log(`撮れません: ${f}`);
 console.log(`一覧: ${join(outDir, 'index.html')}`);
@@ -841,15 +841,15 @@ ul{margin:4px 0;padding-left:1.4em}
 @media (max-width:900px){.trio,.one{grid-template-columns:minmax(0,1fr)}}
 </style></head><body><main>
 <h1>前後の画像比較</h1>
-<p class="sum">基準（前）: <b>${base.slice(0, 12)}</b> ${esc(subject(base))}<br>比べる版（後）: <b>${head.slice(0, 12)}</b> ${esc(subject(head))}</p>
-<p class="sum">${pages.length} ページ・${items.length} 組・${seconds} 秒。差あり <b>${count('diff')}</b>・揺れ <b>${count('sway')}</b>・基準だけ <b>${count('base-only')}</b>・比べる版だけ <b>${count('head-only')}</b>・差なし <b>${count('same')}</b>${failed.length ? `・撮れない <b>${failed.length}</b>` : ''}</p>
-<p class="sum">差の画像は、違う画素を赤で、ほかを比べる版の淡い灰色で描く。</p>
+<p class="sum">基準（前）: <b>${base.slice(0, 12)}</b> ${esc(subject(base))}<br>比較対象（後）: <b>${head.slice(0, 12)}</b> ${esc(subject(head))}</p>
+<p class="sum">${pages.length} ページ・${items.length} 組・${seconds} 秒。差あり <b>${count('diff')}</b>・揺れ <b>${count('sway')}</b>・基準だけ <b>${count('base-only')}</b>・比較対象だけ <b>${count('head-only')}</b>・差なし <b>${count('same')}</b>${failed.length ? `・撮れない <b>${failed.length}</b>` : ''}</p>
+<p class="sum">差の画像は、違う画素を赤で、ほかを比較対象の淡い灰色で描く。</p>
 ${toc ? `<details open><summary>差のある組（${shown.length}）</summary><ul>${toc}</ul></details>` : items.length ? '<p>差はありません。</p>' : ''}
 ${failed.length ? `<h2>撮れない（${failed.length}）</h2><ul>${failed.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
 ${group('diff', '差あり')}
 ${group('sway', '揺れ（同じ版を撮り直すと画素が変わった）')}
 ${group('base-only', '基準だけにある')}
-${group('head-only', '比べる版だけにある')}
+${group('head-only', '比較対象だけにある')}
 ${same.length ? `<h2>差なし（${same.length}）</h2>${sameCut.length ? `<p class="bh">次の ${sameCut.length} 組は ${MAX_H} px より下を撮っていないので、下の差は見ていない</p><ul>${sameCut.map((i) => `<li>${esc(i.title)}</li>`).join('')}</ul>` : ''}<details><summary>ページごとの組の数</summary><ul>${samePages}</ul></details>` : ''}
 ${skipped.length ? `<h2>撮らなかった状態（${skipped.length}）</h2><ul>${skipped.map((s) => `<li>${esc(`${s.page} ${s.combo ?? '全組'} ${s.state}: ${s.why}`)}</li>`).join('')}</ul>` : ''}
 </main></body></html>

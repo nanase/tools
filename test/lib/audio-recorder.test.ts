@@ -68,9 +68,9 @@ describe('録音のボタンと知らせの文', () => {
   });
   it('失敗の知らせは、ほかの文より先に出す', () => {
     const { rec, msg } = setup(3);
-    rec.msg = '短すぎます。0.5 秒以上録ってください';
+    rec.msg = '録音が短すぎます。0.5 秒以上録音してください。';
     rec.onChange();
-    expect(msg.textContent).toBe('短すぎます。0.5 秒以上録ってください');
+    expect(msg.textContent).toBe('録音が短すぎます。0.5 秒以上録音してください。');
   });
   it('押すと、止まっていれば鳴らしているものを止めて録り始め、録っていれば止める', () => {
     const { rec, calls, click } = setup();
@@ -207,7 +207,7 @@ describe('マイクの準備中の操作', () => {
     expect(rec.on).toBe(false);
     expect(rec.preparing).toBe(false);
     expect(asks[0].stopped).toBe(1);
-    expect(msg.textContent).toBe('マイクを使えませんでした（NotSupportedError）');
+    expect(msg.textContent).toBe('マイクを使えませんでした（NotSupportedError）。');
   });
 });
 

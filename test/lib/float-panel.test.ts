@@ -94,9 +94,9 @@ describe('右下に浮かべるパネル', () => {
 
   it('音の知らせは、開いている間はパネルの中に、閉じたらページの側に出す', async () => {
     const p = await open({ wide: true });
-    p.panel.say('この環境では音を鳴らせません');
-    expect([p.inner.textContent, p.msg.textContent]).toEqual(['この環境では音を鳴らせません', '']);
+    p.panel.say('この環境では音を鳴らせません。');
+    expect([p.inner.textContent, p.msg.textContent]).toEqual(['この環境では音を鳴らせません。', '']);
     p.x.click();
-    expect([p.inner.textContent, p.msg.textContent]).toEqual(['', 'この環境では音を鳴らせません']);
+    expect([p.inner.textContent, p.msg.textContent]).toEqual(['', 'この環境では音を鳴らせません。']);
   });
 });

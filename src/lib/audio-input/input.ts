@@ -124,7 +124,7 @@ export function initInput(opt: InputOpts = {}): InputUi {
       snd.open = !mic && stored('o:hd-snd') !== false;
     }
     $('#monBtn').setAttribute('aria-pressed', String(a.monOn));
-    g.note('vol', test && a.monOn && a.testMute ? 'この環境ではテスト信号を鳴らせません' : '');
+    g.note('vol', test && a.monOn && a.testMute ? 'この環境ではテスト信号を鳴らせません。' : '');
   }
   a.onChange = sync;
 

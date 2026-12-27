@@ -62,7 +62,7 @@ export function bindAudioFile(o: AudioFileOpts): () => void {
       /* 作れない環境 */
     }
     if (!a) {
-      tell('この環境では音声を扱えません', 'er');
+      tell('この環境では音声を扱えません。', 'er');
       return;
     }
     tell('読み込み中…', 'busy');
@@ -73,7 +73,7 @@ export function bindAudioFile(o: AudioFileOpts): () => void {
       tell(`${f.name}${o.sep ?? '・'}${b.duration <= o.max ? `${b.duration.toFixed(1)} 秒` : `先頭 ${o.max} 秒`}`, '');
     } catch {
       if (mine !== job) return;
-      tell('このファイルを読み込めませんでした（WAV・MP3・FLAC など）', 'er');
+      tell('このファイルを読み込めませんでした。WAV・MP3・FLAC などの音声ファイルを選んでください。', 'er');
       return;
     }
     if (!held?.()) o.onLoad();

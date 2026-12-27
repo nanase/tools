@@ -27,9 +27,13 @@ interface Props {
 }
 const { ratio, mono, song } = Astro.props;
 const SRCS = [
-  ['mic', 'マイク', 'マイク・ライン入力。エコー除去・ノイズ抑制・自動音量調整なし。モノラルは CH1 と CH2 に同じ音'],
+  [
+    'mic',
+    'マイク',
+    'マイク・ライン入力（エコー除去・ノイズ抑制・自動音量調整はオフ）。モノラルの音は CH1 と CH2 の両方に入る',
+  ],
   ['file', 'ファイル', 'WAV・MP3・FLAC など'],
-  ['test', 'テスト信号', 'この端末の中で作る音（マイクを通さず表示）'],
+  ['test', 'テスト信号', 'ページ内で生成する信号（マイクは使わない）'],
 ] as const;
 ---
 <Panel hid="hd-in" title="入力" class="a-in">
@@ -40,8 +44,8 @@ const SRCS = [
   <p class="msg in-msg" id="in-msg" aria-live="polite"></p>
   <p class="msg in-msg" id="in-fileAway" aria-live="polite"></p>
   <div class="ptab" id="in-tab" data-src="mic">
-    <FilePick btnId="fileBtn" inId="fileIn" msgId="m-file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac" sub="WAV・MP3・FLAC など。この枠へのドロップも可。終わると先頭へ">
-      {song && <Fragment slot="btn"><button type="button" id="songBtn" title="リサジューで見ると図形になる短い曲を鳴らす">見本の曲</button></Fragment>}
+    <FilePick btnId="fileBtn" inId="fileIn" msgId="m-file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac" sub="WAV・MP3・FLAC など（このパネルへのドロップも可）。再生が終わると先頭に戻る">
+      {song && <Fragment slot="btn"><button type="button" id="songBtn" title="リサジュー表示で図形になる短い曲を再生">サンプル曲</button></Fragment>}
       <div class="seek"><div class="sl"><input type="range" id="seek" min="0" max="1000" step="1" value="0" style="--p:0" aria-label="再生位置" disabled></div><p class="msg" id="m-pos">0:00 / 0:00</p></div>
     </FilePick>
     <ChoiceRow k="tw" name="波形" choices={WAVES} value="sine" layout="chips" wide />

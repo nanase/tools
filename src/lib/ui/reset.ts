@@ -129,8 +129,8 @@ function sync(): void {
     if (n && b.dataset.n !== String(n)) {
       b.dataset.n = String(n);
       b.innerHTML = `${ICON}<span>${n}</span>`;
-      b.title = `この枠の ${t}を既定値に戻す`;
-      b.setAttribute('aria-label', `この枠の ${t}の入力を既定値に戻す`);
+      b.title = `このパネルの ${t}を既定値に戻す`;
+      b.setAttribute('aria-label', `このパネルの ${t}の入力を既定値に戻す`);
     }
     /* 出し入れと件数が変わったときだけ測る（ドラッグの間に何度も測らない） */
     if (n !== was) fitBtn(p);

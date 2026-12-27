@@ -158,7 +158,7 @@ export class SourcePanel {
   fail(e: PlayerError): void {
     const { source, file } = this.o.player,
       mine = source === 'file';
-    if (e === 'audio') this.trouble = '音を出せませんでした';
+    if (e === 'audio') this.trouble = '音を出せませんでした。';
     else {
       this.trouble = mine ? 'このファイルは再生できません。' : '音源を読み込めません。';
       this.note(this.trouble, mine ? (file?.name ?? '') : '', true);

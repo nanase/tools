@@ -92,7 +92,9 @@ describe('音声ファイルの読み込み', () => {
       },
     });
     await pick(file('c.wav'));
-    expect(msg.textContent).toBe('このファイルを読み込めませんでした（WAV・MP3・FLAC など）');
+    expect(msg.textContent).toBe(
+      'このファイルを読み込めませんでした。WAV・MP3・FLAC などの音声ファイルを選んでください。',
+    );
     expect(msg.cls.has('er')).toBe(true);
     expect(taken).toEqual([]);
     expect(loaded()).toBe(0);
@@ -128,7 +130,7 @@ describe('音声ファイルの読み込み', () => {
     ]) {
       const { pick, msg, taken } = setup({ context });
       await pick(file('e.wav'));
-      expect(msg.textContent).toBe('この環境では音声を扱えません');
+      expect(msg.textContent).toBe('この環境では音声を扱えません。');
       expect(msg.cls.has('er')).toBe(true);
       expect(taken).toEqual([]);
     }
@@ -227,7 +229,9 @@ describe('ファイルの行を出していないとき', () => {
     expect(note.cls.has('er')).toBe(false);
     fail();
     await flush();
-    expect(note.textContent).toBe('このファイルを読み込めませんでした（WAV・MP3・FLAC など）');
+    expect(note.textContent).toBe(
+      'このファイルを読み込めませんでした。WAV・MP3・FLAC などの音声ファイルを選んでください。',
+    );
     expect(note.cls.has('er')).toBe(true);
   });
   it('読めたら、行の外の知らせを消す', async () => {

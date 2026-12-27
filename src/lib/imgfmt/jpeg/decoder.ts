@@ -198,7 +198,7 @@ export function decode(d: Uint8Array, up: Up = 'lin', opts: DecodeOpts = {}): De
       }
     else if (m === 0xc0 || m === 0xc1 || (tol && m >= 0xc2 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc)) {
       if (m > 0xc1) bad('not-baseline', p - 2, '');
-      if (d[q] !== 8 && !tol) throw new Error('8 ビットの標本にだけ対応します');
+      if (d[q] !== 8 && !tol) throw new Error('8 ビットのサンプルにだけ対応します');
       H = u16(q + 1);
       W = u16(q + 3);
       const n = d[q + 5];

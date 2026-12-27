@@ -38,7 +38,7 @@ const AX_LO = 21,
 const xOf = (n: number) => (100 * (Math.min(AX_HI, Math.max(AX_LO, n)) - AX_LO)) / (AX_HI - AX_LO);
 const NONE = 'none';
 /** パートを 1 つも選んでいないときのメッセージ（演奏できないので、再生ボタンが効かない理由を出す） */
-export const NO_PART = 'パートを選んでください';
+export const NO_PART = 'パートを選んでください。';
 
 export class MidiFileBox {
   smf: Smf | null = null;

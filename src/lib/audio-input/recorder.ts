@@ -46,7 +46,7 @@ export class Recorder {
     this.starts++;
     const ac = this.ac();
     if (!ac || !navigator.mediaDevices?.getUserMedia || !ac.audioWorklet) {
-      this.msg = 'この環境ではマイクを使えません';
+      this.msg = 'この環境ではマイクを使えません。';
       this.onChange();
       return;
     }
@@ -138,7 +138,7 @@ export class Recorder {
     this.onChange();
     if (x.length > fs * 0.5) this.onDone(x, fs);
     else {
-      this.msg = '短すぎます。0.5 秒以上録ってください';
+      this.msg = '録音が短すぎます。0.5 秒以上録音してください。';
       this.onChange();
     }
   }

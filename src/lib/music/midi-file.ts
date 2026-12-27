@@ -156,8 +156,8 @@ export function meterOf(starts: readonly number[]): [number, number][] {
  */
 export function unreadableMsg(name: string, err: unknown): string {
   return err instanceof SmfError && err.message
-    ? `${name} を読めませんでした。${err.message}`
-    : `${name} を読めませんでした`;
+    ? `${name} を読み込めませんでした。${err.message}。`
+    : `${name} を読み込めませんでした。`;
 }
 
 /** 同時に始まるとみなす時間の差 [拍] */

@@ -69,7 +69,7 @@ export function initShare(): void {
         await navigator.clipboard.writeText(b.dataset.copy ?? '');
         show('コピーしました');
       } catch {
-        show('コピーできませんでした');
+        show('コピーできませんでした。');
       }
     });
   }

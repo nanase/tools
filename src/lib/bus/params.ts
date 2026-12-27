@@ -26,7 +26,7 @@ export const byteParam = <K extends string>(k: K, nm: string, v: number): ParamD
   notation: 'plain',
   inputmode: 'decimal',
   format: { input: String, view: hex, step: hex, text: (x) => `${hex(x)}（${x}）` },
-  bad: '0〜255 の数を入れてください（例 42）',
+  bad: '0〜255 の数値を入力してください（例: 42）。',
   pre: [
     [0, '0x00'],
     [42, '0x2A'],

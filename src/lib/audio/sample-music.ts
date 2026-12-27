@@ -3,9 +3,9 @@ import { mulberry32 as rng } from '@lib/num/rng';
 
 export type MusicName = 'mix' | 'drums' | 'pluck' | 'pad';
 export const MUSIC: readonly (readonly [MusicName, string, string])[] = [
-  ['mix', '混ぜた音', '打楽器・撥弦・持続音のステレオ'],
+  ['mix', 'ミックス', '打楽器・撥弦・持続音のステレオ'],
   ['drums', '打楽器', 'バスドラム・スネア・ハイハット・シンバル'],
-  ['pluck', '撥弦', 'Karplus-Strong の旋律'],
+  ['pluck', '撥弦', '弦をはじく音の旋律（Karplus-Strong 合成）'],
   ['pad', '持続音', '倍音の多い和音'],
 ];
 

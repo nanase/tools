@@ -180,7 +180,7 @@ export function accept(d: ParamDef, v: number): boolean {
 }
 
 /** 読めないときのメッセージ */
-export const badText = (d: ParamDef): string => d.bad ?? '読めない値です（例 4.7k・4k7・100n・1e3）';
+export const badText = (d: ParamDef): string => d.bad ?? '数値を入力してください（例: 4.7k・4k7・100n・1e3）。';
 
 export interface Resolved {
   /** 確定する値 */

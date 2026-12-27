@@ -19,7 +19,7 @@ export const REF: ParamDef & { k: 'ref' } = {
   notation: 'plain',
   inputmode: 'decimal',
   ph: '例 442',
-  bad: '読めない値です（例 440・442・415）',
+  bad: '数値を入力してください（例: 440・442・415）。',
   pre: [
     [415, '415'],
     [440, '440'],
@@ -39,7 +39,7 @@ export const TRANSPOSE: ParamDef & { k: 'tr' } = {
   nm: 'トランスポーズ',
   sym: '',
   name: 'トランスポーズ',
-  sub: '曲と MIDI 機器の音を半音ずつ上げ下げ（パーカッションは移さない）',
+  sub: '曲と MIDI 機器の音を半音単位で上げ下げ（パーカッションは対象外）',
   unit: '半音',
   min: -12,
   max: 12,
@@ -55,7 +55,7 @@ export const TRANSPOSE: ParamDef & { k: 'tr' } = {
       w = Math.round(c);
     return [w, c !== v ? `${semT(v)} は範囲外のため${w === 12 ? '上限' : '下限'} ${semT(w)} にしました` : ''];
   },
-  bad: '読めない値です（例 −2・+5）',
+  bad: '数値を入力してください（例: −2・+5）。',
   pre: [
     [-12, '−12'],
     [0, '0'],
