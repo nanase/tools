@@ -15,7 +15,7 @@ export interface Story {
   from: string;
   to: string;
   say: string;
-  /** 送ってからの時間。届いた後は往復の時間、返事をあきらめた後は null [ms] */
+  /** 送ってからの時間。届いた後は往復の時間、応答をあきらめた後は null [ms] */
   ms: number | null;
   arrived: boolean;
 }
@@ -26,7 +26,7 @@ export function story(tool: Tool, s: Show, t: number): Story {
     hub = NODES[p.hub];
   /** 行き。送信元は PC、宛先はいつもサーバ */
   const go = (ttl: number, say: string) => ({ m: 'req' as Msg, ttl, from: NODES[0].addr, to: TARGET, say });
-  /** 帰り。送信元は返事を作った機器、宛先は PC */
+  /** 帰り。送信元は応答を作った機器、宛先は PC */
   const come = (m: Msg, ttl: number, say: string) => ({ m, ttl, from: hub.addr, to: NODES[0].addr, say });
   if (!span) {
     const last = p.steps[p.steps.length - 1];
@@ -49,18 +49,18 @@ export function story(tool: Tool, s: Show, t: number): Story {
       return come(
         step.m,
         step.ttl,
-        step.m === 'exc' ? `${hub.name}からの知らせが PC へ戻る` : 'サーバからの返事が PC へ戻る',
+        step.m === 'exc' ? `${hub.name}からの時間超過メッセージが PC へ戻る` : 'サーバからの応答が PC へ戻る',
       );
     const m = backMsg(p) as Msg;
     if (m === 'exc')
       return go(
         0,
-        `${hub.name}で TTL が 0 になり破棄。${b - a > 10 ? '中継を優先し、知らせは後回し' : '知らせを作って PC へ返す'}`,
+        `${hub.name}で TTL が 0 になり破棄。${b - a > 10 ? '中継を優先し、時間超過メッセージは後回し' : '時間超過メッセージを作って PC へ返す'}`,
       );
-    /* 前半は着いた要求、後半は作った返事を見せる */
+    /* 前半は着いた要求、後半は作った応答を見せる */
     if (t - span.t0 < (span.t1 - span.t0) / 2)
       return go(p.steps.filter((x) => x.m === 'req').at(-1)?.ttl ?? 0, 'サーバへ到着');
-    return come(m, 64, tool === 'ping' ? 'サーバが返事を作成' : 'サーバのポートが閉じているので、知らせを作成');
+    return come(m, 64, tool === 'ping' ? 'サーバがエコー応答を作成' : 'サーバのポートが閉じているので、ポート到達不能メッセージを作成');
   };
   return { ...now(), ms, arrived: false };
 }
@@ -80,15 +80,15 @@ function doneSay(tool: Tool, p: Probe): string {
   if (p.m === 'echo') return `残りの TTL は ${p.back}。帰りに ${64 - p.back} 台のルータを通った`;
   if (p.m === 'port') return 'サーバに届いたことが分かり、調査を終了';
   const who = NODES[p.at].name;
-  return tool === 'ping' ? `${who}から時間超過が届いた。サーバには届いていない` : `${who}のアドレスが判明`;
+  return tool === 'ping' ? `${who}から時間超過メッセージが届いた。パケットはサーバに届いていない` : `${who}のアドレスが判明`;
 }
 const GIVE_UP: Record<Tool, string> = {
-  ping: '1 秒待っても返事がないので時間切れ',
-  trace: '5 秒待っても返事がないので * を表示',
+  ping: '1 秒待っても応答がないのでタイムアウト',
+  trace: '5 秒待っても応答がないので * を表示',
 };
 const lostSay = (p: Probe): string =>
   p.end === 'silent'
-    ? `${NODES[p.at].name}で破棄。知らせは送られない`
+    ? `${NODES[p.at].name}で破棄。時間超過メッセージは送られない`
     : p.end === 'lost'
-      ? '海底ケーブルの混雑でパケットが消えた'
-      : 'サーバからの返事がない';
+      ? '海底ケーブルの混雑でパケットが失われた'
+      : 'サーバからの応答がない';

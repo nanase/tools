@@ -1,4 +1,4 @@
-/** ping と traceroute の計算。1 個のパケットの往復を、実際の時間 [ms] の区間の並びにする。値の出どころは SOURCES.md */
+/** ping と traceroute の計算。1 個のパケットの往復を、実際の時間 [ms] の区間の並びにする。値の出典は SOURCES.md */
 import { mulberry32 } from '@lib/num/rng';
 
 export interface Node {
@@ -32,28 +32,28 @@ export const SEA_KM = 9600;
 export type Tool = 'ping' | 'trace';
 export type Scene = 'normal' | 'silent' | 'slow' | 'jam' | 'loop' | 'down';
 export const SCENES: readonly { v: Scene; name: string; note: string }[] = [
-  { v: 'normal', name: 'ふだんどおり', note: 'すべてのルータが返事をする' },
-  { v: 'silent', name: '返事をしないルータ', note: '6 番目のルータは中継だけして返事をしない' },
-  { v: 'slow', name: '返事の遅いルータ', note: '3 番目のルータは返事を後回しにする' },
-  { v: 'jam', name: '混み合った海底ケーブル', note: '待ち時間がばらつき、一部のパケットが消える' },
-  { v: 'loop', name: '堂々めぐりの経路', note: '5 番目と 6 番目のルータが互いに送り返す' },
-  { v: 'down', name: '返事をしないサーバ', note: 'サーバに届いても返事がない' },
+  { v: 'normal', name: 'ふだんどおり', note: 'すべてのルータが応答する' },
+  { v: 'silent', name: '応答しないルータ', note: '6 番目のルータは中継だけして応答しない' },
+  { v: 'slow', name: '応答の遅いルータ', note: '3 番目のルータは応答を後回しにする' },
+  { v: 'jam', name: '混み合った海底ケーブル', note: '待ち時間がばらつき、一部のパケットが失われる' },
+  { v: 'loop', name: 'ルーティングループ', note: '5 番目と 6 番目のルータが互いに送り返す' },
+  { v: 'down', name: '応答しないサーバ', note: 'サーバに届いても応答がない' },
 ];
-/** 返事をしないルータと、返事の遅いルータの番号 */
+/** 応答しないルータと、応答の遅いルータの番号 */
 export const SILENT = 6;
 export const SLOW = 3;
 /** 「もしも」を選んだときに図のそばへ出す 1 行 */
 export function hint(tool: Tool, v: Scene): string {
   if (v === 'normal') return '';
   if (tool === 'ping' && (v === 'silent' || v === 'slow'))
-    return `${v === 'slow' ? SLOW : SILENT} 番目のルータは中継をいつもどおり続けるので、ping の結果は変わらない`;
+    return `${v === 'slow' ? SLOW : SILENT} 番目のルータは中継を通常どおり続けるので、ping の結果は変わらない`;
   return SCENES.find((s) => s.v === v)?.note ?? '';
 }
 
 /** 混み合った海底ケーブルで、パケットが消える所 */
 const LOST_AT = 0.52;
 
-/** 行きの要求・時間超過の知らせ・ping の返事・traceroute の最後の返事 */
+/** 行きの要求・時間超過メッセージ・ping の応答・traceroute の最後の応答 */
 export type Msg = 'req' | 'exc' | 'echo' | 'port';
 export interface Step {
   a: number;
@@ -74,15 +74,15 @@ export interface Probe {
   i: number;
   steps: Step[];
   end: End;
-  /** 返事をした・消えた所 */
+  /** 応答した・消えた所 */
   at: number;
-  /** 行きの終わり。返事はここから出る */
+  /** 行きの終わり。応答はここから出る */
   hub: number;
   m: Msg | null;
   rtt: number | null;
-  /** 届いた返事に残っている TTL */
+  /** 届いた応答に残っている TTL */
   back: number;
-  /** 着いた所で返事を作り終えるまで待つ区間 */
+  /** 着いた所で応答を作り終えるまで待つ区間 */
   wait: [number, number];
 }
 
@@ -101,7 +101,7 @@ export function send(tool: Tool, ttl0: number, i: number, c: Cond, rnd: () => nu
     dir = 1;
   const done = (end: End, m: Msg | null = null): Probe => {
     if (end !== 'reply' || !m) return { ttl0, i, steps, end, at, hub: at, m: null, rtt: null, back: 0, wait: [t, t] };
-    /* 返事を作る時間。ルータは中継を優先するので、着いた所で少し待つ */
+    /* 応答を作る時間。ルータは中継を優先するので、着いた所で少し待つ */
     const w0 = t,
       hub = at;
     t += 0.15 + rnd() * 0.35 + (c.scene === 'slow' && at === SLOW ? 38 + rnd() * 16 : 0);
@@ -141,7 +141,7 @@ export function send(tool: Tool, ttl0: number, i: number, c: Cond, rnd: () => nu
   }
 }
 
-/** 帰りに送られた知らせの種類。行きのうちに終わったら null */
+/** 帰りに送られたメッセージの種類。行きのうちに終わったら null */
 export const backMsg = (p: Probe): Msg | null => {
   const m = p.steps[p.steps.length - 1].m;
   return p.m ?? (m === 'req' ? null : m);
@@ -182,7 +182,7 @@ export function lines(tool: Tool, ps: readonly Probe[]): Line[] {
     L.push({ p: [], parts: [{ at: -2, s: `$ ping -c ${PINGS} ${TARGET}` }] });
     L.push({ p: [], parts: [{ at: -1, s: `PING ${TARGET} (${TARGET}): 56 data bytes` }] });
     ps.forEach((p, i) => {
-      /* 最後の 1 個は、返事がなくても何も出ずに集計へ進む */
+      /* 最後の 1 個は、応答がなくても何も出ずに集計へ進む */
       if (p.m === null && i === n - 1) return;
       const s =
         p.m === 'echo'

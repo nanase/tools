@@ -125,7 +125,7 @@
   .dn-mem{height:220px}
 }
 
-/* しくみの図。線と塗りの名前は how.ts の頭にある */
+/* しくみの図。線と塗りの名前は how.ts の先頭にある */
 .dn-how svg{max-width:220px}
 .dn-how text{fill:var(--ink-2);font:600 9px var(--sans)}
 .dn-how .dn-h-mono{font-family:var(--mono)}

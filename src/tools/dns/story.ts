@@ -60,15 +60,15 @@ function answer(from: Srv, r: Rec): [label: string, say: string] {
   if (r.kind === 'ns')
     return [`${r.key} のサーバはこちら`, `${srvName(from)}が ${srvName(r.key as Srv)}のアドレスを教えます。`];
   return r.kind === 'a'
-    ? [r.val, `${srvName(from)}がアドレスを答えます。`]
-    : ['その名前はありません', `${srvName(from)}が、その名前はないと答えます。`];
+    ? [r.val, `${srvName(from)}がアドレスを回答します。`]
+    : ['その名前はありません', `${srvName(from)}が「その名前はない」と回答します。`];
 }
 /** i 番目に聞くサーバへの問い合わせの説明 */
 function asking(to: Srv, i: number): string {
   if (i) return `教わった${/^[a-z]/.test(srvName(to)) ? ' ' : ''}${srvName(to)}に問い合わせます。`;
   return level(to)
     ? `${srvName(to)}のアドレスはキャッシュにあるので、直接問い合わせます。`
-    : 'どのサーバに聞けばよいか分からないので、ルートサーバから始めます。';
+    : 'どのサーバに問い合わせればよいか分からないので、ルートサーバから始めます。';
 }
 
 /** 問い合わせからサイトへ着くまでの動き */
@@ -106,7 +106,7 @@ export function plan(w: World, a: Ask): { moves: Move[]; end: number } {
             to: 'home',
             tone: toneOf(w, rec),
             label: rec.val,
-            say: by === 'ks' ? 'キャッシュに答えがあるので、そのまま返します。' : `調べた答えを ${h} に返します。`,
+            say: by === 'ks' ? 'キャッシュにあるアドレスをそのまま返します。' : `調べた結果を ${h} に返します。`,
             put: { at: a.home, rec },
           }
         : {
@@ -114,7 +114,7 @@ export function plan(w: World, a: Ask): { moves: Move[]; end: number } {
             to: 'home',
             tone: 'ng',
             label: '調べられませんでした',
-            say: `調べられなかったことを ${h} に知らせます。`,
+            say: `調べられなかったことを ${h} に伝えます。`,
           },
     );
   if (rec?.kind === 'a') {
@@ -131,7 +131,7 @@ export function plan(w: World, a: Ask): { moves: Move[]; end: number } {
           ? `${mine}にあるアドレスへ接続します。`
           : 'サイトへ接続します。',
     });
-  } else if (by === 'home') wait('home', 1, `${h} のキャッシュに、その名前はないという答えが残っています。`);
+  } else if (by === 'home') wait('home', 1, `${h} のキャッシュに「その名前はない」という回答が残っています。`);
   return { moves, end: at + 0.35 };
 }
 
@@ -142,7 +142,7 @@ export function outcome(w: World, a: Ask): [text: string, tone: Tone] {
   if (w.stale(a.rec)) return ['引っ越し前のサイト', 'old'];
   return [a.rec.val === MOVED ? '引っ越し先のサイト' : '開けた', 'ok'];
 }
-/** 結果の一覧に出す、答えの見つかった所 */
+/** 結果の一覧に出す、回答の見つかった所 */
 export const foundAt = (a: Ask): string =>
   a.by === 'home'
     ? '家のキャッシュ'
@@ -159,9 +159,9 @@ export function ending(w: World, a: Ask): string {
     n = a.steps.length;
   if (a.rec && w.stale(a.rec))
     return `${a.by === 'home' ? h : k} のキャッシュに古いアドレスが残っていたので、引っ越し前のサイトにつながりました。`;
-  if (a.by === 'home') return `${h} のキャッシュに答えがあり、問い合わせずに済みました。`;
+  if (a.by === 'home') return `${h} のキャッシュにあったので、問い合わせずに済みました。`;
   if (a.ksLost) return `キャッシュサーバから応答がなく、${h} では開けませんでした。`;
-  if (a.by === 'ks') return `${k} のキャッシュに答えがあり、ほかのサーバには問い合わせませんでした。`;
+  if (a.by === 'ks') return `${k} のキャッシュにあったので、ほかのサーバには問い合わせませんでした。`;
   if (a.rec)
     return `${k} が ${n} か所に問い合わせて、${a.rec.kind === 'no' ? 'その名前はないと分かりました。' : 'アドレスが分かりました。'}`;
   return `${srvName(a.steps[n - 1].to)}から応答がなく、アドレスが分かりませんでした。`;
@@ -170,7 +170,7 @@ export function ending(w: World, a: Ask): string {
 interface Todo {
   h: Home;
   n: string;
-  /** 済んだと見なす、答えの出どころ */
+  /** 済んだと見なす、回答の取得元 */
   by: readonly Ask['by'][];
   text: string;
 }
@@ -192,18 +192,18 @@ export const TRY: Readonly<Record<Scene, { todo: readonly Todo[]; end: string }>
         h: 0,
         n: 'www.example.com',
         by: ['ks'],
-        text: '家 1 のキャッシュから www.example.com を削除して、もう一度開く',
+        text: '家 1 のキャッシュから www.example.com を削除してもう一度開く',
       },
-      { h: 0, n: 'www.example.com', by: ['srv'], text: '時間を {T}進めて、家 1 から開く' },
+      { h: 0, n: 'www.example.com', by: ['srv'], text: '時間を {T}進めて家 1 から開く' },
     ],
-    end: '有効期間が過ぎると問い合わせ直すので、新しいアドレスに切り替わります。',
+    end: '有効期間が過ぎると改めて問い合わせるので、新しいアドレスに切り替わります。',
   },
   auth: {
     todo: [
       { h: 2, n: 'www.example.com', by: ['fail'], text: '家 3 から開く' },
-      { h: 0, n: 'www.example.com', by: ['fail'], text: '時間を {T}進めて、家 1 から開く' },
+      { h: 0, n: 'www.example.com', by: ['fail'], text: '時間を {T}進めて家 1 から開く' },
     ],
-    end: '有効期間が過ぎると、止まっている権威サーバに問い合わせることになり、開けなくなります。',
+    end: '有効期間が過ぎると停止中の権威サーバに問い合わせることになり、開けなくなります。',
   },
   tld: {
     todo: [
@@ -224,7 +224,7 @@ export const TRY: Readonly<Record<Scene, { todo: readonly Todo[]; end: string }>
       { h: 0, n: 'blog.example.com', by: ['fail'], text: '家 1 から blog.example.com を開く' },
       { h: 2, n: 'www.example.com', by: FOUND, text: '家 3 から開く' },
     ],
-    end: '影響を受けるのは、止まったキャッシュサーバを使う家だけです。',
+    end: '影響を受けるのは停止したキャッシュサーバを使う家だけです。',
   },
 };
 /** 場面ごとの試すことの進み具合。後のものを先に済ませたら、それより前も済んだことにする */

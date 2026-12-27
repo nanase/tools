@@ -16,7 +16,7 @@ const PH_TRY =
   '家 1 は 4 時間前に www.example.com を開いたので、キャッシュが残っています。\n次に試すこと\n家 1 から blog.example.com を開く';
 ---
 <ToolLayout id="dns" note="所要時間は計算による目安です。実際の DNS サーバには問い合わせません。">
-  <Fragment slot="desc">DNS はサイトの名前から IP アドレスを調べるしくみです。調べた結果は家の PC とキャッシュサーバに、有効期間（TTL）が過ぎるまでキャッシュされます。キャッシュがあれば問い合わせを省けますが、サイトが引っ越して IP アドレスが変わっても、有効期間が過ぎるまでは引っ越し前のアドレスへ接続します。</Fragment>
+  <Fragment slot="desc">DNS はサイトの名前から IP アドレスを調べるしくみです。調べた結果は、家の PC とキャッシュサーバに有効期間（TTL）が過ぎるまでキャッシュされます。キャッシュがあれば問い合わせを省けますが、サイトが引っ越して IP アドレスが変わっても、有効期間が過ぎるまでは引っ越し前のアドレスへ接続します。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-map" title="DNS サーバの階層と問い合わせ" fixed>
@@ -49,7 +49,7 @@ const PH_TRY =
       <p class="dn-key static">
         <span style="--c:var(--ink-3)"><i></i>管理を任せる先（奥から手前へ）</span>
         <span style="--c:var(--dn-q)"><i></i>問い合わせ</span>
-        <span style="--c:var(--dn-ref)"><i></i>次に聞くサーバの案内</span>
+        <span style="--c:var(--dn-ref)"><i></i>次に問い合わせるサーバの案内</span>
         <span style="--c:var(--dn-ok)"><i></i>アドレスの回答</span>
         <span style="--c:var(--dn-old)"><i></i>引っ越し前のアドレス</span>
         <span>図のサーバを押すと停止・再開</span>

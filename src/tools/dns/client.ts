@@ -113,7 +113,7 @@ const list = (sel: string, who: () => string, cache: () => Map<string, unknown>)
   new CacheList($(sel), (k) => {
     settle();
     cache().delete(k);
-    last = `${who()}のキャッシュから、${k} を削除しました。`;
+    last = `${who()}のキャッシュから ${k} を削除しました。`;
     clock.paint();
   });
 const mine = list(
@@ -208,7 +208,7 @@ $('#dn-time').addEventListener('click', (e) => {
     if (RM.matches) settle();
   } else {
     w.clear();
-    last = '家とキャッシュサーバのキャッシュを、すべて削除しました。';
+    last = '家とキャッシュサーバのキャッシュをすべて削除しました。';
   }
   clock.paint();
 });
