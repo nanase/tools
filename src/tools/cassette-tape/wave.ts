@@ -3,7 +3,7 @@ import { type Cause, PASS } from './causes';
 import { type Frame, isLong } from './look';
 import { INK, levels, ORIG_TEXT, pitch, TAPE, text, waves } from './paint';
 
-/** env は、位置 [標本] の音の大きさ */
+/** env は、位置 [サンプル] の音の大きさ */
 export function drawWave(
   g: CanvasRenderingContext2D,
   w: number,
@@ -31,7 +31,7 @@ export function drawWave(
   g.stroke();
   g.setLineDash([]);
   const wide = w > 560;
-  if (wide || !name) text(g, '今読む所', w / 2, 14, { size: 12, align: 'center' });
+  if (wide || !name) text(g, '今読む位置', w / 2, 14, { size: 12, align: 'center' });
   text(g, `元の音${name}`, 14, 14, { color: ORIG_TEXT });
   text(g, `テープの音${name}`, 14 + (name ? 124 : 60), 14, { color: TAPE });
   if (!isLong(c.id))

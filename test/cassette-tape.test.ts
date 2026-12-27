@@ -256,7 +256,7 @@ describe('図の流れる速さ', () => {
       l.jump(c, t);
       for (let i = 0; i < 60 * 9; i++) {
         const { at, cuts } = l;
-        /* 音の位置の知らせは、少し前後に揺れる */
+        /* 音の位置の通知は、少し前後に揺れる */
         s.pos = ((20 + i * DT + 0.004 * Math.sin(i)) % 24) * FS;
         l.step(c, t, DT, 1);
         if (l.cuts === cuts) expect(Math.abs((l.at - at) / usual - 1), `${c.id} ${i}`).toBeLessThan(0.1);
@@ -333,7 +333,7 @@ describe('音の切り替え', () => {
   const n = CHUNK * 4,
     flat = (v: number, len = n): Stereo => [new Float32Array(len).fill(v), new Float32Array(len).fill(v)],
     piece = (v: number): Stereo => flat(v, CHUNK + TAIL);
-  /** k 標本を鳴らし、左の音を返す */
+  /** k サンプルを鳴らし、左の音を返す */
   const run = (h: Heads, k: number): Float32Array => {
     const out = new Float32Array(k);
     for (let i = 0; i < k; i += 128) {
@@ -343,7 +343,7 @@ describe('音の切り替え', () => {
     }
     return out;
   };
-  /** 隣り合う標本の差の最大 */
+  /** 隣り合うサンプルの差の最大 */
   const leap = (y: Float32Array, from = 0): number => {
     let m = 0;
     for (let i = 1; i < y.length; i++) m = Math.max(m, Math.abs(y[i] - (i ? y[i - 1] : from)));

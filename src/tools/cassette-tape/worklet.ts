@@ -30,7 +30,7 @@ interface Swap {
   base: number;
   k: number;
 }
-/** 1 標本で進む割合: 再生と停止・元の音との切り替え・テープの音の入れ替え */
+/** 1 サンプルで進む割合: 再生と停止・元の音との切り替え・テープの音の入れ替え */
 const OPEN = 0.004,
   MIX = 0.0022,
   SWAP = 1 / 440;
@@ -74,7 +74,7 @@ export class Heads {
       this.swaps.push({ d: r.made[c]?.d ?? null, base: c * r.chunk, k: 1 });
     r.made[c] = p;
   }
-  /** 1 標本を o の k 番目に書く */
+  /** 1 サンプルを o の k 番目に書く */
   private step(r: Reel, o: Float32Array[], k: number): void {
     const { i } = this,
       n = r.src[0].length,
@@ -82,7 +82,7 @@ export class Heads {
       j = i - c * r.chunk,
       p = r.made[c];
     if (!j) {
-      /* 前の区切りと条件が違うか、くり返しの継ぎ目なら（回転むらで位置がずれる）、前の区切りの余分な所からつなぐ */
+      /* 前の区切りと条件が違うか、繰り返しの継ぎ目なら（回転むらで位置がずれる）、前の区切りの余分な部分からつなぐ */
       const b = (c || Math.floor(n / r.chunk)) - 1,
         q = r.made[b];
       if (q && (!c || q.ver !== p?.ver)) this.swaps.push({ d: q.d, base: b * r.chunk, k: 1 });
@@ -123,7 +123,7 @@ export class Heads {
   }
 }
 
-/** 位置を知らせる間隔 [標本] */
+/** 位置を通知する間隔 [サンプル] */
 const REPORT = 1024;
 if (typeof registerProcessor === 'function')
   registerProcessor(

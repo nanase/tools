@@ -4,7 +4,7 @@ import { drawCopies, drawPlies } from './cut-plies';
 import { drawTape } from './cut-tape';
 import type { Frame } from './look';
 
-/** env は、位置 [標本] の音の大きさ */
+/** env は、位置 [サンプル] の音の大きさ */
 export function drawCut(g: CanvasRenderingContext2D, w: number, h: number, f: Frame, env: (s: number) => number): void {
   const b = g.createRadialGradient(w * 0.45, h * 0.3, 0, w * 0.45, h * 0.3, Math.max(w, h) * 0.8);
   b.addColorStop(0, '#39434a');

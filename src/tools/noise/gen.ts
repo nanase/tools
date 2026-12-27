@@ -1,7 +1,7 @@
 /**
  * ノイズの生成器（DOM に依存しない。AudioWorklet とメインスレッドで共用）。
  * design() が設定から生成の条件（Spec。実効値をそろえる倍率など、重い計算はここ）を作り、
- * Gen が Spec と乱数の種から 1 標本ずつ作る。どのノイズも実効値を LEVEL_DB（AES17 の dBFS）にそろえる
+ * Gen が Spec と乱数のシードから 1 サンプルずつ作る。どのノイズも実効値を LEVEL_DB（AES17 の dBFS）にそろえる
  */
 
 import { Brown, energy, type Filtered, grayTarget, makeFilt, resp, settle } from '@lib/dsp/noise-color';
@@ -41,7 +41,7 @@ export const LEVEL_DB = -20;
 export const RMS = dbToAmp(LEVEL_DB) / Math.SQRT2;
 /** Voss–McCartney の行の数 */
 export const VOSS_ROWS = 12;
-/** LFSR の実効値を測る長さ（標本） */
+/** LFSR の実効値を測る長さ（サンプル） */
 const LFSR_MEASURE = 1 << 16;
 
 /** 生成の条件 */
@@ -51,12 +51,12 @@ export interface Spec {
   fs: number;
   /** 出力に掛ける倍率（実効値をそろえる） */
   g: number;
-  /** 作り始めに捨てる標本の数（フィルタの状態を定常にする） */
+  /** 作り始めに捨てるサンプル数（フィルタの状態を定常にする） */
   warm: number;
-  /** ベルベット: パルスの間隔の平均（標本） */
+  /** ベルベット: パルスの間隔の平均（サンプル） */
   td: number;
   lf: LfsrCfg;
-  /** LFSR: 1 標本あたりのクロックの数 */
+  /** LFSR: 1 サンプルあたりのクロック数 */
   step: number;
   /** LFSR: 1 周期の出力の平均（引いて直流をなくす） */
   mu: number;
@@ -98,7 +98,7 @@ export function design(c: Cfg, fs: number): Spec {
   } else if (c.kind === 'lfsr') {
     const p = periodOf(c.lfsr);
     Object.assign(sp, { period: p.period, mu: p.mean, prim: p.prim, locked: p.locked, g: 1 });
-    /* 標本ごとの平均で小さくなる分も含めて、実際の出力の実効値を測ってそろえる */
+    /* サンプルごとの平均で小さくなる分も含めて、実際の出力の実効値を測ってそろえる */
     const x = new Float32Array(LFSR_MEASURE);
     new Gen(sp, 0).fill(x);
     let s2 = 0;
@@ -152,7 +152,7 @@ export class Gen {
   }
 }
 
-/** Voss–McCartney: 行 k は標本の番号の末尾の 0 の数が k のとき（2^(k+1) 標本ごと）に引き直す。白色の 1 行を足す */
+/** Voss–McCartney: 行 k はサンプルの番号の末尾の 0 の数が k のとき（2^(k+1) サンプルごと）に更新する。白色の 1 行を足す */
 function voss(r: Rng, g: number): () => number {
   const rows = new Float64Array(VOSS_ROWS).map(() => r.gauss());
   let n = 0;
@@ -188,7 +188,7 @@ function velvet(r: Rng, td: number, g: number): () => number {
 }
 
 /**
- * LFSR: クロックごとにビット 0 を ±1（0 が +1）にして保持し、標本の間隔で平均する（区間の積分）。
+ * LFSR: クロックごとにビット 0 を ±1（0 が +1）にして保持し、サンプリング間隔で平均する（区間の積分）。
  * 1 周期の平均 mu を引き、倍率 g を掛ける
  */
 function lfsr(sp: Spec): () => number {

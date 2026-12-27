@@ -11,13 +11,13 @@ import type { Part, Tape } from './tape';
 export interface Frame {
   id: CauseId;
   t: Tape;
-  /** ヘッドの所の位置 [標本]（小数つき）。図の真ん中 */
+  /** ヘッドの所の位置 [サンプル]（小数つき）。図の真ん中 */
   at: number;
-  /** at を曲の長さで折り返さずに数えたもの [標本]。くり返しの継ぎ目でも途切れさせない模様に使う */
+  /** at を曲の長さで折り返さずに数えたもの [サンプル]。繰り返しの継ぎ目でも途切れさせない模様に使う */
   run: number;
-  /** 曲の長さ [標本] */
+  /** 曲の長さ [サンプル] */
   n: number;
-  /** 図に出す長さ [標本] と、配列の先頭の位置 */
+  /** 図に出す長さ [サンプル] と、配列の先頭の位置 */
   span: number;
   from: number;
   /** 元の音・テープの磁気・読んだ音 */
@@ -38,7 +38,7 @@ export interface Frame {
 
 /** 図に見せる回転むらの、いちばん速い揺れ [Hz] */
 const SEEN = 5;
-/** 前後に余分に読む長さ [標本] と、窓の平均を引いて高い音だけを残すときの窓の片側 */
+/** 前後に余分に読む長さ [サンプル] と、窓の平均を引いて高い音だけを残すときの窓の片側 */
 const EXTRA = 12,
   WINDOWS = [4, 5];
 /** 高い音だけを残す（図に見せるためだけに使う） */
@@ -68,7 +68,7 @@ const CHASE = 0.1,
  * 移るときは流さず cuts を増やす。画面は前の図から新しい図へ重ねて替える（fade.ts）
  */
 export class Look {
-  /** 見ている位置 [標本] */
+  /** 見ている位置 [サンプル] */
   at = 0;
   /** 位置が飛んだ回数 */
   cuts = 0;
@@ -99,7 +99,7 @@ export class Look {
     const long = this.s.n / FS,
       now = p / FS + 0.1,
       ideal = id === 'drop' ? 0.024 : 0.05,
-      /* 曲はくり返すので、終わりの先は初めの傷みにつながる */
+      /* 曲は繰り返すので、終わりの先は初めの傷みにつながる */
       all = spots(id, t[id], 0, long)
         .filter((q) => q.at >= 0 && q.at < long && (id === 'fold' || onTrack(q, 0)))
         .map((q) => (q.at < now ? { ...q, at: q.at + long } : q))
@@ -146,7 +146,7 @@ export class Look {
   step(c: Cause, t: Tape, dt: number, pace: number): void {
     const { n, pos } = this.s;
     if (isLong(c.id)) {
-      /* 音の位置の知らせは細かく揺れるので、同じ速さで進めながら少しずつ合わせる */
+      /* 音の位置の通知は細かく揺れるので、同じ速さで進めながら少しずつ合わせる */
       this.at += dt * FS;
       const off = mod(pos - this.at + n / 2, n) - n / 2;
       if (Math.abs(off) > LOST * FS) this.to(pos);
@@ -160,7 +160,7 @@ export class Look {
       this.wait = STAY;
     } else this.at += ((c.span * FS) / PASS) * dt * pace;
   }
-  /** 図を引いて ds [標本] だけ動かす */
+  /** 図を引いて ds [サンプル] だけ動かす */
   drag(ds: number): void {
     this.at += ds;
     this.wait = HOLD;
@@ -209,7 +209,7 @@ export class Look {
   }
 }
 
-/** 配列 a の、位置 s [標本] の値。間は 3 次の曲線でつなぐ */
+/** 配列 a の、位置 s [サンプル] の値。間は 3 次の曲線でつなぐ */
 export const pick = (f: Frame, a: Float32Array, s: number): number => {
   const q = s - f.from,
     i = Math.floor(q);
@@ -221,7 +221,7 @@ export const pick = (f: Frame, a: Float32Array, s: number): number => {
     p3 = a[i + 2];
   return p1 + 0.5 * u * (p2 - p0 + u * (2 * p0 - 5 * p1 + 4 * p2 - p3 + u * (3 * (p1 - p2) + p3 - p0)));
 };
-/** 位置 s [標本] の、しわで浮く高さの割合（0〜1） */
+/** 位置 s [サンプル] の、しわで浮く高さの割合（0〜1） */
 export const raised = (f: Frame, s: number): number => f.folds.reduce((a, q) => Math.max(a, lift(q, s / FS)), 0);
-/** 位置 s [標本] の速さのずれ（1 に対する割合）。速すぎて目で追えない揺れは除く */
+/** 位置 s [サンプル] の速さのずれ（1 に対する割合）。速すぎて目で追えない揺れは除く */
 export const sway = (f: Frame, s: number): number => drift(mod(s, f.n) / FS, f.t.wow, 0, SEEN);

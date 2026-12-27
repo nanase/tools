@@ -1,13 +1,13 @@
 /**
  * ノイズを鳴らす AudioWorklet。audio.ts が ?worker&url で読み込み、'noise-gen' として使う。
  * port で受け取った生成の条件（NoiseMsg）で表示と同じ生成器（gen.ts）を回し、出力の 2 チャンネルに同じ音を書く。
- * 書いた音は BLK 標本ずつ port で送り返す（表示は鳴らしている音そのものを描く）
+ * 書いた音は BLK サンプルずつ port で送り返す（表示は鳴らしている音そのものを描く）
  */
 import { Gen, type Spec } from './gen';
 
 export interface NoiseMsg {
   sp: Spec;
-  /** 条件の版（送り返す音に付ける） */
+  /** 条件のバージョン（送り返す音に付ける） */
   v: number;
   seed: number;
 }
@@ -16,7 +16,7 @@ export interface NoiseOut {
   v: number;
 }
 
-/** 条件を変えたときに前の音から移る時間（s）と、送り返す長さ（標本） */
+/** 条件を変えたときに前の音から移る時間（s）と、送り返す長さ（サンプル） */
 const XFADE_S = 0.02,
   BLK = 1024;
 
@@ -25,7 +25,7 @@ registerProcessor(
   class extends AudioWorkletProcessor {
     private g: Gen | null = null;
     private old: Gen | null = null;
-    /** 移り変わりの位置と長さ（標本） */
+    /** 切り替え中の位置と長さ（サンプル） */
     private xi = 0;
     private xn = 0;
     private v = 0;

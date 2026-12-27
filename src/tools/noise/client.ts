@@ -80,13 +80,13 @@ const S = {
 };
 /** 表示の標本化周波数（鳴らしている AudioContext に合わせる） */
 let fs = AFS;
-/** 書いた標本の通し番号、今の条件で書き始めた番号、スペクトラムに使った番号 */
+/** 書いたサンプルの通し番号、今の条件で書き始めた番号、スペクトラムに使った番号 */
 let wpos = 0,
   since = 0,
   rpos = 0;
 let spec: Spec;
 let gen: Gen;
-/** 条件の版（AudioWorklet が送り返す音に付く） */
+/** 条件のバージョン（AudioWorklet が送り返す音に付く） */
 let ver = 0;
 /** 条件を作り直す（次のフレームで） */
 let dirty = true;
@@ -272,7 +272,7 @@ function applyPreset(v: string): void {
 }
 
 /* ---------- 表示の切り替え ---------- */
-/** 種類で出す行と枠（ピンクの作り方は「その他」ごと出し入れする） */
+/** 種類ごとに表示する行とパネル（ピンクの作り方は「その他」ごと出し入れする） */
 function rows(): void {
   $('#g-gen').hidden = S.kind !== 'pink';
   $('#p-den').hidden = S.kind !== 'velvet';
@@ -328,7 +328,7 @@ async function setPlay(on: boolean): Promise<void> {
     axes();
     rebuild();
   }
-  syncSnd(ok ? '' : '音を出せませんでした');
+  syncSnd(ok ? '' : '音を出せませんでした。');
 }
 /** 鳴らしている間は、AudioWorklet が送り返す音を表示に使う（古い条件の音は捨てる） */
 audio.onData = (b, v) => {
@@ -389,7 +389,7 @@ function resetAnalysis(): void {
   fit = null;
   off = psdOffset(S.N, fs);
 }
-/** 半分ずつ重ねた区間を平均に足す（今の条件で書いた標本だけ） */
+/** 半分ずつ重ねた区間を平均に足す（今の条件で書いたサンプルだけ） */
 function analyze(): void {
   const hop = S.N / 2;
   if (rpos < since) rpos = since;
@@ -604,7 +604,7 @@ function axes(): void {
 /** 参照線（理想の形） */
 /**
  * 参照線の値（dBFS/Hz）。LFSR の繰り返しの線が FFT で分かれるとき（間隔が窓の帯域幅の 2 倍以上）は、
- * 線 1 本のパワー（包絡 × 線の間隔）を帯域幅で割った、線の頭の高さにする
+ * 線 1 本のパワー（包絡 × 線の間隔）を帯域幅で割った、線の先端の高さにする
  */
 function refDb(f: number): number {
   let v = idealDb(spec, f);
@@ -624,7 +624,7 @@ function refPath(): void {
   }
   $('#sp-ref').setAttribute('d', d);
   const sl = slopeOf(S.kind);
-  txt('#s-ref', S.kind === 'gray' ? 'A 特性の逆数' : S.kind === 'lfsr' ? 'sinc² の包絡' : `${signed(sl ?? 0)} dB/oct`);
+  txt('#s-ref', S.kind === 'gray' ? 'A 特性の逆数' : S.kind === 'lfsr' ? 'sinc² の包絡線' : `${signed(sl ?? 0)} dB/oct`);
 }
 function drawSpec(): void {
   let d = '';
@@ -769,8 +769,8 @@ function info(): void {
     sl === null
       ? S.kind === 'gray'
         ? '目標の傾きなし（A 特性の逆数）'
-        : '目標の傾きなし（クロックの整数倍で零）'
-      : `目標 ${signed(sl)} dB/oct · ${FIT_LO} Hz–${FIT_HI / 1000} kHz の 1/3 oct 帯`,
+        : '目標の傾きなし（クロックの整数倍で 0）'
+      : `目標 ${signed(sl)} dB/oct · ${FIT_LO} Hz–${FIT_HI / 1000} kHz の 1/3 oct バンド`,
   );
   if (S.kind !== 'lfsr') return;
   const p = spec.period,
@@ -779,7 +779,7 @@ function info(): void {
   html(
     '#o-pern',
     spec.locked
-      ? '止まったまま。初期値を変えてください'
+      ? '止まったままです。初期値を変えてください。'
       : p === null
         ? '16777216 ステップより長い'
         : spec.prim

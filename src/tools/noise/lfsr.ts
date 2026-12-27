@@ -53,7 +53,7 @@ export function stepper(c: LfsrCfg): (s: number) => number {
   return (s) => (((s >>> 1) ^ (s & 1 ? m : 0) ^ xm) >>> 0) >>> 0;
 }
 
-/** タップの位置（図の印）: フィボナッチは読み出すビット、ガロアは排他的論理和を足すビット */
+/** タップの位置（図のマーク）: フィボナッチは読み出すビット、ガロアは排他的論理和を足すビット */
 export function tapBits(c: LfsrCfg): number {
   const ex = (c.exps >>> 0) & full(c.n) & ~1;
   return c.form === 'fib' ? (ex | 1) >>> 0 : ((ex >>> 1) | (1 << (c.n - 1))) >>> 0;
@@ -272,7 +272,7 @@ export const PRESETS: readonly Preset[] = [
   {
     v: 'nes93',
     l: 'NES 短周期',
-    t: 'NES のノイズの短周期モード。帰還をビット 1 からビット 6 に変え、初期値 1 から 93 ステップで繰り返す（31 ステップの輪もある）',
+    t: 'NES のノイズの短周期モード。帰還をビット 1 からビット 6 に変え、初期値 1 から 93 ステップで繰り返す（31 ステップの周期もある）',
     c: { n: 15, exps: expsOf([6]), form: 'fib', xnor: false, init: 1 },
     clk: NES_CPU / NES_DIV,
   },
