@@ -128,7 +128,7 @@ export const MASK_TEXT = [
   '((<i>x</i> + <i>y</i>) mod 2 + <i>xy</i> mod 3) mod 2 = 0',
 ];
 
-/* ---------- 機能パターンの枠 ---------- */
+/* ---------- 機能パターンの配置 ---------- */
 /** モジュールの役割 */
 export const Role = {
   Data: 0,
@@ -168,7 +168,7 @@ export interface Frame {
 
 const frames = new Map<number, Frame>();
 
-/** バージョンの機能パターンの枠（データの値に依らない） */
+/** バージョンの機能パターンの配置（データの値によらない） */
 export function frame(ver: number): Frame {
   const hit = frames.get(ver);
   if (hit) return hit;

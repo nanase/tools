@@ -1,6 +1,6 @@
 /**
- * I2C のページの入口。設定が変わるたびに 1 回の通信を模擬し、その記録を再生位置に合わせて描く。
- * 開いた直後から再生し、終わりで少し止まってから頭へ戻る
+ * I2C のページのエントリポイント。設定が変わるたびに 1 回の通信をシミュレートし、その記録を再生位置に合わせて描く。
+ * 開いた直後から再生し、終わりで少し止まってから先頭へ戻る
  */
 
 import { fmtF, hex, resultMark } from '@lib/bus/format';
@@ -86,7 +86,7 @@ function showResult(s: Sim): void {
     t = ok ? (C.op === 'r' ? `成功 ${s.got.map(hex).join(' ')}` : '成功') : '';
   if (!ok) {
     if (E.vol > E.vil) t = 'Low にならない';
-    else if (!s.frames.some((f) => f.k === 'addr')) t = 'ビットを読めない';
+    else if (!s.frames.some((f) => f.k === 'addr')) t = 'ビットを読み取れない';
     else if (s.res === 'nack') t = 'NACK 応答なし';
     else if (s.res === 'nack-data') t = 'NACK 途中で中断';
     else if (s.res === 'ok') t = '読み違い';

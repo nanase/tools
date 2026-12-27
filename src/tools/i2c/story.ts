@@ -33,7 +33,7 @@ export function say(s: Sim, pt: number): Say {
   const f = frameAt(s, pt);
   if (!f) return { t: '待機 ― 2 本とも High', w: null };
   if (!frames.some((x) => x.k === 'addr') && pt > frames[0].t0 + s.T)
-    return { t: 'SCL が VIH に届かない ― ビットを読めない', w: 'x' };
+    return { t: 'SCL が VIH に届かない ― ビットを読み取れない', w: 'x' };
   switch (f.k) {
     case 'S':
       return { t: '開始 ― SCL が High のまま SDA ↓', w: 'm' };

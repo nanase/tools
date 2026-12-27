@@ -14,7 +14,7 @@ describe('I2C のバスの図の並べ方', () => {
       expect(boards[2].w).toBeCloseTo(boards[1].w);
     }
   });
-  it('プルアップ抵抗は、IC へ下りる枝に重ならない', () => {
+  it('プルアップ抵抗は、IC へ下りる配線に重ならない', () => {
     for (const [w, n] of cases) {
       const { tr, boards } = layout(w, n);
       expect(boards[0].at.gnd - tr).toBeGreaterThan(4);

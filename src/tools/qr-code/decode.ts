@@ -63,7 +63,7 @@ export function readVersion(m: Uint8Array, n: number): InfoRead & { ver: number 
 
 /* ---------- ビット列を読む ---------- */
 export interface ReadChar {
-  /** 文字（読めない値は U+FFFD） */
+  /** 文字（文字にできない値は U+FFFD） */
   s: string;
   /** データのビット列の中の範囲 */
   from: number;

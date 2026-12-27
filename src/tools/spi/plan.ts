@@ -1,5 +1,5 @@
 /**
- * バスの図の配置（DOM に依存しない）: 機器の基板と IC、線、端子の枝、ビットの通り道の座標。
+ * バスの図の配置（DOM に依存しない）: 機器の基板と IC、線、端子から線までの配線、ビットの通り道の座標。
  * 広い画面は機器を横 1 列に並べて線を奥に通し、狭い画面は縦に積んで線を左に通す
  */
 import type { Level } from './bus';
@@ -16,14 +16,14 @@ export interface Box {
   w: number;
   h: number;
 }
-/** 8 個の升と、右隣の入口の 1 升 */
+/** 8 個のマスと、右隣の入口の 1 マス */
 export interface RegGeo {
   x: number;
   y: number;
   cs: number;
   p: number;
   mid: number;
-  /** 出口（0 番の升）と入口の升の中心 */
+  /** 出口（0 番のマス）と入口のマスの中心 */
   out: number;
   slot: number;
 }
@@ -44,7 +44,7 @@ export interface Run {
   b: number;
   on: readonly [number, number] | null;
 }
-/** IC の端子から線までの枝 */
+/** IC の端子から線までの配線 */
 export interface Tap {
   run: Run;
   dev: number;
@@ -80,9 +80,9 @@ export interface RowSpec {
   lanes: number[];
   board: readonly [number, number];
   chip: readonly [number, number];
-  /** IC の縁と升の間 */
+  /** IC の縁とマスの間 */
   pad: number;
-  /** 升の列の上端 */
+  /** マスの列の上端 */
   reg: number;
   csMax: number;
 }
@@ -96,7 +96,7 @@ export interface ColSpec {
   rows: readonly (readonly [number, number])[];
   /** IC の左右の縁 */
   chip: readonly [number, number];
-  /** 基板の上端から IC の上端・IC の高さ・入口と出口の配線・升の列・SCK と CS の配線 */
+  /** 基板の上端から IC の上端・IC の高さ・入口と出口の配線・マスの列・SCK と CS の配線 */
   top: number[];
   chipH: number;
   inAt: number;

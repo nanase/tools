@@ -1,4 +1,4 @@
-/** SPI のページの波形の図: 通信全体の波形と解読の帯、今の位置の前後の拡大 */
+/** SPI のページの波形の図: 通信全体の波形と解読のバー、再生位置の前後の拡大 */
 
 import { hex } from '@lib/bus/format';
 import { timeAtX, zoomWin as zoomWindow } from '@lib/bus/wave';
@@ -18,7 +18,7 @@ interface WaveOpt {
   grid?: boolean;
   /** 読み取りの位置の点と値 */
   dots?: boolean;
-  /** 解読の帯 */
+  /** 解読のバー */
   band?: boolean;
   win?: { tA: number; tB: number };
 }
@@ -109,7 +109,7 @@ function wave(g: G, s: Sim, w: number, h: number, tA: number, tB: number, o: Wav
     }
     g.restore();
   });
-  /* 解読の帯: バイトごとに MOSI（上）と MISO（下） */
+  /* 解読のバー: バイトごとに MOSI（上）と MISO（下） */
   if (o.band) {
     const hb = 15,
       yb0 = h - BAND - 2;
@@ -166,7 +166,7 @@ function wave(g: G, s: Sim, w: number, h: number, tA: number, tB: number, o: Wav
 /** 拡大の範囲。幅 110 px に 1 クロックを目安に 4〜9 クロック、今の位置は左から 55 % */
 export const zoomWin = (s: Sim, pt: number, w: number): { tA: number; tB: number } =>
   zoomWindow(s.T, pt, w, { px: 110, min: 4, max: 9 });
-/** 通信全体の波形と解読。拡大している範囲を破線の枠で示す */
+/** 通信全体の波形と解読。拡大している範囲を破線で囲んで示す */
 export function drawWhole(c: HTMLCanvasElement, s: Sim, pt: number, zoomW: number): void {
   const sf = surface(c);
   if (!sf) return;

@@ -1,5 +1,5 @@
 /**
- * QR コードの構造の右側（符号語の表の下）に出す説明の HTML。段ごとに、選んだ符号語のビットの中身・置いた場所・
+ * QR コードの構造の右側（符号語の表の下）に出す説明の HTML。段ごとに、選んだ符号語のビットの中身・配置した位置・
  * マスク・形式情報を組む。値の計算は encode.ts・decode.ts、ここは見せ方だけ
  */
 import { hex2 } from '@lib/imgfmt/bits';
@@ -94,7 +94,7 @@ const ai = (i: number) => ` style="--i:${i}"`;
 const MAX_UNITS = 32;
 const MODE_ORDER = ['num', 'alnum', 'kanji', 'byte'] as const;
 const UNIT_TEXT: Record<string, string> = {
-  num: '数字を 3 けたずつ 10 ビットにします。',
+  num: '数字を 3 桁ずつ 10 ビットにします。',
   alnum: '2 文字ずつ 11 ビットにします。',
   kanji: '1 文字を 13 ビットにします。',
   byte: '文字を UTF-8 のバイトにして、1 バイトを 8 ビットにします。',
@@ -124,7 +124,7 @@ function stText(q: Encoded, o: InspectOpts): string {
     h3(`${q.chars.length} 文字を${MODE_NAME[q.mode]}モードで`) +
     `<div class="q-pills">${pills}</div>` +
     `<div class="q-chips">${chips}${more}</div>` +
-    note(`${o.autoMode ? 'ビット列がいちばん短くなるモードを選びます。' : ''}${UNIT_TEXT[q.mode]}`)
+    note(`${o.autoMode ? 'ビット列が最も短くなるモードを選びます。' : ''}${UNIT_TEXT[q.mode]}`)
   );
 }
 
@@ -212,7 +212,7 @@ function stEc(q: Encoded, c: number): string {
     size = q.bk.sizes[s.b],
     ec = q.bk.ec,
     MAXC = 160,
-    /* 選んだブロックのデータ語と誤り訂正語のます目（多いときは間引かず先頭から） */
+    /* 選んだブロックのデータ語と誤り訂正語のマス目（多いときは間引かず先頭から） */
     total = size + ec,
     step = Math.max(1, Math.ceil(total / MAXC));
   let cells = '',
@@ -254,7 +254,7 @@ function stPlace(q: Encoded, c: number): string {
         ? '2 列の右・左の順に、下から上へ置きます。数字はビットの番号です。'
         : down
           ? '2 列の右・左の順に、上から下へ置きます。数字はビットの番号です。'
-          : '列の端で折り返し、隣の 2 列へ移りながら置きます。数字はビットの番号です。',
+          : '列の端で折り返して、隣の 2 列へ移りながら置きます。数字はビットの番号です。',
     );
   let g = '';
   for (let y = y0; y <= y1; y++)
@@ -275,7 +275,7 @@ function stPlace(q: Encoded, c: number): string {
 function stMask(q: Encoded, c: number): string {
   const head = `${h3(`マスク ${q.mask}`)}<p class="q-eq a"${ai(0)}>${MASK_TEXT[q.mask]}</p>`,
     tail = note(
-      '同じ色の長い並びやファインダーに似た模様は読み取りにくいため、データの明暗を模様で散らします。8 種のうちペナルティがいちばん小さいマスクを選びます。',
+      '同じ色の長い並びやファインダーに似た模様は読み取りにくいため、データの明暗を模様で反転させて散らします。8 種のうちペナルティが最も小さいマスクを選びます。',
     );
   if (c < 0) return head + tail;
   const f = MASKS[q.mask];
@@ -306,7 +306,7 @@ function stDone(q: Encoded): string {
     h3(`形式情報 · ${q.ecc}・マスク ${q.mask}`) +
     h +
     note(
-      `レベルとマスクの番号に検査ビットを足して XOR し、2 か所に置きます。3 ビットまでの誤りなら訂正できます。${q.ver >= 7 ? 'バージョン 7 以上は、バージョン情報も置きます。' : ''}`,
+      `レベルとマスクの番号に検査ビットを付け、決まった値と XOR をとって 2 か所に置きます。3 ビットまでの誤りなら訂正できます。${q.ver >= 7 ? 'バージョン 7 以上はバージョン情報も置きます。' : ''}`,
     )
   );
 }
@@ -335,10 +335,10 @@ export function inspect(q: Encoded, stage: number, c: number, o: InspectOpts): s
 export function inspectSoil(q: Encoded, d: Decoded | null, c: number): string {
   if (!d)
     return (
-      h3('形式情報を読めません', false) +
-      note('形式情報が 2 か所とも 4 ビット以上ずれたので、レベルとマスクが分かりません。')
+      h3('形式情報を読み取れません', false) +
+      note('形式情報が 2 か所とも、正しい符号と 4 ビット以上異なるため、レベルとマスクが分かりません。')
     );
-  if (c < 0) return h3('符号語を選ぶ', false) + note('図か表の符号語を押すと、読み取った値と正解値を出します。');
+  if (c < 0) return h3('符号語を選ぶ', false) + note('図か表の符号語を押すと、読み取った値と正解値を表示します。');
   const got = d.recv[c],
     fix = d.fixed[c],
     s = d.src[c],
