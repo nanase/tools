@@ -149,7 +149,7 @@ export const DEFS: readonly Def[] = [
     id: 'deco',
     g: 'comb',
     name: 'デコーダ',
-    sub: '切り替え接点 3 個で 4 本から 1 本を選択',
+    sub: '切り替え接点 3 個で 4 つの出力から 1 つを選択',
     ins: rel('A', 'B'),
     rungs: [{ net: DECO('A', 'B'), loads: ['AB 00', 'AB 01', 'AB 10', 'AB 11'].map((l) => lamp(l)) }],
   },

@@ -1,21 +1,7 @@
 # design/wording.md の「使わない語」が残っているファイル。bun run wording と bun run test はここを飛ばす。
 # 直したら bun run wording --done で外す。新しいファイルは足さない。見出しの行は並行する PR の衝突を防ぐので残す
 # abs
-design/pages/abs.md
-src/tools/abs/SOURCES.md
-src/tools/abs/Theory.astro
-src/tools/abs/car.ts
-src/tools/abs/client.ts
-src/tools/abs/style.css
 # ac-adapter
-design/pages/ac-adapter.md
-src/tools/ac-adapter/SOURCES.md
-src/tools/ac-adapter/client.ts
-src/tools/ac-adapter/how.ts
-src/tools/ac-adapter/labels.ts
-src/tools/ac-adapter/model.ts
-src/tools/ac-adapter/turn.ts
-src/tools/ac-adapter/words.ts
 # adpcm
 design/pages/adpcm.md
 src/tools/adpcm/Theory.astro
@@ -100,20 +86,6 @@ design/pages/box-muller.md
 src/tools/box-muller/client.ts
 src/tools/box-muller/hill.ts
 # calculator
-design/pages/calculator.md
-src/pages/calculator.astro
-src/tools/calculator/SOURCES.md
-src/tools/calculator/Theory.astro
-src/tools/calculator/film.ts
-src/tools/calculator/flow.ts
-src/tools/calculator/how.ts
-src/tools/calculator/keys.ts
-src/tools/calculator/machine.ts
-src/tools/calculator/scene.ts
-src/tools/calculator/seg.ts
-src/tools/calculator/time.ts
-src/tools/calculator/words.ts
-test/calculator.test.ts
 # cassette-tape
 design/pages/cassette-tape.md
 src/tools/cassette-tape/causes.ts
@@ -178,33 +150,13 @@ src/tools/color-space/client.ts
 src/tools/color-space/stage.ts
 src/tools/color-space/style.css
 # colorcode
-src/tools/colorcode/client.ts
-src/tools/colorcode/params.ts
-src/tools/colorcode/style.css
 # convolution
 src/tools/convolution/client.ts
 src/tools/convolution/params.ts
 src/tools/convolution/style.css
 # counter
-design/pages/counter.md
-src/tools/counter/client.ts
-src/tools/counter/how.ts
-src/tools/counter/params.ts
 # cpu
-design/pages/cpu.md
-src/tools/cpu/Theory.astro
-src/tools/cpu/client.ts
-src/tools/cpu/fig.ts
-src/tools/cpu/how.ts
-src/tools/cpu/layout.ts
-src/tools/cpu/model.ts
-src/tools/cpu/parts.ts
-src/tools/cpu/style.css
 # crystal-oscillator
-design/pages/crystal-oscillator.md
-src/tools/crystal-oscillator/client.ts
-src/tools/crystal-oscillator/cutaway.ts
-src/tools/crystal-oscillator/schematic.ts
 # demosaic
 design/pages/demosaic.md
 src/tools/demosaic/Theory.astro
@@ -301,15 +253,6 @@ src/tools/floppy/disk-format.ts
 src/tools/floppy/gestures.ts
 src/tools/floppy/track.ts
 # fluorescent-lamp
-design/pages/fluorescent-lamp.md
-src/tools/fluorescent-lamp/SOURCES.md
-src/tools/fluorescent-lamp/Stage.astro
-src/tools/fluorescent-lamp/circuit.ts
-src/tools/fluorescent-lamp/client.ts
-src/tools/fluorescent-lamp/how.ts
-src/tools/fluorescent-lamp/inside.ts
-src/tools/fluorescent-lamp/powder.ts
-src/tools/fluorescent-lamp/wires.ts
 # fm-radio
 design/pages/fm-radio.md
 src/tools/fm-radio/SOURCES.md
@@ -453,17 +396,7 @@ src/tools/image-resize/client.ts
 src/tools/image-resize/mech.ts
 src/tools/image-resize/resample.ts
 # image-stabilizer
-design/pages/image-stabilizer.md
 scripts/image-stabilizer-photos.ts
-src/tools/image-stabilizer/SOURCES.md
-src/tools/image-stabilizer/Stage.astro
-src/tools/image-stabilizer/client.ts
-src/tools/image-stabilizer/model.ts
-src/tools/image-stabilizer/overlay.ts
-src/tools/image-stabilizer/shake.ts
-src/tools/image-stabilizer/shoot.ts
-src/tools/image-stabilizer/stage.ts
-src/tools/image-stabilizer/subjects.ts
 # impact
 design/pages/impact.md
 src/pages/impact.astro
@@ -495,28 +428,11 @@ scripts/jupiter-moons.ts
 src/tools/jupiter/SOURCES.md
 src/tools/jupiter/client.ts
 # kalman
-src/pages/kalman.astro
-src/tools/kalman/Theory.astro
-src/tools/kalman/client.ts
-src/tools/kalman/kf.ts
-src/tools/kalman/params.ts
-src/tools/kalman/style.css
 # karnaugh
-design/pages/karnaugh.md
-src/tools/karnaugh/Theory.astro
-src/tools/karnaugh/client.ts
-src/tools/karnaugh/how.ts
-src/tools/karnaugh/samples.ts
 # laplace
 design/pages/laplace.md
 src/tools/laplace/client.ts
 # led
-design/pages/led.md
-src/tools/led/SOURCES.md
-src/tools/led/client.ts
-src/tools/led/energy-flat.ts
-src/tools/led/how.ts
-src/tools/led/kinds.ts
 # lens
 design/pages/lens.md
 src/tools/lens/Theory.astro
@@ -536,14 +452,6 @@ src/tools/list-queue-stack/client.ts
 src/tools/list-queue-stack/model.ts
 src/tools/list-queue-stack/style.css
 # logic-gates
-design/pages/logic-gates.md
-src/pages/logic-gates.astro
-src/tools/logic-gates/Theory.astro
-src/tools/logic-gates/client.ts
-src/tools/logic-gates/how.ts
-src/tools/logic-gates/samples.ts
-src/tools/logic-gates/style.css
-src/tools/logic-gates/svg.ts
 # mandelbrot
 design/pages/mandelbrot.md
 src/tools/mandelbrot/Theory.astro
@@ -673,12 +581,6 @@ src/tools/oscilloscope/client.ts
 src/tools/oscilloscope/params.ts
 src/tools/oscilloscope/style.css
 # outlet-voltage
-design/pages/outlet-voltage.md
-src/tools/outlet-voltage/Theory.astro
-src/tools/outlet-voltage/circuit.ts
-src/tools/outlet-voltage/client.ts
-src/tools/outlet-voltage/house.ts
-src/tools/outlet-voltage/outdoors.ts
 # oversampling
 src/pages/oversampling.astro
 src/tools/oversampling/Theory.astro
@@ -687,13 +589,7 @@ src/tools/oversampling/dsp.ts
 src/tools/oversampling/fig.ts
 src/tools/oversampling/params.ts
 # passive-combination
-src/tools/passive-combination/client.ts
-src/tools/passive-combination/results.ts
-test/passive-combination-abort.test.ts
 # pcb-coil
-design/pages/pcb-coil.md
-src/tools/pcb-coil/client.ts
-src/tools/pcb-coil/params.ts
 # pcm
 design/pages/pcm.md
 src/tools/pcm/Theory.astro
@@ -703,13 +599,6 @@ src/tools/pcm/pcm.ts
 src/tools/pcm/text.ts
 test/pcm-autoplay.test.ts
 # pendulum
-src/pages/pendulum.astro
-src/tools/pendulum/Theory.astro
-src/tools/pendulum/client.ts
-src/tools/pendulum/control.ts
-src/tools/pendulum/model.ts
-src/tools/pendulum/params.ts
-src/tools/pendulum/style.css
 # pendulum-clock
 design/pages/pendulum-clock.md
 src/tools/pendulum-clock/Spring.astro
@@ -751,15 +640,6 @@ src/tools/piano-action/model.ts
 src/tools/piano-action/params.ts
 test/piano-action-frames.test.ts
 # pid
-design/pages/pid.md
-src/pages/pid.astro
-src/tools/pid/Theory.astro
-src/tools/pid/client.ts
-src/tools/pid/model.ts
-src/tools/pid/params.ts
-src/tools/pid/river-gl.ts
-src/tools/pid/river.ts
-src/tools/pid/style.css
 # ping-traceroute
 design/pages/ping-traceroute.md
 src/tools/ping-traceroute/SOURCES.md
@@ -784,18 +664,6 @@ src/tools/pole-zero/client.ts
 src/tools/pole-zero/style.css
 test/pole-zero-resize.test.ts
 # power-transmission
-design/pages/power-transmission.md
-src/pages/power-transmission.astro
-src/tools/power-transmission/SOURCES.md
-src/tools/power-transmission/Theory.astro
-src/tools/power-transmission/client.ts
-src/tools/power-transmission/how.ts
-src/tools/power-transmission/land.ts
-src/tools/power-transmission/lane.ts
-src/tools/power-transmission/shaders.ts
-src/tools/power-transmission/stage.ts
-src/tools/power-transmission/view.ts
-src/tools/power-transmission/world.ts
 # prism-lens
 design/pages/prism-lens.md
 src/tools/prism-lens/client.ts
@@ -846,13 +714,6 @@ src/tools/regex/client.ts
 src/tools/regex/fig.ts
 test/regex.test.ts
 # relay-logic
-design/pages/relay-logic.md
-src/tools/relay-logic/Theory.astro
-src/tools/relay-logic/circuits.ts
-src/tools/relay-logic/client.ts
-src/tools/relay-logic/net.ts
-src/tools/relay-logic/parts.ts
-src/tools/relay-logic/style.css
 # reverb
 design/pages/reverb.md
 src/pages/reverb.astro
@@ -1010,14 +871,6 @@ src/tools/spi/plan.ts
 src/tools/spi/view.ts
 test/spi-board.test.ts
 # state-machine
-design/pages/state-machine.md
-src/tools/state-machine/art-park.ts
-src/tools/state-machine/art-turn.ts
-src/tools/state-machine/client.ts
-src/tools/state-machine/diagram.ts
-src/tools/state-machine/kit.ts
-src/tools/state-machine/parts.ts
-src/tools/state-machine/view.ts
 # suikinkutsu
 src/pages/suikinkutsu.astro
 src/tools/suikinkutsu/SOURCES.md
@@ -1070,11 +923,6 @@ src/tools/tide/client.ts
 src/tools/tide/how.ts
 src/tools/tide/sky.ts
 # timer555
-design/pages/timer555.md
-src/tools/timer555/board/labels.ts
-src/tools/timer555/board/view.ts
-src/tools/timer555/client.ts
-test/timer555-board.test.ts
 # train-signal
 design/pages/train-signal.md
 src/tools/train-signal/client.ts
@@ -1177,19 +1025,6 @@ src/tools/wifi/art.ts
 src/tools/wifi/mac.ts
 src/tools/wifi/radio.ts
 # wire-heating
-design/pages/wire-heating.md
-src/pages/wire-heating.astro
-src/tools/wire-heating/Theory.astro
-src/tools/wire-heating/board-fig.ts
-src/tools/wire-heating/board-solid.ts
-src/tools/wire-heating/board.ts
-src/tools/wire-heating/client.ts
-src/tools/wire-heating/fig.ts
-src/tools/wire-heating/paint.ts
-src/tools/wire-heating/particles.ts
-src/tools/wire-heating/plume.ts
-src/tools/wire-heating/types.ts
-src/tools/wire-heating/worker.ts
 # xylophone
 design/pages/xylophone.md
 src/tools/xylophone/client.ts
