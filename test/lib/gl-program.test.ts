@@ -117,7 +117,7 @@ describe('待つ間に文脈を失う', () => {
       P,
     ).catch((e) => e);
     expect(err).toBeInstanceOf(ContextLostError);
-    /* 見分けない呼び出し側の知らせ（Error: link）は今までと同じ */
+    /* 見分けない呼び出し側のメッセージ（Error: link）は今までと同じ */
     expect(String(err)).toBe('Error: link');
   });
 

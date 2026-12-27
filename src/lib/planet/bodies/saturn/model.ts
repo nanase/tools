@@ -1,5 +1,5 @@
 /**
- * 土星の模型（DOM に依存しない）: 形・自転軸・自転角（System III）・明るさ・環の傾き・衛星
+ * 土星のモデル（DOM に依存しない）: 形・自転軸・自転角（System III）・明るさ・環の傾き・衛星
  *
  * 形と自転軸・System III は IAU WGCCRE 2015（Archinal et al. 2018、NAIF の pck00011.tpc）。
  * 明るさは Mallama & Hilton (2018)。衛星の半径は JPL SSD の Planetary Satellite Physical Parameters、

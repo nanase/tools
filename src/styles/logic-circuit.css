@@ -1,6 +1,6 @@
 /*
  * 回路と論理のページ（リレー回路 .ry-・論理ゲート .lg-）の共通のスタイル。ページごとの違いは各ページの style.css に置く。
- * ページの頭（.ry-・.lg-）で始まるクラスの規則は、詳しさを変えないよう :is() にクラスを並べる。
+ * ページの接頭辞（.ry-・.lg-）で始まるクラスの規則は、詳細度を変えないよう :is() にクラスを並べる。
  * 新しいページを足すときは、この並びにそのページのクラスを足す。
  * 色のうち 2 ページで値が同じものは --lc-* に置く。--lc-on 1 の線とランプ・--lc-on-soft その地・--lc-off 0 の線・
  * --lc-tbg 表とチャートの地・--lc-tgrid チャートの罫線・--lc-bench 作業台の地
@@ -18,7 +18,7 @@
 /* 回路の図の電流の通る線 */
 :is(.ry-ckt,.lg-ckt) .w.on{stroke:var(--lc-on);stroke-width:2.6}
 
-/* 真理値表（スクロールの枠の高さは各ページ） */
+/* 真理値表（スクロールする範囲の高さは各ページ） */
 :is(.ry-ttw,.lg-ttw){overflow:auto;background:var(--lc-tbg);border:1px solid var(--line);border-radius:3px}
 :is(.ry-tt,.lg-tt){border-collapse:collapse;margin:0 auto;font:500 14px/1 var(--mono)}
 :is(.ry-tt,.lg-tt) th{position:sticky;top:0;z-index:1;background:var(--lc-tbg);padding:7px 8px;font:700 13px var(--sans);border-bottom:1.5px solid var(--ink-3);white-space:nowrap}

@@ -1,7 +1,7 @@
 /**
  * 楽器のページの演奏の予約（PlayClock）が、各ページの tick() にあった予約の骨組みと同じ予約列を作ること。
  * 下の old* は、まとめる前の各ページの文をそのまま写したもの。全曲を、テンポの変更・タイマの止まり・
- * 画面が隠れている間・消音の巻き戻し・一時停止と再開を含めて動かし、予約した出来事・時刻・表示の時刻を toBe で比べる
+ * 画面が隠れている間・消音の巻き戻し・一時停止と再開を含めて動かし、予約したイベント・時刻・表示の時刻を toBe で比べる
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PlayClock } from '../../src/lib/music/play-clock';
@@ -18,7 +18,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** 予約の出来事。jit は時刻の揺らぎ [s]、on は揺らぎを足す出来事か（ピアノは打鍵だけ） */
+/** 予約のイベント。jit は時刻の揺らぎ [s]、on は揺らぎを足すイベントか（ピアノは打鍵だけ） */
 interface Ev {
   b: number;
   jit: number;
@@ -38,7 +38,7 @@ interface Engine {
   state(): number[];
 }
 
-/* ---------- まとめる前の各ページの文の写し ---------- */
+/* ---------- まとめる前の各ページの文のコピー ---------- */
 const AHEAD = 0.3;
 const nowS = () => perfNowMs / 1000;
 let perfNowMs = 0;
@@ -145,7 +145,7 @@ function fresh(
 
 type Make = typeof fresh;
 
-/** 1 曲の材料。from(b0) は拍 b0 から弾くときの出来事 */
+/** 1 曲の材料。from(b0) は拍 b0 から弾くときのイベント */
 interface Case {
   name: string;
   tm: { tau(b: number): number; beat(t: number): number };
@@ -209,7 +209,7 @@ function run(c: Case, make: Make, tempo: number): string[] {
   return log;
 }
 
-/** 曲の音から、音の始まりと終わりの出来事を作る（同じ拍では終わりが先） */
+/** 曲の音から、音の始まりと終わりのイベントを作る（同じ拍では終わりが先） */
 function noteEvents(notes: readonly { t: number; d: number }[], jit: (i: number) => number): Ev[] {
   const ev: Ev[] = [];
   notes.forEach((x, i) => {
@@ -263,7 +263,7 @@ async function cases(): Promise<Case[]> {
       mode: 'none',
     });
   }
-  /* ギターの出来事の拍は τ（拍から時刻へは τ をそのまま使う） */
+  /* ギターのイベントの拍は τ（拍から時刻へは τ をそのまま使う） */
   for (const pc of GUITAR_PIECES) {
     const d = (await pc.load?.()) ?? { notes: pc.notes, tempo: [] },
       tm = new TempoMap(d.tempo),

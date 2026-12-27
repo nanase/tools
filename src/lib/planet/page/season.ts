@@ -1,9 +1,9 @@
 /**
- * 季節の図（#sea）の出来事の印を、押すかキーで選ぶ
+ * 季節の図（#sea）のイベントのマークを、押すかキーで選ぶ
  */
 import { $ } from '../../ui/dom';
 
-/** 印（.pn-ev）を押したら、その番号（data-i）で pick を呼ぶ。Enter と空白でも押せる */
+/** マーク（.pn-ev）を押したら、その番号（data-i）で pick を呼ぶ。Enter と空白でも押せる */
 export function bindSeason(pick: (i: number) => void): void {
   const sea = $('#sea');
   sea.addEventListener('click', (e) => {

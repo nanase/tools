@@ -71,7 +71,7 @@ tuneBtn.addEventListener('click', () => {
     if (!g.ok)
       P.note(
         'kp',
-        `オーバーシュート ${TUNE_OS} % 以下・速さ ${TUNE_VMAX} m/s 以下にできる値がないため、超過が最も小さい値にしました`,
+        `オーバーシュート ${TUNE_OS} % 以下・速さ ${TUNE_VMAX} m/s 以下にできる値がないため、超過が最も小さい値にしました。`,
       );
   }, 30);
 });

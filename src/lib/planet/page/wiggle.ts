@@ -30,7 +30,7 @@ export interface WiggleOptions {
   ring?: number;
   /** 凡例の衛星の後ろに足す HTML */
   legend: string;
-  /** [t0, t1] で印を付ける出来事（時刻 tm と、印を置く衛星 b）。見える時間のものだけに印を付ける */
+  /** [t0, t1] でマークを付けるイベント（時刻 tm と、マークを置く衛星 b）。表示範囲の中のイベントだけにマークを付ける */
   events?(t0: number, t1: number): Promise<{ tm: number; b: number }[]>;
 }
 

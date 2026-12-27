@@ -65,7 +65,7 @@ export function plain(v: number, sig = 6, keep = false): string {
   return (v < 0 ? '−' : '') + s;
 }
 
-/** 計算結果・測定値（要約の帯・カーソルの読み値など）。末尾の 0 を残す（1.000 kHz） */
+/** 計算結果・測定値（要約のバー・カーソル位置で読み取った値など）。末尾の 0 を残す（1.000 kHz） */
 export const fmtR = (v: number, u: string, sig?: number): string => {
   const [n, x] = parts(v, u, sig, true);
   return x ? `${n} ${x}` : n;

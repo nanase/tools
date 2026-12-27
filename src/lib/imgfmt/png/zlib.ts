@@ -1,11 +1,11 @@
 /**
- * zlib の包み（RFC 1950）: 頭の 2 バイト（CMF・FLG）、Deflate のデータ、末尾の Adler-32（上位バイトから）
+ * zlib の包み（RFC 1950）: 先頭の 2 バイト（CMF・FLG）、Deflate のデータ、末尾の Adler-32（上位バイトから）
  */
 import { adler32 } from './adler32';
 import { type DeflateOptions, type DeflateResult, deflate } from './deflate';
 import { InflateError, type InflateOptions, type InflateResult, inflate } from './inflate';
 
-/** zlib の頭（2.2） */
+/** zlib のヘッダ（2.2） */
 export interface ZlibHeader {
   cmf: number;
   flg: number;
@@ -21,7 +21,7 @@ export interface ZlibHeader {
   checkOk: boolean;
 }
 
-/** 頭を読む */
+/** ヘッダを読む */
 export function parseZlibHeader(cmf: number, flg: number): ZlibHeader {
   return {
     cmf,
@@ -78,7 +78,7 @@ export interface ZlibDecoded {
   /** 中の Deflate（ビット位置は 2 バイト目の後から。辞書つきなら DICTID の後から） */
   inflate: InflateResult;
   /**
-   * 寛容モードで止まった理由。頭の誤りは bit を -16 とする（Deflate の先頭の 16 ビット前に頭がある）。
+   * 寛容モードで止まった理由。ヘッダの誤りは bit を -16 とする（Deflate の先頭の 16 ビット前にヘッダがある）。
    * Adler-32 の不一致は誤りとしない
    */
   error: InflateError | null;

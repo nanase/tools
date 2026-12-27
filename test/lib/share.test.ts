@@ -119,7 +119,7 @@ describe('共有のメニュー', () => {
     const { copy, label } = setup({});
     copy.dispatchEvent(new Event('click'));
     await vi.advanceTimersByTimeAsync(0);
-    expect(label.textContent).toBe('コピーできませんでした');
+    expect(label.textContent).toBe('コピーできませんでした。');
   });
 
   it('端末の共有は、使えるブラウザだけに出す', () => {

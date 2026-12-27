@@ -20,7 +20,7 @@ export const QUALITY: ParamDef = {
   bad: '数値を入力してください（例: 75）。',
   fix: (v) => {
     const w = Math.min(100, Math.max(1, Math.round(v)));
-    return [w, w === v ? '' : `${String(v)} は 1〜100 の整数ではないため ${w} にしました`];
+    return [w, w === v ? '' : `${String(v)} は 1〜100 の整数ではないため ${w} にしました。`];
   },
   pre: [
     [10, '10'],

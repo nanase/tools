@@ -24,7 +24,7 @@ describe('StartGate', () => {
     expect(g.waiting).toBe(false);
   });
 
-  it('待つ間に押し直したら、取りやめるだけで、始めない', async () => {
+  it('待つ間にもう一度押したら、中止するだけで、始めない', async () => {
     const g = new StartGate(),
       d = deferred<number>(),
       r = g.start(() => d.p);

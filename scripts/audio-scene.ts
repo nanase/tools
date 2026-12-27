@@ -13,7 +13,7 @@ export interface Tab extends Socket {
 }
 
 export async function openTab(port: number): Promise<Tab> {
-  /* タブが落ちて接続が切れたら、待っている命令を例外にする（返事は来ない） */
+  /* タブが落ちて接続が切れたら、待っている命令を例外にする（応答は来ない） */
   const { ws, send } = await openSocket(port, {
     onCloseReply: { result: { exceptionDetails: 'タブとの接続が切れました' } },
   });

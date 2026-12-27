@@ -75,7 +75,7 @@ export interface ToneSpec {
  * 2 室の反射型を仮定し、寸法と穴の抵抗を録音（排気口の近く、アイドリング・4 速の定速・3 速の全開・エンジンブレーキ）に
  * 当てはめた。比べたのは爆発の周波数の倍音の並び（差の二乗平均で 5〜6 dB）、アイドリングの脈のとがり具合（300 Hz
  * 以下の波形の尖度。録音 4.7）と、社外品との音量の差（同じマイクの録音で、純正はアイドリングで約 3 dB、4 速の定速で
- * 約 4 dB 大きく、40〜125 Hz は 7〜20 dB 強い）。低音の差を重く見て当てはめ直したが、模型は定速の 40〜125 Hz がまだ
+ * 約 4 dB 大きく、40〜125 Hz は 7〜20 dB 強い）。低音の差を重く見て当てはめ直したが、モデルは定速の 40〜125 Hz がまだ
  * 約 6 dB 足りない。長さは管の中の音の通り道なので、折り返したパイプの分だけ実物の外形より長い
  */
 /**
@@ -158,7 +158,7 @@ export const JA55: EngineSpec = {
 export type EngineId = 'ja65' | 'ja55';
 export type MufflerId = keyof typeof MUFFLERS;
 
-/** エンジンとマフラーの組み合わせから模型の諸元を作る */
+/** エンジンとマフラーの組み合わせからモデルの諸元を作る */
 export function specOf(eng: EngineId, muf: MufflerId): EngineSpec {
   return { ...(eng === 'ja55' ? JA55 : JA65), exhaust: [...MUFFLERS[muf].segs], tone: MUFFLERS[muf].tone };
 }

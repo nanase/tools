@@ -19,7 +19,7 @@ const { FakeChoice } = vi.hoisted(() => {
 });
 vi.mock('../../src/lib/ui/choice', () => ({ Choice: FakeChoice }));
 
-/** 読み値の要素の代わり。書いた HTML だけを持つ */
+/** 表示値の要素の代わり。書いた HTML だけを持つ */
 function stubPage() {
   const els = new Map<string, { innerHTML: string }>();
   const get = (s: string) => {
@@ -46,7 +46,7 @@ async function bind(dist: number) {
 }
 
 describe('bindRoom', () => {
-  it('部屋を選んで呼ぶと、読み値を出し、聴く位置を有効にして、残響の指示を音へ渡す', async () => {
+  it('部屋を選んで呼ぶと、表示値を出し、聴く位置を有効にして、残響の指示を音へ渡す', async () => {
     const { html, o, view } = await bind(8);
     FakeChoice.last.value = 'hall';
     view();
@@ -60,7 +60,7 @@ describe('bindRoom', () => {
     expect(o.setRoom).toHaveBeenCalledWith(reverbSpec(r, 8));
   });
 
-  it('部屋なしでは読み値をダッシュにして、聴く位置を無効にし、理由を渡す', async () => {
+  it('部屋なしでは表示値をダッシュにして、聴く位置を無効にし、理由を渡す', async () => {
     const { html, o, view } = await bind(8);
     FakeChoice.last.value = 'off';
     view();

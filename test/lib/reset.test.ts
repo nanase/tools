@@ -13,8 +13,8 @@ function item(v: number, def: number, clamp: (x: number) => number = (x) => x) {
   return it;
 }
 
-describe('既定値に戻す（枠ごとの集まり）', () => {
-  it('違う行を枠ごとに数える', () => {
+describe('既定値に戻す（パネルごとの集まり）', () => {
+  it('違う行をパネルごとに数える', () => {
     const s = new ResetSet<string>(),
       a = item(1, 1),
       b = item(2, 1),
@@ -28,7 +28,7 @@ describe('既定値に戻す（枠ごとの集まり）', () => {
     expect(s.groups()).toEqual(['in', 'view']);
   });
 
-  it('枠の行だけを戻し、戻した数を返す。既定値の行は触らない', () => {
+  it('パネルの行だけを戻し、戻した数を返す。既定値の行は触らない', () => {
     const s = new ResetSet<string>(),
       a = item(1, 1),
       b = item(2, 1),

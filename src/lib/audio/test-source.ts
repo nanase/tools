@@ -16,10 +16,10 @@ export const SOURCES: readonly (readonly [SrcName, string] | readonly [SrcName, 
 
 export const TEST_FS = 44100;
 export const TEST_DUR = 4;
-/** くり返しのつなぎ目をならす長さ [s] */
+/** 繰り返しのつなぎ目をならす長さ [s] */
 const SEAM = 0.01;
 
-/** 終わりの値を始まりの値へ寄せて、くり返しの切れ目で音が鳴らないようにする */
+/** 終わりの値を始まりの値へ寄せて、繰り返しの切れ目で音が鳴らないようにする */
 function seamless(ch: Float32Array[], F: number): void {
   const K = Math.round(F * SEAM);
   for (const c of ch) {

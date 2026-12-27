@@ -3,11 +3,11 @@
  * ブラウザの全画面を使えない環境（iPhone など）でも、root を fixed で画面に重ねるので同じ見た目になる。
  * 開いている間は root に .fs-on、html に data-fs を付ける。各ページは :root[data-fs] で図の高さなどを上書きする。
  * - move: 開いている間だけ移す要素と行き先。閉じると元の場所へ戻す（カメラレンズ・ハロの右の列）
- * - pop: 図の隅に浮かべる操作の枠へ移す要素。見出しで畳め、畳んだかどうかはページごとに保存する。
- *   配列で渡した入力の行（.prow）は、枠の中の 1 つの表（.ptab）にまとめる
- * - msg: pop と一緒に浮かべる枠へ移す知らせ（texture-filter の音の失敗）。枠の本体の下に置くので、畳んでも見える。
- *   浮かぶ枠が全画面と別に開閉するページ（変速機）は、知らせの置き場をページで持つ
- * root が hidden の要素なら、開いている間だけ出す（全画面専用の枠）
+ * - pop: 図の隅に浮かべる操作のパネルへ移す要素。見出しで折りたため、開閉はページごとに保存する。
+ *   配列で渡した入力の行（.prow）は、パネルの中の 1 つの表（.ptab）にまとめる
+ * - msg: pop と一緒に浮かべるパネルへ移すメッセージ（texture-filter の音の失敗）。パネルの本体の下に置くので、閉じても見える。
+ *   浮かべたパネルが全画面と別に開閉するページ（変速機）は、通知の表示場所をページに置く
+ * root が hidden の要素なら、開いている間だけ出す（全画面専用のパネル）
  */
 
 import { hide as hideBubble } from './bubble';
@@ -18,9 +18,9 @@ export interface FsOptions {
   btn: HTMLButtonElement;
   move?: () => [el: HTMLElement, to: HTMLElement][];
   pop?: () => (HTMLElement | HTMLElement[])[];
-  /** 浮かべる枠へ移す知らせ。pop を渡したときだけ使う */
+  /** 浮かべるパネルへ移すメッセージ。pop を渡したときだけ使う */
   msg?: () => HTMLElement;
-  /** 浮かべる枠の見出し */
+  /** 浮かべるパネルの見出し */
   popTitle?: string;
   /** 開いたときにフォーカスする要素（既定はボタン） */
   focus?: HTMLElement;
@@ -37,7 +37,7 @@ export interface Fs {
 }
 
 const LABEL_OPEN = '全画面で表示',
-  LABEL_CLOSE = '全画面を閉じる',
+  LABEL_CLOSE = '全画面表示を終了',
   POP_KEY = 'fs-pop';
 
 function popBox(title: string): { box: HTMLElement; body: HTMLElement } {

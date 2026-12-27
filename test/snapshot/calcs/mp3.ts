@@ -1,6 +1,6 @@
 /**
  * mp3 の計算の固定。tables（符号表と窓）・sources（サンプル音源）・filterbank（32 帯域・MDCT・ローパス）・huffman・psy（心理音響）・
- * encoder（全体の符号化と途中経過）・evaluate（NMR・遅れ・スペクトログラム）・story の札。
+ * encoder（全体の符号化と途中経過）・evaluate（NMR・遅れ・スペクトログラム）・story のラベル。
  * 音は 0.2〜0.4 秒の短いものを使う。fig・params・worker・描画の drawStory は対象外
  */
 

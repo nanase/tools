@@ -31,7 +31,7 @@ export const VOL: ParamDef & { k: Key } = {
   fix: (v) => {
     const c = Math.min(0, Math.max(-60, v)),
       w = Math.round(c);
-    return [w, c === v ? '' : `${dbIn(v)} dB は範囲外のため${w === 0 ? '上限' : '下限'} ${dbIn(w)} dB にしました`];
+    return [w, c === v ? '' : `${dbIn(v)} dB は範囲外のため${w === 0 ? '上限' : '下限'} ${dbIn(w)} dB にしました。`];
   },
   bad: '数値を入力してください（例: −6・−20）。',
   pre: [],

@@ -1,6 +1,6 @@
 /**
  * lib/music/keyboard.ts の鍵の並びが、まとめる前のピアノ・オルガンの実装と同じ値を返すことを固定する。
- * 参照の実装は、各ページにあった写しをそのまま残したもの
+ * 参照の実装は、各ページにあったコピーをそのまま残したもの
  */
 
 import { describe, expect, it } from 'vitest';
@@ -8,7 +8,7 @@ import { keySpan } from '../../src/lib/music/keyboard';
 import { isBlack } from '../../src/lib/music/note';
 import { keyRect } from '../../src/tools/piano/keys';
 
-/* ---------- まとめる前の写し ---------- */
+/* ---------- まとめる前のコピー ---------- */
 
 /** ピアノの鍵の四角（88 鍵、白鍵 52） */
 function pianoRect(key: number): [number, number, number, number] {

@@ -119,7 +119,7 @@ export type Mode = (typeof MODES)[number][0];
 /** 鍵盤で弾くときの打鍵。連打は自分で押し直せるので置かない */
 export const KEY_TOUCHES = TOUCHES.filter(([v]) => v !== 'rep');
 
-/** 再生の速さ。auto は段階ごとに、どの段階も 1.5〜4 秒で見せる */
+/** 再生速度。auto は段階ごとに、どの段階も 1.5〜4 秒で見せる */
 export const SPEEDS = [
   ['auto', '自動', 'どの段階も 1.5〜4 秒'],
   ['100', '1/100', '実際の 1/100 の速さ'],

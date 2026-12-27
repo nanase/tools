@@ -1,7 +1,7 @@
 /**
  * karnaugh の計算の固定。logic（最小化・主項・ハザードの項・式の評価）・kmap（カルノー図の配置と SVG）・
  * circuit（2 段の回路図と各行での線の値）・samples（真理値表のサンプル）。
- * 選んだ表の表示用の HTML（view.ts）としくみの札（how.ts）も通す。client・params は対象外。
+ * 選んだ表の表示用の HTML（view.ts）としくみのパネル（how.ts）も通す。client・params は対象外。
  * kmapSvg は id を省くと呼び出しの回数で切り抜きの id が決まるので、必ず id を渡す
  */
 import { buildCircuit, type Kind, kindOf } from '../../../src/tools/karnaugh/circuit';

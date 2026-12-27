@@ -59,7 +59,7 @@ class El {
   }
 }
 
-/** 全画面の図と、その外の「音」の枠（ボタンと知らせ） */
+/** 全画面の図と、その外の「音」のパネル（ボタンとメッセージ） */
 async function page(withMsg: boolean) {
   const root = new El(),
     btn = new El(),
@@ -84,7 +84,7 @@ async function page(withMsg: boolean) {
     pop: () => [snd as unknown as HTMLElement],
     msg: withMsg ? () => note as unknown as HTMLElement : undefined,
   });
-  /** 浮かべる枠と、その本体（見出しの次） */
+  /** 浮かべるパネルと、その本体（見出しの次） */
   const pop = () => ({ box: root.children[0], body: root.children[0]?.children[1] });
   return { fs, root, panel, snd, note, after, pop };
 }
@@ -94,8 +94,8 @@ afterEach(() => {
   vi.resetModules();
 });
 
-describe('全画面の浮かべる枠の知らせ', () => {
-  it('開くと、知らせは枠の本体の外（畳んでも見える所）へ移る', async () => {
+describe('全画面の浮かべるパネルのメッセージ', () => {
+  it('開くと、メッセージはパネルの本体の外（畳んでも見える所）へ移る', async () => {
     const p = await page(true);
     p.fs.open();
     const { box, body } = p.pop();
@@ -114,7 +114,7 @@ describe('全画面の浮かべる枠の知らせ', () => {
     }
   });
 
-  it('知らせを渡さなければ、移すのは pop の要素だけ', async () => {
+  it('メッセージを渡さなければ、移すのは pop の要素だけ', async () => {
     const p = await page(false);
     p.fs.open();
     expect(p.note.parent).toBe(p.panel);

@@ -41,7 +41,7 @@ const LENS = 30;
 const FILE_MAX = 1024;
 /** 比較に並べる上限 */
 const CMP_MAX = 9;
-/** 倍率の再生の速さ [オクターブ/秒] */
+/** 倍率の再生速度 [オクターブ/秒] */
 const SWEEP = 0.55;
 const SNAP = 0.09;
 

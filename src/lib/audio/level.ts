@@ -4,7 +4,7 @@
  * - whiteNoiseLoop: 白色雑音を 2 秒ぶん敷いて繰り返す音源
  * - LevelMeter: 毎フレーム測って減衰をつけ、描く
  * - playWithMeter: 再生・停止ボタン（#playBtn）の本体。鳴らす前に再生装置を開き、レベル計を動かす・止める。
- *   開けなかったら知らせを出すのは呼ぶ側。pole-zero は再生を PzAudio（ワークレット）が担い、suspend も遅らせるので、これを使わず
+ *   開けなかったらメッセージを出すのは呼ぶ側。pole-zero は再生を PzAudio（ワークレット）が担い、suspend も遅らせるので、これを使わず
  *   LevelMeter だけを使う
  */
 import { powerDb } from '@lib/num/db';

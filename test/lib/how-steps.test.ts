@@ -12,7 +12,7 @@ import {
   stepScroll,
 } from '../../src/lib/ui/how-steps';
 
-/* しくみの枠の段の計算（lib/ui/how-steps.ts）。段は幅 600、工程は幅 244・間 20 で、左端の工程から 264 ずつ並ぶ */
+/* 「しくみ」パネルの段の計算（lib/ui/how-steps.ts）。段は幅 600、工程は幅 244・間 20 で、左端の工程から 264 ずつ並ぶ */
 const ROW = { start: 100, size: 600 };
 /** スクロール位置 pos のとき、i 番目の工程の画面上の位置 */
 const stepAt = (i: number, pos: number) => ({ start: ROW.start + 6 + i * 264 - pos, size: 244 });
@@ -149,7 +149,7 @@ describe('マウスで引く操作', () => {
     expect(d.end()).toBe(false);
   });
 
-  it('押し直すと前の引いた状態を残さない', () => {
+  it('もう一度押すと前の引いた状態を残さない', () => {
     const d = new MouseDrag();
     d.down(1, 100, 50, 0);
     d.move(1, 150, 50, L, false);

@@ -83,7 +83,7 @@ describe('videoMessage', () => {
     const v = videoMessage(e);
     v.lost(true);
     expect(e.msg.hidden).toBe(false);
-    expect(e.msg.textContent).toBe('GPU の描画が止まりました。ページを読み込み直してください');
+    expect(e.msg.textContent).toBe('GPU の描画が止まりました。ページを再読み込みしてください。');
     expect(e.msg.textContent).toBe(GL_LOST);
     expect(e.busy.hidden).toBe(true);
   });

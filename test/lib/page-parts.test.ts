@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-/* 区切りボタンの群・読み値の行・パラメータ表の行・ファイルの行は、部品（components/Seg・ReadBar・Row・FilePick）で作る。design/components.md */
+/* セグメントボタンの群・表示値の行・パラメータ表の行・ファイルの行は、部品（components/Seg・ReadBar・Row・FilePick）で作る。design/components.md */
 const SRC = new URL('../../src/', import.meta.url);
 const read = (p: string) => readFileSync(new URL(p, SRC), 'utf8');
 const walk = (dir: string, ext: RegExp): string[] =>
@@ -21,7 +21,7 @@ function hasClass(tag: string, name: string): boolean {
   return [plain, ...list].some((c) => c !== undefined && word.test(c));
 }
 
-/** name のクラスを持つ div・span の開きタグを「ファイル: タグの頭」で返す（skip のファイルは見ない） */
+/** name のクラスを持つ div・span の開きタグを「ファイル: タグの先頭」で返す（skip のファイルは見ない） */
 const withClass = (name: string, skip: readonly string[]) =>
   astro
     .filter((f) => !skip.includes(f))
@@ -46,8 +46,8 @@ function block(src: string, start: number, tag: string): string {
 }
 
 /**
- * Seg で作らない群（ファイル#id。id が無いか式なら ファイル#class）。ボタンの中に印や図を描く群（向きの「が上」、
- * 波形の図、色の印、鍵盤の数、リズムマシンの「自動のフィルなし」）は、表示を文字で渡す Seg に合わないので手で書く。
+ * Seg で作らない群（ファイル#id。id が無いか式なら ファイル#class）。ボタンの中にマークや図を描く群（向きの「が上」、
+ * 波形の図、色のマーク、鍵盤の数、リズムマシンの「自動のフィルなし」）は、表示を文字で渡す Seg に合わないので手で書く。
  * gif・image-corruption の .seg は、選択肢の群とファイルのボタンを 1 つの枠に並べる
  */
 const OWN_SEG = [
@@ -80,11 +80,11 @@ describe('ページの部品', () => {
     expect(OWN_SEG.filter((k) => !found.includes(k))).toEqual([]);
   });
 
-  it('読み値の行は ReadBar で作る', () => {
+  it('表示値の行は ReadBar で作る', () => {
     expect(withClass('rdbar', ['components/ReadBar.astro'])).toEqual([]);
   });
 
-  it('パラメータ表の行の枠（記号と項目名）は Row・ChoiceRow・ParamRow で作る', () => {
+  it('パラメータ表の行の外枠（記号と項目名）は Row・ChoiceRow・ParamRow で作る', () => {
     /* ExcludeRow は項目名に式と文字を混ぜ、入力欄を自分で持つ数値の行なので手で書く */
     const own = [
       'components/Row.astro',

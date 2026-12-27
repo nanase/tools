@@ -1,5 +1,5 @@
 /**
- * 木星の模型（DOM に依存しない）: 形・自転軸・自転角（System I・II・III）・明るさ・ガリレオ衛星
+ * 木星のモデル（DOM に依存しない）: 形・自転軸・自転角（System I・II・III）・明るさ・ガリレオ衛星
  *
  * 形と自転軸・System III は IAU WGCCRE 2015（Archinal et al. 2018、NAIF の pck00011.tpc）。
  * System I・II の自転角は Meeus『Astronomical Algorithms』43 章。明るさは Mallama & Hilton (2018)。

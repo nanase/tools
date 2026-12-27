@@ -2,7 +2,7 @@ import { fx, mod, P, r1 } from '../draw';
 
 export const loop = 3;
 
-/* 畳み込み: 反転した核が矩形の入力の上を滑り、重なりの面積（塗り）が上の出力の曲線を描いていく */
+/* 畳み込み: 反転したカーネルが矩形の入力の上を滑り、重なりの面積（塗り）が上の出力の曲線を描いていく */
 export function art(t: number): string {
   const c = 24 + mod(28 + (76 * t) / 3, 76),
     tau = 8,

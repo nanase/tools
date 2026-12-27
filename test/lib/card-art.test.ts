@@ -51,7 +51,7 @@ describe('カードの図柄', () => {
   });
 
   it('PNG は予測との差にすると棒が短くなる', () => {
-    /* 棒の左端の x から高さを引く */
+    /* バーの左端の x から高さを引く */
     const bars = (s: string, cls: string): Map<string, number> =>
       new Map(
         [...s.matchAll(new RegExp(`<path class="${cls}" d="([^"]*)"`, 'g'))].flatMap(([, d]) =>
@@ -72,7 +72,7 @@ describe('カードの図柄', () => {
     const at = Array.from({ length: 60 }, (_, i) => ART.adp((LOOP.adp * i) / 60)).map((s) => {
       const [, a, b] = s.match(/M8 (-?[\d.]+)H36V(-?[\d.]+)H8Z/) ?? [],
         d = s.match(/<path class="b" d="([^"]*)"/)?.[1] ?? '',
-        /* 今の標本（x = 80）までの、波の 1 周期分の高さ */
+        /* 今のサンプル（x = 80）までの、波の 1 周期分の高さ */
         ys = [...d.matchAll(/([\d.]+) ([\d.]+)/g)].filter(([, x]) => +x > 68 && +x <= 80).map(([, , y]) => +y);
       return { gap: +b - +a, amp: Math.max(...ys) - Math.min(...ys) };
     });

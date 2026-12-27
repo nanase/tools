@@ -25,7 +25,7 @@ const WAKE_MS = 500;
 
 const AC = audioCtor();
 /** マイクを使えない環境（AudioContext かマイクの取得の口が無い） */
-const NO_MIC = 'この環境ではマイクを使えません';
+const NO_MIC = 'この環境ではマイクを使えません。';
 
 /** 決めた標本化周波数で復号する。扱えない周波数なら null */
 async function decodeAt(d: ArrayBuffer, fs: number): Promise<AudioBuffer | null> {
@@ -56,7 +56,7 @@ interface Graph {
   mon: GainNode;
 }
 
-/** 続きの標本。L・R は前後に DRAIN_PAD 点の余分を付け、長さは n + 2 DRAIN_PAD + 1（先頭の 1 点は前回の最後の点） */
+/** 続きのサンプル。L・R は前後に DRAIN_PAD 点の余分を付け、長さは n + 2 DRAIN_PAD + 1（先頭の 1 点は前回の最後の点） */
 export interface Fresh {
   L: Float32Array;
   R: Float32Array;
@@ -77,7 +77,7 @@ export class AudioIn {
   readonly L = new Float32Array(NB);
   readonly R = new Float32Array(NB);
   /**
-   * L・R の末尾の次の標本の通し番号（入力が進んだ標本の数）。位相を続けて追う表示が、前回から何標本進んだかを知るのに使う。
+   * L・R の末尾の次のサンプルの通し番号（入力が進んだサンプルの数）。位相を続けて追う表示が、前回から何サンプル進んだかを知るのに使う。
    * テスト信号は作った数、マイクとファイルは前回の末尾との突き合わせ（advance）で数える
    */
   seq = 0;
@@ -85,9 +85,9 @@ export class AudioIn {
   /** モニタを鳴らすか、その音量（dB、0 dB で入力と同じ大きさ） */
   monOn = false;
   vol = -30;
-  /** マイクを使えないときの知らせ */
+  /** マイクを使えないときのメッセージ */
   micMsg = '';
-  /** ファイルの知らせ（読めなかったとき） */
+  /** ファイルのメッセージ（読めなかったとき） */
   fileMsg = '';
   /** ファイル以外の入力元にいる間に読み込みに失敗した（入力元を変えるまで、ファイルの行の外でも知らせる） */
   fileUnseen = false;
@@ -114,11 +114,11 @@ export class AudioIn {
   private job = 0;
   /** 最後のファイルを渡されたあとに、マイクの開始を押した */
   private micUsed = false;
-  /** マイクの準備の回ごとの印。準備していないときと、やめたときは null（古い回の結果は、これと合わなければ捨てる） */
+  /** マイクの準備の回ごとの ID。準備していないときと、やめたときは null（古い回の結果は、これと合わなければ捨てる） */
   private micTurn: object | null = null;
   private readonly rL = new Float32Array(NB);
   private readonly rR = new Float32Array(NB);
-  /** テスト信号の次に書く標本の番号と、最後に作った時刻 */
+  /** テスト信号の次に書くサンプルの番号と、最後に作った時刻 */
   private w = 0;
   private last = 0;
   private node: AudioBufferSourceNode | null = null;
@@ -130,7 +130,7 @@ export class AudioIn {
   /** 前回の L の末尾（advance で突き合わせる）と、前回 pull した時刻 */
   private readonly probe = new Float32Array(32);
   private lastPull = 0;
-  /** drain が渡し終えた標本の番号（ファイルは再生を始めた位置から数え、繰り返しても戻さない。ほかは seq）。−1 はまだ */
+  /** drain が渡し終えたサンプルの番号（ファイルは再生を始めた位置から数え、繰り返しても戻さない。ほかは seq）。−1 はまだ */
   private drained = -1;
 
   constructor() {
@@ -148,7 +148,7 @@ export class AudioIn {
     return this.micTurn !== null;
   }
 
-  /** マイクの実際の設定（エコー除去・雑音抑圧・自動ゲインが効いているか）。マイクを使っていなければ null */
+  /** マイクの実際の設定（エコー除去・雑音抑圧・自動ゲインが有効か）。マイクを使っていなければ null */
   get micSettings(): MediaTrackSettings | null {
     return this.mic?.st.getAudioTracks()[0]?.getSettings() ?? null;
   }
@@ -185,8 +185,8 @@ export class AudioIn {
   }
 
   /**
-   * 前回から後の標本を、落とさずに渡す（すべての標本を 1 回ずつ描く表示が使う）。なければ null。
-   * ファイルは復号した音から直に読み、位置を耳に届く時刻に合わせる。ほかは L・R の末尾から取るので、pull の後に呼ぶ
+   * 前回から後のサンプルを、落とさずに渡す（すべてのサンプルを 1 回ずつ描く表示が使う）。なければ null。
+   * ファイルは復号した音から直接読み、位置を耳に届く時刻に合わせる。ほかは L・R の末尾から取るので、pull の後に呼ぶ
    */
   drain(): Fresh | null {
     if (!this.run) return null;
@@ -317,9 +317,9 @@ export class AudioIn {
     this.micTurn = turn;
     this.micMsg = 'マイクを準備中…';
     this.onChange();
-    /* 待つ間に準備をやめたか、入力元を変えた（その知らせは、やめた側が決めている） */
+    /* 待つ間に準備をやめたか、入力元を変えた（そのメッセージは、やめた側が決めている） */
     const dropped = () => this.micTurn !== turn;
-    /** この回を終えて、知らせを出す（空なら消す） */
+    /** この回を終えて、メッセージを出す（空なら消す） */
     const end = (msg: string) => {
       this.micTurn = null;
       this.micMsg = msg;
@@ -398,7 +398,7 @@ export class AudioIn {
       /* 作れない環境 */
     }
     if (!g) {
-      this.failFile('この環境では音声を扱えません');
+      this.failFile('この環境では音声を扱えません。');
       this.onChange();
       return;
     }
@@ -419,7 +419,7 @@ export class AudioIn {
       this.take(buf, raw, f.name, g.ac.state === 'running');
     } catch {
       if (mine !== this.job) return;
-      this.failFile('このファイルを読み込めませんでした（WAV・MP3・FLAC など）');
+      this.failFile('このファイルを読み込めませんでした。WAV・MP3・FLAC などの音声ファイルを選んでください。');
     }
     this.loading = false;
     this.onChange();
@@ -450,7 +450,7 @@ export class AudioIn {
     } catch {
       /* 作れない環境 */
     }
-    if (!g) this.failFile('この環境では音声を扱えません');
+    if (!g) this.failFile('この環境では音声を扱えません。');
     else {
       await this.resume();
       if (mine !== this.job) return;

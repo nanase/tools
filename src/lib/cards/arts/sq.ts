@@ -12,7 +12,7 @@ const volt = (t: number): number => {
 const Y = (v: number): number => 45 - 42 * v;
 
 /* 555: コンデンサの電圧を右の容器の水位で見せ、これまでの電圧を左へ流す。充電中（出力 H）は黄の面。
-   しきい値に触れた所に点を打つ。縦の目盛りは下端が 0 V、上端が VCC */
+   しきい値に触れた位置に点を打つ。縦の目盛りは下端が 0 V、上端が VCC */
 export function art(t: number): string {
   const tt = t + 0.95,
     X = (s: number): number => NOW - (tt - s) * V,

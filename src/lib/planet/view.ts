@@ -93,7 +93,7 @@ export function facing(st: PlanetState, v: Vec3): boolean {
 }
 
 /**
- * 窓の外の天体の札の置き場と矢印。px・py は窓の中の座標で、W は窓の幅。
+ * 窓の外の天体のラベルの位置と矢印。px・py は窓の中の座標で、W は窓の幅。
  * 左右に外れていればその側へ、上下だけに外れていれば近い側に置いて上下の矢印を付ける
  */
 export function edgeDir(px: number, py: number, W: number): { left: boolean; arrow: string } {

@@ -1,6 +1,6 @@
 /**
  * ページの AudioContext の出口（destination）の手前へ AudioWorklet を挟み、出ていく音を取り出す。
- * scripts/loudness.ts（聞こえの大きさ）と scripts/audio-golden.ts（音の出力の固定）が使う。
+ * scripts/loudness.ts（ラウドネス）と scripts/audio-golden.ts（音の出力の記録）が使う。
  *
  * 取り出すもの
  * - 100 ms ごとの K 特性の二乗平均とピーク（どちらの使い手も）
@@ -17,13 +17,13 @@ export type Block = [number, number];
 export interface PcmDump {
   /** 標本化周波数 [Hz] */
   fs: number;
-  /** 1 チャンネルの標本数 */
+  /** 1 チャンネルのサンプル数 */
   n: number;
-  /** 左の標本、右の標本の順に並べた Float32（リトルエンディアン）の base64 */
+  /** 左のサンプル、右のサンプルの順に並べた Float32（リトルエンディアン）の base64 */
   b64: string;
 }
 
-/** ワークレットのプロセッサ。pcm が真なら、100 ms ごとの左右の標本も送る */
+/** ワークレットのプロセッサ。pcm が真なら、100 ms ごとの左右のサンプルも送る */
 export function tapProcessor(pcm: boolean): string {
   return `${kWeight.toString()}
 class LuTap extends AudioWorkletProcessor {

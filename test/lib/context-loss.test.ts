@@ -54,7 +54,7 @@ describe('onContextLoss', () => {
 });
 
 describe('showGLNotice', () => {
-  it('知らせを出して待ちの表示を消し、既定ではキャンバスを隠す', () => {
+  it('メッセージを出して待ちの表示を消し、既定ではキャンバスを隠す', () => {
     const e = els();
     showGLNotice(e, 'text');
     expect(e.msg.hidden).toBe(false);
@@ -89,7 +89,7 @@ describe('showGLLost', () => {
 });
 
 describe('watchGLLoss', () => {
-  /** 失う前に聞かれる kept と、止める stop の呼ばれた順を控える */
+  /** 失う前に聞かれる kept と、止める stop の呼ばれた順を記録する */
   function watch(kept: boolean) {
     const c = lossCanvas();
     const e = els();
@@ -104,7 +104,7 @@ describe('watchGLLoss', () => {
     return { c, e, w, order };
   }
 
-  it('失ったら、preventDefault して、描くのをやめて、知らせを出す。kept は stop より先に聞く', () => {
+  it('失ったら、preventDefault して、描くのをやめて、メッセージを出す。kept は stop より先に聞く', () => {
     const { c, e, w, order } = watch(true);
     expect(w.lost).toBe(false);
     expect(c.fire('webglcontextlost')).toBe(true);
@@ -136,14 +136,14 @@ describe('watchGLLoss', () => {
     expect(w.lost).toBe(false);
   });
 
-  it('準備の失敗として文脈の喪失が届いたら、失ったことを受けたときと同じく止めて、失った知らせにする', () => {
+  it('準備の失敗として文脈の喪失が届いたら、失ったことを受けたときと同じく止めて、文脈の喪失のメッセージにする', () => {
     const { e, w, order } = watch(false);
     w.fail(new ContextLostError(), 'WebGL2 が使えません');
     expect(order).toEqual(['kept', 'stop']);
     expect(e.msg.textContent).toBe(GL_LOST);
     expect(e.nogl()).toBe(true);
     expect(w.lost).toBe(true);
-    /* 続けて届く別の失敗で、知らせを書き換えない */
+    /* 続けて届く別の失敗で、メッセージを書き換えない */
     w.fail(new Error('link log'), 'WebGL2 が使えません');
     expect(e.msg.textContent).toBe(GL_LOST);
   });
@@ -165,7 +165,7 @@ describe('watchGLLoss', () => {
 });
 
 describe('watchGL', () => {
-  /** 知らせを、出した順に控える出し先 */
+  /** メッセージを、出した順に記録する出力先 */
   function say() {
     const out: string[] = [];
     return {
@@ -174,7 +174,7 @@ describe('watchGL', () => {
     };
   }
 
-  it('失ったら、描くのをやめて、失った知らせを出し先へ出す（映像の上の欄に限らない）', () => {
+  it('失ったら、描くのをやめて、文脈の喪失のメッセージを出力先へ出す（映像の上の欄に限らない）', () => {
     const c = lossCanvas();
     const s = say();
     const stops: string[] = [];
@@ -185,7 +185,7 @@ describe('watchGL', () => {
     expect(s.out).toEqual(['lost:true']);
   });
 
-  it('準備の失敗は、渡した文言を出し先へ出す。文脈の喪失は失った知らせにし、そのあとの別の失敗は出さない', () => {
+  it('準備の失敗は、渡した文言を出力先へ出す。文脈の喪失は専用のメッセージにし、そのあとの別の失敗は出さない', () => {
     const c = lossCanvas();
     const s = say();
     const w = watchGL(c.canvas, s.say, { kept: () => false, stop: () => {} });

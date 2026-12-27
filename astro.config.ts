@@ -23,8 +23,8 @@ export default defineConfig({
     modulePreload(),
     gallery(),
   ],
-  /* 暗い配色の @media (--dark) を、端末の設定の規則と固定の規則の 2 つに広げる。ほかの PostCSS のプラグインより先に置く。
+  /* 暗い配色の @media (--dark) を、OS の設定の規則と固定の規則の 2 つに広げる。ほかの PostCSS のプラグインより先に置く。
      @media の画面の幅の名前（--pc など）は、そのあとで条件に置き換える。
-     toolScope はページの CSS（src/tools/<id>/）を、そのページの main（data-tool）の中だけに効かせる。darkTheme の後に書き換える */
+     toolScope はページの CSS（src/tools/<id>/）を、そのページの main（data-tool）の中だけに適用する。darkTheme の後に書き換える */
   vite: { css: { postcss: { plugins: [darkTheme(), breakpoints(), toolScope()] } } },
 });

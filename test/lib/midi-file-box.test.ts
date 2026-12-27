@@ -1,4 +1,4 @@
-/** MIDI ファイルの枠（MidiFileBox）の、ファイルを読めなかったときの知らせ。画面の部品は偽物にする */
+/** MIDI ファイルのパネル（MidiFileBox）の、ファイルを読めなかったときのメッセージ。画面の部品はモックにする */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeElement } from '../helpers/fake-element';
 
@@ -29,15 +29,15 @@ async function open(arrayBuffer: () => Promise<ArrayBuffer>) {
   return said;
 }
 
-describe('MIDI ファイルの枠の読めなかった知らせ', () => {
+describe('MIDI ファイルのパネルで、ファイルを読めなかったときのメッセージ', () => {
   it('MIDI ファイルではないときは、読めない理由を添える', async () => {
     const said = await open(async () => new TextEncoder().encode('not a midi file, just text').buffer as ArrayBuffer);
-    expect(said).toEqual(['a.mid を読めませんでした。MIDI ファイルではありません']);
+    expect(said).toEqual(['a.mid を読み込めませんでした。MIDI ファイルではありません。']);
   });
   it('読み出しの失敗などの英語の文は出さない', async () => {
     const said = await open(async () => {
       throw new TypeError('Cannot read properties of undefined');
     });
-    expect(said).toEqual(['a.mid を読めませんでした']);
+    expect(said).toEqual(['a.mid を読み込めませんでした。']);
   });
 });

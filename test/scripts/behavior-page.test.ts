@@ -67,17 +67,20 @@ describe('fakeAudio', () => {
     ]);
   });
 
-  it('知らない create* もノードを返し、代入した値を記録する', () => {
+  it('知らない create* もノードを返し、代入した値と波形の指定を記録する', () => {
     const { g, log } = setup();
     const ac = new g.AudioContext();
     const osc = ac.createOscillator();
     osc.type = 'square';
     osc.frequency.value = 220;
+    osc.setPeriodicWave(ac.createPeriodicWave(new Float32Array(2), new Float32Array([0, 1])));
     osc.start(0);
     expect(log.slice(3)).toEqual([
       '0.0000 #4 = Oscillator()',
       '0.0000 #4.type = "square"',
       '0.0000 #4.frequency.value = 220',
+      '0.0000 createPeriodicWave("Float32Array(2) 9be17165", "Float32Array(2) 8ba42548")',
+      '0.0000 #4.setPeriodicWave({})',
       '0.0000 #4.start(0)',
     ]);
   });

@@ -1,5 +1,5 @@
 /**
- * ITU-R BS.1770 の聞こえの大きさ（LUFS）の計算。scripts/loudness.ts が使う
+ * ITU-R BS.1770 のラウドネス（LUFS）の計算。scripts/loudness.ts が使う
  * kWeight はページの中の AudioWorklet へ文字列で渡すので、外の名前を参照しない
  */
 

@@ -1,8 +1,8 @@
 /**
- * しくみの枠の段（components/HowSteps.astro）を動かす。決まりは design/page.md の「しくみの枠」。
+ * 「しくみ」パネルの段（components/HowSteps.astro）を動かす。決まりは design/page.md の「しくみのパネル」。
  * - 図を押すと、その工程を再生中にする（li の data-on と button の aria-pressed）。再生は段ごとに 1 つで、
  *   別の図を押すと前の図は止まり、同じ図をもう一度押すと止まる。CSS の動き（styles/how.css の --how-k）は data-on で付き、
- *   canvas の図（lib/ui/how-anim.ts）は段に送る HOW_PLAY の知らせを受けて描く
+ *   canvas の図（lib/ui/how-anim.ts）は段に送る HOW_PLAY のメッセージを受けて描く
  * - 押した工程を段の中央へ送る。両端の工程はスクロールの端で止まる
  * - まだスクロールできる側にだけ、矢印と端のぼかし（data-more）を出す。矢印は隣の工程を中央へ送る
  * - マウスでは段を引いて送る。DRAG px 動くまでは押したとみなす
@@ -12,7 +12,7 @@
  */
 import { RM } from './motion';
 
-/** 再生する工程が変わったとき段（ol）に送る知らせ。detail は再生中の li、止めたら null */
+/** 再生する工程が変わったとき段（ol）に送るメッセージ。detail は再生中の li、止めたら null */
 export const HOW_PLAY = 'how-play';
 /** これより動かしたら引いたとみなす [px] */
 export const DRAG = 5;

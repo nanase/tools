@@ -83,7 +83,7 @@ beforeAll(async () => {
     html.set(name(path), await container.renderToString((await load()).default));
 });
 
-describe('ページの CSS が効く範囲', () => {
+describe('ページの CSS の適用範囲', () => {
   /** ページの CSS（src/tools/<id>/ の下の CSS）を持つページ */
   const styled = Object.keys(import.meta.glob('../../src/tools/*/**/*.css')).map((f) => f.split('/')[4]);
 
@@ -101,7 +101,7 @@ describe('ページの CSS が効く範囲', () => {
   });
 
   it('data-tool は main のほかに付けない', () => {
-    /* ほかの要素にも付けると、ページの CSS がその中にも効く */
+    /* ほかの要素にも付けると、ページの CSS がその中にも適用される */
     const found = [...html].filter(([, h]) => tools(h).some(([tag]) => tag !== 'main')).map(([p]) => p);
     expect(found).toEqual([]);
   });

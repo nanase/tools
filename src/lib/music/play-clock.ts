@@ -1,6 +1,6 @@
 /**
  * 楽器のページ（ピアノ・オルガン・ギター・FM 音源の 2 ページ）の曲の演奏の予約。
- * 拍と AudioContext の時刻の対応を持ち、タイマ（40 ms ごと）で呼ぶ tick で、先の時間までの出来事を予約する。
+ * 拍と AudioContext の時刻の対応を持ち、タイマ（40 ms ごと）で呼ぶ tick で、先の時間までのイベントを予約する。
  * 拍は τ（テンポの変化を織り込み、標準のテンポの拍の長さに直した時間。lib/music/tempo.ts）を通して時刻にする。
  * 演奏中にテンポを変えたら、その時点の拍を基準に付け直す
  */
@@ -8,9 +8,9 @@ import { nowS } from '../num/clock';
 import { lookahead } from './auto-pause';
 
 export interface PlayClockOptions<E> {
-  /** 予約する出来事（拍の順） */
+  /** 予約するイベント（拍の順） */
   ev: E[];
-  /** 最初に予約する出来事の番号（既定は 0） */
+  /** 最初に予約するイベントの番号（既定は 0） */
   i?: number;
   /** 拍 → τ */
   tauOf: (b: number) => number;
@@ -24,7 +24,7 @@ export interface PlayClockOptions<E> {
   ahead: number;
   /** 1 拍の秒数（τ の 1 の長さ） */
   spb: number;
-  /** 出来事の時刻を、拍の時刻からずらす量 [s]（人の弾く揺らぎ。既定はずらさない） */
+  /** イベントの時刻を、拍の時刻からずらす量 [s]（人の弾く揺らぎ。既定はずらさない） */
   jit?: (e: E) => number;
   /** ずらした時刻で、予約する時と消音で巻き戻す範囲も決めるか（既定は拍の時刻で決める） */
   jitDue?: boolean;
@@ -32,7 +32,7 @@ export interface PlayClockOptions<E> {
 
 export class PlayClock<E extends { b: number }> {
   readonly ev: E[];
-  /** 次に予約する出来事の番号 */
+  /** 次に予約するイベントの番号 */
   i: number;
   /** 拍と AudioContext の時刻の対応: 時刻 at0 [s] に τ0 を鳴らす */
   at0: number;
@@ -68,12 +68,12 @@ export class PlayClock<E extends { b: number }> {
     return this.tau0 + Math.max(0, an - this.at0) / this.spb;
   }
 
-  /** 出来事をすべて予約したか */
+  /** イベントをすべて予約したか */
   get done(): boolean {
     return this.i >= this.ev.length;
   }
 
-  /** 出来事 e を鳴らす時刻（揺らぎを足す。過ぎているかは見ない） */
+  /** イベント e を鳴らす時刻（揺らぎを足す。過ぎているかは見ない） */
   private when(e: E): number {
     const j = this.jit;
     return j ? this.at(e.b) + j(e) : this.at(e.b);
@@ -85,7 +85,7 @@ export class PlayClock<E extends { b: number }> {
   }
 
   /**
-   * 今の時刻 an から先に予約する時間までの出来事を、fire に渡す。spb は今のテンポの 1 拍の秒数。
+   * 今の時刻 an から先に予約する時間までのイベントを、fire に渡す。spb は今のテンポの 1 拍の秒数。
    * fire の at は鳴らす時刻（過ぎていれば今）、toPerf は AudioContext の時刻を表示の時計の秒へ直す
    */
   tick(an: number, spb: number, fire: (e: E, at: number, toPerf: (a: number) => number) => void): void {
@@ -108,7 +108,7 @@ export class PlayClock<E extends { b: number }> {
   }
 
   /**
-   * 消音: 時刻 an より後に予約した出来事を、次の tick で予約し直す。undo には巻き戻す出来事を後ろから順に渡す
+   * 消音: 時刻 an より後に予約したイベントを、次の tick で予約し直す。undo には巻き戻すイベントを後ろから順に渡す
    */
   rewind(an: number, undo?: (e: E) => void): void {
     while (this.i > 0 && this.due(this.ev[this.i - 1]) >= an) {

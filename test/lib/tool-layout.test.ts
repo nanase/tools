@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { TOOLS } from '../../src/data/tools';
 
-/* ツールのページの枠（見出し・関連ツール・知らせの置き場）は components/ToolLayout.astro で作る。design/components.md */
+/* ツールのページのレイアウト（見出し・関連ツール・通知の表示場所）は components/ToolLayout.astro で作る。design/components.md */
 const SRC = new URL('../../src/', import.meta.url);
 const read = (p: string) => readFileSync(new URL(p, SRC), 'utf8');
 const walk = (dir: string, ext: RegExp): string[] =>
@@ -15,8 +15,8 @@ const page = (id: string) => read(`pages/${id}.astro`);
 /** ToolLayout の開きタグ（属性の {式} の中の > は飛ばす） */
 const layoutTag = (id: string) => /<ToolLayout\b(?:[^>{]|\{[^}]*\})*>/.exec(page(id))?.[0] ?? '';
 
-describe('ツールのページの枠', () => {
-  it('ツールのページは ToolLayout を使い、枠の部品を直に読まない', () => {
+describe('ツールのページのレイアウト', () => {
+  it('ツールのページは ToolLayout を使い、レイアウトの部品を直接読まない', () => {
     const bad = TOOLS.flatMap((t) =>
       [
         /<ToolLayout id="([^"]+)"/.exec(page(t.id))?.[1] === t.id ? null : 'ToolLayout id',
@@ -35,7 +35,7 @@ describe('ツールのページの枠', () => {
     expect(bad).toEqual([]);
   });
 
-  it('toast() を使うページだけが知らせの置き場を出す', () => {
+  it('toast() を使うページだけが通知の表示場所を出す', () => {
     /* lib/audio/probe.ts の playOrToast（再生装置を開けなかった）と calc-loop.ts の CalcLoop（計算が落ちた）も toast() を呼ぶ */
     const uses = (id: string) =>
       walk(`tools/${id}/`, /\.ts$/).some((f) =>

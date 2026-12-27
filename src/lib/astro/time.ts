@@ -104,7 +104,7 @@ export const centuriesJ2000 = (jd: number): number => (jd - J2000) / 36525;
 /** UT の JD を ΔT で TT にして、J2000.0 からのユリウス世紀数（TT）に。入力は UT、戻りは TT の世紀数 */
 export const centuriesUT = (jd: number): number => centuriesJ2000(jd + deltaT(jd) / 86400);
 
-/** Huber (2000) のブラウン運動とドリフトの模型による ΔT の標準誤差 [s] */
+/** Huber (2000) のブラウン運動とドリフトのモデルによる ΔT の標準誤差 [s] */
 const huber = (n: number) => (365.25 * n * Math.sqrt(((n * 0.058) / 3) * (1 + n / 2500))) / 1000;
 
 /** ΔT の標準誤差 σ [s]（NASA SEcat5/uncertainty.html の表 1〜3 をつないだもの） */

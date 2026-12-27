@@ -296,7 +296,7 @@ describe('トラックごとの出来事', () => {
   it('トラックの境目で切れて、ヘッダーの数に足りないファイルは読めない', () => {
     const one = [[0, 0x90, 60, 100]],
       smf = smfBytes(1, 480, [one, one]),
-      /* 2 本目のトラックの頭: 1 本だけのファイルの長さと同じ */
+      /* 2 本目のトラックの先頭: 1 本だけのファイルの長さと同じ */
       cut = smfBytes(1, 480, [one]).length;
     expect(() => readSmf(smf.subarray(0, cut))).toThrow('ファイルが途中で切れています');
     expect(() => readSmf(smf.subarray(0, 14))).toThrow('ファイルが途中で切れています');
@@ -339,7 +339,7 @@ describe('トラックごとの出来事', () => {
     expect(readSmf(smf).tracks.map((t) => t.length)).toEqual([1]);
   });
   it('最後のトラックの外に残る出来事が、チャンクの名前に見える文字でも読めない', () => {
-    /* ランニングステータスで書いた出来事は、どのバイトも英数字や記号になる */
+    /* ランニングステータスで書いたイベントは、どのバイトも英数字や記号になる */
     const smf = new Uint8Array([...rawSmf([0, 0x90, 60, 100]), 0x30, 60, 100, 0x30, 62, 100, 0x30, 64, 100]);
     expect(() => readSmf(smf)).toThrow('MIDI ファイルが壊れています');
   });

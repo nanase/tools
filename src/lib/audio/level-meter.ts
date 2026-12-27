@@ -23,7 +23,7 @@ export function lvGrid(): string {
   return g;
 }
 
-/** 値 v [dBFS] を、緑の棒と、LV_HOT を超えた赤い棒と、数字で出す。有限でない値は空にする */
+/** 値 v [dBFS] を、緑のバーと、LV_HOT を超えた赤いバーと、数字で出す。有限でない値は空にする */
 export function drawLv(v: number): void {
   const x = Number.isFinite(v) ? lvX(v) : 0,
     hot = lvX(LV_HOT);

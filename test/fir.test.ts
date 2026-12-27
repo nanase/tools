@@ -372,9 +372,12 @@ describe('入力の定義', () => {
     return d;
   };
 
-  it('範囲外は「… は範囲外のため上限 … にしました」、タップ数は並びに吸着', () => {
+  it('範囲外は「… は範囲外のため上限 … にしました。」、タップ数は並びに吸着', () => {
     const as = def('as');
-    expect(resolve(as, [], formatter(as), 200)).toEqual({ w: 150, why: '200 dB は範囲外のため上限 150 dB にしました' });
+    expect(resolve(as, [], formatter(as), 200)).toEqual({
+      w: 150,
+      why: '200 dB は範囲外のため上限 150 dB にしました。',
+    });
     const n = def('n');
     expect(resolve(n, nList(true), formatter(n), 60).w % 2).toBe(1);
   });

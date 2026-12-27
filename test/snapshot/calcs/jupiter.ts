@@ -1,6 +1,6 @@
 /**
  * jupiter の計算の固定。grs（大赤斑の経度の表・補間・模様の地図の選び方）・model（自転軸・自転角・明るさ・内側の衛星・
- * 木星の模型を通した見え方）。模型の中のガリレオ衛星（galilean）と日心位置の表（vsop）は、model を通して呼ばれる。
+ * 木星のモデルを通した見え方）。モデルの中のガリレオ衛星（galilean）と日心位置の表（vsop）は、model を通して呼ばれる。
  * 対象外: params（選択肢の定数）・client・描画
  */
 import { vsop } from '../../../src/lib/astro/vsop';

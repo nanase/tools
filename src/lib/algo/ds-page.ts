@@ -2,7 +2,7 @@
  * データ構造のページ（B木・二分ヒープ・ディクショナリ・赤黒木）の client の骨組み。
  * 操作の列を先に記録し、再生で 1 手ずつ図と音へ出す。表示は 単独（1 行）・比較（複数の行を同時に）・一覧（1 行と計算量の表）の 3 つ。
  * 状態（選んだデータ構造・工程・手・聞く行・なぞっている所）と、再生の時計・再生バー・音・表示と比較の対象の選択肢を持つ。
- * 受け持つのは、再生、比較の枠と表、表示の切り替え、データ構造と形の選択、一覧の表のクリック、音、起動である。
+ * 担当するのは、再生、比較のパネルと表、表示の切り替え、データ構造と形の選択、一覧の表のクリック、音、起動である。
  * 記録の作り方、図の描き方、結果の表示、操作の表の中身はページが hooks で渡す。
  * マークアップは pages/b-tree.astro・binary-heap.astro・dictionary.astro・red-black-tree.astro に書く。要素の id は `<id>-st` のように根の id を前に付ける
  */
@@ -26,9 +26,9 @@ export type DsMode = 'one' | 'cmp' | 'list';
 /** 図の 1 行。ページの fig.ts の Cell がこの形を満たす */
 export interface DsCell {
   trace: { def: { id: string }; frames: readonly { say: string }[] };
-  /** 枠の見出し（比較） */
+  /** パネルの見出し（比較） */
   name: string;
-  /** 比較の枠のキャンバス */
+  /** 比較のパネルのキャンバス */
   cv?: HTMLCanvasElement;
 }
 type FrameOf<C extends DsCell> = C['trace']['frames'][number];
@@ -500,7 +500,7 @@ export class DsPage<C extends DsCell, S, H, B extends string> {
       .join('');
   }
 
-  /* ---------- 比較の枠と表 ---------- */
+  /* ---------- 比較のパネルと表 ---------- */
   private buildRace(): void {
     const host = $(`#${this.h.id}-race`),
       m = this.cells.length;

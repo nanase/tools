@@ -3,7 +3,7 @@
  *
  * Lainey, Duriez & Vienne の L1.2（数値積分を周波数解析で級数にしたもの。IMCCE の
  * https://ftp.imcce.fr/pub/ephem/satel/galilean/L1/L1.2/）を、Astronomy Engine が 75 項に打ち切ったもの。
- * 係数と計算の手順は Astronomy Engine 2.1.19 の JupiterMoons（TypeScript 版）から写した。
+ * 係数と計算の手順は Astronomy Engine 2.1.19 の JupiterMoons（TypeScript 版）から移植した。
  * 2020 年代の JPL Horizons（JUP365）との差は Io 210 km・Callisto 750 km 以下、地球から見て 0.25″ 以下。
  *
  * 以下は Astronomy Engine の著作権表示と許諾文である。

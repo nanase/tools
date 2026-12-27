@@ -1,5 +1,5 @@
 /**
- * 4 ストローク単気筒エンジンの模型（DOM に依存しない）。標本ごとに次を進める。
+ * 4 ストローク単気筒エンジンのモデル（DOM に依存しない）。サンプルごとに次を進める。
  * - シリンダー: 0 次元（一様な気体）の質量とエネルギーの式。燃焼は Wiebe 関数の熱発生、壁への熱は Woschni の式
  * - 吸気: 大気 → スロットル（絞り）→ 吸気管（導波管）→ 吸気弁（絞り）→ シリンダー
  * - 排気: シリンダー → 排気弁（絞り）→ 排気管・触媒・マフラー・テールパイプ（導波管）→ 大気へ放射
@@ -41,7 +41,7 @@ const T_WALL = 450;
 /** 弁の流量係数（カーテン面積とポートの喉の面積の小さいほうに掛ける） */
 const CD_VALVE = 0.62;
 /**
- * 走行の模型の値: タイヤ（80/90-17）の動的な半径 [m]・転がり抵抗係数・空気抵抗（Cd × 前面投影面積、乗る人を含む）[m²]・
+ * 走行のモデルの値: タイヤ（80/90-17）の動的な半径 [m]・転がり抵抗係数・空気抵抗（Cd × 前面投影面積、乗る人を含む）[m²]・
  * 伝達の効率・ブレーキの最大の減速（重力に対する比）・回る部品の分の質量の上乗せ（比）。いずれも目安
  */
 export const R_WHEEL = 0.284;
@@ -217,7 +217,7 @@ export class EngineSim {
   /** アイドリングの回転数・燃料を切る回転数 [rpm]（諸元の値から変えられる） */
   idleRpm: number;
   cutRpm: number;
-  /** 直前の標本の筒内の圧力 [Pa] */
+  /** 直前のサンプルの筒内の圧力 [Pa] */
   pCyl = P_ATM;
   /** 直前のサイクルの集計 */
   last: CycleStat | null = null;
@@ -234,7 +234,7 @@ export class EngineSim {
   private pPrev = P_ATM;
   private readonly modes: Mode[];
   private seed = 0x2545f491;
-  /** 直前の標本の、排気・吸気・機械音の音圧 [Pa] */
+  /** 直前のサンプルの、排気・吸気・機械音の音圧 [Pa] */
   pEx = 0;
   pIn = 0;
   pMech = 0;
@@ -461,7 +461,7 @@ export class EngineSim {
   }
 
   /**
-   * 走行の 1 標本: 遠心クラッチのトルクを求め、変速機・チェーンを通して車体を進める。
+   * 走行の 1 サンプル: 遠心クラッチのトルクを求め、変速機・チェーンを通して車体を進める。
    * 車体は M dv/dt = 駆動力 − 坂の力 − 転がり抵抗 − 空気抵抗 − ブレーキ（後ろへは進まない）。クラッチのトルクを返す
    */
   private driveStep(dt: number): number {
@@ -495,7 +495,7 @@ export class EngineSim {
     return tc;
   }
 
-  /** 1 標本進めて、音圧 [Pa] を返す */
+  /** 1 サンプル進めて、音圧 [Pa] を返す */
   step(): number {
     const dt = this.dt,
       phi = this.phi,
@@ -633,7 +633,7 @@ export class EngineSim {
       this.onCycle();
     } else this.phi = phiN;
 
-    /* 管の温度（64 標本ごと） */
+    /* 管の温度（64 サンプルごと） */
     this.cycT += dt;
     if ((this.tick++ & 63) === 0) {
       const tx = this.last ? this.last.tExh : this.tExh;
@@ -693,7 +693,7 @@ export class EngineSim {
     const sPrevEx = this.valveS(this.spec.exValve, (phi - dphi) / DEG),
       sPrevIn = this.valveS(this.spec.inValve, (phi - dphi) / DEG),
       hit = this.kValve * Math.sqrt(this.omega * ((this.spec.idle / 60) * TAU));
-    /* 打音は 1 標本の衝撃でなく、短く減衰する雑音（時定数 1.5 ms）にする。エネルギーは衝撃と同じ */
+    /* 打音は 1 サンプルの衝撃でなく、短く減衰する雑音（時定数 1.5 ms）にする。エネルギーは衝撃と同じ */
     if (sPrevEx < 0 !== sEx < 0) this.tick0 += hit * (1 + 0.3 * this.rand());
     if (sPrevIn < 0 !== sIn < 0) this.tick0 += hit * (1 + 0.3 * this.rand());
     x += (this.tick0 * this.gauss()) / Math.sqrt((0.0015 * this.fs) / 2);

@@ -537,7 +537,7 @@ export const PUSH: ParamDef = e24({
     [0.2, '0.2'],
   ],
 });
-/** 再生の速さ */
+/** 再生速度 */
 export const SPEEDS = [1, 0.5, 0.2, 0.1] as const;
 
 /* ---------- 教材のプリセット ---------- */

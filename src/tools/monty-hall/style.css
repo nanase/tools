@@ -90,7 +90,6 @@
 .mh-set .prow{--sw:0px}
 .mh-set .prow>.c-sym{display:none}
 .mh-set .prow.num{--fw:126px}
-.mh-set .c-name{word-break:auto-phrase}
 .mh-tip{margin:0;padding:7px 8px;min-height:calc(1.55em + 14px);font-size:12.5px;line-height:1.55;color:var(--ink-2);word-break:auto-phrase}
 /* 元の問題と同じ司会者は、ほかの例より大きく 1 段目に置く */
 #p-pre .chips{gap:6px 4px}

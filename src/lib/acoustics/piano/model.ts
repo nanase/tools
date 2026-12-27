@@ -1,5 +1,5 @@
 /**
- * ピアノ 1 台の模型と、打鍵 1 回の振動モード（DOM に依存しない）。
+ * ピアノ 1 台のモデルと、打鍵 1 回の振動モード（DOM に依存しない）。
  * 弦は硬い弦のモード、ハンマーとの衝突は hammer.ts、駒での結合は lib/acoustics/eig.ts（同じ鍵のユニゾンの弦と、
  * ダンパーが上がっていて部分音の近い他の鍵の弦）、響板は soundboard.ts
  */
@@ -371,7 +371,7 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
     st: StruckString = { L: s.L, mu: s.mu, T: s.T, ns: nStruck, x0: km.x0, w: km.w[0], s: km.sg[0] },
     ct = known ?? strike(st, hs, fs),
     g = s.T / s.L,
-    /* ct.fb の最後の標本が、ハンマーが離れたあとの q・dq の時刻 */
+    /* ct.fb の最後のサンプルが、ハンマーが離れたあとの q・dq の時刻 */
     T1 = (ct.n1 - 1) / fs;
   const out: Modes = { W: [], S: [], FR: [], FI: [], OWN: [], SD: [] },
     { W, S, FR, FI, OWN, SD } = out;
@@ -518,7 +518,7 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
     thS = Math.round((THUMP_S + low * (THUMP_BASS_S - THUMP_S)) * fs),
     thN = low > 0 ? thS : Math.min(ct.n1, thS);
   /*
-   * 衝突の間の力と、自由振動を打った時刻まで戻した力の差（自由振動は 1 標本ずつ複素数を掛けて回す）。
+   * 衝突の間の力と、自由振動を打った時刻まで戻した力の差（自由振動は 1 サンプルずつ複素数を掛けて回す）。
    * 縦振動の線は、衝突の間に 0 から立ち上げる。
    * 弦ごとの当たり方のむらはモードの和にだけ入っているので、n1 で差が残る。ハンマーが離れたあとの WATCH の間に
    * 差を 0 へ下ろす。下ろさないと力が跳び、打鍵のたびに小さなノイズが鳴る
@@ -549,7 +549,7 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
     }
     att[t] = (ct.fb[t] * nStruck * km.e - free) * fall - line * rise;
   }
-  /* 鍵盤の音: 鍵が底に当たる衝撃が棚板と枠を通して響板へ伝わる。半周期の正弦の 2 乗の力のパルス */
+  /* 鍵盤の音: 鍵が底に当たる衝撃が棚板とフレームを通して響板へ伝わる。半周期の正弦の 2 乗の力のパルス */
   const aTh = THUMP * (1 + low * (THUMP_BASS - 1)) * (sp.thump ?? 1) * sp.v;
   for (let t = 0; t < thN; t++) att[thD + t] += aTh * Math.sin((Math.PI * t) / thN) ** 2;
   const msg: StrikeMsg = {

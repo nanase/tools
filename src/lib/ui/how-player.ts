@@ -1,5 +1,5 @@
 /**
- * しくみの枠の工程を、時間で順に再生する部分。押して選ぶ工程（design/page.md の「しくみの枠」）を手書きする
+ * 「しくみ」パネルの工程を、時間で順に再生する部分。押して選ぶ工程（design/page.md の「しくみのパネル」）を手書きする
  * ページが使う。工程のカード（#how-steps の .how-c）・再生ボタン（#how-pp）・戻るボタン（#how-prev）・
  * 進みのバー（#how-trk・#how-fill・#how-th）・名前（#how-name）・説明（#how-cap）は、ページが `id` を合わせて持つ。
  * 固定の `id` を引くので、1 ページに 1 本だけ作る。
@@ -22,7 +22,7 @@ export interface HowPlayerOpts {
   still?: 'end' | 'start';
   /** 工程ごとの説明。あれば #how-cap へ書き、いちばん長い説明の高さを取っておく。説明を自分で書くページは省く */
   captions?: readonly string[];
-  /** 枠が画面に入っているか見る要素 */
+  /** パネルが画面に入っているか見る要素 */
   watch: Element;
   /** watch の IntersectionObserver の閾値 */
   threshold?: number;
@@ -37,7 +37,7 @@ export class HowPlayer {
   t: number;
   /** 再生中 */
   run: boolean;
-  /** 枠が画面に入っている */
+  /** パネルが画面に入っている */
   seen = false;
   /** 工程のカード */
   readonly cards = $$<HTMLButtonElement>('#how-steps .how-c');
@@ -83,7 +83,7 @@ export class HowPlayer {
       this.go(this.i + d);
       e.preventDefault();
     });
-    /* 枠を閉じたときと画面の外にあるときは止める */
+    /* パネルを閉じたときと画面の外にあるときは止める */
     new IntersectionObserver(
       (es) => {
         this.seen = es[es.length - 1].isIntersecting;
@@ -98,7 +98,7 @@ export class HowPlayer {
     return Math.min(1, this.t / this.o.dura);
   }
 
-  /** i 番目の工程の、t 秒目へ移る。t を省くと、再生中は頭、止まっているときは still の位置 */
+  /** i 番目の工程の、t 秒目へ移る。t を省くと、再生中は先頭、止まっているときは still の位置 */
   go(i: number, t = this.run ? 0 : this.o.still === 'start' ? 0 : this.o.dura): void {
     const n = this.o.names.length;
     this.i = (i + n) % n;

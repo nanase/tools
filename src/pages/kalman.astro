@@ -53,7 +53,7 @@ const PH =
       </div>
       <p class="sr" id="k-live" aria-live="polite"></p>
       <More id="g-fig" title="表示の設定"><div class="ptab">
-        <ChoiceRow k="spd" name="再生の速さ" sub="図を何分の 1 の速さで動かすか" choices={SPEEDS.map((v) => [v, v === 1 ? '実時間' : `1/${Math.round(1 / v)}`] as const)} value={1} />
+        <ChoiceRow k="spd" name="再生速度" sub="図を何分の 1 の速さで動かすか" choices={SPEEDS.map((v) => [v, v === 1 ? '実時間' : `1/${Math.round(1 / v)}`] as const)} value={1} />
       </div></More>
     </Panel>
 

@@ -1,6 +1,6 @@
 /**
  * 1 つの条件でのモデルの進行。はじめに 2 回噴くまでを先に計算し、次に噴く少し前から見せる。
- * 再生の速さは、「自動」なら場面に合わせて変える
+ * 再生速度は、「自動」なら場面に合わせて変える
  */
 import { perfNow } from '@lib/num/clock';
 import { type Conditions, type EruptionRecord, Geyser, type Moment, type Need, type Onset, type Phase } from './model';
@@ -32,7 +32,7 @@ export class Session {
   /** 2 回めの噴出の記録。周期的に噴く条件だけ */
   sample: EruptionRecord | null = null;
   need: Need;
-  /** 再生の速さ。0 なら自動 */
+  /** 再生速度。0 なら自動 */
   speed = 0;
   /** いまの速さ（倍） */
   rate = 20;

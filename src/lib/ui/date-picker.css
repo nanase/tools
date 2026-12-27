@@ -1,5 +1,5 @@
 /* 日時の選択（月・木星・土星のページ）。クラスは dp- で始める。
-   親（.st など）の文字の指定を受けないよう、枠の中の文字は .dp-pop で決め直す */
+   親（.st など）の文字の指定を受けないよう、パネルの中の文字は .dp-pop で決め直す */
 .dp-open{display:inline-flex;align-items:center;justify-content:center;width:28px;height:26px;padding:0;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);color:var(--ink-2);cursor:pointer}
 .dp-open:hover{border-color:var(--ink-3);color:var(--ink)}
 .dp-open svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -27,7 +27,7 @@
 .dp-days button:hover{background:var(--inset)}
 .dp-days .dp-out{color:var(--ink-3);font-weight:400}
 .dp-days .dp-on,.dp-days .dp-on:hover{background:var(--ink);color:var(--surface);font-weight:700}
-/* 今日の印。オレンジは現在地の印だけに使う決まりに従う */
+/* 今日のマーク。オレンジは現在地のマークだけに使う決まりに従う */
 .dp-days [aria-current="date"]::after{content:"";position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--accent)}
 .dp-pop button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 

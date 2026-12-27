@@ -201,7 +201,7 @@ export class Reverb {
     }
     this.z.fill(0);
     /*
-     * 入口の大きさ: 遅延線全体に入ったエネルギーは T60 で 60 dB 減り、出口へは保持する標本数 M のうち
+     * 入口の大きさ: 遅延線全体に入ったエネルギーは T60 で 60 dB 減り、出口へは保持するサンプル数 M のうち
      * 線の数 N の割合で出ていく。インパルス応答のエネルギーが wet² になるようにする
      */
     const decay = (s.t60 * fs) / (6 * Math.log(10));
@@ -215,14 +215,14 @@ export class Reverb {
       : null;
   }
 
-  /** L・R の off から len 標本に残響音を足す（直接音は全体をそろえる大きさにする） */
+  /** L・R の off から len サンプルに残響音を足す（直接音は全体をそろえる大きさにする） */
   process(L: Float32Array | Float64Array, R: Float32Array | Float64Array, off: number, len: number): void {
     if (this.off) return;
     const { bufs, len: ln, pos, b0, a1, z, x, pre, low } = this,
       np = pre.length,
       g = this.gIn,
       k = 1 / Math.sqrt(N),
-      /* 出口の大きさ: 片側 N/2 本の和のエネルギーが、遅延線 1 標本あたりのエネルギーになるように */
+      /* 出口の大きさ: 片側 N/2 本の和のエネルギーが、遅延線 1 サンプルあたりのエネルギーになるように */
       w = Math.SQRT2 / Math.sqrt(N);
     for (let i = off; i < off + len; i++) {
       /* 初期反射までの遅延（左右の和を入れる） */

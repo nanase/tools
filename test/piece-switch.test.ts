@@ -41,7 +41,7 @@ const held = (name: string): Promise<void> =>
   });
 
 vi.mock('../src/lib/music/midi-file-box', () => ({
-  NO_PART: 'パートを選んでください',
+  NO_PART: 'パートを選んでください。',
   MidiFileBox: class {
     shift = 0;
     constructor(
@@ -163,7 +163,7 @@ const smfOf = ({ bars, note }: (typeof FILES)[Name]): Smf =>
 /** 弾いた音の高さから、ファイルの名前を引く */
 const nameOf = (note: number) => Object.entries(FILES).find(([, f]) => f.note === note)?.[0] ?? String(note);
 
-/** 曲の読み込みの失敗の知らせ（トランペットは文言が違う） */
+/** 曲の読み込みの失敗のメッセージ（トランペットは文言が違う） */
 const FAILED = /曲を読み込めませんでした|曲のデータを読(?:み込)?めませんでした/;
 /** たまった処理を済ませる */
 const wait = () => vi.advanceTimersByTimeAsync(0);
@@ -570,7 +570,7 @@ describe.each<[string, Open, string, boolean]>([
     };
   }
 
-  it('押し直したら、始めない', async () => {
+  it('もう一度押したら、始めない', async () => {
     const p = await waiting();
     await p.click();
     await p.release();
@@ -681,7 +681,7 @@ interface Broken {
   /** Worker が返すデータ（別の曲のもの。選んだ曲の拍子で数えた小節の数で、このデータを使ったと分かる） */
   data: () => Promise<unknown>;
   bars: string;
-  /** 知らせを出す欄 */
+  /** メッセージを出す欄 */
   msg?: string;
 }
 const beatData =
@@ -764,7 +764,7 @@ describe.each<[string, Open, Broken]>([
     },
   ],
 ])('%sの曲のデータの import() が失敗したとき', (_, openPage, broken) => {
-  /** ページを開いて、読み直しの Worker が返す返事を reply にする。asked は Worker へ頼んだ曲の名前 */
+  /** ページを開いて、読み直しの Worker が返す応答を reply にする。asked は Worker へ頼んだ曲の名前 */
   async function start(reply: (data: unknown) => object) {
     const p = await openPage(),
       data = await broken.data(),

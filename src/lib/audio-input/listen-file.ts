@@ -1,5 +1,5 @@
 /**
- * 聴き比べのページのファイル入力: 入力の枠の要素（#ls-file・#ls-fileBtn・#ls-fileMsg・#ls-fileAway・.a-set）を audio-file.ts へつなぎ、
+ * 聴き比べのページのファイル入力: 入力のパネルの要素（#ls-file・#ls-fileBtn・#ls-fileMsg・#ls-fileAway・.a-set）を audio-file.ts へつなぎ、
  * 読めたら入力の選択（#ls-src）をファイルにする。固定の id を使うので、1 ページに 1 本だけ置く
  */
 import { $ } from '@lib/ui/dom';

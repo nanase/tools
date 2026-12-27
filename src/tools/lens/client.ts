@@ -231,7 +231,7 @@ function update(): void {
   const fdMin = G.def('fd').min;
   if (v.fd < fdMin * (1 - 1e-9)) {
     G.set('fd', fdMin, { silent: true });
-    G.note('fd', `最短撮影距離（撮影倍率 1/2）の ${mT(fdMin)} にしました`, 'er');
+    G.note('fd', `最短撮影距離（撮影倍率 1/2）の ${mT(fdMin)} にしました。`, 'er');
     v.fd = fdMin;
   }
   const bl = bladesNow(v.N, rx.fno);
@@ -667,7 +667,7 @@ function applyFd(fd: number, silent = false): number {
   const min = G.def('fd').min,
     v = Math.max(min, fd);
   if (v !== G.get('fd')) G.set('fd', v, { silent });
-  if (fd < min) G.note('fd', `${mT(fd)} は最短撮影距離より近いため ${mT(min)} にしました`, 'er');
+  if (fd < min) G.note('fd', `${mT(fd)} は最短撮影距離より近いため ${mT(min)} にしました。`, 'er');
   return v;
 }
 

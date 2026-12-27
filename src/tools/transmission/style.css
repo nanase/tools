@@ -72,7 +72,7 @@
 .tm-opts{display:flex;gap:6px;margin:10px 8px 0}
 .tm-met{margin-top:10px}
 
-/* 場面: 選択・再生の操作・今の段階・段階の一覧・再生の速さ */
+/* 場面: 選択・再生の操作・今の段階・段階の一覧・再生速度 */
 .tm-scn .seg{flex-wrap:wrap}
 #tm-scene{margin-bottom:10px}
 .tm-tp .tp-tk path{stroke:var(--ink-2);opacity:1;stroke-width:1.4}

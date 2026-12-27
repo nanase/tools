@@ -1,10 +1,10 @@
 /**
- * node_modules の CLI（astro・vitest）を、.mise.toml で決めた版の Node で動かす。
+ * node_modules の CLI（astro・vitest）を、.mise.toml で決めたバージョンの Node で動かす。
  * package.json のスクリプトから bun scripts/node.ts <パッケージ> [引数…] で呼ぶ。
  *
- * bun run はスクリプトの node を PATH から探すため、ほかの Node（OS に入れた古い版など）が
+ * bun run はスクリプトの node を PATH から探すため、ほかの Node（OS に入れた古いバージョンなど）が
  * PATH の先にあると、それで動いてしまう。ここでは mise が入れた Node を直接使い、
- * 版が違えば止める
+ * バージョンが違えば止める
  */
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 const root = new URL('..', import.meta.url),
   cwd = fileURLToPath(root);
 
-/** .mise.toml の node の版の先頭（メジャー版） */
+/** .mise.toml の node のバージョンの先頭（メジャーバージョン） */
 function wantMajor(): number {
   const m = readFileSync(new URL('.mise.toml', root), 'utf8').match(/^node\s*=\s*"(\d+)/m);
   if (!m) throw new Error('.mise.toml に node の版がありません');

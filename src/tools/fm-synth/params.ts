@@ -47,7 +47,7 @@ const fixTo =
   (v: number): readonly [number, string] => {
     const c = Math.min(max, Math.max(min, v)),
       w = snapStep(c, step);
-    return [w, c !== v ? `${text(v)} は範囲外のため${w === max ? '上限' : '下限'} ${text(w)} にしました` : ''];
+    return [w, c !== v ? `${text(v)} は範囲外のため${w === max ? '上限' : '下限'} ${text(w)} にしました。` : ''];
   };
 const dbT = (v: number) => `${minus(String(Math.round(v)))} dB`;
 /** 強さの行（キー a1〜a4）の、キャリア（出力レベル）とモジュレータ（変調指数）で変わる項目 */
@@ -136,7 +136,7 @@ export const VEL: ParamDef & { k: 'vel' } = {
   fix: (v) => {
     const c = Math.min(127, Math.max(1, v)),
       w = Math.round(c);
-    return [w, c !== v ? `${intIn(v)} は範囲外のため${w === 127 ? '上限' : '下限'} ${w} にしました` : ''];
+    return [w, c !== v ? `${intIn(v)} は範囲外のため${w === 127 ? '上限' : '下限'} ${w} にしました。` : ''];
   },
   bad: '数値を入力してください（例: 64）。',
   pre: [],
@@ -233,7 +233,7 @@ export const envDef = (n: Op, g: Seg, v0: number): ParamDef =>
             w = Number(c.toPrecision(3));
           return [
             w,
-            c !== v ? `${timeT(v)} は範囲外のため${w === T_MAX ? '上限' : '下限'} ${timeT(w)} にしました` : '',
+            c !== v ? `${timeT(v)} は範囲外のため${w === T_MAX ? '上限' : '下限'} ${timeT(w)} にしました。` : '',
           ];
         },
         bad: '数値を入力してください（例: 0.2・1.5）。',

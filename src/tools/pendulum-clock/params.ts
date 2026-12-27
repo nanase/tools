@@ -27,7 +27,7 @@ export const VOL: ParamDef = {
   fix: (v) => {
     const c = Math.min(12, Math.max(-40, v)),
       w = Math.round(c);
-    return [w, c !== v ? `${dbT(v)} は範囲外のため${w === 12 ? '上限' : '下限'} ${dbT(w)} にしました` : ''];
+    return [w, c !== v ? `${dbT(v)} は範囲外のため${w === 12 ? '上限' : '下限'} ${dbT(w)} にしました。` : ''];
   },
   bad: '数値を入力してください（例: −6・+3）。',
   pre: [],

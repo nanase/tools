@@ -43,7 +43,7 @@ const {
 
 export const PUBLIC_DIR = 'public/';
 
-/** ほかの public/ の素材を読むことのあるファイル。中は見ないので、どのフォルダにあっても全ページに効くとみなす */
+/** ほかの public/ の素材を読むことのあるファイル。中は見ないので、どのフォルダにあっても全ページに影響するとみなす */
 export const PUBLIC_CODE = /\.(html?|css|m?js)$/i;
 
 /** 1 つのファイルが指す public/ のフォルダ */
@@ -66,7 +66,7 @@ export function publicTops(paths: readonly string[]): string[] {
 }
 
 const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-/** フォルダの名前で始まる道筋。名前の前は、文字列の頭か、名前に使わない文字 */
+/** フォルダの名前で始まるパス。名前の前は、文字列の先頭か、名前に使わない文字 */
 const dirRe = (tops: readonly string[]): RegExp =>
   new RegExp(`(?<![\\w.-])(?:${tops.map(esc).join('|')})/(?:[\\w.@~-]+/)*`, 'g');
 
@@ -109,7 +109,7 @@ function unknownDir(n: ts.Expression, bases: ReadonlySet<string>): boolean {
   return parts.some((p, i) => isBase(p, bases) && unknownFirst(parts.slice(i + 1)));
 }
 
-/** 道筋の 1 段目の名前に式が入り、その後に / と続きがあるか。頭の / は飛ばす */
+/** パスの 1 段目の名前に式が入り、その後に / と続きがあるか。先頭の / は飛ばす */
 function unknownFirst(parts: readonly (string | ts.Expression)[]): boolean {
   let dynamic = false;
   for (const [i, p] of parts.entries()) {

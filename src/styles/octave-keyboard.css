@@ -1,4 +1,4 @@
-/* 鍵盤（OctaveKeyboard.astro）: 左右のボタンでオクターブを動かす。選んでいる鍵に印（現在地の印と同じ色） */
+/* 鍵盤（OctaveKeyboard.astro）: 左右のボタンでオクターブを動かす。選んでいる鍵にマークを付ける（現在のページのマークと同じ色） */
 .kbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 8px}
 .kb-oct button{display:inline-grid;place-items:center;width:34px;padding:0}
 .kb-oct button:disabled{opacity:.4;cursor:default}

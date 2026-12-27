@@ -11,7 +11,7 @@
  * dist をこのスクリプトの中の HTTP サーバで /tools/ に置き、ヘッドレスのブラウザで開く。
  * ブラウザは環境変数 BROWSER が先で、なければ Edge、Chrome の順に探す（scripts/headless.ts）。
  * 揺れを除くため、どの回も次のように固定する（ページの中の差し替えは scripts/behavior-page.ts の prelude）
- * - ページの時計を自前で進める。読み込みが終わるまでは 0 に止め、その後は setTimeout・setInterval の期限へ順に進める。
+ * - ページの時計を独自に進める。読み込みが終わるまでは 0 に止め、その後は setTimeout・setInterval の期限へ順に進める。
  *   Date・performance.now もこの時計から作る。日時は EPOCH から始まる
  * - ブラウザは仮想時間（Emulation.setVirtualTimePolicy）で動かし、ネットワークの読み込みを待つ間は止める
  * - Math.random を種付きに、requestAnimationFrame を 16 ms のタイマーに、ResizeObserver・IntersectionObserver を
@@ -26,7 +26,7 @@
  *
  * 状態は、開いた直後の「既定」のほかに 2 つ作る。数値の行を PageDown 1 回・選択肢を前へ 1 回動かした「a」と、
  * そこから数値の行を PageUp 2 回・選択肢を次へ 2 回動かした「b」。動かした後の設定（settings:/tools/<id>/）を保存先の
- * states.json に控え、その設定を読み込みの前に書いて開き直したものを記録する。比べるときは保存先の states.json を使う。
+ * states.json に記録し、その設定を読み込みの前に書いて開き直したものを記録する。比べるときは保存先の states.json を使う。
  * 楽器のページ（AUDIO）は偽の AudioContext への呼び出しも記録し、既定の状態で演奏のボタンを押した「演奏」も記録する。
  * ページ名を省くと、揺れの残るページ（UNSTABLE）は記録しない
  */

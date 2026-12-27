@@ -18,7 +18,7 @@ const arc = (R: number, dir: number): string => {
 export function art(t: number): string {
   const u = mod(t + 1.15, loop),
     lit = u < 1.3 ? 1 : Math.max(0, 1 - (u - 1.3) / 0.5),
-    /* 次の稲妻の直前に波面は枠の外へ消える */
+    /* 次の稲妻の直前に波面は絵の外へ消える */
     R = 24 * u,
     hit = R > 62 && R < 84 ? 0.7 * Math.sin(u * 60) * (1 - (R - 62) / 22) : 0;
   let s = '';

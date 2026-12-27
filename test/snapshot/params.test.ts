@@ -4,7 +4,7 @@
  * 並びの長い定義は、先頭と末尾と等間隔の値だけを見る
  */
 import { describe, expect, it } from 'vitest';
-import { formatter, kindOf, resolve, valueList } from '../../src/lib/ui/param-core';
+import { formatter, kindOf, previewText, resolve, valueList } from '../../src/lib/ui/param-core';
 import type { ParamDef } from '../../src/lib/ui/param-def';
 import { show, snapPath } from './support';
 
@@ -49,6 +49,21 @@ const pick = (L: readonly number[], n: number): number[] => {
 };
 
 const S = (x: unknown): string => (typeof x === 'string' ? x : show(x));
+
+/** 値を変えた理由の文と入力中の案内で、末尾に「。」が 1 つだけ付いていないものを集める */
+function badEnds(d: ParamDef): string[] {
+  const list = attempt(() => valueList(d, 12)),
+    L = Array.isArray(list) ? list : [],
+    f = formatter(d),
+    span = Math.abs(d.max - d.min);
+  /* 範囲の外・端・並びや整数から外れた値 */
+  const values = [d.min - span * 0.1 - 1, d.max + span * 0.5 + 1, d.min + span * 0.3137, d.min + span * 0.7219];
+  return values.flatMap((v) => {
+    const r = attempt(() => resolve(d, L, f, v));
+    if (typeof r === 'string' || !r.why) return [];
+    return [r.why, previewText(r, v, f)].filter((t) => !/^[^。]+。$/.test(t));
+  });
+}
 
 /** 1 つの定義を書き出す。値ごとに 1 行で、前の列と同じ値は = にする */
 function rows(d: ParamDef): string {
@@ -118,6 +133,7 @@ describe('params.ts の表記と確定する値', () => {
         return;
       }
       expect(NO_DEFS.has(tool), `${tool}: 定義があるので NO_DEFS から外す`).toBe(false);
+      expect(defs.flatMap(([, d]) => badEnds(d))).toEqual([]);
       const text = defs.map(([p, d]) => `## ${p} (${d.k})\n${rows(d)}\n`).join('\n');
       await expect(text).toMatchFileSnapshot(snapPath('params', tool));
     });

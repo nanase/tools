@@ -231,7 +231,7 @@ function setN(n: number): void {
   g.update('init', { max: full(n) });
   if (S.lf.init > full(n)) {
     g.set('init', full(n), { silent: true });
-    g.note('init', `${n} ビットに収まらないため ${full(n)} にしました`);
+    g.note('init', `${n} ビットに収まらないため ${full(n)} にしました。`);
     S.lf.init = full(n);
   }
   lfChanged();

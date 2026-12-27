@@ -1,9 +1,9 @@
 /**
  * 手書き文字認識のページの初期データを作る。
  *
- *   bun run data:handwriting-data [置き場]
+ *   bun run data:handwriting-data [保存先]
  *
- * 置き場（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-handwriting）に元のファイルがなければ
+ * 保存先（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-handwriting）に元のファイルがなければ
  * ダウンロードする。zip の展開に unzip（なければ tar）、.Z の展開に gzip を使う。出典と許諾は src/tools/handwriting/SOURCES.md。
  *
  * - UCI の Optical Recognition of Handwritten Digits の 32×32 の元の画像（optdigits-orig.tra）から、数字ごとに PER 件を

@@ -2,7 +2,7 @@
 
 export const PPQ = 480;
 
-/** 出来事 */
+/** イベント */
 export interface Ev {
   /** 拍 */
   b: number;

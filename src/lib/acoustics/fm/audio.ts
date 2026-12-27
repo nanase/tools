@@ -14,7 +14,7 @@ import workletUrl from './worklet.ts?worker&url';
 /** 最後の音を離してから AudioContext を止めるまでの時間 [ms]（リリースの長い音を切らない） */
 const IDLE_MS = 4000;
 
-/** マスターの波形に読む標本の数 */
+/** マスターの波形に読むサンプルの数 */
 export const SCOPE_N = 2048;
 
 /** 全体のコンプレッサー: しきい値 [dB]・ニー [dB]・比・アタック [s]・リリース [s]・持ち上げ [dB] */
@@ -163,7 +163,7 @@ export class SynthAudio {
     return true;
   }
 
-  /** 出来事を時刻 at（0 はすぐ）に鳴らす。src は曲（0）か MIDI 機器と手（1） */
+  /** イベントを時刻 at（0 はすぐ）に処理する。src は曲（0）か MIDI 機器と手（1） */
   ev(e: SynthEv, at: number, src: Src): void {
     this.node?.port.postMessage({ type: 'ev', at, src, e } satisfies SynthMsg);
   }

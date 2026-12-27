@@ -496,11 +496,11 @@
     tolerant: "false 64 3 eof 64 9ef50cc82a"
   },
   使えない距離: {
-    strict: "bad-dist 18 使えない距離の記号（18 ビット目）",
+    strict: "bad-dist 18 無効な距離の記号（18 ビット目）",
     tolerant: "false 23 1 bad-dist 18 bc6192fd03"
   },
   使えない長さ: {
-    strict: "bad-length 11 使えない長さの記号（11 ビット目）",
+    strict: "bad-length 11 無効な長さの記号（11 ビット目）",
     tolerant: "false 19 1 bad-length 11 bc6192fd03"
   },
   正しい固定: {
@@ -508,7 +508,7 @@
     tolerant: "true 18 1 - - bc6192fd03"
   },
   種類 3: {
-    strict: "block-type 0 ブロックの種類が 3（使えない値）（0 ビット目）",
+    strict: "block-type 0 ブロックの種類が 3（無効な値）（0 ビット目）",
     tolerant: "false 3 0 block-type 0 97d170e155"
   },
   空: {
@@ -524,7 +524,7 @@
     tolerant: "false 29 0 cl-code 17 97d170e155"
   },
   終わりなし: {
-    strict: "no-eob 45 終わりの記号の符号なし（45 ビット目）",
+    strict: "no-eob 45 終端記号の符号がない（45 ビット目）",
     tolerant: "false 45 0 no-eob 45 97d170e155"
   },
   繰り返しの前なし: {
@@ -962,7 +962,7 @@
   IHDR 深度: "厳しく 例外 ihdr 8 IHDR の値の不正（8 バイト目） / 寛容 0 0 0 0 false 97d170e155 0 false ihdr ihdr - -",
   tRNS が合わない: "7 5 8 2 false d990793525 5 true trns - - -",
   データが余る: "7 3 8 2 false 8d0429b9c5 3 true extra-data - - -",
-  データが短い: "厳しく 例外 short-data -1 画像に足りない、圧縮データを戻した長さ / 寛容 7 9 8 2 false 114d91fc1f 5 false short-data short-data - -",
+  データが短い: "厳しく 例外 short-data -1 展開したデータが画像の大きさより短い / 寛容 7 9 8 2 false 114d91fc1f 5 false short-data short-data - -",
   パレットが多い: "厳しく 例外 plte 33 PLTE の不正（33 バイト目） / 寛容 7 5 2 3 false c3ebf70f26 5 false plte plte 27 -",
   パレットが短い: "厳しく 例外 palette-index -1 パレットにない番号 / 寛容 7 5 8 3 false cfdffd623c 5 false palette-index palette-index 9 -",
   パレットなし: "厳しく 例外 no-plte -1 パレットの画像に PLTE なし / 寛容 7 5 8 3 false cfdffd623c 5 false no-plte+palette-index no-plte - -",
@@ -973,9 +973,9 @@
   切る 88: "厳しく 例外 truncated 33 チャンクの途切れ（33 バイト目） / 寛容 7 5 8 2 false d990793525 5 false truncated+no-iend+zlib truncated - -",
   正しい: "7 5 8 2 false d990793525 5 true - - - -",
   画素の上限: "厳しく 例外 too-large 8 画素の数の上限超え（8 バイト目） / 寛容 7 5 8 2 false 97d170e155 0 false too-large too-large - -",
-  知らない必須: "厳しく 例外 unknown-critical 33 知らない必須チャンク（33 バイト目） / 寛容 7 5 8 2 false d990793525 5 false unknown-critical unknown-critical - -",
-  空: "厳しく 例外 signature 0 PNG の署名との不一致（0 バイト目） / 寛容 0 0 0 0 false 97d170e155 0 false signature+no-iend+no-ihdr signature - -",
-  署名: "厳しく 例外 signature 1 PNG の署名との不一致（1 バイト目） / 寛容 7 5 8 2 false d990793525 5 false signature signature - -",
+  知らない必須: "厳しく 例外 unknown-critical 33 未知の必須チャンク（33 バイト目） / 寛容 7 5 8 2 false d990793525 5 false unknown-critical unknown-critical - -",
+  空: "厳しく 例外 signature 0 PNG のシグネチャとの不一致（0 バイト目） / 寛容 0 0 0 0 false 97d170e155 0 false signature+no-iend+no-ihdr signature - -",
+  署名: "厳しく 例外 signature 1 PNG のシグネチャとの不一致（1 バイト目） / 寛容 7 5 8 2 false d990793525 5 false signature signature - -",
   順次でない 壊れ: "厳しく 例外 filter -1 フィルタの種類が 5 以上 / 寛容 9 9 8 6 true 65860ebe4b 5 false filter filter - -"
 }
 

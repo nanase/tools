@@ -34,7 +34,7 @@ function bandDb(y: Float32Array, f0: number): number {
     const w = (2 * Math.PI * f) / FS,
       cw = Math.cos(w),
       sw = Math.sin(w);
-    /* 標本ごとに cos・sin を呼ぶと、全体の実行で 5 秒の制限を超える */
+    /* サンプルごとに cos・sin を呼ぶと、全体の実行で 5 秒の制限を超える */
     for (let i = 0; i < y.length; i++) {
       re += y[i] * c;
       im -= y[i] * s;

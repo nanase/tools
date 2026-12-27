@@ -14,7 +14,7 @@ export const nowJd = (): number => jdOfMs(epochNow());
 export interface ClockOptions {
   /** 今の JD */
   now(): number;
-  /** 再生の速さ（実時間の何倍か） */
+  /** 再生速度（実時間の何倍か） */
   speed(): number;
   /** 1 フレームを描く。全体を描き直すかは PageClock.full で読む */
   draw(): void;

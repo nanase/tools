@@ -1,7 +1,7 @@
 ---
 /**
  * 運転の操作盤（ギア・変速・速度・回転数・スロットル・ブレーキ）。ページの運転のパネルを小さくして右下に浮かべる。
- * 見出しの切り替え（音・運転など）はページが slot で渡す。開閉と音の知らせは lib/ui/float-panel.ts の bindFloatPanel。
+ * 見出しの切り替え（音・運転など）はページが slot で渡す。開閉と音のメッセージは lib/ui/float-panel.ts の bindFloatPanel。
  * 操作はページの client.ts が、運転のパネルと同じ data-ped（変速の向き）・data-pad（スロットル・ブレーキ）・data-o（数値）で、
  * 両方をまとめて受ける
  */
@@ -10,7 +10,7 @@ import FloatPanel from './FloatPanel.astro';
 import LedToggle from './LedToggle.astro';
 
 interface Props {
-  /** 操作盤の id。固定は <id>-lock、音の知らせは <id>-msg */
+  /** 操作盤の id。固定は <id>-lock、音のメッセージは <id>-msg */
   id: string;
 }
 const { id } = Astro.props;

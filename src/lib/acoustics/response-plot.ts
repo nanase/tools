@@ -37,7 +37,7 @@ export interface ResponseCurves {
   /** CH1・CH2 の曲線（path の d） */
   y: string;
   p: string;
-  /** 部分音の印（下端） */
+  /** 部分音のマーク（下端） */
   partials: string;
   /** 軸の数字 */
   axes: string;
@@ -70,7 +70,7 @@ export class ResponsePlot {
     return Math.max(-6, Math.min(RESP_H + 6, ((top - db) / DB_DIV) * DV));
   }
 
-  /** CH1 の大きさ y と CH2 の大きさ p の周波数特性。fs は印を付ける部分音の周波数 */
+  /** CH1 の大きさ y と CH2 の大きさ p の周波数特性。fs はマークを付ける部分音の周波数 */
   plot(y: Mag, p: Mag, fs: readonly number[]): ResponseCurves {
     const { f0, f1, y1Top, y2Top, n, ticks, curveDb = ampDb } = this.s;
     let dy = '',

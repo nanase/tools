@@ -11,7 +11,7 @@ import Page from '../../src/pages/timer555.astro';
 /*
  * 崩れの検査の範囲（scripts/local-checks-scope.ts）は、一覧（data/tools.ts）を読み手ごとの値だけで数える。
  * ここでは、数えない値が実際の出力に出ないことを、部品とツールのページを描いて確かめる。
- * ページは、ツールのページの枠（ToolLayout）・SiteLayout・関連ツール（RelatedTools）・カード（ToolCard）・上部の帯（Rail）を通る。
+ * ページは、ツールのページのレイアウト（ToolLayout）・SiteLayout・関連ツール（RelatedTools）・カード（ToolCard）・上部バー（Rail）を通る。
  * 部品の使い方を変えてここが落ちたら、scripts/local-checks-facets.ts と scripts/local-checks-scope.ts の用途の表も直す
  */
 
@@ -61,7 +61,7 @@ function outsideMenu(html: string): string {
   throw new Error('#menu が閉じていない');
 }
 
-/** メニューの、選んだカテゴリと現在地の印を外した HTML */
+/** メニューの、選んだカテゴリと現在のページのマークを外した HTML */
 const plainMenu = (html: string): string =>
   html
     .slice(html.indexOf('<div class="menu" id="menu"'))

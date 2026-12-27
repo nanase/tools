@@ -30,7 +30,7 @@ export interface SourcePanelOptions {
   /** 要素の id と CSS の変数の接頭辞 */
   prefix: string;
   player: PanelPlayer;
-  /** 混信の局の番組を読めないときの知らせ。読めていれば '' */
+  /** 混信の局の番組を読めないときのメッセージ。読めていれば '' */
   lost: () => string;
   /** 曲かファイルを替えた */
   onSource: () => void;
@@ -43,7 +43,7 @@ export class SourcePanel {
   private readonly playKey: Toggle;
   private seeking = false;
   private shown = '';
-  /** 音を出せなかったことの知らせ。この欄を閉じていても読めるように、ページの上の #snd-msg に出す */
+  /** 音を出せなかったことのメッセージ。この欄を閉じていても読めるように、ページの上の #snd-msg に出す */
   private trouble = '';
 
   constructor(private readonly o: SourcePanelOptions) {
@@ -67,7 +67,7 @@ export class SourcePanel {
     this.showSource();
     this.o.player.play();
   }
-  /** 知らせ。番組を鳴らせないことを、混信の局の番組を読めないことより先に出す */
+  /** メッセージ。番組を鳴らせないことを、混信の局の番組を読めないことより先に出す */
   private showTrouble(): void {
     setText('#snd-msg', this.trouble || this.o.lost());
   }
@@ -158,7 +158,7 @@ export class SourcePanel {
   fail(e: PlayerError): void {
     const { source, file } = this.o.player,
       mine = source === 'file';
-    if (e === 'audio') this.trouble = '音を出せませんでした';
+    if (e === 'audio') this.trouble = '音を出せませんでした。';
     else {
       this.trouble = mine ? 'このファイルは再生できません。' : '音源を読み込めません。';
       this.note(this.trouble, mine ? (file?.name ?? '') : '', true);

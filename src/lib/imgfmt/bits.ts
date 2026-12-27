@@ -9,7 +9,7 @@ export const hex2 = (v: number): string => v.toString(16).toUpperCase().padStart
 /** 値 v の下位 n ビットを、上位から 0 と 1 の文字列に */
 export const bitStr = (v: number, n: number): string => (n ? (v >>> 0).toString(2).padStart(n, '0').slice(-n) : '');
 
-/** 1 バイトの 8 ビットを、どのビットがどの範囲に属すかの印とともに並べる */
+/** 1 バイトの 8 ビットを、どのビットがどの範囲に属すかの情報とともに並べる */
 export interface BitCell {
   /** ビット位置（データの先頭から） */
   p: number;

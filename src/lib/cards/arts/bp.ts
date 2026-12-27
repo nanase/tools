@@ -33,7 +33,7 @@ function score(count: number, opacity: number): string {
       if (row !== y) grid += `<rect class="fc" x="${x - 10}" y="${row - 3}" width="20" height="6" rx="2"/>`;
     }
     s += `<rect class="${color} t" x="${x - 10}" y="${y - 3}" width="20" height="6" rx="2"/>`;
-    /* 小さな円の線で中心まで塗り、目標の枠と色をそろえる。 */
+    /* 小さな円の線で中心まで塗り、目標の囲みと色をそろえる。 */
     if (i < count) dots += gbDot(color, x, y, 0.8);
   });
   return `<g opacity=".15">${grid}</g>${s}<g opacity="${opacity}">${dots}</g>`;

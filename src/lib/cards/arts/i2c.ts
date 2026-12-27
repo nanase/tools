@@ -24,7 +24,7 @@ const LEAD: [number, number, number][] = [
 ];
 
 /* I2C: 上の線が SDA、下の線が SCL。2 秒ごとに、マイコンが出したアドレスのビット（青）が SDA を全部の部品まで進み、
-   呼ばれた部品が光って返事（橙）を返す。呼ぶ相手は温度計・メモリ・時計の順 */
+   呼ばれた部品が光って応答（橙）を返す。呼ぶ相手は温度計・メモリ・時計の順 */
 export function art(t: number): string {
   const u = mod(t + 1.15, loop),
     who = 1 + Math.floor(u / 2 + 1e-9),

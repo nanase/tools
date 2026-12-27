@@ -1,9 +1,9 @@
 /**
  * 楽器のページの演奏の操作（components/Transport.astro・TransportState.astro）。
  * 演奏と一時停止は 1 つのボタンで切り替える。一時停止は曲を止めて、止めた拍を残す（音は楽器ごとに自然に離し、その間も手で弾ける）。
- * 再開すると、その拍から弾く。位置の欄を押すかドラッグすると、その小節の頭から弾く（演奏中はすぐ、止まっている間は次に演奏したとき）。
- * 曲の頭へ戻ると、一時停止は解く（演奏中なら頭から弾き直す）。
- * 利用者が曲を選び直すと、演奏中・一時停止の間・止まっている間のどれでも、新しい曲を頭から弾く（playNew）
+ * 再開すると、その拍から弾く。位置のバーを押すかドラッグすると、その小節の先頭から弾く（演奏中はすぐ、止まっている間は次に演奏したとき）。
+ * 曲の先頭へ戻ると、一時停止は解除する（演奏中なら先頭から弾き直す）。
+ * 利用者が曲を選び直すと、演奏中・一時停止の間・止まっている間のどれでも、新しい曲を先頭から弾く（playNew）
  */
 
 import { asleep } from '../ui/device';
@@ -13,11 +13,11 @@ import { $ } from '../ui/dom';
 export interface Line {
   /** 小節の数 */
   bars: number;
-  /** 小節 n（1 から）の頭の拍。n = 1 は曲の頭（弱起の拍を含む） */
+  /** 小節 n（1 から）の先頭の拍。n = 1 は曲の先頭（弱起の拍を含む） */
   start(n: number): number;
   /** 拍 b の小節（1 から bars） */
   barOf(b: number): number;
-  /** 曲の頭から拍 b までの時間 [s]（テンポ 100 %） */
+  /** 曲の先頭から拍 b までの時間 [s]（テンポ 100 %） */
   sec(b: number): number;
   /** 曲の終わりの拍 */
   end: number;
@@ -45,19 +45,19 @@ const KEY_WAIT = 400;
 const DRAG_PX = 4;
 
 /**
- * 曲を選び直したときの、頭からの演奏の予約。曲を読み込む間は待ち、読み込む前にほかの曲へ替わったら捨てる
+ * 曲を選び直したときの、先頭からの演奏の予約。曲を読み込む間は待ち、読み込む前にほかの曲へ替わったら捨てる
  * （設定の復元・MIDI ファイルの読み込みなど、利用者が選んだのでない替え方では予約しない）
  */
 export class StartCue {
   private armed = false;
 
-  /** 利用者が曲を選んだ。曲がもう読み込んであれば true（すぐ頭から弾く）、読み込み中なら読み込むまで待つ */
+  /** 利用者が曲を選んだ。曲がもう読み込んであれば true（すぐ先頭から弾く）、読み込み中なら読み込むまで待つ */
   arm(loaded: boolean): boolean {
     this.armed = !loaded;
     return loaded;
   }
 
-  /** 曲を替えた・読み込んだ（loaded は小節が分かったか）。頭から弾くなら true。どちらでも予約は消す */
+  /** 曲を替えた・読み込んだ（loaded は小節が分かったか）。先頭から弾くなら true。どちらでも予約は消す */
   line(loaded: boolean): boolean {
     const go = this.armed && loaded;
     this.armed = false;
@@ -72,9 +72,9 @@ const mmss = (t: number): string => {
 
 export class Transport {
   private line: Line | null = null;
-  /** 曲の頭からの時間の割合（小節の頭ごと。最後は曲の終わりの 1） */
+  /** 曲の先頭からの時間の割合（小節の先頭ごと。最後は曲の終わりの 1） */
   private fr: number[] = [];
-  /** 演奏していないときに、次に弾き始める拍（0 は曲の頭） */
+  /** 演奏していないときに、次に弾き始める拍（0 は曲の先頭） */
   private cue = 0;
   /** 表示している位置の拍（演奏中は今の位置） */
   private beat = 0;
@@ -99,7 +99,7 @@ export class Transport {
     this.sync();
   }
 
-  /** 曲を変えた・読み込んだ（null は読み込み中）。位置は曲の頭に戻す */
+  /** 曲を変えた・読み込んだ（null は読み込み中）。位置は曲の先頭に戻す */
   setLine(l: Line | null): void {
     this.line = l;
     this.cue = 0;
@@ -119,7 +119,7 @@ export class Transport {
   }
 
   /**
-   * 利用者が曲を選び直した: 新しい曲を頭から弾く（演奏中は止めずに替え、一時停止の間・止まっている間は弾き始める）。
+   * 利用者が曲を選び直した: 新しい曲を先頭から弾く（演奏中は止めずに替え、一時停止の間・止まっている間は弾き始める）。
    * ページで曲を替えた（setLine を呼んだ）あとに呼ぶ。曲を読み込む間は、読み込んだときに弾く
    */
   playNew(): void {
@@ -143,7 +143,7 @@ export class Transport {
   }
 
   /**
-   * 演奏が止まった（ページの側で止めた）。end は曲の終わりまで弾いたか、曲を変えたとき: 次は頭から弾く。
+   * 演奏が止まった（ページの側で止めた）。end は曲の終わりまで弾いたか、曲を変えたとき: 次は先頭から弾く。
    * それ以外（手で弾いて曲を止めたなど）は、止めた小節から弾けるように残す
    */
   stopped(end: boolean): void {
@@ -184,7 +184,7 @@ export class Transport {
     else void this.play(this.cue);
   }
 
-  /** 曲の頭から弾く（演奏中なら弾き直す） */
+  /** 曲の先頭から弾く（演奏中なら弾き直す） */
   private fromTop(): void {
     if (this.hooks.active()) this.hooks.stop();
     this.cue = 0;
@@ -345,7 +345,7 @@ export function evenLine(o: { bar: number; pickup: number; end: number; sec: (b:
   };
 }
 
-/** 小節線の拍の表から作る小節（starts は小節 1, 2 … の頭の拍。starts[0] は曲の頭として 0 に置き換える） */
+/** 小節線の拍の表から作る小節（starts は小節 1, 2 … の先頭の拍。starts[0] は曲の先頭として 0 に置き換える） */
 export function tableLine(o: { starts: readonly number[]; end: number; sec: (b: number) => number }): Line {
   const s = o.starts.length ? [0, ...o.starts.slice(1)] : [0],
     bars = s.length;

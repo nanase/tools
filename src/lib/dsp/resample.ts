@@ -1,5 +1,5 @@
 /**
- * 標本化と再生のフィルタ（DOM に依存しない）。入力は F [Hz] の浮動小数の列で、1 周でつながるものとして扱う（端はくり返す）。
+ * 標本化と再生のフィルタ（DOM に依存しない）。入力は F [Hz] の浮動小数の列で、1 周でつながるものとして扱う（端は繰り返す）。
  * PCM と ADPCM のページが使う
  */
 
@@ -7,7 +7,7 @@ export type Rc = 'smooth' | 'stair';
 
 const sinc = (v: number) => (Math.abs(v) < 1e-9 ? 1 : Math.sin(Math.PI * v) / (Math.PI * v));
 
-/* ---------- 窓付き sinc の表（u は標本の間隔を 1 とする距離。ハン窓で ±Z 標本） ---------- */
+/* ---------- 窓付き sinc の表（u はサンプルの間隔を 1 とする距離。ハン窓で ±Z サンプル） ---------- */
 const Z = 12,
   TB = 4096;
 /** 入力のローパスの −6 dB の点（標本化周波数に対する比。ナイキスト周波数の手前で落とす） */
@@ -54,7 +54,7 @@ export function sample(x: ArrayLike<number>, F: number, fs: number, aa: boolean)
   return s;
 }
 
-/** 再生（標本から F の列へ）。stair は階段のまま、smooth は窓付き sinc で補間する。fs ≥ F は間引くだけ */
+/** 再生（サンプルから F の列へ）。stair は階段のまま、smooth は窓付き sinc で補間する。fs ≥ F は間引くだけ */
 export function restore(y: ArrayLike<number>, F: number, fs: number, N: number, rc: Rc): Float32Array {
   const o = new Float32Array(N),
     Nf = y.length,

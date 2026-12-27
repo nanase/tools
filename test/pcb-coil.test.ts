@@ -301,31 +301,31 @@ describe('入力の依存', () => {
     const p = nPatch(40, 0.5, 0.5);
     expect(p.max).toBe(20);
     expect(p.sub).toBe('内径が残るのは 20 巻まで');
-    expect(fix('n', p, 5.4)).toEqual({ w: 5, why: '巻数は整数のため 5 巻にしました' });
-    expect(fix('n', p, 25)).toEqual({ w: 20, why: '内径が 0 以下になるため 20 巻にしました' });
-    expect(fix('n', p, 0.3)).toEqual({ w: 1, why: '下限 1 にしました' });
+    expect(fix('n', p, 5.4)).toEqual({ w: 5, why: '巻数は整数のため 5 巻にしました。' });
+    expect(fix('n', p, 25)).toEqual({ w: 20, why: '内径が 0 以下になるため 20 巻にしました。' });
+    expect(fix('n', p, 0.3)).toEqual({ w: 1, why: '下限 1 にしました。' });
     expect(nPatch(200, 0.05, 0.05).sub).toBe('1〜60');
-    expect(fix('n', nPatch(200, 0.05, 0.05), 70)).toEqual({ w: 60, why: '上限 60 にしました' });
+    expect(fix('n', nPatch(200, 0.05, 0.05), 70)).toEqual({ w: 60, why: '上限 60 にしました。' });
   });
 
   it('幅: 外径の 1/2 未満', () => {
     const p = wPatch(1.5);
     expect(p.max).toBe(0.75);
     expect(p.list).toEqual([0.05, 0.08, 0.1, 0.12, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6]);
-    expect(fix('w', p, 0.8)).toEqual({ w: 0.6, why: '外径の 1/2（0.75 mm）未満にするため 0.6 mm にしました' });
-    expect(fix('w', wPatch(40), 12)).toEqual({ w: 10, why: '12 mm は範囲外のため上限 10 mm にしました' });
+    expect(fix('w', p, 0.8)).toEqual({ w: 0.6, why: '外径の 1/2（0.75 mm）未満にするため 0.6 mm にしました。' });
+    expect(fix('w', wPatch(40), 12)).toEqual({ w: 10, why: '12 mm は範囲外のため上限 10 mm にしました。' });
   });
 
   it('外径: 幅の 2 倍より大きい', () => {
     const p = doutPatch(2);
     expect((p.list as number[])[0]).toBe(5);
-    expect(fix('dout', p, 3)).toEqual({ w: 5, why: '配線の幅の 2 倍（4 mm）より大きくするため 5 mm にしました' });
-    expect(fix('dout', p, 250)).toEqual({ w: 200, why: '250 mm は範囲外のため上限 200 mm にしました' });
+    expect(fix('dout', p, 3)).toEqual({ w: 5, why: '配線の幅の 2 倍（4 mm）より大きくするため 5 mm にしました。' });
+    expect(fix('dout', p, 250)).toEqual({ w: 200, why: '250 mm は範囲外のため上限 200 mm にしました。' });
   });
 
   it('範囲外の言い回しと表記', () => {
-    expect(fix('f', {}, 2e8)).toEqual({ w: 1e8, why: '200 MHz は範囲外のため上限 100 MHz にしました' });
-    expect(fix('t', {}, 2)).toEqual({ w: 5, why: '2 µm は範囲外のため下限 5 µm にしました' });
+    expect(fix('f', {}, 2e8)).toEqual({ w: 1e8, why: '200 MHz は範囲外のため上限 100 MHz にしました。' });
+    expect(fix('t', {}, 2)).toEqual({ w: 5, why: '2 µm は範囲外のため下限 5 µm にしました。' });
     const f = formatter(def('f'));
     expect(f.input(13.56e6)).toBe('13.56 M');
     expect(f.step(6.78e6)).toBe('6.78M');

@@ -28,7 +28,7 @@ describe('fetchText', () => {
 });
 
 describe('cached', () => {
-  it('失敗の応答を置き場に残さず、次の実行で取り直す', async () => {
+  it('失敗の応答を保存先に残さず、次の実行で取り直す', async () => {
     const path = join(dir, 'mb.txt');
     vi.stubGlobal('fetch', respond('Service Unavailable', 503));
     await expect(cached(path, () => fetchText('https://example.test/mb'))).rejects.toThrow('503');

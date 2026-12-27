@@ -1,4 +1,4 @@
-/** ページの入口（client.ts）をそのまま読み込むテストで、画面の部品の代わりにする偽の要素 */
+/** ページのエントリポイント（client.ts）をそのまま読み込むテストで、画面の部品の代わりにする偽の要素 */
 export interface Fake {
   // biome-ignore lint/suspicious/noExplicitAny: 偽物はどの型の要素の代わりにもなる
   [k: string]: any;

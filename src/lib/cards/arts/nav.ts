@@ -4,7 +4,7 @@ import { ease, mod, P, r1 } from '../draw';
 export const loop = 5;
 /** 止まっている絵に選んだ時刻 [s]。道が目的地に着いている */
 const T0 = 4;
-/** 道が着くまでの時間 [s] と、目的地の印が跳ねる間 */
+/** 道が目的地まで伸びる時間 [s] と、目的地のピンが跳ねる間 */
 const GO = 2.8;
 const HOP = [2.7, 3.3] as const;
 const START = [20, 34] as const;
@@ -26,7 +26,7 @@ function way(s: number): string {
   }
   return d;
 }
-/** 先が (x, y) を指す印。まわりを地の色で縁取る */
+/** 先が (x, y) を指すピン。まわりを背景色で縁取る */
 function pin(fill: string, [x, y]: readonly [number, number], up: number): string {
   const d = `M${x} ${r1(y - up)}c-3-5-6-7-6-11a6 6 0 1 1 12 0c0 4-3 6-6 11z`;
   return `${P('hl', d)}${P(fill, d)}<circle class="hd" cx="${x}" cy="${r1(y - 11 - up)}" r="2.1"/>`;

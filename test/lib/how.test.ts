@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-/* しくみの枠は共通の部品（components/HowSteps.astro）と CSS（styles/how.css）で組む。design/page.md の「しくみの枠」 */
+/* 「しくみ」パネルは共通の部品（components/HowSteps.astro）と CSS（styles/how.css）で組む。design/page.md の「しくみのパネル」 */
 const SRC = new URL('../../src/', import.meta.url);
 const read = (p: string) => readFileSync(new URL(p, SRC), 'utf8');
 const pages = readdirSync(new URL('pages/', SRC)).filter((f) => f.endsWith('.astro'));
@@ -13,7 +13,7 @@ const toolCss = readdirSync(new URL('tools/', SRC), { withFileTypes: true })
       .map((f) => `tools/${d.name}/${f}`),
   );
 
-describe('しくみの枠', () => {
+describe('「しくみ」パネル', () => {
   it('題名はどのページも「しくみ」', () => {
     const bad = pages.filter((f) => {
       const m = read(`pages/${f}`).match(/hid="hd-how"\s+title="([^"]*)"/);
@@ -24,7 +24,7 @@ describe('しくみの枠', () => {
 
   it('番号の丸はページごとの CSS に書かない', () => {
     const badge = 'border-radius:50%;background:var(--ink);color:var(--surface)';
-    /* しくみの枠ではない所の番号。piano-action は図の下の、今の段階の番号 */
+    /* 「しくみ」パネルではない所の番号。piano-action は図の下の、今の段階の番号 */
     const other = ['tools/piano-action/style.css'];
     expect(toolCss.filter((f) => read(f).includes(badge))).toEqual(other);
   });
@@ -45,7 +45,7 @@ describe('しくみの枠', () => {
     expect(toolCss.filter((f) => own.test(read(f)))).toEqual([]);
   });
 
-  it('工程の枠のスタイルをページごとの CSS に書かない', () => {
+  it('工程の枠線のスタイルをページごとの CSS に書かない', () => {
     const own = /\.[a-z0-9]+-how (h3|li)\b|\.[a-z0-9]+-hw>b|\.(mp3|pcm)-st\b|\.how-(g|s|t|no|f|b|d|ar|pv|nx)\b/;
     expect(toolCss.filter((f) => own.test(read(f)))).toEqual([]);
   });

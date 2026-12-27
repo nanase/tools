@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { BASE, ORIGIN } from '../../src/data/redirects';
 
 /*
- * 選択肢の長い行（ChoiceRow の long）を付けた行。外すと、枠が 440px 未満で区切りボタンの文字が切れる。
+ * 選択肢の長い行（ChoiceRow の long）を付けた行。外すと、パネルが 440px 未満でセグメントボタンの文字が切れる。
  * 画面の幅 412px で切れるのは bun run layout が見つけるが、762〜922px で切れる行は既定の検査幅に無いので、ここで付いていることを確かめる
  */
 const LONG: Record<string, string[]> = {

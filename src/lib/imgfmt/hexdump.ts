@@ -46,7 +46,7 @@ function firstAfter(R: readonly HexRange[], off: number): number {
   return lo;
 }
 
-/** 1 行の HTML（範囲の色・印を付けた範囲 [ms, me)） */
+/** 1 行の HTML（範囲の色・強調した範囲 [ms, me)） */
 function rowHtml(b: Uint8Array, R: readonly HexRange[], row: number, cols: number, ms: number, me: number): string {
   const s = row * cols,
     e = Math.min(b.length, s + cols);
@@ -112,7 +112,7 @@ export class HexView {
     this.draw();
   }
 
-  /** 印を付ける範囲 [s, e)。見えていなければ、そこまで送る */
+  /** 強調する範囲 [s, e)。見えていなければ、そこまでスクロールする */
   mark(s: number, e: number, scroll = true): void {
     this.ms = s;
     this.me = e;

@@ -1,11 +1,11 @@
 ---
 /**
- * 楽器のページの音の波形の枠（開閉する枠）: 表示の切り替え（Seg）と、波形・スペクトルの表示窓、表示の設定。
+ * 楽器のページの音の波形のパネル（開閉するパネル）: 表示の切り替え（Seg）と、波形・スペクトルの表示窓、表示の設定。
  * 動作は lib/acoustics/wave-view.ts の WaveView（計算は lib/acoustics/wave-job.ts の WaveJobs か、ページ）。
  * 波形とスペクトルのほかに出す表示（ピアノのハンマーの力）は、views に足して、表示窓を <div id="v-<値>" hidden> に包んで slot に置く。
- * #w-msg は、音を作れなかったときの知らせ（WaveView の fail）。p にすると本文の段落の色（site.css の .thy-body>p）になるので div にする。
- * 固定の id（#p-ov・#v-yt・#v-sp・#w-*・#s-*・#g-yt・#g-sp・#p-span・#p-fmax）と、枠の class（a-wave）を使うので、1 ページに 1 本。
- * 枠の class は WaveView が details.a-wave で引く
+ * #w-msg は、音を作れなかったときのメッセージ（WaveView の fail）。p にすると本文の段落の色（site.css の .thy-body>p）になるので div にする。
+ * 固定の id（#p-ov・#v-yt・#v-sp・#w-*・#s-*・#g-yt・#g-sp・#p-span・#p-fmax）と、パネルの class（a-wave）を使うので、1 ページに 1 つ。
+ * パネルの class は WaveView が details.a-wave で探す
  */
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
@@ -25,7 +25,7 @@ interface Props {
   spanSub: string;
   /** 初めに選んでいる表示する長さ [s] */
   span: number;
-  /** ポインタの位置の線と読み値（カーソル）を出す（#w-cur・#s-cur・#w-rd・#s-rd）。WaveView に f1 を渡す。tail とは併用しない */
+  /** ポインタの位置の線と表示値（カーソル）を出す（#w-cur・#s-cur・#w-rd・#s-rd）。WaveView に f1 を渡す。tail とは併用しない */
   cursor?: boolean;
 }
 const { views, spans, spanSub, span, cursor } = Astro.props;

@@ -60,7 +60,7 @@ const pick = (L: readonly ParamDef[], ks: readonly string[]) =>
           <button type="button" class="tg rst-sim" id="resetSim" title="初期状態（振り上げるなら真下、振り上げないなら初期の傾き）から始め直す">最初から</button>
         </div>
         <More id="g-fig" title="表示と押す強さの設定"><div class="ptab">
-          <ChoiceRow k="spd" name="再生の速さ" sub="図と波形の速さ。計算の刻みは変わらない" choices={SPEEDS.map((v) => [v, v === 1 ? '実時間' : `1/${Math.round(1 / v)}`] as const)} value={1} />
+          <ChoiceRow k="spd" name="再生速度" sub="図と波形の速さ。計算の刻みは変わらない" choices={SPEEDS.map((v) => [v, v === 1 ? '実時間' : `1/${Math.round(1 / v)}`] as const)} value={1} />
           <ParamRow d={PUSH} />
         </div></More>
       </Panel>

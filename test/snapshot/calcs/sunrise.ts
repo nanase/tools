@@ -1,5 +1,5 @@
 /**
- * sunrise の計算の固定。sun（太陽の位置）・day（1 日の日の出入り）・year（1 年の昼夜の格子）・tz（時差と現地の日）・sky（数値の札）。
+ * sunrise の計算の固定。sun（太陽の位置）・day（1 日の日の出入り）・year（1 年の昼夜の格子）・tz（時差と現地の日）・sky（地点の数値）。
  * 日時は 2026 年の固定の瞬間。tz は地域名で引くので、実行する環境の TZ に依らない。
  * map の描画（画素の塗り・海岸線）・yearview の drawYear・sky の drawSky・lookupZone（ネットワーク）・client は対象外
  */

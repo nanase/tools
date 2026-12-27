@@ -1,9 +1,9 @@
 /**
  * 聴き比べのページの計算の頼み方: 動いている間に頼まれたら、終わってから最新の条件で 1 度だけ頼み直す。
  * 条件が続けて変わる間は 20 ms ためてから頼み、その間に届いた前の条件の結果は捨てる。
- * Worker の計算が例外で落ちたら、表示を空にして知らせる（知らせの置き場が要るので、ページは ToolLayout の toast を付ける）。
- * Worker のスクリプトを読み込めなかったときは、以後の依頼は頼まずに、空にして知らせる（返事が来ないので、頼むと計算中が残る）。
- * Worker の中は lib/audio/listen-job.ts の SourceCache が受け持つ。
+ * Worker の計算が例外で止まったら、表示を空にして知らせる（通知を使うので、ページは ToolLayout の toast を付ける）。
+ * Worker のスクリプトを読み込めなかったときは、以後は依頼せずに、空にして知らせる（応答が来ないので、依頼すると計算中の表示が残る）。
+ * Worker の中は lib/audio/listen-job.ts の SourceCache が担当する。
  * 計算中の表示（#ls-busy）を使うので、1 ページに 1 本だけ置く
  */
 import { $ } from '@lib/ui/dom';
@@ -37,7 +37,7 @@ export class CalcLoop<Job, Out extends { id: number }> {
 
   constructor(private readonly o: CalcLoopOpts<Job, Out>) {
     o.worker.onmessage = (e: MessageEvent<Out>) => {
-      /* 落ちた依頼の返事は、頼み直した後に届くことがある */
+      /* 失敗した依頼の応答は、依頼し直した後に届くことがある */
       if (e.data.id !== this.jobN || !this.accept()) return;
       this.spin.hidden = true;
       o.done(e.data);
@@ -65,13 +65,13 @@ export class CalcLoop<Job, Out extends { id: number }> {
         return;
       }
       this.again = true;
-      /* 音の無い入力へ切り替えたら、返事を待たずに前の音を止める（前の返事は again で捨てる）。音のある入力へ戻ったときは、待つ間も計算中を出す */
+      /* 音の無い入力へ切り替えたら、応答を待たずに前の音を止める（前の応答は again で捨てる）。音のある入力へ戻ったときは、待つ間も計算中を出す */
       if (this.o.source.has()) this.spin.hidden = false;
       else this.post();
     }, 20);
   }
 
-  /** 頼んだ計算の返事か失敗が届いた。今の条件のものなら true */
+  /** 依頼した計算の応答か失敗が届いた。今の条件のものなら true */
   private accept(): boolean {
     if (!this.busy) return false;
     this.busy = false;

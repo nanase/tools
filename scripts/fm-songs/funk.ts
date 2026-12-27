@@ -800,7 +800,7 @@ export default function build(): Uint8Array {
           melody(lead, B0 + i, THEME[i], k, 1);
           melody(sax, B0 + i, THEME[i], k - 12, 0.95);
         } else melody(sax, B0 + i, THEME[i], k);
-        // ブラスの返事
+        // ブラスの応答句
         if (i % 2 === 1) {
           const hc = tr(c('E7#9'), k);
           brassHit(at(B0 + i, 10), hc, 0.25, 98);

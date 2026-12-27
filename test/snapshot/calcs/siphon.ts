@@ -1,7 +1,7 @@
 /**
  * siphon の計算の固定。model（物性の式・容器の水位と体積の表・Siphon の時間発展と操作）・scenes（例の寸法と条件・曲がりの丸め）・
- * sim（例を模型にして進める・条件の変更と作り直し）。例 7 つを既定の値で時間を進めた状態と、値を変えたときの変化を見る。
- * fig（描画）・params（入力の定義）・how（札の図）は対象外
+ * sim（例をモデルにして進める・条件の変更と作り直し）。例 7 つを既定の値で時間を進めた状態と、値を変えたときの変化を見る。
+ * fig（描画）・params（入力の定義）・how（しくみのパネルの図）は対象外
  */
 import {
   type Cond,
@@ -31,7 +31,7 @@ const f = (v: unknown): string =>
       : typeof v === 'boolean'
         ? String(Number(v))
         : String(v);
-/** 模型の今の状態を 1 行にする */
+/** モデルの今の状態を 1 行にする */
 const snap = (S: Siphon): string =>
   Object.entries({
     t: S.t,

@@ -3,7 +3,7 @@ import type { Deck } from '../../src/lib/audio/deck';
 import { DeckPanel } from '../../src/lib/audio/deck-panel';
 import { fakeElement } from '../helpers/fake-element';
 
-/* 描く関数は、呼ばれた順を控えるだけの代わりにする */
+/* 描く関数は、呼ばれた順を記録するだけの代わりにする */
 const { drawn } = vi.hoisted(() => ({ drawn: [] as string[] }));
 vi.mock('../../src/lib/gfx/wave-canvas', () => ({
   COL: { ink3: '' },
@@ -43,7 +43,7 @@ describe('DeckPanel の全体の波形', () => {
 });
 
 describe('DeckPanel の隠れている間の全体の波形', () => {
-  it('枠を閉じている間に音が替わったら、開いたときに替わった音を描く', () => {
+  it('パネルを閉じている間に音が替わったら、開いたときに替わった音を描く', () => {
     const el = fakeElement();
     let shown = 1;
     el.getClientRects = () => ({ length: shown });
@@ -65,7 +65,7 @@ describe('DeckPanel の隠れている間の全体の波形', () => {
     panel.paint();
     expect(drawn).toEqual(['wave', 'wave']);
   });
-  it('枠を閉じている間に音が無くなったら、開いたときに前の波形を消す', () => {
+  it('パネルを閉じている間に音が無くなったら、開いたときに前の波形を消す', () => {
     const el = fakeElement();
     let shown = 1;
     el.getClientRects = () => ({ length: shown });

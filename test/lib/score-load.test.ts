@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { scoreRetry, serveScore } from '../../src/lib/music/score-load';
 
-/** 読み直しの Worker の代わり。reply で返事、fail で Worker の読み込みの失敗を届ける */
+/** 読み直しの Worker の代わり。reply で応答、fail で Worker の読み込みの失敗を届ける */
 class FakeScoreWorker {
   onmessage: ((e: { data: unknown }) => void) | null = null;
   onerror: ((e: { preventDefault: () => void }) => void) | null = null;
@@ -89,7 +89,7 @@ describe('scoreRetry', () => {
 describe('serveScore', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('読めたらデータを、読めなければ空の返事を返す', async () => {
+  it('読めたらデータを、読めなければ空の応答を返す', async () => {
     const sent: object[] = [],
       self = {
         onmessage: null as null | ((e: { data: string }) => void),

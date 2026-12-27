@@ -1,5 +1,5 @@
 /**
- * 聴き比べのページが、再生の枠・ファイルの入力・鳴らし始めの予約を手書きに戻していないかを、ソースで調べる
+ * 聴き比べのページが、再生のパネル・ファイルの入力・鳴らし始めの予約を手書きに戻していないかを、ソースで調べる
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -8,7 +8,7 @@ const source = (id: string) => readFileSync(new URL(`../../src/tools/${id}/clien
 
 describe.each(['pcm', 'adpcm', 'mp3'])('%s の配線', (id) => {
   const s = source(id);
-  it('再生の枠は DeckPanel がつなぐ', () => {
+  it('再生のパネルは DeckPanel がつなぐ', () => {
     expect(s).toContain('new DeckPanel(');
     expect(s).not.toMatch(/#ls-(pp|keys|wv|wc|ph|tm)\b/);
   });

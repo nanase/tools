@@ -235,7 +235,7 @@ export interface GifFile {
 
 /**
  * GIF ファイルを読む。GIF でなければ null、途中で壊れていれば読めた所まで。
- * lenient なら署名を問わず、区画の先頭でない所は 1 バイトずつ読み飛ばして次を探す
+ * lenient ならシグネチャを問わず、区画の先頭でない所は 1 バイトずつ読み飛ばして次を探す
  */
 export function parseGif(b: Uint8Array, opts: { lenient?: boolean } = {}): GifFile | null {
   if (b.length < 13) return null;

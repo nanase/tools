@@ -21,7 +21,7 @@ const FRAGMENT = 2;
 const COMPILE = 3;
 const LINK = 4;
 
-/** fail で指した所だけ失敗する文脈 gl と、消し残しを返す left */
+/** fail で指定した所だけ失敗する文脈 gl と、消し残しを返す left */
 export function fakeShaderGL(fail?: ShaderFailure) {
   const shaders: Shader[] = [];
   const programs: Program[] = [];
@@ -91,7 +91,7 @@ const EXTENSIONS = new Set(['EXT_color_buffer_float', 'EXT_float_blend']);
  */
 export function fakeRenderGL(fail?: ShaderFailure) {
   const { gl: base, left: leftShaders } = fakeShaderGL(fail);
-  /** 作ったテクスチャ・枠・頂点配列のうち、消していないもの */
+  /** 作ったテクスチャ・フレームバッファ・頂点配列のうち、消していないもの */
   const alive = {
     textures: new Set<object>(),
     framebuffers: new Set<object>(),

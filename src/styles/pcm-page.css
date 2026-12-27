@@ -24,7 +24,7 @@
 .pcm-dock .tp-tl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
 /* 時間の桁が増えても、波形の幅を変えない */
 .pcm-dock .tp-tm{min-width:15ch;margin:0}
-/* キーボードで移った先が、上の棒と下の試聴に隠れないようにする */
+/* キーボードで移った先が、上のバーと下の試聴に隠れないようにする */
 .pcm-pg :is(button,input,select,summary,[tabindex]){scroll-margin-top:calc(var(--rail-h) + 8px)}
 .pcm-pg :is(.pcm-two,.a-all) :is(button,input,select,[tabindex]){scroll-margin-bottom:calc(var(--dock) + var(--safe))}
 

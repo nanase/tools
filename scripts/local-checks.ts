@@ -10,10 +10,10 @@
  *                                        照らすだけ（CI が使う）。範囲は <rev> から分かれた点と HEAD で決める
  *
  * - 範囲とハッシュは scripts/local-checks-scope.ts、記録の形は scripts/local-checks-record.ts
- * - 流すのはコミットした版。作業ツリーに変更があれば止まる
+ * - 調べるのはコミットしたバージョン。作業ツリーに変更があれば止まる
  * - 範囲はページと単位（本文・メニュー）の組。メニューだけが要るページは、崩れの検査をメニューの状態だけで流す
  * - 前に記録したページと単位（この worktree で前に流したもの。--update-pr では PR 本文の記録も）のうち、
- *   ハッシュと幅が今も合うものは流し直さない
+ *   ハッシュと幅が今も合うものは実行し直さない
  * - 重い検査は、同じリポジトリのほかの worktree と同時に走らせない（ロックと、ほかの検査のプロセスを待つ）。ロックは来た順に取る
  */
 import { spawnSync } from 'node:child_process';
@@ -68,7 +68,7 @@ function usage(msg?: string): never {
 const git = (args: string[]): string => gitIn(ROOT, args);
 const gitTree = (rev: string): Tree => gitTreeIn(ROOT, rev);
 const mergeBase = (rev: string): string => git(['merge-base', rev, 'HEAD']).trim();
-/** 範囲の計算の設定。関連ツールの選び方は、いま動いている版（作業ツリー）と同じ版でだけ絞る */
+/** 範囲の計算の設定。関連ツールの選び方は、いま動いているバージョン（作業ツリー）と同じバージョンでだけ絞る */
 const OPTS: ScopeOpts = { related: readFileSync(resolve(ROOT, RELATED_FILE), 'utf8') };
 
 /** 範囲を計算する */
@@ -272,7 +272,7 @@ if (pending.size) {
   run('bun', ['install', '--frozen-lockfile']);
   run('bun', ['run', 'build']);
   for (const a of layoutRuns) run('bun', ['run', 'layout', ...a]);
-  // 流している間に版が変わっていないこと
+  // 実行している間にバージョンが変わっていないこと
   needClean();
   if (git(['rev-parse', 'HEAD']).trim() !== head) {
     console.error('流している間に HEAD が変わりました。記録は出しません。もう一度流してください');

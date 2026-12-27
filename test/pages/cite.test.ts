@@ -71,7 +71,7 @@ describe('出典の番号と一覧', () => {
   });
 });
 
-describe('章立てのページの出典の枠', () => {
+describe('章立てのページの「出典」パネル', () => {
   it.each(['z-transform', 'laplace'])('%s: 章の外、ナビゲーションのあとにあり、開閉できる', (page) => {
     const h = html.get(page) ?? '';
     const at = h.indexOf('<section class="pnl crefs"');

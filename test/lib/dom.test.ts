@@ -5,7 +5,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** 要素の代わり。textContent と innerHTML への書き込みを writes に控える */
+/** 要素の代わり。textContent と innerHTML への書き込みを writes に記録する */
 function fake(initial: string) {
   const writes: string[] = [];
   let value = initial;
@@ -76,7 +76,7 @@ describe.each([
 });
 
 describe('svgEl', () => {
-  /** createElementNS の呼び出しを控える document を置き、作った要素の代わりを返す */
+  /** createElementNS の呼び出しを記録する document を置き、作った要素の代わりを返す */
   function stubSvg() {
     const calls: [string, string][] = [];
     const make = (tag: string) => {

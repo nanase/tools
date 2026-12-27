@@ -92,12 +92,14 @@ describe('音声ファイルの読み込み', () => {
       },
     });
     await pick(file('c.wav'));
-    expect(msg.textContent).toBe('このファイルを読み込めませんでした（WAV・MP3・FLAC など）');
+    expect(msg.textContent).toBe(
+      'このファイルを読み込めませんでした。WAV・MP3・FLAC などの音声ファイルを選んでください。',
+    );
     expect(msg.cls.has('er')).toBe(true);
     expect(taken).toEqual([]);
     expect(loaded()).toBe(0);
   });
-  it('読めなかったあとに次のファイルを選ぶと、読み込み中の知らせに er を残さない', async () => {
+  it('読めなかったあとに次のファイルを選ぶと、読み込み中のメッセージに er を残さない', async () => {
     let calls = 0;
     const { pick, msg } = setup({
       /* 1 回目は失敗し、2 回目は読み込み中のまま終わらない */
@@ -128,7 +130,7 @@ describe('音声ファイルの読み込み', () => {
     ]) {
       const { pick, msg, taken } = setup({ context });
       await pick(file('e.wav'));
-      expect(msg.textContent).toBe('この環境では音声を扱えません');
+      expect(msg.textContent).toBe('この環境では音声を扱えません。');
       expect(msg.cls.has('er')).toBe(true);
       expect(taken).toEqual([]);
     }
@@ -141,14 +143,14 @@ describe('音声ファイルの読み込み', () => {
 });
 
 describe('続けて 2 つのファイルを渡したとき', () => {
-  /** 復号を頼まれた順に控え、テストが好きな順に終わらせる */
+  /** 復号を頼まれた順に記録し、テストが好きな順に終わらせる */
   function pending() {
     const jobs: { ok: (b: unknown) => void; ng: (e: Error) => void }[] = [];
     const s = setup({ decode: () => new Promise((ok, ng) => jobs.push({ ok, ng })) });
     return { ...s, jobs };
   }
 
-  it('古いほうが後で読めても、取り出さず、知らせも上書きしない', async () => {
+  it('古いほうが後で読めても、取り出さず、メッセージも上書きしない', async () => {
     const { pick, msg, taken, loaded, jobs } = pending();
     await pick(file('old.wav'));
     await pick(file('new.wav'));
@@ -170,7 +172,7 @@ describe('続けて 2 つのファイルを渡したとき', () => {
     expect(taken).toEqual([]);
     expect(loaded()).toBe(0);
   });
-  it('古いほうが後で失敗しても、知らせを上書きしない', async () => {
+  it('古いほうが後で失敗しても、メッセージを上書きしない', async () => {
     const { pick, msg, jobs } = pending();
     await pick(file('old.wav'));
     await pick(file('new.wav'));
@@ -183,7 +185,7 @@ describe('続けて 2 つのファイルを渡したとき', () => {
   });
 });
 
-describe('音声ファイルを枠へ落とす', () => {
+describe('音声ファイルをパネルへ落とす', () => {
   const event = (over: object = {}) => ({ preventDefault() {}, relatedTarget: null, ...over });
   it('上にあるあいだ drop クラスを付け、外へ出たら外す', () => {
     const { drop } = setup();
@@ -206,7 +208,7 @@ describe('音声ファイルを枠へ落とす', () => {
 });
 
 describe('ファイルの行を出していないとき', () => {
-  /** 行の外の知らせと、行を出しているかを持たせる */
+  /** 行の外のメッセージと、行を出しているかを持たせる */
   function away(decode?: () => Promise<unknown>) {
     const note = fakeEl(),
       row = { shown: false };
@@ -227,15 +229,17 @@ describe('ファイルの行を出していないとき', () => {
     expect(note.cls.has('er')).toBe(false);
     fail();
     await flush();
-    expect(note.textContent).toBe('このファイルを読み込めませんでした（WAV・MP3・FLAC など）');
+    expect(note.textContent).toBe(
+      'このファイルを読み込めませんでした。WAV・MP3・FLAC などの音声ファイルを選んでください。',
+    );
     expect(note.cls.has('er')).toBe(true);
   });
-  it('読めたら、行の外の知らせを消す', async () => {
+  it('読めたら、行の外のメッセージを消す', async () => {
     const { pick, note } = away();
     await pick(file('a.wav'));
     expect(note.textContent).toBe('');
   });
-  it('行を出す入力へ変えると外の知らせを消し、戻っても出し直さない', async () => {
+  it('行を出す入力へ変えると外のメッセージを消し、戻っても出し直さない', async () => {
     const { pick, note, row, syncAway } = away(async () => {
       throw new Error('bad');
     });

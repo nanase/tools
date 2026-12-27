@@ -3,7 +3,7 @@
  * 弦のモードを減衰する複素指数で回し、駒にかかる力を胴のモードへ入れて、1 m 先の音圧を出す。
  * 出力は 1 Pa を 1（フルスケール）とする。
  * ステレオ（再生だけ）では、弾いた弦と胴のモードごとに左右の重みを変えて、定位を少しずらす。
- * 重みは聞こえ方のための目安で、模型には基づかない。モノラル（表示用の計算）は重みがすべて 1 で、結果は変わらない
+ * 重みは聞こえ方のための目安で、モデルには基づかない。モノラル（表示用の計算）は重みがすべて 1 で、結果は変わらない
  */
 import { AIR } from '@lib/acoustics/air';
 import { panGains } from '@lib/acoustics/pan';
@@ -11,9 +11,9 @@ import { type Body, CV_H, cvLp, R_MIC, rng } from './body';
 
 /** 胴のモード（AudioWorklet へ送れる形） */
 export interface BodyDesc {
-  /** 2 自由度の模型の 2 つのモード: 極と、体積速度 ÷ 力の留数（実部・虚部） */
+  /** 2 自由度のモデルの 2 つのモード: 極と、体積速度 ÷ 力の留数（実部・虚部） */
   cv: number[];
-  /** 2 自由度の模型の放射の低域通過の境目 [Hz] */
+  /** 2 自由度のモデルの放射の低域通過の境目 [Hz] */
   lp: number;
   /** 統計的なモード: 極（実部・虚部）、速度 ÷ 力の留数（実部・虚部）、力の向きの重み（垂直・平行）、音圧の重み */
   st: number[];
@@ -26,7 +26,7 @@ const ST = 7;
  */
 const F_SHARED = 4000;
 
-/** 胴の模型を、音を作る部分へ渡す形にする */
+/** 胴のモデルを、音を作る部分へ渡す形にする */
 export function bodyDesc(b: Body): BodyDesc {
   const cv: number[] = [];
   for (const m of b.cv) cv.push(m.lam.re, m.lam.im, m.r.re, m.r.im);
@@ -109,16 +109,16 @@ class Voice {
   mr: Float64Array;
   mi: Float64Array;
   pol: Uint8Array;
-  /** モードの 1 標本あたりの角度 ωT と減衰 e^{−σT}（音の高さを変えるときに、回す量を求め直す） */
+  /** モードの 1 サンプルあたりの角度 ωT と減衰 e^{−σT}（音の高さを変えるときに、回す量を求め直す） */
   wt: Float64Array;
   et: Float64Array;
-  /** 消している途中なら 1 標本あたりに掛ける値（1 なら消さない） */
+  /** 消している途中なら 1 サンプルあたりに掛ける値（1 なら消さない） */
   fade = 1;
   /** これまでに掛けた、消すための値の積 */
   fa = 1;
   /** 今の音の高さの比 */
   rho = 1;
-  /** 弾いてからの標本の数 */
+  /** 弾いてからのサンプルの数 */
   age = 0;
   vib: VibSpec | null;
   /** 共鳴で鳴っている（弾いた弦ではない）なら true */
@@ -233,7 +233,7 @@ class Chan {
 export class Engine {
   private voices: Voice[] = [];
   private noises: Noise[] = [];
-  /* 胴: 2 自由度の模型 */
+  /* 胴: 2 自由度のモデル */
   private cvEr = new Float64Array(2);
   private cvEi = new Float64Array(2);
   private cvBr = new Float64Array(2);
@@ -412,7 +412,7 @@ export class Engine {
     return new Set(this.voices.filter((v) => !v.sym).map((v) => v.si));
   }
 
-  /** out[off] から len 標本を書く（上書き）。len は 128 以下。ステレオなら左を out、右を outR に書く */
+  /** out[off] から len サンプルを書く（上書き）。len は 128 以下。ステレオなら左を out、右を outR に書く */
   render(out: Float32Array | Float64Array, off: number, len: number, outR?: Float32Array | Float64Array): void {
     const { ch, vf, hf } = this;
     for (const c of ch) {
@@ -528,7 +528,7 @@ export class Engine {
     }
   }
 
-  /** 1 チャンネルの駒の力から胴を回して、音圧を out[off] から len 標本書く（高いモードは shared で足してある） */
+  /** 1 チャンネルの駒の力から胴を回して、音圧を out[off] から len サンプル書く（高いモードは shared で足してある） */
   private body(c: Chan, out: Float32Array | Float64Array, off: number, len: number): void {
     const { fv, fh, pr } = c;
     /* 胴: 統計的なモード（速度 × 音圧の重み × 定位の重み） */
@@ -555,7 +555,7 @@ export class Engine {
       sQr[k] = qr;
       sQi[k] = qi;
     }
-    /* 胴: 2 自由度の模型（体積速度の微分を低域通過に通す） */
+    /* 胴: 2 自由度のモデル（体積速度の微分を低域通過に通す） */
     const kp = (AIR.rho / (4 * Math.PI * R_MIC)) * this.fs,
       [b0, b1, b2, a1, a2] = this.lb;
     let [z1, z2] = c.lz,

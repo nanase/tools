@@ -76,7 +76,7 @@ export const HOW: readonly (readonly [string, string, string, number?])[] = [
   ],
   [
     /* 囲みが 1 マス → 横の 2 マス → 4 マスと倍に広がる（外の g が横、中の囲みが縦） */
-    '大きさは 1・2・4・8',
+    '大きさは 1・\u20602・\u20604・\u20608',
     kmapSvg(4, mk(4, [5, 7, 13, 15]), [{ t: { v: 5, m: 10 }, c: 2, inset: 2, cls: 'km-k-gy' }], o()).replace(
       /<rect class="km-lp[^"]*km-k-gy"[^>]*\/>/,
       '<g class="km-k-gx">$&</g>',
@@ -118,7 +118,7 @@ export const HOW: readonly (readonly [string, string, string, number?])[] = [
   ],
   [
     /* もう一方の解の囲みを先に見せ、それが消えてから今の解の囲みが出る（もう一方の解は止まった絵では見えない） */
-    '解が 2 通りのことも',
+    '解が 2\u00a0通りのことも',
     kmapSvg(
       3,
       two,

@@ -1,4 +1,4 @@
-/** しくみの枠の 1 工程。components/HowSteps.astro が番号を付けて並べる */
+/** 「しくみ」パネルの 1 工程。components/HowSteps.astro が番号を付けて並べる */
 export interface HowStep {
   h: string;
   /** 図の HTML（svg・canvas）。そのまま入れる。無ければ図を省き、見出しのすぐ下から文を始める */

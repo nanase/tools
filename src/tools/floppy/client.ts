@@ -56,7 +56,7 @@ let kase = CASES.frag,
   used: ReadonlySet<number> = new Set(kase.sectors),
   /** 動作の中での時刻 [ms] */
   t = 0,
-  /** 選んだ再生の速さ（1 が実際） */
+  /** 選んだ再生速度（1 が実際） */
   speed = 0.1,
   mode: Mode = 'drive';
 /** 立体図を使えない理由。使えるなら空 */
@@ -101,7 +101,7 @@ const flat = (): number => (mode === 'parts' ? 0 : flatness(z, size));
 /** 文字が読める近さまで拡大しているか */
 const reads = (): boolean => mode === 'drive' && zTo > scaleOf('byte', size) - 1.2;
 
-/* ---------- 再生の速さ ---------- */
+/* ---------- 再生速度 ---------- */
 /** 拡大するほど遅くし、図の幅の 1/5 を 1 秒で通る速さに近づける。離れて見る間は選んだ速さのまま */
 function rate(): number {
   /* 拡大の途中は行き先の倍率で決める。離れて見る速さのままだと、着く前に読む所を通り過ぎる */
@@ -378,7 +378,7 @@ const say = (): void => setText(sayEl, saying());
 
 const slider = $<HTMLInputElement>('#fd-z'),
   scaleBtns = $$<HTMLButtonElement>('#fd-scale button');
-/** 再生の速さを言葉にする */
+/** 再生速度を言葉にする */
 function pace(r: number): string {
   if (r > 1.5) return `実際の ${Math.round(r)} 倍の速さ`;
   if (r > 0.9) return '実際の速さ';

@@ -1,13 +1,13 @@
 /**
  * lib/plot/impulse.ts: biquad・fir・iir・pole-zero のインパルス応答・時間応答の棒グラフ。
- * 参照の実装は、まとめる前に各ページにあった写しをそのまま残したもの
+ * 参照の実装は、まとめる前に各ページにあったコピーをそのまま残したもの
  */
 import { describe, expect, it } from 'vitest';
 import { minus } from '../../src/lib/num/format';
 import { IH, IR, impPlot, stems, stemTicks, stemWidth, zeroPlace } from '../../src/lib/plot/impulse';
 import { DV, nice, SW } from '../../src/lib/ui/scope';
 
-/** 参照: 0 の位置と 1 div あたりを決める（biquad の impPlot にあった写し） */
+/** 参照: 0 の位置と 1 div あたりを決める（biquad の impPlot にあったコピー） */
 function refZero(mx: number, mn: number, rows: number): { zj: number; vd: number } {
   let zj = rows / 2,
     vd = nice(Math.max(mx, -mn) / (rows / 2 - 0.2));
@@ -24,7 +24,7 @@ function refZero(mx: number, mn: number, rows: number): { zj: number; vd: number
   return { zj, vd };
 }
 
-/** 参照: 棒と点（biquad の impPlot にあった写し） */
+/** 参照: 縦棒と点（biquad の impPlot にあったコピー） */
 function refStems(nEnd: number, h: ArrayLike<number>, d: number, y0: number, vd: number) {
   const Y = (v: number) => y0 - (v / vd) * DV,
     X = (n: number) => DV + (n / d) * DV,

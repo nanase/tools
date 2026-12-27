@@ -32,7 +32,7 @@ const BOOM = Array.from({ length: 14 }, (_, k) => {
   <Fragment slot="desc">同じ速さの 2 台が同じ線から強くブレーキを踏みます。ABS のある車は車輪が滑りすぎる前にブレーキを緩めるので、止まりながら曲がれます。</Fragment>
   <div class="tgrid">
     <Panel hid="hd-f" title="急ブレーキの様子" fixed>
-      <Seg slot="aux" id="ab-rate" label="再生の速さ" choices={RATES} value={0.25} />
+      <Seg slot="aux" id="ab-rate" label="再生速度" choices={RATES} value={0.25} />
       <div class="ab-stage">
         <label class="ab-eg"><span>例</span><span class="selbox bold"><select id="ab-eg" autocomplete="off">{EXAMPLES.map((e, i) => <option value={i}>{e.name}</option>)}<option value={OWN} hidden>自分で選んだ条件</option></select></span></label>
         <div class="ab-cond">

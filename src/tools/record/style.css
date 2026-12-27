@@ -35,7 +35,6 @@
 #rd-pan .pk-b{min-width:134px}
 #rd-rpm .pk-l{width:250px}
 .rd-dial .prow{--sw:0px;--uw:34px}
-.rd-dial .pn{word-break:auto-phrase}
 @media (min-width:901px){
   /* 映像の上のボタンと入力は、明るい配色でも暗い配色と同じ色にする */
   .rd-bar,.rd-cond,.rd-dial{color-scheme:dark;--surface:#1d2126;--inset:#14181c;--ink:#e6e8e4;--ink-2:#c3cace;--ink-3:#8d969c;--line:#3a4048;--line-2:#5a646d;--bg:#14181c;--focus:#80acee;--accent:#ff8a4c;--key-hi:rgb(255 255 255/.07);--key-sh:rgb(0 0 0/.4);--well:rgb(0 0 0/.4);--pop-sh:rgb(0 0 0/.55)}

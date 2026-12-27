@@ -89,8 +89,8 @@ describe('volRow', () => {
 
   it('範囲外のメッセージは、渡した表記の text で書く', () => {
     const own = { text: (v: number) => `<${v}>` };
-    expect(volRow('s', -10, own).fix?.(-100)).toEqual([-80, '<-100> は範囲外のため下限 <-80> にしました']);
-    expect(volRow('s', -10).fix?.(-100.123)).toEqual([-80, '−100.12 dB は範囲外のため下限 −80 dB にしました']);
+    expect(volRow('s', -10, own).fix?.(-100)).toEqual([-80, '<-100> は範囲外のため下限 <-80> にしました。']);
+    expect(volRow('s', -10).fix?.(-100.123)).toEqual([-80, '−100.12 dB は範囲外のため下限 −80 dB にしました。']);
   });
 });
 

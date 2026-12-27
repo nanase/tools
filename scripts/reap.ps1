@@ -13,7 +13,7 @@
   - -Worktree を渡したときは、コマンドラインにその worktree のパスを含む node・bun・deno（astro dev・vite・vitest など）。
     プロセスツリーごと止める。自分と自分の親は除く
   あわせて、起動したスクリプトが終わっているプロファイルのフォルダ（TEMP の nanase-tools-<名前>-o<PID>-…）を消す。
-  名前に PID のない nanase-tools-*（データを作るスクリプトの置き場 scripts/lib/cache.ts や、scripts/og-image.ts のプロファイルなど）は、
+  名前に PID のない nanase-tools-*（データを作るスクリプトの保存先 scripts/lib/cache.ts や、scripts/og-image.ts のプロファイルなど）は、
   使い回すものなので古くても消さない
   -DryRun を付けると、止めずに一覧だけ出す
 #>
@@ -75,7 +75,7 @@ foreach ($t in $targets) {
 }
 
 # 起動したスクリプトが終わっているプロファイル（scripts/headless.ts が作ったもの）。
-# 名前に PID のない nanase-tools-*（scripts/lib/cache.ts のデータの置き場など）は、使い回すので消さない
+# 名前に PID のない nanase-tools-*（scripts/lib/cache.ts のデータの保存先など）は、使い回すので消さない
 if ($targets.Count -and -not $DryRun) { Start-Sleep -Milliseconds 500 }
 $swept = 0
 Get-ChildItem -LiteralPath $tmp -Directory -Filter 'nanase-tools-*' -ErrorAction SilentlyContinue | ForEach-Object {

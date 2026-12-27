@@ -1,6 +1,6 @@
 /**
  * ピアノの音を作る AudioWorklet。audio.ts が ?worker&url で読み込み、'piano-model' として使う。
- * 打鍵・鍵を離す・ペダルを、指定の時刻（AudioContext の時刻）に標本の単位で始める。打鍵の模型は
+ * 打鍵・鍵を離す・ペダルを、指定の時刻（AudioContext の時刻）にサンプルの単位で始める。打鍵のモデルは
  * 計算用の Worker（synth.ts）が求めて、MessagePort で直接送ってくる。
  * 出力はステレオで、部屋の残響を足す（再生だけ。表示用の計算には使わない）
  */

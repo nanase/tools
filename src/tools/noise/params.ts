@@ -24,9 +24,9 @@ const intFix =
       hi = max(),
       w = Math.min(hi, Math.max(lo, Math.round(v)));
     if (w === v) return [w, ''];
-    if (v > hi) return [w, `${show(v)} は範囲外のため上限 ${show(w)} にしました`];
-    if (v < lo) return [w, `${show(v)} は範囲外のため下限 ${show(w)} にしました`];
-    return [w, `整数の ${show(w)} にしました`];
+    if (v > hi) return [w, `${show(v)} は範囲外のため上限 ${show(w)} にしました。`];
+    if (v < lo) return [w, `${show(v)} は範囲外のため下限 ${show(w)} にしました。`];
+    return [w, `整数の ${show(w)} にしました。`];
   };
 
 /** 初期値の欄でドラッグ・‹ › が移る値: 0、2 の累乗とその 1 つ前（すべて 1）、上限 */

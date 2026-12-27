@@ -58,7 +58,7 @@ export const TE: ParamDef = {
     const near = SPEEDS.reduce((a, b) => (Math.abs(Math.log(b / v)) < Math.abs(Math.log(a / v)) ? b : a));
     return [
       near,
-      Math.abs(near / v - 1) < 0.006 ? '' : `${sigMinus(v, 3)} 秒は選べないため ${shutter(near)} 秒にしました`,
+      Math.abs(near / v - 1) < 0.006 ? '' : `${sigMinus(v, 3)} 秒は選べないため ${shutter(near)} 秒にしました。`,
     ];
   },
 };

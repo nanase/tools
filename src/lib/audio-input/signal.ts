@@ -1,7 +1,7 @@
 /**
  * テスト信号（この端末の中で作る音）。表示（capture.ts）とモニタの AudioWorklet（worklet.ts）で同じ式を使う。
  * 周期的な波形の 1 点（periodic）は、極と零点のページの試聴（tools/pole-zero/filter.ts）も使う。
- * CH1 = L、CH2 = R。標本の番号 n から直接求めるので、どこから書き始めても波形はつながる
+ * CH1 = L、CH2 = R。サンプルの番号 n から直接求めるので、どこから書き始めても波形はつながる
  */
 import { random } from '@lib/num/rng';
 export type Wave = 'sine' | 'square' | 'tri' | 'saw' | 'sweep' | 'melody' | 'noise';
@@ -42,7 +42,7 @@ const TAU = Math.PI * 2;
 const frac = (x: number) => x - Math.floor(x);
 export const midiHz = (n: number): number => 440 * 2 ** ((n - 69) / 12);
 
-/** 不連続点の折り返し雑音を抑える補正（PolyBLEP）。t は位相（周期を 1）、dt は 1 標本あたりの位相 */
+/** 不連続点の折り返し雑音を抑える補正（PolyBLEP）。t は位相（周期を 1）、dt は 1 サンプルあたりの位相 */
 function blep(t: number, dt: number): number {
   if (t < dt) {
     const x = t / dt;
@@ -70,7 +70,7 @@ export function periodic(w: Wave, p: number, dt: number): number {
 }
 
 /**
- * 標本 n0 から cnt 個を L・R に書く。ring なら配列を輪として n を配列の長さで割った余りの位置へ、
+ * サンプル n0 から cnt 個を L・R に書く。ring なら配列を輪として n を配列の長さで割った余りの位置へ、
  * そうでなければ先頭から書く
  */
 export function genTest(

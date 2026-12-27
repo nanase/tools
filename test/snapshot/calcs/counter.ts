@@ -1,5 +1,5 @@
 /**
- * counter の計算の固定。model（分周の段・波形の窓・時刻の桁・表記）・how（しくみの札の図）・audio の純粋な式（A 特性の重みと音の大きさ）。
+ * counter の計算の固定。model（分周の段・波形の窓・時刻の桁・表記）・how（しくみのパネルの図）・audio の純粋な式（A 特性の重みと音の大きさ）。
  * 音を鳴らす StageAudio（Web Audio）・fig・params は対象外。fromDate は引数の日時を渡して固定する
  */
 import { aWeight, TONE_HZ, toneGain } from '../../../src/tools/counter/audio';

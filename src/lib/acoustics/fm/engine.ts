@@ -78,7 +78,7 @@ export interface Tone {
   alg: number;
   /** 帰還量 0〜7 */
   fb: number;
-  /** 帰還量のベロシティの効き（0〜1。オペレータの vs と同じ曲線。省けば 0） */
+  /** 帰還量のベロシティの効き（0〜1。オペレータの vs と同じ曲線。省略すると 0） */
   fbv?: number;
   /** 帰還量のキースケール（1 オクターブ上で 2^−fbk 倍。省けば 0） */
   fbk?: number;
@@ -111,7 +111,7 @@ export function opTimes(op: Op, note: number, vel = 1): [number, number, number]
   return [op.ar * 2 ** ((-(op.ka ?? 0) * (note - 60)) / 12) * v, (op.dr * k) / v, op.rr * k];
 }
 
-/** 帰還の強さ（OP1 の 1 標本前と 2 標本前の和に掛ける値）。帰還量・ベロシティ・音の高さで決める */
+/** 帰還の強さ（OP1 の 1 サンプル前と 2 サンプル前の和に掛ける値）。帰還量・ベロシティ・音の高さで決める */
 export function fbBeta(tone: Tone, note: number, vel = 1): number {
   const b = (FB[tone.fb] / 2) * velGain(tone.fbv ?? 0, vel) * 2 ** ((-(tone.fbk ?? 0) * (note - 60)) / 12);
   return Math.min(FB[FB.length - 1] / 2, b);
@@ -135,7 +135,7 @@ export function envAt(op: Op, t: number, hold = Number.POSITIVE_INFINITY, note =
 
 /* ---------- 波形の表 ---------- */
 const TAB_N = 4096;
-/** 波形ごとの 1 周期の表（WAVES の順。正弦波のほか、三角波・のこぎり波・矩形波・半波整流・全波整流・四分波） */
+/** 波形ごとの 1 周期の表（WAVES の順。正弦波のほか、三角波・のこぎり波・矩形波・半波整流・全波整流・1/4 正弦波） */
 const TABS: readonly Float32Array[] = WAVES.map((_, w) => {
   const t = new Float32Array(TAB_N + 1);
   for (let i = 0; i <= TAB_N; i++) t[i] = waveAt(w, (2 * Math.PI * (i % TAB_N)) / TAB_N);
@@ -162,7 +162,7 @@ const ATTACK = 0,
 class Voice {
   readonly ph = new Float64Array(4);
   private readonly s = new Float64Array(4);
-  /** エンベロープの大きさ・段・1 標本あたりの変化 */
+  /** エンベロープの大きさ・段・1 サンプルあたりの変化 */
   private readonly lv = new Float64Array(4);
   private readonly stage = new Uint8Array(4);
   private readonly up = new Float64Array(4);
@@ -170,7 +170,7 @@ class Voice {
   private readonly kr = new Float64Array(4);
   /** オペレータの出力の大きさ（モジュレータは変調指数 rad、キャリアは振幅） */
   private readonly amp = new Float64Array(4);
-  /** デチューンで 1 標本ごとに進む位相（周期の単位） */
+  /** デチューンで 1 サンプルごとに進む位相（周期の単位） */
   readonly dInc = new Float64Array(4);
   private src: number[][] = [[], [], [], []];
   private car: readonly number[] = [];
@@ -178,7 +178,7 @@ class Voice {
   private h2 = 0;
   private beta = 0;
   private gain = 1;
-  /** 横取りされて消している（1 標本あたりに掛ける値。0 は消していない） */
+  /** 横取りされて消している（1 サンプルあたりに掛ける値。0 は消していない） */
   private kill = 0;
   /** 鳴り始めからの時間 [s] */
   age = 0;
@@ -206,7 +206,7 @@ class Voice {
     for (const [j, k] of ALGS[tone.alg].e) this.src[k].push(j);
     const pitch = tone.key ?? Math.max(0, Math.min(127, note + shift));
     this.pitch = pitch;
-    /* 音ごとの値は鳴り始めに 1 度だけ求める（標本ごとの計算は増やさない） */
+    /* 音ごとの値は鳴り始めに 1 度だけ求める（サンプルごとの計算は増やさない） */
     this.beta = fbBeta(tone, pitch, vel);
     this.gain = dbToAmp(tone.gain);
     for (let k = 0; k < 4; k++) {
@@ -258,7 +258,7 @@ class Voice {
   }
 
   /**
-   * len 標本を L・R に足す。step は基本周波数 ÷ 標本化周波数。am は振幅に掛ける値（トレモロ）、
+   * len サンプルを L・R に足す。step は基本周波数 ÷ 標本化周波数。am は振幅に掛ける値（トレモロ）、
    * pl・pr は左右の大きさ（パートの音量・定位）
    */
   render(L: Float32Array, R: Float32Array, len: number, step: number, am: number, pl: number, pr: number): void {
@@ -357,7 +357,7 @@ export function partGains(p: PartState): [number, number] {
 /** ハイハットの閉じた音（42・44）は、開いた音（46）を止める */
 const CHOKE: Record<number, readonly number[]> = { 42: [46], 44: [46] };
 
-/** 音の出どころ: 曲（0）と MIDI 機器（1）。曲を止めたときは曲の音だけを離す */
+/** 音の発生元: 曲（0）と MIDI 機器（1）。曲を止めたときは曲の音だけを離す */
 export type Src = 0 | 1;
 
 /** 16 パートの音源 */
@@ -452,7 +452,7 @@ export class Synth {
     this.parts[part].bend = Math.max(-1, Math.min(1, v));
   }
 
-  /** パート part（省けば全パート）の音を離す。src を渡すと、その出どころの音だけ */
+  /** パート part（省略すると全パート）の音を離す。src を渡すと、その発生元の音だけ */
   allOff(part?: number, src?: Src): void {
     for (const v of this.voices) {
       if (part !== undefined && v.part !== part) continue;
@@ -493,7 +493,7 @@ export class Synth {
   private pr = new Float32Array(128);
 
   /**
-   * len 標本を L・R（直接音）と SL・SR（残響へ送る音。パートごとの送る量を掛けたもの）に書く（上書き）
+   * len サンプルを L・R（直接音）と SL・SR（残響へ送る音。パートごとの送る量を掛けたもの）に書く（上書き）
    */
   render(L: Float32Array, R: Float32Array, len: number, SL?: Float32Array, SR?: Float32Array): void {
     L.fill(0, 0, len);

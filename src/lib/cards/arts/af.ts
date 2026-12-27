@@ -22,7 +22,7 @@ function gull(x: number, y: number): string {
     `M${q(-1.85, 6.5)}L${q(-1.84, 6.45)}`,
   ].join('');
 }
-/* オートフォーカス: カメラの画面。左右の光が作る 2 羽のカモメが重なり、ピントが合うと角の印が狭まる */
+/* オートフォーカス: カメラの画面。左右の光が作る 2 羽のカモメが重なり、ピントが合うと角のマークが狭まる */
 export function art(t: number): string {
   const d = off(t % loop),
     w = 25 + 5 * d,
