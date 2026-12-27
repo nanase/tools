@@ -24,7 +24,7 @@ export const PROP_R = 0.9;
 
 /* ---------- 電車・自動車・自転車: 一定の速さで横に動く ---------- */
 export interface Mover {
-  /** くり返しの長さ（0 はくり返さない） */
+  /** 繰り返しの長さ（0 は繰り返さない） */
   period: number;
   /** 車輪の中心の x（車体の座標）と、その高さ・半径 */
   wheels: readonly number[];
@@ -32,7 +32,7 @@ export interface Mover {
   wr: number;
 }
 export const TRAIN_VIEW = view(-9.5, -1.8, 19);
-/** 20 m の車両（連結面の間 20.5 m）をくり返す。台車の中心の間 13.8 m・軸距 2.1 m・車輪の直径 860 mm */
+/** 20 m の車両（連結面の間 20.5 m）を繰り返す。台車の中心の間 13.8 m・軸距 2.1 m・車輪の直径 860 mm */
 export const TRAIN: Mover = {
   period: 20.5,
   wheels: [2.3, 4.4, 16.1, 18.2],

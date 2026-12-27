@@ -52,7 +52,7 @@
   .pol-ctl .sl{flex:1;width:auto}
 }
 
-/* しくみの図。線と塗りの名前は how.ts の頭にある */
+/* しくみの図。線と塗りの名前は how.ts の先頭にある */
 .pol-how svg{max-width:220px}
 .pol-how text{font:700 9.5px var(--sans)}
 .pol-h-light{--c:var(--ch1)}

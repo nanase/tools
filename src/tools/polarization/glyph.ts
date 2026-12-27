@@ -26,7 +26,7 @@ export interface Vib {
   /** 振れ幅 0〜1 */
   a: number;
 }
-/** 横と縦の振れ幅から、振動の印を作る */
+/** 横と縦の振れ幅から、振動のマークを作る */
 export function vibOf([a, b]: readonly [number, number]): Vib {
   const hi = Math.max(a, b);
   const lo = Math.min(a, b);

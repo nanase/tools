@@ -38,7 +38,7 @@ export const SEC_MIN: Record<ScopeKind, number> = { refr: 0, newt: 0.29, sct: 0.
 /** ニュートンの斜めの副鏡の中心を、光軸から主鏡の側と下へずらす長さ。光は主鏡の側ほど太いので、下の光ほど軸から遠くに当たる */
 export const SEC_OFF = 1.8;
 
-/** 形式ごとの鏡筒。obs は中央遮蔽の径の比で、副鏡の大きさだけに効く */
+/** 形式ごとの鏡筒。obs は中央遮蔽の径の比で、副鏡の大きさだけに使う */
 export function tubeOf(form: ScopeKind, obs: number): Tube {
   const rs = Math.max(SEC_MIN[form], obs);
   if (form === 'refr') {

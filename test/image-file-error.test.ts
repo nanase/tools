@@ -576,18 +576,18 @@ describe('画像の畳み込みのテスト画像', () => {
   it('取得に失敗したら、点と線の絵で代えていると知らせる', async () => {
     const p = await openPage('image-convolution', 'ok', 'fail');
     await vi.advanceTimersByTimeAsync(0);
-    expect(p.msg()).toBe('テスト画像を取得できませんでした。代わりに点と線の絵を表示しています');
+    expect(p.msg()).toBe('テスト画像を取得できませんでした。代わりに点と線の絵を表示しています。');
     p.press('moon');
     expect(p.msg()).toBe('');
     p.press('chart');
-    expect(p.msg()).toBe('テスト画像を取得できませんでした。代わりに点と線の絵を表示しています');
+    expect(p.msg()).toBe('テスト画像を取得できませんでした。代わりに点と線の絵を表示しています。');
   });
 
   it('月面の画像も取得できなければ、月面でも点と線の絵で代えていると知らせる', async () => {
     const p = await openPage('image-convolution', 'fail', 'fail');
     await vi.advanceTimersByTimeAsync(0);
     p.press('moon');
-    expect(p.msg()).toBe('月面の画像を取得できませんでした。代わりに点と線の絵を表示しています');
+    expect(p.msg()).toBe('月面の画像を取得できませんでした。代わりに点と線の絵を表示しています。');
   });
 
   it('取得できたときは知らせない', async () => {

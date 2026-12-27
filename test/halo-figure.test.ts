@@ -1,5 +1,5 @@
 /**
- * 結晶の中の光路の図（draw.ts・flock.ts）: 出ていく光の色の順と開き、文字・番号・矢印の収まり、まわりの粒との重なり、背景の控え
+ * 結晶の中の光路の図（draw.ts・flock.ts）: 出ていく光の色の順と開き、文字・番号・矢印の収まり、まわりの粒との重なり、背景のキャッシュ
  */
 import { describe, expect, it } from 'vitest';
 import { figureSvg, SPREAD, V } from '../src/tools/halo/draw';

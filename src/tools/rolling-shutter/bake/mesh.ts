@@ -189,7 +189,7 @@ export class Mesh {
     ];
     for (const [p, u, v] of q) this.vert(p, n, m, u, v);
   }
-  /** 札の絵（左下 a から反時計回り）。r は絵の中の範囲 [u0, v0, u1, v1] */
+  /** 看板とプレートの画像（左下 a から反時計回り）。r は画像の中の範囲 [u0, v0, u1, v1] */
   decal(a: V3, b: V3, c: V3, d: V3, r: readonly number[], rough = 0.5): void {
     const n = norm(cross(sub(b, a), sub(d, a)));
     const m: Mat = { c: [1, 1, 1], rough, metal: 0, tex: TEX.decal };
@@ -426,7 +426,7 @@ export class Mesh {
         put(T, k + 1, up ? M2 : M);
         return;
       }
-      // 1 点だけが違う側にある。その点を頭にして切る
+      // 1 点だけが違う側にある。その点を先頭にして切る
       const i = d.findIndex((v) => v > 0 === (up === 1));
       const [A, B, D] = [T[i], T[(i + 1) % 3], T[(i + 2) % 3]];
       const cut = (q: C, dq: number): C => {
@@ -528,7 +528,7 @@ export function dense(P: readonly V2[], d: number): V2[] {
 }
 /** 透ける窓ガラス。粗さの欄に濃さを入れる */
 export const PANE = mat('#0d1a20', 0.2, 0, TEX.pane);
-/** 影だけを落とす写し */
+/** 影だけを落とすコピー */
 export function ghost(m: Mesh): Mesh {
   const g = new Mesh();
   g.data = m.data.slice(0, m.count * FLOATS);

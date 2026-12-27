@@ -85,7 +85,7 @@ const viewLoss = watch(viewFig, () => {
 const reason = (e: unknown): string =>
   isUnsupportedGL(e)
     ? 'このブラウザでは WebGL2 を使えないため、図を表示できません。'
-    : '図を準備できませんでした。ページを読み込み直してください。';
+    : '図を準備できませんでした。ページを再読み込みしてください。';
 
 /** 図の大きさを CSS に合わせる */
 function measure(): void {
@@ -243,7 +243,7 @@ function turnTo(deg: number, near: number): void {
   s.ang = Math.abs(a - round) < near ? round : a;
 }
 type Grab = { x: number; y: number; to: (x: number, y: number, dx: number, dy: number) => void };
-/** 押した所で start が返す動作を、離すまで続ける */
+/** 押した位置で start が返す動作を、離すまで続ける */
 function drag({ el, hit }: Fig, start: (x: number, y: number) => Grab['to'] | null): void {
   let g: Grab | null = null;
   const at = (e: PointerEvent): [number, number] => {
@@ -279,7 +279,7 @@ function drag({ el, hit }: Fig, start: (x: number, y: number) => Grab['to'] | nu
     touched();
   });
 }
-/** 板を回している間は、指でページを送らない */
+/** 板を回している間は、指でスクロールさせない */
 let turning = false;
 for (const { hit } of [benchFig, viewFig]) {
   hit.addEventListener('touchmove', (e) => turning && e.cancelable && e.preventDefault(), { passive: false });

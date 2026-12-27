@@ -55,8 +55,8 @@ const ROWS = MAT_KEYS.map((k) => ({
 </table>
 <p>紫の光ほど屈折率が大きいので、プリズムでは紫が最も大きく曲がります。分散の大きい重フリントガラス SF11 の虹は、クラウンガラス BK7 の 2 倍以上に広がります。</p>
 
-<h3>反射する割合</h3>
-<p>境目では光の一部が反射します。割合はフレネルの式で決まり、偏光していない光では s 偏光と p 偏光の平均をとります <Cite n={1} />。</p>
+<h3>反射率</h3>
+<p>境目では光の一部が反射します。その割合（反射率）はフレネルの式で決まり、偏光していない光では s 偏光と p 偏光の平均をとります <Cite n={1} />。</p>
 <div class="eqs"><math display="block"><mrow><msub><mi>r</mi><mi>s</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>n</mi><mn>1</mn></msub><mi>cos</mi><msub><mi>θ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>n</mi><mn>2</mn></msub><mi>cos</mi><msub><mi>θ</mi><mn>2</mn></msub></mrow><mrow><msub><mi>n</mi><mn>1</mn></msub><mi>cos</mi><msub><mi>θ</mi><mn>1</mn></msub><mo>+</mo><msub><mi>n</mi><mn>2</mn></msub><mi>cos</mi><msub><mi>θ</mi><mn>2</mn></msub></mrow></mfrac><mspace width="1.2em"/><msub><mi>r</mi><mi>p</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>n</mi><mn>2</mn></msub><mi>cos</mi><msub><mi>θ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>n</mi><mn>1</mn></msub><mi>cos</mi><msub><mi>θ</mi><mn>2</mn></msub></mrow><mrow><msub><mi>n</mi><mn>2</mn></msub><mi>cos</mi><msub><mi>θ</mi><mn>1</mn></msub><mo>+</mo><msub><mi>n</mi><mn>1</mn></msub><mi>cos</mi><msub><mi>θ</mi><mn>2</mn></msub></mrow></mfrac><mspace width="1.2em"/><mi>R</mi><mo>=</mo><mfrac><mrow><msubsup><mi>r</mi><mi>s</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>r</mi><mi>p</mi><mn>2</mn></msubsup></mrow><mn>2</mn></mfrac></mrow></math></div>
 <p>ガラスに垂直に入る光の反射は 4 % ほどですが、浅い角度で当たるほど増えます。このページでは光線ごとに確率 <math><mi>R</mi></math> で反射させ、残りで屈折させます。光線をたくさん重ねると、反射した光の明るさはちょうど <math><mi>R</mi></math> 倍になります。</p>
 
@@ -71,8 +71,8 @@ const ROWS = MAT_KEYS.map((k) => ({
 <p>記号: <math><msub><mi>R</mi><mn>1</mn></msub></math>・<math><msub><mi>R</mi><mn>2</mn></msub></math> は光の入る面と出る面の曲率半径（中心が出る側にあれば正）、<math><mi>d</mi></math> は中心の厚さです。両凸なら <math><msub><mi>R</mi><mn>1</mn></msub><mo>=</mo><mi>R</mi></math>、<math><msub><mi>R</mi><mn>2</mn></msub><mo>=</mo><mo>−</mo><mi>R</mi></math> です。レンズの面は球面なので、外側を通る光ほど手前で交わります（球面収差）。屈折率が色で違うので、紫は赤より手前で交わります（色収差）。</p>
 
 <h3>光線を重ねて描く</h3>
-<p>光源ごとに 1 回 1,200 本の光線を、光の帯の中のランダムな位置から出します。白色光では波長を 400〜700 nm から一様に選びます。光線が通った画素にその波長の色を足し込み、回数で割った値を明るさにします。回数を重ねるほどむらが減ります。</p>
-<p>波長の色は CIE 1931 の等色関数の近似式から XYZ を求め、sRGB に変換します <Cite n={6} /> <Cite n={7} />。sRGB で出せない鮮やかさの分は切り捨て、400〜700 nm をすべて足すと白になるよう重みをそろえます。明るい所が白く飛ばないよう、明るさ <math><mi>v</mi></math> を次の式で 0〜1 に丸めます。</p>
+<p>光源ごとに 1 回 1,200 本の光線を、光の束の中のランダムな位置から出します。白色光では波長を 400〜700 nm から一様に選びます。光線が通った画素にその波長の色を加算し、回数で割った値を明るさにします。回数を重ねるほどむらが減ります。</p>
+<p>波長の色は CIE 1931 の等色関数の近似式から XYZ を求め、sRGB に変換します <Cite n={6} /> <Cite n={7} />。sRGB で出せない鮮やかさの分は切り捨て、400〜700 nm をすべて足すと白になるよう重みをそろえます。明るい所が白飛びしないよう、明るさ <math><mi>v</mi></math> を次の式で 0〜1 に収めます。</p>
 <div class="eqs"><math display="block"><mrow><msub><mi>v</mi><mtext>表示</mtext></msub><mo>=</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><msup><mn>2</mn><mtext>EV</mtext></msup><mi>v</mi></mrow></msup></mrow></math></div>
 
 <h3>このツールで決めたこと</h3>
@@ -84,7 +84,7 @@ const ROWS = MAT_KEYS.map((k) => ({
   <li>鏡の反射率は 96 %、ハーフミラーは半分ずつ反射と透過。ガラスの中での吸収はない</li>
   <li>ペンタプリズムは入る面と出る面のなす角 90°、ほかの角 112.5°。鏡の 2 面は入る面の 1.082 倍の長さで、反射率 96 % の鏡とする</li>
   <li>部分反射を非表示にすると、全反射以外の面では屈折だけにする（光の強さは減らさない）</li>
-  <li>光線は 1 本につき 40 回まで追い、図の外へ出たら打ち切る。足し込みは光源ごとに 600 回まで</li>
+  <li>光線は 1 本につき 40 回の屈折・反射まで追跡し、図の外へ出たら打ち切る。加算は光源ごとに 600 回まで</li>
 </ul>
 
 <h3>出典</h3>

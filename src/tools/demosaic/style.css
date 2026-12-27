@@ -1,6 +1,6 @@
 /* デモザイクのページだけのスタイル（共通は src/styles/site.css）。クラス名には dm- を付ける */
 
-/* 枠の並び。スマホは 画像 → 画素の計算 → 比較 → 式。PC は上に画像、下に画素の計算と比較 */
+/* パネルの並び。スマホは 画像 → 画素の計算 → 比較 → 式。PC は上に画像、下に画素の計算と比較 */
 @media (--pc){
   .tgrid{grid-template-columns:minmax(0,6fr) minmax(0,5fr);grid-template-areas:"img img" "calc cmp" "thy thy"}
   .a-img{grid-area:img}.a-calc{grid-area:calc}.a-cmp{grid-area:cmp}

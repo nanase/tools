@@ -1,5 +1,5 @@
 /**
- * ハロのページの入口: 入力 → 光線の追跡（WebGL2、少しずつためる）→ 空の映像・名前・光路の図・計算結果
+ * ハロのページのエントリポイント: 入力 → 光線の追跡（WebGL2、少しずつ積算する）→ 空の映像・名前・光路の図・計算結果
  */
 
 import { watchGLLoss } from '@lib/gfx/context-loss';
@@ -245,14 +245,14 @@ const canvas = $<HTMLCanvasElement>('#hvc'),
 let R: HaloRenderer | null = null;
 const notice = { msg, view: hv, busy };
 /* 文脈を失ったら、描くのをやめて理由を出す（写真と比べる欄と同じ）。準備の途中に失ったときは、準備の失敗としても届く（同じ文言）。
-   映像を 1 度も出していないなら、描いていないキャンバスが白く出て知らせが読めないので、キャンバスを隠す */
+   映像を 1 度も出していないなら、描いていないキャンバスが白く出てメッセージが読めないので、キャンバスを隠す */
 const glLoss = watchGLLoss(canvas, notice, {
   kept: () => R?.drawn ?? false,
   stop: () => {
     R = null;
     cancelAnimationFrame(raf);
     raf = 0;
-    /* 名前の札は映像の上に重ねているので、映像がないなら消す */
+    /* 名前のラベルは映像の上に重ねているので、映像がないなら消す */
     later('lab');
   },
 });
@@ -432,9 +432,9 @@ function stats(): void {
   const [a, u] = fmtN(R.rays);
   txt('#v-rays', `${a} ${u.replace(' 本', '')}`);
   html('#o-r', rv(a, u));
-  txt('#o-rs', R.rays >= R.maxRays ? 'ためる上限に到達' : 'ためながら描き直し中');
+  txt('#o-rs', R.rays >= R.maxRays ? '積算の上限に到達' : '積算しながら描画中');
   if (rate) html('#o-sp', rv(sig(rate / 1000, 3, true), 'M 本/s'));
-  txt('#o-sps', R.float32 ? 'この端末の GPU（WebGL2）' : 'この端末の GPU（WebGL2、16 bit でためる）');
+  txt('#o-sps', R.float32 ? 'この端末の GPU（WebGL2）' : 'この端末の GPU（WebGL2、16 bit で積算）');
 }
 
 /* ---------- 名前 ---------- */
@@ -527,7 +527,7 @@ function showRay(): void {
 }
 
 const figCache = new Map<string, FigRay | null>();
-/** 描いた図の控え。鍵は、図を決めるすべて（ハロ・高度・太陽と月・大きさ） */
+/** 描いた図のキャッシュ。キーは、図を決めるすべて（ハロ・高度・太陽と月・大きさ） */
 const svgCache = new Map<string, string>();
 /** いま置いている背景。高度を動かす間はほとんど変わらないので、変わったときだけ入れ替える */
 let back = '';
@@ -548,11 +548,11 @@ function drawFigure(): void {
   const xs = $('#xs'),
     xn = $('#xnone');
   if (!R2) {
-    /* 図と説明は隠しても場所を残す（光線のない高度へ動かしても下を動かさない）。知らせは図の場所に重ねる */
+    /* 図と説明は隠しても場所を残す（光線のない高度へ動かしても下を動かさない）。メッセージは図の場所に重ねる */
     $('#xs-f').innerHTML = '';
     xs.style.visibility = 'hidden';
     xn.hidden = false;
-    xn.textContent = none ?? `この高度では${name}へ向かう光線を見つけられませんでした`;
+    xn.textContent = none ?? `この高度では${name}へ向かう光線を見つけられませんでした。`;
     txt('#ray-path', '');
     $('#xcap').style.visibility = 'hidden';
     txt('#fs-cap', name);

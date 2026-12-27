@@ -14,7 +14,7 @@ const m1 = '<mo>−</mo><mn>1</mn>',
   p1 = '<mo>+</mo><mn>1</mn>',
   m2 = '<mo>−</mo><mn>2</mn>',
   p2 = '<mo>+</mo><mn>2</mn>';
-/* ベイヤー配列の 4 × 4（RGGB）。くり返しの単位の 2 × 2 ごとに間を空ける */
+/* ベイヤー配列の 4 × 4（RGGB）。繰り返しの単位の 2 × 2 ごとに間を空ける */
 const BAYER = Array.from({ length: 16 }, (_, i) => {
   const x = i % 4,
     y = Math.floor(i / 4),
@@ -54,7 +54,7 @@ const kv = (v: number) => (v === 0 ? '' : Number.isInteger(v) ? String(v) : `${v
 <div class="tt-w"><table class="tt">
   <thead><tr><th>手法</th><th>G</th><th>R・B</th><th>出典</th></tr></thead>
   <tbody>
-    <tr><td>最近傍</td><td colspan="2">同じ 2 × 2 の区画の値を写す</td><td></td></tr>
+    <tr><td>最近傍</td><td colspan="2">同じ 2 × 2 の区画の値をそのまま使う</td><td></td></tr>
     <tr><td>バイリニア</td><td colspan="2">隣（3 × 3）の同じ色の平均。縦横 2 つ・4 つ、斜め 4 つ</td><td><Cite n={3} /></td></tr>
     <tr><td>Malvar-He-Cutler</td><td colspan="2">5 × 5 の決まった係数。ほかの色の 2 次の変化（ラプラシアン）も足す</td><td><Fragment set:html={cite(3) + cite(4)} /></td></tr>
     <tr><td>Hamilton-Adams</td><td>勾配の小さい向きに補間</td><td>色差 <math set:html={`${mi('R')}<mo>−</mo>${mi('G')}`} /> を補間</td><td><Cite n={5} /></td></tr>
@@ -108,7 +108,7 @@ const kv = (v: number) => (v === 0 ? '' : Number.isInteger(v) ? String(v) : `${v
 <h3>AHD</h3>
 <ol class="flow"><li>横だけで G → R・B／縦だけで G → R・B</li><li>CIELAB へ</li><li>均質さを数える</li><li>3 × 3 で足して多い方</li></ol>
 <ul class="tl">
-  <li>均質さ: 上下左右の 4 画素のうち、明るさの差と色の差が両方とも許す差以下の数<Cite n={8} /></li>
+  <li>均質さ: 上下左右の 4 画素のうち、明るさの差と色の差が両方とも許容差以下の数<Cite n={8} /></li>
   <li>許す差: 横の画像の左右の差の大きい方と、縦の画像の上下の差の大きい方のうち、小さい方（画素ごとに変わる）<Cite n={8} /></li>
 </ul>
 
@@ -130,12 +130,12 @@ const kv = (v: number) => (v === 0 ? '' : Number.isInteger(v) ? String(v) : `${v
 <h3>このツールで決めたこと</h3>
 <ul class="tl">
   <li>画像: {IMG_W} × {IMG_H}。値は sRGB の 0〜1 のままモザイクにする（線形の光に戻さない）</li>
-  <li>テスト画像: 立体の場面 2 つを、光の反射を追う計算で描いた絵。各画素は画素の面積の平均</li>
+  <li>テスト画像: 3D の場面 2 つを、光の反射を追跡する計算（パストレーシング）で描いた画像。各画素の値は画素の面積での平均</li>
   <li>端: 端の画素を軸に折り返す（色の並びの偶奇が保たれる）。指標は端の 4 画素を除く</li>
   <li>ローパス: 色ごとに σ {LP_SIGMA} 画素のガウスでぼかす。元画像もぼかしたものにする</li>
   <li>VNG の勾配の項: 論文の式が手に入らず、N 方向の式<Cite n={7} /> を 90° ずつ回した。斜めの方向は、中央の斜めの線の 2 組と隣の斜めの線の同じ色の 4 組</li>
   <li>AHD の G: 隣の 2 つの G の間に収める。最後のメディアンは入れず、色差メディアンの切り替えで別にかける</li>
-  <li>色差メディアン: {MED_TIMES} 回くり返す</li>
+  <li>色差メディアン: {MED_TIMES} 回繰り返す</li>
   <li>計算した値は 0〜1 に収める</li>
   <li>関連: <Fragment set:html={to('image-convolution', '画像の畳み込み')} />・<Fragment set:html={to('lens', 'カメラレンズ')} />・<Fragment set:html={to('jpeg', 'JPEG')} /></li>
 </ul>

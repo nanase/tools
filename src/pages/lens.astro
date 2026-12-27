@@ -16,7 +16,7 @@ import { ABR, SEC } from '../tools/lens/plot';
 import Theory from '../tools/lens/Theory.astro';
 ---
 <ToolLayout id="lens" note="映像は公開されたレンズデータのとおりに光線を幾何光学で追跡したものです（回折は近似）。月の模様: NASA's Scientific Visualization Studio の CGI Moon Kit（LRO LROC WAC）· 火星の模様: NASA/USGS Astrogeology Science Center の Viking Global Color Mosaic を加工 · 木星と土星の模様: NASA/ESA Hubble OPAL（PI: Simon, GO13937, STScI, DOI 10.17909/T9G593, CC BY 4.0）を加工 · 土星の環の透け具合: NASA PDS Cassini VIMS · 環の色: NASA/JPL/Space Science Institute（PIA11142）">
-  <Fragment slot="desc">写真用レンズの設計データ（面の曲率・間隔・ガラスの種類）をもとに、センサの各点から光線を逆向きに追跡し、レンズ越しの映像を作ります。ボケ・被写界深度・球面収差・コマ収差・像面湾曲・歪曲・色収差・周辺光量の低下が、実際のレンズと同じしくみで現れます。収差のない理想のレンズとも比べられます。</Fragment>
+  <Fragment slot="desc">写真用レンズの設計データ（ガラスの形・間隔・種類）をもとに光線を 1 本ずつ追跡し、レンズ越しの映像を作ります。ボケやピントの合う範囲だけでなく、像のにじみやゆがみ（収差）、周辺の暗さも実際のレンズと同じしくみで現れます。収差のない理想のレンズとも比べられます。</Fragment>
   <div class="tgrid">
 
     <Panel hid="hd-view" title="レンズ越しの映像" class="a-view" fixed>

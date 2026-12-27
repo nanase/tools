@@ -74,7 +74,7 @@ interface Prog {
   u: Map<string, WebGLUniformLocation | null>;
 }
 
-/** 作った物を控えに足し、そのまま返す */
+/** 作った物を一覧に追加し、そのまま返す */
 function keep<T>(list: T[], o: T): T {
   list.push(o);
   return o;
@@ -464,7 +464,7 @@ export class HaloRenderer {
     gl.uniform1f(this.loc(pr, 'uScale'), 1 / (Math.max(1, this.rays * 0.6) * 2 * (2 / this.N) ** 2));
     gl.bindVertexArray(this.quad);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    /* 失ったあとの描画は画面に届かない（失ったことの知らせは、このあとにイベントで届く） */
+    /* 失ったあとの描画は画面に届かない（失ったことの通知は、このあとにイベントで届く） */
     if (!gl.isContextLost()) this.drawn = true;
   }
 }

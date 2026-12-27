@@ -1,5 +1,5 @@
 /**
- * 「しくみ」の枠の段。絵は viewBox 0 0 60 54 の SVG の中身で、線の class は style.css の .pl-steps .how にある:
+ * 「しくみ」の段。絵は viewBox 0 0 60 54 の SVG の中身で、線の class は style.css の .pl-steps .how にある:
  * gl ガラスの縁、gf ガラスの地、ry 光線、nl 法線、wk 弱い反射、pl-mr・pl-mh 鏡の面と裏の斜線、s0〜s5 虹の色（赤から紫）、pl-wo・pl-wi 白い光の縁と芯、pl-ah 矢じり。
  * 押すと動く部品には pl-k-* を付ける（動きは style.css の keyframes、決まりは styles/how.css）
  */
@@ -112,7 +112,7 @@ export const STEPS: Step[] = [
   },
   {
     t: '光線を重ねて描く',
-    p: '光線を何十万本も出して通った道すじを足し合わせ、多くの光線が通った所ほど明るく写します。',
+    p: '光線を何十万本も出して通った道すじを足し合わせ、多くの光線が通った所ほど明るく描きます。',
     svg: `${SUM}<circle class="ry pl-k-sum" cx="52" cy="27" r="3"/>`,
     anim: 5,
   },

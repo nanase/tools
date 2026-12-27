@@ -5,7 +5,7 @@ import Refs from '@components/Refs.astro';
 // 動作原理と式（下書き。画面の案が決まったら、画面の名前と合わせて直す）
 ---
 <h3>星の像</h3>
-<p>星は十分に遠いので、望遠鏡には平らな波面の光が入ります。焦点面の像は開口を通った光の場のフーリエ変換の強度です（フラウンホーファー回折）<Cite n={[1, 2]} />。マスクは開口の光の場に掛ける透過率の模様として入ります。</p>
+<p>星は十分に遠いので、望遠鏡には平らな波面の光が入ります。焦点面の像は開口を通った光の場のフーリエ変換の強度です（フラウンホーファー回折）<Cite n={[1, 2]} />。マスクは開口の光の場に掛ける透過率の分布として表します。</p>
 <ol class="flow" aria-label="星の像を作る流れ">
   <li><b>開口とマスク</b><span>透過率 <math><mi>t</mi></math>（0〜1）を格子に描く</span></li>
   <li><b>ピントのずれの位相</b><span>波長ごとに掛ける</span></li>
@@ -29,13 +29,13 @@ import Refs from '@components/Refs.astro';
 <p>ピントのずれは開口の縁で <math><msub><mi>W</mi><mn>020</mn></msub></math> になる放物面の波面のずれとして入れます<Cite n={3} />。λ = 550 nm で 1 波長分のずれは、f/5 で 110 µm、f/10 で 440 µm に当たります。</p>
 
 <h3>波長と色</h3>
-<p>格子で曲がる光の角度は波長に比例します。そのため白い星の光条は、内側が青く外側が赤い虹色の筋になります。400〜700 nm を 16 の帯に分けて波長ごとに計算し、星の色の重みで足し合わせます<Cite n={2} />。</p>
+<p>格子で曲がる光の角度は波長に比例します。そのため白い星の光条は内側が青く外側が赤い虹色の筋になります。400〜700 nm を 16 の波長域に分けてそれぞれ計算し、星の色の重みで足し合わせます<Cite n={2} />。</p>
 <ul class="tl">
   <li>星の光の強さ: 色温度 <math><mi>T</mi></math> の黒体放射（プランクの式）</li>
   <li>色: CIE 1931 の等色関数の近似で XYZ に直し、sRGB にする<Cite n={4} /></li>
   <li>白の基準: 6500 K の星を白にする</li>
 </ul>
-<p>焦点面の画素の角度 <math><mi>α</mi></math> を全部の波長でそろえるため、開口の標本の幅 <math><mi>Δ</mi><mi>ξ</mi></math> を波長ごとに変えます。<math><mi>K</mi></math> は FFT の大きさです。</p>
+<p>焦点面の画素の角度 <math><mi>α</mi></math> をすべての波長でそろえるため、開口のサンプル間隔 <math><mi>Δ</mi><mi>ξ</mi></math> を波長ごとに変えます。<math><mi>K</mi></math> は FFT の大きさです。</p>
 <div class="eqs">
   <math display="block"><mi>Δ</mi><mi>ξ</mi><mo>=</mo><mfrac><mi>λ</mi><mrow><mi>K</mi><mi>α</mi></mrow></mfrac></math>
   <math display="block"><msub><mi>s</mi><mi>m</mi></msub><mo>=</mo><mi>m</mi><mfrac><mrow><mi>λ</mi><mi>f</mi></mrow><mi>p</mi></mfrac><mo>=</mo><mi>m</mi><mi>λ</mi><mi>B</mi><mo>,</mo><mspace width="1em"/><mi>B</mi><mo>=</mo><mfrac><mi>f</mi><mi>p</mi></mfrac></math>
@@ -62,12 +62,12 @@ import Refs from '@components/Refs.astro';
 <div class="eqs">
   <math display="block"><mi>Δ</mi><msub><mi mathvariant="bold">r</mi><mi>j</mi></msub><mo>=</mo><mfrac><mrow><mi>Δ</mi><mi>z</mi></mrow><mi>f</mi></mfrac><msub><mi mathvariant="bold">c</mi><mi>j</mi></msub></math>
 </div>
-<p>半円の重心は中心から 2<i>D</i>/(3π)、四分円の重心はその点を斜めに置いた所にあります。これから、中央の光条と X の交点の距離 <math><mi>e</mi></math> が求まります。</p>
+<p>半円の重心は中心から 2<i>D</i>/(3π)、四分円の重心は縦横ともに中心から同じ 2D/(3π) だけ離れた位置にあります。これから、中央の光条と X の交点の距離 <math><mi>e</mi></math> が求まります。</p>
 <div class="eqs">
   <math display="block"><mi>e</mi><mo>=</mo><mfrac><mrow><mi>Δ</mi><mi>z</mi></mrow><mi>N</mi></mfrac><mo>·</mo><mfrac><mn>2</mn><mrow><mn>3</mn><mi>π</mi></mrow></mfrac><mrow><mo stretchy="false">(</mo><mn>2</mn><mo>+</mo><mi>tan</mi><mo>⁡</mo><mi>θ</mi><mo stretchy="false">)</mo></mrow></math>
   <math display="block"><mi>Δ</mi><mi>z</mi><mo>=</mo><mfrac><mrow><mn>3</mn><mi>π</mi><mi>N</mi></mrow><mn>2</mn></mfrac><mo>·</mo><mfrac><mi>e</mi><mrow><mn>2</mn><mo>+</mo><mi>tan</mi><mo>⁡</mo><mi>θ</mi></mrow></mfrac></math>
 </div>
-<p>桟のないマスクでは、この式は像を計算して光条の位置を測った値と 1 割以内で合います（このツールのテストで確かめています）。桟があると区画の重心が外へ寄るので、ずれは少し大きくなります。中央遮蔽も同じで、遮蔽率 <math><mi>ε</mi></math> の円環の半分では重心が <math><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>ε</mi><mo>+</mo><msup><mi>ε</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>ε</mi><mo stretchy="false">)</mo></math> 倍の所に移り、ε = 0.35 でずれは約 9 % 大きくなります。斜めのスリットを逆向き（「&gt;」の形）に傾けると、<math><mi>tan</mi><mo>⁡</mo><mi>θ</mi></math> の符号が変わり、感度が下がります。</p>
+<p>桟のないマスクでは、この式は像を計算して光条の位置を測った値と 1 割以内で合います（このツールのテストで確認しています）。桟があると区画の重心が外へ寄るので、ずれは少し大きくなります。中央遮蔽も同じで、遮蔽率 <math><mi>ε</mi></math> の円環の半分では重心が <math><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>ε</mi><mo>+</mo><msup><mi>ε</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>ε</mi><mo stretchy="false">)</mo></math> 倍の位置に移り、ε = 0.35 でずれは約 9 % 大きくなります。斜めのスリットを逆向き（「&gt;」の形）に傾けると、<math><mi>tan</mi><mo>⁡</mo><mi>θ</mi></math> の符号が変わり、感度が下がります。</p>
 <p>解析ソフトで広く使われている式は、N. Noordhoek の Bahtinov Grabber のものです<Cite n={11} />。θ = 20° で、上の式より約 1 割大きい値になります。</p>
 <div class="eqs">
   <math display="block"><mi>e</mi><mo>=</mo><mfrac><mn>9</mn><mn>32</mn></mfrac><mo>·</mo><mfrac><mi>D</mi><mi>f</mi></mfrac><mrow><mo stretchy="false">[</mo><mn>1</mn><mo>+</mo><mi>cos</mi><mo>⁡</mo><mn>45</mn><mo>°</mo><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>tan</mi><mo>⁡</mo><mi>θ</mi><mo stretchy="false">)</mo></mrow><mo stretchy="false">]</mo></mrow><mi>Δ</mi><mi>z</mi></math>
@@ -93,10 +93,10 @@ import Refs from '@components/Refs.astro';
   <math display="block"><mo>|</mo><mi>Δ</mi><mi>z</mi><mo>|</mo><mo>≤</mo><mn>2</mn><mi>λ</mi><msup><mi>N</mi><mn>2</mn></msup></math>
 </div>
 <p>解析ソフトの Bahtinov Grabber は、もっと狭い <math><mo>|</mo><mi>Δ</mi><mi>z</mi><mo>|</mo><mo>&lt;</mo><mn>0.9</mn><mspace width="0.17em"/><mtext>µm</mtext><mo>·</mo><msup><mi>N</mi><mn>2</mn></msup></math> を合焦の判定に使います<Cite n={11} />。</p>
-<p>この範囲の端での光条のずれは上の式で約 λ<i>N</i> です。f/5 では 2.8 µm で、3.76 µm の画素の 1 画素に足りません。目では見分けにくいので、解析ソフトは光条全体に直線を当てはめて、画素より細かく読みます。</p>
+<p>この範囲の端での光条のずれは上の式で約 λ<i>N</i> です。f/5 では 2.8 µm で、3.76 µm の画素の 1 画素に足りません。目では見分けにくいので、解析ソフトは光条全体に直線を当てはめ、画素より細かく位置を求めます。</p>
 
 <h3>大気のゆらぎとカメラ</h3>
-<p>長い露出の星像の広がり（シーイング）は、モファット分布で畳み込みます。β = 4.765 で、大気の乱れの理論から求まる長時間露出の像に近くなります<Cite n={[12, 13]} />。</p>
+<p>長時間露光の星像の広がり（シーイング）は、モファット分布の畳み込みで表します。β = 4.765 で、大気の乱れの理論から求まる長時間露光の像に近くなります<Cite n={[12, 13]} />。</p>
 <div class="eqs">
   <math display="block"><mi>I</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>∝</mo><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><mi>r</mi><mo>/</mo><mi>a</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mi>β</mi></mrow></msup><mo>,</mo><mspace width="1em"/><mtext>半値幅</mtext><mo>=</mo><mn>2</mn><mi>a</mi><msqrt><mrow><msup><mn>2</mn><mrow><mn>1</mn><mo>/</mo><mi>β</mi></mrow></msup><mo>−</mo><mn>1</mn></mrow></msqrt></math>
 </div>
@@ -111,28 +111,28 @@ import Refs from '@components/Refs.astro';
   <li>点像: 6500 K の白い光で計算し、星や画像の色を RGB ごとに掛ける</li>
   <li>星の色: 色温度の黒体放射の色</li>
   <li>星の明るさ: 等級 <math><mi>m</mi></math> の星の光は 0 等の <math><msup><mn>10</mn><mrow><mo>−</mo><mn>0.4</mn><mi>m</mi></mrow></msup></math> 倍</li>
-  <li>引いたとき: カメラの画素をいくつかまとめた格子で光源を標本にし、点像もその格子で積分する</li>
+  <li>縮小したとき: カメラの画素をいくつかまとめた格子で光源をサンプリングし、点像もその格子で積分する</li>
 </ul>
 
 <h3>計算の方法</h3>
 <ul class="tl">
-  <li>開口の格子: 最短の波長で口径を約 930 標本、FFT は 1024 × 1024</li>
+  <li>開口の格子: 最短の波長で口径を約 930 サンプル、FFT は 1024 × 1024</li>
   <li>焦点面の範囲: FFT の中央の半分。外へ伸びた光条が反対側から回り込まないようにする</li>
-  <li>開口の縁とスリット: 標本の広さでぼかし、ぎざぎざが偽の回折を生まないようにする</li>
-  <li>波長の帯: 帯の幅の分だけ像を半径方向に引き伸ばして足し、光条の色を連続にする</li>
-  <li>計算の分担: 波長の帯を複数の Worker に分ける。操作中は 6 帯で計算し、止まってから 16 帯で描き直す</li>
-  <li>引いたときの点像: 星 1 つの像で ×1 の点像の範囲より引くと、FFT を 2048 × 2048 にして範囲を 2 倍に広げる。その外は黒</li>
+  <li>開口の縁とスリット: サンプル 1 つ分の広さでぼかし、ぎざぎざが偽の回折を生まないようにする</li>
+  <li>波長域: 波長域の幅の分だけ像を半径方向に引き伸ばして足し合わせ、光条の色を連続にする</li>
+  <li>計算の分担: 波長域を複数の Worker に割り当てる。操作中は 6 つに分けて計算し、操作が止まってから 16 に分けて描き直す</li>
+  <li>縮小したときの点像: 星 1 つの像を ×1 の点像の範囲より広く表示すると、FFT を 2048 × 2048 にして範囲を 2 倍に広げる。その外は黒</li>
   <li>光源との畳み込み: 1024 × 1024 までの FFT。光源と点像を 1 つの複素数の場にまとめて変換する</li>
-  <li>光の当たる所のずれ（グラフ・横から見た図・穴の像の位置）: 区画の重心と、収差の波面の勾配の平均から、幾何光学で求める</li>
+  <li>光の当たる位置のずれ（グラフ・横から見た図・穴の像の位置）: 区画の重心と、収差の波面の勾配の平均から、幾何光学で求める</li>
 </ul>
 
 <h3>考えていないもの</h3>
 <ul class="tl">
   <li>屈折望遠鏡の色収差（波長ごとの焦点の違い）</li>
   <li>マスクの板の厚みと、スリットの縁での反射</li>
-  <li>短い露出での像の揺れ（スペックル）</li>
-  <li>星の光子の数による雑音と、カメラの読み出しの雑音</li>
-  <li>視野の場所による点像の違い（光軸から離れた所のコマ収差など）</li>
+  <li>短時間露光での像の揺れ（スペックル）</li>
+  <li>星の光子の数によるノイズとカメラの読み出しノイズ</li>
+  <li>視野の場所による点像の違い（光軸から離れた位置のコマ収差など）</li>
   <li>点像の範囲の外へ伸びる光条</li>
 </ul>
 
@@ -140,7 +140,7 @@ import Refs from '@components/Refs.astro';
 <ul class="tl">
   <li>既定の望遠鏡（口径 100 mm、焦点距離 700 mm の屈折）とカメラ（画素 3.76 µm）、シーイング 2″</li>
   <li>区画の間の桟の幅 3 mm、スリットと桟の幅の比 1:1</li>
-  <li>斜めのスリットの向きの既定: 2005 年の原図の向き。逆向きにも切り替えられる（現在の生成器の標準は確かめられなかった）</li>
+  <li>斜めのスリットの向きの既定: 2005 年の原図の向き。逆向きにも切り替えられる（現在のマスク生成プログラムの標準は確認できなかった）</li>
   <li>トライ・バーティノフの扇の中で、外寄りと中心寄りの区画を分ける半径: 0.55 <i>R</i></li>
   <li>光条の位置の測り方: 光条に直交する断面の明るさの重心。窓の中心を推定した位置に合わせ直して繰り返す</li>
   <li>星像の大きさ（HFD）: 光の半分が入る円の直径。グラフでは、合焦の HFD とボケの円（径 |Δz|/N の HFD）の 2 乗和で近似</li>
@@ -171,9 +171,9 @@ import Refs from '@components/Refs.astro';
   <Ref for="シャイナーの円板">C. Scheiner, <i>Oculus, hoc est: Fundamentum opticum</i>, 1619, Lib. I, Pars II, Cap. V</Ref>
   <Ref for="解析ソフトの光条のずれの式と合焦の判定">N. Noordhoek, Bahtinov Grabber V17.0, 2011（ソースは GitHub wytsep/bahtinov-grabber に保存されたもの）</Ref>
   <Ref for="モファット分布の β = 4.765">I. Trujillo, J. A. L. Aguerri, J. Cepa and C. M. Gutiérrez, “The effects of seeing on Sérsic profiles – II. The Moffat PSF,” <i>Mon. Not. R. Astron. Soc.</i>, vol. 328, no. 3, pp. 977–985, 2001</Ref>
-  <Ref for="大気の乱れによる長時間露出の像の広がり">D. L. Fried, “Optical resolution through a randomly inhomogeneous medium for very long and very short exposures,” <i>J. Opt. Soc. Am.</i>, vol. 56, no. 10, pp. 1372–1379, 1966, doi:10.1364/JOSA.56.001372</Ref>
+  <Ref for="大気の乱れによる長時間露光の像の広がり">D. L. Fried, “Optical resolution through a randomly inhomogeneous medium for very long and very short exposures,” <i>J. Opt. Soc. Am.</i>, vol. 56, no. 10, pp. 1372–1379, 1966, doi:10.1364/JOSA.56.001372</Ref>
   <Ref for="JWST の主鏡のセグメント">M. W. McElwain et al., “The James Webb Space Telescope Mission: Optical Telescope Element Design, Development, and Performance,” <i>Publ. Astron. Soc. Pac.</i>, vol. 135, 058001, 2023, doi:10.1088/1538-3873/acada0</Ref>
   <Ref for="JWST の星の像の光条（6 本と、縦の支柱による横の 2 本）">J. Rigby et al., “The Science Performance of JWST as Characterized in Commissioning,” <i>Publ. Astron. Soc. Pac.</i>, vol. 135, 048001, 2023, doi:10.1088/1538-3873/acb293</Ref>
-  <Ref for="JWST の開口の模型（セグメントの大きさ・隙間・支柱の幅と向き）">prysm documentation, “Segmented Systems”（prysm.readthedocs.io）</Ref>
+  <Ref for="JWST の開口のモデル（セグメントの大きさ・隙間・支柱の幅と向き）">prysm documentation, “Segmented Systems”（prysm.readthedocs.io）</Ref>
   <Ref for="星団の星の分布（プラマーの分布）">H. C. Plummer, “On the problem of distribution in globular star clusters,” <i>Mon. Not. R. Astron. Soc.</i>, vol. 71, no. 5, pp. 460–470, 1911, doi:10.1093/mnras/71.5.460</Ref>
 </Refs>

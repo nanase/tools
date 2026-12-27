@@ -1,7 +1,7 @@
 /**
  * 星の像（点像）の計算（DOM に依存しない）。フラウンホーファー回折: 焦点面の光の場は、瞳の光の場
  * （透過率 × e^{i 2π W / λ}）のフーリエ変換で、強度はその絶対値の 2 乗。ピントのずれは波面収差
- * W = W₀₂₀ ρ²、W₀₂₀ = Δz / (8 N²) で表す。波長ごとに瞳の標本の幅を λ に比例させ、焦点面の画素の
+ * W = W₀₂₀ ρ²、W₀₂₀ = Δz / (8 N²) で表す。波長ごとに瞳のサンプルの幅を λ に比例させ、焦点面の画素の
  * 角度をどの波長でも同じにして、そのまま足し合わせる
  */
 import { psfAdd } from './fft2';
@@ -45,13 +45,13 @@ export interface Img {
 export const alphaFor = (D: number, nmMin: number, q = 1.1): number => (nmMin * 1e-9) / (q * D * 1e-3);
 
 /**
- * 瞳の透過率を、最も細かい標本（最短の波長）の格子に描いたもの。波長ごとの格子はこれを双一次で引く
+ * 瞳の透過率を、最も細かいサンプル（最短の波長）の格子に描いたもの。波長ごとの格子はこれを双一次で引く
  * （マスクを変えたときだけ作り直す）
  */
 export interface Pupil {
-  /** 1 辺の標本数（奇数、中央が光軸） */
+  /** 1 辺のサンプル数（奇数、中央が光軸） */
   n: number;
-  /** 1 標本の幅（半径を 1 とした値） */
+  /** 1 サンプルの幅（半径を 1 とした値） */
   px: number;
   t: Float32Array;
   /** 収差の波面（µm）。ないときは省く */
@@ -119,7 +119,7 @@ export function pupil(sc: Scope, m: Mask, opt: PsfOpts, D: number, nmMin: number
 function band(o: Optics, P: Pupil, opt: PsfOpts, nm: number, re: Float64Array, im: Float64Array): number {
   const { N, alpha } = opt,
     lam = nm * 1e-9,
-    /* 瞳の標本の幅（半径を 1 とした値）。dx = λ / (N α) */
+    /* 瞳のサンプルの幅（半径を 1 とした値）。dx = λ / (N α) */
     px = lam / (N * alpha) / ((o.D * 1e-3) / 2),
     h = Math.min(N / 2 - 1, Math.ceil(1 / px)),
     Nf = o.f / o.D,
@@ -160,7 +160,7 @@ function band(o: Optics, P: Pupil, opt: PsfOpts, nm: number, re: Float64Array, i
       let ar = t * (cx * cy - sx * sy),
         ai = t * (sx * cy + cx * sy);
       if (P.w) {
-        /* 収差の位相 2π W / λ（W は最寄りの標本） */
+        /* 収差の位相 2π W / λ（W は最寄りのサンプル） */
         const ph = (kw * P.w[Math.round(fy) * P.n + Math.round(fx)]) % (2 * Math.PI),
           c1 = Math.cos(ph),
           s1 = Math.sin(ph);
@@ -174,9 +174,9 @@ function band(o: Optics, P: Pupil, opt: PsfOpts, nm: number, re: Float64Array, i
 }
 
 /**
- * 帯 1 つの点像 mono を、帯の幅の分だけ半径方向に引き伸ばして足す（重み rgb）。
- * 波長 λ の点像は角度が λ に比例して広がるので、帯の中の波長 λ·s の像を mono(θ/s)/s² で近似し、
- * s を k 個に分けて平均する（帯の数を増やさずに、光条の色を連続にする）
+ * 波長域 1 つの点像 mono を、波長域の幅の分だけ半径方向に引き伸ばして足す（重み rgb）。
+ * 波長 λ の点像は角度が λ に比例して広がるので、波長域の中の波長 λ·s の像を mono(θ/s)/s² で近似し、
+ * s を k 個に分けて平均する（波長域の数を増やさずに、光条の色を連続にする）
  */
 function smearAdd(
   mono: Float64Array,
@@ -239,8 +239,8 @@ const workOf = (N: number) => {
 };
 
 /**
- * 波長ごとの点像を足し合わせる。帯の幅 step（nm）は省略時は隣の帯との間隔（帯を分けて別々に計算するときは
- * 渡す）。smear は帯の中の分割数（1 で引き伸ばさない）
+ * 波長ごとの点像を足し合わせる。波長域の幅 step（nm）は省略時は隣の波長域との間隔（波長域を分けて別々に計算するときは
+ * 渡す）。smear は波長域の中の分割数（1 で引き伸ばさない）
  */
 export function psf(o: Optics, P: Pupil, bands: readonly Band[], opt: PsfOpts, smear = 4, step?: number): Img {
   const { N, M } = opt,
@@ -253,7 +253,7 @@ export function psf(o: Optics, P: Pupil, bands: readonly Band[], opt: PsfOpts, s
   for (const bd of bands) {
     mono.fill(0);
     const h = band(o, P, opt, bd.nm, re, im),
-      /* 開口を全部開けたときの瞳の標本の和 π / px²（px = 半径を 1 とした標本の幅） */
+      /* 開口を全部開けたときの瞳のサンプルの和 π / px²（px = 半径を 1 としたサンプルの幅） */
       px = (bd.nm * 1e-9) / (N * opt.alpha) / ((o.D * 1e-3) / 2),
       open = Math.PI / (px * px);
     /* パーセバル: Σ|E|² = N² Σ|P|²。開口を全部開けたときの全光量で割る */

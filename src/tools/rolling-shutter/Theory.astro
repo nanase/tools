@@ -13,7 +13,7 @@ const to = (id: ToolId, t: string) => `<a href="../${id}/">${t}</a>`;
 const Tr = symRow('T', '<mi>r</mi>');
 const Te = symRow('T', '<mi>e</mi>');
 const ti = symRow('t', '<mi>i</mi>');
-/* 行ごとの露光の帯（図） */
+/* 行ごとの露光時間の範囲（図） */
 const ROWS = Array.from({ length: 9 }, (_, i) => i);
 const ms = (v: number) => (v === 0 ? '0' : String(Number((v * 1e3).toPrecision(3))));
 const deg = (r: number) => Math.round((r * 180) / Math.PI);
@@ -71,12 +71,12 @@ const deg = (r: number) => Math.round((r * 180) / Math.PI);
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">
-  <li>露光の間を最大 48 の時刻に分けて平均する。分け方は画素ごとに少しずらす（縞の代わりに細かい粒になる）</li>
-  <li>スロー再生: 走査 1 回に 3.5 秒以上。画面の同じ所の明暗が 1 秒に 2 回より速く変わらないよう、羽の多い題材ではさらに延ばす</li>
-  <li>次のコマは 1/30 秒後。読み出していない行は今の様子を暗く描く</li>
+  <li>露光の間を最大 48 の時刻に分けて平均する。分け方は画素ごとに少しずらす（縞の代わりに細かいノイズになる）</li>
+  <li>スロー再生: 走査 1 回に 3.5 秒以上。画面の同じ位置の明暗が 1 秒に 2 回より速く変わらないよう、羽の多い題材ではさらに延ばす</li>
+  <li>次のフレームは 1/30 秒後。読み出していない行は今の様子を暗く描く</li>
   <li>電車: 視野 {TRAIN_VIEW[2]} m、車両 20 m、車輪の直径 {TRAIN.wr * 2000} mm</li>
   <li>自動車: 視野 {CAR_VIEW[2]} m、全長 4.5 m、タイヤの直径 640 mm。自転車は車の手前の車線</li>
-  <li>ゴルフ: 正面から。腕と手首の 2 つの角を tanh とロジスティック関数で決めた模型。写る長さは腕 {GOLF.la} m・クラブ {GOLF.lc} m（スイング面が傾くため実際より短い）。ヘッドスピードは時間の伸び縮みで変える</li>
+  <li>ゴルフ: 正面から。腕と手首の 2 つの角を tanh とロジスティック関数で決めたモデル。写る長さは腕 {GOLF.la} m・クラブ {GOLF.lc} m（スイング面が傾くため実際より短い）。ヘッドスピードは時間の伸び縮みで変える</li>
   <li>モトクロス: 踏み切り {MOTO.vx} m/s・上向き {MOTO.vy} m/s、{MOTO.flight} 秒で 1 回転（{deg(MOTO_W)}°/s）。車輪は {MOTO.spin} rad/s で回り続ける</li>
   <li>ヘリコプター: 主ローターの半径 {HELI.R} m・{HELI.blades} 枚、テールローターは {HELI.tailRatio} 倍の回転。少し見下ろすので円盤は縦に {HELI.squash} 倍</li>
   <li>関連: <Fragment set:html={to('lens', 'カメラレンズ')} />・<Fragment set:html={to('demosaic', 'デモザイク')} /></li>
@@ -84,7 +84,7 @@ const deg = (r: number) => Math.round((r * 180) / Math.PI);
 
 <h3>出典</h3>
 <Refs>
-  <Ref for="行ごとに遅れる露光の模型">C.-K. Liang, L.-W. Chang, and H. H. Chen, “Analysis and compensation of rolling shutter effect,” <i>IEEE Trans. Image Processing</i>, vol. 17, no. 8, pp. 1323–1330, 2008</Ref>
+  <Ref for="行ごとに遅れる露光のモデル">C.-K. Liang, L.-W. Chang, and H. H. Chen, “Analysis and compensation of rolling shutter effect,” <i>IEEE Trans. Image Processing</i>, vol. 17, no. 8, pp. 1323–1330, 2008</Ref>
   <Ref for="ローリングシャッターの幾何">M. Meingast, C. Geyer, and S. Sastry, “<a href="https://arxiv.org/abs/cs/0503076" target="_blank" rel="noopener">Geometric models of rolling-shutter cameras</a>,” arXiv:cs/0503076, 2005</Ref>
   <Ref for="プロペラの写り方">J. Cole, “<a href="https://jasmcole.com/2014/10/12/rolling-shutters" target="_blank" rel="noopener">Rolling shutters</a>,” 2014</Ref>
   <Ref for="カメラの読み出し時間の計測">horshack-dpreview, “<a href="https://horshack-dpreview.github.io/RollingShutter/" target="_blank" rel="noopener">Camera Sensor Readout Speeds</a>”</Ref>

@@ -1,6 +1,6 @@
 /**
  * 画像の拡大縮小の計算。フィルタの手法は 1 軸ごとに重みの表を作り、横 → 縦の順に重み付きの和をとる。
- * ドット絵向けの手法は窓の周りの元の画素を切り出し、色の一致の規則で 2・3 倍をくり返す
+ * ドット絵向けの手法は窓の周りの元の画素を切り出し、色の一致の規則で 2・3 倍を繰り返す
  */
 import { linearToSrgb, srgbToLinear } from '@lib/gfx/color';
 
@@ -67,7 +67,7 @@ const rect = (x: number): number => (x >= -0.5 && x < 0.5 ? 1 : 0);
 const none = (): number => 0;
 
 export const METHODS: readonly Method[] = [
-  { id: 'nearest', n: '最近傍', g: 'f', t: '最も近い 1 画素を写す', k: rect, r: 0.5 },
+  { id: 'nearest', n: '最近傍', g: 'f', t: '最も近い 1 画素の値をそのまま使う', k: rect, r: 0.5 },
   {
     id: 'box',
     n: '平均画素法',
@@ -114,7 +114,7 @@ export const METHODS: readonly Method[] = [
     id: 'scale2x',
     n: 'Scale2x',
     g: 'p',
-    t: '色の一致の規則で 2 倍をくり返す。拡大だけ',
+    t: '色の一致の規則で 2 倍を繰り返す。拡大だけ',
     k: none,
     r: 0,
     pix: 's2',
@@ -123,7 +123,7 @@ export const METHODS: readonly Method[] = [
     id: 'scale3x',
     n: 'Scale3x',
     g: 'p',
-    t: '色の一致の規則で 3 倍をくり返す。拡大だけ',
+    t: '色の一致の規則で 3 倍を繰り返す。拡大だけ',
     k: none,
     r: 0,
     pix: 's3',
@@ -355,7 +355,7 @@ export function step3x(w: number, h: number, a: Uint32Array): Uint32Array<ArrayB
 }
 
 function pixArt(img: Img, s: number, pix: Pix, win: Win): Px {
-  /* 倍率以上になるまでくり返し、最後は最も近い画素を写す */
+  /* 倍率以上になるまで繰り返し、最後は最も近い画素の値を使う */
   const seq = pix === 's3' ? (s <= 3 ? [3] : s <= 6 ? [3, 2] : [3, 3]) : s <= 2 ? [2] : s <= 4 ? [2, 2] : [2, 2, 2],
     F = seq.reduce((a, b) => a * b, 1),
     x0 = Math.max(0, Math.floor(win.x / s) - 3),

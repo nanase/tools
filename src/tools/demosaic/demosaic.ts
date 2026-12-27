@@ -640,7 +640,7 @@ export function ahd(m: Mosaic): Rgb {
 
 /**
  * R − G と B − G に 3 × 3 のメディアンをかけ、測った色はそのままに残りの 2 色を作り直す（Freeman の方法）。
- * times 回くり返す
+ * times 回繰り返す
  */
 export function medianChroma(m: Mosaic, im: Rgb, times = 1): Rgb {
   const { w, h } = im,

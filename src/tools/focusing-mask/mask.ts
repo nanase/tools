@@ -1,6 +1,6 @@
 /**
  * 鏡筒の口（開口）とマスクの形（DOM に依存しない）。座標は開口の半径を 1 とし、x は右、y は上。
- * 透過率は 0〜1 で、標本 1 つの広さで縁をぼかす（格子は矩形波の区間平均、円と直線は縁からの距離）
+ * 透過率は 0〜1 で、サンプル 1 つの広さで縁をぼかす（格子は矩形波の区間平均、円と直線は縁からの距離）
  */
 
 export type MaskKind = 'none' | 'bahtinov' | 'tri' | 'carey' | 'hartmann' | 'scheiner' | 'jwst' | 'image';
@@ -86,7 +86,7 @@ const sqInt = (u: number, d: number): number => {
 /** 矩形波の区間 [s − w/2, s + w/2] の平均（w は周期を 1 とした幅） */
 const sqBox = (s: number, w: number, d: number): number =>
   w < 1e-9 ? (s - Math.floor(s) < d ? 1 : 0) : (sqInt(s + w / 2, d) - sqInt(s - w / 2, d)) / w;
-/** 縁からの符号付きの距離 e（内側が正）を、幅 px の標本の覆う割合に */
+/** 縁からの符号付きの距離 e（内側が正）を、幅 px のサンプルの覆う割合に */
 const edge = (e: number, px: number): number => {
   const v = e / px + 0.5;
   return v <= 0 ? 0 : v >= 1 ? 1 : v;
@@ -190,7 +190,7 @@ function image(u: number, v: number, img: MaskImage | undefined): number {
   return (1 - ty) * ((1 - tx) * a[o] + tx * a[o + 1]) + ty * ((1 - tx) * a[o + n] + tx * a[o + n + 1]);
 }
 
-/** 開口の中の透過率（スコープとマスクを合わせる）。(x, y) は開口の座標、px は標本の幅 */
+/** 開口の中の透過率（スコープとマスクを合わせる）。(x, y) は開口の座標、px はサンプルの幅 */
 export function transmit(x: number, y: number, sc: Scope, m: Mask, px: number): number {
   /* JWST と、開口全体として使う画像は、鏡筒の口・中央遮蔽・スパイダーを掛けない */
   if (m.kind === 'jwst' || (m.kind === 'image' && m.whole)) {
@@ -261,7 +261,7 @@ export function transmit(x: number, y: number, sc: Scope, m: Mask, px: number): 
 }
 
 /**
- * 開口を n×n の格子に描く（中心が格子の中央、1 標本の幅 2/n）。表示用の透過率の画像
+ * 開口を n×n の格子に描く（中心が格子の中央、1 サンプルの幅 2/n）。表示用の透過率の画像
  */
 export function rasterize(n: number, sc: Scope, m: Mask): Float32Array {
   const a = new Float32Array(n * n),

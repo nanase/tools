@@ -43,7 +43,7 @@ import { longestMaskNote } from '../tools/focusing-mask/text';
 const longestNote = longestMaskNote();
 ---
 <ToolLayout id="focusing-mask" note="星の像は、フラウンホーファー回折を波長ごとに計算して足し合わせたものです（大気のゆらぎは近似）。">
-  <Fragment slot="desc">望遠鏡の前にピント合わせのマスク（バーティノフマスクなど）を付けたときの星の像を、開口とマスクの形のとおりに波長ごとの回折で計算します。ピントをずらすと、光条や穴の像がどれだけずれるかを、カメラの映像・グラフ・横から見た光の通り道で確かめられます。二重星・星団・好きな画像も光源にできます。</Fragment>
+  <Fragment slot="desc">望遠鏡の前にピント合わせ用のマスク（バーティノフマスクなど）を付けたときの星の像を、開口とマスクの形から光の回折で計算します。ピントをずらしたときに光条（星から伸びる光の筋）や穴の像がどれだけ動くかを、カメラの映像・グラフ・横から見た光の通り道で見られます。二重星・星団・好きな画像も光源にできます。</Fragment>
   <div class="tgrid" data-l="own">
 
     <div class="col c1">
@@ -82,7 +82,7 @@ const longestNote = longestMaskNote();
       </Panel>
 
       <Panel hid="hd-gp" title="ピントの位置と像の変化" class="a-gp">
-        <Seg slot="aux" id="p-gv" label="グラフ" choices={[['both', 'CH1・CH2', 'CH1（マスクの読み値）と CH2（星像の大きさ）'], ['one', 'CH1', 'CH1（マスクの読み値）だけ']]} value="both" />
+        <Seg slot="aux" id="p-gv" label="グラフ" choices={[['both', 'CH1・CH2', 'CH1（マスクの測定値）と CH2（星像の大きさ）'], ['one', 'CH1', 'CH1（マスクの測定値）だけ']]} value="both" />
         <div class="sbar lg" id="gp-lg">
           <span class="stag" id="gp-l1"><i class="sw" aria-hidden="true"></i><span id="gp-t1"></span></span>
           <span class="stag" id="gp-l2"><i class="sw c2" aria-hidden="true"></i>CH2 星像の大きさ HFD（マスクなし）</span>
@@ -108,7 +108,7 @@ const longestNote = longestMaskNote();
         <div class="ptab">
           <ChoiceRow k="mk" name="マスクの種類" choices={MASKS} value="bahtinov" layout="chips" msg />
           <ParamRow d={THR} />
-          <ChoiceRow k="ic" name="光を通す色" sub="画像の白い所と黒い所の、どちらを穴（光を通す所）にするか" choices={[['white', '白'], ['black', '黒']]} value="white" />
+          <ChoiceRow k="ic" name="光を通す色" sub="画像の白い部分と黒い部分のどちらを穴（光を通す部分）にするか" choices={[['white', '白'], ['black', '黒']]} value="white" />
           <ChoiceRow k="im" name="開口" sub="「円の中だけ」は鏡筒の円い口の中に画像を重ねる。「画像のまま」は画像の正方形をそのまま開口にする（鏡筒の口・中央遮蔽・スパイダーを使わない）" choices={[['circle', '円の中だけ'], ['whole', '画像のまま']]} value="circle" />
           <ParamRow d={TH} />
           <ParamRow d={BF} />
@@ -116,7 +116,7 @@ const longestNote = longestMaskNote();
         </div>
         <More id="g-mask"><div class="ptab">
           <ParamRow d={BAR} />
-          <ChoiceRow k="or" name="斜めのスリットの向き" sub="バーティノフの斜めのスリットを、2005 年の原図の向きか、その逆に傾ける。逆向きにすると光条のずれが小さくなる" choices={[['std', '原図の向き'], ['rev', '逆向き']]} value="std" />
+          <ChoiceRow k="or" name="斜めのスリットの向き" sub="バーティノフの斜めのスリットを傾ける向き。2005 年の原図の向きか、その逆。逆向きでは光条のずれが小さくなる" choices={[['std', '原図の向き'], ['rev', '逆向き']]} value="std" />
           <ParamRow d={HD} />
         </div></More>
       </Panel>
@@ -129,7 +129,7 @@ const longestNote = longestMaskNote();
         <div class="scope ray">
           <canvas id="ray" role="img" aria-label="横から見た光の通り道"></canvas>
         </div>
-        <p class="note">センサの位置のずれは、光の進む向きに拡大しています。丸の中は焦点の付近の拡大です。区画ごとの光は焦点で 1 点に集まり、センサが焦点からずれると別々の所に当たります。このずれが、光条や穴の像のずれになります。</p>
+        <p class="note">センサの位置のずれは光の進む向きに拡大しています。丸の中は焦点付近の拡大図です。区画ごとの光は焦点で 1 点に集まり、センサが焦点からずれると別々の位置に当たります。このずれが光条や穴の像のずれになります。</p>
       </Panel>
 
       <Panel hid="hd-scope" title="望遠鏡" class="a-scope">
@@ -169,7 +169,7 @@ const longestNote = longestMaskNote();
 
     <Panel hid="hd-out" title="計算結果" class="a-out">
       <dl class="metrics">
-        <div class="m m-main"><dt id="o-mt"></dt><dd><span id="o-mv"></span><span class="m-sub sans hh" id="o-ms" data-ph="臨界焦点範囲の外。センサが焦点より手前にあります。0000 µm 奥へ送ってください"></span></dd></div>
+        <div class="m m-main"><dt id="o-mt"></dt><dd><span id="o-mv"></span><span class="m-sub sans hh" id="o-ms" data-ph="臨界焦点範囲の外です。センサが焦点より手前にあります。0000 µm 奥へ動かしてください。"></span></dd></div>
         <div class="m"><dt id="o-et"></dt><dd><span id="o-ev"></span><span class="m-sub sans" id="o-es"></span></dd></div>
         <div class="m"><dt>臨界焦点範囲</dt><dd><span id="o-cfz"></span><span class="m-sub sans static">±2λN²（λ = 550 nm、レイリーの基準）</span></dd></div>
         <div class="m"><dt id="o-st"></dt><dd><span id="o-sv"></span><span class="m-sub sans" id="o-ss"></span></dd></div>

@@ -1,5 +1,5 @@
 /**
- * 画像の拡大縮小のページの入口。単独は結果の画像と拡大鏡、比較は同じ範囲を手法ごとに並べ、一覧は手法 × 画像の表にする。
+ * 画像の拡大縮小のページのエントリポイント。単独は結果の画像と拡大鏡、比較は同じ範囲を手法ごとに並べ、一覧は手法 × 画像の表にする。
  * 画面の 1 画素に出力の 1 画素が対応するよう、キャンバスは端末の画素の大きさで描く
  */
 
@@ -85,7 +85,7 @@ function load(e: Entry): void {
   el.onerror = () => {
     e.loading = false;
     e.failed = true;
-    if (S.img === e.id) $('#rz-msg').textContent = 'この画像を読み込めませんでした';
+    if (S.img === e.id) $('#rz-msg').textContent = 'この画像を読み込めませんでした。';
     schedule();
   };
   el.src = `${BASE}image-resize/${e.file}.webp`;
@@ -207,7 +207,7 @@ function drawView(cv: HTMLCanvasElement, img: Img, s: number, m: Method, cx: num
   blit(c, out, v.win.w, v.win.h, v.dx, v.dy, v.z);
   return v;
 }
-/** どの色の画像でも見える黒と白の枠 */
+/** どの色の画像でも見える黒と白の枠線 */
 function dualRect(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
   c.lineWidth = 3;
   c.strokeStyle = '#000';
@@ -735,7 +735,7 @@ bindFileInput(null, fileIn, [], async (f) => {
     listKey = '';
     pickImage(id);
   } catch {
-    msg.textContent = 'この画像を読み込めませんでした';
+    msg.textContent = 'この画像を読み込めませんでした。';
   }
 });
 /* 重い見本は 1 枚ずつ、画面を止めないように作る */

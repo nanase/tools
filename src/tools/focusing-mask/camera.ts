@@ -50,14 +50,14 @@ export function bin(p: Img, px: number, n: number): Img {
 /** 2 の累乗に切り上げる */
 const pow2 = (v: number) => 2 ** Math.ceil(Math.log2(v));
 
-/** 核の FFT（大きさと形ごとに使い回す） */
+/** カーネルの FFT（大きさと形ごとに使い回す） */
 let kcache: { key: string; k: Float64Array } | null = null;
 
 /**
  * 長時間露出のシーイングを、半値幅 fwhm（rad）のモファット分布 (1 + (r/a)²)^(−β) で畳み込む。
  * β = 4.765 でコルモゴロフの長時間露出の像に近い（Trujillo ほか 2001）。
- * 核はピークの 10⁻⁷ 未満になる半径 rk で切り、像の外は 0 として、回り込まないよう n + 2rk 以上の格子で
- * 畳み込む（n + 2rk が 2 の累乗に収まるように n を選ぶと速い）。核は実数で対称なので、その FFT も実数で、
+ * カーネルはピークの 10⁻⁷ 未満になる半径 rk で切り、像の外は 0 として、回り込まないよう n + 2rk 以上の格子で
+ * 畳み込む（n + 2rk が 2 の累乗に収まるように n を選ぶと速い）。カーネルは実数で対称なので、その FFT も実数で、
  * r と g を 1 つの複素数の場にまとめて変換できる
  */
 export function seeing(p: Img, fwhm: number, beta = 4.765): Img {

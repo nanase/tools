@@ -13,7 +13,7 @@ export interface Dots {
   get(x: number, y: number): number;
   img(): Img;
 }
-/** 決まった種の乱数（0〜1） */
+/** シードを固定した乱数（0〜1） */
 export const rnd = (x: number, y: number): number => {
   let n = (x * 374761393 + y * 668265263 + 97) | 0;
   n = Math.imul(n ^ (n >>> 13), 1274126177);

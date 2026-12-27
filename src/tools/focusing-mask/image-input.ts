@@ -76,7 +76,7 @@ export function createImageInput(hooks: ImageInputCtx) {
       if (mk$.value !== 'image') mk$.set('image');
       hooks.schedule();
     } catch {
-      txt('#mf-m', '画像を読み込めませんでした。PNG・JPEG・WebP・GIF などを選んでください');
+      txt('#mf-m', '画像を読み込めませんでした。PNG・JPEG・WebP・GIF などを選んでください。');
     }
   }
   /** 保存した画像を戻す */
@@ -144,7 +144,7 @@ export function createImageInput(hooks: ImageInputCtx) {
         hooks.setSrc('image');
       } else hooks.schedule();
     } catch {
-      txt('#src-m', '画像を読み込めませんでした。PNG・JPEG・WebP・GIF などを選んでください');
+      txt('#src-m', '画像を読み込めませんでした。PNG・JPEG・WebP・GIF などを選んでください。');
     }
   }
   /** 保存した光源の画像を戻す */

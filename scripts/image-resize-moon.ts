@@ -1,7 +1,7 @@
 /**
  * 画像の拡大縮小の月面の見本を、月の高さのデータに日を当てて描き、public/image-resize/limb.webp に書く。
  *
- *   bun scripts/image-resize-moon.ts [出力の置き場]
+ *   bun scripts/image-resize-moon.ts [出力先]
  *
  * 高さと色は public/moon を使う。cwebp と ffmpeg が要る
  */

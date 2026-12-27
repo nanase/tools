@@ -1,4 +1,4 @@
-/** 立体の図に置く物の形 */
+/** 立体図に置く物の形 */
 import { CASES, isScene, type SceneId, type State } from './cases';
 import { tiltAt } from './jones';
 import { GLOW, type Mat, Mesh, TABLE } from './mesh';
@@ -106,7 +106,7 @@ function ring(m: Mesh, c: P3, d: P3, r: number): void {
     72,
   );
 }
-/** 輪の 15° ごとの目盛りと、軸の向きの印。軸が横を向いた形 */
+/** 輪の 15° ごとの目盛りと、軸の向きのマーク。軸が横を向いた形 */
 function scale(m: Mesh, c: P3, d: P3, r: number, on: boolean): void {
   const u = upOf(d);
   const mark: Mat = on ? [0.45, 1.5, 2, 0, GLOW] : [0.3, 0.32, 0.34, 0, 0.5];
@@ -391,7 +391,7 @@ const LIGHTS: Record<Exclude<SceneId, 'sky'>, readonly [w: number, h: number, gl
 export function placeOf(s: Pick<State, 'id' | 'pitch'>, i: number): { c: P3; d: P3; r: number } {
   if (isScene(s.id)) return { ...plateAt(s.id, s.pitch), r: R };
   const e = CASES[s.id].els[i];
-  /* 波長板は 2 つの輪で挟む。軸の印は奥の輪に付ける */
+  /* 波長板は 2 つの輪で挟む。軸のマークは奥の輪に付ける */
   return e.k === 'qwp' ? { c: [e.x + 0.37, 0, 0], d: X, r: R_WAVE } : { c: [e.x, 0, 0], d: X, r: R };
 }
 /** 例を開いている間は変わらない物 */

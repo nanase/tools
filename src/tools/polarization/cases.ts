@@ -144,7 +144,7 @@ export const IDS = Object.keys(CASES) as CaseId[];
 export const ITEMS: readonly PickItem<CaseId>[] = IDS.map((v) => ({ v, name: CASES[v].name, note: '' }));
 export const isScene = (id: CaseId): id is SceneId => id in SCENES;
 
-/** 立体の図と景色で共有する値 */
+/** 立体図と景色で共有する値 */
 export interface State {
   id: CaseId;
   /** 回している偏光板の透過軸 [度] */

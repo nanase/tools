@@ -18,7 +18,7 @@
 .pl-tool:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .pl-tool svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 
-/* 選んだ部品の設定の帯。部品を選ぶとトレイと入れ替わる（図の上なので配色はテーマによらず暗い） */
+/* 選んだ部品の設定のバー。部品を選ぶとトレイと入れ替わる（図の上なので配色はテーマによらず暗い） */
 .pl-tray[hidden],.pl-ctx[hidden]{display:none}
 .pl-ctx{position:absolute;left:50%;bottom:8px;z-index:2;transform:translateX(-50%);display:flex;align-items:center;gap:6px;max-width:calc(100% - 16px);padding:4px 6px;overflow-x:auto;border:1px solid #30363e;border-radius:8px;background:#121519;color:#d5dae0;font:500 12px/1.2 var(--sans);white-space:nowrap;scrollbar-width:none;touch-action:pan-x}
 .pl-ctx::-webkit-scrollbar{display:none}

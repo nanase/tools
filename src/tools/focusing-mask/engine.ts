@@ -1,5 +1,5 @@
 /**
- * 星の像を作る手順（DOM に依存しない）。Worker でもメインスレッドでも呼べるよう、波長の帯を区切って
+ * 星の像を作る手順（DOM に依存しない）。Worker でもメインスレッドでも呼べるよう、波長域を区切って
  * 部分の和を返す形にする。瞳の透過率はマスクを変えたときだけ描き直す
  */
 import { bin, seeing } from './camera';
@@ -16,14 +16,14 @@ export interface Scene {
   sc: Scope;
   m: Mask;
   ab?: Aberr;
-  /** 星の色温度（K）と、400〜700 nm を分ける帯の数 */
+  /** 星の色温度（K）と、400〜700 nm を分ける波長域の数 */
   T: number;
   nb: number;
   /** FFT の大きさ（2 の累乗）。像の範囲は N/2 の画素 */
   N: number;
 }
 
-/** 帯 i0, i0 + di, i0 + 2di, … を計算する依頼 */
+/** 波長域 i0, i0 + di, i0 + 2di, … を計算する依頼 */
 export interface Part {
   s: Scene;
   i0: number;
@@ -52,7 +52,7 @@ function pupilOf(s: Scene): Pupil {
   return P;
 }
 
-/** 帯 i0, i0 + di, … の点像の和 */
+/** 波長域 i0, i0 + di, … の点像の和 */
 export function part({ s, i0, di }: Part): Img {
   const bands = starBands(s.T, s.nb, NM0, NM1),
     step = s.nb > 1 ? (NM1 - NM0) / (s.nb - 1) : 0;

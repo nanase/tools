@@ -33,7 +33,7 @@ const TABS = [
 ] as const;
 ---
 <ToolLayout id="halo" note="空の映像は氷晶の中を通る光線を幾何光学で追跡したものです（回折・大気・雲は近似）。">
-  <Fragment slot="desc">上空の巻雲に浮かぶ氷晶（六角柱の結晶）に太陽や月の光線を何千万本も通し、出ていく向きを空に足し合わせます。結晶の面がプリズムになって光を曲げたり反射したりするので、結晶の形と向きと太陽の高度によって、内暈・幻日・環天頂アークなどのハロが現れます。結晶の中の光の通り道も図で確かめられます。</Fragment>
+  <Fragment slot="desc">上空の巻雲に浮かぶ氷晶（六角柱の結晶）に太陽や月の光線を何千万本も通し、出てきた光を空の上に足し合わせます。結晶の面がプリズムのように光を曲げたり反射したりするので、結晶の形・向きと太陽の高度に応じて内暈・幻日・環天頂アークなどのハロが現れます。結晶の中の光の通り道も図で見られます。</Fragment>
 
   <div class="tgrid" data-l="own">
     <!-- 左の空は動かさず、右だけを切り替える。スマホでは空だけを上に残す -->
@@ -41,8 +41,8 @@ const TABS = [
       <div class="hl-left">
         <Panel hid="hd-view" title="空" class="a-view" fixed>
           <Fragment slot="aux">
-            <Seg id="p-src" label="光源" choices={[['sun', '太陽'], ['moon', '月', '月の光（太陽の約 40 万分の 1）。写真のように長く露出したときの見え方']]} value="sun" />
-            <Seg id="p-mode" label="映像" choices={[['photo', '写真風', '青空と巻雲のベールの上にハロの光を足した見え方'], ['only', 'ハロだけ', '結晶で曲がった光だけ（黒い地）']]} value="photo" />
+            <Seg id="p-src" label="光源" choices={[['sun', '太陽'], ['moon', '月', '月の光（太陽の約 40 万分の 1）。長時間露光の写真のような見え方']]} value="sun" />
+            <Seg id="p-mode" label="映像" choices={[['photo', '写真風', '青空と巻雲のベールの上にハロの光を重ねた見え方'], ['only', 'ハロだけ', '結晶で曲がった光だけ（背景は黒）']]} value="photo" />
           </Fragment>
           <div class="sbar">
             <span class="stag"><span id="v-src">SUN</span> <b id="v-e"></b></span>
@@ -76,12 +76,12 @@ const TABS = [
           <div class="scope xs" id="xsw"><svg viewBox="0 0 560 380" id="xs" role="img" aria-label="結晶の中の光路"><g id="xs-b"></g><g id="xs-f"></g></svg><p class="xnone" id="xnone" hidden></p></div>
           <p class="xcap" id="xcap"></p>
           <div class="ptab">
-            <ChoiceRow k="hsel" name="ハロ" sub="そのハロへ向かう光線 1 本（今の光源の高度）" choices={FIG.map((f) => [f.k, f.name] as const)} value="par" layout="chips" />
+            <ChoiceRow k="hsel" name="ハロ" sub="そのハロへ向かう光線 1 本（現在の光源の高度）" choices={FIG.map((f) => [f.k, f.name] as const)} value="par" layout="chips" />
           </div>
           <dl class="metrics">
             <div class="m"><dt>くさびの角 <i>A</i></dt><dd id="r-a">—</dd></div>
             <div class="m"><dt>最小偏角 <i>D</i><sub>m</sub></dt><dd id="r-d">—</dd></div>
-            <div class="m"><dt>この光線の曲がり</dt><dd id="r-dev">—</dd></div>
+            <div class="m"><dt>この光線の偏角</dt><dd id="r-dev">—</dd></div>
             <div class="m"><dt>屈折率 <i>n</i>（550 nm）</dt><dd id="r-n">—</dd></div>
           </dl>
           <p class="hl-foot" id="ray-aux"></p>
@@ -124,9 +124,9 @@ const TABS = [
 
         <div data-tab="view" class="hl-off">
           <div class="ptab">
-            <ChoiceRow k="proj" name="投影" sub="魚眼: 等立体角（画素の明るさが光線の数に比例）。全天: 天頂が中心。カメラ: ふつうのレンズ（透視）" choices={[['fish', '魚眼'], ['sky', '全天'], ['rect', 'カメラ']]} value="fish" />
-            <ChoiceRow k="gnd" name="地面" sub="地平線の下の眺め" choices={[['snow', '雪原'], ['sea', '海']]} value="snow" />
-            <ChoiceRow k="names" name="名前" sub="ハロの名前（押すと光路の図を切り替え）" choices={[['on', '表示'], ['off', 'なし']]} value="on" />
+            <ChoiceRow k="proj" name="投影" sub="魚眼: 等立体角（画素の明るさが光線の数に比例）。全天: 天頂が中心。カメラ: 通常のレンズ（透視投影）" choices={[['fish', '魚眼'], ['sky', '全天'], ['rect', 'カメラ']]} value="fish" />
+            <ChoiceRow k="gnd" name="地面" sub="地平線の下の景色" choices={[['snow', '雪原'], ['sea', '海']]} value="snow" />
+            <ChoiceRow k="names" name="名前" sub="ハロの名前（クリックで光路の図を切り替え）" choices={[['on', '表示'], ['off', 'なし']]} value="on" />
             <ParamRow d={FOV} />
             <ParamRow d={EV} />
           </div>
@@ -142,7 +142,7 @@ const TABS = [
             <div class="m"><dt>見かけの高度</dt><dd><span id="o-ap">—</span><span class="m-sub sans" id="o-aps"></span></dd></div>
             <div class="m"><dt>雲に届く光</dt><dd><span id="o-il">—</span><span class="m-sub sans" id="o-ils"></span></dd></div>
             <div class="m"><dt>追跡した光線</dt><dd><span id="o-r">—</span><span class="m-sub sans" id="o-rs"></span></dd></div>
-            <div class="m"><dt>追跡の速さ</dt><dd><span id="o-sp">—</span><span class="m-sub sans static" id="o-sps"></span></dd></div>
+            <div class="m"><dt>追跡速度</dt><dd><span id="o-sp">—</span><span class="m-sub sans static" id="o-sps"></span></dd></div>
           </dl>
         </div>
       </Panel>

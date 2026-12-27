@@ -1,7 +1,7 @@
 /**
  * 幾何光学で見たマスク（DOM に依存しない）。開口の一部（区画）を通った光の像は、ピントがずれると
  * 区画の重心 c に比例して −(Δz/f)·c だけずれる（焦点の奥では上下が入れ替わる）。格子の区画の光条は、その点を通り
- * 格子の向き（法線）に伸びる直線になる。区画の重心は開口を描いて求めるので、桟・中央遮蔽・スパイダーも効く
+ * 格子の向き（法線）に伸びる直線になる。区画の重心は開口を描いて求めるので、桟・中央遮蔽・スパイダーも影響する
  */
 import { type Mask, type Scope, transmit } from './mask';
 import { type Aberr, gradWave } from './optics';
@@ -191,7 +191,7 @@ function tripletOffset(a: Section, b: Section, c: Section, D: number, f: number,
   return (pa[0] - x[0]) * -d[1] + (pa[1] - x[1]) * d[0];
 }
 
-/** マスクごとの読み値（ピントのずれ dz µm のとき） */
+/** マスクごとの測定値（ピントのずれ dz µm のとき） */
 export interface Reading {
   /** バーティノフ: 中央の光条と X の交点の距離。トライは扇ごとの 3 つ、キャリーは 2 つの X の交点の距離。穴は像の間隔の最大 */
   v: number[];

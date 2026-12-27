@@ -59,7 +59,7 @@ async function setup() {
   initCompare(() => false);
   return {
     scap: () => String(dom.$('#ph-scap').textContent),
-    /** キャンバスが文脈を失ったことを知らせ、既定の動作を止めたかを返す */
+    /** キャンバスが文脈を失ったことを伝え、既定の動作を止めたかを返す */
     lose: () => {
       let prevented = false;
       dom.$('#ph-sim').fire('webglcontextlost', { preventDefault: () => (prevented = true) });
@@ -114,10 +114,10 @@ describe('計算した空の準備', () => {
     p.open();
     h.made[0].settle.ng(new Error('link log'));
     await flush();
-    expect(p.scap()).toBe('計算した空を描く準備ができませんでした（Error: link log）');
+    expect(p.scap()).toBe('計算した空を準備できませんでした（Error: link log）。');
     p.pick(1);
     p.open();
-    expect(p.scap()).toContain('準備ができませんでした');
+    expect(p.scap()).toContain('準備できませんでした');
     expect(h.made).toHaveLength(1);
     expect(h.calls).toEqual([]);
   });
@@ -127,7 +127,7 @@ describe('計算した空の準備', () => {
     p.open();
     h.made[0].settle.ng(new Error("0:3: 'float' : precision qualifier"));
     await flush();
-    expect(p.scap()).toContain('準備ができませんでした');
+    expect(p.scap()).toContain('準備できませんでした');
     expect(p.scap()).not.toContain('WebGL2');
   });
 

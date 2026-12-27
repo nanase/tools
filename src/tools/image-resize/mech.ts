@@ -1,6 +1,6 @@
 /**
  * しくみの 7 つの図（208 × 126）。16 × 16 画素のりんごを、どの工程でも実際に計算して見せる。
- * 止まっているときは完成した絵で、図を押すと初めから順に進んでくり返す（lib/ui/how-anim.ts）。
+ * 止まっているときは完成した図で、クリックすると最初から順に進んで繰り返す（lib/ui/how-anim.ts）。
  * 文言は steps.ts で同じ順。図の中の文字は体言止めで句点を付けない
  */
 import { type HowFig, mountHowAnim } from '@lib/ui/how-anim';
@@ -303,7 +303,7 @@ function figs(): HowFig[] {
       c.strokeStyle = C.a;
       c.lineWidth = 2.4;
       c.strokeRect(159, 3, 29, 29);
-      /* 足した結果も棒の高さで見せる */
+      /* 足した結果もバーの高さで見せる */
       c.fillStyle = C.a;
       c.fillRect(162, y0 - Math.max(0, total) * h, 23, Math.max(1.5, total * h));
       c.strokeStyle = C.grid;

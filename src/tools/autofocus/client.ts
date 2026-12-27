@@ -142,7 +142,7 @@ function compare(): void {
 /* ---------- 描画 ---------- */
 const piece = document.createElement('canvas'),
   face = document.createElement('canvas');
-/** 3D の図の板に使う切り抜きの大きさ [mm] と画素 */
+/** 立体図の板に使う切り抜きの大きさ [mm] と画素 */
 const PIECE = { w: 17, h: 14, px: 24 } as const;
 const FACE = { w: 420, h: 280 } as const;
 piece.width = PIECE.w * PIECE.px;
@@ -153,7 +153,7 @@ face.height = FACE.h;
 const drawn = { piece: '', lens: '', pic: '' };
 let at: [number, number, number, number] = [0, 0, PIECE.w, PIECE.h];
 
-/** 3D の図の板に置く物。合わせ終えたら合った物、それまでは選んだ場所の物 */
+/** 立体図の板に置く物。合わせ終えたら合った物、それまでは選んだ場所の物 */
 const subject = (): Thing =>
   (af.phase === 'done' ? nearest(things, af.drive.s) : things.find((t) => t.u === spot?.u)) ??
   things[0] ?? { name: '', u: 5 };
@@ -345,7 +345,7 @@ scale.addEventListener('keydown', (e) => {
   manual(lensAt(posOf(af.drive.s) + d));
 });
 
-/* 3D の図のレンズをドラッグで動かす */
+/* 立体図のレンズをドラッグで動かす */
 let grab: { x: number; s: number } | null = null;
 const { top } = inside;
 const over = (e: PointerEvent): boolean => {
@@ -378,7 +378,7 @@ async function open(): Promise<void> {
   try {
     ims = await load(k);
   } catch {
-    if (k === scene.k) say.textContent = '写真を読み込めませんでした。ページを開き直してください。';
+    if (k === scene.k) say.textContent = '写真を読み込めませんでした。ページを再読み込みしてください。';
     return;
   }
   if (k !== scene.k) return;
@@ -426,8 +426,8 @@ Blur.create(cv).then(
     gl.fail(
       e,
       isUnsupportedGL(e)
-        ? 'このブラウザでは写真を描けません。WebGL2 の使えるブラウザで開いてください。'
-        : '写真を描く準備に失敗しました。ページを開き直してください。',
+        ? 'このブラウザでは WebGL2 を使えないため、写真を表示できません。'
+        : '写真を準備できませんでした。ページを再読み込みしてください。',
     ),
 );
 new ResizeObserver(() => loop.start()).observe(photo);
