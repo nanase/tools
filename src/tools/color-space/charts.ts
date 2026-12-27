@@ -1,5 +1,5 @@
 /**
- * 色度図・分布・絵の上の印を描く。載せた色の印と番号の札は、立体・色度図・分布・絵で同じ形にする（stage.ts も使う）
+ * 色度図・分布・画像の上のマークを描く。追加した色のマークと番号のラベルは、立体・色度図・分布・画像で同じ形にする（stage.ts も使う）
  */
 import {
   clamp01,
@@ -35,7 +35,7 @@ type Box = [number, number, number, number];
 const overlap = (b: Box, q: Box): boolean => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1];
 
 /**
- * 番号の札の場所。前の札と重ならないよう右上・右下・左上・左下の順で探し、だめなら外へずらす。
+ * 番号のラベルの場所。前のラベルと重ならないよう右上・右下・左上・左下の順で探し、だめなら外へずらす。
  * s は画素の倍率、cw・ch は図の大きさ、avoid は避ける箱
  */
 export function layTags(
@@ -73,7 +73,7 @@ export function layTags(
   });
 }
 
-/** 載せた色の印と番号の札。hid は面や断面に隠れた印で、破線の輪だけを薄く出す */
+/** 追加した色のマークと番号のラベル。hid は面や断面に隠れたマークで、破線の輪だけを薄く描く */
 export function marker(
   c: CanvasRenderingContext2D,
   x: number,
@@ -160,7 +160,7 @@ function pathTo(c: CanvasRenderingContext2D, M: XyMap, pts: readonly (readonly n
   });
 }
 
-/** 軌跡の内を、その色度の色（明るさは最大にそろえ、sRGB の外は切り詰め）で塗った絵。暗くして地に使う */
+/** 軌跡の内を、その色度の色（明るさは最大にそろえ、sRGB の外は切り詰め）で塗った画像。暗くして背景に使う */
 export function horseshoe(W: number, H: number, M: XyMap): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = W;
@@ -294,7 +294,7 @@ export function drawXY(
     c.stroke();
   }
   c.setLineDash([]);
-  /* 絵の画素。選んだ画素は縁を付けて上に描く */
+  /* 画像の画素。選んだ画素は縁を付けて上に描く */
   const P = im.P,
     m = st.mask,
     r0 = 1.3 * d,
@@ -338,12 +338,12 @@ export function drawXY(
     const p = rgb2xy(...col.rgb);
     if (p) its.push({ n, rgb: col.rgb, x: M.x(p[0]), y: M.y(p[1]), sel: n === st.sel });
   });
-  /* D65 の印は載せた色の印の上に描く（白や灰色の印と重なっても白色点と分かるよう、十字を印の外まで伸ばす） */
+  /* D65 のマークは追加した色のマークの上に描く（白や灰色のマークと重なっても白色点と分かるよう、十字をマークの外まで伸ばす） */
   const wx = M.x(W65[0]),
     wy = M.y(W65[1]),
     wl: Box = [wx - 34 * d, wy + 4 * d, wx - 4 * d, wy + 18 * d];
   const tags = layTags(its, d, W, H, [wl]);
-  /* 選んでいる行の印を最後（いちばん上）に描く */
+  /* 選んでいる行のマークを最後（いちばん上）に描く */
   for (const k of its.map((_, k) => k).sort((a, b) => Number(its[a].sel) - Number(its[b].sel)))
     marker(c, its[k].x, its[k].y, its[k].n, its[k].rgb, its[k].sel, d, false, tags[k]);
   c.lineCap = 'round';
@@ -459,7 +459,7 @@ export function histMap(w: number, h: number, d: number, kind: 'hue' | 'lt'): Hi
   };
 }
 
-/** 色相の棒の色（空間ごとの同じ明るさの色の輪） */
+/** 色相のバーの色（空間ごとの同じ明るさの色の輪） */
 function hueColor(sp: Space, h: number): string {
   const t = (h * Math.PI) / 180;
   if (sp === 'lab')
@@ -468,7 +468,7 @@ function hueColor(sp: Space, h: number): string {
     return rgb2hex(...(oklab2linrgb(0.72, 0.13 * Math.cos(t), 0.13 * Math.sin(t)).map((v) => gam(clamp01(v))) as Vec3));
   return rgb2hex(...hsv2rgb(h, 0.8, 0.92));
 }
-/** 明るさの棒の灰色（その高さの無彩色） */
+/** 明るさのバーの灰色（その高さの無彩色） */
 function grayFor(sp: Space, v: number): number {
   if (sp === 'lab') return gam(clamp01(lab2linrgb(v * 100, 0, 0)[0]));
   if (sp === 'ok') return gam(clamp01(oklab2linrgb(v, 0, 0)[0]));
@@ -504,7 +504,7 @@ export function drawHist(
     c.globalAlpha = m ? 0.28 : 1;
     c.fillStyle = col;
     c.fillRect(x + 0.5 * d, base - ha, bw - d, ha);
-    /* 明るさの棒は地と同じ暗さにもなるので、縁を明るく引く */
+    /* 明るさのバーは背景と同じ暗さにもなるので、縁を明るく引く */
     if (kind === 'lt' && all[k]) {
       c.strokeStyle = 'rgba(214,217,220,.32)';
       c.lineWidth = d;
@@ -536,7 +536,7 @@ export function drawHist(
     const s = kind === 'hue' ? `${v}°` : sp === 'lab' ? String(v * 100) : String(v);
     c.fillText(s, M.x(v), base + 5 * d);
   });
-  /* 縦軸: いちばん高い棒の画素数を上端に書く */
+  /* 縦軸: いちばん高いバーの画素数を上端に書く */
   c.strokeStyle = 'rgba(214,217,220,.22)';
   c.lineWidth = d;
   c.setLineDash([2 * d, 3 * d]);
@@ -547,7 +547,7 @@ export function drawHist(
   c.setLineDash([]);
   const topTxt = `${Math.max(...all).toLocaleString('en-US')} 画素`,
     tw = c.measureText(topTxt).width + 6 * d;
-  /* 左端と右端のうち、下の棒が低い方に置く（高い棒を隠さない） */
+  /* 左端と右端のうち、下のバーが低い方に置く（高いバーを隠さない） */
   const under = (x0: number): number => {
     let h = 0;
     for (let k = Math.max(0, Math.floor((x0 - M.l) / bw)); k < nb && M.l + k * bw < x0 + tw; k++)
@@ -562,7 +562,7 @@ export function drawHist(
   c.fillStyle = TXT2;
   c.textAlign = 'left';
   c.fillText(topTxt, tx + 3 * d, M.t + 4 * d);
-  /* 選んだ範囲（ドラッグ中も、選んだときと同じ棒の境界にそろえて描く） */
+  /* 選んだ範囲（ドラッグ中も、選んだときと同じバーの境界にそろえて描く） */
   const R = drag ?? (st.selK && st.selK.k === kind && st.selK.sp === sp ? st.selK : null);
   if (R) {
     const [ra, rb] = drag ? snapRange(kind, R.a, R.b) : [Math.min(R.a, R.b), Math.max(R.a, R.b)],
@@ -574,7 +574,7 @@ export function drawHist(
     c.strokeRect(a, M.t - 4 * d, b - a, base - M.t + 4 * d);
     c.setLineDash([]);
   }
-  /* 載せた色の印。1 段に並べ、札まで含めた幅が重なるときは横へずらす（軸の上の本当の位置からは折れ線で結ぶ） */
+  /* 追加した色のマーク。1 段に並べ、ラベルまで含めた幅が重なるときは横へずらす（軸の上の本当の位置からは折れ線で結ぶ） */
   const k = d * 0.8,
     lw = 34 * k,
     my = M.t - 17 * d;
@@ -585,7 +585,7 @@ export function drawHist(
       x: M.x(kind === 'hue' ? hueIn(sp, ...col.rgb) : heightOf(sp, ...col.rgb)),
       p: 0,
     }))
-    /* 色相の分布に数えない低クロマの色（OKLCH の C < GRAYC）には印を立てない */
+    /* 色相の分布に数えない低クロマの色（OKLCH の C < GRAYC）にはマークを付けない */
     .filter((o) => kind !== 'hue' || Math.hypot(...rgb2oklab(...o.col.rgb).slice(1)) >= GRAYC)
     .sort((a, b) => a.x - b.x);
   const lo = M.l + 10 * k,
@@ -594,7 +594,7 @@ export function drawHist(
     o.p = Math.max(lo, o.x, i ? ms[i - 1].p + lw : -1e9);
   });
   for (let i = ms.length - 1; i >= 0; i--) ms[i].p = Math.min(ms[i].p, i < ms.length - 1 ? ms[i + 1].p - lw : hi);
-  /* 選んでいる行の印を最後（いちばん上）に描く */
+  /* 選んでいる行のマークを最後（いちばん上）に描く */
   for (const o of [...ms.filter((o) => o.n !== st.sel), ...ms.filter((o) => o.n === st.sel)]) {
     c.strokeStyle = 'rgba(255,255,255,.5)';
     c.lineWidth = d;
@@ -615,9 +615,9 @@ export function drawHist(
   return gray / Math.max(1, im.P.cnt);
 }
 
-/* ---------- 絵の上の印 ---------- */
+/* ---------- 画像の上のマーク ---------- */
 
-/** 絵の置き場（CSS の px）。絵は枠の内側 PAD に収め、縦横の比を保って真ん中に置く */
+/** 画像の表示範囲（CSS の px）。画像は枠線の内側 PAD に収め、縦横の比を保って真ん中に置く */
 export interface PicRect {
   bw: number;
   bh: number;
@@ -633,7 +633,7 @@ export function picRect(bw: number, bh: number, w: number, h: number): PicRect {
   return { bw, bh, s, x: PAD + (iw - w * s) / 2, y: PAD + (ih - h * s) / 2 };
 }
 
-/** 絵の上の印と、選んだ範囲の枠。c は絵に重ねた canvas（画素は CSS の px × d） */
+/** 画像の上のマークと、選んだ範囲の枠線。c は画像に重ねた canvas（画素は CSS の px × d） */
 export function drawPicMarks(
   c: CanvasRenderingContext2D,
   d: number,

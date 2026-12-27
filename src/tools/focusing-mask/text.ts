@@ -39,7 +39,7 @@ export const maskNote = (kind: MaskKind, hasImage: boolean): string =>
   kind === 'image' && !hasImage ? IMAGE_HINT : MASK_NOTE[kind];
 /** 説明の候補すべて（高さを測るときに、どの説明が高くなっても収まるようにする） */
 export const allMaskNotes = (): string[] => [...Object.values(MASK_NOTE), IMAGE_HINT];
-/** 説明の欄の data-ph に置く見本。いちばん長い説明（タグを除いた文字）。読み込み前の高さを仮に取る。測り直しは panels.ts の reserveHeight */
+/** 説明の欄の data-ph に置く仮の文。いちばん長い説明（タグを除いた文字）。読み込み前の高さを仮に取る。測り直しは panels.ts の reserveHeight */
 export const longestMaskNote = (): string =>
   allMaskNotes()
     .map((t) => t.replace(/<[^>]+>/g, ''))

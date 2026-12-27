@@ -17,7 +17,7 @@ export const LIMIT: ParamDef = {
   notation: 'plain',
   sig: 3,
   inputmode: 'decimal',
-  bad: '読めない値です（例 40）',
+  bad: '数値を入力してください（例: 40）。',
   fix: (v) => {
     const c = Math.min(60, Math.max(20, v)),
       w = Math.round(c * 2) / 2;
@@ -56,14 +56,14 @@ export type Bg = (typeof BGS)[number][0];
 
 /** PSNR を測る色 */
 export const KINDS = [
-  ['rgb', 'RGB', 'R・G・B の 3 チャンネルの差で測る'],
-  ['y', 'Y', '明るさ（JFIF の Y）の差だけで測る'],
+  ['rgb', 'RGB', 'R・G・B の 3 チャンネルの差で計算する'],
+  ['y', 'Y', '明るさ（JFIF の Y）の差だけで計算する'],
 ] as const;
 export type Kind = (typeof KINDS)[number][0];
 
 /** 画像の表示 */
 export const VIEWS = [
-  ['opt', '最適化後', '選んだ候補をブラウザで戻した画像'],
+  ['opt', '最適化後', '選んだ候補をブラウザで復号した画像'],
   ['org', '元', '元の画像'],
   ['diff', '差', '最適化後と元の差（灰色が差 0）'],
 ] as const;

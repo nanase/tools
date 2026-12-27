@@ -1,6 +1,6 @@
 /* JPEG のページだけのスタイル（共通は src/styles/site.css） */
 
-/* 枠の並び。スマホは 入力 → 画像 → 計算結果 → ブロックの符号化 → ファイルの構成 → 式。
+/* パネルの並び。スマホは 入力 → 画像 → 計算結果 → ブロックの符号化 → ファイルの構成 → 式。
    PC は左の列に 入力・計算結果、右の列に 画像、その下に全幅で ブロックの符号化・ファイルの構成・式 */
 .a-in{order:1}.a-img{order:2}.a-out{order:3}.a-blk{order:4}.a-file{order:5}.a-thy{order:6}
 @media (--pc){
@@ -8,15 +8,15 @@
   .a-blk{grid-area:blk}.a-file{grid-area:file}
 }
 
-/* 枠の右上のボタン */
+/* パネルの右上のボタン */
 .seg button:disabled{opacity:.45;cursor:default;color:var(--ink-3)}
 
-/* 入力: ファイルの行はファイルのときだけ。ファイルを落としているときの枠 */
+/* 入力: ファイルの行はファイルのときだけ。ファイルをドラッグしているときの枠線 */
 :where(#in-tab:not([data-src="file"])) #p-file{display:none}
 .a-in.drop,.a-img.drop{border-color:var(--focus);box-shadow:inset 0 0 0 1px var(--focus)}
 
 /* ---------- 画像 ---------- */
-/* 画像そのものの上に描く印（選んだブロック・拡大の範囲）は、どの色の画像でも見えるよう黒と白を重ねる */
+/* 画像そのものの上に描くマーク（選んだブロック・拡大の範囲）は、どの色の画像でも見えるよう黒と白を重ねる */
 .iv{position:relative;width:100%;max-width:min(100%,calc(var(--ivh,720px) * var(--ar,1.333)));margin:0 auto;border:1px solid var(--line);background:var(--inset);line-height:0;cursor:crosshair;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .iv:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .iv canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
@@ -38,9 +38,9 @@
 .zg .g{stroke:rgb(128 128 128 / .75);stroke-width:1}
 
 /* ---------- ブロックの符号化 ---------- */
-/* 係数の濃淡: 正は赤、負は青、0 は盤の地の色（この図だけの色。信号色・LED の色とは別）。
-   盤の色は、上の面 --bed・前の面 --bedf・値のない升 --flat・0 の字 --zero。
-   --ly・--lx は、高さ 1 の柱の上の面が上と左へずれる量。値が 1〜3 桁の升でも数字が隠れないように浅くしている */
+/* 係数の濃淡: 正は赤、負は青、0 は盤の背景色（この図だけの色。信号色・LED の色とは別）。
+   盤の色は、上の面 --bed・前の面 --bedf・値のないマス --flat・0 の字 --zero。
+   --ly・--lx は、高さ 1 の柱の上の面が上と左へずれる量。値が 1〜3 桁のマスでも数字が隠れないように浅くしている */
 .a-blk{--jp-pos:#d6604d;--jp-neg:#4393c3;--bed:#d3d7d0;--bedf:#a3a9a2;--flat:#eceee9;--zero:color-mix(in srgb,var(--ink-3) 72%,var(--ink));--path:#f2b134;--ly:4.4cqi;--lx:1.2cqi;container-type:inline-size}
 @media (--dark){.a-blk{--jp-pos:#b2333a;--jp-neg:#2f6aa8;--bed:#39424a;--bedf:#1d2328;--flat:#2a3138}}
 .steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:22px 18px}
@@ -52,7 +52,7 @@
 .cap i,.rd i{font-family:var(--math);font-style:italic;font-size:1.08em}
 .rd{min-height:1.5em;font:500 12px/1.5 var(--mono);color:var(--ink-2);text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .rd b{color:var(--ink);font-weight:700}
-/* 数式の字で行が高くならないようにする（読み値が変わっても段の高さを保つ） */
+/* 数式の字で行が高くならないようにする（説明が変わっても段の高さを保つ） */
 .rd i{line-height:1}
 /* 画素の図（MCU、YCbCr の 3 面、基底） */
 .pic{position:relative;display:block;width:100%;padding:0;border:1px solid var(--line);background:var(--inset);line-height:0}
@@ -74,7 +74,7 @@
 .bas .bh.off{display:none}
 /* 8×8 の数値の表。値を高さにした柱を盤に並べ、右手前の上から見る。正の値と明るい画素は前と右の面が見える柱、
    負の値は奥と左の壁が見える穴になる。高さ（--up・--dn）と面の色（--c）は client.ts が入れる。
-   柱は上の面を高さの分だけ左上へずらし、元の升の中に前の面（::before）と右の面（::after）を描く。
+   柱は上の面を高さの分だけ左上へずらし、元のマスの中に前の面（::before）と右の面（::after）を描く。
    傾きの角度は --lx / --ly の逆正接（15.255 度）と、その残り（74.745 度） */
 .mxw{position:relative;container-type:inline-size}
 .mx,.zzs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;padding:calc(var(--ly) + 1px) 3px 3px calc(var(--lx) + 1px);margin-bottom:12px;background:var(--bed);box-shadow:0 7px 0 var(--bedf),0 13px 14px rgb(0 0 0 / .4);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -90,7 +90,7 @@
 .mx span.jpg-w5{font-size:min(10px,2.95cqi)}
 .mx span.z{color:var(--zero)}
 /* ジグザグの順路（0 でない係数を塗り、最後の 0 でない係数まで実線）と、ジグザグ順の 64 個
-   （狭い枠では順路の下に 8 個ずつ、広い枠では順路の右に 16・32 個ずつ並べる） */
+   （狭いパネルでは順路の下に 8 個ずつ、広いパネルでは順路の右に 16・32 個ずつ並べる） */
 .zzw{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 @container (min-width:560px){.zzw{grid-template-columns:132px minmax(0,1fr)}}
 .zzm{display:block;width:min(100%,200px);height:auto;margin-top:4px;overflow:visible;touch-action:manipulation}

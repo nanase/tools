@@ -1,5 +1,5 @@
 /**
- * 光とカメラの設定の選択肢、色温度の帯の目盛り、色の名前。DOM に依存しない
+ * 光とカメラの設定の選択肢、色温度のバーの目盛り、色の名前。DOM に依存しない
  */
 import { cctSpec, daylight, FLUOR, LEDW, labOfLin, ONE, planck, rawOf, type Spec, type Vec3 } from './spectrum';
 
@@ -49,16 +49,16 @@ export const wbName = (k: WbKey): string => WB_MENU.find((m) => m[0] === k)?.[1]
 
 export type AutoKey = 'gray' | 'bright';
 
-/* ---------- 色温度の帯（ミレッドで等間隔） ---------- */
+/* ---------- 色温度のバー（ミレッドで等間隔） ---------- */
 
 export const TMIN = 1800,
   TMAX = 12000;
-/** 色温度 → 帯の位置 0〜1 */
+/** 色温度 → バーの位置 0〜1 */
 export const posOf = (T: number): number => (1e6 / TMIN - 1e6 / T) / (1e6 / TMIN - 1e6 / TMAX);
-/** 帯の位置 0〜1 → 色温度 */
+/** バーの位置 0〜1 → 色温度 */
 export const tempAt = (p: number): number => 1e6 / (1e6 / TMIN - p * (1e6 / TMIN - 1e6 / TMAX));
 
-/** 色温度の光の白の RAW（帯の上の 301 点を前もって作る） */
+/** 色温度の光の白の RAW（バーの上の 301 点を前もって作る） */
 const TABLE: { T: number; br: number }[] = Array.from({ length: 301 }, (_, k) => {
   const T = tempAt(k / 300),
     w = rawOf(ONE, cctSpec(T));

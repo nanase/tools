@@ -141,8 +141,8 @@ describe('画像に描く層', () => {
   });
 });
 
-describe('見本', () => {
-  it('試験図の各段は、狙ったフィルタで最も小さくなる', () => {
+describe('サンプル画像', () => {
+  it('テスト画像の上の 5 段は、狙ったフィルタで最も小さくなる', () => {
     const all = chart(),
       W = CHART_W,
       B = CHART_BAND;
@@ -155,7 +155,7 @@ describe('見本', () => {
     });
   });
 
-  it('画面とイラストはパレットにでき、写真風と試験図はできない', () => {
+  it('画面とイラストはパレットにでき、写真風とテスト画像はできない', () => {
     const ok = (s: (typeof SAMPLES)[number]) =>
       !('fail' in encodeModel(s.draw(), s.w, s.h, { colorType: 3, filter: 'adaptive', level: 6, interlace: false }));
     expect(SAMPLES.map((s) => [s.id, ok(s)])).toEqual([

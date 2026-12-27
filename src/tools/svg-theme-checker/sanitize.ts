@@ -84,7 +84,7 @@ export function sanitize(text: string): Sanitized {
   return { doc, rep };
 }
 
-/** th のテーマで描いたときと同じになるよう、prefers-color-scheme と color-scheme を固定した写しを作る */
+/** th のテーマで描いたときと同じになるよう、prefers-color-scheme と color-scheme を固定したコピーを作る */
 export function themed(doc: XMLDocument, th: Theme): XMLDocument {
   const d = doc.cloneNode(true) as XMLDocument,
     r = d.documentElement;

@@ -63,10 +63,10 @@ interface Entry extends Omit<Sample, 'c'> {
   failed?: boolean;
 }
 const images: Entry[] = SAMPLES.map((s) => ({ ...s }));
-/** 画像ファイルの見本を読み終える前の代わり。大きさは見本と同じにして、操作と大きさの表示を先に使えるようにする */
+/** 画像ファイルのサンプル画像を読み終える前の代わり。大きさはサンプル画像と同じにして、操作と大きさの表示を先に使えるようにする */
 const BLANK = mkImg(768, 512, new Uint8ClampedArray(768 * 512 * 4));
 const entry = (id: string): Entry => images.find((e) => e.id === id) ?? images[0];
-/** 画像ファイルの見本は、選んだときに読む */
+/** 画像ファイルのサンプル画像は、選んだときに読む */
 function load(e: Entry): void {
   if (!e.file || e.img || e.loading) return;
   e.loading = true;
@@ -738,7 +738,7 @@ bindFileInput(null, fileIn, [], async (f) => {
     msg.textContent = 'この画像を読み込めませんでした。';
   }
 });
-/* 重い見本は 1 枚ずつ、画面を止めないように作る */
+/* 重いサンプル画像は 1 枚ずつ、画面を止めないように作る */
 {
   const thumbs = $$<HTMLButtonElement>('button[data-i]', imgHost).map(
       (b) => [b.querySelector('canvas') as HTMLCanvasElement, b.dataset.i as string] as const,

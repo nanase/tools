@@ -1,6 +1,6 @@
 /**
  * ローリングシャッターのページのエントリポイント: 入力 → 走査をゆっくり再生しながら描く（WebGL2）→ 計算結果。
- * 再生中は走査線より上に撮れた像、下に今の様子を暗く描く。1 回の走査が終わると少し止めて、次のコマへ進む
+ * 再生中は走査線より上に撮れた画像、下に今の様子を暗く描く。1 回の走査が終わると少し止めて、次のコマへ進む
  */
 
 import { showGLNotice, watchGLLoss } from '@lib/gfx/context-loss';
@@ -227,7 +227,7 @@ function draw(): void {
   $('#trk').setAttribute('aria-valuenow', String(pct));
   $('#o-row').textContent = `${pct}%`;
   $('#o-t').textContent = sig3(cut * V.tr * 1e3);
-  $('#o-tag').textContent = S.phase >= 1 ? '撮れた像' : '読み出し中';
+  $('#o-tag').textContent = S.phase >= 1 ? '撮れた画像' : '読み出し中';
   /* 絵ができるまでは、前の場面の絵を残して待つ */
   waiting = R.draw(f) === false;
   busy.hidden = !waiting;

@@ -10,7 +10,7 @@
 .ttl-h .qbtn{display:inline-grid;margin:0 -26px 0 12px;vertical-align:.32em}
 
 /* PC は左にプレビュー、右に SVG コードを置き、高さをそろえて 1 画面に収める。スマホはプレビュー、SVG コードの順に縦に並べる。
-   どちらも中身をパネルの端まで広げ、下端に状態の表示と知らせの行を置く */
+   どちらも内容をパネルの端まで広げ、下端に状態の表示とメッセージの行を置く */
 .a-view,.a-code{padding:0;overflow:hidden}
 .a-view>.ph,.a-code>.ph{margin:0}
 .a-view>.sbar,.stc-msg{flex:none;min-height:36px;margin:0;padding:8px 14px;border-top:1px solid var(--line)}
@@ -22,7 +22,7 @@
   .views,.a-code .ed{flex:1;min-height:0}
 }
 
-/* コードの読み込み（見出しの帯の右端）: 「開く」と例のドロップダウン。狭い画面では見出しに重ならないよう選択欄を詰める */
+/* コードの読み込み（見出しの行の右端）: 「開く」と例のドロップダウン。狭い画面では見出しに重ならないよう選択欄を詰める */
 .ldr{display:flex;align-items:center;gap:6px}
 .exs{position:relative;display:inline-flex;align-items:center;height:28px;border:1px solid var(--line);border-radius:4px;background:var(--bg);font:500 12px/1 var(--mono);color:var(--ink-3);cursor:pointer}
 .exs:hover{border-color:var(--line-2)}
@@ -64,7 +64,7 @@
   .pane{flex:1;height:auto;min-height:0}
 }
 
-/* コード入力（textarea の下に色分けした写しを重ねる）。フォーカスの線は border で出す。outline だと、貼り付いた行番号の下に隠れる */
+/* コード入力（textarea の下に色分けしたコピーを重ねる）。フォーカスの線は border で出す。outline だと、貼り付いた行番号の下に隠れる */
 .ed{position:relative;display:grid;grid-template-columns:auto minmax(max-content,1fr);grid-template-rows:minmax(max-content,1fr);height:340px;overflow:auto;overscroll-behavior:contain;border:2px solid transparent;background:var(--inset);font:500 13px/1.6 var(--mono);font-variant-ligatures:none}
 .ed:focus-within{border-color:var(--focus)}
 .ed.drop{border-style:dashed;border-color:var(--ink-2)}

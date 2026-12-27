@@ -212,7 +212,7 @@ describe('正解との PSNR', () => {
     expect(metric('t-ch', genDusk(), 1, methodOf('lanczos3'))).toBeNull();
   });
 
-  it('縮小: 試験図で間引きはアンチエイリアスより基準から遠い', () => {
+  it('縮小: テストカードで間引きはアンチエイリアスより基準から遠い', () => {
     const ch = genTestCard(),
       p = (id: string, aa = true) => metric('t-ch2', ch, 0.25, methodOf(id), { aa }) as number;
     expect(p('nearest')).toBeLessThan(p('bilinear'));

@@ -1,5 +1,5 @@
 /**
- * 同じ画像を 3 形式に符号化し、壊れたバイト列を止まらない自前の復号器で戻す。
+ * 同じ画像を 3 形式に符号化し、壊れたバイト列を途中で止まらない独自のデコーダで復号する。
  * 読めなかった画素は透明（α 0）にする
  */
 import { deinterlace, encodeGif, parseGif } from '@lib/imgfmt/gif/gif';
@@ -13,7 +13,7 @@ import { decodePng, encodePng, type PngReason } from '@lib/imgfmt/png/png';
 export type Fmt = 'png' | 'jpeg' | 'gif';
 export const FMTS: readonly Fmt[] = ['png', 'jpeg', 'gif'];
 
-/** 自前の復号器が開ける画素の数の上限（壊れた大きさの値でタブが固まらないように） */
+/** 独自のデコーダが開ける画素の数の上限（壊れた大きさの値でタブが固まらないように） */
 export const MAX_PIXELS = 4194304;
 
 export interface Source {
@@ -76,14 +76,14 @@ export function gifParts(bytes: Uint8Array): Part[] {
     names: Record<string, string> = {
       header: 'ヘッダ',
       lsd: '画面',
-      gct: '色表',
+      gct: 'カラーテーブル',
       gce: '制御',
       app: '拡張',
       comment: '拡張',
       text: '拡張',
       ext: '拡張',
       desc: '画像',
-      lct: '色表',
+      lct: 'カラーテーブル',
       mincode: '符号長',
       data: 'LZW',
       trailer: '終端',
@@ -215,7 +215,7 @@ function decodeJpegLax(b: Uint8Array): Decoded {
   };
 }
 
-/** 色表がないときの代わり（番号をそのまま灰色に） */
+/** カラーテーブルがないときの代わり（番号をそのまま灰色に） */
 const GRAY = Uint8Array.from({ length: 768 }, (_, i) => Math.floor(i / 3));
 
 function decodeGifLax(b: Uint8Array): Decoded {
@@ -232,7 +232,7 @@ function decodeGifLax(b: Uint8Array): Decoded {
   if (!f.w || !f.h || !W || !H) return { ...none, issues: uniq([...issues, '大きさ 0']) };
   if (W * H > MAX_PIXELS || f.w * f.h > MAX_PIXELS) return { ...none, issues: uniq([...issues, '大きさの上限超え']) };
   const pal = f.lct ?? g.gct ?? GRAY;
-  if (!f.lct && !g.gct) issues.push('色表なし');
+  if (!f.lct && !g.gct) issues.push('カラーテーブルなし');
   const lz = decodeLzw(f.data, f.minCode, f.w * f.h, { keepGoing: true }),
     idx = f.interlace ? deinterlace(lz.out, f.w, f.h) : lz.out,
     rgba = new Uint8ClampedArray(W * H * 4);

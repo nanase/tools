@@ -26,7 +26,7 @@ export const DITHER_CHOICES = [
   ['1', '誤差拡散', 'Floyd–Steinberg。階調は滑らかになるが、同じ並びが減る'],
 ] as const;
 
-/** 工程の帯の項目（処理の順） */
+/** 工程のタブの項目（処理の順） */
 export const CHAPTERS = [
   ['pal', 'パレット'],
   ['il', 'インターレース'],

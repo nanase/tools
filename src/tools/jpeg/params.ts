@@ -17,7 +17,7 @@ export const QUALITY: ParamDef = {
   notation: 'plain',
   sig: 3,
   inputmode: 'decimal',
-  bad: '読めない値です（例 75）',
+  bad: '数値を入力してください（例: 75）。',
   fix: (v) => {
     const w = Math.min(100, Math.max(1, Math.round(v)));
     return [w, w === v ? '' : `${String(v)} は 1〜100 の整数ではないため ${w} にしました`];
@@ -55,12 +55,12 @@ export const HUFFS = [
 /** 復号の色差の補間 */
 export const UPS = [
   ['near', '最近傍', '間引いた色差の値の繰り返し'],
-  ['lin', '線形', '隣の標本と 3:1 の重みで補間（libjpeg 6b と libjpeg-turbo の既定）'],
+  ['lin', '線形', '隣のサンプル値と 3:1 の重みで補間（libjpeg 6b と libjpeg-turbo の既定）'],
 ] as const;
 
 /** 画像の表示 */
 export const VIEWS = [
-  ['dec', '復号', '符号化した JPEG をこのツールの復号器で戻した画像'],
+  ['dec', '復号', '符号化した JPEG をこのツールのデコーダで復号した画像'],
   ['org', '元', '符号化する前の画像'],
   ['diff', '差', '復号した画像と元の画像の差（灰色が差 0）'],
   ['bits', 'ビット数', '8×8 画素ごとのビット数（色差は MCU の中で等分）'],

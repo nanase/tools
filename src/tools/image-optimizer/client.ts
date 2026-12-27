@@ -1,5 +1,5 @@
 /**
- * 画像の最適化のページの入口: 画像（見本・貼り付け・ファイル）→ 候補の探索（Worker）→
+ * 画像の最適化のページのエントリポイント: 画像（サンプル・貼り付け・ファイル）→ 候補の探索（Worker）→
  * 最良の候補の表示・計算結果・候補の図と表、保存とコピー
  */
 
@@ -65,7 +65,7 @@ interface Img {
   rgba: Uint8ClampedArray;
   /** 保存するファイル名の元 */
   name: string;
-  /** 比べる元の大きさ [バイト]（ファイルならその大きさ、見本なら無圧縮の RGB） */
+  /** 比べる元の大きさ [バイト]（ファイルならその大きさ、サンプル画像なら無圧縮の RGB） */
   base: number;
   fromFile: boolean;
   /** 初めに拡大する所 [画素]。省けば中央 */
@@ -83,7 +83,7 @@ let best: Cand | null = null,
   under = false;
 /**
  * 画面に出している候補と、ブラウザで戻した画素（戻せなければ null）。
- * 計算結果・画像・図と表の印・保存とコピーはすべてこれを使い、復号を終えたときにそろえて切り替える
+ * 計算結果・画像・図と表のマーク・保存とコピーはすべてこれを使い、復号を終えたときにそろえて切り替える
  */
 interface Shown {
   cand: Cand;
@@ -94,7 +94,7 @@ interface Shown {
 let shown: Shown | null = null;
 let webpOk = false,
   ready = false,
-  /** 見本の画像を読み込んでいる間 */
+  /** サンプル画像を読み込んでいる間 */
   loading = true;
 
 const fmt$ = new Choice<FormatSel>($('#p-fmt'), () => {
@@ -243,7 +243,7 @@ function onOut(o: Out): void {
       break;
     case 'err':
       finish();
-      toast('探索の途中で失敗しました');
+      toast('探索の途中で失敗しました。');
       break;
   }
 }
@@ -259,7 +259,7 @@ function showStatus(): void {
         ? `完了 <b>${d} / ${t}</b>`
         : `停止 <b>${d} / ${t}</b>`;
   html('#c-st', st);
-  /* ファイルの大きさの横: 探索中は回る輪、終えたらチェックの印、止めたら印なし */
+  /* ファイルの大きさの横: 探索中は回る輪、終えたらチェックマーク、止めたらマークなし */
   $('#o-ic').className = `io-ic${running ? ' run' : done ? ' done' : ''}`;
   html('#o-stt', img ? st : '');
   txt('#c-time', clock(ms));
@@ -400,7 +400,7 @@ new ResizeObserver(() => {
     drawPlot();
   }
 }).observe(plotEl);
-/** 図の点の位置（表の行を指したときの印に使う） */
+/** 図の点の位置（表の行を指したときのマークに使う） */
 const plotPos = new Map<string, [number, number]>();
 function drawPlot(): void {
   const W = Math.max(280, plotW),
@@ -689,13 +689,13 @@ function setImage(i: Img): void {
   drawZoom();
   restart();
 }
-/** 見本の画像を出す。読み込む間にほかの画像を読み込んでいたら、そちらを残す */
+/** サンプル画像を表示する。読み込む間にほかの画像を読み込んでいたら、そちらを残す */
 async function showSample(): Promise<void> {
   const rgba = await loadStill('market').catch(() => null);
   loading = false;
   if (img) return;
   if (!rgba) {
-    msg('見本の画像を読み込めませんでした。', 'er');
+    msg('サンプル画像を読み込めませんでした。', 'er');
     run$.set(false);
     return;
   }
@@ -727,7 +727,7 @@ async function loadBlob(f: File): Promise<void> {
     msg(`${f.name} · ${r.w}×${r.h} · ${bytesT(f.size)}`);
     setImage({ id: ++nextImg, w: r.w, h: r.h, rgba: r.rgba, name: r.name, base: f.size, fromFile: true });
   } catch {
-    msg(`${f.name} を画像として読めませんでした`, 'er');
+    msg(`${f.name} を画像として読めませんでした。`, 'er');
   }
 }
 const pastedName = (type: string): string => `貼り付けた画像.${type.split('/')[1]?.replace('jpeg', 'jpg') || 'png'}`;
@@ -801,7 +801,7 @@ menu.addEventListener('keydown', (e) => {
     list[e.key === 'Home' ? 0 : list.length - 1]?.focus();
   } else if (e.key === 'Tab') closeMenu(false);
 });
-/* 項目を押したら閉じる。メニューの外を押しても閉じる */
+/* 項目をクリックしたら閉じる。メニューの外をクリックしても閉じる */
 menu.addEventListener('click', (e) => {
   if ((e.target as Element).closest('[role="menuitem"]')) closeMenu();
 });

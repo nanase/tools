@@ -1,8 +1,8 @@
 /**
- * しくみの工程。絵は viewBox 0 0 160 86 の SVG の中身で、線と塗りの class は style.css の .vc-steps にある:
- * vc-h-f コマの地と縁、vc-h-m 山、vc-h-c 車、vc-h-g 区切りの線、vc-h-now 今のブロック、vc-h-from 写し元、vc-h-res 残差、
+ * しくみの工程。図は viewBox 0 0 160 86 の SVG の中身で、線と塗りの class は style.css の .vc-steps にある:
+ * vc-h-f コマの背景と縁、vc-h-m 山、vc-h-c 車、vc-h-g 区切りの線、vc-h-now 今のブロック、vc-h-from 参照元、vc-h-res 残差、
  * vc-h-i I フレーム、vc-h-ar 矢印、vc-h-d 補助線、vc-h-t 目立たせる文字。
- * 押すと動く部品には vc-k-* を付ける（動きは style.css の keyframes、決まりは styles/how.css）
+ * クリックすると動く部品には vc-k-* を付ける（動きは style.css の keyframes、決まりは styles/how.css）
  */
 import type { HowStep } from '@lib/ui/how';
 
@@ -66,7 +66,7 @@ const seek = (): string =>
   rect('vc-h-now', 87 + 20 * 1.1, 27 + 18 * 1.1, 17.6) +
   `<g class="vc-k-seek" style="${span(5, 60)}">${rect('vc-h-from', 3 + 10 * 1.1, 27 + 18 * 1.1, 17.6)}</g>`;
 
-/* 4: 写し元までのずれを書く */
+/* 4: 参照元までのずれを書く */
 const vector = (): string =>
   shot(27, 10, 10, 1.65) +
   rect('vc-h-d', 27 + 34 * 1.65, 10 + 18 * 1.65, 26.4) +
@@ -74,7 +74,7 @@ const vector = (): string =>
   drawn('vc-h-ar', `M${27 + 42 * 1.65} ${10 + 26 * 1.65}H60`, 10, 45) +
   appear(42, path('vc-h-ar', `M65 ${10 + 26 * 1.65 - 5}l-5 5l5 5`));
 
-/* 5: 今のブロックから写したブロックを引く */
+/* 5: 今のブロックからコピーしたブロックを引く */
 const CELL = [
   [0.25, 0.3, 0.7, 0.75],
   [0.25, 0.6, 0.75, 0.75],
@@ -92,11 +92,11 @@ const tile = (x: number, c: string, v: (i: number, j: number) => number): string
           .join(''),
       ).join(''),
   );
-/** 写したブロックが少しだけ違う所 */
+/** コピーしたブロックが少しだけ違う所 */
 const OFF: Readonly<Record<string, number>> = { '1,1': 0.55, '2,0': 0.3, '1,2': 0.4 };
 const residual = (): string =>
   text(28, 18, '今のコマ') +
-  text(80, 18, '写し元') +
+  text(80, 18, '参照元') +
   text(136, 18, '残差', 'vc-h-t') +
   tile(6, 'vc-h-px', (i, j) => CELL[j][i]) +
   slide(
@@ -132,7 +132,7 @@ const group = (): string =>
     })
     .join('') + path('vc-h-ax', 'M3 68H157');
 
-/* 7: B フレームは前後の両方から写す */
+/* 7: B フレームは前後の両方からコピーする */
 const both = (): string =>
   [
     [6, 'I'],
@@ -176,26 +176,26 @@ export const STEPS: readonly HowStep[] = [
   },
   {
     h: '動きベクトル',
-    fig: fig('今のブロックと同じ場所から写し元へ矢印を引いた図', vector()),
-    p: '写し元までのずれです。',
+    fig: fig('今のブロックと同じ場所から参照元へ矢印を引いた図', vector()),
+    p: '参照元までのずれです。',
     anim: 4,
   },
   {
     h: '残差',
-    fig: fig('今のブロックから写したブロックを引き、違う画素だけが残る図', residual()),
-    p: '写しても残る違いです。',
+    fig: fig('今のブロックからコピーしたブロックを引き、違う画素だけが残る図', residual()),
+    p: 'コピーしても残る違いです。',
     anim: 4,
   },
   {
     h: 'I・P フレーム',
     fig: fig('I フレームと P フレームの並びと、それぞれのデータ量。I フレームだけが大きい図', group()),
-    p: 'I はそのコマだけで作り、P は前のコマから写します。',
+    p: 'I はそのコマだけで作り、P は前のコマからコピーします。',
     anim: 4.5,
   },
   {
     h: 'B フレーム',
     fig: fig('前のコマと後のコマの両方から、間の B フレームへ矢印を引いた図', both()),
-    p: '前後のコマから写します。このページでは省いています。',
+    p: '前後のコマからコピーします。このページでは省いています。',
     anim: 4.5,
   },
 ];

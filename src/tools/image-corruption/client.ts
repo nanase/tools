@@ -1,6 +1,6 @@
 /**
- * 画像の破損のページの入口: 見本かファイル → 3 形式に符号化（Worker）→
- * 同じ操作で壊して自前の復号器で描く。ブラウザの表示は img で切り替える
+ * 画像の破損のページのエントリポイント: サンプルかファイル → 3 形式に符号化（Worker）→
+ * 同じ操作で壊して独自のデコーダで描く。ブラウザの表示は img で切り替える
  */
 
 import { bindFileInput, loadImage } from '@lib/imgfmt/file';
@@ -41,7 +41,7 @@ const hex6 = (v: number): string => v.toString(16).toUpperCase().padStart(6, '0'
 const pct = (r: number): string => (r === 0 ? '0' : r < 0.01 ? '<1' : String(Math.round(r * 100)));
 const MIME: Record<Fmt, string> = { png: 'image/png', jpeg: 'image/jpeg', gif: 'image/gif' };
 
-/* ---------- 見本 ---------- */
+/* ---------- サンプル画像 ---------- */
 /** 透明・半透明の所を白に重ねる（読み込んだファイルと同じ）。JPEG と GIF は半透明を持てず、市松模様は読めなかった画素に使うため */
 function onWhite(d: Uint8ClampedArray): Uint8ClampedArray {
   for (let i = 0; i < d.length; i += 4) {
@@ -192,7 +192,7 @@ function done(r: Reply | null): void {
   if (lw.settle()) request();
 }
 /* ---------- 描く ---------- */
-/** 大きさが変わっても元と同じ縮尺で描き、枠に入らない分だけ縮める。枠の幅に対する幅 */
+/** 大きさが変わっても元と同じ縮尺で描き、表示領域に入らない分だけ縮める。表示領域の幅に対する幅 */
 function fitWidth(dw: number, dh: number, W: number, H: number): string {
   return `${((dw * Math.min(1, W / dw, H / dh)) / W) * 100}%`;
 }
@@ -263,7 +263,7 @@ function setSource(s: Source): void {
   syncRows();
   request();
 }
-/** 出している見本。ファイルなら空、まだ何も出していなければ null */
+/** 表示しているサンプル画像。ファイルなら空、まだ何も表示していなければ null */
 let shownSmp: string | null = null;
 async function setSample(): Promise<void> {
   const id = smp$.value;
@@ -273,15 +273,15 @@ async function setSample(): Promise<void> {
       s = await DRAW[id]();
     } catch {
       if (smp$.value !== id) return;
-      /* 出ている画像に選択を戻す（もう一度押せば読み直せる）。まだ何も出していなければ、描く見本にする */
+      /* 表示中の画像に選択を戻す（もう一度クリックすれば読み直せる）。まだ何も表示していなければ、描いて作るサンプル画像にする */
       smp$.set(shownSmp ?? 'photo');
       if (shownSmp === null) await setSample();
-      $('#m-file').textContent = '見本の画像を読み込めませんでした';
+      $('#m-file').textContent = 'サンプル画像を読み込めませんでした。';
       return;
     }
     smpCache[id] = s;
   }
-  /* 読み込む間に別の見本かファイルを選んでいたら、そちらを残す */
+  /* 読み込む間に別のサンプル画像かファイルを選んでいたら、そちらを残す */
   if (smp$.value !== id) return;
   $('#fileBtn').setAttribute('aria-pressed', 'false');
   $('#m-file').textContent = '';
@@ -294,14 +294,14 @@ bindFileInput(fileBtn, $<HTMLInputElement>('#fileIn'), [$('#ic-root')], (f) => {
   loadImage(f, { maxSide: MAX_SIDE, bg: '#ffffff' })
     .then((im) => {
       fileBtn.setAttribute('aria-pressed', 'true');
-      /* 見本の選択を外す（どの見本を押しても戻れるように） */
+      /* サンプル画像の選択を外す（どのサンプルを選んでも戻れるように） */
       smp$.set('');
       shownSmp = '';
       $('#m-file').textContent = `${f.name} · ${im.w}×${im.h}`;
       setSource({ w: im.w, h: im.h, rgba: im.rgba });
     })
     .catch(() => {
-      $('#m-file').textContent = 'この画像は読めません';
+      $('#m-file').textContent = 'この画像は読めません。';
     });
 });
 

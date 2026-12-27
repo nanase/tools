@@ -280,7 +280,7 @@ describe('ビット列', () => {
   });
 });
 
-describe('符号器と復号器', () => {
+describe('エンコーダとデコーダ', () => {
   it('マーカの並びと JFIF 1.02 のヘッダ', () => {
     const e = encode(testImage(40, 24), 40, 24, { q: 75, sub: '420', qt: 'k', huff: 'std' });
     expect(e.segs.map((s) => s.name)).toEqual(['SOI', 'APP0', 'DQT', 'SOF0', 'DHT', 'SOS', 'ECS', 'EOI']);
@@ -323,7 +323,7 @@ describe('符号器と復号器', () => {
 
   for (const sub of ['444', '422', '420'] as const)
     for (const huff of ['std', 'opt'] as const)
-      it(`作ったビット列を復号器で戻すと係数と画素が一致する（${sub}・${huff}）`, () => {
+      it(`作ったビット列をデコーダで戻すと係数と画素が一致する（${sub}・${huff}）`, () => {
         const w = 53,
           h = 37,
           img = testImage(w, h, 11, 120);
@@ -340,7 +340,7 @@ describe('符号器と復号器', () => {
         const bits = e.comps.reduce((s, c) => s + c.dcBits + c.acBits, 0);
         expect(e.comps.reduce((s, c) => s + c.bits.reduce((a, b) => a + b, 0), 0)).toBe(bits);
         expect((bits + e.pad) / 8 + e.stuffed).toBe(e.ecs);
-        /* 画素: 復号器の Y の面は、係数を自分で逆量子化・逆変換したものと同じ */
+        /* 画素: デコーダの Y の面は、係数を自分で逆量子化・逆変換したものと同じ */
         const Q = e.qt[0],
           y = d.comps[0];
         for (const b of [0, 5, y.bw * y.bh - 1]) {
@@ -418,7 +418,7 @@ describe('選んだブロックの途中の値', () => {
           expect(b.syms[0].val).toBe(b.S[0] - b.pred);
           const pb = prevBlock(c, e.mx, bx, by);
           expect(b.pred).toBe(pb < 0 ? 0 : c.coef[pb * 64]);
-          /* DCT 係数を量子化すると、符号器の係数と同じ */
+          /* DCT 係数を量子化すると、エンコーダの係数と同じ */
           for (let i = 0; i < 64; i++) expect(roundHalfAway(b.F[i] / b.Q[i])).toBe(b.S[i]);
         }
     }

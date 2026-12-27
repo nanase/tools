@@ -78,12 +78,12 @@ const ENC = {
   ],
 };
 ---
-<ToolLayout id="image-corruption" note="画像はこの端末の中だけで処理し、送信しません。符号化と復号はこのツールの実装によるものです。">
+<ToolLayout id="image-corruption" note="画像はこの端末の中だけで処理し、送信しません。符号化と復号には、このツールに組み込んだ実装を使います。">
   <Fragment slot="desc">PNG・JPEG・GIF を同じ操作で壊して崩れ方を比べます。</Fragment>
 
   <div class="ic-root" id="ic-root">
     <div class="ic-src">
-      <span class="ic-srcl" id="src-l">見本</span>
+      <span class="ic-srcl" id="src-l">サンプル</span>
       <div class="seg ic-srcb">
         <div class="ic-seg" id="p-smp" role="group" aria-labelledby="src-l">
           {SAMPLE_CHOICES.map(([v, l, t], i) => <button type="button" data-v={v} aria-pressed={i === 0 ? 'true' : 'false'} title={t}>{l}</button>)}
@@ -95,7 +95,7 @@ const ENC = {
     </div>
 
     <Panel hid="hd-hit" title="壊す" fixed>
-      <Seg slot="aux" id="p-view" label="表示" choices={[['0', 'このツール', 'このツールの復号器での描画'], ['1', 'ブラウザ', 'いま使っているブラウザでの表示']]} value="0" />
+      <Seg slot="aux" id="p-view" label="表示" choices={[['0', 'このツール', 'このツールのデコーダでの描画'], ['1', 'ブラウザ', 'いま使っているブラウザでの表示']]} value="0" />
       <div class="ic-ctl">
         {ROWS.map((r) => (
           <div class="ic-gp">

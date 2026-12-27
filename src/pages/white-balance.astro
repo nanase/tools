@@ -18,14 +18,14 @@ import { LIGHTS, WB_MENU } from '../tools/white-balance/wb';
 const lights = LIGHTS.map(([k, n]) => [k, n] as const);
 ---
 <ToolLayout id="white-balance" note="物の反射率と光のスペクトル、仮のカメラの感度から計算した写真です。場面の形と材質は、OpenAI の画像生成で作った画像から求めています。実在の場所や物を写したものではありません。">
-  <Fragment slot="desc">光の色に合わせて、写真の白を白に戻します。光とカメラの設定を変え、白い物の色の転び方を見ます。</Fragment>
+  <Fragment slot="desc">光の色に合わせて、写真の白を白に戻します。光とカメラの設定を変えると、白い物の色がどう変わるかを見られます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-cam" title="カメラ" class="a-cam" fixed>
       <LedToggle slot="aux" id="wb-local" label="場所ごとに補正" title="画素ごとに、混ざった光の白に合わせる" />
       <div class="wb-box" id="wb-box">
         <div class="wb-stage" id="wb-stage">
-          <canvas id="wb-cv" width="800" height="500" tabindex="0" role="img" aria-label="写真。押した所を白にする（スポイト）"></canvas>
+          <canvas id="wb-cv" width="800" height="500" tabindex="0" role="img" aria-label="写真。クリックした位置を白にする（スポイト）"></canvas>
           <span class="wb-ring" id="wb-ring" hidden></span>
           <div class="wb-hud wb-tl"><span class="wb-ro" id="wb-ro">WB</span></div>
           <div class="wb-hud wb-tr">
@@ -40,7 +40,7 @@ const lights = LIGHTS.map(([k, n]) => [k, n] as const);
         </div>
       </div>
       <p class="sbar wb-mode" id="wb-mode"></p>
-      <canvas class="wb-strip" id="wb-strip" role="img" aria-label="色温度の帯。▼は光、△はカメラの設定。ドラッグで動かす"></canvas>
+      <canvas class="wb-strip" id="wb-strip" role="img" aria-label="色温度のバー。▼は光、△はカメラの設定。ドラッグで動かす"></canvas>
       <p class="sbar wb-sbar" id="wb-sbar"></p>
     </Panel>
 

@@ -2,17 +2,17 @@
 import { comma } from '@lib/num/format';
 import type { Method } from './codec';
 
-/** 書くデータの映像で選べる書き方 */
+/** 記録するデータの映像で選べる記録方法 */
 export type Mode = Exclude<Method, 'intra'>;
 export const NAME: Readonly<Record<Mode, string>> = {
   diff: '動き補償なし',
   mc: '動き補償',
 };
 export const HOW: Readonly<Record<Mode, string>> = {
-  mc: '前のコマをずらして写し、残差だけを書きます。',
-  diff: '前のコマをそのまま写し、残差だけを書きます。',
+  mc: '前のコマをずらしてコピーし、残差だけを記録します。',
+  diff: '前のコマをそのままコピーし、残差だけを記録します。',
 };
-/** 棒とバーの青緑の凡例。動き補償なしではベクトルを書かない */
+/** データ量のバーの青緑の凡例。動き補償なしではベクトルを記録しない */
 export const MV_KEY: Readonly<Record<Mode, string>> = { mc: '動きベクトルなど', diff: 'ブロックの種類' };
 export const UNREAD = '映像を読み込めません。場面を選び直してください。';
 export const UNSENT = '動画は送信しません';

@@ -150,7 +150,7 @@ describe('PNG', () => {
     const e = encodePng(flat, W, H, { colorType: 2, filter, level: 0, trace: false });
     if (!e.ok) throw new Error('encode');
     const c = decodePng(e.bytes, { tolerant: true, trace: false }).rgba;
-    /* stored ブロックの頭 5 バイトは 1 つだけ。チャンクの頭 8 と zlib の頭 2 の後 */
+    /* stored ブロックの先頭 5 バイトは 1 つだけ。チャンクの先頭 8 と zlib の先頭 2 の後 */
     const start = 33 + 8 + 2 + 5,
       pos = start + y * (1 + W * 3) + 1 + x * 3,
       b = applyOps(e.bytes, [{ kind: 'flip', pos, bit: 6 }]),
@@ -281,7 +281,7 @@ describe('GIF', () => {
     expect(d.coverage).toBe(1);
     expect(d.issues).toContain('区画の並びの乱れ');
   });
-  it('色表がないと番号を灰色で描く', () => {
+  it('カラーテーブルがないと番号を灰色で描く', () => {
     const w = 8,
       h = 8,
       e = encodeGif({
@@ -305,7 +305,7 @@ describe('GIF', () => {
         ],
       }),
       d = decodeLax('gif', e.bytes);
-    expect(d.issues).toContain('色表なし');
+    expect(d.issues).toContain('カラーテーブルなし');
     expect(d.rgba[0]).toBe(1);
     expect(d.rgba[3]).toBe(255);
   });
@@ -338,7 +338,7 @@ describe('場所', () => {
       expect(outcome(f, b, { ...PLAN, place: 'width', width: 104 }, false).ratio, f).toBeGreaterThan(0.2);
     }
   });
-  it('色の情報と符号の表はヘッダかデータの先頭にある', () => {
+  it('色の情報と符号表はヘッダかデータの先頭にある', () => {
     for (const f of fmts) {
       const e = encodeAs(f, PIC),
         dp = e.parts.find((p) => p.data) as { start: number; end: number };

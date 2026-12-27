@@ -1,6 +1,6 @@
 /**
- * 候補を書き出して測る。PNG（可逆・減色）と JPEG はこのツールの書き手で書き、JPEG は自前の復号器で戻して測る。
- * WebP はブラウザの書き手（OffscreenCanvas.convertToBlob）で書き、ブラウザで戻して測る。
+ * 候補を書き出して測る。PNG（可逆・減色）と JPEG はこのツールのエンコーダで書き、JPEG は独自のデコーダで復号して測る。
+ * WebP はブラウザのエンコーダ（OffscreenCanvas.convertToBlob）で書き、ブラウザで戻して測る。
  * Worker でもメインスレッドでも動く（DOM を使わない）
  */
 import { quantize, toRgba } from '@lib/imgfmt/gif/quant';
@@ -75,7 +75,7 @@ function pq(src: Source, s: Extract<Spec, { f: 'pq' }>): Cand | null {
   return cand(s, r.bytes, errors(composite(px, src.bg), src.comp));
 }
 
-/** JPEG（ハフマン表はこの画像に合わせて作る）。自前の復号器（色差は線形で補間）で戻して測る */
+/** JPEG（ハフマン表はこの画像に合わせて作る）。独自のデコーダ（色差は線形で補間）で復号して測る */
 function jpeg(src: Source, s: Extract<Spec, { f: 'jpeg' }>): Cand {
   const e = encode(src.comp, src.w, src.h, { q: s.q, sub: s.sub, qt: 'k', huff: 'opt' });
   return cand(s, e.bytes, errors(decode(e.bytes, 'lin').rgba, src.comp));
@@ -101,7 +101,7 @@ export async function decodeNative(bytes: Uint8Array, type: string): Promise<Uin
   return x.getImageData(0, 0, x.canvas.width, x.canvas.height).data;
 }
 
-/** WebP（ブラウザの書き手）。書き出せなければ（別の形式が返れば）null */
+/** WebP（ブラウザのエンコーダ）。書き出せなければ（別の形式が返れば）null */
 async function webp(src: Source, s: Extract<Spec, { f: 'webp' }>): Promise<Cand | null> {
   const [c, x] = canvas2d(src.w, src.h);
   x.putImageData(new ImageData(src.rgba as Uint8ClampedArray<ArrayBuffer>, src.w, src.h), 0, 0);

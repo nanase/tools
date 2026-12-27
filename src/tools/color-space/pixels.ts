@@ -1,5 +1,5 @@
 /**
- * 絵の画素の集計（DOM に依存しない）: 画素ごとの色の値、立体と色度図に載せる点の間引き、色を載せる初めの 4 色、
+ * 画像の画素の集計（DOM に依存しない）: 画素ごとの色の値、立体と色度図に載せる点の間引き、色を載せる初めの 4 色、
  * 範囲の選択、色相と明るさの分布
  */
 import { mulberry32 } from '@lib/num/rng';
@@ -45,7 +45,7 @@ export interface Pix {
   Y: Float64Array;
 }
 
-/** RGBA 8 ビットの画素から、画素ごとの値を作る。アルファが半分未満の画素は絵に無いものとして数えない */
+/** RGBA 8 ビットの画素から、画素ごとの値を作る。アルファが半分未満の画素は画像に無いものとして数えない */
 export function analyze(rgba: ArrayLike<number>, w: number, h: number): Pix {
   const n = w * h;
   const P: Pix = {
@@ -93,7 +93,7 @@ export function analyze(rgba: ArrayLike<number>, w: number, h: number): Pix {
 
 /**
  * 立体と色度図に載せる画素の番号。見える画素を種つきの乱数で並べ替え、同じ並びの先頭から取る（立体の点は色度図の点に含まれる）。
- * 規則的な間隔で取ると、縞や網点の絵で色が丸ごと欠けるため
+ * 規則的な間隔で取ると、縞や網点の画像で色が丸ごと欠けるため
  */
 export function samplePoints(P: Pix): { xy: number[]; cloud: number[] } {
   const all: number[] = [];
@@ -110,7 +110,7 @@ export function samplePoints(P: Pix): { xy: number[]; cloud: number[] } {
   return { xy, cloud: xy.slice(0, CLOUD) };
 }
 
-/** 立体と図に載せる色。px は絵から取った画素の位置（絵を替えると外す） */
+/** 立体と図に追加する色。px は画像から取った画素の位置（画像を替えると外す） */
 export interface PickedColor {
   rgb: Vec3;
   px: [number, number] | null;
@@ -156,20 +156,20 @@ export function axesOf(P: Pix, sp: Space): { hue: Float64Array; hgt: Float64Arra
   return { hue, hgt };
 }
 
-/** 分布の棒の数 */
+/** 分布のバーの数 */
 export const BINS = { hue: 72, lt: 50 } as const;
 /** 分布の横軸の端（色相は °、高さは 0〜1） */
 export const AXMAX = { hue: 360, lt: 1 } as const;
 
 /**
- * 値 v（0〜AXMAX）が入る棒の番号。棒の境界ちょうどの値（30° など）は、計算の丸めで境界の少し手前に出ても上の棒に入れる。
+ * 値 v（0〜AXMAX）が入るバーの番号。バーの境界ちょうどの値（30° など）は、計算の丸めで境界の少し手前に出ても上のバーに入れる。
  * 8 ビットの色から出る値どうしの差は 1e-9 よりずっと大きいので、本当に手前の値を取り違えることはない
  */
 export function binOf(kind: 'hue' | 'lt', v: number): number {
   const nb = BINS[kind];
   return Math.min(nb - 1, Math.max(0, Math.floor((v / AXMAX[kind]) * nb + 1e-9)));
 }
-/** 分布の上でドラッグした範囲を、触れた棒の境界まで広げる（選択の表示と判定をそろえる） */
+/** 分布の上でドラッグした範囲を、範囲にかかるバーの境界まで広げる（選択の表示と判定をそろえる） */
 export function snapRange(kind: 'hue' | 'lt', a: number, b: number): [number, number] {
   const nb = BINS[kind],
     w = AXMAX[kind] / nb,
@@ -182,7 +182,7 @@ export function snapRange(kind: 'hue' | 'lt', a: number, b: number): [number, nu
 /** 色度図の上でドラッグした範囲を、表示と同じ小数 3 桁に丸める（表示した値で判定する） */
 export const snapXY = (v: number): number => Math.round(v * 1000) / 1000;
 
-/** 選んだ範囲。hue と lt の a・b は棒の境界（snapRange）、xy は小数 3 桁（snapXY） */
+/** 選んだ範囲。hue と lt の a・b はバーの境界（snapRange）、xy は小数 3 桁（snapXY） */
 export type SelKey =
   | { k: 'xy'; x0: number; x1: number; y0: number; y1: number }
   | { k: 'hue'; sp: Space; a: number; b: number }
@@ -190,7 +190,7 @@ export type SelKey =
   | { k: 'near'; n: number; L: number; A: number; B: number }
   | { k: 'pic'; x0: number; x1: number; y0: number; y1: number };
 
-/** 範囲に入る画素の印（1 か 0）と数。hue と hgt は、選んだときの空間の axesOf */
+/** 範囲に入る画素のフラグ（1 か 0）と数。hue と hgt は、選んだときの空間の axesOf */
 export function selectMask(
   P: Pix,
   k: SelKey,
@@ -200,7 +200,7 @@ export function selectMask(
   const mask = new Uint8Array(P.n);
   let count = 0;
   const lo = (a: number, b: number): [number, number] => [Math.min(a, b), Math.max(a, b)];
-  /* 分布の選択は棒の番号で判定する（分布の棒と同じ数え方） */
+  /* 分布の選択はバーの番号で判定する（分布のバーと同じ数え方） */
   const kr = (kind: 'hue' | 'lt', a: number, b: number): [number, number] => {
     const [x, y] = lo(a, b),
       nb = BINS[kind];

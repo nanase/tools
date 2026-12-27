@@ -7,14 +7,14 @@ import { EQS } from './theory';
 ---
 <h3>符号化の手順</h3>
 <ol class="flow" aria-label="符号化の手順">
-  <li><b>画素</b><span>色の型・深度のバイトの並び</span></li>
+  <li><b>画素</b><span>カラータイプとビット深度に応じたバイトの並び</span></li>
   <li><b>Adam7</b><span>7 パスに並べ替え（選んだときだけ）</span></li>
   <li><b>フィルタ</b><span>行ごとに予測との差</span></li>
   <li><b>Deflate</b><span>LZ77 とハフマン符号</span></li>
   <li><b>zlib</b><span>ヘッダ 2 バイトと Adler-32</span></li>
   <li><b>チャンク</b><span>IDAT に分けて CRC-32</span></li>
 </ol>
-<p>PNG の圧縮は可逆です。フィルタは値を元に戻せる形で予測との差に置き換えて圧縮しやすくし、Deflate が同じ並びの繰り返しと値の偏りを詰めます<Cite n={1} />。</p>
+<p>PNG の圧縮は可逆です。フィルタは値を予測との差に置き換えて圧縮しやすくし、Deflate が同じ並びの繰り返しと値の偏りを利用して縮めます<Cite n={1} />。</p>
 
 <h3>チャンク</h3>
 <p>ファイルは 8 バイトの署名 <code>89 50 4E 47 0D 0A 1A 0A</code> と、チャンクの並びです<Cite n={1} />。</p>
@@ -25,8 +25,8 @@ import { EQS } from './theory';
   <li><b>CRC-32</b><span>種類とデータから</span></li>
 </ol>
 <ul class="tl">
-  <li><b>IHDR</b>: 幅・高さ・深度・色の型・インターレース</li>
-  <li><b>PLTE</b>: パレットの色（色の型 3）</li>
+  <li><b>IHDR</b>: 幅・高さ・ビット深度・カラータイプ・インターレース</li>
+  <li><b>PLTE</b>: パレットの色（カラータイプ 3）</li>
   <li><b>tRNS</b>: パレットの不透明度か、透明にする 1 色</li>
   <li><b>IDAT</b>: zlib のデータ。いくつに分けてもよい</li>
   <li><b>IEND</b>: 終わり</li>
@@ -48,15 +48,15 @@ import { EQS } from './theory';
 <h3>Deflate</h3>
 <p>フィルタ後の行の並びを LZ77 とハフマン符号で詰めます<Cite n={2} />。</p>
 <ul class="tl">
-  <li><b>LZ77</b>: 32,768 バイト前までに同じ並びがあれば、長さ 3〜258 と距離 1〜32,768 の一致にする。なければ文字（1 バイト）</li>
-  <li><b>記号</b>: 文字 0〜255・ブロックの終わり 256・長さの符号 257〜285 を 1 つの表、距離の符号 0〜29 を別の表で符号にする。長さと距離の端数は付加ビット</li>
+  <li><b>LZ77</b>: 32,768 バイト前までに同じ並びがあれば、長さ 3〜258 と距離 1〜32,768 の一致にする。なければ 1 バイトをそのまま送る（リテラル）</li>
+  <li><b>記号</b>: リテラル 0〜255・ブロックの終わり 256・長さの符号 257〜285 を 1 つの表で、距離の符号 0〜29 を別の表で符号にする。長さと距離の端数は付加ビット</li>
   <li><b>ブロック</b>: stored（そのまま）・固定の表・動的な表（表そのものを先頭に書く）の 3 種。符号の長さは 15 ビットまで</li>
   <li><b>ビットの順</b>: バイトの下位ビットから詰める。ハフマン符号だけは符号の先頭のビットから詰める</li>
 </ul>
-<p>一致の探し方と圧縮レベルは zlib の deflate.c の表にならいます。レベル 1〜3 はすぐに一致を採り、4 以上は次の位置の一致と比べてから決めます（遅延一致）<Cite n={4} />。復号では符号長の表と符号を puff.c と同じ水準で検査します<Cite n={6} />。</p>
+<p>一致の探し方と圧縮レベルは zlib の deflate.c の表にならいます。レベル 1〜3 は見つけた一致をすぐに使い、4 以上は次の位置の一致と比べてから決めます（遅延一致）<Cite n={4} />。復号では符号長の表と符号を puff.c と同じ水準で検査します<Cite n={6} />。</p>
 
 <h3>Adam7</h3>
-<p>8×8 の区画の画素を 7 つのパスに分け、粗い格子から送ります<Cite n={1} />。読み込みの途中でも全体の粗い絵が出せる代わりに、隣の画素が離れるのでフィルタと LZ77 が効きにくくなります。</p>
+<p>8×8 の区画の画素を 7 つのパスに分け、粗い格子から送ります<Cite n={1} />。読み込みの途中でも全体の粗い画像を表示できる代わりに、隣の画素が離れるのでフィルタと LZ77 が効きにくくなります。</p>
 <div class="segw"><table class="ptab7">
   <thead><tr><th scope="col">パス</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th></tr></thead>
   <tbody>
@@ -67,24 +67,24 @@ import { EQS } from './theory';
 
 <h3>CRC-32 と Adler-32</h3>
 <ul class="tl">
-  <li><b>CRC-32</b>: チャンクごとに種類とデータから求める。生成多項式は次の式で、初めの値と最後の値をすべて反転する<Cite n={1} /></li>
+  <li><b>CRC-32</b>: チャンクごとに種類とデータから求める。生成多項式は次の式で、初期値と最後の値はすべてのビットを反転する<Cite n={1} /></li>
   <li><b>Adler-32</b>: zlib の末尾に、展開したデータ <math><msub><mi>D</mi><mi>i</mi></msub></math> から求めて書く<Cite n={3} /></li>
 </ul>
 <div class="eqs"><Fragment set:html={EQS.crc} /><Fragment set:html={EQS.adler} /></div>
 
 <h3>出典</h3>
 <Refs>
-  <Ref for="署名・チャンク・色の型・フィルタ（9 章）・適応の選び方（12.7）・Adam7（8.1）・CRC-32（5.5・付録 D）">W3C, <a href="https://www.w3.org/TR/png-3/" target="_blank" rel="noopener">Portable Network Graphics (PNG) Specification (Third Edition)</a>, W3C Recommendation, 2025-06-24</Ref>
+  <Ref for="署名・チャンク・カラータイプ・フィルタ（9 章）・適応の選び方（12.7）・Adam7（8.1）・CRC-32（5.5・付録 D）">W3C, <a href="https://www.w3.org/TR/png-3/" target="_blank" rel="noopener">Portable Network Graphics (PNG) Specification (Third Edition)</a>, W3C Recommendation, 2025-06-24</Ref>
   <Ref for="Deflate の LZ77・ハフマン符号・ブロック・ビットの順">P. Deutsch, <a href="https://www.rfc-editor.org/rfc/rfc1951" target="_blank" rel="noopener">RFC 1951: DEFLATE Compressed Data Format Specification version 1.3</a>, 1996</Ref>
   <Ref for="zlib のヘッダと Adler-32">P. Deutsch, J.-L. Gailly, <a href="https://www.rfc-editor.org/rfc/rfc1950" target="_blank" rel="noopener">RFC 1950: ZLIB Compressed Data Format Specification version 3.3</a>, 1996</Ref>
   <Ref for="圧縮レベルの表（configuration_table）、ハッシュの連鎖、遅延一致">J.-L. Gailly, M. Adler, <a href="https://zlib.net/" target="_blank" rel="noopener">zlib</a> 1.3.1, deflate.c</Ref>
   <Ref for="適応のフィルタの選び方"><a href="http://www.libpng.org/pub/png/libpng.html" target="_blank" rel="noopener">libpng</a>, pngwutil.c の png_write_find_filter</Ref>
-  <Ref for="復号の検査の水準">M. Adler, puff.c（<a href="https://github.com/madler/zlib/tree/develop/contrib/puff" target="_blank" rel="noopener">zlib の contrib/puff</a>）</Ref>
+  <Ref for="復号の検査の厳しさ">M. Adler, puff.c（<a href="https://github.com/madler/zlib/tree/develop/contrib/puff" target="_blank" rel="noopener">zlib の contrib/puff</a>）</Ref>
 </Refs>
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">
-  <li>見本は画素ごとの式と決まった種の乱数で描く。試験図の 5 つの段は、それぞれ Sub・Up・Paeth・Average・None で最も小さくなるように作った</li>
+  <li>サンプル画像は画素ごとの式と、シードを固定した乱数で描く。テスト画像の上の 5 段は、それぞれ Sub・Up・Paeth・Average・None で最も小さくなるように作った</li>
   <li>Deflate のブロックは記号 16,384 個ごとに区切り、stored・固定・動的のうち最も短いものを使う</li>
   <li>残差の画像は 128 に差の 2 倍を足した灰色（RGB はチャンネルごと）。None は元のバイトのまま</li>
   <li>1 画素あたりのビット数は記号のビットを記号が作るバイトに等分して配る</li>

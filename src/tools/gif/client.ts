@@ -1,6 +1,6 @@
 /**
- * GIF のページの入口: 見本かファイル → 減色と符号化、または読み取り →
- * 工程の帯で選んだ項目（パレット・インターレース・LZW・ファイル）の図を 1 つだけ描く
+ * GIF のページのエントリポイント: サンプルかファイル → 減色と符号化、または読み取り →
+ * 工程のタブで選んだ項目（パレット・インターレース・LZW・ファイル）の図を 1 つだけ描く
  */
 
 import { bindFileInput, loadImage, saveBytes } from '@lib/imgfmt/file';
@@ -109,7 +109,7 @@ const dirty = (): void => {
 function showCh(): void {
   const c = ch$.value;
   for (const el of $$<HTMLElement>('.gf-ch')) el.classList.toggle('on', el.classList.contains(`gc-${c}`));
-  /* 帯が狭いときは、選んだ項目が見えるように送る */
+  /* タブの行が狭いときは、選んだ項目が見えるようにスクロールする */
   const bar = $('#bar'),
     on = bar.querySelector<HTMLElement>('button[aria-pressed="true"]');
   if (on && bar.scrollWidth > bar.clientWidth)
@@ -131,7 +131,7 @@ function drawStepNav(): void {
   set('#ch-prev', CHAPTERS[i - 1]);
   set('#ch-next', CHAPTERS[i + 1]);
 }
-/** 前後の工程へ移る。下のボタンから移るので、帯が見える所まで戻す */
+/** 前後の工程へ移る。下のボタンから移るので、タブが見える所まで戻す */
 function stepCh(id: string): void {
   const v = $<HTMLButtonElement>(id).dataset.v;
   if (!v) return;
@@ -176,11 +176,11 @@ function paint(cv: HTMLCanvasElement, rgba: Uint8ClampedArray, w: number, h: num
   );
 }
 
-/** タイルで描く画像の幅と高さの上限 [画素]。これより細かい絵は 1 画素が小さすぎるので、そのまま描く */
+/** タイルで描く画像の幅と高さの上限 [画素]。これより細かい画像は 1 画素が小さすぎるので、そのまま描く */
 const ART_MAX = 100;
 /**
  * 画像を釉薬のタイルで描く。描いたら true。
- * on はタイルを貼り終えたか（下絵なら false、何も描かないなら null）、tabs は行の左に付ける札の色、rim は盤の縁の太さ [升]
+ * on はタイルを貼り終えたか（下絵なら false、何も描かないなら null）、tabs は行の左に付けるラベルの色、rim は盤の縁の太さ [マス]
  */
 function paintArt(
   cv: HTMLCanvasElement,
@@ -302,7 +302,7 @@ function drawIl(): void {
   interlaceRows(h).forEach((y, k) => {
     at[y] = k;
   });
-  /* 札は盤の縁に描く。横に長い絵でも、縮めて見せたときに色が分かる幅を取る */
+  /* ラベルは盤の縁に描く。横に長い画像でも、縮めて見せたときに色が分かる幅を取る */
   const rim = Math.max(0.9, w * 0.035),
     art0 = paintArt($<HTMLCanvasElement>('#cv-il0'), a, w, h, (x, y) => (y * w + x < d0.n ? true : null), {
       rim,
@@ -346,7 +346,7 @@ function setPlay(on: boolean): void {
   if (on) {
     const v = cur(),
       t = dir$.value === 'e' ? v.enc : v.tr;
-    /* 終わりにいるなら頭から */
+    /* 終わりにいるなら先頭から */
     if (step >= t.n - 1) step = 0;
     playT = setInterval(() => {
       const u = cur(),
@@ -396,9 +396,9 @@ onThemeChange(() => {
 
 /* ---------- ファイル ---------- */
 const FAIL: Record<Fail, string> = {
-  'not-gif': 'GIF として読めませんでした',
+  'not-gif': 'GIF として読めませんでした。',
   'too-big': `画面が大きすぎます（${cnt(MAX_PIXELS)} 画素まで）`,
-  'no-frame': 'フレームがありません',
+  'no-frame': 'フレームがありません。',
 };
 const isGif = (b: Uint8Array): boolean => b.length >= 3 && b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46;
 async function loadFile(f: File): Promise<void> {
@@ -430,7 +430,7 @@ async function loadFile(f: File): Promise<void> {
     open();
   } catch (e) {
     ms.className = 'msg er';
-    const m = e instanceof Error && Object.values(FAIL).includes(e.message) ? e.message : '画像として読めませんでした';
+    const m = e instanceof Error && Object.values(FAIL).includes(e.message) ? e.message : '画像として読めませんでした。';
     ms.textContent = `${f.name}: ${m}`;
   }
 }

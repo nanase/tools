@@ -10,12 +10,12 @@ import '../tools/gif/style.css';
 import { CHAPTERS, COLOR_CHOICES, DITHER_CHOICES, SAMPLE_CHOICES } from '../tools/gif/params';
 import Theory from '../tools/gif/Theory.astro';
 ---
-<ToolLayout id="gif" note="画像はこの端末の中だけで処理し、送信しません。符号化と復号はこのツールの実装によるものです。">
+<ToolLayout id="gif" note="画像はこの端末の中だけで処理し、送信しません。符号化と復号には、このツールに組み込んだ実装を使います。">
   <Fragment slot="desc">GIF の LZW 圧縮で辞書が育つ様子を 1 符号ずつ追います。</Fragment>
 
   <div class="gf-root" id="gf-root">
     <div class="gf-src" id="src">
-      <span class="gf-srcl" id="src-l">見本</span>
+      <span class="gf-srcl" id="src-l">サンプル</span>
       <div class="seg gf-srcb">
         <div class="gf-seg" id="p-smp" role="group" aria-labelledby="src-l">
           {SAMPLE_CHOICES.map(([v, l, t], i) => <button type="button" data-v={v} aria-pressed={i === 0 ? 'true' : 'false'} title={t}>{l}</button>)}
@@ -65,8 +65,8 @@ import Theory from '../tools/gif/Theory.astro';
       </div>
       <div class="gf-now" id="now"></div>
       <div class="gf-lz">
-        <div class="gf-chk gf-art"><canvas id="cv-grid" width="1" height="1" role="img" aria-label="画素の格子。いまの列を太い線、次の画素を破線で囲む"></canvas></div>
-        <div class="gf-treew" id="treew" tabindex="0" role="group" aria-label="辞書の木。いまの列の道すじを太い線で示す"><svg id="tree" aria-hidden="true"></svg></div>
+        <div class="gf-chk gf-art"><canvas id="cv-grid" width="1" height="1" role="img" aria-label="画素の格子。今の列を太い線、次の画素を破線で囲む"></canvas></div>
+        <div class="gf-treew" id="treew" tabindex="0" role="group" aria-label="辞書の木。今の列の経路を太い線で示す"><svg id="tree" aria-hidden="true"></svg></div>
       </div>
       <div class="tp gf-tp">
         <button type="button" class="tp-ib" id="nav-first" title="先頭へ戻す" aria-label="先頭へ戻す"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>

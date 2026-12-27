@@ -1,4 +1,4 @@
-/** 見本の画像の一覧。file は画像ファイル（768 × 512）、gen はブラウザの中で描く見本。c は初めの中心と拡大鏡の位置（違いの出る所） */
+/** サンプル画像の一覧。file は画像ファイル（768 × 512）、gen はブラウザの中で描く画像。c は最初の中心と拡大鏡の位置（違いの出る所） */
 import type { Img } from './resample';
 import { genDusk } from './samples/dusk';
 import { genNewspaper } from './samples/newspaper';

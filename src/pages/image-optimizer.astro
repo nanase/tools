@@ -23,7 +23,7 @@ const ICON_PIC = 'M4.5 5.5h15v13h-15zM4.5 15.5l4.5-4.5 4 4 2.5-2.5 4 4M15 9.25a1
     <div class="col c1">
       <Panel hid="hd-in" title="入力" class="a-in">
         <div class="ptab">
-          <FilePick btnId="fileBtn" inId="fileIn" msgId="m-file" accept="image/*" name="画像" msg="見本の画像" sub={`貼り付け（Ctrl+V・⌘V）、この枠か画像の枠へのドロップでも読み込む。PNG・JPEG・WebP など。${maxMp} M 画素まで`}>
+          <FilePick btnId="fileBtn" inId="fileIn" msgId="m-file" accept="image/*" name="画像" msg="サンプル画像" sub={`貼り付け（Ctrl+V・⌘V）、このパネルか画像のパネルへのドロップでも読み込む。PNG・JPEG・WebP など。${maxMp} M 画素まで`}>
             <button slot="btn" type="button" id="pasteBtn" title="クリップボードの画像を読み込む">貼り付け</button>
           </FilePick>
           <ChoiceRow k="fmt" name="形式" sub="探す形式。自動は JPEG・PNG・WebP のすべて" choices={FORMATS} value="auto" />
@@ -31,7 +31,7 @@ const ICON_PIC = 'M4.5 5.5h15v13h-15zM4.5 15.5l4.5-4.5 4 4 2.5-2.5 4 4M15 9.25a1
           <ChoiceRow k="quant" name="PNG の減色" sub="色を 256 色以下に減らした PNG も候補にする（非可逆）" choices={QUANTS} value="on" />
         </div>
         <More id="g-in"><div class="ptab">
-          <ChoiceRow k="bg" name="透明の背景" sub="透明な所を塗る色。透明を持てない JPEG に使い、PSNR もこの色で塗ってから測る" choices={BGS} value="white" />
+          <ChoiceRow k="bg" name="透明の背景" sub="透明な所を塗る色。透明を持てない JPEG に使い、PSNR もこの色で塗ってから計算する" choices={BGS} value="white" />
           <ChoiceRow k="kind" name="PSNR の色" sub="下限と比べる PSNR。RGB は 3 チャンネルの差、Y は明るさの差だけ" choices={KINDS} value="rgb" />
         </div></More>
       </Panel>
@@ -39,15 +39,15 @@ const ICON_PIC = 'M4.5 5.5h15v13h-15zM4.5 15.5l4.5-4.5 4 4 2.5-2.5 4 4M15 9.25a1
       <Panel hid="hd-out" title="計算結果" class="a-out">
         <div slot="aux" class="io-split">
           <button type="button" class="io-save" id="saveBtn" title="選んだ候補のファイルを保存" disabled><svg class="ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d={ICON_SAVE}/></svg>保存</button>
-          <button type="button" class="io-more" id="moreBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="io-menu" aria-label="ほかの取り出し方" title="ほかの取り出し方" disabled><svg class="io-caret" viewBox="0 0 9 6" aria-hidden="true"><path d="M.5 1L4.5 5L8.5 1"/></svg></button>
-          <ul class="io-menu" id="io-menu" role="menu" aria-label="ほかの取り出し方" hidden>
+          <button type="button" class="io-more" id="moreBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="io-menu" aria-label="ほかの保存方法" title="ほかの保存方法" disabled><svg class="io-caret" viewBox="0 0 9 6" aria-hidden="true"><path d="M.5 1L4.5 5L8.5 1"/></svg></button>
+          <ul class="io-menu" id="io-menu" role="menu" aria-label="ほかの保存方法" hidden>
             <li role="none"><button type="button" role="menuitem" id="uriBtn" tabindex="-1"><svg class="ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d={ICON_URI}/></svg><span class="two"><span>データ URI のコピー</span><small>HTML や CSS に埋め込める文字列</small></span></button></li>
             <li role="none"><button type="button" role="menuitem" id="copyBtn" tabindex="-1"><svg class="ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d={ICON_PIC}/></svg><span class="two"><span>画像のコピー</span><small>最適化なしの PNG として貼り付け</small></span></button></li>
           </ul>
         </div>
         <!-- 読む順: 大きさ → 形式と設定 → 画質（判定に使う PSNR は太字）→ そのほか -->
         <dl class="metrics">
-          <div class="m m-main"><dt>ファイルの大きさ</dt><dd><span class="io-size"><span id="o-size">—</span><a class="io-st" id="o-st" href="#hd-cand" title="候補の枠へ"><i class="io-ic" id="o-ic" aria-hidden="true"></i><span id="o-stt"></span></a></span><span class="m-sub mono" id="o-sizes"></span><span class="m-note" id="o-warn" aria-live="polite"></span></dd></div>
+          <div class="m m-main"><dt>ファイルの大きさ</dt><dd><span class="io-size"><span id="o-size">—</span><a class="io-st" id="o-st" href="#hd-cand" title="候補のパネルへ"><i class="io-ic" id="o-ic" aria-hidden="true"></i><span id="o-stt"></span></a></span><span class="m-sub mono" id="o-sizes"></span><span class="m-note" id="o-warn" aria-live="polite"></span></dd></div>
           <div class="m m-wide io-fm"><dt>形式</dt><dd><span id="o-fmt">—</span><span class="io-fms mono" id="o-fmts"></span></dd></div>
           <div class="m" id="m-rgb"><dt>PSNR（RGB）</dt><dd id="o-prgb">—</dd></div>
           <div class="m" id="m-y"><dt>PSNR（Y）</dt><dd id="o-py">—</dd></div>
@@ -66,7 +66,7 @@ const ICON_PIC = 'M4.5 5.5h15v13h-15zM4.5 15.5l4.5-4.5 4 4 2.5-2.5 4 4M15 9.25a1
           <span class="stag" id="iv-lg"></span>
           <span class="stag iv-st" id="iv-st" aria-live="polite"></span>
         </div>
-        <div class="iv" id="iv" tabindex="0" role="group" aria-roledescription="画像" aria-label="画像。押した所を下に拡大する。矢印キーで拡大する所を動かす">
+        <div class="iv" id="iv" tabindex="0" role="group" aria-roledescription="画像" aria-label="画像。クリックした位置を下に拡大する。矢印キーで拡大する位置を動かす">
           <canvas id="cv-img" width={512} height={384}></canvas>
           <svg class="ov" id="ov-img" viewBox="0 0 512 384" preserveAspectRatio="none" aria-hidden="true"><rect class="zr o" id="ov-zo"/><rect class="zr i" id="ov-zi"/></svg>
         </div>
@@ -75,14 +75,14 @@ const ICON_PIC = 'M4.5 5.5h15v13h-15zM4.5 15.5l4.5-4.5 4 4 2.5-2.5 4 4M15 9.25a1
           <figure><figcaption id="zc1">最適化後</figcaption><div class="zw" data-z="1"><canvas id="cv-z1" width="32" height="32"></canvas></div></figure>
         </div>
         <More id="g-img" title="表示の設定"><div class="ana2">
-          <div class="ptab"><ChoiceRow k="zoom" name="拡大する範囲" sub="押した所のまわりを最近傍で拡大する" choices={ZOOMS.map((v) => [v, `${v} 画素`] as const)} value={32} /></div>
+          <div class="ptab"><ChoiceRow k="zoom" name="拡大する範囲" sub="クリックした位置の周りを最近傍補間で拡大する" choices={ZOOMS.map((v) => [v, `${v} 画素`] as const)} value={32} /></div>
           <div class="ptab"><ChoiceRow k="gain" name="差の強調" sub="差の表示で、元との差を何倍にして描くか" choices={GAINS.map((v) => [v, `×${v}`] as const)} value={4} /></div>
         </div></More>
       </Panel>
     </div>
 
     <Panel hid="hd-cand" title="候補" class="a-cand">
-      <LedToggle slot="aux" id="runBtn" label="探索" on title="候補を探す。もう一度押すと止める" />
+      <LedToggle slot="aux" id="runBtn" label="探索" on title="候補を探す。もう一度クリックすると止める" />
       <div class="sbar">
         <span class="stag" id="c-st">—</span>
         <span class="stag">経過 <b id="c-time">0:00</b></span>

@@ -12,7 +12,7 @@ export interface ImgJob {
   h: number;
   rgba: Uint8ClampedArray;
 }
-/** 符号化して、自前の復号器で戻す */
+/** 符号化して、独自のデコーダで復号する */
 export interface EncJob {
   kind: 'enc';
   id: number;

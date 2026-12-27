@@ -1,4 +1,4 @@
-/** キャンバスに描く部品: 絵・差・動きベクトル・コマごとのデータ量・押したブロックの中身 */
+/** キャンバスに描く部品: 画像・差・動きベクトル・コマごとのデータ量・クリックしたブロックの中身 */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { comma } from '@lib/num/format';
 import { cssVars } from '@lib/ui/theme';
@@ -6,7 +6,7 @@ import { type Coded, diffRgba, INTRA, MB, MB_BITS, type Pic, SKIP, toRgba } from
 import { COLS, H, W } from './scenes';
 
 type G = CanvasRenderingContext2D;
-/** 選んだブロックと、その写し元の線の色。映像の上に描くので、配色で変えない */
+/** 選んだブロックと、その参照元の線の色。映像の上に描くので、配色で変えない */
 export const PICKED = '#ff7a2e';
 const SOURCE = '#5fd0ea';
 /** 差を強めて表示する倍率と、動きベクトルを伸ばす倍率（画面の凡例にも書いてある） */
@@ -103,7 +103,7 @@ function stray(c: Coded, i: number): number {
   const mid = (a: number[]): number => a.sort((p, q) => p - q)[a.length >> 1];
   return Math.hypot(c.mv[i * 2] - mid(xs), c.mv[i * 2 + 1] - mid(ys)) / 4;
 }
-/** 動いたブロックを、今の位置の丸と、写し元へ薄くなる線で描く。s は表示の倍率で、room [px] 四方に 1 つだけ描く */
+/** 動いたブロックを、今の位置の丸と、参照元へ薄くなる線で描く。s は表示の倍率で、room [px] 四方に 1 つだけ描く */
 export function vectors(g: G, c: Coded, rec: Pic, s: number, room: number): void {
   const k = Math.max(1, Math.ceil(room / (MB * s))),
     best = new Map<number, readonly [i: number, t: number]>();
@@ -188,14 +188,14 @@ export function bars(cv: HTMLCanvasElement, coded: readonly (Coded | undefined)[
   g.fillRect(0, base, w, 1);
 }
 
-/* ---------- 押したブロックの中身 ---------- */
+/* ---------- クリックしたブロックの中身 ---------- */
 export interface Sheets {
   prev: HTMLCanvasElement;
   pred: HTMLCanvasElement;
   diff: HTMLCanvasElement;
   cur: HTMLCanvasElement;
 }
-/** ビット数のバーを絵の横に並べる幅 */
+/** ビット数のバーを画像の横に並べる幅 */
 const WIDE = 1000;
 /** diff は動き補償なしのコマ。ベクトルを書かない */
 export function block(cv: HTMLCanvasElement, c: Coded, i: number, im: Sheets, diff: boolean): void {
@@ -224,7 +224,7 @@ export function block(cv: HTMLCanvasElement, c: Coded, i: number, im: Sheets, di
       text(g, name, X(n) + T / 2, y0 - 8, ink, { align: 'center' });
     };
   g.imageSmoothingEnabled = false;
-  /* 写し元のまわり。白い点線は今のブロックと同じ場所 */
+  /* 参照元の周り。白い点線は今のブロックと同じ場所 */
   if (!intra) {
     const R = Math.max(34, Math.min(120, 18 + 2 * Math.max(Math.abs(mx), Math.abs(my)))),
       k = T / R,
@@ -255,7 +255,7 @@ export function block(cv: HTMLCanvasElement, c: Coded, i: number, im: Sheets, di
     text(g, '前のコマ', X(0) + T / 2, y0 - 8, css('--ink-2'), { align: 'center' });
     arrow(g, X(0) + T + 6, mid, X(1) - 6, mid, css('--ch2'), wide ? 9 : 7);
   }
-  tile(1, im.pred, intra ? '周りから予測' : '写し元', css('--ch2'));
+  tile(1, im.pred, intra ? '周りから予測' : '参照元', css('--ch2'));
   tile(2, im.diff, '残差', css('--ch1'));
   tile(3, im.cur, '今のコマ', PICKED);
   text(g, '＋', X(2) - sep / 2, mid + 7, ink, { size: 18, align: 'center' });

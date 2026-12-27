@@ -1,11 +1,11 @@
 /**
- * 映像を 3 つの書き方で符号化する。仕事をワーカーへ配り、計算できたコマから渡す。
+ * 映像を 3 つの記録方法で符号化する。仕事をワーカーへ配り、計算できたコマから渡す。
  * ワーカーを使えないときは、メインスレッドで 1 コマずつ計算する
  */
 import { type Coded, METHODS, type Method, type Pic } from './codec';
 import { type Done, type Job, jobsOf, runJob } from './job';
 
-/** 1 つの書き方の結果。まだ計算していないコマは undefined */
+/** 1 つの記録方法の結果。まだ計算していないコマは undefined */
 export interface Track {
   coded: (Coded | undefined)[];
   rec: (Pic | undefined)[];
@@ -32,7 +32,7 @@ export class Engine {
   /** @param onFrame 1 コマ計算できるたびに呼ぶ */
   constructor(private readonly onFrame: () => void) {}
 
-  /** 前の計算をやめて、src を計算し直す。first の書き方から先に計算する */
+  /** 前の計算をやめて、src を計算し直す。first の記録方法から先に計算する */
   run(src: readonly Pic[], step: number, gop: number, first: Method): void {
     this.turn++;
     for (const w of this.busy.keys()) w.terminate();

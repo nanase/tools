@@ -1,4 +1,4 @@
-/** 織物と編み物の見本。どれも同じ模様の繰り返しで、8 色まで */
+/** 織物と編み物のサンプル画像。どれも同じ模様の繰り返しで、8 色まで */
 import { parseRgb } from '@lib/gfx/color';
 
 function paint(w: number, h: number, colors: readonly string[], at: (x: number, y: number) => number) {

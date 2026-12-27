@@ -13,7 +13,7 @@ import { GAINS, HUFFS, MAX_SIDE, QTABS, QUALITY, SUBS, UPS, VIEWS, ZOOMS } from 
 import Theory from '../tools/jpeg/Theory.astro';
 
 const C64 = Array.from({ length: 64 }, (_, i) => i);
-/** 段 3〜7 の読み値の最も長い例（読み値が変わっても段の高さを保つ） */
+/** 段 3〜7 の説明の最も長い例（説明が変わっても段の高さを保つ） */
 const RD_PH: Record<string, string> = {
   '3': 'f(7, 7) = 255（−128 で −128）',
   '4': 'DC −1024.00 = 8 × (−128.00 − 128)',
@@ -24,28 +24,28 @@ const RD_PH: Record<string, string> = {
 /** 8×8 の数値の表（中身は client.ts が入れる） */
 const mx = (id: string, label: string) => ({ id, label });
 const MX = {
-  px: mx('mx-px', '8×8 の標本'),
+  px: mx('mx-px', '8×8 のサンプル値'),
   dct: mx('mx-dct', 'DCT 係数'),
   q: mx('mx-q', '量子化テーブル'),
   s: mx('mx-s', '量子化した係数'),
   rec: mx('mx-rec', '復号した画素'),
 };
 ---
-<ToolLayout id="jpeg" note="画像はこの端末の中だけで処理し、送信しません。符号化と復号はこのツールの実装によるものです。" toast>
-  <Fragment slot="desc">画像を JPEG（ベースライン）に符号化する過程を、色の変換と色差の間引き、8×8 のブロックの DCT と量子化、ジグザグ走査とランレングス、ハフマン符号のビット列まで順に見せます。画像の上でブロックを選ぶと、そのブロックの途中の値が並びます。符号化した画像の画質と大きさを比べ、JPEG ファイルとして保存もできます。</Fragment>
+<ToolLayout id="jpeg" note="画像はこの端末の中だけで処理し、送信しません。符号化と復号には、このツールに組み込んだ実装を使います。" toast>
+  <Fragment slot="desc">画像を JPEG（ベースライン）に符号化する過程を順に見せます。色の変換と色差の間引き、8×8 のブロックの DCT と量子化、ジグザグ走査とランレングスを経て、ハフマン符号のビット列になります。画像の上でブロックを選ぶと、そのブロックの途中の値を表示します。符号化した画像の画質と大きさを比べ、JPEG ファイルとして保存もできます。</Fragment>
 
   <div class="tgrid" data-l="own">
     <div class="col c1">
       <Panel hid="hd-in" title="入力" class="a-in">
-        <Seg slot="aux" id="p-src" label="画像" choices={[['sample', '見本', '机の上の静物の絵'], ['file', 'ファイル', 'この端末の画像ファイル']]} value="sample" nosave />
+        <Seg slot="aux" id="p-src" label="画像" choices={[['sample', 'サンプル画像', '机の上の静物の画像'], ['file', 'ファイル', 'この端末の画像ファイル']]} value="sample" nosave />
         <div class="ptab" id="in-tab" data-src="sample">
-          <FilePick btnId="fileBtn" inId="fileIn" msgId="m-file" accept="image/*" sub={`PNG・JPEG・WebP など。この枠か画像の枠へドロップも可。長い辺が ${MAX_SIDE} 画素を超える画像は縮小、透明な所は白`} />
+          <FilePick btnId="fileBtn" inId="fileIn" msgId="m-file" accept="image/*" sub={`PNG・JPEG・WebP など。このパネルか画像のパネルへのドロップも可。長い辺が ${MAX_SIDE} 画素を超える画像は縮小、透明な所は白`} />
           <ParamRow d={QUALITY} />
-          <ChoiceRow k="sub" name="色差の間引き" sub="Cb・Cr の標本を減らす割合。人の目は色の細かさに鈍いので、色差を間引いても見た目は変わりにくい" choices={SUBS} value="420" />
+          <ChoiceRow k="sub" name="色差の間引き" sub="Cb・Cr のサンプル数を減らす割合。人の目は色の細かさに鈍いので、色差を間引いても見た目は変わりにくい" choices={SUBS} value="420" />
           <ChoiceRow k="qt" name="量子化テーブル" sub="周波数ごとの量子化の粗さの基準。品質で拡大縮小して使う" choices={QTABS} value="k" />
         </div>
         <More id="g-in"><div class="ptab">
-          <ChoiceRow k="huff" name="ハフマン表" sub="記号に割り当てる符号の表。画質は変わらず、大きさだけが変わる" choices={HUFFS} value="std" />
+          <ChoiceRow k="huff" name="ハフマン表" sub="記号に割り当てる符号の表。画質は変わらず、ファイルの大きさだけが変わる" choices={HUFFS} value="std" />
           <ChoiceRow k="up" name="色差の補間" sub="復号するときに、間引いた色差を画素の数に戻す方法。符号化したファイルは変わらない" choices={UPS} value="lin" />
         </div></More>
       </Panel>
@@ -78,7 +78,7 @@ const MX = {
           <span class="stag" id="iv-lg"></span>
           <span class="stag iv-st hw" id="iv-st" data-ph="計算中…" aria-live="polite"></span>
         </div>
-        <div class="iv" id="iv" tabindex="0" role="group" aria-roledescription="画像" aria-label="画像。押した所の 8×8 のブロックを選ぶ。矢印キーで選んだブロックを動かす">
+        <div class="iv" id="iv" tabindex="0" role="group" aria-roledescription="画像" aria-label="画像。クリックした位置の 8×8 のブロックを選ぶ。矢印キーで選んだブロックを動かす">
           <canvas id="cv-img" width={512} height={384}></canvas>
           <svg class="ov" id="ov-img" viewBox="0 0 512 384" preserveAspectRatio="none" aria-hidden="true"><rect class="zr" id="ov-zr"/><rect class="sel o" id="ov-so"/><rect class="sel i" id="ov-si"/></svg>
         </div>
@@ -88,7 +88,7 @@ const MX = {
           <figure><figcaption id="zc1">復号</figcaption><div class="zw" data-z="1"><canvas id="cv-z1" width="32" height="32"></canvas><svg class="ov zg" id="ov-z1" viewBox="0 0 32 32" aria-hidden="true"></svg></div></figure>
         </div>
         <More id="g-img" title="表示の設定"><div class="ana2">
-          <div class="ptab"><ChoiceRow k="zoom" name="拡大する範囲" sub="選んだブロックのまわりを最近傍で拡大する。格子は 8×8 のブロックの境目" choices={ZOOMS.map((v) => [v, `${v} 画素`] as const)} value={32} /></div>
+          <div class="ptab"><ChoiceRow k="zoom" name="拡大する範囲" sub="選んだブロックの周りを最近傍補間で拡大する。格子は 8×8 のブロックの境目" choices={ZOOMS.map((v) => [v, `${v} 画素`] as const)} value={32} /></div>
           <div class="ptab"><ChoiceRow k="gain" name="差の強調" sub="差の表示で、元との差を何倍にして描くか" choices={GAINS.map((v) => [v, `×${v}`] as const)} value={4} /></div>
         </div></More>
       </Panel>

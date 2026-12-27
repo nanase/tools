@@ -1,4 +1,4 @@
-/** SVG テーマのページの入口: コード → 無害化 → ライト・ダークの 2 画面 */
+/** SVG テーマのページのエントリポイント: コード → 無害化 → ライト・ダークの 2 画面 */
 
 import { initToolPage } from '@lib/page/tool-page';
 import { $ } from '@lib/ui/dom';
@@ -29,7 +29,7 @@ function say(el: HTMLElement, cls: '' | 'er' | 'pv', text: string): void {
 function setRun(hold: boolean): void {
   run.classList.toggle('hold', hold);
   (run.firstElementChild as HTMLElement).textContent = hold ? 'HOLD' : 'RUN';
-  run.title = hold ? 'コードを読めないため、最後に読めた状態を表示しています' : '';
+  run.title = hold ? 'コードを解析できないため、最後に解析できた状態を表示しています' : '';
 }
 
 /* ---------- コード → プレビュー ---------- */
@@ -90,7 +90,7 @@ function update(): void {
       old = urls[i];
     urls[i] = u;
     im.onerror = () => {
-      if (urls[i] === u) say(codeMsg, 'er', '画像として描けませんでした');
+      if (urls[i] === u) say(codeMsg, 'er', '画像として表示できませんでした。');
     };
     im.src = u;
     im.hidden = false;
@@ -173,7 +173,7 @@ let base: string | null = null,
 function syncSel(): void {
   sel.value = baseId && ta.value === base ? baseId : '';
 }
-/** 書き換えたコードがあれば、捨ててよいかを確かめる */
+/** 書き換えたコードがあれば、破棄してよいかを確認する */
 const mayDiscard = (q: string): boolean =>
   !ta.value.trim() || ta.value === base || confirm(`書き換えたコードは保存されません。${q}`);
 function setCode(text: string, id = ''): void {
@@ -196,14 +196,14 @@ const MAX = 5 * 1024 * 1024;
 async function loadFile(f: File | undefined): Promise<void> {
   if (!f) return;
   if (f.size > MAX) {
-    say(codeMsg, 'er', `「${f.name}」は 5 MB を超えるため開けません`);
+    say(codeMsg, 'er', `「${f.name}」は 5 MB を超えるため開けません。`);
     return;
   }
   if (!mayDiscard(`「${f.name}」を開きますか？`)) return;
   try {
     setCode(await f.text());
   } catch {
-    say(codeMsg, 'er', `「${f.name}」を読めませんでした`);
+    say(codeMsg, 'er', `「${f.name}」を読み込めませんでした。`);
   }
 }
 const file = $<HTMLInputElement>('#file');

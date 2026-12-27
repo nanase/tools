@@ -1,6 +1,6 @@
 /* PNG のページだけのスタイル（共通は src/styles/site.css、16 進ダンプは lib/imgfmt/hexdump.css） */
 
-/* 枠の並び。スマホは 入力 → 画像 → 計算結果 → フィルタの比較 → 行の符号化 → ハフマン表 → ファイルの構成 → 式。
+/* パネルの並び。スマホは 入力 → 画像 → 計算結果 → フィルタの比較 → 行の符号化 → ハフマン表 → ファイルの構成 → 式。
    PC は左の列に 入力・計算結果、右の列に 画像、その下に全幅で残り */
 .pgrid .a-in{order:1}.pgrid .a-img{order:2}.pgrid .a-out{order:3}.pgrid .a-cmp{order:4}.pgrid .a-row{order:5}.pgrid .a-huf{order:6}.pgrid .a-file{order:7}.pgrid .a-thy{order:8}
 @media (--pc){
@@ -14,7 +14,7 @@
 .leg i{display:inline-block;width:10px;height:10px;margin:0 4px 0 10px;border-radius:2px}
 .leg i:first-child{margin-left:6px}
 
-/* 枠の右上のボタン */
+/* パネルの右上のボタン */
 .seg button:disabled{opacity:.45;cursor:default;color:var(--ink-3)}
 
 /* 入力: ファイルの行はファイルのときだけ、対象の行は PNG ファイルのときだけ */
@@ -24,7 +24,7 @@
 .ng{color:var(--warn)}
 
 /* ---------- 画像 ---------- */
-/* 画像の左に行ごとのフィルタの帯。透明な所は市松で見せる */
+/* 画像の左に行ごとのフィルタの列。透明な所は市松模様で見せる */
 .eiv{display:grid;grid-template-columns:10px minmax(0,1fr);gap:4px;align-items:stretch;max-width:min(100%,calc(var(--ivh,720px) * var(--ar,1.333) + 14px));margin:0 auto}
 .fband{position:relative;border:1px solid var(--line)}
 .fband canvas{position:absolute;inset:0;display:block;width:100%;height:100%;image-rendering:pixelated}

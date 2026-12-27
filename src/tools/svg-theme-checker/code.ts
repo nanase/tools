@@ -177,7 +177,7 @@ export function hl(s: string): string {
   return o;
 }
 
-/** 色分けした写しの HTML。末尾が改行のとき、textarea と同じ高さにするため 1 行足す */
+/** 色分けしたコピーの HTML。末尾が改行のとき、textarea と同じ高さにするため 1 行足す */
 export const hlHtml = (v: string): string => hl(v) + (v.endsWith('\n') || !v ? ' ' : '');
 
 /** 行数 */
@@ -202,7 +202,7 @@ export interface Edit {
 }
 /**
  * Tab・Shift+Tab の字下げ。複数行にかからない Tab は空白 2 つを入れる。
- * それ以外は選択にかかる行の頭に空白 2 つを足す（戻すときは空白 1〜2 つかタブ 1 つを除く）
+ * それ以外は選択にかかる行の先頭に空白 2 つを足す（戻すときは空白 1〜2 つかタブ 1 つを除く）
  */
 export function indentEdit(v: string, a: number, b: number, out: boolean): Edit {
   if (!out && !v.slice(a, b).includes('\n')) return { from: a, to: b, text: '  ' };
@@ -216,7 +216,7 @@ export function indentEdit(v: string, a: number, b: number, out: boolean): Edit 
     .join('\n');
   return { from: ls, to: le, text: nb, sel: [ls, ls + nb.length] };
 }
-/** Enter: 改行して、今の行の頭の空白を引き継ぐ */
+/** Enter: 改行して、今の行の先頭の空白を引き継ぐ */
 export function newlineEdit(v: string, a: number, b: number): Edit {
   const ls = v.lastIndexOf('\n', a - 1) + 1;
   return { from: a, to: b, text: `\n${/^[ \t]*/.exec(v.slice(ls, a))?.[0] ?? ''}` };

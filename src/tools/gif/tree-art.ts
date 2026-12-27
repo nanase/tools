@@ -1,4 +1,4 @@
-/** 辞書の木の絵。釉薬のタイルを真ちゅうの金具でつなぐ */
+/** 辞書の木の図。釉薬のタイルを真ちゅうの金具でつなぐ */
 import type { Tree } from './model';
 
 export interface TreeLook {
@@ -22,7 +22,7 @@ export interface TreeDrawing {
 const css = (r: readonly number[]): string => `rgb(${r.join(',')})`;
 const lum = (r: readonly number[]): number => (r[0] * 0.3 + r[1] * 0.6 + r[2] * 0.1) / 255;
 
-/** 番号の色: 暗い面に白、明るい面に黒（クラスなし）、透過は地の文字色 */
+/** 番号の色: 暗い面に白、明るい面に黒（クラスなし）、透過は通常の文字色 */
 const tone = (r: readonly number[] | null): string => (r ? (lum(r) <= 0.55 ? ' class="gf-w"' : '') : ' class="gf-g"');
 
 const CHK = (id: string, s: number): string =>
