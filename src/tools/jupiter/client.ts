@@ -7,6 +7,7 @@ import { dot, mul, sub, unit, type Vec3 } from '@lib/astro/vec';
 import { SitePicker } from '@lib/geo/site';
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { watchGLLoss } from '@lib/gfx/context-loss';
+import { perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { GRS_LAST, GRS_LAST_JD, grsL2, MAPS, type MapInfo, nearestMap } from '@lib/planet/bodies/jupiter/grs';
 import { GM_JUP, INNER, innerPos, JUPITER_MODEL as M, MOONS, w1, w2 } from '@lib/planet/bodies/jupiter/model';
@@ -16,11 +17,19 @@ import { lightCurve, orbitTop, season } from '@lib/planet/figs';
 import { AllMoons } from '@lib/planet/page/all-moons';
 import { TimeBand } from '@lib/planet/page/band';
 import { clockPicker, nowJd, PageClock } from '@lib/planet/page/clock';
-import { dms, idle, minus, p2, txt, wrap, wrap180 } from '@lib/planet/page/format';
+import { idle, minus, p2, txt, wrap, wrap180 } from '@lib/planet/page/format';
 import { bindKeys, opposition, showKeys } from '@lib/planet/page/keys';
-import { labelUp, labelWidth, labelX } from '@lib/planet/page/label';
+import { LabelBoard, labelUp } from '@lib/planet/page/label';
 import { localTime } from '@lib/planet/page/local-time';
-import { initPlanetFullscreen, MainView, shadowLabels } from '@lib/planet/page/main-view';
+import {
+  bySize,
+  initPlanetFullscreen,
+  MainView,
+  nameTag,
+  type Outside,
+  shadowLabels,
+  sideTags,
+} from '@lib/planet/page/main-view';
 import { moonLooks, moonState } from '@lib/planet/page/moon-state';
 import { Nights, visibleAt } from '@lib/planet/page/night';
 import { OrbitTop } from '@lib/planet/page/orbit-top';
@@ -28,10 +37,11 @@ import { bindSeason } from '@lib/planet/page/season';
 import { MoonWiggle } from '@lib/planet/page/wiggle';
 import { PlanetRenderer } from '@lib/planet/render';
 import { altFast, SUN_SET, sunAlt } from '@lib/planet/sky';
-import { edgeDir, type Orient, planetUniforms, screenOf } from '@lib/planet/view';
+import { type Orient, planetUniforms, screenOf } from '@lib/planet/view';
+import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
 import { secOfDay } from '@lib/ui/date-picker-core';
-import { $, esc } from '@lib/ui/dom';
+import { $ } from '@lib/ui/dom';
 import { store } from '@lib/ui/store';
 import { storedFinite } from '@lib/ui/stored';
 
@@ -191,6 +201,10 @@ function mapShift(): number {
   return wrap180(l3 - mapOn.grsL3) * D;
 }
 
+/** 映像と並びの、名前の置き場所 */
+const mainNames = new LabelBoard();
+const stripNames = new LabelBoard(4);
+
 function drawMain(): void {
   if (!renderer) return;
   renderer.fit();
@@ -209,10 +223,16 @@ function drawMain(): void {
   /* 名前と影 */
   const h: string[] = [];
   const rs = st.diam / 2;
-  const edgeL: number[] = [];
-  const edgeR: number[] = [];
+  mainNames.begin(L.H, clock.playing ? perfNow() : null);
+  for (const [k, m] of MOONS.entries()) {
+    const [sx, sy] = screenOf(M, st, mode, g.moons[k]);
+    if (!moonState(M, g, k).oc) mainNames.dot(L.cx + sx * L.rad, L.cy - sy * L.rad, (m.r / M.re) * L.rad);
+  }
   if (nm$.value === 'on') {
-    MOONS.forEach((m, k) => {
+    /* 窓の外の衛星。図の中の名前をすべて置いてから、惑星に近い順に端へ置く */
+    const outside: Outside[] = [];
+    for (const k of bySize(MOONS)) {
+      const m = MOONS[k];
       const [sx, sy, sz] = screenOf(M, st, mode, g.moons[k]);
       const px = L.cx + sx * L.rad,
         py = L.cy - sy * L.rad;
@@ -222,29 +242,14 @@ function drawMain(): void {
       if (px >= 0 && px <= L.W && py >= 0 && py <= L.H) {
         const r = (m.r / M.re) * L.rad;
         const up = labelUp(inBody && sz < 0, py, r, !!note, L.H);
-        const lx = labelX(px, labelWidth(m.name, note), L.W);
-        h.push(
-          `<span class="pn-sl${up ? ' pn-up' : ''}" style="left:${lx.toFixed(1)}px;top:${(up ? py - r - 4 : py + r + 4).toFixed(1)}px">${esc(m.name)}${note ? `<small>${note}</small>` : ''}</span>`,
-        );
+        h.push(nameTag(mainNames, L.W, { name: m.name, note, px, above: py - r - 4, below: py + r + 4, up }));
       } else if (Math.abs(py - L.cy) < L.H) {
         const sep = Math.hypot(...skyOffset(g, g.moons[k], M.re)) * rs;
-        const { left, arrow } = edgeDir(px, py, L.W);
-        /* 同じ側のラベルは重ならないよう、空いている上か下へずらす */
-        const used = left ? edgeL : edgeR;
-        const lo = 44,
-          hi = L.H - 72;
-        const base = Math.max(lo, Math.min(hi, py - 10));
-        const top =
-          Array.from({ length: L.H }, (_, i) => base + (i % 2 ? 2 : -2) * ((i + 1) >> 1)).find(
-            (y) => y >= lo && y <= hi && !used.some((u) => Math.abs(u - y) < 34),
-          ) ?? base;
-        used.push(top);
-        h.push(
-          `<span class="pn-edge ${left ? 'pn-l' : 'pn-r'}" style="top:${top.toFixed(0)}px">${left ? `${arrow} ` : ''}${esc(m.name)}${left ? '' : ` ${arrow}`}<br>${dms(sep)}</span>`,
-        );
+        outside[k] = { name: m.name, px, py, sep, r: m.r };
       }
-    });
-    if (sh$.value === 'on') h.push(...shadowLabels(M, st, mode, L, MOONS));
+    }
+    if (sh$.value === 'on') h.push(...shadowLabels(M, st, mode, L, MOONS, mainNames));
+    h.push(...sideTags(mainNames, L, outside.filter(Boolean)));
   }
   h.push(...innerMarks(or$.value, L.cx, L.cy, L.rad, L.W, L.H, nm$.value === 'on' && L.W >= 640));
   $('#labs').innerHTML = h.join('');
@@ -253,11 +258,10 @@ function drawMain(): void {
   txt('#v-lab2', bottomNote());
 }
 
-/** 内側の 4 個の丸と名前。木星の裏のものは出さない。名前は互いに重なるなら出さない */
+/** 内側の 4 個の丸と名前。木星の裏のものは出さない。名前はほかの名前と重なるなら出さない */
 function innerMarks(mode: Orient, cx: number, cy: number, rad: number, W: number, H: number, names: boolean): string[] {
   const g = st.geo;
   const out: string[] = [];
-  const used: [number, number][] = [];
   /* 大きなものから名前を置く */
   for (const k of [2, 3, 0, 1]) {
     const [nm] = INNER[k];
@@ -269,12 +273,8 @@ function innerMarks(mode: Orient, cx: number, cy: number, rad: number, W: number
     if (px < 0 || px > W || py < 0 || py > H) continue;
     out.push(`<span class="pn-sd pn-sm" style="left:${px.toFixed(1)}px;top:${py.toFixed(1)}px"></span>`);
     /* 図の端のラベルと重なる所には名前を出さない */
-    if (!names || px < 130 || px > W - 130 || used.some(([a, b]) => Math.abs(a - px) < 56 && Math.abs(b - py) < 14))
-      continue;
-    used.push([px, py]);
-    out.push(
-      `<span class="pn-sl pn-si" style="left:${px.toFixed(1)}px;top:${(py + 4).toFixed(1)}px">${esc(nm)}</span>`,
-    );
+    if (!names || px < 130 || px > W - 130) continue;
+    out.push(nameTag(mainNames, W, { name: nm, px, above: py - 4, below: py + 4, fixed: true, cls: ' pn-si' }));
   }
   return out;
 }
@@ -289,6 +289,8 @@ function bottomNote(): string {
   if (mapOn) parts.push(`模様 ${mapOn.label}`);
   return parts.join(' · ');
 }
+
+const narrow = widthQuery('--max-640');
 
 /* ---------- 衛星の並び ---------- */
 const sview = $('#sview');
@@ -327,9 +329,12 @@ function drawStrip(): void {
   }
   const rs = st.diam / 2;
   const h: string[] = [];
-  /* 高さが足りないので、名前が横に重なる衛星は名前を上に出す */
-  const below: number[] = [];
-  MOONS.forEach((m, i) => {
+  stripNames.begin(H, clock.playing ? perfNow() : null);
+  for (const v of g.moons) {
+    const [sx, sy] = screenOf(M, st, mode, v);
+    if (Math.hypot(sx, sy) >= 1.05) stripNames.dot(W / 2 + sx * k, H / 2 - sy * k, 2.5);
+  }
+  for (const [i, m] of MOONS.entries()) {
     const [sx, sy] = screenOf(M, st, mode, g.moons[i]);
     const px = W / 2 + sx * k,
       py = H / 2 - sy * k;
@@ -339,18 +344,14 @@ function drawStrip(): void {
       h.push(
         `<span class="pn-sd${ms.oc ? ' pn-hid' : ms.ec ? ' pn-dim' : ''}" style="left:${px.toFixed(1)}px;top:${py.toFixed(1)}px"></span>`,
       );
-    if (nm$.value === 'on') {
-      const sep = Math.hypot(...skyOffset(g, g.moons[i], M.re)) * rs;
-      const lx = labelX(px, labelWidth(m.name), W).toFixed(1);
-      const up = !inBody && below.some((x) => Math.abs(x - px) < 50);
-      if (!inBody && !up) below.push(px);
-      h.push(
-        inBody
-          ? `<span class="pn-sl pn-up" style="left:${lx}px;top:${(H / 2 - rad - 6).toFixed(1)}px">${esc(m.name)}</span>`
-          : `<span class="pn-sl${up ? ' pn-up' : ''}" style="left:${lx}px;top:${(up ? py - 8 : py + 8).toFixed(1)}px">${esc(m.name)}<small>${(sep / 60).toFixed(1)}′</small></span>`,
-      );
-    }
-  });
+    if (nm$.value !== 'on') continue;
+    /* 木星の前と裏の衛星の名前は、木星の上か下に置く */
+    const d = inBody ? rad + 6 : 8;
+    const y = inBody ? H / 2 : py;
+    const sep = Math.hypot(...skyOffset(g, g.moons[i], M.re)) * rs;
+    const note = inBody || narrow.matches ? '' : `${(sep / 60).toFixed(1)}′`;
+    h.push(nameTag(stripNames, W, { name: m.name, note, px, above: y - d, below: y + d, up: inBody }));
+  }
   h.push(...innerMarks(mode, W / 2, H / 2, k, W, H, false));
   $('#slabs').innerHTML = h.join('');
   const fov = 2 * R * rs;
