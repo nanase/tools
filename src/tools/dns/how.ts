@@ -114,7 +114,7 @@ const fig = (label: string, body: string): string =>
 
 export const STEPS: readonly HowStep[] = [
   {
-    h: 'キャッシュサーバに問い合わせる',
+    h: '名前を問い合わせる',
     fig: fig('家の PC が www.example.com のアドレスをキャッシュサーバに問い合わせる図', asking()),
     p: '家の PC は、自分のキャッシュにアドレスがなければキャッシュサーバ（代わりに調べるサーバ）に問い合わせます。',
     anim: 4,
@@ -129,7 +129,7 @@ export const STEPS: readonly HowStep[] = [
     anim: 4.5,
   },
   {
-    h: '教わった先に問い合わせる',
+    h: '教わった先へ進む',
     fig: fig(
       'キャッシュサーバが com のサーバに問い合わせ、example.com の権威サーバを教わる図',
       round(1, 'ref', ['example.com', 'のサーバへ'], [57, 16]),

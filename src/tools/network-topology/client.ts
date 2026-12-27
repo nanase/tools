@@ -376,7 +376,7 @@ function showStats(s: Stats): void {
   setText('#nt-lf', lf.toFixed(1));
   setText('#nt-ld', ld.toFixed(1));
   setHtml('#nt-s-m', `エッジ <b>${s.m}</b> 本`);
-  setHtml('#nt-s-k', `1 ノードが道のりを知っているノード <b>${fixed1(s.know)}</b> 個`);
+  setHtml('#nt-s-k', `1 ノードが経路を知っている宛先 <b>${fixed1(s.know)}</b> 個`);
   setHtml('#nt-s-p', `受領 1 個あたりの転送 <b>${fixed1(s.per)}</b> 回`);
   setHtml('#nt-s-h', `受領までの平均 <b>${fixed1(s.hops)}</b> ホップ`);
   setHtml('#nt-s-c', `中継が最も多いノード 平均の <b>${fixed1(s.peak)}</b> 倍`);

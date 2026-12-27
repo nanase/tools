@@ -63,7 +63,7 @@ function capacity(): string {
     `<text class="rab-tx" x="17" y="41" text-anchor="middle" transform="rotate(-90 17 41)">台数</text>` +
     text(59, 60, '入れる台数') +
     `<g class="rab-k-over">${text(118, 27, '列が延びる')}</g>` +
-    `<g class="rab-k-dot"><circle class="rab-pt" cx="112" cy="43" r="4"/>${text(118, 46.4, '到着する車', 'start')}</g>`
+    `<g class="rab-k-dot"><circle class="rab-pt" cx="112" cy="43" r="4"/>${text(118, 46.4, '来る車', 'start')}</g>`
   );
 }
 
