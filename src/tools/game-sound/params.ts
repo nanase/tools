@@ -261,9 +261,9 @@ export const ITEMS: readonly Item[] = [
     from: frames,
     d: list({
       k: 'sl',
-      nm: 'すべり',
-      name: 'すべり',
-      sub: '前の音の高さから移る時間です。',
+      nm: 'ポルタメント',
+      name: 'ポルタメント',
+      sub: '前の音の高さから滑らかに移る時間です。',
       unit: 's',
       v: 0,
       list: sec(0, 2, 4, 6, 8, 10, 12, 16, 20),

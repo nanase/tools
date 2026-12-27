@@ -1,4 +1,4 @@
-/** 図に重ねる名前と印。溝の図では壁・針先・傷・ほこりの名前と長さの目盛り、寄ったプレーヤーの図では針の名前 */
+/** 図に重ねる名前とマーク。溝の図では壁・針先・傷・ほこりの名前と長さの目盛り、寄ったプレーヤーの図では針の名前 */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import type { GrooveView } from './groove-gl';
 import type { PlayerView } from './player-gl';

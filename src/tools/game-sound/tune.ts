@@ -73,7 +73,7 @@ export const PRESETS: Record<Kind, readonly Preset[]> = {
     P('chord', '速い和音', '速いアルペジオ', { duty: 1, vol: 10, dec: 40, sus: 25, arp: 2, as: 1 }),
     P('broken', '分散和音', '遅いアルペジオ', { duty: 0, vol: 12, dec: 30, sus: 45, arp: 2, as: 4 }),
     P('octave', 'オクターブの往復', '1 オクターブ上と交互', { duty: 1, vol: 11, dec: 30, sus: 50, arp: 1, as: 3 }),
-    P('slide', 'すべる音', '前の音からのすべり', { duty: 2, vol: 11, sus: 80, sl: 8, vd: 20 }),
+    P('slide', 'すべる音', '前の音からのポルタメント', { duty: 2, vol: 11, sus: 80, sl: 8, vd: 20 }),
     P('short', 'スタッカート', 'ごく短い減衰', { duty: 0, vol: 14, dec: 8, sus: 0 }),
     P('echo', 'エコー', '遅れて鳴る小さな音', { duty: 1, vol: 14, dec: 12, sus: 0, ec: 50 }),
   ],
@@ -82,7 +82,7 @@ export const PRESETS: Record<Kind, readonly Preset[]> = {
     P('short', '短いベース', '音符の半分の長さ', { len: 45 }),
     P('octave', 'オクターブの往復', '1 オクターブ上と交互', { len: 100, arp: 1, as: 4 }),
     P('chord', '速い和音', '速いアルペジオ', { len: 100, arp: 2, as: 1 }),
-    P('slide', 'すべるベース', '前の音からのすべり', { len: 100, sl: 6 }),
+    P('slide', 'すべるベース', '前の音からのポルタメント', { len: 100, sl: 6 }),
     P('wave', 'ゆれるベース', '深いビブラート', { len: 100, vd: 60, vr: 6 }),
   ],
   noise: [

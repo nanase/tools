@@ -52,7 +52,7 @@ void main(){vec3 n=normalize(vN),v=normalize(uE-vP),L=normalize(vec3(-.42,.82,-.
    if(uScr.x<9.&&u>0.&&u<1.){float q=fract(an-mix(uScr.x,uScr.y,u)+.5)-.5;q*=r*6.28;float z=smoothstep(.055,.015,abs(q));ex+=vec3(.75,.74,.70)*z*(.35+.65*sh);}
    if(uDust>.5){vec2 g=floor(d*5.5),f=fract(d*5.5)-.5;float k=h1(g+7.);if(k>.72){vec2 e=(vec2(h1(g+1.),h1(g+2.))-.5)*.7;float z=smoothstep(.10*k,.03,length((f-e)*vec2(1.,1.+2.*h1(g+5.))));ex+=vec3(.62,.60,.56)*z*(.3+.7*sh);}}
   }}
- if(uK==3){/* 回転の印（ふちの点） */
+ if(uK==3){/* 回転の目印（ふちの点） */
   float a=atan(vO.z,vO.x)/6.28318*120.;vec2 q=vec2(fract(a)-.5,(vO.y-.95)/.62);float z=smoothstep(.34,.26,length(q*vec2(1.,.9)));c=mix(c,vec3(.92),z);met=mix(met,.2,z);}
  if(uK==4){/* 机 */
   float w=ns(vP.xz*vec2(.05,.5))*6.+ns(vP.xz*vec2(.2,3.));float g=.5+.5*sin(w*5.);c=mix(vec3(.075,.060,.052),vec3(.115,.093,.080),g);ro=.6;}

@@ -27,7 +27,7 @@ export const VOL: ParamDef = linDef({
   nm: '音量',
   sym: '',
   name: '音量',
-  sub: 'スピーカーから出す音の大きさ',
+  sub: 'スピーカーから出る音の大きさ',
   unit: 'dB',
   min: -40,
   max: 0,

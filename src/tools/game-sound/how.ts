@@ -1,5 +1,5 @@
 /**
- * しくみの枠の工程。絵は viewBox 0 0 160 86 の SVG で、線と塗りの class は style.css の「しくみの図」にある:
+ * 「しくみ」パネルの工程。図は viewBox 0 0 160 86 の SVG で、線と塗りの class は style.css の「しくみの図」にある:
  * gsn-h0〜gsn-h3 は 4 つの音の色、gsn-h-w 波形の線、gsn-h-b 塗り、gsn-h-ax 軸、gsn-h-tx 文字。
  * 押すと動く部品には gsn-k-* を付ける（動きは style.css の keyframes）
  */
@@ -171,6 +171,6 @@ export const STEPS: readonly HowStep[] = [
     h: 'ノイズの高さ',
     fig: noise(),
     anim: 4,
-    p: 'ノイズは 0 と 1 の不規則な列です。読み出しを速くするほど高い音になります。',
+    p: 'ノイズは 0 と 1 の不規則な列です。速く読み出すほど高い音になります。',
   },
 ];

@@ -5,9 +5,9 @@ import { FS, radiusAt, speedAt } from './disc';
 import type { Groove, Wall } from './groove';
 import { riaa } from './riaa';
 
-/** 再生の補正が落ち着くまで、手前から計算しておく標本の数 */
+/** 再生の補正が落ち着くまで、手前から計算しておくサンプル数 */
 const RUN_UP = 1500;
-/** 補間のために、グラフの両側に余分に計算する標本の数 */
+/** 補間のために、グラフの両側に余分に計算するサンプル数 */
 const PAD = 12;
 /** グラフの時間の幅の上限 [s] */
 const WIDEST = 0.006;
@@ -50,7 +50,7 @@ export function gapOf(cut: readonly Float32Array[], read: readonly Float32Array[
   });
   return Math.sqrt(e / Math.max(p, 1e-6));
 }
-/** 標本の間の値（窓付きの sinc）。山の高さを正しく出す */
+/** サンプルの間の値（窓付きの sinc）。山の高さを正しく出す */
 function between(a: Float32Array, x: number): number {
   const i = Math.floor(x),
     f = x - i,

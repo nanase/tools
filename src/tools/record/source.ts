@@ -27,7 +27,7 @@ export interface Pcm {
   R: Float32Array;
 }
 
-/** 復号した音の、先頭の n 標本の左右 */
+/** 復号した音の、先頭の n サンプルの左右 */
 export const pcmOf = (b: AudioBuffer, n = b.length): Pcm => ({
   L: b.getChannelData(0).slice(0, n),
   R: b.getChannelData(b.numberOfChannels > 1 ? 1 : 0).slice(0, n),
