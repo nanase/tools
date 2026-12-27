@@ -159,7 +159,7 @@ describe('MIDI ファイルの演奏', () => {
       }));
     expect(await p.start(6)).toBe(true);
     const ons = a.ev.filter((e) => e.k === ON);
-    /* 2 小節目の F の和音と、頭から伸びているメロディ（E） */
+    /* 2 小節目の F の和音と、先頭から伸びているメロディ（E） */
     expect(ons.map((e) => e.a).sort()).toEqual([65, 69, 72, 76]);
     /* テンポは 120（0.5 秒で 1 拍） */
     a.t = 0.08 + 0.5;
@@ -213,7 +213,7 @@ describe('MIDI ファイルのミュート', () => {
 });
 
 describe('MIDI ファイルのメトロノーム', () => {
-  it('原曲でもメトロノームを鳴らし、演奏中に入れるとすぐ効く', async () => {
+  it('原曲でもメトロノームを鳴らし、演奏中にオンにするとすぐ鳴る', async () => {
     vi.stubGlobal('document', { hidden: false });
     const m = file(),
       use = new Set(['1:0']),
@@ -251,7 +251,7 @@ describe('MIDI ファイルのメトロノーム', () => {
     /* 拍 1 の少しあと（0.6 s）で入れると、同じ和音の残りの拍から鳴る */
     ctx.met = true;
     p.rebar();
-    /* 拍 2・3 と、次の和音の頭（拍 4、2.08 s）まで */
+    /* 拍 2・3 と、次の和音の先頭（拍 4、2.08 s）まで */
     for (; a.t < 2.2; a.t += 0.025) p.tick();
     expect(a.clk).toBe(3);
     p.halt();

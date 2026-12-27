@@ -1,5 +1,5 @@
 /**
- * しくみの枠: 和音の地図の読み方とバンドの鳴らし方を 6 つの小さな図と短い説明で順に見せる。
+ * 「しくみ」パネル: 和音の地図の読み方とバンドの鳴らし方を 6 つの小さな図と短い説明で順に見せる。
  * 押すと動く部品には cp-k-* を付ける（動きは style.css の keyframes、決まりは styles/how.css）
  */
 import { STYLES } from './band';
@@ -11,7 +11,7 @@ const num = (v: number) => String(+v.toFixed(6));
 const at = (a: number, b: number) => `--how-e:linear(0,${a ? `0 ${num(a)}%,` : ''}1 ${num(b)}%,1)`;
 /** 部品の class と、動く部品なら足す class と style（x） */
 const k = (c: string, x?: readonly [string, string]) => (x ? ` class="${c} ${x[0]}" style="${x[1]}"` : ` class="${c}"`);
-/** 札の厚み */
+/** タイルの厚み */
 const TH = 5;
 const triText = (t: string, cx: number, cy: number, x?: readonly [string, string]) =>
   `<text${k('cp-ht', x)} x="${cx}" y="${cy + 4}" text-anchor="middle">${t}</text>`;
@@ -20,7 +20,7 @@ const pairs = (p: readonly number[]): Pt[] => [
   [p[2], p[3]],
   [p[4], p[5]],
 ];
-/** 厚みのある三角形の札と和音の名前 */
+/** 厚みのある三角形のタイルと和音の名前 */
 const tri = (p: readonly number[], fn: string, t: string, cx: number, cy: number) =>
   tileShadow(pairs(p), TH) + tileSide(pairs(p), fn, TH) + tileTop(pairs(p), fn) + triText(t, cx, cy);
 const note = (x: number, y: number, t: string, kx?: readonly [string, string]) =>
@@ -48,7 +48,7 @@ const C_L: Pt = [56, 34],
   C_R: Pt = [94, 34],
   C_TOP: Pt = [75, 4];
 
-/** 裏返り終わってから札の厚みが出る */
+/** 裏返り終わってからタイルの厚みが出る */
 const edge = (ps: readonly Pt[], a: number, b: number) =>
   `<g class="cp-k-in" style="${at(a, b)}">${tileShadow(ps, TH)}${tileSide(ps, 'T', TH)}</g>`;
 
@@ -208,7 +208,7 @@ export const STEPS: { h: string; svg: string; p: string; vh: number; anim?: numb
         ),
       44,
     )}${triText('Cm', 75, 44, ['cp-k-in', at(60, 65)])}<path class="cp-s-top cp-hT cp-hcur" d="M56 34L94 34L75 4z"/><text class="cp-ht" x="75" y="28" text-anchor="middle">C</text></g>`,
-    p: '辺でとなり合う和音は 2 音が同じなので 1 音だけ動かして移れます。',
+    p: '辺で隣り合う和音は 2 音が同じなので 1 音だけ動かして移れます。',
   },
   {
     h: '機能',
@@ -233,7 +233,7 @@ export const STEPS: { h: string; svg: string; p: string; vh: number; anim?: numb
           `${block(101, y, 36, 16, f)}<text class="cp-ht" x="119" y="${y + 12.4}" text-anchor="middle">${t}</text>${link(y, lv, i * 23)}`,
       )
       .join('')}</g>`,
-    p: '和声の教科書の表をもとに和音のつながりを 3 段に分け、定番ほど太く示します。',
+    p: '和声の教科書の表を元に和音のつながりを 3 段に分け、定番ほど太く示します。',
   },
   {
     h: '緊張と解決',
@@ -260,6 +260,6 @@ export const STEPS: { h: string; svg: string; p: string; vh: number; anim?: numb
           })
           .join('')}`,
     ).join('')}`,
-    p: 'スタイルの型（1 小節 16 歩）に沿ってドラムがリズムを刻み、ベース・鍵盤・ギターが和音の音を弾きます。',
+    p: 'スタイルの型（1 小節 16 ステップ）に沿ってドラムがリズムを刻み、ベース・鍵盤・ギターが和音の音を弾きます。',
   },
 ];

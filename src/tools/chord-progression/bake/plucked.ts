@@ -17,7 +17,7 @@ const SIDE = 0.24;
 const mm = (p: readonly Pt[]): Pt[] => p.map(([x, y]) => [x / 1000, y / 1000]);
 const fret = (L: number, n: number) => L * (1 - 2 ** (-n / 12));
 
-/** 指板の塗り: 弦長 L・ナットの位置 X のフレットと、位置の印 */
+/** 指板の塗り: 弦長 L・ナットの位置 X のフレットと、位置のマーク */
 const board = (id: number, L: number, X: number, last: number, dots: boolean, wood: string) => `
  if(i==${id}){c=wood(${wood},q.xy,.4);ro=.45;float t=${num(X)}-q.x,n=12.*log2(${num(L)}/max(${num(L)}-t,.01)),k=floor(n+.5),s=(${num(L)}-t)*.0578;
   if(k>.5&&k<${(last + 0.5).toFixed(1)}&&abs(n-k)*s<.0013)c=vec3(.66,.64,.58),ro=.3;

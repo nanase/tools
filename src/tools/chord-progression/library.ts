@@ -43,7 +43,7 @@ export function renderSaved(): void {
             `<li><button type="button" class="cp-sv" data-open="${j}">${esc(x.name)}</button><button type="button" class="cp-sx" data-rm="${j}" aria-label="${esc(`「${x.name}」を削除`)}" title="削除">×</button></li>`,
         )
         .join('')
-    : '<li class="cp-none">まだ保存した進行はありません</li>';
+    : '<li class="cp-none">まだ保存した進行はありません。</li>';
 }
 function syncSongBtn(): void {
   $('#cp-songn').textContent = S.song.name || '新しい進行';
@@ -87,7 +87,7 @@ $('#cp-samples').addEventListener('click', (ev) => {
   const b = (ev.target as Element).closest<HTMLElement>('[data-s]');
   if (!b || !load(sampleSong(b.dataset.s as string))) return;
   say('');
-  /* 選んだサンプルを頭から弾く */
+  /* 選んだサンプルを先頭から弾く */
   if (ev.isTrusted) void play();
 });
 $('#cp-new').addEventListener('click', () => {
@@ -99,13 +99,13 @@ $('#cp-save').addEventListener('click', () => {
     list = readSaved().filter((x) => x.name !== name);
   S.song.name = name;
   list.unshift({ name, at: epochNow(), file: toFile(S.song) });
-  if (!writeSaved(list.slice(0, 50))) return say('このブラウザでは保存できません');
+  if (!writeSaved(list.slice(0, 50))) return say('このブラウザでは保存できません。');
   nameIn.value = name;
   S.dirty = false;
   saveCurrent();
   renderSaved();
   syncSongBtn();
-  say(`「${name}」を保存しました`);
+  say(`「${name}」を保存しました。`);
 });
 $('#cp-saved').addEventListener('click', (ev) => {
   const t = ev.target as Element,
@@ -115,12 +115,12 @@ $('#cp-saved').addEventListener('click', (ev) => {
   if (o) {
     const x = list[Number(o.dataset.open)],
       f = x && fromFile(x.file);
-    if (!f) return say('この保存は読み込めません');
+    if (!f) return say('この保存データを読み込めません。');
     if (load({ ...f, name: x.name })) say('');
   } else if (r) {
     const j = Number(r.dataset.rm),
       x = list[j];
-    if (!x || !confirm(`「${x.name}」を削除しますか？元に戻せません`)) return;
+    if (!x || !confirm(`「${x.name}」を削除しますか？元に戻せません。`)) return;
     list.splice(j, 1);
     writeSaved(list);
     renderSaved();
@@ -143,9 +143,9 @@ fileIn.addEventListener('change', async () => {
   if (!f) return;
   try {
     const r = fromFile(JSON.parse(await f.text()));
-    if (!r) return say('このファイルを読み込めませんでした');
+    if (!r) return say('このファイルを読み込めませんでした。');
     if (load({ ...r, name: r.name || f.name.replace(/\.json$/i, '') })) say('');
   } catch {
-    say('このファイルを読み込めませんでした');
+    say('このファイルを読み込めませんでした。');
   }
 });
