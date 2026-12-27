@@ -231,7 +231,7 @@ async function liveStart(kind: Src): Promise<void> {
   let stream: MediaStream | null = null;
   if (kind === 'mic') {
     if (!navigator.mediaDevices?.getUserMedia) {
-      mRun.textContent = 'このブラウザではマイクを使えません。';
+      mRun.textContent = 'この環境ではマイクを使えません。';
       return;
     }
     mRun.textContent = 'マイクを準備中…';
