@@ -1,5 +1,5 @@
 /** 庭と地下の図のシェーダ。長さは cm、x は右、y は上、z は手前。z = 0 で切った面を見せる */
-import { CUP, SHEET } from './camera';
+import { BED, CUP, FLOW_N, SHEET } from './camera';
 
 /** GLSL の float の書き方にする。整数の値でも小数点を付ける */
 const fl = (v: number): string => v.toFixed(3);
@@ -173,7 +173,7 @@ void main(){
 
 /** 動く部分: 水・しずく・注ぐ柄杓・地上へ出る音。base に動かない部分の絵を渡す */
 export const WATER = `${COMMON}
-uniform sampler2D base;uniform float time;uniform float sig[64];uniform float sigK,pour;uniform vec4 stream;uniform vec4 hits[4];uniform vec4 drops[3];
+uniform sampler2D base;uniform float time;uniform float sig[64];uniform float sigK;uniform int pour;uniform vec3 stream;uniform float flow[${FLOW_N}];uniform vec4 hits[4];uniform vec4 drops[3];
 out vec4 o;
 /* 波の高さと傾き */
 vec2 wave(float r){vec2 a=vec2(0);for(int i=0;i<4;i++){float t=hits[i].x;if(t<0.||t>5.)continue;float c=19.,x=r-c*t,k=1.55;
@@ -204,7 +204,7 @@ void main(){
     float f=1.-max(0.,dot(n,-rd));vec3 k=mix(vec3(.30,.55,.60),vec3(.80,.94,.95),smoothstep(.35,-.7,n.y));k=mix(k,vec3(.08,.20,.23),smoothstep(.55,1.,f)*.75);
     k+=smoothstep(.90,.97,dot(n,normalize(vec3(-.4,.62,.65))));c=k;}
   /* 注ぐ柄杓と、流れ落ちる水 */
-  if(pour>0.){
+  if(pour==1){
     float t=(eye.z-lad.z-44.)/max(.2,-rd.z)*0.+length(eye-lad.xyz)-46.,d=9.;vec3 p;vec2 l;bool hit=false;
     for(int i=0;i<60;i++){p=ro+rd*t;l=ladle(ladLocal(p));if(l.x<.03){hit=true;break;}t+=l.x*.9;if(t>length(eye-lad.xyz)+46.)break;}
     if(hit){vec3 q=ladLocal(p),n;vec2 e=vec2(.05,0);n=normalize(vec3(ladle(q+e.xyy).x,ladle(q+e.yxy).x,ladle(q+e.yyx).x)-l.x);
@@ -213,11 +213,13 @@ void main(){
       k*=max(0.,dot(n,normalize(vec3(-.55,.78,.42))))*vec3(2.3,2.05,1.6)+mix(vec3(.14,.15,.11),vec3(.50,.62,.66),.5+.5*n.y);
       c=pow(k/(1.+.16*k),vec3(.4545));}
     /* 縁を越えた水は柄杓より手前を落ちるので、柄杓の上に重ねる */
-    if(stream.w>0.){float tz=(stream.z-ro.z)/rd.z;vec3 q=ro+rd*tz;float y=q.y,top=stream.y,bot=-3.6,f=clamp((top-y)/(top-bot),0.,1.);
-      float x0=stream.x*(1.-sqrt(f)),wd=stream.w*mix(${fl(SHEET)},.7,pow(f,.35))*(1.+(.16*sin(y*1.7+time*26.)+.12*sin(y*3.1+time*41.))*smoothstep(.6,4.,top-y));
-      float hd=smoothstep(top+.1,top-.6,y)*smoothstep(bot-1.,bot+.4,y)*step(top-y,pour*pour*70.);float s=(q.x-x0)/wd;
-      if(abs(s)<1.){float z=sqrt(1.-s*s);vec3 w=mix(vec3(.45,.62,.64),vec3(.86,.95,.95),smoothstep(.2,.9,z))+.35*smoothstep(.12,.0,abs(s+.35));c=mix(c,w,hd*(mix(.62,.42,smoothstep(0.,2.2,top-y))+.3*(1.-z)));}
-      float dr=length((q.xy-vec2(x0,-3.4))*vec2(1.,2.2));if(f>=.9&&top-bot<pour*pour*70.)c=mix(c,vec3(.88,.95,.95),smoothstep(4.2,.6,dr+1.6*ns(vec2(q.x*2.,time*22.)))*.6);}
+    {float tz=(stream.z-ro.z)/rd.z;vec3 q=ro+rd*tz;float y=q.y,top=stream.y,bot=${fl(BED)},f=clamp((top-y)/(top-bot),0.,1.);
+      /* k は、この高さの水が縁を離れてからの時間の割合。w は離れたときの太さ */
+      float k=sqrt(f),i=k*${fl(FLOW_N - 1)},w=mix(flow[int(i)],flow[min(int(i)+1,${FLOW_N - 1})],fract(i)),end=flow[${FLOW_N - 1}];
+      float x0=stream.x*(1.-k),wd=w*mix(${fl(SHEET)},.7,pow(f,.35))*(1.+(.16*sin(y*1.7+time*26.)+.12*sin(y*3.1+time*41.))*smoothstep(.6,4.,top-y)*(2.4-1.4*smoothstep(.55,.95,w)));
+      float hd=smoothstep(top+.1,top-.6,y)*smoothstep(bot-1.,bot+.4,y),s=(q.x-x0)/max(wd,.001);
+      if(wd>.05&&abs(s)<1.){float z=sqrt(1.-s*s);vec3 g=mix(vec3(.45,.62,.64),vec3(.86,.95,.95),smoothstep(.2,.9,z))+.35*smoothstep(.12,.0,abs(s+.35));c=mix(c,g,hd*(mix(.62,.42,smoothstep(0.,2.2,top-y))+.3*(1.-z)));}
+      float dr=length((q.xy-vec2(x0,-3.4))*vec2(1.,2.2));if(f>=.9)c=mix(c,vec3(.88,.95,.95),smoothstep(4.2,.6,dr+1.6*ns(vec2(q.x*2.,time*22.)))*.6*min(end,1.));}
   }
   /* 穴から地上へ出る音 */
   if(sigK>0.&&F.y>bowl(vec2(F.x,0.))){float d=length(vec2(F.x,F.y+4.));float x=clamp(d/100.,0.,.999)*63.;int i=int(x);float s=mix(sig[i],sig[min(i+1,63)],x-float(i))*sigK/(1.+d*.022);

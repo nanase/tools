@@ -63,18 +63,38 @@ export function viewOf(jar: Jar, hold: Partial<Frame>, k: number, aspect: number
   };
 }
 
-/** 注ぐ動きの長さと、水が落ち始めるまでの時間 [s] */
-export const POUR_S = 4.1,
-  POUR_AT = 2;
+/** 注ぐ動きの長さ [s] */
+export const POUR_S = 4.1;
 /** 手水鉢に置いた柄杓の位置と傾き [x, y, z, rad] */
 export const REST: V4 = [28, 20.4, -24, 0];
 /** 柄杓の合（水をくむ筒）の寸法 [cm] と、柄を手前へ振る角度 [rad]。シェーダの形もこの値で作る */
 export const CUP = { outer: 4.1, inner: 3.6, half: 2.7, floor: 2.2, yaw: 0.156 };
 /** 流れの太さ 1 あたりの、縁での幅の半分 [cm] */
 export const SHEET = 2.2;
-/** 注ぐときの最大の傾き [rad] と、水が縁を越え始める傾きの割合 */
+/** 注いだ水が落ち着く石の間の高さ [cm] */
+export const BED = -3.6;
+/** 流れの太さを、縁から石の間まで等しい時間の間隔で取る点の数 */
+export const FLOW_N = 64;
+/** 注いだ水が落ちる速さ。t 秒で FALL·t² [cm] 落ちる。目で追えるように、実際の重力より遅くしている */
+const FALL = 70;
+/** 注ぐときの最大の傾き [rad]。傾ける間と戻す間の、始まりと終わりの時刻 [s] */
 const TILT = 1.4,
-  SPILL = 0.75;
+  TIP = [0.75, 1.5],
+  BACK = [2.7, 3.2];
+/** 水が縁を越え始める傾きと、流れが最も太くなる傾き。TILT に対する割合 */
+const SPILL = 0.75,
+  FULL = 0.95;
+
+const ease = (u: number, [a, b]: number[]): number => {
+  const x = clamp((u - a) / (b - a), 0, 1);
+  return x * x * (3 - 2 * x);
+};
+/** ease の値が v になる時刻 */
+const when = (v: number, [a, b]: number[]): number => a + (b - a) * (0.5 - Math.sin(Math.asin(1 - 2 * v) / 3));
+const tiltAt = (u: number): number => ease(u, TIP) - ease(u, BACK);
+/** 水が縁を越え始める時刻と、縁から離れて途切れる時刻 [s] */
+const START = when(SPILL, TIP),
+  STOP = when(1 - SPILL, BACK);
 
 /** 傾きが a [rad] の合の、いちばん低い縁の位置。合の中心から測る [cm]。r は中心から縁までの半径 */
 export function lip(a: number, r: number): V3 {
@@ -82,32 +102,45 @@ export function lip(a: number, r: number): V3 {
   return [Math.sin(CUP.yaw) * z, Math.cos(a) * CUP.half - Math.sin(a) * r, Math.cos(CUP.yaw) * z];
 }
 
+/** 時刻 u に縁を越える流れの太さ。指数を 1 より小さくして、流れの先端と後ろの端を丸くする */
+const widthAt = (u: number): number => clamp((tiltAt(u) - SPILL) / (FULL - SPILL), 0, 1) ** 0.25 * 0.95;
+/** 高さ y [cm] から石の間まで落ちる時間 [s] */
+const dropTime = (y: number): number => Math.sqrt((y - BED) / FALL);
+
+/** 時刻 u の合の位置と傾き */
+function cupAt(u: number): V4 {
+  const go = ease(u, [0, 0.9]) - ease(u, [3.1, POUR_S]),
+    to = [0.5, 16.5, -10],
+    [x, y, z] = to.map((v, i) => REST[i] + (v - REST[i]) * go);
+  return [x, y + Math.sin(Math.PI * go) * 5, z, tiltAt(u) * TILT];
+}
+/** 時刻 u に水が縁を越える位置 */
+function brink(u: number): V3 {
+  const [x, y, z, a] = cupAt(u),
+    [dx, , dz] = lip(a, CUP.outer),
+    /* 縁を幅いっぱいに越えるだけ、水面は縁より高い */
+    over = Math.sin(a) * (CUP.inner - Math.sqrt(CUP.inner ** 2 - (widthAt(u) * SHEET) ** 2));
+  return [x + dx, y + lip(a, CUP.inner)[1] + over, z + dz];
+}
+/** 注いだ水が石に届く時刻 [s]。しずくが速まるのも、この時刻から */
+export const POUR_AT = START + dropTime(brink(TIP[1])[1]);
+
 export interface Ladle {
+  /** 合の位置と傾き */
   at: V4;
-  /** 縁を越えて流れる水の始まり [x, y, z, 太さ] */
-  stream: V4;
-  /** 水の先端が落ち始めてからの時間 [s]。縁を越えて見え始めるのは、この少し後 */
-  t: number;
+  /** 縁を越えて流れる水の始まり [x, y, z]。途切れた後は、最後に縁を離れた位置に留まる */
+  stream: V3;
+  /** 流れの太さ。縁から石の間までを、落ちる時間で等しく分けた FLOW_N 点の値 */
+  flow: Float32Array;
 }
 /** 注いでいる柄杓。u は動き始めてからの時間 [s] */
 export function pouring(u: number): Ladle {
-  const ease = (a: number, b: number): number => {
-      const x = clamp((u - a) / (b - a), 0, 1);
-      return x * x * (3 - 2 * x);
-    },
-    go = ease(0, 0.9) - ease(3.1, POUR_S),
-    tilt = ease(0.75, 1.5) - ease(2.7, 3.2),
-    to = [0.5, 16.5, -10],
-    [x, y, z] = to.map((v, i) => REST[i] + (v - REST[i]) * go),
-    top = y + Math.sin(Math.PI * go) * 5,
-    a = tilt * TILT,
-    wide = clamp((tilt - SPILL) / 0.2, 0, 1) * 0.95,
-    [dx, , dz] = lip(a, CUP.outer),
-    /* 縁を幅いっぱいに越えるだけ、水面は縁より高い */
-    over = Math.sin(a) * (CUP.inner - Math.sqrt(CUP.inner ** 2 - (wide * SHEET) ** 2));
+  const stream = brink(Math.min(u, STOP)),
+    drop = dropTime(stream[1]);
   return {
-    at: [x, top, z, a],
-    stream: [x + dx, top + lip(a, CUP.inner)[1] + over, z + dz, wide],
-    t: Math.max(0.001, u - 1.15),
+    at: cupAt(u),
+    stream,
+    /* 下にある水ほど前に縁を離れているので、そのときの太さになる */
+    flow: Float32Array.from({ length: FLOW_N }, (_, i) => widthAt(u - (drop * i) / (FLOW_N - 1))),
   };
 }
