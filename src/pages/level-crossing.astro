@@ -19,7 +19,7 @@ const item = (q: { v: string; name: string }) => ({ ...q, note: '' });
   <div class="tgrid">
     <Panel hid="hd-fig" title="踏切" fixed>
       <LedToggle slot="aux" id="lxg-snd" label="音" />
-      <div class="lxg-fig" id="lxg-fig">
+      <div class="lxg-fig edge edge-t edge-b" id="lxg-fig">
         <canvas id="lxg-cv" tabindex="0" role="img" aria-label="踏切の 3D の映像。ドラッグか矢印キーで見る向きを変更"></canvas>
         <canvas id="lxg-mix" aria-hidden="true"></canvas>
         <p class="lxg-pip" id="lxg-pip" aria-hidden="true" hidden><span>遮断機の中</span></p>

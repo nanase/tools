@@ -21,6 +21,7 @@ import { TimeBand } from '@lib/planet/page/band';
 import { clockPicker, nowJd, PageClock } from '@lib/planet/page/clock';
 import { dms, idle, minus, p2, txt } from '@lib/planet/page/format';
 import { bindKeys, opposition, showKeys } from '@lib/planet/page/keys';
+import { labelUp, labelWidth, labelX } from '@lib/planet/page/label';
 import { localTime } from '@lib/planet/page/local-time';
 import { initPlanetFullscreen, MainView, shadowLabels } from '@lib/planet/page/main-view';
 import { moonLooks, moonState } from '@lib/planet/page/moon-state';
@@ -31,6 +32,7 @@ import { MoonWiggle } from '@lib/planet/page/wiggle';
 import { PlanetRenderer } from '@lib/planet/render';
 import { altFast, SUN_SET, sunAlt } from '@lib/planet/sky';
 import { basis, edgeDir, type Orient, planetUniforms, screenOf } from '@lib/planet/view';
+import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
 import { secOfDay } from '@lib/ui/date-picker-core';
 import { $, esc } from '@lib/ui/dom';
@@ -180,11 +182,12 @@ function drawMain(): void {
     const inBody = Math.hypot(sx, sy * (RE / RP)) < 1;
     const note = ms.tr ? '土星の前' : ms.oc ? '土星の裏' : ms.ec ? '土星の影の中' : veil < 0.5 ? '環の裏' : '';
     if (inside) {
-      const up = inBody && sz < 0;
+      const up = labelUp(inBody && sz < 0, py, Math.max(r, 2), !!note, L.H);
+      const lx = labelX(px, labelWidth(m.name, note), L.W);
       const ly = up ? py - r - 4 : py + Math.max(r, 2) + 4;
-      used.push([px, ly]);
+      used.push([lx, ly]);
       h.push(
-        `<span class="pn-sl${up ? ' pn-up' : ''}" style="left:${px.toFixed(1)}px;top:${ly.toFixed(1)}px">${esc(m.name)}${note ? `<small>${note}</small>` : ''}</span>`,
+        `<span class="pn-sl${up ? ' pn-up' : ''}" style="left:${lx.toFixed(1)}px;top:${ly.toFixed(1)}px">${esc(m.name)}${note ? `<small>${note}</small>` : ''}</span>`,
       );
     } else if (Math.abs(py - L.cy) < L.H) {
       const sep = Math.hypot(...skyOffset(g, g.moons[k], RE)) * rs;
@@ -272,6 +275,8 @@ function bottomNote(): string {
   return parts.join(' · ');
 }
 
+const narrow = widthQuery('--max-640');
+
 /* ---------- 衛星の並び ---------- */
 const sview = $('#sview');
 const scv = $<HTMLCanvasElement>('#sc');
@@ -315,6 +320,8 @@ function drawStrip(): void {
   /* 高さが足りないので、名前が横に重なる衛星は名前を上に出す。上も重なるなら出さない */
   const below: [number, number][] = [];
   const above: [number, number][] = [];
+  /* 名前と離れの値に要る高さ [px]。狭い画面では離れの値を出さない（planet.css の --max-640） */
+  const room = narrow.matches ? 24 : 37;
   const hits = (list: [number, number][], x: number, w: number) =>
     list.some(([a, b]) => Math.abs(a - x) < (b + w) / 2 + 4);
   MOONS.forEach((m, i) => {
@@ -332,11 +339,12 @@ function drawStrip(): void {
       );
     if (nm$.value === 'on') {
       const sep = Math.hypot(...skyOffset(g, g.moons[i], RE)) * rs;
-      const lx = Math.max(26, Math.min(W - 26, px)).toFixed(1);
       const w = m.name.length * 11.5;
-      const up = py > H - 24 || (!inBody && hits(below, px, w) && py > 24);
-      if (!inBody && hits(up ? above : below, px, w)) return;
-      if (!inBody) (up ? above : below).push([px, w]);
+      const x = labelX(px, w, W);
+      const lx = x.toFixed(1);
+      const up = py > H - room || (!inBody && hits(below, x, w) && py > room);
+      if (!inBody && hits(up ? above : below, x, w)) return;
+      if (!inBody) (up ? above : below).push([x, w]);
       h.push(
         inBody
           ? `<span class="pn-sl pn-up" style="left:${lx}px;top:${(H / 2 - rad - 6).toFixed(1)}px">${esc(m.name)}</span>`

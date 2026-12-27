@@ -21,6 +21,29 @@ interface Drag {
   item: Item | null;
   moved: boolean;
 }
+/** 余白 pad の内側にグラフの全体が入る表示 */
+export function fitCam(net: Net, W: number, H: number, [t, r, b, l]: Pad): Cam {
+  const P = [...net.pos, ...net.edges.filter((e) => e.h).map((e) => net.on(e, 0.5))],
+    X = P.map((p) => p[0]),
+    Y = P.map((p) => p[1]),
+    [x0, x1, y0, y1] = [Math.min(...X), Math.max(...X), Math.min(...Y), Math.max(...Y)],
+    w = W - l - r,
+    h = H - t - b,
+    s = Math.max(1, Math.min(w / Math.max(0.2, x1 - x0), h / Math.max(0.2, y1 - y0)));
+  return { s, x: l + w / 2 - (s * (x0 + x1)) / 2, y: t + h / 2 - (s * (y0 + y1)) / 2 };
+}
+/** 左上の消失率・TTL の凡例・マークの凡例の、図の左上から見た右端と下端 [px]（style.css の .nt-big・.nt-lg・.nt-mks） */
+const LEGEND: readonly XY[] = [
+  [199, 127],
+  [164, 156],
+  [77, 222],
+];
+/** 余白 pad で全体を入れたとき、左上の消失率か凡例にノードがかかるか */
+export function hitsLegend(net: Net, W: number, H: number, pad: Pad): boolean {
+  const c = fitCam(net, W, H, pad),
+    r = NODE_R * (net.n > MANY ? 0.72 : 1);
+  return net.pos.some(([x, y]) => LEGEND.some(([w, h]) => x * c.s + c.x < w + r && y * c.s + c.y < h + r));
+}
 export interface ViewHooks {
   paint(g: CanvasRenderingContext2D, v: View): void;
   /** 選んだものが変わった */
@@ -99,16 +122,7 @@ export class View {
 
   /* ---------- 表示範囲 ---------- */
   private home(W = this.w, H = this.h): Cam {
-    const { net } = this,
-      P = [...net.pos, ...net.edges.filter((e) => e.h).map((e) => net.on(e, 0.5))],
-      X = P.map((p) => p[0]),
-      Y = P.map((p) => p[1]),
-      [x0, x1, y0, y1] = [Math.min(...X), Math.max(...X), Math.min(...Y), Math.max(...Y)],
-      [t, r, b, l] = this.pad,
-      w = W - l - r,
-      h = H - t - b,
-      s = Math.max(1, Math.min(w / Math.max(0.2, x1 - x0), h / Math.max(0.2, y1 - y0)));
-    return { s, x: l + w / 2 - (s * (x0 + x1)) / 2, y: t + h / 2 - (s * (y0 + y1)) / 2 };
+    return fitCam(this.net, W, H, this.pad);
   }
   /** 全体が入る表示に戻す */
   showAll(): void {
@@ -219,7 +233,8 @@ export class View {
     this.pend = this.bad = -1;
     this.dirty = true;
   }
-  setNet(net: Net, live: Live): void {
+  setNet(net: Net, live: Live, pad: Pad): void {
+    this.pad = pad;
     this.net = net;
     this.live = live;
     this.sel = this.hov = this.pair = null;

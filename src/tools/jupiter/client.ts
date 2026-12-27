@@ -18,6 +18,7 @@ import { TimeBand } from '@lib/planet/page/band';
 import { clockPicker, nowJd, PageClock } from '@lib/planet/page/clock';
 import { dms, idle, minus, p2, txt, wrap, wrap180 } from '@lib/planet/page/format';
 import { bindKeys, opposition, showKeys } from '@lib/planet/page/keys';
+import { labelUp, labelWidth, labelX } from '@lib/planet/page/label';
 import { localTime } from '@lib/planet/page/local-time';
 import { initPlanetFullscreen, MainView, shadowLabels } from '@lib/planet/page/main-view';
 import { moonLooks, moonState } from '@lib/planet/page/moon-state';
@@ -220,9 +221,10 @@ function drawMain(): void {
       const note = ms.tr ? '木星の前' : ms.oc ? '木星の裏' : ms.ec ? '木星の影の中' : '';
       if (px >= 0 && px <= L.W && py >= 0 && py <= L.H) {
         const r = (m.r / M.re) * L.rad;
-        const up = inBody && sz < 0;
+        const up = labelUp(inBody && sz < 0, py, r, !!note, L.H);
+        const lx = labelX(px, labelWidth(m.name, note), L.W);
         h.push(
-          `<span class="pn-sl${up ? ' pn-up' : ''}" style="left:${px.toFixed(1)}px;top:${(up ? py - r - 4 : py + r + 4).toFixed(1)}px">${esc(m.name)}${note ? `<small>${note}</small>` : ''}</span>`,
+          `<span class="pn-sl${up ? ' pn-up' : ''}" style="left:${lx.toFixed(1)}px;top:${(up ? py - r - 4 : py + r + 4).toFixed(1)}px">${esc(m.name)}${note ? `<small>${note}</small>` : ''}</span>`,
         );
       } else if (Math.abs(py - L.cy) < L.H) {
         const sep = Math.hypot(...skyOffset(g, g.moons[k], M.re)) * rs;
@@ -339,7 +341,7 @@ function drawStrip(): void {
       );
     if (nm$.value === 'on') {
       const sep = Math.hypot(...skyOffset(g, g.moons[i], M.re)) * rs;
-      const lx = Math.max(26, Math.min(W - 26, px)).toFixed(1);
+      const lx = labelX(px, labelWidth(m.name), W).toFixed(1);
       const up = !inBody && below.some((x) => Math.abs(x - px) < 50);
       if (!inBody && !up) below.push(px);
       h.push(

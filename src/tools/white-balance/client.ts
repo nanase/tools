@@ -484,10 +484,14 @@ function drawStrip(marks: Mark[]): void {
   x.font = '13px "Fira Mono",ui-monospace,Consolas,monospace';
   x.textAlign = 'center';
   x.fillStyle = mut;
+  /* 端で切れる値は内側へずらす。狭い図では、隣の 5,000 に近づかないように 10,000 の単位を省く */
   for (const T of w < 520 ? [2000, 3000, 5000, 10000] : [2000, 3000, 4000, 5000, 6500, 10000]) {
-    const px = PAD + bw * posOf(T);
+    const px = PAD + bw * posOf(T),
+      s = T.toLocaleString('en') + (T === 10000 && w >= 520 ? ' K' : ''),
+      half = x.measureText(s).width / 2,
+      tx = Math.min(px, w - half);
     x.fillRect(px - 0.5, y1, 1, 4);
-    x.fillText(T.toLocaleString('en') + (T === 10000 ? ' K' : ''), px, y1 + 30);
+    x.fillText(s, tx, y1 + 30);
   }
   for (const m of marks) {
     const px = PAD + bw * Math.max(0, Math.min(1, posOf(m.T)));

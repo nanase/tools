@@ -1,6 +1,6 @@
 ## brook
-ops 929  steps af5d6a2efa1a  all 518d0ce7575f
-  beginPath×151 lineTo×140 arc×124 stroke×115 moveTo×92 fillStyle=×51 fill×42 strokeStyle=×42 lineWidth=×39 closePath×18 fillText×12 font=×12 lineJoin=×12 strokeText×12 textAlign=×12 textBaseline=×12 ellipse×9 restore×6 save×6 setLineDash×6 clearRect×3 rotate×3 setTransform×3 translate×3 height=×2 width=×2
+ops 941  steps 6872122819d1  all 2457f76028be
+  beginPath×151 lineTo×140 arc×124 stroke×115 moveTo×92 fillStyle=×51 fill×42 strokeStyle=×42 lineWidth=×39 closePath×18 fillText×12 font=×12 lineJoin=×12 measureText×12 strokeText×12 textAlign=×12 textBaseline=×12 ellipse×9 restore×6 save×6 setLineDash×6 clearRect×3 rotate×3 setTransform×3 translate×3 height=×2 width=×2
 return {
   angle: 0.785398163,
   grid: [5, 5],
@@ -23,8 +23,8 @@ return {
 }
 
 ## paddy
-ops 849  steps 3bf16d25e01a  all 901117e2ad8c
-  lineTo×217 moveTo×157 beginPath×65 fillStyle=×60 fill×48 strokeStyle=×48 lineWidth=×45 arc×32 stroke×23 closePath×21 fillText×15 font=×15 lineJoin=×15 strokeText×15 textAlign=×15 textBaseline=×15 ellipse×9 restore×6 save×6 setLineDash×6 clearRect×3 rotate×3 setTransform×3 translate×3 height=×2 width=×2
+ops 864  steps 940f5a5c3941  all fc1d8a528be7
+  lineTo×217 moveTo×157 beginPath×65 fillStyle=×60 fill×48 strokeStyle=×48 lineWidth=×45 arc×32 stroke×23 closePath×21 fillText×15 font=×15 lineJoin=×15 measureText×15 strokeText×15 textAlign=×15 textBaseline=×15 ellipse×9 restore×6 save×6 setLineDash×6 clearRect×3 rotate×3 setTransform×3 translate×3 height=×2 width=×2
 return {
   angle: 0.785398163,
   grid: [10, 20],
@@ -47,8 +47,8 @@ return {
 }
 
 ## fire
-ops 595  steps fc930c92a78c  all 722ecaf7bab2
-  lineTo×120 moveTo×72 beginPath×55 fillStyle=×51 fill×42 strokeStyle=×39 lineWidth=×36 arc×28 stroke×19 closePath×18 fillText×12 font=×12 lineJoin=×12 strokeText×12 textAlign=×12 textBaseline=×12 ellipse×9 restore×6 save×6 setLineDash×6 clearRect×3 rotate×3 setTransform×3 translate×3 height=×2 width=×2
+ops 607  steps fbe97571fbb9  all 3d3abd19fc6f
+  lineTo×120 moveTo×72 beginPath×55 fillStyle=×51 fill×42 strokeStyle=×39 lineWidth=×36 arc×28 stroke×19 closePath×18 fillText×12 font=×12 lineJoin=×12 measureText×12 strokeText×12 textAlign=×12 textBaseline=×12 ellipse×9 restore×6 save×6 setLineDash×6 clearRect×3 rotate×3 setTransform×3 translate×3 height=×2 width=×2
 return {
   angle: 0.785398163,
   grid: [5, 5],
@@ -71,8 +71,8 @@ return {
 }
 
 ## beach
-ops 713  steps aa482dd78dbc  all ec7f2f912b7b
-  lineTo×155 moveTo×95 beginPath×62 fillStyle=×60 fill×48 strokeStyle=×45 lineWidth=×42 arc×32 closePath×21 stroke×20 fillText×15 font=×15 lineJoin=×15 strokeText×15 textAlign=×15 textBaseline=×15 ellipse×9 restore×6 save×6 setLineDash×6 clearRect×3 rotate×3 setTransform×3 translate×3 height=×2 width=×2
+ops 728  steps c10b8200a528  all 55119a565b26
+  lineTo×155 moveTo×95 beginPath×62 fillStyle=×60 fill×48 strokeStyle=×45 lineWidth=×42 arc×32 closePath×21 stroke×20 fillText×15 font=×15 lineJoin=×15 measureText×15 strokeText×15 textAlign=×15 textBaseline=×15 ellipse×9 restore×6 save×6 setLineDash×6 clearRect×3 rotate×3 setTransform×3 translate×3 height=×2 width=×2
 return {
   angle: 0.785398163,
   grid: [5, 10],
@@ -95,8 +95,8 @@ return {
 }
 
 ## alley
-ops 696  steps c93d11107245  all 28ed7ad5fabf
-  lineTo×160 moveTo×106 beginPath×61 fillStyle=×54 fill×42 strokeStyle=×39 lineWidth=×36 arc×28 stroke×25 closePath×18 fillText×12 font=×12 lineJoin=×12 setLineDash×12 strokeText×12 textAlign=×12 textBaseline=×12 ellipse×9 fillRect×6 restore×6 save×6 clearRect×3 rotate×3 setTransform×3 translate×3 height=×2 width=×2
+ops 708  steps 995245304685  all 0aa4628a7f25
+  lineTo×160 moveTo×106 beginPath×61 fillStyle=×54 fill×42 strokeStyle=×39 lineWidth=×36 arc×28 stroke×25 closePath×18 fillText×12 font=×12 lineJoin=×12 measureText×12 setLineDash×12 strokeText×12 textAlign=×12 textBaseline=×12 ellipse×9 fillRect×6 restore×6 save×6 clearRect×3 rotate×3 setTransform×3 translate×3 height=×2 width=×2
 return {
   angle: 0.785398163,
   grid: [2, 5],
@@ -119,8 +119,8 @@ return {
 }
 
 ## living
-ops 685  steps b7342fa90eae  all f2d374a949d9
-  lineTo×106 moveTo×79 fillStyle=×60 beginPath×52 strokeStyle=×46 lineWidth=×43 stroke×34 fill×24 setLineDash×24 fillText×21 font=×21 strokeRect×21 textAlign=×21 textBaseline=×21 fillRect×18 measureText×18 arc×16 closePath×9 ellipse×9 lineJoin=×7 strokeText×7 restore×6 save×6 clearRect×3 rotate×3 setTransform×3 translate×3 height=×2 width=×2
+ops 688  steps cd07aba7fe59  all d3bd9cad7b6b
+  lineTo×106 moveTo×79 fillStyle=×60 beginPath×52 strokeStyle=×46 lineWidth=×43 stroke×34 fill×24 setLineDash×24 fillText×21 font=×21 measureText×21 strokeRect×21 textAlign=×21 textBaseline=×21 fillRect×18 arc×16 closePath×9 ellipse×9 lineJoin=×7 strokeText×7 restore×6 save×6 clearRect×3 rotate×3 setTransform×3 translate×3 height=×2 width=×2
 return {
   angle: 0.785398163,
   grid: [1, 1],
@@ -146,8 +146,8 @@ return {
 }
 
 ## hall
-ops 795  steps a9dd93785d25  all 63415aade031
-  lineTo×136 moveTo×100 fillStyle=×63 strokeStyle=×60 lineWidth=×57 beginPath×55 stroke×31 fill×30 fillText×21 font=×21 lineJoin=×21 strokeText×21 textAlign=×21 textBaseline=×21 arc×20 setLineDash×20 strokeRect×18 fillRect×15 measureText×15 closePath×12 ellipse×9 restore×6 save×6 clearRect×3 rotate×3 setTransform×3 translate×3 height=×2 width=×2
+ops 801  steps df2f55a5c80f  all e8e89b38f62c
+  lineTo×136 moveTo×100 fillStyle=×63 strokeStyle=×60 lineWidth=×57 beginPath×55 stroke×31 fill×30 fillText×21 font=×21 lineJoin=×21 measureText×21 strokeText×21 textAlign=×21 textBaseline=×21 arc×20 setLineDash×20 strokeRect×18 fillRect×15 closePath×12 ellipse×9 restore×6 save×6 clearRect×3 rotate×3 setTransform×3 translate×3 height=×2 width=×2
 return {
   angle: 0.785398163,
   grid: [2, 5],

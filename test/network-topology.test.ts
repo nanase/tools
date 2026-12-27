@@ -7,6 +7,7 @@ import { cellValue, even, scaleMax, worst } from '../src/tools/network-topology/
 import { Net } from '../src/tools/network-topology/net';
 import { PRESETS, type PresetId, preset, SAME20 } from '../src/tools/network-topology/presets';
 import { ALL, batch, type Cond, DEF, lossOf, pairStats, route } from '../src/tools/network-topology/sim';
+import { hitsLegend } from '../src/tools/network-topology/view';
 
 const diameter = (g: Net): number => Math.max(...g.dist.flatMap((d) => [...d]));
 const degrees = (g: Net): number[] => [...new Set(g.adj.map((l) => l.length))];
@@ -315,5 +316,22 @@ describe('裏の計算とグラフの絵', () => {
     const X = curveX(400, 'k');
     expect([0, 1, 2, 3, ALL].map(X)).toEqual([...[0, 1, 2, 3, ALL].map(X)].sort((a, b) => a - b));
     expect([axisText('k', ALL), axisText('pn', 0.15), axisText('ttl', 12)]).toEqual(['全体', '15%', '12']);
+  });
+});
+
+describe('左上の消失率と凡例をよける', () => {
+  const WIDTHS = [740, 766, 800, 900, 1146];
+  it('幅 800 px 前後の格子は重なり、消失率の右に置くと離れる', () => {
+    for (const w of [740, 766, 800, 900])
+      expect(hitsLegend(preset('grid'), w, 660, [52, 60, 222, 60]), `${w}`).toBe(true);
+    for (const id of PRESETS)
+      for (const w of WIDTHS)
+        for (const b of [222, 84]) expect(hitsLegend(preset(id), w, 660, [52, 60, b, 222]), `${id} ${w}`).toBe(false);
+  });
+  it('重ならないグラフは動かさない', () => {
+    for (const id of PRESETS)
+      if (id !== 'grid')
+        for (const w of WIDTHS) expect(hitsLegend(preset(id), w, 660, [52, 60, 222, 60]), `${id} ${w}`).toBe(false);
+    expect(hitsLegend(preset('grid'), 1146, 660, [52, 60, 222, 60])).toBe(false);
   });
 });

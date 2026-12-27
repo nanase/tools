@@ -1,5 +1,5 @@
 /* 踏切の遮断機のページ。映像に重ねる物は、明るい配色でも暗い地にする（色は design/site.md の --vf-*） */
-.lxg-fig{--lxg-paper:light;--lxg-o:#d8480f;--lxg-b:#1464ad;--lxg-t:#0b7a6b;--lxg-ink:#15191c;position:relative;height:min(660px,calc(100dvh - 150px));min-height:460px;margin:-12px -14px -14px;border-radius:0 0 7px 7px;background:#9fb4c4;isolation:isolate;overflow:hidden;user-select:none;-webkit-user-select:none}
+.lxg-fig{--lxg-paper:light;--lxg-o:#d8480f;--lxg-b:#1464ad;--lxg-t:#0b7a6b;--lxg-ink:#15191c;position:relative;height:min(660px,calc(100dvh - 150px));min-height:460px;background:#9fb4c4;isolation:isolate;overflow:hidden;user-select:none;-webkit-user-select:none}
 @media (--dark){.lxg-fig{--lxg-paper:dark}}
 #lxg-cv{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 #lxg-cv:active{cursor:grabbing!important}

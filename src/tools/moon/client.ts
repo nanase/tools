@@ -50,7 +50,15 @@ import { ParamGroup } from '@lib/ui/param';
 import { store, stored } from '@lib/ui/store';
 import { askWorker } from '@lib/ui/worker-ask';
 import { PanZoom } from '@lib/ui/zoom';
-import { type OrbitLabel, placeOrbitLabel } from './orbit-label';
+import {
+  fixedBoxes,
+  moonBox,
+  type OrbitLabel,
+  phaseLabels,
+  placeMoonName,
+  placeOrbitLabel,
+  sunLabel,
+} from './orbit-label';
 import { type Key, PARAMS } from './params';
 import { type Place as GlPlace, MoonRenderer, type MoonU } from './render';
 import { type Bright, moonUniforms, type Orient, project, screenAngle, sunAltAt, unproject } from './view';
@@ -744,26 +752,28 @@ function drawFigs(): void {
         .join(' '),
     )
     .join('L');
+  const orbText = (cls: string, t: OrbitLabel, s: string) =>
+    `<text class="${cls}" x="${t.x.toFixed(1)}" y="${t.y.toFixed(1)}" text-anchor="${t.anchor}">${s}</text>`;
   const o: string[] = [
     '<circle class="orb" cx="150" cy="150" r="110"></circle>',
     `<path class="orb2" d="M${orbD}"></path>`,
     '<path class="ax" d="M150 30V270M30 150H270"></path>',
-    '<text class="ts" x="268" y="144" text-anchor="end">新月</text><text class="ts" x="156" y="34">上弦</text><text class="ts" x="34" y="144">満月</text><text class="ts" x="156" y="276">下弦</text>',
-    '<path class="sunar" d="M276 150H296M290 145L296 150L290 155"></path><text class="ts" x="298.5" y="172" text-anchor="end">太陽へ</text>',
+    ...phaseLabels(mx, my).map((p) => orbText('ts', p, p.text)),
+    `<path class="sunar" d="M276 150H296M290 145L296 150L290 155"></path>${orbText('ts', sunLabel(mx, my), '太陽へ')}`,
     '<circle class="earth" cx="150" cy="150" r="11"></circle><path d="M150 139A11 11 0 0 0 150 161Z" style="fill:rgb(0 0 0 / .45)"></path>',
   ];
-  const labels: OrbitLabel[] = [];
+  const labels = fixedBoxes(mx, my),
+    disc = moonBox(mx, my),
+    moonName = placeMoonName(mx, my, labels);
   for (const a of bandAp) {
     const [x, y] = pos(a.jd),
       name = `${a.kind === 'peri' ? '近地点' : '遠地点'} ${md(a.jd)}`,
-      t = placeOrbitLabel(x, y, name, labels);
+      t = placeOrbitLabel(x, y, name, [...labels, disc, moonName]);
     labels.push(t);
-    o.push(
-      `<circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.5"></circle><text class="ts" x="${t.x.toFixed(1)}" y="${t.y.toFixed(1)}" text-anchor="${t.anchor}">${name}</text>`,
-    );
+    o.push(`<circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.5"></circle>${orbText('ts', t, name)}`);
   }
   o.push(
-    `<path class="ln2" d="M150 150L${mx.toFixed(1)} ${my.toFixed(1)}"></path><circle class="drk" cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="9"></circle><path class="lit" d="M${mx.toFixed(1)} ${(my - 9).toFixed(1)}A9 9 0 0 1 ${mx.toFixed(1)} ${(my + 9).toFixed(1)}Z"></path><circle class="rim" cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="9"></circle><text class="mt" x="${(mx + 13).toFixed(1)}" y="${(my - 4).toFixed(1)}">月</text>`,
+    `<path class="ln2" d="M150 150L${mx.toFixed(1)} ${my.toFixed(1)}"></path><circle class="drk" cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="9"></circle><path class="lit" d="M${mx.toFixed(1)} ${(my - 9).toFixed(1)}A9 9 0 0 1 ${mx.toFixed(1)} ${(my + 9).toFixed(1)}Z"></path><circle class="rim" cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="9"></circle>${orbText('mt', moonName, '月')}`,
   );
   $('#orb').innerHTML = o.join('');
 

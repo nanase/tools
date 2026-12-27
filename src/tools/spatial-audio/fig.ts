@@ -5,6 +5,7 @@
  */
 import { soundOf } from '@lib/audio/sounds';
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
+import { clamp } from '@lib/num/clamp';
 import { cssVars } from '@lib/ui/theme';
 import { type Listener, type Obstacle, type Place, type Placed, paths, TAU, TREES } from './model';
 
@@ -351,12 +352,17 @@ export class SceneView {
     }
     ctx.font = '600 13px system-ui,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif';
     ctx.textAlign = 'center';
-    ctx.textBaseline = 'bottom';
+    /* 名前は印の上に書く。図の上の端で切れるなら印の下に書き、左右の端では内側へずらす */
+    const up = y >= 38,
+      ty = up ? y - 13 : y + 17,
+      half = ctx.measureText(label).width / 2 + 8,
+      tx = clamp(x, half, this.w - half);
+    ctx.textBaseline = up ? 'bottom' : 'top';
     ctx.lineWidth = 4;
     ctx.lineJoin = 'round';
     ctx.strokeStyle = c.screen;
-    ctx.strokeText(label, x, y - 13);
+    ctx.strokeText(label, tx, ty);
     ctx.fillStyle = c.ink;
-    ctx.fillText(label, x, y - 13);
+    ctx.fillText(label, tx, ty);
   }
 }
