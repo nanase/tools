@@ -20,7 +20,7 @@ const SPEEDS = [
 ] as const;
 ---
 <ToolLayout id="cpu">
-  <Fragment slot="desc">命令が 8 種類だけの 4 ビットの CPU です。1 クロックごとに、値がブロックからバスを通って別のブロックへ移ります。ROM のビットを押すと、動かしたまま命令を書き換えられます。</Fragment>
+  <Fragment slot="desc">命令が 8 種類だけの 4 ビットの CPU です。1 クロックごとに、値がブロックからバス（共通の信号線）を通って別のブロックへ移ります。ROM（命令を入れたメモリ）のビットを押すと、動かしたまま命令を書き換えられます。</Fragment>
 
   <div class="tgrid cp-grid" id="cp">
     <Panel hid="hd-cpu" title="CPU" class="cp-a-cpu" fixed>

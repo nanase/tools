@@ -59,7 +59,7 @@ const REFS: readonly Ref[] = [
   <math display="block" set:html={`${ov(`${A}${dot}${B}`)}${eq}${ov(A)}${plus}${ov(B)}`} />
   <math display="block" set:html={`${ov(`${A}${plus}${B}`)}${eq}${ov(A)}${dot}${ov(B)}`} />
 </div>
-<p>NAND は「反転してから OR」と同じです。NOT は入力をつないだ NAND で作れるので、NAND だけでどのゲートも作れます。NOR も同じです。</p>
+<p>NAND は「入力を反転してから OR」と同じです。NOT は 2 つの入力をまとめた NAND で作れるので、NAND だけでどのゲートも作れます。NOR も同じです。</p>
 
 <h3>加算器</h3>
 <div class="eqs">
@@ -82,7 +82,7 @@ const REFS: readonly Ref[] = [
   <li>D フリップフロップ: D ラッチを 2 段にし、1 段目は CLK = 0 の間、2 段目は CLK = 1 の間だけ通す。CLK が 0 から 1 になる瞬間の D を保つ</li>
   <li>JK フリップフロップ: CLK の立ち上がりで、J = 1 なら 1、K = 1 なら 0、どちらも 1 なら反転、どちらも 0 なら前のまま<Cite n={3} /></li>
   <li>T フリップフロップ: T = 1 なら CLK の立ち上がりごとに反転する。出力の周波数は CLK の半分になる</li>
-  <li>リングオシレータ: 奇数段の反転をループにつなぐと、出力は 1 周の遅れの 2 倍の周期で発振する</li>
+  <li>リングオシレータ: 反転するゲートを奇数個ループにつなぐと、出力は 1 周の遅れの 2 倍の周期で発振する</li>
 </ul>
 
 <h3>伝搬遅延とハザード</h3>

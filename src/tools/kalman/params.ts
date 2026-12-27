@@ -160,7 +160,7 @@ export const SCENES: Scene[] = [
   },
   {
     v: 'qlow',
-    name: '動きを過信',
+    name: '予測を信じすぎ',
     title: 'プロセス雑音の分散の見積りが真の値の 1/1000',
     vals: { sa: 0.3, v0: 0.6, sv0: 1, fq: 0.001, fr: 1 },
     warm: 120,

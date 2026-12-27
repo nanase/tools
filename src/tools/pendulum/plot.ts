@@ -55,7 +55,7 @@ export function rollPath(buf: ArrayLike<number>, start: number, len: number, k: 
 }
 
 /* ---------- s 平面 ---------- */
-/** 極の配置図: 縦 6 div、横 10 div。虚軸の位置は、右半面の極が収まる範囲で最も細かく描ける所にする */
+/** 極の配置図: 縦 6 div、横 10 div。虚軸の位置は、右半平面の極が収まる範囲で最も細かく描ける所にする */
 export const PH = 6 * DV;
 
 export interface SPlane {

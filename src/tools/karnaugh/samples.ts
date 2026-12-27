@@ -102,7 +102,7 @@ export const SAMPLES: readonly Sample[] = [
   {
     id: 'cmp',
     name: '2 桁の比較',
-    sub: 'AB と CD を 2 桁の数として比べる',
+    sub: 'AB と CD を 2 桁の 2 進数として比べる',
     n: 4,
     outs: [
       { name: 'GT', f: tab(4, (k) => b(k >> 2 > (k & 3))) },
@@ -113,7 +113,7 @@ export const SAMPLES: readonly Sample[] = [
   {
     id: 'add2',
     name: '2 桁の足し算',
-    sub: 'AB + CD の 3 桁の和 S2 S1 S0',
+    sub: 'AB + CD の和を 2 進数 3 桁の S2 S1 S0 で出力',
     n: 4,
     outs: [2, 1, 0].map((i) => ({ name: `S${i}`, f: tab(4, (k) => b(!!((((k >> 2) + (k & 3)) >> i) & 1))) })),
   },
@@ -134,7 +134,7 @@ export const SAMPLES: readonly Sample[] = [
   {
     id: 'gt3',
     name: '3 桁の比較',
-    sub: 'ABC と DEF を 3 桁の数として ABC > DEF',
+    sub: '3 桁の 2 進数 ABC と DEF で ABC > DEF',
     n: 6,
     outs: [{ name: 'Y', f: tab(6, (k) => b(k >> 3 > (k & 7))) }],
   },

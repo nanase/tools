@@ -164,7 +164,7 @@ export const SAMPLES: Sample[] = [
     id: 'dec',
     g: 'comb',
     name: 'デコーダ',
-    sub: '2 ビットの番号で 4 本のうち 1 本だけ 1',
+    sub: '4 本のうち 2 ビットの番号で選んだ 1 本だけ 1',
     expr: [`Y0 = ${ov('A1')} · ${ov('A0')}`, `Y1 = ${ov('A1')} · A0`, `Y2 = A1 · ${ov('A0')}`, 'Y3 = A1 · A0'],
     nodes: [
       ...rails(['A1', 'A0']),
@@ -665,7 +665,7 @@ export const SAMPLES: Sample[] = [
     id: 'ring',
     g: 'seq',
     name: 'リングオシレータ',
-    sub: '反転をループにつなぐと 0 と 1 を繰り返す',
+    sub: '反転するゲート 3 個のループで 0 と 1 を繰り返す',
     expr: ['EN = 1 で発振'],
     nodes: [
       I('EN', 0, 52),

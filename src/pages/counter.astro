@@ -10,7 +10,7 @@ import { SPEED, VOL } from '../tools/counter/params';
 import Theory from '../tools/counter/Theory.astro';
 ---
 <ToolLayout id="counter" note="音はこの端末の中で合成し、送信しません。">
-  <Fragment slot="desc">水晶の 32768 Hz を T フリップフロップ 15 段で順に 2 分周して 1 Hz を作り、カウンタで時・分・秒を数える時計の中を見ます。</Fragment>
+  <Fragment slot="desc">水晶の 32768 Hz を、周波数を半分にする回路（T フリップフロップ）15 段で 1 Hz まで下げ、カウンタで時・分・秒を数える時計の中を見ます。</Fragment>
 
   <div class="tgrid ct-grid" id="ct">
     <Panel hid="hd-clk" title="時計の中" class="ct-a-clk" fixed>

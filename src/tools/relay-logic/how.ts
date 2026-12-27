@@ -64,13 +64,13 @@ const relayFig = (): string => {
 };
 
 export const HOW: readonly (readonly [string, string, string, number?])[] = [
-  ['リレー', relayFig(), 'リレーはコイルの電流で接極子を引き寄せて接点を動かす部品です。', 4],
+  ['リレー', relayFig(), 'リレーはコイルの電流で鉄の板（接極子）を引き寄せて接点を動かす部品です。', 4],
   [
     '閉じる接点と開く接点',
     fig(
       `${hw(true, 'M6 25H40M76 25H96', kc('wire', 's65'))}${contact(40, 25, true, 'A', false, { rot: ['shut', 'b'], bk: ['blade', 's65'], ly: 16 })}${lampM(108, 25, true, kc('in', 's65'))}${hw(false, 'M6 59H40M76 59H96', kc('cut', 's30'))}${contact(40, 59, false, 'A', true, { rot: ['open', 'b'], bk: ['cut', 's30'], ly: 16 })}${lampM(108, 59, false, kc('out', 's30'))}<text x="124" y="21" class="hl">動作で</text><text x="124" y="34" class="hl">閉じる</text><text x="124" y="55" class="hl">動作で</text><text x="124" y="68" class="hl">開く</text>`,
     ),
-    '上線のない接点は動作で閉じ、名前に上線が付いた接点は動作で開きます。',
+    'リレーが動作すると、上線のない接点（a 接点）は閉じ、上線の付いた接点（b 接点）は開きます。',
     4,
   ],
   [
@@ -94,7 +94,7 @@ export const HOW: readonly (readonly [string, string, string, number?])[] = [
     fig(
       `${hw(true, 'M8 38H40')}${tm(40, 38, true)}${turn('flip', 'b', 40, 38, bl(40, 38, 103, 20.6, true))}${hw(true, 'M104 20H150', kc('wire', 's65'))}${hw(false, 'M104 56H150', kc('cut', 's30'))}${tm(104, 20, false)}${tm(104, 56, false)}<text x="112" y="14" class="hl">A</text><text x="112" y="69" class="hl ov">A</text>`,
     ),
-    'リレーが動作すると切り替え接点で電流の行き先が下から上へ変わります。',
+    'リレーが動作すると切り替え接点（c 接点）で電流の行き先が下から上へ変わります。',
     4,
   ],
   [

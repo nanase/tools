@@ -313,7 +313,7 @@ describe('図と、状態を言う 1 句', () => {
     c.toggle(0);
     run(c, 3);
     expect(volts(c)).toEqual([100, 100, 200]);
-    expect(brief(c)).toContain('片寄りなし');
+    expect(brief(c)).toContain('偏りなし');
     const eu = made('eu', 'cut', (v) => {
       v.on[0] = false;
     });

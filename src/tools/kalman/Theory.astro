@@ -19,7 +19,7 @@ const sp02 = '<msubsup><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow><mn>2</mn></m
 const T = (n: number) => (n === 1 ? '<mi>T</mi>' : `<msup><mi>T</mi><mn>${n}</mn></msup>`);
 ---
 <h3>台車と距離計</h3>
-<p>線路を走る台車の位置 <math><mi>p</mi></math> と速度 <math><mi>v</mi></math> をまとめて、状態 <math><mi mathvariant="bold">x</mi><mo>=</mo><msup><mrow><mo stretchy="false">[</mo><mi>p</mi><mspace width="0.3em"/><mi>v</mi><mo stretchy="false">]</mo></mrow><mi mathvariant="normal">T</mi></msup></math> とします。観測の間隔 <math><mi>T</mi></math> の間、加速度 <math><msub><mi>a</mi><mi>k</mi></msub></math> は一定で、刻みごとに独立な正規分布に従うものとします<Cite n={5} /><Cite n={4} />。距離計は位置だけを測り、値に雑音 <math><msub><mi>w</mi><mi>k</mi></msub></math> が乗ります。</p>
+<p>線路を走る台車の位置 <math><mi>p</mi></math> と速度 <math><mi>v</mi></math> をまとめて、状態 <math><mi mathvariant="bold">x</mi><mo>=</mo><msup><mrow><mo stretchy="false">[</mo><mi>p</mi><mspace width="0.3em"/><mi>v</mi><mo stretchy="false">]</mo></mrow><mi mathvariant="normal">T</mi></msup></math> とします。観測の間隔 <math><mi>T</mi></math> の間は加速度 <math><msub><mi>a</mi><mi>k</mi></msub></math> が一定で、その値は間隔ごとに独立に正規分布から決まるものとします<Cite n={5} /><Cite n={4} />。距離計は位置だけを測り、値に雑音 <math><msub><mi>w</mi><mi>k</mi></msub></math> が乗ります。</p>
 <div class="eqs">
   <math display="block" set:html={`${k_(bold('x'))}<mo>=</mo><mi>F</mi>${k1(bold('x'))}<mo>+</mo><mi>Γ</mi>${k_('<mi>a</mi>')}<mo>,</mo><mspace width="1em"/>${k_('<mi>z</mi>')}<mo>=</mo><mi>H</mi>${k_(bold('x'))}<mo>+</mo>${k_('<mi>w</mi>')}`} />
   <math display="block" set:html={`<mi>F</mi><mo>=</mo>${mat([['<mn>1</mn>', '<mi>T</mi>'], ['<mn>0</mn>', '<mn>1</mn>']])}<mo>,</mo><mspace width="1em"/><mi>Γ</mi><mo>=</mo>${mat([[fracRow(T(2), '<mn>2</mn>')], [T(1)]])}<mo>,</mo><mspace width="1em"/><mi>H</mi><mo>=</mo>${mat([['<mn>1</mn>', '<mn>0</mn>']])}`} />
@@ -28,7 +28,7 @@ const T = (n: number) => (n === 1 ? '<mi>T</mi>' : `<msup><mi>T</mi><mn>${n}</mn
   <dt><math><msub><mi>σ</mi><mi>a</mi></msub></math></dt><dd>加速度のゆらぎ（<math><msub><mi>a</mi><mi>k</mi></msub></math> の標準偏差）</dd>
   <dt><math><msub><mi>σ</mi><mi>z</mi></msub></math></dt><dd>観測の雑音（<math><msub><mi>w</mi><mi>k</mi></msub></math> の標準偏差）</dd>
 </dl>
-<p>加速度のゆらぎが 1 刻みで状態に加わる分の共分散が、プロセス雑音の共分散 <math><mi>Q</mi></math> です<Cite n={5} /><Cite n={4} />。観測の雑音の分散が <math><mi>R</mi></math> です。</p>
+<p>加速度のゆらぎによって 1 刻みの間に状態に生じる変動の共分散が、プロセス雑音の共分散 <math><mi>Q</mi></math> です<Cite n={5} /><Cite n={4} />。観測の雑音の分散が <math><mi>R</mi></math> です。</p>
 <div class="eqs">
   <math display="block" set:html={`<mi>Q</mi><mo>=</mo>${square('<msub><mi>σ</mi><mi>a</mi></msub>')}<mi>Γ</mi><msup><mi>Γ</mi><mi mathvariant="normal">T</mi></msup><mo>=</mo>${square('<msub><mi>σ</mi><mi>a</mi></msub>')}${mat([[fracRow(T(4), '<mn>4</mn>'), fracRow(T(3), '<mn>2</mn>')], [fracRow(T(3), '<mn>2</mn>'), T(2)]])}<mo>,</mo><mspace width="1em"/><mi>R</mi><mo>=</mo>${sz2}`} />
 </div>
@@ -83,7 +83,7 @@ const T = (n: number) => (n === 1 ? '<mi>T</mi>' : `<msup><mi>T</mi><mn>${n}</mn
 <div class="tt-w"><table class="tt">
   <thead><tr><th>場面</th><th>見積り</th><th>起きること</th></tr></thead>
   <tbody>
-    <tr><td>動きを過信</td><td><math set:html={hat('Q')} /> が小さすぎる</td><td>楕円と ±2σ の範囲が狭くなり、<math><mi>K</mi></math> が 0 に近づく。観測をほとんど使わなくなり、推定が実際の動きから遅れて離れていく（発散）</td></tr>
+    <tr><td>予測を信じすぎ</td><td><math set:html={hat('Q')} /> が小さすぎる</td><td>楕円と ±2σ の範囲が狭くなり、<math><mi>K</mi></math> が 0 に近づく。観測をほとんど使わなくなり、推定が実際の動きから遅れて離れていく（発散）</td></tr>
     <tr><td>観測を信じすぎ</td><td><math set:html={hat('R')} /> が小さすぎる</td><td><math><mi>K</mi></math> が 1 に近づき、推定が観測の雑音にそのまま振り回される。±2σ の範囲は誤差より狭い</td></tr>
     <tr><td>観測を疑いすぎ</td><td><math set:html={hat('R')} /> が大きすぎる</td><td><math><mi>K</mi></math> が小さく、推定の反応が鈍い。±2σ の範囲は誤差より広い</td></tr>
   </tbody>
@@ -103,7 +103,7 @@ const T = (n: number) => (n === 1 ? '<mi>T</mi>' : `<msup><mi>T</mi><mn>${n}</mn
 </div>
 
 <h3>現在の値を代入した式</h3>
-<p>観測の間隔とフィルタが使う見積りを代入した行列と、予測と更新を繰り返して収束したカルマンゲイン <math><msub><mi>K</mi><mi>∞</mi></msub></math> です。</p>
+<p>観測の間隔とフィルタが使う見積りを代入した行列と、予測と更新を繰り返して収束したカルマンゲイン（定常値）<math><msub><mi>K</mi><mi>∞</mi></msub></math> です。</p>
 <div class="eqs">
   <div class="subst" id="subst" role="group" aria-label="今の値を代入した式"></div>
 </div>

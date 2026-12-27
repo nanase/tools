@@ -141,7 +141,7 @@ describe('追跡', () => {
     expect(st).not.toBeNull();
     expect(st?.rms ?? 1).toBeLessThan(st?.orms ?? 0);
   });
-  it('動きを過信すると NIS の平均が大きくなる', () => {
+  it('予測を信じすぎると NIS の平均が大きくなる', () => {
     const nisMean = (fq: number) => {
       const t = new Tracker({ ...BASE, fq });
       let s = 0;

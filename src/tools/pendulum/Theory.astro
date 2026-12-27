@@ -119,7 +119,7 @@ const Mm = `<mrow><mo stretchy="false">(</mo>${Me}<mo>+</mo><mi>m</mi><mo stretc
 <h3>PID</h3>
 <p>PID は 2 つのループを重ねます。</p>
 <ul class="tl">
-  <li><b>外の位置のループ</b>: 台車の位置のずれから、振子の角度の目標 <math><msub><mi>θ</mi><mi mathvariant="normal">r</mi></msub></math> を作る。<math><msub><mi>θ</mi><mi mathvariant="normal">r</mi></msub></math> は ±10° で切る</li>
+  <li><b>外の位置のループ</b>: 台車の位置のずれから、振子の角度の目標 <math><msub><mi>θ</mi><mi mathvariant="normal">r</mi></msub></math> を作る。<math><msub><mi>θ</mi><mi mathvariant="normal">r</mi></msub></math> は ±10° までに制限する</li>
   <li><b>内の角度のループ</b>: 振子をその角度に保つ入力を出す</li>
 </ul>
 <p>台車を右へ運ぶには、まず振子を右へ傾ける必要があります。初めに台車が逆へ動くのは、不安定な零点の性質です。積分がなければ、この PID は状態フィードバックと同じ形です。</p>
@@ -180,7 +180,7 @@ const Mm = `<mrow><mo stretchy="false">(</mo>${Me}<mo>+</mo><mi>m</mi><mo stretc
   <li><b>安定化</b></li>
   <li><b><math><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>θ</mi><mi>sw</mi></msub><mo>+</mo><mn>10</mn><mo>°</mo><mo>,</mo><mn>30</mn><mo>°</mo><mo stretchy="false">)</mo></math> の外へ出る</b><span>倒れたとみなし、振り上げに戻る</span></li>
 </ol>
-<p>振り上げないときは、入力を 0 にします。</p>
+<p>振り上げを使わない設定では、倒れた後の入力を 0 にします。</p>
 
 <h3>計測と制御周期</h3>
 <p>制御は実機と同じく離散時間で動きます。制御周期 <math><msub><mi>T</mi><mi mathvariant="normal">s</mi></msub></math> ごとに、次の順に処理します。</p>
@@ -196,7 +196,7 @@ const Mm = `<mrow><mo stretchy="false">(</mo>${Me}<mo>+</mo><mi>m</mi><mo stretc
   <math display="block" set:html={`<mi>H</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo>${fracRow('<msubsup><mi>ω</mi><mi mathvariant="normal">f</mi><mn>2</mn></msubsup><mi>s</mi>', '<msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mi>ζ</mi><msub><mi>ω</mi><mi mathvariant="normal">f</mi></msub><mi>s</mi><mo>+</mo><msubsup><mi>ω</mi><mi mathvariant="normal">f</mi><mn>2</mn></msubsup>')}`} />
   <math display="block" set:html={`<mi>s</mi><mo>←</mo>${fracRow('<mn>2</mn>', '<msub><mi>T</mi><mi mathvariant="normal">s</mi></msub>')}${fracRow('<mn>1</mn><mo>−</mo><msup><mi>z</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup>', '<mn>1</mn><mo>+</mo><msup><mi>z</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup>')}`} />
 </div>
-<p>制御器は連続時間の線形モデルで設計します。そのため、制御周期が長いほど、またフィルタの遅れが大きいほど、設計した閉ループの極からずれて、ついには倒れます。</p>
+<p>制御器は連続時間の線形モデルで設計します。そのため、制御周期が長いほど、またフィルタの遅れが大きいほど、実際の極は設計した閉ループの極からずれます。ずれが大きくなると振子は倒れます。</p>
 
 <h3>運動の計算</h3>
 <ul class="tl">

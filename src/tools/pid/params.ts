@@ -110,7 +110,7 @@ export const PLANT: Def[] = [
     nm: 'w',
     sym: '<i>w</i>',
     name: '周囲の流速',
-    sub: '外乱として位置に加わる',
+    sub: '外乱として速度に加わる',
     unit: 'm/s',
     v: -1,
     lin: VEL,

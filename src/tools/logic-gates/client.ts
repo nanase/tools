@@ -295,7 +295,7 @@ function drawChart(): void {
   if (st.pick != null)
     h = `<span class="lg-rpi">${ago} 段前の状態を表示中</span><button type="button" class="tg" id="lg-live">今に戻る</button>`;
   else if (st.c.osc && st.sim.inp.EN) h = '<span>発振中</span>';
-  else if (st.steps == null) h = '<span>入力を変えた後の動きを 1 段ずつ記録</span>';
+  else if (st.steps == null) h = '<span>入力を変えた後の動きをゲート 1 段の遅れごとに記録</span>';
   else
     h = `<span>${st.steps < 0 ? '安定しない' : st.steps ? `${st.steps} 段で安定` : '出力の変化なし'}</span>${st.hz.length ? `<span class="lg-hz">ハザード: ${st.hz.map(htmlLabel).join('・')}</span>` : '<span>ハザードなし</span>'}`;
   $('#lg-tinfo').innerHTML = h;

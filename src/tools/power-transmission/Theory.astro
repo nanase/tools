@@ -67,10 +67,10 @@ const REFS: readonly RefItem[] = [
 <p>電流が増えると電線の途中で電圧が下がり、家側の電圧 <math><msub><mi>V</mi><mn>1</mn></msub></math> は送り出した電圧 <math><msub><mi>V</mi><mn>0</mn></msub></math> より低くなります。直流では次の式になります。</p>
 <div class="eqs"><math display="block"><mrow><msub><mi>V</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mn>0</mn></msub><mo>+</mo><msqrt><mrow><msubsup><mi>V</mi><mn>0</mn><mn>2</mn></msubsup><mo>−</mo><mn>4</mn><mi>R</mi><mi>P</mi></mrow></msqrt></mrow><mn>2</mn></mfrac></mrow></math>
 <math display="block"><mrow><msub><mi>P</mi><mtext>上限</mtext></msub><mo>=</mo><mfrac><msubsup><mi>V</mi><mn>0</mn><mn>2</mn></msubsup><mrow><mn>4</mn><mi>R</mi></mrow></mfrac></mrow></math></div>
-<p>家で使う電力が上限を超えると電流を増やしても届く電力は増えません。図では上限まで届いた状態に「電力が足りない」と示します。</p>
+<p>家で使う電力が上限を超えると電流を増やしても届く電力は増えません。図では、上限の電力しか届かない状態を「電力が足りない」と示します。</p>
 
 <h3>長い交流の電線</h3>
-<p>交流では電流が作る磁界（インダクタンス）と 2 本の電線の間にたまる電気（静電容量）も影響します。どちらも電線の長さに沿って分布しているので次の式で解きます<Cite n={1} />。</p>
+<p>交流では、電流が作る磁界の働き（インダクタンス）と、2 本の電線の間に電気がたまる性質（静電容量）も影響します。どちらも電線の長さに沿って分布しているので次の式で解きます<Cite n={1} />。</p>
 <div class="eqs"><math display="block"><mrow><msub><mi>V</mi><mn>0</mn></msub><mo>=</mo><msub><mi>V</mi><mn>1</mn></msub><mi>cosh</mi><mi>γ</mi><mi>l</mi><mo>+</mo><mi>Z</mi><msub><mi>I</mi><mn>1</mn></msub><mi>sinh</mi><mi>γ</mi><mi>l</mi></mrow></math>
 <math display="block"><mrow><msub><mi>I</mi><mn>0</mn></msub><mo>=</mo><mfrac><msub><mi>V</mi><mn>1</mn></msub><mi>Z</mi></mfrac><mi>sinh</mi><mi>γ</mi><mi>l</mi><mo>+</mo><msub><mi>I</mi><mn>1</mn></msub><mi>cosh</mi><mi>γ</mi><mi>l</mi></mrow></math>
 <math display="block"><mrow><mi>γ</mi><mo>=</mo><msqrt><mrow><mo stretchy="false">(</mo><mn>2</mn><mi>r</mi><mo>+</mo><mi>j</mi><mi>ω</mi><mi>L</mi><mo stretchy="false">)</mo><mi>j</mi><mi>ω</mi><mi>C</mi></mrow></msqrt></mrow></math>
@@ -88,7 +88,7 @@ const REFS: readonly RefItem[] = [
 <h3>実際の送電との違い</h3>
 <p>このモデルでは家 1 軒の電力だけを長い電線で送ります。使う電力に比べて充電電流がとても大きくなるため、長い交流の電線では損失の割合が実際の送電網よりずっと大きくなります。</p>
 <p>実際の送電線は多くの家や工場の電力をまとめて送ります。途中の変電所などには分路リアクトルという設備を置いて充電電流を打ち消し、電圧の上がりすぎも抑えます<Cite n={5} />。</p>
-<p>交流には変圧器で電圧を手軽に変えられる利点があります。直流は電圧を変える設備が高価です。そのため電線の費用の差がそれを上回る長い送電や、充電電流が大きい海底ケーブルなどで選ばれます<Cite n={4} />。</p>
+<p>交流には変圧器で電圧を手軽に変えられる利点があります。直流は電圧を変える設備が高価ですが、電線の費用は安く済みます。そのため、電線で減る費用が設備の費用を上回る長い送電や、充電電流が大きい海底ケーブルなどで選ばれます<Cite n={4} />。</p>
 <p>大型の風車の発電機は多くが 660 V ほどです<Cite n={8} />。これを風車の中の変圧器で 36,000 V 級などに上げます<Cite n={9} />。配電用の変電所では 6,600 V に、電柱の変圧器では 100 V か 200 V に下げます<Cite n={7} />。</p>
 
 <h3>出典</h3>

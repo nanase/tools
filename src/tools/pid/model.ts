@@ -192,7 +192,7 @@ export interface Metrics {
   iae: number;
   /** 最大速度 [m/s] */
   vm: number;
-  /** 終了時の偏差 [m] */
+  /** 終了時の誤差 [m] */
   ee: number;
   /** 立ち上がり時間（10 %→90 %）、ピーク時刻 [s]、オーバーシュート [%]、整定時間（±2 %）[s]。求まらなければ null */
   tr: number | null;
@@ -377,7 +377,7 @@ export interface Meas {
   tr: number | null;
   os: number | null;
   tp: number | null;
-  /** 誤差の絶対値の積分 [m·s]・最大速度 [m/s]・今の偏差 [m] */
+  /** 誤差の絶対値の積分 [m·s]・最大速度 [m/s]・現在の誤差 [m] */
   iae: number;
   vm: number;
   e: number;

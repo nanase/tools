@@ -92,7 +92,7 @@ function show(tr: Trip): void {
     row.style.setProperty('--w', `${(dist / far) * 100}%`);
     setText($('em', row), `${halt.toFixed(1)} 秒で停止${did}${hit ? `・障害物に ${kmh} km/h で衝突` : ''}`);
   });
-  setText('#ab-note', road === 'gravel' ? '砂利では車輪が止まるほど摩擦が増えます。' : '');
+  setText('#ab-note', road === 'gravel' ? '砂利では滑りが大きいほど摩擦が増えます。' : '');
   stage?.set(tr);
 }
 const calc = latestWorker<Trip>({

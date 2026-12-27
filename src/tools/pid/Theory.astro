@@ -16,7 +16,7 @@ const { hold, os, vmax } = Astro.props;
 <h3>PID 制御</h3>
 <p>目標位置 <math><mi>r</mi></math> と現在の位置 <math><mi>x</mi></math> の差 <math><mi>e</mi><mo>=</mo><mi>r</mi><mo>−</mo><mi>x</mi></math> から、操作量 <math><mi>u</mi></math> を決めます<Cite n={1} />。</p>
 <figure class="fig">
-  <svg viewBox="0 0 428 158" width="480" role="img" aria-label="フィードバック制御のブロック線図。目標位置 r から位置 x を引いた誤差 e を、比例・積分・微分の 3 つの項に分けて通し、その和が操作量 u になる。u は応答性 α の 1 次遅れを経て速度 v になり、v に流速 w を足して積分したものが位置 x になる。x を入力側へ戻す。">
+  <svg viewBox="0 0 428 158" width="480" role="img" aria-label="フィードバック制御のブロック図。目標位置 r から位置 x を引いた誤差 e を、比例・積分・微分の 3 つの項に分けて通し、その和が操作量 u になる。u は応答性 α の 1 次遅れを経て速度 v になり、v に流速 w を足して積分したものが位置 x になる。x を入力側へ戻す。">
     <path class="w" d="M14 64H29M49 64H80M66 24V104M66 24H78M66 104H78M140 24H179V53M140 64H168M140 104H179V75M188 64H204M270 64H290M301 26V53M310 64H324M356 64H416M388 64V146H40V75"/>
     <path class="ah" d="M25 60.5L31 64L25 67.5ZM74 20.5L80 24L74 27.5ZM74 60.5L80 64L74 67.5ZM74 100.5L80 104L74 107.5ZM175.5 49L179 55L182.5 49ZM164 60.5L170 64L164 67.5ZM175.5 79L179 73L182.5 79ZM200 60.5L206 64L200 67.5ZM286 60.5L292 64L286 67.5ZM297.5 49L301 55L304.5 49ZM320 60.5L326 64L320 67.5ZM412 60.5L418 64L412 67.5ZM36.5 79L40 73L43.5 79Z"/>
     <circle class="b" cx="40" cy="64" r="9"/>
@@ -52,7 +52,7 @@ const { hold, os, vmax } = Astro.props;
   <thead><tr><th scope="col">項</th><th scope="col">対象</th><th scope="col">役割</th></tr></thead>
   <tbody>
     <tr><th scope="row">比例項</th><td>現在の誤差</td><td>強めると速く近づく一方で、行き過ぎやすい</td></tr>
-    <tr><th scope="row">積分項</th><td>これまでの誤差の蓄積</td><td>残った偏差を消すが、振動を招きやすい</td></tr>
+    <tr><th scope="row">積分項</th><td>これまでの誤差の蓄積</td><td>残った誤差を消すが、振動を招きやすい</td></tr>
     <tr><th scope="row">微分項</th><td>誤差の変化の速さ</td><td>行き過ぎを抑える</td></tr>
   </tbody>
 </table></div>
@@ -90,9 +90,9 @@ const { hold, os, vmax } = Astro.props;
   <math display="block"><mi>ITAE</mi><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mn>100</mn></msubsup><mi>t</mi><mspace width="0.17em"/><mrow><mo>|</mo><mi>e</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>|</mo></mrow><mspace width="0.17em"/><mi>d</mi><mi>t</mi></math>
 </div>
 <ul class="tl">
-  <li>条件: 100 s 以内に整定・行き過ぎ {os} % 以下・流れに対する速さ {vmax} m/s 以下</li>
+  <li>条件: 100 s 以内に整定・オーバーシュート {os} % 以下・流れに対する速さ {vmax} m/s 以下</li>
   <li>候補: ゲインの入力と同じ 0 と E12 の値</li>
-  <li>探し方: 10 進の 1 桁に 4 つの粗い組み合わせをすべて試し、最もよい組から隣の値へ動かして絞り込む</li>
+  <li>探し方: 各ゲインを 1 桁（10 倍）あたり 4 つの粗い値に絞ってすべての組み合わせを試し、最もよい組から隣の値へ動かして絞り込む</li>
   <li>条件を満たす組がないときは、超過が最も小さい組</li>
 </ul>
 

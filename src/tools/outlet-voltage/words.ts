@@ -39,7 +39,7 @@ export const PLACES: readonly PickItem<SystemKey>[] = [
 export const FAULTS: readonly PickItem<Fault>[] = [
   { v: 'none', name: 'なし', note: '通常の配線' },
   { v: 'cut', name: '中性線が切れる', note: '電柱から家までの間で断線' },
-  { v: 'mis', name: 'つなぎ間違い', note: '電球のコンセントの中性線側を L2 に接続' },
+  { v: 'mis', name: 'つなぎ間違い', note: '電球のコンセントの中性線側を活線 L2 に接続' },
   { v: 'leak', name: '漏電', note: 'ストーブの中の活線が外箱に接触' },
 ];
 const nameOf = <V extends string>(items: readonly PickItem<V>[], v: V): string =>
@@ -73,7 +73,7 @@ function cut(c: Circuit): string {
     /* アースを中性線につなぐ方式では、家電の外箱にも電圧が出る。中性線に電流を流す家電がなければ出ない */
     hazard = !c.supply.toGround && c.earth && used.length ? '。外箱にも電圧' : '';
   if (broken.length) return `${broken.join('と')}が故障。中性線を直すまで、交換しても故障のおそれ${hazard}`;
-  if (!used.length) return '中性線を使う家電がすべて切れていて、電圧の片寄りなし';
+  if (!used.length) return '中性線を使う家電がすべてオフで、電圧の偏りなし';
   if (used.length === 1)
     return `${used[0]}に電流が流れず、${rest.join('と')}のコンセントに${spaced(lineVolts(c))}${hazard}`;
   return used.length === 3

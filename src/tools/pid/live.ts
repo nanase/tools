@@ -239,8 +239,8 @@ export class Live {
     for (const id of ['#rv-pl', '#rv-pr']) $(id).style.visibility = plan ? 'hidden' : '';
     txt('#lv-x-h', plan ? '10 s' : '6 s');
     txt('#lv-x-m', plan ? 'STEP' : 'ROLL');
-    txt('#o-eel', plan ? '終了時の偏差' : '現在の偏差');
-    $('#rv-rs').title = plan ? '再生を時刻 0 へ戻す' : '入力の初期位置・初速から始め直す';
+    txt('#o-eel', plan ? '終了時の誤差' : '現在の誤差');
+    $('#rv-rs').title = plan ? '再生を時刻 0 へ戻す' : '入力した初期位置・初速から始め直す';
     this.sx = this.sv = this.su = undefined;
     if (plan) {
       this.recompute();

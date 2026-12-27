@@ -106,7 +106,7 @@ function face(big = false): string {
   /* 広告の面（同じ缶を大きく） */
   s += '<rect class="vmf" x="0.06" y="0.72" width="0.56" height="0.58" rx="0.02"/>';
   s += `<g transform="rotate(-12 0.34 1.0)">${canFront(0.34, 0.8, 0.2, 0.4)}</g>`;
-  /* 操作の列: 金額の表示・硬貨の投入口・返却レバー・おつりの口 */
+  /* 操作の列: 金額の表示・硬貨の投入口・返却レバー・返却口 */
   s +=
     '<rect class="pr" x="0.67" y="0.74" width="0.26" height="0.085" rx="0.01"/><text class="ledt" data-amt x="0.9" y="0.805" text-anchor="end" font-size="0.065">0</text>';
   s +=
@@ -232,7 +232,7 @@ function hand(): string {
   return s;
 }
 
-/* 拡大の丸: 操作の列（金額・投入口・返却レバー・おつりの口） */
+/* 拡大の丸: 操作の列（金額・投入口・返却レバー・返却口） */
 const BC = pt(MD, 0.72, MH - 0.98);
 const MG = { cx: 384, cy: 124, r: 88, k: 6.6 };
 function mag(): string {
@@ -289,13 +289,13 @@ const CAN_AT = FLY + 0.25,
 /** 場面の動きの値（an.vend に持つ） */
 interface VendState {
   T: number;
-  /** おつりの口にある硬貨 */
+  /** 返却口にある硬貨 */
   cup: number[];
   /** 入れた硬貨（返却で戻す） */
   ins: number[];
   /** 飛んでいる硬貨。prev は入りきる前に見せる金額 */
   fly?: { T: number; v: number; prev?: number };
-  /** おつりの口の硬貨を、時刻 T に c へ替える */
+  /** 返却口の硬貨を、時刻 T に c へ替える */
   cupAdd?: { T: number; c: number[] } | null;
   /** 缶が落ちる時刻 [s] */
   canT?: number | null;
@@ -473,7 +473,7 @@ export const VEND_ART: Pick<Scene, 'svg' | 'css' | 'event' | 'frame'> = {
           }
         }
       } else {
-        /* 受け付けない硬貨はおつりの口へ戻る */
+        /* 受け付けない硬貨は返却口へ戻る */
         k.sfx.coin(BACK_AT);
         W.cupAdd = { T: T + BACK_AT, c: [...(W.cupAdd && W.cupAdd.T > T ? W.cupAdd.c : W.cup), v].slice(-3) };
       }
@@ -481,7 +481,7 @@ export const VEND_ART: Pick<Scene, 'svg' | 'css' | 'event' | 'frame'> = {
     if (ev === 'ret') {
       W.lev = T;
       if (t) {
-        /* 戻した硬貨がおつりの口に出たとき。今までの場面と同じく 2 枚ぶん鳴らす */
+        /* 戻した硬貨が返却口に出たとき。今までの場面と同じく 2 枚ぶん鳴らす */
         k.sfx.coin(RET_AT);
         k.sfx.coin(RET_AT + 0.15);
         const amt = AMT[t[0]];

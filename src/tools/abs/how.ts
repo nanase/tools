@@ -162,7 +162,7 @@ export const STEPS: readonly HowStep[] = [
     h: '砂利の上',
     fig: svg(gravel),
     p: '止まった車輪は前に砂利を集め、ABS のない車のほうが短く止まる傾向があります。',
-    sub: 'その間も、曲がれるのは ABS のある車です。',
+    sub: '砂利の上でも、ブレーキ中に曲がれるのは ABS のある車です。',
     anim: 4,
   },
 ];
