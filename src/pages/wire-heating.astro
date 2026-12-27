@@ -39,11 +39,11 @@ const playIcon =
 
         <div class="wh-tools">
           <Seg id="wh-view" label="表示" choices={[['T', '温度'], ['J', '電流密度']]} value="T" class="wh-board" />
-          <Seg id="wh-scale" label="色の目盛りの上限" choices={[['all', '全体の最高', '通電から最後までの最高温度'], ['now', '今の最高', '今の時刻の最高温度。冷えていく熱の広がりが見やすい']]} value="all" />
+          <Seg id="wh-scale" label="色の目盛りの上限" choices={[['all', '全体の最高', '通電から最後までの最高温度'], ['now', '現在の最高', '現在の時刻の最高温度。冷えていくときの熱の広がりが見やすい']]} value="all" />
         </div>
 
         <div class="wh-board">
-          <div class="scope wh-scr"><canvas class="wh-cv wh-hBd" id="cv-board" role="img" aria-label="基板の温度または電流密度の分布。指した所の値を左上に表示"></canvas><Busy id="bd-busy" text="計算中…" /></div>
+          <div class="scope wh-scr"><canvas class="wh-cv wh-hBd" id="cv-board" role="img" aria-label="基板の温度または電流密度の分布。カーソルの位置の値を左上に表示"></canvas><Busy id="bd-busy" text="計算中…" /></div>
         </div>
 
         <div class="wh-line">
@@ -57,13 +57,13 @@ const playIcon =
 
         <div class="wh-path">
           <div class="wh-tools">
-            <div class="chips" id="wh-preset" role="group" aria-label="経路の見本" data-nosave>
+            <div class="chips" id="wh-preset" role="group" aria-label="経路のプリセット" data-nosave>
               {PRESET_OPT.map(([v, l], i) => <button type="button" class="chip" data-v={v} aria-pressed={i === 2 ? 'true' : 'false'}>{l}</button>)}
             </div>
             <LedToggle id="tg-air" label="空気" on title="周りの空気の温度と流れ" />
           </div>
           <div class="scope wh-scr"><canvas class="wh-cv wh-hPa wh-drag" id="cv-path" role="img" aria-label="縦に立てた経路の温度と周りの空気。点をドラッグして形を変更"></canvas></div>
-          <p class="wh-note">縦に立てた経路を横から。点のドラッグで経路を変更</p>
+          <p class="wh-note">縦に立てた経路を横から見た図。点のドラッグで経路を変更</p>
         </div>
 
         <p class="wh-say" id="wh-say" aria-live="off"></p>
@@ -89,7 +89,7 @@ const playIcon =
           <span class="stag"><i class="sw air" aria-hidden="true"></i>空気の温度上昇</span>
           <span class="stag"><i class="wh-dot" aria-hidden="true"></i>空気の流れ</span>
         </div>
-        <p class="wh-note">線の断面を横から。粒の動きは実際の 1/10 の速さ</p>
+        <p class="wh-note">線の断面を横から見た図。粒の動きは実際の 1/10 の速さ</p>
       </Panel>
 
       <Panel hid="hd-temp" title="温度">
@@ -111,7 +111,7 @@ const playIcon =
         <div class="sbar wh-lg">
           <span class="stag"><i class="sw mx" aria-hidden="true"></i>最高</span>
           <span class="stag"><i class="sw av" aria-hidden="true"></i>平均</span>
-          <span class="stag"><i class="sw lim" aria-hidden="true"></i><span class="wh-board">Tg</span><span class="wh-wire">融点・耐熱</span></span>
+          <span class="stag"><i class="sw lim" aria-hidden="true"></i><span class="wh-board">ガラス転移温度 Tg</span><span class="wh-wire">融点・耐熱</span></span>
         </div>
       </Panel>
 
@@ -168,7 +168,7 @@ const playIcon =
         </div>
       </Panel>
 
-      <Panel hid="hd-env" title="周り">
+      <Panel hid="hd-env" title="周囲">
         <div class="ptab">
           <ParamRow d={P.Ta} />
           <div class="wh-wire"><ParamRow d={P.wind} /></div>

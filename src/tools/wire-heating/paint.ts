@@ -47,7 +47,7 @@ export const HEAT: [number, number[]][] = [
 const HEAT_U = Float64Array.from(HEAT, ([u]) => u),
   HEAT_C = Float64Array.from(HEAT.flatMap(([, c]) => c)),
   one = new Uint8ClampedArray(3);
-/** 温度の色を画素の列の at 番目から 3 つに書く。升ごとに呼ぶので配列を作らない */
+/** 温度の色を画素の列の at 番目から 3 つに書く。セルごとに呼ぶので配列を作らない */
 export function heatTo(out: Uint8ClampedArray, at: number, u: number): void {
   const x = Math.max(0, Math.min(1, u));
   let k = 1;
@@ -97,7 +97,7 @@ export function label(g: G, s: string, x: number, y: number, edge = COL.screen):
 }
 /** 温度は 0.1 °C 刻み */
 export const fmtC = (T: number): string => `${T.toFixed(1)} °C`;
-/** 温度の色の目盛り（右端に縦）。文字と縁の色は、地の色がテーマで変わらない図だけが渡す */
+/** 温度の色の目盛り（右端に縦）。文字と縁の色は、背景色がテーマで変わらない図だけが渡す */
 export function colorbar(
   g: G,
   x: number,

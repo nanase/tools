@@ -24,7 +24,7 @@ import { backSvg, bandsSvg, frontSvg, OUTLINE, spots } from './resistor';
 
 export { bandsSvg };
 
-/** 色見本。帯なしは本体の色に破線の枠 */
+/** 色見本。帯なしは本体の色に破線の枠線 */
 export const sw = (k: ColorKey): string =>
   k === 'no'
     ? '<i class="csw no" aria-hidden="true"></i>'
@@ -38,7 +38,7 @@ export const ccChip = (r: Role, k: ColorKey, on: boolean, dis = ''): string =>
 /** 図の高さ。基板の絵の下に、選択ボタンへの引き出し線が続く */
 const VH = FH + 24;
 
-/** 図の固定部分（基板・周りの部品・リード線）。抵抗器の本体は #r-bands、引き出し線・印・押せる範囲は #r-ov に入れる */
+/** 図の固定部分（基板・周りの部品・リード線）。抵抗器の本体は #r-bands、引き出し線・選択のマーク・押せる範囲は #r-ov に入れる */
 export const figFrame = (): string =>
   `<svg class="rsvg" id="rsvg" viewBox="0 0 ${VW} ${VH}" role="img"><defs>` +
   `<clipPath id="cc-fr"><rect width="${VW}" height="${FH}" rx="4"/></clipPath><clipPath id="cc-body"><path d="${OUTLINE}"/></clipPath></defs>` +
@@ -53,7 +53,7 @@ export function figLabel(c: Code): string {
   return `${c.n === 4 && c.tol === 'no' ? 3 : c.n} 本の色帯の抵抗器: ${names.join('、')}（${fmt(ohmsOf(c), 'Ω', 6)} ${pct(tolOf(c))}）`;
 }
 
-/** 帯から下の選択ボタンへの引き出し線、選んでいる帯の印、帯を押せる範囲 */
+/** 帯から下の選択ボタンへの引き出し線、選択中の帯のマーク、帯を押せる範囲 */
 export function overlaySvg(c: Code, sel: Role): string {
   const roles = rolesOf(c.n),
     ps = spots(c);
@@ -95,14 +95,14 @@ export const colorSeq = (c: Code): string =>
 /* ---------- E 系列 ---------- */
 const CHECK = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5L5.5 11L12 3.5"/></svg>';
 
-/** E 系列の一覧。載っていなければ前後の近い値を押せるチップで出す */
+/** E 系列の一覧。該当しなければ前後の近い値を押せるチップで出す */
 export const eRowsHtml = (rows: readonly ERow[], R: number): string =>
   rows
     .map(({ s, tol, hit, near }) => {
       const head = `<span class="en">E${s}<small>${pct(tol)}</small></span>`;
-      if (hit) return `<div class="erow">${head}<span class="ev"><span class="ok">${CHECK}掲載あり</span></span></div>`;
+      if (hit) return `<div class="erow">${head}<span class="ev"><span class="ok">${CHECK}該当あり</span></span></div>`;
       return (
-        `<div class="erow">${head}<span class="ev"><span class="nx">掲載なし · 近い値</span>` +
+        `<div class="erow">${head}<span class="ev"><span class="nx">該当なし · 近い値</span>` +
         near
           .map(
             (x) =>

@@ -55,7 +55,7 @@
 .km-dt{display:inline-block;width:10px;height:10px;margin-right:3px;border-radius:50%;background:var(--kc);vertical-align:-1px}
 .km-dt.hz{background:none;border:1.6px dashed var(--kc)}
 
-/* 項の色（囲み・式・ゲート・表の印） */
+/* 項の色（囲み・式・ゲート・表のマーク） */
 .km-grid .k0{--kc:var(--km-k0)}.km-grid .k1{--kc:var(--km-k1)}.km-grid .k2{--kc:var(--km-k2)}.km-grid .k3{--kc:var(--km-k3)}
 .km-grid .k4{--kc:var(--km-k4)}.km-grid .k5{--kc:var(--km-k5)}.km-grid .k6{--kc:var(--km-k6)}.km-grid .k7{--kc:var(--km-k7)}
 .km-dim{opacity:.22}

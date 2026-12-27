@@ -12,7 +12,7 @@ const ticks = (a: number, b: number, n: number): number[] => {
   for (let v = Math.ceil(a / m) * m; v <= b + 1e-9; v += m) r.push(Number(v.toPrecision(6)));
   return r;
 };
-/** グラフの枠と目盛り。X・Y は値から画面への変換 */
+/** グラフの枠線と目盛り。X・Y は値から画面への変換 */
 export function axes(
   g: G,
   box: Box,
@@ -48,7 +48,7 @@ export function axes(
     g.moveTo(X(v), box.y);
     g.lineTo(X(v), box.y + box.h);
     g.stroke();
-    /* 右端の目盛りは枠からはみ出さないよう右に寄せる */
+    /* 右端の目盛りは枠線からはみ出さないよう右に寄せる */
     g.textAlign = X(v) > box.x + box.w - 18 ? 'right' : 'center';
     if (s) g.fillText(s, Math.min(X(v), box.x + box.w), box.y + box.h + 4);
   }

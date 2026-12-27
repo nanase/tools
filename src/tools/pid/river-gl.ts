@@ -53,7 +53,7 @@ export class RiverGL {
     this.none = gl.createVertexArray();
   }
 
-  /** 文脈を失っているか。失った知らせが届く前でも分かる */
+  /** コンテキストを失っているか。失ったイベントが届く前でも分かる */
   get lost(): boolean {
     return this.gl.isContextLost();
   }

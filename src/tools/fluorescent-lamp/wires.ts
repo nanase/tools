@@ -1,6 +1,6 @@
 /**
  * 器具の部品の位置と電線の道（mm、原点は管の中心）。
- * 逆富士形・20 形 1 灯の器具の寸法で、出どころは SOURCES.md にある
+ * 逆富士形・20 形 1 灯の器具の寸法で、出典は SOURCES.md にある
  */
 import { Path, rope, type XY } from './pen';
 

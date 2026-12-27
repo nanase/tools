@@ -19,7 +19,7 @@ export type Beat = {
   | { kind: 'ev'; ev: Ev; prev: Snap; step: DigitStep | null; at: number }
   | { kind: 'light'; after: Num; op: Op | null; error: boolean }
 );
-/** 動きのうち、加算器を 1 けたが通るもの */
+/** 動きのうち、加算器を 1 桁が通るもの */
 export type AddBeat = Beat & { kind: 'ev'; step: DigitStep };
 export const isAdd = (b: Beat | null): b is AddBeat => b?.kind === 'ev' && b.step !== null;
 
@@ -47,7 +47,7 @@ function beatsOf(key: Key, evs: readonly Ev[], start: Snap, end: Snap, error: bo
       { kind: 'scan', key, d, dur: 0.16 + 0.055 * d, slow: 0.055 / STEP_S },
       { kind: 'code', key, dur: 0.55, slow: 0 },
     ],
-    /* 同じ動きは 1 回目だけゆっくり見せ、くり返すほど速くする */
+    /* 同じ動きは 1 回目だけゆっくり見せ、繰り返すほど速くする */
     seen = { pass: 0, move: 0 };
   let prev = start;
   for (const ev of evs) {
@@ -59,7 +59,7 @@ function beatsOf(key: Key, evs: readonly Ev[], start: Snap, end: Snap, error: bo
         slow = dur.reduce((a, b) => a + b, 0) / STEP_S;
       for (const [at, step] of ev.d.entries()) o.push({ kind: 'ev', key, ev, prev, step, at, dur: dur[at], slow });
     } else {
-      /* 置き場所が変わる動きは、文を読める長さにする。1 けたずつの移動は速く送る */
+      /* 置き場所が変わる動きは、文を読める長さにする。1 桁ずつの移動は速く送る */
       const shift = ev.t === 'shl' || ev.t === 'shr',
         dur = !shift ? 0.9 : /justify|show|norm/.test(ev.why) ? 0.11 : seen.move++ < 6 ? 0.3 : 0.1;
       o.push({ kind: 'ev', key, ev, prev, step: null, at: 0, dur, slow: 0 });
@@ -69,7 +69,7 @@ function beatsOf(key: Key, evs: readonly Ev[], start: Snap, end: Snap, error: bo
   o.push({ kind: 'light', key, after: copy(end.A), op: end.op, error, dur: 0.8, slow: 0.64 / 9 / STEP_S });
   return rate === 1 ? o : o.map((b) => ({ ...b, dur: b.dur * rate, slow: b.slow * rate, brief: true }));
 }
-/** 0 と 0 を足して 0 のままのけた */
+/** 0 と 0 を足して 0 のままの桁 */
 const quiet = (s: DigitStep): boolean => !(s.x || s.y || s.out || s.carry);
 
 export class Flow {
@@ -135,7 +135,7 @@ export class Flow {
     }
     this.i++;
   }
-  /** 止めて見る所か。加算器の 1 けたと最後の表示。計算のない間は、キーの番号 */
+  /** 止めて見る所か。加算器の 1 桁と最後の表示。計算のない間は、キーの番号 */
   private stop(b: Beat): boolean {
     if (isAdd(b)) return b.ev.t !== 'cmp' && !quiet(b.step);
     return b === this.beats.at(-1) || (b.kind === 'code' && !this.beats.some(isAdd));
@@ -144,7 +144,7 @@ export class Flow {
   stepOne(): void {
     do this.next();
     while (this.beat && !this.stop(this.beat));
-    /* そのけたの答えが出た所まで進めておく */
+    /* その桁の答えが出た所まで進めておく */
     this.t = this.beat ? this.beat.dur * 0.84 : 0;
   }
 }

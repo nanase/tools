@@ -45,7 +45,7 @@ const RED = '#ff5438',
 const SINK = 3.6;
 /** 目の遠さ [mm] */
 const FAR = 900;
-/** この長さより短い動きでは、線と札を省く [s] */
+/** この長さより短い動きでは、線とラベルを省く [s] */
 const QUICK = 0.12;
 type P3 = [number, number, number];
 type G = CanvasRenderingContext2D;
@@ -63,7 +63,7 @@ export interface Trace {
   key: Key | null;
   /** キーから IC への線 */
   line: number;
-  /** 値の変わったけた */
+  /** 値の変わった桁 */
   fresh: Readonly<Record<Reg, readonly number[]>>;
   /** 加算器を使った跡 */
   work: number;
@@ -328,7 +328,7 @@ export class Film {
       });
       if (on) this.halo([x, DISP_Y, z + 9.9], 15, RED, 0.38 * lit);
       if (sweep && at >= i && at < i + 1.1) {
-        /* レジスタ A のけたから真上の表示へ */
+        /* レジスタ A の桁から真上の表示へ */
         this.line(
           [
             [x, DIE_Y, l.chip.z + ROW.A + 6],
@@ -341,7 +341,7 @@ export class Film {
       }
     }
     g.globalAlpha = 1;
-    /* エラーの印は点滅させない。数が暗いときも、止まった理由が残る */
+    /* エラーのマークは点滅させない。数が暗いときも、止まった理由が残る */
     const { op, error } = sweep ?? s;
     if (error) this.sign('E', 1);
     else if (op) this.sign(op, base);
@@ -380,7 +380,7 @@ export class Film {
   private columnMark(i: number, r: Reg): void {
     this.box2([colX(this.lay, i), DIE_Y, this.lay.chip.z + ROW[r] + 14.3], PITCH - 1, 17.2, 1.6, WHITE, 0.7);
   }
-  /** 1 けた分の数字と 4 つのランプ。hot は値が変わった跡 */
+  /** 1 桁分の数字と 4 つのランプ。hot は値が変わった跡 */
   private digit(x: number, z: number, d: number, c: string, a: number, dot: boolean, hot: number): void {
     const { g } = this;
     if (a <= 0) return;
@@ -420,7 +420,7 @@ export class Film {
       this.text([l.chip.x + 3.5, DIE_Y, z + 2.6], `レジスタ ${r}`, small, COL[r], { align: 'left', w: 700 });
       /* 印の説明は、ゆっくり再生のときだけ出す */
       if (mark && s.beat)
-        this.text([l.chip.x + CHIP.w - 3.5, DIE_Y, z + 2.6], '小数点の位置の印', small * 0.92, '#9fb0be', {
+        this.text([l.chip.x + CHIP.w - 3.5, DIE_Y, z + 2.6], '小数点の位置の目印', small * 0.92, '#9fb0be', {
           align: 'right',
         });
       else if (sign && !n.m.includes(14))
@@ -474,7 +474,7 @@ export class Film {
       /* 桁上がりは左の全加算器へ */
       this.carry(f.x - 0.5, f.x - 4, f.z + 21, over);
     }
-    /* 一番下のビットへ入る 1（前のけたの桁上がりか、引き算で足す 1） */
+    /* 一番下のビットへ入る 1（前の桁の桁上がりか、引き算で足す 1） */
     const cin = st?.c[0] === 1,
       r0 = fs[3].x + fs[3].w;
     this.carry(fix.x - 1, r0 + 0.5, fix.z + 21, cin);
@@ -495,13 +495,13 @@ export class Film {
         w: 700,
       },
     );
-    /* 上のけたへ送る 1 */
+    /* 上の桁へ送る 1 */
     const out = done(0.62) && st?.carry === 1,
       o: P3 = [x0 + 11.5, DIE_Y, fs[0].z + 14.5];
     this.text([o[0], DIE_Y, fs[0].z + 4.6], sub ? '桁借り' : '桁上がり', 4.4, out ? WHITE : '#8b98a5');
     this.text(o, out ? '1' : '0', 11, out ? WHITE : '#5d6975', { font: MONO, w: 700 });
     if (out) this.halo(o, 11, WHITE, 0.35);
-    /* 1 けたの答えをレジスタへ戻す */
+    /* 1 桁の答えをレジスタへ戻す */
     if (b && b.ev.t !== 'cmp' && !quick && u > 0.66) {
       const t = ease((u - 0.86) / 0.13),
         x = mix(fix.x + fix.w / 2, colX(l, b.step.i), t),
@@ -519,7 +519,7 @@ export class Film {
       on ? 2.6 : 1.3,
     );
   }
-  /** 2 つのレジスタの 1 けたから加算器への線。引き算では、B のビットを加算器の手前で反転する */
+  /** 2 つのレジスタの 1 桁から加算器への線。引き算では、B のビットを加算器の手前で反転する */
   private feed(
     { ev, step: st }: { ev: { r: Reg; t: string }; step: { i: number; x: number; y: number; yy: number } },
     u: number,

@@ -1,5 +1,5 @@
 /**
- * 論理ゲートのしくみの札（見出し・小さな図（SVG）・一言）。押すと動く部品には lgt-k-* を付ける
+ * 論理ゲートの「しくみ」の項目（見出し・小さな図（SVG）・短い説明）。押すと動く部品には lgt-k-* を付ける
  * （動きは style.css の keyframes、決まりは styles/how.css）
  */
 import type { HowStep } from '@lib/ui/how';
@@ -71,7 +71,7 @@ export const HOW: readonly HowStep[] = [
       `<path class="lg-hw" d="M14 12H41M14 52H41M65 16H112M65 48H112"/>${draw('lg-hw', 'lgt-k-fb', 'M84 16V30H34V44H41')}${draw('lg-hw', 'lgt-k-fb', 'M90 48V34H28V20H41')}${nor(16)}${nor(48)}`,
     ),
     anim: 4,
-    p: '今の入力だけで決まるのが組み合わせ回路、前の状態も使うのが順序回路です。',
+    p: '現在の入力だけで出力が決まるのが組み合わせ回路、前の状態も使うのが順序回路です。',
   },
   {
     h: '伝搬遅延',

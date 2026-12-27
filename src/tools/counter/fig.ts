@@ -64,7 +64,7 @@ const spk = (x: number, y: number, k: number, on: boolean, dis: boolean): string
 export interface Row {
   k: number;
   yc: number;
-  /** 速すぎて斜線の帯にする段 */
+  /** 速すぎて斜線で塗る段 */
   band: boolean;
 }
 export interface Ladder {
@@ -270,7 +270,7 @@ export class FigView {
     }
   }
 
-  /** 段 k のランプと波形の行を少しの間だけ枠で囲む（CSS のアニメーションで消す） */
+  /** 段 k のランプと波形の行を少しの間だけ線で囲む（CSS のアニメーションで消す） */
   flash(k: number): void {
     for (const el of this.host.querySelectorAll<SVGElement>(`[data-hl="${k}"]`)) {
       el.classList.remove('on');

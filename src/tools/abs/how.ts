@@ -52,7 +52,7 @@ const hill =
   path('ab-w', 'M26 8V66H142') +
   g('ab-k-wipe', path('ab-cu', bend)) +
   `<circle class="ab-top" cx="${f(X(wet.best))}" cy="${f(Y(wet.peak))}" r="4.4"/>` +
-  text(X(wet.best) + 4, Y(wet.peak) - 8, '頂上') +
+  text(X(wet.best) + 4, Y(wet.peak) - 8, 'ピーク') +
   text(13, 16, '摩擦') +
   text(84, 79, '滑り →');
 
@@ -84,7 +84,7 @@ const sensor =
   g('ab-k-wipe', path('ab-cu', `M74 48${pulses}H146`)) +
   text(112, 22, '間隔が開く');
 
-/* 5: 圧力の加減。色は「ブレーキの中」の灯りと同じ */
+/* 5: 圧力の加減。色は「ブレーキの中」のランプと同じ */
 const press =
   path('ab-w', 'M8 8V68H146') +
   path('ab-dash', 'M8 24H146') +
@@ -132,16 +132,16 @@ export const STEPS: readonly HowStep[] = [
     anim: 4,
   },
   {
-    h: '摩擦の頂上',
+    h: '摩擦のピーク',
     fig: svg(hill),
     p: '摩擦は少し滑ったときに最も大きく、車輪が止まるまで滑ると小さくなります。',
-    sub: `濡れた舗装では、滑りが ${Math.round(wet.best * 100)} % ほどのときに頂上になります。`,
+    sub: `濡れた舗装では、滑りが ${Math.round(wet.best * 100)} % ほどのときにピークになります。`,
     anim: 5,
   },
   {
     h: '曲がる力',
     fig: svg(steer),
-    p: '止まった車輪は進む向きと逆にしか引かれず、ハンドルを切っても曲がれません。',
+    p: '止まった車輪には進行方向と逆の力しか働かず、ハンドルを切っても曲がれません。',
     sub: '回っている車輪には、横へ向ける力も働きます。',
     anim: 4,
   },
@@ -154,7 +154,7 @@ export const STEPS: readonly HowStep[] = [
   {
     h: '圧力の加減',
     fig: svg(press),
-    p: '圧力を下げて保ち、また上げる動きを繰り返し、滑りを頂上の近くに保ちます。',
+    p: '圧力を下げて保ち、また上げる動きを繰り返し、滑りをピークの近くに保ちます。',
     sub: '1 秒に何回も繰り返します。',
     anim: 5,
   },
@@ -162,7 +162,7 @@ export const STEPS: readonly HowStep[] = [
     h: '砂利の上',
     fig: svg(gravel),
     p: '止まった車輪は前に砂利を集め、ABS のない車のほうが短く止まる傾向があります。',
-    sub: 'その間も、曲がれるのは ABS のある車です。',
+    sub: '砂利の上でも、ブレーキ中に曲がれるのは ABS のある車です。',
     anim: 4,
   },
 ];

@@ -1,4 +1,4 @@
-/** 立体の図の行列（列の順の 4 × 4）と、3 次元のベクトル */
+/** 立体図の行列（列の順の 4 × 4）と、3 次元のベクトル */
 export type M4 = Float32Array<ArrayBuffer>;
 export type V3 = readonly [number, number, number];
 

@@ -542,7 +542,7 @@ function reach(G: Circuit, cs: Contacts, from: string, stop: string, fwd: boolea
   return s;
 }
 
-/** 電流の流れる負荷の辺の添字（速い計算。コイルの入り切りと真理値表に使う） */
+/** 電流の流れる負荷の辺の添字（速い計算。コイルのオン・オフと真理値表に使う） */
 export function loadsOn(G: Circuit, cs: Contacts): Set<number> {
   const Sx = reach(G, cs, G.src, G.sink, true, -1),
     T = reach(G, cs, G.sink, G.src, false, -1);

@@ -107,7 +107,7 @@ export function blades(s: Shape): void {
   }
 }
 
-/** 直流の電圧を変える変換器の箱。通気の溝と、動いている印の緑の灯り */
+/** 直流の電圧を変える変換器の箱。通気の溝と、動作中を示す緑のランプ */
 function cabinet(s: Shape, [x, y, z]: V3, w: number, h: number, l: number): void {
   const front = z + l / 2 + 0.02;
   s.box(x, y + 0.2, z, w, h - 0.3, l, CABINET);

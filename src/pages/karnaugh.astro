@@ -78,13 +78,13 @@ const NS = Array.from({ length: MAX_N - 1 }, (_, i) => i + 2);
       <div class="km-kv" id="km-stat" set:html={statHtml(r)} />
       <p class="km-cap" id="km-capt">{capText(st)}</p>
       <div class="km-row">
-        <LedToggle id="km-hz" label="ハザード対策の項" title="となりどうしの 1 を覆う項を足し、入力を変えた瞬間の出力の揺れを消す" />
+        <LedToggle id="km-hz" label="ハザード対策の項" title="となりどうしの 1 を覆う項を追加し、入力を変えた瞬間に出力が一瞬変わるのを防ぐ" />
         <span class="km-note" id="km-hzn"></span>
       </div>
     </Panel>
 
     <Panel hid="hd-ckt" title="回路" class="km-a-ckt" fixed>
-      <Seg slot="aux" id="km-sym" label="記号" choices={[['mil', 'MIL 記号', '形で表す記号（ANSI/IEEE Std 91）'], ['jis', 'JIS 記号', '四角に働きの記号を書く記号（JIS C 0617）']]} value="mil" />
+      <Seg slot="aux" id="km-sym" label="記号" choices={[['mil', 'MIL 記号', '形で表す記号（ANSI/IEEE Std 91）'], ['jis', 'JIS 記号', '四角の中の & や ≥1 で機能を表す記号（JIS C 0617）']]} value="mil" />
       <Seg slot="aux" id="km-nt" label="値の表し方" choices={[['01', '0・1'], ['LH', 'L・H', 'L: 低い電圧、H: 高い電圧']]} value="01" />
       {/* 回路の大きさは式で変わる（図そのものの大きさ） */}
       <div class="km-bench" id="km-ckt" data-shift="ok" set:html={r.ckt.svg} />

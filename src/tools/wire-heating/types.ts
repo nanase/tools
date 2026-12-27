@@ -12,7 +12,7 @@ export interface BoardRec {
   Ion: number[];
   maxT: number[];
   bal: Bal[];
-  /** 初めの銅箔と、その升の番号。cutAt は升が溶けた時刻（溶けていなければ Infinity） */
+  /** 最初の銅箔と、そのセルの番号。cutAt はセルが溶けた時刻（溶けていなければ Infinity） */
   cu: Uint8Array;
   idx: Int32Array;
   cutAt: Float64Array;
@@ -28,7 +28,7 @@ export interface BoardRec {
 }
 export interface Ctx {
   Ta: number;
-  /** 色の目盛りの上限 [°C]（「今の最高」では今の時刻の最高）と、記録全体の最高 */
+  /** 色の目盛りの上限 [°C]（「現在の最高」では現在の時刻の最高）と、記録全体の最高 */
   top: number;
   topAll: number;
   /** 再生位置 [s]、再生の時間軸、グラフの時間軸 */

@@ -14,7 +14,7 @@ import Theory from '../tools/colorcode/Theory.astro';
 import { ccChip, figFrame } from '../tools/colorcode/view';
 ---
 <ToolLayout id="colorcode" note="画面上の色は実物の抵抗器の色と異なって見えることがあります。">
-  <Fragment slot="desc">抵抗器の色帯（カラーコード）から抵抗値・許容差・温度係数を読み取ります。抵抗値を入れると、逆に色の並びを求めます。4 本帯・5 本帯・6 本帯に対応し、その値が E 系列のどれに載っているかも示します。</Fragment>
+  <Fragment slot="desc">抵抗器の色帯（カラーコード）から抵抗値・許容差・温度係数を読み取ります。抵抗値を入力すると、逆に色の並びを求めます。4 本帯・5 本帯・6 本帯に対応し、その値を含む E 系列も示します。</Fragment>
 
   <div class="tgrid">
     <div class="col">
@@ -22,7 +22,7 @@ import { ccChip, figFrame } from '../tools/colorcode/view';
         <SeriesSwitch slot="aux" id="esel" value={STEP_SERIES_INIT} series={STEP_SERIES} label="ドラッグと ‹ › の刻み" />
         <div class="ptab">
           <ParamRow d={R_DEF} />
-          <Row k="tol" sym="<i>t</i>" name="許容差" sub="許容差の帯の色。4 本帯の「なし」は帯が 3 本の抵抗器" class="wide">
+          <Row k="tol" sym="<i>t</i>" name="許容差" sub="許容差の帯の色。4 本帯で「なし」を選ぶと、帯が 3 本の抵抗器になる" class="wide">
             <RowReset label="許容差を既定値に戻す" />
             <div class="c-sub"><div class="chips" id="tolC" role="group" aria-labelledby="n-tol" aria-describedby="t-tol" set:html={TOL_KEYS.map((k) => ccChip('t', k, k === INIT.tol)).join('')} /></div>
           </Row>
@@ -62,7 +62,7 @@ import { ccChip, figFrame } from '../tools/colorcode/view';
           <div class="m"><dt>最小値</dt><dd id="o-lo"></dd></div>
           <div class="m"><dt>最大値</dt><dd id="o-hi"></dd></div>
           <div class="m"><dt>温度係数 <i>α</i></dt><dd id="o-tc"></dd></div>
-          <div class="m m-es"><dt>載っている E 系列</dt><dd id="o-es"></dd></div>
+          <div class="m m-es"><dt>該当する E 系列</dt><dd id="o-es"></dd></div>
           <div class="m m-wide"><dt>色の並び</dt><dd class="cseq" id="o-c"></dd></div>
         </dl>
       </Panel>

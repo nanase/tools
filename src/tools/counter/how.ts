@@ -130,7 +130,7 @@ export const HOW: readonly (readonly [string, string, string, number])[] = [
           '',
         )}<text class="ct-ht" x="27" y="50" text-anchor="middle">T</text>${led(20, 28, 3, '#74cfe6', '#24596a')}${led(34, 65, 3, '#ff9a58', '#a8481c')}<path class="hg" d="M76 10V80M94 10V80M112 10V80M130 10V80"/>${sq(58, 146, 16, 36, 18, 9, 'hw in', { a: 0, b: 0.65 })}${sq(58, 146, 54, 74, 36, 18, 'hw on', { a: 0, b: 0.65 })}`,
     ),
-    'T フリップフロップは入力の立ち上がりのたびに出力を反転します。',
+    'T フリップフロップは入力が 0 から 1 に変わる（立ち上がる）たびに出力を反転します。',
     4.5,
   ],
   [
@@ -190,7 +190,7 @@ export const HOW: readonly (readonly [string, string, string, number])[] = [
         })
         .join(''),
     ),
-    '秒と分の 1 の位は 0〜9 を、10 の位は 0〜5 をくり返して 0 に戻るたびに桁上げします。',
+    '秒と分の 1 の位は 0〜9 を、10 の位は 0〜5 を繰り返して 0 に戻るたびに桁上げします。',
     4,
   ],
   [

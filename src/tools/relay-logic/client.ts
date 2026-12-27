@@ -1,5 +1,5 @@
 /**
- * リレーで作る論理回路のページの入口。回路を選び、スイッチか押しボタンで入力を変える。
+ * リレーで作る論理回路のページのエントリポイント。回路を選び、スイッチか押しボタンで入力を変える。
  * 時間は実際の速さか 1/20 で進め、リレーが動くたびに音を鳴らす。電流の通る線は橙で塗り、黄色い粒を + から − へ流す。
  * 組み合わせ回路は真理値表、順序回路は直近 10 秒のタイミングチャートを右に出す
  */
@@ -122,7 +122,7 @@ function draw(): void {
   const pts2 = svg.querySelector('.pts2') as SVGGElement;
   for (const r of flowRuns(G))
     st.el.runs.push({ ...r, dots: new DotRun(G.E[r.e]?.k === 'c' ? pts2 : pts, r.pts, GAP, 'pt') });
-  /* 図は縮めず、枠より広ければ横にスクロールする（文字を 13〜15 px に保つ） */
+  /* 図は縮めず、パネルより広ければ横にスクロールする（文字を 13〜15 px に保つ） */
   svg.style.minWidth = `${G.W}px`;
   $('#ry-lg').innerHTML = legendHtml(def, G);
   st.sig = '';
@@ -168,7 +168,7 @@ function paint(dt = 0): void {
       for (const tr of $$<HTMLElement>('tr[data-row]', ttBox)) tr.classList.toggle('now', tr.dataset.row === cur);
     }
   }
-  /* 札はコンデンサの充電・放電で変わるので毎回 */
+  /* ラベルはコンデンサの充電・放電で変わるので毎回 */
   const h = st.def.hint?.(sim.inp, R) ?? '';
   if (hint.textContent !== h) hint.textContent = h;
   /* 接極子と刃は動いている間も描く */

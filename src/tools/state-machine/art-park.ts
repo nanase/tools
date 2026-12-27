@@ -392,7 +392,7 @@ export const PARK_ART: Pick<Scene, 'svg' | 'css' | 'enter' | 'event' | 'frame'> 
   css: CSS,
   enter(s, _t, k) {
     const W = st(k);
-    /* 待機へ（遷移の図から直に）入ったとき、発券口の前に残った車は消す */
+    /* 待機へ（遷移の図から直接）入ったとき、発券口の前に残った車は消す */
     if (s === 'wt') {
       W.cars = W.cars.filter((c) => c.ph === 'out');
       W.want = false;

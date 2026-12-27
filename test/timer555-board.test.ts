@@ -1,4 +1,4 @@
-/** 555 の回路の立体（board/ と scenes.ts）: 平面の回路図と同じ中身を持つこと、文字の置き場、視点、文脈の喪失からの復帰 */
+/** 555 の回路の立体（board/ と scenes.ts）: 平面の回路図と同じ内容であること、文字の配置、視点、文脈の喪失からの復帰 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { lines } from '../src/lib/gfx/mesh';
 import { type Block, type Spot, settle } from '../src/tools/timer555/board/labels';

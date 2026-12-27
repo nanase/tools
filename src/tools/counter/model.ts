@@ -80,7 +80,7 @@ export function fmtDur(s: number): string {
   return `${+(s * 1e6).toPrecision(2)} µs`;
 }
 
-/** 波形の 1 周期に要る幅 [px]。これより細かい段は斜線の帯にする */
+/** 波形の 1 周期に要る幅 [px]。これより細かい段は斜線で塗る */
 export const MIN_CYCLE_PX = 5;
 /** 波形に見せる長さの候補 [実際の秒] */
 const WINS = [4, 2, 1, 0.5] as const;

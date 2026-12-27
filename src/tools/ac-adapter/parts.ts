@@ -217,7 +217,7 @@ export function mosfet(k: Kit, id: string, x: number, z: number, h: number, half
   k.put(id, 'alu', s, at(x, 0, z));
   k.put(id, 'steel', cyl(1.6, 0, 0.9, 20, 0.3), at(x, 14.4, z, rotX(Math.PI / 2)));
 }
-/** 足の並んだ IC。長さ l、幅 w、足 n 本ずつ。skip は抜いた足、mark は 1 番の足の印 */
+/** 足の並んだ IC。長さ l、幅 w、足 n 本ずつ。skip は抜いた足、mark は 1 番の足のマーク */
 export function dip(
   k: Kit,
   id: string,

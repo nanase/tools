@@ -1,6 +1,6 @@
 # 電卓の資料の出典
 
-「電卓」のページで手本にした資料の出典です。
+「電卓」のページで参考にした資料の出典です。
 
 ## 計算の手順
 
@@ -9,16 +9,16 @@
 - 出典: [US Patent 3,934,233 “Read-only-memory for electronic calculator”](https://patents.google.com/patent/US3934233A/en)（Texas Instruments、1973 年出願、1976 年登録）
 - 権利: 特許は期間が終わっている
 
-表示の左下の演算の記号とエラーの「E」は、このページで足したものです。特許の IC が出すのは、8 けたの数字と小数点、符号などを示すもう 1 けたです。エラーは表示全体の点滅で示します。
+表示の左下の演算の記号とエラーの「E」は、このページで追加したものです。特許の IC が出すのは、8 桁の数字と小数点、符号などを示すもう 1 桁です。エラーは表示全体の点滅で示します。
 
-各行の働きは、次の解説も参考にしました。
+各行の処理は、次の解説も参考にしました。
 
 - 出典: [Ken Shirriff “Simulating a TI calculator with crazy 11-bit opcodes”](http://files.righto.com/calculator/TI_calculator_simulator.html)
 
 ## 照合のデータ
 
-[test/fixtures/calculator/us-3934233.json](../../../test/fixtures/calculator/us-3934233.json) は、特許のプログラムをリポジトリの外で動かし、でたらめなキーの列に対する表示を書き出したものです。プログラムは入れていません。
+[test/fixtures/calculator/us-3934233.json](../../../test/fixtures/calculator/us-3934233.json) は、特許のプログラムをリポジトリの外で動かし、ランダムなキーの列に対する表示を書き出したものです。プログラムは入れていません。
 
-## 絵
+## 図
 
-電卓の立体、カードの図柄、しくみの図は自作です。実在の製品の外観・商標・ロゴは使っていません。
+電卓の立体、カードの図柄、「しくみ」の図は自作です。実在の製品の外観・商標・ロゴは使っていません。

@@ -1,13 +1,13 @@
 /* 抵抗カラーコードのページだけのスタイル（共通は src/styles/site.css） */
 
-/* 枠の並び: PC は左に値と E 系列、右に色帯と計算結果。スマホは色帯・値・計算結果・E 系列の順 */
+/* パネルの配置: PC は左に値と E 系列、右に色帯と計算結果。スマホは色帯・値・計算結果・E 系列の順 */
 .a-fig{order:1}.a-in{order:2}.a-out{order:3}.a-es{order:4}.a-thy{order:5}
 @media (--pc){
   .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}
   .a-thy{grid-column:1/-1}
 }
 
-/* 温度係数の行: 6 本帯でないときはチップの代わりに知らせを出す。2 つを同じ升に重ね、帯の数で行の高さを変えない */
+/* 温度係数の行: 6 本帯でないときはチップの代わりにメッセージを出す。2 つを同じセルに重ね、帯の数で行の高さを変えない */
 #p-tc>.c-sub{display:grid}
 #p-tc>.c-sub>*{grid-area:1/1;align-self:start}
 
@@ -22,7 +22,7 @@
 .csw{flex:none;display:inline-block;width:16px;height:16px;border-radius:3px;background:var(--c);box-shadow:inset 0 0 0 1px rgb(0 0 0 / .3),0 0 0 1px var(--line-2)}
 .csw.no{background:#ecc79c;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .3);outline:1px dashed var(--ink-3);outline-offset:1px}
 
-/* 色帯の図（基板に差し込んだ抵抗器）。基板の上の線と印は、テーマで変わらない色にする */
+/* 色帯の図（基板に差し込んだ抵抗器）。基板の上の線とマークは、テーマで変わらない色にする */
 .a-fig{container-type:inline-size}
 .rz{max-width:560px;margin:0 auto}
 .rsvg{display:block;width:100%;height:auto}

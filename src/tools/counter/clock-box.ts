@@ -22,7 +22,7 @@ export function clockBox(W: number, wt: number): { s: string; H: number } {
     cr = wide ? 142 : 0;
   const cw = Math.min(88, (W - 14 - 2 * T - 2 * m - 2 * rim - cr) / cols),
     cd = wide ? 58 : 74,
-    /* 段の中の灯りと数字の位置、列の間 */
+    /* 段の中のランプと数字の位置、列の間 */
     zLamp = wide ? 19 : 25,
     zText = wide ? 50.5 : 62,
     rg = wide ? 10 : 12;

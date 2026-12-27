@@ -7,7 +7,7 @@ export const TEMP: ParamDef & { k: 'temp' } = {
     nm: '管の温度',
     sym: '',
     name: '管の温度',
-    sub: '管のいちばん冷たい所の温度。水銀の蒸気の量が決まる',
+    sub: '管の最も冷たい部分の温度。水銀の蒸気の量が決まる',
     unit: '°C',
     min: 0,
     max: 80,

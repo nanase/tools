@@ -180,7 +180,7 @@ function mag(): string {
     m.ring
   );
 }
-/* 押せる所: ボタン（本体と丸の中）は 1 段深く押す（待機なら半押し、ほかは押し込む）。丸の中のボタンの外は離す */
+/* 押せる所: ボタン（本体と丸の中）は 1 段深く押す（待機なら半押し、ほかは全押し）。丸の中のボタンの外は離す */
 function btnHit(): string {
   const p = W.pt(SB.x, SB.y, BZ + 0.2),
     c = M.pt(SB.x, SB.y, BZ + 0.2);
@@ -261,11 +261,11 @@ function frame(svg: SVGSVGElement, s: string, now: number, k: Kit): void {
     R.bt[0].setAttribute('transform', `translate(0 ${f1(2 * V.d * W.s)})`);
     R.bt[1].setAttribute('transform', `translate(0 ${f1(V.d * M.s)})`);
   }
-  /* ボタンを押すと 1 段深く（待機は半押し、ほかは押し込む）。ページは押した時点の data-ev で入力を出す */
+  /* ボタンを押すと 1 段深く（待機は半押し、ほかは全押し）。ページは押した時点の data-ev で入力を出す */
   const ev = s === 'id' ? 'half' : 'full';
   if (R.sb.dataset.ev !== ev) {
     R.sb.dataset.ev = ev;
-    R.sb.setAttribute('aria-label', ev === 'half' ? '半押し' : '押し込む');
+    R.sb.setAttribute('aria-label', ev === 'half' ? '半押し' : '全押し');
   }
 }
 

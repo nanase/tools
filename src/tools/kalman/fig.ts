@@ -75,7 +75,7 @@ export function gaussSvg(o: {
   g += `<text x="${SW}" y="${SH + 32}" text-anchor="end">位置 [m]</text>`;
   const xt = X(o.tru);
   if (xt >= 0 && xt <= SW)
-    g += `<path class="k-tru" d="M${r1(xt)} 0V${SH}"/><text class="k-lab t-tru" x="${r1(xt + 4)}" y="12">本当の位置</text>`;
+    g += `<path class="k-tru" d="M${r1(xt)} 0V${SH}"/><text class="k-lab t-tru" x="${r1(xt + 4)}" y="12">真の位置</text>`;
   /* 山の名前は頂上の上。推定・観測・予測の順に置き、先に置いた名前と重なれば下へずらす */
   const placed: [number, number][] = [];
   const lab = (c: Gauss, cls: string, t: string) => {
@@ -106,7 +106,7 @@ export function gaussSvg(o: {
 }
 
 /**
- * 位置と速度の平面: 予測（点線）と推定（塗り）の 95 % の楕円、観測の帯（±2σ）、推定の跡、本当の状態（＋）。
+ * 位置と速度の平面: 予測（点線）と推定（塗り）の 95 % の楕円、観測の範囲（±2σ）、推定の軌跡、真の状態（＋）。
  * cx・cv が中心、hx・hv が半幅
  */
 export function phaseSvg(o: {
@@ -161,7 +161,7 @@ export function phaseSvg(o: {
 }
 
 /**
- * 誤差の時間波形: 推定の誤差（線）、フィルタの見積った ±2σ（帯）、観測の誤差（点）。
+ * 誤差の時間波形: 推定の誤差（線）、フィルタの見積った ±2σ（塗り）、観測の誤差（点）。
  * 横は直近 span 秒（右端が今）、縦は 1 div が vd m
  */
 export function errSvg(h: readonly Rec[], now: number, span: number, vd: number): string {

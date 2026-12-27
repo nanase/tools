@@ -16,7 +16,7 @@ describe('命令の語', () => {
     }
   });
 
-  it('札はどこから → どこへ', () => {
+  it('ラベルはどこから → どこへ', () => {
     expect(chip(dec(enc('ldi', 'A', 3)))).toBe('3 → A');
     expect(chip(dec(enc('mov', 'B')))).toBe('A → B');
     expect(chip(dec(enc('add', 'A')))).toBe('A+B → A');
@@ -63,7 +63,7 @@ describe('実行', () => {
 describe('プログラム', () => {
   const out = (id: string, n: number, inp = PROG[id].inp) => outputs(romOf(PROG[id]), inp, n);
 
-  it('LED を流すは 1・2・4・8 をくり返す', () => {
+  it('LED を流すは 1・2・4・8 を繰り返す', () => {
     expect(out('flow', 40).slice(0, 8)).toEqual([1, 2, 4, 8, 1, 2, 4, 8]);
   });
 
@@ -80,7 +80,7 @@ describe('プログラム', () => {
     expect(out('add', 8, 12)[0]).toBe(15);
   });
 
-  it('かけ算は入力 × 4（途中の 2 倍・3 倍も出す）', () => {
+  it('掛け算は入力 × 4（途中の 2 倍・3 倍も出す）', () => {
     expect(out('mul', 40)).toEqual([3, 6, 9, 12]);
   });
 

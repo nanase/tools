@@ -1,4 +1,4 @@
-/** コンセントの電圧のページの入口（src/pages/outlet-voltage.astro）。毎フレーム時間を進め、図と波形を描き直す */
+/** コンセントの電圧のページのエントリポイント（src/pages/outlet-voltage.astro）。毎フレーム時間を進め、図と波形を描き直す */
 import { initToolPage } from '@lib/page/tool-page';
 import { choice } from '@lib/ui/choice';
 import { $, setText as txt } from '@lib/ui/dom';
@@ -69,7 +69,7 @@ function build(): void {
   sight.disconnect();
   const alarm = box.querySelector('.ov-alarm');
   if (alarm) sight.observe(alarm);
-  /* 遮断の札は、入れ直すと消える。フォーカスは中性線のボタンへ移す */
+  /* 遮断のラベルは、入れ直すと消える。フォーカスは中性線のボタンへ移す */
   if (held)
     (box.querySelector<SVGElement>(held) ?? box.querySelector<SVGElement>('[data-cut]'))?.focus({
       preventScroll: true,

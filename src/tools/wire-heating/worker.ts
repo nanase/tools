@@ -10,7 +10,7 @@ export interface BoardReq {
 }
 export interface BoardChunk {
   id: number;
-  /** 初めの 1 回だけ: 銅箔の升・番号 */
+  /** 最初の 1 回だけ: 銅箔のセル・番号 */
   cu?: Uint8Array;
   idx?: Int32Array;
   dl: number;

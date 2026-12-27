@@ -1,4 +1,4 @@
-/** 水晶発振回路のページの入口: 水晶の選択 → 入力 → 計算 → 回路図の動き・地点の札・波形・発振する範囲・計算結果・共振の鋭さ */
+/** 水晶発振回路のページのエントリポイント: 水晶の選択 → 入力 → 計算 → 回路図の動き・測定点のラベル・波形・発振する範囲・計算結果・共振の鋭さ */
 
 import { DotRun, flowSpeed, NetColors } from '@lib/circuit/flow';
 import type { V3 } from '@lib/gfx/mesh';
@@ -155,11 +155,11 @@ function showResults(): void {
   put('m-f', osc ? `公称値から ${r.ppm >= 0 ? '+' : '−'}${Math.abs(r.ppm).toFixed(1)} ppm` : '');
   const note =
     r.st === 0
-      ? '負性抵抗が Rm に届かず、発振しません'
+      ? '負性抵抗が Rm に届かず、発振しません。'
       : r.st === 3
-        ? '励振レベルが上限を超えています'
+        ? '励振レベルが上限を超えています。'
         : r.st === 1
-          ? '余裕度が 5 倍未満で、起動しないことがあります'
+          ? '余裕度が 5 倍未満のため、起動しないことがあります。'
           : '';
   put('n-f', note);
   $('#o-f').closest('dd')?.classList.toggle('xo-off', !osc);
@@ -231,7 +231,7 @@ const mapCv = $<HTMLCanvasElement>('#xo-map');
 let mapInfo: MapInfo | null = null;
 function redrawMap(): void {
   mapInfo = drawMap(mapCv, xt, parts, axis);
-  setText($('#xo-axl'), axis === 'c' ? '横 C1 · 縦 C2' : '横 Rd · 縦 C1 = C2');
+  setText($('#xo-axl'), axis === 'c' ? '横軸 C1 · 縦軸 C2' : '横軸 Rd · 縦軸 C1 = C2');
   $('#xo-dash').style.visibility = axis === 'c' ? 'visible' : 'hidden';
 }
 /** 並びの中で最も近い値（対数で比べる） */
@@ -303,7 +303,7 @@ pw.addEventListener('click', () => {
   } else powerOn();
 });
 
-/* ---------- 波形の地点 ---------- */
+/* ---------- 波形の測定点 ---------- */
 const chBox = $('#xo-chs');
 function syncCh(): void {
   for (const b of $$<HTMLButtonElement>('button', chBox)) {
@@ -389,7 +389,7 @@ function shade({ ph, gap, len, dots }: DotRun, see: Uint8Array): void {
   });
 }
 
-/* ---------- 地点の札の小さな波形 ---------- */
+/* ---------- 測定点のラベルの小さな波形 ---------- */
 const spk = new Map(
   [...sch.querySelectorAll<SVGGElement>('[data-pr]')].map((el) => [
     el.dataset.pr as ProbeId,
@@ -519,8 +519,8 @@ function drawWave(a: number, ph: number, on: boolean): void {
     k
       ? `<i class="sw${n === 2 ? ' c2' : ''}" aria-hidden="true"></i>CH${n} ${PROBE_NAME[k]} <b>${fmt(yScale(k).div, yScale(k).u, 3)}</b>/div`
       : '';
-  put('xo-c1', mode === 'st' ? tag(ca, 1) : tag('xin', 1).replace('CH1 XIN', 'XIN の振れ幅'));
-  put('xo-c2', mode === 'st' ? tag(cb, 2) : '<i class="sw c2" aria-hidden="true"></i>今の時刻');
+  put('xo-c1', mode === 'st' ? tag(ca, 1) : tag('xin', 1).replace('CH1 XIN', 'XIN の振幅'));
+  put('xo-c2', mode === 'st' ? tag(cb, 2) : '<i class="sw c2" aria-hidden="true"></i>現在の時刻');
 }
 
 /* ---------- フレーム ---------- */

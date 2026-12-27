@@ -1,4 +1,4 @@
-/** 模型を描くシェーダ。光り方の番号（g）は shape.ts の Glow */
+/** 3D モデルを描くシェーダ。光り方の番号（g）は shape.ts の Glow */
 
 /** 影の絵の一辺 [px] */
 export const SHADOW = 2048;

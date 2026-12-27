@@ -233,7 +233,7 @@ export function hidden(b: Board, c: Cam, x: number, y: number, z: number): boole
   });
 }
 
-/** 図に重ねる文字と印: 層の名前・端子 A と B（陰に入ったら破線）・厚さの倍率 */
+/** 図に重ねる文字と記号: 層の名前・端子 A と B（陰に入ったら破線）・厚さの倍率 */
 export function marks(b: Board, c: Cam, dout: number): string {
   const f = (x: number) => x.toFixed(1),
     B = b.half,

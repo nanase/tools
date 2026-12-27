@@ -175,7 +175,7 @@ const boxSh = (x0: number, y0: number, x1: number, y1: number, z: number) =>
 const cylSh = (x: number, y: number, r: number, z: number) =>
   `<path d="M${f1(x)} ${f1(y)}l${f1(z * SX)} ${f1(z * SY)}" fill="none" stroke-width="${f1(2 * r)}" stroke-linecap="round"/>`;
 
-/** 立てた円筒の電解コンデンサ。側面の右寄りに負極の印 */
+/** 立てた円筒の電解コンデンサ。側面の右寄りに負極のマーク */
 const can = (it: Item, r: number, h: number, cols: readonly string[], mark: string): Drawn => {
   const { x, y } = it,
     z0 = 7,

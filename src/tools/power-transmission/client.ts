@@ -1,4 +1,4 @@
-/** 送電のページの入口: 入力 → 計算（grid.ts）→ 模型と値 */
+/** 送電のページのエントリポイント: 入力 → 計算（grid.ts）→ 3D モデルと値 */
 import { watchGLLoss } from '@lib/gfx/context-loss';
 import { isUnsupportedGL } from '@lib/gfx/gl';
 import { initToolPage } from '@lib/page/tool-page';
@@ -116,7 +116,7 @@ async function prepare(): Promise<void> {
     watches[0].loss.fail(
       e,
       isUnsupportedGL(e)
-        ? 'このブラウザでは WebGL2 が使えないため、送電の図を表示できません。'
+        ? 'このブラウザでは WebGL2 を使えないため、送電の図を表示できません。'
         : '送電の図を準備できませんでした。',
     );
     return;

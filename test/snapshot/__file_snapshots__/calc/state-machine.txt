@@ -249,7 +249,7 @@
 {
   auto: "[[\"full\",1200],[\"half\",1200],[\"full\",1500],[\"half\",1800],[\"full\",300],[\"rel\",900],[\"half\",1500],[\"rel\",1600]]",
   css: "3776 chars sha 7be1a3b57f35 \".sc-cam{--cb-t:#4b5157;--cb-x:#3a3f44;--cb-y:#2c3034;--cr-t:#3a3f44;--cr-x:#2c30\"",
-  evs: "[{\"id\":\"half\",\"lb\":\"半押し\"},{\"id\":\"full\",\"lb\":\"押し込む\"},{\"id\":\"rel\",\"lb\":\"離す\"}]",
+  evs: "[{\"id\":\"half\",\"lb\":\"半押し\"},{\"id\":\"full\",\"lb\":\"全押し\"},{\"id\":\"rel\",\"lb\":\"離す\"}]",
   head: {
     g: "ride",
     ic: "108 chars sha 9a19edbf1531 \"<rect x=\\\"3\\\" y=\\\"9\\\" width=\\\"26\\\" height=\\\"17\\\" rx=\\\"3\\\"/><circle cx=\\\"16\\\" cy=\\\"17.5\\\" r=\\\"5\\\"\"",
@@ -257,7 +257,7 @@
     vb: "0 -14 460 314"
   },
   states: ["{\"id\":\"id\",\"nm\":\"待機\",\"x\":80,\"y\":150}", "{\"id\":\"af\",\"nm\":\"ピント\\n合わせ\",\"x\":230,\"y\":56}", "{\"id\":\"ok\",\"nm\":\"ピント\\n合った\",\"x\":380,\"y\":150}", "{\"id\":\"sh\",\"nm\":\"撮影\",\"x\":230,\"y\":244}"],
-  tr: ["[\"id\",{\"ev\":\"half\"},\"af\",{\"lb\":\"半押し\",\"b\":-22}]", "[\"af\",{\"after\":800},\"ok\",{\"lb\":\"0.8 秒\",\"b\":-22}]", "[\"af\",{\"ev\":\"rel\"},\"id\",{\"lb\":\"離す\",\"b\":-22}]", "[\"ok\",{\"ev\":\"rel\"},\"id\",{\"lb\":\"離す\",\"b\":0,\"side\":-1}]", "[\"ok\",{\"ev\":\"full\"},\"sh\",{\"lb\":\"押し込む\",\"b\":-22}]", "[\"sh\",{\"after\":600},\"id\",{\"lb\":\"0.6 秒\",\"b\":-22}]"],
+  tr: ["[\"id\",{\"ev\":\"half\"},\"af\",{\"lb\":\"半押し\",\"b\":-22}]", "[\"af\",{\"after\":800},\"ok\",{\"lb\":\"0.8 秒\",\"b\":-22}]", "[\"af\",{\"ev\":\"rel\"},\"id\",{\"lb\":\"離す\",\"b\":-22}]", "[\"ok\",{\"ev\":\"rel\"},\"id\",{\"lb\":\"離す\",\"b\":0,\"side\":-1}]", "[\"ok\",{\"ev\":\"full\"},\"sh\",{\"lb\":\"全押し\",\"b\":-22}]", "[\"sh\",{\"after\":600},\"id\",{\"lb\":\"0.6 秒\",\"b\":-22}]"],
   動き: "function undefined function"
 }
 
@@ -325,7 +325,7 @@
 
 ## diagram/diagramSvg 場面ごと
 {
-  cam: "2365 chars sha d79b2d7ff6d0 \"<svg class=\\\"sm-sd\\\" viewBox=\\\"0 -14 460 314\\\" role=\\\"img\\\" aria-label=\\\"カメラのシャッターの状態遷移\"",
+  cam: "2364 chars sha 59be340f4287 \"<svg class=\\\"sm-sd\\\" viewBox=\\\"0 -14 460 314\\\" role=\\\"img\\\" aria-label=\\\"カメラのシャッターの状態遷移\"",
   door: "2370 chars sha 64677971f5c3 \"<svg class=\\\"sm-sd\\\" viewBox=\\\"0 -14 470 314\\\" role=\\\"img\\\" aria-label=\\\"自動ドアの状態遷移図\\\"><d\"",
   elev: "1918 chars sha 6b31ec0066b7 \"<svg class=\\\"sm-sd\\\" viewBox=\\\"0 -14 460 314\\\" role=\\\"img\\\" aria-label=\\\"エレベータの状態遷移図\\\"><\"",
   fan: "2371 chars sha aabf1c107b7d \"<svg class=\\\"sm-sd\\\" viewBox=\\\"0 0 460 320\\\" role=\\\"img\\\" aria-label=\\\"扇風機の状態遷移図\\\"><defs\"",
@@ -423,7 +423,7 @@
 
 ## view/部品 先頭と末尾の場面
 {
-  evButtons: ["<button type=\"button\" class=\"tg\" data-ev=\"push\">ボタンを押す</button>", "<button type=\"button\" class=\"tg\" data-ev=\"half\">半押し</button><button type=\"button\" class=\"tg\" data-ev=\"full\">押し込む</button><button type=\"button\" class=\"tg\" data-ev=\"rel\">離す</button>"],
+  evButtons: ["<button type=\"button\" class=\"tg\" data-ev=\"push\">ボタンを押す</button>", "<button type=\"button\" class=\"tg\" data-ev=\"half\">半押し</button><button type=\"button\" class=\"tg\" data-ev=\"full\">全押し</button><button type=\"button\" class=\"tg\" data-ev=\"rel\">離す</button>"],
   icon: ["<svg class=\"sm-sic\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"6\" y=\"9\" width=\"20\" height=\"9\" rx=\"3\"/><circle cx=\"11\" cy=\"13.5\" r=\"2\"/><circle cx=\"16\" cy=\"13.5\" r=\"2\"/><circle cx=\"21\" cy=\"13.5\" r=\"2\"/><path d=\"M16 18v10\"/></svg>", "<svg class=\"sm-sic\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"3\" y=\"9\" width=\"26\" height=\"17\" rx=\"3\"/><circle cx=\"16\" cy=\"17.5\" r=\"5\"/><path d=\"M8 9l2-3h5l2 3\"/></svg>"],
   pickerFace: ["<svg class=\"sm-sic\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"6\" y=\"9\" width=\"20\" height=\"9\" rx=\"3\"/><circle cx=\"11\" cy=\"13.5\" r=\"2\"/><circle cx=\"16\" cy=\"13.5\" r=\"2\"/><circle cx=\"21\" cy=\"13.5\" r=\"2\"/><path d=\"M16 18v10\"/></svg><span class=\"sm-pkt\"><small>街・駅</small><b>押しボタン式信号機</b></span><svg class=\"sm-pkv\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M2.5 4.5L6 8l3.5-3.5\"/></svg>", "<svg class=\"sm-sic\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"3\" y=\"9\" width=\"26\" height=\"17\" rx=\"3\"/><circle cx=\"16\" cy=\"17.5\" r=\"5\"/><path d=\"M8 9l2-3h5l2 3\"/></svg><span class=\"sm-pkt\"><small>乗り物・道具</small><b>カメラのシャッター</b></span><svg class=\"sm-pkv\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M2.5 4.5L6 8l3.5-3.5\"/></svg>"],
   sceneSvg: ["30103 chars sha 73dcfb9f2277 \"<svg viewBox=\\\"0 0 480 300\\\" role=\\\"img\\\" aria-label=\\\"押しボタン式信号機の場面\\\"><rect class=\\\"gr\\\"\"", "16247 chars sha 255dfb2e2ea1 \"<svg viewBox=\\\"0 0 480 300\\\" role=\\\"img\\\" aria-label=\\\"カメラのシャッターの場面\\\"><defs><filter id\""]

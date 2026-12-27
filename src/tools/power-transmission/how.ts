@@ -1,5 +1,5 @@
 /**
- * しくみの枠の工程。絵は viewBox 0 0 150 84 の SVG で、線と塗りの class は style.css の .pwr-how にある:
+ * 「しくみ」の工程。絵は viewBox 0 0 150 84 の SVG で、線と塗りの class は style.css の .pwr-how にある:
  * pwr-u 電圧、pwr-f 電流、pwr-h 損失、pwr-ax 電線と軸、pwr-tx 文字。
  * 押すと動く部品には pwr-k-* を付ける（動きは style.css の keyframes、決まりは styles/how.css）
  */
@@ -119,7 +119,7 @@ export const STEPS: readonly HowStep[] = [
   {
     h: '充電電流',
     fig: svg(charge),
-    p: '交流では向きが変わるたびに 2 本の電線の間へ電気が出入りします。',
+    p: '交流では電圧の向きが変わるたびに、2 本の電線の間に電気がたまったり抜けたりします。',
     sub: 'この充電電流は電線が長く電圧が高いほど増えます。',
     anim: 4,
   },

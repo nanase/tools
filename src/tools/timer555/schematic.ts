@@ -1,7 +1,7 @@
 /**
- * 平面の回路図の SVG と、電流の通り道・つまみの範囲。SVG は、WebGL2 で立体の図（scenes.ts）を描けない間に使う。
+ * 平面の回路図の SVG と、電流の経路・つまみの範囲。SVG は、WebGL2 で立体図（scenes.ts）を描けない間に使う。
  * 配線は data-n（電圧の名前）で色を、部品の地は両端の電圧のグラデーションで塗る（flow.ts）。
- * 電流の通り道（枝）は VCC から GND までの折れ線で、同じ線を通る枝の電流は board/segments.ts で足し合わせる
+ * 電流の経路は VCC から GND までの折れ線で、同じ線を通る経路の電流は board/segments.ts で足し合わせる
  */
 import { type Pt, schematicParts } from '@lib/circuit/parts';
 import type { Branch } from './board/segments';
@@ -434,7 +434,7 @@ ${common({})}`;
   };
 }
 
-/** 回路の図と電流の枝 */
+/** 回路の図と電流の経路 */
 export function drawCircuit(id: CirId, v: Vals): Drawing {
   switch (id) {
     case 'astable':

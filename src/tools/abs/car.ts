@@ -1,4 +1,4 @@
-/** 曲がりながら止まる 1 台の記録。前後の車輪を 1 つずつにまとめた模型で、滑る向きと逆に摩擦が働く */
+/** 曲がりながら止まる 1 台の記録。前後の車輪を 1 つずつにまとめたモデルで、滑る向きと逆に摩擦が働く */
 import { clamp } from '@lib/num/clamp';
 import { type Hitter, Pile } from './pile';
 import { grip, type Road, type RoadId } from './road';

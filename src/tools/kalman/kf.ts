@@ -69,7 +69,7 @@ export class World {
   }
 }
 
-/** 位置と速度のカルマンフィルタ（等速の模型、位置だけを観測する H = [1 0]） */
+/** 位置と速度のカルマンフィルタ（等速モデル、位置だけを観測する H = [1 0]） */
 export class KF {
   x: [number, number] = [0, 0];
   P: Sym = [1, 0, 1];
@@ -118,7 +118,7 @@ export class KF {
   }
 }
 
-/** 予測と更新を n 回くり返したあとの [予測の P, 更新後の P, K]（定常の値の見積り） */
+/** 予測と更新を n 回繰り返したあとの [予測の P, 更新後の P, K]（定常の値の見積り） */
 export function steady(
   T: number,
   q: number,

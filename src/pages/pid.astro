@@ -18,12 +18,12 @@ const GRID = gridSvg(ROWS);
 const SVB = `-66 -14 482 ${ROWS * 40 + 40}`;
 ---
 <ToolLayout id="pid" note="シミュレーション結果は簡略化したモデルによる参考値です。">
-  <Fragment slot="desc">流れのある川で、ボートを目標のブイへ動かして留める PID 制御のシミュレーションです。計算のモードでは 100 秒のステップ応答をすぐ見比べられ、ライブのモードではブイを動かしたりボートを押したりして、PID が立て直す様子を見られます。</Fragment>
+  <Fragment slot="desc">流れのある川で、ボートを目標のブイへ動かして留める PID 制御のシミュレーションです。計算のモードでは目標を与えてから 100 秒間の動き（ステップ応答）をすぐに比べられ、ライブのモードではブイを動かしたりボートを押したりして、PID が立て直す様子を見られます。</Fragment>
   <div class="tgrid" data-l="own">
     <Panel hid="hd-riv" title="川" class="a-riv">
       <Fragment slot="aux">
-        <Seg id="p-mode" label="モード" choices={[['plan', '計算', '100 s のステップ応答を前もって計算して再生する。入力を変えるとすぐ表示窓が変わる'], ['live', 'ライブ', '止めずに計算を続け、ブイを動かす・押すと PID が立て直す']]} value="plan" />
-        <LedToggle id="rvPid" label="PID" on title="PID の入・切。切ると操作量は 0" />
+        <Seg id="p-mode" label="モード" choices={[['plan', '計算', '100 s のステップ応答を前もって計算して再生する。入力を変えるとすぐグラフが変わる'], ['live', 'ライブ', '止めずに計算を続け、ブイを動かす・押すと PID が立て直す']]} value="plan" />
+        <LedToggle id="rvPid" label="PID" on title="PID のオン・オフ。オフでは操作量が 0 になる" />
         <LedToggle id="rvRun" label="再生" title="動かす・止める" />
       </Fragment>
       <div class="sbar">
@@ -38,7 +38,7 @@ const SVB = `-66 -14 482 ${ROWS * 40 + 40}`;
       <div class="pushbar" role="group" aria-label="押す">
         <button type="button" class="tg" id="rv-pl" title="ボートを左へ押す"><span aria-hidden="true">←</span> 押す</button>
         <button type="button" class="tg" id="rv-pr" title="ボートを右へ押す">押す <span aria-hidden="true">→</span></button>
-        <button type="button" class="tg rst-sim" id="rv-rs" title="入力の初期位置・初速から始め直す">最初から</button>
+        <button type="button" class="tg rst-sim" id="rv-rs" title="入力した初期位置・初速から始め直す">最初から</button>
       </div>
       <div class="lvs">
         <div id="lv-x">
@@ -61,7 +61,7 @@ const SVB = `-66 -14 482 ${ROWS * 40 + 40}`;
           </div>
         </div>
         <div id="lv-u">
-          <div class="sbar lvc" role="group" aria-label="表示窓と矢印に出すもの">
+          <div class="sbar lvc" role="group" aria-label="グラフと矢印に表示する項目">
             <button type="button" class="tg" id="lv-c-p" aria-pressed="true" title="比例項 K_P e"><i class="sw lp" aria-hidden="true"></i>P</button>
             <button type="button" class="tg" id="lv-c-i" aria-pressed="true" title="積分項 K_I ∫e dt"><i class="sw li" aria-hidden="true"></i>I</button>
             <button type="button" class="tg" id="lv-c-d" aria-pressed="true" title="微分項 K_D de/dt"><i class="sw ld" aria-hidden="true"></i>D</button>
@@ -84,13 +84,13 @@ const SVB = `-66 -14 482 ${ROWS * 40 + 40}`;
         </div>
       </div>
       <More id="g-riv" title="表示の設定"><div class="ptab">
-        <ChoiceRow k="rspd" name="再生の速さ" sub="図と表示窓の速さ。計算の刻みは変わらない" choices={[['1', '実時間'], ['2', '×2'], ['5', '×5'], ['10', '×10']]} value="5" />
+        <ChoiceRow k="rspd" name="再生の速さ" sub="図とグラフの速さ。計算の刻みは変わらない" choices={[['1', '実時間'], ['2', '×2'], ['5', '×5'], ['10', '×10']]} value="5" />
       </div></More>
     </Panel>
 
     <div class="a-side">
       <Panel hid="hd-gain" title="PID ゲイン">
-        <button slot="aux" type="button" class="tg" id="autoTune" title={`行き過ぎ ${TUNE_OS} % 以下・速さ ${TUNE_VMAX} m/s 以下で、100 s のステップ応答の ITAE が最小のゲインにする`}>自動調整</button>
+        <button slot="aux" type="button" class="tg" id="autoTune" title={`オーバーシュート ${TUNE_OS} % 以下・速さ ${TUNE_VMAX} m/s 以下で、100 s のステップ応答の ITAE が最小のゲインにする`}>自動調整</button>
         <div class="ptab">{GAINS.map((d) => <ParamRow d={d} />)}</div>
       </Panel>
       <Panel hid="hd-plant" title="制御対象">
@@ -105,7 +105,7 @@ const SVB = `-66 -14 482 ${ROWS * 40 + 40}`;
           <div class="m"><dt>立ち上がり時間 <i>t</i><sub>r</sub></dt><dd id="o-tr"></dd></div>
           <div class="m"><dt>オーバーシュート</dt><dd id="o-os"></dd></div>
           <div class="m"><dt>ピーク時刻 <i>t</i><sub>p</sub></dt><dd id="o-tp"></dd></div>
-          <div class="m"><dt><span id="o-eel">終了時の偏差</span> <i>e</i></dt><dd id="o-ee"></dd></div>
+          <div class="m"><dt><span id="o-eel">終了時の誤差</span> <i>e</i></dt><dd id="o-ee"></dd></div>
           <div class="m"><dt>誤差の積分 IAE</dt><dd id="o-iae"></dd></div>
           <div class="m"><dt>最大速度 |<i>v</i>|<sub>max</sub></dt><dd id="o-vm"></dd></div>
         </dl>

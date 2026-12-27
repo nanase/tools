@@ -1,5 +1,5 @@
 ---
-/** カメラの切断模型・撮れる写真・光の点の跡と、撮影の再生の操作。動作は client.ts */
+/** カメラの切断モデル・撮れる写真・光の点の跡と、撮影の再生の操作。動作は client.ts */
 import Busy from '@components/Busy.astro';
 import PickMenu from '@components/PickMenu.astro';
 import { CASES } from './params';
@@ -9,7 +9,7 @@ const subjects = SUBJECTS.map(({ id, name, note }) => ({ v: id, name, note }));
 ---
 <div class="is-film" id="is-film">
   <div class="is-view" id="is-view">
-    <canvas id="is-gl" role="img" aria-label="カメラとレンズを切り開いた立体の図。手の揺れに合わせて部品が動く"></canvas>
+    <canvas id="is-gl" role="img" aria-label="カメラとレンズを切り開いた立体図。手の揺れに合わせて部品が動く"></canvas>
     <canvas id="is-ov" aria-hidden="true"></canvas>
     <Busy id="is-busy" text="読み込み中…" center />
     <p class="is-msg" role="status" hidden></p>

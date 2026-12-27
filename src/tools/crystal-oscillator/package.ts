@@ -172,7 +172,7 @@ function plate(
 
 /** 缶の中で、足の先と板の端の支えをつなぐ金属の高さ */
 export const STRAP = 11.4;
-/** 地点 5 の引き出し線が指す、震える所 */
+/** 測定点 5 の引き出し線が指す、震える位置 */
 export const TIP: Record<Pack, V3> = {
   can: [9, -5, 24],
   fork: [7, -28, 19.5],

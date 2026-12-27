@@ -1,6 +1,6 @@
 /**
- * 受動素子の組み合わせのページの「中止」。入力を変えた後に待っている探索も取りやめる。
- * ページの入口（client.ts）をそのまま読み込み、画面の部品と Worker だけを偽物にする
+ * 受動素子の組み合わせのページの「中止」。入力を変えた後に待っている探索も中止する。
+ * ページのエントリポイント（client.ts）をそのまま読み込み、画面の部品と Worker だけを偽物にする
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeWorker, stubFakeWorker } from './helpers/fake-worker';

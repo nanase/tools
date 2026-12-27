@@ -5,11 +5,11 @@
  */
 
 export type OpKey = 'ldi' | 'add' | 'in' | 'out' | 'mov' | 'hlt' | 'jmp' | 'jnc';
-/** 値の出どころと行き先: n は命令の数、alu は A+B */
+/** 値の読み出し元と書き込み先: n は命令の数、alu は A+B */
 export type Port = 'n' | 'alu' | 'in' | 'A' | 'B' | 'out' | 'pc';
 export type Reg = 'A' | 'B';
 
-/** 命令 8 種（並びが種類のビットの値）。g は働きの短い札 */
+/** 命令 8 種（並びが種類のビットの値）。g は動作の短いラベル */
 export const OPS: readonly { k: OpKey; nm: string; g: string }[] = [
   { k: 'ldi', nm: '転送', g: '数 → A・B' },
   { k: 'add', nm: '加算', g: 'A+B → A・B' },
@@ -58,7 +58,7 @@ export function dec(b: number): Decoded {
 
 const NM: Record<Port, string> = { n: '数', alu: 'A+B', in: '入力', A: 'A', B: 'B', out: '出力', pc: 'PC' };
 
-/** 命令の札（どこから → どこへ）。停止は空 */
+/** 命令のラベル（どこから → どこへ）。停止は空 */
 export function chip(d: Decoded): string {
   if (d.k === 'hlt' || !d.src || !d.dst) return '';
   const t = `${d.src === 'n' ? String(d.n) : NM[d.src]} → ${NM[d.dst]}`;
@@ -139,7 +139,7 @@ export const PROGS: readonly Prog[] = [
   },
   {
     id: 'mul',
-    nm: 'かけ算',
+    nm: '掛け算',
     sub: '入力×4',
     inp: 3,
     code: [
@@ -210,7 +210,7 @@ export const makeCpu = (rom: readonly number[], inp = 0): Cpu => ({
   clk: 0,
 });
 
-/** 表示する値（ある時点の写し）。ir は PC の指す行の命令 */
+/** 表示する値（ある時点のコピー）。ir は PC の指す行の命令 */
 export interface Snap {
   pc: number;
   A: number;

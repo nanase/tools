@@ -1,4 +1,4 @@
-/** 立体の図を引いて回す。矢印キーでも回り、Home キーとダブルクリックで元の向きに戻る */
+/** 立体図をドラッグで回す。矢印キーでも回り、Home キーとダブルクリックで元の向きに戻る */
 import { clamp } from '@lib/num/clamp';
 
 /** 向き [rad]。yaw は左右、pitch は見下ろす角度 */
@@ -38,7 +38,7 @@ export class Turn {
       const dx = e.clientX - g.x,
         dy = e.clientY - g.y;
       g.far ||= Math.hypot(dx, dy) > DRAG;
-      /* 指の縦の動きはページを送るのに使う */
+      /* 指の縦の動きはページのスクロールに使う */
       if (g.far) this.to(g.yaw - dx * 0.006, g.pitch + (e.pointerType === 'touch' ? 0 : dy * 0.005));
     });
     box.addEventListener('pointerup', (e) => {

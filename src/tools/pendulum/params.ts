@@ -4,7 +4,7 @@ import type { Unit } from '@lib/num/parse';
 import type { ParamDef } from '@lib/ui/param-def';
 
 const LOG_HINT = '↑↓: E24 の隣の値　PgUp/PgDn: 10 倍・1/10　Enter: 確定　Esc: 取り消し';
-const BAD = '数を入れてください（例 0.23・1e-3）';
+const BAD = '数値を入力してください（例: 0.23・1e-3）。';
 
 /** E24 の対数の並びの行（接頭辞なしの表記）。min が 0 なら floor から */
 function e24(
@@ -105,7 +105,7 @@ export const PLANT: ParamDef[] = [
     nm: 'fc',
     sym: '<i>F</i><sub>c</sub>',
     name: '台車のクーロン摩擦',
-    sub: '速さによらない一定の大きさの摩擦',
+    sub: '速さによらず一定の大きさの摩擦',
     unit: 'N',
     min: 0,
     floor: 0.01,
@@ -259,7 +259,7 @@ export const SENSE: ParamDef[] = [
     nm: 'σθ',
     sym: '<i>σ</i><sub>θ</sub>',
     name: '角度の雑音',
-    sub: '角度の計測に足す正規分布の雑音の標準偏差',
+    sub: '角度の計測に加える正規分布の雑音の標準偏差',
     unit: '°',
     min: 0,
     floor: 0.001,
@@ -276,7 +276,7 @@ export const SENSE: ParamDef[] = [
     nm: 'σx',
     sym: '<i>σ</i><sub>x</sub>',
     name: '位置の雑音',
-    sub: '位置の計測に足す正規分布の雑音の標準偏差',
+    sub: '位置の計測に加える正規分布の雑音の標準偏差',
     unit: 'mm',
     min: 0,
     floor: 0.001,
@@ -443,7 +443,7 @@ export const PID: ParamDef[] = [
     'KIθ',
     '<i>K</i><sub>I<i>θ</i></sub>',
     '角度の積分',
-    '角度のループ: 角度のずれの積分に掛ける（飽和の向きには積まない）',
+    '角度のループ: 角度のずれの積分に掛ける（入力が上限に達したら、さらに増やす向きには積分しない）',
     0,
     1e4,
   ),
@@ -498,7 +498,7 @@ export const SWING: ParamDef[] = [
     k: 'th0',
     nm: 'θ0',
     sym: '<i>θ</i><sub>0</sub>',
-    name: '初めの傾き',
+    name: '初期の傾き',
     sub: '振り上げないときに手で立てて離す角度（真上から、右が正）',
     unit: '°',
     min: -30,
@@ -508,7 +508,7 @@ export const SWING: ParamDef[] = [
     sign: 'any',
     notation: 'plain',
     inputmode: 'decimal',
-    bad: '読めない値です（例 −3・2.5）',
+    bad: '数値を入力してください（例: −3・2.5）。',
     ph: '例 3',
     pre: [
       [-5, '−5'],

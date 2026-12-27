@@ -5,13 +5,13 @@ import { axes, limits } from './graph';
 import { COL, sizeCv } from './paint';
 import type { BoardRec, Ctx } from './types';
 
-/** 升 k の電流密度 [A/m²] */
+/** セル k の電流密度 [A/m²] */
 export function jAt(b: BoardRec, k: number, I: number): number {
   const { NX } = BD,
     i = k % NX,
     V = b.V,
     s = I * b.R[b.R.length - 1];
-  /** 最後まで残っている銅箔の升（V は最後の電位なので、それに合わせる） */
+  /** 最後まで残っている銅箔のセル（V は最後の電位なので、それに合わせる） */
   const ok = (kk: number) => kk >= 0 && kk < b.cu.length && !!b.cu[kk] && !Number.isFinite(b.cutAt[kk]);
   const side = (d: number, on: boolean): [number, number] => (on ? [1, d] : [0, 0]);
   const [nl, l] = side(V[k - 1] - V[k], i > 0 && ok(k - 1)),
@@ -27,7 +27,7 @@ export function jMax(b: BoardRec, I: number): number {
   for (const k of b.idx) if (!Number.isFinite(b.cutAt[k])) m = Math.max(m, jAt(b, k, I));
   return m;
 }
-/** 配線に沿った温度。パッドの間の銅箔の升を電位の順に 60 に分け、それぞれの最高を結ぶ */
+/** 配線に沿った温度。パッドの間の銅箔のセルを電位の順に 60 に分け、それぞれの最高を結ぶ */
 export function drawBprof(cv: HTMLCanvasElement, b: BoardRec, c: Ctx): void {
   const { g, w, h } = sizeCv(cv),
     nb = 60,

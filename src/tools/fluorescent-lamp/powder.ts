@@ -16,10 +16,10 @@ export interface Grain {
   /** 光の強さと、紫外線を受けてから光を出すまでの残りの時間 */
   lit: number;
   wait: number;
-  /** くり返した並びのうち、紫外線が当たった粒の x */
+  /** 繰り返した並びのうち、紫外線が当たった粒の x */
   hitX: number;
 }
-/** 粒の並びをくり返す幅 */
+/** 粒の並びを繰り返す幅 */
 export const PERIOD = 0.125;
 /** 光が画面に残る時間 [s] */
 const LIFE = 4;

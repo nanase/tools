@@ -53,7 +53,7 @@ export const TE: ParamDef = {
   ph: '例 0.02',
   pre: [500, 125, 30, 8, 2].map((x): [number, string] => [1 / x, `1/${x}`]),
   format: { view: shutter, step: shutter, text: (v) => `${shutter(v)} 秒` },
-  bad: '秒で入れてください（例 0.02）',
+  bad: '秒単位の数値を入力してください（例: 0.02）。',
   fix: (v) => {
     const near = SPEEDS.reduce((a, b) => (Math.abs(Math.log(b / v)) < Math.abs(Math.log(a / v)) ? b : a));
     return [

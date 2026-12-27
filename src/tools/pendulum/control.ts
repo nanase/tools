@@ -84,14 +84,14 @@ export interface Design {
   K: number[] | null;
   /** PID の積分のゲイン（u = −Kz·[∫e_x, ∫e_θ]。使わない積分は 0） */
   Kz: [number, number];
-  /** 閉ループの極（連続時間の線形模型）と開ループの極 */
+  /** 閉ループの極（連続時間の線形モデル）と開ループの極 */
   cl: C[];
   ol: C[];
   /** 求まらない理由 */
   err: string;
 }
 
-/** 制御器を設計し、線形模型の閉ループの極を求める */
+/** 制御器を設計し、線形モデルの閉ループの極を求める */
 export function design(p: Plant, c: Ctrl): Design {
   const { A, B } = linearize(p),
     ol = eig(A) ?? [];
@@ -99,14 +99,14 @@ export function design(p: Plant, c: Ctrl): Design {
   if (c.kind === 'lqr') {
     const r = lqr(A, B, c.q, c.r);
     if (!r) {
-      o.err = 'リカッチ方程式の解が求まりません';
+      o.err = 'リカッチ方程式の解が求まりません。';
       return o;
     }
     o.K = r.K;
   } else if (c.kind === 'place') {
     const K = acker(A, B, [...pairOf(c.w1, c.z1), ...pairOf(c.w2, c.z2)]);
     if (!K) {
-      o.err = '可制御でないため極を置けません';
+      o.err = '可制御でないため極を置けません。';
       return o;
     }
     o.K = K;
@@ -240,10 +240,10 @@ export class Sim {
   hit = false;
   /* 測定 */
   ev: { t: number; k: EvKind } = { t: 0, k: 'start' };
-  /** 整定時間 [s]（出来事から。整定していなければ null） */
+  /** 整定時間 [s]（操作や切り替えから。整定していなければ null） */
   settle: number | null = null;
   private inBand: number | null = null;
-  /** 出来事からの最大の力 [N]・最大の入力・台車の最大の変位 [m] */
+  /** 操作や切り替えからの最大の力 [N]・最大の入力・台車の最大の変位 [m] */
   fmax = 0;
   umaxSeen = 0;
   xmax = 0;

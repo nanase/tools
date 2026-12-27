@@ -20,7 +20,7 @@ export interface Prepared {
   /** viewBox（x・y・幅・高さ） */
   box: [number, number, number, number];
   gateCount: number;
-  /** 入力から出力までの最長のゲートの数（輪になった回路は null） */
+  /** 入力から出力までの最長のゲートの数（ループのある回路は null） */
   depth: number | null;
 }
 const cache = new Map<string, Prepared>();

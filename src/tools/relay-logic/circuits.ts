@@ -3,7 +3,7 @@ import { buildCircuit, CH, type Circuit, ca, cb, DECO, type Load, MUX, type Net,
 import { IC_MIN, type Relay } from './relay';
 
 /**
- * 入力: rel はスイッチでリレーのコイルを入り切りする（接点はリレーのもの）、
+ * 入力: rel はスイッチでリレーのコイルをオン・オフする（接点はリレーのもの）、
  * sw はスイッチそのものの接点、push は押している間だけ閉じる押しボタン
  */
 export interface Input {
@@ -29,7 +29,7 @@ export interface Def {
   delay?: number;
   /** 初めの入力 */
   init?: Record<string, number>;
-  /** 図の下の札（今の状態から） */
+  /** 図の下のラベル（現在の状態から） */
   hint?: (inp: Record<string, number>, R: Record<string, Relay>) => string;
 }
 
@@ -77,12 +77,12 @@ export const DEFS: readonly Def[] = [
     ins: rel('A', 'B'),
     rungs: one(S(cb('A'), cb('B'))),
   },
-  { id: 'xor', g: 'basic', name: 'XOR', sub: '切り替えの接点 2 組', ins: rel('A', 'B'), rungs: one(CH(['A', 'B'], 1)) },
+  { id: 'xor', g: 'basic', name: 'XOR', sub: '切り替え接点 2 組', ins: rel('A', 'B'), rungs: one(CH(['A', 'B'], 1)) },
   {
     id: 'xnor',
     g: 'basic',
     name: 'XNOR',
-    sub: '切り替えの接点 2 組',
+    sub: '切り替え接点 2 組',
     ins: rel('A', 'B'),
     rungs: one(CH(['A', 'B'], 0)),
   },
@@ -114,7 +114,7 @@ export const DEFS: readonly Def[] = [
     id: 'stairs',
     g: 'comb',
     name: '階段の照明',
-    sub: '3 路スイッチの代わりに切り替えの接点 2 個',
+    sub: '3 路スイッチの代わりに切り替え接点 2 個',
     ins: [
       { id: 'F1', lb: '1 階', kind: 'rel', rn: 'F1' },
       { id: 'F2', lb: '2 階', kind: 'rel', rn: 'F2' },
@@ -141,7 +141,7 @@ export const DEFS: readonly Def[] = [
     id: 'mux',
     g: 'comb',
     name: 'マルチプレクサ',
-    sub: 'S の切り替えの接点で D0 か D1',
+    sub: 'S の切り替え接点で D0 か D1 を選択',
     ins: rel('D0', 'D1', 'S'),
     rungs: one(MUX('D0', 'D1', 'S'), '出力'),
   },
@@ -149,7 +149,7 @@ export const DEFS: readonly Def[] = [
     id: 'deco',
     g: 'comb',
     name: 'デコーダ',
-    sub: '切り替えの接点 3 個で 4 本に',
+    sub: '切り替え接点 3 個で 4 つの出力から 1 つを選択',
     ins: rel('A', 'B'),
     rungs: [{ net: DECO('A', 'B'), loads: ['AB 00', 'AB 01', 'AB 10', 'AB 11'].map((l) => lamp(l)) }],
   },
@@ -217,7 +217,7 @@ export const DEFS: readonly Def[] = [
     id: 'tff',
     g: 'seq',
     name: 'T フリップフロップ',
-    sub: '押すたびに入り切り',
+    sub: '押すたびにオン・オフ',
     ins: [push('PB', '押す', 'g')],
     rungs: [
       { net: P(S(cb('PB'), cb('R2')), S(ca('PB'), ca('R1'))), loads: [coil('R1')] },

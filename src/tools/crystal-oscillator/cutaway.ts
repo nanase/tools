@@ -11,7 +11,7 @@ import { YB } from './schematic';
 /** 立体を置く場所（回路図の座標） */
 const BOX = { x: 112, y: 148, w: 226, h: 140 } as const;
 const RAD = Math.PI / 180;
-/** 部品ごとの見る向き・倍率・箱の中の置き場 */
+/** 部品ごとの視点の向き・倍率・描画範囲の中の位置 */
 const VIEW: Record<Pack, { az: number; el: number; k: number; x: number; y: number }> = {
   can: { az: 9, el: 40, k: 1.72, x: 113, y: 78 },
   fork: { az: 26, el: 46, k: 1.36, x: 110, y: 70 },
@@ -92,7 +92,7 @@ export class Cutaway {
       y = this.at([s * q[0], q[1], 0])[1];
     return -(YB - BOX.y - y) / (v.k * Math.cos(v.el * RAD));
   }
-  /** 地点 5 の引き出し線の先。震える板の上（粒の通り道は避ける） */
+  /** 測定点 5 の引き出し線の先。震える板の上（粒の通り道は避ける） */
   tip(): V3 {
     return this.point(TIP[this.pack]);
   }

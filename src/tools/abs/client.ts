@@ -1,4 +1,4 @@
-/** ABS のページの入口: 条件 → 2 台の走りの記録（record.ts）→ 時刻ごとに試験コース・ブレーキの中・グラフを描く */
+/** ABS のページのエントリポイント: 条件 → 2 台の走りの記録（record.ts）→ 時刻ごとに試験コース・ブレーキの中・グラフを描く */
 import { watchGLLoss } from '@lib/gfx/context-loss';
 import { isUnsupportedGL } from '@lib/gfx/gl';
 import { clamp } from '@lib/num/clamp';
@@ -26,7 +26,7 @@ initToolPage();
 
 /** ペダルを踏み切るまで [s] */
 const PUSH = 0.12;
-/** 当たった瞬間の印を出している長さ [s] */
+/** 当たった瞬間のマークを出している長さ [s] */
 const FLASH = 0.16;
 /** 摩擦の曲線に残す跡の、記録の数 */
 const TRAIL = 40;
@@ -75,7 +75,7 @@ function show(tr: Trip): void {
   play.load(end);
   plot(tr);
   const [a, b] = runs.map((r) => r.hit?.t ?? null),
-    /* 2 台とも当たって印が近いときは、1 つにまとめて書く */
+    /* 2 台とも当たってマークが近いときは、1 つにまとめて書く */
     both = a !== null && b !== null && Math.abs(a - b) / end < 0.2,
     far = Math.max(...runs.map((r) => r.dist));
   runs.forEach(({ hit, dist, halt, count, abs }, i) => {
@@ -92,7 +92,7 @@ function show(tr: Trip): void {
     row.style.setProperty('--w', `${(dist / far) * 100}%`);
     setText($('em', row), `${halt.toFixed(1)} 秒で停止${did}${hit ? `・障害物に ${kmh} km/h で衝突` : ''}`);
   });
-  setText('#ab-note', road === 'gravel' ? '砂利は車輪が止まるほど摩擦が増えます' : '');
+  setText('#ab-note', road === 'gravel' ? '砂利では滑りが大きいほど摩擦が増えます。' : '');
   stage?.set(tr);
 }
 const calc = latestWorker<Trip>({
@@ -143,13 +143,13 @@ const marks = Array.from({ length: 128 }, (_, i) => {
   fig.append(e);
   return e;
 });
-/** 図の中の点へ、札を動かす。図の端や、上の操作に重なる所では隠す */
+/** 図の中の点へ、ラベルを動かす。図の端や、上の操作に重なる所では隠す */
 function pin(el: HTMLElement, p: { x: number; y: number } | null, shift: string): void {
   const ok = !!p && !!stage && p.x > 4 && p.x < stage.w - 10 && p.y > 52 && p.y < stage.h - 4;
   if (el.hidden === ok) el.hidden = !ok;
   if (ok) el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(${shift})`;
 }
-/** 札が左右の端で切れないよう、横の位置を抑える */
+/** ラベルが左右の端で切れないよう、横の位置を抑える */
 const within = (p: { x: number; y: number } | null, lo: number, hi: number): typeof p =>
   p && { x: clamp(p.x, lo, hi), y: p.y };
 function drawStage(s: Stage, tr: Trip, now: readonly Pose[], t: number): void {
@@ -158,7 +158,7 @@ function drawStage(s: Stage, tr: Trip, now: readonly Pose[], t: number): void {
   repaint = false;
   s.draw(tr, now, t, dark);
   const near = s.project([now[0].x + 1.4, EDGE + 1, 0]);
-  /* 手前の車の札は道の外に置き、奥の車と障害物を隠さない */
+  /* 手前の車のラベルは道の外に置き、奥の車と障害物を隠さない */
   pin(tags[0], within(near, 74, s.w - 74), '-50%,2px');
   pin(
     tags[1],
@@ -172,7 +172,7 @@ function drawStage(s: Stage, tr: Trip, now: readonly Pose[], t: number): void {
   marks.forEach((e, i) => {
     const x = i * 10,
       p = i % skip === 0 && x < mid + 60 * s.far && x > mid - 45 * s.far ? s.project([NOSE + x, EDGE + 0.2, 0]) : null,
-      /* 右端で切れる所・摩擦の曲線の下・車の札に重なる所には出さない */
+      /* 右端で切れる所・摩擦の曲線の下・車のラベルに重なる所には出さない */
       over =
         p &&
         (p.x > s.w - 42 ||
@@ -185,7 +185,7 @@ function drawStage(s: Stage, tr: Trip, now: readonly Pose[], t: number): void {
     pin(e, over ? null : p, '0,-50%');
   });
 }
-/** 当たった瞬間の印。広がりながら消える */
+/** 当たった瞬間のマーク。広がりながら消える */
 function strike(tr: Trip, t: number): void {
   tr.runs.forEach(({ hit }, i) => {
     const age = hit ? (t - hit.t) / FLASH : -1,
@@ -368,7 +368,7 @@ async function prepare(): Promise<void> {
     loss.fail(
       e,
       isUnsupportedGL(e)
-        ? 'このブラウザでは WebGL2 が使えないため、試験コースを表示できません。'
+        ? 'このブラウザでは WebGL2 を使えないため、試験コースを表示できません。'
         : '試験コースを準備できませんでした。',
     );
   }

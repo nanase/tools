@@ -210,7 +210,7 @@ export function bindView(el: SVGSVGElement, view: View, on: Share): void {
   });
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', end);
-  /* ただのホイールはページを送る */
+  /* Ctrl を押さないホイールはページをスクロールする */
   el.addEventListener(
     'wheel',
     (e) => {

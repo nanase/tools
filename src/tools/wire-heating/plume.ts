@@ -87,8 +87,8 @@ export interface Src {
 /** これより小さい寄与 [K] は数えない */
 const TINY = 1e-4;
 /**
- * 図の升ごとの空気の温度上昇。値は airField と同じで、区間ごとに寄与が TINY を超える升だけを回る。
- * 幅 w [m] を nx、高さ h [m] を ny に分け、升の中央で求める
+ * 図のセルごとの空気の温度上昇。値は airField と同じで、区間ごとに寄与が TINY を超えるセルだけを回る。
+ * 幅 w [m] を nx、高さ h [m] を ny に分け、セルの中央で求める
  */
 export function airGrid(pl: readonly Src[], w: number, h: number, nx: number, ny: number): Float32Array {
   const sum = new Float32Array(nx * ny),

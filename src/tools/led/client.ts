@@ -1,4 +1,4 @@
-/** LED のページの入口: 入力 → 回路の計算 → 図の動き・グラフ・計算結果 */
+/** LED のページのエントリポイント: 入力 → 回路の計算 → 図の動き・グラフ・計算結果 */
 import { onContextLoss } from '@lib/gfx/context-loss';
 import { isUnsupportedGL } from '@lib/gfx/gl';
 import { ContextLostError } from '@lib/gfx/gl-program';
@@ -62,7 +62,7 @@ const lamp = { solid: new LampSolid(...layers(lampBox), lampTurn.pose), flat: ne
     solid: new EnergySolid(...layers(energyBox), energyTurn.pose),
     flat: new EnergyFlat($<HTMLCanvasElement>('.ld-flat', energyBox)),
   };
-/** 立体の図の準備。描けない間は why に理由が入り、平面の図を代わりに出す */
+/** 立体図の準備。描けない間は why に理由が入り、平面の図を代わりに出す */
 const solids = [
   { fig: lamp.solid, cv: layers(lampBox)[0], ready: false },
   { fig: energy.solid, cv: layers(energyBox)[0], ready: false },
@@ -85,14 +85,14 @@ async function prepare(s: (typeof solids)[number]): Promise<void> {
     s.ready = true;
     if (usable()) why = '';
   } catch (e) {
-    /* 文脈を失ったときは、失った知らせのほうを出す */
+    /* 文脈を失ったときは、失ったことを伝えるメッセージのほうを出す */
     if (e instanceof ContextLostError) return;
     why = isUnsupportedGL(e)
-      ? 'このブラウザでは WebGL2 が使えないため、平面の図を表示しています。'
-      : '立体の図を準備できなかったため、平面の図を表示しています。';
+      ? 'このブラウザでは WebGL2 を使えないため、平面の図を表示しています。'
+      : '立体図を準備できなかったため、平面の図を表示しています。';
   }
 }
-/** 立体の図を初めて出すときに用意する */
+/** 立体図を初めて出すときに用意する */
 async function start(): Promise<void> {
   started = true;
   for (const s of solids)

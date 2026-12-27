@@ -60,7 +60,7 @@
 .c3b .tg.ib{justify-content:center;width:32px;min-height:32px;padding:0;background:var(--surface)}
 .c3b .ic-s .dot{fill:currentColor;stroke:none}
 .c3b .tg[aria-pressed="false"]{background:var(--surface)}
-/* WebGL2 を使えないときの立体の図（SVG）: 半透明の基板と、層ごとに色を少しずつ変えた銅箔、電流の向きに流れる黄色の粒 */
+/* WebGL2 を使えないときの立体図（SVG）: 半透明の基板と、層ごとに色を少しずつ変えた銅箔、電流の向きに流れる黄色の粒 */
 .pcb{stroke:#2f7d44;stroke-width:1;stroke-opacity:.6}
 .pcb.top{fill:#3aa35a;fill-opacity:.22}
 .pcb.bot{fill:#1d5c30;fill-opacity:.3}

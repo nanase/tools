@@ -1,12 +1,12 @@
 /**
  * 状態遷移図の SVG。状態は円、遷移は矢じり付きの曲線（入力で移るのは実線、時間で移るのは破線）。
- * 今の状態と、たどった矢印と札は client.ts が class（now・go）で光らせる
+ * 今の状態と、たどった矢印とラベルは client.ts が class（now・go）で光らせる
  */
 import type { Scene } from './kit';
 
 /** 状態の円の半径 */
 export const R = 36;
-/** 札の幅の見積もり（全角 13.5、半角 7.5） */
+/** ラベルの幅の見積もり（全角 13.5、半角 7.5） */
 const tw = (s: string): number => [...s].reduce((p, ch) => p + (ch.charCodeAt(0) > 255 ? 13.5 : 7.5), 0);
 const u = (a: number): [number, number] => [Math.cos(a), Math.sin(a)];
 const f1 = (v: number): string => String(Math.round(v * 10) / 10);
@@ -62,7 +62,7 @@ export function diagramSvg(sc: Scene): string {
         off = 7 + (Math.abs(nx) * w) / 2 + Math.abs(ny) * 8;
       lx = mx + nx * side * off + (h.lx ?? 0);
       ly = my + ny * side * off + 5 + (h.ly ?? 0);
-      /* 線の横に置く札は線の側の端でそろえる。狭い画面で文字が大きくなっても、線と反対の側へ伸びる */
+      /* 線の横に置くラベルは線の側の端でそろえる。狭い画面で文字が大きくなっても、線と反対の側へ伸びる */
       if (Math.abs(nx) > 0.45) {
         const out = Math.sign(nx * side);
         lx -= (out * w) / 2;
@@ -92,7 +92,7 @@ export function diagramSvg(sc: Scene): string {
   );
 }
 
-/** 今の状態の円を光らせ、e 番の矢印と札を光らせる（e が null なら矢印はそのまま、−1 なら消す） */
+/** 今の状態の円を光らせ、e 番の矢印とラベルを光らせる（e が null なら矢印はそのまま、−1 なら消す） */
 export function lightDiagram(svg: SVGSVGElement, s: string, e: number | null): void {
   for (const g of svg.querySelectorAll<SVGGElement>('[data-st]')) g.classList.toggle('now', g.dataset.st === s);
   if (e == null) return;

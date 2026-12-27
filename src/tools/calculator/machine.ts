@@ -1,5 +1,5 @@
 /**
- * 電卓の計算の模型。数は 1 けたを 4 ビット（BCD）で持ち、1 けたずつ加算器を通す。
+ * 電卓の計算のモデル。数は 1 桁を 4 ビット（BCD）で持ち、1 桁ずつ加算器を通す。
  * 手順は US 3,934,233 の Table II と図 11A〜11H のプログラムに合わせ、同じキーの列に同じ表示が出る。
  * JavaScript の + − × ÷ で答えを求めることはせず、答えはすべて addDigit の出力から作る。
  */
@@ -25,17 +25,17 @@ export type Key =
 type Oper = '+' | '-' | '*' | '/' | '=';
 export type Op = Exclude<Oper, '='>;
 const isOper = (k: Key): k is Oper => '+-*/='.includes(k);
-/** 数のけた数。先頭の 1 けたは桁あふれ用 */
+/** 数の桁数。先頭の 1 桁は桁あふれ用 */
 export const N = 9;
-/** 仮数 9 けた（[0] が桁あふれ用、[8] が一番下）と、小数点より下のけた数 */
+/** 仮数 9 桁（[0] が桁あふれ用、[8] が一番下）と、小数点より下の桁数 */
 export interface Num {
   m: number[];
   e: number;
 }
 type Bit = 0 | 1;
-/** 加算器を 1 けたが通ったときの記録 */
+/** 加算器を 1 桁が通ったときの記録 */
 export interface DigitStep {
-  /** けたの番号。8 が一番下 */
+  /** 桁の番号。8 が一番下 */
   i: number;
   x: number;
   y: number;
@@ -48,7 +48,7 @@ export interface DigitStep {
   /** 補正で足す数 */
   fix: 0 | 6 | 10;
   out: number;
-  /** 次のけたへの桁上がり（引き算では桁借り） */
+  /** 次の桁への桁上がり（引き算では桁借り） */
   carry: Bit;
 }
 export type Reg = 'A' | 'B' | 'C';
@@ -94,20 +94,20 @@ export interface Ev {
   why: Why;
   /** 動いたレジスタ */
   r: Reg;
-  /** 加算器を通るときの相手と、けたごとの記録（下のけたから） */
+  /** 加算器を通るときの相手と、桁ごとの記録（下の桁から） */
   y?: Reg;
   d?: DigitStep[];
   /** 比べた結果。x が y より小さいか */
   less?: boolean;
-  /** かけ算・割り算で、いまの桁を何回くり返したか */
+  /** 掛け算・割り算で、いまの桁を何回繰り返したか */
   n?: number;
   /** この動きの後のレジスタ */
   s: Snap;
 }
-/** 4 つの全加算器と補正を 1 けたが通る */
+/** 4 つの全加算器と補正を 1 桁が通る */
 export function addDigit(i: number, x: number, y: number, carry: Bit, sub: boolean): DigitStep {
   const yy = sub ? ~y & 15 : y;
-  /* 引き算では 1 を足す。下のけたへ 1 を貸していれば足さない */
+  /* 引き算では 1 を足す。下の桁へ 1 を貸していれば足さない */
   let c: Bit = sub ? (carry ? 0 : 1) : carry,
     raw = 0;
   const cs = [c];
@@ -127,10 +127,10 @@ const cp = (n: Num): Num => ({ m: [...n.m], e: n.e });
 const isZero = (n: Num) => n.m.every((d) => d === 0);
 /** 4 ビットで負の符号を表す値 */
 const MINUS = 14;
-/** 小数点より下は 7 けたまで */
+/** 小数点より下は 7 桁まで */
 const POINT = 7;
 
-/** 小数点より下が e けたの数の、小数点の位置の印。その 1 けたにだけ 2 が入る（Table II の DPTPOS） */
+/** 小数点より下が e 桁の数の、小数点の位置の印。その 1 桁にだけ 2 が入る（Table II の DPTPOS） */
 const point = (e: number): Num => {
   const n = zero();
   n.m[N - 1 - Math.max(0, Math.min(N - 1, e))] = 2;
@@ -166,7 +166,7 @@ export class Machine {
   private next = none();
   private log: Ev[] = [];
 
-  /** いまの状態の写し。ゆっくり再生は、この写しから同じキーを押し直す */
+  /** 現在の状態のコピー。ゆっくり再生は、このコピーから同じキーを押し直す */
   clone(): Machine {
     return Object.assign(new Machine(), structuredClone({ ...this, log: [] }));
   }
@@ -174,7 +174,7 @@ export class Machine {
     return { A: cp(this.A), B: cp(this.B), C: cp(this.C), sa: this.sa, sb: this.sb, mark: this.mark, op: this.waiting };
   }
   /**
-   * 右の数を待っている演算。「=」の後も、IC は「=」のくり返しのために演算を覚えているが、待ってはいない。
+   * 右の数を待っている演算。「=」の後も、IC は「=」の繰り返しのために演算を覚えているが、待ってはいない。
    * エラーで止まると、C のほかのキーを受けないので無い
    */
   private get waiting(): Op | null {
@@ -340,7 +340,7 @@ export class Machine {
     }
     this.finish();
   }
-  /** 一番上のけたまで左へ寄せる */
+  /** 一番上の桁まで左へ寄せる */
   private left(): void {
     this.A.m = this.A.m.map((d) => (d === MINUS ? 0 : d));
     if (isZero(this.A)) {
@@ -372,7 +372,7 @@ export class Machine {
     for (;;) {
       const times = this.C.m[N - 1];
       for (let k = 1; k <= times; k++) {
-        /* 下のけたから 1 を引きながら、同じ回数だけ足す */
+        /* 下の桁から 1 を引きながら、同じ回数だけ足す */
         this.C.m[N - 1] = addDigit(N - 1, this.C.m[N - 1], 1, 0, true).out;
         this.pass('add', 'muladd', 'A', this.B, true, k);
       }
@@ -409,14 +409,14 @@ export class Machine {
     }
     this.C = cp(this.B);
   }
-  /** 答えを 8 けたに収め、次の計算に備える */
+  /** 答えを 8 桁に収め、次の計算に備える */
   private finish(): void {
     if (this.A.m[0]) {
       this.shr('A', 'norm');
       if (this.A.e < 0) this.error = true;
     }
     if (this.error) {
-      /* 小数点を左へ 8 けた動かした形で止まる */
+      /* 小数点を左へ 8 桁動かした形で止まる */
       do this.A.e += N - 1;
       while (this.A.e < 0);
       if (this.sa) this.A.m[0] = MINUS;
@@ -439,7 +439,7 @@ export class Machine {
     while (this.A.e > POINT) this.shr('A', 'norm');
     this.right();
   }
-  /** 9 けたの表示。上のけたの 0 は消す */
+  /** 9 桁の表示。上の桁の 0 は消す */
   cells(): Cell[] {
     return cells(this.A);
   }

@@ -1,4 +1,4 @@
-/** 受動素子の組み合わせのページの入口: 入力 → 探索（Worker）→ 結果・回路・候補・代入式 */
+/** 受動素子の組み合わせのページのエントリポイント: 入力 → 探索（Worker）→ 結果・回路・候補・代入式 */
 
 import { perfNow } from '@lib/num/clock';
 import { eList, inSeries, type Series, same } from '@lib/num/eseries';
@@ -78,13 +78,13 @@ for (const k of NUM_KEYS)
 g.on('min', (v) => {
   if (v > g.get('max')) {
     g.set('max', v, { silent: true });
-    g.note('max', '最小に合わせました');
+    g.note('max', '最小値に合わせました');
   }
 });
 g.on('max', (v) => {
   if (v < g.get('min')) {
     g.set('min', v, { silent: true });
-    g.note('min', '最大に合わせました');
+    g.note('min', '最大値に合わせました');
   }
 });
 
@@ -127,7 +127,7 @@ function renderEx(): void {
   exChips.innerHTML =
     L.map(
       (v) =>
-        `<button type="button" class="chip xc" data-v="${v}" aria-label="${esc(fmt(v, T.u))} を除外から外す">${esc(fmt(v, T.u, 3))}${XMARK}</button>`,
+        `<button type="button" class="chip xc" data-v="${v}" aria-label="${esc(fmt(v, T.u))} の除外を解除">${esc(fmt(v, T.u, 3))}${XMARK}</button>`,
     ).join('') + (L.length > 1 ? '<button type="button" class="chip clr" data-all="1">すべて解除</button>' : '');
   exRow.dataset.sum = L.length ? `${L.length} 個` : 'なし';
   mark();
@@ -159,7 +159,7 @@ function addEx(onBlur: boolean): void {
       exRow.classList.add('bad');
       exIn.setAttribute('aria-invalid', 'true');
     }
-    exSet('er', '読めない値です（例 1k・4k7・100n）');
+    exSet('er', '正の数値を入力してください（例: 1k・4k7・100n）。');
     return;
   }
   exIn.value = '';
@@ -212,7 +212,7 @@ exChips.addEventListener('click', (e) => {
   } else {
     const v = Number(b.dataset.v);
     s.ex = s.ex.filter((x) => !same(x, v));
-    exSet('', `${fmt(v, TY[ty].u)} を外しました`);
+    exSet('', `${fmt(v, TY[ty].u)} の除外を解除しました`);
   }
   renderEx();
   renderEs();
@@ -277,7 +277,7 @@ function run(): void {
     try {
       const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
       W = w;
-      /* 前の探索の知らせが遅れて届いても使わない */
+      /* 前の探索のメッセージが遅れて届いても使わない */
       w.onmessage = (e: MessageEvent<FromWorker>) => {
         if (w === W) onMsg(rs, e.data, rq);
       };
@@ -303,7 +303,7 @@ function abort(): void {
   if (!RES || !busy(RES)) return;
   stopWorker();
   if (runT !== undefined) {
-    /* 入力を変えた後に待っている探索も取りやめる。届いていた候補は変える前の条件のものなので、残さない */
+    /* 入力を変えた後に待っている探索も中止する。届いていた候補は変える前の条件のものなので、残さない */
     clearTimeout(runT);
     runT = undefined;
     RUN = { ty, t: ST[ty].t };
@@ -322,7 +322,7 @@ function onMsg(rs: Results, d: FromWorker, rq: Run): void {
 const ST_TXT: Record<Exclude<St, 'run'>, string> = {
   wait: '待機中',
   none: '使える値がありません',
-  reach: '誤差の条件に届いたので終了',
+  reach: '誤差の条件を満たし終了',
   all: '全探索が完了',
   abort: '中止しました',
   err: 'エラーで中止しました',
@@ -360,7 +360,7 @@ function render(): void {
     '#o-e',
     c
       ? esc(errTxt(c.e)).replace(/ %$/, '<span class="u">%</span>') +
-          (Math.abs(c.e) < 1e-12 ? '<span class="m-q">正確</span>' : '')
+          (Math.abs(c.e) < 1e-12 ? '<span class="m-q">誤差なし</span>' : '')
       : '—',
   );
   html('#o-k', c ? `${c.k}<span class="u">種</span>` : '—');
@@ -393,16 +393,16 @@ function render(): void {
                 `<button type="button" class="cr${i ? '' : ' best'}" data-i="${i}" aria-pressed="${i === r.sel}" aria-label="${esc(`${fmtR(c.v, u, 6)}、誤差 ${errTxt(c.e)}、${c.x}、${c.k} 種類`)}"><span class="v">${esc(fmtR(c.v, u, 6))}</span><span class="e">${esc(errTxt(c.e))}</span><span class="x">${esc(c.x)}</span><span class="k">${c.k} 種</span></button>`,
             )
             .join('')
-      : `<p class="empty-c">${r.st === 'run' || r.st === 'wait' ? '探索しています…' : r.st === 'none' ? '使える値がありません。範囲か E 系列を変えてください' : 'まだ候補がありません'}</p>`,
+      : `<p class="empty-c">${r.st === 'run' || r.st === 'wait' ? '探索しています…' : r.st === 'none' ? '使える値がありません。範囲か E 系列を変えてください。' : 'まだ候補がありません。'}</p>`,
   );
   /* 別の探索の候補に替わったら、選んだ候補が見えるよう先頭へ戻す */
   if (listRun !== r.run) $('#clist').scrollTop = 0;
   listRun = r.run;
   listShown = r.list;
-  /* 回路がないときも、回路図と同じ縦横比の枠を取っておく */
+  /* 回路がないときも、回路図と同じ縦横比の領域を確保しておく */
   const fig = c
     ? circuitSvg(c, r.run.ty)
-    : `<p class="empty-c" style="aspect-ratio:${BOX_W} / ${BOX_H}">組み合わせが見つかると、ここに回路を描きます</p>`;
+    : `<p class="empty-c" style="aspect-ratio:${BOX_W} / ${BOX_H}">組み合わせが見つかると、ここに回路を表示します。</p>`;
   /* 探索の途中経過のたびに呼ばれる。図の要素が多いので、同じ図は書き直さない */
   if (fig !== figShown) {
     html('#cmbw', fig);
@@ -417,7 +417,7 @@ function render(): void {
       ? `<math display="block"><mi>${T.s}</mi><mo>=</mo><mtext>${esc(c.x)}</mtext><mo>&#x2248;</mo>${qty(c.v, u, 6, true)}</math>` +
           `<math display="block"><mi>ε</mi><mo>=</mo><mfrac><mrow>${qty(c.v, u, 6, true)}<mo>&#x2212;</mo>${qty(t, u)}</mrow><mrow>${qty(t, u)}</mrow></mfrac><mo>&#xD7;</mo><mn>100</mn><mspace width="0.2em"/><mi mathvariant="normal">%</mi><mo>&#x2248;</mo><mn>${esc(errTxt(c.e).replace(/ %$/, ''))}</mn><mspace width="0.2em"/><mi mathvariant="normal">%</mi></math>` +
           `<math display="block"><mphantom><mi>ε</mi></mphantom><mspace width="0.2em"/><mtext>（</mtext>${X}<mo>=</mo>${qty(t, u)}<mtext>、組み合わせの + は直列、∥ は並列）</mtext></math>`
-      : '<math display="block"><mtext>候補が見つかると、ここに値を代入した式を出します</mtext></math>',
+      : '<math display="block"><mtext>候補が見つかると、ここに値を代入した式を表示します。</mtext></math>',
   );
 }
 

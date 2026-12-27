@@ -1,6 +1,6 @@
 /**
  * 555 の応用回路 9 種の計算（理想素子）: 入力の値から、しきい値・時定数・式の時間、
- * 各所の電圧（配線の色）と枝の電流（粒）を決める。図は schematic.ts
+ * 各所の電圧（配線の色）と経路ごとの電流（粒）を決める。図は schematic.ts
  */
 
 import type { Key } from './params';
@@ -22,7 +22,7 @@ export interface Timing {
   first?: number;
   tp?: number;
 }
-/** その瞬間の各所の電圧 [V]（名前は図の配線の data-n）と枝の電流 [A]（図の枝の名前） */
+/** その瞬間の各所の電圧 [V]（名前は図の配線の data-n）と経路ごとの電流 [A]（図の経路の名前） */
 export interface State {
   n: Record<string, number>;
   I: Record<string, number>;
@@ -53,7 +53,7 @@ export const VF = 2,
 /** 引き上げ抵抗・可変抵抗（固定の値） */
 export const RPU = 10e3,
   RVR = 10e3;
-/** 暗くなると点滅: RST の引き上げ抵抗、RST が効く電圧（LM555 の Reset Voltage の標準値）、CdS の抵抗（10 lx で 20 kΩ、γ = 0.7） */
+/** 暗くなると点滅: RST のプルアップ抵抗、RST が L とみなされる電圧（LM555 の Reset Voltage の標準値）、CdS の抵抗（10 lx で 20 kΩ、γ = 0.7） */
 export const R3 = 47e3,
   VRST = 0.5;
 export const ldr = (lux: number) => 20e3 * (lux / 10) ** -0.7;
@@ -166,7 +166,7 @@ const ra = (v: Vals) => (v.r2 * v.pos) / 100,
 const pwm: Circuit = {
   id: 'pwm',
   name: 'デューティ比可変',
-  use: ['LED の明るさ調整', 'モーターの速さ調整'],
+  use: ['LED の明るさ調整', 'モーターの速度調整'],
   keys: ['r1', 'r2', 'pos', 'c1', 'vcc'],
   def: { r1: 1e3, r2: 100e3, pos: 50, c1: 100e-9, vcc: 5 },
   ch2: 'V<sub>C1</sub>',
@@ -225,7 +225,7 @@ const alt: Circuit = {
 const vco: Circuit = {
   id: 'vco',
   name: '電圧で周波数を変える',
-  use: ['サイレン', '電圧を周波数に変える'],
+  use: ['サイレン', '電圧から周波数への変換'],
   keys: ['r1', 'r2', 'cv', 'c1', 'vcc'],
   def: { r1: 10e3, r2: 10e3, cv: 3.3, c1: 100e-9, vcc: 5 },
   ch2: 'V<sub>C1</sub>',
@@ -338,7 +338,7 @@ const bistable: Circuit = {
 const schmitt: Circuit = {
   id: 'schmitt',
   name: 'シュミットトリガ',
-  use: ['ゆっくり変わる電圧を H・L に', '雑音で暴れない切り替え'],
+  use: ['ゆっくり変わる電圧を H・L に', '雑音で誤動作しない切り替え'],
   kind: 'schmitt',
   keys: ['vin', 'vcc'],
   def: { vin: 2.5, vcc: 5 },

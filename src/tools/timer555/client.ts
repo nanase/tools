@@ -1,4 +1,4 @@
-/** 555 ページの入口: 回路の選択 → 入力 → 時間を進める計算 → 波形・回路図の動き・計算結果・代入式 */
+/** 555 ページのエントリポイント: 回路の選択 → 入力 → 時間を進める計算 → 波形・回路図の動き・計算結果・代入式 */
 import { isUnsupportedGL } from '@lib/gfx/gl';
 import { clamp } from '@lib/num/clamp';
 import { commaJa, fmt, fmtR, mqty, ro } from '@lib/num/format';
@@ -65,7 +65,7 @@ const sel = $<HTMLSelectElement>('#t5-cir');
 const fig = $('#t5-fig'),
   msg = $('#t5-msg'),
   rigBox = $('#t5-rig');
-/** 立体の図を描けない間は、平面の回路図を使う */
+/** 立体図を描けない間は、平面の回路図を使う */
 let flat = false;
 const rig = new Rig(rigBox, FRAME, {
   speed: pxPerSec,
@@ -78,8 +78,8 @@ const rig = new Rig(rigBox, FRAME, {
   fail: (e) =>
     setFlat(
       isUnsupportedGL(e)
-        ? 'このブラウザでは WebGL2 が使えないため、平面の回路図を表示しています。'
-        : '立体の図を準備できなかったため、平面の回路図を表示しています。',
+        ? 'このブラウザでは WebGL2 を使えないため、平面の回路図を表示しています。'
+        : '立体図を準備できなかったため、平面の回路図を表示しています。',
     ),
 });
 /** 図の中でフォーカスのある所（つまみ・ボタン・図そのもの）のセレクタ。図の外なら null */
@@ -159,7 +159,7 @@ function buildMetrics(): void {
       row('tL', 'L レベル時間 <i>t</i><sub>L</sub>') +
       row('T', '周期 <i>T</i>') +
       row('D', 'デューティ比 <i>D</i>') +
-      row('first', '電源を入れて最初の H');
+      row('first', '電源投入後の最初の H');
     if (cid === 'vco') h += row('U', 'しきい値（CV・CV/2）', false, false).replace('class="m"', 'class="m m-wide"');
     else if (cid === 'dark') h += row('rst', 'RST の電圧', false, false) + row('ldr', 'CdS の抵抗', false, false);
     else
@@ -200,8 +200,8 @@ function showResults(): void {
     put('m-D', m.D == null ? '波形から —' : `波形から ${(m.D * 100).toFixed(2)} %`);
     meas('first', m.first, 's');
     let note = '';
-    if (!ok) note = 'CV が VCC 以上で発振しません';
-    else if (cid === 'dark' && rstV(v) < VRST) note = '明るいので RST が L で止まっています';
+    if (!ok) note = 'CV が VCC 以上のため発振しません。';
+    else if (cid === 'dark' && rstV(v) < VRST) note = '明るいため RST が L になり、止まっています。';
     put('n-f', note);
     if (cid === 'vco') {
       const U = Math.min(v.cv, v.vcc);
@@ -220,7 +220,7 @@ function showResults(): void {
     const P = (v.vcc * v.vcc) / v.r1;
     put('o-I', ro(v.vcc / v.r1, 'A'));
     put('o-P', ro(P, 'W'));
-    put('n-P', P > 0.25 ? '1/4 W 抵抗の定格を超えます' : '');
+    put('n-P', P > 0.25 ? '1/4 W 抵抗の定格を超えます。' : '');
   }
   if (c.kind === 'latch' || c.kind === 'schmitt') {
     put('o-q', sim.q && live.power ? 'H' : 'L');
@@ -417,7 +417,7 @@ syncSpeed();
 const pw = $<HTMLButtonElement>('#t5-pw');
 function syncPower(): void {
   pw.setAttribute('aria-pressed', String(live.power));
-  pw.textContent = live.power ? '電源 入' : '電源 切';
+  pw.textContent = live.power ? '電源 オン' : '電源 オフ';
 }
 function togglePower(): void {
   live.power = !live.power;
@@ -561,7 +561,7 @@ function drawWave(tm: Timing): string {
       trig: v.vcc / 2,
       ch1: w.ch1,
       ch2: w.ch2,
-      label: `出力波形（定常状態）。周期 ${fmtR(tm.T, 's')}、横軸 ${fmt(w.td, 's', 3)}/div、縦軸 ${fmt(w.vd, 'V', 3)}/div。`,
+      label: `出力波形（定常状態）。周期 ${fmtR(tm.T, 's')}。横軸 ${fmt(w.td, 's', 3)}/div、縦軸 ${fmt(w.vd, 'V', 3)}/div。`,
     });
     return '定常状態';
   }

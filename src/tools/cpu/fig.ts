@@ -1,7 +1,7 @@
 /**
  * 値の流れの図: ROM・命令・PC・入力・出力・レジスタ A と B・ALU・C（桁上げ）を 1 本のバスでつなぐ。
- * 机に並べた箱の模型で、値は 4 個の積み木にして、盆に載せて溝の上を運ぶ（部品は parts.ts、位置は layout.ts）。
- * ROM は 16 行 × 8 ビットのスイッチで、行の右に命令の札を出す。広い画面（wide）は ROM を左に、
+ * 机に並べた箱のモデルで、値は 4 個の積み木にして、盆に載せて溝の上を運ぶ（部品は parts.ts、位置は layout.ts）。
+ * ROM は 16 行 × 8 ビットのスイッチで、行の右に命令のラベルを出す。広い画面（wide）は ROM を左に、
  * 狭い画面（narrow）はバスを縦にして ROM を図の下に幅いっぱいで置く。
  * 図はビルド時に両方を HTML に出し（figSvg）、見えている方をブラウザで動かす（bindFig）
  */
@@ -38,7 +38,7 @@ export type { Kind };
 
 const SRC_STUB: Partial<Record<Port, string>> = { n: 'n', in: 'in', alu: 'alu', A: 'Ao', B: 'Bo' };
 const DST_STUB: Partial<Record<Port, string>> = { A: 'Ai', B: 'Bi', out: 'out', pc: 'pc' };
-/** 値の出どころ・行き先のブロック（数は命令のブロック） */
+/** 値の読み出し元・書き込み先のブロック（数は命令のブロック） */
 const BLK_OF: Record<Port, string> = { n: 'ir', alu: 'alu', in: 'in', A: 'A', B: 'B', out: 'out', pc: 'pc' };
 
 /** ビット 8 個の x（種類 3・A か B 1・数 4 の間を空ける） */
@@ -59,7 +59,7 @@ const isFetch = (k: string): string => (k === 'fetch' || k === 'ir' ? ' cp-fw' :
 const head = (x: number, y: number, a: number, k: string, s = 1): string =>
   `<path class="cp-ah${isFetch(k)}" data-k="${k}" transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a)}) scale(${s})" d="M8 0L-6 -9V9Z"/>`;
 
-/** ROM: 16 行 × 8 ビットの棚。行ごとに番地・ビット・命令の名前と札を並べる */
+/** ROM: 16 行 × 8 ビットの棚。行ごとに番地・ビット・命令の名前とラベルを並べる */
 function romSvg(r: Rect, v: boolean): string {
   const [x, y, w] = r,
     xs = bitX(x + (v ? 46 : 48), v ? 22 : 22.5, 7),
@@ -149,7 +149,7 @@ function blkSvg(key: string, r: Rect, v: boolean, id: string): string {
   } else if (key === 'ir') {
     const xs = v ? bitX(x + 14, 15.4, 4) : bitX(x + 20, 23, 6),
       [cx, cy, cw] = v ? [x + 8, f + 32, w - 16] : [x + 52, f + 10, w - 62];
-    /* 名前と札は 2 段に分ける（「条件ジャンプ」と札を 1 段に並べると重なる） */
+    /* 名前とラベルは 2 段に分ける（「条件ジャンプ」とラベルを 1 段に並べると重なる） */
     s =
       house(r, CTL) +
       title('命令') +
@@ -181,7 +181,7 @@ export function figSvg(kind: Kind): string {
   s += `<path class="cpu-lip" transform="translate(0 2)" d="${thin}"/><path class="cpu-lip cpu-gb" transform="translate(0 2.4)" d="${busD}"/><path class="cpu-groove" d="${thin}"/><path class="cpu-groove cpu-gb" d="${busD}"/>`;
   s += '<path class="cp-wr cp-busl" d=""/>';
   s += all.map(({ k, p }) => `<path class="cp-wr${isFetch(k)}" data-k="${k}" d="${line(p)}"/>`).join('');
-  /* バスへの線の矢じり: 出どころはバスの手前、行き先は箱の手前に置く */
+  /* バスへの線の矢じり: 読み出し元はバスの手前、書き込み先は箱の手前に置く */
   for (const { k, src, p } of stubs) {
     const [o, q] = p,
       dx = Math.sign(q[0] - o[0]),
@@ -226,7 +226,7 @@ export interface FigVals {
   /** 押して選んだ行（狭い図だけ白い線で囲む。下の大きなスイッチで書く行） */
   sel: number;
 }
-/** 光る所: 命令の読み出し・値の出どころと行き先・札の進み（0〜1、null は出さない）・運ぶ値・ALU・PC の +1 */
+/** 光る部分: 命令の読み出し・値の読み出し元と書き込み先・ラベルの進み（0〜1、null は出さない）・運ぶ値・ALU・PC の +1 */
 export interface Lit {
   fetch?: boolean;
   src?: Port | null;
@@ -242,7 +242,7 @@ export interface Fig {
   update(v: FigVals, lit: Lit): void;
 }
 
-/** 書き換えた直後の黄の枠を出す時間 [ms] */
+/** 書き換えた直後の黄の線を出す時間 [ms] */
 const FLASH_MS = 1400;
 
 /** ビルド時に出した図を動かせるようにする */
@@ -266,7 +266,7 @@ export function bindFig(svg: SVGSVGElement): Fig {
     tgd: svg.querySelector('.cp-tgd') as SVGTextElement,
     busl: svg.querySelector('.cp-busl') as SVGPathElement,
   };
-  /** 値の札の通り道（ブロック → バス → ブロック） */
+  /** 値のラベルの経路（ブロック → バス → ブロック） */
   function path(src: Port, dst: Port): Pt[] {
     const a = stubPts(L, SRC_STUB[src] ?? '', true),
       z = stubPts(L, DST_STUB[dst] ?? '', false);
@@ -324,7 +324,7 @@ export function bindFig(svg: SVGSVGElement): Fig {
     });
     el.rcn.forEach((t, i) => {
       const di = dec(v.rom[i]);
-      /* 狭い図は札だけ（停止は札がないので名前） */
+      /* 狭い図はラベルだけ（停止はラベルがないので名前） */
       setText(t, kind === 'narrow' && di.k !== 'hlt' ? '' : di.nm);
       setText(el.rcc[i], chip(di));
     });
@@ -345,7 +345,7 @@ export function bindFig(svg: SVGSVGElement): Fig {
     el.blks.ir?.classList.toggle('fet', !!lit.fetch);
     el.blks.rom?.classList.toggle('fet', !!lit.fetch);
     svg.querySelector('.cp-inc')?.classList.toggle('on', !!lit.inc);
-    /* バスの光る区間と札 */
+    /* バスの光る区間とラベル */
     if (lit.src && lit.dst && lit.tag != null) {
       const p = path(lit.src, lit.dst),
         k = L.bus.d === 'h' ? 0 : 1,

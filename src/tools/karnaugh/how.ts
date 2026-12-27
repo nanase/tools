@@ -1,5 +1,5 @@
 /**
- * カルノー図のしくみの札: [見出し, 小さな図（SVG）, 一言, 押すと動く図の 1 周の秒数]。押すと動く部品には km-k-* を付ける
+ * カルノー図の「しくみ」の項目: [見出し, 小さな図（SVG）, 一言, 押すと動く図の 1 周の秒数]。押すと動く部品には km-k-* を付ける
  * （動きは style.css の keyframes、決まりは styles/how.css。止まった絵は変えず、クラスを足すか g で包むだけ）
  */
 import { kmapSvg } from './kmap';
@@ -8,7 +8,7 @@ import { DC, minimize, type Val } from './logic';
 const mk = (n: number, on: readonly number[], dc: readonly number[] = []): Val[] =>
   Array.from({ length: 1 << n }, (_, k) => (dc.includes(k) ? DC : on.includes(k) ? 1 : 0));
 let hn = 0;
-/** 小さな図の設定（切り抜きの id は札ごと） */
+/** 小さな図の設定（切り抜きの id は項目ごと） */
 const o = (): { S: number; idx: boolean; id: string } => ({ S: 24, idx: false, id: `km-h${++hn}` });
 const two = mk(3, [0, 1, 2, 5, 6, 7]);
 const ov = (s: string) => `<span class="ov">${s}</span>`;

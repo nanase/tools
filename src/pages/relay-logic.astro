@@ -16,7 +16,7 @@ const D0 = DEF.and;
 const G0 = circuitOf(D0);
 ---
 <ToolLayout id="relay-logic">
-  <Fragment slot="desc">リレーの接点を直列・並列につないで論理回路を組み、スイッチを入れて電流の通り道とリレーの動きを確かめます。押しボタンで動かす順序回路もあります。</Fragment>
+  <Fragment slot="desc">リレーの接点を直列・並列につないで論理回路を組み、スイッチを入れて電流の経路とリレーの動きを確かめます。押しボタンで動かす順序回路もあります。</Fragment>
 
   <div class="tgrid ry-grid" id="ry">
     <Panel hid="hd-ckt" title="接点の回路" class="ry-a-ckt" fixed>
@@ -34,9 +34,9 @@ const G0 = circuitOf(D0);
         </div>
         <span class="ry-sub" id="ry-sub">{D0.sub}</span>
       </div>
-      {/* 回路を切り替えると図の大きさが変わる（図そのものの大きさ）。枠より広い図は横にスクロール */}
+      {/* 回路を切り替えると図の大きさが変わる（図そのものの大きさ）。パネルより広い図は横にスクロール */}
       <div class="ry-bench" id="ry-bench" data-shift="ok" set:html={circuitSvg(D0, G0)} />
-      {/* 凡例はその回路にある接点と印だけ。回路を切り替えると項目が替わる */}
+      {/* 凡例はその回路にある接点とマークだけ。回路を切り替えると項目が替わる */}
       <div class="sbar lg ry-lg" id="ry-lg" data-shift="ok" set:html={legendHtml(D0, G0)} />
       <div class="sbar ry-hint" id="ry-hint" aria-live="polite"><span></span></div>
     </Panel>

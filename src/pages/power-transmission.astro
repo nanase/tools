@@ -15,7 +15,7 @@ import Theory from '../tools/power-transmission/Theory.astro';
 import { LONGEST } from '../tools/power-transmission/talk';
 ---
 <ToolLayout id="power-transmission" note="交流は 50 Hz の実効値です。長い交流の電線では電圧と電流が変わる時刻がずれるため、2 つを掛けても電力と一致しません。電線の損失は往復 2 本分です。変圧器と変換器の損失は 0 としています。">
-  <Fragment slot="desc">送る電圧と電線の長さを変えて風車から家までの損失を比べられます。送り出した電力のうち失われる割合を電線とつまみの溝の色で表します。</Fragment>
+  <Fragment slot="desc">送る電圧と電線の長さを変えて風車から家までの損失を比べられます。送り出した電力のうち失われる割合を電線とスライダーの色で表します。</Fragment>
   <div class="tgrid">
     <Panel hid="hd-fig" title="風車から家まで" fixed>
       <div class="pwr-stage" id="pwr-stage">
@@ -26,7 +26,7 @@ import { LONGEST } from '../tools/power-transmission/talk';
           {LANES.map(([k, name, dev]) => (
             <div class="pwr-lane" data-l={k} hidden={k === 'dc'}>
               <div class="pwr-view">
-                <canvas tabindex="0" role="img" aria-label={`${name}で風車から家まで送る模型。ドラッグか左右の矢印キーで向きを変更`}></canvas>
+                <canvas tabindex="0" role="img" aria-label={`${name}で風車から家まで送る様子の 3D モデル。ドラッグか左右の矢印キーで向きを変更`}></canvas>
                 <p class="pwr-hd"><b>{name}</b><span data-o="at"></span></p>
                 <div class="pwr-ov" hidden>
                   <span class="pwr-km" data-o="km"></span>

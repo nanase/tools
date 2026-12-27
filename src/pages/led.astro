@@ -18,7 +18,7 @@ import Theory from '../tools/led/Theory.astro';
 
   <div class="tgrid">
     <Panel hid="hd-fig" title="発光のしくみ" fixed>
-      <Seg slot="aux" id="ld-dim" label="図の見せ方" choices={[['3', '立体'], ['2', '平面']]} value="3" />
+      <Seg slot="aux" id="ld-dim" label="図の表示" choices={[['3', '立体'], ['2', '平面']]} value="3" />
       <Seg slot="aux" id="ld-kind" label="光の色" choices={KINDS.map((k) => [k.id, k.name] as const)} value="r" />
       <Stage />
     </Panel>
