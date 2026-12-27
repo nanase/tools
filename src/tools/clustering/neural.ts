@@ -113,7 +113,8 @@ export function neuralGas(d: Data, p: Params): Run {
       x[a] += (d.x[i] - x[a]) * g;
       y[a] += (d.y[i] - y[a]) * g;
     });
-    if (t % fr === 0) run.frames.push({ st: 1, say: `学習 ${t + 1} / ${T} 回　近さの順で移動`, ms: 60, cen: nodes() });
+    if (t % fr === 0)
+      run.frames.push({ st: 1, say: `学習 ${t + 1} / ${T} 回　近いほど大きく移動`, ms: 60, cen: nodes() });
   }
   run.iters = T;
   const [own, hits] = ownerAndHits(d, x, y),

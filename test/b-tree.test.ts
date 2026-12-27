@@ -116,10 +116,10 @@ describe('B*木', () => {
     expect(run('bs', 4, 'rand', 15, 1).t).toMatchObject({ maxK: 3, minK: 2, rootK: 4 });
     expect(run('bs', 3, 'rand', 15, 1).t).toMatchObject({ maxK: 2, minK: 1, rootK: 2 });
   });
-  it('2 つを 3 つへの分割と、隣へ分ける動きが出る', () => {
+  it('2 つを 3 つへの分割と、隣へ移す動きが出る', () => {
     const says = run('bs', 4, 'rand', 63, 1).t.frames.map((f) => f.say);
     expect(says.some((s) => s.startsWith('2 つを 3 つへ'))).toBe(true);
-    expect(says.some((s) => s.startsWith('隣へ分ける'))).toBe(true);
+    expect(says.some((s) => s.startsWith('隣へ移す'))).toBe(true);
   });
   it('削除で 3 つを 2 つへ戻す動きが出る', () => {
     const says = run('bs', 8, 'rand', 255, 1).t.frames.map((f) => f.say);

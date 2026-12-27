@@ -1,6 +1,6 @@
 /**
  * 図: 表を番号の付いた箱の列で描く（デザイン案 A）。キーは上のラベルから番号の箱へ入り、探した順に箱の上を弧でたどる。
- * チェイン法は箱の下に列を伸ばし、カッコウ・ハッシュ法は表を 2 つ、挿入順を保つ辞書は番号の表と項目の列を描く。
+ * チェイン法は箱の下に列を伸ばし、カッコウ・ハッシュ法は表を 2 つ、挿入順を保つ辞書は索引の表と項目の列を描く。
  * 図の高さは記録の中の最大の表で決め、拡張で表が 2 倍になってもパネルの高さは変えない
  */
 import { Tweener, type TweenMap } from '@lib/algo/tweener';
@@ -204,7 +204,7 @@ function layout(f: Frame, t: Trace, W: number, y0: number, mini: boolean): Layou
   const tables = kind === 'list' ? [] : f.T,
     sizeMax = kind === 'cuckoo' ? t.maxM / 2 : t.maxM;
   tables.forEach((T, ti) => {
-    const name = kind === 'cuckoo' ? `表 ${ti + 1}` : kind === 'compact' ? '番号の表' : '';
+    const name = kind === 'cuckoo' ? `表 ${ti + 1}` : kind === 'compact' ? '索引の表' : '';
     if (name) {
       capts.push([name, y]);
       y += 20;
@@ -286,7 +286,7 @@ function drawTable(
     g.stroke();
     const v = sl.e ? f.E[sl.n] : f.T[sl.a[0] as number][sl.n];
     if (v === TOMB || (sl.e && v === null) || (kind === 'compact' && !sl.e && v === -2)) tomb(g, sl);
-    /* 番号の表は項目の番号を書く */
+    /* 索引の表は項目の番号を書く */
     if (kind === 'compact' && !sl.e && typeof v === 'number' && v >= 0) {
       const st = stateOf(f, sl.a),
         [bg, fg] = st ? fillOf(st) : ['', C.ink];

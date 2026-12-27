@@ -34,16 +34,6 @@ src/tools/analog-tv/SOURCES.md
 src/tools/analog-tv/client.ts
 src/tools/analog-tv/ntsc.ts
 # antialias
-design/pages/antialias.md
-src/tools/antialias/Theory.astro
-src/tools/antialias/client.ts
-src/tools/antialias/data.ts
-src/tools/antialias/methods.ts
-src/tools/antialias/scenes/bake.ts
-src/tools/antialias/scenes/ball.ts
-src/tools/antialias/scenes/city.ts
-src/tools/antialias/style.css
-src/tools/antialias/view.ts
 # audio-corruption
 design/pages/audio-corruption.md
 src/tools/audio-corruption/how.ts
@@ -54,14 +44,6 @@ src/tools/audio-corruption/toy.ts
 design/pages/autofocus.md
 src/tools/autofocus/scenes.ts
 # b-tree
-design/pages/b-tree.md
-src/tools/b-tree/client.ts
-src/tools/b-tree/fig.ts
-src/tools/b-tree/overflow.ts
-src/tools/b-tree/recorder.ts
-src/tools/b-tree/run.ts
-src/tools/b-tree/trace.ts
-src/tools/b-tree/underflow.ts
 # battery
 design/pages/battery.md
 src/tools/battery/SOURCES.md
@@ -70,35 +52,15 @@ src/tools/battery/figure.ts
 src/tools/battery/how.ts
 src/tools/battery/kinds.ts
 # bifurcation
-design/pages/bifurcation.md
-src/tools/bifurcation/Theory.astro
-src/tools/bifurcation/client.ts
-src/tools/bifurcation/params.ts
-src/tools/bifurcation/style.css
 # big-o
-src/tools/big-o/Theory.astro
-src/tools/big-o/fit.ts
-src/tools/big-o/how.ts
-src/tools/big-o/refs.ts
 # binary-heap
-design/pages/binary-heap.md
-src/tools/binary-heap/client.ts
-src/tools/binary-heap/fig.ts
-src/tools/binary-heap/model.ts
 # biquad
 design/pages/biquad.md
 src/tools/biquad/client.ts
 src/tools/biquad/source.ts
 src/tools/biquad/style.css
 # block-program
-design/pages/block-program.md
-src/tools/block-program/art.ts
-src/tools/block-program/client.ts
-src/tools/block-program/style.css
 # box-muller
-design/pages/box-muller.md
-src/tools/box-muller/client.ts
-src/tools/box-muller/hill.ts
 # calculator
 design/pages/calculator.md
 src/pages/calculator.astro
@@ -162,13 +124,6 @@ src/tools/chord-progression/style.css
 test/chord-progression-coaster.test.ts
 test/chord-progression-play.test.ts
 # clustering
-design/pages/clustering.md
-src/tools/clustering/client.ts
-src/tools/clustering/compute.ts
-src/tools/clustering/core.ts
-src/tools/clustering/fig.ts
-src/tools/clustering/prototype.ts
-src/tools/clustering/style.css
 # color-space
 design/pages/color-space.md
 src/pages/color-space.astro
@@ -182,9 +137,6 @@ src/tools/colorcode/client.ts
 src/tools/colorcode/params.ts
 src/tools/colorcode/style.css
 # convolution
-src/tools/convolution/client.ts
-src/tools/convolution/params.ts
-src/tools/convolution/style.css
 # counter
 design/pages/counter.md
 src/tools/counter/client.ts
@@ -212,27 +164,7 @@ src/tools/demosaic/client.ts
 src/tools/demosaic/demosaic.ts
 src/tools/demosaic/params.ts
 # dft-dct
-design/pages/dft-dct.md
-src/pages/dft-dct.astro
-src/tools/dft-dct/Theory.astro
-src/tools/dft-dct/bare.ts
-src/tools/dft-dct/client.ts
-src/tools/dft-dct/core.ts
-src/tools/dft-dct/draw.ts
-src/tools/dft-dct/engine.ts
-src/tools/dft-dct/how.ts
-src/tools/dft-dct/msg.ts
-src/tools/dft-dct/photos.ts
-src/tools/dft-dct/steps.ts
-src/tools/dft-dct/style.css
-src/tools/dft-dct/wave.ts
 # dictionary
-design/pages/dictionary.md
-src/tools/dictionary/Theory.astro
-src/tools/dictionary/client.ts
-src/tools/dictionary/fig.ts
-src/tools/dictionary/model.ts
-src/tools/dictionary/style.css
 # dns
 design/pages/dns.md
 src/tools/dns/SOURCES.md
@@ -275,14 +207,7 @@ src/tools/engine/figure.ts
 src/tools/engine/intake.ts
 src/tools/engine/style.css
 # expression-parsing
-src/tools/expression-parsing/client.ts
-src/tools/expression-parsing/model.ts
-src/tools/expression-parsing/style.css
 # fft
-design/pages/fft.md
-src/tools/fft/client.ts
-src/tools/fft/fig.ts
-src/tools/fft/style.css
 # film-development
 design/pages/film-development.md
 src/tools/film-development/SOURCES.md
@@ -410,12 +335,7 @@ test/halo-client.test.ts
 test/halo-compare.test.ts
 test/halo-figure.test.ts
 # handwriting
-design/pages/handwriting.md
 scripts/handwriting-data.ts
-src/pages/handwriting.astro
-src/tools/handwriting/SOURCES.md
-src/tools/handwriting/client.ts
-src/tools/handwriting/style.css
 # i2c
 design/pages/i2c.md
 src/tools/i2c/client.ts
@@ -531,10 +451,6 @@ src/tools/lens/section-light.ts
 src/tools/lens/spot-art.ts
 src/tools/lens/style.css
 # list-queue-stack
-design/pages/list-queue-stack.md
-src/tools/list-queue-stack/client.ts
-src/tools/list-queue-stack/model.ts
-src/tools/list-queue-stack/style.css
 # logic-gates
 design/pages/logic-gates.md
 src/pages/logic-gates.astro
@@ -545,14 +461,6 @@ src/tools/logic-gates/samples.ts
 src/tools/logic-gates/style.css
 src/tools/logic-gates/svg.ts
 # mandelbrot
-design/pages/mandelbrot.md
-src/tools/mandelbrot/Theory.astro
-src/tools/mandelbrot/client.ts
-src/tools/mandelbrot/how.ts
-src/tools/mandelbrot/pad.ts
-src/tools/mandelbrot/steps.ts
-src/tools/mandelbrot/style.css
-test/mandelbrot.test.ts
 # maxwell-demon
 design/pages/maxwell-demon.md
 src/tools/maxwell-demon/Theory.astro
@@ -560,14 +468,6 @@ src/tools/maxwell-demon/client.ts
 src/tools/maxwell-demon/fig.ts
 src/tools/maxwell-demon/params.ts
 # monty-hall
-design/pages/monty-hall.md
-src/pages/monty-hall.astro
-src/tools/monty-hall/axis.ts
-src/tools/monty-hall/client.ts
-src/tools/monty-hall/grid.ts
-src/tools/monty-hall/lab.ts
-src/tools/monty-hall/map.ts
-src/tools/monty-hall/stage.ts
 # moon
 scripts/moon-eclipses.ts
 scripts/moon-features.ts
@@ -639,12 +539,6 @@ src/tools/network-topology/client.ts
 src/tools/noise/params.ts
 src/tools/noise/style.css
 # normal-map
-design/pages/normal-map.md
-src/pages/normal-map.astro
-src/tools/normal-map/client.ts
-src/tools/normal-map/how.ts
-src/tools/normal-map/style.css
-test/normal-map-image-file.test.ts
 # nuclide-chart
 design/pages/nuclide-chart.md
 scripts/nuclide-chart.ts
@@ -818,8 +712,6 @@ src/tools/qr-code/params.ts
 src/tools/qr-code/style.css
 src/tools/qr-code/view.ts
 # raytracing
-src/tools/raytracing/client.ts
-src/tools/raytracing/style.css
 # record
 design/pages/record.md
 src/pages/record.astro
@@ -836,15 +728,7 @@ src/tools/recorder/flute.ts
 src/tools/recorder/how.ts
 src/tools/recorder/worklet.ts
 # red-black-tree
-design/pages/red-black-tree.md
-src/tools/red-black-tree/client.ts
-src/tools/red-black-tree/fig.ts
-src/tools/red-black-tree/model.ts
 # regex
-design/pages/regex.md
-src/tools/regex/client.ts
-src/tools/regex/fig.ts
-test/regex.test.ts
 # relay-logic
 design/pages/relay-logic.md
 src/tools/relay-logic/Theory.astro
@@ -891,9 +775,6 @@ src/tools/roundabout/client.ts
 src/tools/roundabout/how.ts
 src/tools/roundabout/whatif.ts
 # route-finding
-design/pages/route-finding.md
-src/tools/route-finding/SOURCES.md
-src/tools/route-finding/client.ts
 # sampling-theorem
 design/pages/sampling-theorem.md
 src/pages/sampling-theorem.astro
@@ -911,18 +792,8 @@ src/tools/saturn/client.ts
 src/tools/scales/client.ts
 src/tools/scales/player.ts
 # scientific-calculator
-design/pages/scientific-calculator.md
-src/tools/scientific-calculator/Theory.astro
-src/tools/scientific-calculator/desk.ts
 # shading
-src/tools/shading/client.ts
 # shadow
-design/pages/shadow.md
-src/tools/shadow/SOURCES.md
-src/tools/shadow/client.ts
-src/tools/shadow/ctl.ts
-src/tools/shadow/how.ts
-src/tools/shadow/steps.ts
 # shepard-tone
 src/tools/shepard-tone/client.ts
 src/tools/shepard-tone/params.ts
@@ -948,13 +819,6 @@ src/tools/siphon/section.ts
 src/tools/siphon/sim.ts
 src/tools/siphon/solid.ts
 # sky-color
-design/pages/sky-color.md
-src/tools/sky-color/SOURCES.md
-src/tools/sky-color/Theory.astro
-src/tools/sky-color/air.ts
-src/tools/sky-color/client.ts
-src/tools/sky-color/night.ts
-src/tools/sky-color/photo.ts
 # snow-crystal
 design/pages/snow-crystal.md
 src/pages/snow-crystal.astro
@@ -976,9 +840,6 @@ src/tools/solar-eclipse/Theory.astro
 src/tools/solar-eclipse/client.ts
 src/tools/solar-eclipse/style.css
 # sort
-design/pages/sort.md
-src/tools/sort/client.ts
-src/tools/sort/style.css
 # spatial-audio
 design/pages/spatial-audio.md
 src/tools/spatial-audio/SOURCES.md
@@ -1044,17 +905,6 @@ src/tools/tcp/watch.ts
 src/tools/temperament/Theory.astro
 src/tools/temperament/params.ts
 # texture-filter
-design/pages/texture-filter.md
-src/tools/texture-filter/Theory.astro
-src/tools/texture-filter/client.ts
-src/tools/texture-filter/course/art.ts
-src/tools/texture-filter/course/avenue.ts
-src/tools/texture-filter/course/city.ts
-src/tools/texture-filter/course/course.ts
-src/tools/texture-filter/course/mesh.ts
-src/tools/texture-filter/drive.ts
-src/tools/texture-filter/params.ts
-src/tools/texture-filter/style.css
 # theremin
 src/pages/theremin.astro
 src/tools/theremin/panel.ts
@@ -1152,8 +1002,6 @@ src/tools/vvvf/params.ts
 src/tools/waveform/how.ts
 src/tools/waveform/parts.ts
 # wavelet
-src/pages/wavelet.astro
-src/tools/wavelet/client.ts
 # wavelet-denoise
 src/pages/wavelet-denoise.astro
 src/tools/wavelet-denoise/Theory.astro

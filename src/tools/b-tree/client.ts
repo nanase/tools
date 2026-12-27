@@ -39,7 +39,7 @@ const addMax = (): number => 2 * page.n;
 const COLS: readonly (readonly [OpKey, string, Stage])[] = [
   ['find', '検索', 1],
   ['add', '追加', 0],
-  ['range', '範囲', 2],
+  ['range', '範囲検索', 2],
 ];
 const stageOfKey = (k: string): Stage => (COLS.find((c) => c[0] === k)?.[2] ?? 0) as Stage;
 
@@ -245,7 +245,7 @@ function syncRows(): void {
   methodCh.setOff(!strCmp && !canBulk(d), 'B木と B+木だけ');
   if (strCmp) methodCh.note('B木と B+木だけに適用');
   delCh.setOff(!strCmp && !canFree(d), 'B+木だけ');
-  if (strCmp) delCh.note('空で解放は B+木だけに適用');
+  if (strCmp) delCh.note('「空になれば解放」は B+木だけに適用');
 }
 
 /* ---------- 操作のパネル ---------- */

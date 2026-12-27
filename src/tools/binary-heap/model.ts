@@ -94,7 +94,7 @@ const HOW: Record<Kind, Record<OpKey, string>> = {
   binomial: {
     add: '同じ大きさの木をつなぐ',
     peek: '木の根を全部見る',
-    pop: '最良の根を出し、木をつなぎ直す',
+    pop: '最優先の根を出し、木をつなぎ直す',
     change: '変えた場所から上へ',
     build: '1 個ずつ順に追加',
   },
@@ -106,10 +106,10 @@ const HOW: Record<Kind, Record<OpKey, string>> = {
     build: '1 個ずつ順に追加',
   },
   fib: {
-    add: '根の列に加えるだけ',
-    peek: '最良の根を見るだけ',
-    pop: '最良の根を出し、同じ大きさの木をつなぐ',
-    change: '切り離して根の列へ',
+    add: '根のリストに加えるだけ',
+    peek: '最優先の根を見るだけ',
+    pop: '最優先の根を出し、同じ大きさの木をつなぐ',
+    change: '切り離して根のリストへ',
     build: '1 個ずつ順に追加',
   },
   array: {
@@ -542,7 +542,7 @@ class Sim {
   /** フィボナッチヒープ: 最良の根だけ更新する */
   private compareBest(id: number): void {
     this.cmp++;
-    this.emit(`最良の根 ${this.V(this.best)} と比較`, [this.best, id]);
+    this.emit(`最優先の根 ${this.V(this.best)} と比較`, [this.best, id]);
     if (this.better(id, this.best)) this.best = id;
   }
   private pop(): void {
@@ -755,7 +755,7 @@ class Sim {
         this.roots.push(this.next++);
         this.mov++;
       }
-      this.emit('残りを全部 1 個ずつの木へ', [], fresh);
+      this.emit('残りの要素を 1 個だけの木にして並べる', [], fresh);
       const q = [...this.roots];
       while (q.length > 1) q.push(this.meld(q.shift() as number, q.shift() as number));
       return;

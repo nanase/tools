@@ -96,8 +96,8 @@ const HOW: Record<string, Record<OpKey, string>> = {
   quad: { add: '1・2・3 … と間を広げて進む', find: '空きまで同じ順に進む', del: '削除済みマークを置く' },
   dbl: { add: '2 つ目のハッシュの歩幅で進む', find: '空きまで同じ歩幅で進む', del: '削除済みマークを置く' },
   robin: { add: '距離の短いキーと入れ替えて進む', find: '距離が逆転したら打ち切り', del: '後ろのキーを詰める' },
-  cuckoo: { add: '埋まっていれば前のキーを追い出す', find: '2 か所だけ見る', del: '2 か所のどちらかを消す' },
-  compact: { add: '項目は最後へ、番号を表へ', find: '番号の表から項目へ', del: '番号にマーク、項目を空ける' },
+  cuckoo: { add: '埋まっていれば先のキーを追い出す', find: '2 か所だけ見る', del: '2 か所のどちらかを消す' },
+  compact: { add: '項目は最後へ、番号を索引へ', find: '索引の表から項目へ', del: '索引にマーク、項目を空ける' },
   list: { add: '最後へつなぐ', find: '前から全部比べる', del: '消して後ろを詰める' },
 };
 export const howOf = (d: Def, k: OpKey): string => HOW[d.kind === 'open' ? d.seq : d.kind][k];
@@ -743,7 +743,7 @@ class Run {
         if (t === 'add') {
           this.E.push(k);
           T[s] = this.E.length - 1;
-          return this.snap(`項目 ${T[s]} へ追加、${s} 番に番号 ${T[s]}`, {
+          return this.snap(`項目 ${T[s]} へ追加、${s} 番に項目の番号 ${T[s]}`, {
             cur: k,
             calc,
             put: [

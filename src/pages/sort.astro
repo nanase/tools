@@ -80,7 +80,7 @@ const firstOfGroup = new Set(GROUPS.map((g) => ALGS.find((a) => a.g === g)?.id))
       </Panel>
       <Panel hid="hd-data" title="データ" class="a-data">
         <button slot="aux" type="button" class="prst" id="so-new">新しいデータ</button>
-        <div class="so-dists" id="so-dists" role="group" aria-label="データの偏り">
+        <div class="so-dists" id="so-dists" role="group" aria-label="データの並び方">
           {DISTS.map(([k, nm]) => <button type="button" class="so-d" data-v={k} aria-pressed={k === 'random' ? 'true' : 'false'}><Fragment set:html={shapeSvg(k)} /><span>{nm}</span></button>)}
           <button type="button" class="so-d" data-v="draw" aria-pressed="false"><svg viewBox="0 0 32 12" preserveAspectRatio="none" aria-hidden="true"><path d="M1 10c5-9 8-9 12-4s8 6 18-5" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span>手描き</span></button>
         </div>

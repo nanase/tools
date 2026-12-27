@@ -81,7 +81,7 @@ function finish(tr: Trace, R: Rec): void {
   };
   collect(root);
   for (const id of leaves) vals.set(id, N[id].v as number);
-  tr.calc.push({ ...base, say: '葉の数はそのまま値', r: [], w: [], vals: new Map(vals) });
+  tr.calc.push({ ...base, say: '葉は書かれた数がそのまま値', r: [], w: [], vals: new Map(vals) });
   let evalErr = false;
   const walk = (id: number): number => {
     const n = N[id];

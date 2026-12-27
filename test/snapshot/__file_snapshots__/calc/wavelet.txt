@@ -721,9 +721,9 @@
 ## signals/SIGS
 [
   ["doppler", "ドップラー"],
-  ["blocks", "段"],
+  ["blocks", "階段状"],
   ["bumps", "山"],
-  ["heavisine", "跳びのある正弦"],
+  ["heavisine", "不連続のある正弦波"],
   ["chirp", "チャープ"],
   ["click", "低い音と打音"]
 ]

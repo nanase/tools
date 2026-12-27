@@ -171,7 +171,8 @@ const loop = frameLoop(
       4,
     );
     busy.hidden = true;
-    const cap = tour.caption || (grid.on && !visible(e, f.cam) ? '解像度を下げるとシャドウマップの画素の境目が見える' : '');
+    const cap =
+      tour.caption || (grid.on && !visible(e, f.cam) ? '解像度を下げるとシャドウマップの画素の境目が見える' : '');
     setText('#shd-cap', cap);
     $('#shd-note').hidden = cap !== '';
     $('#shd-key').hidden = tour.show !== '2';

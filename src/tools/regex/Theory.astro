@@ -119,16 +119,16 @@ const COST: Record<EngineId, { run: string; pre: string; ref: string; src: K[] }
 <p>現在の状態の集合 <math><msub><mi>S</mi><mi>i</mi></msub></math> を持ち、文字 <math><msub><mi>c</mi><mi>i</mi></msub></math> を読むたびに全部の状態を同時に進めます <Cite n={num('thompson')} />。<math><mi>E</mi></math> は ε の矢印だけでたどれる状態を加える操作です。</p>
 <div class="eqs"><math display="block"><mrow><msub><mi>S</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>E</mi><mo stretchy="false">(</mo><mo stretchy="false">{</mo><mi>δ</mi><mo stretchy="false">(</mo><mi>q</mi><mo>,</mo><msub><mi>c</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>∣</mo><mi>q</mi><mo>∈</mo><msub><mi>S</mi><mi>i</mi></msub><mo stretchy="false">}</mo><mo stretchy="false">)</mo></mrow></math></div>
 <p>集合の大きさは <math><mn>2</mn><mi>m</mi></math> 以下で、文章は 1 回しか読みません。文章の長さを <math><mi>n</mi></math> とすると計算量は <Fragment set:html={bigO('O(mn)')} /> で、後戻りはありません <Cite n={num('cox1')} />。</p>
-<p>Pike VM は集合の各状態にキャプチャの位置を持たせます <Cite n={num('cox2')} />。集合を優先順に並べ、同じ状態に 2 本たどり着いたら先のほうだけ残します。これでバックトラックと同じく、左に書いた選択肢を優先した一致が得られます。</p>
+<p>Pike VM は集合の各状態にキャプチャの位置を持たせます <Cite n={num('cox2')} />。集合を優先順に並べ、2 つの経路が同じ状態に着いたら優先順が先のほうだけを残します。これでバックトラックと同じく、左に書いた選択肢を優先した一致が得られます。</p>
 
 <h3>NFA から DFA へ</h3>
 <p>部分集合構成では、NFA の状態の集合 1 つを DFA の状態 1 つにします <Cite n={num('rabin')} />。DFA は 1 文字につき表を 1 回引くだけで進みます。ただし集合の数だけ状態ができうるので、最悪で指数個になります。</p>
 <div class="eqs"><math display="block"><mrow><mo stretchy="false">|</mo><msub><mi>Q</mi><mi>DFA</mi></msub><mo stretchy="false">|</mo><mo>≤</mo><msup><mn>2</mn><mrow><mo stretchy="false">|</mo><msub><mi>Q</mi><mi>NFA</mi></msub><mo stretchy="false">|</mo></mrow></msup></mrow></math></div>
-<p><code>(a|b)*a(a|b){'{'}k{'}'}</code> は最後の <math><mi>k</mi><mo>+</mo><mn>1</mn></math> 文字を覚えておく必要があり、a と b だけの文章でも <math><msup><mn>2</mn><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></math> 個の状態が必要です。</p>
+<p><code>(a|b)*a(a|b){'{'}k{'}'}</code> は最後の <math><mi>k</mi><mo>+</mo><mn>1</mn></math> 文字を覚えておく必要があり、a と b だけの文字列でも <math><msup><mn>2</mn><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></math> 個の状態が必要です。</p>
 <p>遅延 DFA は文章で実際にたどった状態だけを作り、キャッシュに残します。1 回の検索で新しくできる状態は <math><mi>n</mi><mo>+</mo><mn>1</mn></math> 個までです。RE2 はキャッシュがあふれるとすべて破棄して作り直し、それが続くと NFA に切り替えます <Cite n={num('cox3')} />。</p>
 
 <h3>バックトラックの計算量</h3>
-<p>バックトラックは分かれ道で 1 つを選んで進み、失敗すると後戻りして次を試します <Cite n={num('cox1')} />。<code>(a+)+b</code> を a が <math><mi>n</mi></math> 個の文章に当てると、外側の + が a の並びをいくつに分けるかを全部試します。隣り合う a の間ごとに「切る・切らない」があるので、分け方は次の数です。</p>
+<p>バックトラックは分かれ道で 1 つを選んで進み、失敗すると後戻りして次を試します <Cite n={num('cox1')} />。<code>(a+)+b</code> を a が <math><mi>n</mi></math> 個並んだ文字列に当てると、外側の + が a の並びをいくつに分けるかを全部試します。隣り合う a の間ごとに「切る・切らない」があるので、分け方は次の数です。</p>
 <div class="eqs"><math display="block"><mrow><msup><mn>2</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup><mspace width="1.2em"/><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mn>2</mn><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msup><mo>=</mo><msup><mn>2</mn><mi>n</mi></msup><mo>−</mo><mn>1</mn></mrow></math></div>
 <p>b がないのでどれも失敗し、開始位置を 1 つずらして同じことを繰り返します。右の式が開始位置すべての合計です。a が 12 個では文字の比較が約 24,547 回になります。メモ化と NFA は同じ (状態, 位置) を 1 回しか調べないので約 60 回です。</p>
 
@@ -142,10 +142,10 @@ const COST: Record<EngineId, { run: string; pre: string; ref: string; src: K[] }
   <li>.NET 7 以降: RegexOptions.NonBacktracking で線形時間の照合を選べる。後方参照・先読み・後読み・アトミックグループは使えない <Cite n={num('netNb')} /></li>
   <li>V8: 試験的な線形時間のエンジンがあり、フラグを付けたときだけ動く。後戻りが 50,000 回を超えたら切り替える設定もある <Cite n={num('v8')} /></li>
 </ul>
-<p>メモ化の表は命令の数と位置の数の積で、時間もメモリも <Fragment set:html={bigO('O(mn)')} /> です。</p>
+<p>メモ化の表の大きさは命令の数と位置の数の積なので、時間もメモリも <Fragment set:html={bigO('O(mn)')} /> です。</p>
 
 <h3>後方参照が NFA・DFA で扱えない理由</h3>
-<p>後方参照 <code>\1</code> はキャプチャした文字列と同じものをもう一度求めます。<code>^(a*)b\1$</code> に一致する文章は次の集合です。</p>
+<p>後方参照 <code>\1</code> はキャプチャした文字列と同じ文字列がもう一度続くときだけ一致します。<code>^(a*)b\1$</code> に一致する文字列の集合は次のとおりです。</p>
 <div class="eqs"><math display="block"><mrow><mo stretchy="false">{</mo><msup><mi>a</mi><mi>k</mi></msup><mi>b</mi><msup><mi>a</mi><mi>k</mi></msup><mo>∣</mo><mi>k</mi><mo>≥</mo><mn>0</mn><mo stretchy="false">}</mo></mrow></math></div>
 <p>b の前の a の数を覚えるには無限個の状態が必要なので、この言語は正規言語ではありません。有限個の状態しか持たない NFA と DFA では表せません。後方参照つきの照合は NP 完全で <Cite n={num('aho')} />、効率のよい方法は知られていません。</p>
 

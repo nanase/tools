@@ -25,7 +25,7 @@ const REFS: readonly Ref[] = [
     src: 'F. Rosenblatt, The perceptron: A probabilistic model for information storage and organization in the brain, Psychological Review, 65(6), 386–408, 1958',
   },
   {
-    for: '多クラスのパーセプトロン（得点の最も高い誤りの文字から引く）',
+    for: '多クラスのパーセプトロン（不正解の文字のうち得点が最も高いものから引く）',
     src: 'K. Crammer, Y. Singer, Ultraconservative online algorithms for multiclass problems, Journal of Machine Learning Research, 3, 951–991, 2003',
   },
   {
@@ -63,7 +63,7 @@ const REFS: readonly Ref[] = [
   <math display="block" set:html={`${w('y')}<mo>←</mo>${w('y')}<mo>+</mo>${x}`} />
   <math display="block" set:html={`<msub>${bold('w')}<mover><mi>c</mi><mo>^</mo></mover></msub><mo>←</mo><msub>${bold('w')}<mover><mi>c</mi><mo>^</mo></mover></msub><mo>−</mo>${x}`} />
 </div>
-<p>正解の重みは入力の線があるマスで増え（加点）、誤って答えた文字の重みは同じマスで減ります（減点）。ほかの字と区別に使うマスほど、加点と減点がはっきり分かれます。</p>
+<p>正解の重みは入力の線があるマスで増え（加点）、誤って答えた文字の重みは同じマスで減ります（減点）。ほかの字との区別に役立つマスほど、加点と減点がはっきり分かれます。</p>
 
 <h3>近傍（k 近傍法）</h3>
 <p>学習データをそのまま保存し、入力との距離が近い {K} 件の多数決で答えを決めます<Cite n={5} />。票が同じときは、より近い学習データの文字を上にします。</p>

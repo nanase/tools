@@ -62,7 +62,9 @@ export function answers(app: App, over?: { key: string; v: Val }): Map<string, A
       if (k[0] !== '#') continue;
       const nm = face(nameOf(app, k) ?? '');
       if (busy.has(k))
-        return k === id ? `${nm} の式で ${nm} 自身は使えません。` : `${nm} の式と互いに参照し合っているため計算できません。`;
+        return k === id
+          ? `${nm} の式で ${nm} 自身は使えません。`
+          : `${nm} の式と互いに参照し合っているため計算できません。`;
       go(k);
       if (!vars.has(k)) return out.get(k)?.t === 'err' ? `${nm} を計算できません。` : `${nm} の値を入力してください。`;
     }

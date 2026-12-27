@@ -65,7 +65,7 @@ return {
 }
 
 ## compact
-ops 4904  steps 3edf9c669379  all e1314c9531c3
+ops 4904  steps 3edf9c669379  all 838f65d61108
   font=×639 textAlign=×628 lineWidth=×505 strokeStyle=×505 fillStyle=×453 fillText×392 beginPath×371 roundRect×312 stroke×258 lineJoin=×236 strokeText×236 fill×61 clip×55 rect×55 restore×55 save×55 setLineDash×40 measureText×11 clearRect×6 lineTo×6 setTransform×6 textBaseline=×6 strokeRect×5 moveTo×4 closePath×2 height=×1 width=×1
 return {
   frames: 62,
