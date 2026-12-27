@@ -130,10 +130,10 @@ function cond(): Cond {
     isImg = kind === 'image',
     /* JWST と、開口全体として使う画像は、鏡筒の口・中央遮蔽・スパイダーを使わない */
     own = kind === 'jwst' || (isImg && im$.value === 'whole');
-  G.setOff('th', !grating, 'このマスクでは使いません');
-  G.setOff('bf', !grating, 'このマスクでは使いません');
-  G.setOff('hd', kind !== 'hartmann' && kind !== 'scheiner', '穴のマスクだけで使います');
-  G.setOff('obs', tp === 'refr' || own, own ? 'このマスクでは使いません' : '屈折では使いません');
+  G.setOff('th', !grating, 'このマスクでは無効');
+  G.setOff('bf', !grating, 'このマスクでは無効');
+  G.setOff('hd', kind !== 'hartmann' && kind !== 'scheiner', '穴のマスクだけ');
+  G.setOff('obs', tp === 'refr' || own, own ? 'このマスクでは無効' : '屈折では使いません');
   for (const id of ['#p-thr', '#p-ic', '#p-im', '#mf-f']) $(id).hidden = !isImg;
   $('#mf-drop').hidden = !isImg || !!images.mask();
   txt('#mf-n', isImg ? (images.mask()?.name ?? '') : '');
@@ -146,7 +146,7 @@ function cond(): Cond {
   for (const id of ['#p-sep', '#p-dm', '#p-T2']) $(id).hidden = sk !== 'double';
   $('#src-f').hidden = sk !== 'image';
   txt('#src-n', sk === 'image' ? (images.light()?.name ?? '') : '');
-  G.setOff('T', !star, 'この光源では使いません');
+  G.setOff('T', !star, 'この光源では無効');
   ov$.setOff(sk !== 'star');
   /* 解析が使えないときは、ボタンの代わりに破線の囲みで理由を出す */
   $('#p-ov').hidden = sk !== 'star';

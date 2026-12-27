@@ -207,7 +207,7 @@ function sync(): void {
       : 'クロマチック',
   );
   for (const row of tunRows) row.hidden = row.id !== `p-tun-${S.inst}`;
-  ocC.setOff(S.nm === 'ja', 'ハニホでは使いません（一点・二点…で表します）');
+  ocC.setOff(S.nm === 'ja', 'ハニホでは使いません');
   tonC.setOff(S.tem === 'et', '平均律では使いません');
 }
 
