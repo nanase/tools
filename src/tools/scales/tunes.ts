@@ -28,7 +28,7 @@ export const TUNES: readonly Tune[] = [
   },
   {
     id: 'joy',
-    name: '喜びの歌',
+    name: '歓喜の歌',
     bpm: 126,
     five: [
       ...joy([2, 2, 3, 4, 4, 3, 2, 1, 0, 0, 1, 2], [2, 1, 1]),

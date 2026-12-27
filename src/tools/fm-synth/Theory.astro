@@ -74,10 +74,10 @@ import Refs from '@components/Refs.astro';
     <tr><th>矩形波</th><td>sq</td><td></td></tr>
     <tr><th>半波整流</th><td>hsin</td><td>正弦波の負の半分を 0 にしたもの</td></tr>
     <tr><th>全波整流</th><td>asin</td><td>正弦波の絶対値</td></tr>
-    <tr><th>四分波</th><td>qsin</td><td>全波整流の各半周期の後ろ半分を 0 にしたもの</td></tr>
+    <tr><th>1/4 正弦波</th><td>qsin</td><td>全波整流の各半周期の後ろ半分を 0 にしたもの</td></tr>
   </tbody>
 </table></div>
-<p>半波整流・全波整流・四分波はヤマハの OPL2 の波形選択にならったものです<Cite n={3} />。正弦波でない波形はもとから倍音を含むため、変調指数が小さくても音が明るくなります。</p>
+<p>半波整流・全波整流・1/4 正弦波はヤマハの OPL2 の波形選択にならったものです<Cite n={3} />。正弦波でない波形はもとから倍音を含むため、変調指数が小さくても音が明るくなります。</p>
 
 <h3>計算と表示</h3>
 <p>時刻 0 ですべてのオペレータの位相を 0 にして計算します。</p>
@@ -94,7 +94,7 @@ import Refs from '@components/Refs.astro';
 <Refs>
   <Ref for="FM による音の合成と側帯波">J. M. Chowning, “The Synthesis of Complex Audio Spectra by Means of Frequency Modulation,” <i>Journal of the Audio Engineering Society</i>, vol. 21, no. 7, pp. 526–534, 1973</Ref>
   <Ref><Fragment slot="for">8 通りのアルゴリズムと帰還量 FB 0〜7（<math><mn>0</mn></math>・<math><mi>π</mi><mo lspace="0" rspace="0">/</mo><mn>16</mn></math>〜<math><mn>4</mn><mi>π</mi></math>）</Fragment>ヤマハの OPN 系 FM 音源 IC（YM2203・YM2608・YM2612）の仕様</Ref>
-  <Ref for="半波整流・全波整流・四分波">ヤマハの OPL2（YM3812）の波形選択</Ref>
+  <Ref for="半波整流・全波整流・1/4 正弦波">ヤマハの OPL2（YM3812）の波形選択</Ref>
 </Refs>
 
 <h3>このツールで決めたこと</h3>

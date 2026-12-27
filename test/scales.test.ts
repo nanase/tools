@@ -74,7 +74,7 @@ describe('音階の値', () => {
 });
 
 describe('旋律の置き換え', () => {
-  it('長音階のきらきら星と喜びの歌は、もとの旋律になる', () => {
+  it('長音階のきらきら星と歓喜の歌は、もとの旋律になる', () => {
     const run = (id: string, n: number): number[] =>
       events(tune(id), at('major'))
         .slice(0, n)
