@@ -440,7 +440,7 @@ function drawKeys(): void {
         : `<button type="button" class="chip" data-j="${t}">${label} <small>${long ? `${local(t).year}/` : ''}${md(t)} ${hm(t)}</small></button>`,
     );
   };
-  chip(nextTwo, '影 2 つ');
+  chip(nextTwo, '衛星の影が 2 つ');
   chip(nextMut, '相互食');
   if (nextOpp)
     ch.push(

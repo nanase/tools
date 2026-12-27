@@ -82,7 +82,7 @@ export const KIND_WORDS: Readonly<Record<Kind, { name: string; text: string }>> 
     text: '沸いた水が小さなしぶきになって出続けるので、噴き上がるほどの熱は溜まりません。',
   },
 };
-export const NO_SIDE = 'この模型では、横の空洞の泡がないとしぶきが上がらず、噴出のきっかけができません。';
+export const NO_SIDE = 'このモデルでは、横の空洞の泡がないとしぶきが上がらず、噴出のきっかけができません。';
 
 /** 場面の説明 */
 export const SCENE_WORDS: Readonly<Record<Phase, string>> = {

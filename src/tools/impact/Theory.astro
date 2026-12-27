@@ -23,11 +23,11 @@ import { fracRow, subRow, supRow } from '@lib/page/mathml';
 </div>
 <dl class="syms">
   <dt><math set:html={subRow('<mi>ρ</mi>', '<mi>i</mi>')} /></dt><dd>衝突体の密度</dd>
-  <dt><math set:html={subRow('<mi>Y</mi>', '<mi>i</mi>')} /></dt><dd>衝突体の強度。大気の圧力がこれを超えると砕ける</dd>
+  <dt><math set:html={subRow('<mi>Y</mi>', '<mi>i</mi>')} /></dt><dd>衝突体の強度。大気から受ける動圧がこれを超えると砕ける</dd>
 </dl>
 <ul class="tl">
   <li>砕けた破片は横へ広がり、幅が元の 7 倍になる前に地面へ届かなければ空中で爆発する<Cite n={1} /></li>
-  <li>空中で爆発する条件は計算しない</li>
+  <li>空中で爆発する条件では、衝突の計算をしない</li>
 </ul>
 
 <h3>岩の計算</h3>
@@ -36,18 +36,18 @@ import { fracRow, subRow, supRow } from '@lib/page/mathml';
   <math display="block" set:html={`<mi>Y</mi><mo>=</mo>${subRow('<mi>Y</mi>', '<mn>0</mn>')}<mo>+</mo>${fracRow(`${subRow('<mi>μ</mi>', '<mi>f</mi>')}<mi>P</mi>`, `<mn>1</mn><mo>+</mo>${subRow('<mi>μ</mi>', '<mi>f</mi>')}<mi>P</mi><mo>/</mo><mo stretchy="false">(</mo>${subRow('<mi>Y</mi>', '<mtext>lim</mtext>')}<mo>−</mo>${subRow('<mi>Y</mi>', '<mn>0</mn>')}<mo stretchy="false">)</mo>`)}`} />
 </div>
 <dl class="syms">
-  <dt><math><mi>P</mi></math></dt><dd>圧力。Tillotson の状態方程式で求め、深さの地圧を足す（式は圧縮された側）</dd>
+  <dt><math><mi>P</mi></math></dt><dd>圧力。Tillotson の状態方程式で求め、深さに応じた地圧を加える（上の式は圧縮状態のもの）</dd>
   <dt><math><mi>Y</mi></math></dt><dd>岩の強度。砕けると粘着力がほぼなくなり、摩擦だけが残る</dd>
 </dl>
 <ul class="tl">
-  <li>粒子が質量を運び、格子で力を解く MPM を使う<Cite n={2} /></li>
+  <li>粒子が質量を運び、格子で力を計算する MPM（物質点法）を使う<Cite n={2} /></li>
   <li>状態方程式は Tillotson<Cite n={3} /><Cite n={4} />、強度は Collins らのモデル<Cite n={5} /></li>
   <li>衝撃波が通った岩は振動で一時的に流れやすくなり、複雑クレーターの崩壊が起こる<Cite n={6} /></li>
   <li>熱による軟化も入れる。溶けた岩は強度がない</li>
   <li>天体の密度は一様で、体積弾性率は地圧とともに大きくなるとする。図の核やマントルの色は目安で、計算には入らない</li>
 </ul>
 
-<h3>範囲の外の波</h3>
+<h3>粒子で解く範囲の外の波</h3>
 <ul class="tl">
   <li>岩を粒子で解くのはクレーターの周りだけで、外側は粒子を 4 分の 1 に減らす</li>
   <li>その外へ出た衝撃波は粗い格子で線形の波として計算する。圧力の表示だけに使い、岩は動かさない</li>

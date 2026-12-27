@@ -858,7 +858,7 @@ function drawSizes(): void {
     });
   }
   const sj = superJd || supermoon(nowJd());
-  $('#size-note').innerHTML = sj ? `次回<b>スーパームーン</b>: ${local(sj).year}/${md(sj)} ${hm(sj)}` : '';
+  $('#size-note').innerHTML = sj ? `次の<b>スーパームーン</b>: ${local(sj).year}/${md(sj)} ${hm(sj)}` : '';
 }
 
 /* ---------- 月食 ---------- */
@@ -930,14 +930,14 @@ function drawEcl(): void {
   txt('#e-sub', e.alt > 0 ? `（最大のとき高度 ${sgn(e.alt, 0)}°）` : '（一部だけ見える。最大のときは地平線の下）');
   const rows: [string, string][] = [];
   const c = e.c;
-  if (c.u1 != null) rows.push(['欠け始め', hm(c.u1)]);
+  if (c.u1 != null) rows.push(['部分食の始め', hm(c.u1)]);
   else if (c.p1 != null) rows.push(['半影食の始め', hm(c.p1)]);
   if (c.u2 != null && c.u3 != null) rows.push(['皆既', `${hm(c.u2)} 〜 ${hm(c.u3)}`]);
   rows.push([
     '最大',
     `${hm(c.max)} · ${c.umag > 0 ? `本影食分 ${c.umag.toFixed(3)}` : `半影食分 ${c.pmag.toFixed(3)}`}`,
   ]);
-  if (c.u4 != null) rows.push(['欠け終わり', hm(c.u4)]);
+  if (c.u4 != null) rows.push(['部分食の終わり', hm(c.u4)]);
   else if (c.p4 != null) rows.push(['半影食の終わり', hm(c.p4)]);
   $('#e-dl').innerHTML = rows.map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join('');
   const ik = `${c.max}|${site.lat}|${site.lon}|${or$.value}`;

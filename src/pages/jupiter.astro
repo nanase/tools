@@ -22,7 +22,7 @@ import Theory from '../tools/jupiter/Theory.astro';
     <Panel hid="hd-jup" title="東京から見た木星" class="pn-a-scope" fixed>
       <PlanetSite slot="aux" />
       <div slot="aux" class="seg" id="p-or" role="group" aria-label="画面の向き"><button type="button" data-v="zenith" aria-pressed="false" title="空で見える向き">天頂<span class="pn-w">が上</span></button><button type="button" data-v="planet" aria-pressed="true">木星の北<span class="pn-w">が上</span></button><button type="button" data-v="sky" aria-pressed="false" title="望遠鏡の写真の向き">天の北<span class="pn-w">が上</span></button></div>
-      <LedToggle slot="aux" id="play" label="早送り" title="時刻の早送り（表示の設定の速さ）" />
+      <LedToggle slot="aux" id="play" label="早送り" title="時刻を早送り（速さは「表示の設定」で変更）" />
       <div class="pn-clock">
         <button type="button" class="pn-nowbtn" id="nowbtn" aria-pressed="true" title="現在の日時へ"><span class="led on" id="nowLed" aria-hidden="true"></span>現在</button>
         <span class="pn-clk"><span id="clk">—</span><small id="clkz">JST</small></span>

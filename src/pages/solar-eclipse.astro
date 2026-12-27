@@ -35,14 +35,14 @@ import Theory from '../tools/solar-eclipse/Theory.astro';
           <button type="button" class="se-pick" data-k="sky" aria-label="空全体を大きく表示">空全体</button>
         </div>
         <div class="se-v" data-k="reg">
-          <canvas id="reg" width="218" height="92" role="img" aria-label="観測地のまわりの地図と月の影。クリックで観測地が移り、ドラッグで地図が動く"></canvas>
+          <canvas id="reg" width="218" height="92" role="img" aria-label="観測地のまわりの地図と月の影。クリックで観測地を選択、ドラッグで地図を移動"></canvas>
           <p class="se-cap"><b>地図</b><span>クリックで観測地を選択・ドラッグで地図を移動</span></p>
           <p class="se-lg" id="lg-reg"><span><i class="se-i-zone"></i><span id="lg-zone">皆既帯</span></span><span><i class="se-i-line"></i>中心線</span></p>
           <button type="button" class="vbtn" id="reg-home" hidden>観測地を中心に</button>
           <button type="button" class="se-pick" data-k="reg" aria-label="地図を大きく表示">地図</button>
         </div>
         <div class="se-v" data-k="globe">
-          <canvas id="globe" width="218" height="92" role="img" aria-label="宇宙から見た地球と月の影。ドラッグで地球が回る"></canvas>
+          <canvas id="globe" width="218" height="92" role="img" aria-label="宇宙から見た地球と月の影。ドラッグで地球を回転"></canvas>
           <p class="se-cap"><b>地球</b><span id="globe-cap"></span></p>
           <p class="se-lg"><span><i class="se-i-shade"></i>月の影</span><span><i class="se-i-path"></i>中心線</span><span><i class="se-i-obs"></i>観測地</span></p>
           <button type="button" class="vbtn" id="globe-home" hidden>元の視点</button>
@@ -84,7 +84,7 @@ import Theory from '../tools/solar-eclipse/Theory.astro';
       <dl class="se-out">
         <div><dt>食分（最大）</dt><dd id="o-mg">—</dd></div>
         <div><dt>面積比（最大）</dt><dd id="o-oc">—</dd></div>
-        <div><dt id="o-pre">最大のとき</dt><dd id="o-sub">—</dd></div>
+        <div><dt id="o-pre">最大時の太陽</dt><dd id="o-sub">—</dd></div>
         <div><dt id="o-bdt">皆既帯</dt><dd id="o-bd">—</dd></div>
       </dl>
     </Panel>
@@ -127,7 +127,7 @@ import Theory from '../tools/solar-eclipse/Theory.astro';
               <div>種類<b id="s-type">—</b></div>
               <div>系列の中の番号<b id="s-pos">—</b></div>
               <div>γ・食分<b id="s-gm">—</b></div>
-              <div>中心の継続時間<b id="s-dur">—</b></div>
+              <div>皆既・金環の継続時間<b id="s-dur">—</b></div>
               <div><span class="se-nm"></span>から<b id="s-hv">—</b></div>
               <div class="se-wide">ΔT の不確かさ<b id="s-sig">—</b></div>
             </div>

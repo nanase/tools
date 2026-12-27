@@ -1,6 +1,6 @@
 /* 月のページだけのスタイル（共通は src/styles/site.css と src/styles/moon-eclipse.css） */
 
-/* 並び: 上に全幅で月、その下の左に月のカレンダー、右の列に 観測地・今夜の月・月食、下に 3 列で 軌道・秤動・距離と大きさ、式。
+/* 並び: 上に全幅で月、その下の左に月のカレンダー、右の列に 観測地・この日の月・月食、下に 3 列で 軌道・秤動・距離と大きさ、式。
    スマホでは 1 列 */
 @media (--pc){
   .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"moon moon" "cal c2" "trio trio" "thy thy"}
@@ -100,7 +100,7 @@
 .mapbox{margin-top:8px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#0d1b2a}
 .mapbox canvas{display:block;width:100%;height:auto;cursor:crosshair}
 
-/* 今夜の月 */
+/* この日の月 */
 .a-out .m-sub{display:block;font:500 14px/1.45 var(--sans);color:var(--ink-2)}
 
 /* 月食のカード: 押すとその月食の最大へ */

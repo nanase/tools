@@ -4,7 +4,7 @@ N 体問題のページの場面で使う値のうち、文献から取ったも
 
 | 場面 | 値 | 出典 |
 | --- | --- | --- |
-| ラグランジュの解 | 正三角形の解と、質量の組の安定の条件 | Murray and Dermott 1999、Routh 1875 |
+| ラグランジュの解 | 正三角形の解と、質量の組の安定条件 | Murray and Dermott 1999、Routh 1875 |
 | 8 の字 | 3 体の初めの位置と速度、周期 6.32591398 | Chenciner and Montgomery 2000 |
 | 蝶の三体 | 初めの速度 0.30689・0.12551、周期 6.2356 | Šuvakov and Dmitrašinović 2013 |
 | ピタゴラスの三体 | 質量 3・4・5 と、辺 3・4・5 の直角三角形の頂点の位置 | Burrau 1913、Szebehely and Peters 1967 |
@@ -27,7 +27,7 @@ N 体問題のページの場面で使う値のうち、文献から取ったも
 
 - C. D. Murray and S. F. Dermott, *Solar System Dynamics*, Cambridge University Press, 1999
 - E. J. Routh, “On Laplace’s three particles, with a supplement on the stability of steady motion,” *Proc. London Math. Soc.*, vol. 6, pp. 86–97, 1875
-- 安定の条件 27(m₁m₂ + m₂m₃ + m₃m₁) < (m₁ + m₂ + m₃)² を満たすよう、質量 1・0.02・0.01 と辺 1 au はこのツールで決めた値です
+- 安定条件 27(m₁m₂ + m₂m₃ + m₃m₁) < (m₁ + m₂ + m₃)² を満たすよう、質量 1・0.02・0.01 と辺 1 au はこのツールで決めた値です
 
 ## 8 の字
 
@@ -98,7 +98,7 @@ Chenciner と Montgomery が存在を示した周期解です。初めの値は�
 
 - D. Lynden-Bell, “Statistical mechanics of violent relaxation in stellar systems,” *Mon. Not. R. Astron. Soc.*, vol. 136, pp. 101–121, 1967
 - T. S. van Albada, “Dissipationless galaxy formation and the R to the 1/4-power law,” *Mon. Not. R. Astron. Soc.*, vol. 201, pp. 939–955, 1982
-- 球の半径 1 pc・総質量 2,000 太陽質量・軟化 0.03 pc は、このツールで決めた値です。自由落下の時間 √(3π / 32Gρ) はおよそ 37 万年
+- 球の半径 1 pc・総質量 2,000 太陽質量・軟化 0.03 pc は、このツールで決めた値です。自由落下時間 √(3π / 32Gρ) はおよそ 37 万年
 
 ## 銀河の衝突
 

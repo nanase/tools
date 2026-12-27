@@ -101,7 +101,7 @@ const SPEEDS = [
             <p class="pm-yv"><b class="hw" id="pm-yv" data-ph="9 万 9900 年後">現在</b><small class="hw" id="pm-ya" data-ph="紀元前 97975 年">西暦 2026 年</small></p>
             <div class="pm-line">
               <div class="sl"><input type="range" id="pm-year" min={-100000} max={100000} step="100" value="0" aria-label="年（今からの年数）"></div>
-              <div class="pm-jumps" role="group" aria-label="年の移動">{JUMPS.map(([y, t]) => <button type="button" class="chip" data-jump={y} aria-pressed={y === 0 ? 'true' : 'false'}>{t}</button>)}</div>
+              <div class="pm-jumps" role="group" aria-label="表示する年の選択">{JUMPS.map(([y, t]) => <button type="button" class="chip" data-jump={y} aria-pressed={y === 0 ? 'true' : 'false'}>{t}</button>)}</div>
             </div>
           </div>
         </div>

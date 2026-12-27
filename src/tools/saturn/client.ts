@@ -268,7 +268,7 @@ function bottomNote(): string {
   if (st.alt < 0) parts.push(`地平線の下 ${minus(st.alt.toFixed(1))}°`);
   const { b, bs } = ringTilt(st.geo);
   const side = b >= 0 ? '北面' : '南面';
-  parts.push(b * bs < 0 ? `環の${side} · 影の側` : `環の${side}`);
+  parts.push(b * bs < 0 ? `環の${side} · 日の当たらない面` : `環の${side}`);
   return parts.join(' · ');
 }
 
@@ -460,7 +460,7 @@ function drawKeys(): void {
   };
   chip(nextOpp, '衝');
   chip(tiltReady ? (tiltWide.find((p) => p[0] > clock.jd)?.[0] ?? null) : undefined, '環の開きが最大');
-  chip(tiltReady ? (tiltCross.find((c) => c.who === 'earth' && c.t > clock.jd)?.t ?? null) : undefined, '次に環が真横');
+  chip(tiltReady ? (tiltCross.find((c) => c.who === 'earth' && c.t > clock.jd)?.t ?? null) : undefined, '次に環が真横になる日');
   chip(nextTitan, 'タイタンの影');
   showKeys(ch.join(''));
 }
@@ -497,7 +497,7 @@ async function searchKeys(job: number): Promise<void> {
 reserveHeight(
   $('#keys'),
   [
-    ['衝', '環の開きが最大', '次に環が真横', 'タイタンの影']
+    ['衝', '環の開きが最大', '次に環が真横になる日', 'タイタンの影']
       .map((l) => `<button type="button" class="chip">${l} <small>2099/12/31</small></button>`)
       .join(''),
   ],

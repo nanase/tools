@@ -637,7 +637,7 @@ function drawSpace(): void {
   });
   const turned = gOff[0] !== 0 || gOff[1] !== 0;
   const from = v === 'l1' ? '太陽の側から' : v === 'geo' ? 'ひまわりの位置から' : '月から';
-  txt('#globe-cap', turned ? '回転した向きから' : from);
+  txt('#globe-cap', turned ? 'ドラッグで変えた視点から' : from);
   $('#globe-home').hidden = !turned;
 }
 {
@@ -671,7 +671,7 @@ function drawOut(): void {
   if (s) {
     txt('#o-kind', s.kind === 'total' ? '皆既日食' : s.kind === 'annular' ? '金環日食' : '部分日食');
     txt('#o-big', s.duration > 0 ? durStr(s.duration) : '');
-    txt('#o-pre', '最大のとき');
+    txt('#o-pre', '最大時の太陽');
     txt('#o-sub', `${altStr(s)} ${dirOf(s.az)}の空`);
   } else {
     const none = L.kind === 'none';

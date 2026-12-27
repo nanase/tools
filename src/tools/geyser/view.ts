@@ -52,7 +52,7 @@ export class View {
       'wheel',
       (e) => {
         const [min, max] = LIMITS[this.look];
-        /* 限界まで拡大・縮小した後のホイールは、ページを送るのに使う */
+        /* 限界まで拡大・縮小した後のホイールは、ページのスクロールに使う */
         if (e.deltaY > 0 ? this.z <= min : this.z >= max) return;
         e.preventDefault();
         this.zoom(this.at(e), Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)));

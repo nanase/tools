@@ -20,7 +20,7 @@ export function fmtLen(m: number): string {
 /** 図の縮尺の長さの表記。切りのよい値なので末尾の 0 を落とす（例 50 m、1 km） */
 export const fmtScale = (m: number): string => fmtLen(m).replace(/^\d+\.\d+/, (n) => String(Number(n)));
 /** 形の下の補足。1 行に入らないので 2 行にする（style.css と impact.astro の data-ph にも同じ改行がある） */
-export const kindNote = (Dc: number): string => `${fmtLen(Dc)} から\n複雑クレーター`;
+export const kindNote = (Dc: number): string => `${fmtLen(Dc)} 以上で\n複雑クレーター`;
 const lenView = (v: number) => (v >= 1000 ? `${Number((v / 1000).toFixed(2))} km` : `${v} m`);
 
 export const PARAMS: (ParamDef & { k: PKey })[] = [

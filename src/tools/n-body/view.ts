@@ -63,7 +63,7 @@ export const SEGS: readonly (readonly [string, string, string, ChoiceList, strin
 
 /** LED でオン・オフする項目 [k, 名前, 補足]。どれも初めはオン */
 export const LEDS: readonly (readonly [string, string, string])[] = [
-  ['pred', '予測の軌道', '止めている間に、この先の軌道を破線で描く'],
+  ['pred', '予測の軌道', '早送りを止めている間、この先の軌道を破線で描く'],
   ['com', '重心', ''],
   ['names', '名前', ''],
   ['grid', '目盛り', ''],

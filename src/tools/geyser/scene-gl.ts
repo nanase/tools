@@ -1,4 +1,4 @@
-/** 立体の図を描く（WebGL2）。空・地面・切り口・木と人・粒の順に重ねる。シェーダは shaders.ts にある */
+/** 立体図を描く（WebGL2）。空・地面・切り口・木と人・粒の順に重ねる。シェーダは shaders.ts にある */
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { getGL2 } from '@lib/gfx/gl';
 import { programReady, startProgram } from '@lib/gfx/gl-program';
