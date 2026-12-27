@@ -199,6 +199,7 @@ describe('画面の端', () => {
       '2MASS/J. Carpenter, T. H. Jarrett, & R. Hurt',
       'ESO/VVV Survey/D. Minniti',
     ]);
+    expect(credits(view(17.5), ['v'])).toEqual(['ESO/S. Brunier', 'ESO/S. Guisard (www.eso.org/~sguisard)']);
     expect(credits(tall(4), ['i'])).toEqual(['ESO/VVV Survey/D. Minniti']);
     expect(credits(tall(V_ORBIT), ['i'])).toEqual(['ESO/S. Gillessen et al.', '恒星の位置: Gillessen et al. 2017']);
   });

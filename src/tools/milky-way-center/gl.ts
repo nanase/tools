@@ -73,7 +73,7 @@ interface Picture {
 
 /** stars.bin の中身。範囲の半分 [°] と星の数、見え始める等級 */
 export const FIELDS: readonly (readonly [half: number, n: number, faint: number])[] = [
-  [9, 8191, 0],
+  [9, 8303, 0],
   [3.375, 11534, 10.4],
   [1.2, 10098, 12.6],
   [0.45, 5748, 14.8],

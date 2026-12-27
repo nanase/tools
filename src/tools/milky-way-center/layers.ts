@@ -113,8 +113,8 @@ export function credits(s: View, bands: readonly Band[]): string[] {
   for (const band of bands) {
     if (band === 'i' && v <= V_RADIO) continue;
     const list = LAYERS.filter((l) => l.band === band && layerAlpha(l, v) > 0);
-    /* 内側の画像が画面をおおっていれば、外側は映らない。ふちの広い層（soft）は、広めに残す */
-    const from = list.findLastIndex((l) => covers(l, s) || (l.soft && layerAlpha(l, v) === 1 && within(l, s, 0.3)));
+    /* 内側の画像が画面をおおっていれば、外側は映らない。元の画像の端は斜めなので、ふちの広い層（soft）の外側は残す */
+    const from = list.findLastIndex((l) => covers(l, s));
     /* 恒星が動く縮尺では、中心の星団の画像から作った背景と星だけになる */
     const shown =
       band === 'i' && liveShare(v) === 1 ? list.filter((l) => l.src === 'naco') : list.slice(Math.max(0, from));
