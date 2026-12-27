@@ -55,7 +55,7 @@ const REFS = [
 <p>水琴窟は、底に穴をあけたかめを伏せて埋め、手水鉢の水をしずくにして中へ落とす庭の仕掛けです。かめの下にたまる水の深さは排水管の高さで決まります。1959 年の論文に載る断面図では、内径が 30 cm、深さが 39 cm、しずくの落ちる穴の直径が 3 cm です<Cite n={1} />。</p>
 
 <h3>泡の音</h3>
-<p>しずくが水面に当たる音はごく小さく、聞こえる音のほとんどは水の中に残った泡から出ます。泡は中の空気がばねになって伸び縮みし、その振動が水面を動かして空気中の音になります<Cite n={5} />。半径 <math set:html={r} /> の泡の周波数 <math set:html={f} /> と、音の減衰率 <math set:html={d} /> は次の式で求めます<Cite n={[4, 6]} />。</p>
+<p>しずくが水面に当たる音はごく小さく、聞こえる音のほとんどは水の中に残った泡から出ます。泡は中の空気がばねになって膨らんだり縮んだりし、その振動が水面を動かして空気中の音になります<Cite n={5} />。半径 <math set:html={r} /> の泡の周波数 <math set:html={f} /> と、音の減衰率 <math set:html={d} /> は次の式で求めます<Cite n={[4, 6]} />。</p>
 <div class="eqs">
   <math display="block" set:html={`${f}${EQ}${fracRow(mn(1), `${two}${pi}${r}`)}${sqrt(fracRow(`${three}${g}${P}`, rho))}`} />
   <math display="block" set:html={`${d}${EQ}${fracRow(mn('0.13'), r)}${PL}${fracRow(mn('0.0072'), supRow(r, `${three}<mo>/</mo>${two}`))}`} />

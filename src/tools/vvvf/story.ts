@@ -23,7 +23,7 @@ export const STEPS = [
 
 export const CAPTIONS = [
   '電車のモータを回す 3 本の交流。周波数と電圧の上昇で高速に。VVVF は Variable Voltage Variable Frequency（可変電圧・可変周波数）の略',
-  '架線の直流をスイッチでオン・オフ。オンの時間の割合を変えると、ならした波形が交流に',
+  '架線の直流をスイッチでオン・オフ。オンの時間の割合を変えると、平均した波形が交流に',
   '基本波は作りたい交流、キャリアは比べる三角波。基本波がキャリアより上の間だけオン',
   '細かいオン・オフで磁力が変化。モータの鉄心が振動して音に。音の高さはキャリアで変化',
   '基本波と無関係なキャリア。倍率に端数があり、パルスの位置が周期ごとに変化',
@@ -183,7 +183,7 @@ function fig(i: number, g: Ctx, w: number, h: number, t: number, small: boolean)
     path((x) => y1 - (A * Math.sin(TAU * x) >= -tri(n * x) ? 1 : -1) * yB, COL.ch1, lw * 0.8);
     path((x) => y2 - A * Math.sin(TAU * x) * h * 0.2, COL.ch2);
     tag('スイッチのオン・オフ', 8, 14, COL.ch1);
-    tag('ならした波形', 8, h * 0.5 + 8, COL.ch2);
+    tag('平均した波形', 8, h * 0.5 + 8, COL.ch2);
   } else if (i === 2) {
     pwm(15, null, 0.8, small ? 1 : Math.min(1, ((t * 0.16) % 1.15) as number));
     note('基本波がキャリアより上の間だけオン');

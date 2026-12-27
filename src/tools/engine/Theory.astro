@@ -9,7 +9,7 @@ import Refs from '@components/Refs.astro';
 <ol class="flow" aria-label="音の流れ">
   <li><b>吸気</b><span>スロットルと吸気管</span></li>
   <li><b>シリンダー</b><span>圧縮・燃焼・膨張</span></li>
-  <li><b>排気弁</b><span>吹き出しの圧力パルス</span></li>
+  <li><b>排気弁</b><span>吹き出しの圧力の波</span></li>
   <li><b>排気管・マフラー</b><span>圧力の波と消音</span></li>
   <li><b>放射</b><span>出口から 0.5 m の音圧</span></li>
 </ol>
@@ -34,7 +34,7 @@ import Refs from '@components/Refs.astro';
 <p>比熱比 <math><mi>γ</mi></math> は温度で変え、Brunt らの式を使います<Cite n={2} />。新気（混合気）と燃焼ガスの量を分けて追い、吸気弁が閉じた時点の新気の量から、そのサイクルで燃える熱を決めます。</p>
 
 <h3>燃焼</h3>
-<p>熱発生の時間変化は Wiebe 関数で表します<Cite n={1} />。燃える熱の総量は新気の質量に、ガソリンの低位発熱量 43.4 MJ/kg、理論空燃比 14.6、燃焼効率から求めます。</p>
+<p>熱発生の時間変化は Wiebe 関数で表します<Cite n={1} />。燃える熱の総量は新気の質量とガソリンの低位発熱量 43.4 MJ/kg、理論空燃比 14.6、燃焼効率から求めます。</p>
 <div class="eqs">
   <math display="block"><msub><mi>x</mi><mi mathvariant="normal">b</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><mi>exp</mi><mrow><mo>[</mo><mo>−</mo><mn>5</mn><msup><mrow><mo>(</mo><mfrac><mrow><mi>θ</mi><mo>−</mo><msub><mi>θ</mi><mi mathvariant="normal">s</mi></msub></mrow><mrow><mi>Δ</mi><mi>θ</mi></mrow></mfrac><mo>)</mo></mrow><mn>3</mn></msup><mo>]</mo></mrow></math>
   <math display="block"><msub><mi>Q</mi><mi mathvariant="normal">c</mi></msub><mo>=</mo><msub><mi>η</mi><mi mathvariant="normal">c</mi></msub><mfrac><msub><mi>m</mi><mi mathvariant="normal">f</mi></msub><mrow><mn>1</mn><mo>+</mo><mi mathvariant="normal">AFR</mi></mrow></mfrac><msub><mi>Q</mi><mi mathvariant="normal">LHV</mi></msub></math>

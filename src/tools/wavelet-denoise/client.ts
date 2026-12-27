@@ -293,7 +293,7 @@ function basisTable(c: CpOut, pcm: number): string {
       return `<tr class="${r.b === S.basis ? 'on' : ''}"><td><button type="button" class="lnk" data-b="${r.b}" aria-pressed="${r.b === S.basis}">${l}</button></td><td class="n">${fx(r.snr)}</td><td class="n">${fx(r.snrKeep)}</td><td class="n">${fx(r.kbps, 0)}</td><td class="n">1/${fx(pcm / r.kbps, 0)}</td></tr>`;
     })
     .join('');
-  return `<table class="tt"><thead><tr><th>基底</th><th class="n">SN 比 dB</th><th class="n" title="係数の値を丸めない（量子化しない）ときの SN 比">量子化前 dB</th><th class="n">kbps</th><th class="n" title="PCM 16 ビットに対するビット数の比">圧縮率</th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `<table class="tt"><thead><tr><th>変換</th><th class="n">SN 比 dB</th><th class="n" title="係数の値を丸めない（量子化しない）ときの SN 比">量子化前 dB</th><th class="n">kbps</th><th class="n" title="PCM 16 ビットに対するビット数の比">圧縮率</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 /* 圧縮の表は、初めて圧縮を選んだときは計算を待って出る。行の数は基底の数で決まるので、仮の値の表で高さを取っておく */

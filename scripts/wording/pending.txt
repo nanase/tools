@@ -86,10 +86,6 @@ src/tools/binary-heap/client.ts
 src/tools/binary-heap/fig.ts
 src/tools/binary-heap/model.ts
 # biquad
-design/pages/biquad.md
-src/tools/biquad/client.ts
-src/tools/biquad/source.ts
-src/tools/biquad/style.css
 # block-program
 design/pages/block-program.md
 src/tools/block-program/art.ts
@@ -239,13 +235,6 @@ src/tools/dns/SOURCES.md
 src/tools/dns/Theory.astro
 src/tools/dns/story.ts
 # doppler
-design/pages/doppler.md
-src/tools/doppler/Theory.astro
-src/tools/doppler/client.ts
-src/tools/doppler/overlay.ts
-src/tools/doppler/pointer.ts
-src/tools/doppler/sources.ts
-src/tools/doppler/worklet.ts
 # electric-guitar
 design/pages/electric-guitar.md
 src/pages/electric-guitar.astro
@@ -266,14 +255,6 @@ src/tools/elevator/curve.ts
 src/tools/elevator/flows.ts
 src/tools/elevator/view.ts
 # engine
-design/pages/engine.md
-src/tools/engine/Theory.astro
-src/tools/engine/brush.ts
-src/tools/engine/client.ts
-src/tools/engine/exhaust.ts
-src/tools/engine/figure.ts
-src/tools/engine/intake.ts
-src/tools/engine/style.css
 # expression-parsing
 src/tools/expression-parsing/client.ts
 src/tools/expression-parsing/model.ts
@@ -291,15 +272,7 @@ src/tools/film-development/client.ts
 src/tools/film-development/curve.ts
 test/film-development.test.ts
 # fir
-src/tools/fir/client.ts
 # floppy
-design/pages/floppy.md
-src/pages/floppy.astro
-src/tools/floppy/SOURCES.md
-src/tools/floppy/client.ts
-src/tools/floppy/disk-format.ts
-src/tools/floppy/gestures.ts
-src/tools/floppy/track.ts
 # fluorescent-lamp
 design/pages/fluorescent-lamp.md
 src/tools/fluorescent-lamp/SOURCES.md
@@ -425,8 +398,6 @@ src/tools/i2c/fig.ts
 src/tools/i2c/parts.ts
 src/tools/i2c/scene.ts
 # iir
-src/tools/iir/client.ts
-src/tools/iir/style.css
 # image-convolution
 design/pages/image-convolution.md
 src/tools/image-convolution/client.ts
@@ -508,8 +479,6 @@ src/tools/karnaugh/client.ts
 src/tools/karnaugh/how.ts
 src/tools/karnaugh/samples.ts
 # laplace
-design/pages/laplace.md
-src/tools/laplace/client.ts
 # led
 design/pages/led.md
 src/tools/led/SOURCES.md
@@ -614,15 +583,6 @@ src/tools/music-box/scene.ts
 src/tools/music-box/shapes.ts
 src/tools/music-box/shelf.ts
 # music-siren
-design/pages/music-siren.md
-src/tools/music-siren/SOURCES.md
-src/tools/music-siren/client.ts
-src/tools/music-siren/machine.ts
-src/tools/music-siren/pane.ts
-src/tools/music-siren/roll.ts
-src/tools/music-siren/slice.ts
-src/tools/music-siren/spec.ts
-src/tools/music-siren/stage.ts
 # n-body
 design/pages/n-body.md
 src/tools/n-body/SOURCES.md
@@ -680,12 +640,6 @@ src/tools/outlet-voltage/client.ts
 src/tools/outlet-voltage/house.ts
 src/tools/outlet-voltage/outdoors.ts
 # oversampling
-src/pages/oversampling.astro
-src/tools/oversampling/Theory.astro
-src/tools/oversampling/client.ts
-src/tools/oversampling/dsp.ts
-src/tools/oversampling/fig.ts
-src/tools/oversampling/params.ts
 # passive-combination
 src/tools/passive-combination/client.ts
 src/tools/passive-combination/results.ts
@@ -711,17 +665,6 @@ src/tools/pendulum/model.ts
 src/tools/pendulum/params.ts
 src/tools/pendulum/style.css
 # pendulum-clock
-design/pages/pendulum-clock.md
-src/tools/pendulum-clock/Spring.astro
-src/tools/pendulum-clock/Theory.astro
-src/tools/pendulum-clock/client.ts
-src/tools/pendulum-clock/model.ts
-src/tools/pendulum-clock/params.ts
-src/tools/pendulum-clock/room.ts
-src/tools/pendulum-clock/sfx-parts.ts
-src/tools/pendulum-clock/sfx-tick.ts
-test/pendulum-clock-save.test.ts
-test/pendulum-clock.test.ts
 # periodic-table
 design/pages/periodic-table.md
 src/tools/periodic-table/client.ts
@@ -780,9 +723,6 @@ src/tools/polarization/SOURCES.md
 src/tools/polarization/client.ts
 src/tools/polarization/scenery.ts
 # pole-zero
-src/tools/pole-zero/client.ts
-src/tools/pole-zero/style.css
-test/pole-zero-resize.test.ts
 # power-transmission
 design/pages/power-transmission.md
 src/pages/power-transmission.astro
@@ -854,18 +794,6 @@ src/tools/relay-logic/net.ts
 src/tools/relay-logic/parts.ts
 src/tools/relay-logic/style.css
 # reverb
-design/pages/reverb.md
-src/pages/reverb.astro
-src/tools/reverb/client.ts
-src/tools/reverb/dry.ts
-src/tools/reverb/model-gl.ts
-src/tools/reverb/model.ts
-src/tools/reverb/params.ts
-src/tools/reverb/sheet-gl.ts
-src/tools/reverb/solid.ts
-src/tools/reverb/stage.ts
-src/tools/reverb/view.ts
-test/reverb-figure.test.ts
 # rhythm-machine
 design/pages/rhythm-machine.md
 src/tools/rhythm-machine/Theory.astro
@@ -895,13 +823,6 @@ design/pages/route-finding.md
 src/tools/route-finding/SOURCES.md
 src/tools/route-finding/client.ts
 # sampling-theorem
-design/pages/sampling-theorem.md
-src/pages/sampling-theorem.astro
-src/tools/sampling-theorem/Theory.astro
-src/tools/sampling-theorem/client.ts
-src/tools/sampling-theorem/fig.ts
-src/tools/sampling-theorem/params.ts
-src/tools/sampling-theorem/signal.ts
 # saturn
 scripts/saturn-moons.ts
 scripts/saturn-rings.ts
@@ -924,8 +845,6 @@ src/tools/shadow/ctl.ts
 src/tools/shadow/how.ts
 src/tools/shadow/steps.ts
 # shepard-tone
-src/tools/shepard-tone/client.ts
-src/tools/shepard-tone/params.ts
 # signal-intersection
 design/pages/signal-intersection.md
 src/tools/signal-intersection/client.ts
@@ -980,16 +899,6 @@ design/pages/sort.md
 src/tools/sort/client.ts
 src/tools/sort/style.css
 # spatial-audio
-design/pages/spatial-audio.md
-src/tools/spatial-audio/SOURCES.md
-src/tools/spatial-audio/audio.ts
-src/tools/spatial-audio/client.ts
-src/tools/spatial-audio/clip.ts
-src/tools/spatial-audio/fig.ts
-src/tools/spatial-audio/figures.ts
-src/tools/spatial-audio/params.ts
-src/tools/spatial-audio/render.ts
-src/tools/spatial-audio/solid.ts
 # speaker
 src/tools/speaker/client.ts
 src/tools/speaker/params.ts
@@ -1019,10 +928,6 @@ src/tools/state-machine/kit.ts
 src/tools/state-machine/parts.ts
 src/tools/state-machine/view.ts
 # suikinkutsu
-src/pages/suikinkutsu.astro
-src/tools/suikinkutsu/SOURCES.md
-src/tools/suikinkutsu/client.ts
-src/tools/suikinkutsu/how.ts
 # sunrise
 src/pages/sunrise.astro
 src/tools/sunrise/client.ts
@@ -1060,10 +965,6 @@ src/pages/theremin.astro
 src/tools/theremin/panel.ts
 src/tools/theremin/scene.ts
 # thunder
-src/pages/thunder.astro
-src/tools/thunder/client.ts
-src/tools/thunder/params.ts
-src/tools/thunder/style.css
 # tide
 design/pages/tide.md
 src/tools/tide/client.ts
@@ -1084,14 +985,6 @@ src/tools/train-signal/labels.ts
 src/tools/train-signal/scenes.ts
 src/tools/train-signal/style.css
 # transmission
-design/pages/transmission.md
-src/tools/transmission/Theory.astro
-src/tools/transmission/client.ts
-src/tools/transmission/fig.ts
-src/tools/transmission/model.ts
-src/tools/transmission/side.ts
-src/tools/transmission/solid.ts
-src/tools/transmission/style.css
 # trumpet
 design/pages/trumpet.md
 src/pages/trumpet.astro
@@ -1134,20 +1027,7 @@ src/tools/violin/synth.ts
 test/violin-audio.test.ts
 test/violin-client.test.ts
 # voice
-design/pages/voice.md
-src/tools/voice/Theory.astro
-src/tools/voice/air-gl.ts
-src/tools/voice/client.ts
-src/tools/voice/desk.ts
-src/tools/voice/figure.ts
-src/tools/voice/how.ts
-src/tools/voice/kana.ts
-src/tools/voice/style.css
 # vvvf
-design/pages/vvvf.md
-src/tools/vvvf/client.ts
-src/tools/vvvf/fig.ts
-src/tools/vvvf/params.ts
 # waveform
 src/tools/waveform/how.ts
 src/tools/waveform/parts.ts
@@ -1155,11 +1035,6 @@ src/tools/waveform/parts.ts
 src/pages/wavelet.astro
 src/tools/wavelet/client.ts
 # wavelet-denoise
-src/pages/wavelet-denoise.astro
-src/tools/wavelet-denoise/Theory.astro
-src/tools/wavelet-denoise/client.ts
-src/tools/wavelet-denoise/params.ts
-test/wavelet-denoise-input.test.ts
 # white-balance
 design/pages/white-balance.md
 scripts/white-balance-photos.ts
