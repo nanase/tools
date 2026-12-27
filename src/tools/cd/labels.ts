@@ -1,4 +1,4 @@
-/** 立体の図に重ねる名前・印・拡大の線 */
+/** 立体図に重ねる名前・つまみ・拡大の線 */
 
 import { clamp } from '@lib/num/clamp';
 import { TRACKS } from '@lib/radio/tracks';
@@ -16,9 +16,9 @@ export interface Box {
 }
 /** これより狭い図では、文字と線を小さくする */
 const NARROW = 560;
-/** 引いて動かす印を置く所（読み取り部から見た位置） */
+/** ドラッグで動かすつまみを置く所（読み取り部から見た位置） */
 const KNOB: V3 = [0, -11, 14.5];
-/** 印から、つかめる所までの距離 [px] */
+/** つまみから、つかめる所までの距離 [px] */
 const REACH = 38;
 
 const knobAt = (player: Player, r: number, dx = 0): XY => player.at([r + dx, KNOB[1], KNOB[2]]);
@@ -28,7 +28,7 @@ export function nearKnob(player: Player, r: number, x: number, y: number): boole
   return Math.hypot(x - kx, y - ky) < REACH;
 }
 
-/** 部品の名前と、読み取り部を左右に引ける印 */
+/** 部品の名前と、読み取り部を左右に動かすつまみ */
 export function playerLabels(g: G, player: Player, w: number, { r, lift, cut }: PlayerState): void {
   const small = w < NARROW,
     size = small ? 12 : 13.5,

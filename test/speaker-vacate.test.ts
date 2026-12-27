@@ -21,7 +21,7 @@ function page(inside: boolean) {
   return { row, log, el: row as unknown as HTMLElement };
 }
 
-describe('音の高さの行を隠す', () => {
+describe('周波数の行を隠す', () => {
   it('編集中の入力欄は、行を隠す前に閉じて値を決める', () => {
     const { row, log, el } = page(true);
     vacate(el, true);

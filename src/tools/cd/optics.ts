@@ -13,7 +13,7 @@ export const LAMBDA = 0.78,
   INDEX = 1.55;
 /** ピットの幅 */
 export const PIT_WIDTH = 0.5;
-/** 1 ビットあたりの標本の数と、並び全体の標本の数 */
+/** 1 ビットあたりのサンプル数と、並び全体のサンプル数 */
 export const SUB = 4,
   SAMPLES = BITS * SUB;
 

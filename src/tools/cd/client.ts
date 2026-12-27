@@ -1,4 +1,4 @@
-/** CD のページの入口: 入力 → プレーヤーの状態 → 図・読み取り結果・音 */
+/** CD のページのエントリポイント: 入力 → プレーヤーの状態 → 図・読み取り結果・音 */
 
 import { autoPause } from '@lib/music/auto-pause';
 import { fixed } from '@lib/num/format';
@@ -68,7 +68,7 @@ function draw(): void {
 /* ---------- 読み取り結果と音 ---------- */
 const sound = new Sound(TRACKS[0].id, (e) => {
   snd.set(false);
-  setText($('#snd-msg'), e === 'audio' ? '音を出せませんでした' : '音源を読み込めません。');
+  setText($('#snd-msg'), e === 'audio' ? '音を出せませんでした。' : '音源を読み込めません。');
 });
 /** 速さの差がこれより小さければ、元のままとみなす */
 const SAME = 0.003;

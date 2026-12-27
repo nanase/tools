@@ -8,7 +8,7 @@ import { type BoxId, boxOf, portLength } from './model';
 import type { Air, Item } from './paint';
 import { type P2, plate, Shape } from './shape';
 
-/** 模型の z（前向き）を世界の x へ、模型の x を世界の z へ */
+/** モデルの z（前向き）をワールド座標の x へ、モデルの x をワールド座標の z へ */
 const axle = (x: number, z: number, y = 0): M4 => new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, x, y, z, 1]);
 /** 平たい形の (x, y) を世界の (y, z) へ、厚みを x へ */
 const face = (x: number): M4 => new Float32Array([0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, x, 0, 0, 1]);
@@ -74,7 +74,7 @@ function woofer(): Item[] {
   );
   turn(tube(21, 42, -73, -58), { col: FERRITE, rough: 0.75 }, [0.2, 0.21, 0.25]);
   turn(tube(15.6, 38, -58, -54), { col: STEEL, ...m }, [0.56, 0.6, 0.64]);
-  /* 枠: 縁の輪と、後ろへ延びる腕 */
+  /* フレーム: 縁の輪と、後ろへ延びる腕 */
   turn(
     [
       [70, -4],
@@ -135,7 +135,7 @@ function woofer(): Item[] {
   turn(strip(wave, 1), { col: DAMPER, rough: 0.9, move: [14, 48] }, [0.6, 0.52, 0.38]);
   return out;
 }
-/** 高い音を受け持つ 25 mm のドーム型 */
+/** 高い音を鳴らす 25 mm のドーム型 */
 function tweeter(z: number): Item[] {
   const out: Item[] = [],
     turn = turner(out, axle(0, z));

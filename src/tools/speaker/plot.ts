@@ -31,7 +31,7 @@ export interface Live {
   db: Float32Array;
   hz: number;
 }
-/** hz は印を付ける高さ。live があれば、鳴っている音を下に塗る */
+/** hz はマークを付ける周波数。live があれば、鳴っている音を下に塗る */
 export function drawCurve(cv: HTMLCanvasElement, main: Box, hz: number | null, live: Live | null, sans: string): void {
   const w = cv.clientWidth,
     h = cv.clientHeight,

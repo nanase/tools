@@ -1,4 +1,4 @@
-/** スピーカのページの入口: 選んだ箱・見え方・電流と、鳴っている音 → 立体の図・グラフ */
+/** スピーカのページのエントリポイント: 選んだ箱・見え方・電流と、鳴っている音 → 立体図・グラフ */
 import { watchGLLoss } from '@lib/gfx/context-loss';
 import { initToolPage } from '@lib/page/tool-page';
 import { widthQuery } from '@lib/ui/breakpoints';
@@ -211,5 +211,5 @@ theater.init().then(
     drawable = true;
     $('#spk-busy').hidden = true;
   },
-  (e: unknown) => gl.fail(e, 'このブラウザでは立体の図を表示できません。音とグラフは使えます。'),
+  (e: unknown) => gl.fail(e, 'このブラウザでは WebGL2 を使えないため、立体図を表示できません。音とグラフは使えます。'),
 );

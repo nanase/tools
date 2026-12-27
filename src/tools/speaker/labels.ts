@@ -23,7 +23,7 @@ export const BOX_SAY: Readonly<Record<BoxId, string>> = {
 /** ユニットに流す電流 */
 export const FEEDS = [
   ['slow', 'ゆっくり 5 Hz'],
-  ['sound', '音の電流'],
+  ['sound', '音声信号'],
   ['plus', '電池 3 V'],
   ['minus', '電池を逆向き'],
 ] as const;

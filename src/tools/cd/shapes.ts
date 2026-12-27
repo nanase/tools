@@ -101,7 +101,7 @@ export const cyl = (r: number, y0: number, y1: number, seg = 48, c = Math.min(0.
     ],
     seg,
   );
-/** X 軸に沿う棒 */
+/** X 軸に沿う円柱 */
 export const rod = (x0: number, x1: number, y: number, z: number, r: number): Shape =>
   new Shape().add(cyl(r, 0, x1 - x0, 24), mul(move(x0, y, z), rotZ(-Math.PI / 2)));
 
