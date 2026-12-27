@@ -5,28 +5,28 @@ return {
   frames: [
     {
       err: "667 chars sha 484d67a4ffe0 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "9377 chars sha c9ce1e03c969 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "9376 chars sha b5becacfea9f \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "upd",
       phaseSvg: "4429 chars sha 922e4b9aed7d \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "1474 chars sha 45720842e580 \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-452 0)\\\"></g><g transf\""
     },
     {
       err: "667 chars sha 484d67a4ffe0 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "6610 chars sha 967f0d8dad3b \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "6609 chars sha 8d4820eb00d2 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "pred",
       phaseSvg: "2667 chars sha a0618805ba15 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "1488 chars sha 45e4dcc7f2b7 \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-452 0)\\\"></g><g transf\""
     },
     {
       err: "667 chars sha 484d67a4ffe0 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "9332 chars sha 4538db926089 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "9331 chars sha 8499195401dc \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "obs",
       phaseSvg: "2775 chars sha fac4346cdac1 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "1611 chars sha a3f70a03984c \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-452 0)\\\"></g><g transf\""
     },
     {
       err: "667 chars sha 484d67a4ffe0 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "12503 chars sha 730479cdc1dc \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "12502 chars sha a8eb46b674d1 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "upd",
       phaseSvg: "4702 chars sha 0059876acb6c \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "1613 chars sha 4718f382e6f2 \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-442.68 0)\\\"></g><g tra\""
@@ -48,28 +48,28 @@ return {
   frames: [
     {
       err: "974 chars sha aa1a1ca9afaf \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "12279 chars sha 686521f440e5 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "12278 chars sha 8b006681661f \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "upd",
       phaseSvg: "4151 chars sha 29968984eb20 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "1869 chars sha dd96d11558dd \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-442.01 0)\\\"></g><g tra\""
     },
     {
       err: "974 chars sha 850bcf0e45fd \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "6579 chars sha 1c27adaa0056 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "6578 chars sha ec9df367f564 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "pred",
       phaseSvg: "2585 chars sha 65b9a9ca7abe \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "1875 chars sha 8bc382413930 \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-442.01 0)\\\"></g><g tra\""
     },
     {
       err: "974 chars sha 850bcf0e45fd \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "9360 chars sha 44bc2db1ef78 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "9359 chars sha 5a23bcea6746 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "obs",
       phaseSvg: "2695 chars sha 174dddf64e63 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2001 chars sha ec6e128a1c9a \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-442.01 0)\\\"></g><g tra\""
     },
     {
       err: "1055 chars sha ae61e0170053 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "12307 chars sha 64bc97a45ef6 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "12306 chars sha cb23d2dbda34 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "upd",
       phaseSvg: "4316 chars sha 466ca69c4aa0 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "1990 chars sha bb754058939b \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-442.16 0)\\\"></g><g tra\""
@@ -91,28 +91,28 @@ return {
   frames: [
     {
       err: "2011 chars sha 1d5eab20b99b \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "12336 chars sha f16a20b9eadb \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "12335 chars sha 84c82cdf8666 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "upd",
       phaseSvg: "5466 chars sha 32e425818878 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2494 chars sha 87138238a969 \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-445.12 0)\\\"></g><g tra\""
     },
     {
       err: "2011 chars sha dfe7c3aff64c \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "6624 chars sha 9dd885589bab \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "6623 chars sha e61140f584df \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "pred",
       phaseSvg: "3738 chars sha 40830b230835 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2491 chars sha f86f0be3ade4 \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-445.28 0)\\\"></g><g tra\""
     },
     {
       err: "2011 chars sha dfe7c3aff64c \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "9429 chars sha 8ddcf3399c6c \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "9428 chars sha 96c1fbc80486 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "obs",
       phaseSvg: "3848 chars sha 6ca8e64809a6 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2492 chars sha ffd83ad75ffa \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-445.28 0)\\\"></g><g tra\""
     },
     {
       err: "2093 chars sha a9e77202c675 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "12329 chars sha d7fe86f52a39 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "12328 chars sha 26b41ba76cb7 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "upd",
       phaseSvg: "5556 chars sha 3dc9397740e4 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2498 chars sha 6dea9a541a5c \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-445.34 0)\\\"></g><g tra\""
@@ -134,28 +134,28 @@ return {
   frames: [
     {
       err: "4167 chars sha f9a819efc4c5 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "12423 chars sha b7e7d77426b4 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "12422 chars sha 44626fb5c378 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "upd",
       phaseSvg: "5587 chars sha 829d5ae2f8a2 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2496 chars sha 0128d78ea212 \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-459.77 0)\\\"></g><g tra\""
     },
     {
       err: "4175 chars sha c4db1e352d98 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "6691 chars sha 14a18b3e1ed6 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "6690 chars sha 0b2e43c7cf9c \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "pred",
       phaseSvg: "3710 chars sha 635efc45ac7d \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2502 chars sha c453406540bf \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-460.26 0)\\\"></g><g tra\""
     },
     {
       err: "4175 chars sha c4db1e352d98 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "9462 chars sha 10ad87b33374 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "9461 chars sha fdef2528420b \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "obs",
       phaseSvg: "3819 chars sha 735ee9b25a97 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2502 chars sha ed10cdf93d84 \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-460.26 0)\\\"></g><g tra\""
     },
     {
       err: "4255 chars sha 4ce09c506a39 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "12442 chars sha bb38a95125b5 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "12441 chars sha ddcc39ee6265 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "upd",
       phaseSvg: "5506 chars sha 731969dec718 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2495 chars sha 5405c66024f2 \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-460.41 0)\\\"></g><g tra\""
@@ -177,28 +177,28 @@ return {
   frames: [
     {
       err: "4201 chars sha e2aa055539a8 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "12622 chars sha 5786f8accc48 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "12621 chars sha 0b53cae7fecf \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "upd",
       phaseSvg: "5647 chars sha 104ba748f881 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2496 chars sha 3030b5693e5b \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-460.86 0)\\\"></g><g tra\""
     },
     {
       err: "4209 chars sha a30c045fc67c \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "6560 chars sha 565e3d9b2e72 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "6559 chars sha ba1cfd47ee33 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "pred",
       phaseSvg: "3753 chars sha 19945cd35e32 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2502 chars sha 5e632b06aedf \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-461.53 0)\\\"></g><g tra\""
     },
     {
       err: "4209 chars sha a30c045fc67c \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "9271 chars sha 8b1604b6102e \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "9270 chars sha d2fdd477605c \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "obs",
       phaseSvg: "3863 chars sha b48f3c6e32e7 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2502 chars sha 2451c372e0e8 \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-461.53 0)\\\"></g><g tra\""
     },
     {
       err: "4290 chars sha 0b0ea4e185b6 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "12622 chars sha e754aa8e6127 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "12621 chars sha 8dd43ec6c549 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "upd",
       phaseSvg: "5629 chars sha 30172e7c0509 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2485 chars sha 030a024713e0 \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-461.68 0)\\\"></g><g tra\""
@@ -220,28 +220,28 @@ return {
   frames: [
     {
       err: "3999 chars sha d5ebd967212e \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "12227 chars sha 5861ac90d4fe \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "12226 chars sha edc14c3cdd2c \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "upd",
       phaseSvg: "5383 chars sha 4cc745f887a3 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2496 chars sha d019c65a87c4 \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-457.29 0)\\\"></g><g tra\""
     },
     {
       err: "4007 chars sha 6ad087443c17 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "6503 chars sha 7cd85d69d621 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "6502 chars sha f617ee0ce0b5 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "pred",
       phaseSvg: "3677 chars sha b08256bad711 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2504 chars sha db2e8d0c1f3c \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-457.62 0)\\\"></g><g tra\""
     },
     {
       err: "4007 chars sha 6ad087443c17 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "9300 chars sha 29e1991496eb \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "9299 chars sha 100179b12dc7 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "obs",
       phaseSvg: "3789 chars sha bb801816bb8f \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2504 chars sha a1326f3168dd \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-457.62 0)\\\"></g><g tra\""
     },
     {
       err: "4083 chars sha 8e23297edd94 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "12285 chars sha 2b4b34420626 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "12284 chars sha 68d1754c6c69 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "upd",
       phaseSvg: "5361 chars sha 1fb2355f4372 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2495 chars sha 6ebd931f2f11 \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-457.97 0)\\\"></g><g tra\""
@@ -263,28 +263,28 @@ return {
   frames: [
     {
       err: "1738 chars sha 0c6540791998 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "11992 chars sha 5a4eb7a8c4b1 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "11991 chars sha 33121f8d0db3 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "upd",
       phaseSvg: "5302 chars sha 811617784d96 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2492 chars sha 0f08ea58eb01 \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-424.16 0)\\\"></g><g tra\""
     },
     {
       err: "1730 chars sha 072d6c5d2d00 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "6475 chars sha 733380eee203 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "6474 chars sha 2392ed0f23da \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "pred",
       phaseSvg: "3441 chars sha 25716bd29f85 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2500 chars sha b078aa1efebb \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-422.93 0)\\\"></g><g tra\""
     },
     {
       err: "1730 chars sha 072d6c5d2d00 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "9299 chars sha 44323430e686 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "9298 chars sha 50f124fd1c67 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "obs",
       phaseSvg: "3552 chars sha 7f7645b1728c \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2500 chars sha 58531c11f9d2 \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-422.93 0)\\\"></g><g tra\""
     },
     {
       err: "1811 chars sha cf11d347b3e6 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "11876 chars sha 77c342a6026d \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "11875 chars sha 2b83ff4985a8 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "upd",
       phaseSvg: "5327 chars sha 8a196d6d98e2 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2496 chars sha 918a4d0630d8 \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-428.36 0)\\\"></g><g tra\""
@@ -306,28 +306,28 @@ return {
   frames: [
     {
       err: "3301 chars sha a93801a327a2 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "12423 chars sha 763580e234e1 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "12422 chars sha dcd3d3403427 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "upd",
       phaseSvg: "5374 chars sha 730a8bde2da8 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2499 chars sha 536608403e4a \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-447.69 0)\\\"></g><g tra\""
     },
     {
       err: "3301 chars sha a02c8c7a547f \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "6719 chars sha ed2a1ecd58e4 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "6718 chars sha fc32872bec98 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "pred",
       phaseSvg: "3541 chars sha 8c9d220ce1af \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2506 chars sha dfb34be51fea \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-447.91 0)\\\"></g><g tra\""
     },
     {
       err: "3301 chars sha a02c8c7a547f \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "9492 chars sha 9f80fbb5fee0 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "9491 chars sha b006182d7056 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "obs",
       phaseSvg: "3651 chars sha 7d3829c10dae \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2505 chars sha dfed351895b0 \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-447.91 0)\\\"></g><g tra\""
     },
     {
       err: "3383 chars sha 28b620a78083 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
-      gauss: "12509 chars sha b67047cc2686 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      gauss: "12508 chars sha e12ae75e2ebc \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       phase: "upd",
       phaseSvg: "5429 chars sha 90b3a6175321 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
       track: "2497 chars sha c6e88c621e3b \"<svg viewBox=\\\"0 0 800 192\\\"><g></g><g transform=\\\"translate(-447.64 0)\\\"></g><g tra\""
