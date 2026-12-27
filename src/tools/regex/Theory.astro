@@ -130,7 +130,7 @@ const COST: Record<EngineId, { run: string; pre: string; ref: string; src: K[] }
 <h3>バックトラックの計算量</h3>
 <p>バックトラックは分かれ道で 1 つを選んで進み、失敗すると後戻りして次を試します <Cite n={num('cox1')} />。<code>(a+)+b</code> を a が <math><mi>n</mi></math> 個並んだ文字列に当てると、外側の + が a の並びをいくつに分けるかを全部試します。隣り合う a の間ごとに「切る・切らない」があるので、分け方は次の数です。</p>
 <div class="eqs"><math display="block"><mrow><msup><mn>2</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup><mspace width="1.2em"/><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mn>2</mn><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msup><mo>=</mo><msup><mn>2</mn><mi>n</mi></msup><mo>−</mo><mn>1</mn></mrow></math></div>
-<p>b がないのでどれも失敗し、開始位置を 1 つずらして同じことを繰り返します。右の式が開始位置すべての合計です。a が 12 個では文字の比較が約 24,547 回になります。メモ化と NFA は同じ (状態, 位置) を 1 回しか調べないので約 60 回です。</p>
+<p>b がないのでどれも失敗し、開始位置を 1 つずらして同じことを繰り返します。右の式が開始位置すべての合計です。a が 12 個では文字の比較が 24,547 回になります。メモ化と NFA は同じ (状態, 位置) を 1 回しか調べないので 60 回です。</p>
 
 <h3>破滅的バックトラック（ReDoS）への対策</h3>
 <p>計算量が指数的に増えるパターンに長い文章を渡すと、サーバが長く応答しなくなります。これが ReDoS で、公開のパッケージにも多く見つかっています <Cite n={num('davis18')} />。</p>
