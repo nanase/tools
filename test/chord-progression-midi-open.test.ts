@@ -97,7 +97,7 @@ describe('MIDI ファイルを開くのをやめる', () => {
     await p.choose('first.mid', FIRST);
     const before = p.now();
     await p.choose('bad.mid', data);
-    expect(p.message()).toBe(`bad.mid を読めませんでした。${why}`);
+    expect(p.message()).toBe(`bad.mid を読み込めませんでした。${why}。`);
     expect(p.now()).toStrictEqual(before);
   });
 
@@ -111,7 +111,7 @@ describe('MIDI ファイルを開くのをやめる', () => {
         throw new TypeError('Cannot read properties of undefined');
       },
     });
-    expect(p.message()).toBe('bad.mid を読めませんでした');
+    expect(p.message()).toBe('bad.mid を読み込めませんでした。');
     expect(p.now()).toStrictEqual(before);
   });
 

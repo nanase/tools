@@ -4,7 +4,7 @@ import { PlayOnPick } from '../../src/lib/audio/play-on-pick';
 import { ListenSource, type ListenState } from '../../src/lib/audio-input/listen-source';
 import { fakeElement } from '../helpers/fake-element';
 
-/* 選択肢は群ごとの処理を控え、録音は止める指示を数えるだけの代わりにする */
+/* 選択肢は群ごとの処理を記録し、録音は止める指示を数えるだけの代わりにする */
 const { picks, stop, rec, file, ui } = vi.hoisted(() => ({
   picks: [] as ((v: string) => void)[],
   stop: vi.fn(),
@@ -64,7 +64,7 @@ describe('入力の切り替えと録音', () => {
 });
 
 describe('Worker へ送る音源', () => {
-  it('同じ音源は 1 度だけ送り、控えを捨てると送り直す', () => {
+  it('同じ音源は 1 度だけ送り、送った記録を消すと送り直す', () => {
     const el = fakeElement();
     vi.stubGlobal('document', { querySelector: () => el, addEventListener: () => {} });
     const s = { kind: 'test', src: 'mix', f: 440, file: null, mic: null } as unknown as ListenState;
@@ -153,7 +153,7 @@ describe('ファイルの読み込みと入力の切り替え', () => {
     return s;
   }
 
-  it('入力を変えたら、ファイルの行の外の知らせを合わせる', () => {
+  it('入力を変えたら、ファイルの行の外のメッセージを合わせる', () => {
     open('test');
     const before = file.switched;
     picks[0]('file');

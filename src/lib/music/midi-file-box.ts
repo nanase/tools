@@ -2,7 +2,7 @@
  * 楽器のページで手持ちの MIDI ファイルを開く画面（components/MidiFileParts.astro）。
  * 曲の一覧の最後に区切りと「MIDI ファイルを開く…」を足し、開いたファイルは一覧の最後に名前で残す。
  * ファイルの曲を選んでいる間は、曲の行の下にパートの一覧（選ぶ欄・チャンネル・名前・音域の図）を出す。
- * 音域の図は、灰の帯が楽器の音域、線が 1 段目で移した後のパートの音域で、はみ出す所を橙にする
+ * 音域の図は、灰色のバーが楽器の音域、線が 1 段目で移した後のパートの音域で、はみ出す部分をオレンジにする
  */
 import { $, svgEl } from '../ui/dom';
 import { type FilePart, octaveShift, partsOf, shiftLabel, unreadableMsg } from './midi-file';
@@ -26,7 +26,7 @@ export interface MidiFileOpt {
   shiftOf?: (parts: readonly FilePart[]) => number;
   /** 開いたときに選ぶパート */
   defaults: (parts: readonly FilePart[]) => Choice;
-  /** 開いたとき・選び直したとき（演奏を止めて頭に戻し、曲を作り直す） */
+  /** 開いたとき・選び直したとき（演奏を止めて先頭に戻し、曲を作り直す） */
   changed: () => void;
   /** メッセージ（'' で消す） */
   say: (msg: string) => void;
@@ -37,8 +37,8 @@ const AX_LO = 21,
   AX_HI = 108;
 const xOf = (n: number) => (100 * (Math.min(AX_HI, Math.max(AX_LO, n)) - AX_LO)) / (AX_HI - AX_LO);
 const NONE = 'none';
-/** パートを 1 つも選んでいないときのメッセージ（演奏できないので、再生ボタンが効かない理由を出す） */
-export const NO_PART = 'パートを選んでください';
+/** パートを 1 つも選んでいないときのメッセージ（演奏できないので、再生ボタンを押しても再生できない理由を出す） */
+export const NO_PART = 'パートを選んでください。';
 
 export class MidiFileBox {
   smf: Smf | null = null;
@@ -233,7 +233,7 @@ export class MidiFileBox {
   }
 
   /**
-   * 音域の図: 灰の帯（楽器・鍵盤の音域）、パートの線（移した後）、はみ出す所は橙。
+   * 音域の図: 灰色のバー（楽器・鍵盤の音域）、パートの線（移した後）、はみ出す部分はオレンジ。
    * 1 つだけ選ぶ楽器では、選んでいないパートもそのパートを選んだときの幅で描く（選ぶ前に収まり方を比べられる）
    */
   private figure(svg: SVGSVGElement, p: FilePart, v: string | true | undefined): void {

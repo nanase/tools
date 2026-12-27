@@ -31,7 +31,7 @@ export interface Scene {
   dt: number;
   every: number;
   win: number;
-  /** 再生の速さの選択肢と既定 */
+  /** 再生速度の選択肢と既定 */
   speeds: number[];
   speed: number;
   /** 描く範囲 [x0, x1, z0, z1] */

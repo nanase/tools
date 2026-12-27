@@ -1,9 +1,9 @@
 /**
  * 設定の保存（localStorage）。ページごとに 1 つのキー（settings:<パス>）へ、項目の値をまとめて JSON で持ち、
  * 開き直したときに同じ設定にする。ParamGroup（p:<項目>・series）と Choice（c:<要素の id>）は自分で読み書きし、
- * 既定値に戻した項目は消す。「その他」のまとまり（More.astro）の開閉は m:<要素の id>、枠（Panel.astro・Collapsible.astro）の
+ * 既定値に戻した項目は消す。「その他」のまとまり（More.astro）の開閉は m:<要素の id>、パネル（Panel.astro・Collapsible.astro）の
  * 開閉は既定と違うときだけ o:<見出しの id>（SiteLayout.astro が描く前に戻す）。
- * ページ見出しの「もとに戻す」ボタン（PageTitle.astro）を押し、確認で「リセット」を選ぶと、消して読み込み直す。
+ * ページ見出しの「初期設定に戻す」ボタン（PageTitle.astro）を押し、確認で「リセット」を選ぶと、消して読み込み直す。
  * ページを離れる処理の中で store() を呼ぶときは、続けて flush() も呼ぶ。このモジュールの pagehide の書き込みは先に済んでいる。
  * localStorage を使えない環境（プライベートブラウズなど）では、保存せずに既定値で動く
  */
@@ -14,7 +14,7 @@ let KEY = '';
 let data: Data = {};
 let opened = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
-/** 「もとに戻す」の直後は true で、書かない */
+/** 「初期設定に戻す」の直後は true で、書かない */
 let held = false;
 
 /** import しただけでは読まず、初めて使うときに保存した値を読み、ページを離れるときの書き込みを登録する */

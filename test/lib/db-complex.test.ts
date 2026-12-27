@@ -156,7 +156,7 @@ describe('dB 変換', () => {
 /* ---------- 目盛りの丸め ---------- */
 
 describe('目盛りの丸め', () => {
-  /** laplace・lens・acoustics・piano の写し。e を「指数」で持つ書き方（lens・acoustics・piano）と「10 のべき」で持つ書き方（laplace）がある */
+  /** laplace・lens・acoustics・piano のコピー。e を「指数」で持つ書き方（lens・acoustics・piano）と「10 のべき」で持つ書き方（laplace）がある */
   const legacyUpExp = (x: number): number => {
     const e = Math.floor(Math.log10(x)),
       m = x / 10 ** e;
@@ -178,7 +178,7 @@ describe('目盛りの丸め', () => {
     }
   });
 
-  /** thunder・bifurcation・pid の写し（span を n で割ってから丸める） */
+  /** thunder・bifurcation・pid のコピー（span を n で割ってから丸める） */
   const legacyThunder = (span: number): number => {
     const raw = span / 6,
       e = 10 ** Math.floor(Math.log10(raw)),
@@ -212,7 +212,7 @@ describe('目盛りの丸め', () => {
     expect(roundStep(1.2)).toBe(1);
   });
 
-  /** sampling-theorem・oversampling の写し */
+  /** sampling-theorem・oversampling のコピー */
   const legacySig3 = (v: number): number => {
     const p = 10 ** (Math.floor(Math.log10(v)) - 2);
     return Math.round(Math.round(v / p) * p);
@@ -242,7 +242,7 @@ const sameO = (a: { re: number; im: number }, b: { re: number; im: number }): vo
 };
 
 describe('複素数 [re, im]', () => {
-  /* z-transform・trumpet・noise・laplace・pendulum-clock の写し（割り算は分母 b·b̄ で割る式） */
+  /* z-transform・trumpet・noise・laplace・pendulum-clock のコピー（割り算は分母 b·b̄ で割る式） */
   const legacyMul = (a: readonly [number, number], b: readonly [number, number]): [number, number] => [
     a[0] * b[0] - a[1] * b[1],
     a[0] * b[1] + a[1] * b[0],

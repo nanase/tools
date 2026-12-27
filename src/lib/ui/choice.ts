@@ -1,9 +1,9 @@
 /**
  * 選択肢の群: button[data-v] のうち 1 つを aria-pressed で選ぶ。
- * 選択肢だけの行（components/ChoiceRow.astro）にも、枠の右上などに載せる区切りボタンの群（components/Seg.astro）にも使える。
+ * 選択肢だけの行（components/ChoiceRow.astro）にも、パネルの右上などに載せるセグメントボタンのグループ（components/Seg.astro）にも使える。
  * 押して選んだ値はブラウザに保存し（lib/ui/store.ts、群の要素の id ごと）、開き直したときに戻す。
  * 動作の状態（動作・停止など）のように保存しない群は、要素に data-nosave を付ける。
- * 行（.prow）なら、初めに選んでいる値を既定値とし、違う間は印と行末の ↺ を出す（lib/ui/reset.ts）。
+ * 行（.prow）なら、初めに選んでいる値を既定値とし、違う間はマークと行末の ↺ を出す（lib/ui/reset.ts）。
  * 保存しない行（ほかの状態で決まる行）と data-noreset の行は数えない
  */
 
@@ -110,7 +110,7 @@ export class Choice<V extends string = string> {
     mark();
   }
 
-  /** 行を無効にする・戻す。区切りボタンの行は note を破線の枠に、チップの行はメッセージに出す（戻すときは消す） */
+  /** 行を無効にする・戻す。セグメントボタンの行は note を破線の囲みに、チップの行はメッセージに出す（戻すときは消す） */
   setOff(off: boolean, note = ''): void {
     this.root.classList.toggle('off', off);
     for (const b of this.btns) b.disabled = off || b.dataset.dis === '1';
@@ -130,7 +130,7 @@ export class Choice<V extends string = string> {
       }
   }
 
-  /** メッセージを印と吹き出しに出す（ChoiceRow の msg を置いた行だけ）。行の下の .msg は読み上げに使う */
+  /** メッセージをマークと吹き出しに出す（ChoiceRow の msg を置いた行だけ）。行の下の .msg は読み上げに使う */
   note(text: string, kind: MsgKind = ''): void {
     if (!this.msgEl) return;
     this.msgEl.className = `msg${kind ? ` ${kind}` : ''}`;

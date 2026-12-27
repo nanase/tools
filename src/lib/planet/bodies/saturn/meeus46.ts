@@ -1,7 +1,7 @@
 /**
  * 土星の 8 衛星（ミマス〜イアペトゥス）の土星中心の位置（DOM に依存しない）
  *
- * Meeus『Astronomical Algorithms』46 章の式。astronomia（commenthol）の saturnmoons.js の計算を TypeScript に写し、
+ * Meeus『Astronomical Algorithms』46 章の式。astronomia（commenthol）の saturnmoons.js の計算を TypeScript に移植し、
  * 空での X・Y ではなく直交座標を返すように変えた。式の座標は B1950.0 の黄道で、長さは土星の半径の単位である。
  *
  * Copyright (c) 2013 Sonia Keys

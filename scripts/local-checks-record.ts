@@ -16,7 +16,7 @@ import { listOf, type Need, sortWidths, UNIT_JA, UNITS, type Unit } from './loca
 
 export const BEGIN = '<!-- local-checks:begin';
 export const END = '<!-- local-checks:end -->';
-/** 記録の形の版。形を変えたら上げ、古い記録は読まない */
+/** 記録の形式のバージョン。形を変えたら上げ、古い記録は読まない */
 const VERSION = 2;
 
 /** 1 回の崩れの検査の 1 つの単位。同じ幅で調べたページとそのハッシュ */
@@ -121,7 +121,7 @@ function countUnits(pages: Map<string, Need>): string {
   return UNIT_IDS.flatMap((u, i) => (n[i] ? [`${UNIT_JA[u]} ${n[i]} ページ`] : [])).join('・');
 }
 
-/** 記録のブロックを作る。commit は記録した版（要約に出すだけで、照合には使わない） */
+/** 記録のブロックを作る。commit は記録したバージョン（要約に出すだけで、照合には使わない） */
 export function formatBlock(pages: Map<string, Need>, commit: string): string {
   const rec: LocalRecord = { v: VERSION, layout: toRuns(pages) };
   const widths = sortWidths([...pages.values()].flatMap((n) => n.widths));
@@ -145,7 +145,7 @@ interface Line {
   fenced: boolean;
 }
 
-/** 本文を行に分け、コードブロック（``` か ~~~ で囲んだ所）の中に印を付ける。閉じていないコードブロックがあれば例外 */
+/** 本文を行に分け、コードブロック（``` か ~~~ で囲んだ所）の中に目印を付ける。閉じていないコードブロックがあれば例外 */
 function linesOf(body: string): Line[] {
   const out: Line[] = [];
   let fence: string | null = null;
@@ -173,7 +173,7 @@ function linesOf(body: string): Line[] {
 }
 
 /**
- * 記録のブロックを探す。無ければ null。目印は行の頭にあるものだけを見て、コードブロックの中は見ない。
+ * 記録のブロックを探す。無ければ null。目印は行頭にあるものだけを見て、コードブロックの中は見ない。
  * 開始と終了の目印が 1 つずつ、この順に並んでいなければ例外にする（位置を 1 つに決められない本文は、読みも差し替えもしない）
  */
 export function locateBlock(body: string): Span | null {

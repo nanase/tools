@@ -1,4 +1,4 @@
-/** 立体の図をドラッグか矢印キーで回す。Home キー・ダブルクリック・ボタンで元の向きに戻る */
+/** 立体図をドラッグか矢印キーで回す。Home キー・ダブルクリック・ボタンで元の向きに戻る */
 import { clamp } from '../num/clamp';
 import { $ } from './dom';
 import { RM } from './motion';
@@ -60,7 +60,7 @@ export class Turn {
       const g = this.grab;
       if (g?.id !== e.pointerId) return;
       const dx = e.clientX - g.x,
-        /* 指の縦の動きはページを送るのに使う */
+        /* 指の縦の動きはページのスクロールに使う */
         dy = e.pointerType === 'touch' ? 0 : e.clientY - g.y;
       if (dx || dy) this.to(g.yaw - dx * o.perPx, g.pitch + dy * 0.005);
     });

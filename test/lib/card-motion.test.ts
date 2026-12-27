@@ -65,7 +65,7 @@ describe('カードの図柄の読み込み', () => {
   });
 });
 
-/** 絵を作る Worker の代わり。ask に届いた依頼を記録し、reply で返事を届ける */
+/** 絵を作る Worker の代わり。ask に届いた依頼を記録し、reply で応答を届ける */
 class FakeCardWorker {
   static all: FakeCardWorker[] = [];
   onmessage: ((e: { data: unknown }) => void) | null = null;
@@ -111,7 +111,7 @@ describe('Safari で失敗した図柄の読み込み', () => {
     await settle();
     draw();
     expect(svg.innerHTML).toBe('t=0');
-    /* 描くたびに次の絵を頼む。返事を待つ間は重ねて頼まない */
+    /* 描くたびに次の絵を頼む。応答を待つ間は重ねて頼まない */
     expect(w.asked).toHaveLength(2);
     expect(w.asked[1].key).toBe('x');
     draw();

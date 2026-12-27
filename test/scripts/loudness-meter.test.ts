@@ -29,7 +29,7 @@ function sineBlocks(amp: number, sec: number, fs = 48000): number[] {
   return out;
 }
 
-describe('聞こえの大きさの計算', () => {
+describe('ラウドネスの計算', () => {
   it('48 kHz の K 特性は BS.1770 の表の係数', () => {
     const [shelf, high] = kWeight(48000);
     expect(shelf.b0).toBeCloseTo(1.53512485958697, 12);

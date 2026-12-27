@@ -138,7 +138,7 @@ function scaled(path: string): Uint8Array {
 }
 
 const dir = process.argv[2];
-if (!dir) throw new Error('元の写真の置き場を引数に渡してください');
+if (!dir) throw new Error('元の写真のフォルダを引数に渡してください');
 const ids = process.argv.length > 3 ? process.argv.slice(3) : PHOTOS;
 for (const id of ids) if (!PHOTOS.includes(id)) throw new Error(`${id}: PHOTOS にない場面です`);
 mkdirSync(OUT, { recursive: true });

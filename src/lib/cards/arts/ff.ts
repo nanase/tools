@@ -2,7 +2,7 @@ import { fx, mod, P, r1, TAU } from '../draw';
 
 export const loop = 4;
 
-/* FFT: 8 点の標本を偶数番（青）と奇数番（灰）に分け、それぞれの 4 点の DFT から最後の段のバタフライで X を作る。
+/* FFT: 8 点のサンプルを偶数番（青）と奇数番（灰）に分け、それぞれの 4 点の DFT から最後の段のバタフライで X を作る。
    円の矢印は E[k] と W^k O[k]。和が上の段の X[k]、差が下の段の X[k + 4] で、バーの長さは大きさ |X| */
 const f = (i: number): number =>
     0.12 +
@@ -11,7 +11,7 @@ const f = (i: number): number =>
     0.22 * Math.cos((TAU * 3 * i) / 8),
   S = Array.from({ length: 8 }, (_, i) => f(i)),
   sx = (i: number): number => 5.5 + i * 4;
-/** 番号 i0 から 2 つおきの標本の分だけ足した、X[k] の中身（奇数番には回転因子が掛かった形になる） */
+/** 番号 i0 から 2 つおきのサンプルの分だけ足した、X[k] の中身（奇数番には回転因子が掛かった形になる） */
 const part = (k: number, i0: number): [number, number] => {
   let re = 0,
     im = 0;

@@ -15,7 +15,7 @@ export const DSTS = [
 ] as const;
 export type Dst = (typeof DSTS)[number][0];
 
-/** 再生の速さ。day は時刻を保って 1 日ずつ進める */
+/** 再生速度。day は時刻を保って 1 日ずつ進める */
 export const SPEEDS = [
   ['real', '実時間'],
   ['hour', '1 時間/秒'],

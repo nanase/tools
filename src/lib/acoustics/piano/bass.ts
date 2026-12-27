@@ -1,6 +1,6 @@
 /**
  * 低音の弦（巻弦）の音に固有の成分と補正（DOM に依存しない）。
- * 録音（Iowa 大学の Steinway B、Salamander の Yamaha C5）と模型を 4 回聴き比べて選んだ（design/pages/piano.md の
+ * 録音（Iowa 大学の Steinway B、Salamander の Yamaha C5）とモデルを 4 回聴き比べて選んだ（design/pages/piano.md の
  * 「低音の作り直し」）。中音・高音は録音との差が小さく、同じ補正を掛けると打鍵音の低い響きが 30 dB ほど
  * 増えるので、G♭2 までに全部、E3 から上には掛けない
  */

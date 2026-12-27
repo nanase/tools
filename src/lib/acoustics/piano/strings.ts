@@ -78,7 +78,7 @@ export function lengthOf(key: number, t: PianoType): number {
 const plainD = (key: number) => (0.775 + ((1.125 - 0.775) * Math.min(62, KEY_HI - key)) / 62) * 1e-3;
 
 /**
- * 巻弦の曲げ剛性の、芯線だけの値に対する倍率。巻線も曲げ剛性を少し受け持つ。ピアノの録音（Iowa 大学の
+ * 巻弦の曲げ剛性の、芯線だけの値に対する倍率。巻線も曲げ剛性に少し寄与する。ピアノの録音（Iowa 大学の
  * Musical Instrument Samples）の部分音から求めた非調和性係数は、A0 で約 2.8 × 10⁻⁴、E1〜C2 で約 1.3〜1.6 × 10⁻⁴、
  * G2 で約 1.3 × 10⁻⁴ と、芯線だけの値より低い弦ほど大きかった。強打の聴き比べで選んだ倍率は A0 で 2 倍で、
  * G2 で 1 倍へ直線で戻す

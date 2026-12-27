@@ -1,5 +1,5 @@
 /**
- * 入力の枠とモニタの枠（InputPanel.astro・MonitorPanel.astro）の動作。
+ * 入力のパネルとモニタのパネル（InputPanel.astro・MonitorPanel.astro）の動作。
  * 入力の状態は AudioIn が持ち、ここは画面との受け渡しだけをする
  */
 
@@ -85,7 +85,7 @@ export function initInput(opt: InputOpts = {}): InputUi {
     if (snd.open) forget('o:hd-snd');
     else store('o:hd-snd', false);
   });
-  /** 枠の表示を入力の状態に合わせる */
+  /** パネルの表示を入力の状態に合わせる */
   function sync(): void {
     const s = a.src,
       on = s === 'mic' ? a.micOn : s === 'file' ? a.playing : a.run;
@@ -105,7 +105,7 @@ export function initInput(opt: InputOpts = {}): InputUi {
         ? `${a.file} · ${tms(a.buf.duration)} · ${fmt((a.raw ?? a.buf).sampleRate, 'Hz', 4)} · ${a.buf.numberOfChannels >= 2 ? 'ステレオ' : 'モノラル'}`
         : 'まだ選んでいません';
     txt('#m-file', a.loading ? '読み込み中…' : a.fileMsg || info());
-    /* ファイルの行を出していない入力元では、読み込み中と失敗を枠の上に出す */
+    /* ファイルの行を出していない入力元では、読み込み中と失敗をパネルの上に出す */
     const note = s === 'file' ? '' : a.loading ? 'ファイルを読み込み中…' : a.fileUnseen ? a.fileMsg : '';
     $('#in-fileAway').className = `msg in-msg${!a.loading && a.fileUnseen ? ' er' : ''}`;
     txt('#in-fileAway', note);
@@ -115,7 +115,7 @@ export function initInput(opt: InputOpts = {}): InputUi {
     tw.set(a.test.wave);
     $('#p-tf').hidden = !test || !per;
     if (ratio) ratio.hidden = $('#p-tph').hidden = !test || !per;
-    /* モニタ: マイクの間は枠ごと畳んで開けなくする。ほかの入力元に変えたら開く（閉じて保存していれば閉じたまま） */
+    /* モニタ: 入力元がマイクの間はパネルを閉じて開けないようにする。ほかの入力元に変えたら開く（閉じて保存していれば閉じたまま） */
     const mic = s === 'mic';
     if (mic !== monOff) {
       monOff = mic;
@@ -124,14 +124,14 @@ export function initInput(opt: InputOpts = {}): InputUi {
       snd.open = !mic && stored('o:hd-snd') !== false;
     }
     $('#monBtn').setAttribute('aria-pressed', String(a.monOn));
-    g.note('vol', test && a.monOn && a.testMute ? 'この環境ではテスト信号を鳴らせません' : '');
+    g.note('vol', test && a.monOn && a.testMute ? 'この環境ではテスト信号を鳴らせません。' : '');
   }
   a.onChange = sync;
 
   $('#runBtn').addEventListener('click', () => a.toggle());
   $('#monBtn').addEventListener('click', () => a.setMon(!a.monOn));
 
-  /* ファイル: 選ぶ・枠へ落とす・再生位置 */
+  /* ファイル: 選ぶ・パネルへ落とす・再生位置 */
   const fin = $<HTMLInputElement>('#fileIn'),
     seek = $<HTMLInputElement>('#seek');
   let seeking = false;
@@ -163,7 +163,7 @@ export function initInput(opt: InputOpts = {}): InputUi {
     if (a.buf) a.seek((+seek.value / 1000) * a.buf.duration);
   });
 
-  /* レベル（直近 50 ms のピーク。下がるときはゆっくり）。1 本だけの枠（チューナー）では CH1 と CH2 の大きいほう */
+  /* レベル（直近 50 ms のピーク。下がるときはゆっくり）。1 本だけのパネル（チューナー）では CH1 と CH2 の大きいほう */
   const pk = [0, 0],
     mono = !document.getElementById('lv1');
   let epoch = a.epoch;

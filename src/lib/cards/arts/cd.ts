@@ -56,7 +56,7 @@ export function art(t: number): string {
   const u = t / loop,
     o = u * LEN;
   let s = DISC;
-  /* 回っているのが分かる印 */
+  /* 回っているのが分かるマーク */
   for (let i = 0; i < 3; i++) {
     const a = 0.2 - (u + i / 3) * TAU;
     s += P('c t', `M${at(a, 14.8)}A14.800 14.800 0 0 1 ${at(a + 0.9, 14.8)}`);

@@ -1,5 +1,5 @@
 ---
-/** E 系列の切替（Panel の slot="aux" に置く）。動作は ParamGroup が受け持つ */
+/** E 系列の切替（Panel の slot="aux" に置く）。動作は ParamGroup が担当する */
 import type { Series } from '@lib/num/eseries';
 
 interface Props {
@@ -11,6 +11,6 @@ interface Props {
 }
 const { id, value = 12, series = [6, 12, 24], label = '抵抗とコンデンサの刻み' } = Astro.props;
 ---
-<div class="seg" id={id} role="group" aria-label={label} title="ドラッグと ‹ › の刻み">
+<div class="seg" id={id} role="group" aria-label={label} title="ドラッグと ‹ › で変わる値の刻み（E 系列）">
   {series.map(s => <button type="button" data-s={s} aria-pressed={s === value ? 'true' : 'false'}>E{s}</button>)}
 </div>

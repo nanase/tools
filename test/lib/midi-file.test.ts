@@ -119,16 +119,16 @@ describe('拍子', () => {
   });
 });
 
-describe('MIDI ファイルを読めなかったときの知らせ', () => {
+describe('MIDI ファイルを読めなかったときのメッセージ', () => {
   it('SmfError は、読めない理由を添える', () => {
     expect(unreadableMsg('a.mid', new SmfError('MIDI ファイルではありません'))).toBe(
-      'a.mid を読めませんでした。MIDI ファイルではありません',
+      'a.mid を読み込めませんでした。MIDI ファイルではありません。',
     );
   });
   it('SmfError 以外の例外は、英語の文を出さず、ファイル名だけで知らせる', () => {
     expect(unreadableMsg('a.mid', new TypeError('Cannot read properties of undefined'))).toBe(
-      'a.mid を読めませんでした',
+      'a.mid を読み込めませんでした。',
     );
-    expect(unreadableMsg('a.mid', 'x')).toBe('a.mid を読めませんでした');
+    expect(unreadableMsg('a.mid', 'x')).toBe('a.mid を読み込めませんでした。');
   });
 });

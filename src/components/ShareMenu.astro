@@ -25,7 +25,7 @@ const image = id ? `og/${id}.png` : 'og.png';
 ---
 <div class="tpop shr" id="shr" popover="auto" role="dialog" aria-label="共有">
   <div class="shr-pv">
-    <img src={`${import.meta.env.BASE_URL}${image}`} alt="共有したときに出る画像" width="1200" height="630" loading="lazy">
+    <img src={`${import.meta.env.BASE_URL}${image}`} alt="共有時に表示される画像" width="1200" height="630" loading="lazy">
     <p><b>{name}</b><span>{page.url.replace(/^https?:\/\//, '')}</span></p>
   </div>
   <div class="shr-to">

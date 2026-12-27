@@ -10,7 +10,7 @@ interface Note {
   own: number;
   act: number;
 }
-/** 鳴ってすぐ消える音。音源は離す知らせで同じ高さの音をすべて離すので、前の音の離す知らせが後の音も切ることがある */
+/** 鳴ってすぐ消える音。音源はノートオフで同じ高さの音をすべて離すので、前の音のノートオフが後の音も切ることがある */
 function lost(bytes: Uint8Array): Note[] {
   const all: Note[] = [],
     own = new Map<string, Note[]>(),

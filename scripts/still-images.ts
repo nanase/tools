@@ -1,10 +1,10 @@
 /**
  * JPEG と画像の最適化のページの見本の画像（public/still/<名前>.webp）を描く。ヘッドレスの Chrome を使う。
  *
- *   bun run data:still-images [--spp 回数] [--png 置き場] [名前 ...]
+ *   bun run data:still-images [--spp 回数] [--png 保存先] [名前 ...]
  *
  * 場面は scripts/still-images-scenes.ts の距離関数で、写真や生成した画像は使わない。
- * --png を付けると、WebP にせず PNG を置き場へ書く（下見用）。GPU によって画素の値が少し変わる
+ * --png を付けると、WebP にせず PNG を保存先へ書く（下見用）。GPU によって画素の値が少し変わる
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';

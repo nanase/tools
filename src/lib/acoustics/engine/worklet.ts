@@ -1,6 +1,6 @@
 /**
  * エンジンの音を作る AudioWorklet。audio.ts が ?worker&url で読み込み、'engine-model' として使う。
- * EngineSim を標本ごとに回し、排気口から 0.5 m の音圧 [Pa] をそのまま出す（音量は主スレッドの GainNode）。
+ * EngineSim をサンプルごとに回し、排気口から 0.5 m の音圧 [Pa] をそのまま出す（音量は主スレッドの GainNode）。
  * サイクルが終わるたびに集計（CycleStat）を送る（1 秒に 30 回まで）。
  * 波形の表示を頼まれている間は、燃焼の上死点をトリガにして、クランク角で 2 サイクル分の音圧を、角度の区間ごとの
  * 最小と最大の対にまとめて送る（1 秒に 15 回まで）。回転数によらず、同じ角度が同じ位置に並ぶ
@@ -65,7 +65,7 @@ registerProcessor(
     private e: EngineSim | null = null;
     private last: CycleStat | null = null;
     private sent = -1;
-    /* 波形の切り出し: 頼まれているか、区間ごとの最小と最大、トリガからの角度 [rad]（−1 は待ち）と標本の数、
+    /* 波形の切り出し: 頼まれているか、区間ごとの最小と最大、トリガからの角度 [rad]（−1 は待ち）とサンプルの数、
        次に待ち始める時刻、直前のサイクルの角度 */
     private scope = false;
     private mm = new Float32Array(2 * WAVE_NB);

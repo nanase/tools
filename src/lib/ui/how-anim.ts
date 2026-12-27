@@ -1,6 +1,6 @@
 /**
- * しくみの枠（components/HowSteps.astro）の canvas の図を、押した図だけ動かす。押す口と再生の切り替えは lib/ui/how-steps.ts で、
- * ここは段に届く HOW_PLAY の知らせを受けて描く。
+ * 「しくみ」パネル（components/HowSteps.astro）の canvas の図を、押した図だけ動かす。押す操作と再生の切り替えは lib/ui/how-steps.ts で、
+ * ここは段に届く HOW_PLAY のメッセージを受けて描く。
  * 止まっているときは完成した絵（k = 1）を出し、再生中は k = 0 から順に進め、終わりで少し止まってから初めへ戻る。
  * 止めると完成した絵へ戻す。動きを減らす設定では動かさない。
  * コマ送り（1 秒に 12 回）で描き、カードの図柄と動きの手触りをそろえる。
@@ -85,7 +85,7 @@ export function mountHowAnim(host: HTMLElement, figs: readonly HowFig[], o: HowA
       else stop(s);
     }
   });
-  /* ここより先に図が押されていれば（知らせを受ける前に押された）、色を読んでからその図を動かす */
+  /* ここより先に図が押されていれば（メッセージを受ける前に押された）、色を読んでからその図を動かす */
   const pressed = cards.find((s) => s.el.hasAttribute('data-on'));
   if (pressed) {
     o.prepare?.();

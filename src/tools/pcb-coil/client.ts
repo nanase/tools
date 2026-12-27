@@ -335,7 +335,7 @@ function geo(): void {
   if (G.get('w') >= (dout / 2) * (1 - 1e-9)) {
     const x = wLimit(dout);
     G.set('w', x, { silent: true });
-    G.note('w', `外径の 1/2 未満にするため ${mmT(x)} にしました`, 'er');
+    G.note('w', `外径の 1/2 未満にするため ${mmT(x)} にしました。`, 'er');
   }
   const w = G.get('w'),
     s = G.get('s');
@@ -344,7 +344,7 @@ function geo(): void {
   const m = nMax(dout, w, s);
   if (G.get('n') > m) {
     G.set('n', m, { silent: true });
-    G.note('n', `内径が 0 以下になるため ${m} 巻にしました`, 'er');
+    G.note('n', `内径が 0 以下になるため ${m} 巻にしました。`, 'er');
   }
 }
 for (const k of ['dout', 'w', 's'] as const) G.on(k, geo);

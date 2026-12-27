@@ -4,7 +4,7 @@
  */
 import { genTest, type TestParams } from './signal';
 
-/** 鳴らす条件。n は次に書く標本の番号（省略時はそのまま続ける） */
+/** 鳴らす条件。n は次に書くサンプルの番号（省略時はそのまま続ける） */
 export interface TestMsg {
   p: TestParams;
   n?: number;

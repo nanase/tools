@@ -3,7 +3,7 @@ import type { AudioFileOpts } from '../../src/lib/audio-input/audio-file';
 import { bindListenFile } from '../../src/lib/audio-input/listen-file';
 import { fakeElement } from '../helpers/fake-element';
 
-/* 読み込みは、渡された設定を控えるだけの代わりにする */
+/* 読み込みは、渡された設定を記録するだけの代わりにする */
 const { bound } = vi.hoisted(() => ({ bound: [] as unknown[] }));
 vi.mock('../../src/lib/audio-input/audio-file', () => ({
   bindAudioFile: (o: unknown) => {
@@ -42,7 +42,7 @@ describe('bindListenFile', () => {
     expect(r.click).toHaveBeenCalledTimes(1);
     expect(r.reload).not.toHaveBeenCalled();
   });
-  it('行の外の知らせの要素と、ファイルを選んでいるかを渡す', () => {
+  it('行の外のメッセージの要素と、ファイルを選んでいるかを渡す', () => {
     bind(true);
     expect((bound[0] as AudioFileOpts).away?.shown()).toBe(true);
     bound.length = 0;

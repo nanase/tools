@@ -2,7 +2,7 @@ import { ease, mod, P, r1 } from '../draw';
 
 export const loop = 4.5;
 /* 同じ写真を 3 つの形式で保存したファイル。面積を、見本の画像を下限 40 dB で探したときの大きさ（PNG 約 230 kB・
-   WebP 約 215 kB・JPEG 約 68 kB）の比にそろえた。右下の印はページの候補の図と同じで、四角が PNG、三角が WebP、丸が JPEG */
+   WebP 約 215 kB・JPEG 約 68 kB）の比にそろえた。右下のマークはページの候補の図と同じで、四角が PNG、三角が WebP、丸が JPEG */
 const F = [
     { kb: 230, x: 4, k: 'sq' },
     { kb: 215, x: 41, k: 'tri' },

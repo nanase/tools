@@ -206,7 +206,7 @@ export const LOW = 0.1;
 /** 符号ごとの高出力の長さ τ（秒） */
 export const WIDTH: Record<Exclude<Code, 'S'>, number> = { P: 0.2, '1': 0.5, '0': 0.8 };
 
-/** 高出力の区間 [開始, 終了]（分の頭からの秒） */
+/** 高出力の区間 [開始, 終了]（分の先頭からの秒） */
 export function envelope(c: readonly Code[]): [number, number][] {
   const H: [number, number][] = [];
   for (let s = 0; s < 60; s++) {
@@ -249,7 +249,7 @@ export class Signal {
   private readonly cache = new Map<number, Minute>();
   constructor(readonly opt: Options) {}
 
-  /** m0: 分の頭（UTC のミリ秒） */
+  /** m0: 分の先頭（UTC のミリ秒） */
   minute(m0: number): Minute {
     let v = this.cache.get(m0);
     if (!v) {

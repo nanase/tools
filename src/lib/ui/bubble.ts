@@ -1,7 +1,7 @@
 /**
  * 場所を取らない吹き出し（ページに重ねて出す。開いても閉じても下の行は動かない）。3 つの使い方がある。
- * - 行のメッセージ（rowNote）: 印（.nt。値の欄の角に重ねるか、チップの行は項目名の横）を出し、操作に応じて出たときは 3 秒だけ開く。
- *   開いた直後や演奏中に出たものは開かない。印を押すか指すと開く
+ * - 行のメッセージ（rowNote）: マーク（.nt。値の欄の角に重ねるか、チップの行は項目名の横）を出し、操作に応じて出たときは 3 秒だけ開く。
+ *   開いた直後や演奏中に出たものは開かない。マークを押すか指すと開く
  * - 省いた文字（initClip）: 1 行に収めて … で省く要素（CLIP）を指すか押すと、省いているときだけ全文を出す
  * - アイコンのボタンの名前（initTips）: data-tip を持つボタンを指すとすぐ、指で押し続けると名前を出す。ページが呼んだときだけ働く
  * 揺れの決まりは design/page.md の「動いても場所を変えない」
@@ -44,10 +44,10 @@ function bubble(): HTMLElement {
   return el;
 }
 
-/** a の下に text を出す。ms を渡すとその時間で閉じる。印（.nt）なら行の下に出し、矢印を印に向ける */
+/** a の下に text を出す。ms を渡すとその時間で閉じる。マーク（.nt）なら行の下に出し、矢印をマークに向ける */
 function show(a: Element, text: string, kind: MsgKind = '', ms = 0): void {
   const b = bubble();
-  /* 全画面の間は、その枠の中に出す（枠の外はブラウザの全画面では描かれず、fixed の枠にも隠れる） */
+  /* 全画面の間は、そのパネルの中に表示する（パネルの外はブラウザの全画面では描かれず、fixed の要素にも隠れる） */
   const host = document.querySelector<HTMLElement>('.fs-on') ?? document.body;
   if (b.parentElement !== host) host.append(b);
   b.classList.toggle('fx', host !== document.body);
@@ -55,20 +55,20 @@ function show(a: Element, text: string, kind: MsgKind = '', ms = 0): void {
   anchor = a;
   b.textContent = text;
   b.classList.toggle('er', kind === 'er');
-  /* 印（.nt）から開いた行の知らせには、左に i・! を出す（site.css の .desc.fl.nb） */
+  /* マーク（.nt）から開いた行のメッセージには、左に i・! を出す（site.css の .desc.fl.nb） */
   b.classList.toggle('nb', a.matches('.nt'));
   b.hidden = false;
   place(a);
   if (ms) timer = setTimeout(hide, ms);
 }
 
-/** 吹き出しを a（印なら行、data-tip-box の中ならその箱）の下に合わせる（矢印は a の中央、画面の端から 16 px は空ける） */
+/** 吹き出しを a（マークなら行、data-tip-box の中ならその要素）の下に合わせる（矢印は a の中央、画面の端から 16 px は空ける） */
 function place(a: Element): void {
   const b = bubble(),
     r = a.getBoundingClientRect(),
     under = (a.matches('.nt') && a.closest('.prow')) || a.closest('[data-tip-box]') || a,
     w = b.offsetWidth,
-    /* 全画面の枠の中では fixed なので、スクロールの量を足さない */
+    /* 全画面のパネルの中では fixed なので、スクロールの量を足さない */
     sx = b.classList.contains('fx') ? 0 : scrollX,
     sy = b.classList.contains('fx') ? 0 : scrollY,
     cx = r.left + r.width / 2 + sx;
@@ -84,7 +84,7 @@ export function hide(): void {
   if (el) el.hidden = true;
 }
 
-/** 行（.prow）のメッセージを印と吹き出しに出す。text が空なら印を消す。新しい文のときだけ吹き出しを開く */
+/** 行（.prow）のメッセージをマークと吹き出しに出す。text が空ならマークを消す。新しい文のときだけ吹き出しを開く */
 export function rowNote(row: HTMLElement, text: string, kind: MsgKind = ''): void {
   const nt = row.querySelector<HTMLElement>(':scope > .c-val > .nt, :scope > .c-name > .nt');
   if (!nt) return;
@@ -107,7 +107,7 @@ function clipped(t: Element): string {
   return (v.textContent ?? '').replace(/\s+/g, ' ').trim();
 }
 
-/** 印（.nt）と、省いた文字の吹き出しを有効にする。initToolPage から 1 度だけ呼ぶ */
+/** マーク（.nt）と、省いた文字の吹き出しを有効にする。initToolPage から 1 度だけ呼ぶ */
 export function initClip(): void {
   let touch = false;
   let hov: ReturnType<typeof setTimeout> | undefined;
@@ -172,7 +172,7 @@ const TIP_KEEP = 1500;
  * アイコンだけのボタンの名前（data-tip）を吹き出しに出す。マウスは指してすぐ、キーボードは移ったとき、指は押し続けたときに出す。
  * 読み上げの名前は aria-label に別に持つ（title は付けない。ブラウザの吹き出しと 2 重になるため）。
  * 指で押し続けて名前を出したときは、離したあとの click を 1 回だけ止め（ボタンの操作を走らせない）、名前を TIP_KEEP だけ残す。
- * data-tip-hold="off" の要素（押し続けると別の動きをするもの: くり返しのボタン・ドラッグで動かすブロック）は、指では出さない。
+ * data-tip-hold="off" の要素（押し続けると別の動きをするもの: 繰り返しのボタン・ドラッグで動かすブロック）は、指では出さない。
  * data-tip-tap の要素（説明を出すだけの項目名）は、押したときにも出し、ほかを押すと閉じる。
  * 名前を変えたボタンは、次に出すときに新しい名前を出す。今はリズムマシンと FM ラジオのページだけが呼ぶ
  */

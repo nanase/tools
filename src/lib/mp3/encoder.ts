@@ -57,7 +57,7 @@ export interface Capture {
   xr: Float64Array;
   ix: Int32Array;
   xmin: Float64Array;
-  /** 帯の境界の線番号 */
+  /** 帯域の境界の線番号 */
   lo: Int32Array;
   sf: Int32Array;
   gg: number;
@@ -92,7 +92,7 @@ export interface Encoded {
   stats: Stats;
 }
 
-/** 短いブロックの帯（sfb × 3 窓）と長いブロックの帯 */
+/** 短いブロックの帯域（sfb × 3 窓）と長いブロックの帯域 */
 interface Bands {
   n: number;
   lo: Int32Array;
@@ -176,7 +176,7 @@ const part2Bits = (comp: number, short: boolean) =>
   short ? 18 * (SLEN[comp][0] + SLEN[comp][1]) : 11 * SLEN[comp][0] + 10 * SLEN[comp][1];
 
 /**
- * 量子化の二重のループ: 内側で global_gain を目標のビットに合わせ、外側で閾値を超えた帯のスケールファクタを上げる。
+ * 量子化の二重のループ: 内側で global_gain を目標のビットに合わせ、外側で閾値を超えた帯域のスケールファクタを上げる。
  * 閾値を超えた量が最も小さかった回の結果を返す
  */
 function quantizeLoop(xr: Float64Array, xmin: Float64Array, bands: Bands, type: number, target: number): Quantized {

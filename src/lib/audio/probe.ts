@@ -3,7 +3,7 @@
  * - makeProbe: 音量ノードと解析ノードを作り、解析ノードを出力につなぐ
  * - setVolume: 音量 [dB] をなめらかに変える
  * - probeMeter: 解析ノードの時間波形を測るレベル計
- * - playOrToast: 再生・停止ボタンの本体。level.ts の playWithMeter は知らせを呼ぶ側に任せるが、3 ページの文言が同じなので、ここで出す
+ * - playOrToast: 再生・停止ボタンの本体。level.ts の playWithMeter はメッセージを呼ぶ側に任せるが、3 ページの文言が同じなので、ここで出す
  */
 
 import { dbToAmp } from '@lib/num/db';
@@ -47,7 +47,7 @@ export function probeMeter(now: () => Probe | null): LevelMeter {
   }, drawLv);
 }
 
-/** 再生・停止ボタンの本体。再生装置を開けなかったら知らせを出す */
+/** 再生・停止ボタンの本体。再生装置を開けなかったらメッセージを出す */
 export async function playOrToast(on: boolean, host: PlayHost, meter: LevelMeter): Promise<void> {
-  if (!(await playWithMeter(on, host, meter))) toast('この環境では音を鳴らせません');
+  if (!(await playWithMeter(on, host, meter))) toast('この環境では音を鳴らせません。');
 }

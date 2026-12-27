@@ -1,5 +1,5 @@
 /**
- * ピアノの音を Web Audio API で鳴らす: 打鍵の模型の計算（Worker、synth.ts）→ AudioWorklet（worklet.ts、ステレオと残響）
+ * ピアノの音を Web Audio API で鳴らす: 打鍵のモデルの計算（Worker、synth.ts）→ AudioWorklet（worklet.ts、ステレオと残響）
  * → 音量 → 出力。Worker の結果は MessagePort で AudioWorklet へ直接届く。
  * AudioContext は鍵を押した操作の中で作る（自動再生の制限）。鳴らしていない間は止めて CPU を休ませる
  */
@@ -50,7 +50,7 @@ export class PianoAudio {
   /** AudioContext が止まったときに呼ぶ（ブラウザや OS が止めたとき。鳴らしていない間に止めたときも） */
   onLost: (() => void) | null = null;
   private synth: Worker | null = null;
-  /** Worker を使えないときの、主スレッドの模型 */
+  /** Worker を使えないときの、主スレッドのモデル */
   private local: Piano | null = null;
   private seq = 0;
   /** 計算の Worker が壊れた（読み込めないなど）。もう鳴らせない */
@@ -132,7 +132,7 @@ export class PianoAudio {
     this.node?.port.postMessage(m, tr ?? []);
   }
 
-  /** ピアノの設定を送る（打鍵の模型を作り直す） */
+  /** ピアノの設定を送る（打鍵のモデルを作り直す） */
   setSpec(spec: PianoSpec): void {
     this.spec = spec;
     if (!this.node) return;

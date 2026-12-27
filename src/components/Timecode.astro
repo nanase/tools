@@ -1,13 +1,13 @@
 ---
 /**
- * タイムコードの枠の中身: 凡例、60 秒ぶんのバー、選んだ秒の説明。符号の色と説明は各ページの client.ts が入れる。
+ * タイムコードのパネルの内容:  凡例、60 秒ぶんのバー、選んだ秒の説明。符号の色と説明は各ページの client.ts が入れる。
  * JJY のページと JJY デコーダで共有する。バーの前に置くもの（デコーダの分の選択など）は既定の slot。id が固定なので 1 ページに 1 本
  */
 import { CSIG, MEAN_PH } from '@lib/jjy/code';
 import '../styles/timecode.css';
 
 interface Props {
-  /** 凡例に足す項目 [クラス, 表示]。クラスが '' なら枠だけ */
+  /** 凡例に追加する項目 [クラス, 表示]。クラスが '' なら枠線だけ */
   legend?: readonly (readonly [string, string])[];
   /** 選んだ秒を解く（現在の秒を追う）ボタンの表示 */
   follow?: string;
@@ -31,7 +31,7 @@ const { legend = [], follow = '現在の秒へ', third = ['b-sig', '信号', tru
   {Array.from({ length: 60 }, (_, s) => <span class:list={['tb', { l10: s % 10 === 0, l5: s % 5 === 0 }]} data-s={s}></span>)}
 </div>
 <dl class="metrics bi" aria-live="off">
-  <div class="m"><dt>選択された秒</dt><dd id="b-s"></dd></div>
+  <div class="m"><dt>選択中の秒</dt><dd id="b-s"></dd></div>
   <div class="m"><dt>符号</dt><dd id="b-c"></dd></div>
   <div class="m"><dt>{third[1]}</dt><dd id={third[0]} class={third[2] ? 'tx hh' : undefined} data-ph={third[2] ? CSIG.S : undefined}></dd></div>
   <div class="m m-wide"><dt>意味</dt><dd id="b-mean" class="tx hh" data-ph={MEAN_PH}></dd></div>

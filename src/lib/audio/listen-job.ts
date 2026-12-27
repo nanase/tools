@@ -1,7 +1,7 @@
 /**
  * 聴き比べのページの Worker 側: 音源を 1 度だけ受け取るか作って持ち、入力レベルを掛けた列を使い回す。
- * 依頼の形（音源を作る gen・音源を渡す src）は、ページの入口が送る lib/audio-input/listen-source.ts の ListenSource と対になる。
- * 条件ごとの計算の依頼（run）と返事の形はページが決める
+ * 依頼の形（音源を作る gen・音源を渡す src）は、ページのエントリポイントが送る lib/audio-input/listen-source.ts の ListenSource と対になる。
+ * 条件ごとの計算の依頼（run）と応答の形はページが決める
  */
 
 import { dbToAmp } from '@lib/num/db';
@@ -24,7 +24,7 @@ export interface SrcJob {
 export class SourceCache {
   /** 音源の標本化周波数 [Hz] */
   F = TEST_FS;
-  /** 音源が替わるたびに進む。この音源から計算した値の控えの鍵に混ぜる */
+  /** 音源が替わるたびに進む。この音源から計算した値のキャッシュのキーに混ぜる */
   ver = 0;
   private base: Float32Array[] = [];
   private xKey = '';

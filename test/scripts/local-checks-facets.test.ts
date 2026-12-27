@@ -311,8 +311,8 @@ describe('絞れないときは全体に戻す', () => {
     expect(body(scope(edit('src/data/tools.ts', "k: 'b 語'", "k: 'b 語2'"), odd))).toEqual(['a', 'index']);
   });
 
-  it('関連ツールの枠をツールのページの枠のほかが読むなら、一覧も図柄も全体で数える', () => {
-    // 間に部品を挟むと、枠に渡す id がページ自身のものか分からない
+  it('「関連ツール」パネルをツールのページのレイアウトのほかが読むなら、一覧も図柄も全体で数える', () => {
+    // 間に部品を挟むと、パネルに渡す id がページ自身のものか分からない
     const odd = change({
       'src/components/Wrap.astro':
         '---\nimport RelatedTools from \'@components/RelatedTools.astro\';\n---\n<RelatedTools current="e" />',
@@ -389,7 +389,7 @@ describe('絞れないときは全体に戻す', () => {
     expect(readArtIndex(base.replace(artAt, artAt.replace('const', 'let')))).toBeNull();
   });
 
-  it('関連ツールの枠が、一覧を加工した部品から読むなら、図柄も全体で数える', () => {
+  it('「関連ツール」パネルが、一覧を加工した部品から読むなら、図柄も全体で数える', () => {
     // 加工した一覧で選ぶと、relatedOf(一覧) と違うツールが出る
     const odd = change({
       'src/data/available.ts':
@@ -403,8 +403,8 @@ describe('絞れないときは全体に戻す', () => {
     expect(body(scope(artChange, odd))).toEqual(ALL);
   });
 
-  it('関連ツールの枠が、一覧を自分の中で加工するなら、一覧も図柄も全体で数える', () => {
-    // 加工した一覧で選ぶと、枠に出るカードと relatedOf(一覧, ページ) が違う
+  it('「関連ツール」パネルが、一覧を自分の中で加工するなら、一覧も図柄も全体で数える', () => {
+    // 加工した一覧で選ぶと、パネルに出るカードと relatedOf(一覧, ページ) が違う
     const rel = BASE['src/components/RelatedTools.astro'];
     for (const odd of [
       rel.replace('relatedOf(TOOLS, current)', "relatedOf(TOOLS.filter((t) => t.id !== 'b'), current)"),
@@ -463,8 +463,8 @@ describe('絞れないときは全体に戻す', () => {
     }
   });
 
-  it('関連ツールの枠が一覧を props で受け取るなら、一覧も図柄も全体で数える', () => {
-    // 枠が一覧を読まなくなり、一覧を読む部品から消えても、関連ツールの順の変化を数え落とさない
+  it('「関連ツール」パネルが一覧を props で受け取るなら、一覧も図柄も全体で数える', () => {
+    // パネルが一覧を読まなくなり、一覧を読む部品から消えても、関連ツールの順の変化を数え落とさない
     const odd = change({
       'src/components/RelatedTools.astro': BASE['src/components/RelatedTools.astro']
         .replace(
@@ -486,7 +486,7 @@ describe('絞れないときは全体に戻す', () => {
     expect(body(scope(artChange, odd))).toEqual(ALL);
   });
 
-  it('ツールのページの枠が、関連ツールの枠にページの id のほかを渡すなら、一覧も図柄も全体で数える', () => {
+  it('ツールのページのレイアウトが、「関連ツール」パネルにページの id のほかを渡すなら、一覧も図柄も全体で数える', () => {
     const layout = BASE['src/components/ToolLayout.astro'];
     for (const odd of [
       layout.replace('<RelatedTools current={id} />', "<RelatedTools current={id === 'a' ? 'b' : id} />"),
@@ -531,8 +531,8 @@ describe('絞れないときは全体に戻す', () => {
     }
   });
 
-  it('関連ツールの枠の形の検査は、それぞれ 1 つだけを崩しても読まない', () => {
-    // ほかの検査に頼らず、それぞれの検査が効くことを確かめる（ここで足すものは、ほかの場所では使わない）
+  it('「関連ツール」パネルの形の検査は、それぞれ 1 つだけを崩しても読まない', () => {
+    // ほかの検査に頼らず、それぞれの検査が機能することを確認する（ここで足すものは、ほかの場所では使わない）
     const rel = BASE['src/components/RelatedTools.astro'];
     expect(relatedToolsSpec(rel)).not.toBeNull();
     const card = "import ToolCard from './ToolCard.astro';";
@@ -545,7 +545,7 @@ describe('絞れないときは全体に戻す', () => {
       expect(relatedToolsSpec(odd), odd).toBeNull();
   });
 
-  it('このリポジトリの関連ツールの枠は、relatedOf(一覧, current) をそのまま出す形と読める', () => {
+  it('このリポジトリの「関連ツール」パネルは、relatedOf(一覧, current) をそのまま出す形と読める', () => {
     const text = readFileSync(new URL('../../src/components/RelatedTools.astro', import.meta.url), 'utf8');
     expect(relatedToolsSpec(text)).toMatchObject({
       tools: '../data/tools',
@@ -566,7 +566,7 @@ describe('絞れないときは全体に戻す', () => {
     expect(readArtIndex(cardArtTs().replace('const ARTS', 'let ARTS'))).toBeNull();
   });
 
-  it('関連ツールの選び方が、いま動いているものと違う版では絞らない', () => {
+  it('関連ツールの選び方が、いま動いているものと違うバージョンでは絞らない', () => {
     expect(groupsOf(tree(BASE), { related: REAL_RELATED }).tools).not.toBeNull();
     expect(groupsOf(tree(BASE), { related: `${REAL_RELATED}\n// 別の版` }).tools).toBeNull();
     expect(groupsOf(tree(BASE), { related: `${REAL_RELATED}\n// 別の版` }).arts).toBeNull();

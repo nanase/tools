@@ -41,7 +41,7 @@ import Theory from '../tools/floppy/Theory.astro';
           <label class="fd-field"><span>ファイルの中身（繰り返す文字）</span><input id="fd-text" type="text" maxlength="12" value="FLOPPY" spellcheck="false" autocomplete="off" autocapitalize="off" /></label>
           <div class="ptab">
             <ChoiceRow k="case" name="読み取るもの" layout="chips" choices={[['memo', 'メモ 2 KB'], ['run', 'ファイル 60 KB（連続した場所）'], ['frag', 'ファイル 60 KB（ばらばら）'], ['all', 'ディスク全体']]} value="frag" />
-            <ChoiceRow k="speed" name="再生の速さ" choices={[['0.02', '1/50'], ['0.1', '1/10'], ['1', '実際'], ['10', '10 倍']]} value="0.1" />
+            <ChoiceRow k="speed" name="再生速度" choices={[['0.02', '1/50'], ['0.1', '1/10'], ['1', '実際'], ['10', '10 倍']]} value="0.1" />
           </div>
         </Panel>
         <Panel hid="hd-out" title="読み取りにかかる時間">

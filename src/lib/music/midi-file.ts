@@ -138,7 +138,7 @@ export function shiftLabel(semi: number): string {
 }
 
 /**
- * 小節の頭の拍（Smf.starts）から、拍子の変化 [拍, 1 小節の拍の数] を作る。
+ * 小節の先頭の拍（Smf.starts）から、拍子の変化 [拍, 1 小節の拍の数] を作る。
  * 最後の小節は途中で終わることがあるので、その前の小節の長さ（なければ 4）とする
  */
 export function meterOf(starts: readonly number[]): [number, number][] {
@@ -151,13 +151,13 @@ export function meterOf(starts: readonly number[]): [number, number][] {
 }
 
 /**
- * MIDI ファイルを読めなかったときの知らせ。読めない理由（SmfError の日本語の文）を添える。
+ * MIDI ファイルを読めなかったときのメッセージ。読めない理由（SmfError の日本語の文）を添える。
  * それ以外の例外（ファイルの読み出しの失敗など）の文は英語なので出さない
  */
 export function unreadableMsg(name: string, err: unknown): string {
   return err instanceof SmfError && err.message
-    ? `${name} を読めませんでした。${err.message}`
-    : `${name} を読めませんでした`;
+    ? `${name} を読み込めませんでした。${err.message}。`
+    : `${name} を読み込めませんでした。`;
 }
 
 /** 同時に始まるとみなす時間の差 [拍] */

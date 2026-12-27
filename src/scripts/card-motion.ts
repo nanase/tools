@@ -66,10 +66,10 @@ function kick(): void {
 
 /** import() に失敗した図柄の絵を作る Worker（作ったら使い続ける） */
 let helper: Worker | null = null;
-/** Worker の返事を待っている図柄（key → 返事の受け取り） */
+/** Worker の応答を待っている図柄（key → 応答の受け取り） */
 const replies = new Map<string, (r: CardReply) => void>();
 
-/** Worker に key の図柄の時刻 t の絵を頼む。Worker が落ちたら絵のない返事になる */
+/** Worker に key の図柄の時刻 t の描画を頼む。Worker が止まったら絵のない応答になる */
 function ask(key: string, t: number): Promise<CardReply> {
   return new Promise((resolve) => {
     if (!helper) {
@@ -94,7 +94,7 @@ function ask(key: string, t: number): Promise<CardReply> {
 
 /**
  * Worker に絵を頼む図柄。描くのは直前に届いた絵で、次の時刻の絵をその場で頼んでおく
- * （Worker の返事は 1 コマほど遅れる）。読めなければ拒否する
+ * （Worker の応答は 1 コマほど遅れる）。読み込めなければ拒否する
  */
 async function fromWorker(key: string): Promise<ArtModule> {
   const first = await ask(key, 0);

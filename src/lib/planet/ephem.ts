@@ -21,7 +21,7 @@ export const C_KMD = 299792.458 * 86400;
 /** 太陽の半径 [km]（IAU 2015） */
 export const R_SUN = 695700;
 
-/** 惑星と衛星の模型（惑星ごとに作る） */
+/** 惑星と衛星のモデル（惑星ごとに作る） */
 export interface PlanetModel {
   /** VSOP87D の表 */
   vsop: VsopTable;

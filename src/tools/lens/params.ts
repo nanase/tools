@@ -211,8 +211,8 @@ const angle = (k: 'pan' | 'tilt', name: string, sub: string, lim: number): Param
   },
   fix: (v) => {
     const w = angR(v);
-    if (w < -lim) return [-lim, `下限 ${minus(String(-lim))}° にしました`];
-    if (w > lim) return [lim, `上限 ${lim}° にしました`];
+    if (w < -lim) return [-lim, `下限 ${minus(String(-lim))}° にしました。`];
+    if (w > lim) return [lim, `上限 ${lim}° にしました。`];
     return [w, ''];
   },
 });

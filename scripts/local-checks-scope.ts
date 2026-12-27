@@ -6,23 +6,23 @@
  * - ページごとに、描画に関わるファイルを集める
  *   - ページの .astro から import をたどったファイル（TS・Astro・CSS・?url の素材・Worker・import.meta.glob）
  *   - src/tools/<ページ>/ の中で、どのページからもたどれないファイル（ビルドが fs で読むデータなど）
- *   - 全ページに効くファイル（GLOBAL_FILES・ビルドの設定と崩れの検査の道具からたどったもの・
+ *   - 全ページに影響するファイル（GLOBAL_FILES・ビルドの設定とレイアウト崩れの検査の道具からたどったもの・
  *     src/ の中で、どのページからもたどれず、ページのフォルダにもないファイル）
  *   - public/ のフォルダの素材。上のファイルの中の文字列が指すフォルダを、そのページに入れる（scripts/local-checks-public.ts）。
- *     どのページも指さないフォルダと、public/ の直下のファイルは、全ページに効くファイルに入れる
+ *     どのページも指さないフォルダと、public/ の直下のファイルは、全ページに影響するファイルに入れる
  *   - 共有の画像（public/og.png・public/og/）は meta と共有のメニューから指すだけなので、どのページにも入れない。
  *     メニューは開くまで画像を読まず、画像の寸法は属性で決まるので、絵が変わっても配置は変わらない
  *   - 部品の見本（src/gallery/）と、見本からだけたどれるファイルは、どのページにも入れない（見本は崩れの検査で開かない）
  * - ページのハッシュは、そのファイルの道筋と中身から作る。中身はふつう git の blob の id。
- *   package.json と崩れの検査の許可リストだけは、ページに効く部分に絞ってから数える（fingerprint）
- *   - ツールの一覧と図柄の索引も、ページに効く部分（読む部品ごとの値・出すカードの図柄）に絞る（scripts/local-checks-facets.ts）。
+ *   package.json とレイアウト崩れの検査の許可リストだけは、ページに影響する部分に絞ってから数える（fingerprint）
+ *   - ツールの一覧と図柄の索引も、ページに影響する部分（読む部品ごとの値・出すカードの図柄）に絞る（scripts/local-checks-facets.ts）。
  *     図柄の索引と図柄の表から図柄のファイルへ進む辺も、出すカードの図柄のキーだけをたどる
  * - ハッシュはページごとに 2 つ。本文（崩れの検査の 既定・a・b）と、メニュー（同じく メニュー）
  *   - 本文は、上の描画に関わるファイルのうち、メニューの表示にだけ使うもの（MENU_ROOTS からだけたどれるもの）を除いたもの
- *   - メニューは、本文のハッシュと、MENU_ROOTS と MENU_PARTS からたどったファイル。メニューは本文と同じ HTML の中にあるので、本文に効くものはメニューにも効く
+ *   - メニューは、本文のハッシュと、MENU_ROOTS と MENU_PARTS からたどったファイル。メニューは本文と同じ HTML の中にあるので、本文に影響するものはメニューにも影響する
  * - 範囲は、main から分かれた点とブランチの先とで、ハッシュの違うページと単位（本文・メニュー）
  *   - 文書だけの変更・どのページからもたどれない .md の変更ではハッシュが変わらない
- *   - main を取り込んでも、範囲のページに効くファイルが変わらなければハッシュは変わらない
+ *   - main を取り込んでも、範囲のページに影響するファイルが変わらなければハッシュは変わらない
  *   - メニューだけが違うページは、代表のページ（menuPages）だけを範囲に入れる
  * - @media の幅の境目（min-width・max-width）を足し引きしたファイルがあれば、それを読むページに境目の前後の幅を足す
  *
@@ -53,7 +53,7 @@ import {
 } from './local-checks-facets';
 import { PUBLIC_CODE, PUBLIC_DIR, type PublicRefs, publicRefs, publicTops } from './local-checks-public';
 
-/** git の 1 つの版のファイル。道筋はリポジトリの直下から / で区切る */
+/** git の 1 つのバージョンのファイル。パスはリポジトリの直下から / で区切る */
 export interface Tree {
   /** ファイルの blob の id。無ければ undefined */
   oid(path: string): string | undefined;
@@ -66,14 +66,14 @@ export interface Tree {
 /** 崩れの検査の既定の幅。scripts/layout.ts の DEFAULT_WIDTHS と同じ */
 export const DEFAULT_WIDTHS = ['412t', '1000', '1280'] as const;
 
-/** 中身がすべてのページの描画に効くファイル（import でたどれないもの） */
+/** 内容がすべてのページの描画に影響するファイル（import でたどれないもの） */
 export const GLOBAL_FILES = ['package.json', 'bun.lock', 'tsconfig.json', '.mise.toml'];
-/** ここから import をたどったファイルも、すべてのページに効く。ビルドの設定・ビルドの入口・崩れの検査の道具 */
+/** ここから import をたどったファイルも、すべてのページに影響する。ビルドの設定・ビルドの入口・レイアウト崩れの検査の道具 */
 export const GLOBAL_ROOTS = ['astro.config.ts', 'scripts/node.ts', 'scripts/layout.ts'];
 /**
  * メニューの表示にだけ使う出力（src/components/Rail.astro の data-art。src/lib/page/site.ts がメニューを開くときと、
  * ボタンに触れたときに読む）。崩れの検査の既定・a・b はメニューのボタンに触れないので、読まない。
- * ここからだけたどれるファイルは、すべてのページのメニューに効き、本文には効かない
+ * ここからだけたどれるファイルは、すべてのページのメニューに影響し、本文には影響しない
  */
 export const MENU_ROOTS = ['src/pages/menu-art.json.ts'];
 /**
@@ -85,7 +85,7 @@ export const MENU_PARTS = ['src/components/Rail.astro'];
 export const ALLOW_FILE = 'scripts/layout-allow.ts';
 /** 幅の境目の表 */
 export const BREAKPOINTS_FILE = 'src/lib/ui/breakpoints.ts';
-/** package.json の scripts のうち、ビルドと崩れの検査に効くもの。ほかの scripts の足し引きでは流し直さない */
+/** package.json の scripts のうち、ビルドとレイアウト崩れの検査に影響するもの。ほかの scripts の増減では実行し直さない */
 const PACKAGE_SCRIPTS = ['build', 'layout'];
 
 const PAGES_DIR = 'src/pages/';
@@ -96,11 +96,11 @@ const GALLERY_DIR = 'src/gallery/';
 const PARSED = /\.(ts|mts|js|mjs|astro|css)$/;
 /** 共有の画像。HTML の meta と共有のメニューだけが指し、絵が変わっても配置は変わらない */
 const UNSEEN = /^public\/og(\/|\.png$)/;
-/** どのページからもたどれなくても描画に効かないファイル（文書・ライセンス・型の宣言） */
+/** どのページからもたどれなくても描画に影響しないファイル（文書・ライセンス・型の宣言） */
 const DOC = /\.(md|txt)$|\.d\.ts$/;
 
 /* ---------- import をたどる ---------- */
-/** 読み込む先の指定 1 つ。glob は import.meta.glob の型。type は型だけの読み込み（描画に効かない） */
+/** 読み込む先の指定 1 つ。glob は import.meta.glob の型。type は型だけの読み込み（描画に影響しない） */
 interface Spec {
   spec: string;
   glob?: true;
@@ -313,15 +313,15 @@ const pageNameOf = (path: string): string => path.slice(PAGES_DIR.length).split(
 
 export interface Groups {
   pages: string[];
-  /** ページ → そのページだけに効くファイル（全ページに効くものを除く） */
+  /** ページ → そのページだけに影響するファイル（全ページに影響するものを除く） */
   own: Map<string, Set<string>>;
-  /** すべてのページに効くファイル */
+  /** すべてのページに影響するファイル */
   global: Set<string>;
-  /** すべてのページのメニューに効くファイル（MENU_ROOTS からたどったもの）。本文にも効くものを含む */
+  /** すべてのページのメニューに影響するファイル（MENU_ROOTS からたどったもの）。本文にも影響するものを含む */
   menu: Set<string>;
   /** global のうち、import でたどれなかった src/ のファイル。たどり方の漏れを見つけるのに使う */
   unreached: string[];
-  /** ページ → ページの .astro から import でたどれるファイル（補ったものを除き、全ページに効くものを含む） */
+  /** ページ → ページの .astro から import でたどれるファイル（補ったものを除き、全ページに影響するものを含む） */
   reached: Map<string, Set<string>>;
   /** 一覧（tools.ts）。読めなければ null（ファイル全体で数える） */
   tools: ToolsData | null;
@@ -340,9 +340,9 @@ export interface Use {
   /** 本文で一覧（tools.ts）を値として読むファイル */
   toolsBy: string[];
   /**
-   * 関連ツールの枠（RELATED）が出すカードが relatedOf(一覧, ページ) か。枠を読まなければ true。
-   * 枠をツールのページの枠（TOOL_LAYOUT）だけが読み（枠はページ自身の id で関連ツールを出す）、
-   * 枠が relatedOf(TOOLS, current) の結果をそのままカードに渡し、その TOOLS が一覧（tools.ts）なら true
+   * 「関連ツール」パネル（RELATED）が出すカードが relatedOf(一覧, ページ) か。パネルを読まなければ true。
+   * パネルをツールのページのレイアウト（TOOL_LAYOUT）だけが読み（パネルはページ自身の id で関連ツールを出す）、
+   * パネルが relatedOf(TOOLS, current) の結果をそのままカードに渡し、その TOOLS が一覧（tools.ts）なら true
    */
   relatedOk: boolean;
 }
@@ -351,15 +351,15 @@ export interface Use {
 const ART_GLOB_READERS = ['src/scripts/card-motion.ts', 'src/scripts/card-worker.ts'];
 
 /**
- * 関連ツールの枠（RELATED）が出すカードが relatedOf(一覧, ページ) か（Use.relatedOk）。枠を読まなければ true。
- * shapeOk は、枠が relatedOf(TOOLS, current) の結果をそのまま渡し、その TOOLS が一覧か（木ごとに 1 回決まる）
+ * 「関連ツール」パネル（RELATED）が出すカードが relatedOf(一覧, ページ) か（Use.relatedOk）。パネルを読まなければ true。
+ * shapeOk は、パネルが relatedOf(TOOLS, current) の結果をそのまま渡し、その TOOLS が一覧か（木ごとに 1 回決まる）
  */
 const relatedOkOf = (by: Map<string, Set<string>>, shapeOk: boolean): boolean =>
   !by.has(RELATED) || (shapeOk && [...(by.get(RELATED) ?? [])].every((f) => f === TOOL_LAYOUT));
 
 /**
- * ページが本文に出す図柄のキー。カードの部品（ToolCard）を関連ツールの枠だけが読み、関連ツールの枠をツールのページの枠だけが読み、
- * 関連ツールの枠が一覧をじかに読み、一覧を知っている部品だけが読み、
+ * ページが本文に出す図柄のキー。カードの部品（ToolCard）を「関連ツール」パネルだけが読み、「関連ツール」パネルをツールのページのレイアウトだけが読み、
+ * 「関連ツール」パネルが一覧を直接読み、一覧を知っている部品だけが読み、
  * 図柄の索引と表をカードの部品とその script だけが読むなら、関連ツールのカードの図柄。カードを読まなければ空。ほかは null（全部）
  */
 function keysOf(
@@ -374,7 +374,7 @@ function keysOf(
   const globBy = from(ART_GLOB);
   const motionBy = ART_GLOB_READERS.flatMap(from).filter((f) => !ART_GLOB_READERS.includes(f));
   if (!cardBy.length && !artBy.length && !globBy.length) return new Set();
-  // 一覧を読むのは知っている部品だけ。一覧を加工して枠に渡す部品があると、枠が選ぶツールと relatedOf(一覧) が違う
+  // 一覧を読むのは知っている部品だけ。一覧を加工してパネルに渡す部品があると、パネルが選ぶツールと relatedOf(一覧) が違う
   const toolsBy = from(TOOLS_FILE);
   const toolsKnown = toolsBy.every(
     (f) => SELF_READERS.includes(f) || f === RELATED || f === TOOL_CARD || MENU_PARTS.includes(f),
@@ -396,7 +396,7 @@ function keysOf(
 export interface ScopeOpts {
   /**
    * いま動いている関連ツールの選び方（src/lib/page/related.ts）の中身。渡すと、木の related.ts がこれと違うときは
-   * 関連ツールで絞らない（ファイル全体で数える）。前後の画像比較のように、チェックアウトした版と違う 2 つの版を比べるときに要る
+   * 関連ツールで絞らない（ファイル全体で数える）。前後の画像比較のように、チェックアウトしたバージョンと違う 2 つのバージョンを比べるときに要る
    */
   related?: string;
 }
@@ -472,7 +472,7 @@ function publicUse(
 
 /**
  * public/ の素材を、own（ページ）・menu（全ページのメニュー）・global（全ページ）に入れる。
- * - フォルダを指すファイルのあるページ・メニューに入れる。全ページに効くファイルが指すなら global
+ * - フォルダを指すファイルのあるページ・メニューに入れる。全ページに影響するファイルが指すなら global
  * - どこも指さない素材・直下のファイル・ほかの素材を読みうるファイル（PUBLIC_CODE）は global
  * - どのフォルダを指すか読めない書き方のあるページには、すべての素材を入れる。その書き方だけでは、素材を指したことにしない
  */
@@ -481,7 +481,7 @@ function placePublic(tree: Tree, own: Map<string, Set<string>>, menu: Set<string
   const isDirAsset = (f: string) => f.slice(PUBLIC_DIR.length).includes('/') && !PUBLIC_CODE.test(f);
   const assets = all.filter(isDirAsset);
   const tops = publicTops(assets);
-  // import でじかに読む素材は、すでに集合に入っている
+  // import で直接読む素材は、すでに集合に入っている
   const named = new Set(assets.filter((f) => menu.has(f) || [...own.values()].some((s) => s.has(f))));
   for (const set of [global, menu, ...own.values()]) {
     const { hit, any } = publicUse(tree, set, assets, tops);
@@ -502,7 +502,7 @@ export function groupsOf(tree: Tree, opts: ScopeOpts = {}): Groups {
     if (!f.startsWith(PAGES_DIR) || MENU_ROOTS.includes(f)) continue;
     const name = pageNameOf(f);
     if (pageSet.has(name)) roots.get(name)?.push(f);
-    // ページ以外の出力（メニューの図柄の JSON・旧 URL の転送）は、全ページのメニューなどに効くとみなす
+    // ページ以外の出力（メニューの図柄の JSON・旧 URL の転送）は、全ページのメニューなどに影響するとみなす
     else globalRoots.push(f);
   }
   const global = closure(tree, aliases, globalRoots);
@@ -510,7 +510,7 @@ export function groupsOf(tree: Tree, opts: ScopeOpts = {}): Groups {
   /** 関連ツールの選び方が、いま動いているものと同じか */
   const relatedOk =
     opts.related === undefined || (tree.oid(RELATED_FILE) !== undefined && tree.read(RELATED_FILE) === opts.related);
-  // 全ページに効く入口から一覧や図柄を読むなら、読み手が分からないので絞らない
+  // 全ページに影響する入口から一覧や図柄を読むなら、読み手が分からないので絞らない
   const tools =
     tree.oid(TOOLS_FILE) === undefined || global.has(TOOLS_FILE) || !relatedOk
       ? null
@@ -525,8 +525,8 @@ export function groupsOf(tree: Tree, opts: ScopeOpts = {}): Groups {
   const relSpec = tree.oid(RELATED) === undefined ? null : relatedToolsSpec(tree.read(RELATED));
   const layoutSpec = tree.oid(TOOL_LAYOUT) === undefined ? null : layoutRelatedSpec(tree.read(TOOL_LAYOUT));
   /**
-   * 関連ツールの枠が relatedOf(一覧, ページ) の結果をそのままカードの部品に渡すか。枠は一覧・関連ツールの選び方・カードの部品を
-   * それぞれじかに読み、ツールのページの枠は関連ツールの枠にページの id をそのまま渡す
+   * 「関連ツール」パネルが relatedOf(一覧, ページ) の結果をそのままカードの部品に渡すか。パネルは一覧・関連ツールの選び方・カードの部品を
+   * それぞれ直接読み、ツールのページのレイアウトは「関連ツール」パネルにページの id をそのまま渡す
    */
   const relShapeOk =
     relSpec !== null &&
@@ -563,7 +563,7 @@ export function groupsOf(tree: Tree, opts: ScopeOpts = {}): Groups {
   const menuToolsOk = [...(menuBy.get(TOOLS_FILE) ?? [])].every(
     (f) => MENU_ROOTS.includes(f) || MENU_PARTS.includes(f),
   );
-  /** 型だけの読み込みもたどったファイル。ここにだけあるものは型で、ページの描画に効かない */
+  /** 型だけの読み込みもたどったファイル。ここにだけあるものは型で、ページの描画に影響しない */
   const typed = closure(tree, aliases, [...globalRoots, ...menuRoots, ...[...roots.values()].flat()], true);
   /** 部品の見本（公開しないページ）からたどれるファイル。ページからたどれなければ、どのページにも入れない */
   const gallery = closure(
@@ -593,7 +593,7 @@ export function groupsOf(tree: Tree, opts: ScopeOpts = {}): Groups {
 }
 
 /* ---------- 中身の数え方 ---------- */
-/** package.json のうち、描画に効く部分。scripts は PACKAGE_SCRIPTS だけを残す */
+/** package.json のうち、描画に影響する部分。scripts は PACKAGE_SCRIPTS だけを残す */
 export function packageFingerprint(text: string): string {
   const pkg = JSON.parse(text) as Record<string, unknown>;
   const scripts = (pkg.scripts ?? {}) as Record<string, string>;
@@ -603,7 +603,7 @@ export function packageFingerprint(text: string): string {
 
 /**
  * 許可リストのうち、page に当たる部分。ALLOW の配列から、ほかのページの項目を除いた文字列。
- * 項目の page が文字列で読めないときや、配列が見つからないときは、ファイルの全体を返す（全ページに効く）
+ * 項目の page が文字列で読めないときや、配列が見つからないときは、ファイルの全体を返す（全ページに影響する）
  */
 export function allowFingerprint(text: string, page: string): string {
   const sf = ts.createSourceFile('a.ts', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -641,20 +641,20 @@ export function allowFingerprint(text: string, page: string): string {
 const sha = (s: string): string => createHash('sha256').update(s).digest('hex');
 
 /**
- * 一覧（tools.ts）のうち、page の unit に効く部分。読めないか、知らない読み手がいれば null（ファイル全体）。
+ * 一覧（tools.ts）のうち、page の unit に影響する部分。読めないか、知らない読み手がいれば null（ファイル全体）。
  * - 本文: 残りのコードと、読み手ごとの値（ページ自身・関連ツールのカード）。カードの部品はデータを持たず、メニューの部品の分は入れない。
- *   関連ツールの枠が出すカードが relatedOf(一覧, ページ) と言えない（Use.relatedOk）か、ツールのページでないのに枠を読めば null
+ *   「関連ツール」パネルが出すカードが relatedOf(一覧, ページ) と言えない（Use.relatedOk）か、ツールのページでないのにパネルを読めば null
  * - メニュー: 残りのコードと、カテゴリと r を除いた全項目と、現在地。メニューで一覧を読むのが MENU_ROOTS と MENU_PARTS のほかにあれば null
  */
 export function toolsFingerprint(g: Groups, page: string, unit: Unit): string | null {
   const d = g.tools;
   if (!d) return null;
-  // m は数え方の印。数え方を変えたら上げ、前の数え方の記録と取り違えないようにする
+  // m は数え方の識別子。数え方を変えたら上げ、前の数え方の記録と取り違えないようにする
   if (unit === 'menu')
     return g.menuToolsOk ? JSON.stringify({ m: 'tools-menu-1', rest: d.rest, menu: menuOf(d), current: page }) : null;
   const use = g.use.get(page);
-  // 関連ツールの枠が relatedOf(一覧, ページ) のほかを出すなら、出るカードが分からない。
-  // 一覧を props で受け取ると、枠は一覧を読む部品（toolsBy）に出てこない
+  // 「関連ツール」パネルが relatedOf(一覧, ページ) のほかを出すなら、出るカードが分からない。
+  // 一覧を props で受け取ると、パネルは一覧を読む部品（toolsBy）に出てこない
   if (use && !use.relatedOk) return null;
   const parts: Record<string, unknown> = { m: 'tools-1', rest: d.rest };
   for (const f of use?.toolsBy ?? []) {
@@ -666,7 +666,7 @@ export function toolsFingerprint(g: Groups, page: string, unit: Unit): string | 
   return JSON.stringify(parts);
 }
 
-/** 図柄の索引（card-art.ts）のうち、page の本文に効く部分。出す図柄のキーの分と、残りのコード。絞れなければ null */
+/** 図柄の索引（card-art.ts）のうち、page の本文に影響する部分。出す図柄のキーの分と、残りのコード。絞れなければ null */
 export function artIndexFingerprint(g: Groups, page: string, unit: Unit): string | null {
   const keys = g.use.get(page)?.keys;
   if (!g.arts || !keys || unit === 'menu') return null;
@@ -674,7 +674,7 @@ export function artIndexFingerprint(g: Groups, page: string, unit: Unit): string
   return JSON.stringify({ m: 'arts-1', rest: g.arts.rest, used });
 }
 
-/** ファイルの中身のうち、page の unit の描画に効く部分の指紋。g を省くと、一覧と図柄の索引はファイル全体で数える */
+/** ファイルの内容のうち、page の unit の描画に影響する部分の指紋。g を省くと、一覧と図柄の索引はファイル全体で数える */
 export function fingerprint(tree: Tree, path: string, page: string, g?: Groups, unit: Unit = 'normal'): string {
   if (path === 'package.json') return sha(packageFingerprint(tree.read(path)));
   if (path === ALLOW_FILE) return sha(allowFingerprint(tree.read(path), page));
@@ -728,9 +728,9 @@ const SLOW_PAGES = new Set(['biquad', 'doppler', 'engine', 'halo', 'jjy', 'lens'
 /**
  * メニューだけが変わったときに調べるページ。カテゴリごとに 1 ページと、一覧にないページ（トップ）。
  *
- * メニューの中身は、開いたときに選ぶカテゴリと現在地の印のほかは、どのページでも同じになる。ページの CSS は
- * main の外に効かない（scripts/postcss-tool-scope.ts）。カテゴリごとに 1 ページ開けば、どのカテゴリの並びも 1 度は調べる。
- * 名前が変わったツールのページは本文のハッシュも変わるので、現在地の印の付いた名前はそのページで調べる。
+ * メニューの内容は、開いたときに選ぶカテゴリと現在のページのマークのほかは、どのページでも同じになる。ページの CSS は
+ * main の外に適用されない（scripts/postcss-tool-scope.ts）。カテゴリごとに 1 ページ開けば、どのカテゴリの並びも 1 度は調べる。
+ * 名前が変わったツールのページは本文のハッシュも変わるので、現在のページのマークの付いた名前はそのページで調べる。
  *
  * old は基点にもあるページ。新しいページは既定の幅だけで調べるので、境目の前後の幅も調べられるよう、前からあるページを先に選ぶ。
  *
@@ -780,7 +780,7 @@ const named = (s: string, table: Map<string, string>): string =>
   s.replace(/\(\s*(--[\w-]+)\s*\)/g, (w, n: string) => table.get(n) ?? w);
 
 /** CSS の @media の境目。キーは「条件|直下の規則のセレクタ」。入れ子の @media も 1 つずつ数える */
-/** 読めなかった CSS の境目に付ける番号。版ごとに違うキーにして、前後のどちらの境目も変わったとみなす */
+/** 読めなかった CSS の境目に付ける番号。バージョンごとに違うキーにして、前後のどちらの境目も変わったとみなす */
 let unparsed = 0;
 
 /**
@@ -864,7 +864,7 @@ export function widthsAround(cond: string): string[] {
   return ws.filter((w) => w >= 200 && w <= 4000).map(String);
 }
 
-/** ファイルの 2 つの版で、数の変わった境目。無い版は null */
+/** ファイルの 2 つのバージョンで、数の変わった境目。無いバージョンは null */
 export function changedConditions(
   path: string,
   before: string | null,
@@ -881,13 +881,13 @@ export function changedConditions(
 /* ---------- 範囲 ---------- */
 /** 範囲のページ 1 つ */
 export interface Need {
-  /** 調べる単位 → 先の版でのハッシュ。本文が要れば、メニューも要る（メニューのハッシュが本文を含む） */
+  /** 調べる単位 → 先のバージョンでのハッシュ。本文が要れば、メニューも要る（メニューのハッシュが本文を含む） */
   units: Partial<Record<Unit, string>>;
   /** 調べる幅（既定の幅と、境目の前後の幅） */
   widths: string[];
   /**
    * 範囲に入った理由。単位ごとの、基点と先で指紋の違うファイル（足した・消したものを含む）。
-   * menu には normal にあるものを入れない（本文に効くものは、ハッシュでメニューにも効く）。新しいページは null
+   * menu には normal にあるものを入れない（本文に影響するものは、ハッシュでメニューにも影響する）。新しいページは null
    */
   why: Record<Unit, string[]> | null;
 }
@@ -991,8 +991,8 @@ export function describePages(pages: readonly string[], allPages: readonly strin
 }
 
 /**
- * 範囲に入った理由を、人へ出す行にする。同じページの組に効くファイルを 1 行にまとめ、ページの多い順に並べる。
- * メニューにだけ効くファイルの行には（メニューだけ）を付ける
+ * 範囲に入った理由を、人へ出す行にする。同じページの組に影響するファイルを 1 行にまとめ、ページの多い順に並べる。
+ * メニューにだけ影響するファイルの行には（メニューだけ）を付ける
  */
 export function explainScope(scope: Map<string, Need>, allPages: readonly string[]): string[] {
   const fresh = [...scope].filter(([, n]) => n.why === null).map(([p]) => p);

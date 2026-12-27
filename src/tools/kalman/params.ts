@@ -131,7 +131,7 @@ export const FILT: ParamDef[] = [
 
 /** 観測の間隔 s */
 export const TS = [0.05, 0.1, 0.2, 0.5, 1] as const;
-/** 再生の速さ */
+/** 再生速度 */
 export const SPEEDS = [1, 0.5, 0.2] as const;
 
 /* ---------- 場面（入力の組。今の値と一致すれば選んだ表示にする） ---------- */

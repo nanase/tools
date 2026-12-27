@@ -3,11 +3,11 @@
  *
  *   bun run data:og-image
  *
- * 絵は 1200×630 で、上下に 2 段ずつカードの図柄を 5 枚並べ、中央の帯にサイト名と副題を置く。
+ * 絵は 1200×630 で、上下に 2 段ずつカードの図柄を 5 枚並べ、中央の横長の領域にサイト名と副題を置く。
  * banner.svg は図柄が数枚ずつ順に動く（SMIL）。GitHub は README の SVG を <img> で表示し、スクリプトも
  * 外部のフォントも読まないので、図柄は時刻ごとのコマを書き出して表示を切り替え、文字は使う字だけの
  * フォントを Google Fonts から取って埋め込む（Fira Mono・Noto Sans JP、どちらも SIL OFL 1.1）。
- * og.png は動かない版の SVG を Edge（なければ環境変数 BROWSER のブラウザ）のヘッドレスで撮る
+ * og.png は動かない SVG を Edge（なければ環境変数 BROWSER のブラウザ）のヘッドレスで撮る
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -55,7 +55,7 @@ function vis(s: number, e: number, on: boolean): string {
   return `<animate attributeName="visibility" dur="${CYCLE}s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;${kt(s / CYCLE)};${kt(e / CYCLE)}" values="${a};${b};${a}"/>`;
 }
 
-/** 1 枚の図柄のコマ。動かさない版は t = 0 の絵だけ */
+/** 1 枚の図柄のコマ。静止画の場合は t = 0 の絵だけ */
 function tileArt(i: number, animate: boolean): string {
   const key = TILES[i];
   if (!animate) return `<g>${frame(key, 0, `${i}`)}</g>`;
@@ -112,7 +112,7 @@ function svg(animate: boolean, mono: string, jp: string): string {
   TILES.forEach((_, i) => {
     tiles.push(tile(i, PAD + (i % 5) * (TW + GAP), rows[Math.floor(i / 5)], animate));
   });
-  /* 中央の帯: ロゴとサイト名を 1 行に並べ、その下に副題。Fira Mono の字幅は 0.6 em */
+  /* 中央の横長の領域: ロゴとサイト名を 1 行に並べ、その下に副題。Fira Mono の字幅は 0.6 em */
   const cy = H / 2,
     fs = 70,
     logo = 56,

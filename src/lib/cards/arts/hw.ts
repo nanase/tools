@@ -7,7 +7,7 @@ const X0 = 4,
   Y0 = 3,
   C = 3,
   NC = 14;
-/** 2 の書き順（升目の座標） */
+/** 2 の書き順（マス目の座標） */
 const STROKE: Pt[] = (() => {
   const p: Pt[] = [];
   for (let i = 0; i <= 14; i++) {
@@ -19,7 +19,7 @@ const STROKE: Pt[] = (() => {
   for (let i = 1; i <= 8; i++) p.push([3.4 + (7.4 * i) / 8, 11]);
   return p;
 })();
-/** インクの付く升: 列・行・書き始めてから付くまでの割合・濃さ */
+/** インクの付くマス: 列・行・書き始めてから付くまでの割合・濃さ */
 const INK: [number, number, number, number][] = [];
 for (let j = 0; j < NC; j++)
   for (let i = 0; i < NC; i++) {
@@ -52,7 +52,7 @@ const PEN = P('fs', 'M0 0L8 -4.3H31V4.3H8Z') + P('fb', 'M14 -4.3H31V4.3H14Z', ' 
 const lean = (y: number): number =>
   Math.min(53, ((Math.asin(Math.min(1, Math.max(0, (y - 3.8) / 31.3))) - 0.138) * 180) / Math.PI);
 
-/* 手書き文字認識: 升目にペンで 2 を書く。右の 3 つは平均・重み・近傍の答えで、書くにつれて変わる。
+/* 手書き文字認識: マス目にペンで 2 を書く。右の 3 つは平均・重み・近傍の答えで、書くにつれて変わる。
    止まっている絵は書き終わる直前で、1 つだけ 7 と答えている */
 export function art(t: number): string {
   const u = mod(t + 2.35, loop),

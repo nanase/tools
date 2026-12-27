@@ -1,5 +1,5 @@
 /*
- * ページの入口（client.ts）を読み込むテストで、操作と計算の返事を試験から起こすための代わり。
+ * ページのエントリポイント（client.ts）を読み込むテストで、操作と計算の応答をテストから発生させるための代わり。
  * dom と Choice は vi.mock の中でこのファイルを読み込んで使い、Worker は stubWorker() で置く
  */
 import { vi } from 'vitest';
@@ -16,7 +16,7 @@ export function fakeDom() {
   return { $, $$: () => [], setText: () => {}, setHtml: () => {} };
 }
 
-/** Choice の代わり。群のセレクタごとに、選んだときの処理を picks へ控える。要素は fakeDom の $ で取ったもの */
+/** Choice の代わり。群のセレクタごとに、選んだときの処理を picks へ記録する。要素は fakeDom の $ で取ったもの */
 export function fakeChoice(picks: Map<string, (v: string) => void>) {
   return class {
     constructor(root: { sel: string }, f: (v: string) => void) {
@@ -25,7 +25,7 @@ export function fakeChoice(picks: Map<string, (v: string) => void>) {
   };
 }
 
-/** Worker の代わりを置く。返すのは、最後に送った依頼の番号と、返事と失敗（計算の例外・読み込めない）を渡す手段 */
+/** Worker の代わりを置く。返すのは、最後に送った依頼の番号と、応答と失敗（計算の例外・読み込めない）を渡す手段 */
 export function stubWorker() {
   let worker: {
     onmessage: (e: { data: unknown }) => void;
@@ -50,7 +50,7 @@ export function stubWorker() {
     send: (data: object) => worker?.onmessage({ data }),
     /** 計算の例外（message のある ErrorEvent） */
     fail: () => worker?.onerror({ message: 'Uncaught Error: boom', preventDefault: () => {} }),
-    /** スクリプトを読み込めない（素の Event。以後の依頼に返事をしない） */
+    /** スクリプトを読み込めない（素の Event。以後の依頼に応答しない） */
     gone: () => worker?.onerror({ preventDefault: () => {} }),
   };
 }

@@ -1,5 +1,5 @@
 /**
- * 胴の模型（DOM に依存しない）。低い周波数は Christensen・Vistisen (1980) の 2 自由度の模型
+ * 胴のモデル（DOM に依存しない）。低い周波数は Christensen・Vistisen (1980) の 2 自由度のモデル
  * （表板の第 1 モードとサウンドホールの空気の振動が胴の空気でつながる）、高い周波数は
  * Woodhouse (2004) の「統計的なギター」にならい、板の理論のモード密度と平均の駆動点アドミタンスに合う
  * 乱数のモードで表す。駒の位置での力 → 速度（アドミタンス）と、1 m 先の音圧を返す
@@ -50,7 +50,7 @@ export interface BodySpec {
   dh: number;
 }
 
-/* ---------- 模型の定数 ---------- */
+/* ---------- モデルの定数 ---------- */
 /** 表板の第 1 モードの等価質量のうち、表板の質量の割合 */
 const MASS_FRAC = 0.41;
 /** 等価なピストンの面積 ÷ 表板の面積（Christensen・Vistisen: 550 cm² ÷ 1400 cm²） */
@@ -94,7 +94,7 @@ export const R_MIC = 1;
 /** 統計的なモードの放射: 駒の速度に対する表板の平均の速度の割合と、放射効率の下限 */
 const RAD_K = 0.8,
   SIG0 = 0.05;
-/** 乱数の種（同じ設定なら同じ胴） */
+/** 乱数のシード（同じ設定なら同じ胴） */
 const SEED = 20040928;
 
 /** 統計的なモード */
@@ -111,7 +111,7 @@ export interface StatMode {
   G: number;
 }
 
-/** 胴の模型の値 */
+/** 胴のモデルの値 */
 export interface Body {
   spec: BodySpec;
   /** 表板の等価質量 [kg]・等価ピストン面積 [m²]・剛性 [N/m] */
@@ -163,7 +163,7 @@ function dpoly(b: Body, s: Cx): [Cx, Cx] {
   return [d, add(mul(da, bb), mul(a, db))];
 }
 
-/** 胴の模型を作る */
+/** 胴のモデルを作る */
 export function makeBody(spec: BodySpec): Body {
   const ty = bodyTypeOf(spec.type),
     w = woodOf(spec.wood),
@@ -254,7 +254,7 @@ function yMode(m: StatMode, w: Cx): Cx {
   return div(iw, scl(den, m.m));
 }
 
-/** 2 自由度の模型の駒のアドミタンス iω b / (m_p (a b − ω_c⁴))（e^{iωt}、ω は複素数でもよい） */
+/** 2 自由度のモデルの駒のアドミタンス iω b / (m_p (a b − ω_c⁴))（e^{iωt}、ω は複素数でもよい） */
 export function yCv(b: Body, w: Cx): Cx {
   const iw = cx(-w.im, w.re),
     w2 = mul(w, w),
@@ -269,14 +269,14 @@ const SIN2 =
   TH_HIST.reduce((a, v, k) => a + v * Math.sin(((-85 + 10 * k) * Math.PI) / 180) ** 2, 0) /
   TH_HIST.reduce((a, v) => a + v, 0);
 /**
- * 2 自由度の模型の駒の、表板に平行な向きの速度 ÷ 垂直な向きの速度。2 つのモードも統計的なモードと同じ分布で傾くとし、
+ * 2 自由度のモデルの駒の、表板に平行な向きの速度 ÷ 垂直な向きの速度。2 つのモードも統計的なモードと同じ分布で傾くとし、
  * 平均の sin² の角度（約 31°）の tan とする
  */
 export const CV_H = Math.sqrt(SIN2 / (1 - SIN2));
 
 /**
  * 駒のアドミタンス（速度 ÷ 力） [s/kg]。pol 0 は表板に垂直、1 は表板に平行の向き。
- * 2 自由度の模型は、平行の向きには垂直の CV_H 倍だけ動く
+ * 2 自由度のモデルは、平行の向きには垂直の CV_H 倍だけ動く
  */
 export function admittance(b: Body, w: Cx, pol: 0 | 1): Cx {
   let y = pol ? scl(yCv(b, w), CV_H * CV_H) : yCv(b, w);
@@ -287,7 +287,7 @@ export function admittance(b: Body, w: Cx, pol: 0 | 1): Cx {
   return y;
 }
 
-/** 2 自由度の模型の放射を高い周波数で落とす 2 次の低域通過の境目 [Hz]（その上は統計的なモードが受け持つ） */
+/** 2 自由度のモデルの放射を高い周波数で落とす 2 次の低域通過の境目 [Hz]（その上は統計的なモードが受け持つ） */
 export const cvLp = (b: Body): number => 1.6 * b.fpl;
 
 /** 1 m 先の音圧 ÷ 駒への垂直の力 [Pa/N]（周波数 f [Hz]、表示用） */

@@ -1,6 +1,6 @@
 /**
- * 音声ファイルを選ぶ・枠へ落とすと、先頭の数秒を読み込む。ページごとの違いは、使う AudioContext と、復号した音から取り出す形
- * （take）、読み込めたあとの動き（onLoad）として受け取る。知らせの文（読み込み中・ファイル名と長さ・読めなかったとき）は共通。
+ * 音声ファイルを選ぶ・パネルへ落とすと、先頭の数秒を読み込む。ページごとの違いは、使う AudioContext と、復号した音から取り出す形
+ * （take）、読み込めたあとの動き（onLoad）として受け取る。メッセージ（読み込み中・ファイル名と長さ・読めなかったとき）は共通。
  * ファイルの行を出していない入力のときは、読み込み中と失敗を行の外（away）にも出す。
  * 1 回読み込んで持つ入力で、capture.ts の AudioIn（ファイルを再生しながら解析器へ流し続ける入力）とは別のもの
  */
@@ -10,11 +10,11 @@ export interface AudioFileOpts {
   /** ファイルを選ぶ <input type="file"> と、それを開くボタン */
   input: HTMLInputElement;
   button: Element;
-  /** ファイルを落とす枠。落とせるあいだ drop クラスを付ける */
+  /** ファイルを落とすパネル。落とせるあいだ drop クラスを付ける */
   drop: HTMLElement;
-  /** 知らせを出す要素。読めなかったときは er クラスを付ける */
+  /** メッセージを出す要素。読めなかったときは er クラスを付ける */
   msg: Element;
-  /** ファイルの行の外に知らせを出す要素と、行を出しているか。省くと行の中だけで知らせる */
+  /** ファイルの行の外にメッセージを出す要素と、行を表示しているか。省略すると行の中だけで知らせる */
   away?: { msg: Element; shown: () => boolean };
   /** ファイルを渡されるたびに呼ぶ。返した関数が読み込めたときに真なら、取り出すだけにして onLoad を呼ばない（入力を切り替えない） */
   holdSwitch?: () => () => boolean;
@@ -22,7 +22,7 @@ export interface AudioFileOpts {
   max: number;
   /** 復号に使う AudioContext。作れなければ null か例外（その環境では音声を扱えない） */
   context: () => BaseAudioContext | null;
-  /** 復号した音から、ページの持つ形へ取り出す。n は max 秒までの標本の数。例外を投げたら、読めなかったものとする */
+  /** 復号した音から、ページの持つ形へ取り出す。n は max 秒までのサンプルの数。例外を投げたら、読めなかったものとする */
   take: (b: AudioBuffer, n: number) => void;
   /** 読み込めたあと */
   onLoad: () => void;
@@ -62,7 +62,7 @@ export function bindAudioFile(o: AudioFileOpts): () => void {
       /* 作れない環境 */
     }
     if (!a) {
-      tell('この環境では音声を扱えません', 'er');
+      tell('この環境では音声を扱えません。', 'er');
       return;
     }
     tell('読み込み中…', 'busy');
@@ -73,7 +73,7 @@ export function bindAudioFile(o: AudioFileOpts): () => void {
       tell(`${f.name}${o.sep ?? '・'}${b.duration <= o.max ? `${b.duration.toFixed(1)} 秒` : `先頭 ${o.max} 秒`}`, '');
     } catch {
       if (mine !== job) return;
-      tell('このファイルを読み込めませんでした（WAV・MP3・FLAC など）', 'er');
+      tell('このファイルを読み込めませんでした。WAV・MP3・FLAC などの音声ファイルを選んでください。', 'er');
       return;
     }
     if (!held?.()) o.onLoad();

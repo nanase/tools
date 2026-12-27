@@ -1,8 +1,8 @@
 ---
 /**
- * 区切りボタンの群（.seg）。枠の右上（slot="aux"）や図の上に置き、button[data-v] のうち 1 つを aria-pressed で選ぶ。
+ * セグメントボタンのグループ（.seg）。パネルの右上（slot="aux"）や図の上に置き、button[data-v] のうち 1 つを aria-pressed で選ぶ。
  * 動作は lib/ui/choice.ts の Choice（new Choice($('#{id}'), fn)）。見た目は site.css の .seg。
- * 項目名と ↺ を持つパラメータ表の行は ChoiceRow を使う（ChoiceRow も区切りボタンはこの部品で描く）。
+ * 項目名と ↺ を持つパラメータ表の行は ChoiceRow を使う（ChoiceRow もセグメントボタンはこの部品で描く）。
  * 押して動かすだけのボタン（保存など）を包む .seg は、この部品の外で書く
  */
 import type { ChoiceList, ChoiceValue } from '@lib/ui/choice';

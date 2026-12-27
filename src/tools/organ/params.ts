@@ -101,7 +101,10 @@ export const SWELL: ParamDef = {
   },
   fix: (v) => {
     const w = Math.round(Math.min(100, Math.max(0, v)));
-    return [w, w !== Math.round(v) ? `${Math.round(v)} % は範囲外のため${w ? '上限' : '下限'} ${w} % にしました` : ''];
+    return [
+      w,
+      w !== Math.round(v) ? `${Math.round(v)} % は範囲外のため${w ? '上限' : '下限'} ${w} % にしました。` : '',
+    ];
   },
   bad: '数値を入力してください（例: 50）。',
   pre: [

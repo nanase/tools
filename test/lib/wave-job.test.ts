@@ -6,12 +6,12 @@ interface TestJob extends WaveJob {
   tag: string;
 }
 
-/** 枠（details）と WaveView の代わり。枠の開閉と、渡された音を控える */
+/** パネル（details）と WaveView の代わり。パネルの開閉と、渡された音を記録する */
 function viewOf() {
   const handlers: (() => void)[] = [];
   const box = {
     open: false,
-    /** 見出しで閉じる動きの間の印（data-closing）が入る */
+    /** 見出しで閉じる動きの間のフラグ（data-closing）が入る */
     dataset: {} as Record<string, string>,
     addEventListener: (_t: string, f: () => void) => handlers.push(f),
   };
@@ -23,7 +23,7 @@ function viewOf() {
     box,
     view,
     asView: view as unknown as WaveView,
-    /** 開閉の印（toggle）が届く */
+    /** 開閉のイベント（toggle）が届く */
     toggle,
     /** 閉じて開き直す */
     reopen: () => {
@@ -35,7 +35,7 @@ function viewOf() {
   };
 }
 
-/** Worker の代わり。送られたものを控え、返事は onmessage へ直接渡し、失敗は crash で起こす */
+/** Worker の代わり。送られたものを記録し、応答は onmessage へ直接渡し、失敗は crash で起こす */
 function workerOf() {
   const w = {
     posted: [] as TestJob[],
@@ -64,7 +64,7 @@ afterEach(() => {
 });
 
 describe('WaveJobs', () => {
-  it('枠が閉じている間は頼まず、開いたときに頼む', () => {
+  it('パネルが閉じている間は頼まず、開いたときに頼む', () => {
     const v = viewOf(),
       w = workerOf(),
       job = vi.fn((id: number): TestJob => ({ id, fs: 44100, tag: 'a' }));
@@ -149,7 +149,7 @@ describe('WaveJobs', () => {
     expect(w.posted.map((j) => j.id)).toEqual([1]);
   });
 
-  it('最新の依頼への返事だけを描き、古い返事は捨てる', () => {
+  it('最新の依頼への応答だけを描き、古い応答は捨てる', () => {
     const v = viewOf(),
       w = workerOf(),
       y1 = new Float32Array(4),
@@ -287,7 +287,7 @@ describe('WaveJobs', () => {
     const jobs = new WaveJobs<TestJob>({ view: v.asView, spawn: () => w as unknown as Worker, job });
     jobs.render();
     vi.advanceTimersByTime(30);
-    /* 動きが終わるまで、枠は open のまま */
+    /* 動きが終わるまで、パネルは open のまま */
     v.box.dataset.closing = '1';
     vi.advanceTimersByTime(200);
     expect(job).not.toHaveBeenCalled();
@@ -320,7 +320,7 @@ describe('WaveJobs', () => {
     expect(v.view.set).not.toHaveBeenCalled();
   });
 
-  it('次の状態の依頼を作らなかった（null）ときも、前の状態の返事は描かない', () => {
+  it('次の状態の依頼を作らなかった（null）ときも、前の状態の応答は描かない', () => {
     const v = viewOf(),
       w = workerOf();
     let ask = true;
@@ -339,7 +339,7 @@ describe('WaveJobs', () => {
     expect(v.view.set).not.toHaveBeenCalled();
   });
 
-  it('状態を変えずに閉じた後に届いた返事は描き、開き直しても頼み直さない', () => {
+  it('状態を変えずに閉じた後に届いた応答は描き、開き直しても頼み直さない', () => {
     const v = viewOf(),
       w = workerOf();
     v.box.open = true;
@@ -362,7 +362,7 @@ describe('WaveJobs', () => {
 });
 
 describe('WaveJobs の Worker が作った後に失敗したとき', () => {
-  /** 作った順に Worker の代わりを渡す WaveJobs。開いた枠で、最初の依頼まで進める */
+  /** 作った順に Worker の代わりを渡す WaveJobs。開いたパネルで、最初の依頼まで進める */
   function started(local?: (j: TestJob) => Float32Array) {
     const v = viewOf(),
       workers: ReturnType<typeof workerOf>[] = [];
@@ -382,7 +382,7 @@ describe('WaveJobs の Worker が作った後に失敗したとき', () => {
     return { v, jobs, workers };
   }
 
-  it('知らせて、次の依頼は Worker を作り直して頼む', () => {
+  it('失敗を知らせて、次の依頼は Worker を作り直して頼む', () => {
     const { v, jobs, workers } = started();
     workers[0].crash();
     expect(workers[0].terminated).toBe(true);
@@ -423,7 +423,7 @@ describe('WaveJobs の Worker が作った後に失敗したとき', () => {
     expect(workers[1].posted.map((j) => j.id)).toEqual([2]);
   });
 
-  it('返事を受け取った後の失敗は、知らせない', () => {
+  it('応答を受け取った後の失敗は、知らせない', () => {
     const { v, jobs, workers } = started();
     workers[0].onmessage?.({ data: { id: 1, y: new Float32Array(4) } });
     workers[0].crash();
@@ -433,7 +433,7 @@ describe('WaveJobs の Worker が作った後に失敗したとき', () => {
     expect(workers[1].posted.map((j) => j.id)).toEqual([2]);
   });
 
-  it('前の依頼の返事も待っている間の失敗は知らせず、最新の依頼を作り直した Worker へ 1 度だけ送る', () => {
+  it('前の依頼の応答も待っている間の失敗は知らせず、最新の依頼を作り直した Worker へ 1 度だけ送る', () => {
     const { v, jobs, workers } = started();
     jobs.render();
     vi.advanceTimersByTime(60);
@@ -441,7 +441,7 @@ describe('WaveJobs の Worker が作った後に失敗したとき', () => {
     workers[0].crash();
     expect(v.view.fail).not.toHaveBeenCalled();
     expect(workers[1].posted.map((j) => j.id)).toEqual([2]);
-    /* 捨てた Worker の遅れた返事は、送り直した依頼の返事待ちに数えない */
+    /* 捨てた Worker の遅れた応答は、送り直した依頼の応答待ちに数えない */
     workers[0].onmessage?.({ data: { id: 1, y: new Float32Array(4) } });
     /* 送り直した依頼も失敗したら、知らせる */
     workers[1].crash();

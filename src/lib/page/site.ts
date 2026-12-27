@@ -1,6 +1,6 @@
 /**
  * 全ページ共通の動き: 配色、ツールメニュー、上部バーのページ名。
- * 各ページの入口スクリプトから initSite() を 1 度だけ呼ぶ
+ * 各ページのエントリポイントスクリプトから initSite() を 1 度だけ呼ぶ
  */
 import { $, $$, foldKey } from '../ui/dom';
 import { frameLoop } from '../ui/frame-loop';
@@ -154,7 +154,7 @@ function initMenu(): void {
     select(i);
     tabs[i].focus();
   });
-  /* 図柄は全ページの HTML に入れると重いので、メニューに近づいたときに 1 度だけ読む。読めなければ枠だけ出し、次に開くときに読み直す */
+  /* 図柄は全ページの HTML に入れると重いので、メニューに近づいたときに 1 度だけ読む。読めなければ枠線だけを表示し、次に開くときに読み直す */
   let art = false;
   const loadArt = () => {
     if (art) return;

@@ -17,7 +17,7 @@ export interface ChapterNavOpts {
 interface GoOpts {
   /** 読み上げで知らせる（既定は知らせる） */
   announce?: boolean;
-  /** 章の頭までスクロールする（既定はする） */
+  /** 章の先頭までスクロールする（既定はする） */
   scroll?: boolean;
   /** 章の見出しへフォーカスを移す */
   focus?: boolean;
@@ -164,7 +164,7 @@ export function initChapterNav(root: HTMLElement, o: ChapterNavOpts): void {
   );
   for (const c of chs) io.observe(c);
 
-  // 本文の出典番号 [n] を押したとき、出典の枠が閉じていれば先に開く（開閉は lib/page/tool-page.ts の見出しのボタン）
+  // 本文の出典番号 [n] を押したとき、「出典」パネルが閉じていれば先に開く（開閉は lib/page/tool-page.ts の見出しのボタン）
   const refs = root.querySelector<HTMLElement>('.crefs');
   root.addEventListener('click', (e) => {
     if (!refs?.classList.contains('shut') || !(e.target instanceof Element) || !e.target.closest('a.rf')) return;

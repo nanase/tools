@@ -1,4 +1,4 @@
-/** 録音の出典。components/SoundCredits.astro が、ページの「録音の出典」の枠に出す。加工の詳細は src/tools/spatial-audio/SOURCES.md */
+/** 録音の出典。components/SoundCredits.astro が、ページの「録音の出典」パネルに出す。加工の詳細は src/tools/spatial-audio/SOURCES.md */
 
 export interface Credit {
   /** SOUNDS の id */

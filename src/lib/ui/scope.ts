@@ -24,7 +24,7 @@ export function gridSvg(rows = 6): string {
   return `${g}<rect class="gb" x="0" y="0" width="${SW}" height="${h}"/>`;
 }
 
-/** 窓の横線（1 div ごと）・縦の細かい目盛り・枠。周波数特性の縦線の後ろに足す。h は窓の高さ */
+/** 窓の横線（1 div ごと）・縦の細かい目盛り・枠線。周波数特性の縦線の後ろに足す。h は窓の高さ */
 export function scopeFrame(h: number): string {
   let g = '';
   for (let j = 1; j < 6; j++) g += `<path class="gl" d="M0 ${j * DV}H${SW}"/>`;
@@ -49,7 +49,7 @@ export interface Frame {
   /** 横軸・縦軸の 1 div あたり */
   td: number;
   vd: number;
-  /** トリガレベル（右端の印） */
+  /** トリガレベル（右端のマーク） */
   trig: number;
   ch1: string;
   ch2?: string;

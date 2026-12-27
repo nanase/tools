@@ -1,6 +1,6 @@
 /**
  * 心理音響モデル（DOM に依存しない）。ISO/IEC 11172-3 の Model 2 の考え方を簡略にしたもの:
- * FFT → 1/3 バークの帯 → 位相の予測で調性を見る → 広がりを畳み込む → 帯ごとの信号対マスク比
+ * FFT → 1/3 バークの帯域 → 位相の予測で調性を見る → 広がりを畳み込む → 帯域ごとの信号対マスク比
  */
 import { fftRecurrence } from '@lib/dsp/fft-recurrence';
 import { dbToPower } from '@lib/num/db';
@@ -29,7 +29,7 @@ export interface PsyTable {
   hi: Int32Array;
   P: number;
   S: Float64Array;
-  /** 帯 j が受ける広がりの範囲 */
+  /** 帯域 j が受ける広がりの範囲 */
   sLo: Int32Array;
   sHi: Int32Array;
   norm: Float64Array;
@@ -38,7 +38,7 @@ export interface PsyTable {
   win: Float64Array;
 }
 
-/** N 点の FFT の帯と、sfb（線番号の境界）の対応を作る */
+/** N 点の FFT の帯域と、sfb（線番号の境界）の対応を作る */
 export function psyTable(N: number, fs: number, sfb: readonly number[]): PsyTable {
   const nb = N / 2 + 1,
     z = Float64Array.from({ length: nb }, (_, i) => bark((i * fs) / N)),

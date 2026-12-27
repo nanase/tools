@@ -259,7 +259,7 @@ export class CpAudio {
     const ac = this.ac as BaseAudioContext,
       sr = ac.sampleRate,
       f = mtof(m),
-      /* 3 点の低域通過（1/4・1/2・1/4）で遅れが 1 サンプル増えるので、整数の遅延より 1 サンプル長い周期になる。再生の速さで合わせる */
+      /* 3 点の低域通過（1/4・1/2・1/4）で遅れが 1 サンプル増えるので、整数の遅延より 1 サンプル長い周期になる。再生速度で合わせる */
       N = Math.max(3, Math.floor(sr / f - 1)),
       len = Math.floor(sr * (harp ? 3.5 : 2.6)),
       buf = ac.createBuffer(1, len, sr),

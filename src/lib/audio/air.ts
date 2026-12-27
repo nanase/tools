@@ -65,7 +65,7 @@ export const AIR_N = 4;
 /** 合わせる減衰 [dB]: 吸収がこの大きさになる周波数で ISO 9613-1 の値にそろえる */
 const AIR_FIT_DB = 10;
 
-/** 1 次の低域通過 y = (1 − a) x + a y₋₁ の 1 段の減衰 [dB]（w は 1 標本あたりの角周波数） */
+/** 1 次の低域通過 y = (1 − a) x + a y₋₁ の 1 段の減衰 [dB]（w は 1 サンプルあたりの角周波数） */
 const stageDb = (a: number, w: number) => powerDb((1 - 2 * a * Math.cos(w) + a * a) / ((1 - a) * (1 - a)));
 
 /**
@@ -101,7 +101,7 @@ export function airPole(r: number, fs: number, a: Air = AIR0): number {
 /** airPole の係数 a の低域通過を AIR_N 段通したときの、周波数 f [Hz] での減衰 [dB] */
 export const airPoleDb = (p: number, f: number, fs: number): number => AIR_N * stageDb(p, (2 * Math.PI * f) / fs);
 
-/** AIR_N 段の 1 次の低域通過（係数は標本ごとに変えてよい） */
+/** AIR_N 段の 1 次の低域通過（係数はサンプルごとに変えてよい） */
 export class AirFilter {
   private z = new Float64Array(AIR_N);
   /** 係数 a */

@@ -1,6 +1,6 @@
 /**
- * 全ページを開き、崩れ（はみ出し・重なり・文字の切れ・見えない要素）を探す。前後を比べず、どの版でも成り立つ条件で判定する。
- * 使い方は DEVELOPMENT.md の「崩れの検査」
+ * 全ページを開き、崩れ（はみ出し・重なり・文字の切れ・見えない要素）を探す。前後を比べず、どのバージョンでも成り立つ条件で判定する。
+ * 使い方は DEVELOPMENT.md の「レイアウト崩れの検査」
  *
  *   bun run build && bun run layout [ページ…]
  *     --width 412t,1000,1280   幅（t はスマホとしてタッチを有効にする）。既定を置き換える
@@ -41,7 +41,7 @@ const TOL = 1;
 const SHARED = ['.rail', '.foot'];
 /**
  * 既定・a・b で閉じている部品。中は「メニュー」の状態で見て、既定・a・b では閉じていることだけを見る。
- * 中だけに効く変更（メニューの図柄など）では、既定・a・b を調べ直さずに済む（scripts/local-checks-scope.ts の MENU_ROOTS）
+ * 中だけに影響する変更（メニューの図柄など）では、既定・a・b を調べ直さずに済む（scripts/local-checks-scope.ts の MENU_ROOTS）
  */
 const CLOSED = ['#menu'];
 /** 畳んだところを開いてから調べるまでの仮想時間 [ms] */
@@ -351,7 +351,7 @@ async function shoot(h: PageHandle, name: string, fs: Found[]): Promise<Map<stri
   } catch (e) {
     log(`  ${name} を撮れませんでした: ${String(e).slice(0, 200)}`);
   } finally {
-    /* 印を消し、仮想時間を止め直す（このあと調べ直すことがある） */
+    /* マークを消し、仮想時間を止め直す（このあと調べ直すことがある） */
     await h.run(`document.querySelector('[data-layout-marks]')?.remove()`).catch(() => undefined);
     await h.s('Emulation.setVirtualTimePolicy', { policy: 'pause' }).catch(() => undefined);
   }
@@ -471,14 +471,14 @@ interface PageResult {
   skipped: Skip[];
   /** 調べた状態の数（組み合わせごとに数える） */
   checked: number;
-  /** ページが出した例外とコンソールのエラー（崩れとは数えない）。頭に開いた回の名前を付ける */
+  /** ページが出した例外とコンソールのエラー（崩れとは数えない）。先頭に開いた回の名前を付ける */
   errors: string[];
   ms: number;
   /** 開いた回を合わせた実時間の内訳 */
   phases: Phases;
   /** 開いた回ごとの実時間（用意・組み合わせと状態・開き直し） */
   visits: { label: string; ms: number }[];
-  /** 失敗した回か、調べられなかった状態がある。時間が短く出るので控えに書かない */
+  /** 失敗した回か、調べられなかった状態がある。時間が短く出るので記録に書かない */
   partial: boolean;
 }
 interface Skip {
@@ -505,7 +505,7 @@ async function record(page: string, origin: string): Promise<PageResult> {
     visits: [],
     partial: false,
   };
-  /** 開いた回の時間を足す。失敗した回も足し、名前に印を付ける */
+  /** 開いた回の時間を足す。失敗した回も足し、名前に目印を付ける */
   const took = (label: string, ph: Phases, t: number, ok: boolean) => {
     res.visits.push({ label: ok ? label : `${label}（失敗）`, ms: Date.now() - t });
     for (const k of PHASES) res.phases[k] += ph[k];
@@ -519,7 +519,7 @@ async function record(page: string, origin: string): Promise<PageResult> {
     wantB = states.includes('b');
   /*
    * a・b の設定は、scripts/behavior.ts と同じ開き方（幅 1280）で開いた直後のページから作る。調べる幅や状態に依らないので、
-   * 1 つの状態だけを流し直しても同じ設定になる。調べる回とは別に開く（調べる回では畳んだところを開くので、それが設定に残りうる）
+   * 1 つの状態だけを実行し直しても同じ設定になる。調べる回とは別に開く（調べる回では折りたたみを開くので、それが設定に残りうる）
    */
   let derived: [string | null, string | null] | null = null;
   if (wantA || wantB) {
@@ -625,8 +625,8 @@ let checked = 0;
 const allowUsed = new Set<number>();
 const times: [string, PageResult][] = [];
 /*
- * 前に流したときの時間の控え（git の共通のフォルダに置き、worktree で共有する）。遅いページから開く。
- * git の外で動かしたときは控えを使わず、名前の順に開く
+ * 前に流したときの時間の記録（git の共通のフォルダに置き、worktree で共有する）。遅いページから開く。
+ * git の外で動かしたときは記録を使わず、名前の順に開く
  */
 const timesPath = (() => {
   try {
@@ -694,7 +694,7 @@ for (const [p, r] of times.slice(0, 5)) {
   log(`    ${r.visits.map((v) => `${v.label} ${sec(v.ms)}`).join('、')}`);
 }
 /*
- * 時間の控えを書き足す。全部の状態を調べ、どの回も失敗しなかったページだけ（状態を絞った回や、途中で止まった回の時間は短い）
+ * 時間の記録を書き足す。全部の状態を調べ、どの回も失敗しなかったページだけ（状態を絞った回や、途中で止まった回の時間は短い）
  */
 if (timesPath && !stateArg) {
   const add = Object.fromEntries(

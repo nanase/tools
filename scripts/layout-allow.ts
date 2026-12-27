@@ -40,7 +40,7 @@ export const ALLOW: Allow[] = [
     kind: 'overlap',
     selector: '.how-g>.how-ar',
     pair: '.how .how-b',
-    why: 'しくみの枠（HowSteps）。端の矢印を、まだスクロールできる側の工程の図に重ねて置く作り（design/page.md の「しくみの枠」）',
+    why: '「しくみ」パネル（HowSteps）。端の矢印を、まだスクロールできる側の工程の図に重ねて置く作り（design/page.md の「しくみのパネル」）',
   },
   {
     page: '*',

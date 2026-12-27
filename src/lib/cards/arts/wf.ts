@@ -2,7 +2,7 @@ import { ease, mod, P, pl, r1 } from '../draw';
 
 export const loop = 6;
 
-/* 波形と音色: 矩形波・のこぎり波・三角波の順に移っていく波形と、その倍音の棒。倍音の高さは、小さな絵で見えるように
+/* 波形と音色: 矩形波・のこぎり波・三角波の順に移っていく波形と、その倍音のバー。倍音の高さは、小さな絵で見えるように
    振幅の 0.6 乗にした */
 type Shape = readonly [rise: number, top: number, fall: number];
 const SHAPES: readonly Shape[] = [

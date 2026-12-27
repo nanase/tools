@@ -1,6 +1,6 @@
 /**
  * デモザイクのテスト画像を、GPU のパストレーシングで描いて PNG にする。場面は scripts/demosaic-scene/<名前>.glsl。
- *   bun run data:demosaic-scene <名前> <出力.png> [1 画素の標本の数] [倍率]
+ *   bun run data:demosaic-scene <名前> <出力.png> [1 画素のサンプルの数] [倍率]
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { launchHeadless } from '../headless';

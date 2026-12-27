@@ -117,7 +117,7 @@ export const seg = (cls: string, a: Pt, b: Pt): string =>
 
 /**
  * 色の変数と、材質の面の塗りの CSS。mat は材質ごとに「上 +X +Y」の 3 色を明るいテーマと暗いテーマで、
- * one は 1 色の変数を明るい・暗いで持つ。P の中だけに効く
+ * one は 1 色の変数を明るい・暗いで持つ。P の中だけに適用される
  */
 export function palette(
   P: string,

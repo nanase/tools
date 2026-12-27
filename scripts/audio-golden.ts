@@ -1,6 +1,6 @@
 /**
- * ページが実際に鳴らす音を記録し、前後で比べる（音の出力の固定）。音の配線を組み直す前に記録しておき、組み直した後に比べる。
- * 使い方は DEVELOPMENT.md の「音の出力の固定」
+ * ページが実際に鳴らす音を記録し、前後で比べる（音の出力の記録）。音の配線を組み直す前に記録しておき、組み直した後に比べる。
+ * 使い方は DEVELOPMENT.md の「音の出力の記録」
  *
  *   bun run dev                                          # 別の端末で開発サーバを起動しておく
  *   bun run audio-golden save <保存先> [場面…]            記録する。保存先は空か、まだないフォルダ
@@ -13,7 +13,7 @@
  *
  * 場面は scripts/loudness-scenes.ts と同じ。ヘッドレスの Edge（なければ環境変数 BROWSER のブラウザ）で開き、
  * AudioContext の出口の手前に挟んだ AudioWorklet（scripts/audio-tap.ts）で左右の PCM を取り出し、
- * 聞こえの大きさ（LUFS）とスペクトルの包絡（1/3 オクターブごとの dB）にして保存する。
+ * ラウドネス（LUFS）とスペクトルの包絡（1/3 オクターブごとの dB）にして保存する。
  * 本物の AudioContext は実時間で鳴るので、PCM は回ごとに揺れる。揺れを減らすため、次の 3 つを固定する
  * - Math.random を種付きにする（scripts/behavior-page.ts の prelude と同じ式、同じ種）
  * - 日時を 2026-01-01 09:00 JST から始める（進む速さは実時間）
@@ -31,7 +31,7 @@ import { failUsage, needDevServer, needEmptyDir, takeFlag, takeOpt } from './lib
 import { integrated } from './loudness-meter';
 import { SCENES } from './loudness-scenes';
 
-/** 乱数の種 */
+/** 乱数のシード */
 const SEED = 1;
 /** 日時の始まり（2026-01-01 00:00 UTC = 09:00 JST）[ms] */
 const EPOCH_MS = 1767225600000;

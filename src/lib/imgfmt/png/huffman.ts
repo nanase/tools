@@ -9,7 +9,7 @@ export const MAX_BITS = 15;
 /**
  * 出現回数 freq から、長さ maxLen 以下の符号長を作る。木は回数の少ない 2 つを順に束ねて作り（K.2、図 K.1）、
  * 長すぎる符号は葉を浅い所へ移して詰める（図 K.3）。使う記号が 2 つ未満なら記号 0・1 を足して長さ 1 の符号を 2 つにする
- * （zlib の build_tree と同じく、復号器が不完全な符号を嫌っても通るように）
+ * （zlib の build_tree と同じく、デコーダが不完全な符号を嫌っても通るように）
  */
 export function codeLengths(freq: ArrayLike<number>, maxLen: number): Uint8Array {
   const n = freq.length,

@@ -1,4 +1,4 @@
-/** 入力の枠（テスト信号）とモニタの枠の入力の定義。オシロスコープとスペクトラムアナライザで共有する */
+/** 入力のパネル（テスト信号）とモニタのパネルの入力の定義。オシロスコープとスペクトラムアナライザで共有する */
 import { linList } from '@lib/num/eseries';
 import { intMinus as dbIn, type ParamDef, type ParamFormat } from '@lib/ui/param-def';
 
@@ -19,7 +19,7 @@ export const TF_PARAM: ParamDef & { k: InKey } = {
   v: 1000,
   series: 12,
   ph: '例 1k',
-  bad: '読めない値です（例 440・1k・1k5・1e3）',
+  bad: '数値を入力してください（例: 440・1k・1k5・1e3）。',
   pre: [
     [100, '100'],
     [440, '440'],
@@ -34,7 +34,7 @@ export const VOL_PARAM: ParamDef & { k: InKey } = {
   nm: 'A',
   sym: '<i>A</i>',
   name: '音量',
-  sub: 'スピーカへ出す大きさ（0 dB = 入力と同じ大きさ）',
+  sub: 'スピーカの出力レベル（0 dB で入力と同じ大きさ）',
   unit: 'dB',
   min: -60,
   max: 0,
@@ -47,9 +47,9 @@ export const VOL_PARAM: ParamDef & { k: InKey } = {
   fix: (v) => {
     const c = Math.min(0, Math.max(-60, v)),
       w = Math.round(c);
-    return [w, c === v ? '' : `${dbIn(v)} dB は範囲外のため${w === 0 ? '上限' : '下限'} ${dbIn(w)} dB にしました`];
+    return [w, c === v ? '' : `${dbIn(v)} dB は範囲外のため${w === 0 ? '上限' : '下限'} ${dbIn(w)} dB にしました。`];
   },
-  bad: '読めない値です（例 −6・−20）',
+  bad: '数値を入力してください（例: −6・−20）。',
   pre: [],
 };
 

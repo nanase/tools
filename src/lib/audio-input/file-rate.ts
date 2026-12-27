@@ -7,7 +7,7 @@ export function fileRate(d: ArrayBuffer): number {
     n = d.byteLength,
     tag = (i: number) => String.fromCharCode(...new Uint8Array(d, i, 4));
   if (n < 22) return 0;
-  /* fLaC の印（4）・区画の見出し（4）・区画の大きさなど（10）の後に、20 ビットで入っている */
+  /* fLaC のマーク（4）・ブロックのヘッダ（4）・ブロックの大きさなど（10）の後に、20 ビットで入っている */
   if (tag(0) === 'fLaC') return v.getUint32(18) >>> 12;
   if (tag(0) !== 'RIFF' || tag(8) !== 'WAVE') return 0;
   for (let i = 12; i + 16 <= n; ) {

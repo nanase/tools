@@ -116,7 +116,7 @@ export class WorkletHost {
   }
 
   /**
-   * 待つ間の操作で resume する。呼び出し側が押し直しを取りやめて ready() を呼ばなくても、その操作の中で動かしておく
+   * 待つ間の操作で resume する。呼び出し側が押し直しを中止して ready() を呼ばなくても、その操作の中で動かしておく
    * （wake の受け口は最初に離したときに外れる）
    */
   private readonly onGesture = (): void => {

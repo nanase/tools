@@ -1,8 +1,8 @@
 /**
  * I2C と SPI のページの再生の部品。設定が変わるたびに 1 回の通信を模擬し、その記録を再生位置に合わせて描く。
- * 開いた直後から再生し、終わりで少し止まってから頭へ戻る。
+ * 開いた直後から再生し、終わりで少し止まってから先頭へ戻る。
  * 再生バー（#tp-pp・#tp-home・#tp-back・#tp-step・#tp-trk と、#tp-fill・#tp-th・#tp-a・#tp-b・#tp-t の表示）の配線と、
- * 模擬の取りまとめ・時計を受け持つ。模擬・結果の表示・図の描き方はページが hooks で渡す。
+ * 模擬の取りまとめ・時計を担当する。模擬・結果の表示・図の描き方はページが hooks で渡す。
  * 手順を 1 つずつ進める再生（lib/ui/step-player.ts・StepTransport.astro）とは別物で、こちらは連続した時間を動く。
  * 再生バーのマークアップは、手順の再生の部品と id を合わせて i2c.astro・spi.astro が持つ
  */
@@ -29,13 +29,13 @@ export interface BusPlayerHooks<S extends BusSim> {
   root: Element;
   /** 状態の文字（#i2-st など）と LED（#i2-led など）の selector */
   status: { text: string; led: string };
-  /** 再生の速さの初めの値（1 クロックの時間に対する倍率 / 秒） */
+  /** 再生速度の初めの値（1 クロックの時間に対する倍率 / 秒） */
   rate: number;
   /** 今の設定から 1 回の通信を模擬する。設定が変わった同じフレームの分をまとめて 1 回だけ呼ぶ */
   simulate(): S;
   /** 前後のボタンが止まる時刻（昇順） */
   stops(s: S): number[];
-  /** 模擬のたびに、結果の表示などを更新する。pt は頭へ戻した後の位置 */
+  /** 模擬のたびに、結果の表示などを更新する。pt は先頭へ戻した後の位置 */
   show(s: S): void;
   /** 再生バーの「今のクロック / 全クロック」。stops は stops(s) の値 */
   clocks(s: S, pt: number, stops: number[]): [number, number];

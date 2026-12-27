@@ -1,5 +1,5 @@
 /**
- * 画像ファイルの読み込み（ファイルを選ぶ・枠へ落とす）。画素は RGBA 8 ビットで返す。
+ * 画像ファイルの読み込み（ファイルを選ぶ・領域へドロップする）。画素は RGBA 8 ビットで返す。
  * JPEG・PNG・GIF・画像の破損・画像の縮小・畳み込み・デモザイク・法線マップのページで使う
  */
 
@@ -32,13 +32,13 @@ export interface LoadOpts {
   smoothing?: ImageSmoothingQuality;
 }
 
-/** ファイルを画像として読む。読めなければ例外。バイト列も返すので、読む間に元のファイルの写しを持つ */
+/** ファイルを画像として読む。読めなければ例外。バイト列も返すので、読む間に元のファイルのコピーを持つ */
 export async function loadImage(f: File, o: LoadOpts): Promise<LoadedImage> {
   const bytes = new Uint8Array(await f.arrayBuffer());
   return { ...(await rasterize(new Blob([bytes]), f.name, o)), bytes };
 }
 
-/** loadImage と同じに読むが、ファイルをそのままデコーダへ渡し、バイト列は返さない（大きな画像で写しを持たない） */
+/** loadImage と同じに読むが、ファイルをそのままデコーダへ渡し、バイト列は返さない（大きな画像でコピーを持たない） */
 export function loadPixels(f: File, o: LoadOpts): Promise<LoadedPixels> {
   return rasterize(f, f.name, o);
 }
@@ -87,7 +87,7 @@ function viewBoxSize(svg: Element): [number, number] | null {
 /**
  * width か height が無い SVG に、大きさを書き足す。割合と auto は無いものとする。直す所が無ければ元のファイルを返す。
  * - viewBox が無ければ SVG_SIZE。書き足さないと、Chrome は引き伸ばして描くときに縦横の比を崩し、右や下を塗り残す
- * - viewBox があれば、その比に合わせる（両方無ければ SVG_SIZE の枠に収まる大きさ。片方だけ無ければ、もう片方から比で決める）。
+ * - viewBox があれば、その比に合わせる（両方無ければ SVG_SIZE の範囲に収まる大きさ。片方だけ無ければ、もう片方から比で決める）。
  *   viewBox の比しか持たない SVG は、Firefox では大きさ 0 と扱われ、読めない画像になるおそれがある
  * 文字は UTF-8 として読むので、ほかの文字コードを宣言したファイルは直さない
  */
@@ -147,13 +147,13 @@ export function loadImageElement(f: File): Promise<HTMLImageElement> {
 
 export interface BindOpts {
   /**
-   * ドラッグの受け方。既定は、ファイルを引きずっている間だけ枠を光らせ、枠から出たら消す。
-   * false なら、何を引きずっていても枠を光らせ、子へ移るたびに消す
+   * ドラッグの受け方。既定は、ファイルを引きずっている間だけ領域を光らせ、領域から出たら消す。
+   * false なら、何を引きずっていても領域を光らせ、子へ移るたびに消す
    */
   strictDrag?: boolean;
 }
 
-/** ファイルの選択とドロップをつなぐ。ドロップの間は枠に .drop を付ける。btn が無ければ選択の窓は呼び出し側が開く */
+/** ファイルの選択とドロップをつなぐ。ドロップの間は領域に .drop を付ける。btn が無ければ選択のダイアログは呼び出し側が開く */
 export function bindFileInput(
   btn: HTMLElement | null,
   input: HTMLInputElement,

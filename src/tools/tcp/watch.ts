@@ -37,7 +37,7 @@ export class Watch {
   readonly acts = new Acts();
   readonly cuts = new Map<Flow, Cut>();
   readonly lost = new Map<Pkt, Lost>();
-  /** 再生の速さの倍率。目標へなめらかに近づける */
+  /** 再生速度の倍率。目標へなめらかに近づける */
   factor = 1;
   /** 画面の 1 秒に進む時間 [s] */
   speed = 1 / 30;

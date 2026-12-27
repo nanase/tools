@@ -1,6 +1,6 @@
 /**
- * デモザイクと画像の畳み込みの手持ちの画像: 読めないファイルの知らせ、選び直し、読み込みの順。
- * ページの入口（client.ts）をそのまま読み込み、画面の部品だけを偽物にする
+ * デモザイクと画像の畳み込みで、ユーザーが選んだ画像: 読めないファイルのメッセージ、選び直し、読み込みの順。
+ * ページのエントリポイント（client.ts）をそのまま読み込み、画面の部品だけをモックにする
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -37,7 +37,7 @@ const { page } = await vi.hoisted(async () => {
 
 vi.mock('../src/lib/ui/dom', () => ({
   $: page.el,
-  /* デモザイクの「画素の計算」の 5 × 5 の升だけは、数が要る */
+  /* デモザイクの「画素の計算」の 5 × 5 のマスだけは、数値が必要 */
   $$: (s: string) => (s === '.dm-c' ? Array.from({ length: 25 }, () => page.fake()) : []),
   esc: (s: string) => s,
   setText: () => undefined,
@@ -195,7 +195,7 @@ async function openPage(
   const input = page.el('#fileIn');
   const dialog = vi.fn();
   input.click = dialog;
-  /** 画像の種類のボタンを押す。すでに選んでいるボタン（chosen）を押しても、選択肢の部品は知らせを送らない */
+  /** 画像の種類のボタンを押す。すでに選んでいるボタン（chosen）を押しても、選択肢の部品はメッセージを送らない */
   const press = (v: string, chosen = false) => {
     if (v === 'own') page.el('#p-src button[data-v="own"]').fire('click');
     if (!chosen) page.choices.get(page.el('#p-src'))?.(v);
@@ -209,7 +209,7 @@ async function openPage(
       const i = scenes.findIndex((x) => x.name === name);
       scenes.splice(i, 1)[0][r]();
     },
-    /** 読み込み中の印が見えているか */
+    /** 読み込み中のマークが見えているか */
     busy: () => !page.el('#cv-busy').hidden,
     /** 結果の CPSNR の表示 */
     psnr: (): string => page.el('#s-ps').textContent,
@@ -265,7 +265,7 @@ describe.each(['demosaic', 'image-convolution'] as const)('%s の読めない画
     expect(p.selected()).toBeUndefined();
   });
 
-  it('読める画像を選び直すと知らせを消す', async () => {
+  it('読める画像を選び直すとメッセージを消す', async () => {
     const p = await openPage(tool);
     await p.choose('broken.png', 'image/png');
     expect(p.msg()).not.toBe('');
@@ -281,7 +281,7 @@ describe.each(['demosaic', 'image-convolution'] as const)('%s の読めない画
     expect(p.msg()).toBe('');
   });
 
-  it('手持ちの画像からほかの画像へ切り替えると知らせを消す', async () => {
+  it('ユーザーが選んだ画像からほかの画像へ切り替えるとメッセージを消す', async () => {
     const p = await openPage(tool);
     await p.choose('ok.png', 'image/png');
     await p.choose('broken.png', 'image/png');
@@ -291,14 +291,14 @@ describe.each(['demosaic', 'image-convolution'] as const)('%s の読めない画
   });
 });
 
-describe.each(['demosaic', 'image-convolution'] as const)('%s の手持ちの画像の選び直し', (tool) => {
+describe.each(['demosaic', 'image-convolution'] as const)('%s のユーザーが選んだ画像の選び直し', (tool) => {
   it('ほかの画像を表示している間に「ファイル」を押すと、選択の窓を 1 回開く', async () => {
     const p = await openPage(tool);
     p.press('own');
     expect(p.opened()).toBe(1);
   });
 
-  it('手持ちの画像を表示している間に「ファイル」を押しても、選択の窓を開く', async () => {
+  it('ユーザーが選んだ画像を表示している間に「ファイル」を押しても、ファイル選択のダイアログを開く', async () => {
     const p = await openPage(tool);
     await p.choose('ok.png', 'image/png');
     p.press('own', true);
@@ -330,7 +330,7 @@ describe.each(['demosaic', 'image-convolution'] as const)('%s の手持ちの画
     expect(p.drawn).toEqual(['ok.png']);
   });
 
-  it('読み込み中に、選んでいる種類を押し直したら、遅れて届いた画像を表示しない', async () => {
+  it('読み込み中に、選んでいる種類をもう一度押したら、遅れて届いた画像を表示しない', async () => {
     const p = await openPage(tool);
     await p.choose('slow-ok.png', 'image/png');
     p.press(SCENE[tool], true);
@@ -339,7 +339,7 @@ describe.each(['demosaic', 'image-convolution'] as const)('%s の手持ちの画
     expect(p.selected()).toBeUndefined();
   });
 
-  it('読み込み中に、選んでいる種類を押し直したら、遅れて届いた失敗を知らせない', async () => {
+  it('読み込み中に、選んでいる種類をもう一度押したら、遅れて届いた失敗を知らせない', async () => {
     const p = await openPage(tool);
     await p.choose('slow.png', 'image/png');
     p.press(SCENE[tool], true);
@@ -347,7 +347,7 @@ describe.each(['demosaic', 'image-convolution'] as const)('%s の手持ちの画
     expect(p.msg()).toBe('');
   });
 
-  it('選んでいる種類を押し直すと、読み込み失敗の知らせを消す', async () => {
+  it('選んでいる種類をもう一度押すと、読み込み失敗のメッセージを消す', async () => {
     const p = await openPage(tool);
     await p.choose('broken.png', 'image/png');
     expect(p.msg()).not.toBe('');
@@ -405,7 +405,7 @@ describe('デモザイクのテスト画像の読み込み', () => {
     expect(p.selected()).toBe('desk');
   });
 
-  it('最初の画像を読めないときも、選んでいるボタンを押し直すと読み直す', async () => {
+  it('最初の画像を読めないときも、選んでいるボタンをもう一度押すと読み直す', async () => {
     const p = await openPage('demosaic');
     p.scene('street', 'fail');
     expect(p.msg()).toContain('テスト画像を読み込めませんでした');
@@ -442,7 +442,7 @@ describe('デモザイクのテスト画像の読み込み', () => {
     expect(p.msg()).toContain('テスト画像を読み込めませんでした');
   });
 
-  it('読み込み中に表示中の画像を押し直したら、遅れて届いた画像に替えない', async () => {
+  it('読み込み中に表示中の画像をもう一度押したら、遅れて届いた画像に替えない', async () => {
     const p = await openPage('demosaic');
     p.scene('street', 'ok');
     p.press('desk');
@@ -454,7 +454,7 @@ describe('デモザイクのテスト画像の読み込み', () => {
     expect(p.spot()).toContain('(22, 183)');
   });
 
-  it('ファイルを読む間にテスト画像の失敗が届いても、ファイルを表示したら知らせを消す', async () => {
+  it('ファイルを読む間にテスト画像の失敗が届いても、ファイルを表示したらメッセージを消す', async () => {
     const p = await openPage('demosaic');
     await p.choose('slow-ok.png', 'image/png');
     p.scene('street', 'fail');
@@ -548,7 +548,7 @@ describe('画像の畳み込みの月面の画像', () => {
     expect(p.msg()).toBe('');
   });
 
-  it('ほかの画像へ切り替えると、知らせを消す', async () => {
+  it('ほかの画像へ切り替えると、メッセージを消す', async () => {
     const p = await openPage('image-convolution', 'fail');
     await vi.advanceTimersByTimeAsync(0);
     p.press('moon');
@@ -566,7 +566,7 @@ describe('画像の畳み込みの月面の画像', () => {
 });
 
 describe('画像の畳み込みのテスト画像', () => {
-  it('選んだファイルを読めなかった知らせは、後から届いた取得の失敗で消さない', async () => {
+  it('選んだファイルを読めなかったメッセージは、後から届いた取得の失敗で消さない', async () => {
     const p = await openPage('image-convolution', 'none', 'late-fail');
     await p.choose('memo.txt', 'text/plain');
     await p.wait();

@@ -33,7 +33,7 @@ describe('ピアノの計算の Worker', () => {
     vi.stubGlobal('self', scope);
     vi.resetModules();
     await import('../../src/lib/acoustics/piano/synth');
-    /* 設定が壊れていて、模型を作るところで例外になる */
+    /* 設定が壊れていて、モデルを作るところで例外になる */
     expect(() => scope.onmessage?.({ data: { type: 'spec', fs: 48000 } as SynthIn })).not.toThrow();
     expect(log).toHaveBeenCalledTimes(1);
   });

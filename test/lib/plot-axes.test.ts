@@ -1,6 +1,6 @@
 /**
  * lib/plot の対数目盛り・dB/div・間引いた折れ線・色表が、まとめる前の各ページの実装と同じ出力であることを固定する。
- * 参照の実装は、各ページにあった写しをそのまま残したもの。ページの関数の出力も、写しの出力と比べる
+ * 参照の実装は、各ページにあったコピーをそのまま残したもの。ページの関数の出力も、コピーの出力と比べる
  */
 
 import { readFileSync } from 'node:fs';
@@ -26,7 +26,7 @@ import { curves, type Pt } from '../../src/tools/pole-zero/pz';
 import { zGrid } from '../../src/tools/trumpet/plot';
 import { bodyGrid as violinGrid } from '../../src/tools/violin/plot';
 
-/* ---------- 対数周波数の目盛り: 各ページにあった写し ---------- */
+/* ---------- 対数周波数の目盛り: 各ページにあったコピー ---------- */
 
 /** ビルド時の目盛り（piano・violin・guitar・trumpet・pcb-coil）。d の範囲は各ページの固定値 */
 function legacyFixedGrid(F0: number, F1: number, d0: number, d1: number, H: number): string {
@@ -464,7 +464,7 @@ describe('間引いた折れ線', () => {
 
 /* ---------- スペクトログラムの色表 ---------- */
 
-/** spectrum・noise・wavelet・wavelet-denoise にあった写し（色は 6 色の RGB） */
+/** spectrum・noise・wavelet・wavelet-denoise にあったコピー（色は 6 色の RGB） */
 function legacyLut(st: number[][]): Uint8Array {
   const L = new Uint8Array(256 * 3);
   for (let i = 0; i < 256; i++) {

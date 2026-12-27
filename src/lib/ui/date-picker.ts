@@ -1,6 +1,6 @@
 /**
  * 日時の選択（components/DatePicker.astro の動作）。選ぶとすぐ反映するので、確定の操作はない。
- * 開閉は popover 属性に任せる（枠の外を押す・Esc で閉じる）
+ * 開閉は popover 属性に任せる（パネルの外を押す・Esc で閉じる）
  */
 import type { Cal } from '../astro/time';
 import { addMonths, type DateField, type DateTime, monthCells, setField, stepField } from './date-picker-core';
@@ -9,7 +9,7 @@ import { $, $$ } from './dom';
 const p2 = (n: number) => String(n).padStart(2, '0');
 const show = (k: DateField, v: DateTime) => (k === 'year' ? String(v.year) : p2(v[k]));
 
-/** 枠の高さの初期値 [px]。開く前は測れないので、開いた後に測り直す */
+/** パネルの高さの初期値 [px]。開く前は測れないので、開いた後に測り直す */
 const POP_H = 440;
 const MARGIN = 8;
 const WHEEL_MONTH_MS = 180;

@@ -3,9 +3,9 @@
  * 一覧は components/Refs.astro と Ref.astro、本文の番号は components/Cite.astro（文字列の中では cite()）。見た目は site.css の .rf と .refs
  */
 
-/** しくみの枠の出典の id の頭 */
+/** 「しくみ」パネルの出典の id の接頭辞 */
 export const THY = 'thy-r';
-/** 章立てのページ（z 変換・ラプラス変換）の出典の id の頭。本文の番号は lib/page/chapter-html.ts の rf */
+/** 章立てのページ（z 変換・ラプラス変換）の出典の id の接頭辞。本文の番号は lib/page/chapter-html.ts の rf */
 export const CHP = 'ref-';
 
 /** 文字だけの出典（components/Refs.astro の items）。url があれば書誌をリンクにする */
@@ -20,7 +20,7 @@ export interface RefItem {
 /** 出典の一覧の n 番目（1 から）の項目の id */
 export const refId = (n: number, pre = THY): string => `${pre}${n}`;
 
-/** 本文の出典番号 [n] を返す関数を、id の頭 pre ごとに作る */
+/** 本文の出典番号 [n] を返す関数を、id の接頭辞 pre ごとに作る */
 export const citer =
   (pre: string) =>
   (...ns: number[]): string =>

@@ -1,5 +1,5 @@
 /**
- * WebGL を使うページの入口（client.ts）を読み込み、文脈を失ったときの知らせと止め方を確かめる。
+ * WebGL を使うページのエントリポイント（client.ts）を読み込み、文脈を失ったときのメッセージと止め方を確認する。
  * 描画（render.ts の描画の部品）だけを偽物に替え、画面の部品は偽の要素（test/helpers/fake-page.ts）で受ける
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -7,7 +7,7 @@ import { GL_LOST } from '../src/lib/gfx/context-loss';
 import { type Fake, fakeElement } from './helpers/fake-element';
 import type { fakeDom } from './helpers/fake-page';
 
-/** ページごとの違い: 読み込む入口と、置き換える描画の部品、キャンバス・知らせ・待ち・枠のセレクタ */
+/** ページごとの違い: 読み込む入口と、置き換える描画の部品、キャンバス・メッセージ・待ち・パネルのセレクタ */
 interface Spec {
   name: string;
   client: string;
@@ -23,12 +23,12 @@ interface Spec {
   draw: string;
   /** 選択肢の群（Choice）の初めの値 */
   choices?: Record<string, string>;
-  /** 描画の部品の持ち物と、返事のある呼び出し（既定は何もしない） */
+  /** 描画の部品が持つプロパティと、戻り値のある呼び出し（既定は何もしない） */
   fields?: Record<string, unknown>;
   methods?: Record<string, () => unknown>;
   /** 準備を頼む呼び出しの名前（ready の代わりに、これの返す Promise を待つページ） */
   loads?: string;
-  /** 描く部品を作れなくても、知らせを出さずに 2D の円盤で代わるページ（文脈の喪失だけを知らせる） */
+  /** 描く部品を作れなくても、メッセージを出さずに 2D の円盤で代わるページ（文脈の喪失だけを知らせる） */
   silentNew?: boolean;
   /** 同じ部品の並び（惑星のセル）を持つページ */
   cells?: boolean;
@@ -389,7 +389,7 @@ async function openPage(s: Spec, fail: Error | null = null) {
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  /* ページの入口が置いた時計（setTimeout）は、試験のあとも鳴る。そのとき落ちないよう、何を読んでも通る偽物を残す */
+  /* ページのエントリポイントが設定したタイマ（setTimeout）は、テストの後にも動く。そのとき落ちないよう、何を読んでも通るモックを残す */
   vi.stubGlobal('document', fakeElement());
   vi.stubGlobal('requestAnimationFrame', () => 0);
   vi.stubGlobal('cancelAnimationFrame', () => undefined);
@@ -397,7 +397,7 @@ afterEach(() => {
 });
 
 describe.each(SPECS)('$name の文脈の喪失', (s) => {
-  it('失ったら、preventDefault して、知らせを出して待ちの表示を消す', async () => {
+  it('失ったら、preventDefault して、メッセージを出して待ちの表示を消す', async () => {
     const p = await openPage(s);
     h.made[0].settle.ok();
     await flush();
@@ -434,7 +434,7 @@ describe.each(SPECS)('$name の文脈の喪失', (s) => {
     expect(p.busy().hidden).toBe(true);
   });
 
-  it('描く部品を作れなかったあとに文脈の喪失が届いたら、失った知らせにする（準備の途中に失ったとき）', async () => {
+  it('描く部品を作れなかったあとに文脈の喪失が届いたら、文脈の喪失のメッセージにする（準備の途中に失ったとき）', async () => {
     const p = await openPage(s, new Error('shader'));
     p.lose();
     expect(p.msg().textContent).toBe(GL_LOST);
@@ -452,7 +452,7 @@ describe.each(SPECS.filter((s) => s.async))('$name の準備の結果', (s) => {
     expect(p.msg().textContent).toBe(GL_LOST);
   });
 
-  it('準備の失敗として文脈の喪失が届いても、同じ知らせにする', async () => {
+  it('準備の失敗として文脈の喪失が届いても、同じメッセージにする', async () => {
     const p = await openPage(s);
     h.made[0].settle.ng(p.lostError());
     await flush();
@@ -467,7 +467,7 @@ describe.each(SPECS.filter((s) => s.async))('$name の準備の結果', (s) => {
     expect(p.msg().textContent).toBe(GL_LOST);
   });
 
-  it('文脈の喪失ではない準備の失敗は、WebGL2 が使えない知らせにする', async () => {
+  it('文脈の喪失ではない準備の失敗は、WebGL2 が使えないメッセージにする', async () => {
     const p = await openPage(s);
     h.made[0].settle.ng(new Error('webgl2'));
     await flush();

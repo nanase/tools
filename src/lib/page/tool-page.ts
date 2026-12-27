@@ -1,5 +1,5 @@
 /**
- * ツールのページに共通の動き: 共有のメニュー（share.ts）、リセットの確認、「?」の吹き出し、項目名の吹き出し、「その他」のまとまり、枠の開閉と保存、関連ツールの件数、区切りボタンの塗りの移動（lib/ui/seg-slide.ts）、
+ * ツールのページに共通の動き: 共有のメニュー（share.ts）、リセットの確認、「?」の吹き出し、項目名の吹き出し、「その他」のまとまり、パネルの開閉と保存、関連ツールの件数、セグメントボタンの塗りの移動（lib/ui/seg-slide.ts）、
  * 行のメッセージと … で省いた文字の吹き出し（lib/ui/bubble.ts）。
  * 各ツールの入口スクリプトから initToolPage() を 1 度だけ呼ぶ。見出し以外の「?」は addTip で足す
  */
@@ -193,14 +193,14 @@ function initMore(): void {
       characterData: true,
       attributes: true,
     });
-    /* 枠の表示の切り替え（.sg-only など、外のクラスで隠す行）にも合わせる */
+    /* パネルの表示の切り替え（.sg-only など、外のクラスで隠す行）にも合わせる */
     const pnl = box.closest('.pnl');
     if (pnl) new MutationObserver(later).observe(pnl, { attributes: true, attributeFilter: ['class'] });
     setTimeout(upd);
   }
 }
 
-/* ---------- 開閉できる枠（Collapsible.astro・Panel.astro） ---------- */
+/* ---------- 開閉できるパネル（Collapsible.astro・Panel.astro） ---------- */
 /** 開閉を保存する（既定と同じなら消す）。既定は Collapsible が閉じる、Panel が開く（shut の Panel は閉じる） */
 function storeFold(box: HTMLElement, open: boolean): void {
   const k = `o:${box.dataset.fold}`;
@@ -225,7 +225,7 @@ function initCollapsible(): void {
       if (box.dataset.busy) return;
       box.dataset.busy = '1';
       const opening = !box.open;
-      /* 閉じる動きの間は open のままなので、中身の側（lib/acoustics/wave-job.ts）が見分けられる印を付ける */
+      /* 閉じる動きの間は open のままなので、中身の側（lib/acoustics/wave-job.ts）が見分けられるフラグを付ける */
       if (opening) box.open = true;
       else box.dataset.closing = '1';
       const h = `${body.offsetHeight}px`;
@@ -245,7 +245,7 @@ function initCollapsible(): void {
 }
 
 /**
- * 見出しのボタンで開閉する枠（Panel.astro。閉じると .shut）。高さを動かす間は、枠の影と見出しの帯の
+ * 見出しのボタンで開閉するパネル（Panel.astro。閉じると .shut）。高さを動かす間は、パネルの影とヘッダの
  * 右端のボタンを切らないよう、clip-path で下だけを切る。閉じるときは動き終わるまで中を見せる
  */
 function initFold(): void {
@@ -300,7 +300,7 @@ function initRelated(): void {
   }).observe(box);
 }
 
-/** 「設定をもとに戻す」。押し間違いで消えないよう、確かめてから消す（PageTitle.astro の #rstq） */
+/** 「初期設定に戻す」。押し間違いで消えないよう、確認してから消す（PageTitle.astro の #rstq） */
 function initReset(): void {
   const pop = document.getElementById('rstq'),
     btn = document.getElementById('resetBtn');

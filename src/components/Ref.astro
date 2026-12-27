@@ -10,7 +10,7 @@ interface Props {
   for?: string;
   /** 番号（1 から）。Refs が items から描くときだけ渡す */
   n?: number;
-  /** id の頭 */
+  /** id の接頭辞 */
   pre?: string;
 }
 const { for: use, n, pre = THY } = Astro.props;

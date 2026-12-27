@@ -101,7 +101,7 @@ const specOf = (type: 'concert' | 'grand' | 'upright', stretch = true, unison = 
   const t = pianoTypeOf(type);
   return { type: t, board: { wood: 'spruce', area: t.area, h: 0.009, f1: t.f1 }, a4: 440, stretch, unison, hard };
 };
-/** 作ったモデルの置き場（同じ設定から同じものができる純粋な計算なので、場面をまたいで使い回す。中身は書き換えない） */
+/** 作ったモデルのキャッシュ（同じ設定から同じものができる純粋な計算なので、場面をまたいで使い回す。中身は書き換えない） */
 const pianos = new Map<string, Piano>();
 function pianoOf(type: 'concert' | 'grand' | 'upright', stretch = true): Piano {
   const k = `${type}${stretch}`;

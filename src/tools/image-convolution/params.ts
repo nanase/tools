@@ -46,7 +46,7 @@ export const EDGES: readonly (readonly [Edge, string, string])[] = [
   ['mirror', '折り返し', '端で鏡のように折り返す'],
   ['wrap', '周期', '反対側の端につなぐ（FFT での畳み込みと同じ）'],
 ];
-/** 再生の速さ [値, 表示, 1 秒に進む画素] */
+/** 再生速度 [値, 表示, 1 秒に進む画素] */
 export const SPEEDS: readonly (readonly [string, string, number])[] = [
   ['slow', 'ゆっくり', 5],
   ['mid', 'ふつう', 900],

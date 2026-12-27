@@ -33,7 +33,7 @@ describe('MIDI で押している鍵の積み', () => {
     expect(s.release(67)).toEqual({ kind: 'empty' });
   });
 
-  it('押している鍵を押し直すと、いちばん新しい鍵になる', () => {
+  it('押している鍵をもう一度押すと、いちばん新しい鍵になる', () => {
     const s = new NoteStack();
     for (const n of [60, 64, 60]) s.push(n);
     expect(s.release(60)).toEqual({ kind: 'back', n: 64 });

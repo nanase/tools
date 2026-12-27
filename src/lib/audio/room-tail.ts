@@ -4,7 +4,7 @@
  */
 import { Reverb, type ReverbSpec } from './reverb';
 
-/** 一度に進める標本の数。1 回が数ミリ秒で終わる */
+/** 一度に進めるサンプルの数。1 回が数ミリ秒で終わる */
 const CHUNK = 4096;
 /** 応答の長さの上限 [s] */
 const LONGEST = 6;

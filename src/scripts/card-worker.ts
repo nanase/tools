@@ -5,7 +5,7 @@
  */
 import { LOAD } from './card-arts';
 
-/** 依頼: key の図柄の時刻 t の絵。返事: 絵と 1 周。読めなければ key だけ */
+/** 依頼: key の図柄の時刻 t の描画。応答: 絵と 1 周の長さ。読み込めなければ key だけ */
 export interface CardAsk {
   key: string;
   t: number;

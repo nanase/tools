@@ -13,7 +13,7 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
  * リンクの結果を聞く前に、文脈を失っていたとき。メッセージは今までのリンクの失敗（link）のままにして、
- * 見分けない呼び出し側の知らせを変えない。見分けたい側は instanceof で確かめる
+ * 見分けない呼び出し側のメッセージを変えない。見分けたい側は instanceof で確かめる
  */
 export class ContextLostError extends Error {
   constructor() {

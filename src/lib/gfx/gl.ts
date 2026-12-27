@@ -109,7 +109,7 @@ export function drawInPlace(gl: WebGL2RenderingContext, at: Place): void {
   gl.disable(gl.SCISSOR_TEST);
 }
 
-/** 小さな絵の描き先（RGBA8 のテクスチャを持つ枠）。2D のキャンバスへ写すために読み出す */
+/** 小さな絵の描き先（RGBA8 のテクスチャを持つフレームバッファ）。2D のキャンバスへコピーするために読み出す */
 export interface IconTarget {
   fb: WebGLFramebuffer;
   tex: WebGLTexture;

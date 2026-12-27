@@ -13,7 +13,7 @@ const pngOf = (id: string): Buffer | null => {
 const pick = (o: Partial<Record<Hue, number>>) => pickHues(new Map(Object.entries(o) as [Hue, number][]));
 
 describe('ページごとの共有の画像', () => {
-  it('消したページの画像と控えが残っていない', () => {
+  it('消したページの画像と記録が残っていない', () => {
     const ids = new Set<string>(TOOLS.map((t) => t.id)),
       files = readdirSync(DIR).filter((f) => f.endsWith('.png'));
     expect(files.filter((f) => !ids.has(f.slice(0, -4)))).toEqual([]);
@@ -42,7 +42,7 @@ describe('site.css から取り出す図柄の色', () => {
   };
   it('図柄が使わない色とコメントを変えても変わらない', () => {
     expect(css('--led-off:#3e454a', '--led-off:#ffffff')).toBe(artCss(site, 1, ''));
-    expect(css('/* 暗い地の文字・線', '/* 別のコメント')).toBe(artCss(site, 1, ''));
+    expect(css('/* 暗い背景の上の文字・線', '/* 別のコメント')).toBe(artCss(site, 1, ''));
     expect(artCss(site.replaceAll('\n', '\r\n'), 1, '')).toBe(artCss(site, 1, ''));
   });
   it('図柄が使う色を変えると変わる', () => {

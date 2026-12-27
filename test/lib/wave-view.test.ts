@@ -185,7 +185,7 @@ describe('WaveView の描画', () => {
 });
 
 describe('WaveView の計算できなかったときの表示', () => {
-  it('前の音の波形とスペクトルと読み値を消して知らせ、次の音を描くと知らせを消す', async () => {
+  it('前の音の波形とスペクトルと表示値を消してメッセージを出し、次の音を描くとメッセージを消す', async () => {
     const { page, view } = await open({ f1: () => 0, label: (sp, pk) => `長さ ${sp} ピーク ${pk}` });
     view.set(sound(), FS);
     VALUES['#p-ov'] = 'sp';
@@ -194,7 +194,7 @@ describe('WaveView の計算できなかったときの表示', () => {
     view.show();
     page.move('#w-svg', 100, 10);
     view.fail();
-    expect(page.el('#w-msg').textContent).toBe('波形を計算できませんでした');
+    expect(page.el('#w-msg').textContent).toBe('波形を計算できませんでした。');
     for (const id of ['#w-t1', '#s-t1']) expect(page.el(id).attrs.d, id).toBe('');
     for (const id of ['#w-axes', '#s-axes']) expect(page.el(id).innerHTML, id).toBe('');
     for (const id of ['#w-vd', '#w-hd', '#w-st', '#w-rd', '#s-x']) expect(page.el(id).textContent, id).toBe('');
@@ -225,7 +225,7 @@ describe('WaveView のカーソル', () => {
     expect(page.el('#w-svg').handlers.pointermove).toBeUndefined();
   });
 
-  it('波形の上のポインタの位置の線と読み値を出す', async () => {
+  it('波形の上のポインタの位置の線と表示値を出す', async () => {
     const { page, view } = await open({ f1: () => 0 });
     const y = sound();
     view.set(y, FS);
@@ -236,7 +236,7 @@ describe('WaveView のカーソル', () => {
     expect(page.el('#w-rd').textContent).toBe(`t ${fmtR(400 / FS, 's', 4)}   CH1 −${fmtR(0.125, 'Pa', 4)}`);
   });
 
-  it('窓の外・窓から出たときは、線と読み値を消す', async () => {
+  it('窓の外・窓から出たときは、線と表示値を消す', async () => {
     const { page, view } = await open({ f1: () => 0 });
     view.set(sound(), FS);
     page.move('#w-svg', 100, 50);
@@ -249,7 +249,7 @@ describe('WaveView のカーソル', () => {
     expect(page.el('#w-rd').textContent).toBe('');
   });
 
-  it('スペクトルでは、ポインタの近くの山に線を引き、基音の何倍かを読み値に出す', async () => {
+  it('スペクトルでは、ポインタの近くの山に線を引き、基音の何倍かを表示値に出す', async () => {
     const { page, view } = await open({ f1: () => 440 });
     VALUES['#p-ov'] = 'sp';
     /* 880 Hz の正弦波（横軸 5 kHz の窓では x = 400 × 880 / 5000 の近く） */
@@ -282,7 +282,7 @@ describe('WaveView のカーソル', () => {
     expect(page.el('#w-cur').attrs.d).toBe('');
   });
 
-  it('3 つ目の表示の上のポインタは、その表示の読み値に任せる', async () => {
+  it('3 つ目の表示の上のポインタの表示値は、その表示の側で扱う', async () => {
     const extra = { v: 'hm', id: 'h', draw: vi.fn(() => true), cursor: vi.fn() };
     const { page, view } = await open({ extra, f1: () => 0 });
     view.set(sound(), FS);
@@ -290,7 +290,7 @@ describe('WaveView のカーソル', () => {
     view.show();
     page.move('#h-svg', 120, 40);
     expect(extra.cursor).toHaveBeenCalledWith(120);
-    /* 離れたら、3 つ目の表示の線と読み値を消す */
+    /* 離れたら、3 つ目の表示の線と表示値を消す */
     page.leave('#h-svg');
     expect(page.el('#h-cur').attrs.d).toBe('');
     expect(page.el('#h-rd').textContent).toBe('');

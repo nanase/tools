@@ -1,6 +1,6 @@
 /**
  * GIF の LZW（GIF89a の付録 F）。符号は 12 ビットまでの可変長で、下位ビットから詰める。
- * 復号器は壊れた符号でも例外を投げず、止まった理由と位置を返す（画像の破損のページでも使う）
+ * デコーダは壊れた符号でも例外を投げず、止まった理由と位置を返す（画像の破損のページでも使う）
  */
 
 /** 辞書の上限（12 ビット） */
@@ -101,7 +101,7 @@ export function encodeLzw(idx: Uint8Array, m: number): LzwEncoded {
         w = hit;
         continue;
       }
-      /* 足す番号は next。符号長の更新は符号を書いたあと（復号器は 1 つ遅れて足すので、ここで揃う） */
+      /* 足す番号は next。符号長の更新は符号を書いたあと（デコーダは 1 つ遅れて足すので、ここで揃う） */
       const added = next < DICT_MAX ? next : -1;
       emit(w, s, p - s, added);
       if (added >= 0) {
@@ -246,7 +246,7 @@ export function decodeLzw(
         stop = 'bad-code';
         break;
       }
-      /* 辞書の大きさを符号器とそろえ、符号の切れ目を保つ。Clear の直後は 1 画素、ほかは KwKwK として読む */
+      /* 辞書の大きさをエンコーダとそろえ、符号の切れ目を保つ。Clear の直後は 1 画素、ほかは KwKwK として読む */
       res.bad++;
       code = prev < 0 ? code % clear : next < DICT_MAX ? next : prev;
     }
@@ -287,7 +287,7 @@ export function decodeLzw(
 
 /**
  * 復号の記録から、符号化から見た記録を作る（符号・符号長・画素は同じ）。
- * 符号化器は符号を出した直後に足し、復号器は次の符号を読んでから足すので、番号は 1 つ前へずれる
+ * エンコーダは符号を出した直後に足し、デコーダは次の符号を読んでから足すので、番号は 1 つ前へずれる
  */
 export function encView(d: LzwTrace, clear: number): LzwTrace {
   const e = { ...d, added: new Int16Array(d.n) };

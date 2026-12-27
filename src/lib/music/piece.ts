@@ -25,7 +25,7 @@ export interface BeatPiece extends PieceHead {
 
 /** 曲を選んだときに音符のデータを読み込む曲（ピアノ・オルガン・FM 音源） */
 export interface LoadPiece<D> extends BeatPiece {
-  /** 速さの表記（出典の枠に出す） */
+  /** 速さの表記（「出典」パネルに出す） */
   tempo: string;
   load: () => Promise<D>;
 }

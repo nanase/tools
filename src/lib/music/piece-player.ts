@@ -1,7 +1,7 @@
 /**
  * 楽器のページ（ピアノ・オルガン・ギター・トランペット・ヴァイオリン・FM 音源）の曲の選択と、手持ちの MIDI ファイルの曲。
  * 曲の欄（#piece）に前回選んだ曲を戻し、MIDI ファイルを開く画面（midi-file-box.ts）を付け、
- * 選んでいる曲（一覧の曲か、ファイルから作った曲）を答える。曲を選んだら保存し、選んだ曲を頭から弾く
+ * 選んでいる曲（一覧の曲か、ファイルから作った曲）を答える。曲を選んだら保存し、選んだ曲を先頭から弾く
  */
 import { store } from '../ui/store';
 import { storedOneOf } from '../ui/stored';
@@ -25,7 +25,7 @@ export interface PiecePlayerOptions<P extends PieceHead, F extends { piece: P }>
   changed: () => void;
   /** 利用者が曲を選んだ操作の中で、音を使える状態にする */
   ready: () => unknown;
-  /** 選んだ曲を頭から弾く */
+  /** 選んだ曲を先頭から弾く */
   playNew: () => void;
 }
 
@@ -34,7 +34,7 @@ export interface PiecePlayerOptions<P extends PieceHead, F extends { piece: P }>
  * ファイルの曲は、選んでいる間に current() で初めて作り、ファイルを開き直す・パートを選び直す（changed）まで同じ曲を返す
  */
 export class PiecePlayer<P extends PieceHead, F extends { piece: P }> {
-  /** MIDI ファイルを開く画面（音域の図の描き直しなど、ページが直に触る所用） */
+  /** MIDI ファイルを開く画面（音域の図の描き直しなど、ページが直接操作する部分のため） */
   readonly fileBox: MidiFileBox;
   /** 作ってあるファイルの曲と、作ったときの key */
   private cur: { file: F; key: string } | null = null;
@@ -59,7 +59,7 @@ export class PiecePlayer<P extends PieceHead, F extends { piece: P }> {
     });
     sel.addEventListener('change', (e) => {
       store('c:p-piece', sel.value);
-      /* 選んだ曲を頭から弾く（MIDI ファイルを読み込んだときなど、利用者が選んだのでなければ弾かない）。音は押した操作の中で動かす */
+      /* 選んだ曲を先頭から弾く（MIDI ファイルを読み込んだときなど、利用者が選んだのでなければ弾かない）。音は押した操作の中で動かす */
       if (e.isTrusted) void o.ready();
       this.changed();
       if (e.isTrusted) o.playNew();

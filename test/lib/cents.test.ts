@@ -1,12 +1,12 @@
 /**
  * lib/music/cents.ts のセントの表示が、まとめる前のピアノ・ギターの実装と同じ値を返すことを固定する。
- * 参照の実装は、各ページにあった写しをそのまま残したもの
+ * 参照の実装は、各ページにあったコピーをそのまま残したもの
  */
 
 import { describe, expect, it } from 'vitest';
 import { cents, signedCents } from '../../src/lib/music/cents';
 
-/** まとめる前の写し */
+/** まとめる前のコピー */
 const signed = (v: number, d = 1) => (v >= 0.05 ? '+' : v <= -0.05 ? '−' : '±') + Math.abs(v).toFixed(d);
 
 describe('セントとその表示', () => {

@@ -6,7 +6,7 @@ vi.mock('../../src/lib/ui/choice', () => ({
     set() {}
   },
 }));
-/** 行の知らせ（ParamGroup.note）に最後に出した文 */
+/** 行のメッセージ（ParamGroup.note）に最後に出した文 */
 const notes = vi.hoisted(() => new Map<string, string>());
 vi.mock('../../src/lib/ui/param', () => ({
   ParamGroup: class {
@@ -55,12 +55,12 @@ function fakeEl() {
   return el;
 }
 
-/** 復号を頼まれた順の控え。テストが好きな順に終わらせる */
+/** 復号を頼まれた順の記録。テストが好きな順に終わらせる */
 let decodes: { ok: (sec: number) => void; fail: () => void }[] = [];
 /** 鳴らし始めた音の長さ [s] */
 let played: number[] = [];
 
-/** マイクの許可を求めた順の控え。テストが allow で許可を返す */
+/** マイクの許可を求めた順の記録。テストが allow で許可を返す */
 let asks: { allow: () => void; deny: (name: string) => void; stopped: number }[] = [];
 /** 表示かモニタへつないだマイクの数 */
 let micLinks = 0;
@@ -114,7 +114,7 @@ async function setup(ctor: unknown = FakeAudioContext) {
     return e;
   };
   vi.stubGlobal('document', { querySelector: el, getElementById: () => null });
-  /* capture.ts はコンストラクタを読み込みのときに控えるので、先に差し替える */
+  /* capture.ts はコンストラクタを読み込みのときに記録するので、先に差し替える */
   vi.stubGlobal('AudioContext', ctor);
   vi.stubGlobal('navigator', {
     mediaDevices: {
@@ -143,7 +143,7 @@ async function setup(ctor: unknown = FakeAudioContext) {
     await flush();
   };
   const msg = el('#m-file');
-  /** マイクの開始を押す（許可の返事は allow で返す） */
+  /** マイクの開始を押す（許可の応答は allow で返す） */
   const startMic = async () => {
     void a.toggle();
     await flush();
@@ -172,8 +172,8 @@ afterEach(() => {
   vi.resetModules();
 });
 
-describe('入力の枠のファイルの知らせ', () => {
-  it('読めなかったあとに次のファイルを選ぶと、読み込み中の知らせに er を残さない', async () => {
+describe('入力のパネルのファイルのメッセージ', () => {
+  it('読めなかったあとに次のファイルを選ぶと、読み込み中のメッセージに er を残さない', async () => {
     const { pick, end, msg, er } = await setup();
     await pick('bad.wav');
     await end(0);
@@ -183,7 +183,7 @@ describe('入力の枠のファイルの知らせ', () => {
     expect(er()).toBe(false);
   });
 
-  it('読み込み中に入力元を切り替えても、読み込み中の知らせを残す', async () => {
+  it('読み込み中に入力元を切り替えても、読み込み中のメッセージを残す', async () => {
     const { a, pick, end, msg } = await setup();
     await pick('a.wav');
     a.setSrc('test');
@@ -212,7 +212,7 @@ describe('入力の枠のファイルの知らせ', () => {
       },
     );
     await pick('a.wav');
-    expect(msg.textContent).toBe('この環境では音声を扱えません');
+    expect(msg.textContent).toBe('この環境では音声を扱えません。');
     expect(er()).toBe(true);
   });
 });
@@ -241,7 +241,7 @@ describe('続けて 2 つのファイルを渡したとき', () => {
     expect(played).toEqual([5]);
   });
 
-  it('古いほうが後で失敗しても、知らせを上書きしない', async () => {
+  it('古いほうが後で失敗しても、メッセージを上書きしない', async () => {
     const { pick, end, msg, er } = await setup();
     await pick('old.wav');
     await pick('new.wav');
@@ -265,7 +265,7 @@ describe('マイクの準備の失敗', () => {
     await startMic();
     await allow();
     expect(asks[0].stopped).toBe(1);
-    expect(el('#in-msg').textContent).toBe('マイクを使えませんでした（NotSupportedError）');
+    expect(el('#in-msg').textContent).toBe('マイクを使えませんでした（NotSupportedError）。');
     expect(el('#runBtn').attr['aria-pressed']).toBe('false');
     expect(a.micOn).toBe(false);
   });
@@ -281,7 +281,7 @@ describe('マイクの準備の失敗', () => {
     await startMic();
     await allow();
     expect(asks[0].stopped).toBe(1);
-    expect(el('#in-msg').textContent).toBe('マイクを使えませんでした（NotSupportedError）');
+    expect(el('#in-msg').textContent).toBe('マイクを使えませんでした（NotSupportedError）。');
     expect(a.run).toBe(false);
   });
 
@@ -290,30 +290,30 @@ describe('マイクの準備の失敗', () => {
     a.setSrc('test');
     await a.setMon(true);
     expect(el('#monBtn').attr['aria-pressed']).toBe('true');
-    expect(notes.get('vol')).toBe('この環境ではテスト信号を鳴らせません');
+    expect(notes.get('vol')).toBe('この環境ではテスト信号を鳴らせません。');
   });
 
-  it('マイクの失敗の知らせは、入力元を切り替えて戻ると消える', async () => {
+  it('マイクの失敗のメッセージは、入力元を切り替えて戻ると消える', async () => {
     const { a, el, startMic, allow } = await setup(NoContext);
     await startMic();
     await allow();
-    expect(el('#in-msg').textContent).toBe('マイクを使えませんでした（NotSupportedError）');
+    expect(el('#in-msg').textContent).toBe('マイクを使えませんでした（NotSupportedError）。');
     a.setSrc('test');
     a.setSrc('mic');
     expect(el('#in-msg').textContent).toBe('');
   });
 
-  it('マイクを使えない環境の知らせも、入力元を切り替えて戻ると消える', async () => {
+  it('マイクを使えない環境のメッセージも、入力元を切り替えて戻ると消える', async () => {
     const { a, el, startMic } = await setup();
     vi.stubGlobal('navigator', {});
     await startMic();
-    expect(el('#in-msg').textContent).toBe('この環境ではマイクを使えません');
+    expect(el('#in-msg').textContent).toBe('この環境ではマイクを使えません。');
     a.setSrc('file');
     a.setSrc('mic');
     expect(el('#in-msg').textContent).toBe('');
   });
 
-  it('準備をやめたあとに許可が下りなくても、知らせを出さない', async () => {
+  it('準備をやめたあとに許可が下りなくても、メッセージを出さない', async () => {
     const { a, el, startMic, deny } = await setup();
     await startMic();
     await startMic();
@@ -323,7 +323,7 @@ describe('マイクの準備の失敗', () => {
   });
 });
 
-describe('マイクの準備中の操作と古い知らせ', () => {
+describe('マイクの準備中の操作と古いメッセージ', () => {
   it('準備中にもう一度押すと、準備をやめて、許可が下りたマイクを手放す', async () => {
     const { a, el, startMic, allow } = await setup();
     await startMic();
@@ -338,7 +338,7 @@ describe('マイクの準備中の操作と古い知らせ', () => {
     expect(el('#runBtn').attr['aria-pressed']).toBe('false');
   });
 
-  it('準備をやめたあとは、押し直すと準備し直す', async () => {
+  it('準備をやめたあとは、もう一度押すと準備し直す', async () => {
     const { a, startMic, allow } = await setup();
     await startMic();
     await startMic();
@@ -365,7 +365,7 @@ describe('マイクの準備中の操作と古い知らせ', () => {
     expect(el('#in-msg').textContent).toBe('');
   });
 
-  it('前の準備の結果は、戻ってから押し直した準備の知らせを消さない', async () => {
+  it('前の準備の結果は、戻ってからもう一度押して始めた準備のメッセージを消さない', async () => {
     const { a, el, startMic, allow } = await setup();
     await startMic();
     a.setSrc('test');
@@ -432,7 +432,7 @@ describe('ファイルの読み込みとマイクの重なり', () => {
   });
 
   it('マイクの再開を待つ間にファイルへ変わったら、マイクをつながずに手放す', async () => {
-    /** 再開の返事をためて、テストが返す */
+    /** 再開の応答をためて、テストが返す */
     let hold = false;
     const waiting: (() => void)[] = [];
     const { a, pick, end, startMic, allow } = await setup(
@@ -471,13 +471,13 @@ describe('ファイルの読み込みとマイクの重なり', () => {
     vi.stubGlobal('navigator', {});
     await pick('a.wav');
     await startMic();
-    expect(el('#in-msg').textContent).toBe('この環境ではマイクを使えません');
+    expect(el('#in-msg').textContent).toBe('この環境ではマイクを使えません。');
     await end(0, 2);
     expect(a.src).toBe('file');
     expect(played).toEqual([2]);
   });
 
-  it('準備中にファイルを読み終えて切り替わったら、準備を捨てて知らせを消す', async () => {
+  it('準備中にファイルを読み終えて切り替わったら、準備を捨ててメッセージを消す', async () => {
     const { a, el, pick, end, startMic, allow } = await setup();
     await startMic();
     a.setSrc('test');
@@ -550,7 +550,7 @@ describe('一度も操作していないページへ渡したファイル', () =
   });
 });
 
-describe('ファイル以外の入力元で渡したファイルの知らせ', () => {
+describe('ファイル以外の入力元で渡したファイルのメッセージ', () => {
   it('読み込み中と失敗を、入力元の欄の外に出す', async () => {
     const { a, el, pick, end } = await setup();
     const note = el('#in-fileAway');
@@ -559,7 +559,9 @@ describe('ファイル以外の入力元で渡したファイルの知らせ', (
     expect(note.textContent).toBe('ファイルを読み込み中…');
     expect(note.classList.contains('er')).toBe(false);
     await end(0);
-    expect(note.textContent).toBe('このファイルを読み込めませんでした（WAV・MP3・FLAC など）');
+    expect(note.textContent).toBe(
+      'このファイルを読み込めませんでした。WAV・MP3・FLAC などの音声ファイルを選んでください。',
+    );
     expect(note.classList.contains('er')).toBe(true);
     a.setSrc('mic');
     expect(note.textContent).toBe('');
@@ -568,7 +570,7 @@ describe('ファイル以外の入力元で渡したファイルの知らせ', (
   it('AudioContext を作れない環境でも、その旨を出す', async () => {
     const { el, pick } = await setup(NoContext);
     await pick('a.wav');
-    expect(el('#in-fileAway').textContent).toBe('この環境では音声を扱えません');
+    expect(el('#in-fileAway').textContent).toBe('この環境では音声を扱えません。');
     expect(el('#in-fileAway').classList.contains('er')).toBe(true);
   });
 

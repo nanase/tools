@@ -1,6 +1,6 @@
 /**
  * 手順を 1 つずつ再生するバー（StepTransport.astro）の時計と配線。
- * アルゴリズムとデータ構造のページが使う。楽器の演奏の枠（lib/music/transport.ts）とは別物
+ * アルゴリズムとデータ構造のページが使う。楽器の「演奏」パネル（lib/music/transport.ts）とは別物
  */
 
 import { perfNow } from '@lib/num/clock';
@@ -8,13 +8,13 @@ import { comma } from '@lib/num/format';
 import { $ } from '@lib/ui/dom';
 
 export interface StepClockHooks {
-  /** 再生中の 1 フレーム。dt は秒で、maxDt で頭を打つ */
+  /** 再生中の 1 フレーム。dt は秒で、maxDt を上限にする */
   frame(dt: number): void;
   /** dirty か moving のフレームに呼ぶ。図の動きが残っていれば、ページが moving を true にする */
   draw(now: number): void;
   /** 再生を始める直前（音の準備など） */
   onStart?(): void;
-  /** 再生の入り切りの最後（状態の表示など） */
+  /** 再生のオン・オフの最後（状態の表示など） */
   onChange?(): void;
   /** dt の上限（秒） */
   maxDt?: number;
@@ -50,7 +50,7 @@ export class StepClock {
     this.h.onChange?.();
   }
 
-  /** 入り切りを知らせる先を足す（再生ボタンの表示） */
+  /** オン・オフを知らせる先を追加する（再生ボタンの表示） */
   watch(fn: (on: boolean) => void): void {
     this.watchers.push(fn);
   }

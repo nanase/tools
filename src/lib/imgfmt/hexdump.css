@@ -10,5 +10,5 @@
 .hx-a{display:grid;grid-template-columns:repeat(var(--hx-cols),1ch);color:var(--ink-3)}
 .hx-a span{cursor:default}
 .hx .hx-on{outline:1.5px solid var(--ink);outline-offset:-1.5px;color:var(--ink);position:relative;z-index:1}
-/* 狭い枠では ASCII の欄を隠す */
+/* 狭いパネルでは ASCII の欄を隠す */
 @container (max-width:520px){.hx-a{display:none}}

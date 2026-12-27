@@ -1,6 +1,6 @@
 /**
  * 数値入力の行の計算部分（DOM に依存しない）: 値の並び、欄の地の位置とドラッグの刻み、表記、確定する値、
- * ‹ ›・矢印キーの行き先。動作は lib/ui/param.ts が受け持つ
+ * ‹ ›・矢印キーの行き先。動作は lib/ui/param.ts が担当する
  */
 import { eList, linList, nextOf, prevOf, type Series, same } from '../num/eseries';
 import { fmt, minus, parts, plain } from '../num/format';
@@ -179,13 +179,13 @@ export function accept(d: ParamDef, v: number): boolean {
   return s === 'any' || (s === 'nonneg' ? v >= 0 : v > 0);
 }
 
-/** 読めないときのメッセージ */
-export const badText = (d: ParamDef): string => d.bad ?? '読めない値です（例 4.7k・4k7・100n・1e3）';
+/** 数値として読み取れないときのメッセージ */
+export const badText = (d: ParamDef): string => d.bad ?? '数値を入力してください（例: 4.7k・4k7・100n・1e3）。';
 
 export interface Resolved {
   /** 確定する値 */
   w: number;
-  /** 変えた理由（「〜にしました」）。変えなければ '' */
+  /** 変えた理由（「〜にしました。」など、「ました。」で終える文）。変えなければ '' */
   why: string;
   /** 範囲に丸めたなら、どちらの端か */
   bound?: 'min' | 'max';
@@ -198,21 +198,21 @@ export function resolve(d: ParamDef, L: readonly number[], f: Fmt, v: number): R
   const c = Math.min(d.max, Math.max(d.min, v));
   if (d.snap && L.length) {
     const w = L[nearest(L, keyOf(d, L), c)];
-    return { w, why: same(w, v) ? '' : `${f.text(v)} は選べないため ${f.text(w)} にしました` };
+    return { w, why: same(w, v) ? '' : `${f.text(v)} は選べないため ${f.text(w)} にしました。` };
   }
   if (same(c, v)) return { w: v, why: '' };
   const bound = c === d.max ? 'max' : 'min';
   return {
     w: c,
-    why: `${f.text(v)} は範囲外のため${bound === 'max' ? '上限' : '下限'} ${f.text(c)} にしました`,
+    why: `${f.text(v)} は範囲外のため${bound === 'max' ? '上限' : '下限'} ${f.text(c)} にしました。`,
     bound,
   };
 }
 
 /** 入力中のメッセージ */
 export function previewText(r: Resolved, v: number, f: Fmt): string {
-  if (r.bound) return `→ ${f.text(v)}（${r.bound === 'max' ? '上限' : '下限'} ${f.text(r.w)} に丸めます）`;
-  if (r.why) return `→ ${f.text(r.w)}（${r.why.replace(/にしました$/, 'にします')}）`;
+  if (r.bound) return `→ ${f.text(v)}（${r.bound === 'max' ? '上限' : '下限'} ${f.text(r.w)} に丸めます）。`;
+  if (r.why) return `→ ${f.text(r.w)}（${r.why.replace(/ました。$/, 'ます')}）。`;
   return `→ ${f.preview(v)}`;
 }
 

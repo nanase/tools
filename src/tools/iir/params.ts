@@ -82,14 +82,14 @@ export function edgePatch(v: number, lo: number, hi: number, loName: string, hiN
     max: L[L.length - 1],
     list: L,
     fix: (x) => {
-      if (x < FMIN && lo < FMIN) return [L[0], `${hzT(x)} は範囲外のため下限 ${hzT(L[0])} にしました`];
+      if (x < FMIN && lo < FMIN) return [L[0], `${hzT(x)} は範囲外のため下限 ${hzT(L[0])} にしました。`];
       if (x <= lo * (1 + 1e-9)) {
         const w = nextOf(L, lo) ?? L[0];
-        return [w, `${loName} より高くするため ${hzT(w)} にしました`];
+        return [w, `${loName} より高くするため ${hzT(w)} にしました。`];
       }
       if (x >= hi * (1 - 1e-9)) {
         const w = prevOf(L, hi) ?? L[L.length - 1];
-        return [w, `${hiName} より低くするため ${hzT(w)} にしました`];
+        return [w, `${hiName} より低くするため ${hzT(w)} にしました。`];
       }
       return [x, ''];
     },
@@ -230,8 +230,8 @@ const DEFS: Def[] = [
     fix: (v) => {
       const r = Math.round(v),
         w = Math.min(NMAX_UI, Math.max(1, r));
-      if (w !== r) return [w, `${plain(v)} は範囲外のため${w === NMAX_UI ? '上限' : '下限'} ${w} にしました`];
-      return [w, r === v ? '' : `次数は整数のため ${w} にしました`];
+      if (w !== r) return [w, `${plain(v)} は範囲外のため${w === NMAX_UI ? '上限' : '下限'} ${w} にしました。`];
+      return [w, r === v ? '' : `次数は整数のため ${w} にしました。`];
     },
     pre: [
       [2, '2'],

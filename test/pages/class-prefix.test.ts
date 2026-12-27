@@ -7,7 +7,7 @@ import { selectorClasses } from '../helpers/css';
 import { PREFIX } from './class-prefix';
 import { ALLOWED } from './class-prefix-allowed';
 
-/* ページの CSS（src/tools/<id>/ の下の CSS）はビルドで main[data-tool="<id>"] の中だけに効くが（scripts/postcss-tool-scope.ts）、
+/* ページの CSS（src/tools/<id>/ の下の CSS）はビルドで main[data-tool="<id>"] の中だけに適用されるが（scripts/postcss-tool-scope.ts）、
    main の中では共通の部品にも当たる。共通の CSS と名前が重ならないよう、ページで新しく使うクラス名には接頭辞を付ける。
    今ある接頭辞のない名前は許可リストに載せる。ここで見るのは使わなくなった名前の消し忘れと重複で、名前を足さないことはレビューで守る */
 

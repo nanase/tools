@@ -1,4 +1,4 @@
-/** 間欠泉の模型を 1 つの条件で動かし、温泉の種類と噴出の間隔を測る（scripts/geyser-regimes.ts と、その値のテストが使う） */
+/** 間欠泉のモデルを 1 つの条件で動かし、温泉の種類と噴出の間隔を測る（scripts/geyser-regimes.ts と、その値のテストが使う） */
 import { Geyser, USUAL } from '../../src/tools/geyser/model';
 import { KINDS, type Kind } from '../../src/tools/geyser/range';
 

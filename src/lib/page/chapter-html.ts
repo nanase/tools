@@ -1,7 +1,7 @@
 /**
  * 章立てて解説するページ（z 変換・ラプラス変換）の章の HTML をビルド時に組む部品。
  * 章は問いを見出しにした section.ch で、部（いくつかの章のまとまり）に分ける。
- * 下に貼り付くナビゲーションの HTML もここで作り、動きは lib/page/chapter-page.ts、見た目は styles/chapters.css が受け持つ。
+ * 下に貼り付くナビゲーションの HTML もここで作り、動きは lib/page/chapter-page.ts、見た目は styles/chapters.css が担当する。
  * 出典の一覧は章の外、ナビゲーションのあとに、ページが components/Panel.astro と Refs.astro で置く（1 問ずつのときも隠れない）
  */
 import { CHP, citer } from './cite';
@@ -16,7 +16,7 @@ export interface Chapters {
   QS: Q[];
   /** 部の見出し。すべて表示のときだけ出す（1 問ずつのときは章の上の小見出しが代わる） */
   part: (i: number) => string;
-  /** 章の頭: 部の小見出しと「問い n」の見出し */
+  /** 章の先頭: 部の小見出しと「問い n」の見出し */
   head: (id: string) => string;
   /** 下に貼り付くナビゲーション: 前へ・問いの一覧・次へ。一覧の上に 1 問ずつ・すべての切り替え */
   nav: () => string;
@@ -49,7 +49,7 @@ export function makeChapters(toc: Part[]): Chapters {
   return { QS, part, head, nav };
 }
 
-/** 本文の出典番号 [n]。押すと下の出典の一覧の同じ番号へ移る。文の句点の前に置く。一覧の id の頭は ref- */
+/** 本文の出典番号 [n]。押すと下の出典の一覧の同じ番号へ移る。文の句点の前に置く。一覧の id の接頭辞は ref- */
 export const rf = citer(CHP);
 
 /** 章の HTML の仕上げ。MathML の括弧を伸ばさず、式の間の空き（1em・1.2em・1.4em）で式を分け、見出しの題を span で包む */

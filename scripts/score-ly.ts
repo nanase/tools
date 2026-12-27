@@ -4,7 +4,7 @@
  * opt.lang = 'it' ならイタリア語・カタルーニャ語: do re mi fa sol la si、d/s/b）、オクターブの ' と ,、長さと付点、
  * 長さの倍率（d4*1/2）、休符 r と空白の休符 s と全休符 R（R2.*5）、タイ ~、スラー ( )、強弱（\pp \p \mp \mf \f \ff \fz \sf）、
  * 松葉 \< \> \!、\trill、スタッカート -.、アクセント ->、テヌート --、
- * \tuplet n/m {…} と \times n/m {…}、曲の頭の \partial、\repeat volta n {…} \alternative {{…}{…}}、和音 <…>、
+ * \tuplet n/m {…} と \times n/m {…}、曲の先頭の \partial、\repeat volta n {…} \alternative {{…}{…}}、和音 <…>、
  * 同時の部分 << {…} \\ {…} >>、\fermata、小節線 |。装飾音（\grace など）は鳴らさない。そのほかの \命令とフレーズのスラー \( \) は読み飛ばす。
  * \markup { arpeggio } は和音を分散して弾く指示、\markup { (tr) } は \trill、\markup { \dynamic p … } は強弱として読み、
  * そのほかの \markup {…} は読み飛ばす
@@ -301,7 +301,7 @@ export function readLy(
         continue;
       }
       if (x === '\\partial') {
-        /* 曲の頭の弱起だけ、最初の小節線が 0 拍になるようにずらす（途中の \partial は小節の数え方だけで、時刻は変えない） */
+        /* 曲の先頭の弱起だけ、最初の小節線が 0 拍になるようにずらす（途中の \partial は小節の数え方だけで、時刻は変えない） */
         const m = seq[i + 1].match(/^(\d+)(\.*)$/);
         if (m && notes.length === 0 && t === 0) t -= (4 / Number(m[1])) * (2 - 0.5 ** m[2].length);
         i += 2;

@@ -156,23 +156,23 @@ export function fromValue(raw: number, c: Code): Applied {
   let note = '',
     er = false;
   if (!same(v, raw)) {
-    note = `${fmt(raw, 'Ω')} は範囲外のため${raw > HI ? '上限' : '下限'} ${fmt(v, 'Ω')} にしました`;
+    note = `${fmt(raw, 'Ω')} は範囲外のため${raw > HI ? '上限' : '下限'} ${fmt(v, 'Ω')} にしました。`;
     er = true;
   }
   const v3 = Number(v.toPrecision(3));
   if (!same(v3, v)) {
-    note = `色帯で表せるのは有効数字 3 桁までなので ${fmt(v3, 'Ω', 6)} にしました`;
+    note = `色帯で表せるのは有効数字 3 桁までなので ${fmt(v3, 'Ω', 6)} にしました。`;
     er = true;
   }
   const f = fitBands(v3, c.n);
   if (!same(f.v, v3)) {
-    note = `0.1 Ω 未満は有効数字 2 桁までなので ${fmt(f.v, 'Ω', 6)} にしました`;
+    note = `0.1 Ω 未満は有効数字 2 桁までなので ${fmt(f.v, 'Ω', 6)} にしました。`;
     er = true;
   }
   if (f.n !== c.n)
     note =
-      (note ? `${note}。` : '') +
-      (f.n === 4 ? `${c.n} 本帯では表せないので 4 本帯にしました` : '有効数字 3 桁の値なので 5 本帯にしました');
+      note +
+      (f.n === 4 ? `${c.n} 本帯では表せないので 4 本帯にしました。` : '有効数字 3 桁の値なので 5 本帯にしました。');
   const tol = f.n > 4 && c.tol === 'no' ? 'br' : c.tol;
   return { code: { ...c, n: f.n, d: f.d, m: f.m, tol }, note, er };
 }
@@ -186,7 +186,7 @@ export function withBands(c: Code, n: Bands): { code: Code; note: string } | { e
     note = '';
   if (n === 4 && c.d.length === 3 && c.d[2] !== 0) {
     const v2 = Number(v.toPrecision(2));
-    note = `4 本帯は数字 2 桁なので ${fmt(v, 'Ω', 6)} を ${fmt(v2, 'Ω', 6)} にしました`;
+    note = `4 本帯は数字 2 桁なので ${fmt(v, 'Ω', 6)} を ${fmt(v2, 'Ω', 6)} にしました。`;
     v = v2;
   }
   const e = encode(v, n === 4 ? 2 : 3);
@@ -194,7 +194,7 @@ export function withBands(c: Code, n: Bands): { code: Code; note: string } | { e
   let tol = c.tol;
   if (n > 4 && tol === 'no') {
     tol = 'br';
-    note = `${note ? `${note}。` : ''}許容差を ±1 %（茶）にしました`;
+    note = `${note}許容差を ±1 %（茶）にしました。`;
   }
   return { code: { ...c, n, d: e.d, m: e.m, tol }, note };
 }

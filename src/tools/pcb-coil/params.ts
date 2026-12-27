@@ -69,10 +69,10 @@ export function nPatch(dout: number, w: number, s: number): ParamPatch {
     sub: g > NMAX ? `1〜${NMAX}` : `内径が残るのは ${g} 巻まで`,
     fix: (v) => {
       const x = Math.round(v),
-        why = x !== v ? `巻数は整数のため ${x} 巻にしました` : '';
-      if (x < 1) return [1, '下限 1 にしました'];
-      if (x > g) return [m, `内径が 0 以下になるため ${m} 巻にしました`];
-      if (x > NMAX) return [NMAX, `上限 ${NMAX} にしました`];
+        why = x !== v ? `巻数は整数のため ${x} 巻にしました。` : '';
+      if (x < 1) return [1, '下限 1 にしました。'];
+      if (x > g) return [m, `内径が 0 以下になるため ${m} 巻にしました。`];
+      if (x > NMAX) return [NMAX, `上限 ${NMAX} にしました。`];
       return [x, why];
     },
   };
@@ -85,12 +85,12 @@ export function doutPatch(w: number): ParamPatch {
   return {
     list,
     fix: (v) => {
-      if (v > 200) return [200, `${mmT(v)} は範囲外のため上限 200 mm にしました`];
+      if (v > 200) return [200, `${mmT(v)} は範囲外のため上限 200 mm にしました。`];
       if (v <= 2 * w * (1 + EPS)) {
         const x = list[0];
-        return [x, `配線の幅の 2 倍（${mmT(2 * w)}）より大きくするため ${mmT(x)} にしました`];
+        return [x, `配線の幅の 2 倍（${mmT(2 * w)}）より大きくするため ${mmT(x)} にしました。`];
       }
-      if (v < 1) return [1, `${mmT(v)} は範囲外のため下限 1 mm にしました`];
+      if (v < 1) return [1, `${mmT(v)} は範囲外のため下限 1 mm にしました。`];
       return [v, ''];
     },
   };
@@ -108,7 +108,7 @@ export function wPatch(dout: number): ParamPatch {
     fix: (v) => {
       if (v >= h * (1 - EPS) && h <= 10) {
         const x = wLimit(dout);
-        return [x, `外径の 1/2（${mmT(h)}）未満にするため ${mmT(x)} にしました`];
+        return [x, `外径の 1/2（${mmT(h)}）未満にするため ${mmT(x)} にしました。`];
       }
       return c(v);
     },

@@ -1,6 +1,6 @@
 /**
- * ページを開いて操作し、操作や再生のたびに枠の高さが変わる所（画面が上下する所）を探す。決まりは design/page.md の
- * 「動いても場所を変えない」、使い方は DEVELOPMENT.md の「画面の揺れ」
+ * ページを開いて操作し、操作や再生のたびにパネルの高さが変わる所（画面が上下する所）を探す。決まりは design/page.md の
+ * 「動いても場所を変えない」、使い方は DEVELOPMENT.md の「レイアウトシフト」
  *
  *   bun run dev                              # 別の端末で開発サーバを起動しておく
  *   bun run layout-shift guitar              # ページ名を並べる。省けば全ページ（1 時間ほどかかる）
@@ -8,10 +8,10 @@
  *   bun run layout-shift --base http://127.0.0.1:4330 guitar
  *
  * ヘッドレスの Edge（なければ環境変数 BROWSER のブラウザ）を CDP で動かす。開いて待つ・再生する・数値の欄を端から端まで
- * 動かす・選択肢とボタンを順に押す。そのたびに枠（.pnl）の高さが変わったら、原因の要素と前後の文字を出す。
+ * 動かす・選択肢とボタンを順に押す。そのたびにパネル（.pnl）の高さが変わったら、原因の要素と前後の文字を出す。
  * 数えないもの
- * - ボタンや選択で行・枠が出る・消える、幅が変わって折り返す（表示の切り替え）。同じ幅のまま文字が変わって折り返すものは、どの操作でも数える
- * - 図（canvas・svg・img・video）の大きさ、動作原理と式の枠、「その他」の開閉
+ * - ボタンや選択で行・パネルが出る・消える、幅が変わって折り返す（表示の切り替え）。同じ幅のまま文字が変わって折り返すものは、どの操作でも数える
+ * - 図（canvas・svg・img・video）の大きさ、「動作原理と式」パネル、「その他」の開閉
  * - data-shift="ok" を付けた要素の中（入力した文字の長さで決まる欄、切り替えで中身ごと入れ替わる表など。付けるときは理由をコメントに書く）
  */
 import { readdirSync } from 'node:fs';
@@ -31,7 +31,7 @@ interface Rec {
   t0: string | null;
   t1: string | null;
   show: boolean;
-  /** 原因の要素の幅も変わった（並びの切り替えで枠が狭く・広くなった） */
+  /** 原因の要素の幅も変わった（並びの切り替えでパネルが狭く・広くなった） */
   wide: boolean;
 }
 
@@ -45,7 +45,7 @@ function probe(): void {
       return new T(url, protocols);
     },
   });
-  /** 高さが変わると下が動く枠 */
+  /** 高さが変わると下が動くパネル */
   const ANCH = '.pnl, main > *, .tp';
   /** 数えない所 */
   const SKIP = '[data-shift="ok"], details.a-thy, .more-b';
@@ -125,7 +125,7 @@ function probe(): void {
           /* 出る・消えるものは、親の高さが変わったときだけ数える（1 行の表示の行の中など、親が動かなければ揺れない） */
           if (show && c.el.parentElement && (Z.has(c.el.parentElement) || !R.has(c.el.parentElement))) continue;
           if (!show && [...R, ...Z].some((o) => o !== c.el && c.el.contains(o))) continue;
-          /* 枠まで高さの変わった箱が続くときだけ数える（高さを決めたスクロール枠の中などは、外が動かない） */
+          /* パネルまで高さの変わった箱が続くときだけ数える（高さを決めたスクロール領域の中などは、外が動かない） */
           let inA = false;
           for (let e = c.el.parentElement; e; e = e.parentElement) {
             if (!R.has(e) && !Z.has(e)) break;

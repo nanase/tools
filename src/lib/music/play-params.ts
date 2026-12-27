@@ -1,5 +1,5 @@
 /**
- * 楽器のページ（ギター・ピアノ・オルガン）の演奏の枠の数値の行: テンポと音量（ParamRow と ParamGroup で使う）。
+ * 楽器のページ（ギター・ピアノ・オルガン）の「演奏」パネルの数値の行: テンポと音量（ParamRow と ParamGroup で使う）。
  * テンポは曲の標準の速さに対する %、音量は 0 dB で 1 m 先の音圧 1 Pa をフルスケールにする
  */
 import { linList } from '../num/eseries';
@@ -16,7 +16,7 @@ const intFix =
   (v: number): readonly [number, string] => {
     const c = Math.min(max, Math.max(min, v)),
       w = Math.round(c);
-    return [w, c !== v ? `${text(v)} は範囲外のため${w === max ? '上限' : '下限'} ${text(w)} にしました` : ''];
+    return [w, c !== v ? `${text(v)} は範囲外のため${w === max ? '上限' : '下限'} ${text(w)} にしました。` : ''];
   };
 
 const pctIn = (v: number) => String(Math.round(v));
@@ -37,7 +37,7 @@ export const TEMPO: ParamDef & { k: PlayKey } = {
   notation: 'plain',
   format: { input: pctIn, step: pctIn, text: pctT },
   fix: intFix(25, 150, pctT),
-  bad: '読めない値です（例 80・120）',
+  bad: '数値を入力してください（例: 80・120）。',
   pre: [
     [50, '50'],
     [75, '75'],
@@ -54,7 +54,7 @@ export const outVol = (v0: number): ParamDef & { k: PlayKey } => ({
   nm: '音量',
   sym: '',
   name: '音量',
-  sub: 'スピーカへ出す大きさ（0 dB で 1 m 先の音圧 1 Pa がフルスケール）',
+  sub: 'スピーカの出力レベル（0 dB で 1 m 先の音圧 1 Pa がフルスケール）',
   unit: 'dB',
   min: -60,
   max: 0,
@@ -65,7 +65,7 @@ export const outVol = (v0: number): ParamDef & { k: PlayKey } => ({
   sign: 'any',
   format: { input: dbIn, step: dbIn, text: dbT },
   fix: intFix(-60, 0, dbT),
-  bad: '読めない値です（例 −6・−20）',
+  bad: '数値を入力してください（例: −6・−20）。',
   pre: [],
 });
 

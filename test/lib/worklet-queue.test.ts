@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { WorkletQueue } from '../../src/lib/audio/worklet-queue';
 
-/** 標本化周波数 1000 Hz のキュー（時刻 0.001 s が標本 1） */
+/** 標本化周波数 1000 Hz のキュー（時刻 0.001 s がサンプル 1） */
 function queue() {
   const fired: string[] = [],
     q = new WorkletQueue<{ at: number; name: string }>(1000, (m) => fired.push(m.name));
-  /** 処理 1 回（128 標本、最初の標本の番号 frame）を区切り、区切りの頭の位置と、そこで始めた出来事を返す */
+  /** 処理 1 回（128 サンプル、最初のサンプルの番号 frame）を区切り、区切りの先頭の位置と、そこで始めたイベントを返す */
   const block = (frame: number) => {
     const out: string[] = [];
     for (let i = 0, j = 0; i < 128; i = j) {

@@ -56,14 +56,14 @@ export function art(t: number): string {
   return (
     P('c', 'M2 1.5H118M2 45.5H118') +
     P('c t d', 'M2 19.5H56') +
-    /* 印に隠れる手前の 2 つは、切れ端が残らないように消す */
+    /* マークに隠れる手前の 2 つは、切れ端が残らないように消す */
     (hit && f >= 1 ? '' : pile(Y0)) +
     pile(Y1) +
     `<g style="opacity:${r1(fade)}">` +
     (xa > 42 ? P('c w', `M24 ${Y0 - 3.1}H${r1(xa - 15)}M24 ${Y0 + 3.1}H${r1(xa - 15)}`, ' style="opacity:.6"') : '') +
     (tr[0].length > 1 ? P('b d', pl(tr[0]) + pl(tr[1])) : '') +
     car(xa, Y0, 0, 'fr') +
-    /* 印は当たった所に大きく出し、奥の樽と下の車線の樽は手前に残す */
+    /* マークは当たった位置に大きく出し、奥の樽と下の車線の樽は手前に残す */
     (hit
       ? `<g transform="translate(${OB + 3.4} ${Y0}) scale(${r1(k * 100) / 100})">${burst(11.6, 'hd')}${burst(10.4, 'fa')}${burst(7.2, 'hd')}${burst(5.2, 'fr')}</g>${pile(Y1)}`
       : '') +

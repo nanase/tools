@@ -2,7 +2,7 @@ import { mod, P } from '../draw';
 
 export const loop = 4.8;
 
-/** 7 本の棒の並び。左上を (x, y)、幅 9・高さ 16 とする */
+/** 7 本のセグメントの並び。左上を (x, y)、幅 9・高さ 16 とする */
 const SEG: Record<string, string> = {
   a: 'M1 0H8',
   b: 'M9 1V7',
@@ -20,7 +20,7 @@ const digit = (ch: string, x: number): string =>
         `<g transform="translate(${x} 7)">${(LIT[ch] ?? '').includes(k) ? P('a w', d) : P('c t', d, ' opacity=".28"')}</g>`,
     )
     .join('');
-/* 電卓: 999 に 1 を足すキーを押し、右のけたから順に 0 へ替わって 1000 になる。止まった絵は 1000 */
+/* 電卓: 999 に 1 を足すキーを押し、右の桁から順に 0 へ替わって 1000 になる。止まった絵は 1000 */
 export function art(t: number): string {
   const f = mod(t + 3, loop),
     s =

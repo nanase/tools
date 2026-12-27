@@ -46,7 +46,7 @@ function setup(have: number | null = null) {
   return { rec, calls, attrs, msg, state, click: () => click() };
 }
 
-describe('録音のボタンと知らせの文', () => {
+describe('録音のボタンとメッセージの文', () => {
   it('まだ録っていなければ、その旨を出す', () => {
     const { rec, msg, attrs } = setup();
     rec.onChange();
@@ -66,11 +66,11 @@ describe('録音のボタンと知らせの文', () => {
     rec.onChange();
     expect(msg.textContent).toBe('3.0 秒');
   });
-  it('失敗の知らせは、ほかの文より先に出す', () => {
+  it('失敗のメッセージは、ほかの文より先に出す', () => {
     const { rec, msg } = setup(3);
-    rec.msg = '短すぎます。0.5 秒以上録ってください';
+    rec.msg = '録音が短すぎます。0.5 秒以上録音してください。';
     rec.onChange();
-    expect(msg.textContent).toBe('短すぎます。0.5 秒以上録ってください');
+    expect(msg.textContent).toBe('録音が短すぎます。0.5 秒以上録音してください。');
   });
   it('押すと、止まっていれば鳴らしているものを止めて録り始め、録っていれば止める', () => {
     const { rec, calls, click } = setup();
@@ -82,7 +82,7 @@ describe('録音のボタンと知らせの文', () => {
   });
 });
 
-/** 許可の返事を手で返せるマイクと、本物の Recorder をボタンへつないだもの */
+/** 許可の応答を手で返せるマイクと、本物の Recorder をボタンへつないだもの */
 function micSetup() {
   const asks: { allow: () => void; deny: () => void; stopped: number }[] = [];
   const nodes: unknown[] = [];
@@ -154,7 +154,7 @@ describe('マイクの準備中の操作', () => {
     expect(rec.on).toBe(true);
     expect(nodes).toHaveLength(1);
   });
-  it('押し直すと録り始めず、後から許可されたマイクは手放す', async () => {
+  it('もう一度押すと録り始めず、後から許可されたマイクは手放す', async () => {
     const { rec, msg, asks, nodes, click } = micSetup();
     click();
     await settle();
@@ -181,7 +181,7 @@ describe('マイクの準備中の操作', () => {
     expect(nodes).toHaveLength(1);
     expect(asks.map((a) => a.stopped)).toEqual([1, 0]);
   });
-  it('やめた後に許可を拒まれても、知らせを出さない', async () => {
+  it('やめた後に許可を拒まれても、メッセージを出さない', async () => {
     const { msg, asks, click } = micSetup();
     click();
     await settle();
@@ -207,7 +207,7 @@ describe('マイクの準備中の操作', () => {
     expect(rec.on).toBe(false);
     expect(rec.preparing).toBe(false);
     expect(asks[0].stopped).toBe(1);
-    expect(msg.textContent).toBe('マイクを使えませんでした（NotSupportedError）');
+    expect(msg.textContent).toBe('マイクを使えませんでした（NotSupportedError）。');
   });
 });
 

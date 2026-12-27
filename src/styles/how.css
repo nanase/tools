@@ -1,4 +1,4 @@
-/* しくみの枠（design/page.md の「しくみの枠」）。工程の段は components/HowSteps.astro、動きは lib/ui/how-steps.ts */
+/* 「しくみ」パネル（design/page.md の「しくみのパネル」）。工程の段は components/HowSteps.astro、動きは lib/ui/how-steps.ts */
 
 /* 図の部品の動き。ページの CSS が部品に --how-k（keyframes の名前）を書き、再生中の工程（data-on）の図だけが動く。
    keyframes には始まりの姿だけを書き、終わりは止まった絵に着く。--how-k は子に継がせず、包んだ g の中の部品を二重に動かさない */
@@ -7,7 +7,7 @@
 /* 工程の段。工程が 1 枚 244px 以上で収まれば等分に並べ、収まらなければ 244px で横にスクロールする */
 .how-g{container:how/inline-size;position:relative;padding-block:2px 4px}
 .how{--how-fh:158px;--how-fade:96px;box-sizing:border-box;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(244px,1fr);gap:20px;list-style:none;margin:0 -6px;padding:6px 6px 12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:6px;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;mask-image:linear-gradient(to right,transparent,#000 var(--how-fs,0px),#000 calc(100% - var(--how-fe,0px)),transparent)}
-/* 段は矢印や図のボタンが消えたときのフォーカスの戻り先（tabindex="-1"）。枠は出さない */
+/* 段は矢印や図のボタンが消えたときのフォーカスの戻り先（tabindex="-1"）。枠線は出さない */
 .how:focus{outline:none}
 /* 横長の図の段は図面を浅くする */
 .how.how-land{--how-fh:138px}
@@ -19,7 +19,7 @@
 .how[data-more~="start"]{--how-fs:var(--how-fade)}
 .how[data-more~="end"]{--how-fe:var(--how-fade)}
 .how-s{--how-cy:4s;--how-em:linear(0,1 65%,1);--how-eml:linear(0,0 30%,1 65%,1);display:flex;flex-direction:column;min-width:0;scroll-snap-align:center}
-.how-t{display:flex;align-items:center;gap:10px;min-height:30px;margin:0;font-size:16px;font-weight:700;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+.how-t{display:flex;align-items:center;gap:10px;min-height:30px;margin:0;font-size:16px;font-weight:700;line-height:1.45;color:var(--ink);overflow-wrap:anywhere;word-break:auto-phrase;text-wrap:balance}
 .how-t::after{content:"";flex:1 1 12px;min-width:0;height:1px;margin-left:2px;background:var(--line)}
 .how-no{flex:0 0 30px;display:inline-grid;place-items:center;height:30px;font:700 21px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:var(--ch2)}
 .how-f{box-sizing:border-box;display:grid;place-items:center;min-width:0;height:var(--how-fh);margin-top:10px;background:var(--screen);border:1px solid var(--grid);border-radius:var(--r)}
@@ -61,7 +61,7 @@
 .how-ar:focus-visible{outline:none}
 .how-ar:focus-visible svg{outline:2px solid var(--focus);outline-offset:2px}
 
-/* 枠の内幅が 600px 未満では縦にスクロールする。工程は図を左（幅 45%）、番号・タイトル・文を右に置く。
+/* パネルの内幅が 600px 未満では縦にスクロールする。工程は図を左（幅 45%）、番号・タイトル・文を右に置く。
    段の高さ（工程が 3 つ見えて 4 つめが 3 割ほどのぞく）は HowSteps.astro と lib/ui/how-steps.ts が決める。
    高さを決める段（工程が 4 つ以上）は、スクロールバーの幅を高さを決める前から取っておく。高さを決めた後にスクロールバーが出て文の幅が縮むと、折り返しが増えて段の高さが変わるため */
 @container how (max-width:599.98px){

@@ -1,5 +1,5 @@
 /**
- * local-checks の範囲の計算で、全ページが読むがページごとに効く部分が違うファイルを、構文で読んで用途ごとに数える。
+ * local-checks の範囲の計算で、全ページが読むがページごとに影響する部分が違うファイルを、構文で読んで用途ごとに数える。
  * 使うのは scripts/local-checks-scope.ts。決まりは DEVELOPMENT.md の「ローカルの検査の記録」の「範囲」
  *
  * - ツールの一覧（src/data/tools.ts）: CATS と LIST の配列を読む。指紋は、読む側のファイルの用途ごとのデータと、残りのコード
@@ -16,7 +16,7 @@ export const ART_INDEX = 'src/data/card-art.ts';
 export const ART_GLOB = 'src/scripts/card-arts.ts';
 export const TOOL_CARD = 'src/components/ToolCard.astro';
 export const RELATED = 'src/components/RelatedTools.astro';
-/** ツールのページの枠。関連ツール（RELATED）を、ページ自身の id で出す */
+/** ツールのページのレイアウト。関連ツール（RELATED）を、ページ自身の id で出す */
 export const TOOL_LAYOUT = 'src/components/ToolLayout.astro';
 /** ページ自身のページ名と説明文を一覧から引く部品 */
 export const SELF_READERS = [TOOL_LAYOUT, 'src/layouts/SiteLayout.astro'];
@@ -55,7 +55,7 @@ const someNode = (n: ts.Node, test: (x: ts.Node) => boolean): boolean =>
 const propName = (n: ts.PropertyName): string | null =>
   ts.isIdentifier(n) || ts.isStringLiteralLike(n) ? n.text : null;
 
-/** ソースの範囲を印に置き換える（後ろから） */
+/** ソースの範囲を目印に置き換える（後ろから） */
 function cut(text: string, spans: { start: number; end: number; mark: string }[]): string {
   let out = text;
   for (const s of [...spans].sort((a, b) => b.start - a.start)) out = out.slice(0, s.start) + s.mark + out.slice(s.end);
@@ -69,7 +69,7 @@ export type ToolItem = Record<string, string | string[]> & { id: string; c: stri
 export interface ToolsData {
   cats: string[];
   items: ToolItem[];
-  /** CATS と LIST の配列を印に置き換えたソース */
+  /** CATS と LIST の配列を目印に置き換えたソース */
   rest: string;
 }
 
@@ -175,7 +175,7 @@ export const cardsOf = (list: readonly ToolItem[]) => list.map((t) => pick(t, CA
 export interface ArtIndex {
   /** 図柄のキー → import の指定（'@lib/cards/arts/sq' など） */
   specs: Map<string, string>;
-  /** 図柄の import 文と ARTS の中身を印に置き換えたソース */
+  /** 図柄の import 文と ARTS の内容を目印に置き換えたソース */
   rest: string;
 }
 
@@ -372,7 +372,7 @@ function artsUseOk(sf: ts.SourceFile): boolean {
 /** 図柄のファイルの道筋から、card-arts.ts の表のキー（ファイル名。card- を除く） */
 export const globArtKey = (path: string): string => path.replace(/^.*\/(card-)?|\.ts$/g, '');
 
-/* ---------- 関連ツールの枠 ---------- */
+/* ---------- 「関連ツール」パネル ---------- */
 /** .astro のフロントマター（構文木）とテンプレート（コメントを除いた文字列） */
 function astroParts(text: string): { sf: ts.SourceFile; template: string } {
   const [whole = '', front = ''] = text.match(/^---\r?\n([\s\S]*?)\r?\n---/) ?? [];
@@ -423,7 +423,7 @@ function astroImports(sf: ts.SourceFile): AstroImports | null {
 
 /**
  * テンプレートの at の位置が、式の波括弧（{…}）の外か。{cond && <X />} や {xs.map((id) => <X />)} の中に置くと、
- * 出すかどうかや渡す値が式で変わる。属性の波括弧（a={…}）は閉じてから数えるので、外にある要素には効かない
+ * 出すかどうかや渡す値が式で変わる。属性の波括弧（a={…}）は閉じてから数えるので、外にある要素には影響しない
  */
 function topLevelAt(template: string, at: number): boolean {
   let depth = 0;
@@ -482,7 +482,7 @@ function propsBind(sf: ts.SourceFile, name: string, others: 'none' | 'any'): boo
 /** テンプレートの中に、識別子 w があるか */
 const wordIn = (text: string, w: string) => new RegExp(`(?<![\\w$])${w.replace(/\$/g, '\\$')}(?![\\w$])`).test(text);
 
-/** 関連ツールの枠が読む先の指定。範囲の計算が、それぞれ一覧・関連ツールの選び方・カードの部品に解決するかを確かめる */
+/** 「関連ツール」パネルが読む先の指定。範囲の計算が、それぞれ一覧・関連ツールの選び方・カードの部品に解決するかを確認する */
 export interface RelatedSpecs {
   tools: string;
   related: string;
@@ -492,7 +492,7 @@ export interface RelatedSpecs {
 }
 
 /**
- * 関連ツールの枠（RELATED）が、relatedOf(TOOLS, current) の結果をそのままカードに渡す形か。渡すなら読む先の指定、違えば null。
+ * 「関連ツール」パネル（RELATED）が、relatedOf(TOOLS, current) の結果をそのままカードに渡す形か。渡すなら読む先の指定、違えば null。
  * 許すのは次の形だけ
  * - フロントマター: TOOLS と relatedOf を名前のまま、ToolCard を既定の名前で import し、const { current } = Astro.props と
  *   const <L> = relatedOf(TOOLS, current) を 1 つずつ置く。TOOLS・relatedOf・ToolCard・current・L・Astro はほかで使わない。
@@ -501,7 +501,7 @@ export interface RelatedSpecs {
  *   ほかで使わない。カードの部品はほかの名前で import しない
  *
  * 一覧を加工して渡す（relatedOf(TOOLS.filter(…), current)）、一覧を props で受け取る、選んだカードを並べ替えるなどで、
- * 枠が出すカードと relatedOf(一覧, ページ) が違うと、関連ツールの指紋と図柄の絞り込みが合わない
+ * パネルが出すカードと relatedOf(一覧, ページ) が違うと、関連ツールの指紋と図柄の絞り込みが合わない
  */
 export function relatedToolsSpec(text: string): RelatedSpecs | null {
   const { sf, template } = astroParts(text);
@@ -542,9 +542,9 @@ export function relatedToolsSpec(text: string): RelatedSpecs | null {
 }
 
 /**
- * ツールのページの枠（TOOL_LAYOUT）が、関連ツールの枠にページ自身の id をそのまま渡すか。渡すなら関連ツールの枠の import の指定、
+ * ツールのページのレイアウト（TOOL_LAYOUT）が、「関連ツール」パネルにページ自身の id をそのまま渡すか。渡すなら「関連ツール」パネルの import の指定、
  * 違えば null。許すのは、const { id, … } = Astro.props で取り出した id を書き換えず、
- * テンプレートの式の波括弧の外に <RelatedTools current={id} /> を 1 つだけ置き、関連ツールの枠をほかの名前で import しない形
+ * テンプレートの式の波括弧の外に <RelatedTools current={id} /> を 1 つだけ置き、「関連ツール」パネルをほかの名前で import しない形
  */
 export function layoutRelatedSpec(text: string): { spec: string; all: string[] } | null {
   const { sf, template } = astroParts(text);

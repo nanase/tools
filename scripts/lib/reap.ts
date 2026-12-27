@@ -5,7 +5,7 @@
  *   - ほかのプロファイルは、起動から minAgeMinutes 分を過ぎていれば止める
  * - worktree を渡したときは、コマンドラインにその worktree のパスを含む node・bun・deno。子孫ごと止める。自分と自分の親は除く
  * あわせて、起動したスクリプトが終わっているプロファイルのフォルダ（nanase-tools-<名前>-o<PID>-…）を消す。
- * 名前に PID のない nanase-tools-*（データを作るスクリプトの置き場 scripts/lib/cache.ts など）は、使い回すものなので消さない
+ * 名前に PID のない nanase-tools-*（データを作るスクリプトの保存先 scripts/lib/cache.ts など）は、使い回すものなので消さない
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, realpathSync, rmSync, statSync } from 'node:fs';

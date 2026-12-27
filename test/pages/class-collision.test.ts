@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { cssUnescape, ESCAPED } from '../helpers/css';
 import { ALLOWED } from './class-collision-allowed';
 
-/* CSS はページの中のどの要素にも効く。共通の CSS（複数のページが読む CSS）とページの CSS が同じクラス名を
+/* CSS はページの中のどの要素にも適用される。共通の CSS（複数のページが読む CSS）とページの CSS が同じクラス名を
    それぞれ単独で定義すると、互いの要素に当たって崩れる（.nt・.mg・.views・.mf）。
    ページごとに読む CSS を import からたどり、同じページで読む 2 つの CSS が同じクラスを単独で定義していないかを見る。
    クラスの多くは client.ts が実行時に付けるので、HTML ではなく CSS のセレクタどうしを比べる */
@@ -218,7 +218,7 @@ describe('クラス名の衝突', () => {
   });
 
   it('src/tools/<id>/ の CSS は、そのページだけが読む', () => {
-    /* ビルドでフォルダの名前を data-tool の値にして包むので（scripts/postcss-tool-scope.ts）、ほかのページが読むと効かない */
+    /* ビルドでフォルダの名前を data-tool の値にして包むので（scripts/postcss-tool-scope.ts）、ほかのページが読むと適用されない */
     const found = [...pageCss].flatMap(([page, files]) =>
       files.filter((f) => /^tools\/[^/]+\/.+\.css$/.test(f) && f.split('/')[1] !== page).map((f) => `${page}: ${f}`),
     );
@@ -276,7 +276,7 @@ describe('衝突の見分け方', () => {
     expect(check('.mf-row.on{background:var(--inset)}.seg button.on{color:red}', '.tab.on{color:blue}')).toEqual([]);
   });
 
-  it('ページが共通の部品の中身を祖先から指定するだけなら、衝突にしない', () => {
+  it('ページが共通の部品の内容を祖先から指定するだけなら、衝突にしない', () => {
     expect(check('.prow{display:grid}.prow .v{gap:4px}', '#p-x .prow{gap:0}.a-fig .prow .v{gap:2px}')).toEqual([]);
   });
 

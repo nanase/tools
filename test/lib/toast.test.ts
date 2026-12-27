@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toast } from '../../src/lib/ui/toast';
 
-/** #toast の代わり。文言と、隠している印（data-off）だけを持つ。初めは隠してある */
+/** #toast の代わり。文言と、非表示のフラグ（data-off）だけを持つ。初めは隠してある */
 function stubToast() {
   const el = { textContent: '', dataset: { off: '' } as { off?: string } };
   vi.stubGlobal('document', { querySelector: (s: string) => (s === '#toast' ? el : null) });

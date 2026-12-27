@@ -61,7 +61,7 @@ describe('isUnsupportedGL', () => {
 });
 
 describe('createFullscreenTriangle', () => {
-  /** 頂点配列と頂点バッファを作る所だけを持つ偽の文脈。結んだバッファと、入れた頂点を控える */
+  /** 頂点配列と頂点バッファを作る所だけを持つ偽の文脈。結んだバッファと、入れた頂点を記録する */
   function fakeTriangleGL() {
     const vao = { name: 'vao' };
     const buf = { name: 'buf' };

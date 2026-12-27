@@ -1,6 +1,6 @@
 /**
  * 観測地の選び方で、地名の一覧を読めないとき・読むのが遅いときと、保存した標高が数でないとき。
- * 小窓（lib/geo/site.ts の SitePicker）と月・日食のページの入口（client.ts）をそのまま読み込み、画面の部品だけを偽物にする
+ * 小窓（lib/geo/site.ts の SitePicker）と月・日食のページのエントリポイント（client.ts）をそのまま読み込み、画面の部品だけをモックにする
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type Place, type Row, TOKYO } from '../src/lib/geo/site';
@@ -64,8 +64,8 @@ vi.mock('../src/lib/planet/page/clock', () => ({
 const SAPPORO: Place = { name: '札幌市', sub: '北海道', lat: 43.0621, lon: 141.3544, h: 0 };
 const ROWS: Row[] = [['札幌市', 'さっぽろし', '北海道', 43.0621, 141.3544, '']];
 const PLACES = '../src/lib/geo/places.json';
-const FAILED = '地名の一覧を読み込めませんでした';
-const NONE = '該当する地名が見つかりません';
+const FAILED = '地名の一覧を読み込めませんでした。';
+const NONE = '該当する地名が見つかりません。';
 
 /** 地名の一覧を読めないことにする */
 const breakPlaces = () =>

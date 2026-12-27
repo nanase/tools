@@ -1,6 +1,6 @@
 /**
  * lib/acoustics/response-plot.ts の応答の図が、まとめる前のピアノ（響板）・ギター（胴）・ヴァイオリン（胴）の実装と同じ
- * 出力であることを固定する。参照の実装は、3 ページにあった写し（周波数の範囲・縦軸の上端・点の数・横軸の数字が違う。
+ * 出力であることを固定する。参照の実装は、3 ページにあったコピー（周波数の範囲・縦軸の上端・点の数・横軸の数字が違う。
  * ヴァイオリンは曲線の dB の下駄とカーソルの読みの書き方も違う）を 1 つにしたもの
  */
 
@@ -19,7 +19,7 @@ import { boardGrid, boardPlot, boardRead } from '../../src/tools/piano/plot';
 import { BODY_DEFAULT, radiation, makeBody as vMakeBody, yTop } from '../../src/tools/violin/body';
 import { bodyGrid as vGrid, bodyPlot as vPlot, bodyRead as vRead } from '../../src/tools/violin/plot';
 
-/* ---------- まとめる前の写し ---------- */
+/* ---------- まとめる前のコピー ---------- */
 
 interface Legacy {
   F0: number;

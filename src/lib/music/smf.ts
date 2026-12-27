@@ -1,11 +1,11 @@
 /**
- * MIDI ファイル（SMF のフォーマット 0・1 と、それを RIFF に入れた RMI）を、演奏する出来事の列に直す（DOM に依存しない）。
+ * MIDI ファイル（SMF のフォーマット 0・1 と、それを RIFF に入れた RMI）を、演奏するイベントの列に直す（DOM に依存しない）。
  * 読むのはノート・プログラムチェンジ・ピッチベンド・コントロールチェンジ（7・10・11・64・121）と、テンポと拍子とトラック名。
  * 時刻は 4 分音符を 1 とする拍で持ち、テンポは最初のテンポに対する比の表にする（lib/music/tempo.ts の TempoMap に渡す）。
- * バイト列からトラックごとの出来事（tick）に分ける readSmf は、拍に直さずに読みたい scripts/ の楽譜の生成スクリプトも使う
+ * バイト列からトラックごとのイベント（tick）に分ける readSmf は、拍に直さずに読みたい scripts/ の楽譜の生成スクリプトも使う
  */
 
-/** 出来事の種類: 音の始まり・終わり・プログラムチェンジ・コントロールチェンジ・ピッチベンド */
+/** イベントの種類: 音の始まり・終わり・プログラムチェンジ・コントロールチェンジ・ピッチベンド */
 export const ON = 0,
   OFF = 1,
   PC = 2,
@@ -13,7 +13,7 @@ export const ON = 0,
   BEND = 4;
 export type Kind = typeof ON | typeof OFF | typeof PC | typeof CC | typeof BEND;
 
-/** 出来事。tr はトラックの番号（0 から）、ch は 0〜15。a はノート・プログラム・コントロールの番号、v はベロシティと値（0〜127）、ピッチベンドは −1〜1 */
+/** イベント。tr はトラックの番号（0 から）、ch は 0〜15。a はノート・プログラム・コントロールの番号、v はベロシティと値（0〜127）、ピッチベンドは −1〜1 */
 export interface SmfEv {
   b: number;
   tr: number;
@@ -30,7 +30,7 @@ export interface Smf {
   bpm: number;
   /** テンポの変化 [拍, 最初のテンポに対する比] */
   tempo: [number, number][];
-  /** 小節の頭の拍（拍子の変化を反映する） */
+  /** 小節の先頭の拍（拍子の変化を反映する） */
   starts: number[];
   /** 最後の音が終わる拍 */
   end: number;
@@ -80,7 +80,7 @@ function unwrapRmi(buf: Uint8Array): Uint8Array {
 }
 
 /**
- * 最後のトラックの外に残るバイト r に、出来事がないか。
+ * 最後のトラックの外に残るバイト r に、イベントがないか。
  * 当たるのは、0 の詰め物、別のチャンク（4 文字の名前と、残りに収まる大きさ）、トラックの終わり
  */
 function hasNoEvents(r: Uint8Array): boolean {
@@ -94,8 +94,8 @@ function hasNoEvents(r: Uint8Array): boolean {
 }
 
 /**
- * SMF の出来事 1 つ。時刻 t は tick。ty が 0xff ならメタイベントで、a が種類、d が中身。
- * それ以外はチャンネルの出来事で、ty は状態バイトの上位 4 ビット（0x80 など）、ch はチャンネル、a と v はデータ（0〜127。1 バイトのものの v は 0）
+ * SMF のイベント 1 つ。時刻 t は tick。ty が 0xff ならメタイベントで、a が種類、d が中身。
+ * それ以外はチャンネルのイベントで、ty は状態バイトの上位 4 ビット（0x80 など）、ch はチャンネル、a と v はデータ（0〜127。1 バイトのものの v は 0）
  */
 export interface SmfMsg {
   t: number;
@@ -106,7 +106,7 @@ export interface SmfMsg {
   d?: Uint8Array;
 }
 
-/** SMF を、トラックごとの出来事の列（tick）に分ける。トラックの終わり（メタイベント 0x2f）と、システムエクスクルーシブは含めない */
+/** SMF を、トラックごとのイベントの列（tick）に分ける。トラックの終わり（メタイベント 0x2f）と、システムエクスクルーシブは含めない */
 export function readSmf(src: ArrayBuffer | Uint8Array): { ppq: number; tracks: SmfMsg[][] } {
   const buf = unwrapRmi(src instanceof Uint8Array ? src : new Uint8Array(src));
   let p = 0;
@@ -201,12 +201,12 @@ export function readSmf(src: ArrayBuffer | Uint8Array): { ppq: number; tracks: S
       if ((a | v) & 0x80) throw new SmfError('MIDI ファイルが壊れています');
       msgs.push({ t, ty, ch: st & 0x0f, a, v });
     }
-    /* トラックの終わりの出来事まで読めていれば、書かれた長さが合わなくても欠けはない */
+    /* トラックの終わりのイベントまで読めていれば、書かれた長さが合わなくても欠けはない */
     if (!eot) {
-      /* 出来事がトラックの長さをまたいだ（次のチャンクのバイトを読んだ） */
+      /* イベントがトラックの長さをまたいだ（次のチャンクのバイトを読んだ） */
       if (p > end) throw new SmfError('MIDI ファイルが壊れています');
       if (next > buf.length) throw new SmfError('ファイルが途中で切れています');
-      /* 最後のトラックの長さが短いと、後ろの出来事を次のトラックの頭として調べられないので、残りに出来事がないかを見る */
+      /* 最後のトラックの長さが短いと、後ろのイベントを次のトラックの先頭として調べられないので、残りにイベントがないかを見る */
       if (k === ntr - 1 && end < buf.length && !hasNoEvents(buf.subarray(end)))
         throw new SmfError('MIDI ファイルが壊れています');
     }
@@ -263,7 +263,7 @@ export function parseSmf(src: ArrayBuffer | Uint8Array): Smf {
   }
   /* 拍子: 1 小節が短すぎる・長すぎるもの（壊れた拍子）は使わない */
   let bars = meter.map((m) => ({ b: m.t / ppq, len: (m.num * 4) / m.den })).filter((m) => m.len >= 0.5 && m.len <= 32);
-  /* 頭の無音: 最初の音が 2 小節目以降なら、その音を含む小節を曲の頭にする */
+  /* 先頭の無音: 最初の音が 2 小節目以降なら、その音を含む小節を曲の先頭にする */
   const first = Math.min(...ev.filter((e) => e.k === ON).map((e) => e.b)),
     s0 = barStarts(bars, first + 1e-6),
     head = s0.filter((x) => x <= first + 1e-6).pop() ?? 0,
@@ -272,7 +272,7 @@ export function parseSmf(src: ArrayBuffer | Uint8Array): Smf {
   if (head > 0) {
     for (const e of ev) e.b = Math.max(0, e.b - head);
     endB -= head;
-    /* 頭より前の拍子とテンポは、最後のものを頭に置く */
+    /* 先頭より前の拍子とテンポは、最後のものを先頭に置く */
     const shift = <T extends { b: number }>(xs: T[]): T[] => {
       const before = xs.filter((x) => x.b <= head + 1e-6).pop();
       return [
@@ -302,7 +302,7 @@ export function parseSmf(src: ArrayBuffer | Uint8Array): Smf {
   };
 }
 
-/** 拍子の変化（拍 b から 1 小節が len 拍）から、小節の頭の拍を曲の終わりまで並べる。拍子がなければ 4/4 */
+/** 拍子の変化（拍 b から 1 小節が len 拍）から、小節の先頭の拍を曲の終わりまで並べる。拍子がなければ 4/4 */
 export function barStarts(meter: readonly { b: number; len: number }[], end: number): number[] {
   const m = meter.filter((x) => x.len > 0);
   if (!m.length || m[0].b > 0) m.unshift({ b: 0, len: 4 });
@@ -313,7 +313,7 @@ export function barStarts(meter: readonly { b: number; len: number }[], end: num
     out.push(b);
     while (i + 1 < m.length && m[i + 1].b <= b + 1e-6) i++;
     let nb = b + m[i].len;
-    /* 小節の途中で拍子が変わったら、そこを次の小節の頭にする */
+    /* 小節の途中で拍子が変わったら、そこを次の小節の先頭にする */
     if (i + 1 < m.length && m[i + 1].b < nb - 1e-6) nb = m[i + 1].b;
     b = nb;
     if (out.length > 100000) break;

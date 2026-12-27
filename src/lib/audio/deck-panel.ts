@@ -1,6 +1,6 @@
 /**
- * 聴き比べのページの再生の枠: 再生ボタン・試聴する音のキー・波形の枠（位置の指定と矢印キー）・位置と時間の表示。
- * 枠の要素（#ls-pp・#ls-keys・#ls-wv・#ls-wc・#ls-ph・#ls-tm）と Deck をつなぐ。再生の中身は deck.ts の Deck。
+ * 聴き比べのページの再生のパネル: 再生ボタン・試聴する音のキー・波形のパネル（位置の指定と矢印キー）・位置と時間の表示。
+ * パネルの要素（#ls-pp・#ls-keys・#ls-wv・#ls-wc・#ls-ph・#ls-tm）と Deck をつなぐ。再生の中身は deck.ts の Deck。
  * 固定の id を使うので、1 ページに 1 本だけ置く
  */
 import { COL, clearedSurface, drawOverview, readCols } from '@lib/gfx/wave-canvas';
@@ -103,7 +103,7 @@ export class DeckPanel {
     const { deck, wv } = this,
       cur = deck.cur;
     const cv = this.wc;
-    /* 枠を閉じているなど、隠れていて描けない間は描いたことにしない（現れたときに描く） */
+    /* パネルを閉じているなど、隠れていて描けない間は描いたことにしない（現れたときに描く） */
     if ((this.overview || cur !== this.seen) && cv.getClientRects().length !== 0) {
       this.overview = false;
       this.seen = cur;

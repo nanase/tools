@@ -74,7 +74,7 @@ export function trigger(x: ArrayLike<number>, F: number, t: number): number {
   }
   return i / F;
 }
-/** 列 x を時刻 t で読む（線形補間、端はくり返す） */
+/** 列 x を時刻 t で読む（線形補間、端は繰り返す） */
 export const readAt = (x: ArrayLike<number>, F: number, t: number): number => {
   const q = t * F,
     j = Math.floor(q),

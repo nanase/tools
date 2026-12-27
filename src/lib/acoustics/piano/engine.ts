@@ -5,7 +5,7 @@
  * 低音の弦は、縦振動の背景（力の 2 乗）を足し、音色の補正（bass.ts）を通してから響板へ入れる。
  * ダンパーは鍵ごとに持ち、鍵を離していてペダルも踏んでいなければ、その鍵の弦のモードに減衰を足す。
  * ステレオ（再生だけ）では、鍵の位置で定位を変え（低音が左）、響板のモードごとにも少し散らす。
- * 定位は聞こえ方の目安で、模型には基づかない。モノラル（表示用の計算）は重みがすべて 1
+ * 定位は聞こえ方の目安で、モデルには基づかない。モノラル（表示用の計算）は重みがすべて 1
  */
 import { panGains } from '@lib/acoustics/pan';
 import { fftArrays } from '@lib/dsp/fft';
@@ -30,7 +30,7 @@ const HF_F0 = 25,
   HF_OCT = 12,
   HF_N = 120;
 
-/** 響板の模型を、音を作る部分へ渡す形にする */
+/** 響板のモデルを、音を作る部分へ渡す形にする */
 export function boardDesc(b: Board): BoardDesc {
   const st: number[] = [];
   for (const m of b.modes) {
@@ -113,10 +113,10 @@ class Voice {
   mr: Float64Array;
   mi: Float64Array;
   own: Int16Array;
-  /** ダンパーが触れているときに掛ける 1 標本あたりの値と、今触れているか */
+  /** ダンパーが触れているときに掛ける 1 サンプルあたりの値と、今触れているか */
   dm: Float64Array;
   on: Uint8Array;
-  /** 衝突の間の、自由振動からのずれの力と、読んだ標本の数 */
+  /** 衝突の間の、自由振動からのずれの力と、読んだサンプルの数 */
   private readonly att: Float32Array;
   private pos = 0;
   constructor(
@@ -316,7 +316,7 @@ class Chan {
   sQr = new Float64Array(0);
   sQi = new Float64Array(0);
   sW = new Float64Array(0);
-  /** 高い周波数の経路の FIR へ入れた力（前の L − 1 標本と、今のブロック） */
+  /** 高い周波数の経路の FIR へ入れた力（前の L − 1 サンプルと、今のブロック） */
   hx = new Float64Array(0);
   /** モードの経路の 4 次の Linkwitz–Riley の低域通過（2 次のバターワースを 2 段） */
   lp: Biquad[] = [];
@@ -351,7 +351,7 @@ export class Engine {
   private readonly held = new Uint8Array(KEYS);
   private pedal = false;
   private floor = FLOOR;
-  /** すべて止めたときに響板の振動に掛ける 1 標本あたりの値と、残りの標本数 */
+  /** すべて止めたときに響板の振動に掛ける 1 サンプルあたりの値と、残りのサンプル数 */
   private fadeK = 1;
   private fadeN = 0;
 
@@ -475,7 +475,7 @@ export class Engine {
     return this.voices.reduce((a, v) => a + v.n, 0);
   }
 
-  /** out[off] から len 標本を書く（上書き）。len は 128 以下。ステレオなら左を out、右を outR に書く */
+  /** out[off] から len サンプルを書く（上書き）。len は 128 以下。ステレオなら左を out、右を outR に書く */
   render(out: Float32Array | Float64Array, off: number, len: number, outR?: Float32Array | Float64Array): void {
     const { ch, vf } = this;
     for (const c of ch) c.f.fill(0, 0, len);
@@ -547,12 +547,12 @@ export class Engine {
     }
   }
 
-  /** 1 チャンネルの駒の力から響板を回して、音圧を out[off] から len 標本書く */
+  /** 1 チャンネルの駒の力から響板を回して、音圧を out[off] から len サンプル書く */
   private board(c: Chan, out: Float32Array | Float64Array, off: number, len: number): void {
     const { f } = c,
       { sEr, sEi, sBr, sBi, sRr, sRi, sG } = this,
       { sQr, sQi, sW } = c;
-    /* 高い周波数の経路（FIR）。hx の先頭 L − 1 標本は前のブロックの終わり */
+    /* 高い周波数の経路（FIR）。hx の先頭 L − 1 サンプルは前のブロックの終わり */
     const h = this.hfH,
       L = h.length,
       hx = c.hx;

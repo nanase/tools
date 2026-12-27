@@ -1,6 +1,6 @@
 /**
- * ページの CSS（src/tools/<id>/ の下の CSS）を、そのページの main（data-tool="<id>"）の中だけに効かせる PostCSS のプラグイン
- * （astro.config.ts の vite.css.postcss.plugins に入れる）。ソースはそのままにし、ビルドで各セレクタの頭に範囲を足す。
+ * ページの CSS（src/tools/<id>/ の下の CSS）を、そのページの main（data-tool="<id>"）の中だけに適用する PostCSS のプラグイン
+ * （astro.config.ts の vite.css.postcss.plugins に入れる）。ソースはそのままにし、ビルドで各セレクタの先頭に範囲を足す。
  *
  *   .x .y{a:b}                         → :where([data-tool="<id>"]) .x .y{a:b}
  *   :root:not([data-theme="dark"]) .x  → :root:not([data-theme="dark"]) :where([data-tool="<id>"]) .x
@@ -8,7 +8,7 @@
  *
  * - :where() で包むので詳細度は変わらない。変わるのは main の外（ヘッダ・メニュー・フッタ・body に足す吹き出し）に当たらなくなることだけ
  *   - main の中の共通の部品とページの CSS の衝突は防がない。それはクラス名の接頭辞と、衝突のテストで防ぐ
- * - 頭から続く :root・html・body の複合セレクタは残し、その後ろに範囲を差し込む。配色の条件（darkTheme が足す :root[data-theme] など）を保つため
+ * - 先頭から続く :root・html・body の複合セレクタは残し、その後ろに範囲を差し込む。配色の条件（darkTheme が足す :root[data-theme] など）を保つため
  *   - その複合だけのセレクタ（変数の定義など）は、ルート要素や body そのものへの規則なので包まない
  *   - その複合の直後に子・兄弟の結合子（> + ~）が続く形は、範囲を差し込めないのでビルドを止める
  * - 包むと当たらなくなる形はビルドを止める: 範囲の要素（main・[data-tool]）を指す形、[data-theme] の条件を :root・html の外に書いた形

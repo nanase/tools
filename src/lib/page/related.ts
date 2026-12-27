@@ -1,4 +1,4 @@
-/** 関連ツールの枠が出力するカードの件数。ページの最大幅（.wrap の 1180px）で 1 行に収まる件数の上限と同じにする */
+/** 関連ツールの欄が出力するカードの件数。ページの最大幅（.wrap の 1180px）で 1 行に収まる件数の上限と同じにする */
 export const RELATED_MAX = 4;
 
 /** 関連ツールを選ぶのに使う、ツールの項目（data/tools.ts の Tool の一部） */
@@ -11,7 +11,7 @@ interface RelatedItem {
 }
 
 /**
- * 関連ツールの枠に出すツール。r の順、足りなければ同じカテゴリ、ほかのカテゴリの順で埋め、RELATED_MAX 件まで。
+ * 関連ツールの欄に出すツール。r の順、足りなければ同じカテゴリ、ほかのカテゴリの順で埋め、RELATED_MAX 件まで。
  * components/RelatedTools.astro と、崩れの検査の範囲の計算（scripts/local-checks-scope.ts）が使う
  */
 export function relatedOf<T extends RelatedItem>(tools: readonly T[], current: string): T[] {
