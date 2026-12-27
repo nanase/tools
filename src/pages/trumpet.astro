@@ -32,7 +32,7 @@ import Theory from '../tools/trumpet/Theory.astro';
 const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
 ---
 <ToolLayout id="trumpet" note="音と計算結果は、論文のモデルを簡略化した物理モデルで求めています。">
-  <Fragment slot="desc">唇の振動からマウスピース・ピストン・ベルまでの管の中を行き来する波を計算して、トランペットの音を合成します。強く吹くと波の立ち上がりが急になり、金属的な音に変わるところも再現します。ピストンと倍音を選び、「吹く」を押すと鳴ります。「倍音のはしご」では、同じ指使いのまま唇の張りで音が変わる様子を確かめられます。曲の演奏もできます。</Fragment>
+  <Fragment slot="desc">唇の振動、マウスピースからベルまでの管の中を行き来する波、ベルからの放射を計算してトランペットの音を合成します。強く吹いたときに波の前面が急になる現象も計算します。ピストンと倍音を選び、「吹く」を押すと鳴ります。「倍音のはしご」では、同じ指使いのまま唇の張りで音が変わる様子を確かめられます。曲の演奏もできます。</Fragment>
 
   <div class="tgrid" data-l="fig-cols-src">
     <Panel hid="hd-fig" title="トランペット" class="a-fig" fixed>

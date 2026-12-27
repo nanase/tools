@@ -15,7 +15,7 @@ export interface PieceData {
 }
 
 export interface Piece extends PieceHead {
-  /** 標準のテンポ（4 分音符 / 分）と、「出典」に表示する表記 */
+  /** 標準のテンポ（4 分音符 / 分）と、「楽譜と画像の出典」に表示する表記 */
   qpm: number;
   tempo: string;
   /** 1 小節の拍（4 分音符）の数 */
