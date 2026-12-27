@@ -1,18 +1,20 @@
 /* DFT と DCT */
-.dct-stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;grid-template-areas:"pic" "layers" "capb" "spec" "tools";scroll-margin-top:64px}
-.dct-cv{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;background:var(--vf-black)}
+/* 写真と変換結果をパネルの端まで広げる。文字と操作は、端の側に --dct-x の余白を取って元の位置に置く */
+.dct-stage{--dct-x:var(--pnl-x);position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;grid-template-areas:"pic" "layers" "capb" "spec" "tools";scroll-margin-top:64px}
+.dct-cv{position:relative;aspect-ratio:1;overflow:hidden;background:var(--vf-black)}
 .dct-cv canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:pointer}
 .dct-cv canvas:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 /* 絵の見出し。図の中には文字を書かないので、絵の上に出す */
-.dct-cap{margin:0 2px -3px;font-size:13px;font-weight:600;line-height:1.4;color:var(--ink)}
+.dct-cap{margin:0 2px -3px;padding-inline:var(--dct-x);font-size:13px;font-weight:600;line-height:1.4;color:var(--ink)}
 .dct-cap span{margin-left:10px;font-weight:400;color:var(--ink-2)}
 .dct-cap-a{grid-area:capa;display:none}.dct-cap-b{grid-area:capb}
-.dct-pic{grid-area:pic}.dct-res{grid-area:spec}.dct-row{grid-area:layers}
-.dct-tools{grid-area:tools;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.dct-pic{grid-area:pic}.dct-res{grid-area:spec}.dct-row{grid-area:layers;padding-inline:var(--dct-x)}
+.dct-tools{grid-area:tools;padding-inline:var(--dct-x);display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
 .dct-cv .dct-spec{cursor:grab;touch-action:none}
 .dct-stage.dct-drag .dct-spec{cursor:grabbing}
 .dct-stage.dct-pen .dct-spec{cursor:crosshair}
 :is(.dct-stage,.dct-set).drop{outline:2px dashed var(--focus);outline-offset:4px}
+.dct-stage.drop{outline-offset:0}
 
 /* 写真に重ねるメッセージと切り替え */
 .dct-chip{position:absolute;left:8px;bottom:8px;padding:2px 8px;border-radius:5px;background:rgb(0 0 0/.62);color:#fff;font-size:13px;line-height:1.5;pointer-events:none}
@@ -44,8 +46,13 @@
 .dct-only:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .dct-only svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round}
 @media (--min-720){
-  .dct-stage{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"capa capb" "pic spec" "layers tools"}
+  .dct-stage{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"capa capb" "pic spec" "layers tools";padding-top:var(--pnl-t)}
+  .dct-row{padding-right:0}
+  :is(.dct-cap-b,.dct-tools){padding-left:0}
   .dct-cap-a{display:block}
+  /* 写真と変換結果の間だけを 2px に詰める。伸びた 3px は下の余白から引き、層の見本と操作は動かさない */
+  .dct-stage:not(.fs-on) .dct-pic{margin:0 -3px -3px 0}
+  .dct-stage:not(.fs-on) .dct-res{margin:0 0 -3px -3px}
   .dct-tools{align-content:start;gap:8px;padding-top:2px}
   .dct-use{flex:0 0 100%}
   .dct-note{order:9}
@@ -62,7 +69,7 @@
   .dct-set .chips{row-gap:10px}
 }
 /* 全画面。変換の切り替えを操作の行へ移すので、写真と結果の 1 辺をその分だけ縮める */
-.dct-stage.fs-on{align-content:safe center;justify-content:center;grid-template-rows:repeat(5,max-content);grid-template-columns:min(100vw - 24px,max(260px,50vh - 172px));padding:12px;overflow:auto;background:var(--bg)}
+.dct-stage.fs-on{--dct-x:0px;align-content:safe center;justify-content:center;grid-template-rows:repeat(5,max-content);grid-template-columns:min(100vw - 24px,max(260px,50vh - 172px));padding:12px;overflow:auto;background:var(--bg)}
 @media (--min-720){
   .dct-stage.fs-on{grid-template-columns:repeat(2,min(50vw - 18px,100vh - 176px));grid-template-rows:repeat(3,max-content)}
   .dct-stage.fs-on .dct-row{max-width:560px}
@@ -78,7 +85,6 @@
 }
 .dct-stage.dct-bare.dct-solo{--s:min(100vw,100dvh);grid-template-areas:"spec";grid-template-columns:var(--s);grid-template-rows:var(--s)}
 .dct-bare :is(.dct-cap,.dct-row,.dct-tools,#dct-view,.dct-now,.dct-edge),.dct-bare:not(.dct-awake) .dct-wave,.dct-bare.dct-solo .dct-pic{display:none}
-.dct-bare .dct-cv{border-radius:0}
 .dct-bare .dct-cv canvas{cursor:none}
 .dct-bare .dct-cv canvas:focus-visible{outline:0}
 .dct-bare.dct-awake,.dct-bare.dct-awake .dct-cv canvas{cursor:default}

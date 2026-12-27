@@ -13,10 +13,10 @@ const CHIP = ['#34393d', '#1b1e20', '#25292c'] as const;
 
 /** 幅 W [px] の図。wt は波形を出す 6 段の先頭 */
 export function clockBox(W: number, wt: number): { s: string; H: number } {
-  const wide = W >= 700,
-    cols = W >= 500 ? 8 : 4,
+  const wide = W >= 730,
+    cols = W >= 530 ? 8 : 4,
     rows = 16 / cols,
-    T = W >= 500 ? 20 : 11,
+    T = W >= 530 ? 20 : 11,
     m = wide ? 24 : 9,
     rim = wide ? 18 : 9,
     cr = wide ? 142 : 0;

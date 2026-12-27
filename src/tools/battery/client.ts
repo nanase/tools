@@ -103,7 +103,7 @@ async function prepare(): Promise<void> {
 /** 部品の置き場所を、図の幅に合わせて決める */
 function place(): void {
   const w = fig.clientWidth;
-  box = w > 700 ? WIDE : SLIM;
+  box = w > 728 ? WIDE : SLIM;
   scale = w / box.w;
   cam.set([0, 0, 0], PITCH, (box.w / 1000) * 17, box.w, box.top);
   parts = desk(cam, box, id, what === 'charge');

@@ -22,7 +22,7 @@ const LEVELS = Array.from({ length: LAYERS }, (_, l) => l + 1);
   <div class="tgrid">
     <Panel hid="hd-fig" title="波の層を重ねると元に戻る" fixed>
       <Seg slot="aux" id="dct-kind" label="変換" nosave choices={[['0', 'DFT'], ['1', 'DCT']]} value="0" />
-      <div class="dct-stage" id="dct-stage">
+      <div class="dct-stage edge edge-t" id="dct-stage">
         <p class="dct-cap dct-cap-a">写真</p>
         <p class="dct-cap dct-cap-b">変換結果<span>1 点が 1 つの波</span></p>
         <div class="dct-cv dct-pic">

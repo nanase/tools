@@ -87,10 +87,10 @@ const NAME = 1.8;
  * 幅 w に n 枚の基板を並べる。1 枚目はプルアップ抵抗の右に、最後の 1 枚は線の名前の左に、IC へ下りる配線との間が空くまで広げる
  */
 export function layout(w: number, n: number): Layout {
-  const narrow = w < 560,
+  const narrow = w < 598,
     tight = n > 4,
     gap = narrow ? 12 : tight ? 22 : 30,
-    edge = narrow ? 4 : 8,
+    edge = narrow ? 10 : 14,
     left = narrow ? 4 : tight ? 13 : 20,
     right = narrow ? 4 : 22,
     margin = narrow ? 4 : tight ? 5 : 9,
@@ -183,7 +183,7 @@ export function drawScene(g: G, w: number, h: number, b: BusView, F: SceneTheme)
       bw < 100,
     );
   });
-  tags(g, w - 6, 4, w - 12 - boards[0].x - L.tg - 6, narrow ? 12 : 12.5, F.mono, [
+  tags(g, w - 12, 8, w - 18 - boards[0].x - L.tg - 6, narrow ? 12 : 12.5, F.mono, [
     { text: `VDD ${vdd} V`, ink: '#9c2329', wire: WIRE.vdd },
     { text: `SDA ${b.vSda.toFixed(2)} V`, ink: '#085a72', wire: cA },
     { text: `SCL ${b.vScl.toFixed(2)} V`, ink: '#735100', wire: cC },

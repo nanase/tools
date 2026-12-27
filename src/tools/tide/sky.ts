@@ -148,7 +148,9 @@ export function drawSky(c: HTMLCanvasElement, f: SkyFig): SkyGeo | null {
   if (!s) return null;
   const { g, w, h } = s,
     d = dpr(),
-    R = w * 0.12,
+    /* 横に長い図でも、大きさは短い辺に合わせる */
+    b = Math.min(w, h),
+    R = b * 0.12,
     cx = w * (f.sun ? 0.56 : 0.5),
     cy = h * 0.5,
     mR = Math.max(10, R * 0.22),
@@ -159,7 +161,7 @@ export function drawSky(c: HTMLCanvasElement, f: SkyFig): SkyGeo | null {
     Y = (y: number, z = 0): number => cy - (y * SE + z * CE) * R;
   g.save();
   g.beginPath();
-  g.roundRect(0, 0, w, h, 4);
+  g.rect(0, 0, w, h);
   g.clip();
   /* 高さの誇張: 低い所でも海面が陸より上に残るよう、引き潮の深さに合わせて倍率を抑える */
   let lo = 0;
@@ -171,7 +173,7 @@ export function drawSky(c: HTMLCanvasElement, f: SkyFig): SkyGeo | null {
 
   space(g, w, h);
   if (f.sun) {
-    sun(g, w, cy);
+    sun(g, b, cy);
     g.strokeStyle = 'rgba(255,255,255,.26)';
     g.setLineDash([3, 4]);
     g.lineWidth = 1;
@@ -179,7 +181,7 @@ export function drawSky(c: HTMLCanvasElement, f: SkyFig): SkyGeo | null {
     g.ellipse(cx, cy, D * R, D * R * SE, 0, 0, 7);
     g.stroke();
     g.setLineDash([]);
-    txt(g, '太陽', w * 0.075, cy + w * 0.08 + 18, { col: ON_SPACE, size: 15, w: 700, halo: HALO });
+    txt(g, '太陽', b * 0.075, cy + b * 0.08 + 18, { col: ON_SPACE, size: 15, w: 700, halo: HALO });
   }
 
   /* 海と地球 */

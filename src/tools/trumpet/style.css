@@ -11,12 +11,15 @@
 .prow.pick{grid-template-columns:var(--sw) auto minmax(0,1fr);grid-template-areas:"sym name val"}
 
 /* 図の窓（ギターの指板・ヴァイオリンの図と同じ地） */
-.vw{position:relative;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0 / .12)}
+.vw{position:relative;overflow-x:auto;overscroll-behavior-x:contain;background:var(--screen)}
+.pnl .vw.edge{border-block:1px solid var(--line)}
 .vf{display:block;width:100%;min-width:600px;height:auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .vf.sm{min-width:0}
 .vcap .stp{margin-left:auto;font:500 11.5px var(--mono);color:var(--ink-2)}
 .trow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px;align-items:start}
 @media (--max-760){.trow{grid-template-columns:minmax(0,1fr)}}
+/* 倍音のはしごと並ぶ幅では、唇の断面はパネルの左の端までだけ広げる */
+@media not all and (--max-760){.trow .vw.edge{width:calc(100% + var(--pnl-x));margin-right:0}}
 
 /* 楽器の色（金属は図の地に寄せた無彩色） */
 .vw{--t-metal:color-mix(in srgb,var(--screen-ink) 20%,var(--screen));--t-metal-2:color-mix(in srgb,var(--screen-ink) 34%,var(--screen));--t-edge:var(--screen-ink);--t-silver:color-mix(in srgb,var(--screen-ink) 10%,var(--screen));--t-pearl:#f4f5f1;--t-air0:var(--screen);--t-lip:#d9a59a;--t-lip-e:#9b5f55;--t-skin:#ead2c4}

@@ -24,8 +24,10 @@
 
 /* 色帯の図（基板に差し込んだ抵抗器）。基板の上の線とマークは、テーマで変わらない色にする */
 .a-fig{container-type:inline-size}
-.rz{max-width:560px;margin:0 auto}
-.rsvg{display:block;width:100%;height:auto}
+/* 基板は図の外にも描いてあり、パネルの端で切る */
+#fig{padding-inline:var(--pnl-x);overflow:hidden}
+.rsvg,.bl{max-width:560px;margin:0 auto}
+.rsvg{display:block;width:100%;height:auto;overflow:visible}
 .r-no{fill:none;stroke:#000;stroke-opacity:.4;stroke-width:1.5;stroke-dasharray:5 4}
 .r-hit{fill:transparent;cursor:pointer}
 .r-ln{fill:none;stroke:var(--ink-3);stroke-width:1.3}

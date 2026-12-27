@@ -39,7 +39,7 @@ const LIGHT: Look = {
 const BOX_TOP = 40;
 /** 箱の高さを幅から決める（幅 : 高さ = 2 : 1、上に判断の欄） */
 export function fitBox(c: HTMLCanvasElement, max: number): void {
-  const want = Math.round(Math.min(max, (c.clientWidth - 20) / 2 + BOX_TOP + 12));
+  const want = Math.round(Math.min(max, (c.clientWidth - 16) / 2 + BOX_TOP + 8));
   if (want > 0 && Math.abs(c.clientHeight - want) > 1) c.style.height = `${want}px`;
 }
 /** 今の判断を図に出しておく時間 */
@@ -97,8 +97,8 @@ export function drawBox(c: HTMLCanvasElement, gas: Gas): void {
   if (!s0) return;
   const { g, w, h } = s0,
     P = isLight(COL.screen) ? LIGHT : DARK,
-    pad = 10,
-    fr = 8,
+    /* 外の壁の厚み。壁は図の左右の端まで届く */
+    pad = 8,
     bw = Math.min(w - 2 * pad, (h - BOX_TOP - pad) * 2),
     bh = bw / 2,
     x0 = (w - bw) / 2,
@@ -137,7 +137,7 @@ export function drawBox(c: HTMLCanvasElement, gas: Gas): void {
   /* 外の壁と仕切り */
   g.fillStyle = P.wall;
   g.beginPath();
-  g.roundRect(x0 - fr, y0 - fr, bw + 2 * fr, bh + 2 * fr, 6);
+  g.rect(x0 - pad, y0 - pad, bw + 2 * pad, bh + 2 * pad);
   g.rect(x0, y0, bw, bh);
   g.fill('evenodd');
   g.beginPath();

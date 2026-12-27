@@ -5,7 +5,7 @@
 .pl-wrap{position:relative}
 
 /* 図: いつも黒地 */
-.pl-stage{position:relative;overflow:hidden;border-radius:var(--r);background:var(--vf-black);user-select:none;-webkit-user-select:none}
+.pl-stage{position:relative;overflow:hidden;background:var(--vf-black);user-select:none;-webkit-user-select:none}
 #pl-cv{display:block;width:100%;touch-action:none}
 #pl-cv:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 
@@ -64,7 +64,7 @@
 .pl-stage .fs-btn:hover{background:rgb(255 255 255 / .2)}
 /* 全画面: 図を画面いっぱいに */
 .pl-wrap.fs-on{background:var(--vf-black)}
-.pl-wrap.fs-on .pl-stage{height:100%;border-radius:0}
+.pl-wrap.fs-on .pl-stage{height:100%}
 
 /* しくみの絵 */
 .pl-steps .how svg{max-width:152px;overflow:visible}

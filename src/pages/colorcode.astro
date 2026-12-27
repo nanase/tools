@@ -44,10 +44,8 @@ import { ccChip, figFrame } from '../tools/colorcode/view';
         <div slot="aux" class="seg" id="nsel" role="group" aria-label="帯の数">
           {BAND_COUNTS.map((n) => <button type="button" data-n={n} aria-pressed={n === INIT.n ? 'true' : 'false'}>{n} 本帯</button>)}
         </div>
-        <div class="rz">
-          <div id="fig" set:html={figFrame()} />
-          <div class="bl" id="bl" role="group" aria-label="色を変える帯"></div>
-        </div>
+        <div class="edge edge-t" id="fig" set:html={figFrame()} />
+        <div class="bl" id="bl" role="group" aria-label="色を変える帯"></div>
         <div class="pal">
           <p class="pal-h"><span id="pal-h"></span><small id="pal-s"></small></p>
           <div class="chips" id="pal" role="group" aria-labelledby="pal-h"></div>

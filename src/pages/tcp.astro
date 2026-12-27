@@ -25,9 +25,9 @@ const BOX = 'M10 1l8 4.5v7L10 17l-8-4.5v-7z';
         <Seg id="tcp-step" label="場面" choices={[['grow', '1 増やす'], ['queue', '2 並ぶ'], ['drop', '3 あふれる'], ['cut', '4 減らす']]} value="grow" nosave />
         <button type="button" class="tg" id="tcp-next">次の場面</button>
       </div>
-      <div class="tcp-fig" id="tcp-fig">
+      <div class="tcp-fig edge" id="tcp-fig">
         <div class="tcp-card tcp-act" id="tcp-act"><h3 id="tcp-h"></h3><p id="tcp-say"></p></div>
-        <div class="tcp-st">
+        <div class="tcp-st edge">
           <div class="tcp-whos">
             {FIRST.map((v, i) => <PickMenu id={`tcp-w${i + 1}`} class="tcp-who" label={`送り手 ${i + 1} の輻輳制御の方式`} text={String(i + 1)} items={WHO} value={v} />)}
           </div>

@@ -71,7 +71,7 @@ export function drawScore(cv: HTMLCanvasElement, song: Song, v: ScoreView): void
     if (!major) continue;
     const t = v.head(b);
     g.fillStyle = t.color ?? COL.ink3;
-    g.fillText(t.text, X(b) + 6, 12);
+    g.fillText(t.text, X(b) + 9, 12);
   }
   for (const n of song.notes) {
     if (n.t + n.d <= b0 || n.t >= b0 + page) continue;

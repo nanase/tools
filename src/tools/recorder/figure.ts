@@ -22,7 +22,7 @@ const WHOLE = { cx: 117, long: 352 },
 const EL = 0.8,
   CUT = [-0.77, 0.92] as const;
 /** この幅 [px] より狭い図は、孔のある所だけを大きく出す */
-const NARROW = 620;
+const NARROW = 640;
 const viewOf = (o: typeof WHOLE, w: number): View => ({ cx: o.cx, cy: 1, s: w / o.long, el: EL, cut: CUT });
 
 export class Figure {

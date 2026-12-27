@@ -8,14 +8,14 @@ import type { Frame } from './board/view';
 import type { CirId, Vals } from './circuits';
 import { drawCircuit } from './schematic';
 
-/** 図に入れる範囲。基板は、最初の視点で図の全体を埋める大きさにする */
+/** 図に入れる範囲。hw は図の縦横比に合わせて変わる（board/view.ts の aspect）。基板は、横に長い図でも最初の視点で全体を埋める大きさにする */
 export const FRAME: Frame = {
   cx: 205.5,
   cy: 138,
   hw: 199.5,
   hh: 150,
   fit: [-6, 0, 392, 288],
-  board: [-14, -20, 411, 306],
+  board: [-150, -20, 547, 306],
 };
 
 /* ---------- 電源・555・CV・出力の LED ---------- */

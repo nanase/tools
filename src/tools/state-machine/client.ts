@@ -137,7 +137,7 @@ function setScene(sc: Scene, save: boolean): void {
   A.nc = 0;
   A.s = sc.states[0].id;
   A.t0 = perfNow();
-  scn.className = `sm-scn sc-${sc.id}`;
+  scn.className = `sm-scn edge sc-${sc.id}`;
   scss.textContent = sc.css ?? '';
   scn.innerHTML = sceneSvg(sc);
   evs.innerHTML = evButtons(sc);

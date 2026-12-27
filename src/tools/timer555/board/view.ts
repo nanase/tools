@@ -51,16 +51,29 @@ export class View {
   /** 最初の視点で図の中心にある、基板の上の点 */
   readonly c: V3;
   /** 最初の向きで図に収まる倍率 */
-  private readonly fit0: number;
+  private fit0 = 1;
   /** 変わるたびに増える番号 */
   stamp = 0;
   onChange: () => void = () => {};
 
-  constructor(readonly f: Frame) {
+  readonly f: Frame;
+
+  constructor(frame: Frame) {
+    this.f = { ...frame };
+    const { f } = this;
     const c = Math.cos(HOME.az),
       s = Math.sin(HOME.az),
       r = f.cy / Math.sin(HOME.el);
     this.c = [f.cx * c - r * s, f.cx * s + r * c, 0];
+    this.refit();
+  }
+  /** 図の縦横比に、入れる範囲の幅を合わせる。回路は中央に置いたまま、左右の余白だけが変わる */
+  aspect(w: number, h: number): void {
+    if (!w || !h) return;
+    this.f.hw = (this.f.hh * w) / h;
+    this.refit();
+  }
+  private refit(): void {
     this.fit0 = this.scaleOf(axes(HOME.az, HOME.el));
     this.sync();
   }

@@ -115,7 +115,7 @@ const ENC = {
       {FORMATS.map(([f, l]) => (
         <Panel hid={`hd-${f}`} title={l} fixed>
           <span slot="aux" class="ic-rd">崩れ <b id={`rd-${f}`} class="hw" data-ph="100 %">—</b></span>
-          <div class="ic-fr" id={`fr-${f}`}>
+          <div class="ic-fr edge edge-t" id={`fr-${f}`}>
             <canvas id={`cv-${f}`} width="1" height="1" role="img" aria-label={`${l} の復号の結果`}></canvas>
             <img id={`im-${f}`} alt={`${l} をブラウザで開いた結果`} hidden>
             <span class="ic-no" id={`no-${f}`} hidden>開けません</span>

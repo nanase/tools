@@ -66,10 +66,11 @@
 /* ---------- 画像 ---------- */
 /* 画像の上に描くマーク（拡大の範囲）は、どの色の画像でも見えるよう黒と白を重ねる。透明な所は市松模様で見せる */
 /* 画像は原寸より大きくせず、PC では高さ 400px までに収める（画素は縮めず、表示だけを縮める）。
-   入力・計算結果・画像・候補を一度に見渡せるようにするため */
-.iv{position:relative;width:100%;max-width:min(100%,var(--iw,9999px),calc(var(--ivh,560px) * var(--ar,1.333)));margin:0 auto;border:1px solid var(--line);line-height:0;cursor:crosshair;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+   入力・計算結果・画像・候補を一度に見渡せるようにするため。パネルの端までの残りは背景で埋める */
+.io-back{background:var(--inset)}
+.iv{position:relative;width:100%;max-width:min(100%,var(--iw,9999px),calc(var(--ivh,560px) * var(--ar,1.333)));margin:0 auto;line-height:0;cursor:crosshair;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
   background:repeating-conic-gradient(var(--inset) 0 25%,var(--surface) 0 50%) 0 0/16px 16px}
-.iv:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.iv:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .iv canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
 .iv.smooth canvas{image-rendering:auto}
 .iv.busy canvas{opacity:.75;transition:opacity .2s .15s}

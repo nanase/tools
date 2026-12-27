@@ -320,6 +320,12 @@ describe('文脈の喪失と復帰', () => {
         observe() {}
       },
     );
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+      },
+    );
     const { Rig } = await import('../src/tools/timer555/board/rig');
     const got: string[] = [];
     new Rig(fakeElement() as unknown as HTMLElement, FRAME, {

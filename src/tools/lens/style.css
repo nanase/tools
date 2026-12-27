@@ -25,7 +25,8 @@
   .mp-vw{--vh:max(352px,calc(100dvh - 360px));display:grid;grid-template-columns:minmax(0,calc(var(--vh) * 1.5)) minmax(322px,1fr);gap:0 14px;align-items:start}
   /* 状態の行（.sbar）は全幅の段に置き、映像が小さくても 1 行に収める */
   .mp-vw-v{display:contents}
-  .mp-vw .lv{grid-area:1/1}
+  /* 映像は左の列なので、パネルの左端にだけ付ける */
+  .pnl .lv.edge{grid-area:1/1;width:calc(100% + var(--pnl-x));margin-right:0}
   .mp-vw-c{grid-area:1/2}
   .mp-vw .sbar{grid-area:2/1/auto/-1}
   .mp-vw-n{grid-area:3/1/auto/-1;border-top:1px solid var(--line)}
@@ -41,8 +42,9 @@
 }
 /* スマホは映像を画面の上に留め、入力を変えたときの変化を見えるようにする。背の低い画面では入力が隠れるので留めない */
 @media not all and (--pc){
-  .mp-vw-v{position:sticky;top:var(--rail-h);z-index:12;margin:0 -14px;padding:0 14px 2px;background:var(--surface);border-bottom:1px solid var(--line)}
-  .mp-vw .lv{width:min(100%,78dvh);margin-inline:auto}
+  .mp-vw-v{position:sticky;top:var(--rail-h);z-index:12;margin:0 calc(-1 * var(--pnl-x));padding:0 var(--pnl-x) 2px;background:var(--surface);border-bottom:1px solid var(--line)}
+  /* 横に広い画面では、映像の上下を切って高さを抑える */
+  .pnl .lv.edge{max-height:52dvh}
   .mp-vw-c{border-top:1px solid var(--line)}
   /* 値が変わって折り返しが増えても、下の入力の行を動かさない */
   .mp-vw .sbar{align-content:start}
@@ -51,12 +53,12 @@
 }
 @media (max-width:859px){.mp-vw .sbar{min-height:38px}}
 @media (--max-559){.mp-vw .sbar{min-height:60px}}
-@media (max-height:559px){.mp-vw-v{position:static}.mp-vw .lv{width:auto}.mp-vw-n *,.mp-vw-c *{scroll-margin-top:0}}
+@media (max-height:559px){.mp-vw-v{position:static}.pnl .lv.edge{max-height:none}.mp-vw-n *,.mp-vw-c *{scroll-margin-top:0}}
 @media (--pc) and (min-height:760px){.mp-to{display:none}}
 #hd-sec{scroll-margin-top:calc(var(--rail-h) + 20px)}
 
 /* レンズ越しの映像（映像そのものはテーマに依らない） */
-.lv{position:relative;aspect-ratio:3/2;border:1px solid var(--line);border-radius:var(--r);background:var(--vf-black);overflow:hidden}
+.lv{position:relative;aspect-ratio:3/2;background:var(--vf-black);overflow:hidden}
 .lv canvas{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none}
 .lv canvas:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .lv.nogl canvas,.lv.nogl .af{visibility:hidden}
@@ -78,7 +80,7 @@
 /* 全画面: 左に映像（3:2 で収まる大きさ）と左下の見取り図、右に入力の行 */
 .fs{position:fixed;inset:0;z-index:40;display:grid;grid-template-columns:minmax(0,1fr) 360px;background:var(--bg)}
 .fs-v{position:relative;min-width:0;min-height:0;background:var(--vf-black);container-type:size}
-.fs-v>.lv{width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0}
+.fs-v>.lv{width:100%;height:100%;aspect-ratio:auto}
 .fs-map{position:absolute;left:12px;bottom:12px;z-index:3;width:min(240px,34cqw);padding:4px;border-radius:6px;background:var(--screen);opacity:.92}
 .fs-map .scope{margin:0}
 .fs-p{min-height:0;overflow:auto;overscroll-behavior:contain;padding:8px 16px 16px;border-left:1px solid var(--line);background:var(--surface)}
@@ -93,6 +95,7 @@
 
 /* 見取り図（map.ts）。夕暮れの場面なので、色はテーマによらない */
 .mapw{background:#0b0f14;overflow:hidden}
+.pnl .mapw{padding:6px 0 0}
 .mapw svg{display:block;width:100%;height:auto;overflow:visible}
 .scope text.mp-t{font-size:10px;fill:#e6e8e4;paint-order:stroke;stroke:rgb(0 0 0 / .6);stroke-width:2.4px;stroke-linejoin:round}
 .mp-g0{stop-color:#3c444a}.mp-g1{stop-color:#2a3136}.mp-g2{stop-color:#1b2126}

@@ -37,9 +37,11 @@
 .scn .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 
 /* 線路 */
-.ktw{border:1px solid var(--line);border-radius:var(--r);background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0 / .12);overflow:hidden}
+.ktw{background:var(--screen);overflow:hidden}
 .ktw svg{display:block;width:100%;height:auto;overflow-anchor:none}
 .ktw text{fill:var(--screen-ink);font:500 11px var(--mono)}
+/* 目盛りの段の地がパネルとほとんど同じ色なので、下の線は残す */
+.a-fig .ktw.edge{border-bottom:1px solid var(--line)}
 /* 読み込みの前から、狭い画面の図の高さをとっておく（track.ts の SMALL） */
 @media (--max-559){#k-trk{aspect-ratio:480/200}}
 .ktw{

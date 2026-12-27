@@ -17,7 +17,7 @@ import Theory from '../tools/battery/Theory.astro';
   <div class="tgrid">
     <Panel hid="hd-fig" title="電池と回路" fixed>
       <Seg slot="aux" id="bd-mode" label="動かし方" choices={[['auto', '連続'], ['hand', '1 回ずつ']]} value="auto" nosave />
-      <div class="bd-fig">
+      <div class="bd-fig edge edge-t">
         <div class="bd-top"><PickMenu id="bd-cell" label="電池の種類" text="アルカリ乾電池" items={CELL_ITEMS} value="alk" /><PickMenu id="bd-lamp" label="電球" text="3.3 Ω の電球" items={LAMPS} value="3.3" /><PickMenu id="bd-if" label="条件" text="常温" items={CASES} value="run" /></div>
         <p class="bd-lg"><span><i style="background:#4fc3ea"></i>電子</span><span><i style="background:#e8b93a"></i>主に動くイオン</span></p>
         <div class="bd-stage" id="bd-fig">

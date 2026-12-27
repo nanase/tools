@@ -585,8 +585,8 @@ function drawMain(): void {
 function fitView(): void {
   if (!img) return;
   iv.style.setProperty('--ar', String(img.w / img.h));
-  /* 原寸より大きく見せない（枠線の 2px を足す） */
-  iv.style.setProperty('--iw', `${img.w + 2}px`);
+  /* 原寸より大きく見せない */
+  iv.style.setProperty('--iw', `${img.w}px`);
   iv.classList.toggle('smooth', cv.clientWidth > 0 && cv.clientWidth < img.w);
 }
 new ResizeObserver(fitView).observe(iv);

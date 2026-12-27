@@ -36,7 +36,7 @@ const CALC_WAIT_MS = 60;
 const INFO_MS = 250;
 const UNDO_MAX = 50;
 /** これより狭い図では、部品を図の下に並べる（style.css の @container と同じ） */
-const SMALL = 700;
+const SMALL = 730;
 /** グラフを置く範囲の、縦と横の下限 */
 const FIT_MIN = 180;
 

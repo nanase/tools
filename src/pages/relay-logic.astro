@@ -35,7 +35,7 @@ const G0 = circuitOf(D0);
         <span class="ry-sub" id="ry-sub">{D0.sub}</span>
       </div>
       {/* 回路を切り替えると図の大きさが変わる（図そのものの大きさ）。パネルより広い図は横にスクロール */}
-      <div class="ry-bench" id="ry-bench" data-shift="ok" set:html={circuitSvg(D0, G0)} />
+      <div class="ry-bench edge" id="ry-bench" data-shift="ok" set:html={circuitSvg(D0, G0)} />
       {/* 凡例はその回路にある接点とマークだけ。回路を切り替えると項目が替わる */}
       <div class="sbar lg ry-lg" id="ry-lg" data-shift="ok" set:html={legendHtml(D0, G0)} />
       <div class="sbar ry-hint" id="ry-hint" aria-live="polite"><span></span></div>

@@ -24,7 +24,7 @@ const lights = LIGHTS.map(([k, n]) => [k, n] as const);
     <Panel hid="hd-cam" title="カメラ" class="a-cam" fixed>
       <LedToggle slot="aux" id="wb-local" label="場所ごとに補正" title="画素ごとに、混ざった光の白に合わせる" />
       <div class="wb-box" id="wb-box">
-        <div class="wb-stage" id="wb-stage">
+        <div class="wb-stage edge edge-t" id="wb-stage">
           <canvas id="wb-cv" width="800" height="500" tabindex="0" role="img" aria-label="写真。クリックした位置を白にする（スポイト）"></canvas>
           <span class="wb-ring" id="wb-ring" hidden></span>
           <div class="wb-hud wb-tl"><span class="wb-ro" id="wb-ro">WB</span></div>

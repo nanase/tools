@@ -29,7 +29,7 @@ export function initCompare(sea: () => boolean): () => void {
     `<div class="chips ph-pick" role="group" aria-label="写真">${PHOTOS.map(
       (p) => `<button type="button" class="chip" data-id="${p.id}" aria-pressed="${p === cur}">${esc(p.name)}</button>`,
     ).join('')}</div>` +
-    '<div class="ph-pair"><figure><img id="ph-img" alt="" decoding="async"><figcaption id="ph-cap"></figcaption></figure>' +
+    '<div class="ph-pair edge"><figure><img id="ph-img" alt="" decoding="async"><figcaption id="ph-cap"></figcaption></figure>' +
     '<figure><div class="ph-sim"><canvas id="ph-sim" aria-label="同じ条件で計算した空"></canvas></div><figcaption id="ph-scap"></figcaption></figure></div>' +
     '<p class="ph-meta" id="ph-meta"></p><p class="ph-meta" id="ph-attr"></p>';
   /* 写真ごとに説明と出典の長さが違う。いちばん長いものの高さを取っておき、写真を替えても下を動かさない */

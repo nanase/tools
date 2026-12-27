@@ -7,17 +7,17 @@
   --nt-bg:#f3f5f1;--nt-glass:rgb(255 255 255 / .93);--nt-solid:#fff;--nt-key:#f1f3ee;--nt-on:#dfe4dd;--nt-edge:#c6ccc5;--nt-edge-2:#8b948c;--nt-field:#e9ece6;
   --nt-ok:#117a4c;--nt-lt:#b84a06;--nt-ng:#c01f48;--nt-ng2:#a81a3f;--nt-ok-bg:#dcf1e5;--nt-ng-bg:#fbe1e7;
   --nt-k1:#8cc4ea;--nt-k1i:#0d2b40;--nt-k2:#bcdcf2;--nt-k2i:#12374f;--nt-k3:#dcecf7;--nt-k3i:#2a4a5e;
-  position:relative;overflow:hidden;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--r);background:var(--nt-bg);color:var(--ink);container-type:inline-size;user-select:none;-webkit-user-select:none
+  position:relative;overflow:hidden;background:var(--nt-bg);color:var(--ink);container-type:inline-size;user-select:none;-webkit-user-select:none
 }
 @media (--dark){
   .nt-stage{
     --nt-bg:#05070a;--nt-glass:var(--vf-shade-2);--nt-solid:#0b0e11;--nt-key:#14181c;--nt-on:#2a3037;--nt-edge:var(--vf-edge);--nt-edge-2:var(--vf-edge-2);--nt-field:var(--vf-field);
     --nt-ok:#74dba4;--nt-lt:#ffab73;--nt-ng:#ff6f8c;--nt-ng2:#ff9db1;--nt-ok-bg:#1d3a2c;--nt-ng-bg:#4a1a29;
-    --nt-k1:#1f5c80;--nt-k1i:var(--vf-tag-ink);--nt-k2:#1b4258;--nt-k2i:#d5e9f3;--nt-k3:#1a313d;--nt-k3i:#bcd2dc;
-    border-color:transparent
+    --nt-k1:#1f5c80;--nt-k1i:var(--vf-tag-ink);--nt-k2:#1b4258;--nt-k2i:#d5e9f3;--nt-k3:#1a313d;--nt-k3i:#bcd2dc
   }
 }
-.nt-stage.fs-on{border:0}
+/* 地がパネルとほとんど同じ色なので、下の線は残す */
+#nt-stage:not(.fs-on){border-bottom:1px solid var(--line)}
 .nt-box{position:relative}
 #nt-fig{display:block;width:100%;height:660px;touch-action:none;cursor:grab}
 #nt-fig[data-cur="grabbing"]{cursor:grabbing}
@@ -136,7 +136,7 @@
 }
 
 /* 狭い図では、凡例・情報・グラフの一覧・条件を図の下に並べる（client.ts の SMALL と同じ幅） */
-@container (max-width:699.98px){
+@container (max-width:729.98px){
   .nt-box{display:flex;flex-direction:column}
   #nt-fig{flex:none;height:470px}
   .nt-stage.fs-on .nt-box{overflow-y:auto}

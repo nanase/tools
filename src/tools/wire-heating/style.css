@@ -6,6 +6,7 @@
 #wh[data-form="board"] .wh-wire,#wh:not([data-form="board"]) .wh-board,#wh:not([data-form="line"]) .wh-line,#wh:not([data-form="path"]) .wh-path{display:none}
 .wh-scr{position:relative}
 .wh-cv{display:block;width:100%;border-radius:var(--r);background:var(--screen)}
+.wh-scr.edge>.wh-cv{border-radius:0}
 .wh-hBd{height:420px}.wh-hW{height:250px}.wh-hPa{height:360px}.wh-hA{height:300px}.wh-hP,.wh-hT,.wh-hX{height:190px}
 .wh-drag{cursor:grab;touch-action:none}
 .wh-drag.on{cursor:grabbing}

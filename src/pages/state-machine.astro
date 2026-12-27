@@ -27,7 +27,7 @@ const DEF = SCENE[DEF_ID];
         <div class="sm-menu" id="sm-menu" role="group" aria-label="場面" hidden set:html={menuHtml(DEF)} />
       </div>
       {/* 場面を選び直すと絵が替わる（どの場面も同じ大きさ） */}
-      <div class={`sm-scn sc-${DEF.id}`} id="sm-scn" set:html={sceneSvg(DEF)} />
+      <div class={`sm-scn edge sc-${DEF.id}`} id="sm-scn" set:html={sceneSvg(DEF)} />
       <style id="sm-scss" is:inline set:html={DEF.css ?? ''}></style>
       {/* 入力のボタンの数は場面で変わる（中身ごと入れ替わる） */}
       <div class="sm-evs" id="sm-evs" data-shift="ok" set:html={evButtons(DEF)} />
@@ -36,7 +36,7 @@ const DEF = SCENE[DEF_ID];
     <Panel hid="hd-sd" title="状態遷移図" class="sm-a-sd" fixed>
       <span slot="aux" class="aux sm-lgd"><svg viewBox="0 0 26 8" aria-hidden="true"><path d="M1 4H20"/><path d="M19 1L25 4L19 7Z"/></svg>入力<svg viewBox="0 0 26 8" aria-hidden="true"><path class="d" d="M1 4H20"/><path d="M19 1L25 4L19 7Z"/></svg>時間</span>
       {/* 図の縦横比は場面で少し違う（図そのものの大きさ） */}
-      <div class="sm-sdw" id="sm-sd" data-shift="ok" set:html={diagramSvg(DEF)} />
+      <div class="sm-sdw edge edge-t" id="sm-sd" data-shift="ok" set:html={diagramSvg(DEF)} />
       <div class="sbar sm-sbar" aria-live="polite">
         <span>現在の状態</span><b class="sm-now hw" id="sm-now" data-ph={LONGEST_STATE}>{stateName(DEF, DEF.states[0].id)}</b>
         <span>入力</span><span class="sm-ev hw" id="sm-ev" data-ph={LONGEST_EVENT}>—</span>

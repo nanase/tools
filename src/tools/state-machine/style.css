@@ -47,7 +47,8 @@
 .sm-lgd svg path{fill:none;stroke:var(--ink-3);stroke-width:1.6}
 .sm-lgd svg path+path{fill:var(--ink-3);stroke:none}
 .sm-lgd svg path.d{stroke-dasharray:4 3}
-.sm-sdw{background:var(--sm-tbg);border:1px solid var(--line);border-radius:3px;user-select:none;-webkit-user-select:none}
+.sm-sdw{background:var(--sm-tbg);user-select:none;-webkit-user-select:none}
+#sm-sd{border-bottom:1px solid var(--line)}
 .sm-sd{display:block;width:100%;height:auto;overflow:visible}
 .sm-sd .se{fill:none;stroke:var(--ink-3);stroke-width:1.8}
 .sm-sd .se.tm{stroke-dasharray:6 4}
@@ -78,7 +79,7 @@
 }
 
 /* 場面の絵。絵の中身の CSS は場面が持ち（art-*.ts の css）、選んだ場面の分だけ #sm-scss に入れる */
-.sm-scn svg{display:block;width:100%;height:auto;border-radius:3px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sm-scn svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .sm-scn .hit{cursor:pointer}
 .sm-scn .hit:focus{outline:none}
 /* サイト共通の短い class（.ic カードの図柄・.led ランプ・.sw 凡例の線・.gl 罫線・.rb 上部バーのボタン）が場面の絵の同じ名前の部品に効き、

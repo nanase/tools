@@ -68,7 +68,9 @@
 .pl-bar{margin:0 auto 0 0;text-align:left;font:500 12.5px/1.5 var(--mono);color:var(--ink-2)}
 
 /* 指板と弦。狭い画面では横にスクロールする */
-.nkw{overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0 / .12)}
+.nkw{overflow-x:auto;overscroll-behavior-x:contain;background:var(--screen)}
+.pnl .nkw.edge{border-block:1px solid var(--line)}
+#g-neck{margin-top:0;border-top:0}
 /* 指板の図の色。木・骨・金属の素材の色で描く。ダークは木を暗くする。振動は木と穴のどちらの上でも見えるように、
    配色によらず明るい黄色に濃い縁を付ける */
 .nkw,.a-neck .sbar{--nk-v:#ffcf4a;--nk-ve:#3a1f0c}

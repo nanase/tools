@@ -1,7 +1,7 @@
 /* N 体問題のページ。図とその上に重ねる部品は、図の色に合わせてテーマに依らない暗い地にする */
 
 /* 図: 常に黒地。下から WebGL の星の面・目盛りと重力場と光の面（スクリーンで重ねる）・天体とマークの面 */
-.nb-stage{position:relative;overflow:hidden;border-radius:var(--r);background:var(--vf-black);user-select:none;-webkit-user-select:none;container-type:inline-size;--nb-glass:var(--vf-shade-2);--nb-band:#121519;--nb-band-edge:var(--vf-line);--nb-key:var(--vf-field);--nb-hov:#262b32;--nb-ink2:var(--vf-ink-2);--nb-ink3:var(--vf-ink-3);--nb-led:#e8833a;--nb-del:#ff8f8f}
+.nb-stage{position:relative;overflow:hidden;background:var(--vf-black);user-select:none;-webkit-user-select:none;container-type:inline-size;--nb-glass:var(--vf-shade-2);--nb-band:#121519;--nb-band-edge:var(--vf-line);--nb-key:var(--vf-field);--nb-hov:#262b32;--nb-ink2:var(--vf-ink-2);--nb-ink3:var(--vf-ink-3);--nb-led:#e8833a;--nb-del:#ff8f8f}
 .nb-box{position:relative}
 #nb-gl,#nb-fx{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
 #nb-fx{mix-blend-mode:screen}
@@ -158,8 +158,8 @@
 .nb-stats .hw{text-align:left;font-variant-numeric:tabular-nums}
 .nb-stats .nb-off{visibility:hidden}
 
-/* 狭い図（幅 720 px 未満。client.ts の縦長の図と同じ境目）: 拡大のボタンを縦に積み、トレイとバーをその右に。場面のバーは図の下に並べる */
-@container (max-width:719px){
+/* 狭い図（幅 748 px 未満。client.ts の縦長の図と同じ境目）: 拡大のボタンを縦に積み、トレイとバーをその右に。場面のバーは図の下に並べる */
+@container (max-width:747px){
   .nb-zoom{flex-direction:column}
   .nb-spd{top:44px}
   .nb-flt{position:static;width:auto;max-width:none;margin:0 8px 8px;overflow:visible}
@@ -177,7 +177,7 @@
   .nb-ca{order:-1;padding:0 6px 0 0;border-left:0;border-right:1px solid var(--vf-edge)}
   .nb-ch{order:-2;border-right:0;padding-right:0}
 }
-/* さらに狭い図（幅 340 px 未満）: 表示のパネルの項目名を区切りボタンの上に置き、ボタンを折り返さずに収める */
-@container (max-width:339px){
+/* さらに狭い図（幅 368 px 未満）: 表示のパネルの項目名を区切りボタンの上に置き、ボタンを折り返さずに収める */
+@container (max-width:367px){
   .nb-vr{grid-template-columns:minmax(0,1fr);gap:3px}
 }

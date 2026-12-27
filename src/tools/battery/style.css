@@ -1,5 +1,5 @@
 /* 電池。黒い図は明暗のどちらのテーマでも同じ見え方にする */
-.bd-fig{position:relative;overflow:hidden;border-radius:6px;background:var(--vf-black);touch-action:pan-y}
+.bd-fig{position:relative;overflow:hidden;background:var(--vf-black);touch-action:pan-y}
 .bd-fig canvas{display:block;width:100%}
 .bd-stage{position:relative}
 #bd-gl{position:absolute;left:0;top:0}
@@ -10,7 +10,7 @@
 .bd-sw{position:absolute;transform:translate(-50%,-100%);z-index:1}
 .bd-lg{position:absolute;right:14px;top:14px;display:flex;gap:4px 14px;margin:0;color:var(--vf-ink);font-size:12.5px;line-height:1.5;pointer-events:none;z-index:2;text-shadow:0 1px 3px #000}
 .bd-lg i{display:inline-block;width:11px;height:11px;margin-right:5px;border-radius:50%;vertical-align:-1px}
-.bd-say{min-height:30px;margin:6px 0 0;font-size:14px;line-height:30px}
+.bd-say{min-height:30px;margin:8px 0 0;font-size:14px;line-height:30px}
 .bd-cap{display:grid;grid-template-columns:25fr 50fr 25fr;gap:0 2px;margin-top:6px}
 .bd-cap>div{min-width:0;padding-top:7px;border-top:3px solid var(--line-2)}
 .bd-cap>.bd-e{text-align:center}

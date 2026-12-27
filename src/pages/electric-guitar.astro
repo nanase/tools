@@ -43,7 +43,7 @@ const presetSub = (p: (typeof PRESETS)[number]) =>
       <Panel hid="hd-rig" title="機材" class="a-rig" fixed>
         <Seg slot="aux" id="p-view" label="表示" choices={[['rig', '全体図'], ['list', '一覧']]} value="rig" />
         <div id="v-rig">
-          <div class="eg-rigw" id="rigw"><svg class="eg-rig" id="rig" viewBox="0 0 1000 440" role="group" aria-label="ギターから出力までの機材。押すと設定、＋で機材を追加、ドラッグで並べ替え"></svg></div>
+          <div class="eg-rigw edge edge-t" id="rigw"><svg class="eg-rig" id="rig" viewBox="0 0 1000 440" role="group" aria-label="ギターから出力までの機材。押すと設定、＋で機材を追加、ドラッグで並べ替え"></svg></div>
           <div class="eg-lg"><span>機材を押す: 設定</span><span>＋: 機材を追加</span><span>ドラッグ: 並べ替え</span><span>丸いスイッチ: オンとスルー</span><span><Fragment set:html={EAR} />: 試聴中</span></div>
         </div>
         <div id="v-list" hidden>
@@ -76,7 +76,7 @@ const presetSub = (p: (typeof PRESETS)[number]) =>
       </Panel>
 
       <Panel hid="hd-fret" title="指板" class="a-fret">
-        <div class="scope"><canvas class="eg-cv eg-hF" id="fret" role="img" aria-label="指板。押すとその弦とフレットを弾く。縦になぞると和音。右の四角は弦を止める"></canvas></div>
+        <div class="scope edge edge-t"><canvas class="eg-cv eg-hF" id="fret" role="img" aria-label="指板。押すとその弦とフレットを弾く。縦になぞると和音。右の四角は弦を止める"></canvas></div>
         <div class="eg-lg"><span>押す: 弾く</span><span>縦になぞる: 和音</span><span>右の四角: 弦を止める</span></div>
       </Panel>
 

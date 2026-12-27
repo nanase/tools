@@ -396,7 +396,11 @@ const picks = $$<HTMLButtonElement>('.sun-pick');
 function showBig(k: Fig): void {
   const was = big;
   big = k;
-  for (const v of figs) v.classList.toggle('sun-on', v.dataset.k === k);
+  for (const v of figs) {
+    v.classList.toggle('sun-on', v.dataset.k === k);
+    /* 1 年の図は、大きく出すと背景のないグラフなので、パネルの端まで広げない */
+    v.classList.toggle('edge', v.dataset.k === k && k !== 'year');
+  }
   for (const b of picks) b.hidden = b.dataset.k === k;
   for (const e of $$('[data-for]')) e.hidden = !e.dataset.for?.split(' ').includes(k);
   setText($('#hd-fig'), $(`.sun-v[data-k="${k}"] .sun-cap`).textContent ?? '');

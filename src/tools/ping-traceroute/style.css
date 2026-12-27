@@ -2,9 +2,8 @@
 :root{--pg-req:#1f63c4;--pg-exc:#c4560c;--pg-ok:#1c7d49}
 @media (--dark){:root{--pg-req:#79aeff;--pg-exc:#ff9d5c;--pg-ok:#6bd394}}
 
-/* 図。広い画面では端末と説明を図の下の隅に重ね、狭い画面では図の下へ順に置く。642px は client.ts の NARROW_W と同じ */
-.pg-fig{position:relative;container-type:inline-size}
-#pg-svg{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+/* 図。広い画面では端末と説明を図の下の隅に重ね、狭い画面では図の下へ順に置く。642px に左右の余白を足した幅が client.ts の NARROW_W */
+.pg-fig{position:relative;padding-inline:var(--pnl-x);container-type:inline-size}
 #pg-svg svg{display:block;width:100%;aspect-ratio:1120/690}
 #pg-svg:empty{aspect-ratio:1120/690}
 #pg-svg text{font-family:var(--sans)}
@@ -52,7 +51,7 @@ button.pg-r:not(:disabled):hover{background:var(--vf-field)}
 .pg-c-a{display:grid;grid-template-columns:52px 1fr;font-size:13px;line-height:1.6}
 .pg-c-a b{font:600 13px/1.6 var(--mono)}
 .pg-say{min-height:3.1em;margin:7px 0 0;padding-top:7px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.55;color:var(--ink)}
-.pg-fig+.tp{margin-top:12px;border-bottom:0;padding-bottom:2px}
+.pg-fig+.tp{border-block:0;padding-bottom:2px}
 
 @container (min-width:900px) and (max-width:1000px){.pg-term{width:56%}.pg-card{width:40%}}
 /* 端末が経路に掛かる幅では、図の下へ順に置く */

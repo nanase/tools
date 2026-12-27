@@ -785,7 +785,7 @@ export class Stage {
     const ctx = this.ctx,
       D = this.d,
       [u, k] = SPACES[spaceOf(this.st.to)].ruler,
-      x = 34 * D;
+      x = 40 * D;
     const y0 = this.proj(0, -0.5, 0)[1],
       y1 = this.proj(0, 0.5, 0)[1];
     ctx.save();

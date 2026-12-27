@@ -1377,13 +1377,13 @@ function sampleTrails(F: Frame): void {
 }
 
 /* ---------- 描画 ---------- */
-/** 図の高さ: 幅 720 px 未満（style.css の狭い形と同じ境目）は幅の 1.08 倍、ほかは 0.6 倍 */
+/** 図の高さ: 幅 748 px 未満（style.css の狭い形と同じ境目）は幅の 1.08 倍、ほかは 0.6 倍 */
 function resize(): void {
   const w = stage.clientWidth;
   if (!w) return;
   /* 全画面では図の領域（.nb-box）の高さいっぱいに描く */
   const fs = stage.classList.contains('fs-on'),
-    h = fs ? box.clientHeight : Math.round(w < 720 ? w * 1.08 : w * 0.6),
+    h = fs ? box.clientHeight : Math.round(w < 748 ? w * 1.08 : w * 0.6),
     dpr = Math.min(2, window.devicePixelRatio || 1),
     fb = fs ? fsBar.offsetHeight : 0;
   if (fb !== fsB) {
@@ -1415,9 +1415,9 @@ function resize(): void {
 }
 /** 天体の半径（px）。単位ごとの基準の質量から決める */
 const rad = (m: number): number => (m <= 0 ? 2.2 : Math.max(3, Math.min(14, 4 + 2 * (Math.log10(m / S.U.mref) + 3))));
-/** 目盛りの間隔: 図の幅の 1/4（110 px まで）を超えない切りのよい長さ */
+/** 目盛りの間隔: 図の幅の 1/4（114 px まで）を超えない切りのよい長さ */
 function gridStep(): number {
-  const x = Math.min(110, CW * 0.24) / view.s,
+  const x = Math.min(114, CW * 0.24) / view.s,
     e = Math.floor(Math.log10(x)),
     b = x / 10 ** e;
   return (b >= 5 ? 5 : b >= 2 ? 2 : 1) * 10 ** e;

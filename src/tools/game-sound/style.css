@@ -14,7 +14,7 @@
 .gsn-vol { display: grid; align-items: center; padding: 6px 14px; }
 .gsn-vol .prow { --sw: 0px; border: 0; padding: 0; }
 /* 波形と楽譜。どちらのテーマでも暗い地に描く */
-.gsn-fig { border-radius: var(--r); overflow: hidden; background: var(--gsn-bg); box-shadow: inset 0 0 0 1px var(--vf-line); }
+.gsn-fig { overflow: hidden; background: var(--gsn-bg); }
 .gsn-fig canvas { display: block; width: 100%; }
 .gsn-ls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .gsn-l { position: relative; }
@@ -28,7 +28,7 @@
 .gsn-b { position: relative; display: grid; width: 100%; margin: 0; padding: 0; border: 0; background: none; color: #e6e8e4; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .gsn-b:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
 .gsn-l[data-on] .gsn-b::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--c); pointer-events: none; }
-.gsn-n { position: absolute; z-index: 1; top: 7px; left: 10px; display: flex; gap: 9px; align-items: baseline; font: 600 12.5px/1.2 var(--sans); pointer-events: none; }
+.gsn-n { position: absolute; z-index: 1; top: 7px; left: 12px; display: flex; gap: 9px; align-items: baseline; font: 600 12.5px/1.2 var(--sans); pointer-events: none; }
 .gsn-n i { font: 500 12px/1 var(--mono); color: #aab3b8; }
 .gsn-n b { padding: 2px 6px; margin: -2px 0 -2px -4px; border-radius: 4px; background: #232d33; }
 .gsn-l[data-on] .gsn-n b { background: var(--c); color: var(--gsn-bg); }
@@ -65,8 +65,9 @@
   .gsn-work { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .gsn-figp > .ph { display: none; }
   .gsn-song { padding: 10px; }
-  .gsn-figp { display: flex; flex-direction: column; padding: 0; }
-  .gsn-fig { border-radius: 7px; }
+  /* パネルの余白をなくし、位置のバーと映像を端に付ける */
+  .pnl.gsn-figp { --pnl-x: 0px; --pnl-t: 0px; display: flex; flex-direction: column; padding: 0; }
+  .pnl .gsn-fig.edge-t { border-radius: 0 0 7px 7px; }
   .gsn-bar { gap: 8px; }
   #gsn-tune { flex: 1 1 0; min-width: 0; }
   #gsn-tune .pk-b { width: 100%; padding-inline: 12px; }

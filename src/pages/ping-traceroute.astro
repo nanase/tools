@@ -16,8 +16,8 @@ import Theory from '../tools/ping-traceroute/Theory.astro';
 
   <div class="tgrid">
     <Panel hid="hd-net" title="パケットの経路" fixed>
-      <div class="pg-fig" id="pg-fig">
-        <div id="pg-svg"></div>
+      <div class="pg-fig edge edge-t" id="pg-fig">
+        <div class="edge" id="pg-svg"></div>
         <div class="pg-top">
           <Seg id="pg-tool" label="コマンド" choices={[['ping', 'ping'], ['trace', 'traceroute']]} value="ping" nosave />
           <PickMenu id="pg-if" label="もしも" items={SCENES} value="normal" />

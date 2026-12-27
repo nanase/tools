@@ -86,7 +86,7 @@ function makeVis(): EngineSim {
 let vis = makeVis();
 /* 図の並べ方: 図を置く所の幅が 760 px より狭ければ縦長（.eng.nar） */
 const engW = $<HTMLElement>('.engw'),
-  isNarrow = () => engW.clientWidth < 760,
+  isNarrow = () => engW.clientWidth < 788,
   dirC = new Choice<View>($('#p-dir'), (v) => fig.setView(v)),
   fig = new EngineFigure($<SVGSVGElement>('#eng'), spec, dirC.value, isNarrow());
 new ResizeObserver(() => fig.setNarrow(isNarrow())).observe(engW);

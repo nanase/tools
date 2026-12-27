@@ -18,14 +18,14 @@ import Theory from '../tools/box-muller/Theory.astro';
   <div class="tgrid">
     <div class="bm-two">
       <Panel hid="hd-map" title="分布の地図" fixed>
-        <div class="bm-fig" id="bm-map" tabindex="0" role="group" aria-label="分布の地図。横が曲線の形、縦が点の散らばり方" aria-describedby="bm-map-keys"><canvas aria-hidden="true"></canvas></div>
+        <div class="bm-fig edge edge-t" id="bm-map" tabindex="0" role="group" aria-label="分布の地図。横が曲線の形、縦が点の散らばり方" aria-describedby="bm-map-keys"><canvas aria-hidden="true"></canvas></div>
         <p class="sr" id="bm-map-keys">矢印キーで点を動かす</p>
         <div class="bm-key"><span>遠い値（|x| &gt; 3）が出にくい<i class="bm-k-ramp"></i>出やすい</span><span class="bm-tip">オレンジの点をドラッグ</span></div>
       </Panel>
       <Panel hid="hd-fig" title="点の出やすさの山" fixed>
         <LedToggle slot="aux" id="bm-one" label="1 点ずつ" title="点が決まる順序を 1 点ずつ表示" on />
         <Seg slot="aux" id="bm-view" label="視点" choices={[['tilt', '斜め'], ['top', '真上']]} value="tilt" nosave />
-        <div class="bm-fig" id="bm-hill">
+        <div class="bm-fig edge edge-t" id="bm-hill">
           <canvas class="bm-gl"></canvas>
           <canvas class="bm-over"></canvas>
           <div class="bm-turn" tabindex="0" role="group" aria-roledescription="回せる図" aria-label="点の出やすさを高さで表した山。奥の壁に x と y の分布が映る" aria-describedby="bm-hill-keys"></div>

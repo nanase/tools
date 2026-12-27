@@ -23,7 +23,7 @@ import Theory from '../tools/lens/Theory.astro';
       <a slot="aux" class="aux mp-to" href="#hd-sec">断面と光線へ</a>
       <div class="mp-vw">
         <div class="mp-vw-v">
-          <div class="lv" id="lv">
+          <div class="lv edge edge-t" id="lv">
             <canvas id="lvc" tabindex="0" role="img" aria-label="レンズ越しの映像"></canvas>
             <svg class="gd" id="gd" aria-hidden="true" preserveAspectRatio="none"></svg>
             <div class="af" id="af" aria-hidden="true"></div>
@@ -77,7 +77,7 @@ import Theory from '../tools/lens/Theory.astro';
           <span class="stag" id="sec-st"></span>
           <span class="stag sec-n">光線 <b id="sec-n">0.0 万本</b></span>
         </div>
-        <div class="scope lsk">
+        <div class="scope lsk edge">
           <div class="lsw"><canvas id="sec-c" aria-hidden="true"></canvas><svg viewBox={`0 0 ${SEC.w} ${SEC.h}`} id="sec" role="img" aria-label="レンズの断面図"></svg></div>
         </div>
         <div class="ptab">
@@ -113,7 +113,7 @@ import Theory from '../tools/lens/Theory.astro';
     <div class="mp-pair mp-pair-m">
       <Panel hid="hd-map" title="見取り図" class="a-map">
         <span slot="aux" class="aux">斜め上から、距離は対数</span>
-        <div class="scope mapw" id="mapw">
+        <div class="scope mapw edge edge-t" id="mapw">
           <svg viewBox={`0 0 ${MAP.w} ${MAP.h}`} id="map" role="img" aria-label="見取り図"><g set:html={mapStatic()} /><g id="map-d" set:html={mapDynamic()} /></svg>
         </div>
         <div class="ptab"><ParamRow d={PAN} /><ParamRow d={TILT} /></div>

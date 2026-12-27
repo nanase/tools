@@ -33,7 +33,7 @@ import Theory from '../tools/game-sound/Theory.astro';
     <div class="gsn-work">
       <Panel hid="hd-fig" title="波形と楽譜" fixed class="gsn-figp">
         <TransportState slot="aux" />
-        <div class="gsn-fig">
+        <div class="gsn-fig edge edge-t">
           <div class="gsn-ls" role="group" aria-label="調整する音">{CH.map((name, c) => <div class="gsn-l" data-c={c}><button type="button" class="gsn-b" aria-pressed="false" aria-label={name}><span class="gsn-n"><b>{name}</b><i></i></span><canvas class="gsn-w"></canvas></button></div>)}</div>
           <canvas id="gsn-roll" class="gsn-roll" role="img" aria-label="4 つの音の楽譜。中央の線が今の位置で、音符は右から左へ流れる"></canvas>
         </div>

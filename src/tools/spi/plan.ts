@@ -7,7 +7,7 @@ import type { BusView, LineId } from './view';
 
 export type P2 = readonly [number, number];
 /** 縦に積む配置にする幅 */
-export const COL_W = 520;
+export const COL_W = 558;
 /** 縦に積んだときの高さ。デイジーチェーンは LED の行の分だけ高い */
 export const colHeight = (chain: boolean): number => (chain ? 364 : 340);
 export interface Box {

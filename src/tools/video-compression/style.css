@@ -11,7 +11,7 @@
 .vc-mode{margin-left:auto}
 .vc-top .pk-b{max-width:min(22em,calc(100vw - 48px));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* 映像。色はテーマで変えない */
-.vc-scr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;position:relative;margin-inline:-14px;background:var(--screen)}
+.vc-scr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px;position:relative;margin-inline:-14px;background:var(--screen)}
 .vc-scr figure{position:relative;margin:0}
 .vc-scr canvas{display:block;width:100%;height:auto;aspect-ratio:480/272;cursor:pointer;touch-action:pan-y}
 .vc-scr canvas:focus-visible{outline-offset:-2px}

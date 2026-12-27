@@ -78,10 +78,10 @@ const MX = {
           <span class="stag" id="iv-lg"></span>
           <span class="stag iv-st hw" id="iv-st" data-ph="計算中…" aria-live="polite"></span>
         </div>
-        <div class="iv" id="iv" tabindex="0" role="group" aria-roledescription="画像" aria-label="画像。クリックした位置の 8×8 のブロックを選ぶ。矢印キーで選んだブロックを動かす">
+        <div class="jpg-back edge"><div class="iv" id="iv" tabindex="0" role="group" aria-roledescription="画像" aria-label="画像。クリックした位置の 8×8 のブロックを選ぶ。矢印キーで選んだブロックを動かす">
           <canvas id="cv-img" width={512} height={384}></canvas>
           <svg class="ov" id="ov-img" viewBox="0 0 512 384" preserveAspectRatio="none" aria-hidden="true"><rect class="zr" id="ov-zr"/><rect class="sel o" id="ov-so"/><rect class="sel i" id="ov-si"/></svg>
-        </div>
+        </div></div>
         <ReadBar id="iv-rd" ph="1023, 1023 · 元 255 255 255 · 復号 255 255 255 · 12 bit" />
         <div class="zm">
           <figure><figcaption>元</figcaption><div class="zw" data-z="0"><canvas id="cv-z0" width="32" height="32"></canvas><svg class="ov zg" id="ov-z0" viewBox="0 0 32 32" aria-hidden="true"></svg></div></figure>
