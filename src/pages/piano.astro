@@ -54,7 +54,7 @@ import Theory from '../tools/piano/Theory.astro';
       <More id="g-kb" title="表示の設定"><div class="ana2">
         <div class="ptab">
           <ChoiceRow k="nv" name="振動の見せ方" sub="残像: 実際の速さで振れる範囲 · スロー: ゆっくりにした弦の形（減衰は実際の速さ）" choices={[['blur', '残像'], ['slow', 'スロー']]} value="blur" />
-          <ChoiceRow k="ex" name="振幅の強調" sub="弦の変位を描く倍率 · ×1 は弦の間隔に対して実際の大きさ" choices={EXAG.map((v) => [v, `×${v}`] as const)} value={10} />
+          <ChoiceRow k="ex" name="振幅の強調" sub="弦の変位を描く倍率 · ×1 は弦の間隔と同じ縮尺" choices={EXAG.map((v) => [v, `×${v}`] as const)} value={10} />
           <ChoiceRow k="sym" name="弦の共鳴" sub="ダンパーが上がっている弦の揺れの表示（音は変わらない）" choices={[['on', '表示'], ['off', 'なし']]} value="on" />
         </div>
         <div class="ptab" id="sl-row" hidden>
@@ -94,7 +94,7 @@ import Theory from '../tools/piano/Theory.astro';
           <ParamRow d={VEL} />
           <ChoiceRow k="hard" name="ハンマーの硬さ" sub="フェルトの硬さ（整音） · 硬いほど高い倍音の強い明るい音" choices={HARD.map(([v, l]) => [v, l] as const)} value="1" />
           <ChoiceRow k="ped" name="ダンパーペダル" sub="すべてのダンパーを弦から離すペダル · 自動: 曲では低音が変わるところで踏みかえ（ペダルの記録がある曲は記録どおり）、鍵盤では踏まない" choices={[['auto', '自動'], ['on', '踏む'], ['off', '踏まない']]} value="auto" />
-          <ChoiceRow k="th" name="鍵盤の音" sub="鍵が底に当たって響板を叩く音（コトンという音）の大きさ" choices={THUMP} value="1" />
+          <ChoiceRow k="th" name="鍵盤の音" sub="鍵が底に当たる衝撃が響板に伝わって出る音（コトンという音）の大きさ" choices={THUMP} value="1" />
           <ChoiceRow k="soft" name="ソフトペダル" sub="踏むと鍵盤とハンマーが横にずれ、3 本弦の鍵は 2 本、2 本弦の鍵は 1 本だけを、フェルトの柔らかい部分で打つ · 打たない弦も駒を通して揺れる" choices={[['off', '踏まない'], ['on', '踏む']]} value="off" />
         </div>
       </Panel>

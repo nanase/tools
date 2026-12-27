@@ -142,7 +142,7 @@ import Refs from '@components/Refs.astro';
 <p>導波管で求めた入力インピーダンスは、伝達行列の計算と比べて、第 2〜第 10 の共鳴の周波数が数セント以内、ピークの高さが ±10 % 以内で一致しました。</p>
 
 <h3>強く吹いたときの波の急峻化</h3>
-<p>音圧の高い部分ほど音は速く進むので、強く吹くと管を進むうちに波の前が急になり、高い倍音が増えます。トロンボーンでは ff で衝撃波が観測されています<Cite n={16} />。金管の ff の金属的な音（ブラスネス）は、唇よりもこの管の中の非線形の伝搬から生まれます<Cite n={17} />。</p>
+<p>音圧の高い部分ほど音は速く進むので、強く吹くと管を進むうちに波の前面が急になり、高い倍音が増えます。トロンボーンでは ff で衝撃波が観測されています<Cite n={16} />。金管の ff の金属的な音（ブラスネス）は、唇よりもこの管の中の非線形の伝搬から生まれます<Cite n={17} />。</p>
 <p>このツールでは Cooper・Abel の集中型の近似を使います<Cite n={18} />。ベルの手前の円筒で、右へ進む波の遅延をその圧力に応じて縮めます。音速が圧力 <math><mi>p</mi></math> で <math><mi>c</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mfrac><mrow><mi>γ</mi><mo>+</mo><mn>1</mn></mrow><mrow><mn>2</mn><mi>γ</mi></mrow></mfrac><mfrac><mi>p</mi><msub><mi>P</mi><mn>0</mn></msub></mfrac><mo stretchy="false">)</mo></math> になるとして、管全体で縮む分をまとめて適用します。</p>
 <dl class="syms">
   <dt><math><mi>γ</mi></math></dt><dd>比熱比</dd>
@@ -154,7 +154,7 @@ import Refs from '@components/Refs.astro';
   <math display="block"><mi>Δ</mi><mi>τ</mi><mo>=</mo><mfrac><mi>z</mi><mi>c</mi></mfrac><mo>⋅</mo><mfrac><mrow><mi>γ</mi><mo>+</mo><mn>1</mn></mrow><mrow><mn>2</mn><mi>γ</mi><msub><mi>P</mi><mn>0</mn></msub></mrow></mfrac><mi>p</mi></math>
   <math display="block"><mi>z</mi><mo>=</mo><mo>∫</mo><mfrac><msub><mi>D</mi><mn>0</mn></msub><mi>D</mi></mfrac><mi>d</mi><mi>x</mi></math>
 </div>
-<p>管が広がると粒子速度が下がり、波の前は急になりにくくなります。実効円筒長 <math><mi>z</mi></math> はこの分を割り引いた長さです（Myers らのブラスネスの指標の分子）<Cite n={17} />。リードパイプからベルの開口まで積分して、約 1.14 m になります。Cooper・Abel の係数 <math><mi>β</mi><mo>≈</mo><mn>1.2</mn></math> は <math><mo stretchy="false">(</mo><mi>γ</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></math> にあたり、<math><mi>γ</mi></math> で割られていないので、ここでは <math><mo stretchy="false">(</mo><mi>γ</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><mi>γ</mi><mo stretchy="false">)</mo></math> を使います。</p>
+<p>管が広がると粒子速度が下がり、波の前面は急になりにくくなります。実効円筒長 <math><mi>z</mi></math> はこの分を割り引いた長さです（Myers らのブラスネスの指標の分子）<Cite n={17} />。リードパイプからベルの開口まで積分して、約 1.14 m になります。Cooper・Abel の係数 <math><mi>β</mi><mo>≈</mo><mn>1.2</mn></math> は <math><mo stretchy="false">(</mo><mi>γ</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></math> にあたり、<math><mi>γ</mi></math> で割られていないので、ここでは <math><mo stretchy="false">(</mo><mi>γ</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><mi>γ</mi><mo stretchy="false">)</mo></math> を使います。</p>
 <p>「非線形の伝搬」を「なし」にすると、この遅延の変化を止めます。</p>
 
 <h3>放射と聴く方向</h3>
@@ -178,7 +178,7 @@ import Refs from '@components/Refs.astro';
 
 <h3>奏者</h3>
 <h4>唇の張りと音の高さ</h4>
-<p>1 自由度の外開きの唇は管の共鳴と唇の共振のどちらよりも高い周波数で鳴ります<Cite n={3} />。音が高めになりやすいのはこのモデルの欠点で、目標の音の高さにちょうど届かないことがあります<Cite n={20} />。このツールは管を既定の形より 5 cm 長くして共鳴を少し下げ、唇の張りで音の高さを合わせます。</p>
+<p>1 自由度の外開きの唇は管の共鳴と唇の共振のどちらよりも高い周波数で鳴ります<Cite n={3} />。音が高めになりやすいのはこのモデルの欠点で、目標の音の高さまで下げきれないことがあります<Cite n={20} />。このツールは管を既定の形より 5 cm 長くして共鳴を少し下げ、唇の張りで音の高さを合わせます。</p>
 <p>音の高さが平均律に合う唇の張りは、前もってモデルで測定した表から引きます。実音 E3〜D6 の各音を口の圧力 2・2.8・4・5.6・8 kPa で吹きます。唇の張りは鳴らす音の周波数の 0.5〜1.12 倍で 0.012 刻みで変え、1 回に 0.32 秒吹きます。鳴った音の高さはマウスピースの圧力の自己相関で求めます。最も大きく鳴った点から 8 dB 以内の点だけを使い、音の高さが平均律と合う比を直線補間で求めます。比は 0.69〜0.98 で、低い音ほど、また口の圧力が高いほど小さくなります。IRCAM の 1 自由度のモデルでは、この比が約 0.75 でした<Cite n={21} />。</p>
 <h4>強弱</h4>
 <p>音が鳴り始める口の圧力は音の周波数にほぼ比例し、口の圧力を 2 倍にすると音が約 15 dB 大きくなります<Cite n={22} />。このツールは強弱を「その音が鳴る口の圧力の範囲（表の範囲）の中の位置」として対数で割り振ります。高い音ほど、同じ強弱でも口の圧力が高くなります。</p>

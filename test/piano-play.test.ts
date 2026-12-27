@@ -135,7 +135,7 @@ describe('ピアノの計算の Worker が壊れたとき', () => {
     expect(p.play.playing()).toBe(true);
     p.crash();
     expect(p.play.playing()).toBe(false);
-    expect(p.el('#snd-msg').textContent).toBe('音を出せませんでした');
+    expect(p.el('#snd-msg').textContent).toBe('音を出せませんでした。');
   });
 });
 

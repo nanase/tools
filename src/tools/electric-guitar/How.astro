@@ -37,13 +37,13 @@ const STEPS: { h: string; fig?: string; svg?: string; p: string; anim?: number }
   {
     h: '弦の振動',
     fig: STRING_FIG,
-    p: '弾く点を頂点とする三角形は基音と倍音を重ねた形で、弦はこの形から振動し始めます。',
+    p: '弾く直前の弦は、弾く点を頂点とする三角形です。これは基音と倍音を重ねた形で、弦はここから振動し始めます。',
     anim: 4,
   },
   {
     h: 'ピックアップ',
     fig: PICKUP_FIG,
-    p: 'ピックアップは磁石の真上で動く弦の速さを電圧に変えるので、そこが節になる倍音は拾えません。',
+    p: 'ピックアップは磁石の真上で動く弦の速さを電圧に変えます。磁石の真上が節（揺れない点）になる倍音は拾えません。',
     anim: 3.5,
   },
   {
@@ -77,7 +77,7 @@ const STEPS: { h: string; fig?: string; svg?: string; p: string; anim?: number }
       6,
       144,
     )}<text class="eg-mt" x="104" y="20">共振</text><text class="eg-mt eg-c2" x="80" y="45">絞る</text><text class="eg-mt" x="91" y="61">2k</text><text class="eg-mt" x="112" y="61">5k</text>`,
-    p: 'コイルとケーブルの容量で 2〜5 kHz に共振の山ができ、ギターのトーンを絞ると山が消えます。',
+    p: 'コイルとケーブルの静電容量が共振して 2〜5 kHz の音が強くなります。ギターのトーンを絞るとこの山が消えます。',
     anim: 4,
   },
   {

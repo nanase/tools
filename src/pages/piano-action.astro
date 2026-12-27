@@ -58,7 +58,7 @@ const LEGEND = [
       <div class="akb" id="m-keys" hidden>
         <Keys>
           <div class="pa-pair"><span class="akb-l">打鍵</span><Seg id="p-ktouch" label="打鍵" choices={KEY_TOUCHES} value={KEY_TOUCHES[0][0]} /></div>
-          <div class="pa-pair"><span class="akb-l">鍵盤の速さ</span><Seg id="p-kspd" label="鍵盤の速さ" choices={KEY_SPEEDS} value={KEY_SPEEDS[0][0]} /></div>
+          <div class="pa-pair"><span class="akb-l">動きの速さ</span><Seg id="p-kspd" label="動きの速さ" choices={KEY_SPEEDS} value={KEY_SPEEDS[0][0]} /></div>
         </Keys>
       </div>
       <div id="m-steps">
@@ -79,7 +79,7 @@ const LEGEND = [
             <div class="tp-th" id="tp-th"></div>
           </div>
           <div class="tp-tm"><span>段階 <b id="tp-k">1</b> / <span id="tp-n">–</span></span><span id="tp-t"></span></div>
-          <p class="pa-lnote">バーの長さは対数（0.1 ms〜1 s）。グラフの横の幅はどの段階も同じ</p>
+          <p class="pa-lnote">バーの長さは時間の対数（0.1 ms〜1 s）。グラフは段階ごとの横幅をそろえて表示</p>
         </div>
         <div class="tp-side">
           <button type="button" class="tp-sq" id="tp-prev" title="前の段階" aria-label="前の段階"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12 3L6 8l6 5M4 3v10"/></svg></button>

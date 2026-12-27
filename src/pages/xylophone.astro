@@ -27,7 +27,7 @@ import { MALLETS } from '../tools/xylophone/tone';
 const shape = shapeRows({ len: 100, mid: 100 }, RANGE.mid[1]);
 ---
 <ToolLayout id="xylophone" note="音は板の寸法と材料から計算した目安です。板の揺れは見えるように大きくゆっくり描いています。">
-  <Fragment slot="desc">板を押すとその位置を叩いて鳴らします。板の材料や長さと裏の削り方を変えると音の高さと響きが変わります。</Fragment>
+  <Fragment slot="desc">板を押すとその位置を叩いて鳴らします。板の材料・長さ・裏の削り方を変えると、音の高さと響きが変わります。</Fragment>
 
   <div class="tgrid xy-grid">
     <Panel hid="hd-fig" title="楽器" class="xy-fig" fixed>
@@ -73,7 +73,7 @@ const shape = shapeRows({ len: 100, mid: 100 }, RANGE.mid[1]);
           <ParamRow d={shape.mid} />
         </div>
         <div class="xy-own" id="xy-own"><span></span><button type="button">ほかの板とそろえる</button></div>
-        <p class="xy-keep">設定は楽器ごとに残り、ページを開き直すと元に戻ります。</p>
+        <p class="xy-keep">設定は楽器を切り替えても残ります。ページを開き直すと元に戻ります。</p>
       </Panel>
       <div class="xy-p4"><RoomPanel sub="響きを付ける部屋" value="studio" dist={DIST} wide /></div>
     </div>

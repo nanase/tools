@@ -98,7 +98,7 @@ const SCORES = repoTree('src/tools/organ/scores');
 const ORN =
   'MIDI に入っていない装飾（トリル・モルデント）は、Mutopia の .ly の原本で位置と種類を調べ、バロックの奏法に従って音符にしています。';
 const ORN_WAYS: [string, string][] = [
-  ['トリル', '上の補助音から主音と交互に 毎秒 8〜12 音で弾いて主音で終える'],
+  ['トリル', '上の補助音から主音と交互に毎秒 8〜12 音で弾いて主音で終える'],
   ['モルデント', '主音・下の補助音・主音'],
 ];
 ---
@@ -149,7 +149,7 @@ const ORN_WAYS: [string, string][] = [
     </ul>
   </Source>
   <Source title="フーガ ト短調 BWV 578（小フーガ）" sub="J. S. バッハ">
-    <p>音符は <a href="https://imslp.org/wiki/File:PMLP153148-Bach_578_Fugue_Gm.mid">IMSLP の MIDI</a>から変換しました。</p>
+    <p>音符は <a href="https://imslp.org/wiki/File:PMLP153148-Bach_578_Fugue_Gm.mid">IMSLP の MIDI</a> から変換しました。</p>
     <ul class="tl">
       <Fact k="作成">Pierre Gouin、Les Éditions Outremontaises、2017</Fact>
       {meta('bwv578').map(([k, v]) => <Fact k={k}>{v}</Fact>)}

@@ -32,7 +32,7 @@ import Theory from '../tools/trumpet/Theory.astro';
 const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
 ---
 <ToolLayout id="trumpet" note="音と計算結果は、論文のモデルを簡略化した物理モデルで求めています。">
-  <Fragment slot="desc">唇の振動からマウスピース・ピストン・ベルまでの管の中を行き来する波を計算して、トランペットの音を合成します。強く吹くと波の前が急になり、金属的な音に変わるところも再現します。ピストンを押して倍音を選び、「吹く」で鳴らせます。「倍音のはしご」では、同じ指使いのまま唇の張りで音が変わる様子を確かめられます。曲の演奏もできます。</Fragment>
+  <Fragment slot="desc">唇の振動からマウスピース・ピストン・ベルまでの管の中を行き来する波を計算して、トランペットの音を合成します。強く吹くと波の立ち上がりが急になり、金属的な音に変わるところも再現します。ピストンと倍音を選び、「吹く」を押すと鳴ります。「倍音のはしご」では、同じ指使いのまま唇の張りで音が変わる様子を確かめられます。曲の演奏もできます。</Fragment>
 
   <div class="tgrid" data-l="fig-cols-src">
     <Panel hid="hd-fig" title="トランペット" class="a-fig" fixed>
@@ -115,7 +115,7 @@ const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
         <div>
           <p class="vcap">倍音のはしご<span>段は唇の張りで変化・数字は平均律からのずれ</span></p>
           <div class="lad" id="ladder">
-            <div class="lr lhd"><span class="rh">倍音</span>{FINGERS.map((g) => <span class="lh" title={g.semi ? `下げる半音 ${g.semi}` : 'ピストンを押さない'}>{g.name}</span>)}</div>
+            <div class="lr lhd"><span class="rh">倍音</span>{FINGERS.map((g) => <span class="lh" title={g.semi ? `${g.semi} 半音下げる` : 'ピストンを押さない'}>{g.name}</span>)}</div>
             {ROWS.map((n) => (
               <div class="lr"><span class="rh">{n}</span>{FINGERS.map((_, f) => <button type="button" class="cell" data-n={n} data-f={f} aria-pressed="false"><span class="nm"></span><small class="dv"></small></button>)}</div>
             ))}
@@ -139,7 +139,7 @@ const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
       <Panel hid="hd-play" title="演奏" class="a-play">
         <TransportState slot="aux" />
         <div class="ptab">
-          <Row k="piece" for="piece" name="曲" sub="著作権の切れた曲（メサイアは CC BY 3.0 の電子楽譜）。強弱・舌・息継ぎは、このツールで決めたもの" class="pick">
+          <Row k="piece" for="piece" name="曲" sub="著作権の切れた曲（メサイアは CC BY 3.0 の電子楽譜）。舌・息継ぎと、楽譜に記号のない曲の強弱はこのツールで決定" class="pick">
             <div class="c-val selbox"><select id="piece" autocomplete="off" aria-describedby="t-piece">{PIECES.map((p) => <option value={p.v} title={p.by}>{p.name}</option>)}</select></div>
           </Row>
           <MidiFileParts />
@@ -160,7 +160,7 @@ const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
       <Panel hid="hd-blow" title="吹き方" class="a-blow">
         <Seg slot="aux" id="p-lip" label="唇の張り" choices={[['auto', '唇は自動', '鳴らしたい音に合わせた唇の張りと口の圧力'], ['man', '手動', '唇の張り（共振周波数）と口の圧力を手で設定（合わないと別の倍音か無音）']]} value="auto" />
         <div class="ptab">
-          <ChoiceRow k="dyn" name="強弱" sub="手で吹くときの強さ（曲では楽譜の強弱）" choices={DYNS.map(([v, l]) => [v, l] as const)} value="mf" layout="chips" />
+          <ChoiceRow k="dyn" name="強弱" sub="自分で吹くときの強さ（曲では楽譜の強弱）" choices={DYNS.map(([v, l]) => [v, l] as const)} value="mf" layout="chips" />
           <ParamRow d={PM} />
           <ParamRow d={FLIP} />
           <ChoiceRow k="tg" name="舌" sub="タンギング: 音ごとに舌で鋭く（タ）。やわらかく: 舌でゆっくり（ダ）。スラー: 舌を使わず唇だけで" choices={[['ta', 'タンギング'], ['da', 'やわらかく'], ['slur', 'スラー']]} value="ta" />
@@ -176,7 +176,7 @@ const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
 
       <Panel hid="hd-inst" title="楽器" class="a-inst">
         <div class="ptab">
-          <ChoiceRow k="nl" name="非線形の伝搬" sub="あり: 強く吹いたときの波の前が急になる変化（金属的な音）。なし: 管の中の波は線形" choices={[['0', 'なし'], ['1', 'あり']]} value="1" />
+          <ChoiceRow k="nl" name="非線形の伝搬" sub="あり: 強く吹いたときの波の立ち上がりが急になる変化（金属的な音）。なし: 管の中の波は線形" choices={[['0', 'なし'], ['1', 'あり']]} value="1" />
           <ChoiceRow k="corr" name="音程の補正" sub="抜差しと唇: 1+2 は第 1 抜差し、2+3・1+3・1+2+3 は第 3 抜差し、残りは唇。補正なし: 組み合わせで高くなる分（最大約 +50 セント）のまま" choices={[['slide', '抜差しと唇'], ['none', '補正なし']]} value="slide" />
           <ParamRow d={TEMP} />
         </div>
@@ -221,7 +221,7 @@ const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
 
       <RoomPanel sub="響きを付ける部屋。再生音だけに付き、音の波形と計算結果には含まない" value="small" dist={DIST} wide />
 
-      <WavePanel views={[['yt', '波形', '1 m 先の音圧の時間変化（残響を除く）'], ['sp', 'スペクトル', '周波数ごとの大きさ（直前の 0.17 秒）']]} spans={SPANS} spanSub="直前の音の長さ" span={0.01} />
+      <WavePanel views={[['yt', '波形', '1 m 先の音圧の時間変化（残響を除く）'], ['sp', 'スペクトル', '周波数ごとの大きさ（直前の 0.17 秒）']]} spans={SPANS} spanSub="直前の音を表示する長さ" span={0.01} />
 
       <Collapsible hid="hd-res" title="計算結果" class="a-out">
         <p class="aux res-aux" id="res-aux">鳴っている音</p>

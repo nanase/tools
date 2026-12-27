@@ -28,9 +28,9 @@ import { TEMPERAMENTS } from '../tools/organ/tuning';
 /* 鍵盤は実際のコンソールと同じく、上から第 2 手鍵盤・第 1 手鍵盤・ペダルの順に並べる */
 const CONSOLE = (['II', 'I', 'P'] as const).map(divOf);
 const COUPLERS = [
-  ['II/I', '第 1 手鍵盤の鍵で第 2 手鍵盤のストップ'],
-  ['I/P', 'ペダルの鍵で第 1 手鍵盤のストップ'],
-  ['II/P', 'ペダルの鍵で第 2 手鍵盤のストップ'],
+  ['II/I', '第 1 手鍵盤の鍵で第 2 手鍵盤のストップも鳴らす'],
+  ['I/P', 'ペダルの鍵で第 1 手鍵盤のストップも鳴らす'],
+  ['II/P', 'ペダルの鍵で第 2 手鍵盤のストップも鳴らす'],
 ] as const;
 ---
 <ToolLayout id="organ" note="音と計算結果は、論文のモデルを簡略化した物理モデルで求めています。">
@@ -109,7 +109,7 @@ const COUPLERS = [
         </div>
         <Transport>
           <TransportButton id="relBtn" icon="up" label="リリース" title="押しているすべての鍵から手を離す（演奏は続ける）" />
-          <TransportButton id="muteBtn" icon="mute" label="消音" title="すべての弁の閉鎖（演奏と位置はそのまま）" />
+          <TransportButton id="muteBtn" icon="mute" label="消音" title="鳴っている音をすべて停止（弁を閉じる · 演奏と位置はそのまま）" />
         </Transport>
         <div class="ptab">
           <ParamRow d={TEMPO} />
@@ -119,7 +119,7 @@ const COUPLERS = [
       </Panel>
 
       <MidiPanel>
-        <ChoiceRow k="md" name="鍵盤" sub="MIDI の音を入れる鍵盤" choices={DIVS.map((d) => [d.v, d.short, d.name] as const)} value="I" />
+        <ChoiceRow k="md" name="鍵盤" sub="MIDI の音で弾く鍵盤" choices={DIVS.map((d) => [d.v, d.short, d.name] as const)} value="I" />
       </MidiPanel>
 
 
@@ -128,7 +128,7 @@ const COUPLERS = [
           <ParamRow d={WIND} />
           <ChoiceRow k="trem" name="トレモラント" sub="風箱の圧力を周期的に揺らして、音に揺れを付ける装置" choices={[['off', 'なし'], ['on', 'あり']]} value="off" />
           <ChoiceRow k="sag" name="風の揺れ" sub="多くの管が鳴るときの風箱の圧力の低下（安定なら低下なし）" choices={[['0', '安定'], ['1', '柔らかい']]} value="1" />
-          <ChoiceRow k="temp" name="調律法" sub="平均律とバロック時代の不等分の調律" choices={TEMPERAMENTS.map((t) => [t.v, t.name] as const)} value="equal" layout="chips" />
+          <ChoiceRow k="temp" name="調律法" sub="平均律とバロック時代の不等分律" choices={TEMPERAMENTS.map((t) => [t.v, t.name] as const)} value="equal" layout="chips" />
           <ChoiceRow k="a4" name="基準の高さ" sub="A4 の周波数" choices={A4S.map((v) => [v, `${v} Hz`] as const)} value={440} />
         </div>
       </Panel>

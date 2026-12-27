@@ -90,7 +90,7 @@ export const TOOTH: readonly (ParamDef & { k: ToneKey })[] = [
     big: 10,
     sign: 'nonneg',
   }),
-  tone('rate', 'うなりの速さ', '1000 Hz の歯が 1 秒に揺れる回数。高い歯ほど速い', {
+  tone('rate', 'うなりの速さ', '1000 Hz の歯が 1 秒に揺れる回数。高い音の歯ほど速い', {
     unit: '回/秒',
     min: 0.1,
     max: 8,

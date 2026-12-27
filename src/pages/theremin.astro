@@ -51,7 +51,7 @@ const grid = `${Array.from({ length: cols - 1 }, (_, i) => `M${((200 * (i + 1)) 
           <button type="button" class="tp-ib sg" id="tmn-home" title="最初の音へ" aria-label="最初の音へ"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="tmn-ln" d="M2.2 2v8M9.4 2L5.4 6l4 4" /></svg></button>
           <button type="button" class="tp-ib sg" id="tmn-back" title="前の音へ" aria-label="前の音へ"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="tmn-ln" d="M7.6 2l-4 4 4 4" /></svg></button>
           <button type="button" class="tp-ib sg" id="tmn-fwd" title="次の音へ" aria-label="次の音へ"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="tmn-ln" d="M4.4 2l4 4-4 4" /></svg></button>
-          <button type="button" class="tg sg" id="tmn-demo" aria-pressed="false">デモ演奏</button>
+          <button type="button" class="tg sg" id="tmn-demo" aria-pressed="false" title="デモ演奏">デモ</button>
           <button type="button" class="tg" id="tmn-again" aria-pressed="false" title="弾いた演奏を、現在の音色と伴奏で再生" disabled>自分の演奏</button>
           <p class="tmn-count sg" id="tmn-count"></p>
         </div>
@@ -62,14 +62,14 @@ const grid = `${Array.from({ length: cols - 1 }, (_, i) => `M${((200 * (i + 1)) 
       <div class="ana2 tmn-set">
         <div class="ptab">
           <ChoiceRow k="voice" name="音色" sub="音色ごとに波形が変わる" choices={VOICE} value="raw" long />
-          <ChoiceRow k="back" name="伴奏" sub="曲を選ばずに弾くと、和音も持続音になる" choices={BACK} value="none" />
+          <ChoiceRow k="back" name="伴奏" sub="曲を選んでいないときは「和音」も「持続音」で鳴る" choices={BACK} value="none" />
         </div>
         <div class="ptab"><ParamRow d={VIB} /><ParamRow d={VOL} /></div>
       </div>
     </Panel>
 
     <Panel hid="hd-chain" title="手の位置から音が決まるまで">
-      <div class="tmn-how"><canvas class="tmn-chain" id="tmn-chain" role="img" aria-label="手とアンテナの静電容量、2 つの回路の振動、重ねた強弱の音の 3 段の図"></canvas></div>
+      <div class="tmn-how"><canvas class="tmn-chain" id="tmn-chain" role="img" aria-label="手とアンテナの静電容量、2 つの回路の振動、重ねたうなりの 3 段の図"></canvas></div>
     </Panel>
 
     <Panel hid="hd-how" title="しくみ"><HowSteps steps={STEPS} /></Panel>

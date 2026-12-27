@@ -53,7 +53,7 @@ const METERS = [
     name: '<i>F</i> 弓圧',
     unit: 'N',
     ticks: ['0', '2', '4'],
-    title: '触れている弦の和。色付きの部分は Schelleng の式の上限から測定に基づく下限まで',
+    title: '触れている弦の和。色付きの部分は、よく鳴る下限から上限まで',
   },
   {
     k: 'b',
@@ -125,7 +125,7 @@ const METERS = [
       <Panel hid="hd-play" title="演奏" class="a-play">
         <TransportState slot="aux" />
         <div class="ptab">
-          <Row k="piece" for="piece" name="曲" sub="著作権の切れた無伴奏の曲。弦・弓の向き・重音や和音の弾き方はこのツールで決定" class="pick">
+          <Row k="piece" for="piece" name="曲" sub="著作権の切れた曲（伴奏は鳴らさない）。弦・弓の向き・重音や和音の弾き方はこのツールで決定" class="pick">
             <div class="c-val selbox"><select id="piece" autocomplete="off" aria-describedby="t-piece">{PIECES.map((p) => <option value={p.v} title={p.by}>{p.name}</option>)}</select></div>
           </Row>
           <MidiFileParts />
@@ -195,7 +195,7 @@ const METERS = [
         <Seg slot="aux" id="p-hold" label="支え方" choices={[['0', '支えなし', '糸で吊るして測定したときの減衰'], ['1', '構えたとき', 'あごと肩、左手で支えたときの減衰（低いモードの減衰が増える）']]} value="1" />
         <div class="ptab">
           <ChoiceRow k="mute" name="弱音器" sub="駒の上端に載せる重り。駒の揺れの共振を下げ、高い音を弱める（ゴムは約 1 g、金属は 5 g とした）" choices={MUTES.map(([v, l, m]) => [v, l, m ? `${m * 1000} g` : '弱音器なし'] as const)} value="0" />
-          <ChoiceRow k="inst" name="個体" sub="760 Hz より上の胴のモードを作る乱数（シグネチャモードはどの個体も同じ）" choices={SEEDS.map((s, i) => [String(s), String(i + 1)] as const)} value="40" />
+          <ChoiceRow k="inst" name="個体" sub="楽器ごとの胴の違い。760 Hz より上の響きが変わる（それより低い主な共鳴はどの個体も同じ）" choices={SEEDS.map((s, i) => [String(s), String(i + 1)] as const)} value="40" />
         </div>
         <dl class="metrics bmet">
           <div class="m"><dt>空気の共振 A0</dt><dd id="b-a0"></dd></div>
@@ -226,7 +226,7 @@ const METERS = [
 
       <RoomPanel sub="響きを付ける部屋。再生音だけに付き、音の波形と計算結果には含まない" value="small" dist={DIST} wide />
 
-      <WavePanel views={[['yt', '波形', '1 m 先の音圧の時間変化（残響を除く）'], ['sp', 'スペクトル', '周波数ごとの大きさ（直前の 0.17 秒）']]} spans={SPANS} spanSub="直前の音の長さ" span={0.02} />
+      <WavePanel views={[['yt', '波形', '1 m 先の音圧の時間変化（残響を除く）'], ['sp', 'スペクトル', '周波数ごとの大きさ（直前の 0.17 秒）']]} spans={SPANS} spanSub="直前の音を表示する長さ" span={0.02} />
 
       <Collapsible hid="hd-res" title="計算結果" class="a-out">
         <p class="aux res-aux" id="res-aux">弓が触れている弦（最も高い弦）</p>

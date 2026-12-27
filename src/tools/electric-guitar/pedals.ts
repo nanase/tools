@@ -128,7 +128,7 @@ export const KINDS: Record<Kind, KindDef> = {
         dig: 0,
         scale: 1000,
       },
-      { k: 'fb', name: 'リピート', sub: '繰り返す音を戻す量 · 上げるほど長く残る', v: 0.35, max: 9 },
+      { k: 'fb', name: 'リピート', sub: '音を繰り返す多さ · 上げるほど長く残る', v: 0.35, max: 9 },
       { k: 'mix', name: 'ミックス', sub: '繰り返す音の音量', v: 0.3 },
     ],
   },
@@ -229,7 +229,7 @@ export const FIXED: Record<Fixed, KindDef> = {
     knobs: [
       { k: 'gain', name: 'ゲイン', sub: '増幅段への入力レベル · 上げるほど歪む', v: 0.35 },
       { k: 'bass', name: 'ベース', sub: 'トーン回路の低音', v: 0.5 },
-      { k: 'mid', name: 'ミドル', sub: 'トーン回路の中音 · 下げると谷が深くなる', v: 0.5 },
+      { k: 'mid', name: 'ミドル', sub: 'トーン回路の中音 · 下げると中音がさらに引っ込む', v: 0.5 },
       { k: 'treble', name: 'トレブル', sub: 'トーン回路の高音', v: 0.6 },
       { k: 'master', name: 'マスター', sub: '出力段への入力レベル · 上げると出力段も歪む', v: 0.5 },
     ],
@@ -265,7 +265,7 @@ export const FIXED: Record<Fixed, KindDef> = {
       {
         k: 'level',
         name: 'レベル',
-        sub: 'マイクの音量 · 音色のプリセットはどれも同じくらいの大きさになる値',
+        sub: 'マイクの音量 · プリセットでは、どの音色も同じくらいの音量になる値',
         v: 0.5,
       },
       {

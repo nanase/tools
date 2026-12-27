@@ -68,11 +68,11 @@ const PIANO = ROOTS.map((_, i) => {
 });
 ---
 <ToolLayout id="guitar" note="音と計算結果は、論文のモデルを簡略化した物理モデルで求めています。">
-  <Fragment slot="desc">弦の振動と、駒でつながった胴（表板とサウンドホールの空気など）の振動を計算してギターの音を合成します。弦を押すとそのフレットを押さえて弾きます。押したまま動かすとビブラートがかかり、胴の上でなでると横切った弦が鳴ります。部屋の残響を付けた曲の演奏もできます。</Fragment>
+  <Fragment slot="desc">弦の振動と、駒でつながった胴（表板とサウンドホールの空気など）の振動を計算してギターの音を合成します。弦を押すとそのフレットを押さえて弾きます。押したまま動かすとビブラートがかかり、胴の上をなでると横切った弦が鳴ります。部屋の残響を付けた曲の演奏もできます。</Fragment>
 
   <div class="tgrid" data-l="own">
     <Panel hid="hd-neck" title="指板" class="a-neck" fixed>
-      <Seg slot="aux" id="p-nv" label="振動の見せ方" choices={[['blur', '残像', '実際の速さの残像（振れる範囲）'], ['slow', 'スロー', 'ゆっくりにした振動の弦の形（折れ目の往復） · 減衰は実際の速さ']]} value="blur" />
+      <Seg slot="aux" id="p-nv" label="振動の見せ方" choices={[['blur', '残像', '実際の速さの残像（振れる範囲）'], ['slow', 'スロー', '振動をゆっくりにした弦の形（弾いてできた折れ目が往復する） · 減衰は実際の速さ']]} value="blur" />
       <div class="sbar">
         <span class="stag"><i class="sw" aria-hidden="true"></i>弦の変位 <b id="nk-ex"></b></span>
         <span class="stag" id="nk-tm"></span>
@@ -85,7 +85,7 @@ const PIANO = ROOTS.map((_, i) => {
       <p class="sr" id="nk-live" aria-live="polite"></p>
       <More id="g-neck" title="表示の設定"><div class="ana2">
         <div class="ptab">
-          <ChoiceRow k="ex" name="振幅の強調" sub="弦の変位を描く倍率 · ×1 は弦の間隔に対して実際の大きさ" choices={EXAG.map((v) => [v, `×${v}`] as const)} value={3} />
+          <ChoiceRow k="ex" name="振幅の強調" sub="弦の変位を描く倍率 · ×1 は弦の間隔と同じ縮尺" choices={EXAG.map((v) => [v, `×${v}`] as const)} value={3} />
         </div>
         <div class="ptab" id="sl-row" hidden>
           <ChoiceRow k="sl" name="スローの速さ" sub="振動を何分の 1 の速さで描くか" choices={SLOW.map((v) => [v, `1/${v}`] as const)} value={50} />
@@ -162,7 +162,7 @@ const PIANO = ROOTS.map((_, i) => {
           <ParamRow d={VIB_W} />
           <ParamRow d={VIB_HZ} />
           <ChoiceRow k="nz" name="フレットノイズ" sub="押さえる位置を変えたときに指が巻弦の上をすべる音の大きさ" choices={NOISE} value="1" />
-          <ChoiceRow k="sym" name="弦の共鳴" sub="弾いていない弦が駒を通して鳴る · 押さえている弦はその高さで · コードで鳴らさない弦は鳴らない" choices={[['0', 'なし'], ['1', 'あり']]} value="1" />
+          <ChoiceRow k="sym" name="弦の共鳴" sub="弾いていない弦も駒を通して鳴る · 押さえている弦は押さえた高さで鳴る · コードで弾かない弦は共鳴しない" choices={[['0', 'なし'], ['1', 'あり']]} value="1" />
         </div>
       </Panel>
 
@@ -172,7 +172,7 @@ const PIANO = ROOTS.map((_, i) => {
           <ChoiceRow k="tun" name="調弦" sub="開放弦の音（6 弦から） · 曲によっては自動で変更" choices={TUNINGS.map((t) => [t.v, t.name, tunName(t.notes)] as const)} value="std" layout="chips" />
           <ChoiceRow k="tm" name="張力の決め方" sub="調弦に合わせる: 材質と太さから音程が合う張力 · 手で決める: 張力に応じて音程がずれる" choices={[['auto', '調弦に合わせる'], ['man', '手で決める']]} value="auto" />
           <ChoiceRow k="sel" name="設定する弦" sub="材質・外径・張力を変える弦" choices={[0, 1, 2, 3, 4, 5].map((i) => [i, `${i + 1} 弦`] as const)} value={0} layout="chips" />
-          <ChoiceRow k="mat" name="材質" sub="プレーン弦（ナイロン・スチール）と巻弦（芯線に金属の線を巻いた弦） · 巻弦は重くて柔らかく低い弦用" choices={MATERIALS.map((m) => [m.v, m.name] as const)} value="nylon" layout="chips" />
+          <ChoiceRow k="mat" name="材質" sub="プレーン弦（ナイロン・スチール）と巻弦（芯線に金属の線を巻いた弦） · 巻弦は重くて柔らかく、低い弦に使う" choices={MATERIALS.map((m) => [m.v, m.name] as const)} value="nylon" layout="chips" />
           <ParamRow d={DIA} />
           <ParamRow d={TEN} />
         </div>
@@ -222,7 +222,7 @@ const PIANO = ROOTS.map((_, i) => {
         <ReadBar id="b-rd" ph="f 1.234 kHz   CH1 −37.7 dB   CH2 −16.5 dB" />
       </Panel>
 
-      <RoomPanel sub="寸法と吸音率から残響時間を計算 · 再生の音だけに付き、音の波形と計算結果には含まない" value="small" dist={DIST} wide />
+      <RoomPanel sub="響きを付ける部屋 · 再生音だけに付き、音の波形と計算結果には含まない" value="small" dist={DIST} wide />
 
       <WavePanel views={[['yt', '波形', '1 m 先の音圧の時間変化'], ['sp', 'スペクトル', '周波数ごとの大きさ（最初の 1.37 秒）']]} spans={SPANS} spanSub="弾いてからの時間" span={0.2} cursor />
 

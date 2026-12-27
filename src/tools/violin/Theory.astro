@@ -30,7 +30,7 @@ import Refs from '@components/Refs.astro';
   <dt><math><msub><mi>Z</mi><mn>0</mn></msub></math></dt><dd>特性インピーダンス</dd>
 </dl>
 <p>曲げ剛性があると、高いモードほど周波数が整数倍より少し高くなります。線密度は、開放弦の第 1 部分音が平均律（A4 = 440 Hz）の音の高さに合うように、張力から求めます。計算結果の第 1 部分音 <math><msub><mi>f</mi><mn>1</mn></msub></math> は曲げ剛性を除いた値です。</p>
-<p>入力の「調弦」で、弦ごとに開放弦の音の高さを平均律からずらせます（±100 セント）。糸巻きを回すのと同じく張力を変え、線密度は変えません。ずらす量を <math><mi>c</mi></math> セントとすると、張力は <math><msup><mn>2</mn><mrow><mi>c</mi><mo>/</mo><mn>600</mn></mrow></msup></math> 倍、特性インピーダンスは <math><msup><mn>2</mn><mrow><mi>c</mi><mo>/</mo><mn>1200</mn></mrow></msup></math> 倍になり、押さえた音も同じだけずれます。弓で弾いた音は弓圧が強いほど第 1 部分音より低くなります。このモデルで開放弦を弓速 0.3 m/s・<math><mi>β</mi></math> 0.1 で弾くと、弓圧 0.3 N で 3〜5 セント、0.8 N で 6〜22 セント（E 線が最も大きい）低くなります。チューナーで合わせるときは弾くときの弓で鳴らしながら合わせます。</p>
+<p>「調弦」で、弦ごとに開放弦の音の高さを平均律からずらせます（±100 セント）。糸巻きを回すのと同じく張力を変え、線密度は変えません。ずらす量を <math><mi>c</mi></math> セントとすると、張力は <math><msup><mn>2</mn><mrow><mi>c</mi><mo>/</mo><mn>600</mn></mrow></msup></math> 倍、特性インピーダンスは <math><msup><mn>2</mn><mrow><mi>c</mi><mo>/</mo><mn>1200</mn></mrow></msup></math> 倍になり、押さえた音も同じだけずれます。弓で弾いた音は弓圧が強いほど第 1 部分音より低くなります。このモデルで開放弦を弓速 0.3 m/s・<math><mi>β</mi></math> 0.1 で弾くと、弓圧 0.3 N で 3〜5 セント、0.8 N で 6〜22 セント（E 線が最も大きい）低くなります。チューナーで合わせるときは弾くときの弓で鳴らしながら合わせます。</p>
 <div class="eqs">
   <math display="block"><msub><mi>f</mi><mi>n</mi></msub><mo>=</mo><mfrac><mi>n</mi><mrow><mn>2</mn><mi>L</mi></mrow></mfrac><msqrt><mfrac><mi>T</mi><mi>μ</mi></mfrac></msqrt><msqrt><mrow><mn>1</mn><mo>+</mo><mi>B</mi><msup><mi>n</mi><mn>2</mn></msup></mrow></msqrt></math>
   <math display="block"><mi>B</mi><mo>=</mo><mfrac><mrow><msup><mi>π</mi><mn>2</mn></msup><mi>E</mi><mi>I</mi></mrow><mrow><mi>T</mi><msup><mi>L</mi><mn>2</mn></msup></mrow></mfrac></math>
@@ -74,7 +74,7 @@ import Refs from '@components/Refs.astro';
   <math display="block"><msub><mi>η</mi><mtext>胴</mtext></msub><mo>≈</mo><mfrac><mrow><mn>2</mn><msub><mi>Z</mi><mn>0</mn></msub><mi>Re</mi><mo>⁡</mo><mi>Y</mi></mrow><mrow><mi>π</mi><mi>n</mi></mrow></mfrac></math>
 </div>
 <h4>ねじり</h4>
-<p>弓は弦の表面に触れるので、弦がねじれて表面が動く分も弓の位置での速度に含めます。ねじりは両端を固定した調和なモードで表し、Q はどのモードも同じとします<Cite n={11} />。</p>
+<p>弓は弦の表面に触れるので、弦がねじれて表面が動く分も弓の位置での速度に含めます。ねじりは両端を固定し、周波数が整数倍に並ぶモードで表し、Q はどのモードも同じとします<Cite n={11} />。</p>
 <dl class="syms">
   <dt><math><msub><mi>c</mi><mi mathvariant="normal">t</mi></msub></math></dt><dd>ねじり波の速さ</dd>
   <dt><math><msub><mi>Z</mi><mi mathvariant="normal">t</mi></msub></math></dt><dd>弦の表面で見たねじりのインピーダンス</dd>
@@ -93,7 +93,7 @@ import Refs from '@components/Refs.astro';
 <p>巻線の Q は、Woodhouse・Loach がチェロの D 線で測定した値（ナイロン芯 46、スチール芯 34、ガット芯 20）の下限です<Cite n={11} />。Q を 35 にすると、D 線と G 線の和音や重音で多重の滑りが残りやすくなりました。弓の毛の弾性など、モデルにない安定化の効果をこの値で補っているとみなします。</p>
 <h4>駒での結合</h4>
 <p>弦は駒で胴につながっています。駒のアドミタンス <math><mi>Y</mi></math>（力に対する速度）があると、弦のモードの複素角周波数は、1 次の摂動として下の式のように変わります<Cite n={13} />。<math><mi>Y</mi></math> は駒の上端での、その弦を弓で擦る向きの値です。実部が大きい周波数ほど、エネルギーが胴へ逃げて早く減衰します。</p>
-<p>弦どうしの駒を通じた結合は入れていません。弓で擦っていない弦は前に擦った余韻以外は鳴りません。</p>
+<p>弦どうしの駒を通じた結合は入れていません。弓で擦っていない弦には、前に弾いた音の余韻だけが残ります。</p>
 <div class="eqs">
   <math display="block"><mi>ω</mi><mo>=</mo><msub><mi>ω</mi><mi>n</mi></msub><mo>+</mo><mi>i</mi><mfrac><mrow><msub><mi>η</mi><mi>n</mi></msub><msub><mi>ω</mi><mi>n</mi></msub></mrow><mn>2</mn></mfrac><mo>+</mo><mi>i</mi><mfrac><mi>T</mi><mi>L</mi></mfrac><mi>Y</mi><mo stretchy="false">(</mo><msub><mi>ω</mi><mi>n</mi></msub><mo stretchy="false">)</mo></math>
 </div>
@@ -168,10 +168,10 @@ import Refs from '@components/Refs.astro';
 <ul class="tl">
   <li>熱伝導のカーネル: 直近の 6 ステップは上の式のまま計算し、それより古い部分は裾を指数関数 17 個（時定数 20 µs〜4 s）の和で近似する</li>
   <li>弓の毛側: 滑ると新しい毛が入るので、滑った距離 <math><mn>8</mn><mi>a</mi><mo>/</mo><mo stretchy="false">(</mo><mn>3</mn><mi>π</mi><mo stretchy="false">)</mo></math> で温度の履歴を忘れる（Smith・Woodhouse の打ち切り<Cite n={15} />を指数関数の形にしたもの）</li>
-  <li>弓が離れている間: 接触の大きさを 0.05 N のときで代え、接触部を冷やし続ける</li>
+  <li>弓が離れている間: 接触の大きさには 0.05 N のときの値を使い、接触部を冷やし続ける</li>
 </ul>
 <h4>松脂のむら</h4>
-<p>弓で擦った音の周期の揺れは、主に弓の毛の上の松脂のむらなど、外から加わる不規則さが原因とされます<Cite n={18} />。そこで、弓圧（摩擦の限界）に小さな乱数を掛けます。乱数は毛の上の位置で決まるとし、弓が <math><mi>ℓ</mi></math> = 0.5 mm 進むと入れ替わるように、弓の速さに応じた 1 次の低域通過フィルタに通します。大きさ <math><mi>ε</mi></math>（標準偏差）は入力の「松脂のむら」で選びます。</p>
+<p>弓で擦った音の周期の揺れは、主に弓の毛の上の松脂のむらなど、外から加わる不規則さが原因とされます<Cite n={18} />。そこで、弓圧（摩擦の限界）に1 を中心とする小さな乱数を掛けます。乱数は毛の上の位置で決まるとし、弓が <math><mi>ℓ</mi></math> = 0.5 mm 進むと入れ替わるように、弓の速さに応じた 1 次の低域通過フィルタに通します。大きさ <math><mi>ε</mi></math>（標準偏差）は「松脂のむら」で選びます。</p>
 <div class="eqs">
   <math display="block"><msub><mi>r</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>α</mi><msub><mi>r</mi><mi>k</mi></msub><mo>+</mo><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>α</mi><mn>2</mn></msup></mrow></msqrt><msub><mi>u</mi><mi>k</mi></msub></math>
   <math display="block"><mi>α</mi><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><mo>|</mo><msub><mi>v</mi><mi mathvariant="normal">b</mi></msub><mo>|</mo><mi>h</mi><mo>/</mo><mi>ℓ</mi></mrow></msup></math>
@@ -286,17 +286,17 @@ import Refs from '@components/Refs.astro';
 </div>
 <p><math><mi>r</mi></math> = 1.2 m は音圧を求める距離です。A0 の体積の変化は周波数 0 で胴の体積の変化の和が 0 になる条件（3 つ目の式）から決めます。f 孔の空気の出入りが胴の体積の変化を打ち消すためです。Weinreich の和の規則です<Cite n={27} />。</p>
 <h4>多数のモード</h4>
-<p>760 Hz から 10 kHz には乱数で多数のモードを置きます。「統計的なギター」と同じ方法です<Cite n={6} />。モードの平均の間隔 <math><mi>Δ</mi><mi>f</mi></math> は 55 Hz で、Weinreich の見積り 44 Hz<Cite n={28} />と Bissinger が数えた値<Cite n={25} />の間の値にしました。間隔は 0.6〜1.4 倍の範囲でばらつかせます。</p>
+<p>760 Hz から 10 kHz には乱数で多数のモードを置きます。ギターの胴のモードを乱数で作る「統計的なギター」と同じ方法です<Cite n={6} />。モードの平均の間隔 <math><mi>Δ</mi><mi>f</mi></math> は 55 Hz で、Weinreich の見積り 44 Hz<Cite n={28} />と Bissinger が数えた値<Cite n={25} />の間の値にしました。間隔は 0.6〜1.4 倍の範囲でばらつかせます。</p>
 <p>足の位置のモードの形は平均のアドミタンスに合う正規分布の乱数です。1 つのモードの <math><mi>Re</mi><mo>⁡</mo><mi>Y</mi></math> を周波数で積分すると <math><msup><mi>u</mi><mn>2</mn></msup><mo>/</mo><mn>4</mn></math> なので、間隔 <math><mi>Δ</mi><mi>f</mi></math> で並ぶモードの平均の実部は <math><mo stretchy="false">⟨</mo><msup><mi>u</mi><mn>2</mn></msup><mo stretchy="false">⟩</mo><mo>/</mo><mo stretchy="false">(</mo><mn>4</mn><mi>Δ</mi><mi>f</mi><mo stretchy="false">)</mo></math> になります。2 本の足の平均のアドミタンス [s/kg] は Woodhouse の図から読み取った傾きです<Cite n={20} />（<math><mi>f</mi></math> は Hz）。</p>
 <div class="eqs">
   <math display="block"><mo stretchy="false">⟨</mo><msubsup><mi>u</mi><mi>j</mi><mn>2</mn></msubsup><mo stretchy="false">⟩</mo><mo>=</mo><mn>4</mn><mi>Δ</mi><mi>f</mi><mo stretchy="false">⟨</mo><mi>Re</mi><mo>⁡</mo><mi>Y</mi><mo stretchy="false">⟩</mo></math>
   <math display="block"><mo stretchy="false">⟨</mo><mi>Re</mi><mo>⁡</mo><msub><mi>Y</mi><mtext>低音側</mtext></msub><mo stretchy="false">⟩</mo><mo>=</mo><mfrac><mn>0.022</mn><msqrt><mrow><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><mi>f</mi><mo>/</mo><mn>4000</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mfrac></math>
   <math display="block"><mo stretchy="false">⟨</mo><mi>Re</mi><mo>⁡</mo><msub><mi>Y</mi><mtext>高音側</mtext></msub><mo stretchy="false">⟩</mo><mo>=</mo><mn>0.03</mn><msqrt><mrow><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><mi>f</mi><mo>/</mo><mn>3500</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></msqrt></math>
 </div>
-<p>乱数のシードは入力の「個体」で選びます。同じシードなら同じ胴になります。</p>
+<p>乱数のシードは「個体」で選びます。同じシードなら同じ胴になります。</p>
 <h4>減衰</h4>
 <p>支えなしの減衰比は、1.5 kHz までは Q ≈ 33 です。典型的な胴のモードの Q は 25〜50 です<Cite n={27} />。その上は <math><msup><mi>f</mi><mrow><mo>−</mo><mn>0.34</mn></mrow></msup></math> で減らします<Cite n={25} />。モードの重なりは 1〜2 kHz で 1 を超え、Woodhouse の記述に合います<Cite n={23} />。</p>
-<p>奏者が構えると、低い周波数ほど減衰が増えます。増え方は <math><msup><mi>f</mi><mrow><mo>−</mo><mn>0.88</mn></mrow></msup></math> にします<Cite n={26} />。入力の「支えなし」「構えたとき」で選びます。</p>
+<p>奏者が構えると、低い周波数ほど減衰が増えます。増え方は <math><msup><mi>f</mi><mrow><mo>−</mo><mn>0.88</mn></mrow></msup></math> にします<Cite n={26} />。「支えなし」「構えたとき」で選びます。</p>
 <div class="eqs">
   <math display="block"><msub><mi>ζ</mi><mtext>支えなし</mtext></msub><mo>=</mo><mn>0.015</mn><mi>min</mi><mo>⁡</mo><mrow><mo>(</mo><mn>1</mn><mo>,</mo><msup><mrow><mo>(</mo><mfrac><mi>f</mi><mn>1500</mn></mfrac><mo>)</mo></mrow><mrow><mo>−</mo><mn>0.34</mn></mrow></msup><mo>)</mo></mrow></math>
   <math display="block"><msub><mi>ζ</mi><mtext>構え</mtext></msub><mo>=</mo><mi>max</mi><mo>⁡</mo><mrow><mo>(</mo><msub><mi>ζ</mi><mtext>支えなし</mtext></msub><mo>,</mo><mn>0.03</mn><msup><mrow><mo>(</mo><mfrac><mi>f</mi><mn>500</mn></mfrac><mo>)</mo></mrow><mrow><mo>−</mo><mn>0.88</mn></mrow></msup><mo>)</mo></mrow></math>
@@ -369,7 +369,7 @@ import Refs from '@components/Refs.astro';
   <li>弓を離す位置: 前の音との間が空く位置（休み）、3 音以上の和音の前、0.3 s 以上のひと弓で終わるフレーズの終わり。間が空いていなければ、前の音の終わりを音の長さの 1/4（0.04〜0.1 s）縮めて、弓を離して動かす時間を作る。離している間に次のひと弓を始める位置へ弓を動かす</li>
   <li>弓を離して始める和音は下げ弓にし、元の近く（毛の元から 6 cm）から弾く。続けて下げ弓になるときは弓を元へ戻す</li>
   <li>弓の速さを 0.7 倍にしても毛の長さに収まらない長い音や長いスラーでは、奏者と同じく弓を遅くして、1 回の弓で弾き切る。弓の速さは 0.08 m/s まで落とし、β の下限を 0.6 倍まで下げる（弓を駒に近づける）。弓圧も弓の速さ ÷ β に比例して下がるので、音は小さくなる。シャコンヌの最後の音（5.45 s）では、弓を返して弾いたときより約 9.5 dB 小さい。それでも収まらない音（アダージョ BWV 1001 の最後の和音、16.6 s）は、途中で弓を返す（音の境目が近くにあればそこで）</li>
-  <li>弓を離さずに続くひと弓の列は毛の両端に 3 cm ずつ余裕を残して収める。後ろのひと弓から順に、始められる位置の範囲を求め、前から、弓の速さの倍率（0.7〜1.15、ただし乱れにくい弓の速さの範囲内）が 1 に近くなる長さを選ぶ。弓を離した後はひと弓が弓の中ほどに来る位置から始める</li>
+  <li>弓を離さずに続くひと弓の列は毛の両端に 3 cm ずつ余裕を残して収める。まず後ろのひと弓から順に、始められる位置の範囲を求める。次に前から順に、弓の速さの倍率（0.7〜1.15、ただし乱れにくい弓の速さの範囲内）が 1 に近くなる長さを選ぶ。弓を離した後はひと弓が弓の中ほどに来る位置から始める</li>
   <li>どうしても収まらない場合はそこで弓を離して位置を直す</li>
 </ul>
 <h4>二重の滑りの検出</h4>
@@ -433,7 +433,7 @@ import Refs from '@components/Refs.astro';
 </div>
 <p><math><mi>u</mi></math> は音の中の位置（0〜1）、<math><mi>n</mi></math> は最も高い音の高さ（半音）、<math><msub><mi>n</mi><mtext>中</mtext></msub></math> は曲の最も高い音の流れの中央値です。<math><msub><mi>D</mi><mtext>高さ</mtext></msub></math> は ±3 dB までにします。</p>
 <p>バッハの曲は原典に強弱の記号がないので、予定はこのツールで決めた仮定です。エクルズの曲は楽譜の強弱の記号と松葉を使います。記号の位置で 0.25 拍かけて強弱を変え、松葉（クレッシェンドなどの記号）では次の記号まで直線で変えます。</p>
-<p>入力の表情で「楽譜どおり」を選ぶと、フレーズの弧・延び・ふくらみ・音の高さに応じた分・出だしのばらつきを外し、強弱は予定の最初の値だけにします。エクルズの曲は楽譜の記号のままです。</p>
+<p>「演奏」の「表情」で「楽譜どおり」を選ぶと、フレーズの弧・延び・ふくらみ・音の高さに応じた分・出だしのばらつきを外し、強弱は予定の最初の値だけにします。エクルズの曲は楽譜の記号のままです。</p>
 <h4>弦と重音・和音</h4>
 <ul class="tl">
   <li>単音: 開放弦より上で最も高い弦（低いポジション）<Cite n={30} /></li>
@@ -498,7 +498,7 @@ import Refs from '@components/Refs.astro';
   <Ref for="巻線の弦の損失係数（チェロ弦の測定）">H. Mansour, J. Woodhouse and G. P. Scavone, “Enhanced wave-based modelling of musical strings. Part 1: plucked strings,” <i>Acta Acustica united with Acustica</i>, vol. 102, pp. 1082–1093, 2016</Ref>
   <Ref for="弦の基本モードの Q、ねじりのインピーダンスの目安、弓圧の上限と下限の測定、弓の位置での弦の振れ">E. Schoonderwaldt, K. Guettler and A. Askenfelt, “An empirical investigation of bow-force limits in the Schelleng diagram,” <i>Acta Acustica united with Acustica</i>, vol. 94, no. 4, pp. 604–622, 2008</Ref>
   <Ref for="弦から駒を通じて胴へ逃げる損失の式">J. Woodhouse, <i>Euphonics</i>, <a href="https://euphonics.org/5-1-1-coupling-a-string-to-the-instrument-body/">euphonics.org/5-1-1-coupling-a-string-to-the-instrument-body/</a></Ref>
-  <Ref for="ねじりのモード（調和で Q が一定）、チェロの D 線のねじりの Q">J. Woodhouse and A. R. Loach, “The torsional behaviour of cello strings,” <i>Acustica/Acta Acustica</i>, vol. 85, pp. 734–740, 1999</Ref>
+  <Ref for="ねじりのモード（整数倍で Q が一定）、チェロの D 線のねじりの Q">J. Woodhouse and A. R. Loach, “The torsional behaviour of cello strings,” <i>Acustica/Acta Acustica</i>, vol. 85, pp. 734–740, 1999</Ref>
   <Ref for="ねじり波と横波の速さの比の目安">K. Guettler, “String stiffness,” <a href="https://knutsacoustics.com/files/String-stiffness.pdf">knutsacoustics.com/files/String-stiffness.pdf</a></Ref>
   <Ref for="駒での結合">C. E. Gough, “The theory of string resonances on musical instruments,” <i>Acustica</i>, vol. 49, pp. 124–141, 1981</Ref>
   <Ref for="弦の応答の直線と摩擦の特性の交点（Friedlander の作図）、ヒステリシス規則">M. E. McIntyre, R. T. Schumacher and J. Woodhouse, “On the oscillations of musical instruments,” <i>J. Acoust. Soc. Am.</i>, vol. 74, pp. 1325–1345, 1983</Ref>

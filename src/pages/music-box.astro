@@ -18,7 +18,7 @@ import { SONGS } from '../tools/music-box/songs';
 import Theory from '../tools/music-box/Theory.astro';
 import { COUNT } from '../tools/music-box/work';
 ---
-<ToolLayout id="music-box" note={`機械の寸法と音は 歯が ${COUNT} 本の小さなオルゴールを想定した目安です。歯の揺れは見えるように大きくゆっくり描いています。`}>
+<ToolLayout id="music-box" note={`機械の寸法と音は、歯が ${COUNT} 本の小さなオルゴールを想定した目安です。歯の揺れは見えるように大きくゆっくり描いています。`}>
   <Fragment slot="desc">円筒のピンが鋼の歯をはじいて曲を鳴らします。機械の図はドラッグで回せます。「ピンを編集」を押すと好きな位置にピンを打てます。</Fragment>
 
   <div class="tgrid">
@@ -77,7 +77,7 @@ import { COUNT } from '../tools/music-box/work';
     <div class="mbx-two">
       <Panel hid="hd-in" title="曲と演奏" class="mbx-p1">
         <div class="ptab">
-          <Row k="song" for="song" name="曲" sub="円筒ごとに歯の音も変わる。MIDI ファイルも円筒にできる" class="pick">
+          <Row k="song" for="song" name="曲" sub="曲ごとに円筒と歯の音の並びが変わる。MIDI ファイルも円筒にできる" class="pick">
             <div class="c-val selbox"><select id="song" autocomplete="off" aria-describedby="t-song">{SONGS.map((s) => <option value={s.id} title={s.by}>{s.name}</option>)}<option value="none">白紙</option></select></div>
           </Row>
           <MidiFileParts />
