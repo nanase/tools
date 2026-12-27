@@ -1,6 +1,6 @@
 /**
- * エンジンの図: 単気筒の断面と、吸気・排気の管、弁のリフトの図（模型には依存しない）。
- * 断面は section.ts、吸気は intake.ts、マフラーは exhaust.ts が描き、このファイルは並べ方と名前を受け持つ。
+ * エンジンの図: 単気筒の断面と、吸気・排気の管、弁のリフトの図（モデルには依存しない）。
+ * 断面は section.ts、吸気は intake.ts、マフラーは exhaust.ts が描き、このファイルは配置と名前を担当する。
  * 作るときに形を描き、update で動かす。
  * 向きは 2 通り: 縦置き（シリンダーを立てて描き、ヘッドを拡大した図を添える）と、実車の向き（前輪が左。シリンダーを
  * ほとんど水平まで前へ倒し、吸気は上、排気は下へ出す）。それぞれに広い画面と狭い画面の並べ方がある
@@ -29,7 +29,7 @@ import { addHatch } from './paint';
 import { Rotor } from './rotor';
 import { EngineSection, type Mouth, type Placement, place } from './section';
 
-/** 模型から受け取る、管の区間ごとの圧力の点の数 − 1 */
+/** モデルから受け取る、管の区間ごとの圧力の点の数 − 1 */
 export const PIPE_N = 24;
 /** 排気の太さの縮尺（断面 1 px/mm のときの px/m）と、エキゾーストパイプの太さ [mm] */
 const PIPE_W = 960,
@@ -98,7 +98,7 @@ interface Layout {
   /** 圧力の色の凡例の左端と、スローの速さの右端 */
   keyAt: Pt;
   slowAt: Pt;
-  /** 回転の印（クランクと後輪）の丸の中心 */
+  /** 回転のマーク（クランクと後輪）の丸の中心 */
   crankAt: Pt;
   wheelAt: Pt;
   /** ヘッドの拡大図の範囲と縮尺 */
@@ -291,7 +291,7 @@ export class EngineFigure {
     this.slow = text;
     this.slowText.textContent = text;
   }
-  /** クランクと後輪の回転数 [rpm]。車体を走らせないときは wheel を null にして、後輪の印を隠す */
+  /** クランクと後輪の回転数 [rpm]。車体を走らせないときは wheel を null にして、後輪のマークを隠す */
   setRpm(crank: number, wheel: number | null): void {
     this.crankRpm = crank;
     this.wheelRpm = wheel;
@@ -415,7 +415,7 @@ export class EngineFigure {
     ];
     for (const label of muffler.labels) this.partLabel(label, toFig);
     const total = segs.reduce((sum, seg) => sum + seg.len, 0);
-    this.text(`音の通り道 ${total.toFixed(2)} m（排気弁から出口まで）`, lay.roadAt);
+    this.text(`音の経路 ${total.toFixed(2)} m（排気弁から出口まで）`, lay.roadAt);
   }
   private partLabel({ text, u, top, bottom, side, end, point }: PartLabel, toFig: (p: Pt) => Pt): void {
     const { column, narrow } = this.lay;

@@ -7,7 +7,7 @@ import { svgEl } from '@lib/ui/dom';
 import { num as n, offset, type Polyline, type Pt, pathOf } from './geometry';
 import { type Hatch, Paint } from './paint';
 
-/** 圧力で塗る 1 か所。模型の区間の番号 seg と、その中の位置 q（0〜1） */
+/** 圧力で塗る 1 か所。モデルの区間の番号 seg と、その中の位置 q（0〜1） */
 export interface Cell {
   paint: Paint;
   seg: number;
@@ -55,7 +55,7 @@ export class Brush extends Ink {
     const d = back ? -1 : 1;
     this.path('en-flow', `M${n(u - 3.5 * d)} ${n(v - 3.2)}L${n(u + 3 * d)} ${n(v)}L${n(u - 3.5 * d)} ${n(v + 3.2)}`);
   }
-  /** u の範囲を count 個に分け、模型の区間 seg の q の範囲の圧力で塗る */
+  /** u の範囲を count 個に分け、モデルの区間 seg の q の範囲の圧力で塗る */
   gas(seg: number, u: Range, top: Edge, bottom: Edge, q: Range, count: number): void {
     const at = (e: Edge, x: number) => (typeof e === 'number' ? e : e(x));
     this.split(seg, u, q, count, (a, b) =>
