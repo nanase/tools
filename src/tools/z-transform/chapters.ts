@@ -62,7 +62,7 @@ ${part(0)}
   <p class="live" id="q1t"></p>
   <div class="eq">
     <math display="block"><mi>x</mi><mo>[</mo><mi>n</mi><mo>]</mo><mo>=</mo><msup data-k="zn"><mi>z</mi><mi>n</mi></msup><mo>=</mo><msup data-k="r"><mi>r</mi><mi>n</mi></msup><msup data-k="th"><mi>e</mi><mrow><mi>j</mi><mi>θ</mi><mi>n</mi></mrow></msup><mspace width="1.2em"/><mtext>Re</mtext><mspace width=".3em"/><msup><mi>z</mi><mi>n</mi></msup><mo>=</mo><msup data-k="r"><mi>r</mi><mi>n</mi></msup><mi>cos</mi><mrow data-k="th"><mi>θ</mi><mi>n</mi></mrow></math>
-    <span class="zn">r = |z| は 1 サンプルごとに掛かる倍率、θ = ∠z は 1 サンプルごとに回る角度です${rf(1)}。音は Re zⁿ を サンプリング周波数 8000 Hz で鳴らしたものです。聞き取れるよう、縮み方だけ 1/100 に緩めました。</span>
+    <span class="zn">r = |z| は 1 サンプルごとに掛かる倍率、θ = ∠z は 1 サンプルごとに回る角度です${rf(1)}。音は Re zⁿ をサンプリング周波数 8000 Hz で鳴らしたものです。聞き取れるよう、縮み方だけ 1/100 に緩めました。</span>
   </div>
   <p class="take">z は 1 サンプルごとに掛ける数で、z を 1 つ決めると数列が 1 本決まります。z 平面の点はそのまま数列の名前になります。</p>
 </section>

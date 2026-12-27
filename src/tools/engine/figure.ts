@@ -361,7 +361,7 @@ export class EngineFigure {
       [sx, sy] = lay.stateAt;
     let x = kx;
     for (const [cls, name] of [
-      ['en-gas', '大気より高い'],
+      ['en-gas', '大気圧より高い'],
       ['en-gas en-lo', '低い'],
     ]) {
       svgEl('rect', { class: cls, style: '--en-k:92%', x: n(x), y: ky - em + 1, width: em, height: em, rx: 2 }, svg);

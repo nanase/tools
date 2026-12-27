@@ -121,8 +121,8 @@ const REFS: readonly Ref[] = [
   <math display="block"><mover><mi>θ</mi><mo>¨</mo></mover><mo>=</mo><mo>−</mo><mfrac><mi>g</mi><mi>L</mi></mfrac><mi>sin</mi><mo>⁡</mo><mi>θ</mi><mo>−</mo><mfrac><msub><mi>ω</mi><mn>0</mn></msub><mi>Q</mi></mfrac><mover><mi>θ</mi><mo>˙</mo></mover><mo>+</mo><mfrac><mi>τ</mi><mrow><mi>m</mi><msup><mi>L</mi><mn>2</mn></msup></mrow></mfrac><mo>−</mo><mfrac><msub><mi>a</mi><mi mathvariant="normal">g</mi></msub><mi>L</mi></mfrac><mi>cos</mi><mo>⁡</mo><mi>θ</mi></math>
   <math display="block"><msub><mi>ω</mi><mn>0</mn></msub><mo>=</mo><msqrt><mfrac><mi>g</mi><mi>L</mi></mfrac></msqrt><mspace width="1.2em"/><msub><mi>P</mi><mn>0</mn></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><msub><mi>ω</mi><mn>0</mn></msub></mfrac><mo>≈</mo><mn>1.000</mn><mtext>&nbsp;s</mtext></math>
 </div>
-<p>記号: <math><mi>θ</mi></math> は振れ角、<math><mi>m</mi></math> はおもりの質量、<math><mi>Q</mi></math> は空気などによる減衰の Q 値、<math><mi>τ</mi></math> は爪が歯から受けるトルク、<math><msub><mi>a</mi><mi mathvariant="normal">g</mi></msub></math> は台の加速度です。振れ角が ±8° を超えると竿が枠に当たります。</p>
-<p>振り子の周期は振れ角 <math><msub><mi>θ</mi><mn>0</mn></msub></math> が大きいほど長くなります（円弧誤差）<Cite n={3} />。振れ角 4° では <math><mn>3.0</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup></math> で、1 日に約 26 秒遅れる大きさです。</p>
+<p>記号: <math><mi>θ</mi></math> は振れ角、<math><mi>m</mi></math> はおもりの質量、<math><mi>Q</mi></math> は空気などによる減衰の Q 値、<math><mi>τ</mi></math> は爪が歯から受けるトルク、<math><msub><mi>a</mi><mi mathvariant="normal">g</mi></msub></math> は台の加速度です。振れ角が ±8° を超えると竿がストッパーに当たります。</p>
+<p>振り子の周期は振り角 <math><msub><mi>θ</mi><mn>0</mn></msub></math> が大きいほど長くなります（円弧誤差）<Cite n={3} />。振り角 4° では <math><mn>3.0</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup></math> で、1 日に約 26 秒遅れる大きさです。</p>
 <div class="eqs"><math display="block"><mfrac><mrow><mi>Δ</mi><mi>P</mi></mrow><mi>P</mi></mfrac><mo>≈</mo><mfrac><msubsup><mi>θ</mi><mn>0</mn><mn>2</mn></msubsup><mn>16</mn></mfrac></math></div>
 
 <h3>脱進機</h3>
@@ -149,19 +149,19 @@ const REFS: readonly Ref[] = [
 <p>記号: <math><msub><mi>v</mi><mi mathvariant="normal">n</mi></msub></math> は法線方向に離れる速さ、<math><msub><mi>v</mi><mi mathvariant="normal">t</mi></msub></math> は滑りの速さです。tanh で滑りの向きが変わる所を滑らかにします。振り子とがんぎ車を刻み 80 µs の半陰的オイラー法で進めます。</p>
 
 <h3>振り角と進み遅れ</h3>
-<p>駆動が強いほど脱進機の誤差で進み、振れ角が大きいほど円弧誤差で遅れます。Hoyng は 1 周期で平均した振り角 <math><mi>λ</mi></math> と位相 <math><mi>ψ</mi></math> の式でこの 2 つを分けました <Cite n={3} />。どちらが上回るかは、動作点と脱進機の型で変わります。</p>
+<p>駆動が強いほど脱進機の誤差で進み、振り角が大きいほど円弧誤差で遅れます。Hoyng は 1 周期で平均した振り角 <math><mi>λ</mi></math> と位相 <math><mi>ψ</mi></math> の式でこの 2 つを分けました <Cite n={3} />。どちらが上回るかは、動作点と脱進機の型で変わります。</p>
 <div class="eqs"><math display="block"><mover><mi>ψ</mi><mo>˙</mo></mover><mo>−</mo><mn>1</mn><mo>=</mo><mo>−</mo><mfrac><msup><mi>λ</mi><mn>2</mn></msup><mn>16</mn></mfrac><mo>−</mo><mfrac><mn>1</mn><mi>λ</mi></mfrac><mo>∮</mo><mi>M</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mi>sin</mi><mo>⁡</mo><mi>ψ</mi><mspace width="0.17em"/><mi>d</mi><mi>ψ</mi></math></div>
 <p>記号: 時間は <math><mn>1</mn><mo>/</mo><msub><mi>ω</mi><mn>0</mn></msub></math> を単位にとり、左辺は進み遅れの割合です。第 1 項が円弧誤差、第 2 項が脱進機の誤差で、<math><mi>M</mi></math> は駆動のトルクです。振り角が爪の切り替わる角を下回ると、振り子は止まります <Cite n={3} />。</p>
 <p>このツールでは、ゼンマイの力の割合 <math><mi>f</mi></math> ごとに上の接触の計算を 500 秒分実行し、定常の振り角と周期を表にしました。画面の時計はこの表に従って動かします。竿の長さは <math><mi>f</mi><mo>=</mo><mn>0.7</mn></math> で進み遅れが 0 になるよう調整済みとみなします。</p>
 <div class="tt-w"><table class="tt">
-  <thead><tr><th>型</th><th>巻き切りから残り 2 日までの変化</th><th>止まる振り角</th><th>止まるまで</th></tr></thead>
+  <thead><tr><th>型</th><th>巻き切りから残り 2 日までの 1 日のずれの変化</th><th>止まる振り角</th><th>止まるまで</th></tr></thead>
   <tbody>
     {ROWS.map((r) => (
       <tr><th>{r.name}</th><td class="num">{r.drift}</td><td class="num">{r.stop}</td><td class="num">{r.days}</td></tr>
     ))}
   </tbody>
 </table></div>
-<p>リコイル式は力が弱まると遅れ、グラハム式は振れ角が小さくなってわずかに進みます。早送りでは Hoyng の平均した式と同じ考えで、振り角 <math><msub><mi>θ</mi><mn>0</mn></msub></math> を定常値 <math><msub><mi>θ</mi><mi mathvariant="normal">s</mi></msub></math> へ近づけ、表の周期で針を進めます。</p>
+<p>リコイル式は力が弱まると遅れ、グラハム式は振り角が小さくなってわずかに進みます。早送りでは Hoyng の平均した式と同じ考えで、振り角 <math><msub><mi>θ</mi><mn>0</mn></msub></math> を定常値 <math><msub><mi>θ</mi><mi mathvariant="normal">s</mi></msub></math> へ近づけ、表の周期で針を進めます。</p>
 <div class="eqs"><math display="block"><mfrac><mrow><mi>d</mi><msub><mi>θ</mi><mn>0</mn></msub></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi>θ</mi><mi mathvariant="normal">s</mi></msub><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>θ</mi><mn>0</mn></msub></mrow><msub><mi>τ</mi><mi mathvariant="normal">a</mi></msub></mfrac><mspace width="1.2em"/><msub><mi>τ</mi><mi mathvariant="normal">a</mi></msub><mo>=</mo><mn>45</mn><mtext>&nbsp;s</mtext></math></div>
 
 <h3>ゼンマイ</h3>
@@ -191,7 +191,7 @@ const REFS: readonly Ref[] = [
 </ol>
 <ul class="tl">
   <li>正時の約 4 分前から、筒かなのピンが持ち上げレバーの先を押し上げる</li>
-  <li>約 3 分前に、持ち上げレバーのピンが止めレバーを押し上げ、止めの爪が止め車の切り欠きから出る。輪列は少し回り、予告ピンが持ち上げレバーの旗に当たって止まる</li>
+  <li>約 3 分前に、持ち上げレバーのピンが止めレバーを押し上げ、止めの爪が止め車の切り欠きから出る。輪列は少し回り、予告ピンが持ち上げレバーの旗（張り出した板）に当たって止まる</li>
   <li>正時ちょうどに筒かなのピンが先から外れ、持ち上げレバーが落ちる。旗が予告ピンの通り道から出て打ち始める</li>
   <li>止めレバーの尾は数取り車の縁に乗り、止めの爪を止め車のカムの外に保つ</li>
   <li>ピン車のピン 8 本がハンマーの尾を順に押し上げ、外れたハンマーが落ちて渦巻きのゴングを外から打つ。1 打ちで止め車は 1 回転、風切りは 64 回転</li>
@@ -219,11 +219,11 @@ const REFS: readonly Ref[] = [
 <h3>揺れ</h3>
 <p>台を振り子の振れる向きに動かし、その加速度 <math><msub><mi>a</mi><mi mathvariant="normal">g</mi></msub></math> を運動方程式に入れます。振り子の周期 1 秒は地震の揺れの周期に近く、共振で大きく振れてストッパーに当たります。</p>
 <ul class="tl">
-  <li>押す: 0.3 秒で 1 往復する正弦</li>
-  <li>地震: 0.5〜5 Hz の正弦 14 本を重ねた 20 秒。最大加速度は 25・80・250 gal</li>
+  <li>押す: 0.3 秒で 1 往復する正弦波</li>
+  <li>地震: 0.5〜5 Hz の正弦波 14 本を重ねた 20 秒。最大加速度は 25・80・250 gal</li>
   <li>おもりをつかむ: 正面図でおもりをドラッグするか「おもりを押さえる」を押すと、手を硬いばね（8 Hz、減衰比 0.7）として目標の角へ引きます。脱進機の接触の計算は続くので、ゆっくり振れば刻み、押さえれば止まります。離すとその角から振れ始めます</li>
 </ul>
-<p>振れる向きに揺れた振り子時計が止まりやすいという観察は古くからあります。1857 年のナポリ地震 <Cite n={7} />・1884 年のエセックス地震 <Cite n={8} />・1999 年の Hector Mine 地震 <Cite n={9} /> の記録です。</p>
+<p>振れる向きに揺れた振り子時計が止まりやすいという観察は古くからあり、1857 年のナポリ地震 <Cite n={7} />・1884 年のエセックス地震 <Cite n={8} />・1999 年の Hector Mine 地震 <Cite n={9} />で記録が残っています。</p>
 
 <h3>音</h3>
 <ol class="flow" aria-label="刻む音の作り方">
@@ -279,12 +279,12 @@ const REFS: readonly Ref[] = [
   <li>輪列・表輪列・時打ちの歯数</li>
   <li>時打ちの式の係数 0.04 と 0.78。レバーとピンの形（持ち上げレバーは 4 分かけて約 11° 上がる、止めレバーの溝の深さ 2.2 mm など）。部品の角は、押す相手のピンや縁に重ならない最小の角として計算する</li>
   <li>揺れは振り子の振れる向きだけで、直角の方向は計算に入れない</li>
-  <li>地震の揺れ: 正弦 14 本の周波数と位相は乱数、立ち上がり 2 秒・強い揺れ 6 秒・その後は時定数 3.5 s で減衰</li>
+  <li>地震の揺れ: 正弦波 14 本の周波数と位相は乱数、立ち上がり 2 秒・強い揺れ 6 秒・その後は時定数 3.5 s で減衰</li>
   <li>地板: 真鍮 104×106×2 mm、損失係数 0.006。箱: 木の板 6 枚（座板 200×110×8 mm・裏蓋 230×200×4 mm など）、損失係数 0.025</li>
   <li>刻む音: 力積を積分する長さ 2 ms、歯先の丸み 0.1 mm、反発係数 0.4、軸の曲げモードの損失係数 0.05、機械の取り付け（並進 600 Hz・回転 950 Hz・足 550 Hz）、面外へ移る割合 3〜4 %、聞く位置は前 1 m・横 30°・上 15°</li>
   <li>脱進機の型による刻む音の差は、聞き比べやすいようにリコイル式との差を dB で半分にした（計算のままだと 15 dB 開く）</li>
   <li>アンクル・軸・ほぞ・箱・ゴングの台（80 g）の寸法と質量の多くは見積もり。振り子時計の刻む音を測った文献は見つからず、実物の音とは比べていない</li>
-  <li>ゴング: 鋼線 直径 2.3 mm・長さ 1.4 m・巻きの半径 60 mm、面外へ振れる組は 0.15 倍。革のハンマー 5 g・0.6 m/s、<math><mi>K</mi><mo>=</mo><mn>5</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup></math>、<math><mi>λ</mi><mo>=</mo><mn>1.2</mn></math> s/m</li>
+  <li>ゴング: 鋼線 直径 2.3 mm・長さ 1.4 m・巻きの半径 60 mm、面外へ振れる組に入る力は面内の 0.15 倍。革のハンマー 5 g・0.6 m/s、<math><mi>K</mi><mo>=</mo><mn>5</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup></math>、<math><mi>λ</mi><mo>=</mo><mn>1.2</mn></math> s/m</li>
   <li>音量: ページの音量をリコイル式の刻む音で −26 LUFS にそろえ、時打ちはそれより約 6 LU 大きくする</li>
   <li>箱: 裏板 230×200×4 mm・前板 260×220×6 mm の木（ヤング率 10 GPa・密度 600 kg/m³・Q 30）、ヘルムホルツ共鳴 170 Hz・Q 8、モードの音のエネルギーを直接音の 3 倍とする。部屋: 居間 5×4×2.4 m（吸音率 0.3・高音 0.38）、広間 10×8×3.5 m（0.18・0.26）。切り替えたときの音量の補正はリコイル式の刻む音で測った値</li>
   <li>風切りの音の帯域の幅</li>

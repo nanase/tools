@@ -55,7 +55,7 @@ import Refs from '@components/Refs.astro';
   <math display="block"><mi>Φ</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>=</mo><msqrt><mrow><mfrac><mrow><mn>2</mn><mi>γ</mi></mrow><mrow><mi>γ</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mrow><mo stretchy="false">(</mo><msup><mi>r</mi><mrow><mn>2</mn><mo>/</mo><mi>γ</mi></mrow></msup><mo>−</mo><msup><mi>r</mi><mrow><mo stretchy="false">(</mo><mi>γ</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mi>γ</mi></mrow></msup><mo stretchy="false">)</mo></mrow></mrow></msqrt></math>
   <math display="block"><mi>L</mi><mo>=</mo><msub><mi>L</mi><mi>max</mi></msub><msup><mi>sin</mi><mn>2.5</mn></msup><mrow><mo stretchy="false">(</mo><mi>π</mi><mi>s</mi><mo stretchy="false">)</mo></mrow></math>
 </div>
-<p>弁の開口面積は、カーテン面積（傘の円周 × リフト）とポートののど部の面積の小さいほうです。リフトの形は、開き始めと閉じ際が緩やかなカムのランプに近い形にしました（<math><mi>s</mi></math> は開いている間の位置 0〜1）。</p>
+<p>弁の開口面積は、カーテン面積（傘の円周 × リフト）とポートののど部の面積の小さいほうです。リフトの形は、開き始めと閉じ際をカムの緩衝部（ランプ）のように緩やかにしました（<math><mi>s</mi></math> は開いている間の位置 0〜1）。</p>
 
 <h3>管の中の圧力波</h3>
 <p>吸気管・排気管・マフラーは、断面と温度が一定の区間を直列につなぎ、デジタルウェーブガイドで表します<Cite n={4} />。区間の中を右へ進む波 <math><msup><mi>w</mi><mo>+</mo></msup></math> と左へ進む波 <math><msup><mi>w</mi><mo>−</mo></msup></math> を遅延線で運び、圧力と質量流量はその和と差で決まります。</p>
@@ -136,7 +136,7 @@ import Refs from '@components/Refs.astro';
   <li>純正の音色の補正（94 Hz より下を最大 4.8 dB、スロットルを開けている間）</li>
   <li>吸排気とマフラーの区間の寸法と抵抗（録音に合わせた値）。区間の長さは管の中の音の経路で、折り返したパイプの分だけ実物の外形より長い</li>
   <li>回転の上限（8,000 rpm）と、その手前での点火と燃料の絞り方、減速の燃料カットの回転数、アイドリングの制御の強さ</li>
-  <li>走行: タイヤの半径 0.284 m、転がり抵抗係数 0.015、空気抵抗 <math><msub><mi>C</mi><mi mathvariant="normal">d</mi></msub><mi>A</mi></math> 0.55 m²（乗員を含む）、伝達の効率 0.9、回る部品の分の質量の上乗せ 4 %、ブレーキの最大の減速 0.7 G、遠心クラッチのつながり方（1,800〜3,000 rpm、最大 120 N·m）、変速の時間とその間のスロットルの操作</li>
+  <li>走行: タイヤの半径 0.284 m、転がり抵抗係数 0.015、空気抵抗 <math><msub><mi>C</mi><mi mathvariant="normal">d</mi></msub><mi>A</mi></math> 0.55 m²（乗員を含む）、伝達効率 0.9、回転部分の慣性を質量に換算した上乗せ 4 %、ブレーキの最大減速度 0.7 G、遠心クラッチのつながり方（1,800〜3,000 rpm、最大 120 N·m）、変速の時間とその間のスロットルの操作</li>
   <li>エンジン本体の固有振動、機械音・吸気の音・噴流の音の大きさ</li>
   <li>JA55E にも JA65E と同じマフラー（JA55 の純正のマフラーの録音はないため）</li>
 </ul>

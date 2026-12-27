@@ -67,10 +67,10 @@ const playIcon =
           </div>
           <div class="vv-cmd">
             <LedToggle id="vv-auto" label="自動" title="発車から停止までの自動運転" />
-            <button type="button" id="vv-stop" title="速度 0 km/h と消音">緊急停止</button>
+            <button type="button" id="vv-stop" title="すぐに速度を 0 km/h にして消音">緊急停止</button>
           </div>
           <div class="vv-drive">
-            <div class="vv-lev" id="vv-lev" role="group" aria-label="手動の運転">
+            <div class="vv-lev" id="vv-lev" role="group" aria-label="手動運転">
               {LEVERS.map(([l, n, c]) => <button type="button" data-l={l} class={c} aria-pressed="false">{n}</button>)}
             </div>
             <dl class="metrics">
