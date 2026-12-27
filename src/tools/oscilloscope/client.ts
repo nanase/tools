@@ -530,7 +530,7 @@ function loop(now: number): void {
   requestAnimationFrame(loop);
 }
 
-/* ---------- 見本の曲と、画面へのドロップ ---------- */
+/* ---------- サンプル曲と、画面へのドロップ ---------- */
 let tune: AudioBuffer | null = null;
 $('#songBtn').addEventListener('click', () => {
   tune ??= song();

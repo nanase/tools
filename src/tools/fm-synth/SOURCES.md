@@ -6,8 +6,8 @@ FM音源のページで演奏する曲の出典とライセンスです。曲の
 
 ## どの曲にも共通の加工
 
-- 時刻と長さを 4 分音符の 1/480 に寄せた
-- 同じ時刻の同じ高さの音は、譜表が違っても 1 つにまとめた
+- 時刻と長さを 4 分音符の 1/480 単位に丸めた
+- 同じ時刻の同じ高さの音は譜表が違っても 1 つにまとめた
 
 ## トルコ行進曲
 
@@ -18,7 +18,7 @@ W. A. モーツァルト「ピアノ・ソナタ 第 11 番 イ長調 K. 331」�
 - 入力: Rune Zedeler、Chris Sawer
 - 底本: IMSLP
 - ライセンス: パブリックドメイン
-- 加工: Mutopia の MIDI は反復を展開していないので、`.ly` を LilyPond 2.24.4 の `convert-ly` で直し、`\unfoldRepeats` を付けて MIDI を作り直した。終わりの区間の手書きの反復も 2 回弾くように並べ、テンポを ♩ = 120 にした
+- 加工: Mutopia の MIDI は反復を展開していないので、`.ly` を LilyPond 2.24.4 の `convert-ly` で変換し、`\unfoldRepeats` を付けて MIDI を作り直した。終わりの区間の手書きの反復も 2 回弾くように展開し、テンポを ♩ = 120 にした
 
 ## ジ・エンターテイナー
 
@@ -62,7 +62,7 @@ J. S. バッハ「2 声のインヴェンション」より。
 
 ## アイネ・クライネ・ナハトムジーク 第 1 楽章
 
-W. A. モーツァルト「セレナード 第 13 番 ト長調 K. 525」の弦楽四重奏の版。MIDI は反復を展開しています。
+W. A. モーツァルト「セレナード 第 13 番 ト長調 K. 525」の弦楽四重奏版。MIDI は反復を展開しています。
 
 - ファイル: [kv525.mid](scores/kv525.mid)、[kv525.ts](scores/kv525.ts)
 - 出典: [Mutopia Project の楽譜](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=900)（Mutopia-2007/01/01-900）
@@ -79,4 +79,4 @@ L. v. ベートーヴェン WoO 59。
 - 入力: Stelios Samelis
 - 底本: Breitkopf & Härtel, 1888
 - ライセンス: パブリックドメイン
-- 加工: Mutopia の MIDI は反復を展開していないので、`.ly` を LilyPond 2.24.4 の `convert-ly` で直し、`\unfoldRepeats` を付けて MIDI を作り直した
+- 加工: Mutopia の MIDI は反復を展開していないので、`.ly` を LilyPond 2.24.4 の `convert-ly` で変換し、`\unfoldRepeats` を付けて MIDI を作り直した

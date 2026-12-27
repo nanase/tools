@@ -19,11 +19,11 @@ import { TRANSPOSE } from './params';
 import type { Part, State } from './parts';
 import type { Notify } from './view';
 
-const NO_SOUND = '音を出せませんでした';
+const NO_SOUND = '音を出せませんでした。';
 const plMsg = (s: string) => setText('#pl-msg', s);
 interface Play {
   d: SongData;
-  /** 拍と AudioContext の時刻の対応と、出来事の予約 */
+  /** 拍と AudioContext の時刻の対応と、イベントの予約 */
   clock: PlayClock<SmfEv>;
   timer: ReturnType<typeof setInterval>;
 }
@@ -182,7 +182,7 @@ export function initPlay(ctx: PlayCtx) {
     const d = await loadSong(v);
     if (songSel.value !== v) return;
     if (!d) {
-      plMsg('曲を読み込めませんでした');
+      plMsg('曲を読み込めませんでした。');
       return;
     }
     plMsg('');
@@ -202,7 +202,7 @@ export function initPlay(ctx: PlayCtx) {
     const v = songSel.value,
       d = await loadSong(v);
     if (!d) {
-      plMsg('曲を読み込めませんでした');
+      plMsg('曲を読み込めませんでした。');
       return;
     }
     if (PL || songSel.value !== v) return;

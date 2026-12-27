@@ -1,6 +1,6 @@
 /**
  * FM 音源のページの演奏: 鍵盤（押している間だけ鳴らす）と再生ボタン、曲の演奏（PlayClock で予約し、すべての音を今の音色で弾く）、
- * 鳴っている鍵の印、パニック。状態（鍵盤・強さとトランスポーズ）は client.ts が持ち、initPlay に渡す
+ * 鳴っている鍵のマーク、パニック。状態（鍵盤・強さとトランスポーズ）は client.ts が持ち、initPlay に渡す
  */
 
 import { autoPause } from '@lib/music/auto-pause';
@@ -24,13 +24,13 @@ import { fileSong } from './file';
 import { KEYS, noteName, OCT, TR } from './params';
 import { type Piece, type PieceData, pieceOf } from './score';
 
-export const NO_SOUND = '音を出せませんでした';
+export const NO_SOUND = '音を出せませんでした。';
 const later = (t: number, fn: () => void) => setTimeout(fn, Math.max(0, (t - nowS()) * 1000));
 
 /** 鍵盤の音の id（曲の音は 0 以上、MIDI の音は −1〜−128） */
 const KEY_ID = -1000;
 
-/** 曲の音 1 つ。v はベロシティ（MIDI ファイルだけ）、m は鳴らした高さ（トランスポーズ後）、vis は鍵の印（0 = まだ・1 = 出している・2 = 消した） */
+/** 曲の音 1 つ。v はベロシティ（MIDI ファイルだけ）、m は鳴らした高さ（トランスポーズ後）、vis は鍵のマーク（0 = まだ・1 = 出している・2 = 消した） */
 interface Note {
   id: number;
   n: number;
@@ -44,7 +44,7 @@ interface Ev {
   x: Note;
 }
 interface Play {
-  /** 拍と AudioContext の時刻の対応と、出来事の予約 */
+  /** 拍と AudioContext の時刻の対応と、イベントの予約 */
   clock: PlayClock<Ev>;
   tm: TempoMap;
   last: number;
@@ -55,7 +55,7 @@ const tempoOf = (d: PieceData) => new TempoMap(d.tempo);
 const endOf = (d: PieceData) => Math.max(...d.notes.map((x) => x.t + x.d));
 /** 拍の順。同じ拍では 終わり → 始まり の順 */
 const byBeat = (a: Ev, b: Ev) => a.b - b.b || +a.on - +b.on;
-/** 曲の出来事（音の始まりと終わり）。同じ高さの音を続けて弾くときに間があくよう、終わりを少し早める */
+/** 曲のイベント（音の始まりと終わり）。同じ高さの音を続けて弾くときに間があくよう、終わりを少し早める */
 function eventsOf(d: PieceData): Ev[] {
   const ev: Ev[] = [];
   d.notes.forEach((y, id) => {
@@ -73,7 +73,7 @@ function lineOf(pc: Piece, d: PieceData): Line {
     ? tableLine({ starts: d.starts, end: endOf(d), sec })
     : evenLine({ bar: pc.bar, pickup: pc.pickup, end: endOf(d), sec });
 }
-/** 途中から弾くときに、弾き始める拍より前でも含める音の拍（小節の頭の直前の短い音） */
+/** 途中から弾くときに、弾き始める拍より前でも含める音の拍（小節の先頭の直前の短い音） */
 const EARLY = 0.05;
 const AHEAD = 0.3;
 
@@ -208,7 +208,7 @@ export function initPlay(ctx: PlayCtx) {
   });
   let tempo = TEMPO.v;
 
-  /* 鳴っている鍵の印（鍵盤に見えている範囲だけ）。同じ高さの音が重なることがあるので数える */
+  /* 鳴っている鍵のマーク（鍵盤に見えている範囲だけ）。同じ高さの音が重なることがあるので数える */
   const lit = new Map<number, number>();
   function litKeys(): void {
     const c0 = 12 * (KB.o + 1);
@@ -236,11 +236,11 @@ export function initPlay(ctx: PlayCtx) {
     const d = await cache.get(pc);
     if (player.revision !== rev) return;
     if (d) transport.setLine(lineOf(pc, d));
-    else plMsg('曲を読み込めませんでした');
+    else plMsg('曲を読み込めませんでした。');
   }
   /** 音の準備と曲の読み込みを待っている弾き始め */
   const gate = new StartGate();
-  /** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null。弾き始めを取りやめたら（live が false）、知らせずに null */
+  /** 音の準備をして、選んでいる曲を読み込む。弾けなければメッセージを出して null。弾き始めを中止したら（live が false）、何も出さずに null */
   async function loadPiece(live: () => boolean): Promise<{ pc: Piece; d: PieceData } | null> {
     const pc = player.current();
     if (!pc) {
@@ -257,17 +257,17 @@ export function initPlay(ctx: PlayCtx) {
     const d = await cache.get(pc);
     if (!live()) return null;
     if (!d) {
-      plMsg('曲を読み込めませんでした');
+      plMsg('曲を読み込めませんでした。');
       return null;
     }
     return { pc, d };
   }
   /**
    * 演奏の位置の拍から演奏する。その拍で伸ばしている音は、その拍で弾き直す。待つ間の操作は弾き始めたあとの同じ操作と
-   * 同じにする: 押し直しと曲やパートの選び直し（ファイルを開くのも含む）は取りやめ、位置を動かしたら動かした先から弾く
+   * 同じにする: 押し直しと曲やパートの選び直し（ファイルを開くのも含む）は中止し、位置を動かしたら動かした先から弾く
    */
   async function startPiece(): Promise<void> {
-    /* 待つ間に押し直したときと、取りやめたときは、始めない */
+    /* 待つ間に押し直したときと中止したときは始めない */
     const loaded = await gate.start(loadPiece);
     if (!loaded || PL) return;
     const { pc, d } = loaded,
@@ -308,7 +308,7 @@ export function initPlay(ctx: PlayCtx) {
     audio.song = false;
     audio.idle();
     lit.clear();
-    /* MIDI で押している鍵の印は残す */
+    /* MIDI で押している鍵のマークは残す */
     for (const m of midiHeld.values()) lit.set(m, (lit.get(m) ?? 0) + 1);
     litKeys();
     transport.sync();

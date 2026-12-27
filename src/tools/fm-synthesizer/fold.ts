@@ -1,7 +1,7 @@
 /**
  * FMシンセサイザのページのサイドバーの横の開閉。
- * 広い画面ではサイドバーを横に開閉する。閉じるときは横に縮めてから縦の帯を伸ばし、開くときは帯を縮めてから横に広げる。
- * 共通の開閉（lib/page/tool-page.ts。高さだけを動かす）より先に枠で受けて止める。狭い画面では共通の開閉に任せる
+ * 広い画面ではサイドバーを横に開閉する。閉じるときは横に縮めてから縦のバーを伸ばし、開くときはバーを縮めてから横に広げる。
+ * 共通の開閉（lib/page/tool-page.ts。高さだけを動かす）より先にパネルで受けて止める。狭い画面では共通の開閉に任せる
  */
 
 import { widthQuery } from '@lib/ui/breakpoints';
@@ -57,14 +57,14 @@ export function foldSide(sideTitle: HTMLElement): void {
     },
     true,
   );
-  /** 閉じる: 中を見せたまま横に縮め、帯にしてから下へ伸ばす */
+  /** 閉じる: 中を見せたまま横に縮め、バーにしてから下へ伸ばす */
   async function slideShut(): Promise<void> {
     const h0 = pnl.offsetHeight;
     inner.style.width = `${inner.offsetWidth}px`;
     pnl.style.height = `${h0}px`;
     pnl.style.clipPath = CLIP;
     pnl.style.alignSelf = 'start';
-    /* 帯と同じ幅の列（style.css の :has）へ、列の幅の transition で縮める */
+    /* バーと同じ幅の列（style.css の :has）へ、列の幅の transition で縮める */
     pnl.classList.add('fy-sliding');
     await wait(SLIDE);
     pnl.classList.remove('fy-sliding');
@@ -75,7 +75,7 @@ export function foldSide(sideTitle: HTMLElement): void {
     const h1 = pnl.offsetHeight;
     await grow(h0, h1, 260);
   }
-  /** 開く: 帯を開いたときの高さまで縮め、中を見せて横に広げる */
+  /** 開く: バーを開いたときの高さまで縮め、中を見せて横に広げる */
   async function slideOpen(): Promise<void> {
     const body = $('.fy-body'),
       h0 = pnl.offsetHeight;

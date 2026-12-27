@@ -1,5 +1,5 @@
 /**
- * FMシンセサイザのページの一覧の図: 鳴らした出来事を画面の側でも覚えておき、パートの行（鍵盤かパッド・バー・波形・
+ * FMシンセサイザのページの一覧の図: 鳴らしたイベントを画面側でも覚えておき、パートの行（鍵盤かパッド・バー・波形・
  * アルゴリズム・エンベロープ・音量）とマスターの波形とメーターを、lib/acoustics/fm/engine.ts と同じ式（envAt・snapshot）で描く。
  * サイドバーの図は side.ts が描き、frame から呼ぶ
  */
@@ -28,7 +28,7 @@ interface Colors {
   surface: string;
 }
 
-/** 波形に出す標本の数（48 kHz で約 11 ms） */
+/** 波形に描くサンプル数（48 kHz で約 11 ms） */
 const SCOPE_W = 512;
 /** パッドを塗っておく時間 [s] */
 const PAD_LIT = 0.12;
@@ -54,7 +54,7 @@ function fullScale(t: Tone): number {
   return Math.max(1e-6, s * dbToAmp(t.gain));
 }
 
-/** 一覧の図へ鳴らした出来事を知らせる（view.ts） */
+/** 一覧の図へ鳴らしたイベントを渡す（view.ts） */
 export interface Notify {
   vOn: (ch: number, n: number, vel: number) => void;
   vOff: (ch: number, n: number) => void;
@@ -81,7 +81,7 @@ export interface ViewCtx {
 
 export function initView(ctx: ViewCtx) {
   const { audio, parts, st, gm, drumTone, playing, sideOpen, drawSideEnv, drawSideWave, sideWork } = ctx;
-  /* ---------- 一覧の図に使う出来事 ---------- */
+  /* ---------- 一覧の図に使うイベント ---------- */
   /** 受けたノートを鳴らす高さへ（パーカッションは移さない） */
   const shifted = (ch: number, note: number) => (ch === DRUM_PART ? note : Math.max(0, Math.min(127, note + st.shift)));
   function vOn(ch: number, n: number, vel: number): void {

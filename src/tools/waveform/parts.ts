@@ -23,7 +23,7 @@ type Saved = Form & { cyc: boolean };
 const KEY = 'parts';
 const initial = (c: number): Saved => ({ ...presetOf(PARTS[c].init), cyc: false });
 
-/** 保存した値を読む。範囲の外の値や、読めない値は既定にする */
+/** 保存した値を読む。範囲の外の値や、読み取れない値は既定にする */
 export function restore(v: unknown, c: number): Saved {
   const s = (Array.isArray(v) ? v[c] : null) as Partial<Saved> | null,
     ok = (n: unknown, lo: number, hi: number): n is number => typeof n === 'number' && n >= lo && n <= hi;

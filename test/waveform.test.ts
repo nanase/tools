@@ -150,7 +150,7 @@ describe('曲', () => {
 });
 
 describe('パートの波形', () => {
-  it('保存した値を読み、読めない値は既定にする', () => {
+  it('保存した値を読み、読み取れない値は既定にする', () => {
     const ok = { x: 0.2, y: -0.4, steps: 6, cyc: true };
     expect(restore([ok], 0)).toEqual(ok);
     for (const bad of [undefined, null, 'x', [], [null], [{ ...ok, x: 2 }], [{ ...ok, steps: 1 }], [{ ...ok, y: NaN }]])

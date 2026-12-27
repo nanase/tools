@@ -38,7 +38,7 @@ export const ratioDef = (n: Op): ParamDef => ({
   notation: 'plain',
   format: { input: p3, view: (v) => `×${p3(v)}`, step: p3, text: (v) => `×${p3(v)}` },
   fix: fixTo(0.5, 15, 0.001, (v) => `×${p3(v)}`),
-  bad: '読めない値です（例 0.5・1.41）',
+  bad: '数値を入力してください（例: 0.5・1.41）。',
   pre: [],
 });
 /** 範囲外を丸め、刻みに合わせる */
@@ -66,7 +66,7 @@ export const ampPatch = (n: Op, car: boolean): ParamPatch =>
         sign: 'any',
         format: { input: (v) => minus(String(Math.round(v))), view: dbT, text: dbT },
         fix: fixTo(LVL.min, LVL.max, LVL.step, dbT),
-        bad: '読めない値です（例 −6・−20）',
+        bad: '数値を入力してください（例: −6・−20）。',
       }
     : {
         nm: `OP${n}`,
@@ -81,7 +81,7 @@ export const ampPatch = (n: Op, car: boolean): ParamPatch =>
         sign: 'nonneg',
         format: { input: p3, view: (v) => `I ${p3(v)}`, text: (v) => `I ${p3(v)}` },
         fix: fixTo(IDX.min, IDX.max, IDX.step, (v) => `I ${p3(v)}`),
-        bad: '読めない値です（例 1.5）',
+        bad: '数値を入力してください（例: 1.5）。',
       };
 /** 強さの行（キー a1〜a4）。保存はページ側（キャリアは p:l1〜、モジュレータは p:i1〜） */
 export const ampDef = (n: Op, car: boolean): ParamDef =>
@@ -138,7 +138,7 @@ export const VEL: ParamDef & { k: 'vel' } = {
       w = Math.round(c);
     return [w, c !== v ? `${intIn(v)} は範囲外のため${w === 127 ? '上限' : '下限'} ${w} にしました` : ''];
   },
-  bad: '読めない値です（例 64）',
+  bad: '数値を入力してください（例: 64）。',
   pre: [],
 };
 
@@ -163,7 +163,7 @@ export const detDef = (n: Op): ParamDef => ({
   notation: 'plain',
   format: { input: hzIn, view: hzT, step: hzIn, text: hzT },
   fix: fixTo(DT.min, DT.max, DT.step, hzT),
-  bad: '読めない値です（例 0.5・−1）',
+  bad: '数値を入力してください（例: 0.5・−1）。',
   pre: [],
 });
 
@@ -182,8 +182,8 @@ const pctT = (v: number) => `${Math.round(v)} %`;
 const SEG_NAME: Record<Seg, string> = { a: 'アタック', d: 'ディケイ', s: 'サステイン', r: 'リリース' };
 const SEG_SUB: Record<Seg, string> = {
   a: '0 から最大まで上がる時間',
-  d: '最大からサステインへ下がる時間（差が 60 dB 縮む時間）',
-  s: '押している間に落ち着く大きさ（最大に対する割合）',
+  d: '最大からサステインへ下がる時間（サステインとの差が 60 dB 縮む時間）',
+  s: '鍵を押している間に保たれる大きさ（最大に対する割合）',
   r: '離してから 60 dB 下がる時間',
 };
 /** エンベロープの行（キー ea1・ed1・es1・er1 … ）。v0 は既定値（A・D・R は秒、S は %） */
@@ -205,7 +205,7 @@ export const envDef = (n: Op, g: Seg, v0: number): ParamDef =>
         notation: 'plain',
         format: { input: intIn, view: (v) => `S ${pctT(v)}`, step: intIn, text: pctT },
         fix: fixTo(0, 100, 1, pctT),
-        bad: '読めない値です（例 50）',
+        bad: '数値を入力してください（例: 50）。',
         pre: [],
       }
     : {
@@ -236,7 +236,7 @@ export const envDef = (n: Op, g: Seg, v0: number): ParamDef =>
             c !== v ? `${timeT(v)} は範囲外のため${w === T_MAX ? '上限' : '下限'} ${timeT(w)} にしました` : '',
           ];
         },
-        bad: '読めない値です（例 0.2・1.5）',
+        bad: '数値を入力してください（例: 0.2・1.5）。',
         pre: [],
       };
 
@@ -247,5 +247,5 @@ export const SPANS = [1, 2, 4, 8] as const;
 /** トランスポーズ（FMシンセサイザと同じ行。このページにはパーカッションがない） */
 export const TR: ParamDef & { k: 'tr' } = {
   ...TRANSPOSE,
-  sub: '曲・MIDI ファイル・MIDI 機器の音を半音ずつ上げ下げ（画面の鍵盤は移さない）',
+  sub: '曲・MIDI ファイル・MIDI 機器の音を半音ずつ上げ下げ（画面の鍵盤は移調しない）',
 };

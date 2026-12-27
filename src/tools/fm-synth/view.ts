@@ -1,5 +1,5 @@
 /**
- * FM 音源のページの図: 波形・スペクトラム・時間変化とカーソルの読み値、代入した式、結線図の動き、エンベロープの小さな図。
+ * FM 音源のページの図: 波形・スペクトラム・時間変化とカーソル位置の値、代入した式、結線図の動き、エンベロープの小さな図。
  * 波形とスペクトラムは calc で 32 周期ぶんを計算し直す（エンベロープは掛けない）。時間変化は鍵を押して離す音をエンベロープ込みで計算する。
  * 状態（表示の設定・オペレータの値・鍵盤・強さ）は client.ts が持ち、initView に渡す
  */
@@ -219,7 +219,7 @@ export function initView(ctx: ViewCtx) {
     while (M < 8192 && sr / M > f / 8) M *= 2;
     const hop = (T * sr) / TV_COLS,
       len = Math.ceil(T * sr) + M,
-      /* 窓の中心が列の時刻になるように、頭に M/2 の無音を置く */
+      /* 窓の中心が列の時刻になるように、先頭に M/2 の無音を置く */
       sig = new Float32Array(len + M / 2);
     sig.set(noteOf(p, f, sr, len, S.vel / 127, 0.75 * T), M / 2);
     const pa = new Float32Array(M / 2 + 1),
@@ -293,7 +293,7 @@ export function initView(ctx: ViewCtx) {
     draw();
   }
 
-  /* ---------- カーソルの読み値 ---------- */
+  /* ---------- カーソル位置の値 ---------- */
   function cursor(): void {
     const id = VIEW_ID[O.view],
       x = O.cur;
