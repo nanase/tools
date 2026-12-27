@@ -307,14 +307,14 @@ function outputs(): void {
   html('#o-len', unit(len.toFixed(1), 's'));
   txt('#o-lens', last - r.d1 > 0.05 ? `山の反射を含めて ${(last - r.d0).toFixed(1)} s` : '最初の音から最後の音まで');
   html('#o-pk', peakHz ? unit(peakHz.toFixed(0), 'Hz') : DASH);
-  txt('#o-pks', `放電路のそばの N 波は ${fewPeak(Number(eCh.value), C).toFixed(0)} Hz`);
+  txt('#o-pks', `放電路の近くでのピークは ${fewPeak(Number(eCh.value), C).toFixed(0)} Hz`);
   const rel = ampDb(Math.max(r.peak, 1e-12) / Math.max(r.ref, 1e-12));
   html('#o-db', unit(`${rel >= 0.5 ? '+' : rel <= -0.5 ? '−' : '±'}${Math.abs(rel).toFixed(0)}`, 'dB'));
   const R = bendRadius(AIR0.t, V.lapse);
   if (Number.isFinite(R)) {
     const rng = audibleRange(CH0.base, SCENE0.ear, R);
     html('#o-rng', unit((rng / 1000).toFixed(1), 'km'));
-    txt('#o-rngs', d > rng ? '聞き手は影の領域の中（雲の中からの音はほとんど届かない）' : '聞き手は届く範囲の中');
+    txt('#o-rngs', d > rng ? '聞き手は範囲の外（雲の底からの音はほとんど届かない）' : '聞き手は範囲の中');
   } else {
     html('#o-rng', '制限なし');
     txt('#o-rngs', '気温が高さで変わらないので音は曲がりません');

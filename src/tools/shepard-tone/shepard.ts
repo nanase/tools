@@ -124,7 +124,7 @@ export class Shepard {
   rate = 1;
   /** 1 で上昇、-1 で下降 */
   dir: 1 | -1 = 1;
-  /** 音程を動かしているか */
+  /** 音の高さを動かしているか */
   moving = true;
   /** 半音ずつ動くか */
   stepped = false;

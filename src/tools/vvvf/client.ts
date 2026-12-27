@@ -1,5 +1,5 @@
 /**
- * VVVF のページの入口。上は運転しながら走行の記録・波形・モード図と音を確かめる。
+ * VVVF のページの初期化。上は運転しながら走行の記録・波形・モード図と音を確かめる。
  * 下は「VVVF のしくみ」（固定の値で 8 つの工程を順に動かす）。音と運転はワークレットで計算し、図は送られた値で描く
  */
 
@@ -46,7 +46,7 @@ let dirtyMap = true,
   dirtyRec = true;
 
 /* ---------- 運転 ---------- */
-const NO_SOUND = '音を出せませんでした';
+const NO_SOUND = '音を出せませんでした。';
 /** 音の準備（押した操作の中で呼ぶ）。鳴らせなければ知らせる */
 function audioReady(): void {
   void audio.ready().then((ok) => txt('#snd-msg', ok ? '' : NO_SOUND));
@@ -160,7 +160,7 @@ document.addEventListener('visibilitychange', () => {
 const cvH = $<HTMLCanvasElement>('#how-cv'),
   how = new HowPlayer({
     names: STEPS.map((s) => s[0]),
-    /* 1 工程の時間 [s]。止めて見せる間は置かず、止まっているときは工程の頭を見せる */
+    /* 1 工程の時間 [s]。止めて見せる間は置かず、止まっているときは工程の先頭を見せる */
     dura: 7,
     still: 'start',
     captions: CAPTIONS,

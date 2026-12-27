@@ -23,7 +23,7 @@ import { SURROUNDS } from '../tools/thunder/surround';
 import Theory from '../tools/thunder/Theory.astro';
 import { TERRAINS } from '../tools/thunder/terrain';
 ---
-<ToolLayout id="thunder" note="放電路は乱数で作ったモデルです。エネルギーと音になる割合には文献の値の 1 つを使っています。音の大きさは、同じ雷を 1 km 先で聞いたときとの差だけを表示します。">
+<ToolLayout id="thunder" note="放電路は乱数で作ったモデルです。放電路のエネルギーと、そのうち音になる割合には文献の値の 1 つを使っています。音の大きさは、同じ雷を 1 km 先で聞いたときとの差だけを表示します。">
   <Fragment slot="desc">稲妻の放電路から出る衝撃波を計算し、雷鳴として鳴らします。</Fragment>
   <div class="tgrid" data-l="fig-cols">
     <Panel hid="hd-fig" title="断面" class="a-fig" fixed>
@@ -41,9 +41,9 @@ import { TERRAINS } from '../tools/thunder/terrain';
         </div>
       </div>
       <div class="th-tl">
-        <canvas id="th-wave" role="img" aria-label="聞き手に届く音圧の波形"></canvas><canvas id="th-hist" role="img" aria-label="N 波の量: 50 ms ごとに届く N 波のピークの和（直接音と反射音）"></canvas>
+        <canvas id="th-wave" role="img" aria-label="聞き手に届く音圧の波形"></canvas><canvas id="th-hist" role="img" aria-label="届く衝撃波の量: 50 ms ごとに届く衝撃波（N 波）のピークの和（直接音と反射音）"></canvas>
         <div class="th-cap"><h3>音圧の波形</h3><span class="th-ax">横軸は光ってからの時間</span></div>
-        <div class="th-cap th-cap-h"><h3>N 波の量<small>（50 ms ごと）</small></h3><span class="th-ax"><i class="th-k-hd" aria-hidden="true"></i>直接音</span><span><i class="th-k-he" aria-hidden="true"></i>反射音</span></div>
+        <div class="th-cap th-cap-h"><h3>届く衝撃波の量<small>（50 ms ごと）</small></h3><span class="th-ax"><i class="th-k-hd" aria-hidden="true"></i>直接音</span><span><i class="th-k-he" aria-hidden="true"></i>反射音</span></div>
         <div class="tp-trk" id="th-trk" role="slider" tabindex="0" aria-label="光ってからの時間" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><div class="tp-th" id="th-th"></div></div>
       </div>
       <div class="th-ctl">

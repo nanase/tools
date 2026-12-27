@@ -11,7 +11,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     nm: '磁力の割合',
     sym: '',
     name: '磁力の割合',
-    sub: '線間電圧の音と磁力の音の混ぜ方。0 % は線間電圧だけ、100 % は磁力だけ',
+    sub: '線間電圧の音と磁力の音の混合比。0 % は線間電圧だけ、100 % は磁力だけ',
     unit: '%',
     min: 0,
     max: 100,
@@ -23,7 +23,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (v) => sig(v, 3), step: (v) => sig(v, 3), text: (v) => `${sig(v, 3)} %` },
-    bad: '数を入れてください（例 50）',
+    bad: '数値を入力してください（例: 50）。',
     pre: [
       [0, '0'],
       [25, '25'],
@@ -49,7 +49,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (v) => sig(v, 3), view: dB, step: dB, text: (v) => `${dB(v)} dB` },
-    bad: '数を入れてください（例 -12）',
+    bad: '数値を入力してください（例: -12）。',
     pre: [
       [-30, '−30'],
       [-20, '−20'],
@@ -74,7 +74,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (v) => sig(v, 3), view: dB, step: dB, text: (v) => `${dB(v)} dB` },
-    bad: '数を入れてください（例 -6）',
+    bad: '数値を入力してください（例: -6）。',
     pre: [
       [-12, '−12'],
       [-6, '−6'],
@@ -117,7 +117,7 @@ export const RAIL_OPT: Opt = [
 ];
 export const SEAT_OPT: Opt = [
   ['end', '連結部寄り', '近くの 2 つの台車がはっきり聞こえる'],
-  ['mid', '車両の中央', '前後の台車を同じくらいに聞く'],
+  ['mid', '車両の中央', '前後の台車が同じくらいに聞こえる'],
 ];
 export const EQUIP_OPT: Opt = [
   ['1', 'あり'],

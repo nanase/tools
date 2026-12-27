@@ -143,7 +143,7 @@ export function drawWave(cv: HTMLCanvasElement, s: Track, tau: number | null, ke
 }
 
 /**
- * N 波の量（音圧の波形の下に置く）: 50 ms ごとの、届く N 波の山の高さの和。直接音と反射音を積む。
+ * N 波の量（音圧の波形の下に置く）: 50 ms ごとの、届く N 波のピークの和。直接音と反射音を積む。
  * 下に時間の目盛り。名前と凡例はページの HTML にある
  */
 const histLayer = new Layer();

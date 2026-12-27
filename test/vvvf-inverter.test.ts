@@ -172,7 +172,7 @@ describe('インバータの音', () => {
   });
   describe('車内の機器の音', () => {
     const stopped: Run = { v: 0, a: 0, power: false, brake: false };
-    /** 止まったまま t 秒鳴らし、最後の 1024 標本の RMS を返す */
+    /** 止まったまま t 秒鳴らし、最後の 1024 サンプルの RMS を返す */
     const hold = (inv: Inverter, t: number) => {
       const x = new Float32Array(1024);
       for (let i = 0; i < (t * FS) / 1024; i++) inv.render(stopped, x, 0, 1024);

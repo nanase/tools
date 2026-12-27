@@ -15,7 +15,7 @@ interface EchoSpec {
   bright: number;
   /** 明るさが時間で落ちる速さ [1/s] */
   fade: number;
-  /** 乾いた音に足す大きさ */
+  /** 原音に加える大きさ */
   wet: number;
   /** 残響の立ち上がりの時間 [ms]。省略は 12 ms */
   rise?: number;

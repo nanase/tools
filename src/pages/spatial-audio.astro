@@ -16,8 +16,8 @@ import { OBS_PRESETS, SCENES } from '../tools/spatial-audio/model';
 import { MODE_OPT, OBS_P, ONOFF, PARAMS, PLACE_OPT, SPACE, SRC_VOL } from '../tools/spatial-audio/params';
 import Theory from '../tools/spatial-audio/Theory.astro';
 ---
-<ToolLayout id="spatial-audio" note="音はこの端末の中で生成します。外部には送信しません。">
-  <Fragment slot="desc">両耳に届く音の違いから、頭のまわりの音の向きを聞き分けます。音源と聞き手は自由に動かせます。場所による響きの違いも含めて、ヘッドホンで聞いてください。</Fragment>
+<ToolLayout id="spatial-audio" note="音はこの端末の中で処理します。外部には送信しません。">
+  <Fragment slot="desc">両耳に届く音の違いから、頭のまわりの音の向きを聞き分けます。音源と聞き手は自由に動かせます。場所を変えると響きも変わります。ヘッドホンで聞いてください。</Fragment>
 
   <div class="tgrid sa-grid" id="sa">
     <div class="sa-main">

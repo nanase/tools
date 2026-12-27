@@ -18,7 +18,7 @@ const ROOMS = PRESETS.map((p) => ({ name: p.name, ac: acoustics(p.room), dim: p.
 <ul class="tl">
   <li>直接音: 最初に届く音。距離 <math><mi>r</mi></math> に反比例して小さくなる</li>
   <li>初期反射: 直接音から {EARLY_S * 1000} ms（C80 の境界）まで。1 つずつは聞き分けられないが、音の広がりと明瞭さを変える</li>
-  <li>後部残響: それより後。反射が密になり、指数関数的に減衰する雑音のように聞こえる</li><li>後部残響の始まり（混合時間）の目安は <math><msqrt><mi>V</mi></msqrt></math> ms（<math><mi>V</mi></math> は容積 [m³]）で、反射が 1 秒に 400 を超える頃<Cite n={9} /></li>
+  <li>後部残響: それより後。反射が密になり、指数関数的に減衰する雑音のように聞こえる</li><li>後部残響の始まり（混合時間）の目安は <math><msqrt><mi>V</mi></msqrt></math> ms（<math><mi>V</mi></math> は容積 [m³]）で、反射が 1 秒に 400 回を超える頃<Cite n={9} /></li>
 </ul>
 
 <h3>鏡像法</h3>
@@ -78,13 +78,13 @@ const ROOMS = PRESETS.map((p) => ({ name: p.name, ac: acoustics(p.room), dim: p.
 
 <h3>インパルス応答の計算</h3>
 <ol class="flow">
-  <li>鏡像を届く時刻の順に数える。閉じた部屋は 2 万個まで、開いた空間はすべて</li>
+  <li>鏡像を届く時刻の順に数える。閉じた部屋は 2 万個まで、開放空間はすべて</li>
   <li>帯域（125 Hz〜4 kHz のオクターブ）ごとに、届く時刻に振幅 <math><msub><mi>a</mi><mi>i</mi></msub></math> のインパルスを置く</li>
   <li>閉じた部屋では、数え終えた時刻より後を、振幅が指数関数的に減衰する正規雑音で延長する<Cite n={9} />。減衰の速さは帯域ごとの Eyring の残響時間で決め、強さは直前の鏡像のエネルギーにつなぐ</li>
   <li>帯域ごとの列を周波数の重み（合計 1）で取り出して足し合わせる。どの帯域も同じ値なら元のインパルス列に戻る</li>
   <li>鏡像の振幅はどれも正なので、足し合わせると直流と低い周波数の成分が大きくなる。{HP_HZ} Hz の 2 次のハイパスフィルタで取り除く</li>
 </ol>
-<p>拡散音場では、反射の密度 <math><mn>4</mn><mi>π</mi><msup><mi>c</mi><mn>3</mn></msup><msup><mi>t</mi><mn>2</mn></msup><mo>/</mo><mi>V</mi></math> と 1 つの強さ <math><mn>1</mn><mo>/</mo><msup><mrow><mo stretchy="false">(</mo><mi>c</mi><mi>t</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></math> を掛けると <math><msup><mi>t</mi><mn>2</mn></msup></math> が消えます。残る強さは <math><mn>4</mn><mi>π</mi><mi>c</mi><mo>/</mo><mi>V</mi></math> に吸音による指数関数的な減衰を掛けた形です。</p>
+<p>拡散音場では、反射の密度 <math><mn>4</mn><mi>π</mi><msup><mi>c</mi><mn>3</mn></msup><msup><mi>t</mi><mn>2</mn></msup><mo>/</mo><mi>V</mi></math> と反射音 1 つの強さ <math><mn>1</mn><mo>/</mo><msup><mrow><mo stretchy="false">(</mo><mi>c</mi><mi>t</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></math> を掛けると <math><msup><mi>t</mi><mn>2</mn></msup></math> が消えます。残る強さは <math><mn>4</mn><mi>π</mi><mi>c</mi><mo>/</mo><mi>V</mi></math> に吸音による指数関数的な減衰を掛けた形です。</p>
 
 <h3>指標</h3>
 <p>インパルス応答の 2 乗を後ろから積分すると、なめらかな減衰曲線になります<Cite n={4} />。</p>
@@ -139,7 +139,7 @@ const ROOMS = PRESETS.map((p) => ({ name: p.name, ac: acoustics(p.room), dim: p.
   <Ref for="フィードバック遅延網">J.-M. Jot and A. Chaigne, “Digital delay networks for designing artificial reverberators,” AES 90th Convention, Preprint 3030, 1991</Ref>
   <Ref for="混合時間 √V ms（Cremer・Müller の目安）と 反射の密度 400 /s">A. Lindau, L. Kosanke, and S. Weinzierl, <a href="https://depositonce.tu-berlin.de/items/47045cb9-0ae3-489e-9e87-b175e0f5ae02" target="_blank" rel="noopener">“Perceptual evaluation of model- and signal-based predictors of the mixing time in binaural room impulse responses,”</a> <i>J. Audio Eng. Soc.</i>, vol. 60, no. 11, pp. 887–898, 2012。後部残響の統計モデルは J.-D. Polack, “Playing billiards in the concert hall,” <i>Applied Acoustics</i>, vol. 38, pp. 235–244, 1993</Ref>
   <Ref for="エコーの基準 EK">L. Dietsch and W. Kraak, “Ein objektives Kriterium zur Erfassung von Echostörungen bei Musik- und Sprachdarbietungen,” <i>Acustica</i>, vol. 60, pp. 205–216, 1986</Ref>
-  <Ref for="EK の指数・窓・帯域・閾（表 1）">Martín-Castizo ほか, <a href="https://dael.euracoustics.org/confs/fa2025/data/articles/000318.pdf" target="_blank" rel="noopener">Forum Acusticum 2025</a>, <a href="https://doi.org/10.61782/fa.2025.0318" target="_blank" rel="noopener">doi:10.61782/fa.2025.0318</a></Ref>
+  <Ref for="EK の指数・窓・帯域・閾値（表 1）">Martín-Castizo ほか, <a href="https://dael.euracoustics.org/confs/fa2025/data/articles/000318.pdf" target="_blank" rel="noopener">Forum Acusticum 2025</a>, <a href="https://doi.org/10.61782/fa.2025.0318" target="_blank" rel="noopener">doi:10.61782/fa.2025.0318</a></Ref>
   <Ref for="空気の吸収">ISO 9613-1:1993, Acoustics — Attenuation of sound during propagation outdoors — Part 1: Calculation of the absorption of sound by the atmosphere</Ref>
   <Ref for="屋外の地面の効果">ISO 9613-2:2024, Acoustics — Attenuation of sound during propagation outdoors — Part 2: Engineering method for the prediction of sound pressure levels outdoors</Ref>
 </Refs>

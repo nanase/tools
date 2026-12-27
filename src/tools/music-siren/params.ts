@@ -36,7 +36,7 @@ export const STROKE = row('stroke', 'ピストンの往復', '1 秒に往復す�
 export const HOLE = row('hole', '穴の数', '筒の 1 周に並ぶ穴の数', { unit: '個', min: 1, max: 40, v: TONES[2].n });
 /** これ以下は、機械のそばの音として鳴らす [m] */
 export const NEAR = 50;
-export const DIST = row('dist', '聴く位置', 'サイレンから聴く人までの距離', {
+export const DIST = row('dist', '聞き手の位置', 'サイレンから聞き手までの距離', {
   unit: 'm',
   min: NEAR,
   max: 8000,

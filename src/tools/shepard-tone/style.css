@@ -12,7 +12,7 @@
 .sht-lg{display:inline-flex;gap:12px;margin-left:auto;font-size:12.5px;color:var(--ink-2)}
 .sht-lg .stag{display:inline-flex;align-items:center;gap:5px}
 
-/* 音程の変化 */
+/* 音の高さの変化 */
 .sht-bar{display:grid;grid-template-columns:minmax(0,1fr);gap:6px 20px;align-items:center}
 .sht-cmd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px}
 .sht-cmd button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:4px 10px;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);color:var(--ink);font:700 14px/1.2 var(--sans);cursor:pointer}

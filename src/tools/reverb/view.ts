@@ -400,7 +400,7 @@ export interface IrData {
   e: Float64Array;
   /** エコーの時刻（直接音から） [s] */
   echo: number[];
-  /** 混合時間（直接音から） [s]。開いた空間は NaN */
+  /** 混合時間（直接音から） [s]。開放空間は NaN */
   tMix: number;
 }
 

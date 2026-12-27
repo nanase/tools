@@ -23,7 +23,7 @@ export const HGT = linDef({
   nm: '高さ',
   sym: '<i>H</i>',
   name: 'かめの高さ',
-  sub: '内側の底から天井まで',
+  sub: '内側の下端から天井まで',
   unit: 'cm',
   min: 24,
   max: 90,

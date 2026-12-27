@@ -7,7 +7,7 @@ import { CEIL, CURVES, type Curve, type Jar, radiusAt, type ShapeId, smooth } fr
 /** 幅を変える点の高さ（底が 0、天井が 1） */
 const YS = [0, 0.26, 0.54, 0.8, 0.965] as const;
 export const WIDTHS = YS.length;
-const NAMES = ['底の幅', '下の幅', '中ほどの幅', '上の幅', '天井の幅', '高さ', '水の深さ'] as const;
+const NAMES = ['下端の幅', '下の幅', '中ほどの幅', '上の幅', '天井の幅', '高さ', '水の深さ'] as const;
 /** 高さと水の深さの点の番号 */
 const HEIGHT = 5,
   WATER = 6;
