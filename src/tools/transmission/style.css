@@ -14,6 +14,8 @@
 .tm-cv{display:block;width:100%}
 .tm-h-sec{height:580px}.tm-h-side{height:auto;aspect-ratio:360/266}.tm-h-drum{height:236px}.tm-hg{height:200px}
 @media not all and (--min-900){.tm-h-sec{height:auto;aspect-ratio:246/252}.tm-h-drum{height:236px}}
+/* 狭い画面では展開図の右上に「遠心クラッチ」の名前が来るので、全画面のボタンは空いている右下に置く */
+@media not all and (--min-900){.tm-v .fs-btn{top:auto;bottom:8px}}
 /* 全画面: 3 つの図で画面を埋める（広い画面は左に展開図、右に側面図と溝）。操作盤は右下のフロートパネルに入れる */
 .tm-tri.fs-on{grid-template-rows:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.6fr);padding:8px;background:var(--surface)}
 .tm-tri.fs-on .tm-cv{height:100%;aspect-ratio:auto}

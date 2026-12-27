@@ -4,7 +4,7 @@ import { latestWorker } from '@lib/ui/latest-worker';
 import { C0, gain, type Modes, modes } from './cavity';
 import type { Job } from './cavity-worker';
 import CavityWorker from './cavity-worker?worker';
-import { type Bubble, bubbleDecay, type Drop, fallTime, G, makeDrop } from './drops';
+import { BEADS, type Bubble, bubbleDecay, type Drop, fallTime, G, makeDrop } from './drops';
 import { airOf, CEIL, type Jar, wallOf } from './shapes';
 import type { Sound } from './sound';
 
@@ -165,6 +165,8 @@ export class Engine {
       /* 落ち始める前に用意して、落ちる途中も図に出す */
       if (t > this.next - fallTime(this.fall) - 0.12 && this.made !== this.next) {
         const drop = makeDrop(this.rng, this.fall);
+        /* 水を流した直後などは、深いかめでは落ちる時間が足りない。穴から落とし始められる時刻まで遅らせる */
+        this.next = Math.max(this.next, t + fallTime(this.fall) + 0.05);
         this.falling.push({ t: this.next, drop });
         this.made = this.next;
         this.next += (this.gap / this.rush) * drop.gap;
@@ -262,6 +264,6 @@ export class Engine {
       const k = 1 - Math.min(1, Math.max(0, (this.next - f - this.t) / (this.gap * 0.85)));
       if (k > 0) bead(top - 0.32 * k, 0.6 * Math.cbrt(k));
     }
-    return o.slice(0, 3);
+    return o.slice(0, BEADS);
   }
 }

@@ -198,7 +198,7 @@ function loadRows(): void {
     GP.set(k, val[k][0], { silent: true });
   }
   GP.setOff('tilt', p.orient === 'random', 'ランダムでは使いません');
-  GP.setOff('rot', p.orient !== 'parry' && p.orient !== 'lowitz', 'パリーとローウィッツだけで使います');
+  GP.setOff('rot', p.orient !== 'parry' && p.orient !== 'lowitz', 'パリーとローウィッツ用');
 }
 
 /** 結晶の種類の名前（「板 50 %」） */

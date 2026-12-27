@@ -73,7 +73,7 @@ let seed = CH0.seed;
 const hillOn = () => hCh.value === '1';
 function hillOff(): void {
   const off = !hillOn();
-  const note = off ? '山が「なし」なので使いません' : '';
+  const note = off ? '山なしでは無効' : '';
   P.setOff('hx', off, note);
   P.setOff('hh', off, note);
   hsCh.setOff(off, note);

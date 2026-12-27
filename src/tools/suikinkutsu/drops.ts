@@ -14,6 +14,8 @@ export interface Drop {
   gap: number;
   bubbles: Bubble[];
 }
+/** 図に描くしずくの数の上限。水を流した直後の短い間隔では、深いかめの中に 10 滴ほど並ぶ */
+export const BEADS = 12;
 /** 重力加速度 [m/s²] */
 export const G = 9.81;
 /** 泡の周波数 [Hz]（ミナールトの式。水面の近くの、大気圧の水の中） */

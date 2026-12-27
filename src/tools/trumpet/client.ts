@@ -127,8 +127,8 @@ let blowTimer: ReturnType<typeof setTimeout> | undefined;
 const manualNote = () => openNote(M.n) - semiOf(M.v);
 function blowRows(): void {
   const man = lipMode.value === 'man';
-  PB.setOff('pm', !man, man ? '' : '自動の間は強弱と音から決まります');
-  PB.setOff('fl', !man, man ? '' : '自動の間は鳴らす音に合わせます');
+  PB.setOff('pm', !man, man ? '' : '強弱と音で決まります');
+  PB.setOff('fl', !man, man ? '' : '鳴らす音に合わせます');
   dyn.setOff(man, man ? '手動の間は使いません' : '');
 }
 function sendManual(): void {

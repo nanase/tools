@@ -190,8 +190,8 @@ const equalize =
   drawn('rd-cool', line(gain(1))) +
   text(50, 13, '再生', 'rd-tc') +
   text(100, 13, '録音', 'rd-tw') +
-  text(4, 18, '強') +
-  text(4, 66, '弱') +
+  text(6, 18, '強') +
+  text(6, 66, '弱') +
   text(21, 82, '20 Hz') +
   text(FX(1000), 82, '1 kHz') +
   text(128, 82, '20 kHz');

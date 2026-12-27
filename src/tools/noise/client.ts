@@ -409,8 +409,9 @@ function waveAxes(): void {
   const hd = S.hd,
     vd = S.rng / 2;
   let a = '';
+  /* 右端の時刻は、図からはみ出さないように右にそろえる */
   for (let i = 0; i <= 10; i += 2)
-    a += `<text x="${i * DV}" y="${WH + 17}" text-anchor="middle">${i ? fmt(i * hd, 's', 3) : '0'}</text>`;
+    a += `<text x="${i * DV + (i === 10 ? 8 : 0)}" y="${WH + 17}" text-anchor="${i === 10 ? 'end' : 'middle'}">${i ? fmt(i * hd, 's', 3) : '0'}</text>`;
   for (let j = 0; j <= 4; j++) {
     const v = (2 - j) * vd;
     a += `<text x="-10" y="${j * DV + 4}" text-anchor="end">${v === 0 ? '0' : (v > 0 ? '+' : '') + vds(v)}</text>`;

@@ -50,6 +50,7 @@ import { ParamGroup } from '@lib/ui/param';
 import { store, stored } from '@lib/ui/store';
 import { askWorker } from '@lib/ui/worker-ask';
 import { PanZoom } from '@lib/ui/zoom';
+import { type OrbitLabel, placeOrbitLabel } from './orbit-label';
 import { type Key, PARAMS } from './params';
 import { type Place as GlPlace, MoonRenderer, type MoonU } from './render';
 import { type Bright, moonUniforms, type Orient, project, screenAngle, sunAltAt, unproject } from './view';
@@ -476,9 +477,10 @@ function drawBand(): void {
       );
     }
     for (const a of bandAp) {
-      const x = BX(a.jd);
+      const x = BX(a.jd),
+        end = x > 880;
       h.push(
-        `<circle class="ap" cx="${x.toFixed(1)}" cy="72" r="4"></circle><text class="apt" x="${(x + 7).toFixed(1)}" y="76">${a.kind === 'peri' ? '近地点' : '遠地点'} ${kmStr(a.km)}</text>`,
+        `<circle class="ap" cx="${x.toFixed(1)}" cy="72" r="4"></circle><text class="apt" x="${(x + (end ? -7 : 7)).toFixed(1)}" y="76" text-anchor="${end ? 'end' : 'start'}">${a.kind === 'peri' ? '近地点' : '遠地点'} ${kmStr(a.km)}</text>`,
       );
     }
     for (let t = dayStart(W0) + 1; t < W0 + 32; t += 1) {
@@ -747,13 +749,17 @@ function drawFigs(): void {
     `<path class="orb2" d="M${orbD}"></path>`,
     '<path class="ax" d="M150 30V270M30 150H270"></path>',
     '<text class="ts" x="268" y="144" text-anchor="end">新月</text><text class="ts" x="156" y="34">上弦</text><text class="ts" x="34" y="144">満月</text><text class="ts" x="156" y="276">下弦</text>',
-    '<path class="sunar" d="M276 150H296M290 145L296 150L290 155"></path><text class="ts" x="294" y="168" text-anchor="end">太陽へ</text>',
+    '<path class="sunar" d="M276 150H296M290 145L296 150L290 155"></path><text class="ts" x="298.5" y="172" text-anchor="end">太陽へ</text>',
     '<circle class="earth" cx="150" cy="150" r="11"></circle><path d="M150 139A11 11 0 0 0 150 161Z" style="fill:rgb(0 0 0 / .45)"></path>',
   ];
+  const labels: OrbitLabel[] = [];
   for (const a of bandAp) {
-    const [x, y] = pos(a.jd);
+    const [x, y] = pos(a.jd),
+      name = `${a.kind === 'peri' ? '近地点' : '遠地点'} ${md(a.jd)}`,
+      t = placeOrbitLabel(x, y, name, labels);
+    labels.push(t);
     o.push(
-      `<circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.5"></circle><text class="ts" x="${(x + (x > 150 ? 6 : -6)).toFixed(1)}" y="${(y + (y > 150 ? 14 : -4)).toFixed(1)}" text-anchor="${x > 150 ? 'start' : 'end'}">${a.kind === 'peri' ? '近地点' : '遠地点'} ${md(a.jd)}</text>`,
+      `<circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.5"></circle><text class="ts" x="${t.x.toFixed(1)}" y="${t.y.toFixed(1)}" text-anchor="${t.anchor}">${name}</text>`,
     );
   }
   o.push(

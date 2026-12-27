@@ -22,6 +22,7 @@
 .sa-cv.sa-over{position:relative;background:none}
 .sa-cv:focus-visible{outline:2px solid var(--ink-3);outline-offset:-2px}
 .sa-tp{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:10px}
+.sa-tp .chip{font-family:var(--sans)}
 
 /* 音源の一覧 */
 .sa-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-height:260px;overflow-y:auto}

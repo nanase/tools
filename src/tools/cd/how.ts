@@ -160,8 +160,8 @@ const steady =
   g('cd-k-in', path('cd-arc', arc(INNER, 24))) +
   g('cd-k-out', path('cd-arc', arc(OUTER, 24))) +
   path('cd-ln', `M${f(60 + INNER + 3)} 40L104 24M${60 + OUTER + 2} 50L106 58`) +
-  text(125, 22, '内側は速く') +
-  text(127, 63, '外側は遅く');
+  text(123, 22, '内側は速く') +
+  text(123, 63, '外側は遅く');
 
 export const STEPS: readonly HowStep[] = [
   {

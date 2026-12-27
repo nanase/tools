@@ -62,7 +62,7 @@ function changed(k: string): void {
 }
 /** 本当の加速度のゆらぎが 0 なら、過程雑音の倍率は使わない */
 function offs(): void {
-  P.setOff('fq', V.sa === 0, V.sa === 0 ? '実際の加速度のゆらぎが 0 なので使いません' : '');
+  P.setOff('fq', V.sa === 0, V.sa === 0 ? 'ゆらぎ 0 では無効' : '');
 }
 function applyScene(v: string): void {
   const s = SCENES.find((x) => x.v === v);

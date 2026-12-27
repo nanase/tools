@@ -271,7 +271,7 @@ for (const k of [0, 1]) {
   let mC: Choice<'0' | '1'> | null = null,
     aC: Choice | null = null;
   const fix = () => {
-    mC?.setOff(f.b >= 2, 'トライリニアと異方性ではいつも使います');
+    mC?.setOff(f.b >= 2, 'この方式ではいつも使います');
     aC?.setOff(f.b !== 3, '異方性のときだけ使います');
     sync();
   };

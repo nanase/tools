@@ -246,7 +246,7 @@ function setScene(id: string, save = true): void {
       l0c.set(ownL0);
     }
   }
-  const off = '光が 1 つの場面では使いません';
+  const off = '光が 1 つでは無効';
   l1c.setOff(!sc.w, off);
   pg.setOff('lp', !sc.w, off);
   locBtn.disabled = !sc.w;

@@ -81,7 +81,7 @@ function syncSnd(): void {
   playBtn.setAttribute('aria-pressed', String(audio.play));
   const fixed = audio.mode === 'sync',
     sr = audio.sampleRate;
-  g.setOff('f', fixed, '時刻合わせでは 13.333 kHz に固定します。');
+  g.setOff('f', fixed, '13.333 kHz に固定');
   mode.note(playErr || (fixed && sr ? `出力のサンプリング周波数 ${fmt(sr, 'Hz')}` : ''), playErr ? 'er' : '');
 }
 

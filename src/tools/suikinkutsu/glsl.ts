@@ -1,5 +1,6 @@
 /** 庭と地下の図のシェーダ。長さは cm、x は右、y は上、z は手前。z = 0 で切った面を見せる */
 import { BED, CUP, FLOW_N, SHEET } from './camera';
+import { BEADS } from './drops';
 
 /** GLSL の float の書き方にする。整数の値でも小数点を付ける */
 const fl = (v: number): string => v.toFixed(3);
@@ -173,7 +174,7 @@ void main(){
 
 /** 動く部分: 水・しずく・注ぐ柄杓・地上へ出る音。base に動かない部分の絵を渡す */
 export const WATER = `${COMMON}
-uniform sampler2D base;uniform float time;uniform float sig[64];uniform float sigK;uniform int pour;uniform vec3 stream;uniform float flow[${FLOW_N}];uniform vec4 hits[4];uniform vec4 drops[3];
+uniform sampler2D base;uniform float time;uniform float sig[64];uniform float sigK;uniform int pour;uniform vec3 stream;uniform float flow[${FLOW_N}];uniform vec4 hits[4];uniform vec4 drops[${BEADS}];
 out vec4 o;
 /* 波の高さと傾き */
 vec2 wave(float r){vec2 a=vec2(0);for(int i=0;i<4;i++){float t=hits[i].x;if(t<0.||t>5.)continue;float c=19.,x=r-c*t,k=1.55;
@@ -199,7 +200,7 @@ void main(){
     float px=t0/(foc*res.y*.5);c=mix(c,vec3(.80,.95,.96),smoothstep(px*2.4,px*.8,abs(F.y-yl))*.8);
   }
   /* 穴に下がるしずくと、落ちていくしずく */
-  for(int i=0;i<3;i++){vec4 d=drops[i];if(d.w<=0.)continue;vec3 C=d.xyz,oc=(ro-C)/vec3(1.,1.+d.w*0.+.25*step(.5,float(i==2)),1.),dd=rd/vec3(1.,1.+.25*step(.5,float(i==2)),1.);
+  for(int i=0;i<${BEADS};i++){vec4 d=drops[i];if(d.w<=0.)continue;vec3 C=d.xyz,oc=(ro-C)/vec3(1.,1.+d.w*0.+.25*step(.5,float(i==2)),1.),dd=rd/vec3(1.,1.+.25*step(.5,float(i==2)),1.);
     float A=dot(dd,dd),B=dot(oc,dd),q=B*B-A*(dot(oc,oc)-d.w*d.w);if(q<0.)continue;vec3 P=oc+dd*(-B-sqrt(q))/A,n=normalize(P);
     float f=1.-max(0.,dot(n,-rd));vec3 k=mix(vec3(.30,.55,.60),vec3(.80,.94,.95),smoothstep(.35,-.7,n.y));k=mix(k,vec3(.08,.20,.23),smoothstep(.55,1.,f)*.75);
     k+=smoothstep(.90,.97,dot(n,normalize(vec3(-.4,.62,.65))));c=k;}

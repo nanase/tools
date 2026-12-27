@@ -610,7 +610,7 @@ const toneRows: ParamGroup<ToneKey> = new ParamGroup<ToneKey>([...TOOTH, ...BOX]
 });
 choice('case', (v) => {
   box = v as Case;
-  for (const { k } of BOX) toneRows.setOff(k, box === 'none', box === 'none' ? '箱の響きなしでは使いません' : '');
+  for (const { k } of BOX) toneRows.setOff(k, box === 'none', box === 'none' ? '箱の響きなしでは無効' : '');
   retone();
 });
 const room: ParamGroup<'dist'> = new ParamGroup<'dist'>([DIST], (_, k) => {

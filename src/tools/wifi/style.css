@@ -102,3 +102,6 @@
 @keyframes wi-k-dr{from{stroke-dashoffset:1}}
 @keyframes wi-k-gr{from{transform:scaleX(0)}}
 @keyframes wi-k-rv{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+
+/* 必要な電波の強さの表。スマホの幅で右端まで収める */
+@media (--max-480){.wi-need :is(th,td){padding-right:7px}}
