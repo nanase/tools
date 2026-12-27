@@ -28,9 +28,9 @@ const INTS = [
 
   <div class="tgrid">
     <Panel hid="hd-sph" title="反射モデル" class="a-sph" fixed>
-      <button slot="help" type="button" class="qbtn" aria-expanded="false" aria-controls="sh-help" aria-label="絵の操作" title="絵の操作">?</button>
+      <button slot="help" type="button" class="qbtn" aria-expanded="false" aria-controls="sh-help" aria-label="画像の操作" title="画像の操作">?</button>
       <Seg slot="aux" id="p-shape" label="形" choices={[['sphere', '球'], ['floor', '床']]} value="sphere" />
-      <p class="desc" id="sh-help" role="tooltip" hidden>絵をドラッグすると光の向きが変わります。丸い印は、球では光に正面を向けた所、床ではハイライトの中心です。</p>
+      <p class="desc" id="sh-help" role="tooltip" hidden>画像をドラッグすると光の向きが変わります。丸いマークは球では光に正対する点、床ではハイライトの中心です。</p>
       <div id="sh-hold">
         <div class="sh-four">
           <Busy id="sh-busy" text="計算中…" center />
@@ -75,9 +75,9 @@ const INTS = [
         </div>
         <div data-p="eq">
           <div class="ptab">
-            <ChoiceRow k="expo" name="Phong の指数" sub="同じ指数だと Phong の方が太くなる" value="q" choices={[['q', 'Blinn の 1/4'], ['s', 'Blinn と同じ']]} />
-            <ChoiceRow k="norm" name="正規化" sub="切: Phong・Blinn-Phong は元の式でエネルギー保存なし" value="1" choices={[['1', '入'], ['0', '切']]} />
-            <ChoiceRow k="ms" name="多重散乱の補正" sub="マイクロファセットの間で跳ね返る光を GGX に足す" value="0" choices={[['0', '切'], ['1', '入']]} />
+            <ChoiceRow k="expo" name="Phong の指数" sub="同じ指数だと Phong のハイライトの方が太くなる" value="q" choices={[['q', 'Blinn の 1/4'], ['s', 'Blinn と同じ']]} />
+            <ChoiceRow k="norm" name="正規化" sub="オフ: Phong と Blinn-Phong はエネルギーを保存しない元の式" value="1" choices={[['1', 'オン'], ['0', 'オフ']]} />
+            <ChoiceRow k="ms" name="多重散乱の補正" sub="マイクロファセットの間で繰り返し反射する光を GGX に加える" value="0" choices={[['0', 'オフ'], ['1', 'オン']]} />
           </div>
         </div>
       </div>
