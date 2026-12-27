@@ -77,11 +77,11 @@ export function names(
   /** 使えない名前なら、その理由 */
   const valid = (nm: string, key?: string): string | null =>
     !/^[\p{L}][\p{L}\p{N}]*$/u.test(nm)
-      ? '名前は文字で始めてください。記号は使えません'
+      ? '名前は文字で始めてください。記号は使えません。'
       : known(nm) || /^(e|pi|π)$/.test(nm)
-        ? `「${nm}」は関数や定数の名前と重なるため使えません`
+        ? `「${nm}」は関数や定数の名前と重なるため使えません。`
         : app.names.some((n) => n.nm === nm && n.key !== key)
-          ? '同じ名前の変数があります'
+          ? '同じ名前の変数があります。'
           : null;
   const free = (): string => [...'abcdfghijklmnopqrstuvwxyz'].find((c) => !valid(c)) ?? `a${app.names.length}`;
   function row(n: Name): HTMLElement {
@@ -143,7 +143,7 @@ export function names(
   $('#sci-n-from').addEventListener('click', () => {
     const r = mainRow(app);
     if (!r.i.length || app.ans.t !== 'ok') {
-      toast('式を入力してください');
+      toast('式を入力してください。');
       return;
     }
     app.keep();
@@ -161,7 +161,7 @@ export function names(
   $('#sci-n-eg').addEventListener('click', (e) => {
     const s = SETS[(e.target as Element).closest<HTMLElement>('[data-s]')?.dataset.s ?? ''];
     if (!s) return;
-    if (app.names.length) toast('元の変数には「取り消し」で戻せます');
+    if (app.names.length) toast('元の変数には「取り消し」で戻せます。');
     app.keep();
     app.setNames([]);
     for (const [nm] of s.names) app.name(nm);

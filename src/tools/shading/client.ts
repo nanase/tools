@@ -188,7 +188,7 @@ const glLoss = watchGLLoss(
 try {
   R = new ShadeRenderer(glCanvas);
 } catch (e) {
-  glLoss.fail(e, 'このブラウザでは WebGL2 が使えないため表示できません。');
+  glLoss.fail(e, 'このブラウザでは WebGL2 を使えないため、画像を表示できません。');
 }
 let luts: LutSet = buildLuts(true, true);
 R?.setLuts(luts);

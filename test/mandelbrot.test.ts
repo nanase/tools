@@ -8,7 +8,7 @@ import { fmtPower, fmtZoom, parseView, View } from '../src/tools/mandelbrot/view
 
 const F = (o: Partial<Formula> = {}): Formula => ({ p: 2, pre: 0, post: 0, conj: false, ...o });
 
-/** 倍精度で直接くり返した軌道 */
+/** 倍精度で直接繰り返した軌道 */
 function direct(cr: number, ci: number, f: Formula, n: number): [number, number][] {
   const out: [number, number][] = [[0, 0]];
   let x = 0,

@@ -81,7 +81,7 @@ export class Hill {
     onContextLoss(this.cv, {
       lost: () => {
         this.gl.drop();
-        this.tell('GPU の描画が止まったため、山を表示できません。');
+        this.tell('GPU の描画が止まりました。ページを再読み込みしてください。');
       },
       restored: () => void this.start(),
     });
@@ -99,12 +99,12 @@ export class Hill {
       await this.gl.init();
       this.tell('');
     } catch (e) {
-      /* 文脈を失った知らせは、失ったときに出している */
+      /* コンテキストを失ったメッセージは、失ったときに表示している */
       if (e instanceof ContextLostError) return;
       this.tell(
         isUnsupportedGL(e)
-          ? 'このブラウザでは WebGL2 が使えないため、山を表示できません。'
-          : '山の図を準備できませんでした。',
+          ? 'このブラウザでは WebGL2 を使えないため、山を表示できません。'
+          : '山を準備できませんでした。',
       );
     }
     $('.busy-mark', this.box).hidden = true;
@@ -387,7 +387,7 @@ export class Hill {
   }
 
   /* ---------- 操作 ---------- */
-  /** 真上から見ているとき、指した所を元の曲線の大きさで表した座標。図の外なら null */
+  /** 真上から見ているとき、ポインタの位置を元の曲線の大きさで表した座標。図の外なら null */
   private spot(e: { clientX: number; clientY: number }): [number, number] | null {
     if (!this.top) return null;
     const b = this.cv.getBoundingClientRect(),
@@ -396,7 +396,7 @@ export class Hill {
     const k = this.sim.lim / this.unit();
     return [x * k, y * k];
   }
-  /** 指した所が、曲線をつかめる近さか */
+  /** ポインタの位置が、曲線をつかめる近さか */
   private onLine(e: { clientX: number; clientY: number }): boolean {
     const p = this.spot(e);
     if (!p) return false;

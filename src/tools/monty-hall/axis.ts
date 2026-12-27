@@ -1,4 +1,4 @@
-/** 地図の軸: 並べる値と、値と升目の対応 */
+/** 地図の軸: 並べる値と、値とマスの対応 */
 import { AXES, type Key, type Values } from './params';
 import type { Rule } from './rule';
 
@@ -16,7 +16,7 @@ export function axisValues(k: Key, v: Values, pair: readonly Key[], wide: boolea
     hi = k === 'n' ? doors : pair.includes('n') ? doors - 2 : Math.max(6, v.n - 2);
   return Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
 }
-/** 値が何番目の升目に当たるか。升目の間の値は小数になる */
+/** 値が何番目のマスに当たるか。マスの間の値は小数になる */
 export const cellOf = (k: Key, list: readonly number[], v: number): number => (isShare(k) ? v / STEP : v - list[0]);
 /** 目盛りの数を書く値 */
 export function tickValues(k: Key, list: readonly number[]): readonly number[] {

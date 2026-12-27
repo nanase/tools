@@ -37,7 +37,7 @@ const first = steps('none', 4);
           <span class="aa-tag" id="aa-tl">なし</span><span class="aa-tag r" id="aa-tr" hidden></span>
           <div class="aa-split" id="aa-sp" hidden></div>
           <div class="aa-lpw" id="aa-lpw" hidden><canvas id="aa-lp"></canvas></div>
-          <span class="aa-hint" id="aa-hint" hidden>ドラッグで拡大する所を移動</span>
+          <span class="aa-hint" id="aa-hint" hidden>ドラッグで拡大する位置を移動</span>
           <FsButton id="aa-fs" />
         </div>
         <div class="how-pl aa-steps" id="aa-steps" role="group" aria-label="工程">
@@ -73,16 +73,16 @@ const first = steps('none', 4);
             ))}
           </div>
         </Row>
-        <ChoiceRow k="n" name="サンプル数" sub="1 画素の標本点の数（SSAA・MSAA）" value="4" choices={[['2', '2x'], ['4', '4x'], ['8', '8x']]} />
+        <ChoiceRow k="n" name="サンプル数" sub="1 画素のサンプル点の数（SSAA・MSAA）" value="4" choices={[['2', '2x'], ['4', '4x'], ['8', '8x']]} />
         <ChoiceRow k="px" name="画素の大きさ" sub="映像の 1 画素の幅。大きいほどギザギザが目立つ" value="3" choices={[['2', '2 倍'], ['3', '3 倍'], ['4', '4 倍']]} />
-        <ChoiceRow k="mv" name="動き" sub="カメラや灯りなどの動き" value="1" choices={[['1', 'あり'], ['0', 'なし']]} />
+        <ChoiceRow k="mv" name="動き" sub="カメラや照明などの動き" value="1" choices={[['1', 'あり'], ['0', 'なし']]} />
       </div>
     </Panel>
 
     <Panel hid="hd-out" title="計算結果" class="a-out">
       <dl class="metrics">
         <div class="m m-main"><dt>1 画素で色を計算する回数</dt><dd><span class="hw" id="o-sh" data-ph="0.00 / 0.00">1</span><span class="m-sub sans hh" id="o-shs" data-ph="描いた後に縁の形を見る">画素の中心の 1 点だけ</span></dd></div>
-        <div class="m m-wide"><dt>使うメモリ</dt><dd><span class="hw" id="o-mem" data-ph="1.5 / 1.5">1</span><span class="u">倍</span><span class="m-sub sans">なしとの比</span></dd></div>
+        <div class="m m-wide"><dt>メモリ使用量</dt><dd><span class="hw" id="o-mem" data-ph="1.5 / 1.5">1</span><span class="u">倍</span><span class="m-sub sans">「なし」との比</span></dd></div>
       </dl>
     </Panel>
 

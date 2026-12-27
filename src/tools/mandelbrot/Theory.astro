@@ -42,9 +42,9 @@ const FAM: [string, string, number?][] = [
   </tbody>
 </table></div>
 <ul class="tl">
-  <li>式の板: かける前の <math set:html={`${absFixed('<mi>x</mi>')}<mo>,</mo>${absFixed('<mi>y</mi>')}`} /> と、かけた後の <math set:html={absFixed('<mi>Re</mi>')} /> を割合 <math><mi>t</mi></math> で混ぜる</li>
+  <li>式のパッド: 掛ける前の <math set:html={`${absFixed('<mi>x</mi>')}<mo>,</mo>${absFixed('<mi>y</mi>')}`} /> と、掛けた後の <math set:html={absFixed('<mi>Re</mi>')} /> を割合 <math><mi>t</mi></math> で混ぜる</li>
   <li>混ぜ方: <math set:html={`<mi>x</mi><mo>+</mo><mi>t</mi>${parFixed(`${absFixed('<mi>x</mi>')}<mo>−</mo><mi>x</mi>`)}`} />。負の値は <math><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mn>2</mn><mi>t</mi><mo stretchy="false">)</mo></math> 倍に縮み、<math><mi>t</mi><mo>≈</mo><mn>0.5</mn></math> で図の大部分が黒</li>
-  <li>ジュリア集合: <math><mi>c</mi></math> を固定し、<math set:html={symMi('z', '0')} /> を画素の点にして同じ式をくり返す</li>
+  <li>ジュリア集合: <math><mi>c</mi></math> を固定し、<math set:html={symMi('z', '0')} /> を画素の点にして同じ式を繰り返す</li>
 </ul>
 
 <h3>発散と色</h3>
@@ -52,9 +52,9 @@ const FAM: [string, string, number?][] = [
   <math display="block" set:html={`<mi>ν</mi><mo>=</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>−</mo><msub><mi>log</mi><mi>p</mi></msub><mfrac><mrow><mi>log</mi>${absFixed(zn)}</mrow><mrow><mi>log</mi><mi>R</mi></mrow></mfrac>`} />
 </div>
 <ul class="tl">
-  <li><math set:html={`${absFixed(zn)}<mo>></mo><mi>R</mi>`} /> になった最初の <math><mi>n</mi></math> から、境目でつながる発散の速さ <math><mi>ν</mi></math><Cite n={7} /></li>
-  <li>色は <math><mi>log</mi><mo stretchy="false">(</mo><mi>ν</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></math> に色の間隔を掛け、色のずれを足して、端のつながった配色の帯から取る</li>
-  <li>陰影は隣の画素との <math><mi>log</mi><mo stretchy="false">(</mo><mi>ν</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></math> の差を傾きとみなした光</li>
+  <li><math set:html={`${absFixed(zn)}<mo>></mo><mi>R</mi>`} /> になった最初の <math><mi>n</mi></math> から、連続的に変わる発散の速さ <math><mi>ν</mi></math><Cite n={7} /></li>
+  <li>色は <math><mi>log</mi><mo stretchy="false">(</mo><mi>ν</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></math> に色の間隔を掛け、色のずれを足して、端がつながった配色のグラデーションから選ぶ</li>
+  <li>陰影は隣の画素との <math><mi>log</mi><mo stretchy="false">(</mo><mi>ν</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></math> の差を傾きとみなして光を当てる</li>
 </ul>
 
 <h3>摂動法</h3>
@@ -64,17 +64,17 @@ const FAM: [string, string, number?][] = [
 </div>
 <ul class="tl">
   <li>基準の点 <math><mi>C</mi></math> の軌道 <math set:html={Zn} /> だけを多倍長の固定小数点（BigInt）で正確に計算<Fragment set:html={cite(3) + cite(6)} /></li>
-  <li>各画素は差 <math set:html={dn} /> を GPU の単精度で追う。差は小さいので、単精度の 7 桁でも絵が崩れない</li>
+  <li>各画素は差 <math set:html={dn} /> を GPU の単精度で追う。差は小さいので、単精度の 7 桁でも画像が崩れない</li>
   <li><math><mi>p</mi><mo>=</mo><mn>2</mn></math> では <math set:html={`<mn>2</mn>${Zn}${dn}<mo>+</mo><msup>${dn}<mn>2</mn></msup><mo>+</mo>${dc}`} /></li>
 </ul>
 
-<h3>基準の初めへ戻す</h3>
+<h3>基準の先頭へ戻す（リベース）</h3>
 <div class="eqs">
   <math display="block" set:html={`${absFixed(`${symMi('Z', 'm')}<mo>+</mo><mi>δ</mi>`)}<mo>&lt;</mo>${absFixed('<mi>δ</mi>')}<mspace width="0.6em"/><mo>⇒</mo><mspace width="0.6em"/><mi>δ</mi><mo>←</mo>${symMi('Z', 'm')}<mo>+</mo><mi>δ</mi><mo>,</mo><mspace width="0.4em"/><mi>m</mi><mo>←</mo><mn>0</mn>`} />
 </div>
 <ul class="tl">
   <li>差が基準の値より大きくなると、単精度の差では足りない。今の値を差にして、基準の 0 番目から続ける<Cite n={4} /></li>
-  <li>基準の軌道の終わり（基準が発散した所）に着いたときも同じ</li>
+  <li>基準の軌道の終わり（基準が発散した位置）に着いたときも同じ</li>
 </ul>
 
 <h3>絶対値の差</h3>
@@ -82,7 +82,7 @@ const FAM: [string, string, number?][] = [
   <math display="block" set:html={`${absFixed('<mi>X</mi><mo>+</mo><mi>x</mi>')}<mo>−</mo>${absFixed('<mi>X</mi>')}<mo>=</mo><mrow><mo>{</mo><mtable columnalign="left"><mtr><mtd><mi>x</mi></mtd><mtd><mi>X</mi><mo>≥</mo><mn>0</mn><mo>,</mo><mi>X</mi><mo>+</mo><mi>x</mi><mo>≥</mo><mn>0</mn></mtd></mtr><mtr><mtd><mo>−</mo><mo stretchy="false">(</mo><mn>2</mn><mi>X</mi><mo>+</mo><mi>x</mi><mo stretchy="false">)</mo></mtd><mtd><mi>X</mi><mo>≥</mo><mn>0</mn><mo>,</mo><mi>X</mi><mo>+</mo><mi>x</mi><mo>&lt;</mo><mn>0</mn></mtd></mtr><mtr><mtd><mn>2</mn><mi>X</mi><mo>+</mo><mi>x</mi></mtd><mtd><mi>X</mi><mo>&lt;</mo><mn>0</mn><mo>,</mo><mi>X</mi><mo>+</mo><mi>x</mi><mo>></mo><mn>0</mn></mtd></mtr><mtr><mtd><mo>−</mo><mi>x</mi></mtd><mtd><mi>X</mi><mo>&lt;</mo><mn>0</mn><mo>,</mo><mi>X</mi><mo>+</mo><mi>x</mi><mo>≤</mo><mn>0</mn></mtd></mtr></mtable></mrow>`} />
 </div>
 <ul class="tl">
-  <li>絶対値を含む式の差を、桁を落とさずに求める。バーニングシップの仲間も同じ摂動法で深く拡大できる<Cite n={5} /></li>
+  <li>絶対値を含む式の差を、桁を落とさずに求める。バーニングシップなども同じ摂動法で深く拡大できる<Cite n={5} /></li>
 </ul>
 
 <h3>このツールで決めたこと</h3>
@@ -91,8 +91,8 @@ const FAM: [string, string, number?][] = [
   <li>反復の上限は <math><mi>L</mi></math> = log₁₀ 倍率 として 200 + 60<math><mi>L</mi></math> + 30<math><msup><mi>L</mi><mn>2</mn></msup></math>、最大 60000</li>
   <li>倍率の上限は ×10³⁰。べきが整数でない間は単精度のまま計算し、上限 ×10⁴（それより深いと隣の画素が同じ単精度の値になる）</li>
   <li>混ぜる量は 1/1024 刻み。基準の軌道と GPU で同じ値を使う</li>
-  <li>基準の点は図の中心。中心が早く発散したら、周りの 8 点から最も長く持つ点</li>
-  <li>止まった後の細かい絵は、約 25 ms の横の帯に分けて描き、できてから差し替える</li>
+  <li>基準の点は図の中心。中心が早く発散したら、周りの 8 点から最も長く発散しない点を選ぶ</li>
+  <li>静止した後の細かい画像は、1 つ約 25 ms で描ける横長の区画に分けて描き、完成してから差し替える</li>
   <li>描く画素は 240 万まで</li>
 </ul>
 
@@ -101,7 +101,7 @@ const FAM: [string, string, number?][] = [
   <Ref for="マンデルブロ集合">B. B. Mandelbrot, “Fractal aspects of the iteration of z → λz(1 − z) for complex λ and z,” <i>Annals of the New York Academy of Sciences</i>, vol. 357, pp. 249–259, 1980</Ref>
   <Ref for="バーニングシップ">M. Michelitsch and O. E. Rössler, “The ‘burning ship’ and its quasi-Julia sets,” <i>Computers &amp; Graphics</i>, vol. 16, no. 4, pp. 435–438, 1992</Ref>
   <Ref for="摂動法による深い拡大">K. I. Martin, “SuperFractalThing Maths,” 2013</Ref>
-  <Ref for="基準の初めへ戻す（リベース）">Zhuoran, “Another solution to perturbation glitches,” fractalforums.org, 2021</Ref>
+  <Ref for="基準の先頭へ戻す（リベース）">Zhuoran, “Another solution to perturbation glitches,” fractalforums.org, 2021</Ref>
   <Ref for="絶対値の差・トリコーン・セルティック・バッファロー">C. Heiland-Allen, “Deep zoom theory and practice,” <a href="https://mathr.co.uk/blog/" target="_blank" rel="noopener">mathr.co.uk</a>, 2021</Ref>
   <Ref for="摂動法の手法の一覧">R. Munafo, “<a href="https://www.mrob.com/pub/muency/perturbationmethods.html" target="_blank" rel="noopener">Perturbation methods</a>,” <i>Mu-Ency</i></Ref>
   <Ref for="発散の速さ ν">L. Vepstas, “<a href="https://linas.org/art-gallery/escape/escape.html" target="_blank" rel="noopener">Renormalizing the Mandelbrot escape</a>,” 1997</Ref>

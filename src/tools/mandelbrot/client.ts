@@ -1,6 +1,6 @@
 /**
- * マンデルブロ集合のページの入口。図の上の操作（拡大・移動・2 本指・ジュリア集合の c）、浮かぶ枠、
- * 描画の段取り（動く間は粗い絵、止まったら帯に分けた細かい絵）、設定の保存をつなぐ
+ * マンデルブロ集合のページのエントリポイント。図の上の操作（拡大・移動・2 本指・ジュリア集合の c）、フローティングパネル、
+ * 描画の段取り（動く間は粗い画像、止まったら横長の区画に分けた細かい画像）、設定の保存をつなぐ
  */
 
 import { FAMS, type FamId, type Formula, famOf, isInt, maxIter, q1024 } from '@lib/cards/shared/mandelbrot-formula';
@@ -27,7 +27,7 @@ initToolPage();
 
 /** 描く画素の上限 */
 const PIX_MAX = 2.4e6;
-/** 細かい絵の帯 1 本の目安 [ms] */
+/** 細かい画像の区画 1 つの目安 [ms] */
 const STRIP_MS = 25;
 /** 最後の操作からこれだけ経つまでは粗い絵 [ms] */
 const SETTLE_MS = 140;
@@ -267,7 +267,7 @@ pIn.addEventListener('input', () => {
 });
 $('#mb-conj').addEventListener('click', () => morphTo({ conj: !f.conj }, 300));
 
-/* 式の板 */
+/* 式のパッド */
 const padThumbs: Partial<Record<FamId, HTMLCanvasElement>> = {};
 let padDrag = false;
 const padSet = (e: PointerEvent): void => {
@@ -289,7 +289,7 @@ pad.addEventListener('pointerup', () => {
   padDrag = false;
 });
 
-/* ---------- 小さな絵（板の四隅・名所） ---------- */
+/* ---------- 小さな画像（パッドの四隅・名所） ---------- */
 let T: Renderer | null = null;
 const thumbCv = document.createElement('canvas');
 async function thumb(dst: HTMLCanvasElement, fam: FamId, x: string, y: string, z: number): Promise<void> {
@@ -310,7 +310,7 @@ async function thumb(dst: HTMLCanvasElement, fam: FamId, x: string, y: string, z
   dst.getContext('2d')?.drawImage(thumbCv, 0, 0, dst.width, dst.height);
 }
 let thumbTimer = 0;
-/** 開いている枠の小さな絵を描き直す（配色を変えたときは少し待ってまとめて） */
+/** 開いているパネルの小さな画像を描き直す（配色を変えたときは少し待ってまとめて） */
 function thumbs(later = false): void {
   clearTimeout(thumbTimer);
   if (later) {
@@ -337,7 +337,7 @@ function thumbs(later = false): void {
   })();
 }
 
-/* ---------- 浮かぶ枠 ---------- */
+/* ---------- フローティングパネル ---------- */
 function setPanel(k: keyof typeof open, on: boolean): void {
   open[k] = on;
   $('#mb-p-fm').hidden = !open.fm;
@@ -571,7 +571,7 @@ void Renderer.create(cv).then((r) => {
   if (!r) {
     $('#mb-busy').hidden = true;
     const m = $('#mb-msg');
-    m.textContent = 'この図は WebGL2 で描きます。WebGL2 に対応したブラウザで開いてください';
+    m.textContent = 'このブラウザでは WebGL2 を使えないため、図を表示できません。';
     m.hidden = false;
     return;
   }

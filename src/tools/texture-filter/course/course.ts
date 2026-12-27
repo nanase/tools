@@ -48,7 +48,7 @@ export function dice(seed: number): (a?: number, b?: number) => number {
     return a + ((b - a) * (s % 1000)) / 1000;
   };
 }
-/** 地面と海のテクスチャの一辺 [画素]。1 枚が 20 m 四方を覆い、縦横にくり返す */
+/** 地面と海のテクスチャの一辺 [画素]。1 枚が 20 m 四方を覆い、縦横に繰り返す */
 const FIELD_PX = 128;
 /** 全面を式で塗った絵 */
 export const field = (seed: number, grain: number, fn: (x: number, y: number) => RGB): Levels =>

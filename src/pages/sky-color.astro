@@ -43,18 +43,18 @@ const SEE = [
         <canvas class="sky-globe" id="sky-globe" tabindex="0" role="slider" aria-label="立つ場所から見た太陽の高さ" aria-valuemin="-90" aria-valuemax="90" aria-valuenow="2.5"></canvas>
         <div class="sky-photo" id="sky-photo">
           <canvas role="img" aria-label="立つ場所から見た空"></canvas>
-          <div class="sky-over" tabindex="0" role="application" aria-label="空の絵。矢印キーで見る向きを変更">
+          <div class="sky-over" tabindex="0" role="application" aria-label="空の画像。矢印キーで見る向きを変更">
             <span class="sky-sun" hidden></span>
             <span class="sky-aim" hidden></span>
           </div>
           <div class="sky-see" id="sky-see" hidden>
-            <Seg id="sky-bare" label="夜の空の見せ方" choices={SEE} value="cam" />
+            <Seg id="sky-bare" label="夜の空の表示" choices={SEE} value="cam" />
             <span id="sky-ev"></span>
           </div>
           <Busy id="sky-busy" text="読み込み中…" center />
           <p class="sky-msg" id="sky-msg" role="status" hidden></p>
         </div>
-        <canvas class="sky-sec" id="sky-sec" role="img" aria-label="大気の断面。太陽の光が立つ場所に届くまでに通る道と、途中で散らばる光の色"></canvas>
+        <canvas class="sky-sec" id="sky-sec" role="img" aria-label="大気の断面。太陽の光が立つ場所に届くまでに通る経路と、途中で散らばる光の色"></canvas>
       </div>
       <dl class="sky-num">
         <div><dt>まっすぐ届く青い光</dt><dd id="sky-nb" class="sky-bl"></dd></div>

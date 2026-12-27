@@ -11,9 +11,9 @@ export const NAME: Record<Method, string> = {
   smaa: 'SMAA',
   taa: 'TAA',
 };
-/** 標本点の数を使う手法 */
+/** サンプル点の数を使う手法 */
 export const usesN = (m: Method): boolean => m === 'ssaa' || m === 'msaa';
-/** 札の名前（標本点の数を使う手法は数を添える） */
+/** ラベルの名前（サンプル点の数を使う手法は数を添える） */
 export const label = (m: Method, n: number): string => (usesN(m) ? `${NAME[m]} ${n}x` : NAME[m]);
 
 /** 年表の行。y 年、w 生まれたところ、got 解いたこと、weak 残った弱点、rf 出典の番号（0 はなし） */
@@ -29,14 +29,14 @@ export const HISTORY: Record<Method, { y: string; w: string; got: string; weak: 
     y: '2000',
     w: '家庭用の GPU（3dfx Voodoo5 など）',
     got: '1 画素の中の何点もの色を計算して平均し、縁も細かな縞も滑らかになる',
-    weak: '計算もメモリも点の数の倍になる',
+    weak: '計算量もメモリもサンプル点の数だけ倍になる',
     rf: 0,
   },
   msaa: {
     y: '2001',
     w: 'NVIDIA GeForce3（原型は 1993 年の SGI RealityEngine）',
-    got: '物が画素を覆うかどうかだけを何点も調べ、色の計算は 1 回で済む',
-    weak: '物の内側の模様や光の反射のちらつきが残り、描いた後で光を当てる作り方（ディファードシェーディング）とも合わない',
+    got: '物が画素を覆うかどうかだけを複数の点で調べ、色の計算は 1 回で済む',
+    weak: '物の内側の模様や光の反射のちらつきが残り、描いた後で光を計算する方式（ディファードシェーディング）とも相性が悪い',
     rf: 2,
   },
   fxaa: {
@@ -49,14 +49,14 @@ export const HISTORY: Record<Method, { y: string; w: string; got: string; weak: 
   smaa: {
     y: '2012',
     w: 'Jorge Jimenez ら（サラゴサ大学と Crytek）。もとは 2009 年の MLAA（Intel の Alexander Reshetov）',
-    got: '縁の形（L 字・Z 字）から混ぜる量を決め、ぼけを減らす',
+    got: '縁の形（L 字・Z 字）から混ぜる割合を決め、ぼけを減らす',
     weak: '途切れた細い線はつなげない',
     rf: 5,
   },
   taa: {
     y: '2014',
     w: 'Epic Games の Brian Karis（Unreal Engine 4）',
-    got: 'フレームごとに標本点をずらして重ね、時間をかけて点を増やす',
+    got: 'フレームごとにサンプル点をずらして重ね、時間をかけて点を増やす',
     weak: '動く物に残像が出て、全体もややぼける',
     rf: 6,
   },
@@ -64,7 +64,7 @@ export const HISTORY: Record<Method, { y: string; w: string; got: string; weak: 
 
 /**
  * 場面。手法の差の出方が違う 3 つの種類に分ける。
- * 各種類の先頭の id は、場面が種類ごとに 1 つだった版で保存した値と同じにしてある（保存した値が残っていれば、同じ種類の先頭の場面になる）
+ * 各種類の先頭の id は、場面が種類ごとに 1 つだったときに保存した値と同じにしてある（保存した値が残っていれば、同じ種類の先頭の場面になる）
  */
 export type SceneKey = 'hill' | 'tulips' | 'map' | 'topo' | 'metal' | 'workshop' | 'ball';
 export interface SceneDef {
@@ -101,36 +101,36 @@ export const SCENE_LIST: readonly SceneDef[] = KINDS.flatMap((k) => k.scenes);
 
 /** 工程で映像に重ねるもの */
 export type Overlay = 'none' | 'loupe' | 'luma' | 'edge' | 'weight' | 'raw';
-/** 工程。[名前, ボタンの補足, 図の上の説明, 重ね]。N は標本点の数に置き換える */
+/** 工程。[名前, ボタンの補足, 図の上の説明, 重ね]。N はサンプル点の数に置き換える */
 export type Step = readonly [string, string, string, Overlay];
 
 /** 初めの「映像」の工程の説明 */
 const CAP0: Record<Method, string> = {
   none: '画素の中心の 1 点で描いた映像',
   ssaa: '1 画素に N 点の色を平均した映像',
-  msaa: '覆う所だけ N 点で調べ、色は 1 回で描いた映像',
+  msaa: '物が覆う範囲を N 点で調べ、色は 1 回だけ計算した映像',
   fxaa: '描いた後で縁を探してぼかした映像',
   smaa: '描いた後で縁の形に合わせて混ぜた映像',
-  taa: '点をずらして描いた何枚もを重ねた映像',
+  taa: '点をずらして描いたフレームを何枚も重ねた映像',
 };
 const MORE: Record<Method, readonly Step[]> = {
-  none: [['標本点', '中心の 1 点', '拡大した画素、白い輪は色を決める点', 'loupe']],
-  ssaa: [['標本点', '1 画素に N 点', '1 画素に N 点、どの点でも色を計算', 'loupe']],
-  msaa: [['覆う所', '縁だけ細かく', '点は覆うかどうかだけ、× は色を計算する所、数字は計算の回数', 'loupe']],
+  none: [['サンプル点', '中心の 1 点', '拡大した画素（白い丸は色を決める点）', 'loupe']],
+  ssaa: [['サンプル点', '1 画素に N 点', '1 画素に N 点、どの点でも色を計算', 'loupe']],
+  msaa: [['覆う範囲', '縁だけ細かく', '点は覆うかどうかの判定、× は色を計算する位置、数字は計算の回数', 'loupe']],
   fxaa: [
     ['明るさ', '白黒にする', '明るさだけにした映像', 'luma'],
-    ['縁を探す', '明るさの差', '明るさの差が大きい画素、桃色が濃いほど強くぼかす', 'edge'],
+    ['縁を探す', '明るさの差', '明るさの差が大きい画素（桃色が濃いほど強くぼかす）', 'edge'],
   ],
   smaa: [
     ['縁を探す', '境目の線', '桃色は横の縁、水色は縦の縁', 'edge'],
-    ['形を見る', 'L 字と Z 字', '縁の形から決めた混ぜる量、黄色が濃いほど多く混ぜる', 'weight'],
+    ['形を見る', 'L 字と Z 字', '縁の形から決めた混ぜる割合（黄色が濃いほど多く混ぜる）', 'weight'],
   ],
   taa: [
-    ['揺らした 1 枚', '毎回ずらす', '標本点を毎回少しずらして描いた 1 枚', 'raw'],
+    ['ずらした 1 枚', '毎回ずらす', 'サンプル点を毎回少しずらして描いた 1 枚', 'raw'],
     [
       '前と混ぜる',
       '動いた分ずらす',
-      '前のフレームを動いた分ずらして 9 割、今の 1 枚を 1 割、黄色の点は最近 8 回の標本点',
+      '動いた分ずらした前のフレームを 9 割、今のフレームを 1 割（黄色の点は最近 8 回のサンプル点）',
       'loupe',
     ],
   ],

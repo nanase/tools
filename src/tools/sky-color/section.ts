@@ -14,7 +14,7 @@ export class SectionView {
   private h = 0;
   constructor(readonly cv: HTMLCanvasElement) {}
 
-  /** 動かない所を描いて控える */
+  /** 動かない部分を描いて保存する */
   draw(s: Shot): void {
     const w = this.cv.clientWidth,
       H = this.cv.clientHeight,
@@ -189,7 +189,7 @@ export class SectionView {
     );
   }
 
-  /** 控えた絵に、進む光の粒を重ねて出す。t は秒で、0 なら粒を描かない */
+  /** 保存した画像に、進む光の粒を重ねて出す。t は秒で、0 なら粒を描かない */
   frame(t: number): void {
     const g = fitContext(this.cv, this.w, this.h, pixelRatio(2));
     if (!g || !this.w) return;

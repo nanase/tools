@@ -1,4 +1,4 @@
-/** 並木道。草地の道の両側に木が並ぶ。300 m ごとに同じ並びをくり返す */
+/** 並木道。草地の道の両側に木が並ぶ。300 m ごとに同じ並びを繰り返す */
 import { TREE_FAR, TREE_PERIOD, TREES } from '../drive';
 import { roadLevels, treeLevels } from '../textures';
 import { type Course, field } from './course';

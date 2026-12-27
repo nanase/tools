@@ -27,10 +27,10 @@ export function rng(seed: number): () => number {
   };
 }
 
-/* ---------- くり返すむらの表 ---------- */
+/* ---------- 繰り返すむらの表 ---------- */
 const NS = 256;
 let noiseT: Float32Array | null = null;
-/** 256 × 256 でくり返す、なめらかなむらの表（0〜1、粗さ 4 段の足し合わせ） */
+/** 256 × 256 で繰り返す、なめらかなむらの表（0〜1、粗さ 4 段の足し合わせ） */
 export function noise(): Float32Array {
   if (noiseT) return noiseT;
   const out = new Float32Array(NS * NS),
@@ -73,8 +73,8 @@ export function noiseLerp(t: Float32Array, x: number, y: number): number {
   return lerp(lerp(t[a | c], t[a | d], fx), lerp(t[b | c], t[b | d], fx), fy);
 }
 
-/* ---------- くり返す模様（草の葉先・花の頭） ---------- */
-/** 256 × 256 でくり返す模様。one が 1 つを描き、端をまたぐ物は反対の端にも描く。引くと 0〜1 の明るさ */
+/* ---------- 繰り返す模様（草の葉先・花の頭） ---------- */
+/** 256 × 256 で繰り返す模様。one が 1 つを描き、端をまたぐ物は反対の端にも描く。引くと 0〜1 の明るさ */
 function tile(back: string, n: number, one: (g: CanvasRenderingContext2D, r: () => number) => void): Float32Array {
   const cv = document.createElement('canvas');
   cv.width = cv.height = NS;
@@ -166,7 +166,7 @@ export interface Tex {
   /** 横 x・縦 y（表の範囲の座標）の色。範囲の外は端の色 */
   at(x: number, y: number): RGB;
 }
-/** 範囲 (x0, y0, w, h) を sc 倍の細かさで持つ表。paint はキャンバスに描くか、画素を直に書く */
+/** 範囲 (x0, y0, w, h) を sc 倍の細かさで持つ表。paint はキャンバスに描くか、画素を直接書く */
 export function bakeTex(
   x0: number,
   y0: number,
@@ -296,7 +296,7 @@ export class Painter {
     this.g.restore();
     this.m.restore();
   }
-  /** 2 点を結ぶ向きの色の移り変わり */
+  /** 2 点を結ぶ向きの色の変化 */
   lin(x0: number, y0: number, x1: number, y1: number, ...stops: [number, string][]): CanvasGradient {
     const l = this.g.createLinearGradient(x0, y0, x1, y1);
     for (const [o, c] of stops) l.addColorStop(o, c);

@@ -27,7 +27,7 @@ interface State {
   bands: (Int16Array[] | null)[];
   /** 層ごとの強さ（1 画素・1 色あたりの 2 乗の平均） */
   energy: number[];
-  /** なぞった所の印 */
+  /** なぞった範囲のフラグ */
   pen: Uint8Array;
   /** 重みが 1 の層だけを足した絵。key は層の番号のビット */
   base: { key: number; p: Float32Array[] } | null;
@@ -39,7 +39,7 @@ let N = 0,
   src: Uint8ClampedArray<ArrayBuffer> = new Uint8ClampedArray(0),
   /** 層の境目までの実数の個数 */
   cut: number[] = [],
-  /** within[2r] は、くり返しの回数が r までの実数の個数 */
+  /** within[2r] は、繰り返しの回数が r までの実数の個数 */
   within = new Uint32Array(0),
   states: State[] = [];
 
@@ -60,7 +60,7 @@ const breathe = (): Promise<void> =>
 /* ---------- 波の順番と層 ---------- */
 /** DFT で組になる、向きが逆の波の番号 */
 const twin = (i: number): number => ((N - Math.floor(i / N)) % N) * N + ((N - (i % N)) % N);
-/** 波の細かさ（写真の幅の中のくり返しの回数）の 2 乗の 4 倍。DCT の番号は細かさの 2 倍なので、4 倍すると整数でそろう */
+/** 波の細かさ（写真の幅の中の繰り返しの回数）の 2 乗の 4 倍。DCT の番号は細かさの 2 倍なので、4 倍すると整数でそろう */
 function fine(k: Kind, i: number): number {
   const u = i % N,
     v = Math.floor(i / N);
@@ -265,7 +265,7 @@ function band(s: State, l: number): Int16Array[] {
 /** 平均の明るさを含まない絵は暗いので、明暗を 2 の累乗の倍率で強める */
 const boost = (p: number, max = 16): number => clamp(2 ** Math.round(Math.log2(34 / Math.sqrt(p + 1e-9))), 1, max);
 
-/** 層の見本。そのまま縮めると細かい波が消えるので、升目ごとに灰色からいちばん離れた画素を残す */
+/** 層の見本。そのまま縮めると細かい波が消えるので、マスごとに灰色からいちばん離れた画素を残す */
 function tile(k: Side, l: number): void {
   const s = states[k],
     p = band(s, l),
@@ -295,7 +295,7 @@ function tile(k: Side, l: number): void {
   post({ t: 'tile', no: song, kind: k, l, px: o }, [o.buffer]);
 }
 
-/** なぞった丸を、DFT と DCT の両方の印に写す。もう一方の絵に切り替えても、同じ細かさと傾きの波が残る */
+/** なぞった丸を、DFT と DCT の両方のフラグに書き込む。もう一方の画像に切り替えても、同じ細かさと傾きの波が残る */
 function dabs(m: Dabs): void {
   for (const s of states) {
     const dct = s.kind === 'dct',
@@ -327,7 +327,7 @@ function dabs(m: Dabs): void {
   }
 }
 
-/** なぞっている間の粗い絵。輪の内側だけなら、縦横が半分の升目でも画素の真ん中の値を正しく求められる */
+/** なぞっている間の粗い画像。輪の内側だけなら、縦横が半分のマスでも画素の真ん中の値を正しく求められる */
 function draft(s: State, r: number): Float32Array[] | null {
   const n = N / 2,
     lim = upto(r),
@@ -343,7 +343,7 @@ function draft(s: State, r: number): Float32Array[] | null {
       if (s.rank[i] > lim) continue;
       const y = (v + n) % n,
         j = y * n + ((u + n) % n),
-        /* 半分の升目の真ん中は元の画素の境目に来るので、DFT は半画素分ずらす */
+        /* 半分のマスの真ん中は元の画素の境目に来るので、DFT は半画素分ずらす */
         a = dft ? (Math.PI * (u + v)) / N : 0,
         c = 0.5 * Math.cos(a),
         d = 0.5 * Math.sin(a);
@@ -475,7 +475,7 @@ export function take(m: Ask): void {
       });
       for (let l = 0; l < LAYERS; l++) todo.push(() => tile(k, l));
     }
-    /* なぞった所は写真のすぐ後に届くので、前の写真の印はここで消す */
+    /* なぞった範囲は写真のすぐ後に届くので、前の写真のフラグはここで消す */
     for (const s of states) s.pen.fill(0);
   } else if (m.t === 'wipe') for (const s of states) s.pen.fill(0);
   else if (m.t === 'dabs') dabs(m);

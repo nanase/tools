@@ -111,8 +111,8 @@ const F = (v: string): string => inl(v);
   <li><Fragment set:html={F(row(mi('c'), mo('→'), mn(0)))} /> で半径が 1 に決まり、逆正弦分布</li>
   <li><Fragment set:html={F(row(NU, EQ, one))} /> でコーシー分布。<Fragment set:html={F(NU)} /> を大きくすると正規分布に近づく</li>
 </ul>
-<p>計算結果に出る式は、1 つ目の式を <Fragment set:html={F(sqrt(row(two, mi('c'), PL, two)))} /> 倍したものです。</p>
-<p>ただし、円のままで <Fragment set:html={F(X)} /> と <Fragment set:html={F(Y)} /> が独立になるのは正規分布だけです<Cite n={3} />。ほかの分布では片方が決まるともう片方の出方も変わるので、独立な乱数が要るときは片方だけを使います。</p>
+<p>計算結果に出る式は 1 つ目の式を <Fragment set:html={F(sqrt(row(two, mi('c'), PL, two)))} /> 倍したものです。</p>
+<p>ただし、円のままで <Fragment set:html={F(X)} /> と <Fragment set:html={F(Y)} /> が独立になるのは正規分布だけです<Cite n={3} />。ほかの分布では片方が決まるともう片方の出方も変わるので、独立な乱数が必要なときは片方だけを使います。</p>
 
 <h3>曲線の形も変える</h3>
 <p>円の代わりに、次の曲線を使います。<Fragment set:html={F(row(P, EQ, one))} /> でひし形、<Fragment set:html={F(row(P, EQ, two))} /> で円になり、<Fragment set:html={F(P)} /> を大きくすると正方形に近づきます。1 より小さいと内側にへこみます。</p>
@@ -137,5 +137,5 @@ const F = (v: string): string => inl(v);
   <li>地図の右端の近くは正方形として計算する。右下の角を除き、縦に動かしても同じ分布になる</li>
   <li>手で曲げた曲線では曲げる前の倍率の式をそのまま使う</li>
   <li>山の高さは見やすさで決めた値。平らな山は後ろの分布を隠さないよう低くしている</li>
-  <li>壁の分布と遠い値の割合は、点を数えずに式から計算する</li>
+  <li>壁の分布と遠い値の割合は点を数えずに式から計算する</li>
 </ul>

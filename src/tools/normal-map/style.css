@@ -44,7 +44,7 @@
 .nm-home:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .nm-home svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
-/* 全画面: 図を画面いっぱいに広げ、設定は右上の浮かぶ枠に入れる */
+/* 全画面: 図を画面いっぱいに広げ、設定は右上のフローティングパネルに入れる */
 .nm-fig.fs-on{display:flex;flex-direction:column;gap:6px;padding:0;background:var(--vf-screen)}
 .nm-fig.fs-on>#nm-one{flex:1;min-height:0}
 .nm-fig.fs-on .nm-view{border-radius:0}

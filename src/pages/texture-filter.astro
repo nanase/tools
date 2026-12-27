@@ -32,7 +32,7 @@ const SETS = [
 const longest = STEPS.reduce((a, s) => (s[2].length > a.length ? s[2] : a), '');
 ---
 <ToolLayout id="texture-filter">
-  <Fragment slot="desc">遠くの道路の白線がちらつく理由とフィルタの効き目を見ます。遠い所ほど小さく縮めた絵から色を読むのがミップマップです。</Fragment>
+  <Fragment slot="desc">遠くの道路の白線がちらつく理由とフィルタの効き目を見ます。遠い部分ほど小さく縮めた画像から色を読む方法をミップマップと呼びます。</Fragment>
 
   <div class="tgrid" id="tf" data-mode="one">
     <Panel hid="hd-fl" title="映像" class="a-fl" fixed>
@@ -47,7 +47,7 @@ const longest = STEPS.reduce((a, s) => (s[2].length > a.length ? s[2] : a), '');
           <span class="tf-spd" aria-live="off"><b class="hw" id="tf-spd" data-ph="000">0</b><small>km/h</small></span>
           <button type="button" class="tf-pedal" id="tf-brk" aria-pressed="false" title="ブレーキ（↓）">ブレーキ<small>↓</small></button>
           <button type="button" class="tf-pedal r" id="tf-acc" aria-pressed="false" title="アクセル（↑）">アクセル<small>↑</small></button>
-          <div class="tf-pyr" id="tf-pyr" role="group" aria-label="縮めた絵の段" hidden></div>
+          <div class="tf-pyr" id="tf-pyr" role="group" aria-label="縮小画像の段" hidden></div>
           <div class="tf-chips" id="tf-chips" aria-label="段の色" hidden></div>
           <p class="tf-msg" id="tf-msg" hidden></p>
           <Busy id="tf-busy" text="準備中…" center />
@@ -67,17 +67,17 @@ const longest = STEPS.reduce((a, s) => (s[2].length > a.length ? s[2] : a), '');
           <div class="tf-set" id={`tf-s${s.i}`} hidden={s.i === 1}>
             <h3 class="tf-sh">{s.h}</h3>
             <div class="ptab">
-              <ChoiceRow k={`f${s.i}`} name="テクスチャフィルタ" sub="1 画素の色を決めるときに読むテクスチャの画素と、その混ぜ方" layout="chips" value={s.f} choices={FILTERS} />
-              <ChoiceRow k={`m${s.i}`} name="ミップマップ" sub="半分ずつ縮めた絵の組。遠い所では小さな絵を読む" value={s.m} choices={[['0', 'なし'], ['1', 'あり']]} />
-              <ChoiceRow k={`a${s.i}`} name="異方性の倍率" sub="斜めに見た所の細長い範囲を分けて読む数の上限" value="16" choices={ANISO} />
+              <ChoiceRow k={`f${s.i}`} name="テクスチャフィルタ" sub="1 画素の色を決めるときに読むテクスチャの画素とその混ぜ方" layout="chips" value={s.f} choices={FILTERS} />
+              <ChoiceRow k={`m${s.i}`} name="ミップマップ" sub="半分ずつ縮めた画像の組。遠い部分では小さな画像を読む" value={s.m} choices={[['0', 'なし'], ['1', 'あり']]} />
+              <ChoiceRow k={`a${s.i}`} name="異方性の倍率" sub="斜めに見た面の細長い範囲を分けて読む点の数の上限" value="16" choices={ANISO} />
             </div>
           </div>
         ))}
       </div>
       <div class="ptab">
-        <ChoiceRow k="course" name="コース" sub="走る道。替えると出だしから走る" layout="chips" value={COURSE_NAMES[0][0]} choices={COURSE_NAMES.map(([v, name]) => [v, name])} />
+        <ChoiceRow k="course" name="コース" sub="走る道。切り替えるとスタート地点から走る" layout="chips" value={COURSE_NAMES[0][0]} choices={COURSE_NAMES.map(([v, name]) => [v, name])} />
         <ChoiceRow k="px" name="画素の大きさ" sub="映像の 1 画素の幅。大きいほど遠くのちらつきが手前に来る" value="3" choices={PX} />
-        <ChoiceRow k="tree" name="木" sub="道ばたに立てる木。木の絵にも同じフィルタを使う" value="1" choices={[['1', 'あり'], ['0', 'なし']]} />
+        <ChoiceRow k="tree" name="木" sub="道ばたに立てる木。木の画像にも同じフィルタを使う" value="1" choices={[['1', 'あり'], ['0', 'なし']]} />
         <ParamRow d={PITCH} />
       </div>
     </Panel>
@@ -85,7 +85,7 @@ const longest = STEPS.reduce((a, s) => (s[2].length > a.length ? s[2] : a), '');
     <Panel hid="hd-out" title="計算結果" class="a-out">
       <dl class="metrics">
         <div class="m m-main"><dt>1 画素で読むテクスチャの画素</dt><dd><span id="o-r">8</span><span class="m-sub sans hh" id="o-rs" data-ph="左 / 右">&nbsp;</span></dd></div>
-        <div class="m m-wide"><dt>使うメモリ</dt><dd><span id="o-mem">1.33</span><span class="u">倍</span><span class="m-sub sans">ミップマップなしとの比</span></dd></div>
+        <div class="m m-wide"><dt>メモリ使用量</dt><dd><span id="o-mem">1.33</span><span class="u">倍</span><span class="m-sub sans">ミップマップなしとの比</span></dd></div>
       </dl>
     </Panel>
 

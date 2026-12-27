@@ -8,7 +8,7 @@ export type V3 = readonly [number, number, number];
 export const STRIDE = 7;
 /** 層の番号に足すと、絵の上下の端で止める（下の端の色が上の端ににじまない） */
 const STOP = 0.25;
-/** STOP に加えて足すと、左右の端でも止める（くり返さない 1 枚の絵） */
+/** STOP に加えて足すと、左右の端でも止める（繰り返さない 1 枚の絵） */
 const SIDE = 0.125;
 /** 足すと、絵をその先の曲がりの向きに合わせて左右に返す（周ごとに曲がりが変わるので、描くときに決める） */
 export const TURN = 0.5;

@@ -1,13 +1,13 @@
 /* ウェーブレット変換のページだけのスタイル（共通は src/styles/site.css、表示窓に重ねるキャンバスは src/styles/audio-input.css） */
 
-/* 枠の並び。上から 1〜5 の順に読む。PC は 4 と 5 を左右に並べ、ほかは全幅 */
+/* パネルの並び。上から 1〜5 の順に読む。PC は 4 と 5 を左右に並べ、ほかは全幅 */
 .a-or{order:1}.a-sl{order:2}.a-pl{order:3}.a-h8{order:4}.a-st{order:5}.a-thy{order:6}
 @media (--pc){
   .tgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"or or" "sl sl" "pl pl" "h8 st" "thy thy"}
   .a-or{grid-area:or}.a-sl{grid-area:sl}.a-pl{grid-area:pl}.a-h8{grid-area:h8}.a-st{grid-area:st}
 }
 
-/* 図の上の帯（名前と選択肢） */
+/* 図の上のバー（名前と選択肢） */
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:10px}
 .bar .stag{flex-wrap:wrap}
 .bl{font-size:12.5px;color:var(--ink-3)}
@@ -20,7 +20,7 @@
 .vh b{color:var(--ink-2);margin-right:4px}
 figure{margin:0;min-width:0}
 
-/* 2 つの図を横に並べる（枠の幅が狭いときは縦） */
+/* 2 つの図を横に並べる（パネルの幅が狭いときは縦） */
 .a-or,.a-sl{container-type:inline-size}
 .w2,.pl2{display:grid;gap:12px 14px}
 @container (min-width:720px){.w2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
@@ -30,7 +30,7 @@ figure{margin:0;min-width:0}
 .cv canvas{left:calc(100% * 50 / 462);top:calc(100% * 14 / 282);width:calc(100% * 400 / 462);height:calc(100% * 240 / 282)}
 .plf canvas{image-rendering:pixelated}
 .scope svg[tabindex]:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-/* 箱の枠: 選んだ箱は白、もう一方の平面で同じ所は点線 */
+/* 箱の枠線: 選んだ箱は白、もう一方の平面で同じ位置は点線 */
 .bx{fill:none;stroke:#fff;stroke-width:2}
 .bx.o{stroke-dasharray:4 3;stroke-width:1.4}
 .span{fill:var(--ch1);opacity:.12}

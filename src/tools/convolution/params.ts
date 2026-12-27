@@ -12,10 +12,10 @@ export type Which = 'x' | 'h';
 export const SHAPES: readonly (readonly [Kind, string, string])[] = [
   ['rect', '矩形', '幅 a の間だけ 1'],
   ['tri', '三角', '0 を中心にした三角形'],
-  ['exp', '指数', '0 から指数で減る'],
+  ['exp', '指数', '0 から指数関数的に減る'],
   ['gauss', 'ガウス', '0 を中心にした正規分布の形'],
   ['delta', 'インパルス', '面積 1 の 1 点'],
-  ['echo', 'こだま', '0 と幅の所の 2 本のインパルス（2 本目は 0.6 倍）'],
+  ['echo', 'エコー', '0 と幅の位置の 2 本のインパルス（2 本目は 0.6 倍）'],
   ['step', 'ステップ', '0 から先がずっと 1'],
   ['burst', '正弦波', '周期が幅の正弦波を 3 周期'],
   ['comb', 'パルス列', '幅の間隔のインパルス 4 本'],
@@ -46,7 +46,7 @@ export const T0: Record<Mode, number> = { c: 1.6, d: 4 };
 /** サイコロの数（出力が n 個の和） */
 export const DICE = [2, 3, 4, 5] as const;
 
-const BAD = '数を入れてください（例 0.5・3）';
+const BAD = '数値を入力してください（例: 0.5・3）。';
 const sig = (v: number) => String(Number(v.toPrecision(3)));
 function width(
   k: string,
@@ -85,10 +85,10 @@ const SUB =
   '形の幅。指数では減って 1/e になる時間、ガウスでは標準偏差、三角では半分の幅、正弦波とパルス列では周期と間隔';
 
 export type WKey = 'xa' | 'xn' | 'ha' | 'hn';
-/** 幅の行（連続は秒、離散は点の数）。行は入力と核の枠に 2 つずつ置き、モードで片方を隠す */
+/** 幅の行（連続は秒、離散は点の数）。行は入力とカーネルのパネルに 2 つずつ置き、モードで片方を隠す */
 export const WIDTHS: ParamDef[] = [
   width('xa', 'a', '<i>a</i>', '幅', SUB, 's', 2, CW),
   width('xn', 'a', '<i>a</i>', '幅', SUB, '点', 4, DW),
-  width('ha', 'b', '<i>b</i>', '核の幅', SUB, 's', 0.7, CW),
-  width('hn', 'b', '<i>b</i>', '核の幅', SUB, '点', 3, DW),
+  width('ha', 'b', '<i>b</i>', 'カーネルの幅', SUB, 's', 0.7, CW),
+  width('hn', 'b', '<i>b</i>', 'カーネルの幅', SUB, '点', 3, DW),
 ];

@@ -126,7 +126,7 @@ describe('変換の値', () => {
     expect(f.steps[0].t).toBe('rev');
     expect(g.steps[4].t).toBe('rev');
   });
-  it('見本: インパルスは全部 1、一定は X[0] = N、余弦 1 周は X[1] = X[N−1] = N/2、回転 2 周は X[2] = N', () => {
+  it('プリセット: インパルスは全部 1、一定は X[0] = N、余弦 1 周は X[1] = X[N−1] = N/2、回転 2 周は X[2] = N', () => {
     const N = 16,
       out = (s: (typeof SIGS)[number][0]) => output(flow(...signal(s, N), 'dit'));
     expect(out('imp')[0]).toBeCloseToArray(new Float64Array(N).fill(1), 1e-12);

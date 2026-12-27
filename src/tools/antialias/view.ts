@@ -135,7 +135,7 @@ export class AAView {
 
   /** 画像の大きさを図の大きさの 1/px にする。CSS の画素を単位にして、粗さを端末の画素密度に依らせない */
   private size(): void {
-    /* 全画面では図の枠が 16:9 でないので、収まる幅で描く（はみ出す分は CSS の object-fit で余白にする） */
+    /* 全画面では図の領域が 16:9 でないので、収まる幅で描く（はみ出す分は CSS の object-fit で余白にする） */
     const cw = this.cv.clientWidth || 600,
       ch = this.cv.clientHeight,
       w = ch ? Math.min(cw, (ch * SW) / SH) : cw;
@@ -261,7 +261,7 @@ export class AAView {
     this.settle = 0;
   }
 
-  /** 拡大鏡: 画像の一部を画素の升で描き、標本点を重ねる */
+  /** 拡大鏡: 画像の一部を画素のマスで描き、サンプル点を重ねる */
   private drawLoupe(): void {
     const c = this.lp,
       cw = c.clientWidth || 300,
@@ -281,7 +281,7 @@ export class AAView {
     g.clearRect(0, 0, cw, ch);
     fillCells(g, d, nx, ny, cell, { pad: 0.5 });
     gridLines(g, nx, ny, cell, { style: 'rgb(0 0 0 / .55)', edges: true });
-    /* 標本点 */
+    /* サンプル点 */
     const { m, st, r } = side,
       sc = this.sc,
       { kx, ky } = scale(W, H),

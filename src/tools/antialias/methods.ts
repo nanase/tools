@@ -19,7 +19,7 @@ export interface Scene<S = unknown> {
   prev(id: number, sx: number, sy: number, st: S, ps: S): [number, number];
 }
 
-/** D3D の標準の標本点（1/16 画素単位） */
+/** D3D の標準のサンプル点（1/16 画素単位） */
 const PAT: Record<number, readonly (readonly [number, number])[]> = {
   1: [[0, 0]],
   2: [
@@ -43,7 +43,7 @@ const PAT: Record<number, readonly (readonly [number, number])[]> = {
     [7, -7],
   ],
 };
-/** n 点の標本点の位置（画素の中心からのずれ、画素単位） */
+/** n 点のサンプル点の位置（画素の中心からのずれ、画素単位） */
 export const pat = (n: number): [number, number][] => (PAT[n] ?? PAT[1]).map(([x, y]) => [x / 16, y / 16]);
 
 /** ハルトン列（底 b の i 番目） */
@@ -68,8 +68,8 @@ export interface SSResult {
 }
 
 /**
- * なし・SSAA: 標本点ごとに色を計算して平均する。
- * MSAA: 覆う物は標本点ごとに調べ、色は画素の中心で物ごとに 1 回だけ計算する
+ * なし・SSAA: サンプル点ごとに色を計算して平均する。
+ * MSAA: 覆う物はサンプル点ごとに調べ、色は画素の中心で物ごとに 1 回だけ計算する
  */
 export function renderSS<S>(
   sc: Scene<S>,
@@ -358,16 +358,16 @@ export interface TaaResult {
   img: Float32Array;
   /** 今のフレームだけの 1 枚 */
   raw: Float32Array;
-  /** 最近の標本点のずれ（古い順） */
+  /** 最近のサンプル点のずれ（古い順） */
   jits: [number, number][];
 }
 
 /** TAA で前のフレームを残す割合 */
 const TAA_KEEP = 0.9;
-/** TAA の標本点のずれをくり返す数 */
+/** TAA のサンプル点のずれを繰り返す数 */
 const TAA_SEQ = 16;
 
-/** TAA: 毎フレーム標本点を少しずらし、前のフレームを動いた分だけずらして、周りの色の範囲に収めてから混ぜる */
+/** TAA: 毎フレームサンプル点を少しずらし、前のフレームを動いた分だけずらして、周りの色の範囲に収めてから混ぜる */
 export function taaMaker(): <S>(sc: Scene<S>, W: number, H: number, st: S) => TaaResult {
   let hist: Float32Array | null = null,
     W0 = 0,

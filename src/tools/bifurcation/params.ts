@@ -170,14 +170,14 @@ export const R: ParamDef & { k: Key } = {
   notation: 'plain',
   inputmode: 'decimal',
   format: plainF(6),
-  bad: '数を入れてください（例 3.5）',
+  bad: '数値を入力してください（例: 3.5）。',
 };
 
 export const X0: ParamDef & { k: Key } = {
   k: 'x0',
   nm: 'x0',
   sym: '<i>x</i><sub>0</sub>',
-  name: '初めの値',
+  name: '初期値',
   sub: 'クモの巣図と時系列の出発点',
   unit: '',
   ...x0Patch('logistic'),
@@ -186,11 +186,11 @@ export const X0: ParamDef & { k: Key } = {
   notation: 'plain',
   inputmode: 'decimal',
   format: plainF(4),
-  bad: '数を入れてください（例 0.3）',
+  bad: '数値を入力してください（例: 0.3）。',
 };
 
 /* ---------- 音 ---------- */
-/** 音量 [dB]（0 dB = 波形の最大がフルスケール）。既定値は音の枠の決まりの −30 dB */
+/** 音量 [dB]（0 dB = 波形の最大がフルスケール）。既定値は音のパネルの決まりの −30 dB */
 export const VOL: ParamDef & { k: Key } = {
   k: 'vol',
   nm: 'A',
@@ -211,7 +211,7 @@ export const VOL: ParamDef & { k: Key } = {
       w = Math.round(c);
     return [w, c === v ? '' : `${dbIn(v)} dB は範囲外のため${w === 0 ? '上限' : '下限'} ${dbIn(w)} dB にしました`];
   },
-  bad: '読めない値です（例 −6・−20）',
+  bad: '数値を入力してください（例: −6・−20）。',
   pre: [],
 };
 export const SND_MODES = [

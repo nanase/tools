@@ -43,7 +43,7 @@ export const padLen = (N: number): number => 2 ** (Math.ceil(Math.log2(Math.max(
 /** 角周波数 ω_k（式 (5)） */
 const omega = (k: number, M: number, dt: number) => ((k <= M / 2 ? k : k - M) * 2 * Math.PI) / (M * dt);
 
-/** 平均を引いて 0 で埋め、FFT した x̂（作業用の配列の写し） */
+/** 平均を引いて 0 で埋め、FFT した x̂（作業用の配列のコピー） */
 function spectrum(x: ArrayLike<number>, M: number): [Float64Array, Float64Array] {
   const N = x.length,
     p = plan(M);

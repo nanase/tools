@@ -9,7 +9,7 @@ export const SIGS: readonly (readonly [Sig, string])[] = [
   ['doppler', 'ドップラー'],
   ['blocks', '段'],
   ['bumps', '山'],
-  ['heavisine', '跳びのある正弦'],
+  ['heavisine', '不連続のある正弦波'],
   ['chirp', 'チャープ'],
   ['click', '低い音と打音'],
 ];

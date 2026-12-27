@@ -26,7 +26,7 @@
 .aa-split{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgb(0 0 0 / .5);pointer-events:none}
 .aa-tag[hidden],.aa-split[hidden],.aa-lpw[hidden],.aa-hint[hidden]{display:none}
 
-/* 拡大鏡: 映像の左下に重ねる。黄色の枠が映像の中の拡大している所 */
+/* 拡大鏡: 映像の左下に重ねる。黄色の枠線が映像の中の拡大している所 */
 .aa-lpw{position:absolute;left:8px;bottom:8px;width:34%;padding:4px;border-radius:4px;background:rgb(0 0 0 / .7);pointer-events:none}
 .aa-lpw canvas{width:100%;aspect-ratio:4/3}
 @media (--max-560){.aa-lpw{width:50%}}
@@ -52,11 +52,11 @@
 .aa-kind>span{color:var(--ink-2)}
 .aa-kind+.aa-kind{margin-top:4px}
 
-/* 年表: 選んでいる手法の行に地の色 */
+/* 年表: 選んでいる手法の行に背景色 */
 #aa-hist tr.sel td,#aa-hist tr.sel th{background:var(--inset)}
 #aa-hist td.y{font:500 13px var(--mono);white-space:nowrap}
 
-/* 全画面: 説明・映像・工程のボタンを縦に並べ、映像を残りの高さいっぱいに広げる。設定は浮かぶ枠（lib/ui/fullscreen.ts） */
+/* 全画面: 説明・映像・工程のボタンを縦に並べ、映像を残りの高さいっぱいに広げる。設定はフローティングパネル（lib/ui/fullscreen.ts） */
 .aa-stage.fs-on{display:flex;flex-direction:column;padding:8px 8px 4px;background:var(--bg)}
 .aa-stage.fs-on .aa-view{flex:1;min-height:0;aspect-ratio:auto}
 .aa-stage.fs-on .fs-pop .aa-aux{flex-wrap:wrap}

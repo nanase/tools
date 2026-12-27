@@ -1,4 +1,4 @@
-/** ボックス＝ミュラー法のページの入口: 地図で場所を選ぶ → 分布の計算 → 山・地図・計算結果 */
+/** ボックス＝ミュラー法のページのエントリポイント: 地図で場所を選ぶ → 分布の計算 → 山・地図・計算結果 */
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice, choice } from '@lib/ui/choice';
 import { $, setHtml, setText } from '@lib/ui/dom';

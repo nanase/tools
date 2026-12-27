@@ -71,7 +71,7 @@ export function palm(): Levels {
   return p.levels();
 }
 
-/** ガードレール（長さ 4 m・高さ 1 m のくり返し）。波形の板と支柱 */
+/** ガードレール（長さ 4 m・高さ 1 m の繰り返し）。波形の板と支柱 */
 export function guardrail(col: RGB = [226, 229, 230]): Levels {
   const p = pix(7, 6);
   p.rect(58, 44, 12, 84, (x) => mul([150, 156, 160], x < 62 ? 1.1 : 0.8));
@@ -84,7 +84,7 @@ export function guardrail(col: RGB = [226, 229, 230]): Levels {
   return p.levels();
 }
 
-/** 岩の壁（10 m × 10 m のくり返し） */
+/** 岩の壁（10 m × 10 m の繰り返し） */
 export function rock(): Levels {
   const p = pix(17, 18);
   p.fill((x, y) =>
@@ -209,7 +209,7 @@ export function lamp(col: RGB = [206, 212, 214], glow: RGB = [255, 240, 196]): L
   return p.levels();
 }
 
-/** 橋の欄干（長さ 4 m・高さ 1.2 m のくり返し） */
+/** 橋の欄干（長さ 4 m・高さ 1.2 m の繰り返し） */
 export function railing(col: RGB): Levels {
   const p = pix(53, 5);
   for (let x = 4; x < PX; x += 16) p.rect(x, 24, 4, 90, (a) => mul(col, a % 16 < 6 ? 0.95 : 0.7));
@@ -276,7 +276,7 @@ export function wire(): Levels {
   }
   return p.levels();
 }
-/** のり面を押さえるコンクリートの格子（5 m × 5 m のくり返し、ますは 2.5 m） */
+/** のり面を押さえるコンクリートの格子（5 m × 5 m の繰り返し、マスは 2.5 m） */
 export function lattice(): Levels {
   const p = pix(85, 12);
   p.fill((x, y) => {
@@ -288,7 +288,7 @@ export function lattice(): Levels {
   });
   return p.levels();
 }
-/** 鉄骨の斜材（長さ 10 m・高さ 6.5 m のくり返し） */
+/** 鉄骨の斜材（長さ 10 m・高さ 6.5 m の繰り返し） */
 export function truss(c: RGB): Levels {
   const p = pix(87, 5);
   p.line(0, 120, 64, 12, 7, mul(c, 0.86)).line(64, 12, 128, 120, 7, mul(c, 0.74));
@@ -330,7 +330,7 @@ export function portal(c: RGB): Levels {
 /** トンネルの天井の高さ [m]。x は中心からの横 */
 export const tube = (x: number): number =>
   x > 4.2 ? 3.4 + ((6 - x) / 1.8) * 1.8 : 5.2 + 1.2 * Math.sqrt(Math.max(0, 1 - (x / 4.2) ** 2));
-/** トンネルの内側の下の壁（5 m のくり返し） */
+/** トンネルの内側の下の壁（5 m の繰り返し） */
 export function tunnelWall(tile: RGB, stripe: RGB): Levels {
   const p = pix(93, 6);
   p.fill((x, y) =>
@@ -398,7 +398,7 @@ export function vending(): Levels {
   return p.levels();
 }
 
-/** ビルの壁（24 m × 24 m のくり返し）。灯る窓は乱数で決める。k は 0 四角い窓・1 横に長い窓・2 集合住宅 */
+/** ビルの壁（24 m × 24 m の繰り返し）。灯る窓は乱数で決める。k は 0 四角い窓・1 横に長い窓・2 集合住宅 */
 export function facade(k: 0 | 1 | 2, wall: RGB, on: RGB, rate: number, seed: number): Levels {
   const p = pix(seed, 6);
   p.fill(wall);
@@ -449,7 +449,7 @@ export function gantry(): Levels {
   }
   return p.levels();
 }
-/** 遮音壁（長さ 4 m・高さ 3.4 m のくり返し）。下はコンクリート、上は半透明の板 */
+/** 遮音壁（長さ 4 m・高さ 3.4 m の繰り返し）。下はコンクリート、上は半透明の板 */
 export function barrier(): Levels {
   const p = pix(133, 5);
   p.fill((x, y) => {

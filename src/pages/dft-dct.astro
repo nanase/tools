@@ -16,7 +16,7 @@ import Theory from '../tools/dft-dct/Theory.astro';
 
 const LEVELS = Array.from({ length: LAYERS }, (_, l) => l + 1);
 ---
-<ToolLayout id="dft-dct" note="画像は端末の中だけで処理して送信しません。">
+<ToolLayout id="dft-dct" note="画像は端末の中だけで処理し、送信しません。">
   <Fragment slot="desc">写真を縞模様の波に分け、細かさの違う {LAYERS} つの層にして重ねます。変換結果は 1 点が 1 つの波を表し、明るい点ほど写真に多く含まれる波です。</Fragment>
 
   <div class="tgrid">
@@ -44,7 +44,7 @@ const LEVELS = Array.from({ length: LAYERS }, (_, l) => l + 1);
         <div class="dct-tools" id="dct-tools">
           <div class="dct-use">
             <span id="dct-use">写真に使う波</span>
-            <Seg id="dct-hand" labelledby="dct-use" nosave choices={[['layers', '選んだ層'], ['in', '輪の内側'], ['out', '輪の外側'], ['pen', 'なぞった所']]} value="layers" />
+            <Seg id="dct-hand" labelledby="dct-use" nosave choices={[['layers', '選んだ層'], ['in', '輪の内側'], ['out', '輪の外側'], ['pen', 'なぞった範囲']]} value="layers" />
           </div>
           <LedToggle id="dct-spot" label="選んだ点の縞を重ねる" />
           <button type="button" class="tg" id="dct-again">層を順に重ねる</button>
@@ -67,7 +67,7 @@ const LEVELS = Array.from({ length: LAYERS }, (_, l) => l + 1);
     <Panel hid="hd-set" title="画像">
       <div class="ptab dct-set" id="dct-set">
         <ChoiceRow k="photo" name="画像" layout="chips" choices={[...PHOTOS.map((p) => [p.id, p.name] as const), [OWN, '自分の画像']]} value={PHOTO0} />
-        <FilePick btnId="dct-file-btn" inId="dct-file" msgId="dct-file-msg" accept="image/*" name="自分の画像" sub="中央を正方形に切り取ります。透明な所は白になります。写真の上へのドロップもできます。" />
+        <FilePick btnId="dct-file-btn" inId="dct-file" msgId="dct-file-msg" accept="image/*" name="自分の画像" sub="中央を正方形に切り取ります。透明な部分は白になります。写真の上にドロップしても読み込めます。" />
       </div>
     </Panel>
 

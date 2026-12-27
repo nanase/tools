@@ -14,7 +14,7 @@ export interface Sig {
   v: Float64Array;
 }
 export const sig = (t0: number, dt: number, v: ArrayLike<number>): Sig => ({ t0, dt, v: Float64Array.from(v) });
-/** 最後の標本の時刻 */
+/** 最後のサンプルの時刻 */
 export const tEnd = (s: Sig): number => s.t0 + (s.v.length - 1) * s.dt;
 
 /**
@@ -87,14 +87,14 @@ export function area(s: Sig): number {
   return a * s.dt;
 }
 
-/** 長さ L の円状畳み込み（x と h は先頭から並べ、L を超えた分は頭へ回す。JOS MDFT「Convolution Theorem」の ⊛） */
+/** 長さ L の円状畳み込み（x と h は先頭から並べ、L を超えた分は先頭へ回す。JOS MDFT「Convolution Theorem」の ⊛） */
 export function cconv(x: ArrayLike<number>, h: ArrayLike<number>, L: number): Float64Array {
   const y = new Float64Array(L);
   for (let i = 0; i < x.length; i++) for (let j = 0; j < h.length; j++) y[(((i + j) % L) + L) % L] += x[i] * h[j];
   return y;
 }
 
-/** L 点（2 の累乗）の DFT。足りない分は 0 で埋め、長い分は頭へ回して足す（円状に折り返す） */
+/** L 点（2 の累乗）の DFT。足りない分は 0 で埋め、長い分は先頭へ回して足す（円状に折り返す） */
 export function dft(v: ArrayLike<number>, L: number): { re: Float64Array; im: Float64Array } {
   const p = plan(L);
   p.re.fill(0);
@@ -127,7 +127,7 @@ export type Shape = 'rect' | 'tri' | 'exp' | 'gauss' | 'delta' | 'echo' | 'step'
 /**
  * 形 kind を幅 w で、時刻 0 から（ガウスと三角は 0 を中心に）描いた値。
  * 連続では delta は面積 1 の 1 刻みの柱（高さ 1/dt）、離散では 1。
- * area を真にすると面積を 1 にそろえる（ぼかしの核）
+ * area を真にすると面積を 1 にそろえる（ぼかしのカーネル）
  */
 export function shape(kind: Shape, w: number, t0: number, n: number, dt: number, normArea = false): Sig {
   const v = new Float64Array(n),

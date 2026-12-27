@@ -66,7 +66,7 @@ const glLoss = watchGLLoss(
 );
 function noGl(e: unknown): void {
   noWebGl = true;
-  glLoss.fail(e, 'このブラウザでは WebGL2 の浮動小数点テクスチャが使えないため表示できません。');
+  glLoss.fail(e, 'このブラウザでは WebGL2 の浮動小数点テクスチャを使えないため、画像を表示できません。');
 }
 try {
   const r = new PathRenderer(glCanvas);

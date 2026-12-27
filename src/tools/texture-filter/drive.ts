@@ -6,7 +6,7 @@
 import { JA65 } from '@lib/acoustics/engine/spec';
 import { lcgAnsiC31Step } from '@lib/num/rng';
 
-/** 道路のテクスチャ 1 枚が覆う横幅と長さ [m]。横は端で止め、縦はくり返す */
+/** 道路のテクスチャ 1 枚が覆う横幅と長さ [m]。横は端で止め、縦は繰り返す */
 export const ROAD_W = 16;
 export const ROAD_L = 20;
 /** 走る位置: 左車線の中心 [m]（道の中心から左が負）。カメラはバイクに乗っている人の目 */
@@ -32,7 +32,7 @@ export interface Tree {
   h: number;
   k: 0 | 1;
 }
-/** 並木道の木の並びがくり返す長さ [m] と、描く遠さ [m] */
+/** 並木道の木の並びが繰り返す長さ [m] と、描く遠さ [m] */
 export const TREE_PERIOD = 300;
 export const TREE_FAR = 260;
 /** 並木道の両側に並べる木（決まった乱数で作る） */

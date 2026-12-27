@@ -72,7 +72,7 @@ export function drawLabel(g: CanvasRenderingContext2D, text: string, x: number, 
   g.fillStyle = o.color ?? '#e6e8e4';
   g.fillText(text, x, y);
 }
-/** 立つ場所の印。惑星の図と断面図で同じ形にする */
+/** 立つ場所のマーク。惑星の図と断面図で同じ形にする */
 export function drawSpot(g: CanvasRenderingContext2D, x: number, y: number, r: number): void {
   g.beginPath();
   g.arc(x, y, r, 0, 7);

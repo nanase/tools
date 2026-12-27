@@ -2,7 +2,7 @@
 import { clamp } from '@lib/num/clamp';
 import type { Side } from './msg';
 
-/** 波の番号。DFT は写真の幅と高さの中のくり返しの回数（負は逆向き）、DCT はその 2 倍 */
+/** 波の番号。DFT は写真の幅と高さの中の繰り返しの回数（負は逆向き）、DCT はその 2 倍 */
 export interface Spot {
   u: number;
   v: number;
@@ -26,7 +26,7 @@ export function mirror(kind: Side, n: number, { u, v }: Spot): Spot | null {
     m = { u: back(u), v: back(v) };
   return m.u === u && m.v === v ? null : m;
 }
-/** 写真の幅と同じ長さの中でくり返す回数 */
+/** 写真の幅と同じ長さの中で繰り返す回数 */
 export const cycles = (kind: Side, { u, v }: Spot): number => Math.hypot(u, v) / (kind ? 2 : 1);
 
 /** 同じ細かさと傾きの波を、もう一方の変換の番号で表す。DCT から DFT へは右下がりの向きで写す */
@@ -38,7 +38,7 @@ export function carry(to: Side, n: number, { u, v }: Spot): Spot {
 
 /**
  * 縞の濃さ（−1〜1）を 1 行ずつ求める。x と y は写真の左上の角から測った位置（画素）で、写真の外側にもそのまま続く。
- * DFT は並べた写真と同じくり返しに、DCT は端で折り返した形になる
+ * DFT は並べた写真と同じ繰り返しに、DCT は端で折り返した形になる
  */
 export function waveRows(
   kind: Side,

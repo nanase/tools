@@ -1,5 +1,5 @@
 /**
- * DFT と DCT のページの入口。写真全体を 2 次元の DFT と DCT にかけ、波の細かさで 6 つの層に分けて重ねる。
+ * DFT と DCT のページのエントリポイント。写真全体を 2 次元の DFT と DCT にかけ、波の細かさで 6 つの層に分けて重ねる。
  * 計算は core.ts（頼み方は engine.ts）、絵は draw.ts、画像の読み込みは photos.ts にある
  */
 import { bindFileInput, loadImageElement } from '@lib/imgfmt/file';
@@ -122,7 +122,7 @@ function swap(): void {
     if (intro < 0 && source) s.pic.getContext('2d')?.drawImage(source, 0, 0);
   }
 }
-/** 写真となぞった所を渡し、計算を初めから頼む */
+/** 写真となぞった範囲を渡し、計算を初めから頼む */
 function handOver(): void {
   const x = source?.getContext('2d', { willReadFrequently: true });
   if (!x || engine.dead) return;
@@ -147,7 +147,7 @@ function face(l: number): void {
   const c = sides[kind].tile[l];
   if (c) thumb(l).getContext('2d')?.drawImage(c, 0, 0);
 }
-/** 写真の左下の知らせ */
+/** 写真の左下のメッセージ */
 function label(): void {
   const m = sides[kind].made;
   if (!m) return;
@@ -167,16 +167,16 @@ function label(): void {
 function note(): void {
   setText('#dct-edge', kind ? 'DCT は裏返した写真が並ぶとみなす' : 'DFT は同じ写真が並ぶとみなす');
   const empty = mode === 'pen' && !trail.length;
-  setText('#dct-note', empty ? '変換結果をなぞると、なぞった所の波で写真を描く' : aim ? noteEdge() : noteHand());
+  setText('#dct-note', empty ? '変換結果をなぞると、なぞった範囲の波で写真を描く' : aim ? noteEdge() : noteHand());
 }
 function noteEdge(): string {
   if (joined === null) return '';
   if (photoId === 'stripe')
-    return kind ? '縞が境目で折れ曲がるので多くの波が要る' : '縞が境目でつながるので少ない波で表せる';
-  if (kind) return '境目に明るさの段差がなく、段差を表すための波も要らない';
+    return kind ? '縞が境目で折れ曲がるので多くの波が必要' : '縞が境目でつながるので少ない波で表せる';
+  if (kind) return '境目に明るさの段差がなく、段差を表すための波も必要ない';
   return joined
     ? '境目がほぼつながり、段差を表すための波は少ない'
-    : '写真の赤は境目の明るさの段差、変換結果の赤は段差を表すのに要る波';
+    : '写真の赤は境目の明るさの段差、変換結果の赤は段差を表すのに必要な波';
 }
 function noteHand(): string {
   if (hand !== 'spot') return '';
@@ -372,7 +372,7 @@ function use(m: Mode): void {
   readOut();
   loop.start();
 }
-/** 選んだ層で写真を描く。輪をつかめば輪の内側に替わるように、「輪の外側」と「なぞった所」はやめる */
+/** 選んだ層で写真を描く。輪をつかめば輪の内側に替わるように、「輪の外側」と「なぞった範囲」はやめる */
 function byLayers(): void {
   mode = 'layers';
   if (hand === 'out' || hand === 'pen') setHand('in');
@@ -704,7 +704,7 @@ bindFileInput($('#dct-file-btn'), $<HTMLInputElement>('#dct-file'), [stage, setu
     tell(f.name);
     show(OWN, pic);
   } catch {
-    if (mine === pick) tell(`${f.name} を画像として読めませんでした。`, true);
+    if (mine === pick) tell(`${f.name} を画像として読み込めませんでした。`, true);
   }
 });
 const photo$ = new Choice<string>($('#p-photo'), (v) => void choose(v));

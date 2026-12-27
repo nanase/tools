@@ -18,7 +18,7 @@ export interface Sheets {
   made: Made | null;
   ready: boolean;
 }
-/** なぞった点。[くり返しの回数の横, 縦, 太さ, なぞった絵] */
+/** なぞった点。[繰り返しの回数の横, 縦, 太さ, なぞった画像] */
 export type Mark = [x: number, y: number, r: number, from: Side];
 
 export interface View {
@@ -28,7 +28,7 @@ export interface View {
   mode: Mode;
   /** 層ごとの重み */
   w: readonly number[];
-  /** 輪の大きさ（くり返しの回数） */
+  /** 輪の大きさ（繰り返しの回数） */
   ring: number;
   /** 写真の外側を見せる進み（0〜1） */
   zoom: number;
@@ -42,9 +42,9 @@ export interface View {
   knob: { r: number; angle: number } | null;
   /** 選んだ点の縞。写真に縞を重ねる */
   spot: Spot | null;
-  /** 指した所に印を付ける */
+  /** ポインタの位置にマークを付ける */
   pin: boolean;
-  /** 図だけを見せる。輪や印を描かない */
+  /** 図だけを見せる。輪やマークを描かない */
   bare: boolean;
 }
 
@@ -91,7 +91,7 @@ export function drawPhoto(cv: HTMLCanvasElement, sides: readonly Sheets[], v: Vi
 /** 写真を並べる。DFT から DCT へ切り替わるにつれて、隣の写真が裏返る */
 function spread(g: G, pic: HTMLCanvasElement, alpha: number, { n, zoom, turn }: View): void {
   const R = zoom > 0 ? 2 : 0,
-    /* 隣との間に地の色が透けないよう、画面の 0.6 画素ずつ重ねる（両側で 1 画素を超えないと透ける） */
+    /* 隣との間に背景色が透けないよう、画面の 0.6 画素ずつ重ねる（両側で 1 画素を超えないと透ける） */
     lap = zoom > 0 ? 0.6 / g.getTransform().a : 0;
   for (let j = -R; j <= R; j++)
     for (let i = -R; i <= R; i++) {
@@ -141,7 +141,7 @@ class Cloth {
   private readonly cv = sheet(1);
   private key = '';
   private px = new ImageData(1, 1);
-  /** 一辺 w の縞。写真の (x0, y0) から、1 升に step 画素ずつ進む */
+  /** 一辺 w の縞。写真の (x0, y0) から、1 マスに step 画素ずつ進む */
   get(kind: Side, n: number, spot: Spot, w: number, x0: number, y0: number, step: number): HTMLCanvasElement {
     const key = [kind, n, spot.u, spot.v, w, x0, y0, step].join();
     if (key === this.key) return this.cv;
@@ -223,7 +223,7 @@ export function drawChart(cv: HTMLCanvasElement, sides: readonly Sheets[], v: Vi
   g.globalAlpha = 1;
   if (v.spot && v.pin) pin(g, S, v, v.spot);
 }
-/** 指した所の印。DFT では、同じ縞になる反対側の点にも細い印を付ける */
+/** ポインタの位置のマーク。DFT では、同じ縞になる反対側の点にも細いマークを付ける */
 function pin(g: G, S: number, { n, kind }: View, spot: Spot): void {
   const twin = mirror(kind, n, spot);
   for (const [at, r] of [
@@ -244,7 +244,7 @@ function pin(g: G, S: number, { n, kind }: View, spot: Spot): void {
 }
 /** 使っている波の所だけ、色つきの絵を重ねる。k は描く変換で、切り替わりの間は両方を描く */
 function result(g: G, S: number, s: Sheets, k: Side, alpha: number, v: View): void {
-  /** いちばんゆるやかな波の位置と、くり返しの回数 1 つ分の長さ */
+  /** いちばんゆるやかな波の位置と、繰り返しの回数 1 つ分の長さ */
   const mid = k ? 0 : S / 2,
     u = ((k ? 2 : 1) * S) / v.n,
     whole = 2 * v.n,
@@ -354,7 +354,7 @@ function knob(g: G, mid: number, r: number, angle: number, k: Side): void {
 }
 
 let stencil: HTMLCanvasElement | null = null;
-/** なぞった所だけを残した色つきの絵。なぞった丸を別の絵に描き、それを型にして切り抜く */
+/** なぞった範囲だけを残したカラーの画像。なぞった丸を別の画像に描き、それをマスクにして切り抜く */
 function traced(
   S: number,
   s: Sheets,

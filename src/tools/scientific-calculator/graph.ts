@@ -657,7 +657,7 @@ export function graph(app: App): Tool & { show(a: number, b: number): void } {
   new ResizeObserver(() => {
     if (svg.clientWidth && svg.clientWidth !== W) draw();
   }).observe(svg);
-  /** 動かす数に、式の中で印を付ける */
+  /** 動かす数に、式の中でマークを付ける */
   function place(): void {
     if (!t || body.hidden) return;
     for (const q of document.querySelectorAll('#sci-line .sci-knob')) q.classList.remove('sci-knob');

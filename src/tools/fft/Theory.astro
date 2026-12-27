@@ -30,7 +30,7 @@ const OPS = [8, 16, 64, 1024, 65536].map((n) => {
 </div>
 <ul class="tl">
   <li>そのまま計算すると、<math><mi>N</mi></math> 個の出力それぞれに <math><mi>N</mi></math> 回の掛け算。合わせて <math><msup><mi>N</mi><mn>2</mn></msup></math> 回<Cite n={1} /></li>
-  <li>このページは速く計算する仕組みだけを扱う</li>
+  <li>このページでは速く計算するしくみだけを扱う</li>
 </ul>
 
 <h3>半分に分ける</h3>
@@ -79,7 +79,7 @@ const OPS = [8, 16, 64, 1024, 65536].map((n) => {
 <ul class="tl">
   <li>偶数と奇数に分けることを繰り返すと、入力は番号の 2 進数を逆に読んだ順に並ぶ<Cite n={1} /><Cite n={5} /></li>
   <li>時間間引きは並べ替えが先、周波数間引きは後<Cite n={6} /></li>
-  <li>2 回反転すると戻る。入れ替えは対ごとに 1 回</li>
+  <li>2 回反転すると戻る。入れ替えは 1 組につき 1 回</li>
 </ul>
 
 <h3>途中の値</h3>
@@ -99,7 +99,7 @@ const OPS = [8, 16, 64, 1024, 65536].map((n) => {
 <ul class="tl">
   <li>実数の演算の数は、複素数の掛け算を実数の掛け算 4 回と足し算 2 回とし、<math set:html={`${W(N, '<mn>0</mn>')}<mo>=</mo><mn>1</mn>`} /> と <math set:html={`${W(N, `<mi>N</mi><mo>/</mo><mn>4</mn>`)}<mo>=</mo><mo>−</mo><mi>i</mi>`} /> は掛けず、<math set:html={W(N, `<mi>N</mi><mo>/</mo><mn>8</mn>`)} /> の向きは 2 回で済ませた数。<math><mn>2</mn><mi>N</mi><msub><mi>log</mi><mn>2</mn></msub><mi>N</mi><mo>−</mo><mn>7</mn><mi>N</mi><mo>+</mo><mn>12</mn></math> と <math><mn>3</mn><mi>N</mi><msub><mi>log</mi><mn>2</mn></msub><mi>N</mi><mo>−</mo><mn>3</mn><mi>N</mi><mo>+</mo><mn>4</mn></math>（表 8.5.1）<Cite n={6} /></li>
   <li>複素数の掛け算を実数の掛け算 3 回と足し算 3 回で数えると <math><mfrac><mn>3</mn><mn>2</mn></mfrac><mi>N</mi><msub><mi>log</mi><mn>2</mn></msub><mi>N</mi><mo>−</mo><mn>5</mn><mi>N</mi><mo>+</mo><mn>8</mn></math> と <math><mfrac><mn>7</mn><mn>2</mn></mfrac><mi>N</mi><msub><mi>log</mi><mn>2</mn></msub><mi>N</mi><mo>−</mo><mn>5</mn><mi>N</mi><mo>+</mo><mn>8</mn></math>（式 (25)、表 1・2）<Cite n={4} /></li>
-  <li>すべて掛けると <math><mn>5</mn><mi>N</mi><msub><mi>log</mi><mn>2</mn></msub><mi>N</mi></math>。FFTW は速さの目安にこの数を使う<Cite n={8} /></li>
+  <li>回転因子をすべて掛けると <math><mn>5</mn><mi>N</mi><msub><mi>log</mi><mn>2</mn></msub><mi>N</mi></math>。FFTW は速さの目安にこの数を使う<Cite n={8} /></li>
   <li>100 MHz の Pentium で 1,024 点の DFT は約 25 s、FFT は約 70 ms<Cite n={5} /></li>
 </ul>
 
@@ -125,7 +125,7 @@ const OPS = [8, 16, 64, 1024, 65536].map((n) => {
 <h3>歴史</h3>
 <ul class="tl">
   <li>1805 年ごろ、Gauss が小惑星の軌道の計算で同じ分け方を使った。死後 1866 年に出版<Cite n={3} /></li>
-  <li>1965 年、Cooley と Tukey が計算機のアルゴリズムとして発表<Cite n={1} /></li>
+  <li>1965 年、Cooley と Tukey がコンピュータ向けのアルゴリズムとして発表<Cite n={1} /></li>
   <li>1966 年、Gentleman と Sande が回転因子を後で掛ける形を示した<Cite n={2} /></li>
 </ul>
 
@@ -138,9 +138,9 @@ const OPS = [8, 16, 64, 1024, 65536].map((n) => {
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">
-  <li>FFT はスペクトラムアナライザと同じ実装（並べ替えの表と回転因子の表）。図はそれを段ごとに止めて記録したもの</li>
+  <li>FFT はスペクトラムアナライザと同じ実装（並べ替えの表と回転因子の表）。図は段ごとの途中の値を記録したもの</li>
   <li>節点の矢印は列ごとに最大の大きさで割って描く</li>
-  <li>拡大の図は今のバタフライ 1 つを複素平面に描く</li><li>時間間引きは b を回してから足し引き、周波数間引きは足し引きしてから差を回す</li><li>縮尺は 5 つの点（a・b・回した値・和・差）が入る大きさ</li>
+  <li>拡大の図は実行中のバタフライ 1 つを複素平面に描く</li><li>時間間引きは b を回してから足し引き、周波数間引きは足し引きしてから差を回す</li><li>縮尺は 5 つの点（a・b・回した値・和・差）が入る大きさ</li>
   <li>「複素数の掛け算」は回転因子が 1 でも数える。実数の演算の数は自明な回転因子を除く</li>
 </ul>
 

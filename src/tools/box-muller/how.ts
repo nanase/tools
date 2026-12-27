@@ -58,7 +58,7 @@ function law(p: number, y: number, x: number, base: number, k: number, h: number
   return path('bm-cv', line(ps));
 }
 
-/* 1: 0 から 1 までの目盛りの上の 2 つの値。薄い印は、ほかのときに出た値 */
+/* 1: 0 から 1 までの目盛りの上の 2 つの値。薄いマークは、ほかのときに出た値 */
 const U1 = 0.3,
   U2 = 0.35;
 const S0 = 34,

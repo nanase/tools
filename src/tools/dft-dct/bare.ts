@@ -27,7 +27,7 @@ export class Bare {
     private readonly onChange: () => void,
   ) {
     root.addEventListener('pointermove', (e) => {
-      /* 操作が消えると、マウスが止まっていても同じ位置の知らせが来る */
+      /* 操作が消えると、マウスが止まっていても同じ位置のイベントが来る */
       const at = `${e.clientX},${e.clientY}`;
       if (!this.on || at === this.last) return;
       this.last = at;

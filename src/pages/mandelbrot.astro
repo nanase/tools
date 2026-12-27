@@ -25,8 +25,8 @@ const SLIDERS = [
   ['mb-shade', '陰影', 0, 1, 0.01, 0.5],
 ] as const;
 ---
-<ToolLayout id="mandelbrot" note="GPU の単精度と摂動法で描いた絵です。">
-  <Fragment slot="desc">式を変えながら、フラクタルを深く拡大します。</Fragment>
+<ToolLayout id="mandelbrot" note="図は GPU の単精度の計算と摂動法で描いています。">
+  <Fragment slot="desc">式を変えながらフラクタルを深く拡大します。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-fig" title="複素平面" class="a-fig" fixed>
@@ -57,7 +57,7 @@ const SLIDERS = [
         <div class="mb-fcol">
           <div class="mb-flt" id="mb-p-fm" hidden>
             <div class="mb-fm" id="mb-fm" aria-live="polite"></div>
-            <canvas class="mb-pad" id="mb-pad" role="img" aria-label="式の板。四隅がマンデルブロ・バーニングシップ・セルティック・バッファロー"></canvas>
+            <canvas class="mb-pad" id="mb-pad" role="img" aria-label="式のパッド。四隅がマンデルブロ・バーニングシップ・セルティック・バッファロー"></canvas>
             <div class="mb-row"><label for="mb-p">べき</label><input type="range" id="mb-p" min="1.5" max="8" step="0.01" value="2"><span class="mb-v" id="mb-pv">z²</span></div>
             <div class="mb-btns">
               <button type="button" class="mb-tg" id="mb-conj" aria-pressed="false"><span class="led" aria-hidden="true"></span>共役</button>

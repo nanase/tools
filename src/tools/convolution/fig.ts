@@ -1,6 +1,6 @@
 /**
  * 畳み込みのページの図（SVG を組み立てる）: 重ねて滑らせる図・入力の側からの図・出力 y(t)・
- * 入力と核の小さい図・振幅スペクトル。連続のインパルス（高さ 1/dt）は矢印で、高さは面積で描く
+ * 入力とカーネルの小さい図・振幅スペクトル。連続のインパルス（高さ 1/dt）は矢印で、高さは面積で描く
  */
 import { clamp } from '@lib/num/clamp';
 import { svgEl } from '@lib/ui/dom';
@@ -29,7 +29,7 @@ export function nice(v: number): number {
 const BIG = 8;
 const tv = (s: Sig, i: number) => s.t0 + i * s.dt;
 
-/** 図の枠: 目盛りと軸。X・Y は値から座標へ */
+/** 図の枠線: 目盛りと軸。X・Y は値から座標へ */
 export interface Frame {
   X: (t: number) => number;
   Y: (v: number) => number;
@@ -43,7 +43,7 @@ export interface Frame {
   yr: readonly number[];
 }
 const FR = new WeakMap<SVGSVGElement, Frame>();
-/** 小さい図の枠（なぞって描くときに座標を値へ戻す） */
+/** 小さい図の範囲（なぞって描くときに座標を値へ戻す） */
 export const frameOf = (svg: SVGSVGElement): Frame | undefined => FR.get(svg);
 
 function frame(
@@ -196,7 +196,7 @@ export interface Fig {
   flip: boolean;
   x: Sig;
   h: Sig;
-  /** 滑らせる核（相関では h を反転したもの） */
+  /** 滑らせるカーネル（相関では h を反転したもの） */
   hh: Sig;
   y: Sig;
   /** 図の横軸と、滑らせる範囲 */
@@ -204,7 +204,7 @@ export interface Fig {
   tr: readonly number[];
   /** 大きい図の横の幅（viewBox の単位）。狭い画面では小さくして文字を読める大きさにする */
   w: number;
-  /** 縦の幅: 入力と核、出力、積 */
+  /** 縦の幅: 入力とカーネル、出力、積 */
   ax: number;
   ay: number;
   ap: number;
@@ -228,7 +228,7 @@ export function overlay(svg: SVGSVGElement, F: Fig, h: number): number {
   return sl.area;
 }
 
-/** 入力の側から: 入力の各点（連続では 0.25 ごとの帯）が出す核の写しと、t までに出た写しの和 */
+/** 入力側から: 入力の各点（連続では 0.25 ごとの区間）が作るカーネルのコピーと、t までに作ったコピーの和 */
 export function inputSide(svg: SVGSVGElement, F: Fig, h: number): void {
   const { x, hh, y, ay, mode } = F,
     v = F.view,
@@ -248,7 +248,7 @@ export function inputSide(svg: SVGSVGElement, F: Fig, h: number): void {
     if (mode === 'd') stems(f, xs, ys, 'cv-c', 'cv-dc', svg);
     else if (!ys.some((q) => Math.abs(q) >= BIG)) line(f, xs, ys, 'cv-c', svg);
   }
-  /* 和は細かい刻みのまま、t までに出た分を足す（写しの帯は見せるためだけの粗さ） */
+  /* 和は細かい刻みのまま、t までに出た分を足す（コピーの区間は見せるためだけの粗さ） */
   const acc = new Float64Array(y.v.length);
   for (let i = 0; i < x.v.length; i++) {
     const tau = tv(x, i),
@@ -292,7 +292,7 @@ export function output(svg: SVGSVGElement, F: Fig, yt: number, h: number): void 
   axis(f, 't', svg);
 }
 
-/** 入力か核の小さい図（なぞって描く） */
+/** 入力かカーネルの小さい図（なぞって描く） */
 export function mini(svg: SVGSVGElement, F: Fig, which: Which, grid: readonly number[]): void {
   const s = which === 'x' ? F.x : F.h,
     xr = [grid[0], grid[0] + (grid[2] - 1) * grid[1]],

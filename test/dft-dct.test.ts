@@ -133,7 +133,7 @@ describe('端の段差を表す波', () => {
   it('段差のない絵には、段差を表す波がない', () => {
     expect(share(100, 0, 0, 0, -1)).toBe(0);
   });
-  it('端までちょうどくり返す縞はつながり、横へ一様に明るくなる絵と上下だけ違う絵はつながらない', () => {
+  it('端までちょうど繰り返す縞はつながり、横へ一様に明るくなる画像と上下だけ違う画像はつながらない', () => {
     const m = 256,
       px = stripes(m),
       grey = Float32Array.from({ length: m * m }, (_, i) => px[4 * i]);
@@ -159,7 +159,7 @@ describe('写真の計算', () => {
     got: Reply[] = [];
   let no = 0;
   core.connect((m) => got.push(m));
-  /** 条件に合う返事が届くまで待つ */
+  /** 条件に合う応答が届くまで待つ */
   async function until<T extends Reply>(ok: (m: Reply) => boolean): Promise<T> {
     for (let i = 0; i < 4000; i++) {
       const m = got.find((x) => ok(x));
@@ -290,7 +290,7 @@ describe('写真の計算', () => {
       expect(off).toBeLessThan(3);
     }
   });
-  it('なぞった所は、写真を替えると消える', async () => {
+  it('なぞった範囲は、写真を替えると消える', async () => {
     await load();
     core.take({ t: 'dabs', kind: 0, at: [[20, 10]], r: 7 });
     expect(
@@ -386,7 +386,7 @@ describe('選んだ点の縞', () => {
         expect(spotAt(kind, 512, ...placeOf(kind, 512, s))).toEqual(s);
       }
   });
-  it('くり返しの回数は、縞の山を数えた値と合う', () => {
+  it('繰り返しの回数は、縞の山を数えた値と合う', () => {
     /** 端から端までに、濃さが 0 を下から上へ横切る回数 */
     const count = (kind: 0 | 1, u: number): number => {
       const line = new Float32Array(1000);
@@ -398,7 +398,7 @@ describe('選んだ点の縞', () => {
     expect(cycles(0, { u: 3, v: -4 })).toBe(5);
     expect(cycles(1, { u: 1, v: 0 })).toBe(0.5);
   });
-  it('写真の外側では、DFT の縞は同じ写真のくり返しに、DCT の縞は端での折り返しになる', () => {
+  it('写真の外側では、DFT の縞は同じ写真の繰り返しに、DCT の縞は端での折り返しになる', () => {
     const row = (kind: 0 | 1): Float32Array => {
       const line = new Float32Array(3 * n);
       waveRows(kind, n, { u: 5, v: 0 }, 3 * n, -n, 0, 1)(0, line);
@@ -529,13 +529,13 @@ describe('計算の頼み先', () => {
   });
 });
 
-describe('見本と切り取り', () => {
+describe('サンプル画像と切り取り', () => {
   it('中央の正方形を切り取る', () => {
     expect(middle(1600, 900)).toEqual([350, 0, 900]);
     expect(middle(700, 2000)).toEqual([0, 650, 700]);
     expect(middle(5, 5)).toEqual([0, 0, 5]);
   });
-  it('見本の id は重ならず、初めの見本がある', () => {
+  it('サンプル画像の id は重ならず、最初のサンプル画像がある', () => {
     const ids = PHOTOS.map((p) => p.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toContain(PHOTO0);

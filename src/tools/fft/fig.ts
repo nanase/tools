@@ -1,6 +1,6 @@
 /**
  * FFT のページの図（SVG と式の HTML を組み立てる）: バタフライ図・今のバタフライの拡大（複素平面）・
- * 図の下の式・入力の棒。値は文字列にして innerHTML で入れる（入る文字は数と固定の語だけ）
+ * 図の下の式・入力のバー。値は文字列にして innerHTML で入れる（入る文字は数と固定の語だけ）
  */
 import { plan } from '@lib/dsp/fft';
 import { twKind } from './count';
@@ -81,7 +81,7 @@ const colMax = (f: Flow, c: number) => {
 /* ---------- バタフライ図 ---------- */
 interface Geo {
   W: number;
-  /** 枠の幅（図がこれより広いと横にスクロールする） */
+  /** パネルの幅（図がこれより広いと横にスクロールする） */
   W0: number;
   H: number;
   narrow: boolean;
@@ -134,7 +134,7 @@ export interface BfFig {
   ob: SVGRectElement[];
   dots: SVGGElement;
 }
-/** 図の骨組みを作る（点の数・間引き・入力・幅が変わったとき）。W0 は枠の幅 */
+/** 図の骨組みを作る（点の数・間引き・入力・幅が変わったとき）。W0 はパネルの幅 */
 export function buildBf(svg: SVGSVGElement, R: Run, W0: number): BfFig {
   const { N, m } = R.f,
     g = geo(N, m, W0),
@@ -143,7 +143,7 @@ export function buildBf(svg: SVGSVGElement, R: Run, W0: number): BfFig {
   svg.style.width = g.W > g.W0 ? `${g.W}px` : '';
   svg.classList.toggle('nw', g.narrow);
   let h = '';
-  /* 同じ部分 DFT に入る行の帯（1 つおき） */
+  /* 同じ部分 DFT に入る行の背景（1 つおき） */
   for (let c = 0; c < g.cols; c++) {
     const seen = new Set<number>();
     for (let r = 0; r < N; r++) {
@@ -220,7 +220,7 @@ export function buildBf(svg: SVGSVGElement, R: Run, W0: number): BfFig {
 const cls = (el: Element, c: string) => {
   if (el.getAttribute('class') !== c) el.setAttribute('class', c);
 };
-/** 今の進み具合で、節点・線・出力の棒・線をたどる点を描く */
+/** 今の進み具合で、節点・線・出力のバー・線をたどる点を描く */
 export function drawBf(B: BfFig, R: Run, V: View): void {
   const { g } = B,
     { f, ops } = R,
@@ -353,14 +353,14 @@ export function fxHtml(R: Run, V: View): string {
 }
 
 /* ---------- 拡大（今のバタフライを複素平面で） ---------- */
-/** 文字の枠（(x, y) は中心） */
+/** 文字の範囲（(x, y) は中心） */
 interface Box {
   x: number;
   y: number;
   w: number;
   h: number;
 }
-/** 名前の札。(ax, ay) の点に添え、(x, y) は札の中心 */
+/** 名前のラベル。(ax, ay) の点に添え、(x, y) はラベルの中心 */
 interface Tag extends Box {
   html: string;
   cls: string;
@@ -368,9 +368,9 @@ interface Tag extends Box {
   ax: number;
   ay: number;
 }
-/** 札の幅の見積もり（15px の等幅の太字。和文は 1 字 15px） */
+/** ラベルの幅の見積もり（15px の等幅の太字。和文は 1 字 15px） */
 const textW = (t: string) => [...t].reduce((a, c) => a + (c.charCodeAt(0) > 0x2000 && c !== '·' ? 15 : 9), 4);
-/** 点 (ax, ay) から向き (dx, dy)（SVG の座標）の先に札を置く。向きがなければ右上 */
+/** 点 (ax, ay) から向き (dx, dy)（SVG の座標）の先にラベルを置く。向きがなければ右上 */
 function tag(
   html: string,
   cls: string,
@@ -389,8 +389,8 @@ function tag(
   return { html, cls, col, ax, ay, x: ax + ux * d, y: ay + uy * d, w, h };
 }
 /**
- * 札を重ならないように押し広げて描く。fixed は動かない文字の枠 [中心 x, 中心 y, 幅, 高さ]。
- * 重なった 2 つは、重なりの小さい向きへ離す。置きたい所から離れた札には細い線を引く
+ * ラベルを重ならないように広げて描く。fixed は動かない文字の範囲 [中心 x, 中心 y, 幅, 高さ]。
+ * 重なった 2 つは、重なりの小さい向きへ離す。置きたい位置から離れたラベルには細い線を引く
  */
 function placeTags(tags: Tag[], fixed: [number, number, number, number][]): string {
   const S = 300,
@@ -401,7 +401,7 @@ function placeTags(tags: Tag[], fixed: [number, number, number, number][]): stri
     },
     inside = (t: Box, x: number, y: number) =>
       x >= t.w / 2 + 2 && x <= S - t.w / 2 - 2 && y >= t.h / 2 + 2 && y <= S - t.h / 2 - 2,
-    /* 重なった 2 つを、上下左右のうち枠の中に収まる最も短い動きで離す（both は半分ずつ動かす） */
+    /* 重なった 2 つを、上下左右のうち範囲の中に収まる最も短い動きで離す（both は半分ずつ動かす） */
     push = (a: Tag, b: Box, both: boolean) => {
       const gx = (a.w + b.w) / 2 + 3,
         gy = (a.h + b.h) / 2 + 1;
@@ -437,7 +437,7 @@ function placeTags(tags: Tag[], fixed: [number, number, number, number][]): stri
   }
   let h = '';
   for (const t of tags) {
-    /* 札の枠で点に最も近い所まで線を引く（離れたときだけ） */
+    /* ラベルの縁で点に最も近い位置まで線を引く（離れたときだけ） */
     const nx = Math.min(t.x + t.w / 2, Math.max(t.x - t.w / 2, t.ax)),
       ny = Math.min(t.y + t.h / 2, Math.max(t.y - t.h / 2, t.ay));
     if (Math.hypot(nx - t.ax, ny - t.ay) > 16)
@@ -519,7 +519,7 @@ export function zoomSvg(R: Run, V: View): [string, string] {
     const [xr, xi] = tw(N, q);
     h += `<circle class="twd${q === p ? ' on' : ''}" cx="${cx + k * xr}" cy="${cy - k * xi}" r="${q === p ? 4.5 : 2}"/>`;
   }
-  /* 名前の札は、重ならないように後でまとめて置く。W は円の外向き */
+  /* 名前のラベルは重ならないように後でまとめて置く。W は円の外向き */
   const tags: Tag[] = [
     tag(Ws(N, p), 'twl', '', cx + k * wr, cy - k * wi, wr, -wi, 9 + 6.5 * (String(N).length + String(p).length), 22),
   ];
@@ -545,9 +545,9 @@ export function zoomSvg(R: Run, V: View): [string, string] {
   return [h, `段 ${o.s}・行 ${a} と ${b}`];
 }
 
-/* ---------- 入力（棒をドラッグ） ---------- */
+/* ---------- 入力（バーをドラッグ） ---------- */
 const IN = { W: 420, H: 150, y0: 72, A: 56, L: 24 } as const;
-/** 入力の棒。ドラッグで変える方（part）を上に濃く、もう片方を下に薄く描く（0 の点も描く） */
+/** 入力のバー。ドラッグで変える方（part）を上に濃く、もう片方を下に薄く描く（0 の点も描く） */
 export function inputSvg(re: ArrayLike<number>, im: ArrayLike<number>, part: 're' | 'im'): string {
   const N = re.length,
     { W, H, y0, A, L } = IN,
