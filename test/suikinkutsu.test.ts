@@ -1,7 +1,18 @@
 /** 水琴窟の計算: かめの空気の揺れ方、しずくと泡、音、かめの形の点、図の上の位置 */
 import { describe, expect, it } from 'vitest';
 import { mulberry32 } from '../src/lib/num/rng';
-import { basis, pouring, REST, toPlane, toScreen, viewOf } from '../src/tools/suikinkutsu/camera';
+import {
+  basis,
+  CUP,
+  POUR_AT,
+  POUR_S,
+  pouring,
+  REST,
+  SHEET,
+  toPlane,
+  toScreen,
+  viewOf,
+} from '../src/tools/suikinkutsu/camera';
 import { C0, gain, type Modes, modes } from '../src/tools/suikinkutsu/cavity';
 import { slowed } from '../src/tools/suikinkutsu/closeup';
 import { bubbleDecay, bubbleRadius, makeDrop, minnaert } from '../src/tools/suikinkutsu/drops';
@@ -272,9 +283,67 @@ describe('図の上の位置', () => {
       }
   });
   it('柄杓は手水鉢から動き始めて、戻って終わる', () => {
-    for (const u of [0, 4.1]) for (const [i, v] of pouring(u).at.entries()) expect(v).toBeCloseTo(REST[i], 6);
-    expect(pouring(2).stream[3]).toBeGreaterThan(0.5);
-    expect(pouring(0.5).stream[3]).toBe(0);
+    for (const u of [0, POUR_S]) for (const [i, v] of pouring(u).at.entries()) expect(v).toBeCloseTo(REST[i], 6);
+    expect(pouring(2).flow[0]).toBeGreaterThan(0.5);
+    expect(Math.max(...pouring(0.5).flow)).toBe(0);
+  });
+  it('注ぐ水は、傾きが変わる間も合のいちばん低い縁から出る', () => {
+    let seen = 0;
+    for (let u = 0; u <= POUR_S; u += 0.01) {
+      const { at, stream, flow } = pouring(u),
+        c = Math.cos(at[3]),
+        s = Math.sin(at[3]);
+      if (flow[0] <= 0) continue;
+      seen++;
+      /* 縁の円を 1 周して、いちばん低い点を探す。向きはシェーダの ladLocal の逆 */
+      const rim = (r: number, q: number): number[] => {
+          const z = s * CUP.half + c * r * Math.cos(q),
+            x = r * Math.sin(q);
+          return [
+            at[0] + Math.cos(CUP.yaw) * x + Math.sin(CUP.yaw) * z,
+            at[1] + c * CUP.half - s * r * Math.cos(q),
+            at[2] - Math.sin(CUP.yaw) * x + Math.cos(CUP.yaw) * z,
+          ];
+        },
+        low = (r: number): number[] =>
+          Array.from({ length: 360 }, (_, i) => rim(r, (i * Math.PI) / 180)).reduce((p, q) => (q[1] < p[1] ? q : p)),
+        outer = low(CUP.outer),
+        inner = low(CUP.inner);
+      expect(stream[0]).toBeCloseTo(outer[0], 6);
+      expect(stream[2]).toBeCloseTo(outer[2], 6);
+      /* 水面は縁より上で、流れの端の縁の高さに届く */
+      const edge = rim(CUP.inner, Math.asin((flow[0] * SHEET) / CUP.inner));
+      expect(stream[1]).toBeGreaterThan(inner[1]);
+      expect(stream[1]).toBeCloseTo(edge[1], 5);
+      /* 合の中心より手前へ落ちる */
+      expect(stream[2]).toBeGreaterThan(at[2] + 3);
+    }
+    expect(seen).toBeGreaterThan(100);
+  });
+  it('注いだ水は、しずくが速まる時刻に石へ届く', () => {
+    const foot = (u: number): number => pouring(u).flow.at(-1) ?? 0;
+    expect(foot(POUR_AT - 0.005)).toBe(0);
+    expect(foot(POUR_AT + 0.005)).toBeGreaterThan(0);
+  });
+  it('注ぎ終わりの水は、上から途切れて落ちきる', () => {
+    let was = 0,
+      cut = 0;
+    for (let u = 2.7; u <= POUR_S; u += 0.01) {
+      const { flow } = pouring(u),
+        head = flow.findIndex((w) => w > 0);
+      if (head === 0) continue;
+      if (head < 0) {
+        expect(was).toBeGreaterThan(flow.length - 5);
+        cut = u;
+        break;
+      }
+      /* 途切れた所は下がる一方で、その下に水が残る */
+      expect(head).toBeGreaterThanOrEqual(was);
+      expect(flow.at(-1)).toBeGreaterThan(0);
+      was = head;
+    }
+    expect(cut).toBeGreaterThan(3.2);
+    expect(cut).toBeLessThan(POUR_S);
   });
   it('水面の拡大の時計は、戻らずに進む', () => {
     let was = -100;
