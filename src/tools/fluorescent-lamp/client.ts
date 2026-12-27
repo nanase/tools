@@ -1,4 +1,4 @@
-/** 蛍光灯のページの入口: 入力 → 点灯の進み → 図・説明・計算結果 */
+/** 蛍光灯のページのエントリポイント: 入力 → 点灯の進み → 図・説明・計算結果 */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { clamp } from '@lib/num/clamp';
 import { initToolPage } from '@lib/page/tool-page';
@@ -207,7 +207,7 @@ function zoomAt(z: number): void {
 slider.addEventListener('input', () => zoomAt(+slider.value));
 $('#fl-in').addEventListener('click', () => zoomTo(goal + 0.25));
 $('#fl-out').addEventListener('click', () => zoomTo(goal - 0.25));
-/* トラックパッドのピンチは、Ctrl を押したホイールとして届く。ふつうのホイールはページを送る */
+/* トラックパッドのピンチは、Ctrl を押したホイールとして届く。ふつうのホイールはページをスクロールする */
 film.addEventListener(
   'wheel',
   (e) => {

@@ -15,14 +15,14 @@ import Theory from '../tools/fluorescent-lamp/Theory.astro';
 import { WEAR_NAMES } from '../tools/fluorescent-lamp/wear';
 import { LONGEST } from '../tools/fluorescent-lamp/words';
 ---
-<ToolLayout id="fluorescent-lamp" note="20 形の蛍光ランプを 1 本使う逆富士形の器具（点灯管で点けるグロースタータ式）を例にした目安の計算です。ピンと電極は、見やすいように縦に並べて描いています。電子や原子の数・大きさ・速さは実際と異なります。">
-  <Fragment slot="desc">蛍光灯は、管の中の放電で出た紫外線を蛍光体で目に見える光に変えています。器具の全体から蛍光体の粉まで拡大して見られます。</Fragment>
+<ToolLayout id="fluorescent-lamp" note="20 形の蛍光ランプを 1 本使う逆富士形の器具（点灯管で点けるグロースタータ式）を例にした目安の計算です。ピンと電極は見やすいように縦に並べて描いています。電子や原子の数・大きさ・速さは実際と異なります。">
+  <Fragment slot="desc">蛍光灯は管の中の放電で出た紫外線を蛍光体で目に見える光に変えています。器具の全体から蛍光体の粉まで拡大して見られます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-fig" title="蛍光灯の中" fixed>
       <LedToggle slot="aux" id="fl-power" label="電源" on />
       <Seg slot="aux" id="fl-pace" label="点灯するまでの速さ" choices={[['slow', 'ゆっくり点灯'], ['real', '実際の速さ']]} value="slow" nosave />
-      <Seg slot="aux" id="fl-scale" label="拡大する所" choices={[['0', '器具'], ['1', '管の中'], ['2', '蛍光体']]} value="0" nosave />
+      <Seg slot="aux" id="fl-scale" label="拡大する部分" choices={[['0', '器具'], ['1', '管の中'], ['2', '蛍光体']]} value="0" nosave />
       <Stage />
       <div class="fl-wear">
         <span aria-hidden="true">管の状態</span>

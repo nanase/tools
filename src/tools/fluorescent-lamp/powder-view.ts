@@ -74,7 +74,7 @@ export function drawPowderNames(v: View, s: Scene, alpha: number): void {
   text(g, '管の中', x, y, bold);
   if (s.coat) text(g, phone ? '蛍光体' : '蛍光体の粉', x, v.y(RIN - 0.01), { ...bold, haloWidth: 5 });
   text(g, 'ガラス', x, v.y(RIN) + (phone ? 30 : 34), bold);
-  text(g, '部屋の側 ↓', x, h - 58, { color: INK2, halo: HALO });
+  text(g, '部屋側 ↓', x, h - 58, { color: INK2, halo: HALO });
   let tx = w * (phone ? 0.27 : 0.32);
   photon(g, tx + 26, y, 1, 0, 30);
   text(g, '紫外線', tx + 38, y, word);

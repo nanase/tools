@@ -45,7 +45,7 @@ void main(){
   col+=lc*lb*face*(1.7/(1.+1.1*r2))*(up?.55:1.)+lc*lb*pow(max(dot(reflect(-ld,n),v),0.),18.)*.9/(1.+.4*r2);
   /* 電子の影 */
   if(up&&U.y<.5)for(int i=0;i<ne;i++){vec2 d=P.xz-el[i].xz;float q=dot(d,d);if(q<.5)col*=1.-.78*exp(-q/.036)*el[i].w;}
-  /* 正孔: 面に開いた穴と、+ の印 */
+  /* 正孔: 面に開いた穴と、+ の記号 */
   if(!up&&U.y<.5)for(int i=0;i<nh;i++){
     vec2 d=P.xz-ho[i].xz;
     float q=length(d),R=${BALL};
