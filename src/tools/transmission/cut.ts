@@ -179,7 +179,7 @@ export function drawCut(c: Fit, f: Snap, prev: Snap | null, C: Colors, o: View, 
       g.arc(cx, cy, r0, TAU, Math.PI, true);
       g.closePath();
     };
-  /* ドラムの底と縁。外の歯のような出っぱりはドラムの回転の印 */
+  /* ドラムの底と縁。外の歯のような出っぱりはドラムの回転のマーク */
   circle(ctx, cx, cy, k * 48);
   ctx.fillStyle = lit(dc, M.dark ? 0.26 : 0.5);
   ctx.fill();

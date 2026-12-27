@@ -6,7 +6,7 @@ interface Point {
 export interface GestureHooks {
   /** 1 本の指かマウスで押したとき */
   start(): void;
-  /** 押した所からのずれ [px] */
+  /** 押した位置からのずれ [px] */
   drag(dx: number, dy: number, touch: boolean): void;
   /** 縮尺の対数の変化。受け取ったら true を返す（ページは動かさない） */
   zoom(by: number): boolean;

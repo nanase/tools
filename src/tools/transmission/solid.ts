@@ -30,7 +30,7 @@ export const mixRgb = (a: Rgb, b: Rgb, t: number): Rgb => [
 let amb = 0;
 /** 停止中の色。明るいテーマでは影をさらに浅くして、動いている部品より引っ込める */
 let still: Rgb | null = null;
-/** 作った色の文字列。色ごとに、明るさを 1/256 きざみで覚える（毎コマ作り直すと重い） */
+/** 作った色の文字列。色ごとに、明るさを 1/256 きざみで覚える（毎フレーム作り直すと重い） */
 let memo = new WeakMap<Rgb, (string | undefined)[]>();
 /** 明るさ l（1 で元の色、0 で黒、1 を超えると白へ寄せる） */
 export function lit(c: Rgb, l: number): string {
@@ -60,7 +60,7 @@ export interface Mats {
   pin: Rgb;
 }
 let last: { C: Colors; m: Mats } | null = null;
-/** 状態ごとの地の色。伝達は彩度の高い赤、空転は明るい鋼、停止は背景に近い鋼 */
+/** 状態ごとの基本の色。伝達は彩度の高い赤、空転は明るい鋼、停止は背景に近い鋼 */
 export function mats(C: Colors): Mats {
   if (last?.C === C) return last.m;
   const bg = rgb(C.surface),

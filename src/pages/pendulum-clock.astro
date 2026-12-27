@@ -39,7 +39,7 @@ const GALS = [
 const HOW = [
   ['ゼンマイと香箱', '巻いたゼンマイの力で香箱が 1 日に 1 回転し、巻き切りで約 8 日分の力を蓄えます。'],
   ['輪列', '香箱の力は中間車・2 番車・3 番車を通り、がんぎ車を香箱の 2,880 倍の速さで回します。'],
-  ['脱進機', 'アンクルはがんぎ車を 1 振りに半歯ずつ通し、通すたびに振り子をひと押しします。'],
+  ['脱進機', 'アンクルはがんぎ車を 1 振りに半歯ずつ進め、そのたびに振り子を軽く押します。'],
   ['振り子', '長さ 25 cm の振り子は 1 振りが 0.5 秒で、押す力が弱まると振り角が縮みます。'],
   ['表輪列', '筒かなから日の裏車を通って筒車へ回転を伝え、分針の 12 回転で時針が 1 回転します。'],
   ['時打ち', '正時の 3 分前に予告して正時に打ち始め、数取り車の溝で止まります。'],
@@ -55,12 +55,12 @@ const drift = (t: EscType) => {
 };
 ---
 <ToolLayout id="pendulum-clock">
-  <Fragment slot="desc">8 日巻きの置時計の中を、がんぎ車の歯と爪の当たりまで計算して動かします。ゼンマイは実際の時刻で緩みます。</Fragment>
+  <Fragment slot="desc">8 日巻きの置時計の中を、がんぎ車の歯と爪の接触まで計算して動かします。ゼンマイは実際の時刻で緩みます。</Fragment>
 
   <div class="tgrid pc-g" id="pc">
     <Panel hid="hd-fig" title="機械" fixed class="pc-fig">
       <div slot="aux" class="pc-aux">
-        <button type="button" class="tg" id="pc-pause" aria-pressed="false" title="時計の動きを止める。もう一度押すと続ける">一時停止</button>
+        <button type="button" class="tg" id="pc-pause" aria-pressed="false" title="時計の動きを止める。もう一度押すと再開する">一時停止</button>
         <Seg id="pc-speed" label="速さ" choices={SPEEDS} value="1" />
         <LedToggle id="pc-snd" label="音" on />
       </div>
@@ -128,7 +128,7 @@ const drift = (t: EscType) => {
         <span class="stag"><i class="pc-dot" aria-hidden="true"></i>後ろに隠れた輪郭</span>
       </div>
       <div class="pc-v pc-v-sec">
-        <div class="pc-sh"><h3>展開図</h3><span>軸を横に並べた図・丸は回転の印</span></div>
+        <div class="pc-sh"><h3>展開図</h3><span>軸を横に並べた図・丸は回転のマーク</span></div>
         <canvas data-cv="sec" class="pc-cv pc-h-sec" role="img" aria-label="軸に沿って並べた展開図"></canvas>
         <div class="pc-tip" hidden></div>
       </div>

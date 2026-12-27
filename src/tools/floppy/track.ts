@@ -29,7 +29,7 @@ const KEEP = 6;
 /** 見た目の 1 文字ごとに分ける。いくつかの符号でできた絵文字も 1 つにまとめる */
 const letters = (s: string): string[] =>
   'Segmenter' in Intl ? Array.from(new Intl.Segmenter('ja').segment(s), (x) => x.segment) : [...s];
-/** text をくり返して 1 セクタを埋める。文字の途中では切らない */
+/** text を繰り返して 1 セクタを埋める。文字の途中では切らない */
 export function fillSector(text: string): { bytes: number[]; wide: [at: number, char: string, bytes: number][] } {
   const enc = new TextEncoder(),
     chars = letters(`${text || ' '} `).map((c) => [c, [...enc.encode(c)]] as const),

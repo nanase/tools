@@ -1,4 +1,4 @@
-/** 振り子時計の音の枠の数値の行（ParamRow と ParamGroup で使う）と、開いたときの音の入・切 */
+/** 振り子時計の音のパネルの数値の行（ParamRow と ParamGroup で使う）と、開いたときの音のオン・オフ */
 import { linList } from '@lib/num/eseries';
 import { minus } from '@lib/num/format';
 import type { ParamDef } from '@lib/ui/param-def';
@@ -14,7 +14,7 @@ export const VOL: ParamDef = {
   nm: '音量',
   sym: '',
   name: '音量',
-  sub: '0 dB でほかの音の出るページと同じ大きさ。0 dB より上げると、割れないよう出口で抑える',
+  sub: '0 dB でほかの音の出るページと同じ大きさ。0 dB より上げると、音割れを防ぐため出力時に制限する',
   unit: 'dB',
   min: -40,
   max: 12,
@@ -29,6 +29,6 @@ export const VOL: ParamDef = {
       w = Math.round(c);
     return [w, c !== v ? `${dbT(v)} は範囲外のため${w === 12 ? '上限' : '下限'} ${dbT(w)} にしました` : ''];
   },
-  bad: '読めない値です（例 −6・+3）',
+  bad: '数値を入力してください（例: −6・+3）。',
   pre: [],
 };

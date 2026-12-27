@@ -1,7 +1,7 @@
 /**
  * 振り子時計の図の共通部（色・当たり判定・描く道具）。正面図と文字盤は fig-front.ts、展開図は fig-section.ts、
  * 部品の絵は fig-train.ts（歯車）・fig-escape.ts（脱進機と振り子）・fig-strike.ts（時打ち）、金属の塗りは metal.ts にある。
- * f は Clock.snap() の写し、C は色。描くたびに cv.hits へ部品の当たり判定（画面の座標）を入れ、
+ * f は Clock.snap() のスナップショット、C は色。描くたびに cv.hits へ部品の当たり判定（画面の座標）を入れ、
  * 指した部品の名前を吹き出しに出す（client.ts）。同じ部品は id でどの図でも黄色で囲む
  */
 

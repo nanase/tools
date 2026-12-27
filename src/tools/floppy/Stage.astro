@@ -1,6 +1,6 @@
 ---
 /**
- * ドライブの立体の図と、拡大の図・操作の部分。
+ * ドライブの立体図と、拡大図・操作の部分。
  * 下から立体（WebGL2）・拡大の図・部品の名前・操作を受ける面・説明・操作の部分の順に重なる
  */
 import Busy from '@components/Busy.astro';
@@ -13,19 +13,19 @@ import { DONE, TODO } from './zoom';
   <canvas id="fd-gl"></canvas>
   <canvas id="fd-zoom"></canvas>
   <canvas id="fd-over"></canvas>
-  <div class="fd-hand" id="fd-hand" tabindex="0" role="group" aria-roledescription="回転と拡大のできる図" aria-label="フロッピーディスクとドライブの立体の図。拡大するとトラック・セクタ・文字・磁化の向きが見える" aria-describedby="fd-keys"></div>
+  <div class="fd-hand" id="fd-hand" tabindex="0" role="group" aria-roledescription="回転と拡大のできる図" aria-label="フロッピーディスクとドライブの立体図。拡大するとトラック・セクタ・文字・磁化の向きが見える" aria-describedby="fd-keys"></div>
   <p class="sr" id="fd-keys">矢印キーで回転か前後の移動、プラスとマイナスのキーで拡大と縮小、Home キーで視点を戻す</p>
   <p class="fd-say" id="fd-say"></p>
   <div class="fd-leg fd-key" aria-hidden="true">
-    <span><i style={`background:${TODO}`}></i>これから読む所</span>
-    <span><i style={`background:${DONE}`}></i>読み終えた所</span>
+    <span><i style={`background:${TODO}`}></i>これから読む部分</span>
+    <span><i style={`background:${DONE}`}></i>読み終えた部分</span>
     <span><i class="fd-ring"></i>ヘッドのあるトラック</span>
   </div>
   <div class="fd-info" aria-hidden="true"><b id="fd-pace"></b><span id="fd-hint">ホイールで拡大・ドラッグで回転</span></div>
   <Busy id="fd-busy" text="読み込み中…" center />
   <div class="fd-bar" id="fd-bar">
     <div class="fd-zooms">
-      <Seg id="fd-scale" label="拡大する所" choices={SCALES} value="drive" nosave />
+      <Seg id="fd-scale" label="拡大する対象" choices={SCALES} value="drive" nosave />
       <span class="sl"><input type="range" id="fd-z" min="0" max="1" step="0.001" value="0" aria-label="拡大" /></span>
     </div>
     <StepTransport unit="ms" noun="動作" />

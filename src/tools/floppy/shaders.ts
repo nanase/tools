@@ -1,4 +1,4 @@
-/** 立体の図のシェーダ。磁気ディスクの面には、記録の色・セクタの境目・ヘッドのあるトラックを描く */
+/** 立体図のシェーダ。磁気ディスクの面には、記録の色・セクタの境目・ヘッドのあるトラックを描く */
 export const VERT = `#version 300 es
 layout(location=0) in vec3 p;layout(location=1) in vec3 n;
 uniform mat4 M,V,L;

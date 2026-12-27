@@ -1,6 +1,6 @@
 /**
  * 3.5 インチ 2HD（1.44 MB）のディスクの寸法・1 周の中の並び・MFM・FAT12 の配置。
- * 値の出どころは SOURCES.md にある
+ * 値の出典は SOURCES.md にある
  */
 
 /** 片面のトラックの数、1 トラックのセクタの数、ディスク全体のセクタの数 */
@@ -26,7 +26,7 @@ export const bitLength = (track: number, side: Side): number => (2 * Math.PI * r
 
 /**
  * 1 周の並び（バイト）。先頭に HEAD_GAP があり、その後にセクタが SEC_LEN ずつ続く。
- * セクタの中は、同期 12・印 4・番地 4・検査 2・隙間 22・同期 12・印 4・データ 512・検査 2・隙間 108
+ * セクタの中は、同期 12・マーク 4・アドレス 4・検査 2・隙間 22・同期 12・マーク 4・データ 512・検査 2・隙間 108
  */
 export const HEAD_GAP = 146,
   SEC_LEN = 682,
@@ -66,7 +66,7 @@ export type Part = 'gap' | 'sync' | 'id' | 'crc' | 'data';
 export interface TrackBytes {
   bytes: Uint8Array;
   parts: Part[];
-  /** 同期の印の A1 で、反転を 1 か所抜くバイトは 1 */
+  /** 同期のマークの A1 で、反転を 1 か所抜くバイトは 1 */
   missing: Uint8Array;
 }
 /** 1 周分のバイト。data(s) はセクタ s の中身 */
@@ -103,7 +103,7 @@ export function trackBytes(track: number, side: Side, data: (s: number) => reado
 }
 
 /**
- * 磁化が反転する位置を半ビット単位で並べる（2k がビット k の頭、2k+1 が真ん中）。
+ * 磁化が反転する位置を半ビット単位で並べる（2k がビット k の先頭、2k+1 が真ん中）。
  * 1 はビットの真ん中、続く 0 は境目で反転する（MFM）
  */
 export function transitions({ bytes, missing }: Pick<TrackBytes, 'bytes' | 'missing'>): Uint32Array {

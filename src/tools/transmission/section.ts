@@ -238,7 +238,7 @@ export function drawSection(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C
         ctx.globalAlpha = 1;
       },
     );
-    /* 残像になる速さでは、動く範囲の全体を部品の形とする。1 コマごとに跳ばないようにするため */
+    /* 残像になる速さでは、動く範囲の全体を部品の形とする。フレームごとに飛ばないようにするため */
     const th = f.ang.e,
       fast = bl && Math.abs(dA('e')) > TAU * 0.18,
       ox = K * 12 * Math.sin(th),

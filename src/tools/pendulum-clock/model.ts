@@ -92,7 +92,7 @@ export const GEO = {
   SUS: [E[0], E[1] + ED + 7] as Pt,
   /** 地板の外形 [x0, y0, x1, y1]（裏に付く数取り車まで収め、文字盤の中心について左右と上下を対称にする） */
   plate: [-61, -53, 61, 53] as [number, number, number, number],
-  /** 音の模型の地板（104×106 mm）の外形。図の地板を広げても音は変えない */
+  /** 音のモデルの地板（104×106 mm）の外形。図の地板を広げても音は変えない */
   soundPlate: [-52, -50, 52, 56] as [number, number, number, number],
   /** 持ち上げレバー・止めレバー・ハンマーの支点 */
   lift: [-15, 9] as Pt,
@@ -481,7 +481,7 @@ const BANK_MAX = 8 * DEG;
 
 /* ===== 時計の全体 ===== */
 export type StrikeState = 'lock' | 'warn0' | 'warn' | 'run';
-/** 時計の出来事。t は実際の速さで動かしているときの計算の時刻 [s]（音を出す時刻を合わせるため） */
+/** 時計のイベント。t は実際の速さで動かしているときの計算の時刻 [s]（音を出す時刻を合わせるため） */
 export type ClockEvent = (
   | { k: 'tick'; side: 0 | 1; v: number }
   | { k: 'free'; side: 0 | 1; F?: number; vt?: number }

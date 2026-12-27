@@ -1,7 +1,7 @@
 /**
  * 変速機のページの図の共通部（色・部品の当たり判定・描く道具）。図は section.ts（展開図）・side.ts（右から見た図）・
  * cut.ts（遠心クラッチの拡大図）・slide.ts（歯車の横の動き）・drum.ts（ドラム）・graph.ts（回転数のグラフ）にある。
- * 図の関数の引数は、f は Model.snap() の写し、prev は 1 コマ前の写し、C は色、o は表示の設定。
+ * 図の関数の引数は、f は Model.snap() のスナップショット、prev は 1 フレーム前のスナップショット、C は色、o は表示の設定。
  * o: path は伝達経路の色、flow は伝達経路の点線、blur はモーションブラー、cut は遠心クラッチの拡大図、hl は強調する部品。
  * 描くたびに、名前を出す部品の形を描いた順に登録し直す。pick で引き、drawHL で縁取る
  */
@@ -33,7 +33,7 @@ export interface Colors {
   accent: string;
   ledOff: string;
   pow: string;
-  /** 部品の地の色（伝達・空転・停止）。凡例の見本と同じ */
+  /** 部品の基本の色（伝達・空転・停止）。凡例の見本と同じ */
   mPow: string;
   mSpin: string;
   mStop: string;
@@ -272,7 +272,7 @@ export const stName = (st: St) => (st === 'pow' ? '動力の伝達' : st === 'sp
 export const subOf = (st: St, rpm: number) => `${stName(st)}・${fmt(Math.abs(rpm))} rpm`;
 
 /**
- * 回転の残像: dphi は 1 コマで回った角、per は模様の周期の角。draw(phi) を何回か重ねる。
+ * 回転の残像: dphi は 1 フレームで回った角、per は模様の周期の角。draw(phi) を何回か重ねる。
  * 速すぎるときは smear で模様をぼかした輪にする
  */
 export function spun(
@@ -305,7 +305,7 @@ export function spun(
   ctx.globalAlpha = 1;
 }
 
-/** 白黒に 4 分割した丸（衝突試験のダミー人形の印のような）を部品と同じ角度で回す */
+/** 白黒に 4 分割した丸（衝突試験のダミー人形のマークのような）を部品と同じ角度で回す */
 export function rotMark(
   ctx: CanvasRenderingContext2D,
   C: Colors,

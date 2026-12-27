@@ -93,7 +93,7 @@ describe('1 周の並び', () => {
 });
 
 describe('MFM', () => {
-  it('隙間の 4E と、反転を 1 か所抜いた A1 の印が、決まった形になる', () => {
+  it('隙間の 4E と、反転を 1 か所抜いた A1 のマークが、決まった形になる', () => {
     expect(cells(flips([0x4e, 0x4e]), 2).slice(4)).toBe('9254');
     expect(cells(flips([0xa1], [1]), 1)).toBe('4489');
     expect(cells(flips([0xa1]), 1)).toBe('44a9');

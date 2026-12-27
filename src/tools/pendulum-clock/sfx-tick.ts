@@ -3,11 +3,11 @@
  * 刻む音: 脱進機の計算（esc.ts）の当たりごとの力積（hit）と、爪が歯を放すときの力の抜け（free）が源。
  *   当たりの形はヘルツの接触（真鍮の歯と鋼の爪）の長さ数十 µs の山で、力積は計算の値から（cue）。
  *   伝わり: 歯 → がんぎ車の軸・アンクルの軸（横の曲げの型）→ ほぞ → 地板（軸の傾きと柱の曲げで面外へ）→ ねじで前板・足で底板。
- *   がんぎ車とアンクルの面外の型は直に鳴る。地板と前板の音は、聞く向きのレイリー積分で求める。箱の中の空気の型も足す。
+ *   がんぎ車とアンクルの面外の型は直接鳴る。地板と前板の音は、聞く向きのレイリー積分で求める。箱の中の空気の型も足す。
  * 時打ち: 革のハンマーと渦巻きのゴングの接触を、ゴングの型と一緒に時間で解く。
  *   ゴングは曲げの向きで 2 つの型の族（巻きの面内・面外）に分かれ、根元の力が台から箱の裏板へ伝わって鳴る。
  *   型ごとの減衰は、鋼の内部摩擦・熱弾性・空気・裏板へ逃げる分の和
- * このファイルは音の種類（SfxKind）・出来事から音への振り分け（cue）・音の合成（makeSfx）を持つ。
+ * このファイルは音の種類（SfxKind）・イベントから音への振り分け（cue）・音の合成（makeSfx）を持つ。
  * 計算は sfx-plate.ts（板の型と放射）・sfx-parts.ts（部品から箱までの伝わり）・sfx-grid.ts（周波数の格子）・
  * sfx-contact.ts（ヘルツの接触）・sfx-gong.ts（ゴング）に分けてある
  */
@@ -42,7 +42,7 @@ export const SFX_PRELOAD: readonly SfxKind[] = [
   'lock',
   'bank',
 ];
-/** 出来事 1 つで鳴らす音。dt は出来事の時刻からのずれ [s] */
+/** イベント 1 つで鳴らす音。dt はイベントの時刻からのずれ [s] */
 export interface Cue {
   kind: SfxKind;
   gain: number;
@@ -68,7 +68,7 @@ function impactJ(e: Extract<ClockEvent, { k: 'hit' }>, type: EscType): number {
  */
 const TYPE_EQ: Record<EscType, number> = { recoil: 1, graham: 1.5, brocot: 0.64 };
 /**
- * 出来事を音へ割り当てる。live は実際の速さ以下で動かしているとき（刻む音と時打ちはそのときだけ鳴らす）
+ * イベントを音へ割り当てる。live は実際の速さ以下で動かしているとき（刻む音と時打ちはそのときだけ鳴らす）
  */
 export function cue(e: ClockEvent, type: EscType, live: boolean): Cue[] {
   if (e.k === 'click') return [{ kind: e.w === 'T' ? 'clickT' : 'clickS', gain: 0.22 }];

@@ -1,5 +1,5 @@
 /**
- * 図の倍率。縮尺は 1 mm の画素数の対数で持ち、ドライブ全体から 1 ビットまでを 1 本のつまみでつなぐ。
+ * 図の倍率。縮尺は 1 mm の画素数の対数で持ち、ドライブ全体から 1 ビットまでを 1 本のスライダでつなぐ。
  * ビットの長さは中央のトラックの値で決め、トラックを移っても縮尺が変わらないようにする
  */
 import { clamp } from '@lib/num/clamp';
@@ -54,7 +54,7 @@ export function scaleOf(k: Scale, { w, h }: Size, mode: Mode = 'drive'): number 
       return scaleFor(w, 0.86, w < PHONE ? 9 : 15);
   }
 }
-/** 倍率のつまみの両端 */
+/** 倍率のスライダの両端 */
 export const zoomRange = (s: Size, mode: Mode): readonly [number, number] => {
   const far = scaleOf('drive', s, mode);
   return [far - 0.45, mode === 'parts' ? far + 1.1 : scaleOf('bit', s) + 0.5];
