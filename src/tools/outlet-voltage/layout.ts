@@ -54,8 +54,8 @@ const HALL_W = 2;
 const FLOOR_H = 5;
 /** コンセントのプレートの幅と高さ [m]。見やすいように実物より大きい */
 export const PLATE = { w: 0.5, h: (0.5 * 108) / 66 };
-/** この幅 [px] より狭ければ、3 階建ての図にする。style.css の .ov-scene の境目と同じ */
-export const NARROW_PX = 640;
+/** この幅 [px] より狭ければ、3 階建ての図にする。style.css の .ov-scene の境目に左右の余白を足した幅 */
+export const NARROW_PX = 670;
 
 export function layoutOf(wires: readonly Wire[], narrow: boolean) {
   const g = narrow ? NARROW : WIDE,

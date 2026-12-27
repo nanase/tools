@@ -39,7 +39,7 @@ const SEE = [
   <div class="tgrid">
     <Panel hid="hd-fig" title="立つ場所と空の色" fixed>
       <Seg slot="aux" id="p-pl" label="惑星" choices={PLANETS} value="earth" nosave />
-      <div class="sky-figs" id="sky-figs">
+      <div class="sky-figs edge edge-t" id="sky-figs">
         <canvas class="sky-globe" id="sky-globe" tabindex="0" role="slider" aria-label="立つ場所から見た太陽の高さ" aria-valuemin="-90" aria-valuemax="90" aria-valuenow="2.5"></canvas>
         <div class="sky-photo" id="sky-photo">
           <canvas role="img" aria-label="立つ場所から見た空"></canvas>

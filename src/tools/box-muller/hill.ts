@@ -190,7 +190,7 @@ export class Hill {
       top: this.color('--bm-top'),
       line: this.color('--surface'),
     });
-    gl.dots(this.points(landed), this.color('--ink', walk.on ? 0.3 : 0.45), (w < 460 ? 2.1 : 2.6) * dpr);
+    gl.dots(this.points(landed), this.color('--ink', walk.on ? 0.3 : 0.45), (w < 490 ? 2.1 : 2.6) * dpr);
     /* 元の曲線の大きさの所。上限のある分布では、いちばん外の縁 */
     const edge = this.unit();
     gl.strokes.line(this.ring(edge, relief.heightAt(edge * 0.9999) + 0.004), 3.4, ink, 0.003);
@@ -382,7 +382,7 @@ export class Hill {
     g.lineWidth = 5;
     g.lineJoin = 'round';
     g.strokeStyle = css('--screen');
-    write(name, 23, `700 ${w < 460 ? 17 : 20}px`, '--ink');
+    write(name, 23, `700 ${w < 490 ? 17 : 20}px`, '--ink');
     write(`x と y は${independent ? '独立' : '独立でない'}`, 44, '13px', '--ink-2');
   }
 

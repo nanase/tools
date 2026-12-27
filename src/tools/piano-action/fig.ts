@@ -56,7 +56,7 @@ const VB_WIDE = [-322, -208, 578, 242] as const,
   VB_NARROW = [-286, -204, 294, 238] as const,
   VB_THUMB = [-298, -206, 270, 226] as const;
 /** 図の幅がこれより狭ければ VB_NARROW にする [px] */
-const NARROW_W = 640;
+const NARROW_W = 668;
 /** 弦の左の端と、弦を押さえるブリッジの位置 [mm] */
 const STR_X = [-322, -106] as const;
 

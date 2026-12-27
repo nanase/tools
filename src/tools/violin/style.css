@@ -22,6 +22,9 @@
 
 /* 図の窓（ギターの指板・エンジンの図と同じ地） */
 .vw{position:relative;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0 / .12)}
+.pnl .vwrap.edge{border-block:1px solid var(--line)}
+.vwrap .vw{border:0;border-radius:0;box-shadow:none}
+.vwrap .vw:focus-visible{outline-offset:-2px}
 .vf{display:block;width:100%;min-width:600px;height:auto;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer}
 .vf text{fill:var(--screen-ink);font:500 11px var(--mono)}
 .vf .lb2{fill:var(--ink-3);font-size:10px}

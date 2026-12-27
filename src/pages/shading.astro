@@ -32,7 +32,7 @@ const INTS = [
       <Seg slot="aux" id="p-shape" label="形" choices={[['sphere', '球'], ['floor', '床']]} value="sphere" />
       <p class="desc" id="sh-help" role="tooltip" hidden>画像をドラッグすると光の向きが変わります。丸いマークは球では光に正対する点、床ではハイライトの中心です。</p>
       <div id="sh-hold">
-        <div class="sh-four">
+        <div class="sh-four edge edge-t">
           <Busy id="sh-busy" text="計算中…" center />
           {MODELS.map((m) => (
             <figure>

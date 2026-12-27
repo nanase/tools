@@ -65,13 +65,13 @@ const CMP = ['None', 'Sub', 'Up', 'Average', 'Paeth', '適応'];
           <span class="stag"><span class="hw" id="iv-lg" data-ph="Average の残差 · 灰色が 0"></span></span>
           <span class="stag iv-st" id="iv-st" aria-live="polite"></span>
         </div>
-        <div class="eiv">
+        <div class="png-back edge"><div class="eiv">
           <div class="fband" aria-hidden="true"><canvas id="cv-band" width="1" height="1"></canvas></div>
           <div class="iv" id="iv" tabindex="0" role="group" aria-roledescription="画像" aria-label="画像。クリックした位置の行を選ぶ。上下の矢印キーで行、左右で位置を動かす">
             <canvas id="cv-img" width="512" height="384"></canvas>
             <canvas class="ovc" id="cv-ov" width="1024" height="768"></canvas>
           </div>
-        </div>
+        </div></div>
         <div class="sbar"><span class="leg" id="iv-blg"></span></div>
         <ReadBar id="iv-rd" ph="(1023, 1023) · パス 7 · Average" />
       </Panel>

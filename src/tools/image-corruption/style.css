@@ -33,10 +33,12 @@
 .ic-tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 14px}
 @media (max-width:860px){.ic-tri{grid-template-columns:minmax(0,1fr)}}
 .ic-tri>.pnl{display:grid;gap:8px;align-content:start}
+/* 見出しの下の余白は、行の間隔と合わせて --pnl-t にする（.edge-t が打ち消す量） */
+.ic-tri>.pnl>.ph{margin-bottom:calc(var(--pnl-t) - 8px)}
 .ic-rd{display:inline-flex;align-items:baseline;gap:6px;font:500 12px/1.3 var(--mono);color:var(--ink-2);padding-right:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ic-rd b{color:var(--ink);font-weight:700;font-size:14px;line-height:1.3}
 
-.ic-fr{position:relative;min-width:0;overflow:hidden;background:var(--inset) repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/12px 12px;line-height:0;border:1px solid var(--line)}
+.ic-fr{position:relative;min-width:0;overflow:hidden;background:var(--inset) repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/12px 12px;line-height:0}
 .ic-fr canvas,.ic-fr img{display:block;height:auto;image-rendering:pixelated}
 .ic-no{position:absolute;inset:0;display:grid;place-items:center;font:500 12.5px/1 var(--sans);color:var(--ink-2);background:var(--inset)}
 

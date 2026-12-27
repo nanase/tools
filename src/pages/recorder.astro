@@ -47,7 +47,7 @@ const LABELS = [
         <span class="rc-key"><span id="rc-rate"></span>圧力 低<i aria-hidden="true"></i>高</span>
       </div>
       <div class="rc-mini" id="rc-mini" aria-hidden="true"><canvas id="rc-small"></canvas><div class="rc-mark" id="rc-mark2"></div></div>
-      <div class="rc-stage" id="rc-stage">
+      <div class="rc-stage edge" id="rc-stage">
         <canvas id="rc-main" role="img" aria-label="横に置いたリコーダー。手前を切り取り、管の中の空気の圧力を色で示す"></canvas>
         <div class="rc-mark" id="rc-mark" aria-hidden="true"><span>歌口</span></div>
         <p class="rc-msg" hidden></p>
@@ -60,7 +60,7 @@ const LABELS = [
           <div class="rc-bar"><LedToggle id="rc-hold" label="吹き続ける" /><LedToggle id="rc-wave" label="空気の揺れ" on /></div>
           <div class="ptab"><ParamRow d={STRENGTH} /></div>
         </div>
-        <div class="rc-zoom" id="rc-zoom">
+        <div class="rc-zoom edge edge-b" id="rc-zoom">
           <canvas id="rc-wood" aria-hidden="true"></canvas>
           <canvas id="rc-flow" role="img" aria-label="歌口の縦の断面。左の通り道から出た息が、右のエッジの上と下へ交互に振れる"></canvas>
           {LABELS.map((l) => <span class:list={['rc-t', l.c]} data-x={l.x} data-y={l.y}>{l.t}</span>)}

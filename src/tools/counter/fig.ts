@@ -78,7 +78,7 @@ export interface Ladder {
   rows: Row[];
 }
 function ladder(W: number, top: number, sp: number, sndOn: ReadonlySet<number>): { s: string; H: number; geo: Ladder } {
-  const narrow = W < 520,
+  const narrow = W < 550,
     o = narrow ? 32 : 0,
     rh = 44;
   const LW = 100 - o,

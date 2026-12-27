@@ -435,12 +435,12 @@ export interface FretGeom {
   mute: number;
 }
 function fretGeom(w: number, h: number): FretGeom {
-  const x0 = 34,
-    x1 = w - 32,
+  const x0 = 38,
+    x1 = w - 36,
     y0 = 15,
     y1 = h - 27,
     L = (x1 - x0) / (1 - 2 ** (-SHOW_FRETS / 12));
-  return { x0, y0, y1, fx: (n) => x0 + L * (1 - 2 ** (-n / 12)), sy: (si) => y0 + ((y1 - y0) * si) / 5, mute: w - 22 };
+  return { x0, y0, y1, fx: (n) => x0 + L * (1 - 2 ** (-n / 12)), sy: (si) => y0 + ((y1 - y0) * si) / 5, mute: w - 26 };
 }
 /** 弦ごとのならした振れ（0〜1） */
 const glow = new Float64Array(6);

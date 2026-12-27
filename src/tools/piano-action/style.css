@@ -61,9 +61,10 @@
 /* 指している行 */
 .pa-rgx .prow.pa-hi .pn{color:var(--hot)}
 
-/* 図・整調・段階の説明は 1 つの囲みにつなげる。方眼は 20 mm ごと（図の幅 578 mm・高さ 242 mm、狭い画面は 294 mm・238 mm） */
+/* 図はパネルの端まで広げ、段階の説明をすぐ下に続ける。方眼は 20 mm ごと（図の幅 578 mm・高さ 242 mm、狭い画面は 294 mm・238 mm） */
 .pa-stg{position:relative}
-.awrap{position:relative;border:1px solid var(--line);border-radius:6px 6px 0 0;background:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),var(--screen);background-size:3.46% 8.264%,3.46% 8.264%,auto;overflow:hidden}
+.awrap{position:relative;background:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),var(--screen);background-size:3.46% 8.264%,3.46% 8.264%,auto;overflow:hidden}
+.pnl .awrap.edge{border-bottom:1px solid var(--line)}
 .awrap.pa-nar{background-size:6.803% 8.403%,6.803% 8.403%,auto}
 .alab{position:absolute;inset:0;pointer-events:none;color:var(--ink-2);text-shadow:0 0 3px var(--screen),0 0 3px var(--screen),0 0 3px var(--screen)}
 .a-lab,.pa-dml{position:absolute;transform:translate(0,-50%);white-space:nowrap}
@@ -93,7 +94,7 @@
 .sc.pa-calc .sc-band{opacity:.35}
 
 /* ---------- 段階の説明と数値 ---------- */
-.pa-tbl{border:1px solid var(--line);border-top:0;border-radius:0 0 6px 6px}
+.pa-tbl{padding-inline:1px;border-bottom:1px solid var(--line)}
 .cap h3{margin:0;padding:10px 12px 0;font-size:19px;line-height:1.3}
 .cap h3 .no{display:inline-grid;place-items:center;width:26px;height:26px;margin-right:9px;border-radius:50%;background:var(--ink);color:var(--surface);font-size:14px;vertical-align:3px}
 .cap h3 .no:empty{display:none}

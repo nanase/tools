@@ -1,15 +1,15 @@
 /* 惑星の図・空の絵・断面図。上の 2 つを並べ、下に断面図を置く */
-.sky-figs{display:grid;gap:10px;min-width:0;grid-template-columns:392px minmax(0,1fr)}
+.sky-figs{display:grid;gap:10px;min-width:0;grid-template-columns:calc(392px + var(--pnl-x)) minmax(0,1fr)}
 .sky-figs canvas{display:block;width:100%}
-.sky-globe{height:392px;border-radius:4px;background:var(--vf-black);cursor:grab;touch-action:none}
+.sky-globe{height:392px;background:var(--vf-black);cursor:grab;touch-action:none}
 .sky-globe:active{cursor:grabbing}
-.sky-sec{grid-column:1/-1;height:158px;border-radius:4px;background:var(--vf-screen)}
-.sky-photo{position:relative;height:392px;border-radius:4px;background:var(--vf-black);overflow:hidden}
+.sky-sec{grid-column:1/-1;height:158px;background:var(--vf-screen)}
+.sky-photo{position:relative;height:392px;background:var(--vf-black);overflow:hidden}
 .sky-photo canvas{height:100%}
 .sky-photo.nogl :is(canvas,.sky-over){visibility:hidden}
 .sky-over{position:absolute;inset:0;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .sky-over:active{cursor:grabbing}
-:is(.sky-globe,.sky-over):focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:4px}
+:is(.sky-globe,.sky-over):focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .sky-sun{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px rgb(0 0 0/.45),inset 0 0 0 1.5px rgb(0 0 0/.3);touch-action:none}
 .sky-sun::before,.sky-sun::after{content:"";position:absolute;left:50%;margin-left:-7px;border:7px solid transparent;filter:drop-shadow(0 0 1.5px rgb(0 0 0/.8))}
 .sky-sun::before{bottom:calc(100% + 5px);border-top:0;border-bottom:8px solid #fff}

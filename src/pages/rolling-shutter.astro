@@ -21,7 +21,7 @@ import Theory from '../tools/rolling-shutter/Theory.astro';
       <div class="chips rs-sub" id="p-sub" role="group" aria-label="被写体">
         {SUBJECTS.map(([v, l]) => <button type="button" class="chip" data-v={v} aria-pressed={v === 'prop' ? 'true' : 'false'}>{l}</button>)}
       </div>
-      <div class="rs-stage" id="st">
+      <div class="rs-stage edge" id="st">
         <canvas id="cv" role="img" aria-label="撮れた画像"></canvas>
         <span class="rs-tag" id="o-tag"></span>
         <p class="rs-msg" id="st-msg" hidden></p>

@@ -24,12 +24,13 @@
 .ng{color:var(--warn)}
 
 /* ---------- 画像 ---------- */
-/* 画像の左に行ごとのフィルタの列。透明な所は市松模様で見せる */
+/* 画像の左に行ごとのフィルタの列。透明な所は市松模様で見せる。縦長の画像では、パネルの端までの残りを背景で埋める */
+.png-back{margin-bottom:8px;background:var(--inset)}
 .eiv{display:grid;grid-template-columns:10px minmax(0,1fr);gap:4px;align-items:stretch;max-width:min(100%,calc(var(--ivh,720px) * var(--ar,1.333) + 14px));margin:0 auto}
-.fband{position:relative;border:1px solid var(--line)}
+.fband{position:relative}
 .fband canvas{position:absolute;inset:0;display:block;width:100%;height:100%;image-rendering:pixelated}
-.iv{position:relative;width:100%;border:1px solid var(--line);background:var(--inset) repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/16px 16px;line-height:0;cursor:crosshair;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.iv:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.iv{position:relative;width:100%;background:var(--inset) repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/16px 16px;line-height:0;cursor:crosshair;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.iv:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .iv canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
 .iv .ovc{position:absolute;inset:0;width:100%;height:100%;image-rendering:auto;pointer-events:none}
 .iv.busy canvas{opacity:.75;transition:opacity .2s .15s}

@@ -276,9 +276,9 @@ export function paintFret(
     const r = 8.5;
     g.fillStyle = q.on ? FINGER : '#4a3426';
     g.beginPath();
-    g.arc(14, q.y, r, 0, TAU);
+    g.arc(18, q.y, r, 0, TAU);
     g.fill();
-    text(g, String(si + 1), 14, q.y + 0.5, '#fff6e2', `700 12px ${MONO}`);
+    text(g, String(si + 1), 18, q.y + 0.5, '#fff6e2', `700 12px ${MONO}`);
   });
   S.forEach((q) => {
     if (!q.on || !q.v) return;
@@ -324,7 +324,7 @@ export function paintFret(
     const font = `700 13px ${SANS}`,
       y = h - 7;
     g.font = font;
-    const fit = 4 + g.measureText(label.s).width < midOf(F, 3) - 12;
-    text(g, fit ? label.s : label.short, 4, y, label.key, font, 'left');
+    const fit = 8 + g.measureText(label.s).width < midOf(F, 3) - 12;
+    text(g, fit ? label.s : label.short, 8, y, label.key, font, 'left');
   }
 }

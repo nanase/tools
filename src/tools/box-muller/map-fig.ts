@@ -195,8 +195,8 @@ export class MapFig {
     const s = clearedSurface(this.cv);
     if (!s) return;
     const { g, w, h } = s,
-      narrow = w < 430,
-      left = narrow ? 54 : 86,
+      narrow = w < 460,
+      left = narrow ? 54 : 100,
       size = Math.min(w - left - 12, h - (narrow ? 44 : 56) - 12);
     if (size < 40) return;
     this.area = { x: left, y: 12, size };

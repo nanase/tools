@@ -1,8 +1,8 @@
 ## sky-sun
-ops 4694  steps c8f23243c2d8  all b2543b7d490f
-  lineTo×1974 beginPath×503 fill×431 arc×385 globalAlpha=×372 fillStyle=×369 moveTo×112 lineWidth=×86 strokeStyle=×86 stroke×68 closePath×56 lineCap=×54 fillText×14 font=×14 lineJoin=×14 strokeText×14 textAlign=×14 textBaseline=×14 addColorStop×12 height=×12 setLineDash×12 width=×12 drawImage×10 createImageData×8 putImageData×8 restore×8 save×8 clip×6 ellipse×4 clearRect×2 createLinearGradient×2 createRadialGradient×2 fillRect×2 roundRect×2 scale×2 setTransform×2
+ops 4694  steps bf883feee905  all 72f777f14cf9
+  lineTo×1974 beginPath×503 fill×431 arc×385 globalAlpha=×372 fillStyle=×369 moveTo×112 lineWidth=×86 strokeStyle=×86 stroke×68 closePath×56 lineCap=×54 fillText×14 font=×14 lineJoin=×14 strokeText×14 textAlign=×14 textBaseline=×14 addColorStop×12 height=×12 setLineDash×12 width=×12 drawImage×10 createImageData×8 putImageData×8 restore×8 save×8 clip×6 ellipse×4 clearRect×2 createLinearGradient×2 createRadialGradient×2 fillRect×2 rect×2 scale×2 setTransform×2
 return {
-  R: 62.4,
+  R: 43.2,
   cx: 291.2,
   cy: 180,
   h: 360,
@@ -11,10 +11,10 @@ return {
 }
 
 ## sky-sun-new
-ops 3218  steps 5e1e2fef87a6  all 7e2918242a0f
-  lineTo×1972 beginPath×215 fill×143 moveTo×112 arc×97 lineWidth=×86 strokeStyle=×86 globalAlpha=×84 fillStyle=×81 stroke×68 closePath×56 lineCap=×54 fillText×14 font=×14 lineJoin=×14 strokeText×14 textAlign=×14 textBaseline=×14 addColorStop×12 setLineDash×12 drawImage×10 restore×8 save×8 clip×6 ellipse×4 putImageData×4 clearRect×2 createLinearGradient×2 createRadialGradient×2 fillRect×2 height=×2 roundRect×2 setTransform×2 width=×2
+ops 3218  steps 7370be1d2a7d  all 865a9184b229
+  lineTo×1972 beginPath×215 fill×143 moveTo×112 arc×97 lineWidth=×86 strokeStyle=×86 globalAlpha=×84 fillStyle=×81 stroke×68 closePath×56 lineCap=×54 fillText×14 font=×14 lineJoin=×14 strokeText×14 textAlign=×14 textBaseline=×14 addColorStop×12 setLineDash×12 drawImage×10 restore×8 save×8 clip×6 ellipse×4 putImageData×4 clearRect×2 createLinearGradient×2 createRadialGradient×2 fillRect×2 height=×2 rect×2 setTransform×2 width=×2
 return {
-  R: 62.4,
+  R: 43.2,
   cx: 291.2,
   cy: 180,
   h: 360,
@@ -23,10 +23,10 @@ return {
 }
 
 ## sky-pull
-ops 3194  steps a6e5b4e457c1  all 25ff85856763
-  lineTo×1980 beginPath×214 fill×140 moveTo×120 arc×90 globalAlpha=×85 lineWidth=×82 strokeStyle=×82 fillStyle=×73 stroke×70 closePath×60 lineCap=×54 fillText×12 font=×12 lineJoin=×12 strokeText×12 textAlign=×12 textBaseline=×12 drawImage×8 restore×8 save×8 setLineDash×8 clip×6 height=×6 width=×6 addColorStop×4 createImageData×4 putImageData×4 clearRect×2 createLinearGradient×2 ellipse×2 roundRect×2 setTransform×2
+ops 3194  steps 8852c0fd34be  all 20e077d1053b
+  lineTo×1980 beginPath×214 fill×140 moveTo×120 arc×90 globalAlpha=×85 lineWidth=×82 strokeStyle=×82 fillStyle=×73 stroke×70 closePath×60 lineCap=×54 fillText×12 font=×12 lineJoin=×12 strokeText×12 textAlign=×12 textBaseline=×12 drawImage×8 restore×8 save×8 setLineDash×8 clip×6 height=×6 width=×6 addColorStop×4 createImageData×4 putImageData×4 clearRect×2 createLinearGradient×2 ellipse×2 rect×2 setTransform×2
 return {
-  R: 62.4,
+  R: 43.2,
   cx: 260,
   cy: 180,
   h: 360,
@@ -35,10 +35,10 @@ return {
 }
 
 ## sky-diff
-ops 3225  steps 9b66bc41a7db  all 7cef91460427
-  lineTo×2006 beginPath×218 fill×148 moveTo×110 arc×102 globalAlpha=×93 lineWidth=×82 strokeStyle=×82 fillStyle=×73 stroke×66 closePath×56 lineCap=×54 fillText×12 font=×12 lineJoin=×12 strokeText×12 textAlign=×12 textBaseline=×12 drawImage×8 restore×8 save×8 setLineDash×8 clip×6 addColorStop×4 putImageData×4 height=×3 width=×3 clearRect×2 createLinearGradient×2 ellipse×2 roundRect×2 setTransform×2 createImageData×1
+ops 3197  steps 9350460e0f4a  all b91a99efda76
+  lineTo×1994 beginPath×214 fill×148 arc×106 moveTo×102 globalAlpha=×93 lineWidth=×82 strokeStyle=×82 fillStyle=×73 stroke×62 lineCap=×54 closePath×52 fillText×12 font=×12 lineJoin=×12 strokeText×12 textAlign=×12 textBaseline=×12 drawImage×8 restore×8 save×8 setLineDash×8 clip×6 addColorStop×4 putImageData×4 height=×3 width=×3 clearRect×2 createLinearGradient×2 ellipse×2 rect×2 setTransform×2 createImageData×1
 return {
-  R: 62.4,
+  R: 43.2,
   cx: 260,
   cy: 180,
   h: 360,
@@ -47,10 +47,10 @@ return {
 }
 
 ## sky-mid
-ops 3230  steps cdab32d6419f  all 9f8f208d2451
-  lineTo×2006 beginPath×220 fill×150 moveTo×110 arc×104 globalAlpha=×95 lineWidth=×82 strokeStyle=×82 fillStyle=×73 stroke×66 closePath×56 lineCap=×54 fillText×12 font=×12 lineJoin=×12 strokeText×12 textAlign=×12 textBaseline=×12 drawImage×8 restore×8 save×8 setLineDash×8 clip×6 addColorStop×4 putImageData×4 clearRect×2 createLinearGradient×2 ellipse×2 height=×2 roundRect×2 setTransform×2 width=×2
+ops 3230  steps 9863a2e3bee3  all 40eb010736a5
+  lineTo×2006 beginPath×220 fill×150 moveTo×110 arc×104 globalAlpha=×95 lineWidth=×82 strokeStyle=×82 fillStyle=×73 stroke×66 closePath×56 lineCap=×54 fillText×12 font=×12 lineJoin=×12 strokeText×12 textAlign=×12 textBaseline=×12 drawImage×8 restore×8 save×8 setLineDash×8 clip×6 addColorStop×4 putImageData×4 clearRect×2 createLinearGradient×2 ellipse×2 height=×2 rect×2 setTransform×2 width=×2
 return {
-  R: 62.4,
+  R: 43.2,
   cx: 260,
   cy: 180,
   h: 360,
@@ -101,16 +101,16 @@ return [
 ]
 
 ## harbor-day
-ops 566  steps 798cfd44b895  all 511fea3a9fb5
-  lineTo×299 fillStyle=×82 fillRect×66 beginPath×11 fill×9 lineWidth=×9 strokeStyle=×9 addColorStop×8 fillText×6 font=×6 lineJoin=×6 strokeText×6 textAlign=×6 textBaseline=×6 closePath×5 createLinearGradient×4 roundRect×4 ellipse×3 restore×3 save×3 stroke×3 clip×2 clearRect×1 height=×1 lineCap=×1 moveTo×1 quadraticCurveTo×1 rotate×1 scale×1 setTransform×1 translate×1 width=×1
+ops 566  steps 65364f5b037c  all aca93fed1cee
+  lineTo×299 fillStyle=×82 fillRect×66 beginPath×11 fill×9 lineWidth=×9 strokeStyle=×9 addColorStop×8 fillText×6 font=×6 lineJoin=×6 strokeText×6 textAlign=×6 textBaseline=×6 closePath×5 createLinearGradient×4 ellipse×3 restore×3 roundRect×3 save×3 stroke×3 clip×2 clearRect×1 height=×1 lineCap=×1 moveTo×1 quadraticCurveTo×1 rect×1 rotate×1 scale×1 setTransform×1 translate×1 width=×1
 
 ## harbor-dusk
-ops 566  steps 798cfd44b895  all 0484c8a7f209
-  lineTo×299 fillStyle=×82 fillRect×66 beginPath×11 fill×9 lineWidth=×9 strokeStyle=×9 addColorStop×8 fillText×6 font=×6 lineJoin=×6 strokeText×6 textAlign=×6 textBaseline=×6 closePath×5 createLinearGradient×4 roundRect×4 ellipse×3 restore×3 save×3 stroke×3 clip×2 clearRect×1 height=×1 lineCap=×1 moveTo×1 quadraticCurveTo×1 rotate×1 scale×1 setTransform×1 translate×1 width=×1
+ops 566  steps 65364f5b037c  all 34e8f433c772
+  lineTo×299 fillStyle=×82 fillRect×66 beginPath×11 fill×9 lineWidth=×9 strokeStyle=×9 addColorStop×8 fillText×6 font=×6 lineJoin=×6 strokeText×6 textAlign=×6 textBaseline=×6 closePath×5 createLinearGradient×4 ellipse×3 restore×3 roundRect×3 save×3 stroke×3 clip×2 clearRect×1 height=×1 lineCap=×1 moveTo×1 quadraticCurveTo×1 rect×1 rotate×1 scale×1 setTransform×1 translate×1 width=×1
 
 ## harbor-night
-ops 451  steps e43362ebe917  all 8fb0c21134d1
-  lineTo×192 fillStyle=×78 fillRect×62 beginPath×11 fill×9 lineWidth=×9 strokeStyle=×9 addColorStop×8 fillText×6 font=×6 lineJoin=×6 strokeText×6 textAlign=×6 textBaseline=×6 closePath×5 createLinearGradient×4 roundRect×4 ellipse×3 restore×3 save×3 stroke×3 clip×2 clearRect×1 height=×1 lineCap=×1 moveTo×1 quadraticCurveTo×1 rotate×1 scale×1 setTransform×1 translate×1 width=×1
+ops 451  steps dfc671a67d58  all cad73287a490
+  lineTo×192 fillStyle=×78 fillRect×62 beginPath×11 fill×9 lineWidth=×9 strokeStyle=×9 addColorStop×8 fillText×6 font=×6 lineJoin=×6 strokeText×6 textAlign=×6 textBaseline=×6 closePath×5 createLinearGradient×4 ellipse×3 restore×3 roundRect×3 save×3 stroke×3 clip×2 clearRect×1 height=×1 lineCap=×1 moveTo×1 quadraticCurveTo×1 rect×1 rotate×1 scale×1 setTransform×1 translate×1 width=×1
 
 ## moon
 ops 158  steps 4e29fdac6016  all d01170bdcbcd

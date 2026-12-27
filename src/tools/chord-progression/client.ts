@@ -45,7 +45,8 @@ function layout(): void {
     coaster.layout(w, box.h, FADE_R + 4);
   } else {
     rcw.style.left = rcw.style.top = '';
-    coaster.layout(rcw.clientWidth || mapw.clientWidth, 128);
+    /* 地図の下ではパネルの左右の端まで描き、和音の名前だけを端から離す */
+    coaster.layout(rcw.clientWidth || mapw.clientWidth, 128, 14, 0);
   }
   draw();
   reveal(S.sel);

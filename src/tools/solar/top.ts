@@ -45,9 +45,6 @@ export function drawTop(s: TopScene): void {
     Array.from({ length: 97 }, (_, i) => at(r * Math.cos((i * Math.PI) / 48), r * Math.sin((i * Math.PI) / 48)));
 
   still(s, (g) => {
-    g.beginPath();
-    g.roundRect(0, 0, W, H, 4);
-    g.clip();
     const bg = g.createLinearGradient(0, 0, 0, H);
     bg.addColorStop(0, '#060a14');
     bg.addColorStop(1, '#0b1120');

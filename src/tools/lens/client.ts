@@ -188,7 +188,7 @@ function view(): { x0: number; y0: number; w: number; h: number } {
   const z = Number(zoom$.value) || 1;
   let w = SENSOR.w / z,
     h = SENSOR.h / z;
-  /* 全画面で表示領域が 3:2 でなければ、領域を埋めるようにセンサの端を切る */
+  /* 全画面などで表示領域が 3:2 でなければ、領域を埋めるようにセンサの端を切る */
   const a = canvas.clientHeight ? canvas.clientWidth / canvas.clientHeight : SENSOR.w / SENSOR.h;
   if (a < (w / h) * 0.999) w = h * a;
   else if (a > (w / h) * 1.001) h = w / a;

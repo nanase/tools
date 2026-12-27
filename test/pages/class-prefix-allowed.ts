@@ -9,7 +9,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   biquad: 'a-coef a-fr a-imp c-a c-b cbar coef egrp lvl o2 pick ptype s-ah stz',
   'chord-progression': 'below by f hit mu o ro',
   clustering: 'a-d a-m a-st acc cell cen cross dash dash2 dot grp line lo max pen ring ring2 small sq sqa tint top',
-  colorcode: 'a-es bl bt cc cseq csw ctab ctw elist en erow m-es m-q no nx ok pal pal-h r-hit r-ln r-mk r-no rsvg rz x',
+  colorcode: 'a-es bl bt cc cseq csw ctab ctw elist en erow m-es m-q no nx ok pal pal-h r-hit r-ln r-mk r-no rsvg x',
   convolution: 'a-fq a-h a-x ghost neg op',
   counter: 'blur bt bub bx col7 dis dot ha hb hit hp ht ledc mk res seg7 sm tri wv xp xtal',
   cpu: 'cp-a-cpu cp-a-how cp-a-prog cp-a-snd cp-ah cp-bg cp-bgs cp-bgw cp-big cp-bigl cp-blk cp-bsw cp-bt cp-busl cp-busn cp-bx cp-cs cp-dot cp-dp cp-dv cp-edm cp-edm2 cp-figw cp-fw cp-grid cp-grp cp-hah cp-hbus cp-hg cp-hrow cp-ht cp-hw cp-inc cp-irc cp-irn cp-lamp cp-lgd cp-ln cp-mini cp-narrow cp-ob cp-obs cp-og cp-opc cp-oph cp-ops cp-progs cp-ra cp-rbx cp-rcc cp-rcn cp-row cp-sbar cp-sndl cp-sq cp-sub cp-sw cp-tgd cp-wide cp-wr dash dst fet flash fw na src',
@@ -72,7 +72,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
     'a-board a-hit a-kb a-midi a-play a-room a-wave band c3 kb-cur kb-hv kb-rip kb-s kb-v kbc kbd kbw kbx mkp pick sg-bar sg-lg sg-rd sgc sgw vib wd',
   'piano-action':
     'a-act a-lab a-tip akb akb-l alab awrap busy cdot chl damper em f frames fth hammer hv jack key len no p-damper p-hammer p-jack p-key p-rep p-whippen pushh rep rip str velh whippen',
-  pid: 'a-riv a-side ld li lp lt lu lv-cur lv-d lv-i lv-p lv-rl lv-th lv-u lv-w lvc pushbar rst-sim rv rvw s-ar wn',
+  pid: 'a-riv a-side ld li lp lt lu lv-cur lv-d lv-i lv-p lv-rl lv-th lv-u lv-w lvc pushbar rst-sim rv s-ar wn',
   png: 'a-file a-huf a-img a-row ax best bitrow blk bt busy by cd cr egrid eiv ex fband fmap fsym hufg hv hx-ad hx-bh hx-crc hx-dat hx-len hx-lit hx-mat hx-raw hx-sig hx-typ hx-zh iv iv-st kv lad ladw ldet leg ln ng no ok ovc pal pgrid ptab7 px s segs segw strip sum z',
   'pole-zero':
     'a-coef a-fr a-geo a-imp a-z c-a c-b cont ctab fq geq grab imp lp lz pp psel ptw stw stz uc wa wl z-msg zbar zpl zz',

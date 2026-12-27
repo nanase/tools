@@ -27,7 +27,7 @@ const longest = caps.reduce((a, b) => (b.length > a.length ? b : a), '');
         {SCENE_KEYS.map((k) => <button type="button" class="chip" data-s={k} aria-pressed="false">{SCENES[k].name}</button>)}
         <button type="button" class="chip pl-clear" id="pl-clear">すべて削除</button>
       </div>
-      <div class="pl-wrap" id="pl-wrap">
+      <div class="pl-wrap edge" id="pl-wrap">
         <div class="pl-stage" id="pl-stage">
           <canvas id="pl-cv" tabindex="0" role="img" aria-label="光源から出た光が部品で曲がり、分かれ、跳ね返る様子。部品はドラッグで移動、橙のつまみで回転"></canvas>
           <FsButton id="pl-fs" />

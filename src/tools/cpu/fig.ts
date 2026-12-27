@@ -162,6 +162,8 @@ function blkSvg(key: string, r: Rect, v: boolean, id: string): string {
   return `<g class="cp-blk" data-blk="${key}">${s}</g>`;
 }
 
+/** 図より広いパネルの端まで机を見せるために、左右の外へ描き足す幅 */
+const DESK_OUT = 200;
 /** 図の SVG（ビルド時に出す。値は空のまま） */
 export function figSvg(kind: Kind): string {
   const L = LAYOUTS[kind],
@@ -175,7 +177,7 @@ export function figSvg(kind: Kind): string {
     wires = Object.entries(L.wire).map(([k, p]) => ({ k, p })),
     all = [...stubs, ...wires],
     thin = all.map(({ p }) => line(p)).join('');
-  let s = `<defs>${halo(id)}</defs><rect class="cpu-desk-side" y="8" width="${vw}" height="${vh - 8}" rx="9"/><rect class="cpu-desk" width="${vw}" height="${vh - 8}" rx="9"/>`;
+  let s = `<defs>${halo(id)}</defs><rect class="cpu-desk-side" x="${-DESK_OUT}" y="8" width="${vw + 2 * DESK_OUT}" height="${vh - 8}"/><rect class="cpu-desk" x="${-DESK_OUT}" width="${vw + 2 * DESK_OUT}" height="${vh - 8}"/>`;
   s += Object.values(L.blk).map(shade).join('');
   /* 溝: 手前の縁の明るい線の上に、暗い底を重ねる */
   s += `<path class="cpu-lip" transform="translate(0 2)" d="${thin}"/><path class="cpu-lip cpu-gb" transform="translate(0 2.4)" d="${busD}"/><path class="cpu-groove" d="${thin}"/><path class="cpu-groove cpu-gb" d="${busD}"/>`;

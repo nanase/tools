@@ -21,7 +21,7 @@
 @media (--max-760){#ip-fig .ip-hint{display:none}}
 
 /* 断面 */
-.ip-wrap{position:relative;overflow:hidden;border-radius:4px;background:#06070b;line-height:0}
+.ip-wrap{position:relative;overflow:hidden;background:#06070b;line-height:0}
 #ip-cv{display:block;width:100%;aspect-ratio:1/.56;cursor:grab;touch-action:none}
 #ip-cv.drag{cursor:grabbing}
 .ip-tag{position:absolute;left:10px;top:8px;padding:2px 7px;border-radius:3px;background:rgb(13 16 22 / .6);color:#e8e6df;font:600 12.5px/1.4 var(--sans)}
@@ -29,7 +29,7 @@
 .ip-msg[hidden],.ip-tag[hidden]{display:none}
 
 /* 全画面: 断面を縦横比を保って画面に収める。縦長の画面では上に寄せ、下の図に重ねたパネルと重ねない */
-.ip-wrap.fs-on{display:flex;align-items:center;justify-content:center;border-radius:0}
+.ip-wrap.fs-on{display:flex;align-items:center;justify-content:center}
 .ip-wrap.fs-on #ip-cv{width:min(100%,calc(100dvh / .56))}
 @media (max-aspect-ratio:4/5){.ip-wrap.fs-on{align-items:flex-start;padding-top:48px}}
 .ip-wrap .fs-pop{width:min(430px,calc(100% - 16px))}

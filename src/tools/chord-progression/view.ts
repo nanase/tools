@@ -151,14 +151,14 @@ export function showEd(): void {
     h = ed.offsetHeight,
     mw = mapw.clientWidth,
     atTop = ny > cv.t + (cv.b - cv.t) / 2;
-  let lo = 4,
-    hi = mw - w - 4;
+  let lo = 8,
+    hi = mw - w - 8;
   if (atTop) for (const el of [$('.cp-tools'), $('.cp-meta')]) lo = Math.max(lo, rel(el).r + 8);
   else {
     const rc = $('#cp-rcw');
     if (!rc.classList.contains('below')) hi = Math.min(hi, rel(rc).l - w - 8);
   }
-  const left = hi >= lo ? Math.max(lo, Math.min(hi, nx - w / 2)) : Math.max(4, Math.min(mw - w - 4, nx - w / 2));
+  const left = hi >= lo ? Math.max(lo, Math.min(hi, nx - w / 2)) : Math.max(8, Math.min(mw - w - 8, nx - w / 2));
   ed.style.left = `${left}px`;
   ed.style.top = `${atTop ? cv.t + 8 : Math.max(cv.t + 8, cv.b - h - 8)}px`;
 }

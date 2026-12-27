@@ -23,7 +23,9 @@
 kbd{font:500 11px var(--mono);padding:0 4px;border:1px solid var(--line-2);border-radius:3px}
 
 /* エンジンの図（断面と吸排気の管）。狭い画面は縦長の並べ方（.nar）にして、文字を大きくする */
-.engw{overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0 / .12)}
+.engw{overflow-x:auto;overscroll-behavior-x:contain;background:var(--screen)}
+.pnl .engw.edge{border-bottom:1px solid var(--line)}
+.engw+.more{margin-top:0;border-top:0}
 .eng{display:block;width:100%;height:auto;--en-metal:color-mix(in srgb,var(--screen-ink) 30%,var(--screen));--en-shade:color-mix(in srgb,var(--screen-ink) 56%,var(--screen));--en-lit:color-mix(in srgb,var(--screen-ink) 70%,#fff)}
 :root:not([data-theme="dark"]) .eng{--en-lit:#fff}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .eng{--en-lit:color-mix(in srgb,var(--screen-ink) 70%,#fff)}}

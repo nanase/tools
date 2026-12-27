@@ -210,7 +210,7 @@ export class GlobeView {
       g.lineTo(cx + rt, ny);
       g.stroke();
       if (noon.mass !== null)
-        drawLabel(g, `真昼は ${massText(noon.mass)}`, w - 6, ny + 18, { align: 'right', color: '#c9d0d4' });
+        drawLabel(g, `真昼は ${massText(noon.mass)}`, w - 9, ny + 18, { align: 'right', color: '#c9d0d4' });
     }
     /* いまの光。沈んだ後は、立つ場所の真上の高い所を通る。宇宙の目には、空気の層をかすめて届く */
     const p = path(s),

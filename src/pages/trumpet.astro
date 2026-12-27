@@ -45,7 +45,7 @@ const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
         <span class="stag" id="f-mode"></span>
         <span class="stag right hw" id="f-note" data-ph="C♯5（記譜 D♯5）· 第 10 倍音 · 1+2+3"></span>
       </div>
-      <div class="vw" id="vw-side">
+      <div class="vw edge" id="vw-side">
         <canvas class="trp-gl" id="side-gl" style={`aspect-ratio:${SIDE_VIEW.split(' ').slice(2).join('/')}`} aria-hidden="true"></canvas>
         <svg class="vf" id="tside" viewBox={SIDE_VIEW} role="img" aria-label="横から見たトランペット。管の中の空気を圧力の色で描く。押したピストンの抜差しを空気が通る">
           <g class="trp-flat">
@@ -60,16 +60,16 @@ const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
             {SOLID_NUM.map((t) => <text class="lbb trp-num" x={t.x} y={t.y} text-anchor="middle">{t.t}</text>)}
             {SOLID_TEXT.map((t) => <>{t.lead && <path class="trp-lead" d={t.lead}></path>}<text class="lbs" x={t.x} y={t.y} text-anchor={t.a}>{t.t}</text></>)}
           </g>
-          <text class="lbv" x="0" y="-20" id="f-big"></text>
-          <text class="lbs" x="0" y="-4" id="f-sub"></text>
-          <text class="lbs" x="0" y="11" id="f-sub2"></text>
+          <text class="lbv" x="4" y="-20" id="f-big"></text>
+          <text class="lbs" x="4" y="-4" id="f-sub"></text>
+          <text class="lbs" x="4" y="11" id="f-sub2"></text>
         </svg>
       </div>
       <p class="sr" id="f-live" aria-live="polite"></p>
       <div class="trow">
         <div>
           <p class="vcap">唇とマウスピース<span>縦の断面</span><span class="stp" id="mp-slow"></span></p>
-          <div class="vw">
+          <div class="vw edge">
             <canvas class="trp-gl sm" id="mp-gl" style={`aspect-ratio:${MP_VIEW.w}/${MP_VIEW.h}`} aria-hidden="true"></canvas>
             <svg class="vf sm" id="tmp" viewBox={`0 0 ${MP_VIEW.w} ${MP_VIEW.h}`} role="img" aria-label="口とマウスピースの縦の断面。唇がカップ側へ開いて息が流れ込み、スロートとバックボアを通ってリードパイプへ続く">
             <defs>
@@ -104,8 +104,8 @@ const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
             <text class="lbs" x="150" y="248" text-anchor="middle">スロート</text>
             <text class="lbs" x="320" y="248" text-anchor="middle">バックボア</text>
             <text class="lbs" x="482" y="248" text-anchor="middle">シャンク</text>
-            <text class="lbs" x="612" y="248" text-anchor="end">リードパイプ</text>
-            <text class="lba" x="6" y="292" id="mp-pm"></text>
+            <text class="lbs" x="605" y="248" text-anchor="end">リードパイプ</text>
+            <text class="lba" x="14" y="292" id="mp-pm"></text>
             <text class="lba" x="300" y="26" id="mp-p"></text>
             <text class="lba" x="300" y="44" id="mp-u"></text>
             <text class="lba" x="300" y="62" id="mp-h"></text>

@@ -13,7 +13,7 @@
 .rc-key span{min-width:12.5em;margin-right:7px;text-align:right}
 .rc-key i{width:92px;height:9px;border-radius:5px;background:linear-gradient(90deg,#2a80e6,#edebe0,#fa8529)}
 .rc-stage,.rc-mini{position:relative;overflow:hidden}
-.rc-stage{height:250px;margin:0 -4px 6px}
+.rc-stage{height:250px;margin-bottom:6px}
 .rc-mini{display:none;height:46px}
 :is(.rc-stage,.rc-mini) canvas{display:block;width:100%;height:100%}
 .rc-mark{position:absolute;border:1.5px dashed var(--ink);border-radius:4px;pointer-events:none}
@@ -24,7 +24,7 @@
 .rc-hole i{font-style:normal}
 .rc-hole[data-c="x"] span{background:var(--ink-2);color:var(--surface)}
 .rc-hole[data-c="h"] span{border-style:dashed;margin-left:var(--rc-dx,0)}
-.rc-tip{position:absolute;right:4px;bottom:8px;margin:0;font:500 12px/1.4 var(--mono);color:var(--ink-2);pointer-events:none}
+.rc-tip{position:absolute;right:var(--pnl-x);bottom:8px;margin:0;font:500 12px/1.4 var(--mono);color:var(--ink-2);pointer-events:none}
 .rc-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:12px;font-size:14px;text-align:center}
 .rc-msg[hidden]{display:none}
 .nogl :is(canvas,.rc-mark,.rc-t,.rc-slow){visibility:hidden}
@@ -46,7 +46,7 @@
 .rc-rest .rc-wk.rc-on{background:color-mix(in srgb,var(--accent) 12%,var(--rc-key))}
 .rc-rest .rc-bk.rc-on{background:color-mix(in srgb,var(--accent) 26%,var(--rail))}
 @media (--dark){.rc-wk{--rc-key:color-mix(in srgb,var(--ink) 16%,var(--surface))}}
-.rc-zoom{position:relative;aspect-ratio:36/19;overflow:hidden;border-radius:8px;background:var(--vf-screen);color:var(--vf-ink)}
+.rc-zoom{position:relative;aspect-ratio:36/19;overflow:hidden;background:var(--vf-screen);color:var(--vf-ink)}
 .rc-zoom canvas{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:36/24}
 .rc-t{position:absolute;transform:translate(-50%,-50%);font:600 12px/1.2 var(--mono);color:var(--vf-ink);white-space:nowrap;pointer-events:none}
 .rc-t.rc-dk{color:#2b1a0c}
@@ -63,6 +63,8 @@
 
 @media (--pc){
   .rc-low{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  /* 鍵盤と並ぶ幅では、歌口の拡大はパネルの右と下の端まで広げる */
+  .rc-low .rc-zoom.edge-b{align-self:stretch;aspect-ratio:auto;width:calc(100% + var(--pnl-x));margin-left:0;border-radius:0 0 7px}
   .rc-row{grid-template-columns:1fr 1fr;align-items:start}
 }
 @media (--not-pc){.rc-kb{max-width:600px}}

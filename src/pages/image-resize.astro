@@ -36,13 +36,13 @@ const ZOOMS = [1, 2, 4];
       </div>
 
       <div class="rz-one" id="rz-one">
-        <div class="scope rz-scr"><canvas id="rz-cv" tabindex="0" role="img" aria-label="拡大縮小の結果。矢印キーで移動"></canvas><span class="rz-tag" id="rz-tag"></span><Busy id="rz-busy" text="読み込み中…" center /></div>
+        <div class="scope rz-scr edge"><canvas id="rz-cv" tabindex="0" role="img" aria-label="拡大縮小の結果。矢印キーで移動"></canvas><span class="rz-tag" id="rz-tag"></span><Busy id="rz-busy" text="読み込み中…" center /></div>
         <div class="rz-side">
           <div class="rz-sbx"><span class="rz-cap">拡大鏡　8 倍</span><div class="scope rz-scr"><canvas id="rz-lens" role="img" aria-label="拡大鏡"></canvas></div></div>
           <div class="rz-sbx"><span class="rz-cap">元の画像と表示の範囲</span><div class="scope rz-scr"><canvas id="rz-ov" role="img" aria-label="元の画像"></canvas></div></div>
         </div>
       </div>
-      <div class="rz-grid" id="rz-cmp" hidden></div>
+      <div class="rz-grid edge" id="rz-cmp" hidden></div>
       <div id="rz-list" hidden>
         <div class="rz-cap2"><span>マスの数字　正解との PSNR　大きいほど正解に近い</span><span>列で最大の値をオレンジで表示</span></div>
         <div class="rz-tw"><table class="rz-t" id="rz-t"></table></div>

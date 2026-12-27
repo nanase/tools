@@ -202,7 +202,7 @@ a.menu-tile[aria-current="page"]{background:var(--inset);font-weight:700;box-sha
    ページの指定（width・border・border-radius など）に勝つよう、.pnl から書く。角はパネルの角に重なる下の 2 つだけを、パネルの内側の丸みに合わせる。
    背景がパネルとほとんど同じ .scope は、ほかの要素と接する上下の線を残す */
 .pnl .edge{width:calc(100% + 2 * var(--pnl-x));max-width:none;margin-inline:calc(-1 * var(--pnl-x));border:0;border-radius:0}
-.pnl .scope.edge{border-block:1px solid var(--line)}
+.pnl .scope.edge{border-block:1px solid var(--line);box-shadow:none}
 .pnl .edge.edge-t{margin-top:calc(-1 * var(--pnl-t));border-top:0}
 .pnl .edge.edge-b{margin-bottom:calc(-1 * var(--pnl-b));border-bottom:0;border-radius:0 0 7px 7px}
 .pha{display:flex;align-items:center;gap:6px}

@@ -28,7 +28,7 @@ const RANGE_ICON =
       </div>
       <div class="cs-main">
         <div>
-          <div class="cs-fig cs-stage">
+          <div class="cs-fig cs-stage edge">
             <canvas id="cs-cv" tabindex="0" role="img" aria-label="sRGB の色の立体。ドラッグで回転、ホイールとピンチで拡大・縮小"></canvas>
             <div class="cs-zoom" role="group" aria-label="拡大・縮小">
               <button type="button" id="cs-zin" aria-label="拡大" title="拡大"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
@@ -53,7 +53,7 @@ const RANGE_ICON =
             <label class="chip cs-file"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2.5M5 5.5l3-3 3 3M2.5 10.5v3h11v-3"/></svg>画像の読み込み<input type="file" id="cs-file" accept="image/*" aria-label="画像の読み込み" /></label>
           </div>
           <div>
-            <div class="cs-fig cs-pic" id="cs-picbox">
+            <div class="cs-fig cs-pic edge" id="cs-picbox">
               <canvas id="cs-pic" width="320" height="200" role="img" aria-label="画像。クリックした画素の色を立体と図に追加、ドラッグで範囲を選択"></canvas>
               <canvas id="cs-dim" width="320" height="200" aria-hidden="true"></canvas>
               <canvas id="cs-mk" aria-hidden="true"></canvas>

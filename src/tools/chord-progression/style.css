@@ -13,8 +13,8 @@
 .cp-fT{--fn:var(--cp-t)}.cp-fS{--fn:var(--cp-s)}.cp-fD{--fn:var(--cp-d)}
 
 /* ===== 地図 ===== */
-.cp-mapw{position:relative}
-.cp-mapsc{overflow-x:auto;overscroll-behavior-x:contain;border-radius:6px;background:var(--cp-map)}
+.cp-mapw{position:relative;padding-inline:var(--pnl-x)}
+.cp-mapsc{overflow-x:auto;overscroll-behavior-x:contain;background:var(--cp-map)}
 .cp-map{display:block;width:100%;cursor:pointer;touch-action:pan-x pan-y pinch-zoom}
 .cp-tools{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--line);border-radius:28px;background:color-mix(in srgb,var(--surface) 90%,transparent)}
 .cp-tools .tp-pp{width:42px;height:42px}
@@ -39,7 +39,7 @@
 @media (--max-560){.cp-mapw{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.cp-mapsc,.cp-rcw{flex:1 0 100%}.cp-tools{position:static;max-width:100%;border-radius:8px}.cp-meta{position:static;flex-direction:row;flex-wrap:wrap}.cp-keypop{position:static;flex:1 0 100%;width:auto}.cp-ed{flex:1 0 100%}}
 
 /* ===== 選んだ和音の小窓 ===== */
-.cp-ed{position:absolute;z-index:14;width:max-content;max-width:min(580px,calc(100% - 8px));padding:6px 8px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);box-shadow:0 6px 18px rgb(0 0 0 / .25)}
+.cp-ed{position:absolute;z-index:14;width:max-content;max-width:min(580px,calc(100% - 16px));padding:6px 8px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);box-shadow:0 6px 18px rgb(0 0 0 / .25)}
 .cp-eh{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
 .cp-eh b{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 4px;border:2px solid var(--cp-sel);border-radius:12px;font:700 12.5px var(--mono)}
 .cp-et{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--ink);font:700 13px var(--sans);cursor:pointer}
@@ -61,7 +61,7 @@
 
 /* ===== 緊張（地図の右下に重ねる。入らなければ地図の下） ===== */
 .cp-rcw{position:absolute;z-index:2;background:var(--cp-map);overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 18px),transparent)}
-.cp-rcw.below{position:static;margin-top:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);-webkit-mask-image:none;mask-image:none}
+.cp-rcw.below{position:static;margin:0 calc(-1 * var(--pnl-x));border-block:1px solid var(--line);background:var(--surface);-webkit-mask-image:none;mask-image:none}
 .cp-rc{display:block;cursor:grab;touch-action:pan-y}
 
 /* ===== バンド ===== */

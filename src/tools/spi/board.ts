@@ -169,7 +169,7 @@ function base({ g, q, T }: Ctx): void {
   g.fillStyle = 'rgb(0 0 0 / .28)';
   g.fillRect(0, h - 2.4, w, 2.4);
   const under = T.dark ? '#0a0c0e' : '#8d9499';
-  if (!q.col) for (const x of w < 640 ? [w - 12] : [12, w - 12]) hole(g, x, front - 11, under, (k) => k);
+  if (!q.col) for (const x of w < 678 ? [w - 12] : [12, w - 12]) hole(g, x, front - 11, under, (k) => k);
 }
 /** IC が基板へ落とす影 */
 function shade({ g, X, q }: Ctx, { chip: C }: DevGeo): void {
@@ -423,7 +423,7 @@ function print(c: Ctx, d: DevView, { chip: C, R, board: B }: DevGeo, xs: readonl
     fitText(g, `モード ${d.mode}`, x, C.y + cut.roof * 0.76, r - x);
   }
   if (d.master) {
-    const tight = !q.col && q.w < 640,
+    const tight = !q.col && q.w < 678,
       x = tight ? X(B.x, cut.note) + 2 : q.col ? x0 + 29 : x0 + 4,
       y = q.col ? C.y + cut.roof / 2 + 1 : cut.note,
       step = q.col ? 44 : Math.min(44, (x1 - x - 31) / (c.v.chain ? 3 : 2));

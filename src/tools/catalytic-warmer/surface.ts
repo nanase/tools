@@ -81,7 +81,7 @@ export class Surface {
     this.W = W;
     this.H = H;
     this.g = fitContext(this.cv, W, H, pixelRatio(2));
-    this.a = W < 360 ? 22 : 27;
+    this.a = W < 388 ? 22 : 27;
     this.n = Math.floor(W / this.a) - 2;
     this.left = (W - this.n * this.a) / 2;
     this.top = H - this.a * 2.4;

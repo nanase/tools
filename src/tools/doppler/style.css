@@ -1,6 +1,8 @@
 /* ドップラー効果のページ。図と、その下の操作・記録は、配色の設定によらない夜の景色に置く。共通は site.css */
 
-.dop-night{--dop-high:#62a4ff;--dop-low:#ff9440;--dop-panel:#0d1424;--dop-edge:#26314a;--dop-key:#38455f;--dop-ink:#c9d0d6;position:relative;overflow:hidden;border-radius:var(--r);background:#0a0f1c;color:var(--vf-ink)}
+.dop-night{--dop-high:#62a4ff;--dop-low:#ff9440;--dop-panel:#0d1424;--dop-edge:#26314a;--dop-key:#38455f;--dop-ink:#c9d0d6;position:relative;overflow:hidden;background:#0a0f1c;color:var(--vf-ink)}
+/* 音のメッセージが下に出ている間は、図をパネルの下の端へ寄せない */
+.a-fig .dop-night:has(+.snd-msg:not(:empty)){margin-bottom:0;border-radius:0}
 .dop-night canvas{display:block;width:100%;user-select:none;-webkit-user-select:none}
 
 /* 図: 下から WebGL の景色・線と字 */
