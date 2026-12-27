@@ -42,8 +42,13 @@ export class Rig {
       bar = $('.t5-vb', box),
       back = $<HTMLButtonElement>('.t5-back', bar);
     this.svg = $<SVGSVGElement>('svg.t5-hits', box);
-    this.svg.setAttribute('viewBox', `0 0 ${2 * frame.hw} ${2 * frame.hh}`);
     this.view = new View(frame);
+    new ResizeObserver(([e]) => {
+      const { width, height } = e.contentRect,
+        { f } = this.view;
+      this.view.aspect(width, height);
+      this.svg.setAttribute('viewBox', `0 0 ${2 * f.hw} ${2 * f.hh}`);
+    }).observe(box);
     this.stage = new Stage(cv, $<HTMLCanvasElement>('.t5-txt', box), this.view, bar, on.speed);
     this.view.onChange = () => {
       const { moved } = this.view;

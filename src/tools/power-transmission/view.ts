@@ -285,7 +285,7 @@ export class View {
       [sx, , sz] = world.sender,
       [ux, uy] = to([sx, 0, sz + 1.8]),
       [gx, gy] = to([world.px + HUB[0], low ? 3.6 : 4.4, 1]);
-    put(this.deviceBtn, lane, [ux, uy + 4], 0.5, 0, 6);
+    put(this.deviceBtn, lane, [ux, uy + 4], 0.5, 0, 8);
     put(this.gen, lane, [gx - 26, gy], 1, 0.5, 8);
     if (low) put(this.home, lane, to([world.hx + 7.5, 4, 0]), 0, 0.5, 8);
     else {

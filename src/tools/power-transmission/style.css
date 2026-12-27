@@ -114,7 +114,7 @@
 .pwr-view{position:relative;inset:auto;height:clamp(180px,52vw,250px)}
 [data-m=both] .pwr-view{height:clamp(112px,30vw,150px)}
 .pwr-hd{left:10px;top:10px}
-.tg.pwr-dev{left:auto;right:6px;top:4px;min-height:44px;padding:0 9px 0 8px}
+.tg.pwr-dev{left:auto;right:8px;top:4px;min-height:44px;padding:0 9px 0 8px}
 .pwr-pin span{padding:2px 5px;border-width:1px;font-size:11px}
 .pwr-km{font-size:12px}
 .pwr-ld,.pwr-w{display:none}

@@ -33,7 +33,7 @@
 .t5-pot:active{cursor:grabbing}
 
 /* 立体の回路図。基板・部品・文字の色はテーマで変えない */
-.t5-rig{position:relative;aspect-ratio:399/300;overflow:hidden;background:var(--inset)}
+.t5-rig{position:relative;aspect-ratio:415/300;max-height:max(400px,100dvh - 306px);overflow:hidden;background:var(--inset)}
 .t5-wait{background:#1c3a5e}
 .t5-rig>canvas,.t5-hits{position:absolute;inset:0;width:100%;height:100%}
 .t5-rig>canvas{pointer-events:none}

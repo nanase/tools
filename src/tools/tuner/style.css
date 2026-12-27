@@ -52,7 +52,7 @@
 .tn-hub::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--screen);box-shadow:inset 0 1px 2px var(--well)}
 @container (max-width:560px){
   .mt{height:154px;--axis:87px;--arm:38px}
-  .tn-trk{inset:0 30px}
+  .tn-trk{inset:0 36px}
   .tn-lab span{top:12px;font-size:12px}
   .tn-lab .tn-zero{top:7px;font-size:19px}
   .tn-lab .jt{top:28px;font-size:10px}
@@ -62,8 +62,8 @@
   .tn-str::before{left:-4px}
   .tn-str::after{right:-4px}
   .tn-fs{font-size:20px}
-  .tn-fs.lo{left:4px}
-  .tn-fs.hi{right:4px}
+  .tn-fs.lo{left:9px}
+  .tn-fs.hi{right:9px}
   .tn-fork{bottom:22px;border-width:0 1.5px 1.5px}
   .tn-fork::before{bottom:-13px;width:2px;height:12px}
   .ndl{--nw:3px;top:38px;bottom:18px;width:12px;margin-left:-6px}
