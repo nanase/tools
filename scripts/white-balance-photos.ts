@@ -1,9 +1,9 @@
 /**
  * ホワイトバランスのページの、写真から作る場面（public/white-balance/<id>.jpg）を作る。縮小に ffmpeg を使う。
  *
- *   bun run data:white-balance-photos <保存先> [id ...]
+ *   bun run data:white-balance-photos <元の写真のフォルダ> [id ...]
  *
- * 保存先はリポジトリの外のディレクトリで、画像生成で作った元の写真 <id>.png（約 1,600×1,000）を置く。
+ * 元の写真のフォルダはリポジトリの外のディレクトリで、画像生成で作った元の写真 <id>.png（約 1,600×1,000）を置く。
  * id を並べると、その場面だけを作り直す。元の写真の作り方は src/tools/white-balance/SOURCES.md。
  *
  * 作り方:
@@ -138,7 +138,7 @@ function scaled(path: string): Uint8Array {
 }
 
 const dir = process.argv[2];
-if (!dir) throw new Error('元の写真の置き場を引数に渡してください');
+if (!dir) throw new Error('元の写真のフォルダを引数に渡してください');
 const ids = process.argv.length > 3 ? process.argv.slice(3) : PHOTOS;
 for (const id of ids) if (!PHOTOS.includes(id)) throw new Error(`${id}: PHOTOS にない場面です`);
 mkdirSync(OUT, { recursive: true });

@@ -1,9 +1,9 @@
 /**
  * 手ぶれ補正のページの被写体の写真（public/image-stabilizer/<id>-<段>.webp）を作る。
  *
- *   bun run data:image-stabilizer-photos <保存先> [id ...]
+ *   bun run data:image-stabilizer-photos <元の写真のフォルダ> [id ...]
  *
- * 保存先はリポジトリの外のディレクトリで、元の写真 <id>.jpg を置く。id を並べると、その被写体だけを作り直す。
+ * 元の写真のフォルダはリポジトリの外のディレクトリで、写真 <id>.jpg を置く。id を並べると、その被写体だけを作り直す。
  * 元の写真の名前・作者・ライセンス・読み込み元は src/tools/image-stabilizer/SOURCES.md にある。
  *
  * 作り方:
@@ -168,7 +168,7 @@ function hide(p: Photo, id: string, mask: Photo): Photo {
 }
 
 const [dir, ...ids] = process.argv.slice(2);
-if (!dir) throw new Error('元の写真の置き場を渡してください');
+if (!dir) throw new Error('元の写真のフォルダを渡してください');
 mkdirSync(OUT, { recursive: true });
 for (const s of SUBJECTS) {
   if (ids.length && !ids.includes(s.id)) continue;

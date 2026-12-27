@@ -33,7 +33,7 @@ describe('選択肢の行（.prow.segr）を狭いパネルに置いたとき', 
     expect(body).toMatch(/padding-bottom:8px/);
   });
   it('ボタンが 3 つ以下の行だけ、入りきらない選択肢をボタンの中で折り返す', () => {
-    /* 4 つ以上の行は今までどおり折り返さない（「適応」「試験図」が 1 字ずつ縦に折れる） */
+    /* 4 つ以上の行は今までどおり折り返さない（「適応」「テスト画像」が 1 字ずつ縦に折れる） */
     expect(body).toMatch(
       /\.prow\.segr \.c-val \.seg:not\(:has\(button:nth-child\(4\)\)\) button\{white-space:normal;line-height:1\.15\}/,
     );

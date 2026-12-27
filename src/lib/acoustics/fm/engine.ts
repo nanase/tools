@@ -135,7 +135,7 @@ export function envAt(op: Op, t: number, hold = Number.POSITIVE_INFINITY, note =
 
 /* ---------- 波形の表 ---------- */
 const TAB_N = 4096;
-/** 波形ごとの 1 周期の表（WAVES の順。正弦波のほか、三角波・のこぎり波・矩形波・半波整流・全波整流・四分波） */
+/** 波形ごとの 1 周期の表（WAVES の順。正弦波のほか、三角波・のこぎり波・矩形波・半波整流・全波整流・1/4 正弦波） */
 const TABS: readonly Float32Array[] = WAVES.map((_, w) => {
   const t = new Float32Array(TAB_N + 1);
   for (let i = 0; i <= TAB_N; i++) t[i] = waveAt(w, (2 * Math.PI * (i % TAB_N)) / TAB_N);

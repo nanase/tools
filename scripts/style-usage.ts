@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 
 /**
- * 集めた使われ方。キーは CSS の置き場所（dist の道筋か、ページの中の style）。
+ * 集めた使われ方。キーは CSS の置き場所（dist のパスか、ページの中の style）。
  * CDP は使われた規則だけを返すので、used は使われた規則の先頭の位置。使われなかった規則は、text から数え上げて引く
  */
 export interface Usage {

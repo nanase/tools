@@ -72,7 +72,7 @@ const TAU = 2 * Math.PI;
 export const isCarrier = (alg: number, k: number): boolean => ALGS[alg].c.includes(k);
 
 /**
- * オペレータの波形: [値, 表示, 式の関数名]。半波整流・全波整流・四分波はヤマハの OPL2（YM3812）の波形選択にならう。
+ * オペレータの波形: [値, 表示, 式の関数名]。半波整流・全波整流・1/4 正弦波はヤマハの OPL2（YM3812）の波形選択にならう。
  * どれも位相 0 で 0 から始まり、のこぎり波は上がる向き
  */
 export const WAVES = [
@@ -82,7 +82,7 @@ export const WAVES = [
   ['sq', '矩形波', 'sq'],
   ['half', '半波整流', 'hsin'],
   ['abs', '全波整流', 'asin'],
-  ['qtr', '四分波', 'qsin'],
+  ['qtr', '1/4 正弦波', 'qsin'],
 ] as const;
 export type Wave = (typeof WAVES)[number][0];
 const WAVE_IDS: readonly Wave[] = WAVES.map((w) => w[0]);

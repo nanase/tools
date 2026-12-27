@@ -974,8 +974,8 @@
   正しい: "7 5 8 2 false d990793525 5 true - - - -",
   画素の上限: "厳しく 例外 too-large 8 画素の数の上限超え（8 バイト目） / 寛容 7 5 8 2 false 97d170e155 0 false too-large too-large - -",
   知らない必須: "厳しく 例外 unknown-critical 33 未知の必須チャンク（33 バイト目） / 寛容 7 5 8 2 false d990793525 5 false unknown-critical unknown-critical - -",
-  空: "厳しく 例外 signature 0 PNG の署名との不一致（0 バイト目） / 寛容 0 0 0 0 false 97d170e155 0 false signature+no-iend+no-ihdr signature - -",
-  署名: "厳しく 例外 signature 1 PNG の署名との不一致（1 バイト目） / 寛容 7 5 8 2 false d990793525 5 false signature signature - -",
+  空: "厳しく 例外 signature 0 PNG のシグネチャとの不一致（0 バイト目） / 寛容 0 0 0 0 false 97d170e155 0 false signature+no-iend+no-ihdr signature - -",
+  署名: "厳しく 例外 signature 1 PNG のシグネチャとの不一致（1 バイト目） / 寛容 7 5 8 2 false d990793525 5 false signature signature - -",
   順次でない 壊れ: "厳しく 例外 filter -1 フィルタの種類が 5 以上 / 寛容 9 9 8 6 true 65860ebe4b 5 false filter filter - -"
 }
 

@@ -9,7 +9,7 @@ import { type FilterMode, filterImage, unfilterImage } from './filter';
 import type { InflateError, InflateOptions } from './inflate';
 import { type ZlibDecoded, type ZlibEncoded, zlibCompress, zlibDecompress } from './zlib';
 
-/** 署名（5.2） */
+/** シグネチャ（5.2） */
 export const PNG_SIGNATURE = Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10);
 
 /** 色の型（11.2.2）: 0 グレー、2 RGB、3 パレット、4 グレー＋α、6 RGBA */
@@ -535,7 +535,7 @@ export type PngReason =
   | 'after-iend';
 
 const PNG_MESSAGES: Record<PngReason, string> = {
-  signature: 'PNG の署名との不一致',
+  signature: 'PNG のシグネチャとの不一致',
   truncated: 'チャンクの途切れ',
   'chunk-length': '大きすぎるチャンクの長さ',
   'chunk-type': '英字 4 文字でないチャンクの種類',

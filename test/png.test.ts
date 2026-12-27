@@ -739,10 +739,10 @@ describe('PNG', () => {
     expect(t.chunks.find((c) => c.offset === idat.offset)?.crcOk).toBe(false);
     expect(t.error?.reason).toBe('crc');
     expect(t.rows).toBeLessThan(32);
-    /* 署名だけ壊す: 寛容モードなら読める */
+    /* シグネチャだけ壊す: 寛容モードなら読める */
     const sig = Uint8Array.from(e.bytes);
     sig[1] = 0;
-    expect(() => decodePng(sig)).toThrow(/署名/);
+    expect(() => decodePng(sig)).toThrow(/シグネチャ/);
     expect(decodePng(sig, { tolerant: true }).rows).toBe(32);
   });
 
