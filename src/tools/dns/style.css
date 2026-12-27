@@ -2,9 +2,8 @@
 :root{--dn-q:#1f63c4;--dn-ref:#7a4bb8;--dn-ok:#1c7d49;--dn-old:#c4560c}
 @media (--dark){:root{--dn-q:#79aeff;--dn-ref:#c39bf5;--dn-ok:#6bd394;--dn-old:#ff9d5c}}
 
-/* 図。広い画面では操作と説明を図の上の隅に重ね、狭い画面では図の上下へ順に置く。642px は client.ts の NARROW_W と同じ */
-.dn-fig{position:relative;display:flex;flex-direction:column;container-type:inline-size}
-#dn-svg{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+/* 図。広い画面では操作と説明を図の上の隅に重ね、狭い画面では図の上下へ順に置く。642px に左右の余白を足した幅が client.ts の NARROW_W */
+.dn-fig{position:relative;padding-inline:var(--pnl-x);display:flex;flex-direction:column;container-type:inline-size}
 #dn-svg svg{display:block;width:100%;aspect-ratio:1120/680}
 #dn-svg:empty{aspect-ratio:1120/680}
 #dn-svg text{font-family:var(--sans)}
@@ -115,7 +114,7 @@
   #dn-svg .dn-ad{font-size:10.5px}
   #dn-svg .dn-t{font-size:11px}
   .dn-lf{font-size:11px}
-  .dn-top{position:static;margin-bottom:8px}
+  .dn-top{position:static;margin:var(--pnl-t) 0 8px}
   .dn-ask{margin:0 0 8px}
   #dn-ask{display:block}
   #dn-ask b{font-size:12.5px}

@@ -18,7 +18,7 @@ import { LONGEST } from '../tools/power-transmission/talk';
   <Fragment slot="desc">送る電圧と電線の長さを変えて風車から家までの損失を比べられます。送り出した電力のうち失われる割合を電線とスライダーの色で表します。</Fragment>
   <div class="tgrid">
     <Panel hid="hd-fig" title="風車から家まで" fixed>
-      <div class="pwr-stage" id="pwr-stage">
+      <div class="pwr-stage edge edge-t edge-b" id="pwr-stage">
         <PickMenu id="pwr-eg" class="pwr-eg" label="例" text={EXAMPLES[0].name} items={EXAMPLES} value="std" />
         <Seg id="pwr-mode" class="pwr-mode" label="送り方" choices={[['ac', '交流'], ['dc', '直流'], ['both', '比べる']]} value="ac" />
         <div class="pwr-r"><LedToggle id="pwr-cond" label="条件" aria-controls="pwr-cp" /><LedToggle id="pwr-tell" label="解説" aria-controls="pwr-note" /></div>

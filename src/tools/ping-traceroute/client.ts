@@ -16,7 +16,7 @@ const fig = $('#pg-fig'),
   box = $('#pg-svg'),
   card = $('#pg-card');
 /** 図が縦長の形に替わる幅 [px]。style.css の @container と同じ */
-const NARROW_W = 642;
+const NARROW_W = 670;
 /** 乱数のシード。どの場面でも、消えるパケットと届くパケットの両方が見える値にする */
 const SEED = 7;
 let tool: Tool = 'ping',

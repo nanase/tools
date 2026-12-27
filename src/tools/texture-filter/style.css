@@ -17,7 +17,7 @@
 .tf-aux{display:flex;gap:6px;align-items:center}
 
 .tf-cap{margin:0 2px 6px;font-size:14px;font-weight:700;line-height:1.5}
-.tf-view{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#0c0e10;user-select:none;-webkit-user-select:none}
+.tf-view{position:relative;aspect-ratio:16/9;overflow:hidden;background:#0c0e10;user-select:none;-webkit-user-select:none}
 @media (--max-560){.tf-view{aspect-ratio:4/3}}
 .tf-view canvas{display:block}
 .tf-view.nogl canvas{visibility:hidden}

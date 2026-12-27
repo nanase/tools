@@ -313,7 +313,7 @@ function names(): void {
     txt(w.label, noteLabel(60 + p, nameOpts()).name);
   });
   /* 窓の幅に収まるよう、音名の書き方ごとに字の大きさを変える（style.css の --k） */
-  cls(sbBox, `sb12${S.nm === 'en' ? '' : S.nm === 'ja' ? ' jp' : ` tn-${S.nm}`}`);
+  cls(sbBox, `sb12 edge${S.nm === 'en' ? '' : S.nm === 'ja' ? ' jp' : ` tn-${S.nm}`}`);
   strings();
   sync();
   shown = null;

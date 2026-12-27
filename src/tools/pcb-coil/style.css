@@ -43,7 +43,7 @@
 
 /* 3D（斜めから見た図）: 層を持ち上げた分解図を WebGL2 で描き、層と端子の名前を SVG で重ねる。
    右上に電流の表示と初期位置のボタン */
-.c3w{position:relative;border:1px solid var(--line);border-radius:var(--r);background:var(--inset);overflow:hidden}
+.c3w{position:relative;background:var(--inset);overflow:hidden}
 .c3d{display:block;width:100%;height:auto;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .c3d:active{cursor:grabbing}
 .pcb-gl .pcb-c3g{display:block;position:absolute;inset:0;width:100%;height:100%}

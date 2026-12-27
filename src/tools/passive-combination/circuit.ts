@@ -95,7 +95,7 @@ export function circuitSvg(c: Cand, ty: Ty): string {
       .join('');
   return (
     `<svg class="sch" viewBox="0 0 ${f1(vw)} ${f1(vh)}" role="img" aria-label="${esc(labelOf(c, ty))}">` +
-    `<rect width="${f1(vw)}" height="${f1(vh)}" rx="${f1(6 / s)}" fill="${MASK}"/>` +
+    `<rect width="${f1(vw)}" height="${f1(vh)}" fill="${MASK}"/>` +
     `<g transform="translate(${f1(ox)} ${f1(oy)})"><g transform="${PLANE}">${plane}</g>${drawn.map((d) => `<g>${d.b}</g>`).join('')}</g></svg>`
   );
 }

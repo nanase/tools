@@ -26,7 +26,7 @@ const fig = $('#tcp-fig'),
   graph = $<HTMLCanvasElement>('#tcp-gr'),
   note = $('#tcp-act');
 /** 図が狭い画面の形に替わる幅 [px]。style.css の @container と同じ */
-const NARROW_W = 642;
+const NARROW_W = 670;
 /** 数の表示を書き直す間隔 [画面の秒] */
 const TELL = 0.5;
 /** 動きを減らす設定で場面まで一気に進めるときの、1 回の刻み [画面の秒] と回数の上限 */

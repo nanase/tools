@@ -143,7 +143,7 @@
  * 鳴っている音の窓は枠線を明るく、合格の幅に入ると緑
  */
 /* --k は最も長い音名の幅（em）。--fw は窓の中の幅（100cqi が段の幅）に収まる字の大きさ */
-.sb12{--k:1.7;--fw:calc((8.33cqi - 14.6px) / var(--k));display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;padding:12px;border-radius:var(--r);background:var(--vf-screen);box-shadow:inset 0 0 0 1px var(--vf-line-2)}
+.sb12{--k:1.7;--fw:calc((8.33cqi - 14.6px) / var(--k));display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;padding:12px;background:var(--vf-screen)}
 .swin{display:grid;gap:3px;min-width:0;padding:3px;border:1px solid var(--vf-line);border-radius:5px;background:var(--vf-grid)}
 .swin>span{border-radius:2px;background:var(--vf-screen);font:600 min(16px,var(--fw)) / 30px var(--mono);color:var(--vf-ink-3);text-align:center;white-space:nowrap}
 .tn-drm{position:relative}
