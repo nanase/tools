@@ -1,4 +1,4 @@
-/** 双2次フィルタのページの入口: 入力 → 係数・特性の計算 → 結果・グラフ・係数・代入式、精密計算（Worker）、試聴（Web Audio。入力の音は source.ts） */
+/** 双2次フィルタのページの初期化: 入力 → 係数・特性の計算 → 結果・グラフ・係数・代入式、精密計算（Worker）、試聴（Web Audio。入力の音は source.ts） */
 
 import { audioCtor } from '@lib/audio/context';
 import { onPick, pickAct } from '@lib/audio/gesture';
@@ -35,7 +35,7 @@ let type: TypeDef = typeOf($('#p-type [aria-pressed="true"]').dataset.v ?? '');
 let S: { N: number; fs: number; fc: number; res: Analysis } | null = null;
 /** 計算のたびに増やす。精密計算の結果が今の入力のものかを見分ける */
 let ver = 0;
-/** 計算結果の枠に出ている結果の N */
+/** 計算結果のパネルに表示している結果の N */
 let lastN = 0;
 let g: ParamGroup<Key> | null = null;
 const val = (k: Key): number => g?.get(k) ?? NaN;
@@ -51,7 +51,7 @@ function showResults(r: Summary, N: number): void {
   html('#o-minf', ro(r.minF, 'Hz', 5));
   html('#o-sum', fixed(r.sum, 6));
   txt('#o-n', N >= 65536 ? `${N}（2${sup(Math.log2(N))}）` : String(N));
-  /* 狭い枠でも値まで 1 行に収まるよう、式（fs/N）は書かない */
+  /* 狭いパネルでも値まで 1 行に収まるよう、式（fs/N）は書かない */
   txt('#o-df', `Δf = ${fmtR(val('fs') / N, 'Hz', 5)}`);
 }
 
@@ -226,7 +226,7 @@ function syncPrec(): void {
 }
 function done(j: Job & { ver: number }, r: Summary | null): void {
   job = null;
-  if (!r) toast('計算できませんでした。N′ を小さくしてください');
+  if (!r) toast('計算できませんでした。N′ を小さくしてください。');
   else if (j.ver === ver) {
     showResults(r, j.N);
     lastN = j.N;
@@ -257,7 +257,7 @@ precBtn.addEventListener('click', () => {
 });
 
 /* ---------- 試聴（Web Audio API: 入力 → 音量 → IIRFilterNode（原音のときは通さない）→ レベル計測） ---------- */
-/** くり返し鳴らす音と、その標本化周波数（再生装置と違っても AudioBufferSourceNode が合わせる） */
+/** 繰り返し鳴らす音と、その標本化周波数（再生装置と違っても AudioBufferSourceNode が合わせる） */
 interface Clip extends Loop {
   fs: number;
 }
@@ -397,7 +397,7 @@ async function feed(): Promise<void> {
     const c = await clipOf(v);
     if (v === srcV) swap(c);
   } catch {
-    if (v === srcV) toast('読み込めませんでした。選び直してください');
+    if (v === srcV) toast('読み込めませんでした。選び直してください。');
   } finally {
     clearTimeout(t);
     if (v === srcV) busy.hidden = true;

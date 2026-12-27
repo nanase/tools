@@ -1,6 +1,6 @@
 /**
  * オーバーサンプリングのページの計算。波形を n 倍のサンプリング周波数で作り、ローパスフィルタを通して n 個に 1 個へ間引く。
- * 図（fig.ts）は成分の一覧（analyze）と標本（renderOut・renderHi）を、音（worklet.ts）は Gen を使う
+ * 図（fig.ts）は成分の一覧（analyze）とサンプル（renderOut・renderHi）を、音（worklet.ts）は Gen を使う
  */
 
 import { ampDbFloor, powerDb } from '@lib/num/db';
@@ -220,7 +220,7 @@ export const wrap = (p: number): number => {
   return q < 0 ? q + 1 : q;
 };
 
-/** 出力の標本 n0 〜 n0 + count − 1（時刻 n / fs）。phase0 は時刻 0 の位相 [周] */
+/** 出力のサンプル n0 〜 n0 + count − 1（時刻 n / fs）。phase0 は時刻 0 の位相 [周] */
 export function renderOut(s: Setting, phase0: number, n0: number, count: number, fs = FS): Float32Array {
   const W = WAVES[s.wave],
     inc = s.f0 / (s.n * fs),
@@ -240,7 +240,7 @@ export function renderOut(s: Setting, phase0: number, n0: number, count: number,
   return y;
 }
 
-/** 作った段の標本 0, step, 2 step, …（時刻 j / (n × fs)）。filtered ならローパスフィルタのあと */
+/** 作った段のサンプル 0, step, 2 step, …（時刻 j / (n × fs)）。filtered ならローパスフィルタのあと */
 export function renderHi(
   s: Setting,
   phase0: number,
@@ -266,17 +266,17 @@ export function renderHi(
   return y;
 }
 
-/** 時刻 t [s] のスイープの周波数（dur 秒で SWEEP_LO から SWEEP_HI まで指数で上がり、くり返す） */
+/** 時刻 t [s] のスイープの周波数（dur 秒で SWEEP_LO から SWEEP_HI まで指数関数的に上がり、繰り返す） */
 export const sweepF = (t: number, dur: number): number => SWEEP_LO * (SWEEP_HI / SWEEP_LO) ** wrap(t / dur);
 
-/** 音を 1 標本ずつ作る（ワークレットで使う）。設定を変えても位相はつながる */
+/** 音を 1 サンプルずつ作る（ワークレットで使う）。設定を変えても位相はつながる */
 export class Gen {
   private ph = 0;
   private buf = new Float32Array(2 * (TAPS * 16 + 1));
   private w = 0;
   private n = 0;
   constructor(readonly fs: number) {}
-  /** out を埋める。f は標本ごとの周波数（i 番目の標本の周波数を返す） */
+  /** out を埋める。f はサンプルごとの周波数（i 番目のサンプルの周波数を返す） */
   render(out: Float32Array, s: Omit<Setting, 'f0'>, f: (i: number) => number): void {
     const N = s.n,
       F = fir(N),

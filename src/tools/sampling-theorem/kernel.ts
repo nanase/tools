@@ -15,7 +15,7 @@ const KER = (() => {
   }
   return k;
 })();
-/** 窓をかけた sinc（d は標本の間隔を 1 とした距離） */
+/** 窓をかけた sinc（d はサンプルの間隔を 1 とした距離） */
 export function ker(d: number): number {
   const x = (d + L) * RES,
     i = Math.floor(x);

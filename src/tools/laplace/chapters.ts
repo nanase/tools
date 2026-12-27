@@ -61,7 +61,7 @@ ${part(0)}
   ${live('q1t', 'σ = −0.30 なので 1 秒ごとに 0.74 倍に膨らみます。ω = −6.28 rad/s なので 1 秒に 1.00 回まわります。ω が負だと逆向きに回りますが、実部の波は ω が正のときと同じです。')}
   <div class="eq">
     <math display="block"><mtext>Re</mtext><mspace width=".3em"/><mrow data-k="s">${eST}</mrow><mo>=</mo><mrow data-k="env">${eSgT}</mrow><mo>·</mo><mrow data-k="rot"><mi>cos</mi><mi>ω</mi><mi>t</mi></mrow><mspace width="1.2em"/><mi>s</mi><mo>=</mo><mi>σ</mi><mo>+</mo><mi>j</mi><mi>ω</mi><mo>=</mo><mpadded height=".72em" depth=".22em"><mn id="lap-v-sg">−0.30</mn></mpadded><mo id="lap-v-pm">+</mo><mpadded height=".72em" depth=".22em"><mn id="lap-v-om">6.28</mn></mpadded><mi>j</mi></math>
-    <span class="zn">σ は 1 秒あたりの縮み方、ω は 1 秒あたりに回る角度（rad/s）です${rf(1)}。点線の下線が付いた項に指を載せると、図の同じ所が光ります。</span>
+    <span class="zn">σ は 1 秒あたりの縮み方、ω は 1 秒あたりに回る角度（rad/s）です${rf(1)}。点線の下線が付いた項に指を載せると、図の同じ部分が光ります。</span>
   </div>
   <p class="take">s は波 e<sup>st</sup> の名前です。横の位置 σ が縮み方を、縦の位置 ω が回る速さを決めます。</p>
 </section>
@@ -88,7 +88,7 @@ ${part(0)}
     <div class="pnl"><h3>2 本の矢印の和</h3><div class="aux"><span style="color:var(--ch1)">→ ½e<sup>st</sup></span><span style="color:var(--ch2)">→ ½e<sup>s̄t</sup></span></div><div class="scope"><canvas role="img" aria-label="逆向きに回る 2 本の矢印と、その和"></canvas></div></div>
   </div>
   <div class="ctl"><span class="sp"></span>${run('q3run')}</div>
-  ${live('q3t', '2 本の矢印は同じ速さで逆向きに回ります。虚部が打ち消し合い、和はいつも実軸の上にあります。')}
+  ${live('q3t', '2 本の矢印は同じ速さで逆向きに回ります。虚部が打ち消し合い、和は常に実軸の上にあります。')}
   <div class="eq">
     <math display="block">${eSgT}<mi>cos</mi><mi>ω</mi><mi>t</mi><mo>=</mo><mrow data-k="a"><mfrac><mn>1</mn><mn>2</mn></mfrac>${eST}</mrow><mo>+</mo><mrow data-k="b"><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mi>e</mi><mrow><mover><mi>s</mi><mo>¯</mo></mover><mi>t</mi></mrow></msup></mrow><mspace width="1.2em"/><mover><mi>s</mi><mo>¯</mo></mover><mo>=</mo><mi>σ</mi><mo>−</mo><mi>j</mi><mi>ω</mi></math>
     <span class="zn">s̄ は s の共役で、虚部の符号を反転した点です。s 平面では s を実軸で折り返した位置にあります。</span>

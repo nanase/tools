@@ -49,7 +49,7 @@ export interface Spec {
   nFix?: number;
 }
 
-/** 仕様の枠（[Hz] の区間と減衰） */
+/** 仕様の範囲（[Hz] の区間と減衰） */
 export interface Mask {
   pass: [number, number][];
   ap: number | null;
@@ -196,7 +196,7 @@ export function design(s: Spec): Design {
     ana0 = transform(proto, s.resp, c0.wo, c0.bw),
     dig = bilinear(ana, s.fs);
   const wst = stopStart(s.kind, s, proto, N);
-  /* 仕様の枠: 仕様から設計したときは入力した仕様、次数を指定したときは設計の基準 */
+  /* 仕様の範囲: 仕様から設計したときは入力した仕様、次数を指定したときは設計の基準 */
   let mask: Mask;
   if (s.mode === 'spec')
     mask = {

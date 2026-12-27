@@ -25,7 +25,7 @@ import { brkFixed, parFixed, subRow } from '@lib/page/mathml';
 <ul class="tl">
   <li>角や段差のある波形は倍音が限りなく続く</li>
   <li>段差のある矩形波・のこぎり波は 1/<i>k</i>、角だけの三角波は 1/<i>k</i><sup>2</sup> で小さくなる</li>
-  <li>三角波の折り返しが小さいのは、倍音が速く小さくなるため</li>
+  <li>三角波の折り返しが小さいのは、倍音の減り方が速いため</li>
 </ul>
 
 <h3>折り返し</h3>
@@ -47,13 +47,13 @@ import { brkFixed, parFixed, subRow } from '@lib/page/mathml';
   <math display="block" set:html={`<mi>y</mi>${brkFixed('<mi>n</mi>')}<mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>L</mi><mo>−</mo><mn>1</mn></mrow></munderover><mi>h</mi>${brkFixed('<mi>i</mi>')}<mspace width="0.2em"/><mi>v</mi>${brkFixed('<mi>N</mi><mi>n</mi><mo>−</mo><mi>i</mi>')}`} />
 </div>
 <dl class="syms">
-  <dt><math><mi>v</mi></math></dt><dd>サンプリング周波数 <i>N</i>f<sub>s</sub> で作った標本</dd>
+  <dt><math><mi>v</mi></math></dt><dd>サンプリング周波数 <i>N</i>f<sub>s</sub> で作ったサンプル</dd>
   <dt><math set:html={subRow('<mi>f</mi>', '<mi>c</mi>')} /></dt><dd>カットオフ（<i>N</i>f<sub>s</sub> に対する比）</dd>
   <dt><math><mi>w</mi></math></dt><dd>ブラックマン窓</dd>
   <dt><math><mi>L</mi></math></dt><dd>タップ数（真ん中のタップが <i>c</i>）</dd>
 </dl>
 <ul class="tl">
-  <li>間引きで捨てる標本はフィルタの計算もいらないので、残す標本の位置だけで和を取る<Cite n={1} /></li>
+  <li>間引きで捨てるサンプルはフィルタの計算もいらないので、残すサンプルの位置だけで和を取る<Cite n={1} /></li>
   <li>間引く前に f<sub>s</sub> / 2 より高い成分を除いておくので、間引きで新たに折り返すのは阻止域に残るわずかな成分だけ<Cite n={4} /></li>
 </ul>
 
@@ -82,13 +82,13 @@ import { brkFixed, parFixed, subRow } from '@lib/page/mathml';
   <li>出力のサンプリング周波数は 48 kHz</li>
   <li>音は 48 kHz で鳴らし、選べない環境ではその環境のサンプリング周波数で鳴らす</li>
   <li>ローパスフィルタはブラックマン窓をかけた sinc で、タップ数は 64<i>N</i> + 1、カットオフは 21.6 kHz（f<sub>s</sub> の 0.45 倍）</li>
-  <li>ローパスフィルタ「なし」では、作った標本をそのまま <i>N</i> 個に 1 個へ間引く</li>
+  <li>ローパスフィルタ「なし」では、作ったサンプルをそのまま <i>N</i> 個に 1 個へ間引く</li>
   <li>パルス波は 1 周期の 1/4 を +1 にし、平均が 0 になるよう残りを −1/3 にした</li>
   <li>クリップした正弦波は、正弦波を 4 倍にして ±1 でクリップした波形</li>
-  <li>スペクトルは振幅 1 の正弦波を 0 dB とし、縦は −100 dB まで</li>
+  <li>スペクトルは振幅 1 の正弦波を 0 dB とし、縦軸は −100 dB まで</li>
   <li>倍音は 3.07 MHz まで計算する</li>
-  <li>角の拡大と波形は、本来の角（三角波は頂点、正弦波は上がりの 0）を標本と標本の間の同じ位置に固定する</li>
-  <li>スイープは 100 Hz から 20 kHz まで指数で上がり、くり返す</li>
+  <li>角の拡大と波形は、本来の角（三角波は頂点、正弦波は立ち上がりのゼロ交差）をサンプルとサンプルの間の同じ位置に固定する</li>
+  <li>スイープは 100 Hz から 20 kHz まで指数関数的に上がり、繰り返す</li>
 </ul>
 
 <h3>出典</h3>

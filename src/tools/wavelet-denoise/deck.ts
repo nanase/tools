@@ -25,7 +25,7 @@ export class Deck {
   playing = false;
   /** pause を呼んだ回数。再生を予約している側（lib/audio/play-on-pick.ts）が、予約の後に止められたかを見る */
   pauses = 0;
-  /** 鳴らし始めを待っている回の印。待っていないときと、取り消したときは null */
+  /** 鳴らし始めを待っている回の識別子。待っていないときと、取り消したときは null */
   private pending: object | null = null;
   onState: () => void = () => {};
   /** 鳴らしてはいけない間は真を返す。録音のあるページが、録音中とマイクの準備中を入れる */

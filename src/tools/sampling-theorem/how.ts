@@ -27,7 +27,7 @@ const ease = (a: number, b: number) => `--how-e:linear(0,0 ${a.toFixed(1)}%,1 ${
 const st = (...s: string[]) => ` style="${s.join(';')}"`;
 const dot = (x: number, y: number, k = '') =>
   `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" class="smp-fd${k ? ' smp-k-in' : ''}"${k}/>`;
-/** 標本の縦線と点。go を渡すと、左から順に 1 本ずつ軸から伸びて測る（65% で全部そろう） */
+/** サンプルの縦線と点。go を渡すと、左から順に 1 本ずつ軸から伸びて測る（65% で全部そろう） */
 const stems = (f: (x: number) => number, xs: number[], go = false): string =>
   xs
     .map((x, i) => {
@@ -49,7 +49,7 @@ const dim = (xa: number, xb: number, y: number, cls: string, k = '') =>
   `<path class="${cls} smp-thin"${k} d="M${xa} ${y}H${xb}M${xa} ${y - 4}V${y + 4}M${xb} ${y - 4}V${y + 4}"/>`;
 
 const slow = (x: number) => 20 * Math.sin((x - 6) / 14);
-/* 「同じ点を通る別の波」: 標本の間隔 TS、複製 fs − f の周期 TA。f の周期は 1/f = 1/(1/TS − 1/TA) にし、どの標本でも 2 つの波を同じ値にする */
+/* 「同じ点を通る別の波」: サンプルの間隔 TS、複製 fs − f の周期 TA。f の周期は 1/f = 1/(1/TS − 1/TA) にし、どのサンプルでも 2 つの波を同じ値にする */
 const TS = 11.6,
   TA = 109.6,
   TF = 1 / (1 / TS - 1 / TA);
@@ -83,7 +83,7 @@ export const HOW: readonly Step[] = [
   },
   {
     t: '復元',
-    p: '標本ごとに sinc という山を置いて足すと、点と点の間がなめらかにつながった波になります。',
+    p: 'サンプルごとに sinc という山形の波を置いて足し合わせると、点と点の間がなめらかにつながった波になります。',
     svg: svg(
       `${PULSES.map(([c, a], i) => `<path class="smp-lt smp-k-hump"${st(ease(i * 8, i * 8 + 10))} d="${path((x) => a * sinc((x - c) / 20))}"/>`).join('')}<path class="smp-l1 smp-k-sweep"${st(ease(42, 65))} d="${path(sum)}"/>${PULSES.map(([c, a]) => dot(c, Y0 - a)).join('')}`,
     ),
@@ -91,7 +91,7 @@ export const HOW: readonly Step[] = [
   },
   {
     t: '同じ点を通る別の波',
-    p: '標本の点を通る波は 1 つではなく、周波数 f の波のほかに fs − f の波も同じ点を通ります。',
+    p: 'サンプルの点を通る波は 1 つではなく、周波数 f の波のほかに fs − f の波も同じ点を通ります。',
     svg: svg(
       `<path class="smp-l2 smp-thin smp-k-sweep"${st(ease(0, 30))} d="${path(fast)}"/><path class="smp-lw smp-k-sweep"${st(ease(33, 65))} d="${path(alias)}"/>${stems(
         alias,

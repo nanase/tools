@@ -6,7 +6,7 @@ export const TOC: Part[] = [
     '数列と z 平面',
     [
       ['q1', 'z を 1 つ決めると何が出てくるか'],
-      ['q2', 'z 変換の和はどこで収まるか'],
+      ['q2', 'z 変換の和はどこで収束するか'],
       ['q3', '実数の数列に点が 2 つ要るのはなぜか'],
     ],
   ],
@@ -14,7 +14,7 @@ export const TOC: Part[] = [
     's 平面から z 平面へ',
     [
       ['q4', 'e<sup>st</sup> を標本化すると z はどこにあるか'],
-      ['q5', '速く回る波は標本でどう見えるか'],
+      ['q5', '速く回る波を標本化するとどう見えるか'],
     ],
   ],
   [
@@ -62,9 +62,9 @@ ${part(0)}
   <p class="live" id="q1t"></p>
   <div class="eq">
     <math display="block"><mi>x</mi><mo>[</mo><mi>n</mi><mo>]</mo><mo>=</mo><msup data-k="zn"><mi>z</mi><mi>n</mi></msup><mo>=</mo><msup data-k="r"><mi>r</mi><mi>n</mi></msup><msup data-k="th"><mi>e</mi><mrow><mi>j</mi><mi>θ</mi><mi>n</mi></mrow></msup><mspace width="1.2em"/><mtext>Re</mtext><mspace width=".3em"/><msup><mi>z</mi><mi>n</mi></msup><mo>=</mo><msup data-k="r"><mi>r</mi><mi>n</mi></msup><mi>cos</mi><mrow data-k="th"><mi>θ</mi><mi>n</mi></mrow></math>
-    <span class="zn">r = |z| は 1 標本ごとに掛かる倍率、θ = ∠z は 1 標本ごとに回る角度です${rf(1)}。音は Re zⁿ を 1 秒 8000 標本で鳴らしたものです。聞き取れるよう、縮み方だけ 1/100 に緩めました。</span>
+    <span class="zn">r = |z| は 1 サンプルごとに掛かる倍率、θ = ∠z は 1 サンプルごとに回る角度です${rf(1)}。音は Re zⁿ を サンプリング周波数 8000 Hz で鳴らしたものです。聞き取れるよう、縮み方だけ 1/100 に緩めました。</span>
   </div>
-  <p class="take">z は 1 標本ごとに掛ける数で、z を 1 つ決めると数列が 1 本決まります。z 平面の点はそのまま数列の名前になります。</p>
+  <p class="take">z は 1 サンプルごとに掛ける数で、z を 1 つ決めると数列が 1 本決まります。z 平面の点はそのまま数列の名前になります。</p>
 </section>
 
 <section class="ch" id="q2">
@@ -82,9 +82,9 @@ ${part(0)}
   <p class="live" id="q2t"></p>
   <div class="eq">
     <math display="block"><mi>X</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mi>∞</mi></munderover><msup data-k="a"><mi>a</mi><mi>n</mi></msup><msup data-k="z"><mi>z</mi><mrow><mo>−</mo><mi>n</mi></mrow></msup><mo>=</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mi>∞</mi></munderover><msup data-k="q"><mrow><mo>(</mo><mi>a</mi><msup><mi>z</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>)</mo></mrow><mi>n</mi></msup><mo>=</mo><mfrac><mn>1</mn><mrow data-k="den"><mn>1</mn><mo>−</mo><mi>a</mi><msup><mi>z</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></mfrac><mo>=</mo><mfrac><mi>z</mi><mrow data-k="den"><mi>z</mi><mo>−</mo><mi>a</mi></mrow></mfrac></math>
-    <span class="zn">問い 1 の z を a と呼び直し、z は和を求める点にしました。和は n ≥ 0 の項だけでとります（片側 z 変換）。和が収まるのは |a z⁻¹| &lt; 1 のときです${rf(1)}。</span>
+    <span class="zn">問い 1 の z を a と呼び直し、z は和を求める点にしました。和は n ≥ 0 の項だけでとります（片側 z 変換）。和が収束するのは |a z⁻¹| &lt; 1 のときです${rf(1)}。</span>
   </div>
-  <p class="take">和が収まるのは半径 |a| の円の外側（|z| &gt; |a|、収束域）だけで、z を a に近づけるほど X(z) は大きくなります。この a が X(z) の極です。</p>
+  <p class="take">和が収束するのは半径 |a| の円の外側（|z| &gt; |a|、収束域）だけで、z を a に近づけるほど X(z) は大きくなります。この a が X(z) の極です。</p>
 </section>
 
 <section class="ch" id="q3">
@@ -108,22 +108,22 @@ ${part(1)}
   <div class="g3s">
     <div class="pnl"><h3>s 平面</h3><div class="scope"><div id="q4p"></div></div></div>
     <div class="pnl"><h3>z 平面</h3><div class="scope"><div id="q4z"></div></div></div>
-    <div class="pnl wide"><h3>波と標本</h3><div class="aux"><span style="color:var(--ch2)">— Re e<sup>st</sup></span><span style="color:var(--ch1)">● 標本</span></div><div class="scope"><div id="q4w"></div></div></div>
+    <div class="pnl wide"><h3>波とサンプル</h3><div class="aux"><span style="color:var(--ch2)">— Re e<sup>st</sup></span><span style="color:var(--ch1)">● サンプル</span></div><div class="scope"><div id="q4w"></div></div></div>
   </div>
   <div class="ctl"><button class="chip" data-s="-0.1,0.25">ゆっくり減る</button><button class="chip" data-s="0,0.4">続く</button><button class="chip" data-s="0.08,0.3">膨らむ</button><button class="chip" data-s="-0.25,0">回らない</button></div>
   <p class="live" id="q4t"></p>
   <div class="eq">
     <math display="block"><mi>x</mi><mo>(</mo><mi>n</mi><mi>T</mi><mo>)</mo><mo>=</mo><msup><mi>e</mi><mrow><mi>s</mi><mi>n</mi><mi>T</mi></mrow></msup><mo>=</mo><msup><mrow><mo>(</mo><msup data-k="sT"><mi>e</mi><mrow><mi>s</mi><mi>T</mi></mrow></msup><mo>)</mo></mrow><mi>n</mi></msup><mo>=</mo><msup data-k="sT"><mi>z</mi><mi>n</mi></msup><mspace width="1.4em"/><mi>z</mi><mo>=</mo><msup><mi>e</mi><mrow><mi>s</mi><mi>T</mi></mrow></msup><mo>=</mo><msup data-k="sig"><mi>e</mi><mrow><mi>σ</mi><mi>T</mi></mrow></msup><mo>·</mo><msup data-k="om"><mi>e</mi><mrow><mi>j</mi><mi>ω</mi><mi>T</mi></mrow></msup></math>
-    <span class="zn">s = σ + jω、T は標本化の間隔です${rf(3)}。図の目盛りは T を 1 とした値です。s 平面は縦と横の目盛りの間隔が違います。</span>
+    <span class="zn">s = σ + jω、T はサンプリング間隔です${rf(3)}。図の目盛りは T を 1 とした値です。s 平面は縦と横の目盛りの間隔が違います。</span>
   </div>
-  <p class="take">標本の列は z = e<sup>sT</sup> の zⁿ になります。s 平面の虚軸は単位円に、左半分は円の内側に、右半分は円の外側に写ります。</p>
+  <p class="take">サンプル列は z = e<sup>sT</sup> の zⁿ になります。s 平面の虚軸は単位円に、左半分は円の内側に、右半分は円の外側に写ります。</p>
 </section>
 
 <section class="ch" id="q5">
   ${qh('q5')}
   <div class="g3w">
     <div class="pnl"><h3>s 平面</h3><div class="scope"><div id="q5p"></div></div></div>
-    <div class="pnl wide"><h3>波と標本</h3><div class="aux"><span style="color:var(--ch2)">— f の波</span><span>‐‐ 同じ標本を通る波</span></div><div class="scope"><div id="q5w"></div></div></div>
+    <div class="pnl wide"><h3>波とサンプル</h3><div class="aux"><span style="color:var(--ch2)">— f の波</span><span>‐‐ 同じサンプルを通る波</span></div><div class="scope"><div id="q5w"></div></div></div>
     <div class="pnl"><h3>z 平面</h3><div class="aux">fs = 8000 Hz</div><div class="scope"><div id="q5z"></div></div></div>
   </div>
   <div class="ctl">
@@ -132,13 +132,13 @@ ${part(1)}
   <div class="ctl">
     <button class="chip" data-f="1000">1000</button><button class="chip" data-f="3000">3000</button><button class="chip" data-f="5000">5000</button><button class="chip" data-f="7000">7000</button><button class="chip" data-f="9000">9000</button><button class="chip" data-f="11000">11000</button><span class="lb">Hz</span>
     <span class="sp"></span>
-    <div class="seg" id="q5src"><button data-m="c" aria-pressed="false">連続の波</button><button data-m="s" aria-pressed="true">標本の列</button></div>
+    <div class="seg" id="q5src"><button data-m="c" aria-pressed="false">連続の波</button><button data-m="s" aria-pressed="true">サンプル列</button></div>
     <button class="tg" id="q5snd" aria-pressed="false"><span class="led"></span>音</button>
   </div>
   <p class="live" id="q5t"></p>
   <div class="eq">
     <math display="block"><mi>z</mi><mo>=</mo><msup><mi>e</mi><mrow><mi>j</mi><mi>ω</mi><mi>T</mi></mrow></msup><mo>=</mo><msup><mi>e</mi><mrow><mi>j</mi><mn>2</mn><mi>π</mi><mi data-k="f">f</mi><mo>/</mo><msub><mi>f</mi><mi>s</mi></msub></mrow></msup><mspace width="1.4em"/><msup><mi>e</mi><mrow><mi>j</mi><mn>2</mn><mi>π</mi><mo>(</mo><mi>f</mi><mo>+</mo><msub><mi>f</mi><mi>s</mi></msub><mo>)</mo><mo>/</mo><msub><mi>f</mi><mi>s</mi></msub></mrow></msup><mo>=</mo><msup><mi>e</mi><mrow><mi>j</mi><mn>2</mn><mi>π</mi><mi>f</mi><mo>/</mo><msub><mi>f</mi><mi>s</mi></msub></mrow></msup><mo>·</mo><msup data-k="T"><mi>e</mi><mrow><mi>j</mi><mn>2</mn><mi>π</mi></mrow></msup><mo>=</mo><msup><mi>e</mi><mrow><mi>j</mi><mn>2</mn><mi>π</mi><mi>f</mi><mo>/</mo><msub><mi>f</mi><mi>s</mi></msub></mrow></msup></math>
-    <span class="zn">fs = 1/T はサンプリング周波数、ω = 2πf です${rf(2)}。cos の波は e<sup>jωt</sup> と e<sup>−jωt</sup> を半分ずつ足したものなので、s も z も上下の 2 点になります（問い 3）。標本の列の音は窓付き sinc で連続の音に戻して鳴らします。</span>
+    <span class="zn">fs = 1/T はサンプリング周波数、ω = 2πf です${rf(2)}。cos の波は e<sup>jωt</sup> と e<sup>−jωt</sup> を半分ずつ足したものなので、s も z も上下の 2 点になります（問い 3）。サンプル列の音は窓付き sinc で連続の音に戻して鳴らします。</span>
   </div>
   <p class="take">f が fs 増えるごとに z は単位円を 1 周して同じ点に戻ります。単位円は s 平面の虚軸を巻き付けたものです。</p>
 </section>
@@ -154,9 +154,9 @@ ${part(2)}
   <p class="live" id="q6t"></p>
   <div class="eq">
     <math display="block"><msup data-k="d1"><mi>z</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>X</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><munder><mo>∑</mo><mi>n</mi></munder><mi>x</mi><mo>[</mo><mi>n</mi><mo>]</mo><msup data-k="d1"><mi>z</mi><mrow><mo>−</mo><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow></msup><mo>=</mo><munder><mo>∑</mo><mi>n</mi></munder><mi>x</mi><mo>[</mo><mrow data-k="d1"><mi>n</mi><mo>−</mo><mn>1</mn></mrow><mo>]</mo><msup><mi>z</mi><mrow><mo>−</mo><mi>n</mi></mrow></msup></math>
-    <span class="zn">z⁻ⁿ の係数が n 番目の値です。z⁻¹ を掛けると全部の項の次数が 1 つ上がります${rf(1)}。</span>
+    <span class="zn">z⁻ⁿ の係数が n 番目の値です。z⁻¹ を掛けるとすべての項の次数が 1 つ上がります${rf(1)}。</span>
   </div>
-  <p class="take">z⁻¹ を掛けると全部の項の次数が 1 つ上がり、数列は 1 標本遅れます。z⁻¹ は 1 標本の遅延素子です。</p>
+  <p class="take">z⁻¹ を掛けるとすべての項の次数が 1 つ上がり、数列は 1 サンプル遅れます。z⁻¹ は 1 サンプルの遅延素子です。</p>
 </section>
 
 <section class="ch" id="q7">
@@ -174,9 +174,9 @@ ${part(2)}
   <p class="live" id="q7t"></p>
   <div class="eq">
     <math display="block"><mi>y</mi><mo>[</mo><mi>n</mi><mo>]</mo><mo>=</mo><mi>x</mi><mo>[</mo><mi>n</mi><mo>]</mo><mo>+</mo><mrow data-k="fb"><mi>a</mi><mi>y</mi><mo>[</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>]</mo></mrow><mspace width="1em"/><mo>⟶</mo><mspace width="1em"/><mi>Y</mi><mo>=</mo><mi>X</mi><mo>+</mo><mrow data-k="fb"><mi>a</mi><msup><mi>z</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>Y</mi></mrow><mspace width="1em"/><mo>⟶</mo><mspace width="1em"/><mi>H</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mrow data-k="den"><mn>1</mn><mo>−</mo><mi>a</mi><msup><mi>z</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></mfrac><mo>=</mo><mfrac><mi>z</mi><mrow data-k="den"><mi>z</mi><mo>−</mo><mi>a</mi></mrow></mfrac></math>
-    <span class="zn">H(z) は伝達関数です。分母が 0 になる z = a が極です${rf(4)}。音はノイズを 1 秒 8000 標本でこの式に通し、膨らむときは上限で止めます。</span>
+    <span class="zn">H(z) は伝達関数です。分母が 0 になる z = a が極です${rf(4)}。音はノイズをサンプリング周波数 8000 Hz でこの式に通し、膨らむときは上限で止めます。</span>
   </div>
-  <p class="take">出力を戻すと、1 つのインパルスが問い 2 の数列 aⁿ になります。a は伝達関数の極で、|a| &lt; 1 なら列は消えていきます。</p>
+  <p class="take">出力を戻すと、1 つのインパルスが問い 2 の数列 aⁿ になります。a は伝達関数の極で、|a| &lt; 1 なら数列は 0 に近づきます。</p>
 </section>
 
 <section class="ch" id="q8">
@@ -188,12 +188,12 @@ ${part(2)}
   <div class="ctl">
     <button class="tg" id="q8run" aria-pressed="true"><span class="led"></span>再生</button>
     <span class="sp"></span>
-    <button class="tg" id="q8sw" aria-pressed="false"><span class="led"></span>掃引で試聴</button>
+    <button class="tg" id="q8sw" aria-pressed="false"><span class="led"></span>スイープで試聴</button>
   </div>
   <p class="live" id="q8t"></p>
   <div class="eq">
     <math display="block"><mo>|</mo><mi>H</mi><mo>(</mo><msup><mi>e</mi><mrow><mi>j</mi><mi>ω</mi></mrow></msup><mo>)</mo><mo>|</mo><mo>=</mo><mfrac><mn>1</mn><mrow data-k="den"><mo>|</mo><msup><mi>e</mi><mrow><mi>j</mi><mi>ω</mi></mrow></msup><mo>−</mo><mi>p</mi><mo>|</mo><mspace width=".2em"/><mo>|</mo><msup><mi>e</mi><mrow><mi>j</mi><mi>ω</mi></mrow></msup><mo>−</mo><mover><mi>p</mi><mo>¯</mo></mover><mo>|</mo></mrow></mfrac><mspace width="1.2em"/><mi>H</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mrow data-k="den"><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mi>z</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>)</mo><mo>(</mo><mn>1</mn><mo>−</mo><mover><mi>p</mi><mo>¯</mo></mover><msup><mi>z</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>)</mo></mrow></mfrac></math>
-    <span class="zn">p と p̄ は極です${rf(5)}。ω は単位円の上の角で、問い 5 の ωT と同じ量です。音は 1 秒 8000 標本でこの式に通します。零点も置いた計算は「<a class="lnk" href="../pole-zero/">極と零点</a>」のページで試せます。</span>
+    <span class="zn">p と p̄ は極です${rf(5)}。ω は単位円の上の角で、問い 5 の ωT と同じ量です。音はサンプリング周波数 8000 Hz でこの式に通します。零点も置いた計算は「<a class="lnk" href="../pole-zero/">極と零点</a>」のページで試せます。</span>
   </div>
   <p class="take">単位円の上を歩くことは周波数を上げることで、極の近くを通ると距離が縮んで |H| に山ができます。</p>
 </section>

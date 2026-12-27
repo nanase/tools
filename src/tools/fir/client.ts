@@ -1,4 +1,4 @@
-/** FIR フィルタのページの入口: 入力 → 設計と解析（Worker）→ 結果・グラフ・零点・係数・代入式、試聴（Web Audio） */
+/** FIR フィルタのページの初期化: 入力 → 設計と解析（Worker）→ 結果・グラフ・零点・係数・代入式、試聴（Web Audio） */
 
 import { makeContext } from '@lib/audio/context';
 import { onPick, pickAct } from '@lib/audio/gesture';
@@ -141,7 +141,7 @@ function show(j: Job, r: Result | null): void {
   if (j.id < shown) return;
   shown = j.id;
   if (!r) {
-    toast('この仕様では設計できませんでした。遷移帯域幅やカットオフ周波数を見直してください');
+    toast('この仕様では設計できませんでした。遷移帯域幅やカットオフ周波数を見直してください。');
     return;
   }
   S = { s: j.s, r };
@@ -198,7 +198,7 @@ function designNote(): void {
     if (s.method === 'window' && s.win === 'kaiser') parts.push(`β = ${sig(d.beta, 4, true)}`);
     if (s.method !== 'window') parts.push(`Ws/Wp = ${sig(d.ws, 4, true)}`);
   }
-  if (d.fallback) parts.push('誤差が倍精度の丸め誤差に近く Remez 交換が進まないため、最小二乗法の係数です');
+  if (d.fallback) parts.push('誤差が倍精度の丸め誤差に近く Remez 交換が進まないため、最小二乗法の係数です。');
   else if (d.iter != null)
     parts.push(d.converged ? `Remez 交換 ${d.iter} 回` : `Remez 交換が ${d.iter} 回で収束しません`);
   if (d.iter != null && !d.converged) er = true;
@@ -242,7 +242,7 @@ function drawFr(): void {
   txt('#fr-aux', `${fr.L} 点の FFT`);
   $('#fr-svg').setAttribute(
     'aria-label',
-    `周波数特性。横軸は 0 から ${hzT(s.fs / 2)} の線形、縦軸は振幅 ${FR.dv1}/div。通過域のリップル ${plain(m.ripple, 3)} dB、阻止域の減衰量 ${plain(m.atten, 3)} dB。破線は仕様の枠。`,
+    `周波数特性。横軸は 0 から ${hzT(s.fs / 2)} の線形、縦軸は振幅 ${FR.dv1}/div。通過域のリップル ${plain(m.ripple, 3)} dB、阻止域の減衰量 ${plain(m.atten, 3)} dB。破線は設計仕様の範囲。`,
   );
   frCursor();
 }
@@ -408,7 +408,7 @@ async function copyText(s: string): Promise<boolean> {
 $('#copyBtn').addEventListener('click', async () => {
   if (!S) return;
   const ok = await copyText($('#coefs').textContent ?? '');
-  toast(ok ? `係数 ${S.r.d.N} 個をコピーしました` : 'コピーできませんでした。選んだ係数を写してください');
+  toast(ok ? `係数 ${S.r.d.N} 個をコピーしました` : 'コピーできませんでした。選択した係数を手動でコピーしてください。');
 });
 
 /* ---------- 試聴（Web Audio API: ホワイトノイズ → 音量 → ConvolverNode → レベル計測） ---------- */

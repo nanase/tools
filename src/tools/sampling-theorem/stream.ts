@@ -1,8 +1,8 @@
 /**
  * 音の標本化と復元を流れのまま行う（ワークレットで使う）。
- * 標本の時刻は 1 つずつ「前の標本 + 1 / fs」で決め、決めた標本は動かさない。標本化周波数を変えると
- * 次の標本から間隔が変わるだけなので、復元した音は途切れない。fs は目標へ対数で滑らかに寄せる。
- * fs が目標に着いたら、標本の時刻を n / fs（入力の位相 0 から数えた格子）にそろえる。図の標本と同じ位置になり、
+ * サンプルの時刻は 1 つずつ「前のサンプル + 1 / fs」で決め、決めたサンプルは動かさない。標本化周波数を変えると
+ * 次のサンプルから間隔が変わるだけなので、復元した音は途切れない。fs は目標へ対数で滑らかに寄せる。
+ * fs が目標に着いたら、サンプルの時刻を n / fs（入力の位相 0 から数えた格子）にそろえる。図のサンプルと同じ位置になり、
  * fs = 2f ちょうどの正弦波は図と同じく 0 の所で測って無音になる
  */
 import { autoFs, ker, L, type Sig, source } from './signal';
@@ -27,7 +27,7 @@ const XFADE = 0.03;
 const SNAP = 1e-4;
 /** 原音の帯域 [Hz] */
 const ORIG_TOP = 20000;
-/** 標本の環の大きさ（2L + 2 以上の 2 の累乗） */
+/** サンプルのリングバッファの大きさ（2L + 2 以上の 2 の累乗） */
 const RING = 64;
 
 export class Stream {
@@ -39,7 +39,7 @@ export class Stream {
   private readonly glide: number;
   private readonly tn = new Float64Array(RING);
   private readonly xn = new Float64Array(RING);
-  /** 決めた標本の最後の番号と、t_cur ≤ t < t_cur+1 の番号 */
+  /** 決めたサンプルの最後の番号と、t_cur ≤ t < t_cur+1 の番号 */
   private hi = 0;
   private cur = 0;
   /** 0 = 原音、1 = 復元した音 */
@@ -63,7 +63,7 @@ export class Stream {
     return this.set.auto ? autoFs(t) : this.set.fs;
   }
 
-  /** 設定を変える。すでに決めた標本（先の L 個まで）は前の設定のまま */
+  /** 設定を変える。すでに決めたサンプル（先の L 個まで）は前の設定のまま */
   update(set: StreamSet): void {
     if (set.sig.src !== this.set.sig.src || set.sig.f !== this.set.sig.f) {
       this.val = source(set.sig);
@@ -71,7 +71,7 @@ export class Stream {
     this.set = set;
   }
 
-  /** 時刻 t0 から始め直す（標本を今の fs で並べ直す） */
+  /** 時刻 t0 から始め直す（サンプルを今の fs で並べ直す） */
   reset(t0: number): void {
     this.t = t0;
     this.fs = this.target(t0);
@@ -82,7 +82,7 @@ export class Stream {
     this.hi = L + 1;
   }
 
-  /** 前の標本 tp の次の標本の時刻。fs が目標に着いていれば格子 k / fs にそろえる（間隔は 0.5〜1.5 / fs） */
+  /** 前のサンプル tp の次のサンプルの時刻。fs が目標に着いていれば格子 k / fs にそろえる（間隔は 0.5〜1.5 / fs） */
   private next(tp: number, settled: boolean): number {
     const fs = this.fs,
       t = tp + 1 / fs;
@@ -112,7 +112,7 @@ export class Stream {
         this.fs = Math.abs(r) < SNAP ? tg : this.fs * Math.exp(this.glide * r);
       }
       const settled = !this.set.auto && this.fs === tg;
-      /* t を挟む標本を探し、先の L 個まで標本を決める */
+      /* t を挟むサンプルを探し、先の L 個までサンプルを決める */
       for (;;) {
         while (this.hi < this.cur + L + 1) {
           this.commit(this.hi + 1, this.next(tn[this.hi & M], settled));

@@ -48,7 +48,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     list: F_LIST,
     log: true,
     jump: 10,
-    bad: '数を入れてください（例 440・1k）',
+    bad: '数値を入力してください（例: 440・1k）。',
     pre: [
       [440, '440'],
       [1000, '1k'],
@@ -71,7 +71,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     log: true,
     jump: 10,
     sig: 5,
-    bad: '数を入れてください（例 8k・44.1k）',
+    bad: '数値を入力してください（例: 8k・44.1k）。',
     pre: [
       [1000, '1k'],
       [8000, '8k', '電話'],
@@ -95,7 +95,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (v) => sig(v, 3), view: dB, step: dB, text: (v) => `${dB(v)} dB` },
-    bad: '数を入れてください（例 -20）',
+    bad: '数値を入力してください（例: -20）。',
     pre: [
       [-40, '−40'],
       [-30, '−30'],

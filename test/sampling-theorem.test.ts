@@ -128,7 +128,7 @@ describe('音の流れ', () => {
     st.update(set({ fs: 30000 }));
     const c = run(st, 0.1),
       all = Float32Array.from([...a, ...b, ...c]),
-      /* 1 kHz・振幅 0.7 の正弦波の 1 標本の変化は 2π·1000/48000·0.7 ≈ 0.092 */
+      /* 1 kHz・振幅 0.7 の正弦波の 1 サンプルの変化は 2π·1000/48000·0.7 ≈ 0.092 */
       lim = 0.12;
     expect(maxStep(all, 500)).toBeLessThan(lim);
   });
@@ -138,7 +138,7 @@ describe('音の流れ', () => {
     expect(maxStep(y, 500)).toBeLessThan(0.12);
     expect(st.fs).toBeGreaterThan(FS_LO * 0.99);
   });
-  it('fs = 2f ちょうどの正弦波は、図と同じく標本が 0 の所に来て無音になる', () => {
+  it('fs = 2f ちょうどの正弦波は、図と同じくサンプルが 0 の位置に来て無音になる', () => {
     const st = new Stream(R, set({ fs: 2000 })),
       y = run(st, 0.1);
     expect(Math.max(...y.slice(2000).map(Math.abs))).toBeLessThan(1e-3);
@@ -179,7 +179,7 @@ describe('のこぎり波・三角波・音楽', () => {
         .map((c) => c.f),
     ).toEqual([1000, 3000, 5000]);
   });
-  it('音楽の値は標本の位置で音源の値に一致し、ローパスで高い成分が減る', () => {
+  it('音楽の値はサンプルの位置で音源の値に一致し、ローパスで高い成分が減る', () => {
     const x = new Float32Array(MUSIC_RATE * 4);
     for (let i = 0; i < x.length; i++)
       x[i] =

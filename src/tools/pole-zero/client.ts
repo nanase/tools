@@ -1,5 +1,5 @@
 /**
- * 極と零点のページの入口: 点の配置（ドラッグ・数値・プリセット）→ 特性と係数の計算 →
+ * 極と零点のページの初期化: 点の配置（ドラッグ・数値・プリセット）→ 特性と係数の計算 →
  * z 平面・周波数特性・距離と角度・インパルス応答・計算結果・係数、試聴（AudioWorklet）
  */
 
@@ -71,14 +71,14 @@ initToolPage();
 const D = Math.PI / 180;
 /** 極・零点それぞれの根の個数の上限（共役の対は 2） */
 const MAXO = 24;
-/** 安定でないときの知らせ（z 平面の下と、音の枠） */
+/** 安定でないときのメッセージ（z 平面の下と、音のパネル） */
 const Z_MSG = {
-  unstable: '単位円の外に極があるため不安定です',
-  marginal: '単位円の上に極があるため、出力が減衰しません（安定限界）',
+  unstable: '単位円の外に極があるため不安定です。',
+  marginal: '単位円の上に極があるため、出力が減衰しません（安定限界）。',
 };
 const SND_MSG = {
-  unstable: '単位円の外に極があり不安定なため、音を止めています',
-  marginal: '単位円の上に極があり出力が減衰しないため、音を止めています',
+  unstable: '単位円の外に極があり不安定なため、音を止めています。',
+  marginal: '単位円の上に極があり出力が減衰しないため、音を止めています。',
 };
 const KIND: Record<Kind, string> = { p: '極', z: '零点' };
 const dBh = (v: number) => `${fixed(v, 2)}<span class="u">dB</span>`;
@@ -98,7 +98,7 @@ const cx = (re: number, im: number): string =>
   im === 0
     ? sig(re, 4, true)
     : `${re === 0 ? '' : `${sig(re, 4, true)} ${im < 0 ? '−' : '+'} `}${re === 0 && im < 0 ? '−' : ''}j${sig(Math.abs(im), 4, true)}`;
-/** 読み値の 1 項目（狭い画面では項目ごとに折り返す） */
+/** 測定値の 1 項目（狭い画面では項目ごとに折り返す） */
 const rd = (s: string) => `<span class="stag">${s}</span>`;
 const stabText: Record<Stab, string> = { stable: '安定', marginal: '安定限界', unstable: '不安定' };
 
@@ -287,7 +287,7 @@ document.fonts?.addEventListener('loadingdone', () => {
   geoW = -1;
   holdGeoEq();
 });
-/* 画面の幅だけが変わったときは式を描き直さないので、欄の大きさを見て測り直す。枠を閉じると幅が 0 になって
+/* 画面の幅だけが変わったときは式を描き直さないので、欄の大きさを見て測り直す。パネルを閉じると幅が 0 になって
    高さを手放すので、開く動きは前の幅の高さを含まずに測れる。
    通知の中で高さを書き換えると同じコマで通知が重なるので、次のコマで測る */
 let geoRaf = 0;
@@ -423,7 +423,7 @@ function showCoef(): void {
       .join(''),
   );
 }
-/* 安定でないときの知らせ。出ても消えても下の行が動かないよう、長いほうの高さを取っておく */
+/* 安定でないときのメッセージ。出ても消えても下の行が動かないよう、長いほうの高さを取っておく */
 reserveHeight($('#z-msg'), Object.values(Z_MSG));
 reserveHeight($('#snd-msg'), Object.values(SND_MSG));
 /*
@@ -457,7 +457,7 @@ for (const id of ['#geo-tab', '#pt-tab'])
 
 /* ---------- 選んだ点の数値 ---------- */
 /**
- * 点の位置には既定値がないので、行の既定値をいつも今の値にして、既定値と違う行の印と ↺ を出さない
+ * 点の位置には既定値がないので、行の既定値をいつも今の値にして、既定値と違う行のマークと ↺ を表示しない
  * （吹き出しの「既定値」のボタンは style.css で隠す）
  */
 function keepDefault(k: SelKey, v: number): void {
@@ -471,7 +471,7 @@ const S = new ParamGroup<SelKey>(
     const s = polar(p.k, v.r, v.th * D);
     if (p.im === 0 && s.im > 0 && order(pts, p.k) + 1 > MAXO) {
       syncSel();
-      S.note(k, `${KIND[p.k]}は ${MAXO} 個までのため、実軸から動かせません`, 'er');
+      S.note(k, `${KIND[p.k]}は ${MAXO} 個までのため、実軸から動かせません。`, 'er');
       return;
     }
     keepDefault(k, v[k]);
@@ -546,7 +546,7 @@ function matchPreset(): void {
 }
 function add(k: Kind): void {
   if (order(pts, k) + 2 > MAXO) {
-    toast(`${KIND[k]}は ${MAXO} 個までです`);
+    toast(`${KIND[k]}は ${MAXO} 個までです。`);
     return;
   }
   const p: Pt = { ...freeSpot(pts, k), id: nid++ };
@@ -720,7 +720,7 @@ function showRate(): void {
 const meter = new LevelMeter(() => au.level(), drawLv);
 async function play(on: boolean): Promise<void> {
   if (!(await au.play(on)) && on) {
-    toast('この環境では音を鳴らせません');
+    toast('この環境では音を再生できません。');
     on = false;
   }
   playing = on;

@@ -19,7 +19,7 @@ export interface SrcJob {
   src: number;
   x: Float32Array;
   fs: number;
-  /** 雑音だけの区間（標本の番号） */
+  /** 雑音だけの区間（サンプルの番号） */
   quiet: [number, number];
 }
 export interface DnJob {

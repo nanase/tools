@@ -46,7 +46,7 @@ import {
   zBase,
 } from './fig';
 
-/** 数列の図に並べる標本の数 */
+/** 数列の図に並べるサンプルの数 */
 const N = 30;
 const hz = (w: number): number => Math.max(Math.min(w, 360), Math.min(w * 0.8, 420));
 const seq = (r: number, t: number, n: number): C => cpol(r ** n, t * n);
@@ -156,11 +156,11 @@ function q1(root: HTMLElement): void {
           : `<b>${num(Math.abs(d), 0)}°</b> ずつ${d > 0 ? '左' : '右'}回りに回ります`;
     let t: string;
     if (Math.abs(r - 1) < 0.005)
-      t = `z = <b>${pstr(1, S.t)}</b> は単位円の上にあります。zⁿ の大きさは 1 のまま変わらず、1 標本ごとに ${rot}。`;
+      t = `z = <b>${pstr(1, S.t)}</b> は単位円の上にあります。zⁿ の大きさは 1 のまま変わらず、1 サンプルごとに ${rot}。`;
     else if (r < 1)
-      t = `z = <b>${pstr(r, S.t)}</b> なので、zⁿ は 1 標本ごとに <b>${num(r)}</b> 倍に縮み、${rot}。数列は 0 に近づいていきます。`;
+      t = `z = <b>${pstr(r, S.t)}</b> なので、zⁿ は 1 サンプルごとに <b>${num(r)}</b> 倍に縮み、${rot}。数列は 0 に近づいていきます。`;
     else
-      t = `z = <b>${pstr(r, S.t)}</b> なので、zⁿ は 1 標本ごとに <b class="w">${num(r)}</b> 倍に膨らみ、${rot}。数列は限りなく大きくなります。`;
+      t = `z = <b>${pstr(r, S.t)}</b> なので、zⁿ は 1 サンプルごとに <b class="w">${num(r)}</b> 倍に膨らみ、${rot}。数列は限りなく大きくなります。`;
     if (sndOn()) t += ` 音の高さは ${Math.round((Math.abs(d) / 360) * FS)} Hz です。`;
     $('#q1t', root).innerHTML = t;
   }
@@ -334,10 +334,10 @@ function q2(root: HTMLElement): void {
     const X = cdiv([1, 0], [1 - q[0], -q[1]]);
     let t: string;
     if (rho < 0.985) {
-      t = `|a z⁻¹| = <b>${num(rho)}</b> &lt; 1 なので足す項が ${num(rho)} 倍ずつ縮み、和は X(z) = <b>${pstr(cabs(X), carg(X))}</b> に収まります。`;
+      t = `|a z⁻¹| = <b>${num(rho)}</b> &lt; 1 なので足す項が ${num(rho)} 倍ずつ縮み、和は X(z) = <b>${pstr(cabs(X), carg(X))}</b> に収束します。`;
       if (cabs(X) > 5) t += ' z が a に近いほど X(z) は大きくなります。';
-    } else if (rho <= 1.015) t = '|a z⁻¹| = <b>1</b> なので項が縮まず、和は 1 点に収まりません。';
-    else t = `<span class="w">|a z⁻¹| = <b>${num(rho)}</b> &gt; 1</span> なので足す項が膨らみ、和は収まりません。`;
+    } else if (rho <= 1.015) t = '|a z⁻¹| = <b>1</b> なので項が縮まず、和は 1 点に収束しません。';
+    else t = `<span class="w">|a z⁻¹| = <b>${num(rho)}</b> &gt; 1</span> なので足す項が膨らみ、和は収束しません。`;
     $('#q2t', root).innerHTML = t;
   }
   gz.draw = drawZ2;
@@ -587,7 +587,7 @@ function q4(root: HTMLElement): void {
   }
   function text(): void {
     const r = Math.exp(S.sg);
-    let t = `σT = <b>${num(S.sg)}</b> なので |z| = e<sup>σT</sup> = <b>${num(r)}</b>、ωT = <b>${piS(S.om)}</b> なので ∠z = <b>${dstr(S.om)}</b> です。1 標本の間 T に e<sup>st</sup> は z 倍になります。`;
+    let t = `σT = <b>${num(S.sg)}</b> なので |z| = e<sup>σT</sup> = <b>${num(r)}</b>、ωT = <b>${piS(S.om)}</b> なので ∠z = <b>${dstr(S.om)}</b> です。1 サンプルの間 T に e<sup>st</sup> は z 倍になります。`;
     t +=
       Math.abs(S.sg) < 0.005
         ? ' s は虚軸の上にあり、z は単位円の上に乗ります。'
@@ -640,9 +640,9 @@ function q4(root: HTMLElement): void {
   all();
 }
 
-// ----- 問い 5 速く回る波は標本でどう見えるか -----
+// ----- 問い 5 速く回る波を標本化するとどう見えるか -----
 function q5(root: HTMLElement): void {
-  /** mode: 連続の波（c）か標本の列（s）を鳴らす */
+  /** mode: 連続の波（c）かサンプル列（s）を鳴らす */
   const F = { f: 1000, mode: 's' };
   const fsr = FS;
   const WM = 3.5 * PI;
@@ -730,10 +730,10 @@ function q5(root: HTMLElement): void {
     const d = (F.f / fsr) * 360;
     const eqd = degOf(omT());
     const fa = alias(F.f);
-    let t = `f = <b>${F.f} Hz</b> の波は 1 標本ごとに <b>${Math.round(d)}°</b> 回ります。`;
+    let t = `f = <b>${F.f} Hz</b> の波は 1 サンプルごとに <b>${Math.round(d)}°</b> 回ります。`;
     if (Math.abs(fa - F.f) > 1)
-      t += `単位円の上では <b>${num(eqd, 0)}°</b> と同じ点なので、標本の列は <b class="w">${Math.round(fa)} Hz</b> の波と区別できません。`;
-    else t += '標本の列はこの波の形をそのまま追えます。';
+      t += `単位円の上では <b>${num(eqd, 0)}°</b> と同じ点なので、サンプル列は <b class="w">${Math.round(fa)} Hz</b> の波と区別できません。`;
+    else t += 'サンプル列はこの波の形をそのまま追えます。';
     $('#q5t', root).innerHTML = t;
   }
   p5.draw = drawP;
@@ -851,7 +851,7 @@ function q6(root: HTMLElement): void {
     $('#q6t', root).innerHTML =
       S.d === 0
         ? '元の数列 X(z) では、各項の z⁻ⁿ の次数が番号 n を表します。'
-        : `z⁻¹ を <b>${S.d}</b> 回掛けました。どの項も次数が ${S.d} つ上がり、数列は <b>${S.d}</b> 標本右へ遅れました。`;
+        : `z⁻¹ を <b>${S.d}</b> 回掛けました。どの項も次数が ${S.d} つ上がり、数列は <b>${S.d}</b> サンプル右へ遅れました。`;
     div.disabled = S.d === 0;
     mul.disabled = S.d >= N1 - 3;
   }
@@ -949,9 +949,9 @@ function q7(root: HTMLElement): void {
     if (Math.abs(A - 1) < 0.001)
       t = `a = <b>${num(a)}</b> なので出力は大きさ 1 のまま${a < 0 ? '符号を変えながら' : ''}続きます。`;
     else if (A < 1)
-      t = `a = <b>${num(a)}</b> なので出力は 1 標本ごとに ${num(a)} 倍になります。インパルス 1 個から列が終わらずに続き、${a < 0 ? '符号を変えながら' : ''}0 へ近づきます。`;
+      t = `a = <b>${num(a)}</b> なので出力は 1 サンプルごとに ${num(a)} 倍になります。インパルス 1 個から数列が終わらずに続き、${a < 0 ? '符号を変えながら' : ''}0 へ近づきます。`;
     else
-      t = `<span class="w">a = <b>${num(a)}</b></span> なので出力は 1 標本ごとに ${num(A)} 倍に${a < 0 ? '符号を変えながら' : ''}膨らみ続けます。`;
+      t = `<span class="w">a = <b>${num(a)}</b></span> なので出力は 1 サンプルごとに ${num(A)} 倍に${a < 0 ? '符号を変えながら' : ''}膨らみ続けます。`;
     if (A < 0.001) t = 'a = 0 なので戻す値が 0 になり、出力はインパルスそのものです。';
     $('#q7t', root).innerHTML = t;
   }
@@ -1001,7 +1001,7 @@ function q7(root: HTMLElement): void {
     }
     if (Math.abs(U.a) < 1) rmsNorm(y, 0.14);
     else {
-      // 膨らむときは最初の 400 標本の大きさでそろえ、上限で止める
+      // 膨らむときは最初の 400 サンプルの大きさでそろえ、上限で止める
       let s = 0;
       for (let i = 0; i < 400; i++) s += y[i] * y[i];
       const g = 0.05 / Math.sqrt(s / 400 + 1e-12);

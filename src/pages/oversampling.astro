@@ -28,8 +28,8 @@ const playIcon =
         </Panel>
         <Panel hid="hd-w" title="波形" class="a-w" fixed>
           <Fragment slot="aux"><Seg id="os-stage" label="表示する工程" choices={STAGE_CH} value="out" /></Fragment>
-          <div class="scope os-scr"><canvas class="os-cv os-hw" id="os-w" role="img" aria-label="本来の波形と標本"></canvas></div>
-          <div class="sbar lg os-lg"><span class="stag"><i class="sw os-i"></i>本来の波形</span><span class="stag"><i class="os-dot"></i>標本</span></div>
+          <div class="scope os-scr"><canvas class="os-cv os-hw" id="os-w" role="img" aria-label="本来の波形とサンプル"></canvas></div>
+          <div class="sbar lg os-lg"><span class="stag"><i class="sw os-i"></i>本来の波形</span><span class="stag"><i class="os-dot"></i>サンプル</span></div>
         </Panel>
       </div>
 
@@ -48,7 +48,7 @@ const playIcon =
           <div class="tp os-tp">
             <button type="button" class="tp-pp" id="os-pp" title="再生" aria-label="再生" set:html={playIcon} />
             <div class="tp-tl">
-              <LedToggle id="os-sweep" label="スイープ" title="100 Hz から 20 kHz まで上昇、くり返し" />
+              <LedToggle id="os-sweep" label="スイープ" title="100 Hz から 20 kHz まで上昇、繰り返し" />
             </div>
           </div>
           <div class="ptab"><ParamRow d={P.swd} /><ParamRow d={P.vol} /></div>

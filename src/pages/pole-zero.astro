@@ -24,7 +24,7 @@ const prm = (k: string) => {
 };
 ---
 <ToolLayout id="pole-zero" note="特性・係数・共振の値は、極と零点の位置から倍精度で求めた参考値です。" toast>
-  <Fragment slot="desc">z 平面に極と零点を置いて動かし、デジタルフィルタの周波数特性（振幅・位相・群遅延）、インパルス応答、伝達関数の係数と双2次の縦続を求めます。周波数特性の上の点から極と零点へ引いた線の長さと角度で、振幅と位相が決まる様子を見られます。ホワイトノイズや鋸歯状波に掛けた音も聞けます。</Fragment>
+  <Fragment slot="desc">z 平面に極と零点を置いて動かし、デジタルフィルタの周波数特性（振幅・位相・群遅延）、インパルス応答、伝達関数の係数と双2次の縦続を求めます。単位円の上の点から極と零点へ引いた線の長さと角度で、振幅と位相が決まる様子を見られます。ホワイトノイズや鋸歯状波に掛けた音も聞けます。</Fragment>
   <div class="tgrid" data-l="own">
     <div class="col c-a">
       <Panel hid="hd-z" title="z 平面" class="a-z">
@@ -102,7 +102,7 @@ const prm = (k: string) => {
 
     <div class="col c-b">
       <Panel hid="hd-fr" title="周波数特性" class="a-fr">
-        <Seg slot="aux" id="p-ch2" label="CH2 に描くもの" choices={[['ph', '位相', '位相 ∠H'], ['gd', '群遅延', '群遅延 τ = −dφ/dω（サンプル）']]} value="ph" />
+        <Seg slot="aux" id="p-ch2" label="CH2 の表示" choices={[['ph', '位相', '位相 ∠H'], ['gd', '群遅延', '群遅延 τ = −dφ/dω（サンプル）']]} value="ph" />
         <div class="sbar">
           <button type="button" class="tg" id="ch1f" aria-pressed="true" title="振幅"><i class="sw" aria-hidden="true"></i>CH1 MAG <b id="fr-vd"></b>/div</button>
           <button type="button" class="tg" id="ch2f" aria-pressed="true" title="位相か群遅延"><i class="sw c2" aria-hidden="true"></i>CH2 <span id="fr-c2"></span> <b id="fr-vd2"></b>/div</button>

@@ -1,5 +1,5 @@
 /**
- * 雑音除去と圧縮のページの入力の切り替え。ページの入口（client.ts）をそのまま読み込み、再生・録音・画面の部品を偽物にする。
+ * 雑音除去と圧縮のページの入力の切り替え。初期化のコード（client.ts）をそのまま読み込み、再生・録音・画面の部品を偽物にする。
  * 再生（deck.ts）は、偽の AudioContext で別に確かめる
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -101,7 +101,7 @@ async function open() {
   vi.resetModules();
   await import('../src/tools/wavelet-denoise/client');
   const { $ } = await import('../src/lib/ui/dom');
-  /* 計算中の表示の出し入れと、スカログラムの目盛りを消したかを控える */
+  /* 計算中の表示の出し入れと、スカログラムの目盛りを消したかを記録する */
   let busy = false;
   $('#ab-busy').classList = {
     add: () => {
