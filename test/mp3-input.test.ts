@@ -371,7 +371,7 @@ describe('MP3 の計算の失敗', () => {
     await p.encoded();
     await d.reject();
     expect(p.busy()).toBe(false);
-    expect(p.text('#mp3-msg')).toBe('この環境では MP3 を復号できません');
+    expect(p.text('#mp3-msg')).toBe('このブラウザでは MP3 をデコードできません。');
     expect(page.cur).toBeNull();
     expect(ids.map((s) => page.text.get(s))).toEqual(['—', '—', '—', '\u00a0', '\u00a0', '\u00a0', '']);
   });
