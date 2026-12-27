@@ -1,7 +1,7 @@
 /**
  * 重力場: 等ポテンシャル線（対数の間隔）と重力のベクトル。光の面に描く。
  * 重心を通る z = 一定の面での断面。天体の奥行き（z）と場面の軟化の長さを距離に含める。
- * 質量のある天体が多いときは升目にまとめ（升目の大きさを軟化に足す）、計算に時間がかかるほど描き直しの間隔をあける
+ * 質量のある天体が多いときはマスにまとめ（マスの大きさを軟化に足す）、計算に時間がかかるほど描き直しの間隔をあける
  */
 import type { PSys } from './scenes';
 
@@ -66,7 +66,7 @@ export class Field {
         src.push([p[0], p[1], z * z + soft * soft, f]);
         continue;
       }
-      /* 升目の番号は x と y の組（図から遠い天体でも別の升目と重ならない） */
+      /* マスの番号は x と y の組（図から遠い天体でも別のマスと重ならない） */
       const id = `${Math.floor(p[0] / cs)},${Math.floor(p[1] / cs)}`;
       let b = bins.get(id);
       if (!b) {
@@ -108,7 +108,7 @@ export class Field {
           NL = 48,
           paths = Array.from({ length: NL }, () => new Path2D());
         for (let k = 0; k < val.length; k++) val[k] = Math.log(Math.max(1e-12, val[k]) / 0.4) / lg;
-        /* 升目ごとに線を切る（marching squares） */
+        /* マスごとに線を切る（marching squares） */
         for (let j = 0; j < ny - 1; j++)
           for (let i = 0, k = j * nx; i < nx - 1; i++, k++) {
             const a0 = val[k],

@@ -1,6 +1,6 @@
 /**
- * N 体問題のページの入口。図（天体・軌跡・星の面・重力場）、図の上の操作（置く・選ぶ・動かす・初速・道具・拡大）、
- * 場面の帯、数値の行、表示の設定と、計算の段取り（少数はメインスレッド、多数は Worker）をつなぐ
+ * N 体問題のページのエントリポイント。図（天体・軌跡・星の面・重力場）、図の上の操作（置く・選ぶ・動かす・初速・道具・拡大）、
+ * 場面のバー、数値の行、表示の設定と、計算の手順（少数はメインスレッド、多数は Worker）をつなぐ
  */
 import { onContextLoss } from '@lib/gfx/context-loss';
 import { mulberry32 } from '@lib/num/rng';
@@ -145,7 +145,7 @@ const layer = document.createElement('canvas'),
   lctx = ctx2d(layer);
 const field = new Field();
 
-/* ---------- 表示の枠（図の右上に浮かぶ枠）。区切りボタンは Choice が保存し、LED は nb:off に切った項目だけを持つ ---------- */
+/* ---------- 表示のパネル（図の右上に重ねたパネル）。区切りボタンは Choice が保存し、LED は nb:off に切った項目だけを持つ ---------- */
 const opt = {
   view: 'fixed' as ViewMode,
   trail: 'long' as Trail,
@@ -209,7 +209,7 @@ let spdDef = 0.25;
     for (const [k, v] of Object.entries(sv as Record<string, unknown>))
       if (isScene(k) && typeof v === 'number' && v >= SPD_MIN && v <= SPD_MAX) spdMem[k] = v;
 }
-/** 目盛りの帯の縦の位置（px）。resize で決める */
+/** 目盛りの行の縦の位置（px）。resize で決める */
 let scaleY = 18,
   /** 全画面で図の下端に重ねる数値の行の高さ（px）。下の部品をこの分だけ上げる */
   fsB = 0;
@@ -312,7 +312,7 @@ function wEnsure(): void {
 }
 /** Worker が使えないとき: 同じ計算をメインスレッドで動かす */
 function wFallback(): void {
-  /* 動いていた Worker はすべて止める（古い計算役の返事が混ざらないように） */
+  /* 動いていた Worker はすべて止める（古い計算役の応答が混ざらないように） */
   for (const w of [WK.w, WK.ew, ...WK.hs]) if (typeof Worker !== 'undefined' && w instanceof Worker) w.terminate();
   WK.hs = [];
   WK.eBusy = false;
@@ -772,7 +772,7 @@ const s2v = (dx: number, dy: number, F: Frame): P2 => {
     fy = -dy / kpx;
   return [F.c * fx - F.s * fy, F.s * fx + F.c * fy];
 };
-/** 図の下に重なる部品の高さ（トレイと、重ねて開いた場面の帯） */
+/** 図の下に重なる部品の高さ（トレイと、重ねて開いた場面のバー） */
 function occ(): number {
   let h = 62 + fsB;
   if (!strip.hidden && getComputedStyle(strip).position === 'absolute') h += strip.offsetHeight + 8;
@@ -974,7 +974,7 @@ function kindBody(kind: string, wx: number, wy: number): NewBody {
     c = circV(-1, wx, wy, K.m, 1);
   return { nm: nextName(K.nm), c: K.c, m: K.m, p: [wx, wy, 0], v: c ? c.v : [0, 0, 0] };
 }
-/** 空いた所を選ぶ: 名前のある天体からの距離と、星の多い升目を避ける（星は 24 px の升目で数えるだけ） */
+/** 空いた場所を選ぶ: 名前のある天体からの距離と、星の多いマスを避ける（星は 24 px のマスで数えるだけ） */
 function autoPlace(): P2 {
   const F = lastF,
     cs = 24,
@@ -1381,7 +1381,7 @@ function sampleTrails(F: Frame): void {
 function resize(): void {
   const w = stage.clientWidth;
   if (!w) return;
-  /* 全画面では図の枠（.nb-box）の高さいっぱいに描く */
+  /* 全画面では図の領域（.nb-box）の高さいっぱいに描く */
   const fs = stage.classList.contains('fs-on'),
     h = fs ? box.clientHeight : Math.round(w < 720 ? w * 1.08 : w * 0.6),
     dpr = Math.min(2, window.devicePixelRatio || 1),
@@ -1396,7 +1396,7 @@ function resize(): void {
   CW = w;
   CH = h;
   DPR = dpr;
-  /* 全画面では CSS で枠いっぱいに広げるので、高さは書かない */
+  /* 全画面では CSS で領域いっぱいに広げるので、高さは書かない */
   cv.style.height = fs ? '' : `${h}px`;
   for (const c of [cv, fxc, glc]) {
     c.width = Math.round(w * dpr);
@@ -1405,7 +1405,7 @@ function resize(): void {
   layer.width = w;
   layer.height = h;
   layerDirty = true;
-  // 狭い幅では上の行を図の右上のボタンが占めるので、目盛りの帯を時間の速さの下へ回す
+  // 狭い幅では上の行を図の右上のボタンが占めるので、目盛りの行を時間の速さの下へ回す
   scaleY = spdBox.offsetTop > 36 ? spdBox.offsetTop + spdBox.offsetHeight + 14 : 18;
   if (R?.kind === 'webgl2') R.resize(glc.width, glc.height);
   if (first) setFit(S.fitR || 3);
@@ -1541,7 +1541,7 @@ function render(): void {
       ctx.fillText(nm, bx, s[1] - r * 0.7 - 2);
     }
   }
-  /* 図の外の天体は縁に印（全画面では下端の数値の行の上を縁とする） */
+  /* 図の外の天体は縁にマーク（全画面では下端の数値の行の上を縁とする） */
   const HV = CH - fsB;
   for (let i = 0; i < S.n; i++) {
     if (S.ps[i] || (S.m[i] === 0 && S.n > 40)) continue;
@@ -2092,7 +2092,7 @@ function stats(): void {
   );
 }
 
-/* ---------- 選んだ天体の設定の帯 ---------- */
+/* ---------- 選んだ天体の設定のバー ---------- */
 let ctxFields: Scrub[] | null = null,
   lastAng = 90;
 function showCtx(): void {
@@ -2288,7 +2288,7 @@ for (const el of [ctxEl, tray]) {
   );
 }
 
-/* ---------- 道具: 星の雲・円盤・消しゴム。トレイで選ぶと帯がその道具の設定に替わり、図の上の操作がその道具になる。
+/* ---------- 道具: 星の雲・円盤・消しゴム。トレイで選ぶとバーがその道具の設定に替わり、図の上の操作がその道具になる。
    設定は単位（au・pc・kpc）ごとに持つ（ほかの場面の質量を持ち込まない） ---------- */
 const TNAME: Record<ToolKey, string> = { cloud: '星の雲', disk: '円盤', erase: '消しゴム' };
 const DISK_MC: Record<UnitKey, number> = { au: 1, pc: 1000, kpc: 1e11 };
@@ -2582,7 +2582,7 @@ function sprayCloud(x0: number, y0: number, x1: number, y1: number, k: number): 
   if (performance.now() - pendT > 90) flushPend();
 }
 /** 円盤: 中心の天体と、指数関数の面密度の星（質量は中心の 2 割を星の数で割る）。星は円軌道の速さに 4 % のばらつき。
-   星の軟化は半径の 3 %（中心との間にも効く。中心どうし・ほかの天体どうしには効かない） */
+   星の軟化は半径の 3 %（中心との間にも適用する。中心どうし・ほかの天体どうしには適用しない） */
 function addDisk(wx: number, wy: number, vx: number, vy: number): void {
   const p = TP().disk,
     r = mulberry32((Math.random() * 1e9) | 0),
@@ -3089,7 +3089,7 @@ $('#nb-step').addEventListener('click', () => {
   predDirty = true;
 });
 
-/* ---------- 再生・場面の帯・重力場 ---------- */
+/* ---------- 再生・場面のバー・重力場 ---------- */
 function setPlay(on: boolean): void {
   playing = on;
   playBtn.setAttribute('aria-pressed', String(on));
@@ -3152,7 +3152,7 @@ cntG.addEventListener('click', (e) => {
   loadPreset(k, true);
   setPlay(was);
 });
-/** 選んだ場面の絵が帯の横のスクロールで隠れていたら、帯の中だけを動かして見せる（ページは動かさない） */
+/** 選んだ場面のサムネイルがバーの横のスクロールで隠れていたら、バーの中だけを動かして見せる（ページは動かさない） */
 function revealPlace(): void {
   if (strip.hidden) return;
   const c = places.querySelector<HTMLElement>('.nb-place[aria-pressed="true"]');
@@ -3173,7 +3173,7 @@ function placeEdges(): void {
   places.classList.toggle('nb-fr', sl < max - 1);
 }
 places.addEventListener('scroll', placeEdges, { passive: true });
-/* 縦のホイールでも横に送る（横の動きはそのまま効く）。端に着いたらページのスクロールに任せる */
+/* 縦のホイールでも横に送る（横の動きはそのまま使う）。端に着いたらページのスクロールに任せる */
 places.addEventListener(
   'wheel',
   (e) => {
@@ -3221,7 +3221,7 @@ places.addEventListener('pointerdown', (e) => {
     hist.push([performance.now(), ev.clientX]);
     if (hist.length > 6) hist.shift();
   };
-  /* 終わりは window で受ける（つかめなかったとき・帯の外で離したとき・取り消されたときも印を消す） */
+  /* 終わりは window で受ける（つかめなかったとき・バーの外で離したとき・取り消されたときもマークを消す） */
   const up = (ev: PointerEvent): void => {
     if (ev.pointerId !== e.pointerId) return;
     removeEventListener('pointermove', mv);
@@ -3291,7 +3291,7 @@ function setStrip(on: boolean, save: boolean): void {
   revealPlace();
   fadeCtx();
   placeView();
-  /* 全体を自動で合わせている間は、帯の開閉に合わせて表示範囲を合わせ直す */
+  /* 全体を自動で合わせている間は、バーの開閉に合わせて表示範囲を合わせ直す */
   if (save && was !== on && viewAuto && CW) refit();
 }
 tgScene.addEventListener('click', () => setStrip(strip.hidden === true, true));
@@ -3307,7 +3307,7 @@ function setField(on: boolean, save: boolean): void {
   }
 }
 tgField.addEventListener('click', () => setField(!fieldOn, true));
-/* 表示の枠（図の右上。狭い図では図の下）。開閉は nb:view に保存し、初めは閉じる */
+/* 表示のパネル（図の右上。狭い図では図の下）。開閉は nb:view に保存し、初めは閉じる */
 function setView(on: boolean, save: boolean): void {
   viewBox.hidden = !on;
   tgView.setAttribute('aria-pressed', String(on));
@@ -3317,7 +3317,7 @@ function setView(on: boolean, save: boolean): void {
   }
   placeView();
 }
-/** 表示の枠の高さの上限: 図に重ねているときは、下の帯（場面の帯・トレイ）に届かないようにする */
+/** 表示のパネルの高さの上限: 図に重ねているときは、下のバー（場面のバー・トレイ）に届かないようにする */
 function placeView(): void {
   if (viewBox.hidden) return;
   const st = stage.getBoundingClientRect(),
@@ -3336,7 +3336,7 @@ function placeView(): void {
 }
 tgView.addEventListener('click', () => setView(viewBox.hidden === true, true));
 
-/* 表示の枠の補足（data-tip）はサイトの吹き出し（.desc）で出す。マウスは指している間、タッチは項目名を押すたびに開閉する */
+/* 表示のパネルの補足（data-tip）はサイトの吹き出し（.desc）で出す。マウスは指している間、タッチは項目名を押すたびに開閉する */
 const tipBox = document.createElement('div');
 tipBox.className = 'desc nb-desc';
 tipBox.id = 'nb-desc';
@@ -3371,7 +3371,7 @@ for (const a of $$<HTMLElement>('[data-tip]', viewBox)) {
     if (e.pointerType === 'mouse' && tipFor === a) setTipFor(null);
     clearTimeout(tipTimer);
   });
-  /* 項目名はタッチで押すたびに開閉する（LED は押すと入り切りするので、吹き出しはマウスだけ） */
+  /* 項目名はタッチで押すたびに開閉する（LED は押すとオン・オフが切り替わるので、吹き出しはマウスだけ） */
   if (!a.matches('button'))
     a.addEventListener('pointerup', (e) => {
       if (e.pointerType !== 'mouse') setTipFor(tipFor === a ? null : a);
@@ -3411,7 +3411,7 @@ function initGL(): void {
     use2D();
   }
 }
-/* 全画面（マンデルブロ集合と同じ形）。数値の行は図の下端へ移して重ね、見出しの帯の「早送り」は右上の並びの左端へ移す */
+/* 全画面（マンデルブロ集合と同じ形）。数値の行は図の下端へ移して重ね、見出し行の「早送り」は右上の並びの左端へ移す */
 initFullscreen({
   root: stage,
   btn: $<HTMLButtonElement>('#nb-fs'),

@@ -1,5 +1,5 @@
 /**
- * しくみの枠の工程。絵は viewBox 0 0 160 86 の SVG の中身で、線と塗りの class は style.css の .td-how にある:
+ * 「しくみ」のパネルの工程。図は viewBox 0 0 160 86 の SVG の中身で、線と塗りの class は style.css の .td-how にある:
  * wa 海、eq 赤道の海面の手前の半分、ar 矢印の線、ah 矢じり、wh 写真の上の白い矢印、c1・c2 月の分・太陽の分、pt 港、tx 文字。
  * 地球と月は、引力の図（sky.ts）と同じく斜め上から見た写真。赤道の面の縦の縮みは sin 60° ≒ 0.866
  * 押すと動く部品には td-k-* を付ける（動きは style.css の keyframes、決まりは styles/how.css）
@@ -22,7 +22,7 @@ function ah(x0: number, y0: number, x1: number, y1: number, cs = '', ch = ''): s
 }
 /** 動く部品をまとめる */
 const k = (c: string, body: string) => `<g class="${c}">${body}</g>`;
-/** 月の分・太陽の分の札 */
+/** 月の分・太陽の分のラベル */
 const names = (x: number) =>
   `<text class="tx td-lm" x="${x}" y="33" text-anchor="middle">月</text><text class="tx td-ls" x="${x}" y="47" text-anchor="middle">太陽</text>`;
 
@@ -63,7 +63,7 @@ const FIG: readonly string[] = [
 const svg = (i: number): string => `<svg viewBox="0 0 160 86" aria-hidden="true">${FIG[i]}</svg>`;
 
 export const STEPS: readonly HowStep[] = [
-  { h: '月の引力', fig: svg(0), p: '月の引力は地球のうち月に近い所ほど強く、遠い所ほど弱く働きます。', anim: 4 },
+  { h: '月の引力', fig: svg(0), p: '月の引力は地球のうち月に近い場所ほど強く、遠い場所ほど弱く働きます。', anim: 4 },
   {
     h: '中心との差',
     fig: svg(1),
