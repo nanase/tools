@@ -1,0 +1,1420 @@
+# design/wording.md の「使わない語」が残っているファイル。bun run wording と bun run test はここを飛ばす。
+# 直したら bun run wording --done で外す。新しいファイルは足さない。見出しの行は並行する PR の衝突を防ぐので残す
+# abs
+design/pages/abs.md
+src/tools/abs/SOURCES.md
+src/tools/abs/Theory.astro
+src/tools/abs/car.ts
+src/tools/abs/client.ts
+src/tools/abs/style.css
+# ac-adapter
+design/pages/ac-adapter.md
+src/tools/ac-adapter/SOURCES.md
+src/tools/ac-adapter/client.ts
+src/tools/ac-adapter/how.ts
+src/tools/ac-adapter/labels.ts
+src/tools/ac-adapter/model.ts
+src/tools/ac-adapter/turn.ts
+src/tools/ac-adapter/words.ts
+# adpcm
+design/pages/adpcm.md
+src/tools/adpcm/Theory.astro
+src/tools/adpcm/client.ts
+src/tools/adpcm/params.ts
+# am-radio
+design/pages/am-radio.md
+src/tools/am-radio/SOURCES.md
+src/tools/am-radio/charts.ts
+src/tools/am-radio/client.ts
+src/tools/am-radio/handles.ts
+src/tools/am-radio/stage.ts
+# analog-tv
+design/pages/analog-tv.md
+src/tools/analog-tv/SOURCES.md
+src/tools/analog-tv/client.ts
+src/tools/analog-tv/ntsc.ts
+# antialias
+design/pages/antialias.md
+src/tools/antialias/Theory.astro
+src/tools/antialias/client.ts
+src/tools/antialias/data.ts
+src/tools/antialias/methods.ts
+src/tools/antialias/scenes/bake.ts
+src/tools/antialias/scenes/ball.ts
+src/tools/antialias/scenes/city.ts
+src/tools/antialias/style.css
+src/tools/antialias/view.ts
+# audio-corruption
+design/pages/audio-corruption.md
+src/tools/audio-corruption/how.ts
+src/tools/audio-corruption/steps.ts
+src/tools/audio-corruption/style.css
+src/tools/audio-corruption/toy.ts
+# autofocus
+design/pages/autofocus.md
+src/tools/autofocus/scenes.ts
+# b-tree
+design/pages/b-tree.md
+src/tools/b-tree/client.ts
+src/tools/b-tree/fig.ts
+src/tools/b-tree/overflow.ts
+src/tools/b-tree/recorder.ts
+src/tools/b-tree/run.ts
+src/tools/b-tree/trace.ts
+src/tools/b-tree/underflow.ts
+# battery
+design/pages/battery.md
+src/tools/battery/SOURCES.md
+src/tools/battery/client.ts
+src/tools/battery/figure.ts
+src/tools/battery/how.ts
+src/tools/battery/kinds.ts
+# bifurcation
+design/pages/bifurcation.md
+src/tools/bifurcation/Theory.astro
+src/tools/bifurcation/client.ts
+src/tools/bifurcation/params.ts
+src/tools/bifurcation/style.css
+# big-o
+src/tools/big-o/Theory.astro
+src/tools/big-o/fit.ts
+src/tools/big-o/how.ts
+src/tools/big-o/refs.ts
+src/tools/big-o/state.ts
+# binary-heap
+design/pages/binary-heap.md
+src/tools/binary-heap/client.ts
+src/tools/binary-heap/fig.ts
+src/tools/binary-heap/model.ts
+# biquad
+design/pages/biquad.md
+src/tools/biquad/client.ts
+src/tools/biquad/source.ts
+src/tools/biquad/style.css
+# block-program
+design/pages/block-program.md
+src/tools/block-program/art.ts
+src/tools/block-program/client.ts
+src/tools/block-program/style.css
+# box-muller
+design/pages/box-muller.md
+src/tools/box-muller/client.ts
+src/tools/box-muller/hill.ts
+# calculator
+design/pages/calculator.md
+src/pages/calculator.astro
+src/tools/calculator/SOURCES.md
+src/tools/calculator/Theory.astro
+src/tools/calculator/desk.ts
+src/tools/calculator/film.ts
+src/tools/calculator/flow.ts
+src/tools/calculator/how.ts
+src/tools/calculator/keys.ts
+src/tools/calculator/machine.ts
+src/tools/calculator/scene.ts
+src/tools/calculator/seg.ts
+src/tools/calculator/time.ts
+src/tools/calculator/words.ts
+test/calculator.test.ts
+# cassette-tape
+design/pages/cassette-tape.md
+src/tools/cassette-tape/causes.ts
+src/tools/cassette-tape/chunks.ts
+src/tools/cassette-tape/client.ts
+src/tools/cassette-tape/look.ts
+src/tools/cassette-tape/magnet.ts
+src/tools/cassette-tape/sound.ts
+src/tools/cassette-tape/sources.ts
+src/tools/cassette-tape/tape.ts
+src/tools/cassette-tape/worklet.ts
+test/cassette-tape.test.ts
+# catalytic-warmer
+design/pages/catalytic-warmer.md
+src/tools/catalytic-warmer/client.ts
+src/tools/catalytic-warmer/paint.ts
+src/tools/catalytic-warmer/params.ts
+# cd
+design/pages/cd.md
+src/tools/cd/SOURCES.md
+src/tools/cd/Theory.astro
+src/tools/cd/client.ts
+src/tools/cd/encode.ts
+src/tools/cd/how.ts
+src/tools/cd/tracks.ts
+# chord-progression
+design/pages/chord-progression.md
+src/pages/chord-progression.astro
+src/tools/chord-progression/How.astro
+src/tools/chord-progression/SOURCES.md
+src/tools/chord-progression/Theory.astro
+src/tools/chord-progression/audio.ts
+src/tools/chord-progression/band.ts
+src/tools/chord-progression/client.ts
+src/tools/chord-progression/coaster.ts
+src/tools/chord-progression/controls.ts
+src/tools/chord-progression/how-solid.ts
+src/tools/chord-progression/how.ts
+src/tools/chord-progression/map.ts
+src/tools/chord-progression/midi-play.ts
+src/tools/chord-progression/params.ts
+src/tools/chord-progression/play.ts
+src/tools/chord-progression/rail-art.ts
+src/tools/chord-progression/state.ts
+src/tools/chord-progression/style.css
+test/chord-progression-coaster.test.ts
+test/chord-progression-play.test.ts
+# clustering
+design/pages/clustering.md
+src/tools/clustering/client.ts
+src/tools/clustering/compute.ts
+src/tools/clustering/core.ts
+src/tools/clustering/fig.ts
+src/tools/clustering/prototype.ts
+src/tools/clustering/style.css
+# color-space
+design/pages/color-space.md
+src/pages/color-space.astro
+src/tools/color-space/Theory.astro
+src/tools/color-space/charts.ts
+src/tools/color-space/client.ts
+src/tools/color-space/stage.ts
+src/tools/color-space/style.css
+# colorcode
+src/tools/colorcode/client.ts
+src/tools/colorcode/params.ts
+src/tools/colorcode/style.css
+# convolution
+src/tools/convolution/client.ts
+src/tools/convolution/params.ts
+src/tools/convolution/style.css
+# counter
+design/pages/counter.md
+src/tools/counter/client.ts
+src/tools/counter/how.ts
+src/tools/counter/params.ts
+# cpu
+design/pages/cpu.md
+src/tools/cpu/Theory.astro
+src/tools/cpu/client.ts
+src/tools/cpu/fig.ts
+src/tools/cpu/how.ts
+src/tools/cpu/layout.ts
+src/tools/cpu/model.ts
+src/tools/cpu/parts.ts
+src/tools/cpu/style.css
+# crystal-oscillator
+design/pages/crystal-oscillator.md
+src/tools/crystal-oscillator/client.ts
+src/tools/crystal-oscillator/cutaway.ts
+src/tools/crystal-oscillator/schematic.ts
+# demosaic
+design/pages/demosaic.md
+src/tools/demosaic/Theory.astro
+src/tools/demosaic/client.ts
+src/tools/demosaic/demosaic.ts
+src/tools/demosaic/params.ts
+# dft-dct
+design/pages/dft-dct.md
+src/pages/dft-dct.astro
+src/tools/dft-dct/Theory.astro
+src/tools/dft-dct/bare.ts
+src/tools/dft-dct/client.ts
+src/tools/dft-dct/core.ts
+src/tools/dft-dct/draw.ts
+src/tools/dft-dct/engine.ts
+src/tools/dft-dct/how.ts
+src/tools/dft-dct/msg.ts
+src/tools/dft-dct/photos.ts
+src/tools/dft-dct/steps.ts
+src/tools/dft-dct/wave.ts
+# dictionary
+design/pages/dictionary.md
+src/tools/dictionary/Theory.astro
+src/tools/dictionary/client.ts
+src/tools/dictionary/fig.ts
+src/tools/dictionary/model.ts
+src/tools/dictionary/style.css
+# dns
+design/pages/dns.md
+src/tools/dns/SOURCES.md
+src/tools/dns/Theory.astro
+src/tools/dns/story.ts
+# doppler
+design/pages/doppler.md
+src/tools/doppler/Theory.astro
+src/tools/doppler/client.ts
+src/tools/doppler/overlay.ts
+src/tools/doppler/pointer.ts
+src/tools/doppler/sources.ts
+src/tools/doppler/worklet.ts
+# electric-guitar
+design/pages/electric-guitar.md
+src/pages/electric-guitar.astro
+src/tools/electric-guitar/How.astro
+src/tools/electric-guitar/Theory.astro
+src/tools/electric-guitar/client.ts
+src/tools/electric-guitar/how-art.ts
+src/tools/electric-guitar/pedals.ts
+src/tools/electric-guitar/phrases.ts
+src/tools/electric-guitar/style.css
+src/tools/electric-guitar/view.ts
+test/electric-guitar-midi.test.ts
+# elevator
+design/pages/elevator.md
+src/tools/elevator/SOURCES.md
+src/tools/elevator/client.ts
+src/tools/elevator/curve.ts
+src/tools/elevator/flows.ts
+src/tools/elevator/view.ts
+# engine
+design/pages/engine.md
+src/tools/engine/Theory.astro
+src/tools/engine/brush.ts
+src/tools/engine/client.ts
+src/tools/engine/exhaust.ts
+src/tools/engine/figure.ts
+src/tools/engine/intake.ts
+src/tools/engine/style.css
+# expression-parsing
+src/tools/expression-parsing/client.ts
+src/tools/expression-parsing/model.ts
+src/tools/expression-parsing/style.css
+# fft
+design/pages/fft.md
+src/tools/fft/client.ts
+src/tools/fft/fig.ts
+src/tools/fft/style.css
+# film-development
+design/pages/film-development.md
+src/tools/film-development/SOURCES.md
+src/tools/film-development/camera.ts
+src/tools/film-development/client.ts
+src/tools/film-development/curve.ts
+test/film-development.test.ts
+# fir
+src/tools/fir/client.ts
+# floppy
+design/pages/floppy.md
+src/pages/floppy.astro
+src/tools/floppy/SOURCES.md
+src/tools/floppy/client.ts
+src/tools/floppy/disk-format.ts
+src/tools/floppy/gestures.ts
+src/tools/floppy/track.ts
+# fluorescent-lamp
+design/pages/fluorescent-lamp.md
+src/tools/fluorescent-lamp/SOURCES.md
+src/tools/fluorescent-lamp/Stage.astro
+src/tools/fluorescent-lamp/circuit.ts
+src/tools/fluorescent-lamp/client.ts
+src/tools/fluorescent-lamp/how.ts
+src/tools/fluorescent-lamp/inside.ts
+src/tools/fluorescent-lamp/powder.ts
+src/tools/fluorescent-lamp/wires.ts
+# fm-radio
+design/pages/fm-radio.md
+src/tools/fm-radio/SOURCES.md
+src/tools/fm-radio/charts.ts
+src/tools/fm-radio/client.ts
+src/tools/fm-radio/clips.ts
+src/tools/fm-radio/contour.ts
+src/tools/fm-radio/handles.ts
+src/tools/fm-radio/params.ts
+src/tools/fm-radio/places.ts
+src/tools/fm-radio/reception.ts
+src/tools/fm-radio/stage.ts
+src/tools/fm-radio/worklet.ts
+test/fm-radio-play.test.ts
+# fm-synth
+design/pages/fm-synth.md
+src/tools/fm-synth/client.ts
+src/tools/fm-synth/params.ts
+src/tools/fm-synth/view.ts
+# fm-synthesizer
+design/pages/fm-synthesizer.md
+src/pages/fm-synthesizer.astro
+src/tools/fm-synthesizer/client.ts
+src/tools/fm-synthesizer/params.ts
+src/tools/fm-synthesizer/songs/index.ts
+src/tools/fm-synthesizer/style.css
+# focusing-mask
+design/pages/focusing-mask.md
+src/pages/focusing-mask.astro
+src/tools/focusing-mask/Theory.astro
+src/tools/focusing-mask/client.ts
+src/tools/focusing-mask/geometry.ts
+src/tools/focusing-mask/mask-view.ts
+src/tools/focusing-mask/panels.ts
+src/tools/focusing-mask/results.ts
+src/tools/focusing-mask/scope-view.ts
+src/tools/focusing-mask/state.ts
+src/tools/focusing-mask/style.css
+# game-sound
+design/pages/game-sound.md
+src/tools/game-sound/SOURCES.md
+src/tools/game-sound/Theory.astro
+src/tools/game-sound/chip.ts
+src/tools/game-sound/client.ts
+src/tools/game-sound/how.ts
+# geyser
+design/pages/geyser.md
+scripts/geyser-regimes.ts
+src/pages/geyser.astro
+src/tools/geyser/Theory.astro
+src/tools/geyser/cases.ts
+src/tools/geyser/client.ts
+src/tools/geyser/how.ts
+src/tools/geyser/model.ts
+src/tools/geyser/onset.ts
+src/tools/geyser/overlay.ts
+src/tools/geyser/record.ts
+src/tools/geyser/regimes.ts
+src/tools/geyser/session.ts
+src/tools/geyser/view.ts
+test/geyser.test.ts
+# gif
+src/tools/gif/board.ts
+src/tools/gif/client.ts
+src/tools/gif/style.css
+# gps
+design/pages/gps.md
+src/tools/gps/SOURCES.md
+src/tools/gps/client.ts
+src/tools/gps/how.ts
+src/tools/gps/shore.ts
+src/tools/gps/show.ts
+src/tools/gps/steps.ts
+src/tools/gps/street.ts
+src/tools/gps/style.css
+src/tools/gps/tags.ts
+test/gps.test.ts
+# guitar
+design/pages/guitar.md
+src/pages/guitar.astro
+src/tools/guitar/Theory.astro
+src/tools/guitar/chord-box.ts
+src/tools/guitar/client.ts
+src/tools/guitar/midi.ts
+src/tools/guitar/model.ts
+src/tools/guitar/noise.ts
+src/tools/guitar/play.ts
+src/tools/guitar/style.css
+src/tools/guitar/view.ts
+test/guitar-reopen.test.ts
+# halo
+src/tools/halo/Theory.astro
+src/tools/halo/client.ts
+src/tools/halo/flock.ts
+src/tools/halo/notice.ts
+src/tools/halo/render.ts
+test/halo-client.test.ts
+test/halo-compare.test.ts
+test/halo-figure.test.ts
+# handwriting
+design/pages/handwriting.md
+scripts/handwriting-data.ts
+src/pages/handwriting.astro
+src/tools/handwriting/SOURCES.md
+src/tools/handwriting/client.ts
+src/tools/handwriting/style.css
+# i2c
+design/pages/i2c.md
+src/tools/i2c/client.ts
+src/tools/i2c/desk.ts
+src/tools/i2c/face.ts
+src/tools/i2c/fig.ts
+src/tools/i2c/parts.ts
+src/tools/i2c/scene.ts
+# iir
+src/tools/iir/client.ts
+src/tools/iir/style.css
+# image-convolution
+design/pages/image-convolution.md
+src/tools/image-convolution/client.ts
+src/tools/image-convolution/figs.ts
+src/tools/image-convolution/image.ts
+src/tools/image-convolution/params.ts
+src/tools/image-convolution/style.css
+test/image-convolution.test.ts
+# image-corruption
+src/tools/image-corruption/client.ts
+src/tools/image-corruption/params.ts
+# image-optimizer
+design/pages/image-optimizer.md
+src/pages/image-optimizer.astro
+src/tools/image-optimizer/client.ts
+src/tools/image-optimizer/params.ts
+# image-resize
+design/pages/image-resize.md
+scripts/image-resize-moon.ts
+scripts/image-resize-samples.ts
+src/tools/image-resize/SOURCES.md
+src/tools/image-resize/Theory.astro
+src/tools/image-resize/client.ts
+src/tools/image-resize/mech.ts
+src/tools/image-resize/resample.ts
+# image-stabilizer
+design/pages/image-stabilizer.md
+scripts/image-stabilizer-photos.ts
+src/tools/image-stabilizer/SOURCES.md
+src/tools/image-stabilizer/Stage.astro
+src/tools/image-stabilizer/client.ts
+src/tools/image-stabilizer/model.ts
+src/tools/image-stabilizer/overlay.ts
+src/tools/image-stabilizer/shake.ts
+src/tools/image-stabilizer/shoot.ts
+src/tools/image-stabilizer/stage.ts
+src/tools/image-stabilizer/subjects.ts
+# impact
+design/pages/impact.md
+src/pages/impact.astro
+src/tools/impact/Theory.astro
+src/tools/impact/client.ts
+src/tools/impact/params.ts
+src/tools/impact/sim-globe.ts
+src/tools/impact/style.css
+# ir-remote
+design/pages/ir-remote.md
+src/tools/ir-remote/SOURCES.md
+src/tools/ir-remote/client.ts
+src/tools/ir-remote/stage.ts
+src/tools/ir-remote/style.css
+# jjy
+src/tools/jjy/client.ts
+src/tools/jjy/params.ts
+# jjy-decoder
+src/tools/jjy-decoder/params.ts
+# jpeg
+design/pages/jpeg.md
+src/pages/jpeg.astro
+src/tools/jpeg/client.ts
+src/tools/jpeg/params.ts
+src/tools/jpeg/style.css
+# jupiter
+scripts/jupiter-maps.ts
+scripts/jupiter-moons.ts
+src/tools/jupiter/SOURCES.md
+src/tools/jupiter/client.ts
+# kalman
+src/pages/kalman.astro
+src/tools/kalman/Theory.astro
+src/tools/kalman/client.ts
+src/tools/kalman/kf.ts
+src/tools/kalman/params.ts
+src/tools/kalman/style.css
+# karnaugh
+design/pages/karnaugh.md
+src/tools/karnaugh/Theory.astro
+src/tools/karnaugh/client.ts
+src/tools/karnaugh/how.ts
+src/tools/karnaugh/samples.ts
+# laplace
+design/pages/laplace.md
+src/tools/laplace/client.ts
+# led
+design/pages/led.md
+src/tools/led/SOURCES.md
+src/tools/led/client.ts
+src/tools/led/energy-flat.ts
+src/tools/led/how.ts
+src/tools/led/kinds.ts
+# lens
+design/pages/lens.md
+src/tools/lens/Theory.astro
+src/tools/lens/client.ts
+src/tools/lens/lenses.ts
+src/tools/lens/map.ts
+src/tools/lens/notice.ts
+src/tools/lens/params.ts
+src/tools/lens/plot.ts
+src/tools/lens/render.ts
+src/tools/lens/section-light.ts
+src/tools/lens/spot-art.ts
+src/tools/lens/style.css
+test/lens-render.test.ts
+# list-queue-stack
+design/pages/list-queue-stack.md
+src/tools/list-queue-stack/client.ts
+src/tools/list-queue-stack/model.ts
+src/tools/list-queue-stack/style.css
+# logic-gates
+design/pages/logic-gates.md
+src/pages/logic-gates.astro
+src/tools/logic-gates/Theory.astro
+src/tools/logic-gates/client.ts
+src/tools/logic-gates/how.ts
+src/tools/logic-gates/samples.ts
+src/tools/logic-gates/style.css
+src/tools/logic-gates/svg.ts
+# mandelbrot
+design/pages/mandelbrot.md
+src/tools/mandelbrot/Theory.astro
+src/tools/mandelbrot/client.ts
+src/tools/mandelbrot/how.ts
+src/tools/mandelbrot/pad.ts
+src/tools/mandelbrot/steps.ts
+src/tools/mandelbrot/style.css
+test/mandelbrot.test.ts
+# maxwell-demon
+design/pages/maxwell-demon.md
+src/tools/maxwell-demon/Theory.astro
+src/tools/maxwell-demon/client.ts
+src/tools/maxwell-demon/fig.ts
+src/tools/maxwell-demon/params.ts
+# monty-hall
+design/pages/monty-hall.md
+src/pages/monty-hall.astro
+src/tools/monty-hall/axis.ts
+src/tools/monty-hall/client.ts
+src/tools/monty-hall/grid.ts
+src/tools/monty-hall/lab.ts
+src/tools/monty-hall/map.ts
+src/tools/monty-hall/stage.ts
+# moon
+scripts/moon-eclipses.ts
+scripts/moon-features.ts
+scripts/moon-textures.ts
+src/pages/moon.astro
+src/tools/moon/SOURCES.md
+src/tools/moon/Theory.astro
+src/tools/moon/client.ts
+src/tools/moon/style.css
+test/moon-features-retry.test.ts
+test/moon-saved-site.test.ts
+# movable-bridge
+design/pages/movable-bridge.md
+src/tools/movable-bridge/SOURCES.md
+src/tools/movable-bridge/Theory.astro
+src/tools/movable-bridge/bridge.ts
+src/tools/movable-bridge/bridges/vizcaya.ts
+src/tools/movable-bridge/client.ts
+src/tools/movable-bridge/drag.ts
+src/tools/movable-bridge/how.ts
+src/tools/movable-bridge/marks.ts
+src/tools/movable-bridge/stage.ts
+src/tools/movable-bridge/steps.ts
+src/tools/movable-bridge/style.css
+# mp3
+design/pages/mp3.md
+src/pages/mp3.astro
+src/tools/mp3/client.ts
+src/tools/mp3/fig.ts
+src/tools/mp3/params.ts
+src/tools/mp3/story.ts
+test/mp3-input.test.ts
+# music-box
+design/pages/music-box.md
+src/pages/music-box.astro
+src/tools/music-box/SOURCES.md
+src/tools/music-box/client.ts
+src/tools/music-box/deck.ts
+src/tools/music-box/how.ts
+src/tools/music-box/mine.ts
+src/tools/music-box/overview.ts
+src/tools/music-box/roll.ts
+src/tools/music-box/scene.ts
+src/tools/music-box/shapes.ts
+src/tools/music-box/shelf.ts
+# music-siren
+design/pages/music-siren.md
+src/tools/music-siren/SOURCES.md
+src/tools/music-siren/client.ts
+src/tools/music-siren/machine.ts
+src/tools/music-siren/pane.ts
+src/tools/music-siren/roll.ts
+src/tools/music-siren/slice.ts
+src/tools/music-siren/spec.ts
+src/tools/music-siren/stage.ts
+# n-body
+design/pages/n-body.md
+src/tools/n-body/SOURCES.md
+src/tools/n-body/Theory.astro
+src/tools/n-body/client.ts
+src/tools/n-body/field.ts
+src/tools/n-body/style.css
+src/tools/n-body/view.ts
+# network-topology
+design/pages/network-topology.md
+src/tools/network-topology/Theory.astro
+src/tools/network-topology/client.ts
+# noise
+src/tools/noise/params.ts
+# normal-map
+design/pages/normal-map.md
+src/pages/normal-map.astro
+src/tools/normal-map/client.ts
+src/tools/normal-map/how.ts
+src/tools/normal-map/style.css
+test/normal-map-image-file.test.ts
+# nuclide-chart
+design/pages/nuclide-chart.md
+scripts/nuclide-chart.ts
+src/tools/nuclide-chart/Theory.astro
+src/tools/nuclide-chart/chart.ts
+src/tools/nuclide-chart/client.ts
+src/tools/nuclide-chart/decay.ts
+src/tools/nuclide-chart/format.ts
+src/tools/nuclide-chart/style.css
+src/tools/nuclide-chart/terrain.ts
+# organ
+design/pages/organ.md
+src/pages/organ.astro
+src/tools/organ/Theory.astro
+src/tools/organ/client.ts
+src/tools/organ/engine.ts
+src/tools/organ/fig-scene.ts
+src/tools/organ/keys.ts
+src/tools/organ/model.ts
+src/tools/organ/params.ts
+src/tools/organ/pipes.ts
+src/tools/organ/stops.ts
+src/tools/organ/style.css
+# oscilloscope
+src/tools/oscilloscope/client.ts
+src/tools/oscilloscope/params.ts
+src/tools/oscilloscope/style.css
+# outlet-voltage
+design/pages/outlet-voltage.md
+src/tools/outlet-voltage/Theory.astro
+src/tools/outlet-voltage/circuit.ts
+src/tools/outlet-voltage/client.ts
+src/tools/outlet-voltage/house.ts
+src/tools/outlet-voltage/outdoors.ts
+# oversampling
+src/pages/oversampling.astro
+src/tools/oversampling/Theory.astro
+src/tools/oversampling/client.ts
+src/tools/oversampling/dsp.ts
+src/tools/oversampling/fig.ts
+src/tools/oversampling/params.ts
+# passive-combination
+src/tools/passive-combination/client.ts
+src/tools/passive-combination/results.ts
+test/passive-combination-abort.test.ts
+# pcb-coil
+design/pages/pcb-coil.md
+src/tools/pcb-coil/client.ts
+src/tools/pcb-coil/params.ts
+# pcm
+design/pages/pcm.md
+src/tools/pcm/Theory.astro
+src/tools/pcm/client.ts
+src/tools/pcm/params.ts
+src/tools/pcm/pcm.ts
+src/tools/pcm/text.ts
+test/pcm-autoplay.test.ts
+# pendulum
+src/pages/pendulum.astro
+src/tools/pendulum/Theory.astro
+src/tools/pendulum/client.ts
+src/tools/pendulum/control.ts
+src/tools/pendulum/model.ts
+src/tools/pendulum/params.ts
+src/tools/pendulum/style.css
+# pendulum-clock
+design/pages/pendulum-clock.md
+src/tools/pendulum-clock/Spring.astro
+src/tools/pendulum-clock/Theory.astro
+src/tools/pendulum-clock/client.ts
+src/tools/pendulum-clock/model.ts
+src/tools/pendulum-clock/params.ts
+src/tools/pendulum-clock/room.ts
+src/tools/pendulum-clock/sfx-parts.ts
+src/tools/pendulum-clock/sfx-tick.ts
+test/pendulum-clock-save.test.ts
+test/pendulum-clock.test.ts
+# periodic-table
+design/pages/periodic-table.md
+src/tools/periodic-table/client.ts
+src/tools/periodic-table/data.ts
+src/tools/periodic-table/elements.ts
+src/tools/periodic-table/modes.ts
+src/tools/periodic-table/style.css
+# piano
+design/pages/piano.md
+src/pages/piano.astro
+src/tools/piano/Credits.astro
+src/tools/piano/Theory.astro
+src/tools/piano/client.ts
+src/tools/piano/kbview.ts
+src/tools/piano/play.ts
+src/tools/piano/strgraph.ts
+src/tools/piano/style.css
+src/tools/piano/view.ts
+# piano-action
+design/pages/piano-action.md
+scripts/piano-action-table.ts
+src/pages/piano-action.astro
+src/tools/piano-action/client.ts
+src/tools/piano-action/fig.ts
+src/tools/piano-action/model.ts
+src/tools/piano-action/params.ts
+test/piano-action-frames.test.ts
+# pid
+design/pages/pid.md
+src/pages/pid.astro
+src/tools/pid/Theory.astro
+src/tools/pid/client.ts
+src/tools/pid/model.ts
+src/tools/pid/params.ts
+src/tools/pid/river-gl.ts
+src/tools/pid/river.ts
+src/tools/pid/style.css
+# ping-traceroute
+design/pages/ping-traceroute.md
+src/tools/ping-traceroute/SOURCES.md
+src/tools/ping-traceroute/Theory.astro
+src/tools/ping-traceroute/core.ts
+src/tools/ping-traceroute/how.ts
+src/tools/ping-traceroute/player.ts
+src/tools/ping-traceroute/story.ts
+# png
+design/pages/png.md
+src/pages/png.astro
+src/tools/png/client.ts
+src/tools/png/huff.ts
+src/tools/png/params.ts
+# polarization
+design/pages/polarization.md
+src/tools/polarization/SOURCES.md
+src/tools/polarization/client.ts
+src/tools/polarization/scenery.ts
+# pole-zero
+src/tools/pole-zero/client.ts
+src/tools/pole-zero/style.css
+test/pole-zero-resize.test.ts
+# power-transmission
+design/pages/power-transmission.md
+src/pages/power-transmission.astro
+src/tools/power-transmission/SOURCES.md
+src/tools/power-transmission/Theory.astro
+src/tools/power-transmission/client.ts
+src/tools/power-transmission/how.ts
+src/tools/power-transmission/land.ts
+src/tools/power-transmission/lane.ts
+src/tools/power-transmission/shaders.ts
+src/tools/power-transmission/stage.ts
+src/tools/power-transmission/view.ts
+src/tools/power-transmission/world.ts
+# prism-lens
+design/pages/prism-lens.md
+src/tools/prism-lens/client.ts
+src/tools/prism-lens/params.ts
+# proper-motion
+design/pages/proper-motion.md
+scripts/proper-motion.ts
+src/pages/proper-motion.astro
+src/tools/proper-motion/SOURCES.md
+src/tools/proper-motion/client.ts
+src/tools/proper-motion/how.ts
+src/tools/proper-motion/style.css
+# qr-code
+src/pages/qr-code.astro
+src/tools/qr-code/client.ts
+src/tools/qr-code/decode.ts
+src/tools/qr-code/draw.ts
+src/tools/qr-code/encode.ts
+src/tools/qr-code/params.ts
+src/tools/qr-code/style.css
+src/tools/qr-code/view.ts
+# raytracing
+src/tools/raytracing/client.ts
+src/tools/raytracing/render.ts
+src/tools/raytracing/style.css
+# record
+design/pages/record.md
+src/pages/record.astro
+src/tools/record/client.ts
+src/tools/record/how.ts
+src/tools/record/table.ts
+# recorder
+design/pages/recorder.md
+scripts/recorder-breath.ts
+src/tools/recorder/audio.ts
+src/tools/recorder/breath.ts
+src/tools/recorder/client.ts
+src/tools/recorder/flute.ts
+src/tools/recorder/how.ts
+src/tools/recorder/worklet.ts
+# red-black-tree
+design/pages/red-black-tree.md
+src/tools/red-black-tree/client.ts
+src/tools/red-black-tree/fig.ts
+src/tools/red-black-tree/model.ts
+# regex
+design/pages/regex.md
+src/tools/regex/client.ts
+src/tools/regex/fig.ts
+test/regex.test.ts
+# relay-logic
+design/pages/relay-logic.md
+src/tools/relay-logic/Theory.astro
+src/tools/relay-logic/circuits.ts
+src/tools/relay-logic/client.ts
+src/tools/relay-logic/net.ts
+src/tools/relay-logic/parts.ts
+src/tools/relay-logic/style.css
+# reverb
+design/pages/reverb.md
+src/pages/reverb.astro
+src/tools/reverb/client.ts
+src/tools/reverb/dry.ts
+src/tools/reverb/model-gl.ts
+src/tools/reverb/model.ts
+src/tools/reverb/params.ts
+src/tools/reverb/sheet-gl.ts
+src/tools/reverb/solid.ts
+src/tools/reverb/stage.ts
+src/tools/reverb/view.ts
+test/reverb-figure.test.ts
+# rhythm-machine
+design/pages/rhythm-machine.md
+src/tools/rhythm-machine/Theory.astro
+src/tools/rhythm-machine/client.ts
+src/tools/rhythm-machine/icons.ts
+src/tools/rhythm-machine/mine.ts
+src/tools/rhythm-machine/params.ts
+src/tools/rhythm-machine/song.ts
+src/tools/rhythm-machine/state.ts
+src/tools/rhythm-machine/style.css
+# rolling-shutter
+src/pages/rolling-shutter.astro
+src/tools/rolling-shutter/Theory.astro
+src/tools/rolling-shutter/bake/gl.ts
+src/tools/rolling-shutter/bake/mesh.ts
+src/tools/rolling-shutter/bake/train.ts
+src/tools/rolling-shutter/client.ts
+src/tools/rolling-shutter/motion.ts
+src/tools/rolling-shutter/style.css
+# roundabout
+design/pages/roundabout.md
+src/tools/roundabout/client.ts
+src/tools/roundabout/how.ts
+# route-finding
+src/tools/route-finding/SOURCES.md
+src/tools/route-finding/client.ts
+# sampling-theorem
+design/pages/sampling-theorem.md
+src/pages/sampling-theorem.astro
+src/tools/sampling-theorem/Theory.astro
+src/tools/sampling-theorem/client.ts
+src/tools/sampling-theorem/fig.ts
+src/tools/sampling-theorem/params.ts
+src/tools/sampling-theorem/signal.ts
+# saturn
+scripts/saturn-moons.ts
+scripts/saturn-rings.ts
+src/tools/saturn/SOURCES.md
+src/tools/saturn/client.ts
+# scales
+src/tools/scales/client.ts
+src/tools/scales/player.ts
+# scientific-calculator
+design/pages/scientific-calculator.md
+src/tools/scientific-calculator/Theory.astro
+src/tools/scientific-calculator/calc.ts
+src/tools/scientific-calculator/desk.ts
+# shading
+src/tools/shading/client.ts
+# shadow
+design/pages/shadow.md
+src/tools/shadow/SOURCES.md
+src/tools/shadow/client.ts
+src/tools/shadow/ctl.ts
+src/tools/shadow/how.ts
+src/tools/shadow/steps.ts
+# shepard-tone
+src/tools/shepard-tone/client.ts
+src/tools/shepard-tone/params.ts
+# signal-intersection
+design/pages/signal-intersection.md
+src/tools/signal-intersection/client.ts
+src/tools/signal-intersection/how.ts
+src/tools/signal-intersection/timeline.ts
+# siphon
+design/pages/siphon.md
+src/pages/siphon.astro
+src/tools/siphon/Theory.astro
+src/tools/siphon/client.ts
+src/tools/siphon/cup.ts
+src/tools/siphon/fig.ts
+src/tools/siphon/gap.ts
+src/tools/siphon/how.ts
+src/tools/siphon/model.ts
+src/tools/siphon/nature.ts
+src/tools/siphon/params.ts
+src/tools/siphon/scenes.ts
+src/tools/siphon/section.ts
+src/tools/siphon/sim.ts
+src/tools/siphon/solid.ts
+# sky-color
+design/pages/sky-color.md
+src/tools/sky-color/SOURCES.md
+src/tools/sky-color/Theory.astro
+src/tools/sky-color/air.ts
+src/tools/sky-color/client.ts
+src/tools/sky-color/globe.ts
+src/tools/sky-color/night.ts
+src/tools/sky-color/photo.ts
+src/tools/sky-color/section.ts
+# snow-crystal
+design/pages/snow-crystal.md
+src/pages/snow-crystal.astro
+src/tools/snow-crystal/client.ts
+src/tools/snow-crystal/how.ts
+src/tools/snow-crystal/params.ts
+# solar
+design/pages/solar.md
+scripts/solar-data.ts
+src/tools/solar/SOURCES.md
+src/tools/solar/ball.ts
+src/tools/solar/client.ts
+src/tools/solar/model.ts
+src/tools/solar/style.css
+src/tools/solar/top-parts.ts
+# solar-eclipse
+design/pages/solar-eclipse.md
+src/tools/solar-eclipse/Theory.astro
+src/tools/solar-eclipse/client.ts
+src/tools/solar-eclipse/style.css
+# sort
+design/pages/sort.md
+src/tools/sort/client.ts
+src/tools/sort/style.css
+# spatial-audio
+design/pages/spatial-audio.md
+src/tools/spatial-audio/SOURCES.md
+src/tools/spatial-audio/audio.ts
+src/tools/spatial-audio/client.ts
+src/tools/spatial-audio/clip.ts
+src/tools/spatial-audio/fig.ts
+src/tools/spatial-audio/figures.ts
+src/tools/spatial-audio/params.ts
+src/tools/spatial-audio/render.ts
+src/tools/spatial-audio/solid.ts
+# speaker
+src/tools/speaker/client.ts
+src/tools/speaker/params.ts
+src/tools/speaker/parts.ts
+src/tools/speaker/sound.ts
+src/tools/speaker/vacate.ts
+# spectrum
+src/tools/spectrum/client.ts
+src/tools/spectrum/params.ts
+src/tools/spectrum/style.css
+# spi
+design/pages/spi.md
+src/tools/spi/board.ts
+src/tools/spi/client.ts
+src/tools/spi/how-parts.ts
+src/tools/spi/paint.ts
+src/tools/spi/plan.ts
+src/tools/spi/view.ts
+test/spi-board.test.ts
+# state-machine
+design/pages/state-machine.md
+src/tools/state-machine/art-park.ts
+src/tools/state-machine/art-turn.ts
+src/tools/state-machine/client.ts
+src/tools/state-machine/diagram.ts
+src/tools/state-machine/kit.ts
+src/tools/state-machine/parts.ts
+src/tools/state-machine/view.ts
+# suikinkutsu
+src/pages/suikinkutsu.astro
+src/tools/suikinkutsu/SOURCES.md
+src/tools/suikinkutsu/client.ts
+src/tools/suikinkutsu/how.ts
+# sunrise
+src/pages/sunrise.astro
+src/tools/sunrise/client.ts
+src/tools/sunrise/map.ts
+src/tools/sunrise/sky.ts
+# svg-theme-checker
+design/pages/svg-theme-checker.md
+src/tools/svg-theme-checker/client.ts
+src/tools/svg-theme-checker/style.css
+# tcp
+design/pages/tcp.md
+src/tools/tcp/SOURCES.md
+src/tools/tcp/cc.ts
+src/tools/tcp/figure.ts
+src/tools/tcp/scene.ts
+src/tools/tcp/sim.ts
+src/tools/tcp/watch.ts
+# temperament
+src/tools/temperament/Theory.astro
+src/tools/temperament/params.ts
+# texture-filter
+design/pages/texture-filter.md
+src/tools/texture-filter/Theory.astro
+src/tools/texture-filter/client.ts
+src/tools/texture-filter/course/art.ts
+src/tools/texture-filter/course/avenue.ts
+src/tools/texture-filter/course/city.ts
+src/tools/texture-filter/course/course.ts
+src/tools/texture-filter/course/mesh.ts
+src/tools/texture-filter/drive.ts
+src/tools/texture-filter/params.ts
+src/tools/texture-filter/style.css
+# theremin
+src/pages/theremin.astro
+src/tools/theremin/panel.ts
+src/tools/theremin/scene.ts
+# thunder
+src/pages/thunder.astro
+src/tools/thunder/client.ts
+src/tools/thunder/params.ts
+src/tools/thunder/style.css
+# tide
+design/pages/tide.md
+src/tools/tide/client.ts
+src/tools/tide/how.ts
+src/tools/tide/sky.ts
+# timer555
+design/pages/timer555.md
+src/tools/timer555/board/labels.ts
+src/tools/timer555/board/view.ts
+src/tools/timer555/client.ts
+test/timer555-board.test.ts
+# train-signal
+design/pages/train-signal.md
+src/tools/train-signal/client.ts
+src/tools/train-signal/headway.ts
+src/tools/train-signal/how.ts
+src/tools/train-signal/labels.ts
+src/tools/train-signal/scenes.ts
+src/tools/train-signal/style.css
+# transmission
+design/pages/transmission.md
+src/tools/transmission/Theory.astro
+src/tools/transmission/client.ts
+src/tools/transmission/fig.ts
+src/tools/transmission/model.ts
+src/tools/transmission/side.ts
+src/tools/transmission/solid.ts
+src/tools/transmission/style.css
+# trumpet
+design/pages/trumpet.md
+src/pages/trumpet.astro
+src/tools/trumpet/Theory.astro
+src/tools/trumpet/brass.ts
+src/tools/trumpet/client.ts
+src/tools/trumpet/guide.ts
+src/tools/trumpet/perform.ts
+src/tools/trumpet/score.ts
+src/tools/trumpet/shapes.ts
+src/tools/trumpet/side.ts
+src/tools/trumpet/solid-view.ts
+src/tools/trumpet/style.css
+# tuner
+design/pages/tuner.md
+src/tools/tuner/Theory.astro
+src/tools/tuner/client.ts
+src/tools/tuner/params.ts
+src/tools/tuner/style.css
+src/tools/tuner/tracker.ts
+# video-compression
+design/pages/video-compression.md
+src/tools/video-compression/clips.ts
+# violin
+design/pages/violin.md
+src/pages/violin.astro
+src/tools/violin/Credits.astro
+src/tools/violin/SOURCES.md
+src/tools/violin/Theory.astro
+src/tools/violin/audio.ts
+src/tools/violin/body.ts
+src/tools/violin/bow.ts
+src/tools/violin/client.ts
+src/tools/violin/engine.ts
+src/tools/violin/perform.ts
+src/tools/violin/player.ts
+src/tools/violin/score.ts
+src/tools/violin/strings.ts
+test/violin-audio.test.ts
+test/violin-client.test.ts
+# voice
+design/pages/voice.md
+src/tools/voice/Theory.astro
+src/tools/voice/air-gl.ts
+src/tools/voice/client.ts
+src/tools/voice/desk.ts
+src/tools/voice/figure.ts
+src/tools/voice/how.ts
+src/tools/voice/kana.ts
+src/tools/voice/style.css
+# vvvf
+design/pages/vvvf.md
+src/tools/vvvf/client.ts
+src/tools/vvvf/fig.ts
+src/tools/vvvf/params.ts
+# waveform
+src/tools/waveform/how.ts
+src/tools/waveform/parts.ts
+# wavelet
+src/pages/wavelet.astro
+src/tools/wavelet/client.ts
+# wavelet-denoise
+src/pages/wavelet-denoise.astro
+src/tools/wavelet-denoise/Theory.astro
+src/tools/wavelet-denoise/client.ts
+src/tools/wavelet-denoise/params.ts
+test/wavelet-denoise-input.test.ts
+# white-balance
+design/pages/white-balance.md
+scripts/white-balance-photos.ts
+src/pages/white-balance.astro
+src/tools/white-balance/SOURCES.md
+src/tools/white-balance/Theory.astro
+src/tools/white-balance/client.ts
+src/tools/white-balance/how.ts
+src/tools/white-balance/params.ts
+src/tools/white-balance/wb.ts
+# wifi
+design/pages/wifi.md
+src/tools/wifi/SOURCES.md
+src/tools/wifi/art.ts
+src/tools/wifi/mac.ts
+src/tools/wifi/radio.ts
+# wire-heating
+design/pages/wire-heating.md
+src/pages/wire-heating.astro
+src/tools/wire-heating/Theory.astro
+src/tools/wire-heating/board-fig.ts
+src/tools/wire-heating/board-solid.ts
+src/tools/wire-heating/board.ts
+src/tools/wire-heating/client.ts
+src/tools/wire-heating/fig.ts
+src/tools/wire-heating/paint.ts
+src/tools/wire-heating/particles.ts
+src/tools/wire-heating/plume.ts
+src/tools/wire-heating/types.ts
+src/tools/wire-heating/worker.ts
+# xylophone
+design/pages/xylophone.md
+src/tools/xylophone/client.ts
+src/tools/xylophone/how.ts
+src/tools/xylophone/stage-gl.ts
+# 共通: DEVELOPMENT.md
+DEVELOPMENT.md
+# 共通: design
+design/README.md
+design/card-art.md
+design/components.md
+design/input.md
+design/instruments.md
+design/page.md
+design/site.md
+# 共通: scripts
+scripts/behavior.ts
+scripts/fm-scores.ts
+scripts/fm-songs/lib.ts
+scripts/layout-page.ts
+scripts/layout-shift.ts
+scripts/layout.ts
+scripts/lib/cache.ts
+scripts/lib/geyser-regime.ts
+scripts/lib/og-page.ts
+scripts/lib/page-times.ts
+scripts/lib/reap.ts
+scripts/lib/repo-queue.ts
+scripts/lib/satellites.ts
+scripts/local-checks-scope.ts
+scripts/local-checks.ts
+scripts/og-pages.ts
+scripts/route-map.ts
+scripts/shot-diff.ts
+scripts/still-images.ts
+# 共通: src/components
+src/components/Collapsible.astro
+src/components/DriveFloat.astro
+src/components/FilePick.astro
+src/components/HowSteps.astro
+src/components/InputPanel.astro
+src/components/MidiFileParts.astro
+src/components/MidiPanel.astro
+src/components/PageTitle.astro
+src/components/ReadBar.astro
+src/components/RoomPanel.astro
+src/components/SoundCredits.astro
+src/components/Toast.astro
+src/components/ToolLayout.astro
+src/components/Transport.astro
+src/components/TransportState.astro
+src/components/WavePanel.astro
+# 共通: src/data
+src/data/tools.ts
+# 共通: src/gallery
+src/gallery/Nav.astro
+src/gallery/defs.ts
+src/gallery/index.astro
+src/gallery/input.astro
+# 共通: src/lib
+src/lib/acoustics/engine/engine.ts
+src/lib/acoustics/engine/spec.ts
+src/lib/acoustics/fm/engine.ts
+src/lib/acoustics/guitar/body.ts
+src/lib/acoustics/guitar/engine.ts
+src/lib/acoustics/piano/audio.ts
+src/lib/acoustics/piano/bass.ts
+src/lib/acoustics/piano/engine.ts
+src/lib/acoustics/piano/hammer.ts
+src/lib/acoustics/piano/model.ts
+src/lib/acoustics/piano/soundboard.ts
+src/lib/acoustics/piano/synth.ts
+src/lib/acoustics/piano/worklet.ts
+src/lib/acoustics/wave-view.ts
+src/lib/algo/tweener.ts
+src/lib/astro/moon.ts
+src/lib/astro/time.ts
+src/lib/audio-input/audio-file.ts
+src/lib/audio-input/capture.ts
+src/lib/audio-input/input.ts
+src/lib/audio-input/listen-file.ts
+src/lib/audio-input/listen-source.ts
+src/lib/audio-input/params.ts
+src/lib/audio-input/recorder.ts
+src/lib/audio/calc-fail.ts
+src/lib/audio/calc-loop.ts
+src/lib/audio/level.ts
+src/lib/audio/listen-job.ts
+src/lib/audio/listen-params.ts
+src/lib/audio/params.ts
+src/lib/audio/probe.ts
+src/lib/audio/room-panel.ts
+src/lib/audio/sounds.ts
+src/lib/audio/test-source.ts
+src/lib/bus/params.ts
+src/lib/cards/arts/aa.ts
+src/lib/cards/arts/adp.ts
+src/lib/cards/arts/cal.ts
+src/lib/cards/arts/dc.ts
+src/lib/cards/arts/gif.ts
+src/lib/cards/arts/hw.ts
+src/lib/cards/arts/jjyd.ts
+src/lib/cards/arts/mbx.ts
+src/lib/cards/arts/nav.ts
+src/lib/cards/arts/nc.ts
+src/lib/cards/arts/shd.ts
+src/lib/cards/arts/sq.ts
+src/lib/cards/arts/tf.ts
+src/lib/cards/arts/tp.ts
+src/lib/cards/draw.ts
+src/lib/cards/shared/mandelbrot-formula.ts
+src/lib/cards/shared/piano-action-geom.ts
+src/lib/circuit/parts.ts
+src/lib/dsp/resample.ts
+src/lib/geo/site.ts
+src/lib/gfx/context-loss.ts
+src/lib/gfx/gl-program.ts
+src/lib/gfx/pixel-cells.ts
+src/lib/gfx/story-canvas.ts
+src/lib/gfx/wave-canvas.ts
+src/lib/imgfmt/png/samples/island.ts
+src/lib/music/expression.ts
+src/lib/music/midi-file.ts
+src/lib/music/midi.ts
+src/lib/music/params.ts
+src/lib/music/piece-player.ts
+src/lib/music/piece.ts
+src/lib/music/play-params.ts
+src/lib/num/clock.ts
+src/lib/num/complex.ts
+src/lib/num/format.ts
+src/lib/num/rng.ts
+src/lib/optics/glass.ts
+src/lib/page/chapter-page.ts
+src/lib/page/cite.ts
+src/lib/page/credits.ts
+src/lib/page/site.ts
+src/lib/page/tool-page.ts
+src/lib/planet/bodies/jupiter/model.ts
+src/lib/planet/bodies/saturn/model.ts
+src/lib/planet/ephem.ts
+src/lib/planet/page/band.ts
+src/lib/planet/planet.css
+src/lib/planet/view.ts
+src/lib/radio/clips.ts
+src/lib/radio/drag.ts
+src/lib/radio/player.ts
+src/lib/radio/source-panel.ts
+src/lib/street/view.ts
+src/lib/ui/bubble.ts
+src/lib/ui/float-panel.ts
+src/lib/ui/fullscreen.ts
+src/lib/ui/how-anim.ts
+src/lib/ui/how-player.ts
+src/lib/ui/how-steps.ts
+src/lib/ui/how.ts
+src/lib/ui/param-core.ts
+src/lib/ui/param-def.ts
+src/lib/ui/reset.ts
+src/lib/ui/snd-notice.ts
+src/lib/ui/step-player.ts
+src/lib/ui/store.ts
+src/lib/ui/toast.ts
+src/lib/ui/turn.ts
+# 共通: src/styles
+src/styles/audio-input.css
+src/styles/ds.css
+src/styles/how.css
+src/styles/site.css
+# 共通: test
+test/fm-songs.test.ts
+test/gl-loss-pages.test.ts
+test/helpers/fake-audio.ts
+test/helpers/fake-element.ts
+test/helpers/fake-gl.ts
+test/helpers/fake-page.ts
+test/helpers/fake-worker.ts
+test/image-file-error.test.ts
+test/lib/audio-deck-panel.test.ts
+test/lib/audio-file.test.ts
+test/lib/audio-input-panel.test.ts
+test/lib/audio-listen-file.test.ts
+test/lib/audio-listen-source.test.ts
+test/lib/calc-loop.test.ts
+test/lib/context-loss.test.ts
+test/lib/dom.test.ts
+test/lib/float-panel.test.ts
+test/lib/fullscreen.test.ts
+test/lib/gl.test.ts
+test/lib/how-steps.test.ts
+test/lib/how.test.ts
+test/lib/midi-file-box.test.ts
+test/lib/midi.test.ts
+test/lib/page-parts.test.ts
+test/lib/piano-audio.test.ts
+test/lib/piece-player.test.ts
+test/lib/room-panel.test.ts
+test/lib/scope-input.test.ts
+test/lib/tool-layout.test.ts
+test/lib/wave-job.test.ts
+test/lib/wave-view.test.ts
+test/pages/live-region.test.ts
+test/pages/scope-facets.test.ts
+test/piece-switch.test.ts
+test/site-places.test.ts
+test/snapshot/calcs/biquad.ts
+test/snapshot/calcs/counter.ts
+test/snapshot/calcs/cpu.ts
+test/snapshot/calcs/engine.ts
+test/snapshot/calcs/focusing-mask.ts
+test/snapshot/calcs/guitar.ts
+test/snapshot/calcs/jupiter.ts
+test/snapshot/calcs/karnaugh.ts
+test/snapshot/calcs/mp3.ts
+test/snapshot/calcs/organ.ts
+test/snapshot/calcs/piano.ts
+test/snapshot/calcs/saturn.ts
+test/snapshot/calcs/siphon.ts
+test/snapshot/calcs/solar.ts
+test/snapshot/calcs/sunrise.ts
+test/snapshot/calcs/transmission.ts
+test/snapshot/calcs/trumpet.ts
+test/snapshot/calcs/violin.ts
+test/snapshot/calcs/vvvf.ts
+test/snapshot/calcs/white-balance.ts
+test/snapshot/figs/wire-heating.ts
+test/snapshot/figs/z-transform.ts
