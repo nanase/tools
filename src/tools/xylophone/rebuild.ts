@@ -5,7 +5,7 @@ const SLICE = 6;
 export class Rebuild {
   private going = false;
   private again = false;
-  /** job は準備の手順、note は進めているかの知らせ */
+  /** job は準備の手順、note は進行中かどうかを伝える関数 */
   constructor(
     private readonly job: () => Generator<void, void>,
     private readonly note: (on: boolean) => void,

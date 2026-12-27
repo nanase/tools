@@ -6,7 +6,7 @@
   :root{--key-on:#ff5a4f}
 }
 
-/* 枠の並び。スマホは 管と鍵盤（ストップを含む） → 演奏 → 風と調律 → 整音 → 残響 → 音の波形 → 計算結果 → 式 → 楽譜の出典。
+/* パネルの並び。スマホは 管と鍵盤（ストップを含む） → 演奏 → 風と調律 → 整音 → 残響 → 音の波形 → 計算結果 → 式 → 楽譜の出典。
    PC は上に 管と鍵盤（全幅）、左の列に 演奏・風と調律、右の列に 整音・残響・音の波形・計算結果、その下に 式・出典（全幅） */
 .a-pp{order:1}.a-play,.a-midi{order:2}.a-wind{order:3}.a-voice{order:4}.a-room{order:5}.a-wave{order:6}.a-out{order:7}.a-thy{order:8}.a-src{order:9}
 @media (--pc){
@@ -24,14 +24,14 @@
 @media (--max-559){.pp-note{margin-left:0}}
 
 /*
- * ストップ（鍵盤の図のすぐ下）: 鍵盤ごと（上から第 2 手鍵盤・第 1 手鍵盤・ペダル）に、入・切のボタン（管が鳴っている間は LED）と、
+ * ストップ（鍵盤の図のすぐ下）: 鍵盤ごと（上から第 2 手鍵盤・第 1 手鍵盤・ペダル）に、オン・オフのボタン（管が鳴っている間は LED）と、
  * 図に表示するストップを選ぶ小さなボタンを並べる。広い画面では鍵盤の名前を左の列に、狭い画面では上に置く
  */
 .cons{margin-top:12px}
 .cons-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:0 8px 6px}
 .cons-t{margin:0 auto 0 0;font:700 13.5px/1.3 var(--sans);color:var(--ink)}
 .s-key{display:inline-flex;align-items:center;gap:6px}
-/* 凡例の「図に表示」は、表示中のボタンと同じ見た目の小さな印。「選択中・切」は枠だけの印 */
+/* 凡例の「図に表示」は、表示中のボタンと同じ見た目の小さなマーク。「選択中・オフ」は枠線だけのマーク */
 .s-view{display:inline-grid;place-items:center;width:20px;height:18px;border:1px solid var(--ch1);border-radius:3px;background:var(--ch1);color:var(--surface)}
 .s-view.wait{background:none;color:var(--ch1)}
 .s-view .ic-v{width:14px;height:14px}
@@ -47,12 +47,12 @@
 .st{display:inline-flex}
 .chip.stop{display:inline-flex;align-items:center;gap:7px;border-radius:4px 0 0 4px;font-family:var(--mono)}
 .chip.cpl{font-family:var(--mono)}
-/* 図に表示するボタン: 枠の中の波形の印。表示していないものは線だけの控えめな印 */
+/* 図に表示するボタン: 枠線の中の波形のマーク。表示していないものは線だけの控えめなマーク */
 .drw{display:inline-grid;place-items:center;min-width:30px;min-height:30px;padding:0 6px;border:1px solid var(--line);border-left:0;border-radius:0 4px 4px 0;background:none;color:var(--ink-3);cursor:pointer}
 .drw:hover{border-color:var(--line-2);color:var(--ink)}
-/* 選んだストップが切れている間は枠だけ。入ったらこのストップの表示に戻る */
+/* 選んだストップがオフの間は枠線だけ。オンになったらこのストップの表示に戻る */
 .drw[aria-pressed="true"]{border-color:var(--ch1);border-left:1px solid var(--ch1);color:var(--ch1)}
-/* 図に出ている: 図の管の中の音圧と同じ系統の色で塗り、印を地の色で抜く（ストップの「入」のインク色とも、LED のオレンジとも違う色） */
+/* 図に出ている: 図の管の中の音圧と同じ系統の色で塗り、マークを背景色で抜く（オンのストップのインク色とも、LED のオレンジとも違う色） */
 .drw.now{background:var(--ch1);border-color:var(--ch1);color:var(--surface)}
 .drw:focus-visible{outline-offset:-2px}
 .ic-v{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -74,12 +74,12 @@
 }
 @media (pointer:coarse){.drw{min-height:40px;min-width:36px}}
 
-/* 計算結果（開閉できる枠。最後に弾いた管の補足を本文の先頭に右寄せで） */
+/* 計算結果（開閉できるパネル。最後に弾いた管の補足を本文の先頭に右寄せで） */
 .vmet,.rmet{margin-top:12px}
 .vmet .m dd,.rmet .m dd{font-size:16px}
 .a-voice,.a-room{container-type:inline-size}
 
-/* 表示窓: カーソル、部分音の印 */
+/* 表示窓: カーソル、部分音のマーク */
 .mkp{stroke:var(--ch2);stroke-width:1.4;fill:none}
 
 /* 楽譜の出典 */
@@ -88,7 +88,7 @@
 /* 曲の選択（ドロップダウン）: 項目名の右に、残りの幅いっぱいに置く */
 .prow.pick{grid-template-columns:var(--sw) auto minmax(0,1fr);grid-template-areas:"sym name val"}
 
-/* 管の中の音圧の色。暗い管の中に描くので配色によらない。凡例の印も同じ色にし、明るい地でも見えるように縁を付ける */
+/* 管の中の音圧の色。暗い管の中に描くので配色によらない。凡例のマークも同じ色にし、明るい地でも見えるように縁を付ける */
 .a-pp{--snd:#ffd052}
 .a-pp .stag>.sw{background:var(--snd);box-shadow:0 0 0 1px #8a6100;margin-left:1px}
 
@@ -157,7 +157,7 @@
 .og-cs-edge{fill:none;stroke:var(--cs-h);stroke-width:2.4}
 .og-wl{fill:url(#og-wl)}
 .og-wl-l{fill:none;stroke:var(--wl-l);stroke-width:1}
-/* 札（II・I・P）と名前は木の上に書く。管の列の札は塗り、鍵盤の札は線だけ */
+/* ラベル（II・I・P）と名前は木の上に書く。管の列のラベルは塗り、鍵盤のラベルは線だけ */
 .kb-l{fill:none;stroke:#d9bb8a;stroke-width:1}
 .kb-l.on{fill:#efe6d0;stroke:#6b4522}
 .kb-lt{fill:var(--cs-t);font:700 12px var(--mono);pointer-events:none}

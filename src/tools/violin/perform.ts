@@ -1,15 +1,15 @@
 /**
  * 曲の演奏の規則（DOM に依存しない）: 声部ごとの楽譜の音を、弦ごとの音符の列と強弱の曲線にする（無伴奏の曲のため）。
- *  - 時刻: 全声部の音の出だしを「出来事」とし、出来事ごとにテンポ・楽句の弧・楽句の終わりの延びを掛けて秒にする
- *    （Friberg ほか 2006 の Phrase arch と Punctuation）。楽句は決まった拍数で区切る
- *  - 和音: 3 音以上が同時に始まる出来事は分散して弾く。3 音は下の 2 音 → 上の 2 音（真ん中の音は続ける）、
- *    4 音は下の 2 音 → 上の 2 音。下の部分は 0.11 s（出来事が短ければそれ以下）。和音の音は次の出来事で離す
- *  - 2 音までの重なりは重音として隣の弦で弾く。弓を返す出来事では、続いている音も弾き直す
+ *  - 時刻: 全声部の音の出だしを「イベント」とし、イベントごとにテンポ・フレーズの弧・フレーズの終わりの延びを掛けて秒にする
+ *    （Friberg ほか 2006 の Phrase arch と Punctuation）。フレーズは決まった拍数で区切る
+ *  - 和音: 3 音以上が同時に始まるイベントは分散して弾く。3 音は下の 2 音 → 上の 2 音（真ん中の音は続ける）、
+ *    4 音は下の 2 音 → 上の 2 音。下の部分は 0.11 s（イベントが短ければそれ以下）。和音の音は次のイベントで離す
+ *  - 2 音までの重なりは重音として隣の弦で弾く。弓を返すイベントでは、続いている音も弾き直す
  *  - arpeggio の区間: 8 分音符ごとに、鳴っている音を 32 分音符 4 つで分散する（中・低・高・低。楽譜に書き出された
  *    最初の形と同じ。2 音ずつスラー）。4 音のときは、中の音を 8 分音符ごとに入れ替える
  *  - 弦: 単音は低いポジション（開放弦より上で最も高い弦）、重音・和音は隣り合う弦（できなければ音を減らす）
  *  - トリル: 上の隣の音（調号に合わせる）から始め、速さを上げてから終わりで少し落とす
- *  - 強弱: 予定の折れ線に、楽句の弧・長い音の中のふくらみ・高い音ほど大きく（High loud）を足す
+ *  - 強弱: 予定の折れ線に、フレーズの弧・長い音の中のふくらみ・高い音ほど大きく（High loud）を足す
  *  - 弓を返す音の出だしを少しばらつかせる（Noise の規則）
  */
 import { arch, DYN_DB, keyAlt, upperNeighbor } from '@lib/music/expression';
@@ -33,9 +33,9 @@ export interface RNote {
   slur?: boolean;
   /** ビブラートの幅の倍率（0 = なし） */
   vib?: number;
-  /** 楽句の終わりの音 */
+  /** フレーズの終わりの音 */
   end?: boolean;
-  /** スラーで前の音から移るときの、音の高さの移り変わりの時間 [s]（既定 30 ms） */
+  /** スラーで前の音から移るときの、音の高さが変わる時間 [s]（既定 30 ms） */
   glide?: number;
   /** その時点で最も高い音（ビブラートと強弱の目安に使う） */
   lead?: boolean;
@@ -48,7 +48,7 @@ export interface RNote {
 export interface PolyOpt {
   /** 拍 b でのテンポ（4 分音符 / 分） */
   qpm: (b: number) => number;
-  /** 楽句の長さと最初の楽句の始まり [拍] */
+  /** フレーズの長さと最初のフレーズの始まり [拍] */
   phraseLen: number;
   phraseOff: number;
   /** 強弱の予定: [拍, dB（mf = 0）] の折れ線 */
@@ -61,10 +61,10 @@ export interface PolyOpt {
   sectionEnds?: readonly number[];
   /** 最初の音の前の時間 [s] */
   lead?: number;
-  /** 楽句の弧の大きさ: 音量 [dB]・テンポ（中ほどで速く、両端で遅くする割合） */
+  /** フレーズの弧の大きさ: 音量 [dB]・テンポ（中ほどで速く、両端で遅くする割合） */
   archDb?: number;
   archTempo?: number;
-  /** 楽句の最後の音を延ばす割合 */
+  /** フレーズの最後の音を延ばす割合 */
   phraseEnd?: number;
   /** 曲の終わりの 2 拍を遅くする割合 */
   finalRit?: number;
@@ -186,7 +186,7 @@ export function performPoly(voices: readonly (readonly ScoreNote[])[], o: PolyOp
   vns.sort((a, b) => a.t - b.t || a.n - b.n);
   const endBeat = Math.max(...vns.map((x) => x.t + x.d));
 
-  /* 1. 出来事と時刻 */
+  /* 1. イベントと時刻 */
   const ev = [...new Set(vns.map((x) => x.t))].sort((a, b) => a - b),
     E = ev.length,
     evDur = ev.map((b, k) => (k + 1 < E ? ev[k + 1] : endBeat) - b),
@@ -340,7 +340,7 @@ export function performPoly(voices: readonly (readonly ScoreNote[])[], o: PolyOp
     const nw = [...seen.values()].sort((p, q) => p.n - q.n),
       contiguous = lastEnd >= b - 1e-9;
     for (const x of nw) lastEnd = Math.max(lastEnd, x.t + x.d);
-    /* 和音の音は次の出来事で離す */
+    /* 和音の音は次のイベントで離す */
     for (const a of active) if (a.chord) stop(a, ts);
     active = active.filter((a) => !a.chord);
     if (nw.length >= 3) {
@@ -449,7 +449,7 @@ export function performPoly(voices: readonly (readonly ScoreNote[])[], o: PolyOp
       if (on[j].t + on[j].d > on[j + 1].t) on[j].d = Math.max(0.005, on[j + 1].t - on[j].t);
   }
 
-  /* 4. 弓を返す出来事の出だしを少しばらつかせる（Noise の規則） */
+  /* 4. 弓を返すイベントの出だしを少しばらつかせる（Noise の規則） */
   if (jitter > 0) {
     const startsT = [...new Set(out.filter((r) => !r.slur).map((r) => r.t))].sort((a, b) => a - b);
     for (const t of startsT.slice(1)) {

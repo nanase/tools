@@ -1,6 +1,6 @@
 /**
  * 噴流と管の共鳴でリコーダーの音を作る（DOM に依存しない）。
- * 管は窓から見た共鳴の和、噴流は「窓の空気の揺れで曲がり、W を渡る間に育ってエッジの内外へ振れる」模型（jet-drive）
+ * 管は窓から見た共鳴の和、噴流は「窓の空気の揺れで曲がり、W を渡る間に育ってエッジの内外へ振れる」モデル（jet-drive）
  */
 import { random } from '@lib/num/rng';
 import { C0, type Mode, RHO } from './bore';
@@ -18,7 +18,7 @@ export const speedOf = (pm: number) => Math.sqrt((2 * Math.max(0, pm)) / RHO);
 const MAXM = 8,
   DL = 4096;
 export class Flute {
-  /** 1 標本を OS 回に分けて計算する */
+  /** 1 サンプルを OS 回に分けて計算する */
   private static readonly OS = 2;
   /** 噴流の揺れが進む速さ（噴流の平均の速さに対する比）、育つ揺れの上限の周波数（U/W に対する比）、W を渡る間に育つ度合い */
   private static readonly CP = 1.7;
@@ -80,7 +80,7 @@ export class Flute {
     this.y2[j] = -u * Math.sin(w0);
     for (let i = 0; i < DL; i++) this.dl[(this.w - i + DL) % DL] = -u * Math.sin(w0 * i);
   }
-  /** 口の圧力 pm [Pa] で 1 標本進め、離れた所の音圧（目安）を返す */
+  /** 口の圧力 pm [Pa] で 1 サンプル進め、離れた所の音圧（目安）を返す */
   step(pm: number): number {
     let out = 0;
     const { fs, dl } = this,

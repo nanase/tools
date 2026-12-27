@@ -1,7 +1,7 @@
 /**
- * 弦の枠のグラフ: 鍵ごとの弦の値（弦長・張力・外径・非調和性係数 B・調律のずれ）を、下の小さな鍵盤にそろえた横軸で描く。
- * 3 つの大きさのピアノを重ね、選んでいる大きさを太く描く。グラフの下に巻線と弦の本数の帯を置く。
- * 指した鍵の値は opt.cursor で知らせ、押すと opt.pick で選ぶ。色は枠の CSS 変数（--kb-w・--kb-b・--kb-cu など）
+ * 「弦」パネルのグラフ: 鍵ごとの弦の値（弦長・張力・外径・非調和性係数 B・調律のずれ）を、下の小さな鍵盤にそろえた横軸で描く。
+ * 3 つの大きさのピアノを重ね、選んでいる大きさを太く描く。グラフの下に巻線と弦の本数を示すバーを置く。
+ * 指した鍵の値は opt.cursor で渡し、押すと opt.pick で選ぶ。色はパネルの CSS 変数（--kb-w・--kb-b・--kb-cu など）
  */
 
 import { inharm, KEY_HI, KEY_LO, type KeyString } from '@lib/acoustics/piano/strings';
@@ -130,7 +130,7 @@ export class StrGraph {
     const [x, , w] = keyRect(key);
     return this.kx(x + w / 2);
   }
-  /** グラフ・帯・鍵盤の上下 */
+  /** グラフ・バー・鍵盤の上下 */
   private get rows() {
     const kh = Math.min(44, Math.max(30, this.w * 0.085)),
       ky = this.h - kh - 1,
@@ -218,7 +218,7 @@ export class StrGraph {
       });
       ctx.stroke();
     }
-    /* 巻線と本数の帯（巻線は茶、本数は帯の中の区切り） */
+    /* 巻線と本数のバー（巻線は茶、本数はバーの中の区切り） */
     const cur = this.series[this.cur].s;
     for (let k = KEY_LO; k <= KEY_HI; k++) {
       if (isBlack(k)) continue;

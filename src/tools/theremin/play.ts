@@ -75,7 +75,7 @@ export class Perf {
   m = 60;
   shown = { m: 60, v: 0.3, on: false };
   trail: { m: number; v: number; t: number; on: boolean }[] = [];
-  /** 見本を鳴らしている位置 [拍]。鳴らしていなければ −1 */
+  /** デモ演奏を鳴らしている位置 [拍]。鳴らしていなければ −1 */
   demo = -1;
   /** 聴き直しの位置 [s]。鳴らしていなければ −1 */
   replay = -1;
@@ -107,7 +107,7 @@ export class Perf {
     this.tone.onLost = () => this.halt();
     this.tone.held = () => this.on || this.auto;
   }
-  /** 演奏も見本も止めて、音をすぐに消す */
+  /** 演奏もデモ演奏も止めて、音をすぐに消す */
   halt(): void {
     this.release();
     this.stopDemo();
@@ -163,7 +163,7 @@ export class Perf {
     const n = this.guide.notes.at(-1);
     return n ? n.at + n.b : 0;
   }
-  /** 見本か聴き直しを鳴らしている */
+  /** デモ演奏か聴き直しを鳴らしている */
   get auto(): boolean {
     return this.demo >= 0 || this.replay >= 0;
   }
@@ -198,7 +198,7 @@ export class Perf {
     while (this.at0 < rec.length - 1 && rec[this.at0 + 1].t <= this.replay) this.at0++;
     return rec[this.at0];
   }
-  /** 見本か聴き直しの、いまの音の番号と、長さの目安の割合 */
+  /** デモ演奏か聴き直しの、いまの音の番号と、長さの目安の割合 */
   get now(): { i: number; k: number } {
     const n = this.guide.notes;
     if (this.demo >= 0) {
@@ -208,11 +208,11 @@ export class Perf {
     const f = this.frame;
     return { i: Math.max(0, f.cur >= 0 ? f.cur : f.i - 1), k: f.cur >= 0 ? f.k : 0 };
   }
-  /** 見本の、いまの音の番号 */
+  /** デモ演奏の、いまの音の番号 */
   get demoAt(): number {
     return this.demo < 0 ? -1 : this.guide.notes.findIndex((n) => this.demo < n.at + n.b);
   }
-  /** 見本の手の位置 */
+  /** デモ演奏の手の位置 */
   private demoPos(): { m: number; v: number; on: boolean } {
     const { notes } = this.guide,
       i = this.demoAt,

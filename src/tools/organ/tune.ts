@@ -7,7 +7,7 @@
 import { cents } from '@lib/music/cents';
 import { FluePipe, type FlueSpec, ReedPipe, type ReedSpec } from './pipes';
 
-/** 1 回の処理の標本の数（AudioWorklet と同じ） */
+/** 1 回の処理のサンプル数（AudioWorklet と同じ） */
 export const BLOCK = 128;
 
 /**
@@ -89,7 +89,7 @@ export function measureF0(x: Float64Array, fs: number, fMin: number, fMax: numbe
   let P = L0 + vertex(dn[L0 - 1], dn[L0], dn[L0 + 1]);
   /*
    * 何周期も離れた遅れで精度を上げる。遅れの周期の数を 2 倍ずつ増やし、前の段の周期から谷の位置を見込んで
-   * 近くの谷へ下る（見込みのずれが数標本に収まるので、隣の周期の谷へ移らない）
+   * 近くの谷へ下る（見込みのずれが数サンプルに収まるので、隣の周期の谷へ移らない）
    */
   const kMax = Math.floor((N * 0.5) / P),
     ks: number[] = [];
@@ -257,7 +257,7 @@ export interface TunedReed extends Tuned<ReedSpec> {
  * リード管を舌の固有振動数で合わせる。鳴る周波数は共鳴管にも引かれて、舌の固有振動数の変化の一部しか動かないので、
  * 初めの傾きは 0.3 とみる。舌だけで合わないとき（共鳴管に引かれて届かない）は、整音と同じく共鳴管の長さを
  * 残りのずれの分だけ直して（円錐はシャロットの容積も長さに比例させて）、もう一度舌で合わせる（4 回まで）。
- * 舌の固有振動数に対して鳴る周波数は単調でなく、高い管では標本の間隔に引き込まれた段もあるので、
+ * 舌の固有振動数に対して鳴る周波数は単調でなく、高い管ではサンプルの間隔に引き込まれた段もあるので、
  * 舌だけでは届かない目標がある
  */
 export function tuneReed(spec: ReedSpec, fT: number, fs: number, wind: number, tol = 2, maxRuns = 10): TunedReed {

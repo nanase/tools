@@ -1,8 +1,8 @@
 /**
  * ヴァイオリンの音を鳴らす AudioWorklet。audio.ts が ?worker&url で読み込み、'violin-model' として使う。
- * 計算用の Worker（synth.ts）が作った音（ステレオ、512 標本ずつ）を MessagePort で受け取って順に鳴らし、
+ * 計算用の Worker（synth.ts）が作った音（ステレオ、512 サンプルずつ）を MessagePort で受け取って順に鳴らし、
  * 部屋の残響を足す（残響は再生だけで、表示用の計算には使わない）。
- * 受け取った量と残っている量を Worker へ、いま鳴らしている標本の番号を主スレッドへ知らせる
+ * 受け取った量と残っている量を Worker へ、いま鳴らしているサンプルの番号をメインスレッドへ知らせる
  */
 import { Reverb, type ReverbSpec } from '@lib/audio/reverb';
 import type { UsedMsg } from './synth';
@@ -10,13 +10,13 @@ import type { UsedMsg } from './synth';
 /** Worker から（MessagePort で）と主スレッドから送るもの */
 export type VnMsg =
   | { type: 'port'; port: MessagePort }
-  /* 音: 区切りの番号、最初の標本の番号（Worker の音源の通し番号） */
+  /* 音: 区切りの番号、最初のサンプルの番号（Worker の音源の通し番号） */
   | { type: 'audio'; epoch: number; at: number; L: Float32Array; R: Float32Array }
   /* 作っておいた音を捨てる（新しい区切りの音から鳴らす） */
   | { type: 'flush'; epoch: number }
   | { type: 'room'; r: ReverbSpec };
 
-/** 主スレッドへ送るもの: いま鳴らしている標本の番号（音がなければ null）と、AudioContext の時刻 [s] */
+/** メインスレッドへ送るもの: いま鳴らしているサンプルの番号（音がなければ null）と、AudioContext の時刻 [s] */
 export interface PosMsg {
   type: 'pos';
   at: number | null;
@@ -31,7 +31,7 @@ interface Chunk {
   fade: boolean;
 }
 
-/** 捨てるとき・始めるときに音量を変える長さ [標本] */
+/** 捨てるとき・始めるときに音量を変える長さ [サンプル] */
 const FADE = 64;
 
 registerProcessor(
@@ -69,7 +69,7 @@ registerProcessor(
         if (m.epoch > this.epoch) this.drop(m.epoch);
       } else if (m.type === 'room') this.rv.set(m.r);
     }
-    /** 新しい区切りへ: 鳴らしている音は FADE 標本で消し、残りは捨てる */
+    /** 新しい区切りへ: 鳴らしている音は FADE サンプルで消し、残りは捨てる */
     private drop(epoch: number): void {
       this.epoch = epoch;
       this.got = 0;

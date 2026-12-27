@@ -16,12 +16,12 @@ export interface PieceData {
 export interface Piece extends PieceHead {
   /** 音符のデータ（scores/ の名前。scores/load.ts が読み込む） */
   file: string;
-  /** 標準のテンポ（4 分音符 / 分）と、出典の枠に出す表記 */
+  /** 標準のテンポ（4 分音符 / 分）と、「楽譜の出典」に表示する表記 */
   qpm: number;
   tempo: string;
   /** 1 小節の拍（4 分音符）の数 */
   meter: number;
-  /** 楽句の小節数 */
+  /** フレーズの小節数 */
   phraseBars: number;
   /** テンポを変えるところ [拍, 4 分音符 / 分]（手持ちの MIDI ファイルのテンポの変化） */
   qpmMap?: readonly (readonly [number, number])[];
@@ -59,7 +59,7 @@ export const PIECES: readonly Piece[] = [
     v: 'minuet',
     file: 'bwv-anh114',
     name: 'メヌエット ト長調 BWV Anh. 114',
-    by: `C. ペツォルト（伝 J. S. バッハ。${MOHAMED} の 2 本のトランペットの編曲の第 1 声部）`,
+    by: `C. ペツォールト（伝 J. S. バッハ。${MOHAMED} の 2 本のトランペットの編曲の第 1 声部）`,
     /* 楽譜の Allegro と MIDI のテンポ */
     qpm: 132,
     tempo: '♩ = 132',

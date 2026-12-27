@@ -18,13 +18,13 @@ import { SONGS } from '../tools/music-box/songs';
 import Theory from '../tools/music-box/Theory.astro';
 import { COUNT } from '../tools/music-box/work';
 ---
-<ToolLayout id="music-box" note={`機械の寸法と音は ${COUNT} 本の歯を持つ小さなオルゴールを想定した目安です。歯の揺れは見えるように大きくゆっくり描いています。`}>
-  <Fragment slot="desc">円筒のピンが鋼の歯をはじいて曲を鳴らします。機械の図はドラッグで回せます。「ピンを編集」を押すと好きな所にピンを打てます。</Fragment>
+<ToolLayout id="music-box" note={`機械の寸法と音は、歯が ${COUNT} 本の小さなオルゴールを想定した目安です。歯の揺れは見えるように大きくゆっくり描いています。`}>
+  <Fragment slot="desc">円筒のピンが鋼の歯をはじいて曲を鳴らします。機械の図はドラッグで回せます。「ピンを編集」を押すと好きな位置にピンを打てます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-fig" title="オルゴールの機械" fixed>
       <Seg slot="aux" id="mbx-label" label="図の名前" choices={[['0', '名前なし'], ['n', '音名'], ['p', '部品名']]} value="0" />
-      <Seg slot="aux" id="mbx-view" label="見る場所" choices={[['all', '全体'], ['comb', '歯とピン'], ['fan', '羽根']]} value="all" nosave />
+      <Seg slot="aux" id="mbx-view" label="表示する部分" choices={[['all', '全体'], ['comb', '歯とピン'], ['fan', '羽根']]} value="all" nosave />
       <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
       <div class="mbx-stage" id="mbx-stage">
         <canvas id="mbx-gl" aria-hidden="true"></canvas>
@@ -54,8 +54,8 @@ import { COUNT } from '../tools/music-box/work';
             <button type="button" class="tg" id="mbx-base" disabled>編集前に戻す</button>
           </span>
         </div>
-        <p class="mbx-hint">空いた所を押すとピンを打ち、ピンを押すと抜きます。ピンはドラッグで動かせます。</p>
-        <canvas class="mbx-sheet" id="mbx-edit-roll" tabindex="0" role="application" aria-label="ピンの編集。矢印キーで場所を選び、Enter で打つか抜く"></canvas>
+        <p class="mbx-hint">空いた位置を押すとピンを打ち、ピンを押すと抜きます。ピンはドラッグで動かせます。</p>
+        <canvas class="mbx-sheet" id="mbx-edit-roll" tabindex="0" role="application" aria-label="ピンの編集。矢印キーで位置を選び、Enter で打つか抜く"></canvas>
         <div class="mbx-bar">
           <span class="mbx-tooth" id="mbx-tooth" aria-live="polite"></span>
           <span class="mbx-group"><button type="button" class="tg" id="mbx-flat">半音下げる</button><button type="button" class="tg" id="mbx-sharp">半音上げる</button></span>
@@ -64,10 +64,10 @@ import { COUNT } from '../tools/music-box/work';
       </div>
 
       <div class="tp mbx-tp">
-        <button type="button" class="tp-ib" id="mbx-home" title="曲の頭へ" aria-label="曲の頭へ"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="tp-ib" id="mbx-home" title="曲の先頭へ" aria-label="曲の先頭へ"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
         <button type="button" class="tp-pp" id="mbx-pp" aria-label="演奏"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
         <div class="tp-tl">
-          <canvas class="mbx-roll" id="mbx-roll" role="slider" tabindex="0" aria-label="円筒を開いた図。押した所から演奏" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
+          <canvas class="mbx-roll" id="mbx-roll" role="slider" tabindex="0" aria-label="円筒を開いた図。押した位置から演奏" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
           <div class="tp-tm"><span id="mbx-turn">1 周目</span><span id="mbx-time"></span></div>
         </div>
         <div class="tp-side"><LedToggle id="mbx-edit" label="ピンを編集" /></div>
@@ -77,19 +77,19 @@ import { COUNT } from '../tools/music-box/work';
     <div class="mbx-two">
       <Panel hid="hd-in" title="曲と演奏" class="mbx-p1">
         <div class="ptab">
-          <Row k="song" for="song" name="曲" sub="円筒ごとに歯の音も変わる。MIDI ファイルも円筒にできる" class="pick">
+          <Row k="song" for="song" name="曲" sub="曲ごとに円筒と歯の音の並びが変わる。MIDI ファイルも円筒にできる" class="pick">
             <div class="c-val selbox"><select id="song" autocomplete="off" aria-describedby="t-song">{SONGS.map((s) => <option value={s.id} title={s.by}>{s.name}</option>)}<option value="none">白紙</option></select></div>
           </Row>
           <MidiFileParts />
           <p class="msg er sr-empty" id="mbx-midi-msg" aria-live="polite"></p>
           <div id="mbx-midi" hidden>
-            <canvas id="mbx-map" class="mbx-map" role="img" aria-label="曲の全体と、円筒に入れる所"></canvas>
+            <canvas id="mbx-map" class="mbx-map" role="img" aria-label="曲の全体と、円筒に入れる範囲"></canvas>
             <p class="mbx-took" id="mbx-took" aria-live="polite"></p>
-            <p class="mbx-lost" id="mbx-lost" role="status" hidden>手で直したピンは、選び直した範囲のピンに替わりました。<button type="button" class="tg" id="mbx-refill-undo">取り消し</button></p>
+            <p class="mbx-lost" id="mbx-lost" role="status" hidden>手で直したピンは、選び直した範囲のピンに置き換わりました。<button type="button" class="tg" id="mbx-refill-undo">取り消し</button></p>
             <ParamRow d={FROM} />
             <ParamRow d={BARS} />
           </div>
-          <Row k="keep" for="mbx-name" name="曲の保存" sub="名前を付けてブラウザに残し、「曲」から開けるようにする" class="pick mbx-keep">
+          <Row k="keep" for="mbx-name" name="曲の保存" sub="名前を付けてブラウザに保存し、「曲」から開けるようにする" class="pick mbx-keep">
             <div class="c-val">
               <input id="mbx-name" type="text" maxlength={NAME_MAX} autocomplete="off" enterkeyhint="done" placeholder="曲 1" />
               <button type="button" class="tg" id="mbx-save">保存</button>
@@ -104,7 +104,7 @@ import { COUNT } from '../tools/music-box/work';
       <Panel hid="hd-tone" title="音色" class="mbx-p2">
         <div class="ptab">
           {TOOTH.map((d) => <ParamRow d={d} />)}
-          <ChoiceRow k="case" name="箱の響き" sub="木の箱に付けたときの音にする。箱の板も一緒に震える" choices={[['box', 'あり'], ['none', 'なし']]} value="box" />
+          <ChoiceRow k="case" name="箱の響き" sub="木の箱に付けたときの音にする。箱の板も一緒に振動する" choices={[['box', 'あり'], ['none', 'なし']]} value="box" />
           {BOX.map((d) => <ParamRow d={d} />)}
         </div>
       </Panel>

@@ -1,11 +1,11 @@
 /**
- * 弦の図の動かない部分（DOM に依存しない）: ケース・響板・駒・鉄骨・ピン・弦の振動しない部分と、打つ点の印を SVG の文字列にする。
+ * 弦の図の動かない部分（DOM に依存しない）: ケース・響板・駒・鉄骨・ピン・弦の振動しない部分と、打弦点のマークを SVG の文字列にする。
  * 形は駒の位置（弦の奥の端）から作るので、ピアノの大きさで弦長が変わっても崩れない。
  * - ケースと響板の外周は、駒からの高さを決めた点を通るなめらかな曲線。響板は 1 枚の面で、木目の向きをそろえる
  * - 鉄骨は 3 本の支柱で 4 区画に分け、低音側から 1 区画目は二重の縁と長穴 1 つ、2 区画目は長穴 2 つと縁の盛り上がった
- *   丸穴 2 つ、3 区画目は太っていく帯に丸穴 2 つ、4 区画目は二重の縁で穴なし。ボルトは外周の縁の上
+ *   丸穴 2 つ、3 区画目はだんだん太くなる部分に丸穴 2 つ、4 区画目は二重の縁で穴なし。ボルトは外周の縁の上
  * - 弦は駒を越えて奥のヒッチピンまで延びる（その部分は振動しない）。駒は巻弦の短駒と、途切れない長駒
- * - 手前は鉄骨の帯・チューニングピン 2 列（千鳥）・アグラフ（低音〜中音）・カポ（高音の 2 区画）
+ * - 手前は鉄骨・チューニングピン 2 列（千鳥）・アグラフ（低音〜中音）・カポ（高音の 2 区画）
  * 座標は鍵盤と弦の図（keys.ts）の単位。y は下向き
  */
 
@@ -19,7 +19,7 @@ export interface SceneGeo {
   hit: readonly number[];
 }
 
-/** 弦の手前の端（アグラフ・カポ）の y と、手前の鉄骨の帯の上端・下端 */
+/** 弦の手前の端（アグラフ・カポ）の y と、手前の鉄骨の上端・下端 */
 export const FRONT_Y = 252;
 const BAND_Y0 = 250.7,
   BAND_Y1 = 264;
@@ -237,7 +237,7 @@ export function sceneSvg(g: Pick<SceneGeo, 'x' | 'bridge'>): { back: string; fro
     );
   };
 
-  /* 奥の帯の長穴・丸穴とボルト */
+  /* 奥の鉄骨の長穴・丸穴とボルト */
   const slots: Pt[] = [],
     holeX: number[] = [],
     bolts: number[] = [];
@@ -253,7 +253,7 @@ export function sceneSvg(g: Pick<SceneGeo, 'x' | 'bridge'>): { back: string; fro
   slots.push([cells[0][0] + GAP, cells[0][1] - RIB - GAP], [cells[1][0] + RIB + GAP, cells[1][1] - RIB - GAP]);
   holeX.push((cells[2][0] + cells[2][1]) / 2, (cells[3][0] + cells[3][1]) / 2);
   bolts.push(cells[1][0], cells[2][0], cells[3][0]);
-  /* 3 区画目: 太っていく帯に丸穴 2 つ。ボルトは穴の間 */
+  /* 3 区画目: だんだん太くなる部分に丸穴 2 つ。ボルトは穴の間 */
   holeX.push(s2 + (s3 - s2) * 0.25, s2 + (s3 - s2) * 0.75);
   bolts.push((s2 + s3) / 2);
   /* 4 区画目: 穴なし。ボルトは縁に沿って等間隔。支柱の先にもボルト */
@@ -377,6 +377,6 @@ export function sceneSvg(g: Pick<SceneGeo, 'x' | 'bridge'>): { back: string; fro
   return { back, front };
 }
 
-/** 打つ点の印（ダンパーより上に描く） */
+/** 打弦点のマーク（ダンパーより上に描く） */
 export const hitDots = (g: Pick<SceneGeo, 'x' | 'hit'>): string =>
   `<path class="pno-ham" d="${dots(g.x.map((x, i) => [x, g.hit[i]]))}"/>`;

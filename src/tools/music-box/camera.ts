@@ -1,4 +1,4 @@
-/** 立体の図の視点と、画面の点が指す歯・円筒の位置 */
+/** 立体図の視点と、画面の点が指す歯・円筒の位置 */
 import { clamp } from '@lib/num/clamp';
 import { frac } from './machine';
 import { CYL, lenOf, PITCH, REL, TIPZ, toothX } from './shapes';

@@ -1,5 +1,5 @@
 /**
- * ピアノのアクションの段階のコマ。ページの入口（client.ts）と計算をそのまま読み込み、画面の部品だけを偽物にする
+ * ピアノのアクションの段階のコマ。エントリポイント（client.ts）と計算をそのまま読み込み、画面の部品だけを偽物にする
  */
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -50,7 +50,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** ページの入口を読み込み、最初の計算が終わるまで進める */
+/** エントリポイントを読み込み、最初の計算が終わるまで進める */
 async function load(): Promise<void> {
   vi.useFakeTimers();
   /* Worker を作れない環境として、主スレッドで計算させる */

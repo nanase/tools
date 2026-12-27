@@ -1,6 +1,6 @@
 /* ピアノのアクションのページだけのスタイル（共通は src/styles/site.css） */
 
-/* 枠の並び。スマホは アクション → 計算結果 → 音 → 式。PC は上にアクション（全幅）、左に計算結果、右に音、その下に式（全幅） */
+/* パネルの並び。スマホは アクション → 計算結果 → 音 → 式。PC は上にアクション（全幅）、左に計算結果、右に音、その下に式（全幅） */
 .a-act{order:1}.a-out{order:2}.a-snd{order:3}.a-thy{order:4}
 @media (--pc){
   .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"act act" "c1 c2" "thy thy"}

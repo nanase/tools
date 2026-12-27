@@ -10,7 +10,7 @@ export const NEED = 0.42 / 24;
 /** 歯に選べる音の範囲（MIDI の番号）。23 本の歯の機械で使える 220〜2793 Hz（SOURCES.md） */
 export const LOW = 57,
   HIGH = 101;
-/** 曲の終わりから頭までに空ける割合 */
+/** 曲の終わりから先頭までに空ける割合 */
 export const GAP = 0.045;
 /** 1 周の時間の範囲 [秒] */
 export const REV_MIN = 12,
@@ -22,7 +22,7 @@ export interface Pin {
   /** 音の出る位置 [周]（0〜1） */
   u: number;
 }
-/** 拍の線。bar は小節の頭の番号（頭でなければ 0） */
+/** 拍の線。bar は小節の先頭の番号（先頭でなければ 0） */
 export interface Line {
   u: number;
   bar: number;
@@ -113,7 +113,7 @@ export function dead(pins: readonly Pin[]): Set<Pin> {
   }
   return out;
 }
-/** ピンを打てる両端。左端の 0 ちょうどに打つと 1 周目の頭で鳴らず、右端の 1 に打つと次の周の頭に重なる */
+/** ピンを打てる両端。左端の 0 ちょうどに打つと 1 周目の先頭で鳴らず、右端の 1 に打つと次の周の先頭に重なる */
 const START = 0.0005,
   END = 1 - START;
 /** 寄せないときに、キーボードで 1 拍を分ける数 */

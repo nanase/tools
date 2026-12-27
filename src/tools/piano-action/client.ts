@@ -1,5 +1,5 @@
 /**
- * ピアノのアクションのページの入口: 打鍵と整調 → 動きの計算（Worker）→ 段階に分ける →
+ * ピアノのアクションのページのエントリポイント: 打鍵と整調 → 動きの計算（Worker）→ 段階に分ける →
  * 主の図・説明・段階のコマの絵・動きのグラフを兼ねる再生の位置・計算結果。整調の欄は、打鍵がうまくいくかで塗る（bands.ts）。
  * 見方は 2 つあり、同時には出さない。
  * - 段階で見る: 決めた打鍵を段階ごとに再生する。自動ではどの段階も 1.5〜4 秒で見せる
@@ -38,7 +38,7 @@ initToolPage();
 
 const ms = (t: number, d = 1) => `${(t * 1000).toFixed(d)} ms`;
 
-/* 段階が変わるたびに説明の行数が変わり、下の枠が動く。いちばん長い説明の高さを取っておく。
+/* 段階が変わるたびに説明の行数が変わり、下のパネルが動く。最も長い説明の高さを取っておく。
    見出しは番号の有無で 1 px 変わるので、番号ありとなしの両方で測る */
 reserveHeight($('#cap-d'), Object.values(D));
 reserveHeight(
@@ -50,7 +50,7 @@ reserveHeight(
   { html: true },
 );
 /* 打弦の速さの横の注記。いちばん長い文は、スマホで値の下へ折り返す */
-const BLOCKED = 'ジャックが抜けず、ハンマーは弦に押し付けられたままです';
+const BLOCKED = 'ジャックが抜けず、ハンマーは弦に押し付けられたままです。';
 reserveHeight($('#o-v').parentElement as HTMLElement, [`<span>—</span><span class="m-sub sans">${BLOCKED}</span>`], {
   html: true,
 });
@@ -237,7 +237,7 @@ function ticks(): void {
   );
 }
 new ResizeObserver(() => requestAnimationFrame(ticks)).observe(trk);
-/** 位置の欄の地のグラフ: 上がハンマーの頭と弦の間、下が鍵の前の沈み。段階ごとに横の縮尺が違う */
+/** 位置の欄の背景のグラフ: 上がハンマーの頭と弦の間、下が鍵の前の沈み。段階ごとに横の縮尺が違う */
 function curve(): void {
   const R = run;
   if (!R) return;
@@ -363,7 +363,7 @@ function setPlaying(on: boolean): void {
 function results(): void {
   if (playing() && !played) {
     for (const id of ['#o-v', '#o-ts', '#o-tf', '#o-ck']) txt(id, '—');
-    txt('#o-vs', '鍵盤を押すと出ます');
+    txt('#o-vs', '鍵盤を押すと表示されます。');
     return;
   }
   const R = playing() ? played : run;
@@ -378,13 +378,13 @@ function results(): void {
   txt(
     '#o-vs',
     miss
-      ? 'ハンマーが弦に届きません'
+      ? 'ハンマーが弦に届きません。'
       : block
         ? BLOCKED
         : E.repress !== null
           ? s2
             ? `押し直しの打弦 ${s2.v.toFixed(2)} m/s`
-            : '押し直しでは弦を打てません'
+            : '押し直しでは弦を打てません。'
           : `弦に触れていた時間 ${ms(E.onString, 1)}`,
   );
   const v = (id: string, t: number | null) =>
@@ -544,7 +544,7 @@ function showTip(): void {
     return;
   }
   if (tipOn.kind === 'contact') {
-    if (tipOn.n === DAMPER_N) tip.innerHTML = '<b>鍵の後ろ → ダンパーのてこ</b>仮の形で、力は計算外';
+    if (tipOn.n === DAMPER_N) tip.innerHTML = '<b>鍵の後ろ → ダンパーのてこ</b>仮の形で、力は計算していません';
     else {
       const f = fnAt(R, curI, tipOn.n);
       tip.innerHTML = `<b>${esc(CONTACTS[tipOn.n - 1].name)}</b><span class="f">押す力 ${f < 10 ? f.toFixed(2) : f.toFixed(1)} N</span>`;
@@ -582,7 +582,7 @@ awrap.addEventListener('pointermove', (e) => {
 awrap.addEventListener('pointerleave', (e) => {
   if (e.pointerType !== 'touch') setTip(null);
 });
-/* タッチは押した所の吹き出しを出し、ほかを押すと消す */
+/* タッチは押した位置の吹き出しを出し、ほかを押すと消す */
 awrap.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'touch') setTip(tipAt(e));
 });
@@ -636,7 +636,7 @@ function specOf(): PianoSpec {
 }
 let ready = false,
   prepared = false;
-/** ピアノのページと同じく、AudioContext を作る前に模型・響板・部屋を渡しておく。重いので 1 回だけ */
+/** ピアノのページと同じく、AudioContext を作る前にモデル・響板・部屋を渡しておく。重いので 1 回だけ */
 function prepAudio(): void {
   if (prepared) return;
   prepared = true;
@@ -647,7 +647,7 @@ function prepAudio(): void {
   audio.setRoom(reverbSpec(room, 4.5));
   audio.vol(volDb);
 }
-const NO_SOUND = '音を出せませんでした';
+const NO_SOUND = '音を出せませんでした。';
 function setSndOn(on: boolean): void {
   sndOn = on;
   sndBtn.setAttribute('aria-pressed', String(on));
@@ -656,7 +656,7 @@ function setSndOn(on: boolean): void {
 async function audioReady(): Promise<boolean> {
   prepAudio();
   const ok = await audio.ready();
-  /* 打弦の音を切った後に届いた失敗では、知らせを書き換えない */
+  /* 打弦の音を切った後に届いた失敗では、メッセージを書き換えない */
   if (ok || sndOn) txt('#snd-msg', ok ? '' : NO_SOUND);
   ready = ok;
   return ok;
@@ -894,5 +894,5 @@ syncMode();
 
 started = true;
 request();
-/* 最初の打鍵で止まらないように、開いて少ししてから音の模型を作っておく */
+/* 最初の打鍵で止まらないように、開いて少ししてから音のモデルを作っておく */
 setTimeout(prepAudio, 500);

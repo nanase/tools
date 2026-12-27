@@ -1,4 +1,4 @@
-/** 曲から、AudioWorklet へ渡す出来事（吹き始めと休み）の列を作る（DOM に依存しない） */
+/** 曲から、AudioWorklet へ渡すイベント（吹き始めと休み）の列を作る（DOM に依存しない） */
 import { type Sys, table } from './fingers';
 import type { Note, Song } from './score';
 import { tone } from './tone';
@@ -11,7 +11,7 @@ const REST = 0.02;
 
 export interface Part {
   ev: Ev[];
-  /** 出来事ごとの音（休みは null） */
+  /** イベントごとの音（休みは null） */
   notes: (Note | null)[];
 }
 /** 拍 from から弾く列。その拍で伸ばしている音は、残りの長さで弾き直す。tempo は標準の速さに対する比 */

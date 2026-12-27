@@ -92,7 +92,7 @@ export function createView(c: ViewCtx) {
         shown[d] = id;
         drawRank(d);
       }
-      keys.setTitle(d, `${stopOf(id).name}・${divOf(d).name}${on.has(id) ? '' : '（ストップは切）'}`, !on.has(id));
+      keys.setTitle(d, `${stopOf(id).name}・${divOf(d).name}${on.has(id) ? '' : '（ストップはオフ）'}`, !on.has(id));
       const want = new Set<number>();
       if (on.has(id))
         for (const k of vis.keys()) {
@@ -184,7 +184,7 @@ export function createView(c: ViewCtx) {
       h += mrow(
         '<i>θ</i> = <i>U</i><sub>j</sub>/<i>fW</i>',
         plain(v.theta, 3, true),
-        '大きすぎると上のモードへ跳びます',
+        '大きすぎると上のモードへ移ります',
         true,
       );
       h += mrow('口の端補正 <i>M</i>', ro(v.M, 'm', 3), `音響的な長さ ${fmtR(v.Lac, 'm', 4)}`);
@@ -214,7 +214,7 @@ export function createView(c: ViewCtx) {
     h += mrow(
       '調律のずれ',
       `${plain(1200 * Math.log2(t.fMeas / t.f), 2, true)}<span class="u">セント</span>`,
-      '調律のあとの残り',
+      '調律後の残り',
     );
     html('#res', h);
     txt('#pp-note', `${s.name}  ${noteName(key)}  ${fmtR(t.fMeas, 'Hz', 4)}`);

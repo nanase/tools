@@ -1,6 +1,6 @@
-/* ヴァイオリン: 枠の並び・図の窓と楽器の色・弓の状態の表示（共通は src/styles/instrument.css） */
+/* ヴァイオリン: パネルの並び・図の窓と楽器の色・弓の状態の表示（共通は src/styles/instrument.css） */
 
-/* 枠の並び。PC は上に図（全幅）、左の列に 演奏・弓・左手・調弦、右の列に 胴・残響・音の波形・計算結果、その下に 式・出典 */
+/* パネルの並び。PC は上に図（全幅）、左の列に 演奏・弓・左手・調弦、右の列に 胴・残響・音の波形・計算結果、その下に 式・出典 */
 /* スマホは 図 → 演奏 → 弓 → 左手 → 調弦 → 胴 → 残響 → 音の波形 → 計算結果 → 式 → 楽譜と画像の出典（列は display: contents で解ける） */
 .a-fig{order:1}.a-play,.a-midi{order:2}.a-bow{order:3}.a-lh{order:4}.a-tune{order:5}.a-body{order:6}.a-room{order:7}.a-wave{order:8}.a-out{order:9}.a-thy{order:10}.a-src{order:11}
 @media (--pc){
@@ -11,7 +11,7 @@
 .a-src{font-size:14.5px}
 .prow.pick{grid-template-columns:var(--sw) auto minmax(0,1fr);grid-template-areas:"sym name val"}
 
-/* 図の左下の「弓を離す」と、左上の弾いている音（弦ごとに 1 行）。図が横に送れるときも、見えている枠の隅に置く */
+/* 図の左下の「弓を離す」と、左上の弾いている音（弦ごとに 1 行）。図が横に送れるときも、見えている範囲の隅に置く */
 .vwrap{position:relative}
 .vnote{position:absolute;left:12px;top:9px;z-index:2;display:grid;grid-template-columns:repeat(3,auto);gap:2px 10px;justify-content:start;align-items:baseline;font:700 13px/1.35 var(--mono);color:var(--ink);text-shadow:0 0 3px var(--screen),0 0 3px var(--screen);pointer-events:none}
 .vnote span:nth-child(3n){text-align:right;font-weight:500;color:var(--ink-2)}
@@ -43,7 +43,7 @@
 .v-str{fill:none;stroke:var(--v-str);stroke-linecap:round}
 .v-str.w{stroke:var(--v-str-w);stroke-dasharray:1.5 .35;stroke-linecap:butt}
 .v-sth{fill:none;stroke:var(--v-str-h);stroke-linecap:round}
-/* 弓: 毛の束・棹（フェルナンブコ）・銀の巻き線・握りの革・毛箱（黒檀）・毛箱の目（貝）・金具・頭の先の板・弓の中ほどの印 */
+/* 弓: 毛の束・棹（フェルナンブコ）・銀の巻き線・握りの革・毛箱（黒檀）・毛箱の目（貝）・金具・頭の先の板・弓の中ほどのマーク */
 .vn-bowsh{fill:#1c0a02;fill-opacity:.24}
 .v-hair{fill:var(--v-hair);stroke:#8d7f63;stroke-width:.6;opacity:.93}
 .vn-hairf{fill:none;stroke:#a99a7a;stroke-width:.6;opacity:.6}
@@ -81,7 +81,7 @@
 .v-f{fill:var(--accent);stroke:var(--surface);stroke-width:1.5;filter:drop-shadow(0 0 3px var(--accent))}
 .v-on{stroke:var(--accent);stroke-width:2;fill:none;filter:drop-shadow(0 0 2px var(--accent))}
 
-/* 駒の側から見た図と弓の状態を横に並べ、図の高さを弓の状態（1 行 36 px × 4 と枠）にそろえる。図の縦横比は 440 : 272 */
+/* 駒側から見た図と弓の状態を横に並べ、図の高さを弓の状態（1 行 36 px × 4 と枠線）にそろえる。図の縦横比は 440 : 272 */
 .vrow{--bsh:36px;display:grid;grid-template-columns:calc(var(--bsh) * 4 * 440 / 272 + 2px) minmax(0,1fr);gap:12px;margin-top:12px;align-items:start}
 /* 狭い画面では縦に並べ、駒の側から見た図は PC と同じ大きさのまま中央に置く（幅いっぱいに広げると大きすぎる） */
 @media (--max-640){

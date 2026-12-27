@@ -156,7 +156,7 @@ const OPEN_FLUTE = { ...FLUTE, stopped: false } as const;
  * 弦（サリツィオナール・セレスト）の整音: 口の幅は円周の 1/4、カットアップは口の幅の 0.3（Fletcher 1977 の、静かな弦の
  * 音のストップの比）。管は標準より 10 半音細くし（推測）、θ の上限は 13 にする（10 ではプリンシパルより 12 dB 小さく、
  * 13 で 10 dB 小さい。低いカットアップ 0.2 では 14 を超えると低音が第 2 モードの倍音へ寄り、18 で 1 オクターブ上へ跳んだ）。
- * 実際のガンバの鋭い音（多くの高い倍音）は、ひげ（Bart）などの働きによるもので、この模型では出ないので、
+ * 実際のガンバの鋭い音（多くの高い倍音）は、ひげ（Bart）などの働きによるもので、このモデルでは出ないので、
  * 柔らかい弦のストップ（サリツィオナール）にとどめる
  */
 const STRING = { alpha: 0.25, beta: 0.3, gamma: 0.02, y0: 0.2, noise: 0.05, stopped: false, theta: 13 } as const;
@@ -175,7 +175,7 @@ export const STOPS: readonly Stop[] = [
     id: 'bd16',
     name: "Bourdon 16'",
     div: 'I',
-    note: '蓋で閉じた管の 16 フィート。鍵盤の音の 1 オクターブ下で、和音に重さを足す',
+    note: '蓋で閉じた管の 16 フィート。鍵盤の音の 1 オクターブ下で、和音に重みを加える',
     ranks: () => [0.5],
     scale: 4,
     ...FLUTE,
@@ -216,7 +216,7 @@ export const STOPS: readonly Stop[] = [
     id: 'wf4',
     name: "Waldflöte 4'",
     div: 'I',
-    note: '開いたフルートの 4 フィート。第 1 手鍵盤のフルートの合唱に',
+    note: '開いたフルートの 4 フィート。第 1 手鍵盤のフルートのコーラスに',
     ranks: () => [2],
     scale: 4,
     ...OPEN_FLUTE,
@@ -227,7 +227,7 @@ export const STOPS: readonly Stop[] = [
     id: 'q3',
     name: "Quinte 2 2/3'",
     div: 'I',
-    note: 'プリンシパルの第 3 倍音（1 オクターブと 5 度上）。プレヌムの輪郭を足す',
+    note: 'プリンシパルの第 3 倍音（1 オクターブと 5 度上）。プレヌム（プリンシパル系を重ねた響き）に輪郭を加える',
     ranks: () => [3],
     scale: -1,
     ...PRINCIPAL,
@@ -278,7 +278,7 @@ export const STOPS: readonly Stop[] = [
     id: 'tr8',
     name: "Trompete 8'",
     div: 'I',
-    note: '円錐の共鳴管のリード管。全部の倍音が強い、輝かしい音',
+    note: '円錐の共鳴管のリード管。すべての倍音が強い、輝かしい音',
     top: 93,
     ratio: 1,
     bore: 'cone',
@@ -296,7 +296,7 @@ export const STOPS: readonly Stop[] = [
     id: 'gp8',
     name: "Geigenprincipal 8'",
     div: 'II',
-    note: '細めのプリンシパル。第 2 手鍵盤の合唱の土台で、やや弦の音に近い',
+    note: '細めのプリンシパル。第 2 手鍵盤のコーラスの土台で、やや弦の音に近い',
     ranks: () => [1],
     scale: -3,
     ...PRINCIPAL,
@@ -331,7 +331,7 @@ export const STOPS: readonly Stop[] = [
     id: 'vc8',
     name: "Voix céleste 8'",
     div: 'II',
-    note: 'サリツィオナールを少し高く調律した列。いっしょに入れるとゆっくりうねる音',
+    note: 'サリツィオナールを少し高く調律した列。一緒にオンにするとゆっくりうねる音',
     ranks: () => [1],
     scale: -10,
     ...STRING,
@@ -340,7 +340,7 @@ export const STOPS: readonly Stop[] = [
   },
   /*
    * ハーモニック・フルート: c' から b'' は倍の長さの開管を第 2 モードで鳴らす（Cavaillé-Coll の Flûte harmonique。実際の管は
-   * 中ほどの小さな穴で第 1 モードを抑えるが、模型には穴がなく、ジェットの走行時間を鳴らす高さに合わせて第 2 モードを選ぶ）。
+   * 中ほどの小さな穴で第 1 モードを抑えるが、モデルには穴がなく、ジェットの走行時間を鳴らす高さに合わせて第 2 モードを選ぶ）。
    * それより上では第 1 モードへ落ちたので、低音と同じく普通の開管にする。口とカットアップはプリンシパルと同じ（太くすると
    * 第 2 モードが保てなかった）で、唇のずれを小さくして偶数次の倍音を弱め、フルートらしくする（推測）
    */
@@ -349,7 +349,7 @@ export const STOPS: readonly Stop[] = [
     id: 'fh8',
     name: "Flûte harmonique 8'",
     div: 'II',
-    note: "c' から b'' は倍の長さの管の第 2 モード。基音の強い澄んで力のあるフルート",
+    note: "c' から b'' は倍の長さの管を第 2 モードで鳴らす。基音が強く、澄んで力のあるフルート",
     ranks: () => [1],
     scale: 1,
     ...PRINCIPAL,
@@ -392,13 +392,13 @@ export const STOPS: readonly Stop[] = [
     id: 't135',
     name: "Terz 1 3/5'",
     div: 'II',
-    note: '第 5 倍音（2 オクターブと長 3 度上）のフルート。ナザルトと重ねてコルネットの色を作る',
+    note: '第 5 倍音（2 オクターブと長 3 度上）のフルート。ナザルトと重ねてコルネットの音色を作る',
     ranks: (midi) => (midi < 84 ? [5] : [2.5]),
     scale: 4,
     ...OPEN_FLUTE,
   },
   /*
-   * オーボエ: トランペットより細い円錐の共鳴管と細い舌（推測。実際の管の先のベル（漏斗）と蓋は模型にない）
+   * オーボエ: トランペットより細い円錐の共鳴管と細い舌（推測。実際の管の先のベル（漏斗）と蓋はモデルにない）
    */
   {
     kind: 'reed',
@@ -467,7 +467,7 @@ export const STOPS: readonly Stop[] = [
     id: 'ob8',
     name: "Oktavbass 8'",
     div: 'P',
-    note: 'ペダルのプリンシパル。鍵盤の音の高さの低音の輪郭',
+    note: 'ペダルのプリンシパル。鍵盤の音と同じ高さで、低音の輪郭をはっきりさせる',
     ranks: () => [1],
     scale: 2,
     ...PRINCIPAL,
@@ -514,7 +514,7 @@ export const STOPS: readonly Stop[] = [
     id: 'ptr8',
     name: "Trompete 8'",
     div: 'P',
-    note: 'ペダルのトランペット。第 1 手鍵盤のトランペットと同じ寸法の管で、低音に輝きを足す',
+    note: 'ペダルのトランペット。第 1 手鍵盤のトランペットと同じ寸法の管で、低音に輝きを加える',
     top: 93,
     ratio: 1,
     bore: 'cone',

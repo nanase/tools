@@ -69,7 +69,7 @@ export function bodyPath(p: Placed): string {
   return `M${n2(p.x - b)} ${n1(p.mouth)}L${n2(p.x - a)} ${n1(top)}H${n2(p.x + a)}L${n2(p.x + b)} ${n1(p.mouth)}Z`;
 }
 
-/** 足の輪郭（鳴っている管の印） */
+/** 足の輪郭（鳴っている管を示すマーク） */
 export function footPath(p: Placed, mat: Mat): string {
   if (mat === 'wood' && p.g.kind === 'stopped') {
     /* 木管: 前板と細い足 */

@@ -1,6 +1,6 @@
 /**
  * organ の計算の固定。tuning（調律法のずれと音名・周波数）・stops（ストップの表とスケール・管 1 本ごとの設定）・
- * pipes（管の模型。短く鳴らした音圧・損失・弁の開閉）・tune・voice（周波数の測定と調律・倍音の解析）・tuned（調律の表の集計）・
+ * pipes（管のモデル。短く鳴らした音圧・損失・弁の開閉）・tune・voice（周波数の測定と調律・倍音の解析）・tuned（調律の表の集計）・
  * tuner・model（表を当てはめた管と図の値・定位）・file（MIDI の鍵盤割り当て）・score（小節と曲の見出しの検査）。
  * 対象外は engine.ts の Engine（音を作るクラスなので定数の CHESTS だけ通す）・worklet.ts・worker.ts・audio.ts・
  * score.ts の曲のデータ・scores/・client・view・play・midi・valves・registration と keys・params（描画と状態）

@@ -1,7 +1,7 @@
 /**
  * src/tools/recorder/breath.ts（運指ごとの、ちょうどの高さで鳴る口の圧力）を作る。
  * bun run data:recorder-breath で実行する（数十秒かかる）。管の寸法（body.ts・bore.ts）・運指（fingers.ts）・
- * 発音の模型（flute.ts・tone.ts）を変えたら作り直す。
+ * 発音のモデル（flute.ts・tone.ts）を変えたら作り直す。
  *
  * 圧力を 5 % 刻みで上げながら鳴る高さを測り、ずれが小さく、低い音ほど弱い息になり、息を 2 割ほど強めても
  * 弱めても別の音へ移らない圧力を選ぶ。最後に、その前後の細かい刻みでずれの最も小さい値にする
@@ -63,7 +63,7 @@ for (const sys of ['b', 'g'] as const) {
 const file = new URL('../src/tools/recorder/breath.ts', import.meta.url);
 writeFileSync(
   file,
-  `/** その運指がちょうどの高さで鳴る口の圧力 [Pa]（模型で求めた値）。scripts/recorder-breath.ts で作る（直接編集しない） */
+  `/** その運指がちょうどの高さで鳴る口の圧力 [Pa]（モデルで求めた値）。scripts/recorder-breath.ts で作る（直接編集しない） */
 import type { Sys } from './fingers';
 
 export const BREATH: Readonly<Record<Sys, Readonly<Record<number, number>>>> = ${JSON.stringify(out)};

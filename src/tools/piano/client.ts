@@ -1,5 +1,5 @@
 /**
- * ピアノのページの入口: 弦・打鍵・響板・部屋の入力 → ピアノの模型 → 鍵盤と弦の図・計算結果・響板の応答・
+ * ピアノのページのエントリポイント: 弦・打鍵・響板・部屋の入力 → ピアノのモデル → 鍵盤と弦の図・計算結果・響板の応答・
  * 音の波形・音。鍵や弦を押すとその鍵を打ち、離すとダンパーが下りる。曲の演奏は先の音を少しずつ予約する。
  * 図は view.ts、演奏と鍵盤からの打鍵は play.ts、MIDI 機器の入力は midi.ts にあり、ここでつなぐ
  */
@@ -39,7 +39,7 @@ const S = {
   ) ?? 'concert') as TypeV,
   /** 計算結果に出す鍵（最後に打った鍵） */
   last: 60,
-  /** 最後に MIDI で打ったハンマーの速さ [m/s]（鍵盤の図・打鍵の枠のベロシティで打ったあとは null） */
+  /** 最後に MIDI で打ったハンマーの速さ [m/s]（鍵盤の図・「打鍵」のベロシティで打った後は null） */
   lastV: null as number | null,
   /** 押している鍵（鍵盤） */
   held: new Set<number>(),
@@ -59,7 +59,7 @@ const hard = choice<string>('hard', () => {
   rebuild();
 });
 const ped = choice<'auto' | 'on' | 'off'>('ped', () => syncPedal());
-/** 曲の打鍵のベロシティ: 自動（曲の強弱）か、固定（打鍵の枠のベロシティ） */
+/** 曲の打鍵のベロシティ: 自動（曲の強弱）か、固定（「打鍵」のベロシティ） */
 const pv = choice<'auto' | 'fix'>('pv', () => {});
 const soft = choice<'off' | 'on'>('soft', () => renderOut());
 const thump = choice<string>('th', () => renderOut());
@@ -93,7 +93,7 @@ const sl = choice<string>('sl', (v) => {
 const V = { vel: VEL.v, uni: UNI.v, h: THICK.v, dist: DIST.v, tempo: 100 };
 const audio = new PianoAudio();
 
-/* ---------- 模型 ---------- */
+/* ---------- モデル ---------- */
 let PM: Piano, BD: BoardDesc;
 const specOf = (): PianoSpec => {
   const t = pianoTypeOf(S.type);
@@ -138,7 +138,7 @@ function rebuildNow(): void {
   renderOut();
 }
 
-/** 鍵 key を速さ v で打ったときの模型（表示用。主スレッドで解く） */
+/** 鍵 key を速さ v で打ったときのモデル（表示用。メインスレッドで解く） */
 function strikeOf(key: number, v: number, free: (k: number) => boolean = () => false): Strike {
   /* 接触はサンプル単位で解くので、サンプリング周波数ごとに覚える（スマートフォンでは AudioContext を作ると変わる） */
   const ck = `${key}|${v}|${softOn()}|${audio.fs}`,
@@ -146,7 +146,7 @@ function strikeOf(key: number, v: number, free: (k: number) => boolean = () => f
   contacts.set(ck, s.contact);
   return s;
 }
-/** 図が読む模型 */
+/** 図が読むモデル */
 const M = {
   get PM() {
     return PM;
@@ -208,7 +208,7 @@ const { livePedal, softOn } = createMidi({
   playing: () => playing(),
 });
 
-/* テンポと音量（演奏中も効く） */
+/* テンポと音量（演奏中も反映する） */
 movePlayStore();
 new ParamGroup<PlayKey>([TEMPO, outVol(VOL0)], (v, k) => {
   V.tempo = v.tempo;

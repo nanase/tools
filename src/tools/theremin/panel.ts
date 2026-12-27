@@ -336,7 +336,7 @@ export function drawStrip(cv: HTMLCanvasElement, p: Perf): void {
     g.fill();
   });
 }
-/** 曲の全体の図で押した所の音の番号 */
+/** 曲の全体の図でクリックした位置の音の番号 */
 export function stripAt(cv: HTMLElement, p: Perf, x: number): number {
   const t = ((x - 6) / (cv.clientWidth - 12)) * p.beats,
     { notes } = p.guide,

@@ -28,12 +28,12 @@ export class RecorderAudio {
   private db = 0;
   private k = 1;
   private blowing = false;
-  /** 演奏中の曲の番号（演奏していなければ null）。番号の違う知らせは、前の曲のものなので捨てる */
+  /** 演奏中の曲の番号（演奏していなければ null）。番号の違うメッセージは、前の曲のものなので捨てる */
   private song: number | null = null;
   private seq = 0;
   /** 吹く・止めるを頼んだ回数。音の準備を待つ間に次を頼まれたら、前のものは鳴らさない */
   private turn = 0;
-  /** 曲の進みが届いたとき（鳴らしている出来事の番号と、始めてからの時間 [s]） */
+  /** 曲の進みが届いたとき（鳴らしているイベントの番号と、始めてからの時間 [s]） */
   onProgress: ((i: number, t: number) => void) | null = null;
   onEnd: (() => void) | null = null;
   /** AudioContext が止まったとき */

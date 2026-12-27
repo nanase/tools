@@ -2,7 +2,7 @@
  * 唇（DOM に依存しない）。1 自由度の外開きの弁（Harrison-Harsley 2018 の式）:
  *   ÿ + σ ẏ + ω0² y = (Sr/μ) Δp、Δp = pm − p、開口 h = y + H0
  *   流量 U = w [h]+ sign(Δp) √(2|Δp|/ρ) + Sr ẏ（Bernoulli 流と唇が掃き出す流れ）
- * 口の圧力と管の入口の帰りの波から、Δp を |Δp|^½ の 2 次方程式の閉形式で毎標本求める。
+ * 口の圧力と管の入口の帰りの波から、Δp を |Δp|^½ の 2 次方程式の閉形式でサンプルごとに求める。
  * 唇が閉じている間は、剛性を 4 倍・Q を 0.5 にする（Adachi・Sato 1996）
  */
 
@@ -20,7 +20,7 @@ export interface LipParams {
 export const LIPS: LipParams = { mu: 5.37e-5, sr: 1.46e-5, w: 1e-2, h0: 2.9e-4, q: 3 };
 
 export class Lips {
-  /** 変位 [m]（いまと 1 標本前） */
+  /** 変位 [m]（いまと 1 サンプル前） */
   y = 0;
   private yp = 0;
   /** 直近の Δp [Pa]、体積流量 [m³/s]、マウスピースの圧力 [Pa] */
@@ -37,7 +37,7 @@ export class Lips {
   }
 
   /**
-   * 1 標本: 口の圧力 pm [Pa]、唇の共振周波数 f [Hz]、入口に着いた帰りの波 pm1、入口の特性インピーダンス zc。
+   * 1 サンプル: 口の圧力 pm [Pa]、唇の共振周波数 f [Hz]、入口に着いた帰りの波 pm1、入口の特性インピーダンス zc。
    * 管へ入る往きの波 p⁺ を返す
    */
   step(pm: number, f: number, pm1: number, zc: number): number {

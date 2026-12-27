@@ -31,13 +31,13 @@ import Theory from '../tools/trumpet/Theory.astro';
 /** はしご の段（高い倍音から） */
 const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
 ---
-<ToolLayout id="trumpet" note="音と計算結果は論文の模型を簡略化した物理モデルによるものです。">
-  <Fragment slot="desc">唇の振動（外へ開く弁）、マウスピースからリードパイプ・3 本のピストン・ベルまでの管の中を行き来する波、強く吹いたときに波が切り立つ非線形の伝搬、ベルからの放射を計算して、トランペットの音を作ります。ピストンを押して倍音を選び、「吹く」で鳴らせます。倍音のはしごで、同じ指使いのまま唇の張りで鳴る音が変わる様子を確かめられます。曲の演奏もできます。</Fragment>
+<ToolLayout id="trumpet" note="音と計算結果は、論文のモデルを簡略化した物理モデルで求めています。">
+  <Fragment slot="desc">唇の振動、マウスピースからベルまでの管の中を行き来する波、ベルからの放射を計算してトランペットの音を合成します。強く吹いたときに波の前面が急になる現象も計算します。ピストンと倍音を選び、「吹く」を押すと鳴ります。「倍音のはしご」では、同じ指使いのまま唇の張りで音が変わる様子を確かめられます。曲の演奏もできます。</Fragment>
 
   <div class="tgrid" data-l="fig-cols-src">
     <Panel hid="hd-fig" title="トランペット" class="a-fig" fixed>
       <Fragment slot="aux">
-        <Seg id="p-nv" label="気柱の見せ方" choices={[['amp', '振れ幅', '管の中の各点の圧力の振れ幅（定在波の腹と節）'], ['slow', 'スロー', 'ゆっくりにした管の中の圧力の行き来']]} value="amp" />
+        <Seg id="p-nv" label="気柱の見せ方" choices={[['amp', '振れ幅', '管の中の各点の圧力の振れ幅（定在波の腹と節）'], ['slow', 'スロー', '管の中を行き来する圧力をゆっくり表示']]} value="amp" />
         <Seg id="p-names" label="音名" choices={[['con', '実音', '実際に鳴る音の名前（ピアノと同じ）'], ['wri', '記譜', 'B♭ 管の楽譜に書く音の名前（実音より全音高い）']]} value="con" />
       </Fragment>
       <div class="sbar">
@@ -71,7 +71,7 @@ const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
           <p class="vcap">唇とマウスピース<span>縦の断面</span><span class="stp" id="mp-slow"></span></p>
           <div class="vw">
             <canvas class="trp-gl sm" id="mp-gl" style={`aspect-ratio:${MP_VIEW.w}/${MP_VIEW.h}`} aria-hidden="true"></canvas>
-            <svg class="vf sm" id="tmp" viewBox={`0 0 ${MP_VIEW.w} ${MP_VIEW.h}`} role="img" aria-label="口とマウスピースの縦の断面。唇がカップの側へ開いて息が流れ込み、スロートとバックボアを通ってリードパイプへ続く">
+            <svg class="vf sm" id="tmp" viewBox={`0 0 ${MP_VIEW.w} ${MP_VIEW.h}`} role="img" aria-label="口とマウスピースの縦の断面。唇がカップ側へ開いて息が流れ込み、スロートとバックボアを通ってリードパイプへ続く">
             <defs>
               <linearGradient id="trp-g-ag" x1="0" y1="76" x2="0" y2="224" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#c9ced1"/><stop offset=".42" stop-color="#8f979b"/><stop offset=".58" stop-color="#a9b0b4"/><stop offset="1" stop-color="#757d82"/></linearGradient>
               <linearGradient id="trp-g-cu" x1="0" y1="110" x2="0" y2="190" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#dcae52" /><stop offset="1" stop-color="#c2913b" /></linearGradient>
@@ -115,7 +115,7 @@ const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
         <div>
           <p class="vcap">倍音のはしご<span>段は唇の張りで変化・数字は平均律からのずれ</span></p>
           <div class="lad" id="ladder">
-            <div class="lr lhd"><span class="rh">倍音</span>{FINGERS.map((g) => <span class="lh" title={g.semi ? `下げる半音 ${g.semi}` : 'ピストンを押さない'}>{g.name}</span>)}</div>
+            <div class="lr lhd"><span class="rh">倍音</span>{FINGERS.map((g) => <span class="lh" title={g.semi ? `${g.semi} 半音下げる` : 'ピストンを押さない'}>{g.name}</span>)}</div>
             {ROWS.map((n) => (
               <div class="lr"><span class="rh">{n}</span>{FINGERS.map((_, f) => <button type="button" class="cell" data-n={n} data-f={f} aria-pressed="false"><span class="nm"></span><small class="dv"></small></button>)}</div>
             ))}
@@ -139,7 +139,7 @@ const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
       <Panel hid="hd-play" title="演奏" class="a-play">
         <TransportState slot="aux" />
         <div class="ptab">
-          <Row k="piece" for="piece" name="曲" sub="著作権の切れた曲（メサイアは CC BY 3.0 の電子楽譜）。強弱・舌・息継ぎはこのツールで決定" class="pick">
+          <Row k="piece" for="piece" name="曲" sub="著作権の切れた曲（メサイアは CC BY 3.0 の電子楽譜）。舌・息継ぎと、楽譜に記号のない曲の強弱はこのツールで決定" class="pick">
             <div class="c-val selbox"><select id="piece" autocomplete="off" aria-describedby="t-piece">{PIECES.map((p) => <option value={p.v} title={p.by}>{p.name}</option>)}</select></div>
           </Row>
           <MidiFileParts />
@@ -148,7 +148,7 @@ const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
           <TransportButton id="muteBtn" icon="mute" label="消音" title="鳴っている音の停止（曲の演奏中は使用不可）" />
         </Transport>
         <div class="ptab">
-          <ChoiceRow k="expr" name="表情" sub="楽譜どおり: 決めたテンポと強弱の目安だけ。楽句の弧と揺らぎ: 中ほどで少し速く大きく、終わりの延ばし、出だしのばらつき" choices={[['plain', '楽譜どおり'], ['phrase', '楽句の弧と揺らぎ']]} value="phrase" />
+          <ChoiceRow k="expr" name="表情" sub="楽譜どおり: 決めたテンポと強弱の目安だけ。抑揚と揺らぎ: フレーズの中ほどで少し速く大きくし、終わりを延ばす。出だしのばらつきも付ける" choices={[['plain', '楽譜どおり'], ['phrase', '抑揚と揺らぎ']]} value="phrase" />
           <ParamRow d={TEMPO} />
           <ParamRow d={outVol(VOL0)} />
         </div>
@@ -160,11 +160,11 @@ const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
       <Panel hid="hd-blow" title="吹き方" class="a-blow">
         <Seg slot="aux" id="p-lip" label="唇の張り" choices={[['auto', '唇は自動', '鳴らしたい音に合わせた唇の張りと口の圧力'], ['man', '手動', '唇の張り（共振周波数）と口の圧力を手で設定（合わないと別の倍音か無音）']]} value="auto" />
         <div class="ptab">
-          <ChoiceRow k="dyn" name="強弱" sub="手で吹くときの強さ（曲では楽譜の強弱）" choices={DYNS.map(([v, l]) => [v, l] as const)} value="mf" layout="chips" />
+          <ChoiceRow k="dyn" name="強弱" sub="自分で吹くときの強さ（曲では楽譜の強弱）" choices={DYNS.map(([v, l]) => [v, l] as const)} value="mf" layout="chips" />
           <ParamRow d={PM} />
           <ParamRow d={FLIP} />
-          <ChoiceRow k="tg" name="舌" sub="タンギング: 音ごとに舌で鋭く（タ）。やわらかく: 舌でゆっくり（ダ）。スラー: 舌なしで唇だけ" choices={[['ta', 'タンギング'], ['da', 'やわらかく'], ['slur', 'スラー']]} value="ta" />
-          <ChoiceRow k="vib" name="ビブラート" sub="長い音の唇の張りの揺れ（毎秒 5.5 回、±14 セントほど。このツールで決めた値）" choices={[['0', 'なし'], ['1', '長い音だけ']]} value="0" />
+          <ChoiceRow k="tg" name="舌" sub="タンギング: 音ごとに舌で鋭く（タ）。やわらかく: 舌でゆっくり（ダ）。スラー: 舌を使わず唇だけで" choices={[['ta', 'タンギング'], ['da', 'やわらかく'], ['slur', 'スラー']]} value="ta" />
+          <ChoiceRow k="vib" name="ビブラート" sub="長い音で唇の張りを揺らす（毎秒 5.5 回、±14 セントほど。このツールで決めた値）" choices={[['0', 'なし'], ['1', '長い音だけ']]} value="0" />
         </div>
         <dl class="metrics bmet">
           <div class="m"><dt>鳴り始める口の圧力</dt><dd id="b-thr"></dd></div>
@@ -176,8 +176,8 @@ const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
 
       <Panel hid="hd-inst" title="楽器" class="a-inst">
         <div class="ptab">
-          <ChoiceRow k="nl" name="非線形の伝搬" sub="あり: 強く吹いたときの波の切り立ち（金属的な音）。なし: 管の中の波は線形" choices={[['0', 'なし'], ['1', 'あり']]} value="1" />
-          <ChoiceRow k="corr" name="音程の直し方" sub="抜差しと唇: 1+2 は第 1 抜差し、2+3・1+3・1+2+3 は第 3 抜差し、残りは唇。直さない: 組み合わせで高くなる分（最大約 +50 セント）のまま" choices={[['slide', '抜差しと唇'], ['none', '直さない']]} value="slide" />
+          <ChoiceRow k="nl" name="非線形の伝搬" sub="あり: 強く吹いたときの波の立ち上がりが急になる変化（金属的な音）。なし: 管の中の波は線形" choices={[['0', 'なし'], ['1', 'あり']]} value="1" />
+          <ChoiceRow k="corr" name="音程の補正" sub="抜差しと唇: 1+2 は第 1 抜差し、2+3・1+3・1+2+3 は第 3 抜差し、残りは唇。補正なし: 組み合わせで高くなる分（最大約 +50 セント）のまま" choices={[['slide', '抜差しと唇'], ['none', '補正なし']]} value="slide" />
           <ParamRow d={TEMP} />
         </div>
         <dl class="metrics bmet">
@@ -188,7 +188,7 @@ const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
         </dl>
         <More id="g-inst"><div class="ptab">
           <ChoiceRow k="noise" name="息の雑音" sub="口の圧力のゆっくりした揺れの大きさ（標準偏差）" choices={[['0', 'なし'], ['0.01', '1 %'], ['0.03', '3 %']]} value="0.01" />
-          <ChoiceRow k="dir" name="聴く方向" sub="ベルの正面: ベルの軸の上（約 1 kHz より上が強い）。斜め: 向きで平均した音" choices={[['front', 'ベルの正面'], ['side', '斜め']]} value="front" />
+          <ChoiceRow k="dir" name="聴く方向" sub="ベルの正面: ベルの中心軸上（約 1 kHz より上が強い）。斜め: 全方向で平均した音" choices={[['front', 'ベルの正面'], ['side', '斜め']]} value="front" />
         </div></More>
       </Panel>
     </div>
@@ -204,7 +204,7 @@ const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
           <span class="stag">X LOG <b>60 Hz – 2 kHz</b></span>
         </div>
         <div class="scope zplot">
-          <svg viewBox="-46 -18 492 284" id="z-svg" role="img" aria-label="マウスピースから見た管の入力インピーダンス。山が共鳴で、鳴っている音の倍音と唇の共振を重ねる">
+          <svg viewBox="-46 -18 492 284" id="z-svg" role="img" aria-label="マウスピースから見た管の入力インピーダンス。ピークが共鳴で、鳴っている音の倍音と唇の共振を重ねる">
             <g set:html={zGrid()} />
             <rect class="zlb" id="z-lipb" x="0" y="0" width="0" height="240"></rect>
             <path class="zl" id="z-lip"></path>
@@ -219,9 +219,9 @@ const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
         <ReadBar id="z-rd" ph="第 10 共鳴 1159.9 Hz  999 MPa·s/m³  Q 99  鳴る音 1159.9 Hz" />
       </Panel>
 
-      <RoomPanel sub="響きを付ける部屋。再生の音だけで、音の波形と計算結果は対象外" value="small" dist={DIST} wide />
+      <RoomPanel sub="響きを付ける部屋。再生音だけに付き、音の波形と計算結果には含まない" value="small" dist={DIST} wide />
 
-      <WavePanel views={[['yt', '波形', '1 m 先の音圧の時間変化（残響を除く）'], ['sp', 'スペクトル', '周波数ごとの大きさ（直前の 0.17 秒）']]} spans={SPANS} spanSub="直前の音の長さ" span={0.01} />
+      <WavePanel views={[['yt', '波形', '1 m 先の音圧の時間変化（残響を除く）'], ['sp', 'スペクトル', '周波数ごとの大きさ（直前の 0.17 秒）']]} spans={SPANS} spanSub="直前の音を表示する長さ" span={0.01} />
 
       <Collapsible hid="hd-res" title="計算結果" class="a-out">
         <p class="aux res-aux" id="res-aux">鳴っている音</p>

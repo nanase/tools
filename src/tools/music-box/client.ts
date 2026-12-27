@@ -1,4 +1,4 @@
-/** オルゴールのページの入口: 曲とピンの編集 → 機械の動き → 音・立体の図・円筒を開いた図 */
+/** オルゴールのページのエントリポイント: 曲とピンの編集 → 機械の動き → 音・立体図・円筒を開いた図 */
 import { pickAct } from '@lib/audio/gesture';
 import { bindRoom } from '@lib/audio/room-panel';
 import { noteHz } from '@lib/music/note';
@@ -141,7 +141,7 @@ function persist(): void {
   else forget(EDITS);
   markEdited();
 }
-/** 曲の一覧で、手を加えたほかの曲に印を付ける。曲を替えても編集が残っていることを示す */
+/** 曲の一覧で、手を加えたほかの曲にマークを付ける。曲を替えても編集が残っていることを示す */
 function markEdited(): void {
   for (const o of song.options) {
     o.dataset.name ??= o.textContent ?? '';
@@ -205,7 +205,7 @@ const overview = new Overview(over, m, (u) => {
   if (editing) roll.center(u);
   kick();
 });
-/** 曲を頭から出す */
+/** 曲を先頭から表示する */
 function show(): void {
   m.u = 0;
   refresh(true);
@@ -410,8 +410,8 @@ for (const t of [
 ])
   $('#mbx-edit-roll').addEventListener(t, () => kick(), { passive: true });
 
-/* ---------- 立体の図の操作 ---------- */
-/** 円筒の上で指している所のピンか、打てる所 */
+/* ---------- 立体図の操作 ---------- */
+/** 円筒の上で指している位置のピンか、打てる位置 */
 function aim(x: number, y: number): Mark | null {
   const c = editing ? cam.drumAt(x, y, m.u) : null;
   if (!c) return null;
@@ -462,7 +462,7 @@ face.addEventListener('pointermove', (e) => {
     return;
   }
   const dx = e.clientX - grab.x,
-    /* 指の縦の動きは、ページを送るのに使う */
+    /* 指の縦の動きはスクロールに使う */
     dy = e.pointerType === 'touch' ? 0 : e.clientY - grab.y;
   if (Math.hypot(dx, dy) > 4) grab.far = true;
   if (!grab.far) return;

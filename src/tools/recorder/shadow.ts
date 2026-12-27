@@ -7,7 +7,7 @@ export class Shadow {
   private readonly fl = new Flute(FS);
   private t: Tone | null = null;
   private p = 0;
-  /** 窓の空気の速さが負から正へ変わった時刻 [標本] */
+  /** 窓の空気の速さが負から正へ変わった時刻 [サンプル] */
   private c: number[] = [];
   private n = 0;
   private last = 0;

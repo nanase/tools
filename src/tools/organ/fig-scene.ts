@@ -81,9 +81,9 @@ export function sceneOf(compact: boolean) {
     TL = compact ? ([118, 306] as const) : ([16, 204] as const),
     CI = compact ? ([322, W - 322] as const) : ([220, W - 220] as const),
     CII = compact ? ([336, W - 336] as const) : ([276, W - 276] as const),
-    /** 狭い画面では左端の札が見えないので、鍵盤の上に名前を書く */
+    /** 狭い画面では左端のラベルが見えないので、鍵盤の上に名前を書く */
     cap = compact ? 13 : 0,
-    /** ペダルの札。狭い画面では、長い名前が第 1 手鍵盤の札に届かないように左へずらす */
+    /** ペダルのラベル。狭い画面では、長い名前が第 1 手鍵盤のラベルに届かないように左へずらす */
     tagP = TL[0] + (compact ? -34 : 12),
     ky = b1 + rail + 13 + cap,
     row = (div: Div, y: number, wh: number, bh: number): Row => ({ div, x0: X0, x1: X1, y: ky + y, wh, bh }),
@@ -97,7 +97,7 @@ export function sceneOf(compact: boolean) {
     pipesEnd: b1 + rail,
     /** 管の列の名前の位置（左揃え） */
     title: (d: Div) => ({ x: d === 'P' ? tagP + 22 : MID - 108, y: base[d] + 14.4 }),
-    /** 札（II・I・P）の中心: 管の列と鍵盤 */
+    /** ラベル（II・I・P）の中心: 管の列と鍵盤 */
     tag: (d: Div): { pipes: [number, number]; keys: [number, number] } => {
       const r = rows[['II', 'I', 'P'].indexOf(d)],
         y = base[d] + rail / 2;

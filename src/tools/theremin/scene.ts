@@ -107,7 +107,7 @@ export class Scene {
     onContextLoss(el.gl, {
       lost: () => {
         this.gl = null;
-        showGLNotice(el, 'GPU の描画が止まりました。戻ると続きを表示します。');
+        showGLNotice(el, 'GPU の描画が止まりました。復旧すると続きを表示します。');
       },
       restored: () => void this.start(),
     });
@@ -124,13 +124,13 @@ export class Scene {
       el.msg.hidden = true;
       el.view.classList.remove('nogl');
     } catch (e) {
-      /* 準備の途中で文脈を失ったときは、失った知らせのほうを残す */
+      /* 準備の途中で文脈を失ったときは、文脈を失ったメッセージのほうを残す */
       if (e instanceof ContextLostError) return;
       showGLNotice(
         el,
         isUnsupportedGL(e)
-          ? 'このブラウザでは WebGL2 が使えないため、映像を表示できません。'
-          : '映像を準備できませんでした。',
+          ? 'このブラウザでは WebGL2 を使えないため、立体図を表示できません。演奏はできます。'
+          : '立体図を準備できませんでした。演奏はできます。',
       );
     }
   }

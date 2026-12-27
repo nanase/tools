@@ -1,4 +1,4 @@
-/** 板の設定: 楽器のすべての板に効く値と、1 枚だけ変えた板の値。値は、もとの板に対する割合 [%] で持つ */
+/** 板の設定: 楽器のすべての板に反映する値と、1 枚だけ変えた板の値。値は、元の板に対する割合 [%] で持つ */
 import { noteHz } from '@lib/music/note';
 import { carve, MATS, type MatId, modesOf } from './bar';
 import { type Bar, barOf, type Kind, makeBar, read } from './kinds';

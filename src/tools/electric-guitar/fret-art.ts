@@ -1,5 +1,5 @@
 /**
- * 指板の図: 真上から見た、濃い木の指板・金属のフレット・真珠貝の印。
+ * 指板の図: 真上から見た、濃い木の指板・金属のフレット・真珠貝のポジションマーク。
  * 動かない部分（ヘッド・指板・フレット・番号）は大きさか配色が変わったときだけ別の canvas に描き、
  * 弦・止める所・押さえる指・弾いた所の輪を毎コマ重ねる。素材の色は配色によらない
  */
@@ -39,7 +39,7 @@ const rr = (g: G, x: number, y: number, w: number, h: number, r: number): void =
   g.roundRect(x, y, w, h, r);
 };
 const midOf = (F: FretGeom, n: number) => (F.fx(n - 1) + F.fx(n)) / 2;
-/** ポジションの印の半径。狭い画面ではフレットの間に収める */
+/** ポジションマークの半径。狭い画面ではフレットの間に収める */
 const dotR = (F: FretGeom, n: number, r: number) => Math.min(r, (F.fx(n) - F.fx(n - 1)) * 0.3);
 /** フレットの太さの倍率（狭い画面では細くする） */
 const fretK = (F: FretGeom) => Math.min(1, (F.fx(15) - F.fx(14)) / 18);
@@ -61,7 +61,7 @@ function grain(g: G, x0: number, x1: number, y0: number, y1: number, n: number, 
   }
   g.globalAlpha = 1;
 }
-/** ポジションの印の位置 */
+/** ポジションマークの位置 */
 const DOTS: readonly (readonly [number, number])[] = [3, 5, 7, 9, 12, 12, 15].map(
   (n, i) => [n, n === 12 ? (i === 4 ? -0.2 : 0.2) : 0] as const,
 );
@@ -179,7 +179,7 @@ export function paintFret(
   const S = Array.from({ length: 6 }, (_, si) => {
     const v = sn?.str[si] ?? null,
       fr = v ? Math.min(frets, v.fret) : 0,
-      /* 図の右の端より先のフレット（移調 +9 で 24 まで）は、指も弦の揺れも見えないので番号の灯りだけにする */
+      /* 図の右の端より先のフレット（移調 +9 で 24 まで）は、指も弦の揺れも見えないので番号のランプだけにする */
       seen = !v || v.fret <= frets,
       amp = seen ? glow[si] : 0,
       on = !!v && glow[si] > 0.02,
@@ -271,7 +271,7 @@ export function paintFret(
     g.lineWidth = 1.5;
     g.stroke();
   }
-  /* 弦の番号の灯り: 鳴っている間だけ点く */
+  /* 弦の番号のランプ: 鳴っている間だけ点く */
   S.forEach((q, si) => {
     const r = 8.5;
     g.fillStyle = q.on ? FINGER : '#4a3426';

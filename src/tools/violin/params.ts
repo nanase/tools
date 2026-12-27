@@ -176,5 +176,5 @@ export const MUTES = [
   ['rubber', 'ゴム', 0.001],
   ['metal', '金属', 0.005],
 ] as const;
-/** 楽器の個体（胴のモードの乱数の種） */
+/** 楽器の個体（胴のモードの乱数のシード） */
 export const SEEDS = [40, 7, 23, 61] as const;

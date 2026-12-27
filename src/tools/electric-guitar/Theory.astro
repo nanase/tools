@@ -30,14 +30,14 @@ const fn = subRow('<mi>f</mi>', '<mi>n</mi>'),
   <math display="block" set:html={`${an}<mo>=</mo><mfrac><mrow><mn>2</mn><mi>A</mi></mrow><mrow><msup><mi>n</mi><mn>2</mn></msup><msup><mi>π</mi><mn>2</mn></msup><mi>u</mi>${parFixed('<mn>1</mn><mo>−</mo><mi>u</mi>')}</mrow></mfrac><mi>sin</mi><mo>⁡</mo><mi>n</mi><mi>π</mi><mi>u</mi>`} />
 </div>
 <dl class="syms">
-  <dt><math><mi>L</mi></math></dt><dd>振動する長さ（弦長 648 mm をフレットで縮めた長さ）</dd>
+  <dt><math><mi>L</mi></math></dt><dd>振動する長さ（弦長 648 mm のうち、押さえたフレットから駒まで）</dd>
   <dt><math><mi>B</mi></math></dt><dd>非調和性係数（弦の曲げの硬さ）</dd>
   <dt><math><mi>u</mi></math></dt><dd>弾く位置 ÷ <i>L</i></dd>
-  <dt><math><mi>A</mi></math></dt><dd>弾く点の引き量</dd>
+  <dt><math><mi>A</mi></math></dt><dd>弾く点で弦を引く量</dd>
 </dl>
 <ul class="tl">
-  <li>両端を止めた硬い弦のモードを重ねる（モード合成）<Cite n={1} /></li>
-  <li>弾いた点が角になった三角形から振動を始める。ピックの幅でガウスに丸める</li>
+  <li>両端で支えた曲げ剛性のある弦のモードを重ねる（モード合成）<Cite n={1} /></li>
+  <li>弾いた点が角になった三角形から振動を始める。角はピックの幅のガウス関数で丸める</li>
   <li>ソリッドボディは胴へ逃げるエネルギーが小さく、音が長く続く</li>
 </ul>
 
@@ -52,14 +52,14 @@ const fn = subRow('<mi>f</mi>', '<mi>n</mi>'),
   <dt><math set:html={d0} /></dt><dd>弦とポールピースの間の距離 2.8 mm</dd>
   <dt><math><mi>R</mi></math>・<math><msub><mi>L</mi><mi>c</mi></msub></math></dt><dd>コイルの抵抗とインダクタンス（シングルコイル 6 kΩ・2.4 H、ハムバッカー 8.2 kΩ・4.2 H）</dd>
   <dt><math><mi>C</mi></math></dt><dd>コイルの容量とケーブルの容量（100 pF/m）の和</dd>
-  <dt><math set:html={subRow('<mi>R</mi>', '<mi>v</mi>')} /></dt><dd>ボリュームのポットとアンプの入力（1 MΩ）の並列</dd>
+  <dt><math set:html={subRow('<mi>R</mi>', '<mi>v</mi>')} /></dt><dd>ボリュームのポットとアンプの入力抵抗（1 MΩ）の並列合成</dd>
   <dt><math set:html={subRow('<mi>R</mi>', '<mi>t</mi>')} /></dt><dd>トーンのポット（コンデンサ <i>C</i><sub>t</sub> と直列）</dd>
 </dl>
 <ul class="tl">
   <li>磁石の上の弦の速さに比例した電圧が出る。真上が節になる倍音は出ない<Cite n={[2, 3]} /></li>
-  <li>弦が磁石に近づくほど磁束が強く、波形の上下がそろわない（偶数の倍音が出る）</li>
-  <li>コイルと容量で 2〜5 kHz に共振の山ができる。ケーブルを長くすると山が下がり、トーンを絞ると山が消える<Cite n={2} /></li>
-  <li>2 つのピックアップを選ぶと出力を足し合わせる。位置の違う 2 つの拾い方が打ち消し合い、細い音になる</li>
+  <li>弦が磁石に近づくほど磁束が強く、波形が上下非対称になる（偶数の倍音が出る）</li>
+  <li>コイルと静電容量で 2〜5 kHz に共振の山ができる。ケーブルを長くすると山の周波数が下がり、トーンを絞ると山が消える<Cite n={2} /></li>
+  <li>2 つのピックアップを選ぶと出力を足し合わせる。2 つは位置が違うので一部の倍音が打ち消し合い、細い音になる</li>
 </ul>
 
 <h3>歪み</h3>
@@ -68,28 +68,28 @@ const fn = subRow('<mi>f</mi>', '<mi>n</mi>'),
   <math display="block" set:html={`<msub><mi>y</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><mi>F</mi>${parFixed(xk)}<mo>−</mo><mi>F</mi>${parFixed(subRow('<mi>x</mi>', '<mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow>'))}</mrow><mrow>${xk}<mo>−</mo>${subRow('<mi>x</mi>', '<mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow>')}</mrow></mfrac>`} />
 </div>
 <ul class="tl">
-  <li>前のフィルタ → 記憶のない非線形 → 音色のフィルタの 3 段で近づける<Cite n={4} /></li>
-  <li>オーバードライブは高い音だけを増幅して頭を丸め、元の音に足す（上の式。<i>g</i> はゲインのつまみ）</li>
-  <li>ディストーションは平らに切り、ファズは正と負で飽和の位置がずれる形</li>
-  <li>非線形で増えた倍音のうちサンプリング周波数の半分を超える分は低い音に折り返す。原始関数 <i>F</i> の差で求めると折り返しが減る（下の式）<Cite n={5} /></li>
+  <li>前段のフィルタ → 無記憶の非線形 → 音色のフィルタの 3 段で近似する<Cite n={4} /></li>
+  <li>オーバードライブは高い音だけを増幅して波形の山を丸め、元の音に足す（上の式。<i>g</i> はゲインのつまみ）</li>
+  <li>ディストーションは波形の山を平らに切り、ファズは正と負で異なる位置で飽和させる</li>
+  <li>非線形で増えた倍音のうちサンプリング周波数の半分を超える分は低い周波数に折り返す。原始関数 <i>F</i> の差で求めると折り返しが減る（下の式）<Cite n={5} /></li>
 </ul>
 
 <h3>アンプとキャビネット</h3>
 <ul class="tl">
-  <li>増幅の段（クリーン 1 段・クランチ 2 段・ハイゲイン 3 段）のあとに、トーンの回路と出力段を置く<Cite n={6} /></li>
-  <li>増幅の段は正と負で飽和がずれる tanh の形で、段の間に高域通過と低域通過を置く</li>
-  <li>トーンの回路は '59 Bassman の 3 次の伝達関数で、ベース・ミドル・トレブルのポットの位置で係数が変わる。ミドルを下げると谷が深くなる<Cite n={7} /></li>
-  <li>キャビネットは低い共振・中ほどの山・コーンの分割振動の谷・5 kHz 付近より上を落とす低域通過で近づける。マイクを端に寄せると高い音が減る</li>
+  <li>増幅段（クリーン 1 段・クランチ 2 段・ハイゲイン 3 段）の後にトーン回路と出力段を置く<Cite n={6} /></li>
+  <li>増幅段は正と負で異なる位置で飽和する tanh で表し、段の間に高域通過フィルタと低域通過フィルタを置く</li>
+  <li>トーン回路は '59 Bassman の 3 次の伝達関数で、ベース・ミドル・トレブルのポットの位置で係数が変わる。ミドルを下げると谷が深くなる<Cite n={7} /></li>
+  <li>キャビネットは低域の共振・中域の山・コーンの分割振動による谷・5 kHz 付近より上を落とす低域通過フィルタで近似する。マイクを端に寄せると高い音が減る</li>
 </ul>
 
 <h3>ほかのエフェクター</h3>
 <ul class="tl">
-  <li>コンプレッサー: 出力の大きさを dB で求め、しきい値を超えた分を 1/6 にする。立ち上がり 2 ms・戻り 180 ms でならす<Cite n={8} /></li>
-  <li>ワウ: 状態変数フィルタの帯域通過の山を 380 Hz〜2.3 kHz で動かす。オートは弾く強さで動かす<Cite n={9} /></li>
-  <li>コーラス・フランジャー: 揺らした遅れの音を混ぜる。フランジャーは遅れが短く、帰還がある<Cite n={10} /></li>
-  <li>フェイザー: 全域通過の 4 段の山を揺らし、元の音と混ぜて谷を動かす。トレモロは大きさを揺らす</li>
-  <li>ディレイ: 帰還の中に 3.5 kHz の低域通過を置き、くり返すほど丸い音にする</li>
-  <li>スプリングリバーブ: 遅延と全域通過の列で、低い音ほど遅れて届く。ばねの「びよん」という音<Cite n={11} /></li>
+  <li>コンプレッサー: 出力レベルを dB で求め、しきい値を超えた分を 1/6 にする。アタック 2 ms・リリース 180 ms で平滑化する<Cite n={8} /></li>
+  <li>ワウ: 状態変数フィルタの帯域通過出力のピークを 380 Hz〜2.3 kHz で動かす。オートは弾く強さで動かす<Cite n={9} /></li>
+  <li>コーラス・フランジャー: 遅延時間を揺らした音を混ぜる。フランジャーは遅延が短く、帰還がある<Cite n={10} /></li>
+  <li>フェイザー: 4 段の全域通過フィルタの周波数を揺らし、元の音と混ぜてできる谷を動かす。トレモロは音量を揺らす</li>
+  <li>ディレイ: 帰還ループに 3.5 kHz の低域通過フィルタを置き、繰り返すほど丸い音にする</li>
+  <li>スプリングリバーブ: 遅延と全域通過フィルタを連ね、低い音ほど遅れて届くようにする。ばね特有の「びよん」という音になる<Cite n={11} /></li>
   <li>ルームリバーブ: 8 本の遅延線をアダマール行列で混ぜる<Cite n={12} /></li>
 </ul>
 
@@ -105,21 +105,20 @@ const fn = subRow('<mi>f</mi>', '<mi>n</mi>'),
 </dl>
 <ul class="tl">
   <li>チョーキングは弦を押し上げて張力を上げる。すべての倍音の周波数が同じ比で上がる</li>
-  <li>フィードバックは、スピーカの音が胴と駒を通して弦を揺らし、その音がまた増幅されてスピーカから出る輪</li>
-  <li>歪んだアンプは大きさを頭打ちにするので、輪の中の大きさは一定に落ち着き、弦が鳴り続ける</li>
+  <li>フィードバックは、スピーカの音が胴と駒を通して弦を揺らし、その音がまた増幅されてスピーカから出るループ</li>
+  <li>歪んだアンプでは出力が頭打ちになるので、ループの音量は一定に落ち着き、弦が鳴り続ける</li>
 </ul>
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">
-  <li>減衰率は σ = σ<sub>0</sub> + σ<sub>2</sub> f<sup>2</sup> で、巻弦の 4〜6 弦は高い音ほど早く消える。値は録音の残響時間の目安</li>
+  <li>減衰率は σ = σ<sub>0</sub> + σ<sub>2</sub> f<sup>2</sup> で、巻弦の 4〜6 弦は高い音ほど早く消える。値は録音での減衰時間を目安に決めた</li>
   <li>8 kHz より上の倍音は計算しない（コイルの共振より上はほとんど出ないため）</li>
   <li>ピックアップの出力の大きさ（シングルコイル 0.07 V/(m/s)、ハムバッカー 0.13 V/(m/s)）</li>
-  <li>アンプの段の飽和の形・ゲインの範囲、キャビネットの共振と山と谷、ディレイとリバーブの値</li>
+  <li>アンプの増幅段の飽和の形・ゲインの範囲、キャビネットの共振と山と谷、ディレイとリバーブの値</li>
   <li>フィードバックの強さ（つまみ 10 で、キャビネットの出力 1 につき 1 サンプルで 0.15 µm を弦のモードへ足す）</li>
   <li>フレーズと音色のプリセットはこのツールのために作った</li>
   <li>ペダルはアンプの前とマイクの後ろに 5 台ずつまで。モノラルのペダルは左右を足して 1 つにしてから通す</li>
-  <li>MIDI: 押した音を、押さえるフレットがいちばん低くなる空いた弦で弾く。ピッチベンドは ±2 半音、モジュレーションのホイールはビブラート（最大 ±0.5 半音）</li>
-  <li>音を出す前は同じ計算を 24 kHz で画面の側だけで回して波形を描く</li>
+  <li>MIDI: 押した音は、空いた弦のうち押さえるフレットが最も低くなる弦で弾く。ピッチベンドは ±2 半音、モジュレーションホイールはビブラート（最大 ±0.5 半音）</li>
 </ul>
 
 <h3>出典</h3>
@@ -128,12 +127,12 @@ const fn = subRow('<mi>f</mi>', '<mi>n</mi>'),
   <Ref for="ピックアップの位置・拾う幅・2 つの組み合わせ・電気回路・磁束の非線形">R. C. D. Paiva, J. Pakarinen, V. Välimäki, “Acoustics and modeling of pickups,” <i>J. Audio Eng. Soc.</i>, vol. 60, no. 10, pp. 768–782, 2012, <a href="https://www.aes.org/e-lib/browse.cfm?elib=16551">AES e-library 16551</a></Ref>
   <Ref for="磁石と弦の磁場">N. G. Horton, T. R. Moore, “Modeling the magnetic pickup of an electric guitar,” <i>Am. J. Phys.</i>, vol. 77, no. 2, pp. 144–150, 2009, <a href="https://doi.org/10.1119/1.2990663">doi:10.1119/1.2990663</a></Ref>
   <Ref for="歪みの 3 段の近似とオーバードライブの増幅率">D. T. Yeh, J. S. Abel, J. O. Smith, “Simplified, physically-informed models of distortion and overdrive guitar effects pedals,” <i>Proc. DAFx-07</i>, Bordeaux, 2007</Ref>
-  <Ref for="原始関数による折り返しの抑え">S. Bilbao, F. Esqueda, J. D. Parker, V. Välimäki, “Antiderivative antialiasing for memoryless nonlinearities,” <i>IEEE Signal Process. Lett.</i>, vol. 24, no. 7, pp. 1049–1053, 2017, <a href="https://doi.org/10.1109/LSP.2017.2675541">doi:10.1109/LSP.2017.2675541</a></Ref>
-  <Ref for="真空管アンプの模型の方法">J. Pakarinen, D. T. Yeh, “A review of digital techniques for modeling vacuum-tube guitar amplifiers,” <i>Computer Music Journal</i>, vol. 33, no. 2, pp. 85–100, 2009, <a href="https://doi.org/10.1162/comj.2009.33.2.85">doi:10.1162/comj.2009.33.2.85</a></Ref>
-  <Ref for="トーンの回路の伝達関数と部品の値">D. T. Yeh, J. O. Smith, “Discretization of the ’59 Fender Bassman tone stack,” <i>Proc. DAFx-06</i>, Montreal, 2006</Ref>
-  <Ref for="コンプレッサーの形">D. Giannoulis, M. Massberg, J. D. Reiss, “Digital dynamic range compressor design—A tutorial and analysis,” <i>J. Audio Eng. Soc.</i>, vol. 60, no. 6, pp. 399–408, 2012</Ref>
+  <Ref for="原始関数による折り返しの抑制">S. Bilbao, F. Esqueda, J. D. Parker, V. Välimäki, “Antiderivative antialiasing for memoryless nonlinearities,” <i>IEEE Signal Process. Lett.</i>, vol. 24, no. 7, pp. 1049–1053, 2017, <a href="https://doi.org/10.1109/LSP.2017.2675541">doi:10.1109/LSP.2017.2675541</a></Ref>
+  <Ref for="真空管アンプのモデル化の方法">J. Pakarinen, D. T. Yeh, “A review of digital techniques for modeling vacuum-tube guitar amplifiers,” <i>Computer Music Journal</i>, vol. 33, no. 2, pp. 85–100, 2009, <a href="https://doi.org/10.1162/comj.2009.33.2.85">doi:10.1162/comj.2009.33.2.85</a></Ref>
+  <Ref for="トーン回路の伝達関数と部品の値">D. T. Yeh, J. O. Smith, “Discretization of the ’59 Fender Bassman tone stack,” <i>Proc. DAFx-06</i>, Montreal, 2006</Ref>
+  <Ref for="コンプレッサーの構成">D. Giannoulis, M. Massberg, J. D. Reiss, “Digital dynamic range compressor design—A tutorial and analysis,” <i>J. Audio Eng. Soc.</i>, vol. 60, no. 6, pp. 399–408, 2012</Ref>
   <Ref for="状態変数フィルタ（TPT）">V. Zavalishin, <i>The Art of VA Filter Design</i>, rev. 2.1.2, Native Instruments, 2020</Ref>
-  <Ref for="揺らした遅れの音（コーラス・フランジャー）">J. Dattorro, “Effect design, part 2: Delay-line modulation and chorus,” <i>J. Audio Eng. Soc.</i>, vol. 45, no. 10, pp. 764–788, 1997</Ref>
-  <Ref for="ばねの残響の考え方">V. Välimäki, J. Parker, J. S. Abel, “Parametric spring reverberation effect,” <i>J. Audio Eng. Soc.</i>, vol. 58, no. 7/8, pp. 547–562, 2010</Ref>
-  <Ref for="遅延線の網による残響">J.-M. Jot, A. Chaigne, “Digital delay networks for designing artificial reverberators,” <i>90th AES Convention</i>, preprint 3030, 1991</Ref>
+  <Ref for="変調した遅延（コーラス・フランジャー）">J. Dattorro, “Effect design, part 2: Delay-line modulation and chorus,” <i>J. Audio Eng. Soc.</i>, vol. 45, no. 10, pp. 764–788, 1997</Ref>
+  <Ref for="スプリングリバーブの考え方">V. Välimäki, J. Parker, J. S. Abel, “Parametric spring reverberation effect,” <i>J. Audio Eng. Soc.</i>, vol. 58, no. 7/8, pp. 547–562, 2010</Ref>
+  <Ref for="フィードバック遅延ネットワークによる残響">J.-M. Jot, A. Chaigne, “Digital delay networks for designing artificial reverberators,” <i>90th AES Convention</i>, preprint 3030, 1991</Ref>
 </Refs>

@@ -17,12 +17,12 @@ import Theory from '../tools/theremin/Theory.astro';
 const cols = Math.round(SCOPE.span / SCOPE.div);
 const grid = `${Array.from({ length: cols - 1 }, (_, i) => `M${((200 * (i + 1)) / cols).toFixed(2)} 0V100`).join('')}M0 50H200`;
 ---
-<ToolLayout id="theremin" note="楽器の寸法と回路の値は 1929 年の RCA テルミンをもとにした目安です。">
+<ToolLayout id="theremin" note="楽器の寸法と回路の値は 1929 年の RCA テルミンを基にした目安です。">
   <Fragment slot="desc">パネルを押したまま動かすと、左右で音の高さ、上下で音の大きさが変わります。曲を選ぶと次の音に黄色い丸が出て、丸に合わせるたびに次へ進みます。橙色の輪は音の長さの目安で、弾く速さは自由です。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-fig" title="テルミンの演奏" class="tmn-fig" fixed>
-      <LedToggle slot="aux" id="tmn-assist" label="音程の補正" title="丸の近くで音の高さを丸の真ん中へ寄せる" on />
+      <LedToggle slot="aux" id="tmn-assist" label="音程の補正" title="丸の近くで音の高さを丸の中心へ寄せる" on />
       <div class="tmn-two">
         <div class="tmn-pad" id="tmn-pad" tabindex="0" role="application" aria-label="操作パネル。左右の矢印キーで音の高さ、上下で音の大きさを選び、スペースキーを押している間だけ鳴らす"><canvas id="tmn-panel" aria-hidden="true"></canvas></div>
         <div class="tmn-side">
@@ -46,13 +46,13 @@ const grid = `${Array.from({ length: cols - 1 }, (_, i) => `M${((200 * (i + 1)) 
           <option value="">曲を選ばずに弾く</option>
           {SONGS.map((s, i) => <option value={s.id} selected={i === 0}>{s.name}</option>)}
         </select></div>
-        <canvas class="tmn-strip sg" id="tmn-strip" role="img" aria-label="曲の全体。押した所の音へ移る"></canvas>
+        <canvas class="tmn-strip sg" id="tmn-strip" role="img" aria-label="曲の全体。選んだ位置の音へ移る"></canvas>
         <div class="tmn-btns">
           <button type="button" class="tp-ib sg" id="tmn-home" title="最初の音へ" aria-label="最初の音へ"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="tmn-ln" d="M2.2 2v8M9.4 2L5.4 6l4 4" /></svg></button>
           <button type="button" class="tp-ib sg" id="tmn-back" title="前の音へ" aria-label="前の音へ"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="tmn-ln" d="M7.6 2l-4 4 4 4" /></svg></button>
           <button type="button" class="tp-ib sg" id="tmn-fwd" title="次の音へ" aria-label="次の音へ"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="tmn-ln" d="M4.4 2l4 4-4 4" /></svg></button>
-          <button type="button" class="tg sg" id="tmn-demo" aria-pressed="false">見本</button>
-          <button type="button" class="tg" id="tmn-again" aria-pressed="false" title="弾いた演奏を、いまの音色と伴奏で鳴らす" disabled>自分の演奏</button>
+          <button type="button" class="tg sg" id="tmn-demo" aria-pressed="false" title="デモ演奏">デモ</button>
+          <button type="button" class="tg" id="tmn-again" aria-pressed="false" title="弾いた演奏を、現在の音色と伴奏で再生" disabled>自分の演奏</button>
           <p class="tmn-count sg" id="tmn-count"></p>
         </div>
       </div>
@@ -62,14 +62,14 @@ const grid = `${Array.from({ length: cols - 1 }, (_, i) => `M${((200 * (i + 1)) 
       <div class="ana2 tmn-set">
         <div class="ptab">
           <ChoiceRow k="voice" name="音色" sub="音色ごとに波形が変わる" choices={VOICE} value="raw" long />
-          <ChoiceRow k="back" name="伴奏" sub="曲を選ばずに弾くと、和音も持続音になる" choices={BACK} value="none" />
+          <ChoiceRow k="back" name="伴奏" sub="曲を選んでいないときは「和音」も「持続音」で鳴る" choices={BACK} value="none" />
         </div>
         <div class="ptab"><ParamRow d={VIB} /><ParamRow d={VOL} /></div>
       </div>
     </Panel>
 
     <Panel hid="hd-chain" title="手の位置から音が決まるまで">
-      <div class="tmn-how"><canvas class="tmn-chain" id="tmn-chain" role="img" aria-label="手とアンテナの静電容量、2 つの回路の振動、重ねた強弱の音の 3 段の図"></canvas></div>
+      <div class="tmn-how"><canvas class="tmn-chain" id="tmn-chain" role="img" aria-label="手とアンテナの静電容量、2 つの回路の振動、そのうなりの 3 段の図"></canvas></div>
     </Panel>
 
     <Panel hid="hd-how" title="しくみ"><HowSteps steps={STEPS} /></Panel>

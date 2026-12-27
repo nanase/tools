@@ -28,7 +28,7 @@ export interface ViewCtx {
   S: { readonly last: { readonly si: number; readonly fret: number } };
   specs: () => StringSpec[];
   audio: GuitarAudio;
-  /** 模型（設定を変えるたびに作り直す） */
+  /** モデル（設定を変えるたびに作り直す） */
   M: { readonly G: Guitar; readonly BD: BodyDesc };
   modes: (si: number, fret: number) => Modes;
   posOf: (si: number) => number;
@@ -213,7 +213,7 @@ export function createView(c: ViewCtx) {
     label: (span, pk) => `1 m 先の音圧の波形。弾いてから ${fmt(span, 's')} まで、ピーク ${fmt(pk, 'Pa', 3)}`,
     f1: () => bodyPartials[0] ?? 0,
   });
-  /** 音の波形の枠（閉じている間は計算しない） */
+  /** 音の波形のパネル（閉じている間は計算しない） */
   const waveJobs = new WaveJobs<Job>({
     view: wave,
     spawn: () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),

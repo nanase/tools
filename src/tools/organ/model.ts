@@ -1,5 +1,5 @@
 /**
- * オルガン 1 台の模型（DOM に依存しない）: ストップと鍵から管を作って調律した結果（tuner.ts が Worker で作る）を、
+ * オルガン 1 台のモデル（DOM に依存しない）: ストップと鍵から管を作って調律した結果（tuner.ts が Worker で作る）を、
  * 音を作る部分へ渡す形と、図・計算結果に出す形にまとめる
  */
 import type { PipeMsg } from './engine';
@@ -8,7 +8,7 @@ import { AIR, CP, FluePipe, type FlueSpec, ReedPipe, type ReedSpec } from './pip
 import { divOf, type Stop, stopOf } from './stops';
 import type { Voiced } from './voice';
 
-/** オルガンの設定（調律に効くもの） */
+/** オルガンの設定（調律に影響するもの） */
 export interface OrganSpec {
   /** 調律法と A4 [Hz] */
   temp: string;
@@ -62,8 +62,8 @@ export function reedView(t: Tuned) {
 }
 
 /**
- * 管の定位（−1 が左、1 が右）。鍵盤ごとに受け持つ幅を決め、風箱の上で C 側と C♯ 側（全音ずつ）に左右へ分け、
- * 低い管を外側に置く（オルガンの管の並べ方の目安。模型には基づかない）
+ * 管の定位（−1 が左、1 が右）。鍵盤ごとに割り当てる幅を決め、風箱の上で C 側と C♯ 側（全音ずつ）に左右へ分け、
+ * 低い管を外側に置く（オルガンの管の並べ方の目安。物理モデルには基づかない）
  */
 export function panOf(s: Stop, key: number, rank: number): number {
   const d = divOf(s.div),

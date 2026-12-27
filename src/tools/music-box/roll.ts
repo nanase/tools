@@ -43,7 +43,7 @@ export class Roll {
   private hold = 0;
   /** 演奏の位置に合わせて送るか。手で送ったらやめ、演奏の位置が見えたらまた始める */
   private follow = true;
-  /** キーボードで動かす印 */
+  /** キーボードで動かすカーソル */
   private key: { k: number; u: number } | null = null;
 
   constructor(
@@ -69,7 +69,7 @@ export class Roll {
     this.z = clamp(this.z, this.w - GW, (this.w - GW) * 16);
     this.x0 = clamp(this.x0, 0, Math.max(0, 1 - this.span()));
   }
-  /** 曲を替えたとき: 1 拍が押しやすい幅になるように広げ、頭を出す */
+  /** 曲を替えたとき: 1 拍が押しやすい幅になるように広げ、先頭を表示する */
   frame(): void {
     this.measure();
     const n = this.o.work().grid.length;
@@ -77,7 +77,7 @@ export class Roll {
     this.home();
     this.limit();
   }
-  /** 頭を出し、演奏の位置に合わせて送る */
+  /** 先頭を表示し、演奏の位置に合わせてスクロールする */
   home(): void {
     this.x0 = 0;
     this.follow = true;
@@ -299,7 +299,7 @@ export class Roll {
         const r = cv.getBoundingClientRect();
         return [e.clientX - r.left, e.clientY - r.top];
       };
-    /* 指でピンをつかんだときは、ページを送らない */
+    /* 指でピンをつかんだときはスクロールしない */
     cv.addEventListener(
       'touchstart',
       (e) => {

@@ -1,4 +1,4 @@
-/** 笛の図（recorder.astro の #rc-stage）: 立体の笛・押して指を動かす孔・拡大している所の印。狭い幅では全体を小さく上に出す */
+/** 笛の図（recorder.astro の #rc-stage）: 立体の笛・押して指を動かす孔・拡大している所を示すマーク。狭い幅では全体を小さく上に出す */
 import { $ } from '@lib/ui/dom';
 import { BODY } from './body';
 import type { Sys } from './fingers';
@@ -83,7 +83,7 @@ export class Figure {
       $('span', b).innerHTML = c === 'h' ? `${i} 半<i>開き</i>` : String(i);
     });
   }
-  /** 図の幅が変わったら、縮尺と、上に重ねる孔・印の位置を決め直す */
+  /** 図の幅が変わったら、縮尺と、上に重ねる孔・マークの位置を決め直す */
   private place(sys: Sys): void {
     const w = this.stage.clientWidth,
       h = this.stage.clientHeight,
@@ -107,7 +107,7 @@ export class Figure {
       b.style.top = `${y + dy}px`;
       b.style.width = `${wide}px`;
       $('span', b).style.top = `${(i ? -h * 0.2 : 60) - dy}px`;
-      /* 狭い幅では、「半」を付けた印が図からはみ出さないように中へ寄せる */
+      /* 狭い幅では、「半」を付けたマークが図からはみ出さないように中へ寄せる */
       b.style.setProperty('--rc-dx', `${narrow ? Math.max(0, 24 - x) + Math.min(0, w - 24 - x) : 0}px`);
     });
     this.mark($('#rc-mark'), v, w, h, 1);

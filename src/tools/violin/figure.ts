@@ -229,7 +229,7 @@ const outline3 = (ins: number): V3[] => {
         .map(([z, h]) => [-h, 0, z] as V3),
     );
 };
-/* 図の枠（1000 × 360）に合わせる倍率と位置 */
+/* 図の範囲（1000 × 360）に合わせる倍率と位置 */
 const PQ = (() => {
   const fit = outline3(0)
     .filter((P) => P[2] >= -80)
@@ -388,7 +388,7 @@ const HAIR_MM = HAIR * 1000,
   /** 握りの革と巻き線の範囲 */
   GRIP = [0, 25],
   WIND = [25, 100],
-  /** 弓の中ほどの印と、5 cm ごとの目盛り（元から。弓が長さの向きに動くのが見えるように） */
+  /** 弓の中ほどのマークと、5 cm ごとの目盛り（元から。弓が長さの向きに動くのが見えるように） */
   MID = HAIR_MM / 2,
   TICKS = [50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600];
 
@@ -491,7 +491,7 @@ export class ViolinFigure {
     /* 上から見た図 */
     const T: Record<string, SVGElement> = {};
     T.bowS = still(svgTop, topStatic(), 'vt');
-    /* 上駒から駒までの弦（振れている間は、振動の帯・形が弦の代わり） */
+    /* 上駒から駒までの弦（振れている間は、振動の範囲・形が弦の代わり） */
     for (let q = 0; q < 4; q++) {
       T[`h${q}`] = mk('path', { class: 'v-sth', style: `stroke-width:${SW[q] + 1.8}px` }, svgTop);
       T[`s${q}`] = mk('path', { class: q ? 'v-str w' : 'v-str', style: `stroke-width:${SW[q]}px` }, svgTop);
@@ -662,11 +662,11 @@ export class ViolinFigure {
     this.drawBridge(v);
   }
 
-  /** 弦 q の振れの形（u は指 0 → 駒 1）。スローでは角が往復する Helmholtz の形、残像では振れる範囲の帯 */
+  /** 弦 q の振れの形（u は指 0 → 駒 1）。スローでは角が往復する Helmholtz の形、残像では振れる範囲 */
   private shape(a: number, f0: number, t: number): { band: (u: number) => number; corner: number | null } {
     if (this.mode === 'slow') {
       const ph = ((((f0 * t) / this.slow) % 1) + 1) % 1,
-        /* 角は前半で駒から指へ（上の枝）、後半で指から駒へ（下の枝） */
+        /* 角は前半で駒から指へ（上側）、後半で指から駒へ（下側） */
         u = ph < 0.5 ? 1 - 2 * ph : 2 * ph - 1,
         sg = ph < 0.5 ? 1 : -1;
       return { band: (x) => 4 * x * (1 - x) * a, corner: sg * u };
@@ -729,7 +729,7 @@ export class ViolinFigure {
     setD(B.gripH, stickBand(GRIP[0], GRIP[1], 1, 0.05, 0.5));
     setD(B.wind, stickBand(WIND[0], WIND[1], 0.5));
     setD(B.grip, stickBand(GRIP[0], GRIP[1], 1));
-    /* ねじ: 筒の帯。黒檀の端は後ろを丸める */
+    /* ねじ: 筒形の面。黒檀の端は後ろを丸める */
     const band = (s0: number, s1: number, r: number, round: boolean) => {
       const up: number[][] = [],
         dn: number[][] = [];
@@ -884,7 +884,7 @@ export class ViolinFigure {
       );
       setD(B.plate, `M${P(675.6, 6.6)}L${P(674.2, 4.6)}L${P(667.8, 2.4)}L${P(660, 0.9)}`);
     }
-    /* 弓の中ほどの印（棹の上のひし形） */
+    /* 弓の中ほどのマーク（棹の上のひし形） */
     const m = oc(MID),
       mr = stickR(MID) + 2.2;
     setD(
@@ -911,7 +911,7 @@ export class ViolinFigure {
         stopped = v.n[q] - OPEN[q] > 0.05,
         ampPx = ((v.a[q] * 1000 * S * this.exag) / 2) * (v.c[q] > 0 || v.a[q] > 1e-6 ? 1 : 0),
         f0 = (440 * 2 ** ((OPEN[q] - 69) / 12) * L0 * 1000) / len,
-        /* 振れている間は、上駒から指までだけ弦を描く（指から駒までは振動の帯・形） */
+        /* 振れている間は、上駒から指までだけ弦を描く（指から駒までは振動の範囲・形） */
         sd =
           ampPx < 0.15
             ? `M${p(NUT, yN[q])}L${p(BRX, yB[q])}`

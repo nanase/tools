@@ -72,7 +72,7 @@ export class Keyboard {
     if (this.held.now) this.down(this.held.now);
     else this.up();
   }
-  /** 音 m の鍵を光らせる。on が false なら、鳴っていない印に薄くする */
+  /** 音 m の鍵を光らせる。on が false なら、鳴っていないことを示すために薄くする */
   light(m: number, on: boolean): void {
     this.el.classList.toggle('rc-rest', !on);
     if (m === this.lit) return;

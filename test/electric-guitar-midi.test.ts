@@ -1,20 +1,20 @@
 /**
- * エレキギターのページの打鍵・離鍵・消音が、音の準備の間も順のとおりに効くことと、ダンパーペダルで鳴らし続けた弦を消音すること。ページの入口（client.ts）を
- * そのまま読み込み、画面の部品・音・MIDI の枠だけを偽物にする
+ * エレキギターのページの打鍵・離鍵・消音が、音の準備の間も順のとおりに反映されることと、ダンパーペダルで鳴らし続けた弦を消音すること。エントリポイント（client.ts）を
+ * そのまま読み込み、画面の部品・音・MIDI のパネルだけを偽物にする
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { MidiSink } from '../src/lib/music/midi';
 
 const fake = vi.hoisted(() => ({
   sink: null as unknown as MidiSink,
-  /** MIDI の枠が止まったときの後始末 */
+  /** MIDI のパネルが止まったときの後始末 */
   stopped: (() => undefined) as () => void,
   /** 音の経路ができたか。できる前の指示は捨てられる */
   built: false,
   waiting: [] as (() => void)[],
   /** ワークレットへ届いた打弦と消音 */
   posted: [] as string[],
-  /** 指板で押した所の弦（消音の所） */
+  /** 指板でクリックした位置の弦（消音の位置） */
   muteAt: 0,
 }));
 

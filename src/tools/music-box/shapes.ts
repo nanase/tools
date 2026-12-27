@@ -21,7 +21,7 @@ const COMB_Z = 32.4,
   SCREW_Z = 29.2;
 /** 鉛の密度 [kg/m³] */
 const LEAD_RHO = 11340;
-/** 歯の寸法の控え。図を描くたびに求め直さない。厚みが変わったら捨てる */
+/** 歯の寸法のキャッシュ。図を描くたびに求め直さない。厚みが変わったら捨てる */
 const sizes = { thick: 0, by: new Map<number, Tooth>() };
 function sizeOf(n: number, thick: number): Tooth {
   if (sizes.thick !== thick) {

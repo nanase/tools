@@ -31,7 +31,7 @@ export const VOICES: readonly Voice[] = [
   {
     id: 'raw',
     name: '素の音',
-    sub: '重ねた強弱をそのまま取り出した波',
+    sub: 'うなりをそのまま取り出した波',
     f: (ph) => Math.abs(Math.cos(Math.PI * ph)) * 2 - 1,
     lp: 18000,
   },
