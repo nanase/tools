@@ -1,7 +1,7 @@
-/** 電流の枝を線分に分け、同じ線を通る枝の電流を足せるようにする */
+/** 電流の経路を線分に分け、同じ線を通る経路の電流を足せるようにする */
 import type { Pt } from '@lib/circuit/parts';
 
-/** 電流の枝: k は 電流の名前。p は折れ線の並び（部品の中を描かない所では途切れる） */
+/** 電流の経路: k は 電流の名前。p は折れ線の並び（部品の中を描かない所では途切れる） */
 export interface Branch {
   k: string;
   p: Pt[][];
@@ -10,12 +10,12 @@ export interface Branch {
 /** 粒の間隔（回路図の座標） */
 export const GAP = 14;
 
-/** 枝の折れ線を、ほかの頂点のある所で切った線分。dir は枝の向きが線分の向き（a → b）と同じなら 1 */
+/** 経路の折れ線を、ほかの頂点のある位置で切った線分。dir は経路の向きが線分の向き（a → b）と同じなら 1 */
 export interface Seg {
   a: Pt;
   b: Pt;
   len: number;
-  /** [枝の番号, 向き] */
+  /** [経路の番号, 向き] */
   of: [number, 1 | -1][];
 }
 
@@ -28,7 +28,7 @@ const onSeg = (p: Pt, a: Pt, b: Pt) => {
 };
 const key = (p: Pt) => `${p[0]},${p[1]}`;
 
-/** 枝の線をほかの枝の頂点で切りそろえ、同じ線分を通る枝をまとめる */
+/** 経路の線をほかの経路の頂点で切りそろえ、同じ線分を通る経路をまとめる */
 export function segments(branches: Branch[]): Seg[] {
   const pts: Pt[] = [];
   const seen = new Set<string>();

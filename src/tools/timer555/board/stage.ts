@@ -16,7 +16,7 @@ import { KY, type View } from './view';
 
 /** 1 コマの回路の様子 */
 export interface Now {
-  /** 線の電圧 [V] と、枝の電流 [A] */
+  /** 線の電圧 [V] と、経路ごとの電流 [A] */
   n: Partial<Record<string, number>>;
   I: Partial<Record<string, number>>;
   /** 色を VCC の側の端にする電圧 [V] */

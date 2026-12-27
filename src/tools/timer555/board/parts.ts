@@ -163,7 +163,7 @@ export function capacitor(m: Mesh, x: number, y: number, v: number, ky: number, 
   );
   m.gloss = 0.1;
   m.box(x - 1, y + r - 0.6, x + 1, y + r + 0.12, z * 0.42, z * 0.6, '#2f406f');
-  /* 頭の安全弁の溝は 3 方向。十字にすると + の印に見える */
+  /* 頭の安全弁の溝は 3 方向。十字にすると + の記号に見える */
   m.gloss = 1;
   for (const a of [90, 210, 330]) {
     const t = (a * Math.PI) / 180;

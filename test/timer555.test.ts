@@ -211,7 +211,7 @@ describe('回路図の電流', () => {
             net.set(ka, (net.get(ka) ?? 0) - i);
             net.set(kb, (net.get(kb) ?? 0) + i);
           }
-          /* 枝の端（VCC・GND・ピン・極板）は出入りが残る。それ以外の点はつり合う */
+          /* 経路の端（VCC・GND・ピン・極板）は出入りが残る。それ以外の点はつり合う */
           const ends = new Set<string>();
           for (const b of d.branches)
             for (const line of b.p) {

@@ -1,7 +1,7 @@
 /**
  * ピアス型の水晶発振回路（CMOS インバータ 1 個・帰還抵抗 Rf・制限抵抗 Rd・C1・C2）の計算。
  * 水晶は等価回路（直列の Rm・Lm・Cm に並列の C0）で表す。
- * 発振の条件は、水晶の振動の枝（Rm・Lm・Cm）から外側を見たインピーダンスの実部（負性抵抗）が Rm を上回ること
+ * 発振の条件は、水晶の直列共振回路（Rm・Lm・Cm）から外側を見たインピーダンスの実部（負性抵抗）が Rm を上回ること
  */
 
 import { add, type Cx, cx, div, mul, sub } from '@lib/num/complex';
@@ -76,7 +76,7 @@ export function inverterAt(rd: number): { gm: number; g: number } {
 }
 
 /**
- * 振動の枝から外側を見たインピーダンス。節点は XIN（1）と水晶の右端（2）。
+ * 直列共振回路から外側を見たインピーダンス。節点は XIN（1）と水晶の右端（2）。
  * 1 A を XIN に入れて右端から抜いたときの電圧差で求める
  */
 export function zOut(w: number, x: Crystal, p: Parts): Cx {
@@ -194,7 +194,7 @@ export function probe(r: Result, p: Parts, a: number, ph: number, on: boolean): 
   return { xin, xout, xr, out, ix, irf, ird, ic1, ic2 };
 }
 
-/** 振動の枝（Rm・Lm・Cm）に 1 V をかけたときの電流の大きさ [S]。df は fs からのずれ [Hz]。C0 は含めない */
+/** 水晶の直列共振回路（Rm・Lm・Cm）に 1 V をかけたときの電流の大きさ [S]。df は fs からのずれ [Hz]。C0 は含めない */
 export function admittance(x: Crystal, lm: number, fs: number, df: number): number {
   const w = TAU * (fs + df);
   return 1 / Math.hypot(x.rm, w * lm - 1 / (w * x.cm));

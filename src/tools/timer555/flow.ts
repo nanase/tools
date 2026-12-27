@@ -1,6 +1,6 @@
 /**
  * 平面の回路図の動き: 配線と部品を電圧の色で塗り、電流を黄色い粒で流す。
- * 粒は枝の電流を線分ごとに足した値で動き、速さは電流の大きさで決まる（pxPerSec）
+ * 粒は経路の電流を線分ごとに足した値で動き、速さは電流の大きさで決まる（pxPerSec）
  */
 import { DotRun, flowSpeed, NetColors } from '@lib/circuit/flow';
 import { GAP, segments } from './board/segments';
@@ -13,7 +13,7 @@ export function pxPerSec(i: number): number {
 }
 
 interface Run {
-  /** [枝の番号, 向き] */
+  /** [経路の番号, 向き] */
   of: [number, 1 | -1][];
   dots: DotRun;
 }

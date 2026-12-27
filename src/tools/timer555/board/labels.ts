@@ -1,5 +1,5 @@
 /**
- * 正面を向けた文字の置き場。文字の中央を基板の上の点に留め、部品やほかの文字に重なる分だけ画面の中でずらす。
+ * 正面を向けた文字の配置。文字の中央を基板の上の点に留め、部品やほかの文字に重なる分だけ画面の中でずらす。
  * ずらす量は少しずつ変え、視点を回している間に文字が跳ばないようにする
  */
 import { clamp } from '@lib/num/clamp';
@@ -8,7 +8,7 @@ export interface Spot {
   /** 基板に留めた中央の点（図の座標） */
   x: number;
   y: number;
-  /** 込み合うときの、もう 1 つの置き場（部品の反対側） */
+  /** 混み合うときの、もう 1 つの候補の位置（部品の反対側） */
   alt?: readonly [number, number];
   /** 半分の大きさ */
   w: number;
@@ -127,7 +127,7 @@ export function settle(
         const [ox, oy] = k < 24 || !l.alt ? [l.x, l.y] : l.alt,
           x = ox + r * Math.cos((k * Math.PI) / 12),
           y = oy + r * Math.sin((k * Math.PI) / 12),
-          /* 今の置き場に近いほうを選び、視点を少し回すたびに反対側へ移るのを避ける */
+          /* 今の位置に近いほうを選び、視点を少し回すたびに反対側へ移るのを避ける */
           c = r + (k < 24 ? 0 : 4) + 0.3 * Math.hypot(x - l.x - l.dx, y - l.y - l.dy);
         if (c >= best || !free(x, y)) continue;
         best = c;

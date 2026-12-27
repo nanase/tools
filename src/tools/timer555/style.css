@@ -1,5 +1,5 @@
 /* タイマIC 555 のページだけのスタイル（共通は src/styles/site.css） */
-/* 枠の並び: PC は左の列に回路図（主役）とその下に出力波形、右の列に入力・計算結果。スマホは回路図・出力波形・入力・計算結果の順 */
+/* パネルの配置: PC は左の列に回路図（主役）とその下に出力波形、右の列に入力・計算結果。スマホは回路図・出力波形・入力・計算結果の順 */
 @media (--pc){
   .t5-grid{grid-template-columns:minmax(0,7fr) minmax(0,4fr);align-items:start}
   .a-thy{grid-column:1/-1}
@@ -8,7 +8,7 @@
 /* 計算結果の下の「波形から」 */
 .t5-ms{color:var(--ch2)}
 
-/* 平面の回路図（WebGL2 で立体の図を描けない間に使う）と、その凡例の色: --t5-v0 は 0 V、--t5-v1 は VCC（灰 → 黄緑）。--t5-pt は電流の粒、--t5-led は点いた LED */
+/* 平面の回路図（WebGL2 で 3D の図を描けない間に使う）と、その凡例の色: --t5-v0 は 0 V、--t5-v1 は VCC（灰 → 黄緑）。--t5-pt は電流の粒、--t5-led は点いた LED */
 :root{--t5-v0:#a3abb1;--t5-v1:#5d9e00;--t5-pt:#ffcc00;--t5-ptk:#5a4300;--t5-led:#f0452a}
 @media (--dark){:root{--t5-v0:#566069;--t5-v1:#a8e04a;--t5-pt:#ffd84a;--t5-ptk:#1d1600;--t5-led:#ff5a3c}}
 
@@ -70,7 +70,7 @@
 /* 凡例 */
 .t5-lg{margin-top:6px}
 .t5-lgv{display:inline-block;width:40px;height:5px;margin-right:6px;border-radius:3px;background:linear-gradient(90deg,var(--t5-v0),var(--t5-v1));vertical-align:middle}
-/* 立体の図の配線の色（board/stage.ts の V0・V1） */
+/* 3D の図の配線の色（board/stage.ts の V0・V1） */
 .t5-fig:not(.t5-flat)~.t5-lg .t5-lgv{background:linear-gradient(90deg,#8796a6,#b2e84c)}
 .t5-lgp{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;background:var(--t5-pt);box-shadow:0 0 0 1px var(--t5-ptk);vertical-align:middle}
 .t5-lgh{color:var(--ink-3)}
