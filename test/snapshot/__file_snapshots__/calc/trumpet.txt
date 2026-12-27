@@ -753,7 +753,7 @@
       v: "rejouissance"
     },
     {
-      by: "C. ペツォルト（伝 J. S. バッハ。S. Mohamed の 2 本のトランペットの編曲の第 1 声部）",
+      by: "C. ペツォールト（伝 J. S. バッハ。S. Mohamed の 2 本のトランペットの編曲の第 1 声部）",
       file: "bwv-anh114",
       flats: -1,
       license: "pd",

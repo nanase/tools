@@ -89,7 +89,8 @@ const SRCS: Src[] = [
     voice: 'staffA',
     meter: 3,
     shift: 0,
-    title: 'C. ペツォルト（伝 J. S. バッハ）「メヌエット ト長調 BWV Anh. 114」（2 本のトランペットの編曲の第 1 声部）',
+    title:
+      'C. ペツォールト（伝 J. S. バッハ）「メヌエット ト長調 BWV Anh. 114」（2 本のトランペットの編曲の第 1 声部）',
     source: `Mutopia Project の楽譜（${SHAMIM} 編曲・作成、Mutopia-2011/06/19-258、\n * ${MU}258）の .ly の上の譜表（staffA）`,
     pitch: '楽譜に移調の指示はなく、書かれた音（原曲と同じト長調）をそのまま実音とした。',
     changes: '反復を演奏順に展開した。',

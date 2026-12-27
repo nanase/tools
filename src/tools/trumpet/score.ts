@@ -59,7 +59,7 @@ export const PIECES: readonly Piece[] = [
     v: 'minuet',
     file: 'bwv-anh114',
     name: 'メヌエット ト長調 BWV Anh. 114',
-    by: `C. ペツォルト（伝 J. S. バッハ。${MOHAMED} の 2 本のトランペットの編曲の第 1 声部）`,
+    by: `C. ペツォールト（伝 J. S. バッハ。${MOHAMED} の 2 本のトランペットの編曲の第 1 声部）`,
     /* 楽譜の Allegro と MIDI のテンポ */
     qpm: 132,
     tempo: '♩ = 132',

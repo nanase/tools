@@ -24,7 +24,7 @@ G. F. ヘンデル「王宮の花火の音楽」より。C. Lecourt によるト
 
 ## メヌエット ト長調 BWV Anh. 114
 
-C. ペツォルト作曲（伝 J. S. バッハ）。S. Mohamed による 2 本のトランペットの編曲の、第 1 声部だけを使います。
+C. ペツォールト作曲（伝 J. S. バッハ）。S. Mohamed による 2 本のトランペットの編曲の、第 1 声部だけを使います。
 
 - ファイル: [bwv-anh114.ly](scores/bwv-anh114.ly)、[bwv-anh114.ts](scores/bwv-anh114.ts)
 - 出典: [Mutopia Project の楽譜](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=258)（Mutopia-2011/06/19-258）
