@@ -50,8 +50,8 @@ const ORI_NAME: Record<Orient, string> = {
   random: 'ランダム',
   plate: '板',
   column: '柱',
-  parry: 'Parry',
-  lowitz: 'Lowitz',
+  parry: 'パリー',
+  lowitz: 'ローウィッツ',
 };
 const D = Math.PI / 180;
 
@@ -112,7 +112,7 @@ function showAge(): void {
 }
 showAge();
 
-/* ---------- 結晶の母集団 ---------- */
+/* ---------- 結晶の種類 ---------- */
 const clone = (ps: Population[]): Population[] => ps.map((p) => ({ ...p }));
 const valid = (x: unknown): x is Population[] =>
   Array.isArray(x) &&
@@ -180,7 +180,7 @@ const GP = new ParamGroup<PopKey>(
   { save: false },
 );
 
-/** 選んでいる母集団の値を行に出す（既定値はプリセットの同じ番号の母集団） */
+/** 選んでいる種類の値を行に表示する（既定値はプリセットの同じ番号の種類） */
 function loadRows(): void {
   const p = pops[sel],
     q = presetOf(presetKey).pops[sel] ?? p;
@@ -198,12 +198,12 @@ function loadRows(): void {
     GP.set(k, val[k][0], { silent: true });
   }
   GP.setOff('tilt', p.orient === 'random', 'ランダムでは使いません');
-  GP.setOff('rot', p.orient !== 'parry' && p.orient !== 'lowitz', 'Parry と Lowitz だけで使います');
+  GP.setOff('rot', p.orient !== 'parry' && p.orient !== 'lowitz', 'パリーとローウィッツだけで使います');
 }
 
-/** 母集団の名前（「板 50 %」） */
+/** 結晶の種類の名前（「板 50 %」） */
 const popName = (p: Population): string => `${ORI_NAME[p.orient]} ${sig(p.w, 3)} %`;
-/** 母集団のボタンと見出し、母集団が変わったときの描き直し */
+/** 結晶の種類のボタンと見出し、結晶の種類が変わったときの描き直し */
 function popChanged(rows = true): void {
   popBtns.forEach((b, i) => {
     const p = pops[i];
@@ -211,7 +211,7 @@ function popChanged(rows = true): void {
     if (!p) return;
     b.textContent = popName(p);
     b.setAttribute('aria-pressed', String(i === sel));
-    b.title = `母集団 ${i + 1}`;
+    b.title = `結晶の種類 ${i + 1}`;
   });
   addBtn.hidden = pops.length >= MAX_POP;
   txt('#one-cap', `${popName(pops[sel])} の設定`);
@@ -635,7 +635,7 @@ function updateResults(): void {
     html('#o-il', e < -shadow ? '地球の影' : rv('薄明', ''));
     txt(
       '#o-ils',
-      `高さ ${sig(G.get('hc'), 3)} km の雲の真上が影に入るのは光源が約 −${fix(shadow, 1)}° より下（大気差を除く）`,
+      `高さ ${sig(G.get('hc'), 3)} km の真上の雲が影に入るのは光源が約 −${fix(shadow, 1)}° より下（大気差を除く）`,
     );
   } else {
     html('#o-il', rv(sig(y * 100, 3, true), '%'));

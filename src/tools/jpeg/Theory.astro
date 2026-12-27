@@ -18,7 +18,7 @@ import { EQS } from './theory';
 <p>情報が失われるのは、色差の間引きと量子化、それに途中の丸めだけです。そのあとの記号化とハフマン符号は可逆です。</p>
 
 <h3>色の変換と間引き</h3>
-<p>色は JFIF の式で、RGB から輝度 <math><mi>Y</mi></math> と色差 <math><msub><mi>C</mi><mi>b</mi></msub></math>・<math><msub><mi>C</mi><mi>r</mi></msub></math> に変えます<Cite n={1} />。人の目は明るさに比べて色の細かさに鈍いため、色差のサンプルは次のどちらかで 1/2 に間引きます。</p>
+<p>色は JFIF の式で、RGB から輝度 <math><mi>Y</mi></math> と色差 <math><msub><mi>C</mi><mi>b</mi></msub></math>・<math><msub><mi>C</mi><mi>r</mi></msub></math> に変えます<Cite n={1} />。人の目は明るさに比べて色の細かい変化に気づきにくいため、色差のサンプルは次のどちらかで 1/2 に間引きます。</p>
 <ul class="tl">
   <li>4:2:2: 横に 1/2</li>
   <li>4:2:0: 縦横に 1/2</li>
@@ -38,8 +38,8 @@ import { EQS } from './theory';
 
 <h3>量子化</h3>
 <p>量子化は係数を量子化テーブルの値 <math><mrow><mi>Q</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math> で割って丸めます<Cite n={2} />。高い周波数ほど <math><mrow><mi>Q</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math> が大きく、細かい模様の小さな係数の多くが 0 になります。</p>
-<p>品質は IJG（libjpeg）の方式で、基準の表<Cite n={2} />を倍率 <math><mi>s</mi></math> [%] で拡大縮小し、1〜255 に収めます<Cite n={3} />。品質 50 で基準の表のまま、100 ですべて 1 です。</p>
-<p>量子化テーブルはファイルに入れて送るため、デコーダは同じ値を掛けて係数を戻せます。</p>
+<p>品質は IJG（libjpeg）の方式で、基準の表<Cite n={2} />に倍率 <math><mi>s</mi></math> [%] を掛け、1〜255 に収めます<Cite n={3} />。品質 50 で基準の表のまま、100 ですべて 1 です。</p>
+<p>量子化テーブルはファイルに含まれるため、デコーダは同じ値を掛けて係数を戻せます。</p>
 <div class="eqs">
   <Fragment set:html={EQS.quant} />
   <div class="subst" id="subst" role="group" aria-label="現在の値を代入した式"></div>
@@ -54,9 +54,9 @@ import { EQS } from './theory';
   <li><math><mi mathvariant="normal">SSSS</mi></math> ビットの付加ビット。負の値は 1 を引いた値の下位ビット</li>
 </ul>
 <h4>AC 係数</h4>
-<p>0 の続く数 <math><mi mathvariant="normal">RRRR</mi></math> と、次の 0 でない係数の <math><mi mathvariant="normal">SSSS</mi></math> を 1 バイトの記号 <math><mi mathvariant="normal">RRRRSSSS</mi></math> にまとめ、付加ビットを続けます。</p>
+<p>0 が続く個数 <math><mi mathvariant="normal">RRRR</mi></math> と、次の 0 でない係数の <math><mi mathvariant="normal">SSSS</mi></math> を 1 バイトの記号 <math><mi mathvariant="normal">RRRRSSSS</mi></math> にまとめ、付加ビットを続けます。</p>
 <ul class="tl">
-  <li><b>ZRL（F/0）</b>: 16 個以上続く 0 を 16 個ずつ送る</li>
+  <li><b>ZRL（F/0）</b>: 16 個以上続く 0 を 16 個ずつまとめて表す</li>
   <li><b>EOB（0/0）</b>: 最後の 0 でない係数の後を省略する</li>
 </ul>
 <div class="eqs"><Fragment set:html={EQS.code} /></div>
@@ -67,7 +67,7 @@ import { EQS } from './theory';
   <li><b>標準の表</b>: Annex K の K.3〜K.6</li>
   <li><b>最適化</b>: この画像の記号の出現回数から、長さ 16 ビット以下という制限つきでハフマン木を作る。K.2 の手順<Cite n={[2, 4]} /></li>
 </ul>
-<p>符号化したデータの中に 0xFF のバイトが現れたら、マーカと区別するため後に 0x00 を挟みます。最後のバイトの余りは 1 で埋めます。</p>
+<p>符号化したデータの中に 0xFF のバイトが現れたら、マーカと区別するため後に 0x00 を挟みます。最後のバイトの余ったビットは 1 で埋めます。</p>
 
 <h3>ファイルの構成</h3>
 <p>ファイルは次の並びです<Cite n={[1, 2]} />。</p>
@@ -81,7 +81,7 @@ import { EQS } from './theory';
   <li><b>データ</b><span>符号化したデータ</span></li>
   <li><b>EOI</b><span>終わり</span></li>
 </ol>
-<p>このツールはこの並びのファイルを独自のエンコーダで作り、独自のデコーダで画素に戻して表示します。復号では色差を最近傍か線形の補間で画素の数に戻します<Cite n={5} />。</p>
+<p>このツールはこの並びのファイルを独自のエンコーダで作り、独自のデコーダで画素に戻して表示します。復号では色差を最近傍か線形の補間で元の画素数に戻します<Cite n={5} />。</p>
 
 <h3>PSNR</h3>
 <p>PSNR は元の画像と復号した画像の平均二乗誤差 <math><mi mathvariant="normal">MSE</mi></math> から求めます<Cite n={6} />。<math><mi>Y</mi></math> は両方の画像の RGB から JFIF の式で求めた輝度で比べます。</p>

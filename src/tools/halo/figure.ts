@@ -176,7 +176,7 @@ export const FIG: FigHalo[] = [
   {
     k: 'parry',
     name: 'パリーアーク',
-    cry: 'Parry の向きの柱（側面 2 枚が水平）',
+    cry: 'パリーの向きの柱（側面 2 枚が水平）',
     pop: P({ orient: 'parry', ca: 2 }),
     ok: (p, d, e) =>
       p.length === 2 &&
@@ -232,7 +232,7 @@ export interface FigRay {
   pts: V3[];
   inDir: V3;
   outDir: V3;
-  /** Lowitz の姿勢だけ: 板が回る軸（向かい合う頂点を結ぶ長い対角線）の向き */
+  /** ローウィッツの姿勢だけ: 板が回る軸（向かい合う頂点を結ぶ長い対角線）の向き */
   axis?: V3;
 }
 

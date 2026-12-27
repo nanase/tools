@@ -76,7 +76,7 @@ const longestNote = longestMaskNote();
         </div>
         <More id="g-view" title="表示の設定"><div class="ptab">
           <ParamRow d={EXP} />
-          <ChoiceRow k="st" name="明るさの伸ばし方" sub="リニア: カメラの撮って出し。asinh: 暗い所の持ち上げ（Lupton ほか 2004）" choices={[['lin', 'リニア'], ['asinh', 'asinh']]} value="lin" />
+          <ChoiceRow k="st" name="明るさの強調" sub="リニア: 強調なし。asinh: 暗い所を持ち上げる（Lupton ほか 2004）" choices={[['lin', 'リニア'], ['asinh', 'asinh']]} value="lin" />
           <ChoiceRow k="cm" name="カメラ" sub="カラー: 星の色のまま。モノクロ: 明るさだけ" choices={[['color', 'カラー'], ['mono', 'モノクロ']]} value="color" />
         </div></More>
       </Panel>
@@ -129,7 +129,7 @@ const longestNote = longestMaskNote();
         <div class="scope ray">
           <canvas id="ray" role="img" aria-label="横から見た光の通り道"></canvas>
         </div>
-        <p class="note">センサの位置のずれは光の進む向きに拡大しています。丸の中は焦点付近の拡大図です。区画ごとの光は焦点で 1 点に集まり、センサが焦点からずれると別々の位置に当たります。このずれが光条や穴の像のずれになります。</p>
+        <p class="note">センサの位置のずれは、光の進む向きに拡大して描いています。丸の中は焦点付近の拡大図です。マスクの各区画を通った光は焦点で 1 点に集まり、センサが焦点からずれると別々の位置に当たります。このずれが光条や穴の像のずれになります。</p>
       </Panel>
 
       <Panel hid="hd-scope" title="望遠鏡" class="a-scope">
@@ -171,7 +171,7 @@ const longestNote = longestMaskNote();
       <dl class="metrics">
         <div class="m m-main"><dt id="o-mt"></dt><dd><span id="o-mv"></span><span class="m-sub sans hh" id="o-ms" data-ph="臨界焦点範囲の外です。センサが焦点より手前にあります。0000 µm 奥へ動かしてください。"></span></dd></div>
         <div class="m"><dt id="o-et"></dt><dd><span id="o-ev"></span><span class="m-sub sans" id="o-es"></span></dd></div>
-        <div class="m"><dt>臨界焦点範囲</dt><dd><span id="o-cfz"></span><span class="m-sub sans static">±2λN²（λ = 550 nm、レイリーの基準）</span></dd></div>
+        <div class="m"><dt>臨界焦点範囲</dt><dd><span id="o-cfz"></span><span class="m-sub sans static">±2λN²（λ = 550 nm、レイリーの 1/4 波長則）</span></dd></div>
         <div class="m"><dt id="o-st"></dt><dd><span id="o-sv"></span><span class="m-sub sans" id="o-ss"></span></dd></div>
         <div class="m"><dt>星像の大きさ HFD</dt><dd><span id="o-hfd"></span><span class="m-sub sans static">マスクなし、ピントのずれも含む</span></dd></div>
         <div class="m"><dt>1 次の回折の間隔</dt><dd><span id="o-ord"></span><span class="m-sub sans" id="o-ords"></span></dd></div>

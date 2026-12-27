@@ -41,12 +41,12 @@ const MX = {
         <div class="ptab" id="in-tab" data-src="sample">
           <FilePick btnId="fileBtn" inId="fileIn" msgId="m-file" accept="image/*" sub={`PNG・JPEG・WebP など。このパネルか画像のパネルへのドロップも可。長い辺が ${MAX_SIDE} 画素を超える画像は縮小、透明な所は白`} />
           <ParamRow d={QUALITY} />
-          <ChoiceRow k="sub" name="色差の間引き" sub="Cb・Cr のサンプル数を減らす割合。人の目は色の細かさに鈍いので、色差を間引いても見た目は変わりにくい" choices={SUBS} value="420" />
-          <ChoiceRow k="qt" name="量子化テーブル" sub="周波数ごとの量子化の粗さの基準。品質で拡大縮小して使う" choices={QTABS} value="k" />
+          <ChoiceRow k="sub" name="色差の間引き" sub="Cb・Cr のサンプル数を減らす割合。人の目は色の細かい変化に気づきにくいので、色差を間引いても見た目は変わりにくい" choices={SUBS} value="420" />
+          <ChoiceRow k="qt" name="量子化テーブル" sub="周波数ごとの量子化の粗さの基準。品質に応じた倍率を掛けて使う" choices={QTABS} value="k" />
         </div>
         <More id="g-in"><div class="ptab">
           <ChoiceRow k="huff" name="ハフマン表" sub="記号に割り当てる符号の表。画質は変わらず、ファイルの大きさだけが変わる" choices={HUFFS} value="std" />
-          <ChoiceRow k="up" name="色差の補間" sub="復号するときに、間引いた色差を画素の数に戻す方法。符号化したファイルは変わらない" choices={UPS} value="lin" />
+          <ChoiceRow k="up" name="色差の補間" sub="復号するときに、間引いた色差を元の画素数に戻す方法。符号化したファイルは変わらない" choices={UPS} value="lin" />
         </div></More>
       </Panel>
 

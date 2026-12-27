@@ -20,12 +20,12 @@ import Refs from '@components/Refs.astro';
 <p><code>color-scheme</code> もそれぞれのテーマに固定するので、<code>light-dark()</code> も切り替わります。</p>
 
 <h3>取り除く要素と属性</h3>
-<p>コードは描画の前に許可リストと照らし、次のものを取り除きます。</p>
+<p>コードは描画の前に許可リストと照らし合わせ、次のものを取り除きます。</p>
 <ul class="tl">
   <li><b>要素</b>: リストにないもの。<code>script</code>・<code>foreignObject</code> など</li>
   <li><b>属性</b>: リストにないもの。<code>onload</code> などのイベント属性</li>
   <li><b>URL</b>: <code>javascript:</code> の URL</li>
-  <li><b>参照</b>: ファイルの中の <code>#</code> 以外を指すもの</li>
+  <li><b>参照</b>: 同じファイルの中の要素（<code>#id</code>）以外を指すもの</li>
 </ul>
 
 <h3>出典</h3>

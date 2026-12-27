@@ -162,7 +162,7 @@ function spiral(): string {
 const fig = (s: string): string => `<svg viewBox="0 0 160 86" aria-hidden="true">${s}</svg>`;
 export const STEPS: readonly HowStep[] = [
   {
-    h: '混ざった振動',
+    h: '偏光していない光',
     fig: fig(mixed()),
     anim: 4,
     p: '太陽や電球の光には、いろいろな向きの振動が混ざっています。',
@@ -177,7 +177,7 @@ export const STEPS: readonly HowStep[] = [
     h: 'マリュスの法則',
     fig: fig(angles()),
     anim: 4.5,
-    p: 'そろった光は透過軸の向きの分だけが次の偏光板を通ります。',
+    p: '振動の向きがそろった光は、透過軸の向きの成分だけが次の偏光板を通ります。',
   },
   {
     h: 'ブリュースター角',
@@ -202,7 +202,7 @@ export const STEPS: readonly HowStep[] = [
     h: '複屈折',
     fig: fig(tape()),
     anim: 4.5,
-    p: 'テープの中では振動の向きで光の速さが違い、出てくる振動が色ごとに変わります。',
+    p: 'テープの中では振動の向きで光の速さが違い、出てくる光の振動のしかたが色ごとに変わります。',
   },
   {
     h: '円偏光',

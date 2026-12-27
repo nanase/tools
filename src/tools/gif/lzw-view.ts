@@ -74,7 +74,7 @@ function drawNow(v: FrameView, t: LzwTrace, i: number, dir: Dir): void {
     w = t.width[i],
     big = (s: string | number): string => `<span class="big">${s}</span>`;
   let h = '';
-  if (c === clear) h = box(`符号 · ${w} ビット`, big(c)) + box('辞書の作り直し', big('Clear'));
+  if (c === clear) h = box(`符号 · ${w} ビット`, big(c)) + box('辞書の初期化', big('Clear'));
   else if (c === clear + 1) h = box(`符号 · ${w} ビット`, big(c)) + box('終わり', big('EOI'));
   else if (dir === 'e') {
     h =

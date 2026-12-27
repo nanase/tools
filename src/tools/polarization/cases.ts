@@ -116,7 +116,7 @@ export const CASES: Readonly<Record<CaseId, Case>> = {
   },
   tape: {
     name: '透明なテープ',
-    say: 'テープを出た光は色ごとに振動が違い、2 枚目を通ると色が付きます。',
+    say: 'テープを出た光は色ごとに振動のしかたが違い、2 枚目を通ると色が付きます。',
     els: [P(-2.8, 0), { k: 'tape', x: -0.2, a: 45, name: '透明なテープ' }, P(2.7, 90)],
     turn: [2],
     knob: '2 枚目の透過軸',

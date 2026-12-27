@@ -24,16 +24,16 @@ const AUX: Record<string, string> = {
   tEXt: 'テキスト',
   zTXt: '圧縮したテキスト',
   iTXt: '国際化テキスト',
-  pHYs: '画素の大きさ',
+  pHYs: '画素の物理的な寸法',
   gAMA: 'ガンマ',
   cHRM: '色度',
   sRGB: 'sRGB のレンダリングインテント',
   iCCP: 'ICC プロファイル',
   cICP: '色空間の識別コード',
   bKGD: '背景色',
-  tIME: '更新の時刻',
+  tIME: '最終更新時刻',
   sBIT: '有効なビット数',
-  hIST: 'パレットの使われ方',
+  hIST: 'パレットの使用頻度',
   sPLT: '推奨パレット',
   eXIf: 'Exif',
   acTL: 'APNG のフレーム数',
@@ -158,8 +158,8 @@ export class FileMap {
       `<tr data-o="${o}"><td>${t}</td><td>${pos}</td><td>${cnt(len)}</td><td>${desc}</td><td>${crc}</td></tr>`;
     const crcOf = (c: ChunkInfo): string =>
       `${h8(c.crc)} <span class="${c.crcOk ? 'ok' : 'ng'}">${c.crcOk ? '✓' : `✗ 計算 ${h8(c.crcCalc)}`}</span>`;
-    let st = '<span style="flex:8 0 0;background:var(--f0)" title="署名 8 バイト">sig</span>',
-      tb = row(0, '（署名）', '0', 8, '89 50 4E 47 0D 0A 1A 0A', '');
+    let st = '<span style="flex:8 0 0;background:var(--f0)" title="シグネチャ 8 バイト">sig</span>',
+      tb = row(0, '（シグネチャ）', '0', 8, '89 50 4E 47 0D 0A 1A 0A', '');
     for (const g of groups) {
       const c = g[0],
         t = esc(c.type),
@@ -230,7 +230,7 @@ export class FileMap {
     }
     hv?.classList.add('hv');
     let h = `<h3>${o} バイト目 · ${hex2(b[o])}</h3><dl class="kv">`;
-    if (ci < 0) h += `<dt>部分</dt><dd>署名（${o + 1} / 8）</dd>`;
+    if (ci < 0) h += `<dt>部分</dt><dd>シグネチャ（${o + 1} / 8）</dd>`;
     else {
       const c = m.chunks[ci],
         r = o - c.offset;

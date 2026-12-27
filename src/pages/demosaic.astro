@@ -66,10 +66,10 @@ const OFFON = [
     </Panel>
 
     <Panel hid="hd-cmp" title="手法の比較" class="a-cmp">
-      <span slot="aux" class="dm-aux">端の 4 画素を除く</span>
+      <span slot="aux" class="dm-aux">端から 4 画素分を除く</span>
       <div class="dm-tw">
         <table class="dm-tbl" id="cmp">
-          <thead><tr><th scope="col">手法</th><th scope="col" title="R・G・B をまとめた PSNR。大きいほど元に近い">CPSNR</th><th scope="col" title="CIELAB の色差の平均">ΔE</th><th scope="col" title="色差が 10 を超えた画素の割合">ΔE&gt;10</th></tr></thead>
+          <thead><tr><th scope="col">手法</th><th scope="col" title="R・G・B をまとめた PSNR。大きいほど元に近い">CPSNR</th><th scope="col" title="CIELAB の色差の平均">ΔE</th><th scope="col" title="ΔE が 10 を超えた画素の割合">ΔE&gt;10</th></tr></thead>
           <tbody>
             {METHOD_L.map(([v, l, t]) => <tr data-v={v} title={t}><th scope="row">{l}</th><td><span class="dm-bar-v"></span><b class="hw" data-ph="00.0 dB"></b></td><td><span class="hw" data-ph="00.00"></span></td><td><span class="hw" data-ph="00.0%"></span></td></tr>)}
           </tbody>

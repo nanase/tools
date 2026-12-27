@@ -149,7 +149,10 @@ const glLoss = watchGLLoss(
 );
 function noGl(e: unknown): void {
   waiting = false;
-  glLoss.fail(e, 'このブラウザでは WebGL2（浮動小数点の描画）を使えないため、画像を表示できません。計算結果は使えます。');
+  glLoss.fail(
+    e,
+    'このブラウザでは WebGL2（浮動小数点の描画）を使えないため、画像を表示できません。計算結果は使えます。',
+  );
   frames.start();
 }
 try {
@@ -164,7 +167,7 @@ try {
       console.error(e);
       broken = s;
       waiting = false;
-      showGLNotice({ msg, view, busy }, '題材の画像を作れませんでした。題材を選び直してください。');
+      showGLNotice({ msg, view, busy }, '被写体の画像を作れませんでした。被写体を選び直してください。');
     },
   });
   /* 立体の計算は、シェーダの準備と並べて始める */

@@ -18,7 +18,7 @@ const Ls = '<msup><mi>L</mi><mo>*</mo></msup>',
   bs = '<msup><mi>b</mi><mo>*</mo></msup>';
 ---
 <h3>sRGB</h3>
-<p>画像の画素の値 <math><mi>V</mi></math>（0〜1）は、明るさを目に合わせて曲げた値です。光の量に比例する線形の値へ戻してから、XYZ や OKLab を求めます<Cite n={1} />。</p>
+<p>画像の画素の値 <math><mi>V</mi></math>（0〜1）は、明るさを目の感じ方に合わせてガンマ補正した値です。光の量に比例する線形の値へ戻してから、XYZ や OKLab を求めます<Cite n={1} />。</p>
 <div class="eqs">
   <math display="block" set:html={`${symUp('V', 'lin')}<mo>=</mo><mrow><mo>{</mo><mtable columnalign="left"><mtr><mtd>${frac('<mi>V</mi>', mn('12.92'))}</mtd><mtd><mi>V</mi><mo>≤</mo><mn>0.04045</mn></mtd></mtr><mtr><mtd><msup><mrow>${parFixed(frac('<mrow><mi>V</mi><mo>+</mo><mn>0.055</mn></mrow>', mn('1.055')))}</mrow><mn>2.4</mn></msup></mtd><mtd><mi>V</mi><mo>&gt;</mo><mn>0.04045</mn></mtd></mtr></mtable></mrow>`} />
 </div>
@@ -38,12 +38,12 @@ const Ls = '<msup><mi>L</mi><mo>*</mo></msup>',
 <ul class="tl">
   <li>円柱では、半径を彩度 <math><mi>S</mi></math>、高さを <math><mi>V</mi></math> か <math><mi>L</mi></math>、角度を <math><mi>H</mi></math> にします。黒（HSV）や黒と白（HSL）の 1 点が、底面や上面の全体に広がります</li>
   <li>円錐（HSL では双円錐）では、半径を <math set:html={`${max}<mo>−</mo>${min}`} /> にします。HSV では黒に近いほど、HSL では黒か白に近いほど半径が小さくなり、黒と白は軸の上の 1 点に戻ります</li>
-  <li>計算は軽いのですが、明るさや色相の間隔は目に合っていません。同じ <math><mi>V</mi></math> の黄と青では、明るさがまったく違って見えます</li>
+  <li>計算は軽いのですが、明るさや色相の間隔は、目で感じる差とは合っていません。同じ <math><mi>V</mi></math> の黄と青では、明るさがまったく違って見えます</li>
   <li>最大と最小が等しい色（無彩色、<math set:html={`${max}<mo>=</mo>${min}`} />）では、上の彩度の式が 0/0 になります。このときは <math><mi>S</mi><mo>=</mo><mn>0</mn></math> とし、色相は決めません。表と一覧では色相を — と表示します</li>
 </ul>
 
 <h3>CIE XYZ と CIELAB</h3>
-<p>線形の RGB に 3 × 3 の行列を掛けると、人の目の感度に基づく XYZ になります<Cite n={1} /><Cite n={4} />。CIELAB は XYZ を白色点 D65 で割り、立方根に近い曲線で曲げて、明るさ <math set:html={Ls} /> と 2 つの色の軸 <math set:html={`${as}<mo>,</mo>${bs}`} /> にします<Cite n={5} />。</p>
+<p>線形の RGB に 3 × 3 の行列を掛けると、人の目の感度に基づく XYZ になります<Cite n={1} /><Cite n={4} />。CIELAB は XYZ を白色点 D65 で割り、立方根に近い関数で変換して、明るさ <math set:html={Ls} /> と 2 つの色の軸 <math set:html={`${as}<mo>,</mo>${bs}`} /> にします<Cite n={5} />。</p>
 <div class="eqs">
   <math display="block" set:html={`${vec('<mi>X</mi>', '<mi>Y</mi>', '<mi>Z</mi>')}<mo>=</mo>${vec('<mn>0.4125</mn><mspace width="0.5em"/><mn>0.3576</mn><mspace width="0.5em"/><mn>0.1804</mn>', '<mn>0.2127</mn><mspace width="0.5em"/><mn>0.7152</mn><mspace width="0.5em"/><mn>0.0722</mn>', '<mn>0.0193</mn><mspace width="0.5em"/><mn>0.1192</mn><mspace width="0.5em"/><mn>0.9503</mn>')}${vec(lin('R'), lin('G'), lin('B'))}`} />
   <math display="block" set:html={`${Ls}<mo>=</mo><mn>116</mn><mi>f</mi>${parFixed(`${frac('<mi>Y</mi>', symUp('Y', 'n'))}`)}<mo>−</mo><mn>16</mn>`} />
@@ -60,7 +60,7 @@ const Ls = '<msup><mi>L</mi><mo>*</mo></msup>',
 </ul>
 
 <h3>OKLab と OKLCH</h3>
-<p>OKLab は、線形の RGB に行列を掛けて目の 3 つの錐体に近い値 <math><mi>l</mi><mo>,</mo><mi>m</mi><mo>,</mo><mi>s</mi></math> にし、立方根をとってからもう 1 つの行列を掛けます<Cite n={7} />。明るさと色相の間隔が CIELAB より目に合うように作られています。</p>
+<p>OKLab は、線形の RGB に行列を掛けて目の 3 種類の錐体の応答に近い値 <math><mi>l</mi><mo>,</mo><mi>m</mi><mo>,</mo><mi>s</mi></math> にし、立方根をとってからもう 1 つの行列を掛けます<Cite n={7} />。明るさと色相の間隔が CIELAB より目で感じる差に合うように作られています。</p>
 <div class="eqs">
   <math display="block" set:html={`${vec('<mi>l</mi>', '<mi>m</mi>', '<mi>s</mi>')}<mo>=</mo>${symMi('M', '1')}${vec(lin('R'), lin('G'), lin('B'))}`} />
   <math display="block" set:html={`${vec('<mi>L</mi>', '<mi>a</mi>', '<mi>b</mi>')}<mo>=</mo>${symMi('M', '2')}${vec('<mroot><mi>l</mi><mn>3</mn></mroot>', '<mroot><mi>m</mi><mn>3</mn></mroot>', '<mroot><mi>s</mi><mn>3</mn></mroot>')}`} />
@@ -69,7 +69,7 @@ const Ls = '<msup><mi>L</mi><mo>*</mo></msup>',
 <ul class="tl">
   <li>OKLCH は OKLab を極座標で書いたものです。明度 <math><mi>L</mi></math>、クロマ <math><mi>C</mi></math>、色相 <math><mi>h</mi></math> の 3 つになります</li>
   <li>色相が決まらないのは <math><mi>C</mi><mo>=</mo><mn>0</mn></math> の色（無彩色）です。計算の丸めで無彩色にもごく小さな <math><mi>C</mi></math> が残るので、表では <math><mi>C</mi></math> が 0.0002 未満の色の色相を — と表示します</li>
-  <li>近い色の選択は、OKLab の 3 つの値の差の長さ（ΔE OK）が 0.05 未満の画素です</li>
+  <li>近い色の選択では、OKLab での距離（色差 ΔE OK）が 0.05 未満の画素を選びます</li>
 </ul>
 
 <h3>CIE 1931 xy 色度図</h3>
@@ -79,8 +79,8 @@ const Ls = '<msup><mi>L</mi><mo>*</mo></msup>',
 <ul class="tl">
   <li>明るさの情報を除き、色度を平面に表します。同じ色で明るさだけが違う画素は、同じ点に重なります。黒（<math><mi>X</mi><mo>+</mo><mi>Y</mi><mo>+</mo><mi>Z</mi><mo>=</mo><mn>0</mn></math>）には点がありません</li>
   <li>外の曲線は単色光（スペクトル）の軌跡です。CIE の 2° 視野の表（5 nm ごと）を Catmull-Rom の曲線で 1 nm ごとに補間しています<Cite n={4} /></li>
-  <li>実線の三角形は sRGB、破線の三角形は Display P3 の 3 つの原色を結んだものです<Cite n={1} /><Cite n={8} />。三角形の内側が、その方式で表せる色度の範囲です</li>
-  <li>図の背景の色は、色度のおおよその向きを示す近似です。sRGB で表せない色度は、表せる色に置き換えて塗っています。三角形の外の色は、その色度の本当の色ではありません</li>
+  <li>実線の三角形は sRGB、破線の三角形は Display P3 の 3 つの原色を結んだものです<Cite n={1} /><Cite n={8} />。三角形の内側が、その色空間で表せる色度の範囲です</li>
+  <li>図の背景の色は、その色度のおおよその色を示す近似です。sRGB で表せない色度は、表せる色に置き換えて塗っています。三角形の外の色は、その色度の本当の色ではありません</li>
 </ul>
 
 <h3>主波長</h3>

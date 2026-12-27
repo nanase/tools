@@ -608,7 +608,7 @@ function kernelUI(): void {
   for (const p of PARAMS) $(`#p-${p.k}`).hidden = !!S.kern || !(USES[S.kn] ?? []).includes(p.k as ParamKey);
   viewCh.disable('in', isNC());
   paintH();
-  txt($('#o-op'), isMedian() ? 'メディアン' : isGrad() ? '勾配の大きさ' : S.corr ? '相関' : '畳み込み');
+  txt($('#o-op'), isMedian() ? 'メディアン' : isGrad() ? '勾配強度' : S.corr ? '相関' : '畳み込み');
 }
 /** カーネルの周波数特性 |H|（0 の周波数を中央に、直線の目盛り） */
 function paintH(): void {
@@ -650,7 +650,7 @@ function render(): void {
   txt(oY, scatter() ? '—' : f3(OUT.v[r * W + c] ?? 0));
   txt(sShow, SHOW === 'clip' ? '0〜1' : SHOW === 'abs' ? `0〜${GAIN}` : `±${GAIN}（0 が灰色）`);
   txt(sLg, scatter() ? '線より上: 途中の出力　下: 入力' : '線より上: 出力　下: 入力');
-  txt(sSt, S.view === 'in' && isNC() ? '「配る」を使えるのは線形のカーネルだけです' : '');
+  txt(sSt, S.view === 'in' && isNC() ? '「入力ごとに配る」を使えるのは線形のカーネルだけです' : '');
   trkF.style.width = `${p * 100}%`;
   trkT.style.left = `${p * 100}%`;
   trk.setAttribute('aria-valuenow', String(Math.round(p * 100)));

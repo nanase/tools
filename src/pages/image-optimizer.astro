@@ -17,7 +17,7 @@ const ICON_URI = 'M9 8l-4.5 4L9 16M15 8l4.5 4L15 16';
 const ICON_PIC = 'M4.5 5.5h15v13h-15zM4.5 15.5l4.5-4.5 4 4 2.5-2.5 4 4M15 9.25a1.25 1.25 0 1 0 0.01 0';
 ---
 <ToolLayout id="image-optimizer" note="画像はこの端末の中だけで処理し、送信しません。PNG と JPEG はこのツールの実装で、WebP はブラウザで書き出します。" toast>
-  <Fragment slot="desc">貼り付けた画像を JPEG・PNG・WebP の設定を変えて書き出し、PSNR が下限以上の候補のうち最も小さいファイルを探します。PNG はフィルタと圧縮の強さ、減色も試します。見つけた画像は保存でき、データ URI や画像としてコピーもできます。</Fragment>
+  <Fragment slot="desc">貼り付けた画像を JPEG・PNG・WebP の設定を変えて書き出し、PSNR が下限以上の候補のうち最も小さいファイルを探します。PNG ではフィルタと圧縮レベルを変え、減色も試します。見つけた画像は保存でき、データ URI や画像としてコピーもできます。</Fragment>
 
   <div class="tgrid" data-l="own">
     <div class="col c1">
@@ -31,7 +31,7 @@ const ICON_PIC = 'M4.5 5.5h15v13h-15zM4.5 15.5l4.5-4.5 4 4 2.5-2.5 4 4M15 9.25a1
           <ChoiceRow k="quant" name="PNG の減色" sub="色を 256 色以下に減らした PNG も候補にする（非可逆）" choices={QUANTS} value="on" />
         </div>
         <More id="g-in"><div class="ptab">
-          <ChoiceRow k="bg" name="透明の背景" sub="透明な所を塗る色。透明を持てない JPEG に使い、PSNR もこの色で塗ってから計算する" choices={BGS} value="white" />
+          <ChoiceRow k="bg" name="透明の背景" sub="透明な所を塗る色。透明を扱えない JPEG に使い、PSNR もこの色で塗ってから計算する" choices={BGS} value="white" />
           <ChoiceRow k="kind" name="PSNR の色" sub="下限と比べる PSNR。RGB は 3 チャンネルの差、Y は明るさの差だけ" choices={KINDS} value="rgb" />
         </div></More>
       </Panel>

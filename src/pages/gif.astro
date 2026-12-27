@@ -65,8 +65,8 @@ import Theory from '../tools/gif/Theory.astro';
       </div>
       <div class="gf-now" id="now"></div>
       <div class="gf-lz">
-        <div class="gf-chk gf-art"><canvas id="cv-grid" width="1" height="1" role="img" aria-label="画素の格子。今の列を太い線、次の画素を破線で囲む"></canvas></div>
-        <div class="gf-treew" id="treew" tabindex="0" role="group" aria-label="辞書の木。今の列の経路を太い線で示す"><svg id="tree" aria-hidden="true"></svg></div>
+        <div class="gf-chk gf-art"><canvas id="cv-grid" width="1" height="1" role="img" aria-label="画素の格子。今の画素の列を太い線、次の画素を破線で囲む"></canvas></div>
+        <div class="gf-treew" id="treew" tabindex="0" role="group" aria-label="辞書の木。今の画素の列の経路を太い線で示す"><svg id="tree" aria-hidden="true"></svg></div>
       </div>
       <div class="tp gf-tp">
         <button type="button" class="tp-ib" id="nav-first" title="先頭へ戻す" aria-label="先頭へ戻す"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
@@ -89,7 +89,7 @@ import Theory from '../tools/gif/Theory.astro';
     <Panel hid="hd-file" title="ファイル" class="gf-ch gc-file" fixed>
       <a slot="aux" class="aux" href={`${import.meta.env.BASE_URL}image-corruption/`} title="このファイルの壊れ方の比較">画像の破損</a>
       <div slot="aux" class="seg"><button type="button" id="save" title="符号化した GIF ファイルを保存">保存</button></div>
-      <div class="gf-strip" id="strip" role="group" aria-label="ファイルの区画の並び"></div>
+      <div class="gf-strip" id="strip" role="group" aria-label="ファイルのブロックの並び"></div>
       <ReadBar id="fi-rd" ph="Image Data · 位置 12,345 · 12,345 バイト · 符号 4095 · 12 ビット" class="gf-rd0" />
       <div class="gf-bits" id="bitv"></div>
       <div id="hx"></div>

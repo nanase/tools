@@ -17,11 +17,11 @@ import { MAX_POP, PRESETS } from '../tools/halo/scene';
 import Theory from '../tools/halo/Theory.astro';
 
 const ORIENTS = [
-  ['random', 'ランダム', 'そろわない向き'],
+  ['random', 'ランダム', '向きがばらばら'],
   ['plate', '板', 'c 軸が鉛直（底面が水平）。幻日・環天頂アーク・環水平アーク・太陽柱'],
   ['column', '柱', 'c 軸が水平。上端接弧・外接ハロ・ラテラルアーク'],
-  ['parry', 'Parry', 'c 軸が水平で、側面 2 枚も水平。パリーアーク'],
-  ['lowitz', 'Lowitz', '長い対角線のまわりに傾く板。ローウィッツアーク'],
+  ['parry', 'パリー', 'c 軸が水平で、側面 2 枚も水平。パリーアーク'],
+  ['lowitz', 'ローウィッツ', '長い対角線のまわりに傾く板。ローウィッツアーク'],
 ] as const;
 /** 「設定と結果」で切り替える内容（data-tab） */
 const TABS = [
@@ -89,18 +89,18 @@ const TABS = [
 
         <div data-tab="cry" class="hl-off">
           <div class="ptab">
-            <Row k="pop" name="母集団" nm="母集団" class="chr wide popc">
-              <RowReset label="母集団をプリセットに戻す" />
+            <Row k="pop" name="結晶の種類" nm="結晶の種類" class="chr wide popc">
+              <RowReset label="結晶の種類をプリセットに戻す" />
               <div class="c-sub"><div class="chips" role="group" aria-labelledby="n-pop">
                 {Array.from({ length: MAX_POP }, (_, i) => <button type="button" class="chip" data-i={i} aria-pressed="false" hidden></button>)}
-                <button type="button" class="chip add" id="pop-add" title="母集団の追加">＋</button>
+                <button type="button" class="chip add" id="pop-add" title="結晶の種類の追加">＋</button>
               </div></div>
             </Row>
           </div>
           <div class="hl-one" role="group" aria-labelledby="one-cap">
             <p class="hl-cap" id="one-cap"></p>
             <div class="ptab">
-              <ChoiceRow k="ori" name="姿勢" sub="選んでいる母集団の結晶の向き" choices={ORIENTS} value="plate" layout="chips" />
+              <ChoiceRow k="ori" name="姿勢" sub="選んでいる種類の結晶の向き" choices={ORIENTS} value="plate" layout="chips" />
               <ParamRow d={W} />
               <ParamRow d={TILT} />
               <ParamRow d={ROT} />

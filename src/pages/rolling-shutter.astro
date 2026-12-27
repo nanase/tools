@@ -12,13 +12,13 @@ import { SUBJECTS } from '../tools/rolling-shutter/motion';
 import { CAMS, RPM, RR, SHUTTERS, TE, TG, TM, TR, VB, VC, VG, VT } from '../tools/rolling-shutter/params';
 import Theory from '../tools/rolling-shutter/Theory.astro';
 ---
-<ToolLayout id="rolling-shutter" note="題材は数式と画像で作ったモデルです。走査時間の例は第三者による計測値です。">
+<ToolLayout id="rolling-shutter" note="被写体は数式と画像で作ったモデルです。走査時間の例は第三者による計測値です。">
   <Fragment slot="desc">行ごとに露光の時刻がずれるので、速く動くものはゆがんで写ります。走査線がゆっくり下りる様子をスロー再生で見られます。</Fragment>
 
   <div class="tgrid" data-l="own">
     <Panel hid="hd-img" title="画像" class="a-img" fixed>
       <span slot="aux" class="rs-aux" id="o-key"></span>
-      <div class="chips rs-sub" id="p-sub" role="group" aria-label="題材">
+      <div class="chips rs-sub" id="p-sub" role="group" aria-label="被写体">
         {SUBJECTS.map(([v, l]) => <button type="button" class="chip" data-v={v} aria-pressed={v === 'prop' ? 'true' : 'false'}>{l}</button>)}
       </div>
       <div class="rs-stage" id="st">
@@ -58,7 +58,7 @@ import Theory from '../tools/rolling-shutter/Theory.astro';
       </div>
     </Panel>
 
-    <Panel hid="hd-sub" title="題材" class="a-sub">
+    <Panel hid="hd-sub" title="被写体" class="a-sub">
       <LedToggle slot="aux" id="t-rev" label="逆回転" data-rows="prop" />
       <div class="ptab">
         <div data-rows="prop"><ParamRow d={RPM} /></div>

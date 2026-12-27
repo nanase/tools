@@ -834,7 +834,7 @@ function pngBlob(): Promise<Blob> {
   if (!s || !img) return Promise.reject(new Error('画像がありません'));
   if (s.cand.spec.f !== 'jpeg' && s.cand.spec.f !== 'webp')
     return Promise.resolve(new Blob([s.cand.bytes as Uint8Array<ArrayBuffer>], { type: 'image/png' }));
-  if (!s.rgba) return Promise.reject(new Error('画像を戻せません'));
+  if (!s.rgba) return Promise.reject(new Error('画像を復号できません'));
   const c = document.createElement('canvas');
   c.width = img.w;
   c.height = img.h;
@@ -847,7 +847,7 @@ $('#copyBtn').addEventListener('click', () => {
     return;
   }
   navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob() })]).then(
-    () => toast('画像をコピーしました（PNG の画素として渡ります）'),
+    () => toast('画像をコピーしました（最適化なしの PNG）'),
     () => toast('画像をコピーできませんでした'),
   );
 });

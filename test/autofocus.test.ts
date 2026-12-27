@@ -235,7 +235,7 @@ describe('結果の文', () => {
   it('同じ模様の 1 つ隣を測ってから合ったときは、そのことも伝える', () => {
     const grid = { k: 'grid', name: '縦格子', x: 0, y: 0, u: 5, why: 'grid' as const },
       o: State = { ...base, s: imageAt(5), things: [{ name: '縦格子', u: 5 }], spot: grid };
-    expect(result({ ...o, slip: true })[1]).toContain('1 本隣とのずれ');
+    expect(result({ ...o, slip: true })[1]).toContain('1 本隣の模様とのずれ');
     expect(result(o)[1]).not.toContain('1 本隣');
     expect(result({ ...o, s: imageAt(3) })[0]).toBe('ng');
   });

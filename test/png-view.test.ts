@@ -93,7 +93,7 @@ describe('符号化とファイルの読み取り', () => {
     const e = model(encodeModel(grad(8, 8), 8, 8, { colorType: 6, filter: 'adaptive', level: 6, interlace: false })),
       huge = e.bytes.slice(),
       v = new DataView(huge.buffer);
-    /* 署名 8・長さ 4・種類 4 の後が IHDR の幅と高さ。CRC は読むときに無視する */
+    /* シグネチャ 8・長さ 4・種類 4 の後が IHDR の幅と高さ。CRC は読むときに無視する */
     v.setUint32(16, 65535);
     v.setUint32(20, 65535);
     expect(fileModel(huge)).toEqual({ fail: 'too-large' });

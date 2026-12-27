@@ -378,7 +378,7 @@ function drawCmp(): void {
     r.classList.toggle('top', rank === 1);
     const pv = el.querySelector('.v') as HTMLElement;
     pv.textContent = ps[i] === null ? waitText(S.img) : `${psnrText(ps[i])} dB`;
-    pv.title = '正解との PSNR。拡大は縮めて戻した画像と元の画像、縮小は Lanczos8 の結果との差';
+    pv.title = '正解との PSNR。拡大では縮めて戻した画像と元の画像の差、縮小では Lanczos8 の結果との差';
   });
 }
 
@@ -565,8 +565,8 @@ function barStop(): void {
   bar.playing = false;
   S.playing = false;
   pp.classList.remove('on');
-  pp.title = '倍率を再生';
-  pp.setAttribute('aria-label', '倍率を再生');
+  pp.title = '倍率の変化を再生';
+  pp.setAttribute('aria-label', '倍率の変化を再生');
   barFrames.cancel();
   store('rz-s', S.s);
   schedule();
@@ -757,11 +757,11 @@ function hint(): void {
   $('#rz-hint').textContent =
     S.mode === 'one'
       ? coarse
-        ? '押して拡大鏡　ドラッグで移動　2 本指で倍率'
-        : 'なぞって拡大鏡　ドラッグで移動　ホイールで倍率'
+        ? 'タップで拡大鏡　ドラッグで移動　2 本指で倍率を変更'
+        : 'マウスを乗せて拡大鏡　ドラッグで移動　ホイールで倍率を変更'
       : coarse
-        ? 'ドラッグで全部を移動'
-        : 'ドラッグで全部を移動　ホイールで倍率';
+        ? 'ドラッグですべての画像を移動'
+        : 'ドラッグですべての画像を移動　ホイールで倍率を変更';
 }
 function setMode(v: Mode): void {
   S.mode = v;

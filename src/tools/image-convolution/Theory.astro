@@ -104,7 +104,7 @@ const to = (id: ToolId, t: string) => `<a href="../${id}/">${t}</a>`;
   <li>ガウシアン: ±3σ で打ち切って和を 1 に</li>
   <li>円形ぼけ: マスが円に入る割合を係数に（8 × 8 の点で数える）</li>
   <li>分離可能なカーネル: 横 → 縦の 2 回で計算</li>
-  <li>画像の表示: 線より上が出力で下が入力（「配る」では途中の値）</li>
+  <li>画像の表示: 線より上が出力で下が入力（「入力ごとに配る」では途中の値）</li>
   <li>係数と窓の計算: 大きいカーネルは中央 7 × 7 だけ表示。係数は 1/8 刻み</li>
   <li>メディアンの窓: 3〜7</li>
   <li>月面: NASA SVS の CGI Moon Kit のカラーマップを切り抜いてグレースケールに<Cite n={8} /></li>
@@ -113,7 +113,7 @@ const to = (id: ToolId, t: string) => `<a href="../${id}/">${t}</a>`;
 <h3>出典</h3>
 <Refs>
   <Ref for="集める見方と配る見方（図 24-14）・PSF の例（図 24-3）・3 × 3 のカーネル（図 24-4）・分離可能なカーネル（式 24-1）・2 次元の畳み込み（式 24-3）・FFT による畳み込み">S. W. Smith, <a href="https://www.dspguide.com/ch24.htm" target="_blank" rel="noopener"><i>The Scientist and Engineer’s Guide to Digital Signal Processing</i></a>, California Technical Publishing, 1997, ch. 24 Linear Image Processing</Ref>
-  <Ref for="PSF と MTF（図 25-1）・線像と縁の応答（図 25-3）・モルフォロジー">S. W. Smith, <a href="https://www.dspguide.com/ch25.htm" target="_blank" rel="noopener"><i>The Scientist and Engineer’s Guide to Digital Signal Processing</i></a>, California Technical Publishing, 1997, ch. 25 Special Imaging Techniques</Ref>
+  <Ref for="PSF と MTF（図 25-1）・線広がり関数とエッジ応答（図 25-3）・モルフォロジー">S. W. Smith, <a href="https://www.dspguide.com/ch25.htm" target="_blank" rel="noopener"><i>The Scientist and Engineer’s Guide to Digital Signal Processing</i></a>, California Technical Publishing, 1997, ch. 25 Special Imaging Techniques</Ref>
   <Ref for="相互相関と畳み込みの呼び分け（9.1 節・式 9.6）">I. Goodfellow, Y. Bengio, and A. Courville, <a href="https://www.deeplearningbook.org/contents/convnets.html" target="_blank" rel="noopener"><i>Deep Learning</i></a>, MIT Press, 2016, ch. 9 Convolutional Networks</Ref>
   <Ref for="Sobel の 3 × 3 の勾配の演算子">I. Sobel, “History and Definition of the Sobel Operator,” 2014（1968 年の講演 “An Isotropic 3×3 Image Gradient Operator” の記録）</Ref>
   <Ref for="端の処理（reflect・constant・nearest・wrap）">SciPy, <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.convolve.html" target="_blank" rel="noopener">scipy.ndimage.convolve</a></Ref>

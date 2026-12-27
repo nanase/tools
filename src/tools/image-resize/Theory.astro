@@ -48,7 +48,7 @@ const sinc = (x: string) => fnPar('sinc', x);
 <ul class="tl">
   <li><math><mi>B</mi><mo>=</mo><mn>0</mn></math>: 整数の位置で 0 か 1 になり、1 倍で元の値に一致<Cite n={1} /></li>
   <li><math><mi>B</mi><mo>&gt;</mo><mn>0</mn></math>: 元の値を通らず、1 倍でもぼける</li>
-  <li>負の裾: 段差の両側に行き過ぎ（リンギング）。Mitchell と Netravali はぼけ・リンギング・異方性の兼ね合いを <math><mo stretchy="false">(</mo><mi>B</mi><mo>,</mo><mi>C</mi><mo stretchy="false">)</mo></math> の平面で分類<Cite n={1} /></li>
+  <li>負のローブ: 段差の両側にオーバーシュートが出る（リンギング）。Mitchell と Netravali はぼけ・リンギング・異方性の兼ね合いを <math><mo stretchy="false">(</mo><mi>B</mi><mo>,</mo><mi>C</mi><mo stretchy="false">)</mo></math> の平面で分類<Cite n={1} /></li>
 </ul>
 
 <h3>縮小とアンチエイリアス</h3>
@@ -95,7 +95,7 @@ const sinc = (x: string) => fnPar('sinc', x);
   <li>1 倍の PSNR は表示なし</li>
   <li>PSNR の値は見た目の良さと一致しない。リンギングの目立つ手法が高い値になることもある</li>
   <li>ファイルは長辺 1024 画素に縮めて使用</li>
-  <li>サンプル画像: 月面は NASA の月の高さと色<Cite n={11} />から計算、ほかは自作</li>
+  <li>サンプル画像: 月面は NASA の月の標高と色のデータ<Cite n={11} />から計算、ほかは自作</li>
 </ul>
 
 <h3>出典</h3>
@@ -110,5 +110,5 @@ const sinc = (x: string) => fnPar('sinc', x);
   <Ref for="Scale2x・Scale3x の規則">A. Mazzoleni, <a href="https://www.scale2x.it/algorithm" target="_blank" rel="noopener">Scale2x Algorithm</a></Ref>
   <Ref for="sRGB の変換の式">IEC 61966-2-1:1999, Multimedia systems and equipment – Colour measurement and management – Part 2-1: Default RGB colour space – sRGB</Ref>
   <Ref for="Eagle の規則・EPX の由来">Wikipedia, <a href="https://en.wikipedia.org/wiki/Pixel-art_scaling_algorithms" target="_blank" rel="noopener">Pixel-art scaling algorithms</a></Ref>
-  <Ref for="月の高さと色">E. Wright, <a href="https://svs.gsfc.nasa.gov/4720/" target="_blank" rel="noopener">CGI Moon Kit</a>, NASA's Scientific Visualization Studio, 2019</Ref>
+  <Ref for="月の標高と色のデータ">E. Wright, <a href="https://svs.gsfc.nasa.gov/4720/" target="_blank" rel="noopener">CGI Moon Kit</a>, NASA's Scientific Visualization Studio, 2019</Ref>
 </Refs>

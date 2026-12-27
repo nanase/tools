@@ -270,7 +270,7 @@ describe('GIF', () => {
     expect(b.bad).toBe(0);
     expect(b.stop).toBe('eoi');
   });
-  it('署名や区画の印を壊しても次の区画を探して読む', () => {
+  it('シグネチャやブロックの目印を壊しても次のブロックを探して読む', () => {
     const e = encodeAs('gif', PIC),
       sig = applyOps(e.bytes, [{ kind: 'flip', pos: 0, bit: 0 }]);
     expect(parseGif(sig)).toBeNull();
@@ -279,7 +279,7 @@ describe('GIF', () => {
       broken = applyOps(e.bytes, [{ kind: 'flip', pos: gce.start, bit: 0 }]),
       d = decodeLax('gif', broken);
     expect(d.coverage).toBe(1);
-    expect(d.issues).toContain('区画の並びの乱れ');
+    expect(d.issues).toContain('ブロックの並びの乱れ');
   });
   it('カラーテーブルがないと番号を灰色で描く', () => {
     const w = 8,

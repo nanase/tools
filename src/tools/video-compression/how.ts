@@ -183,7 +183,7 @@ export const STEPS: readonly HowStep[] = [
   {
     h: '残差',
     fig: fig('今のブロックからコピーしたブロックを引き、違う画素だけが残る図', residual()),
-    p: 'コピーしても残る違いです。',
+    p: 'コピーしたブロックと今のブロックの差です。',
     anim: 4,
   },
   {

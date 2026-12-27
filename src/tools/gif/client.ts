@@ -86,7 +86,7 @@ function syncRows(): void {
   const m = M as Model,
     asIs = m.asIs;
   cl$.setOff(asIs, '元のファイルのまま');
-  di$.setOff(asIs || (m.exact && m.used !== null), asIs ? '元のファイルのまま' : '色が上限以下');
+  di$.setOff(asIs || (m.exact && m.used !== null), asIs ? '元のファイルのまま' : '色数が上限以下');
   const multi = m.n > 1;
   $('#lz-fr').hidden = !multi;
   $('#save').toggleAttribute('disabled', asIs);
@@ -397,7 +397,7 @@ onThemeChange(() => {
 /* ---------- ファイル ---------- */
 const FAIL: Record<Fail, string> = {
   'not-gif': 'GIF として読めませんでした。',
-  'too-big': `画面が大きすぎます（${cnt(MAX_PIXELS)} 画素まで）`,
+  'too-big': `画像が大きすぎます（${cnt(MAX_PIXELS)} 画素まで）`,
   'no-frame': 'フレームがありません。',
 };
 const isGif = (b: Uint8Array): boolean => b.length >= 3 && b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46;
@@ -430,7 +430,8 @@ async function loadFile(f: File): Promise<void> {
     open();
   } catch (e) {
     ms.className = 'msg er';
-    const m = e instanceof Error && Object.values(FAIL).includes(e.message) ? e.message : '画像として読めませんでした。';
+    const m =
+      e instanceof Error && Object.values(FAIL).includes(e.message) ? e.message : '画像として読めませんでした。';
     ms.textContent = `${f.name}: ${m}`;
   }
 }

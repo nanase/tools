@@ -18,7 +18,7 @@ const alb = (a: string, r: string) => `<math><mn>${a}</mn><mo>÷</mo><msup><mn>$
 </ol>
 <p>射出瞳は絞りを後ろのレンズ越しに見た像です。</p>
 <h4>各面での計算</h4>
-<p>各面では球面との交点を求め、交点でスネルの法則に従って屈折させます<Cite n={2} />。有効径の外や絞りの羽根の外に当たった光線は捨てます（けられ）。</p>
+<p>各面では球面との交点を求め、交点でスネルの法則に従って屈折させます<Cite n={2} />。有効径の外や絞りの開口の外に当たった光線は捨てます（けられ）。</p>
 <dl class="syms">
   <dt><math><mi>z</mi></math></dt><dd>面の頂点の位置</dd>
   <dt><math><mi>c</mi><mo>=</mo><mn>1</mn><mo>/</mo><mi>R</mi></math></dt><dd>面の曲率</dd>
@@ -63,7 +63,7 @@ const alb = (a: string, r: string) => `<math><mn>${a}</mn><mo>÷</mo><msup><mn>$
   <math display="block"><mfrac><mi>E</mi><msub><mi>E</mi><mn>0</mn></msub></mfrac><mo>=</mo><mfrac><mn>1</mn><mrow><mi>π</mi><msup><msup><mi>r</mi><mo>′</mo></msup><mn>2</mn></msup></mrow></mfrac><mo>∫</mo><mfrac><mi>L</mi><msub><mi>L</mi><mn>0</mn></msub></mfrac><msup><mi>cos</mi><mn>4</mn></msup><mi>θ</mi><mspace width="0.17em"/><mi>d</mi><mi>A</mi></math>
 </div>
 <p>レンズを通らない光線をなるべく調べずに済むよう、射出瞳の面で点を置く範囲（長方形）をセンサの点ごとにあらかじめ実光線で求めておきます。</p>
-<p>明るさは中心の点が近軸の射出瞳の径 <math><mn>2</mn><msup><mi>r</mi><mo>′</mo></msup></math> で受ける照度で割ります。これで F 値を変えても中心の明るさがそろいます。カメラの自動露出と同じです。</p>
+<p>明るさは、画面の中心の点が近軸の射出瞳（径 <math><mn>2</mn><msup><mi>r</mi><mo>′</mo></msup></math> ）から受ける照度で割ります。これで F 値を変えても中心の明るさがそろいます。カメラの自動露出と同じです。</p>
 <p>「露出」ではこの明るさに 2<sup>EV</sup> を掛けます。積算した光の量はそのままで、表示だけを変えます。ボケと被写界深度は変わりません。</p>
 <p>周辺が暗くなるのは、この重みに加えて斜めの光束が前後のレンズの縁でけられるためです。</p>
 
@@ -86,7 +86,7 @@ const alb = (a: string, r: string) => `<math><mn>${a}</mn><mo>÷</mo><msup><mn>$
   <math display="block"><mi>m</mi><mo>=</mo><mo>−</mo><mfrac><msub><mi>s</mi><mi mathvariant="normal">i</mi></msub><msub><mi>s</mi><mi mathvariant="normal">o</mi></msub></mfrac></math>
 </div>
 <h4>F 値と絞り</h4>
-<p>F 値は無限遠のときの入射瞳の径 <math><mi>D</mi></math> で決めます。近づくほど、実際の明るさを表す実効 F 値 <math><msub><mi>N</mi><mi mathvariant="normal">w</mi></msub></math> が暗くなります<Cite n={4} />。<math><msub><mi>N</mi><mi mathvariant="normal">w</mi></msub></math> は軸上の周辺光線の像側の傾き <math><msup><mi>u</mi><mo>′</mo></msup></math> から求めます。</p>
+<p>F 値は無限遠のときの入射瞳の径 <math><mi>D</mi></math> で決めます。被写体に近づくほど、実際の明るさを表す実効 F 値 <math><msub><mi>N</mi><mi mathvariant="normal">w</mi></msub></math> が大きく（暗く）なります<Cite n={4} />。<math><msub><mi>N</mi><mi mathvariant="normal">w</mi></msub></math> は軸上の周辺光線の像側の傾き <math><msup><mi>u</mi><mo>′</mo></msup></math> から求めます。</p>
 <p>絞り羽根 <math><mi>n</mi></math> 枚の正多角形は、円と面積が等しくなるように外接円の半径 <math><msub><mi>R</mi><mi>n</mi></msub></math> にします。開放では羽根が引っ込んで円になるとしています。</p>
 <div class="eqs">
   <math display="block"><mi>N</mi><mo>=</mo><mfrac><mi>f</mi><mi>D</mi></mfrac></math>
@@ -154,7 +154,7 @@ const alb = (a: string, r: string) => `<math><mn>${a}</mn><mo>÷</mo><msup><mn>$
   <li>3 色が重なる所は白く、ずれた所は色が残る</li>
   <li>強い所と弱い所の両方が見えるように、明るさは対数に近い濃さで表す</li>
   <li><b>球面収差の曲線</b>: 軸上の光線が光軸を横切る位置のセンサからのずれ</li>
-  <li><b>非点収差の曲線</b>: 主光線の近くの子午・球欠の光線が集まる位置のセンサからのずれ</li>
+  <li><b>非点収差の曲線</b>: 主光線の近くの子午（T）・球欠（S）の光線が集まる位置のセンサからのずれ</li>
 </ul>
 
 <h3>断面図の光</h3>
@@ -181,7 +181,7 @@ const alb = (a: string, r: string) => `<math><mn>${a}</mn><mo>÷</mo><msup><mn>$
     </tbody>
   </table>
 </div>
-<p>物体側ではどの波長も同じ光線で、面で屈折するたびに波長ごとの屈折率の違いで分かれます。レンズ全体の図ではこの差が 1 画素に満たないことが多いので、下にセンサの付近を拡大した図を置きます。拡大の倍率は縦と横で別々です。「d 線」に切り替えると d 線だけで追跡し、軸上の光束を CH1、隅への光束を CH2 の色で描きます。</p>
+<p>物体側ではどの波長も同じ光線で、面で屈折するたびに波長ごとの屈折率の違いで分かれます。レンズ全体の図ではこの差が 1 画素に満たないことが多いので、下にセンサの付近を拡大した図を置きます。拡大の倍率は縦と横で別々です。「d 線」に切り替えると d 線だけで追跡し、軸上の光束と隅への光束を別々の色で描きます。</p>
 <ul class="tl">
   <li><b>中心の図のマーク</b>: 波長ごとの近軸のピントの位置（軸上色収差）</li>
   <li><b>隅の図のマーク</b>: 波長ごとの主光線がセンサに当たる高さ（倍率色収差）</li>
@@ -198,7 +198,7 @@ const alb = (a: string, r: string) => `<math><mn>${a}</mn><mo>÷</mo><msup><mn>$
   <li><b>山並みと町の灯</b>: 無限遠</li>
   <li><b>空の月と惑星</b>: 次の節</li>
 </ul>
-<p>物体は、昼と夕暮れは空と 1 つの向きからの光、夕暮れと夜は街灯や窓の灯りにも照らされているとして計算します。光線が物体に当たった点から、鏡の向き・光源・空のどれかへもう 1 本の光線を伸ばし、影と映り込みを求めます。</p>
+<p>物体は、昼と夕暮れには空の光と 1 つの向きからの光に、夕暮れと夜には街灯や窓の灯りにも照らされているとして計算します。光線が物体に当たった点から、正反射の向き・光源・空のどれかへもう 1 本の光線を伸ばし、影と映り込みを求めます。</p>
 
 <h3>空の天体</h3>
 <p>空には満月・金星・火星・木星とガリレオ衛星・環のある土星・天王星と ε 環を無限遠に置いています。見かけの大きさは赤道半径と地球からの距離で決めます<Cite n={7} />。惑星は扁平率のぶん縦に縮めています。</p>

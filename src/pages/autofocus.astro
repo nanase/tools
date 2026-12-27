@@ -12,14 +12,14 @@ import { LONGEST } from '../tools/autofocus/say';
 import { SCENES } from '../tools/autofocus/scenes';
 import Theory from '../tools/autofocus/Theory.astro';
 ---
-<ToolLayout id="autofocus" note="像と信号は焦点距離 85 mm の薄いレンズ 1 枚として計算しています。レンズの速さとノイズの大きさは仮の値です。写真は実写と 3D の描画を距離ごとに重ねて作りました。">
+<ToolLayout id="autofocus" note="像と信号は焦点距離 85 mm の薄いレンズ 1 枚として計算しています。レンズを動かす速さとノイズの大きさは仮の値です。写真は実写と 3D の描画を距離ごとに重ねて作りました。">
   <Fragment slot="desc">ピントが外れているとレンズの左側と右側を通った光は別々の位置に像を作ります。そのずれを測るとレンズを動かす向きと量が一度に決まります。</Fragment>
 
   <div class="tgrid">
     <div class="af-g">
       <Panel hid="hd-cam" title="カメラの画面" fixed>
         <Fragment slot="aux"><span class="af-lab" aria-hidden="true">写真</span><Seg id="af-scene" label="写真" choices={SCENES.map((s) => [s.k, s.name] as const)} value={SCENES[0].k} nosave /></Fragment>
-        <div class="af-spots chips" id="af-spots" role="group" aria-label="合わせる場所">
+        <div class="af-spots chips" id="af-spots" role="group" aria-label="ピントを合わせる場所">
           <span class="af-lab" aria-hidden="true">合わせる場所</span>
           {SCENES.map((c, i) => c.spots.map((s, j) => <button type="button" class="chip" data-s={c.k} data-k={s.k} hidden={i > 0} aria-pressed={i + j === 0 ? 'true' : 'false'}>{s.name}</button>))}
         </div>

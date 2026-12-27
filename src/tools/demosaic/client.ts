@@ -372,7 +372,7 @@ function calc(): void {
     });
     cmpSvg.innerHTML = `<circle cx="60" cy="60" r="${(8 + (info.t / mx) * R).toFixed(1)}" class="ct"/>${bars}`;
     cmpW.hidden = false;
-    eq(`閾値 T = <b>${b8(info.t)}</b>`);
+    eq(`しきい値 T = <b>${b8(info.t)}</b>`);
     eq(`T 以下の ${info.sel.length} 方向　${nm} = <b>${b8(resRaw[t])}</b>`);
   } else {
     const s = ahdInfo(),

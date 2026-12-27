@@ -23,8 +23,6 @@ describe('skyNotice', () => {
 
   it('そのほかの失敗は、理由を添えて準備ができなかったと出す（前の文言のまま）', () => {
     expect(skyNotice(new Error('link log'), 'main')).toBe('空を準備できませんでした（Error: link log）。');
-    expect(skyNotice(new Error('link log'), 'compare')).toBe(
-      '計算した空を準備できませんでした（Error: link log）。',
-    );
+    expect(skyNotice(new Error('link log'), 'compare')).toBe('計算した空を準備できませんでした（Error: link log）。');
   });
 });

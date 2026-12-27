@@ -10,7 +10,11 @@ export const SRCS = [
 
 /** サンプル画像（lib/imgfmt/png/samples の SAMPLES と同じ順） */
 export const SAMPLE_CHOICES = [
-  ['chart', 'テスト画像', '6 段の棚に並べた物。上の 5 段は順に Sub・Up・Paeth・Average・None が向き、いちばん下は繰り返しが多く一致が効く'],
+  [
+    'chart',
+    'テスト画像',
+    '6 段の棚に並べた物。上の 5 段は順に Sub・Up・Paeth・Average・None が向き、いちばん下は繰り返しが多く一致が効く',
+  ],
   ['photo', '写真風', '滑らかな空と山にわずかなノイズ。PNG が苦手な画像'],
   ['screen', '画面', 'ウィンドウの重なるデスクトップ。16 色でパレットにでき、一致が長い'],
   ['illust', '島', '斜め上から見た島のミニチュア。水・雲・影が半透明。16 色でパレット可'],

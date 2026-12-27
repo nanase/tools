@@ -54,7 +54,7 @@ export interface Encoded {
 /** PNG の区画（チャンクごと） */
 export function pngParts(bytes: Uint8Array): Part[] {
   const d = decodePng(bytes, { tolerant: true, ignoreCrc: true, trace: false, maxPixels: MAX_PIXELS }),
-    parts: Part[] = [{ name: '署名', start: 0, end: 8, data: false }];
+    parts: Part[] = [{ name: 'シグネチャ', start: 0, end: 8, data: false }];
   for (const c of d.chunks) {
     const last = parts[parts.length - 1],
       end = c.offset + 12 + c.length;
@@ -147,7 +147,7 @@ export interface Decoded {
 }
 
 const PNG_NAMES: Partial<Record<PngReason, string>> = {
-  signature: '署名の不一致',
+  signature: 'シグネチャの不一致',
   truncated: 'チャンクの途切れ',
   'chunk-length': 'チャンクの長さの不正',
   'chunk-type': 'チャンクの種類の不正',
@@ -224,9 +224,9 @@ function decodeGifLax(b: Uint8Array): Decoded {
   if (!g) return { ...none, issues: ['長さ不足'] };
   const issues: string[] = [],
     f = g.frames[0];
-  if (!/^GIF8[79]a$/.test(g.version)) issues.push('署名の不一致');
-  if (g.brokenAt >= 0) issues.push('区画の並びの乱れ');
-  if (!f) return { ...none, issues: uniq([...issues, '画像の区画なし']) };
+  if (!/^GIF8[79]a$/.test(g.version)) issues.push('シグネチャの不一致');
+  if (g.brokenAt >= 0) issues.push('ブロックの並びの乱れ');
+  if (!f) return { ...none, issues: uniq([...issues, '画像のブロックなし']) };
   const W = Math.max(g.w, f.x + f.w),
     H = Math.max(g.h, f.y + f.h);
   if (!f.w || !f.h || !W || !H) return { ...none, issues: uniq([...issues, '大きさ 0']) };

@@ -5,11 +5,11 @@ import Refs from '@components/Refs.astro';
 // 動作原理と式（下書き。画面の案が決まったら、画面の名前と合わせて直す）
 ---
 <h3>星の像</h3>
-<p>星は十分に遠いので、望遠鏡には平らな波面の光が入ります。焦点面の像は開口を通った光の場のフーリエ変換の強度です（フラウンホーファー回折）<Cite n={[1, 2]} />。マスクは開口の光の場に掛ける透過率の分布として表します。</p>
+<p>星は十分に遠いので、望遠鏡には平面波が入ります。焦点面の像は開口を通った光の複素振幅のフーリエ変換の強度です（フラウンホーファー回折）<Cite n={[1, 2]} />。マスクは開口での複素振幅に掛ける透過率の分布として表します。</p>
 <ol class="flow" aria-label="星の像を作る流れ">
   <li><b>開口とマスク</b><span>透過率 <math><mi>t</mi></math>（0〜1）を格子に描く</span></li>
   <li><b>ピントのずれの位相</b><span>波長ごとに掛ける</span></li>
-  <li><b>2 次元 FFT</b><span>焦点面の光の場</span></li>
+  <li><b>2 次元 FFT</b><span>焦点面での複素振幅</span></li>
   <li><b>強度を足す</b><span>波長ごとの色の重みで</span></li>
   <li><b>カメラの画素</b><span>面積で積分し、シーイングで広げる</span></li>
 </ol>
@@ -35,7 +35,7 @@ import Refs from '@components/Refs.astro';
   <li>色: CIE 1931 の等色関数の近似で XYZ に直し、sRGB にする<Cite n={4} /></li>
   <li>白の基準: 6500 K の星を白にする</li>
 </ul>
-<p>焦点面の画素の角度 <math><mi>α</mi></math> をすべての波長でそろえるため、開口のサンプル間隔 <math><mi>Δ</mi><mi>ξ</mi></math> を波長ごとに変えます。<math><mi>K</mi></math> は FFT の大きさです。</p>
+<p>焦点面の 1 画素あたりの角度 <math><mi>α</mi></math> をすべての波長でそろえるため、開口のサンプル間隔 <math><mi>Δ</mi><mi>ξ</mi></math> を波長ごとに変えます。<math><mi>K</mi></math> は FFT の大きさです。</p>
 <div class="eqs">
   <math display="block"><mi>Δ</mi><mi>ξ</mi><mo>=</mo><mfrac><mi>λ</mi><mrow><mi>K</mi><mi>α</mi></mrow></mfrac></math>
   <math display="block"><msub><mi>s</mi><mi>m</mi></msub><mo>=</mo><mi>m</mi><mfrac><mrow><mi>λ</mi><mi>f</mi></mrow><mi>p</mi></mfrac><mo>=</mo><mi>m</mi><mi>λ</mi><mi>B</mi><mo>,</mo><mspace width="1em"/><mi>B</mi><mo>=</mo><mfrac><mi>f</mi><mi>p</mi></mfrac></math>
@@ -48,14 +48,14 @@ import Refs from '@components/Refs.astro';
     <thead><tr><th scope="col">マスク</th><th scope="col">開口の模様</th><th scope="col">既定値</th><th scope="col">ピントが合ったとき</th></tr></thead>
     <tbody>
       <tr><th scope="row">バーティノフ<Cite n={[5, 6]} /></th><td>半円にスリット、残りの四分円 2 つに ±θ 傾けたスリット</td><td>θ = 20°、周期 f/150</td><td>中央の光条が X の交点を通る</td></tr>
-      <tr><th scope="row">トライ・バーティノフ<Cite n={7} /></th><td>120° の扇 3 つに、それぞれバーティノフの模様</td><td>θ = 10°、周期 f/150</td><td>3 組がそろって合う（光軸が合っているとき）</td></tr>
+      <tr><th scope="row">トライ・バーティノフ<Cite n={7} /></th><td>120° の扇 3 つに、それぞれバーティノフの模様</td><td>θ = 10°、周期 f/150</td><td>3 組の光条が同時に合う（光軸が合っているとき）</td></tr>
       <tr><th scope="row">キャリー<Cite n={8} /></th><td>四分円 4 つに斜めのスリット。左右で開きが違う</td><td>開き 12° と 10°</td><td>2 つの X が対称に重なる</td></tr>
       <tr><th scope="row">ハルトマン<Cite n={9} /></th><td>穴 3 つ</td><td>穴の径 0.36 <i>R</i></td><td>3 つの像が 1 つになる</td></tr>
       <tr><th scope="row">シャイナー<Cite n={10} /></th><td>穴 2 つ</td><td>穴の径 0.36 <i>R</i></td><td>2 つの像が 1 つになる</td></tr>
     </tbody>
   </table>
 </div>
-<p>バーティノフマスクは P. Bahtinov が 2005 年に考えました。斜めのスリットの角度は本人が「約 20°」と書いています<Cite n={5} />。周期（スリットと桟を合わせた幅）を焦点距離の 1/150〜1/200 にする目安は、2008 年に英語圏へ紹介した D. Sakva によります<Cite n={6} />。</p>
+<p>バーティノフマスクは P. Bahtinov が 2005 年に考えました。斜めのスリットの角度は本人が「約 20°」と書いています<Cite n={5} />。周期（スリットと桟を合わせた幅）を焦点距離の 1/150〜1/200 にする目安は、2008 年にこのマスクを英語圏へ紹介した D. Sakva によります<Cite n={6} />。</p>
 
 <h3>光条のずれとピントのずれ</h3>
 <p>開口の一部 <math><msub><mi>S</mi><mi>j</mi></msub></math> を通った光の像は、ピントがずれると、その部分の重心 <math><msub><mi mathvariant="bold">c</mi><mi>j</mi></msub></math> に比例してずれます。格子の回折光は格子の向きに並ぶので、区画ごとの光条は「ずれた点を通り、格子の向きに伸びる直線」になります。</p>
@@ -88,7 +88,7 @@ import Refs from '@components/Refs.astro';
 <p>画像のマスクは画像の明るさをしきい値で白と黒に分け、光を通す側の透過率を 1 にします。「円の中だけ」は鏡筒の円い口の中に重ね、「画像のまま」は画像の正方形をそのまま開口にします。</p>
 
 <h3>ピントが合っているとみなす範囲</h3>
-<p>波面のずれが 1/4 波長（レイリーの基準）までなら、ピントが合っているとみなします<Cite n={3} />。この範囲は臨界焦点範囲とも呼ばれます。出典によって定数が 2〜3 倍違うので、計算結果にはどの定数を使ったかを添えます。</p>
+<p>波面のずれが 1/4 波長（レイリーの 1/4 波長則）までなら、ピントが合っているとみなします<Cite n={3} />。この範囲は臨界焦点範囲とも呼ばれます。出典によって定数が 2〜3 倍違うので、計算結果にはどの定数を使ったかを添えます。</p>
 <div class="eqs">
   <math display="block"><mo>|</mo><mi>Δ</mi><mi>z</mi><mo>|</mo><mo>≤</mo><mn>2</mn><mi>λ</mi><msup><mi>N</mi><mn>2</mn></msup></math>
 </div>
@@ -152,7 +152,7 @@ import Refs from '@components/Refs.astro';
   <li>画像のマスク: 画像を 512 × 512 の正方形に収め（縦横比は保ち、余りと透明な所は黒）、しきい値の前後 ±4 % の明るさで境目をぼかす。開き直したときのため、256 × 256 にした明るさをブラウザに保存する</li>
   <li>JWST の形: セグメントの形の誤差は入れず、支柱は中心を通る直線とした。副鏡の影は中央の穴に収まるので描かない</li>
   <li>二重星: 主星を光軸に、伴星を位置角 60°（上から右回り）に置く</li>
-  <li>星団: 決まった乱数で 90 個。中心に集まるプラマーの分布（半径は幅の 1/8）で、0〜7 等、3500〜15000 K<Cite n={17} /></li>
+  <li>星団: 決まった乱数で 90 個。中心に集まるプラマー分布（半径は幅の 1/8）で、0〜7 等、3500〜15000 K<Cite n={17} /></li>
   <li>光源の画像: 長い辺を 1024 画素までに縮め、透明な所は黒とする。開き直したときのため、長い辺 512 画素の JPEG をブラウザに保存する</li>
   <li>光源の画像の明るさ: 白い所の 1 平方秒角あたりの等級。カメラの 1 画素には、その等級の星の光に画素の面積（平方秒角）を掛けた光が入る</li>
 </ul>
@@ -161,13 +161,13 @@ import Refs from '@components/Refs.astro';
 <Refs>
   <Ref for="フラウンホーファー回折、点像の強度">J. W. Goodman, <i>Introduction to Fourier Optics</i>, 3rd ed., Roberts &amp; Company, 2005</Ref>
   <Ref for="バーティノフマスクを付けた望遠鏡の像のフーリエ光学による計算、波長ごとの像の和">J. A. van den Born, W. Jellema and E. Dijkstra, “Demonstration of an imaging technique for the measurement of PSF elongation caused by Atmospheric Dispersion,” <i>Mon. Not. R. Astron. Soc.</i>, vol. 512, no. 4, pp. 5812–5822, 2022, doi:10.1093/mnras/stac845</Ref>
-  <Ref><Fragment slot="for">ピントのずれの波面 <math><msub><mi>W</mi><mn>020</mn></msub></math>、レイリーの基準による焦点深度</Fragment>J. C. Wyant and K. Creath, “Basic Wavefront Aberration Theory for Optical Metrology,” in <i>Applied Optics and Optical Engineering</i>, vol. XI, Academic Press, 1992, pp. 1–53</Ref>
+  <Ref><Fragment slot="for">ピントのずれの波面 <math><msub><mi>W</mi><mn>020</mn></msub></math>、レイリーの 1/4 波長則による焦点深度</Fragment>J. C. Wyant and K. Creath, “Basic Wavefront Aberration Theory for Optical Metrology,” in <i>Applied Optics and Optical Engineering</i>, vol. XI, Academic Press, 1992, pp. 1–53</Ref>
   <Ref for="等色関数の近似（多峰の区分ガウス）">C. Wyman, P.-P. Sloan and P. Shirley, “Simple Analytic Approximations to the CIE XYZ Color Matching Functions,” <i>J. Comput. Graph. Tech.</i>, vol. 2, no. 2, pp. 1–11, 2013</Ref>
   <Ref for="バーティノフマスクの考案、斜めのスリットの角度">P. Bahtinov,「フォーカシングマスクの一案」（原題はロシア語）, astronomy.ru フォーラム topic 10421, 2005-09-22</Ref>
   <Ref for="周期の目安 f/s = 150〜200">D. Sakva, “Revolutionary new way of focusing! No less!,” Cloudy Nights, 2008-07-27</Ref>
   <Ref for="トライ・バーティノフマスクの形と角度">C. Y. Tan, “A Tri-Bahtinov mask for SCT collimation and focusing,” Cloudy Nights, 2016-05-07、生成プログラムは GitHub cytan299/tribahtinov</Ref>
   <Ref for="キャリー・マスクの形と角度">“Carey Mask,” geoastro.co.uk, 2009-03-26</Ref>
-  <Ref for="ハルトマンの方法">J. Hartmann, “Objektivuntersuchungen,” <i>Zeitschrift für Instrumentenkunde</i>, vol. 24, pp. 1–21, 33–47, 97–117, 1904</Ref>
+  <Ref for="ハルトマン法">J. Hartmann, “Objektivuntersuchungen,” <i>Zeitschrift für Instrumentenkunde</i>, vol. 24, pp. 1–21, 33–47, 97–117, 1904</Ref>
   <Ref for="シャイナーの円板">C. Scheiner, <i>Oculus, hoc est: Fundamentum opticum</i>, 1619, Lib. I, Pars II, Cap. V</Ref>
   <Ref for="解析ソフトの光条のずれの式と合焦の判定">N. Noordhoek, Bahtinov Grabber V17.0, 2011（ソースは GitHub wytsep/bahtinov-grabber に保存されたもの）</Ref>
   <Ref for="モファット分布の β = 4.765">I. Trujillo, J. A. L. Aguerri, J. Cepa and C. M. Gutiérrez, “The effects of seeing on Sérsic profiles – II. The Moffat PSF,” <i>Mon. Not. R. Astron. Soc.</i>, vol. 328, no. 3, pp. 977–985, 2001</Ref>
@@ -175,5 +175,5 @@ import Refs from '@components/Refs.astro';
   <Ref for="JWST の主鏡のセグメント">M. W. McElwain et al., “The James Webb Space Telescope Mission: Optical Telescope Element Design, Development, and Performance,” <i>Publ. Astron. Soc. Pac.</i>, vol. 135, 058001, 2023, doi:10.1088/1538-3873/acada0</Ref>
   <Ref for="JWST の星の像の光条（6 本と、縦の支柱による横の 2 本）">J. Rigby et al., “The Science Performance of JWST as Characterized in Commissioning,” <i>Publ. Astron. Soc. Pac.</i>, vol. 135, 048001, 2023, doi:10.1088/1538-3873/acb293</Ref>
   <Ref for="JWST の開口のモデル（セグメントの大きさ・隙間・支柱の幅と向き）">prysm documentation, “Segmented Systems”（prysm.readthedocs.io）</Ref>
-  <Ref for="星団の星の分布（プラマーの分布）">H. C. Plummer, “On the problem of distribution in globular star clusters,” <i>Mon. Not. R. Astron. Soc.</i>, vol. 71, no. 5, pp. 460–470, 1911, doi:10.1093/mnras/71.5.460</Ref>
+  <Ref for="星団の星の分布（プラマー分布）">H. C. Plummer, “On the problem of distribution in globular star clusters,” <i>Mon. Not. R. Astron. Soc.</i>, vol. 71, no. 5, pp. 460–470, 1911, doi:10.1093/mnras/71.5.460</Ref>
 </Refs>

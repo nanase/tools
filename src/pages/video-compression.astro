@@ -21,7 +21,7 @@ const I_FRAME = '<span class="vc-i">I</span> フレーム',
   WAY = { intra: `すべて ${I_FRAME}`, ...NAME } as const;
 const QUALITY = ['高', '中', '低', '最低'];
 ---
-<ToolLayout id="video-compression" note="データ量は H.264 などを簡単にした計算の値です。">
+<ToolLayout id="video-compression" note="データ量は、H.264 などを簡略化した方式で計算した値です。">
   <Fragment slot="desc">隣り合うコマはほとんど同じです。前のコマをコピーし、残った差（残差）だけを記録するとデータが減ります。動きベクトルの線は、実際のずれの 4 倍の長さです。</Fragment>
 
   <div class="tgrid vc-pg">

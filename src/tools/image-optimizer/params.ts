@@ -44,10 +44,10 @@ export type FormatSel = (typeof FORMATS)[number][0];
 /** 減色した PNG を候補に入れるか */
 export const QUANTS = [
   ['on', '使う', '色を 256 色以下に減らした PNG も候補にする'],
-  ['off', '使わない', 'PNG は元の色のまま（可逆）だけ'],
+  ['off', '使わない', 'PNG の候補は元の色のまま（可逆）だけにする'],
 ] as const;
 
-/** 透明な所を塗る色（透明を持てない JPEG と、PSNR を測るとき） */
+/** 透明な所を塗る色（透明を扱えない JPEG と、PSNR を測るとき） */
 export const BGS = [
   ['white', '白', '透明な所を白で塗る'],
   ['black', '黒', '透明な所を黒で塗る'],

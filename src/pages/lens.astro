@@ -49,7 +49,7 @@ import Theory from '../tools/lens/Theory.astro';
         </div></div>
         <div class="mp-vw-c">
           <div class="ptab">
-            <ChoiceRow k="lens" name="レンズの種類" sub="公開されたレンズデータ。出典は「レンズデータ」に記載。選ぶと焦点距離が 35 mm 判で設計の画角になる値に変わる" choices={LENSES.map((l) => [l.v, l.ab, l.sub] as const)} value="dgauss" layout="chips" msg />
+            <ChoiceRow k="lens" name="レンズの種類" sub="公開されたレンズデータ。出典は「レンズデータ」に記載。選ぶと、35 mm 判で設計どおりの画角になる焦点距離に変わる" choices={LENSES.map((l) => [l.v, l.ab, l.sub] as const)} value="dgauss" layout="chips" msg />
             <ChoiceRow k="cmp" name="レンズの収差" sub="収差なし: 同じ焦点距離・F 値・ピントの収差のない薄いレンズ" choices={[['rx', '設計どおり', 'レンズデータどおりの光線追跡'], ['ideal', '収差なし', '同じ焦点距離・F 値・ピントの収差のない薄いレンズ']]} value="rx" />
             <ChoiceRow k="fm" name="ピント合わせ" sub="AF: 向き・焦点距離・レンズを変えるたびに合わせ直し。MF: 映像をクリックしたときだけ。AF 枠が緑なら被写界深度の中" choices={[['af', 'AF', 'オートフォーカス'], ['mf', 'MF', 'マニュアルフォーカス']]} value="af" />
             <ChoiceRow k="zm" name="拡大" sub="ピントを合わせた点（AF 枠）を中心にセンサの一部を拡大" choices={ZOOMS.map((z) => [z, `×${z}`] as const)} value={1} />
@@ -70,8 +70,8 @@ import Theory from '../tools/lens/Theory.astro';
       <Panel hid="hd-sec" title="レンズの断面と光線" class="a-sec">
         <Seg slot="aux" id="p-sw" label="光線の波長" choices={[['spec', '可視光', '400〜700 nm の可視光（20 nm ごとの 16 波長）'], ['d', 'd 線', 'd 線（587.6 nm）だけ']]} value="spec" />
         <div class="sbar">
-          <span class="stag sec-d" hidden><i class="sw" aria-hidden="true"></i>CH1 軸上の光束</span>
-          <span class="stag sec-d sec-k" hidden><i class="sw c2" aria-hidden="true"></i>CH2 隅への光束</span>
+          <span class="stag sec-d" hidden><i class="sw" aria-hidden="true"></i>軸上の光束</span>
+          <span class="stag sec-d sec-k" hidden><i class="sw c2" aria-hidden="true"></i>隅への光束</span>
           <span class="stag sec-d" hidden>λ <b>587.6 nm</b></span>
           <span class="stag sec-s"><i class="sw spec" aria-hidden="true"></i>λ <b>400〜700 nm</b>（マークは h・g・F・e・d・C・r 線）</span>
           <span class="stag" id="sec-st"></span>

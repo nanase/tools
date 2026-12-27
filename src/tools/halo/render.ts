@@ -112,7 +112,7 @@ export class HaloRenderer {
   private skyKey = '';
   private expo = 1;
   private expoOnly = 1;
-  /** 回折の広がりの代表（母集団の径の平均）[rad] */
+  /** 回折の広がりの代表（結晶の種類ごとの径の平均）[rad] */
   private sd = 0.02;
   /** ためた光線の数 */
   rays = 0;
@@ -264,7 +264,7 @@ export class HaloRenderer {
     this.rays = 0;
   }
 
-  /** 結晶の母集団と、2 個目の結晶に当たる確率（積算はやり直す） */
+  /** 結晶の種類と、2 個目の結晶に当たる確率（積算はやり直す） */
   setCrystals(pops: Population[], p2: number): void {
     const gl = this.gl,
       act = pops.filter((p) => p.w > 0).slice(0, MAX_POP),
