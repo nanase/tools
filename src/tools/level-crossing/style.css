@@ -28,7 +28,7 @@
 .lxg-bar .lxg-gap{flex:1;pointer-events:none}
 .lxg-pk .pk-b::after{margin-top:4px;transform:rotate(225deg)}
 .lxg-pk .pk-b[aria-expanded="true"]::after{margin-top:-4px;transform:rotate(45deg)}
-.lxg-pk .pk-l{top:auto;bottom:calc(100% + 6px);width:max-content;max-height:min(520px,60dvh);overflow:auto;border-color:transparent;border-radius:11px;background:var(--vf-shade-2);color:var(--vf-tag-ink)}
+.lxg-pk .pk-l{top:auto;bottom:calc(100% + 6px);width:max-content;max-height:min(520px,60dvh);overflow:auto;border-color:transparent;border-radius:11px;background:var(--vf-screen);color:var(--vf-tag-ink)}
 /* 右のメニューは、操作の並びの右端にそろえて映像の端から離す */
 #lxg-if{position:static}
 #lxg-if .pk-l{right:0;left:auto}
