@@ -1,5 +1,5 @@
 /**
- * サイフォンのページの入口。開いた直後から選んだ例が動き、毎フレーム模型を進めて断面図とグラフを描き直す。
+ * サイフォンのページのエントリポイント。開いた直後から選んだ例が動き、毎フレーム、モデルを進めて断面図とグラフを描き直す。
  * 動きを減らす設定のときは停止した状態で開く
  */
 
@@ -24,7 +24,7 @@ import { DEFAULTS, makeSim, rebuild, retune, run, start, type Vals } from './sim
 initToolPage();
 
 const root = $('#sf');
-/** 形が変わる行（変えたら模型を作り直す） */
+/** 形が変わる行（変えたらモデルを作り直す） */
 const SHAPE = new Set<PKey>(['kst', 'kd', 'atip', 'ad', 'cc', 'ht']);
 const st = {
   sc: SCENES[0] as Scene,
@@ -216,7 +216,7 @@ const metricHtml = (names: string[]) =>
 function metricsFrame(): void {
   $('#sf-m').innerHTML = metricHtml(metricRows().map(([n]) => n));
 }
-/* 例ごとに項目の数が変わる（4〜6 個）。いちばん多い 6 個の高さを取っておき、例を選んでも下の枠を動かさない */
+/* 例ごとに項目の数が変わる（4〜6 個）。いちばん多い 6 個の高さを取っておき、例を選んでも下のパネルを動かさない */
 reserveHeight($('#sf-m'), [metricHtml(['流量', '頂上の負圧', '落差', '周期', '1 回に抜けた量', '最大の流量'])], {
   html: true,
 });

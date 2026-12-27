@@ -19,7 +19,7 @@ const POSES = [
 ] as const;
 ---
 <ToolLayout id="snow-crystal" note="成長のしかたの係数は観測された形に合わせて調整しています。実際の雪の結晶の形や大きさを予測するものではありません。">
-  <Fragment slot="desc">図の点を動かして空気の温度と水蒸気の量を変えると、育つ雪の結晶の形が変わります。結晶は引くと回せます。</Fragment>
+  <Fragment slot="desc">図の点を動かして空気の温度と水蒸気の量を変えると、育つ雪の結晶の形が変わります。結晶はドラッグで回転できます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-sn" title="結晶と空気" class="sn-p" fixed>
@@ -27,7 +27,7 @@ const POSES = [
       <button slot="aux" type="button" class="tg" id="sn-new">新しい結晶</button>
       <div class="sn-two" id="sn">
         <div class="sn-ice" id="sn-ice">
-          <canvas id="sn-cv" tabindex="0" role="img" aria-label="育っている雪の結晶。引くと回転、ホイールと 2 本指で拡大。矢印キーでも回転"></canvas>
+          <canvas id="sn-cv" tabindex="0" role="img" aria-label="育っている雪の結晶。ドラッグで回転、ホイールと 2 本指で拡大。矢印キーでも回転"></canvas>
           <Busy id="sn-busy" text="読み込み中…" center />
           <p class="sn-msg" id="sn-msg" role="status" hidden></p>
           <div class="sn-say">
@@ -37,7 +37,7 @@ const POSES = [
             <span id="sn-end"></span>
           </div>
           <div class="sn-hud">
-            <button type="button" class="sn-tg" id="sn-tint" aria-pressed="false" title="育ったときの温度で色を分ける"><span class="led" aria-hidden="true"></span>温度の色</button>
+            <button type="button" class="sn-tg" id="sn-tint" aria-pressed="false" title="育ったときの温度で色分け"><span class="led" aria-hidden="true"></span>温度の色</button>
             <button type="button" class="sn-tg" id="sn-bright" aria-pressed="false"><span class="led" aria-hidden="true"></span>明るい背景</button>
             <FsButton id="sn-fs" class="sn-fs" />
           </div>
@@ -48,7 +48,7 @@ const POSES = [
         </div>
         <div class="sn-side">
           <div class="sn-ops" id="sn-ops"></div>
-          <div class="sn-dg" id="sn-dg" tabindex="0" role="application" aria-label="温度と水蒸気の図。押した所の空気に変わる。矢印キーでも動く"><canvas></canvas></div>
+          <div class="sn-dg" id="sn-dg" tabindex="0" role="application" aria-label="温度と水蒸気の図。クリックした位置の空気に変わる。矢印キーでも変更できる"><canvas></canvas></div>
           <div class="ptab">
             {PARAMS.map((d) => <ParamRow d={d} />)}
           </div>

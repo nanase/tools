@@ -1,4 +1,4 @@
-/** 雪の結晶のページの入口。空気の条件・結晶の成長・立体図・温度と水蒸気の図をつなぐ */
+/** 雪の結晶のページのエントリポイント。空気の条件・結晶の成長・立体図・温度と水蒸気の図をつなぐ */
 import { watchGLLoss } from '@lib/gfx/context-loss';
 import { random } from '@lib/num/rng';
 import { initToolPage } from '@lib/page/tool-page';
@@ -87,7 +87,7 @@ function describe(c: Crystal): void {
   const { name, note } = shapeOf(c);
   setText('#sn-name', name);
   setText('#sn-note', note);
-  setText('#sn-end', c.done ? '成長完了。条件を変えると次の結晶が育ちます' : '');
+  setText('#sn-end', c.done ? '成長が完了しました。条件を変えると次の結晶が育ちます。' : '');
   setText('#sn-broken', c.broken ? `折れた枝: ${c.broken} 本` : '');
   setText('#sn-size', `${mm(c.r)} × ${mm(c.z)}`);
   setText('#sn-time', age(c.time));
@@ -139,7 +139,7 @@ async function openView(): Promise<void> {
   busy.hidden = true;
   if (last) v.show(last);
 }
-openView().catch((e: unknown) => gl.fail(e, 'このブラウザでは立体図を表示できません（WebGL2 が必要です）'));
+openView().catch((e: unknown) => gl.fail(e, 'このブラウザでは WebGL2 を使えないため、立体図を表示できません。'));
 
 /* 全画面では見出しが隠れるので、成長の操作を図の列の上へ移す */
 initFullscreen({

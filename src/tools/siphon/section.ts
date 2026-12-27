@@ -30,7 +30,7 @@ function drawView({ id, view: [x0, x1, z0, z1] }: Scene, small: boolean, crest: 
   const up = id === 'toilet' ? 0.07 : id === 'kusama' || id === 'periodic' ? 0.1 : 0;
   return [x0, x1 + (up === 0.1 ? (x1 - x0) * 0.13 : 0), z0, z1 + (z1 - z0) * up];
 }
-/** 管・水路と、落差の札が避けたい水の範囲 */
+/** 管・水路と、落差のラベルが避けたい水の範囲 */
 function wet(sc: Scene, S: Siphon, V: View): Box[] {
   const r = (S.c.d * V.k) / 2 + 5,
     out: Box[] = [],
@@ -56,7 +56,7 @@ function wet(sc: Scene, S: Siphon, V: View): Box[] {
     );
   return out;
 }
-/** 断面図を描く。small は例の選択ボタンの小さな絵（札なし） */
+/** 断面図を描く。small は例の選択ボタンの小さな図（ラベルなし） */
 export function drawScene(
   g: G,
   sc: Scene,
@@ -135,7 +135,7 @@ export function drawScene(
         [],
       ],
     ];
-    /* 物に重なっても読めるように、下に地の色の線を敷く */
+    /* 物に重なっても読めるように、下に背景色の線を敷く */
     g.save();
     g.lineCap = 'butt';
     g.globalAlpha = 0.6;
@@ -168,7 +168,7 @@ export function drawScene(
       } else label(g, `${name} ${val}`, p.x, p.y, { ...o, align: 'right' });
     }
   }
-  /* 出来事 */
+  /* イベント */
   const msg = status(S, sc);
   if (msg)
     label(g, msg[0], 12, W < 560 ? H - 16 : 18, {

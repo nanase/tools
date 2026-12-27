@@ -1,7 +1,7 @@
-/** サイフォンの断面図: 狭い画面で「落差」の札を置く所を選ぶ */
+/** サイフォンの断面図: 狭い画面で「落差」のラベルを置く位置を選ぶ */
 import type { Box } from './fig';
 
-/** 札の行の高さ [px]（1 行・2 行） */
+/** ラベルの行の高さ [px]（1 行・2 行） */
 const H1 = 17,
   H2 = 34;
 
@@ -21,22 +21,22 @@ export interface GapIn {
 }
 export interface GapSpot {
   two: boolean;
-  /** 札の右端と、縦の中央 */
+  /** ラベルの右端と、縦の中央 */
   x: number;
   y: number;
 }
-/** 例ごとに、前に選んだ置き方。水位や台の高さが動く間に札が行き来しないよう、重ならない限り同じ置き方を続ける */
+/** 例ごとに、前に選んだ置き方。水位や台の高さが動く間にラベルが行き来しないよう、重ならない限り同じ置き方を続ける */
 const LAST = new WeakMap<object, number>();
 
 /** 2 つの範囲が重なる面積 [px²] */
 const overlap = (a: Box, b: Box): number =>
   Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
-/** 札の範囲 */
+/** ラベルの範囲 */
 export const spotBox = (p: GapSpot, q: GapIn): Box => {
   const h = (p.two ? H2 : H1) / 2;
   return [p.x - (p.two ? q.two : q.one), p.y - h, p.x, p.y + h];
 };
-/** 札の置き方の候補。先のものほど優先する。線の左の中央・上寄り・下寄り、線の上の端の上、下の端の下、上の端の上でほかの札を越えた所 */
+/** ラベルの置き方の候補。先のものほど優先する。線の左の中央・上寄り・下寄り、線の上の端の上、下の端の下、上の端の上でほかのラベルを越えた位置 */
 function spots(q: GapIn): (GapSpot | null)[] {
   const out: (GapSpot | null)[] = [],
     span = q.bottom - q.top;
@@ -51,7 +51,7 @@ function spots(q: GapIn): (GapSpot | null)[] {
     const h = two ? H2 : H1;
     out.push({ two, x: q.x + 1, y: q.top - 4 - h / 2 }, { two, x: q.x + 1, y: q.bottom + 4 + h / 2 });
   }
-  /* 線の上の端のすぐ上に「頂上の負圧」の札などが並ぶときは、ぶつかるものを越える高さまで上げる */
+  /* 線の上の端のすぐ上に「頂上の負圧」のラベルなどが並ぶときは、ぶつかるものを越える高さまで上げる */
   const up: GapSpot = { two: false, x: q.x + 1, y: q.top - 4 - H1 / 2 };
   for (let i = 0; i < 8; i++) {
     const b = spotBox(up, q),
@@ -62,7 +62,7 @@ function spots(q: GapIn): (GapSpot | null)[] {
   out.push(up);
   return out;
 }
-/** 札が避ける範囲に重なる面積と、図の外へ出る面積 [px²] */
+/** ラベルが避ける範囲に重なる面積と、図の外へ出る面積 [px²] */
 function cost(p: GapSpot, q: GapIn): number {
   const b = spotBox(p, q),
     area = (b[2] - b[0]) * (b[3] - b[1]);

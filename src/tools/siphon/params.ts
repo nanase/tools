@@ -35,7 +35,7 @@ function lin(
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: f, step: f, text: (x) => `${f(x)} ${unit}` },
-    bad: `数を入れてください（例 ${f(v)}）`,
+    bad: `数値を入力してください（例: ${f(v)}）。`,
     pre,
   };
 }
@@ -66,7 +66,7 @@ function logRow(
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (x) => sig(x, 3), step: (x) => sig(x, 3), text: (x) => `${sig(x, 3)} ${unit}` },
-    bad: `数を入れてください（例 ${v}）`,
+    bad: `数値を入力してください（例: ${v}）。`,
     pre,
   };
 }

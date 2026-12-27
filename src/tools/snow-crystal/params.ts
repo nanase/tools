@@ -30,7 +30,7 @@ export const PARAMS: readonly (ParamDef & { k: PKey })[] = [
     sign: 'any',
     notation: 'plain',
     format: { input: degrees, step: degrees, text: (v) => `${degrees(v)} °C` },
-    /* 度数の上限が温度の下限にあたるので、知らせの「上限」と「下限」を入れ替える */
+    /* 度数の上限が温度の下限にあたるので、メッセージの「上限」と「下限」を入れ替える */
     fix(v) {
       const [w, why] = rangeFix(-T_MAX, -T_MIN, (x) => `${degrees(x)} °C`, T_STEP)(Math.abs(v));
       return [w, why.replace(/[上下](?=限)/, (c) => (c === '上' ? '下' : '上'))];

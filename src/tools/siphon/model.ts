@@ -1,5 +1,5 @@
 /**
- * サイフォンの模型。長さは m、時間は s、流量は m³/s、圧力は Pa。
+ * サイフォンのモデル。長さは m、時間は s、流量は m³/s、圧力は Pa。
  * 容器は断面の多角形（x 右、z 上）と奥行き D で表し、水位 z での水平の幅 × D を水面の面積とする。
  * 管は中心線の折れ線で、入口・頂上（最も高い点）・出口を持つ。
  *
@@ -99,7 +99,7 @@ export function levelAt(V: Vessel, vol: number): number {
   return V.tz[lo] + (V.tz[hi] - V.tz[lo]) * f;
 }
 
-/** 模型に渡す条件 */
+/** モデルに渡す条件 */
 export interface Cond {
   /** 管の内径 [m] */
   d: number;
