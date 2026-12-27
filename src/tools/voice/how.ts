@@ -97,7 +97,7 @@ const flow = Array.from({ length: 281 }, (_, i): [number, number] => {
   return [12 + 140 * u, 74 - 26 * P.u((140 * u) / CYCLE)];
 });
 const source = svg(
-  '声帯が開閉をくり返し、息の流れが山の形に区切られる様子',
+  '声帯が開閉を繰り返し、息の流れが山の形に区切られる様子',
   [0, 1, 2]
     .flatMap((n) => [[12 + CYCLE * (n + P.tp), 1], ...(n < 3 ? [[12 + CYCLE * (n + 0.97), 0]] : [])])
     .map(([x, o], i) => `<g class="vo-k-in"${turn(i, 6)}>${folds(x, !!o)}</g>`)
@@ -124,7 +124,7 @@ const bars = Array.from({ length: 26 }, (_, i) => {
   return path('vo-h-bar vo-k-bar', `M${f(X(hz) - 1.7)} 72v${f(-y)}h3.4v${f(y)}z`, ` style="--s:${s.toFixed(2)}"`);
 }).join('');
 const ring = svg(
-  '声帯の音の成分のうち、管が響く高さの近くだけが強くなる様子',
+  '声帯の音の成分のうち、管の共鳴周波数の近くだけが強くなる様子',
   bars +
     path(
       'vo-h-env',
@@ -241,7 +241,7 @@ export const STEPS: readonly HowStep[] = [
   {
     h: '舌と唇で母音を変える',
     fig: vowels,
-    p: '舌と唇を動かすと管の響く高さが変わり、「あ」や「い」に聞こえます。',
+    p: '舌と唇を動かすと管の中で強く響く音の高さが変わり、「あ」や「い」に聞こえます。',
     anim: 4,
   },
   {
@@ -259,7 +259,7 @@ export const STEPS: readonly HowStep[] = [
   {
     h: '声の高さで言葉を分ける',
     fig: pitch,
-    p: '声帯が速く開閉するほど声は高く、高低の並びで「雨」と「飴」を言い分けます。',
+    p: '声帯が速く開閉するほど声は高くなります。高低の並びで「雨」と「飴」を言い分けます。',
     anim: 4,
   },
 ];

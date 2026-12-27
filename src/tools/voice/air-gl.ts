@@ -4,7 +4,7 @@
  */
 import { bindFullscreenTriangle, buildProgram, getGL2 } from '@lib/gfx/gl';
 
-/** 揺れの強さを、地の色に混ぜる割合にする（figure.ts の鼻の通り道の色と同じ） */
+/** 揺れの強さを、背景色に混ぜる割合にする（figure.ts の鼻の通り道の色と同じ） */
 export const tint = (p: number): number => 1 - Math.exp(-1.9 * Math.abs(p));
 /** 揺れの色 */
 export const HOT = [1, 0.47, 0.08] as const;

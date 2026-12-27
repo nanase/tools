@@ -2,7 +2,7 @@
  * 音源の音を聞き手まで伝える（DOM に依存しない。AudioWorklet と図とテストで共有する）。
  * 音源が出した音を放射時刻の目盛りでためておき、聞き手の各時刻に、放射時刻 τ の音を補間して読む（可変の遅延線。
  * Smith ほか 2002）。読む速さ dτ/dt が聞こえる周波数の比になり、音源が動いても聞き手が動いても同じ式で済む。
- * 音源の位置は制御の刻み（TICK 標本）ごとに記録し、記録の中から |L − S(τ)| = c (t − τ) の解をすべて探す
+ * 音源の位置は制御の刻み（TICK サンプル）ごとに記録し、記録の中から |L − S(τ)| = c (t − τ) の解をすべて探す
  * （音源が音速より速いと解は 2 つになる。ドラッグで速く動かしたときも同じ）。
  * 道の端で戻るなどの瞬間移動は記録を区切り、区切りをまたぐ解は探さない。
  * 道（経路）は直接音と地面で反射した音の 2 つ。地面の反射は鏡像の音源（高さ −h）からの音とする
@@ -10,7 +10,7 @@
 import { AIR0, type Air, AirFilter, airPole } from '@lib/audio/air';
 import { ampFactor } from './kin';
 
-/** 制御の刻み [標本] */
+/** 制御の刻み [サンプル] */
 export const TICK = 64;
 
 /** 音源の位置の記録（制御の刻みごと）。区切り（瞬間移動）からの刻みも持つ */
@@ -131,8 +131,8 @@ export function findRoots(tr: Track, now: number, lx: number, ly: number, dz: nu
 }
 
 /**
- * 速く読むときの折り返し（エイリアス）を防ぐため、音源の音を帯域を半分ずつ狭めた写しでもためる（ミップマップ）。
- * 写し L は 6 次のバターワース低域通過（遮断 0.45 fs / 2^L）を通したもので、2^L 倍に速めて読んでも 0.45 fs を超えない。
+ * 速く読むときの折り返し（エイリアス）を防ぐため、音源の音を帯域を半分ずつ狭めた複製でも記録する（ミップマップ）。
+ * 複製 L は 6 次のバターワース低域通過（遮断 0.45 fs / 2^L）を通したもので、2^L 倍に速めて読んでも 0.45 fs を超えない。
  * 段の間は重みでつなぐ。低域通過の遅れ（直流での群遅延）だけ先を読んでそろえる
  */
 export const MIP_N = 5;
@@ -140,7 +140,7 @@ class Lp6 {
   private b: number[][] = [];
   private a: number[][] = [];
   private z = new Float64Array(6);
-  /** 直流での群遅延 [標本] */
+  /** 直流での群遅延 [サンプル] */
   readonly gd: number;
   constructor(fc: number, fs: number) {
     const w = (2 * Math.PI * fc) / fs,
@@ -175,10 +175,10 @@ class Lp6 {
 
 /** 道（直接音・地面で反射した音）の 1 つの解を鳴らす声。前の刻みから今の刻みまで、読む位置と大きさを直線で補間する */
 interface Voice {
-  /** 読む位置 [標本]（放射時刻）の前と今 */
+  /** 読む位置 [サンプル]（放射時刻）の前と今 */
   t0: number;
   t1: number;
-  /** 前の刻みで読み進めた幅 [標本] */
+  /** 前の刻みで読み進めた幅 [サンプル] */
   slope: number;
   /** 振幅の倍率の前と今 */
   g0: number;
@@ -211,9 +211,9 @@ export interface PropSet {
 }
 export const PROP0: PropSet = { c: 343.2, air: AIR0, absorb: true, ground: 1, hs: 1, hl: 1.5, r0: 1 };
 
-/** 前の刻みの声を続けるとみなす、読む位置のずれの上限 [標本]（読む速さが速いほど広げる） */
+/** 前の刻みの声を続けるとみなす、読む位置のずれの上限 [サンプル]（読む速さが速いほど広げる） */
 const MATCH = 2 * TICK;
-/** 新しい声の読む速さの上限（1 刻みに読み進める標本の数の、TICK に対する比） */
+/** 新しい声の読む速さの上限（1 刻みに読み進めるサンプル数の TICK に対する比） */
 const SLOPE_MAX = 64;
 
 /** 吸収の係数を引く表の距離 [m]（対数で等間隔） */
@@ -242,12 +242,12 @@ export class Propagator {
   set: PropSet;
   /** 音源の音（放射時刻の目盛り）。長さは 2 のべき */
   private sig: Float32Array;
-  /** 帯域を狭めた写し（mip[0] は sig）と、その低域通過・群遅延 */
+  /** 帯域を狭めた複製（mip[0] は sig）と、その低域通過・群遅延 */
   private mip: Float32Array[];
   private lps: Lp6[];
   private gds: number[];
   private mask: number;
-  /** 書いた標本の数 */
+  /** 書いたサンプル数 */
   private written = 0;
   private paths: Voice[][] = [[], []];
   private roots: Root[] = [];
@@ -292,8 +292,8 @@ export class Propagator {
   }
 
   /**
-   * 刻みを 1 つ進める。src は次の TICK 標本の音源の音（r0 での音圧）、(sx, sy) は今の刻みの音源の位置、jump は瞬間移動、
-   * (lx, ly) は今の刻みの聞き手の位置。out へ、1 刻み前から今の刻みまでの聞き手の音圧を TICK 標本書く
+   * 刻みを 1 つ進める。src は次の TICK サンプルの音源の音（r0 での音圧）、(sx, sy) は今の刻みの音源の位置、jump は瞬間移動、
+   * (lx, ly) は今の刻みの聞き手の位置。out へ、1 刻み前から今の刻みまでの聞き手の音圧を TICK サンプル書く
    */
   advance(src: Float32Array, sx: number, sy: number, jump: boolean, lx: number, ly: number, out: Float32Array): void {
     const tr = this.track,
@@ -392,8 +392,8 @@ export class Propagator {
           dg = (v.g1 - v.g0) / TICK,
           dp = (v.p1 - v.p0) / TICK,
           sp = Math.abs(dt),
-          /* 読む速さに合う写し: 写し L は速さ 2^L まで使える。2 倍より速ければ、重みでつなぐ両側の写しが
-             どちらも使える段（log2 s + 1）にする。1〜2 倍は写し 0（音源の波形表は 2 倍まで折り返さない）から上げていく */
+          /* 読む速さに合う複製: 複製 L は速さ 2^L まで使える。2 倍より速ければ、重みでつなぐ両側の複製が
+             どちらも使える段（log2 s + 1）にする。1〜2 倍は複製 0（音源の波形表は 2 倍まで折り返さない）から上げていく */
           lv = Math.min(MIP_N, sp <= 1 ? 0 : sp <= 2 ? 2 * (sp - 1) : Math.log2(sp) + 1),
           l0 = Math.min(MIP_N - 1, Math.floor(lv)),
           w = lv - l0,

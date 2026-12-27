@@ -27,7 +27,7 @@ interface Pal {
   move: string;
   moveEdge: string;
   fold: string;
-  /** 音の通り道の地の色 */
+  /** 音の通り道の背景色 */
   hole: [number, number, number];
   tooth: string;
   ink: string;

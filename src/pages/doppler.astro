@@ -12,9 +12,9 @@ import Theory from '../tools/doppler/Theory.astro';
 import { VIEWS } from '../tools/doppler/viewer';
 
 const desc =
-  '救急車のサイレンやエンジンの音源が道路を走り、すれ違うときに聞こえる音の高さと大きさの変化を計算して鳴らします。音速を超えたときのマッハコーンも見られます。';
+  '救急車のサイレンやエンジンが道路を走り、すれ違うときに変わる音の高さと大きさを計算して鳴らします。音速を超えたときのマッハコーンも表示します。';
 ---
-<ToolLayout id="doppler" note="音はこの端末の中で作り、送信しません。">
+<ToolLayout id="doppler" note="音はこの端末の中で生成します。外部には送信しません。">
   <Fragment slot="desc">{desc}</Fragment>
   <div class="tgrid">
     <Panel hid="hd-fig" title="夜の道で聞く" class="a-fig" fixed>
@@ -23,7 +23,7 @@ const desc =
       <div class="dop-night" id="dop-night">
         <div class="dop-stage" id="dop-stage">
           <canvas id="dop-gl" aria-hidden="true"></canvas>
-          <canvas id="dop-fig" role="img" tabindex="0" aria-label="夜の道を走る音源と、広がる音の波の立体の図。引くと視点が回転、Ctrl キーとホイールか 2 本指で拡大。矢印キーでも回転"></canvas>
+          <canvas id="dop-fig" role="img" tabindex="0" aria-label="夜の道を走る音源と、広がる音の波の立体図。ドラッグか矢印キーで視点が回転、Ctrl キーとホイールか 2 本指で拡大"></canvas>
           <p class="dop-hint" id="dop-hint" aria-hidden="true">ドラッグで視点を回転</p>
           <Busy id="dop-busy" text="読み込み中…" center />
           <p class="dop-msg" id="dop-msg" role="status" hidden></p>
@@ -71,7 +71,7 @@ const desc =
           <ChoiceRow
             k="src"
             name="音源"
-            sub="サイレンは 960・770 Hz、警笛は 370＋660 Hz、エンジンは CT125"
+            sub="サイレン 960・770 Hz、警笛 370＋660 Hz、エンジン CT125"
             choices={[
               ['siren', '救急車'],
               ['engine', 'エンジン'],

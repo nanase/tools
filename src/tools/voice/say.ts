@@ -28,7 +28,7 @@ export class Sayer {
   private key = '';
   /** 作っている拍の並び */
   private src: readonly Mora[] | null = null;
-  /** 音が to 番の標本までできたとき */
+  /** 音が to 番のサンプルまでできたとき */
   onData: ((y: Float32Array, to: number, fs: number) => void) | null = null;
   /** 終わりまで鳴ったとき（途中で止めたときは呼ばない） */
   onEnd: (() => void) | null = null;

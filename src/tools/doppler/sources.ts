@@ -1,6 +1,6 @@
 /**
- * 音源の音（DOM に依存しない。AudioWorklet とテストで使う）。どれも、音源から r0 [m] の所の音圧 [Pa] を標本ごとに返す。
- * サイレン・警笛・正弦波は帯域を制限した波形表、エンジンはエンジンのページと同じ模型（EngineSim）を回転数を保って回す
+ * 音源の音（DOM に依存しない。AudioWorklet とテストで使う）。どれも、音源から r0 [m] の位置の音圧 [Pa] をサンプルごとに返す。
+ * サイレン・警笛・正弦波は帯域を制限した波形表、エンジンはエンジンのページと同じモデル（EngineSim）を回転数を保って回す
  */
 import { EngineSim } from '@lib/acoustics/engine/engine';
 import { JA65, specOf } from '@lib/acoustics/engine/spec';
@@ -84,7 +84,7 @@ class Osc {
 /** 音源の共通の形 */
 export interface Source {
   readonly spec: SourceSpec;
-  /** 次の標本 [Pa]（r0 での音圧） */
+  /** 次のサンプル [Pa]（r0 での音圧） */
   step(): number;
   /** 今の基本の周波数 [Hz] */
   f0(): number;

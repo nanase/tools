@@ -1,5 +1,5 @@
 /**
- * ドップラー効果のページの入口。設定・動き（motion.ts）・音（audio.ts）・立体の図・聞こえた音の記録・計算結果をつなぐ。
+ * ドップラー効果のページの初期化。設定・動き（motion.ts）・音（audio.ts）・立体図・聞こえた音の記録・計算結果をつなぐ。
  * 音は AudioWorklet（worklet.ts）が音源と聞き手の位置から作り、図と数値は kin.ts の式で描く
  */
 import { onPick, pickAct } from '@lib/audio/gesture';
@@ -80,7 +80,7 @@ function start(): void {
 async function play(): Promise<void> {
   setText(sndMsg, '');
   if (!(await audio.ready())) {
-    setText(sndMsg, 'この環境では音を鳴らせません');
+    setText(sndMsg, 'この環境では音を鳴らせません。');
     return;
   }
   if (playing) return;
@@ -195,7 +195,7 @@ const glLoss = watchGLLoss(
 );
 function noGL(e: unknown): void {
   road = null;
-  glLoss.fail(e, 'このブラウザでは WebGL2 が使えないため、立体の図を表示できません');
+  glLoss.fail(e, 'このブラウザでは WebGL2 が使えないため、立体図を表示できません。');
 }
 try {
   const r = new RoadGL(glCv);

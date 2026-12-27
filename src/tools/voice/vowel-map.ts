@@ -132,7 +132,7 @@ export class VowelMap {
       if (real(who, len)) this.cross(g, v, [this.x(MEAN[who][v][1]), this.y(MEAN[who][v][0])], [x, y]);
     }
   }
-  /** 実測の平均の印。母音の丸に重なるときは字を隠すので付けない */
+  /** 実測の平均のマーク。母音の丸に重なるときは字を隠すので付けない */
   private cross(g: CanvasRenderingContext2D, v: Vowel, [a, b]: Spot, [x, y]: Spot): void {
     if (Math.hypot(a - x, b - y) < 14) return;
     g.beginPath();
@@ -235,7 +235,7 @@ export class VowelMap {
     }
     g.restore();
   }
-  /** 動かす印: 母音の字を隠さない輪と、4 方向の矢じり */
+  /** 動かすマーク: 母音の字を隠さない輪と、4 方向の矢じり */
   private ring(g: CanvasRenderingContext2D, x: number, y: number, r: number, on: boolean): void {
     g.beginPath();
     g.arc(x, y, r, 0, 7);
@@ -267,5 +267,5 @@ export class VowelMap {
     }
   }
 }
-/** 実測の平均の印を出すか。男性は母音の丸が平均そのものなので出さず、声道の長さを変えたら比べられないので消す */
+/** 実測の平均のマークを出すか。男性は母音の丸が平均そのものなので出さず、声道の長さを変えたら比べられないので消す */
 export const real = (who: Who, len: number): boolean => who !== 'm' && Math.abs(len - WHO[who].len) < 0.05;
