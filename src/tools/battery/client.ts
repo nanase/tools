@@ -151,15 +151,7 @@ function now(): Volts {
 }
 function reading(): Reading {
   const why =
-    what === 'block'
-      ? '偏り'
-      : what === 'charge'
-        ? '内部抵抗'
-        : !on
-          ? '分極'
-          : id === 'vol'
-            ? '分極など'
-            : '内部抵抗';
+    what === 'block' ? '偏り' : what === 'charge' ? '内部抵抗' : !on ? '分極' : id === 'vol' ? '分極など' : '内部抵抗';
   return { ...now(), charge: what === 'charge', why, idle: hand && what !== 'same' && flow < 0.03 };
 }
 /** 手で送る間とイオンを止める間の、流れ具合の目標 */
