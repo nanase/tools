@@ -69,7 +69,7 @@ export interface Hit {
   iso?: string;
 }
 
-/** 質量数に続く核異性体の印（m・m1 は m、m2 は n、m3 は p、m4 は q） */
+/** 質量数に続く核異性体の記号（m・m1 は m、m2 は n、m3 は p、m4 は q） */
 const ISO = ['m', 'm', 'n', 'p', 'q'];
 
 /** 元素の名前か記号から Z。中性子は 0、見つからなければ -1 */
@@ -83,7 +83,7 @@ function element(w0: string): number {
 }
 
 const SEP = '[-‐‑‒–—―−ー－]?';
-/** 質量数（と核異性体の印）・元素・質量数（と核異性体の印）。核異性体の印は質量数の直後の小文字の m だけ */
+/** 質量数（と核異性体の記号）・元素・質量数（と核異性体の記号）。核異性体の記号は質量数の直後の小文字の m だけ */
 const PAT = new RegExp(
   `^(?:(\\d+)(m[1-4]?)?)?\\s*${SEP}\\s*([A-Za-z]+|[^\\d\\sA-Za-z]+?)\\s*${SEP}\\s*(?:(\\d+)(m[1-4]?)?)?$`,
 );
@@ -100,7 +100,7 @@ export function search(t: Table, q0: string): Hit | null {
     return r ? { r } : null;
   }
   const hit = parse(t, q);
-  /* 「99mo」のように、印の m が元素の記号の頭だったときは読み直す */
+  /* 「99mo」のように、核異性体を示す m が元素記号の先頭の文字だったときは読み直す */
   return hit ?? (/^\d+m/.test(q) ? parse(t, q.replace(/^(\d+)m/, '$1 m')) : null);
 }
 

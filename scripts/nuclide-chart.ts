@@ -1,9 +1,9 @@
 /**
  * 核図表のページの核種の表（src/tools/nuclide-chart/nuclides.json）を作る。
  *
- *   bun run data:nuclide-chart [置き場]
+ *   bun run data:nuclide-chart [保存先]
  *
- * 置き場（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-nuclide-chart）に
+ * 保存先（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-nuclide-chart）に
  * NUBASE2020 の表（AMDC の nubase_4.mas20.txt）を残し、なければ取る。
  *
  * - 出典: F. G. Kondev, M. Wang, W. J. Huang, S. Naimi, G. Audi, The NUBASE2020 evaluation of nuclear physics properties,
@@ -11,7 +11,7 @@
  * - 基底状態（3,558 核種）と、半減期 1 ミリ秒以上の核異性体（表の状態の記号が m・n・p・q・r・x）を持つ
  * - 白金 182 とホルミウム 164 の崩壊の割合は、表の誤記と見られるので IAEA の Live Chart of Nuclides（ENSDF）の値に替える
  * - アクチニウム 227 の発見年は、表の 1851 年が誤記と見られるので FRIB の Discovery of Nuclides Project の 1911 年に替える
- * - 崩壊の枝（br）は、表の割合を互いに重ならない枝に直したもの。直し方は branches() のコメント
+ * - 崩壊の分岐（br）は、表の割合を互いに重ならない分岐に直したもの。直し方は branches() のコメント
  * - 行の形は src/tools/nuclide-chart/data.ts の Row
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -141,19 +141,19 @@ function modes(br: string): { ms: Mode[]; ab: number | null } {
   return { ms, ab };
 }
 
-/** 割合の不足分の枝の型。行き先を追わない */
+/** 割合の不足分の分岐の型。行き先を追わない */
 const REST = '?';
 
 /**
- * 互いに重ならない崩壊の枝 [型, 割合（合計 1）, 割合を仮定したか]。
+ * 互いに重ならない崩壊の分岐 [型, 割合（合計 1）, 割合を仮定したか]。
  * - 上限だけの型（<）は除く。EC と e+ は β⁺ の合計があればそれに含め、なければ B+ にまとめる。行き先を追えない型はクラスター崩壊（CL）
  * - β⁻ と β⁺ の合計から、遅発粒子放出・遅発核分裂などの内訳（B-n・B+SF など）を引く
  * - 下限だけの割合（>）はその値を使い、仮定とする。内訳に下限があれば、差し引いた合計も仮定とする
  * - 割合の分からない分（合計が 100 % に届かない分）は、上限だけの型 → 観測済みで割合不明の型 → 未観測の型の順に当てる。
- *   当てる型がなければ、不足分の枝（REST。行き先を追わない）にして残す
+ *   当てる型がなければ、不足分の分岐（REST。行き先を追わない）にして残す
  * - 合計が 100 % を超えれば、比例で縮めてすべて仮定とする
  * - 割合が 1 つも分からなければ、観測済みの型（なければ最初の型）を 100 % と仮定する
- * - β⁺ の枝が電子捕獲（EC）だけから来たときは、型を EC のまま残す
+ * - β⁺ の分岐が電子捕獲（EC）だけから来たときは、型を EC のまま残す
  */
 function branches(r: Rec): [string, number, boolean][] {
   const ms = r.m.filter((m) => m[1] !== '<'),

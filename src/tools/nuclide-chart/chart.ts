@@ -1,6 +1,6 @@
 /**
- * 平面の核図表（canvas 2D）。横軸 N・縦軸 Z の欄を色分けし、魔法数の線・β 安定線・崩壊系列の矢印を重ねる。
- * ホイール・ボタン・2 本指で拡大縮小し、ドラッグで動かす。欄を押すと onSel を呼ぶ（何もない所では null）
+ * 平面の核図表（canvas 2D）。横軸 N・縦軸 Z のマスを色分けし、魔法数の線・β 安定線・崩壊系列の矢印を重ねる。
+ * ホイール・ボタン・2 本指で拡大縮小し、ドラッグで動かす。マスを押すと onSel を呼ぶ（何もない所では null）
  */
 import { perfNow } from '@lib/num/clock';
 import { CM, css, deep, fg, type Mode, type RGB, rgb } from './colors';
@@ -9,7 +9,7 @@ import type { Graph } from './decay';
 import { elab, hl, hlS, mname, mshort, name } from './format';
 import { EL } from './names';
 
-/** 図の表示の範囲: 左上を (x, y) とする N・Z の座標と、1 欄の px（s） */
+/** 図の表示の範囲: 左上を (x, y) とする N・Z の座標と、1 マスの px（s） */
 export interface View {
   x: number;
   y: number;
@@ -35,7 +35,7 @@ export interface Theme {
 }
 
 export interface ChartHooks {
-  /** 欄を押した（何もない所なら null） */
+  /** マスを押した（何もない所なら null） */
   onSel(r: Nuclide | null): void;
   /** 矢印キーで隣の核種へ移る */
   onKey?(r: Nuclide): void;
@@ -125,7 +125,7 @@ export class Chart {
     this.paint();
   }
 
-  /** b の範囲（N0, Z0, N1, Z1）が収まる表示。max は 1 欄の px の上限 */
+  /** b の範囲（N0, Z0, N1, Z1）が収まる表示。max は 1 マスの px の上限 */
   fitView(b: readonly number[] = ALL, max = 1e9, pad: Pad = this.pad): View {
     const w = this.w - pad.l - pad.r,
       h = this.h - pad.t - pad.b,
@@ -145,7 +145,7 @@ export class Chart {
   sy(z: number): number {
     return this.h - (z - this.v.y) * this.v.s;
   }
-  /** 核種の欄の中心の画面の位置 */
+  /** 核種のマスの中心の画面の位置 */
   pos(r: Nuclide): [number, number] {
     return [this.sx(r.n), this.sy(r.z)];
   }
@@ -318,7 +318,7 @@ export class Chart {
     });
   }
 
-  /** 欄が小さいときは、押した所から 12 px 以内の近い核種を拾う */
+  /** マスが小さいときは、クリックした位置から 12 px 以内の近い核種を拾う */
   near(x: number, y: number): Nuclide | null {
     const r = this.pick(x, y);
     if (r || this.v.s > 16) return r ?? null;
@@ -424,7 +424,7 @@ export class Chart {
     c.globalAlpha = 1;
     this.guides();
     if (s >= 24 || (hg && s >= 18)) for (const [r, al] of vis) if (s >= 24 || hg?.by.has(r)) this.label(r, al, s);
-    /* 狭い画面で系列に寄せても欄が小さいときは、系列の核種だけ元素記号を描く */
+    /* 狭い画面で系列に寄せてもマスが小さいときは、系列の核種だけ元素記号を描く */
     if (hg && s >= 10 && s < 18) {
       c.font = `700 ${Math.min(10, s * 0.62)}px ${T.sans}`;
       c.textAlign = 'center';
@@ -529,7 +529,7 @@ export class Chart {
       c.stroke();
       c.setLineDash([]);
     };
-    /* 魔法数の数字は、前の数字と近すぎる（欄が小さい）ときは省く。線は残す */
+    /* 魔法数の数字は、前の数字と近すぎる（マスが小さい）ときは省く。線は残す */
     let lastN = -99,
       lastZ = -99;
     if (L.magic)
@@ -601,7 +601,7 @@ export class Chart {
     c.restore();
   }
 
-  /** 下と左の目盛り。1 欄が 30 px 以上なら左は元素記号 */
+  /** 下と左の目盛り。1 マスが 30 px 以上なら左は元素記号 */
   private axes(): void {
     const { c, T, v, w, h } = this,
       s = v.s,
@@ -631,7 +631,7 @@ export class Chart {
     c.restore();
   }
 
-  /** 崩壊の道すじの矢印と札。割合の小さい枝から描き、大きい枝を上に重ねる */
+  /** 崩壊の経路の矢印とラベル。割合の小さい分岐から描き、大きい分岐を上に重ねる */
   private drawGraph(g: Graph): void {
     const { c, T, v } = this,
       s = v.s;

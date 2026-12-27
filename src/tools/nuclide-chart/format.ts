@@ -70,7 +70,7 @@ const SHORT: Readonly<Record<string, string>> = {
   '2B-': '2β⁻',
   '2B+': '2β⁺/EC',
 };
-/** 札に入る短い型の名前（α・β⁻・β⁺/EC。自発核分裂は略さない） */
+/** ラベルに入る短い型の名前（α・β⁻・β⁺/EC。自発核分裂は略さない） */
 export const mshort = (m: string): string =>
   SHORT[m] ?? m.replace('B-A', 'β⁻α').replace('B+A', 'β⁺α').replace('B-', 'β⁻').replace('B+', 'β⁺');
 
@@ -85,7 +85,7 @@ export function pct(p: number): string {
   return `${(v / 10 ** e).toFixed(0)}×10${sup(e)} %`;
 }
 
-/** 枝に付ける短い札（α 35.9 %・β⁻ 仮定 18 %） */
+/** 分岐に付ける短いラベル（α 35.9 %・β⁻ 仮定 18 %） */
 export const elab = (e: { m: string; p: number; g: boolean }): string =>
   mshort(e.m) + (e.g ? ` 仮定 ${pct(e.p)}` : e.p < 0.995 ? ` ${pct(e.p)}` : '');
 
@@ -140,7 +140,7 @@ export function hlOf(k: string, s: number | null, d: string): string {
 /** 詳細に出す半減期 */
 export const hl = (r: Nuclide): string => hlOf(r.k, r.s, r.d);
 
-/** 欄と札に入る短い半減期 */
+/** マスとラベルに入る短い半減期 */
 export const hlS = (r: Nuclide): string =>
   r.k === 'S'
     ? '安定'
@@ -168,6 +168,6 @@ export const shareFine = (p: number): string =>
         : `${(100 * p).toFixed(2)} %`
       : share(p);
 
-/** 帯の目盛りの短い時間（「41 億年」「6.2 µs」） */
+/** タイムラインの目盛りの短い時間（「41 億年」「6.2 µs」） */
 export const durTick = (t: number): string =>
   dur(t, 2).replace(/\.0+ /, ' ').replace('マイクロ秒', 'µs').replace('ナノ秒', 'ns').replace('ミリ秒', 'ms');

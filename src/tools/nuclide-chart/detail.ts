@@ -1,4 +1,4 @@
-/** 核種の詳細（右の枠、狭い画面では系列の下）の HTML */
+/** 核種の詳細（右のパネル、狭い画面では系列の下）の HTML */
 import { esc } from '@lib/ui/dom';
 import { css, deep, fg, rgb } from './colors';
 import { grp, MAGIC, type Nuclide, type Table } from './data';

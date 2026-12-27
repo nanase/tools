@@ -180,7 +180,7 @@ export const ledger = (gas: Gas): Ledger => {
 const signed = (v: number): string =>
   `${v > 0.005 ? '+' : v < -0.005 ? '−' : ''}${Math.abs(v).toFixed(Math.abs(v) < 10 ? 2 : 1)}`;
 /**
- * 気体・消去の熱・その合計を棒で描く。記録は「消すときに払う熱」として、線を引いた下に点線の枠で描き、合計には入れない。
+ * 気体・消去の熱・その合計をバーで描く。記録は「消すときに払う熱」として、線を引いた下に点線の囲みで描き、合計には入れない。
  * 最後に記録まで含めた合計を小さく添える
  */
 export function drawLedger(c: HTMLCanvasElement, gas: Gas): void {
@@ -246,7 +246,7 @@ export function drawLedger(c: HTMLCanvasElement, gas: Gas): void {
       g.fillStyle = cl;
       g.fillRect(xa, y, len, bh);
     }
-    /* 長い棒は数値を棒の中に書く。点線の枠は中が地の色なので文字は濃い色 */
+    /* 長いバーは数値をバーの中に書く。点線の囲みは中が背景色なので文字は濃い色 */
     const inside = val > 0 && len > 80;
     g.font = font(700, 15, true);
     g.fillStyle = inside && !dash ? COL.screen : COL.ink;
@@ -268,7 +268,7 @@ const TAPE_EACH = 60;
 const TAPE_GAP = 8;
 const TAPE_NO = 18;
 /**
- * 悪魔ごとに記憶の容量ぶんのマスを並べ、書いたビットを埋める。1 は濃い塗り、0 は枠だけ、空きは薄い塗り。
+ * 悪魔ごとに記憶の容量ぶんのマスを並べ、書いたビットを埋める。1 は濃い塗り、0 は輪郭だけ、空きは薄い塗り。
  * 消した直後は熱の色で光る
  */
 export function drawTape(c: HTMLCanvasElement, gas: Gas): void {
