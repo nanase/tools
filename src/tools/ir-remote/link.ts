@@ -13,7 +13,7 @@ export const FLIGHT = 4600;
 /** 別のリモコンが送り始める時刻 [µs] と、押すボタン */
 const LATE = 9000;
 const OTHER_BTN = 7;
-/** 見本として順に押すボタンと、その間隔 [s] */
+/** デモとして順に押すボタンと、その間隔 [s] */
 const DEMO = [5, 2, 32, 8, 4];
 const REST = 3.4;
 
@@ -28,13 +28,13 @@ export interface Shot {
 }
 
 const FAIL: Record<Exclude<End, 'ok' | 'check'>, string> = {
-  none: '光が弱くて点滅を見分けられません',
-  len: '点滅の長さが合わないので読み取りをやめました',
-  other: '機器の番号が違うので無視しました',
+  none: '光が弱くて点滅を見分けられません。',
+  len: '点滅の長さが合わないので読み取りを中止しました。',
+  other: '機器の番号が違うので無視しました。',
 };
 const CHECK: Record<Fmt, string> = {
-  nec: '「その反転」と合わないので無視しました',
-  aeha: '「確認」の値と合わないので無視しました',
+  nec: '「その反転」と合わないので無視しました。',
+  aeha: '「確認」の値と合わないので無視しました。',
 };
 
 export function shoot(c: Case, fmt: Fmt, n: number): Shot {
@@ -57,7 +57,7 @@ export class Link {
   t = 0;
   /** 送っている途中か */
   run = false;
-  /** 結果の知らせ */
+  /** 結果のメッセージ */
   said = '';
   /** 押し続けているボタン。0 ならなし */
   held = 0;
@@ -65,7 +65,7 @@ export class Link {
   private rep = 0;
   private turn = 0;
 
-  /** auto なら、触るまで見本を送り続ける。still なら、動かさずに終わった所を見せる */
+  /** auto なら、触るまでデモを送り続ける。still なら、動かさずに終わった状態を見せる */
   constructor(
     public auto: boolean,
     readonly still: boolean,

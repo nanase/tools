@@ -64,7 +64,7 @@ const SECTIONS: readonly Section[] = [
 ];
 const TAU = Math.PI * 2;
 
-/** ビル。道に近い壁が x、下の端が y0。壁の絵は 24 m のくり返し */
+/** ビル。道に近い壁が x、下の端が y0。壁の絵は 24 m の繰り返し */
 function tower(
   m: Mesh,
   x: number,

@@ -16,7 +16,7 @@ const PRE = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3, 3, 2, 0];
 const PI = Math.PI;
 export const GR = 576;
 export const FRAME = 1152;
-/** 符号化と復号を合わせた遅れ [標本] */
+/** 符号化と復号を合わせた遅れ [サンプル] */
 export const DELAY = 1057;
 
 /** 符号の木。節 n の子は [2n], [2n+1]。葉は −1 − 値 */
@@ -174,7 +174,7 @@ const N = new Float64Array(64 * 32);
 for (let i = 0; i < 64; i++) for (let k = 0; k < 32; k++) N[i * 32 + k] = Math.cos(((16 + i) * (2 * k + 1) * PI) / 64);
 
 const FIND = 10;
-/** 次のフレームの頭を探す。続く最大 10 個の頭まで見て、偶然の並びを除く */
+/** 次のフレームのヘッダを探す。続く最大 10 個のヘッダまで見て、偶然の並びを除く */
 function find(b: Uint8Array, from: number): number {
   for (let o = from; o < b.length - 4; o++) {
     if (!mine(b, o)) continue;
@@ -200,7 +200,7 @@ export type Why = 'ok' | 'side' | 'borrow';
 export interface Mp3Frame {
   at: number;
   size: number;
-  /** 出力の先頭の標本 */
+  /** 出力の先頭のサンプル */
   out: number;
   /** 前のフレームから借りるバイト数 */
   borrow: number;
@@ -209,7 +209,7 @@ export interface Mp3Frame {
 export interface Mp3Out {
   y: Float32Array;
   frames: Mp3Frame[];
-  /** 頭を見つけられず飛ばしたバイト数 */
+  /** ヘッダを見つけられず飛ばしたバイト数 */
   skipped: number;
 }
 

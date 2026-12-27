@@ -62,7 +62,7 @@ const SPEEDS = [
   <div class="tgrid">
     <Panel hid="hd-sky" title="星図" class="a-sky" fixed>
       <div class="pm-stage" id="pm-stage">
-        <canvas id="pm-cv" tabindex="0" role="img" aria-label="星図。ドラッグで移動、ホイールとダブルクリックで拡大、星を押すと名前"></canvas>
+        <canvas id="pm-cv" tabindex="0" role="img" aria-label="星図。ドラッグで移動、ホイールとダブルクリックで拡大、星をクリックすると名前"></canvas>
         <div class="pm-tl pm-dark">
           <div class="selnav">
             <button type="button" data-step="-1" aria-label="前の星座" title="前の星座"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2.5L4.5 7 9 11.5"/></svg></button>
@@ -70,7 +70,7 @@ const SPEEDS = [
             <button type="button" data-step="1" aria-label="次の星座" title="次の星座"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2.5L9.5 7 5 11.5"/></svg></button>
           </div>
           <div class="pm-star" id="pm-star" hidden>
-            <div class="pm-star-h"><b id="pm-s-n">—</b><button type="button" class="flp-x" id="pm-x" aria-label="星の選択を解く" title="星の選択を解く"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div>
+            <div class="pm-star-h"><b id="pm-s-n">—</b><button type="button" class="flp-x" id="pm-x" aria-label="星の選択を解除" title="星の選択を解除"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div>
             <dl class="metrics">
               <div class="m"><dt>距離</dt><dd id="pm-s-d">—</dd></div>
               <div class="m"><dt>明るさ</dt><dd id="pm-s-m">—</dd></div>
@@ -81,7 +81,7 @@ const SPEEDS = [
         </div>
         <div class="pm-tr pm-dark">
           <button type="button" class="tg" id="pm-optb" aria-expanded="false" aria-controls="pm-opt">表示<svg class="pm-dn" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1L5 5L9 1"/></svg></button>
-          <div class="pm-opt" id="pm-opt" role="group" aria-label="図に出すもの" hidden>
+          <div class="pm-opt" id="pm-opt" role="group" aria-label="図に表示するもの" hidden>
             {OPTS.map(([k, n, on, mk]) => <div class="pm-oi"><LedToggle id={`pm-o-${k}`} label={n} on={on} data-opt={k} /><svg class="pm-mk" viewBox="0 0 28 15" aria-hidden="true" set:html={mk} /></div>)}
           </div>
         </div>
@@ -101,7 +101,7 @@ const SPEEDS = [
             <p class="pm-yv"><b class="hw" id="pm-yv" data-ph="9 万 9900 年後">現在</b><small class="hw" id="pm-ya" data-ph="紀元前 97975 年">西暦 2026 年</small></p>
             <div class="pm-line">
               <div class="sl"><input type="range" id="pm-year" min={-100000} max={100000} step="100" value="0" aria-label="年（今からの年数）"></div>
-              <div class="pm-jumps" role="group" aria-label="年へ移る">{JUMPS.map(([y, t]) => <button type="button" class="chip" data-jump={y} aria-pressed={y === 0 ? 'true' : 'false'}>{t}</button>)}</div>
+              <div class="pm-jumps" role="group" aria-label="表示する年の選択">{JUMPS.map(([y, t]) => <button type="button" class="chip" data-jump={y} aria-pressed={y === 0 ? 'true' : 'false'}>{t}</button>)}</div>
             </div>
           </div>
         </div>

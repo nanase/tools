@@ -1,5 +1,5 @@
 /**
- * しくみの枠の工程。絵は viewBox 0 0 160 86 の SVG の中身で、線と塗りの class は style.css の .trs-how にある:
+ * 「しくみ」の工程。図は viewBox 0 0 160 86 の SVG の中身で、線と塗りの class は style.css の .trs-how にある:
  * trs-h0〜trs-h4 区間の色（0 が停止）、trs-hr 線路、trs-hc・trs-hd 先行列車と後続列車、trs-hp 信号の柱、
  * trs-ax・trs-cv・trs-pl グラフの軸・曲線・予定の線、trs-lt 遅れの線、trs-pt 点、trs-cover 図の続きを隠す面、trs-tx 文字。
  * 押すと動く部品には trs-k-* を付ける（動きは style.css の keyframes、決まりは styles/how.css）
@@ -122,7 +122,7 @@ export const STEPS: readonly HowStep[] = [
   {
     h: '区間と信号',
     fig: svg(sections()),
-    p: '列車がいる区間の信号は停止を示し、後ろへ離れた信号ほど制限速度が高くなります。',
+    p: '列車がいる区間の信号は停止を示し、そこから後ろへ離れた信号ほど制限速度が高くなります。',
     anim: 4,
   },
   {

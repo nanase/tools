@@ -1,4 +1,4 @@
-/** スピーカの立体の図。外観から断面へ切り開き、部品・空気・名前・縮尺を合わせて描く */
+/** スピーカの立体図。外観から断面へ切り開き、部品・空気・名前・縮尺を合わせて描く */
 import { fitContext, pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { clamp } from '@lib/num/clamp';
 import type { Pose } from '@lib/ui/turn';

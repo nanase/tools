@@ -1,4 +1,4 @@
-/** B木の模型のあふれ: 分割と、B*木の隣へ分ける・2 つを 3 つへ。親へ送りながら直す */
+/** B木のモデルのあふれ: 分割と、B*木の隣へ分ける・2 つを 3 つへ。親へ送りながら直す */
 
 import type { Run } from './recorder';
 
@@ -61,7 +61,7 @@ function share(run: Run, Lid: number, Rid: number, p: number, sepI: number): voi
     R.c = kids.slice(h + 1);
   }
   run.cnt.w += 3;
-  run.fr(`隣へ分ける: 親に ${all[h]}`, { w: [Lid, Rid, p], hot: [all[h]] });
+  run.fr(`隣へ移す: 親に ${all[h]}`, { w: [Lid, Rid, p], hot: [all[h]] });
 }
 
 /** B*木のあふれ: 隣へ分ける。隣も満杯なら 2 つを 3 つへ。親のあふれの確認が要るときは親を返す */

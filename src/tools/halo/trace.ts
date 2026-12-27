@@ -6,17 +6,17 @@
  */
 import { Xorshift128Const } from '@lib/num/rng';
 
-/** 姿勢の種類: ランダム・板（c 軸が鉛直）・柱（c 軸が水平）・Parry（柱で、側面 2 枚が水平）・Lowitz（板が長い対角線のまわりに傾く） */
+/** 姿勢の種類: ランダム・板（c 軸が鉛直）・柱（c 軸が水平）・パリー（柱で、側面 2 枚が水平）・ローウィッツ（板が長い対角線のまわりに傾く） */
 export type Orient = 'random' | 'plate' | 'column' | 'parry' | 'lowitz';
 
-/** 結晶の母集団 */
+/** 結晶の種類 */
 export interface Population {
   orient: Orient;
   /** c/a: 柱の長さ ÷ 六角形の頂点間の径 */
   ca: number;
-  /** 傾きの標準偏差 [°]（板・Lowitz は c 軸と鉛直、柱・Parry は c 軸と水平のなす角） */
+  /** 傾きの標準偏差 [°]（板・ローウィッツは c 軸と鉛直、柱・パリーは c 軸と水平のなす角） */
   tilt: number;
-  /** c 軸まわりの回転の標準偏差 [°]（Parry）、長い対角線のまわりの回転の標準偏差 [°]（Lowitz） */
+  /** c 軸まわりの回転の標準偏差 [°]（パリー）、長い対角線のまわりの回転の標準偏差 [°]（ローウィッツ） */
   rot: number;
   /** 割合（表面積をそろえた結晶の数の比） */
   w: number;
@@ -26,13 +26,13 @@ export interface Population {
   pyr?: number;
 }
 
-/** 屈折率: Warren & Brandt (2008) の表に当てはめた 3 項の Cauchy の式（λ は nm） */
+/** 屈折率: Warren & Brandt (2008) の表に当てはめた 3 項のコーシーの式（λ は nm） */
 export function nIce(nm: number): number {
   const l2 = (nm / 1000) ** 2;
   return 1.299589 + 0.0037589 / l2 - 0.00009708 / (l2 * l2);
 }
 
-/** 偏光を平均した Fresnel の反射率。cosI は入射角の余弦、eta は入射側 ÷ 透過側の屈折率。全反射は 1 */
+/** 偏光を平均したフレネルの反射率。cosI は入射角の余弦、eta は入射側 ÷ 透過側の屈折率。全反射は 1 */
 export function fresnel(cosI: number, eta: number): number {
   const s2 = eta * eta * (1 - cosI * cosI);
   if (s2 >= 1) return 1;
@@ -223,7 +223,7 @@ export const MAX_BOUNCE = 16;
 
 /**
  * 光線 1 本を追う。d は入ってくる光の進む向き（世界の座標、単位ベクトル）。結晶に当たらなければ null。
- * 反射と屈折は Fresnel の確率で 1 つを選ぶ（ロシアンルーレット）
+ * 反射と屈折はフレネルの反射率の確率で 1 つを選ぶ（ロシアンルーレット）
  */
 export function traceRay(
   C: Crystal,

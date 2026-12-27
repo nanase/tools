@@ -5,7 +5,7 @@ import { play, type Src, type Tape } from './tape';
 /** 左右の音 */
 export type Stereo = [Float32Array, Float32Array];
 
-/** 1 度に作る長さと、次の区切りへなめらかにつなぐために余分に作る長さ [標本] */
+/** 1 度に作る長さと、次の区切りへなめらかにつなぐために余分に作る長さ [サンプル] */
 export const CHUNK = FS / 2;
 export const TAIL = 480;
 /** song は曲の番号、ver はテープの条件の番号 */
@@ -18,13 +18,13 @@ export interface Made {
   d: Stereo;
 }
 
-/** くり返して鳴らす音 */
+/** 繰り返して鳴らす音 */
 export const looped =
   (x: Float32Array): Src =>
   (i) =>
     x[((i % x.length) + x.length) % x.length];
 
-/** 大きさを比べる所の数（左右それぞれ）と、1 か所の長さ [標本]・倍率の上限 */
+/** 大きさを比べる位置の数（左右それぞれ）と、1 か所の長さ [サンプル]・倍率の上限 */
 const PROBES = 8,
   PROBE = FS / 5,
   MOST = 4;

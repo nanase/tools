@@ -63,7 +63,7 @@ export const math = (e: E, o = true): string =>
 export function say(e: E): string {
   switch (e.t) {
     case 'hole':
-      return '空き';
+      return '空欄';
     case 'n':
       return 'n';
     case 'num':

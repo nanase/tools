@@ -43,7 +43,7 @@ export interface Mora {
   long?: boolean;
   /** 母音を声なしで出す（無声化） */
   mute?: boolean;
-  /** 母音の形を直に決めるとき */
+  /** 母音の形を直接決めるとき */
   f?: Form;
 }
 /** 声を使わない子音 */

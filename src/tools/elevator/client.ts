@@ -1,4 +1,4 @@
-/** エレベーターのページの入口。条件・人の流れ・割り当て方と、4 つのビルの進行・立体図・比べる表をつなぐ */
+/** エレベーターのページのエントリポイント。条件・人の流れ・割り当て方と、4 つのビルの進行・立体図・比べる表をつなぐ */
 import { watchGLLoss } from '@lib/gfx/context-loss';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -105,7 +105,7 @@ function board(floor: number): void {
   dirty = true;
 }
 function rideText(): string {
-  if (from >= 0) return '次に降りる階を押してください';
+  if (from >= 0) return '次に、降りる階を押してください';
   const { you } = world;
   return you
     ? `自分は ${floorName(you.from)} 階から ${floorName(you.to)} 階へ`
@@ -229,7 +229,7 @@ async function openView(): Promise<void> {
 function showBusy(): void {
   if (!gl.lost) busy.hidden = !!view && ready;
 }
-openView().catch((e: unknown) => gl.fail(e, 'このブラウザでは立体図を表示できません（WebGL2 が必要です）'));
+openView().catch((e: unknown) => gl.fail(e, 'このブラウザでは WebGL2 を使えないため、立体図を表示できません。'));
 
 onThemeChange(() => {
   view?.recolor();

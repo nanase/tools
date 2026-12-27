@@ -23,11 +23,11 @@ import { fracRow, subRow, supRow } from '@lib/page/mathml';
 </div>
 <dl class="syms">
   <dt><math set:html={subRow('<mi>ρ</mi>', '<mi>i</mi>')} /></dt><dd>衝突体の密度</dd>
-  <dt><math set:html={subRow('<mi>Y</mi>', '<mi>i</mi>')} /></dt><dd>衝突体の強度。大気の圧力がこれを超えると砕ける</dd>
+  <dt><math set:html={subRow('<mi>Y</mi>', '<mi>i</mi>')} /></dt><dd>衝突体の強度。大気から受ける動圧がこれを超えると砕ける</dd>
 </dl>
 <ul class="tl">
   <li>砕けた破片は横へ広がり、幅が元の 7 倍になる前に地面へ届かなければ空中で爆発する<Cite n={1} /></li>
-  <li>空中で爆発する条件は計算しない</li>
+  <li>空中で爆発する条件では、衝突の計算をしない</li>
 </ul>
 
 <h3>岩の計算</h3>
@@ -36,36 +36,36 @@ import { fracRow, subRow, supRow } from '@lib/page/mathml';
   <math display="block" set:html={`<mi>Y</mi><mo>=</mo>${subRow('<mi>Y</mi>', '<mn>0</mn>')}<mo>+</mo>${fracRow(`${subRow('<mi>μ</mi>', '<mi>f</mi>')}<mi>P</mi>`, `<mn>1</mn><mo>+</mo>${subRow('<mi>μ</mi>', '<mi>f</mi>')}<mi>P</mi><mo>/</mo><mo stretchy="false">(</mo>${subRow('<mi>Y</mi>', '<mtext>lim</mtext>')}<mo>−</mo>${subRow('<mi>Y</mi>', '<mn>0</mn>')}<mo stretchy="false">)</mo>`)}`} />
 </div>
 <dl class="syms">
-  <dt><math><mi>P</mi></math></dt><dd>圧力。Tillotson の状態方程式で求め、深さの地圧を足す（式は圧縮された側）</dd>
+  <dt><math><mi>P</mi></math></dt><dd>圧力。Tillotson の状態方程式で求め、深さに応じた地圧を加える（上の式は圧縮状態のもの）</dd>
   <dt><math><mi>Y</mi></math></dt><dd>岩の強度。砕けると粘着力がほぼなくなり、摩擦だけが残る</dd>
 </dl>
 <ul class="tl">
-  <li>粒子が質量を運び、格子で力を解く MPM を使う<Cite n={2} /></li>
-  <li>状態方程式は Tillotson<Cite n={3} /><Cite n={4} />、強度は Collins らの形<Cite n={5} /></li>
+  <li>粒子が質量を運び、格子で力を計算する MPM（物質点法）を使う<Cite n={2} /></li>
+  <li>状態方程式は Tillotson<Cite n={3} /><Cite n={4} />、強度は Collins らのモデル<Cite n={5} /></li>
   <li>衝撃波が通った岩は振動で一時的に流れやすくなり、複雑クレーターの崩壊が起こる<Cite n={6} /></li>
   <li>熱による軟化も入れる。溶けた岩は強度がない</li>
   <li>天体の密度は一様で、体積弾性率は地圧とともに大きくなるとする。図の核やマントルの色は目安で、計算には入らない</li>
 </ul>
 
-<h3>範囲の外の波</h3>
+<h3>粒子で解く範囲の外の波</h3>
 <ul class="tl">
   <li>岩を粒子で解くのはクレーターの周りだけで、外側は粒子を 4 分の 1 に減らす</li>
-  <li>その外へ出た衝撃波は粗い格子の線形の波で追う。圧力の表示だけに使い、岩は動かさない</li>
+  <li>その外へ出た衝撃波は粗い格子で線形の波として計算する。圧力の表示だけに使い、岩は動かさない</li>
   <li>格子は波の先に合わせて広げ、天体の裏側まで追う。波は地表で跳ね返り、深い所ほど速く伝わる</li>
-  <li>実際の波は立体に広がるので、衝突点を通る縦の軸から離れるほど弱める。裏側では再び集まる</li>
+  <li>実際の波は 3 次元に広がるので、衝突点を通る縦の軸から離れるほど弱める。裏側では再び集まる</li>
   <li>図の波の色は圧力の強さを表す。遠くの弱い波も見えるように、濃さは距離で弱まる分を補う</li>
 </ul>
 
 <h3>天体全体の計算</h3>
 <ul class="tl">
   <li>真上から当たったときの完成したクレーターの直径が、天体の半径の 0.75 倍を超えると天体全体を解く</li>
-  <li>重力は、そのときの岩の並びから求め直す。ちぎれた岩は引き合い、集まり直すか飛び去る</li>
+  <li>重力はそのときの岩の分布から求め直す。ちぎれた岩は引き合い、集まり直すか飛び去る</li>
   <li>断面の引力は距離に反比例し、立体の引力より遠くまで届く。天体の外では距離の 2 乗に反比例するように弱める</li>
-  <li>壊れるかどうかは、天体に対する衝突体の質量の割合と速度で決まる。円柱の太さは、この割合が球どうしと同じになる太さを下限にする</li>
+  <li>壊れるかどうかは天体に対する衝突体の質量の割合と速度で決まる。円柱の太さは、この割合が球どうしと同じになる太さを下限にする</li>
   <li>月で直径 1,000 km ほどまでは、盆地の大きさを式に近づけるために、それより太い円柱を使う</li>
   <li>岩の揺れが弱まったら形を固め、残った天体は自転だけを続ける。揺れが続いていても、表面の重力で天体の半径だけ落ちる時間の 10 倍で打ち切る</li>
-  <li>残った質量は、飛び去った物と軌道に残った物を全体から引いた値である。残った天体の直径は、その質量を球に直して求める</li>
-  <li>細かい噴出物は、ばらけた岩のそばから放す。穴が天体より小さいときは、式の噴出物も足す</li>
+  <li>残った質量は飛び去った物と軌道に残った物を全体から引いた値である。残った天体の直径はその質量を球に換算して求める</li>
+  <li>細かい噴出物はばらばらになった岩の近くから放出する。穴が天体より小さいときは、式の噴出物も加える</li>
 </ul>
 
 <h3>断面の近似</h3>
@@ -73,7 +73,7 @@ import { fracRow, subRow, supRow } from '@lib/page/mathml';
   <li>衝突は 3 次元だが、飛んでくる向きを含む断面だけを解く。この断面では奥行き方向に一様とみなすので、球ではなく円柱が当たることになる</li>
   <li>同じ直径の円柱はクレーターが大きくなりすぎるので、直径が文献の式に近づく細い円柱を使う。図の円柱は衝突体の本当の大きさではない</li>
   <li>そのため直径は計算だけで決まる値ではなく、深さと形のほうが計算の結果である</li>
-  <li>深さは大きいクレーターほど文献の式より深く出る。計算結果の枠に両方を出す</li>
+  <li>深さは、大きいクレーターほど文献の式より深くなる。「計算結果」に両方を表示する</li>
 </ul>
 
 <h3>文献の式</h3>
@@ -89,7 +89,7 @@ import { fracRow, subRow, supRow } from '@lib/page/mathml';
 <ul class="tl">
   <li>式は天体より十分小さいクレーターのもので、直径が天体の半径を超えると範囲外である</li>
   <li>式は Collins らによる<Cite n={1} />。水は 1.161 を 1.365 に替える</li>
-  <li>複雑クレーターの深さは Collins らの金星の式を、月の値<Cite n={10} />に合うよう重力で直す</li>
+  <li>複雑クレーターの深さは Collins らの金星の式を、月の値<Cite n={10} />に合うよう重力で補正する</li>
   <li>砂と、小さい衝突での強度の効果は Richardson の式による<Cite n={8} /></li>
 </ul>
 
@@ -102,12 +102,12 @@ import { fracRow, subRow, supRow } from '@lib/page/mathml';
   <dt><math set:html={subRow('<mi>R</mi>', '<mi>c</mi>')} /></dt><dd>クレーターの半径</dd>
 </dl>
 <ul class="tl">
-  <li>粒子だけでは空を飛ぶ物が少ないので、この式で放出する細かい噴出物を 14000 個足す<Cite n={9} />。質量を持たず、地面に積もらない</li>
-  <li>計算結果の距離は、この粒の 99% が落ちた距離である</li>
-  <li>放出の角度は約 45°。飛んできた側と進む側で速さと数を変えるのは、この模型の簡略な扱いである</li>
+  <li>粒子だけでは空を飛ぶ物が少ないので、この式で放出する細かい噴出物を 14000 個加える<Cite n={9} />。この粒には質量がなく、地面に積もらない</li>
+  <li>計算結果の距離はこの粒の 99% が落ちた距離である</li>
+  <li>放出の角度は約 45°。飛んできた側と進む側で速さと数を変えるのは、このモデルでの簡略な扱いである</li>
   <li>噴出物は放出の速さに応じた衝撃の熱を持ち、放射で冷める。大きい塊ほど冷めにくいので、大きいクレーターの破片は宇宙でも高温のまま飛ぶ</li>
   <li>飛んでいる物の抵抗は高度で変わる大気の密度で求める。脱出速度を超えた物は戻らない</li>
-  <li>戻ってくる物が最大のときの 1% 未満になったら、完成とする。計算は低い軌道の周期の 10 倍まで続ける</li>
+  <li>戻ってくる物が最大のときの 1% 未満になったら完成とする。計算は低い軌道の周期の 10 倍まで続ける</li>
 </ul>
 
 <h3>出典</h3>
@@ -116,7 +116,7 @@ import { fracRow, subRow, supRow } from '@lib/page/mathml';
   <Ref for="粒子と格子で解く方法（MPM）">Y. Hu et al.: “A Moving Least Squares Material Point Method with Displacement Discontinuity and Two-Way Rigid Body Coupling”, <i>ACM Trans. Graphics</i> 37 (2018)</Ref>
   <Ref for="状態方程式">J. H. Tillotson: “Metallic Equations of State for Hypervelocity Impact”, General Atomic Report GA-3216 (1962)</Ref>
   <Ref for="状態方程式の定数">H. J. Melosh: <i>Impact Cratering: A Geologic Process</i>, Oxford University Press (1989)。W. Benz, E. Asphaug: “Catastrophic Disruptions Revisited”, <i>Icarus</i> 142 (1999)</Ref>
-  <Ref for="岩の強度の形">G. S. Collins, H. J. Melosh, B. A. Ivanov: “Modeling damage and deformation in impact simulations”, <i>Meteoritics &amp; Planetary Science</i> 39 (2004)</Ref>
+  <Ref for="岩の強度のモデル">G. S. Collins, H. J. Melosh, B. A. Ivanov: “Modeling damage and deformation in impact simulations”, <i>Meteoritics &amp; Planetary Science</i> 39 (2004)</Ref>
   <Ref for="振動で岩が流れやすくなる扱い">K. Wünnemann, B. A. Ivanov: “Numerical modelling of the impact crater depth–diameter dependence in an acoustically fluidized target”, <i>Planetary and Space Science</i> 51 (2003)</Ref>
   <Ref for="単純クレーターと複雑クレーターの境の直径">P. Schenk et al.: “Compositional control on impact crater formation on mid-sized planetary bodies”, <i>Icarus</i> 359 (2021)</Ref>
   <Ref for="砂と、小さい衝突での強度の効果">J. E. Richardson: “Cratering saturation and equilibrium”, <i>Icarus</i> 204 (2009)</Ref>

@@ -1,4 +1,4 @@
-/** 声の設定（話す人・高さ・声道の長さ・話す速さ・ささやき声・音量）と、続けて鳴る声の入り切り */
+/** 声の設定（話す人・高さ・声道の長さ・話す速さ・ささやき声・音量）と、続けて鳴る声のオン・オフ */
 import { outVol, type PlayKey } from '@lib/music/play-params';
 import { Choice } from '@lib/ui/choice';
 import { $, setText } from '@lib/ui/dom';
@@ -12,7 +12,7 @@ import type { Voicing } from './plan';
 import { Talker } from './talker';
 import { WHO, type Who } from './vowels';
 
-/** 知らせの欄に、音を出せたかを出す */
+/** メッセージの欄に、音を出せたかを出す */
 export const heard = (ok: boolean): void => setText('#snd-msg', ok ? '' : '音を出せませんでした。');
 
 export class Desk {

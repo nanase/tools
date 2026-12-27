@@ -17,7 +17,7 @@ const fig = $('#pg-fig'),
   card = $('#pg-card');
 /** 図が縦長の形に替わる幅 [px]。style.css の @container と同じ */
 const NARROW_W = 642;
-/** 乱数の種。どの場面でも、消えるパケットと届くパケットの両方が見える値にする */
+/** 乱数のシード。どの場面でも、消えるパケットと届くパケットの両方が見える値にする */
 const SEED = 7;
 let tool: Tool = 'ping',
   scene: Scene = 'normal',
@@ -40,7 +40,7 @@ function draw(): void {
     live = shows.filter((s) => t >= s.t0 && t < s.tr),
     { svg, hot } = packets(L, tool, live, t);
   setHtml('#pg-pk', svg);
-  /* 返事の来た相手だけ、アドレスを出す */
+  /* 応答の来た相手だけ、アドレスを出す */
   const known = new Set([0, LAST, ...shows.slice(0, pr.done).flatMap((s) => (s.p.rtt === null ? [] : [s.p.at]))]);
   const mark = (sel: string, cls: string, on: ReadonlySet<number>): void => {
     for (const g of $$<SVGGElement>(sel, box)) g.classList.toggle(cls, on.has(Number(g.dataset.n)));

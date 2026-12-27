@@ -6,7 +6,7 @@
 .sig-stage .prow,.sig-low .prow{--sw:0px;--uw:40px}
 .sig-low .prow{--fw:158px}
 
-/* 立体図。枠の縁まで広げ、例・交差点の例・信号・視点のボタンを上に重ねる */
+/* 立体図。パネルの端まで広げ、例・交差点の例・信号・視点のボタンを上に重ねる */
 .sig-stage{position:relative;margin:-12px -14px -14px}
 .sig-fig{position:relative;height:560px;border-radius:0 0 7px 7px;background:var(--street-sky);isolation:isolate;user-select:none;-webkit-user-select:none}
 .sig-fig canvas{display:block;width:100%;height:100%;border-radius:inherit;touch-action:pan-y;cursor:grab}
@@ -46,7 +46,7 @@
 .sig-lb b{min-width:1ch;font:700 14px/1.4 var(--mono);text-align:right}
 .sig-long b{color:var(--warn)}
 
-/* 下の 4 つの枠 */
+/* 下の 4 つのパネル */
 .sig-low{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:inherit;align-items:start}
 
 /* 信号の切り替わりの図 */

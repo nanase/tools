@@ -1,4 +1,4 @@
-/** ACアダプタのページの入口: 入力 → 計算 → 立体の図・波形・計算結果 */
+/** ACアダプタのページのエントリポイント: 入力 → 計算 → 立体図・波形・計算結果 */
 import { type GLWatch, watchGLLoss } from '@lib/gfx/context-loss';
 import { isUnsupportedGL } from '@lib/gfx/gl';
 import { initToolPage } from '@lib/page/tool-page';
@@ -90,7 +90,9 @@ async function openFilm(): Promise<void> {
   } catch (e) {
     watch.fail(
       e,
-      isUnsupportedGL(e) ? 'このブラウザでは WebGL2 が使えないため、図を表示できません' : '図を準備できませんでした',
+      isUnsupportedGL(e)
+        ? 'このブラウザでは WebGL2 を使えないため、立体図を表示できません。'
+        : '立体図を準備できませんでした。',
     );
   }
 }
@@ -136,7 +138,7 @@ new ParamGroup<PKey>(PARAMS, (v) => {
   opt.load = v.load;
   calc();
 });
-/* 切り替えると、効き目の見える段を選ぶ */
+/* 切り替えると、変化の見える段を選ぶ */
 for (const [id, key, i] of [
   ['#ac-cap', 'cap', 2],
   ['#ac-fb', 'fb', 5],

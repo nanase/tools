@@ -285,7 +285,7 @@ describe('音のスカログラム', () => {
     expect(out[i]).toBeCloseTo(1, 3);
     /* 1 オクターブ上の行（σ が半分）: 周波数の差 f は包絡の σ_ω の ω0/2 倍なので e^(−ω0²/8) */
     expect(out[i + 12] / Math.exp(-4.5)).toBeCloseTo(1, 1);
-    /* 1 オクターブ下の行: 本来 e^(−ω0²/2) ≈ 1.5e-8 だが、核を ±4σ で切った漏れ（−70 dB 程度）で決まる */
+    /* 1 オクターブ下の行: 本来 e^(−ω0²/2) ≈ 1.5e-8 だが、カーネルを ±4σ で切った漏れ（−70 dB 程度）で決まる */
     expect(out[i - 12]).toBeLessThan(1e-4);
     expect(out[i + 1]).toBeLessThan(out[i]);
   });

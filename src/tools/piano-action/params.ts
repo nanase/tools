@@ -1,10 +1,10 @@
-/** ピアノのアクションのページの入力の定義（整調の数値の行・打鍵・再生の速さ・鍵盤の速さ） */
+/** ピアノのアクションのページの入力の定義（整調の数値の行・打鍵・再生速度・鍵盤で弾くときの動きの速さ） */
 
 import type { Unit } from '@lib/num/parse';
 import { type ParamDef, type ParamFormat, unitFormat } from '@lib/ui/param-def';
 import type { Reg } from './model';
 
-const BAD = '数を入れてください（例 2・2.5）';
+const BAD = '数値を入力してください（例: 2・2.5）。';
 const sig = (v: number, s: number) => String(Number(v.toPrecision(s))).replace('-', '−');
 const plainF = (u: string): ParamFormat => unitFormat((v) => sig(v, 3), u);
 function listed(
@@ -36,7 +36,7 @@ export const REGS: ParamDef[] = [
     nm: '鍵の深さ',
     sym: '',
     name: '鍵の深さ',
-    sub: '鍵の前が沈む深さ。フロントレールのフェルトの厚さで合わせる。Hirschkorn の整調の目標は 10 mm',
+    sub: '鍵の前が沈む深さ。フロントレールのフェルトの厚さで合わせる。論文の整調の目標は 10 mm',
     unit: 'mm',
     v: 10,
     list: [8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12],
@@ -46,7 +46,7 @@ export const REGS: ParamDef[] = [
     nm: '打弦距離',
     sym: '',
     name: '打弦距離',
-    sub: '止まっているハンマーの頭から弦までの距離。目安は 45〜47 mm で、Hirschkorn の整調の目標は 48 mm。ここでは弦の高さを変える',
+    sub: '止まっているハンマーの頭から弦までの距離。目安は 45〜47 mm で、論文の整調の目標は 48 mm。ここでは弦の高さを変える',
     unit: 'mm',
     v: 48,
     list: [40, 42, 44, 45, 46, 47, 48, 49, 50, 52, 54, 56],
@@ -66,7 +66,7 @@ export const REGS: ParamDef[] = [
     nm: 'ドロップ',
     sym: '',
     name: 'ドロップ',
-    sub: 'ゆっくり押してレバーがドロップねじに当たる位置（ハンマーと弦の距離）。Hirschkorn の整調の目標は 3 mm',
+    sub: 'ゆっくり押してレバーがドロップねじに当たる位置（ハンマーと弦の距離）。論文の整調の目標は 3 mm',
     unit: 'mm',
     v: 3,
     list: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10],
@@ -76,7 +76,7 @@ export const REGS: ParamDef[] = [
     nm: 'バックチェック',
     sym: '',
     name: 'バックチェック',
-    sub: '鍵を押したまま、落ちたハンマーの尾を受け止める位置（ハンマーと弦の距離）。Hirschkorn の整調の目標は 15 mm',
+    sub: '鍵を押したまま、落ちたハンマーの尾を受け止める位置（ハンマーと弦の距離）。論文の整調の目標は 15 mm',
     unit: 'mm',
     v: 15,
     list: [8, 10, 12, 14, 15, 16, 18, 20, 25, 30, 35, 40, 45],
@@ -86,14 +86,14 @@ export const REGS: ParamDef[] = [
     nm: 'レペティションのばね',
     sym: '',
     name: 'レペティションのばね',
-    sub: 'レペティションレバーを押し上げるばねの強さ。Hirschkorn の値（0.073 N·m/rad）に対する割合',
+    sub: 'レペティションレバーを押し上げるばねの強さ。論文の値（0.073 N·m/rad）に対する割合',
     unit: '%',
     v: 100,
     list: [5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 140, 160, 180, 200],
   }),
 ];
 
-/** 欄の値（mm・%）を模型の単位（m・割合）に */
+/** 欄の値（mm・%）をモデルの単位（m・割合）に */
 export const toReg = (v: Record<RegKey, number>): Reg => ({
   dip: v.dip / 1000,
   blow: v.blow / 1000,
@@ -105,21 +105,21 @@ export const toReg = (v: Record<RegKey, number>): Reg => ({
 
 /** 打鍵 */
 export const TOUCHES = [
-  ['forte', '強く', 'Hirschkorn の実験の力、最大 34 N'],
-  ['piano', '弱く', 'Hirschkorn の実験の力、最大 4 N'],
+  ['forte', '強く', '論文の実験で測定した力、最大 34 N'],
+  ['piano', '弱く', '論文の実験で測定した力、最大 4 N'],
   ['rep', '強く・連打', '強く打って鍵を半分ほど戻し、もう一度強く押す'],
 ] as const;
 
 /** 見方。段階で見るときは決めた打鍵を段階ごとに再生し、鍵盤で弾くときは押した鍵に合わせてその場で動かす */
 export const MODES = [
-  ['steps', '段階で見る', '1 回の打鍵を段階に分けて、順に再生する'],
-  ['keys', '鍵盤で弾く', '鍵盤を押して、その場で動かす'],
+  ['steps', '段階で見る', '1 回の打鍵を段階に分けて順に再生する'],
+  ['keys', '鍵盤で弾く', '鍵盤を押してその場で動かす'],
 ] as const;
 export type Mode = (typeof MODES)[number][0];
 /** 鍵盤で弾くときの打鍵。連打は自分で押し直せるので置かない */
 export const KEY_TOUCHES = TOUCHES.filter(([v]) => v !== 'rep');
 
-/** 再生の速さ。auto は段階ごとに、どの段階も 1.5〜4 秒で見せる */
+/** 再生速度。auto は段階ごとに、どの段階も 1.5〜4 秒で見せる */
 export const SPEEDS = [
   ['auto', '自動', 'どの段階も 1.5〜4 秒'],
   ['100', '1/100', '実際の 1/100 の速さ'],

@@ -22,7 +22,7 @@ const axis = (on: string) => Object.entries(AXES).map(([k, [name]]) => ({ k, nam
   <div class="tgrid mh-page">
     <Panel hid="hd-fig" title="舞台" class="mh-a-stage" fixed>
       <Seg slot="aux" id="mh-pace" label="自動の速さ" choices={[['slow', 'ゆっくり'], ['fast', '速い'], ['max', '最速']]} value="fast" />
-      <LedToggle slot="aux" id="mh-auto" label="自動" title="扉を無作為に選び、勝負をくり返す" />
+      <LedToggle slot="aux" id="mh-auto" label="自動" title="扉を無作為に選び、勝負を繰り返す" />
       <div class="mh-stage">
         <div class="mh-host">
           <svg aria-hidden="true"><use href="#mh-host" /></svg>

@@ -375,7 +375,7 @@ const st = (k: Kit): TurnState => {
 function frame(svg: SVGSVGElement, s: string, now: number, k: Kit): void {
   const R = cache.get(svg) ?? bind(svg);
   const V = st(k);
-  /* 状態の名前は、ハザードの入・切（hz）とレバーの位置（L・R）の組。ハザードの間にレバーを動かしても点滅は途切れない */
+  /* 状態の名前は、ハザードのオン・オフ（hz）とレバーの位置（L・R）の組。ハザードの間にレバーを動かしても点滅は途切れない */
   const haz = s.startsWith('hz'),
     kind = haz ? 'hz' : s;
   if (V.kind !== kind) {

@@ -19,7 +19,7 @@ export interface MidiCtx {
   audio: FmAudio;
   /** 押している鍵 → 鳴らした高さ（トランスポーズ後） */
   midiHeld: Map<number, number>;
-  /** 鍵盤に鳴っている印を付ける・外す */
+  /** 鍵盤に鳴っている鍵のマークを付ける・外す */
   light: (n: number, on: boolean) => void;
   /** 図と計算結果の音の高さを選ぶ */
   pick: (n: number) => void;

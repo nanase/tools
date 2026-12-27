@@ -1,7 +1,7 @@
 /**
- * ヴァイオリンの音を作る Worker。player.ts で 512 標本ずつ音を作り、AudioWorklet（worklet.ts）へ MessagePort で直接送る。
+ * ヴァイオリンの音を作る Worker。player.ts で 512 サンプルずつ音を作り、AudioWorklet（worklet.ts）へ MessagePort で直接送る。
  * AudioWorklet が受け取った量と残っている量を知らせてくるので、先に作っておく量を一定に保つ（足りなくなったら増やす）。
- * 表示用の状態（弓速・弓圧・弦の振れなど）は、作った音の標本の番号を付けて主スレッドへ送る
+ * 表示用の状態（弓速・弓圧・弦の振れなど）は、作った音のサンプルの番号を付けてメインスレッドへ送る
  */
 import type { BodySpec } from './body';
 import { type Frame, type Manual, type PieceBow, type Vib, ViolinPlayer } from './player';
@@ -16,7 +16,7 @@ export type SynthIn =
   | { type: 'vib'; vib: Vib }
   | { type: 'manual'; m: Manual }
   /*
-   * 曲を始める（beat は始める拍。null なら頭から）。id は頼むたびに変える番号で、この曲の知らせに付けて返す。
+   * 曲を始める（beat は始める拍。null なら先頭から）。id は頼むたびに変える番号で、この曲のメッセージに付けて返す。
    * 曲は手持ちの MIDI ファイルのこともあるので、曲の名前でなく曲そのものを送る
    */
   | { type: 'piece'; id: number; piece: Piece; data: PieceData; expr: Expr; tempo: number; beat: number | null }
@@ -33,7 +33,7 @@ export type SynthIn =
   /* 音の波形の表示に、直前の音を送るか */
   | { type: 'scope'; on: boolean };
 
-/** 音の波形の表示に送る長さ [標本] */
+/** 音の波形の表示に送る長さ [サンプル] */
 export const SCOPE_N = 8192;
 
 /** 主スレッドへ送るもの */
@@ -47,7 +47,7 @@ export type SynthOut =
   /* id は、曲を始められなかったときの、その曲の番号。fatal は、もう音を作れないとき */
   | { type: 'error'; msg: string; id?: number; fatal?: boolean };
 
-/** AudioWorklet から送るもの: 区切りの番号、受け取った標本の数、残っている標本の数、足りなかった回数 */
+/** AudioWorklet から送るもの: 区切りの番号、受け取ったサンプル数、残っているサンプル数、足りなかった回数 */
 export interface UsedMsg {
   type: 'used';
   epoch: number;
@@ -61,7 +61,7 @@ const BLOCK = 512;
 const FAILS = 3;
 let port: MessagePort | null = null,
   pl: ViolinPlayer | null = null,
-  /** 区切りの番号（作っておいた音を捨てるたびに増やす）と、その区切りで送った標本の数 */
+  /** 区切りの番号（作っておいた音を捨てるたびに増やす）と、その区切りで送ったサンプル数 */
   epoch = 0,
   made = 0,
   /** AudioWorklet が最後に知らせた、受け取った量と残っている量 */
@@ -76,7 +76,7 @@ let port: MessagePort | null = null,
   fails = 0,
   /** 演奏中の曲（表情・テンポを変えるときに使う） */
   cur: { id: number; p: Piece; data: PieceData; perf: ReturnType<typeof performPiece>; seed: number } | null = null,
-  /** 音の波形の表示: 送るか、直前の音の輪、書く位置、前に送ってからの標本の数 */
+  /** 音の波形の表示: 送るか、直前の音の輪、書く位置、前に送ってからのサンプル数 */
   scopeOn = false,
   ringPos = 0,
   sinceWave = 0,
@@ -181,7 +181,7 @@ self.onmessage = (e: MessageEvent<SynthIn>) => {
       pl = p;
       pump();
     } else if (!pl) {
-      /* 初期化の前は何もしない。曲は始められないので知らせる（受け手が演奏中の印を下ろす） */
+      /* 初期化の前は何もしない。曲は始められないので知らせる（受け手が演奏中のフラグを下ろす） */
       if (m.type === 'piece') post({ type: 'error', msg: initError || '初期化できていません', id: m.id });
     } else if (m.type === 'body') pl.setBody(m.body);
     else if (m.type === 'vib') pl.setVib(m.vib);

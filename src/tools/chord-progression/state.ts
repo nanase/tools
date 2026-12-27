@@ -54,7 +54,7 @@ export const S = {
   sel: null as number | null,
   /** 止まっている間に次に弾き始める和音 */
   cue: 0,
-  /** MIDI ファイルで、止まっている間に小節を移した先や、推し直す前にいた拍（和音の頭から弾くときは null）。setCue で cue と一緒に変える */
+  /** MIDI ファイルで、止まっている間に小節を移した先や、推定し直す前にいた拍（和音の先頭から弾くときは null）。setCue で cue と一緒に変える */
   cueBeat: null as number | null,
   on: { drums: true, bass: true, keys: true, gtr: true, cho: true } as Record<MemberId, boolean>,
   loop: true,
@@ -97,7 +97,7 @@ export function recompute(): void {
 }
 recompute();
 
-/** 弾き始めの位置を k 番目の和音にする。b は MIDI ファイルで和音の途中から弾くときの拍（cueBeat。なければ和音の頭） */
+/** 弾き始めの位置を k 番目の和音にする。b は MIDI ファイルで和音の途中から弾くときの拍（cueBeat。なければ和音の先頭） */
 export function setCue(k: number, b: number | null = null): void {
   S.cue = k;
   S.cueBeat = b;
@@ -159,7 +159,7 @@ export const entryAt = (b: number): number => {
 };
 /**
  * 地図の曲で鳴っている和音の番号。編集で番号がずれるので id で探す。消えていれば同じ番号に来た次の和音で、
- * 末尾から消えていれば、くり返しで戻る先の頭
+ * 末尾から消えていれば、繰り返しで戻る先の先頭
  */
 function songK(): number {
   const o = player.playing ? player.current() : null;

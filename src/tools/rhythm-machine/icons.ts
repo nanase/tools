@@ -45,19 +45,19 @@ export const INST_ICON: readonly string[] = [
 ];
 
 /**
- * フィルの印: 太鼓と、続けて叩くバチの跡。フィルのパターンの印・使うフィルの枠・「次の小節にフィル」・フィルの印の切り替えで同じ絵を使う
+ * フィルのアイコン: 太鼓と、続けて叩くバチの跡。フィルのパターン・使うフィル・「次の小節にフィル」・「フィルに指定」で同じアイコンを使う
  */
 const FILL_D =
   'M5 14.2a7 2.6 0 1 0 14 0a7 2.6 0 1 0 -14 0ZM5 14.2v4.3a7 2.6 0 0 0 14 0v-4.3M7.4 9.6 5.6 6.4M12 8.6V4.6M16.6 9.6l1.8-3.2';
 export const FILL = svg(`<path d="${FILL_D}"/>`, '0 0 24 24', 'rm-fi');
-/** ブロックの右上に付けるフィルの印 */
+/** ブロックの右上に付けるフィルのアイコン */
 export const FILL_MARK = svg(`<path d="${FILL_D}"/>`, '0 0 24 24', 'rm-fm');
-/** 次の小節にフィル: 小節線へ進む矢印とフィルの印 */
+/** 次の小節にフィル: 小節線へ進む矢印とフィルのアイコン */
 export const CUE = svg(
   `<path d="M1.5 12h6.5M5.5 9 8 12l-2.5 3M10 5v14"/><g transform="translate(12.5 1.5) scale(.82)"><path d="${FILL_D}"/></g>`,
   '0 0 32 24',
 );
-/** 自動のフィルの間隔（くり返しの矢印） */
+/** 自動のフィルの間隔（繰り返しの矢印） */
 export const LOOP = path('M20 11a8 8 0 0 0-14.5-4.5M4 13a8 8 0 0 0 14.5 4.5M5 3v4h4M19 21v-4h-4');
 /** 自動のフィルなし */
 export const NONE = svg('<circle cx="12" cy="12" r="7"/><path d="M7 17 17 7"/>');
@@ -68,7 +68,7 @@ export const speaker = (muted: boolean): string =>
 export const ICON = {
   cymbal,
   chevron: path('m6 9 6 6 6-6', 'rm-cv'),
-  /** プリセットのボタンに添える「保存もここでできる」印（しおり） */
+  /** プリセットのボタンに添える「保存もここでできる」ことを示すアイコン（しおり） */
   saved: path('M7 3.5h10v17l-5-4-5 4z', 'rm-sv'),
   newPat: svg('<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M12 8.5v7M8.5 12h7"/>'),
   add: path('M4 6v12M8 6v12M13 12h8M17 8v8'),

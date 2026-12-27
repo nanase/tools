@@ -48,7 +48,7 @@ function recorder() {
   return { cv: { style: {}, getContext: () => ctx } as unknown as HTMLCanvasElement, strokes };
 }
 
-/** 曲を cart の拍で描き、見える拍ごとの骨組み（柱の高さ・横木の高さ・筋交いの両端の高さ）を返す。拍は cart を含む周の頭から数える */
+/** 曲を cart の拍で描き、見える拍ごとの骨組み（柱の高さ・横木の高さ・筋交いの両端の高さ）を返す。拍は cart を含む周の先頭から数える */
 function frameOf(song: Song, loop: boolean, cart: number, w: number, h: number): Map<number, string> {
   const { entries, beats } = compute(song),
     { cv, strokes } = recorder(),
@@ -79,7 +79,7 @@ function frameOf(song: Song, loop: boolean, cart: number, w: number, h: number):
 }
 const custom = (src: string): Song => ({ ...sampleSong('canon'), chords: parseChords(src) });
 
-/** 1 拍を割り切れない細かさで流し、同じ拍の組み方の種類を数える。くり返す曲は 1 周を過ぎた所も、同じ拍として比べる */
+/** 1 拍を割り切れない細かさで流し、同じ拍の組み方の種類を数える。繰り返す曲は 1 周を過ぎた所も、同じ拍として比べる */
 function variants(song: Song, loop: boolean, w: number, h: number): number {
   const { beats } = compute(song),
     seen = new Map<number, Set<string>>();
@@ -104,11 +104,11 @@ describe('流れるコースターの骨組み', () => {
     for (let h = 110; h <= 175; h += 3) expect(variants(custom('C F G7 C'), true, 276, h)).toBe(1);
   });
 
-  it('拍の数が奇数の曲をくり返しても変わらない', () => {
+  it('拍の数が奇数の曲を繰り返しても変わらない', () => {
     expect(variants(custom('C F:3'), true, 276, 150)).toBe(1);
   });
 
-  it('拍の数が小数の MIDI ファイルをくり返しても変わらず、継ぎ目の柱も近づきすぎない', () => {
+  it('拍の数が小数の MIDI ファイルを繰り返しても変わらず、継ぎ目の柱も近づきすぎない', () => {
     for (const last of [3.1, 3.5, 3.95]) {
       const song = custom('C F G7 C'),
         { chords } = song;
@@ -119,11 +119,11 @@ describe('流れるコースターの骨組み', () => {
     }
   });
 
-  it('くり返さない曲でも変わらない', () => {
+  it('繰り返さない曲でも変わらない', () => {
     expect(variants(custom('C F G7 C'), false, 276, 150)).toBe(1);
   });
 
-  it('短い曲のくり返しでも、見える範囲のどの拍にも骨組みがある', () => {
+  it('短い曲の繰り返しでも、見える範囲のどの拍にも骨組みがある', () => {
     for (const src of ['C:1', 'C:1 G:1', 'C F:3'])
       for (let cart = 0; cart < compute(custom(src)).beats; cart += 0.31) {
         const w = 380,
@@ -133,7 +133,7 @@ describe('流れるコースターの骨組み', () => {
       }
   });
 
-  it('くり返さない曲は、頭より左と終わりより右に骨組みがない', () => {
+  it('繰り返さない曲は、先頭より左と終わりより右に骨組みがない', () => {
     const at = (cart: number) => [...frameOf(custom('C G7'), false, cart, 380, 128).keys()];
     expect(Math.min(...at(0.4))).toBe(0);
     expect(Math.max(...at(7.6))).toBe(8);

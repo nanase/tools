@@ -1,6 +1,6 @@
 /**
  * focusing-mask の計算の固定。color（星の色）・fft2（2 次元 FFT と点像の足し込み）・mask（開口とマスクの透過率）・
- * geometry（区画の重心と像の位置・読み値）・optics（瞳・波面・点像）・camera（画素への積分・シーイング・表示の色）・
+ * geometry（区画の重心と像の位置・表示値）・optics（瞳・波面・点像）・camera（画素への積分・シーイング・表示の色）・
  * source（二重星・星団・光源の標本化と畳み込み）・measure（光条の位置・HFD）。
  * 点像は FFT の大きさ 64・像 32×32・波長 3 帯に絞る。
  * 対象外: engine・pool・worker（計算の実行と並列化）・plot（描画）・params、

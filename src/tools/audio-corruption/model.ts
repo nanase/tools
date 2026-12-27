@@ -10,7 +10,7 @@ export const FMTS: readonly Fmt[] = ['pcm', 'adpcm', 'mp3'];
 export const NAME: Readonly<Record<Fmt, string>> = { pcm: 'PCM', adpcm: 'ADPCM', mp3: 'MP3' };
 const KBPS = 64;
 
-/** 区切り: バイトの範囲と、そこに入っている音の範囲 [標本] */
+/** 区切り: バイトの範囲と、そこに入っている音の範囲 [サンプル] */
 export interface Unit {
   b0: number;
   b1: number;
@@ -56,7 +56,7 @@ export const makeAll = (x: Float32Array): Srcs => ({
   mp3: make('mp3', x),
 });
 
-/** ファイルを戻して音にする。WAV はヘッダの値を信じて読む。どの速さのファイルも 44.1 kHz の標本にして返す */
+/** ファイルを復号して音にする。WAV はヘッダの値をそのまま使って読む。どの速さのファイルも 44.1 kHz のサンプルにして返す */
 export function play(fmt: Fmt, b: Uint8Array): Float32Array {
   if (fmt === 'mp3') return decodeMp3(b).y.slice(DELAY);
   const at = DATA_AT[fmt === 'pcm' ? 1 : 17],
@@ -78,12 +78,12 @@ export function play(fmt: Fmt, b: Uint8Array): Float32Array {
   return z;
 }
 
-/** 音の時刻 t [標本] のデータがあるバイト。ブロックとフレームの中は、時間で割り振る */
+/** 音の時刻 t [サンプル] のデータがあるバイト。ブロックとフレームの中は、時間で割り振る */
 export function byteAt({ units, fmt, at, clean }: Src, t: number): number {
   if (fmt === 'pcm') return at + 2 * Math.max(0, Math.min(clean.length - 1, Math.floor(t)));
   const k = Math.floor(fmt === 'adpcm' ? t / PER_BLOCK : (t + DELAY) / FRAME),
     u = units[Math.max(0, Math.min(units.length - 1, k))];
-  /* 区切りの先頭にある値（ADPCM のブロックの 4 バイト、MP3 の頭とサイド情報の 21 バイト）は、時間に割り振らない */
+  /* 区切りの先頭にある値（ADPCM のブロックの 4 バイト、MP3 のヘッダとサイド情報の 21 バイト）は、時間に割り振らない */
   const skip = fmt === 'adpcm' ? 4 : 21,
     f = Math.max(0, Math.min(0.999, (t - u.t0) / (u.t1 - u.t0)));
   return Math.min(u.b1 - 1, u.b0 + skip + Math.floor(f * (u.b1 - u.b0 - skip)));

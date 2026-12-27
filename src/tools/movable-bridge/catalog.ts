@@ -243,7 +243,7 @@ export const GROUPS: readonly { name: string; list: readonly Info[] }[] = [
         id: 'vizcaya',
         name: 'ビスカヤ橋',
         en: 'Puente de Vizcaya',
-        motion: 'つった台で人と車を運ぶ',
+        motion: 'つったゴンドラで人と車を運ぶ',
         place: 'スペイン・ポルトゥガレーテとゲチョ',
         water: 'ネルビオン川',
         year: '1893',

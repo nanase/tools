@@ -1,8 +1,8 @@
-/* 変速機のページだけのスタイル（共通は src/styles/site.css）。--tm-pow は動力の伝達の文字、--tm-slip は滑走、--tm-m-* は図の部品の地の色（伝達・空転・停止・ブッシュと摩擦材）で、凡例の見本にも使う。--tm-hl は指している部品の縁取り、--tm-hl-edge はその外の細い線 */
+/* 変速機のページだけのスタイル（共通は src/styles/site.css）。--tm-pow は動力の伝達の文字、--tm-slip は滑走、--tm-m-* は図の部品の基本の色（伝達・空転・停止・ブッシュと摩擦材）で、凡例の見本にも使う。--tm-hl は指している部品の縁取り、--tm-hl-edge はその外の細い線 */
 :root{--tm-pow:#b8322a;--tm-slip:#9a6c00;--tm-m-pow:#d85244;--tm-m-spin:#929faa;--tm-m-stop:#dadeda;--tm-m-fric:#a07a54;--tm-hl:#ffc21a;--tm-hl-edge:#4a3500}
 @media (--dark){:root{--tm-pow:#ff7a6b;--tm-slip:#f2c230;--tm-m-pow:#f06252;--tm-m-spin:#96a2ad;--tm-m-stop:#545e67;--tm-m-fric:#b0885c;--tm-hl-edge:#1c1400}}
 
-/* 枠の並び: 駆動系（全幅）→ 場面（全幅）→ 運転と回転数（PC は 2 列）→ しくみ → 動作原理と式 */
+/* パネルの配置: 駆動系（全幅）→ 場面（全幅）→ 運転と回転数（PC は 2 列）→ しくみ → 動作原理と式 */
 .tm-2{display:grid;gap:18px 16px;min-width:0}
 @media (--pc){.tm-2{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:start}}
 
@@ -14,7 +14,7 @@
 .tm-cv{display:block;width:100%}
 .tm-h-sec{height:580px}.tm-h-side{height:auto;aspect-ratio:360/266}.tm-h-drum{height:236px}.tm-hg{height:200px}
 @media not all and (--min-900){.tm-h-sec{height:auto;aspect-ratio:246/252}.tm-h-drum{height:236px}}
-/* 全画面: 3 つの図で画面を埋める（広い画面は左に展開図、右に側面図と溝）。操作盤は右下の浮かぶ枠に入れる */
+/* 全画面: 3 つの図で画面を埋める（広い画面は左に展開図、右に側面図と溝）。操作盤は右下のフロートパネルに入れる */
 .tm-tri.fs-on{grid-template-rows:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.6fr);padding:8px;background:var(--surface)}
 .tm-tri.fs-on .tm-cv{height:100%;aspect-ratio:auto}
 .tm-tri .fs-pop{top:auto;bottom:8px}
@@ -70,7 +70,7 @@
 .tm-opts{display:flex;gap:6px;margin:10px 8px 0}
 .tm-met{margin-top:10px}
 
-/* 場面: 選択・再生の操作・今の段階・段階の一覧・再生の速さ */
+/* 場面: 選択・再生の操作・今の段階・段階の一覧・再生速度 */
 .tm-scn .seg{flex-wrap:wrap}
 #tm-scene{margin-bottom:10px}
 .tm-tp .tp-tk path{stroke:var(--ink-2);opacity:1;stroke-width:1.4}

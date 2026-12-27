@@ -39,7 +39,7 @@ export class Groove {
   cut: Cut | null = null;
   s: Shape = { ...SHAPE };
 
-  /** 変位の補間（3 次）。x は標本の番号 */
+  /** 変位の補間（3 次）。x はサンプルの番号 */
   private at(a: Int16Array, x: number): number {
     const n = a.length,
       i = Math.floor(x),
@@ -172,7 +172,7 @@ export class Groove {
         at = i + M;
       }
     }
-    /* 触れる点は標本の間にあるので、放物線を当てて頂点を求める */
+    /* 触れる点はサンプルの間にあるので、放物線を当てて頂点を求める */
     if (at > 0 && at < 2 * M) {
       const l = heights[at - 1],
         r = heights[at + 1],

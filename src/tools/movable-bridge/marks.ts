@@ -1,4 +1,4 @@
-/** 「しくみ」の札。動く部品に合わせて、名前と引き出し線を置く */
+/** 「しくみ」のラベル。動く部品に合わせて、名前と引き出し線を置く */
 import type { BridgeId } from './catalog';
 import { clamp } from './math';
 import type { Stage } from './stage';
@@ -31,7 +31,7 @@ export class Marks {
     });
     this.box.replaceChildren(...this.els);
   }
-  /** 船が札の指す所を隠すか。細い帆柱だけの船は隠さないとみなす */
+  /** 船がラベルの指す位置を隠すか。細いマストだけの船は隠さないとみなす */
   private cover(): ((x: number, y: number) => boolean) | null {
     const s = this.st.boatBox();
     if (!s || (s.wid < 7 && s.top > 15)) return null;

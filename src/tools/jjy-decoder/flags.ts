@@ -1,4 +1,4 @@
-/** フラグの枠の行と、年の注記（DOM に依存しない） */
+/** フラグのパネルの行と、年の注記（DOM に依存しない） */
 import { OPT_ROWS } from '@lib/jjy/options';
 import type { Res, Val } from './decoder';
 
@@ -13,8 +13,8 @@ const labels = (k: 'stopAfter' | 'stopDuration'): Record<number, string> =>
 const ST_AFTER = labels('stopAfter'),
   ST_DUR = labels('stopDuration');
 
-const NA_CS = 'コールサインの分は送られません',
-  NA_ST = '停波の予告の分は送られません';
+const NA_CS = 'コールサインを送る分には含まれません',
+  NA_ST = '停波の予告を送る分には含まれません';
 const bitv = (b: Val, f: (b: number) => FlagOut): FlagOut =>
   b === 1 || b === 0 ? f(b) : b === undefined ? ['—'] : ['読めません', '', true];
 /** ST1〜3・ST5〜6 の値 */
@@ -86,14 +86,19 @@ export const FLAGS: readonly Flag[] = [
   [
     'ST1–3',
     '停波の予告',
-    (r) => (r.cs === false ? ['—', 'コールサインの分だけ'] : r.cs == null ? ['—'] : code(r.stA, ST_AFTER)),
+    (r) => (r.cs === false ? ['—', 'コールサインを送る分だけ'] : r.cs == null ? ['—'] : code(r.stA, ST_AFTER)),
   ],
   [
     'ST4',
     '停波の時間帯',
-    (r) => (r.st ? bitv(r.st4, (b) => [b ? '昼間だけ' : '終日']) : r.st == null ? ['—'] : ['—', '停波の予告の分だけ']),
+    (r) =>
+      r.st ? bitv(r.st4, (b) => [b ? '昼間だけ' : '終日']) : r.st == null ? ['—'] : ['—', '停波の予告を送る分だけ'],
   ],
-  ['ST5–6', '停波の期間', (r) => (r.st ? code(r.st56, ST_DUR) : r.st == null ? ['—'] : ['—', '停波の予告の分だけ'])],
+  [
+    'ST5–6',
+    '停波の期間',
+    (r) => (r.st ? code(r.st56, ST_DUR) : r.st == null ? ['—'] : ['—', '停波の予告を送る分だけ']),
+  ],
 ];
 
 /** 年の注記 */
@@ -103,5 +108,5 @@ export const yNote = (r: Res): string =>
     : r.y !== undefined && r.y >= 0
       ? `下 2 桁 ${String(r.y).padStart(2, '0')}`
       : r.cs
-        ? 'コールサインの分は送られません'
+        ? 'コールサインを送る分には含まれません'
         : '';

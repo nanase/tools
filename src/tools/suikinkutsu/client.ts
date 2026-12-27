@@ -1,4 +1,4 @@
-/** 水琴窟のページの入口。条件・かめの形・しずくの進行・音・断面図をつなぐ */
+/** 水琴窟のページの初期化。条件・かめの形・しずくの進行・音・断面図をつなぐ */
 import { watchGL } from '@lib/gfx/context-loss';
 import { initToolPage } from '@lib/page/tool-page';
 import { widthQuery } from '@lib/ui/breakpoints';
@@ -25,8 +25,8 @@ import { PICK_AMP, ToneView } from './tone-view';
 
 initToolPage();
 
-const NO_SOUND = '音を出せませんでした';
-const NO_GL = 'このブラウザでは断面図を表示できません（WebGL2 が必要です）';
+const NO_SOUND = '音を出せませんでした。';
+const NO_GL = 'このブラウザでは WebGL2 を使えないため、断面図を表示できません。';
 /** 初めの形 */
 const FIRST: ShapeId = 'kame';
 /** 1 コマで進める時間の上限 [s] */
@@ -119,7 +119,7 @@ const rows = new ParamGroup<JarKey>([DIA, HGT, WAT, GAP], (v, k) => {
   undo.disabled = asFirst();
   if (k !== undefined && shape.w !== v.wat) {
     rows.set('wat', shape.w, { silent: true });
-    rows.note('wat', `水面の上に空気が要るので ${shape.w} cm までです`, 'er');
+    rows.note('wat', `水面の上に空気が必要なので ${shape.w} cm までです`, 'er');
   }
 });
 new ParamGroup([VOL], (v) => sound.vol(v.vol));
@@ -148,7 +148,6 @@ $('#sk-one').addEventListener('click', () => en.drip());
 /** 柄杓で注ぎ始めてからの時間 [s]。注いでいなければ −1 */
 let pour = -1;
 $('#sk-pour').addEventListener('click', () => {
-  en.auto = true;
   if (pour < 0) pour = 0;
 });
 
@@ -231,7 +230,7 @@ const say = (text: string): void => {
 };
 const watch = watchGL(
   cv,
-  { lost: () => say('GPU の描画が止まりました。ページを読み込み直してください'), text: say },
+  { lost: () => say('GPU の描画が止まりました。ページを読み込み直してください。'), text: say },
   {
     kept: () => false,
     stop: () => {
@@ -298,7 +297,11 @@ frameLoop(
     if (pour >= 0) {
       const was = pour;
       pour += dt;
-      if (was < POUR_AT && pour >= POUR_AT) en.pour();
+      if (was < POUR_AT && pour >= POUR_AT) {
+        /* 止めていたしずくも、注いだ水が届いてから落とし始める */
+        en.auto = true;
+        en.pour();
+      }
       if (pour > POUR_S) pour = -1;
     }
     const goal = editing ? 1 : 0;

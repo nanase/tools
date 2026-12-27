@@ -23,7 +23,7 @@ const SOUND: Readonly<Record<string, Float32Array>> = {
 const SRC = Object.fromEntries(FMTS.map((f) => [f, make(f, SOUND.pluck)])) as Record<Fmt, Src>;
 const at = (s: number): number => Math.round(s * FS);
 const run = (s: Src, ...list: Hurt[]): Result => judge(s, hurtAll(s, list));
-/** 崩れた所の、最初と最後の時刻 [標本] */
+/** 崩れた所の、最初と最後の時刻 [サンプル] */
 const extent = (r: Result): [number, number] => {
   const bad = r.spans.filter((p) => p.st > 1);
   return [bad[0]?.t0 ?? -1, bad.at(-1)?.t1 ?? -1];

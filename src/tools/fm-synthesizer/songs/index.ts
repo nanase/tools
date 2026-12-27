@@ -21,7 +21,7 @@ export interface Song {
   name: string;
   /** 作曲者・作品 */
   by: string;
-  /** 出典（曲の出典の枠に出す） */
+  /** 出典（「曲の出典」パネルに表示する） */
   credit: string;
   /** 出典のページ（このサイトで作った曲は空） */
   url: string;
@@ -49,7 +49,7 @@ export const SONGS: readonly Song[] = [
     name: 'アイネ・クライネ・ナハトムジーク',
     by: 'W. A. モーツァルト（K. 525 第 1 楽章）',
     credit:
-      '音符は Mutopia Project の弦楽四重奏の楽譜（作成者は匿名、底本 IMSLP、Mutopia-2007/01/01-900、パブリックドメイン）の MIDI です。パートごとに第 1・第 2 ヴァイオリン、ヴィオラ、チェロの音色を当てています。',
+      '音符は Mutopia Project の弦楽四重奏の楽譜（作成者は匿名、底本 IMSLP、Mutopia-2007/01/01-900、パブリックドメイン）の MIDI です。第 1・第 2 ヴァイオリン・ヴィオラ・チェロの各パートに同じ楽器の音色を割り当てています。',
     url: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=900',
     load: get(kv525),
   },
@@ -58,7 +58,7 @@ export const SONGS: readonly Song[] = [
     name: '行進曲 WoO 29',
     by: 'L. v. ベートーヴェン',
     credit:
-      '音符は Mutopia Project の管楽合奏の楽譜（Stelios Samelis 作成、底本 Breitkopf und Härtel、Mutopia-2007/06/19-991、パブリックドメイン）の MIDI です。音色はもとの MIDI のまま（イングリッシュホルン・ファゴット・クラリネット）です。',
+      '音符は Mutopia Project の管楽合奏の楽譜（Stelios Samelis 作成、底本 Breitkopf und Härtel、Mutopia-2007/06/19-991、パブリックドメイン）の MIDI です。音色は元の MIDI のまま（イングリッシュホルン・ファゴット・クラリネット）です。',
     url: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=991',
     load: get(woo29),
   },
@@ -67,7 +67,7 @@ export const SONGS: readonly Song[] = [
     name: 'ソナタ 第 24 番',
     by: 'J. ペツェル（金管合奏）',
     credit:
-      '音符は Mutopia Project の金管合奏の楽譜（U. Weigelt 作成、底本 Frommann, Leipzig 1670、Mutopia-2013/03/23-1648、パブリックドメイン）の MIDI です。もとの MIDI には音色がないので、上の声部からトランペット・トロンボーン・チューバを当てました。',
+      '音符は Mutopia Project の金管合奏の楽譜（U. Weigelt 作成、底本 Frommann, Leipzig 1670、Mutopia-2013/03/23-1648、パブリックドメイン）の MIDI です。元の MIDI には音色の指定がないので、上の声部からトランペット・トロンボーン・チューバを割り当てました。',
     url: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1648',
     load: get(pezel24),
   },

@@ -1,5 +1,5 @@
 /**
- * 時刻の図: 出来事（部分食の始め・食の最大など）と、光の量の曲線の SVG。画面の部品には触らない
+ * 時刻の図: イベント（部分食の始め・食の最大など）と、光の量の曲線の SVG。画面の部品には触らない
  */
 import type { Disks, Local } from './local';
 import { HORIZON } from './local';
@@ -15,7 +15,7 @@ export interface Sample {
   alt: number;
 }
 
-/** 時刻の図の出来事 */
+/** 時刻の図のイベント */
 export interface TimeEvent {
   name: string;
   t: number;
@@ -26,13 +26,13 @@ export interface TimeEvent {
 /** 太陽と月の円盤から、残っている光の量 */
 export const fluxOf = (d: Disks): number => (d.sep >= d.sun + d.moon ? 1 : residualFlux(d.sun, d.moon, d.sep));
 
-/** 日の出・日の入り: 標本の間を直線でつなぎ、太陽の中心が地平線を通る時刻を求める */
+/** 日の出・日の入り: サンプルの間を直線でつなぎ、太陽の中心が地平線を通る時刻を求める */
 export function sunEvents(samples: Sample[]): TimeEvent[] {
   const out: TimeEvent[] = [];
   for (let k = 1; k < samples.length; k++) {
     const a = samples[k - 1].alt - HORIZON;
     const b = samples[k].alt - HORIZON;
-    // 標本がちょうど地平線に当たっても 2 回数えないよう、0 は上の側に入れる
+    // サンプルがちょうど地平線に当たっても 2 回数えないよう、0 は上の側に入れる
     if (a < 0 === b < 0) continue;
     const t = samples[k - 1].t + ((samples[k].t - samples[k - 1].t) * a) / (a - b);
     out.push({ name: a < 0 ? '日の出' : '日の入り', t, sun: true });
@@ -40,7 +40,7 @@ export function sunEvents(samples: Sample[]): TimeEvent[] {
   return out;
 }
 
-/** 図の範囲に入る出来事（時刻の順）。観測地で見えない日食は、世界での食の最大だけにする */
+/** 図の範囲に入るイベント（時刻の順）。観測地で見えない日食は、世界での食の最大だけにする */
 export function eventsOf(L: Local, tGreatest: number, samples: Sample[], span: readonly [number, number]): TimeEvent[] {
   const ev: TimeEvent[] = [];
   if (L.seen && L.c1 && L.c4) {
@@ -56,7 +56,7 @@ export function eventsOf(L: Local, tGreatest: number, samples: Sample[], span: r
     } else ev.push({ name: '食の最大', t: L.max.t });
     ev.push({ name: '部分食の終わり', t: L.c4.t });
   } else ev.push({ name: '世界での食の最大', t: tGreatest });
-  // 日の出・日の入りが見える最大になる日食では、標本から求めた時刻のわずかなずれを、その時刻にそろえる
+  // 日の出・日の入りが見える最大になる日食では、サンプルから求めた時刻のわずかなずれを、その時刻にそろえる
   const edge = L.seen?.edge ? L.seen.t : null;
   for (const e of sunEvents(samples)) ev.push(edge !== null && Math.abs(e.t - edge) < 1 / 3600 ? { ...e, t: edge } : e);
   return ev.sort((a, b) => a.t - b.t).filter((e) => e.t >= span[0] && e.t <= span[1]);
@@ -75,11 +75,11 @@ export interface TimelineScene {
   minute0: number;
 }
 
-/** 出来事のボタンを 1 行に並べる幅。これより狭いと 3 列に折り返すので、ボタンからの線は引かない */
+/** イベントのボタンを 1 行に並べる幅。これより狭いと 3 列に折り返すので、ボタンからの線は引かない */
 const WIDE = 620;
 /** 光の量の対数の下限（10 の −4.5 乗） */
 const LOG_LO = 4.5;
-/** 図の下の、時刻の数字と今の時刻の印の高さ [px] */
+/** 図の下の、時刻の数字と今の時刻のマークの高さ [px] */
 const FOOT = 32;
 
 /** 時刻 → 図の横の位置 [px] */
@@ -126,7 +126,7 @@ export function timelineSvg({ w, h, span, samples, events, central, minute0 }: T
       o += `<text x="${x}" y="${h - 4}" text-anchor="middle">${Math.floor(mm / 60)}:${String(mm % 60).padStart(2, '0')}</text>`;
     }
   }
-  // 出来事: 広い図では、上のボタンの中央から時刻まで線でつなぐ
+  // イベント: 広い図では、上のボタンの中央から時刻まで線でつなぐ
   events.forEach((e, k) => {
     const x = X(e.t);
     const from = wide ? `${(((k + 0.5) / events.length) * w).toFixed(1)} 0V6L${x} 18` : `${x} ${y0}`;

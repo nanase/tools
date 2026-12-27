@@ -1,5 +1,5 @@
 /**
- * アナログの画面。すべての標本を 1 回ずつ描いて光をためる（Beam）。
+ * アナログの画面。すべてのサンプルを 1 回ずつ描いて光をためる（Beam）。
  * 絵が動いていない間に設定や再生位置が変わったら、今の位置の音と今の設定で 1 枚を描き直す
  */
 import { type AudioIn, cutLoop, DRAIN_PAD, type Fresh, NB } from '@lib/audio-input/capture';
@@ -7,7 +7,7 @@ import { DV } from '@lib/ui/scope';
 import { Beam, type BeamOpt } from './beam';
 import { upsample } from './upsample';
 
-/** 表示する波形: 直近 NB 点の写しと、トリガの位置（標本の番号） */
+/** 表示する波形: 直近 NB 点のコピーと、トリガの位置（サンプルの番号） */
 export interface Wave {
   L: Float32Array;
   R: Float32Array;
@@ -49,7 +49,7 @@ const SEEK = 0.05;
 /** 補間の倍率。線がなめらかに見える細かさにそろえる */
 export const fineness = (fs: number): number => (fs <= 50000 ? 4 : fs <= 100000 ? 2 : 1);
 
-/** 標本の列を、点の間を補いながら X-Y の線にする */
+/** サンプルの列を、点の間を補いながら X-Y の線にする */
 export function feedXy(beam: Pick<Beam, 'move' | 'line'>, s: Fresh, o: Pick<Scene, 'xy' | 'xr'>): void {
   const u = fineness(s.fs),
     l = upsample(s.L, s.n, u),
@@ -112,7 +112,7 @@ export class AnalogView {
     this.held = this.a.pos;
     this.dirty = true;
   }
-  /** 絵に効く設定が変わった */
+  /** 絵に反映する設定が変わった */
   redraw(): void {
     this.dirty = true;
   }

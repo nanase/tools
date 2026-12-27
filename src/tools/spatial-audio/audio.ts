@@ -1,6 +1,6 @@
 /**
  * 立体音響の音を Web Audio API で鳴らす: AudioWorklet（worklet.ts）→ 音量 → 制限器 → 出力。
- * 録音（public/spatial-audio/<id>.mp3）は使うときに読み、くり返せる形にしてから worklet へ送る。
+ * 録音（public/spatial-audio/<id>.mp3）は使うときに読み、繰り返せる形にしてから worklet へ送る。
  * 自然の音は終わりと初めを重ねてつなぎ、声は終わりに無音を足す。大きさは鳴っている区間の実効値でそろえる。
  * AudioContext は再生を押した操作の中で作る（自動再生の制限）
  */

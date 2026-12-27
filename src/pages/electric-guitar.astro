@@ -35,8 +35,8 @@ const presetSub = (p: (typeof PRESETS)[number]) =>
     ...((p.set.cab?.fb ?? 0) > 0 ? ['フィードバック'] : []),
   ].join(' · ');
 ---
-<ToolLayout id="electric-guitar" note="音は論文の模型を簡略化した物理モデルと、機材の回路の目安によるものです。">
-  <Fragment slot="desc">弦とピックアップとエフェクターを計算して鳴らします。ペダルを足して並べ替え、機材を通った音を試聴できます。</Fragment>
+<ToolLayout id="electric-guitar" note="音は、論文のモデルを簡略化した物理モデルと、機材の回路を近似した計算で作っています。">
+  <Fragment slot="desc">弦の振動からピックアップ・エフェクター・アンプまでを計算して音を鳴らします。ペダルの追加や並べ替えができ、それぞれの機材を通った音を試聴できます。</Fragment>
 
   <div class="tgrid" data-l="own">
     <div class="col c1">
@@ -98,7 +98,7 @@ const presetSub = (p: (typeof PRESETS)[number]) =>
       <Panel hid="hd-play" title="演奏" class="a-play">
         <TransportState slot="aux" />
         <div class="ptab">
-          <Row id="p-phr" nameId="n-phr" name="フレーズ" sub="このツールのために作った短いフレーズ · くり返して弾く" class="chr wide">
+          <Row id="p-phr" nameId="n-phr" name="フレーズ" sub="このツールのために作った短いフレーズ · 繰り返し演奏" class="chr wide">
             <div class="c-sub eg-phs">
               {GROUPS.map(([g, t]) => (
                 <div class="eg-phg"><span>{t}</span><div class="chips" role="group" aria-label={t}>{PHRASES.filter((p) => p.g === g).map((p) => <button type="button" class="chip" data-v={p.v} aria-pressed={p.v === PHRASE0 ? 'true' : 'false'}>{p.name}</button>)}</div></div>

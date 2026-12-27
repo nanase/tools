@@ -626,7 +626,7 @@ export function trace(o: number[], d: number[], tMax: number): { c: C3; above: b
     /* 演奏者の側からの弱い光 */
     back = max(0, -0.25 * n[0] + 0.35 * n[1] - 0.9 * n[2]),
     diff = 0.96 * ndl * sh + (0.22 + 0.17 * n[1] + 0.52 * back) * occ,
-    /* 四角い大きな灯りの映り込み */
+    /* 四角い大きな照明の映り込み */
     rk = r[0] * KEY[0] + r[1] * KEY[1] + r[2] * KEY[2],
     spec =
       s *

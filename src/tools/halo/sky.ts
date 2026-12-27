@@ -51,7 +51,7 @@ export function newMap(N: number): SkyMap {
   return { N, rgb: new Float32Array(2 * N * N * 3), rays: 0, hits: 0 };
 }
 
-/** 結晶の母集団ごとの前計算 */
+/** 結晶の種類ごとの前計算 */
 interface Prep {
   p: Population;
   c: Crystal;
@@ -60,7 +60,7 @@ interface Prep {
 }
 
 /**
- * 光線を rays 本足す。母集団は、表面積をそろえた結晶の数の比 w で混ぜる（外接球の断面に当てる光線の数を
+ * 光線を rays 本足す。結晶の種類は、表面積をそろえた結晶の数の比 w で混ぜる（外接球の断面に当てる光線の数を
  * w × 断面積に比例させれば、当たる光線は投影の面積に比例する）
  */
 export function simulate(

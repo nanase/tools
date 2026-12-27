@@ -1,4 +1,4 @@
-/** 枝の成長を計算する Worker。受け持つ枝の番号を先に受け取り、そのあとは依頼のたびに全部の枝を進める */
+/** 枝の成長を計算する Worker。担当する枝の番号を先に受け取り、そのあとは依頼のたびに全部の枝を進める */
 import { type FromWorker, Limb, type ToWorker } from './limb';
 
 let limbs: Limb[] = [];

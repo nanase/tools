@@ -14,7 +14,7 @@ export const PRESETS: readonly { k: string; nm: string; make: () => E }[] = [
   { k: 'fact', nm: '階乗', make: () => fact(N()) },
 ];
 
-/** はめ込む部品。w は中に空きがあり、ほかの部品を包めるもの */
+/** はめ込む部品。w は中に空欄があり、ほかの部品を包めるもの */
 export interface Tile {
   k: string;
   h: string;
@@ -31,7 +31,7 @@ export const TILES: readonly { nm: string; t: readonly Tile[] }[] = [
       { k: 'n', h: '𝑛', nm: 'n', make: N },
       ...[1, 2, 3].map((v) => lit(v)),
       /* はめるとすぐ数字の入力に移る */
-      { k: 'num', h: `<span class="bo-any">0.0</span>`, nm: '好きな数', make: () => num(1) },
+      { k: 'num', h: `<span class="bo-any">0.0</span>`, nm: '任意の数', make: () => num(1) },
     ],
   },
   {

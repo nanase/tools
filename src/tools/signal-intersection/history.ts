@@ -110,5 +110,5 @@ export function drawHistory(cv: HTMLCanvasElement, { traffic, base, changed }: S
   g.textAlign = 'center';
   const min = KEEP_S / 60;
   for (let k = 0; k <= min; k++)
-    if (W > NARROW || k % 2 === 0) g.fillText(k ? `${k} 分前` : 'いま', X(now - k * 60) + (k === min ? 16 : 0), H - 8);
+    if (W > NARROW || k % 2 === 0) g.fillText(k ? `${k} 分前` : '現在', X(now - k * 60) + (k === min ? 16 : 0), H - 8);
 }

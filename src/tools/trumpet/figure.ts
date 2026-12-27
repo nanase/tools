@@ -15,7 +15,7 @@ import { solidKeys } from './solid-view';
 
 export type FigMode = 'amp' | 'slow';
 
-/** worklet から届いた 1 周期の写し */
+/** worklet から届いた 1 周期の記録 */
 export interface Cycle {
   h: Float32Array;
   p: Float32Array;
@@ -34,7 +34,7 @@ export class TrumpetFigure {
   private airEls = new Map<AirLayer, SVGPathElement[]>();
   private keyEls: SVGPathElement[][] = [];
   private stems: SVGPathElement;
-  /** 口の中（SVG の図の形と、立体の図の形） */
+  /** 口の中（SVG の図の形と、立体図の形） */
   private readonly mouthEls = [$<SVGPathElement>('#mp-mouth'), $<SVGPathElement>('#mp-mouth3')];
   private quads: AirQuad[] = [];
   /** 四角ごとの、はさむ 2 つの読む点と、その間の割合 */
@@ -49,10 +49,10 @@ export class TrumpetFigure {
   private last = -1;
   /** 気柱の色の目盛り [Pa]（届いた周期の最大でゆっくり追う） */
   scale = 1000;
-  /** 立体の図。on が偽の間は、下の SVG の図で描く */
+  /** 立体図。on が偽の間は、下の SVG の図で描く */
   private readonly side = new SideSolid();
   private readonly mouth = new LipsSolid();
-  /** 立体の図へ渡す、目盛りで割った圧力 */
+  /** 立体図へ渡す、目盛りで割った圧力 */
   private readonly norm = new Float32Array(AIR_POINTS);
   constructor() {
     for (const l of AIR_LAYERS)
@@ -91,7 +91,7 @@ export class TrumpetFigure {
 
   /**
    * 表示する位相: 時刻 now [s] まで、鳴っている音の周波数のスローの速さで 1 周期の中を進める。
-   * 写し取りは周期ごとに始まりの位相が違うので、マウスピースの圧力が最も高い位相を始まりにそろえる
+   * 記録は周期ごとに始まりの位相が違うので、マウスピースの圧力が最も高い位相を始まりにそろえる
    */
   phaseOf(c: Cycle, now: number): number {
     const n = c.h.length,

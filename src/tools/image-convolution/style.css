@@ -1,6 +1,6 @@
 /* 画像の畳み込みのページだけのスタイル（共通は src/styles/site.css） */
 
-/* 枠の並び。スマホは 画像 → カーネル → 窓の計算 → 式。PC は左に画像（2 段ぶん）、右にカーネルと窓の計算 */
+/* パネルの並び。スマホは 画像 → カーネル → 窓の計算 → 式。PC は左に画像（2 段ぶん）、右にカーネルと窓の計算 */
 .a-img{order:1}.a-ker{order:2}.a-mag{order:3}.a-thy{order:4}
 @media (--pc){
   .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,4fr);grid-template-areas:"img ker" "img mag" "thy thy"}
@@ -37,7 +37,7 @@
 @media (prefers-reduced-motion:no-preference){.loupe{transition:left .12s,top .12s}}
 .loupe .lsum{margin-top:4px;text-align:center;font:700 11px var(--mono);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 
-/* 拡大鏡の升と、カーネルの範囲 */
+/* 拡大鏡のマスと、カーネルの範囲 */
 .ic-mg{position:relative;display:grid;gap:1px;width:max-content;max-width:100%;margin-inline:auto;padding:1px;background:var(--line);border-radius:3px}
 .mc{position:relative}
 .mc.cen::after{content:"";position:absolute;inset:-1px;border:2px solid var(--accent);pointer-events:none}
@@ -77,7 +77,7 @@
 .kmeta span{white-space:nowrap}
 .krow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;margin-top:6px}
 
-/* カーネルの表: 係数が正の升は柱、負の升は穴 */
+/* カーネルの表: 係数が正のマスは柱、負のマスは穴 */
 .icv-kb{display:block;max-width:100%;overflow:visible;--pos:#e0b64e;--neg:#58b4d6;--stone:color-mix(in srgb,var(--ink-3) 34%,var(--surface));user-select:none;-webkit-user-select:none}
 .icv-kb-sh{fill:rgb(0 0 0 / .28)}
 .icv-kb-t{fill:#2f363d}.icv-kb-f{fill:#1f252a}.icv-kb-r{fill:#161b1f}

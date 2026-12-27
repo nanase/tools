@@ -1,4 +1,4 @@
-/** 動画の圧縮のページ: 符号化と復号の一致、動きの探索、書き方ごとの量、仕事の分け方、先に計算した表 */
+/** 動画の圧縮のページ: 符号化と復号の一致、動きの探索、記録方法ごとの量、処理の分け方、先に計算した表 */
 import { readdirSync } from 'node:fs';
 import sharp from 'sharp';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -43,7 +43,7 @@ import {
 const w = 160,
   h = 96,
   COLS = w / 16;
-/** なめらかな乱数の模様。周期がないので、ずらした絵の写し元が 1 つに決まる */
+/** なめらかな乱数の模様。周期がないので、ずらした画像の参照元が 1 つに決まる */
 const GRID = 64,
   RAND = Array.from({ length: GRID * GRID }, mulberry32(7));
 function texture(u: number, v: number, k: number): number {
@@ -55,7 +55,7 @@ function texture(u: number, v: number, k: number): number {
     at = (a: number, b: number): number => RAND[b * GRID + a];
   return (at(i, j) * (1 - f) + at(i + 1, j) * f) * (1 - g) + (at(i, j + 1) * (1 - f) + at(i + 1, j + 1) * f) * g;
 }
-/** 模様を (dx, dy) だけずらした絵。画素ごとのノイズも足せる */
+/** 模様を (dx, dy) だけずらした画像。画素ごとのノイズも足せる */
 function scene(dx: number, dy: number, noise = 0, seed = 1): Pic {
   const p = newPic(w, h),
     rnd = mulberry32(seed);
@@ -86,7 +86,7 @@ const same = (a: Pic, b: Pic): boolean =>
 describe('符号化', () => {
   const move = [0, 1, 2, 3].map((i) => scene(i * 3, i, 24, i + 1));
 
-  it('書いたデータだけから、符号化側と 1 画素も違わない絵に戻る', () => {
+  it('書いたデータだけから、符号化側と 1 画素も違わない画像に戻る', () => {
     for (const method of METHODS)
       for (const step of STEPS) {
         const { coded, rec } = run(move, method, step);
@@ -100,7 +100,7 @@ describe('符号化', () => {
       }
   });
 
-  it('スキップしたブロックは、予測の絵がそのまま復号した絵になる', () => {
+  it('スキップしたブロックは、予測の画像がそのまま復号した画像になる', () => {
     const { coded, rec } = run([scene(0, 0), scene(0, 0), scene(0, 0)], 'mc', 14),
       c = coded[2],
       out = newPic(w, h);
@@ -115,12 +115,12 @@ describe('符号化', () => {
     }
   });
 
-  it('平行に動く絵では、動きベクトルが写し元を指す', () => {
+  it('平行に動く映像では、動きベクトルが参照元を指す', () => {
     const { coded } = run([scene(0, 0), scene(6, -3)], 'mc', 14),
       c = coded[1];
     let hit = 0,
       seen = 0;
-    /* 端のブロックは写し元が絵の外に出る */
+    /* 端のブロックは参照元が画像の外に出る */
     for (let y = 1; y < h / 16 - 1; y++)
       for (let x = 1; x < COLS - 1; x++) {
         const i = y * COLS + x;
@@ -145,7 +145,7 @@ describe('符号化', () => {
     expect(bits(run(still, 'diff', 14))).toBeLessThan(bits(run(still, 'intra', 14)) * 0.4);
   });
 
-  it('画質を下げるほど、データが減って絵が元から離れる', () => {
+  it('画質を下げるほど、データが減って画像が元から離れる', () => {
     const err = STEPS.map((step) => {
         const { rec } = run(move, 'mc', step);
         return rec.reduce((s, r, i) => s + r.y.reduce((t, v, j) => t + (v - move[i].y[j]) ** 2, 0), 0);
@@ -191,7 +191,7 @@ describe('仕事の分け方', () => {
     expect(got.map((d) => d.n)).toEqual([0, 1, 2, 3, 4, 5, 6]);
     expect(got.map((d) => d.coded.kind).join('')).toBe('IPPIPPI');
   });
-  it('コマごとに書くと、すべて I フレームになる', () => {
+  it('コマごとに記録すると、すべて I フレームになる', () => {
     const got = jobsOf(src, 'intra', 14, 3).flatMap((j) => [...runJob(j)]);
     expect(got.map((d) => d.n)).toEqual([0, 1, 2, 3, 4, 5, 6]);
     expect(got.every((d) => d.coded.kind === 'I')).toBe(true);
@@ -307,7 +307,7 @@ describe('場面', () => {
         }
   });
 
-  it('先に計算した表は、いまの計算と合う（降る雪の初めの条件）', async () => {
+  it('先に計算した表は、今の計算と合う（降る雪の最初の条件）', async () => {
     const src = compose('snow', [await load('snow')]);
     for (const m of ['intra', 'diff'] as const) {
       let n = 0;

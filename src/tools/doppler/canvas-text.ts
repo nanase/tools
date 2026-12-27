@@ -1,4 +1,4 @@
-/** 図と記録の字と印（2D のキャンバス） */
+/** 図と記録の字とマーク（2D のキャンバス） */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
 

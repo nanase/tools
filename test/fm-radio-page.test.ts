@@ -18,7 +18,7 @@ import { TERRAINS, Terrain } from '../src/tools/fm-radio/terrain';
 import { intfTrack } from '../src/tools/fm-radio/tracks';
 import { StripReader, type StripSetup } from '../src/tools/fm-radio/wave-strip';
 
-/* FM ラジオの画面の部品が使う、DOM に依存しない処理。保存・数値の欄・波形の帯・音源の一覧 */
+/* FM ラジオの画面の部品が使う、DOM に依存しない処理。保存・数値の欄・波形の表示・音源の一覧 */
 
 describe('条件の保存', () => {
   it.each(SCENES.map((s, i) => [s.name, i] as const))('%s: 保存した条件をそのまま読む', (_, from) => {
@@ -172,7 +172,7 @@ describe('停止中の図に使う断片', () => {
 
   it('鳴らした所を、重なりを除いてつなぐ', () => {
     const played = new Played(),
-      /* 1536 標本ごとに届く、2048 標本の断片 */
+      /* 1536 サンプルごとに届く、2048 サンプルの断片 */
       snap = (k: number) => {
         const srcL = Float32Array.from({ length: 2048 }, (_, i) => k * 1536 + i);
         return { srcL, srcR: srcL.map((v) => -v) } as unknown as Snap;
@@ -211,7 +211,7 @@ describe('図の操作', () => {
       moved = vi.fn();
     return { el, s, moved, canvas: el as unknown as HTMLCanvasElement };
   };
-  /** B 局の印（差 20 Hz なら図の真ん中）の位置 [px] */
+  /** B 局のマーク（差 20 Hz なら図の真ん中）の位置 [px] */
   const MID = 30 + 115;
 
   it('B 局の印は、縦のスクロールや押しただけでは動かさない', () => {

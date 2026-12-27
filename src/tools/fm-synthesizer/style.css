@@ -1,6 +1,6 @@
 /* FMシンセサイザのページだけのスタイル（共通は src/styles/site.css） */
 
-/* 枠の並び: パートの一覧とサイドバー → 演奏 → MIDI → 曲の出典 */
+/* パネルの順序: パートの一覧とサイドバー → 演奏 → MIDI → 曲の出典 */
 .fy-body{order:1}.a-play{order:2}.a-midi{order:3}.a-src{order:4}
 .a-src{font-size:14.5px}
 
@@ -91,13 +91,13 @@
 .fy-row.c0{--pc:var(--sp4)}.fy-row.c1{--pc:var(--sp0)}.fy-row.c2{--pc:var(--sp3)}.fy-row.c3{--pc:var(--sp1)}
 .fy-row.c4{--pc:var(--sp5)}.fy-row.c5{--pc:var(--sp2)}.fy-row.c6{--pc:var(--ch2)}.fy-row.c7{--pc:var(--ch1)}
 
-/* サイドバー: グループごとに開閉。閉じても枠と要約（小さな図と値）を残す */
+/* サイドバー: グループごとに開閉。閉じてもヘッダと要約（小さな図と値）を残す */
 .fy-side{display:grid;gap:12px}
 /* 選んだパートの大きな波形 */
 .fy-wavebig{display:block;width:100%;height:110px;background:var(--screen);border:1px solid var(--line);border-radius:3px}
 .grp{border:1px solid var(--line);border-radius:4px;background:var(--surface);padding:0 10px}
 .grp.shut{background:var(--inset)}
-/* 見出しは枠の幅いっぱい（左右の余白も含めて押せる・ホバーの色が付く） */
+/* 見出しはパネルの幅いっぱい（左右の余白も含めて押せる・ホバーの色が付く） */
 .fy-gh{display:flex;align-items:center;gap:8px;width:calc(100% + 20px);min-height:36px;margin:0 -10px;padding:0 10px;border:0;border-radius:3px;background:none;color:var(--ink);text-align:left;cursor:pointer}
 .fy-gh:hover{background:var(--inset)}
 .grp.shut .fy-gh:hover{background:color-mix(in srgb,var(--ink) 6%,var(--inset))}
@@ -117,7 +117,7 @@
 .fy-algbig .chip{min-width:30px;padding:0 6px}
 .fy-opbar{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .fy-role{font-size:12px;color:var(--ink-3)}
-/* 帰還量・オペレータのベロシティと音の高さの効きの小見出し */
+/* 帰還量・オペレータのベロシティ感度とキースケールの小見出し */
 .fy-sub{margin:10px 0 0;font-size:12px;color:var(--ink-3)}
 .fy-envbig{display:block;width:100%;height:70px;margin:6px 0 4px;background:var(--screen);border:1px solid var(--line);border-radius:3px}
 #s-pads{margin-top:8px}
@@ -150,7 +150,7 @@
 .fy-waves button{padding:0 3px}
 .fy-waves svg{display:block;width:15px;height:10px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
 
-/* 広い画面では、演奏と MIDI の枠を横に並べる（MIDI を使えない環境では演奏を幅いっぱいに） */
+/* 広い画面では、「演奏」と「MIDI」のパネルを横に並べる（MIDI を使えない環境では演奏を幅いっぱいに） */
 @media (--pc){
   .tgrid.fy{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
   .tgrid.fy>.fy-body,.tgrid.fy>.a-src{grid-column:1/-1}
@@ -158,20 +158,20 @@
 }
 
 /*
- * 広い画面でサイドバーを閉じたときは、右の列を細い縦の帯にし、見出しを縦書きにする（パートの一覧がその分だけ伸びる）。
- * 帯の見出しを押すと開く。狭い画面（サイドバーが一覧の下）では、ほかの枠と同じく縦に閉じる
+ * 広い画面でサイドバーを閉じたときは、右の列を細い縦のバーにし、見出しを縦書きにする（パートの一覧がその分だけ伸びる）。
+ * バーの見出しを押すと開く。狭い画面（サイドバーが一覧の下）では、ほかのパネルと同じく縦に閉じる
  */
 @media (--pc){
   .fy-body{transition:grid-template-columns .25s ease}
   .fy-body:has(>.a-side.shut),.fy-body:has(>.a-side.fy-sliding){grid-template-columns:minmax(0,1fr) 34px}
-  /* ほかの閉じた枠（平らな面に見出しの帯）を 90° 回した形: 細い面の上端に縦書きの見出し */
+  /* ほかの閉じたパネル（平らな面にヘッダ）を 90° 回した形: 細い面の上端に縦書きの見出し */
   .a-side.shut{align-self:stretch;padding:0}
   .a-side.shut>.ph{display:block;min-height:0;margin:0;padding:0;border:0}
   .a-side.shut>.ph h2{position:absolute;top:10px;left:50%;transform:translateX(-50%);margin:0;padding:6px 0;writing-mode:vertical-rl}
   .a-side.shut>.ph h2::before{width:14px;height:3px}
   .a-side.shut>.ph h2 .fold{gap:8px}
   .a-side.shut>.ph>.pha{display:none}
-  /* 開閉のアイコンも横向き: 開いているときは右（閉じる向き）、帯のときは左（開く向き） */
+  /* 開閉のアイコンも横向き: 開いているときは右（閉じる向き）、バーのときは左（開く向き） */
   .fy-body>.a-side:not(.shut) .fold::after{transform:translateX(-2px) rotate(-45deg)}
   .fy-body>.a-side.shut .fold::after{transform:translateX(2px) rotate(135deg)}
 }

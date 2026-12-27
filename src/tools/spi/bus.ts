@@ -72,7 +72,7 @@ export interface Change {
   b: Bit | null;
 }
 export type EvKind = 'init' | 'cs' | 'shift' | 'sample' | 'up';
-/** 機器の出来事の後の写し */
+/** 機器のイベントの後の状態のコピー */
 export interface Snap {
   t: number;
   kind: EvKind;
@@ -229,7 +229,7 @@ export function simulate(c: Config): Sim {
   const snap = (dv: Live, t: number, kind: EvKind) =>
     dv.d.snaps.push({ t, kind, reg: dv.reg.slice(), o: dv.o, cnt: dv.cnt });
 
-  /* 出来事: 同じ時刻なら CS・出す辺・読む辺・CS の解除の順 */
+  /* イベント: 同じ時刻なら CS・出すエッジ・読むエッジ・CS の解除の順 */
   type Ev = [number, number, Live, EvKind, Edge | null];
   const ev: Ev[] = [];
   const active = (i: number) => i === 0 || sel.includes(i - 1);
@@ -353,7 +353,7 @@ export function simulate(c: Config): Sim {
   };
 }
 
-/** 機器の時刻 pt の状態（最後の出来事の後の写し） */
+/** 機器の時刻 pt の状態（最後のイベントの後のコピー） */
 export const stateAt = (dv: DevSim, pt: number): Snap => valAt(dv.snaps, pt);
 /** 機器が t0 以降、pt までに読み取ったか */
 export const sampledSince = (dv: DevSim, t0: number, pt: number): boolean =>

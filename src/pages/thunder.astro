@@ -23,16 +23,16 @@ import { SURROUNDS } from '../tools/thunder/surround';
 import Theory from '../tools/thunder/Theory.astro';
 import { TERRAINS } from '../tools/thunder/terrain';
 ---
-<ToolLayout id="thunder" note="放電路は乱数で作った模型で、エネルギーと音になる割合は文献の値の 1 つです。大きさは同じ雷を 1 km 先で聞いたときとの差だけを出します。">
-  <Fragment slot="desc">稲妻の放電路の衝撃波を再現し、雷鳴として試聴できます。</Fragment>
+<ToolLayout id="thunder" note="放電路は乱数で作ったモデルです。放電路のエネルギーと、そのうち音になる割合には文献の値の 1 つを使っています。音の大きさは、同じ雷を 1 km 先で聞いたときとの差だけを表示します。">
+  <Fragment slot="desc">稲妻の放電路から出る衝撃波を計算し、雷鳴として鳴らします。</Fragment>
   <div class="tgrid" data-l="fig-cols">
     <Panel hid="hd-fig" title="断面" class="a-fig" fixed>
       <span slot="aux" class="aux th-st" id="th-st"></span>
       <div class="th-scene th-dk">
         <canvas id="th-sec" class="th-sec" role="img" aria-label="横から見た放電路と聞き手"></canvas>
-        <div class="th-busy" aria-hidden="true"><i></i>計算しています</div>
+        <div class="th-busy" aria-hidden="true"><i></i>計算中…</div>
         <div class="th-lg">
-          <span><i class="th-k-t" aria-hidden="true"></i>音が届く早さ</span>
+          <span><i class="th-k-t" aria-hidden="true"></i>音が届く順</span>
           <span><i class="th-k-p" aria-hidden="true"></i>聞き手</span>
           <span><i class="th-k-d" aria-hidden="true"></i>直接音</span>
           <span><i class="th-k-e" aria-hidden="true"></i>反射音</span>
@@ -41,13 +41,13 @@ import { TERRAINS } from '../tools/thunder/terrain';
         </div>
       </div>
       <div class="th-tl">
-        <canvas id="th-wave" role="img" aria-label="聞き手に届く音圧の波形"></canvas><canvas id="th-hist" role="img" aria-label="N 波の量: 50 ms ごとに届く N 波の山の高さの和（直接音と反射音）"></canvas>
+        <canvas id="th-wave" role="img" aria-label="聞き手に届く音圧の波形"></canvas><canvas id="th-hist" role="img" aria-label="届く衝撃波の量: 50 ms ごとに届く衝撃波（N 波）のピークの和（直接音と反射音）"></canvas>
         <div class="th-cap"><h3>音圧の波形</h3><span class="th-ax">横軸は光ってからの時間</span></div>
-        <div class="th-cap th-cap-h"><h3>N 波の量<small>（50 ms ごと）</small></h3><span class="th-ax"><i class="th-k-hd" aria-hidden="true"></i>直接音</span><span><i class="th-k-he" aria-hidden="true"></i>反射音</span></div>
+        <div class="th-cap th-cap-h"><h3>届く衝撃波の量<small>（50 ms ごと）</small></h3><span class="th-ax"><i class="th-k-hd" aria-hidden="true"></i>直接音</span><span><i class="th-k-he" aria-hidden="true"></i>反射音</span></div>
         <div class="tp-trk" id="th-trk" role="slider" tabindex="0" aria-label="光ってからの時間" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><div class="tp-th" id="th-th"></div></div>
       </div>
       <div class="th-ctl">
-        <button type="button" class="tp-ib" id="th-home" title="最初から（光る前へ戻す）" aria-label="最初から"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="tp-ib" id="th-home" title="光る前に戻す" aria-label="光る前に戻す"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
         <button type="button" class="tp-pp" id="th-pp" title="光らせる" aria-label="光らせる"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
         <span class="th-now">光ってから<b id="th-tau">0.0</b>s</span>
         <span class="th-end" id="th-end"></span>
@@ -62,15 +62,15 @@ import { TERRAINS } from '../tools/thunder/terrain';
           <ParamRow d={DIST} />
           <ChoiceRow k="side" name="聞き手の方向" sub="落雷点から見た聞き手の方向" choices={SIDES} value="1" />
           <ChoiceRow k="n" name="放電の回数" sub="1 回の雷で同じ放電路に電流が流れる回数" choices={STROKES} value="4" />
-          <ChoiceRow k="e" sym="<i>E</i>" name="放電路のエネルギー" sub="放電路 1 m あたりに出るエネルギー [J/m]" choices={ENERGIES} value="1e6" />
+          <ChoiceRow k="e" sym="<i>E</i>" name="放電路のエネルギー" sub="放電路 1 m あたりに放出されるエネルギー [J/m]" choices={ENERGIES} value="1e6" />
         </div>
       </Panel>
       <Panel hid="hd-env" title="地面と周囲" class="a-env">
         <div class="ptab">
-          <ChoiceRow k="gnd" name="地面の反射" sub="地面で返る音" choices={GROUNDS} value="1" />
-          <ChoiceRow k="env" name="周囲の反響" sub="聞き手の近くの家・木・建物で散った音" choices={SURROUNDS} value="town" />
-          <ChoiceRow k="ter" name="地形の反響" sub="数 km 先の丘・山・林で散って戻る音" choices={TERRAINS} value="hills" />
-          <ChoiceRow k="hill" name="山" sub="崖で返る音（やまびこ）" choices={HILLS} value="0" />
+          <ChoiceRow k="gnd" name="地面の反射" sub="地面で反射する音" choices={GROUNDS} value="1" />
+          <ChoiceRow k="env" name="周囲の反響" sub="聞き手の近くの家・木・建物で散乱した音" choices={SURROUNDS} value="town" />
+          <ChoiceRow k="ter" name="地形の反響" sub="数 km 先の丘・山・林で散乱して戻る音" choices={TERRAINS} value="hills" />
+          <ChoiceRow k="hill" name="山" sub="崖で反射する音（やまびこ）" choices={HILLS} value="0" />
           <ChoiceRow k="hside" name="山の方向" sub="落雷点から見た山の方向" choices={SIDES} value="1" msg />
           <ParamRow d={HILL_X} />
           <ParamRow d={HILL_H} />
@@ -90,8 +90,8 @@ import { TERRAINS } from '../tools/thunder/terrain';
         <dl class="metrics">
           <div class="m m-main"><dt>光ってから音まで</dt><dd><span id="o-wait">—</span><span class="m-sub sans hh" id="o-waits" data-ph="÷ 3 で 0.0 km（聞き手まで 0.00 km）"></span></dd></div>
           <div class="m"><dt>鳴り続ける時間</dt><dd><span id="o-len">—</span><span class="m-sub sans" id="o-lens"></span></dd></div>
-          <div class="m"><dt>スペクトルの山</dt><dd><span id="o-pk">—</span><span class="m-sub sans" id="o-pks"></span></dd></div>
-          <div class="m"><dt>大きさ</dt><dd><span id="o-db">—</span><span class="m-sub sans static" id="o-dbs">1 km 先で聞いたときとの差</span></dd></div>
+          <div class="m"><dt>スペクトルのピーク</dt><dd><span id="o-pk">—</span><span class="m-sub sans" id="o-pks"></span></dd></div>
+          <div class="m"><dt>音の大きさ</dt><dd><span id="o-db">—</span><span class="m-sub sans static" id="o-dbs">1 km 先で聞いたときとの差</span></dd></div>
           <div class="m m-wide"><dt>雲の底の音が届く距離</dt><dd><span id="o-rng">—</span><span class="m-sub sans" id="o-rngs"></span></dd></div>
         </dl>
         <h3 class="vh th-sph">スペクトル<span>最大を 0 dB、横軸は Hz</span></h3>

@@ -112,7 +112,7 @@ function viterbi(score: readonly (readonly number[])[], sw: number): number[] {
 
 const KEYS: readonly Key[] = [...Array(24)].map((_, i) => ({ t: i % 12, m: i < 12 ? 'maj' : 'min' }));
 
-/** 小節ごとの調。starts は小節の頭の拍、end は曲の終わりの拍 */
+/** 小節ごとの調。starts は小節の先頭の拍、end は曲の終わりの拍 */
 export function keysOf(notes: readonly FNote[], starts: readonly number[], end: number): Key[] {
   const n = starts.length;
   if (!n) return [];
@@ -148,7 +148,7 @@ function slots(starts: readonly number[], end: number): { b: number; e: number; 
 
 /**
  * コード進行を推す。notes は解析に使うパートの音（開始の順）。
- * 音のない区間は前の和音を伸ばす（曲の頭の休みは最初の和音に含める）。続く同じ和音はまとめる
+ * 音のない区間は前の和音を伸ばす（曲の先頭の休みは最初の和音に含める）。続く同じ和音はまとめる
  */
 export function analyze(notes: readonly FNote[], starts: readonly number[], end: number): Seg[] {
   const ns = [...notes].sort((a, b) => a.t - b.t),
@@ -181,7 +181,7 @@ export function analyze(notes: readonly FNote[], starts: readonly number[], end:
     });
   const first = empty.indexOf(false);
   if (first < 0) return [];
-  /* 音のない区間は前の和音を伸ばし、曲の頭の休みは最初の和音にする */
+  /* 音のない区間は前の和音を伸ばし、曲の先頭の休みは最初の和音にする */
   const path = viterbi(score, CHORD_SWITCH);
   for (let k = 0; k < path.length; k++) if (empty[k]) path[k] = k < first ? path[first] : path[k - 1];
   const out: Seg[] = [];

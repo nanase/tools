@@ -21,7 +21,7 @@ const TABLE: Record<string, Surround> = {
 };
 
 export const SURROUNDS = [
-  ['0', 'なし', '開けた野原（響きを足さない）'],
+  ['0', 'なし', '開けた野原（響きを加えない）'],
   ['wood', '木々', '林の中'],
   ['town', '家と木', '住宅地'],
   ['city', '建物', 'ビルの谷間'],

@@ -1,6 +1,6 @@
 /**
  * バスの図: 市販のセンサ基板を机に並べ、4 本組のケーブルで隣どうしをつないだ場面。
- * GND・VDD・SDA・SCL は左右の端子の間をまっすぐ通り、それぞれの枝が、手前の線の下をくぐって IC の端子まで届く。
+ * GND・VDD・SDA・SCL は左右の端子の間をまっすぐ通り、それぞれから分かれた配線が、手前の線の下をくぐって IC の端子まで届く。
  * 主役は SDA と SCL なので、電源とグランドは細く、くすんだ色にする
  */
 import { mix } from '@lib/gfx/color';
@@ -66,7 +66,7 @@ export interface Place {
   /** IC の左の縁と幅 */
   ic: number;
   icw: number;
-  /** IC へ下りる枝 */
+  /** IC へ下りる配線 */
   at: { gnd: number; sda: number; scl: number; vdd: number };
 }
 export interface Layout {
@@ -84,7 +84,7 @@ export interface Layout {
 /** 等幅の文字 3 つの幅（文字の大きさに対する割合） */
 const NAME = 1.8;
 /**
- * 幅 w に n 枚の基板を並べる。1 枚目はプルアップ抵抗の右に、最後の 1 枚は線の名前の左に、枝との間が空くまで広げる
+ * 幅 w に n 枚の基板を並べる。1 枚目はプルアップ抵抗の右に、最後の 1 枚は線の名前の左に、IC へ下りる配線との間が空くまで広げる
  */
 export function layout(w: number, n: number): Layout {
   const narrow = w < 560,
@@ -104,7 +104,7 @@ export function layout(w: number, n: number): Layout {
   let u = room / n,
     a = 0,
     z = 0;
-  /* 両端の広げる分は中の基板の幅で決まるので、くり返して合わせる（数回で動かなくなる） */
+  /* 両端の広げる分は中の基板の幅で決まるので、繰り返し計算して合わせる（数回で動かなくなる） */
   for (let i = 0; i < 12; i++) {
     a = Math.max(narrow ? 0 : 40, tr + 6 + 0.94 * icOf(u) + right - u);
     z = Math.max(0, left + 0.94 * icOf(u) + 5 + NAME * large + margin - u);
@@ -214,7 +214,7 @@ function board({ g, b, cA, cC, L, F, X }: Ctx, p: Place, d: DevView, k: number):
     r = x + w - 2,
     run = (v: number, from: number, to: number, c: string, lw: number) => seg(g, X(from, v), v, X(to, v), v, c, lw),
     drop = (u: number, v: number, to: number, c: string, lw: number) => seg(g, X(u, v), v, X(u, to), to, c, lw),
-    /** 手前の線の下をくぐり、穴で表に戻って IC の端子へ着く枝 */
+    /** 手前の線の下をくぐり、穴で表に戻って IC の端子へ着く配線 */
     dive = (u: number, v: number, c: string, lw: number) => {
       drop(u, v, Y.dip, mix(tone(mask), c, 0.55), lw * 0.85);
       drop(u, Y.dip, Y.pad + 1, c, lw);
@@ -223,7 +223,7 @@ function board({ g, b, cA, cC, L, F, X }: Ctx, p: Place, d: DevView, k: number):
     cScl = d.scl ? rc : cC;
   g.lineCap = 'round';
   g.lineJoin = 'round';
-  /* 閉じたスイッチへ続く枝を、機器の色で包む */
+  /* 閉じたスイッチへ続く配線を、機器の色で包む */
   if (d.sda) drop(at.sda, Y.sda, Y.pad + 1, `${rc}59`, 14);
   if (d.scl) drop(at.scl, Y.scl, Y.pad + 1, `${rc}59`, 14);
   dive(at.gnd, Y.gnd, POWER.gnd, thin);

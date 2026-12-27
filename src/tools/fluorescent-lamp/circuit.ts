@@ -27,7 +27,7 @@ export interface Run {
   marks: Mark[];
   /** 高い電圧が出た時刻 [s] */
   kicks: number[];
-  /** 記録の終わりまで来た後にくり返す区間 [s]。切れかけの管は、消えた時から次に消えた時まで */
+  /** 記録の終わりまで来た後に繰り返す区間 [s]。切れかけの管は、消えた時から次に消えた時まで */
   loop: readonly [number, number];
   peak: number;
   /** 点灯中の実効値 */
@@ -53,7 +53,7 @@ const VTOP = 1500;
 /** 高い電圧で管の放電が始まる電圧 [V] と、予熱した電極で下がる分 */
 const STRIKE_COLD = 1385,
   STRIKE_DROP = 600;
-/** 切れかけの管が、点いてから消えるまでの時間 [s]。順に使ってくり返す */
+/** 切れかけの管が、点いてから消えるまでの時間 [s]。順に使って繰り返す */
 const LASTS = [1.7, 0.16, 2.3, 0.16, 1.1, 0.16];
 
 export function solve(wear: Wear): Run {
@@ -203,7 +203,7 @@ function rms(r: Run, failing: boolean): void {
   r.volts = Math.sqrt(vv / Math.max(1, m));
   r.amps = Math.sqrt(ii / Math.max(1, m));
 }
-/** 記録の終わりまで来た時刻を、くり返す区間へ戻す */
+/** 記録の終わりまで来た時刻を、繰り返す区間へ戻す */
 export const wrap = ({ loop: [a, b] }: Run, t: number): number => (t < b ? t : a + ((t - a) % (b - a)));
 /** 時刻 t の記録の番号 */
 export const at = (r: Run, t: number): number => clamp(Math.floor(wrap(r, t) / DT), 0, r.n - 1);

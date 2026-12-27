@@ -52,8 +52,8 @@
 
 どれも数値としくみだけを参考にし、図や文章は写していません。論文の一覧は [Theory.astro](Theory.astro) にあります。
 
-- 音域・手を近づけたときの高さ・音量の輪の調整・箱の寸法: [RCA テルミンのサービスノート（1929 年）](https://thereminvox.com/stories/tech/rca-theremin-service-notes/4/)
-- 発振の周波数とコイルの値: [theremin.us の RCA テルミンの解説](https://theremin.us/RCA/rca_theremin.html)
+- 音域・手を近づけたときの高さ・音量アンテナの調整・箱の寸法: [RCA テルミンのサービスノート（1929 年）](https://thereminvox.com/stories/tech/rca-theremin-service-notes/4/)
+- 発振周波数とコイルの値: [theremin.us の RCA テルミンの解説](https://theremin.us/RCA/rca_theremin.html)
 - 手とアンテナの静電容量の式: [Physics Forums の投稿](https://www.physicsforums.com/threads/theremin-hand-capacitance-approximation-needed.673974/)が引用した [Skeldon ほか（1998）](https://doi.org/10.1119/1.19004)
   - 論文の本文は読めておらず、引用だけを根拠にしている
 - 音色の波形
@@ -61,6 +61,6 @@
   - 波を切って倍音を増やす方法: [Etherwave の改造の解説書](https://www.mikrocontroller.net/attachment/161695/HotRodEtherwav.pdf)
 - 手の形: 奏者の写真を見て自分で作った。写真は素材に使っていない
 
-## 立体と図
+## 立体図とカードの図柄
 
 楽器・手・力線・カードの図柄は、すべてこのリポジトリのために作りました。

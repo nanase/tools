@@ -33,16 +33,16 @@ export interface St {
   tourAt: number;
   cut: boolean;
   cutY: number;
-  /** 載せた色（最大 6）と、選んでいる行 */
+  /** 追加した色（最大 6）と、選んでいる行 */
   cols: PickedColor[];
   sel: number;
-  /** 選んだ範囲と、範囲に入る画素の印・数 */
+  /** 選んだ範囲と、範囲に入る画素のフラグ・数 */
   selK: SelKey | null;
   mask: Uint8Array | null;
   selN: number;
 }
 
-/** 読み込んだ絵と、図に載せる点 */
+/** 読み込んだ画像と、図に描く点 */
 export interface Img {
   P: Pix;
   name: string;
@@ -66,7 +66,7 @@ export function selAfterRemove(sel: number, n: number, len: number): number {
 }
 
 /*
- * 図の色。立体・色度図・分布・絵の地は、色そのものを見せるのでテーマによらない無彩の暗い地にする（design/pages/color-space.md の「色」）。
+ * 図の色。立体・色度図・分布・画像の背景は、色そのものを見せるのでテーマによらない無彩の暗い色にする（design/pages/color-space.md の「色」）。
  * 文字と線は site.css の --vf-msg-ink（#d6d9dc）を透かして使う
  */
 export const FIG = '#1b1b1b';

@@ -131,7 +131,7 @@ export const PARAMS: (ParamDef & { k: Key })[] = DEFS.map((d) => ({ stepLabel: '
 
 /* ---------- 選択肢 ---------- */
 export const GAINS: readonly (readonly [GainMode, string, string])[] = [
-  ['one', '1', '距離の積の比そのもの'],
+  ['one', '1', '振幅は零点までの長さの積 ÷ 極までの長さの積'],
   ['peak', '最大を 0 dB', '振幅の最大が 0 dB になる k'],
   ['dc', '直流を 0 dB', '直流（ω = 0）の振幅が 0 dB になる k'],
 ];
@@ -151,7 +151,7 @@ export const SRCS: readonly (readonly [Src, string, string])[] = [
 const D = Math.PI / 180;
 const pair = (k: Spot['k'], r: number, deg: number): Spot => polar(k, r, deg * D);
 
-/** 4 次のバターワースの低域通過（双1次変換、fc = fs/8）の極 */
+/** 4 次のバターワースの低域通過（双一次変換、fc = fs/8）の極 */
 function butter4(): Spot[] {
   /* 周波数を前もってゆがめたアナログの極 s = Ωc e^{jφ}、a = s / 2fs = tan(ωc / 2) e^{jφ} */
   const t = Math.tan(Math.PI / 8),
@@ -197,7 +197,7 @@ export const PRESETS: readonly Preset[] = [
   {
     v: 'lpf',
     name: 'ローパス',
-    t: '4 次のバターワース（双1次変換、fc = fs/8）。零点は −1 に 4 個',
+    t: '4 次のバターワース（双一次変換、fc = fs/8）。零点は −1 に 4 個',
     pts: () => [...Array.from({ length: 4 }, (): Spot => ({ k: 'z', re: -1, im: 0 })), ...butter4()],
   },
   {

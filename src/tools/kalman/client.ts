@@ -1,5 +1,5 @@
 /**
- * カルマンフィルタのページの入口: 入力 → 追跡（本当の台車・距離計・フィルタ）を requestAnimationFrame で実時間に合わせて進める
+ * カルマンフィルタのページのエントリポイント: 入力 → 追跡（実際の台車・距離計・フィルタ）を requestAnimationFrame で実時間に合わせて進める
  * → 線路の図・位置と速度の楕円・位置の分布・誤差の時間波形・計算結果
  */
 
@@ -62,7 +62,7 @@ function changed(k: string): void {
 }
 /** 本当の加速度のゆらぎが 0 なら、過程雑音の倍率は使わない */
 function offs(): void {
-  P.setOff('fq', V.sa === 0, V.sa === 0 ? '本当の加速度のゆらぎが 0 なので使いません' : '');
+  P.setOff('fq', V.sa === 0, V.sa === 0 ? '実際の加速度のゆらぎが 0 なので使いません' : '');
 }
 function applyScene(v: string): void {
   const s = SCENES.find((x) => x.v === v);
@@ -139,9 +139,9 @@ function follow(dt: number): boolean {
 
 /* ---------- 描く ---------- */
 const PH_TEXT: Record<Phase, string> = {
-  pred: '予測しました。楕円が予測で膨らみました',
-  obs: '観測しました。観測の帯が楕円に重なりました',
-  upd: '更新しました。予測と観測を掛け合わせ、楕円が縮みました',
+  pred: '予測しました。楕円が予測で膨らみました。',
+  obs: '観測しました。観測の範囲が楕円に重なりました。',
+  upd: '更新しました。予測と観測を掛け合わせ、楕円が縮みました。',
 };
 function draw(snap = false): void {
   if (!tr) return;
@@ -188,7 +188,7 @@ function draw(snap = false): void {
   txt('#k-t', `${w.t.toFixed(1)} s`);
   $('#k-ph').setAttribute(
     'aria-label',
-    `位置と速度の平面。推定 位置 ${num(est.x[0], 3)} m・速度 ${num(est.x[1], 3)} m/s、本当の位置 ${num(w.p, 3)} m・速度 ${num(w.v, 3)} m/s`,
+    `位置と速度の平面。推定 位置 ${num(est.x[0], 3)} m・速度 ${num(est.x[1], 3)} m/s、真の位置 ${num(w.p, 3)} m・速度 ${num(w.v, 3)} m/s`,
   );
 }
 function outputs(): void {
@@ -251,7 +251,7 @@ function subst(): void {
     `<math display="block"><msub><mi>K</mi><mi>∞</mi></msub><mo>=</mo>${mat([[mn(ssF.K[0])], [mn(ssF.K[1])]])}</math>`;
   el.setAttribute(
     'aria-label',
-    `今の値を代入した式。Q̂ は本当の値の ${facText(u.fq)}、R̂ は本当の値の ${facText(u.fr)}。定常のカルマンゲイン ${num(ssF.K[0])}、${num(ssF.K[1])}`,
+    `現在の値を代入した式。Q̂ は真の値の ${facText(u.fq)}、R̂ は真の値の ${facText(u.fr)}。定常のカルマンゲイン ${num(ssF.K[0])}、${num(ssF.K[1])}`,
   );
 }
 

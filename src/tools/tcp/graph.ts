@@ -1,4 +1,4 @@
-/** 送れる数の移り変わりのグラフと、送り手ごとの速度・回線の使用率の集計 */
+/** 送れる数の推移のグラフと、送り手ごとの速度・回線の使用率の集計 */
 import type { Pt } from '@lib/gfx/iso';
 import type { Faces } from './colors';
 import { cross, type G, line } from './draw';
@@ -35,7 +35,7 @@ export function drawGraph(g: G, W: number, H: number, sim: Sim, dark: boolean, f
   g.textAlign = 'left';
   g.fillText(`${SPAN} 秒前`, x0, H - 3);
   g.textAlign = 'right';
-  g.fillText('いま', W - 6, H - 3);
+  g.fillText('現在', W - 6, H - 3);
   for (let i = 0; i < SLOTS; i++) {
     const f = sim.slots[i],
       a = f ? h.filter((x) => x.t > f.born && x.cwnd[i] >= 0) : [];

@@ -1,5 +1,5 @@
 /**
- * QR コードのページの入口: 入力 → 符号化（encode.ts）→ QR コードの構造（段ごとの図・符号語の表・説明）・計算結果・マスクの比較。
+ * QR コードのページのエントリポイント: 入力 → 符号化（encode.ts）→ QR コードの構造（段ごとの図・符号語の表・説明）・計算結果・マスクの比較。
  * 誤り訂正実験では図をなぞってしみやこすれを付け、そのたびに復号（decode.ts）して読み取り結果を出す
  */
 
@@ -79,13 +79,13 @@ let baseDec: Decoded | null = null;
 const ERR_TEXT = (e: EncodeError): string => {
   switch (e.err) {
     case 'empty':
-      return '文字列を入れてください';
+      return '文字列を入力してください。';
     case 'char':
-      return `${MODE_NAME[e.mode]}モードでは「${vis(e.ch)}」（${e.at + 1} 文字目）を符号化できません`;
+      return `${MODE_NAME[e.mode]}モードでは「${vis(e.ch)}」（${e.at + 1} 文字目）を符号化できません。`;
     default:
       return e.ver === 40
-        ? `長すぎてバージョン 40 にも入りません（${e.need} ビット、容量 ${e.cap} ビット）`
-        : `バージョン ${e.ver} に入りません（${e.need} ビット、容量 ${e.cap} ビット）。バージョンを上げるか自動にしてください`;
+        ? `長すぎてバージョン 40 にも入りません（${e.need} ビット、容量 ${e.cap} ビット）。`
+        : `バージョン ${e.ver} に入りません（${e.need} ビット、容量 ${e.cap} ビット）。バージョンを上げるか自動にしてください。`;
   }
 };
 
@@ -335,7 +335,7 @@ function setStage(s: number): void {
   paintTable();
   render();
 }
-/* 説明の下の「前の段」「次の段」 */
+/* 説明の下の「前の段階」「次の段階」 */
 const STAGE_NAMES = $$('#q-stage span').map((s) => s.firstChild?.textContent ?? '');
 const prevBtn = $<HTMLButtonElement>('#q-prev'),
   nextBtn = $<HTMLButtonElement>('#q-next');
@@ -347,7 +347,7 @@ function stepNav(): void {
     const name = b.disabled ? '' : STAGE_NAMES[s];
     const t = b.querySelector('b') as HTMLElement;
     if (t.textContent !== name) t.textContent = name;
-    b.setAttribute('aria-label', b.disabled ? `${dir}の段はありません` : `${dir}の段: ${name}`);
+    b.setAttribute('aria-label', b.disabled ? `${dir}の段階はありません` : `${dir}の段階: ${name}`);
   };
   lab(prevBtn, stage - 1, '前');
   lab(nextBtn, stage + 1, '次');
@@ -477,7 +477,7 @@ function outputs(): void {
     up.length
       ? `${up[up.length - 1]} でも同じバージョン`
       : q.ecc === 'H'
-        ? 'いちばん高いレベル'
+        ? '最も高いレベル'
         : '上のレベルではバージョンが上がる',
   );
   txt('#o-rem', String(rem));
@@ -537,7 +537,10 @@ function readPanel(): void {
   txt('#q-readst', changed ? `変わったモジュール ${changed} 個` : '');
   if (!d) {
     html('#q-meters', '');
-    html('#q-out', '<span class="q-ng">読み取れません。形式情報が 2 か所とも 4 ビット以上ずれました</span>');
+    html(
+      '#q-out',
+      '<span class="q-ng">読み取れません。形式情報が 2 か所とも、正しい符号と 4 ビット以上異なります。</span>',
+    );
     return;
   }
   /* ブロックごとの誤りの数（元と違う符号語）と上限 */
@@ -562,7 +565,7 @@ function readPanel(): void {
   for (let i = 0; i < d.recv.length; i++) if (d.recv[i] !== d.fixed[i]) fixedPos.add(i);
   const wrongPos = new Set<number>();
   for (let i = 0; i < d.recv.length; i++) if (d.recv[i] !== q.cw[i]) wrongPos.add(i);
-  /** 文字のビットの範囲が、印の付いた符号語にかかるか */
+  /** 文字のビットの範囲が、誤りや訂正のあった符号語にかかるか */
   const hits = (from: number, to: number, set: Set<number>) => {
     for (let b = from; b < to; b += 1) if (set.has(d.dataPos[b >> 3])) return true;
     return false;
@@ -572,14 +575,14 @@ function readPanel(): void {
   const nFix = fixedPos.size;
   let out = '';
   if (wrongPos.size)
-    out += `<span class="k">訂正しないで読み取ると</span><span class="v">${show(d.raw, wrongPos, 'u') || '（読めない）'}</span>`;
+    out += `<span class="k">訂正しないで読み取ると</span><span class="v">${show(d.raw, wrongPos, 'u') || '（読み取れません）'}</span>`;
   if (d.ok && d.parsed.text === q.text)
     out += `<span class="k">リード・ソロモン符号で訂正すると</span><span class="v">${show(d.parsed, fixedPos, 'em')}</span><span class="q-ok">${nFix ? `読み取り成功（${nFix} 語を訂正）` : '読み取り成功（誤りなし）'}</span>`;
   else if (d.ok)
-    out += `<span class="k">リード・ソロモン符号で訂正すると</span><span class="v">${esc(d.parsed.text)}</span><span class="q-ng">読み取れません。誤りが多すぎて、別の正しい符号語に訂正しました</span>`;
+    out += `<span class="k">リード・ソロモン符号で訂正すると</span><span class="v">${esc(d.parsed.text)}</span><span class="q-ng">読み取れません。誤りが多すぎて、別の正しいデータに訂正しました。</span>`;
   else {
     const bad = d.rs.map((r, i) => (r.ok ? -1 : i + 1)).filter((i) => i > 0);
-    out += `<span class="q-ng">読み取れません。訂正できる上限を超えました${nb > 1 ? `（ブロック ${bad.join('・')}）` : ''}</span>`;
+    out += `<span class="q-ng">読み取れません。訂正できる上限を超えました${nb > 1 ? `（ブロック ${bad.join('・')}）` : ''}。</span>`;
   }
   html('#q-out', out);
 }

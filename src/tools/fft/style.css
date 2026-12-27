@@ -1,17 +1,17 @@
 /* FFT のページだけのスタイル（共通は src/styles/site.css） */
 
-/* 枠の並び。スマホはバタフライ図 → 入力 → 拡大 → 式。
+/* パネルの並び。スマホはバタフライ図 → 入力 → 拡大 → 式。
    PC は左にバタフライ図（右の列を送っても画面に残る）、右の列に入力と拡大、その下に式（全幅） */
 .a-fig{order:1}.a-in{order:2}.ff-zoom{order:3}.a-thy{order:4}
 @media (--pc){
   .tgrid{grid-template-columns:minmax(0,1fr) 384px;grid-template-areas:"c1 c2" "thy thy"}
   .col .a-fig{grid-area:auto}
-  /* 列ごと留めると、同じグリッドにある下の式の枠まで下がって重なる。列を右の列と同じ高さまで伸ばし、その中で図を留める */
+  /* 列ごと固定すると、同じグリッドにある下の式のパネルまで下がって重なる。列を右の列と同じ高さまで伸ばし、その中で図を固定する */
   .tgrid>.c1{align-self:stretch}
   .c1>.a-fig{position:sticky;top:calc(var(--rail-h) + 12px)}
 }
 
-/* 見出しの帯の右端: 間引きと点の数。スマホでは帯の中で次の段へ折り返す */
+/* ヘッダの右端: 間引きと点の数。スマホではヘッダの中で次の段へ折り返す */
 .ff-aux{display:flex;align-items:center;gap:6px}
 .ff-aux .seg button{font-family:var(--sans)}
 #ff-n button{font-family:var(--mono)}
@@ -67,7 +67,7 @@
 #ff-zp text.twl{fill:var(--focus)}
 #ff-zp .vec{stroke-width:2.4;fill:none}
 #ff-zp text.vl{font-size:15px;font-weight:700}
-/* 札は線の上でも読めるように地の色で縁取る */
+/* ラベルは線の上でも読めるように背景色で縁取る */
 #ff-zp text.vl,#ff-zp text.twl{paint-order:stroke;stroke:var(--screen);stroke-width:4px;stroke-linejoin:round}
 #ff-zp .lead{stroke:var(--focus);stroke-width:1;opacity:.6}
 #ff-zp text.note{font-size:12px}
@@ -91,7 +91,7 @@
 .ff-fx i{font-family:var(--math)}
 @media (--max-560){.fx-r{grid-template-columns:4.2em minmax(0,1fr)}.fx-r .n,.fx-r .n.w{grid-column:2}}
 
-/* 再生と速さ。速さは 1 行に詰め、項目名・区切りボタン・↺ を横に並べる */
+/* 再生と速さ。速さは 1 行に詰め、項目名・セグメントコントロール・↺ を横に並べる */
 .ff-play{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;margin-top:10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .ff-play .tp{margin:0;padding:8px 0;border:0}
 .ff-play .ff-spd{grid-template-columns:auto auto 24px;grid-template-areas:"name val rst";gap:0 6px;min-height:0;padding:0;border:0}

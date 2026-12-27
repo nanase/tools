@@ -5,7 +5,7 @@
 :root{--bt-bar:#b9c0ba;--bt-node:#e4e7e1;--bt-on-cmp:#fff}
 @media (--dark){:root{--bt-bar:#aab3b8;--bt-node:#262e33;--bt-on-cmp:#08090a}}
 
-/* 枠の並び。ds.css の続きで、データの後の順番と、一覧での置き場所を決める */
+/* パネルの並び。ds.css の続きで、データの後の順番と、一覧での置き場所を決める */
 #bt .a-snd{order:6}
 #bt .a-lv{order:7}
 #bt .a-thy{order:9}

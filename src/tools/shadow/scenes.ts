@@ -621,7 +621,7 @@ export const SCENES: readonly Scene[] = [
   {
     id: 'street',
     name: '街路',
-    note: '広い範囲を収めた 1 枚',
+    note: '広い範囲を収めた 1 枚のシャドウマップ',
     build: street,
     sky: { c: [0, 10, -15], r: 50 },
     light: sun(56, 148, [0, 8, -16], 92, 120),

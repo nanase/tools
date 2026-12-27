@@ -276,7 +276,7 @@ describe('バンド', () => {
         for (const [k, v] of Object.entries(STYLES[st][m]))
           if (typeof v === 'string' && v) expect(v.length, `${st} ${m} ${k}`).toBe(m * 4);
   });
-  it('和音の頭で鍵盤とベースが鳴り、音は和音の中に収まる', () => {
+  it('和音の先頭で鍵盤とベースが鳴り、音は和音の中に収まる', () => {
     for (const st of STYLE_ORDER)
       for (const meter of [3, 4] as const) {
         const s = song('C G:2 Am:1 F', { style: st, meter }),
@@ -307,7 +307,7 @@ describe('バンド', () => {
       expect(ns.length).toBeGreaterThan(0);
     }
   });
-  it('メトロノームは拍ごとに鳴り、小節の頭は高い音', () => {
+  it('メトロノームは拍ごとに鳴り、小節の先頭は高い音', () => {
     const s = song('C:2 G:4 Am:2'),
       es = compute(s).entries,
       clk = (k: number) => bandNotes(es[k], s, ALL_ON, 0.125, { met: true }).filter((n) => n.v === 'clk');
@@ -324,7 +324,7 @@ describe('バンド', () => {
     expect(cho).toHaveLength(3);
     expect(cho.every((n) => n.t === 0 && n.end >= 1)).toBe(true);
   });
-  it('くり返す前の 2 拍でフィル、頭へ戻るとクラッシュ', () => {
+  it('繰り返す前の 2 拍でフィル、先頭に戻るとクラッシュ', () => {
     const s = song('C F G C'),
       es = compute(s).entries,
       drums = (k: number, o = {}) => bandNotes(es[k], s, ALL_ON, 0.125, o).filter((n) => memberOf(n.v) === 'drums');

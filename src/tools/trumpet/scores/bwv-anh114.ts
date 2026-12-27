@@ -1,5 +1,5 @@
 /**
- * C. ペツォルト（伝 J. S. バッハ）「メヌエット ト長調 BWV Anh. 114」（2 本のトランペットの編曲の第 1 声部）の音符。
+ * C. ペツォールト（伝 J. S. バッハ）「メヌエット ト長調 BWV Anh. 114」（2 本のトランペットの編曲の第 1 声部）の音符。
  * scripts/trumpet-scores.ts で bwv-anh114.ly から作る（直接編集しない）。
  *
  * 音符は Mutopia Project の楽譜（Shamim Mohamed 編曲・作成、Mutopia-2011/06/19-258、

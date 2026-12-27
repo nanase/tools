@@ -60,7 +60,7 @@ export class Ctl {
   private pitch = 0;
   private zoom = 1;
   private v!: Values;
-  /** 条件をまとめて入れている間は、1 件ずつの知らせを受けない */
+  /** 条件をまとめて入れている間は、1 件ずつの通知を受けない */
   private quiet = true;
   private seq = 0;
   private readonly kept: Kept;

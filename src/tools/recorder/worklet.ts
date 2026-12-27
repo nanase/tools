@@ -1,12 +1,12 @@
 /**
  * リコーダーの音を作る AudioWorklet。audio.ts が ?worker&url で読み込み、'recorder-model' として使う。
- * 主スレッドから共鳴と息を受け取り、噴流と管の模型（flute.ts）で音を作る。出力は 2 つで、1 つ目は残響を足した音、2 つ目は波形の表示に使う残響のない音
+ * メインスレッドから共鳴と息を受け取り、噴流と管のモデル（flute.ts）で音を作る。出力は 2 つで、1 つ目は残響を足した音、2 つ目は波形の表示に使う残響のない音
  */
 import { Reverb, type ReverbSpec } from '@lib/audio/reverb';
 import type { Mode } from './bore';
 import { Blower } from './flute';
 
-/** 曲の 1 つの出来事（吹き始めか休み） */
+/** 曲の 1 つのイベント（吹き始めか休み） */
 export interface Ev {
   /** 曲を始めてからの時間 [s] */
   t: number;
@@ -28,14 +28,14 @@ export type Msg =
 /** 曲の進み */
 export interface Out {
   id: number;
-  /** 鳴らしている出来事の番号（始まる前は −1） */
+  /** 鳴らしているイベントの番号（始まる前は −1） */
   i: number;
   /** 曲を始めてからの時間 [s] */
   t: number;
   end: boolean;
 }
 
-/** 最後の出来事のあと、曲を終えたことにするまでの時間 [s] */
+/** 最後のイベントの後、曲を終えたことにするまでの時間 [s] */
 const TAIL = 0.3;
 
 registerProcessor(
@@ -69,7 +69,7 @@ registerProcessor(
     private tell(end: boolean): void {
       if (this.song) this.port.postMessage({ id: this.song.id, i: this.song.i, t: this.song.t, end } satisfies Out);
     }
-    /** 曲を 1 標本進める */
+    /** 曲を 1 サンプル進める */
     private advance(): void {
       const s = this.song;
       if (!s) return;

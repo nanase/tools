@@ -116,8 +116,8 @@ describe('音量のそろえ方', () => {
   });
 });
 
-describe('ベロシティと音の高さの効き', () => {
-  it('表の音色には効きが入り、ほかの値はレビューで選んだ音色のまま', () => {
+describe('ベロシティ感度とキースケール', () => {
+  it('表の音色には感度が入り、ほかの値はレビューで選んだ音色のまま', () => {
     for (const [p, s] of Object.entries(SENS_GM)) {
       const t = GM_TONES[Number(p)],
         base = PICKED_GM[Number(p)];

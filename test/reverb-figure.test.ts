@@ -1,4 +1,4 @@
-/** 残響の部屋の図: 視点と、部屋の模型の組み立て */
+/** 残響の部屋の図: 視点と、部屋の 3D モデルの組み立て */
 import { describe, expect, it } from 'vitest';
 import { buildRoom } from '../src/tools/reverb/model';
 import { OPEN, PRESETS, type Room, type Vec3 } from '../src/tools/reverb/room';

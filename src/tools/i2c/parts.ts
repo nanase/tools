@@ -1,5 +1,5 @@
 /**
- * 部品の絵（canvas）: 基板の上の小さな部品・スイッチ・ビットの升。通信の中身には触れない。
+ * 部品の図（canvas）: 基板の上の小さな部品・スイッチ・ビットのマス。通信の中身には触れない。
  * 部品の色はテーマで変えない。輪郭線を引かず、面ごとに明るさを変えて塗る。tone は、機器の状態に合わせて色を沈める関数
  */
 import { CHIP, disc, type G, round, seg } from '@lib/gfx/board-parts';
@@ -72,14 +72,14 @@ export function openDrain(
   disc(g, x, y, k.w * 0.32, '#2a2410');
 }
 
-/** ビットの升の中身 */
+/** ビットのマスの内容 */
 export interface BitCell {
-  /** 出す数字。まだ届いていない升は '' か、自分のアドレスの薄い数字 */
+  /** 表示する数字。まだ届いていないマスは '' か、自分のアドレスの薄い数字 */
   t: string;
   /** got 届いた・bad 自分のアドレスと違う・own 自分のアドレス（まだ届いていない） */
   k: 'got' | 'bad' | 'own' | '';
 }
-/** ビットの升の色 */
+/** ビットのマスの色 */
 export interface CellLook {
   edge: string;
   fill?: string;
@@ -87,7 +87,7 @@ export interface CellLook {
   own: string;
   bad: string;
 }
-/** 8 つのビットの升。幅が狭いときは数字の代わりに、1 を全体の塗り、0 を下だけの塗りで示す */
+/** 8 つのビットのマス。幅が狭いときは数字の代わりに、1 を全体の塗り、0 を下だけの塗りで示す */
 export function cells(
   g: G,
   x: number,
@@ -104,7 +104,7 @@ export function cells(
     const u = x + i * cw,
       bad = b.k === 'bad',
       w = cw - (digits ? 2 : cw < 7 ? 1 : 1.5),
-      /* 塗りと縁の間。細い升では詰めて、塗りの幅を残す */
+      /* 塗りと縁の間。細いマスでは詰めて、塗りの幅を残す */
       gap = cw < 7 ? 1 : 1.5;
     if (c.fill) {
       g.fillStyle = c.fill;

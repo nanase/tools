@@ -60,7 +60,7 @@
   .ir-say{padding:3px 9px;font-size:12.5px}
   .ir-see{right:10px;top:calc(var(--ir-h) - 42px)}
   .ir-res{left:112px;right:auto;top:15px;font-size:13px}
-  /* 結果の知らせを同じ場所に出す。説明は読み上げの対象なので、visibility では隠さない */
+  /* 結果のメッセージを同じ場所に表示する。説明は読み上げの対象なので、visibility では隠さない */
   .ir-told .ir-say{opacity:0}
   .ir-zoom{left:8px;right:8px;top:calc(var(--ir-h) + 137px)}
   .ir-wide{display:none}
@@ -75,7 +75,7 @@
   .ir-bar{gap:9px 12px}
 }
 
-/* しくみの図。線と塗りの名前は how.ts の頭にある */
+/* 「しくみ」の図。線と塗りの名前は how.ts の先頭にある */
 :root{--ir-c:#7d43c4}
 @media (--dark){:root{--ir-c:#cfa3ff}}
 .ir-how svg{max-width:220px}

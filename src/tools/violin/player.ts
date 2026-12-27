@@ -5,10 +5,10 @@
  *    その弦の範囲に収める。弓が触れる弦は、音符の出だしと終わりで 12 ms かけて移る（弦の移り）。弓を当てて始める音は
  *    15 ms 前から。弓を弦に付けたまま返すところは、弓速を 8 ms で下げて 10 ms で上げる。ビブラートは最も高い音の
  *    流れで決め、押さえている弦すべてに同じだけ掛ける（左手は 1 つ）
- *  - 曲の弓の使い方は前もって決める（Piece.plan）: 休み・和音の前・楽句の終わりで弓を離し、弓を離さずに続く
- *    ひと弾きの列が毛の長さに収まるよう、ひと弾きごとの弓速の倍率と始まりの位置を決める
+ *  - 曲の弓の使い方は前もって決める（Piece.plan）: 休み・和音の前・フレーズの終わりで弓を離し、弓を離さずに続く
+ *    ひと弓の列が毛の長さに収まるよう、ひと弓ごとの弓速の倍率と始まりの位置を決める
  *  - 手で弾く: 選んだ弦を、決めた弓速・弓圧・β で擦る。弓の端に来たら返す
- *  - 摩擦は熱の模型（Woodhouse 2003）。曲では、二重の滑り（駒の力の第 2 倍音が基音を上回る）が続いたら、D・G 線は
+ *  - 摩擦は熱モデル（Woodhouse 2003）。曲では、二重の滑り（駒の力の第 2 倍音が基音を上回る）が続いたら、D・G 線は
  *    まず弓圧を最大 2 倍まで上げ、それでも直らなければ、その音の残りを摩擦曲線で鳴らす。音が乱れたら（周期的で
  *    なくなったら）弓圧を少し緩める
  *  - 弓速・弓圧・β には、ゆっくりした揺らぎ（時定数 0.05・0.3・1.5 s の和）を足す
@@ -37,7 +37,7 @@ const BETA_MIN = [0.12, 0.07, 0.09, 0.1],
   OPEN_BMAX = [0.13, 0.1, 0.115, 0.13],
   OPEN_VMAX = [0.5, 0.5, 0.5, 0.35];
 /**
- * 曲の弓の基準: 弓速 [m/s]・β・弓圧 ÷ Schelleng の上限（熱の模型・摩擦曲線へ移ったとき）、弦ごとの β の倍率・
+ * 曲の弓の基準: 弓速 [m/s]・β・弓圧 ÷ Schelleng の上限（熱モデル・摩擦曲線へ移ったとき）、弦ごとの β の倍率・
  * 弓を当てて始めるときに弓速を上げる時間 [s]・弓速が遅い間の弓圧の下限（割合）。
  * 弓圧は初め 0.7・0.49 倍だったが、利用者の試聴でその 55 % にしたとき、シャコンヌを通して雑音が気にならなくなった
  */
@@ -51,18 +51,18 @@ const V0 = 0.33,
 /** 二重の滑りの見張り: 弓圧を上げる上限の倍率と、摩擦曲線へ移るまでの時間 [s]（弦ごと） */
 const DS_GAIN = [0, 0, 2, 2],
   DS_HOLD = [0.04, 0.04, 0.25, 0.25];
-/** 曲の弓の揺らぎ（相対の標準偏差）: 弓速・弓圧・β、ひと弾きごとの弓圧・弓を上げる時間・弓速のばらつき */
+/** 曲の弓の揺らぎ（相対の標準偏差）: 弓速・弓圧・β、ひと弓ごとの弓圧・弓を上げる時間・弓速のばらつき */
 const SV = 0.04,
   SF = 0.06,
   SB = 0.05,
   JF = 0.08,
   JA = 0.15,
   JV = 0.05;
-/** 制御の値を変える刻み [標本] */
+/** 制御の値を変える刻み [サンプル] */
 const CTL = 32;
 /**
  * 乱れの見張り: 1 周期前との差の 2 乗の平均 ÷ 2 乗の平均がこれを超えたら乱れとみなし（−9 dB）、弓圧を下げる
- * （奏者が耳で聞いて弓圧を緩める代わり）。下げる倍率の下限・下げる時定数 [s]・戻す時定数 [s]・駒の力を覚えておく長さ [標本]。
+ * （奏者が耳で聞いて弓圧を緩める代わり）。下げる倍率の下限・下げる時定数 [s]・戻す時定数 [s]・駒の力を覚えておく長さ [サンプル]。
  * シャコンヌの終わりの ff の和音で、乱れた音の雑音のエネルギーが 1.5〜2 dB 減った
  */
 const RAUC = 0.12,
@@ -166,7 +166,7 @@ class PieceVib {
   }
 }
 
-/** ひと弾き: 弓を返す音（slur でない音）で始まり、同じ時刻に始まる音はまとめる */
+/** ひと弓: 弓を返す音（slur でない音）で始まり、同じ時刻に始まる音はまとめる */
 interface Stroke {
   t0: number;
   t1: number;
@@ -185,17 +185,17 @@ interface Stroke {
   p1: number;
   /** 弓の動いた割合（始まり 0 → 終わり 1）の見積もり。PROF_DT ごと */
   prof: Float32Array;
-  /** 前のひと弾きから・次のひと弾きへ、弓を弦に付けたまま返す */
+  /** 前のひと弓から・次のひと弓へ、弓を弦に付けたまま返す */
   jin: boolean;
   jout: boolean;
-  /** 弓速の下限 [m/s]（ふつうは V_MIN。弓の長さに収まらないひと弾きは V_LONG まで遅くして、1 回の弓で弾き切る） */
+  /** 弓速の下限 [m/s]（ふつうは V_MIN。弓の長さに収まらないひと弓は V_LONG まで遅くして、1 回の弓で弾き切る） */
   vmin: number;
 }
 
 const bMin = (q: number, open: boolean) => (open ? OPEN_BMIN[q] : BETA_MIN[q]),
   bMax = (q: number, open: boolean) => (open ? OPEN_BMAX[q] : BETA_MAX[q]);
 /**
- * ひと弾き s の、時刻 t の弓速の素 [m/s]（揺らぎと倍率を除く）と、弓速 ÷ β の目安（音量で決まる）。
+ * ひと弓 s の、時刻 t の弓速の素 [m/s]（揺らぎと倍率を除く）と、弓速 ÷ β の目安（音量で決まる）。
  * cs はいちばん高い触れている弦、oc はその弦が開放弦か
  */
 function strokeSpeed(s: Stroke, t: number, cs: number, oc: boolean, level: (t: number) => number) {
@@ -205,7 +205,7 @@ function strokeSpeed(s: Stroke, t: number, cs: number, oc: boolean, level: (t: n
   return { vs: Math.max(V_MIN, Math.min(oc ? OPEN_VMAX[cs] : V_MAX, ratio * bPref)), ratio };
 }
 /**
- * ひと弾き s の、時刻 t の弓速の形（0〜1）。弓を当てて始めるときはゆっくり上げ、弓を返すところでは短く下げて上げる。
+ * ひと弓 s の、時刻 t の弓速の形（0〜1）。弓を当てて始めるときはゆっくり上げ、弓を返すところでは短く下げて上げる。
  * 弓を離して終わるときは、動いたまま弦から離れる（弦は鳴り残る）
  */
 function strokeShape(s: Stroke, t: number): number {
@@ -226,7 +226,7 @@ const MARGIN = 0.03,
   LIFT_MAX = 0.1,
   PROF_DT = 0.01;
 /**
- * 弓の長さに収まらないひと弾き（ロングトーン・長いスラー）の、弓速の下限 [m/s] と β の下限の倍率。
+ * 弓の長さに収まらないひと弓（ロングトーン・長いスラー）の、弓速の下限 [m/s] と β の下限の倍率。
  * 途中で弓を返さずに 1 回の弓で弾き切るため、弓速をふつうの下限 V_MIN より遅くし、弓を駒へ寄せる（奏者と同じ）。
  * 弓圧は弓速 ÷ β に比例するので下がり、音は小さくなる。シャコンヌの最後の音（5.45 s）では、弓を返す弾き方
  * （0.39 m/s・β 0.1）より約 9.5 dB 小さい。駒へ寄せない（倍率 1）と雑音/全体が約 −23 dB、0.6 で約 −26 dB
@@ -274,7 +274,7 @@ export function untangle(notes: PNote[]): void {
   }
 }
 
-/** 曲の演奏の状態（時刻は曲の頭からの秒） */
+/** 曲の演奏の状態（時刻は曲の先頭からの秒） */
 class Piece {
   strokes: Stroke[] = [];
   readonly byS: PNote[][];
@@ -283,7 +283,7 @@ class Piece {
   readonly ptr = [0, 0, 0, 0];
   readonly lastPitch: number[] = [...OPEN];
   sj = 0;
-  /** 弓の位置の表示で見ている、ひと弾きの番号 */
+  /** 弓の位置の表示で見ている、ひと弓の番号 */
   pj = 0;
   constructor(
     readonly perf: PolyPerf,
@@ -318,7 +318,7 @@ class Piece {
         });
       } else if (cur) {
         cur.t1 = Math.max(cur.t1, nt.t + nt.d);
-        /* 同時に始まる音（重音・和音）は、高い弦をそのひと弾きの弦とする */
+        /* 同時に始まる音（重音・和音）は、高い弦をそのひと弓の弦とする */
         if (!nt.slur) {
           cur.si = Math.min(cur.si, nt.si);
           if (nt.chord) cur.chord = true;
@@ -346,12 +346,12 @@ class Piece {
 
   /**
    * 弓の使い方を決める（奏者が前もって考える弓の配分の代わり）。
-   *  1. 弓を離すところ: 休み（前の音との間が空く）、3 音以上の和音の前、0.3 s 以上のひと弾きで終わる楽句の終わり。
+   *  1. 弓を離すタイミング: 休み（前の音との間が空く）、3 音以上の和音の前、0.3 s 以上のひと弓で終わるフレーズの終わり。
    *     間が空いていなければ、前の音の終わりを縮めて離す時間（音の 1/4、0.04〜0.1 s）を作る
-   *  2. 弓の長さに収まらないひと弾き（弓速を 0.7 倍にしても収まらない長い音・長いスラー）は、弓速を V_LONG まで落とし、
+   *  2. 弓の長さに収まらないひと弓（弓速を 0.7 倍にしても収まらない長い音・長いスラー）は、弓速を V_LONG まで落とし、
    *     弓を駒へ寄せて 1 回の弓で弾き切る。それでも収まらなければ、途中で弓を返して分ける
    *  3. 弓の向き: 下げ弓と上げ弓を交互に。弓を離して始める和音は下げ弓（続けて下げ弓なら弓を元へ戻す）
-   *  4. 弓の位置: 弓を離さずに続くひと弾きの列が、毛の両端の余裕の内に収まるように、各ひと弾きの弓速の倍率
+   *  4. 弓の位置: 弓を離さずに続くひと弓の列が、毛の両端の余裕の内に収まるように、各ひと弓の弓速の倍率
    *     （0.7〜1.15）と始まりの位置を決める（後ろから収まる位置の範囲を求め、前から選ぶ）。どうしても収まらなければ、
    *     そこで弓を離して位置を直す
    */
@@ -376,7 +376,7 @@ class Piece {
       return [s.si, false];
     };
     /*
-     * ひと弾きの弓の長さの見積もり [m]（倍率 1、揺らぎなし）と、乱れにくい弓速の範囲に収まる長さの最小・最大
+     * ひと弓の弓の長さの見積もり [m]（倍率 1、揺らぎなし）と、乱れにくい弓速の範囲に収まる長さの最小・最大
      * （倍率 KMIN〜KMAX のうち）。動いた割合も記録する
      */
     const est = (s: Stroke) => {
@@ -417,7 +417,7 @@ class Piece {
       }
       return out;
     };
-    /* ひと弾き s の終わりを縮めて、次のひと弾き nx との間に弓を離す時間を作る */
+    /* ひと弓 s の終わりを縮めて、次のひと弓 nx との間に弓を離す時間を作る */
     const steal = (s: Stroke, nx: Stroke): boolean => {
       const ns = endingAt(nx.t0);
       if (!ns?.length) return false;
@@ -441,7 +441,7 @@ class Piece {
       else if (s.chord || (pv.t1 - pv.t0 >= 0.3 && endingAt(s.t0)?.some((x) => x.end))) steal(pv, s);
     }
     /*
-     * 2. 弓の長さに収まらないひと弾きは、まず弓速を V_LONG まで落として 1 回の弓に収める。それでも収まらなければ、
+     * 2. 弓の長さに収まらないひと弓は、まず弓速を V_LONG まで落として 1 回の弓に収める。それでも収まらなければ、
      *    途中で弓を返して分ける（分け目は近くの音の境目に寄せる）
      */
     const U = H1 - MARGIN,
@@ -513,7 +513,7 @@ class Piece {
       lo[k] = a;
       hi[k] = b;
     }
-    /* 前から: 弓を離したあとは、和音（下げ弓）なら元の近く、ほかはひと弾きが弓の中ほどに来る位置から */
+    /* 前から: 弓を離したあとは、和音（下げ弓）なら元の近く、ほかはひと弓が弓の中ほどに来る位置から */
     let prev = HAIR / 2;
     for (let k = 0; k < n; k++) {
       const s = S[k],
@@ -536,7 +536,7 @@ class Piece {
     }
   }
 
-  /** 時刻 t に弓を離しているか（曲の前・ひと弾きの間で弓を離すところ・曲の後） */
+  /** 時刻 t に弓を離しているか（曲の前・ひと弓の間で弓を離すところ・曲の後） */
   liftedAt(t: number): boolean {
     const S = this.strokes;
     if (!S.length) return true;
@@ -548,7 +548,7 @@ class Piece {
     return !nx || nx.lift;
   }
 
-  /** 時刻 t の弓の位置 [m]（計画から。弓を離している間は、次のひと弾きの始まりへ動かす） */
+  /** 時刻 t の弓の位置 [m]（計画から。弓を離している間は、次のひと弓の始まりへ動かす） */
   posAt(t: number): number {
     const S = this.strokes;
     if (!S.length) return HAIR / 2;
@@ -597,7 +597,7 @@ export interface Manual {
 
 /** 表示に使う、ある時刻の状態 */
 export interface Frame {
-  /** 出力の標本の番号（この区切りの終わり） */
+  /** 出力のサンプルの番号（この区切りの終わり） */
   at: number;
   /** 弓速 [m/s]（下げ弓が正）と、弓の毛の元から触れている点までの長さ [m] */
   vb: number;
@@ -624,10 +624,10 @@ export class ViolinPlayer {
   /** 弦ごとの調弦のずれ [セント] と、それに合わせた特性インピーダンス */
   private readonly tune = [0, 0, 0, 0];
   private readonly z0 = STRINGS.map((s) => z0Of(s));
-  /** 出力した標本の数 */
+  /** 出力したサンプル数 */
   private n = 0;
   private piece: Piece | null = null;
-  /** 曲の頭の標本の番号 */
+  /** 曲の先頭のサンプルの番号 */
   private p0 = 0;
   private man: Manual = { strings: [], stop: [0, 0, 0, 0], v: 0.3, F: 0.8, beta: 0.1, dir: 1 };
   private vib: Vib = { on: true, cent: 50, hz: 5.9 };
@@ -686,7 +686,7 @@ export class ViolinPlayer {
     rg: 1,
   }));
   private readonly hPtr = [0, 0, 0, 0];
-  /** 見張りが見ている、弦ごとのひと弾きの番号 */
+  /** 見張りが見ている、弦ごとのひと弓の番号 */
   private readonly wj = [0, 0, 0, 0];
   /** 止める（すべて止める）ときの、弦ごとの音の倍率の減り（0 なら止めていない） */
   private readonly mute = [0, 0, 0, 0];
@@ -698,7 +698,7 @@ export class ViolinPlayer {
   private readonly lastB = [0.1, 0.1, 0.1, 0.1];
   private readonly lastN: number[] = [...OPEN];
   private bowPos = 0.3;
-  /** 出力の倍率: 胴の模型の音圧は R_MIC 先の値なので、1 m 先の音圧 [Pa] に直す（音量の 0 dB で 1 Pa をフルスケールに） */
+  /** 出力の倍率: 胴のモデルの音圧は R_MIC 先の値なので、1 m 先の音圧 [Pa] に直す（音量の 0 dB で 1 Pa をフルスケールに） */
   gainOut = R_MIC;
 
   constructor(
@@ -762,13 +762,13 @@ export class ViolinPlayer {
     this.man = { ...m, strings: [...m.strings], stop: [...m.stop] };
   }
 
-  /** 曲を始める（at は曲の頭からの時刻 [s]。途中から続けるとき） */
+  /** 曲を始める（at は曲の先頭からの時刻 [s]。途中から続けるとき） */
   play(perf: PolyPerf, seed = 5, at = 0): void {
     this.man = { ...this.man, strings: [] };
     this.mv = 0;
     this.piece = new Piece(perf, this.vib, seed, this.fs, this.fk);
     this.p0 = this.n - Math.round(at * this.fs);
-    /* 途中から始めるときは、それより前のひと弾きと音符を飛ばす */
+    /* 途中から始めるときは、それより前のひと弓と音符を飛ばす */
     const pc = this.piece;
     for (let q = 0; q < 4; q++) {
       const ns = pc.byS[q];
@@ -781,12 +781,12 @@ export class ViolinPlayer {
     }
   }
 
-  /** 作った標本の数 */
+  /** 作ったサンプル数 */
   get count(): number {
     return this.n;
   }
 
-  /** 演奏中の曲の弓の使い方（ひと弾きごと。確かめる用） */
+  /** 演奏中の曲の弓の使い方（ひと弓ごと。確かめる用） */
   get strokes(): readonly Readonly<Omit<Stroke, 'prof'>>[] {
     return this.piece?.strokes ?? [];
   }
@@ -818,7 +818,7 @@ export class ViolinPlayer {
     for (let q = 0; q < 4; q++) if (this.used[q]) this.mute[q] = 1;
   }
 
-  /** 曲の制御の値（区切り [w0, w0 + wn) の標本。w0 は出力の標本の番号） */
+  /** 曲の制御の値（区切り [w0, w0 + wn) のサンプル。w0 は出力のサンプルの番号） */
   private pieceControls(pc: Piece, w0: number, wn: number): void {
     const fs = this.fs,
       { byS, strokes, ptr, lastPitch } = pc,
@@ -869,7 +869,7 @@ export class ViolinPlayer {
         cw[i] = c;
       }
     }
-    /* ひと弾きごとの弓速・β・弓圧の素 */
+    /* ひと弓ごとの弓速・β・弓圧の素 */
     while (pc.sj > 0 && strokes[pc.sj - 1].t1 + 0.08 > tOf(0)) pc.sj--;
     for (let j = pc.sj; j < strokes.length; j++) {
       const s = strokes[j];
@@ -911,7 +911,7 @@ export class ViolinPlayer {
           if (c <= 0) continue;
           /*
            * 重音・和音の下の弦は、β を 0.1 より小さくしない（強く鳴らしすぎると多重の滑りに落ちやすい）。
-           * 弓速を V_MIN より落とすひと弾きは、β の下限も LONG_B 倍まで下げる（弓を駒へ寄せる）
+           * 弓速を V_MIN より落とすひと弓は、β の下限も LONG_B 倍まで下げる（弓を駒へ寄せる）
            */
           const oq = Math.abs(this.pitchW[q][i] - OPEN[q]) < 0.05,
             beta = Math.min(
@@ -995,7 +995,7 @@ export class ViolinPlayer {
     this.bW = [0, 1, 2, 3].map(f);
   }
 
-  /** wn 標本を作って L・R に書く（off から）。表示用の状態を返す */
+  /** wn サンプルを作って L・R に書く（off から）。表示用の状態を返す */
   render(L: Float32Array, R: Float32Array, off: number, wn: number): Frame {
     this.alloc(wn);
     const fs = this.fs,
@@ -1048,7 +1048,7 @@ export class ViolinPlayer {
             os,
           );
         /*
-         * 摩擦曲線へ移った弦は、弓圧を上限の KC 倍にする（熱の模型より乱れやすいので低く）。熱の模型で上げた弓圧の倍率は
+         * 摩擦曲線へ移った弦は、弓圧を上限の KC 倍にする（熱モデルより乱れやすいので低く）。熱モデルで上げた弓圧の倍率は
          * 掛けない（掛けると上限に近づき、音が割れる）
          */
         const kf = (pc && s.friction === 'curve' ? KC / KT : gain[q]) * (pc ? this.ds[q].rg : 1);
@@ -1145,7 +1145,7 @@ export class ViolinPlayer {
   /**
    * 二重の滑りの見張り: 駒の力の基音と第 2 倍音を、時定数 30 ms でならした複素振幅で追う。弓が動いていて、
    * 音の始まりから 80 ms より後に、第 2 倍音が基音を続けて上回ったら、D・G 線はまず弓圧を上げ、
-   * それでも直らなければ、その音の残りを摩擦曲線（二重の滑りに落ちない）で鳴らす。この弦で次の音が始まったら熱の模型に戻す
+   * それでも直らなければ、その音の残りを摩擦曲線（二重の滑りに落ちない）で鳴らす。この弦で次の音が始まったら熱モデルに戻す
    */
   private watch(q: number, pc: Piece, tNow: number, f0: number, m: number, touching: boolean): void {
     const d = this.ds[q],

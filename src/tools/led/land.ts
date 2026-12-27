@@ -1,6 +1,6 @@
 /**
  * バンド図の形。横は p 型（左）から n 型（右）への位置、縦は電子のエネルギー。
- * 立体の図と平面の図で共有する。長さの単位は立体の図の座標で、1 eV を UNIT にする
+ * 立体図と平面の図で共有する。長さの単位は立体図の座標で、1 eV を UNIT にする
  */
 import { clamp } from '@lib/num/clamp';
 import { slopeHeight } from './circuit';

@@ -16,9 +16,9 @@ import Refs from '@components/Refs.astro';
   <dt><math><msub><mi>t</mi><mi mathvariant="normal">H</mi></msub></math></dt><dd>充電の時間。出力は H</dd>
   <dt><math><msub><mi>t</mi><mi mathvariant="normal">L</mi></msub></math></dt><dd>放電の時間。出力は L</dd>
 </dl>
-<p>充電の経路のほうが <math><msub><mi>R</mi><mn>1</mn></msub></math> のぶん長いので、デューティ比 <math><mi>D</mi></math> は常に 50 % を超えます。</p>
+<p>充電では電流が <math><msub><mi>R</mi><mn>1</mn></msub></math> も通るぶん放電より時間が長くなるので、デューティ比 <math><mi>D</mi></math> は常に 50 % を超えます。</p>
 <h3>式</h3>
-<p>式は LM555 のデータシートの非安定動作の項によります<Cite n={1} />。</p>
+<p>式は LM555 のデータシートの「非安定動作」の項に基づきます<Cite n={1} />。</p>
 <div class="eqs">
   <math display="block"><msub><mi>t</mi><mi mathvariant="normal">H</mi></msub><mo>=</mo><mi>ln</mi><mo>&#x2061;</mo><mn>2</mn><mo>&#x22C5;</mo><mrow><mo stretchy="false">(</mo><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mo>&#x22C5;</mo><msub><mi>C</mi><mn>1</mn></msub></math>
   <math display="block"><msub><mi>t</mi><mi mathvariant="normal">L</mi></msub><mo>=</mo><mi>ln</mi><mo>&#x2061;</mo><mn>2</mn><mo>&#x22C5;</mo><msub><mi>R</mi><mn>2</mn></msub><mo>&#x22C5;</mo><msub><mi>C</mi><mn>1</mn></msub></math>
@@ -28,7 +28,7 @@ import Refs from '@components/Refs.astro';
   <div class="subst" id="subst" role="group" aria-label="現在の値を代入した式"></div>
 </div>
 <h3>応用回路</h3>
-<p>回路の選択で切り替えます。どの回路も 555 の中は同じで、2・6 番ピンの電圧と <mn>1</mn><mo lspace="0" rspace="0">/</mo><mn>3</mn><mspace width="0.15em"/><msub><mi>V</mi><mi>CC</mi></msub>・<mn>2</mn><mo lspace="0" rspace="0">/</mo><mn>3</mn><mspace width="0.15em"/><msub><mi>V</mi><mi>CC</mi></msub> の比べ方だけが違います<Cite n={1} />。</p>
+<p>回路の選択で切り替えます。どの回路も 555 の内部は同じで、2・6 番ピンの電圧と <mn>1</mn><mo lspace="0" rspace="0">/</mo><mn>3</mn><mspace width="0.15em"/><msub><mi>V</mi><mi>CC</mi></msub>・<mn>2</mn><mo lspace="0" rspace="0">/</mo><mn>3</mn><mspace width="0.15em"/><msub><mi>V</mi><mi>CC</mi></msub> の比べ方だけが違います<Cite n={1} />。</p>
 <ul class="tl">
   <li><b>ダイオード付き非安定</b>: 充電は D を通って <math><msub><mi>t</mi><mi mathvariant="normal">H</mi></msub><mo>=</mo><mi>ln</mi><mo>&#x2061;</mo><mn>2</mn><mo>&#x22C5;</mo><msub><mi>R</mi><mn>1</mn></msub><mo>&#x22C5;</mo><msub><mi>C</mi><mn>1</mn></msub></math>。デューティ比 50 % 未満も可</li>
   <li><b>デューティ比可変</b>: VR のつまみで充電側と放電側の抵抗を分ける。和が一定なので周波数はほぼ一定</li>
@@ -36,15 +36,15 @@ import Refs from '@components/Refs.astro';
   <li><b>電圧で周波数を変える</b>: CV の電圧 <math><msub><mi>V</mi><mi>CV</mi></msub></math> がしきい値になり、<math><msub><mi>t</mi><mi mathvariant="normal">H</mi></msub><mo>=</mo><mrow><mo>(</mo><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub><mo>)</mo></mrow><mo>&#x22C5;</mo><msub><mi>C</mi><mn>1</mn></msub><mo>&#x22C5;</mo><mi>ln</mi><mo>&#x2061;</mo><mfrac><mrow><msub><mi>V</mi><mi>CC</mi></msub><mo>&#x2212;</mo><msub><mi>V</mi><mi>CV</mi></msub><mo>/</mo><mn>2</mn></mrow><mrow><msub><mi>V</mi><mi>CC</mi></msub><mo>&#x2212;</mo><msub><mi>V</mi><mi>CV</mi></msub></mrow></mfrac></math></li>
   <li><b>暗くなると点滅</b>: RST が <math><mn>0.5</mn><mspace width="0.15em"/><mi mathvariant="normal">V</mi></math> 未満で止まる。CdS は 10 lx で 20 kΩ、明るさの 0.7 乗に反比例とした目安</li>
   <li><b>単安定</b>: TRIG を押すと H になり、<math><mi>t</mi><mo>=</mo><mi>ln</mi><mo>&#x2061;</mo><mn>3</mn><mo>&#x22C5;</mo><msub><mi>R</mi><mn>1</mn></msub><mo>&#x22C5;</mo><msub><mi>C</mi><mn>1</mn></msub></math> で L に戻る</li>
-  <li><b>双安定</b>: ON（TRIG）で H、OFF（RST）で L。押した方の状態を保つ</li>
+  <li><b>双安定</b>: ON（TRIG）で H、OFF（RST）で L。押したほうの状態を保つ</li>
   <li><b>シュミットトリガ</b>: 入力が <mn>2</mn><mo lspace="0" rspace="0">/</mo><mn>3</mn><mspace width="0.15em"/><msub><mi>V</mi><mi>CC</mi></msub> を超えると L、<mn>1</mn><mo lspace="0" rspace="0">/</mo><mn>3</mn><mspace width="0.15em"/><msub><mi>V</mi><mi>CC</mi></msub> を下回ると H。間では前の状態を保つ</li>
 </ul>
 <h3>回路図の表し方</h3>
 <dl class="syms">
-  <dt>配線の色</dt><dd>電圧。0 V の灰から <msub><mi>V</mi><mi>CC</mi></msub> の黄緑まで</dd>
-  <dt>部品の地</dt><dd>両端の電圧のグラデーション。コンデンサの極板の間は電位差</dd>
+  <dt>配線の色</dt><dd>電圧。0 V の灰色から <msub><mi>V</mi><mi>CC</mi></msub> の黄緑まで</dd>
+  <dt>部品の塗り</dt><dd>両端の電圧をつなぐグラデーション。コンデンサの極板の間の色は電位差を表す</dd>
   <dt>黄色い粒</dt><dd>電流の向きと大きさ。速さは電流の 0.35 乗に比例（10 倍で約 2.2 倍）</dd>
-  <dt>電流の通り道</dt><dd>VCC から GND まで。555 の中は描かない</dd>
+  <dt>電流の経路</dt><dd>VCC から GND まで。555 の内部は描かない</dd>
 </dl>
 <h3>出典</h3>
 <Refs>

@@ -1,10 +1,10 @@
-/** 星の像の計算（波長の帯の一部・カメラの画素への積分・光源との畳み込み）をメインスレッドの外で行う */
+/** 星の像の計算（波長域の一部・カメラの画素への積分・光源との畳み込み）をメインスレッドの外で行う */
 import { bin, seeing } from './camera';
 import { type Part, part } from './engine';
 import type { Img } from './optics';
 import { convolve, type Plane, sample } from './source';
 
-/** 依頼: 点像の帯の一部、点像のカメラの画素への積分とシーイング、光源の 1 色分と核の畳み込み */
+/** 依頼: 点像の波長域の一部、点像のカメラの画素への積分とシーイング、光源の 1 色分とカーネルの畳み込み */
 export type Msg =
   | { t: 'psf'; p: Part }
   | { t: 'exp'; img: Img; px: number; n: number; see: number }

@@ -78,7 +78,7 @@ export function planeGrid(P: Plane, hz: (deg: number) => string): string {
   return g;
 }
 
-/** 極か零点の印。pole なら ×、零点なら ○ */
+/** 極か零点のマーク。pole なら ×、零点なら ○ */
 const mark = (k: Kind, x: number, y: number, cls: string): string =>
   k === 'p'
     ? `<path class="${cls}" d="M${f1(x - 6)} ${f1(y - 6)}L${f1(x + 6)} ${f1(y + 6)}M${f1(x - 6)} ${f1(y + 6)}L${f1(x + 6)} ${f1(y - 6)}"/>`
@@ -93,7 +93,7 @@ export function labels(pts: readonly Pt[]): Map<number, string> {
 }
 
 /**
- * 極と零点の印と名前。sel は選んだ点の id。重なった実軸の点は「×個数」を添える。
+ * 極と零点のマークと名前。sel は選んだ点の id。重なった実軸の点は「×個数」を添える。
  * 極と零点の個数が違うときは、原点に足りない側の根（破線）を個数と一緒に描く
  */
 export function planePts(P: Plane, pts: readonly Pt[], sel: number | null): string {
@@ -131,7 +131,7 @@ export function planePts(P: Plane, pts: readonly Pt[], sel: number | null): stri
   return s + t;
 }
 
-/** e^{jω} から各根への線（零点は CH2、極は CH1 の色。印の下に描く）と、e^{jω} の点と ω の弧（印の上に描く） */
+/** e^{jω} から各根への線（零点は CH2、極は CH1 の色。マークの下に描く）と、e^{jω} の点と ω の弧（マークの上に描く） */
 export function planeCursor(P: Plane, pts: readonly Pt[], w: number): { lines: string; dot: string } {
   const cx = P.x(Math.cos(w)),
     cy = P.y(Math.sin(w));

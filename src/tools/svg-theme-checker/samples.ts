@@ -26,6 +26,6 @@ export const SAMPLES: Sample[] = [
   { id: 'diagram', name: '構成図', group: '良い書き方', svg: diagram },
   { id: 'ng-lineart', name: '色を決めていない線画', group: 'よくある失敗', svg: ngLineart },
   { id: 'ng-white-bg', name: '白い背景を敷いたグラフ', group: 'よくある失敗', svg: ngWhiteBg },
-  { id: 'ng-partial', name: '背景だけ対応したカード', group: 'よくある失敗', svg: ngPartial },
+  { id: 'ng-partial', name: '背景だけダークに対応したカード', group: 'よくある失敗', svg: ngPartial },
   { id: 'sanitize', name: 'script を含む絵はがき', group: '無害化の確認', svg: postcard },
 ];

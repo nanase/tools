@@ -31,7 +31,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     list: fList(),
     log: true,
     jump: 10,
-    bad: '数を入れてください（例 440・1k）',
+    bad: '数値を入力してください（例: 440・1k）。',
     pre: [
       [440, '440'],
       [1760, '1760'],
@@ -54,7 +54,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     log: true,
     notation: 'plain',
     inputmode: 'decimal',
-    bad: '数を入れてください（例 10）',
+    bad: '数値を入力してください（例: 10）。',
     pre: [
       [3, '3'],
       [10, '10'],
@@ -78,7 +78,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (v) => sig(v, 3), view: dB, step: dB, text: (v) => `${dB(v)} dB` },
-    bad: '数を入れてください（例 -20）',
+    bad: '数値を入力してください（例: -20）。',
     pre: [
       [-40, '−40'],
       [-30, '−30'],
@@ -90,8 +90,8 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
 
 export const WAVE_CH: readonly (readonly [WaveId, string] | readonly [WaveId, string, string])[] = [
   ['sine', '正弦波', '倍音のない音'],
-  ['tri', '三角波', '奇数の倍音が速く小さくなる音'],
-  ['square', '矩形波', '奇数の倍音が限りなく続く音'],
+  ['tri', '三角波', '奇数倍音だけで、高い倍音ほど急に弱くなる音'],
+  ['square', '矩形波', '奇数倍音が限りなく続く音'],
   ['pulse', 'パルス波', '1 周期の 1/4 だけ +1 になる波'],
   ['saw', 'のこぎり波', 'すべての倍音が限りなく続く音'],
   ['clip', 'クリップした正弦波', '正弦波を 4 倍に増幅して ±1 でクリップ'],

@@ -31,13 +31,13 @@ export interface MoveOpt {
 export interface BeginOpt {
   /** 描く時刻 [ms] */
   now: number;
-  /** 再生の速さ */
+  /** 再生速度 */
   rate: number;
   /** 動かさず、目標へ置く。fit のあとの move から反映する */
   snap: boolean;
   /** 動く長さの上限 [ms] */
   max?: number;
-  /** 次の手順までに動き終える長さ [ms]。再生の速さで割って動く長さにする */
+  /** 次の手順までに動き終える長さ [ms]。再生速度で割って動く長さにする */
   span?: number;
 }
 

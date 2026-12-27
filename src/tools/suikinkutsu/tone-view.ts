@@ -142,7 +142,7 @@ export class ToneView {
     }
   }
 
-  /** グラフの上の、選んだ音かいちばん強い音の名前 */
+  /** グラフの上の、選んだ音か最も強い音の名前 */
   private say(m: Modes, e: Float32Array): void {
     const { en } = this;
     let top = this.pick;
@@ -153,7 +153,7 @@ export class ToneView {
     const f = m.f[top] ?? 0,
       heard = this.pick >= 0 || level(Math.abs((e[top] ?? 0) * en.mouth(top))) > 0.25,
       wait = en.auto ? '次のしずくを待っています' : '水を流すと、しずくが落ち始めます';
-    setText('#sk-top', heard ? (this.pick >= 0 ? '選んだ音' : 'いちばん強い音') : wait);
+    setText('#sk-top', heard ? (this.pick >= 0 ? '選んだ音' : '最も強い音') : wait);
     setText('#sk-hz', heard ? `${Math.round(f).toLocaleString('ja')} Hz（${noteOf(f)}）` : '');
     $('#sk-hz').hidden = !heard;
   }

@@ -1,5 +1,5 @@
 /**
- * エレキギターのページの入口: 機材の並び（ペダルを足す・外す・並べ替える）・設定の窓・プリセット・
+ * エレキギターのページのエントリポイント: 機材の並び（ペダルを足す・外す・並べ替える）・設定の窓・プリセット・
  * フレーズの演奏・指板・MIDI → ワークレット（音）と描画。
  * 全体図と一覧を切り替える。機材を押すと隣に設定の窓を開き、選んだ機材を通った音の波形を出して試聴できる。
  * 波形と指板は、音を出すまで空のままにする（演奏を始める前に動いて見えないように）
@@ -196,7 +196,7 @@ for (const a of ANY) {
     );
   }
 }
-/** 開いていない種類の行は既定の値に戻しておく（枠の「↺ n」に数えないため） */
+/** 開いていない種類の行は既定の値に戻しておく（パネルの「↺ n」に数えないため） */
 function resetRows(except: Any | null): void {
   for (const b of ANY) {
     if (b === except) continue;
@@ -422,7 +422,7 @@ function render(): void {
   }
   placePops();
   syncPop();
-  /* 波形とスペクトルの枠・試聴・音色 */
+  /* 波形とスペクトルのパネル・試聴・音色 */
   txt($('#out-name'), nameOf(S.sel));
   txt($('#out-suf'), S.sel === 'out' ? '' : 'を通った音');
   const ls = S.listen === S.sel;
@@ -438,7 +438,7 @@ function syncPresets(): void {
 }
 
 /* ---------- プリセット ---------- */
-/** プリセットを読み込む。user は利用者が選んだとき: 止まっていれば、そのフレーズを頭から弾く（弾いている間は、新しい音で続ける） */
+/** プリセットを読み込む。user は利用者が選んだとき: 止まっていれば、そのフレーズを先頭から弾く（弾いている間は、新しい音で続ける） */
 function applyPreset(v: string, user = false): void {
   /* 読み込んだプリセットから機材を変えていれば、捨ててよいかを確かめる */
   if (edited() && !confirm(`変更した機材の設定は失われます。「${presetOf(v).name}」に切り替えますか？`)) return;
@@ -463,7 +463,7 @@ const phrase = new Choice<string>($('#p-phr'), () => {
   render();
   phraseChanged();
 });
-/* 利用者がフレーズを選び直したら、止まっていても頭から弾く（保存した値に戻したときは弾かない） */
+/* 利用者がフレーズを選び直したら、止まっていても先頭から弾く（保存した値に戻したときは弾かない） */
 {
   const root = $('#p-phr');
   let was = phrase.value;
@@ -482,7 +482,7 @@ function lineOf() {
   const ph = phraseOf(phrase.value);
   return evenLine({ bar: 4, pickup: 0, end: ph.bars * 4, sec: (b) => (b * 60) / ph.bpm });
 }
-/** フレーズを変えた: 位置を頭に戻し、弾いていればその頭から弾き直す */
+/** フレーズを変えた: 位置を先頭に戻し、弾いていれば先頭から弾き直す */
 function phraseChanged(): void {
   const was = S.playing;
   if (was) audio.post({ t: 'pause' });
@@ -492,8 +492,8 @@ function phraseChanged(): void {
   if (was) void startPhrase(0);
 }
 const msg = (s: string) => txt($('#snd-msg'), s);
-const NO_SOUND = '音を出せませんでした';
-/** 拍 b から弾く（くり返しの中の位置） */
+const NO_SOUND = '音を出せませんでした。';
+/** 拍 b から弾く（繰り返しの中の位置） */
 async function startPhrase(b: number): Promise<void> {
   if (!(await audio.ready())) {
     msg(NO_SOUND);
@@ -554,7 +554,7 @@ audio.onSnap = (s) => {
   took(s);
   S.snapFs = audio.rate;
 };
-/** 写しを受ける。弾いた弦には指板に輪を出す */
+/** スナップショットを受け取る。弾いた弦には指板に輪を出す */
 function took(s: Snap): void {
   S.snap = s;
   const now = perfNow();
@@ -711,7 +711,7 @@ $('#hearBack').addEventListener('click', () => listenAt('out'));
   svg.addEventListener('pointercancel', end);
 }
 
-/* 一覧の行を、名前の左の帯をつかんでドラッグして並べ替える */
+/* 一覧の行を、名前の左のハンドルをつかんでドラッグして並べ替える */
 {
   const list = $('#list'),
     line = document.createElement('div');
@@ -784,7 +784,7 @@ $('#hearBack').addEventListener('click', () => listenAt('out'));
   list.addEventListener('pointercancel', end);
 }
 
-/* ---------- 描画のくり返し ---------- */
+/* ---------- 描画のループ ---------- */
 const specMem = new Float32Array(1024);
 function frame(now: number): void {
   if (!document.hidden) {

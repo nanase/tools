@@ -20,14 +20,14 @@ export const DEFS: readonly Def[] = [
   { id: 'td', name: 'トップダウン分割', kind: 'td', ex: '親へ戻らずに追加したいとき' },
   { id: 'cow', name: 'コピーオンライト', kind: 'cow', ex: 'LMDB・Btrfs' },
   { id: 'be', name: 'Bε木', kind: 'be', ex: 'TokuDB・BetrFS' },
-  { id: 'bst', name: '二分探索木（参考）', kind: 'bst', ex: '要素が少なくメモリの上だけで使うとき' },
+  { id: 'bst', name: '二分探索木（参考）', kind: 'bst', ex: '要素が少なくメモリ上だけで使うとき' },
 ];
 export const defOf = (id: string): Def | undefined => DEFS.find((d) => d.id === id);
 
 export const STAGES: readonly (readonly [OpKey, string, string])[] = [
   ['add', '追加', '全部を木に入れる'],
   ['find', '検索', '選んだキーを探す'],
-  ['range', '範囲', '続いたキーを読む'],
+  ['range', '範囲検索', '続いたキーを読む'],
   ['del', '削除', '半分を消す'],
 ];
 const LOG = 'O(log<sub>m</sub> n)';
@@ -52,14 +52,14 @@ const HOW: Record<OpKey, string> = {
 const HOW_BY: Partial<Record<Kind, Partial<Record<OpKey, string>>>> = {
   bp: { range: '始まりの葉を探し、葉を横へ読む' },
   bs: {
-    add: 'あふれたら隣へ分け、隣も満杯なら 2 つを 3 つへ',
+    add: 'あふれたら隣へ移し、隣も満杯なら 2 つを 3 つへ',
     del: '足りなければ借り、借りられなければ 3 つを 2 つへ',
   },
   td: { add: '下りながら満杯のノードを分割' },
   cow: { add: '葉から根までを別のページへコピー', del: '葉から根までを別のページへコピー' },
   be: {
     add: '根のバッファへ入れ、満杯ならまとめて下へ',
-    del: '消す印を根のバッファへ',
+    del: '削除マークを根のバッファへ',
     find: 'バッファも見ながら下る',
   },
   bst: { add: '根から下り、空いた枝につなぐ', del: '消して、右の最小を上げる', find: '根から下る' },

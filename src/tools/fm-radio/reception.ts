@@ -1,6 +1,6 @@
 /**
  * 地点ごとの受信の様子。地形と送信・受信の条件から、直接波・反射波・B 局の電界強度と CNR を求める。
- * 地図・聞こえる範囲の帯・受信点の表示・音の計算が、すべて同じ式を使う
+ * 地図・聞こえる範囲のバー・受信点の表示・音の計算が、すべて同じ式を使う
  */
 import { TAU } from './dsp';
 import type { LinkParams, Path } from './link';
@@ -138,7 +138,7 @@ export interface PhaseSource {
 }
 
 export class Reception {
-  /** 送信アンテナから反射する所までの分の控え。塔を動かすまで同じなので取っておく */
+  /** 送信アンテナから反射する点までの計算結果のキャッシュ。塔を動かすまで同じなので取っておく */
   private readonly hops = new Map<number, Field>();
   private hopX = Number.NaN;
   private hopTop = Number.NaN;

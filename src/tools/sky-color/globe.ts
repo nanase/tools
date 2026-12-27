@@ -111,7 +111,7 @@ export class GlobeView {
     this.backKey = key;
   }
 
-  /** 動かない所を描いて控える */
+  /** 動かない部分を描いて保存する */
   draw(s: Shot, gl: SkyGL | null): void {
     const w = this.cv.clientWidth,
       h = this.cv.clientHeight,
@@ -275,9 +275,9 @@ export class GlobeView {
     drawSpot(g, mx, my, 5);
     /* 名前は惑星の内側へ、通る空気の量は光の線の上へ */
     const [lx, ly] = spotAt(c, s.sun, R - 28);
-    if (space) drawLabel(g, '宇宙にある目', Math.max(46, mx), my - 18, { align: 'center', weight: 700 });
+    if (space) drawLabel(g, '宇宙から見る位置', Math.max(46, mx), my - 18, { align: 'center', weight: 700 });
     else {
-      /* 夜の側では、印の右に添える */
+      /* 夜の側では、マークの右に添える */
       if (s.sun < -25) drawLabel(g, '立つ場所', mx + 16, my + 4, { weight: 700 });
       else
         drawLabel(
@@ -318,7 +318,7 @@ export class GlobeView {
     drawLabel(g, '満月の光', 6, y - 17, { color: '#c9d6ee' });
   }
 
-  /** 控えた絵に、進む光の粒を重ねて出す。t は秒で、0 なら粒を描かない */
+  /** 保存した画像に、進む光の粒を重ねて出す。t は秒で、0 なら粒を描かない */
   frame(t: number): void {
     const g = fitContext(this.cv, this.w, this.h, pixelRatio(2));
     if (!g || !this.w) return;

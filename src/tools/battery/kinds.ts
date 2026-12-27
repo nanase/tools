@@ -47,7 +47,7 @@ export interface Side {
    * なければ、奥にある物質が反応する所へ順に出てくるように描く
    */
   roam?: readonly ['H' | 'Li⁺', 0 | 1];
-  /** 極の地の色 */
+  /** 極の背景色 */
   bg: string;
 }
 export interface Kind {

@@ -202,7 +202,7 @@ describe('値の表し方', () => {
   });
 });
 
-describe('模型', () => {
+describe('3D モデル', () => {
   const SHAPES = [
     [0, 0],
     [1, 0],

@@ -156,7 +156,7 @@ export function drawChain(cv: HTMLCanvasElement, p: Perf, dt: number): void {
     put(g, `違いは ${WIDE} 倍に広げて表示`, x0, bot(1) - 8, font(11), SUB);
   }
   /* 3: 重ねた波の強弱が、差の周波数の音になる */
-  y = head(2, '2 つを重ねた強弱が音になる');
+  y = head(2, '2 つの振動のうなりが音になる');
   {
     const H = h - y,
       ms = 8,

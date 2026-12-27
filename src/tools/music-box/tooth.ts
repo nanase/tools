@@ -149,7 +149,7 @@ export function radiate(f: number, o: Pick<Tone, 'box' | 'size' | 'body'>): numb
     const f0 = (f1 * 100) / o.size;
     s += a / Math.sqrt(1 + (q * (f / f0 - f0 / f)) ** 2);
   }
-  /* 響きの強さは dB の割合で効かせる。0 % で箱なし、100 % で標準の箱と同じになる */
+  /* 響きの強さは dB の割合で反映する。0 % で箱なし、100 % で標準の箱と同じになる */
   return bare * ((0.62 * s) / (1 + (f / 4600) ** 2) / bare) ** (o.body / 100);
 }
 /** 波形の長さの上限 [s] */

@@ -1,4 +1,4 @@
-/** 立体図に重ねる線と字: 音の出どころ・聞き手・進む向き・波の間隔・マッハコーン・縮尺 */
+/** 立体図に重ねる線と字: 音の出た位置・聞き手・進む向き・波の間隔・マッハコーン・縮尺 */
 import { clamp } from '@lib/num/clamp';
 import { nice } from '@lib/ui/scope';
 import type { Camera, V3 } from './camera';
@@ -108,7 +108,7 @@ export class Overlay {
     return this.viewer.inEye < 0.7;
   }
 
-  /** 音の出どころから聞き手への線 */
+  /** 音の出た位置から聞き手への線 */
   private paths(): void {
     const { g, s, cam } = this,
       { man, manK } = s.place,

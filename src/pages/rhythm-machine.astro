@@ -33,7 +33,7 @@ const levels = [
 
       <div class="rm-tp">
         <div class="rm-lead">
-          <button type="button" class="tp-ib" id="rm-home" aria-label="曲の頭へ" data-tip="曲の頭へ"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="tp-ib" id="rm-home" aria-label="曲の先頭へ" data-tip="曲の先頭へ"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
           <button type="button" class="tp-pp" id="rm-pp" aria-label="演奏" data-tip="演奏"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
         </div>
         <div class="rm-tl">
@@ -46,7 +46,7 @@ const levels = [
         </div>
       </div>
 
-      {/* テンポと音量は、ほかの楽器のページと同じ数値の行。広い枠では 2 列に並べる */}
+      {/* テンポと音量は、ほかの楽器のページと同じ数値の行。幅の広いパネルでは 2 列に並べる */}
       <div class="ana2 rm-set">
         <div class="ptab"><ParamRow d={BPM} /></div>
         <div class="ptab"><ParamRow d={outVol(VOL_DEF)} /></div>
@@ -58,7 +58,7 @@ const levels = [
           <div class="rm-menu" id="rm-menu" role="group" aria-label="プリセットと自分のリズム" hidden>
             {/* 上に固定: 見出しへ移るボタンと、今の曲を保存する欄（保存した曲が多くても見える） */}
             <div class="rm-mtop">
-              <div class="rm-jump" role="group" aria-label="メニューの中を移る">
+              <div class="rm-jump" role="group" aria-label="メニュー内の移動">
                 <button type="button" data-jump="rm-mh">自分のリズム</button>
                 <button type="button" data-jump={`rm-g-${groups[0].key}`}>プリセット</button>
               </div>
@@ -83,7 +83,7 @@ const levels = [
           </div>
         </div>
         {/* 棚はパターンを足すと折り返して行が増える（足したパターンの数で決まる） */}
-        <div class="rm-shelf" id="rm-shelf" role="list" aria-label="パターンの棚" data-shift="ok"></div>
+        <div class="rm-shelf" id="rm-shelf" role="list" aria-label="パターンの一覧" data-shift="ok"></div>
         <div class="rm-fillbox" role="group" aria-label="フィル">
           <span class="rm-fhead" aria-hidden="true" set:html={FILL} />
           <button type="button" class="rm-blk rm-fl" id="rm-fslot" aria-label="使うフィル" data-tip="使うフィル"></button>
@@ -97,16 +97,16 @@ const levels = [
       <div class="rm-ed" id="rm-ed" role="group" aria-label="パターン A の編集">
         <div class="rm-ehead">
           <div class="rm-who" id="rm-who"></div>
-          <button type="button" class="rm-ib" id="rm-mark" aria-pressed="false" aria-label="フィルの印" data-tip="フィルの印" set:html={FILL} />
+          <button type="button" class="rm-ib" id="rm-mark" aria-pressed="false" aria-label="フィルに指定" data-tip="フィルに指定" set:html={FILL} />
           <button type="button" class="rm-ib" id="rm-dup" aria-label="複製" data-tip="複製" set:html={ICON.dup} />
           <button type="button" class="rm-ib" id="rm-clear" aria-label="全消去" data-tip="全消去" set:html={ICON.clear} />
-          <button type="button" class="rm-ib" id="rm-remove" aria-label="棚から削除" data-tip="棚から削除" set:html={ICON.remove} />
+          <button type="button" class="rm-ib" id="rm-remove" aria-label="パターンを削除" data-tip="パターンを削除" set:html={ICON.remove} />
           <span class="rm-sp"></span>
           <button type="button" class="rm-ib" id="rm-follow" aria-pressed="true" aria-label="演奏中の小節を追う" data-tip="演奏中の小節を追う" set:html={ICON.follow} />
           <button type="button" class="rm-ib" id="rm-undo" aria-label="取り消し" data-tip="取り消し" disabled set:html={ICON.undo} />
         </div>
         {/* 打点の強さの凡例と操作。格子の上に置き、初めの画面で見えるようにする。マウスと指で言い方を替える（指の端末では rm-hm を隠す） */}
-        <p class="rm-lgd static">{levels.map(([v, t]) => <span class="rm-lk"><i class="rm-sw" data-v={v}></i>{t}</span>)}<span class="rm-how rm-hm">クリックで強さを替える・右クリックで消す</span><span class="rm-how rm-ht">タップで強さを替える・長押しで消す</span></p>
+        <p class="rm-lgd static">{levels.map(([v, t]) => <span class="rm-lk"><i class="rm-sw" data-v={v}></i>{t}</span>)}<span class="rm-how rm-hm">クリックで強さの切り替え・右クリックで消去</span><span class="rm-how rm-ht">タップで強さの切り替え・長押しで消去</span></p>
         <div class="rm-grid">
           <div class="rm-names" id="rm-names">
             <div class="rm-ruler2"><span class="rm-meter" id="rm-meter">{meterOf(PRESETS[0])}</span></div>

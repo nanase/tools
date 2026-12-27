@@ -1,4 +1,4 @@
-/** PCB コイルのページの入口: 形と寸法 → インダクタンス・抵抗・Q・共振 → 結果・形の図・周波数特性・代入式 */
+/** PCB コイルのページのエントリポイント: 形と寸法 → インダクタンス・抵抗・Q・共振 → 結果・形の図・周波数特性・代入式 */
 
 import { fmt, fmtR, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
@@ -55,7 +55,7 @@ function compute(v: Record<Key, number>): void {
   S = r;
   const diff = (x: number) => {
     const d = (x / r.L - 1) * 100;
-    return `主値との差 ${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)} %`;
+    return `採用値との差 ${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)} %`;
   };
   html('#o-L', ro(r.L, 'H'));
   txt(
@@ -64,7 +64,10 @@ function compute(v: Record<Key, number>): void {
       ? `1 層 ${fmtR(r.L1, 'H', 4)} の ${sig(r.L / r.L1, 3, true)} 倍・隣り合う層の結合 ${r.k.map((k) => sig(k, 2, true)).join('・')}`
       : '',
   );
-  txt('#o-Ln', r.s > 3 * r.w ? '間隔が幅の 3 倍を超えるため、誤差が理論値の最大 8 % より大きくなることがあります' : '');
+  txt(
+    '#o-Ln',
+    r.s > 3 * r.w ? '間隔が幅の 3 倍を超えるため、誤差が理論値の最大 8 % より大きくなることがあります。' : '',
+  );
   html('#o-Lmw', ro(r.Lmw, 'H'));
   txt('#o-Lmws', shape.K ? diff(r.Lmw) : '円形の係数は論文にありません');
   html('#o-Lmn', ro(r.Lmn, 'H'));
@@ -78,7 +81,7 @@ function compute(v: Record<Key, number>): void {
     (r.nl > 1 && r.conn === 'ser' ? `1 層 ${fmtR(r.len1, 'm', 4)} × ${r.nl}・` : '') +
       `波長の ${lr >= 0.1 ? sig(lr, 2, true) : `1/${Math.round(1 / lr)}`}`,
   );
-  txt('#o-lenn', lr > 0.1 ? '波長の 1/10 を超えるため、集中定数としての計算値は不確定です' : '');
+  txt('#o-lenn', lr > 0.1 ? '波長の 1/10 を超えるため、集中定数としての計算値は不確かです。' : '');
   html('#o-rdc', ro(r.rdc, 'Ω'));
   html('#o-dl', ro(r.dl, 'm', 3));
   txt('#o-dls', `実効厚さ ${fmtR(r.teff, 'm', 3)}`);
@@ -102,26 +105,26 @@ function compute(v: Record<Key, number>): void {
   html('#subst', substHtml(r, shape, v.w, v.s));
 }
 
-/** 自己共振（層の間の容量）。1 層と並列では層の間に電位差がないため出さない */
+/** 自己共振（層間容量）。1 層と並列では層間に電位差がないため出さない */
 function showSrf(r: Stacked): void {
   const fin = Number.isFinite(r.srf);
   html('#o-srf', fin ? ro(r.srf, 'Hz', 3) : '—');
   txt(
     '#o-srfs',
     r.nl <= 1
-      ? '1 層では層の間の容量がありません'
+      ? '1 層では層間容量がありません'
       : r.conn === 'par'
-        ? '並列では層の間に電位差がありません'
-        : `層の間の容量 ${fmtF(r.cp, 3, true)}（重なった配線の平行平板・縁は含めない）`,
+        ? '並列では層間に電位差がありません'
+        : `層間容量 ${fmtF(r.cp, 3, true)}（重なった配線を平行平板とみなす。縁の容量は含めない）`,
   );
   txt(
     '#o-srfn',
     !fin
       ? ''
       : r.f >= r.srf
-        ? '周波数が自己共振を超えているため、コイルとして働きません'
+        ? '周波数が自己共振を超えているため、コイルとして働きません。'
         : r.f > r.srf / 3
-          ? '自己共振に近いため、実際の L と Q はこの値から外れます'
+          ? '自己共振に近いため、実際の L と Q はこの値から外れます。'
           : '',
   );
 }
@@ -356,7 +359,7 @@ function setShape(v: string): void {
   G.update('dout', { sub: doutSub(shape) });
 }
 
-/* ---------- 層: 層数（枠の右上）、基板の構成、接続 ---------- */
+/* ---------- 層: 層数（パネルの右上）、基板の構成、接続 ---------- */
 const stack$ = new Choice($('#p-stack'), (v) => {
   stack = stackOf(v);
   syncLayers();
@@ -380,7 +383,7 @@ function syncLayers(): void {
   /* 構成の既定値は、層数ごとの標準の構成 */
   stack$.setDefault(stackFor(n).v);
   stack$.set(stack.v);
-  stack$.note(n > 1 ? `層の間 ${gapsText(stack)}` : '');
+  stack$.note(n > 1 ? `層間 ${gapsText(stack)}` : '');
   conn$.set(conn);
 }
 syncLayers();
@@ -392,7 +395,7 @@ let found: Cand[] = [],
   findStale = true;
 const FG = new ParamGroup<FKey>(FIND_PARAMS, () => findLater());
 const findBox = $<HTMLDetailsElement>('.a-find');
-/** 入力が落ち着いてから探す（探すのに 0.1〜0.3 秒かかる）。枠を閉じている間は探さず、開いたときに探す */
+/** 入力が落ち着いてから探す（探すのに 0.1〜0.3 秒かかる）。パネルを閉じている間は探さず、開いたときに探す */
 function findLater(): void {
   if (!findOn) return;
   clearTimeout(findT);
@@ -404,7 +407,7 @@ function findLater(): void {
   const f = G.get('f');
   txt(
     '#find-note',
-    `基板と周波数の設定（${stack.n > 1 ? `${stack.n} 層・${stack.ab}・${conn === 'ser' ? '直列' : '並列'}` : '片面の 1 層'}、銅箔 ${sig(G.get('t'), 3)} µm、${fmt(f, 'Hz', 4)} で共振）のまま、外径を置ける大きさいっぱいにして、形・巻数・配線の幅を探します。1 V で駆動したとき 1 m 先に作る磁界の強い順に並べます。`,
+    `基板と周波数の設定（${stack.n > 1 ? `${stack.n} 層・${stack.ab}・${conn === 'ser' ? '直列' : '並列'}` : '片面の 1 層'}、銅箔 ${sig(G.get('t'), 3)} µm、${fmt(f, 'Hz', 4)} で共振）は変えずに、外径を配置領域いっぱいに広げ、形・巻数・配線の幅を探します。1 V で駆動したとき 1 m 先に作る磁界の強い順に並べます。`,
   );
   fl.classList.add('busy');
   findT = setTimeout(find, 350);
@@ -425,7 +428,7 @@ function find(): void {
   });
   fl.classList.remove('busy');
   const head =
-    '<div class="fr fr-h" aria-hidden="true"><span class="c1">形・寸法</span><span>L</span><span>抵抗</span><span>共振コンデンサ</span><span>Q（足した抵抗込み）</span><span>1 m 先の磁界</span></div>';
+    '<div class="fr fr-h" aria-hidden="true"><span class="c1">形・寸法</span><span>L</span><span>抵抗</span><span>共振コンデンサ</span><span>Q（追加抵抗込み）</span><span>1 m 先の磁界</span></div>';
   fl.innerHTML = found.length
     ? head +
       found
@@ -436,15 +439,15 @@ function find(): void {
             `<button type="button" class="fr${i ? '' : ' best'}" data-i="${i}" title="入力に反映">` +
             `<span class="c1"><b>${esc(c.sh.ab)} ${sig(c.dout, 4)} mm</b><small>${c.n} 巻${lay}・幅 ${sig(c.w, 3)}・間隔 ${sig(c.s, 3)} mm</small></span>` +
             `<span data-l="L"><b>${esc(fmtR(g.L, 'H', 3))}</b></span>` +
-            `<span data-l="抵抗"><b>${esc(fmtR(c.rTot, 'Ω', 3))}</b><small>${c.rAdd > 0.05 ? `コイル ${esc(fmtR(g.rac, 'Ω', 3))} + ${esc(fmtR(c.rAdd, 'Ω', 2))}` : 'コイルだけ'}</small></span>` +
+            `<span data-l="抵抗"><b>${esc(fmtR(c.rTot, 'Ω', 3))}</b><small>${c.rAdd > 0.05 ? `コイル ${esc(fmtR(g.rac, 'Ω', 3))} + ${esc(fmtR(c.rAdd, 'Ω', 2))}` : 'コイルのみ'}</small></span>` +
             `<span data-l="共振コンデンサ"><b>${esc(fmtF(c.ce, 2))}</b><small>E24・${esc(fmtR(c.fe, 'Hz', 3))}</small></span>` +
-            `<span data-l="Q（足した抵抗込み）"><b>${sig(c.q, 3, true)}</b>${Number.isNaN(c.edge) ? '' : `<small>両端 ${sig(c.edge, 2, true)} dB</small>`}</span>` +
+            `<span data-l="Q（追加抵抗込み）"><b>${sig(c.q, 3, true)}</b>${Number.isNaN(c.edge) ? '' : `<small>帯域の両端 ${sig(c.edge, 2, true)} dB</small>`}</span>` +
             `<span data-l="1 m 先の磁界"><b>${esc(fmtR(c.h1, 'A/m', 3))}</b><small>1 V あたり</small></span>` +
             '</button>'
           );
         })
         .join('')
-    : '<p class="empty-c">条件を満たすコイルがありません。置ける大きさか抵抗の範囲を広げてください</p>';
+    : '<p class="empty-c">条件を満たすコイルがありません。配置できる領域か抵抗の範囲を広げてください。</p>';
 }
 /** 候補を入力に反映する: 形、外径 → 幅・間隔（上限が外径で決まる）→ 巻数の順に入れる */
 fl.addEventListener('click', (e) => {

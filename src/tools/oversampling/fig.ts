@@ -57,7 +57,7 @@ interface TxtOpt {
   al?: CanvasTextAlign;
   sans?: boolean;
 }
-/** 地の色で縁取った文字 */
+/** 背景色で縁取った文字 */
 function txt(g: G, s: string, x: number, y: number, col: string, o: TxtOpt = {}): void {
   g.font = `${o.w ?? 500} ${o.px ?? 13}px ${o.sans ? COL.sans : COL.mono}`;
   g.textAlign = o.al ?? 'left';
@@ -126,7 +126,7 @@ function lines(
   g.stroke();
 }
 
-/** つまみ: 三角の印と、まだ動かしていなければ左右の矢じり */
+/** つまみ: 三角のマークと、まだ動かしていなければ左右の矢じり */
 function knob(g: G, x: number, y: number, hint: boolean): void {
   g.fillStyle = COL.g;
   g.beginPath();
@@ -163,7 +163,7 @@ export function drawSpec(cv: HTMLCanvasElement, s: Setting, dragged: boolean): v
     { t: '② ローパスフィルタ', v: s.lpf ? `カットオフ ${hz(0.45 * FS)}` : 'なし', lim: NF / 2 },
     { t: s.n > 1 ? '③ 間引き' : '③ 間引きなし', v: s.n > 1 ? `${hz(FS)}（${s.n} 個に 1 個）` : hz(FS), lim: FS / 2 },
   ];
-  /* 角の拡大: 出力の標本 11 個分。本来の角を 5 番と 6 番の間に置く */
+  /* 角の拡大: 出力のサンプル 11 個分。本来の角を 5 番と 6 番の間に置く */
   const nO = 11,
     ph = trigPhase(s, (5 + 0.35) / FS),
     gen = WAVES[s.wave].gen;
@@ -232,7 +232,7 @@ export function drawSpec(cv: HTMLCanvasElement, s: Setting, dragged: boolean): v
     g.strokeStyle = COL.grid2;
     g.lineWidth = 1;
     g.strokeRect(mx + 0.5, my + 0.5, mw, mh);
-    /* 出力の標本の時刻（縦の細線）と、本来の角（破線） */
+    /* 出力のサンプルの時刻（縦の細線）と、本来の角（破線） */
     g.strokeStyle = COL.grid;
     g.beginPath();
     for (let j = 0; j < nO; j++) {
@@ -261,7 +261,7 @@ export function drawSpec(cv: HTMLCanvasElement, s: Setting, dragged: boolean): v
       else g.moveTo(tx(t), ym(v));
     }
     g.stroke();
-    /* 標本 */
+    /* サンプル */
     const vals = i === 2 ? renderOut(s, ph, 0, nO) : renderHi(s, ph, (nO - 1) * s.n + 1, i === 1),
       dt = i === 2 ? 1 / FS : 1 / (s.n * FS);
     g.strokeStyle = COL.r;
@@ -431,7 +431,7 @@ export function drawWave(cv: HTMLCanvasElement, s: Setting, stage: Stage): void 
   }
   g.stroke();
 
-  /* 標本 */
+  /* サンプル */
   const rate = stage === 'out' ? FS : s.n * FS,
     nAll = Math.ceil(span * rate) + 1,
     step = stage === 'out' ? 1 : Math.max(1, Math.ceil(nAll / Math.max(400, 2 * pw))),

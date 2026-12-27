@@ -1,22 +1,22 @@
 /**
- * 音のスカログラム（DOM に依存しない）。周波数ごとに Morlet の核（ガウスの包絡 × 複素正弦）を持ち、
+ * 音のスカログラム（DOM に依存しない）。周波数ごとに Morlet のカーネル（ガウスの包絡 × 複素正弦）を持ち、
  * 輪のバッファの 1 時刻で内積をとって 1 列を作る。
- * 行の周波数は核の中心の周波数、包絡の σ は ω0/(2πf)（尺度 s = ω0/(2πf) の Morlet と同じ形）。
+ * 行の周波数はカーネルの中心の周波数、包絡の σ は ω0/(2πf)（尺度 s = ω0/(2πf) の Morlet と同じ形）。
  * 大きさは包絡の和で割り、振幅 1 の正弦波がその周波数の行で 1（0 dBFS）になるようにそろえる
  * （スペクトラムアナライザの dBFS と比べられる）
  */
 import { W0 } from '@lib/dsp/morlet';
 
-/** 核の打ち切り（±σ の何倍まで持つか）。4 で包絡は e^(−8) ≈ −70 dB */
+/** カーネルの打ち切り（±σ の何倍まで持つか）。4 で包絡は e^(−8) ≈ −70 dB */
 export const CUT = 4;
 
 export interface Row {
   f: number;
   /** 包絡の σ（秒） */
   sig: number;
-  /** 核の半分の長さ（標本） */
+  /** カーネルの半分の長さ（サンプル） */
   K: number;
-  /** 2 / Σ 包絡 を掛けた核（長さ 2K+1） */
+  /** 2 / Σ 包絡 を掛けたカーネル（長さ 2K+1） */
   kr: Float32Array;
   ki: Float32Array;
   /** 何列ごとに計算するか（σ が列の間隔より十分長い低い行は、毎列は計算しない） */
@@ -31,11 +31,11 @@ export function freqs(fLo: number, fHi: number, voices: number): Float64Array {
 
 export class ScaloBank {
   readonly rows: Row[];
-  /** 最も長い核の半分（列の時刻は、受け取った最新の標本からこれだけ前） */
+  /** 最も長いカーネルの半分（列の時刻は、受け取った最新のサンプルからこれだけ前） */
   readonly delay: number;
   private n = 0;
 
-  /** hop: 列の間隔（標本） */
+  /** hop: 列の間隔（サンプル） */
   constructor(
     readonly fs: number,
     readonly f: Float64Array,

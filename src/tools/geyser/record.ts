@@ -1,4 +1,4 @@
-/** 噴出の記録。水の柱の高さと水面を時刻ごとに控え、折れ線と柱で描く */
+/** 噴出の記録。水の柱の高さと水面を時刻ごとに記録し、折れ線と柱で描く */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
 import { gapWords } from './cases';
@@ -26,7 +26,7 @@ export class EruptionLog {
   private samples: Sample[] = [];
   span = SPAN;
 
-  /** every は控える間隔 [s] */
+  /** every は記録する間隔 [s] */
   constructor(private readonly every: number) {}
 
   /** 噴出の間隔 gap [s] に合わせて、表示する長さを決める */

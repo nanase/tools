@@ -1,4 +1,4 @@
-/** 木琴と鉄琴のページの入口: 板を選んで叩く・曲を弾く → 板の振動（bar.ts）→ 音（tone.ts・sound.ts）と図 */
+/** 木琴と鉄琴のページのエントリポイント: 板を選んで叩く・曲を弾く → 板の振動（bar.ts）→ 音（tone.ts・sound.ts）と図 */
 import { bindRoom } from '@lib/audio/room-panel';
 import { pixelRatio } from '@lib/gfx/canvas';
 import { watchGLLoss } from '@lib/gfx/context-loss';
@@ -54,7 +54,7 @@ let kind: Kind = KINDS.xylo,
   ready = false;
 /** 板が並んでいるか。図の準備が済むまでは並ばない */
 const built = (): boolean => stage.slots.length > 0;
-/** 楽器ごとの板の設定。楽器を替えても残し、ページを開き直すともとに戻す */
+/** 楽器ごとの板の設定。楽器を替えても残し、ページを開き直すと元に戻す */
 const rigs = Object.fromEntries(KIND_IDS.map((id) => [id, plainRig(KINDS[id])])) as Record<KindId, Rig>;
 const rig = (): Rig => rigs[kind.id];
 /** 長さと中央の厚さを、すべての板で変えるか、選んだ板だけで変えるか */
@@ -69,7 +69,7 @@ const rings = new Map<number, Ring>();
 let sel: { i: number; u: number; t: number; ps: Partial[] } = { i: 0, u: 0.14, t: -1, ps: [] };
 /** これから図で叩いて見せる音 */
 const queue: { at: number; i: number; u: number }[] = [];
-const NO_SOUND = '音を出せませんでした';
+const NO_SOUND = '音を出せませんでした。';
 const say = (s: string): void => setText('#snd-msg', s);
 
 /* ---------- 叩く ---------- */
@@ -153,9 +153,9 @@ function showBar(bar: Bar): void {
     t = Math.abs(d).toFixed(1);
   setText('#xy-mat', bar.mat.name);
   setText('#xy-dim', `長さ ${mm(bar.L, 0)} mm・中央の厚さ ${mm(bar.h[0], 1)} mm`);
-  setText('#xy-diff', t === '0.0' ? 'もとの高さと同じ' : `もとの高さより ${t} 半音${d > 0 ? '高い' : '低い'}`);
+  setText('#xy-diff', t === '0.0' ? '元の高さと同じ' : `元の高さより ${t} 半音${d > 0 ? '高い' : '低い'}`);
   const from = bar.mat.id === kind.mat ? '' : `\n（${MATS[kind.mat].name}）`;
-  setText('#xy-ghost', bar === barOf(kind, bar.n) ? '' : `破線: もとの板${from}`);
+  setText('#xy-ghost', bar === barOf(kind, bar.n) ? '' : `破線: 元の板${from}`);
 }
 
 /* ---------- 板の設定 ---------- */
@@ -515,7 +515,7 @@ function shake(now: number): void {
     ]);
   }
 }
-/** 指している板の音名。選んだ板には、図の印に名前がある */
+/** 指している板の音名。選んだ板には、図のマークに名前がある */
 function hint(): void {
   tip.hidden = !hover || hover.i === sel.i;
   if (!hover || tip.hidden) return;
@@ -634,7 +634,7 @@ stage.init().then(
     watch.fail(
       e,
       isUnsupportedGL(e)
-        ? 'このブラウザでは WebGL2 が使えないため、図を表示できません。'
-        : '図を準備できませんでした。ページを読み込み直してください。',
+        ? 'このブラウザでは WebGL2 を使えないため、立体図を表示できません。'
+        : '立体図を準備できませんでした。ページを再読み込みしてください。',
     ),
 );

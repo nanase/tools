@@ -116,7 +116,7 @@ export function wPatch(dout: number): ParamPatch {
 }
 
 /** 外径の補足は形で変わる */
-export const doutSub = (sh: Shape): string => (sh.k ? '向かい合う辺の外側の間' : '外側の直径');
+export const doutSub = (sh: Shape): string => (sh.k ? '向かい合う辺の外側どうしの距離' : '外側の直径');
 /** 形のボタンの説明（title） */
 export const shapeSub = (sh: Shape): string =>
   sh.k ? `${sh.k} 辺・径は向かい合う辺の間` : '修正 Wheeler 式と単項式近似は係数なし';
@@ -159,7 +159,7 @@ const DEFS: Def[] = [
     nm: 'dout',
     sym: '<i>d</i><sub>out</sub>',
     name: '外径',
-    sub: '向かい合う辺の外側の間',
+    sub: '向かい合う辺の外側どうしの距離',
     unit: 'mm',
     min: 1,
     max: 200,
@@ -263,7 +263,7 @@ const DEFS: Def[] = [
 export const PARAMS: Def[] = DEFS.map((d) => ({
   stepLabel: ' ',
   inputmode: d.unit === 'Hz' ? 'text' : 'decimal',
-  bad: `正の数を入れてください（${d.ph}）`,
+  bad: `正の数値を入力してください（${d.ph}）。`,
   ...d,
 }));
 
@@ -275,8 +275,8 @@ const FDEFS: (ParamDef & { k: FKey })[] = [
     k: 'dmax',
     nm: 'D',
     sym: '<i>D</i>',
-    name: '置ける大きさ',
-    sub: '基板にコイルを置ける正方形の一辺',
+    name: '領域の一辺',
+    sub: '基板にコイルを配置できる正方形の一辺',
     unit: 'mm',
     min: 1,
     max: 200,
@@ -294,7 +294,7 @@ const FDEFS: (ParamDef & { k: FKey })[] = [
     nm: 'wmin',
     sym: '<i>w</i><sub>min</sub>',
     name: '最小の幅',
-    sub: '作れる配線の幅の下限',
+    sub: '製造できる配線の幅の下限',
     unit: 'mm',
     min: 0.05,
     max: 10,
@@ -312,7 +312,7 @@ const FDEFS: (ParamDef & { k: FKey })[] = [
     nm: 'smin',
     sym: '<i>s</i><sub>min</sub>',
     name: '最小の間隔',
-    sub: '作れる配線の間隔の下限',
+    sub: '製造できる配線の間隔の下限',
     unit: 'mm',
     min: 0.05,
     max: 10,

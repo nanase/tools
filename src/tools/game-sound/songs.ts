@@ -786,7 +786,7 @@ C6-3 B5-1 A5-4 E5-2 A5-2 C6-4 | D6-3 C6-1 A5-4 F5-2 A5-2 D6-4 | C6-2 B5-2 A5-2 G
 ];
 export const LIST = SONGS.map(({ k, name, by }) => ({ k, name, by }));
 const made = new Map<string, Tune>();
-/** 曲。調整値は書き換えてよい写しを返す */
+/** 曲。調整値は書き換えてよいコピーを返す */
 export function tune(k: string): Tune {
   const s = SONGS.find((x) => x.k === k) ?? SONGS[0];
   let t = made.get(s.k);

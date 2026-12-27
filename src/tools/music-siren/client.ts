@@ -1,4 +1,4 @@
-/** サイレンのページの入口: 操作 → 機械の状態 → 音・機械の図・断面・波・曲の図 */
+/** サイレンのページの初期化: 操作 → 機械の状態 → 音・機械の図・断面・波・曲の図 */
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice, choice } from '@lib/ui/choice';
 import { asleep } from '@lib/ui/device';

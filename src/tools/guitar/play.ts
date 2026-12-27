@@ -34,7 +34,7 @@ export interface PlayCtx {
   V: { readonly amp: number; readonly ang: number; readonly tempo: number };
   audio: GuitarAudio;
   nowS: () => number;
-  /** 模型（設定を変えるたびに作り直す） */
+  /** モデル（設定を変えるたびに作り直す） */
   M: { readonly G: Guitar; readonly BD: BodyDesc };
   modes: (si: number, fret: number) => Modes;
   posOf: (si: number) => number;
@@ -133,7 +133,7 @@ export function createPlay(c: PlayCtx) {
   });
 
   /* ---------- 弾く ---------- */
-  const NO_SOUND = '音を出せませんでした';
+  const NO_SOUND = '音を出せませんでした。';
   const sndMsg = (s: string) => txt('#snd-msg', s);
   const nzLevel = () => Number(nz.value);
 
@@ -224,7 +224,7 @@ export function createPlay(c: PlayCtx) {
     for (let si = 0; si < 6; si++) audio.damp(si, 0, 0, 0.06);
     dampNeck();
   });
-  /* 消音: 鳴っている弦をすべて止める（手のひらで弦に触れる）。演奏は続け、止めたときに消えた先の予約は、今から先の出来事として予約し直す */
+  /* 消音: 鳴っている弦をすべて止める（手のひらで弦に触れる）。演奏は続け、止めたときに消えた先の予約は、今から先のイベントとして予約し直す */
   $('#muteBtn').addEventListener('click', () => {
     audio.stop(0.06);
     dampNeck();
@@ -238,7 +238,7 @@ export function createPlay(c: PlayCtx) {
 
   /* ---------- 演奏 ---------- */
   /**
-   * 演奏の出来事。時刻は拍で持ち、予約するときに今のテンポで秒に直す（演奏中にテンポを変えられる）。
+   * 演奏のイベント。時刻は拍で持ち、予約するときに今のテンポで秒に直す（演奏中にテンポを変えられる）。
    * 拍は、曲の途中のテンポの変化を織り込んで、標準のテンポでの拍の長さに直したもの（TempoMap の τ）
    */
   interface Ev {
@@ -260,7 +260,7 @@ export function createPlay(c: PlayCtx) {
     vr: number;
   }
   interface Play {
-    /** 拍（τ）と AudioContext の時刻の対応と、出来事の予約 */
+    /** 拍（τ）と AudioContext の時刻の対応と、イベントの予約 */
     clock: PlayClock<Ev>;
     /** 最後の音の拍（τ）と、曲の終わりの拍（楽譜の拍。演奏の位置の表示の上限） */
     last: number;
@@ -350,7 +350,7 @@ export function createPlay(c: PlayCtx) {
     try {
       pl = await placedOf(pc);
     } catch {
-      if (player.revision === rev) sndMsg('曲を読み込めませんでした');
+      if (player.revision === rev) sndMsg('曲を読み込めませんでした。');
       return;
     }
     if (player.revision === rev) transport.setLine(lineOf(pc, pl));
@@ -360,7 +360,7 @@ export function createPlay(c: PlayCtx) {
   }
   /** 音の準備と曲の読み込みを待っている弾き始め */
   const gate = new StartGate();
-  /** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null。弾き始めを取りやめたら（live が false）、知らせずに null */
+  /** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null。弾き始めを中止したら（live が false）、知らせずに null */
   async function loadPiece(live: () => boolean): Promise<{ pc: Piece; pl: PieceData } | null> {
     const ok = await audio.ready();
     if (!live()) return null;
@@ -385,17 +385,17 @@ export function createPlay(c: PlayCtx) {
     try {
       pl = await placedOf(pc);
     } catch {
-      if (live()) sndMsg('曲を読み込めませんでした');
+      if (live()) sndMsg('曲を読み込めませんでした。');
       return null;
     }
     return live() ? { pc, pl } : null;
   }
   /**
    * 演奏の位置の拍（楽譜の拍）から演奏する。待つ間の操作は弾き始めたあとの同じ操作と同じにする: 押し直しと曲やパートの
-   * 選び直し（ファイルを開くのも含む）は取りやめ、位置を動かしたら動かした先から弾く
+   * 選び直し（ファイルを開くのも含む）は中止し、位置を動かしたら動かした先から弾く
    */
   async function startPiece(): Promise<void> {
-    /* 待つ間に押し直したときと、取りやめたときは、始めない */
+    /* 待つ間に押し直したときと中止したときは始めない */
     const loaded = await gate.start(loadPiece);
     if (!loaded || P) return;
     const { pc, pl } = loaded,

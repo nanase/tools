@@ -78,20 +78,20 @@ const REFS = [
 <h3>A* 探索</h3>
 <p>目的地 <math set:html={t} /> までの残りの見積もり <math set:html={h(v)} /> を足し、次の値の小さい順に確定します<Cite n={2} />。</p>
 <div class="eqs"><math display="block" set:html={rank} /></div>
-<p>重み <math set:html={w} /> が 1 以下で、隣り合うどの交差点でも次の式が成り立てば、見つかる道は必ず最短です。</p>
+<p>重み <math set:html={w} /> が 1 以下で、隣り合うどの交差点でも次の式が成り立てば、見つかる経路は必ず最短です。</p>
 <div class="eqs"><math display="block" set:html={lower} /></div>
 <p>直線距離はこの条件を満たします。所要時間では、直線距離 <math set:html={straight} /> を最も速い道の速さ <math set:html={symUp('V', 'max')} /> で割ります。</p>
 <div class="eqs"><math display="block" set:html={time} /></div>
-<p><math set:html={w} /> が 1 より大きいと調べる交差点が減ることが多く、見つかる道は長くても最短の <math set:html={w} /> 倍までに収まります<Cite n={3} />。</p>
+<p><math set:html={w} /> が 1 より大きいと調べる交差点が減ることが多く、見つかる経路は長くても最短の <math set:html={w} /> 倍までに収まります<Cite n={3} />。</p>
 
 <h3>双方向探索</h3>
-<p>目的地の側は一方通行を逆にたどります。両側の次の候補の長さを <math set:html={symMi('k', 's')} /> と <math set:html={symMi('k', 't')} />、これまでにつながった最も短い道の長さを <math set:html={mi('μ')} /> とすると、次の式が成り立ったところで終わります<Cite n={4} />。</p>
+<p>目的地の側は一方通行を逆にたどります。両側の次の候補の長さを <math set:html={symMi('k', 's')} /> と <math set:html={symMi('k', 't')} />、これまでにつながった最も短い経路の長さを <math set:html={mi('μ')} /> とすると、次の式が成り立ったところで終わります<Cite n={4} />。</p>
 <div class="eqs"><math display="block" set:html={stop} /></div>
-<p>両側の範囲が初めて出会った交差点を通る道が、最短とは限らないためです。</p>
+<p>両側の範囲が初めて出会った交差点を通る経路が最短とは限らないためです。</p>
 
 <h3>探し方の違い</h3>
 <div class="tt-w"><table class="tt">
-  <thead><tr><th scope="col">探し方</th><th scope="col">小さい順に確定する値</th><th scope="col">見つかる道</th></tr></thead>
+  <thead><tr><th scope="col">探し方</th><th scope="col">小さい順に確定する値</th><th scope="col">見つかる経路</th></tr></thead>
   <tbody>
     <tr><th scope="row">ダイクストラ法</th><td><math set:html={g(v)} /></td><td>最短</td></tr>
     <tr><th scope="row">A* 探索</th><td><math set:html={row(g(v), PLUS, w, h(v))} /></td><td><math set:html={row(w, LE, mn(1))} /> なら最短</td></tr>
@@ -102,7 +102,7 @@ const REFS = [
 </table></div>
 
 <h3>地図と速さ</h3>
-<p>道は OpenStreetMap<Cite n={7} />のデータで、交差点の間を 1 本にまとめ、位置と長さを 1 m 単位に丸めています。互いに行き来できない道は、地図に描くだけで探索には使いません。</p>
+<p>道は OpenStreetMap<Cite n={7} />のデータで、交差点の間を 1 本にまとめ、位置と長さを 1 m 単位に丸めています。互いに行き来できない道は地図に描くだけで探索には使いません。</p>
 <div class="tt-w"><table class="tt">
   <thead><tr><th scope="col">道</th><th scope="col">OpenStreetMap の種類</th><th scope="col">速さ</th></tr></thead>
   <tbody>
@@ -111,13 +111,13 @@ const REFS = [
     <tr><th scope="row">幹線道路</th><td>trunk・primary</td><td>{SPEEDS[2]} km/h</td></tr>
   </tbody>
 </table></div>
-<p>速さは 3 つの街で登録されている最高速度を道の長さで重み付けした中央値です。細い道は登録が全体の 1 % ほどしかありませんが、中央線などのない生活道路の法定速度 30 km/h<Cite n={6} />とも合います。</p>
+<p>速さは、3 つの街の地図に登録された最高速度の中央値です。中央値は道の長さで重み付けしています。細い道は登録が全体の 1 % ほどしかありませんが、中央線などのない生活道路の法定速度 30 km/h<Cite n={6} />とも合います。</p>
 
 <h3>扱わないこと</h3>
 <ul class="tl">
   <li>信号の待ち時間・渋滞・右左折にかかる時間</li>
   <li>右左折の禁止と、時間帯で変わる規制</li>
-  <li>広い地図で速く答えるために、前もって計算しておく方法</li>
+  <li>広い地図で高速に探索するための前処理</li>
 </ul>
 
 <Refs items={REFS} />

@@ -158,7 +158,7 @@ describe('オシロスコープ', () => {
         const p = points(oscTrace(take(id, hz, t0), FS, SCOPE.span, 200));
         expect(at(p, 0), `${m}`).toBeCloseTo(50, 0);
         expect(at(p, 1), `${m}`).toBeLessThan(50);
-        /* 急な所は標本の間の補間でわずかにずれるので、大半の点で比べる */
+        /* 急な所はサンプルの間の補間でわずかにずれるので、大半の点で比べる */
         let off = 0;
         for (let x = 1; x < 199; x++) if (Math.abs(at(p, x) - at(first, x)) > 3) off++;
         expect(off, `${m} ${t0}`).toBeLessThan(12);

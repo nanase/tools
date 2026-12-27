@@ -1,4 +1,4 @@
-/** 信号つき交差点のページの入口。車線・信号・交通量と、場面の進行・立体図・集計をつなぐ */
+/** 信号つき交差点のページのエントリポイント。車線・信号・交通量と、場面の進行・立体図・集計をつなぐ */
 import { watchGLLoss } from '@lib/gfx/context-loss';
 import { commaJa } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
@@ -332,7 +332,7 @@ async function openView(): Promise<void> {
 
 sync();
 loop.start();
-openView().catch((e: unknown) => gl.fail(e, 'このブラウザでは立体図を表示できません（WebGL2 が必要です）'));
+openView().catch((e: unknown) => gl.fail(e, 'このブラウザでは WebGL2 を使えないため、立体図を表示できません。'));
 
 onThemeChange(() => {
   view?.recolor();

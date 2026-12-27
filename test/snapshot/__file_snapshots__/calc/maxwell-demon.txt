@@ -892,7 +892,7 @@
   {
     svg: "3061 chars sha ceb6bc605165 \"<rect x=\\\"8\\\" y=\\\"36\\\" width=\\\"142\\\" height=\\\"54\\\" rx=\\\"3\\\" style=\\\"fill:var(--ms-board)\\\"/>\"",
     t: "記録",
-    字数: 41
+    字数: 38
   },
   {
     svg: "4685 chars sha c86579246e7d \"<rect x=\\\"8\\\" y=\\\"58\\\" width=\\\"142\\\" height=\\\"54\\\" rx=\\\"3\\\" style=\\\"fill:var(--ms-board)\\\"/>\"",

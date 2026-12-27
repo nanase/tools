@@ -319,7 +319,7 @@ export class Desk {
     for (const c of w) {
       const q = this.hooks.words(c).find((z) => z.w?.includes(c)) ?? exact(c);
       if (q) this.tap(q);
-      else toast(`「${w}」という関数や変数はありません`);
+      else toast(`「${w}」という関数や変数はありません。`);
     }
   }
   private letter(c: string): void {
@@ -336,7 +336,7 @@ export class Desk {
       if (!q.length) {
         this.word = '';
         if (c === 'x') this.tap(tile('*'));
-        else toast(`「${c}」で始まる関数はありません`);
+        else toast(`「${c}」で始まる関数はありません。`);
       }
     }
     if (q.length === 1 && q[0].w?.includes(this.word)) this.pick(0);
@@ -436,7 +436,7 @@ export class Desk {
     else if (k === '^') {
       this.accept();
       if (this.opened && this.opened === this.line.d.pos.row && !findRow(this.line.d.root, this.opened)?.i.length)
-        toast('関数の累乗は sin(30)^2 のように入力してください');
+        toast('関数の累乗は sin(30)^2 のように入力してください。');
       else this.tap(tile('pow'));
     } else if (k === '!') this.tap(tile('fact'));
     else if (k === '(') {
@@ -453,7 +453,7 @@ export class Desk {
       this.accept();
       const e = this.line.d,
         o = D.paren(e.root, e.pos.row, this.held);
-      if (o?.x.f === 'log') toast('底を指定する対数は logb(2,8) のように入力してください');
+      if (o?.x.f === 'log') toast('底を指定する対数は logb(2,8) のように入力してください。');
       else if (o && o.x.a.length === 2 && o.k === 0) this.set(D.close(e, this.held));
       /* 1,000 の区切りは読み飛ばす */
     } else if (k === '|') {
@@ -464,7 +464,7 @@ export class Desk {
       if (o?.x.f === 'abs' && q.length && !isOp(q[q.length - 1])) this.act('close');
       else this.tap(tile('abs'));
     } else if (k === '%') this.hooks.percent();
-    else if (/^[&$#@;:<>{}[\]~\\"'_]$/.test(k)) toast(`「${k}」は使えません`);
+    else if (/^[&$#@;:<>{}[\]~\\"'_]$/.test(k)) toast(`「${k}」は使えません。`);
     else if (k === '=' || k === 'Enter') {
       if (this.word && k === 'Enter' && this.cands().length) this.pick(this.pickAt);
       else this.act('enter');
@@ -903,7 +903,7 @@ export class Desk {
       this.point(l, e.clientX, e.clientY, e.detail);
     });
   }
-  /** 式の中を押した所にカーソルを置く。2 回続けて押すと、その項を選ぶ */
+  /** 式の中のクリックした位置にカーソルを置く。2 回続けて押すと、その項を選ぶ */
   private point(l: Line, x: number, y: number, n: number): void {
     if (this.on !== l.id) this.select(l.id, false);
     this.accept();
@@ -926,7 +926,7 @@ export class Desk {
       });
       return;
     }
-    /* 押した所を含む、いちばん内側の列を選ぶ */
+    /* クリックした位置を含む、いちばん内側の列を選ぶ */
     let best: { row: number; at: number } | null = null,
       d0 = Infinity,
       depth = -1;

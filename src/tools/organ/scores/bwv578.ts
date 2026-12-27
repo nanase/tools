@@ -5,7 +5,7 @@
  * 音符は IMSLP の MIDI（Pierre Gouin 作成、Les Éditions Outremontaises、2017、
  * https://imslp.org/wiki/File:PMLP153148-Bach_578_Fugue_Gm.mid）から変換した。
  * 変更: 両手のトラックを h = 0、ペダルのトラックを h = 2 にした。ペダルの 1 オクターブ下の重ねと、両手のトラックに入っていた
- * ペダルの 1・2 オクターブ下の写しを除いた。テンポは MIDI の変化（♩ = 88 が基本）を、基本に対する比として TEMPO に入れた。
+ * ペダルの 1・2 オクターブ下の複製を除いた。テンポは MIDI の変化（♩ = 88 が基本）を、基本に対する比として TEMPO に入れた。
  * 音の長さと時刻の細かなずれ（演奏の表情）は MIDI のまま使い、4 分音符の 1/480 に寄せた。強弱は使わない。
  *
  * このファイルと bwv578.mid は原作と同じ Creative Commons Attribution-ShareAlike 4.0 International

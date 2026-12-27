@@ -14,7 +14,7 @@ import { VOL_DEF } from './synth';
 /** 先に予約する時間 [s] */
 const AHEAD = 0.12;
 
-/** 作業中の曲を保存するキー。MINE_KEY は前の版が「自分のリズム」を置いたキーで、読み込むときに mine.ts の MINE_STORE へ移す */
+/** 作業中の曲を保存するキー。MINE_KEY は以前のバージョンが「自分のリズム」を置いたキーで、読み込むときに mine.ts の MINE_STORE へ移す */
 const SONG_KEY = 'song';
 export const MINE_KEY = 'mine';
 
@@ -32,7 +32,7 @@ export const A = {
 };
 A.sel = A.s.pats[0].id;
 
-/** 音量は演奏の枠の数値の行（ParamGroup）が開いた直後に保存した値へ合わせる */
+/** 音量は「演奏」パネルの数値の行（ParamGroup）が開いた直後に保存した値へ合わせる */
 export const audio = new RmAudio(VOL_DEF);
 export const hist = new History();
 export const seq = new Sequencer({

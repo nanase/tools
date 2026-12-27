@@ -238,7 +238,7 @@ function measure(p: In, n: number, kind: 'start' | 'target' | 'push' = 'start') 
   return { b, m: m.get() };
 }
 
-describe('計算結果（出来事からの測定）', () => {
+describe('計算結果（操作からの測定）', () => {
   it('既定値: 最初からの整定 9.3 s、行き過ぎ 1.8 %', () => {
     const { m } = measure(PAGE, 400);
     expect(m.band).toBe(1);
@@ -249,7 +249,7 @@ describe('計算結果（出来事からの測定）', () => {
     expect(Math.abs(m.e)).toBeLessThan(1);
   });
 
-  it(`帯に入っても ${HOLD} s 留まるまでは整定時間を出さない`, () => {
+  it(`許容範囲に入っても ${HOLD} s 留まるまでは整定時間を出さない`, () => {
     expect(measure(PAGE, 150).m.ts).toBeNull();
   });
 
@@ -257,13 +257,13 @@ describe('計算結果（出来事からの測定）', () => {
     expect(measure(DEF, 400).m.ts).toBeCloseTo(14, 9);
   });
 
-  it('目標が動かない出来事は帯の下限を使い、立ち上がりを測らない', () => {
+  it('目標が動かない操作は許容範囲の下限を使い、立ち上がりを測らない', () => {
     const b = new Boat(PAGE),
       m = new Meter();
     for (let i = 0; i < 400; i++) b.step();
     b.push(2);
     m.begin('push', b.t, b.x, b.p.r);
-    /* 積分項がゆっくり戻すので、帯に入り直すまで 130 s ほどかかる */
+    /* 積分項がゆっくり戻すので、許容範囲に入り直すまで 130 s ほどかかる */
     for (let i = 0; i < 2000; i++) {
       b.step();
       m.sample(b.t, b.x, b.v);

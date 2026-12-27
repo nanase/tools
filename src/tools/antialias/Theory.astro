@@ -12,54 +12,54 @@ import { HISTORY, METHODS, NAME } from './data';
   <math display="block" set:html={`<mi>c</mi><mo>=</mo>${frac('<mn>1</mn>', '<mi>N</mi>')}${sumI('i')}<mi>f</mi>${parFixed(`<mi>x</mi><mo>+</mo>${symMi('o', 'i')}`)}`} />
 </div>
 <ul class="tl">
-  <li><math><mi>c</mi></math> は画素の色、<math><mi>f</mi></math> は景色の色、<math><mi>N</mi></math> は 1 画素の標本点の数、<math set:html={symMi('o', 'i')} /> は画素の中心から見た標本点の位置</li>
-  <li>1 画素の色を画素の中の 1 点だけで決めると、縁が画素の並びに沿った階段になる<Cite n={1} /></li>
-  <li>1 画素より細い線は、標本点に当たった所だけが描かれて途切れる</li>
-  <li>動くと縁が標本点をまたぐたびに色が飛び、ちらつく</li>
+  <li><math><mi>c</mi></math> は画素の色、<math><mi>f</mi></math> は景色の色、<math><mi>N</mi></math> は 1 画素のサンプル点の数、<math set:html={symMi('o', 'i')} /> は画素の中心から見たサンプル点の位置</li>
+  <li>1 画素の色を画素の中の 1 点だけで決めると、縁（エッジ）が画素の並びに沿った階段になる<Cite n={1} /></li>
+  <li>1 画素より細い線は、サンプル点に重なった部分だけが描かれて途切れる</li>
+  <li>動くと縁がサンプル点をまたぐたびに色が急に変わり、ちらつく</li>
 </ul>
 
-<h3>描く前に点を増やす（SSAA・MSAA）</h3>
+<h3>サンプル点を増やす（SSAA・MSAA）</h3>
 <div class="eqs">
   <math display="block" set:html={`<mi>c</mi><mo>=</mo>${sumI('k')}${frac(symMi('n', 'k'), '<mi>N</mi>')}${symMi('f', 'k')}${parFixed('<mi>x</mi>')}`} />
 </div>
 <ul class="tl">
-  <li>SSAA は最初の式のとおり <math><mi>N</mi></math> 点のどれでも色を計算するので、計算が <math><mi>N</mi></math> 倍になる</li>
-  <li>MSAA は物 <math><mi>k</mi></math> が覆う標本点の数 <math set:html={symMi('n', 'k')} /> だけを数え、物の色 <math set:html={symMi('f', 'k')} /> は画素の中心で 1 回だけ計算する<Cite n={2} /></li>
+  <li>SSAA は最初の式のとおり <math><mi>N</mi></math> 点すべてで色を計算するので、計算が <math><mi>N</mi></math> 倍になる</li>
+  <li>MSAA は物 <math><mi>k</mi></math> が覆うサンプル点の数 <math set:html={symMi('n', 'k')} /> だけを数え、物の色 <math set:html={symMi('f', 'k')} /> は画素の中心で 1 回だけ計算する<Cite n={2} /></li>
   <li>縁のない画素では物が 1 つなので、色の計算は 1 回で済む</li>
   <li>物の内側の模様や光の反射は画素の中心の 1 点で決まるので、ちらつきが残る</li>
 </ul>
 
-<h3>描いた後で縁を直す（FXAA・SMAA）</h3>
+<h3>描いた後で縁を補正する（FXAA・SMAA）</h3>
 <div class="eqs">
   <math display="block" set:html={`<mi>Y</mi><mo>=</mo><mn>0.299</mn><mi>R</mi><mo>+</mo><mn>0.587</mn><mi>G</mi><mo>+</mo><mn>0.114</mn><mi>B</mi>`} />
   <math display="block" set:html={`${symMi('Y', 'max')}<mo>−</mo>${symMi('Y', 'min')}<mo>≥</mo><mi>max</mi>${parFixed(`<mn>0.0312</mn><mo>,</mo><mspace width="0.3em"/><mn>0.125</mn>${symMi('Y', 'max')}`)}`} />
 </div>
 <ul class="tl">
-  <li>どちらも描き終えた画像の明るさ <math><mi>Y</mi></math> だけを見て、景色の形は使わない</li>
-  <li>FXAA は中央と上下左右の 5 画素の明るさの幅が下の式を満たす画素を縁とし、縁の向きに沿って端までたどる<Cite n={3} /></li>
-  <li>端からの近さに応じて、隣の画素の側へずらして読む</li>
+  <li>どちらも描き終えた画像の明るさ <math><mi>Y</mi></math> だけを使い、景色の形は使わない</li>
+  <li>FXAA は中央と上下左右の 5 画素で、明るさの最大と最小の差が下の式を満たす画素を縁とし、縁の向きに沿って端までたどる<Cite n={3} /></li>
+  <li>端に近いほど隣の画素の方へずらした位置の色を読む</li>
   <li>SMAA は縁を画素の境の線として探し、線の両端の曲がり方から L 字・Z 字の形を決める<Cite n={4} /><Cite n={5} /></li>
-  <li>形から元の斜めの線を推し量り、線が画素を切る台形の面積を混ぜる量にする</li>
-  <li>FXAA より縁だけを狙って混ぜるので、模様や文字がぼけにくい</li>
+  <li>形から元の斜めの線を推定し、線が画素から切り取る台形の面積を隣の色と混ぜる割合にする</li>
+  <li>FXAA よりも混ぜる範囲を縁に絞るので、模様や文字がぼけにくい</li>
   <li>描いた画像から消えた物は戻せず、途切れた細い線はつながらない</li>
 </ul>
 
-<h3>時間で点を増やす（TAA）</h3>
+<h3>時間方向にサンプル点を増やす（TAA）</h3>
 <div class="eqs">
   <math display="block" set:html={`${symMi('h', 't')}<mo>=</mo><mn>0.9</mn><mspace width="0.2em"/><mi>clamp</mi>${parFixed(`${symMi('h', 't−1')}${parFixed('<mi>x</mi><mo>−</mo><mi>v</mi>')}<mo>,</mo><mspace width="0.3em"/>${symMi('c', 'min')}<mo>,</mo><mspace width="0.3em"/>${symMi('c', 'max')}`)}<mo>+</mo><mn>0.1</mn><mspace width="0.2em"/>${symMi('c', 't')}`} />
 </div>
 <ul class="tl">
-  <li>フレームごとに標本点を画素の中で少しずらして 1 点で描き、<math set:html={symMi('c', 't')} /> とする<Cite n={6} /></li>
-  <li>前のフレームまでの結果 <math set:html={symMi('h', 't−1')} /> を、その点が動いた分 <math><mi>v</mi></math> だけずらして読み、今の 1 枚と混ぜる</li>
-  <li>何枚も重ねると点を増やしたのと同じになる</li>
-  <li>動いて隠れていた所が見えると、前の色が合わなくなる</li>
-  <li>そこで前の色を今の 1 枚の周り 3 × 3 画素の色の範囲 <math set:html={symMi('c', 'min')} />〜<math set:html={symMi('c', 'max')} /> に収めて、残像を減らす</li>
+  <li>フレームごとにサンプル点を画素の中で少しずらして 1 点で描き、<math set:html={symMi('c', 't')} /> とする<Cite n={6} /></li>
+  <li>前のフレームまでの結果 <math set:html={symMi('h', 't−1')} /> を、その点が動いた分 <math><mi>v</mi></math> だけずらして読み、今のフレームと混ぜる</li>
+  <li>何フレームも重ねると、サンプル点を増やしたのと同じになる</li>
+  <li>動きによって、隠れていた部分が見えると、前のフレームの色が合わなくなる</li>
+  <li>そこで前のフレームの色を今のフレームでその画素を中心とする 3 × 3 画素の色の範囲 <math set:html={symMi('c', 'min')} />〜<math set:html={symMi('c', 'max')} /> に収めて残像を減らす</li>
   <li>それでも動く物には残像が出て、ずらして読むので全体もややぼける</li>
 </ul>
 
 <h3>手法の年表</h3>
 <div class="tt-w"><table class="tt" id="aa-hist">
-  <thead><tr><th>年</th><th>手法</th><th>生まれたところ</th><th>解いたこと</th><th>残った弱点</th></tr></thead>
+  <thead><tr><th>年</th><th>手法</th><th>登場した論文や製品</th><th>特徴</th><th>残った弱点</th></tr></thead>
   <tbody>
     {METHODS.map((m) => {
       const h = HISTORY[m];
@@ -74,16 +74,16 @@ import { HISTORY, METHODS, NAME } from './data';
 <ul class="tl">
   <li>映像は CPU で描き、景色は 320 × 180 の座標で決める</li>
   <li>画素の大きさの設定に合わせた解像度で点ごとに色を計算する</li>
-  <li>細かな絵の場面では、動かない部分を初めに 1 回だけ描いておき、点ごとに読み取る</li>
-  <li>標本点の並びは Direct3D の標準の並び（2・4・8 点）<Cite n={7} /></li>
-  <li>計算結果の MSAA の回数は映像のすべての画素で数えた平均</li>
+  <li>細部の多い場面では、動かない部分を最初に 1 回だけ描いておき、点ごとに読み取る</li>
+  <li>サンプル点の配置は Direct3D の標準の配置（2・4・8 点）<Cite n={7} /></li>
+  <li>計算結果の MSAA の回数は、映像のすべての画素の平均</li>
   <li>FXAA は 3.11 の Quality の手順を簡略にし、縁をたどる歩幅は 1・1・1・1・1.5・2・2・2・2・4・8 画素</li>
-  <li>SMAA は縁の形（L 字・Z 字）の判定だけにし、斜めの形と、複数の標本点や時間方向との組み合わせは省いた</li>
+  <li>SMAA は縁の形（L 字・Z 字）の判定だけにし、斜めの形と、複数のサンプル点や時間方向との組み合わせは省いた</li>
   <li>SMAA で縁とみなす明るさの差は 0.1</li>
-  <li>TAA の標本点のずれはハルトン列（底 2 と 3）の 16 点をくり返す</li>
-  <li>TAA で点が動いた分は場面の作りから求める</li>
+  <li>TAA のサンプル点のずれはハルトン列（底 2 と 3）の 16 点を繰り返す</li>
+  <li>TAA で点が動いた分は場面の動きの計算から求める</li>
   <li>実際のゲームでは動きを表す画像（モーションベクトル）を描いて使う</li>
-  <li>使うメモリはなしとの比の目安で、SMAA は縁と混ぜる量の画像の分で 1.5 倍、TAA は前のフレームの分で 2 倍とした</li>
+  <li>メモリ使用量は「なし」との比の目安で、SMAA は縁の画像と混ぜる割合の画像の分で 1.5 倍、TAA は前のフレームの分で 2 倍とした</li>
   <li>年表の SSAA の 2000 年と MSAA の 2001 年は、家庭用の GPU に載った年</li>
 </ul>
 
@@ -95,5 +95,5 @@ import { HISTORY, METHODS, NAME } from './data';
   <Ref for="MLAA">A. Reshetov, “Morphological antialiasing,” <i>Proc. High Performance Graphics 2009</i>, pp. 109–116, 2009</Ref>
   <Ref for="SMAA">J. Jimenez, J. I. Echevarria, T. Sousa, D. Gutierrez, “SMAA: Enhanced subpixel morphological antialiasing,” <i>Computer Graphics Forum</i>, vol. 31, no. 2, pp. 355–364, 2012</Ref>
   <Ref for="TAA">B. Karis, “High quality temporal supersampling,” <i>Advances in Real-Time Rendering in Games</i>, SIGGRAPH 2014 course</Ref>
-  <Ref for="標本点の並び">Microsoft, “D3D11_STANDARD_MULTISAMPLE_QUALITY_LEVELS enumeration,” Direct3D 11 documentation</Ref>
+  <Ref for="サンプル点の配置">Microsoft, “D3D11_STANDARD_MULTISAMPLE_QUALITY_LEVELS enumeration,” Direct3D 11 documentation</Ref>
 </Refs>

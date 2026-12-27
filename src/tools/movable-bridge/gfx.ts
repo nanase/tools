@@ -1,4 +1,4 @@
-/** 立体の図を描く（WebGL2）。影の地図 → 水に映る絵 → 本番の絵 → 水面 →「しくみ」の線の順に描く */
+/** 立体図を描く（WebGL2）。シャドウマップ → 水に映る像 → 本番の描画 → 水面 →「しくみ」の線の順に描く */
 import { getGL2 } from '@lib/gfx/gl';
 import { programReady, startProgram } from '@lib/gfx/gl-program';
 import { add, clamp, ident, lookAt, type M4, mul, norm, ortho, persp, scl, sub, type V3 } from './math';

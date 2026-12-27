@@ -25,7 +25,7 @@ export interface View {
   /** 合わせる場所のまわりの、ピントの合った切り抜き。at は写真の中の範囲 [中心 x, 中心 y, 幅, 高さ] */
   piece: HTMLCanvasElement;
   at: Rect;
-  /** 写真の版。写真か昼夜が替わると変わる */
+  /** 写真の更新番号。写真か昼夜が替わると変わる */
   photo: string;
   /** 撮像素子に写る像（写真の向き） */
   face: HTMLCanvasElement;

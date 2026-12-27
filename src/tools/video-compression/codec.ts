@@ -11,15 +11,15 @@ export const MB = 16;
 /** 圧縮前のマクロブロック 1 つのビット数（RGB 各 8 ビット） */
 export const MB_BITS = MB * MB * 24;
 export type Kind = 'I' | 'P';
-/** 書き方: intra = コマごと、diff = 同じ場所との差、mc = 動き補償 */
+/** 記録方法: intra = コマごと、diff = 同じ場所との差、mc = 動き補償 */
 export type Method = 'intra' | 'diff' | 'mc';
 export const METHODS: readonly Method[] = ['intra', 'diff', 'mc'];
-/** マクロブロックの種類: 周りの画素から予測、前のコマから写して残差を足す、写すだけ */
+/** マクロブロックの種類: 周りの画素から予測、前のコマからコピーして残差を足す、コピーだけ */
 export const INTRA = 0,
   INTER = 1,
   SKIP = 2;
 
-/** 1 コマの絵。明るさ y と、縦横を半分に間引いた色差 u・v */
+/** 1 コマの画像。明るさ y と、縦横を半分に間引いた色差 u・v */
 export interface Pic {
   w: number;
   h: number;
@@ -138,7 +138,7 @@ const NB = 6,
 const AT = [0, 8, 128, 136, 256, 320],
   ROW = [16, 16, 16, 16, 8, 8];
 
-/** 1 面から n×n を写す。mx・my は 1/frac 画素で、画素の間は双線形で求める。絵の外は縁の画素を延ばす */
+/** 1 面から n×n をコピーする。mx・my は 1/frac 画素で、画素の間は双線形で求める。画像の外は縁の画素を延ばす */
 function copyPlane(
   s: Uint8Array,
   w: number,
@@ -173,7 +173,7 @@ function copyPlane(
     }
   }
 }
-/** 動き補償: 前のコマの、動きベクトルの分だけずれた所を写す */
+/** 動き補償: 前のコマの、動きベクトルの分だけずれた所をコピーする */
 function interMb(r: Pic, bx: number, by: number, mx: number, my: number, P: Float32Array): void {
   copyPlane(r.y, r.w, r.h, bx, by, 16, mx, my, 4, P, 0);
   copyPlane(r.u, r.w >> 1, r.h >> 1, bx >> 1, by >> 1, 8, mx, my, 8, P, 256);
@@ -208,7 +208,7 @@ const f8 = new Float64Array(64),
 const lambda = (step: number): number => 0.134 * step * step;
 /**
  * 残差 S − P を DCT し、幅 step で量子化して c に書く。round は切り上げの境目。
- * 書いても絵があまり良くならない 8×8 は 0 にする。返すのはビット数と、残る歪み（二乗和）
+ * 書いても画質があまり良くならない 8×8 は 0 にする。返すのはビット数と、残る歪み（二乗和）
  */
 function codeResidual(
   S: Float32Array,
@@ -329,7 +329,7 @@ interface Found {
   /** 差の合計に、ベクトルを書くビット数の重みを足した値 */
   cost: number;
 }
-/** 前のコマ r から、差とベクトルのビット数がいちばん小さい所を探す。(px, py) は隣から予測したベクトル、tries は初めに試すベクトル（1/4 画素） */
+/** 前のコマ r から、差とベクトルのビット数がいちばん小さい所を探す。(px, py) は隣から予測したベクトル、tries は最初に試すベクトル（1/4 画素） */
 function search(
   s: Pic,
   r: Pic,
@@ -415,8 +415,8 @@ export interface FrameOpts {
   step: number;
 }
 /**
- * 1 コマを符号化し、復号した絵を rec に書く。prev は前のコマの復号した絵で、なければ I フレームになる。
- * prevMv は前のコマの動きベクトル（動きの探索で初めに試す）
+ * 1 コマを符号化し、復号した画像を rec に書く。prev は前のコマの復号した画像で、なければ I フレームになる。
+ * prevMv は前のコマの動きベクトル（動きの探索で最初に試す）
  */
 export function encodeFrame(src: Pic, prev: Pic | null, prevMv: Int16Array | null, o: FrameOpts, rec: Pic): Coded {
   const cols = src.w / MB,
@@ -447,7 +447,7 @@ export function encodeFrame(src: Pic, prev: Pic | null, prevMv: Int16Array | nul
       skipDist = Number.POSITIVE_INFINITY,
       skipMv: readonly [number, number] = [0, 0];
     if (prev) {
-      /* 隣から予測したベクトルで写すだけで足りるなら、ほかを調べない */
+      /* 隣から予測したベクトルでコピーするだけで足りるなら、ほかを調べない */
       skipMv = o.method === 'mc' ? predictMv(c.mv, i, cols) : [0, 0];
       interMb(prev, bx, by, skipMv[0], skipMv[1], SK);
       skipDist = sseTo(SK);
@@ -486,7 +486,7 @@ export function encodeFrame(src: Pic, prev: Pic | null, prevMv: Int16Array | nul
       }
       const res = codeResidual(S, P, step, mode === INTRA ? 0.33 : 0.2, C);
       bRes = 3 + res.bits;
-      /* 書く量に見合うほど絵が良くならなければ、写すだけにする */
+      /* データ量に見合うほど画質が良くならなければ、コピーだけにする */
       if (skipDist + lam2 < res.dist + lam2 * (bMv + bRes)) mode = SKIP;
     }
     if (mode === SKIP) {
@@ -507,7 +507,7 @@ export function encodeFrame(src: Pic, prev: Pic | null, prevMv: Int16Array | nul
   return c;
 }
 
-/** マクロブロック i の予測を P に書く。done は復号中の絵で、フレーム内予測が隣の画素を読む */
+/** マクロブロック i の予測を P に書く。done は復号中の画像で、フレーム内予測が隣の画素を読む */
 function predictMb(c: Coded, i: number, prev: Pic | null, done: Pic, bx: number, by: number): void {
   if (c.mode[i] === INTRA || !prev) intraMb(done, bx, by, c.dir[i], P);
   else interMb(prev, bx, by, c.mv[i * 2], c.mv[i * 2 + 1], P);
@@ -516,14 +516,14 @@ const eachMb = (p: Pic, fn: (i: number, bx: number, by: number) => void): void =
   const cols = p.w / MB;
   for (let i = 0; i < (cols * p.h) / MB; i++) fn(i, (i % cols) * MB, Math.floor(i / cols) * MB);
 };
-/** 残差を足す前の、予測だけの絵。rec は同じコマの復号した絵 */
+/** 残差を足す前の、予測だけの画像。rec は同じコマの復号した画像 */
 export function predictFrame(c: Coded, prev: Pic | null, rec: Pic, out: Pic): void {
   eachMb(out, (i, bx, by) => {
     predictMb(c, i, prev, rec, bx, by);
     putMb(out, bx, by, P);
   });
 }
-/** 書いたデータだけから絵を戻す */
+/** 記録したデータだけから画像を復号する */
 export function decodeFrame(c: Coded, prev: Pic | null, step: number, out: Pic): void {
   eachMb(out, (i, bx, by) => {
     predictMb(c, i, prev, out, bx, by);

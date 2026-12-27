@@ -1,6 +1,6 @@
 /**
  * 結晶の中の光路の図の絵: 透き通った氷の結晶に、幅のある白い光を通す。光は波長ごとに同じ面の順で屈折させ、
- * 出た後の色の開きだけを SPREAD 倍に広げる（順と向きは計算のまま）
+ * 出た後の色の広がりだけを SPREAD 倍に広げる（順と向きは計算のまま）
  */
 import type { FigRay } from './figure';
 import { type Box, flock } from './flock';
@@ -286,7 +286,7 @@ export function figureSvg(R: FigRay, pop: Population, moon: boolean, small = fal
     inFront = front.get(R.path[0]),
     outFront = front.get(R.path[R.path.length - 1]);
 
-  /* ---- 板が回る軸（Lowitz の姿勢）: 結晶の外へ延ばした線と、回る向きの弧 ---- */
+  /* ---- 板が回る軸（ローウィッツの姿勢）: 結晶の外へ延ばした線と、回る向きの弧 ---- */
   const ax3 = R.axis && (dot(R.axis, V.cam) > 0 ? R.axis : ([-R.axis[0], -R.axis[1], -R.axis[2]] as V3)),
     axL = 1.42 * rad;
   let axFar = '',
@@ -478,7 +478,7 @@ export function figureSvg(R: FigRay, pop: Population, moon: boolean, small = fal
     words +=
       `<text x="${f1(ax)}" y="${f1(ay)}" text-anchor="${end ? 'end' : 'start'}">光源から</text>` +
       `<text class="xc" x="${f1(bx)}" y="${f1(by + 4)}" text-anchor="middle">目へ</text>` +
-      `<text x="14" y="368">破線の円は水平面</text>${beamOut && colored ? `<text x="546" y="368" text-anchor="end">色の開きは${SPREAD}倍</text>` : ''}`;
+      `<text x="14" y="368">破線の円は水平面</text>${beamOut && colored ? `<text x="546" y="368" text-anchor="end">色の広がりは ${SPREAD} 倍</text>` : ''}`;
   }
   return (
     `<defs>${defs}</defs>` +

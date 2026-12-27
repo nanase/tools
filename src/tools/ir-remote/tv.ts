@@ -53,18 +53,18 @@ export class Tv {
       this.on = !this.on;
       this.osd = 2;
       this.show = 'ch';
-      return this.on ? '電源が入りました' : '電源が切れました';
+      return this.on ? '電源が入りました。' : '電源が切れました。';
     }
-    if (!this.on) return 'テレビの電源が切れているので変わりません';
+    if (!this.on) return 'テレビの電源が切れているので変わりません。';
     this.osd = 3.2;
     if (n >= 1 && n <= 9) {
       this.ch = n;
       this.show = 'ch';
-      return `${n} チャンネルになりました`;
+      return `${n} チャンネルになりました。`;
     }
     this.vol = clamp(this.vol + (n === VOL_UP ? 1 : -1), 0, VOL_MAX);
     this.show = 'vol';
-    return `音量が ${this.vol} になりました`;
+    return `音量が ${this.vol} になりました。`;
   }
 
   /** 画面の絵を w × h に描く */

@@ -17,8 +17,8 @@
 - 予報の元: F. Espenak & J. Meeus, *Five Millennium Canon of Solar Eclipses: −1999 to +3000*, NASA/TP-2006-214141（2006）
 - 取得日: 2026-10-16
 - 利用条件: "Permission is freely granted to reproduce this data when accompanied by an acknowledgment: Eclipse Predictions by Fred Espenak (NASA's GSFC)"（[NASA SEcatalog](https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html)）
-- 出典表記: ページのフッタに "Eclipse Predictions by Fred Espenak, NASA's GSFC" を出す
-- 加工: ブラウザへ送るときに列を絞り（μ2 と tmin・tmax を除く）、数の並びに詰める（[pack.ts](pack.ts)）。値は変えない
+- 出典表記: ページのフッタに "Eclipse Predictions by Fred Espenak, NASA's GSFC" を表示する
+- 加工: ブラウザへ送るときに列を絞り（μ2 と tmin・tmax を除く）、数値の配列に詰める（[pack.ts](pack.ts)）。値は変えない
 
 ## 陸地（Natural Earth）
 
@@ -28,7 +28,7 @@
 - 出典: [Natural Earth](https://www.naturalearthdata.com/) の Physical Vectors の Land（[natural-earth-vector](https://github.com/nvkelso/natural-earth-vector) の GeoJSON）
 - 取得日: 2026-10-16
 - ライセンス: パブリックドメイン（"All versions of Natural Earth raster + vector map data found on this website are in the public domain."、[Terms of Use](https://www.naturalearthdata.com/about/terms-of-use/)）
-- 加工: 座標を 0.01° に丸めた整数の並びにした（[scripts/solar-eclipse-land.ts](../../../scripts/solar-eclipse-land.ts)）
+- 加工: 座標を 0.01° に丸めた整数の配列にした（[scripts/solar-eclipse-land.ts](../../../scripts/solar-eclipse-land.ts)）
 
 ## 観測地の地名
 
@@ -89,7 +89,7 @@ Natural Earth と Wikidata の部分には、出典表記の義務はありま�
 ### 日本の市の名前と読み
 
 - 出典: 総務省 [全国地方公共団体コード](https://www.soumu.go.jp/denshijiti/code.html) の「都道府県コード及び市区町村コード」（令和 6 年 1 月 1 日更新）の [Excel ファイル](https://www.soumu.go.jp/main_content/000925835.xlsx)
-  - 市の数は 792 で、[e-Stat の市区町村数](https://www.e-stat.go.jp/municipalities/number-of-municipalities)（政令市 20、市 772）と一致する
+  - 市の数は 792。[e-Stat の市区町村数](https://www.e-stat.go.jp/municipalities/number-of-municipalities)（政令市 20、市 772）と一致する
 - ライセンス: [公共データ利用規約（第 1.0 版）](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0)（PDL1.0）
   - 総務省のサイトの[著作権について](https://www.soumu.go.jp/menu_kyotsuu/policy/tyosaku.html)による
   - CC BY 4.0 と互換
@@ -114,7 +114,7 @@ Natural Earth と Wikidata の部分には、出典表記の義務はありま�
   - [Admin 0 – Countries](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/) 5.1.1（`ne_10m_admin_0_countries.zip`）
   - ファイルは <https://naciscdn.org/naturalearth/10m/cultural/> から取得
 - ライセンス: パブリックドメイン
-  - 日本語名・英語名（`NAME_JA`・`NAME_EN`）は、Natural Earth が Wikidata（CC0）から取ったもの
+  - 日本語名・英語名（`NAME_JA`・`NAME_EN`）は、Natural Earth が Wikidata（CC0）から取得したもの
 - 出典表記: 不要。付けるなら「Made with Natural Earth.」
 
 [Terms of Use](https://www.naturalearthdata.com/about/terms-of-use/) の原文（抜粋）:
@@ -149,10 +149,10 @@ Natural Earth と Wikidata の部分には、出典表記の義務はありま�
 - 読みは表の半角カナをひらがなにした
 - 位置は P05 の施設分類「本庁」（コード 1）のうち、名前が「〇〇市役所」の施設
   - 同じ都道府県の中で名前で探す。政令指定都市の市役所は区のコードで入っているため
-  - 鎌ケ谷市は「鎌ケ谷市役所」と「鎌ヶ谷市役所」の 2 件がある。総務省の表と同じ書き方の方を使う
+  - 鎌ケ谷市は「鎌ケ谷市役所」と「鎌ヶ谷市役所」の 2 件がある。総務省の表と同じ表記の方を使う
   - 石狩市役所は芽室町のコードにも入っている。石狩市のコードの方を使う
 
-本庁が P05 にない市・P05 の本庁が今の本庁でない市は、市の公式サイトに載っている市役所の所在地を確かめて（2026-10-16）、次の位置を使いました。
+本庁が P05 にない市と、P05 の本庁が今の本庁でない市は、市の公式サイトで市役所の所在地を確認し（2026-10-16）、次の位置を使いました。
 
 | 市 | 使った位置 | 理由 |
 | --- | --- | --- |
@@ -165,15 +165,15 @@ Natural Earth と Wikidata の部分には、出典表記の義務はありま�
 | 潟上市 | Wikidata の座標 | 今の市役所（天王字棒沼台226-1）が P05 にない |
 | 安芸市 | Wikidata の座標 | 2024 年 1 月に本庁が土居82-1 の新庁舎へ移った。P05 の本庁は矢ノ丸の旧庁舎 |
 
-北名古屋市は西庁舎と東庁舎（熊之庄御榊60、約 2 km 東）のどちらが本庁かを確かめられていません。
+北名古屋市は西庁舎と東庁舎（熊之庄御榊60、約 2 km 東）のどちらが本庁かを確認できていません。
 
 安芸市の Wikidata には座標が 2 つあります。国土地理院の逆ジオコーダで「土居」に入る方を使いました。
 
-P05 は 2022 年 4 月時点のデータです。P05 の位置は Wikidata の市の座標と比べて確かめました（2026-10-16）。
+P05 は 2022 年 4 月時点のデータです。P05 の位置は Wikidata の市の座標と比べて確認しました（2026-10-16）。
 
 - 1 km 以上離れていたのは 18 市
 - 志布志市と安芸市は市役所が移っていた（上の表）
-- 残る 16 市は、P05 の本庁の住所が市の公式サイトの市役所の所在地と同じだった
+- 残る 16 市は P05 の本庁の住所が市の公式サイトの市役所の所在地と同じだった
 - 1 km 未満の市と、Wikidata の座標も古い市は、移転を見つけられていない
 
 ### 加工（世界）
@@ -183,21 +183,21 @@ P05 は 2022 年 4 月時点のデータです。P05 の位置は Wikidata の�
   - 規模の順位 `SCALERANK` が 0〜2 の都市
   - `SCALERANK` が 3 で、人口 `POP_MAX` が 50 万人以上の都市
   - `SCALERANK` が 4 で、`POP_MAX` が 200 万人以上の都市
-- 落とした都市:
+- 除いた都市:
   - 日本の都市（`ADM0_A3` が JPN）。日本の市と重ねないため
   - Jinxi（中国）。日本語名が別の町（錦渓鎮）になっているため
 - 表示名は `NAME_JA`
   - 中国・台湾・韓国・北朝鮮・香港・マカオの都市は末尾の「市」「特別市」「広域市」を外した（北京市 → 北京、ソウル特別市 → ソウル）
-  - 直した名前: アスタナ（ヌル-スルタン）、キーウ（キエフ）、ブリュッセル（ブリュッセル＝ヴィル）、フナフティ（フナフティ島）、マルキョク（マルキョク州）、哈密（伊州区）
+  - 修正した名前: アスタナ（ヌル-スルタン）、キーウ（キエフ）、ブリュッセル（ブリュッセル＝ヴィル）、フナフティ（フナフティ島）、マルキョク（マルキョク州）、哈密（伊州区）
 - 読みはカタカナの名前をひらがなにした
   - 「・」「＝」は除いた。検索は読みの前方一致のため
   - 「〇〇市」（クウェート市など）は「〇〇し」にした
   - 漢字の都市名 52 件と「ワシントンD.C.」は、日本で使う読みをこのリポジトリで付けた（廈門 → あもい、高雄 → たかお など）
 - 英語名は `NAME_EN` を ASCII にした（São Paulo → Sao Paulo）
-  - 直した名前: Tampico（Ciudad Madero Tamaulipas）、Hami（Yizhou）、Astana（Nur-Sultan）
-- 国名は都市の `ADM0_A3` で `ne_10m_admin_0_countries` の `NAME_JA` を引いた
-  - 南スーダン（都市は SSD、国の表は SDS）を合わせた
-  - ロングイェールビーン（SJM）は、国の表で含まれるノルウェーにした
+  - 修正した名前: Tampico（Ciudad Madero Tamaulipas）、Hami（Yizhou）、Astana（Nur-Sultan）
+- 国名は都市の `ADM0_A3` で `ne_10m_admin_0_countries` の `NAME_JA` から取得した
+  - 南スーダンはコードが違う（都市は SSD、国の表は SDS）ので対応させた
+  - ロングイェールビーン（SJM）は国の表で含まれるノルウェーにした
   - 短い名前にした国: アメリカ、中国、台湾、韓国、北朝鮮、タイ、モンゴル、マリ、コソボ、南アフリカ
 
 ### 使わなかったデータ
@@ -206,4 +206,4 @@ P05 は 2022 年 4 月時点のデータです。P05 の位置は Wikidata の�
 | --- | --- |
 | [国土数値情報 市区町村役場データ（P34）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P34.html) 2014 年度版 | 使用許諾条件が「非商用」 |
 | [国土数値情報 市町村役場等及び公的集会施設データ（P05）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P05.html) 2010 年版 | 使用許諾条件が「非商用」 |
-| [国土数値情報 国・都道府県の機関データ（P28）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P28-2022.html) 2022 年度版 | 使用許諾条件が「非商用」。東京都庁の位置は Wikidata から取った |
+| [国土数値情報 国・都道府県の機関データ（P28）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-P28-2022.html) 2022 年度版 | 使用許諾条件が「非商用」。東京都庁の位置は Wikidata から取得した |

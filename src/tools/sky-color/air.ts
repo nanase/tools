@@ -1,6 +1,6 @@
 /**
  * 惑星の大気（DOM に依存しない）。球の大気を、分子・ちり・オゾンの 3 つの柱で表す。長さは km、係数は 1/km。
- * 値の出どころは SOURCES.md
+ * 値の出典は SOURCES.md
  */
 import AERO from './aerosol.json';
 import { NANG } from './grid';

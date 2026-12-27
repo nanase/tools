@@ -45,14 +45,14 @@ export interface PickDef {
 }
 export interface KindDef {
   name: string;
-  /** 図の札 */
+  /** 図のラベル */
   short: string;
   g: Group;
   knobs: readonly KnobDef[];
   picks?: readonly PickDef[];
 }
 
-const LEVEL = { k: 'level', name: 'レベル', sub: '出口の大きさ', v: 0.5 } as const;
+const LEVEL = { k: 'level', name: 'レベル', sub: '出力レベル', v: 0.5 } as const;
 const drive = (name: string, sub: string, gain: number, level: number): KindDef => ({
   name,
   short: name,
@@ -68,9 +68,9 @@ const mod = (name: string, sub: string, rate: number, depth: number, mix = true)
   short: name,
   g: 'mod',
   knobs: [
-    { k: 'rate', name: 'レート', sub: '揺れの速さ · 0 で 0.08 Hz、10 で 4.8 Hz', v: rate },
+    { k: 'rate', name: 'レート', sub: '変調の速さ · 0 で 0.08 Hz、10 で 4.8 Hz', v: rate },
     { k: 'depth', name: 'デプス', sub, v: depth },
-    ...(mix ? [{ k: 'mix', name: 'ミックス', sub: '揺らした音を元の音に混ぜる量', v: 0.5 }] : []),
+    ...(mix ? [{ k: 'mix', name: 'ミックス', sub: '変調した音を元の音に混ぜる量', v: 0.5 }] : []),
   ],
 });
 export const KINDS: Record<Kind, KindDef> = {
@@ -91,7 +91,7 @@ export const KINDS: Record<Kind, KindDef> = {
       {
         k: 'mode',
         name: 'モード',
-        sub: 'オートは弾く強さで山が動く · ペダルは踏む位置で決める',
+        sub: 'オートは弾く強さでピークが動く · ペダルは踏み込む位置でピークを決める',
         v: 'auto',
         choices: [
           ['auto', 'オート'],
@@ -100,17 +100,17 @@ export const KINDS: Record<Kind, KindDef> = {
       },
     ],
     knobs: [
-      { k: 'pedal', name: 'ペダル', sub: '山の周波数 · 0 で 380 Hz、10 で 2.3 kHz', v: 0.5 },
-      { k: 'sens', name: 'センス', sub: 'オートで、弾く強さに対する山の動きの大きさ', v: 0.6 },
+      { k: 'pedal', name: 'ペダル', sub: 'ピーク周波数 · 0 で 380 Hz、10 で 2.3 kHz', v: 0.5 },
+      { k: 'sens', name: 'センス', sub: 'オートでの、弾く強さに対するピークの動きの大きさ', v: 0.6 },
     ],
   },
-  od: drive('オーバードライブ', '高い音を増幅して頭を丸め、元の音に足す', 0.5, 0.5),
-  ds: drive('ディストーション', '大きく増幅して平らに切る', 0.6, 0.4),
-  fuzz: drive('ファズ', '上下がそろわない形に歪ませる', 0.75, 0.2),
-  chorus: mod('コーラス', '遅れの揺れの幅', 0.35, 0.45),
+  od: drive('オーバードライブ', '高い音を増幅して波形の山を丸め、元の音に足す', 0.5, 0.5),
+  ds: drive('ディストーション', '大きく増幅して波形の山を平らに切る', 0.6, 0.4),
+  fuzz: drive('ファズ', '波形を上下非対称に歪ませる', 0.75, 0.2),
+  chorus: mod('コーラス', '遅延時間の揺れの幅', 0.35, 0.45),
   phaser: mod('フェイザー', '谷の動く幅', 0.2, 0.6),
-  flanger: mod('フランジャー', '遅れの揺れの幅', 0.25, 0.6),
-  trem: mod('トレモロ', '大きさの揺れの幅', 0.6, 0.5, false),
+  flanger: mod('フランジャー', '遅延時間の揺れの幅', 0.25, 0.6),
+  trem: mod('トレモロ', '音量の揺れの幅', 0.6, 0.5, false),
   dly: {
     name: 'ディレイ',
     short: 'ディレイ',
@@ -119,7 +119,7 @@ export const KINDS: Record<Kind, KindDef> = {
       {
         k: 'time',
         name: 'タイム',
-        sub: 'くり返す間隔',
+        sub: '繰り返す間隔',
         v: 0.38,
         min: 50,
         max: 1000,
@@ -128,8 +128,8 @@ export const KINDS: Record<Kind, KindDef> = {
         dig: 0,
         scale: 1000,
       },
-      { k: 'fb', name: 'リピート', sub: 'くり返す音を戻す量 · 上げるほど長く残る', v: 0.35, max: 9 },
-      { k: 'mix', name: 'ミックス', sub: 'くり返す音の大きさ', v: 0.3 },
+      { k: 'fb', name: 'リピート', sub: '遅らせた音を入力へ戻す量 · 上げるほど長く残る', v: 0.35, max: 9 },
+      { k: 'mix', name: 'ミックス', sub: '繰り返す音の音量', v: 0.3 },
     ],
   },
   spring: {
@@ -138,7 +138,7 @@ export const KINDS: Record<Kind, KindDef> = {
     g: 'amb',
     knobs: [
       { k: 'decay', name: 'ディケイ', sub: '残響の長さ', v: 0.5 },
-      { k: 'mix', name: 'ミックス', sub: '残響の大きさ', v: 0.25 },
+      { k: 'mix', name: 'ミックス', sub: '残響の音量', v: 0.25 },
     ],
   },
   room: {
@@ -147,7 +147,7 @@ export const KINDS: Record<Kind, KindDef> = {
     g: 'amb',
     knobs: [
       { k: 'decay', name: 'ディケイ', sub: '残響の長さ', v: 0.5 },
-      { k: 'mix', name: 'ミックス', sub: '残響の大きさ', v: 0.25 },
+      { k: 'mix', name: 'ミックス', sub: '残響の音量', v: 0.25 },
     ],
   },
 };
@@ -194,11 +194,11 @@ export const FIXED: Record<Fixed, KindDef> = {
     ],
     knobs: [
       { k: 'vol', name: 'ボリューム', sub: 'ギターのボリューム · 下げると小さく、少しこもる', v: 1 },
-      { k: 'tone', name: 'トーン', sub: 'コンデンサで高い音を逃がす量 · 下げるほど丸い音', v: 1 },
+      { k: 'tone', name: 'トーン', sub: '高い音をコンデンサで逃がす · 下げるほど丸い音', v: 1 },
       {
         k: 'cable',
         name: 'ケーブル',
-        sub: 'ギターからアンプまでの長さ · 長いほど容量が増え、共振が下がる',
+        sub: 'ギターからアンプまでの長さ · 長いほど容量が増え、共振周波数が下がる',
         v: 3,
         min: 1,
         max: 10,
@@ -217,7 +217,7 @@ export const FIXED: Record<Fixed, KindDef> = {
       {
         k: 'type',
         name: '種類',
-        sub: '増幅の段の数とゲインの範囲',
+        sub: '増幅段の数とゲインの範囲',
         v: 'clean',
         choices: [
           ['clean', 'クリーン'],
@@ -227,11 +227,11 @@ export const FIXED: Record<Fixed, KindDef> = {
       },
     ],
     knobs: [
-      { k: 'gain', name: 'ゲイン', sub: '増幅の段に入れる大きさ · 上げるほど歪む', v: 0.35 },
-      { k: 'bass', name: 'ベース', sub: 'トーンの回路の低い音', v: 0.5 },
-      { k: 'mid', name: 'ミドル', sub: 'トーンの回路の中ほどの音 · 下げると谷が深くなる', v: 0.5 },
-      { k: 'treble', name: 'トレブル', sub: 'トーンの回路の高い音', v: 0.6 },
-      { k: 'master', name: 'マスター', sub: '出力段に入れる大きさ · 上げると出力段も歪む', v: 0.5 },
+      { k: 'gain', name: 'ゲイン', sub: '増幅段への入力レベル · 上げるほど歪む', v: 0.35 },
+      { k: 'bass', name: 'ベース', sub: 'トーン回路の低音', v: 0.5 },
+      { k: 'mid', name: 'ミドル', sub: 'トーン回路の中音 · 下げると中音がさらに引っ込む', v: 0.5 },
+      { k: 'treble', name: 'トレブル', sub: 'トーン回路の高音', v: 0.6 },
+      { k: 'master', name: 'マスター', sub: '出力段への入力レベル · 上げると出力段も歪む', v: 0.5 },
     ],
   },
   cab: {
@@ -242,7 +242,7 @@ export const FIXED: Record<Fixed, KindDef> = {
       {
         k: 'type',
         name: 'スピーカ',
-        sub: 'なしはアンプの出力をそのまま聴く',
+        sub: '「なし」はアンプの出力をそのまま聴く',
         v: '1x12',
         choices: [
           ['off', 'なし'],
@@ -265,13 +265,13 @@ export const FIXED: Record<Fixed, KindDef> = {
       {
         k: 'level',
         name: 'レベル',
-        sub: 'マイクの音量 · 音色のプリセットはどれも同じくらいの大きさになる値',
+        sub: 'マイクの音量 · プリセットでは、どの音色も同じくらいの音量になる値',
         v: 0.5,
       },
       {
         k: 'fb',
         name: 'フィードバック',
-        sub: 'スピーカの音が弦を揺らす強さ · 歪んだ大きな音で、弦が鳴り続ける',
+        sub: 'スピーカの音が弦を揺らす強さ · 歪んだ大きな音で弦が鳴り続ける',
         v: 0,
       },
     ],

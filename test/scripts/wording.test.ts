@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { ALLOW, type Allow } from '../../scripts/wording/allow';
 import { checkFile } from '../../scripts/wording/check';
 import { extract, JA } from '../../scripts/wording/extract';
-import { pageIds, pageOf, readPending, targetFiles } from '../../scripts/wording/files';
+import { pageIds, pageOf, targetFiles } from '../../scripts/wording/files';
 import { commaNote, PATTERNS, readRules, WORDING } from '../../scripts/wording/rules';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -22,26 +22,15 @@ const hits = (path: string, src: string): string[] =>
   checkFile(path, src, rules).map((f) => `${f.level} ${f.line} ${f.found}`);
 
 describe('リポジトリの文言', () => {
-  /* ファイルごとの結果をまとめて求め、下の 3 つの試験で使う */
+  /* ファイルごとの結果をまとめて求め、下の 2 つの試験で使う */
   const used = new Set<Allow>(),
-    errors = new Map<string, string[]>();
-  for (const f of files) {
-    const xs = checkFile(f, read(f), rules, { errorsOnly: true, used });
-    if (xs.length)
-      errors.set(
-        f,
-        xs.map((x) => `${f}:${x.line} ${x.found} → ${x.use}`),
-      );
-  }
-  const pending = readPending(root);
+    errors: string[] = [];
+  for (const f of files)
+    for (const x of checkFile(f, read(f), rules, { errorsOnly: true, used }))
+      errors.push(`${f}:${x.line} ${x.found} → ${x.use}`);
 
-  it('使わない語がない（未対応の一覧にあるファイルを除く）', () => {
-    const skip = new Set(pending);
-    expect([...errors].filter(([f]) => !skip.has(f)).flatMap(([, xs]) => xs)).toEqual([]);
-  });
-
-  it('未対応の一覧に、直し終えたファイルが残っていない（bun run wording --done で外す）', () => {
-    expect(pending.filter((f) => !errors.has(f))).toEqual([]);
+  it('使わない語がない', () => {
+    expect(errors).toEqual([]);
   });
 
   it('例外に、どこにも当たらない項目がない', () => {

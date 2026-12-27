@@ -209,7 +209,7 @@ describe('聞こえやすさの見積もり', () => {
     expect(echoQuality(-7, 2)).toBeGreaterThan(echoQuality(-7, 20));
   });
 
-  it('帯は、塔の近くで濃く、山の陰で薄い', () => {
+  it('聞こえる範囲のバーは、塔の近くで濃く、山の陰で薄い', () => {
     const a = at(2),
       cells = rangeBand(a.r),
       v = (km: number) => cells[Math.floor((km / a.terrain.km) * CELLS)].v;

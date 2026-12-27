@@ -1,10 +1,10 @@
 /**
  * 曲の演奏の規則（DOM に依存しない）: 楽譜の音（1 声部）を、奏者（player.ts）が吹く音の列にする。
- *  - 時刻: 拍ごとにテンポと楽句の弧を掛けて秒にする。楽句の終わりで少し延ばし、曲の終わりの 2 拍を遅くする
+ *  - 時刻: 拍ごとにテンポとフレーズの弧を掛けて秒にする。フレーズの終わりで少し延ばし、曲の終わりの 2 拍を遅くする
  *    （Friberg ほか 2006 の Phrase arch・Punctuation・Final ritardando）。フェルマータは音を 1.75 倍に延ばす
  *  - 長さ: スラーの中は次の音までつなぎ、舌で区切る音は楽譜の長さの 0.85 倍、スタッカートは 0.5 倍、テヌートは 0.97 倍
- *  - 息継ぎ: 楽句の終わりで休符もスラーもなく次の音へ続くときは、音を短くして息を吸う間を作る
- *  - 強弱: 楽譜の記号と松葉（または曲ごとの予定）に、楽句の弧と、高い音ほど大きく（High loud）を足す。
+ *  - 息継ぎ: フレーズの終わりで休符もスラーもなく次の音へ続くときは、音を短くして息を吸う間を作る
+ *  - 強弱: 楽譜の記号と松葉（または曲ごとの予定）に、フレーズの弧と、高い音ほど大きく（High loud）を足す。
  *    dB（mf = 0）を、奏者の強弱（0 = pp 〜 1 = ff）に直す。行き先の記号のない松葉は、その間だけ ±4 dB 動いて元の段へ戻る
  *  - 舌: アクセントとスタッカートは「タ」、弱い音・テヌート・遅い曲は「ダ」。同じ高さの音へのスラーはタイとしてつなぐ
  *  - トリル: 調号に合わせた上の隣の音から、1 秒に 8 音で音の 3/4 まで交互に吹き、残りを元の音で延ばす
@@ -17,12 +17,12 @@ import type { PNote } from './player';
 import type { Piece, PieceData } from './score';
 import type { ScoreNote } from './scores/types';
 
-/** 表情: 楽譜どおり（テンポと強弱の目安だけ）か、楽句の弧と揺らぎを付けるか */
+/** 表情: 楽譜どおり（テンポと強弱の目安だけ）か、抑揚と揺らぎを付けるか */
 export type Expr = 'plain' | 'phrase';
 
 export interface Performance {
   notes: PNote[];
-  /** 秒 → 拍、拍 → 秒（曲の頭を 0 s とする） */
+  /** 秒 → 拍、拍 → 秒（曲の先頭を 0 s とする） */
   beatAt: (sec: number) => number;
   secAt: (beat: number) => number;
 }
@@ -133,10 +133,10 @@ export function performPiece(pc: Piece, data: PieceData, tempo: number, expr: Ex
     bEnd = Math.max(...src.map((x) => x.t + x.d)),
     pLen = pc.phraseBars * pc.meter,
     pOff = data.bars.length ? ((data.bars[0] % pc.meter) + pc.meter) % pc.meter : 0,
-    /** 拍 b の楽句の中の位置（0〜1） */
+    /** 拍 b のフレーズの中の位置（0〜1） */
     phraseX = (b: number) => ((((b - pOff) % pLen) + pLen) % pLen) / pLen;
 
-  /* ---------- 時刻: 拍 → 秒の表（1/48 拍ごと）。楽句の弧で中ほどを速く、終わりの 2 拍を遅く ---------- */
+  /* ---------- 時刻: 拍 → 秒の表（1/48 拍ごと）。フレーズの弧で中ほどを速く、終わりの 2 拍を遅く ---------- */
   const DB = 1 / 48,
     nb = Math.ceil((bEnd - b0) / DB) + 1,
     secs = new Float64Array(nb + 1),
@@ -147,7 +147,7 @@ export function performPiece(pc: Piece, data: PieceData, tempo: number, expr: Ex
       return k;
     };
   secs[0] = LEAD;
-  /* 拍は増える一方なので、テンポの変化の表は先頭から順に進めて引く（変化の多い MIDI でも表を頭から探さない） */
+  /* 拍は増える一方なので、テンポの変化の表は先頭から順に進めて引く（変化の多い MIDI でも表を先頭から探さない） */
   let qi = 0,
     q = pc.qpm;
   for (let i = 1; i <= nb; i++) {
@@ -155,7 +155,7 @@ export function performPiece(pc: Piece, data: PieceData, tempo: number, expr: Ex
     while (qi < qmap.length && b >= qmap[qi][0]) q = qmap[qi++][1];
     secs[i] = secs[i - 1] + (60 / (q * tempo) / speed(b)) * DB;
   }
-  /* 止まる時間: フェルマータ（音の 0.75 倍）、楽句の終わり（表情を付けるとき 0.06 s） */
+  /* 止まる時間: フェルマータ（音の 0.75 倍）、フレーズの終わり（表情を付けるとき 0.06 s） */
   const pauses: [number, number][] = [];
   const base = (b: number): number => {
     const x = Math.min(nb, Math.max(0, (b - b0) / DB)),
@@ -198,7 +198,7 @@ export function performPiece(pc: Piece, data: PieceData, tempo: number, expr: Ex
   let inSlur = false,
     next = lcgNr(7);
   const rnd = () => next() - 0.5;
-  /** 楽句の境目（拍） */
+  /** フレーズの境目（拍） */
   const crosses = (a: number, b: number): boolean => {
     const k = Math.floor((b - pOff + 1e-6) / pLen);
     return k > Math.floor((a - pOff + 1e-6) / pLen) && b > b0 + 1e-6;
@@ -213,7 +213,7 @@ export function performPiece(pc: Piece, data: PieceData, tempo: number, expr: Ex
       next = nx ? secAt(nx.t) : end,
       span = Math.max(dur, next - t);
     if (x.slurOn) inSlur = true;
-    /* 次の音へ休符なしで続くか、そこで楽句が変わるか */
+    /* 次の音へ休符なしで続くか、そこでフレーズが変わるか */
     const tied = !!nx && nx.t <= x.t + x.d + 1e-6,
       slurNext = inSlur && !x.slurOff && tied && inRange(nx.n) !== n;
     if (x.slurOff) inSlur = false;
@@ -230,7 +230,7 @@ export function performPiece(pc: Piece, data: PieceData, tempo: number, expr: Ex
       d = Math.max(D_MIN, Math.min(dur * r, span - GAP_MIN));
       if (!nx) d = dur;
     }
-    /* 息継ぎ: 楽句の終わりで、スラーでなく休符もなく次の音へ続くとき */
+    /* 息継ぎ: フレーズの終わりで、スラーでなく休符もなく次の音へ続くとき */
     if (tied && !slurNext && nx && crosses(x.t, nx.t))
       d = Math.max(D_MIN, Math.min(d, span - Math.min(BREATH, span / 3)));
     const note: PNote = {
@@ -271,7 +271,7 @@ export function performPiece(pc: Piece, data: PieceData, tempo: number, expr: Ex
     }
     out.push(note);
   }
-  /* ばらつきで前の音の終わりを越えないように、前の音の span を次の音の頭までにそろえる */
+  /* ばらつきで前の音の終わりを越えないように、前の音の span を次の音の出だしまでにそろえる */
   for (let i = 0; i + 1 < out.length; i++) {
     const a = out[i],
       s = out[i + 1].t - a.t;

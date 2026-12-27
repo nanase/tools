@@ -57,7 +57,7 @@ export function openDrainFig(): string {
         rect(x, 37, 34, 30, CHIP.top) +
         rect(x + 3, 40, 28, 24, CHIP.well) +
         rect(x + 3, 40, 28, 1.6, CHIP.lip) +
-        /* 線から下りる枝は線の色。閉じると、枝からグランドまでの経路がその機器の色になる */
+        /* 線から下りる配線は線の色。閉じると、その配線からグランドまでの経路がその機器の色になる */
         `<g class="i2c-h-tap${closed ? ' i2c-h-on' : ''}"><path class="i2c-h-l i2c-h-flat" d="M${c} 25.5V38"/><circle cx="${c}" cy="25.5" r="3.6" fill="currentColor"/></g>` +
         `<g class="i2c-h-path${closed ? ' i2c-h-on' : ''}"><path class="i2c-h-l i2c-h-flat" d="M${c} 38V46"/>` +
         gnd(c, 55) +

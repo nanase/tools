@@ -17,7 +17,7 @@ export const LIMIT: ParamDef = {
   notation: 'plain',
   sig: 3,
   inputmode: 'decimal',
-  bad: '読めない値です（例 40）',
+  bad: '数値を入力してください（例: 40）。',
   fix: (v) => {
     const c = Math.min(60, Math.max(20, v)),
       w = Math.round(c * 2) / 2;
@@ -44,10 +44,10 @@ export type FormatSel = (typeof FORMATS)[number][0];
 /** 減色した PNG を候補に入れるか */
 export const QUANTS = [
   ['on', '使う', '色を 256 色以下に減らした PNG も候補にする'],
-  ['off', '使わない', 'PNG は元の色のまま（可逆）だけ'],
+  ['off', '使わない', 'PNG の候補は元の色のまま（可逆）だけにする'],
 ] as const;
 
-/** 透明な所を塗る色（透明を持てない JPEG と、PSNR を測るとき） */
+/** 透明な所を塗る色（透明を扱えない JPEG と、PSNR を測るとき） */
 export const BGS = [
   ['white', '白', '透明な所を白で塗る'],
   ['black', '黒', '透明な所を黒で塗る'],
@@ -56,14 +56,14 @@ export type Bg = (typeof BGS)[number][0];
 
 /** PSNR を測る色 */
 export const KINDS = [
-  ['rgb', 'RGB', 'R・G・B の 3 チャンネルの差で測る'],
-  ['y', 'Y', '明るさ（JFIF の Y）の差だけで測る'],
+  ['rgb', 'RGB', 'R・G・B の 3 チャンネルの差で計算する'],
+  ['y', 'Y', '明るさ（JFIF の Y）の差だけで計算する'],
 ] as const;
 export type Kind = (typeof KINDS)[number][0];
 
 /** 画像の表示 */
 export const VIEWS = [
-  ['opt', '最適化後', '選んだ候補をブラウザで戻した画像'],
+  ['opt', '最適化後', '選んだ候補をブラウザで復号した画像'],
   ['org', '元', '元の画像'],
   ['diff', '差', '最適化後と元の差（灰色が差 0）'],
 ] as const;

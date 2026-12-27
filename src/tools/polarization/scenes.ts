@@ -80,7 +80,7 @@ export const TEXTURES: Readonly<Record<SceneId, readonly Texture[]>> = {
   sky: [{ file: 'sky' }],
   screen: [{ file: 'desk' }, { file: 'screen' }],
 };
-/** 振動の印を出す明るさの下限 */
+/** 振動のマークを表示する明るさの下限 */
 export const GLOWS: Readonly<Record<SceneId, number>> = { pond: 0.0005, shop: 0.004, sky: 0.03, screen: 0.004 };
 
 /** 泳ぐ鯉。場所・向き・尾の振りの位相 */

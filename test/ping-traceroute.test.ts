@@ -183,7 +183,7 @@ describe('途中で消えるパケット', () => {
             .svg.match(/translate\(([\d.]+) ([\d.]+)\)/)
             ?.slice(1) ?? []
         ).map(Number);
-    /* 消える直前の封筒と、消えた印が同じ所にある（印は 4 px 上に描く） */
+    /* 消える直前の封筒と、消えた位置の × が同じ所にある（× は 4 px 上に描く） */
     const [x0, y0] = at((s?.t1 ?? 0) - 1e-6),
       [x1, y1] = at((s?.t1 ?? 0) + 1e-6);
     expect(Math.abs(x0 - x1)).toBeLessThan(1);
@@ -223,7 +223,7 @@ describe('今のパケットの説明', () => {
     for (const s of lost) {
       const v = story('ping', s, s.t1 + 0.01);
       expect(v.m).toBe(s.p.steps.at(-1)?.m);
-      expect(v.say).toContain('消えた');
+      expect(v.say).toContain('失われた');
     }
   });
 });

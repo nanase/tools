@@ -1,5 +1,5 @@
 /**
- * ヴァイオリンのページの入口: 弓・左手・胴・部屋の入力 → 弓と弦と胴の模型（Worker）→ 図・弓の状態・胴の応答・
+ * ヴァイオリンのエントリポイント: 弓・左手・胴・部屋の入力 → 弓と弦と胴のモデル（Worker）→ 図・弓の状態・胴の応答・
  * 音の波形・計算結果・音。弦を押すと、その位置を押さえて弓で弾き続ける（「弓を離す」まで）。曲は Worker が演奏する
  */
 
@@ -70,7 +70,7 @@ const noteName = (n: number) => {
 /** 起動を終えたか（数値の行は作るときにも変化を知らせるので、それまでは何もしない） */
 let started = false;
 const audio = new ViolinAudio();
-const NO_SOUND = '音を出せませんでした';
+const NO_SOUND = '音を出せませんでした。';
 const sndMsg = (s: string) => txt('#snd-msg', s);
 
 const view = choice<'top' | 'player'>('view', () => showView());
@@ -284,7 +284,7 @@ const midiBox = new MidiBox(
 );
 
 /* ---------- 弓の値 ---------- */
-/** 松脂の静止と動きの摩擦係数の差（模型の値） */
+/** 松脂の静止と動きの摩擦係数の差（モデルの値） */
 const DMU = MU_S - MU_INF;
 /**
  * 弓圧の下限の目安 [N]: Schoonderwaldt ほか (2008) が測った F_min β²（弓速によらない）を β² で割る。
@@ -430,7 +430,7 @@ function drawBody(): void {
   html('#b-axes', b.axes);
   bodyCursor();
 }
-/** 弾いている音の部分音の印（音が変わったときだけ描き直す） */
+/** 弾いている音の部分音のマーク（音が変わったときだけ描き直す） */
 function bodyPartials(n: number): void {
   const r = Math.round(n * 2) / 2;
   if (r === bodyNote) return;
@@ -494,7 +494,7 @@ const scoreCache = new PieceCache<Piece, PieceData>((pc) =>
 );
 /**
  * 曲の小節と時間。時間は表情を付けない演奏（楽譜どおり、テンポ 100 %）で求め、最初の音を 0 秒とする
- * （楽句の弧と揺らぎで変わる長さは 1 % 未満）。弱起の音は拍が負で、小節 1 に入る
+ * （抑揚と揺らぎで変わる長さは 1 % 未満）。弱起の音は拍が負で、小節 1 に入る
  */
 const lineOf = (pc: Piece, d: PieceData): Line => {
   const perf = performPiece(pc, d, 'plain', 1),
@@ -514,7 +514,7 @@ async function showLine(): Promise<void> {
   const d = await scoreCache.get(pc);
   if (player.revision !== rev) return;
   if (d) transport.setLine(lineOf(pc, d));
-  else sndMsg('曲を読み込めませんでした');
+  else sndMsg('曲を読み込めませんでした。');
 }
 function syncPlay(): void {
   $<HTMLButtonElement>('#liftBtn').disabled = !M.bowing;
@@ -527,7 +527,7 @@ function syncPlay(): void {
 }
 /** 音の準備と曲の読み込みを待っている弾き始め */
 const gate = new StartGate();
-/** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null。弾き始めを取りやめたら（live が false）、知らせずに null */
+/** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null。弾き始めを中止したら（live が false）、知らせずに null */
 async function loadPiece(live: () => boolean): Promise<{ pc: Piece; data: PieceData } | null> {
   const ok = await audio.ready();
   if (!live()) return null;
@@ -544,20 +544,20 @@ async function loadPiece(live: () => boolean): Promise<{ pc: Piece; data: PieceD
   const data = await scoreCache.get(pc);
   if (!live()) return null;
   if (!data) {
-    sndMsg('曲を読み込めませんでした');
+    sndMsg('曲を読み込めませんでした。');
     return null;
   }
   return { pc, data };
 }
 /**
- * 演奏の位置の拍から演奏する（0 は曲の頭から。途中からは、その拍より前のひと弾きと音符を Worker が飛ばし、
+ * 演奏の位置の拍から演奏する（0 は曲の先頭から。途中からは、その拍より前のひと弓と音符を Worker が飛ばし、
  * その拍で弾いている音は途中から弾く）。待つ間の操作は弾き始めたあとの同じ操作と同じにする: 押し直し・手で弾く・
- * 曲やパートの選び直しは取りやめ、位置を動かしたら動かした先から弾く
+ * 曲やパートの選び直しは中止し、位置を動かしたら動かした先から弾く
  */
 async function startPiece(): Promise<void> {
-  /* 待つ間に押し直したときと、取りやめたときは、始めない */
+  /* 待つ間に押し直したときと、中止したときは始めない */
   const loaded = await gate.start(loadPiece);
-  /* 曲を読み込む間に計算の Worker が壊れたら、始めない（知らせは onBroken が出している） */
+  /* 曲を読み込む間に計算の Worker が壊れたら、始めない（メッセージは onBroken が表示している） */
   if (!loaded || P || audio.broken) return;
   const { pc, data } = loaded;
   /* 手で当てていた弓は曲に代わるので、「弾いています」を消す */
@@ -590,7 +590,7 @@ function retempo(): void {
   if (P) audio.retempo(expr.value, tempo);
 }
 audio.onDone = () => {
-  /* 止めたあとに届いた知らせでは、残した位置を頭に戻さない */
+  /* 止めた後に届いたメッセージでは、残した位置を先頭に戻さない */
   if (!P) return;
   P = null;
   transport.stopped(true);
@@ -603,7 +603,7 @@ audio.onPieceFail = () => {
   audio.manual(manualMsg());
   sndMsg(NO_SOUND);
 };
-/* 計算の Worker が壊れたら、曲と弓をやめて知らせ、図を止めた状態に戻す */
+/* 計算の Worker が壊れたら、曲と弓を止めてメッセージを表示し、図を止めた状態に戻す */
 audio.onBroken = () => {
   breakPiece();
   lift();

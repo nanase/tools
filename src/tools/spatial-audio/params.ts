@@ -34,7 +34,7 @@ function num<K extends string>(
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (x) => sig(x, 3), view: show, step: show, text: (x) => `${show(x)} ${unit}` },
-    bad: `数を入れてください（例 ${sig(v, 3)}）`,
+    bad: `数値を入力してください（例: ${sig(v, 3)}）。`,
     pre: o.pre ?? [],
   };
 }
@@ -67,7 +67,7 @@ export const SPACE: (ParamDef & { k: SKey })[] = [
   num('h', '天井の高さ', 'm', 2, 30, 2.6, [...linList(2, 6, 0.1), ...linList(6.5, 30, 0.5)], {
     sub: '屋内の床から天井まで',
   }),
-  num('refl', '反射', '%', 0, 95, 45, linList(0, 95, 5), { sub: '地面・壁・天井で跳ね返る音の割合（音圧）' }),
+  num('refl', '反射', '%', 0, 95, 45, linList(0, 95, 5), { sub: '地面・壁・天井で反射する音の割合（音圧）' }),
   num('t60', '残響時間', 's', 0.1, 6, 0.6, [...linList(0.1, 2, 0.1), ...linList(2.2, 6, 0.2)], {
     sub: '響きが 60 dB 小さくなるまでの時間',
     log: true,
@@ -79,7 +79,7 @@ export type VKey = 'svol';
 export const SRC_VOL: (ParamDef & { k: VKey })[] = [
   num('svol', '選んだ音源の音量', 'dB', -30, 20, 0, linList(-30, 20, 1), {
     signed: true,
-    sub: '音源ごとの大きさに足す値',
+    sub: '音源ごとの音量に加える値',
   }),
 ];
 

@@ -76,7 +76,7 @@ export const barrel = (r: number, l: number): Mesh =>
     for (const z of [0.12, 0.5]) m.rod([0, 0, l * (1 - z * 0.1)], [0, 0, l * (1 - z * 0.1) + 0.02], r * 1.16, G, 20);
     m.rod([-r * 1.4, 0, -0.05], [r * 1.4, 0, -0.05], r * 0.7, G, 14, r * 0.7, true);
   });
-/** 油圧の棒。先が z = 0、根元が下 */
+/** 油圧シリンダーのロッド。先が z = 0、根元が下 */
 export const piston = (r: number, l: number): Mesh =>
   made((m) => {
     m.rod([0, 0, -l], [0, 0, 0], r, G, 14, r, true);

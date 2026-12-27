@@ -21,7 +21,7 @@
 /* カイロの種類で入れ替わる要素。隠しても場所を取っておく */
 #cw [aria-hidden=true]:is(.seg,.cw-key,#cw-surf-k){visibility:hidden}
 
-/* 枠の並び。スマホは釣り合いと操作を先に置き、操作の結果がすぐ上のグラフに出るようにする */
+/* パネルの並び。スマホは釣り合いと操作を先に置き、操作の結果がすぐ上のグラフに表示されるようにする */
 .cw-top,.cw-low{display:grid;gap:18px 16px;grid-template-columns:minmax(0,1fr)}
 .cw-balp{order:-1;display:flex;flex-direction:column}
 @media (--pc){

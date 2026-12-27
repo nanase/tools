@@ -1,7 +1,7 @@
 /**
- * ギターのページの入口: 弦・弾き方・胴・部屋の入力 → 弦と胴の模型 → 指板の図・計算結果・胴の応答・音の波形・音。
+ * ギターのページのエントリポイント: 弦・弾き方・胴・部屋の入力 → 弦と胴のモデル → 指板の図・計算結果・胴の応答・音の波形・音。
  * 弦を押すと、そのフレットを押さえて弾く。曲の演奏は先の音を少しずつ AudioWorklet へ予約する。
- * 模型は model.ts、図は view.ts、演奏と指板からの発音は play.ts、コードの枠は chord-box.ts、MIDI 機器の入力は midi.ts にあり、
+ * モデルは model.ts、図は view.ts、演奏と指板からの発音は play.ts、コードのパネルは chord-box.ts、MIDI 機器の入力は midi.ts にあり、
  * ここでつなぐ
  */
 
@@ -107,9 +107,9 @@ const mat = choice<string>('mat', (v) => {
 const wood = choice<string>('wood', () => rebuild());
 const tool = choice<string>('tool', () => renderOut());
 const nz = choice<string>('nz', () => {});
-/* 弦の共鳴（次に弾いた音から効く。音の波形は描き直す） */
+/* 弦の共鳴（次に弾いた音から反映する。音の波形は描き直す） */
 const symc = choice<string>('sym', () => renderOut());
-/* 曲のビブラート（まだ予約していない音から効く） */
+/* 曲のビブラート（まだ予約していない音から反映する） */
 const vib = choice<string>('vib', () => {});
 const roomView = bindRoom({
   dist: () => V.dist,
@@ -146,7 +146,7 @@ const V = {
 };
 const audio = new GuitarAudio();
 
-/* ---------- 模型 ---------- */
+/* ---------- モデル ---------- */
 const { M, modes, posOf, posAll, pluckSpec, msgOf, handFrets, panOf, slidePan, retune, rebuild } = createModel({
   S,
   V,
@@ -215,12 +215,12 @@ function syncStrRows(): void {
   P2.update('T', { v: Number(Ta.toFixed(1)) });
   P2.set('d', Number((sp.d * 1000).toFixed(3)), { silent: true });
   P2.set('T', Number(sp.T.toFixed(1)), { silent: true });
-  /* 手で決める間の注意は行の印に出す（演奏の枠に文を出し入れしない） */
+  /* 手で決める間の注意は行のアイコンに出す（演奏のパネルに文を出し入れしない） */
   P2.note(
     'T',
     tm.value === 'auto'
       ? `${tuningOf(tun.value).name}の調弦に合わせた値`
-      : '張力を手で決めているため、音程がずれることがあります',
+      : '張力を手で決めているため、音程がずれることがあります。',
   );
 }
 
@@ -327,7 +327,7 @@ const { chordRetune, releaseChord, holdFret, estimate } = createChordBox({
   playing: () => playing(),
 });
 
-/* テンポと音量（演奏中も効く） */
+/* テンポと音量（演奏中も反映する） */
 movePlayStore();
 new ParamGroup<PlayKey>([TEMPO, outVol(VOL0)], (v, k) => {
   V.tempo = v.tempo;
@@ -335,7 +335,7 @@ new ParamGroup<PlayKey>([TEMPO, outVol(VOL0)], (v, k) => {
   /* 生成時の 1 回目（k なし）は、演奏の操作を作る前 */
   if (k) transport.refresh();
 });
-/* 曲のビブラートの幅と速さ（まだ予約していない音から効く） */
+/* 曲のビブラートの幅と速さ（まだ予約していない音から反映する） */
 const PV = new ParamGroup<'vw' | 'vh'>([VIB_W, VIB_HZ], () => {});
 
 /* ---------- 演奏 ---------- */

@@ -30,7 +30,7 @@ export interface Pos {
   s: number;
   rate: number;
 }
-/** 画面へ知らせる間隔 [標本] */
+/** 画面へ状態を送る間隔 [サンプル] */
 const REPORT = 512;
 
 /** 針の動きから音を作る。ワークレットの外（検査）でも動く */
@@ -84,7 +84,7 @@ export class Pickup {
     }
   }
 
-  /** 1 つの壁の、いまの標本の音 */
+  /** 1 つの壁の、いまのサンプルの音 */
   private wall(c: Wall, fresh: boolean): number {
     const { z, q, last } = this,
       h = this.groove.trace(c, this.s) * (c ? -1 : 1),

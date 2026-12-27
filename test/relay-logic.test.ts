@@ -222,7 +222,7 @@ describe('順序回路', () => {
     expect(s.R.R1.a).toBe(false);
     expect(s.R.R2.a).toBe(true);
   });
-  it('T フリップフロップ: 押すたびにランプが入り切りする', () => {
+  it('T フリップフロップ: 押すたびにランプのオンとオフが切り替わる', () => {
     const s = mk('tff');
     const seen: boolean[] = [];
     for (let i = 0; i < 4; i++) {
@@ -232,7 +232,7 @@ describe('順序回路', () => {
     }
     expect(seen).toEqual([true, false, true, false]);
   });
-  it('ブザー: 動作の間、入り切りを繰り返して音の出来事が続く', () => {
+  it('ブザー: 動作の間、オン・オフを繰り返して音のイベントが続く', () => {
     const s = mk('buzz');
     const ev = s.advance(200);
     const on = ev.filter((e) => e.k === 'on').length;

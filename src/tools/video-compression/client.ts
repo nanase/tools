@@ -1,4 +1,4 @@
-/** 動画の圧縮: 映像と書くデータを並べて動かし、押したブロックの写し元と残差を開く */
+/** 動画の圧縮: 映像と記録するデータを並べて再生し、クリックしたブロックの参照元と残差を開く */
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice, choice } from '@lib/ui/choice';
 import { $, $$, setText } from '@lib/ui/dom';
@@ -19,7 +19,7 @@ initToolPage();
 /** 1 コマを見せる時間と、最後のコマで止まる時間（秒）。実際の速さ（1 秒 15 コマ）では目で追えない */
 const HOLD = 0.17,
   REST = 1.4,
-  /** 書くデータの映像が切り替わる時間（秒） */
+  /** 記録するデータの映像が切り替わる時間（秒） */
   FADE = 0.45;
 const src = $<HTMLCanvasElement>('#vc-src'),
   res = $<HTMLCanvasElement>('#vc-res'),
@@ -37,24 +37,24 @@ let pics: readonly Pic[] = [],
   picked = -1,
   mode: Mode = 'mc',
   wait = 0,
-  /** 書くデータの映像の切り替わり（0 → 1） */
+  /** 記録するデータの映像の切り替わり（0 → 1） */
   fade = 1,
   faded = 0,
   /** 映像を読み込んでいる間と、読み込めなかった後。busy の文を残す */
   loading = false;
 
-/* ---------- 1 コマ分の絵 ---------- */
+/* ---------- 1 コマ分の画像 ---------- */
 const im = { cur: sheet(), prev: sheet(), pred: sheet(), diff: sheet() },
-  /** 書くデータの映像と、切り替える前のその映像 */
+  /** 記録するデータの映像と、切り替える前のその映像 */
   now = sheet(),
   old = sheet(),
   pred = newPic(W, H);
-/** im に入っているコマ。まだなければ null。fresh でなければ、条件を替える前の絵 */
+/** im に入っているコマ。まだなければ null。fresh でなければ、条件を替える前の画像 */
 let shown: { coded: Coded; rec: Pic; n: number; of: number; mode: Mode; fresh: boolean } | null = null;
 const outdate = (): void => {
   if (shown) shown.fresh = false;
 };
-/** 見ているコマの絵を用意する。まだ計算できていなければ、前の絵のままにする */
+/** 見ているコマの画像を用意する。まだ計算できていなければ、前の画像のままにする */
 function prepare(): void {
   if (shown?.fresh && shown.n === at && shown.mode === mode) return;
   const t = engine.tracks[mode],
@@ -107,11 +107,11 @@ function detail(): void {
     cv = $<HTMLCanvasElement>('#vc-bc');
   block(cv, c, i, im, shown.mode === 'diff');
   const shift = [toward(c.mv[i * 2], '左', '右'), toward(c.mv[i * 2 + 1], '上', '下')].filter(Boolean).join('、'),
-    from = c.mode[i] === INTRA ? '周りから予測' : `写し元は${shift || '同じ場所'}`;
+    from = c.mode[i] === INTRA ? '周りから予測' : `参照元は${shift || '同じ場所'}`;
   cv.setAttribute('aria-label', `${from}。${c.mode[i] === SKIP ? 'スキップ' : `残差 ${c.bRes[i]} ビット`}`);
 }
 
-/* ---------- 書き方ごとの量 ---------- */
+/* ---------- 記録方法ごとの量 ---------- */
 const rows = new Map(METHODS.map((m) => [m, $(`#vc-sum [data-m="${m}"]`)])),
   bytes = (m: Method): number => engine.tracks[m].coded.reduce((s, c) => s + (c?.bits ?? 0), 0) / 8,
   ready = (m: Method): boolean => pics.length > 0 && engine.tracks[m].got === pics.length;
@@ -194,7 +194,7 @@ function pick(i: number): void {
   seek(at);
 }
 
-/* ---------- 書き方と条件 ---------- */
+/* ---------- 記録方法と条件 ---------- */
 function show(m: Mode): void {
   old.getContext('2d')?.drawImage(now, 0, 0);
   mode = m;
@@ -223,7 +223,7 @@ let turn = 0,
   /** ファイルを選ぶか、場面を選ぶたびに進める。場面を選んだら、読んでいる途中のファイルはやめる */
   fileTurn = 0;
 const menu = new PickMenu<SceneId>($('#vc-scene'), (v) => void choose(v));
-/** 新しい映像を初めから見せる */
+/** 新しい映像を最初から見せる */
 function begin(p: readonly Pic[], v: SceneId | 'file', name: string): void {
   pics = p;
   scene = v;
@@ -231,7 +231,7 @@ function begin(p: readonly Pic[], v: SceneId | 'file', name: string): void {
   at = RM.matches ? Math.min(5, p.length - 1) : 0;
   picked = -1;
   loading = false;
-  /* ファイルを見ている間は、どの場面にも印を付けない */
+  /* ファイルを見ている間は、どの場面も選択中にしない */
   menu.set(v as SceneId);
   setText(menu.btn, name);
   setText('#vc-raw', `${kb(p.length * RAW)} KB`);

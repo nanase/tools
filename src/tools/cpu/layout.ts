@@ -128,7 +128,7 @@ export const LAYOUTS: Record<Kind, Layout> = {
   },
 };
 
-/** バスへの線: [名前, 出どころか] */
+/** バスへの線: [名前, 読み出し元か] */
 export const STUBS: readonly [string, boolean][] = [
   ['n', true],
   ['in', true],
@@ -140,7 +140,7 @@ export const STUBS: readonly [string, boolean][] = [
   ['Ai', false],
   ['Bi', false],
 ];
-/** バスへの線の両端。出どころは箱からバスへ、行き先はバスから箱へ */
+/** バスへの線の両端。読み出し元は箱からバスへ、書き込み先はバスから箱へ */
 export function stubPts(L: Layout, key: string, isSrc: boolean): readonly [Pt, Pt] {
   const p = L.stub[key],
     b: Pt = L.bus.d === 'h' ? [p[0], L.bus.at] : [L.bus.at, p[1]];

@@ -7,14 +7,14 @@ import { type Cand, codeOf, leaves } from './model';
 import { TY, type Ty } from './params';
 import { draw, P, PLANE, xAt } from './parts';
 
-/* 図の枠（縦横比を固定する）の幅・高さと、拡大の上限 */
+/* 図の領域（縦横比を固定する）の幅・高さと、拡大の上限 */
 export const BOX_W = 462,
   BOX_H = 200;
 const MAX_S = 1.75,
   /** 図の左右・上下に空ける長さ。左右には端子が入る */
   MX = 28,
   MY = 4,
-  /** 端子の中心の、枠の端からの距離 */
+  /** 端子の中心の、領域の端からの距離 */
   TX = 12;
 
 /* 基板・配線・はんだの色。テーマで変えない */
@@ -35,7 +35,7 @@ const labY = (it: Item): number => LAB[it.k] ?? (it.k === 'can' ? 10.5 + 13.5 * 
 const circle = (q: Pt, r: number, fill: string) =>
   `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${r}" fill="${fill}"/>`;
 
-/** 図の範囲を画面に移して、枠に収まる倍率と、原点の位置を求める */
+/** 図の範囲を画面に移して、領域に収まる倍率と、原点の位置を求める */
 function fitBox(p: Plan) {
   const cs = [P(0, 0), P(p.w, 0), P(0, -p.h), P(p.w, -p.h)],
     us = cs.map((q) => q[0]),
@@ -61,8 +61,8 @@ function labelOf(c: Cand, ty: Ty): string {
 }
 
 /**
- * 候補 c の回路の図。枠の縦横比は本数・つなぎ方によらず同じで、図は枠に収まるように拡大・縮小して中央に置く。
- * 両端の端子は枠の左右に置く
+ * 候補 c の回路の図。領域の縦横比は本数・つなぎ方によらず同じで、図は領域に収まるように拡大・縮小して中央に置く。
+ * 両端の端子は領域の左右に置く
  */
 export function circuitSvg(c: Cand, ty: Ty): string {
   const p = planOf(c, ty),

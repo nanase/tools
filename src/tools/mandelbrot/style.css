@@ -1,4 +1,4 @@
-/* マンデルブロ集合のページ。図とその上に重ねる部品・浮かぶ枠は、図の色に合わせてテーマに依らない暗い地にする */
+/* マンデルブロ集合のページ。図とその上に重ねる部品・フローティングパネルは、図の色に合わせてテーマによらず背景を暗くする */
 .mb-stage{position:relative;border-radius:var(--r);overflow:hidden;background:var(--vf-black);user-select:none;-webkit-user-select:none;--mb-glass:rgba(14,16,18,.86);--mb-edge:var(--vf-edge);--mb-ink:var(--vf-ink);--mb-ink2:#a6aeb4;--mb-led:#e8833a}
 .mb-box{position:relative}
 #mb-cv{display:block;width:100%;aspect-ratio:16/10;touch-action:none;cursor:grab;outline:none}
@@ -30,7 +30,7 @@
 .mb-mark::before,.mb-mark::after{content:"";position:absolute;background:var(--mb-led)}
 .mb-mark::before{left:7px;top:0;width:2px;height:15px}
 .mb-mark::after{top:7px;left:0;width:15px;height:2px}
-/* 浮かぶ枠 */
+/* フローティングパネル */
 .mb-flt{background:var(--mb-glass);border:1px solid var(--mb-edge);border-radius:10px;padding:8px 10px;color:var(--mb-ink);font-size:13px;backdrop-filter:blur(4px)}
 .mb-flt[hidden]{display:none}
 .mb-fcol{position:absolute;right:8px;top:50px;display:flex;flex-direction:column;gap:8px;width:244px;max-height:calc(100% - 100px);overflow:auto;scrollbar-width:none;pointer-events:none}
@@ -66,7 +66,7 @@
 .mb-stage.fs-on .mb-box{flex:1;min-height:0}
 .mb-stage.fs-on #mb-cv{height:100%;aspect-ratio:auto}
 #mb-how canvas{aspect-ratio:172/104}
-/* スマートフォン: 図を正方形にし、浮かぶ枠は図の下に並べる */
+/* スマートフォン: 図を正方形にし、フローティングパネルは図の下に並べる */
 @media (--max-720){
   #mb-cv{aspect-ratio:1}
   .mb-tr{top:46px;left:8px;right:8px;justify-content:flex-start}
@@ -77,7 +77,7 @@
   .mb-strip{position:static;margin:0 8px 8px}
   .mb-fcol .mb-pad{max-width:300px;margin:0 auto}
 }
-/* スマートフォンの全画面: 浮かぶ枠は図の下に並べず、図の下側に重ねる */
+/* スマートフォンの全画面: フローティングパネルは図の下に並べず、図の下側に重ねる */
 @media (--max-720){
   .mb-stage.fs-on .mb-fcol{position:absolute;top:auto;left:8px;right:8px;bottom:52px;max-height:50%;padding:0;overflow:auto}
   .mb-stage.fs-on .mb-ju{position:absolute;left:8px;bottom:52px;width:160px;margin:0}

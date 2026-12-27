@@ -1,6 +1,6 @@
 /**
  * サンプルのコード進行（このツールのために書いたもの。記法は song.ts の parseChords）。
- * どれも一般に知られた進行の型で、特定の曲を写したものではない
+ * どれも一般に知られた進行の型で、特定の曲を再現したものではない
  */
 import { type GtrId, type KeysId, type Meter, parseChords, parseKey, type Song, type StyleId } from './song';
 

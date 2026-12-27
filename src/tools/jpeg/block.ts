@@ -1,4 +1,4 @@
-/** 選んだブロックの途中の値（表示用）: 標本・DCT 係数・量子化・ジグザグ順・記号とビット列・復号した画素 */
+/** 選んだブロックの途中の値（表示用）: サンプル値・DCT 係数・量子化・ジグザグ順・記号とビット列・復号した画素 */
 import { dequantIdct, fdct, toSample } from '@lib/imgfmt/jpeg/dct';
 import type { Encoded } from '@lib/imgfmt/jpeg/encoder';
 import { prevBlock } from '@lib/imgfmt/jpeg/encoder';
@@ -12,7 +12,7 @@ export interface BlockInfo {
   /** 成分の中のブロックの位置 */
   bx: number;
   by: number;
-  /** 標本（自然順） */
+  /** サンプル値（自然順） */
   px: Uint8Array;
   /** DCT 係数 F(u, v) */
   F: Float64Array;

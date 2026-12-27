@@ -4,26 +4,26 @@
 
 | データ | ファイル | ライセンス |
 | --- | --- | --- |
-| [高さ](#高さlola) | [height8.png](../../../public/moon/height8.png) | パブリックドメイン |
-| [模様の色](#模様の色lroc-wac) | [color8.jpg](../../../public/moon/color8.jpg) | パブリックドメイン |
+| [標高](#標高lola) | [height8.png](../../../public/moon/height8.png) | パブリックドメイン |
+| [月面の色](#月面の色lroc-wac) | [color8.jpg](../../../public/moon/color8.jpg) | パブリックドメイン |
 | [地名](#地名) | [features.json](features.json)・[features.meta.json](features.meta.json) | CC BY-SA 4.0 |
 | [月食の一覧](#月食の一覧nasa-の五千年月食目録) | [eclipses.json](../../../public/moon/eclipses.json) | NASA の利用条件（謝辞を添えれば複製可） |
 
-ページのフッタには次の出典表記を出します。
+ページのフッタには次の出典表記を表示します。
 
-- "NASA's Scientific Visualization Studio"（高さと模様の色）
+- "NASA's Scientific Visualization Studio"（標高と月面の色）
 - "Eclipse Predictions by Fred Espenak, NASA's GSFC"（月食の一覧）
-- 地名の日本語名はウィキペディア日本語版（CC BY-SA 4.0）から取ったこと（[地名](#地名)）
+- 地名の日本語名はウィキペディア日本語版（CC BY-SA 4.0）から取得したこと（[地名](#地名)）
 
-## 高さと模様の色（NASA SVS の CGI Moon Kit）
+## 標高と月面の色（NASA SVS の CGI Moon Kit）
 
 どちらも NASA Scientific Visualization Studio（SVS）の [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/)（Ernie Wright、2019 年公開）のファイルから作ります。[scripts/moon-textures.ts](../../../scripts/moon-textures.ts) で作ります。
 
 ```sh
-bun run data:moon-textures [置き場]
+bun run data:moon-textures [保存先]
 ```
 
-置き場は元のファイルを置くリポジトリの外のディレクトリです。ファイルがなければ SVS からダウンロードします。
+保存先は元のファイルを置くディレクトリで、リポジトリの外にします。ファイルがなければ SVS からダウンロードします。
 
 - 取得日: 2026-10-22
 - ライセンス: パブリックドメイン
@@ -33,7 +33,7 @@ SVS の[ヘルプ](https://svs.gsfc.nasa.gov/help/)の原文（抜粋）:
 
 > All of our content is in the public domain (unless otherwise noted), meaning that it is free to download, use, and redistribute for whatever purposes you see fit.
 
-### 高さ（LOLA）
+### 標高（LOLA）
 
 - 元のファイル: [ldem_16.tif](https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/ldem_16.tif)（5760×2880、1° あたり 16 画素）
 - 元データ: Lunar Reconnaissance Orbiter（LRO）の Lunar Orbiter Laser Altimeter（LOLA）の格子データ（2019 年春の版）。PDS の Geosciences Node にあるもの
@@ -48,30 +48,30 @@ SVS の[ヘルプ](https://svs.gsfc.nasa.gov/help/)の原文（抜粋）:
   - 読み戻した値と元の平均の差は最大 5 m（丸めの分）
   - 範囲は −6.27〜+6.91 km
 
-### 模様の色（LROC WAC）
+### 月面の色（LROC WAC）
 
 - 元のファイル: [lroc_color_16bit_srgb_4k.tif](https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/lroc_color_16bit_srgb_4k.tif)（4096×2048、16 ビットの sRGB、LZW 圧縮）
   - SVS の 2025 年 12 月の版の色の地図
 - 元データ: LRO Camera（LROC）の Wide Angle Camera（WAC）の [Hapke Normalized WAC Mosaic](https://wms.lroc.asu.edu/lroc/view_rdr/WAC_HAPKE)
   - 643 nm を赤、566 nm を緑、415 nm を青にしている
-  - 露出と白の釣り合いを人の目に近づけている
-  - 緯度 70° より極側は、LOLA の反射率の地図（LDAM、白黒）で埋めている
+  - 露出とホワイトバランスを人の目に近づけている
+  - 緯度 70° より極側は LOLA の反射率の地図（LDAM、白黒）で埋めている
 
 加工:
 
-- 高さと同じ範囲・画素数（1600×1440）にした
-- sRGB を線形の光の強さに直し、画素の重なりの面積で平均（箱フィルタ）してから、8 ビットの sRGB に丸めた
-- このリポジトリの JPEG 符号器（[src/lib/imgfmt/jpeg/encoder.ts](../../lib/imgfmt/jpeg/encoder.ts)）で、ベースライン・品質 85・4:2:0・ハフマン表は出現回数から作る、で JPEG にした
+- 標高と同じ範囲・画素数（1600×1440）にした
+- sRGB を線形の光の強さに変換し、画素の重なりの面積で平均（箱フィルタ）してから、8 ビットの sRGB に丸めた
+- このリポジトリの JPEG エンコーダ（[src/lib/imgfmt/jpeg/encoder.ts](../../lib/imgfmt/jpeg/encoder.ts)）で、ベースライン・品質 85・4:2:0・出現回数から作ったハフマン表で JPEG にした
 
 ## 地名
 
-地名のラベルのデータです。[features.json](features.json) にあり、[scripts/moon-features.ts](../../../scripts/moon-features.ts) で作ります。使った版は [features.meta.json](features.meta.json) にも書いてあります。
+地名のラベルのデータです。[features.json](features.json) にあり、[scripts/moon-features.ts](../../../scripts/moon-features.ts) で作ります。使ったバージョンは [features.meta.json](features.meta.json) にも書いてあります。
 
 ```sh
-bun run data:moon-features [置き場]
+bun run data:moon-features [保存先]
 ```
 
-features.json は、ウィキペディアの日本語名を含むため、全体を [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ja) で配布します。
+features.json はウィキペディアの日本語名を含むため、全体を [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ja) で配布します。
 
 - 使うとき・再配布するときは下の「日本語名」の出典表記を付ける
 - 改変したものも CC BY-SA 4.0 で配布する（継承）
@@ -82,7 +82,7 @@ features.json は、ウィキペディアの日本語名を含むため、全体
 
 | 要素 | 中身 |
 | --- | --- |
-| 日本語名 | ウィキペディアの一覧の名前。ないものは `null`（画面では英語名を出す） |
+| 日本語名 | ウィキペディアの一覧の名前。ないものは `null`（画面では英語名を表示する） |
 | 英語名 | IAU の名前（Mare Imbrium、Copernicus） |
 | 緯度・経度 | 中心。度で小数 2 桁。経度は東が正の −180〜180 |
 | 直径 | km で小数 1 桁 |
@@ -105,7 +105,7 @@ features.json は、ウィキペディアの日本語名を含むため、全体
 
 ### 日本語名（ウィキペディア）
 
-- 出典: ウィキペディア日本語版の次の 3 つの一覧。版を固定して MediaWiki API で取る
+- 出典: ウィキペディア日本語版の次の 3 つの一覧。版を固定して MediaWiki API で取得する
   - [月の海の一覧](https://ja.wikipedia.org/w/index.php?oldid=103420195)（版 103420195、2025-01-20）（[履歴](https://ja.wikipedia.org/w/index.php?title=%E6%9C%88%E3%81%AE%E6%B5%B7%E3%81%AE%E4%B8%80%E8%A6%A7&action=history)）
   - [月のクレーターの一覧](https://ja.wikipedia.org/w/index.php?oldid=104605018)（版 104605018、2025-04-24）（[履歴](https://ja.wikipedia.org/w/index.php?title=%E6%9C%88%E3%81%AE%E3%82%AF%E3%83%AC%E3%83%BC%E3%82%BF%E3%83%BC%E3%81%AE%E4%B8%80%E8%A6%A7&action=history)）
   - [月の地形一覧](https://ja.wikipedia.org/w/index.php?oldid=103502553)（版 103502553、2025-01-26）（[履歴](https://ja.wikipedia.org/w/index.php?title=%E6%9C%88%E3%81%AE%E5%9C%B0%E5%BD%A2%E4%B8%80%E8%A6%A7&action=history)）
@@ -115,7 +115,7 @@ features.json は、ウィキペディアの日本語名を含むため、全体
 
 加工:
 
-- 表の名前とラテン語名（英語名）を、IAU の地名と照らし合わせた
+- 表の名前とラテン語名（英語名）を、IAU の地名と照合した
   - 照合はダイアクリティカルマークを外し、英数字だけを小文字で比べる
 - 同じ地名が複数のページにあるときは、月の海の一覧 → 月のクレーターの一覧 → 月の地形一覧 の順に先のものを使った
 - 次の 2 つは月の海の一覧の名前ではなく記事名を使った。月の海の一覧のリンクが転送で、記事名と月の地形一覧の表記がこちらのため
@@ -135,14 +135,14 @@ features.json は、ウィキペディアの日本語名を含むため、全体
 1900〜2100 年の 459 件の月食です。[eclipses.json](../../../public/moon/eclipses.json) にあり、[scripts/moon-eclipses.ts](../../../scripts/moon-eclipses.ts) で作ります。
 
 ```sh
-bun run data:moon-eclipses [置き場]
+bun run data:moon-eclipses [保存先]
 ```
 
 - 出典: [5MKLEcatalog.txt](https://eclipse.gsfc.nasa.gov/5MCLE/5MKLEcatalog.txt)（NASA Goddard Space Flight Center、Fred Espenak）
 - 予報の元: F. Espenak & J. Meeus, *Five Millennium Catalog of Lunar Eclipses: −1999 to +3000*, NASA/TP-2009-214173（2009）
 - 取得日: 2026-10-22
 - 利用条件: "Permission is freely granted to reproduce this data when accompanied by an acknowledgment: "Eclipse Predictions by Fred Espenak (NASA's GSFC)""（[Five Millennium Catalog of Lunar Eclipses](https://eclipse.gsfc.nasa.gov/LEcat5/LEcatalog.html)）
-- 出典表記: ページのフッタに "Eclipse Predictions by Fred Espenak, NASA's GSFC" を出す
+- 出典表記: ページのフッタに "Eclipse Predictions by Fred Espenak, NASA's GSFC" を表示する
 
 ### データの形
 

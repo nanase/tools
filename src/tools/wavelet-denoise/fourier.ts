@@ -1,6 +1,6 @@
 /**
  * フーリエの側の比べる相手（DOM に依存しない）。どれも正規直交にそろえ、係数の 2 乗和が信号の 2 乗和に等しい。
- * DCT・DFT は全体を 1 回で変換し、MDCT は 2M 点の枠を M 点ずつずらす（音の符号化と同じ形）
+ * DCT・DFT は全体を 1 回で変換し、MDCT は 2M 点のブロックを M 点ずつずらす（音の符号化と同じ形）
  */
 import { fft, ifft, plan } from '@lib/dsp/fft';
 
@@ -133,12 +133,12 @@ export function sineWin(M: number): Float64Array {
   return w;
 }
 
-/** 長さ len の信号を M 点ずつの MDCT にしたときの枠の数（前後に M 点ずつ 0 を足す） */
+/** 長さ len の信号を M 点ずつの MDCT にしたときのブロックの数（前後に M 点ずつ 0 を足す） */
 export const mdctFrames = (len: number, M: number): number => Math.ceil(len / M) + 1;
 
 /**
- * MDCT: 2M 点の枠を M 点ずつずらし、正弦の窓を掛けて M 個の係数にする（正規直交にするため √(2/M) を掛ける）。
- * 枠 f の係数は out[f M … f M + M − 1]。x[n] は枠 f の (n − (f − 1) M) 番目
+ * MDCT: 2M 点のブロックを M 点ずつずらし、正弦の窓を掛けて M 個の係数にする（正規直交にするため √(2/M) を掛ける）。
+ * ブロック f の係数は out[f M … f M + M − 1]。x[n] はブロック f の (n − (f − 1) M) 番目
  */
 export function mdct(x: ArrayLike<number>, M: number): Float64Array {
   const F = mdctFrames(x.length, M),

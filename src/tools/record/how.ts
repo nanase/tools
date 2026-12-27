@@ -1,5 +1,5 @@
 /**
- * しくみの枠の工程。絵は viewBox 0 0 150 84 の SVG で、線と塗りの class は style.css の .rd-how にある:
+ * 「しくみ」パネルの工程。図は viewBox 0 0 150 84 の SVG で、線と塗りの class は style.css の .rd-how にある:
  * rd-hl・rd-hr 左と右の音、rd-disc 盤、rd-ln 線、rd-gd 目印、rd-tip 針先、rd-tx 文字。
  * 押すと動く部品には rd-k-* を付ける（動きは style.css の keyframes、決まりは styles/how.css）
  */
@@ -246,13 +246,13 @@ export const STEPS: readonly HowStep[] = [
   {
     h: '音を溝に刻む',
     fig: svg(cutting),
-    p: '音の波に合わせて刃を動かし、盤の表面に波打つ溝を刻みます。',
+    p: '音の波に合わせて刃（カッター針）を動かし、盤の表面に波打つ溝を刻みます。',
     anim: 4,
   },
   {
     h: '左右の壁',
     fig: svg(walls),
-    p: '溝は 90° の V 字で、内周側の壁に左の音、外周側の壁に右の音を刻みます。',
+    p: '溝は 90° の V 字です。内周側の壁に左の音、外周側の壁に右の音を刻みます。',
     anim: 4,
   },
   {
@@ -276,7 +276,7 @@ export const STEPS: readonly HowStep[] = [
   {
     h: '録音と再生の補正',
     fig: svg(equalize),
-    p: '低い音を小さく、高い音を大きく刻んでおき、再生するときに元の大きさへ戻します。',
+    p: '低い音は小さく、高い音は大きく刻んでおき、再生するときに元の大きさへ戻します。',
     anim: 4,
   },
   {

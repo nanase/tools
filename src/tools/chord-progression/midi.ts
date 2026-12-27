@@ -60,10 +60,10 @@ midiIn.addEventListener('change', async () => {
   } catch (err) {
     return say(unreadableMsg(f.name, err));
   }
-  /* 打楽器だけのファイルは、解析に使うパートがないので推せない */
+  /* 打楽器だけのファイルは、解析に使うパートがないので推定できない */
   const use = new Set(m.parts.filter((p) => !p.drum).map((p) => p.id)),
     found = guessChords(m, use);
-  if (!found) return say('打楽器のほかに音がないので、コードを推せません');
+  if (!found) return say('打楽器のほかに音がないため、コードを推定できません。');
   const st = m.smf.starts,
     first = (st[1] ?? m.smf.end) - (st[0] ?? 0),
     base = sampleSong(SAMPLE0),

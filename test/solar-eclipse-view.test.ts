@@ -1,4 +1,4 @@
-/** 日食のページの、時刻の図の出来事と SVG・一覧の小さな絵 */
+/** 日食のページの、時刻の図のイベントと SVG・一覧の小さな絵 */
 import { describe, expect, it } from 'vitest';
 import { eclipseIcon, typicalDisks } from '../src/tools/solar-eclipse/icon';
 import { HORIZON, type Local } from '../src/tools/solar-eclipse/local';
@@ -17,7 +17,7 @@ const local = (over: object) =>
     c4: at(1),
     ...over,
   }) as unknown as Local;
-/** 太陽の高度が alt(t) の標本 */
+/** 太陽の高度が alt(t) のサンプル */
 const samples = (alt: (t: number) => number, n = 20): Sample[] =>
   Array.from({ length: n + 1 }, (_, k) => {
     const t = -1.25 + (2.5 * k) / n;
@@ -27,7 +27,7 @@ const SPAN = [-1.25, 1.25] as const;
 const high = samples(() => 1);
 const names = (L: Local, s = high) => eventsOf(L, 0.5, s, SPAN).map((e) => e.name);
 
-describe('時刻の図の出来事', () => {
+describe('時刻の図のイベント', () => {
   it('皆既・金環・部分で、名前と順番が変わる', () => {
     expect(names(local({}))).toEqual([
       '部分食の始め',
@@ -50,7 +50,7 @@ describe('時刻の図の出来事', () => {
     expect(names(local({ kind: 'none', seen: null }))).toEqual(['世界での食の最大']);
   });
 
-  it('日の出・日の入りを、標本の間を直線でつないだ時刻に置く', () => {
+  it('日の出・日の入りを、サンプルの間を直線でつないだ時刻に置く', () => {
     const rise = sunEvents(samples((t) => HORIZON + (t - 0.3) * 0.2));
     expect(rise).toEqual([{ name: '日の出', t: expect.closeTo(0.3, 10), sun: true }]);
     expect(sunEvents(samples((t) => HORIZON - (t - 0.3) * 0.2))[0].name).toBe('日の入り');
@@ -70,7 +70,7 @@ describe('時刻の図の出来事', () => {
     expect(sun(local({}))).toBeCloseTo(-0.5, 10);
   });
 
-  it('図の範囲の外の出来事を出さない', () => {
+  it('図の範囲の外のイベントを出さない', () => {
     expect(eventsOf(local({ c4: at(2) }), 0, high, SPAN).at(-1)?.name).toBe('皆既の終わり');
   });
 });

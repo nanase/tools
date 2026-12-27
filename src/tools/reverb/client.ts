@@ -1,6 +1,6 @@
 /**
- * 残響のページの入口: 部屋（寸法・面の材料・音源と聞き手）→ 鏡像（図はメインスレッド、応答と指標は Worker）
- * → 部屋の波面と反射の経路・インパルス応答のグラフ・残響時間と指標 → 乾いた音に畳み込んで聞く
+ * 残響のページの初期化: 部屋（寸法・面の材料・音源と聞き手）→ 鏡像（図はメインスレッド、応答と指標は Worker）
+ * → 部屋の波面と反射の経路・インパルス応答のグラフ・残響時間と指標 → 原音に畳み込んで聞く
  */
 
 import { onPick, pickAct } from '@lib/audio/gesture';
@@ -58,13 +58,13 @@ let room: Mut = copy(presetOf('class').room);
 let kind = 'class';
 let ac: Acoustics = acoustics(room);
 
-/** 波面を動かす 1 周の長さ [s]: 閉じた部屋は平均自由行程の 5 倍、開いた空間は遠い壁まで往復 */
+/** 波面を動かす 1 周の長さ [s]: 閉じた部屋は平均自由行程の 5 倍、開放空間は遠い壁まで往復 */
 function tLoop(r: Room): number {
   const a = acoustics(r);
   if (a.closed) return Math.min(0.2, Math.max(0.035, (5 * a.mfp) / C0));
   return Math.min(0.6, (2 * Math.max(r.dim[0], r.dim[1])) / C0 + 0.03);
 }
-/** 応答の長さ [s]: 閉じた部屋は Eyring の残響時間の 1.25 倍（0.5〜4 s）、開いた空間は 1 周 + 0.15 s */
+/** 応答の長さ [s]: 閉じた部屋は Eyring の残響時間の 1.25 倍（0.5〜4 s）、開放空間は 1 周 + 0.15 s */
 function durOf(r: Room): number {
   const a = acoustics(r);
   return a.closed ? Math.min(4, Math.max(0.5, 1.25 * Math.max(...a.eyr))) : Math.min(1.2, tLoop(r) + 0.15);
@@ -156,7 +156,7 @@ const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'modu
 let jobId = 0,
   busy = false,
   dirty = false,
-  /** 図の応答の要求の番号（古い返事は捨てる） */
+  /** 図の応答の要求の番号（古い結果は捨てる） */
   viewId = 0;
 const waits = new Map<number, (r: Reply | DryReply) => void>();
 worker.onmessage = (e: MessageEvent<Reply | DryReply>) => {
@@ -264,12 +264,12 @@ function info(): void {
   const d = dist(room.src, room.rcv);
   txt('#s-t0', ms(d / C0));
   txt('#s-n', IR ? String(IR.r.it.length) : DASH);
-  txt('#s-mix', ac.closed ? ms(ac.tMix) : '開いた空間');
+  txt('#s-mix', ac.closed ? ms(ac.tMix) : '開放空間');
   const p = IR?.r.p,
     ec = IR?.r.ec ?? [];
   txt('#o-rt', ac.closed ? f2(ac.eyr[2]) : DASH);
-  txt('#o-rts', ac.closed ? `Sabine ${f2(ac.sab[2])} s` : '開いた空間');
-  /* 開いた空間の応答は指数で減衰しないので、残響時間は出さない */
+  txt('#o-rts', ac.closed ? `Sabine ${f2(ac.sab[2])} s` : '開放空間');
+  /* 開放空間の応答は指数で減衰しないので、残響時間は出さない */
   txt('#o-t30', p && ac.closed ? f2(p.t30[2]) : DASH);
   txt('#o-edt', p && ac.closed ? f2(p.edt[2]) : DASH);
   txt('#o-c80', p ? minus(p.c80[3].toFixed(1)) : DASH);
@@ -502,7 +502,7 @@ fileIn.addEventListener('change', async () => {
     dryCh.note('');
   } catch {
     dryCh.set(prevDry);
-    dryCh.note('この形式の音は読めませんでした', 'er');
+    dryCh.note('この形式の音声は読み込めませんでした。', 'er');
   }
 });
 /* 選んでいるファイルのチップをもう一度押すと、選び直す */
@@ -564,7 +564,7 @@ function autoPlay(e: Event): void {
 autoPause(audio, { pause: stop, hidden: () => {} });
 function syncMode(): void {
   /* 楽器ページの残響は閉じた部屋だけ */
-  modeCh.note(modeCh.value === 'fdn' && !ac.closed ? '開いた空間では直接音だけになります' : '');
+  modeCh.note(modeCh.value === 'fdn' && !ac.closed ? '開放空間では直接音だけになります' : '');
 }
 
 /* ---------- 始める ---------- */

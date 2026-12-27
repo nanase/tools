@@ -257,7 +257,7 @@ describe('音', () => {
     expect(sndAtOpen(undefined)).toBe(true);
     expect(sndAtOpen(true)).toBe(true);
     expect(sndAtOpen(false)).toBe(false);
-    /* 読めない値は既定の入 */
+    /* 解釈できない値は既定のオン */
     expect(sndAtOpen('off')).toBe(true);
   });
 });

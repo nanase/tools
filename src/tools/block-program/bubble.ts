@@ -11,7 +11,7 @@ export interface Rect {
   w: number;
   h: number;
 }
-/** 吹き出しの内側の余白・枠の太さ・見出しの高さ・マスの間・しっぽの長さ [px] */
+/** 吹き出しの内側の余白・枠線の太さ・見出しの高さ・マスの間・しっぽの長さ [px] */
 export const BP = 6,
   BB = 1.5,
   BH = 24,

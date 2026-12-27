@@ -21,7 +21,7 @@ export type Msg =
   /** 1 つの音の高さ */
   | { type: 'freq'; f: number }
   | { type: 'gain'; c: number; g: number }
-  /** 曲を替えて頭へ戻す。len は長さ [拍] */
+  /** 曲を替えて先頭へ戻す。len は長さ [拍] */
   | { type: 'song'; notes: NoteEvent[]; len: number }
   | { type: 'tempo'; bps: number }
   /** at を渡すと、その拍へ移る */
@@ -144,7 +144,7 @@ registerProcessor(
         r = x - j;
       return (w[j & (N - 1)] * (1 - r) + w[(j + 1) & (N - 1)] * r) * t.g;
     }
-    /** 1 標本を作り、時間を進める */
+    /** 1 サンプルを作り、時間を進める */
     private tick(v: Voice, attack: number, decay: number): number {
       v.e += v.on ? (1 - v.e) * attack : -v.e * decay;
       let s = this.read(v.a, v.f, v.ph);
@@ -160,7 +160,7 @@ registerProcessor(
       if (v.ph >= 1) v.ph -= 1;
       return s * v.e * this.gainNow[v.c];
     }
-    /** 曲を 1 標本だけ進め、始まる音を足す */
+    /** 曲を 1 サンプルだけ進め、始まる音を足す */
     private advance(): void {
       this.beat += this.bps / sampleRate;
       if (this.beat >= this.len) {

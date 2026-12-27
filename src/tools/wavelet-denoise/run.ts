@@ -57,7 +57,7 @@ export interface DnOpts {
   k: number;
   /** ずらして平均する回数（1 でずらさない。Coifman・Donoho の cycle spinning） */
   spin: number;
-  /** 雑音だけの区間（標本の番号）。sm が quiet で noise がないとき使う */
+  /** 雑音だけの区間（サンプルの番号）。sm が quiet で noise がないとき使う */
   quiet?: readonly [number, number];
   /** 雑音だけの音（足した雑音そのもの）。sm が quiet のとき、ここから段ごとの σ を測る */
   noise?: ArrayLike<number>;
@@ -103,7 +103,7 @@ export const BASES: readonly (readonly [Basis, string])[] = [
   ['dft', 'DFT'],
   ['mdct', 'MDCT'],
 ];
-/** MDCT の枠の半分（2048 点の枠を 1024 点ずつずらす） */
+/** MDCT のブロックの半分（2048 点のブロックを 1024 点ずつずらす） */
 export const MDCT_M = 1024;
 
 /** 係数の 1 列と、そこから音へ戻す関数 */

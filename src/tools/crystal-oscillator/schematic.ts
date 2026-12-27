@@ -2,7 +2,7 @@
  * 回路図の SVG と電流の通り道。.astro（ビルド時）とブラウザの両方で使う。
  * 配線と極板は data-n（電圧の名前）で色を、部品の地は両端の電圧のグラデーションで塗る（client.ts）。
  * 中央の水晶の立体は、下に重ねたキャンバスに cutaway.ts が描く。水晶までの線の形は水晶ごとに違うので、client.ts が入れる。
- * 地点の札（data-pr）には小さな波形を描き、押すと波形の枠の CH に入れる
+ * 測定点のラベル（data-pr）には小さな波形を描き、押すと波形のパネルの CH に割り当てる
  */
 import { type Pt, schematicParts } from '@lib/circuit/parts';
 import type { Probe } from './model';
@@ -16,7 +16,7 @@ export interface Run {
   thru?: true;
 }
 
-/** 波形を見る地点 */
+/** 波形の測定点 */
 export const PROBES = ['xin', 'xout', 'xr', 'out', 'ix'] as const;
 export type ProbeId = (typeof PROBES)[number];
 export const PROBE_NAME: Record<ProbeId, string> = {
@@ -28,7 +28,7 @@ export const PROBE_NAME: Record<ProbeId, string> = {
 };
 /** 水晶の足をつなぐ線の高さ */
 export const YB = 286;
-/** 札の左上 */
+/** ラベルの左上 */
 const BADGE: Record<ProbeId, Pt> = {
   xin: [22, 180],
   xout: [350, 50],
@@ -36,7 +36,7 @@ const BADGE: Record<ProbeId, Pt> = {
   out: [440, 50],
   ix: [266, 131],
 };
-/** 札から地点への引き出し線。ix は震える板を指すので、水晶ごとに client.ts が入れる */
+/** ラベルから測定点への引き出し線。ix は震える板を指すので、水晶ごとに client.ts が入れる */
 const LEAD: Record<ProbeId, string> = {
   xin: 'M80 192H107',
   xout: 'M366 74L344 97',
@@ -51,7 +51,7 @@ const { wire, resH, resV, cap, jn, sub, lbl } = schematicParts({ cls: 'xo', gid:
 const inv = (x: number, y: number, h: number) =>
   `<path class="xo-inv" d="M${x} ${y - h / 2}V${y + h / 2}L${x + h} ${y}Z"/><circle class="xo-inv" cx="${x + h + 5}" cy="${y}" r="4.5"/>`;
 
-/** 回路図（地点の札を含む） */
+/** 回路図（測定点のラベルを含む） */
 export function drawSchematic(): string {
   /* 配線 */
   let s = wire('xin', 'M110 40H186M110 40V316M110 100H200');
@@ -93,7 +93,7 @@ export function drawSchematic(): string {
 <text class="s-n" x="260" y="290" text-anchor="middle">C<tspan font-size="7" dy="2">m</tspan></text>
 <text class="s-n" x="255" y="311">C<tspan font-size="7" dy="2">0</tspan></text></g>`;
   s += '<text class="s-v" x="120" y="143" text-anchor="start" id="s-xt"></text>';
-  /* 地点の札 */
+  /* 測定点のラベル */
   for (const k of PROBES) {
     const [x, y] = BADGE[k];
     s += `<path class="xo-lead" data-lead="${k}" d="${LEAD[k]}"/><g class="xo-pr" data-pr="${k}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="${PROBE_NAME[k]} の波形を見る">

@@ -43,7 +43,7 @@ export class Conv {
     pl.im.fill(0);
     return o;
   }
-  /** x の音へ応答を掛け、out の at から足す。端まで来たら頭へ戻る */
+  /** x の音へ応答を掛け、out の at から足す。端まで来たら先頭へ戻る */
   lay([hr, hi]: Spec, gain: number, out: Float32Array | Float64Array, at: number): void {
     const { pl } = this,
       { re, im } = pl,

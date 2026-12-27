@@ -1,4 +1,4 @@
-/** LED の種類ごとの値と、図で使う色。値の出どころは SOURCES.md にある */
+/** LED の種類ごとの値と、図で使う色。値の出典は SOURCES.md にある */
 import { enc, mono } from '@lib/optics/spectral-color';
 
 export type KindId = 'ir' | 'r' | 'y' | 'g' | 'b' | 'uv';

@@ -1,9 +1,9 @@
 /**
  * オルガンの音を作る部分（DOM に依存しない）。AudioWorklet（worklet.ts）と、表示用の計算（worker.ts）で同じものを使う。
- * 鳴らす管（pipes.ts）を持ち、風箱ごとの圧力を標本ごとに作って管に渡し、1 m 先の音圧を足して出す。
+ * 鳴らす管（pipes.ts）を持ち、風箱ごとの圧力をサンプルごとに作って管に渡し、1 m 先の音圧を足して出す。
  * 風箱の圧力は、静かな圧力に、トレモラント（周期的な揺れ）と、鳴っている管が使う空気の量による下がり
  * （送風の遅れを 1 次遅れで表す）を加えたもの。
- * ステレオ（再生だけ）では、管ごとに左右の重みを変える。重みは聞こえ方の目安で、模型には基づかない。
+ * ステレオ（再生だけ）では、管ごとに左右の重みを変える。重みは聞こえ方の目安で、物理モデルには基づかない。
  * 第 2 手鍵盤の管は箱（スウェル）に入っていて、扉を閉じると高い音ほど弱まる。扉の開き s（0 で閉じる、1 で開く）で、
  * 扉を通る音 √s と、閉じた箱を通る音（1 次の低域通過、160 Hz）を混ぜる（閉じると 30 Hz ではほとんど弱まらず、8 kHz で
  * 約 35 dB 弱まり、少し開くと急に大きくなる。Colin Pykett "Swell boxes: their effect on pipe sounds" の平均の特性。
@@ -76,7 +76,7 @@ export class Engine {
   /** 同時に鳴らす管の数の上限（計算が間に合わないときに AudioWorklet が下げる） */
   budget = Infinity;
   private wind: WindDesc = { p0: { I: 800, II: 700, P: 900 }, tremHz: 5, tremDepth: 0, sag: 0, tau: 0.05 };
-  /** 風箱ごとの、空気の量による圧力の下がりの状態 [Pa] と、その標本ごとの値 */
+  /** 風箱ごとの、空気の量による圧力の下がりの状態 [Pa] と、そのサンプルごとの値 */
   private readonly drop = new Float64Array(3);
   private readonly wbuf = [new Float64Array(128), new Float64Array(128), new Float64Array(128)];
   private readonly mono = new Float64Array(128);
@@ -162,7 +162,7 @@ export class Engine {
     return out;
   }
 
-  /** out[off] から len 標本を書く（上書き）。len は 128 以下。ステレオなら左を out、右を outR に書く */
+  /** out[off] から len サンプルを書く（上書き）。len は 128 以下。ステレオなら左を out、右を outR に書く */
   render(out: Float32Array | Float64Array, off: number, len: number, outR?: Float32Array | Float64Array): void {
     out.fill(0, off, off + len);
     if (outR) outR.fill(0, off, off + len);

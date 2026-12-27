@@ -590,13 +590,13 @@
   list: [
     ["astable", "非安定", "osc", "r1,r2,c1,vcc", "LED の点滅/ブザー/クロック", "V<sub>C1</sub>"],
     ["diode", "ダイオード付き非安定", "osc", "r1,r2,c1,vcc", "デューティ比 50 % 未満/PWM", "V<sub>C1</sub>"],
-    ["pwm", "デューティ比可変", "osc", "r1,r2,pos,c1,vcc", "LED の明るさ調整/モーターの速さ調整", "V<sub>C1</sub>"],
+    ["pwm", "デューティ比可変", "osc", "r1,r2,pos,c1,vcc", "LED の明るさ調整/モーターの速度調整", "V<sub>C1</sub>"],
     ["alt", "LED の交互点滅", "osc", "r1,r2,c1,vcc", "踏切の警報灯/交互に光る飾り", "V<sub>C1</sub>"],
-    ["vco", "電圧で周波数を変える", "osc", "r1,r2,cv,c1,vcc", "サイレン/電圧を周波数に変える", "V<sub>C1</sub>"],
+    ["vco", "電圧で周波数を変える", "osc", "r1,r2,cv,c1,vcc", "サイレン/電圧から周波数への変換", "V<sub>C1</sub>"],
     ["dark", "暗くなると点滅", "osc", "r1,r2,c1,lux,vcc", "夜だけ光る標識/常夜灯", "V<sub>C1</sub>"],
     ["mono", "単安定", "mono", "r1,c1,vcc", "押すと一定時間点く照明/チャタリング除去/遅延", "V<sub>C1</sub>"],
     ["bistable", "双安定", "latch", "vcc", "押しボタンで ON・OFF/1 ビットの記憶", "TRIG"],
-    ["schmitt", "シュミットトリガ", "schmitt", "vin,vcc", "ゆっくり変わる電圧を H・L に/雑音で暴れない切り替え", "V<sub>IN</sub>"]
+    ["schmitt", "シュミットトリガ", "schmitt", "vin,vcc", "ゆっくり変わる電圧を H・L に/雑音で誤動作しない切り替え", "V<sub>IN</sub>"]
   ],
   rst: [4.57224296, 3.40393864, 1.49253731, 0.391300605, 0.0832926155],
   same: true

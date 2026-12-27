@@ -4,7 +4,7 @@ import { run } from './lab-run';
 import type { LinkInput, Snap } from './link';
 import type { StillInput } from './measure';
 
-/** 1 回の計算。いらないほうは null。t0 は揺らぎの時刻 [s]。n は頼んだときの条件の番号で、返事にそのまま付ける */
+/** 1 回の計算。不要な方は null。t0 は揺らぎの時刻 [s]。n は頼んだときの条件の番号で、応答にそのまま付ける */
 export interface LabJob {
   n: number;
   measure: { p: LinkInput; t0: number } | null;

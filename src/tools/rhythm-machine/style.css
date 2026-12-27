@@ -1,12 +1,12 @@
 /* リズムマシン。色は site.css の変数と、その混ぜ合わせだけを使う（design/pages/rhythm-machine.md の「色」）。
    ふつうのパターンは --ch2、フィルは --ch1、鳴っている所と落とす先は --accent。
-   幅の詰め替えは枠（.rm-pnl）の幅で決める */
+   レイアウトの切り替えはパネル（.rm-pnl）の幅で決める */
 .rm-pnl{container:rm/inline-size}
 .rm-pnl svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .rm-pnl .tp-ib svg,.rm-pnl .tp-pp svg{fill:currentColor;stroke:none}
 .rm-pnl .tp-pp svg path{stroke:currentColor}
 
-/* 盛り上がったボタン（プリセット・テンポ・ブロック・フィルの枠）と、地に溶けたアイコンのボタン */
+/* 盛り上がったボタン（プリセット・テンポ・ブロック・フィルの設定）と、背景になじむアイコンのボタン */
 .rm-btn,.rm-presets>button,.rm-menu button,.rm-cue{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 10px;border:1px solid var(--line-2);border-radius:5px;background:var(--surface);color:var(--ink);box-shadow:inset 0 1px 0 var(--key-hi),0 1px 2px var(--key-sh);white-space:nowrap;cursor:pointer;touch-action:manipulation}
 .rm-presets>button:hover,.rm-menu button:hover,.rm-cue:hover{border-color:var(--ink-3);background:var(--inset)}
 .rm-ib{display:inline-grid;place-items:center;flex:none;width:34px;height:34px;padding:0;border:1px solid transparent;border-radius:5px;background:none;color:var(--ink-2);cursor:pointer;touch-action:manipulation}
@@ -24,13 +24,13 @@
 .rm-ruler span{padding-left:4px;border-left:2px solid var(--line-2);border-radius:1px;font:11px/17px var(--mono);color:var(--ink-3)}
 .rm-ruler span.now{border-color:var(--accent);color:var(--ink);font-weight:700}
 .rm-song{margin-top:3px}
-/* ブロックを包む一覧の項目（読み上げ用の箱。並びでは升目いっぱいに広げる） */
+/* ブロックを包む一覧の項目（読み上げ用の要素。並びではマスいっぱいに広げる） */
 .rm-it{display:flex;min-width:0}
 .rm-song .rm-blk{width:100%}
 .rm-needle{position:absolute;top:0;left:0;width:2px;height:66px;background:var(--accent);pointer-events:none}
 .rm-needle[hidden]{display:none}
 #rm-count{min-width:12.5ch}
-/* テンポと音量の数値の行（ParamRow）。広い枠では 2 列 */
+/* テンポと音量の数値の行（ParamRow）。幅の広いパネルでは 2 列 */
 .rm-set{margin-top:10px}
 
 /* ---------- ブロック（パターン） ---------- */
@@ -84,7 +84,7 @@
 .rm-menu [aria-pressed="true"] .rm-mt{fill:var(--ch2)}
 .rm-mine{padding-bottom:8px;border-bottom:1px solid var(--line)}
 .rm-pnl .rm-sv{width:13px;height:13px;margin-left:-2px;color:var(--ink-3)}
-/* 自分のリズムは名前が長く、消す印も並ぶので、プリセットより広い升目にする */
+/* 自分のリズムは名前が長く、削除ボタンも並ぶので、プリセットより広いマスにする */
 .rm-mine .rm-ml{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 .rm-mrow{display:flex;gap:3px;min-width:0}
 .rm-mrow .rm-mi{flex:1}
@@ -118,7 +118,7 @@
 /* ---------- 編集の面 ---------- */
 .rm-ed{--color:var(--ch2);--gap:5px;--label:164px;--row:32px;--v2:var(--color);--v3:color-mix(in srgb,var(--color) 30%,var(--ink));padding:6px 14px 14px 10px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--screen);color:var(--screen-ink);box-shadow:inset 0 2px 5px var(--well)}
 .rm-ed.rm-fl{--color:var(--ch1)}
-/* 打点の強さ: 弱は枠だけ・中は塗り・強は全高で明暗の離れた色。弱の枠と中の塗りは空きのマスに対して 3:1 以上 */
+/* 打点の強さ: 弱は枠線だけ・中は塗り・強は全高で明暗の離れた色。弱の枠線と中の塗りは空きのマスに対して 3:1 以上 */
 @media (--dark){.rm-ed{--v2:color-mix(in srgb,var(--color) 60%,var(--grid));--v3:color-mix(in srgb,var(--color) 75%,var(--ink))}}
 .rm-ehead{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:48px;padding-bottom:2px}
 .rm-who{display:flex;align-items:center;margin-right:6px}
@@ -222,7 +222,7 @@
   .rm-pnl .rm-pad svg{width:18px;height:18px}
   .rm-beats,.rm-line{gap:4px}
 }
-/* 幅 360 px のスマホ: 編集の面の見出し・フィルの枠・並びは 1 行に収める（design/pages/rhythm-machine.md の「狭い画面」） */
+/* 幅 360 px のスマホ: 編集の面の見出し・フィルの設定・並びは 1 行に収める（design/pages/rhythm-machine.md の「狭い画面」） */
 @container rm (max-width:330px){
   .rm-ehead .rm-ib{width:26px}
   .rm-who .rm-blk{width:42px}

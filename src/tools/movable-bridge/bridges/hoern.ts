@@ -55,8 +55,8 @@ export const hoern: Bridge = {
   span: 28,
   sky: { a: -58, e: 34, x: [-28, 24], y: [36, 6], z: 14, p: { a: -46, e: 40, x: [-22, 23] } },
   marks: [
-    { t: '丁番', c: 'h', at: (o) => add(joint(o, 1), [0, -2.6, -0.1]), x: 120, y: -64 },
-    { t: '引き上げる綱', c: 'd', at: (o) => add(topOf(GATES[0], o, -GY), [0.4, 0, -0.5]), x: 96, y: -28 },
+    { t: 'ヒンジ', c: 'h', at: (o) => add(joint(o, 1), [0, -2.6, -0.1]), x: 120, y: -64 },
+    { t: '引き上げ用のワイヤ', c: 'd', at: (o) => add(topOf(GATES[0], o, -GY), [0.4, 0, -0.5]), x: 96, y: -28 },
   ],
   say: { open: '橋が 3 つに折れる', close: '橋がまっすぐに戻る' },
   shipX: 2.6,
@@ -120,7 +120,7 @@ export const hoern: Bridge = {
         for (const y of [-2.2, 2.2])
           m.rod([s * (14 + i * 4.6), y, -4], [s * (14 + i * 4.6), y, Z - 0.3], 0.24, dark, 8);
       for (const y of [-2.5, 2.5]) railing(m, s < 0 ? [-end, -13.6] : [13.1, end], y, Z, { col: '#e8eae6', step: 1.8 });
-      /* 頭の白い係船杭 */
+      /* 先端の白い係船杭 */
       for (const [x, y] of [
         [13.4, -5.6],
         [13.4, 5.6],

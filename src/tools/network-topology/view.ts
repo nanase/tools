@@ -1,4 +1,4 @@
-/** 図の表示範囲と操作。拡大と移動、ノードとエッジの選択、エッジの接続と切断を受け持つ。描く中身は paint.ts */
+/** 図の表示範囲と操作。拡大と移動、ノードとエッジの選択、エッジの接続と切断を担当する。描く内容は paint.ts */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { clamp } from '@lib/num/clamp';
 import { RM } from '@lib/ui/motion';
@@ -370,7 +370,7 @@ export class View {
     this.bad = -1;
     if (tool === 'del' && it?.k === 'e') this.cut(it.e);
     else if (tool !== 'sel' && it?.k === 'n') {
-      /* 2 つのノードを順に押す。できない組なら、先のノードを選んだまま相手に印を付ける */
+      /* 2 つのノードを順に押す。できない組なら、先のノードを選んだまま相手に目印を付ける */
       if (pend < 0) this.pend = it.i;
       else if (pend === it.i) this.pend = -1;
       else if (!this.can(pend, it.i)) this.bad = it.i;
@@ -397,7 +397,7 @@ export class View {
     return hov ? 'hand' : 'grab';
   }
 
-  /** 接続と切断の途中の印。from は先のノード、to は引いている線の先、target は相手のノード、ok はつなげるか（切れるか） */
+  /** 接続と切断の途中の目印。from は先のノード、to は引いている線の先、target は相手のノード、ok はつなげるか（切れるか） */
   get rubber(): { from: number; to: XY | null; target: number; ok: boolean } | null {
     const D = this.drag,
       { pend, hov } = this;

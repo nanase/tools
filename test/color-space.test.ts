@@ -299,7 +299,7 @@ describe('座標の書き方', () => {
 });
 
 describe('絵の画素', () => {
-  /** w × h の絵。左半分は色相の帯、右半分は灰色の段。右下の 1 列は透明 */
+  /** w × h の画像。左半分は色相の縞、右半分は灰色の段。右下の 1 列は透明 */
   function picture(w: number, h: number): Uint8ClampedArray {
     const d = new Uint8ClampedArray(w * h * 4);
     for (let y = 0; y < h; y++)

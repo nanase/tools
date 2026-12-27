@@ -1,7 +1,7 @@
 /**
  * しくみの工程。絵は viewBox 0 0 160 86 の SVG の中身で、線と塗りの class は style.css の .pg-how にある:
  * pg-h-w 通信の線、pg-h-dv・pg-h-dl 機器の面と線、pg-h-l 色付きの線、pg-h-f 色付きの塗り、pg-h-c 色付きの文字、pg-h-s 端末の画面。
- * 色は包む g の pg-h-req（行き）・pg-h-exc（時間超過）・pg-h-ok（サーバからの返事）で決める。
+ * 色は包む g の pg-h-req（行き）・pg-h-exc（時間超過）・pg-h-ok（サーバからの応答）で決める。
  * 押すと動く部品には pg-k-* を付ける（動きは style.css の keyframes、決まりは styles/how.css）
  */
 import type { HowStep } from '@lib/ui/how';
@@ -58,7 +58,7 @@ const counting = (): string =>
   server(146, 56) +
   tone('req', fly(37, 36, -20, 4, 20, '64') + fly(80, 36, -26, 24, 40, '63') + fly(124, 36, -26, 44, 60, '62'));
 
-/* 2: TTL が 0 になったルータが捨てて、知らせを返す */
+/* 2: TTL が 0 になったルータが捨てて、時間超過メッセージを返す */
 const expiring = (): string =>
   path('pg-h-w', 'M20 48H124') +
   pc(20, 48) +
@@ -68,7 +68,7 @@ const expiring = (): string =>
     'exc',
     appear(30, burst(124, 48) + text(124, 22, 'TTL 0', 'pg-h-c pg-h-b pg-h-mono')) +
       fly(72, 65, 46, 40, 62) +
-      appear(40, text(72, 81, '時間超過の知らせ', 'pg-h-c')),
+      appear(40, text(72, 81, '時間超過メッセージ', 'pg-h-c')),
   );
 
 /* 3: 横が場所、縦が時間の図で、往復の時間を測る */
@@ -95,7 +95,7 @@ const probe = (n: number, y: number, a: number, b: number, back: Tone): string =
     tone(back, drawn(`M${x - 2} ${y + 3}H29`, m, b, `M33 ${y}L29 ${y + 3}L33 ${y + 6}`))
   );
 };
-/* 4・5: TTL を 1 ずつ増やすと、返事をするルータが 1 台ずつ先へ進む */
+/* 4・5: TTL を 1 ずつ増やすと、応答するルータが 1 台ずつ先へ進む */
 const heads = (dots: string): string =>
   text(10, 13, 'TTL') +
   text(34, 13, 'PC') +
@@ -111,7 +111,7 @@ const growing = (): string =>
   probe(2, 51, 22, 40, 'exc') +
   probe(3, 70, 42, 62, 'exc');
 
-/* 6: サーバに届くと、時間超過とは別の知らせが返る */
+/* 6: サーバに届くと、時間超過とは別のメッセージが返る */
 const arriving = (): string =>
   path('pg-h-w', 'M20 46H120') +
   pc(20, 46) +
@@ -122,10 +122,10 @@ const arriving = (): string =>
     'ok',
     appear(34, path('pg-h-l', 'M133 42l8 8M141 42l-8 8') + text(127, 29, '閉じたポート', 'pg-h-c')) +
       fly(70, 65, 40, 42, 62) +
-      appear(42, text(70, 81, 'ポート到達不能の知らせ', 'pg-h-c')),
+      appear(42, text(70, 81, 'ポート到達不能', 'pg-h-c')),
   );
 
-/* 7: 返事が来ないときの表示 */
+/* 7: 応答が来ないときの表示 */
 const silent = (): string => {
   const C = 'pg-h-st pg-h-mono pg-h-b',
     row = (n: number, y: number, s: string): string => text(20, y, String(n), C) + text(34, y, s, C, 'start');
@@ -144,18 +144,18 @@ const fig = (label: string, body: string): string =>
 export const STEPS: readonly HowStep[] = [
   {
     h: 'TTL を減らす',
-    fig: fig('パケットが PC からサーバへ進み、ルータを通るたびに TTL が 64、63、62 と減る図', counting()),
-    p: 'パケットは TTL という数を持ち、ルータが中継するたびに 1 減ります。',
+    fig: fig('パケットが PC からサーバへ進み、ルータを通るたびに TTL が 64・63・62 と減る図', counting()),
+    p: 'パケットには TTL という数値が付いていて、ルータが中継するたびに 1 減ります。',
     anim: 4.5,
   },
   {
-    h: '0 で捨てる',
-    fig: fig('TTL が 1 のパケットがルータに着いて 0 になり、時間超過の知らせが PC へ戻る図', expiring()),
-    p: 'TTL が 0 になるとルータはパケットを捨てて送信元へ時間超過を知らせます。',
+    h: '0 で破棄する',
+    fig: fig('TTL が 1 のパケットがルータに着いて 0 になり、時間超過メッセージが PC へ戻る図', expiring()),
+    p: 'TTL が 0 になると、ルータはパケットを破棄して送信元へ「時間超過」というメッセージを送ります。',
     anim: 4.5,
   },
   {
-    h: '往復の時間を測る',
+    h: '往復時間を測る',
     fig: fig('PC がエコー要求を送ってからサーバのエコー応答が届くまでの時間を示す図', timing()),
     p: 'ping はエコー要求を送ってからエコー応答が届くまでの時間を測ります。',
     anim: 4.5,
@@ -163,25 +163,25 @@ export const STEPS: readonly HowStep[] = [
   {
     h: 'TTL を 1 にする',
     fig: fig('TTL が 1 のパケットが 1 台目のルータで折り返し、そのアドレスが分かる図', first()),
-    p: 'traceroute は初めに TTL を 1 にして送り、1 台目のルータのアドレスを知ります。',
+    p: 'traceroute は最初に TTL を 1 にして送り、1 台目のルータのアドレスを調べます。',
     anim: 4,
   },
   {
     h: 'TTL を増やす',
-    fig: fig('TTL が 1、2、3 のパケットが 1 台目、2 台目、3 台目のルータで折り返す図', growing()),
-    p: 'TTL を 1 ずつ増やすと、知らせを返すルータが 1 台ずつ先へ進みます。',
+    fig: fig('TTL が 1・2・3 のパケットがそれぞれ 1・2・3 台目のルータで折り返す図', growing()),
+    p: 'TTL を 1 ずつ増やすと、時間超過メッセージを返すルータが 1 台ずつ先へ進みます。',
     anim: 5,
   },
   {
-    h: '到着を知る',
-    fig: fig('パケットがサーバに届き、ポート到達不能の知らせが PC へ戻る図', arriving()),
-    p: 'traceroute は使われていないポート（受け口の番号）へ送るので、サーバからは別の知らせが返ります。',
+    h: '到着を判断する',
+    fig: fig('パケットがサーバに届き、ポート到達不能メッセージが PC へ戻る図', arriving()),
+    p: 'traceroute は使われていないポート（受け口の番号）へ送るので、サーバからは「ポート到達不能」という別のメッセージが返ります。',
     anim: 4.5,
   },
   {
-    h: '返事がないとき',
-    fig: fig('traceroute の表示。6 番目の行だけがアドレスの代わりに星印 3 つになっている', silent()),
-    p: 'traceroute は待ち時間を過ぎても知らせがなければ * を表示して次へ進みます。',
+    h: '応答がないとき',
+    fig: fig('traceroute の表示。6 番目の行だけがアドレスの代わりにアスタリスク 3 つになっている', silent()),
+    p: 'traceroute は待ち時間を過ぎても応答がなければ * を表示して次へ進みます。',
     anim: 4,
   },
 ];

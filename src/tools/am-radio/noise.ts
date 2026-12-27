@@ -91,7 +91,7 @@ export type WallKey = 'out' | 'wood' | 'rc' | 'rcDeep';
 export const WALLS: Readonly<Record<WallKey, { name: string; db: number }>> = {
   out: { name: '屋外', db: 0 },
   wood: { name: '木造', db: 5 },
-  rc: { name: '鉄筋コンクリート（窓ぎわ）', db: 15 },
+  rc: { name: '鉄筋コンクリート（窓際）', db: 15 },
   rcDeep: { name: '鉄筋コンクリート（奥）', db: 28 },
 };
 

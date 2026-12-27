@@ -55,7 +55,7 @@ export const ESC_ARBOR: Arbor = { f: [900, 3600], w: [0.85, 0.15], eta: 0.05 },
  * 3 番車のかみ合いに伝わるのは、先の輪列の慣性の分（3 番車 6e-8 kg·m² を歯数比 12 の 2 乗で割り、がんぎ車 5e-8 と比べて 0.0084）
  */
 export const MESH = { share: 0.0084, rp: 0.0009 };
-/** 型ごとのアンクル: 軸の型と、アンクル自身の面外の型 [f, 重み]（直に鳴る） */
+/** 型ごとのアンクル: 軸の型と、アンクル自身の面外の型 [f, 重み]（直接鳴る） */
 export const ANCHOR: Record<EscType, { arbor: Arbor; own: [number, number][][]; S: number }> = {
   /* 鋼の帯（厚さ 1.5 mm）を曲げた「へ」の字: 腕の面外の曲げ（片持ち 13 mm と 11 mm）が 6〜8 kHz に来る */
   recoil: {
@@ -115,7 +115,7 @@ const WHEEL = [3.75, 5.2, 9.0, 20.9, 26.0].map((l, i) => ({
 const MOUNT = { ft: 600, fr: 950, eta: 0.15 };
 /** 面内の力のうち面外へ移る割合（軸の傾き 2° ほど・柱の曲げ）と、その向き */
 const TILT = { k: 0.04, uE: [0.6, 0.8] as Pt, uP: [-0.8, 0.6] as Pt };
-/** 結合の大きさ（直に鳴る部品）: 歯の面の傾きで車の面外へ移る割合 */
+/** 結合の大きさ（直接鳴る部品）: 歯の面の傾きで車の面外へ移る割合 */
 const K_WHEEL = 0.03,
   K_ANCHOR = 0.03,
   /* アンクルは振り子の竿とつながり、爪は歯に触れている: η 0.006 */
@@ -178,7 +178,7 @@ interface BasisPre {
   mz: number;
   /** 足のまわりのモーメント（下の足の中点のまわり）[m] */
   mf: number;
-  /** 前板を直に打つときの型の値 */
+  /** 前板を直接打つときの型の値 */
   cF?: Float64Array;
 }
 const MCX = (GEO.soundPlate[0] + GEO.soundPlate[2]) / 2,
@@ -473,7 +473,7 @@ function cavityGain(w: number): Cx {
   }
   return [-w * si * k * CAV.out, w * sr * k * CAV.out];
 }
-/** 小さな部品の型（がんぎ車・アンクル）を直に鳴らす: 速さ × 面積 S の点源 × 表裏の打ち消し */
+/** 小さな部品の型（がんぎ車・アンクル）を直接鳴らす: 速さ × 面積 S の点源 × 表裏の打ち消し */
 export function small(modes: [number, number][], eta: number, mass: number, S: number, a: number, w: number): Cx {
   let re = 0,
     im = 0;
@@ -486,7 +486,7 @@ export function small(modes: [number, number][], eta: number, mass: number, S: n
   const g = ((w * w * RHO0 * S) / (2 * Math.PI * LIS.r)) * unbaffled(w, a);
   return [-g * re, -g * im];
 }
-/** がんぎ車とアンクルの、直に鳴る型の伝わり（歯に単位の力） */
+/** がんぎ車とアンクルの、直接鳴る型の伝わり（歯に単位の力） */
 export function partsH(h: Hit, w: number): Cx {
   const A = ANCHOR[h.type],
     wh = small(

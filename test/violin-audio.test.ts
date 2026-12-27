@@ -1,8 +1,8 @@
 /**
- * ヴァイオリンの音の出口（src/tools/violin/audio.ts）の、曲の演奏中の印の試験。
+ * ヴァイオリンの音の出口（src/tools/violin/audio.ts）の、曲の演奏中のフラグの試験。
  * 演奏中の間は、鳴らさない間に AudioContext を止めるタイマーが止めない。
- * 計算の Worker（synth.ts）の知らせは曲の番号で見分け、前の曲の知らせは捨てる。
- * Worker が曲を始められないときは、印を下ろせるように知らせる。Worker が壊れたら、鳴らせないと知らせる
+ * 計算の Worker（synth.ts）のメッセージは曲の番号で見分け、前の曲のものは捨てる。
+ * Worker が曲を始められないときは、フラグを下ろせるように知らせる。Worker が壊れたら、鳴らせないと知らせる
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ViolinAudio } from '../src/tools/violin/audio';
@@ -24,7 +24,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('ヴァイオリンの曲の演奏中の印', () => {
+describe('ヴァイオリンの曲の演奏中のフラグ', () => {
   const open = async () => {
     const a = new ViolinAudio();
     await a.ready();
@@ -35,7 +35,7 @@ describe('ヴァイオリンの曲の演奏中の印', () => {
       if (m?.type === 'piece') ids.push(m.id);
     };
     const play = () => a.playPiece({} as Piece, {} as PieceData, 'plain', 1, null);
-    /* Worker から n 番目に頼んだ曲の知らせが届いたことにする */
+    /* Worker から n 番目に頼んだ曲のメッセージが届いたことにする */
     const tell = (type: 'piece' | 'done' | 'error', n = 0) =>
       worker.onmessage?.({ data: { type, id: ids[n], v: 'x', dur: 100, b0: 0, b1: 1, msg: 'x' } });
     return { a, ac: fakes.acs[0], worker, play, tell };

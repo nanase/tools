@@ -5,7 +5,7 @@ import { linDef, type ParamDef, sigText, unitFormat } from '@lib/ui/param-def';
 
 export interface PartDef {
   name: string;
-  /** 地図の上の印に出す 1 文字 */
+  /** 地図の上の丸に表示する 1 文字 */
   mark: string;
   /** 初めの波形（form.ts の PRESETS のキー） */
   init: string;
@@ -28,9 +28,9 @@ export const SOURCES = [
 
 export const TEMPO: ParamDef = linDef({
   k: 'tempo',
-  nm: '速さ',
+  nm: 'テンポ',
   sym: '',
-  name: '速さ',
+  name: 'テンポ',
   sub: '',
   unit: '%',
   min: 50,
@@ -70,7 +70,7 @@ export const PITCH: ParamDef = {
 };
 export const VOL: typeof OUT = { ...OUT, sym: '', nm: '音量', sub: '', v: -11 };
 
-/** 選んだパートの波形の段の数。0 は階段にしない */
+/** 選んだパートの波形の段数。0 は階段にしない */
 export const STEPS: ParamDef = {
   k: 'steps',
   nm: '階段の段数',

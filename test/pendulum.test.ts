@@ -212,7 +212,7 @@ describe('LQR（リカッチ方程式）', () => {
   });
 });
 
-describe('模型と線形化', () => {
+describe('モデルと線形化', () => {
   it('開ループの極: 不安定な 1 つが √(g/l) の近く（台車が重く、質点の振子）', () => {
     const p: Plant = { ...IP02, M: 1000, m: 0.1, l: 0.5, J: 0, bc: 0, bp: 0, drive: 'force', umax: 10 },
       e = eig(linearize(p).A) ?? [];

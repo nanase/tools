@@ -140,7 +140,7 @@ export class HeardRecord {
       if (arrives(a, b, mach)) {
         const x = X(b.t);
         vline(x, top - 6, bottom + 6, CONE, 2);
-        text(g, '衝撃波が届いた', x - 8, top + 12, CONE, { align: 'right', font: font(12, 600), halo: PANEL });
+        text(g, 'マッハコーンが届いた', x - 8, top + 12, CONE, { align: 'right', font: font(12, 600), halo: PANEL });
       }
       if (!joins(a, b)) continue;
       b.sounds.forEach((v, j) => {

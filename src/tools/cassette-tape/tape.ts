@@ -1,5 +1,5 @@
 /**
- * 1 本のテープを録って読む（DOM に依存しない）。どの標本も位置だけで決まるので、
+ * 1 本のテープを録って読む（DOM に依存しない）。どのサンプルも位置だけで決まるので、
  * 画面の図と、Worker が作る音は同じ関数から出る
  */
 import { dbToAmp } from '@lib/num/db';
@@ -36,7 +36,7 @@ const FOLD_SPACE = 14,
 /** はがれが通り道から外れているときに、それでも失われる割合。仮の値 */
 const ASIDE = 0.3;
 
-/** 標本の間を読む係数。高い音まで大きさを保つ */
+/** サンプルの間を読む係数。高い音まで大きさを保つ */
 const TAPS = 16,
   PHASES = 128,
   SHIFT = Float32Array.from({ length: (PHASES + 1) * TAPS }, (_, i) => {
@@ -52,7 +52,7 @@ function between(z: Float32Array, q: number): number {
   return v;
 }
 
-/** 標本 i の、元の音 */
+/** サンプル i の、元の音 */
 export type Src = (i: number) => number;
 export interface Part {
   /** テープに残った磁気 */
@@ -60,11 +60,11 @@ export interface Part {
   /** 読んだ音。録音レベルの分は戻す */
   y: Float32Array;
 }
-/** 磁気の配列の両端に足す長さと、持ち上げる回路を落ち着かせる長さ [標本] */
+/** 磁気の配列の両端に足す長さと、持ち上げる回路を落ち着かせる長さ [サンプル] */
 const PAD = HALF + 8,
   WARM = 96;
 
-/** 録る。a から n 標本の、テープに残る磁気 */
+/** 録る。a から n サンプルの、テープに残る磁気 */
 function record(src: Src, t: Tape, ch: number, g: number, a: number, n: number): Float32Array {
   const k = NORMAL * dbToAmp(t.level),
     c = curveOf(t.bias),
@@ -124,7 +124,7 @@ function read(m: Float32Array, t: Tape, a: number): Float32Array {
   return z;
 }
 
-/** src を 1 回録って読む。from から n 標本。g はダビングの何回目か（0 が最初） */
+/** src を 1 回録って読む。from から n サンプル。g はダビングの何回目か（0 が最初） */
 function pass(src: Src, t: Tape, ch: number, g: number, from: number, n: number): Part {
   const reach = Math.ceil(slipMax(t.wow) * FS) + TAPS,
     a = from - reach - PAD,
@@ -137,7 +137,7 @@ function pass(src: Src, t: Tape, ch: number, g: number, from: number, n: number)
   return { m: m.slice(PAD + reach, PAD + reach + n), y };
 }
 
-/** 元の音 src を録り、ダビングをくり返したテープの from から n 標本。steps を渡すと、途中のテープも入れる */
+/** 元の音 src を録り、ダビングを繰り返したテープの from から n サンプル。steps を渡すと、途中のテープも入れる */
 export function play(src: Src, t: Tape, ch: number, from: number, n: number, steps?: Part[]): Part {
   const rest = Math.ceil(slipMax(t.wow) * FS) + TAPS + PAD + WARM + 8,
     go = (g: number, a: number, len: number): Part => {

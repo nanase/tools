@@ -1,4 +1,4 @@
-/** 図の配色。端がつながる帯で、テーマに依らない。値は sRGB の 0〜255 */
+/** 図の配色。端がつながるグラデーションで、テーマによらない。値は sRGB の 0〜255 */
 export interface Palette {
   id: string;
   n: string;

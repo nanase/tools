@@ -248,19 +248,19 @@ describe.each(['demosaic', 'image-convolution'] as const)('%s の読めない画
   it('画像として復号できないファイルは、名前を添えて知らせる', async () => {
     const p = await openPage(tool);
     await p.choose('broken.png', 'image/png');
-    expect(p.msg()).toBe('broken.png を画像として読めませんでした');
+    expect(p.msg()).toBe('broken.png を画像として読めませんでした。');
   });
 
   it('種類が画像でないファイルも知らせる', async () => {
     const p = await openPage(tool);
     await p.choose('memo.txt', 'text/plain');
-    expect(p.msg()).toBe('memo.txt を画像として読めませんでした');
+    expect(p.msg()).toBe('memo.txt を画像として読めませんでした。');
   });
 
   it('大きさが 0 の画像は、読めた画像にせずに知らせる', async () => {
     const p = await openPage(tool);
     await p.choose('ok-zero.png', 'image/png');
-    expect(p.msg()).toBe('ok-zero.png を画像として読めませんでした');
+    expect(p.msg()).toBe('ok-zero.png を画像として読めませんでした。');
     expect(p.drawn).toEqual([]);
     expect(p.selected()).toBeUndefined();
   });
@@ -524,7 +524,7 @@ describe('画像の畳み込みの手描きと読み込み', () => {
 });
 
 describe('画像の畳み込みの月面の画像', () => {
-  const NOTE = '月面の画像を取得できませんでした。代わりにテスト画像を表示しています';
+  const NOTE = '月面の画像を取得できませんでした。代わりにテスト画像を表示しています。';
 
   it('取得に失敗した後に月面を選ぶと、テスト画像で代えていると知らせる', async () => {
     const p = await openPage('image-convolution', 'fail');
@@ -570,24 +570,24 @@ describe('画像の畳み込みのテスト画像', () => {
     const p = await openPage('image-convolution', 'none', 'late-fail');
     await p.choose('memo.txt', 'text/plain');
     await p.wait();
-    expect(p.msg()).toBe('memo.txt を画像として読めませんでした');
+    expect(p.msg()).toBe('memo.txt を画像として読めませんでした。');
   });
 
   it('取得に失敗したら、点と線の絵で代えていると知らせる', async () => {
     const p = await openPage('image-convolution', 'ok', 'fail');
     await vi.advanceTimersByTimeAsync(0);
-    expect(p.msg()).toBe('テスト画像を取得できませんでした。代わりに点と線の絵を表示しています');
+    expect(p.msg()).toBe('テスト画像を取得できませんでした。代わりに点と線の絵を表示しています。');
     p.press('moon');
     expect(p.msg()).toBe('');
     p.press('chart');
-    expect(p.msg()).toBe('テスト画像を取得できませんでした。代わりに点と線の絵を表示しています');
+    expect(p.msg()).toBe('テスト画像を取得できませんでした。代わりに点と線の絵を表示しています。');
   });
 
   it('月面の画像も取得できなければ、月面でも点と線の絵で代えていると知らせる', async () => {
     const p = await openPage('image-convolution', 'fail', 'fail');
     await vi.advanceTimersByTimeAsync(0);
     p.press('moon');
-    expect(p.msg()).toBe('月面の画像を取得できませんでした。代わりに点と線の絵を表示しています');
+    expect(p.msg()).toBe('月面の画像を取得できませんでした。代わりに点と線の絵を表示しています。');
   });
 
   it('取得できたときは知らせない', async () => {

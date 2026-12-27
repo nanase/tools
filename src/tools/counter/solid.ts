@@ -1,4 +1,4 @@
-/** 立体の図の共通の部品: 正面の上から見下ろす透視投影・面・灯り・線 */
+/** 立体図の共通の部品: 正面の上から見下ろす透視投影・面・ランプ・線 */
 export const rd = (v: number): number => Math.round(v * 10) / 10;
 
 /* ---------- 7 セグメント ---------- */
@@ -76,7 +76,7 @@ export class Cam {
   }
 }
 
-/** 灯り: 消えた玉の上に、点いた玉と広がる光を重ねる（on・blur で濃さを変える） */
+/** ランプ: 消えた玉の上に、点いた玉と広がる光を重ねる（on・blur で濃さを変える） */
 export function lamp(x: number, y: number, r: number, attr: string, ry = r): string {
   const e = (c: string, k: number, dy = 0) =>
     `<ellipse class="${c}" cx="${rd(x)}" cy="${rd(y + dy)}" rx="${rd(r * k)}" ry="${rd(ry * k)}"/>`;

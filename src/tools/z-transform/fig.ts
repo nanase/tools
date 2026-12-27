@@ -315,7 +315,7 @@ export function zBase(f: Fig, o: { fillIn?: boolean; ucLabel?: boolean; ucAt?: n
   return s;
 }
 
-// 棒グラフ（標本）の下地。yt: 横線を引く値、xl: 横軸の名前、xs: 目盛りの間隔
+// 棒グラフ（サンプル）の下地。yt: 横線を引く値、xl: 横軸の名前、xs: 目盛りの間隔
 export function stemBase(f: Fig, o: { yt?: number[]; xl?: string; xs?: number } = {}): string {
   const [n0, n1] = f.o.x;
   let s = '';
@@ -347,7 +347,7 @@ export function niceMax(m: number): number {
   return 10 * p;
 }
 
-// ===== 音（1 秒 8000 標本の列を窓付き sinc で補間して鳴らす） =====
+// ===== 音（1 秒 8000 サンプルの列を窓付き sinc で補間して鳴らす） =====
 export const FS = 8000;
 function upsample(x: Float32Array, fsIn: number, fsOut: number, periodic: boolean): Float32Array<ArrayBuffer> {
   const N = x.length;
@@ -464,7 +464,7 @@ class Player {
     this.onstop = null;
     f?.();
   }
-  // x: 8000 標本/秒の列
+  // x: 8000 サンプル/秒の列
   play(x: Float32Array, o: PlayOpts = {}): AudioBufferSourceNode | null {
     const a = this.get();
     if (!a) return this.silent(o);

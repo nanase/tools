@@ -1,7 +1,7 @@
 /* ACアダプタのページ。100 V 側は橙、5 V 側は水色 */
 :root{--ac-hot:#b35c00;--ac-cold:#0a6e8a}
 @media (--dark){:root{--ac-hot:#ffb84a;--ac-cold:#66d6f2}}
-/* 立体の図。映像の色はテーマで変えない */
+/* 立体図。映像の色はテーマで変えない */
 .ac-film{position:relative;height:440px;margin:-12px -14px 0;background:#0a0d11;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .ac-film:active{cursor:grabbing}
 .ac-film:focus-visible{outline:2px solid #5a9cf0;outline-offset:-4px}
@@ -24,7 +24,7 @@
 .ac-span{position:absolute;right:10px;top:12px;font:500 11px/1 var(--mono);color:var(--ink-3)}
 /* スイッチの周期まで拡大した波形 */
 .ac-span.ac-near{top:9px;padding:3px 5px;border-radius:3px;background:var(--ink-2);color:var(--surface)}
-/* 下の 3 つの枠 */
+/* 下の 3 つのパネル */
 .ac-low{display:grid;gap:18px 16px;align-items:start}
 .ac-low>*{min-width:0}
 @media (--pc){.ac-low{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 300px}}

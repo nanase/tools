@@ -21,7 +21,7 @@ const RANGES = [
   { v: 'wide', name: '全体', note: '噴き上がる高さまで' },
 ];
 const SPEEDS = [
-  { v: '0', name: '自動', note: '見どころで遅くする' },
+  { v: '0', name: '自動', note: '見どころで減速' },
   { v: '1', name: '×1', note: '実際の速さ' },
   { v: '10', name: '×10', note: '噴出を見るとき' },
   { v: '60', name: '×60', note: '水が溜まるまでを見るとき' },
@@ -34,8 +34,8 @@ const FACTS = [
   ['out', '出る水'],
 ] as const;
 ---
-<ToolLayout id="geyser" note="縦穴の形と水の動きを単純にした模型の計算結果です。実際の間欠泉の噴出の時刻や高さの予測には使えません。">
-  <Fragment slot="desc">地面を切った断面で、水が溜まり、温まって噴き上がるまでを確かめられます。地下の熱と水の量は「熱と水の地図」で、縦穴の形などは「もしも」で変えられます。</Fragment>
+<ToolLayout id="geyser" note="縦穴の形と水の動きを単純化したモデルの計算結果です。実際の間欠泉の噴出の時刻や高さの予測には使えません。">
+  <Fragment slot="desc">地面を切った断面で、水が溜まり、温まって噴き上がるまでを観察できます。地下の熱と水の量は「熱と水の地図」で、縦穴の形などは「もしも」で変えられます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-gy" title="間欠泉の断面" class="gy-p" fixed>
@@ -103,7 +103,7 @@ const FACTS = [
           {FACTS.map(([k, name]) => <div><dt>{name}</dt><dd><b id={`gy-${k}`}>—</b><span id={`gy-${k}-0`}></span></dd></div>)}
         </dl>
       </div>
-      <canvas class="gy-log" id="gy-log" role="img" aria-label="噴出の高さと水面の高さの移り変わり"></canvas>
+      <canvas class="gy-log" id="gy-log" role="img" aria-label="噴出の高さと水面の高さの変化"></canvas>
       <div class="gy-legend"><span><i class="gy-l1"></i>噴出としぶきの高さ m</span><span><i class="gy-l2"></i>水面の高さ m（地表が 0）</span></div>
     </Panel>
 

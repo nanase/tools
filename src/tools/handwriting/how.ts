@@ -61,7 +61,7 @@ function segDist(px: number, py: number, [ax, ay]: readonly number[], [bx, by]: 
     t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
   return Math.hypot(px - ax - t * dx, py - ay - t * dy);
 }
-/** 線の太さの範囲を塗った濃さの格子（一辺 sz、1 単位 1 画素、4×4 の副標本で縁をなめらかに） */
+/** 線の太さの範囲を塗った濃さの格子（一辺 sz、1 単位 1 画素、4×4 のサブサンプルで縁をなめらかに） */
 function stroke(pts: readonly (readonly [number, number])[], w: number, sz: number): Float32Array {
   const g = new Float32Array(sz * sz);
   for (let y = 0; y < sz; y++)
@@ -210,7 +210,7 @@ export const HOW: readonly HowStep[] = [
         arrow(84, 120, 45) +
         cells(SEVEN_PX, 130, 5, 5, 'c', '', sevenWrap),
     ),
-    p: '描いた字の縦横の長いほうが 12 マスになるよう縮め、16×16 マスの中央に置きます。',
+    p: '描いた字の縦横の長いほうが 12 マスになるよう縮小し、16×16 マスの中央に置きます。',
     anim: 4,
   },
   {
@@ -227,7 +227,7 @@ export const HOW: readonly HowStep[] = [
         arrow(126, 150, 45) +
         cells(L.mean('3') as Vec, 158, 15, 3.75, 'c', '', () => kg('hw-k-in', MEAN_E)),
     ),
-    p: '見本を文字ごとに平均した絵を作り、入力と最も重なる文字を答えにします。',
+    p: '学習データを文字ごとに平均した画像を作り、入力と最も重なる文字を答えにします。',
     sub: 'テンプレートマッチング',
     anim: 4.5,
   },

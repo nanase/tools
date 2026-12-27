@@ -47,7 +47,7 @@ registerProcessor(
     private p0: PosMsg = { type: 'pos', t: 0, sx: 0, sy: 0, lx: 0, ly: 0, v: 0, u: 0 };
     private s = new Float32Array(TICK);
     private o = new Float32Array(TICK);
-    /** 次の刻みの位置が瞬間移動か（送られた知らせの間に jump があった） */
+    /** 次の刻みの位置が瞬間移動か（送られたメッセージの間に jump があった） */
     private jump = false;
     constructor() {
       super();

@@ -135,7 +135,7 @@ describe('ピンぼけ・アンシャープマスク・周波数（Smith 24・25
     expect(kspec(kernel('laplace'), n)[c]).toBeCloseTo(0, 6);
     const s = 1.5,
       g = kspec(kernel('gauss', 0, s), n);
-    /* 横に 8 升 = 1/8 周期/画素 */
+    /* 横に 8 マス = 1/8 周期/画素 */
     expect(g[c + 8]).toBeCloseTo(Math.exp(-2 * Math.PI ** 2 * s * s * (1 / 8) ** 2), 2);
   });
   it('メディアンは孤立した点を消すが、足し算を保たない（畳み込みではない）', () => {

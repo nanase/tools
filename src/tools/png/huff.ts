@@ -1,6 +1,6 @@
 /**
  * ハフマン表: ブロックごとの記号の符号の長さ。縦軸は符号の長さ [ビット]、横軸は記号
- * （文字 0〜255・終わり 256・一致の長さ 257〜285、または距離の符号 0〜29）。棒に指を乗せると、出た回数と符号を出す
+ * （リテラル 0〜255・終わり 256・一致の長さ 257〜285、または距離の符号 0〜29）。バーにマウスを乗せると、出現回数と符号を表示する
  */
 import { bitStr, hex2 } from '@lib/imgfmt/bits';
 import { canonicalCodes } from '@lib/imgfmt/png/huffman';
@@ -14,18 +14,18 @@ const X0 = 56,
   Y0 = 210,
   Y1 = 14;
 const cnt = (v: number): string => v.toLocaleString('en');
-/** 凡例（l: 文字・長さ、d: 距離） */
+/** 凡例（l: リテラル・長さ、d: 距離） */
 const LEG = {
-  l: '<span class="leg"><i style="background:var(--lit)"></i>文字<i style="background:var(--ink)"></i>終わり<i style="background:var(--mat)"></i>一致の長さ · 多く出る記号ほど短い符号</span>',
+  l: '<span class="leg"><i style="background:var(--lit)"></i>リテラル<i style="background:var(--ink)"></i>終わり<i style="background:var(--mat)"></i>一致の長さ · 多く出る記号ほど短い符号</span>',
   d: '<span class="leg"><i style="background:var(--mat)"></i>距離 · 多く出る記号ほど短い符号</span>',
 };
 
 export class Huff {
   private m: Model | null = null;
-  /** 見ているブロックと表（l: 文字・長さ、d: 距離） */
+  /** 見ているブロックと表（l: リテラル・長さ、d: 距離） */
   blk = 0;
   tab: 'l' | 'd' = 'l';
-  /** 印を付ける記号（−1 はなし） */
+  /** マークを付ける記号（−1 はなし） */
   private mark = -1;
   private counts = new Uint32Array(0);
   private lens: Uint8Array | null = null;
@@ -73,7 +73,7 @@ export class Huff {
     this.draw();
   }
 
-  /** 記号 i の印（文字・長さの記号の番号。ブロックが違えばそのブロックへ） */
+  /** 記号 i のマーク（リテラル・長さの記号の番号。ブロックが違えばそのブロックへ） */
   point(tok: number): void {
     const m = this.m;
     if (!m) return;
@@ -96,7 +96,7 @@ export class Huff {
     if (sym >= 0) this.svg.querySelector(`rect[data-i="${sym}"]`)?.classList.add('hv');
   }
 
-  /** 棒の読み値 */
+  /** バーの値の表示 */
   private read(i: number): void {
     const L = this.lens;
     if (!L?.[i]) {
@@ -105,7 +105,7 @@ export class Huff {
     }
     let nm: string;
     if (this.tab === 'd') nm = `距離の符号 ${i}`;
-    else if (i < 256) nm = `文字 ${hex2(i)}`;
+    else if (i < 256) nm = `リテラル ${hex2(i)}`;
     else if (i === 256) nm = '終わり 256';
     else {
       const a = LEN_BASE[i - 257],
@@ -170,7 +170,7 @@ export class Huff {
     } else {
       for (const i of [0, 64, 128, 192]) s += tick(i, String(i));
       s += tick(256, '終', 'start') + tick(285, '285', 'end');
-      s += `<text class="tl b" x="${X0 + 128 * w}" y="${Y0 + 46}" text-anchor="middle">文字 0〜255（バイトの値）</text><text class="tl b" x="${X0 + 271 * w}" y="${Y0 + 46}" text-anchor="middle">長さ 257〜285</text>`;
+      s += `<text class="tl b" x="${X0 + 128 * w}" y="${Y0 + 46}" text-anchor="middle">リテラル 0〜255（バイトの値）</text><text class="tl b" x="${X0 + 271 * w}" y="${Y0 + 46}" text-anchor="middle">長さ 257〜285</text>`;
     }
     this.svg.innerHTML = s;
     this.el.lg.innerHTML = d ? LEG.d : LEG.l;

@@ -221,13 +221,13 @@ const n = mi('n'),
   frac = (a: number, b: number): string => row(mn(a), mo('/'), mn(b));
 /** 出典の式から変えたところ（HTML） */
 export const CHANGES: readonly (readonly [k: string, s: string])[] = [
-  ['laser', '出典は、指数が 2.371339 より小さいことの証明。2026 年の改訂版では 2.371177 になった'],
+  ['laser', '出典は指数が 2.371339 より小さいことの証明。2026 年の改訂版では 2.371177 になった'],
   ['chain', `調べる順番の数（カタラン数）を、${m(n)} が大きいときの近似式で書いた`],
   [
     'bitonic',
     `段数 ${m(row(parFixed(log(n)), parFixed(row(log(n), mo('+'), mn(1))), mo('/'), mn(2)))} から、定数倍と小さい項を除いた`,
   ],
-  ['stooge', `全体の ${m(frac(2, 3))} の並べ替えを 3 回くり返すことから、指数を求めた`],
+  ['stooge', `全体の ${m(frac(2, 3))} の並べ替えを 3 回繰り返すことから、指数を求めた`],
   ['unionfind', `操作の回数と要素の数を、どちらも ${m(n)} とした`],
   ['williams', '2 の指数にある定数倍を 1 とした'],
   ['babai', '2 の指数にある定数倍を 1 とした'],

@@ -16,7 +16,7 @@ export interface Note {
 export interface Song extends PieceHead {
   notes: Note[];
   line: Line;
-  /** 曲の頭からの時間 [s] → 拍 */
+  /** 曲の先頭からの時間 [s] → 拍 */
   beat: (s: number) => number;
 }
 interface Tune {
@@ -87,7 +87,7 @@ export const SONGS: readonly Song[] = [
 ];
 
 const EPS = 1e-6;
-/** 選んだ 1 パートを、幅 shift で移してリコーダーの曲にする。パートが途中から入るときは、最初の音を頭にする */
+/** 選んだ 1 パートを、幅 shift で移してリコーダーの曲にする。パートが途中から入るときは、最初の音を先頭にする */
 export function fileSong(smf: Smf, notes: readonly FNote[], shift: number, name: string): Song {
   const v = monophonic(notes),
     head = v[0]?.t ?? 0,

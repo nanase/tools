@@ -6,7 +6,7 @@ const n1 = (v: number): string => String(Math.round(v * 100) / 100);
 const poly = (cls: string, ps: readonly P[], attr = ''): string =>
   `<path class="${cls}"${attr} d="M${ps.map((p) => `${n1(p[0])} ${n1(p[1])}`).join('L')}z"/>`;
 
-/** 厚み h の札の側面。下を向く辺だけが見える */
+/** 厚み h のタイルの側面。下を向く辺だけが見える */
 export function tileSide(ps: readonly P[], fn: string, h: number, attr = ''): string {
   const c: P = [ps.reduce((s, p) => s + p[0], 0) / ps.length, ps.reduce((s, p) => s + p[1], 0) / ps.length];
   let out = '';
@@ -23,7 +23,7 @@ export function tileSide(ps: readonly P[], fn: string, h: number, attr = ''): st
   return out;
 }
 export const tileTop = (ps: readonly P[], fn: string, attr = ''): string => poly(`cp-s-top cp-h${fn}`, ps, attr);
-/** 札の下に落ちる影 */
+/** タイルの下に落ちる影 */
 export const tileShadow = (ps: readonly P[], h: number): string =>
   poly(
     'cp-s-sh',

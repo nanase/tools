@@ -1,4 +1,4 @@
-/** 動く物の立体: 車・歩行者・信号の灯り。車は前輪の所が原点で、前が x・右が y */
+/** 動く物の立体: 車・歩行者・信号のランプ。車は前輪の所が原点で、前が x・右が y */
 import { type Palette, type RGB, rgb, tone } from '@lib/street/colors';
 import { type Mesh, type Place, type Point, placed } from '@lib/street/mesh';
 import { type Car, SPEC, signals, tail, type Walker } from './driving';
@@ -173,7 +173,7 @@ export function addLamps(
   }
 }
 
-/** 停止線の手前の路面に、車線ごとの信号の色を置く。上から見ても分かるようにするための印 */
+/** 停止線の手前の路面に、車線ごとの信号の色を置く。上から見ても分かるようにするための目印 */
 export function addStopGlow(m: Mesh, road: Road, plan: Plan, t: number): void {
   for (let arm = 0; arm < ARMS; arm++) {
     const x = road.stopX[arm % 2] - 0.75,

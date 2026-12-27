@@ -1,5 +1,5 @@
 /**
- * 川の枠: 計算（100 s のステップ応答を前もって計算して再生する）とライブ（止まらずに続く計算に手を出す）の 2 つのモード。
+ * 川のパネル: 計算（100 s のステップ応答を前もって計算して再生する）とライブ（止まらずに続く計算に手を出す）の 2 つのモード。
  * 川の図・2 枚の表示窓・計算結果に出す。ブイの位置は入力の目標位置 r と同じ値（onTarget で入力へ戻す）
  */
 
@@ -128,7 +128,7 @@ const EV: Record<EvKind, string> = {
   start: '最初から',
   target: '目標を変えてから',
   push: '押してから',
-  pid: 'PID を入れてから',
+  pid: 'PID をオンにしてから',
 };
 
 /** 直前のステップの値（描くときに今のステップとの間を補う） */
@@ -239,8 +239,8 @@ export class Live {
     for (const id of ['#rv-pl', '#rv-pr']) $(id).style.visibility = plan ? 'hidden' : '';
     txt('#lv-x-h', plan ? '10 s' : '6 s');
     txt('#lv-x-m', plan ? 'STEP' : 'ROLL');
-    txt('#o-eel', plan ? '終了時の偏差' : '今の偏差');
-    $('#rv-rs').title = plan ? '再生を時刻 0 へ戻す' : '入力の初期位置・初速から始め直す';
+    txt('#o-eel', plan ? '終了時の誤差' : '現在の誤差');
+    $('#rv-rs').title = plan ? '再生を時刻 0 へ戻す' : '入力した初期位置・初速から始め直す';
     this.sx = this.sv = this.su = undefined;
     if (plan) {
       this.recompute();
@@ -504,7 +504,7 @@ export class Live {
     $('#rv-out').style.visibility = out ? '' : 'hidden';
   }
 
-  /** 計算結果。計算のモードは 100 s のステップ応答、ライブは最後の出来事から。ライブで動いている間は 150 ms ごと */
+  /** 計算結果。計算のモードは 100 s のステップ応答、ライブは最後の操作から。ライブで動いている間は 150 ms ごと */
   private output(force = false): void {
     const now = perfNow();
     if (!force && now - this.lastOut < 150) return;
@@ -515,11 +515,11 @@ export class Live {
       txt(
         '#o-tsn',
         M.div
-          ? '発散しました（|x| か |v| が 10⁶ を超えました）'
+          ? '発散しました（|x| か |v| が 10⁶ を超えました）。'
           : M.flat
-            ? '目標位置が初期位置と同じです'
+            ? '目標位置が初期位置と同じです。'
             : M.ts == null
-              ? '100 s 以内に ±2 % の範囲へ収まりません'
+              ? '100 s 以内に ±2 % の範囲へ収まりません。'
               : '時刻 0 から、±2 % の範囲に入ったままになるまで',
       );
       html('#o-tr', M.tr == null ? DASH : ro(M.tr, 's'));
@@ -535,7 +535,7 @@ export class Live {
     txt(
       '#o-tsn',
       this.div
-        ? '発散しました（|x| か |v| が 10⁶ を超えました）'
+        ? '発散しました（|x| か |v| が 10⁶ を超えました）。'
         : `${EV[m.kind]}、±${fmtR(m.band, 'm', 2)} に入って ${HOLD} s 留まるまで`,
     );
     html('#o-tr', m.tr === null ? DASH : ro(m.tr, 's'));

@@ -1,5 +1,5 @@
 /**
- * しくみの枠の 8 つの図（172 × 104）。文は steps.ts にある。
+ * 「しくみ」の 8 つの図（172 × 104）。文は steps.ts にある。
  * 小さな絵を実際に変換して描く。黄は DFT、青緑は DCT、赤は端の段差。
  * 止まっているときは完成した絵で、図を押すと初めから順に進む
  */
@@ -43,7 +43,7 @@ function dusk(x: number, y: number): Rgb {
   if (Math.hypot(x - 0.68, y - 0.36) < 0.13) return [255, 246, 214];
   return mix([72, 128, 190], [250, 190, 130], clamp(y / 0.75, 0, 1));
 }
-/** 端までちょうどくり返す斜めの縞 */
+/** 端までちょうど繰り返す斜めの縞 */
 const stripe = (x: number, y: number): Rgb =>
   mix([28, 74, 122], [240, 234, 214], 0.5 + 0.5 * Math.sin(TAU * 6 * (x + y)));
 
@@ -94,13 +94,13 @@ class Tiny {
     }
     return o;
   }
-  /** くり返しの回数 */
+  /** 繰り返しの回数 */
   private fine(i: number): number {
     const u = i % N,
       v = Math.floor(i / N);
     return this.kind === 'dct' ? Math.hypot(u, v) / 2 : Math.hypot(Math.min(u, N - u), Math.min(v, N - v));
   }
-  /** くり返しの回数が from から to までの波だけを足した絵。平均の明るさを含まなければ、灰色を中心にして gain 倍する */
+  /** 繰り返しの回数が from から to までの波だけを足した画像。平均の明るさを含まなければ、灰色を中心にして gain 倍する */
   waves(from: number, to: number, gain = 1): HTMLCanvasElement {
     const p = this.co.map(([re, im]) => {
       const a = re.slice(),
@@ -321,7 +321,7 @@ function tiles(g: G, k: number, flip: boolean): void {
     x = (W - s) / 2,
     y = (H - s) / 2,
     q = part(k, 0.08, 0.62),
-    /* 隣との間に地の色のすき間が出ないよう、画面の 1 画素ずつ重ねる */
+    /* 隣との間に背景色のすき間が出ないよう、画面の 1 画素ずつ重ねる */
     lap = 1 / g.getTransform().a,
     gap = 16 * (1 - q),
     turn = 0.15 + 0.85 * q;

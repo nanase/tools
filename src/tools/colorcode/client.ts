@@ -78,7 +78,7 @@ function renderRows(): void {
   }
   const on = code.n === 6;
   $('#p-tc').classList.toggle('off', !on);
-  /* 知らせとチップは同じ升に重ねてあり（style.css）、見える方だけを切り替える。行の高さは変わらない */
+  /* メッセージとチップは同じセルに重ねてあり（style.css）、見える方だけを切り替える。行の高さは変わらない */
   $('#s-tc').style.visibility = on ? 'hidden' : '';
   $('#tcC').style.visibility = on ? '' : 'hidden';
   for (const b of tcBtns) {

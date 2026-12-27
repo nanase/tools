@@ -1,4 +1,4 @@
-/** 電車の場面。車両は x = 0〜20.5 をくり返し、手前の側面が z = 0、レールの頭が y = 0 */
+/** 電車の場面。車両は x = 0〜20.5 を繰り返し、手前の側面が z = 0、レールの頭が y = 0 */
 
 import { mulberry32 as rng } from '@lib/num/rng';
 import { TRAIN } from '../motion';
@@ -330,7 +330,7 @@ export function bogies(): Mesh {
   }
   return M;
 }
-/** 車輪（中心が原点、手前の面が z = 0）。回っているのが分かるよう、板の穴と白い印を付ける */
+/** 車輪（中心が原点、手前の面が z = 0）。回っているのが分かるよう、板の穴と白いマークを付ける */
 export function trainWheel(): Mesh {
   const M = new Mesh();
   const tread = mat('#aeb2b5', 0.35, 0.6);
@@ -591,7 +591,7 @@ export function trainFront(atlas: readonly number[]): Mesh {
   for (let k = 0; k < 4; k++)
     M.cyl([px, 7.72 - k * 0.075, pz - 0.95], [px, 7.68 - k * 0.075, pz - 0.95], 0.09, ins, 0.05, 14);
   cur((x) => 7.4 - 0.0012 * (x - px) ** 2, pz - 0.95, 0.017);
-  // 番号の札
+  // 番号のプレート
   M.slab(px - 0.16, px + 0.16, 1.25, 1.75, pz + 0.17, pz + 0.2, mat('#f3f2ec', 0.5), 0.01);
   M.decal(
     [px - 0.13, 1.36, pz + 0.202],

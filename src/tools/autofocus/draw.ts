@@ -100,7 +100,7 @@ export const lensAt = (pos: number): number => S_MIN + clamp(pos, 0, 1) * (S_MAX
 const MARKS = [0.9, 1, 1.2, 1.5, 2, 3, 5, 10, Infinity];
 /** 目盛りの左右の余白 [px] */
 export const SCALE_PAD = 18;
-/** ピントの位置の目盛り。立体の図と同じく、左が被写体の側（近くに合う） */
+/** ピントの位置の目盛り。立体図と同じく、左が被写体側（近くに合う） */
 export function drawScale(cv: HTMLCanvasElement, s: number, to: number): void {
   const g = sized(cv);
   if (!g) return;

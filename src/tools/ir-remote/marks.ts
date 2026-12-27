@@ -1,4 +1,4 @@
-/** 部屋の絵に重ねる印。リモコンの持ち手・受光部・壁で反射する所・光が止まる所・ちらつく照明 */
+/** 部屋の図に重ねるマーク。リモコンの持ち手・受光部・壁で反射する位置・光が止まる位置・ちらつく照明 */
 import { clamp } from '@lib/num/clamp';
 import { LAMP } from './furniture';
 import type { Link } from './link';
@@ -121,7 +121,7 @@ function lamp(g: G, s: Scene): void {
   label(g, s, '照明', p[0], p[1] - (small ? 20 : 30), 'center');
 }
 
-/** 反射する所の印を出す、反射した光の明るさ */
+/** 反射する位置のマークを表示する、反射した光の明るさ */
 export const SEEN = 0.3;
 /** 家具ではなく、部屋の壁の上の点か */
 const onWall = ([x, , z]: P3): boolean => Math.min(x, ROOM[0] - x, z, ROOM[2] - z) < 0.01;

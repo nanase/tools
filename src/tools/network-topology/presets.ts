@@ -153,9 +153,9 @@ function hoffmanSingleton(): Spec {
 }
 
 const SPECS = {
-  star: ['星', () => [20, [[0, 0], ...ring(19)], range(19).map((i): Pair => [0, i + 1])]],
+  star: ['スター', () => [20, [[0, 0], ...ring(19)], range(19).map((i): Pair => [0, i + 1])]],
   tree: ['二分木', tree],
-  cycle: ['閉路', () => [20, ring(20), range(20).map((i): Pair => [i, (i + 1) % 20])]],
+  cycle: ['リング', () => [20, ring(20), range(20).map((i): Pair => [i, (i + 1) % 20])]],
   prism: ['十角柱', () => gp(10, 1, 0.6)],
   grid: ['格子', grid],
   dodeca: ['正十二面体', () => gp(10, 2, 0.58)],
@@ -182,7 +182,7 @@ export const isPreset = (v: unknown): v is PresetId => typeof v === 'string' && 
 export const nameOf = (id: PresetId): string => SPECS[id][0];
 
 const made = new Map<PresetId, Net>();
-/** 用意したグラフの写し */
+/** 用意したグラフの複製 */
 export function preset(id: PresetId): Net {
   const g = made.get(id) ?? new Net(...(SPECS[id][1]() as Spec));
   made.set(id, g);

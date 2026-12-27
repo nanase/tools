@@ -1,4 +1,4 @@
-/** 電池のページの入口: 入力 → 時間を進める計算（run.ts）→ 図・計器・放電曲線 */
+/** 電池のページのエントリポイント: 入力 → 時間を進める計算（run.ts）→ 図・計器・放電曲線 */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { watchGLLoss } from '@lib/gfx/context-loss';
 import { isUnsupportedGL } from '@lib/gfx/gl';
@@ -95,7 +95,7 @@ async function prepare(): Promise<void> {
     loss.fail(
       e,
       isUnsupportedGL(e)
-        ? 'このブラウザでは WebGL2 が使えないため、回路の立体図を表示できません。'
+        ? 'このブラウザでは WebGL2 を使えないため、回路の立体図を表示できません。'
         : '回路の立体図を準備できませんでした。',
     );
   }
@@ -151,15 +151,7 @@ function now(): Volts {
 }
 function reading(): Reading {
   const why =
-    what === 'block'
-      ? 'かたより'
-      : what === 'charge'
-        ? '内部抵抗'
-        : !on
-          ? '分極'
-          : id === 'vol'
-            ? '分極など'
-            : '内部抵抗';
+    what === 'block' ? '偏り' : what === 'charge' ? '内部抵抗' : !on ? '分極' : id === 'vol' ? '分極など' : '内部抵抗';
   return { ...now(), charge: what === 'charge', why, idle: hand && what !== 'same' && flow < 0.03 };
 }
 /** 手で送る間とイオンを止める間の、流れ具合の目標 */
@@ -451,7 +443,7 @@ $('#bd-send').addEventListener('click', () => {
 });
 
 /* ---------- 電子を手で運ぶ ---------- */
-/** 手で運ぶ電子の置き場。次に変わる物質の所 */
+/** 手で運ぶ電子の位置。次に変わる物質の場所 */
 function home(): XY | null {
   const s = m.next;
   return s ? [s.x + (m.charge ? 4 : -4), Math.max(box.top + 16, s.y - 20)] : null;

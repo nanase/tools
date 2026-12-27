@@ -1,5 +1,5 @@
 /**
- * 分岐図のページの図（Canvas）: 枠と目盛り、分岐図の濃さの画像、リアプノフ指数、クモの巣図、時系列。
+ * 分岐図のページの図（Canvas）: 枠線と目盛り、分岐図の濃さの画像、リアプノフ指数、クモの巣図、時系列。
  * 分岐図とリアプノフ指数は横の軸、クモの巣図と時系列は縦の軸を共有するので、どの図も余白をそろえる
  */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
@@ -362,7 +362,7 @@ function path(m: MapDef, r: number, x0: number, n: number): number[] {
 /**
  * 横 xₙ・縦 xₙ₊₁ の図。1 次元の写像は曲線 f と階段（クモの巣図）。2 次元の写像（エノン）は xₙ₊₁ が xₙ だけで
  * 決まらないので、曲線の代わりに過渡を捨てた点 (xₙ, xₙ₊₁) を打ち（リターンマップ）、その上に同じ階段を描く。
- * 縦の範囲 [y0, y1] は分岐図の縦の範囲（拡大したとき、その帯を薄く塗る）
+ * 縦の範囲 [y0, y1] は分岐図の縦の範囲（拡大したとき、その範囲を薄く塗る）
  */
 export function drawCob(cv: HTMLCanvasElement, s: BifState, col: Col): void {
   const F = fitCanvas(cv),

@@ -14,7 +14,7 @@ export const W = 1120,
   YC = 158,
   SN = 28,
   SB = 37;
-/** 弦の番号の灯りの x と半径 */
+/** 弦の番号のランプの x と半径 */
 export const LED_X = X0 - 31,
   LED_R = 9.5;
 
@@ -215,7 +215,7 @@ export function neckArt(g: ArtGeo): string {
     h += `<path class="nk-gw" d="M${n1(x)} ${n1(y)}q${n1(l / 2)} ${n1(5 * (rnd() - 0.5))} ${n1(l)} ${n1(3 * (rnd() - 0.5))}" opacity="${(0.15 + 0.45 * rnd()).toFixed(2)}"/>`;
   }
   h += '</g>';
-  /* ポジションの印とフレットの番号。番号が胴の縁に重なるときは横へよける */
+  /* ポジションマークとフレットの番号。番号が胴の縁に重なるときは横へよける */
   for (const n of [3, 5, 7, 9, 12, 15, 17, 19].filter((v) => v <= g.frets)) {
     const x = X((fretX(g.L, n - 1) + fretX(g.L, n)) / 2),
       dy = strY(4.5, x) - YC,

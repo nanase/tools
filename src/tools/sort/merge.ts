@@ -3,7 +3,7 @@
 import { binaryInsert } from './insertion';
 import type { Fn, Rec } from './recorder';
 
-/** 左の並びを補助配列へ写し、前から併合する */
+/** 左の並びを補助配列へコピーし、前から併合する */
 function mergeRange(r: Rec, lo: number, mid: number, hi: number): void {
   r.range(lo, hi);
   for (let k = lo; k <= mid; k++) r.aset(k, r.get(k));
@@ -46,7 +46,7 @@ function minRun(n: number): number {
   }
   return m + c;
 }
-/** i から始まるランを見つけ（降順なら反転し）、minrun まで挿入で伸ばす。次のランの頭を返す */
+/** i から始まるランを見つけ（降順なら反転し）、minrun まで挿入で伸ばす。次のランの先頭を返す */
 function nextRun(r: Rec, i: number, minrun: number): number {
   const n = r.n;
   let j = i + 1;
@@ -109,7 +109,7 @@ function nodePower(s1: number, n1: number, n2: number, n: number): number {
 export const power: Fn = (r) => {
   const n = r.n,
     minrun = minRun(n),
-    /** [頭, 長さ, 右の境目の深さ] */
+    /** [先頭, 長さ, 右の境目の深さ] */
     st: [number, number, number][] = [];
   r.auxNew(n);
   let s = 0,

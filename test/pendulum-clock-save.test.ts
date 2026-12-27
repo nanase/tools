@@ -1,5 +1,5 @@
 /**
- * 振り子時計のページを離れるときの保存。ページの入口（client.ts）と lib/ui/store.ts をそのまま読み込み、
+ * 振り子時計のページを離れるときの保存。初期化のコード（client.ts）と lib/ui/store.ts をそのまま読み込み、
  * 画面の部品だけを偽物にする。pagehide の処理は、ブラウザと同じく登録した順に走る
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

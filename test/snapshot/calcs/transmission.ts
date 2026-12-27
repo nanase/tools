@@ -1,6 +1,6 @@
 /**
- * transmission の計算の固定。model（駆動系の模型・自動運転・場面の記録・全開トルクの表）と sfx（ペダルとギアの音の波形）。
- * 模型は刻み 0.5 ms で数秒ぶん進め、場面の記録（record）は 2 ms ごとの写しの全部ではなく、列の要約と数枚の写しで固定する。
+ * transmission の計算の固定。model（駆動系のモデル・自動運転・場面の記録・全開トルクの表）と sfx（ペダルとギアの音の波形）。
+ * モデルは刻み 0.5 ms で数秒ぶん進め、場面の記録（record）は 2 ms ごとの写しの全部ではなく、列の要約と数枚の写しで固定する。
  * 音の波形は標本化周波数を 8 kHz に下げて作る。
  * client・fig（Canvas 描画）は対象外
  */
@@ -47,7 +47,7 @@ const flat = (f: Snap): number[] => [
 /** 写しの列 */
 const col = (frames: Snap[], pick: (f: Snap) => number): Float64Array => Float64Array.from(frames, pick);
 
-/** 模型の状態の要約: 主な値の並び（flat の順）・今のギア・待ち・ロック・フォークの位置 */
+/** モデルの状態の要約: 主な値の並び（flat の順）・今のギア・待ち・ロック・フォークの位置 */
 const state = (m: Model) => ({
   f: flat(m.snap()),
   gear: m.gear,

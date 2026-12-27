@@ -2,7 +2,7 @@
 import { xorshift32 } from '@lib/num/rng';
 import { GAUSS, GAUSS_MASK } from './dsp';
 
-/** パルス 1 つの長さ [標本] と、弱まる速さ */
+/** パルス 1 つの長さ [サンプル] と、弱まる速さ */
 const LENGTH = 8,
   DECAY = Float64Array.from({ length: LENGTH }, (_, k) => Math.exp(-k / 3));
 /**

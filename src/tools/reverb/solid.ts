@@ -1,4 +1,4 @@
-/** 部屋の模型の三角形の並び（DOM に依存しない）。1 頂点は位置・法線・色・柄の番号の 10 個の数で、z が上 */
+/** 部屋の 3D モデルの三角形の配列（DOM に依存しない）。1 頂点は位置・法線・色・柄の番号の 10 個の数で、z が上 */
 import type { Vec3 } from './room';
 
 export type RGB = readonly [number, number, number];

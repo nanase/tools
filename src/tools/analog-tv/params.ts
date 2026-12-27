@@ -206,7 +206,7 @@ export const SPEEDS = [
   ['slow', '10 分の 1'],
   ['live', '実際の速さ'],
 ] as const satisfies readonly (readonly [Speed, string])[];
-/** 1 秒に進める標本の数 */
+/** 1 秒に進めるサンプルの数 */
 export const RATE: Record<Speed, number> = { line: SPL / 2.4, field: FIELD / 9, slow: FIELD * 6, live: FS };
 /** 速さの説明 */
 const slower = (r: number): string => {

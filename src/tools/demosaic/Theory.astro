@@ -14,7 +14,7 @@ const m1 = '<mo>−</mo><mn>1</mn>',
   p1 = '<mo>+</mo><mn>1</mn>',
   m2 = '<mo>−</mo><mn>2</mn>',
   p2 = '<mo>+</mo><mn>2</mn>';
-/* ベイヤー配列の 4 × 4（RGGB）。くり返しの単位の 2 × 2 ごとに間を空ける */
+/* ベイヤー配列の 4 × 4（RGGB）。繰り返しの単位の 2 × 2 ごとに間を空ける */
 const BAYER = Array.from({ length: 16 }, (_, i) => {
   const x = i % 4,
     y = Math.floor(i / 4),
@@ -38,7 +38,7 @@ const kv = (v: number) => (v === 0 ? '' : Number.isInteger(v) ? String(v) : `${v
   <ul class="tl">
     <li>2 × 2 の区画に G が 2 つ、R と B が 1 つずつ<Cite n={1} /></li>
     <li>画素ごとに 1 色 → 足りない 2 色を周りから補う（デモザイク）</li>
-    <li>G の間隔は R・B の半分（斜めに詰まる）→ G を先に埋めて R・B の手がかりにする手法が多い</li>
+    <li>G の画素は R・B の 2 倍あり、間隔も狭い → G を先に補って R・B の手がかりにする手法が多い</li>
   </ul>
 </div>
 
@@ -54,11 +54,11 @@ const kv = (v: number) => (v === 0 ? '' : Number.isInteger(v) ? String(v) : `${v
 <div class="tt-w"><table class="tt">
   <thead><tr><th>手法</th><th>G</th><th>R・B</th><th>出典</th></tr></thead>
   <tbody>
-    <tr><td>最近傍</td><td colspan="2">同じ 2 × 2 の区画の値を写す</td><td></td></tr>
+    <tr><td>最近傍</td><td colspan="2">同じ 2 × 2 の区画の値をそのまま使う</td><td></td></tr>
     <tr><td>バイリニア</td><td colspan="2">隣（3 × 3）の同じ色の平均。縦横 2 つ・4 つ、斜め 4 つ</td><td><Cite n={3} /></td></tr>
     <tr><td>Malvar-He-Cutler</td><td colspan="2">5 × 5 の決まった係数。ほかの色の 2 次の変化（ラプラシアン）も足す</td><td><Fragment set:html={cite(3) + cite(4)} /></td></tr>
     <tr><td>Hamilton-Adams</td><td>勾配の小さい向きに補間</td><td>色差 <math set:html={`${mi('R')}<mo>−</mo>${mi('G')}`} /> を補間</td><td><Cite n={5} /></td></tr>
-    <tr><td>VNG</td><td colspan="2">8 方向の勾配のうち閾値以下の方向だけで色差を平均</td><td><Fragment set:html={cite(6) + cite(7)} /></td></tr>
+    <tr><td>VNG</td><td colspan="2">8 方向の勾配のうちしきい値以下の方向だけで色差を平均</td><td><Fragment set:html={cite(6) + cite(7)} /></td></tr>
     <tr><td>AHD</td><td colspan="2">横だけ・縦だけで補間した 2 枚から、CIELAB で均質な方を画素ごとに選ぶ</td><td><Cite n={8} /></td></tr>
   </tbody>
 </table></div>
@@ -102,14 +102,14 @@ const kv = (v: number) => (v === 0 ? '' : Number.isInteger(v) ? String(v) : `${v
 </dl>
 <ul class="tl">
   <li><math set:html={`<msub><mi>k</mi><mn>1</mn></msub><mo>=</mo><mn>${VNG_K1}</mn><mo>,</mo><msub><mi>k</mi><mn>2</mn></msub><mo>=</mo><mn>${VNG_K2}</mn>`} /><Cite n={6} /></li>
-  <li>勾配: 5 × 5 の中の同じ色の画素の組の差の絶対値の和。中央の線の組は重み 1、隣の線の組は 1/2<Cite n={7} /></li>
+  <li>勾配: 5 × 5 の中で同じ色の画素を組にし、差の絶対値を足したもの。中央の線の組は重み 1、隣の線の組は 1/2<Cite n={7} /></li>
 </ul>
 
 <h3>AHD</h3>
 <ol class="flow"><li>横だけで G → R・B／縦だけで G → R・B</li><li>CIELAB へ</li><li>均質さを数える</li><li>3 × 3 で足して多い方</li></ol>
 <ul class="tl">
-  <li>均質さ: 上下左右の 4 画素のうち、明るさの差と色の差が両方とも許す差以下の数<Cite n={8} /></li>
-  <li>許す差: 横の画像の左右の差の大きい方と、縦の画像の上下の差の大きい方のうち、小さい方（画素ごとに変わる）<Cite n={8} /></li>
+  <li>均質さ: 上下左右の 4 画素のうち、明るさの差と色の差が両方とも許容差以下の数<Cite n={8} /></li>
+  <li>許容差: 横に補間した画像の左右の差の最大と、縦に補間した画像の上下の差の最大を比べ、小さい方を使う（画素ごとに変わる）<Cite n={8} /></li>
 </ul>
 
 <h3>色差メディアン</h3>
@@ -129,13 +129,13 @@ const kv = (v: number) => (v === 0 ? '' : Number.isInteger(v) ? String(v) : `${v
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">
-  <li>画像: {IMG_W} × {IMG_H}。値は sRGB の 0〜1 のままモザイクにする（線形の光に戻さない）</li>
-  <li>テスト画像: 立体の場面 2 つを、光の反射を追う計算で描いた絵。各画素は画素の面積の平均</li>
+  <li>画像: {IMG_W} × {IMG_H}。値は sRGB の 0〜1 のままモザイクにする（リニア RGB に戻さない）</li>
+  <li>テスト画像: 3D の場面 2 つを、光の反射を追跡する計算（パストレーシング）で描いた画像。各画素の値は画素の面積での平均</li>
   <li>端: 端の画素を軸に折り返す（色の並びの偶奇が保たれる）。指標は端の 4 画素を除く</li>
-  <li>ローパス: 色ごとに σ {LP_SIGMA} 画素のガウスでぼかす。元画像もぼかしたものにする</li>
+  <li>ローパス: 色ごとに σ {LP_SIGMA} 画素のガウシアンフィルタでぼかす。比べる元画像も同じようにぼかす</li>
   <li>VNG の勾配の項: 論文の式が手に入らず、N 方向の式<Cite n={7} /> を 90° ずつ回した。斜めの方向は、中央の斜めの線の 2 組と隣の斜めの線の同じ色の 4 組</li>
   <li>AHD の G: 隣の 2 つの G の間に収める。最後のメディアンは入れず、色差メディアンの切り替えで別にかける</li>
-  <li>色差メディアン: {MED_TIMES} 回くり返す</li>
+  <li>色差メディアン: {MED_TIMES} 回繰り返す</li>
   <li>計算した値は 0〜1 に収める</li>
   <li>関連: <Fragment set:html={to('image-convolution', '画像の畳み込み')} />・<Fragment set:html={to('lens', 'カメラレンズ')} />・<Fragment set:html={to('jpeg', 'JPEG')} /></li>
 </ul>
@@ -147,7 +147,7 @@ const kv = (v: number) => (v === 0 ? '' : Number.isInteger(v) ? String(v) : `${v
   <Ref for="バイリニアと 5 × 5 の係数（図 2）">H. S. Malvar, L.-W. He, and R. Cutler, “High-quality linear interpolation for demosaicing of Bayer-patterned color images,” <i>Proc. IEEE ICASSP</i>, vol. 3, pp. 485–488, 2004</Ref>
   <Ref for="MHC の解説と実装">P. Getreuer, “<a href="https://www.ipol.im/pub/art/2011/g_mhcd/" target="_blank" rel="noopener">Malvar-He-Cutler Linear Image Demosaicking</a>,” <i>Image Processing On Line</i>, vol. 1, pp. 83–89, 2011</Ref>
   <Ref for="勾配で向きを選ぶ G と色差の補間">J. F. Hamilton Jr. and J. E. Adams Jr., “Adaptive color plan interpolation in single sensor color electronic camera,” U.S. Patent 5,629,734, 1997</Ref>
-  <Ref><Fragment slot="for">VNG（閾値の式と <math><msub><mi>k</mi><mn>1</mn></msub><mo>,</mo><msub><mi>k</mi><mn>2</mn></msub></math>）</Fragment>E. Chang, S. Cheung, and D. Y. Pan, “Color filter array recovery using a threshold-based variable number of gradients,” <i>Proc. SPIE</i>, vol. 3650, pp. 36–43, 1999</Ref>
+  <Ref><Fragment slot="for">VNG（しきい値の式と <math><msub><mi>k</mi><mn>1</mn></msub><mo>,</mo><msub><mi>k</mi><mn>2</mn></msub></math>）</Fragment>E. Chang, S. Cheung, and D. Y. Pan, “Color filter array recovery using a threshold-based variable number of gradients,” <i>Proc. SPIE</i>, vol. 3650, pp. 36–43, 1999</Ref>
   <Ref for="VNG の勾配の項">R. Ramanath, W. E. Snyder, G. L. Bilbro, and W. A. Sander III, “Demosaicking methods for Bayer color arrays,” <i>J. Electronic Imaging</i>, vol. 11, no. 3, pp. 306–315, 2002</Ref>
   <Ref for="AHD">K. Hirakawa and T. W. Parks, “Adaptive homogeneity-directed demosaicing algorithm,” <i>IEEE Trans. Image Processing</i>, vol. 14, no. 3, pp. 360–369, 2005</Ref>
   <Ref for="色差のメディアン">W. T. Freeman, “Median filter for reconstructing missing color samples,” U.S. Patent 4,724,395, 1988</Ref>

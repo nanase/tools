@@ -1,4 +1,4 @@
-/** しくみの図 6 枚。値を 24 個に減らした模型（toy.ts）のデータを端から読み、値ができていく様子を描く */
+/** 「しくみ」の図 6 枚。値を 24 個に減らした簡略モデル（toy.ts）のデータを端から読み、値ができていく様子を描く */
 import { type HowFig, mountHowAnim } from '@lib/ui/how-anim';
 import { alpha, type Ink, inks, SANS } from './paint';
 import { type Cell, cells, harm, type Kind, LEN, M, MARK, read, TOP, type Toy } from './toy';

@@ -60,7 +60,7 @@ const picker = new SitePicker(
   },
   (o) => `高度 ${num(apparent(geoAltAz(sunEq(T), o.lat, o.lon).h), 0)}°`,
 );
-/** 時間帯を引いている間（「経度から概算」の札を出さない） */
+/** 時間帯を引いている間（「経度から概算」のラベルを出さない） */
 let zonePending = false;
 /**
  * 地点の時間帯を引き直す。引けるまでは経度から割り出した差で描く。

@@ -16,7 +16,7 @@ export const AFS = 48000;
 export class NoiseAudio {
   /** 鳴らしているか */
   playing = false;
-  /** 送り返された音（v は条件の版） */
+  /** 送り返された音（v は条件のバージョン） */
   onData: (b: Float32Array, v: number) => void = () => {};
   private readonly wk = new WorkletHost({
     url: workletUrl,
@@ -53,7 +53,7 @@ export class NoiseAudio {
     return true;
   }
 
-  /** 生成の条件を送る（版 v を付ける） */
+  /** 生成の条件を送る（バージョン v を付ける） */
   send(sp: Spec, v: number): void {
     this.msg = { sp, v, seed: Math.floor(random() * 2 ** 32) };
     this.node?.port.postMessage(this.msg);

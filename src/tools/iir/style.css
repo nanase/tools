@@ -26,7 +26,7 @@
 .m dd.rng{font-size:16px}
 /* BPF・BSF では下と上の 2 つの値を 2 行に出す。応答を変えても高さが変わらないよう、いつも 2 行を取る */
 .m dd#o-f3,.m dd#o-fst{min-height:2lh}
-/* 端の行の項目名: 入りうる名前を見えない形で同じ升に重ね（client.ts）、いちばん高い名前の高さを取る */
+/* 端の行の項目名: 入りうる名前を見えない形で同じセルに重ね（client.ts）、いちばん高い名前の高さを取る */
 .iin .c-name:has(>.iir-gh){display:grid;align-items:center}
 .iin .c-name>.iir-gh,.iin .c-name:has(>.iir-gh)>.pn{grid-area:1/1}
 .iir-gh{display:grid;visibility:hidden;pointer-events:none}
@@ -35,14 +35,14 @@
 .m .ok{color:var(--ink)}
 .m .ng{color:var(--warn)}
 
-/* 表示窓: CH1・CH2 とも消せる、カーソル、仕様の枠、時間応答の棒 */
+/* 表示窓: CH1・CH2 とも消せる、カーソル、仕様の範囲、時間応答の縦線 */
 .stz{fill:none;stroke:var(--screen-ink);stroke-width:1;opacity:.5}
 .mk0{fill:var(--screen-ink)}
 .msk{fill:var(--screen-ink);opacity:.09}
 .mskl{fill:none;stroke:var(--screen-ink);stroke-width:1;stroke-dasharray:4 3;opacity:.8}
 .t2{stroke-width:1.6}
 
-/* 極と零点: s 平面と z 平面を並べる（狭い枠では縦に） */
+/* 極と零点: s 平面と z 平面を並べる（狭いパネルでは縦に） */
 .pzw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 @media (--max-559){.pzw{grid-template-columns:minmax(0,1fr)}}
 .pzf{margin:0 auto;min-width:0;width:100%;max-width:440px}
@@ -59,7 +59,7 @@
 .uc{fill:none;stroke:var(--grid-2);stroke-width:1.2}
 .uc.d{stroke-dasharray:4 4}
 
-/* 動作原理と式: 式の枠の後の段落 */
+/* 動作原理と式: 式の後の段落 */
 .thy-body>.eqs+p{margin-top:16px}
 
 /* 係数 */
@@ -79,7 +79,7 @@
 .ctab .ng{color:var(--warn)}
 .qtab{width:auto;min-width:min(100%,420px);margin-bottom:14px}
 .batab{width:auto;min-width:min(100%,420px)}
-/* 直接形: 広い枠では丸めの表と係数の表を並べる */
+/* 直接形: 広いパネルでは丸めの表と係数の表を並べる */
 @container (min-width:760px){.bagrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start}.bagrid .qtab,.bagrid .batab{width:100%}}
 /* 試聴の FS は周波数の制限などの補足が後ろに付くので、幅を取り置いたうえで左に寄せる */
 #lv-fs{text-align:left}

@@ -1,4 +1,4 @@
-/** 図: フィルムと丸い窓、その上に重ねる目盛り・見ている場所の印・拡大の操作 */
+/** 図: フィルムと丸い窓、その上に重ねる目盛り・見ている場所のマーク・拡大の操作 */
 import { clamp } from '@lib/num/clamp';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setText } from '@lib/ui/dom';
@@ -16,7 +16,7 @@ const LOUPE = 26;
 const PART = { x: -12700, y: -7600 };
 /** 丸い窓を押したときに寄る幅 [µm] */
 const NEAR = 40;
-/** 矢印キーで印が動く長さ [µm] */
+/** 矢印キーでマークが動く長さ [µm] */
 const NUDGE = 400;
 /** 見ている所の名前を出す幅の上限 [µm]。広く見ている間は、1 つの明るさで呼べない */
 const NAMED = 1000;
@@ -132,7 +132,7 @@ export class Stage {
     this.drawBar(s);
     this.zoom.set(cam.level);
   }
-  /** 丸い窓と、写真の上の印・引き出し線 */
+  /** 丸い窓と、写真の上のマーク・引き出し線 */
   private drawLoupes(film: Film): void {
     const { r, loupes } = this.lay,
       lines = this.spots.map((s, i) => {

@@ -146,7 +146,7 @@ describe('無限音階の音', () => {
     expect(dn.pos).toBeLessThan(-3);
   });
 
-  it('音程の変化を止めても音は鳴り続け、再開すると進む', () => {
+  it('音の高さの変化を止めても音は鳴り続け、再開すると進む', () => {
     const s = make({ rate: 2 });
     run(s, 1);
     s.moving = false;

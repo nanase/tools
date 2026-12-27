@@ -25,7 +25,7 @@ export class Roll {
       seek: (beat: number, play: boolean) => void;
     },
   ) {
-    /** 指で押した所。ページを送る動きと区別するため、離すまで曲の位置を移さない */
+    /** 指で押した位置。ページのスクロールと区別するため、離すまで曲の位置を移さない */
     let tap: { id: number; x: number; y: number } | null = null;
     const seek = (x: number, w: number): void => on.seek(((x - leftOf(w)) / (w - leftOf(w))) * c.song.len, true);
     cv.addEventListener('pointerdown', (e) => {

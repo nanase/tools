@@ -53,7 +53,7 @@ const r7 = (v: number): string => String(Number(v.toPrecision(7)));
 /** 楽譜の音を 1 行にする。記号は s スラー始・e スラー終・r トリル・f フェルマータ */
 const sn = (n: ScoreNote): string =>
   `${r7(n.t)} ${r7(n.d)} ${n.n.join('/')} ${n.slurOn ? 's' : ''}${n.slurOff ? 'e' : ''}${n.trill ? 'r' : ''}${n.fermata ? 'f' : ''} ${n.dyn ?? ''}${n.hair ?? ''}`;
-/** 演奏の音を 1 行にする。記号は s スラー・e 楽句の終わり・l 最も高い音・r トリル・c 和音 */
+/** 演奏の音を 1 行にする。記号は s スラー・e フレーズの終わり・l 最も高い音・r トリル・c 和音 */
 const rn = (n: RNote): string =>
   `${r7(n.t)} ${r7(n.d)} ${n.n} ${n.si} v${n.voice} ${n.slur ? 's' : ''}${n.end ? 'e' : ''}${n.lead ? 'l' : ''}${n.trill ? 'r' : ''}${n.chord ? 'c' : ''} ${n.vib ?? ''} ${n.glide ?? ''}`;
 

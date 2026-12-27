@@ -98,7 +98,7 @@ export function drawYear(cv: HTMLCanvasElement, o: YearInput): YearGeom {
   ctx.lineTo(g.L + g.pw, cy);
   ctx.stroke();
   ctx.beginPath();
-  /* 小さな図では、端の日時の印が切れないよう内側へ寄せる */
+  /* 小さな図では、端の日時のマークが切れないよう内側へ寄せる */
   const e = o.mini ? 8 : 0;
   ctx.arc(Math.max(e, Math.min(w - e, cx)), Math.max(e, Math.min(h - e, cy)), 5, 0, 2 * Math.PI);
   ctx.fillStyle = '#bf4308';

@@ -32,10 +32,10 @@ export class ViolinAudio {
   private db = -10;
   /** しばらく鳴らさなければ止める（弓を当てている間と曲の間は止めない） */
   private readonly idle = new IdleSuspend({ ac: () => this.ac, busy: () => this.bowing || this.pieceId !== null });
-  /** 最後に知らせてきた、鳴らしている標本の番号と AudioContext の時刻 */
+  /** 最後に知らせてきた、鳴らしているサンプルの番号と AudioContext の時刻 */
   private pos: { at: number; t: number } | null = null;
   private bowing = false;
-  /** 演奏中の曲の番号（演奏していなければ null）。Worker の知らせの番号が違えば、前の曲の知らせなので捨てる */
+  /** 演奏中の曲の番号（演奏していなければ null）。Worker からのメッセージの番号が違えば、前の曲のものなので捨てる */
   private pieceId: number | null = null;
   /** 頼んだ曲の数（曲の番号に使う） */
   private seq = 0;
@@ -107,7 +107,7 @@ export class ViolinAudio {
       w.postMessage({ type: 'port', port: ch.port2 } satisfies SynthIn, [ch.port2]);
       w.onmessage = (e: MessageEvent<SynthOut>) => {
         const m = e.data;
-        /* 壊れたあとの知らせは使わない（図を止めた状態のままにする） */
+        /* 壊れた後のメッセージは使わない（図を止めた状態のままにする） */
         if (this.broken) return;
         if (m.type === 'frames') this.onFrames?.(m.frames);
         else if (m.type === 'wave') this.onWave?.(m.y, m.fs);
@@ -120,7 +120,7 @@ export class ViolinAudio {
         } else if (m.fatal) this.setBroken();
         else if (m.id === undefined) this.onError?.(m.msg);
         else if (m.id === this.pieceId) {
-          /* 始められなかった曲には 'done' が来ないので、ここで印を下ろす */
+          /* 始められなかった曲には 'done' が来ないので、ここでフラグを下ろす */
           this.pieceId = null;
           this.onPieceFail?.();
         }
@@ -202,12 +202,12 @@ export class ViolinAudio {
     this.send({ type: 'manual', m });
   }
 
-  /** 曲を始める（beat から。null なら頭から） */
+  /** 曲を始める（beat から。null なら先頭から） */
   playPiece(piece: Piece, data: PieceData, expr: Expr, tempo: number, beat: number | null): void {
     this.idle.keep();
     this.bowing = false;
     const id = ++this.seq;
-    /* Worker の 'piece' の知らせを待たない（遅れる間に AudioContext を止めないように） */
+    /* Worker の 'piece' のメッセージを待たない（遅れる間に AudioContext を止めないように） */
     this.pieceId = this.broken ? null : id;
     this.send({ type: 'piece', id, piece, data, expr, tempo, beat });
   }
@@ -232,7 +232,7 @@ export class ViolinAudio {
     this.send({ type: 'flush' });
   }
 
-  /** いま聞こえている標本の番号の見積もり（出力の遅れを引く）。鳴らしていなければ null */
+  /** いま聞こえているサンプルの番号の見積もり（出力の遅れを引く）。鳴らしていなければ null */
   heardAt(): number | null {
     const ac = this.ac,
       p = this.pos;

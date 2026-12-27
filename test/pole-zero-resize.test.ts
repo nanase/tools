@@ -1,6 +1,6 @@
 /**
  * 極と零点のページの、画面の幅が変わったときの式の欄（#geo-eq）の高さ。
- * ページの入口（client.ts）をそのまま読み込み、画面の部品・音・ResizeObserver だけを偽物にする
+ * 初期化のコード（client.ts）をそのまま読み込み、画面の部品・音・ResizeObserver だけを偽物にする
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Fake } from './helpers/fake-element';

@@ -1,5 +1,5 @@
 /**
- * 画像の畳み込みのページの計算（DOM に依存しない）: 画像と核の畳み込み、核の見本、分離できる核の速い計算、
+ * 画像の畳み込みのページの計算（DOM に依存しない）: 画像とカーネルの畳み込み、カーネルの例、分離できるカーネルの速い計算、
  * 窓の中の積の内訳、表示用の値の変換。画像は 0〜1 の灰色を行の順に並べた Float32Array で持つ
  */
 import { fftArrays } from '@lib/dsp/fft';
@@ -9,7 +9,7 @@ export interface Img {
   h: number;
   v: Float32Array;
 }
-/** 核: 大きさは奇数、中心が原点。v は行の順 */
+/** カーネル: 大きさは奇数、中心が原点。v は行の順 */
 export interface Kernel {
   w: number;
   h: number;
@@ -39,15 +39,15 @@ function idx(i: number, n: number, e: Edge): number {
 }
 
 /**
- * 畳み込み y[r, c] = Σ_k Σ_j h[k, j]·x[r − k, c − j]（Smith の式 24-3 を、核の中心を原点にして）。
- * corr を真にすると核を 180° 回さない相互相関（Goodfellow ほかの式 9.6）。出力は入力と同じ大きさ
+ * 畳み込み y[r, c] = Σ_k Σ_j h[k, j]·x[r − k, c − j]（Smith の式 24-3 を、カーネルの中心を原点にして）。
+ * corr を真にするとカーネルを 180° 回さない相互相関（Goodfellow ほかの式 9.6）。出力は入力と同じ大きさ
  */
 export function conv2(x: Img, k: Kernel, edge: Edge = 'clamp', corr = false): Img {
   const { w: W, h: H } = x,
     out = new Float32Array(W * H),
     cx = (k.w - 1) / 2,
     cy = (k.h - 1) / 2;
-  /* 核の 0 でない要素だけを (dy, dx, 重み) で並べる。畳み込みでは x[r − dy, c − dx] を読む */
+  /* カーネルの 0 でない要素だけを (dy, dx, 重み) で並べる。畳み込みでは x[r − dy, c − dx] を読む */
   const taps: number[] = [];
   for (let j = 0; j < k.h; j++)
     for (let i = 0; i < k.w; i++) {
@@ -80,7 +80,7 @@ export function conv2(x: Img, k: Kernel, edge: Edge = 'clamp', corr = false): Im
   return { w: W, h: H, v: out };
 }
 
-/** 窓の中の内訳: 出力の画素 (r, c) に足される h·x の各項（核の並びのまま）と、その和 */
+/** 窓の中の内訳: 出力の画素 (r, c) に足される h·x の各項（カーネルの並びのまま）と、その和 */
 export function terms(x: Img, k: Kernel, r: number, c: number, edge: Edge = 'clamp', corr = false) {
   const cx = (k.w - 1) / 2,
     cy = (k.h - 1) / 2,
@@ -102,20 +102,20 @@ export function terms(x: Img, k: Kernel, r: number, c: number, edge: Edge = 'cla
   return { xs, ps, sum: s };
 }
 
-/** 分離できる核（縦 a と横 b の外積）は、横に 1 次元の畳み込みをしてから縦にすると同じ結果を速く出せる（Smith の式 24-1） */
+/** 分離できるカーネル（縦 a と横 b の外積）は、横に 1 次元の畳み込みをしてから縦にすると同じ結果を速く出せる（Smith の式 24-1） */
 export function conv2sep(x: Img, a: Float32Array, b: Float32Array, edge: Edge = 'clamp'): Img {
   const mid = conv2(x, { w: b.length, h: 1, v: b }, edge);
   return conv2(mid, { w: 1, h: a.length, v: a }, edge);
 }
 
-/** 外積の核 a[j]·b[i] */
+/** 外積のカーネル a[j]·b[i] */
 export function outer(a: ArrayLike<number>, b: ArrayLike<number>): Kernel {
   const v = new Float32Array(a.length * b.length);
   for (let j = 0; j < a.length; j++) for (let i = 0; i < b.length; i++) v[j * b.length + i] = a[j] * b[i];
   return { w: b.length, h: a.length, v };
 }
 
-/** 標準偏差 s の正規分布を ±3s（奇数の長さ）で標本化し、和を 1 にした 1 次元の核 */
+/** 標準偏差 s の正規分布を ±3s（奇数の長さ）でサンプリングし、和を 1 にした 1 次元のカーネル */
 export function gauss1(s: number): Float32Array {
   const R = Math.max(1, Math.ceil(3 * s)),
     v = new Float32Array(2 * R + 1);
@@ -124,7 +124,7 @@ export function gauss1(s: number): Float32Array {
   for (let i = 0; i < v.length; i++) v[i] /= t;
   return v;
 }
-/** 2 項係数の核（n + 1 個、和 1）。n を増やすと正規分布に近づく（中心極限定理） */
+/** 2 項係数のカーネル（n + 1 個、和 1）。n を増やすと正規分布に近づく（中心極限定理） */
 export function binom1(n: number): Float32Array {
   const v = new Float32Array(n + 1);
   v[0] = 1;
@@ -151,11 +151,11 @@ export type KernelName =
   | 'emboss'
   | 'shift';
 /**
- * 核の見本。n は大きさ（ぼかしの幅）、s はガウスの標準偏差、kk は鮮鋭化の強さ。
+ * カーネルの例。n は大きさ（ぼかしの幅）、s はガウスの標準偏差、kk は鮮鋭化の強さ。
  * - id・edge・sharpen・emboss は Smith の図 24-4（デルタ関数・エッジ検出・エッジ強調・ずらして引く）
  * - sobelx・sobely は Sobel の 3×3 の勾配の演算子（x は右が明るいと正）
- * - disk はピンぼけのレンズの点像（円柱、Smith の図 24-3 a）。直径 n 画素の円に入る升の割合を重みにする
- * - unsharp はアンシャープマスク x + kk·(x − G∗x) を 1 つの核にした (1 + kk)·δ − kk·G（G は標準偏差 s のガウス）
+ * - disk はピンぼけのレンズの点像（円柱、Smith の図 24-3 a）。直径 n 画素の円に入るマスの割合を重みにする
+ * - unsharp はアンシャープマスク x + kk·(x − G∗x) を 1 つのカーネルにした (1 + kk)·δ − kk·G（G は標準偏差 s のガウス）
  */
 export function kernel(name: KernelName, n = 5, s = 1.2, kk = 1): Kernel {
   switch (name) {
@@ -166,7 +166,7 @@ export function kernel(name: KernelName, n = 5, s = 1.2, kk = 1): Kernel {
       return { w: m, h: m, v: new Float32Array(m * m).fill(1 / (m * m)) };
     }
     case 'disk': {
-      /* 升を 8×8 に分けて円に入る割合を数え、縁をなめらかにする */
+      /* マスを 8×8 に分けて円に入る割合を数え、縁をなめらかにする */
       const m = n | 1,
         c = (m - 1) / 2,
         R = n / 2,
@@ -214,15 +214,15 @@ export function kernel(name: KernelName, n = 5, s = 1.2, kk = 1): Kernel {
     case 'emboss':
       return K(3, 3, [0, 0, 0, 0, 1, 0, 0, 0, -1]);
     case 'shift':
-      /* 右へ 2 画素ずらす（畳み込みでは核の 1 の位置へ画像が動く） */
+      /* 右へ 2 画素ずらす（畳み込みではカーネルの 1 の位置へ画像が動く） */
       return K(5, 1, [0, 0, 0, 0, 1]);
   }
 }
 
-/** 核の和（1 なら明るさを保つ、0 なら平らな所が 0 になる） */
+/** カーネルの和（1 なら明るさを保つ、0 なら明るさが一定の部分が 0 になる） */
 export const ksum = (k: Kernel): number => k.v.reduce((a, b) => a + b, 0);
 
-/** 核が分離できるか（階数 1 か）。できれば縦と横の 1 次元の核を返す */
+/** カーネルが分離できるか（階数 1 か）。できれば縦と横の 1 次元のカーネルを返す */
 export function separate(k: Kernel, tol = 1e-6): { a: Float32Array; b: Float32Array } | null {
   /* 絶対値の最大の要素の行と列を基準にする */
   let m = 0,
@@ -336,7 +336,7 @@ export function fft2(w: number, h: number, re: Float64Array, im: Float64Array, i
 
 /**
  * 周波数での畳み込み: X と H の積を逆変換する。0 を足さないので、端は反対側から回る（円状の畳み込み、
- * conv2 の wrap と同じ）。核の中心を原点 (0, 0) に置く。画像の大きさは 2 の累乗
+ * conv2 の wrap と同じ）。カーネルの中心を原点 (0, 0) に置く。画像の大きさは 2 の累乗
  */
 export function conv2fft(x: Img, k: Kernel): Img {
   const { w: W, h: H } = x,
@@ -366,7 +366,7 @@ export function conv2fft(x: Img, k: Kernel): Img {
   return { w: W, h: H, v };
 }
 
-/** 核の周波数特性 |H(u, v)|（n × n、0 の周波数を中央に）。ぼかしは中央だけ、エッジは外側が明るい */
+/** カーネルの周波数特性 |H(u, v)|（n × n、0 の周波数を中央に）。ぼかしは中央だけ、エッジは外側が明るい */
 export function kspec(k: Kernel, n = 64): Float32Array {
   const re = new Float64Array(n * n),
     im = new Float64Array(n * n),

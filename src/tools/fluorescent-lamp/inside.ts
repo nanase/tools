@@ -201,7 +201,7 @@ function legend(v: View, coat: boolean): void {
   let x = phone ? 14 : 24,
     row = 0;
   if (phone) {
-    /* 拡大図の線が文字にかからないよう、地の色を敷く */
+    /* 拡大図の線が文字にかからないよう、背景色を敷く */
     g.fillStyle = 'rgb(8 11 15/.94)';
     g.fillRect(0, y - 14, 252, 50);
   }

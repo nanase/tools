@@ -36,14 +36,14 @@ const METRICS = [
 ] as const;
 ---
 <ToolLayout id="network-topology" note="乱数を使った計算の参考値です。実際の通信機器の動作とは違います。">
-  <Fragment slot="desc">パケットは TTL の回数まで中継され、使い切ると破棄されます。ノードのつなぎ方を変えて、少ないエッジで消失率を下げられるか試せます。</Fragment>
+  <Fragment slot="desc">パケットは、ノード（通信機器）どうしをつなぐエッジ（線）を通って中継されます。中継できる回数を TTL と呼び、使い切ると破棄されます。ノードのつなぎ方を変えて、少ないエッジで消失率（宛先に届かない割合）を下げられるか試せます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-net" title="ネットワーク" fixed>
       <LedToggle slot="aux" id="nt-play" label="再生" on />
       <div class="nt-stage" id="nt-stage">
         <div class="nt-box">
-          <canvas id="nt-fig" role="application" tabindex="0" aria-label="ノードとエッジの図。矢印キーでノードを移り、Enter で選択"></canvas>
+          <canvas id="nt-fig" role="application" tabindex="0" aria-label="ノードとエッジの図。矢印キーで隣のノードへ移動、Enter で選択"></canvas>
           <div class="nt-fl nt-big">
             <div class="nt-big-l">消失率<small>パケット 20 万個で計算</small></div>
             <div class="nt-big-r"><div class="nt-big-v hw" data-ph="100.0%"><span id="nt-loss">—</span><small>%</small></div><span class="nt-big-b" id="nt-ldw">経路なし <b class="hw" data-ph="00.0" id="nt-ld">—</b></span></div>
@@ -55,7 +55,7 @@ const METRICS = [
           </div>
           <button type="button" class="nt-fl nt-rec" id="nt-rec" hidden>手動の故障を復旧</button>
           <div class="nt-hud" id="nt-hud">
-            <button type="button" class="nt-tg" id="nt-tg-strip" aria-pressed="true" aria-controls="nt-strip"><span class="led" aria-hidden="true"></span>グラフ</button>
+            <button type="button" class="nt-tg" id="nt-tg-strip" aria-pressed="true" aria-controls="nt-strip"><span class="led" aria-hidden="true"></span>つなぎ方</button>
             <button type="button" class="nt-tg" id="nt-tg-set" aria-pressed="false" aria-controls="nt-set"><span class="led" aria-hidden="true"></span>条件</button>
             <FsButton id="nt-fs" class="nt-fs" />
           </div>
@@ -68,7 +68,7 @@ const METRICS = [
             <button type="button" class="nt-tb" id="nt-undo" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8h7a4 4 0 0 1 0 8H8M5 8l3-3M5 8l3 3"/></svg>取り消し</button>
             <button type="button" class="nt-tb" id="nt-orig" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10a5.5 5.5 0 1 0 1.8-4.1M4 3.5v3.7h3.7"/></svg>元の形</button>
           </div>
-          <div class="nt-fl nt-strip" id="nt-strip" role="group" aria-label="グラフ">
+          <div class="nt-fl nt-strip" id="nt-strip" role="group" aria-label="つなぎ方">
             {PRESETS.map((id) => {
               const g = preset(id);
               return <button type="button" class="nt-th" data-id={id} aria-pressed="false"><canvas width="200" height="116" aria-hidden="true"></canvas><span>{nameOf(id)}</span><small><span>{g.n} ノード</span><span>{g.edges.length} 本</span></small></button>;
@@ -76,7 +76,7 @@ const METRICS = [
           </div>
           <div class="nt-fl nt-set" id="nt-set" role="group" aria-label="条件" hidden>
             <div class="ptab">
-              <ChoiceRow k="k" name="知っている範囲" sub="この数のホップ先までなら、宛先への近い隣がわかります。" choices={RANGE_OPT} value={DEF.k} long />
+              <ChoiceRow k="k" name="知っている範囲" sub="この数のホップ先までなら、宛先に近づく隣接ノードがわかります。" choices={RANGE_OPT} value={DEF.k} long />
               {PARAMS.map((d) => <ParamRow d={d} />)}
             </div>
             <LedToggle id="nt-detect" label="隣の故障の検知" on title="故障した隣を避けて送る" class="nt-dt" />
@@ -86,8 +86,8 @@ const METRICS = [
       </div>
       <div class="sbar nt-stats">
         <span class="hw" data-ph="エッジ 190 本" id="nt-s-m"></span>
-        <span class="hw" data-ph="1 ノードが知っている相手 49.0 個" id="nt-s-k"></span>
-        <span class="hw" data-ph="受領 1 件あたりの転送 99.9 回" id="nt-s-p"></span>
+        <span class="hw" data-ph="1 ノードが経路を知っている宛先 49.0 個" id="nt-s-k"></span>
+        <span class="hw" data-ph="受領 1 個あたりの転送 99.9 回" id="nt-s-p"></span>
         <span class="hw" data-ph="受領までの平均 99.9 ホップ" id="nt-s-h"></span>
         <span class="hw" data-ph="中継が最も多いノード 平均の 99.9 倍" id="nt-s-c"></span>
       </div>
@@ -96,7 +96,7 @@ const METRICS = [
     <div class="nt-lo" id="nt-lo">
       <Panel hid="hd-sc" title="エッジ数と消失率">
         <div class="nt-chart nt-sc" id="nt-sc"></div>
-        <p class="nt-frn"><i aria-hidden="true"></i>同じ本数以下で消失率が最小</p>
+        <p class="nt-frn"><i aria-hidden="true"></i>エッジがその本数以下のグラフの中で消失率が最小</p>
         <p class="nt-say" id="nt-goal"></p>
       </Panel>
       <Panel hid="hd-cv" title="条件を変えたときの消失率">

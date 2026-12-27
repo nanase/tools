@@ -1,5 +1,5 @@
 /* 水晶発振回路のページだけのスタイル（共通は src/styles/site.css） */
-/* 枠の並び: PC は左の列に回路（主役）とその下に波形、右の列に入力・計算結果・共振の鋭さ */
+/* パネルの配置: PC は左の列に回路（主役）とその下に波形、右の列に入力・計算結果・共振の鋭さ */
 @media (--pc){
   .xo-grid{grid-template-columns:minmax(0,7fr) minmax(0,4fr);align-items:start}
   .a-thy{grid-column:1/-1}
@@ -76,7 +76,7 @@
 .m dd.xo-cau>span:first-child{color:var(--xo-cau)}
 .m dd.xo-off>span:first-child{color:var(--ink-3)}
 
-/* 波形の地点 */
+/* 波形の測定点 */
 .xo-chs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
 .xo-chs button{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 4px;border:1px solid var(--line-2);border-radius:14px;background:var(--surface);color:var(--ink-2);font:500 12.5px var(--sans);cursor:pointer}
 .xo-chs b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--line);color:var(--ink);font:700 11px var(--mono)}

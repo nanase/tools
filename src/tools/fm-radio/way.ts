@@ -1,4 +1,4 @@
-/** 「送信から受信までの波形」の帯。送った信号と受けた信号を、6 つの段に重ねて描く。波は wave-strip.ts が取り出す */
+/** 「送信から受信までの波形」の図。送った信号と受けた信号を、6 つの段に重ねて描く。波は wave-strip.ts が取り出す */
 import { clamp } from '@lib/num/clamp';
 import { type Ctx, fitCanvas, trace } from '@lib/radio/canvas';
 import { $$, setText } from '@lib/ui/dom';
@@ -20,9 +20,9 @@ const ICONS = [
   ['M5 9.5h3.5L13 6v12l-4.5-3.5H5zM16.5 9a4.5 4.5 0 0 1 0 6'],
 ].map((l) => l?.map((d) => new Path2D(d)) ?? null);
 
-/** 電波の段で、1 標本の間に進める搬送波の向き（回転数）。実際の 80 MHz を、見える細かさまで遅くする */
+/** 電波の段で、1 サンプルの間に進める搬送波の向き（回転数）。実際の 80 MHz を、見える細かさまで遅くする */
 const SLOW = 0.18;
-/** 1 標本を何点で描くか */
+/** 1 サンプルを何点で描くか */
 const FINE = 4;
 /** 点線が進む速さ [px/コマ] */
 const FLOW = 2.6;
@@ -117,7 +117,7 @@ export class Way {
     return this.cells[i].y - (shift ? (this.two ? 10 : 18) : 0);
   }
 
-  /** 罫線・送信機と受信機の中を表す枠・流れる点線 */
+  /** 罫線・送信機と受信機の中を表す囲み・流れる点線 */
   private ground(raw: boolean): void {
     const { q, c, w, half, cells, two, mastX } = this,
       rows = two ? [cells[0].y, cells[3].y] : [cells[0].y],

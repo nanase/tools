@@ -4,7 +4,7 @@ import type { Inside, Lay } from './layout';
 import { pressureTop } from './road';
 import { QUIT } from './wheel';
 
-/** 車輪の速さと圧力の、今の前後 1 秒ほどの移り変わり */
+/** 車輪の速さと圧力の、今の前後 1 秒ほどの変化 */
 export function chart(g: G, L: Lay, o: Inside, k: Ink, F: number): void {
   const [x, y, w, h] = L.graph,
     a = x + 12,

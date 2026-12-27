@@ -12,7 +12,7 @@ import { NS, NUM_KEYS, numDef, SERIES_CHOICES, STOPS, TY, TYPES } from '../tools
 import Theory from '../tools/passive-combination/Theory.astro';
 ---
 <ToolLayout id="passive-combination" note="計算結果は理想素子モデルによる参考値です。">
-  <Fragment slot="desc">抵抗器・コンデンサ・インダクタを 2〜5 本つないで、目標の値に近い合成値になる組み合わせを E 系列の値から探します。直列と並列を入れ子にしたつなぎ方をすべて調べ、本数ごとに誤差の小さい順に並べます。</Fragment>
+  <Fragment slot="desc">抵抗器・コンデンサ・インダクタを 2〜5 本つないで目標の値に近い合成値になる組み合わせを、E 系列の値から探します。直列と並列を入れ子にしたつなぎ方をすべて調べ、本数ごとに誤差の小さい順に並べます。</Fragment>
 
   <div class="tgrid" data-l="own">
     <Panel hid="hd-in" title="入力" class="a-in">
@@ -23,7 +23,7 @@ import Theory from '../tools/passive-combination/Theory.astro';
       </div>
       <More id="g-in"><div class="ptab">
         <ExcludeRow />
-        <ChoiceRow k="stop" sym="<i>ε</i>" nm="ε" name="探索を終える誤差" sub="この誤差以内の組み合わせが見つかった本数で探索を終了" layout="chips" choices={STOPS.map(([, l], i) => [i, l] as const)} value={2} />
+        <ChoiceRow k="stop" sym="<i>ε</i>" nm="ε" name="探索を終える誤差" sub="この誤差以内の組み合わせが見つかったら、それより多い本数は探さない" layout="chips" choices={STOPS.map(([, l], i) => [i, l] as const)} value={2} />
       </div></More>
     </Panel>
 
@@ -32,7 +32,7 @@ import Theory from '../tools/passive-combination/Theory.astro';
       <dl class="metrics">
         <div class="m m-main"><dt id="o-vl">合成抵抗</dt><dd id="o-v"></dd></div>
         <div class="m"><dt>誤差 <i>ε</i></dt><dd id="o-e"></dd></div>
-        <div class="m"><dt>素子の種類数</dt><dd id="o-k"></dd></div>
+        <div class="m"><dt>値の種類数</dt><dd id="o-k"></dd></div>
         <div class="m m-st"><dt>探索</dt><dd><span id="o-s" aria-live="polite"></span><button type="button" class="tg" id="runBtn" style="visibility:hidden">もう一度探索</button></dd></div>
         <div class="m m-wide"><dt>組み合わせ <span class="m-q" style="margin:0">+ は直列、∥ は並列</span><span class="m-q cmb-aux" id="cmb-aux"></span></dt><dd id="o-x"></dd></div>
       </dl>

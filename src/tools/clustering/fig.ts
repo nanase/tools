@@ -85,7 +85,7 @@ function mark(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, c:
     else ctx.moveTo(px, py);
   }
 }
-/** 凡例と計算結果に出す、クラスタの印の SVG */
+/** 凡例と計算結果に出す、クラスタのマークの SVG */
 export function markerSvg(c: number, size = 12): string {
   const sh = SHAPES[c % 8],
     r = 4,
@@ -144,7 +144,7 @@ function points(
 const radius = (W: number, thumb: boolean): number =>
   thumb ? Math.max(1.4, Math.min(2.2, W / 90)) : Math.max(2.6, Math.min(3.6, W / 180));
 
-/** 図の中の札。文字に画面の色の縁を付けて、点の上でも読めるようにする */
+/** 図の中のラベル。文字に画面の色の縁を付けて、点の上でも読めるようにする */
 function tag(
   ctx: CanvasRenderingContext2D,
   s: string,
@@ -453,7 +453,7 @@ export function prepare(cv: HTMLCanvasElement): [CanvasRenderingContext2D, numbe
 
 export interface DrawOpt {
   thumb?: boolean;
-  /** 領域の地の色と境界線。小さい図は true のときだけ描く（比較のマス。一覧としくみは描かない） */
+  /** 領域の背景色と境界線。小さい図は true のときだけ描く（比較のマス。一覧としくみは描かない） */
   regions?: boolean;
 }
 /** 1 コマを描く */

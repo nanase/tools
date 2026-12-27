@@ -156,7 +156,7 @@ function layout(): void {
   setXy.hidden = !xy;
   bcv.hidden = !an;
   cv.hidden = !!an || !xy;
-  /* 使わない読み値と設定の行は、この 2 つの値を見て CSS で隠す */
+  /* 使わない測定値と設定の行は、この 2 つの値を見て CSS で隠す */
   grid.dataset.view = O.view;
   grid.dataset.kind = O.kind;
   txt('#hd-wave', xy ? 'リサジュー' : '波形');
@@ -184,7 +184,7 @@ const Y = (v: number, ch: 1 | 2) => MID - yOff(ch) - (v / O.vd) * DV;
 const SLOPE_MARK: Record<Slope, string> = { up: '↑', down: '↓', both: '↕' };
 const vds = (v: number) => minus(String(Number(v.toPrecision(3))));
 
-/** 目盛りの数値・接地とトリガの印・表示窓の上の表記 */
+/** 目盛りの数値・接地とトリガのマーク・表示窓の上の表記 */
 function labels(): void {
   an?.redraw();
   let s = '';
@@ -268,7 +268,7 @@ function drawWave(now: number): void {
   cursor();
 }
 
-/* カーソルの読み値と、トリガレベルのドラッグ */
+/* カーソル位置の値と、トリガレベルのドラッグ */
 const svg = $<SVGSVGElement>('#w-svg');
 const svgAt = (e: PointerEvent) => svgXY(svg, e);
 const lerp = (arr: Float32Array, x: number) => {
@@ -376,7 +376,7 @@ function startAnalog(): void {
     made ??= new AnalogView(bcv, a, beamOpt(inkVars()));
     an = made;
   } catch {
-    noAnalog('この環境ではアナログの画面を使えません');
+    noAnalog('この環境ではアナログの画面を使えません。');
   }
 }
 /** アナログを使えなくなったら、デジタルに戻す */
@@ -498,7 +498,7 @@ function measure(): void {
 /* ---------- 毎フレーム ---------- */
 /** アナログの画面で相関を求める長さ [s] */
 const CORR_T = 0.05;
-/** 絵に効く設定。波形の高さとトリガの合わせ方は、デジタルと同じものを渡す */
+/** 絵に反映する設定。波形の高さとトリガの合わせ方は、デジタルと同じものを渡す */
 const scene = (): Scene => ({ ...O, y: Y, trig });
 let frame = 0;
 let epoch = a.epoch;
@@ -530,7 +530,7 @@ function loop(now: number): void {
   requestAnimationFrame(loop);
 }
 
-/* ---------- 見本の曲と、画面へのドロップ ---------- */
+/* ---------- サンプル曲と、画面へのドロップ ---------- */
 let tune: AudioBuffer | null = null;
 $('#songBtn').addEventListener('click', () => {
   tune ??= song();

@@ -11,7 +11,7 @@ export { hzT };
 export interface KindDef {
   v: Kind;
   name: string;
-  /** 表示窓・要約の帯の略号 */
+  /** 表示窓・要約のバーの略号 */
   ab: string;
   t: string;
 }
@@ -200,8 +200,8 @@ export function edgeLabel(k: EdgeKey, kind: Kind, resp: Resp, mode: Mode): Label
     name = '通過域端';
     sub =
       kind === 'cheby1' || kind === 'ellip'
-        ? 'ここまで振幅の変動は通過域のリップル以内'
-        : 'ここまで減衰は通過域端の減衰以内';
+        ? 'ここまでの振幅の変動は通過域のリップル以内'
+        : 'ここまでの減衰は通過域端の減衰以内';
   }
   return { sym: `<i>f</i><sub>${s}${idx}</sub>`, nm: `f${s}${idx}`, name: name + pos, sub };
 }
@@ -209,7 +209,7 @@ export function edgeLabel(k: EdgeKey, kind: Kind, resp: Resp, mode: Mode): Label
 /** 通過域の減衰の行の項目名 */
 export function apLabel(kind: Kind): Pick<Label, 'name' | 'sub'> {
   return kind === 'cheby1' || kind === 'ellip'
-    ? { name: '通過域のリップル', sub: '通過域で許す振幅の変動（等リップルの山と谷の差）' }
+    ? { name: '通過域のリップル', sub: '通過域で許容する振幅の変動（等リップルの山と谷の差）' }
     : { name: '通過域端の減衰', sub: '通過域の端での減衰。通過域の中はこれより小さい' };
 }
 
@@ -274,7 +274,7 @@ const DEFS: Def[] = [
     nm: 'As',
     sym: '<i>A</i><sub>s</sub>',
     name: '阻止域の減衰量',
-    sub: '阻止域で少なくとも減らす量',
+    sub: '阻止域で確保する最小の減衰量',
     unit: 'dB',
     min: 12,
     max: 150,

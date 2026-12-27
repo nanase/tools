@@ -98,7 +98,7 @@ export function topo(): Scene<MapSt> {
     const n = noiseLerp(N0, x * 0.42 + 90, y * 0.42 + 40) - 0.47;
     return h * (1 + 0.7 * n) + 0.05 * n;
   };
-  /** 山頂。目安の位置から高い方へ登って決める（印と登山道をここに合わせる） */
+  /** 山頂。目安の位置から高い方へ登って決める（マークと登山道をここに合わせる） */
   const climb = (x: number, y: number): Pt => {
     for (let k = 0; k < 200; k++) {
       let bx = x,
@@ -390,7 +390,7 @@ export function topo(): Scene<MapSt> {
       ] as Pt[][])
         p.line(I.FRAME, w, q, '#3a3a40');
 
-    /* ---------- 印と文字 ---------- */
+    /* ---------- マークと文字 ---------- */
     const peak = (x: number, y: number) =>
       p.part(
         I.MARK,

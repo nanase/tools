@@ -1,11 +1,11 @@
 /**
  * フレーズ（このツールのために作ったもの）と音色のプリセット、フレーズを拍に合わせて弾く進行（DOM に依存しない）。
- * フレーズは同じ小節をくり返す。出来事は拍 b と、拍に足す秒 dt（かき鳴らしで弦を順に弾くずれ）で並べる
+ * フレーズは同じ小節を繰り返す。イベントは拍 b と、拍に足す秒 dt（かき鳴らしで弦を順に弾くずれ）で並べる
  */
 import { defaults, KINDS, type Kind } from './pedals';
 import { cloneRack, DEFAULT_RACK, type Pedal, type Rack } from './rig';
 
-/** フレーズの出来事 */
+/** フレーズのイベント */
 export type Ev = { b: number; dt?: number } & (
   | { k: 'pluck'; si: number; fr: number; amp: number; mute?: boolean; ghost?: boolean; harm?: number; lead?: boolean }
   /** 弦を止める */
@@ -31,7 +31,7 @@ interface StrumOpt {
   len?: number;
 }
 const ALL = [0, 1, 2, 3, 4, 5] as const;
-/** 6 弦から 1 弦の順のフレット（null は弾かない）の和音を、弾く順の出来事に */
+/** 6 弦から 1 弦の順のフレット（null は弾かない）の和音を、弾く順のイベントに */
 function strum(b: number, f6: Fr, o: StrumOpt = {}): Ev[] {
   const ev: Ev[] = [],
     idx: { si: number; fr: number }[] = [];
@@ -510,13 +510,13 @@ export class Seq {
   bpm = 96;
   /** 移調 [半音]。上げるときはカポのようにフレットをずらし、下げるときは調弦を下げる */
   key = 0;
-  /** 弾き始めてからの拍（くり返しても増え続ける） */
+  /** 弾き始めてからの拍（繰り返しても増え続ける） */
   beat = 0;
   constructor(private readonly hands: Hands) {}
   start(v: string, bpm: number, beat = 0): void {
     this.ph = phraseOf(v);
     this.bpm = bpm;
-    /* 弾き始める拍の出来事も、次に進めたときに弾く */
+    /* 弾き始める拍のイベントも、次に進めたときに弾く */
     this.beat = beat - 1e-9;
   }
   stop(): void {
@@ -529,7 +529,7 @@ export class Seq {
     this.beat += (dt * this.bpm) / 60;
     this.fire(b0, this.beat);
   }
-  /** 拍 [b0, b1) の出来事を弾く */
+  /** 拍 [b0, b1) のイベントを弾く */
   private fire(b0: number, b1: number): void {
     const ph = this.ph;
     if (!ph) return;

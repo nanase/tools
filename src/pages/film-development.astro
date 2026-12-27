@@ -16,7 +16,7 @@ import Theory from '../tools/film-development/Theory.astro';
 import { LONGEST_TEXT, LONGEST_WHY } from '../tools/film-development/words';
 ---
 <ToolLayout id="film-development" note="ISO 400 の 35 mm 白黒フィルム 1 種類を、一般的な現像液の原液で現像した例です。粒の形・数・並び方は目安で、実際のフィルムの写真ではありません。">
-  <Fragment slot="desc">光が当たった結晶だけが銀に変わり、写真の像になります。露出と現像の条件を変え、写真から粒まで拡大して確かめられます。</Fragment>
+  <Fragment slot="desc">光が当たった結晶だけが銀に変わり、写真の像になります。露出と現像の条件を変え、写真から粒まで拡大して観察できます。</Fragment>
 
   <div class="tgrid fi-two">
     <Panel hid="hd-fig" title="フィルムと粒" fixed>
@@ -45,7 +45,7 @@ import { LONGEST_TEXT, LONGEST_WHY } from '../tools/film-development/words';
           <div class="m fi-why"><dd id="o-why" class="hh" data-ph={LONGEST_WHY}></dd></div>
           <div class="m"><dt>明るい所のネガの濃さ</dt><dd><small id="o-lights"></small><span id="o-light">—</span></dd></div>
           <div class="m"><dt>暗い所のネガの濃さ</dt><dd><small id="o-darks"></small><span id="o-dark">—</span></dd></div>
-          <div class="m"><dt>明暗の差の強さ</dt><dd><small id="o-gs"></small><span id="o-g">—</span></dd></div>
+          <div class="m"><dt>コントラスト</dt><dd><small id="o-gs"></small><span id="o-g">—</span></dd></div>
           <div class="m"><dt>この温度での標準の時間</dt><dd id="o-t">—</dd></div>
         </dl>
       </Panel>

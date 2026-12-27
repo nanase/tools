@@ -288,7 +288,7 @@ describe('地形の反響', () => {
       for (let k = Math.ceil((f0 / fs) * N); k <= (f1 / fs) * N; k++, c++) s += re[k] ** 2 + im[k] ** 2;
       return s / c;
     };
-    /* 帯の真ん中あたりで比べる（端はフィルタの肩で下がる） */
+    /* 帯域の中央付近で比べる（端はフィルタの肩で下がる） */
     expect(mean(15, 40) / (1.2 ** 2 * 1)).toBeGreaterThan(0.6);
     expect(mean(15, 40) / (1.2 ** 2 * 1)).toBeLessThan(1.5);
     expect(mean(230, 330) / (1.2 ** 2 * 0.3)).toBeGreaterThan(0.6);

@@ -56,7 +56,7 @@ export const rolling: Bridge = {
   sky: { a: -62, e: 30, x: [-9, 9], y: [9, 4], z: 7.4, p: { a: -52, e: 36, x: [-8, 7] } },
   marks: [
     { t: '油圧シリンダー', c: 'd', at: (o) => add(knee(segs(o), 2, -HALF).base, [0, 0, 0.7]), x: 64, y: -84 },
-    { t: '丁番', c: 'h', at: (o) => knee(segs(o), 1, -HALF).base, x: 20, y: 66 },
+    { t: 'ヒンジ', c: 'h', at: (o) => knee(segs(o), 1, -HALF).base, x: 20, y: 66 },
   ],
   say: {
     warn: '橋を動かす合図',
@@ -181,7 +181,7 @@ export const rolling: Bridge = {
       barrel = made((k) => k.rod([0, 0, 0], [0, 0, 1], 0.055, STEEL2, 12, 0.055, true)),
       rod = made((k) => k.rod([0, 0, 0], [0, 0, 1], 0.03, '#dfe4e6', 10, 0.03, true)),
       links = (o: number): M4[] => eachKnee(o, (k) => [stretch(k.a, k.top), stretch(k.b, k.top)]),
-      /* 筒の長さは変わらず、棒だけが伸びる */
+      /* 筒の長さは変わらず、ロッドだけが伸びる */
       TUBE = 0.95,
       tubes = (o: number): M4[] =>
         eachKnee(o, (k) => [stretch(k.base, add(k.base, scl(sub(k.top, k.base), TUBE / dist(k.top, k.base))))]),

@@ -48,7 +48,7 @@ export interface Scene {
 
 export const SCENES: readonly Scene[] = [
   { name: '町の放送局', terrain: 0, tx: { x: 4, h: 30, erp: 20 }, rx: { x: 10.5 } },
-  { name: '届くぎりぎり', terrain: 1, tx: { x: 8, h: 100, erp: 100 }, rx: { x: 62 } },
+  { name: '受信できる限界', terrain: 1, tx: { x: 8, h: 100, erp: 100 }, rx: { x: 62 } },
   { name: '山の陰', terrain: 0, tx: { x: 4, h: 30, erp: 20 }, rx: { x: 23.4 } },
   { name: '盆地の外の局', terrain: 2, tx: { x: 1.2, h: 30, erp: 20 }, rx: { x: 14.5 } },
   { name: '峰を越える電波', terrain: 3, tx: { x: 3.4, h: 30, erp: 5 }, rx: { x: 17.9 } },

@@ -111,13 +111,13 @@ const cam: Scene = {
     ['af', { after: 800 }, 'ok', { lb: '0.8 秒', b: -22 }],
     ['af', { ev: 'rel' }, 'id', { lb: '離す', b: -22 }],
     ['ok', { ev: 'rel' }, 'id', { lb: '離す', b: 0, side: -1 }],
-    ['ok', { ev: 'full' }, 'sh', { lb: '押し込む', b: -22 }],
+    ['ok', { ev: 'full' }, 'sh', { lb: '全押し', b: -22 }],
     ['sh', { after: 600 }, 'id', { lb: '0.6 秒', b: -22 }],
   ],
   vb: '0 -14 460 314',
   evs: [
     { id: 'half', lb: '半押し' },
-    { id: 'full', lb: '押し込む' },
+    { id: 'full', lb: '全押し' },
     { id: 'rel', lb: '離す' },
   ],
   auto: [

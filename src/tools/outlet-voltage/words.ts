@@ -37,9 +37,9 @@ export const PLACES: readonly PickItem<SystemKey>[] = [
 ];
 /** 図の中の「もしも」のメニュー */
 export const FAULTS: readonly PickItem<Fault>[] = [
-  { v: 'none', name: 'なし', note: 'ふだんの配線' },
+  { v: 'none', name: 'なし', note: '通常の配線' },
   { v: 'cut', name: '中性線が切れる', note: '電柱から家までの間で断線' },
-  { v: 'mis', name: 'つなぎ間違い', note: '電球のコンセントの中性線側を L2 に接続' },
+  { v: 'mis', name: 'つなぎ間違い', note: '電球のコンセントの中性線側を活線 L2 に接続' },
   { v: 'leak', name: '漏電', note: 'ストーブの中の活線が外箱に接触' },
 ];
 const nameOf = <V extends string>(items: readonly PickItem<V>[], v: V): string =>
@@ -65,7 +65,7 @@ const appliances = (c: Circuit, is: (i: RoomIndex) => boolean): string[] =>
   ROOMS.filter(is).map((i) => APPLIANCE[c.rooms[i].appliance]);
 
 function cut(c: Circuit): string {
-  if (c.tripped) return '過電圧を見つけて 1 秒以内に遮断';
+  if (c.tripped) return '過電圧を検出して 1 秒以内に遮断';
   const fed = (i: RoomIndex) => c.rooms[i].back === 'N',
     used = appliances(c, (i) => fed(i) && c.works(i)),
     rest = appliances(c, (i) => fed(i) && !c.works(i)),
@@ -73,7 +73,7 @@ function cut(c: Circuit): string {
     /* アースを中性線につなぐ方式では、家電の外箱にも電圧が出る。中性線に電流を流す家電がなければ出ない */
     hazard = !c.supply.toGround && c.earth && used.length ? '。外箱にも電圧' : '';
   if (broken.length) return `${broken.join('と')}が故障。中性線を直すまで、交換しても故障のおそれ${hazard}`;
-  if (!used.length) return '中性線を使う家電がすべて切れていて、電圧の片寄りなし';
+  if (!used.length) return '中性線を使う家電がすべてオフで、電圧の偏りなし';
   if (used.length === 1)
     return `${used[0]}に電流が流れず、${rest.join('と')}のコンセントに${spaced(lineVolts(c))}${hazard}`;
   return used.length === 3
@@ -92,8 +92,8 @@ function leak(c: Circuit): string {
   const { leak: q, elb, earth } = c;
   if (c.tripped === 'mcb') return 'アースから中性線へ大きな電流が流れ、すぐに遮断';
   if (c.tripped) {
-    if (!earth) return '人を通った電流を見つけ、0.1 秒以内に遮断';
-    return `アースへ漏れた電流を見つけ、${c.touch ? '0.1 秒以内' : '人が触れる前'}に遮断`;
+    if (!earth) return '人を通った電流を検出し、0.1 秒以内に遮断';
+    return `アースへ漏れた電流を検出し、${c.touch ? '0.1 秒以内' : '人が触れる前'}に遮断`;
   }
   if (c.touch)
     return `人に ${amps(q.body)}、${feeling(q.body)}大きさ${c.wet ? '。洗面所やお風呂場で起こりやすい状態' : elb && !earth ? '。30 mA 未満で遮断せず' : ''}`;

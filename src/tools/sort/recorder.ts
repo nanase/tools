@@ -1,9 +1,9 @@
 /**
  * アルゴリズムの操作の記録。比較・交換・読み取り・書き込みを数え、再生のために 1 操作を 32 ビットへ詰めて残す。
- * 印（ピボット・範囲など）は操作の回数に入れず、次の操作と同時に表へ出す
+ * マーク（ピボット・範囲など）は操作の回数に入れず、次の操作と同時に表示する
  */
 
-/** 操作と印の種類。FIRST_MARK 未満が操作、以上が印。4 ビットに収める */
+/** 操作とマークの種類。FIRST_MARK 未満が操作、以上がマーク。4 ビットに収める */
 export const T = {
   CMP: 0,
   CMPV: 1,
@@ -33,7 +33,7 @@ export interface Counts {
   write: number;
 }
 
-/** アルゴリズムが使った印 */
+/** アルゴリズムが使ったマーク */
 export type Mark = 'pivot' | 'range' | 'fix' | 'info' | 'aux';
 
 /** 種類 4 ビット・引数 14 ビットずつ。引数は −1 から 16382 まで */
@@ -139,7 +139,7 @@ export class Rec {
     this.p(T.ACLR, lo, hi);
     this.x.fill(0, lo, hi + 1);
   }
-  /** 印: ピボットの位置（−1 で消す） */
+  /** マーク: ピボットの位置（−1 で消す） */
   pivot(i: number): void {
     this.used.pivot = 1;
     this.p(T.PIVOT, i, 0);
@@ -148,22 +148,22 @@ export class Rec {
     this.used.pivot = 1;
     this.p(T.PIVOT2, i, 0);
   }
-  /** 印: 手元に持っているピボットの値（−1 で消す） */
+  /** マーク: 取り出してあるピボットの値（−1 で消す） */
   pval(v: number): void {
     this.used.pivot = 1;
     this.p(T.PVAL, v, 0);
   }
-  /** 印: 今の範囲（−1 で消す） */
+  /** マーク: 今の範囲（−1 で消す） */
   range(lo: number, hi: number): void {
     this.used.range = 1;
     this.p(T.RANGE, lo, hi);
   }
-  /** 印: 位置が確定した要素 */
+  /** マーク: 位置が確定した要素 */
   fix(lo: number, hi: number): void {
     this.used.fix = 1;
     this.p(T.FIX, lo, hi);
   }
-  /** 印: ギャップや桁の値 */
+  /** マーク: ギャップや桁の値 */
   info(v: number): void {
     this.used.info = 1;
     this.p(T.INFO, v, 0);

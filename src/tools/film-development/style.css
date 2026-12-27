@@ -11,7 +11,7 @@
 .fi-stage.nogl>:not(.fi-msg){visibility:hidden}
 .fi-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:60px 20px;color:var(--vf-msg-ink);font-size:14px;line-height:1.8;text-align:center}
 .fi-msg[hidden]{display:none}
-/* 写真全体のとき: 丸い窓と、写真の上の印・引き出し線。用意ができるまでは隠す */
+/* 写真全体のとき: 丸い窓と、写真の上のマーク・引き出し線。用意ができるまでは隠す */
 .fi-lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .fi-lead path{fill:none;stroke:#fff;stroke-opacity:.8;stroke-width:1.4;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000)}
 .fi-deep :is(.fi-lead,.fi-pin,.fi-lp),.fi-stage:has(.busy-mark:not([hidden])) :is(.fi-pin,.fi-lp){display:none}

@@ -1,11 +1,11 @@
-/** 衛星の番号の札を置く場所。ボタンや街灯・ほかの札と重ならない所を選ぶ */
+/** 衛星の番号のラベルを置く位置。ボタンや街灯・ほかのラベルと重ならない位置を選ぶ */
 import type { Camera } from './camera';
 import { add, cross, len, RE, scale, unit, type V3 } from './orbit';
 import type { Star } from './world';
 
 export interface Tag {
   i: number;
-  /** 画面の座標（−1〜1）。時刻のシーンでは札の中央、ほかでは下の辺の中央 */
+  /** 画面の座標（−1〜1）。時刻のシーンではラベルの中央、ほかでは下の辺の中央 */
   x: number;
   y: number;
   a: number;
@@ -14,10 +14,10 @@ export interface Tag {
 /** 画面の中の四角 [画素]。左・上・右・下 */
 export type Box = readonly [number, number, number, number];
 
-/** 街で使う札の、横の半分と高さ [CSS の画素] */
+/** 街で使うラベルの、横の半分と高さ [CSS の画素] */
 const HALF = 19,
   TALL = 22;
-/** 衛星から見た、札の下の辺の中央の位置 [CSS の画素]。空いている所を上から順に選ぶ */
+/** 衛星から見た、ラベルの下の辺の中央の位置 [CSS の画素]。空いている所を上から順に選ぶ */
 const SIDES = [
   [0, 36],
   [0, -20],
@@ -27,7 +27,7 @@ const SIDES = [
 
 export class Tags {
   list: Tag[] = [];
-  /** 札を置ける範囲（画面の座標） */
+  /** ラベルを置ける範囲（画面の座標） */
   safe = { x0: -0.94, x1: 0.94, y0: -0.9, y1: 0.8 };
   /** 重ねた操作と表示 */
   avoid: readonly Box[] = [];
@@ -37,7 +37,7 @@ export class Tags {
 
   constructor(private readonly cam: Camera) {}
 
-  /** 街の札の下の辺の中央を (x, y) に置くと、何かに重なるか、画面から出るか */
+  /** 街のラベルの下の辺の中央を (x, y) に置くと、何かに重なるか、画面から出るか */
   private bad(x: number, y: number, lamps: readonly Box[], px: number): boolean {
     const { cam } = this,
       over = (b: Box): boolean => x + HALF * px > b[0] && x - HALF * px < b[2] && y > b[1] && y - TALL * px < b[3];
@@ -83,7 +83,7 @@ export class Tags {
     this.put(q.i, X + s.x * px, Y + s.y * px);
     return true;
   }
-  /** 衛星に札を置けないとき、受信機への線の上に置く。at は線の上の点の画面の位置で、見えない所は null */
+  /** 衛星にラベルを置けないとき、受信機への線の上に置く。at は線の上の点の画面の位置で、見えない所は null */
   line(q: Star, at: (s: number) => readonly number[] | null, lamps: readonly Box[], px: number): void {
     const { cam } = this,
       N = 72,
@@ -120,7 +120,7 @@ export class Tags {
     this.on.set(q.i, o);
     this.put(q.i, o.x, o.y);
   }
-  /** 地面の輪の上。ほかの札と受信機から離れ、前の場所の近くを選ぶ。r は輪の擬似距離 [m]、rx は受信機の画面の位置 */
+  /** 地面の輪の上。ほかのラベルと受信機から離れ、前の位置の近くを選ぶ。r は輪の擬似距離 [m]、rx は受信機の画面の位置 */
   ring(q: Star, ms: number | null, r: number, rx: V3, sees: (p: V3) => boolean, px: number): void {
     const { cam, safe: b } = this,
       R0 = len(q.pos),
@@ -131,7 +131,7 @@ export class Tags {
       sg = Math.sqrt(Math.max(0, 1 - cg * cg)),
       old = this.ringAt.get(q.i),
       asp = cam.w / cam.h,
-      /* 札の大きさの半分 */
+      /* ラベルの大きさの半分 */
       covered = (c: V3): boolean => {
         const X = ((c[0] + 1) / 2) * cam.w,
           Y = ((1 - c[1]) / 2) * cam.h;
@@ -176,7 +176,7 @@ export class Tags {
     this.ringAt.set(q.i, p);
     this.list.push({ i: q.i, x: p.x, y: p.y, a: 1, ms });
   }
-  /** 時間の付いた札 q を縦に図の中へ収め、操作や表示に重なっていたら、図の中に収まる向きのうち、いちばん近い所へ出す */
+  /** 時間の付いたラベル q を縦に図の中へ収め、操作や表示に重なっていたら、図の中に収まる向きのうち、最も近い位置へ移す */
   private clear(q: Tag, px: number): void {
     const { cam } = this,
       half = 50 * px,
@@ -200,7 +200,7 @@ export class Tags {
       q.y = 1 - (2 * near[1]) / cam.h;
     }
   }
-  /** 信号のシーンで重なった札を上下に離し、操作と表示に隠れる札は近い辺の外へ出す */
+  /** 信号のシーンで重なったラベルを上下に離し、操作と表示に隠れるラベルは近い辺の外へ出す */
   part(px: number): void {
     const { cam, list: t } = this,
       cw = (2 * px) / cam.w,

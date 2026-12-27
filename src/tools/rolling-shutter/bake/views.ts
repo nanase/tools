@@ -3,7 +3,7 @@ import { HELI } from '../motion';
 import type { Eye } from './gl';
 
 /**
- * 目の高さから見る場面（電車・ゴルフ・モトクロス）は、題材を平行に写し、背景だけに遠近を付ける。
+ * 目の高さから見る場面（電車・ゴルフ・モトクロス）は、題材を平行投影で描き、背景だけに遠近を付ける。
  * 斜め上から見る場面（プロペラ・自動車・ヘリコプター）は、背景も平行に写す
  */
 const level = (height: number, dist: number): { body: Eye; far: Eye } => {

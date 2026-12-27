@@ -1,4 +1,4 @@
-/** 受像機とブラウン管。電子ビームが今どこを光らせているかを、信号の標本の数で進める */
+/** 受像機とブラウン管。電子ビームが今どこを光らせているかを、信号のサンプルの数で進める */
 import { ACT, ACT_END, FIELD, FRAME, type Picture, Signal, SPL } from './ntsc';
 import { type Cond, type Line, newLine, Receiver, RH, RW } from './receiver';
 
@@ -13,10 +13,10 @@ export class Tv {
   /** 走査線の表（RW × RH の RGBA）と、まだ描いていない行の範囲 */
   readonly ras = new Uint8Array(RW * RH * 4);
   dirty: [number, number] = [0, RH];
-  /** 行ごとの、最後に光らせた時刻 [標本] */
+  /** 行ごとの、最後に光らせた時刻 [サンプル] */
   private readonly born = new Float64Array(RH).fill(-1e12);
   private now = 0;
-  /** 今引いている走査線と、その中で済んだ標本の数 */
+  /** 今引いている走査線と、その中で済んだサンプルの数 */
   cur: Line = newLine();
   private i = 0;
   /** 選んだ行の、最後に引き終えた走査線 */
@@ -45,7 +45,7 @@ export class Tv {
   get beam(): { row: number; x: number } {
     return { row: this.cur.row, x: Math.min(1, this.cur.p0 + this.i * this.cur.inc) };
   }
-  /** 走査を n 標本だけ進める */
+  /** 走査を n サンプルだけ進める */
   advance(n: number): void {
     while (n > 0) {
       const l = this.cur;

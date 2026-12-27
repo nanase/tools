@@ -1,7 +1,7 @@
 /**
- * 図: 表を番号の付いた箱の列で描く（デザイン案 A）。キーは上の札から番号の箱へ入り、探した順に箱の上を弧でたどる。
- * チェイン法は箱の下に列を伸ばし、カッコウ・ハッシュ法は表を 2 つ、入れた順を保つ辞書は番号の表と項目の列を描く。
- * 図の高さは記録の中の最大の表で決め、拡張で表が 2 倍になっても枠の高さは変えない
+ * 図: 表を番号の付いた箱の列で描く（デザイン案 A）。キーは上のラベルから番号の箱へ入り、探した順に箱の上を弧でたどる。
+ * チェイン法は箱の下に列を伸ばし、カッコウ・ハッシュ法は表を 2 つ、挿入順を保つ辞書は索引の表と項目の列を描く。
+ * 図の高さは記録の中の最大の表で決め、拡張で表が 2 倍になってもパネルの高さは変えない
  */
 import { Tweener, type TweenMap } from '@lib/algo/tweener';
 import { cssVars } from '@lib/ui/theme';
@@ -10,11 +10,11 @@ import { type Addr, type Frame, inspect, meaningOf, type Shape, TOMB, type Trace
 /** 図の 1 行 */
 export interface Cell {
   trace: Trace;
-  /** 枠の見出し（比較） */
+  /** パネルの見出し（比較） */
   name: string;
-  /** 比較の枠のキャンバス */
+  /** 比較のパネルのキャンバス */
   cv?: HTMLCanvasElement;
-  /** 札の今の位置（アニメーション） */
+  /** ラベルの今の位置（アニメーション） */
   pos: TweenMap;
 }
 export interface DrawOpt {
@@ -187,7 +187,7 @@ interface Layout {
   H: number;
   cw: number;
 }
-/** 場所の箱と札の位置。行の数は記録の中の最大の表で決める。比較の図は埋まり方だけを見せる小さな箱にする */
+/** 場所の箱とラベルの位置。行の数は記録の中の最大の表で決める。比較の図は埋まり方だけを見せる小さな箱にする */
 function layout(f: Frame, t: Trace, W: number, y0: number, mini: boolean): Layout {
   const kind = t.def.kind,
     cols = !mini && W < 600 ? 8 : 16,
@@ -204,7 +204,7 @@ function layout(f: Frame, t: Trace, W: number, y0: number, mini: boolean): Layou
   const tables = kind === 'list' ? [] : f.T,
     sizeMax = kind === 'cuckoo' ? t.maxM / 2 : t.maxM;
   tables.forEach((T, ti) => {
-    const name = kind === 'cuckoo' ? `表 ${ti + 1}` : kind === 'compact' ? '番号の表' : '';
+    const name = kind === 'cuckoo' ? `表 ${ti + 1}` : kind === 'compact' ? '索引の表' : '';
     if (name) {
       capts.push([name, y]);
       y += 20;
@@ -224,7 +224,7 @@ function layout(f: Frame, t: Trace, W: number, y0: number, mini: boolean): Layou
     y += Math.ceil(sizeMax / cols) * rh;
   });
   if (kind === 'compact' || kind === 'list') {
-    capts.push([kind === 'compact' ? '項目（入れた順）' : '配列', y]);
+    capts.push([kind === 'compact' ? '項目（挿入順）' : '配列', y]);
     y += 20;
     const rh = lab + th + (mini ? 6 : 10);
     f.E.forEach((k, i) => {
@@ -286,7 +286,7 @@ function drawTable(
     g.stroke();
     const v = sl.e ? f.E[sl.n] : f.T[sl.a[0] as number][sl.n];
     if (v === TOMB || (sl.e && v === null) || (kind === 'compact' && !sl.e && v === -2)) tomb(g, sl);
-    /* 番号の表は項目の番号を書く */
+    /* 索引の表は項目の番号を書く */
     if (kind === 'compact' && !sl.e && typeof v === 'number' && v >= 0) {
       const st = stateOf(f, sl.a),
         [bg, fg] = st ? fillOf(st) : ['', C.ink];
@@ -299,7 +299,7 @@ function drawTable(
     }
   }
   drawLead(g, f, L.slots, mini, narrowOf(W));
-  /* 札 */
+  /* ラベル */
   for (const it of L.items) {
     const p = tw.move(c.pos, it.k, it.x, it.y),
       st = stateOf(f, it.a),
@@ -323,7 +323,7 @@ function drawTable(
     }
     if (!mini) hits.push({ x: it.x, y: it.y, w: it.w, h: it.h, k: it.k });
   }
-  /* 調べている場所の枠 */
+  /* 調べている場所の枠線 */
   for (const sl of L.slots) {
     const st = stateOf(f, sl.a);
     if (st === 'look') ring(g, sl.x, sl.y, sl.w, sl.h, f.miss ? C.bad : C.cmp);
@@ -353,14 +353,14 @@ function drawTable(
   }
   if (!mini) for (const sl of L.slots) if (sl.n % every === 0) textOver(g, String(sl.n), sl.x + 1, sl.y - 9, C.ink3);
 }
-/** 入れる・探すキーの札の位置と大きさ */
+/** 入れる・探すキーのラベルの位置と大きさ */
 function curBox(g: CanvasRenderingContext2D, k: string, mini: boolean, nr: boolean) {
   const fs = mini ? 12 : 15;
   g.font = `700 ${fs}px ${C.sans}`;
   const w = Math.max(mini ? 34 : 46, g.measureText(k).width + 16);
   return { x: 14, y: mini ? 26 : nr ? 36 : 38, w, h: mini ? 20 : 28, fs };
 }
-/** 最初の 1 手で、札から番号の箱へ引く破線の矢印。箱の中の単語に重ならないよう、札より先に描く */
+/** 最初の 1 手で、ラベルから番号の箱へ引く破線の矢印。箱の中の単語に重ならないよう、ラベルより先に描く */
 function drawLead(g: CanvasRenderingContext2D, f: Frame, slots: Slot[], mini: boolean, nr: boolean): void {
   if (!f.cur || !f.calc || !f.look.length || f.path.length || f.kick) return;
   const q = curBox(g, f.cur, mini, nr),
@@ -384,13 +384,13 @@ function drawLead(g: CanvasRenderingContext2D, f: Frame, slots: Slot[], mini: bo
     arrowHead(g, x1, y1, ang, head, C.ink3);
   }
 }
-/** 入れる・探すキーの札。追加は塗り、検索と削除は枠だけに「?」。右に続く文の x を返す */
+/** 入れる・探すキーのラベル。追加は塗り、検索と削除は枠線だけに「?」。右に続く文の x を返す */
 function drawCur(g: CanvasRenderingContext2D, c: Cell, f: Frame, mini: boolean, nr: boolean): number {
   if (!f.cur) return 14;
   const inT = shapeOf(f, c.trace).at.has(f.cur),
     { x, y, w, h, fs } = curBox(g, f.cur, mini, nr),
     mark = f.q ? 16 : 0;
-  /* 追加のキーは表へ入ると札が消え、箱の札へ動く */
+  /* 追加のキーは表へ入るとラベルが消え、箱のラベルへ動く */
   if (f.q || !inT || f.kick) {
     const p = tw.move(c.pos, f.q ? 'q' : f.cur, x, y);
     rrect(g, p.x, p.y, w, h);
@@ -442,7 +442,7 @@ function drawOne(g: CanvasRenderingContext2D, c: Cell, f: Frame, W: number, L: L
     ct = calcText(c.trace, f);
   if (ct && f.cur) textOver(g, ct, nr ? 14 : x, nr ? 82 : 53, C.ink2);
 }
-/** 比較の枠を 1 つ描く */
+/** 比較のパネルを 1 つ描く */
 function drawCell(c: Cell, o: DrawOpt): void {
   const cv = c.cv;
   if (!cv) return;
@@ -468,7 +468,7 @@ function drawCell(c: Cell, o: DrawOpt): void {
   );
   tw.sweep(c.pos);
 }
-/** 図を描く。札がまだ動いている間は true を返す */
+/** 図を描く。ラベルがまだ動いている間は true を返す */
 export function drawFig(cv: HTMLCanvasElement, cells: Cell[], o: DrawOpt): boolean {
   tw.begin({ now: o.now, rate: o.rate, snap: o.snap });
   hits = [];

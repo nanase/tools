@@ -6,7 +6,7 @@ export interface Mine {
   work: Packed;
 }
 /**
- * 一覧を置く localStorage のキー。ページの設定（lib/ui/store.ts）とは別にし、見出しの「もとに戻す」では消さない。
+ * 一覧を置く localStorage のキー。ページの設定（lib/ui/store.ts）とは別にし、見出しの「元に戻す」では消さない。
  * ほかのタブの保存を消さないよう、書く直前に読み直す
  */
 export const MINE_STORE = 'music-box:mine';

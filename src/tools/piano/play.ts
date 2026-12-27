@@ -70,7 +70,7 @@ export function createPlay(c: PlayCtx) {
   });
 
   /* ---------- 打鍵（鍵盤） ---------- */
-  const NO_SOUND = '音を出せませんでした';
+  const NO_SOUND = '音を出せませんでした。';
   const sndMsg = (s: string) => txt('#snd-msg', s);
   /** 鍵ごとにダンパーが上がっているか（held は押している鍵、pedal はペダル） */
   function freeOf(held: Set<number>, pedal: boolean): Uint8Array {
@@ -87,9 +87,9 @@ export function createPlay(c: PlayCtx) {
   }
 
   /**
-   * 鍵 k を打つ。vel は MIDI で打つときのハンマーの速さ [m/s]（なければ打鍵の枠のベロシティ）。
+   * 鍵 k を打つ。vel は MIDI で打つときのハンマーの速さ [m/s]（なければ「打鍵」のベロシティ）。
    * 曲の演奏中は、MIDI の鍵だけ曲に重ねて弾ける。曲の準備を待つ間も、演奏中と同じく画面の鍵は受け付けない
-   * （受け付けると、弾き始めた曲の頭にその音が重なる）
+   * （受け付けると、弾き始めた曲の先頭にその音が重なる）
    */
   async function press(k: number, vel?: number): Promise<void> {
     const midi = vel !== undefined;
@@ -155,12 +155,12 @@ export function createPlay(c: PlayCtx) {
     $('#pedLed').classList.remove('on');
     const p = PL;
     if (!p) return;
-    /* 予約済みの出来事のうち、今より前に打った鍵とペダルを離したことにする（今より後の予約はそのまま） */
+    /* 予約済みのイベントのうち、今より前に打った鍵とペダルを離したことにする（今より後の予約はそのまま） */
     for (const k of [...p.held.keys()]) if ((p.lastOn.get(k) ?? 0) <= an) p.held.delete(k);
     if (p.pedalAt <= an) p.pedal = false;
   });
 
-  /* 消音: 鳴っている弦をすべて止める。演奏は続け、止めたときに消えた先の予約は、今から先の出来事として予約し直す */
+  /* 消音: 鳴っている弦をすべて止める。演奏は続け、止めたときに消えた先の予約は、今から先のイベントとして予約し直す */
   $('#muteBtn').addEventListener('click', () => {
     audio.stop(0.06);
     const t = nowS();
@@ -177,7 +177,7 @@ export function createPlay(c: PlayCtx) {
   /* ---------- 演奏 ---------- */
   type Ev = PlayEv;
   interface Play {
-    /** 拍と AudioContext の時刻の対応と、出来事の予約 */
+    /** 拍と AudioContext の時刻の対応と、イベントの予約 */
     clock: PlayClock<Ev>;
     /** テンポの比の表（τ を拍へ戻す） */
     tm: TempoMap;
@@ -187,7 +187,7 @@ export function createPlay(c: PlayCtx) {
     /** 予約した時点での、押している鍵とペダル（共鳴する弦を決める） */
     held: Map<number, number>;
     pedal: boolean;
-    /** 鍵ごとの最後に打った時刻と、最後のペダルの出来事の時刻（AudioContext の時刻。リリースで使う） */
+    /** 鍵ごとの最後に打った時刻と、最後のペダルのイベントの時刻（AudioContext の時刻。リリースで使う） */
     lastOn: Map<number, number>;
     pedalAt: number;
   }
@@ -216,14 +216,14 @@ export function createPlay(c: PlayCtx) {
     const d = await noteCache.get(pc);
     if (player.revision !== rev) return;
     if (d) transport.setLine(lineOf(pc, d));
-    else sndMsg('曲を読み込めませんでした');
+    else sndMsg('曲を読み込めませんでした。');
   }
   function syncPlay(): void {
     transport.sync();
   }
   /** 音の準備と曲の読み込みを待っている弾き始め */
   const gate = new StartGate();
-  /** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null。弾き始めを取りやめたら（live が false）、知らせずに null */
+  /** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null。弾き始めを中止したら（live が false）、知らせずに null */
   async function loadPiece(live: () => boolean): Promise<{ pc: Piece; data: PieceData } | null> {
     const ok = await audio.ready();
     if (!live()) return null;
@@ -240,19 +240,19 @@ export function createPlay(c: PlayCtx) {
     const data = await noteCache.get(pc);
     if (!live()) return null;
     if (!data) {
-      sndMsg('曲を読み込めませんでした');
+      sndMsg('曲を読み込めませんでした。');
       return null;
     }
     return { pc, data };
   }
   /**
    * 演奏の位置の拍から演奏する。待つ間の操作は弾き始めたあとの同じ操作と同じにする: 押し直しと曲やパートの
-   * 選び直しは取りやめ、位置を動かしたら動かした先から弾く（手で打つ鍵は、演奏中も曲を止めないので取りやめない）
+   * 選び直しは中止し、位置を動かしたら動かした先から弾く（手で打つ鍵は、演奏中も曲を止めないので中止しない）
    */
   async function startPiece(): Promise<void> {
-    /* 待つ間に押し直したときと、取りやめたときは、始めない */
+    /* 待つ間に押し直したときと中止したときは始めない */
     const loaded = await gate.start(loadPiece);
-    /* 曲を読み込む間に計算の Worker が壊れたら、始めない（知らせは onBroken が出している） */
+    /* 曲を読み込む間に計算の Worker が壊れたら、始めない（メッセージは onBroken が出している） */
     if (!loaded || PL || audio.broken) return;
     const { pc, data } = loaded,
       b0 = transport.at;
@@ -260,7 +260,7 @@ export function createPlay(c: PlayCtx) {
     for (const k of S.held) lift(k);
     audio.pedal(false);
     keys.setPedal(false);
-    /* 途中から弾くときは、その拍より前の出来事を飛ばし、押している鍵は打ち直す。ペダルはその時点の状態にする */
+    /* 途中から弾くときは、その拍より前のイベントを飛ばし、押している鍵は打ち直す。ペダルはその時点の状態にする */
     const { ev, pedal } = eventsFrom(playEvents(pc, data.notes, VEL.v, ped.value, data.pedal), b0),
       now = audio.now() ?? 0,
       tm = new TempoMap(tempoOf(pc, data));
@@ -376,7 +376,7 @@ export function createPlay(c: PlayCtx) {
     }
   }
   /* ---------- 楽譜の図 ---------- */
-  /** 楽譜の図に使う、曲ごとの音符・小節の頭・ペダルの区間（曲かペダルの設定が変わったら作り直す） */
+  /** 楽譜の図に使う、曲ごとの音符・小節の先頭・ペダルの区間（曲かペダルの設定が変わったら作り直す） */
   let rollCache: {
     data: PieceData;
     ped: string;

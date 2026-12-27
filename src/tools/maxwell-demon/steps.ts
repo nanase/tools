@@ -1,5 +1,5 @@
 /**
- * 「きっかけ」と「しくみ」の枠の段。絵は viewBox 0 0 200 124 の SVG の中身で、部屋の図（box.ts）と同じ壁・引き戸・悪魔で描く。
+ * 「きっかけ」と「しくみ」のパネルの工程。図は viewBox 0 0 200 124 の SVG の中身で、部屋の図（box.ts）と同じ壁・引き戸・悪魔で描く。
  * 色の変数（--ms-*）と、押すと動く部品の class（mxd-k-*）は style.css にある（動きの決まりは styles/how.css）
  */
 import { EYE_Y, impSvg } from './imp';
@@ -147,7 +147,7 @@ const MX = 58,
       ),
     };
   })();
-/** 収支の段の棒 */
+/** 収支の工程のバー */
 const bar = (x: number, y: number, h: number, c: string, k: string): string =>
   move(`mxd-k-bar ${k}`, rect(c, x - 14, y, 28, h));
 
@@ -238,7 +238,7 @@ export const STEPS_HOW: Step[] = [
   },
   {
     t: '記録',
-    p: '判断のたびに通したか通さなかったかの 1 ビットを容量に限りのある記憶に書きます。',
+    p: '判断のたびに、通したかどうかの 1 ビットを容量に限りのある記憶に書きます。',
     anim: 4.5,
     svg:
       board(36) +

@@ -15,7 +15,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     nm: 'fs',
     sym: '<i>f</i><sub>s</sub>',
     name: 'サンプリング周波数',
-    sub: '1 秒に波の高さを測る回数',
+    sub: '1 秒間に波の高さを測る回数',
     unit: 'Hz',
     min: 1000,
     max: 192000,
@@ -25,7 +25,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     log: true,
     snap: true,
     sig: 5,
-    bad: '数を入れてください（例 8k・44.1k）',
+    bad: '数値を入力してください（例: 8k・44.1k）。',
     pre: [
       [8000, '8k', '電話'],
       [44100, '44.1k', 'CD'],
@@ -49,7 +49,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (v) => sig(v, 3), step: (v) => sig(v, 3), text: (v) => `${sig(v, 3)} bit` },
-    bad: '数を入れてください（例 8・16）',
+    bad: '数値を入力してください（例: 8・16）。',
     pre: [
       [4, '4'],
       [8, '8'],
@@ -83,7 +83,7 @@ export const LAW: Opt = [
 ];
 export const DITH: Opt = [
   ['0', 'なし'],
-  ['1', 'TPDF', '三角分布の乱数を足す'],
+  ['1', 'TPDF', '三角分布の乱数を加える'],
 ];
 /** 試聴する音（並びは Deck の列の番号） */
 export const KEYS = [

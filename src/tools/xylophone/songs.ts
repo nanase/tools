@@ -193,7 +193,7 @@ export function songFor(id: SongId, k: Kind): Song {
     line: evenLine({ bar: s.bar, pickup: s.pickup ?? 0, end, sec: (b) => (60 * b) / s.bpm }),
   };
 }
-/** 強弱の書かれていない楽譜に付ける強さ: 小節の頭と拍の頭を少し強く、伴奏を弱くする */
+/** 強弱の書かれていない楽譜に付ける強さ: 小節の先頭と拍の先頭を少し強く、伴奏を弱くする */
 function strength(s: Source, x: ScoreNote): number {
   const b = x.t - (s.pickup ?? 0),
     on = (step: number): boolean => Math.abs(b / step - Math.round(b / step)) < 0.01,

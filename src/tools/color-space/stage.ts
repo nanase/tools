@@ -1,5 +1,5 @@
 /**
- * 色の立体を canvas 2D に描く。面・網・絵の画素・辺・角の名前・色相の輪・高さの目盛り・断面・載せた色の印。
+ * 色の立体を canvas 2D に描く。面・線・画像の画素・辺・角の名前・色相の輪・高さの目盛り・断面・追加した色のマーク。
  * 空間を替えると、点の位置を極座標で補って形が色相に沿って回りながら移る
  */
 
@@ -38,7 +38,7 @@ const LEVELS = [-0.4, -0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3, 0.4];
 const fog = (d: number): number => 0.28 + 0.72 * clamp01((d + 0.75) / 1.5);
 /** 断面との高さの差がこれ以下の色は断面の上にあるとみなす（表示の 3 桁と同じ細かさ） */
 const ONCUT = 1e-3;
-/** 断面の絵の大きさと範囲 */
+/** 断面の図の大きさと範囲 */
 const CUTN = 200,
   CUTR = 0.72;
 
@@ -88,7 +88,7 @@ export class Stage {
     this.setCloud(null);
   }
 
-  /** 立体に載せる絵の画素を替える */
+  /** 立体に描く画像の画素を替える */
   setCloud(im: Img | null): void {
     this.cloud = im ? im.cloud : [];
     const NB = this.NB,
@@ -178,7 +178,7 @@ export class Stage {
   }
   private drawnOnce = false;
 
-  /** 載せた色の位置（動きの途中から動き直したときは、出発の式をたどる） */
+  /** 追加した色の位置（アニメーションの途中から動き直したときは、開始時の式をたどる） */
   private placeAt(key: SolidKey | '__mid', node: MidSrc | null, rgb: Vec3): Vec3 {
     if (key !== '__mid' || !node) return place(key === '__mid' ? this.st.to : key, ...rgb);
     const A = this.placeAt(node.A, node.prev, rgb),
@@ -210,7 +210,7 @@ export class Stage {
     return [c.ox + x1 * c.sc, c.oy - (y * c.cp - z1 * c.sp) * c.sc, z1 * c.cp + y * c.sp];
   }
 
-  /** 断面の絵（上から見た切り口） */
+  /** 断面の図（上から見た切り口） */
   private buildCut(key: SolidKey, y: number): void {
     const k = key + y;
     if (k === this.cutKey) return;
@@ -642,7 +642,7 @@ export class Stage {
     };
     const hidden = (sx: number, sy: number, d: number, Y: number): boolean =>
       drawn.some(([dd, P]) => dd > d + 0.02 && inPoly(sx, sy, P)) || behindCut(sx, sy, Y);
-    /* 載せた色の位置（断面より上の色は出さない） */
+    /* 追加した色の位置（断面より上の色は描かない） */
     const mk: { n: number; rgb: Vec3; A: Vec3; P: Vec3; s: Vec3; hid: boolean; tag: [number, number] }[] = [];
     st.cols.forEach((c, n) => {
       const Ap = this.placeAt(st.from, this.midSrc, c.rgb),
@@ -655,7 +655,7 @@ export class Stage {
       const sp = this.proj(...P);
       mk.push({ n, rgb: c.rgb, A: Ap, P, s: sp, hid: hidden(sp[0], sp[1], sp[2], P[1]), tag: [0, 0] });
     });
-    /* 印と札の場所（角の名前はこれをよける） */
+    /* マークとラベルの場所（角の名前はこれをよける） */
     const tg = layTags(
       mk.map((m) => ({ x: m.s[0], y: m.s[1], sel: m.n === st.sel })),
       D,
@@ -673,7 +673,7 @@ export class Stage {
         [tg[k][0] - 8 * D, tg[k][1] - 9 * D, tg[k][0] + 8 * D, tg[k][1] + 9 * D],
       );
     });
-    /* 左上の名前と拡大のボタンには決して重ねない（hard）。印や他の名前はなるべくよける */
+    /* 左上の名前と拡大のボタンには決して重ねない（hard）。マークや他の名前はなるべくよける */
     const fromName = st.from === '__mid' ? (this.midSrc ? this.midSrc.B : st.to) : st.from;
     const ttl = moving ? `${solidName(fromName)}  →  ${solidName(st.to)}` : solidName(st.to);
     ctx.font = `600 ${13 * D}px ${font.mono}`;
@@ -741,7 +741,7 @@ export class Stage {
       ctx.fillStyle = TXT;
       ctx.fillText(c.name, tx, ty);
     }
-    /* 奥から手前の順に描き、選んでいる行の印は最後（いちばん上）に描く */
+    /* 奥から手前の順に描き、選んでいる行のマークは最後（いちばん上）に描く */
     mk.sort((a, b) => Number(a.n === st.sel) - Number(b.n === st.sel) || a.s[2] - b.s[2]);
     for (const m of mk) {
       const sel = m.n === st.sel,

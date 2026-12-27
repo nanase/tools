@@ -61,7 +61,7 @@ export class Charts {
     private c: Palette,
   ) {}
 
-  /** 図の大きさが変わったときに呼ぶ。閉じた枠の中では大きさが 0 なので、枠を開いたときにも呼ばれる */
+  /** 図の大きさが変わったときに呼ぶ。閉じたパネルの中では大きさが 0 なので、パネルを開いたときにも呼ばれる */
   watch(onSize: (k: ChartKey) => void): void {
     const o = new ResizeObserver((list) => {
       for (const k of ['rf', 'mpx', 'fine'] as const) if (list.some((e) => e.target === this.el[k])) onSize(k);
@@ -163,7 +163,7 @@ export class Charts {
     q.font = `500 11px ${c.sans}`;
     q.fillText('受信する帯域', clamp(left + 4, 2, w - 70), 12);
     if (!s.tx2.on) return;
-    /* B 局の印。横に引くと周波数の差が変わる */
+    /* B 局のマーク。横にドラッグすると周波数の差が変わる */
     const b = x(s.tx2.off / 1000);
     q.strokeStyle = c.accent;
     q.lineWidth = 1.5;

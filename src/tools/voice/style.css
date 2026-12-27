@@ -78,7 +78,7 @@
 .vo-in:focus-visible{outline:2px solid var(--focus);outline-offset:-1px}
 .vo-pick select{height:44px;font:500 15px/1.2 var(--sans)}
 .vo-cap{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;font-size:13px;color:var(--ink-2)}
-/* 知らせは、案内と同じ場所に出す */
+/* メッセージは案内と同じ場所に出す */
 .vo-msg{margin:0;font:500 14px/1.5 var(--sans)}
 .vo-msg:not(:empty)+span{display:none}
 .vo-cap .tg{white-space:nowrap}

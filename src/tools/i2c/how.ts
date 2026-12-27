@@ -14,7 +14,7 @@ const H = 16;
 const at = (x: number, x0: number, x1: number) => +((65 * (x - x0 + 4)) / (x1 - x0 + 8)).toFixed(1);
 /** 1 周のうち a% から b% の間に動く（描く線がその部品を通る間） */
 const pass = (a: number, b: number) => ` style="--how-e:linear(0,0 ${a}%,1 ${b}%,1)"`;
-/** 2 本の線の図。mark: [位置, 幅, 色の種類] の帯、txt: [位置, 文字]。帯と文字は描く線が通るときに出す。1 単位は 12 で、長い列は幅 152 に収まるよう縮める */
+/** 2 本の線の図。mark: [位置, 幅, 色の種類] のバー、txt: [位置, 文字]。バーと文字は描く線が通るときに表示する。1 単位は 12 で、長い列は幅 152 に収まるよう縮める */
 function mini(scl: string, sda: string, mark: [number, number, string][] = [], txt: [number, string][] = []): string {
   const U = Math.min(12, Math.floor(144 / scl.length)),
     w = scl.length * U + 8,
@@ -49,7 +49,7 @@ export const HOW: readonly HowStep[] = [
     h: 'オープンドレイン',
     fig: openDrainFig(),
     anim: 4,
-    p: '各機器は線を Low に短絡させるかどうかだけを選び、1 台でも短絡させれば線は Low になります。',
+    p: '各機器は線を GND につないで Low に下げるか解放するかだけを選び、1 台でも下げれば線は Low になります。',
   },
   {
     h: '開始と終了',

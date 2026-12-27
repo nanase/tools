@@ -48,7 +48,7 @@ export const TAGS: { s: string; p: V; dx: number; dy: number; on: Place[] }[] = 
   { s: '録音再生ヘッド', p: [0, MID + 3, FACE + 9], dx: 0, dy: 74, on: ['all', 'head', 'tape'] },
   { s: '消去ヘッド', p: [ERASE_X, MID + 4, FACE + 6], dx: -52, dy: 48, on: ['all', 'head', 'tape'] },
   { s: 'キャプスタン', p: [CAP_X, MID + 7, FACE - 1.1], dx: 44, dy: -52, on: ['all', 'capstan'] },
-  { s: 'ゴムのローラー', p: [CAP_X + 5, MID + 4, FACE + 8], dx: 70, dy: 44, on: ['all', 'capstan'] },
+  { s: 'ピンチローラー', p: [CAP_X + 5, MID + 4, FACE + 8], dx: 70, dy: 44, on: ['all', 'capstan'] },
   { s: 'フェルト', p: [-1.4, MID + 1.9, FACE - 2.4], dx: -46, dy: -58, on: ['head', 'tape'] },
 ];
 interface G {

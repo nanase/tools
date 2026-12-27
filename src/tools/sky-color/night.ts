@@ -1,7 +1,7 @@
 /**
  * 夜の空のもとの光（DOM に依存しない）: 大気光・星・黄道光・満月。値は、太陽の光を 1 とした比（1/sr。月は面に届く光の比）。
  * 場所は赤道、日は秋分とみなす。太陽はまっすぐ沈み、星と太陽の並びは一晩変わらない。
- * 値の出どころは SOURCES.md
+ * 値の出典は SOURCES.md
  */
 import { type Air, BODY, type Planet, tauR } from './air';
 import { LAM } from './grid';

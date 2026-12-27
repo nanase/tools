@@ -1,6 +1,6 @@
 /**
- * 変速機のページの入口。運転の模型を毎フレーム進めて描く。場面の枠を開くと、場面の記録の再生に切り替え、
- * 運転の操作に触れると運転の表示へ戻る。運転の模型は場面の再生中は止めておき、戻ったときに続きから動かす
+ * 変速機のページの初期化。運転のモデルを毎フレーム進めて描く。場面のパネルを開くと、場面の記録の再生に切り替え、
+ * 運転の操作に触れると運転の表示へ戻る。運転のモデルは場面の再生中は止めておき、戻ったときに続きから動かす
  */
 
 import { EngineAudio } from '@lib/acoustics/engine/audio';
@@ -50,7 +50,7 @@ const S = {
   /** 場面の再生位置 [s] */
   pt: 0,
   prate: 0.05,
-  /** 場面を最後まで再生した時刻（少し止めてから頭へ戻す） */
+  /** 場面を最後まで再生した時刻（少し止めてから先頭へ戻す） */
   endT: 0,
   view: { path: true, flow: true, blur: true, cut: true } as Record<ViewKey, boolean>,
 };
@@ -119,7 +119,7 @@ const stageHtml = (stages: readonly { n: string; d: string }[], skip: (i: number
         `<li${skip(i) ? ' hidden' : ''}><button type="button" data-i="${i}"><b>${esc(s.n)}</b><span>${esc(s.d)}</span></button></li>`,
     )
     .join('');
-/* 場面ごとに段階の数が違う。場面を選んでも下の枠を動かさないよう、段階のいちばん多い場面の高さを取っておく */
+/* 場面ごとに段階の数が違う。場面を選んでも下のパネルを動かさないよう、段階のいちばん多い場面の高さを取っておく */
 reserveHeight(
   list,
   Object.values(SCENES).map((sc) =>
@@ -212,14 +212,14 @@ const toggleAuto = (e: Event) => {
 };
 autoBtn.addEventListener('click', toggleAuto);
 flAuto.addEventListener('click', toggleAuto);
-/* スロットルの固定: 運転の枠と操作盤のボタンは同じ状態 */
+/* スロットルの固定: 運転のパネルと操作盤のボタンは同じ状態 */
 for (const b of lockBtns)
   b.addEventListener('click', () => {
     S.lock = !S.lock;
     for (const x of lockBtns) syncTg(x, S.lock);
     if (!S.lock) m.thr = 0;
   });
-/* 全画面: 3 つの図で画面を埋め、操作盤を右下の浮かぶ枠へ移す。閉じたら操作盤の開閉を元に戻す */
+/* 全画面: 3 つの図で画面を埋め、操作盤を右下のフロートパネルへ移す。閉じたら操作盤の開閉を元に戻す */
 {
   let flWas = false;
   initFullscreen({
@@ -321,7 +321,7 @@ for (const k of ['path', 'flow', 'blur', 'cut'] as const) {
   S.view[k] = ch.value === '1';
 }
 $('#tm-leg-path').hidden = !S.view.path;
-/* 場面の枠の開閉（開閉そのものは lib/page/tool-page.ts が先に済ませる） */
+/* 場面のパネルの開閉（開閉そのものは lib/page/tool-page.ts が先に済ませる） */
 scnBtn.addEventListener('click', () => {
   if (scnOpen()) toScene();
   else toLive();
@@ -523,7 +523,7 @@ function frame(dt: number, now: number): void {
     { rec } = sc;
   if (S.src === 'live') {
     /* 変速の間（ペダルを踏んでいる間）はさらに 1/10 にして、ドグが入る様子を見せる */
-    /* 加速・減速・変速は実際の速さで進め、速さの切り替え（S.slow）は回転の見え方だけに効かせる */
+    /* 加速・減速・変速は実際の速さで進め、速さの切り替え（S.slow）は回転の見え方だけに適用する */
     let mt = S.paused ? 0 : dt;
     while (mt > 0) {
       const d = Math.min(DT, mt);
@@ -655,7 +655,7 @@ async function sndOn(): Promise<void> {
   }
   try {
     if (!(await audio.ready())) {
-      fl.say('この環境では音を鳴らせません');
+      fl.say('この環境では音を再生できません。');
       void sfx?.suspend();
       return;
     }
@@ -716,6 +716,6 @@ const recolor = () => {
 onThemeChange(recolor);
 
 buildScene();
-/* 前に場面の枠を開いたまま離れたときは、場面の表示で開く */
+/* 前に場面のパネルを開いたまま離れたときは、場面の表示で開く */
 if (scnOpen()) toScene();
 frames.start();

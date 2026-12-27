@@ -1,4 +1,4 @@
-/** その運指がちょうどの高さで鳴る口の圧力 [Pa]（模型で求めた値）。scripts/recorder-breath.ts で作る（直接編集しない） */
+/** その運指がちょうどの高さで鳴る口の圧力 [Pa]（モデルで求めた値）。scripts/recorder-breath.ts で作る（直接編集しない） */
 import type { Sys } from './fingers';
 
 export const BREATH: Readonly<Record<Sys, Readonly<Record<number, number>>>> = {

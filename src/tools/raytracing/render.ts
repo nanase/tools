@@ -70,7 +70,7 @@ export class PathRenderer {
     return { p: startProgram(this.gl, VERT, frag, 'aPos'), u: new Map() };
   }
 
-  /** リンクの終わりを待ち、uniform の場所を控える */
+  /** リンクの終わりを待ち、uniform の場所を記録する */
   private async link({ p, u }: Prog): Promise<void> {
     const gl = this.gl;
     await programReady(gl, p);

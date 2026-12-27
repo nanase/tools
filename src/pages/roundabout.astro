@@ -37,11 +37,11 @@ const STATS = [
 ] as const;
 ---
 <ToolLayout id="roundabout" note="車と歩行者の動きを単純にしたモデルの計算結果です。実際の交差点の設計や、運転の判断には使えません。">
-  <Fragment slot="desc">信号のない円形の交差点を、車と歩行者が通り抜けるようすを眺められます。大きさと交通量のほか、「もしも」でルールを変えられます。</Fragment>
+  <Fragment slot="desc">信号のない円形の交差点を車と歩行者が通り抜けるようすを眺められます。大きさと交通量のほか、「もしも」でルールを変えられます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-ra" title="交差点" class="rab-p" fixed>
-      <Seg slot="aux" id="rab-rate" label="速さ" choices={SPEEDS} value={1} />
+      <Seg slot="aux" id="rab-rate" label="再生速度" choices={SPEEDS} value={1} />
       <LedToggle slot="aux" id="rab-play" label="再生" on />
       <div class="rab-stage" id="rab-stage">
         <div class="rab-top">
@@ -71,8 +71,8 @@ const STATS = [
           {STATS.map(([k, name, unit]) => <div><dt>{name}</dt><dd><span id={`rab-${k}`}>—</span><small>{unit}</small></dd><dd class="rab-was" id={`rab-${k}-0`}></dd></div>)}
         </dl>
         <p class="rab-sub">入口で待っている車（台）</p>
-        <canvas class="rab-hist" id="rab-hist" role="img" aria-label="入口ごとの待っている車の台数の移り変わり"></canvas>
-        <div class="rab-key"><span><i></i>いま</span><span><i class="rab-dash"></i>もしもなし</span></div>
+        <canvas class="rab-hist" id="rab-hist" role="img" aria-label="入口ごとの待っている車の台数の推移"></canvas>
+        <div class="rab-key"><span><i></i>現在</span><span><i class="rab-dash"></i>もしもなし</span></div>
         <p class="rab-nt"><span>通り抜けた車は直近 1 分を 1 時間に換算</span><span>図の台数は 6 台以上で赤</span></p>
       </Panel>
       <Panel hid="hd-cond" title="条件">

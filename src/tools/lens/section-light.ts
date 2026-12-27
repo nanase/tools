@@ -271,7 +271,7 @@ export class SectionTracer {
     this.dy = r.dy;
     this.dz = r.dz;
     const I0 = this.level * 2 * st.rep * L.k * this.px * r.dz;
-    /* 面ごとの跳ね返った光（位置・向き・強さ）を控え、最後に強さに比べた確率で 1 つ選んで追う */
+    /* 面ごとの跳ね返った光（位置・向き・強さ）を記録し、最後に強さに比べた確率で 1 つ選んで追う */
     const cd = this.cand;
     let T = 1,
       nc = 0,
@@ -317,7 +317,7 @@ export class SectionTracer {
       this.ghost(cd[6 * j + 4], ns, I0 * sum);
     }
   }
-  /** 跳ね返った光の控え（面ごとに 6 つの数） */
+  /** 跳ね返った光の記録（面ごとに 6 つの数） */
   private readonly cand = new Float64Array(6 * 32);
 
   /** 跳ね返った光を、レンズの外へ出るか縁で止まるまで追う。g は今いる間隔（面 g − 1 と面 g の間）の番号 */

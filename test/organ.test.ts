@@ -343,14 +343,14 @@ describe('曲', () => {
     }
     expect(d.reg?.[0]).toEqual([0, 6]);
     expect(d.reg?.[9][1]).toBe(9);
-    /* 拍子: 140 拍から 3/4、143 拍から 4/4、567 拍から 8/4、599 拍から 4/4。最後の音は 154 小節の頭で終わる */
+    /* 拍子: 140 拍から 3/4、143 拍から 4/4、567 拍から 8/4、599 拍から 4/4。最後の音は 154 小節の先頭で終わる */
     const meter = d.meter ?? [];
     expect(barOf(meter, 0, 139.9)).toBe(35);
     expect(barOf(meter, 0, 140)).toBe(36);
     expect(barOf(meter, 0, 143)).toBe(37);
     expect(barOf(meter, 0, 627 - 1e-6)).toBe(153);
   });
-  it('小節の頭の拍（演奏の位置の欄）は barOf の小節の番号と合う', async () => {
+  it('小節の先頭の拍（演奏の位置の欄）は barOf の小節の番号と合う', async () => {
     for (const pc of PIECES) {
       const d = await pc.load(),
         meter = d.meter ?? [[0, pc.bar]],

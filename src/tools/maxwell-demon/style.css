@@ -38,7 +38,7 @@
 .mxd-dot.c2{background:var(--ch2)}
 .mxd-ring{display:inline-block;width:12px;height:12px;border:2px solid var(--ink);border-radius:50%}
 .mxd-tg{margin-left:auto;font:500 12.5px/1 var(--sans)}
-/* 記憶のマス: 1 は濃い塗り、0 は枠だけ、空きは薄い塗り */
+/* 記憶のマス: 1 は濃い塗り、0 は輪郭だけ、空きは薄い塗り */
 .mxd-cell{display:inline-block;box-sizing:border-box;width:11px;height:11px;background:var(--ink)}
 .mxd-cell.c0{background:none;border:1.5px solid var(--ink-2)}
 .mxd-cell.e{background:var(--line)}
@@ -48,7 +48,7 @@
 .mxd-gh span{font:500 12.5px var(--mono);color:var(--ink)}
 .mxd-erase{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-top:10px;font-size:13px;color:var(--ink-2)}
 
-/* 悪魔の枠 */
+/* 悪魔のパネル */
 .mxd-hint{margin:0;padding:6px 2px 8px;font-size:13px;color:var(--ink-2);border-bottom:1px solid var(--line)}
 .mxd-2{display:grid;gap:18px 16px;grid-template-columns:minmax(0,1fr)}
 .mxd-col{display:grid;gap:18px 16px;grid-template-columns:minmax(0,1fr);align-content:start}

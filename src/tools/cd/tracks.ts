@@ -2,7 +2,7 @@
 import { byteAt, encode, FRAME_BITS, toChannel } from './encode';
 import { BIT_RATE, SPEED } from './travel';
 
-/** 並びの長さ。輪にしてくり返す */
+/** 並びの長さ。環状につないで繰り返す */
 export const FRAMES = 3,
   BITS = FRAMES * FRAME_BITS;
 /** 1 ビットの長さ [µm] */

@@ -1,9 +1,9 @@
 /**
- * 画素を釉薬のタイルで並べた盤の絵。LZW の格子と、パレット・インターレースの絵が使う
+ * 画素を釉薬のタイルで並べた盤の図。LZW の格子と、パレット・インターレースの図が使う
  */
 
 export interface Cell {
-  /** 盤の上の位置 [升] */
+  /** 盤の上の位置 [マス] */
   x: number;
   y: number;
   /** 色。透過の画素は null */
@@ -12,20 +12,20 @@ export interface Cell {
   put: boolean;
   /** いまの列の画素 */
   cur?: boolean;
-  /** 次の画素（復号では列の先頭）。破線の印を付ける */
+  /** 次の画素（復号では列の先頭）。破線のマークを付ける */
   acc?: boolean;
-  /** 升に書く色の番号 */
+  /** マスに書く色の番号 */
   num?: number;
 }
 
 export interface BoardSize {
-  /** 1 升の幅 [図の中の px] */
+  /** 1 マスの幅 [図の中の px] */
   cell: number;
   cols: number;
   rows: number;
   /** 盤の縁の太さ [図の中の px] */
   rim: number;
-  /** 行の左の縁に付ける札の色（インターレースのパス） */
+  /** 行の左の縁に付けるラベルの色（インターレースのパス） */
   tabs?: (y: number) => string;
   /** まだ置いていない画素の下絵の濃さ（0〜1） */
   wash?: number;
@@ -37,7 +37,7 @@ const css = (r: readonly number[], a = 1): string => `rgb(${r[0]} ${r[1]} ${r[2]
 const lumOf = (r: readonly number[] | null): number => (r ? (r[0] * 0.3 + r[1] * 0.6 + r[2] * 0.1) / 255 : 0.9);
 const inkOn = (r: readonly number[] | null): string => (lumOf(r) > 0.55 ? 'rgb(0 0 0 / .8)' : 'rgb(255 255 255 / .94)');
 
-/** まだ置いていない透過の画素。升の中ほどに小さな市松を描く */
+/** まだ置いていない透過の画素。マスの中ほどに小さな市松模様を描く */
 function blank(c: C2, x: number, y: number, w: number, h: number, col: string): void {
   c.fillStyle = col;
   c.fillRect(x + w * 0.32, y + h * 0.32, w * 0.18, h * 0.18);

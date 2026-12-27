@@ -1,4 +1,4 @@
-/** 映像の大きさ・場面・条件の値。絵の読み込みは clips.ts */
+/** 映像の大きさ・場面・条件の値。画像の読み込みは clips.ts */
 import { mulberry32 } from '@lib/num/rng';
 import { MB, type Method, newPic, type Pic } from './codec';
 import SIZES from './sizes.json';

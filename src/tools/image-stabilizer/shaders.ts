@@ -1,4 +1,4 @@
-/** カメラの立体の図のシェーダ */
+/** カメラの立体図のシェーダ */
 export const VERT = `#version 300 es
 layout(location=0) in vec3 p;layout(location=1) in vec3 n;
 uniform mat4 M,V,L;

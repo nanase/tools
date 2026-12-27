@@ -47,5 +47,5 @@ export function extent(): number {
   return V.frame && !V.frame.key ? V.frame.n / 2 : BASE / 2;
 }
 
-/** 読み値（幾何光学）。トライは扇ごと、ほかは 1 つ */
+/** 測定値（幾何光学）。トライは扇ごと、ほかは 1 つ */
 export const readAt = (z: number) => reading(V.C.kind, V.S, V.C.D, V.C.f, z).v;

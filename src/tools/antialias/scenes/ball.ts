@@ -39,7 +39,7 @@ export function ball(): Scene<MetalSt> {
     return [v[0] / l, v[1] / l, v[2] / l];
   };
   const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  /** 点 P の明るさ（Blinn-Phong）。n 法線、base 地の色、ex 鋭さ、ks 強さ */
+  /** 点 P の明るさ（Blinn-Phong）。n 法線、base 物の色、ex 鋭さ、ks 強さ */
   function lit(P: V3, n: V3, base: RGB, ex: number, ks: number, st: MetalSt): RGB {
     const L = norm([st.lx - P[0], st.ly - P[1], st.lz - P[2]]),
       V = norm([st.cx - P[0], 1.2 - P[1], -P[2]]),

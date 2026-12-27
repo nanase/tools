@@ -1,6 +1,6 @@
 /**
  * 音の SINAD の見積もり。送受信の計算で先に測った表を引く。
- * 聞こえる範囲の帯は 280 地点ぶんをドラッグ中のコマごとに求めるので、1 地点ずつ測る（数十 ms）代わりに使う。
+ * 聞こえる範囲のバーは 280 地点分をドラッグ中のコマごとに求めるので、1 地点ずつ測る（数十 ms）代わりに使う。
  * 表は、振幅 0.8 の 1 kHz の音と、番組のある 2 局（混信）を measure.ts で測った値
  */
 import { clamp } from '@lib/num/clamp';
@@ -191,7 +191,7 @@ function badness({ ifbw, impulse, de, limiter }: Receiver, { cnr, detune, mode, 
     /* 通す幅が狭いほど、偏移が大きいほど、搬送波の振れがフィルタの端に届く */
     edge = Math.max(0, detune + (200 - bw) / 2 + (bw === 200 ? 0 : 0.8 * (dev - 75))),
     lost = cnr - lookup(DETUNE.khz, DETUNE.lost, edge),
-    /* しきい値の近くでは、通す幅で決まる雑音の量が効く */
+    /* しきい値の近くでは、帯域幅で決まる雑音の量が影響する */
     c = lost + 10 * Math.log10(200 / bw) * clamp((13 - lost) / 5, 0, 1),
     base =
       m === 'stereo' && c > 0
@@ -245,7 +245,7 @@ export function quality(s: Setup, o: Pick<Point, 'rays' | 'best' | 'cnr' | 'b'>)
   return { q: Math.max(qa, qb), b: qb > qa };
 }
 
-/** 聞こえる範囲の帯の濃さ 0〜1。14 dB で聞こえ始め、40 dB で良好 */
+/** 聞こえる範囲のバーの濃さ 0〜1。14 dB で聞こえ始め、40 dB で良好 */
 export const audible = (q: number): number => clamp((q - 14) / 26, 0, 1);
 
 /** SINAD の評価 */

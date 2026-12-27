@@ -1,7 +1,7 @@
 /**
- * 図: 上に箱の木、下にディスクのページの列を置く。ノードの枠の数だけ箱を仕切り、空きも見せる。
+ * 図: 上に箱の木、下にディスクのページの列を置く。ノードに入るキーの数だけ箱を仕切り、空きも見せる。
  * キーは時間をかけて動かす。読み書きしたノードはページの列でも光る。
- * 比較の枠は枠ごとのキャンバスに、小さな木とページの列を描く
+ * 比較のパネルはパネルごとのキャンバスに、小さな木とページの列を描く
  */
 import { Tweener, type TweenMap } from '@lib/algo/tweener';
 import { cssVars } from '@lib/ui/theme';
@@ -10,9 +10,9 @@ import type { Frame, Node, Trace } from './trace';
 /** 図の 1 行 */
 export interface Cell {
   trace: Trace;
-  /** 枠の見出し（比較） */
+  /** パネルの見出し（比較） */
   name: string;
-  /** 比較の枠のキャンバス */
+  /** 比較のパネルのキャンバス */
   cv?: HTMLCanvasElement;
   /** キーと箱の今の位置（アニメーション） */
   pos: TweenMap;
@@ -102,7 +102,7 @@ function box(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: nu
 
 /* ---------- 大きさ ---------- */
 const narrowOf = (W: number): boolean => W < 620;
-/** 比較の枠の図の高さ */
+/** 比較のパネルの図の高さ */
 const CMP_H = 236;
 /** 描く段数の上限（二分探索木は伸びるので、この先は段の間を詰める） */
 const MAX_ROWS = 8;
@@ -118,7 +118,7 @@ const tw = new Tweener();
 interface Place {
   x: number;
   y: number;
-  /** 枠の数 */
+  /** キーが入る区画の数 */
   slots: number;
   l: number;
 }
@@ -358,7 +358,7 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, mini:
         size,
       );
   }
-  /* 札は今のノードの上に置く。追加は塗りの札で、検索・削除・範囲は枠だけの札に「?」を添える */
+  /* ラベルは今のノードの上に置く。追加は塗りのラベルで、検索・削除・範囲は枠線だけのラベルに「?」を添える */
   if (f.cur) {
     const cur = f.cur,
       label = cur.hi == null ? String(cur.k) : `${cur.k}〜${cur.hi}`,
@@ -516,7 +516,7 @@ function drawOne(g: CanvasRenderingContext2D, c: Cell, f: Frame, W: number, H: n
   text(g, 'ディスクのページ', 14, nar ? H - pageH - 4 : H - pageH + 21, C.ink2, 13, 700, 'left');
   drawPages(g, c, f, { x: 14 + lab, y: H - pageH + 8, w: W - 28 - lab, h: pageH - 14 }, false, o.hover);
 }
-/** 比較の枠を 1 つ描く */
+/** 比較のパネルを 1 つ描く */
 function drawCell(c: Cell, o: DrawOpt): void {
   const cv = c.cv;
   if (!cv) return;

@@ -1,4 +1,4 @@
-/* オシロスコープのページだけのスタイル（共通は src/styles/site.css、入力とモニタの枠は src/styles/audio-input.css） */
+/* オシロスコープのページだけのスタイル（共通は src/styles/site.css、入力とモニタのパネルは src/styles/audio-input.css） */
 
 /* 並び。スマホは 画面 → 入力 → モニタ → 画面の設定 → 軸・トリガ → 測定 → 式。
    PC は左に画面を大きく置き（スクロールしても残る）、右の列に入力・設定・測定 */
@@ -11,7 +11,7 @@
   .a-wave{position:sticky;top:calc(var(--rail-h) + 10px)}
 }
 
-/* 画面。「暗い」では、明るい配色でも暗い地の色に差し替える */
+/* 画面。「暗い」では、明るい配色でも暗い背景色に差し替える */
 #scr{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:var(--screen)}
 #scr[data-back="dark"]{--screen:var(--vf-screen);--grid:var(--vf-grid);--grid-2:var(--vf-grid-2);--screen-ink:var(--vf-ink-2);--ch1:var(--vf-ch1);--ch2:var(--vf-ch2);border-color:var(--vf-line-2)}
 #scr .scope{padding:0;border:0;background:none;box-shadow:none}
@@ -43,9 +43,9 @@
   #scr.fs-on:has(.fs-pop:not(.shut)) .osc-play{right:396px}
 }
 
-/* 選んでいない表示の読み値と図 */
+/* 選んでいない表示の測定値と図 */
 [data-view="yt"] :is(#b-xy,#x-svg),[data-view="xy"] :is(#b-yt,#w-svg,#w-rdbar){display:none}
-/* 表示と描き方で使わない行（全画面で操作の中へ移しても効くよう、行の id で選ぶ） */
+/* 表示と描き方で使わない行（全画面で操作の中へ移しても適用されるよう、行の id で選ぶ） */
 [data-kind="dg"] :is(#p-ti,#p-tiy,#p-bd,#p-ba,#p-bi,#p-bw,#p-bv,#p-bg),
 [data-kind="an"] :is(#p-xl,#p-xp),
 [data-view="yt"] #p-ti,
@@ -54,7 +54,7 @@
 #scr:not([data-src="file"]) #p-file,#scr[data-src="mic"] #p-vol{display:none}
 [data-kind="dg"] #p-gr,[data-kind="an"] #p-xr{border-bottom:0}
 
-/* 読み終えて待っている間の再生ボタンと、RUN を切っている印 */
+/* 読み終えて待っている間の再生ボタンと、RUN を切っているときのマーク */
 .osc-play{position:absolute;inset:0;z-index:3;margin:auto;display:grid;place-items:center;width:72px;height:72px;padding:0;border:1px solid var(--vf-edge-2);border-radius:50%;background:var(--vf-shade);color:var(--vf-tag-ink);cursor:pointer}
 .osc-play:hover{background:var(--vf-shade-2)}
 .osc-play:focus-visible{outline:2px solid var(--focus);outline-offset:3px}

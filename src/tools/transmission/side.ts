@@ -532,7 +532,7 @@ export function drawSide(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C: C
   );
   if (o.cut !== false) drawCut(c, f, prev, C, o, M, now);
   if (o.labels !== false) {
-    /* 狭い画面では、札が拡大図の縁とクラッチアウターに重ならない所へずらす */
+    /* 狭い画面では、ラベルが拡大図の縁とクラッチアウターに重ならない所へずらす */
     const narrow = c.W < 400,
       /* 横にしたスマートフォンの全画面では図が低く、文字の間が詰まる。右に余る所へ「遠心クラッチ」とその状態を移し、エンジンの力は軸の真上から右へ書く */
       room = c.W - X(58) > 84;

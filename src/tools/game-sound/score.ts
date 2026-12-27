@@ -38,7 +38,7 @@ export interface Song {
   /** パルス波 2 の和音のいちばん低い音の下限 */
   lo: number;
   parts: Record<string, Part>;
-  /** 部分の並び。: の所が、曲の終わりから戻る先（ないときは曲の頭） */
+  /** 部分の並び。: の位置が、曲の終わりから戻る先（ないときは曲の先頭） */
   form: string;
   /** 小節ごとの伴奏の形の名前。空白は読み飛ばす */
   plan: string;

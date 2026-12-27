@@ -9,15 +9,15 @@
 | [5 惑星の位置](#5-惑星の位置vsop87d) | [vsop.ts](vsop.ts) | 論文と IMCCE の公開データ |
 | 木星・土星の地図と土星の環 | 木星・土星のページのファイルをそのまま読む | [木星](../jupiter/SOURCES.md)・[土星](../saturn/SOURCES.md)のとおり |
 
-ページのフッタには、水星と火星の地図の出典と、OPAL の謝辞（Hubble の OPAL、PI と提案番号、STScI、DOI）を出します。
+ページのフッタには、水星と火星の地図の出典と OPAL の謝辞（Hubble の OPAL、PI と提案番号、STScI、DOI）を表示します。
 
 ## 作り直し
 
 ```sh
-bun run data:solar-data [置き場]
+bun run data:solar-data [保存先]
 ```
 
-置き場に元のファイルがなければダウンロードします。火星の画像の変換に ImageMagick を使います。
+保存先に元のファイルがなければダウンロードします。火星の画像の変換に ImageMagick を使います。
 
 ## 火星の地図（Viking MDIM 2.1）
 
@@ -34,7 +34,7 @@ NASA Ames が色を付けた Viking の全球モザイク（MDIM 2.1）を、Wik
 
 - 元のファイル: [Mercury MESSENGER MDIS Basemap MD3Color Mosaic Global 32ppd.jpg](https://commons.wikimedia.org/wiki/File:Mercury_MESSENGER_MDIS_Basemap_MD3Color_Mosaic_Global_32ppd.jpg)（1280 px の縮小版）
 - 原典: Johns Hopkins Applied Physics Laboratory, Applied Coherent Technology Corporation, [Mercury MESSENGER MDIS Basemap MD3Color Global Mosaic](https://astrogeology.usgs.gov/search/map/Mercury/Messenger/Global/Mercury_MESSENGER_MDIS_Basemap_MD3Color_Mosaic_Global_665m)
-- 加工: 縮小版は無彩色なので、明るさに赤 1.06・緑 1・青 0.93 を掛けて、わずかに赤みを付けた
+- 加工: 縮小版は無彩色なので、明るさに赤 1.06・緑 1・青 0.93 を掛けてわずかに赤みを付けた
 - 経度: 左端が西経 180°、東経が右へ増える
 - ライセンス: パブリックドメイン（Wikimedia Commons の表示）
 

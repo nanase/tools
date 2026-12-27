@@ -1,5 +1,5 @@
 /**
- * シェーディングのページの入口: 入力 → 球を WebGL2 で描く → ローブ・反射率・項の内訳・補間・ファーネステスト。
+ * シェーディングのページのエントリポイント: 入力 → 球を WebGL2 で描く → ローブ・反射率・項の内訳・補間・ファーネステスト。
  * 動かない絵なので、入力が変わったときだけ描き直す
  */
 import type { Vec3 } from '@lib/gfx/brdf';
@@ -98,7 +98,7 @@ const model$ = new Choice<ModelId>($('#p-md'), () => {
   buildTerms();
   relayout();
 });
-/** 設定と図の切り替え。選んだ値を中身の data-v に写し、CSS で 1 つだけ出す */
+/** 設定と図の切り替え。選んだ値を中身の data-v にコピーし、CSS で 1 つだけ出す */
 for (const [seg, box] of [
   ['#p-set', '#sh-sets'],
   ['#p-view', '#sh-views'],
@@ -188,7 +188,7 @@ const glLoss = watchGLLoss(
 try {
   R = new ShadeRenderer(glCanvas);
 } catch (e) {
-  glLoss.fail(e, 'このブラウザでは WebGL2 が使えないため表示できません');
+  glLoss.fail(e, 'このブラウザでは WebGL2 を使えないため、画像を表示できません。');
 }
 let luts: LutSet = buildLuts(true, true);
 R?.setLuts(luts);
@@ -254,7 +254,7 @@ const floorOn = (): boolean => shape$.value === 'floor';
 const hiMesh = (): Mesh | null => (floorOn() ? hiFloor : hiSphere);
 const camOf = (): Camera => (floorOn() ? FLOOR_CAM : SPHERE_CAM);
 
-/** 印の位置（画面の -1〜1）。球は法線が光を向く点、床はハイライトの中心 */
+/** マークの位置（画面の -1〜1）。球は法線が光を向く点、床はハイライトの中心 */
 function markAt(): [number, number] | null {
   const L = lightDir();
   if (floorOn()) {
@@ -589,7 +589,7 @@ $$('[data-light]').forEach((el) => {
   });
 });
 
-/* 枠の開閉と幅の変化で区画を割り直す */
+/* パネルの開閉と幅の変化で区画を割り直す */
 const ro = new ResizeObserver(() => relayout());
 for (const el of $$('.sh-four,.sh-int,.sh-fur,#terms')) ro.observe(el);
 

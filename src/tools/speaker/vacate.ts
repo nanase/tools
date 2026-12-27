@@ -2,7 +2,7 @@
 import { hide } from '@lib/ui/bubble';
 
 /**
- * row を出すか隠す。見た目は style.css の [inert] が中の部品ごと消す。値を変えた行のリセットボタンと知らせの印は
+ * row を出すか隠す。見た目は style.css の [inert] が中の部品ごと消す。値を変えた行のリセットボタンと通知のマークは
  * 共通の CSS が visibility:visible にするので、行だけを visibility:hidden にしても残る。
  * 行の外に出ている吹き出しも閉じる
  */

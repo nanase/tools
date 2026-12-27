@@ -68,7 +68,7 @@ export interface View {
   y: number;
   s: number;
 }
-/** 全体を表示: 枠に収まるなら等倍、収まらなければ 9 割に縮めて中央へ */
+/** 全体を表示: 表示領域に収まるなら等倍、収まらなければ 9 割に縮めて中央へ */
 export function fitView(W: number, H: number, w: number, h: number): View {
   const s = W <= w && H <= h ? 1 : Math.min(w / W, h / H) * 0.9;
   return { s, x: (w - W * s) / 2, y: (h - H * s) / 2 };

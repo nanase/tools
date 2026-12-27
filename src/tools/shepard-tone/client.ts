@@ -1,5 +1,5 @@
 /**
- * 無限音階のページの入口。音はワークレットで作り、画面は送られた位置で描く。
+ * 無限音階のページの初期化。音はワークレットで作り、画面は送られた位置で描く。
  * 開いた直後は自動で音を出せないので、計算で描いたスペクトログラムを音なしで流し、再生を押すと実際の音の分析に替える
  */
 
@@ -45,7 +45,7 @@ const S = {
 
 const dirOf = (v: string): 1 | -1 => (v === '-1' ? -1 : 1);
 
-/* ---------- 再生と音程の変化 ---------- */
+/* ---------- 再生と音の高さの変化 ---------- */
 const playBtn = $<HTMLButtonElement>('#sht-play'),
   holdBtn = $<HTMLButtonElement>('#sht-hold');
 function syncUi(): void {
@@ -54,9 +54,9 @@ function syncUi(): void {
   txt('#sht-playT', S.playing ? '停止' : '再生');
   holdBtn.setAttribute('aria-pressed', String(!model.moving));
   holdBtn.classList.toggle('on', !model.moving);
-  txt('#sht-holdT', model.moving ? '音程の変化を停止' : '音程の変化を再開');
+  txt('#sht-holdT', model.moving ? '高さの変化を停止' : '高さの変化を再開');
   $('#sht-led').classList.toggle('on', S.playing);
-  const way = !model.moving ? '音程の変化を停止中' : model.dir > 0 ? '上昇' : '下降';
+  const way = !model.moving ? '高さの変化を停止中' : model.dir > 0 ? '上昇' : '下降';
   txt('#sht-st', S.playing ? `再生中・${way}` : S.preview ? `待機中・${way}` : '停止');
 }
 function stop(): void {
@@ -71,14 +71,14 @@ playBtn.addEventListener('click', () => {
   if (S.playing) stop();
   else start();
 });
-const NO_SOUND = '音を出せませんでした';
+const NO_SOUND = '音を出せませんでした。';
 function start(): void {
   S.playing = true;
   S.preview = false;
   audio.post({ type: 'play', on: true, pos: model.pos });
   syncUi();
   void audio.ready().then((ok) => {
-    /* 失敗の知らせは再生中の分だけ出す。止めた後に届いた失敗では書き換えない */
+    /* 失敗のメッセージは再生中の分だけ出す。止めた後に届いた失敗では書き換えない */
     if (ok || S.playing) txt('#snd-msg', ok ? '' : NO_SOUND);
     if (ok) {
       S.sounded = true;

@@ -1,5 +1,5 @@
 /**
- * JPEG のページの入口: 画像（見本・ファイル）→ 符号化と復号（Worker）→
+ * JPEG のページのエントリポイント: 画像（サンプル・ファイル）→ 符号化と復号（Worker）→
  * 画像の表示・拡大、選んだブロックの途中の値、計算結果、ファイルの構成、代入した式
  */
 
@@ -56,7 +56,7 @@ function bitsTop(map: Float32Array): number {
   const a = Float32Array.from(map).sort();
   return nice(Math.max(16, a[Math.floor((a.length - 1) * 0.99)] ?? 16));
 }
-/** DCT の基底の図: 1 つの基底の大きさと間隔（SVG の印と同じ座標） */
+/** DCT の基底の図: 1 つの基底の大きさと間隔（SVG のマークと同じ座標） */
 const T = 32,
   GAP = 2;
 
@@ -166,7 +166,7 @@ function done(rep: Reply): void {
   lw.release();
   if (img && rep.img === img.id) {
     if (rep.r) apply(rep.r);
-    else toast('符号化できませんでした');
+    else toast('符号化できませんでした。');
   }
   if (lw.settle()) request();
   else setBusy(false);
@@ -238,7 +238,7 @@ function fitView(): void {
 }
 new ResizeObserver(fitView).observe(iv);
 
-/** 選んだブロックの範囲 [x, y, w, h]（色差を選んでいれば、そのブロックが受け持つ画素） */
+/** 選んだブロックの範囲 [x, y, w, h]（色差を選んでいれば、そのブロックに対応する画素） */
 function selRect(): [number, number, number, number] {
   if (!R) return [sel[0] * 8, sel[1] * 8, 8, 8];
   const e = R.enc,
@@ -313,7 +313,7 @@ function drawZoom(): void {
   });
 }
 
-/* 選ぶ: 画像・拡大の上を押す、矢印キー */
+/* 選ぶ: 画像・拡大の上をクリックする、矢印キー */
 function nBlocks(): [number, number] {
   return img ? [Math.ceil(img.w / 8), Math.ceil(img.h / 8)] : [1, 1];
 }
@@ -367,7 +367,7 @@ for (const z of $$('.zw'))
       [x0, y0] = zoomOrigin();
     if (p) select((x0 + p[0]) >> 3, (y0 + p[1]) >> 3);
   });
-/** 画像の下の読み値: 指している画素の値（なければ選んだブロック） */
+/** 画像の下の値の表示: 指している画素の値（なければ選んだブロック） */
 function readPx(p: [number, number] | null): void {
   if (!img) return;
   if (!p) {
@@ -440,7 +440,7 @@ const MXS = {
 const ZZS = cells('zzs');
 const MCU_CV = $<HTMLCanvasElement>('#cv-mcu');
 
-/** 升の高さ h（-1〜1）と面の色 c。正は柱、負は穴になる。色が空なら盤の地の色に戻す */
+/** マスの高さ h（-1〜1）と面の色 c。正は柱、負は穴になる。色が空なら盤の背景色に戻す */
 function raise(s: HTMLElement, h: number, c: string): void {
   s.style.setProperty('--up', Math.max(0, h).toFixed(3));
   s.style.setProperty('--dn', Math.max(0, -h).toFixed(3));
@@ -448,7 +448,7 @@ function raise(s: HTMLElement, h: number, c: string): void {
   if (c) s.style.setProperty('--c', c);
   else s.style.removeProperty('--c');
 }
-/** 灰色の標本（実際の明るさ。テーマに依らない）。高さは明るさ */
+/** 灰色のサンプル値（実際の明るさ。テーマに依らない）。高さは明るさ */
 function fillGray(cs: HTMLElement[], v: ArrayLike<number>): void {
   cs.forEach((s, i) => {
     s.textContent = String(v[i]);
@@ -460,7 +460,7 @@ function fillGray(cs: HTMLElement[], v: ArrayLike<number>): void {
 const divT = (x: number, M: number): number => Math.min(1, Math.log1p(Math.abs(x)) / Math.log1p(M));
 /** 符号つきの値の高さ。小さい値も 0 と見分けられるよう、0 でなければ 0.18 以上にする */
 const divH = (x: number, M: number): number => (Math.round(x) ? Math.sign(x) * (0.18 + 0.82 * divT(x, M)) : 0);
-/** 符号つきの値の色: 正は赤、負は青、0 は地の色 */
+/** 符号つきの値の色: 正は赤、負は青、0 は背景色 */
 const divBg = (x: number, M: number): string => {
   if (!Math.round(x)) return '';
   const t = divT(x, M);
@@ -484,7 +484,7 @@ function fillQ(cs: HTMLElement[], Q: ArrayLike<number>): void {
   });
 }
 
-/** 成分の選択（ブロックの枠の右上と、YCbCr の 3 面）をそろえる */
+/** 成分の選択（ブロックのパネルの右上と、YCbCr の 3 面）をそろえる */
 function syncComp(): void {
   for (const b of $$('.yc')) b.setAttribute('aria-pressed', String(b.dataset.c === comp$.value));
 }
@@ -571,12 +571,12 @@ function drawMcu(): void {
   txt(
     '#cap2',
     e.hmax === 1 && e.vmax === 1
-      ? '4:4:4。Cb・Cr も Y と同じ数の標本'
+      ? '4:4:4。Cb・Cr のサンプル数も Y と同じ'
       : `${SUBS.find((s) => s[0] === e.opts.sub)?.[1]}。Cb・Cr は ${8 * cs.h}×${8 * cs.v}（${e.hmax === 2 ? '横' : ''}${e.vmax === 2 ? '縦' : ''} 1/2）`,
   );
 }
 
-/** 1・2 の読み値: MCU の中の画素 (x, y) の RGB と YCbCr */
+/** 1・2 の説明: MCU の中の画素 (x, y) の RGB と YCbCr */
 function readMcu(p: [number, number] | null): void {
   if (!img || !R) return;
   const e = R.enc;
@@ -649,7 +649,7 @@ function fillZigzag(b: BlockInfo): void {
         : `0 でない最後の係数はジグザグ ${b.last} 番。残りの ${b.last + 1}〜63 番の ${63 - b.last} 個は EOB 1 つで表す`,
   );
 }
-/** 記号が受け持つジグザグ順の範囲 */
+/** 記号が対応するジグザグ順の範囲 */
 function span(s: BlockInfo['syms'][number]): [number, number] {
   if (s.kind === 'dc') return [0, 0];
   if (s.kind === 'eob') return [s.k, 63];
@@ -712,7 +712,7 @@ function renderBlock(): void {
   let maxE = 0;
   for (let i = 0; i < 64; i++) maxE = Math.max(maxE, Math.abs(b.rec[i] - b.px[i]));
   const tName = e.opts.qt === 'flat' ? '平坦な表' : c.t ? 'K.2（色差）' : 'K.1（輝度）';
-  txt('#cap3', `${CN[k]} の標本。DCT の前に 128 を引く`);
+  txt('#cap3', `${CN[k]} のサンプル値。DCT の前に 128 を引く`);
   html('#cap4', '<i>F</i>(<i>u</i>, <i>v</i>)。横が <i>u</i>、縦が <i>v</i>（整数に丸めて表示）');
   txt('#cap5', `${tName} を ${qs} % にしたもの`);
   html('#cap6', `<i>F</i>/<i>Q</i> を丸めたもの。0 でない係数 ${b.nz} 個`);
@@ -732,7 +732,7 @@ function renderBlock(): void {
   readPx(null);
 }
 
-/* 触れた係数・画素を、すべての表で囲み、読み値を出す */
+/* マウスを乗せた係数・画素を、すべての表で囲み、値を表示する */
 type Hv = { t: 'c' | 'p'; i: number } | null;
 let hv: Hv = null,
   defaults: Record<string, string> = {};
@@ -845,7 +845,7 @@ function renderFile(): void {
     DQT: '量子化テーブル 2 個（8 ビット、ジグザグ順）',
     SOF0: `ベースライン。${e.w}×${e.h}、3 成分（Y ${e.hmax}×${e.vmax}、Cb 1×1、Cr 1×1）`,
     DHT: `ハフマン表 4 個（${hn}。DC と AC の輝度・色差）`,
-    SOS: 'スキャンの開始。3 成分を MCU ごとに混ぜる',
+    SOS: 'スキャンの開始。3 成分を MCU ごとに交互に並べる',
     ECS: `符号化したデータ。0xFF の後に挟んだ 0x00 が ${e.stuffed} 個、最後の ${e.pad} ビットは 1 で埋める`,
     EOI: '画像の終わり',
   };
@@ -895,12 +895,12 @@ function setSrc(v: string): void {
   else if (fileImg) setImage(fileImg, [fileImg.w >> 4, fileImg.h >> 4]);
   else fin.click();
 }
-/** 見本の画像を出す。読み込む間にファイルの画像を選んでいたら、そちらを残す */
+/** サンプル画像を表示する。読み込む間にファイルの画像を選んでいたら、そちらを残す */
 async function showSample(): Promise<void> {
   try {
     sampleImg ??= { id: ++nextImg, w: SAMPLE_W, h: SAMPLE_H, rgba: await loadStill('still'), name: 'sample' };
   } catch {
-    toast('見本の画像を読み込めませんでした');
+    toast('サンプル画像を読み込めませんでした。');
     /* 出ている画像に選択を戻す（もう一度押せば読み直せる） */
     if (fileImg && src$.value === 'sample') {
       src$.set('file');
@@ -924,7 +924,7 @@ async function loadFile(f: File): Promise<void> {
     setImage(fileImg, [r.w >> 4, r.h >> 4]);
   } catch {
     m.className = 'msg er';
-    m.textContent = `${f.name} を画像として読めませんでした`;
+    m.textContent = `${f.name} を画像として読めませんでした。`;
   }
 }
 bindFileInput($('#fileBtn'), fin, [$('.a-in'), $('.a-img')], (f) => void loadFile(f));

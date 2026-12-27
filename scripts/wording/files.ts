@@ -1,10 +1,8 @@
 /** 語の検査で調べるファイルと、ページごとの組。scripts/wording.ts とテストが使う */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { git } from '../lib/git-tree';
 import { TARGET } from './extract';
-
-export const PENDING = 'scripts/wording/pending.txt';
 
 /** 廃案の資料は当時の記録なので調べない */
 const SKIP = /^design\/shelved\//;
@@ -30,13 +28,4 @@ export function pageOf(path: string, ids: string[]): string | undefined {
   const name = /^(?:test|scripts)\/([^/]+?)(?:\.test)?\.ts$/.exec(path)?.[1];
   if (!name) return undefined;
   return ids.filter((id) => name === id || name.startsWith(`${id}-`)).sort((a, b) => b.length - a.length)[0];
-}
-
-/** 未対応の一覧にあるファイル。一覧がなければ空 */
-export function readPending(root: string): string[] {
-  const p = join(root, PENDING);
-  if (!existsSync(p)) return [];
-  return readFileSync(p, 'utf8')
-    .split('\n')
-    .filter((l) => l && !l.startsWith('#'));
 }

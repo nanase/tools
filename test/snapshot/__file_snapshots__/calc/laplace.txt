@@ -155,7 +155,7 @@
   二回目も同じ: true,
   出典: "127 chars sha 08f7f5f2ba94 \"ラプラス変換・s 平面・収束域・伝達関数 A. V. Oppenheim, A. S. Willsky, S. H. Nawab, <i>Signals and\"",
   参考文献: 1,
-  本体: "12519 chars sha ed8cf303e724 \"\\n\\n<div class=\\\"part\\\" aria-hidden=\\\"true\\\"><span class=\\\"how-n\\\">1</span>s 平面と波</div>\\n\"",
+  本体: "12541 chars sha 95f0ec826784 \"\\n\\n<div class=\\\"part\\\" aria-hidden=\\\"true\\\"><span class=\\\"how-n\\\">1</span>s 平面と波</div>\\n\"",
   章の番号: ["q1", "q2", "q3", "q4", "q5", "q6"],
   見出しの数: 19
 }

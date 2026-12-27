@@ -3,7 +3,7 @@
 .ic-root{display:grid;gap:18px;padding-top:6px;min-width:0}
 .ic-root.drop{outline:2px dashed var(--focus);outline-offset:6px}
 
-/* 入力: 見本とファイル（GIF のページの .gf-src と同じ形） */
+/* 入力: サンプルとファイル（GIF のページの .gf-src と同じ形） */
 .ic-src{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .ic-srcl{font-size:13.5px;font-weight:700}
 .ic-srcb{display:inline-flex;flex-wrap:wrap}

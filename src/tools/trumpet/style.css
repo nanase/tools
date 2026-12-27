@@ -1,6 +1,6 @@
-/* トランペット: 枠の並び・図の窓と楽器の色・倍音のはしご（共通は src/styles/instrument.css） */
+/* トランペット: パネルの並び・図の窓と楽器の色・倍音のはしご（共通は src/styles/instrument.css） */
 
-/* 枠の並び。PC は上に図（全幅）、左の列に 演奏・吹き方・楽器、右の列に 管の共鳴・残響・音の波形・計算結果、その下に 式・出典 */
+/* パネルの並び。PC は上に図（全幅）、左の列に 演奏・吹き方・楽器、右の列に 管の共鳴・残響・音の波形・計算結果、その下に 式・出典 */
 /* スマホは 図 → 演奏 → 吹き方 → 楽器 → 管の共鳴 → 残響 → 音の波形 → 計算結果 → 式 → 楽譜の出典（列は display: contents で解ける） */
 .a-fig{order:1}.a-play,.a-midi{order:2}.a-blow{order:3}.a-inst{order:4}.a-z{order:5}.a-room{order:6}.a-wave{order:7}.a-out{order:8}.a-thy{order:9}.a-src{order:10}
 @media (--pc){
@@ -24,7 +24,7 @@
 .t-tube{fill:var(--t-metal);stroke:var(--t-edge);stroke-width:1.1;stroke-linejoin:round}
 .t-tube2{fill:var(--t-metal-2);stroke:var(--t-edge);stroke-width:1.1;stroke-linejoin:round}
 .t-silver{fill:var(--t-silver);stroke:var(--t-edge);stroke-width:1.1;stroke-linejoin:round}
-/* 陰影: 明るい筋は図の地の色、暗い帯は図の文字の色を薄く重ねる（暗い配色では逆）。t-hole はフェルトのような黒い部品、t-cork はウォーターキーのコルク */
+/* 陰影: 明るい筋は図の背景色、暗い部分は図の文字の色を薄く重ねる（暗い配色では逆）。t-hole はフェルトのような黒い部品、t-cork はウォーターキーのコルク */
 .vw{--t-hi:var(--screen);--t-hi-o:.62;--t-lo:var(--screen-ink);--t-lo-o:.17;--t-ho:.8}
 @media (--dark){.vw{--t-hi:var(--screen-ink);--t-hi-o:.2;--t-lo:var(--screen);--t-lo-o:.42;--t-ho:.85}}
 .t-hl{fill:var(--t-hi);opacity:var(--t-hi-o);pointer-events:none}
@@ -65,7 +65,7 @@
 .vf .lbs{font:500 10px var(--sans);fill:var(--ink-3)}
 .vf .lba{font:700 11px var(--mono);fill:var(--accent)}
 
-/* 図の中の読み値（左上） */
+/* 図の中の数値（左上） */
 .tnote{position:absolute;z-index:2;top:9px;left:12px;display:grid;grid-template-columns:repeat(2,auto);gap:2px 10px;align-items:baseline;font:700 13px/1.35 var(--mono);color:var(--ink);text-shadow:0 0 3px var(--screen),0 0 3px var(--screen);pointer-events:none}
 .tnote span:nth-child(2n){color:var(--ink-2);font-weight:500}
 .tnote.r{left:auto;right:12px}
@@ -114,7 +114,7 @@
 .vkeys kbd,.tg kbd{margin-left:6px;font:500 10px var(--mono);color:var(--ink-3)}
 .sw.c3{background:var(--accent)}
 
-/* 立体の図: 絵はキャンバス、文字と押せる所は上に重ねた SVG。trp-solid は WebGL2 で描いている間だけ付く（外れたら SVG の図に戻る） */
+/* 立体図: 画像はキャンバス、文字と押せる所は上に重ねた SVG。trp-solid は WebGL2 で描いている間だけ付く（外れたら SVG の図に戻る） */
 .trp-gl,.trp-only{display:none}
 .trp-solid{display:grid}
 .trp-solid>*{grid-area:1/1}

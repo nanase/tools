@@ -1,5 +1,5 @@
 /**
- * 土星のページの模様の帯（public/saturn/s2025a.webp）と環の表（public/saturn/rings.bin）を作る。
+ * 土星のページの模様の縞（public/saturn/s2025a.webp）と環の表（public/saturn/rings.bin）を作る。
  * 画像の読み書きに ImageMagick（magick）を使う。
  *
  *   bun run data:saturn-rings [保存先]
@@ -7,7 +7,7 @@
  * 保存先（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-saturn）に元のファイルがなければ
  * ダウンロードする。出典と許諾は src/tools/saturn/SOURCES.md。
  *
- * 模様の帯: OPAL の 2025 年の全球の地図を行ごとの中央値にして経度方向にならす。環で隠れた赤道と撮れていない極は近い行で埋める。
+ * 模様の縞: OPAL の 2025 年の全球の地図を行ごとの中央値にして経度方向にならす。環で隠れた赤道と撮れていない極は近い行で埋める。
  *   OPAL の色合成は 395 nm を青に当てるので青みが強い。目で見た淡い黄土色へ寄せるため、sRGB の値に色ごとの TINT を掛ける。
  *
  * 環の表: 半径 74000〜141000 km を N 等分し、1 点あたり 4 バイト（sRGB の色と、a = 1 − exp(−τ)）を並べる。
@@ -56,7 +56,7 @@ const median = (a: number[]): number => {
   return s[s.length >> 1];
 };
 
-/* ---------- 模様の帯 ---------- */
+/* ---------- 模様の縞 ---------- */
 {
   const W = 1800,
     H = 900;

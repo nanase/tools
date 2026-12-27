@@ -1,5 +1,5 @@
 /**
- * しくみの枠の工程。絵は viewBox 0 0 150 84 の SVG で、線と塗りの class は style.css の .ld-how にある:
+ * 「しくみ」の工程。絵は viewBox 0 0 150 84 の SVG で、線と塗りの class は style.css の .ld-how にある:
  * ld-e 電子、ld-h 正孔、ld-ue・ld-lh 電子と正孔のいる段、ld-w 光、ld-ln 線、ld-gd 目印、ld-tx 文字。
  * 押すと動く部品には ld-k-* を付ける（動きは style.css の keyframes、決まりは styles/how.css）
  */
@@ -194,7 +194,7 @@ export const STEPS: readonly HowStep[] = [
   {
     h: 'p 型と n 型',
     fig: svg(types),
-    p: 'p 型の半導体には電子の抜けた穴である正孔が多く、n 型には電子が多くあります。境目にはエネルギーの坂ができ、行き来を妨げます。',
+    p: 'p 型の半導体には電子の抜けた穴である正孔が多く、n 型には電子が多くあります。境界にはエネルギーの坂ができ、行き来を妨げます。',
     anim: 4,
   },
   {
@@ -224,11 +224,11 @@ export const STEPS: readonly HowStep[] = [
   {
     h: '色と電圧',
     fig: svg(colors),
-    p: 'バンドギャップの大きい青は、赤より高い電圧が必要です。赤は約 2\u00a0V、青は約 3\u00a0V で光ります。',
+    p: 'バンドギャップの大きい青は赤より高い電圧が必要です。赤は約 2\u00a0V、青は約 3\u00a0V で光ります。',
     anim: 4,
   },
   {
-    h: '抵抗器の役目',
+    h: '抵抗器の役割',
     fig: svg(limit),
     p: 'LED は電圧が少し高いだけで電流が急に増え、壊れます。抵抗器はその電流を抑えます。',
     anim: 4,

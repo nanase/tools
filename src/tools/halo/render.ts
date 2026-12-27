@@ -74,7 +74,7 @@ interface Prog {
   u: Map<string, WebGLUniformLocation | null>;
 }
 
-/** 作った物を控えに足し、そのまま返す */
+/** 作った物を一覧に追加し、そのまま返す */
 function keep<T>(list: T[], o: T): T {
   list.push(o);
   return o;
@@ -112,7 +112,7 @@ export class HaloRenderer {
   private skyKey = '';
   private expo = 1;
   private expoOnly = 1;
-  /** 回折の広がりの代表（母集団の径の平均）[rad] */
+  /** 回折の広がりの代表（結晶の種類ごとの径の平均）[rad] */
   private sd = 0.02;
   /** ためた光線の数 */
   rays = 0;
@@ -264,7 +264,7 @@ export class HaloRenderer {
     this.rays = 0;
   }
 
-  /** 結晶の母集団と、2 個目の結晶に当たる確率（積算はやり直す） */
+  /** 結晶の種類と、2 個目の結晶に当たる確率（積算はやり直す） */
   setCrystals(pops: Population[], p2: number): void {
     const gl = this.gl,
       act = pops.filter((p) => p.w > 0).slice(0, MAX_POP),
@@ -464,7 +464,7 @@ export class HaloRenderer {
     gl.uniform1f(this.loc(pr, 'uScale'), 1 / (Math.max(1, this.rays * 0.6) * 2 * (2 / this.N) ** 2));
     gl.bindVertexArray(this.quad);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    /* 失ったあとの描画は画面に届かない（失ったことの知らせは、このあとにイベントで届く） */
+    /* 失ったあとの描画は画面に届かない（失ったことの通知は、このあとにイベントで届く） */
     if (!gl.isContextLost()) this.drawn = true;
   }
 }

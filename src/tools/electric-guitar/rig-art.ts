@@ -31,7 +31,7 @@ export type Drag = { id: number; x: number; y: number; to: { sec: Sec; i: number
 type Pt = readonly [number, number];
 
 const EAR_PATH = 'M3 9a5 5 0 0 1 10 0v4h-2.5V9.5H13M3 9v4h2.5V9.5H3';
-/** 試聴の印 */
+/** 試聴のアイコン */
 const ear = (x: number, y: number) =>
   `<g class="eg-earb" transform="translate(${r1(x)} ${r1(y)})"><circle r="15"/><g transform="translate(-9 -9) scale(1.125)"><path d="${EAR_PATH}"/></g></g>`;
 /** 0〜1 のつまみの値（ディレイの時間は 50〜1000 ms を 0〜1 に） */
@@ -84,7 +84,7 @@ const ICON: Record<Kind, string> = {
   room: 'M-14 -8L-26 8M-14 -8H14L26 8H-26M-14 -8V2H14V-8M-14 2L-26 8M14 2L26 8',
 };
 
-/** 足す所（＋）・試聴の印（ギター・アンプ・キャビ）・列の名前 */
+/** 追加ボタン（＋）・試聴のアイコン（ギター・アンプ・キャビ）・列の名前 */
 function marks(L: Layout, listen: StageId, menu: { sec: Sec; i: number } | null): string {
   let s = '';
   for (const sl of L.slots) {
@@ -323,7 +323,7 @@ function guitar(R: Rack, sel: boolean): string {
       d = `M${X(1.8)} ${Y(y * 1.8)}L${X(NUT)} ${Y(y * 0.86)}L${X(px)} ${Y(py)}`;
     s += `<path d="${d}" stroke="#000" stroke-width="1" opacity=".3" fill="none" transform="translate(0 1.4)"/><path d="${d}" stroke="#e3e6e6" stroke-width="${t.toFixed(2)}" fill="none"/><circle cx="${X(px)}" cy="${Y(py)}" r="2" fill="url(#egd-dome)"/>`;
   }
-  /* つまみ 3 つと、セレクターの棒（選んだ位置へ倒す） */
+  /* つまみ 3 つと、セレクターのレバー（選んだ位置へ倒す） */
   s += [
     [4, 12.6, R.pu.vol],
     [10.6, 13.5, R.pu.tone],
@@ -429,7 +429,7 @@ export function rigSvg(
   const preY = ROW.pre.y + 64,
     postY = ROW.post.y + 64,
     [, cy] = FIX_AT.cab;
-  /* 足す所の印があるときは、出力を右へずらして矢じりを入れる */
+  /* 追加ボタンがあるときは、出力を右へずらして矢じりを入れる */
   const roomy = R.post.length < MAX_PEDALS,
     ox = L.outX + (roomy ? 16 : 0);
   let s = `${DEFS}<rect class="eg-floor" width="1000" height="440" rx="6"/>`;
@@ -440,7 +440,7 @@ export function rigSvg(
     [694, preY],
   ];
   let x = 0,
-    /* 足す所の印がない列では、ペダルのあいだに向きを出す */
+    /* 追加ボタンがない列では、ペダルのあいだに向きを出す */
     gaps = '';
   R.pre.forEach((_, i) => {
     const nx = pedalX('pre', i) + PW;

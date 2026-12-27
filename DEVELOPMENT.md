@@ -249,14 +249,6 @@ bun は、依存パッケージの `preinstall`・`postinstall` などを既定�
 - `scripts/` と `test/` はコメントだけを調べる。検索語（`tools.ts` の `k`）と廃案の資料は調べない
 - エラーは `bun run test` でも調べる（[test/scripts/wording.test.ts](test/scripts/wording.test.ts)）
 
-### 未対応のファイル
-
-検査を入れる前からあるファイルのうち、エラーが残っているものは [scripts/wording/pending.txt](scripts/wording/pending.txt) に載せ、全体の検査とテストから除いています。
-
-- 修正したら `bun run wording --done` で一覧から外す。外し忘れるとテストが失敗する
-- 新しいファイルは追加しない。一覧が空になったら、一覧のファイルと読み込む処理を削除する
-- 一覧にあるファイルでも、`<id>`・パス・`--changed` の指定では調べる
-
 ## ページの説明文
 
 カードの説明は `src/data/tools.ts` の `d` に書きます。検索結果と、SNS で共有したときの説明にも同じ文が表示されます。

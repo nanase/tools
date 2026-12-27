@@ -1,4 +1,4 @@
-/** カセットテープのページの入口: 選んだ変化と音 → テープの音・デッキの立体・拡大図・波形 */
+/** カセットテープのページのエントリポイント: 選んだ変化と音 → テープの音・デッキの立体・拡大図・波形 */
 import { onPick } from '@lib/audio/gesture';
 import { bindAudioFile } from '@lib/audio-input/audio-file';
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
@@ -59,7 +59,7 @@ async function play(on: boolean): Promise<void> {
     redraw();
     if (await went) return;
     toggle.set(false);
-    setText(sndMsg, '音を出せませんでした');
+    setText(sndMsg, '音を出せませんでした。');
   } else sound.stop();
   grabbable();
   redraw();
@@ -315,7 +315,7 @@ function grabbable(): void {
   stage.classList.toggle('cas-hold', canDrag());
 }
 for (const cv of [cutCv, waveCv]) {
-  /** 図の幅に入るテープの長さ [標本] */
+  /** 図の幅に入るテープの長さ [サンプル] */
   const span = (): number => cause.span * FS,
     move = (ds: number): void => {
       look.drag(ds);
@@ -356,5 +356,5 @@ deck.init().then(
     $('#cas-prep').hidden = true;
     redraw();
   },
-  (e: unknown) => gl.fail(e, 'このブラウザでは立体の図を表示できません。ほかの図と音は使えます。'),
+  (e: unknown) => gl.fail(e, '立体図を準備できませんでした。ほかの図と音は使えます。'),
 );

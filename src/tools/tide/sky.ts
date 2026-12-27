@@ -19,7 +19,7 @@ export interface SkyFig {
   sunK: number;
   ring: Ring;
   shio: Shio;
-  /** 港の札（満潮・満ち潮・干潮・引き潮） */
+  /** 港のラベル（満潮・満ち潮・干潮・引き潮） */
   portTag: string;
   /** 水の粒を描く（動きを減らす設定では描かない） */
   drops: boolean;
@@ -327,7 +327,7 @@ export function drawSky(c: HTMLCanvasElement, f: SkyFig): SkyGeo | null {
   g.lineWidth = 2;
   g.stroke();
   g.globalAlpha = 1;
-  /* 札は水の輪郭の外へ出す */
+  /* ラベルは水の輪郭の外へ出す */
   const sa = Math.atan2(-(sy - cy), sx - cx),
     edge = Math.max(Math.hypot(sx - cx, sy - cy), sil[Math.round((sa / (2 * Math.PI) + 1) * NA) % NA] * R) + 30,
     lx = Math.min(w - 30, Math.max(30, cx + edge * Math.cos(sa))),

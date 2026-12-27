@@ -1,8 +1,8 @@
 /**
- * B木のページの入口。操作の列を先に記録し、再生で 1 手ずつ図と音へ出す。
+ * B木のページのエントリポイント。操作の列を先に記録し、再生で 1 手ずつ図と音へ出す。
  * 工程は追加・検索・範囲・削除の 4 つで、切り替えるとその工程を初めから再生する。
  * 表示は 単独（1 行）・比較（複数の行を同時に）・一覧（1 行と計算量の表）の 3 つ。
- * 再生と枠の組み立ては lib/algo/ds-page.ts が受け持つ
+ * 再生とパネルの組み立ては lib/algo/ds-page.ts が行う
  */
 
 import type { BarShape } from '@lib/algo/bar-shapes';
@@ -39,7 +39,7 @@ const addMax = (): number => 2 * page.n;
 const COLS: readonly (readonly [OpKey, string, Stage])[] = [
   ['find', '検索', 1],
   ['add', '追加', 0],
-  ['range', '範囲', 2],
+  ['range', '範囲検索', 2],
 ];
 const stageOfKey = (k: string): Stage => (COLS.find((c) => c[0] === k)?.[2] ?? 0) as Stage;
 
@@ -164,7 +164,7 @@ function tonesAt(c: Cell, s: number): number[] {
 }
 
 /* ---------- 描く ---------- */
-/** 工程のボタン: 選択中・回数・次に押すボタンの印 */
+/** 工程のボタン: 選択中・回数・次に押すボタンの表示 */
 function syncStages(): void {
   const one = page.mode !== 'cmp',
     c = page.cells[0];
@@ -245,10 +245,10 @@ function syncRows(): void {
   methodCh.setOff(!strCmp && !canBulk(d), 'B木と B+木だけ');
   if (strCmp) methodCh.note('B木と B+木だけに適用');
   delCh.setOff(!strCmp && !canFree(d), 'B+木だけ');
-  if (strCmp) delCh.note('空で解放は B+木だけに適用');
+  if (strCmp) delCh.note('「空になれば解放」は B+木だけに適用');
 }
 
-/* ---------- 操作の枠 ---------- */
+/* ---------- 操作のパネル ---------- */
 const avgs = new Map<string, Avg>();
 function avgOf(d: Def): Avg {
   const key = `${d.id}:${mVal()}`;

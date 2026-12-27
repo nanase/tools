@@ -21,8 +21,8 @@ export interface State {
 /** 遷移の条件: 入力（ev）か、状態に入ってからの時間（after [ms]） */
 export type Cond = { ev: string; after?: undefined } | { after: number; ev?: undefined };
 /**
- * 遷移の描き方。lb 矢印の札・b 曲げ（中点から法線の向きへ）・side 札を置く側（b が 0 のとき）・
- * la 自分へ戻る矢印の向き [°]・lx/ly 札のずらし・hide 矢印を描かない（as の矢印を光らせる）・change おつりを出す
+ * 遷移の描き方。lb 矢印のラベル・b 曲げ（中点から法線の向きへ）・side ラベルを置く側（b が 0 のとき）・
+ * la 自分へ戻る矢印の向き [°]・lx/ly ラベルのずらし・hide 矢印を描かない（as の矢印を光らせる）・change おつりを出す
  */
 export interface Look {
   lb?: string;

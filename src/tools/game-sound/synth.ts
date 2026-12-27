@@ -111,7 +111,7 @@ export class Synth {
       }
       let ny = 0;
       if (this.v[3] > 1e-3) {
-        /* 1 標本の間の平均を取り、折り返しを減らす */
+        /* 1 サンプルの間の平均を取り、折り返しを減らす */
         const step = CPU / this.sr;
         let left = step,
           a = 0;

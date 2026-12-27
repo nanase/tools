@@ -1,4 +1,4 @@
-/** しくみの枠の工程。上の 3 つは 1 か所の書き換え、下の 3 つは 1 か所の欠落。図は how.ts で同じ順に描く */
+/** 「しくみ」パネルの工程。上の 3 つは 1 か所の書き換え、下の 3 つは 1 か所の欠落。図は how.ts で同じ順に描く */
 import type { HowStep } from '@lib/ui/how';
 
 const cv = (label: string): string => `<canvas role="img" aria-label="${label}"></canvas>`;
@@ -18,7 +18,7 @@ export const STEPS: readonly HowStep[] = [
   {
     h: 'MP3 の書き換え',
     fig: cv('データの 1 か所が変わり、フレームの波が崩れる図'),
-    p: '1 つの数がフレーム全体の波を表すので 1 か所の傷が全体に広がります。',
+    p: '1 つの数がフレーム全体の波を表すので 1 か所の破損が全体に広がります。',
     anim: true,
   },
   {
@@ -30,7 +30,7 @@ export const STEPS: readonly HowStep[] = [
   {
     h: 'ADPCM の欠落',
     fig: cv('1 バイト抜け、次のブロックの先頭の値を取り違える図'),
-    p: 'ブロックの始まりをバイト数で決めるので先頭の値を別の所から読みます。',
+    p: 'ブロックの始まりはバイト数で決まるため、1 バイト抜けると先頭の値を別の所から読みます。',
     anim: true,
   },
   {

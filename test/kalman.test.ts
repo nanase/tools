@@ -28,7 +28,7 @@ describe('1 次元の正規分布の積', () => {
 });
 
 describe('予測と更新', () => {
-  it('過程雑音の共分散は q·[[T⁴/4, T³/2], [T³/2, T²]]', () => {
+  it('プロセス雑音の共分散は q·[[T⁴/4, T³/2], [T³/2, T²]]', () => {
     const [a, b, c] = qDwna(0.5, 2);
     expect(a).toBeCloseTo((2 * 0.5 ** 4) / 4, 15);
     expect(b).toBeCloseTo((2 * 0.5 ** 3) / 2, 15);
@@ -141,7 +141,7 @@ describe('追跡', () => {
     expect(st).not.toBeNull();
     expect(st?.rms ?? 1).toBeLessThan(st?.orms ?? 0);
   });
-  it('動きを過信すると NIS の平均が大きくなる', () => {
+  it('予測を信じすぎると NIS の平均が大きくなる', () => {
     const nisMean = (fq: number) => {
       const t = new Tracker({ ...BASE, fq });
       let s = 0;

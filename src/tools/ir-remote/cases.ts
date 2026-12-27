@@ -45,7 +45,7 @@ export const CASES: readonly (PickItem<CaseId> & { say: string; set: Partial<Cas
   },
   {
     v: 'wall',
-    name: '壁で跳ね返す',
+    name: '壁で反射させる',
     note: '横の壁に向けて押す',
     say: '壁で反射した光が受光部に届きます。',
     set: { me: { x: 3.7, z: 3, yaw: 1.25 } },
@@ -60,15 +60,15 @@ export const CASES: readonly (PickItem<CaseId> & { say: string; set: Partial<Cas
   {
     v: 'weak',
     name: '電池が減っている',
-    note: '光がふだんの 40 分の 1 しか出ない',
+    note: '光が通常の 40 分の 1 しか出ない',
     say: '光が弱くて読み取れません。テレビに近づけると届きます。',
     set: { ie: IE / 40 },
   },
   {
     v: 'sun',
     name: '日が当たる',
-    note: '離れた所から押し、受光部に直射日光が入る',
-    say: '離れた所からの弱い点滅が日光に含まれる赤外線に埋もれます。',
+    note: '離れた場所から押し、受光部に直射日光が入る',
+    say: '日光で受光部の雑音が増え、離れた場所からの弱い点滅が埋もれます。',
     set: { day: true, dc: 100, me: facing(1.12, 3.75) },
   },
   {

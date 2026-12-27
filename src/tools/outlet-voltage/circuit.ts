@@ -1,4 +1,4 @@
-/** 図の配線の状態。方式・もしも・家電の入り切り・防ぐしくみから、各所の電圧と電流を出す */
+/** 図の配線の状態。方式・もしも・家電のオン・オフ・防ぐしくみから、各所の電圧と電流を出す */
 import { add, approach, type Phasor, rms, scale, sub, sum, ZERO } from './phasor';
 import {
   floatingNeutral,
@@ -243,7 +243,7 @@ export class Circuit {
     this.broken.fill(false);
     this.strain.fill(0);
   }
-  /** 家電を入り切りする。壊れていれば、新しい物に替えて入れる */
+  /** 家電のオンとオフを切り替える。壊れていれば、新しい物に替えてオンにする */
   toggle(i: RoomIndex): void {
     this.on[i] = this.broken[i] || !this.on[i];
     this.broken[i] = false;

@@ -55,7 +55,7 @@
 .sci-sel{position:absolute;border-radius:4px;background:color-mix(in srgb,var(--focus) 24%,transparent);pointer-events:none}
 :is(.sci-caret,.sci-sel)[hidden]{display:none}
 
-/* はめる場所の印と、持っている部品 */
+/* はめる場所のマークと、持っている部品 */
 .sci-layer{position:fixed;inset:0;z-index:58;pointer-events:none}
 .sci-layer i{position:absolute;border-radius:4px}
 .sci-m-gap{background:color-mix(in srgb,var(--focus) 32%,transparent)}

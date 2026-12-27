@@ -1,5 +1,5 @@
 /**
- * リズムマシンの楽器の並び。格子の行は上からこの順で、まとまりの頭（start）の前に少し間を空ける。
+ * リズムマシンの楽器の並び。格子の行は上からこの順で、まとまりの先頭（start）の前に少し間を空ける。
  * 音の合成は synth.ts、絵は icons.ts がこの順の番号で引く
  */
 
@@ -10,7 +10,7 @@ export interface Inst {
   name: string;
   /** 楽器名を隠す狭い幅で、絵の似た楽器に添える 1 字 */
   mark: string;
-  /** まとまりの頭（前に間を空ける） */
+  /** まとまりの先頭（前に間を空ける） */
   start?: boolean;
 }
 
@@ -26,7 +26,7 @@ export const KIT = [
   { key: 'snare', name: 'スネア', mark: '' },
   { key: 'highTom', name: '高いタム', mark: '高', start: true },
   { key: 'lowTom', name: '低いタム', mark: '低' },
-  { key: 'floorTom', name: 'フロアタム', mark: '床' },
+  { key: 'floorTom', name: 'フロアタム', mark: 'フ' },
   { key: 'kick', name: 'バスドラム', mark: '', start: true },
 ] as const satisfies readonly Inst[];
 

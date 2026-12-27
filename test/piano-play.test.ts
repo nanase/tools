@@ -1,5 +1,5 @@
 /**
- * ピアノのページの演奏（src/tools/piano/play.ts）の、計算の Worker が壊れたとき（読み込めないなど）の知らせと、
+ * ピアノのページの演奏（src/tools/piano/play.ts）の、計算の Worker が壊れたとき（読み込めないなど）のメッセージと、
  * 曲の準備を待つ間の操作。演奏の操作（lib/music/transport.ts）と音の出口はそのまま読み込み、
  * 画面の部品・曲の選択・AudioContext・Worker を偽物にする
  */
@@ -33,7 +33,7 @@ vi.mock('../src/lib/music/piece-player', async () => {
 });
 vi.mock('../src/lib/music/auto-pause', async (orig) => ({ ...(await orig<object>()), autoPause: () => undefined }));
 
-/** 曲の頭の音にならない鍵（最低音） */
+/** 曲の先頭の音にならない鍵（最低音） */
 const KEY = 21;
 /** 打った鍵（曲の音は含まない） */
 const struck = (strike: { mock: { calls: unknown[][] } }) =>
@@ -135,7 +135,7 @@ describe('ピアノの計算の Worker が壊れたとき', () => {
     expect(p.play.playing()).toBe(true);
     p.crash();
     expect(p.play.playing()).toBe(false);
-    expect(p.el('#snd-msg').textContent).toBe('音を出せませんでした');
+    expect(p.el('#snd-msg').textContent).toBe('音を出せませんでした。');
   });
 });
 

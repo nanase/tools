@@ -1,8 +1,8 @@
 /**
  * 管と鍵盤の図。実際のコンソールと同じく、第 2 手鍵盤・第 1 手鍵盤を上下に重ね、ペダルを一番下に置いて、3 つの鍵盤を
  * 同時に描く（押している鍵は赤）。その上に、鍵盤ごとの管をオルガンの正面の形に立てる（管の長さと太さは実際に比例させ、
- * 図に収まるように鍵盤ごとに縮める）。配置と絵は fig-scene.ts と fig-pipe.ts が受け持つ。
- * 管は鍵の真上に並ばないので、鍵を指すとその管に、管を指すとその鍵にも印を付ける。
+ * 図に収まるように鍵盤ごとに縮める）。配置と描画は fig-scene.ts と fig-pipe.ts が担当する。
+ * 管は鍵の真上に並ばないので、鍵を指すとその管に、管を指すとその鍵にもマークを付ける。
  * 鳴っている管には、管の中の音圧の分布（定在波）を描く。残像は振れる範囲、スローは瞬間の分布。
  * 鍵を押したまま動かすとグリッサンドになる（押し始めた鍵盤の中で。ポインタごとに別々に動く）
  */
@@ -18,7 +18,7 @@ import { type Div, divOf } from './stops';
 const PTS = 28,
   PHASES = 8,
   HARM = 12;
-/** 弁を閉じてから、鳴っている管の印を消すまでの時間 [s] */
+/** 弁を閉じてから、鳴っている管のマークを消すまでの時間 [s] */
 const OFF_S = 0.08;
 /** 弾いた口から広がる輪 */
 const RIP_S = 0.5,
@@ -59,7 +59,7 @@ const el = <K extends keyof SVGElementTagNameMap>(tag: K, cls: string, parent: E
 };
 const kk = (d: Div, key: number) => `${d}:${key}`;
 
-/** 1 つの鍵とその管の印 */
+/** 1 つの鍵とその管のマーク */
 interface Mark {
   key: SVGRectElement;
   pipe: SVGPathElement;
@@ -100,7 +100,7 @@ export class Keys {
   private readonly gKeys: SVGGElement;
   private readonly gLbl: SVGGElement;
   private readonly keyEls = new Map<string, SVGGElement>();
-  /** マウスで指している鍵と、矢印キーで選んでいる鍵の印（鍵の矩形と、その鍵の管） */
+  /** マウスで指している鍵と、矢印キーで選んでいる鍵のマーク（鍵の矩形と、その鍵の管） */
   private readonly hover: Mark;
   private readonly cursor: Mark;
   private raf = 0;
@@ -178,7 +178,7 @@ export class Keys {
     this.svg.setAttribute('viewBox', `0 0 ${this.sc.w} ${this.sc.h}`);
     for (const r of this.ranks) this.drawStatic(r);
     this.rips = [];
-    /* 鍵の位置が変わるので、マウスで指している印は消す。矢印キーで選んだ鍵の印は、drawStatic が新しい位置へ移している */
+    /* 鍵の位置が変わるので、マウスで指しているマークは消す。矢印キーで選んだ鍵のマークは、drawStatic が新しい位置へ移している */
     this.showMark(this.hover, null);
     this.drawScene();
     for (const k of this.down) this.keyEls.get(k)?.classList.add('on');
@@ -230,7 +230,7 @@ export class Keys {
     for (const s of this.rankOf(div).snd.get(key) ?? []) if (s.t1 > t) s.t1 = t;
     this.kick();
   }
-  /** 管の振動と、押している鍵の印を消す */
+  /** 管の振動と、押している鍵のマークを消す */
   clear(): void {
     for (const r of this.ranks) r.snd.clear();
     for (const k of this.down) this.keyEls.get(k)?.classList.remove('on');
@@ -245,7 +245,7 @@ export class Keys {
     for (const m of [this.hover, this.cursor]) if (m.at?.div === r.div) this.showMark(m, m.at);
   }
 
-  /** 管のほかの動かない絵と、名前・札・鍵 */
+  /** 管のほかの動かない図と、名前・ラベル・鍵 */
   private drawScene(): void {
     const { sc } = this;
     this.gBack.innerHTML = sc.back();
@@ -310,7 +310,7 @@ export class Keys {
           if (p !== null) {
             d += p;
             const q = p && r.placed[key - r.lo]?.[s.slot];
-            /* 弁を閉じた管の印は、音圧が見えなくなる前に消す */
+            /* 弁を閉じた管のマークは、音圧が見えなくなる前に消す */
             if (q && now < s.t1 + OFF_S) {
               core += bodyPath(q);
               foot += footPath(q, r.mat);
@@ -516,7 +516,7 @@ export class Keys {
       this.opt.onKey(k.div, k.key, true);
     });
     /*
-     * 鍵の上で始めたタッチは、スクロールさせずにグリッサンドにする。SVG の中の要素の touch-action は効かないブラウザが
+     * 鍵の上で始めたタッチは、スクロールさせずにグリッサンドにする。SVG の中の要素の touch-action に対応しないブラウザが
      * あるので、touchstart を止める（管の図で始めたタッチは、図を横にスクロールする）
      */
     svg.addEventListener(

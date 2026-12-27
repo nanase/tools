@@ -294,7 +294,7 @@ function names({ g, L, k, o, F }: Pen): void {
   else label(g, 'ABS ユニット', ...onUnit(L, 218, 482), onMetal, 'left', F);
 }
 
-/** 圧力を上げる・保つ・下げる の灯り */
+/** 圧力を上げる・保つ・下げる のランプ */
 function lamps({ g, L, k, o, F }: Pen): void {
   const [sx, sy, gap] = L.state,
     size = L.small ? 12.5 : 14,

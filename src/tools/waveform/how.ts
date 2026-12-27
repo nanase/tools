@@ -1,6 +1,6 @@
 /**
- * しくみの枠の工程。絵は viewBox 0 0 160 86 の SVG で、線と塗りの class は style.css の .wf-how にある:
- * wf-h-a・wf-h-b・wf-h-c 上り・水平・下りの線、wf-h-w 波形、wf-h-s 薄い正弦波、wf-h-bar 倍音の棒、wf-h-cut 鳴らさない倍音、
+ * 「しくみ」パネルの工程。図は viewBox 0 0 160 86 の SVG で、線と塗りの class は style.css の .wf-how にある:
+ * wf-h-a・wf-h-b・wf-h-c 上り・水平・下りの線、wf-h-w 波形、wf-h-s 薄い正弦波、wf-h-bar 倍音のバー、wf-h-cut 鳴らさない倍音、
  * wf-h-ax 軸、wf-h-lim 上限の線、wf-h-tx 文字。押すと動く部品には wf-k-* を付ける（動きは style.css の keyframes）
  */
 import type { HowStep } from '@lib/ui/how';
@@ -18,7 +18,7 @@ const svg = (label: string, s: string): string =>
 
 /** 倍音の振幅（基音が 1） */
 const amps = (s: Form): Float64Array => waveOf(s, 220).h;
-/** 倍音の棒。大きさは振幅の比で、低いほうから n 本を x0 から間隔 dx で並べる */
+/** 倍音のバー。大きさは振幅の比で、低いほうから n 本を x0 から間隔 dx で並べる */
 const bars = (h: ArrayLike<number>, n: number, x0: number, base: number, dx: number, size: number): string =>
   Array.from({ length: n }, (_, i) => h[i + 1] * size)
     .map((v, i) =>
@@ -133,29 +133,29 @@ function limit(): string {
 }
 
 export const STEPS: readonly HowStep[] = [
-  { h: '形を決める', fig: parts(), anim: 4, p: '上りと下りと水平な所の長さの割合で、1 周期の形を決めます。' },
+  { h: '形を決める', fig: parts(), anim: 4, p: '上り・下り・水平な部分の長さの割合で 1 周期の形を決めます。' },
   {
     h: '形と倍音',
     fig: sums(),
     anim: 4.5,
-    p: '繰り返す波形は、基音とその整数倍の高さの正弦波（倍音）を重ねたものになります。',
+    p: '繰り返す波形は、基音とその整数倍の周波数の正弦波（倍音）を重ねたものになります。',
   },
   {
     h: '音の明るさ',
     fig: brightness(),
     anim: 4,
-    p: '値が急に飛ぶ波形ほど高い倍音が多く、明るい音に聞こえます。',
+    p: '値が急に変わる波形ほど高い倍音が多く、明るい音に聞こえます。',
   },
   {
     h: '大きさをそろえる',
     fig: loudness(),
     anim: 4,
-    p: '波形によって聞こえる大きさが違うので、振れ幅を変えて音色だけを比べられるようにします。',
+    p: '波形によって聞こえる大きさが違うので、振れ幅を調整して音色だけを比べられるようにします。',
   },
   {
     h: '高い倍音を除く',
     fig: limit(),
     anim: 4,
-    p: 'デジタルの音で表せる高さの上限を超える倍音は別の高さの音に化けるので、除いてから鳴らします。',
+    p: 'デジタルの音で表せる高さの上限を超える倍音は、別の高さの音に変わる（折り返す）ため、除いてから鳴らします。',
   },
 ];

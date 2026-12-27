@@ -1,5 +1,5 @@
 /**
- * プリズムとレンズのページの入口。部品を黒地に置き、光線を毎フレーム少しずつ足し込んで描く。
+ * プリズムとレンズのページのエントリポイント。部品を黒地に置き、光線を毎フレーム少しずつ加算して描く。
  * 部品を動かすと足し込みをやり直す。部品の並びはブラウザに保存する
  */
 
@@ -179,7 +179,7 @@ new IntersectionObserver((es) => {
   visible = es[es.length - 1].isIntersecting;
 }).observe(stage);
 
-/* ---------- 選んだ部品の設定（トレイと入れ替わる帯） ---------- */
+/* ---------- 選んだ部品の設定（トレイと入れ替わるバー） ---------- */
 const norm = (a: number) => ((((a + 180) % 360) + 360) % 360) - 180;
 const tray = $('#pl-tray');
 const bar = new CtxBar($('#pl-ctx'), {
@@ -206,7 +206,7 @@ function select(o: Part | null): void {
   else bar.hide();
   redraw = true;
 }
-/** 図の上で回した角度を帯へ（回している間は毎フレーム） */
+/** 図の上で回した角度を設定のバーへ（回している間は毎フレーム） */
 function syncAng(): void {
   bar.sync();
 }

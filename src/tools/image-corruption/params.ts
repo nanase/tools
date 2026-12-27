@@ -4,20 +4,20 @@
 export const MAX_SIDE = 640;
 
 export const SAMPLE_CHOICES = [
-  ['photo', '写真風', 'なめらかな面の多い絵'],
-  ['illust', '島', '斜め上から見た島の模型。16 色の絵'],
-  ['soda', 'ソーダ', 'クリームソーダとプリン。16 色の絵'],
-  ['screen', '画面', '窓の重なるデスクトップ'],
-  ['chart', 'PNG 試験図', '棚に並ぶ物の 6 段。段ごとに効くフィルタが違う'],
-  ['jpeg', '静物', '机の上の静物の絵'],
+  ['photo', '写真風', '滑らかな面の多い画像'],
+  ['illust', '島', '斜め上から見た島のミニチュア。16 色の画像'],
+  ['soda', 'ソーダ', 'クリームソーダとプリン。16 色の画像'],
+  ['screen', '画面', 'ウィンドウの重なるデスクトップ'],
+  ['chart', 'テスト画像', '6 段の棚に並べた物。段ごとに適した PNG のフィルタが違う'],
+  ['jpeg', '静物', '机の上の静物の画像'],
 ] as const;
 
 export const PLACE_CHOICES = [
   ['data', 'データ', '画素のデータの中'],
   ['width', '幅', '幅の値の書き換え'],
   ['height', '高さ', '高さの値の書き換え'],
-  ['color', '色の情報', 'PNG: IHDR の色の型、JPEG: DQT、GIF: 色表'],
-  ['table', '符号の表', 'PNG: Deflate の先頭、JPEG: DHT、GIF: 最小符号長'],
+  ['color', '色の情報', 'PNG: IHDR のカラータイプ、JPEG: DQT、GIF: カラーテーブル'],
+  ['table', '符号表', 'PNG: Deflate の先頭、JPEG: DHT、GIF: 最小符号長'],
 ] as const;
 
 export const OP_CHOICES = [

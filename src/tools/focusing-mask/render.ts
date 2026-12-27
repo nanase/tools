@@ -1,5 +1,5 @@
 /**
- * フォーカシングマスクのページの像の計算: 条件から点像を Worker で作り（操作中は少ない帯、止まったら全部の帯）、
+ * フォーカシングマスクのページの像の計算: 条件から点像を Worker で作り（操作中は少ない波長域、止まったら全部の波長域）、
  * 星 1 つの像か光源の像と、露出と HFD の基準にするマスクなしの星像にする
  */
 
@@ -20,7 +20,7 @@ import type { Msg } from './worker';
 /** 星 1 つの像の 1 辺（×1 より縮小すると点像の範囲まで広げる） */
 const needN = (c: Cond): number => Math.min(nFov(c), Math.max(BASE, 2 * Math.ceil(BASE / V.zoom / 2)));
 const camOf = (c: Cond, n = Math.min(BASE, nFov(c, NFFT))): Cam => ({ ...c.cam, n });
-/** 点像の条件。広げた FFT は重いので、操作中（少ない帯）はふだんの大きさで作る */
+/** 点像の条件。広げた FFT は重いので、操作中（少ない波長域）はふだんの大きさで作る */
 const sceneOf = (c: Cond, nb: number, N = nb < NB_FULL ? NFFT : nfftOf(c)): Scene => ({
   D: c.D,
   f: c.f,
@@ -52,11 +52,11 @@ export function createRender(hooks: RenderCtx) {
   let psfSeq = 0;
   let busy = false,
     dirty = false,
-    /** 今の条件で、全部の帯を計算し終えたか */
+    /** 今の条件で、全部の波長域を計算し終えたか */
     full = false,
     version = 0;
 
-  /** 像の計算に効く条件の鍵（露出・等級だけの変更では計算し直さない） */
+  /** 像の計算に使う条件のキー（露出・等級だけの変更では計算し直さない） */
   let calcKey = '';
   function schedule(): void {
     V.C = hooks.cond();
@@ -88,7 +88,7 @@ export function createRender(hooks: RenderCtx) {
     void run();
   }
 
-  /** 計算を 1 つずつ流す（操作中は少ない帯、止まったら全部の帯）。点像のあとにカメラの像を作る */
+  /** 計算を 1 つずつ流す（操作中は少ない波長域、止まったら全部の波長域）。点像のあとにカメラの像を作る */
   async function run(): Promise<void> {
     if (busy) {
       dirty = true;
@@ -134,9 +134,9 @@ export function createRender(hooks: RenderCtx) {
     hooks.draw();
   }
 
-  /** 格子の大きさの点像（核）: 通し番号と格子ごとに 1 つ */
+  /** 格子の大きさの点像（カーネル）: 通し番号と格子ごとに 1 つ */
   let kern: { key: string; K: Img } | null = null;
-  /** 光源の像を作る範囲: 格子 s、左上の角 ox・oy（カメラの画素）、1 辺 R、核の 1 辺 nk */
+  /** 光源の像を作る範囲: 格子 s、左上の角 ox・oy（カメラの画素）、1 辺 R、カーネルの 1 辺 nk */
   function regionOf(c: Cond, N: number): { s: number; ox: number; oy: number; R: number; nk: number } {
     const sw = BASE / V.zoom,
       E = extent(),
@@ -178,7 +178,7 @@ export function createRender(hooks: RenderCtx) {
     );
   }
 
-  /** 光源の像: 光源を格子に標本にし、格子の大きさに積分した点像と畳み込む（色ごとに Worker で） */
+  /** 光源の像: 光源を格子でサンプリングし、格子の大きさに積分した点像と畳み込む（色ごとに Worker で） */
   async function renderObj(): Promise<void> {
     const L = lastPsf,
       c = V.C,
@@ -196,7 +196,7 @@ export function createRender(hooks: RenderCtx) {
       kern = { key: `${L.id} ${g.s}`, K: r[0] };
     }
     const K = kern.K,
-      /* 光源を標本にする範囲は、像の範囲の外へ核の半分ずつ広い */
+      /* 光源をサンプリングする範囲は、像の範囲の外へカーネルの半分ずつ広い */
       x0 = g.ox - (g.nk / 2) * g.s,
       y0 = g.oy - (g.nk / 2) * g.s,
       planes: Plane[] = [0, 1, 2].map((ch) => {
@@ -269,7 +269,7 @@ export function createRender(hooks: RenderCtx) {
   return {
     schedule,
     refresh,
-    /** 今の条件のまま計算し直す。whole は、少ない帯の計算を飛ばすか */
+    /** 今の条件のまま計算し直す。whole は、少ない波長域の計算を飛ばすか */
     rerun(whole: boolean): void {
       version++;
       full = whole;

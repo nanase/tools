@@ -32,15 +32,15 @@ const playIcon =
       </div>
       <div class="mp3-pane">
         <p class="mp3-tag">原音</p>
-        <div class="scope mp3-scr"><canvas class="mp3-cv mp3-sg" id="sg-o" role="img" aria-label="原音のスペクトログラム" title="押すとこの音を選択・選択中は再生位置を移動"></canvas><span class="mp3-prog" id="mp3-prog"></span><Busy id="mp3-busy" text="計算中…" hidden /></div>
+        <div class="scope mp3-scr"><canvas class="mp3-cv mp3-sg" id="sg-o" role="img" aria-label="原音のスペクトログラム" title="クリックで試聴する音をこれに切り替え・選択中は再生位置を移動"></canvas><span class="mp3-prog" id="mp3-prog"></span><Busy id="mp3-busy" text="計算中…" hidden /></div>
       </div>
       <div class="mp3-pane on">
         <p class="mp3-tag">MP3</p>
-        <div class="scope mp3-scr"><canvas class="mp3-cv mp3-sg" id="sg-m" role="img" aria-label="MP3 のスペクトログラム" title="押すとこの音を選択・選択中は再生位置を移動・破線はドラッグでローパス"></canvas></div>
+        <div class="scope mp3-scr"><canvas class="mp3-cv mp3-sg" id="sg-m" role="img" aria-label="MP3 のスペクトログラム" title="クリックで試聴する音をこれに切り替え・選択中は再生位置を移動・破線はドラッグでローパス"></canvas></div>
       </div>
       <div class="mp3-pane">
         <p class="mp3-tag">閾値を超えた雑音</p>
-        <div class="scope mp3-scr"><canvas class="mp3-cv mp3-sg" id="sg-n" role="img" aria-label="閾値を超えた雑音の時間と周波数" title="押すと原音との差を選択・選択中は再生位置を移動・破線はドラッグでローパス"></canvas></div>
+        <div class="scope mp3-scr"><canvas class="mp3-cv mp3-sg" id="sg-n" role="img" aria-label="閾値を超えた雑音の時間と周波数" title="クリックで試聴する音を原音との差に切り替え・選択中は再生位置を移動・破線はドラッグでローパス"></canvas></div>
       </div>
       <div class="sbar lg mp3-lg">
         <span class="stag"><i class="sw mp3-sw-i"></i>濃いほど大きい音</span>
@@ -57,7 +57,7 @@ const playIcon =
         <p class="msg snd-msg" id="ls-fileAway" aria-live="polite"></p>
         <div class="ptab" id="ls-tab" data-src="test">
           <ChoiceRow k="src" name="サンプル音源" choices={SOURCES} value="mix" layout="chips" wide />
-          <FilePick btnId="ls-fileBtn" inId="ls-file" msgId="ls-fileMsg" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac" sub="WAV・MP3・FLAC など。先頭 10 秒を使用。この枠へドロップも可" />
+          <FilePick btnId="ls-fileBtn" inId="ls-file" msgId="ls-fileMsg" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac" sub="WAV・MP3・FLAC など。先頭 10 秒を使用。ここへのドロップも可" />
           <ParamRow d={P.kbps} />
           <ParamRow d={P.lp} />
           <Row name="プリセット" class="wide">
@@ -78,7 +78,7 @@ const playIcon =
         <div class="tp mp3-tp">
           <button type="button" class="tp-pp" id="ls-pp" title="再生" aria-label="再生" set:html={playIcon} />
           <div class="tp-tl">
-            <div class="mp3-wv" id="ls-wv" role="slider" tabindex="0" aria-label="再生の位置" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><canvas id="ls-wc"></canvas><span class="mp3-ph" id="ls-ph"></span></div>
+            <div class="mp3-wv" id="ls-wv" role="slider" tabindex="0" aria-label="再生位置" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><canvas id="ls-wc"></canvas><span class="mp3-ph" id="ls-ph"></span></div>
             <div class="tp-tm"><span id="ls-tm">0.00 / 0.00 s</span></div>
           </div>
         </div>

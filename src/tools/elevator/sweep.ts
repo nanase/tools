@@ -1,4 +1,4 @@
-/** 混み具合ごとの平均の待ち時間。乱数の種を変えた RUNS 回の平均 */
+/** 混み具合ごとの平均の待ち時間。乱数のシードを変えた RUNS 回の平均 */
 import { Crowd } from './crowd';
 import { METHODS, type Method } from './lift';
 import { PEOPLE } from './params';

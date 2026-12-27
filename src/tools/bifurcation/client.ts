@@ -1,5 +1,5 @@
 /**
- * 分岐図のページの入口: 入力（写像・r・初めの値）→ 分岐図・リアプノフ指数・クモの巣図・時系列・Feigenbaum の表。
+ * 分岐図のページのエントリポイント: 入力（写像・r・初期値）→ 分岐図・リアプノフ指数・クモの巣図・時系列・Feigenbaum の表。
  * r は分岐図とリアプノフ指数の上のドラッグ、数値の行、掃引の再生のどれからでも変わり、4 つの図と音が同じ r を使う
  */
 
@@ -213,10 +213,10 @@ function paintFt(): void {
   if (!C) {
     const why =
       m().b !== undefined
-        ? '2 次元の写像なので、極大を通る超安定な段を使うこの表は作りません'
+        ? '2 次元の写像なので、極大を通る超安定な段を使うこの表は作りません。'
         : S.map === 'tent'
-          ? 'テント写像は極大が折れ目なので、周期倍分岐の段がありません'
-          : '極大が 1 つの山ではないので、この表は作りません';
+          ? 'テント写像は極大が折れ目なので、周期倍分岐の段がありません。'
+          : '極大が 1 つの山ではないので、この表は作りません。';
     ft.innerHTML = `<caption class="ft-none">${why}</caption>`;
     return;
   }
@@ -231,7 +231,7 @@ function paintFt(): void {
   ft.innerHTML = h;
 }
 /**
- * 写像によって表がなく 1 行の文だけになり、下の枠が動く。段がいちばん多い表（9 段と極限）の高さを取っておく。
+ * 写像によって表がなく 1 行の文だけになり、下のパネルが動く。段がいちばん多い表（9 段と極限）の高さを取っておく。
  * 隠れている間は測れないので、表を出すたびに呼ぶ
  */
 function reserveFt(): void {
@@ -244,7 +244,7 @@ function reserveFt(): void {
     { html: true },
   );
 }
-/* 写像の式は上付き・下付きの有無で高さが 20〜27 px と変わり、図の枠が動く。いちばん高い式に合わせる */
+/* 写像の式は上付き・下付きの有無で高さが 20〜27 px と変わり、図のパネルが動く。いちばん高い式に合わせる */
 reserveHeight(
   $('#b-eq'),
   Object.values(MAP_INFO).map((i) => i.eq),
@@ -532,7 +532,7 @@ async function setSound(on: boolean): Promise<void> {
   const ok = await audio.set(on);
   const now = on && ok;
   playBtn.setAttribute('aria-pressed', String(now));
-  txt('#snd-msg', on && !ok ? 'この環境では音を鳴らせません' : '');
+  txt('#snd-msg', on && !ok ? 'この環境では音を鳴らせません。' : '');
   if (on && !ok) await audio.set(false);
 }
 playBtn.addEventListener('click', () => void setSound(!audio.on));

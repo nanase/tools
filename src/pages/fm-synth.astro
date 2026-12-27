@@ -41,7 +41,7 @@ const chain = (a: number) =>
     <div class="col c1">
       <Panel hid="hd-alg" title="アルゴリズム" class="a-alg">
         <div class="ptab">
-          <Row k="tone" for="tone" name="音色" sub="FMシンセサイザの音色からアルゴリズム・オペレータ・エンベロープの値を写す" class="pick">
+          <Row k="tone" for="tone" name="音色" sub="FMシンセサイザの音色からアルゴリズム・オペレータ・エンベロープの値をコピー" class="pick">
             <div class="c-val selbox"><select id="tone" autocomplete="off" aria-describedby="t-tone">{PRESETS.map((p) => <option value={p.v}>{p.name}</option>)}<option value="custom" hidden>自作</option></select></div>
           </Row>
           <ChoiceRow k="alg" name="アルゴリズム" sub="オペレータのつなぎ方。右端の列（キャリア）の和が出力、ほか（モジュレータ）は矢印の先の位相を変調" choices={ALGS.map((_, a) => [a, String(a), chain(a)] as const)} value={ALG0} layout="chips" wide />
@@ -152,7 +152,7 @@ const chain = (a: number) =>
           </div>
           <ReadBar id="t-rd" ph="t 1.234 s   f 12.34 kHz   −123.4 dB" />
           <More id="g-tv" title="表示の設定"><div class="ana2">
-            <div class="ptab"><ChoiceRow k="span" name="表示する時間" sub="鍵を押してからの時間（3/4 の所で離す）" choices={SPANS.map((v) => [v, `${v} s`] as const)} value={2} /></div>
+            <div class="ptab"><ChoiceRow k="span" name="表示する時間" sub="鍵を押してからの時間（3/4 の時点で離す）" choices={SPANS.map((v) => [v, `${v} s`] as const)} value={2} /></div>
             <div class="ptab"><ChoiceRow k="vh" name="縦軸の範囲" sub="基本周波数の何倍までを表示窓の高さに入れるか" choices={HMAX.map((v) => [v, `${v} 倍`] as const)} value={16} /></div>
           </div></More>
         </div>

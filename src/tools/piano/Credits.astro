@@ -41,7 +41,7 @@ const tempo = (v: string) => pieceOf(v).tempo;
       <Fact k="標準のテンポ" rows={[['第 1 番', tempo('gnoss1')], ['第 2 番', tempo('gnoss2')], ['第 3 番', tempo('gnoss3')]]} />
     </ul>
     <Relicense of="原作" lic="by-sa-4.0" label="クリエイティブ・コモンズ 表示 - 継承 4.0（CC BY-SA 4.0）" orig="元の MIDI" tool="piano" files="gnossienne1〜3" />
-    <p>楽譜に小節線はありません。演奏の枠の小節の数は、楽譜のデータが音符を並べるのに使う拍子（第 1・3 番は 4/4、第 2 番は 12/8）で数えたものです。</p>
+    <p>楽譜に小節線はありません。「演奏」に表示する小節の数は、楽譜のデータが音符を並べるのに使う拍子（第 1・3 番は 4/4、第 2 番は 12/8）で数えたものです。</p>
   </Source>
   <Source title="ピアノ・ソナタ第 14 番 嬰ハ短調 Op. 27 No. 2「月光」第 1〜3 楽章" sub="L. v. ベートーヴェン">
     <p>音符は <a href={mutopia(276)}>Mutopia Project の楽譜</a>の MIDI から変換し、反復を展開しました。</p>
@@ -52,9 +52,9 @@ const tempo = (v: string) => pieceOf(v).tempo;
       <Fact k="標準のテンポ" rows={[['第 1 楽章', tempo('moon1')], ['第 2 楽章', tempo('moon2')], ['第 3 楽章', tempo('moon3')]]} />
     </ul>
     <Relicense of="原作" lic="by-sa-2.5" label="クリエイティブ・コモンズ 表示 - 継承 2.5（CC BY-SA 2.5）" orig="元の MIDI" tool="piano" files="moonlight1〜3" />
-    <p>MIDI から変換したあと、次のところを楽譜に合わせて直しています。</p>
+    <p>MIDI から変換した後、次の部分を楽譜に合わせて直しています。</p>
     <ul class="tl">
-      <Fact k="第 1 楽章">MIDI で落ちていた 3 連符の 2 音を、楽譜のとおりに戻した。小節 9 と 46 の E4 で、旋律の同じ高さの音と重なる</Fact>
+      <Fact k="第 1 楽章">MIDI で抜けていた 3 連符の 2 音を楽譜のとおりに補った。小節 9 と 46 の E4 で、旋律の同じ高さの音と重なる</Fact>
       <Fact k="第 3 楽章">MIDI で崩れていた終わり近くのカデンツァを楽譜の音の並びで組み直し、それ以降の右手の遅れを直した。反復を展開して直した MIDI を元のデータにし、ベロシティとテンポの変化を MIDI の編集で付けた（ベロシティの下地は楽譜の強弱記号）。カデンツァのトリルは 64 分音符に書き下した</Fact>
     </ul>
   </Source>
@@ -85,10 +85,10 @@ const tempo = (v: string) => pieceOf(v).tempo;
       <Fact k="ライセンス"><License lic="by-3.0" label="クリエイティブ・コモンズ 表示 3.0（CC BY 3.0）" /></Fact>
       <Fact k="標準のテンポ">{tempo('chaconne')}</Fact>
     </ul>
-    <p>元の MIDI と、そこから作った音符のデータ（<a href={repoTree('src/tools/piano/scores')}>src/tools/piano/scores</a> の busoni-chaconne）も CC BY 3.0 で公開します。演奏の記録なので、演奏の枠の小節は楽譜の小節と合いません（2 秒ごとに区切っています）。譜表の分かれていない MIDI なので、C4 から上を右手、下を左手として声部の強弱を付けます。ダンパーペダルは、「自動」のときロールの記録（MIDI の CC64）のとおりに踏みます。</p>
+    <p>元の MIDI と、そこから作った音符のデータ（<a href={repoTree('src/tools/piano/scores')}>src/tools/piano/scores</a> の busoni-chaconne）も CC BY 3.0 で公開します。演奏の記録なので、「演奏」に表示する小節は楽譜の小節と合いません（2 秒ごとに区切っています）。譜表の分かれていない MIDI なので、C4 から上を右手、下を左手として声部の強弱を付けます。ダンパーペダルは、「自動」のときロールの記録（MIDI の CC64）のとおりに踏みます。</p>
   </Source>
   <Source title="このツールで付けたもの">
     <p>声部ごとの強弱とダンパーペダルの踏みかえは、このツールで付けています（ブゾーニ編のシャコンヌのペダルはロールの記録）。終わりや Adagio の部分のテンポの変化も、Mutopia の曲ではこのツールで付けています（月光 第 3 楽章は MIDI に入れました）。</p>
-    <p>MIDI のベロシティはジムノペディ・月光 第 3 楽章と、MuseScore とピアノロールの曲で使っています。ジムノペディと月光 第 3 楽章は楽譜の強弱記号と松葉から機械的に付けた値です。どの曲も、強弱の幅を縮めて打鍵の速さにします。ほかの Mutopia の曲の MIDI は、すべての音が同じベロシティです。</p>
+    <p>MIDI のベロシティはジムノペディ・月光 第 3 楽章と、MuseScore とピアノロールの曲で使っています。ジムノペディと月光 第 3 楽章は楽譜の強弱記号と松葉（クレッシェンドなどの記号）から機械的に付けた値です。どの曲も、強弱の幅を縮めて打鍵の速さにします。ほかの Mutopia の曲の MIDI は、すべての音が同じベロシティです。</p>
   </Source>
 </Sources>

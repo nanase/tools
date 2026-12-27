@@ -16,7 +16,7 @@ const REFS: readonly RefItem[] = [
     url: 'https://dohmannaudio.com/wp-content/uploads/2024/06/How-the-LP-works-Robert-Harley-TAS-2007.pdf',
   },
   {
-    for: '刻む刃とカートリッジのしくみ、針先の形と寸法',
+    for: 'カッター針とカートリッジのしくみ、針先の形と寸法',
     src: 'Audio-Technica, “Cartridge-making Dictionary”',
     url: 'https://docs.audio-technica.com/eu/Cartridges_Glossary_EN.pdf',
   },
@@ -27,11 +27,11 @@ const REFS: readonly RefItem[] = [
   },
   {
     for: '中心のずれと反りの許容値',
-    src: 'JIS S 8502「ディスクレコード」（条文の写し）',
+    src: 'JIS S 8502「ディスクレコード」（条文の転載）',
     url: 'https://www7a.biglobe.ne.jp/~yosh/jis_s8502.htm',
   },
   {
-    for: '片面に入る時間',
+    for: '片面の収録時間',
     src: 'Wikipedia, “LP record”',
     url: 'https://en.wikipedia.org/wiki/LP_record',
   },
@@ -43,10 +43,10 @@ const REFS: readonly RefItem[] = [
   <math display="block"><mrow><mi>x</mi><mo>=</mo><mfrac><mrow><mi>l</mi><mo>+</mo><mi>r</mi></mrow><msqrt><mn>2</mn></msqrt></mfrac></mrow></math>
   <math display="block"><mrow><mi>y</mi><mo>=</mo><mfrac><mrow><mi>l</mi><mo>−</mo><mi>r</mi></mrow><msqrt><mn>2</mn></msqrt></mfrac></mrow></math>
 </div>
-<p>左右が同じ音なら深さは変わらず、溝は横にだけ揺れます。左右が逆向きの音なら、溝は横に揺れず、深さだけが変わります。</p>
+<p>左右が同じ音なら深さは変わらず、溝は横にだけ揺れます。左右が逆向きの音なら溝は横に揺れず、深さだけが変わります。</p>
 
 <h3>溝の速さと波の長さ</h3>
-<p>回転数を <math><mi>n</mi></math>、中心からの距離を <math><mi>R</mi></math> とすると、針の下を流れる溝の速さ <math><mi>v</mi></math> と、周波数 <math><mi>f</mi></math> の音が溝に残す波の長さ <math><mi>λ</mi></math> は次の式で求まります。</p>
+<p>回転数を <math><mi>n</mi></math>、中心からの距離を <math><mi>R</mi></math> とすると、針の下を流れる溝の速さ（線速度）<math><mi>v</mi></math> と、周波数 <math><mi>f</mi></math> の音が溝に残す波の長さ <math><mi>λ</mi></math> は次の式で求まります。</p>
 <div class="eqs">
   <math display="block"><mrow><mi>v</mi><mo>=</mo><mn>2</mn><mi>π</mi><mi>R</mi><mi>n</mi></mrow></math>
   <math display="block"><mrow><mi>λ</mi><mo>=</mo><mfrac><mi>v</mi><mi>f</mi></mfrac></mrow></math>
@@ -61,10 +61,10 @@ const REFS: readonly RefItem[] = [
 <p>10 kHz の音を <math><mi>u</mi></math> = 5 cm/s で刻むと、谷の半径は外側で約 83 µm、内側で約 14 µm です。半径 18 µm の丸針は内側の谷に届きませんが、溝に沿う向きの丸みが 5 µm の針なら届きます。楕円針やラインコンタクト針は、この向きの丸みを小さくした針です<Cite n={3} />。</p>
 
 <h3>針の動きと電圧</h3>
-<p>MM 型のカートリッジでは、針と一緒に磁石が動き、コイルに電圧が生じます<Cite n={3} />。電圧は針の位置ではなく、針の動く速さに比例します。同じ大きさの電圧を得るには、低い音ほど溝を大きく揺らす必要があります。</p>
+<p>MM 型のカートリッジでは針と一緒に磁石が動き、コイルに電圧が生じます<Cite n={3} />。電圧は針の位置ではなく、針の動く速さに比例します。同じ大きさの電圧を得るには、低い音ほど溝を大きく揺らす必要があります。</p>
 
-<h3>録音と再生の補正</h3>
-<p>低い音をそのまま刻むと溝が大きく揺れて場所を取り、高い音は雑音に埋もれやすくなります。そこで、刻むときに低い音を弱めて高い音を強め、再生するときに逆の補正を掛けます<Cite n={4} />。再生の補正の倍率 <math><mi>G</mi></math> は 3 つの時定数で決まります。</p>
+<h3>録音と再生の補正（RIAA カーブ）</h3>
+<p>低い音をそのまま刻むと溝が大きく揺れて場所を取り、高い音は雑音に埋もれやすくなります。そこで刻むときに低い音を弱めて高い音を強め、再生するときに逆の補正を掛けます<Cite n={4} />。再生の補正の倍率 <math><mi>G</mi></math> は 3 つの時定数で決まります。</p>
 <div class="eqs">
   <math display="block"><mrow><mi>G</mi><mo>∝</mo><mfrac><msqrt><mrow><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><mi>ω</mi><msub><mi>T</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></msqrt><mrow><msqrt><mrow><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><mi>ω</mi><msub><mi>T</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></msqrt><msqrt><mrow><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><mi>ω</mi><msub><mi>T</mi><mn>3</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow></mfrac></mrow></math>
 </div>
@@ -84,11 +84,11 @@ const REFS: readonly RefItem[] = [
 <ul class="tl">
   <li>音を刻む範囲は中心から 60〜146 mm で、12 インチの LP の規格<Cite n={1} />に近い値にしている</li>
   <li>隣の溝までの距離は 136 µm で一定にしていて、片面は約 19 分になる。実際の LP の片面は 23〜25 分ほど<Cite n={6} />で、音の大きさに合わせて溝の間隔を変える盤もある</li>
-  <li>音のない溝の深さは 30 µm。曲は、溝が隣とぶつからず、針も外れない大きさまで弱めて刻む。溝が進む向きから傾く角度も、片面の中ほどで 45° を超えないようにする</li>
+  <li>音のない溝の深さは 30 µm。曲は、溝が隣とぶつからず針飛びもしない大きさまで弱めて刻む。溝が進む向きから傾く角度も片面の中ほどで 45° を超えないようにする</li>
   <li>針先の断面を円とみなし、壁に触れる 1 点だけを計算する。壁のへこみや針の重さ、アームの共振は扱わない</li>
   <li>溝に沿う向きの針先の丸みは、半径で丸針 18 µm、楕円針 8 µm、ラインコンタクト針 5 µm。実際の針の寸法<Cite n={3} />から選んだ値で、製品によって違う</li>
   <li>録音と再生の補正は 20 kHz まで規格との差が 1 dB 以内</li>
-  <li>中心のずれは 3 mm、反りによる速さの揺れは 1.2%。違いを聴き取れるように、規格の許容値<Cite n={5} />より大きくしている</li>
-  <li>傷は 1 本で、1 回転に 1 回針に当たる。ほこりの大きさと数は測定値ではなく、このページで仮に決めた値</li>
-  <li>拡大した溝の図は実際の約 1/1500 の速さで動かし、数秒ごとに再生中の所へ移る</li>
+  <li>中心のずれは 3 mm、反りによる速度の揺れは 1.2%。違いを聴き取れるように、規格の許容値<Cite n={5} />より大きくしている</li>
+  <li>傷は 1 本で、1 回転に 1 回針に当たる。ほこりの大きさと数は測定値ではなく、このページの仮定値</li>
+  <li>拡大した溝の図は実際の約 1/1500 の速さで動かし、数秒ごとに再生中の位置へ移る</li>
 </ul>

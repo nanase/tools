@@ -15,7 +15,7 @@ const ALPHA_RGB = [limbAlpha(0.61), limbAlpha(0.55), limbAlpha(0.465)];
 /** Baumbach (1937) の K + F コロナの輝度（太陽面の中心 = 1）。r は太陽半径を単位とした距離 */
 const baumbach = (r: number) => 1e-6 * (0.0532 * r ** -2.5 + 1.425 * r ** -7 + 2.565 * r ** -17);
 
-/** 決まった種から作る擬似乱数（日食ごとに同じコロナにするため） */
+/** シードを固定した擬似乱数（日食ごとに同じコロナにするため） */
 const rng = xorshift32;
 
 export interface Corona {

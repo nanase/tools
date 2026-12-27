@@ -10,7 +10,7 @@ import { AIR, ASYNC, COAST, type Pt, REC_CAP, REC_DT, REC_SPAN, STOP, Track } fr
 type Ctx = CanvasRenderingContext2D;
 const TAU = 2 * Math.PI;
 
-/** 札: 地の色で縁取って線の上でも読めるようにする */
+/** ラベル: 背景色で縁取って線の上でも読めるようにする */
 function tag(g: Ctx, s: string, x: number, y: number, col: string, al: CanvasTextAlign = 'left'): void {
   g.font = `500 11px ${COL.mono}`;
   g.textAlign = al;

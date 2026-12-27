@@ -1,5 +1,5 @@
 /**
- * ブロックプログラムのページの入口。盤にブロックを並べ、開始から流して目標の音の並びを鳴らす。
+ * ブロックプログラムのページのエントリポイント。盤にブロックを並べ、開始から流して目標の音の並びを鳴らす。
  * 盤・流れ・課題は model.ts、絵は art.ts、拍の割り振りは beat.ts、箱の吹き出しの置き場所は bubble.ts、
  * 丸いメニューの並べ方は pie.ts、音は sound.ts。
  *
@@ -103,7 +103,7 @@ const boardEl = el('board'),
 
 const audio = new BlockAudio();
 let index = 0;
-/** むずかしいモード（開始とゴールだけの盤から始める）。盤と解いた印はモードごとに持つ */
+/** むずかしいモード（開始とゴールだけの盤から始める）。盤と解いた記録はモードごとに持つ */
 let hard = false;
 const workspacesOf: Record<'n' | 'h', (Workspace | undefined)[]> = { n: [], h: [] };
 const solvedOf: Record<'n' | 'h', Set<number>> = { n: new Set(), h: new Set() };
@@ -161,7 +161,7 @@ function makeWorkspace(t: Task, h: boolean, doc?: Doc): Workspace {
 
 /* ---------- 保存 ---------- */
 
-/* 課題は名前（id）で保存する。前の版は 12 問の番号で保存していたので、OLD_IDS で名前に読み替える */
+/* 課題は名前（id）で保存する。前のバージョンは 12 問の番号で保存していたので、OLD_IDS で名前に読み替える */
 const idOf = (i: number): string => TASKS[i].id;
 function indexOf(v: unknown, old: boolean): number {
   const id = old && typeof v === 'number' ? OLD_IDS[v] : v;
@@ -313,14 +313,14 @@ function halt(): void {
   stepQ = 0;
   clearTimeout(stepT);
   stepT = undefined;
-  /* 前の知らせと「最初から」も消す（最初に戻すときは rewind がこのあとで付け直す） */
+  /* 前のメッセージと「最初から」も消す（最初に戻すときは rewind がこのあとで付け直す） */
   flashMsg = '';
   clearTimeout(flashT);
   rewound = false;
   clearTimeout(rewoundTimer);
 }
 
-/** 演奏を最初の状態に戻す。流れの枠が消える動きと、状態の行の短い表示で知らせる */
+/** 演奏を最初の状態に戻す。流れの枠線が消える動きと、状態の行の短い表示で知らせる */
 let rewound = false;
 let rewoundTimer: ReturnType<typeof setTimeout> | undefined;
 const FADE_MS = 420;
@@ -339,7 +339,7 @@ function rewind(again = false): void {
 }
 function fadeCursor(): void {
   if (reduced()) return;
-  /* 見えている枠を選ぶ。吹き出しの中を動いている間は、枠の写し（.bp-ghostcur）が見えている */
+  /* 見えている枠線を選ぶ。吹き出しの中を動いている間は、枠線のコピー（.bp-ghostcur）が見えている */
   let c: HTMLElement | undefined = cursorEl;
   if (c.hidden || c.style.visibility === 'hidden')
     c = [...root.querySelectorAll<HTMLElement>('.bp-ghostcur')]
@@ -503,7 +503,7 @@ function advance(quiet = false, animate = true): void {
   if (running && active()) schedule(base, wait);
 }
 
-/* 知らせ。実行中・結果の表示中も、状態の行に短く出す */
+/* メッセージ。実行中・結果の表示中も、状態の行に短く出す */
 let flashMsg = '';
 let flashT: ReturnType<typeof setTimeout> | undefined;
 function tell(msg: string): void {
@@ -1068,7 +1068,7 @@ function draw(): void {
   shakeAt = null;
 }
 
-/** 解いた印の読み上げ（ふつう・むずかしい） */
+/** 解いたマークの読み上げ（ふつう・むずかしい） */
 function passText(i: number): string {
   const n = solvedOf.n.has(i),
     h = solvedOf.h.has(i);
@@ -1811,7 +1811,7 @@ dialog.addEventListener('click', (e) => {
 speedEl.addEventListener('change', () => {
   if (speedEl.value === '525') forget('bp:speed');
   else store('bp:speed', speedEl.value);
-  /* 速さの変更は次の音から効かせる（planBeat は次の音のときに今の速さで組み直す） */
+  /* 速さの変更は次の音から反映する（planBeat は次の音のときに今の速さで組み直す） */
   if (machine?.mark && !machine.beat?.gap) {
     machine.beat = planBeat(machine, null, trDur(), speed());
     interval = machine.beat.h;
@@ -1871,7 +1871,7 @@ addEventListener(
 );
 
 /* ---------- 編集で箱の中身を表示する・外へ戻るときの動き ----------
-   盤の見た目を写しておき、入るときは写しの上で新しい盤を箱のブロックから広げ、出るときは写しを箱のブロックへ縮める。
+   盤の見た目をコピーしておき、入るときはコピーの上で新しい盤を箱のブロックから広げ、出るときはコピーを箱のブロックへ縮める。
    動いている間に押したら、すぐ最後の形にする */
 
 const GROW_MS = 480,
@@ -1882,7 +1882,7 @@ interface Shot {
   from: Rect | null;
 }
 let nav: { anims: Animation[]; view: HTMLElement } | null = null;
-/** 今の盤の写しを作る。動きを減らす設定では null */
+/** 今の盤のコピーを作る。動きを減らす設定では null */
 function shoot(cell: HTMLElement | null = null): Shot | null {
   finishNav();
   if (reduced()) return null;
@@ -1912,7 +1912,7 @@ function startNav(view: HTMLElement, anims: Animation[]): void {
     })
     .catch(() => {});
 }
-/** 盤 B を枠 C に重ねる変形。C がなければ盤の中央で少し小さくする */
+/** 盤 B を枠線 C に重ねる変形。C がなければ盤の中央で少し小さくする */
 function fitTo(B: Rect, C: Rect | null): string {
   if (!C) return 'scale(.6)';
   const dx = C.x + C.w / 2 - (B.x + B.w / 2),
@@ -1977,7 +1977,7 @@ function relRect(e: Element): Rect {
 function trailFor(mk: Mark, layer: string | number | null | undefined): number[] {
   return mk.trail.slice(0, (layer == null || layer === '' ? 0 : Number(layer)) + 1);
 }
-/** 流れの枠の写し。frames は [時刻 0〜1, 枠] */
+/** 流れの枠線のコピー。frames は [時刻 0〜1, 枠線] */
 function ghost(frames: [number, Rect][], T: number): [HTMLElement, Animation] {
   const g = document.createElement('div');
   g.className = 'bp-ghostcur';
@@ -2170,7 +2170,7 @@ function renderLayers(): void {
 }
 /** しっぽの先（吹き出しの外枠からの座標） */
 const tailTip = (e: HTMLElement): number[] => (e.dataset.tip ?? '0,0').split(',').map(Number);
-/** 流れの枠が今見えている所。動いている途中なら途中の位置 */
+/** 流れの枠線が今見えている位置。動いている途中なら途中の位置 */
 function cursorNow(fallback: Rect): Rect {
   if (following) return { ...following.cur };
   if (cursorEl.hidden || cursorEl.style.visibility === 'hidden') return fallback;
@@ -2207,7 +2207,7 @@ const OPEN_KF: Keyframe[] = [
   { transform: 'none', opacity: 1 },
 ];
 let opening: { layer: number; origin: string; start: number; D: number; anim: Animation | null } | null = null;
-/** 開いている間、流れの枠の写しが吹き出しの中のマスを追う */
+/** 開いている間、流れの枠線のコピーが吹き出しの中のマスを追う */
 let following: { gh: HTMLElement; t: Rect; T: number; cur: Rect; last: number | null; raf: number } | null = null;
 const timelineNow = (): number => Number(document.timeline.currentTime ?? 0);
 function attachOpening(e: HTMLElement): void {
@@ -2302,12 +2302,12 @@ function enterAnim({ snap, mk, boxP, T, add }: AnimCtx): void {
   const from = snap?.E ?? tileR;
   following = { gh: g, t: from, T, cur: from, last: null, raf: 0 };
   placeGhost(g, following.cur);
-  /* 拍の中の区切り（T）は流れの枠の写しの見えない動きで数える */
+  /* 拍の中の区切り（T）は流れの枠線のコピーの見えない動きで数える */
   add(g.animate([{ opacity: 1 }, { opacity: 1 }], { duration: T, fill: 'both' }));
   followFrame();
 }
 
-/* 閉じる動き。流れの枠の動き（拍の中）と切り離し、次の歩にまたがって閉じる */
+/* 閉じる動き。流れの枠線の動き（拍の中）と切り離し、次の歩にまたがって閉じる */
 interface Linger {
   el: HTMLElement;
   anim: Animation;
@@ -2365,7 +2365,7 @@ function addLinger(e: HTMLElement, anim: Animation, total: number): void {
     done();
   }, total + 120);
 }
-/** 枠 t のまわりに、delay 後から duration の間だけ残光を出す */
+/** 枠線 t のまわりに、delay 後から duration の間だけ残光を出す */
 function afterglow(t: Rect, delay: number, duration: number): void {
   const glow = document.createElement('div');
   glow.className = 'bp-afterglow';
@@ -2397,7 +2397,7 @@ function exitAnim({ snap, mk, boxP, T, add, trash }: AnimCtx): void {
   lingerHost().appendChild(old);
   const [ox, oy] = tailTip(old);
   old.style.transformOrigin = `${ox}px ${oy}px`;
-  /* 流れの枠が箱のブロックに着くころから閉じ始め、拍の外へはみ出さずに次の歩へ重ねて続ける */
+  /* 流れの枠線が箱のブロックに着くころから閉じ始め、拍の外へはみ出さずに次の歩へ重ねて続ける */
   const Dx = exitDur();
   const a = old.animate(
     [
@@ -2471,7 +2471,7 @@ function boxCue(dir: number, depth: number, T: number, grew: boolean, pn: number
   let fs = merge ? [CUE_HI[d], CUE_LO[d], CUE_HI[d2]] : dir > 0 ? [CUE_LO[d], CUE_HI[d]] : [CUE_HI[d], CUE_LO[d]];
   const one = merge ? CUE_HI[d2] : dir > 0 ? CUE_HI[d] : CUE_LO[d];
   const sp0 = running ? Math.max(40, Math.min(70, gap * 0.13)) : 70;
-  /* 入る音は動きの始まり、出る音は流れの枠が箱のブロックに着くころ。まとめた合図は最後の上がる音を入る動きの始まりに合わせる */
+  /* 入る音は動きの始まり、出る音は流れの枠線が箱のブロックに着くころ。まとめた合図は最後の上がる音を入る動きの始まりに合わせる */
   let want = t0 + (dir < 0 ? T * 0.5 : 0);
   if (merge && !fast) {
     const k = rest.indexOf(1);

@@ -65,14 +65,14 @@
 .tf-set[hidden]{display:none}
 .a-set .tf-sets+.ptab{margin-top:6px}
 
-/* 全画面: 説明・映像・工程のボタンを縦に並べ、映像を残りの高さいっぱいに広げる。設定は浮かぶ枠（lib/ui/fullscreen.ts） */
+/* 全画面: 説明・映像・工程のボタンを縦に並べ、映像を残りの高さいっぱいに広げる。設定はフローティングパネル（lib/ui/fullscreen.ts） */
 .tf-stage.fs-on{display:flex;flex-direction:column;padding:8px 8px 4px;background:var(--bg)}
 .tf-stage.fs-on .tf-view{flex:1;min-height:0;aspect-ratio:auto}
 .tf-stage.fs-on .fs-pop .tf-aux{flex-wrap:wrap}
-/* 浮かぶ枠を全画面のボタンと右の札の下から始める */
+/* フローティングパネルを全画面のボタンと右のラベルの下から始める */
 .tf-stage.fs-on .fs-pop{top:84px;max-height:calc(100% - 92px)}
 @media (--max-559),(max-aspect-ratio:4/5){.tf-stage.fs-on .fs-pop{top:auto}}
-/* 右の列と浮かぶ枠の幅でも、項目名（ミップマップ・異方性の倍率）を 1 行に収める。記号の列は使わないので詰める */
+/* 右の列とフローティングパネルの幅でも、項目名（ミップマップ・異方性の倍率）を 1 行に収める。記号の列は使わないので詰める */
 .a-set .prow,.fs-pop .prow{--sw:0px}
 @container (min-width:330px){
   .a-set .prow.segr,.fs-pop .prow.segr{grid-template-columns:var(--sw) minmax(6.4em,1fr) minmax(calc(var(--fw) + var(--uw) + 8px),max-content) 24px}

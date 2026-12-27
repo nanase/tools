@@ -127,7 +127,7 @@ describe('臨場感', () => {
     for (const v of j) p = Math.max(p, Math.abs(v));
     /* 山の高さが走行音の実効値の 2 倍以上 */
     expect(p).toBeGreaterThan(rms(roadOnly) * 2);
-    /* 低い帯（40〜300 Hz）のほうが高い帯（1〜4 kHz）より強い */
+    /* 低い帯域（40〜300 Hz）のほうが高い帯域（1〜4 kHz）より強い */
     const band = (a: number, b: number, st: number) => {
       let e = 0;
       for (let f = a; f <= b; f += st) e += amp(j, f) ** 2;

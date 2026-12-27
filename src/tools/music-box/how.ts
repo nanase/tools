@@ -1,5 +1,5 @@
 /**
- * しくみの枠の工程。絵は viewBox 0 0 150 84 の SVG で、線と塗りの class は style.css の .mbx-how にある:
+ * 「しくみ」の工程。図は viewBox 0 0 150 84 の SVG で、線と塗りの class は style.css の .mbx-how にある:
  * mbx-br 真鍮、mbx-st 鋼、mbx-pb おもり、mbx-pn ピン、mbx-ln 線、mbx-wv 音の波、mbx-gh 揺れの幅、mbx-tx 文字。
  * 押すと動く部品には mbx-k-* を付ける（動きは style.css の keyframes、決まりは styles/how.css）
  */
@@ -236,7 +236,7 @@ export const STEPS: readonly HowStep[] = [
   {
     h: 'おもりで音を下げる',
     fig: svg(weight),
-    p: '低い歯は長さだけでは足りないので、先に鉛などのおもりを付けて揺れを遅くします。',
+    p: '低い音の歯は長さだけでは足りないので、先に鉛などのおもりを付けて揺れを遅くします。',
     anim: true,
   },
   {

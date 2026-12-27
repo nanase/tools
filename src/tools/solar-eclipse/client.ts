@@ -1,5 +1,5 @@
 /**
- * 日食のページの入口: 日食（NASA のベッセル要素）と観測地 → 地方食 → 空・太陽・地図・地球・時刻の図・一覧・サロス系列
+ * 日食のページのエントリポイント: 日食（NASA のベッセル要素）と観測地 → 地方食 → 空・太陽・地図・地球・時刻の図・一覧・サロス系列
  */
 
 import { observerXYZ } from '@lib/astro/earth';
@@ -375,7 +375,7 @@ function drawSkyAndSun(g: Geom, dk: ReturnType<typeof disksOf>, flux: number, to
   txt('#sun-lab', r.filtered ? '減光フィルター越し' : '肉眼');
 }
 
-/* 時刻の図: 出来事のボタンと光の量の曲線 */
+/* 時刻の図: イベントのボタンと光の量の曲線 */
 const tl = $('#tl');
 const tlSvg = $<SVGSVGElement>('#tl-svg');
 let tlW = 0;
@@ -399,7 +399,7 @@ function drawCurve(): void {
       const { alt } = sampleAt(e.t);
       const low = !e.sun && alt < HORIZON - 1e-3;
       const note = e.sun ? '高度 0°' : low ? '地平線の下' : `高度 ${intMinus(alt * R2D)}°`;
-      // 日をまたぐ日食では、見出しと違う日の出来事に「前日」「翌日」を添える
+      // 日をまたぐ日食では、見出しと違う日のイベントに「前日」「翌日」を添える
       const gap = dayGap(el, head, e.t, tzh());
       const day = gap < 0 ? '前日・' : gap > 0 ? '翌日・' : '';
       return `<button type="button" class="se-key${low ? ' se-low' : ''}" data-t="${e.t}"><span>${esc(e.name)}</span><b>${hms(e.t)}</b><small>${day}${note}</small></button>`;
@@ -637,7 +637,7 @@ function drawSpace(): void {
   });
   const turned = gOff[0] !== 0 || gOff[1] !== 0;
   const from = v === 'l1' ? '太陽の側から' : v === 'geo' ? 'ひまわりの位置から' : '月から';
-  txt('#globe-cap', turned ? '回した向きから' : from);
+  txt('#globe-cap', turned ? 'ドラッグで変えた視点から' : from);
   $('#globe-home').hidden = !turned;
 }
 {
@@ -671,7 +671,7 @@ function drawOut(): void {
   if (s) {
     txt('#o-kind', s.kind === 'total' ? '皆既日食' : s.kind === 'annular' ? '金環日食' : '部分日食');
     txt('#o-big', s.duration > 0 ? durStr(s.duration) : '');
-    txt('#o-pre', '最大のとき');
+    txt('#o-pre', '最大時の太陽');
     txt('#o-sub', `${altStr(s)} ${dirOf(s.az)}の空`);
   } else {
     const none = L.kind === 'none';
@@ -787,7 +787,7 @@ async function drawList(): Promise<void> {
         const { seen } = localCircumstances(e.el, S);
         return seen ? hereItem(e, seen) : '';
       })
-      .join('') || noneHtml('この期間に欠けて見える日食はありません。');
+      .join('') || noneHtml('この期間に見える日食はありません。');
   if (focused) box.querySelector<HTMLElement>(`[data-id="${focused}"]`)?.focus({ preventScroll: true });
   for (const b of $$('[data-id]', $('#find'))) b.setAttribute('aria-pressed', String(b.dataset.id === id));
   const on = box.querySelector<HTMLElement>('[aria-pressed="true"]');
@@ -971,7 +971,7 @@ function drawSarosPaths(): void {
   txt(
     '#s-hv',
     !h
-      ? '欠けて見えない'
+      ? '見えない'
       : h.kind === 'total'
         ? `皆既 ${durShort(h.duration)}`
         : h.kind === 'annular'
@@ -982,7 +982,7 @@ function drawSarosPaths(): void {
   drawTiles();
 }
 
-/** 年の札。選んだ回・観測地で見える回・3 回ごとの順に置き、3 回ごとの札は、ほかの札に重なるなら省く */
+/** 年のラベル。選んだ回・観測地で見える回・3 回ごとの順に置き、3 回ごとのラベルは、ほかのラベルに重なるなら省く */
 function drawSlabs(): void {
   const one = sm$.value === 'one';
   const pr = sProj;
@@ -1081,7 +1081,7 @@ async function showSugg(composing = false): Promise<void> {
     q.setAttribute('aria-expanded', 'false');
     return;
   }
-  const head = ecl ? `<li class="sgh">候補と ${dateStr(ecl)} の日食での見え方</li>` : '';
+  const head = ecl ? `<li class="sgh">候補と ${dateStr(ecl)} の日食の見え方</li>` : '';
   sugg.innerHTML =
     head +
     hits
@@ -1144,7 +1144,7 @@ function setMain(v: View): void {
   mainView = v;
   for (const e of $$('.se-v', viewBox)) e.classList.toggle('se-on', e.dataset.k === v);
   for (const b of $$('.se-pick', viewBox)) b.hidden = b.dataset.k === v;
-  // 札の重なりは地図の大きさで変わる
+  // ラベルの重なりは地図の大きさで変わる
   if (v === 'saros') drawSlabs();
 }
 viewBox.addEventListener('click', (e) => {

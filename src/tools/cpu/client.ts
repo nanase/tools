@@ -1,5 +1,5 @@
 /**
- * 4 ビット CPU のページの入口。止めた状態で開き、再生すると 1 クロックごとに値の札がブロックからバスを通って行き先へ動く。
+ * 4 ビット CPU のページのエントリポイント。止めた状態で開き、再生すると 1 クロックごとに値のラベルがブロックからバスを通って行き先へ動く。
  * 図の中の ROM のビットを押すと、動かしたまま命令を書き換えられる。次にその行を読むと値の流れが変わる
  */
 
@@ -22,7 +22,7 @@ initToolPage();
 const SPEED = { slow: 2600, mid: 1300, fast: 420 } as const;
 type Speed = keyof typeof SPEED;
 
-/* 1 クロックの中の進み（0〜1）: 命令の読み出しを光らせる間・値の札が出る所・札が着いて値が書き換わる所 */
+/* 1 クロックの中の進み（0〜1）: 命令の読み出しを光らせる間・値のラベルが出る時点・ラベルが着いて値が書き換わる時点 */
 const F_IR = 0.08,
   F_FETCH = 0.3,
   F_SRC = 0.18,
@@ -51,7 +51,7 @@ const R = {
 /** 書き換えた行と時刻 */
 const EDIT = new Map<number, number>();
 let speed: Speed = 'mid';
-/** 押して選んだ行（狭い枠の大きなスイッチで書く行） */
+/** 押して選んだ行（狭い画面の大きなスイッチで書く行） */
 let sel = 0;
 
 /* ---------- 実行 ---------- */
@@ -80,7 +80,7 @@ function begin(): void {
   R.f = 0;
   audio.tick();
 }
-/** 進みが札の着く所を越えたら、出力の音を鳴らす */
+/** 進みがラベルの着く時点を越えたら、出力の音を鳴らす */
 function advance(to: number): void {
   const f0 = R.f;
   R.f = to;
@@ -142,7 +142,7 @@ function status(): [string, string, string] {
 }
 
 const figs = $$<SVGSVGElement>('.cp-dp').map(bindFig);
-/** 見えている方の図（狭い枠では縦の図） */
+/** 見えている方の図（狭い画面では縦の図） */
 let fig: Fig | null = null;
 function pickFig(): void {
   fig = figs.find((g) => getComputedStyle(g.svg).display !== 'none') ?? null;
@@ -157,7 +157,7 @@ function draw(): void {
   setText(exEl, c);
   drawBig();
 }
-/** 狭い枠の大きなスイッチ: 選んだ行のビットと札 */
+/** 狭い画面の大きなスイッチ: 選んだ行のビットとラベル */
 const bigBtns = $$<HTMLButtonElement>('.cp-bsw');
 function drawBig(): void {
   const w = M.rom[sel],

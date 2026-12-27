@@ -18,10 +18,10 @@ import type { Notify } from './view';
 
 const plMsg = (s: string) => setText('#pl-msg', s);
 
-/** 曲のデータ: 出来事・ON の終わりの拍・テンポ・小節 */
+/** 曲のデータ: イベント・ON の終わりの拍・テンポ・小節 */
 export interface SongData {
   smf: Smf;
-  /** ON の出来事の、対になる OFF の拍 */
+  /** ON のイベントと対になる OFF の拍 */
   offB: Map<SmfEv, number>;
   tm: TempoMap;
   line: Line;

@@ -32,7 +32,7 @@ export interface Cond {
   obj: Obj | null;
   objKey: string;
 }
-/** FFT の大きさ（ふだんと、×1 の点像の範囲より引いたとき）と、操作中・止めたあとの波長の帯の数 */
+/** FFT の大きさ（ふだんと、×1 の点像の範囲より縮小したとき）と、操作中・止めたあとの波長域の数 */
 export const NFFT = 1024,
   NFFT_WIDE = 2048,
   NB_QUICK = 6,

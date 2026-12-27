@@ -23,7 +23,7 @@ import Theory from '../tools/png/Theory.astro';
 
 const CMP = ['None', 'Sub', 'Up', 'Average', 'Paeth', '適応'];
 ---
-<ToolLayout id="png" note="画像はこの端末の中だけで処理し、送信しません。符号化と復号はこのツールの実装によるものです。" toast>
+<ToolLayout id="png" note="画像はこの端末の中だけで処理し、送信しません。符号化と復号には独自の実装を使います。" toast>
   <Fragment slot="desc">PNG の行ごとのフィルタと Deflate の圧縮を、画像の上で 1 行ずつ追います。</Fragment>
 
   <div class="tgrid pgrid">
@@ -31,10 +31,10 @@ const CMP = ['None', 'Sub', 'Up', 'Average', 'Paeth', '適応'];
       <Panel hid="hd-in" title="入力" class="a-in">
         <Seg slot="aux" id="p-src" label="画像" choices={SRCS} value="smp" nosave />
         <div class="ptab" id="in-tab" data-src="smp">
-          <ChoiceRow k="smp" name="見本" choices={SAMPLE_CHOICES} value="chart" long />
-          <FilePick btnId="fileBtn" inId="fileIn" msgId="m-file" accept="image/*" sub={`PNG・JPEG・WebP など。この枠か画像の枠へドロップも可。再符号化は長い辺を ${MAX_SIDE} 画素まで`} />
+          <ChoiceRow k="smp" name="サンプル" choices={SAMPLE_CHOICES} value="chart" long />
+          <FilePick btnId="fileBtn" inId="fileIn" msgId="m-file" accept="image/*" sub={`PNG・JPEG・WebP など。このパネルか画像のパネルへのドロップも可。再符号化では長い辺を ${MAX_SIDE} 画素以下に縮小`} />
           <ChoiceRow k="tg" name="対象" choices={TARGETS} value="file" />
-          <ChoiceRow k="ct" name="色の型" choices={COLOR_TYPES} value="6" />
+          <ChoiceRow k="ct" name="カラータイプ" choices={COLOR_TYPES} value="6" />
           <ChoiceRow k="fi" name="フィルタ" choices={FILTERS} value="a" />
           <ChoiceRow k="lv" name="圧縮レベル" choices={LEVELS} value="6" />
           <ChoiceRow k="il" name="インターレース" choices={INTERLACES} value="0" />
@@ -49,7 +49,7 @@ const CMP = ['None', 'Sub', 'Up', 'Average', 'Paeth', '適応'];
           <div class="m"><dt>1 画素あたり</dt><dd><span id="o-bpp">—</span><span class="m-sub mono" id="o-bpps"></span></dd></div>
           <div class="m"><dt>圧縮率</dt><dd><span id="o-ratio">—</span><span class="m-sub mono" id="o-ratios"></span></dd></div>
           <div class="m"><dt>ブラウザの zlib</dt><dd><span id="o-zl">—</span><span class="m-sub mono" id="o-zls"></span></dd></div>
-          <div class="m"><dt>文字</dt><dd><span id="o-lit">—</span><span class="m-sub mono" id="o-lits"></span></dd></div>
+          <div class="m"><dt>リテラル</dt><dd><span id="o-lit">—</span><span class="m-sub mono" id="o-lits"></span></dd></div>
           <div class="m"><dt>一致</dt><dd><span id="o-mat">—</span><span class="m-sub mono" id="o-mats"></span></dd></div>
           <div class="m"><dt>CRC-32 · Adler-32</dt><dd><span id="o-crc">—</span><span class="m-sub mono" id="o-crcs"></span></dd></div>
         </dl>
@@ -67,7 +67,7 @@ const CMP = ['None', 'Sub', 'Up', 'Average', 'Paeth', '適応'];
         </div>
         <div class="eiv">
           <div class="fband" aria-hidden="true"><canvas id="cv-band" width="1" height="1"></canvas></div>
-          <div class="iv" id="iv" tabindex="0" role="group" aria-roledescription="画像" aria-label="画像。押した所の行を選ぶ。上下の矢印キーで行、左右で位置を動かす">
+          <div class="iv" id="iv" tabindex="0" role="group" aria-roledescription="画像" aria-label="画像。クリックした位置の行を選ぶ。上下の矢印キーで行、左右で位置を動かす">
             <canvas id="cv-img" width="512" height="384"></canvas>
             <canvas class="ovc" id="cv-ov" width="1024" height="768"></canvas>
           </div>
@@ -81,7 +81,7 @@ const CMP = ['None', 'Sub', 'Up', 'Average', 'Paeth', '適応'];
       <Seg slot="aux" id="p-cmpv" label="表示" choices={[['r', '残差', 'フィルタ後のバイト'], ['o', '元', '元の画像に重ねた行ごとのフィルタ']]} value="r" />
       <div class="sbar"><span class="stag" id="cmp-lv"></span><span class="stag" id="cmp-st"></span></div>
       <div class="egrid" id="cmp">
-        {CMP.map((n, f) => <figure data-f={f} tabindex="0" role="button" aria-label={`${n} の残差。押すとこのフィルタで符号化する`}><canvas width="1" height="1"></canvas><figcaption><span>{n}</span><b>—</b><i><u></u></i></figcaption></figure>)}
+        {CMP.map((n, f) => <figure data-f={f} tabindex="0" role="button" aria-label={`${n} の残差。クリックするとこのフィルタで符号化する`}><canvas width="1" height="1"></canvas><figcaption><span>{n}</span><b>—</b><i><u></u></i></figcaption></figure>)}
       </div>
     </Panel>
 
@@ -98,7 +98,7 @@ const CMP = ['None', 'Sub', 'Up', 'Average', 'Paeth', '適応'];
     </Panel>
 
     <Panel hid="hd-huf" title="ハフマン表" class="a-huf">
-      <Seg slot="aux" id="p-hsw" label="表" choices={[['l', '文字・長さ', '文字・終わり・一致の長さの符号'], ['d', '距離', '一致の距離の符号']]} value="l" />
+      <Seg slot="aux" id="p-hsw" label="表" choices={[['l', 'リテラル・長さ', 'リテラル・終わり・一致の長さの符号'], ['d', '距離', '一致の距離の符号']]} value="l" />
       <div class="sbar">
         <span class="stag blk"><button type="button" class="nb" id="blkPrev" aria-label="前のブロック">‹</button>BLOCK <b class="hw" id="hf-blk" data-ph="999 / 999">—</b><button type="button" class="nb" id="blkNext" aria-label="次のブロック">›</button></span>
         <span class="stag"><b class="hw" id="hf-type" data-ph="dynamic · 99,999 ビット">—</b></span>

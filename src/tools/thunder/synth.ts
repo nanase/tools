@@ -63,7 +63,7 @@ export function render(el: Elements, air: Air, fs: number, vias?: ReadonlySet<nu
     const a = el.segStart[k],
       b = el.segEnd[k],
       T = el.segT[k] * fs;
-    /* 要素が受け持つ時間の幅 [標本]: 隣の要素との届く時刻の差（両隣があれば小さい方） */
+    /* 要素が占める時間の幅 [サンプル]: 隣の要素との届く時刻の差（両隣があれば小さい方） */
     if (wb.length < b - a) wb = new Float64Array(2 * (b - a));
     let lo = Number.POSITIVE_INFINITY,
       hi = 0,

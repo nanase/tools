@@ -319,7 +319,7 @@ export class MapFig {
     };
     cloud(vOf(0.72), narrow ? '遠く' : '遠くまで散る', (r) => 0.95 * (1 + 22 * r * r) ** -1.1);
     cloud(vOf(0), narrow ? '中央' : '中央に集まる', (r) => 0.85 * Math.exp(-4 * r * r));
-    cloud(vOf(-0.6), narrow ? '均等' : '中に均等', () => 0.5);
+    cloud(vOf(-0.6), narrow ? '均等' : '内側に均等', () => 0.5);
     cloud(narrow ? 0.95 : 0.93, narrow ? '線の上' : '曲線の上だけ', (r) => (r > 0.86 ? 0.95 : 0));
   }
   /** 今の場所 */

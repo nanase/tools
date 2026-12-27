@@ -1,5 +1,5 @@
 /**
- * 雑音除去と圧縮のページの入口（案 A 聴き比べ卓）。
+ * 雑音除去と圧縮のページの初期化（案 A 聴き比べ卓）。
  * 音源（サンプル音源・ファイル・マイク）を計算のワーカーへ渡し、返ってきた音を同じ位置で切り替えて鳴らす。
  * 前後のスカログラム・段ごとの σ と λ・基底ごとの SN 比とビット数を描く
  */
@@ -141,14 +141,14 @@ function run(): void {
     }
     again = true;
     /*
-     * 音の無い入力は終わりを待たず、前の音を止めて図を空にする（前の返事は again で捨てる）。
+     * 音の無い入力は終わりを待たず、前の音を止めて図を空にする（前の応答は again で破棄する）。
      * そこを通って音のある入力へ戻ったときも、待つ間は計算中を出す
      */
     if (source()) $('#ab-busy').classList.remove('off');
     else post();
   }, 20);
 }
-/** 頼んだ計算の返事か失敗が届いた。今の条件のものなら true */
+/** 依頼した計算の応答か失敗が届いた。今の条件のものなら true */
 function accept(): boolean {
   busy = false;
   if (again) {
@@ -169,7 +169,7 @@ worker.onmessage = (e: MessageEvent<Out>) => {
 /* 計算の例外では Worker は生きているので、そのまま使う。音源の受け取りは代入だけで落ちないので、送り直さない */
 worker.onerror = (e) => {
   e.preventDefault();
-  /* スクリプトを読み込めない Worker は返事をしないので、以後は頼まない */
+  /* スクリプトを読み込めない Worker は応答しないので、以後は依頼しない */
   if (workerGone(e)) gone = true;
   if (!accept()) return;
   $('#ab-busy').classList.add('off');
@@ -186,7 +186,7 @@ const COL: Record<Mode, string[]> = {
 const css = (v: string) => cssVars(root)(v);
 const dbfs = (x: Float32Array) => `実効値 ${fx(ampDbPlus(rms(x), 1e-12))} dBFS`;
 const pct = (v: number) => fx(100 * v, v < 0.1 ? 2 : 1);
-/** 数値の 1 項目。main は枠の主な結果（大きく出し、画面から外れたら上の帯に要約を出す） */
+/** 数値の 1 項目。main はパネルの主な結果（大きく表示し、画面から外れたら上のバーに要約を表示する） */
 const m = (dt: string, dd: string, u = '', main = false) =>
   `<div class="m${main ? ' m-main' : ''}"><dt>${dt}</dt><dd>${dd}${u ? `<span class="u">${u}</span>` : ''}</dd></div>`;
 const kLab = (f: number) => (f >= 1000 ? `${Number((f / 1000).toFixed(1))}k` : String(Math.round(f)));
@@ -210,7 +210,7 @@ function heads(): void {
   const dn = S.mode === 'dn';
   for (const [k, h] of [
     ['b', dn ? (S.set.noise === 'none' ? '処理の前' : '雑音入り') : '原音'],
-    ['a', dn ? '除いた後' : `圧縮後（${BASES.find((b) => b[0] === S.basis)?.[1]}）`],
+    ['a', dn ? '雑音除去後' : `圧縮後（${BASES.find((b) => b[0] === S.basis)?.[1]}）`],
   ]) {
     txt(`#sc-h${k}`, h);
     $(`#sc-s${k}`).setAttribute('aria-label', `${h}のスカログラム`);
@@ -245,7 +245,7 @@ function show(): void {
       '#pr-out',
       (none
         ? m('取り除いた成分', fx(ampDbPlus(rms(d.removed), 1e-12)), 'dBFS', true)
-        : m('除いた後の SN 比', fx(d.snrOut), 'dB', true) + m('改善', fx(d.snrOut - d.snrIn), 'dB')) +
+        : m('雑音除去後の SN 比', fx(d.snrOut), 'dB', true) + m('改善', fx(d.snrOut - d.snrIn), 'dB')) +
         m('残した係数', pct(d.kept / d.total), '%'),
     );
     html('#pr-tab', levelTable(d, s.fs));
@@ -293,7 +293,7 @@ function basisTable(c: CpOut, pcm: number): string {
       return `<tr class="${r.b === S.basis ? 'on' : ''}"><td><button type="button" class="lnk" data-b="${r.b}" aria-pressed="${r.b === S.basis}">${l}</button></td><td class="n">${fx(r.snr)}</td><td class="n">${fx(r.snrKeep)}</td><td class="n">${fx(r.kbps, 0)}</td><td class="n">1/${fx(pcm / r.kbps, 0)}</td></tr>`;
     })
     .join('');
-  return `<table class="tt"><thead><tr><th>基底</th><th class="n">SN 比 dB</th><th class="n" title="係数の値を丸めない（量子化しない）ときの SN 比">値を丸める前 dB</th><th class="n">kbps</th><th class="n" title="PCM 16 ビットに対するビット数の比">圧縮率</th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `<table class="tt"><thead><tr><th>変換</th><th class="n">SN 比 dB</th><th class="n" title="係数の値を丸めない（量子化しない）ときの SN 比">量子化前 dB</th><th class="n">kbps</th><th class="n" title="PCM 16 ビットに対するビット数の比">圧縮率</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 /* 圧縮の表は、初めて圧縮を選んだときは計算を待って出る。行の数は基底の数で決まるので、仮の値の表で高さを取っておく */
@@ -365,7 +365,7 @@ function axes(dur: number): void {
   }
 }
 
-/* スカログラムの読み値 */
+/* スカログラムの測定値 */
 let curP: [number, number] | null = null;
 for (const k of ['b', 'a']) {
   const ov = $<SVGSVGElement>(`#sc-s${k}`);
@@ -512,7 +512,7 @@ new ParamGroup<PKey>(PARAMS, (v) => {
   run();
 });
 
-/* ファイル: 選ぶ・枠へ落とす */
+/* ファイル: 選ぶ・パネルへドロップする */
 const syncFileAway = bindAudioFile({
   input: $<HTMLInputElement>('#ab-file'),
   button: $('#ab-fileBtn'),

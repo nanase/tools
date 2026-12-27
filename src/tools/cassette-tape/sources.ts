@@ -7,7 +7,7 @@ import { FS } from './head';
 export type SourceId = TrackId | 't400' | 't8000' | 'file';
 /** 「音」のメニューの最後の項目。選ぶとファイルを選ぶ画面が開く */
 export const OPEN = 'open';
-/** 聴く長さ [s]。くり返し鳴らす */
+/** 聴く長さ [s]。繰り返し鳴らす */
 export const LONG = 24;
 /** 曲のどこから使うか [s] */
 const FROM: Record<TrackId, number> = { jazz: 34, techno: 48, piano: 0, voice: 17 };
@@ -45,7 +45,7 @@ export function trim(ch: readonly Float32Array[], from: number): Stereo {
 }
 export async function load(id: Exclude<SourceId, 'file'>, base: string): Promise<Stereo> {
   if (id === 't400' || id === 't8000') {
-    /* くり返しの継ぎ目でつながる（高さが整数なので、1 秒でちょうど元に戻る） */
+    /* 繰り返しの継ぎ目でつながる（高さが整数なので、1 秒でちょうど元に戻る） */
     const x = Float32Array.from(
       { length: LONG * FS },
       (_, i) => TONE_GAIN * Math.sin((2 * Math.PI * TONES[id] * (i % FS)) / FS),

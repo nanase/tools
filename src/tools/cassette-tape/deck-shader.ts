@@ -1,4 +1,4 @@
-/** 立体の図のシェーダ。uKind は面の模様: 1 巻いたテープ、2 筋目の付いた金属の板、3 樹脂、4 フェルト */
+/** 立体図のシェーダ。uKind は面の模様: 1 巻いたテープ、2 筋目の付いた金属の板、3 樹脂、4 フェルト */
 export const VERT = `#version 300 es
 in vec3 aPos; in vec3 aNormal;
 uniform mat4 uView, uPlace, uLight;

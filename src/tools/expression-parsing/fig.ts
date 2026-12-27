@@ -1,7 +1,7 @@
 /**
- * 図: 上に字句の帯、左に木、右にスタックを置く。狭い幅ではスタックを木の下へ送る。
+ * 図: 上に字句の列、左に木、右にスタックを置く。狭い幅ではスタックを木の下へ送る。
  * 丸の木と動きは二分ヒープのページに合わせる。字句解析の工程だけ文字と字句の 2 段を描く。
- * 比較の枠は枠ごとのキャンバスに小さく描く
+ * 比較のパネルはパネルごとのキャンバスに小さく描く
  */
 import { Tweener, type TweenMap } from '@lib/algo/tweener';
 import { cssVars } from '@lib/ui/theme';
@@ -11,11 +11,11 @@ import { fmt, type Trace } from './model';
 import type { Frame, Node, StackItem } from './rec';
 
 export type Stage = 'lex' | 'parse' | 'calc';
-/** 図の 1 枠 */
+/** 図の 1 パネル */
 export interface Cell {
   trace: Trace;
   name: string;
-  /** 比較の枠のキャンバス */
+  /** 比較のパネルのキャンバス */
   cv?: HTMLCanvasElement;
   /** 丸の今の位置（アニメーション）。字句の番号で持つので、木が組み変わっても同じ丸が動く */
   pos: TweenMap;
@@ -107,7 +107,7 @@ function box(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: nu
 /* ---------- 動き ---------- */
 const tw = new Tweener();
 
-/* ---------- 字句の帯 ---------- */
+/* ---------- 字句の列 ---------- */
 interface Cols {
   cw: number;
   x: (i: number) => number;
@@ -348,7 +348,7 @@ function drawLex(g: CanvasRenderingContext2D, tr: Trace, f: LexFrame, W: number,
     const w = Math.max(mini ? 20 : 32, g.measureText(t.txt).width + 14);
     if (cx + w > W - pad) break;
     box(g, cx, y1, w, h);
-    /* 種類の色はできた瞬間から見せ、今できた字句は枠で示す。補った × は破線の枠だけにする */
+    /* 種類の色はできた瞬間から見せ、今できた字句は枠線で示す。補った × は破線の枠線だけにする */
     if (t.imp) {
       g.setLineDash([3, 3]);
       g.strokeStyle = C.sym;

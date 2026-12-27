@@ -1,4 +1,4 @@
-/** インパルス応答と指標をメインスレッドの外で計算する（部屋を動かすたびに数十〜数百 ms かかる）。ギターの乾いた音もここで作る */
+/** インパルス応答と指標をメインスレッドの外で計算する（部屋を動かすたびに数十〜数百 ms かかる）。ギターの原音もここで作る */
 import { guitar } from './guitar-dry';
 import { type Echo, echoes, type Params, params, type SynthOpts, synth } from './ir';
 import { NB, type Room } from './room';
@@ -23,7 +23,7 @@ export interface Reply {
   ec: Echo[];
 }
 
-/** ギターの乾いた音を作る */
+/** ギターの原音を作る */
 export interface DryJob {
   id: number;
   dry: 'guitar';

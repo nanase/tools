@@ -24,7 +24,7 @@ export const PROP_R = 0.9;
 
 /* ---------- 電車・自動車・自転車: 一定の速さで横に動く ---------- */
 export interface Mover {
-  /** くり返しの長さ（0 はくり返さない） */
+  /** 繰り返しの長さ（0 は繰り返さない） */
   period: number;
   /** 車輪の中心の x（車体の座標）と、その高さ・半径 */
   wheels: readonly number[];
@@ -32,7 +32,7 @@ export interface Mover {
   wr: number;
 }
 export const TRAIN_VIEW = view(-9.5, -1.8, 19);
-/** 20 m の車両（連結面の間 20.5 m）をくり返す。台車の中心の間 13.8 m・軸距 2.1 m・車輪の直径 860 mm */
+/** 20 m の車両（連結面の間 20.5 m）を繰り返す。台車の中心の間 13.8 m・軸距 2.1 m・車輪の直径 860 mm */
 export const TRAIN: Mover = {
   period: 20.5,
   wheels: [2.3, 4.4, 16.1, 18.2],
@@ -172,7 +172,7 @@ export function metrics(s: Subject, p: Inputs): Metric[] {
     case 'prop': {
       const r = p.rps * tr;
       return [
-        ['1 走査の回転', r, '回'],
+        ['1 走査中の回転', r, '回'],
         ['羽が通る回数', r * p.nb, '回'],
         ['露光中の回転', 360 * p.rps * te, '°'],
         ['羽の先の速さ', 2 * Math.PI * PROP_R * p.rps, 'm/s'],
@@ -188,11 +188,11 @@ export function metrics(s: Subject, p: Inputs): Metric[] {
         /* 走査と同じ向きに動くので、傾かずに走査の速さ W / Tr との差の分だけ伸びる。追い越すと形にならない */
         const grow = (x: number): number | null => (x < V[2] ? 1 / (1 - x / V[2]) : null);
         return [
-          ['1 走査の移動', d, 'm'],
+          ['1 走査中の移動', d, 'm'],
           ['車体の伸び', grow(d), '倍'],
           s === 'car'
             ? ['自転車の伸び', grow((p.bike / 3.6) * tr), '倍']
-            : ['1 走査の車輪の回転', d / (2 * Math.PI * TRAIN.wr), '回'],
+            : ['1 走査中の車輪の回転', d / (2 * Math.PI * TRAIN.wr), '回'],
           ['露光中の流れ', v * te * 1e3, 'mm'],
         ];
       }
@@ -207,7 +207,7 @@ export function metrics(s: Subject, p: Inputs): Metric[] {
       return [
         ['上端と下端のずれ', d, 'm'],
         ['縦の線の傾き', lean(d), '°'],
-        ['1 走査の車輪の回転', d / (2 * Math.PI * TRAIN.wr), '回'],
+        ['1 走査中の車輪の回転', d / (2 * Math.PI * TRAIN.wr), '回'],
         ['露光中の流れ', v * te * 1e3, 'mm'],
       ];
     }
@@ -216,7 +216,7 @@ export function metrics(s: Subject, p: Inputs): Metric[] {
       const h = 1e-4;
       const w = ((golfAngles(p.t * k + h)[1] - golfAngles(p.t * k - h)[1]) / (2 * h)) * k;
       return [
-        ['1 走査のクラブの回転', deg(w * tr), '°'],
+        ['1 走査中のクラブの回転', deg(w * tr), '°'],
         ['クラブの角速度', deg(w), '°/s'],
         ['ヘッドの速さ', golfHeadSpeedBase(p.t * k) * k, 'm/s'],
         ['露光中のヘッドの移動', golfHeadSpeedBase(p.t * k) * k * te * 1e3, 'mm'],
@@ -225,15 +225,15 @@ export function metrics(s: Subject, p: Inputs): Metric[] {
     case 'moto': {
       const vy = MOTO.vy - G * p.t;
       return [
-        ['1 走査の車体の回転', deg(MOTO_W * tr), '°'],
-        ['1 走査の車輪の回転', (MOTO.spin * tr) / (2 * Math.PI), '回'],
-        ['1 走査の移動', MOTO.vx * tr, 'm'],
+        ['1 走査中の車体の回転', deg(MOTO_W * tr), '°'],
+        ['1 走査中の車輪の回転', (MOTO.spin * tr) / (2 * Math.PI), '回'],
+        ['1 走査中の移動', MOTO.vx * tr, 'm'],
         ['露光中の流れ', Math.hypot(MOTO.vx, vy) * te * 1e3, 'mm'],
       ];
     }
     case 'heli':
       return [
-        ['1 走査のローターの回転', p.rotor * tr, '回'],
+        ['1 走査中のローターの回転', p.rotor * tr, '回'],
         ['テールローターの回転', p.rotor * HELI.tailRatio * tr, '回'],
         ['羽の先の速さ', 2 * Math.PI * HELI.R * p.rotor, 'm/s'],
         ['露光中の羽の先の移動', 2 * Math.PI * HELI.R * p.rotor * te, 'm'],

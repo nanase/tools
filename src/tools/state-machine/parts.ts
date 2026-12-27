@@ -39,7 +39,7 @@ export function magnifier(m: Lens, id: string, at: Pt, gap: number) {
   };
 }
 
-/** 拡大の丸の CSS。bg は丸の中の地の色の変数名（なければ地を塗らない） */
+/** 拡大の丸の CSS。bg は丸の中の背景色の変数名（なければ背景を塗らない） */
 export const magCss = (P: string, bg: string | null): string =>
   `${bg === null ? '' : `${P} .mgbg{fill:var(--${bg})}`}${P} .mgr{fill:none;stroke:var(--ink-2);stroke-width:1.6}${P} .ld{stroke:var(--ink-2);stroke-width:1.2}`;
 

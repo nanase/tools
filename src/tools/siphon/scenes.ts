@@ -1,6 +1,6 @@
 /**
  * サイフォンの例。寸法は実物に合わせた m（x 右、z 上、床や机の面が z = 0 とは限らない）。
- * 容器と管の形は模型（model.ts）と描画（fig.ts）で共有する
+ * 容器と管の形はモデル（model.ts）と描画（fig.ts）で共有する
  */
 import type { Cond, Pt, VesselDef } from './model';
 
@@ -31,7 +31,7 @@ export interface Scene {
   dt: number;
   every: number;
   win: number;
-  /** 再生の速さの選択肢と既定 */
+  /** 再生速度の選択肢と既定 */
   speeds: number[];
   speed: number;
   /** 描く範囲 [x0, x1, z0, z1] */
@@ -173,7 +173,7 @@ export const TOI = {
 /** 間欠冷泉の空洞と水路（地下の形は推定の模式図） */
 /**
  * 間欠冷泉の空洞と水路（地下の形は推定の模式図）。水路は地層の面（横）と縦の割れ目・断層をつないだ角ばった道。
- * 模型が使うのは主な道だけで、分かれてまた合わさる脇道（branches）は描くだけ。サイフォンに効くのは道の高さだけである。
+ * モデルが使うのは主な水路だけで、分かれてまた合わさる脇道（branches）は描くだけ。サイフォンに影響するのは水路の高さだけである。
  * 湧き口は崖の面にある穴（hole は奥行き）で、主な道は崖の面で終わる
  */
 export const KUS = {
@@ -399,7 +399,7 @@ export const SCENES: readonly Scene[] = [
     id: 'cup',
     group: 'home',
     name: '教訓茶碗',
-    note: '注ぎすぎると底の穴から全部こぼれる杯（ピタゴラスカップ）',
+    note: '注ぎすぎると底の穴からすべてこぼれる杯（ピタゴラスカップ）',
     src: (v) => {
       const cap = v.cc / 100 + 0.004;
       return {

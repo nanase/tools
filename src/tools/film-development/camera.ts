@@ -1,4 +1,4 @@
-/** フィルムを見る位置と倍率。写真の置き場は、全体を見る間は丸い窓の横（狭い画面では上）、拡大すると図の全面にする */
+/** フィルムを見る位置と倍率。写真の位置は、全体を見る間は丸い窓の横（狭い画面では上）、拡大すると図の全面にする */
 import { clamp } from '@lib/num/clamp';
 import type { Look, Rect } from './film-gl';
 
@@ -25,7 +25,7 @@ export interface Layout {
   w: number;
   h: number;
   narrow: boolean;
-  /** 全体を見るときの写真の置き場 */
+  /** 全体を見るときの写真の位置 */
   photo: Rect;
   /** 丸い窓の半径と中心 [px] */
   r: number;

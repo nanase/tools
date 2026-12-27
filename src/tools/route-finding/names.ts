@@ -16,7 +16,7 @@ const SIZE = { station: [10.5, 12], river: [11, 13], park: [10, 11.5], street: [
 const NARROW = 560;
 const MAX_STREET_NAME = 9;
 
-/** keep は名前を書かない範囲（重ねた部品と 2 つの印の下） */
+/** keep は名前を書かない範囲（重ねた部品と 2 つのピンの下） */
 export function drawNames(
   g: G2,
   q: Ground,

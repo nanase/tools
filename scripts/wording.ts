@@ -2,30 +2,29 @@
  * 日本語の文言を design/wording.md の表と照らし、避ける語と多すぎる読点を探す。決まりと手順は DEVELOPMENT.md の
  * 「文言の書き方と検査」
  *
- *   bun run wording                      # 全体のエラー。未対応の一覧にあるファイルは除く
+ *   bun run wording                      # 全体のエラー
  *   bun run wording piano                # ページ 1 つのエラーと注意（本文・部品・設計文書・テスト）
  *   bun run wording design/page.md src/lib/ui/   # ファイルやフォルダのエラーと注意
  *   bun run wording --changed            # main から変えた行だけのエラーと注意
  *   bun run wording --list piano         # 画面に出る文言を、画面の順に近い形で書き出す
- *   bun run wording --done               # エラーのなくなったファイルを未対応の一覧から外す
  *
  *   --kind ui|doc|com   画面の文字列・文書・コメントの 1 つに絞る
  *   --errors            エラーだけを出す
  *
  * エラーがあれば終了コード 1、使い方の誤りは 2
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { failUsage, takeFlag, takeOpt } from './lib/cli';
 import { git } from './lib/git-tree';
 import { checkFile } from './wording/check';
 import { extract, type Kind } from './wording/extract';
-import { PENDING, pageIds, pageOf, readPending, targetFiles } from './wording/files';
+import { pageIds, pageOf, targetFiles } from './wording/files';
 import { type Finding, readRules, WORDING } from './wording/rules';
 
 const HELP =
-  '使い方: bun run wording [--changed | --done | --list <ページ>] [--kind ui|doc|com] [--errors] [ページかファイルかフォルダ…]';
+  '使い方: bun run wording [--changed | --list <ページ>] [--kind ui|doc|com] [--errors] [ページかファイルかフォルダ…]';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TOOLS = 'src/data/tools.ts';
 const KINDS: Record<Kind, string> = { ui: '画面', doc: '文書', com: 'コメント' };
@@ -35,13 +34,12 @@ const args = process.argv.slice(2);
 const list = takeOpt(args, '--list', usage),
   kind = takeOpt(args, '--kind', usage),
   changed = takeFlag(args, '--changed'),
-  done = takeFlag(args, '--done'),
   errorsOnly = takeFlag(args, '--errors');
 const unknown = args.find((a) => a.startsWith('-'));
 if (unknown) usage(`${unknown} は使えません`);
 if (kind !== undefined && !(kind in KINDS)) usage('--kind の値は ui・doc・com のどれかです');
-if ([changed, done, list !== undefined, args.length > 0].filter(Boolean).length > 1)
-  usage('--changed・--done・--list・調べる対象は、どれか 1 つだけを指定してください');
+if ([changed, list !== undefined, args.length > 0].filter(Boolean).length > 1)
+  usage('--changed・--list・調べる対象は、どれか 1 つだけを指定してください');
 
 const read = (path: string): string => readFileSync(join(root, path), 'utf8');
 const files = targetFiles(root),
@@ -90,10 +88,7 @@ function targets(): Map<string, (line: number) => boolean> {
     const lines = changedLines();
     return new Map(files.flatMap((f) => (lines.has(f) ? [[f, lines.get(f) ?? all]] : [])));
   }
-  if (!args.length) {
-    const pending = new Set(readPending(root));
-    return new Map(files.filter((f) => !pending.has(f)).map((f) => [f, all]));
-  }
+  if (!args.length) return new Map(files.map((f) => [f, all]));
   const out = new Map<string, (line: number) => boolean>();
   for (const a of args) {
     if (ids.includes(a)) {
@@ -174,14 +169,6 @@ const rules = readRules(read(WORDING));
 if (list !== undefined) {
   if (!ids.includes(list)) usage(`${list} という id のページはありません`);
   printTexts(list);
-} else if (done) {
-  const rest = new Set(
-    readPending(root).filter((f) => files.includes(f) && checkFile(f, read(f), rules, { errorsOnly: true }).length),
-  );
-  const before = existsSync(join(root, PENDING)) ? read(PENDING).split('\n') : [];
-  const after = before.filter((l) => !l || l.startsWith('#') || rest.has(l));
-  if (after.length < before.length) writeFileSync(join(root, PENDING), after.join('\n'));
-  console.log(`一覧から ${before.length - after.length} 件を外しました。残りは ${rest.size} 件です`);
 } else {
   const whole = !changed && !args.length,
     found: Finding[] = [];
@@ -191,6 +178,5 @@ if (list !== undefined) {
   report(found);
   const errors = found.filter((x) => x.level === 'error').length;
   console.log(`\nエラー ${errors} 件${errorsOnly || whole ? '' : `・注意 ${found.length - errors} 件`}`);
-  if (whole) console.log(`未対応の一覧の ${readPending(root).length} ファイルは調べていません（${PENDING}）`);
   if (errors) process.exitCode = 1;
 }

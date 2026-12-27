@@ -46,12 +46,12 @@ export async function loadScene(v: SceneId): Promise<readonly Pic[]> {
 }
 
 export class FileError extends Error {}
-/** 手元の動画の初めの部分を読む。1 コマ読むたびに onStep を呼び、false を返したらやめて null を返す */
+/** 手元の動画の最初の部分を読む。1 コマ読むたびに onStep を呼び、false を返したらやめて null を返す */
 export async function loadFile(f: File, onStep: (n: number) => boolean): Promise<Pic[] | null> {
   const url = URL.createObjectURL(f),
     v = document.createElement('video'),
-    bad = 'この動画は読めません。MP4 か WebM を選んでください。',
-    /** 動画の知らせを 1 つ待つ */
+    bad = 'この動画は読み込めません。MP4 か WebM を選んでください。',
+    /** 動画のイベントを 1 つ待つ */
     wait = (type: string): Promise<void> =>
       new Promise((ok, ng) => {
         v.addEventListener(type, () => ok(), { once: true });

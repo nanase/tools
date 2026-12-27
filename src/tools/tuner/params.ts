@@ -10,7 +10,7 @@ export type Key = 'ref';
 export type View = 'meter' | 'strobe';
 /** 合格の幅 [セント] */
 export const TOLS = [1, 2, 3, 5] as const;
-/** 針の動き: 読み値をならす時定数 [s] */
+/** 針の動き: 測定値を平滑化する時定数 [s] */
 export const RESP = { fast: 0.06, std: 0.16, slow: 0.4 } as const;
 export type Resp = keyof typeof RESP;
 /** 縞の速さ: 周波数の差（機械式と同じ）か、セントに比例 */
@@ -52,7 +52,7 @@ export const TONICS = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 
 
 /** 移調: 記譜の音名で出すときに実音へ足す半音数（B♭ 管は記譜の C で実音の B♭ が鳴る） */
 export const TRANSPOSE: readonly (readonly [number, string, string])[] = [
-  [0, 'なし（C）', '実音の音名で出す'],
+  [0, 'なし（C）', '実音の音名で表示'],
   [2, 'B♭ 管', 'クラリネット・トランペット・ソプラノサックスなど。実音より長 2 度高い音名'],
   [9, 'E♭ 管', 'アルトサックスなど。実音より長 6 度高い音名'],
   [7, 'F 管', 'ホルンなど。実音より完全 5 度高い音名'],

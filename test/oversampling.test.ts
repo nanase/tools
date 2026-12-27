@@ -89,19 +89,19 @@ describe('折り返し', () => {
   });
 });
 
-describe('標本', () => {
+describe('サンプル', () => {
   it('1 倍・ローパスフィルタなしの出力は波形の値そのもの', () => {
     const s = set({ n: 1, lpf: false }),
       y = renderOut(s, 0.1, 0, 50);
     for (let i = 0; i < 50; i++) expect(y[i]).toBeCloseTo(WAVES.square.gen((0.1 + (i * 1760) / FS) % 1), 6);
   });
-  it('生成の段の標本は N 倍の速さの値', () => {
+  it('生成の段のサンプルは N 倍の速さの値', () => {
     const s = set({ n: 4, lpf: true }),
       y = renderHi(s, 0, 40, false);
     for (let i = 0; i < 40; i++) expect(y[i]).toBe(WAVES.square.gen(((i * 1760) / (4 * FS)) % 1));
   });
-  /* 音は位相を足し算で進めるので、標本がちょうど角に乗ると図と値が分かれる。乗らない周波数で比べる */
-  it.each([1, 4, 16])('音（Gen）は図（renderOut）と同じ標本を作る（%i 倍）', (n) => {
+  /* 音は位相を足し算で進めるので、サンプルがちょうど角に乗ると図と値が分かれる。乗らない周波数で比べる */
+  it.each([1, 4, 16])('音（Gen）は図（renderOut）と同じサンプルを作る（%i 倍）', (n) => {
     for (const wave of ['square', 'clip'] as const) {
       const s = set({ wave, n, f0: 1771.3 }),
         F = fir(n),

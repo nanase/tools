@@ -1,4 +1,4 @@
-/** 機械の立体の図。WebGL の準備と、文字・印・速く回る羽根の重ね描きを受け持つ */
+/** 機械の立体図。WebGL の準備と、文字・マーク・速く回る羽根の重ね描きを担当する */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { onContextLoss, showGLNotice } from '@lib/gfx/context-loss';
 import { isUnsupportedGL } from '@lib/gfx/gl';
@@ -15,7 +15,7 @@ import type { Pin, Work } from './work';
 const TAU = Math.PI * 2;
 /** 図に出す名前: なし・歯の音・部品 */
 export type Label = '0' | 'n' | 'p';
-/** 円筒の上で指している所。pin はそこにあるピン */
+/** 円筒の上で指している位置。pin はそこにあるピン */
 export interface Mark {
   k: number;
   u: number;
@@ -63,7 +63,7 @@ export class Scene {
     onContextLoss(el.gl, {
       lost: () => {
         this.gl = null;
-        showGLNotice(el, 'GPU の描画が止まりました。戻ると続きを表示します。');
+        showGLNotice(el, 'GPU の描画が止まりました。復旧すると続きを表示します。');
       },
       restored: () => void this.start(),
     });
@@ -85,13 +85,13 @@ export class Scene {
       el.view.classList.remove('nogl');
       this.ready();
     } catch (e) {
-      /* 準備の途中で文脈を失ったときは、失った知らせのほうを残す */
+      /* 準備の途中でコンテキストを失ったときは、失ったときのメッセージを残す */
       if (e instanceof ContextLostError) return;
       showGLNotice(
         el,
         isUnsupportedGL(e)
-          ? 'このブラウザでは WebGL2 が使えないため、立体の図を表示できません。'
-          : '立体の図を準備できませんでした。',
+          ? 'このブラウザでは WebGL2 を使えないため、立体図を表示できません。演奏と編集はできます。'
+          : '立体図を準備できませんでした。',
       );
     }
   }
@@ -143,7 +143,7 @@ export class Scene {
     g.fillStyle = on ? '#1b1206' : INK;
     g.fillText(t, x, y + 0.5);
   }
-  /** 円筒の上で指している所 */
+  /** 円筒の上で指している位置 */
   private pointed(g: CanvasRenderingContext2D, font: string, w: Work, m: Mark, u: number): void {
     const [x, y] = this.cam.pinTip(m.k, m.pin ? m.pin.u : m.u, u);
     g.strokeStyle = m.pin ? '#ff8f7a' : '#fff';

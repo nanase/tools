@@ -13,7 +13,7 @@ export const NO_TTL = 3600;
 /** 往復の時間 [ms]。家とキャッシュサーバの間と、キャッシュサーバとルート・TLD・権威の間 */
 export const HOME_RTT = 10;
 export const RTT = [12, 18, 32] as const;
-/** 返事をあきらめるまでの時間 [ms] */
+/** 応答をあきらめるまでの時間 [ms] */
 export const TIMEOUT = 5000;
 
 export const NAMES: readonly { name: string; note?: string }[] = [
@@ -178,7 +178,7 @@ export const AGO: Readonly<Record<number, readonly [s: number, label: string]>> 
   3600: [600, '10 分'],
   86400: [14400, '4 時間'],
 };
-/** 場面を始める。もしもの場面では、出来事の前に家 1 だけが www.example.com を開いている */
+/** 場面を始める。もしもの場面では、引っ越しや停止の前に家 1 だけが www.example.com を開いている */
 export function enter(w: World, v: Scene): void {
   w.clear();
   w.moved = false;

@@ -1,8 +1,8 @@
 /**
- * GIF のページの見本。どれも式か文字の図から描き、毎回同じ画素になる。
+ * GIF のページのサンプル画像。どれも式か、文字を並べた図から描き、毎回同じ画素になる。
  * - ドット絵（カワセミ・ロケット・猫）: 24×24 以下・8 色以下。1 符号ずつ追える大きさ
  * - 織物と編み物: 同じ模様の繰り返し。辞書の列が長く育つ
- * - 写真風: 色が多く、減色と誤差拡散の差が出る（PNG の見本を縮める）
+ * - 写真風: 色が多く、減色と誤差拡散の差が出る（PNG のサンプル画像を縮める）
  */
 import { parseRgb } from '@lib/gfx/color';
 import { PHOTO_H, PHOTO_W, sunset } from '@lib/imgfmt/png/samples';
@@ -16,7 +16,7 @@ export interface Picture {
   rgba: Uint8ClampedArray;
 }
 
-/** 文字の図を RGBA へ。「.」は透明 */
+/** 文字を並べた図を RGBA へ。「.」は透明 */
 function fromArt({ art, colors }: Sprite): Picture {
   const h = art.length,
     w = art[0].length,
@@ -38,7 +38,7 @@ const cloth = (f: (w: number, h: number) => Uint8ClampedArray): Picture => ({
   rgba: f(CLOTH_W, CLOTH_H),
 });
 
-/** 写真風: PNG の見本を 2×2 の平均で半分にする */
+/** 写真風: PNG のサンプル画像を 2×2 の平均で半分にする */
 function soft(): Picture {
   const s = sunset(),
     w = PHOTO_W / 2,
@@ -56,7 +56,7 @@ function soft(): Picture {
   return { w, h, rgba: d };
 }
 
-/** 見本を描く関数 */
+/** サンプル画像を描く関数 */
 export const SAMPLES: Record<SampleId, () => Picture> = {
   kingfisher: () => fromArt(KINGFISHER),
   rocket: () => fromArt(ROCKET),

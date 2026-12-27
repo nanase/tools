@@ -49,7 +49,7 @@ function bestForm(f: number, n: number): [number, number] {
 }
 const [R1, R2] = bestForm(100, BK7.nd);
 
-/* ダブルガウス（Tronnier）の硝材は、特許の屈折率とアッベ数の模型の硝材にする */
+/* ダブルガウス（Tronnier）の硝材は、特許の屈折率とアッベ数のモデルガラスにする */
 const G1 = model(1.67, 47.1, 'N-BAF10'),
   G3 = model(1.699, 30.1, 'SF15'),
   G4 = model(1.603, 38.4, 'F5'),

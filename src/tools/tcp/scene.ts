@@ -28,7 +28,7 @@ export interface Lay {
   river: [number, number];
   /** 確認の戻り道。サーバの手前からルータまで */
   back: [number, number][];
-  /** 消えたパケットの置き場。奥の端の y と手前の端の x、1 ますの大きさ。奥行き 5 個・横 3 個 */
+  /** 破棄されたパケットの置き場所。奥の端の y と手前の端の x、1 ますの大きさ。奥行き 5 個・横 3 個 */
   pit: { x: number; y: number; c: number };
 }
 /** 確認の戻り道の x */

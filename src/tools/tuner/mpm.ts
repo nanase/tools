@@ -61,7 +61,7 @@ export function partial(x: ArrayLike<number>, f: number, h: number, fs: number):
   const W = x.length,
     L = W >> 1,
     w = (2 * Math.PI * h * f) / fs,
-    /* 復調の複素正弦波とハン窓の余弦は、1 標本ずつ回して作る（三角関数を毎標本呼ばない） */
+    /* 復調の複素正弦波とハン窓の余弦は、1 サンプルずつ回して作る（三角関数をサンプルごとに呼ばない） */
     cw = Math.cos(w),
     sw1 = Math.sin(w),
     cv = Math.cos((2 * Math.PI) / L),
@@ -73,7 +73,7 @@ export function partial(x: ArrayLike<number>, f: number, h: number, fs: number):
     sw = 0,
     c = 1,
     s = 0,
-    /* ハン窓は標本の中央（n + 0.5）で取る */
+    /* ハン窓はサンプルの中央（n + 0.5）で取る */
     hc = Math.cos(Math.PI / L),
     hs = Math.sin(Math.PI / L);
   for (let n = 0; n < L; n++) {

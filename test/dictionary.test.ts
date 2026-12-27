@@ -77,7 +77,7 @@ describe('操作の結果', () => {
                 const gone = new Set(ops[2].map((o) => o.k)),
                   left = keys.filter((k) => !gone.has(k));
                 expect(keysOf(t, endOf(t, 2)), tag).toEqual([...left].sort());
-                /* 入れた順を保つ辞書と配列は入れた順のまま */
+                /* 挿入順を保つ辞書と配列は挿入順のまま */
                 if (d.kind === 'compact' || d.kind === 'list')
                   expect(endOf(t, 2).E.filter((x) => x !== null)).toEqual(left);
               }

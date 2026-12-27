@@ -6,7 +6,7 @@ import type { Song } from './songs';
 
 export interface Note {
   m: number;
-  /** 長さ [拍] と、曲の頭からの位置 [拍] */
+  /** 長さ [拍] と、曲の先頭からの位置 [拍] */
   b: number;
   at: number;
   /** ガイドの丸を置く高さ（音の大きさの目安。0〜1） */

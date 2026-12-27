@@ -8,10 +8,10 @@
 .gps-stage .gps-sc.seg{position:absolute;box-shadow:none;left:12px;top:12px;z-index:3;background:var(--g);border:1px solid var(--b);border-radius:11px;padding:3px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .gps-sc.seg button{height:38px;min-width:62px;padding:0 14px;border-radius:8px;font:700 14.5px/1 var(--sans);color:#dfe7ec;background:none}
 .gps-sc.seg button[aria-pressed="true"]{background:#f4f7f8;color:#10161c}
-/* 選んだ所の塗りは共通の部品が動かす */
+/* 選んだ項目の塗りは共通の部品が動かす */
 .gps-sc.seg[data-sl]::before{background:#f4f7f8}.gps-sc.seg[data-sl] button[aria-pressed="true"]{background:none}
 .gps-sc.seg button:focus-visible{outline:2px solid #8fc7ff}
-/* 衛星の札 */
+/* 衛星のラベル */
 #gps-tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .gps-tag{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;height:22px;padding:0 7px;border:0;border-radius:11px;background:rgb(8 12 20/.6);color:#fff;font:700 13px/1 var(--mono);white-space:nowrap}
 .gps-tag[hidden]{display:none}

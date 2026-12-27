@@ -12,7 +12,7 @@ export interface PieceData {
   notes: ScoreNote[];
   /** MIDI のテンポの変化 [拍, 標準のテンポに対する比]（変化のない MIDI では空） */
   tempo: readonly (readonly [number, number])[];
-  /** 小節の頭の拍（MIDI ファイルの曲だけ。同梱の曲は Piece の bar と pickup で決める） */
+  /** 小節の先頭の拍（MIDI ファイルの曲だけ。同梱の曲は Piece の bar と pickup で決める） */
   starts?: readonly number[];
 }
 const data = (m: { notes: () => ScoreNote[]; TEMPO: readonly (readonly [number, number])[] }): PieceData => ({
@@ -77,7 +77,7 @@ export const PIECES: readonly Piece[] = [
   {
     v: 'kv525',
     name: 'アイネ・クライネ・ナハトムジーク 第 1 楽章',
-    by: 'W. A. モーツァルト（セレナード 第 13 番 ト長調 K. 525、弦楽四重奏の版）',
+    by: 'W. A. モーツァルト（セレナード 第 13 番 ト長調 K. 525、弦楽四重奏版）',
     bpm: 144,
     tempo: 'Allegro（♩ = 144）',
     bar: 4,

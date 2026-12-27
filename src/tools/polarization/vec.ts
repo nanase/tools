@@ -1,4 +1,4 @@
-/** 3 次元のベクトルと、列優先の 4×4 行列。立体の図は x が光の進む向き、y が上、z が手前。景色は z が上 */
+/** 3 次元のベクトルと、列優先の 4×4 行列。立体図は x が光の進む向き、y が上、z が手前。景色は z が上 */
 export type P3 = readonly [number, number, number];
 export const D2R = Math.PI / 180;
 export const TAU = Math.PI * 2;

@@ -19,7 +19,7 @@
   /* 右の列のぶん図が狭いので、5 個からも 2 列にする。3 列では木の数字が入らない */
   #hp .ds-race:has(>:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-/* 比較のリセットは hp-reset2 が受け持つ。並べて 2 つ出さない */
+/* 比較のリセットは hp-reset2 で表示する。並べて 2 つ出さない */
 #hp[data-mode="cmp"] #hp-reset{display:none}
 
 /* 工程の切り替え */

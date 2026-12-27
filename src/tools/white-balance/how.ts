@@ -1,5 +1,5 @@
 /**
- * しくみの枠の 5 つの図。止まっているときは完成した絵で、図を押すと初めから順に進んでくり返す（lib/ui/how-anim.ts）。
+ * しくみのパネルの 5 つの図。止まっているときは完成した図で、クリックすると最初から順に進んで繰り返す（lib/ui/how-anim.ts）。
  * 図の数値は本物の計算（spectrum.ts）から取る
  */
 
@@ -60,7 +60,7 @@ function label(c: G, s: string, x: number, y: number, col: string, al: CanvasTex
   c.fillStyle = col;
   c.fillText(s, x, y);
 }
-/** R・G・B の棒（v は 0〜1 の高さ） */
+/** R・G・B のバー（v は 0〜1 の高さ） */
 function bars(c: G, x: number, v: readonly number[], w = 12, top = 60): void {
   [C.r, C.g, C.bl].forEach((col, i) => {
     const h = Math.max(1, (v[i] as number) * top);
@@ -104,7 +104,7 @@ const F2: HowFig = {
   },
 };
 
-/* 3 カメラの R・G・B: 感度の山と、白い紙を電球で写した RAW の棒 */
+/* 3 カメラの R・G・B: 感度のピークと、白い紙を電球の光で撮影した RAW のバー */
 const RAW_BULB = (() => {
   const w = rawOf(ONE, BULB),
     m = Math.max(...w);

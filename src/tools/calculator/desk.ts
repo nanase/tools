@@ -1,4 +1,4 @@
-/** 実際の速さで動く電卓。キーを押すたびに計算を終わらせ、直前の計算を初めから見直せるように、押す前の姿を控える */
+/** 実際の速さで動く電卓。キーを押すたびに計算を終わらせ、直前の計算を初めから見直せるように、押す前の状態を記録する */
 import type { Ev, Key, Snap } from './machine';
 import { Machine } from './machine';
 import { seconds } from './time';

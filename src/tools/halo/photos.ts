@@ -129,7 +129,7 @@ export const PHOTOS: Photo[] = [
   },
   {
     id: 'south-pole-2012-01-13',
-    name: '南極点の大きな表示',
+    name: '南極点のさまざまなハロ',
     title: 'Arcs, Dogs, and Halos (24104820222)',
     author: 'LCDR Heather Moe, NOAA Corps (NOAA Photo Library, image ID anta0202)',
     license: 'パブリックドメイン',

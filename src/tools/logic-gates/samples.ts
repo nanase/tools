@@ -48,7 +48,7 @@ export const SAMPLES: Sample[] = [
     sub: 'OR の反転',
     expr: [`Y = ${ov('A + B')}`],
     nodes: basic('nor'),
-    uses: ['NOR だけでどのゲートも作れる', 'SR ラッチ', 'どれも 0 のときだけ 1 になる知らせ'],
+    uses: ['NOR だけでどのゲートも作れる', 'SR ラッチ', 'すべて 0 になったことの検出'],
   },
   {
     id: 'xor',
@@ -164,7 +164,7 @@ export const SAMPLES: Sample[] = [
     id: 'dec',
     g: 'comb',
     name: 'デコーダ',
-    sub: '2 ビットの番号で 4 本のうち 1 本だけ 1',
+    sub: '4 本のうち 2 ビットの番号で選んだ 1 本だけ 1',
     expr: [`Y0 = ${ov('A1')} · ${ov('A0')}`, `Y1 = ${ov('A1')} · A0`, `Y2 = A1 · ${ov('A0')}`, 'Y3 = A1 · A0'],
     nodes: [
       ...rails(['A1', 'A0']),
@@ -232,7 +232,7 @@ export const SAMPLES: Sample[] = [
       G('or', 'r', 270, 80, [{ s: 'ab', x: 250 }, 'bc', { s: 'ca', x: 250 }]),
       O('Y', 350, 80, 'r'),
     ],
-    uses: ['審査員 3 人の判定', '同じ装置を 3 台並べて多数決を取る系', '全加算器の桁上げ'],
+    uses: ['審査員 3 人の判定', '同じ装置を 3 台並べて多数決を取るシステム', '全加算器の桁上げ'],
   },
   {
     id: 'nandb',
@@ -470,7 +470,7 @@ export const SAMPLES: Sample[] = [
         { c: [0, 0, 1, 1], m: (v) => !v['¬S'] && !v['¬R'], nt: '禁止', warn: true },
       ],
     },
-    uses: ['スイッチのチャタリングの除去', 'NAND だけで作る記憶'],
+    uses: ['スイッチのチャタリングの除去', 'NAND だけで作る記憶回路'],
   },
   {
     id: 'gsr',
@@ -499,13 +499,13 @@ export const SAMPLES: Sample[] = [
         { c: [1, 1, 1, 0, 0], m: (v) => !!v.E && !!v.S && !!v.R, nt: '禁止', warn: true },
       ],
     },
-    uses: ['決めた時だけ入力を受け付ける記憶', 'D ラッチの元'],
+    uses: ['決めたときだけ入力を受け付ける記憶回路', 'D ラッチの元'],
   },
   {
     id: 'dl',
     g: 'seq',
     name: 'D ラッチ',
-    sub: 'E = 1 の間は D を通し、0 にすると覚える',
+    sub: 'E = 1 の間は D を通し、0 にすると保持',
     expr: ['Q = D（E = 1）', 'Q は前のまま（E = 0）'],
     nodes: [
       I('D', 0, 20),
@@ -523,13 +523,13 @@ export const SAMPLES: Sample[] = [
         { c: [1, 1, 1, 0], m: (v) => !!v.E && !!v.D, nt: '通す' },
       ],
     },
-    uses: ['レジスタ', 'データを一時的に止めて持つ所'],
+    uses: ['レジスタ', 'データを一時的に保持する場所'],
   },
   {
     id: 'dff',
     g: 'seq',
     name: 'D フリップフロップ',
-    sub: 'CLK が 0 から 1 になる瞬間の D を覚える',
+    sub: 'CLK が 0 から 1 になる瞬間の D を取り込む',
     expr: ['Q ← D（CLK の立ち上がり）'],
     nodes: [
       I('D', 0, 20),
@@ -614,7 +614,7 @@ export const SAMPLES: Sample[] = [
         { c: ['0・1', '–', '–', '前のまま'], m: (_v, e) => !e, nt: '保持' },
       ],
     },
-    uses: ['カウンタ', 'クロックの周波数を下げる分周器', '保持・セット・リセット・反転を 1 つでこなす記憶'],
+    uses: ['カウンタ', 'クロックの周波数を下げる分周器', '保持・セット・リセット・反転を 1 つでこなす記憶回路'],
   },
   {
     id: 'tff',
@@ -665,7 +665,7 @@ export const SAMPLES: Sample[] = [
     id: 'ring',
     g: 'seq',
     name: 'リングオシレータ',
-    sub: '反転を輪にすると 0 と 1 をくり返す',
+    sub: '反転するゲート 3 個のループで 0 と 1 を繰り返す',
     expr: ['EN = 1 で発振'],
     nodes: [
       I('EN', 0, 52),
@@ -692,10 +692,10 @@ export const SAMPLES: Sample[] = [
       cols: ['EN', 'Y'],
       rows: [
         { c: [0, 1], m: (v) => !v.EN, nt: '停止' },
-        { c: [1, '0 と 1 をくり返す'], m: (v) => !!v.EN, nt: '発振' },
+        { c: [1, '0 と 1 を繰り返す'], m: (v) => !!v.EN, nt: '発振' },
       ],
     },
-    uses: ['クロックのもと', 'IC の速さの測定', '乱数のもと'],
+    uses: ['クロックの発生源', 'IC の速さの測定', '乱数の発生源'],
   },
 ];
 export const SAMPLE: Record<string, Sample> = Object.fromEntries(SAMPLES.map((s) => [s.id, s]));

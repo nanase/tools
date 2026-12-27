@@ -64,13 +64,13 @@ export const SPEED: ParamDef = row({
   s: 4,
 });
 
-/** 音源の通る線から聞き手までの距離 [m]（図で聞き手をドラッグしても変わる） */
+/** 音源が通る線から聞き手までの距離 [m]（図で聞き手をドラッグしても変わる） */
 export const DIST: ParamDef = row({
   k: 'd',
   nm: 'd',
   sym: '<i>d</i>',
   name: 'すれ違う距離',
-  sub: '音源の通る線から聞き手まで',
+  sub: '音源が通る線から聞き手まで',
   unit: 'm',
   min: 1,
   max: 80,

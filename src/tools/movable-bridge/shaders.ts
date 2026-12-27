@@ -1,4 +1,4 @@
-/** 立体の図のシェーダ。光・空・霧・影の計算（COMMON）を、物・空・水が共通に使う */
+/** 立体図のシェーダ。光・空・霧・影の計算（COMMON）を、物・空・水が共通に使う */
 
 const COMMON = `
 uniform vec3 sunDir, sunC, amb, gnd, zen, hor, eye, waterC;

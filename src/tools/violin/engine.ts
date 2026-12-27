@@ -1,14 +1,14 @@
 /**
  * 音を作る部分（DOM に依存しない）。AudioWorklet と、確認用の計算で同じものを使う。
  * 胴は、駒と結合したモードを減衰する複素指数で回し、駒の上端の力から 2 点の音圧 [Pa] を出す。
- * 弦は、モードを同じく複素指数で回し、弓の位置の摩擦を 1 標本ごとに解いて、駒の力 [N] を出す
+ * 弦は、モードを同じく複素指数で回し、弓の位置の摩擦を 1 サンプルごとに解いて、駒の力 [N] を出す
  */
 import { xorshift32Step } from '@lib/num/rng';
 import type { Body } from './body';
 import { type Contact, muT, type Slip, solveCurve, solveThermal, Thermal } from './bow';
 import type { StringModes } from './strings';
 
-/** 胴の共振器の列。力は標本の間で一定として、厳密に進める */
+/** 胴の共振器の列。力はサンプルの間で一定として、厳密に進める */
 export class BodyBank {
   readonly n: number;
   /* e^{λT}、力の係数を掛けた (e^{λT} − 1) / λ（水平・垂直の力）、音圧の係数（左・右） */
@@ -85,7 +85,7 @@ export class BodyBank {
   }
 
   /**
-   * 駒の上端の水平・垂直の力 [N] の len 標本（128 以下）から、音圧 [Pa] を outL・outR の off から書く（上書き）
+   * 駒の上端の水平・垂直の力 [N] の len サンプル（128 以下）から、音圧 [Pa] を outL・outR の off から書く（上書き）
    */
   process(fH: Float64Array, fV: Float64Array, outL: Float64Array, outR: Float64Array, off: number, len: number): void {
     const { er, ei, hr, hi, wr, wi, lr, li, rr, ri, zr, zi, dH, dV } = this;
@@ -125,8 +125,8 @@ const NX = 128,
   NT = 40;
 
 /**
- * 弓で擦る弦 1 本。モードごとに z' = e^{λT} z + b f（f は弓の位置の摩擦力、標本の間は一定）で進め、
- * 弓の位置の速度が v = v_h + G f の形になることを使って、摩擦との交点を 1 標本ごとに求める。
+ * 弓で擦る弦 1 本。モードごとに z' = e^{λT} z + b f（f は弓の位置の摩擦力、サンプルの間は一定）で進め、
+ * 弓の位置の速度が v = v_h + G f の形になることを使って、摩擦との交点を 1 サンプルごとに求める。
  * 弓が触れるのは弦の表面なので、横振動の速度に、ねじりによる表面の速度を足したものが弓の位置の速度になる
  */
 export class BowedString {
@@ -148,7 +148,7 @@ export class BowedString {
   private a2i = new Float64Array(NX + NT);
   private b2r = new Float64Array(NX + NT);
   private b2i = new Float64Array(NX + NT);
-  /** 弓の幅 [m]（0 なら 1 点で触れる）。幅の両側に毛を 1 本ずつ置き、弓圧を半分ずつ受け持たせる */
+  /** 弓の幅 [m]（0 なら 1 点で触れる）。幅の両側に毛を 1 本ずつ置き、弓圧を半分ずつ分ける */
   private width = 0;
   /* 2 本の毛の応答の行列（G11 は G と同じ） */
   private G12 = 0;
@@ -158,18 +158,18 @@ export class BowedString {
   private readonly hit2: Contact = { f: 0, state: 0 };
   /** 力 1 N が 1 刻みの間に生む、弓の位置の速度 [m/(s·N)] */
   G = 0;
-  /** 1 標本を何刻みに分けて解くか */
+  /** 1 サンプルを何ステップに分けて解くか */
   private os = 1;
   /** 摩擦の状態（0 = 固着、±1 = 滑り） */
   state: Slip = 0;
   private readonly hit: Contact = { f: 0, state: 0 };
-  /** 確認用: 最後の標本の、弓の位置の弦の表面の速度 [m/s] と摩擦力 [N] */
+  /** 確認用: 最後のサンプルの、弓の位置の弦の表面の速度 [m/s] と摩擦力 [N] */
   v = 0;
   f = 0;
-  /** 確認用: 固着から滑りへ移った回数と、滑っていた標本の数（呼ぶ側が 0 に戻して使う） */
+  /** 確認用: 固着から滑りへ移った回数と、滑っていたサンプル数（呼ぶ側が 0 に戻して使う） */
   slips = 0;
   slipN = 0;
-  /** 確認用: 滑り始めた時刻 [標本]（null なら記録しない）と、時刻の基準（process ごとに len だけ進む） */
+  /** 確認用: 滑り始めた時刻 [サンプル]（null なら記録しない）と、時刻の基準（process ごとに len だけ進む） */
   log: number[] | null = null;
   tick = 0;
   /**
@@ -179,7 +179,7 @@ export class BowedString {
    */
   rough = 0;
   roughLen = 0.5e-3;
-  /** 摩擦の模型: 'curve' = 滑りの速さの摩擦曲線と履歴の規則、'thermal' = 接触の温度（Woodhouse 2003） */
+  /** 摩擦のモデル: 'curve' = 滑りの速さの摩擦曲線とヒステリシス規則、'thermal' = 接触の温度（Woodhouse 2003） */
   friction: 'curve' | 'thermal' = 'curve';
   readonly heat = new Thermal();
   private nz = 0;
@@ -228,7 +228,7 @@ export class BowedString {
   /**
    * 弦のモードと弓の位置 xb [m]（駒から）を入れ替える。モードの状態はそのまま引き継ぐ
    * （数が減ったときは、なくなったモードを消す）。torsion を false にすると、ねじりのモードを使わない。
-   * os は 1 標本を分ける刻みの数。周期が短い高い音では、滑りの時間が数標本しかなく、摩擦の交点の切り替わりを
+   * os は 1 サンプルを分けるステップの数。周期が短い高い音では、滑りの時間が数サンプルしかなく、摩擦の交点の切り替わりを
    * 追えないので、刻みを細かくする
    */
   set(m: StringModes, xb: number, torsion = true, os = 1, width = 0, fRad = 21600): void {
@@ -270,7 +270,7 @@ export class BowedString {
   }
 
   /**
-   * len 標本ぶん進める。vb は弓速 [m/s]、fn は弓圧 [N]（0 なら弓は弦から離れている）。
+   * len サンプル分進める。vb は弓速 [m/s]、fn は弓圧 [N]（0 なら弓は弦から離れている）。
    * 駒の力（弓の向き） [N] を out の off から書く
    */
   process(vb: Float64Array, fn: Float64Array, out: Float64Array, off: number, len: number): void {
@@ -339,7 +339,7 @@ export class BowedString {
         zr[j] += br[j] * f;
         zi[j] += bi[j] * f;
       }
-      /* 刻みの平均を 1 標本の値にする */
+      /* ステップの平均を 1 サンプルの値にする */
       if (i % os === 0) out[off + ib] = fb / os;
       else out[off + ib] += fb / os;
     }

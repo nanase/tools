@@ -1,6 +1,6 @@
 ---
 /**
- * しくみの枠: 弦から出力までを 6 つの工程の小さな図と短い説明で順に見せる。
+ * 「しくみ」: 弦から出力までを 6 つの工程の小さな図と短い説明で順に見せる。
  * 押すと動く部品には eg-k-* を付ける（動きは style.css の keyframes、決まりは styles/how.css）
  */
 import HowSteps from '@components/HowSteps.astro';
@@ -37,13 +37,13 @@ const STEPS: { h: string; fig?: string; svg?: string; p: string; anim?: number }
   {
     h: '弦の振動',
     fig: STRING_FIG,
-    p: '弾く点を頂点とする三角形は基音と倍音を重ねた形で、弦はこの形から振動し始めます。',
+    p: '弾く直前の弦は、弾く点を頂点とする三角形です。これは基音と倍音を重ねた形で、弦はここから振動し始めます。',
     anim: 4,
   },
   {
     h: 'ピックアップ',
     fig: PICKUP_FIG,
-    p: 'ピックアップは磁石の真上で動く弦の速さを電圧に変えるので、そこが節になる倍音は拾えません。',
+    p: 'ピックアップは磁石の真上で動く弦の速さを電圧に変えます。磁石の真上が節（揺れない点）になる倍音は拾えません。',
     anim: 3.5,
   },
   {
@@ -77,7 +77,7 @@ const STEPS: { h: string; fig?: string; svg?: string; p: string; anim?: number }
       6,
       144,
     )}<text class="eg-mt" x="104" y="20">共振</text><text class="eg-mt eg-c2" x="80" y="45">絞る</text><text class="eg-mt" x="91" y="61">2k</text><text class="eg-mt" x="112" y="61">5k</text>`,
-    p: 'コイルとケーブルの容量で 2〜5 kHz に山ができ、ギターのトーンを絞ると山が消えます。',
+    p: 'コイルとケーブルの静電容量による共振で、2〜5 kHz の音が強くなります。ギターのトーンを絞るとこの山が消えます。',
     anim: 4,
   },
   {
@@ -96,7 +96,7 @@ const STEPS: { h: string; fig?: string; svg?: string; p: string; anim?: number }
       10,
       140,
     )}<text class="eg-mt" x="128" y="60">入力</text><text class="eg-mt" x="60" y="11">出力</text><text class="eg-mt eg-c2" x="38" y="46">丸めない</text>`,
-    p: '大きく増幅して頭を丸めると倍音が増えて音が伸びます。',
+    p: '大きく増幅して波形の山を丸めると、倍音が増えて音が長く伸びます。',
     anim: 4,
   },
   {
@@ -121,13 +121,13 @@ const STEPS: { h: string; fig?: string; svg?: string; p: string; anim?: number }
       6,
       144,
     )}<text class="eg-mt" x="112" y="65">5k</text><text class="eg-mt" x="17" y="65">80</text>`,
-    p: 'アンプのトーンの回路で中ほどの音を削り、スピーカが 5 kHz より上を落とします。',
+    p: 'アンプのトーン回路が中音域を削り、スピーカが 5 kHz より上を落とします。',
     anim: 4,
   },
   {
     h: '空間系',
-    svg: `<path class="eg-l0" d="M6 56H144"/>${[0, 1, 2, 3, 4].map((k) => `<path class="${k ? 'eg-l2' : 'eg-l1'} eg-k-b${k}" d="M${14 + k * 28} 56V${(56 - 44 * 0.6 ** k).toFixed(1)}"/>`).join('')}<text class="eg-mt" x="75" y="10">くり返す音</text>`,
-    p: '遅らせた音をくり返すとディレイ、遅れを揺らして重ねるとコーラスになります。',
+    svg: `<path class="eg-l0" d="M6 56H144"/>${[0, 1, 2, 3, 4].map((k) => `<path class="${k ? 'eg-l2' : 'eg-l1'} eg-k-b${k}" d="M${14 + k * 28} 56V${(56 - 44 * 0.6 ** k).toFixed(1)}"/>`).join('')}<text class="eg-mt" x="75" y="10">繰り返す音</text>`,
+    p: '遅らせた音を繰り返すとディレイ、遅延時間を揺らして重ねるとコーラスになります。',
     anim: 4.5,
   },
 ];

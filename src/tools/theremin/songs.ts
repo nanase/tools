@@ -2,7 +2,7 @@
 export interface Song {
   id: string;
   name: string;
-  /** 見本の速さ。演奏の速さは弾く人が決める */
+  /** デモ演奏の速さ。演奏の速さは弾く人が決める */
   bpm: number;
   notes: readonly (readonly [number, number])[];
 }

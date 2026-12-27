@@ -15,7 +15,7 @@ export const FLOATS = 10;
 export const M = { plain: 0, glow: 1, shiny: 2, metal: 3, grain: 4, desk: 5, cloth: 6 } as const;
 export type Mat = (typeof M)[keyof typeof M];
 export const rgb = (h: string): P3 => [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2) as P3;
-/** 物を置く枠。x・u・n は右・上・手前の向き */
+/** 物を置く座標系。x・u・n は右・上・手前の向き */
 export interface Frame {
   o: P3;
   x: P3;

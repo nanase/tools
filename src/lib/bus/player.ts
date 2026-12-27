@@ -29,7 +29,7 @@ export interface BusPlayerHooks<S extends BusSim> {
   root: Element;
   /** 状態の文字（#i2-st など）と LED（#i2-led など）の selector */
   status: { text: string; led: string };
-  /** 再生の速さの初めの値（1 クロックの時間に対する倍率 / 秒） */
+  /** 再生速度の初めの値（1 クロックの時間に対する倍率 / 秒） */
   rate: number;
   /** 今の設定から 1 回の通信を模擬する。設定が変わった同じフレームの分をまとめて 1 回だけ呼ぶ */
   simulate(): S;

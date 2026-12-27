@@ -1,5 +1,5 @@
 /**
- * 表示と測定の計算（DOM に依存しない）: 平均したパワースペクトル密度（Welch 法）、1/3 オクターブ帯での傾きの当てはめ、
+ * 表示と測定の計算（DOM に依存しない）: 平均したパワースペクトル密度（Welch 法）、1/3 オクターブバンドでの傾きの当てはめ、
  * 実効値・ピーク・尖度、振幅の分布。サンプルは長さが 2 の累乗の輪のバッファから読む
  */
 
@@ -69,11 +69,11 @@ export interface Band {
   k0: number;
   k1: number;
 }
-/** 傾きを当てはめる範囲（1/3 オクターブ帯の中心） */
+/** 傾きを当てはめる範囲（1/3 オクターブバンドの中心） */
 export const FIT_LO = 25,
   FIT_HI = 20000;
 /**
- * 1/3 オクターブ帯（中心 1000·10^(i/10) Hz、端は中心の 10^(±1/20) 倍）のうち、中心が lo〜hi で、
+ * 1/3 オクターブバンド（中心 1000·10^(i/10) Hz、端は中心の 10^(±1/20) 倍）のうち、中心が lo〜hi で、
  * bin の中心が 1 つ以上入るもの
  */
 export function bands(fs: number, N: number, lo = FIT_LO, hi = FIT_HI): Band[] {
@@ -94,10 +94,10 @@ export interface Fit {
   slope: number;
   /** 当てはめた直線の 1 kHz での値（パワーの dB） */
   at1k: number;
-  /** 使った帯の数 */
+  /** 使ったバンドの数 */
   n: number;
 }
-/** 帯ごとの平均パワーの dB を、log₂ f に対して最小 2 乗で直線に当てはめる */
+/** バンドごとの平均パワーの dB を、log₂ f に対して最小 2 乗で直線に当てはめる */
 export function fitSlope(P: ArrayLike<number>, B: readonly Band[]): Fit | null {
   let sx = 0,
     sy = 0,

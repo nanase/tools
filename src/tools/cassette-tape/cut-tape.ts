@@ -280,6 +280,6 @@ export function drawTape(g: G, f: Frame, w: number, h: number): void {
   text(g, 'ヘッド', w / 2 + hw + 10, Math.min(h - 14, tip + hh * 0.34));
   text(g, 'フィルム（透明）', 12, l.low - l.coat - l.film / 2, { size: 12 });
   text(g, '磁性体の層', 12, l.low + 13, { size: 12, color: DIM });
-  if (f.id === 'azi') text(g, '点線は録ったときの角度', w - 14, h - 16, { size: 12, align: 'right' });
+  if (f.id === 'azi') text(g, '点線は録音時の角度', w - 14, h - 16, { size: 12, align: 'right' });
   ruler(g, l.per, w - 14, 14);
 }

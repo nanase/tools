@@ -1,6 +1,6 @@
 /**
  * 「MP3 のしくみ」の 7 工程。今の音と設定の実データ（1 グラニュールの途中経過）を描く。
- * 文は使わず、図の札と短い見出しで伝える
+ * 文は使わず、図のラベルと短い見出しで伝える
  */
 
 import { surface } from '@lib/gfx/wave-canvas';
@@ -58,13 +58,13 @@ function countAbove(c: Capture): number {
 /** 高音を捨てて空いた分 [kbps] */
 function freedKbps(p: LpPair, dur: number): number {
   let s = 0;
-  /* sfb 21 は 16 kHz から上を 1 つにまとめるので、ローパスにかかる帯は減った分だけ数える */
+  /* sfb 21 は 16 kHz から上を 1 つにまとめるので、ローパスにかかる帯域は減った分だけ数える */
   for (let k = 0; k < 22; k++)
     if (SFB_L[k + 1] * LINE_HZ > p.cut) s += Math.max(0, p.none.bandBits[k] - p.with.bandBits[k]);
   return s / dur / 1000;
 }
 
-/** 工程ごとの札（今の値を入れる） */
+/** 工程ごとのラベル（今の値を入れる） */
 export function caption(i: number, d: StoryData | null): string {
   if (!d) return '';
   const c = d.cap;
@@ -74,9 +74,9 @@ export function caption(i: number, d: StoryData | null): string {
     case 1:
       return '32 帯域 → MDCT → 576 本の周波数';
     case 2:
-      return `大きな音のそばの小さな音は聞こえない・閾値を超える線 ${countAbove(c)} / 576 本`;
+      return `大きな音のそばの小さな音は聞こえない・閾値を超える周波数の線 ${countAbove(c)} / 576 本`;
     case 3:
-      return `帯域ごとに丸めの粗さを変える・0 になった線 ${c.ix.reduce((a, v) => a + (v === 0 ? 1 : 0), 0)} / 576 本`;
+      return `帯域ごとに丸めの粗さを変える・0 になった周波数の線 ${c.ix.reduce((a, v) => a + (v === 0 ? 1 : 0), 0)} / 576 本`;
     case 4:
       return `小さな値ほど短い符号・16 ビットなら 9,216 → ${num(c.bits)} ビット`;
     case 5:

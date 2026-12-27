@@ -12,24 +12,24 @@ export interface Box {
   hard?: boolean;
 }
 
-/** 2 つの枠の重なりの幅と高さ [px]。離れていれば負 */
+/** 2 つの矩形の重なりの幅と高さ [px]。離れていれば負 */
 const overlap = (a: Box, b: Box): readonly [number, number] => [
   Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x),
   Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y),
 ];
 
-/** 札の高さ [px] */
+/** ラベルの高さ [px] */
 const TAG_H = 14;
 
 export interface Space {
   w: number;
   ground: number;
-  /** 札と吹き出しを置ける上の端 [px] */
+  /** ラベルと吹き出しを置ける上の端 [px] */
   tagTop: number;
   bubbleTop: number;
   /** 横 x の地面の高さ [px] */
   land: (x: number) => number;
-  /** 吹き出しの枠が、ビルに重なる数 */
+  /** 吹き出しの範囲が、ビルに重なる数 */
   buildings: (b: Box) => number;
 }
 
@@ -86,7 +86,7 @@ export class Places {
       for (let j = 0; j <= n; j++) this.rays.push(lerp(a.x, b.x, j / n), lerp(a.y, b.y, j / n), alpha);
     }
   }
-  /** 枠を通る経路の濃さの合計。pad は枠を広げる量 */
+  /** 矩形を通る経路の濃さの合計。pad は矩形を広げる量 */
   private crossed(b: Box, pad: number): { count: number; weight: number } {
     const { rays } = this;
     let count = 0,
@@ -104,7 +104,7 @@ export class Places {
     return { count, weight };
   }
 
-  /** 幅 w の札を、点 (x, y) の近くに置く。前の場所が使えるうちは動かさない。置けなければ null */
+  /** 幅 w のラベルを、点 (x, y) の近くに置く。前の位置が使えるうちは動かさない。置けなければ null */
   tag(id: string, w: number, x: number, y: number, s: Space): Pt | null {
     const side = w / 2,
       shifts = [
@@ -136,7 +136,7 @@ export class Places {
     return found.at;
   }
 
-  /** 塔の先 tip の近くの、局の名前の札（左端の x と、文字の線の y）。重ねるしかないときも、いちばんましな所に置く */
+  /** 塔の先 tip の近くの、局の名前のラベル（左端の x と、文字の線の y）。重ねるしかないときも、重なりの最も少ない位置に置く */
   name(w: number, tip: Pt, away: number, s: Space): Pt {
     const shifts = [
       [1, 0],

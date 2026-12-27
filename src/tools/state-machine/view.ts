@@ -27,7 +27,7 @@ export const sceneSvg = (sc: Scene): string =>
 export const evButtons = (sc: Scene): string =>
   sc.evs.map((e) => `<button type="button" class="tg" data-ev="${e.id}">${e.lb}</button>`).join('');
 
-/** 表示の行の幅を取るための、最も長い状態名と入力の札 */
+/** 表示の行の幅を取るための、最も長い状態名と入力のラベル */
 const longest = (xs: string[]): string => xs.reduce((a, b) => (b.length > a.length ? b : a), '');
 export const LONGEST_STATE = longest(SCENES.flatMap((s) => s.states.map((x) => x.nm.replace(/\n/g, ''))));
 export const LONGEST_EVENT = longest(

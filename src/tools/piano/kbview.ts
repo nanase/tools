@@ -5,7 +5,7 @@
  *   明るい地（暗い配色では墨色）で、左上にダンパーペダルの LED
  * - 楽譜: 曲の音符を、鍵盤の側を濃くした柱にして上から鍵盤へ落とす（白鍵の音は青、黒鍵の音は緑。どちらも同じ幅）。
  *   柱の下端が今の線に届くと押した鍵の色に変わり、鳴っている間は今の線で削れるように短くなる。音名は鳴っている音にだけ付ける。
- *   地は小節ごとの帯で、左に小節の番号、右に秒の目盛り。右端の溝がダンパーペダルを踏んでいる区間で、今の位置に LED
+ *   背景は小節ごとに塗り分け、左に小節の番号、右に秒の目盛り。右端の溝がダンパーペダルを踏んでいる区間で、今の位置に LED
  * 横位置と高さは鍵盤の図（keys.ts）と同じ単位で、図の幅に合わせて拡大する。色は .a-kb の CSS 変数（style.css）
  */
 
@@ -69,7 +69,7 @@ export interface RollView {
   notes: { key: number; t0: number; t1: number }[];
   /** ペダルを踏んでいる区間 */
   ped: [number, number][];
-  /** 小節の頭と小節の番号 */
+  /** 小節の先頭と小節の番号 */
   bars: { t: number; n: number }[];
   /** 今の小節の番号（最初の小節の前は 0） */
   cur: number;
@@ -99,7 +99,7 @@ function beatsOf(notes: readonly RollNote[]): number[] {
 }
 
 /**
- * 楽譜の図の中身。notes は打つ拍の順、maxD は最も長い音符の拍、ped はペダルを踏む区間 [拍]、starts は小節の頭の拍、
+ * 楽譜の図の中身。notes は打つ拍の順、maxD は最も長い音符の拍、ped はペダルを踏む区間 [拍]、starts は小節の先頭の拍、
  * beat は今の拍、sec は今から拍 b までの秒（テンポの変化を含む）。span 秒先までと、少し前に過ぎたものを返す
  */
 export function rollWindow(
@@ -130,14 +130,14 @@ export function rollWindow(
     if (t > span) break;
     if (t >= -0.5) out.bars.push({ t, n: i + 1 });
   }
-  /* 今の小節は、頭が今の拍より前か同じ最後の小節 */
+  /* 今の小節は、先頭が今の拍より前か同じ最後の小節 */
   let c = lower(starts, beat);
   if (c < starts.length && starts[c] === beat) c++;
   out.cur = c;
   return out;
 }
 
-/** ペダルの出来事（拍の順）から、踏んでいる区間 [拍]。最後まで離さなければ end まで */
+/** ペダルのイベント（拍の順）から、踏んでいる区間 [拍]。最後まで離さなければ end まで */
 export function pedalSpans(ev: readonly { b: number; on: boolean }[], end: number): [number, number][] {
   const out: [number, number][] = [];
   let on: number | null = null;
@@ -349,7 +349,7 @@ export class KbCanvas {
     return ctx;
   }
 
-  /** 地の色で縁取った文字 */
+  /** 背景色で縁取った文字 */
   private label(s: string, x: number, y: number, ink: string, halo: string): void {
     const { ctx } = this;
     ctx.lineJoin = 'round';
@@ -432,7 +432,7 @@ export class KbCanvas {
   private vibDraw(ped: boolean): void {
     const c = this.colors(),
       ctx = this.begin(c.screen);
-    /* 鍵ごとの弦の線（C を濃く）と、白鍵の中心の下端の印 */
+    /* 鍵ごとの弦の線（C を濃く）と、白鍵の中心の下端の目盛り */
     ctx.strokeStyle = c.wire;
     for (const cOnly of [false, true]) {
       ctx.globalAlpha = cOnly ? 0.75 : 0.39;
@@ -474,7 +474,7 @@ export class KbCanvas {
     this.label('ペダル', 21, 16.5, c.ink3, c.screen);
   }
 
-  /** 時間の線（1 秒ごとの線と 0.5 秒ごとの点線、両端に 0.5 秒ごとの印。印は上端の LED と秒の文字に重ねない） */
+  /** 時間の線（1 秒ごとの線と 0.5 秒ごとの点線、両端に 0.5 秒ごとの目盛り。目盛りは上端の LED と秒の文字に重ねない） */
   private timeRules(c: Colors): void {
     const { ctx } = this;
     ctx.strokeStyle = c.rule;
@@ -593,7 +593,7 @@ export class KbCanvas {
       return;
     }
     const yOf = (t: number) => BOT - t * PXS;
-    /* 小節ごとの地の帯（偶数の小節を色付きに） */
+    /* 小節ごとの背景（偶数の小節を色付きに） */
     const bars = v.bars.slice();
     if (v.cur > 0 && bars[0]?.n !== v.cur) bars.unshift({ t: Number.NEGATIVE_INFINITY, n: v.cur });
     ctx.fillStyle = c.band;
@@ -728,7 +728,7 @@ export class KbCanvas {
           const b: Box = [x0 - 1.5, y - 8, x0 + w + 1.5, y + 1];
           if (x0 + w > PED_X - 1.5 || overlaps(b, boxes)) continue;
           boxes.push(b);
-          /* 右端の「0 s」に掛かるときは、地の色で縁取って読めるようにする */
+          /* 右端の「0 s」に掛かるときは、背景色で縁取って読めるようにする */
           if (overlaps(b, [sec0])) this.label(s, x0, y, c.keyOn, c.paper);
           else ctx.fillText(s, x0, y);
           return;

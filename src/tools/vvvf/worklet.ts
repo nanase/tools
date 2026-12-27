@@ -45,7 +45,7 @@ export interface RunMsg {
   notch: number;
 }
 
-/** 運転と音を更新する間隔 [標本] */
+/** 運転と音を更新する間隔 [サンプル] */
 const STEP = 32;
 
 registerProcessor(

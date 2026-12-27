@@ -124,7 +124,7 @@ export function wireSim(o: WireIn): WireSim {
   const Gl = (i: number) => (i === cutAt ? 0 : G);
   const tOffOf = () => (tMelt !== null ? Math.min(tMelt, pulse) : pulse < Number.POSITIVE_INFINITY ? pulse : null);
   const genAt = (Ti: number, I: number) => (I * I * rhoAt(m, Ti) * acFactor(g, rhoAt(m, Ti), o.f) * dx) / g.A;
-  /* 記録は、時刻が 1 % 進むごと（と出来事の直後）に残す。長い観察でも枚数を抑える */
+  /* 記録は、時刻が 1 % 進むごと（と溶断・通電の変わり目の直後）に残す。長い観察でも枚数を抑える */
   let lastSnap = 0,
     held: { t: number; T: Float64Array; b: Bal } | null = null;
   const keep = (tt: number, Tt: Float64Array, b: Bal, force: boolean) => {

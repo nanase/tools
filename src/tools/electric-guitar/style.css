@@ -1,7 +1,7 @@
 /* エレキギターのページだけのスタイル（共通は src/styles/site.css）。クラスは eg- で始める */
 
-/* 枠の並び。スマホは 機材 → 指板 → 波形とスペクトル → 音色 → 演奏 → MIDI → しくみ → 式。
-   PC は左の列に 機材・指板・波形とスペクトル、右の列に 音色・演奏・MIDI、その下に しくみ・式（全幅） */
+/* パネルの並び。スマホは 機材 → 指板 → 波形とスペクトル → プリセット → 演奏 → MIDI → しくみ → 式。
+   PC は左の列に 機材・指板・波形とスペクトル、右の列に プリセット・演奏・MIDI、その下に しくみ・式（全幅） */
 .c1,.c2{display:contents}
 .a-rig{order:1}.a-fret{order:2}.a-out{order:3}.a-tone{order:4}.a-play,.a-midi{order:5}.a-how{order:7}.a-thy{order:8}
 @media (--pc){
@@ -34,7 +34,7 @@
 .eg-earb circle{fill:var(--ch1)}
 .eg-earb path{fill:none;stroke:var(--screen);stroke-width:1.6;stroke-linejoin:round}
 
-/* 一覧: 左に種類の色の帯、名前、オンとスルー、波形、特性、並べ替え、試聴 */
+/* 一覧: 左に種類の色のハンドル、名前、オンとスルー、波形、特性、並べ替え、試聴 */
 .eg-ls{position:relative;display:flex;flex-direction:column}
 .eg-st{display:grid;grid-template-columns:10px minmax(110px,1fr) 74px minmax(0,1.5fr) minmax(0,1fr) 62px 58px;gap:8px;align-items:center;padding:6px;border:1px solid var(--line-2);border-radius:var(--r);cursor:pointer}
 .eg-st.fx{background:var(--inset)}
@@ -43,7 +43,7 @@
 .eg-st.sel .eg-stn b{color:var(--ch1)}
 .eg-st.byp .eg-stn,.eg-st.byp .eg-mw,.eg-st.byp .eg-mc{opacity:.55}
 .ls-st{align-self:stretch;border-radius:3px;background:var(--pc,var(--line-2))}
-/* つかんで並べ替える帯: 点の模様 */
+/* つかんで並べ替えるハンドル: 点の模様 */
 .ls-grip{background-image:radial-gradient(circle,rgb(255 255 255/.8) 1.1px,transparent 1.5px);background-size:5px 5px;background-position:center;cursor:grab;touch-action:none}
 .ls-grip:hover{filter:brightness(1.15)}
 .ls-dragging{opacity:.5}
@@ -74,7 +74,7 @@
   .eg-st>span:empty{display:none}
 }
 
-/* ペダルの種類の色（筐体・一覧・足す窓の印） */
+/* ペダルの種類の色（筐体・一覧・追加する窓のマーク） */
 .g-dyn{--pc:#3fa36b}.g-flt{--pc:#c08a2b}.g-drv{--pc:#d0582f}.g-mod{--pc:#4a84d8}.g-amb{--pc:#8a63c8}.g-fix{--pc:var(--line-2)}
 .eg-dl-s{font-size:11.5px}
 .eg-byt{font:700 11px/1 var(--sans);fill:#fff;text-anchor:middle}
@@ -150,7 +150,7 @@
 .eg-k-sw{--how-k:eg-k-sw;transform-origin:0 30px}
 /* 周波数（歪みでは入力）を左から上げて線を引く。緩急は How.astro が線ごとに決める */
 .eg-k-draw{--how-k:eg-k-draw;stroke-dasharray:1 1}
-/* 元の音と、遅れて小さくなっていく 4 回のくり返し */
+/* 元の音と、遅れて小さくなっていく 4 回の繰り返し */
 .eg-k-b0,.eg-k-b1,.eg-k-b2,.eg-k-b3,.eg-k-b4{--how-k:eg-k-rise;transform-origin:0 56px}
 .eg-k-b0{--how-e:linear(0,1 6%,1)}
 .eg-k-b1{--how-e:linear(0,0 14%,1 20%,1)}
@@ -161,7 +161,7 @@
 @keyframes eg-k-sw{from{transform:scaleY(-1)}}
 @keyframes eg-k-draw{from{stroke-dashoffset:1px}}
 
-/* MIDI の枠の選択（ほかの楽器のページと同じ見た目） */
+/* MIDI のパネルの選択（ほかの楽器のページと同じ見た目） */
 .prow.pick{grid-template-columns:var(--sw) auto minmax(0,1fr);grid-template-areas:"sym name val"}
 
 /* 機材の図の塗り: 素材の色は図の中に置き、床・文字・状態の線だけを配色で変える */

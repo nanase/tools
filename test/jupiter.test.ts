@@ -217,10 +217,10 @@ describe('図', () => {
       timeBand({ anchor: 0, t0: 0, t1: 1, rows: [], phen: [], grs, dark: [], twi: [], ticks: [] });
     expect(band([{ a: -0.1, t: 0.1, b: 0.2 }])).toMatch(/class="pn-grsb" d="M0\.0 34H200\.0"/);
     expect(band([{ a: 0.9, t: 1.1, b: 1.3 }])).toMatch(/class="pn-grsb" d="M900\.0 34H1000\.0"/);
-    /* 南中が帯の外なら丸を描かない */
+    /* 南中がタイムラインの外なら丸を描かない */
     expect(band([{ a: 0.9, t: 1.1, b: 1.3 }])).not.toContain('pn-grs"');
     expect(band([{ a: 1.1, t: 1.3, b: 1.5 }])).toBe(band([]));
-    /* 帯の幅を変えられる */
+    /* タイムラインの幅を変えられる */
     expect(
       timeBand({
         anchor: 0,

@@ -35,8 +35,8 @@ const pick = (L: readonly ParamDef[], ks: readonly string[]) =>
     return d;
   });
 ---
-<ToolLayout id="pendulum" note="振子と台車を剛体とし、モータの巻線のインダクタンスと歯車のがたを無視した模型による参考値です。">
-  <Fragment slot="desc">レールの上を動く台車に立てた振子（倒立振子）を、PID・極配置・LQR のいずれかの制御で倒れないように支えるシミュレーションです。真下に垂れた振子はエネルギー法で振り上げてから立てます。振子や台車を押すこともできます。</Fragment>
+<ToolLayout id="pendulum" note="振子と台車を剛体とし、モータの巻線のインダクタンスと歯車のがたを無視したモデルによる参考値です。">
+  <Fragment slot="desc">レールの上を動く台車に立てた振子（倒立振子）を、PID・極配置・LQR（最適レギュレータ）のいずれかの制御で倒れないように支えるシミュレーションです。真下に垂れた振子はエネルギー法で振り上げてから立てます。振子や台車を押すこともできます。</Fragment>
   <div class="tgrid" data-l="cols">
     <div class="col c1">
       <Panel hid="hd-fig" title="台車と振子" class="a-fig">
@@ -49,7 +49,7 @@ const pick = (L: readonly ParamDef[], ks: readonly string[]) =>
           <span class="stag">t <b class="hw" id="st-t" data-ph="000.00 s"></b></span>
         </div>
         <div class="pfw">
-          <svg class="pfig" id="pfig" tabindex="0" role="img" aria-roledescription="倒立振子の図" aria-label="レールの上の台車と振子。振子か台車の近くを押すと、押した側からその向きへ押す。左右の矢印キーで振子を、Shift と矢印キーで台車を押す"></svg>
+          <svg class="pfig" id="pfig" tabindex="0" role="img" aria-roledescription="倒立振子の図" aria-label="レールの上の台車と振子。振子か台車の近くをクリックすると、クリックした側から反対側へ力を加える。左右の矢印キーで振子を、Shift と矢印キーで台車を押す"></svg>
         </div>
         <p class="sr" id="pf-live" aria-live="polite"></p>
         <div class="pushbar" role="group" aria-label="押す">
@@ -57,10 +57,10 @@ const pick = (L: readonly ParamDef[], ks: readonly string[]) =>
           <button type="button" class="tg" data-push="rod" data-dir="1" title="振子の先を左から押して、右へ倒す">振子 <span aria-hidden="true">→</span></button>
           <button type="button" class="tg" data-push="cart" data-dir="-1" title="台車を右から押して、左へ動かす"><span aria-hidden="true">←</span> 台車</button>
           <button type="button" class="tg" data-push="cart" data-dir="1" title="台車を左から押して、右へ動かす">台車 <span aria-hidden="true">→</span></button>
-          <button type="button" class="tg rst-sim" id="resetSim" title="初めの状態（振り上げるなら真下、振り上げないなら初めの傾き）から始め直す">最初から</button>
+          <button type="button" class="tg rst-sim" id="resetSim" title="初期状態（振り上げるなら真下、振り上げないなら初期の傾き）から始め直す">最初から</button>
         </div>
         <More id="g-fig" title="表示と押す強さの設定"><div class="ptab">
-          <ChoiceRow k="spd" name="再生の速さ" sub="図と波形の速さ。計算の刻みは変わらない" choices={SPEEDS.map((v) => [v, v === 1 ? '実時間' : `1/${Math.round(1 / v)}`] as const)} value={1} />
+          <ChoiceRow k="spd" name="再生速度" sub="図と波形の速さ。計算の刻みは変わらない" choices={SPEEDS.map((v) => [v, v === 1 ? '実時間' : `1/${Math.round(1 / v)}`] as const)} value={1} />
           <ParamRow d={PUSH} />
         </div></More>
       </Panel>
@@ -111,7 +111,7 @@ const pick = (L: readonly ParamDef[], ks: readonly string[]) =>
         <span slot="aux" class="aux">直近 10 s</span>
         <Scope id="sc1" label="角度と位置の時間波形" ch1="θ" vdPh="0.5°" ch1Title="振子の角度（真上が 0、右へ傾くと正）" ch2="x <b class='s-vd2 hw' data-ph='200 mm'></b>/div" ch2Title="台車の位置（中央が 0、右が正）" trig="AUTO" />
         <div class="sc2w">
-          <Scope id="sc2" label="力と電圧の時間波形" ch1="F" vdPh="0.5 N" ch1Title="駆動が台車を押す力" ch2="V <b class='s-vd2 hw' data-ph='0.5 V'></b>/div" ch2Title="モータの電圧（上限で切った値）" trig="AUTO" />
+          <Scope id="sc2" label="力と電圧の時間波形" ch1="F" vdPh="0.5 N" ch1Title="駆動が台車を押す力" ch2="V <b class='s-vd2 hw' data-ph='0.5 V'></b>/div" ch2Title="モータの電圧（上限で制限した値）" trig="AUTO" />
         </div>
       </Panel>
 

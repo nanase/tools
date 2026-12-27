@@ -1,10 +1,10 @@
-/** 1 本の送電の模型を組み立てる。左に風車、右に家、その間に電柱と 2 本の電線を置く */
+/** 1 本の送電の 3D モデルを組み立てる。左に風車、右に家、その間に電柱と 2 本の電線を置く */
 import { DEEP, Land } from './land';
 import type { V3 } from './math';
 import { cord, Shape, sag } from './shape';
 import { blades, bushing, type Device, field, HUB, house, INK, receiver, sender, tower, tree } from './things';
 
-/** 模型の長さ。0 が短く、3 が長い */
+/** 3D モデルの長さ。0 が短く、3 が長い */
 export type Size = 0 | 1 | 2 | 3;
 export interface WorldOptions {
   size: Size;

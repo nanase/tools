@@ -1,4 +1,4 @@
-/** 立体の図に重ねる印: 選んだ板の囲みと名前、1 枚だけ変えた板の点 */
+/** 立体図に重ねるマーク: 選んだ板の囲みと名前、1 枚だけ変えた板の点 */
 import { fitContext } from '@lib/gfx/canvas';
 import { kana } from './kinds';
 import type { Stage } from './scene';

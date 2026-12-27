@@ -11,7 +11,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     nm: '速さ',
     sym: '',
     name: '速さ',
-    sub: '1 秒に動く半音の数',
+    sub: '1 秒に変わる半音の数',
     unit: '半音/秒',
     min: 0.1,
     max: 8,
@@ -23,7 +23,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (v) => sig(v, 3), step: (v) => sig(v, 3), text: (v) => `${sig(v, 3)} 半音/秒` },
-    bad: '数を入れてください（例 0.5）',
+    bad: '数値を入力してください（例: 0.5）。',
     pre: [
       [0.25, '0.25'],
       [0.5, '0.5'],
@@ -49,7 +49,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (v) => sig(v, 3), step: (v) => sig(v, 3), text: (v) => `${sig(v, 3)} %` },
-    bad: '数を入れてください（例 100）',
+    bad: '数値を入力してください（例: 100）。',
     pre: [
       [0, '0'],
       [25, '25'],
@@ -75,7 +75,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (v) => sig(v, 3), view: dB, step: dB, text: (v) => `${dB(v)} dB` },
-    bad: '数を入れてください（例 -12）',
+    bad: '数値を入力してください（例: -12）。',
     pre: [
       [-30, '−30'],
       [-20, '−20'],
@@ -100,7 +100,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (v) => sig(v, 4), step: (v) => sig(v, 4), text: (v) => `${sig(v, 4)} Hz` },
-    bad: '数を入れてください（例 630）',
+    bad: '数値を入力してください（例: 630）。',
     pre: [
       [250, '250'],
       [630, '630'],
@@ -123,7 +123,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (v) => sig(v, 2), step: (v) => sig(v, 2), text: (v) => `${sig(v, 2)} オクターブ` },
-    bad: '数を入れてください（例 9）',
+    bad: '数値を入力してください（例: 9）。',
     pre: [
       [3, '3'],
       [5, '5'],

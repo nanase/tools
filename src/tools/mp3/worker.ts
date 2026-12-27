@@ -7,7 +7,7 @@ import { type Evaluation, evaluate, findDelay, type Spectrogram, shifted, spectr
 import { makeSource, type SrcName } from './sources';
 
 export type Job =
-  /** srcKey は頼んだ側の入力の番号で、準備の返事にそのまま付ける */
+  /** srcKey は依頼した側の入力の番号で、準備の応答にそのまま付ける */
   | { kind: 'gen'; srcKey: string; name: SrcName }
   | { kind: 'src'; srcKey: string; ch: Float32Array[] }
   | { kind: 'enc'; id: number; kbps: number; lp: number; capture: number }

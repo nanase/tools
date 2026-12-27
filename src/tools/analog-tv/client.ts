@@ -52,7 +52,7 @@ function start(gl: ScreenGL, loss: GLWatch): void {
   let need = true;
   /** 条件を替えた。動いていなければ、数画面ぶん先まで計算して結果を見せる */
   let stale = false;
-  /** 押した所の行と位置。計算は重いので、1 コマに 1 回だけ移る */
+  /** 押した位置の行と横の位置。計算は重いので、1 フレームに 1 回だけ移る */
   let want: [number, number] | null = null;
 
   const loop = frameLoop(

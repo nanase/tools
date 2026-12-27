@@ -108,14 +108,14 @@ export const ETA0 = 0.0045;
 
 /**
  * N 波の時間積分 F(τ) = P(τ − τ²/T)（0 ≤ τ ≤ T、外は 0）。
- * N 波 P(1 − 2τ/T) の原始関数で、両端で 0 になり連続。標本の区間で差を取ると、区間の平均（箱の低域通過）になる
+ * N 波 P(1 − 2τ/T) の原始関数で、両端で 0 になり連続。サンプルの区間で差を取ると、区間の平均（矩形窓のローパスフィルタ）になる
  */
 export const nIntegral = (tau: number, T: number, P: number): number =>
   tau <= 0 || tau >= T ? 0 : P * (tau - (tau * tau) / T);
 
 /**
- * N 波を標本の列に足す。t0 は先頭の衝撃が届く時刻 [標本]、T は継続時間 [標本]、P は山の高さ。
- * 各標本には区間 [n, n+1) の平均を足す（折り返しを抑える）
+ * N 波をサンプルの列に足す。t0 は先頭の衝撃が届く時刻 [サンプル]、T は継続時間 [サンプル]、P は山の高さ。
+ * 各サンプルには区間 [n, n+1) の平均を足す（折り返しを抑える）
  */
 export function addNWave(y: Float64Array, t0: number, T: number, P: number): void {
   const n0 = Math.max(0, Math.floor(t0)),
@@ -136,8 +136,8 @@ const nIntegral2 = (tau: number, T: number, P: number): number => {
 };
 
 /**
- * 時刻を幅 W [標本] にならした N 波を足す: 中心が t0 [標本] の幅 W の箱と N 波のたたみ込み（面積は N 波と同じ）。
- * 放電路の 1 本の線から届く N 波を、要素ごとの点ではなく、要素が受け持つ長さに広げて足す。
+ * 時刻を幅 W [サンプル] にならした N 波を足す: 中心が t0 [サンプル] の幅 W の箱と N 波のたたみ込み（面積は N 波と同じ）。
+ * 放電路の 1 本の線から届く N 波を、要素ごとの点ではなく、要素が占める長さに広げて足す。
  * 点のまま足すと、要素の間隔 Δt の列が 1/Δt の音（区間ごとに高さが変わり、さえずりのように聞こえる）を作る
  */
 export function addNWaveBox(y: Float64Array, t0: number, T: number, P: number, W: number): void {
@@ -158,7 +158,7 @@ export function addNWaveBox(y: Float64Array, t0: number, T: number, P: number, W
 }
 
 /**
- * 時刻の密度に足す: 中心が c [標本] の幅 W [標本] の箱（面積 P）を、標本の区間 [n, n+1) ごとの重なりで分ける。
+ * 時刻の密度に足す: 中心が c [サンプル] の幅 W [サンプル] の箱（面積 P）を、サンプルの区間 [n, n+1) ごとの重なりで分ける。
  * W が 1 より狭いときは幅 1 にする（区間の中の位置は、隣との分け方で残る）
  */
 export function addBox(x: Float64Array, c: number, P: number, W: number): void {
@@ -172,9 +172,9 @@ export function addBox(x: Float64Array, c: number, P: number, W: number): void {
 }
 
 /**
- * 時刻の密度 x（addBox で作る）と、継続時間 T [標本] の N 波のたたみ込みを y に足す（長さ len）。
+ * 時刻の密度 x（addBox で作る）と、継続時間 T [サンプル] の N 波のたたみ込みを y に足す（長さ len）。
  * 区間 [n, n+1) に一様に散った衝撃が、区間 [n+m, n+m+1) に足す平均は G(m+1) − 2G(m) + G(m−1)（G は nIntegral2）。
- * 1 ≤ m ≤ M−1 では 1 − 2m/T の 1 次式なので、窓の中の和 Σx と Σm·x を順にずらして 1 標本あたり定数の手間で求め、
+ * 1 ≤ m ≤ M−1 では 1 − 2m/T の 1 次式なので、窓の中の和 Σx と Σm·x を順にずらして 1 サンプルあたり定数の手間で求め、
  * 端の m = 0・M・M+1 だけ別に足す（M = ⌊T⌋）
  */
 export function convolveNWave(x: Float64Array, y: Float64Array, len: number, T: number): void {
@@ -182,7 +182,7 @@ export function convolveNWave(x: Float64Array, y: Float64Array, len: number, T: 
     G = (s: number) => nIntegral2(s, T, 1),
     tap = (m: number) => G(m + 1) - 2 * G(m) + G(m - 1);
   if (M < 2) {
-    /* 1 標本ほどの短い N 波はそのままたたみ込む */
+    /* 1 サンプルほどの短い N 波はそのままたたみ込む */
     const k = Array.from({ length: M + 2 }, (_, m) => tap(m));
     for (let n = 0; n < len; n++) for (let m = 0; m < k.length && m <= n; m++) y[n] += k[m] * x[n - m];
     return;

@@ -1,5 +1,5 @@
 /**
- * piano の計算の固定。strings（弦のスケーリング・調律）・soundboard（響板の模型）・hammer（衝突）・eig（結合したモード）・
+ * piano の計算の固定。strings（弦のスケーリング・調律）・soundboard（響板のモデル）・hammer（衝突）・eig（結合したモード）・
  * model（ピアノ 1 台の組み立てと打鍵 1 回）・engine の純粋な式（響板の渡し方・最小位相の FIR・定位）・file（MIDI から曲）・
  * score（声部・強弱・ペダル・演奏の出来事）・keys の式と Gliss・DamperLog・kbview の式・strgraph の目盛り。
  * 標本化周波数は 16 kHz にして重さを抑える。Engine（音を作るクラス）・Keys・KbCanvas・StrGraph（描画）・audio・synth・worker・worklet・
@@ -101,7 +101,7 @@ const specOf = (type: 'concert' | 'grand' | 'upright', stretch = true, unison = 
   const t = pianoTypeOf(type);
   return { type: t, board: { wood: 'spruce', area: t.area, h: 0.009, f1: t.f1 }, a4: 440, stretch, unison, hard };
 };
-/** 作った模型の置き場（同じ設定から同じものができる純粋な計算なので、場面をまたいで使い回す。中身は書き換えない） */
+/** 作ったモデルのキャッシュ（同じ設定から同じものができる純粋な計算なので、場面をまたいで使い回す。中身は書き換えない） */
 const pianos = new Map<string, Piano>();
 function pianoOf(type: 'concert' | 'grand' | 'upright', stretch = true): Piano {
   const k = `${type}${stretch}`;

@@ -1,9 +1,9 @@
 /**
  * ホワイトバランスのページの、写真から作る場面（public/white-balance/<id>.jpg）を作る。縮小に ffmpeg を使う。
  *
- *   bun run data:white-balance-photos <元の写真のフォルダ> [id ...]
+ *   bun run data:white-balance-photos <フォルダ> [id ...]
  *
- * 元の写真のフォルダはリポジトリの外のディレクトリで、画像生成で作った元の写真 <id>.png（約 1,600×1,000）を置く。
+ * フォルダはリポジトリの外に作り、画像生成で作った元の写真 <id>.png（約 1,600×1,000）を置く。
  * id を並べると、その場面だけを作り直す。元の写真の作り方は src/tools/white-balance/SOURCES.md。
  *
  * 作り方:

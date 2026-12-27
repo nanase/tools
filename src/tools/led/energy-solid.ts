@@ -155,7 +155,7 @@ export function gapText(g: G, k: Kind, x: number, y: number, narrow: boolean): {
   label(g, `${photonEnergy(k).toFixed(2)} eV`, x + 5, y + 14, { size: narrow ? 15 : 20, bold: true });
   return { right: x + w, bottom: y + h / 2 - 2 };
 }
-/** 縦の向きの印 */
+/** 縦の向きを示す矢印 */
 export function axis(g: G, x: number, y: number, narrow: boolean): void {
   g.strokeStyle = STAGE.sub;
   g.lineWidth = 1.5;

@@ -1,5 +1,5 @@
 /**
- * ハロのページの入口: 入力 → 光線の追跡（WebGL2、少しずつためる）→ 空の映像・名前・光路の図・計算結果
+ * ハロのページのエントリポイント: 入力 → 光線の追跡（WebGL2、少しずつ積算する）→ 空の映像・名前・光路の図・計算結果
  */
 
 import { watchGLLoss } from '@lib/gfx/context-loss';
@@ -50,8 +50,8 @@ const ORI_NAME: Record<Orient, string> = {
   random: 'ランダム',
   plate: '板',
   column: '柱',
-  parry: 'Parry',
-  lowitz: 'Lowitz',
+  parry: 'パリー',
+  lowitz: 'ローウィッツ',
 };
 const D = Math.PI / 180;
 
@@ -112,7 +112,7 @@ function showAge(): void {
 }
 showAge();
 
-/* ---------- 結晶の母集団 ---------- */
+/* ---------- 結晶の種類 ---------- */
 const clone = (ps: Population[]): Population[] => ps.map((p) => ({ ...p }));
 const valid = (x: unknown): x is Population[] =>
   Array.isArray(x) &&
@@ -180,7 +180,7 @@ const GP = new ParamGroup<PopKey>(
   { save: false },
 );
 
-/** 選んでいる母集団の値を行に出す（既定値はプリセットの同じ番号の母集団） */
+/** 選んでいる種類の値を行に表示する（既定値はプリセットの同じ番号の種類） */
 function loadRows(): void {
   const p = pops[sel],
     q = presetOf(presetKey).pops[sel] ?? p;
@@ -198,12 +198,12 @@ function loadRows(): void {
     GP.set(k, val[k][0], { silent: true });
   }
   GP.setOff('tilt', p.orient === 'random', 'ランダムでは使いません');
-  GP.setOff('rot', p.orient !== 'parry' && p.orient !== 'lowitz', 'Parry と Lowitz だけで使います');
+  GP.setOff('rot', p.orient !== 'parry' && p.orient !== 'lowitz', 'パリーとローウィッツだけで使います');
 }
 
-/** 母集団の名前（「板 50 %」） */
+/** 結晶の種類の名前（「板 50 %」） */
 const popName = (p: Population): string => `${ORI_NAME[p.orient]} ${sig(p.w, 3)} %`;
-/** 母集団のボタンと見出し、母集団が変わったときの描き直し */
+/** 結晶の種類のボタンと見出し、結晶の種類が変わったときの描き直し */
 function popChanged(rows = true): void {
   popBtns.forEach((b, i) => {
     const p = pops[i];
@@ -211,7 +211,7 @@ function popChanged(rows = true): void {
     if (!p) return;
     b.textContent = popName(p);
     b.setAttribute('aria-pressed', String(i === sel));
-    b.title = `母集団 ${i + 1}`;
+    b.title = `結晶の種類 ${i + 1}`;
   });
   addBtn.hidden = pops.length >= MAX_POP;
   txt('#one-cap', `${popName(pops[sel])} の設定`);
@@ -245,14 +245,14 @@ const canvas = $<HTMLCanvasElement>('#hvc'),
 let R: HaloRenderer | null = null;
 const notice = { msg, view: hv, busy };
 /* 文脈を失ったら、描くのをやめて理由を出す（写真と比べる欄と同じ）。準備の途中に失ったときは、準備の失敗としても届く（同じ文言）。
-   映像を 1 度も出していないなら、描いていないキャンバスが白く出て知らせが読めないので、キャンバスを隠す */
+   映像を 1 度も出していないなら、描いていないキャンバスが白く出てメッセージが読めないので、キャンバスを隠す */
 const glLoss = watchGLLoss(canvas, notice, {
   kept: () => R?.drawn ?? false,
   stop: () => {
     R = null;
     cancelAnimationFrame(raf);
     raf = 0;
-    /* 名前の札は映像の上に重ねているので、映像がないなら消す */
+    /* 名前のラベルは映像の上に重ねているので、映像がないなら消す */
     later('lab');
   },
 });
@@ -432,9 +432,9 @@ function stats(): void {
   const [a, u] = fmtN(R.rays);
   txt('#v-rays', `${a} ${u.replace(' 本', '')}`);
   html('#o-r', rv(a, u));
-  txt('#o-rs', R.rays >= R.maxRays ? 'ためる上限に到達' : 'ためながら描き直し中');
+  txt('#o-rs', R.rays >= R.maxRays ? '積算の上限に到達' : '積算しながら描画中');
   if (rate) html('#o-sp', rv(sig(rate / 1000, 3, true), 'M 本/s'));
-  txt('#o-sps', R.float32 ? 'この端末の GPU（WebGL2）' : 'この端末の GPU（WebGL2、16 bit でためる）');
+  txt('#o-sps', R.float32 ? 'この端末の GPU（WebGL2）' : 'この端末の GPU（WebGL2、16 bit で積算）');
 }
 
 /* ---------- 名前 ---------- */
@@ -445,8 +445,8 @@ let extra: Record<string, V3> = {},
 reserveHeight(
   $('#xcap'),
   FIG.flatMap((h) => [
-    `${h.cry}。太陽の光は錐面 13から入り、錐面 14から出ます。2 つの面のなす角は 120.0° で、プリズムと同じように光を曲げます。`,
-    `${h.cry}。太陽の光は錐面 13から入り、中で 錐面 15・底面 2 に反射してから、錐面 14から出ます。`,
+    `${h.cry}。太陽の光は錐面 13 から入り、錐面 14 から出ます。2 つの面のなす角は 120.0° で、プリズムと同じように光を曲げます。`,
+    `${h.cry}。太陽の光は錐面 13 から入り、中で錐面 15・底面 2 に反射してから、錐面 14 から出ます。`,
   ]),
 );
 function findExtra(): void {
@@ -527,7 +527,7 @@ function showRay(): void {
 }
 
 const figCache = new Map<string, FigRay | null>();
-/** 描いた図の控え。鍵は、図を決めるすべて（ハロ・高度・太陽と月・大きさ） */
+/** 描いた図のキャッシュ。キーは、図を決めるすべて（ハロ・高度・太陽と月・大きさ） */
 const svgCache = new Map<string, string>();
 /** いま置いている背景。高度を動かす間はほとんど変わらないので、変わったときだけ入れ替える */
 let back = '';
@@ -548,11 +548,11 @@ function drawFigure(): void {
   const xs = $('#xs'),
     xn = $('#xnone');
   if (!R2) {
-    /* 図と説明は隠しても場所を残す（光線のない高度へ動かしても下を動かさない）。知らせは図の場所に重ねる */
+    /* 図と説明は隠しても場所を残す（光線のない高度へ動かしても下を動かさない）。メッセージは図の場所に重ねる */
     $('#xs-f').innerHTML = '';
     xs.style.visibility = 'hidden';
     xn.hidden = false;
-    xn.textContent = none ?? `この高度では${name}へ向かう光線を見つけられませんでした`;
+    xn.textContent = none ?? `この高度では${name}へ向かう光線を見つけられませんでした。`;
     txt('#ray-path', '');
     $('#xcap').style.visibility = 'hidden';
     txt('#fs-cap', name);
@@ -635,7 +635,7 @@ function updateResults(): void {
     html('#o-il', e < -shadow ? '地球の影' : rv('薄明', ''));
     txt(
       '#o-ils',
-      `高さ ${sig(G.get('hc'), 3)} km の雲の真上が影に入るのは光源が約 −${fix(shadow, 1)}° より下（大気差を除く）`,
+      `高さ ${sig(G.get('hc'), 3)} km の真上の雲が影に入るのは光源が約 −${fix(shadow, 1)}° より下（大気差を除く）`,
     );
   } else {
     html('#o-il', rv(sig(y * 100, 3, true), '%'));

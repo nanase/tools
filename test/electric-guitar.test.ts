@@ -231,7 +231,7 @@ describe('フレーズ', () => {
   it('出来事はフレーズの長さに収まる', () => {
     for (const ph of PHRASES) for (const e of ph.ev) expect(e.b, ph.v).toBeLessThan(ph.bars * 4);
   });
-  it('くり返しの 2 回目も弾き、単音は他の弦を止める', () => {
+  it('繰り返しの 2 回目も弾き、単音は他の弦を止める', () => {
     const plucks: number[] = [],
       stops: number[] = [];
     const s = new Seq({

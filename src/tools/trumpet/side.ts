@@ -12,7 +12,7 @@ import { arc, f1, join, lerpT, mpIn, normals, OUT, P, type Pt, RIM, rect, ribbon
  * 写真は少し上・少し前から写っているので、縦の円柱（ケース・キャップ・ボタン）の上下の縁は手前の弧、手前へ出る
  * 第 2 抜差しの輪は斜めの楕円で描く。ベルは少し奥を向くので開口の中は見えず、縁は楕円に見える（手前の半分はすべて、
  * 奥の半分は胴に隠れるまで）。縁の内側は、ほかの管と同じく気柱を透かして描く。金属には左上からの光の明るい筋と
- * 暗い帯を重ねる（style.css の t-hl・t-sh・t-gl）
+ * 暗い部分を重ねる（style.css の t-hl・t-sh・t-gl）
  */
 export const SIDE_VIEW = '-10 -42 985 362';
 const PXM = 1.73;
@@ -160,7 +160,7 @@ const s2Pts = () =>
   smooth([S2.u0, at(S2.u0, S2.du, 7), at(S2.u0, S2.du, 14), S2.u1, ...S2.bend, S2.l1, at(S2.l0, S2.dl, 8), S2.l0], 4);
 /** 第 2 抜差しの管の外の半幅（手前の曲がりほど太く写る） */
 const s2Hw = (p: Pt) => 10.3 + 1.7 * Math.min(1, Math.max(0, (395 - p[0]) / 20));
-/** 帯（ribbon と同じ）の両端を、半幅 × b の楕円の半分で閉じる（斜めに手前へ出る管の口） */
+/** リボン形（ribbon と同じ）の両端を、半幅 × b の楕円の半分で閉じる（斜めに手前へ出る管の口） */
 const ribbonE = (pts: Pt[], hw: (p: Pt) => number, b: number) => {
   const nm = normals(pts),
     w = pts.map(hw),
@@ -181,9 +181,9 @@ const ribbonE = (pts: Pt[], hw: (p: Pt) => number, b: number) => {
   return `M${[...L, ...cap(pts.length - 1, 0), ...R.reverse(), ...cap(0, Math.PI)].map((p) => P(p[0], p[1])).join('L')}Z`;
 };
 
-/** 光の向き（左上）。陰影の明るい筋は光に向いた側、暗い帯は反対側に付ける */
+/** 光の向き（左上）。陰影の明るい筋は光に向いた側、暗い部分は反対側に付ける */
 const LIGHT: Pt = [-0.32, -0.95];
-/** 中心線に沿った帯（法線の向きに a〜b）。null を返した点と、帯が中心線の反対の側へ移る点で帯を切る */
+/** 中心線に沿ったリボン形（法線の向きに a〜b）。null を返した点と、リボン形が中心線の反対の側へ移る点で切る */
 function strip(pts: readonly Pt[], ab: (p: Pt, n: Pt) => readonly [number, number] | null): string {
   const nm = normals(pts as Pt[]);
   let d = '',
@@ -218,9 +218,9 @@ function strip(pts: readonly Pt[], ab: (p: Pt, n: Pt) => readonly [number, numbe
 type Width = number | ((p: Pt) => number);
 const W = (w: Width, p: Pt) => (typeof w === 'number' ? w : w(p));
 /**
- * 管の陰影（hl 明るい筋、sh 暗い帯）。inner が 0 なら中まで金属の管（押していない抜差しなど）で、光の側の
- * 半幅の 4 割の高さに筋と縁の細い光、反対の縁に帯を付ける。inner があれば気柱の外の壁（inner〜hw）だけに付ける。
- * 管が光の向きに沿う所では帯を細くして切り、反対の側から付け直す
+ * 管の陰影（hl 明るい筋、sh 暗い部分）。inner が 0 なら中まで金属の管（押していない抜差しなど）で、光の側の
+ * 半幅の 4 割の高さに筋と縁の細い光、反対の縁に暗い部分を付ける。inner があれば気柱の外の壁（inner〜hw）だけに付ける。
+ * 管が光の向きに沿う所では暗い部分を細くして切り、反対の側から付け直す
  */
 function shade(pts: readonly Pt[], hw: Width, inner: Width = 0): { hl: string; sh: string } {
   const side = (n: Pt) => n[0] * LIGHT[0] + n[1] * LIGHT[1],
@@ -261,8 +261,8 @@ function shade(pts: readonly Pt[], hw: Width, inner: Width = 0): { hl: string; s
   return { hl, sh };
 }
 /**
- * 縦の円柱（ピストンのケース・キャップ）の側面の縦の帯: 上の中心 c0・半幅 rx0、下の中心 c1・半幅 rx1。帯の上下は手前の弧
- * y0 + ry0·√(1−u²)、y1 + ry1·√(1−u²)（u は左の縁 −1 から右の縁 1 の位置）。us は帯ごとの u の範囲
+ * 縦の円柱（ピストンのケース・キャップ）の側面の縦の陰影: 上の中心 c0・半幅 rx0、下の中心 c1・半幅 rx1。陰影の上下は手前の弧
+ * y0 + ry0·√(1−u²)、y1 + ry1·√(1−u²)（u は左の縁 −1 から右の縁 1 の位置）。us は陰影ごとの u の範囲
  */
 function cyl(
   c0: number,
@@ -319,7 +319,7 @@ const spline = (c: readonly Pt[], n = 6): Pt[] => {
   }
   return out;
 };
-/** 中心線と、点ごとの半幅（端から端へ線形に補う）で帯を作る */
+/** 中心線と、点ごとの半幅（端から端へ線形に補う）でリボン形を作る */
 const taper = (c: readonly Pt[], w: readonly number[], caps: readonly [boolean, boolean] = [false, false]) => {
   const pts = spline(c),
     m = new Map<Pt, number>(),
@@ -372,7 +372,7 @@ const S = (() => {
   /* ピストンのケースの間（高さ y でのケースの胴の縁から縁） */
   const gapsAt = (y: number) => [0, 1].map((i): [number, number] => [cx(i, y) + caseHw(y), cx(i + 1, y) - caseHw(y)]);
   /*
-   * 斜めに手前へ出る管の輪: 口 p から向き d に t0〜t1、管の半幅 hw より e だけ太い帯。輪の縁は管の断面の楕円の
+   * 斜めに手前へ出る管の輪: 口 p から向き d に t0〜t1、管の半幅 hw より e だけ太い輪。輪の縁は管の断面の楕円の
    * 手前の半分（ケースの側へ半径の 0.55 倍膨らむ）。t0 の端は輪の外の縁、t1 の端は管が出てくる縁（輪の端の面の段）
    */
   const obRing = (p: Pt, d: Pt, t0: number, t1: number, hw: number, e: number) => {
@@ -463,7 +463,7 @@ const S = (() => {
         cyl(d, d, CAPL.rx, CAPL.rx, CAPL.y0, CAPL.y1, CAPL.ry0, CAPL.ry1, us)
       );
     }).join('');
-  /* ピストンのケースの帯（ふくらんだ輪）: 上下の手前の弧の中心の高さ、縦の半径 */
+  /* ピストンのケースのふくらんだ輪: 上下の手前の弧の中心の高さ、縦の半径 */
   const BAND = { y0: 171.8, y1: 176.5, ry: 6.4 };
   const bandAt = (i: number) => {
     const c = cx(i, 174),
@@ -471,7 +471,7 @@ const S = (() => {
     return `M${P(c - rx, BAND.y0)}A${f1(rx)} ${BAND.ry} 0 0 0 ${P(c + rx, BAND.y0)}L${P(c + rx, BAND.y1)}A${f1(rx)} ${BAND.ry} 0 0 1 ${P(c - rx, BAND.y1)}Z`;
   };
   return {
-    /* 奥: ベル管の下の管（第 1 ピストンから曲がりまで）・ベルの曲がり・ベル管を 1 本の帯で（継ぎ目の線を出さない） */
+    /* 奥: ベル管の下の管（第 1 ピストンから曲がりまで）・ベルの曲がり・ベル管を 1 本のリボン形で（継ぎ目の線を出さない） */
     bell: (() => {
       /* 縁の面で縦の線を出さないよう、終わりは縁の楕円の手前の半分の弧でつなぐ */
       const pts = join(seg(VX[0], Y_LOW, BOW.x, Y_LOW, 4), bellPts()),
@@ -512,7 +512,7 @@ const S = (() => {
         { rx, k0, k1, rk } = CAPL;
       return front(c, k0, rx, rk) + front(c, k1, rx, rk) + knurlLines(c, rx, k0, k1, rk, rk, 6);
     }).join(''),
-    /* ピストンのケース: 胴（下ほど細い）、光の縦の帯、帯（ふくらんだ輪）、上のキャップ（上の面・ローレット）、フェルト、軸の受け */
+    /* ピストンのケース: 胴（下ほど細い）、縦の光の筋、ふくらんだ輪、上のキャップ（上の面・ローレット）、フェルト、軸の受け */
     casings: VX.map((_, i) => caseBody(i)).join(''),
     casingsHl: caseStrips([
       [-0.66, -0.4],
@@ -718,7 +718,7 @@ const S = (() => {
 
 /** 図の描く順: 形（class・d・部品の名前）か、気柱の層（9 段の色の path を置く）。ピストンのボタンと文字はこの後 */
 export type SideItem = { cls: string; d: string; name: string } | { air: AirLayer };
-/** 部品の名前（図の上で指したときの説明）。陰影の帯は、その部品の名前にする */
+/** 部品の名前（図の上で指したときの説明）。陰影は、その部品の名前にする */
 const NAMES: Record<keyof typeof S, string> = {
   bell: 'ベル管（下の管・ベルの曲がり・ベル）',
   bellHl: 'ベル管',
@@ -735,8 +735,8 @@ const NAMES: Record<keyof typeof S, string> = {
   casings: 'ピストンのケース',
   casingsHl: 'ピストンのケース',
   casingsSh: 'ピストンのケース',
-  bands: 'ピストンのケースの帯',
-  bandsHl: 'ピストンのケースの帯',
+  bands: 'ピストンのケースの輪',
+  bandsHl: 'ピストンのケースの輪',
   caps: 'ピストンのケースのキャップ',
   capsHl: 'ピストンのケースのキャップ',
   capsSh: 'ピストンのケースのキャップ',
@@ -894,7 +894,7 @@ export const SIDE_TEXT: SideText[] = [
 ];
 
 /**
- * ピストンのボタン（押し具合 0〜1 で 19 px 下がる）: 軸・ボタン・真珠・押した印。ボタンは少し上から見た円盤で、
+ * ピストンのボタン（押し具合 0〜1 で 19 px 下がる）: 軸・ボタン・真珠・押したことを示すマーク。ボタンは少し上から見た円盤で、
  * 上の面の奥の弧・側面・手前の下の弧と、上の面の手前の縁の線。軸の下の端はフェルトの中の受けへ手前の弧で入る
  */
 export function keyShapes(press: readonly number[]): {
@@ -931,7 +931,7 @@ export const AIR_LAYERS = ['b', 'v', 'm', 'f'] as const;
 export type AirLayer = (typeof AIR_LAYERS)[number];
 
 /**
- * 気柱の区間: 中心線、内側の半幅、層、管の模型の要素と位置（Bore.pressureAt の el と s の範囲）。
+ * 気柱の区間: 中心線、内側の半幅、層、管のモデルの要素と位置（Bore.pressureAt の el と s の範囲）。
  * ピストンの組ごとに通り道が変わる（押したピストンは抜差しを回る）
  */
 interface AirPiece {
@@ -942,7 +942,7 @@ interface AirPiece {
   s0: number;
   s1: number;
 }
-/** 気柱の 1 つの四角（帯の 1 区切り）: 形、層、要素と位置 */
+/** 気柱の 1 つの四角（リボン形の 1 区切り）: 形、層、要素と位置 */
 export interface AirQuad {
   d: string;
   layer: AirLayer;

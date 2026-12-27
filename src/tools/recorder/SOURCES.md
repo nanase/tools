@@ -18,7 +18,7 @@
 
 ### 歓喜の歌
 
-ベートーヴェン「交響曲 第 9 番」作品 125 から。始めの 8 小節の旋律を下の楽譜と照らし合わせた。
+ベートーヴェン「交響曲 第 9 番」作品 125 から。最初の 8 小節の旋律を下の楽譜と照らし合わせた。
 
 - 出典: [Mutopia Project の楽譜](https://www.mutopiaproject.org/ftp/BeethovenLv/ode/ode.ly)
 - 入力: Peter Chubb

@@ -64,7 +64,7 @@ export const SPOTS = [
   { v: 'geyser', name: '間欠泉', inflow: USUAL.inflow, heat: USUAL.heat },
   { v: 'pool', name: '温泉', inflow: 11, heat: 0.12e6 },
   { v: 'spouter', name: '噴き続ける泉', inflow: 0.35, heat: 0.25e6 },
-  { v: 'steam', name: '蒸気', inflow: 0.35, heat: 1.2e6 },
+  { v: 'steam', name: '噴気孔', inflow: 0.35, heat: 1.2e6 },
 ] as const satisfies readonly { v: Kind; name: string; inflow: number; heat: number }[];
 
 export const KIND_WORDS: Readonly<Record<Kind, { name: string; text: string }>> = {
@@ -76,13 +76,13 @@ export const KIND_WORDS: Readonly<Record<Kind, { name: string; text: string }>> 
     name: '間欠泉',
     text: '上の水が重しになって深い所の沸騰を抑え、しぶきで重しが減ると一斉に沸いて噴き上がります。',
   },
-  steam: { name: '蒸気', text: '流れ込む水がすぐに沸いてなくなり、蒸気だけが出続けます。' },
+  steam: { name: '噴気孔', text: '流れ込む水がすぐに沸いてなくなり、蒸気だけが出続けます。' },
   spouter: {
     name: '噴き続ける泉',
     text: '沸いた水が小さなしぶきになって出続けるので、噴き上がるほどの熱は溜まりません。',
   },
 };
-export const NO_SIDE = 'この模型では、横の空洞の泡がないとしぶきが上がらず、噴出のきっかけができません。';
+export const NO_SIDE = 'このモデルでは、横の空洞の泡がないとしぶきが上がらず、噴出のきっかけができません。';
 
 /** 場面の説明 */
 export const SCENE_WORDS: Readonly<Record<Phase, string>> = {

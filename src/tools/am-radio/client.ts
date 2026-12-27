@@ -1,5 +1,5 @@
 /**
- * AM ラジオのページの入口。条件（setup.ts の Setup）を操作（controls.ts・handles.ts・時刻のグラフ・向きの図）が変え、
+ * AM ラジオのページのエントリポイント。条件（setup.ts の Setup）を操作（controls.ts・handles.ts・時刻のグラフ・向きの図）が変え、
  * 変わったら受信の様子を求め直して（solve）、音（player.ts）・測定（lab.ts）・絵（stage.ts・time-chart.ts・dial.ts・way.ts・charts.ts）へ渡す
  */
 import { addTip, initToolPage } from '@lib/page/tool-page';
@@ -47,7 +47,7 @@ for (const btn of $$<HTMLButtonElement>('.am-page .qbtn[aria-controls]')) {
 const BASE = import.meta.env.BASE_URL;
 /** 場面から離れた */
 const FREE = -1;
-/** 止めている間の断片に使う番組の長さ [標本]（still() が回す分と、先の 1 まとまり） */
+/** 止めている間の断片に使う番組の長さ [サンプル]（still() が回す分と、先の 1 まとまり） */
 const STILL_SAMPLES = STILL_BLOCKS * BLOCK + BLOCK;
 
 /* ---------- 保存した設定 ---------- */
@@ -156,7 +156,7 @@ let clip: Float32Array | null = null,
   clipNo = 0,
   askMeasure = false,
   askStill = false,
-  /** 条件の番号。条件を変えるたびに進め、前の条件の測定と図の返事を捨てる（早送りの時刻の進みでは進めない） */
+  /** 条件の番号。条件を変えるたびに進め、前の条件の測定と図の応答を捨てる（早送りの時刻の進みでは進めない） */
   cond = 0,
   /** 最後に頼んだ計算の中身。Worker が落ちたら頼み直す */
   asked = { measure: false, still: false },
@@ -242,7 +242,7 @@ async function loadClip(): Promise<void> {
 /* ---------- 音源と再生 ---------- */
 const panel = new SourcePanel({
   prefix: 'am',
-  lost: () => (player.lost ? `${player.lost}の音源を読み込めません。` : ''),
+  lost: () => (player.lost ? `${player.lost}の音源を読み込めませんでした。` : ''),
   player,
   onSource: () => {
     if (player.source !== 'file') keep('track', player.source, DEF_TRACK);

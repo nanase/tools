@@ -14,7 +14,7 @@ export const ECC_CHOICES: readonly [Ecc, string, string][] = [
   ['H', 'H 30%', '符号語の約 30 % まで訂正'],
 ];
 export const MODE_CHOICES: readonly [Mode | 'auto', string, string][] = [
-  ['auto', '自動', '符号化できるモードのうち、ビット列がいちばん短くなるもの'],
+  ['auto', '自動', '符号化できるモードのうち、ビット列が最も短くなるもの'],
   ['num', '数字', '0〜9 だけ。3 文字を 10 ビットにする'],
   ['alnum', '英数字', '0〜9・A〜Z・空白と $ % * + - . / : の 45 文字。2 文字を 11 ビットにする'],
   ['byte', 'バイト', '文字を UTF-8 のバイトにして、1 バイトを 8 ビットにする'],
@@ -54,7 +54,7 @@ export const VER: ParamDef = {
   sign: 'nonneg',
   notation: 'plain',
   inputmode: 'decimal',
-  bad: '0〜40 の整数を入れてください（0 は自動）',
+  bad: '0〜40 の整数を入力してください（例: 5）。0 は自動です。',
   fix: (v) => (Number.isInteger(v) ? null : [Math.round(v), '整数に丸めました']),
   format: {
     input: (v) => String(v),

@@ -127,7 +127,7 @@ export const ALGOS: readonly { nm: string; a: readonly Algo[] }[] = [
       {
         k: 'colevishkin',
         nm: 'コール・ヴィシュキンの彩色',
-        d: '輪の隣どうしが違う色になる塗り分け',
+        d: '環状に並ぶ頂点の隣どうしが違う色になる塗り分け',
         n: '頂点の数',
         c: '通信の回数',
         make: () => lstar(N()),

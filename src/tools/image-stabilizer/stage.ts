@@ -1,4 +1,4 @@
-/** カメラの切断模型を、撮影の揺れのとおりに傾けて描く。揺れと部品の動きは誇張する */
+/** カメラの切断モデルを、撮影の揺れのとおりに傾けて描く。揺れと部品の動きは誇張する */
 import { fitContext, pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import type { Pose } from '@lib/ui/turn';
 import { apply, lookAt, type M4, multiply, perspective, rotationX, rotationY, translation, type V3 } from './matrix';
@@ -9,7 +9,7 @@ import { type Axis2, sample, stuck } from './shake';
 import type { Shoot } from './shoot';
 
 const D2R = Math.PI / 180;
-/** 模型の座標から世界へ。レンズは左を向き、手前が模型の x */
+/** モデルの座標から世界へ。レンズは左を向き、手前がモデルの x */
 const BASE: M4 = new Float32Array([0, -1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0, 0, 0, 1]);
 /** 開いたときの視点と、回せる範囲 */
 export const HOME: Pose = { yaw: 0.62, pitch: 0.42 };
@@ -32,7 +32,7 @@ const tilt = (a: Axis2): M4 =>
     translation(0, 0, PIVOT),
     multiply(multiply(rotationY(-a[0] * D2R), rotationX(-a[1] * D2R)), translation(0, 0, -PIVOT)),
   );
-/** 模型を角度 a だけ傾けたとき、遠くの光の集まる所がセンサーの上で動く量 [mm] */
+/** モデルを角度 a だけ傾けたとき、遠くの光の集まる所がセンサーの上で動く量 [mm] */
 function slip(a: Axis2): Axis2 {
   const m = tilt(a),
     f = Z.front + 7;
@@ -49,7 +49,7 @@ export function boost(s: Shoot): number {
 export interface Place {
   w: number;
   h: number;
-  /** 模型の中心を置く横の位置 [px] と、名前を置ける右の端 [px] */
+  /** モデルの中心を置く横の位置 [px] と、名前を置ける右の端 [px] */
   cx: number;
   right: number;
 }

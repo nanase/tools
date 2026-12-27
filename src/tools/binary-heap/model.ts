@@ -1,5 +1,5 @@
 /**
- * 二分ヒープのページの模型。操作の列を実行して、1 手ごとのコマを記録する。図と音は記録を再生する。
+ * 二分ヒープのページのモデル。操作の列を実行して、1 手ごとのコマを記録する。図と音は記録を再生する。
  * 格納とソートは別の工程で、回数もそれぞれ 0 から数える。
  * 比較は値を比べた数、移動は要素かポインタを書き込んだ数（交換は 1 回）である
  */
@@ -94,7 +94,7 @@ const HOW: Record<Kind, Record<OpKey, string>> = {
   binomial: {
     add: '同じ大きさの木をつなぐ',
     peek: '木の根を全部見る',
-    pop: '最良の根を出し、木をつなぎ直す',
+    pop: '最優先の根を出し、木をつなぎ直す',
     change: '変えた場所から上へ',
     build: '1 個ずつ順に追加',
   },
@@ -106,10 +106,10 @@ const HOW: Record<Kind, Record<OpKey, string>> = {
     build: '1 個ずつ順に追加',
   },
   fib: {
-    add: '根の列に足すだけ',
-    peek: '最良の根を見るだけ',
-    pop: '最良の根を出し、同じ大きさの木をつなぐ',
-    change: '切り離して根の列へ',
+    add: '根のリストに加えるだけ',
+    peek: '最優先の根を見るだけ',
+    pop: '最優先の根を出し、同じ大きさの木をつなぐ',
+    change: '切り離して根のリストへ',
     build: '1 個ずつ順に追加',
   },
   array: {
@@ -209,7 +209,7 @@ class Sim {
   private readonly r: () => number;
   /** 配列に入れるヒープと配列の中身 */
   h: number[] = [];
-  /** ポインタでつなぐヒープの木: 根の列・子の列・親・左傾ヒープの右の高さ・フィボナッチヒープの印 */
+  /** ポインタでつなぐヒープの木: 根の列・子の列・親・左傾ヒープの右の高さ・フィボナッチヒープのマーク */
   private roots: number[] = [];
   private readonly kids = new Map<number, number[]>();
   private readonly up = new Map<number, number>();
@@ -542,7 +542,7 @@ class Sim {
   /** フィボナッチヒープ: 最良の根だけ更新する */
   private compareBest(id: number): void {
     this.cmp++;
-    this.emit(`最良の根 ${this.V(this.best)} と比較`, [this.best, id]);
+    this.emit(`最優先の根 ${this.V(this.best)} と比較`, [this.best, id]);
     if (this.better(id, this.best)) this.best = id;
   }
   private pop(): void {
@@ -755,7 +755,7 @@ class Sim {
         this.roots.push(this.next++);
         this.mov++;
       }
-      this.emit('残りを全部 1 個ずつの木へ', [], fresh);
+      this.emit('残りを 1 個だけの木に分ける', [], fresh);
       const q = [...this.roots];
       while (q.length > 1) q.push(this.meld(q.shift() as number, q.shift() as number));
       return;

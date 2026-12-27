@@ -1,5 +1,5 @@
 /**
- * 断面で切った立体の模型の道具。手前の面 y = 0 が今までの断面図と同じ位置で、奥（y が正）は右上へずらして描く。
+ * 断面で切った立体を描く関数。手前の面 y = 0 が今までの断面図と同じ位置で、奥（y が正）は右上へずらして描く。
  * 面ごとに向きで明るさを変え、輪郭線は引かない
  */
 
@@ -433,7 +433,7 @@ export const WATER = {
   top: () => pick('#b5e9ef', '#5cbdcf'),
 };
 export const solid = (g: G, c: Ctx, dx = 0.42, dz = 0.3): Solid => ({ g, V: c.V, dx, dz });
-/** 模型の後ろのまるい明かり */
+/** 3D モデルの後ろの丸い明かり */
 export function stage(g: G, W: number, H: number): void {
   g.fillStyle = lin(
     g,

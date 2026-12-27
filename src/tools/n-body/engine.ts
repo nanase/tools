@@ -5,7 +5,7 @@
  * 'L': 質量のある天体が 100 を超えるとき。すべてを Leapfrog（KDK）と八分木で進める。
  *      星の雲・円盤の質量のある粒子があるときは、刻みを毎段 0.1 √(ε / |a|) まで縮める。
  *      軟化のない天体どうしの接近でも縮め、ぶつかれば合体させる
- * 手伝い（helper）は、木を作って受け持ちのまとまりの加速度を返す（'a'）か、受け持ちの星を進めて返す（'t'）
+ * 補助の Worker（helper）は、木を作って担当のまとまりの加速度を返す（'a'）か、担当の星を進めて返す（'t'）
  */
 import {
   bsInit,
@@ -597,7 +597,7 @@ export class Engine {
   }
 }
 
-/** 手伝いの口を受け持つ（Worker の中で呼ぶ） */
+/** 補助の Worker のポートを処理する（Worker の中で呼ぶ） */
 export function helper(port: PortLike): void {
   const H = mkSys(0, 1);
   let X: Float64Array = new Float64Array(0);

@@ -2,7 +2,7 @@
 :root{--mp3-o:#b3123f}
 @media (--dark){:root{--mp3-o:#ff6f8c}}
 
-/* 枠の並び: 図と操作 → しくみ → 式 */
+/* パネルの順序: 図と操作 → しくみ → 式 */
 @media (--pc){
   #mp3-page{grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);align-items:start}
   .a-how,#mp3-page .a-thy{grid-column:1/-1}

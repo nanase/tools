@@ -1,4 +1,4 @@
-/** 立体の図を描く（WebGL2）。不透明な物を描いてから、奥から順に透明な板と波を重ねる */
+/** 立体図を描く（WebGL2）。不透明な物を描いてから、奥から順に透明な板と波を重ねる */
 import { getGL2 } from '@lib/gfx/gl';
 import { programReady, startProgram } from '@lib/gfx/gl-program';
 import { type Mesh, STRIDE } from './mesh';

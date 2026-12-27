@@ -190,7 +190,7 @@ export function withBands(c: Code, n: Bands): { code: Code; note: string } | { e
     v = v2;
   }
   const e = encode(v, n === 4 ? 2 : 3);
-  if (!e) return { error: `${fmt(v, 'Ω', 6)} は ${n} 本帯では表せません（5・6 本帯は 0.1 Ω 以上）` };
+  if (!e) return { error: `${fmt(v, 'Ω', 6)} は ${n} 本帯では表せません（5・6 本帯は 0.1 Ω 以上）。` };
   let tol = c.tol;
   if (n > 4 && tol === 'no') {
     tol = 'br';

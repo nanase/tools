@@ -1,5 +1,5 @@
 /**
- * 立体の図の、見る向き・影の範囲・文字の置き場所（DOM に依存しない）。
+ * 立体図の、見る向き・影の範囲・文字の置き場所（DOM に依存しない）。
  * どちらの図も、横と縦を傾けずに奥行きだけを斜めにずらして写す。SVG の図と同じ座標なので、文字と押せる所をそのまま重ねられる
  */
 import { dot, unit, type V3 } from './mesh';
@@ -7,7 +7,7 @@ import { MP_VIEW, rect } from './shapes';
 import { SIDE_VIEW, VX } from './side';
 
 export interface View {
-  /** 図の中心に来る点（模型の座標） */
+  /** 図の中心に来る点（モデルの座標） */
   at: V3;
   /** 図の幅・高さ */
   w: number;
@@ -52,7 +52,7 @@ export const SIDE_TOWARD: V3 = (() => {
   return [c[0], -c[1], c[2]];
 })();
 
-/** 模型の点が写る、全体の図の SVG の座標 */
+/** モデルの点が写る、全体の図の SVG の座標 */
 export const sideAt = (p: V3): readonly [number, number] => {
   const { r, u } = basis(SIDE_SOLID),
     { at } = SIDE_SOLID,
@@ -89,7 +89,7 @@ export const SOLID_NUM = VX.map((x, i) => {
   return { t: String(i + 1), x: f1(a), y: f1(b + 4) };
 });
 
-/** ピストンの押せる所（caps）・指しているときに縁を出すボタンの上の面（pearls）・押した印（marks）。押し具合 0〜1 で 19 px 下がる */
+/** ピストンの押せる所（caps）・指しているときに縁を出すボタンの上の面（pearls）・押したことを示すマーク（marks）。押し具合 0〜1 で 19 px 下がる */
 export function solidKeys(press: readonly number[]): { caps: string[]; pearls: string[]; marks: string[] } {
   const at = VX.map((x, i) => sideAt([x, 74 + 19 * press[i], 0]));
   return {

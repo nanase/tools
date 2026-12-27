@@ -313,7 +313,7 @@ export function toLocal(o: Part, x: number, y: number): [number, number] {
     dy = y - o.y;
   return [c * dx + s * dy, -s * dx + c * dy];
 }
-/** 部品を囲む円の半径（選んだ印の輪） */
+/** 部品を囲む円の半径（選択中を示す輪） */
 export function radius(o: Part): number {
   if (o.t === 'beam') return Math.max(26, o.w / 2 + 8);
   if (o.t === 'laser' || o.t === 'lamp') return 24;
@@ -574,7 +574,7 @@ export function trace(
 
 /**
  * 光源から出す光線。白色光は 400〜700 nm から一様に波長を選ぶ。
- * 強さは、図の上で光の帯の明るさが光線の数によらないように決める（幅 1 あたり k）
+ * 強さは、図の上で光の束の明るさが光線の数によらないように決める（幅 1 あたり k）
  */
 export function emit(
   o: Part,

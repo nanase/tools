@@ -1,5 +1,5 @@
 /**
- * 原理の枠: 1 フーリエ変換では「いつ」が消える・2 短い波を重ねて掛けて足す・4 隣り合う 2 つの平均と差
+ * 原理のパネル: 1 フーリエ変換では「いつ」が消える・2 短い波を重ねて掛けて足す・4 隣り合う 2 つの平均と差
  */
 
 import { perfNow } from '@lib/num/clock';
@@ -61,7 +61,7 @@ function paintScalo(cv: HTMLCanvasElement, lut: Uint8Array, m: Scalo, mask?: Uin
   ctx.putImageData(img, 0, 0);
 }
 
-/** スカログラムの目盛り（周波数と時間）と枠 */
+/** スカログラムの目盛り（周波数と時間）と枠線 */
 function scaloAxes(svg: SVGSVGElement): void {
   const g = el('g');
   for (const f of [2, 4, 8, 16, 32, 64, 128])
@@ -199,7 +199,7 @@ export function initSlide(): void {
       el('line', { class: 'gl', x1: 0, y1: 28, x2: W, y2: 28 }),
       el('text', { x: -6, y: 32, 'text-anchor': 'end' }, 'x × ψ'),
     );
-    /* 合計: スカログラムの 1 番明るい所で 1。棒の色はスカログラムの同じ所の色 */
+    /* 合計: スカログラムの 1 番明るい点で 1。バーの色はスカログラムの同じ位置の色 */
     gs.replaceChildren(
       el('rect', { class: 'gb', x: 0, y: 3, width: W, height: 16 }),
       el('rect', {
@@ -220,7 +220,7 @@ export function initSlide(): void {
       '#sl-rd',
       `t ${(u / PN).toFixed(2)} s  ${f.toFixed(fd)} Hz  幅 ${(4 * s * 1000).toFixed(0)} ms  合計 ${v.toFixed(2)}`,
     );
-    /* スカログラムの印: 位置の縦線、幅の帯（±2s）、丸 */
+    /* スカログラムのマーク: 位置の縦線、幅の範囲（±2s）、丸 */
     const mx = ((u + 0.5) / PN) * W,
       my = yOfJ(S.j);
     mark.replaceChildren(
@@ -345,7 +345,7 @@ export function initHaar8(): void {
       /** 触れているマスの組の番号（平均かその段の差のとき） */
       hk = h && h.r >= 1 && h.i < 2 * R[h.r].na ? h.i % R[h.r].na : -1;
     svg.replaceChildren(el('text', { x: -8, y: TOP + BH - 2, 'text-anchor': 'end' }, 'x'));
-    /* 段 0: 8 本の棒（上下に引いて変える） */
+    /* 段 0: 8 本のバー（上下にドラッグして変える） */
     x.forEach((v, i) => {
       const hl = h?.r === 1 && hk >= 0 && Math.floor(i / 2) === hk;
       svg.append(
@@ -400,7 +400,7 @@ export function initHaar8(): void {
       txt('#h8-rd', `0 にした差 ${nz} / 7  復元の誤差 最大 ${fn(err)}`);
     } else txt('#h8-rd', '');
   }
-  /* 棒を上下に引く・マスに触れる */
+  /* バーを上下にドラッグする・マスに触れる */
   let drag = -1;
   const pick = (e: PointerEvent) => {
     const t = (e.target as Element).closest<SVGGElement>('g.h8c');

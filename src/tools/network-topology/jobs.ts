@@ -50,7 +50,7 @@ export function* work(m: Job): Generator<Reply> {
   }
 }
 
-/** Worker からの返事。null は終わり */
+/** Worker からの応答。null は終わり */
 export type FromWorker = Reply | null;
 
 /** メインスレッドで計算するとき、パケットの数をこの割合に減らす */

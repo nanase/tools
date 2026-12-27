@@ -1,4 +1,4 @@
-/** 立体の図の見る範囲。板が細くなりすぎる幅では一部だけを写し、下の小さな図で左右に動かす */
+/** 立体図の見る範囲。板が細くなりすぎる幅では一部だけを映し、下の小さな図で左右に動かす */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { OWN, PICKED } from './marks';
 import type { Stage } from './scene';

@@ -38,19 +38,19 @@
       ord: "なし"
     }
   },
-  defs: ["chain チェイン法 chain lin 0.75 0.75 Java の HashMap・C++ の unordered_map", "lin 線形探査法 open lin 0.75 0.75 Java の IdentityHashMap", "quad 二次探査法 open quad 0.75 0.75 LLVM の DenseMap", "dbl ダブルハッシュ法 open dbl 0.75 0.75 .NET の Hashtable", "robin ロビンフッド・ハッシュ法 robin lin 0.875 0.875 Rust の HashMap（1.35 まで）", "cuckoo カッコウ・ハッシュ法 cuckoo lin 0.5 0.5 MemC3（memcached の改良）", "compact 入れた順を保つ辞書 compact py 0.6666666666666666 2/3 Python の dict（3.6 から）", "list 配列を順に探す（参考） list lin 0 – Lisp の連想リスト"],
+  defs: ["chain チェイン法 chain lin 0.75 0.75 Java の HashMap・C++ の unordered_map", "lin 線形探査法 open lin 0.75 0.75 Java の IdentityHashMap", "quad 二次探査法 open quad 0.75 0.75 LLVM の DenseMap", "dbl ダブルハッシュ法 open dbl 0.75 0.75 .NET の Hashtable", "robin ロビンフッド・ハッシュ法 robin lin 0.875 0.875 Rust の HashMap（1.35 まで）", "cuckoo カッコウ・ハッシュ法 cuckoo lin 0.5 0.5 MemC3（memcached の改良）", "compact 挿入順を保つ辞書 compact py 0.6666666666666666 2/3 Python の dict（3.6 から）", "list 配列を順に探す（参考） list lin 0 – Lisp の連想リスト"],
   hashes: [
     ["fnv", "FNV-1a"],
     ["sum", "文字コードの和"]
   ],
   how: [
     ["番号の列の最後へつなぐ", "番号の列を前から比べる", "列から外す"],
-    ["埋まっていれば隣へ", "空きまで隣へ進む", "削除済みの印を置く"],
-    ["1・2・3 … と間を広げて進む", "空きまで同じ順に進む", "削除済みの印を置く"],
-    ["2 つ目のハッシュの歩幅で進む", "空きまで同じ歩幅で進む", "削除済みの印を置く"],
+    ["埋まっていれば隣へ", "空きまで隣へ進む", "削除済みマークを置く"],
+    ["1・2・3 … と間を広げて進む", "空きまで同じ順に進む", "削除済みマークを置く"],
+    ["2 つ目のハッシュの歩幅で進む", "空きまで同じ歩幅で進む", "削除済みマークを置く"],
     ["距離の短いキーと入れ替えて進む", "距離が逆転したら打ち切り", "後ろのキーを詰める"],
-    ["埋まっていれば前のキーを追い出す", "2 か所だけ見る", "2 か所のどちらかを消す"],
-    ["項目は最後へ、番号を表へ", "番号の表から項目へ", "番号に印、項目を空ける"],
+    ["埋まっていれば先に入っていたキーを追い出す", "2 か所だけ見る", "2 か所のどちらかを消す"],
+    ["項目は最後へ、番号を索引へ", "索引の表から項目へ", "索引にマーク、項目を空ける"],
     ["最後へつなぐ", "前から全部比べる", "消して後ろを詰める"]
   ],
   none: undefined,
@@ -244,7 +244,7 @@
     vals: ""
   },
   compact: {
-    all: "7ae469c25c",
+    all: "f469c6f3fc",
     ends: ["M16 9,0,8,2,-1,-1,-1,7,4,1,-1,5,-1,-1,6,3 E[salt,wolf,bear,tea,duck,map,home,lamp,shoe,pen] p18 mv5 next10 「」\n    n10 tomb0 max4 mean1.6 load0.625 cost[pen:1 salt:1 shoe:1 bear:1 lamp:4 duck:1 wolf:1 map:3 home:1 tea:2] at0034ae992a", "M16 9,0,8,-2,-1,-1,-1,-2,4,-2,-1,5,-1,-1,6,3 E[salt,.,.,tea,duck,map,home,.,shoe,pen] p6 mv0 next10 「」\n    n7 tomb3 max3 mean1.4285714285714286 load0.4375 cost[pen:1 salt:1 shoe:1 duck:1 map:3 home:1 tea:2] at98744e7791"],
     frames: 64,
     keys: "salt wolf bear tea duck map home lamp shoe pen",
@@ -328,7 +328,7 @@
     vals: ""
   },
   compact: {
-    all: "78e475d5e3",
+    all: "034e0fea0d",
     ends: ["M16 3,-1,5,7,-1,6,4,8,0,2,-1,-1,-2,-2,-2,-2 E[town,.,home,deer,sun,ear,crab,pen,soup,.,.,.] p6 mv0 next12 「」\n    n8 tomb4 max2 mean1.25 load0.5 cost[deer:1 ear:2 pen:1 crab:2 sun:1 soup:1 town:1 home:1] at52678121cf"],
     frames: 62,
     keys: "town bell home deer sun ear crab pen soup bee fox shoe",
@@ -412,7 +412,7 @@
     vals: ""
   },
   compact: {
-    all: "e613a967e9",
+    all: "7ee528da9d",
     ends: ["M16 -1,4,7,9,1,8,-1,2,5,-1,-1,6,-1,0,3,-1 E[k01,k02,k03,k04,k05,k06,k07,k08,k09,k10] p10 mv5 next10 「」\n    n10 tomb0 max1 mean1 load0.625 cost[k05:1 k08:1 k10:1 k02:1 k09:1 k03:1 k06:1 k07:1 k01:1 k04:1] at630e858279"],
     frames: 54,
     keys: "k01 k02 k03 k04 k05 k06 k07 k08 k09 k10",
@@ -496,7 +496,7 @@
     vals: ""
   },
   compact: {
-    all: "4e66506967",
+    all: "c4c3767d91",
     ends: ["M32 -1,-1,11,9,-1,-1,-1,-1,10,-1,-1,-1,0,1,2,3,4,5,6,7,8,-1,-1,13,-1,-1,-1,12,-1,-1,-1,-1 E[k01,k02,k03,k04,k05,k06,k07,k08,k09,k10,k11,k12,k13,k14] p21 mv0 next14 「」\n    n14 tomb0 max3 mean1.5 load0.4375 cost[k12:3 k10:2 k11:2 k01:1 k02:1 k03:1 k04:1 k05:1 k06:1 k07:1 k08:1 k09:1 k14:2 k13:3] at8263450979"],
     frames: 73,
     keys: "k01 k02 k03 k04 k05 k06 k07 k08 k09 k10 k11 k12 k13 k14",
@@ -589,7 +589,7 @@
     ]
   },
   compact: {
-    all: "ce5345ce8c",
+    all: "a48b14a1d7",
     frames: 139,
     max: [1, 64, 30],
     totals: [
@@ -966,7 +966,7 @@
     vals: "cat,みゃお x1,手"
   },
   compact: {
-    all: "8094bfccd8",
+    all: "89d3538895",
     ends: ["M8 -1,2,3,-1,1,-1,-1,0 E[cat,cat,dog,x1] p5 mv0 next4 「」\n    n3 tomb0 max1 mean1 load0.375 cost[dog:1 x1:1 cat:1] at34737bb4bb", "M8 -1,2,3,-1,-2,-1,-1,-2 E[.,.,dog,x1] p8 mv0 next4 「」\n    n2 tomb2 max1 mean1 load0.25 cost[dog:1 x1:1] at82c886a2a0"],
     frames: 36,
     keys: "cat cat dog x1",
@@ -1190,7 +1190,7 @@
       vals: ""
     },
     one: {
-      all: "6dd04d31dc",
+      all: "cdff4cd645",
       ends: ["M8 -1,-2,-1,-1,-1,-1,-1,-1 E[.] p1 mv0 next1 「」\n    n0 tomb1 max0 mean0 load0 cost[] at97d170e155"],
       frames: 12,
       keys: "a",

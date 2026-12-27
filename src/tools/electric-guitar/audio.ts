@@ -8,7 +8,7 @@ import type { Msg, Snap } from './proc';
 import workletUrl from './worklet.ts?worker&url';
 
 export class EgAudio {
-  /** ワークレットからの写し */
+  /** ワークレットから届くスナップショット */
   onSnap: ((s: Snap) => void) | null = null;
   /** 準備ができたとき（設定をまとめて送り直す） */
   onReady: (() => void) | null = null;

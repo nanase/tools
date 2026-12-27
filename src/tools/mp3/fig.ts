@@ -72,7 +72,7 @@ interface LabelOpt {
   c?: string;
   halo?: string;
 }
-/** 図の中の札。地の色で縁取って線の上でも読めるようにする */
+/** 図の中のラベル。背景色で縁取って線の上でも読めるようにする */
 export function label(g: CanvasRenderingContext2D, s: string, x: number, y: number, o: LabelOpt = {}): void {
   g.font = `${o.w ?? 500} ${o.px ?? 12.5}px ${o.mono ? COL.mono : COL.sans}`;
   g.textAlign = o.al ?? 'left';
@@ -146,7 +146,7 @@ function renderSg(c: SgCanvas, o: SgInput, W: number, H: number): void {
   if (!og) return;
   const img = og.createImageData(sg.T, sg.R),
     px = img.data,
-    /* 帯の番号は行ごとに決まるので先に引く */
+    /* 帯域の番号は行ごとに決まるので先に引く */
     rowBand = Int32Array.from({ length: sg.R }, (_, r) => bandOf(((r + 0.5) / sg.R) * (FS / 2))),
     rowF = Float64Array.from({ length: sg.R }, (_, r) => ((r + 0.5) / sg.R) * (FS / 2));
   for (let t = 0; t < sg.T; t++) {
@@ -195,7 +195,7 @@ function renderSg(c: SgCanvas, o: SgInput, W: number, H: number): void {
     label(g, `${Number((lp / 1000).toFixed(1))} kHz`, W - 34, y - 6, { al: 'right', w: 700, c: COL.ink });
   }
   if (mode === 'mp3' && o.types) {
-    /* 短いブロックの印（1 グラニュールは 576 サンプル） */
+    /* 短いブロックのマーク（1 グラニュールは 576 サンプル） */
     g.fillStyle = COL.ch2;
     const unit = (576 / (o.dur * FS)) * pw;
     for (let i = 0; i < o.types.length; i++)

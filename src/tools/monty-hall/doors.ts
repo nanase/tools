@@ -6,7 +6,7 @@ const TALL = 1.9;
 /** 扉の幅の上限と、扉の下の名札の高さ [px] */
 const MAX_W = 150,
   TAG_H = 24;
-/** これより多いと、名札を出さずに枠の色だけで示す */
+/** これより多いと、名札を出さずに枠線の色だけで示す */
 const TAGGED = 12;
 
 export interface Layout {
@@ -38,7 +38,7 @@ export function arrange(n: number, W: number, H: number): Layout {
   return { cols, w, gx: w * GX, gy: w * GY + tag, many };
 }
 
-/** 扉に付ける印: first 最初に選んだ、to 変える先、win 当たり、bad 司会者が開けた当たり、dim 目立たせない */
+/** 扉に付けるマーク: first 最初に選んだ、to 変える先、win 当たり、bad 司会者が開けた当たり、dim 目立たせない */
 export type Mark = 'first' | 'to' | 'win' | 'bad' | 'dim';
 
 export class Doors {
@@ -68,7 +68,7 @@ export class Doors {
     this.list = $$<HTMLButtonElement>('button', this.box);
     this.fitDoors();
   }
-  /** すべての扉を閉じ、印を消す。閉まる扉の奥に答えが見えないよう、中の絵は先に消す */
+  /** すべての扉を閉じ、マークを消す。閉まる扉の奥に答えが見えないよう、中の絵は先に消す */
   close(): void {
     this.list.forEach((d, i) => {
       $('.mh-fr', d).textContent = '';

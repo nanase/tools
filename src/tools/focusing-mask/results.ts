@@ -1,4 +1,4 @@
-/** フォーカシングマスクのページの計算結果: マスクごとの読み値と、臨界焦点範囲・感度・HFD・格子の寸法 */
+/** フォーカシングマスクのページの計算結果: マスクごとの測定値と、臨界焦点範囲・感度・HFD・格子の寸法 */
 
 import { setHtml as html, setText as txt } from '@lib/ui/dom';
 import { LAMBDA } from './cond';
@@ -12,7 +12,7 @@ export function results(meas: number | null, Y: Float64Array | null, n: number, 
   const c = V.C,
     pitch = c.cam.pitch,
     r = readAt(V.dz),
-    /* 1 µm のピントのずれあたりの読み値の変化（収差による一定のずれを除く） */
+    /* 1 µm のピントのずれあたりの測定値の変化（収差による一定のずれを除く） */
     g = (readAt(100)[0] ?? 0) / 100 - (readAt(0)[0] ?? 0) / 100,
     h0 = V.ref?.hfd ?? 0,
     hfdNow =
@@ -25,10 +25,10 @@ export function results(meas: number | null, Y: Float64Array | null, n: number, 
     es = '';
   const where = (z: number) =>
     Math.abs(z) <= c.cfz
-      ? '臨界焦点範囲の中。ピントは合っています'
+      ? '臨界焦点範囲の中です。ピントは合っています。'
       : z > 0
-        ? `臨界焦点範囲の外。センサが焦点より奥にあります。${Math.round(Math.abs(z))} µm 手前へ送ってください`
-        : `臨界焦点範囲の外。センサが焦点より手前にあります。${Math.round(Math.abs(z))} µm 奥へ送ってください`;
+        ? `臨界焦点範囲の外です。センサが焦点より奥にあります。${Math.round(Math.abs(z))} µm 手前へ動かしてください。`
+        : `臨界焦点範囲の外です。センサが焦点より手前にあります。${Math.round(Math.abs(z))} µm 奥へ動かしてください。`;
   switch (c.kind) {
     case 'bahtinov': {
       const est = meas != null && g ? meas / g : null;
@@ -88,10 +88,10 @@ export function results(meas: number | null, Y: Float64Array | null, n: number, 
   txt('#o-st', '感度');
   if (g) {
     html('#o-sv', rv(sig(Math.abs(pitch / g), 3, true), 'µm/px'));
-    txt('#o-ss', '読み値 1 画素あたりのピントのずれ');
+    txt('#o-ss', '測定値 1 画素あたりのピントのずれ');
   } else {
     html('#o-sv', DASH);
-    txt('#o-ss', 'マスクなしでは読み値がありません');
+    txt('#o-ss', 'マスクなしでは測定値がありません');
   }
   html('#o-hfd', rv(sig(hfdNow, 3, true), 'µm'));
   const grating = c.kind === 'bahtinov' || c.kind === 'tri' || c.kind === 'carey',

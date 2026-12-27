@@ -2,7 +2,7 @@
 :root{--ls-ok:#1d8a45}
 @media (--dark){:root{--ls-ok:#49d17f}}
 
-/* 枠の並び。PC は左に図、右にデータと計算結果。スマホは 図 → 比較の計算結果か一覧の表 → データ → 計算結果 */
+/* パネルの並び。PC は左に図、右にデータと計算結果。スマホは 図 → 比較の計算結果か一覧の表 → データ → 計算結果 */
 @media (--pc){
   #ls{grid-template-columns:minmax(0,1fr) 312px;align-items:start}
   #ls .a-fig,#ls .a-cmp{grid-column:1}
@@ -20,14 +20,14 @@
 .ls-row .prow{--sw:0px}
 .ls-row .c-sym{display:none}
 
-/* 見出しの帯の右端 */
+/* ヘッダの右端 */
 #ls .a-fig>.ph>.pha .seg button,#ls .a-fig .tp-st{font-family:var(--sans);white-space:nowrap}
 .led.ls-ok{background:var(--ls-ok);box-shadow:0 0 5px var(--ls-ok)}
 #ls .pha .prst{font-family:var(--sans)}
 #ls-reset{height:26px;font-size:12px}
 #ls-reset[inert]{visibility:hidden}
 @media (--max-720){
-  /* 見出しは 1 行に収める。状態は灯りだけで示し、リセットは状態と入れ替わりに出す */
+  /* 見出しは 1 行に収める。状態はランプだけで示し、リセットは状態と入れ替わりに出す */
   #ls .a-fig>.ph{flex-wrap:nowrap;gap:6px}
   #ls .a-fig>.ph h2{white-space:nowrap}
   #ls .a-fig>.ph>.pha{margin-left:auto}
@@ -42,7 +42,7 @@
 .ls-kinds button{position:relative;display:grid;justify-items:center;gap:5px;padding:8px 2px 7px;border:1px solid var(--line-2);border-radius:7px;background:var(--surface);color:var(--ink-2);font:700 12.5px/1.2 var(--sans);white-space:nowrap;cursor:pointer;box-shadow:inset 0 1px 0 var(--key-hi),0 1px 2px var(--key-sh)}
 .ls-kinds button:hover{border-color:var(--ink-3);color:var(--ink)}
 .ls-kinds button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface);box-shadow:none}
-/* 比較では、いくつも選べることをチェックの印で示す */
+/* 比較では、いくつも選べることをチェックマークで示す */
 .ls-ck{display:none}
 #ls[data-mode="cmp"] .ls-ck{display:block;position:absolute;top:6px;left:6px;width:12px;height:12px;border:1.5px solid currentColor;border-radius:3px;opacity:.6}
 #ls[data-mode="cmp"] [aria-pressed="true"]>.ls-ck{opacity:1;background:currentColor;box-shadow:inset 0 0 0 2px var(--ink)}

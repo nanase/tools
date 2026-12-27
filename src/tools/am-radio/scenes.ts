@@ -24,7 +24,7 @@ export const SCENES: readonly Scene[] = [
   { name: '夜の遠くの局', set: { pl: 500, hour: 22 } },
   { name: '夕方のフェージング', set: { pl: 150, hour: 16.25 } },
   { name: '夜の同じ周波数の局', set: { pl: 30, hour: 22, b: { on: true, pkW: 300, p: 530, deg: 330 } } },
-  { name: '隣の局のピー', set: { pl: 100, hour: 12, c: { on: true, p: 140 }, ifbw: 10000 } },
+  { name: '隣の局のピー音', set: { pl: 100, hour: 12, c: { on: true, p: 140 }, ifbw: 10000 } },
   { name: '家電の雑音とバーアンテナ', set: { pl: 80, hour: 12, antDeg: 140, buzz: true } },
   { name: '鉄筋の建物の奥', set: { pl: 60, hour: 12, wall: 'rcDeep' } },
   { name: '夏の雷', set: { pl: 100, hour: 15, month: 7, storm: true } },

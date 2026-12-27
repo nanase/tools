@@ -185,7 +185,7 @@ export function simulate(net: Net, setup: Setup, services: readonly Service[], e
 
   const lo = (l: Leg, r: number): number => (l.dir > 0 ? net.res[r].lo : -net.res[r].hi),
     hi = (l: Leg, r: number): number => (l.dir > 0 ? net.res[r].hi : -net.res[r].lo);
-  /** 列車が掛かっている部品に印を付ける */
+  /** 列車が掛かっている部品を記録する */
   const occupy = (late: number): void => {
     busy.fill(-1);
     for (const q of who) q.length = 0;

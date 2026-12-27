@@ -203,8 +203,11 @@ export class JarGL {
     for (const [i, q] of s.hits.slice(-4).entries()) hits.set(q, i * 4);
     for (const [i, q] of s.drops.slice(0, 3).entries()) drops.set(q, i * 4);
     gl.uniform1f(u.time, s.time % 100);
-    gl.uniform1f(u.pour, s.ladle?.t ?? 0);
-    gl.uniform4fv(u.stream, s.ladle?.stream ?? [0, 0, 0, 0]);
+    gl.uniform1i(u.pour, s.ladle ? 1 : 0);
+    if (s.ladle) {
+      gl.uniform3fv(u.stream, s.ladle.stream);
+      gl.uniform1fv(u.flow, s.ladle.flow);
+    }
     gl.uniform1f(u.sigK, s.sig ? s.sigK : 0);
     if (s.sig) gl.uniform1fv(u.sig, s.sig);
     gl.uniform4fv(u.hits, hits);

@@ -31,7 +31,7 @@ export const UNITS: Record<UnitKey, UnitDef> = {
   kpc: { L: 'kpc', T: '億年', M: '太陽質量', G: 4.4985e-8, rcol: 1e-9, dtMax: 0.05, mref: 1e12 },
 };
 
-/** 場面のまとまり（場面の帯の並び）: 少数の天体 → 惑星系 → 星の集団 */
+/** 場面のまとまり（場面のバーの並び）: 少数の天体 → 惑星系 → 星の集団 */
 export const GROUPS = [
   ['少数の天体', ['star-planet', 'binary', 'lagrange', 'figure8', 'butterfly', 'pythagorean']],
   ['惑星系', ['solar', 'galilean', 'trojan', 'horseshoe', 'circumbinary', 'swingby', 'flyby']],

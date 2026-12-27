@@ -1,4 +1,4 @@
-/** 核種の詳細（右の枠、狭い画面では系列の下）の HTML */
+/** 核種の詳細（右のパネル、狭い画面では系列の下）の HTML */
 import { esc } from '@lib/ui/dom';
 import { css, deep, fg, rgb } from './colors';
 import { grp, MAGIC, type Nuclide, type Table } from './data';
@@ -50,7 +50,7 @@ export function detailHtml(t: Table, r: Nuclide, o: DetailOpts): string {
       if (b != null && b !== '') rows.push(`<div><dt>${a}</dt><dd>${b}</dd></div>`);
     };
   add('陽子の数 Z・中性子の数 N', `${r.z}・${r.n}`);
-  if (r.ab != null) add('天然の同位体比', `${r.ab} %`);
+  if (r.ab != null) add('天然存在比', `${r.ab} %`);
   if (r.be != null) add('核子あたりの結合エネルギー', `${r.be.toFixed(3)} MeV${r.mx ? '（推定）' : ''}`);
   const b = r.br[0],
     ch = b && t.child(r, b.m);

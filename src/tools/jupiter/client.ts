@@ -1,5 +1,5 @@
 /**
- * 木星のページ: 日時と観測地から木星と衛星の状態を計算し、望遠の図・衛星の並び・時刻の帯・すべての衛星・
+ * 木星のページ: 日時と観測地から木星と衛星の状態を計算し、望遠の図・衛星の並び・タイムライン・すべての衛星・
  * 軌道・衛星の動き・相互食を描く
  */
 import { calToJd, J2000 } from '@lib/astro/time';
@@ -168,7 +168,7 @@ function loadMap(m: MapInfo): void {
       if (glLoss.lost) return;
       const v = $('#v-msg');
       v.hidden = false;
-      v.textContent = '模様の地図を読み込めませんでした';
+      v.textContent = '模様の地図を読み込めませんでした。';
     })
     .finally(() => {
       /* 読み終える前に別の地図へ変わったら、そちらを待つ */
@@ -227,7 +227,7 @@ function drawMain(): void {
       } else if (Math.abs(py - L.cy) < L.H) {
         const sep = Math.hypot(...skyOffset(g, g.moons[k], M.re)) * rs;
         const { left, arrow } = edgeDir(px, py, L.W);
-        /* 同じ側の札は重ならないよう、空いている上か下へずらす */
+        /* 同じ側のラベルは重ならないよう、空いている上か下へずらす */
         const used = left ? edgeL : edgeR;
         const lo = 44,
           hi = L.H - 72;
@@ -266,7 +266,7 @@ function innerMarks(mode: Orient, cx: number, cy: number, rad: number, W: number
       py = cy - sy * rad;
     if (px < 0 || px > W || py < 0 || py > H) continue;
     out.push(`<span class="pn-sd pn-sm" style="left:${px.toFixed(1)}px;top:${py.toFixed(1)}px"></span>`);
-    /* 窓の端の札と重なる所には名前を出さない */
+    /* 図の端のラベルと重なる所には名前を出さない */
     if (!names || px < 130 || px > W - 130 || used.some(([a, b]) => Math.abs(a - px) < 56 && Math.abs(b - py) < 14))
       continue;
     used.push([px, py]);
@@ -303,10 +303,10 @@ function drawStrip(): void {
   if (!c) return;
   c.fillStyle = '#000';
   c.fillRect(0, 0, scv.width, scv.height);
-  /* 細い帯に収めるため、向きの選択に依らず赤道を横にする */
+  /* 細長い図に収めるため、向きの選択に依らず赤道を横にする */
   const mode: Orient = 'planet';
   const g = st.geo;
-  /* 近くに衛星が集まる夜も、木星とその上の名前が帯に収まる広さにする */
+  /* 近くに衛星が集まる夜も、木星とその上の名前が図に収まる広さにする */
   const R = Math.max(stripR, W / 2 / Math.max(10, H / 2 - 26));
   const k = W / 2 / R;
   const rad = k;
@@ -403,7 +403,7 @@ function stripRange(n0: number): number {
   return mx * 1.15;
 }
 
-/* ---------- 時刻の帯 ---------- */
+/* ---------- タイムライン ---------- */
 const band = new TimeBand({
   E,
   clock,
@@ -440,7 +440,7 @@ function drawKeys(): void {
         : `<button type="button" class="chip" data-j="${t}">${label} <small>${long ? `${local(t).year}/` : ''}${md(t)} ${hm(t)}</small></button>`,
     );
   };
-  chip(nextTwo, '影 2 つ');
+  chip(nextTwo, '衛星の影が 2 つ');
   chip(nextMut, '相互食');
   if (nextOpp)
     ch.push(
@@ -665,7 +665,7 @@ function renderSeason(): void {
 function renderMutual(): void {
   const m = seaEv[seaSel];
   if (!m) {
-    txt('#mut-h', 'この期間に見える相互食はありません');
+    txt('#mut-h', 'この期間に見える相互食はありません。');
     $('#mut-p').textContent = '';
     $('#mut-curve').innerHTML = '';
     return;
@@ -729,7 +729,7 @@ new ResizeObserver(() => clock.later()).observe(main.view);
 
 /* ---------- 始める ---------- */
 txt('#hd-jup', `${picker.place.name}から見た木星`);
-/** 文脈を失ったら、描くのをやめて読み込み直しを頼む（戻ったあとの作り直しはしない）。惑星の絵を使う帯も止まり、数値と図は動く */
+/** 文脈を失ったら、描くのをやめて読み込み直しを頼む（戻ったあとの作り直しはしない）。惑星の画像を使うタイムラインも止まり、数値と図は動く */
 const glLoss = watchGLLoss(
   main.canvas,
   { msg: $('#v-msg'), view: main.view, busy: mapBusy },
@@ -738,7 +738,7 @@ const glLoss = watchGLLoss(
     kept: () => false,
     stop: () => {
       renderer = null;
-      /* 名前と影の札は映像の上に重ねているので、映像がないなら消す */
+      /* 名前と影のラベルは映像の上に重ねているので、映像がないなら消す */
       $('#labs').replaceChildren();
     },
   },
@@ -749,7 +749,7 @@ try {
   loadMap(MAPS[MAPS.length - 1]);
 } catch (e) {
   renderer = null;
-  glLoss.fail(e, 'このブラウザでは WebGL2 が使えないため表示できません');
+  glLoss.fail(e, 'このブラウザでは WebGL2 を使えないため、木星の映像を表示できません。');
 }
 initPlanetFullscreen();
 clock.later(true);

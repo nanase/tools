@@ -23,4 +23,5 @@ export const ALLOW: Allow[] = [
   { path: 'src/tools/red-black-tree/', word: '枝', why: '木構造の枝' },
   { path: 'src/tools/binary-heap/', word: '枝', why: '木構造の枝' },
   { path: 'src/tools/snow-crystal/', word: '枝', why: '雪の結晶の枝' },
+  { path: 'design/pages/solar.md', word: '模型', text: '机の上の模型', why: '机に置く実物の模型を描いた案' },
 ];

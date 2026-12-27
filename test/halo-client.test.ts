@@ -1,5 +1,5 @@
 /**
- * ハロのページの、空の映像の準備と文脈の喪失。ページの入口（client.ts）はそのまま読み込み、
+ * ハロのページの、空の映像の準備と文脈の喪失。ページのエントリポイント（client.ts）はそのまま読み込み、
  * 描画（HaloRenderer）・入力の部品・画面の部品だけを偽物に替える
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -281,7 +281,7 @@ describe('空の映像の準備の失敗', () => {
     const p = await openPage();
     h.made[0].settle.ng(new Error('link log'));
     await flush();
-    expect(p.msg().textContent).toBe('空を描く準備ができませんでした（Error: link log）');
+    expect(p.msg().textContent).toBe('空を準備できませんでした（Error: link log）。');
     expect(p.busy().hidden).toBe(true);
   });
 });

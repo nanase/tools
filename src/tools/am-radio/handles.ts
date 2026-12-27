@@ -73,7 +73,7 @@ export class Handles {
     return true;
   }
 
-  /** 押した所にいちばん近い、見えているつまみ。当たりの範囲が重なっても、押した点に近いつまみを動かす */
+  /** 押した位置に最も近い、見えているつまみ。当たりの範囲が重なっても、押した点に近いつまみを動かす */
   private nearest(x: number, y: number): GripId | null {
     let min = Number.POSITIVE_INFINITY,
       id: GripId | null = null;

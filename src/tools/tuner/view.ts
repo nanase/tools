@@ -1,7 +1,7 @@
 /**
- * 表示の形（DOM に依存しない）: 直線のメータの目盛り・合格の帯・針の位置、12 音のストロボの帯の縞。
+ * 表示の形（DOM に依存しない）: 直線のメータの目盛り・合格の範囲・針の位置、12 音のストロボの段ごとの縞。
  * メータの位置は、目盛りの左端（−目盛りの端 セント）を 0、右端を 1 とする割合。
- * 目盛りの線は viewBox 1000 × 100 に描き、横だけ伸ばして枠の幅に合わせる（上下に同じ刻みを向かい合わせに描く）
+ * 目盛りの線は viewBox 1000 × 100 に描き、横だけ伸ばしてパネルの幅に合わせる（上下に同じ刻みを向かい合わせに描く）
  */
 
 const f1 = (v: number) => v.toFixed(1);
@@ -9,7 +9,7 @@ const f1 = (v: number) => v.toFixed(1);
 /** ずれ cents [セント] の位置（目盛りの端 ±scale を 0・1 に） */
 export const meterX = (cents: number, scale: number): number => 0.5 + cents / (2 * scale);
 
-/** 目盛り: 枠と 10 セントごとの縦の線、細かい刻み（1 セント）、中くらいの刻み（5 セント）、太い刻み（10 セント） */
+/** 目盛り: 枠線と 10 セントごとの縦の線、細かい刻み（1 セント）、中くらいの刻み（5 セント）、太い刻み（10 セント） */
 export function meterTicks(scale: number): { grid: string; minor: string; mid: string; major: string } {
   const tick = (x: number, h: number) => `M${f1(x)} 0V${h}M${f1(x)} 100V${100 - h}`;
   let grid = 'M0 0H1000M0 100H1000',
@@ -27,7 +27,7 @@ export function meterTicks(scale: number): { grid: string; minor: string; mid: s
   return { grid, minor, mid, major };
 }
 
-/** 合格の帯（±tol セント）の左右の端の位置。目盛りの外へははみ出さない */
+/** 合格の範囲（±tol セント）の左右の端の位置。目盛りの外へははみ出さない */
 export function zoneSpan(tol: number, scale: number): { x0: number; x1: number } {
   const t = Math.min(tol, scale);
   return { x0: meterX(-t, scale), x1: meterX(t, scale) };
@@ -39,12 +39,12 @@ export const needleX = (cents: number, scale: number): number =>
 
 /* ---------- 12 音のストロボ ---------- */
 
-/** 窓（viewBox 100 × 104）の帯 o（下から 0〜3 = 2〜5 オクターブ）の上端 */
+/** 窓（viewBox 100 × 104）の段 o（下から 0〜3 = 2〜5 オクターブ）の上端 */
 export const bandY = (o: number): number => 78 - 25 * o;
-/** 帯 o の縞の周期（上の帯ほど細かい。円盤の外側ほど区画が多いのと同じ） */
+/** 段 o の縞の周期（上の段ほど細かい。円盤の外側ほど区画が多いのと同じ） */
 export const bandPeriod = (o: number): number => 48 / 2 ** o;
 
-/** 帯 o の縞（位相 ph [周]。1 周で縞 1 本ぶん右へ動く）。窓の内側 x 3〜97 で切る */
+/** 段 o の縞（位相 ph [周]。1 周で縞 1 本ぶん右へ動く）。窓の内側 x 3〜97 で切る */
 export function stripes(o: number, ph: number): string {
   const P0 = bandPeriod(o),
     y0 = bandY(o),
@@ -58,7 +58,7 @@ export function stripes(o: number, ph: number): string {
   return d;
 }
 
-/** 窓 p（ピッチクラス）・帯 o の基準の周波数 [Hz]。dev はピッチクラスごとの音律のずれ [セント] */
+/** 窓 p（ピッチクラス）・段 o の基準の周波数 [Hz]。dev はピッチクラスごとの音律のずれ [セント] */
 export function bandHz(p: number, o: number, a4: number, dev: readonly number[] | null): number {
   const n = 12 * (o + 3) + p;
   return a4 * 2 ** ((n - 69) / 12 + (dev ? dev[p] : 0) / 1200);
@@ -69,14 +69,14 @@ export function bandHz(p: number, o: number, a4: number, dev: readonly number[] 
  * 低域通過で弱まる。60 fps の画面では目のぼけが起きないので、さらに blur で速く流れる縞を薄くする
  */
 export const STROBE_TAU = 0.03;
-/** 復調する帯の数: 窓ごとに 2〜7 オクターブ（表示は 2〜5。上の 2 つは 1/2・1/4 の重ね写し用） */
+/** 復調する段の数: 窓ごとに 2〜7 オクターブ（表示は 2〜5。上の 2 つは 1/2・1/4 の重ね描き用） */
 const NO = 6;
 /**
- * 帯 o には、1 つ上・2 つ上の帯の音も、縞が二重・四重に写って薄く止まって見える（機械式の円盤で、区画が点滅の 1/2・1/4 の帯）。
- * その見え方の重み。縞は帯 o の周期で描き、上の帯の位相の 1/2・1/4 で動かす（二重の縞が 1 本ぶん動くと、帯 o の縞の半分）
+ * 段 o には、1 つ上・2 つ上の段の音も縞が二重・四重になって薄く止まって見える（機械式の円盤で、区画の数が点滅の 1/2・1/4 の輪）。
+ * その見え方の重み。縞は段 o の周期で描き、上の段の位相の 1/2・1/4 で動かす（二重の縞が 1 本ぶん動くと、段 o の縞の半分）
  */
 const SUBS = [1, 0.3, 0.15] as const;
-/** 音とみなす範囲: いちばん強い帯の振幅が、入力全体の振幅のこの割合を下回ると灰色、上回ると縞をはっきり描く */
+/** 音とみなす範囲: いちばん強い段の振幅が、入力全体の振幅のこの割合を下回ると灰色、上回ると縞をはっきり描く */
 const GATE = [0.08, 0.2] as const;
 /** 入力全体の振幅の下限（これより静かなら灰色） */
 const FLOOR = 1e-4;
@@ -85,14 +85,14 @@ export const blur = (rate: number): number => {
   const a = Math.abs(rate);
   return a < 1.5 ? 1 : Math.max(0.1, 1 - (a - 1.5) / 6);
 };
-/** A4 で 1 セント = 0.254 Hz。「セント」の縞の速さは、周波数の差 × 439.7 / 帯の基準 */
+/** A4 で 1 セント = 0.254 Hz。「セント」の縞の速さは、周波数の差 × 439.7 / 段の基準 */
 const CENT_RATE = (0.254 * 1200) / Math.LN2;
 
 /**
- * 12 音のストロボ（帯は窓 p・帯 o で p * 4 + o）。機械式で、入力で点滅するランプが基準の速さで回る円盤を照らすのと同じく、
- * 帯の基準の周波数 fb で入力を直交復調し、低域通過した複素振幅の角度を縞の位置に、大きさを縞の濃さにする。
+ * 12 音のストロボ（段は窓 p・段 o で p * 4 + o）。機械式で、入力で点滅するランプが基準の速さで回る円盤を照らすのと同じく、
+ * 段の基準の周波数 fb で入力を直交復調し、低域通過した複素振幅の角度を縞の位置に、大きさを縞の濃さにする。
  * 音高の推定を待たないので、鳴らした直後から写り、和音なら鳴っている音の窓がそれぞれ止まる。
- * feed に入力を標本の通し番号つきで渡し（位相を続けるため、番号は抜けなく続ける）、描画ごとに frame で縞を求める
+ * feed に入力をサンプルの通し番号つきで渡し（位相を続けるため、番号は抜けなく続ける）、描画ごとに frame で縞を求める
  */
 export class Strobe {
   /** 縞の位相 [周]・濃さ（0〜1） */
@@ -201,7 +201,7 @@ export class Strobe {
           k = 0;
         SUBS.forEach((w, j) => {
           const d = p * NO + o + j,
-            /* 1/2・1/4 の重ね写しは、帯 o の縞としては 1/2・1/4 の速さ */
+            /* 1/2・1/4 の重ね描きは、段 o の縞としては 1/2・1/4 の速さ */
             g = ((w * this.q[d]) / M) * blur(this.rate[d] / 2 ** j);
           if (g > best) {
             best = g;

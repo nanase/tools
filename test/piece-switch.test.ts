@@ -164,7 +164,7 @@ const smfOf = ({ bars, note }: (typeof FILES)[Name]): Smf =>
 const nameOf = (note: number) => Object.entries(FILES).find(([, f]) => f.note === note)?.[0] ?? String(note);
 
 /** 曲の読み込みの失敗のメッセージ（トランペットは文言が違う） */
-const FAILED = /曲を読み込めませんでした|曲のデータを読めませんでした/;
+const FAILED = /曲を読み込めませんでした|曲のデータを読(?:み込)?めませんでした/;
 /** たまった処理を済ませる */
 const wait = () => vi.advanceTimersByTimeAsync(0);
 

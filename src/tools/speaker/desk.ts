@@ -1,4 +1,4 @@
-/** 音の操作（再生・音源・音声ファイル・音の高さ・音量）と、音の出口をつなぐ */
+/** 音の操作（再生・音源・音声ファイル・周波数・音量）と、音の出力をつなぐ */
 import { onPick } from '@lib/audio/gesture';
 import { autoPause } from '@lib/music/auto-pause';
 import { Choice } from '@lib/ui/choice';
@@ -21,7 +21,7 @@ export class Desk {
   private readonly fileBtn = $('#spk-fb');
   private readonly row = $('#spk-pitch');
 
-  /** changed は、再生・音源・音の高さが変わったときに呼ぶ */
+  /** changed は、再生・音源・周波数が変わったときに呼ぶ */
   constructor(
     box: Box,
     private readonly changed: () => void,
@@ -66,7 +66,7 @@ export class Desk {
     else this.sound.stop();
     this.changed();
   }
-  /** 音の高さの行を出すか。行の場所は空けておき、下の行を動かさない */
+  /** 周波数の行を表示するか。行の場所は空けておき、下の行を動かさない */
   pitch(show: boolean): void {
     vacate(this.row, !show);
   }

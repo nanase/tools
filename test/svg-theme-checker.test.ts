@@ -359,7 +359,7 @@ describe('コード入力', () => {
   it('Tab: 1 行の中なら空白 2 つ、複数行なら行頭に足す', () => {
     expect(indentEdit('abc', 1, 2, false)).toEqual({ from: 1, to: 2, text: '  ' });
     expect(indentEdit('a\nb\nc', 0, 3, false)).toEqual({ from: 0, to: 3, text: '  a\n  b', sel: [0, 7] });
-    /* 選択が次の行の頭で終わるときは、その行を含めない */
+    /* 選択が次の行の先頭で終わるときは、その行を含めない */
     expect(indentEdit('a\nb\nc', 0, 2, false)).toEqual({ from: 0, to: 1, text: '  a', sel: [0, 3] });
   });
 

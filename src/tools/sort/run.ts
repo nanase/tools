@@ -62,7 +62,7 @@ export class Run {
   readonly used: Partial<Record<Mark, 1>>;
   readonly vm: number;
   readonly auxN: number;
-  /** 比較の枠の名前 */
+  /** 比較のパネルの名前 */
   label: string;
   private readonly buf: Uint32Array;
   private readonly len: number;
@@ -162,7 +162,7 @@ export class Run {
     };
   }
 
-  /** 次の操作までの印を当てる */
+  /** 次の操作までのマークを反映する */
   private marks(): void {
     while (this.rp < this.len) {
       const v = this.buf[this.rp],

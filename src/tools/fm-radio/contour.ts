@@ -65,7 +65,7 @@ export interface LabelSpace {
   tip: { x: number; y: number };
   /** 横 x の地面の y */
   landY: (x: number) => number;
-  /** 文字の枠（左上と大きさ）が、つまみ・札・吹き出しと重なるか */
+  /** 文字の範囲（左上と大きさ）が、つまみ・ラベル・吹き出しと重なるか */
   blocked: (x: number, y: number, w: number, h: number) => boolean;
   /** 値を省く線（狭い画面で 2 局が出ているとき） */
   skip: (c: Contour) => boolean;

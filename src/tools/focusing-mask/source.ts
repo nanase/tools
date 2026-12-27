@@ -1,7 +1,7 @@
 /**
  * 広がった光源（二重星・星団・画像）の像（DOM に依存しない）。像は光源の明るさの分布と
  * 点像の畳み込みで、点像は視野のどこでも同じとみなす。光源は空の上の角度で置き、カメラの画素 s 個ずつを
- * 1 画素にまとめた格子（以下「格子」）で標本にして、FFT で畳み込む
+ * 1 画素にまとめた格子（以下「格子」）でサンプリングし、FFT で畳み込む
  */
 import { mulberry32 } from '@lib/num/rng';
 import { fft2d } from './fft2';
@@ -24,14 +24,14 @@ export interface Raster {
 }
 
 /**
- * 格子に標本にする光源の 1 色分。stars は格子の画素の座標（左上の角が 0）と重み、
+ * 格子でサンプリングする光源の 1 色分。stars は格子の画素の座標（左上の角が 0）と重み、
  * raster は格子の画素 (i, j) の中心を画像の (u0 + (i + 0.5)du, v0 + (j + 0.5)du) に当てる
  */
 export type Plane =
   | { kind: 'stars'; pts: Float64Array }
   | { kind: 'raster'; w: number; h: number; a: Float32Array; u0: number; v0: number; du: number };
 
-/** 決まった種から作る乱数（0〜1） */
+/** 固定したシードから作る乱数（0〜1） */
 export const rng = mulberry32;
 
 const RAD_AS = Math.PI / 180 / 3600;
@@ -98,7 +98,7 @@ function satAt(S: Float64Array, w: number, h: number, x: number, y: number): num
 }
 
 /**
- * 光源の 1 色分を n×n の格子に標本にする。画像は、格子の 1 画素が画像の 1 画素より大きければ面積の平均、
+ * 光源の 1 色分を n×n の格子でサンプリングする。画像は、格子の 1 画素が画像の 1 画素より大きければ面積の平均、
  * 小さければ双一次で引く（画像の外は 0）。星は双一次で 4 画素に分ける
  */
 export function sample(p: Plane, n: number): Float64Array {
@@ -168,8 +168,8 @@ const pow2 = (v: number) => 2 ** Math.ceil(Math.log2(v));
 let work: { L: number; re: Float64Array; im: Float64Array } | null = null;
 
 /**
- * 光源 o（(R + nk)×(R + nk)）と核 K（nk×nk、光軸は画素 (nk/2, nk/2) の角）を畳み込み、R×R を返す。
- * 出力の画素 i には光源の画素 i + nk/2 の光が中心に来る。光源と核を 1 つの複素数の場 o + iK にまとめて
+ * 光源 o（(R + nk)×(R + nk)）とカーネル K（nk×nk、光軸は画素 (nk/2, nk/2) の角）を畳み込み、R×R を返す。
+ * 出力の画素 i には光源の画素 i + nk/2 の光が中心に来る。光源とカーネルを 1 つの複素数の場 o + iK にまとめて
  * 変換し、エルミート対称から 2 つの変換を取り出して掛ける
  */
 export function convolve(o: Float64Array, K: Float64Array, nk: number, R: number): Float64Array {

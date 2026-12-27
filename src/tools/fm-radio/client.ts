@@ -1,5 +1,5 @@
 /**
- * FM ラジオのページの入口。条件（sim.ts）を操作（controls.ts・handles.ts・chart-input.ts）が変え、1 コマごとに、
+ * FM ラジオのページのエントリポイント。条件（sim.ts）を操作（controls.ts・handles.ts・chart-input.ts）が変え、1 コマごとに、
  * 変わった分だけ受信の様子を求め直して、音（player.ts）・測定（lab.ts）・絵（stage.ts・way.ts・charts.ts）へ渡す
  */
 import { initToolPage } from '@lib/page/tool-page';
@@ -98,7 +98,7 @@ stage.view = VIEWS.find((v) => v[0] === stored('view'))?.[0] ?? DEF_VIEW;
 
 /** 次のコマで直すもの */
 const need = {
-  /** 受信の様子・波紋・聞こえる範囲の帯 */
+  /** 受信の様子・波紋・聞こえる範囲のバー */
   all: true,
   /** 受信の様子だけ（アンテナの前後・位相の追いかけ・飛行機） */
   fine: false,
@@ -217,7 +217,7 @@ function show(s: Snap, rate: number): void {
   sourceWave(s, stage.source);
   need.way = need.scene = true;
 }
-/** 再生中の断片。電波のスペクトルと検波した信号の図を、1 回おきに描く。波形の帯で使うので、次の断片まで持つ */
+/** 再生中の断片。電波のスペクトルと検波した信号の図を、1 回おきに描く。波形の表示で使うので、次の断片まで持つ */
 function live(s: Snap): boolean {
   if (!player.playing) return false;
   snapNo++;
@@ -241,7 +241,7 @@ function live(s: Snap): boolean {
 /* ---------- 音源と再生 ---------- */
 const panel = new SourcePanel({
   prefix: 'fr',
-  lost: () => (player.intfLost ? 'B 局の音源を読み込めません。' : ''),
+  lost: () => (player.intfLost ? 'B 局の音源を読み込めませんでした。' : ''),
   player,
   onSource: () => {
     played.clear();
@@ -371,7 +371,7 @@ const FRAME = 0.0235;
 const PLANE_EVERY = 0.22;
 /** 絵の飛行機の速さの、実際に対する倍率（横幅 40 km の地形で）。どの地形でも、端から端まで同じ時間で飛ばす */
 const PLANE_FAST = 3;
-/** 動きを減らす設定のときに、波形の帯を描き直す間隔 [ms] */
+/** 動きを減らす設定のときに、波形の表示を描き直す間隔 [ms] */
 const CALM_MS = 500;
 let gap = 0,
   planeWait = 0,
@@ -475,7 +475,7 @@ const loop = frameLoop(
 
 /* ---------- 大きさと配色 ---------- */
 let buttons = true;
-/** 絵に重ねて置いたものの場所。札とつまみが避ける */
+/** 図に重ねて置いたものの位置。ラベルとつまみが避ける */
 function measure(): void {
   const sky = $('#fr-sky').getBoundingClientRect(),
     boxOf = (id: string): Box | null => {
@@ -495,7 +495,7 @@ function layout(): void {
   Object.assign(need, { scene: true, rf: true, mpx: true, fineChart: true, way: true });
 }
 new ResizeObserver(layout).observe($('#fr-sky'));
-/* B 局を出したときに、設定の枠の大きさを測り直す */
+/* B 局を出したときに、設定欄の大きさを測り直す */
 new ResizeObserver(() => {
   measure();
   need.scene = true;

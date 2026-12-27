@@ -71,7 +71,7 @@ export const mapRows = (r: Row, f: (r: Row) => Row): Row => ({
   ...r,
   i: r.i.map((x) => (x.t === 'fn' ? { ...x, a: x.a.map(f) } : x)),
 });
-/** 番号を振り直した写し */
+/** 番号を振り直したコピー */
 export const copy = (i: readonly Item[]): Item[] =>
   i.map((x) => (x.t === 'fn' ? { ...x, id: nid(), a: x.a.map((r) => row(copy(r.i))) } : { ...x, id: nid() }));
 

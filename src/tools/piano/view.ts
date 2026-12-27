@@ -30,7 +30,7 @@ export interface ViewCtx {
   S: { readonly type: string; last: number; readonly lastV: number | null };
   V: { readonly vel: number };
   audio: PianoAudio;
-  /** 模型（設定を変えるたびに作り直す） */
+  /** モデル（設定を変えるたびに作り直す） */
   M: { readonly PM: Piano; readonly BD: BoardDesc };
   nowS: () => number;
   qv: (v: number) => number;
@@ -227,9 +227,9 @@ export function createView(c: ViewCtx) {
     html('#o-x0', `1/${(1 / ratio).toFixed(2)}`);
     txt('#o-x0s', `端から ${(km.x0 * 1000).toFixed(1)} mm`);
     html('#o-t1', ro(ta, 's', 3));
-    txt('#o-t1s', s.ns > 1 ? '弦がそろった揺れ' : '第 1 部分音');
+    txt('#o-t1s', s.ns > 1 ? '弦がそろって動く揺れ' : '第 1 部分音');
     html('#o-t2', ro(tb, 's', 3));
-    txt('#o-t2s', s.ns > 1 ? '弦が互い違いの揺れ' : '水平の偏波');
+    txt('#o-t2s', s.ns > 1 ? '弦が互い違いに動く揺れ' : '水平の偏波');
     html('#o-td', td ? ro(td, 's', 3) : '—');
     txt('#o-tds', td ? '鍵を離したあとの第 1 部分音の T60' : 'ダンパーなし');
     html('#o-y', `${(cabs(y) * 1000).toFixed(3)}<span class="u">mm/(s·N)</span>`);
@@ -260,7 +260,7 @@ export function createView(c: ViewCtx) {
     html('#b-axes', pl.axes);
     $('#b-svg').setAttribute(
       'aria-label',
-      `響板の応答。横軸 20 Hz から 10 kHz の対数、CH1 は駒のアドミタンス（上端 ${minus(String(Y1_TOP))} dB）、CH2 は 1 m 先の音圧 ÷ 力（上端 ${Y2_TOP} dB）。下端の印は ${noteName(S.last)} の部分音`,
+      `響板の応答。横軸 20 Hz から 10 kHz の対数、CH1 は駒のアドミタンス（上端 ${minus(String(Y1_TOP))} dB）、CH2 は 1 m 先の音圧 ÷ 力（上端 ${Y2_TOP} dB）。下端のマークは ${noteName(S.last)} の部分音`,
     );
   }
   bindWindowCursor($<SVGSVGElement>('#b-svg'), BH, (x) => {

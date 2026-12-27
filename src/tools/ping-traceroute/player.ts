@@ -16,9 +16,9 @@ export interface Show {
   /** 組の初め。ping は 1 個ずつ、traceroute は同じ TTL の 3 個で 1 組 */
   head: boolean;
   t0: number;
-  /** 返事が届くか、消えた時刻 */
+  /** 応答が届くか、消えた時刻 */
   t1: number;
-  /** 結果が端末に出る時刻（返事がなければ、待つ分だけ遅い） */
+  /** 結果がターミナルに出る時刻（応答がなければ、待つ分だけ遅い） */
   tr: number;
   spans: Span[];
 }
@@ -27,9 +27,9 @@ export interface Show {
 const GAP = 0.3;
 /** 結果を読めるように、次の組を送るまで置く間 [s] */
 const REST: Record<Tool, number> = { ping: 1, trace: 0.5 };
-/** 消えた所の絵と説明を見せる時間 [s]。過ぎたら、返事なしの結果を端末に出す */
+/** 消えた所の絵と説明を見せる時間 [s]。過ぎたら、応答なしの結果をターミナルに出す */
 export const GONE = 1.2;
-/** 堂々めぐりで行き来をくり返す区間は、この数を超えたら早送りする */
+/** ルーティングループで行き来を繰り返す区間は、この数を超えたら早送りする */
 export const FAST = 13;
 /** 1 区間を見せる時間 [s]。海底ケーブルは実際の時間に合わせて長くする */
 function moveSec(tool: Tool, s: Step, n: number, k: number): number {

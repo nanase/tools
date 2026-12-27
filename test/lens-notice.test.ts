@@ -3,7 +3,7 @@ import { GL_LOST } from '../src/lib/gfx/context-loss';
 import { videoMessage, videoNotice } from '../src/tools/lens/notice';
 
 const UNSUPPORTED =
-  'このブラウザでは WebGL2（浮動小数点の描画）が使えないため、映像を表示できません。図と計算結果は使えます';
+  'このブラウザでは WebGL2（浮動小数点の描画）を使えないため、映像を表示できません。図と計算結果は使えます。';
 
 describe('videoNotice', () => {
   it('WebGL2 や浮動小数点の描画が使えないときは、その旨を出す', () => {
@@ -13,17 +13,17 @@ describe('videoNotice', () => {
 
   it('コンパイルの記録に float や webgl2 の語があっても、未対応とは言わない', () => {
     expect(videoNotice(new Error("0:3: 'float' : precision qualifier"))).toBe(
-      "映像を描く準備ができませんでした（Error: 0:3: 'float' : precision qualifier）",
+      "映像を準備できませんでした（Error: 0:3: 'float' : precision qualifier）。",
     );
-    expect(videoNotice(new Error('webgl2 shader failed'))).toContain('準備ができませんでした');
+    expect(videoNotice(new Error('webgl2 shader failed'))).toContain('準備できませんでした');
   });
 
   it('そのほかの失敗は、理由を添えて準備ができなかったと出す（前の文言のまま）', () => {
-    expect(videoNotice(new Error('link log'))).toBe('映像を描く準備ができませんでした（Error: link log）');
+    expect(videoNotice(new Error('link log'))).toBe('映像を準備できませんでした（Error: link log）。');
   });
 
   it('Error でない値は、getGL2 の断りではないので未対応とは言わない', () => {
-    expect(videoNotice('float')).toBe('映像を描く準備ができませんでした（float）');
+    expect(videoNotice('float')).toBe('映像を準備できませんでした（float）。');
   });
 });
 
@@ -41,7 +41,7 @@ function els() {
 }
 
 describe('videoMessage', () => {
-  const FAILED = '映像を描く準備ができませんでした（Error: link log）';
+  const FAILED = '映像を準備できませんでした（Error: link log）。';
 
   it('追跡のシェーダが使えないレンズでは映像を隠して理由を出し、ほかのレンズへ替えると消す', () => {
     const e = els();

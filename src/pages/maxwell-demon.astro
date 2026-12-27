@@ -14,7 +14,7 @@ import Theory from '../tools/maxwell-demon/Theory.astro';
 const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
 ---
 <ToolLayout id="maxwell-demon">
-  <Fragment slot="desc">仕切りの扉を開け閉めして、速い分子と遅い分子をより分ける悪魔を動かします。悪魔の記録を消すときの熱まで数えると、エントロピーは減りません。</Fragment>
+  <Fragment slot="desc">仕切りの扉を開け閉めして速い分子と遅い分子を選別する悪魔を動かします。悪魔の記録を消すときの熱まで含めると、エントロピーは減りません。</Fragment>
 
   <div class="tgrid" id="mxd">
     <div class="mxd-top" id="mxd-top">

@@ -46,7 +46,7 @@ let cur = structuredClone(example(FIRST).s);
 let picked = '';
 /** 空の絵の向きを自分で変えたか。変えた後は、太陽の高さに合わせて向きを変えない */
 let turned = false;
-/** 条件の行へ値を写している間は、行からの知らせを受けない */
+/** 条件の行へ値をコピーしている間は、行からの通知を受けない */
 let syncing = false;
 let gl: SkyGL | null = null;
 
@@ -144,7 +144,7 @@ function sync(): void {
   params.setOff('oz', mars, '火星にはほとんどない');
   params.setOff('eye', mars, '火星では地面だけ');
   dust.setOff(mars, '火星のちり');
-  moonRow.setOff(mars, '火星では出さない');
+  moonRow.setOff(mars, '火星では表示しない');
   if (!mars) moonRow.choose(cur.moon ? 'on' : 'off');
   planet.set(air.planet);
   if (!mars) dust.choose(air.dust);
@@ -258,12 +258,12 @@ function numbers(): void {
     moon && d
       ? `満月の光・${y > 1e-3 ? `太陽の ${big(MOON_DIM / y)}分の 1` : 'ほとんど届かない'}`
       : d
-        ? `もとの明るさの ${pct(y)}${z > 1 ? `・グラフは ${z} 倍` : ''}`
+        ? `元の明るさの ${pct(y)}${z > 1 ? `・グラフは ${z} 倍` : ''}`
         : '太陽が沈んで届かない',
   );
   see.hidden = space || cur.sun >= 0;
   setText('#sky-ev', photo.bare ? '' : `昼の ${big(photo.ev / DAY_EV)}倍の露出`);
-  setText('#sky-l2 small', near.ground ? '絵の ○ の所の地面' : '絵の ○ の所の空');
+  setText('#sky-l2 small', near.ground ? '画像の ○ の位置の地面' : '画像の ○ の位置の空');
 }
 /** 星は夜の絵で初めて要るので、そのときに読み込む */
 let starsAsked = false;
@@ -359,8 +359,8 @@ async function open(): Promise<void> {
     const m = $('#sky-msg');
     m.hidden = false;
     m.textContent = isUnsupportedGL(e)
-      ? 'このブラウザでは空の絵を描けません（WebGL2 が必要です）'
-      : '空の絵を用意できませんでした';
+      ? 'このブラウザでは WebGL2 を使えないため、空の画像を表示できません。'
+      : '空の画像を準備できませんでした。';
     return;
   }
   const watch = watchGLLoss(
@@ -376,7 +376,7 @@ async function open(): Promise<void> {
   try {
     await v.prepare();
   } catch (e) {
-    return watch.fail(e, '空の絵を用意できませんでした');
+    return watch.fail(e, '空の画像を準備できませんでした。');
   }
   if (watch.lost) return;
   gl = v;

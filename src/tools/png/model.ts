@@ -38,7 +38,7 @@ export interface Model {
   /** 各行のフィルタの種類と、5 種それぞれの和（行 r の種類 t は sums[r·5 + t]） */
   types: Uint8Array;
   sums: Uint32Array;
-  /** IDAT をつないだ zlib のストリームと、その中の Deflate の記録（ビット位置は頭の 2 バイトの後から） */
+  /** IDAT をつないだ zlib のストリームと、その中の Deflate の記録（ビット位置は先頭の 2 バイトの後から） */
   zlib: Uint8Array;
   trace: DeflateTrace;
   adlerOk: boolean;

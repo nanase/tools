@@ -56,7 +56,7 @@ function viewOf(w: number, h: number, tb: number): View {
 
 const mapCv = typeof document === 'undefined' ? null : document.createElement('canvas');
 const back = still();
-/** 銅箔の輪郭。溶けた升が増えたときだけ作り直す */
+/** 銅箔の輪郭。溶けたセルが増えたときだけ作り直す */
 let foil: { b: BoardRec | null; n: number; body: Path2D; edge: Path2D } | null = null;
 function foilOf(b: BoardRec, pt: number) {
   let n = 0;
@@ -68,7 +68,7 @@ function foilOf(b: BoardRec, pt: number) {
   let body = '',
     edge = '';
   for (let j = 0; j < NY; j++) {
-    /* 横につながる升を 1 つの四角にまとめる */
+    /* 横につながるセルを 1 つの四角にまとめる */
     for (let i = 0; i < NX; i++) {
       if (!live(i, j)) continue;
       const i0 = i;
@@ -220,11 +220,11 @@ function drawLead(g: G, V: View, yc: number, right: boolean, zc: number): void {
 
 /** 銅箔の厚みの見た目の高さ [px]。35 µm で 2.3 px。実物の比では見えないので厚く描き、6 px までに抑える */
 const liftOf = (tcu: number) => Math.min(6, 1.2 + tcu / 32);
-/** いま出ている図（指した所の升を求めるのに使う） */
+/** 表示中の図（カーソルの位置のセルを求めるのに使う） */
 let shown: { V: View; lift: number; live: (i: number, j: number) => boolean } | null = null;
 /**
- * 基板の図の画面座標 → 升の番号 [i, j]。銅箔は厚みの分だけ手前に見えるので、銅箔の上の面から下へ 1 px ずつ探し、
- * どの高さにも銅箔がなければ基材の面で求める。側面を指しても、その銅箔の升になる
+ * 基板の図の画面座標 → セルの番号 [i, j]。銅箔は厚みの分だけ手前に見えるので、銅箔の上の面から下へ 1 px ずつ探し、
+ * どの高さにも銅箔がなければ基材の面で求める。側面を指しても、その銅箔のセルになる
  */
 export function boardCell(cv: HTMLCanvasElement, clientX: number, clientY: number): [number, number] {
   if (!shown) return [-1, -1];
@@ -262,7 +262,7 @@ export function drawBoard(
   };
   if (!mapCv) return;
   stamp(g, back, `b${size.tb}`, w, h, (q) => drawBack(q, w, h, V, size.tb));
-  /* 上の面の色（1 升 1 画素） */
+  /* 上の面の色（1 セル 1 画素） */
   mapCv.width = NX;
   mapCv.height = NY;
   const ig = mapCv.getContext('2d') as G,
@@ -314,7 +314,7 @@ export function drawBoard(
   const [yl, yr] = pads(b);
   drawLead(g, V, yl, false, zc);
   drawLead(g, V, yr, true, zc);
-  /* 溶けた升 */
+  /* 溶けたセル */
   let my = Number.NEGATIVE_INFINITY,
     mx = 0;
   g.save();

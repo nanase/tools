@@ -11,7 +11,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     nm: 'SN 比',
     sym: '',
     name: '雑音の量',
-    sub: '原音と足す雑音の実効値の比。小さいほど雑音が大きい',
+    sub: '原音と雑音の実効値の比。小さいほど雑音が大きい',
     unit: 'dB',
     min: 0,
     max: 30,
@@ -23,7 +23,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (v) => sig(v, 3), step: (v) => sig(v, 3), text: (v) => `${sig(v, 3)} dB` },
-    bad: '数を入れてください（例 10・20）',
+    bad: '数値を入力してください（例: 10・20）。',
     pre: [
       [5, '5'],
       [10, '10'],
@@ -47,7 +47,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (v) => sig(v, 3), view: fac, step: fac, text: fac },
-    bad: '数を入れてください（例 0.8・1.5）',
+    bad: '数値を入力してください（例: 0.8・1.5）。',
     pre: [
       [0.5, '×0.5'],
       [1, '×1', '規則のまま'],
@@ -59,7 +59,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     nm: '残す',
     sym: '',
     name: '残す係数',
-    sub: '信号の長さに対する、残す係数の数の割合。どの基底でも同じ数を残す',
+    sub: '信号のサンプル数に対して残す係数の割合。どの変換でも同じ数を残す',
     unit: '%',
     min: 0.5,
     max: 30,
@@ -71,7 +71,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (v) => sig(v, 3), step: (v) => sig(v, 3), text: (v) => `${sig(v, 3)} %` },
-    bad: '数を入れてください（例 5・20）',
+    bad: '数値を入力してください（例: 5・20）。',
     pre: [
       [1, '1 %'],
       [5, '5 %'],
@@ -88,20 +88,20 @@ export const NOISE: Opt = [
 ];
 export const RULE: Opt = [
   ['universal', 'VisuShrink', '普遍閾値 σ√(2 ln N)。全段で 1 つ'],
-  ['sure', 'SureShrink', '段ごとに SURE が最小の閾値'],
+  ['sure', 'SureShrink', '段ごとに誤差の推定値（SURE）が最小の閾値'],
   ['bayes', 'BayesShrink', '段ごとに σ²/σX'],
 ];
 export const SHRINK: Opt = [
-  ['hard', '硬い', '閾値より小さい係数を 0 に'],
-  ['soft', '柔らかい', 'さらに残す係数を λ だけ 0 へ'],
+  ['hard', 'ハード', '閾値より小さい係数を 0 に'],
+  ['soft', 'ソフト', '残す係数も閾値の分だけ 0 に近づける'],
 ];
 export const SIGMA: Opt = [
   ['global', '最も細かい段', '最も細かい段の係数の中央値から 1 つ'],
-  ['quiet', '雑音だけから', '雑音だけの音から段ごとに。雑音を足したときは足した雑音、足さないときは最も静かな 0.4 秒'],
+  ['quiet', '雑音だけから', '雑音だけの音から段ごとに。雑音を加えたときは加えた雑音、加えないときは最も静かな 0.4 秒'],
 ];
 export const SPIN: Opt = [
   ['1', 'なし'],
-  ['8', '8 回', '0〜7 点ずらして除き、戻した平均'],
+  ['8', '8 回', '0〜7 サンプルずらして雑音を除き、位置を戻して平均'],
 ];
 export const WAV: Opt = [
   ['haar', 'Haar', '長さ 2 の階段の波'],

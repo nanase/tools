@@ -1,4 +1,4 @@
-/** 平面のバンド図。粒の動きは carriers.ts を立体の図と共有し、奥行きを段からの浮き上がりに読み替える */
+/** 平面のバンド図。粒の動きは carriers.ts を立体図と共有し、奥行きを段からの浮き上がりに読み替える */
 import { clamp } from '@lib/num/clamp';
 import { type Carrier, type Carriers, dropAt, PHOTON_REACH, PHOTON_SPEED } from './carriers';
 import { arrow, disc, type G, label, line, open, STAGE, shine, streak } from './draw';
@@ -33,7 +33,7 @@ export class EnergyFlat {
       color = glowColor(s.kind),
       tint = (a: number): string => css(color, a);
     g.clearRect(0, 0, w, h);
-    /* p 型と n 型の地の色と、発光層の光 */
+    /* p 型と n 型の背景色と、発光層の光 */
     g.fillStyle = 'rgb(255 179 107 / .05)';
     g.fillRect(0, 0, X(-WELL), h);
     g.fillStyle = 'rgb(98 208 234 / .05)';

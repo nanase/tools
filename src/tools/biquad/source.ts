@@ -1,5 +1,5 @@
 /**
- * 試聴の入力の音（DOM に依存しない）: 一覧と、くり返し鳴らせる形に整える処理。
+ * 試聴の入力の音（DOM に依存しない）: 一覧と、繰り返し鳴らせる形に整える処理。
  * ノイズはノイズジェネレータの色のフィルタ、楽器は PCM のページの合成音、自然の音と声は立体音響のページの録音
  * （@lib/audio/sounds の SOUNDS。public/spatial-audio/<id>.mp3）を使う
  */
@@ -52,7 +52,7 @@ export const isRecording = (s: Source): boolean => s.group === 'nature' || s.gro
 
 /** 大きさをそろえる実効値: 今までの入力（フルスケールの一様分布のホワイトノイズ）と同じ 1/√3 */
 export const REF_RMS = 1 / Math.sqrt(3);
-/** くり返しのつなぎ目を重ねる時間 [s] */
+/** 繰り返しのつなぎ目を重ねる時間 [s] */
 export const XFADE = 0.6;
 /** 声の録音の後に入れる無音 [s] */
 export const VOICE_GAP = 1.5;
@@ -61,20 +61,20 @@ export const FILE_MAX = 30;
 /** ノイズと楽器の長さ [s] */
 export const GEN_DUR = 4;
 
-/** くり返し鳴らす音: チャンネルごとの標本と、REF_RMS にそろえる倍率 */
+/** 繰り返し鳴らす音: チャンネルごとのサンプルと、REF_RMS にそろえる倍率 */
 export interface Loop {
   data: Float32Array<ArrayBuffer>[];
   gain: number;
 }
 
 /**
- * くり返しのつなぎ方: 重ねる（終わりと初めを XFADE 秒重ねる。ノイズ・自然の音・ファイル）、
- * 無音（声。終わりに VOICE_GAP 秒の無音を足す）、そのまま（楽器。4 秒が拍の切れ目で、PCM のページと同じくそのままくり返す）
+ * 繰り返しのつなぎ方: 重ねる（終わりと最初を XFADE 秒重ねる。ノイズ・自然の音・ファイル）、
+ * 無音（声。終わりに VOICE_GAP 秒の無音を足す）、そのまま（楽器。4 秒が拍の切れ目で、PCM のページと同じくそのまま繰り返す）
  */
 export type Join = 'xfade' | 'gap' | 'none';
 
 /**
- * くり返せる形にする。
+ * 繰り返せる形にする。
  * 倍率は 50 ms ごとの強さが最大から 30 dB 以内の区間の実効値（全チャンネル）で求める（声の間を数えない）
  */
 export function toLoop(chs: readonly Float32Array[], fs: number, join: Join): Loop {
@@ -130,7 +130,7 @@ export function makeNoise(kind: NoiseKind, fs: number, dur = GEN_DUR, seed = 1):
   return x;
 }
 
-/** ノイズと楽器の音を、くり返せる形で作る（録音は読み込んでから toLoop へ） */
+/** ノイズと楽器の音を、繰り返せる形で作る（録音は読み込んでから toLoop へ） */
 export function makeLoop(s: Source, fs: number): Loop | null {
   if (s.group === 'noise') return toLoop([makeNoise(s.v as NoiseKind, fs)], fs, 'xfade');
   if (s.group === 'inst') return toLoop(makeMusic(s.v as MusicName, fs, GEN_DUR), fs, 'none');

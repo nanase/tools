@@ -1,4 +1,4 @@
-/** 地図と断面のグラフで共通の枠: 図の範囲・横軸の数・点線 */
+/** 地図と断面のグラフで共通の部分: 図の範囲・横軸の数・点線 */
 import { cellOf, tickValues } from './axis';
 import { ink, ink2, mono, sans } from './colors';
 import { AXES, type Key } from './params';

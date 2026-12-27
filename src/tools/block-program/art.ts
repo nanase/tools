@@ -51,7 +51,7 @@ function swExit(d: number, st: 'rest' | 'next' | 'taken'): string {
   return `<svg class="bp-sx bp-sx${d} bp-x${st}" viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true"><path d="${st === 'rest' ? hollow : solid}"/></svg>`;
 }
 
-/** 矢印（軸と頭）。cls は色の class（bp-l1 は濃い色、bp-l2 は地の色） */
+/** 矢印（軸と矢じり）。cls は色の class（bp-l1 は濃い色、bp-l2 は背景色） */
 function swArrow(cx: number, cy: number, d: number, len: number, w: number, cls: string): string {
   const [vx, vy] = V[d],
     px = -vy,

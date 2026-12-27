@@ -43,7 +43,7 @@ export function noise(
     h: ag > 0.065 ? 0.5 * (vg / 4000) ** 3 * Math.sqrt(ag - 0.06) : 0,
   };
 }
-/** 動きを計算し直す間隔 [標本] */
+/** 動きを計算し直す間隔 [サンプル] */
 const HOP = 240;
 /** 摩擦と息の音の大きさ（声との比。母音「あ」と「し」「す」の差が実際の声に近くなるように決めた） */
 const MIX = { fric: 1.5e-4, asp: 1.5e-3, pop: 1.5e-3 };
@@ -69,7 +69,7 @@ export class Speaker {
     this.K = Math.floor((10000 / fs) * RESP);
     this.cv = new Conv(fs);
   }
-  /** 次の n 標本までを作る。返り値は、もう変わらない所までの音 */
+  /** 次の n サンプルまでを作る。返り値は、もう変わらない所までの音 */
   run(n: number): Float32Array {
     const { fs, plan: P, rnd, cv, out } = this,
       spread = (h: Float32Array, g: (f: number) => number = () => 1): Spec => cv.spread(h, 0.8, (x) => head(x) * g(x)),

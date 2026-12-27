@@ -229,7 +229,7 @@ describe('道路の標示', () => {
     kind: 'fill' | 'stroke';
     pts: XY[];
     dash: boolean;
-    /** 塗ったときに効いていた切り抜きの輪郭 */
+    /** 塗ったときに適用されていた切り抜きの輪郭 */
     clips: readonly XY[][];
   }
   /** 地面の絵の塗りと線を、点の並びと切り抜きの輪郭で集める */
@@ -557,7 +557,7 @@ describe('例と集計', () => {
     expect(after).not.toBeNull();
     expect(after).not.toEqual(before);
   });
-  it('「ふつう」の交通量では、どの例でも列が伸び続けない', () => {
+  it('「標準」の交通量では、どの例でも列が伸び続けない', () => {
     for (const p of PRESETS) {
       const { cars, right, walkers } = demandOf('normal', p.layout),
         t = run(new Traffic(new Road(p.layout), p.timing, flow(0, { cars, right: right / 100, walkers }), 2), 1500);

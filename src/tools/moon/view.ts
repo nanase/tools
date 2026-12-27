@@ -90,7 +90,7 @@ export interface ShadowGeom {
 
 /**
  * 月食中の露出: 円盤の中で最も明るい点（影の中心から最も遠い点）の減光を、肉眼は 3/4 だけ、カメラは全部取り戻す。
- * 物理は取り戻さない
+ * 満月基準は取り戻さない
  */
 export function eclipseGain(sh: ShadowGeom, mode: Bright): number {
   const th = Math.hypot(sh.x, sh.y) + sh.sdMoon;
@@ -117,7 +117,7 @@ export function moonUniforms(st: MoonState, mode: Orient, bright: Bright, sh: Sh
     es: 0,
     sat,
   };
-  /* 肉眼とカメラは、円盤で最も明るい点を満月と同じ明るさに合わせる。物理は、円盤の平均が Allen の式に合うようにする */
+  /* 肉眼とカメラは、円盤で最も明るい点を満月と同じ明るさに合わせる。満月基準は、円盤の平均が Allen の式に合うようにする */
   const a = m.A;
   m.gain =
     BASE *

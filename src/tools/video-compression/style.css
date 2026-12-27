@@ -36,7 +36,7 @@
 .vc-k3 span:nth-child(1) i,.vc-bs span:nth-child(1) i{background:var(--vc-ki)}
 .vc-k3 span:nth-child(2) i,.vc-bs span:nth-child(2) i{background:var(--vc-kd)}
 .vc-k3 span:nth-child(3) i,.vc-bs span:nth-child(3) i{background:var(--vc-km)}
-/* 押したブロックの中身 */
+/* クリックしたブロックの中身 */
 .vc-blk{position:relative;padding:12px 44px 4px 0}
 .vc-blk canvas{display:block;width:100%}
 .vc-blk button{position:absolute;right:0;top:8px}
@@ -48,7 +48,7 @@
 /* 縦棒に見えないように、横線のある字形にする */
 .vc-i{font-family:var(--mono)}
 #vc-what:not([data-k="I"]),#vc-what[data-k="I"]+.vc-res{display:none}
-/* 書き方ごとの量 */
+/* 記録方法ごとの量 */
 .vc-sum{display:grid;gap:3px;margin-top:10px}
 .vc-sum div{display:grid;grid-template-columns:9em minmax(0,1fr) 6em;align-items:center;gap:10px;color:var(--ink-2);font-size:13px;line-height:20px}
 .vc-sum i{display:flex;height:10px}
@@ -83,7 +83,7 @@
   .vc-sum div{grid-template-columns:8.2em minmax(0,1fr) 5.4em;gap:6px}
   .vc-tbl button{grid-template-columns:minmax(0,1fr)}
 }
-/* しくみの図。線と塗りの名前は how.ts の頭にある */
+/* しくみの図。線と塗りの名前は how.ts の先頭にある */
 .vc-steps svg{max-width:220px}
 .vc-steps text{fill:var(--ink-2);font:600 9px var(--sans)}
 .vc-steps .vc-h-t{fill:var(--ink);font-weight:700}

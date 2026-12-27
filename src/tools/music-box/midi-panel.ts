@@ -36,7 +36,7 @@ export function report(t: Taken): string {
     lost.length ? `${lost.join('と')}は省いています。` : '',
     t.folded ? `音域から外れる ${t.folded} 音はオクターブを変えています。` : '',
     x > 1.15
-      ? `1 周の時間に限りがあるため元より約 ${x.toFixed(1)} 倍${t.speed > 1 ? '速く' : 'ゆっくり'}回ります。`
+      ? `1 周の時間に限りがあるため、元の曲の約 ${x.toFixed(1)} 倍${t.speed > 1 ? 'の速さで' : 'の時間をかけて'}演奏します。`
       : '',
   ].join('');
 }
@@ -90,7 +90,7 @@ export class MidiPanel {
     new ResizeObserver(() => this.draw()).observe(this.cv);
     onThemeChange(() => this.draw());
   }
-  /** 新しく開いたファイルか。真なら、曲の頭から取り込む */
+  /** 新しく開いたファイルか。真なら、曲の先頭から取り込む */
   openFresh(): boolean {
     const { smf } = this.file;
     if (!smf || this.opened === smf) return false;
@@ -179,7 +179,7 @@ export class MidiPanel {
   /** 図をドラッグして、円筒に入れる所を動かす。離したときに取り込み直す */
   private bind(): void {
     const { cv } = this;
-    /** つかんだ小節が、入れる所の頭から何小節目か */
+    /** つかんだ小節が、入れる範囲の先頭から何小節目か */
     let grip = 0;
     const barOf = (e: PointerEvent, smf: Smf): number => {
         const r = cv.getBoundingClientRect(),

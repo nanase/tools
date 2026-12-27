@@ -1,4 +1,4 @@
-/** ふたを外したアダプタの立体の図: 部品の明るさ・電流の粒・カメラ・部品の名前 */
+/** ふたを外したアダプタの立体図: 部品の明るさ・電流の粒・カメラ・部品の名前 */
 import { pixelRatio } from '@lib/gfx/canvas';
 import { buildBoard } from './board';
 import { COLD, dotsOf, type FilmState, type Flow, HOT, type Moment, nowOf } from './dots';

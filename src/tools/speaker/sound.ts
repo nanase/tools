@@ -1,4 +1,4 @@
-/** 音の出口。選んだ箱のインパルス応答を畳み込み、どの箱でも中音の大きさをそろえて鳴らす */
+/** 音の出力。選んだ箱のインパルス応答を畳み込み、どの箱でも中音の大きさをそろえて鳴らす */
 import { makeContext } from '@lib/audio/context';
 import { wakeOnRelease } from '@lib/audio/gesture';
 import { IdleSuspend } from '@lib/audio/idle-suspend';
@@ -13,7 +13,7 @@ export const SOURCES = [
   ['techno', '電子音楽'],
   ['jazz', 'ビッグバンド'],
   ['voice', '朗読'],
-  ['tone', '一定の高さの音'],
+  ['tone', '正弦波'],
 ] as const;
 export type SourceId = (typeof SOURCES)[number][0] | 'file';
 /** 音源ごとの大きさ */
@@ -24,7 +24,7 @@ const SETTLE = 0.09,
   SWAP = 0.025,
   /** 鳴らし始めと止めるときの速さ [s] */
   FADE = 0.015,
-  /** 畳み込みと図の計算は標本の数で長さを決めているので、機器によらずこの周波数で動かす [Hz] */
+  /** 畳み込みと図の計算はサンプル数で長さを決めているので、機器によらずこのサンプリング周波数で動かす [Hz] */
   RATE = 48000,
   /** ブラウザが音を動かし始めるのを待つ長さ [ms] */
   WAKE = 2000;
@@ -62,9 +62,9 @@ export class Sound {
   private readonly idle = new IdleSuspend({ ac: () => this.ac, busy: () => this.on });
 
   /**
-   * @param box 初めの箱
+   * @param box 最初の箱
    * @param base サイトの置き場所
-   * @param note 知らせを出す
+   * @param note メッセージを表示する
    */
   constructor(
     private box: Box,
@@ -229,7 +229,7 @@ export class Sound {
       return true;
     } catch {
       if (pick !== this.pick) return false;
-      this.note('このファイルは音として読めませんでした。');
+      this.note('このファイルを読み込めませんでした。WAV・MP3・FLAC などの音声ファイルを選んでください。');
       return false;
     }
   }

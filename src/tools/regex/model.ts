@@ -258,7 +258,7 @@ export function parseRe(src: string, flags = ''): Regex | ParseErr {
   try {
     if (src.length > PAT_MAX) err(`パターンは ${PAT_MAX} 文字までにしてください。`);
     const ast = alt();
-    if (i < src.length) err(src[i] === ')' ? '「(」がありません。' : '読めない記号があります。');
+    if (i < src.length) err(src[i] === ')' ? '「(」がありません。' : '解釈できない記号があります。');
     let bad: RNode | null = null;
     walk(ast, (n) => {
       if (n.t === 'ref' && (n.n ?? 0) > ng && !bad) bad = n;
@@ -797,7 +797,7 @@ export type EngineId = 'bt' | 'memo' | 'nfa' | 'ldfa' | 'dfa';
 export interface Engine {
   id: EngineId;
   name: string;
-  /** 使われている所 */
+  /** 採用例 */
   who: string;
   run: (re: Regex, text: string) => Run;
 }

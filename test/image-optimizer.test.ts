@@ -13,7 +13,7 @@ import {
   search,
 } from '../src/tools/image-optimizer/search';
 
-/** なめらかな絵と細かい模様を合わせた試験の画像（色は 256 を超える） */
+/** 滑らかな画像と細かい模様を合わせた試験の画像（色は 256 を超える） */
 function photo(w: number, h: number): Uint8ClampedArray {
   const d = new Uint8ClampedArray(w * h * 4);
   for (let y = 0; y < h; y++)

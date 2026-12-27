@@ -634,7 +634,7 @@ export function mcl(d: Data, p: Params): Run {
       });
       return compLabels(n, edges);
     };
-  run.frames.push({ st: 0, say: '近傍の間の遷移確率を配置', ms: 800, seg: [{ d: flows(), c: INK, w: 0.7 }] });
+  run.frames.push({ st: 0, say: '近傍どうしの遷移確率を設定', ms: 800, seg: [{ d: flows(), c: INK, w: 0.7 }] });
   let l = lab();
   for (let it = 1; it <= 30; it++) {
     const X = range(n).map((j) => {

@@ -22,7 +22,7 @@ class Svg extends El {
   }
 }
 
-describe('矢印キーで選んだ鍵の印', () => {
+describe('矢印キーで選んだ鍵のマーク', () => {
   beforeAll(() => {
     installDom();
     Object.assign(document, { createElementNS: (_ns: string, tag: string) => new El(tag) });

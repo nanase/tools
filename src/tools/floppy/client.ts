@@ -1,4 +1,4 @@
-/** フロッピーディスクのページの入口: 入力 → 時間割 → 時計 → 立体の図・拡大の図・グラフ・計算結果 */
+/** フロッピーディスクのページの初期化: 入力 → 時間割 → 時計 → 立体図・拡大図・グラフ・計算結果 */
 import { onContextLoss } from '@lib/gfx/context-loss';
 import { isUnsupportedGL } from '@lib/gfx/gl';
 import { ContextLostError } from '@lib/gfx/gl-program';
@@ -56,10 +56,10 @@ let kase = CASES.frag,
   used: ReadonlySet<number> = new Set(kase.sectors),
   /** 動作の中での時刻 [ms] */
   t = 0,
-  /** 選んだ再生の速さ（1 が実際） */
+  /** 選んだ再生速度（1 が実際） */
   speed = 0.1,
   mode: Mode = 'drive';
-/** 立体の図を使えない理由。使えるなら空 */
+/** 立体図を使えない理由。使えるなら空 */
 let why = '';
 /** 分解の度合い・ドライブに差し込んだ度合いと、分解の行き先 */
 let apart = 0,
@@ -70,7 +70,7 @@ const HOME: Readonly<Record<Mode, { yaw: number; pitch: number }>> = {
   parts: { yaw: -0.5, pitch: 0.5 },
 };
 let { yaw, pitch } = HOME.drive;
-/** 縮尺の対数と行き先。大きさが決まるまでは NaN。scale は選んだ見る大きさ（つまみで変えたら null） */
+/** 縮尺の対数と行き先。大きさが決まるまでは NaN。scale は選んだ見る大きさ（スライダで変えたら null） */
 let z = NaN,
   zTo = NaN,
   scale: Scale | null = 'drive',
@@ -101,7 +101,7 @@ const flat = (): number => (mode === 'parts' ? 0 : flatness(z, size));
 /** 文字が読める近さまで拡大しているか */
 const reads = (): boolean => mode === 'drive' && zTo > scaleOf('byte', size) - 1.2;
 
-/* ---------- 再生の速さ ---------- */
+/* ---------- 再生速度 ---------- */
 /** 拡大するほど遅くし、図の幅の 1/5 を 1 秒で通る速さに近づける。離れて見る間は選んだ速さのまま */
 function rate(): number {
   /* 拡大の途中は行き先の倍率で決める。離れて見る速さのままだと、着く前に読む所を通り過ぎる */
@@ -145,7 +145,7 @@ function showNote(): void {
   note.hidden = !why;
   setText(note, why);
 }
-/** 立体の図を使えない間は、2D で描ける「トラック」から先だけを見せる */
+/** 立体図を使えない間は、2D で描ける「トラック」から先だけを見せる */
 function withoutSolid(text: string): void {
   why = text;
   solidOnly(false);
@@ -155,7 +155,7 @@ function withoutSolid(text: string): void {
   }
   if (scale === 'drive' || zTo < zEnds()[0]) goTo('track');
 }
-/** 立体の図が要るボタンを押せるようにする・押せなくする */
+/** 立体図が必要なボタンを押せるようにする・押せなくする */
 function solidOnly(on: boolean): void {
   $<HTMLButtonElement>('#fd-scale [data-v="drive"]').disabled = !on;
   modes.disable('parts', !on);
@@ -167,7 +167,7 @@ async function prepare(s: SolidView): Promise<void> {
     solidOnly(true);
   } catch (e) {
     if (e instanceof ContextLostError) return;
-    withoutSolid('立体の図を準備できませんでした。「トラック」から「ビット」までの図だけを表示しています。');
+    withoutSolid('立体図を準備できませんでした。「トラック」から「ビット」までの図だけを表示しています。');
   }
 }
 async function openSolid(): Promise<void> {
@@ -178,7 +178,7 @@ async function openSolid(): Promise<void> {
     onContextLoss(cv, {
       lost: () => {
         s.drop();
-        withoutSolid('立体の図の描画が止まりました。「トラック」から「ビット」までの図だけを表示しています。');
+        withoutSolid('立体図の描画が止まりました。「トラック」から「ビット」までの図だけを表示しています。');
         clock.paint();
       },
       restored: () => void prepare(s).then(() => clock.paint()),
@@ -186,7 +186,7 @@ async function openSolid(): Promise<void> {
     await prepare(s);
   } catch (e) {
     withoutSolid(
-      `${isUnsupportedGL(e) ? 'このブラウザでは WebGL2 が使えません。' : '立体の図を準備できませんでした。'}「トラック」から「ビット」までの図だけを表示しています。`,
+      `${isUnsupportedGL(e) ? 'このブラウザでは WebGL2 を使えないため、立体図を表示できません。' : '立体図を準備できませんでした。'}「トラック」から「ビット」までの図だけを表示しています。`,
     );
   }
   clock.paint();
@@ -251,7 +251,7 @@ function drawFigure(): void {
 
 /* ---------- 図の動き ---------- */
 let last = perfNow();
-/** 分解・差し込み・倍率・トラックの移り変わりを進める。止まったら false */
+/** 分解・差し込み・倍率・トラックの途中の動きを進める。止まったら false */
 function settle(): boolean {
   const at = perfNow(),
     dt = Math.min(0.05, (at - last) / 1000),
@@ -267,7 +267,7 @@ function settle(): boolean {
   if (scale && !hands.held) zTo = scaleOf(scale, size, mode);
   const ends = zEnds();
   zTo = clamp(zTo, ...ends);
-  /* 立体の図がない間は、2D で描ける大きさより引かない */
+  /* 立体図がない間は、2D で描ける大きさより引かない */
   if (why) z = Math.max(z, ends[0]);
   const k = still ? 1 : 1 - Math.exp(-dt * 3.2),
     want = radius(head(), now().side);
@@ -337,7 +337,7 @@ const player = bindStepTransport(clock, {
       /* 「前の動作」は、今の動作の始まりか、始まりにいれば 1 つ前の始まりへ戻る */
       t = stopsOf(kase.plan, reads()).findLast((q) => q < t - 0.5) ?? 0;
     } else {
-      /* つまみの右端は端数を丸めた値なので、終わりに合わせる */
+      /* スライダの右端は端数を丸めた値なので、終わりに合わせる */
       t = v >= Math.round(kase.plan.total) ? kase.plan.total : Math.max(0, v);
     }
     clock.paint();
@@ -378,14 +378,14 @@ const say = (): void => setText(sayEl, saying());
 
 const slider = $<HTMLInputElement>('#fd-z'),
   scaleBtns = $$<HTMLButtonElement>('#fd-scale button');
-/** 再生の速さを言葉にする */
+/** 再生速度を言葉にする */
 function pace(r: number): string {
   if (r > 1.5) return `実際の ${Math.round(r)} 倍の速さ`;
   if (r > 0.9) return '実際の速さ';
   const n = 1 / r;
   return `実際の 1/${comma(Number(n.toPrecision(n < 100 ? 2 : 1)))} の速さ`;
 }
-/** 倍率のボタンとつまみ、速さと記録の大きさを今の図に合わせる */
+/** 倍率のボタンとスライダ、速さと記録の大きさを今の図に合わせる */
 function showZoom(): void {
   const [far, near] = zEnds(),
     p = clamp((zTo - far) / (near - far), 0, 1).toFixed(3),
@@ -449,7 +449,7 @@ const hands = bindGestures($('#fd-hand'), {
       t = clamp(grab.t - dragTime(dx), 0, kase.plan.total);
     } else {
       yaw = grab.yaw - dx * 0.008;
-      /* 指の縦の動きは、ページを送るのに使う */
+      /* 指の縦の動きは、ページのスクロールに使う */
       if (!touch) pitch = clamp(grab.pitch + dy * 0.007, 0.12, 1.54);
     }
     clock.paint();

@@ -14,7 +14,7 @@
 .dct-stage.dct-pen .dct-spec{cursor:crosshair}
 :is(.dct-stage,.dct-set).drop{outline:2px dashed var(--focus);outline-offset:4px}
 
-/* 写真に重ねる知らせと切り替え */
+/* 写真に重ねるメッセージと切り替え */
 .dct-chip{position:absolute;left:8px;bottom:8px;padding:2px 8px;border-radius:5px;background:rgb(0 0 0/.62);color:#fff;font-size:13px;line-height:1.5;pointer-events:none}
 /* 拡大した窓に重ならない幅で折り返す */
 .dct-wave{max-width:calc(43% - 12px);word-break:keep-all}
@@ -87,7 +87,7 @@
 .dct-bare:not(.dct-awake) .dct-bar{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.dct-bare .dct-bar{transition:none}}
 
-/* 見本の行。枠の見出しが「画像」なので、行の名前は出さない */
+/* サンプル画像の行。パネルの見出しが「画像」なので行の名前は表示しない */
 #p-photo{display:block;padding-block:0 8px}
 #p-photo :is(.c-sym,.c-name,.c-rst),#p-file .c-sym{display:none}
 #p-file{display:flex;flex-wrap:wrap;gap:4px 14px;padding-inline:12px}

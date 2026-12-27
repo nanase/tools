@@ -208,7 +208,7 @@ export function kmedoids(d: Data, p: Params): Run {
     });
   let l = labelsNow();
   run.frames.push({ st: 1, say: '各点を最も近い代表点へ割り当て', ms: 700, l, cen: ring() });
-  /* SWAP: 総距離を最も減らす交換をくり返す */
+  /* SWAP: 総距離を最も減らす交換を繰り返す */
   for (let it = 1; it <= 30; it++) {
     const d1 = new Float64Array(n),
       d2nd = new Float64Array(n),

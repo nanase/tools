@@ -23,11 +23,11 @@ const WAVES = [
 ] as const;
 ---
 <ToolLayout id="logic-gates">
-  <Fragment slot="desc">AND・OR・NOT などのゲートと、組み合わせた回路の入力を切り替えて動きを確かめます。入力を変えた後の信号の変化はタイミングチャートに残り、押すとその時刻の状態を回路に出します。</Fragment>
+  <Fragment slot="desc">AND・OR・NOT などのゲートと、組み合わせた回路の入力を切り替えて動きを確かめます。入力を変えた後の信号の変化はタイミングチャートに残り、押すとその時刻の状態を回路に表示します。</Fragment>
 
   <div class="tgrid lg-grid" id="lg">
     <Panel hid="hd-ckt" title="回路" class="lg-a-ckt" fixed>
-      <Seg slot="aux" id="lg-sym" label="記号" choices={[['mil', 'MIL 記号', '形で表す記号（ANSI/IEEE Std 91）'], ['jis', 'JIS 記号', '四角に働きの記号を書く記号（JIS C 0617）']]} value="mil" />
+      <Seg slot="aux" id="lg-sym" label="記号" choices={[['mil', 'MIL 記号', '形で表す記号（ANSI/IEEE Std 91）'], ['jis', 'JIS 記号', '四角の中の & や ≥1 で機能を表す記号（JIS C 0617）']]} value="mil" />
       <Seg slot="aux" id="lg-nt" label="値の表し方" choices={[['01', '0・1'], ['LH', 'L・H', 'L: 低い電圧、H: 高い電圧']]} value="01" />
       <div class="lg-pick">
         <div class="selnav lg-selw">
@@ -50,7 +50,7 @@ const WAVES = [
         <span class="lg-xtr" id="lg-xtr"></span>
         <span class="lg-stat" id="lg-stat"></span>
       </div>
-      {/* 回路ごとの補足。回路を切り替えたときだけ行数が変わる。発振などの知らせは 1 行に収まる */}
+      {/* 回路ごとの補足。回路を切り替えたときだけ行数が変わる。発振などのメッセージは 1 行に収まる */}
       <p class="lg-note" id="lg-note" aria-live="polite" data-shift="ok"></p>
     </Panel>
 
@@ -60,16 +60,16 @@ const WAVES = [
     </Panel>
 
     <Panel hid="hd-tc" title="タイミングチャート" class="lg-a-tc">
-      <LedToggle slot="aux" id="lg-mid" label="途中の信号" title="中のゲートの出力の行も出す" />
+      <LedToggle slot="aux" id="lg-mid" label="途中の信号" title="途中のゲートの出力も表示する" />
       {/* 行は回路の入力と出力の数。回路を切り替えると中身ごと替わる */}
-      <div class="lg-chart" id="lg-chart" data-shift="ok" tabindex="0" role="slider" aria-label="タイミングチャートの時刻（押すとその時刻の状態を回路に出す）" aria-valuemin={-27} aria-valuemax={0} aria-valuenow={0}></div>
+      <div class="lg-chart" id="lg-chart" data-shift="ok" tabindex="0" role="slider" aria-label="タイミングチャートの時刻（押すとその時刻の状態を回路に表示）" aria-valuemin={-27} aria-valuemax={0} aria-valuenow={0}></div>
       <div class="lg-tinfo" id="lg-tinfo" aria-live="polite"></div>
       <More id="lg-view" title="表示の設定">
         <div class="ptab"><ChoiceRow k="wave" name="波形" long choices={WAVES} value="sq" /></div>
       </More>
     </Panel>
 
-    <Panel hid="hd-use" title="使われる所" class="lg-a-use">
+    <Panel hid="hd-use" title="使用例" class="lg-a-use">
       {/* 回路を切り替えると中身ごと替わる */}
       <ul class="lg-uses" id="lg-uses" data-shift="ok">{DEF.uses.map((u) => <li>{u}</li>)}</ul>
     </Panel>

@@ -82,7 +82,7 @@ describe('MIDI ファイルを開くのをやめる', () => {
     await p.choose('drums.mid', DRUMS_ONLY);
     expect(p.now()).toStrictEqual(before);
     expect(p.S.M).toBe(before.midi);
-    expect(p.message()).toBe('打楽器のほかに音がないので、コードを推せません');
+    expect(p.message()).toBe('打楽器のほかに音がないため、コードを推定できません。');
   });
 
   it.each([

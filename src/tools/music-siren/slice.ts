@@ -1,4 +1,4 @@
-/** 筒を軸に直角に切った立体の模型と、その中を通る空気。ダイアフォンは軸に沿って切る */
+/** 筒を軸に直角に切った 3D モデルと、その中を通る空気。ダイアフォンは軸に沿って切る */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { clamp } from '@lib/num/clamp';
 import { $, setText } from '@lib/ui/dom';

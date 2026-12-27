@@ -101,7 +101,7 @@ export const skinDepth = (rho: number, f: number): number =>
   f > 0 ? Math.sqrt(rho / (Math.PI * f * MU0)) : Number.POSITIVE_INFINITY;
 
 export type Shape = { shape: 'round'; d: number } | { shape: 'rect'; w: number; t: number };
-/** 交流抵抗の倍率。丸線は Bessel 関数の厳密解、角線は縁から実効厚さの帯に電流が流れるとみなす */
+/** 交流抵抗の倍率。丸線は Bessel 関数の厳密解、角線は縁から実効厚さの範囲に電流が流れるとみなす */
 export function acFactor(g: Shape, rho: number, f: number): number {
   const dl = skinDepth(rho, f);
   if (!Number.isFinite(dl)) return 1;

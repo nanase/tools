@@ -124,7 +124,7 @@ describe('表示', () => {
     expect(h.match(/aria-pressed="true"/g)).toHaveLength(1);
   });
 
-  it('表示の行の幅は、最も長い状態名と入力の札で取る', () => {
+  it('表示の行の幅は、最も長い状態名と入力のラベルで取る', () => {
     for (const sc of SCENES) {
       for (const s of sc.states) expect(s.nm.replace(/\n/g, '').length).toBeLessThanOrEqual(LONGEST_STATE.length);
       for (const e of sc.evs) expect(e.lb.length).toBeLessThanOrEqual(LONGEST_EVENT.length);

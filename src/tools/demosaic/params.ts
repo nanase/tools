@@ -7,7 +7,7 @@ export const IMG_H = 256;
 
 /** 手法 [値, 短い名前, title] */
 export const METHOD_L: readonly (readonly [Method, string, string])[] = [
-  ['nearest', '最近傍', '同じ 2 × 2 の区画の値を写す'],
+  ['nearest', '最近傍', '同じ 2 × 2 の区画の値をそのまま使う'],
   ['bilinear', 'バイリニア', '隣の同じ色の平均'],
   ['mhc', 'MHC', 'Malvar-He-Cutler。5 × 5 の決まった係数で、ほかの色の変化も足す'],
   ['ha', 'HA', 'Hamilton-Adams。勾配の小さい向きに G を補間'],
@@ -21,7 +21,7 @@ export const VIEWS: readonly (readonly [View, string, string])[] = [
   ['src', '元画像', 'センサに当たる前の画像（正解）'],
   ['mos', 'モザイク', 'センサが測った値。画素ごとにフィルタの色だけ'],
   ['out', '結果', '選んだ手法で復元した画像'],
-  ['err', '誤差 ×4', '元画像との差の絶対値を 4 倍。色の付いた所が偽色'],
+  ['err', '誤差 ×4', '元画像との差の絶対値を 4 倍。色の付いた部分が偽色'],
 ];
 
 /** テスト画像（public/demosaic/<名前>.webp）。作り方は SOURCES.md */
@@ -35,7 +35,7 @@ export const SRCS: readonly (readonly [SrcName, string, string])[] = [
 
 /** 光学ローパスフィルタの代わりのぼかしの標準偏差（画素） */
 export const LP_SIGMA = 0.6;
-/** 色差のメディアンをくり返す回数 */
+/** 色差のメディアンを繰り返す回数 */
 export const MED_TIMES = 2;
 /** 拡大鏡に映す画素の数（1 辺） */
 export const LOUPE = 16;

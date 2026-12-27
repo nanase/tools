@@ -1,4 +1,4 @@
-/** 図を動かす元。止まっている間は一定の高さの音、再生中は鳴っている音、ユニットではゆっくりの電流と電池も使う */
+/** 図を動かす元。止まっている間は正弦波、再生中は鳴っている音、ユニットではゆっくりの電流と電池も使う */
 import type { Feed } from './labels';
 import { type Box, boxOf, PEAK } from './model';
 import { boostOf, Cell, Clip, type Now, REST, slowOf, Tone } from './motion';
@@ -36,7 +36,7 @@ export interface Course {
  * 外観では動きが分かりにくいので大きくする。断面で同じにすると、コイルが後ろの板に当たって見える
  */
 interface Size {
-  /** 一定の高さの音で、見える振幅の目安 [mm] */
+  /** 正弦波で、見える振幅の目安 [mm] */
   mm: number;
   /** ゆっくりの電流と電池・曲での倍率 */
   slow: number;
@@ -62,7 +62,7 @@ export class Mover {
   ) {
     this.tone = new Tone(box, hz);
   }
-  /** 箱か音の高さを替える */
+  /** 箱か周波数を変える */
   tune(box: Box, hz: number): void {
     this.tone = new Tone(box, hz);
     if (box !== this.box) this.clip = null;

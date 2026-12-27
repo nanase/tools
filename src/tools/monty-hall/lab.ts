@@ -12,7 +12,7 @@ export class Lab {
   preset: Preset | undefined;
   tally = new Tally();
   private readonly P: ParamGroup<Key>;
-  /** 値をまとめて入れている間は、行ごとの知らせを受けない */
+  /** 値をまとめて設定している間は、行ごとの通知を受けない */
   private busy = true;
   private readonly renewed: (() => void)[] = [];
   private readonly counted: (() => void)[] = [];

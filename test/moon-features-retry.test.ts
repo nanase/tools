@@ -1,7 +1,7 @@
 /**
  * 月のページの地名（features.json）の読み込み。Safari は失敗した import() を覚えて取り直せないので、
  * import() が失敗したら Worker（tools/moon/features-worker.ts）に読ませる。
- * ページの入口（client.ts）をそのまま読み込み、画面の部品だけを偽物にする
+ * ページのエントリポイント（client.ts）をそのまま読み込み、画面の部品だけを偽物にする
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FakeWorker, serveSelf, stubFakeWorker } from './helpers/fake-worker';

@@ -15,7 +15,7 @@
 
 ## トルコ行進曲
 
-W. A. モーツァルト「ピアノ・ソナタ 第 11 番 イ長調 K. 331」の第 3 楽章の始め。
+W. A. モーツァルト「ピアノ・ソナタ 第 11 番 イ長調 K. 331」の第 3 楽章の冒頭。
 
 - 出典: [Mutopia Project の楽譜](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108)（Mutopia-2015/08/13-108）
 - 入力: Rune Zedeler、Chris Sawer

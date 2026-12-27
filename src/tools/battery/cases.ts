@@ -10,7 +10,7 @@ export interface Case extends PickItem<CaseId> {
 export const CASES: readonly Case[] = [
   { v: 'run', name: '常温', note: '', say: '' },
   { v: 'cold', name: '−20 ℃', note: '', say: 'イオンが動きにくくなり、内部抵抗が増えます。' },
-  { v: 'block', name: 'イオンを止める', note: '', say: '電荷がかたより、電流が止まります。' },
+  { v: 'block', name: 'イオンを止める', note: '', say: '電荷が偏り、電流が止まります。' },
   {
     v: 'same',
     name: '両極を同じ物質にする',

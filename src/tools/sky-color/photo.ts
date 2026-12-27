@@ -15,7 +15,7 @@ export interface PhotoHooks {
 }
 /** この幅まで動かさなければ、押しただけとみなす [px] */
 const SLOP = 5;
-/** 太陽をつまめる広さ [px]。指では、画面を送る操作と分けるため印の上だけにする */
+/** 太陽をつまめる広さ [px]。指では画面のスクロールと区別するため、マークの上だけにする */
 const GRAB = { mouse: 40, touch: 24 } as const;
 const clampEl = (v: number): number => Math.max(-10, Math.min(80, v));
 
@@ -57,7 +57,7 @@ export class PhotoView {
         near = e.pointerType === 'touch' ? GRAB.touch : GRAB.mouse;
       mode = p && this.s.h <= SPACE && Math.hypot(p[0] - x0, p[1] - y0) < near ? 'sun' : 'tap';
       if (mode === 'sun') e.preventDefault();
-      /* 絵の外で離しても、終わりの知らせを受ける */
+      /* 絵の外で離しても、終わりのイベントを受ける */
       this.over.setPointerCapture(id);
     });
     this.over.addEventListener('pointermove', (e) => {

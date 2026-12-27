@@ -1,7 +1,7 @@
 /**
- * 計算の頼み先。ふだんは Worker に頼む。Worker が落ちるか長く返事をしなければ 1 度だけ作り直し、
+ * 計算の頼み先。ふだんは Worker に頼む。Worker が落ちるか長く応答しなければ 1 度だけ作り直し、
  * それでもだめなら画面側で同じ計算をする。
- * 共通の lib/ui/latest-worker.ts は、1 つの頼みに 1 つの返事が返る計算のもの。ここでは 1 枚の写真に何枚もの絵が順に返り、
+ * 共通の lib/ui/latest-worker.ts は、1 つの依頼に 1 つの応答が返る計算のもの。ここでは 1 枚の写真に何枚もの画像が順に返り、
  * その間に別の注文も挟むので使わない
  */
 import type { Ask, Reply, Want } from './msg';
@@ -16,13 +16,13 @@ export interface EngineHooks {
   spawn(): Worker;
   local(): Promise<Local>;
   onReply(m: Reply): void;
-  /** 頼み先を替えた。写真となぞった所を渡し直す */
+  /** 頼み先を替えた。写真となぞった範囲を渡し直す */
   onSwitch(): void;
   /** どの頼み先でも計算できなかった */
   onDead(): void;
 }
 
-/** 返事がないまま、動いていないとみなす秒数 */
+/** 応答がないまま、動いていないとみなす秒数 */
 const SILENT = 12;
 /** Worker を作る回数 */
 const TRIES = 2;
@@ -47,7 +47,7 @@ export class Engine {
         const me = this.h.spawn();
         this.worker = me;
         this.send = (m, move) => me.postMessage(m, move);
-        /* 替えた後に届く、前の Worker の返事は捨てる */
+        /* 替えた後に届く、前の Worker の応答は捨てる */
         me.onmessage = (e: MessageEvent<Reply>) => {
           if (this.worker === me) this.got(e.data);
         };
@@ -106,7 +106,7 @@ export class Engine {
     this.send(m, []);
   }
 
-  /** 毎フレーム呼ぶ。注文したのに長く返事がなければ、頼み先を替える */
+  /** 毎フレーム呼ぶ。注文したのに長く応答がなければ、頼み先を替える */
   tick(dt: number): void {
     if (!this.waiting || !this.worker) return;
     this.quiet += dt;

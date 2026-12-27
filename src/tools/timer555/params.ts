@@ -120,7 +120,7 @@ export const PARAMS: (ParamDef & { k: Key })[] = [
     nm: '明るさ',
     sym: '',
     name: '明るさ',
-    sub: 'CdS に当たる光',
+    sub: 'CdS（光センサ）に当たる光',
     unit: 'lx',
     min: 0.1,
     max: 10000,

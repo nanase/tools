@@ -94,7 +94,7 @@ function setPlaying(on: boolean): void {
   if (!on) return;
   void audio.ready().then((ok) => {
     if (!playing) return;
-    setText('#snd-msg', ok ? '' : '音を出せませんでした');
+    setText('#snd-msg', ok ? '' : '音を出せませんでした。');
     if (!ok) setPlaying(false);
   });
 }
@@ -166,7 +166,7 @@ const map = new MapView({
   done: begin,
 });
 
-/** 印・ボタン・行の表示を、今の形に合わせる */
+/** 丸・ボタン・行の表示を、今の形に合わせる */
 function show(): void {
   map.place(
     parts.map((p) => p.now),
@@ -295,7 +295,7 @@ setSource(source.value);
 
 frameLoop(
   (dt) => {
-    /* 止まっている間も、曲の頭へ戻したときと読み込んだときに、譜面の位置の形へ合わせる */
+    /* 止まっている間も、曲の先頭へ戻したときと読み込んだときに、譜面の位置の形へ合わせる */
     turn(playing ? dt : 0);
     parts.forEach((p, c) => {
       if (!approach(p, dt)) return;

@@ -37,15 +37,15 @@ function longestDetail(): string {
 /** 行の符号化で見ている所 */
 export interface LadderSel {
   row: number;
-  /** 窓の最初のバイト（行の中の番号） */
+  /** 表示範囲の最初のバイト（行の中の番号） */
   x0: number;
-  /** 窓のバイト数 */
+  /** 表示範囲のバイト数 */
   n: number;
-  /** 指を乗せたバイト（窓の中の番号） */
+  /** マウスを乗せたバイト（表示範囲の中の番号） */
   hb: number;
 }
 
-/** 窓の中の記号 [番号, 窓の中の始まり, 終わり] */
+/** 表示範囲の中の記号 [番号, 範囲の中の始まり, 終わり] */
 type Span = [number, number, number];
 
 /** 一致の距離を、行と画素で言い換える */
@@ -72,7 +72,7 @@ export class Ladder {
     private readonly el: HTMLElement,
     private readonly det: HTMLElement,
     private readonly tags: { row: HTMLElement; x: HTMLElement; f: HTMLElement; bits: HTMLElement },
-    /** 指を乗せた記号が変わった（ハフマン表に印を付ける） */
+    /** マウスを乗せた記号が変わった（ハフマン表にマークを付ける） */
     private readonly onToken: (i: number) => void,
   ) {
     /* 指を乗せたバイトで数字の桁と符号の長さが変わり、折り返しの行数が変わる。いちばん長い例の高さを取っておく */
@@ -161,7 +161,7 @@ export class Ladder {
       h += `<span class="sum${on ? ' on' : ''}"><u style="width:${(Math.sqrt(sums[f] / smx) * 3).toFixed(2)}em"></u>${cnt(sums[f])}${on ? ' ✓' : ''}</span>`;
     }
     /* 記号 */
-    h += `<div class="hd">LZ77<span>${filterName(ft)} の差の並び → 文字と一致</span></div><span class="ln">バイト</span>`;
+    h += `<div class="hd">LZ77<span>${filterName(ft)} の差の並び → リテラルと一致</span></div><span class="ln">バイト</span>`;
     for (let j = 0; j < n; j++) h += `<span class="c" data-j="${j}">${hex2(m.filtered[base + j])}</span>`;
     h += '<span></span><span class="ln">記号</span>';
     const T = m.trace.tokens;
@@ -280,7 +280,7 @@ export class Ladder {
             : [];
       d += `<div><h3>記号とハフマン符号 · ブロック ${T.block[ti] + 1}</h3><dl class="kv">`;
       if (k === TK_LIT)
-        d += `<dt>記号</dt><dd>文字 ${hex2(T.sym[ti])}</dd><dd></dd><dt>出た数</dt><dd>このブロックで ${cnt(freq)} 回</dd><dd></dd>`;
+        d += `<dt>記号</dt><dd>リテラル ${hex2(T.sym[ti])}</dd><dd></dd><dt>出現回数</dt><dd>このブロックで ${cnt(freq)} 回</dd><dd></dd>`;
       else if (k === TK_MATCH)
         d += `<dt>記号</dt><dd>一致 長さ ${len} · 距離 ${T.dist[ti]}</dd><dd></dd><dt>距離</dt><dd>${distLabel(m, s.row, T.dist[ti])}</dd><dd></dd>`;
       else d += `<dt>記号</dt><dd>stored のブロックのバイト ${len} 個</dd><dd></dd><dt></dt><dd></dd><dd></dd>`;

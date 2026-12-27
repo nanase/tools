@@ -1,14 +1,14 @@
 /*
  * 標本化定理のページだけのスタイル（共通は src/styles/site.css）。
  * 図の色はこのページの色: o 原音（青）、r 復元した波（橙）、a 折り返した成分（濃い桃）、cp 複製（灰）。
- * 3 色は明暗それぞれの地で、明るさの帯・彩度・色覚の差・地とのコントラストを確かめた（ライトで黄と青緑が見分けにくかったため）
+ * 3 色は明暗それぞれの地で、明るさの範囲・彩度・色覚の差・地とのコントラストを確かめた（ライトで黄と青緑が見分けにくかったため）
  */
 :root{--smp-o:#1f63c9;--smp-r:#c96a00;--smp-a:#c2185b;--smp-cp:#8d968f}
 @media (--dark){:root{--smp-o:#4a93e6;--smp-r:#cc7a0c;--smp-a:#e2558e;--smp-cp:#56636b}}
 #smp .sw{background:var(--smp-r)}
 #smp .sw.c2{background:var(--smp-o)}
 
-/* 枠の並び: PC は左に波形とスペクトル、右に設定と試聴。右の列は図を見ながら操作できるよう画面に留める */
+/* パネルの配置: PC は左に波形とスペクトル、右に設定と試聴。右の列は図を見ながら操作できるよう画面に固定する */
 .smp-main{display:contents}
 @media (--pc){
   .smp-main{display:grid;gap:18px 16px;grid-template-columns:minmax(0,1.9fr) minmax(320px,1fr);align-items:start}

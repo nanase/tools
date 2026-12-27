@@ -56,7 +56,7 @@ const insulator = (I: Iso, x: number, y: number, z: number): string =>
   I.cyl('wh2', x, y, 0.035, z + 0.07, z + 0.13) +
   I.cyl('wh2', x, y, 0.045, z + 0.13, z + 0.19);
 
-/** 電柱に付ける、住所の札 */
+/** 電柱に付ける、住所の表示板 */
 const plateOn = (I: Iso, x: number, y: number): string =>
   `<g transform="${I.mX(x, y, 2.5)}"><rect class="pf" width=".2" height=".62"/><rect class="b2" x=".02" y=".03" width=".16" height=".16"/><path class="ov-ln" d="M.05 .27H.15M.05 .35H.15M.05 .43H.15M.05 .51H.12" stroke="var(--ho)" stroke-width=".018"/></g>`;
 
@@ -192,7 +192,7 @@ export function groundSpot(sh: Sheet): void {
   );
   sh.put(
     'labels',
-    sh.label([p[0] - (narrow ? 22 : 30), p[1] + 2], narrow ? '大地' : '大地（測る点）', { anchor: 'end' }),
+    sh.label([p[0] - (narrow ? 22 : 30), p[1] + 2], narrow ? '大地' : '大地（測定点）', { anchor: 'end' }),
   );
   sh.spots.set('ground', I.pt(x, y, 0.36));
 }

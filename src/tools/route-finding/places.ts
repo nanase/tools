@@ -188,7 +188,7 @@ export function cut(d: PlaceJson, place: Place, W: number, H: number): Town {
   };
 }
 
-/** 切り出す範囲を替えたあとも、2 つの印と通行止めを同じ所に残す。範囲の外に出た通行止めは消える */
+/** 切り出す範囲を替えたあとも、2 つのピンと通行止めを同じ場所に残す。範囲の外に出た通行止めは消える */
 export function carry(
   from: Town,
   to: Town,

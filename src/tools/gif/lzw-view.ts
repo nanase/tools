@@ -57,9 +57,9 @@ function holdNow(): void {
   reserveHeight(
     $('#now'),
     [
-      box('いまの列 + 次の画素', sw(12)) + box('出す符号 · 12 ビット', big) + box('辞書への追加', big, 'new'),
-      box('読む符号 · 12 ビット', big) +
-        box('出す画素', sw(12)) +
+      box('今の列 + 次の画素', sw(12)) + box('出力する符号 · 12 ビット', big) + box('辞書への追加', big, 'new'),
+      box('入力の符号 · 12 ビット', big) +
+        box('出力する画素', sw(12)) +
         box('辞書への追加 · KwKwK', `<span class="gf-ad">${big}${sw(8)}</span>`, 'new'),
     ],
     { html: true },
@@ -74,18 +74,18 @@ function drawNow(v: FrameView, t: LzwTrace, i: number, dir: Dir): void {
     w = t.width[i],
     big = (s: string | number): string => `<span class="big">${s}</span>`;
   let h = '';
-  if (c === clear) h = box(`符号 · ${w} ビット`, big(c)) + box('辞書の作り直し', big('Clear'));
+  if (c === clear) h = box(`符号 · ${w} ビット`, big(c)) + box('辞書の初期化', big('Clear'));
   else if (c === clear + 1) h = box(`符号 · ${w} ビット`, big(c)) + box('終わり', big('EOI'));
   else if (dir === 'e') {
     h =
-      box('いまの列 + 次の画素', swatches(v, t.start[i], t.len[i] + (a >= 0 ? 1 : 0), 12, a >= 0)) +
-      box(`出す符号 · ${w} ビット`, big(c)) +
+      box('今の列 + 次の画素', swatches(v, t.start[i], t.len[i] + (a >= 0 ? 1 : 0), 12, a >= 0)) +
+      box(`出力する符号 · ${w} ビット`, big(c)) +
       (a >= 0 ? box('辞書への追加', big(a), 'new') : '');
   } else {
     const p = prevData(t, i);
     h =
-      box(`読む符号 · ${w} ビット`, big(c)) +
-      box('出す画素', swatches(v, t.start[i], t.len[i], 12)) +
+      box(`入力の符号 · ${w} ビット`, big(c)) +
+      box('出力する画素', swatches(v, t.start[i], t.len[i], 12)) +
       (a >= 0 && p >= 0
         ? box(
             c === a ? '辞書への追加 · KwKwK' : '辞書への追加',

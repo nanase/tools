@@ -1,7 +1,7 @@
 /**
  * 図: 赤と黒の丸の木を描く。x は中順の順位、y は深さで、回転ではノードが時間をかけて入れ替わる。
- * 入れるキーと探しているキーは札にして、今比べているノードの上に出す。
- * 比較の枠は枠ごとのキャンバスに小さな木を描く
+ * 入れるキーと探しているキーはラベルにして、今比べているノードの上に出す。
+ * 比較のパネルはパネルごとのキャンバスに小さな木を描く
  */
 import { Tweener, type TweenMap } from '@lib/algo/tweener';
 import { cssVars } from '@lib/ui/theme';
@@ -10,11 +10,11 @@ import { type Frame, inspect, type Shape, type Trace } from './model';
 /** 図の 1 行 */
 export interface Cell {
   trace: Trace;
-  /** 枠の見出し（比較） */
+  /** パネルの見出し（比較） */
   name: string;
-  /** 比較の枠のキャンバス */
+  /** 比較のパネルのキャンバス */
   cv?: HTMLCanvasElement;
-  /** ノードと札の今の位置（アニメーション） */
+  /** ノードとラベルの今の位置（アニメーション） */
   pos: TweenMap;
 }
 interface Rect {
@@ -104,7 +104,7 @@ function text(
 
 /* ---------- 大きさ ---------- */
 const narrowOf = (W: number): boolean => W < 620;
-/** 比較の枠の図の高さ */
+/** 比較のパネルの図の高さ */
 const CMP_H = 236;
 /** 根の丸の中心と、木の下端から図の下端まで */
 const TOP = 78;
@@ -159,7 +159,7 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, o: Tr
     r = Math.max(2.5, Math.min(o.mini ? 10.5 : 17, sp * 0.86, dy * 0.4)),
     x0 = Z.x + (Z.w - N * sp) / 2,
     size = r >= 15 ? 15 : r >= 12 ? 13.5 : r >= 8.6 ? 11.5 : o.mini && r >= 6.4 ? 9.5 : 0,
-    /** 段の間が狭い木では、札を小さくしてノードから離す */
+    /** 段の間が狭い木では、ラベルを小さくしてノードから離す */
     tight = dy < 54,
     P = new Map<number, { x: number; y: number }>();
   s.order.forEach((k, i) => {
@@ -266,7 +266,7 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, o: Tr
     const a = P.get(f.root) as { x: number; y: number };
     text(g, '根', a.x, a.y - r - 15, C.ink2, 13, 700);
   }
-  /* 札: 入れるキーは塗り、探しているキーは枠だけに「?」 */
+  /* ラベル: 入れるキーは塗り、探しているキーは枠線だけに「?」 */
   if (f.cur && !o.mini) {
     const cur = f.cur,
       at = cur.at !== null ? P.get(cur.at) : undefined,
@@ -353,7 +353,7 @@ function drawOne(g: CanvasRenderingContext2D, c: Cell, f: Frame, W: number, H: n
     text(g, `高さ ${s.h}${bh}`, 14, H - 16, C.ink2, 13, 600, 'left');
   }
 }
-/** 比較の枠を 1 つ描く */
+/** 比較のパネルを 1 つ描く */
 function drawCell(c: Cell, o: DrawOpt): void {
   const cv = c.cv;
   if (!cv) return;

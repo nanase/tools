@@ -1,5 +1,5 @@
 /**
- * ギターのページを開き直したときの、弦長・表板の厚さ・胴の容積・穴の値と既定値。ページの入口（client.ts）と
+ * ギターのページを開き直したときの、弦長・表板の厚さ・胴の容積・穴の値と既定値。エントリポイント（client.ts）と
  * 入力の行（lib/ui/param.ts）・保存（lib/ui/store.ts）はそのまま読み込み、画面の部品と音だけを偽物にする
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -7,7 +7,7 @@ import type { ParamGroup } from '../src/lib/ui/param';
 
 const KEY = 'settings:/tools/guitar/';
 
-/** client.ts が模型と図へ渡すもの */
+/** client.ts がモデルと図へ渡すもの */
 const seen = vi.hoisted(() => ({}) as { V: Record<string, number>; P1: ParamGroup<string> });
 
 vi.mock('../src/lib/ui/dom', async () => (await import('./helpers/fake-page')).fakeDom());
@@ -61,7 +61,7 @@ async function openPage(saved: Record<string, unknown>) {
   const keys = ['L', 'h', 'V', 'dh'];
   const round = (x: number) => Number(x.toFixed(6));
   return {
-    /** 模型が使う値（弦長 mm・厚さ mm・容積 L・穴 mm） */
+    /** モデルが使う値（弦長 mm・厚さ mm・容積 L・穴 mm） */
     values: keys.map((k) => round(seen.V[k])),
     /** 行末の ↺ で戻す値 */
     defaults: keys.map((k) => round(seen.P1.def(k).v)),

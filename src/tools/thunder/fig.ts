@@ -143,7 +143,7 @@ export function drawWave(cv: HTMLCanvasElement, s: Track, tau: number | null, ke
 }
 
 /**
- * N 波の量（音圧の波形の下に置く）: 50 ms ごとの、届く N 波の山の高さの和。直接音と反射音を積む。
+ * N 波の量（音圧の波形の下に置く）: 50 ms ごとの、届く N 波のピークの和。直接音と反射音を積む。
  * 下に時間の目盛り。名前と凡例はページの HTML にある
  */
 const histLayer = new Layer();
@@ -227,7 +227,7 @@ export function drawSpectrum(cv: HTMLCanvasElement, h: number, r: Reply | null, 
     g.fillText(d ? `−${d}` : '0', 2, y + 4);
   }
   if (!r) return;
-  /* 帯ごとに平らにならす（1/12 オクターブの平均） */
+  /* 帯域ごとに平均する（1/12 オクターブの平均） */
   g.strokeStyle = pal.ch1;
   g.lineWidth = 1.6;
   g.beginPath();

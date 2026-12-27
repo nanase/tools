@@ -1,4 +1,4 @@
-/** 経路探索のページの入口。街・探し方・2 つの印・通行止めと、確定していく様子の再生をつなぐ */
+/** 経路探索のページのエントリポイント。街・探し方・2 つのピン・通行止めと、確定していく様子の再生をつなぐ */
 import { commaJa } from '@lib/num/format';
 import { fetchJson } from '@lib/page/data';
 import { initToolPage } from '@lib/page/tool-page';
@@ -169,7 +169,7 @@ async function open(next: Place, play: boolean): Promise<void> {
   solve(play);
 }
 
-/** 地図の上の知らせ。retry があれば、もう一度読み込むボタンを出す */
+/** 地図の上のメッセージ。retry があれば、もう一度読み込むボタンを出す */
 let retry: (() => Promise<void>) | undefined;
 function busy(text: string, again?: () => Promise<void>): void {
   retry = again;
@@ -208,7 +208,7 @@ const ARROWS: Record<string, readonly [number, number]> = {
   ArrowDown: [0, 1],
 };
 for (const { el, get, other, set } of PINS) {
-  /** 押した所と、印の先とのずれ [px] */
+  /** クリックした位置とピンの先とのずれ [px] */
   let grab: { id: number; dx: number; dy: number } | null = null;
   const drop = (): void => {
     if (!grab) return;

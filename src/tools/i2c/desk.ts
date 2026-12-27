@@ -1,5 +1,5 @@
 /**
- * 机の上に基板を並べた場面の部品（canvas）: 机・基板・IC の外形・ケーブル・電源の端子・電圧の札。通信の中身には触れない。
+ * 机の上に基板を並べた場面の部品（canvas）: 机・基板・IC の外形・ケーブル・電源の端子・電圧のラベル。通信の中身には触れない。
  * 正面の少し上から見て、奥へ行くほど狭くする。基板の面の座標は u（左右）と v（奥行き。画面の y と同じ）
  */
 import type { View } from '@lib/gfx/board-parts';
@@ -54,7 +54,7 @@ export function desk(g: G, w: number, h: number, dark: boolean): void {
 /** ケーブルの電源とグランドの線 */
 export const WIRE = { vdd: '#c8444a', gnd: '#23272b' } as const;
 
-/** 電圧の札。右端 x から左へ並べる。幅 room に入らなければ文字を縮める。左の縁の色は、今の線の色 */
+/** 電圧のラベル。右端 x から左へ並べる。幅 room に入らなければ文字を縮める。左の縁の色は、今の線の色 */
 export function tags(
   g: G,
   x: number,
@@ -67,7 +67,7 @@ export function tags(
   const font = (p: number) => {
       g.font = `700 ${p}px ${family}`;
     },
-    /* 札の余白と、札どうしの間 */
+    /* ラベルの余白と、ラベルどうしの間 */
     pads = 17 * ts.length + 6 * (ts.length - 1);
   font(px);
   const sum = ts.reduce((a, t) => a + g.measureText(t.text).width, 0);

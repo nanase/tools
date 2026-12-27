@@ -4,7 +4,7 @@ export type Key = 'kp' | 'ki' | 'kd' | 'x0' | 'r' | 'v0' | 'w' | 'c' | 'al';
 type Def = ParamDef & { k: Key };
 
 const LOG_HINT = '↑↓: E12 刻みで隣の値　PgUp/PgDn: 10 倍・1/10　Enter: 確定　Esc: 取り消し';
-const BAD_SIGNED = '読めない値です（例 −20・12.5）';
+const BAD_SIGNED = '数値を入力してください（例: −20・12.5）。';
 
 /** ゲイン: 0 と E12（0.0001〜20） */
 const gain = (k: Key, nm: string, s: string, name: string, sub: string, v: number): Def => ({
@@ -24,7 +24,7 @@ const gain = (k: Key, nm: string, s: string, name: string, sub: string, v: numbe
   notation: 'plain',
   inputmode: 'decimal',
   hint: LOG_HINT,
-  bad: '0 以上の数を入れてください（例 0.47・4.7m・1e-3）',
+  bad: '0 以上の数値を入力してください（例: 0.47・4.7m・1e-3）。',
   ph: '例 0.47',
   pre: [
     [0, '0'],
@@ -63,7 +63,7 @@ const POS_PRE: [number, string][] = [
   ];
 
 export const GAINS: Def[] = [
-  gain('kp', 'Kp', 'P', '比例ゲイン', '今の誤差に掛ける', 0.015),
+  gain('kp', 'Kp', 'P', '比例ゲイン', '現在の誤差に掛ける', 0.015),
   gain('ki', 'Ki', 'I', '積分ゲイン', '誤差の蓄積に掛ける', 0.00022),
   gain('kd', 'Kd', 'D', '微分ゲイン', '誤差の変化率に掛ける', 0.27),
 ];
@@ -110,7 +110,7 @@ export const PLANT: Def[] = [
     nm: 'w',
     sym: '<i>w</i>',
     name: '周囲の流速',
-    sub: '外乱として位置に加わる',
+    sub: '外乱として速度に加わる',
     unit: 'm/s',
     v: -1,
     lin: VEL,
@@ -134,7 +134,7 @@ export const PLANT: Def[] = [
     notation: 'plain',
     inputmode: 'decimal',
     hint: LOG_HINT,
-    bad: '0 以上の数を入れてください（例 0.047・0）',
+    bad: '0 以上の数値を入力してください（例: 0.047・0）。',
     ph: '例 0.047',
     pre: [
       [0, '0'],
@@ -148,7 +148,7 @@ export const PLANT: Def[] = [
     nm: 'α',
     sym: '<i>α</i>',
     name: '加速の応答性',
-    sub: '操作量が効くまでの 1 次遅れ',
+    sub: '操作量が推力に反映されるまでの 1 次遅れ',
     unit: '',
     min: 1e-4,
     max: 1,
@@ -157,7 +157,7 @@ export const PLANT: Def[] = [
     notation: 'plain',
     inputmode: 'decimal',
     hint: LOG_HINT,
-    bad: '正の数を入れてください（例 0.05・1e-3）',
+    bad: '正の数値を入力してください（例: 0.05・1e-3）。',
     ph: '例 0.05',
     pre: [
       [0.01, '0.01'],

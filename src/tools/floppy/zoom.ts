@@ -30,7 +30,7 @@ const RIGHT = '#e0563f',
 const PART_NAME: Record<Part, string> = {
   gap: '隙間',
   sync: '同期',
-  id: 'セクタの番地',
+  id: 'セクタのアドレス',
   crc: '誤り検出符号',
   data: 'データ',
 };
@@ -52,7 +52,7 @@ export function drawZoom(cv: HTMLCanvasElement, v: ZoomView, t: Track, state: (s
   drawRuler(p);
 }
 
-/** 磁気ディスクの面とトラック。ファイルのある所を、立体の図と同じ色で塗る */
+/** 磁気ディスクの面とトラック。ファイルのある所を、立体図と同じ色で塗る */
 function drawTracks(p: Pen, state: (sector: number) => SectorState): void {
   const { g, v, from, to } = p,
     { track, side } = v,
@@ -215,7 +215,7 @@ function drawPartNames(p: Pen): void {
               : from + at,
           [x, y] = p.point(p.outer, b * 8);
         if (x < 14 || x > p.w - 14 || b * 8 < p.from || b * 8 > p.to) continue;
-        /* 狭い図では、離れて見るときの番地の名前がデータの名前と重なるので下げる */
+        /* 狭い図では、離れて見るときのアドレスの名前がデータの名前と重なるので下げる */
         const down = !near && p.small && part === 'id' ? 2 : row,
           ty = Math.min(p.h - v.bar - 16, y + under + down * 25);
         g.strokeStyle = PART_COLOR[part];

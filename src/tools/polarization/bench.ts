@@ -1,4 +1,4 @@
-/** 光の道すじの立体の図。視点・板の回転・重ねる印 */
+/** 光の道すじの立体図。視点・板の回転・重ねるマーク */
 import { fitContext, pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { clamp } from '@lib/num/clamp';
 import { CASES, isScene, type SceneId, type State } from './cases';

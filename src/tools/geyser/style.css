@@ -115,7 +115,7 @@
 .gy-l1{width:5px;height:11px;background:var(--accent)}
 .gy-l2{width:16px;border-top:2px solid var(--ch2)}
 
-/* しくみの絵。線と塗りの役割は how.ts の頭にある */
+/* 「しくみ」の図。線と塗りの役割は how.ts の先頭にある */
 .gy-how{--gy-water:#3f9fb8;--gy-heat:#e8622c}
 /* 岩を図面の端まで見せる。図面の外は bleed の指定で切り取られる */
 .gy-how svg[viewBox="0 0 160 86"]{overflow:visible}
@@ -167,7 +167,7 @@
 .gy-k-st{--how-k:gy-k-st;--how-e:linear(0,0 25%,1 65%,1)}
 @keyframes gy-k-st{from{transform:translate(-14px,10px);opacity:0}}
 
-/* ボタンが 1 列に入らない幅では、右の 5 つを「メニュー」にまとめる。開いた一覧は、まとめた枠に重ねる */
+/* ボタンが 1 列に入らない幅では、右の 5 つを「メニュー」にまとめる。開いた一覧は、まとめた領域に重ねる */
 @media (max-width:1230px){
   .gy-more{display:flex}
   .gy-grp{position:absolute;right:0;bottom:42px;display:none;flex-direction:column;gap:6px;width:250px;padding:8px;border-radius:9px;background:var(--surface);box-shadow:0 4px 18px rgb(0 0 0/.4)}

@@ -1,4 +1,4 @@
-/** 例の場面を模型にして進める（画面とテストで共有） */
+/** 例の場面をモデルにして進める（画面とテストで共有） */
 import { Siphon } from './model';
 import { PARAMS } from './params';
 import { type PKey, type Scene, sceneOf } from './scenes';
@@ -38,7 +38,7 @@ export function rebuild(old: Siphon, sc: Scene, v: Vals, pour = true): Siphon {
   return S;
 }
 
-/** 自動の操作（開いてすぐ動くように）: 決まった時刻の呼び水と、くり返しの水洗 */
+/** 自動の操作（開いてすぐ動くように）: 決まった時刻の呼び水と、繰り返しの水洗 */
 function auto(S: Siphon, sc: Scene, dt: number): void {
   if (sc.autoPrime !== undefined && S.t < sc.autoPrime && S.t + dt >= sc.autoPrime) S.prime();
   if (sc.flushEvery && S.flushT < 0 && (S.t + dt - 1) % sc.flushEvery < dt && S.t + dt >= 1) S.flush();
