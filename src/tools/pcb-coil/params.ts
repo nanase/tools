@@ -275,7 +275,7 @@ const FDEFS: (ParamDef & { k: FKey })[] = [
     k: 'dmax',
     nm: 'D',
     sym: '<i>D</i>',
-    name: '配置領域の一辺',
+    name: '領域の一辺',
     sub: '基板にコイルを配置できる正方形の一辺',
     unit: 'mm',
     min: 1,
