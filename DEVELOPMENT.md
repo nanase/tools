@@ -16,6 +16,7 @@ Astro と TypeScript で作っています。UI のフレームワークは使�
 | `bun run dist-diff` | ビルドした HTML を前後で比べる |
 | `bun run behavior` | ページを開いた振る舞いを前後で比べる |
 | `bun run layout` | 全ページを開き、はみ出し・重なり・文字の切れなどの崩れを探す |
+| `bun run wording` | 日本語の文言から、使わない語と多すぎる読点を探す（下の「文言の書き方と検査」） |
 | `bun run local-checks` | 変更から調べる範囲を決めて崩れの検査を流し、PR 本文に貼る記録を出す（下の「ローカルの検査の記録」） |
 | `bun run shot-diff` | 改修の前後でページと部品の見本を撮り、差のある所を並べた一覧を出す（下の「前後の画像比較」） |
 | `bun run data:<名前>` | リポジトリに入れるデータや画像を作り直す（下の「データを作るスクリプト」） |
@@ -77,6 +78,7 @@ CI は、サイト全体を壊す変更が main に入るのを防ぐ最終手�
    - 音の配線を組み直すなら、開発サーバを起動して `bun run audio-golden save <保存先>`（「音の出力の固定」）
 2. `bun.lock` か `.mise.toml` が変わったら、`mise install`、`bun install --frozen-lockfile` の順に打ち、ツールと依存の版をそろえる
 3. どの変更でも、変えた後に `bun run lint`・`bun run check`・`bun run test` を流す
+   - 日本語を書いたら `bun run wording --changed` も実行する（「文言の書き方と検査」）
 4. 1 で基準を取ったものは、作業のブランチで比べる。差が意図したものだけかを確かめる
    - `style`・`behavior`・`dist-diff` は、作業のブランチでビルドし直してから比べる
    - 新しいページを足したら「画面の揺れ」を、音を鳴らすページなら「音の大きさ」も確かめる
@@ -203,6 +205,55 @@ bun は、依存の `preinstall`・`postinstall` などを既定では動かし�
     - `--update-pr` は PR 本文の記録を前の記録として使い、合うページを流し直さない
   - 出た記録は、本文に記録があればブロックごと差し替え、なければ貼る。ブロックが 2 つあると読めない
   - 範囲と、Renovate が PR を更新したときの記録の扱いは、「ローカルの検査の記録」の「範囲」にある
+
+## 文言の書き方と検査
+
+言葉の選び方は [design/wording.md](design/wording.md) にあります。画面の文言・文書・コメントのどれにも使います。
+
+### 進め方
+
+ページを追加するときと文言を変えるときは、次の順に進めます。
+
+1. 書く前に [design/wording.md](design/wording.md) を読む
+2. 試作の段階から `bun run wording` で調べる
+   - 試作の HTML は対象外なので、ページに移す前に語の表と見比べる
+   - エラーは直す。注意は前後を読んで決め、残してもよい
+3. 画面の文言を `bun run wording --list <id>` で書き出し、作った会話を知らない Claude のサブエージェントに読んでもらう
+   - 初めて見る人に意味が伝わるか
+   - その分野の人が使う語か。定着した用語を言い換えていないか
+   - 読点は多くないか
+4. 同じ一覧を Codex にも渡し、別々に見てもらう。互いの指摘は見せない
+5. 指摘を反映し、変更前の文と比べる。数値・単位・条件・否定・専門用語が変わっていないことを確認する
+6. `bun run wording <id>` をもう一度実行し、エラーがないことを確認してからユーザーに見せる
+7. ユーザーから言葉の指摘を受けたら、その文を直すだけで終わらせない。ほかの場所でも起きる指摘なら、[design/wording.md](design/wording.md) の表か決まりに追加する
+
+語を数か所変えるだけなら、3 と 4 は省けます。
+
+### 検査
+
+| 使い方 | 調べるもの |
+| --- | --- |
+| `bun run wording` | 全体のエラー |
+| `bun run wording <id>` | ページ 1 つ。本文・`src/tools/<id>/`・設計文書・テストと、ツールの一覧のそのページの項目 |
+| `bun run wording <パス>` | ファイルかフォルダ |
+| `bun run wording --changed` | main から変えた行 |
+| `bun run wording --list <id>` | 調べずに、画面の文言を画面の順に近い形で書き出す |
+
+- `--kind ui`・`doc`・`com` で、画面の文字列・文書・コメントの 1 つに絞る。`--errors` で注意を省く
+- 語の一覧は [design/wording.md](design/wording.md) の表である。表に行を足せば、次の実行から調べる
+  - 活用する語や、別の語の一部に当たる語は、[scripts/wording/rules.ts](scripts/wording/rules.ts) に正規表現も書く
+- 残すと決めた語は、[scripts/wording/allow.ts](scripts/wording/allow.ts) に理由を書いて除く
+- 読点の注意は画面の文字列と文書だけに出す
+- `scripts/` と `test/` はコメントだけを調べる。検索語（`tools.ts` の `k`）と廃案の資料は調べない
+- エラーは `bun run test` でも調べる（[test/scripts/wording.test.ts](test/scripts/wording.test.ts)）
+
+### 未対応のファイル
+
+検査を入れる前からあるファイルのうち、エラーが残っているものは [scripts/wording/pending.txt](scripts/wording/pending.txt) に載せ、全体の検査とテストから除いています。
+
+- 直したら `bun run wording --done` で一覧から外す。外し忘れるとテストが落ちる
+- 新しいファイルは足さない。一覧がなくなったら、ファイルと読み込む処理を消す
+- 一覧にあるファイルでも、`<id>`・パス・`--changed` の指定では調べる
 
 ## ページの説明文
 

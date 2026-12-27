@@ -22,6 +22,7 @@
     "layout": "bun scripts/layout.ts",
     "shot-diff": "bun scripts/shot-diff.ts",
     "local-checks": "bun scripts/local-checks.ts",
+    "wording": "bun scripts/wording.ts",
     "reap": "bun scripts/reap.ts",
     "data:chaconne": "bun scripts/chaconne.ts",
     "data:demosaic-scene": "bun scripts/demosaic-scene/render.ts",
