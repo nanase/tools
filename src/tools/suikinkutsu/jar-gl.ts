@@ -3,6 +3,7 @@
 import { createFullscreenTriangle, getGL2 } from '@lib/gfx/gl';
 import { programReady, startProgram } from '@lib/gfx/gl-program';
 import { basis, type Cam, FOC, type Ladle, REST } from './camera';
+import { BEADS } from './drops';
 import { FIELD_FS, FIELD_VS, STATIC, VS, WATER } from './glsl';
 import type { Mesh } from './mesh';
 import { CEIL, type Curve, type Jar, radiusAt } from './shapes';
@@ -199,9 +200,9 @@ export class JarGL {
     common(u);
     gl.uniform1i(u.base, 1);
     const hits = new Float32Array(16).fill(-1),
-      drops = new Float32Array(12);
+      drops = new Float32Array(BEADS * 4);
     for (const [i, q] of s.hits.slice(-4).entries()) hits.set(q, i * 4);
-    for (const [i, q] of s.drops.slice(0, 3).entries()) drops.set(q, i * 4);
+    for (const [i, q] of s.drops.slice(0, BEADS).entries()) drops.set(q, i * 4);
     gl.uniform1f(u.time, s.time % 100);
     gl.uniform1i(u.pour, s.ladle ? 1 : 0);
     if (s.ladle) {

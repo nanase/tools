@@ -41,6 +41,9 @@ const SP_PER = 32,
 
 export type View = 'yt' | 'sp' | 'tv';
 
+/** 横軸の i 目盛りの文字。右端は図からはみ出さないように右にそろえる */
+const xTick = (i: number, s: string) =>
+  `<text x="${i * DV + (i === 10 ? 11 : 0)}" y="${H + 17}" text-anchor="${i === 10 ? 'end' : 'middle'}">${s}</text>`;
 const fmtI = (v: number) => `I ${plain(v, 3)}`;
 const fmtL = (v: number) => `${minus(String(v))} dB`;
 
@@ -140,8 +143,7 @@ export function initView(ctx: ViewCtx) {
       hd = O.per / f0 / 10,
       vd = O.rng / 2;
     let a = '';
-    for (let i = 0; i <= 10; i += 2)
-      a += `<text x="${i * DV}" y="${H + 17}" text-anchor="middle">${i ? fmt(i * hd, 's', 3) : '0'}</text>`;
+    for (let i = 0; i <= 10; i += 2) a += xTick(i, i ? fmt(i * hd, 's', 3) : '0');
     for (let j = 0; j <= 4; j++) {
       const v = (2 - j) * vd;
       a += `<text x="-10" y="${j * DV + 4}" text-anchor="end">${v === 0 ? '0' : (v > 0 ? '+' : '') + vds(v)}</text>`;
@@ -180,7 +182,7 @@ export function initView(ctx: ViewCtx) {
     let a = '';
     for (let i = 0; i <= 10; i += 2) {
       const f = (i / 10) * O.hm * f0;
-      a += `<text x="${i * DV}" y="${H + 17}" text-anchor="middle">${i ? fmt(f, 'Hz', 3) : '0'}</text>`;
+      a += xTick(i, i ? fmt(f, 'Hz', 3).replace(' ', '') : '0');
     }
     for (let j = 0; j <= 4; j++)
       a += `<text x="-10" y="${j * DV + 4}" text-anchor="end">${j ? minus(String(-j * DB_DIV)) : '0'}</text>`;
@@ -264,8 +266,7 @@ export function initView(ctx: ViewCtx) {
     const fmax = O.vh * f;
     $('#t-off').setAttribute('d', `M${0.75 * W} 0V${H}`);
     let a = '';
-    for (let i = 0; i <= 10; i += 2)
-      a += `<text x="${i * DV}" y="${H + 17}" text-anchor="middle">${i ? fmt((i / 10) * O.span, 's', 3) : '0'}</text>`;
+    for (let i = 0; i <= 10; i += 2) a += xTick(i, i ? fmt((i / 10) * O.span, 's', 3) : '0');
     for (let j = 0; j <= 4; j++)
       a += `<text x="-10" y="${j * DV + 4}" text-anchor="end">${j === 4 ? '0' : fmt(((4 - j) / 4) * fmax, 'Hz', 3)}</text>`;
     html('#t-axes', a);

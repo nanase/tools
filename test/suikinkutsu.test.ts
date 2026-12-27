@@ -1,5 +1,5 @@
 /** 水琴窟の計算: かめの空気の揺れ方、しずくと泡、音、かめの形の点、図の上の位置 */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { mulberry32 } from '../src/lib/num/rng';
 import {
   basis,
@@ -17,10 +17,14 @@ import { C0, gain, type Modes, modes } from '../src/tools/suikinkutsu/cavity';
 import { slowed } from '../src/tools/suikinkutsu/closeup';
 import { bubbleDecay, bubbleRadius, makeDrop, minnaert } from '../src/tools/suikinkutsu/drops';
 import { AIR, depthOf, Outline, THIN, WIDTHS } from '../src/tools/suikinkutsu/edit';
+import { Engine } from '../src/tools/suikinkutsu/engine';
 import { Pace } from '../src/tools/suikinkutsu/pace';
-import { CURVES, type Jar, radiusAt, SHAPES, wallOf } from '../src/tools/suikinkutsu/shapes';
+import { CEIL, CURVES, type Jar, radiusAt, SHAPES, wallOf } from '../src/tools/suikinkutsu/shapes';
+import type { Sound } from '../src/tools/suikinkutsu/sound';
 import { Synth } from '../src/tools/suikinkutsu/synth';
 import { level, noteOf } from '../src/tools/suikinkutsu/tones';
+
+vi.mock('../src/tools/suikinkutsu/cavity-worker?worker', () => ({ default: class {} }));
 
 const jarOf = (p: Partial<Jar> = {}): Jar => ({ curve: CURVES.kame, a: 18, h: 42, w: 5, ...p });
 const solve = (j: Jar, fmax = 2500): Modes => modes(wallOf(j), fmax, 0.012);
@@ -353,5 +357,41 @@ describe('図の上の位置', () => {
       expect(ring).toBeGreaterThanOrEqual(0);
       was = ms;
     }
+  });
+});
+
+describe('しずくの動き', () => {
+  /** 途中で水を流しながら進め、新しく現れたしずくの天井からの深さ [cm] と、水面に着いた数を返す */
+  const watch = (h: number, w: number, gap: number): { depths: number[]; landed: number } => {
+    const en = new Engine(jarOf({ h, w }), { hit: () => undefined } as unknown as Sound),
+      dt = 1 / 60,
+      depths: number[] = [];
+    let last: number[] = [],
+      landed = 0;
+    en.setGap(gap);
+    en.onHit = () => {
+      landed++;
+    };
+    for (let i = 0; i < 60 * 8; i++) {
+      if (i === 60 || i === 200) en.pour();
+      en.step(dt);
+      const now = en.beads().map((b) => CEIL - b[1]);
+      /* 1 コマ前のどのしずくも、落ちる速さでは届かない深さなら、新しく現れたもの */
+      for (const y of now)
+        if (!last.some((q) => y >= q - 1 && y - q < 0.5 + Math.sqrt(2 * 981 * y) * dt)) depths.push(y);
+      last = now;
+    }
+    return { depths, landed };
+  };
+
+  it.each([
+    [42, 5, 2],
+    [42, 5, 0.4],
+    [90, 2, 2],
+    [90, 2, 0.4],
+  ])('水を流しても、深さ %i cm・水位 %i cm・間隔 %d 秒で、しずくは穴から落ち始める', (h, w, gap) => {
+    const { depths, landed } = watch(h, w, gap);
+    expect(landed).toBeGreaterThan(5);
+    expect(Math.max(...depths)).toBeLessThan(1.5);
   });
 });

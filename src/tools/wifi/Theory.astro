@@ -82,9 +82,9 @@ const REFS: readonly RefItem[] = [
 
 <h3>電波の強さと伝送速度</h3>
 <p>端末は電波が弱いほど伝送速度（1 秒に送るビット数）を下げます。親機が受信するのに必要な電波の強さは次のとおりです<Cite n={5} />。</p>
-<div class="tt-w"><table class="tt">
-  <thead><tr><th>伝送速度</th><th>54</th><th>48</th><th>36</th><th>24</th><th>18</th><th>12</th><th>9</th><th>6 Mbps</th></tr></thead>
-  <tbody><tr><td>必要な強さ</td><td>−65</td><td>−66</td><td>−70</td><td>−74</td><td>−77</td><td>−79</td><td>−81</td><td>−82 dBm</td></tr></tbody>
+<div class="tt-w"><table class="tt wi-need">
+  <thead><tr><th>伝送速度 [Mbps]</th><th>54</th><th>48</th><th>36</th><th>24</th><th>18</th><th>12</th><th>9</th><th>6</th></tr></thead>
+  <tbody><tr><td>必要な強さ [dBm]</td><td>−65</td><td>−66</td><td>−70</td><td>−74</td><td>−77</td><td>−79</td><td>−81</td><td>−82</td></tr></tbody>
 </table></div>
 <p>電波は距離 <math><mi>d</mi></math> が 10 倍になるごとに 28 dB 弱まるとしました<Cite n={6} />。<math><mi>f</mi></math> は周波数 [MHz]、<math><mi>W</mi></math> は通り抜ける壁による減衰の合計です。</p>
 <div class="eqs">

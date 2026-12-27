@@ -232,6 +232,8 @@ function setAspect(): void {
 }
 
 function draw(): void {
+  /* 隠れたタブなど、幅のないまま開いたときは描けない。幅が付いた後のコマで描く */
+  if (!top.clientWidth || !irc.clientWidth) return;
   rv = drawRoom(top, { room, im: IMV, t: S.t, glow: 0.18 * tLoop(room), pick: S.pick, hot: S.hot, kind, redraw: draw });
   const T = IR ? (zoomCh.value === 'all' ? IR.h.length / IR.fs : earlyT(IR)) : 0.1;
   iv = drawIR(irc, IR, { T, t: S.t, pick: S.pick >= 0 ? IMV.t[S.pick] : null });

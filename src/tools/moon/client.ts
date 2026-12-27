@@ -476,9 +476,10 @@ function drawBand(): void {
       );
     }
     for (const a of bandAp) {
-      const x = BX(a.jd);
+      const x = BX(a.jd),
+        end = x > 880;
       h.push(
-        `<circle class="ap" cx="${x.toFixed(1)}" cy="72" r="4"></circle><text class="apt" x="${(x + 7).toFixed(1)}" y="76">${a.kind === 'peri' ? '近地点' : '遠地点'} ${kmStr(a.km)}</text>`,
+        `<circle class="ap" cx="${x.toFixed(1)}" cy="72" r="4"></circle><text class="apt" x="${(x + (end ? -7 : 7)).toFixed(1)}" y="76" text-anchor="${end ? 'end' : 'start'}">${a.kind === 'peri' ? '近地点' : '遠地点'} ${kmStr(a.km)}</text>`,
       );
     }
     for (let t = dayStart(W0) + 1; t < W0 + 32; t += 1) {

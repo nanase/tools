@@ -202,3 +202,6 @@
 /* 4: 1 周を長い所から縮め、待ち時間の一番短い所で止まる */
 .sig-k-dot{--how-k:sig-k-dot;--how-e:linear(0,1 60%,1)}
 @keyframes sig-k-dot{0%{transform:translate(92.7px,-19.2px)}20%{transform:translate(74.2px,-14.6px)}40%{transform:translate(55.6px,-10.0px)}60%{transform:translate(37.1px,-5.7px)}80%{transform:translate(18.5px,-1.9px)}}
+
+/* 設定の名前が 2 字だけ折り返さないように、言葉の切れ目で折り返す */
+.prow .pn{word-break:auto-phrase;text-wrap:balance}

@@ -56,7 +56,7 @@ const REFS: readonly Ref[] = [
   <math display="block"><mrow><mi>H</mi><mo stretchy="false">(</mo><mi>ω</mi><mo>,</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mi>j</mi><mi>α</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mfrac><mi>ω</mi><mrow><mn>2</mn><msub><mi>ω</mi><mn>0</mn></msub></mrow></mfrac></mrow><mrow><mn>1</mn><mo>+</mo><mi>j</mi><mfrac><mi>ω</mi><mrow><mn>2</mn><msub><mi>ω</mi><mn>0</mn></msub></mrow></mfrac></mrow></mfrac><mspace width="1.2em"/><msub><mi>ω</mi><mn>0</mn></msub><mo>=</mo><mfrac><mi>c</mi><mi>a</mi></mfrac></mrow></math>
   <math display="block"><mrow><mi>α</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mfrac><msub><mi>α</mi><mtext>min</mtext></msub><mn>2</mn></mfrac><mo>)</mo></mrow><mo>+</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mfrac><msub><mi>α</mi><mtext>min</mtext></msub><mn>2</mn></mfrac><mo>)</mo></mrow><mi>cos</mi><mrow><mo>(</mo><mfrac><mi>θ</mi><msub><mi>θ</mi><mtext>min</mtext></msub></mfrac><mn>180</mn><mo>°</mo><mo>)</mo></mrow><mspace width="1.2em"/><msub><mi>α</mi><mtext>min</mtext></msub><mo>=</mo><mn>0.1</mn><mo>,</mo><mspace width="0.3em"/><msub><mi>θ</mi><mtext>min</mtext></msub><mo>=</mo><mn>150</mn><mo>°</mo></mrow></math>
 </div>
-<p>双一次変換でディジタルフィルタにします。計算結果の両耳間レベル差はこのフィルタの 4 kHz の振幅の左右の比です。</p>
+<p>双一次変換でディジタルフィルタにします。</p>
 
 <h3>耳介の反射</h3>
 <p>耳介で反射した 5 本の音を、遅れと強さの違う反射として加えます。遅れは音源の高さ（仰角 <math><mi>φ</mi></math>）で変わり、重なった音のスペクトルにできる谷の周波数が動きます <Cite n={1} />。</p>

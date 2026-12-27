@@ -126,7 +126,7 @@ const dest = new Choice<string>($('#p-dest'), (v) => {
 const syncConn = () => {
   const ch = C.conn === 'chain';
   dest.setOff(ch, 'デイジーチェーンでは使いません');
-  params.setOff('d2', !ch, '個別の CS では使いません');
+  params.setOff('d2', !ch, '個別の CS では無効');
   syncBoth();
 };
 new Choice<string>($('#p-conn'), (v) => {

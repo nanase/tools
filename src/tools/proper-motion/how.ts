@@ -96,7 +96,7 @@ const F1: HowFig = {
   },
 };
 
-/* 2 横向きの動きだけが位置を変える: アルタイルの速さを、こちら向きと横向きに分ける */
+/* 2 位置を変える動き: アルタイルの速さを、こちら向きと横向きに分ける */
 const ALT = speeds(posAt('アルタイル', 2000), fixed('アルタイル')[2] as unknown as Vec3);
 const F2: HowFig = {
   dur: 1.6,

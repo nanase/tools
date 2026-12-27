@@ -69,3 +69,6 @@
 .scope svg{touch-action:pan-y}
 .cur{stroke:var(--screen-ink);stroke-width:1}
 .t1.sp{stroke-width:1.6}
+
+/* 横軸の右端の目盛りの文字が、スマホの幅で隣とくっつかないようにする */
+@media (--max-559){:is(#w-axes,#s-axes,#t-axes) text{font-size:13px}}
