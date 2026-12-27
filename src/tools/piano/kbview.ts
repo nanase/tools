@@ -32,12 +32,9 @@ const R_TOP = 16,
 const PXS = (BOT - R_TOP) / ROLL_S;
 /** 弦の振動: 残す履歴 [s]（図の上端まで） */
 export const HIST_S = BOT / PXS;
-/** 図の上端より上に続ける背景の高さの上限（図の単位。style.css の --pno-top を図の単位にした大きさより大きくする）と、そこまで描くための履歴 [s] */
-const HEAD = 14,
-  KEEP_S = HIST_S + HEAD / PXS;
 /** 弦の振動: 履歴を取る間隔 [s] と、履歴の行の数 */
 const ROW_S = 1 / 60,
-  ROWS = Math.ceil(KEEP_S / ROW_S) + 2;
+  ROWS = Math.ceil(HIST_S / ROW_S) + 2;
 /** 弦の振動: 履歴の 1 行の高さ（図の単位。1 行だけの振動もこの高さの輪郭にする） */
 const ROW_H = ROW_S * PXS;
 /** 弦の振動: 濃さ 1 のときの輪郭の半幅（図の単位）。打弦された弦・共鳴弦 */
@@ -47,10 +44,10 @@ const HIT_HW = 4.2,
 const RES_W0 = 0.35;
 /** 楽譜: 小節の線の左右の端・秒の目盛りの右端・秒の文字の右端・ペダルの溝の左端と幅（図の単位） */
 const BAR_X0 = 44,
-  BAR_X1 = 938,
-  SEC_X = 955,
-  SEC_X_TXT = 980,
-  PED_X = 987.4,
+  BAR_X1 = 946,
+  SEC_X = 963,
+  SEC_X_TXT = 988,
+  PED_X = 995.4,
   PED_W = 3;
 
 /** 弦の速さの振幅 a [m/s] の濃さ（0〜1。RANGE dB より小さければ 0） */
@@ -348,8 +345,7 @@ export class KbCanvas {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, cv.width, cv.height);
-    /* 図の上端は、上に続ける背景の分だけ下がる */
-    ctx.setTransform(k, 0, 0, k, 0, cv.height - BOT * k);
+    ctx.setTransform(k, 0, 0, k, 0, 0);
     return ctx;
   }
 
@@ -417,7 +413,7 @@ export class KbCanvas {
       if (lh > 0 || resNow[i] > 0) any = true;
     }
     /* 履歴を流しきるほど止まっていたら、履歴を消す（止まっていた間の行は今の濃さで埋める） */
-    if (dt >= KEEP_S) this.clearHist();
+    if (dt >= HIST_S) this.clearHist();
     else this.acc += dt;
     while (this.acc >= ROW_S) {
       this.acc -= ROW_S;
@@ -425,7 +421,7 @@ export class KbCanvas {
     }
     const ped = this.opt.pedal();
     if (ped !== this.pedShown) this.painted = false;
-    if (any) this.live = KEEP_S * 1.05;
+    if (any) this.live = HIST_S * 1.05;
     else if (this.live > 0) this.live = Math.max(0, this.live - dt);
     else if (this.painted) return;
     this.painted = true;
@@ -445,7 +441,7 @@ export class KbCanvas {
       for (let key = KEY_LO; key <= KEY_HI; key++) {
         if ((key % 12 === 0) !== cOnly) continue;
         const x = keyMid(key);
-        ctx.moveTo(x, -HEAD);
+        ctx.moveTo(x, 0);
         ctx.lineTo(x, BOT);
       }
       ctx.stroke();
@@ -522,7 +518,7 @@ export class KbCanvas {
     let lastY = Number.POSITIVE_INFINITY;
     for (let j = -1; j < this.rows; j++) {
       const age = j < 0 ? 0 : this.acc + j * ROW_S;
-      if (age > KEEP_S + ROW_S) break;
+      if (age > HIST_S + ROW_S) break;
       const o = j < 0 ? -1 : ((this.head - j + ROWS) % ROWS) * KEYS + i,
         l = o < 0 ? now[i] : buf[o],
         /* 打弦された弦が振れている間は、その弦の共鳴を描かない（打弦の輪郭の中に重なるので） */
@@ -604,7 +600,7 @@ export class KbCanvas {
     for (let i = 0; i < bars.length; i++) {
       if (bars[i].n % 2) continue;
       const y0 = Math.min(BOT, yOf(bars[i].t)),
-        y1 = Math.max(-HEAD, yOf(bars[i + 1]?.t ?? Number.POSITIVE_INFINITY));
+        y1 = Math.max(0, yOf(bars[i + 1]?.t ?? Number.POSITIVE_INFINITY));
       if (y0 > y1) ctx.fillRect(0, y1, FIG_W, y0 - y1);
     }
     /* オクターブの点線（C の左の境） */
