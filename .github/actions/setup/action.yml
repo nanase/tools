@@ -4,7 +4,7 @@ description: ツールの導入と依存のインストール
 runs:
   using: composite
   steps:
-    - uses: jdx/mise-action@v4
+    - uses: jdx/mise-action@v5
     - uses: actions/cache@v6
       with:
         path: ~/.bun/install/cache
