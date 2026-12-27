@@ -359,6 +359,9 @@ for (const t of ['pointermove', 'pointerdown', 'keydown', 'focusin']) fig.addEve
 initFullscreen({ root: fig, btn: $<HTMLButtonElement>('#mw-fs') });
 
 /* ---------- 文字とボタンの状態 ---------- */
+const bandBtns = $$<HTMLButtonElement>('#mw-band button');
+/** 光の種類のボタンに反映した状態 */
+let bandState = '';
 const orbitBtn = $<HTMLButtonElement>('#mw-o-orbit'),
   timeBtn = $<HTMLButtonElement>('#mw-o-time'),
   ringMark = $('#mw-stops span:last-child');
@@ -368,7 +371,15 @@ function sync(): void {
     deep = liveShare(v) >= 1;
   /* 恒星の動きと光の輪は近赤外線と電波だけで見えるので、光の種類を選べなくする */
   if (deep && band !== 'i') setBand('i');
-  for (const b of $$<HTMLButtonElement>('#mw-band button')) b.disabled = deep;
+  const state = radio ? 'radio' : deep ? 'deep' : band;
+  if (state !== bandState) {
+    bandState = state;
+    for (const b of bandBtns) {
+      b.disabled = deep;
+      /* 光の輪は電波の画像なので、どの光も選ばれていない見た目にする */
+      b.setAttribute('aria-pressed', String(!radio && b.dataset.v === band));
+    }
+  }
   const away = v > V_LIVE || radio;
   orbitBtn.disabled = timeBtn.disabled = away;
   const { size, name, mark, orbit, time, info } = shown;

@@ -9,6 +9,10 @@
 .mw-fig.nogl .mw-msg{inset:0;display:grid;place-items:center;padding:0 24px}
 .mw-msg[hidden]{display:none!important}
 
+/* 光の種類を選べない縮尺 */
+#mw-band button:disabled{cursor:default}
+#mw-band button:disabled:not([aria-pressed="true"]){opacity:.4;background:none;color:var(--ink-2)}
+
 /* 重ねる物に共通の色 */
 .mw-ob{border:1px solid rgb(255 255 255/.16);border-radius:10px;background:rgb(12 16 22/.72);color:#f4f5f1;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 button.mw-ob{cursor:pointer}
