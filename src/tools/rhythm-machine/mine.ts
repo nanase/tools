@@ -11,7 +11,7 @@ export interface Mine {
 }
 
 /**
- * 一覧を置く localStorage のキー。ページの設定（store.ts）とは別にし、ヘッダの「設定を元に戻す」では消さない。
+ * 一覧を置く localStorage のキー。ページの設定（store.ts）とは別にし、ヘッダの「初期設定に戻す」では消さない。
  * ほかのタブと食い違わないよう、保存・上書き・削除の直前に読み直す（コード進行の library.ts と同じ）
  */
 export const MINE_STORE = 'rhythm-machine:mine';

@@ -124,7 +124,7 @@ let visible = true;
 new IntersectionObserver((es) => {
   visible = es.at(-1)?.isIntersecting ?? true;
 }).observe($('#wsc-stage'));
-/* 前に選んだ音階があるときは、見本の動きで音階を替えない */
+/* 前に選んだ音階があるときは、デモの動きで音階を替えない */
 p.demo = !RM.matches;
 p.tour = !had;
 frameLoop(

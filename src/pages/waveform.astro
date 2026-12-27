@@ -28,7 +28,7 @@ const mid = pos({ x: 0, y: 0 })[1] + 48;
       <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
       <div class="scope wf-scr"><canvas id="wf-roll" class="wf-roll" role="img" aria-label="曲の音符。横が時間、縦が音の高さ。音符の線は選んだ波形の形"></canvas></div>
       <div class="tp wf-tp">
-        <button type="button" class="tp-ib" id="wf-home" aria-label="曲の先頭に戻る"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="tp-ib" id="wf-home" aria-label="曲の先頭へ"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
         <button type="button" class="tp-pp" id="wf-pp" aria-label="再生"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
         <div class="ptab wf-set">
           <ParamRow d={TEMPO} />

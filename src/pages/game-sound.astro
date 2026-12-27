@@ -21,7 +21,7 @@ import Theory from '../tools/game-sound/Theory.astro';
   <div class="tgrid gsn-page" id="gsn">
     <section class="pnl gsn-song" aria-label="曲と再生">
       <div class="gsn-bar">
-        <button type="button" class="tp-ib" id="tp-home" title="曲の先頭に戻る" aria-label="曲の先頭に戻る"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="tp-ib" id="tp-home" title="曲の先頭へ" aria-label="曲の先頭へ"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
         <button type="button" class="tp-pp" id="tp-pp" aria-label="演奏"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
         <PickMenu id="gsn-tune" label="曲" text={SONG_ITEMS[0].name} items={SONG_ITEMS} value={SONG_ITEMS[0].v} />
         <PickMenu id="gsn-speed" label="再生速度" text={SPEED_ITEMS[0].name} items={SPEED_ITEMS} value="1" />

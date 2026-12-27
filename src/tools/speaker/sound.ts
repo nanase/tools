@@ -229,7 +229,7 @@ export class Sound {
       return true;
     } catch {
       if (pick !== this.pick) return false;
-      this.note('このファイルは音として読めませんでした。');
+      this.note('このファイルを読み込めませんでした。WAV・MP3・FLAC などの音声ファイルを選んでください。');
       return false;
     }
   }

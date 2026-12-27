@@ -26,7 +26,7 @@ export interface Hit extends Ev {
 }
 /** 画面が見えている間に、先に予約する時間 [s] */
 export const AHEAD = 0.14;
-/** 見本の動きで、1 つの音階を見せる音の数 */
+/** デモの動きで、1 つの音階を見せる音の数 */
 const PEEK = 14;
 /** 旋律の繰り返しの間に空ける拍 */
 const GAP = 0.6;
@@ -36,9 +36,9 @@ export class Player {
   tune: Tune = TUNES[0];
   ev: Ev[];
   playing = false;
-  /** 音を出さない見本の動き。操作すると終わる */
+  /** 音を出さないデモの動き。操作すると終わる */
   demo = false;
-  /** 見本の動きで音階を順に替えるか */
+  /** デモの動きで音階を順に替えるか */
   tour = true;
   repeat: (typeof REPEAT)[number][0] = 'same';
   low = false;
