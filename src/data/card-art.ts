@@ -79,6 +79,7 @@ import * as lg from '@lib/cards/arts/lg';
 import * as ln from '@lib/cards/arts/ln';
 import * as lp from '@lib/cards/arts/lp';
 import * as ls from '@lib/cards/arts/ls';
+import * as lxg from '@lib/cards/arts/lxg';
 import * as mb from '@lib/cards/arts/mb';
 import * as mbr from '@lib/cards/arts/mbr';
 import * as mbx from '@lib/cards/arts/mbx';
@@ -334,6 +335,7 @@ const ARTS = {
   sci,
   vo,
   mbr,
+  lxg,
   pwr,
 } satisfies Record<string, ArtModule>;
 

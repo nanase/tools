@@ -1,0 +1,73 @@
+---
+import Busy from '@components/Busy.astro';
+import Collapsible from '@components/Collapsible.astro';
+import FsButton from '@components/FsButton.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import PickMenu from '@components/PickMenu.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/level-crossing/style.css';
+import { IFS, INFOS, VIEWS } from '../tools/level-crossing/catalog';
+import { STEPS } from '../tools/level-crossing/steps';
+import Theory from '../tools/level-crossing/Theory.astro';
+
+const item = (q: { v: string; name: string }) => ({ ...q, note: '' });
+---
+<ToolLayout id="level-crossing" note="時間と寸法は国の基準とメーカーの資料に合わせ、資料のない部分は見積もっています。設備は踏切によって違います。" noReset>
+  <Fragment slot="desc">列車が近づくと警報が鳴って遮断機が下り、通り過ぎると上がるまでを 3D の映像で眺められます。設備を押すと役目が分かり、「しくみ」では検知の信号と遮断機の中の動きを追えます。</Fragment>
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="踏切" fixed>
+      <LedToggle slot="aux" id="lxg-snd" label="音" />
+      <div class="lxg-fig" id="lxg-fig">
+        <canvas id="lxg-cv" tabindex="0" role="img" aria-label="踏切の 3D の映像。ドラッグか矢印キーで見る向きを変更"></canvas>
+        <canvas id="lxg-mix" aria-hidden="true"></canvas>
+        <p class="lxg-pip" id="lxg-pip" aria-hidden="true" hidden><span>遮断機の中</span></p>
+        <div id="lxg-marks" aria-hidden="true"></div>
+        <p class="lxg-tip" id="lxg-tip" aria-hidden="true" hidden></p>
+        <Busy id="lxg-busy" text="読み込み中…" center />
+        <p class="lxg-msg" id="lxg-msg" role="status" hidden></p>
+        <div class="lxg-top">
+          <div class="lxg-say">
+            <p class="lxg-cap" id="lxg-cap"><em hidden></em><b role="status">通行できます</b><small hidden></small></p>
+            <p class="lxg-rush" id="lxg-rush" hidden>2 倍速</p>
+          </div>
+          <div class="lxg-lm">
+            <svg id="lxg-line" role="img" aria-label="列車の位置と警報開始点"></svg>
+            <p class="lxg-lg"><span class="lxg-t">検知と警報</span><span class="lxg-o">モータと歯車</span><span class="lxg-b">ブレーキとおもり</span></p>
+          </div>
+        </div>
+        <div class="lxg-tr" id="lxg-tr"></div>
+        <FsButton id="lxg-fs" class="lxg-ob lxg-fs" />
+        <p class="lxg-later" id="lxg-later" role="status"></p>
+        <section class="lxg-dev" id="lxg-dev" aria-label="設備の解説" hidden>
+          <header>
+            <h3></h3>
+            <button type="button" class="lxg-ob lxg-sq" id="lxg-prev" aria-label="前の設備" title="前の設備"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+            <button type="button" class="lxg-ob lxg-sq" id="lxg-next" aria-label="次の設備" title="次の設備"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+            <button type="button" class="lxg-ob lxg-sq" id="lxg-shut" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
+          </header>
+          <p aria-live="polite"></p>
+        </section>
+        <div class="lxg-bar">
+          <button type="button" class="lxg-ob lxg-sq" id="lxg-play" aria-label="一時停止" title="一時停止" data-on><svg class="lxg-stop" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg><svg class="lxg-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.2 13.5 8 4 13.8z"/></svg></button>
+          <PickMenu id="lxg-view" class="lxg-pk" label="視点" items={VIEWS.map(item)} value="front" />
+          <PickMenu id="lxg-devs" class="lxg-pk" label="設備" items={INFOS.map((q) => item({ v: q.id, name: q.name }))} value="" />
+          <button type="button" class="lxg-ob" id="lxg-x2" aria-pressed="false">2 倍速</button>
+          <span class="lxg-gap"></span>
+          <button type="button" class="lxg-ob" id="lxg-xray" aria-pressed="false">しくみ</button>
+          <button type="button" class="lxg-ob" id="lxg-power" aria-pressed="false" hidden>停電</button>
+          <PickMenu id="lxg-if" class="lxg-pk" label="もしも" items={IFS.map(item)} value="" />
+          <button type="button" class="lxg-ob lxg-main" id="lxg-call">列車を呼ぶ</button>
+          <button type="button" class="lxg-ob" id="lxg-again" hidden>もう一度</button>
+          <button type="button" class="lxg-ob lxg-main" id="lxg-back" hidden>ふだんの踏切へ戻る</button>
+        </div>
+      </div>
+    </Panel>
+    <Panel hid="hd-how" title="しくみ">
+      <HowSteps id="lxg-how" bleed steps={STEPS.map((s) => ({ ...s, fig: `<canvas role="img" aria-label="${s.h}"></canvas>`, anim: true }))} />
+    </Panel>
+    <Collapsible hid="hd-thy" title="動作原理と式"><Theory /></Collapsible>
+  </div>
+  <Fragment slot="script"><script>import '../tools/level-crossing/client';</script></Fragment>
+</ToolLayout>

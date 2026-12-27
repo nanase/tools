@@ -133,6 +133,7 @@
   "elevator": { "hues": ["cyan", "yellow"], "html": "2e5c45864c1e834c", "png": "0f4aa96db812d62e" },
   "train-signal": { "hues": ["green", "red"], "html": "938455e405e0d9b3", "png": "d25f437cadcd1cbf" },
   "movable-bridge": { "hues": ["yellow", "cyan"], "html": "35a326e629e7006c", "png": "81b6f477af737096" },
+  "level-crossing": { "hues": ["red", "orange"], "html": "61d54e0e52cf2665", "png": "63ba318e33f2c157" },
   "pendulum-clock": { "hues": ["orange", "yellow"], "html": "06d993f222abf776", "png": "47b3bb91a05434e2" },
   "floppy": { "hues": ["orange", "cyan"], "html": "75b21f39c62f0e70", "png": "c21009fb5fc0981d" },
   "bifurcation": { "hues": ["yellow", "cyan"], "html": "785d353f447e95c6", "png": "423f8ac0f1939074" },
