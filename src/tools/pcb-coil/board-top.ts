@@ -15,9 +15,7 @@ vec3 coin(vec2 p,vec2 u,vec4 f,float k,float px,float w){
 }
 void render(vec3 ro,vec3 rd,vec2 scr,out vec4 col,out vec4 flow){
   flow=vec4(0);vec2 p=ro.xy,u=p*uSc/uRes.x*412.;float px=412./uRes.x,k=uRes.x/uSc/412.;
-  /* u は図の単位。角の丸い基板と、四隅の金めっきの穴 */
-  vec2 q=abs(u)-vec2(205.,125.)+7.;float bd=length(max(q,0.))+min(max(q.x,q.y),0.)-7.;
-  float a=smoothstep(px*.6,-px*.6,bd);col=vec4(0);if(a<=0.)return;
+  /* u は図の単位。基板は表示窓の端まで続き、四隅に金めっきの穴がある */
   vec4 f=foil(0,p);float t=min(max(uHw*.5,1.3*k),(uP-2.*uHw)*.45);
   vec3 c=matte(MASK*1.22*(1.+.09*weave(p)+.05*(vnoise(u*.05)-.5)),UP);
   /* つや: 斜めに差す窓の光 */
@@ -31,6 +29,5 @@ void render(vec3 ro,vec3 rd,vec2 scr,out vec4 col,out vec4 flow){
   float hd=length(abs(u)-vec2(184.,104.));
   if(hd<6.8){float ring=smoothstep(6.8,6.8-px,hd);c=mix(c,metal(GOLD,normalize(vec3((abs(u)-vec2(184.,104.))*sign(u)*.03,1.)),u/130.,0.),ring);}
   float hole=smoothstep(3.6,3.6-px,hd);
-  c=mix(c,c*.45+vec3(.05,.16,.09),smoothstep(-px*2.6,-px*.6,bd)*.7);
-  a*=1.-hole;col=vec4(c*a,a);
+  float a=1.-hole;col=vec4(c*a,a);
 }`;

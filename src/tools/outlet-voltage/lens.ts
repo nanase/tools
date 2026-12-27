@@ -65,7 +65,7 @@ export function roomLens(sh: Sheet, i: RoomIndex): void {
 
   const { appliance, watts } = c.rooms[i],
     p: Pt = narrow
-      ? [396, I.pt(0, 0, L.roomZ(i))[1] + 53]
+      ? [391, I.pt(0, 0, L.roomZ(i))[1] + 53]
       : [I.pt(L.depth, y0 + 1.75, 0)[0] - 26, I.pt(L.depth, y0 + 1.75, 0)[1] + 56],
     o = { anchor: 'end', halo: narrow && i < 2 ? 'var(--gr)' : 'var(--sw-t)' } as const;
   sh.put(

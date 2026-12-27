@@ -24,7 +24,7 @@
 #n-mag,#n-T{flex:1 1 0}
 
 /* カメラの映像（地はテーマによらず黒。重ねる線と文字は暗いテーマの色） */
-.sv{position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:var(--r);background:var(--vf-black);overflow:hidden}
+.sv{position:relative;aspect-ratio:1/1;background:var(--vf-black);overflow:hidden}
 .sv>canvas{display:block;width:100%;height:100%;cursor:zoom-in;touch-action:pan-y}
 .sv>canvas.pan{cursor:grab}.sv>canvas.pan:active{cursor:grabbing}
 .sv>canvas:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
@@ -40,7 +40,7 @@
 .sv-z .fs-btn{position:static;width:auto;height:30px;border-radius:0;background:none}
 /* 全画面: 正方形の映像を画面に収まる最大の大きさで真ん中に。ピントの位置と表示の設定はフローティングパネルに */
 .sv-fs.fs-on{display:flex;align-items:center;justify-content:center;background:var(--vf-black)}
-.sv-fs.fs-on .sv{width:min(100%,100dvh);border:0;border-radius:0}
+.sv-fs.fs-on .sv{width:min(100%,100dvh);margin:0}
 @media (max-aspect-ratio:4/5){.sv-fs.fs-on{align-items:flex-start;padding-top:8px}}
 .fs-pop .foc{margin-top:0}
 .sv .ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -53,7 +53,7 @@
 .sv .zoom canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .sv .zoom span{position:absolute;left:5px;top:3px;color:var(--vf-ink-2);font:500 10.5px var(--mono)}
 .sv-drop{position:absolute;inset:12px;display:grid;place-items:center;margin:0;border:1.5px dashed #6b757c;border-radius:var(--r);color:var(--vf-ink);font-size:13px;pointer-events:none}
-.sv.drag{outline:2px solid var(--focus);outline-offset:2px}
+.sv.drag{outline:2px solid var(--focus);outline-offset:-2px}
 .ov-off{display:inline-flex;align-items:center;height:28px;padding:0 9px;border:1px dashed var(--line-2);border-radius:4px;font:12px/1.3 var(--sans);color:var(--ink-3)}
 .sv-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;color:var(--vf-ink);font-size:14px;line-height:1.8;text-align:center}
 

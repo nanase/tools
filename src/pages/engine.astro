@@ -22,7 +22,7 @@ import Theory from '../tools/engine/Theory.astro';
     <Panel hid="hd-eng" title="エンジン" class="a-eng" fixed>
       <Seg slot="aux" id="p-dir" label="図の向き" choices={[['upright', '縦置き', 'シリンダーを立てた図とヘッドの拡大図'], ['bike', '実車の向き', '車体に載せた向き。左が前輪側']]} value="upright" />
       <Seg slot="aux" id="p-ev" label="動きの見せ方" choices={[['real', '実際の速さ', '動く部品は残像'], ['slow', 'スロー', '弁の開閉と管の中の圧力波が見える速さ。音は実際の速さのまま']]} value="slow" />
-      <div class="engw">
+      <div class="engw edge edge-t">
         <svg class="eng" id="eng" viewBox="0 0 960 396" role="img" aria-label="エンジンの断面と吸気・排気の管。管の中の色は大気圧との差"></svg>
       </div>
       <More id="g-eng" title="表示の設定"><div class="ana2">

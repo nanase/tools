@@ -1,5 +1,5 @@
 ## write
-ops 50833  steps f53d0047b02f  all 7cc59f51a813
+ops 50833  steps f53d0047b02f  all defe4fc09c4c
   lineTo×37331 fillStyle=×3414 fillRect×2583 beginPath×1341 moveTo×814 strokeStyle=×748 fill×697 lineWidth=×636 stroke×624 ellipse×340 fillText×230 font=×208 textBaseline=×204 textAlign=×196 closePath×181 roundRect×176 bezierCurveTo×168 lineCap=×162 strokeRect×136 restore×88 save×88 measureText×70 lineJoin=×66 globalAlpha=×60 translate×50 setLineDash×42 clip×38 rect×38 addColorStop×32 scale×19 createLinearGradient×16 setTransform×12 clearRect×8 arc×5 drawImage×4 height=×4 width=×4
 return {
   at: [0, 0.0000304380952, 0.000150016327, 0.0003196],
@@ -14,7 +14,7 @@ return {
 }
 
 ## read
-ops 50599  steps 8ff81cb0b298  all d153b5123d8b
+ops 50599  steps 8ff81cb0b298  all 1ec8017d4e58
   lineTo×37334 fillStyle=×3361 fillRect×2530 beginPath×1319 moveTo×792 strokeStyle=×728 fill×697 lineWidth=×616 stroke×602 ellipse×340 fillText×230 font=×208 textBaseline=×204 textAlign=×196 closePath×181 roundRect×176 lineCap=×162 bezierCurveTo×144 strokeRect×138 restore×88 save×88 measureText×70 lineJoin=×66 globalAlpha=×60 translate×50 setLineDash×42 clip×38 rect×38 addColorStop×32 scale×18 createLinearGradient×16 setTransform×12 clearRect×8 arc×5 drawImage×4 height=×3 width=×3
 return {
   at: [0, 0.0000304380952, 0.000150016327, 0.0003196],
@@ -29,7 +29,7 @@ return {
 }
 
 ## fast
-ops 50404  steps d7632bbcd5b4  all 9d76970a913e
+ops 50404  steps d7632bbcd5b4  all cb2c029d525c
   lineTo×37331 fillStyle=×3273 fillRect×2444 beginPath×1317 moveTo×790 strokeStyle=×724 fill×697 lineWidth=×612 stroke×600 ellipse×340 fillText×228 font=×208 textBaseline=×204 textAlign=×196 closePath×181 roundRect×176 lineCap=×162 bezierCurveTo×144 strokeRect×136 restore×88 save×88 measureText×70 lineJoin=×66 globalAlpha=×60 translate×50 setLineDash×42 clip×38 rect×38 addColorStop×32 scale×18 createLinearGradient×16 setTransform×12 clearRect×8 arc×5 drawImage×4 height=×3 width=×3
 return {
   at: [0, 0.00000790952381, 0.0000389826531, 0.00008305],
@@ -44,7 +44,7 @@ return {
 }
 
 ## plus
-ops 50265  steps a5eaf55fe4d1  all d95c19a897e7
+ops 50265  steps a5eaf55fe4d1  all 130ea1b954d0
   lineTo×37334 fillStyle=×3194 fillRect×2366 beginPath×1319 moveTo×792 strokeStyle=×728 fill×697 lineWidth=×616 stroke×602 ellipse×340 fillText×227 font=×208 textBaseline=×204 textAlign=×196 closePath×181 roundRect×176 lineCap=×162 bezierCurveTo×144 strokeRect×138 restore×88 save×88 measureText×70 lineJoin=×66 globalAlpha=×60 translate×50 setLineDash×42 clip×38 rect×38 addColorStop×32 scale×18 createLinearGradient×16 setTransform×12 clearRect×8 arc×5 drawImage×4 height=×3 width=×3
 return {
   at: [0, 0.00000320380952, 0.0000157902041, 0.00003364],
@@ -59,7 +59,7 @@ return {
 }
 
 ## nack
-ops 49167  steps 4aa3afd5744c  all fed9b20317e4
+ops 49167  steps 4aa3afd5744c  all 29800ec6a28c
   lineTo×37251 fillStyle=×2747 fillRect×1929 beginPath×1305 moveTo×785 strokeStyle=×720 fill×696 lineWidth=×608 stroke×594 ellipse×338 fillText×218 font=×199 textBaseline=×195 textAlign=×187 closePath×178 roundRect×176 lineCap=×161 bezierCurveTo×144 strokeRect×138 restore×81 save×81 lineJoin=×65 measureText×61 globalAlpha=×60 translate×49 setLineDash×36 addColorStop×32 clip×32 rect×32 scale×17 createLinearGradient×16 setTransform×12 clearRect×8 arc×6 drawImage×4 height=×3 width=×3
 return {
   at: [0, 0.0000122619048, 0.0000604336735, 0.00012875],
@@ -74,7 +74,7 @@ return {
 }
 
 ## stretch
-ops 51072  steps 2e3d6af77e2b  all 10ea105ec01e
+ops 51072  steps 2e3d6af77e2b  all cc85e98ab0b2
   lineTo×37325 fillStyle=×3620 fillRect×2792 beginPath×1313 moveTo×786 strokeStyle=×722 fill×697 lineWidth=×610 stroke×596 ellipse×340 fillText×227 font=×206 textBaseline=×202 textAlign=×194 closePath×181 roundRect×176 lineCap=×162 bezierCurveTo×144 strokeRect×138 restore×88 save×88 measureText×70 lineJoin=×66 globalAlpha=×60 translate×50 setLineDash×42 clip×38 rect×38 addColorStop×32 scale×18 createLinearGradient×16 setTransform×12 clearRect×8 arc×5 drawImage×4 height=×3 width=×3
 return {
   at: [0, 0.0000329809524, 0.00016254898, 0.0003463],
@@ -89,7 +89,7 @@ return {
 }
 
 ## multi
-ops 53868  steps ff579da492fd  all ab9b295dbad1
+ops 53868  steps ff579da492fd  all 07dc5f64d323
   lineTo×38568 fillStyle=×3830 fillRect×2948 beginPath×1543 moveTo×956 strokeStyle=×883 fill×785 lineWidth=×743 stroke×729 ellipse×366 closePath×225 lineCap=×205 fillText×197 bezierCurveTo×192 roundRect×188 font=×177 textBaseline=×173 strokeRect×166 textAlign=×165 restore×119 save×119 measureText×105 lineJoin=×81 globalAlpha=×68 translate×65 clip×54 rect×54 addColorStop×40 setLineDash×38 scale×25 createLinearGradient×20 setTransform×12 arc×11 clearRect×8 drawImage×4 height=×3 width=×3
 return {
   at: [0, 0.0000597095238, 0.000294282653, 0.00062695],
@@ -104,7 +104,7 @@ return {
 }
 
 ## slow
-ops 49349  steps 2f86764fc745  all d439043482ce
+ops 49349  steps 2f86764fc745  all abc3b6ff23da
   lineTo×37328 fillStyle=×2761 fillRect×1940 beginPath×1313 moveTo×788 strokeStyle=×722 fill×697 lineWidth=×610 stroke×598 ellipse×340 fillText×220 font=×206 textBaseline=×202 textAlign=×194 closePath×181 roundRect×176 lineCap=×162 bezierCurveTo×144 strokeRect×136 restore×86 save×86 measureText×68 lineJoin=×66 globalAlpha=×60 translate×50 setLineDash×42 clip×36 rect×36 addColorStop×32 scale×18 createLinearGradient×16 setTransform×12 clearRect×8 arc×5 drawImage×4 height=×3 width=×3
 return {
   at: [0, 0.0000207988095, 0.000102508418, 0.0002183875],

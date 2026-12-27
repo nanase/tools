@@ -30,8 +30,10 @@ const SPEEDS = [
         <button type="button" class="tg" id="cp-reset">最初から</button>
       </Fragment>
       <div class="cp-figw" id="cp-figw">
-        <Fragment set:html={figSvg('wide')} />
-        <Fragment set:html={figSvg('narrow')} />
+        <div class="cpu-desk edge edge-t">
+          <Fragment set:html={figSvg('wide')} />
+          <Fragment set:html={figSvg('narrow')} />
+        </div>
         {/* 狭い画面だけ: 押した行を大きなスイッチで書く */}
         <div class="cp-big" role="group" aria-labelledby="cp-bigT">
           <p class="cp-bigl"><span id="cp-bigT">0 行目</span><b id="cp-bigC"></b></p>

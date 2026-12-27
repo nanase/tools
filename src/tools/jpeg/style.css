@@ -16,9 +16,11 @@
 .a-in.drop,.a-img.drop{border-color:var(--focus);box-shadow:inset 0 0 0 1px var(--focus)}
 
 /* ---------- 画像 ---------- */
-/* 画像そのものの上に描くマーク（選んだブロック・拡大の範囲）は、どの色の画像でも見えるよう黒と白を重ねる */
-.iv{position:relative;width:100%;max-width:min(100%,calc(var(--ivh,720px) * var(--ar,1.333)));margin:0 auto;border:1px solid var(--line);background:var(--inset);line-height:0;cursor:crosshair;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.iv:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* 画像そのものの上に描くマーク（選んだブロック・拡大の範囲）は、どの色の画像でも見えるよう黒と白を重ねる。
+   縦長の画像では、パネルの端までの残りを背景で埋める */
+.jpg-back{background:var(--inset)}
+.iv{position:relative;width:100%;max-width:min(100%,calc(var(--ivh,720px) * var(--ar,1.333)));margin:0 auto;line-height:0;cursor:crosshair;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.iv:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .iv canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
 .iv.smooth canvas{image-rendering:auto}
 .iv.busy canvas{opacity:.75;transition:opacity .2s .15s}

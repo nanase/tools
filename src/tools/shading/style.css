@@ -25,22 +25,23 @@
 .sh-pick{display:flex;margin-bottom:10px}
 .sh-tabs[data-v="lob"]>.sh-pick{display:none}
 
-/* 球。テーマに依らず黒い地 */
-.sh-four{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+/* 球。テーマに依らず黒い地。パネルの端まで並べ、名前はパネルの余白の分だけ内側に置く */
+.sh-four{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 2px}
 @media (--min-720){.sh-four{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .sh-four figure,.sh-int figure,.sh-fur figure,.sh-tm{margin:0;min-width:0}
 .sh-st{position:relative;background:var(--vf-black);border-radius:3px;overflow:hidden;line-height:0;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.sh-four .sh-st{border-radius:0}
 .sh-st.drag{cursor:grabbing}
 .sh-still{cursor:default;touch-action:auto}
 .sh-st canvas{display:block;width:100%;height:auto;aspect-ratio:1}
 .sh-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 32px);margin:0;padding:8px 14px;border-radius:4px;background:var(--vf-veil-2);color:var(--vf-msg-ink);font-size:13.5px;text-align:center;pointer-events:none}
-.sh-cap{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;margin-top:5px;font:500 12px/1.5 var(--mono);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.sh-cap{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;margin-top:5px;padding-inline:var(--pnl-x);font:500 12px/1.5 var(--mono);color:var(--ink-3);font-variant-numeric:tabular-nums}
 .sh-cap b{font:700 13.5px/1.5 var(--sans);color:var(--ink)}
 .sh-cap i{align-self:center;display:inline-block;width:12px;height:3px;border-radius:1px}
 
 /* 狭い画面で、上へ外れた球を小さくして残す（client.ts の pin）。高さは PIN_BOTTOM と合わせる */
-.sh-four.sh-pin{position:fixed;z-index:15;top:var(--rail-h);left:0;right:0;grid-template-columns:repeat(4,minmax(0,92px));justify-content:center;gap:6px;padding:8px 16px 4px;background:var(--surface);border-bottom:1px solid var(--line-2)}
-.sh-pin .sh-cap{margin-top:2px}
+.pnl .sh-four.sh-pin{position:fixed;z-index:15;width:auto;margin:0;top:var(--rail-h);left:0;right:0;grid-template-columns:repeat(4,minmax(0,92px));justify-content:center;gap:6px;padding:8px 16px 4px;background:var(--surface);border-bottom:1px solid var(--line-2)}
+.sh-pin .sh-cap{margin-top:2px;padding-inline:0}
 .sh-pin .sh-cap>:is(i,.hw){display:none}
 .sh-pin .sh-cap b{width:100%;font-size:11.5px;text-align:center;white-space:nowrap}
 :root:has(.sh-pin){scroll-padding-top:184px}

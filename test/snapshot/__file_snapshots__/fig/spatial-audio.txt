@@ -18,7 +18,7 @@ return {
     null,
     null
   ],
-  narrowH: "240px",
+  narrowH: "263px",
   world: [-25.5, 10.2]
 }
 
@@ -42,7 +42,7 @@ return {
     null,
     null
   ],
-  narrowH: "240px",
+  narrowH: "258px",
   world: [-82.875, 33.15]
 }
 
@@ -66,7 +66,7 @@ return {
     null,
     null
   ],
-  narrowH: "265px",
+  narrowH: "293px",
   world: [-19.125, 7.65]
 }
 
@@ -90,7 +90,7 @@ return {
     null,
     null
   ],
-  narrowH: "240px",
+  narrowH: "249px",
   world: [-31.875, 12.75]
 }
 
@@ -141,7 +141,7 @@ return {
     },
     null
   ],
-  narrowH: "303px",
+  narrowH: "331px",
   world: [-3.825, 1.53]
 }
 
@@ -168,6 +168,6 @@ return {
     },
     null
   ],
-  narrowH: "259px",
+  narrowH: "287px",
   world: [-14.025, 5.61]
 }

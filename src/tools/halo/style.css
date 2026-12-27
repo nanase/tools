@@ -13,7 +13,8 @@
   /* 縦の flex にして、下のパネルの中の余白が外へ抜けて間が空くのを防ぐ */
   .hl-left{position:sticky;top:calc(var(--rail-h) + 10px);display:flex;flex-direction:column;min-width:0}
   /* 空と高度を 1 つの面につなげる */
-  .a-view{padding-bottom:0;border-bottom:0;border-radius:var(--r) var(--r) 0 0;box-shadow:none}
+  .a-view{--pnl-b:0px;border-bottom:0;border-radius:var(--r) var(--r) 0 0;box-shadow:none}
+  .pnl .hv.edge-b{border-radius:0}
   .a-sun{border-top:0;border-radius:0 0 var(--r) var(--r)}
   .a-sun>.ph{display:none}
 }
@@ -36,7 +37,7 @@
 .hl-foot{margin:6px 0 0;color:var(--ink-3);font-size:12.5px;text-align:right}
 
 /* 空の映像（映像そのものはテーマに依らない） */
-.hv{position:relative;aspect-ratio:3/2;border:1px solid var(--line);border-radius:var(--r);background:var(--vf-black);overflow:hidden}
+.hv{position:relative;aspect-ratio:3/2;background:var(--vf-black);overflow:hidden}
 .hv canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .hv canvas.drag{cursor:grabbing}
 .hv canvas:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
@@ -61,6 +62,7 @@
 
 /* 結晶の中の光路の図（夜明けから昼の雲海の上。地はテーマによらず暗く、光の色も暗い配色のものにする） */
 .scope.xs{--ch1:#f7c94b;--ch2:#5fd0ea;position:relative;background:#0a1626;overflow:hidden}
+.pnl .scope.xs{padding:0}
 .xs svg{display:block;width:100%;height:auto;overflow:visible}
 .xs .hl-glow,.xs .hl-glow path{mix-blend-mode:screen}
 .xs .hl-ice path{stroke-width:.8;stroke-linejoin:round}
@@ -96,18 +98,23 @@
 /* 写真と比べる */
 .phs{display:grid;gap:16px}
 .ph-pick{display:flex;flex-wrap:wrap;gap:4px}
-.ph-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media (--max-640){.ph-pair{grid-template-columns:minmax(0,1fr)}}
+.ph-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 2px}
 .ph-pair figure{margin:0;min-width:0}
-.ph-pair img,.ph-pair canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--vf-black)}
+.ph-pair img,.ph-pair canvas{display:block;width:100%;height:auto;background:var(--vf-black)}
 .ph-sim canvas{height:auto}
 .ph-pair figcaption{margin-top:4px;color:var(--ink-3);font-size:12.5px;line-height:1.6}
+.ph-pair figure:first-child figcaption{padding-inline:var(--pnl-x) 4px}
+.ph-pair figure:last-child figcaption{padding-inline:4px var(--pnl-x)}
+@media (--max-640){
+  .ph-pair{grid-template-columns:minmax(0,1fr)}
+  .ph-pair figure:nth-child(n) figcaption{padding-inline:var(--pnl-x)}
+}
 .ph-meta{margin:0;color:var(--ink-2);font-size:13px;line-height:1.7}
 
 /* 全画面: 左に空（領域を埋めるよう端を切る）、右に入力の行、左下に小さな光路の図 */
 .fs{position:fixed;inset:0;z-index:40;display:grid;grid-template-columns:minmax(0,1fr) 360px;background:var(--bg)}
 .fs-v{position:relative;min-width:0;min-height:0;background:var(--vf-black);container-type:size}
-.fs-v>.hv{width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0}
+.fs-v>.hv{width:100%;height:100%;aspect-ratio:auto}
 .fs-map{position:absolute;left:12px;bottom:12px;z-index:3;width:min(250px,34cqw);padding:4px 4px 3px;border-radius:6px;background:#0a1626;opacity:.94}
 .fs-map .scope{margin:0;padding:0;border:0;box-shadow:none;background:transparent}
 .fs-map .xe{stroke-width:2.6}.fs-map .xh{stroke-width:2}

@@ -37,7 +37,7 @@ const SLOP = 4;
 const ZOOM = [0.4, 12] as const;
 /** ノードが多いグラフと狭い画面で、ノードを小さくする境目 */
 const MANY = 30;
-const NARROW = 460;
+const NARROW = 490;
 /** 全体が入る表示へ寄せる速さの時定数 [秒] */
 const GLIDE_T = 0.085;
 /** 曲がったエッジを折れ線にする区間の数 */

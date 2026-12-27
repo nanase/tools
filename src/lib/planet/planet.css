@@ -25,13 +25,13 @@
 .pn-dtrow{display:inline-flex;align-items:center;gap:6px}
 
 /* 望遠の窓: 光の量そのものを描くので、テーマに依らず黒い地 */
-.pn-view{position:relative;aspect-ratio:2.2/1;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--vf-black);touch-action:manipulation}
+.pn-view{position:relative;aspect-ratio:2.2/1;overflow:hidden;background:var(--vf-black);touch-action:manipulation}
 .pn-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* 映像を 1 度も出さずに文脈を失ったとき、描いていないキャンバスが白く出てメッセージが読めないので隠す */
 .pn-view.nogl canvas{visibility:hidden}
 #pc,#ac{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #pc.drag,#ac.drag{cursor:grabbing}
-.pn-strip{aspect-ratio:8/1;margin-top:10px}
+.pn-strip{aspect-ratio:8/1;margin-top:2px}
 .pn-allv{aspect-ratio:2/1}
 @media (--max-640){.pn-view{aspect-ratio:3/2}.pn-strip{aspect-ratio:7/2}.pn-allv{aspect-ratio:1/1}}
 .pn-lab{position:absolute;left:10px;top:8px;font:500 11.5px/1.45 var(--mono);color:var(--vf-ink);text-shadow:0 0 3px #000,0 0 6px #000;pointer-events:none}
@@ -59,7 +59,7 @@
 .pn-vctl .fs-btn{position:static;width:30px;height:28px;border:1px solid var(--vf-line-2);border-radius:4px;background:var(--vf-shade)}
 .pn-vctl .fs-btn:hover{background:var(--vf-shade-2)}
 /* 全画面: 惑星の図を画面いっぱいに。時刻・日時のバー・表示の設定は浮かべたパネルに */
-.pn-view.fs-on{aspect-ratio:auto;border:0}
+.pn-view.fs-on{aspect-ratio:auto}
 .pn-vbtn:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .pn-vz{min-width:3.6em;text-align:center;font:500 11.5px var(--mono);color:var(--vf-ink);text-shadow:0 0 3px #000}
 .pn-vmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;color:var(--vf-ink-2);font:500 13px var(--sans)}
@@ -85,6 +85,7 @@
 .pn-nb .pn-grs{fill:var(--pn-grs)}
 .pn-nb .pn-grsb{stroke:var(--pn-grs);stroke-width:7;opacity:.4}
 .pn-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font:500 12px/1.4 var(--sans);color:var(--ink-2)}
+.pn-allv+.pn-key{margin-top:8px}
 .pn-key i{display:inline-block;vertical-align:middle;width:16px;height:7px;margin-right:5px;border-radius:1px;background:currentColor}
 .pn-key i.pn-ish{background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px)}
 .pn-key i.pn-iln{height:0;border-top:2px solid currentColor;background:none}

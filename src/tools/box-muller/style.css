@@ -5,9 +5,11 @@
 @media (--dark){:root{--bm-now:#ff8a4c;--bm-bar:#3d4a52;--bm-foot:#173a5e;--bm-top:#8cc4ff;--bm-few:#2a6cb4;--bm-same:#23292d;--bm-many:#b9521d;--bm-low:#2b3339;--bm-high:#c9d2d8}}
 .bm-two{display:grid;gap:18px 16px}
 .bm-two>*{min-width:0}
-.bm-fig{position:relative;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0/.19);overflow:hidden;user-select:none;-webkit-user-select:none}
+.bm-fig{position:relative;background:var(--screen);overflow:hidden;user-select:none;-webkit-user-select:none}
 .bm-fig canvas{display:block;width:100%;height:100%}
 .bm-fig:focus-visible,.bm-turn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* 地がパネルとほとんど同じ色なので、下の線は残す */
+#bm-map,#bm-hill{border-bottom:1px solid var(--line)}
 #bm-map{aspect-ratio:1;cursor:grab;touch-action:pan-x pan-y pinch-zoom}
 #bm-hill{aspect-ratio:1/1.12}
 #bm-hill canvas,.bm-turn{position:absolute;inset:0;width:100%;height:100%}

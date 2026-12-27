@@ -39,7 +39,7 @@ const DRYS = [
         <span class="stag">混合時間 <b class="hw" id="s-mix" data-ph="開放空間">—</b></span>
         <span class="stag right">速さ <b class="hw" id="s-spd" data-ph="1/0000">—</b></span>
       </div>
-      <div class="scope rvw"><canvas id="rv-top" data-ar={roomAspect(R0).toFixed(3)} style={`aspect-ratio:${roomAspect(R0).toFixed(3)}`} tabindex="0" role="img" aria-label="部屋の波面と反射の経路" title="ドラッグ・矢印キーで音源と聞き手を移動（Shift で 1 m ずつ・Enter で音源と聞き手を切り替え）"></canvas></div>
+      <div class="scope rvw edge"><canvas id="rv-top" data-ar={roomAspect(R0).toFixed(3)} style={`aspect-ratio:${roomAspect(R0).toFixed(3)}`} tabindex="0" role="img" aria-label="部屋の波面と反射の経路" title="ドラッグ・矢印キーで音源と聞き手を移動（Shift で 1 m ずつ・Enter で音源と聞き手を切り替え）"></canvas></div>
       <p class="pick" id="s-pick" hidden>選んだ反射 <b id="s-pick-v"></b></p>
       <div class="lgd">
         <span><i class="sw" aria-hidden="true"></i>直接音の波面</span>

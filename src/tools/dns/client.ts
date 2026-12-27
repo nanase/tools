@@ -26,8 +26,8 @@ import { CacheList, cacheState, drawRows, type Row, rowOf } from './panels';
 import { ending, type Move, plan, Todos } from './story';
 
 initToolPage();
-/** 図が縦長の形に替わる幅 [px]。style.css の @container と同じ */
-const NARROW_W = 642;
+/** 図が縦長の形に替わる幅 [px]。style.css の @container の境目に左右の余白を足した幅 */
+const NARROW_W = 670;
 /** 結果の一覧に残す数 */
 const ROWS = 6;
 /** 「時間を進める」を見せる長さ [s] */

@@ -141,7 +141,7 @@ export function placeLabels(o: LabelInput): Label[] {
 
   for (const a of [30, 60]) {
     const l = make('alt', `${a}°`, 0, Y(a), 13);
-    l.x = 30 - l.tw / 2;
+    l.x = 32 - l.tw / 2;
     out.push(l);
   }
   /* 狭い図では 4 方位だけ */

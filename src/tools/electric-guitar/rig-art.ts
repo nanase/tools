@@ -432,7 +432,7 @@ export function rigSvg(
   /* 追加ボタンがあるときは、出力を右へずらして矢じりを入れる */
   const roomy = R.post.length < MAX_PEDALS,
     ox = L.outX + (roomy ? 16 : 0);
-  let s = `${DEFS}<rect class="eg-floor" width="1000" height="440" rx="6"/>`;
+  let s = `${DEFS}<rect class="eg-floor" width="1000" height="440"/>`;
   /* ギターのジャックから左へ出て、アンプの前の列へ */
   const lead: [number, number][] = [
     [JACK[0] - 14, JACK[1]],

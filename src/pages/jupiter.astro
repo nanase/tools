@@ -32,7 +32,7 @@ import Theory from '../tools/jupiter/Theory.astro';
         <span class="pn-st">中央子午線 I · II · III<b id="o-cm">—</b></span>
         <span class="pn-st">高度 · 方位<b id="o-altaz">—</b></span>
       </div>
-      <div class="pn-view" id="pview">
+      <div class="pn-view edge" id="pview">
         <canvas id="pc" role="img" aria-label="観測地から見た木星とガリレオ衛星"></canvas>
         <div class="pn-labs" id="labs" aria-hidden="true"></div>
         <div class="pn-lab" id="v-lab"></div>
@@ -41,7 +41,7 @@ import Theory from '../tools/jupiter/Theory.astro';
         <Busy id="v-busy" text="読み込み中…" />
         <div class="pn-vctl" role="group" aria-label="表示の拡大・縮小"><button type="button" class="pn-vbtn" id="vout" aria-label="縮小" title="縮小">−</button><span class="pn-vz" id="vzoom">×1.00</span><button type="button" class="pn-vbtn" id="vin" aria-label="拡大" title="拡大">＋</button><button type="button" class="pn-vbtn" id="vreset" hidden>元の表示</button><FsButton id="v-fs" /></div>
       </div>
-      <div class="pn-view pn-strip" id="sview">
+      <div class="pn-view pn-strip edge" id="sview">
         <canvas id="sc" aria-hidden="true"></canvas>
         <div class="pn-labs" id="slabs" aria-hidden="true"></div>
         <div class="pn-lab" id="s-lab"></div>
@@ -71,7 +71,7 @@ import Theory from '../tools/jupiter/Theory.astro';
 
     <Panel hid="hd-all" title="すべての衛星" class="pn-a-all">
       <span slot="aux" class="aux" id="all-aux"></span>
-      <div class="pn-view pn-allv" id="aview">
+      <div class="pn-view pn-allv edge edge-t" id="aview">
         <canvas id="ac" role="img" aria-label="すべての衛星の空での位置"></canvas>
         <div class="pn-lab pn-b" id="a-info"></div>
         <p class="pn-vmsg" id="a-msg" hidden></p>

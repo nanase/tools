@@ -67,7 +67,7 @@ button.cr:focus-visible{outline-offset:-2px}
 .empty-c{padding:6px 0;font-size:13.5px;color:var(--ink-3)}
 
 /* 組み合わせの回路（計算結果の下）。図の領域の大きさは本数・つなぎ方によらず同じ */
-.cmb-w{padding:10px 0 2px;border-top:1px solid var(--line)}
+.cmb-w{overflow:hidden}
 .cmb-w .sch{max-width:none}
 
 /* 探索が長引く間に出している前の結果。新しい結果に替わるときは、すぐ元の濃さに戻す */

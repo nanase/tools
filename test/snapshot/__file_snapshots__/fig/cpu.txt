@@ -1,9 +1,9 @@
 ## wide
 ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
   
-return "128013 chars sha 6528672b8911 \"<svg class=\\\"cp-dp cp-wide\\\" data-kind=\\\"wide\\\" viewBox=\\\"0 0 1164 556\\\" role=\\\"group\\\" \""
+return "128017 chars sha c338a5798562 \"<svg class=\\\"cp-dp cp-wide\\\" data-kind=\\\"wide\\\" viewBox=\\\"0 0 1164 556\\\" role=\\\"group\\\" \""
 
 ## narrow
 ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
   
-return "127633 chars sha e68f52f8abc5 \"<svg class=\\\"cp-dp cp-narrow\\\" data-kind=\\\"narrow\\\" viewBox=\\\"0 0 400 1132\\\" role=\\\"gro\""
+return "127637 chars sha 2f4b140c5d9b \"<svg class=\\\"cp-dp cp-narrow\\\" data-kind=\\\"narrow\\\" viewBox=\\\"0 0 400 1132\\\" role=\\\"gro\""

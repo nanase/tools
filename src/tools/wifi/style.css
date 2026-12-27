@@ -5,7 +5,6 @@
 /* 家の図。狭い画面では、図の上に重ねた選択と説明を図の下へ順に置く。642px は client.ts の NARROW_W と同じ */
 .wi-fig{container-type:inline-size}
 .wi-map{position:relative}
-#wi-svg{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 #wi-svg svg{display:block;width:100%}
 #wi-svg:empty,#wi-svg svg{aspect-ratio:1120/640}
 .wi-off{display:none}
@@ -61,6 +60,7 @@
 @container (max-width:799.98px){
   .wi-top,.wi-side,.wi-hint{position:static;max-width:none}
   .wi-map{display:grid;gap:8px}
+  .wi-map>:not(#wi-svg){margin-inline:var(--pnl-x)}
   .wi-side{justify-items:start}
   /* 「もしも」を替えても下が動かないように、一番長い説明の高さを取っておく */
   .wi-hint{min-height:59px}

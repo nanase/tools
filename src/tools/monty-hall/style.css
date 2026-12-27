@@ -10,7 +10,7 @@
 }
 
 /* ---------- 舞台。明暗の配色によらず同じ色 ---------- */
-.mh-stage{position:relative;display:grid;grid-template-columns:218px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:544px;border-radius:var(--r);overflow:hidden;background:linear-gradient(#0000 0 78%,#5b3421 78% 78.6%,#a5683f 78.6%,#7a4727),radial-gradient(ellipse 60% 75% at 62% 40%,#3c7f86,#1c4f59 60%,#123640);color:#f4f1e6;user-select:none;-webkit-user-select:none}
+.mh-stage{position:relative;display:grid;grid-template-columns:218px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:544px;overflow:hidden;background:linear-gradient(#0000 0 78%,#5b3421 78% 78.6%,#a5683f 78.6%,#7a4727),radial-gradient(ellipse 60% 75% at 62% 40%,#3c7f86,#1c4f59 60%,#123640);color:#f4f1e6;user-select:none;-webkit-user-select:none}
 .mh-host{position:relative;grid-row:1/-1}
 .mh-host svg{position:absolute;left:28px;bottom:22px;width:138px;height:244px}
 .mh-say{position:absolute;left:14px;right:6px;bottom:284px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;min-height:80px;padding:11px 12px;border-radius:10px;background:#fbfaf4;color:#1b1f22;font:600 14px/1.5 var(--sans)}

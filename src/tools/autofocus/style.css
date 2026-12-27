@@ -4,7 +4,7 @@
 .af-spots{margin-bottom:10px}
 .af-spots .chip[hidden]{display:none}
 /* 写真。四角の大きさは、撮像素子 36×24 mm に対する測る範囲 4×2.6 mm */
-.af-photo{position:relative;aspect-ratio:3/2;overflow:hidden;border-radius:4px;background:#000;cursor:crosshair;touch-action:manipulation}
+.af-photo{position:relative;aspect-ratio:3/2;overflow:hidden;background:#000;cursor:crosshair;touch-action:manipulation}
 .af-photo canvas{display:block;width:100%;height:100%}
 .af-box{position:absolute;box-sizing:border-box;width:11.11%;height:10.83%;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:2px;box-shadow:0 0 0 1px rgb(0 0 0/.55),inset 0 0 0 1px rgb(0 0 0/.4);pointer-events:none}
 .af-box.af-on{border-color:#ffd75e}
@@ -17,15 +17,15 @@
 .af-scale{display:block;width:100%;height:56px;margin-top:8px;border-radius:4px;background:var(--vf-screen);cursor:ew-resize;touch-action:pan-y}
 .af-note{margin:6px 0 0;font-size:12px;color:var(--ink-2)}
 /* カメラの中の光。3 枚を重ねる */
-.af-in{position:relative;height:400px;overflow:hidden;border-radius:4px;background:var(--vf-screen);touch-action:pan-y}
+.af-in{position:relative;height:426px;overflow:hidden;background:var(--vf-screen);touch-action:pan-y}
 .af-in canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 #af-light{mix-blend-mode:screen;pointer-events:none}
-.af-twin{display:block;width:100%;height:440px;border-radius:4px;background:var(--vf-screen)}
+.af-twin{display:block;height:466px;background:var(--vf-screen)}
 .af-race{display:block;width:100%;height:190px;margin-top:12px;border-radius:4px;background:var(--vf-screen)}
 @media (--pc){
 .af-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
-.af-in{height:541px}
-.af-twin{height:506px}
+.af-in{height:567px}
+.af-twin{height:532px}
 }
 /* しくみの図。線と塗りの名前は how.ts の先頭にある */
 :root{--af-left:#c4560c;--af-right:#1468b8;--af-key:#1c7d49}

@@ -49,7 +49,8 @@
 .ss-size .ss-cv{cursor:grab}
 .ss-size .ss-cv:active{cursor:grabbing}
 .ss-size .ss-cap{text-align:left}
-.ss-stage{display:flex;justify-content:center}
+/* 図は幅 640px までなので、左右の余りは図と同じ空の色で埋める（色は top.ts） */
+.ss-stage{display:flex;justify-content:center;overflow:hidden;background:linear-gradient(#060a14,#0b1120)}
 .ss-stage canvas{display:block;max-width:100%}
 
 /* しくみの図 */

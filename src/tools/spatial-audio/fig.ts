@@ -63,9 +63,9 @@ export class SceneView {
     const dpr = pixelRatio(Infinity),
       w = this.cv.clientWidth || 600,
       [vx0, vx1, vy0, vy1] = place.view;
-    /* 狭い画面では、図の高さを場所の縦横比に合わせる（上下に余白を作らない） */
+    /* 狭い画面では、図の高さを場所の縦横比に合わせる。端の音源の名前のために上下に 14 px ずつ足す */
     if (w < 620) {
-      const hh = `${Math.round(Math.max(240, (w * (vy1 - vy0)) / (vx1 - vx0)))}px`;
+      const hh = `${Math.round(Math.max(240, (w * (vy1 - vy0)) / (vx1 - vx0) + 28))}px`;
       if (this.cv.style.height !== hh) this.cv.style.height = hh;
     } else if (this.cv.style.height) this.cv.style.height = '';
     const h = this.cv.clientHeight || 400;

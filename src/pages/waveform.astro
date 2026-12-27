@@ -26,7 +26,7 @@ const mid = pos({ x: 0, y: 0 })[1] + 48;
     <Panel hid="hd-play" title="再生" class="wf-play" fixed>
       <Seg slot="aux" id="wf-src" label="鳴らすもの" choices={SOURCES} value={SOURCES[0][0]} />
       <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
-      <div class="scope wf-scr"><canvas id="wf-roll" class="wf-roll" role="img" aria-label="曲の音符。横が時間、縦が音の高さ。音符の線は選んだ波形の形"></canvas></div>
+      <div class="scope wf-scr edge edge-t"><canvas id="wf-roll" class="wf-roll" role="img" aria-label="曲の音符。横が時間、縦が音の高さ。音符の線は選んだ波形の形"></canvas></div>
       <div class="tp wf-tp">
         <button type="button" class="tp-ib" id="wf-home" aria-label="曲の先頭へ"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
         <button type="button" class="tp-pp" id="wf-pp" aria-label="再生"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
@@ -43,7 +43,7 @@ const mid = pos({ x: 0, y: 0 })[1] + 48;
         <div class="chips" id="wf-parts" role="group" aria-label="波形を選ぶパート">{PARTS.map((p, c) => <button type="button" class={`chip wf-c${c}`} data-v={c} aria-pressed={c ? 'false' : 'true'}>{p.name}<svg viewBox="-2 -3 44 24" aria-hidden="true"><path /></svg></button>)}</div>
         <LedToggle id="wf-solo" label="選んだパートだけ再生" />
       </div>
-      <div class="scope wf-scr wf-map">
+      <div class="scope wf-scr wf-map edge">
         <canvas id="wf-land" aria-hidden="true"></canvas>
         <svg id="wf-map" viewBox={`0 0 ${VW} ${VH}`} role="application" tabindex="0" aria-label="波形の地図。上の辺の左が細いパルス波、右が矩形波。中ほどの左がのこぎり波、右が三角波。いちばん下が正弦波。矢印キーで選んだパートの丸を動かす">
           <g id="wf-glyphs"></g>

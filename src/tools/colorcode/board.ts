@@ -11,7 +11,9 @@ const sy = Math.sin(YAW);
 export const AXIS = Math.abs(sy) * cp;
 /** 図の幅と、基板の絵の高さ */
 export const VW = 320,
-  FH = 128;
+  FH = 128,
+  /** 広いパネルの端まで見せるために、図の左右の外へ描き足す幅 */
+  OUT = 180;
 /** 原点は抵抗器の真下 */
 const OX = 158,
   OY = 84;
@@ -72,14 +74,14 @@ export const TRACES: readonly (readonly Pt[])[] = [
     return [
       [x, PIN_Y],
       [x + PIN_Y - y, y],
-      [260, y],
+      [440, y],
     ];
   }),
   /* 小さなコンデンサ・電解コンデンサ → グランド */
   [C2[1], [157, GND_Y - 8]],
   [C1_LEGS[1], [-130, GND_Y]],
   /* 電解コンデンサのもう一方の足は左へ */
-  [C1_LEGS[0], [-150, 28], [-172, 6], [-260, 6]],
+  [C1_LEGS[0], [-150, 28], [-172, 6], [-440, 6]],
 ];
 /** 部品の足の穴・IC の足・グランドの面のビア */
 export const HOLES: readonly Pt[] = [[-FX, 0], [FX, 0], ...C1_LEGS, ...C2];
@@ -91,7 +93,7 @@ const VIAS: readonly Pt[] = [
 ];
 /** 手前に広がるグランドの面。抵抗器の足の周りだけ空ける */
 const POUR: readonly Pt[] = [
-  [-300, -6],
+  [-480, -6],
   [-126, -6],
   [-112, GND_Y],
   [-94, GND_Y],
@@ -100,9 +102,9 @@ const POUR: readonly Pt[] = [
   [86, 20],
   [86, -12],
   [94, GND_Y],
-  [300, GND_Y],
-  [300, -300],
-  [-300, -300],
+  [480, GND_Y],
+  [480, -300],
+  [-480, -300],
 ];
 
 /* ---------- 塗り ---------- */
@@ -199,5 +201,5 @@ function parts(): string {
 
 /** 基板と周りの部品。shadow は抵抗器の影（基板の面の座標の図形） */
 export const boardSvg = (shadow: string): string =>
-  `<rect width="${VW}" height="${FH}" fill="${MASK}"/>` +
+  `<rect x="${-OUT}" width="${VW + 2 * OUT}" height="${FH}" fill="${MASK}"/>` +
   `<g transform="${PLANE}">${plane()}<g opacity="${SHADE_O}" fill="${SHADE}" stroke="${SHADE}">${shadow}</g></g>${parts()}`;

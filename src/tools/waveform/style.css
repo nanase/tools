@@ -6,6 +6,8 @@
 .wf-c2{--wf-c:var(--wf-3)}
 .wf-scr{padding:0}
 .scope+.wf-scr{margin-top:8px}
+/* 音のメッセージが出ている間は、楽譜を見出しへ寄せない */
+.wf-play .snd-msg:not(:empty)+.wf-scr{margin-top:8px}
 
 /* 再生 */
 .wf-roll{display:block;width:100%;height:200px}

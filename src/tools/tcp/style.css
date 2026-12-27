@@ -5,10 +5,10 @@
 .tcp-bar1{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}
 .tcp-c{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);flex:none}
 
-/* 図。広い画面では説明・速度・グラフ・凡例を図の隅に重ね、狭い画面では図の上と下へ順に置く。642px は client.ts の NARROW_W と同じ */
-.tcp-fig{position:relative;container-type:inline-size}
+/* 図。広い画面では説明・速度・グラフ・凡例を図の隅に重ね、狭い画面では図の上と下へ順に置く。642px に左右の余白を足した幅が client.ts の NARROW_W */
+.tcp-fig{position:relative;padding-inline:var(--pnl-x);container-type:inline-size}
 .tcp-st{position:relative}
-.tcp-map{position:relative;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.tcp-map{position:relative;overflow:hidden}
 .tcp-map svg,.tcp-map canvas{display:block;width:100%;height:auto}
 .tcp-map canvas{position:absolute;inset:0;height:100%}
 #tcp-svg svg,#tcp-svg:empty{aspect-ratio:1120/690}
@@ -63,7 +63,7 @@
 @container (max-width:641.98px){
   #tcp-svg svg,#tcp-svg:empty{aspect-ratio:400/312}
   .tcp-act{min-height:122px}
-  .tcp-whos{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+  .tcp-whos{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 var(--pnl-x) 8px}
   .tcp-who{position:relative;transform:none}
   .tcp-who .pk-b{width:100%}
   .tcp-who .pk-l{width:280px}

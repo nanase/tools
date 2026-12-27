@@ -504,7 +504,7 @@ for (const v of $$('.pc-v').filter((el) => el.querySelector('.pc-tip'))) {
     tipAt.set(v, { x: e.clientX, y: e.clientY, name: h.name });
     tip.innerHTML = `<b>${esc(h.name)}</b>${h.sub ? `<span>${esc(h.sub)}</span>` : ''}`;
     tip.hidden = false;
-    tip.style.left = `${clamp(x + 12, 4, Math.max(4, v.clientWidth - tip.offsetWidth - 4))}px`;
+    tip.style.left = `${clamp(x + 12, 8, Math.max(8, v.clientWidth - tip.offsetWidth - 8))}px`;
     tip.style.top = `${Math.max(4, y - tip.offsetHeight - 10)}px`;
   };
   cv.addEventListener('pointermove', (e) => {

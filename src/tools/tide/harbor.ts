@@ -247,7 +247,7 @@ export function drawHarbor(c: HTMLCanvasElement, f: HarborFig): void {
   const { g, w, h } = s;
   g.save();
   g.beginPath();
-  g.roundRect(0, 0, w, h, 4);
+  g.rect(0, 0, w, h);
   g.clip();
   side(g, w, h, f);
   g.restore();

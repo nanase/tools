@@ -21,7 +21,7 @@ const MINIS = ['0 回', '1 回', '2 回', '3 回', '4 回', '5 回〜'];
       <div class="chips rt-sc" id="p-sc" role="group" aria-label="場面">
         {SCENES.map(([v, l]) => <button type="button" class="chip" data-v={v} aria-pressed={v === 'spheres' ? 'true' : 'false'}>{l}</button>)}
       </div>
-      <div class="rt-stage" id="st">
+      <div class="rt-stage edge" id="st">
         <canvas id="cv" role="img" aria-label="パストレーシングの画像"></canvas>
         <span class="rt-tag" id="o-tag" hidden></span>
         <p class="rt-msg" id="st-msg" hidden></p>
@@ -44,7 +44,7 @@ const MINIS = ['0 回', '1 回', '2 回', '3 回', '4 回', '5 回〜'];
 
     <Panel hid="hd-ref" title="反射の回数" class="a-ref" fixed>
       <button slot="aux" type="button" class="rt-sum" id="b-sum" hidden>合計に戻す</button>
-      <div class="rt-minis">
+      <div class="rt-minis edge edge-t edge-b">
         {MINIS.map((l) => <button type="button" class="rt-mini" aria-pressed="false" aria-label={`反射 ${l} の拡大表示`}><canvas></canvas><span class="rt-n">{l}</span><span class="rt-p"></span></button>)}
       </div>
     </Panel>

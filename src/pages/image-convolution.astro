@@ -40,7 +40,7 @@ const ICON_HOME =
         <span class="stag">表示範囲 <b id="s-show">0〜1</b></span>
         <span class="stag ic-st" id="s-st" aria-live="polite"></span>
       </div>
-      <div class="ic-stage" id="st" tabindex="0" role="group" aria-roledescription="画像" aria-label="画像。クリックした画素へ移る。矢印キーで 1 画素ずつ動かす">
+      <div class="ic-stage edge" id="st" tabindex="0" role="group" aria-roledescription="画像" aria-label="画像。クリックした画素へ移る。矢印キーで 1 画素ずつ動かす">
         <canvas id="cv" width={PW} height={PH}></canvas>
         <svg id="ov" viewBox={`0 0 ${PW} ${PH}`} preserveAspectRatio="none" aria-hidden="true"></svg>
         <div class="loupe" id="loupe" aria-hidden="true"></div>

@@ -149,6 +149,12 @@ const STEPS = [
       <div class="scope hide2"><svg viewBox="-50 -14 462 94" role="img" aria-label="CH2 を隠した表示窓"><g set:html={gridSvg(1)} /><path class="t1" d="M0 20 L400 20" /><path class="t2 c2x" d="M0 30 L400 10" /></svg></div>
     </Panel>
 
+    <Panel hid="hd-edge" title="端まで広げた映像（edge・edge-t・edge-b）">
+      <div class="edge edge-t" style="height:72px;background:var(--vf-black)"></div>
+      <p style="margin:10px 0">広げた映像の間の文は、元の幅のまま置きます。</p>
+      <div class="scope edge edge-b"><svg viewBox="-50 -14 462 94" role="img" aria-label="パネルの下の端まで広げた表示窓"><g set:html={gridSvg(1)} /></svg></div>
+    </Panel>
+
     <Panel hid="hd-shut" title="閉じたパネル（Panel の shut）" shut>
       <p>閉じたパネルの内容です。</p>
     </Panel>

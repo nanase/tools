@@ -3,7 +3,7 @@ import { f1 } from '@lib/gfx/iso';
 import { COLORS, type ColorKey, cssOf } from '@lib/num/colorcode';
 import { fmt, parts } from '@lib/num/format';
 import { esc } from '@lib/ui/dom';
-import { FH, VW } from './board';
+import { FH, OUT, VW } from './board';
 import {
   type Code,
   devTxt,
@@ -41,7 +41,7 @@ const VH = FH + 24;
 /** 図の固定部分（基板・周りの部品・リード線）。抵抗器の本体は #r-bands、引き出し線・選択のマーク・押せる範囲は #r-ov に入れる */
 export const figFrame = (): string =>
   `<svg class="rsvg" id="rsvg" viewBox="0 0 ${VW} ${VH}" role="img"><defs>` +
-  `<clipPath id="cc-fr"><rect width="${VW}" height="${FH}" rx="4"/></clipPath><clipPath id="cc-body"><path d="${OUTLINE}"/></clipPath></defs>` +
+  `<clipPath id="cc-fr"><rect x="${-OUT}" width="${VW + 2 * OUT}" height="${FH}"/></clipPath><clipPath id="cc-body"><path d="${OUTLINE}"/></clipPath></defs>` +
   `<g clip-path="url(#cc-fr)">${backSvg()}<g id="r-bands" clip-path="url(#cc-body)"></g>${frontSvg()}</g><g id="r-ov"></g></svg>`;
 
 /** 図の読み上げ */

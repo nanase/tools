@@ -27,7 +27,7 @@ const pats = PATS.map(([k, n]) => [k, n] as const);
         <Seg id="nm-mode" label="表示" choices={[['one', '単独'], ['cmp', '比較']]} value="one" />
         <LedToggle id="nm-rot" label="光を回す" on />
       </div>
-      <div class="nm-fig" id="nm-fig">
+      <div class="nm-fig edge edge-t edge-b" id="nm-fig">
         <div id="nm-one">
           <div class="nm-view nm-wide"><canvas id="nm-c0" tabindex="0" role="img" aria-label="法線マップを貼った板。カーソルや指の位置へ光が動く（矢印キーでも可）。ホイールで拡大、右ボタンのドラッグで回転"></canvas></div>
         </div>

@@ -21,6 +21,9 @@
 #rz-cv{height:460px;touch-action:none;cursor:grab}
 #rz-cv.drag,.rz-cell canvas.drag{cursor:grabbing}
 .rz-one{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:10px;align-items:start}
+/* 広い画面では映像の左だけをパネルの端まで広げる。右の列との間は変えない */
+.pnl .rz-one>.rz-scr.edge{border:0}
+@media (--min-760){.pnl .rz-one>.rz-scr.edge{width:calc(100% + var(--pnl-x));margin-right:0}}
 .rz-one[hidden]{display:none}
 .rz-side{display:grid;gap:8px}
 .rz-sbx{display:grid;gap:3px}
@@ -36,12 +39,12 @@
 }
 
 /* 比較 */
-.rz-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rz-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 2px}
 .rz-grid[hidden]{display:none}
 @media (--max-760){.rz-grid{grid-template-columns:minmax(0,1fr)}}
-.rz-cell{min-width:0;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--surface)}
+.rz-cell{min-width:0}
 .rz-cell canvas{display:block;width:100%;height:210px;touch-action:pan-y;cursor:grab;background:var(--vf-black)}
-.rz-cl{display:flex;align-items:baseline;gap:8px;padding:4px 8px;font-size:13px;line-height:1.5}
+.rz-cl{display:flex;align-items:baseline;gap:8px;padding:4px var(--pnl-x);font-size:13px;line-height:1.5}
 .rz-cl b{font-weight:700}
 .rz-cl .r{min-width:1.2em;font:700 13px var(--mono);color:var(--ink-3)}
 .rz-cl .r.top{color:var(--accent)}
@@ -80,7 +83,8 @@
 
 /* 倍率のバー */
 .rz-tp{grid-template-columns:auto auto minmax(0,1fr)}
-.pnl .rz-tp{margin-top:10px}
+.pnl .rz-tp{border-top:0}
+#rz[data-mode="list"] .rz-tp{margin-top:10px;border-top:1px solid var(--line)}
 .rz-tk{position:relative;height:17px;font:500 12.5px/1.4 var(--mono);color:var(--ink-3)}
 .rz-tk button{position:absolute;top:0;transform:translateX(-50%);padding:0 3px;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
 .rz-tk button:first-child{transform:none}

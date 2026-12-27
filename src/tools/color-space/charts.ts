@@ -617,7 +617,7 @@ export function drawHist(
 
 /* ---------- 画像の上のマーク ---------- */
 
-/** 画像の表示範囲（CSS の px）。画像は枠線の内側 PAD に収め、縦横の比を保って真ん中に置く */
+/** 画像の表示範囲（CSS の px）。画像は縦横の比を保って表示欄に収め、真ん中に置く */
 export interface PicRect {
   bw: number;
   bh: number;
@@ -626,11 +626,8 @@ export interface PicRect {
   s: number;
 }
 export function picRect(bw: number, bh: number, w: number, h: number): PicRect {
-  const PAD = 10,
-    iw = bw - 2 * PAD,
-    ih = bh - 2 * PAD,
-    s = Math.min(iw / w, ih / h);
-  return { bw, bh, s, x: PAD + (iw - w * s) / 2, y: PAD + (ih - h * s) / 2 };
+  const s = Math.min(bw / w, bh / h);
+  return { bw, bh, s, x: (bw - w * s) / 2, y: (bh - h * s) / 2 };
 }
 
 /** 画像の上のマークと、選んだ範囲の枠線。c は画像に重ねた canvas（画素は CSS の px × d） */

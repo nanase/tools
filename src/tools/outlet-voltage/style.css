@@ -4,11 +4,11 @@
   :root{--ov-l1:#ff7a6b;--ov-l2:#6fa8ff;--ov-l3:#f0b545;--ov-n:#a9b4bb;--ov-e:#5fce84;--ov-n-wire:#dfe5e2;--ov-n-edge:#36434a;--ov-cord:#8b9ba3;--ov-cable:#4a565c;--ov-glow:#ffd873;--ov-smoke:#c3cace}
 }
 
-/* 図。640px は layout.ts の NARROW_PX と同じ */
-.ov-fig{position:relative;container-type:inline-size}
+/* 図。642px に左右の余白を足した幅が layout.ts の NARROW_PX */
+.ov-fig{position:relative;padding-inline:var(--pnl-x);container-type:inline-size}
 .ov-stage{position:relative}
-.ov-scene{position:relative;box-sizing:content-box;aspect-ratio:1120/684;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-@container (max-width:641.98px){.ov-scene{aspect-ratio:400/690}}
+.ov-scene{position:relative;aspect-ratio:1120/684;border-radius:0 0 7px 7px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+@container (max-width:641.98px){.ov-scene{aspect-ratio:400/690;border-radius:0}}
 .ov-scene svg{display:block;width:100%}
 .ov-scene text{font-family:var(--sans)}
 .ov-ln{fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -78,7 +78,7 @@
 @container (max-width:999.98px){
   .ov-menus{top:6px;gap:5px}
   .ov-menus .pk-b{gap:7px;padding:0 9px 0 10px}
-  .ov-say{position:static;width:auto;min-height:calc(4.65em + 2px);margin-bottom:8px}
+  .ov-say{position:static;width:auto;min-height:calc(4.65em + 2px);margin:var(--pnl-t) 0 8px}
 }
 /* 狭い画面。図に描かないテスタの値を図の下に出し、開いた一覧は図の幅に広げる */
 .ov-meter{display:none;margin:8px 0 0;color:var(--ink-2);font-size:13px}
@@ -88,7 +88,7 @@
   .ov-menus{inset:7px 8px auto;gap:8px;padding-left:22%;pointer-events:none}
   .ov-menus>*{pointer-events:auto}
   .ov-menus .pk-l{right:0;width:auto;max-width:none}
-  .ov-meter{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}
+  .ov-meter{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;margin-bottom:var(--pnl-b)}
 }
 
 /* 下の段 */

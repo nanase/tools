@@ -41,7 +41,7 @@ const longest = STEPS.reduce((a, s) => (s[2].length > a.length ? s[2] : a), '');
       </div>
       <div class="tf-stage" id="tf-stage">
         <p class="tf-cap hh" id="tf-cap" data-ph={longest}>{STEPS[0][2]}</p>
-        <div class="tf-view" id="tf-view">
+        <div class="tf-view edge" id="tf-view">
           <canvas id="tf-cv" tabindex="0" role="img" aria-label={courseAlt(COURSE_NAMES[0][0])}></canvas>
           <span class="tf-tag" id="tf-tl" hidden></span><span class="tf-tag r" id="tf-tr" hidden></span>
           <span class="tf-spd" aria-live="off"><b class="hw" id="tf-spd" data-ph="000">0</b><small>km/h</small></span>

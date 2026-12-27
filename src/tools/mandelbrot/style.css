@@ -1,5 +1,5 @@
 /* マンデルブロ集合のページ。図とその上に重ねる部品・フローティングパネルは、図の色に合わせてテーマによらず背景を暗くする */
-.mb-stage{position:relative;border-radius:var(--r);overflow:hidden;background:var(--vf-black);user-select:none;-webkit-user-select:none;--mb-glass:rgba(14,16,18,.86);--mb-edge:var(--vf-edge);--mb-ink:var(--vf-ink);--mb-ink2:#a6aeb4;--mb-led:#e8833a}
+.mb-stage{position:relative;overflow:hidden;background:var(--vf-black);user-select:none;-webkit-user-select:none;--mb-glass:rgba(14,16,18,.86);--mb-edge:var(--vf-edge);--mb-ink:var(--vf-ink);--mb-ink2:#a6aeb4;--mb-led:#e8833a}
 .mb-box{position:relative}
 #mb-cv{display:block;width:100%;aspect-ratio:16/10;touch-action:none;cursor:grab;outline:none}
 #mb-cv.drag{cursor:grabbing}

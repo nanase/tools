@@ -20,7 +20,10 @@
 .eg-lsn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 
 /* 機材の図 */
-.eg-rigw{border-radius:var(--r);background:var(--inset)}
+.eg-rigw{background:var(--inset)}
+/* 指板の木を映像の左右の端まで描く */
+.a-fret .scope{padding-inline:0}
+#fret{border-radius:0}
 .eg-rig{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
 .eg-dev{cursor:pointer}
 .eg-dev:focus-visible{outline:none}

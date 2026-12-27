@@ -13,7 +13,9 @@
 .ct-cap{margin:8px 0 0;font-size:12.5px;color:var(--ink-3)}
 
 /* 図: 白い地。押して操作する図なので中の文字を選択させない */
-.ct-fig{overflow:hidden;padding:8px 6px;border:1px solid var(--line);border-radius:4px;background:var(--ct-tbg);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ct-fig{overflow:hidden;padding:8px 12px;background:var(--ct-tbg);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* 地がパネルとほとんど同じ色なので、上下の線は残す */
+#ct-fig{border-block:1px solid var(--line)}
 .ct-fg{display:block;margin:0 auto;max-width:100%;height:auto}
 .ct-fg .w{fill:none;stroke:var(--ct-off);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .ct-fg .on>.w,.ct-fg .w.on{stroke:var(--ct-on);stroke-width:2.6}

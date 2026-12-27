@@ -29,7 +29,7 @@ import Theory from '../tools/sunrise/Theory.astro';
     <Panel hid="hd-fig" title="昼と夜" class="sun-main" fixed>
       <FloatButton slot="aux" for="sr-fl" label="時刻の操作" />
       <div class="sun-view">
-        <div class="sun-v sun-on" data-k="map">
+        <div class="sun-v sun-on edge" data-k="map">
           <div class="sr-map" id="mview">
             <canvas id="mc" role="img" aria-label="昼と夜の世界地図。クリックした地点を選ぶ。ドラッグで移動、ホイールと 2 本指で拡大・縮小"></canvas>
             <Busy id="m-busy" text="読み込み中…" />

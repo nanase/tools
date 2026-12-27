@@ -25,9 +25,9 @@ const styles = STYLE_ORDER.map((s) => [s, STYLE_NAMES[s]] as [string, string]);
   <div class="tgrid" id="cp-page">
     <Panel hid="hd-map" title="和音の地図" class="cp-mapp" fixed>
       <span slot="aux" class="aux cp-posw"><b id="cp-pos">–</b></span>
-      <div class="cp-mapw" id="cp-mapw">
+      <div class="cp-mapw edge edge-t" id="cp-mapw">
         {/* 地図と小窓は操作で中身ごと描き直す */}
-        <div class="cp-mapsc" id="cp-mapsc"><canvas id="cp-map" class="cp-map" role="img" aria-label="和音の地図。三角形 1 つが 1 つの和音で、隣どうしは 2 音を共有する" data-shift="ok"></canvas></div>
+        <div class="cp-mapsc edge" id="cp-mapsc"><canvas id="cp-map" class="cp-map" role="img" aria-label="和音の地図。三角形 1 つが 1 つの和音で、隣どうしは 2 音を共有する" data-shift="ok"></canvas></div>
         <div class="cp-rcw" id="cp-rcw"><canvas id="cp-rc" class="cp-rc" role="img" aria-label="緊張の高さのレールと和音の駅。高いほどトニックへ戻りたくなり、ドミナントからトニックへ下がる所が解決。駅を押すと選び、横へドラッグすると並べ替え" data-shift="ok"></canvas></div>
         <div class="cp-tools" role="group" aria-label="演奏">
           <button type="button" class="tp-ib" id="cp-prev" title="前の小節へ" aria-label="前の小節へ"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>

@@ -95,7 +95,7 @@ export class SectionView {
     } else {
       drawSpot(g, ex, ey, 5);
       if (ex > 60) drawLabel(g, '立つ場所', ex, ey + 22, { weight: 700, align: 'center' });
-      else drawLabel(g, '立つ場所', small ? 6 : 14, ey + 22, { weight: 700 });
+      else drawLabel(g, '立つ場所', small ? 9 : 14, ey + 22, { weight: 700 });
     }
     this.names(g, s, main, { w, H, k, x0, X, Y, R, space, dark, small });
   }

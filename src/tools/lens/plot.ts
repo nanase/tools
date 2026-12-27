@@ -19,7 +19,7 @@ export const num = (v: number) => {
 /** 断面図の全体（上の top までがレンズ、その下にセンサの付近の拡大図） */
 export const SEC = { w: 400, h: 300, top: 200 } as const;
 /** 拡大図の位置と大きさ。wide は中心だけのときの幅 */
-const INS = { y: 216, w: 192, wide: 392, h: 64, gap: 8 } as const;
+const INS = { y: 216, x: 10, w: 186, wide: 380, h: 64, gap: 8 } as const;
 
 export interface SecIn {
   st: State;
@@ -192,7 +192,7 @@ function insetOf(p: SecIn, h: number, spec: boolean): Inset {
 function insetSvg(p: SecIn, t: Inset, i: number, title: string): { svg: string; label: string; view: InsetView } {
   const { st } = p;
   const w = p.corner ? INS.w : INS.wide,
-    x0 = 4 + i * (w + INS.gap),
+    x0 = INS.x + i * (w + INS.gap),
     y0 = INS.y,
     f = st.sys.f;
   /* 横（z）の範囲: 光線が光軸（隅は同じ波長の主光線）と交わる位置と、波長ごとのピントが収まる幅 */

@@ -351,7 +351,7 @@ function drawRowChar(id: StageId): void {
 /** 窓（設定・足す）を、全体図では機材の下に浮かせ、一覧では行の下に入れる */
 function placePops(): void {
   const rig = view.value === 'rig',
-    narrow = $('#rigw').clientWidth < 620;
+    narrow = $('#rigw').clientWidth < 648;
   for (const el of [pop, menu]) {
     el.classList.remove('pp-f', 'pp-in');
     el.style.cssText = '';
@@ -366,8 +366,8 @@ function placePops(): void {
       a = S.menu ? (L.slots.find((q) => q.sec === S.menu?.sec && q.i === S.menu?.i) ?? null) : anchorOf(L, S.sel),
       ax = (a?.x ?? 500) * k,
       ay = ((a?.y ?? 200) + (S.menu ? 16 : 0)) * k,
-      pw = Math.min(el === menu ? 420 : 360, w.clientWidth - 8),
-      left = Math.max(4, Math.min(w.clientWidth - pw - 4, ax - pw / 2));
+      pw = Math.min(el === menu ? 420 : 360, w.clientWidth - 16),
+      left = Math.max(8, Math.min(w.clientWidth - pw - 8, ax - pw / 2));
     w.append(el);
     el.classList.add('pp-f');
     el.style.cssText = `left:${left}px;top:${ay + 8}px;width:${pw}px;--ax:${(ax - left).toFixed(0)}px`;
