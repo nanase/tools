@@ -29,7 +29,7 @@ export const PARAMS: (ParamDef & { k: Key })[] = [
     log: true,
     snap: true,
     ph: '例 1m',
-    bad: '読めない値です（例 200u・1m・5ms）',
+    bad: '数値を入力してください（例: 200u・1m・5ms）。',
     pre: [],
     format: { text: (v) => `${fmt(v, 's', 3)}/div` },
   },
@@ -48,7 +48,7 @@ export const PARAMS: (ParamDef & { k: Key })[] = [
     snap: true,
     notation: 'plain',
     ph: '例 0.1',
-    bad: '読めない値です（例 0.1・0.05）',
+    bad: '数値を入力してください（例: 0.1・0.05）。',
     pre: [],
     format: { text: (v) => `${plain(v)} FS/div` },
   },
@@ -65,7 +65,7 @@ export const PARAMS: (ParamDef & { k: Key })[] = [
     lin: { step: 0.01, big: 0.1 },
     sign: 'any',
     ph: '例 0.1',
-    bad: '読めない値です（例 0.1・−0.25）',
+    bad: '数値を入力してください（例: 0.1・−0.25）。',
     pre: [],
     format: LV,
   },
@@ -74,7 +74,7 @@ export const P = Object.fromEntries(PARAMS.map((d) => [d.k, d])) as Record<Key, 
 
 export type Mode = 'auto' | 'normal' | 'single';
 export const MODES = [
-  ['auto', 'AUTO', 'トリガがなければ今の波形をそのまま出す'],
+  ['auto', 'AUTO', 'トリガがなければ今の波形をそのまま表示する'],
   ['normal', 'NORMAL', 'トリガが来るまで前の波形を残す'],
   ['single', 'SINGLE', '1 回だけ取り込んで止める'],
 ] as const;
@@ -117,7 +117,7 @@ const percent = (k: BeamKey, name: string, sub: string, v: number, max: number):
   sign: 'nonneg',
   notation: 'plain',
   ph: `例 ${v}`,
-  bad: '読めない値です（例 50）',
+  bad: '数値を入力してください（例: 50）。',
   pre: [],
   format: PCT,
 });
@@ -134,7 +134,7 @@ export const BEAM: (ParamDef & { k: BeamKey })[] = [
     v: 0.22,
     series: 12,
     ph: '例 220m',
-    bad: '読めない値です（例 220m・1.5）',
+    bad: '数値を入力してください（例: 220m・1.5）。',
     pre: [
       [0.047, '47m', '47 ms'],
       [0.22, '220m', '220 ms'],
@@ -142,8 +142,8 @@ export const BEAM: (ParamDef & { k: BeamKey })[] = [
       [4.7, '4.7', '4.7 s'],
     ],
   },
-  percent('ba', '残光の強さ', '描いた瞬間の光に対する、後に残る光の強さ。0 % で残光なし', 50, 100),
-  percent('bi', '明るさ', '線の光の強さ。上げると薄い線も見え、濃い所は白くなる', 100, 300),
+  percent('ba', '残光の強さ', '描いた瞬間の光に対する残光の強さ。0 % で残光なし', 50, 100),
+  percent('bi', '明るさ', '線の光の強さ。上げると薄い線も見え、濃い部分は白くなる', 100, 300),
   {
     k: 'bw',
     nm: '線の太さ',
@@ -157,12 +157,12 @@ export const BEAM: (ParamDef & { k: BeamKey })[] = [
     lin: { step: 0.2, big: 1 },
     notation: 'plain',
     ph: '例 1.6',
-    bad: '読めない値です（例 1.6）',
+    bad: '数値を入力してください（例: 1.6）。',
     pre: [],
     format: { input: (v) => v.toFixed(1), text: (v) => `${v.toFixed(1)} 画素` },
   },
-  percent('bv', '速度の影響', '100 % で実物と同じく、速く動く所ほど暗い。0 % はどこも同じ明るさ', 100, 100),
-  percent('bg', 'にじみ', '明るい所のまわりに広がる光の強さ', 40, 100),
+  percent('bv', '速度の影響', '100 % で実物と同じく、速く動く部分ほど暗い。0 % はどこも同じ明るさ', 100, 100),
+  percent('bg', 'にじみ', '明るい部分のまわりに広がる光の強さ', 40, 100),
 ];
 
 export type Tint = 'green' | 'blue' | 'amber' | 'white' | 'p7' | 'ch';

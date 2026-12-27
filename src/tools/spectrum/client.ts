@@ -1,5 +1,5 @@
 /**
- * スペクトラムアナライザの入口: 入力（マイク・ファイル・テスト信号）→ FFT → スペクトラム・スペクトログラム・ピークの印・解析の値。
+ * スペクトラムアナライザの入口: 入力（マイク・ファイル・テスト信号）→ FFT → スペクトラム・スペクトログラム・ピークのマーク・解析の値。
  * 毎フレーム直近 N 点を変換する。スペクトログラムは 600 列 × 240 行の dB を輪にして持ち、右端に今を足していく
  */
 
@@ -128,7 +128,7 @@ new Choice<'1' | '2' | 'mix'>($('#p-sgc'), (v) => {
   txt('#sg-c', SG_C[v]);
   pkReset();
 });
-/* スペクトラムとスペクトログラムの切り替え（同じ枠に、選んだほうだけを出す）。スペクトログラムは隠している間も記録する */
+/* スペクトラムとスペクトログラムの切り替え（同じパネルに選んだほうだけを表示する）。スペクトログラムは隠している間も記録する */
 new Choice<'sp' | 'sg'>($('#p-view'), (v) => {
   S.view = v;
   $('#v-sp').hidden = v !== 'sp';
@@ -327,7 +327,7 @@ function sgRender(): void {
   ctx.putImageData(img, 0, 0);
 }
 
-/* ---------- カーソルの読み値 ---------- */
+/* ---------- カーソル位置の値 ---------- */
 const inPlot = (p: [number, number] | null) => !!p && p[0] >= 0 && p[0] <= W && p[1] >= 0 && p[1] <= H;
 {
   const sp = $<SVGSVGElement>('#sp-svg'),
@@ -374,14 +374,14 @@ function cursors(): void {
   );
 }
 
-/* ---------- ピークの印 ---------- */
+/* ---------- ピークのマーク ---------- */
 /** 値の文字を書き換える間隔 [ms] */
 const PK_TXT = 200;
 let mark: Mark | null = null,
   /** 値の文字の位置（なければ、次に出すとき三角形のそばへすぐ置く）。fx は上の文字の左端、ly は右の文字の高さ */
   tag: { fx: number; ly: number; since: number } | null = null,
   txtAt = Number.NEGATIVE_INFINITY;
-/** 印を探すチャンネル。スペクトログラムでは、絵に出ているチャンネルに合わせる */
+/** ピークを探すチャンネル。スペクトログラムでは、絵に出ているチャンネルに合わせる */
 function pkCh(): [boolean, boolean] {
   return S.view === 'sg' ? [S.sg !== '2', S.sg !== '1'] : [S.ch1 || !S.ch2, S.ch2 || !S.ch1];
 }
@@ -393,7 +393,7 @@ function pkReset(): void {
   tag = null;
   pkFind(performance.now());
 }
-/** 印を付ける山を決める */
+/** マークを付ける山を決める */
 function pkFind(now: number): void {
   const P = pw,
     df = a.fs / S.N,

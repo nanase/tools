@@ -20,7 +20,7 @@ const pct = (v: number) => `${v * 100} %`;
 const TINT_SUB = '光の色だけを変える。残る時間は「残光の長さ」で決める';
 ---
 <ToolLayout id="oscilloscope" note="音声はこの端末の中だけで処理し、送信しません。">
-  <Fragment slot="desc">マイクや音楽ファイルの音を、オシロスコープのように波形で表示します。トリガで波形を止めて見られ、L と R を X-Y に描くリサジューも出せます。オシロスコープミュージックのファイルを開くと、音に合わせて絵が動きます。</Fragment>
+  <Fragment slot="desc">マイクや音楽ファイルの音を、オシロスコープのように波形で表示します。トリガで波形を静止させて観察でき、L と R を X-Y に描くリサジュー図形も表示できます。オシロスコープミュージックのファイルを開くと、音に合わせて絵が動きます。</Fragment>
 
   <div class="tgrid" data-l="cols" id="grid" data-view="yt" data-kind="dg">
     <div class="col c1">
@@ -68,11 +68,11 @@ const TINT_SUB = '光の色だけを変える。残る時間は「残光の長�
       <InputPanel ratio song />
       <MonitorPanel vol={VOL} />
       <Panel hid="hd-scr" title="画面" class="osc-scr">
-        <Seg slot="aux" id="p-kind" label="描き方" choices={[['dg', 'デジタル', '決めた長さの線を毎回描き直す'], ['an', 'アナログ', '電子ビームの光と残光で描く']]} value="dg" />
+        <Seg slot="aux" id="p-kind" label="描き方" choices={[['dg', 'デジタル', '一定の長さの線を毎回描き直す'], ['an', 'アナログ', '電子ビームの光と残光で描く']]} value="dg" />
         <p class="msg er in-msg" id="m-kind" aria-live="polite" hidden></p>
         <div class="ptab">
           <ChoiceRow k="bk" name="画面の色" sub="サイトの配色が明るいときの画面の色" choices={[['auto', '配色に合わせる'], ['dark', '暗い']]} value="auto" />
-          <ChoiceRow k="gr" name="目盛り" choices={[['on', '出す'], ['dim', '薄く'], ['off', '隠す']]} value="on" />
+          <ChoiceRow k="gr" name="目盛り" choices={[['on', '表示'], ['dim', '薄く'], ['off', '非表示']]} value="on" />
           <ChoiceRow k="ti" name="線の色" sub={TINT_SUB} choices={TINTS.filter(([v]) => v !== 'ch')} value="green" layout="chips" />
           <ChoiceRow k="tiy" name="線の色" sub={TINT_SUB} choices={TINTS} value="ch" layout="chips" />
           {BEAM.map((d) => <ParamRow d={d} />)}
@@ -80,7 +80,7 @@ const TINT_SUB = '光の色だけを変える。残る時間は「残光の長�
       </Panel>
       <Panel hid="hd-xy" title="リサジューの設定" class="a-set" hidden>
         <div class="ptab">
-          <ChoiceRow k="xm" name="軸" sub="X-Y: 横に CH1、縦に CH2。M-S: 45° 回し、L だけの音を左上、R だけの音を右上、モノラルの音を縦の線に描く" choices={[['xy', 'X-Y'], ['ms', 'M-S']]} value="xy" />
+          <ChoiceRow k="xm" name="軸" sub="X-Y: 横に CH1、縦に CH2。M-S: 45° 回して描く。L だけの音は左上、R だけの音は右上、モノラルの音は縦の線になる" choices={[['xy', 'X-Y'], ['ms', 'M-S']]} value="xy" />
           <ChoiceRow k="xr" name="表示範囲" sub="中心から端までの振幅（フルスケールを 1 とする）" choices={XR.map((v) => [v, `±${v}`] as const)} value={1} />
           <ChoiceRow k="xl" name="描く長さ" sub="直近のこの時間の音を線でつなぐ" choices={XL.map((v) => [v, `${v * 1000} ms`] as const)} value={0.02} layout="chips" />
           <ChoiceRow k="xp" name="残光" sub="前に描いた線を薄くしながら残す" choices={[['off', 'なし'], ['short', '短い'], ['long', '長い']]} value="short" />
@@ -90,11 +90,11 @@ const TINT_SUB = '光の色だけを変える。残る時間は「残光の長�
         <div class="ptab">
           <ParamRow d={P.hd} />
           <ParamRow d={P.vd} />
-          <ChoiceRow k="lay" name="CH1 と CH2" sub="分けると CH1 を上、CH2 を下へ 2 div ずつ" choices={[['ov', '重ね'], ['sp', '分割']]} value="ov" />
+          <ChoiceRow k="lay" name="CH1 と CH2" sub="分割すると CH1 を上へ、CH2 を下へ 2 div ずつずらす" choices={[['ov', '重ね'], ['sp', '分割']]} value="ov" />
           <ChoiceRow k="tp" name="トリガ位置" sub="トリガの時刻（▼）を表示窓の左から何 % に置くか" choices={POS.map((v) => [v, pct(v)] as const)} value={0.1} layout="chips" />
-          <ChoiceRow k="tm" name="トリガモード" sub="AUTO: トリガがなければそのまま流す。NORMAL: トリガが来るまで前の波形を残す。SINGLE: 1 回だけ取り込んで止める" choices={MODES} value="auto" />
+          <ChoiceRow k="tm" name="トリガモード" sub="AUTO: トリガがなければ今の波形をそのまま表示する。NORMAL: トリガが来るまで前の波形を残す。SINGLE: 1 回だけ取り込んで止める" choices={MODES} value="auto" />
           <ChoiceRow k="ts" name="トリガソース" choices={[['1', 'CH1（L）'], ['2', 'CH2（R）']]} value="1" />
-          <ChoiceRow k="tsl" name="トリガスロープ" sub="両方向: 立ち上がり・立ち下がりのどちらでも、レベルを横切ればトリガする。レベルが 0 ならゼロ点交差" choices={[['up', '↑ 立ち上がり'], ['down', '↓ 立ち下がり'], ['both', '↕ 両方向']]} value="up" layout="chips" />
+          <ChoiceRow k="tsl" name="トリガスロープ" sub="両方向: 立ち上がり・立ち下がりのどちらでも、レベルを横切ればトリガする。レベルが 0 ならゼロクロス" choices={[['up', '↑ 立ち上がり'], ['down', '↓ 立ち下がり'], ['both', '↕ 両方向']]} value="up" layout="chips" />
           <ParamRow d={P.tl} />
           <ChoiceRow k="tn" name="ノイズ除去" sub="波形がレベルからこの幅だけ離れるまで、次のトリガを受け付けない" choices={(Object.keys(HY) as (keyof typeof HY)[]).map((k) => [k, k === 'off' ? 'なし' : `${k === 'lo' ? '弱' : '強'} ${HY[k]}`] as const)} value="lo" />
         </div>
