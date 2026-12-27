@@ -740,7 +740,7 @@ const LIST = [
     t: 'ステートマシン',
     d: '機械の状態が入力と時間で移る様子を見ます',
     ic: 'sm',
-    r: ['cpu', 'relay-logic', 'signal-intersection', 'block-program'],
+    r: ['cpu', 'relay-logic', 'level-crossing', 'block-program'],
     k: 'state machine finite state machine fsm 有限状態機械 有限オートマトン automaton 状態遷移図 state diagram 状態遷移表 state table 順序回路 sequential circuit ムーア型 ミーリ型 moore mealy フリップフロップ flip-flop 押しボタン式信号機 歩行者信号 踏切 改札 自動ドア 駐車場 ゲート エレベータ 自動販売機 自販機 洗濯機 電子レンジ 扇風機 ウインカー ハザード ストップウォッチ カメラ シャッター 半押し タイマ',
   },
 
@@ -1268,8 +1268,17 @@ const LIST = [
     t: '可動橋',
     d: '跳ね上がる橋や沈む橋が船を通す様子を 3D の映像で見ます',
     ic: 'mbr',
-    r: ['train-signal', 'roundabout', 'elevator', 'abs'],
+    r: ['train-signal', 'level-crossing', 'elevator', 'abs'],
     k: 'movable bridge moveable bridge 可動橋 動く橋 跳開橋 跳ね橋 はね橋 bascule bridge drawbridge 昇開橋 昇降橋 vertical lift bridge 旋回橋 旋開橋 廻旋橋 swing bridge 沈下 沈む橋 submersible bridge 引き込み橋 retractable bridge 傾く橋 tilt bridge 運搬橋 transporter bridge 折りたたみ橋 folding bridge 巻く橋 curling bridge 浮体橋 floating bridge 水路橋 aqueduct タワーブリッジ tower bridge ロンドン スラウエルホフ橋 slauerhoffbrug ペガサス橋 pegasus bridge マヘレ橋 magere brug 筑後川昇開橋 ポシドニア コリントス運河 corinth canal 天橋立 小天橋 バートン水路橋 barton swing aqueduct 夢舞大橋 yumemai ゲーツヘッド・ミレニアム・ブリッジ gateshead millennium bridge ローリング・ブリッジ rolling bridge ヘルン橋 horn インダーハウン橋 inderhavnsbroen ビスカヤ橋 vizcaya 世界遺産 橋 bridge 船 ship 運河 canal 川 遮断機 踏切 信号 汽笛 horn 油圧 シリンダー モーター 歯車 おもり 釣り合い counterweight 滑車 綱 交通 土木 立体 3d webgl',
+  },
+  {
+    id: 'level-crossing',
+    c: '交通',
+    t: '踏切の遮断機',
+    d: '遮断機が下りるしくみと安全設備を見ます',
+    ic: 'lxg',
+    r: ['train-signal', 'movable-bridge', 'state-machine', 'relay-logic'],
+    k: 'level crossing railroad crossing grade crossing railway crossing 踏切 踏み切り ふみきり 遮断機 踏切遮断機 遮断かん 遮断桿 遮断棒 バー crossing gate barrier boom 警報機 踏切警報機 警報灯 せん光灯 flashing light 警報音 カンカン 踏切警標 クロスマーク crossbuck 列車進行方向指示器 矢印 スピーカ 電鐘 bell 非常ボタン 踏切支障報知装置 emergency button 障害物検知装置 障検 obstacle detector 特殊信号発光機 特発 踏切制御子 軌道回路 track circuit 列車検知 警報開始点 警報終止点 器具箱 踏切制御 しくみ 仕組み モータ 減速歯車 歯車 gear クラッチ ブレーキ バランスウェイト おもり 停電 もしも 閉じ込められた 立ち往生 エンスト 脱出 安全 safety 警笛 horn 非常ブレーキ 制動距離 鉄道 railway railroad 電車 列車 train 線路 レール rail 交通 立体 3d webgl',
   },
   {
     id: 'pendulum-clock',

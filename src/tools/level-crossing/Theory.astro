@@ -1,0 +1,106 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import { EQ, frac, mi, mn, mo, row, sup, symMn } from '@lib/page/mathml';
+
+// 動作原理と式
+const TIMES = mo('×'),
+  L = mi('L'),
+  v = mi('v'),
+  a = mi('a'),
+  t = mi('t'),
+  D = mi('D'),
+  T1 = symMn('T', 1),
+  T2 = symMn('T', 2),
+  w1 = symMn('ω', 1),
+  w2 = symMn('ω', 2),
+  z1 = symMn('z', 1),
+  z2 = symMn('z', 2);
+const unit = (s: string) => mi(s, true);
+const start = row(L, EQ, v, t),
+  startAt = row(mn('22.2'), unit('m/s'), TIMES, mn('35'), unit('s'), EQ, mn('778'), unit('m')),
+  stop = row(D, EQ, frac(sup(v, mn('2')), row(mn('2'), a))),
+  stopAt = row(frac(sup(mn('22.2'), mn('2')), row(mn('2'), TIMES, mn('0.76'))), EQ, mn('325'), unit('m')),
+  speed = row(w2, EQ, w1, frac(z1, z2)),
+  torque = row(T2, EQ, T1, frac(z2, z1));
+const REFS = [
+  {
+    for: '警報と遮断の時間・警報灯・遮断かんの高さ・踏切支障報知装置・気笛合図',
+    src: '国土交通省 鉄道に関する技術上の基準を定める省令等の解釈基準',
+    url: 'https://www.mlit.go.jp/common/001968198.pdf',
+  },
+  {
+    for: '列車を電気的に検知する踏切制御子',
+    src: '実公平 7-8344（Google Patents）',
+    url: 'https://patents.google.com/patent/JPH078344Y2/ja',
+  },
+  {
+    for: '警報音の高さと回数',
+    src: '鉄道総研 人間科学ニュース 2015 年 11 月号',
+    url: 'https://www.rtri.or.jp/rd/news/human/human_201511.html',
+  },
+  {
+    for: '遮断機の電源・上げ下げの時間・停電したときの動き',
+    src: '日本信号 踏切遮断機のカタログ',
+    url: 'https://www.signal.co.jp/wordpress/wp-content/uploads/2025/11/10_crossinggate202511.pdf',
+  },
+  {
+    for: '非常ボタンと、止まるまでに必要な距離',
+    src: 'JR 西日本 踏切の非常ボタン',
+    url: 'https://www.westjr.co.jp/safety/crossing/cp/emergency.html',
+  },
+  {
+    for: '遮断かんの重さと、根元で曲がる部品',
+    src: '吉原鉄道工業 踏切用品のカタログ',
+    url: 'https://yoshiwara.co.jp/app/wp-content/uploads/2024/05/crossing.pdf',
+  },
+  {
+    for: '係員がいないときの、踏切の手前での運転の扱い',
+    src: '日本国有鉄道 運転取扱基準規程（1972 年）第 498 条',
+    url: 'https://www.haisenryakuzu.net/library/untentoriatsukaikijunkitei_1972/chapter_5/?lang=en',
+  },
+];
+---
+<h3>警報を始める位置</h3>
+<p>国の基準では、警報が始まってから遮断が終わるまで 15 秒、遮断が終わってから列車が来るまで 20 秒を標準としています<Cite n={1} />。合わせて 35 秒前に列車を見つけるので、列車の速さを <math set:html={v} />、必要な時間を <math set:html={t} /> とすると、踏切から次の距離 <math set:html={L} /> に警報開始点を置きます。</p>
+<div class="eqs"><math display="block" set:html={start} /><math display="block" set:html={startAt} /></div>
+<p>時速 80 km は秒速 22.2 m です。同じ位置から遅い列車が来ると、待ち時間は長くなります。</p>
+
+<h3>列車の検知</h3>
+<p>鉄の車輪と車軸は電気を通します。踏切制御子はレールに弱い信号を流し、車軸が左右のレールをつないだときの変化で列車を見つけます<Cite n={2} />。踏切を過ぎた所にも置き、最後尾が通り抜けたことを確認してから警報を止めます。</p>
+
+<h3>歯車の力</h3>
+<p>遮断かんは 1 秒間に 15° ほどしか動きませんが、モータは速く回ります。歯の数が <math set:html={z1} /> の小さな歯車が角速度 <math set:html={w1} />・トルク <math set:html={T1} /> で回ると、歯の数が <math set:html={z2} /> の大きな歯車は次の角速度とトルクで回ります。</p>
+<div class="eqs"><math display="block" set:html={speed} /><math display="block" set:html={torque} /></div>
+<p>これを何段か重ねると、小さなモータでも遮断かんをゆっくり動かせます。おもりは遮断かんの重さの大部分を打ち消します。電源が切れたときに下りるよう、つり合いは遮断かんの側を重くします<Cite n={4} />。</p>
+
+<h3>警報音</h3>
+<p>700 Hz と 750 Hz ほどの 2 つの音を重ね、1 分間に 130 回ほど鳴らします<Cite n={3} />。高さの近い音を重ねると 2 つの差の 50 Hz でうなり、濁った音になって周囲の音に埋もれにくくなります。</p>
+
+<h3>列車が止まるまでの距離</h3>
+<p>速さ <math set:html={v} /> の列車が一定の減速度 <math set:html={a} /> で止まるまでの距離は次の式で求まります。</p>
+<div class="eqs"><math display="block" set:html={stop} /><math display="block" set:html={stopAt} /></div>
+<p>このツールの減速度は 0.76 m/s² です。速い列車では止まるまでに 600 m ほど必要なこともあるため<Cite n={5} />、踏切に残った車があれば、近づく列車を待たずにすぐ非常ボタンを押します。</p>
+
+<h3>踏切に閉じ込められたとき</h3>
+<p>遮断かんは軽い樹脂製で、根元が斜め上に曲がって車を通すものもあります<Cite n={6} />。踏切の中に残らず、車で遮断かんをゆっくり押して外へ出ます。</p>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>列車は時速 80 km・4 両とし、警報は 35 秒前に始める</li>
+  <li>遮断機の歯車の数と大きさ、部品の配置は見積もり</li>
+  <li>警報音の音色・警報灯の点滅の速さ・警笛の長さと高さは見積もり</li>
+  <li>特殊信号発光機は踏切の約 46 m 手前に置く。実物では見通しに合わせて位置を決める</li>
+  <li>「もしも」では運転士が発光機に気付くまでの時間、係員が来るまでの時間を短くする</li>
+  <li>再び動き出した列車は約 25 km/h で近づき、踏切の手前でもう一度警笛を鳴らす。速さと鳴らす位置は旧国鉄の規程<Cite n={7} />をもとにした見積もり</li>
+  <li>街・車両・人は架空のもの</li>
+</ul>
+
+<h3>扱わないこと</h3>
+<ul class="tl">
+  <li>列車どうしの間隔を保つ信号</li>
+  <li>遮断機のない踏切と、警報機のない踏切</li>
+  <li>列車の種類や速さに合わせて警報の時間をそろえる装置</li>
+</ul>
+
+<Refs items={REFS} />
