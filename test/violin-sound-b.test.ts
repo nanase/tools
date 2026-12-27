@@ -30,7 +30,7 @@ describe('音', () => {
     expect(rms(L.subarray(FS))).toBeGreaterThan(0.01);
     expect(beat).toBeGreaterThan(1);
   });
-  it('曲の弓は毛の長さに収まり、弓を離さずに続くひと弾きは位置がつながる。和音の前では弓を離して下げ弓', async () => {
+  it('曲の弓は毛の長さに収まり、弓を離さずに続くひと弓は位置がつながる。和音の前では弓を離して下げ弓', async () => {
     for (const p of PIECES) {
       const pl = new ViolinPlayer(FS, BODY_DEFAULT);
       pl.play(performPiece(p, await loadScore(p.file), 'phrase', 1));
@@ -43,7 +43,7 @@ describe('音', () => {
           expect(x).toBeLessThanOrEqual(HAIR - 0.03 + 1e-9);
         }
         expect(Math.sign(s.p1 - s.p0)).toBe(s.p1 === s.p0 ? 0 : s.dir);
-        /* 弓の長さに収まらないひと弾きは、弓速を落として 1 回の弓に収める（倍率の下限を外す） */
+        /* 弓の長さに収まらないひと弓は、弓速を落として 1 回の弓に収める（倍率の下限を外す） */
         if (s.vmin >= 0.22) expect(s.k).toBeGreaterThanOrEqual(0.7 - 1e-9);
         expect(s.k).toBeLessThanOrEqual(1.15 + 1e-9);
         if (j > 0 && !s.lift) {
