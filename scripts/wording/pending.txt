@@ -80,7 +80,6 @@ src/tools/big-o/Theory.astro
 src/tools/big-o/fit.ts
 src/tools/big-o/how.ts
 src/tools/big-o/refs.ts
-src/tools/big-o/state.ts
 # binary-heap
 design/pages/binary-heap.md
 src/tools/binary-heap/client.ts
@@ -105,7 +104,6 @@ design/pages/calculator.md
 src/pages/calculator.astro
 src/tools/calculator/SOURCES.md
 src/tools/calculator/Theory.astro
-src/tools/calculator/desk.ts
 src/tools/calculator/film.ts
 src/tools/calculator/flow.ts
 src/tools/calculator/how.ts
@@ -226,6 +224,7 @@ src/tools/dft-dct/how.ts
 src/tools/dft-dct/msg.ts
 src/tools/dft-dct/photos.ts
 src/tools/dft-dct/steps.ts
+src/tools/dft-dct/style.css
 src/tools/dft-dct/wave.ts
 # dictionary
 design/pages/dictionary.md
@@ -323,7 +322,6 @@ src/tools/fm-radio/params.ts
 src/tools/fm-radio/places.ts
 src/tools/fm-radio/reception.ts
 src/tools/fm-radio/stage.ts
-src/tools/fm-radio/worklet.ts
 test/fm-radio-play.test.ts
 # fm-synth
 design/pages/fm-synth.md
@@ -404,6 +402,7 @@ test/guitar-reopen.test.ts
 # halo
 src/tools/halo/Theory.astro
 src/tools/halo/client.ts
+src/tools/halo/compare.ts
 src/tools/halo/flock.ts
 src/tools/halo/notice.ts
 src/tools/halo/render.ts
@@ -471,12 +470,12 @@ src/pages/impact.astro
 src/tools/impact/Theory.astro
 src/tools/impact/client.ts
 src/tools/impact/params.ts
-src/tools/impact/sim-globe.ts
 src/tools/impact/style.css
 # ir-remote
 design/pages/ir-remote.md
 src/tools/ir-remote/SOURCES.md
 src/tools/ir-remote/client.ts
+src/tools/ir-remote/link.ts
 src/tools/ir-remote/stage.ts
 src/tools/ir-remote/style.css
 # jjy
@@ -531,7 +530,6 @@ src/tools/lens/render.ts
 src/tools/lens/section-light.ts
 src/tools/lens/spot-art.ts
 src/tools/lens/style.css
-test/lens-render.test.ts
 # list-queue-stack
 design/pages/list-queue-stack.md
 src/tools/list-queue-stack/client.ts
@@ -639,6 +637,7 @@ src/tools/network-topology/Theory.astro
 src/tools/network-topology/client.ts
 # noise
 src/tools/noise/params.ts
+src/tools/noise/style.css
 # normal-map
 design/pages/normal-map.md
 src/pages/normal-map.astro
@@ -741,6 +740,7 @@ src/tools/piano/play.ts
 src/tools/piano/strgraph.ts
 src/tools/piano/style.css
 src/tools/piano/view.ts
+test/piano-play.test.ts
 # piano-action
 design/pages/piano-action.md
 scripts/piano-action-table.ts
@@ -819,7 +819,6 @@ src/tools/qr-code/style.css
 src/tools/qr-code/view.ts
 # raytracing
 src/tools/raytracing/client.ts
-src/tools/raytracing/render.ts
 src/tools/raytracing/style.css
 # record
 design/pages/record.md
@@ -890,7 +889,9 @@ src/tools/rolling-shutter/style.css
 design/pages/roundabout.md
 src/tools/roundabout/client.ts
 src/tools/roundabout/how.ts
+src/tools/roundabout/whatif.ts
 # route-finding
+design/pages/route-finding.md
 src/tools/route-finding/SOURCES.md
 src/tools/route-finding/client.ts
 # sampling-theorem
@@ -912,7 +913,6 @@ src/tools/scales/player.ts
 # scientific-calculator
 design/pages/scientific-calculator.md
 src/tools/scientific-calculator/Theory.astro
-src/tools/scientific-calculator/calc.ts
 src/tools/scientific-calculator/desk.ts
 # shading
 src/tools/shading/client.ts
@@ -953,10 +953,8 @@ src/tools/sky-color/SOURCES.md
 src/tools/sky-color/Theory.astro
 src/tools/sky-color/air.ts
 src/tools/sky-color/client.ts
-src/tools/sky-color/globe.ts
 src/tools/sky-color/night.ts
 src/tools/sky-color/photo.ts
-src/tools/sky-color/section.ts
 # snow-crystal
 design/pages/snow-crystal.md
 src/pages/snow-crystal.astro
@@ -1132,6 +1130,7 @@ src/tools/violin/perform.ts
 src/tools/violin/player.ts
 src/tools/violin/score.ts
 src/tools/violin/strings.ts
+src/tools/violin/synth.ts
 test/violin-audio.test.ts
 test/violin-client.test.ts
 # voice
@@ -1195,6 +1194,7 @@ src/tools/wire-heating/worker.ts
 design/pages/xylophone.md
 src/tools/xylophone/client.ts
 src/tools/xylophone/how.ts
+src/tools/xylophone/rebuild.ts
 src/tools/xylophone/stage-gl.ts
 # 共通: DEVELOPMENT.md
 DEVELOPMENT.md
@@ -1319,10 +1319,8 @@ src/lib/music/params.ts
 src/lib/music/piece-player.ts
 src/lib/music/piece.ts
 src/lib/music/play-params.ts
-src/lib/num/clock.ts
 src/lib/num/complex.ts
 src/lib/num/format.ts
-src/lib/num/rng.ts
 src/lib/optics/glass.ts
 src/lib/page/chapter-page.ts
 src/lib/page/cite.ts
@@ -1358,6 +1356,7 @@ src/lib/ui/turn.ts
 # 共通: src/styles
 src/styles/audio-input.css
 src/styles/ds.css
+src/styles/fullscreen.css
 src/styles/how.css
 src/styles/site.css
 # 共通: test
@@ -1369,26 +1368,21 @@ test/helpers/fake-gl.ts
 test/helpers/fake-page.ts
 test/helpers/fake-worker.ts
 test/image-file-error.test.ts
-test/lib/audio-deck-panel.test.ts
 test/lib/audio-file.test.ts
 test/lib/audio-input-panel.test.ts
-test/lib/audio-listen-file.test.ts
 test/lib/audio-listen-source.test.ts
 test/lib/calc-loop.test.ts
 test/lib/context-loss.test.ts
-test/lib/dom.test.ts
 test/lib/float-panel.test.ts
 test/lib/fullscreen.test.ts
-test/lib/gl.test.ts
+test/lib/gl-program.test.ts
 test/lib/how-steps.test.ts
 test/lib/how.test.ts
 test/lib/midi-file-box.test.ts
 test/lib/midi.test.ts
 test/lib/page-parts.test.ts
 test/lib/piano-audio.test.ts
-test/lib/piece-player.test.ts
 test/lib/room-panel.test.ts
-test/lib/scope-input.test.ts
 test/lib/tool-layout.test.ts
 test/lib/wave-job.test.ts
 test/lib/wave-view.test.ts

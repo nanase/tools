@@ -26,6 +26,7 @@ export interface Span {
 export interface Text {
   kind: 'ui' | 'doc';
   start: number;
+  end: number;
   text: string;
 }
 
@@ -79,7 +80,7 @@ function stringSpans(src: string, start: number, end: number): Span[] {
 /** 式の埋め込みとタグを除いた、読むための文字列 */
 const plain = (s: string): string =>
   s
-    .replace(/<[^<>]*>/g, '')
+    .replace(/<[/!a-zA-Z][^<>]*>/g, '')
     .replace(/\\n|\s*\n\s*/g, ' ')
     .replace(/\\(.)/g, '$1')
     .trim();
@@ -90,9 +91,9 @@ function script(src: string, ui: boolean, isTools: boolean): Extract {
     texts: Text[] = [],
     /** コメントを探すときに飛ばす範囲（文字列と正規表現） */
     skip: [number, number][] = [];
-  const text = (start: number, raw: string): void => {
+  const text = (start: number, end: number, raw: string): void => {
     const t = plain(raw);
-    if (JA.test(t)) texts.push({ kind: 'ui', start, text: t });
+    if (JA.test(t)) texts.push({ kind: 'ui', start, end, text: t });
   };
   const add = (start: number, end: number): void => {
     if (ui) spans.push(...stringSpans(src, start, end));
@@ -107,7 +108,7 @@ function script(src: string, ui: boolean, isTools: boolean): Extract {
           end = n.end - 1;
         add(start, end);
         if (ui && spans.at(-1)?.kind === 'ui' && (spans.at(-1)?.start ?? -1) >= start)
-          text(start, src.slice(start, end));
+          text(start, end, src.slice(start, end));
         return;
       }
       case SyntaxKind.RegularExpressionLiteral:
@@ -125,7 +126,7 @@ function script(src: string, ui: boolean, isTools: boolean): Extract {
           add(from, to);
           shown += `{…}${src.slice(from, to)}`;
         }
-        if (ui && !(shown.includes('\n') && shown.includes(';'))) text(head, shown);
+        if (ui && !(shown.includes('\n') && shown.includes(';'))) text(head, t.end - 1, shown);
         return;
       }
       case SyntaxKind.PropertyAssignment: {
@@ -172,6 +173,7 @@ interface Node {
   name?: { name?: string };
   quasis?: Node[];
   expressions?: Node[];
+  expression?: Node;
 }
 
 /** ビルドと同じバージョンで読むため、astro の依存から解決する */
@@ -202,17 +204,28 @@ function astro(src: string): Extract {
   const spans: Span[] = [],
     texts: Text[] = [],
     uses: { name: string; start: number }[] = [];
-  const put = (start: number, t: string): void => {
+  const put = (start: number, end: number, t: string): void => {
     const s = plain(t).replace(/\s+/g, ' ');
-    if (JA.test(s.replaceAll('〔式〕', ''))) texts.push({ kind: 'ui', start, text: s });
+    if (JA.test(s.replaceAll('〔式〕', ''))) texts.push({ kind: 'ui', start, end, text: s });
   };
   /** 本文の流れ。文の途中の要素をまたいで 1 つにつなぐ */
   let flow = '',
-    flowAt = -1;
+    flowAt = -1,
+    flowEnd = -1;
   const flush = (): void => {
-    if (flowAt >= 0) put(flowAt, flow);
+    if (flowAt >= 0) put(flowAt, flowEnd, flow);
     flow = '';
     flowAt = -1;
+  };
+  /** 途中の文言をいったん外し、body の中の文言を別に書き出す */
+  const apart = (body: () => void): void => {
+    const [f, at] = [flow, flowAt];
+    flow = '';
+    flowAt = -1;
+    body();
+    flush();
+    flow = f;
+    flowAt = at;
   };
   const visit = (n: Node): void => {
     switch (n.type) {
@@ -222,7 +235,7 @@ function astro(src: string): Extract {
       case 'Literal':
         if (typeof n.value === 'string' && JA.test(n.value)) {
           spans.push(...stringSpans(src, n.start + 1, n.end - 1));
-          put(n.start + 1, src.slice(n.start + 1, n.end - 1));
+          put(n.start + 1, n.end - 1, src.slice(n.start + 1, n.end - 1));
         }
         return;
       case 'TemplateLiteral': {
@@ -232,7 +245,7 @@ function astro(src: string): Extract {
           const start = src.indexOf(raws[i], q.start);
           spans.push(...stringSpans(src, start, start + raws[i].length));
         }
-        put(n.start + 1, raws.join('{…}'));
+        put(n.start + 1, n.end - 1, raws.join('{…}'));
         for (const e of n.expressions ?? []) visit(e);
         return;
       }
@@ -240,18 +253,14 @@ function astro(src: string): Extract {
         const raw = src.slice(n.start, n.end);
         if (JA.test(raw)) spans.push({ kind: 'ui', start: n.start, end: n.end });
         if (flowAt < 0 && raw.trim()) flowAt = n.start + raw.search(/\S/);
+        if (raw.trim()) flowEnd = n.start + raw.trimEnd().length;
         flow += raw;
         return;
       }
       case 'JSXExpressionContainer': {
         /* 式の値は {…} と書き、式の中の文字列は別の文言にする */
-        const [f, at] = [flow, flowAt];
-        flow = '';
-        flowAt = -1;
-        each(n);
-        flush();
-        flow = f + (f.trim() ? '{…}' : '');
-        flowAt = at;
+        apart(() => each(n));
+        if (flow.trim() && n.expression?.type !== 'JSXEmptyExpression') flow += '{…}';
         return;
       }
       case 'JSXElement': {
@@ -265,16 +274,17 @@ function astro(src: string): Extract {
           component = /^[A-Z]/.test(name);
         if (component) uses.push({ name, start: n.start });
         if (!inline && !component) flush();
-        for (const a of el?.attributes ?? []) visit(a);
+        apart(() => {
+          for (const a of el?.attributes ?? []) visit(a);
+        });
         if (name === 'math') {
           /* 式の中の日本語（添え字など）は別の文言にする */
-          const [f, at] = [flow, flowAt];
-          flow = '';
-          flowAt = -1;
-          for (const c of n.children ?? []) visit(c);
-          flush();
-          flow = `${f}〔式〕`;
-          flowAt = at < 0 ? n.start : at;
+          apart(() => {
+            for (const c of n.children ?? []) visit(c);
+          });
+          flow += '〔式〕';
+          if (flowAt < 0) flowAt = n.start;
+          flowEnd = n.end;
           return;
         }
         for (const c of n.children ?? []) visit(c);
@@ -314,7 +324,7 @@ function markdown(src: string): Extract {
           .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
           .replaceAll('`', '')
           .trim();
-        if (JA.test(t)) texts.push({ kind: 'doc', start: cell, text: t });
+        if (JA.test(t)) texts.push({ kind: 'doc', start: cell, end: cell + c.length, text: t });
         cell += c.length + 1;
       }
     }

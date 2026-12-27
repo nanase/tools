@@ -44,9 +44,12 @@ describe('リポジトリの文言', () => {
     expect(pending.filter((f) => !errors.has(f))).toEqual([]);
   });
 
-  it('使わない語の例外に、どこにも当たらない項目がない', () => {
-    const level = new Map(rules.map((r) => [r.word, r.level]));
-    expect(ALLOW.filter((a) => level.get(a.word) !== 'note' && !used.has(a))).toEqual([]);
+  it('例外に、どこにも当たらない項目がない', () => {
+    /* 注意の語は上で探していないので、例外のあるファイルだけ調べる */
+    for (const f of files)
+      if (ALLOW.some((a) => f === a.path || (a.path.endsWith('/') && f.startsWith(a.path))))
+        checkFile(f, read(f), rules, { used });
+    expect(ALLOW.filter((a) => !used.has(a))).toEqual([]);
   });
 });
 
@@ -136,6 +139,15 @@ describe('抜き出し', () => {
     expect(textsOf('src/a.astro', src)).toEqual(['の甲は乙で{…} 〔式〕 です。', '丙', '丁', '戊']);
   });
 
+  it('.astro の文言に、属性の式とコメントを混ぜない', () => {
+    const src = '<p>詳しくは<a href={url} title="丁">設定</a>を{/* 乙 */}見る</p>';
+    expect(textsOf('src/a.astro', src)).toEqual(['詳しくは設定を見る', '丁']);
+  });
+
+  it('不等号に挟まれた文を、タグとして消さない', () => {
+    expect(textsOf('src/a.ts', "const a = '<b>a</b> < 5 の値で b > 3 のとき';")).toEqual(['a < 5 の値で b > 3 のとき']);
+  });
+
   it('.md は表をセルごとに分け、記法を外す', () => {
     const src = '- [甲](a.md)と`乙`\n| 丙 | 丁 |\n';
     expect(textsOf('a.md', src)).toEqual(['甲と乙', '丙', '丁']);
@@ -189,6 +201,8 @@ describe('語の検査', () => {
     '垂直に',
     '念頭に置く',
     '電球を点けたとき',
+    '板をひっくり返す',
+    '補正本体と修正本数',
   ])('別の語の一部には当たらない: %s', (s) => {
     expect(hits('a.md', s)).toEqual([]);
   });
@@ -200,11 +214,24 @@ describe('語の検査', () => {
     ['電流を入り切りする', '入り切り'],
     ['`bun run build` を打つ', '` を打つ'],
     ['控えを残す', '控え'],
+    ['同じ設定をくり返す', 'くり返'],
     ['選択を解く', '選択を解く'],
   ])('%s から「%s」を見つける', (s, word) => {
     expect(checkFile('a.md', s, rules).filter((f) => f.level === 'error')).toMatchObject([
       { found: expect.stringContaining(word) },
     ]);
+  });
+
+  it('文字列の末尾にある語も見つける', () => {
+    expect(hits('src/a.ts', "const a = ['8 けた', '1 になる知らせ', `控え`];")).toEqual([
+      'error 1 8 けた',
+      'error 1 知らせ',
+      'error 1 控え',
+    ]);
+  });
+
+  it('動詞の「控える」は、量を抑える意味もあるので注意にする', () => {
+    expect(hits('a.md', '音量を控える')).toEqual(['note 1 控える']);
   });
 
   it('エラーの語の中の 1 字を、注意で重ねて出さない', () => {
@@ -220,12 +247,26 @@ describe('読点の注意', () => {
     expect(commaNote(s)).toContain(why);
   });
 
-  it.each(['周波数は 17 挺の平均です', '舗装した道では、滑りが増えます', 'ただし、角が丸いと、値が変わります'])(
-    '出さない: %s',
-    (s) => {
-      expect(commaNote(s)).toBeUndefined();
-    },
-  );
+  it.each([
+    '周波数は 17 挺の平均です',
+    '舗装した道では、滑りが増えます',
+    'ただし、角が丸いと、値が変わります',
+    'または、値を直接入力します',
+  ])('出さない: %s', (s) => {
+    expect(commaNote(s)).toBeUndefined();
+  });
+});
+
+describe('読点の注意の行', () => {
+  it('複数行の文言では、その文のある行に付ける', () => {
+    const src = '<p>\n  光が進みます。\n  光が曲がり、色ごとに分かれ、跳ね返る。\n</p>';
+    expect(checkFile('src/a.astro', src, rules).map((f) => [f.word, f.line, f.to])).toEqual([['読点', 3, 3]]);
+  });
+
+  it('文が複数行にわたれば、最後の行まで含める', () => {
+    const src = '<p>光が曲がり、\n色ごとに分かれ、\n跳ね返る。</p>';
+    expect(checkFile('src/a.astro', src, rules).map((f) => [f.word, f.line, f.to])).toEqual([['読点', 1, 3]]);
+  });
 });
 
 describe('ページのファイル', () => {

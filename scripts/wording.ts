@@ -102,7 +102,8 @@ function targets(): Map<string, (line: number) => boolean> {
       if (r) {
         const src = read(TOOLS),
           [from, to] = [lineOf(src, r.from), lineOf(src, r.to)];
-        out.set(TOOLS, (n) => from <= n && n <= to);
+        const before = out.get(TOOLS) ?? (() => false);
+        out.set(TOOLS, (n) => before(n) || (from <= n && n <= to));
       }
       continue;
     }
@@ -112,6 +113,12 @@ function targets(): Map<string, (line: number) => boolean> {
     for (const f of hit) out.set(f, all);
   }
   return out;
+}
+
+/** 見つけた文の行のどれかが、結果を出す行か */
+function touches(x: Finding, inRange: (line: number) => boolean): boolean {
+  for (let n = x.line; n <= x.to; n++) if (inRange(n)) return true;
+  return false;
 }
 
 function report(found: Finding[]): void {
@@ -180,7 +187,7 @@ if (list !== undefined) {
     found: Finding[] = [];
   for (const [path, inRange] of targets())
     for (const x of checkFile(path, read(path), rules, { errorsOnly: errorsOnly || whole }))
-      if (inRange(x.line) && (kind === undefined || x.kind === kind)) found.push(x);
+      if (touches(x, inRange) && (kind === undefined || x.kind === kind)) found.push(x);
   report(found);
   const errors = found.filter((x) => x.level === 'error').length;
   console.log(`\nエラー ${errors} 件${errorsOnly || whole ? '' : `・注意 ${found.length - errors} 件`}`);

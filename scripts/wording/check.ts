@@ -66,16 +66,25 @@ export function checkFile(path: string, raw: string, rules: Rule[], opt: CheckOp
             ok = allowed(path, r.word, text);
           if (level === 'error') taken.push([a, b]);
           if (ok) opt.used?.add(ok);
-          else out.push({ level, kind, path, line, found: m[0], use: r.use, word: r.word });
+          else out.push({ level, kind, path, line, to: line, found: m[0], use: r.use, word: r.word });
         }
       }
   }
   if (!opt.errorsOnly)
-    for (const t of texts)
+    for (const t of texts) {
+      let from = t.start;
       for (const s of sentences(t)) {
+        /* 文の初めの数文字で元の位置を探す。タグや式をはさんで見つからなければ、文言の全体の行にする */
+        const p = src.indexOf(s.slice(0, 6), from),
+          found = p >= 0 && p < t.end;
+        if (found) from = p;
         const use = commaNote(s);
-        if (use) out.push({ level: 'note', kind: t.kind, path, line: at(t.start).line, found: s, use, word: '読点' });
+        if (!use) continue;
+        const line = at(from).line,
+          to = at(Math.min(t.end, found ? from + s.length : t.end)).line;
+        out.push({ level: 'note', kind: t.kind, path, line, to, found: s, use, word: '読点' });
       }
+    }
   return out.sort((a, b) => a.line - b.line);
 }
 
