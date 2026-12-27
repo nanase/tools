@@ -25,7 +25,7 @@
 #nt-fig[data-cur="cross"]{cursor:crosshair}
 .nt-fl{position:absolute;z-index:2;border:1px solid var(--nt-edge);border-radius:10px;background:var(--nt-glass)}
 
-/* 左上: 消失率と、TTL の色・印の見本 */
+/* 左上: 消失率と、TTL の色・マークの凡例 */
 .nt-big{display:flex;flex-direction:column;top:8px;left:8px;padding:8px 14px 9px}
 .nt-big-l{font-size:12px;line-height:1.6;color:var(--ink-2)}
 .nt-big-l small{margin-left:6px;font-size:11px;color:var(--ink-3)}

@@ -35,7 +35,7 @@ export function worldOf({ n, pos, next }: Cond): World & { dbm: number[] } {
   }
   return world(sta, aps, WALLS);
 }
-/** 時間の図が送信で埋まった所から始める。乱数の種は、初めの画面に待ちと送信の両方が見える値にした */
+/** 時間の図が送信で埋まった所から始める。乱数のシードは、初めの画面に待ちと送信の両方が見える値にした */
 export function begin(w: World): Mac {
   const m = new Mac(w, mulberry32(5), undefined, 9000);
   m.run(2600);
@@ -130,7 +130,7 @@ export function waves(v: View): string {
   return s;
 }
 
-/** 電波の強さの 4 本の印 */
+/** 電波の強さを示す 4 本の縦棒 */
 const bars = (dbm: number): string => {
   const k = [-65, -72, -78, -82].filter((v) => dbm >= v).length;
   return [0, 1, 2, 3]
@@ -152,14 +152,14 @@ function badge(v: View, i: number, x: number, y: number): string {
     col = hue(v, i),
     tag = (wd: number, fill: string, s: string): string => pill(x, y - 10, wd, 24, fill, s);
   if (!w.rate[i]) return tag(56, 'var(--ink-3)', '圏外');
-  if (st.tx) return st.tx.bad >= 0 ? tag(90, 'var(--wi-bad)', 'ぶつかった') : tag(62, col, '送信中');
+  if (st.tx) return st.tx.bad >= 0 ? tag(90, 'var(--wi-bad)', '衝突') : tag(62, col, '送信中');
   if (mac.live.some((f) => f.ack && f.src === i)) return tag(74, 'var(--wi-ok)', '届いた');
   if (st.hold) return tag(62, col, '送信中');
   if (!c) return '';
   const k = c.idle ? col : 'var(--ink-3)';
   return `<g opacity="${c.idle ? 1 : 0.75}"><path d="M${f1(x - 5)} ${f1(y + 3)}l5 6l5 -6z" fill="${k}"/>${pill(x, y - 10, c.b > 99 ? 46 : 38, 26, 'var(--surface)', String(c.b), 'wi-num', k)}</g>`;
 }
-/** 端末の名前と状態、親機の返事やぶつかった印 */
+/** 端末の名前と状態、親機の確認応答や衝突のマーク */
 export function labels(v: View): string {
   const { mac, nar, w } = v,
     { n } = v.c;
@@ -188,7 +188,7 @@ export function labels(v: View): string {
       burst([ax, ay + 14], 40, Math.min(1, (mac.t - clash) / 60)) +
         pill(ax, ay - 30, 132, 26, 'var(--wi-bad)', '重なって読めない'),
     );
-  else if (own.some((f) => f.ack)) s += big(nar, ax, ay, 1.8, pill(ax, ay - 26, 110, 26, 'var(--wi-ok)', '親機の返事'));
+  else if (own.some((f) => f.ack)) s += big(nar, ax, ay, 1.8, pill(ax, ay - 26, 110, 26, 'var(--wi-ok)', '確認応答'));
   else
     s += `<g class="wi-nm" transform="translate(${f1(ax)} ${f1(ay - (nar ? 18 : 12))})${nar ? ' scale(1.9)' : ''}"><text text-anchor="middle">親機</text></g>`;
   if (v.c.next === 'no') {
@@ -219,7 +219,7 @@ export function timeSvg(v: View, cw: number): string {
     /* 台数を 4 台まで変えても、図の高さは変えない */
     height = b.y + Math.max(4, rows.length) * (h + gap) + 4;
   let s = lanes(mac, rows, b) + scale(b, nar ? 200 : 500, nar ? 14 : 16);
-  if (!nar) s += `<text class="wi-l-nt" x="${cw - 178}" y="20">通信の速さ（平均）</text>`;
+  if (!nar) s += `<text class="wi-l-nt" x="${cw - 178}" y="20">通信速度（平均）</text>`;
   rows.forEach((r, i) => {
     const y = b.y + i * (h + gap),
       val = st.mbps[i];

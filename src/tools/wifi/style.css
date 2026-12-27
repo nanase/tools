@@ -1,4 +1,4 @@
-/* Wi-Fi。端末ごとの色は a〜f、bad はぶつかった送信、ok は親機の返事、nb は隣の家。赤はぶつかったときだけに使う */
+/* Wi-Fi。端末ごとの色は a〜f、bad は衝突した送信、ok は親機の確認応答、nb は隣の家。赤は衝突したときだけに使う */
 :root{--wi-a:#1f6fc9;--wi-b:#1c8a5a;--wi-c:#8250c0;--wi-d:#b57400;--wi-e:#0f8a9a;--wi-f:#b8447f;--wi-bad:#d2362a;--wi-ok:#3b4650;--wi-nb:#6d757c}
 @media (--dark){:root{--wi-a:#7ab2ff;--wi-b:#66d19a;--wi-c:#c3a0f5;--wi-d:#eeb245;--wi-e:#5accdb;--wi-f:#f08fc0;--wi-bad:#ff7a6b;--wi-ok:#dfe6ea;--wi-nb:#a4adb4}}
 
@@ -75,7 +75,7 @@
 }
 @container (max-width:380px){.wi-lab{flex-wrap:wrap}}
 
-/* しくみの図。線と塗りの名前は how.ts の頭にある */
+/* しくみの図。線と塗りの名前は how.ts の先頭にある */
 .wi-how svg{max-width:220px}
 .wi-how text{fill:var(--ink-2);font:600 9.5px var(--sans)}
 .wi-how text.wi-h-n{font-family:var(--mono)}

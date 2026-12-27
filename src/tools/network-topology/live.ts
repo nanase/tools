@@ -4,7 +4,7 @@ import { mulberry32 } from '@lib/num/rng';
 import type { Edge, Net, XY } from './net';
 import { type Cond, expo, type Loss, lossOf, MTTR, mttf, route, type Why } from './sim';
 
-/** 図に出す出来事。ok は受領 */
+/** 図に表示するイベント。ok は受領 */
 export type Fate = 'ok' | Loss;
 export interface Mark {
   k: Fate;
@@ -58,11 +58,11 @@ export interface LivePacket {
 
 const LOG_MAX = 12;
 const MARK_MAX = 200;
-/** 出来事の印を残す時間 */
+/** イベントのマークを残す時間 */
 const MARK_T = 1.4;
 /** 通行の多さが薄れる時定数 */
 const HEAT_T = 12;
-/** 1 回の step で処理する出来事の上限 */
+/** 1 回の step で処理するイベントの上限 */
 const EVENTS_MAX = 20000;
 
 export class Live {

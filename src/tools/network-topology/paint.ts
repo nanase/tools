@@ -1,4 +1,4 @@
-/** 図を描く。エッジ・パケット・ノード・出来事の印の順に重ねる */
+/** 図を描く。エッジ・パケット・ノード・イベントのマークの順に重ねる */
 import { cssVars, onThemeChange } from '@lib/ui/theme';
 import { fade, palette, ttlColor } from './colors';
 import type { Mark } from './live';
@@ -12,7 +12,7 @@ const DENSE = 100;
 /** パケットの跡の長さ [ホップの時間] と、折れ線の区間の数 */
 const TAIL_T = 0.4;
 const TAIL_N = 8;
-/** 印が広がって消えるまでの時間 */
+/** マークが広がって消えるまでの時間 */
 const MARK_T = 1.1;
 
 type G = CanvasRenderingContext2D;

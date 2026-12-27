@@ -1,4 +1,4 @@
-/** ネットワークトポロジーのページの入口。グラフと条件を持ち、図・情報・下部のパネルへ変更を伝える */
+/** ネットワークトポロジーのページのエントリポイント。グラフと条件を持ち、図・情報・下部のパネルへ変更を伝える */
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setHtml, setText } from '@lib/ui/dom';
@@ -216,7 +216,7 @@ origBtn.addEventListener('click', () => load(base));
 const setBox = $('#nt-set'),
   info = $('#nt-info'),
   strip = $('#nt-strip');
-/** 編集の前の形。編集は図の中で起きるので、先に控えておく */
+/** 編集の前の形。編集は図の中で起きるので、先に保存しておく */
 let before: Shot;
 const view = new View($<HTMLCanvasElement>('#nt-fig'), net, live, {
   paint: makePaint(c),

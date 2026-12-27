@@ -1,5 +1,5 @@
 /**
- * 端末・親機と、図の印の絵。投影は lib/gfx/iso.ts。面の色の調子は、ネットワークのほかのページとそろえる。
+ * 端末・親機と、図のマークの絵。投影は lib/gfx/iso.ts。面の色の調子は、ネットワークのほかのページとそろえる。
  * 材質は po・wh2・dk が機器、wa・wb・wh が壁、fo・fb が床、wd・cl・gn・rd が家具
  */
 import { f1, type Iso, type Pt, palette } from '@lib/gfx/iso';
@@ -28,7 +28,7 @@ const ONE: Record<string, readonly [string, string]> = {
   lf2: ['#4f8745', '#30523a'],
   hal: ['#ffffff', '#12181c'],
 };
-/** 面の色の CSS。root の中だけに効く */
+/** 面の色の CSS。root の中だけに適用する */
 export const sceneCss = (root: string): string =>
   palette(root, MAT, ONE) +
   Object.keys(ONE)
@@ -114,7 +114,7 @@ export const ring = (I: Iso, x: number, y: number, r: number, attr: string): str
 /** 点の列を閉じた、床の上の形の d */
 export const poly = (I: Iso, ps: readonly { x: number; y: number }[]): string =>
   `M${ps.map((p) => I.pt(p.x, p.y).map(f1).join(' ')).join('L')}Z`;
-/** ぶつかった印 */
+/** 衝突のマーク */
 export const burst = ([x, y]: Pt, r: number, f: number, col = 'var(--wi-bad)'): string => {
   let d = '';
   for (let i = 0; i < 10; i++) {
@@ -125,7 +125,7 @@ export const burst = ([x, y]: Pt, r: number, f: number, col = 'var(--wi-bad)'): 
   }
   return `<path d="${d}" stroke="${col}" stroke-width="${f1(r * 0.13)}" stroke-linecap="round" fill="none"/>`;
 };
-/** 角の丸い札。中心が (x, y) */
+/** 角の丸いラベル。中心が (x, y) */
 export const pill = (
   x: number,
   y: number,

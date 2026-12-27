@@ -43,7 +43,7 @@ const METRICS = [
       <LedToggle slot="aux" id="nt-play" label="再生" on />
       <div class="nt-stage" id="nt-stage">
         <div class="nt-box">
-          <canvas id="nt-fig" role="application" tabindex="0" aria-label="ノードとエッジの図。矢印キーでノードを移り、Enter で選択"></canvas>
+          <canvas id="nt-fig" role="application" tabindex="0" aria-label="ノードとエッジの図。矢印キーで隣のノードへ移動、Enter で選択"></canvas>
           <div class="nt-fl nt-big">
             <div class="nt-big-l">消失率<small>パケット 20 万個で計算</small></div>
             <div class="nt-big-r"><div class="nt-big-v hw" data-ph="100.0%"><span id="nt-loss">—</span><small>%</small></div><span class="nt-big-b" id="nt-ldw">経路なし <b class="hw" data-ph="00.0" id="nt-ld">—</b></span></div>
@@ -76,7 +76,7 @@ const METRICS = [
           </div>
           <div class="nt-fl nt-set" id="nt-set" role="group" aria-label="条件" hidden>
             <div class="ptab">
-              <ChoiceRow k="k" name="知っている範囲" sub="この数のホップ先までなら、宛先への近い隣がわかります。" choices={RANGE_OPT} value={DEF.k} long />
+              <ChoiceRow k="k" name="知っている範囲" sub="この数のホップ先までなら、宛先に近づく隣接ノードがわかります。" choices={RANGE_OPT} value={DEF.k} long />
               {PARAMS.map((d) => <ParamRow d={d} />)}
             </div>
             <LedToggle id="nt-detect" label="隣の故障の検知" on title="故障した隣を避けて送る" class="nt-dt" />

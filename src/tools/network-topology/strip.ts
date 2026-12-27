@@ -41,7 +41,7 @@ export function drawThumb(cv: HTMLCanvasElement, net: Net, edge: string, node: s
   }
 }
 
-/** 選んだボタンの印を合わせ、見えていなければ一覧を送る。edited なら、編集の元にしたグラフの印にする */
+/** 選んだボタンの表示を合わせ、見えていなければ一覧をスクロールする。edited なら、編集の元にしたグラフの表示にする */
 export function markStrip(el: HTMLElement, id: string, edited: boolean): void {
   for (const b of $$<HTMLButtonElement>('button[data-id]', el)) {
     const on = b.dataset.id === id;

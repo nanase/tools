@@ -189,7 +189,7 @@ export class Lower {
     const { net, id, mine, forced } = this.host.current();
     if (!mine) return '';
     if (net.n !== 20) return '20 ノードのグラフどうしで比較';
-    if (forced.n.length || forced.e.length) return '手で故障させている間は比較なし';
+    if (forced.n.length || forced.e.length) return '手動で故障させている間は比較なし';
     if (!this.fresh) return '計算中…';
     const best = this.ranks
       .filter((r) => r.id !== id && r.stats.m <= mine.m)
