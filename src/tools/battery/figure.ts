@@ -11,7 +11,7 @@ export interface Held {
   s: number;
   /** 導線の上を動いている */
   on: boolean;
-  /** 電解質に当たった知らせの残り時間 [s] */
+  /** 電解質に当たったことを示すメッセージの残り時間 [s] */
   hit: number;
 }
 export interface Shot {

@@ -2,9 +2,9 @@
  * 固有運動のページの星の表（public/proper-motion/stars.bin）・星座と天の川（public/proper-motion/sky.json）・
  * しくみの図で使う星（src/tools/proper-motion/fixed.ts）を作る。
  *
- *   bun run data:proper-motion [置き場]
+ *   bun run data:proper-motion [保存先]
  *
- * 置き場（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-proper-motion）に元のファイルがなければ
+ * 保存先（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-proper-motion）に元のファイルがなければ
  * ダウンロードする。出典と許諾は src/tools/proper-motion/SOURCES.md。
  *
  * - 星: HYG v3.8 の 8 等までの星（太陽は除く）。位置・距離・速度（視線速度を含む）は HYG の値をそのまま使う

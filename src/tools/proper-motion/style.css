@@ -76,7 +76,7 @@
 
 /* 中くらいの幅: 年へ移るボタンが重ならないように、バーを 2 段目の全幅に置く */
 @media (--not-pc){.pm-time{grid-template-columns:auto auto;grid-template-areas:"yv run" "line line";justify-content:space-between}}
-/* 狭い幅: 星の札は横長にして選んだ星座を隠さず、年の操作は 3 段にする */
+/* 狭い幅: 星の情報パネルは横長にして選んだ星座を隠さず、年の操作は 3 段にする */
 @media (--max-720){
   .pm-stage{--pm-h:clamp(520px,calc(100svh - 176px),760px)}
   .pm-tl{right:10px;width:auto;pointer-events:none}

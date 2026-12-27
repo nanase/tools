@@ -358,7 +358,7 @@ function draw(): void {
     c.fill();
     DRAWN.push([p[0], p[1], i, r]);
   }
-  /* 札の大きさで名前を置ける範囲が変わるので、先に書く */
+  /* 情報パネルの大きさで名前を置ける範囲が変わるので、先に書く */
   showCard();
   /* 名前: 重なるものと、図に重ねた部品の下に入るものは出さない */
   const boxes = covered();
@@ -463,7 +463,7 @@ const starVals = (s: Stars, i: number) => ({
   mag: `${(MY[i] as number).toFixed(1)} 等`,
   ang: fmtDeg(Math.round(st.year) !== NOW ? angDeg(vAt(V0, i), vAt(VY, i)) : 0),
 });
-/** 押した星の札（図の左上） */
+/** クリックした星の情報パネル（図の左上） */
 function showCard(): void {
   card.hidden = st.pin < 0;
   if (!S || st.pin < 0) return;
@@ -474,7 +474,7 @@ function showCard(): void {
   setText($('#pm-s-a'), v.ang);
   trk.setAttribute('aria-pressed', String(st.track === st.pin));
 }
-/** マウスを乗せた星の札（星のそば） */
+/** マウスを乗せた星のツールチップ（星のそば） */
 function showTip(i: number, p: [number, number]): void {
   if (!S) return;
   const v = starVals(S, i);
@@ -668,7 +668,7 @@ optBtn.addEventListener('click', () => showOpts(!!optBox.hidden));
 document.addEventListener('pointerdown', (e) => {
   if (!optBox.hidden && !(e.target as Element).closest('.pm-tr')) showOpts(false);
 });
-/* Esc: 開いているメニューを閉じる → 星の選択を解く → 全画面を閉じる の順。使ったときは全画面の処理に渡さない */
+/* Esc: 開いているメニューを閉じる → 星の選択を解除する → 全画面を閉じる の順。使ったときは全画面の処理に渡さない */
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (!optBox.hidden) {
@@ -679,7 +679,7 @@ document.addEventListener('keydown', (e) => {
   e.preventDefault();
 });
 
-/* 指とマウス: ドラッグで移動、2 本指で拡大・縮小、押した星の札 */
+/* 指とマウス: ドラッグで移動、2 本指で拡大・縮小、クリックした星の情報パネル */
 const ptrs = new Map<number, [number, number]>();
 let drag: { x: number; y: number; moved: number; pinch?: number } | null = null;
 const local = (e: PointerEvent | MouseEvent): [number, number] => {
@@ -897,7 +897,7 @@ Promise.all([
   .catch(() => {
     const m = $('#pm-msg');
     m.hidden = false;
-    m.textContent = '星の表を読み込めませんでした';
+    m.textContent = '星のデータを読み込めませんでした。';
   })
   .finally(() => {
     busy.hidden = true;

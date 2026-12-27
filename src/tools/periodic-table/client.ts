@@ -1,6 +1,6 @@
 /**
  * 元素の周期表の入口: 欄（状態の粒子と色分け）・形の切り替え・強調・温度と圧力・詳細（状態図と性質）・周期性の図・拡大と移動。
- * 盤は 1100×580 の座標で組み、枠の幅に合わせて縮める（fit）。拡大はその上に掛ける（VIEW.z）。
+ * 盤は 1100×580 の座標で組み、表示領域の幅に合わせて縮める（fit）。拡大はその上に掛ける（VIEW.z）。
  * ホバーの説明と詳細は縮めずに、盤の外側の座標で置く。狭い画面では詳細を画面の下から出す
  */
 
@@ -106,7 +106,7 @@ function tone(c: string): string {
   return `rgb(${a.map((v, i) => Math.round(v * MIX + SURF[i] * (1 - MIX))).join(',')})`;
 }
 /**
- * 周期性の図の色: 細い帯と点でも見分けられるよう、欄の色より濃くする。
+ * 周期性の図の色: 細いバーと点でも見分けられるよう、欄の色より濃くする。
  * 明度を 0.86 倍・彩度を 1.2 倍にする（どちらの配色でも同じ色）
  */
 function deep(c: string): string {
@@ -142,7 +142,7 @@ function readColors(): void {
   MIX = (Number.parseFloat(vars('--pt-mix', '100')) || 100) / 100;
   SURF = rgbOf(vars('--surface', '#fafbf8'));
   THEME = { ink: vars('--ink', '#15191c'), ink3: vars('--ink-3', '#687078'), line2: vars('--line-2', '#abb2aa') };
-  /* 状態図の中は明るい塗りなので、線と文字は明るい配色の値（style.css の --pt-ink など）。枠と目盛りだけ配色に従う */
+  /* 状態図の中は明るい塗りなので、線と文字は明るい配色の値（style.css の --pt-ink など）。外枠と目盛りだけ配色に従う */
   const ink = vars('--pt-ink', '#15191c'),
     light = [250, 251, 248];
   PAL = {
@@ -339,13 +339,13 @@ function render(): void {
 }
 
 /* ---------- 盤の大きさ・拡大と移動 ---------- */
-/** 盤を枠の幅に合わせる倍率 */
+/** 盤を表示領域の幅に合わせる倍率 */
 let fit = 1;
-/** 拡大（fit に掛ける）と、枠の中の左上の位置（px） */
+/** 拡大（fit に掛ける）と、表示領域の中の左上の位置（px） */
 const VIEW = { z: 1, x: 0, y: 0 };
 const ZMAX = () => Math.max(3, 3 / fit),
   ZSTEP = () => (fit < 0.7 ? 1.5 : 1.25);
-/** 盤の座標 → 枠の中の座標 */
+/** 盤の座標 → 表示領域の中の座標 */
 /** 盤の左右の余白（周期の見出しを盤の左に置く分） */
 const OX = 24;
 const toV = (x: number, y: number): [number, number] => [VIEW.x + fit * VIEW.z * (x + OX), VIEW.y + fit * VIEW.z * y];
@@ -443,7 +443,7 @@ bw.addEventListener(
   { passive: false },
 );
 /**
- * 周期表に重なる枠（詳細・表示・説明）の上のホイール: 周期表へ渡さず、枠の中にはみ出しがあればその枠をスクロールし、
+ * 周期表に重なるパネル（詳細・表示・説明）の上のホイール: 周期表へ渡さず、パネルの中にはみ出しがあればそのパネルをスクロールし、
  * なければ何もしない（ページも動かさない）
  */
 function trapWheel(el: HTMLElement): void {
@@ -696,7 +696,7 @@ function legend(): void {
         .join('') +
       (na ? `<span class="pt-ck">${sw(NA)}不明${cnt(na)}</span>` : '') +
       (est ? `<span class="pt-ck"><span class="pt-sw pt-dash pt-sm"></span>予測${cnt(est)}</span>` : '') +
-      (C.cond ? `<span class="pt-cond">基準: ${C.cond}・温度・圧力のつまみと連動なし</span>` : '') +
+      (C.cond ? `<span class="pt-cond">基準: ${C.cond}。温度・圧力のつまみとは連動しません</span>` : '') +
       '</span>';
   } else if (sp) {
     const stops = [0, 0.17, 0.33, 0.5, 0.67, 0.83, 1].map((t) => tone(ramp(t))).join(',');
@@ -717,7 +717,7 @@ function legend(): void {
       (none ? `<span class="pt-ck">${sw(NA)}なし${cnt(none)}</span>` : '') +
       (na ? `<span class="pt-ck">${sw(NA)}不明${cnt(na)}</span>` : '') +
       (est ? `<span class="pt-ck"><span class="pt-sw pt-dash pt-sm"></span>≈ 推定・予測${cnt(est)}</span>` : '') +
-      (sp.cond ? `<span class="pt-cond">基準: ${sp.cond}・温度・圧力のつまみと連動なし</span>` : '') +
+      (sp.cond ? `<span class="pt-cond">基準: ${sp.cond}。温度・圧力のつまみとは連動しません</span>` : '') +
       '</span>';
   }
   /* 場面の注記の行は、注記のない場面でも空けておく（場面を選ぶたびに下の行が動かないように） */
@@ -944,12 +944,12 @@ function openPop(z: number): void {
   /* 開く動き: 欄の横の詳細は少し下りて現れ、画面の下の詳細は少し持ち上がって現れる（どちらも最終の位置で起きる） */
   if (wasHidden) fx(pop, pop.classList.contains('pt-sheet') ? SHEET_IN : POP_IN, 160);
   if (pop.classList.contains('pt-sheet')) {
-    /* 画面の下から出した詳細に欄が隠れるなら、欄が詳細の上に見えるまでページを送る */
+    /* 画面の下から出した詳細に欄が隠れるなら、欄が詳細の上に見えるまでページをスクロールする */
     const r = cellOf(z).b.getBoundingClientRect(),
       d = r.bottom + 8 - (innerHeight - pop.offsetHeight);
     if (d > 0) scrollBy({ top: d, behavior: RM.matches ? 'auto' : 'smooth' });
   } else if (wasHidden) {
-    /* 欄の横に出した詳細が、上部バーの下か、画面の下に張り付いたつまみの行の下に隠れるなら、ページを送って見せる */
+    /* 欄の横に出した詳細が、上部バーの下か、画面の下に張り付いたつまみの行の下に隠れるなら、ページをスクロールして見せる */
     const p = pop.getBoundingClientRect(),
       top = document.querySelector('.rail')?.getBoundingClientRect().bottom ?? 0,
       ct = ctl.getBoundingClientRect().top,
@@ -1105,7 +1105,7 @@ function wireShells(e: AnyElem): void {
     if (!t.hidden) return;
     t.hidden = false;
     b.setAttribute('aria-expanded', 'true');
-    /* 図の下に、図の右端とそろえて出す（詳細の枠の中に収める） */
+    /* 図の下に、図の右端とそろえて出す（詳細のパネルの中に収める） */
     const P = pop.getBoundingClientRect(),
       B = b.getBoundingClientRect(),
       x = Math.max(4, Math.min(pop.clientWidth - t.offsetWidth - 4, B.right - P.left - t.offsetWidth + 8));
@@ -1237,7 +1237,7 @@ function placePop(e: AnyElem, noPan = false): void {
     PW = pop.offsetWidth,
     PH = pop.offsetHeight,
     gap = 10;
-  /* 拡大中に欄の左右どちらにも入らないとき・欄が枠の外のときは、表を横（と縦）に動かして場所を空ける */
+  /* 拡大中に欄の左右どちらにも入らないとき・欄が表示領域の外のときは、表を横（と縦）に動かして場所を空ける */
   if (!noPan && VIEW.z > 1.001) {
     const fits = (x: number) => x + c + gap + PW <= W1 - 2 || x - gap - PW >= 2;
     const xlo = W1 - W1 * VIEW.z - VIEW.x,
@@ -1318,7 +1318,7 @@ function fillKv(e: Elem): void {
   rows.push([`電子殻${e.cfge ? '（予測）' : ''}`, shellText(shellsOf(e))]);
   const est = ph.mpe || ph.curve_est;
   if (e.z === 2) {
-    rows.push(['融点', '1 atm ではなし']);
+    rows.push(['融点', '1 atm では固化しない']);
     rows.push(['固化の圧力', '低温の極限で約 25 atm']);
     rows.push(['沸点', fmtKC(ph.tb)]);
   } else if (e.sb) rows.push(['昇華点（1 atm）', fmtKC(e.sb, e.sbe)]);
@@ -1439,7 +1439,7 @@ perSvg.addEventListener('click', (ev) => {
   bw.scrollIntoView({ block: 'nearest', behavior: RM.matches ? 'auto' : 'smooth' });
 });
 
-/* ---------- 見出しの帯: 現在の表示・「表示」と「?」のポップアップ ---------- */
+/* ---------- 見出し行: 現在の表示・「表示」と「?」のポップアップ ---------- */
 function nowView(): void {
   $('#pt-nowv').textContent = `${LAYOUT_NAME[S.layout]}・${MODE_NAME[S.mode]}${S.hi ? `・強調 ${hiName()}` : ''}`;
   $('#pt-per-name').textContent = MODE_NAME[S.mode];
@@ -1453,7 +1453,7 @@ function fillHelp(): void {
   const h = HELP[S.layout];
   helpPop.innerHTML = `<h3 id="pt-help-t">${h.t}</h3><ul>${h.l.map((x) => `<li>${typeof x === 'function' ? x(OV.nShift) : x}</li>`).join('')}</ul><p class="pt-hsrc">${h.s}</p>`;
 }
-/** ポップアップを見出しの帯のすぐ下に出す */
+/** ポップアップを見出し行のすぐ下に表示する */
 function setPopup(btn: HTMLElement, el: HTMLElement, on: boolean): void {
   if (on === !el.hidden) return;
   btn.setAttribute('aria-expanded', String(on));

@@ -1,5 +1,5 @@
 /**
- * 周期性の図: 原子番号の順に、状態（温度の対数の帯）・分類（行）・数値の性質（点と線）を並べる。SVG の中身の文字列を作る
+ * 周期性の図: 原子番号の順に、状態（温度の対数のバー）・分類（行）・数値の性質（点と線）を並べる。SVG の中身の文字列を作る
  */
 import type { Elem } from './data';
 import { REAL } from './elements';
@@ -33,13 +33,13 @@ export interface PerState {
   tone(c: string): string;
 }
 
-/** 原子番号の帯のポインターの位置 → 原子番号 */
+/** 原子番号の行のポインターの位置 → 原子番号 */
 export function zAtX(x: number): number | null {
   const z = Math.floor((x - PX0) / BWID) + 1;
   return z >= 1 && z <= 118 ? z : null;
 }
 
-/** 状態の帯のキャッシュ: 圧力と温度が変わるまで使い回す */
+/** 状態のバーのキャッシュ: 圧力と温度が変わるまで使い回す */
 const SEG: { P: number | null; T: number | null; v: Map<number, [number, number, State][]> } = {
   P: null,
   T: null,

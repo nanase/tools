@@ -120,7 +120,7 @@ export class Grower {
     this.next();
   }
 
-  /** まわりの空気と形の乱れを変える。育っている途中なら、これから凍る所に効く */
+  /** まわりの空気と形の乱れを変える。育っている途中なら、これから凍る部分に反映する */
   setAir(t: number, g: number, amp: number): void {
     this.air = { t, g };
     this.amp = amp;

@@ -10,7 +10,7 @@ export type Knot = readonly [number, number];
 /** [圧力 atm, 温度 K] */
 export type MeltRow = readonly [number, number];
 
-/** 状態図の模型。kind: std（三重点・蒸気圧・融解曲線）・he（ヘリウム 4）・melt（融点だけ）・none（資料なし） */
+/** 状態図のモデル。kind: std（三重点・蒸気圧・融解曲線）・he（ヘリウム 4）・melt（融点だけ）・none（資料なし） */
 export interface PhaseData {
   kind: 'std' | 'he' | 'melt' | 'none';
   /** 出典と注記（ポップアップの「出典と注記」） */
@@ -57,7 +57,7 @@ export interface PhaseData {
 /** 崩壊形式と分岐比 % */
 export type Decay = readonly [string, number | null];
 
-/** elements.json の 1 件。推定の印（…e）は 0 か 1 */
+/** elements.json の 1 件。推定のフラグ（…e）は 0 か 1 */
 export interface ElementData {
   z: number;
   s: string;
@@ -105,12 +105,12 @@ export interface ElementData {
   me?: number;
   be?: number;
   cate?: number;
-  /** 最も半減期の長い同位体の半減期（秒）・質量数・≈ の印・崩壊形式 */
+  /** 最も半減期の長い同位体の半減期（秒）・質量数・≈ のフラグ・崩壊形式 */
   hl?: number;
   hlA?: number;
   hle?: number;
   dm?: readonly Decay[];
-  /** 1 atm の昇華点・≈ の印・資料の幅 */
+  /** 1 atm の昇華点・≈ のフラグ・資料の幅 */
   sb?: number;
   sbe?: number;
   sbr?: string;

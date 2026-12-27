@@ -1,5 +1,5 @@
 /*
- * 核図表。色は design/pages/nuclide-chart.md の「色」。欄・矢印・路線の色は JS（colors.ts）が配色ごとに持つ。
+ * 核図表。色は design/pages/nuclide-chart.md の「色」。マス・矢印・路線の色は JS（colors.ts）が配色ごとに持つ。
  * --nc-dark は JS が暗い配色かどうかを知るための値（client.ts の readTheme）
  */
 :root{--nc-dark:0}
@@ -7,7 +7,7 @@
 
 .nc-pn,.nc-vpop{font-variant-numeric:tabular-nums}
 
-/* 見出しの帯: 平面・立体、検索、代表の核種、拡大と縮小、全画面、「表示」 */
+/* 見出し行: 平面・立体、検索、代表の核種、拡大と縮小、全画面、「表示」 */
 .nc-pn>.ph h2{margin-right:12px}
 /* 見出しの補足とボタンを見出しと同じ並びに置き、狭い画面では個々に折り返す */
 .nc-pn>.ph>.pha{display:contents}
@@ -30,7 +30,7 @@
 .nc-vb[aria-expanded="true"]{background:var(--inset);border-color:var(--ink-2);box-shadow:inset 0 1px 3px var(--well)}
 @media (pointer:coarse){.nc-ib,.nc-pn .nc-fsb{width:36px;height:36px}.nc-vb{height:36px}}
 
-/* 「表示」のポップアップ（見出しの帯の下に重ねる） */
+/* 「表示」のポップアップ（見出し行の下に重ねる） */
 .nc-vpop{position:absolute;right:8px;z-index:40;display:grid;grid-template-columns:auto minmax(0,230px);gap:10px 12px;align-items:center;width:max-content;max-width:calc(100% - 16px);padding:14px 14px 14px 16px;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r);box-shadow:0 10px 30px var(--pop-sh);font-size:12px;color:var(--ink-3)}
 .nc-vpop[hidden]{display:none}
 .nc-vl{white-space:nowrap}
@@ -52,7 +52,7 @@
 .nc-tip b{font-size:13.5px;color:var(--ink)}
 .nc-load{position:absolute;inset:0;display:grid;place-items:center;margin:0;font-size:13px;color:var(--ink-3)}
 .nc-load[hidden]{display:none}
-/* 検索の結果の知らせ（図の上に重ねる） */
+/* 検索の結果のメッセージ（図の上に重ねる） */
 .nc-msg{position:absolute;top:9px;left:50%;z-index:25;width:max-content;max-width:calc(100% - 20px);margin:0;padding:7px 12px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);box-shadow:0 4px 14px var(--pop-sh);font-size:12.5px;line-height:1.5;color:var(--ink);transform:translateX(-50%)}
 .nc-msg[hidden]{display:none}
 .nc-height{position:absolute;top:9px;left:10px;z-index:4;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -98,7 +98,7 @@
 .nc-iso li{display:flex;justify-content:space-between;gap:8px}
 .nc-iso li small{margin-left:6px;font-size:11px;color:var(--ink-3)}
 
-/* 崩壊系列: 時間の帯・合計・要約・路線図 */
+/* 崩壊系列: タイムライン・合計・要約・路線図 */
 .nc-chain{margin:0 -14px;border-block:1px solid var(--line)}
 .nc-chain[hidden]{display:none}
 .nc-time,.nc-ctl,.nc-sum{display:flex;align-items:center;gap:10px}

@@ -1,5 +1,5 @@
 /**
- * 潮の満ち引きのページの入口。開いたときは今の日時で止め、海は毎フレーム計算して描き直す。
+ * 潮の満ち引きのページのエントリポイント。開いたときは今の日時で止め、海は毎フレーム計算して描き直す。
  * 早送りは港の潮位のグラフの期間（1 日・1 週間・1 か月）に合わせた速さで日時を進める。グラフを押すとその時刻へ移る
  */
 
@@ -166,7 +166,7 @@ function nextHiLo(t: number): { hi?: number; lo?: number } {
   return nx;
 }
 
-/** 港の札: 25 分前後の潮位と比べる */
+/** 港のラベル: 25 分前後の潮位と比べる */
 function portTag(t: number, v: number): string {
   const a = portTide(t - 25 * 60000),
     b = portTide(t + 25 * 60000);
@@ -220,7 +220,7 @@ function moveTo(th: number): void {
   }
   gDirty = true;
 }
-/** 月だけの図で、月と札が図に収まる距離まで */
+/** 月だけの図で、月とラベルが図に収まる距離まで */
 function fitMoon(th: number): void {
   if (!geo) return;
   const { cx, cy, R, w, h, sy } = geo,

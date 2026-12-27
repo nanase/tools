@@ -1,4 +1,4 @@
-/** 間欠泉の計算: 沸点の式、縦穴の模型の噴出、「もしも」、地図の値、噴き上がる条件の一覧、文言 */
+/** 間欠泉の計算: 沸点の式、縦穴のモデルの噴出、「もしも」、地図の値、噴き上がる条件の一覧、文言 */
 import { describe, expect, it } from 'vitest';
 import { measure } from '../scripts/lib/geyser-regime';
 import { CASE_IDS, CASES, type CaseId, clockWords, conditionsOf, gapWords, SPOTS } from '../src/tools/geyser/cases';

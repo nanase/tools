@@ -1,4 +1,4 @@
-/** フィルムの現像のページの入口。条件 → 計算結果と、工程ごとのフィルムの図 */
+/** フィルムの現像のページのエントリポイント。条件 → 計算結果と、工程ごとのフィルムの図 */
 import { watchGLLoss } from '@lib/gfx/context-loss';
 import { isUnsupportedGL } from '@lib/gfx/gl';
 import { fixed } from '@lib/num/format';
@@ -86,7 +86,7 @@ open().catch((e: unknown) =>
   watch.fail(
     e,
     isUnsupportedGL(e)
-      ? 'このブラウザでは図を表示できません（WebGL2 が必要です）。'
-      : '図を準備できませんでした。ページを読み込み直してください。',
+      ? 'このブラウザでは WebGL2 を使えないため、図を表示できません。'
+      : '図を準備できませんでした。ページを再読み込みしてください。',
   ),
 );

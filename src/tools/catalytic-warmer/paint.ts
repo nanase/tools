@@ -19,7 +19,7 @@ export const f1 = (v: number): string => v.toFixed(1);
 
 /** 角や位置で選ぶ文字の属性 */
 type Anchor = 'start' | 'middle' | 'end';
-/** グラフの文字。地の色で縁取りする（halo）か、目盛りの薄い文字（s）か */
+/** グラフの文字。背景色で縁取りする（halo）か、目盛りの薄い文字（s）か */
 export const label = (
   x: number,
   y: number,

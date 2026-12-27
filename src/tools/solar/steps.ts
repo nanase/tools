@@ -33,7 +33,7 @@ export const STEPS: readonly { h: string; svg: string; p: string; anim: number }
     anim: 4,
   },
   {
-    h: '太陽の向きだけ光る',
+    h: '太陽の側だけ光る',
     svg: `<defs>${SUN('ss-g3s')}${GLOW('ss-g3g')}${EA('ss-g3e', 0.72, 0.5)}<radialGradient id="ss-g3d" cx=".7" cy=".45" r=".8"><stop offset="0" stop-color="#5a5446"/><stop offset="1" stop-color="#2c2a28"/></radialGradient><linearGradient id="ss-g3l" x1="0" x2="1"><stop offset="0" stop-color="#b99657"/><stop offset=".6" stop-color="#f3dfa9"/><stop offset="1" stop-color="#fdf3d4"/></linearGradient></defs>
 <circle cx="172" cy="46" r="28" fill="url(#ss-g3g)"/><circle cx="172" cy="46" r="13" fill="url(#ss-g3s)"/><circle cx="106" cy="46" r="21" fill="url(#ss-g3d)"/><path fill="url(#ss-g3l)" d="M106 25A21 21 0 0 1 106 67Z"/>
 <path d="M22 72L16 36M32 74L50 42" fill="none" stroke="var(--ink-3)" stroke-width="1"/><circle cx="34" cy="26" r="20" fill="#0a0e16" stroke="var(--ink-3)" stroke-width="1.2"/><circle cx="34" cy="26" r="15" fill="#2b2a2a"/><path class="ss-k-lit" fill="#f6e4b2" d="M34 11A15 15 0 0 1 34 41A11 15 0 0 0 34 11Z"/>

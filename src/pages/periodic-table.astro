@@ -13,7 +13,7 @@ import { P_TICKS, SCENES, T_TICKS } from '../tools/periodic-table/texts';
 /** 目盛りの位置（%）。3・30・300・3000 は狭い画面で文字を省く（pt-minor） */
 const tTicks = T_TICKS.map(([T, l]) => [(T2pos(T) / 10).toFixed(2), l] as const);
 ---
-<ToolLayout id="periodic-table" note="元素の性質の値の一部: ウィキペディア英語版の元素の情報欄と data page（CC BY-SA 4.0）· 未発見の元素の名前: ウィキペディア日本語版（CC BY-SA 4.0）">
+<ToolLayout id="periodic-table" note="元素の性質の値の一部: ウィキペディア英語版の元素の情報欄とデータページ（CC BY-SA 4.0）· 未発見の元素の名前: ウィキペディア日本語版（CC BY-SA 4.0）">
   <Fragment slot="desc">温度と圧力で元素の状態がどう変わるかを見比べます。</Fragment>
 
   <div class="tgrid">

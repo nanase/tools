@@ -55,7 +55,7 @@ export interface Border {
   s: Float32Array;
 }
 
-/** 付いた粒: 位置・半径・乱れがどれだけ強いと効くか */
+/** 付いた粒: 位置・半径・乱れがどれだけ強いと現れるか */
 type Spot = readonly [x: number, y: number, r: number, at: number];
 
 export class Growth {
@@ -128,7 +128,7 @@ export class Growth {
     this.rate = vaporRatio(t);
   }
 
-  /** 形の乱れの強さ（0〜1）。これから育つ所に効く */
+  /** 形の乱れの強さ（0〜1）。これから育つ部分に反映する */
   disorder(amp: number): void {
     this.amp = amp;
   }

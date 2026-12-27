@@ -1,5 +1,5 @@
 /**
- * 核図表の入口: 平面と立体の図・核種の詳細・崩壊系列（時間の帯・路線図・原子の粒）・検索と代表の核種・表示の設定・全画面。
+ * 核図表のエントリポイント: 平面図と立体図・核種の詳細・崩壊系列（タイムライン・路線図・原子の粒）・検索と代表の核種・表示の設定・全画面。
  * 核種のデータ（nuclides.json）は最初の描画を待たせないよう、後から読む
  */
 
@@ -26,7 +26,7 @@ import { type HeightMode, Terrain } from './terrain';
 initToolPage();
 
 const NOTE =
-  '値は NUBASE2020（白金 182 とホルミウム 164 の割合は IAEA の値で、アクチニウム 227 の発見年は FRIB の値で補正）。拡大すると、2 番目の崩壊の三角形と、半減期が推定・上限か下限だけ・不明の核種の破線の枠が出ます。「仮定」の枝は、表の割合が足りない・多すぎる・下限だけのときに計算で決めた割合です。崩壊系列は基底状態どうしをつなぎ、核異性体を通る道すじは省いています。例えばウラン系列のプロトアクチニウム 234 は、実際には主に半減期 1.16 分の核異性体を通ります。系列に寄せた図で選択を外すには × か Esc を使います。';
+  '値は NUBASE2020（白金 182 とホルミウム 164 の割合は IAEA の値で、アクチニウム 227 の発見年は FRIB の値で補正）。拡大すると、2 番目の崩壊の三角形と、半減期が推定値、上限か下限だけ、または不明の核種を囲む破線が表示されます。「仮定」の分岐は、表の割合が足りない・多すぎる・下限だけのときに計算で決めた割合です。崩壊系列は基底状態どうしをつなぎ、核異性体を通る経路は省いています。例えばウラン系列のプロトアクチニウム 234 は、実際には主に半減期 1.16 分の核異性体を通ります。系列を拡大した図で選択を解除するには × か Esc を使います。';
 const HEIGHT_NOTE: Record<HeightMode, string> = {
   e: '高さ　核子あたりの結合エネルギーの谷（約 6.3 MeV 未満は同じ高さ）',
   v: '高さ　同じ質量数での最小質量からの差（核子あたり。約 0.89 MeV 以上は同じ高さ）',
@@ -34,7 +34,7 @@ const HEIGHT_NOTE: Record<HeightMode, string> = {
 };
 const PLAY_ICON = 'M4 2l9 6-9 6z',
   PAUSE_ICON = 'M3 2h3v12H3zM10 2h3v12h-3z';
-/** 時間の帯を 1 回流しきる時間 ms（再生の速さ） */
+/** タイムラインを 1 回流しきる時間 ms（再生速度） */
 const PLAY_MS = 16000;
 
 const panel = $('.nc-pn'),
@@ -58,7 +58,7 @@ const panel = $('.nc-pn'),
   viewPop = $('#nc-vp'),
   msg = $('#nc-msg');
 
-/** 図の上に短い知らせを出す（検索で見つからないときなど）。入力し直すか 6 秒で消える */
+/** 図の上に短いメッセージを表示する（検索で見つからないときなど）。入力し直すか 6 秒で消える */
 let msgTimer = 0;
 function notice(text: string): void {
   clearTimeout(msgTimer);
@@ -86,7 +86,7 @@ function readTheme(): Theme {
 void import('./nuclides.json')
   .then((m) => start(new Table(m.default as unknown as Row[])))
   .catch((e: unknown) => {
-    $('#nc-load').textContent = '核種のデータを読み込めませんでした。ページを読み込み直してください。';
+    $('#nc-load').textContent = '核種のデータを読み込めませんでした。ページを再読み込みしてください。';
     throw e;
   });
 
@@ -99,7 +99,7 @@ function start(t: Table): void {
     /** 系列が収まるように寄っている（全体表示に戻すと外れる） */
     focusGroup = false;
 
-  /* ---------- 時間の帯と原子の割合 ---------- */
+  /* ---------- タイムラインと原子の割合 ---------- */
   let pop: ((t: number) => number[]) | null = null,
     sinks: Sink[] = [],
     axis: TimeAxis | null = null,
@@ -153,7 +153,7 @@ function start(t: Table): void {
     for (const it of legendItems(chart.mode, chart.T.dark)) {
       if (it.kind === 'swatch') html += sw(it.color, it.label);
       else if (it.kind === 'tri') {
-        /* 立体では欄の三角形を描かない */
+        /* 立体ではマスの三角形を描かない */
         if (!solid) html += sw('', it.label, 'nc-tri', `--a:${it.a};--b:${it.b}`);
       } else if (it.ticks.every(([x]) => x == null))
         html += `<span class="nc-rmp"><i style="background:${it.bg}"></i><span>${it.ticks.map(([, l]) => `<em>${l}</em>`).join('')}</span></span>`;
@@ -168,7 +168,7 @@ function start(t: Table): void {
     const nodes = pop && g ? g.nodes : [];
     $('#nc-nt').textContent =
       (solid ? `${HEIGHT_NOTE[terrain.heightMode]}　` : '') +
-      (solid && g && chart.lines.beta ? '系列を出している間は β 安定線を省略　' : '') +
+      (solid && g && chart.lines.beta ? '系列の表示中は β 安定線を省略　' : '') +
       (pop ? '初期原子数に対する割合（放出粒子を除外）　白い粒は動きの目安（割合は駅の扇形と数値）　' : '') +
       (nodes.some((n) => n.r.k !== 'S' && !n.r.s) ? '半減期不明の核種は 10⁻²¹ 秒と仮定　' : '') +
       (nodes.some((n) => n.r.k === 'L') ? '半減期が上限か下限だけの核種は、その値を半減期と仮定　' : '') +
@@ -234,7 +234,7 @@ function start(t: Table): void {
 
   /**
    * 核種を選ぶ（null で選択解除）。系列の中の核種なら系列はそのままで詳細だけ替える。
-   * fresh なら、その核種を起点に系列を作り直す。retain なら経過時間を保つ（「まれな枝」の切り替え）
+   * fresh なら、その核種を起点に系列を作り直す。retain なら経過時間を保つ（「まれな分岐」の切り替え）
    */
   function select(r: Nuclide | null, fresh = false, retain = false): void {
     chart.tip.hidden = true;
@@ -386,7 +386,7 @@ function start(t: Table): void {
     q.classList.toggle('nc-ng', !hit);
     q.title = hit ? qTitle : '該当する核種なし';
     if (!hit) {
-      notice(word ? `「${word}」に当てはまる核種はありません（例: U-238・ウラン238・炭素14・Tc-99m）` : '');
+      notice(word ? `「${word}」に当てはまる核種はありません（例: U-238・ウラン238・炭素14・Tc-99m）。` : '');
       return;
     }
     select(hit.r, true);
@@ -397,8 +397,8 @@ function start(t: Table): void {
     details(true);
     notice(
       it
-        ? `${label} は核異性体（半減期 ${hlOf(it[1], it[2], it[3])}）です。図には基底状態だけを置くので、${name(hit.r)} の詳細の「核異性体」に載せています`
-        : `${label} は表にありません。核異性体は半減期 1 ミリ秒以上のものだけを、${name(hit.r)} の詳細の「核異性体」に載せています`,
+        ? `${label} は核異性体（半減期 ${hlOf(it[1], it[2], it[3])}）です。図には基底状態だけを置くので、${name(hit.r)} の詳細の「核異性体」に載せています。`
+        : `${label} は表にありません。核異性体は半減期 1 ミリ秒以上のものだけを、${name(hit.r)} の詳細の「核異性体」に載せています。`,
     );
   });
   q.addEventListener('input', () => {
@@ -644,7 +644,7 @@ function start(t: Table): void {
     setTime(axis.unitAt(t0));
   }
 
-  /** 原子の粒を前面の canvas に描く。pos は核種の画面の位置、s は 1 欄の px、three は立体の図から呼んだか */
+  /** 原子の粒を前面の canvas に描く。pos は核種の画面の位置、s は 1 マスの px、three は立体図から呼んだか */
   const dots = front.getContext('2d');
   function atoms(pos: (r: Nuclide) => [number, number], s: number, three: boolean): void {
     if (three !== solid || !dots) return;
@@ -687,7 +687,7 @@ function start(t: Table): void {
       let [x, y] = pos(r);
       if (b) {
         const [u, v] = pos(b),
-          /* 平面では、出る所と着く所を欄の縁に寄せて、半減期の文字を避ける */
+          /* 平面では、出る所と着く所をマスの縁に寄せて、半減期の文字を避ける */
           edge = three || s < 18 ? 0 : Math.min(0.38, (0.38 * s) / Math.max(Math.abs(u - x), Math.abs(v - y))),
           k = edge + (1 - 2 * edge) * f;
         x += (u - x) * k;
@@ -728,7 +728,7 @@ function start(t: Table): void {
     if (transitioning) paint();
   }
 
-  /** 時間の帯: 系列の核種と系列の外の割合を積み上げた帯。重い下地は大きさか系列が変わったときだけ描き直す */
+  /** タイムライン: 系列の核種と系列の外の割合を積み上げたグラフ。描画の重い下地は大きさか系列が変わったときだけ描き直す */
   function band(): void {
     if (!g || !pop || !axis) return;
     const canvas = $<HTMLCanvasElement>('#nc-band'),
@@ -861,7 +861,7 @@ function start(t: Table): void {
     c.fillRect(x - 1, H - 10, 2, 10);
   }
 
-  /** 経過時間を帯の位置 u（0〜1）にする。割合・駅の扇形・合計・最多の核種を書き替える */
+  /** 経過時間をタイムラインの位置 u（0〜1）にする。割合・駅の扇形・合計・最多の核種を書き替える */
   function setTime(u: number): void {
     if (!g || !pop || !axis) return;
     progress = Math.max(0, Math.min(1, u));

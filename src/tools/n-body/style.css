@@ -1,6 +1,6 @@
 /* N 体問題のページ。図とその上に重ねる部品は、図の色に合わせてテーマに依らない暗い地にする */
 
-/* 図: いつも黒地。下から WebGL の星の面・目盛りと重力場と光の面（スクリーンで重ねる）・天体と印の面 */
+/* 図: 常に黒地。下から WebGL の星の面・目盛りと重力場と光の面（スクリーンで重ねる）・天体とマークの面 */
 .nb-stage{position:relative;overflow:hidden;border-radius:var(--r);background:var(--vf-black);user-select:none;-webkit-user-select:none;container-type:inline-size;--nb-glass:var(--vf-shade-2);--nb-band:#121519;--nb-band-edge:var(--vf-line);--nb-key:var(--vf-field);--nb-hov:#262b32;--nb-ink2:var(--vf-ink-2);--nb-ink3:var(--vf-ink-3);--nb-led:#e8833a;--nb-del:#ff8f8f}
 .nb-box{position:relative}
 #nb-gl,#nb-fx{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
@@ -23,7 +23,7 @@
 .nb-fs{position:static;width:34px;height:34px;border:1px solid var(--vf-edge);border-radius:8px;background:var(--nb-glass);color:var(--vf-ink)}
 .nb-fs:hover{background:var(--nb-glass);border-color:var(--vf-edge-2)}
 .nb-fs svg{width:18px;height:18px;stroke-width:1.8}
-/* 全画面: 図を画面いっぱいに広げる。狭い画面で図の下に並ぶ表示の枠と場面の帯は、そのまま図の下に置き、入り切らなければ全体を縦に送る */
+/* 全画面: 図を画面いっぱいに広げる。狭い画面で図の下に並ぶ表示のパネルと場面のバーは、そのまま図の下に置き、収まらなければ全体を縦にスクロールする */
 .nb-stage.fs-on{display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
 .nb-stage.fs-on .nb-box{flex:1 0 auto;min-height:55%}
 .nb-stage.fs-on #nb-cv{position:absolute;inset:0;height:100%}
@@ -35,7 +35,7 @@
 .nb-fsbar .nb-stats>:nth-child(n+5){display:none}
 .nb-stage.fs-on :is(.nb-zoom,.nb-tray,.nb-ctx){bottom:calc(8px + var(--nb-fsb,0px))}
 .nb-stage.fs-on .nb-strip{bottom:calc(70px + var(--nb-fsb,0px))}
-/* 全画面の間だけ右上の並びへ移す「再生」（見出しの帯の LED トグル）。並びの左端に、ほかの LED と同じ形で置く */
+/* 全画面の間だけ右上の並びへ移す「再生」（見出し行の LED トグル）。並びの左端に、ほかの LED と同じ形で置く */
 .nb-hud>.tg{order:-1;min-height:30px;padding:0 10px;border:1px solid var(--vf-edge);border-radius:8px;background:var(--nb-glass);color:var(--vf-ink);font-size:13px}
 .nb-hud>.tg:hover{border-color:var(--vf-edge-2)}
 .nb-hud>.tg .led{background:var(--vf-line-2);box-shadow:none}
@@ -46,7 +46,7 @@
 .nb-spd .nb-sf{transition:border-color .6s,box-shadow .6s}
 .nb-spd.nb-flash .nb-sf{border-color:var(--vf-ink);box-shadow:0 0 0 1px var(--vf-ink);transition:none}
 
-/* 右上の「表示」で開く枠（マンデルブロ集合の浮かぶ枠と同じ形）。下の帯に届かないよう、高さの上限は client.ts が決める */
+/* 右上の「表示」で開くパネル（マンデルブロ集合の図に重ねたパネルと同じ形）。下のバーに届かないよう、高さの上限は client.ts が決める */
 .nb-flt{position:absolute;top:46px;right:8px;z-index:3;display:grid;gap:6px;width:max-content;max-width:calc(100% - 16px);padding:8px 10px 10px;overflow:auto;border:1px solid var(--vf-edge);border-radius:10px;background:var(--nb-glass);color:var(--vf-ink);font:500 12px/1.3 var(--sans);scrollbar-width:thin;scrollbar-color:var(--vf-edge) transparent;backdrop-filter:blur(4px)}
 .nb-flt[hidden]{display:none}
 .nb-vr{display:grid;grid-template-columns:5.6em auto;align-items:center;gap:8px}
@@ -64,7 +64,7 @@
 .nb-zb:hover{border-color:var(--vf-edge-2)}
 .nb-zb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-/* 場面の帯: 道具のトレイの上に重ねる。場面の絵だけが横に送られ、星の数とすべて削除はいつも右端に見える。狭い図では図の下に並べる */
+/* 場面のバー: 道具のトレイの上に重ねる。場面のサムネイルだけが横にスクロールし、星の数とすべて削除は常に右端に見える。狭い図では図の下に並べる */
 .nb-strip{position:absolute;left:8px;right:8px;bottom:70px;z-index:2;display:flex;align-items:stretch;gap:8px;padding:6px;background:var(--nb-glass);border:1px solid var(--vf-edge);border-radius:10px}
 .nb-strip[hidden]{display:none}
 .nb-places{flex:1 1 auto;min-width:0;display:flex;gap:10px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--vf-edge) transparent;cursor:grab;-webkit-user-select:none;user-select:none}
@@ -110,7 +110,7 @@
 .nb-tool:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .nb-tool svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;color:var(--c,currentColor)}
 
-/* 選んだ天体・道具の設定の帯。トレイと入れ替わる */
+/* 選んだ天体・道具の設定のバー。トレイと入れ替わる */
 .nb-ctx{position:absolute;left:calc(50% + 61px);bottom:8px;z-index:2;transform:translateX(-50%);display:flex;align-items:center;gap:4px;max-width:calc(100% - 138px);padding:4px 6px;overflow-x:auto;border:1px solid var(--nb-band-edge);border-radius:8px;background:var(--nb-band);color:var(--vf-ink);font:500 12px/1.2 var(--sans);white-space:nowrap;scrollbar-width:none;touch-action:pan-x}
 .nb-ctx[hidden]{display:none}
 .nb-ctx::-webkit-scrollbar{display:none}
@@ -158,7 +158,7 @@
 .nb-stats .hw{text-align:left;font-variant-numeric:tabular-nums}
 .nb-stats .nb-off{visibility:hidden}
 
-/* 狭い図（幅 720 px 未満。client.ts の縦長の図と同じ境目）: 拡大のボタンを縦に積み、トレイと帯をその右に。場面の帯は図の下に並べる */
+/* 狭い図（幅 720 px 未満。client.ts の縦長の図と同じ境目）: 拡大のボタンを縦に積み、トレイとバーをその右に。場面のバーは図の下に並べる */
 @container (max-width:719px){
   .nb-zoom{flex-direction:column}
   .nb-spd{top:44px}
@@ -173,11 +173,11 @@
   .nb-cnt{flex:1 1 auto;width:auto}
   .nb-cnt-g{grid-template-columns:repeat(5,minmax(0,1fr))}
   .nb-clr{flex-direction:row;width:auto;padding:4px 10px}
-  /* 天体の設定の帯は、複製・削除を名前のすぐ後ろへ */
+  /* 天体の設定のバーは、複製・削除を名前のすぐ後ろへ */
   .nb-ca{order:-1;padding:0 6px 0 0;border-left:0;border-right:1px solid var(--vf-edge)}
   .nb-ch{order:-2;border-right:0;padding-right:0}
 }
-/* さらに狭い図（幅 340 px 未満）: 表示の枠の項目名を区切りボタンの上に置き、ボタンを折り返さずに収める */
+/* さらに狭い図（幅 340 px 未満）: 表示のパネルの項目名を区切りボタンの上に置き、ボタンを折り返さずに収める */
 @container (max-width:339px){
   .nb-vr{grid-template-columns:minmax(0,1fr);gap:3px}
 }

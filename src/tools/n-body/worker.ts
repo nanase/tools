@@ -1,7 +1,7 @@
 /**
  * 多数の天体の計算の Worker。同じファイルで、計算役・手伝い・エネルギーを数える役のどれにもなる。
  * - 計算役: {k:'load'} で状態を受け、{k:'to'} で目標の時刻まで進めて Snap を返す（届いた順に 1 つずつ）
- * - 手伝い: {k:'helper', port} で口を受け、計算役からの仕事（木の加速度・星の移動）を受け持つ
+ * - 補助: {k:'helper', port} でポートを受け取り、計算役からの処理（木の加速度・星の移動）を担当する
  * - エネルギー: {k:'E'} で質量のある天体の全エネルギーを数えて返す
  */
 import { type EnergyJob, Engine, energyOf, helper, type Mode, type Payload, snapOf } from './engine';

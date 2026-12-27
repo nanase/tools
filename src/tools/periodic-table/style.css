@@ -1,7 +1,7 @@
 /*
  * 元素の周期表。色は design/pages/periodic-table.md の「色」。
- * 欄・凡例の地の色は JS が明るい配色の値を --cb に入れる。暗い配色でも同じ色と濃さにする（--pt-mix はどちらも 100 %）。
- * 明るい色の上の文字と縁は --pt-ink・--pt-mkc（配色に依らない）、面の上の薄い帯は --pt-mk（配色に従う）。
+ * 欄・凡例の背景色は JS が明るい配色の値を --cb に入れる。暗い配色でも同じ色と濃さにする（--pt-mix はどちらも 100 %）。
+ * 明るい色の上の文字と縁は --pt-ink・--pt-mkc（配色に依らない）、面の上の薄い塗りは --pt-mk（配色に従う）。
  * --pt-pc は欄の粒子の色、--pt-ec は電子殻の図の電子の色、--pt-gl は欄の上辺の光
  */
 :root{--pt-mix:100%;--pt-pc:#20395b;--pt-ec:#20395b;--pt-mk:21 25 28;--pt-mkc:21 25 28;--pt-gl:255 255 255;--pt-gla:.5;--pt-ink:#15191c;--pt-ink2:#48505a;--pt-ink3:#687078}
@@ -11,7 +11,7 @@
 .pt-main,.pt-perp,.pt-vpop,.pt-hpop{font-variant-numeric:tabular-nums}
 .pt-main svg text,.pt-per text{font-variant-numeric:tabular-nums}
 
-/* 見出しの帯: 現在の表示・「?」・拡大と縮小・「表示」 */
+/* 見出し行: 現在の表示・「?」・拡大と縮小・「表示」 */
 .pt-nowv{flex:0 1 auto;min-width:0;max-width:34ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pt-main .pha{min-width:0}
 .pt-ib{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:1px solid var(--line-2);border-radius:var(--r);background:var(--surface);color:var(--ink-2);font:700 14px/1 var(--sans);box-shadow:inset 0 1px 0 var(--key-hi),0 1px 2px var(--key-sh);cursor:pointer}
@@ -24,7 +24,7 @@
 .pt-vbtn svg{width:16px;height:16px;fill:var(--surface);stroke:currentColor;stroke-width:1.4}
 @media (pointer:coarse){.pt-ib{width:36px;height:36px}.pt-vbtn{height:36px}}
 
-/* 「表示」と「?」のポップアップ（見出しの帯の下に重ねる） */
+/* 「表示」と「?」のポップアップ（見出し行の下に重ねる） */
 .pt-vpop,.pt-hpop{position:absolute;overscroll-behavior:contain;right:8px;z-index:40;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r);box-shadow:0 10px 30px var(--pop-sh)}
 .pt-vpop{display:grid;grid-template-columns:auto minmax(0,230px);gap:10px 12px;align-items:center;width:max-content;max-width:calc(100% - 16px);padding:14px 14px 14px 16px}
 .pt-vpop[hidden],.pt-hpop[hidden]{display:none}
@@ -35,7 +35,7 @@
 .pt-hpop ul{margin:0;padding-left:18px}
 .pt-hsrc{margin:8px 0 0;font-size:11.5px;color:var(--ink-3)}
 
-/* 周期表の盤: 1100×580 の座標に左右 24 の余白を足し、枠の幅に合わせて縮める（client.ts の fit・OX） */
+/* 周期表の盤: 1100×580 の座標に左右 24 の余白を足し、表示領域の幅に合わせて縮める（client.ts の fit・OX） */
 .pt-bw{position:relative;width:100%;max-width:1148px;aspect-ratio:1148/580;margin:4px auto 0;overflow:hidden;touch-action:pan-y;font-size:14px;line-height:1.5}
 .pt-bw.pt-zoomed{cursor:grab;touch-action:none}
 .pt-bw.pt-zoomed.pt-drag{cursor:grabbing}
@@ -271,7 +271,7 @@
 .pt-per .pt-axis{stroke:var(--ink-3);stroke-width:1}
 .pt-per .pt-grid{stroke:var(--line);stroke-width:1}
 .pt-per .pt-sep{stroke:var(--line-2);stroke-width:1;stroke-dasharray:3 3}
-/* 現在の温度の線は明るい帯の上も暗い地の上も通るので、面の色の縁を付ける */
+/* 現在の温度の線は明るいバーの上も暗い背景の上も通るので、面の色の縁を付ける */
 .pt-per .pt-tl{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:5 3;filter:drop-shadow(0 0 1px var(--surface)) drop-shadow(0 0 .5px var(--surface))}
 .pt-per .pt-hv{fill:rgb(var(--pt-mk)/.07)}
 .pt-per .pt-pband{fill:rgb(var(--pt-mk)/.035)}

@@ -1,5 +1,5 @@
 /**
- * 色分け: 状態・分類と、数値の性質。欄の地の色・欄の値の文字・ホバーとポップアップの値の文を作る。DOM に触れない。
+ * 色分け: 状態・分類と、数値の性質。欄の背景色・欄の値の文字・ホバーとポップアップの値の文を作る。DOM に触れない。
  * 色は明るい配色の値で持ち、暗い配色では CSS（style.css の --pt-mix）と tone() で暗い地へ寄せる
  */
 import type { Elem } from './data';
@@ -410,7 +410,7 @@ export function tNum(sp: NumMode, v: number): number {
 }
 
 export interface ModeVal {
-  /** 欄の地の色（明るい配色の値） */
+  /** 欄の背景色（明るい配色の値） */
   bg: string;
   /** 欄の値の文字 */
   txt?: string;
@@ -477,7 +477,7 @@ export function modeText(e: Elem, mode: Mode, st: State): string {
   if (r.stab) return `安定（安定同位体 ${e.ns} 個）`;
   if (mode === 'hl' && !r.na && e.hl != null) return `${isoName(e)} ${r.est ? '≈' : ''}${fmtHL(e.hl)}`;
   if (r.sub) return `1 atm で昇華（昇華点 ${fmtK(e.sb, e.sbe)}）`;
-  if (r.none) return '1 atm ではなし（固化には約 25 atm 以上が必要）';
+  if (r.none) return '1 atm では固化しない（固化には約 25 atm 以上が必要）';
   if (r.na) return '不明';
   if (catOf(mode)) return (r.txt ?? '') + (r.est ? '（予測）' : '') + (mode === 'mag' && e.magn ? `（${e.magn}）` : '');
   const sp = numOf(mode) as NumMode;

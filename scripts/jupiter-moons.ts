@@ -1,9 +1,9 @@
 /**
  * 木星のページの「すべての衛星」のデータ（public/jupiter/moons.json）を作る。
  *
- *   bun run data:jupiter-moons [置き場]
+ *   bun run data:jupiter-moons [保存先]
  *
- * 置き場（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-jupiter）に
+ * 保存先（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-jupiter）に
  * 取得した状態ベクトルを残し、なければ JPL Horizons から取る。
  *
  * - 外側の衛星: 2015-01-01 から 90 日おきの木星中心の状態（ICRF、km と km/日）を持つ。位置は 100 km、速度は 10 km/日 に丸める。

@@ -13,9 +13,9 @@ import { absFixed, bold, parFixed, symMi } from '@lib/page/mathml';
   <math display="block" set:html={`${symMi('v', 't')}<mo>=</mo><mn>4.74047</mn><mspace width="0.15em"/><mi>μ</mi><mspace width="0.15em"/><mi>d</mi><mo>,</mo><mspace width="0.6em"/><mi>d</mi><mo>=</mo><mfrac><mn>1</mn><mi>ϖ</mi></mfrac>`} />
 </div>
 <ul class="tl">
-  <li><math set:html={symMi(bold('r'), '0')} /> は J2000 の太陽から見た星の位置、<math set:html={bold('v')} /> は太陽に対する星の速度。星は等速でまっすぐ進むとする</li>
+  <li><math set:html={symMi(bold('r'), '0')} /> は太陽から見た J2000（2000 年初め）の星の位置、<math set:html={bold('v')} /> は太陽に対する星の速度。星は等速でまっすぐ進むとする</li>
   <li>速度は横向き（固有運動 <math><mi>μ</mi></math> と距離 <math><mi>d</mi></math> から）と視線方向（視線速度）を合わせたもの。<math set:html={symMi('v', 't')} /> は km/s、<math><mi>μ</mi></math> は ″/年、<math><mi>d</mi></math> は pc、<math><mi>ϖ</mi></math> は年周視差 ″<Fragment set:html={cite(1) + cite(2)} /></li>
-  <li>空の上の位置は向き <math set:html={bold('u')} /> だけで決まる。視線方向の速さは位置を変えず、距離と明るさを変える</li>
+  <li>天球上の位置は向き <math set:html={bold('u')} /> だけで決まる。視線方向の速さは位置を変えず、距離と明るさを変える</li>
 </ul>
 
 <h3>明るさ</h3>
@@ -35,7 +35,7 @@ import { absFixed, bold, parFixed, symMi } from '@lib/page/mathml';
   <li>地球の自転の軸は月と太陽の引力で首を振り（歳差）、天の北極は約 2 万 6 千年で黄道の北極のまわりを 1 周する</li>
   <li><math set:html={`<msub><mi>X</mi><mi>A</mi></msub><mo>,</mo><msub><mi>Y</mi><mi>A</mi></msub>`} /> は多項式と 14 の周期項の和で、±20 万年で使える長期の歳差の式<Fragment set:html={cite(3) + cite(4)} /></li>
   <li>歳差は座標の目盛りを回すだけで、星座の形は変えない。星図は J2000 の座標で描くので、歳差では動かない</li>
-  <li>北極星は紀元前 2800 年頃にトゥバン、今はポラリス、西暦 1 万 3 千〜1 万 4 千年頃にはベガが近くなる</li>
+  <li>北極星は紀元前 2800 年頃にはトゥバン、今はポラリスである。西暦 1 万 3 千〜1 万 4 千年頃にはベガが天の北極に近くなる</li>
 </ul>
 
 <h3>星図</h3>
@@ -62,7 +62,7 @@ import { absFixed, bold, parFixed, symMi } from '@lib/page/mathml';
   <li>年は今（2026 年）からの年数で示す。バーの範囲は前後 10 万年</li>
   <li>星は 8 等まで。視野が広いと 5 等まで、狭くするほど暗い星まで描く</li>
   <li>星座線は d3-celestial の線の頂点を最も近い星に置き換えた<Cite n={6} /></li>
-  <li>道すじは、選んだ星座の星と、図の上で 40 px より大きく動いた 4.5 等までの星のうち大きい順に 10 個</li>
+  <li>道すじは、選んだ星座の星と、図の上で 40 px より大きく動いた 4.5 等までの星のうち動きの大きい順に 10 個</li>
 </ul>
 
 <h3>出典</h3>

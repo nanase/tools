@@ -172,7 +172,7 @@ export class Session {
     }
     if (this.fading) return { lead: 'このままだと', key: '反応が止まる見込み', tone: 'ng' };
     if (w.on) return { lead: '反応の熱だけで続いている' };
-    return ok ? { lead: '反応が戻っていく途中' } : { lead: '', key: 'あぶる', tail: 'と反応が始まる' };
+    return ok ? { lead: '反応が再び強まる見込み' } : { lead: '', key: 'あぶる', tail: 'と反応が始まる' };
   }
 
   get ironStatus(): Status {

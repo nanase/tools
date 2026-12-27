@@ -2,7 +2,7 @@
 :root{--sn-sky:#1a2633;--sn-sat:#8fd4ff;--sn-sat-ink:#a9deff;--sn-ice:#dcebf6;--sn-ice-2:#b9d3e6;--sn-ice-ln:#3f6f92;--sn-vapor:#c2571a;--sn-atom:#2f7fb8}
 @media (--dark){:root{--sn-sky:#0d1319;--sn-ice:#2c4557;--sn-ice-2:#3d6079;--sn-ice-ln:#a9d4ef;--sn-vapor:#ff9a5c;--sn-atom:#6fc0f2}}
 
-/* 左に結晶、右に空気の図と数値。枠の縁まで広げる */
+/* 左に結晶、右に空気の図と数値。パネルの縁まで広げる */
 .sn-two{display:grid;grid-template-columns:minmax(0,1fr) 452px;margin:-12px -14px -14px}
 .sn-ice{position:relative;overflow:hidden;height:600px;border-radius:0 0 0 7px;background:#04070c;isolation:isolate;user-select:none;-webkit-user-select:none}
 .sn-ice canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}

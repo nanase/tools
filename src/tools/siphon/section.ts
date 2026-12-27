@@ -30,7 +30,7 @@ function drawView({ id, view: [x0, x1, z0, z1] }: Scene, small: boolean, crest: 
   const up = id === 'toilet' ? 0.07 : id === 'kusama' || id === 'periodic' ? 0.1 : 0;
   return [x0, x1 + (up === 0.1 ? (x1 - x0) * 0.13 : 0), z0, z1 + (z1 - z0) * up];
 }
-/** 管・水路と、落差の札が避けたい水の範囲 */
+/** 管・水路と、落差のラベルが避けたい水の範囲 */
 function wet(sc: Scene, S: Siphon, V: View): Box[] {
   const r = (S.c.d * V.k) / 2 + 5,
     out: Box[] = [],
@@ -56,7 +56,7 @@ function wet(sc: Scene, S: Siphon, V: View): Box[] {
     );
   return out;
 }
-/** 断面図を描く。small は例の選択ボタンの小さな絵（札なし） */
+/** 断面図を描く。small は例の選択ボタンの小さな図（ラベルなし） */
 export function drawScene(
   g: G,
   sc: Scene,
@@ -78,7 +78,7 @@ export function drawScene(
   const cp = S.pts[S.ic],
     dp = S.patm - S.crestP();
   const txt = S.vapor
-    ? '頂上: 沸騰で分断'
+    ? '頂上: 沸騰で水柱分離'
     : S.full
       ? `頂上の負圧 ${(dp / 1000).toFixed(dp < 10000 ? 1 : 0)} kPa`
       : '頂上: 空気';
@@ -135,7 +135,7 @@ export function drawScene(
         [],
       ],
     ];
-    /* 物に重なっても読めるように、下に地の色の線を敷く */
+    /* 物に重なっても読めるように、下に背景色の線を敷く */
     g.save();
     g.lineCap = 'butt';
     g.globalAlpha = 0.6;
@@ -168,7 +168,7 @@ export function drawScene(
       } else label(g, `${name} ${val}`, p.x, p.y, { ...o, align: 'right' });
     }
   }
-  /* 出来事 */
+  /* イベント */
   const msg = status(S, sc);
   if (msg)
     label(g, msg[0], 12, W < 560 ? H - 16 : 18, {
@@ -181,14 +181,14 @@ export function drawScene(
 export function status(S: Siphon, sc: Scene): [string, boolean] | null {
   const last = S.ev[S.ev.length - 1];
   if (S.over && (S.spill2 > 0 || (last?.k === 'over' && S.t - last.t < 3)))
-    return [sc.id === 'kerosene' ? 'カートリッジタンクからあふれ' : 'バケツからあふれ', true];
+    return [sc.id === 'kerosene' ? 'カートリッジタンクから灯油があふれた' : 'バケツから水があふれた', true];
   if (last && S.t - last.t < sc.win / 15) {
     const m: Record<string, [string, boolean]> = {
-      prime: ['呼び水で管が満ちて流れ始め', false],
+      prime: ['呼び水で管が満ちて流れ始めた', false],
       air: ['入口から空気が入り停止', false],
       stop: ['管に空気を入れて停止', false],
-      vap: ['頂上の水が沸騰して水柱が分断', true],
-      over: ['あふれ', true],
+      vap: ['頂上の水が沸騰して水柱が分離', true],
+      over: ['あふれた', true],
     };
     return m[last.k] ?? null;
   }

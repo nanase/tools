@@ -1,5 +1,5 @@
 /**
- * 土星のページ: 日時と観測地から土星と環と衛星の状態を計算し、望遠の図・衛星の並び・時刻の帯・すべての衛星・
+ * 土星のページ: 日時と観測地から土星と環と衛星の状態を計算し、望遠の図・衛星の並び・タイムライン・すべての衛星・
  * 軌道・衛星の動き・タイタンの影の季節・環の傾きを描く
  */
 import { calToJd } from '@lib/astro/time';
@@ -154,7 +154,7 @@ function drawMain(): void {
   const edgeR: number[] = [];
   /* 名前を置いた所（内側の小さな衛星の名前を重ねない） */
   const used: [number, number][] = [];
-  /* 窓の中の衛星を先に置き、端の札はその名前を避ける */
+  /* 図の中の衛星を先に置き、端のラベルはその名前を避ける */
   const inWindow = (k: number) => {
     const [sx, sy] = screenOf(M, st, mode, g.moons[k]);
     const px = L.cx + sx * L.rad,
@@ -189,7 +189,7 @@ function drawMain(): void {
     } else if (Math.abs(py - L.cy) < L.H) {
       const sep = Math.hypot(...skyOffset(g, g.moons[k], RE)) * rs;
       const { left, arrow } = edgeDir(px, py, L.W);
-      /* 同じ側の札は重ならないよう、空いている上か下へずらす */
+      /* 同じ側のラベルは重ならないよう、空いている上か下へずらす */
       const list = left ? edgeL : edgeR;
       const lo = 44,
         hi = L.H - 72;
@@ -243,7 +243,7 @@ function innerMarks(
     out.push(
       `<span class="pn-sd pn-sm" style="left:${px.toFixed(1)}px;top:${py.toFixed(1)}px;opacity:${veil.toFixed(2)}"></span>`,
     );
-    /* 環の縁に沿う衛星は拡大するまで名前を出さない。土星の上と、窓の端の札と重なる所にも出さない */
+    /* 環の縁に沿う衛星は拡大するまで名前を出さない。土星の上と、図の端のラベルと重なる所にも出さない */
     const hug = INNER[k][2] < 145000 && main.pz.z < 2.5;
     if (
       !names ||
@@ -268,7 +268,7 @@ function bottomNote(): string {
   if (st.alt < 0) parts.push(`地平線の下 ${minus(st.alt.toFixed(1))}°`);
   const { b, bs } = ringTilt(st.geo);
   const side = b >= 0 ? '北面' : '南面';
-  parts.push(b * bs < 0 ? `環の${side} · 影の側` : `環の${side}`);
+  parts.push(b * bs < 0 ? `環の${side} · 日の当たらない面` : `環の${side}`);
   return parts.join(' · ');
 }
 
@@ -278,7 +278,7 @@ const scv = $<HTMLCanvasElement>('#sc');
 const icon = document.createElement('canvas');
 /** 並びの片側の広さ（赤道半径）。夜ごとに衛星の離れの最大から決める */
 let stripR = 30;
-/** その夜のレアまでの衛星の上下の離れの最大（赤道半径）。外の衛星は帯の端で止める */
+/** その夜のレアまでの衛星の上下の離れの最大（赤道半径）。外の衛星は図の端で止める */
 let stripY = 3;
 function drawStrip(): void {
   const W = sview.clientWidth,
@@ -289,10 +289,10 @@ function drawStrip(): void {
   if (!c) return;
   c.fillStyle = '#000';
   c.fillRect(0, 0, scv.width, scv.height);
-  /* 細い帯に収めるため、向きの選択に依らず赤道を横にする */
+  /* 細長い図に収めるため、向きの選択に依らず赤道を横にする */
   const mode: Orient = 'planet';
   const g = st.geo;
-  /* 近くに衛星が集まる夜も、土星とその上の名前が帯に収まる広さにする */
+  /* 近くに衛星が集まる夜も、土星とその上の名前が図に収まる広さにする */
   const R = Math.max(stripR, W / 2 / Math.max(10, H / 2 - 26), (stripY * W) / 2 / Math.max(10, H / 2 - 14));
   const k = W / 2 / R;
   const rad = k;
@@ -400,7 +400,7 @@ function toPlanetXY(g: Geo, v: Vec3): [number, number] {
   return [dot(v, b.r) / RE, dot(v, b.u) / RE];
 }
 
-/* ---------- 時刻の帯 ---------- */
+/* ---------- タイムライン ---------- */
 const band = new TimeBand({ E, clock, time, obs, names: NAMES, key: siteKey });
 
 /* ---------- 環の傾きの列 ---------- */
@@ -460,7 +460,10 @@ function drawKeys(): void {
   };
   chip(nextOpp, '衝');
   chip(tiltReady ? (tiltWide.find((p) => p[0] > clock.jd)?.[0] ?? null) : undefined, '環の開きが最大');
-  chip(tiltReady ? (tiltCross.find((c) => c.who === 'earth' && c.t > clock.jd)?.t ?? null) : undefined, '次に環が真横');
+  chip(
+    tiltReady ? (tiltCross.find((c) => c.who === 'earth' && c.t > clock.jd)?.t ?? null) : undefined,
+    '次に環が真横になる日',
+  );
   chip(nextTitan, 'タイタンの影');
   showKeys(ch.join(''));
 }
@@ -497,7 +500,7 @@ async function searchKeys(job: number): Promise<void> {
 reserveHeight(
   $('#keys'),
   [
-    ['衝', '環の開きが最大', '次に環が真横', 'タイタンの影']
+    ['衝', '環の開きが最大', '次に環が真横になる日', 'タイタンの影']
       .map((l) => `<button type="button" class="chip">${l} <small>2099/12/31</small></button>`)
       .join(''),
   ],
@@ -536,7 +539,7 @@ const top = new OrbitTop(
   (g, p2d, sun) => {
     const ph = tablePos(phoebeTable, 0, g.jdTT - g.lt, GM_SAT);
     const vs: Vec3[] = [...g.moons, ph ? mul(g.M, ph) : [ORBITS[8] * RE, 0, 0]];
-    /* 外の 4 個と、土星の影の帯の中にいる衛星に名前を付ける */
+    /* 外の 4 個と、土星の影の範囲にいる衛星に名前を付ける */
     const names = vs.map((_, k) => {
       if (k === 8) return 'フェーベ';
       if (k >= 5) return NAMES[k];
@@ -805,7 +808,7 @@ let loading = 2;
 const loaded = () => {
   busy.hidden = --loading === 0;
 };
-/** 文脈を失ったら、描くのをやめて読み込み直しを頼む（戻ったあとの作り直しはしない）。惑星の絵を使う帯も止まり、数値と図は動く */
+/** 文脈を失ったら、描くのをやめて読み込み直しを頼む（戻ったあとの作り直しはしない）。惑星の画像を使うタイムラインも止まり、数値と図は動く */
 const glLoss = watchGLLoss(
   main.canvas,
   { msg: $('#v-msg'), view: main.view, busy },
@@ -814,7 +817,7 @@ const glLoss = watchGLLoss(
     kept: () => false,
     stop: () => {
       renderer = null;
-      /* 名前と影の札は映像の上に重ねているので、映像がないなら消す */
+      /* 名前と影のラベルは映像の上に重ねているので、映像がないなら消す */
       $('#labs').replaceChildren();
     },
   },
@@ -829,7 +832,7 @@ try {
       if (glLoss.lost) return;
       const v = $('#v-msg');
       v.hidden = false;
-      v.textContent = '模様を読み込めませんでした';
+      v.textContent = '模様を読み込めませんでした。';
     })
     .finally(loaded);
   loadRingTable(BASE)
@@ -843,12 +846,12 @@ try {
       if (glLoss.lost) return;
       const v = $('#v-msg');
       v.hidden = false;
-      v.textContent = '環の表を読み込めませんでした';
+      v.textContent = '環のデータを読み込めませんでした。';
     })
     .finally(loaded);
 } catch (e) {
   renderer = null;
-  glLoss.fail(e, 'このブラウザでは WebGL2 が使えないため表示できません');
+  glLoss.fail(e, 'このブラウザでは WebGL2 を使えないため、土星の映像を表示できません。');
 }
 initPlanetFullscreen();
 clock.later(true);

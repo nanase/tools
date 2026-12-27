@@ -1,9 +1,9 @@
 /**
  * 太陽系のページのデータを作る。火星の画像の変換に ImageMagick（magick）を使う。
  *
- *   bun run data:solar-data [置き場]
+ *   bun run data:solar-data [保存先]
  *
- * 置き場（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-solar）に元のファイルがなければ
+ * 保存先（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-solar）に元のファイルがなければ
  * ダウンロードする。出典と許諾は src/tools/solar/SOURCES.md。
  *
  * - src/tools/solar/vsop.ts: VSOP87D の水星・金星・火星・天王星・海王星の表から、振幅 A × 0.1^p ≥ 3×10⁻⁷ の項だけを残す

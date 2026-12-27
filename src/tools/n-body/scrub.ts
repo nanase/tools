@@ -1,5 +1,5 @@
 /**
- * 図の上の設定の帯の小さな部品（prism-lens の ctxbar.ts と同じ形）。
+ * 図の上の設定のバーの小さな部品（prism-lens の ctxbar.ts と同じ形）。
  * 数値の欄は横にドラッグ・‹ ›・矢印キーで変え、押すと入力欄になる。値の幅は決めておき、桁が変わっても欄の幅を変えない
  */
 
@@ -218,5 +218,5 @@ const ICON = {
   dup: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>',
   del: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10.2 10.5v6M13.8 10.5v6"/>',
 };
-/** 帯の小さなアイコン（戻る・複製・削除） */
+/** バーの小さなアイコン（戻る・複製・削除） */
 export const icon = (k: keyof typeof ICON): string => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;

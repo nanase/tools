@@ -1,5 +1,5 @@
 /**
- * 崩壊系列の路線図。系列の核種を駅にして深さの順に左から並べ、枝を路線でつなぐ。
+ * 崩壊系列の路線図。系列の核種を駅にして深さの順に左から並べ、分岐を路線でつなぐ。
  * 並べ方（layoutRoute）と SVG の文字列（routeSvg）は DOM を使わない。文字の幅は呼び出し側が測る
  */
 import { deep } from './colors';
@@ -14,7 +14,7 @@ interface Link {
   e?: Edge;
   target?: Cell;
   label: string;
-  /** 系列の外で止まる枝（自発核分裂・行き先を追えない枝・省略） */
+  /** 系列の外で止まる分岐（自発核分裂・行き先を追えない分岐・省略） */
   stop?: boolean;
   other?: boolean;
   omitted?: boolean;
@@ -25,7 +25,7 @@ interface Link {
 }
 interface Cell {
   n?: GNode;
-  /** 段を飛ばす枝の、途中の列の通り道 */
+  /** 段を飛ばす分岐の、途中の列の通り道 */
   pass?: boolean;
   edges: Link[];
   p: number;
@@ -48,7 +48,7 @@ export interface RouteLayout {
 }
 
 /**
- * 駅と枝の位置を決める。measure は太さ 700・11 px の文字の幅、viewW は路線図の見える幅、rare は「まれな枝」を出すか
+ * 駅と分岐の位置を決める。measure は太さ 700・11 px の文字の幅、viewW は路線図の見える幅、rare は「まれな分岐」を出すか
  */
 export function layoutRoute(g: Graph, measure: (s: string) => number, viewW: number, rare: boolean): RouteLayout {
   const layers: Cell[][] = Array.from({ length: 1 + Math.max(...g.nodes.map((n) => n.depth)) }, () => []);
@@ -74,10 +74,10 @@ export function layoutRoute(g: Graph, measure: (s: string) => number, viewW: num
       }
       prev.edges.push({ e, target, label: prev === source ? elab(e) : '', width: 0, x: 0, y: 0, bend: 0 });
     }
-    /* 系列の外へ出る割合を、止まる理由ごとに出す。系列の中へ続く枝があれば、1 % 未満は「まれな枝」のときだけ */
+    /* 系列の外へ出る割合を、止まる理由ごとに出す。系列の中へ続く分岐があれば、1 % 未満は「まれな分岐」のときだけ */
     for (const [p, nm, other] of [
       [n.fission, n.fissionName, false],
-      [n.untracked, '崩壊先未追跡', true],
+      [n.untracked, '崩壊先を追えない分岐', true],
     ] as const) {
       if (!p || (p < 0.01 && n.out.length && !rare)) continue;
       source.edges.push({ label: nm + (p < 1 ? ` ${pct(p)}` : ''), stop: true, other, width: 0, x: 0, y: 0, bend: 0 });

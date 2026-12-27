@@ -14,7 +14,7 @@ import '@lib/planet/planet.css';
 import { SPEEDS } from '../tools/saturn/params';
 import Theory from '../tools/saturn/Theory.astro';
 ---
-<ToolLayout id="saturn" note="模様: NASA/ESA Hubble OPAL（PI: Simon, GO13937, STScI, DOI 10.17909/T9G593, CC BY 4.0）を加工 · 環の透け具合: NASA PDS Cassini VIMS · 環の色: NASA/JPL/Space Science Institute（PIA11142）· 8 衛星: astronomia（MIT, Copyright (c) 2013 Sonia Keys, 2016 commenthol）· ほかの衛星: JPL Horizons · 名前と群: ウィキペディア日本語版（CC BY-SA 4.0）">
+<ToolLayout id="saturn" note="模様: NASA/ESA Hubble OPAL（PI: Simon, GO13937, STScI, DOI 10.17909/T9G593, CC BY 4.0）を加工 · 環の光学的厚さ: NASA PDS Cassini VIMS · 環の色: NASA/JPL/Space Science Institute（PIA11142）· 8 衛星: astronomia（MIT, Copyright (c) 2013 Sonia Keys, 2016 commenthol）· ほかの衛星: JPL Horizons · 名前と群: ウィキペディア日本語版（CC BY-SA 4.0）">
   <Fragment slot="desc">選んだ日時と観測地から見た土星と環と衛星を描きます。</Fragment>
 
   <div class="tgrid pn-grid pn-sat">
@@ -22,7 +22,7 @@ import Theory from '../tools/saturn/Theory.astro';
     <Panel hid="hd-sat" title="東京から見た土星" class="pn-a-scope" fixed>
       <PlanetSite slot="aux" />
       <div slot="aux" class="seg" id="p-or" role="group" aria-label="画面の向き"><button type="button" data-v="zenith" aria-pressed="false" title="空で見える向き">天頂<span class="pn-w">が上</span></button><button type="button" data-v="planet" aria-pressed="true">土星の北<span class="pn-w">が上</span></button><button type="button" data-v="sky" aria-pressed="false" title="望遠鏡の写真の向き">天の北<span class="pn-w">が上</span></button></div>
-      <LedToggle slot="aux" id="play" label="早送り" title="時刻の早送り（表示の設定の速さ）" />
+      <LedToggle slot="aux" id="play" label="早送り" title="時刻を早送り（速さは「表示の設定」で変更）" />
       <div class="pn-clock">
         <button type="button" class="pn-nowbtn" id="nowbtn" aria-pressed="true" title="現在の日時へ"><span class="led on" id="nowLed" aria-hidden="true"></span>現在</button>
         <span class="pn-clk"><span id="clk">—</span><small id="clkz">JST</small></span>
@@ -47,7 +47,7 @@ import Theory from '../tools/saturn/Theory.astro';
         <div class="pn-lab" id="s-lab"></div>
         <div class="pn-scale" id="s-scale"><i></i>1′</div>
       </div>
-      <svg class="pn-nb" id="band" viewBox="0 -24 1000 176" role="slider" tabindex="0" aria-label="日時の帯" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="500"></svg>
+      <svg class="pn-nb" id="band" viewBox="0 -24 1000 176" role="slider" tabindex="0" aria-label="日時のタイムライン" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="500"></svg>
       <div class="pn-tchips" id="keys" role="group" aria-label="主な日時"></div>
       <div class="pn-tstep"><div class="seg" id="tstep" role="group" aria-label="日時の微調整"><button type="button" data-s="-86400">−1 日</button><button type="button" data-s="-3600">−1 時間</button><button type="button" data-s="-600">−10 分</button><button type="button" data-s="600">+10 分</button><button type="button" data-s="3600">+1 時間</button><button type="button" data-s="86400">+1 日</button></div></div>
       <More id="g-view" title="表示の設定"><div class="ana2">
@@ -80,7 +80,7 @@ import Theory from '../tools/saturn/Theory.astro';
 
     <Panel hid="hd-wig" title="衛星の動き" class="pn-a-wig">
       <Seg slot="aux" id="p-wr" label="期間" choices={[['1', '±1 日'], ['3', '±3 日'], ['8', '±8 日']]} value="3" />
-      <svg class="pn-of pn-wig" id="wig" viewBox="-40 0 600 486" role="img" aria-label="衛星の東西の離れの変化（縦が時刻）"></svg>
+      <svg class="pn-of pn-wig" id="wig" viewBox="-40 0 600 486" role="img" aria-label="衛星の東西方向の離角の変化（縦が時刻）"></svg>
       <div class="pn-key" id="wkey"></div>
     </Panel>
 
@@ -88,7 +88,7 @@ import Theory from '../tools/saturn/Theory.astro';
       <Seg slot="aux" id="p-ts" label="季節" choices={[['2025', '2024〜25'], ['2038', '2038〜39']]} value="2025" />
       <div class="pn-split">
         <div>
-          <svg class="pn-of pn-sea" id="sea" viewBox="-44 -10 660 260" role="img" aria-label="タイタンの影と通過（横が日付、縦が時刻、陰は土星が見えない時間）"></svg>
+          <svg class="pn-of pn-sea" id="sea" viewBox="-44 -10 660 260" role="img" aria-label="タイタンの影と通過（横が日付、縦が時刻、網掛けは土星が見えない時間）"></svg>
         </div>
         <div class="pn-mut">
           <h3 id="tit-h"></h3>

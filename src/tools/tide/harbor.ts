@@ -155,7 +155,7 @@ function side(g: G, w: number, h: number, f: HarborFig): void {
   staff(g, quay - 15 * s, Y, 13 * s);
   g.fillStyle = css(c([20, 78, 108]), 0.5);
   g.fillRect(quay - 15 * s, lv, 13 * s, Math.max(0, Y(-40) - lv));
-  /* 潮位の印 */
+  /* 潮位のマーク */
   poly(
     g,
     [

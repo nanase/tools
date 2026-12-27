@@ -28,7 +28,7 @@ export function num(v: number, d: number): string {
   const s = v.toFixed(d);
   return Number(s) === 0 ? (0).toFixed(d) : s.replace('-', '−');
 }
-/** 6 月と 12 月の至点の道すじの札。南半球では 12 月が夏至 */
+/** 6 月と 12 月の至点の道すじのラベル。南半球では 12 月が夏至 */
 export const solsticeNames = (lat: number): [string, string] => (lat >= 0 ? ['夏至', '冬至'] : ['冬至', '夏至']);
 const p2 = (n: number) => String(n).padStart(2, '0');
 const dir16 = (az: number): string => DIR16[Math.round(az / 22.5) % 16];
@@ -201,7 +201,7 @@ export function drawSky(cv: HTMLCanvasElement, o: SkyInput): void {
     ctx.fillStyle = SUN_LINE;
     ctx.fill();
   }
-  /* 日の出・日の入りの方位の印 */
+  /* 日の出・日の入りの方位のマーク */
   for (const az of [d.riseAz, d.setAz]) {
     if (az === null) continue;
     const x = X(az);
@@ -216,7 +216,7 @@ export function drawSky(cv: HTMLCanvasElement, o: SkyInput): void {
   const sy = Y(Math.max(A0, o.now.h));
   if (!mini)
     for (const l of labelsOf(cv, ctx, frame, o)) {
-      /* 太陽の印に掛かる時刻は、通り過ぎるまで消す */
+      /* 太陽のマークに掛かる時刻は、通り過ぎるまで消す */
       const b = boxOf(l);
       if (l.kind === 'hour' && sx > b.l - 14 && sx < b.r + 14 && sy > b.t - 14 && sy < b.b + 14) continue;
       haloText(ctx, l.s, l.x, l.y, l.size, 'center');

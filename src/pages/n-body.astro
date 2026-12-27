@@ -69,8 +69,8 @@ const TOOL_BTNS = [
   ],
 ] as const;
 ---
-<ToolLayout id="n-body" note="倍精度の浮動小数点で計算した参考値です。星の多い場面の星の数は、図を動かせる数に抑えています。">
-  <Fragment slot="desc">重力で引き合う天体の動きを 3 体から銀河まで計算します。天体を置き、初速を変えて軌道の移り変わりを見ます。</Fragment>
+<ToolLayout id="n-body" note="倍精度の浮動小数点で計算した参考値です。星の多い場面の星の数は図を動かせる数に抑えています。">
+  <Fragment slot="desc">重力で引き合う天体の動きを 3 体から銀河まで計算します。天体を置き、初速を変えて軌道の変化を見られます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-stage" title="天体と重力" class="a-fig" fixed>
@@ -79,7 +79,7 @@ const TOOL_BTNS = [
         <div class="nb-box">
           <canvas id="nb-gl" aria-hidden="true"></canvas>
           <canvas id="nb-fx" aria-hidden="true"></canvas>
-          <canvas id="nb-cv" tabindex="0" role="img" aria-label="天体の位置と軌道。天体を押して選び、引いて動かす。何もない所を引くと移動、ホイールと 2 本指で拡大"></canvas>
+          <canvas id="nb-cv" tabindex="0" role="img" aria-label="天体の位置と軌道。天体をクリックで選択、ドラッグで移動。何もない場所のドラッグで表示範囲を移動、ホイールと 2 本指で拡大"></canvas>
           <div class="nb-hud">
             <button type="button" class="nb-tg" id="nb-tg-scene" aria-pressed="false" aria-controls="nb-strip"><span class="led" aria-hidden="true"></span>場面</button>
             <button type="button" class="nb-tg" id="nb-tg-field" aria-pressed="false"><span class="led" aria-hidden="true"></span>重力場</button>

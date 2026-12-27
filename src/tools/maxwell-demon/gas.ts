@@ -327,7 +327,7 @@ export class Gas {
     for (const k of [0, 1]) if (N[k] && T[k] > 0) s += N[k] * Math.log(T[k] / Tm);
     return s;
   }
-  /** 扉が開いている間は知識を捨てる印を付け、閉じたら初めからにする */
+  /** 扉が開いている間は知識を捨てるフラグを立て、閉じたら初めからにする */
   private syncKnow(): void {
     if (this.doorOpen()) this.kStale = true;
     else if (this.kStale) this.forget();

@@ -22,7 +22,7 @@ import {
 } from './solid';
 
 const { rim, foot, table: T, col: RC } = CUP;
-/** 杯の外側と内側の [半径, 高さ]。内側は模型の容器と同じ */
+/** 杯の外側と内側の [半径, 高さ]。内側はモデルの容器と同じ */
 const OUT: Pt[] = [
     [0.031, foot],
     [0.0305, foot + 0.0025],

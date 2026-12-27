@@ -293,7 +293,7 @@ function drawSize(): void {
   const tB = jd + span / 2;
   const yB = yT + rh * 7;
   const X = (t: number) => x0 + ((t - tA) / (tB - tA)) * (x1 - x0);
-  // 年の縦線と札
+  // 年の縦線とラベル
   const every = (x1 - x0) / (span / 365.25) < 46 ? 2 : 1;
   for (let y = yearOf(tA); y <= yearOf(tB) + 1; y++) {
     const x = X(jdOfYear(y));

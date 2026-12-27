@@ -1,7 +1,7 @@
 /**
  * サイフォンの図の共通部（色・線と文字・管の位置・長さと流量の書式）。断面図は section.ts で、例ごとの絵は
  * home.ts・cup.ts・toilet.ts・nature.ts・lab.ts、立体の道具は solid.ts、水と管は kit.ts、グラフは graph.ts にある。
- * 寸法は m（scenes.ts）で、図の範囲に収まるように縦横同じ倍率で描く。容器と管の形は模型と同じ。
+ * 寸法は m（scenes.ts）で、図の範囲に収まるように縦横同じ倍率で描く。容器と管の形はモデルと同じ。
  * 器の厚み・台・床・地層などの周りの物は、実物の寸法に合わせて描き足す
  */
 
@@ -74,7 +74,7 @@ export function line(g: G, V: View, pts: readonly Pt[], col: string, lw: number,
 }
 /** 文字の占める範囲 [左, 上, 右, 下]（図の px） */
 export type Box = readonly [number, number, number, number];
-/** 描いている図に書いた文字の範囲。落差の札がほかの文字を避けるのに使い、drawScene が描き始めに空にする */
+/** 描いている図に書いた文字の範囲。落差のラベルがほかの文字を避けるのに使い、drawScene が描き始めに空にする */
 export const labels: Box[] = [];
 export function label(
   g: G,

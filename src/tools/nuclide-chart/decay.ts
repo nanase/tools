@@ -1,12 +1,12 @@
 /**
- * 崩壊の連なり（崩壊系列）・原子の割合の時間変化（ベイトマンの式）・時間の帯の目盛り・崩壊で出るエネルギー。
+ * 崩壊の連なり（崩壊系列）・原子の割合の時間変化（ベイトマンの式）・タイムラインの目盛り・崩壊で出るエネルギー。
  * DOM を使わない計算だけを置く（test/nuclide-chart.test.ts）
  */
 import { lcgNrStep } from '@lib/num/rng';
 import { ME_N, ME_P, type Nuclide, type Table } from './data';
 import { mname, mshort, name } from './format';
 
-/** 枝。q は始めの核種から見て、この枝を通る割合 */
+/** 分岐。q は起点の核種から見て、この分岐を通る割合 */
 export interface Edge {
   m: string;
   p: number;
@@ -16,9 +16,9 @@ export interface Edge {
 }
 
 /**
- * 系列の核種。p は始めの核種から見て、ここに来る割合。
- * fission は核分裂（自発核分裂と β 遅発核分裂）の割合、fissionName はその名前、untracked は行き先を追えない枝（表にない核種・クラスター崩壊など）の割合、
- * omitted は省いた核種へ行く枝の割合（どれも親から見た割合）
+ * 系列の核種。p は起点の核種から見て、ここに来る割合。
+ * fission は核分裂（自発核分裂と β 遅発核分裂）の割合、fissionName はその名前、untracked は行き先を追えない分岐（表にない核種・クラスター崩壊など）の割合、
+ * omitted は省いた核種へ行く分岐の割合（どれも親から見た割合）
  */
 export interface GNode {
   r: Nuclide;
@@ -38,13 +38,13 @@ export interface Graph {
   /** 親から子の順 */
   nodes: GNode[];
   by: Map<Nuclide, GNode>;
-  /** 始めの核種から、割合の最も大きい枝をたどった主な道すじ */
+  /** 起点の核種から、割合の最も大きい分岐をたどった主な経路 */
   main: GNode[];
   /** 省く割合の下限 */
   cut: number;
 }
 
-/** r から始まる崩壊の枝分かれ。min は始めの核種から見た割合の下限で、これより少ない核種は省く */
+/** r から始まる崩壊の枝分かれ。min は起点の核種から見た割合の下限で、これより少ない核種は省く */
 export function graph(t: Table, r: Nuclide, min = 1e-3): Graph {
   const st = new Map<Nuclide, number>(),
     order: Nuclide[] = [];
@@ -65,7 +65,7 @@ export function graph(t: Table, r: Nuclide, min = 1e-3): Graph {
     depth = new Map([[r, 0]]),
     nodes: GNode[] = [],
     by = new Map<Nuclide, GNode>();
-  /* 後ろ向きの枝（循環）は追わない。idx が小さい核種へ戻る枝は、行き先を追えない枝として数える */
+  /* 後ろ向きの分岐（循環）は追わない。idx が小さい核種へ戻る分岐は、行き先を追えない分岐として数える */
   const fwd = (x: Nuclide, c: Nuclide | undefined): c is Nuclide =>
     !!c && (idx.get(c) ?? -1) > (idx.get(x) ?? Infinity);
   for (const x of order) {
@@ -147,7 +147,7 @@ export interface BNode {
 }
 
 /**
- * 時刻 t の原子の割合（始めの核種を 1 とする）を返す関数。崩壊定数ごとの指数の和（ベイトマンの式）で持つので、
+ * 時刻 t の原子の割合（起点の核種を 1 とする）を返す関数。崩壊定数ごとの指数の和（ベイトマンの式）で持つので、
  * 時間を刻まずに（数値積分をせずに）解ける。係数は崩壊定数の差で割るため、同じ崩壊定数が並ぶと割れない。
  * そこで崩壊定数を添字ごとに 10⁻⁵ ずつずらす近似にする（ずれは半減期の 10 万分の 1 の桁）
  */
@@ -194,13 +194,13 @@ export interface Sink {
 }
 
 const SINKS: readonly [Sink['key'], string, readonly [number, number, number], (n: GNode) => number][] = [
-  ['omit', 'その他（省略した枝）', [143, 149, 155], (n) => n.omitted],
+  ['omit', 'その他（省略した分岐）', [143, 149, 155], (n) => n.omitted],
   ['sf', '核分裂', [111, 181, 133], (n) => n.fission],
-  ['unknown', 'その他（崩壊先未追跡）', [173, 145, 183], (n) => n.untracked],
+  ['unknown', 'その他（崩壊先を追えない分岐）', [173, 145, 183], (n) => n.untracked],
 ];
 
 /**
- * 系列の核種と、系列の外へ出た原子（省いた枝・自発核分裂・行き先を追えない枝）の割合。
+ * 系列の核種と、系列の外へ出た原子（省いた分岐・自発核分裂・行き先を追えない分岐）の割合。
  * 外へ出た原子は、互いに別の吸収先として同じ連立方程式で解く。返す配列は nodes の順の後ろに sinks の順で並び、合計は 1
  */
 export function populations(g: Graph): { at: (t: number) => number[]; sinks: Sink[] } {
@@ -221,7 +221,7 @@ export function populations(g: Graph): { at: (t: number) => number[]; sinks: Sin
       if (portion(n) > 0) nodes[i].out.push({ to: r, p: portion(n) });
     });
   }
-  /* 枝の割合の丸め（合計が 1 から少しずれる）を親ごとに直す。省いた枝も分母に入れる */
+  /* 分岐の割合の丸め（合計が 1 から少しずれる）を親ごとに直す。省いた分岐も分母に入れる */
   for (const n of nodes) {
     const sum = n.out.reduce((v, e) => v + e.p, 0);
     if (sum) n.out = n.out.map((e) => ({ ...e, p: e.p / sum }));
@@ -230,7 +230,7 @@ export function populations(g: Graph): { at: (t: number) => number[]; sinks: Sin
   return {
     sinks,
     at: (t) => {
-      /* t = 0 では係数の打ち消しの誤差が残らないよう、始めの核種だけにする */
+      /* t = 0 では係数の打ち消しの誤差が残らないよう、起点の核種だけにする */
       if (t <= 0) return nodes.map((_, i) => (i === 0 ? 1 : 0));
       const p = solve(t),
         sum = p.reduce((a, b) => a + b, 0);
@@ -240,8 +240,8 @@ export function populations(g: Graph): { at: (t: number) => number[]; sinks: Sin
 }
 
 /**
- * 時間の帯の横軸。log(1 + t/τ) で配分し、τ は始めの核種の半減期の 1/8。右端は最も長い半減期の 16 倍。
- * 長い系列では、始めの核種の半減期 10 回分（log1p(80)）に横幅の 35 % 以上を割り当てる
+ * タイムラインの横軸。log(1 + t/τ) で配分し、τ は起点の核種の半減期の 1/8。右端は最も長い半減期の 16 倍。
+ * 長い系列では、起点の核種の半減期 10 回分（log1p(80)）に横幅の 35 % 以上を割り当てる
  */
 export class TimeAxis {
   readonly tau: number;
@@ -273,7 +273,7 @@ export class TimeAxis {
     return l <= P ? (f * l) / P : f + ((1 - f) * (l - P)) / (this.range - P);
   }
 
-  /** 「時刻の選択」の項目: [s, 名前]。半減期の 1・2・10 回分と、帯に入るきりのよい時刻 */
+  /** 「時刻の選択」の項目: [s, 名前]。半減期の 1・2・10 回分と、タイムラインに入るきりのよい時刻 */
   jumps(rootT: number): [number, string][] {
     const out: [number, string][] = [
       [rootT, '半減期 1 回分'],
@@ -316,9 +316,9 @@ export function summary(g: Graph): string {
     steps = [name(g.root)];
   if (counts.size) steps.push([...counts].map(([m, c]) => `${m} ${c} 回`).join('・'));
   if (g.main.length > 1) steps.push(name(end.r) + (end.r.k === 'S' ? '（安定）' : ''));
-  if (end.fission && end.untracked) steps.push(`${end.fissionName}・その他（崩壊先未追跡）`);
+  if (end.fission && end.untracked) steps.push(`${end.fissionName}・その他（崩壊先を追えない分岐）`);
   else if (end.fission) steps.push(end.fissionName);
-  else if (end.untracked) steps.push('崩壊先未追跡');
+  else if (end.untracked) steps.push('崩壊先を追えない分岐');
   else if (end.r.k !== 'S') steps.push(end.omitted ? '以降は省略' : '崩壊先不明');
   return steps.join(' → ');
 }
@@ -336,7 +336,7 @@ export function qValue(r: Nuclide, m: string, c: Nuclide | undefined): number | 
 export interface Atom {
   path: (Nuclide | undefined)[];
   times: number[];
-  /** 欄の中での位置のずれ（−0.5〜0.5）と、まとめて進むときの遅れ ms */
+  /** マスの中での位置のずれ（−0.5〜0.5）と、まとめて進むときの遅れ ms */
   x: number;
   y: number;
   delay: number;

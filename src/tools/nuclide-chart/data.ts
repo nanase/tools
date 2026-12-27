@@ -10,7 +10,7 @@ export type RawMode = [string, string, number | null];
 /** 核異性体: [m か n, 半減期の種類, 半減期 s, 半減期の表記, 励起エネルギーの表記, スピンとパリティ, 崩壊の型, 同位体比] */
 export type RawIso = [string, string, number | null, string, string, string, RawMode[], number | null];
 /**
- * nuclides.json の 1 行: [Z, N, 半減期の種類, 半減期 s, 半減期の表記, 崩壊の型, 崩壊の枝 [型, 割合, 仮定なら 1],
+ * nuclides.json の 1 行: [Z, N, 半減期の種類, 半減期 s, 半減期の表記, 崩壊の型, 崩壊の分岐 [型, 割合, 仮定なら 1],
  * 天然の同位体比 %, 質量超過 keV, 質量超過が推定なら 1, スピンとパリティ, 発見された年, 核異性体]
  */
 export type Row = [
@@ -29,7 +29,7 @@ export type Row = [
   RawIso[],
 ];
 
-/** 崩壊の枝。p は親から見た割合、g は割合を仮定した枝 */
+/** 崩壊の分岐。p は親から見た割合、g は割合を仮定した分岐 */
 export interface Branch {
   m: string;
   p: number;

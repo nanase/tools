@@ -1,5 +1,5 @@
 /**
- * しくみの枠の工程。絵は viewBox 0 0 160 86 の SVG の中身で、線と塗りの class は style.css の .gy-how にある:
+ * 「しくみ」のパネルの工程。図は viewBox 0 0 160 86 の SVG の中身で、線と塗りの class は style.css の .gy-how にある:
  * gy-em 空の縦穴、gy-wt 水、gy-h1〜gy-h3 温まった水（3 が最も熱い）、gy-rk 岩、gy-ar 矢印、gy-bb 泡、gy-jt 噴き上がる水、
  * gy-st 蒸気、gy-ax・gy-gd グラフの軸と目印、gy-bl・gy-old 沸点と前の沸点、gy-tp 水温、gy-ov 沸く範囲、gy-tx 文字（gy-tb 沸点・gy-tw 水温）。
  * 押すと動く部品には gy-k-* を付ける（動きは style.css の keyframes、決まりは styles/how.css）

@@ -1,11 +1,11 @@
-/** 図の部品の描き方（天体・矢印・縁の印・小さな絵の光）と、星の色の帯 */
+/** 図の部品の描き方（天体・矢印・縁のマーク・サムネイルの光）と、星の色のカラースケール */
 import { hexA } from './fmt';
 import { PAL, TAU } from './scenes';
 
 /** 文字（図の上。テーマによらない） */
 export const FONT = '11px system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif';
 
-/** 星の色の帯（速さ・密度・質量）。5 色の間を線形に補う */
+/** 星の色のカラースケール（速さ・密度・質量）。5 色の間を線形に補う */
 export const SPAL: Record<'speed' | 'dens' | 'mass', readonly (readonly [number, number, number])[]> = {
   speed: [
     [1.0, 0.3, 0.1],
@@ -37,7 +37,7 @@ const hexRGB = (h: string): [number, number, number] => {
 /** 天体の色（0〜1） */
 export const PALRGB = PAL.map(hexRGB);
 
-/** 帯の t（0〜1）の色を out[o..o+2] へ */
+/** カラースケールの t（0〜1）の色を out[o..o+2] へ */
 export function palAt(P5: (typeof SPAL)['speed'], t: number, out: Float32Array | number[], o: number): void {
   const u = Math.max(0, Math.min(0.9999, t)) * 4,
     k = u | 0,
@@ -86,7 +86,7 @@ function sprite(col: string): HTMLCanvasElement {
   return t;
 }
 
-/** 天体 1 つ。fx は光の面、ctx は上の面。star は恒星（光を大きく）、fixed は固定の印 */
+/** 天体 1 つ。fx は光の面、ctx は上の面。star は恒星（光を大きく）、fixed は固定のマーク */
 export function drawBody(
   ctx: CanvasRenderingContext2D,
   fx: CanvasRenderingContext2D,

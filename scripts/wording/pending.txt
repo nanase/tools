@@ -54,12 +54,6 @@ src/tools/b-tree/run.ts
 src/tools/b-tree/trace.ts
 src/tools/b-tree/underflow.ts
 # battery
-design/pages/battery.md
-src/tools/battery/SOURCES.md
-src/tools/battery/client.ts
-src/tools/battery/figure.ts
-src/tools/battery/how.ts
-src/tools/battery/kinds.ts
 # bifurcation
 design/pages/bifurcation.md
 src/tools/bifurcation/Theory.astro
@@ -107,10 +101,6 @@ src/tools/calculator/words.ts
 test/calculator.test.ts
 # cassette-tape
 # catalytic-warmer
-design/pages/catalytic-warmer.md
-src/tools/catalytic-warmer/client.ts
-src/tools/catalytic-warmer/paint.ts
-src/tools/catalytic-warmer/params.ts
 # cd
 # chord-progression
 # clustering
@@ -236,12 +226,6 @@ src/tools/fft/client.ts
 src/tools/fft/fig.ts
 src/tools/fft/style.css
 # film-development
-design/pages/film-development.md
-src/tools/film-development/SOURCES.md
-src/tools/film-development/camera.ts
-src/tools/film-development/client.ts
-src/tools/film-development/curve.ts
-test/film-development.test.ts
 # fir
 src/tools/fir/client.ts
 # floppy
@@ -291,21 +275,6 @@ src/tools/focusing-mask/state.ts
 src/tools/focusing-mask/style.css
 # game-sound
 # geyser
-design/pages/geyser.md
-scripts/geyser-regimes.ts
-src/pages/geyser.astro
-src/tools/geyser/Theory.astro
-src/tools/geyser/cases.ts
-src/tools/geyser/client.ts
-src/tools/geyser/how.ts
-src/tools/geyser/model.ts
-src/tools/geyser/onset.ts
-src/tools/geyser/overlay.ts
-src/tools/geyser/record.ts
-src/tools/geyser/regimes.ts
-src/tools/geyser/session.ts
-src/tools/geyser/view.ts
-test/geyser.test.ts
 # gif
 src/tools/gif/board.ts
 src/tools/gif/client.ts
@@ -401,12 +370,6 @@ src/tools/image-stabilizer/shoot.ts
 src/tools/image-stabilizer/stage.ts
 src/tools/image-stabilizer/subjects.ts
 # impact
-design/pages/impact.md
-src/pages/impact.astro
-src/tools/impact/Theory.astro
-src/tools/impact/client.ts
-src/tools/impact/params.ts
-src/tools/impact/style.css
 # ir-remote
 design/pages/ir-remote.md
 src/tools/ir-remote/SOURCES.md
@@ -426,10 +389,6 @@ src/tools/jpeg/client.ts
 src/tools/jpeg/params.ts
 src/tools/jpeg/style.css
 # jupiter
-scripts/jupiter-maps.ts
-scripts/jupiter-moons.ts
-src/tools/jupiter/SOURCES.md
-src/tools/jupiter/client.ts
 # kalman
 src/pages/kalman.astro
 src/tools/kalman/Theory.astro
@@ -490,11 +449,6 @@ src/tools/mandelbrot/steps.ts
 src/tools/mandelbrot/style.css
 test/mandelbrot.test.ts
 # maxwell-demon
-design/pages/maxwell-demon.md
-src/tools/maxwell-demon/Theory.astro
-src/tools/maxwell-demon/client.ts
-src/tools/maxwell-demon/fig.ts
-src/tools/maxwell-demon/params.ts
 # monty-hall
 design/pages/monty-hall.md
 src/pages/monty-hall.astro
@@ -505,16 +459,6 @@ src/tools/monty-hall/lab.ts
 src/tools/monty-hall/map.ts
 src/tools/monty-hall/stage.ts
 # moon
-scripts/moon-eclipses.ts
-scripts/moon-features.ts
-scripts/moon-textures.ts
-src/pages/moon.astro
-src/tools/moon/SOURCES.md
-src/tools/moon/Theory.astro
-src/tools/moon/client.ts
-src/tools/moon/style.css
-test/moon-features-retry.test.ts
-test/moon-saved-site.test.ts
 # movable-bridge
 design/pages/movable-bridge.md
 src/tools/movable-bridge/SOURCES.md
@@ -553,13 +497,6 @@ src/tools/music-siren/slice.ts
 src/tools/music-siren/spec.ts
 src/tools/music-siren/stage.ts
 # n-body
-design/pages/n-body.md
-src/tools/n-body/SOURCES.md
-src/tools/n-body/Theory.astro
-src/tools/n-body/client.ts
-src/tools/n-body/field.ts
-src/tools/n-body/style.css
-src/tools/n-body/view.ts
 # network-topology
 design/pages/network-topology.md
 src/tools/network-topology/Theory.astro
@@ -573,15 +510,6 @@ src/tools/normal-map/how.ts
 src/tools/normal-map/style.css
 test/normal-map-image-file.test.ts
 # nuclide-chart
-design/pages/nuclide-chart.md
-scripts/nuclide-chart.ts
-src/tools/nuclide-chart/Theory.astro
-src/tools/nuclide-chart/chart.ts
-src/tools/nuclide-chart/client.ts
-src/tools/nuclide-chart/decay.ts
-src/tools/nuclide-chart/format.ts
-src/tools/nuclide-chart/style.css
-src/tools/nuclide-chart/terrain.ts
 # organ
 design/pages/organ.md
 src/pages/organ.astro
@@ -640,12 +568,6 @@ src/tools/pendulum-clock/sfx-tick.ts
 test/pendulum-clock-save.test.ts
 test/pendulum-clock.test.ts
 # periodic-table
-design/pages/periodic-table.md
-src/tools/periodic-table/client.ts
-src/tools/periodic-table/data.ts
-src/tools/periodic-table/elements.ts
-src/tools/periodic-table/modes.ts
-src/tools/periodic-table/style.css
 # piano
 design/pages/piano.md
 src/pages/piano.astro
@@ -718,13 +640,6 @@ design/pages/prism-lens.md
 src/tools/prism-lens/client.ts
 src/tools/prism-lens/params.ts
 # proper-motion
-design/pages/proper-motion.md
-scripts/proper-motion.ts
-src/pages/proper-motion.astro
-src/tools/proper-motion/SOURCES.md
-src/tools/proper-motion/client.ts
-src/tools/proper-motion/how.ts
-src/tools/proper-motion/style.css
 # qr-code
 src/pages/qr-code.astro
 src/tools/qr-code/client.ts
@@ -806,10 +721,6 @@ src/tools/sampling-theorem/fig.ts
 src/tools/sampling-theorem/params.ts
 src/tools/sampling-theorem/signal.ts
 # saturn
-scripts/saturn-moons.ts
-scripts/saturn-rings.ts
-src/tools/saturn/SOURCES.md
-src/tools/saturn/client.ts
 # scales
 # scientific-calculator
 design/pages/scientific-calculator.md
@@ -833,21 +744,6 @@ src/tools/signal-intersection/client.ts
 src/tools/signal-intersection/how.ts
 src/tools/signal-intersection/timeline.ts
 # siphon
-design/pages/siphon.md
-src/pages/siphon.astro
-src/tools/siphon/Theory.astro
-src/tools/siphon/client.ts
-src/tools/siphon/cup.ts
-src/tools/siphon/fig.ts
-src/tools/siphon/gap.ts
-src/tools/siphon/how.ts
-src/tools/siphon/model.ts
-src/tools/siphon/nature.ts
-src/tools/siphon/params.ts
-src/tools/siphon/scenes.ts
-src/tools/siphon/section.ts
-src/tools/siphon/sim.ts
-src/tools/siphon/solid.ts
 # sky-color
 design/pages/sky-color.md
 src/tools/sky-color/SOURCES.md
@@ -857,25 +753,8 @@ src/tools/sky-color/client.ts
 src/tools/sky-color/night.ts
 src/tools/sky-color/photo.ts
 # snow-crystal
-design/pages/snow-crystal.md
-src/pages/snow-crystal.astro
-src/tools/snow-crystal/client.ts
-src/tools/snow-crystal/how.ts
-src/tools/snow-crystal/params.ts
 # solar
-design/pages/solar.md
-scripts/solar-data.ts
-src/tools/solar/SOURCES.md
-src/tools/solar/ball.ts
-src/tools/solar/client.ts
-src/tools/solar/model.ts
-src/tools/solar/style.css
-src/tools/solar/top-parts.ts
 # solar-eclipse
-design/pages/solar-eclipse.md
-src/tools/solar-eclipse/Theory.astro
-src/tools/solar-eclipse/client.ts
-src/tools/solar-eclipse/style.css
 # sort
 design/pages/sort.md
 src/tools/sort/client.ts
@@ -917,10 +796,6 @@ src/tools/suikinkutsu/SOURCES.md
 src/tools/suikinkutsu/client.ts
 src/tools/suikinkutsu/how.ts
 # sunrise
-src/pages/sunrise.astro
-src/tools/sunrise/client.ts
-src/tools/sunrise/map.ts
-src/tools/sunrise/sky.ts
 # svg-theme-checker
 design/pages/svg-theme-checker.md
 src/tools/svg-theme-checker/client.ts
@@ -956,10 +831,6 @@ src/tools/thunder/client.ts
 src/tools/thunder/params.ts
 src/tools/thunder/style.css
 # tide
-design/pages/tide.md
-src/tools/tide/client.ts
-src/tools/tide/how.ts
-src/tools/tide/sky.ts
 # timer555
 design/pages/timer555.md
 src/tools/timer555/board/labels.ts

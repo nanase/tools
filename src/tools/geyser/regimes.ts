@@ -1,6 +1,6 @@
 /**
  * 熱と水の量の組み合わせごとの、温泉の種類と噴出の間隔。
- * 格子点の値は scripts/geyser-regimes.ts が模型を動かして測り、regimes.json に置く。間の値は格子点から補う
+ * 格子点の値は scripts/geyser-regimes.ts がモデルを動かして測り、regimes.json に置く。間の値は格子点から補う
  */
 import { clamp } from '@lib/num/clamp';
 import { CELLS, HEAT, INFLOW, KINDS, type Kind } from './range';

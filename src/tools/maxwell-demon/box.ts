@@ -165,7 +165,7 @@ export function drawBox(c: HTMLCanvasElement, gas: Gas): void {
     },
     spots = list.map(at);
 
-  /* 悪魔、目から伸びる線、見ている分子、その印、番号の順に重ねる */
+  /* 悪魔、目から伸びる線、見ている分子、そのマーク、番号の順に重ねる */
   const poses = spots.map((q, j) => {
     const L = fresh[j];
     return poseOf(gas, j, L ? px[L.i] - q.x : 0, L ? py[L.i] - q.y - EYE_Y * q.k : 0, !!L);
@@ -269,7 +269,7 @@ function door(g: G, gas: Gas, j: number, X: Map1, Y: Map1, s: number, wh: number
   }
 }
 
-/** 悪魔の目から分子の印へ引く線。測っていることを示す。a は濃さ */
+/** 悪魔の目から分子のマークへ引く線。測っていることを示す。a は濃さ */
 function gaze(g: G, x: number, y: number, tx: number, ty: number, r: number, a: number): void {
   const l = Math.hypot(tx - x, ty - y),
     dx = (tx - x) / l,

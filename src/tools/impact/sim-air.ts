@@ -23,7 +23,7 @@ export function createAir(p: SimParams, body: Body) {
     atmH = p.atmH,
     airRho = p.airRho,
     yTop = y0 + (NY - 5) * dx,
-    /* 飛ぶ物の大きさ（大気の抵抗に効く） */
+    /* 飛ぶ物の大きさ（大気の抵抗を決める） */
     ejS = Math.max(D / 300, 0.5);
 
   /* 細かい噴出物: 放出の位置を体積 ∝ x³ から選び、速度と放出の時刻を式で決める */

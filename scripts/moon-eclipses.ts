@@ -1,9 +1,9 @@
 /**
  * 月のページの月食の一覧（public/moon/eclipses.json）を、NASA の五千年月食目録から作る。
  *
- *   bun run data:moon-eclipses [置き場]
+ *   bun run data:moon-eclipses [保存先]
  *
- * 置き場（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-moon）に
+ * 保存先（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-moon）に
  * 5MKLEcatalog.txt がなければダウンロードする。1900〜2100 年の月食を、日付の順に 1 件 1 行で書く。
  * 1 件は [年, 月, 日, 食の最大の時刻（TD、0 時からの秒）, ΔT [s], サロス番号, 種類, γ,
  *   半影食分, 本影食分, 半影食の時間, 部分食の時間, 皆既食の時間]。時間は分で、ない食は null。

@@ -54,7 +54,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (v) => String(v), step: (v) => String(v), text: (v) => `${v} 個` },
-    bad: '数を入れてください（例 20）',
+    bad: '数値を入力してください（例: 20）。',
     pre: [
       [1, '1'],
       [20, '20'],
@@ -77,7 +77,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (v) => sig(v, 3), step: (v) => sig(v, 3), text: (v) => `${sig(v, 3)} m/s` },
-    bad: '数を入れてください（例 350）',
+    bad: '数値を入力してください（例: 350）。',
     pre: [
       [200, '200'],
       [350, '350'],
@@ -100,7 +100,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (v) => sig(v, 3), step: (v) => sig(v, 3), text: (v) => `${sig(v, 3)} %` },
-    bad: '数を入れてください（例 22）',
+    bad: '数値を入力してください（例: 22）。',
     pre: [
       [10, '10'],
       [22, '22'],
@@ -123,7 +123,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (v) => sig(v, 3), step: (v) => sig(v, 3), text: (v) => `${sig(v, 3)} %` },
-    bad: '数を入れてください（例 20）',
+    bad: '数値を入力してください（例: 20）。',
     pre: [
       [0, 'なし'],
       [10, '10'],
@@ -146,7 +146,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (v) => sig(v, 4), step: (v) => sig(v, 4), text: (v) => `${sig(v, 4)} K` },
-    bad: '数を入れてください（例 600）',
+    bad: '数値を入力してください（例: 600）。',
     pre: [
       [300, '300'],
       [600, '600'],
@@ -159,7 +159,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     nm: '記憶の容量',
     sym: '',
     name: '記憶の容量',
-    sub: '悪魔 1 匹の容量。満杯なら次の判断の前に全部を消去。1 ビットなら判断のたびに消去',
+    sub: '悪魔 1 匹の容量。満杯なら次の判断の前にすべて消去。1 ビットなら判断のたびに消去',
     unit: 'ビット',
     min: 1,
     max: 4096,
@@ -172,7 +172,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (v) => String(v), step: (v) => String(v), text: (v) => `${v} ビット` },
-    bad: '数を入れてください（例 4）',
+    bad: '数値を入力してください（例: 4）。',
     pre: [
       [1, '1'],
       [4, '4'],
@@ -182,9 +182,9 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
   },
   {
     k: 'speed',
-    nm: '再生の速さ',
+    nm: '再生速度',
     sym: '',
-    name: '再生の速さ',
+    name: '再生速度',
     sub: '実際の時間に対する割合',
     unit: '%',
     min: 10,
@@ -198,7 +198,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (v) => String(v), step: (v) => String(v), text: (v) => `${v} %` },
-    bad: '数を入れてください（例 25）',
+    bad: '数値を入力してください（例: 25）。',
     pre: [
       [25, '25'],
       [50, '50'],

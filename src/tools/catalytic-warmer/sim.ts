@@ -67,7 +67,7 @@ const vapour = (T: number): number => {
 const VAPOUR_60 = vapour(60);
 
 /**
- * 触媒の温度 T での発熱 [W]。反応・酸素の供給・ベンジンの供給の 3 つで決まり、遅いものほど強く効く。
+ * 触媒の温度 T での発熱 [W]。反応・酸素の供給・ベンジンの供給の 3 つで決まり、遅いものほど強く影響する。
  * Tb は本体の温度、x は酸素の割合、fuel はベンジンの残り [mL]
  */
 export function heatGen(T: number, Tb: number, x: number, fuel: number): number {

@@ -14,7 +14,7 @@ import Theory from '../tools/catalytic-warmer/Theory.astro';
 const MOVE = `if(matchMedia('${BREAKPOINTS['--not-pc']}').matches)document.getElementById('cw-ctl-at').append(document.getElementById('cw-ctl'))`;
 ---
 <ToolLayout id="catalytic-warmer" note="公表された温度と持続時間に合わせた簡略な計算です。反応中のカイロを実際に袋へ入れると、袋が溶けたり、残ったベンジンに引火したりするおそれがあります。">
-  <Fragment slot="desc">ベンジンの蒸気が白金の上で酸素と結び付き、炎を出さずに温まるカイロです。袋に入れたり冷やしたりして反応が続く条件を確かめられます。</Fragment>
+  <Fragment slot="desc">ベンジンの蒸気が白金の上で酸素と結び付き、炎を出さずに温まるカイロです。袋に入れたり冷やしたりして、反応が続く条件を調べられます。</Fragment>
 
   <div class="tgrid" id="cw">
     <div class="cw-top">
@@ -69,7 +69,7 @@ const MOVE = `if(matchMedia('${BREAKPOINTS['--not-pc']}').matches)document.getEl
 
       <Panel hid="hd-surf" title="触媒の表面" class="cw-surfp">
         <div class="cw-surf" id="cw-surf-w">
-          <canvas id="cw-surf" role="img" aria-label="触媒の表面で分子が組み変わる様子"></canvas>
+          <canvas id="cw-surf" role="img" aria-label="触媒の表面で原子が組み換わる様子"></canvas>
           <div class="cw-no" id="cw-no" hidden>
             <b>触媒は使わない</b>
             <span class="cw-eq">4 Fe + 3 O<sub>2</sub> + 6 H<sub>2</sub>O → 4 Fe(OH)<sub>3</sub></span>

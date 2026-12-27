@@ -299,7 +299,7 @@ export function drawGraph(c: HTMLCanvasElement, f: GraphFig): { left: number; ri
       });
     }
   }
-  /* 今の印と再生位置 */
+  /* 今のマークと再生位置 */
   if (f.now >= f.x0 && f.now <= f.x1) {
     const xt = X(f.now);
     g.strokeStyle = COL.ink;

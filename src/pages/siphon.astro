@@ -14,7 +14,7 @@ const playIcon =
   '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg>';
 ---
 <ToolLayout id="siphon">
-  <Fragment slot="desc">管でいったん高い所へ上げてから、低い所へ水を流す仕組みです。身近な道具と、数時間おきに湧き出す冷泉を同じ模型で動かします。</Fragment>
+  <Fragment slot="desc">水を管でいったん高い所へ上げてから低い所へ流す仕組みです。身近な道具と数時間おきに湧き出す冷泉を同じモデルで動かします。</Fragment>
 
   <div class="tgrid sf-grid" id="sf">
     <div class="sf-main">
@@ -46,7 +46,7 @@ const playIcon =
           <button type="button" class="tp-pp on" id="sf-pp" title="一時停止" aria-label="一時停止" set:html={playIcon} />
           <span class="sf-clock" id="sf-t" aria-live="off"></span>
           <div class="sf-acts" id="sf-acts"></div>
-          <div class="seg sf-sp" id="sf-sp" role="group" aria-label="再生の速さ" data-nosave></div>
+          <div class="seg sf-sp" id="sf-sp" role="group" aria-label="再生速度" data-nosave></div>
         </div>
       </Panel>
 

@@ -17,12 +17,12 @@ import Theory from '../tools/moon/Theory.astro';
 const WD = ['日', '月', '火', '水', '木', '金', '土'];
 ---
 <ToolLayout id="moon" note="月の位置は Meeus の式、標高は NASA LRO LOLA（PDS、NASA's Scientific Visualization Studio の CGI Moon Kit）、色は NASA's Scientific Visualization Studio の CGI Moon Kit、地名は IAU/USGS の惑星地名辞典と Wikipedia（CC BY-SA 4.0）、月食は Eclipse Predictions by Fred Espenak (NASA's GSFC)、本影の色は Mallama (2022) を加工して作成。地球照の明るさは推定です。">
-  <Fragment slot="desc">選んだ日時と観測地から見た月を、Meeus の式で計算した位置と、月の自転の向きから描きます。月面の色と標高は NASA の月探査機 LRO のデータで、欠け際ではクレーターの縁や山が影を落とします。満ち欠け・秤動（見える面のゆれ）・距離の変化、月カレンダー、月食の赤銅色も見られます。</Fragment>
+  <Fragment slot="desc">選んだ日時に観測地から見える月を、Meeus の式で計算した位置と月の自転の向きから描きます。月面の色と標高は NASA の月探査機 LRO のデータで、欠け際ではクレーターの縁や山が影を落とします。満ち欠け・秤動（見える面のゆれ）・距離の変化、月カレンダー、月食の赤銅色も見られます。</Fragment>
   <div class="tgrid" data-l="own">
 
     <Panel hid="hd-moon" title="東京から見た月" class="a-moon" fixed>
       <div slot="aux" class="seg" id="p-or" role="group" aria-label="画面の向き"><button type="button" data-v="zenith" aria-pressed="false" title="空で見える向き">天頂<span class="w">が上</span></button><button type="button" data-v="moon" aria-pressed="true">月の北<span class="w">が上</span></button><button type="button" data-v="sky" aria-pressed="false" title="望遠鏡の写真の向き">天の北<span class="w">が上</span></button></div>
-      <LedToggle slot="aux" id="play" label="早送り" title="時刻の早送り（表示の設定の速さ）" />
+      <LedToggle slot="aux" id="play" label="早送り" title="時刻を早送り（速さは「表示の設定」で変更）" />
       <div class="bigclock">
         <button type="button" class="nowbtn" id="nowbtn" aria-pressed="true" title="現在の日時へ（時計に合わせて進行）"><span class="led on" id="nowLed" aria-hidden="true"></span>現在</button>
         <span class="clk"><span id="clk">—</span><small id="clkz">JST</small></span>
@@ -34,7 +34,7 @@ const WD = ['日', '月', '火', '水', '木', '金', '土'];
         <span class="st">高度 · 方位<b id="o-altaz">—</b></span>
       </div>
       <div class="vw mview" id="mview">
-        <canvas id="mc" role="img" aria-label="観測地から見た月。押すとその場所を拡大する"></canvas>
+        <canvas id="mc" role="img" aria-label="観測地から見た月。クリックした位置を拡大する"></canvas>
         <div class="mlabs" id="labs" aria-hidden="true"></div>
         <span class="zframe" id="zframe" hidden></span>
         <svg class="lead" id="lead" aria-hidden="true" style="display:none"><path id="leadP"></path></svg>
@@ -47,11 +47,11 @@ const WD = ['日', '月', '火', '水', '木', '金', '土'];
         <div class="lab b" id="v-lab2"></div>
         <p class="vmsg" id="v-msg" hidden></p>
         <Busy id="v-busy" text="読み込み中…" center />
-        <div class="vctl" role="group" aria-label="表示の拡大・縮小"><button type="button" class="vbtn" id="vout" aria-label="縮小" title="縮小（ホイール・2 本指でも）">−</button><span class="vz" id="vzoom">×1.00</span><button type="button" class="vbtn" id="vin" aria-label="拡大" title="拡大（ホイール・2 本指でも）">＋</button><button type="button" class="vbtn" id="vreset" hidden>もとに戻す</button><FsButton id="v-fs" /></div>
+        <div class="vctl" role="group" aria-label="表示の拡大・縮小"><button type="button" class="vbtn" id="vout" aria-label="縮小" title="縮小（ホイール・2 本指でも）">−</button><span class="vz" id="vzoom">×1.00</span><button type="button" class="vbtn" id="vin" aria-label="拡大" title="拡大（ホイール・2 本指でも）">＋</button><button type="button" class="vbtn" id="vreset" hidden>元の表示</button><FsButton id="v-fs" /></div>
       </div>
       <div class="month">
         <div class="phrow" id="phrow"></div>
-        <svg class="tsv" id="band" viewBox="0 -24 1000 146" role="slider" tabindex="0" aria-label="日時（1 か月の帯の上を押して動かす）" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0"></svg>
+        <svg class="tsv" id="band" viewBox="0 -24 1000 146" role="slider" tabindex="0" aria-label="日時（1 か月のタイムラインをドラッグして変更）" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0"></svg>
       </div>
       <div class="tstep">
         <div class="tchips" id="keys" role="group" aria-label="主な日時"></div>
@@ -59,8 +59,8 @@ const WD = ['日', '月', '火', '水', '木', '金', '土'];
       </div>
       <More id="g-view" title="表示の設定"><div class="ana2">
         <div class="ptab">
-          <ChoiceRow k="lab" name="地名" long sub="欠け際の近く: 日の当たる側で欠け際から 20° 以内のクレーターと海（NASA SVS の Dial-A-Moon の決め方） · 夜の側はなし" choices={[['near', '欠け際の近く'], ['all', '大きなもの'], ['off', 'なし']]} value="near" />
-          <ChoiceRow k="br" name="明るさ" sub="肉眼: 明るい縁を満月に合わせ、月食で少し慣れた明るさ · カメラ: 月食でも同じ明るさ · 物理: 満月の明るさに固定（欠けると暗い）" choices={[['eye', '肉眼'], ['camera', 'カメラ'], ['phys', '物理']]} value="eye" />
+          <ChoiceRow k="lab" name="地名" long sub="欠け際の近く: 日の当たる側で欠け際から 20° 以内のクレーターと海（NASA SVS の Dial-A-Moon の決め方） · 夜の側の地名は表示しない" choices={[['near', '欠け際の近く'], ['all', '大きなもの'], ['off', 'なし']]} value="near" />
+          <ChoiceRow k="br" name="明るさ" sub="肉眼: 明るい縁を満月の明るさに合わせ、月食では目が少し慣れたときの明るさにする · カメラ: 月食でも同じ明るさ · 満月基準: 満月の明るさに固定（欠けると暗い）" choices={[['eye', '肉眼'], ['camera', 'カメラ'], ['phys', '満月基準']]} value="eye" />
           <ChoiceRow k="es" name="地球照" sub="欠けた側を照らす地球の光 · 肉眼とカメラでは 30 倍に強調" choices={[['on', 'あり'], ['off', 'なし']]} value="on" />
         </div>
         <div class="ptab">
@@ -87,12 +87,12 @@ const WD = ['日', '月', '火', '水', '木', '金', '土'];
           <button type="button" class="evbtn" id="mapbtn" aria-expanded="false" aria-controls="mapbox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"></path><path d="M9 4v14M15 6v14"></path></svg>地図で選択</button>
         </div>
         <p class="msg sr-empty" id="loc-msg" aria-live="polite"></p>
-        <div class="mapbox" id="mapbox" hidden><canvas id="map" width="720" height="360" role="img" aria-label="世界地図。押した地点を観測地にする"></canvas></div>
+        <div class="mapbox" id="mapbox" hidden><canvas id="map" width="720" height="360" role="img" aria-label="世界地図。クリックした地点を観測地にする"></canvas></div>
         <div class="locnow"><b id="loc-name"></b><span id="loc-coord"></span></div>
         <More id="g-loc" title="緯度・経度で指定"><div class="ptab"><ParamRow d={LAT} /><ParamRow d={LON} /><ParamRow d={ELEV} /></div></More>
       </Panel>
 
-      <Panel hid="hd-out" title="今夜の月" class="a-out">
+      <Panel hid="hd-out" title="この日の月" class="a-out">
         <dl class="metrics">
           <div class="m m-main"><dt>月齢</dt><dd><span id="o-mage">—</span><span class="m-sub" id="o-msub"></span></dd></div>
           <div class="m"><dt>月の出</dt><dd id="o-rise">—</dd></div>

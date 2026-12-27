@@ -1,5 +1,5 @@
 /**
- * しくみの枠の工程。絵は viewBox 0 0 150 84 の SVG で、線と塗りの class は style.css の .bd-how にある:
+ * 「しくみ」のパネルの工程。図は viewBox 0 0 150 84 の SVG で、線と塗りの class は style.css の .bd-how にある:
  * bd-e 電子、bd-i イオン、bd-n・bd-q 負極と正極、bd-w 導線、bd-tx 文字。
  * 押すと動く部品には bd-k-* を付ける（動きは style.css の keyframes、決まりは styles/how.css）
  */
@@ -110,7 +110,7 @@ export const STEPS: readonly HowStep[] = [
   {
     h: 'イオンは中を動く',
     fig: svg(inside),
-    p: '電解質をイオンが動き、両極に生まれる電荷のかたよりを打ち消します。',
+    p: '電解質をイオンが動き、両極に生まれる電荷の偏りを打ち消します。',
     sub: 'イオンが止まると、電子の流れも止まります。',
     anim: 4,
   },
@@ -132,7 +132,7 @@ export const STEPS: readonly HowStep[] = [
     h: '充電',
     fig: svg(charging),
     p: '電流を逆向きに流すと、リチウムイオンが正極から黒鉛の層の間へ戻ります。',
-    sub: '乾電池は極の物質が元の形に戻らず、充電できません。',
+    sub: '乾電池は極の物質が元に戻らず、充電できません。',
     anim: 4,
   },
 ];

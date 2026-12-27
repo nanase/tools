@@ -1,4 +1,4 @@
-/** 間欠泉のページの入口。条件の選択・模型の進行・断面図・地図・記録をつなぐ */
+/** 間欠泉のページのエントリポイント。条件の選択・モデルの進行・断面図・地図・記録をつなぐ */
 import { watchGLLoss } from '@lib/gfx/context-loss';
 import { initToolPage } from '@lib/page/tool-page';
 import { widthQuery } from '@lib/ui/breakpoints';
@@ -155,7 +155,7 @@ function showSpot(): void {
   setText('#gy-kd', kind ? KIND_WORDS[kind].text : !chosen.side ? NO_SIDE : picked ? CASES[picked].note : '');
   setText(
     '#gy-note',
-    kind ? '点をドラッグして条件を変更。色と時間は噴出の間隔' : 'この条件には地図の区分が当てはまらない',
+    kind ? '点をドラッグして条件を変更。色と時間は噴出の間隔' : 'この条件には地図の区分が当てはまりません',
   );
   chart.classList.toggle('gy-dim', !kind);
   spots.set(SPOTS.find((s) => kind && near(s.inflow, inflow) && near(s.heat, heat))?.v ?? ('' as Kind));
@@ -327,7 +327,7 @@ async function openScene(): Promise<void> {
   scene = s;
   dirty = true;
 }
-openScene().catch((e: unknown) => gl.fail(e, 'このブラウザでは断面図を表示できません（WebGL2 が必要です）'));
+openScene().catch((e: unknown) => gl.fail(e, 'このブラウザでは WebGL2 を使えないため、断面図を表示できません。'));
 
 const labels = $$('.gy-lb', fig),
   whys = $$('.gy-why', stage).map((el) => ({ under: el.classList.contains('gy-under'), text: $$('p', el) }));
@@ -433,7 +433,7 @@ frameLoop(
   { maxDt: FRAME_S },
 ).start();
 
-/* 図が画面の外にある間は描かない。模型は進める */
+/* 図が画面の外にある間は描かない。モデルは進める */
 new IntersectionObserver((es) => {
   shown = es[es.length - 1].isIntersecting;
   dirty = true;

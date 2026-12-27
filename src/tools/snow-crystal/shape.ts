@@ -57,7 +57,7 @@ function combined(history: readonly Moment[]): Shape | undefined {
 
 /** 今の形だけから決める名前 */
 function single({ r, z, t, measure: m }: Crystal): Shape {
-  if (Math.max(r, z) < 6 || !m.area) return S('氷の芽', '六角柱の小さな結晶');
+  if (Math.max(r, z) < 6 || !m.area) return S('氷晶', '六角柱の小さな結晶');
   const tall = (2 * z + 1) / (2 * r + 1),
     /* 外接する六角形に占める面積・縁の入り組み・中の空いた割合 */
     fill = m.area / (3 * r * (r + 1) + 1),

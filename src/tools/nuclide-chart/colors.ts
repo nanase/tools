@@ -1,5 +1,5 @@
 /**
- * 欄の色分け（崩壊の種類・半減期・核子あたりの結合エネルギー・発見された年）と凡例。色は design/pages/nuclide-chart.md の「色」
+ * マスの色分け（崩壊の種類・半減期・核子あたりの結合エネルギー・発見された年）と凡例。色は design/pages/nuclide-chart.md の「色」
  */
 import { type Group, grp, type Nuclide } from './data';
 import { YEAR } from './format';
@@ -14,7 +14,7 @@ export const MODES: readonly (readonly [Mode, string])[] = [
   ['year', '発見された年'],
 ];
 
-/** 崩壊の種類の欄の色（どちらの配色でも同じ） */
+/** 崩壊の種類のマスの色（どちらの配色でも同じ） */
 export const CM: Readonly<Record<Exclude<Group, 'S'>, string>> = {
   'B-': '#8dbbe8',
   'B+': '#f2a7a4',
@@ -24,7 +24,7 @@ export const CM: Readonly<Record<Exclude<Group, 'S'>, string>> = {
   n: '#86d3cc',
   U: '#d9dcd5',
 };
-/** 矢印・路線・印の濃い色（明るい配色・暗い配色） */
+/** 矢印・路線・マークの濃い色（明るい配色・暗い配色） */
 const DEEP: Readonly<Record<Group, string>> = {
   'B-': '#2b6cb0',
   'B+': '#c0473f',
@@ -47,7 +47,7 @@ const DEEP_D: Readonly<Record<Group, string>> = {
 };
 export const deep = (g: Group, dark: boolean): string => (dark ? DEEP_D : DEEP)[g];
 
-/** 値の分からない欄の色 */
+/** 値の分からないマスの色 */
 export const UNKNOWN = '#b9beb8';
 
 export const GROUPS: readonly (readonly [Group, string])[] = [
@@ -84,10 +84,10 @@ export const halfT = (s: number): number => (Math.log10(s) - HALF_RANGE[0]) / (H
 const lum = (c: RGB): number => (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
 /** 面の色（site.css の --surface） */
 export const surface = (dark: boolean): RGB => (dark ? [26, 30, 33] : [250, 251, 248]);
-/** 安定な核種の欄の色 */
+/** 安定な核種のマスの色 */
 export const stableColor = (dark: boolean): RGB => (dark ? [240, 242, 236] : [43, 50, 56]);
 
-/** 欄の色 */
+/** マスの色 */
 export function rgb(r: Nuclide, mode: Mode, dark: boolean): RGB {
   if (mode === 'half')
     return r.k === 'S' ? stableColor(dark) : r.s == null ? hex(UNKNOWN) : (dark ? R_HALF_D : R_HALF)(halfT(r.s));
@@ -109,11 +109,11 @@ export const fg = (c: RGB): string => (lum(c) > 0.55 ? '#15191c' : '#fbfcf9');
 
 const rampOf = (mode: Mode, dark: boolean) =>
   mode === 'half' ? (dark ? R_HALF_D : R_HALF) : mode === 'bind' ? R_BIND : R_YEAR;
-/** 凡例の帯のグラデーション */
+/** 凡例のカラースケールのグラデーション */
 export const rampCss = (mode: Mode, dark: boolean): string =>
   `linear-gradient(90deg,${Array.from({ length: 13 }, (_, i) => css(rampOf(mode, dark)(i / 12))).join(',')})`;
 
-/** 凡例の見本 [色, 名前] と帯 */
+/** 凡例の色見本 [色, 名前] とカラースケール */
 export type LegendItem =
   | { kind: 'swatch'; color: string; label: string }
   | { kind: 'tri'; a: string; b: string; label: string }
@@ -125,7 +125,7 @@ export function legendItems(mode: Mode, dark: boolean): LegendItem[] {
   if (mode === 'decay')
     return [
       ...GROUPS.map(([g, t]) => sw(g === 'S' ? css(stableColor(dark)) : CM[g], t)),
-      { kind: 'tri', a: CM['B-'], b: CM.A, label: '欄の右下の三角形（分岐比が 2 番目の崩壊）' },
+      { kind: 'tri', a: CM['B-'], b: CM.A, label: 'マスの右下の三角形（分岐比が 2 番目の崩壊）' },
     ];
   if (mode === 'half') {
     const T: [number, string][] = [

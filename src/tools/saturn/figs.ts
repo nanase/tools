@@ -30,7 +30,7 @@ export function orbitSat(o: OrbitSatOpt): string {
   const c = 150;
   const h: string[] = [];
   const [ux, uy] = o.sun;
-  /* 土星の影: 幅が土星の直径の帯。対数の図では外へ行くほど細い */
+  /* 土星の影: 幅が土星の直径の範囲。対数の図では外へ行くほど細い */
   const ang = Math.atan2(-uy, -ux);
   const side = (sgn: number) => {
     const pts: string[] = [];
@@ -105,7 +105,7 @@ export interface TiltOpt {
   pts: [number, number, number][];
   /** 目盛りの年の間隔 */
   every: number;
-  /** 印（地球が環の面を横切る時） */
+  /** マーク（地球が環の面を横切る時） */
   marks: number[];
 }
 

@@ -14,7 +14,7 @@ const txt = (x: number, y: number, s: string, c = '') =>
 const late = (body: string, k = 'sf-k-late') => `<g class="${k}">${body}</g>`;
 /** 始めから順に引かれる線（長さを 1 にして破線で隠す） */
 const draw = (c: string, d: string) => `<path class="${c} sf-k-draw" pathLength="1" d="${d}"/>`;
-/** 図ごとに名前の違う、上から下への水の色の移り変わり */
+/** 図ごとに名前の違う、上から下への水の色の変化 */
 const svg = (n: number, body: (water: string) => string) =>
   `<svg class="sf-mini" viewBox="0 0 188 120" aria-hidden="true"><defs><linearGradient id="sf-hw-g${n}" x2="0" y2="1"><stop class="sf-hw-g0" offset="0"/><stop class="sf-hw-g1" offset="1"/></linearGradient></defs>${body(`style="fill:url(#sf-hw-g${n})"`)}</svg>`;
 
@@ -167,7 +167,7 @@ export const HOW: readonly HowStep[] = [
   { h: '呼び水', fig: PRIME, anim: 4.5, p: '管を水に沈めるなどして、最初に管の中を水で満たします。' },
   { h: '落差', fig: HEAD, anim: 4, p: '上の水面から出口までの落差が大きいほど、水は速く流れます。' },
   { h: '頂上の負圧', fig: NEG, anim: 4.5, p: '水面より高い管の頂上では、水の圧力が大気圧より低くなります。' },
-  { h: '限界の高さ', fig: LIMIT, anim: 4, p: '管の高さが限界を超えると、頂上で水が沸騰して水柱が二つに分かれます。' },
+  { h: '限界の高さ', fig: LIMIT, anim: 4, p: '管の高さが限界を超えると、頂上で水が沸騰して水柱が 2 つに分かれます。' },
   { h: '入口からの空気', fig: AIR, anim: 4.5, p: '水面が管の入口より下がると、管に空気が入って水の流れが止まります。' },
   {
     h: '自然に始まる流れ',
@@ -176,7 +176,7 @@ export const HOW: readonly HowStep[] = [
     p: '頂上を越えた水が空気を運び出して管を満たすと、呼び水なしで流れ始めます。',
   },
   {
-    h: 'くり返す湧き出し',
+    h: '繰り返す湧き出し',
     fig: CYCLE,
     anim: 5,
     p: '間欠冷泉では、地下に水がたまって水位が上がり、湧き出すと一気に下がります。',

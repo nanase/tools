@@ -1,6 +1,6 @@
 /**
- * 立体の核図表（canvas 2D の平行投影）。欄を柱にし、高さは結合エネルギーの谷・同じ質量数での質量差・半減期から選ぶ。
- * 柱を奥から順に描き（画家の方法）、押した所は手前の柱から面をたどって選ぶ。
+ * 立体の核図表（canvas 2D の平行投影）。マスを柱にし、高さは結合エネルギーの谷・同じ質量数での質量差・半減期から選ぶ。
+ * 柱を奥から順に描き（画家の方法）、クリックした位置は手前の柱から面をたどって選ぶ。
  * 色・選択・系列・線の表示は平面の図（chart.ts）と同じものを使う
  */
 import type { Chart } from './chart';
@@ -46,7 +46,7 @@ export class Terrain {
   private X = 0;
   private Y = 0;
   private faces: Face[] = [];
-  /** 系列の札の四角（左・上・右・下）と、矢印の先の位置。押したときは柱より先に見る */
+  /** 系列のラベルの四角（左・上・右・下）と、矢印の先の位置。押したときは柱より先に見る */
   private tags: { r: Nuclide; box: [number, number, number, number] }[] = [];
   private heads: { r: Nuclide; x: number; y: number }[] = [];
   private dirty = true;
@@ -191,7 +191,7 @@ export class Terrain {
       line(this.project(i, 0), this.project(i, 120), T.line);
       if (i <= 120) line(this.project(0, i), this.project(180, i), T.line);
     }
-    /* β 安定線を欄の境で分け、その欄の上面だけに描く（手前の柱に隠れる） */
+    /* β 安定線をマスの境で分け、そのマスの上面だけに描く（手前の柱に隠れる） */
     const beta = new Map<Nuclide, [number, number, number, number][]>();
     if (lines.beta && !g)
       for (let j = 1; j < BETA_LINE.length; j++) {
@@ -356,7 +356,7 @@ export class Terrain {
         c.font = `700 12px ${T.sans}`;
         const width = c.measureText(label).width + 9,
           box: [number, number, number, number] = [x - width / 2, y - 28, x + width / 2, y - 10];
-        /* 札どうしが重なるなら、後の（主な道すじから遠い）札を省く */
+        /* ラベルどうしが重なるなら、後の（主な経路から遠い）ラベルを省く */
         if (
           this.tags.some(
             ({ box: b }) => box[0] < b[2] + 3 && b[0] < box[2] + 3 && box[1] < b[3] + 3 && b[1] < box[3] + 3,
@@ -397,7 +397,7 @@ export class Terrain {
   }
 
   private hit(x: number, y: number): Nuclide | null {
-    /* 手前に描いた札と矢印の先を、柱より先に見る */
+    /* 手前に描いたラベルと矢印の先を、柱より先に見る */
     for (const { r, box } of this.tags) if (x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3]) return r;
     let near: Nuclide | null = null,
       best = 11;

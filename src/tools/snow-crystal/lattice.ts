@@ -1,5 +1,5 @@
 /**
- * 枝 1 本が受け持つ 60 度の範囲の、六角の格子。中心から近い順に並べ、番号で扱う。
+ * 枝 1 本が担当する 60 度の範囲の六角格子。中心から近い順に並べ、番号で扱う。
  * 点は軸の座標 (q, r) で表し、枝の向きが q の軸になる。番号の並びは枝の向きに対して上半分と下半分に分かれる
  */
 import { mod } from '@lib/num/mod';
@@ -112,7 +112,7 @@ export class Lattice {
 /** 描く画素の 1 つ: [中心からの距離, x, y] */
 export type Texel = readonly [dist: number, x: number, y: number];
 
-/** 枝 arm（0〜5）が受け持つ画素を、中心から近い順に並べる。計算する側と描く側で同じ並びを使う */
+/** 枝 arm（0〜5）が担当する画素を、中心から近い順に並べる。計算する側と描く側で同じ並びを使う */
 export function texels(arm: number, radius: number): Texel[] {
   const list: Texel[] = [];
   for (let y = -radius; y <= radius; y++)

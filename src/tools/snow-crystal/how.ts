@@ -1,5 +1,5 @@
 /**
- * しくみの枠の工程。絵は viewBox 0 0 160 86 の SVG の中身で、線と塗りの class は style.css の .sn-how にある:
+ * 「しくみ」のパネルの工程。図は viewBox 0 0 160 86 の SVG の中身で、線と塗りの class は style.css の .sn-how にある:
  * sn-ic・sn-lid 氷の面、sn-ln 氷の細い線、sn-ar・sn-thin 枝、sn-at 水の分子、sn-bd 分子のつながり、sn-ol 六角の輪郭、
  * sn-vp・sn-vh 水蒸気の矢印（線・矢じり）、sn-few 少ない水蒸気、sn-vt・sn-tx 文字。
  * 押すと動く部品には sn-k-* を付ける（動きは style.css の keyframes、決まりは styles/how.css）

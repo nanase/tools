@@ -31,7 +31,7 @@ describe('核種の表', () => {
     expect(T.list.filter((r) => r.k === 'S')).toHaveLength(253);
   });
 
-  it('枝の割合の合計は 1', () => {
+  it('分岐の割合の合計は 1', () => {
     for (const r of T.list) {
       if (!r.br.length) continue;
       const s = r.br.reduce((a, b) => a + b.p, 0);
@@ -57,7 +57,7 @@ describe('核種の表', () => {
       ['B-', '=', 64.06],
       ['A', '=', 35.94],
     ]);
-    /* β⁻ の 64.06 % には β⁻α（0.014 %）が含まれるので、枝では引く */
+    /* β⁻ の 64.06 % には β⁻α（0.014 %）が含まれるので、分岐では引く */
     expect(r.br[0].p).toBeCloseTo(0.6405, 4);
     expect(r.br[1].p).toBeCloseTo(0.3594, 4);
   });
@@ -176,7 +176,7 @@ describe('検索', () => {
     expect(search(T, '鉄')?.r).toBe(at(26, 30));
     expect(search(T, 'U')?.r).toBe(at(92, 146));
     expect(search(T, 'Tc')?.r.a).toBe(97);
-    /* 小文字の m で始まる元素の記号を、核異性体の印と取り違えない */
+    /* 小文字の m で始まる元素の記号を、核異性体の記号と取り違えない */
     expect(search(T, 'mo')?.r.z).toBe(42);
     expect(search(T, 'mn')?.r.z).toBe(25);
     expect(search(T, 'mg24')?.r).toBe(at(12, 12));
@@ -224,7 +224,7 @@ describe('崩壊系列', () => {
     }
   });
 
-  it('主な枝は、安定核種・自発核分裂・表にない核種のどれかで終わる', () => {
+  it('主な分岐は、安定核種・自発核分裂・表にない核種のどれかで終わる', () => {
     for (const r of T.list) {
       if (r.k === 'S') continue;
       const g = graph(T, r, 1e-12),
@@ -234,7 +234,7 @@ describe('崩壊系列', () => {
     }
   });
 
-  it('省いた枝の分も合わせると、割合の合計は 1', () => {
+  it('省いた分岐の分も合わせると、割合の合計は 1', () => {
     for (const [z, n] of [
       [77, 90],
       [100, 156],
@@ -250,14 +250,14 @@ describe('崩壊系列', () => {
     }
   });
 
-  it('系列の外へ出る小さな枝は、続く枝があれば 1 % 未満を省く（ウラン 238 の系列）', () => {
+  it('系列の外へ出る小さな分岐は、続く分岐があれば 1 % 未満を省く（ウラン 238 の系列）', () => {
     const g = chainFor(T, at(92, 146), false),
       L = layoutRoute(g, (s) => s.length * 7, 800, false),
       stops = L.layers.flat().flatMap((c) => c.edges.filter((e) => e.stop).map((e) => e.label));
     expect(stops).toEqual([]);
   });
 
-  it('時刻 0 では始めの核種だけ', () => {
+  it('時刻 0 では起点の核種だけ', () => {
     const g = chainFor(T, at(90, 142), false),
       p = populations(g).at(0);
     expect(p[0]).toBe(1);

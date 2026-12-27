@@ -26,7 +26,7 @@ import {
 } from '../src/tools/film-development/process';
 import { caption, LONGEST_TEXT, LONGEST_WHY, minutes, verdict } from '../src/tools/film-development/words';
 
-/* 値の出どころは SOURCES.md の「特性曲線」。露光量の対数 −3.4 から 0.2 おきの濃度 */
+/* 値の出典は SOURCES.md の「特性曲線」。露光量の対数 −3.4 から 0.2 おきの濃度 */
 const MEASURED: Readonly<Record<number, readonly number[]>> = {
   6: [
     0.271, 0.273, 0.283, 0.305, 0.342, 0.393, 0.462, 0.542, 0.632, 0.725, 0.831, 0.944, 1.057, 1.167, 1.273, 1.379,
@@ -137,10 +137,10 @@ describe('仕上がりの判定', () => {
     expect(name({ ev: -3 })).toBe('露出不足');
     expect(name({ ev: 3 })).toBe('露出過多');
     expect(name({ min: 3 })).toBe('現像不足');
-    expect(name({ min: 20 })).toBe('現像しすぎ');
-    expect(name({ c: 28 })).toBe('現像しすぎ');
+    expect(name({ min: 20 })).toBe('現像過多');
+    expect(name({ c: 28 })).toBe('現像過多');
     expect(name({ ev: -3, min: 3 })).toBe('露出不足と現像不足');
-    expect(name({ ev: 3, min: 20 })).toBe('露出過多と現像しすぎ');
+    expect(name({ ev: 3, min: 20 })).toBe('露出過多と現像過多');
   });
   it('判定の文が、ネガとプリントの濃さと食い違わない', () => {
     const usual = paper(densityAt(0, T_STD));
@@ -164,7 +164,7 @@ describe('仕上がりの判定', () => {
     expect(name({ ev: 2, min: 6 })).toBe('良好');
     expect(name({ ev: -1 })).toBe('やや露出不足');
     expect(name({ min: 5.5 })).toBe('やや現像不足');
-    expect(name({ min: 12 })).toBe('やや現像しすぎ');
+    expect(name({ min: 12 })).toBe('やや現像過多');
   });
   it('露出が足りないと、暗い所の像が消える', () => {
     const seen = (ev: number): number => densityAt(-3 + ev, T_STD) - fogOf(T_STD);

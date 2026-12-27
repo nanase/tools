@@ -34,7 +34,7 @@ export interface MapView {
 }
 export const FULL: MapView = { z: 1, x: 0, y: 0 };
 
-/** 見え方 v で、世界 1 周の幅・高さと、手前の写しの左上（経度 −180°・緯度 90°）の位置 [CSS px] */
+/** 見え方 v で、世界 1 周の幅・高さと、手前の複製の左上（経度 −180°・緯度 90°）の位置 [CSS px] */
 function frameOf(w: number, h: number, v: MapView): { wz: number; hz: number; L: number; T: number } {
   const wz = w * v.z;
   const hz = h * v.z;
@@ -76,7 +76,7 @@ export function coastPath(rings: Rings): Path2D {
   return p;
 }
 
-/** 太陽の印（円と 8 本の光） */
+/** 太陽のマーク（円と 8 本の光） */
 export function drawSunMark(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
   ctx.save();
   ctx.translate(x, y);
@@ -100,7 +100,7 @@ export function drawSunMark(ctx: CanvasRenderingContext2D, x: number, y: number,
 }
 
 export const haloFont = (size: number): string => `600 ${size}px system-ui,"Hiragino Sans","Noto Sans JP",sans-serif`;
-/** 縁取りした文字（地図・空の上の札） */
+/** 縁取りした文字（地図・空の上のラベル） */
 export function haloText(
   ctx: CanvasRenderingContext2D,
   s: string,
@@ -146,7 +146,7 @@ export interface MapInput {
 const imgs = new WeakMap<HTMLCanvasElement, ImageData>();
 const lands = new WeakMap<HTMLCanvasElement, { key: string; a: Uint8Array }>();
 
-/** 写しの番号の範囲: 画面に掛かる世界の写し（手前が 0、東が +1） */
+/** 複製の番号の範囲: 画面に掛かる世界の複製（手前が 0、東が +1） */
 function copies(w: number, f: { wz: number; L: number }): number[] {
   const ks: number[] = [];
   for (let k = Math.floor(-f.L / f.wz); k <= Math.floor((w - f.L) / f.wz); k++) ks.push(k);
@@ -238,7 +238,7 @@ export function drawMap(cv: HTMLCanvasElement, o: MapInput): void {
     }
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  /** 経度・緯度の画面の位置（写し k の分） */
+  /** 経度・緯度の画面の位置（複製 k の分） */
   const X = (lon: number, k: number) => f.L + k * f.wz + ((lon + 180) / 360) * f.wz;
   const Y = (lat: number) => f.T + ((90 - lat) / 180) * f.hz;
   ctx.strokeStyle = 'rgba(255,255,255,.13)';

@@ -13,7 +13,7 @@ import { type Run, smooth } from './run';
 export const RATIO = 0.56;
 /** 衝突の前に飛んでくる様子のコマ数 */
 export const PRE_N = 12;
-/** 衝突地点の印の色（LED と同じオレンジ） */
+/** 衝突地点のマークの色（LED と同じオレンジ） */
 const MARK = '#ff8a4c';
 /** 表示の範囲: w は横幅 [m]、cx・cy は中心 [m]（衝突点が原点） */
 export interface View {
@@ -146,7 +146,7 @@ export class CrossFig {
       const zTop = ATM_TOP * body.H,
         cy0 = oy + I.R * sc,
         rad = (I.R + zTop) * sc,
-        /* 衝突地点の印と重ならないよう、図の上の方の円の上で少しずらす */
+        /* 衝突地点のマークと重ならないよう、図の上の方の円の上で少しずらす */
         a = Math.atan2(W / 2 - ox + 0.22 * W, cy0 - H * 0.16),
         lx = ox + rad * Math.sin(a),
         ly = cy0 - rad * Math.cos(a);
@@ -290,7 +290,7 @@ export class CrossFig {
       ctx.fill();
       ctx.globalAlpha = 1;
     }
-    /* クレーターが小さく見えるときの衝突地点の印 */
+    /* クレーターが小さく見えるときの衝突地点のマーク */
     const craterPx = (run.mt ? run.mt.D : run.pl.f.Dfr) * sc;
     if (!whole && craterPx < 44 * dpr && fi >= 0) {
       const gap = Math.max(craterPx / 2, 3 * dpr) + 3 * dpr,

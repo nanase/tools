@@ -427,7 +427,7 @@ export function createGlobe(p: SimParams, body: Body): Sim {
     quiet = 0,
     gone = false;
 
-  /** 残った岩が、自転を除いてほとんど動いていないか。ばらけた岩の量の最大の時刻も控える */
+  /** 残った岩が、自転を除いてほとんど動いていないか。ばらけた岩の量の最大の時刻も記録する */
   function survey(): void {
     let m = 0,
       L = 0,

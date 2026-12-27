@@ -464,7 +464,7 @@ export function cave(c: Ctx, P: typeof KUS, river: string, W: number, H: number)
   }
   if (small) return;
   label(g, '空洞', V.X(cx), V.Z(top) + Math.min(40, k * 0.6), { align: 'center', color: COL.ink2 });
-  /* 狭い画面では、負圧と落差の札に重ならない所へ移す */
+  /* 狭い画面では、負圧と落差のラベルに重ならない位置へ移す */
   const nar = W < 560;
   /* 落差の数値は水面と湧き口の床の間を動くので、名前は床の下に置いて重なりを避ける */
   label(g, '湧き口', V.X(cl) - 6, V.Z(zf) + 17, {
