@@ -164,7 +164,7 @@ const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
           <ParamRow d={PM} />
           <ParamRow d={FLIP} />
           <ChoiceRow k="tg" name="舌" sub="タンギング: 音ごとに舌で鋭く（タ）。やわらかく: 舌でゆっくり（ダ）。スラー: 舌を使わず唇だけで" choices={[['ta', 'タンギング'], ['da', 'やわらかく'], ['slur', 'スラー']]} value="ta" />
-          <ChoiceRow k="vib" name="ビブラート" sub="長い音で唇の張りを揺らす大きさ（毎秒 5.5 回、±14 セントほど。このツールで決めた値）" choices={[['0', 'なし'], ['1', '長い音だけ']]} value="0" />
+          <ChoiceRow k="vib" name="ビブラート" sub="長い音で唇の張りを揺らす（毎秒 5.5 回、±14 セントほど。このツールで決めた値）" choices={[['0', 'なし'], ['1', '長い音だけ']]} value="0" />
         </div>
         <dl class="metrics bmet">
           <div class="m"><dt>鳴り始める口の圧力</dt><dd id="b-thr"></dd></div>

@@ -38,7 +38,7 @@ const COUPLERS = [
 
   <div class="tgrid" data-l="own">
     <Panel hid="hd-pp" title="管と鍵盤" class="a-pp" fixed>
-      <Seg slot="aux" id="p-nv" label="振動の見せ方" choices={[['blur', '残像', '管の中の音圧が振れる範囲を実際の速さで表示'], ['slow', 'スロー', '管の中の音圧の分布をゆっくり表示']]} value="blur" />
+      <Seg slot="aux" id="p-nv" label="振動の見せ方" choices={[['blur', '残像', '実際の速さの残像（管の中の音圧が振れる範囲）'], ['slow', 'スロー', '管の中の音圧の分布をゆっくり表示']]} value="blur" />
       <div class="sbar">
         <span class="stag"><i class="sw" aria-hidden="true"></i>管の中の音圧 <b id="pp-ex"></b></span>
         <span class="stag" id="pp-tm"></span>
