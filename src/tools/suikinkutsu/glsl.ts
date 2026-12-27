@@ -1,4 +1,9 @@
 /** 庭と地下の図のシェーダ。長さは cm、x は右、y は上、z は手前。z = 0 で切った面を見せる */
+import { CUP, SHEET } from './camera';
+
+/** GLSL の float の書き方にする。整数の値でも小数点を付ける */
+const fl = (v: number): string => v.toFixed(3);
+
 const COMMON = `#version 300 es
 precision highp float;
 uniform vec2 res;uniform vec3 eye,fw,rt,up;uniform float foc;
@@ -14,9 +19,9 @@ float cav(float r,float y){float q=y-Y0,a=R(q-.25),b=R(q+.25),s=(b-a)/.5;return 
 vec3 ray(vec2 f){vec2 p=(f-.5*res)/(.5*res.y);return normalize(fw*foc+rt*p.x+up*p.y);}
 /* 柄杓。lad は合の位置と傾き。x は柄と逆の向きへ傾ける */
 uniform vec4 lad;uniform int hasLad;
-vec3 ladLocal(vec3 p){p-=lad.xyz;float y=-.156;p.xz=vec2(cos(y)*p.x+sin(y)*p.z,-sin(y)*p.x+cos(y)*p.z);float c=cos(lad.w),s=sin(lad.w);p.yz=vec2(c*p.y+s*p.z,-s*p.y+c*p.z);return p;}
+vec3 ladLocal(vec3 p){p-=lad.xyz;float y=-${fl(CUP.yaw)};p.xz=vec2(cos(y)*p.x+sin(y)*p.z,-sin(y)*p.x+cos(y)*p.z);float c=cos(lad.w),s=sin(lad.w);p.yz=vec2(c*p.y+s*p.z,-s*p.y+c*p.z);return p;}
 vec2 ladle(vec3 q){vec2 a=vec2(clamp(q.x,3.4,40.),0.);float han=length(q-vec3(a.x,.25+(a.x-3.4)*.012,0.))-.62;
-  float cup=max(length(q.xz)-4.1,abs(q.y)-2.7);cup=max(cup,-max(length(q.xz)-3.6,-q.y-2.2));return han<cup?vec2(han,6.):vec2(cup,7.);}
+  float cup=max(length(q.xz)-${fl(CUP.outer)},abs(q.y)-${fl(CUP.half)});cup=max(cup,-max(length(q.xz)-${fl(CUP.inner)},-q.y-${fl(CUP.floor)}));return han<cup?vec2(han,6.):vec2(cup,7.);}
 float bowl(vec2 q){return -5.5*(1.-smoothstep(2.6,15.5,length(q*vec2(1.,1.15))));}
 `;
 /** 画面全体の三角形 */
@@ -202,17 +207,17 @@ void main(){
   if(pour>0.){
     float t=(eye.z-lad.z-44.)/max(.2,-rd.z)*0.+length(eye-lad.xyz)-46.,d=9.;vec3 p;vec2 l;bool hit=false;
     for(int i=0;i<60;i++){p=ro+rd*t;l=ladle(ladLocal(p));if(l.x<.03){hit=true;break;}t+=l.x*.9;if(t>length(eye-lad.xyz)+46.)break;}
-    vec2 u=vec2(0);
-    if(stream.w>0.){vec2 a=vec2(stream.x-1.4,stream.y);float tz=(stream.z-ro.z)/rd.z;vec3 q=ro+rd*tz;float y=q.y,top=stream.y,bot=-3.6,f=clamp((top-y)/(top-bot),0.,1.);
-      float x0=stream.x-.5*sqrt(f),wd=stream.w*mix(2.2,.7,pow(f,.35))*(1.+.16*sin(y*1.7+time*26.)+.12*sin(y*3.1+time*41.));
-      float hd=smoothstep(top+.2,top-.3,y)*smoothstep(bot-1.,bot+.4,y)*step(top-y,pour*pour*70.);float s=(q.x-x0)/wd;
-      if(abs(s)<1.&&(!hit||q.z>p.z)){float z=sqrt(1.-s*s);vec3 w=mix(vec3(.45,.62,.64),vec3(.86,.95,.95),smoothstep(.2,.9,z))+.35*smoothstep(.12,.0,abs(s+.35));c=mix(c,w,hd*(.42+.4*(1.-z)));}
-      float dr=length((q.xy-vec2(x0,-3.4))*vec2(1.,2.2));if(f>=.9&&top-bot<pour*pour*70.)c=mix(c,vec3(.88,.95,.95),smoothstep(4.2,.6,dr+1.6*ns(vec2(q.x*2.,time*22.)))*.6);}
     if(hit){vec3 q=ladLocal(p),n;vec2 e=vec2(.05,0);n=normalize(vec3(ladle(q+e.xyy).x,ladle(q+e.yxy).x,ladle(q+e.yyx).x)-l.x);
       float cc=cos(lad.w),s=sin(lad.w);n.yz=vec2(cc*n.y-s*n.z,s*n.y+cc*n.z);
       vec3 k=mix(vec3(.37,.22,.105),vec3(.46,.30,.155),ns(l.y>6.5?vec2(atan(q.x,q.z)*9.,q.y*.5):vec2(q.x*.4,q.y*5.)));
       k*=max(0.,dot(n,normalize(vec3(-.55,.78,.42))))*vec3(2.3,2.05,1.6)+mix(vec3(.14,.15,.11),vec3(.50,.62,.66),.5+.5*n.y);
       c=pow(k/(1.+.16*k),vec3(.4545));}
+    /* 縁を越えた水は柄杓より手前を落ちるので、柄杓の上に重ねる */
+    if(stream.w>0.){float tz=(stream.z-ro.z)/rd.z;vec3 q=ro+rd*tz;float y=q.y,top=stream.y,bot=-3.6,f=clamp((top-y)/(top-bot),0.,1.);
+      float x0=stream.x*(1.-sqrt(f)),wd=stream.w*mix(${fl(SHEET)},.7,pow(f,.35))*(1.+(.16*sin(y*1.7+time*26.)+.12*sin(y*3.1+time*41.))*smoothstep(.6,4.,top-y));
+      float hd=smoothstep(top+.1,top-.6,y)*smoothstep(bot-1.,bot+.4,y)*step(top-y,pour*pour*70.);float s=(q.x-x0)/wd;
+      if(abs(s)<1.){float z=sqrt(1.-s*s);vec3 w=mix(vec3(.45,.62,.64),vec3(.86,.95,.95),smoothstep(.2,.9,z))+.35*smoothstep(.12,.0,abs(s+.35));c=mix(c,w,hd*(mix(.62,.42,smoothstep(0.,2.2,top-y))+.3*(1.-z)));}
+      float dr=length((q.xy-vec2(x0,-3.4))*vec2(1.,2.2));if(f>=.9&&top-bot<pour*pour*70.)c=mix(c,vec3(.88,.95,.95),smoothstep(4.2,.6,dr+1.6*ns(vec2(q.x*2.,time*22.)))*.6);}
   }
   /* 穴から地上へ出る音 */
   if(sigK>0.&&F.y>bowl(vec2(F.x,0.))){float d=length(vec2(F.x,F.y+4.));float x=clamp(d/100.,0.,.999)*63.;int i=int(x);float s=mix(sig[i],sig[min(i+1,63)],x-float(i))*sigK/(1.+d*.022);
