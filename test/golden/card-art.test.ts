@@ -170,6 +170,7 @@ const HASH: Record<string, string> = {
   sci: 'ea4df7c352a2957f',
   vo: '4101b139868c54c7',
   mbr: '449584be0ed74d11',
+  lxg: '8e7e0834089667be',
   pwr: '1d43db9a1a202187',
 };
 
