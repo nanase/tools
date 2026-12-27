@@ -19,16 +19,16 @@ const BANDS = [
   ['both', '比較'],
 ] as const;
 const SHOWN = [
-  ['size', '大きさの目安'],
-  ['name', '天体の名前'],
-  ['mark', '中心のマーク'],
-  ['orbit', '軌道'],
-  ['time', '時間の操作'],
-  ['info', '画面の説明'],
+  ['size', '見かけの大きさ', false],
+  ['name', '天体の名前', true],
+  ['mark', '中心のマーク', false],
+  ['orbit', '軌道', true],
+  ['time', '時間の操作', true],
+  ['info', '画面の説明', true],
 ] as const;
 ---
 <ToolLayout id="milky-way-center" note="画像: ESO/S. Brunier · ESO/S. Guisard (www.eso.org/~sguisard) · ESO/VVV Survey/D. Minniti（Acknowledgement: Ignacio Toledo, Martin Kornmesser）· ESO/Nogueras-Lara et al. · ESO/S. Gillessen et al.（CC BY 4.0、切り抜き・投影の変換・明るさと色の調整・合成）· 2MASS/J. Carpenter, T. H. Jarrett, & R. Hurt（同じ加工）· 光の輪: EHT Collaboration（CC BY 4.0、回転・切り抜き・ふちの透明化）· 可視光の星: ESA/Gaia/DPAC · 恒星の動き: Gillessen et al. 2017 · 星雲・星団・銀河の位置: OpenNGC（Mattia Verga, CC BY-SA 4.0）を変換 · 木星と土星の絵: NASA/ESA Hubble OPAL（PI: Simon, CC BY 4.0）を加工 · 謝辞の全文は「動作原理と式」の出典にあります。" noReset>
-  <Fragment slot="desc">手前の塵が可視光をさえぎるため、中心のブラックホール「いて座A*」には近赤外線で近づきます。白い円は月や惑星の見かけの大きさで、点線は最も遠いときです。光の輪は電波で撮影した多くの画像の平均で、色は電波の強さを表します。</Fragment>
+  <Fragment slot="desc">手前の塵が可視光をさえぎるため、中心のブラックホール「いて座A*」には近赤外線で近づきます。「見かけの大きさ」をオンにすると、地球から見た月や惑星と同じ大きさの円が中心に重なります。光の輪は電波で撮影した多くの画像の平均で、色は電波の強さを表します。</Fragment>
   <div class="tgrid">
     <Panel hid="hd-sky" title="天の川の映像" fixed>
       <Seg slot="aux" id="mw-band" label="光の種類" choices={BANDS} value="v" nosave />
@@ -68,7 +68,7 @@ const SHOWN = [
       <div class="mw-under">
         <div class="sl"><input type="range" id="mw-pos" min="0" max="1000" step="1" value="0" aria-label="拡大"></div>
         <div class="mw-stops" id="mw-stops" role="group" aria-label="見る範囲">{STOPS.map((s) => <span class:list={{ 'mw-less': s.less }} style={`--at:${toPos(s.v).toFixed(4)}`}><button type="button" data-go={s.id}>{s.name}</button></span>)}</div>
-        <div class="mw-shown" role="group" aria-label="表示するもの">{SHOWN.map(([k, t]) => <LedToggle id={`mw-o-${k}`} label={t} on />)}</div>
+        <div class="mw-shown" role="group" aria-label="表示するもの">{SHOWN.map(([k, t, on]) => <LedToggle id={`mw-o-${k}`} label={t} on={on} />)}</div>
       </div>
     </Panel>
     <Panel hid="hd-how" title="しくみ">

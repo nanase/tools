@@ -78,9 +78,9 @@ let sky: SkyGL | null = null;
 let seen = true;
 
 const shown: Shown & { time: boolean; info: boolean } = {
-  size: true,
+  size: false,
   name: true,
-  mark: true,
+  mark: false,
   orbit: true,
   time: true,
   info: true,

@@ -225,14 +225,14 @@ describe('public の表', () => {
   });
 });
 
-describe('名前と大きさの目安', () => {
+describe('名前と見かけの大きさ', () => {
   it('名前は、出す縮尺のどれかで画面に入る', () => {
     for (const n of NAMES) {
       expect(n.from, n.name).toBeGreaterThan(n.to);
       expect(Math.abs(n.x), n.name).toBeLessThan(n.from / 2);
     }
   });
-  it('大きさの目安は、近づくほど小さい天体に替わる', () => {
+  it('見かけの大きさの目安は、近づくほど小さい天体に替わる', () => {
     const side = 560;
     let last = Infinity;
     const seen = new Set<string>();

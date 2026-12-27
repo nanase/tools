@@ -1,11 +1,11 @@
-/** 映像に重ねる図と文字。軌道・光の輪・大きさの目安・天体の名前 */
+/** 映像に重ねる図と文字。軌道・光の輪・見かけの大きさ・天体の名前 */
 import { fitContext } from '@lib/gfx/canvas';
 import { angleRange } from './format';
 import type { Band } from './layers';
 import { NAMES } from './names';
 import { STARS, type Star, starOf } from './orbit';
 import { type Body, pickBody } from './sizes';
-import { DEG, SEC, smooth, V_LIVE, type View } from './view';
+import { DEG, SEC, smooth, V_IR, V_LIVE, type View } from './view';
 
 const TAU = 2 * Math.PI;
 const FONT = 'system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif';
@@ -20,7 +20,7 @@ const NAME_SIZE = 13;
 const FIRST: Readonly<Record<string, number>> = { S2: 1, S1: 3, S4: 3, S14: 3, S55: 4, S38: 4 };
 
 export interface Shown {
-  /** 大きさの目安・天体の名前・中心のマーク・軌道 */
+  /** 見かけの大きさ・天体の名前・中心のマーク・軌道 */
   size: boolean;
   name: boolean;
   mark: boolean;
@@ -221,9 +221,11 @@ export class Overlay {
       g.drawImage(this.ring, x0 - q / 2, y0 - q / 2, q, q);
       g.globalAlpha = 1;
     }
-    if (r > 40 && s.shown.mark) {
+    if (r > 40 && s.shown.name && s.names > 0) {
       const p = this.place('光の輪', x0, y0 - r * 1.5, 6);
+      g.globalAlpha = s.names;
       if (p) this.text('光の輪', p[0], p[1], '#ffc79a', p[2]);
+      g.globalAlpha = 1;
     }
     return r > 6;
   }
@@ -278,7 +280,7 @@ export class Overlay {
     g.globalAlpha = 1;
   }
 
-  /* ---------- 大きさの目安 ---------- */
+  /* ---------- 見かけの大きさ ---------- */
   private body(b: Body, x0: number, y0: number, k: number): void {
     const { g, s } = this,
       r = (b.max * k) / 2,
@@ -290,17 +292,22 @@ export class Overlay {
       g.setLineDash([]);
     }
     /* 小さな絵と名前を、円の上の空いた所に置く */
-    const t = typeof b.pic === 'number' ? `${b.name}の大きさ` : b.name,
-      sub = angleRange(b.min, b.max);
+    const t = `地球から見た${b.name}`;
+    let sub = angleRange(b.min, b.max);
     this.font(13);
     const w1 = g.measureText(t).width;
     this.font(12, 500);
-    const w = 34 + w1 + g.measureText(sub).width;
+    let w = 34 + w1 + g.measureText(sub).width;
+    /* 狭い画面で入りきらないときは、角度を省く */
+    if (w > s.w - 28) {
+      sub = '';
+      w = 26 + w1;
+    }
     for (const way of [-90, 90, -55, -125, 55, 125, -20, 200]) {
       const ax = x0 + r * Math.cos(way * DEG),
         ay = y0 + r * Math.sin(way * DEG),
         x = Math.max(8, Math.min(s.w - w - 8, ax - w / 2)),
-        y = ay + (Math.sin(way * DEG) < 0 ? -15 : 15);
+        y = ay + (Math.sin(way * DEG) < 0 ? -15 : 15) * (r < 6 ? 1.5 : 1);
       const q: Box = [x - 6, y - 13, x + w + 6, y + 13];
       if (q[1] < 4 || q[3] > s.h - 4 || Math.abs(ax - x - w / 2) > w * 0.6 || this.hit(q)) continue;
       this.boxes.push(q);
@@ -365,6 +372,9 @@ export class Overlay {
         if (this.inside(x, y) && x >= cut)
           list.push({ rank: FIRST[o.name] ?? o.mag - 8, name: o.name, x, y, star: true });
       }
+    /* 中心のマークを隠しているときは、星と同じ小さな名前で中心を示す */
+    if (!s.shown.mark && x0 >= cut && s.band !== 'v' && s.v < V_IR && (RING_WIDTH / 2) * k < 6 && this.inside(x0, y0))
+      list.push({ rank: -100, name: 'いて座A*', x: x0, y: y0, star: false });
     list.sort((a, b) => a.rank - b.rank);
     g.globalAlpha = s.names;
     let left = s.w < 600 ? 7 : 12;

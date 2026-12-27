@@ -110,6 +110,9 @@ button.mw-ob:hover{background:rgb(12 16 22/.92)}
   .mw-stops .mw-less{display:none}
   .mw-stops button{font-size:12px}
   .mw-stops span:last-child button{left:auto;right:-8px;transform:none}
-  .mw-shown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-  .mw-shown .tg{justify-content:center;padding:0 4px}
+  .mw-shown{display:grid;grid-template-columns:minmax(0,1.16fr) repeat(2,minmax(0,1fr));gap:6px}
+  .mw-shown .tg{justify-content:center;gap:5px;padding:0 2px;white-space:nowrap}
+}
+@media (width<390px){
+  .mw-shown{grid-template-columns:repeat(2,minmax(0,1fr))}
 }

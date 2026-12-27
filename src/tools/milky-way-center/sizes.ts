@@ -1,4 +1,4 @@
-/** 大きさの目安として中心に重ねる天体 */
+/** 見かけの大きさの目安として中心に重ねる天体。どれも地球から見た大きさで、実際の大きさではない */
 
 export interface Body {
   name: string;
@@ -26,8 +26,8 @@ export function pickBody(side: number, k: number): Body | null {
   let best: Body | null = null;
   for (const b of BODIES) {
     const d = b.max * k;
-    /* 月は、全体を映したときにも小さく出して、大きさの見当をつけられるようにする */
-    if (d >= side * 0.86 || d <= (b.name === '月' ? 9 : Math.max(12, side * 0.024))) continue;
+    /* 月は、全体を映したときにも小さな点で出す。空の全体に対する大きさが分かる */
+    if (d >= side * 0.86 || d <= (b.name === '月' ? 0 : Math.max(12, side * 0.024))) continue;
     if (!best || b.max > best.max) best = b;
   }
   return best;
