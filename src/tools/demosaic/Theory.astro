@@ -38,7 +38,7 @@ const kv = (v: number) => (v === 0 ? '' : Number.isInteger(v) ? String(v) : `${v
   <ul class="tl">
     <li>2 × 2 の区画に G が 2 つ、R と B が 1 つずつ<Cite n={1} /></li>
     <li>画素ごとに 1 色 → 足りない 2 色を周りから補う（デモザイク）</li>
-    <li>G の間隔は R・B の半分（斜めに詰まる）→ G を先に埋めて R・B の手がかりにする手法が多い</li>
+    <li>G の画素は R・B の 2 倍あり、間隔も狭い → G を先に補って R・B の手がかりにする手法が多い</li>
   </ul>
 </div>
 
