@@ -109,6 +109,6 @@ export const MODES = [
 
 /** 応答のグラフの時間の幅 */
 export const ZOOMS = [
-  ['early', '初め'],
+  ['early', '最初'],
   ['all', '全体'],
 ] as const;

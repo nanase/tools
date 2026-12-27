@@ -375,7 +375,7 @@ export class Stage {
   /** 部品の名前を、機械の外へ引き出す */
   private names(g: G, font: string): void {
     const { c, pane } = this,
-      motorOf = (v: number): string => `モーター 毎秒 ${Number(v.toFixed(1))} 回転`,
+      motorOf = (v: number): string => `モータ 毎秒 ${Number(v.toFixed(1))} 回転`,
       list: [name: string, at: P3, dx: number, dy: number][] =
         c.kind === 'music'
           ? [
