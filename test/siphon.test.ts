@@ -127,7 +127,7 @@ describe('間欠冷泉（観測と比べる）', () => {
 });
 
 describe('高さの限界', () => {
-  it('海面・20 ℃ で 9 m は流れ、11.5 m では水柱が分断する', () => {
+  it('海面・20 ℃ で 9 m は流れ、11.5 m では水柱が分離する', () => {
     expect(go('height', 10, { ht: 9 }).q).toBeGreaterThan(0);
     const S = go('height', 10, { ht: 11.5 });
     expect(S.vapor).toBe(true);

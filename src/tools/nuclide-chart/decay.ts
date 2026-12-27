@@ -196,7 +196,7 @@ export interface Sink {
 const SINKS: readonly [Sink['key'], string, readonly [number, number, number], (n: GNode) => number][] = [
   ['omit', 'その他（省略した分岐）', [143, 149, 155], (n) => n.omitted],
   ['sf', '核分裂', [111, 181, 133], (n) => n.fission],
-  ['unknown', 'その他（崩壊先未追跡）', [173, 145, 183], (n) => n.untracked],
+  ['unknown', 'その他（崩壊先を追えない分岐）', [173, 145, 183], (n) => n.untracked],
 ];
 
 /**
@@ -316,9 +316,9 @@ export function summary(g: Graph): string {
     steps = [name(g.root)];
   if (counts.size) steps.push([...counts].map(([m, c]) => `${m} ${c} 回`).join('・'));
   if (g.main.length > 1) steps.push(name(end.r) + (end.r.k === 'S' ? '（安定）' : ''));
-  if (end.fission && end.untracked) steps.push(`${end.fissionName}・その他（崩壊先未追跡）`);
+  if (end.fission && end.untracked) steps.push(`${end.fissionName}・その他（崩壊先を追えない分岐）`);
   else if (end.fission) steps.push(end.fissionName);
-  else if (end.untracked) steps.push('崩壊先未追跡');
+  else if (end.untracked) steps.push('崩壊先を追えない分岐');
   else if (end.r.k !== 'S') steps.push(end.omitted ? '以降は省略' : '崩壊先不明');
   return steps.join(' → ');
 }

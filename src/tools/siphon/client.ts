@@ -181,7 +181,7 @@ function metricRows(): Row[] {
   const dp = S.patm - S.crestP(),
     h = len(Math.max(0, S.h1 - S.outRef)).split(' ');
   rows.push(
-    ['頂上の負圧', S.full ? (dp / 1000).toFixed(dp < 10000 ? 2 : 1) : S.vapor ? '分断' : '—', S.full ? 'kPa' : ''],
+    ['頂上の負圧', S.full ? (dp / 1000).toFixed(dp < 10000 ? 2 : 1) : S.vapor ? '水柱分離' : '—', S.full ? 'kPa' : ''],
     ['落差', h[0], h[1]],
   );
   if (sc.group === 'nature' || sc.id === 'cup') {
@@ -190,7 +190,7 @@ function metricRows(): Row[] {
       pd = p ? dur(p).split(' ') : ['—', ''];
     rows.push(['周期', pd[0], pd[1]]);
     rows.push([
-      sc.id === 'cup' ? '1 回に抜けた量' : '1 回の量',
+      sc.id === 'cup' ? '1 回に抜けた量' : '1 回に湧いた量',
       b ? num(b.vol * (sc.id === 'cup' ? 1e6 : sc.id === 'periodic' ? 1 : 1)) : '—',
       b ? (sc.id === 'cup' ? 'mL' : 'm³') : '',
     ]);

@@ -240,7 +240,7 @@ export function transitions(
       ? { kind: 'other', parts: [`昇華点 ${ph.curve_est || ph.mpe || e.sbe ? '≈' : ''}${K(tb)}`] }
       : { kind: 'other', parts: [] };
   const parts = [`融点 ${ph.mpe ? '≈' : ''}${K(tMelt(ph, P) ?? 0)}`];
-  if (ph.pc != null && P >= ph.pc) parts.push('沸点なし（臨界圧より上）');
+  if (ph.pc != null && P >= ph.pc) parts.push('沸点なし（臨界圧力より上）');
   else if (tb != null)
     parts.push(
       `沸点 ${ph.bpe || ph.curve_est ? '≈' : ''}${K(tb)}${ph.tc == null && tb > (ph.kto ?? Infinity) ? '（外挿）' : ''}`,

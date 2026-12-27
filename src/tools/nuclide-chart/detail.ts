@@ -50,7 +50,7 @@ export function detailHtml(t: Table, r: Nuclide, o: DetailOpts): string {
       if (b != null && b !== '') rows.push(`<div><dt>${a}</dt><dd>${b}</dd></div>`);
     };
   add('陽子の数 Z・中性子の数 N', `${r.z}・${r.n}`);
-  if (r.ab != null) add('天然の同位体比', `${r.ab} %`);
+  if (r.ab != null) add('天然存在比', `${r.ab} %`);
   if (r.be != null) add('核子あたりの結合エネルギー', `${r.be.toFixed(3)} MeV${r.mx ? '（推定）' : ''}`);
   const b = r.br[0],
     ch = b && t.child(r, b.m);

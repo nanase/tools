@@ -77,7 +77,7 @@ export function layoutRoute(g: Graph, measure: (s: string) => number, viewW: num
     /* 系列の外へ出る割合を、止まる理由ごとに出す。系列の中へ続く分岐があれば、1 % 未満は「まれな分岐」のときだけ */
     for (const [p, nm, other] of [
       [n.fission, n.fissionName, false],
-      [n.untracked, '崩壊先未追跡', true],
+      [n.untracked, '崩壊先を追えない分岐', true],
     ] as const) {
       if (!p || (p < 0.01 && n.out.length && !rare)) continue;
       source.edges.push({ label: nm + (p < 1 ? ` ${pct(p)}` : ''), stop: true, other, width: 0, x: 0, y: 0, bend: 0 });

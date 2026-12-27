@@ -33,7 +33,7 @@ import Theory from '../tools/nuclide-chart/Theory.astro';
         <span class="nc-vl">線</span>
         <div class="nc-tgs">
           <LedToggle id="nc-lm" label="魔法数" on title="魔法数の陽子・中性子の数の線" />
-          <LedToggle id="nc-lb" label="β 安定線" on title="同じ質量数で最も安定な核種を結ぶ線" />
+          <LedToggle id="nc-lb" label="β 安定線" on title="同じ質量数で質量が最小になる陽子の数の近似線" />
         </div>
       </div>
 
@@ -69,8 +69,8 @@ import Theory from '../tools/nuclide-chart/Theory.astro';
           <h3 id="nc-sum-h">崩壊系列</h3><p id="nc-sum" data-shift="ok"></p>
           <button type="button" class="nc-most" id="nc-most" title="最多の核種"></button><span class="nc-limit" id="nc-limit"></span>
           <LedToggle id="nc-rare" label="まれな分岐" title="到達率の低い分岐も表示" />
-          <span class="nc-zg" id="nc-hbtn"><button type="button" class="nc-ib" id="nc-prev" aria-label="系列の左側" title="系列の左側"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button><button type="button" class="nc-ib" id="nc-next" aria-label="系列の右側" title="系列の右側"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></button></span>
-          <span class="nc-zg" id="nc-vbtn" hidden><button type="button" class="nc-ib" id="nc-up" aria-label="上の段" title="上の段"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10 8 5l5 5" /></svg></button><button type="button" class="nc-ib" id="nc-down" aria-label="下の段" title="下の段"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" /></svg></button></span>
+          <span class="nc-zg" id="nc-hbtn"><button type="button" class="nc-ib" id="nc-prev" aria-label="系列の左へ移動" title="系列の左へ移動"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button><button type="button" class="nc-ib" id="nc-next" aria-label="系列の右へ移動" title="系列の右へ移動"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></button></span>
+          <span class="nc-zg" id="nc-vbtn" hidden><button type="button" class="nc-ib" id="nc-up" aria-label="上の段へ移動" title="上の段へ移動"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10 8 5l5 5" /></svg></button><button type="button" class="nc-ib" id="nc-down" aria-label="下の段へ移動" title="下の段へ移動"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" /></svg></button></span>
         </div>
         <div class="nc-track" id="nc-track"><div class="nc-ls" id="nc-ls" tabindex="0" aria-label="崩壊系列の路線図" data-shift="ok"></div></div>
       </section>

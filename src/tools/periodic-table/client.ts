@@ -696,7 +696,7 @@ function legend(): void {
         .join('') +
       (na ? `<span class="pt-ck">${sw(NA)}不明${cnt(na)}</span>` : '') +
       (est ? `<span class="pt-ck"><span class="pt-sw pt-dash pt-sm"></span>予測${cnt(est)}</span>` : '') +
-      (C.cond ? `<span class="pt-cond">基準: ${C.cond}・温度・圧力のつまみと連動なし</span>` : '') +
+      (C.cond ? `<span class="pt-cond">基準: ${C.cond}。温度・圧力のつまみとは連動しません</span>` : '') +
       '</span>';
   } else if (sp) {
     const stops = [0, 0.17, 0.33, 0.5, 0.67, 0.83, 1].map((t) => tone(ramp(t))).join(',');
@@ -717,7 +717,7 @@ function legend(): void {
       (none ? `<span class="pt-ck">${sw(NA)}なし${cnt(none)}</span>` : '') +
       (na ? `<span class="pt-ck">${sw(NA)}不明${cnt(na)}</span>` : '') +
       (est ? `<span class="pt-ck"><span class="pt-sw pt-dash pt-sm"></span>≈ 推定・予測${cnt(est)}</span>` : '') +
-      (sp.cond ? `<span class="pt-cond">基準: ${sp.cond}・温度・圧力のつまみと連動なし</span>` : '') +
+      (sp.cond ? `<span class="pt-cond">基準: ${sp.cond}。温度・圧力のつまみとは連動しません</span>` : '') +
       '</span>';
   }
   /* 場面の注記の行は、注記のない場面でも空けておく（場面を選ぶたびに下の行が動かないように） */
@@ -1318,7 +1318,7 @@ function fillKv(e: Elem): void {
   rows.push([`電子殻${e.cfge ? '（予測）' : ''}`, shellText(shellsOf(e))]);
   const est = ph.mpe || ph.curve_est;
   if (e.z === 2) {
-    rows.push(['融点', '1 atm ではなし']);
+    rows.push(['融点', '1 atm では固化しない']);
     rows.push(['固化の圧力', '低温の極限で約 25 atm']);
     rows.push(['沸点', fmtKC(ph.tb)]);
   } else if (e.sb) rows.push(['昇華点（1 atm）', fmtKC(e.sb, e.sbe)]);

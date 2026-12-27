@@ -78,7 +78,7 @@ export function drawScene(
   const cp = S.pts[S.ic],
     dp = S.patm - S.crestP();
   const txt = S.vapor
-    ? '頂上: 沸騰で分断'
+    ? '頂上: 沸騰で水柱分離'
     : S.full
       ? `頂上の負圧 ${(dp / 1000).toFixed(dp < 10000 ? 1 : 0)} kPa`
       : '頂上: 空気';
@@ -181,14 +181,14 @@ export function drawScene(
 export function status(S: Siphon, sc: Scene): [string, boolean] | null {
   const last = S.ev[S.ev.length - 1];
   if (S.over && (S.spill2 > 0 || (last?.k === 'over' && S.t - last.t < 3)))
-    return [sc.id === 'kerosene' ? 'カートリッジタンクからあふれ' : 'バケツからあふれ', true];
+    return [sc.id === 'kerosene' ? 'カートリッジタンクから灯油があふれた' : 'バケツから水があふれた', true];
   if (last && S.t - last.t < sc.win / 15) {
     const m: Record<string, [string, boolean]> = {
-      prime: ['呼び水で管が満ちて流れ始め', false],
+      prime: ['呼び水で管が満ちて流れ始めた', false],
       air: ['入口から空気が入り停止', false],
       stop: ['管に空気を入れて停止', false],
-      vap: ['頂上の水が沸騰して水柱が分断', true],
-      over: ['あふれ', true],
+      vap: ['頂上の水が沸騰して水柱が分離', true],
+      over: ['あふれた', true],
     };
     return m[last.k] ?? null;
   }

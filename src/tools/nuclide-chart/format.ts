@@ -1,4 +1,4 @@
-/** 核種の名前・崩壊の型の名前・半減期と割合の書式 */
+/** 核種の名前・崩壊の種類の名前・半減期と割合の書式 */
 import type { Nuclide } from './data';
 import { JA } from './names';
 
@@ -34,7 +34,7 @@ const MN: Readonly<Record<string, string>> = {
   '2B-': '二重 β⁻ 崩壊',
   '2B+': '二重 β⁺ 崩壊・電子捕獲',
   CL: 'クラスター崩壊',
-  '?': '割合の不足分（崩壊の型は不明）',
+  '?': '割合の不足分（崩壊の種類は不明）',
   IT: '核異性体転移',
   'EC+B+': 'β⁺ 崩壊・電子捕獲',
 };
@@ -43,11 +43,11 @@ const PART: Readonly<Record<string, string>> = {
   p: '陽子',
   A: 'α',
   d: '重陽子',
-  t: '三重水素核',
+  t: '三重陽子',
   pA: '陽子・α',
 };
 
-/** 崩壊の型の名前（α 崩壊・β⁻ 遅発中性子放出など） */
+/** 崩壊の種類の名前（α 崩壊・β⁻ 遅発中性子放出など） */
 export function mname(m: string): string {
   const v = MN[m];
   if (v) return v;
@@ -62,7 +62,7 @@ const SHORT: Readonly<Record<string, string>> = {
   'B-': 'β⁻',
   'B+': 'β⁺/EC',
   EC: 'EC',
-  '?': '型不明',
+  '?': '種類不明',
   SF: MN.SF,
   CL: MN.CL,
   'B+SF': MN['B+SF'],

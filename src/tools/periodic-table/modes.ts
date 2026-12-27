@@ -477,7 +477,7 @@ export function modeText(e: Elem, mode: Mode, st: State): string {
   if (r.stab) return `安定（安定同位体 ${e.ns} 個）`;
   if (mode === 'hl' && !r.na && e.hl != null) return `${isoName(e)} ${r.est ? '≈' : ''}${fmtHL(e.hl)}`;
   if (r.sub) return `1 atm で昇華（昇華点 ${fmtK(e.sb, e.sbe)}）`;
-  if (r.none) return '1 atm ではなし（固化には約 25 atm 以上が必要）';
+  if (r.none) return '1 atm では固化しない（固化には約 25 atm 以上が必要）';
   if (r.na) return '不明';
   if (catOf(mode)) return (r.txt ?? '') + (r.est ? '（予測）' : '') + (mode === 'mag' && e.magn ? `（${e.magn}）` : '');
   const sp = numOf(mode) as NumMode;

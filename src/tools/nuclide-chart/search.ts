@@ -33,7 +33,7 @@ export const PRESETS: readonly (readonly [string, readonly (readonly [number, nu
     ],
   ],
   [
-    '枝分かれと端の核種',
+    '枝分かれの多い核種と図の端の核種',
     [
       [77, 90, '多数の分岐'],
       [113, 165, 'ニホニウム'],
