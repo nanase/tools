@@ -1,4 +1,4 @@
-/** 部屋の見え方と、リモコンの置き直し。WebGL2 を使えないときは絵だけがなく、ほかはそのまま動く */
+/** 部屋の見え方と、リモコンの置き直し。WebGL2 を使えないときは部屋の図だけがなく、ほかはそのまま動く */
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { clamp } from '@lib/num/clamp';
 import type { Beam, Live, RoomGL } from './gl';

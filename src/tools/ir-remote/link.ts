@@ -13,7 +13,7 @@ export const FLIGHT = 4600;
 /** 別のリモコンが送り始める時刻 [µs] と、押すボタン */
 const LATE = 9000;
 const OTHER_BTN = 7;
-/** 見本として順に押すボタンと、その間隔 [s] */
+/** デモとして順に押すボタンと、その間隔 [s] */
 const DEMO = [5, 2, 32, 8, 4];
 const REST = 3.4;
 
@@ -65,7 +65,7 @@ export class Link {
   private rep = 0;
   private turn = 0;
 
-  /** auto なら、触るまで見本を送り続ける。still なら、動かさずに終わった所を見せる */
+  /** auto なら、触るまでデモを送り続ける。still なら、動かさずに終わった状態を見せる */
   constructor(
     public auto: boolean,
     readonly still: boolean,

@@ -156,7 +156,7 @@ function down(n: number): void {
   stage.gl?.press(n || -1);
 }
 const place = (): void => stage.place(shown || -1);
-/** 人が操作したので、見本をやめて結果を読み上げる */
+/** 人が操作したので、デモを止めて結果を読み上げる */
 function touched(): void {
   link.auto = false;
   if (heard) return;
@@ -203,7 +203,7 @@ for (const k of ['pointerup', 'pointercancel'] as const)
 
 /* ---------- 条件 ---------- */
 const ids = CASES.map((c) => c.v);
-/** 保存した条件を戻し終えたか。戻すときは、見本をやめない */
+/** 保存した条件を戻し終えたか。戻すときは、デモを止めない */
 let ready = false;
 const change = (): void => (ready ? press : send)(link.shot.n);
 function choose(id: CaseId): void {

@@ -260,7 +260,7 @@ async function start(): Promise<void> {
   loop.resume();
 }
 facts();
-start().catch((e: unknown) => gl.fail(e, 'このブラウザでは WebGL2 を使えないため、立体の映像を表示できません。'));
+start().catch((e: unknown) => gl.fail(e, 'このブラウザでは WebGL2 を使えないため、映像を表示できません。'));
 
 onThemeChange(paper);
 RM.addEventListener('change', (e) => {
