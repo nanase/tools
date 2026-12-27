@@ -173,8 +173,9 @@ function applySense(): void {
 }
 function applyDrive(): void {
   const motor = isMotor();
-  for (const k of ['vmax', 'kt', 'rm', 'kg', 'rp', 'jm'] as DriveKey[]) P.setOff(k, !motor, motor ? '' : '力では無効');
-  P.setOff('fmax', motor, motor ? 'モータでは無効' : '');
+  for (const k of ['vmax', 'kt', 'rm', 'kg', 'rp', 'jm'] as DriveKey[])
+    P.setOff(k, !motor, motor ? '' : '力で駆動中は無効');
+  P.setOff('fmax', motor, motor ? 'モータ駆動で無効' : '');
   /* 「その他」はモータと歯車の行だけなので、力で駆動する間は隠す */
   $('#g-dr').hidden = !motor;
   for (const k of Object.keys(PID_UNITS) as PidKey[]) P.update(k, { unit: PID_UNITS[k][driveCh.value] });

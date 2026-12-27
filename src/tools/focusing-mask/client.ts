@@ -133,7 +133,7 @@ function cond(): Cond {
   G.setOff('th', !grating, 'このマスクでは無効');
   G.setOff('bf', !grating, 'このマスクでは無効');
   G.setOff('hd', kind !== 'hartmann' && kind !== 'scheiner', '穴のマスクだけ');
-  G.setOff('obs', tp === 'refr' || own, own ? 'このマスクでは無効' : '屈折では使いません');
+  G.setOff('obs', tp === 'refr' || own, own ? 'このマスクでは無効' : '屈折では無効');
   for (const id of ['#p-thr', '#p-ic', '#p-im', '#mf-f']) $(id).hidden = !isImg;
   $('#mf-drop').hidden = !isImg || !!images.mask();
   txt('#mf-n', isImg ? (images.mask()?.name ?? '') : '');
