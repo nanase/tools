@@ -15,7 +15,7 @@ import { HZ, VOL } from '../tools/speaker/params';
 import { SOURCES } from '../tools/speaker/sound';
 import Theory from '../tools/speaker/Theory.astro';
 ---
-<ToolLayout id="speaker" note="低音はティールとスモールの式による計算です。箱や部屋の響きは入れていません。">
+<ToolLayout id="speaker" note="低音はティール・スモールの方法による計算です。箱や部屋の響きは入れていません。">
   <Fragment slot="desc">コイルに電流が流れるとコーンが前後に動き、音になります。後ろへは逆向きの音が出るので、エンクロージャ（箱）で閉じ込めるか、ポートで向きをそろえて前へ出します。100 Hz より低い音は小さなスピーカでは聞こえないことがあります。</Fragment>
 
   <div class="tgrid">
@@ -23,7 +23,7 @@ import Theory from '../tools/speaker/Theory.astro';
       <div class="spk-stage" id="spk-stage">
         <canvas id="spk-gl" aria-hidden="true"></canvas>
         <canvas id="spk-ov" aria-hidden="true"></canvas>
-        <div class="spk-turn" tabindex="0" role="img" aria-label="スピーカの立体の図。外観と断面を切り替えられる。ドラッグか矢印キーで向きが変わる"></div>
+        <div class="spk-turn" tabindex="0" role="img" aria-label="スピーカの立体図。外観と断面を切り替えられる。ドラッグか矢印キーで向きが変わる"></div>
         <Busy id="spk-busy" text="読み込み中…" center />
         <p class="spk-msg" id="spk-msg" aria-live="polite" hidden></p>
         <div class="spk-pick">
@@ -40,7 +40,7 @@ import Theory from '../tools/speaker/Theory.astro';
         <div class="spk-side">
           <figure>
             <figcaption><b id="spk-cap">低音の出方</b><span id="spk-db"></span></figcaption>
-            <canvas id="spk-cv" role="img" aria-label="音の高さと大きさのグラフ、または電流とコーンの動き"></canvas>
+            <canvas id="spk-cv" role="img" aria-label="周波数と音の大きさのグラフ、または電流とコーンの動き"></canvas>
             <p class="spk-key spk-e"><span><i class="spk-ln" style="background:#8a949c"></i>ほかの種類</span><span id="spk-liv" hidden><i style="background:#9a6538;border-radius:2px"></i>鳴っている音</span></p>
             <p class="spk-key spk-u"><span><i class="spk-ln" style="background:#ffd75e"></i>電流</span><span><i class="spk-ln" style="background:#fff"></i>コーンの位置</span></p>
           </figure>

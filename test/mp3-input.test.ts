@@ -1,5 +1,5 @@
 /**
- * MP3 のページの入力の切り替え。ページの入口（client.ts）をそのまま読み込み、再生・計算のワーカー・画面の部品を偽物にする
+ * MP3 のページの入力の切り替え。ページのエントリポイント（client.ts）をそのまま読み込み、再生・計算のワーカー・画面の部品を偽物にする
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CALC_FAIL, CALC_GONE } from '../src/lib/audio/calc-fail';
@@ -19,7 +19,7 @@ const page = vi.hoisted(() => ({
   played: 0,
   /** 画面へ書いた文字（セレクタごとの最後の値） */
   text: new Map<string, string>(),
-  /** 復号の返事。省くと成功する。試験が差し替える */
+  /** デコードの応答。省略すると成功する。テストが差し替える */
   decode: null as (() => Promise<unknown>) | null,
   /** 設定の部品へ渡す、値が変わったときの処理 */
   params: (() => {}) as (v: object, k: string) => void,
@@ -103,10 +103,10 @@ vi.mock('../src/lib/ui/frame-loop', () => ({
 vi.mock('../src/tools/mp3/fig', () => ({ COL: {}, drawSg: () => {}, readCols: () => {} }));
 vi.mock('../src/tools/mp3/story', () => ({ STEPS: [], caption: () => '', drawStory: () => {} }));
 
-/** 開いて、ワーカーの返事を順に渡せるようにする */
+/** 開いて、ワーカーの応答を順に渡せるようにする */
 async function open() {
   const worker = stubWorker();
-  /* 頼んだ仕事を順に控える（準備の返事には、頼んだ側の番号 srcKey を付けて返す） */
+  /* 依頼した処理を順に記録する（準備の応答には、依頼した側の番号 srcKey を付けて返す） */
   const jobs: { kind: string; id?: number; srcKey?: string }[] = [];
   vi.stubGlobal(
     'Worker',
@@ -123,18 +123,18 @@ async function open() {
   await Promise.resolve();
   const x = new Float32Array(8);
   const sources = () => jobs.filter((j) => j.kind === 'gen' || j.kind === 'src');
-  /** 圧縮の返事。復号して評価を頼むまで待つ */
+  /** 圧縮の応答。デコードして評価を依頼するまで待つ */
   const encoded = async (id = worker.id()) => {
     worker.send({ kind: 'enc', id, bytes: x, stats: {} });
     await new Promise((r) => setTimeout(r, 0));
   };
-  /** 評価の返事 */
+  /** 評価の応答 */
   const analyzed = (id = worker.id()) =>
     worker.send({ kind: 'an', id, al: [x], diff: [x], ev: { over: 0, nmr: 0 }, sd: {} });
   return {
-    /** n 番目（省くと最後）に頼んだ音源の準備ができた返事 */
+    /** n 番目（省くと最後）に依頼した音源の準備ができた応答 */
     source: (n = -1) => worker.send({ kind: 'src', srcKey: sources().at(n)?.srcKey, ch: [x], so: {} }),
-    /** 圧縮と評価の返事 */
+    /** 圧縮と評価の応答 */
     async result() {
       const id = worker.id();
       await encoded(id);
@@ -163,7 +163,7 @@ async function open() {
     change: (kbps = 128) => page.params({ kbps, lp: 0x7fffffff, vol: -9 }, 'kbps'),
     /** 画面へ書いた文字 */
     text: (sel: string) => page.text.get(sel),
-    /** 圧縮の途中経過の返事 */
+    /** 圧縮の途中経過の応答 */
     progress: () => worker.send({ kind: 'prog', id: worker.id(), p: 0.5 }),
     /** 計算中の表示と、その進み具合 */
     busy: () => !$('#mp3-busy').hidden,
@@ -269,7 +269,7 @@ describe('MP3 の入力の切り替え', () => {
     await p.encoded();
     p.pickKind('file');
     p.pickKind('test');
-    /* 戻す前に頼んだ評価の返事は、準備の返事より先に届く */
+    /* 戻す前に依頼した評価の応答は、準備の応答より先に届く */
     p.analyzed();
     p.source();
     await p.result();
@@ -371,7 +371,7 @@ describe('MP3 の計算の失敗', () => {
     await p.encoded();
     await d.reject();
     expect(p.busy()).toBe(false);
-    expect(p.text('#mp3-msg')).toBe('この環境では MP3 を復号できません');
+    expect(p.text('#mp3-msg')).toBe('このブラウザでは MP3 をデコードできません。');
     expect(page.cur).toBeNull();
     expect(ids.map((s) => page.text.get(s))).toEqual(['—', '—', '—', '\u00a0', '\u00a0', '\u00a0', '']);
   });

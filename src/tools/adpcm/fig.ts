@@ -135,7 +135,7 @@ export function drawZoom(c: HTMLCanvasElement, r: Out, w: Win): void {
     }
   }
   g.restore();
-  /* 誤差の帯: 同じビット数の PCM の誤差も含めた最大に合わせる */
+  /* 誤差の表示: 同じビット数の PCM の誤差も含めた最大に合わせる */
   let eMax = 1e-4;
   for (let n = n0; n <= n1; n++) {
     const i = mod(n, Nf);

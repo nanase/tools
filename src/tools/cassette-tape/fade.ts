@@ -7,7 +7,7 @@ export class Fade {
   constructor(cvs: readonly HTMLCanvasElement[]) {
     this.shots = cvs.map((cv) => ({ cv, old: document.createElement('canvas') }));
   }
-  /** 今の図を写し取る。新しい図を描く前に呼ぶ。消える途中なら、重なった見た目のまま写す */
+  /** 今の図をコピーする。新しい図を描く前に呼ぶ。消える途中なら、重なった見た目のままコピーする */
   start(): void {
     for (const { cv, old } of this.shots) {
       old.width = cv.width;

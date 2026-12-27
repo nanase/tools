@@ -1,5 +1,5 @@
 /**
- * PCM のページの入口。上は標本化周波数とビット数を変えて、標本化だけ・量子化だけ・両方の波形とスペクトルと音を確かめる。
+ * PCM のページのエントリポイント。上は標本化周波数とビット数を変えて、標本化だけ・量子化だけ・両方の波形とスペクトルと音を確認する。
  * 下は「PCM のしくみ」（固定の値で 5 つの工程を順に動かす）。音の計算はワーカーで行う
  */
 
@@ -163,7 +163,7 @@ const dithC = new Choice<string>($('#p-dith'), (v) => {
 function applyLaw(): void {
   const off = S.law !== 'lin';
   P.setOff('bits', off, 'G.711 は 8 bit です');
-  dithC.setOff(off, '線形で使います');
+  dithC.setOff(off, '線形のときだけ使います');
 }
 const lawC = new Choice<Law>($('#p-law'), (v) => {
   S.law = v;

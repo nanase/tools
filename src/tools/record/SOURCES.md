@@ -2,9 +2,9 @@
 
 ## 音源
 
-見本の曲は FM ラジオのページと同じファイルを使います。ファイルは [public/fm-radio/](../../../public/fm-radio/) にあり、一覧は [tracks.ts](../../lib/radio/tracks.ts) です。
+サンプル曲は FM ラジオのページと同じファイルを使います。ファイルは [public/fm-radio/](../../../public/fm-radio/) にあり、一覧は [tracks.ts](../../lib/radio/tracks.ts) です。
 
-どれも CC0 かパブリックドメインです。作者・配布元・加工は [../fm-radio/SOURCES.md](../fm-radio/SOURCES.md) に、ページの「音源の出典」に出す文は [credits.ts](../../lib/radio/credits.ts) にあります。
+どれも CC0 かパブリックドメインです。作者・配布元・加工は [../fm-radio/SOURCES.md](../fm-radio/SOURCES.md) に、ページの「音源の出典」に表示する文は [credits.ts](../../lib/radio/credits.ts) にあります。
 
 - 曲はブラウザの中で溝の形に変える。ファイルは書き換えない
 - 停止中の図に使う 0.6 秒の断片（`<id>-clip.mp3`）は使わない
@@ -23,9 +23,9 @@
 | 溝の開き | 90° | 90° ± 5°（E4） |
 | 音のないときの溝の幅 | 60 µm（深さ 30 µm の 2 倍） | モノラルで 56 µm 以上（E4） |
 | 盤の直径 | 302 mm | 301.6 ± 0.8 mm（E4） |
-| 隣の溝までの距離 | 136 µm | 決まりなし |
+| 隣の溝までの距離 | 136 µm | 規定なし |
 
-中心のずれと反りは聴いて分かるように規格の許容値より大きくしました。JIS S 8502 の許容値は、中心のずれが 0.2 mm、反りが 1.5 mm です。
+中心のずれと反りは聴いて分かるように規格の許容値より大きくしました。JIS S 8502 の許容値は中心のずれが 0.2 mm、反りが 1.5 mm です。
 
 ほこりの大きさと数は測定値ではなく、このページで仮に決めました。
 
@@ -43,14 +43,14 @@
 
 ## 録音と再生の補正
 
-時定数の 3180・318・75 µs は RIAA の規格の値です。[riaa.ts](riaa.ts) に足した 7.5 µs は規格の値ではなく、標本化でずれる高い音の特性を補うために選びました。[test/record.test.ts](../../../test/record.test.ts) で、20 kHz まで規格との差が 1 dB に収まることを確かめます。
+時定数の 3180・318・75 µs は RIAA の規格の値です。[riaa.ts](riaa.ts) に追加した 7.5 µs は規格の値ではなく、標本化でずれる高い音の特性を補うために選びました。[test/record.test.ts](../../../test/record.test.ts) で、20 kHz まで規格との差が 1 dB に収まることを確認します。
 
 ## 文書
 
-- RIAA Bulletin No. E4、1978: <https://www.bostonaudiosociety.org/pdf/RIAA%20Bulletins%20E1%20&%20E4_1978%20LP%20dimensional%20standards.pdf>（Boston Audio Society が置いている写し）
-- R. Harley, “How the LP Works,” The Absolute Sound、2007: <https://dohmannaudio.com/wp-content/uploads/2024/06/How-the-LP-works-Robert-Harley-TAS-2007.pdf>（Dohmann Audio が置いている写し）
+- RIAA Bulletin No. E4、1978: <https://www.bostonaudiosociety.org/pdf/RIAA%20Bulletins%20E1%20&%20E4_1978%20LP%20dimensional%20standards.pdf>（Boston Audio Society が公開している複製）
+- R. Harley, “How the LP Works,” The Absolute Sound、2007: <https://dohmannaudio.com/wp-content/uploads/2024/06/How-the-LP-works-Robert-Harley-TAS-2007.pdf>（Dohmann Audio が公開している複製）
 - Audio-Technica, “Cartridge-making Dictionary”: <https://docs.audio-technica.com/eu/Cartridges_Glossary_EN.pdf>
-- JIS S 8502 の条文の写し: <https://www7a.biglobe.ne.jp/~yosh/jis_s8502.htm>（個人のページで、表の列が崩れている所がある）
+- JIS S 8502 の条文の転載: <https://www7a.biglobe.ne.jp/~yosh/jis_s8502.htm>（個人のページで、表の列が崩れている部分がある）
 - Wikipedia “RIAA equalization”: <https://en.wikipedia.org/wiki/RIAA_equalization>
 - Wikipedia “LP record”: <https://en.wikipedia.org/wiki/LP_record>
 

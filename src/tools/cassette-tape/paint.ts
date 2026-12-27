@@ -59,7 +59,7 @@ export function ruler(g: G, per: number, x: number, y: number): void {
   g.stroke();
   text(g, um >= 100 ? `${um / 1000} mm` : `${um} µm`, x - w - 8, y, { size: 12, align: 'right' });
 }
-/** 幅 w の図の、x の所にある標本。テープは左から右へ動くので、右ほど先に読んだ所 */
+/** 幅 w の図の、x の位置にあるサンプル。テープは左から右へ動くので、右ほど先に読んだ部分 */
 export const sampleAt = (f: Frame, x: number, w: number): number => f.at - (x / w - 0.5) * f.span;
 
 /** 線の高さの上限（グラフの半分の高さに対する割合） */
@@ -122,7 +122,7 @@ export function pitch(g: G, f: Frame, w: number, y0: number, a: number, span: nu
 /** 図に出す、いちばん小さい音 [dB] と、テープのノイズの大きさ */
 const FLOOR = -62,
   HISS = dbToAmp(-50);
-/** 転写: 音の大きさの移り変わり。env は位置 [標本] の音の大きさ */
+/** 転写: 音の大きさの推移。env は位置 [サンプル] の音の大きさ */
 export function levels(
   g: G,
   f: Frame,

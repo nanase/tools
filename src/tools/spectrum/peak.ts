@@ -1,7 +1,7 @@
 /**
- * 図に印を付けるピークの選び方と、値の文字の置き場所。
- * 最も高い山をそのまま印にすると、高さの近い山が並ぶ音では印と文字が飛び回って読めない。
- * 印を付けた山を追い、ほかの山へ移る回数を抑える
+ * 図でマークを付けるピークの選び方と、値の文字の位置。
+ * 最も高い山にそのままマークを付けると、高さの近い山が並ぶ音ではマークと文字が飛び回って読めない。
+ * マークを付けた山を追い、ほかの山へ移る回数を抑える
  */
 
 import { toDb } from '@lib/num/db';
@@ -11,7 +11,7 @@ export interface Peak {
   f: number;
   db: number;
 }
-/** 印を付けた山 */
+/** マークを付けた山 */
 export interface Mark extends Peak {
   /** その山へ移った時刻 [ms] */
   since: number;
@@ -29,7 +29,7 @@ export interface Range {
 
 /** 軸の上でこの距離までの動きは、同じ山が動いたとみなす（図の幅に対する割合） */
 const NEAR = 0.015;
-/** 印のあった bin からこの範囲に山の頂点があれば、その山は動かずに残っているとみなす */
+/** マークのあった bin からこの範囲に山の頂点があれば、その山は動かずに残っているとみなす */
 const STAY = 1.5;
 /** 残っている山より、すぐ近くの山がこれだけ高ければ、山が動いた跡とみなして追う [dB] */
 const PASS = 3;
@@ -90,7 +90,7 @@ function hill(P: (k: number) => number, a: number, b: number, r: Range): Peak | 
   return a <= b ? apex(P, maxBin(P, a, b), r) : null;
 }
 
-/** 印を付ける山を決める。P は bin のパワー、prev は前に印を付けた山 */
+/** マークを付ける山を決める。P は bin のパワー、prev は前にマークを付けた山 */
 export function track(P: (k: number) => number, r: Range, prev: Mark | null, now: number): Mark | null {
   const top = highest(P, r);
   if (!top) return null;

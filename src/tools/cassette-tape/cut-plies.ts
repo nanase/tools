@@ -87,6 +87,6 @@ export function drawCopies(g: G, f: Frame, w: number, h: number): void {
     s.addColorStop(1, 'rgba(0,0,0,.3)');
     g.fillStyle = s;
     g.fillRect(left, y, wide, q);
-    text(g, i ? `${i} 回目` : '初め', left - 10, y + q / 2, { size: rh < 36 ? 11 : 13, align: 'right' });
+    text(g, i ? `${i} 回目` : '最初', left - 10, y + q / 2, { size: rh < 36 ? 11 : 13, align: 'right' });
   });
 }

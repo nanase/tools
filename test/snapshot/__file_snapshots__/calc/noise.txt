@@ -314,7 +314,7 @@
         xnor: false
       },
       clk: 6991.29883,
-      l: "SN76489 周期",
+      l: "SN76489 周期ノイズ",
       period: {
         locked: false,
         mean: 0.866666667,

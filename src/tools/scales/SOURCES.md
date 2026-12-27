@@ -1,6 +1,6 @@
 # 世界の音階の値と旋律の出典
 
-「世界の音階」のページで使う音階の値と、鳴らす旋律の出典です。値は [scales.ts](scales.ts) と [spread.ts](spread.ts) にあります。どれも数値だけを参考にし、図や文章は写していません。
+「世界の音階」のページで使う音階の値と、鳴らす旋律の出典です。値は [scales.ts](scales.ts) と [spread.ts](spread.ts) にあります。どれも数値だけを参考にし、図や文章は転載していません。
 
 ## DaMuSc
 
@@ -19,7 +19,7 @@
 | ラスト（エジプト）・バヤーティー・ヒジャーズ | M0426 | Mokhtar M, Mosharrafa AM (1937) Modes in modern Egyptian music. Nature 140(3543): 548–549. <https://doi.org/10.1038/140548b0> |
 | ヴァリンバの 7 音 | M0103〜M0105・M0109〜M0116 | Van Zanten W (1980) The equidistant heptatonic scale of the Asena in Malawi. African Music 6(1): 107–125. <https://doi.org/10.21504/amj.v6i1.1099> |
 
-## 原文を読んで確かめたもの
+## 原文を読んで確認したもの
 
 - 箏の 3 つの調弦
   - Ellis AJ (1885) On the Musical Scales of Various Nations. Journal of the Society of Arts 33: 485–527 の表（[スキャン](https://soundandscience.net/wp-content/uploads/2023/03/435_Ellis1885_MusicalScales_pdf.pdf)）
@@ -32,9 +32,9 @@
   - よりどころの音の諸説と、3 番目の音が高めになる例がある。セントの実測値はないため、値は計算で求めた
 - 日本の 4 つの音階の並び
   - [植村幸生「早わかり小泉理論」](https://www.geidai.ac.jp/labs/koizumi/results/lecture1_uemura.pdf)（2017）
-  - もとの小泉文夫『日本伝統音楽の研究 1』（1958）は読めていない
+  - 元の小泉文夫『日本伝統音楽の研究 1』（1958）は読めていない
 
-## 原文を確かめられていないもの
+## 原文を確認できていないもの
 
 - ジャワ・エジプト・マラウイの実測値
   - DaMuSc の値をそのまま使い、元の論文と本は読んでいない
@@ -44,22 +44,22 @@
   - Cutting CB (2018) Microtonal Analysis of “Blue Notes” and the Blues Scale. Empirical Musicology Review 13(1–2): 84–99 の要旨にある 3 つの値（319・583・1038 セント）を使った。本文は読めていない
   - ほかの音は 5 度の積み重ねの計算値
 - 北インドの 3 つのラーガ
-  - 使う音と大事にする音は、二次資料（[ブーパーリー](https://ragajunglism.org/ragas/bhupali/)・[バイラヴ](https://ragajunglism.org/ragas/bhairav/)・[ビームパラーシー](https://ragajunglism.org/ragas/bhimpalasi/)）で確かめた
+  - 使う音と大事にする音は二次資料（[ブーパーリー](https://ragajunglism.org/ragas/bhupali/)・[バイラヴ](https://ragajunglism.org/ragas/bhairav/)・[ビームパラーシー](https://ragajunglism.org/ragas/bhimpalasi/)）で確認した
   - 値は整数の比の計算値
 - ラスト（トルコ）
   - 1 オクターブを 53 に分ける理論の値で、実測値ではない
 - ドリア旋法・フリギア旋法
-  - 長く唱える音は二次資料で確かめた。値は 5 度の積み重ねの計算値
+  - 長く唱える音は二次資料で確認した。値は 5 度の積み重ねの計算値
 - バヤーティー・ヒジャーズの音の並び
-  - 二次資料（[Bayati](https://www.maqamworld.com/en/maqam/bayati.php)・[Hijaz](https://www.maqamworld.com/en/maqam/hijaz.php)）で確かめ、上の実測値から音を選んだ
+  - 二次資料（[Bayati](https://www.maqamworld.com/en/maqam/bayati.php)・[Hijaz](https://www.maqamworld.com/en/maqam/hijaz.php)）で確認し、上の実測値から音を選んだ
 
 ## 旋律
 
-どれも [tunes.ts](tunes.ts) に、音階の何番目の音かで打ち込みました。5 音の音階で鳴らす形は 7 音の形をもとに作り直したものです。
+どれも [tunes.ts](tunes.ts) に、音階の何番目の音かで打ち込みました。5 音の音階で鳴らす形は 7 音の形を元に作り直したものです。
 
-### 喜びの歌
+### 歓喜の歌
 
-ベートーヴェン「交響曲 第 9 番」作品 125 の始めの 8 小節。7 音の形を下の楽譜と照らし合わせた。
+ベートーヴェン「交響曲 第 9 番」作品 125 の最初の 8 小節。7 音の形を下の楽譜と照合した。
 
 - 出典: [Mutopia Project の楽譜](https://www.mutopiaproject.org/ftp/BeethovenLv/ode/ode.ly)
 - 入力: Peter Chubb
@@ -67,7 +67,7 @@
 
 ### きらきら星
 
-フランスの民謡（Ah! vous dirai-je, maman）で広く知られた旋律。7 音の形を公開の楽譜と照らし合わせた。
+フランスの民謡（Ah! vous dirai-je, maman）で広く知られた旋律。7 音の形を公開の楽譜と照合した。
 
 - ライセンス: パブリックドメイン
 

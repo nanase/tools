@@ -40,14 +40,14 @@ export async function sound(id: SoundId): Promise<Float32Array> {
 /** 聴く音。clean は元の音 */
 export type Key = 'clean' | Fmt;
 const KEYS: readonly Key[] = ['clean', ...FMTS];
-/** 繰り返しの継ぎ目で音が跳ねないように、両端をなだらかにする長さ [標本] */
+/** 繰り返しの継ぎ目で音が跳ねないように、両端をなだらかにする長さ [サンプル] */
 const EDGE = 400;
 
 export class Player {
   readonly deck = new Deck();
   private cap: Cap = { rms: 0, peak: 0, loud: 0 };
   private timer: ReturnType<typeof setTimeout> | undefined;
-  /** 繰り返す範囲 [標本] */
+  /** 繰り返す範囲 [サンプル] */
   constructor(
     private readonly t0: number,
     private readonly t1: number,
@@ -78,7 +78,7 @@ export class Player {
   select(k: Key): void {
     this.deck.select(KEYS.indexOf(k));
   }
-  /** 鳴っている位置 [標本]。止まっていれば null */
+  /** 鳴っている位置 [サンプル]。止まっていれば null */
   now(): number | null {
     return this.deck.playing ? this.t0 + this.deck.pos() * FS : null;
   }

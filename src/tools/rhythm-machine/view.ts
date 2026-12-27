@@ -1,5 +1,5 @@
 /**
- * リズムマシンの描画: 曲の並び（タイムライン）・パターンの棚・フィルの枠・編集の面（格子）・演奏の行の表示。
+ * リズムマシンの描画: 曲の並び（タイムライン）・パターンの棚・フィルの設定・編集の面（格子）・演奏の行の表示。
  * 状態は state.ts の A と seq を読むだけで、変えない。演奏中はコマごとに paint を呼ぶ（変わった所だけ書き直す）
  */
 import { $, $$ } from '@lib/ui/dom';
@@ -90,7 +90,7 @@ export function showFill(): void {
   named(fslot, `使うフィル ${f ? f.name : 'なし'}`);
   /* フィルが 2 つ以上あれば、替え方を吹き出しに添える */
   if (f && s.pats.filter((p) => p.fill).length > 1)
-    fslot.dataset.tip = `使うフィル ${f.name}（格子に出してもう一度押すと次のフィル）`;
+    fslot.dataset.tip = `使うフィル ${f.name}（押すと格子に表示、もう一度押すと次のフィル）`;
   for (const b of $$<HTMLButtonElement>('#rm-every button')) {
     pressed(b, Number(b.dataset.v) === s.every);
     b.disabled = !f;
@@ -100,7 +100,7 @@ export function showFill(): void {
   dirty();
 }
 
-/** 格子に出すパターンの見出し（ブロックと、フィルの印・複製・棚から削除） */
+/** 格子に出すパターンの見出し（ブロックと、フィルに指定・複製・パターンを削除） */
 export function showWho(): void {
   const s = A.s,
     p = shown();
@@ -130,7 +130,7 @@ export function thumbsOf(p: Pat): void {
 
 /* ---------- プリセット ---------- */
 /**
- * プリセットのボタンとメニューの選んだ印。「自分のリズム」から呼び出した曲（A.s.title）なら、その名前と保存した絵を出す。
+ * プリセットのボタンとメニューの選択状態。「自分のリズム」から呼び出した曲（A.s.title）なら、その名前と保存した図柄を表示する。
  * 絵はメニューと同じく呼び出した曲そのもの（編集した棚の先頭ではない）
  */
 export function presetButton(mine: readonly Mine[]): void {
@@ -151,7 +151,7 @@ function gridOfSaved(m: Mine): Level[][] {
 }
 /** 「自分のリズム」の絵（ボタン用）。名前ごとに、一覧を描いたときに作る */
 const mineThumb = new Map<string, string>();
-/** メニューの「自分のリズム」の一覧。消す印を押した曲（confirm）は、もう一度押すと消す形にする */
+/** メニューの「自分のリズム」の一覧。削除ボタンを押した曲（confirm）は、もう一度押すと削除する表示にする */
 export function renderMine(mine: readonly Mine[], confirm: string | null, broken = false): void {
   mineThumb.clear();
   const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -162,12 +162,12 @@ export function renderMine(mine: readonly Mine[], confirm: string | null, broken
             n = esc(m.name),
             on = confirm === m.name;
           if (g) mineThumb.set(m.name, thumb(g, 'rm-pvt'));
-          return `<div class="rm-mrow"><button type="button" class="rm-mi" data-m="${n}" aria-pressed="false">${g ? thumb(g, 'rm-mt') : ''}<span>${n}</span></button><button type="button" class="rm-mdel${on ? ' on' : ''}" data-del="${n}" aria-label="「${n}」を削除${on ? '（もう一度押すと消します）' : ''}" data-tip="${on ? `もう一度押すと「${n}」を消します` : `「${n}」を削除`}">${on ? '消す' : ICON.close}</button></div>`;
+          return `<div class="rm-mrow"><button type="button" class="rm-mi" data-m="${n}" aria-pressed="false">${g ? thumb(g, 'rm-mt') : ''}<span>${n}</span></button><button type="button" class="rm-mdel${on ? ' on' : ''}" data-del="${n}" aria-label="「${n}」を削除${on ? '（もう一度押すと削除します）' : ''}" data-tip="${on ? `もう一度押すと「${n}」を削除します` : `「${n}」を削除`}">${on ? '削除' : ICON.close}</button></div>`;
         })
         .join('')
     : broken
-      ? '<p class="rm-mnone">保存した一覧が壊れていて読めません。保存すると、壊れた一覧は別の所に写して残します</p>'
-      : '<p class="rm-mnone">まだありません。上の欄に名前を入れて保存します</p>';
+      ? '<p class="rm-mnone">保存済みの一覧が壊れていて読み込めません。新しく保存すると、壊れた一覧はブラウザ内の別の場所に残します。</p>'
+      : '<p class="rm-mnone">保存したリズムはまだありません。上の欄に名前を入力して保存できます。</p>';
 }
 
 /* ---------- 編集の面 ---------- */
@@ -259,7 +259,7 @@ export function paint(): void {
     blocks.forEach((el, j) => {
       const r = resolve(s, j, base + j),
         own = byId(s, s.song[j]) ?? s.pats[0],
-        how = s.cues.includes(base + j) ? '押して入れたフィル' : '自動のフィル',
+        how = s.cues.includes(base + j) ? '手動のフィル' : '自動のフィル',
         tip = r.auto
           ? `${j + 1} 小節目 ${own.name} → ${how} ${r.pat.name}`
           : `${j + 1} 小節目 ${own.fill ? '置いたフィル ' : ''}${own.name}`;
@@ -273,7 +273,7 @@ export function paint(): void {
     pressed($('#rm-cue'), seq.cued);
     for (const el of $$('#rm-shelf .rm-blk, #rm-fslot'))
       el.classList.toggle('now', started && Number(el.dataset.pid) === now.pat.id);
-    /* 長い曲では、今の小節が見える所まで帯を送る */
+    /* 長い曲では、今の小節が見える所までタイムラインを送る */
     const c = blocks[bar];
     if (
       seq.playing &&
@@ -306,7 +306,7 @@ export function renderAll(): void {
   paint();
 }
 
-/** ドラッグ中のブロックの写し（指に付いて動く） */
+/** ドラッグ中のブロックの複製（指に付いて動く） */
 export function ghostOf(el: HTMLElement): HTMLElement {
   const g = document.createElement('div');
   g.className = `${el.className.replace(/\b(sel|now|rm-au|rm-rep|rm-il|rm-ir|gone)\b/g, '')} rm-ghost`;

@@ -208,7 +208,7 @@ describe('鳴らすパターンの決め方', () => {
     expect(hitsAt(s, first()).some(([k]) => k === CLOSED_HAT)).toBe(false);
   });
 
-  it('フィルの印を外すと、使うフィルはほかのフィルへ移る', () => {
+  it('フィルの指定を外すと、使うフィルはほかのフィルへ移る', () => {
     /* 8 ビートの棚は A B C と、短いフィル D・長いフィル E。使うフィルは D */
     const s = initial(0);
     toggleFill(s, s.pats[3]);
@@ -264,7 +264,7 @@ describe('保存', () => {
     bad.fillId = 1;
     const t = load(bad) as Song;
     expect(t.song).toEqual([1, 4, 2]);
-    /* 使うフィルはフィルの印のあるパターンに限る */
+    /* 使うフィルはフィルに指定したパターンに限る */
     expect(t.fillId).toBe(4);
     bad.song = [98, 99];
     expect((load(bad) as Song).song).toEqual([1]);
@@ -439,7 +439,7 @@ describe('演奏の時刻', () => {
     const r = rig(s),
       dt = stepSec(s);
     r.seq.start();
-    /* 2 拍目の頭（刻み 4）の発音の時刻ちょうどで止める */
+    /* 2 拍目の先頭（刻み 4）の発音の時刻ちょうどで止める */
     r.run(0.022 + 4 * dt);
     r.seq.stop();
     r.run(r.now() + 0.5);
@@ -502,7 +502,7 @@ describe('演奏の時刻', () => {
       c = newPat(s, false);
     c.grid[0][0] = 3;
     r.seq.start();
-    /* 1 小節目の終わり。次の小節の頭はもう予約してある */
+    /* 1 小節目の終わり。次の小節の先頭はもう予約してある */
     r.run(0.022 + (s.n - 0.5) * dt);
     r.seq.reorder(applyEdit(s, { op: 'ins', at: 1, pid: c.id }));
     r.seq.rebook();
@@ -533,7 +533,7 @@ describe('演奏の時刻', () => {
     const want = (i: number) =>
       fill.map((row, k) => [k, row[i]] as const).filter(([, v]) => v) as unknown as readonly Hit[];
     expect(bar2.map((e) => e.hits)).toEqual(bar2.map((e) => want(e.i)));
-    /* フィルのあとのフィルも、頭でクラッシュを鳴らす */
+    /* フィルの後のフィルも、先頭でクラッシュを鳴らす */
     expect(bar3.map((e) => e.hits.filter(([k]) => k !== CRASH))).toEqual(bar3.map((e) => want(e.i)));
     expect(bar4.hits.some(([k, v]) => k === CRASH && v === 3)).toBe(true);
   });
@@ -548,7 +548,7 @@ describe('演奏の時刻', () => {
     r.seq.start();
     r.run(0.1);
     expect(r.live()[0].hits.some(([k]) => k === CRASH)).toBe(false);
-    /* 移った先から続けて弾いたフィルのあとは鳴らす（8 小節目の E のあと、曲の頭） */
+    /* 移った先から続けて弾いたフィルのあとは鳴らす（8 小節目の E の後、曲の先頭） */
     r.run(0.022 + 4.5 * s.n * stepSec(s));
     expect(
       r

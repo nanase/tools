@@ -10,9 +10,9 @@ import { type Part, play, type Src, STD, type Tape } from './tape';
 import type { Msg, Pos } from './worklet';
 import url from './worklet.ts?worker&url';
 
-/** ワークレットから位置の知らせが来ない間に、時計で進める長さの上限 [s] */
+/** ワークレットから位置の通知が来ない間に、時計で進める長さの上限 [s] */
 const COAST = 0.1;
-/** 音の大きさを調べる間隔 [標本] */
+/** 音の大きさを調べる間隔 [サンプル] */
 const ENV = 480;
 
 export class Sound {
@@ -27,7 +27,7 @@ export class Sound {
   /** 曲の番号。掛け替えるたびに 1 増える */
   song = 0;
   private ver = 0;
-  /** 鳴らしている位置 [標本] と、その知らせを受けた時刻 [ms] */
+  /** 鳴らしている位置 [サンプル] と、その通知を受けた時刻 [ms] */
   private at = 0;
   private seen = 0;
   private made: Made[] = [];
@@ -58,7 +58,7 @@ export class Sound {
     n.port.onmessage = (e: MessageEvent<Pos>) => {
       if (e.data.song !== this.song) return;
       this.at = e.data.i;
-      /* 止まっている間も知らせは来る。音が出てから進める */
+      /* 止まっている間も通知は来る。音が出てから進める */
       if (this.on && e.data.on) this.seen = perfNow();
     };
     ac.addEventListener('statechange', () => {
@@ -102,7 +102,7 @@ export class Sound {
     this.made = [];
     if (this.ready) this.ask({ song: this.song, ver: this.ver, t, at: Math.floor(this.pos) });
   }
-  /** 曲の長さ [標本] */
+  /** 曲の長さ [サンプル] */
   get n(): number {
     return this.x[0].length;
   }
@@ -110,7 +110,7 @@ export class Sound {
   get going(): boolean {
     return this.on && this.seen > 0;
   }
-  /** 鳴らしている位置 [標本] */
+  /** 鳴らしている位置 [サンプル] */
   get pos(): number {
     if (!this.on || !this.seen) return this.at;
     return mod(this.at + Math.min(COAST, (perfNow() - this.seen) / 1000) * FS, this.n);
@@ -154,7 +154,7 @@ export class Sound {
   get src(): Src {
     return looped(this.x[0]);
   }
-  /** 位置 i [標本] の、左の元の音の大きさ */
+  /** 位置 i [サンプル] の、左の元の音の大きさ */
   level(i: number): number {
     return this.loud[mod(Math.floor(i / ENV), this.loud.length)];
   }

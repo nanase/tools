@@ -14,7 +14,7 @@ export const SOUNDS: readonly (readonly [SoundId, string, string])[] = [
   track('voice'),
   ['drums', '打楽器', 'この端末で作る打楽器の音'],
   ['pluck', '弦の音', 'この端末で作る弦の旋律'],
-  ['sine', '正弦波', '440 Hz の澄んだ音。小さな傷も目立つ'],
+  ['sine', '正弦波', '440 Hz の澄んだ音。小さな破損も目立つ'],
 ];
 /** 音源の長さ [s] */
 export const DUR = 4;

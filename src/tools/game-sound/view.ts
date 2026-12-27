@@ -133,7 +133,7 @@ export function roll(cv: HTMLCanvasElement, l: Look, pos: number, left: boolean)
       g.fillStyle = r % w.bar ? '#192126' : '#35424a';
       g.fillRect(Math.round(X(r)), 0, 1, h);
     }
-    /* 曲の頭と、終わりから戻った所は太い線で区切る */
+    /* 曲の先頭と、終わりから戻った位置は太い線で区切る */
     if (from === head) {
       g.fillStyle = '#7d8a92';
       g.fillRect(Math.round(X(head)) - 1, 0, 3, h);

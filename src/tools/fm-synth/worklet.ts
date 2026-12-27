@@ -54,7 +54,7 @@ registerProcessor(
     /** 予約（時刻の順） */
     private queue: Extract<FmMsg, { at: number }>[] = [];
     private buf = new Float32Array(128);
-    /** エンベロープの大きさを送ってからの標本の数と、前に送ったのが null か */
+    /** エンベロープの大きさを送ってからのサンプル数と、前に送ったのが null か */
     private lvN = 0;
     private lvNull = true;
     constructor() {

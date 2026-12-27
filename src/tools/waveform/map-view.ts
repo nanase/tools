@@ -1,4 +1,4 @@
-/** 波形の地図: 地形、波形の絵、パートの印、印を動かす操作 */
+/** 波形の地図: 地形、波形の図、パートの丸、丸を動かす操作 */
 import { clearedSurface } from '@lib/gfx/wave-canvas';
 import { $, $$, svgEl } from '@lib/ui/dom';
 import { svgXY } from '@lib/ui/svg-point';
@@ -71,7 +71,7 @@ export class MapView {
   private bind(): void {
     const { svg, on } = this;
     let drag = false,
-      /* 印を押した位置。少し動かすまでは、選ぶだけにする */
+      /* 丸を押した位置。少し動かすまでは選ぶだけにする */
       held: PointerEvent | null = null;
     const move = (e: PointerEvent): void => {
       const p = svgXY(svg, e);
@@ -106,7 +106,7 @@ export class MapView {
     });
   }
 
-  /** 印と波形の絵を、今の形に合わせる */
+  /** 丸と波形の図を、今の形に合わせる */
   place(forms: readonly Form[], sel: number): void {
     const { steps } = forms[sel],
       at = forms.map(pos);
@@ -119,14 +119,14 @@ export class MapView {
     }
     this.pins.forEach((p, c) => {
       const [x, y] = at[c],
-        /* 同じ場所に重なる印は、横に並べる */
+        /* 同じ場所に重なる丸は横に並べる */
         near = at.flatMap((q, i) => (Math.hypot(q[0] - x, q[1] - y) < 18 ? [i] : [])),
         dx = (near.indexOf(c) - (near.length - 1) / 2) * 30;
       p.setAttribute('transform', `translate(${(x + dx).toFixed(1)} ${y.toFixed(1)})`);
       p.classList.toggle('on', c === sel);
       $('.wf-pw', p).setAttribute('d', glyph(forms[c], 34, 17));
     });
-    /* 印の下になる絵は薄くする */
+    /* 丸の下になる図は薄くする */
     for (const n of this.nodes) {
       const gap = Math.min(
         ...at.map(([x, y]) =>

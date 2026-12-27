@@ -66,7 +66,7 @@ const audio = new ChipAudio((f, on) => {
 function move(f: number): void {
   const { n, loop } = take;
   if (f >= n) lapped = true;
-  /* 鳴らし始めは、届くまでの遅れの分だけ頭より前になる */
+  /* 鳴らし始めは、届くまでの遅れの分だけ先頭より前になる */
   pos = f >= n ? f - n + loop : lapped && f < loop ? f + n - loop : Math.max(0, f);
 }
 /** 値の表の中の、いまの番号 */
@@ -99,7 +99,7 @@ async function start(row: number): Promise<void> {
   tp.sync();
   const ok = await audio.ready();
   if (!playing) return;
-  setText('#gsn-msg', ok ? '' : '音を出せませんでした');
+  setText('#gsn-msg', ok ? '' : '音を出せませんでした。');
   if (!ok) tp.pause();
 }
 const tp = new Transport({
@@ -273,7 +273,7 @@ const boxes = $$('.gsn-l'),
   fig = $('.gsn-figp');
 /** 狭い画面では、波形を画面の上に留めている */
 const docked = (): boolean => getComputedStyle(fig).position === 'sticky';
-/** 留めた波形のすぐ下に調整の頭が見える位置まで送る。force なら、下にあるときも引き上げる */
+/** 留めた波形のすぐ下に調整のパネルの上端が見える位置までスクロールする。force なら、下にあるときも引き上げる */
 function dock(force = false): void {
   if (!docked()) return;
   const end = Number.parseFloat(getComputedStyle(fig).top) + fig.offsetHeight + 12,
@@ -328,7 +328,7 @@ const score = $<HTMLCanvasElement>('#gsn-roll');
     if (e.pointerId !== id) return;
     const d = e.clientX - x0;
     if (!moved) {
-      /* 楽譜の外で離したマウスは、離した知らせが届かない */
+      /* 楽譜の外で離したマウスは、離したイベントが届かない */
       if (e.pointerType === 'mouse' && !(e.buttons & 1)) id = null;
       if (id === null || Math.abs(d) < 4) return;
       moved = true;
@@ -428,7 +428,7 @@ frameLoop(
       if (performance.now() - heard < 400) move(pos + dt * FPS * speed);
       tp.setPos(pos / w.fpr);
     } else if (Math.abs(tp.at * w.fpr - pos) > 1e-3) {
-      /* 止まっている間に、位置の欄か頭へ戻るボタンで動かした */
+      /* 止まっている間に、位置の欄か先頭に戻るボタンで動かした */
       lapped = false;
       pos = tp.at * w.fpr;
       dirty = true;

@@ -39,7 +39,7 @@ describe('CD の符号化', () => {
     expect(EFM).toHaveLength(256);
     expect(new Set(EFM).size).toBe(256);
     for (const v of EFM) expect(v.toString(2)).toMatch(/^1?(0{2,10}1)*0*$/);
-    /* 規格の PDF（Annex D）の表と 256 個すべてを照らした後の値 */
+    /* 規格の PDF（Annex D）の表と 256 個すべてを照合した後の値 */
     expect(createHash('sha256').update(EFM.join()).digest('hex').slice(0, 16)).toBe('a0c3cd1721d67268');
   });
   it('検査用のバイトを足した符号語は、検査値がすべて 0 になる', () => {
@@ -83,7 +83,7 @@ describe('CD の符号化', () => {
     }
     expect(Math.abs(sum)).toBeLessThan(40);
   });
-  it('1 フレームは 588 ビットで、24 ビットの印で始まる', () => {
+  it('1 フレームは 588 ビットで、24 ビットの同期信号で始まる', () => {
     const bits = toChannel(encode(music(20)), 4);
     expect(bits).toHaveLength(4 * FRAME_BITS);
     for (let f = 0; f < 4; f++)

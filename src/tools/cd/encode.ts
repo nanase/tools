@@ -1,4 +1,4 @@
-/** CD の符号化（ECMA-130 Annex C・D・E）。音の並びを輪とみなすので、くり返しても切れ目がない */
+/** CD の符号化（ECMA-130 Annex C・D・E）。音の並びを環状とみなすので、繰り返しても切れ目がない */
 import { mod } from '@lib/num/mod';
 import { EFM } from './efm-table';
 
@@ -10,7 +10,7 @@ const WORDS = 12;
 const C2 = 28,
   C1 = 32;
 
-/* 256 個の数の世界（ガロア体）の、かけ算の表 */
+/* 位数 256 のガロア体の乗算表 */
 const EXP = new Uint8Array(512),
   LOG = new Uint8Array(256);
 for (let i = 0, x = 1; i < 255; i++) {
@@ -84,7 +84,7 @@ export function encode(pcm: Int16Array): Uint8Array {
   return raw;
 }
 
-/** フレームの初めの印 */
+/** フレームの先頭の同期信号 */
 const SYNC = 0b100000000001000000000010;
 /** つなぎの 3 ビットの候補 */
 const JOINTS = [0b000, 0b001, 0b010, 0b100];

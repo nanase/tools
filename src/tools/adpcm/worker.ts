@@ -30,9 +30,9 @@ export interface Out {
   po: Float32Array[];
   /** ADPCM の音 */
   yo: Float32Array[];
-  /** ADPCM と原音（標本から戻した波）の差の音 */
+  /** ADPCM と原音（サンプルから戻した波）の差の音 */
   df: Float32Array[];
-  /** 図の列（先頭のチャンネル）: 標本から戻した波（F）、標本・再生した値・予測値・間隔・誤差・PCM の誤差（fs） */
+  /** 図の列（先頭のチャンネル）: サンプルから戻した波（F）、サンプル・再生した値・予測値・間隔・誤差・PCM の誤差（fs） */
   so: Float32Array;
   ss: Float32Array;
   y: Float32Array;

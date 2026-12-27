@@ -14,7 +14,7 @@ import type { Fake } from './helpers/fake-element';
 import { smfBytes } from './smf-bytes';
 
 vi.mock('../src/lib/page/tool-page', () => ({ initToolPage: () => {} }));
-/** 音の知らせの欄に書いた文 */
+/** 音のメッセージの欄に書いた文 */
 const notice = vi.hoisted(() => ({ text: '' }));
 vi.mock('../src/lib/ui/dom', async () => ({
   ...(await import('./helpers/fake-page')).fakeDom(),
@@ -206,14 +206,14 @@ describe.each([
     hide(true);
     await loaded();
     expect(isPlaying()).toBe(false);
-    expect(notice.text).toBe('音を出せませんでした');
+    expect(notice.text).toBe('音を出せませんでした。');
   });
 
   it('音の準備が例外で終わったら知らせて、次に押すと弾く', async () => {
     const { play, isPlaying, audio } = await open();
     vi.spyOn(audio, 'ready').mockRejectedValueOnce(new Error('init'));
     await play();
-    expect(notice.text).toBe('音を出せませんでした');
+    expect(notice.text).toBe('音を出せませんでした。');
     void play();
     await loaded();
     expect(isPlaying()).toBe(true);
@@ -321,7 +321,7 @@ describe('音の準備を待つ間の位置の移動と和音の削除', () => {
     expect(p.startedId()).toBe(want);
   });
 
-  it('弾き始める和音が末尾から消えると、頭を基準に小節を移す', async () => {
+  it('弾き始める和音が末尾から消えると、先頭を基準に小節を移す', async () => {
     const p = await openPage();
     const last = p.S.song.chords.length - 1,
       want = p.S.entries.find((e) => e.bar === 2)?.c.id;
@@ -333,10 +333,10 @@ describe('音の準備を待つ間の位置の移動と和音の削除', () => {
     expect(p.startedId()).toBe(want);
   });
 
-  /* 弾いている最後の和音を消したときと同じく、次はくり返しで頭へ戻るか、そこで終わる */
+  /* 弾いている最後の和音を消したときと同じく、次は繰り返しで先頭に戻るか、そこで終わる */
   it.each([
-    ['くり返すと頭から弾く', true],
-    ['くり返さないと弾かずに終わる', false],
+    ['繰り返すと先頭から弾く', true],
+    ['繰り返さないと弾かずに終わる', false],
   ])('弾き始める和音が末尾から消えたら、%s', async (_, loop) => {
     const p = await openPage();
     p.S.loop = loop;
@@ -443,7 +443,7 @@ describe('音の準備を待つ間の AudioContext の停止', () => {
   it.each([
     ['隠れている間に', true],
     ['戻った後で', false],
-  ])('スマートフォンで画面を隠して止めた分の知らせが%s届いても、読み終える前に戻れば弾く', async (_, early) => {
+  ])('スマートフォンで画面を隠して止めた分の通知が%s届いても、読み終える前に戻れば弾く', async (_, early) => {
     page.handheld = true;
     const p = await openPage();
     void p.play();
@@ -486,7 +486,7 @@ async function useSwitch() {
 }
 
 describe('演奏中に和音を消した後の小節の移動', () => {
-  it('鳴っている末尾の和音を消すと、くり返しで戻る先の頭を基準に移る', async () => {
+  it('鳴っている末尾の和音を消すと、繰り返しで戻る先の先頭を基準に移る', async () => {
     const p = await sounding(7);
     const want = p.S.entries.find((e) => e.bar === 2)?.c.id;
     p.remove(7);
@@ -544,13 +544,13 @@ describe('MIDI ファイルの、複数の小節にまたがる和音の中の�
     expect(p.mplay.beat()).toBe(8);
   });
 
-  it('演奏中に前へ押すと、小節の頭から 1 拍以内なら 1 つ前の小節へ移る', async () => {
+  it('演奏中に前へ押すと、小節の先頭から 1 拍以内なら 1 つ前の小節へ移る', async () => {
     const p = await playTo(4.5);
     p.prev();
     expect(p.mplay.beat()).toBe(0);
   });
 
-  it('演奏中に前へ押すと、小節の頭から 1 拍より後ろならその小節の頭へ移る', async () => {
+  it('演奏中に前へ押すと、小節の先頭から 1 拍より後ろならその小節の先頭へ移る', async () => {
     const p = await playTo(10);
     p.prev();
     expect(p.mplay.beat()).toBe(8);
@@ -586,7 +586,7 @@ describe('MIDI ファイルの、複数の小節にまたがる和音の中の�
     return [notice.text.split(' · ')[0], view.mapState().bar];
   }
 
-  it('止めて小節を移すと、緊張のレールのトロッコを移した小節の頭に置く', async () => {
+  it('止めて小節を移すと、緊張のレールのトロッコを移した小節の先頭に置く', async () => {
     const p = await openLong();
     const { coasterState } = await actualView();
     p.next();
@@ -600,12 +600,12 @@ describe('MIDI ファイルの、複数の小節にまたがる和音の中の�
     expect(await shownBars(p)).toEqual(['3 小節', 3]);
   });
 
-  it('演奏中の位置の表示と地図の番号は、和音の頭ではなく今いる拍の小節', async () => {
+  it('演奏中の位置の表示と地図の番号は、和音の先頭ではなく今いる拍の小節', async () => {
     const p = await playTo(5);
     expect(await shownBars(p)).toEqual(['2 小節', 2]);
   });
 
-  it('止めて小節を移した後で駅を押すと、その和音の頭から弾く', async () => {
+  it('止めて小節を移した後で駅を押すと、その和音の先頭から弾く', async () => {
     const p = await openLong();
     p.next();
     p.cueTo(1);
@@ -614,7 +614,7 @@ describe('MIDI ファイルの、複数の小節にまたがる和音の中の�
     expect(p.mplay.beat()).toBe(12);
   });
 
-  it('移した小節から弾いて一時停止すると、和音の頭から弾き直す', async () => {
+  it('移した小節から弾いて一時停止すると、和音の先頭から弾き直す', async () => {
     const p = await openLong();
     p.next();
     await Promise.all([p.play(), loaded()]);
@@ -624,7 +624,7 @@ describe('MIDI ファイルの、複数の小節にまたがる和音の中の�
     expect(p.mplay.beat()).toBe(0);
   });
 
-  it('移した小節から弾いた後で OS が AudioContext を止めても、和音の頭から弾き直す', async () => {
+  it('移した小節から弾いた後で OS が AudioContext を止めても、和音の先頭から弾き直す', async () => {
     const p = await openLong();
     p.next();
     await Promise.all([p.play(), loaded()]);
@@ -646,7 +646,7 @@ describe('MIDI ファイルの、複数の小節にまたがる和音の中の�
     p.S.M?.use.add(b);
     p.S.M?.use.delete(a);
     expect(p.reanalyze()).toBe(true);
-    /* 推し直すと 3 小節目は 2 つ目の和音になる */
+    /* 推定し直すと 3 小節目は 2 つ目の和音になる */
     expect(p.S.cue).toBe(1);
     void p.play();
     await loaded();
@@ -682,7 +682,7 @@ describe('MIDI ファイルの演奏中の「解析に使う」の切り替え',
           .map(([x]) => x.m % 12),
       ),
     ];
-    /* 1 拍ごとの型の中の 5 度を除き、小節の頭の根音を比べる */
+    /* 1 拍ごとの型の中の 5 度を除き、小節の先頭の根音を比べる */
     expect(roots(LEAD, LEAD + 0.1)).toEqual([0]);
     expect(roots(LEAD + BAR, LEAD + BAR + 0.1)).toEqual([5]);
     expect(roots(LEAD + 2 * BAR, LEAD + 2 * BAR + 0.1)).toEqual([5]);
@@ -727,7 +727,7 @@ describe('演奏中に和音を消すか並べ替えた後の位置', () => {
     expect(shown.at(-1)).toBe(want);
   });
 
-  it('鳴っている末尾の和音を消して止めると、くり返しで戻る先の頭を指す', async () => {
+  it('鳴っている末尾の和音を消して止めると、繰り返しで戻る先の先頭を指す', async () => {
     const p = await sounding(7);
     p.remove(7);
     expect(p.curK()).toBe(0);
@@ -761,7 +761,7 @@ describe('MIDI ファイルを止めて「解析に使う」を切り替えた�
     };
   }
 
-  it('駅で選んだ和音の頭の拍を保つ', async () => {
+  it('駅で選んだ和音の先頭の拍を保つ', async () => {
     const p = await openTwo();
     p.cueTo(1);
     p.switchParts();
@@ -781,7 +781,7 @@ describe('MIDI ファイルを止めて「解析に使う」を切り替えた�
     expect(p.hereBeat()).toBe(12);
   });
 
-  it('位置の表示を、推し直した和音で書き直す', async () => {
+  it('位置の表示を、推定し直した和音で書き直す', async () => {
     const p = await openTwo();
     p.cueTo(1);
     shown.length = 0;
@@ -834,11 +834,11 @@ describe('MIDI ファイルの演奏中にパートを切り替えた後の伸�
     expect(p.held(LEAD + BAR)).toBe(3);
   });
 
-  it('次の小節にまたがる和音は、推し直すと小節の頭までコーラスが伸びる', async () => {
+  it('次の小節にまたがる和音は、推定し直すと小節の先頭までコーラスが伸びる', async () => {
     const p = await playing([C, C, C, C]);
     p.use();
     expect(p.held(LEAD + BAR)).toBe(3);
-    /* 小節の頭で分けた先の和音まで重ねて伸ばさない */
+    /* 小節の先頭で分けた先の和音まで重ねて伸ばさない */
     expect(p.held(LEAD + 2 * BAR)).toBe(0);
   });
 
@@ -849,7 +849,7 @@ describe('MIDI ファイルの演奏中にパートを切り替えた後の伸�
     expect(p.held(LEAD + BAR)).toBe(3);
   });
 
-  it('推し直して次の和音が転調になると、鳴っている和音の終わりでドラムが弱いフィルを叩く', async () => {
+  it('推定し直して次の和音が転調になると、鳴っている和音の終わりでドラムが弱いフィルを叩く', async () => {
     const p = await playing([C, F, G, G]);
     p.S.song.chords[1].mod = { t: 5, m: 'maj' };
     p.mplay.resync();
@@ -893,7 +893,7 @@ describe('MIDI ファイルを和音の途中の拍から弾くときの伸ば�
     await loaded();
     const got = chorus(p);
     expect(got).toHaveLength(3);
-    /* 2 小節目の頭から、和音の終わりまでの 2 小節 */
+    /* 2 小節目の先頭から、和音の終わりまでの 2 小節 */
     for (const [w, end] of got) {
       expect(w).toBeCloseTo(LEAD);
       expect(end).toBeCloseTo(LEAD + 2 * BAR + 0.05);
@@ -958,7 +958,7 @@ describe('演奏中に和音を消すか元に戻した後の、次に鳴る和�
     expect(queued(p)[1]).toBe(want);
   });
 
-  it('鳴っている末尾の和音を消して、続けて前の和音を消すと、くり返しで頭へ戻る', async () => {
+  it('鳴っている末尾の和音を消して、続けて前の和音を消すと、繰り返しで先頭に戻る', async () => {
     const p = await sounding(7),
       want = p.S.song.chords[0].id;
     p.remove(7);

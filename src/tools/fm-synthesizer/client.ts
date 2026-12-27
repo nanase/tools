@@ -1,5 +1,5 @@
 /**
- * FMシンセサイザのページの入口: パートの一覧（鍵盤・波形・アルゴリズム・エンベロープ・音量）とサイドバー（音色の編集）、
+ * FMシンセサイザのページのエントリポイント: パートの一覧（鍵盤・波形・アルゴリズム・エンベロープ・音量）とサイドバー（音色の編集）、
  * 同梱の曲と MIDI ファイルの演奏、MIDI 機器の入力。音は lib/acoustics/fm の audio.ts → worklet.ts（engine.ts の Synth）で鳴らす。
  * 音色の表・パートの表・共有する状態をここで持ち、パートの行（parts.ts）・一覧の図（view.ts）・サイドバー（side.ts）・
  * 演奏（play.ts）・MIDI（midi.ts）へ渡してつなぐ。マスターの行（音量・残響・コンプレッサー）もここで受ける
@@ -128,7 +128,7 @@ const { transport, stopSong, showSong, tick, playing } = initPlay({
   wake,
 });
 
-/* ---------- マスター（一覧の最後の行）: 音量は演奏の枠の音量と同じ値 ---------- */
+/* ---------- マスター（一覧の最後の行）: 音量は「演奏」パネルの音量と同じ値 ---------- */
 const msVol = $<HTMLInputElement>('#ms-vol');
 function showVol(db: number): void {
   msVol.value = String(db);
@@ -139,7 +139,7 @@ const volG = new ParamGroup<PlayKey>([outVol(VOL0)], (v) => {
   showVol(v.vol);
 });
 msVol.addEventListener('input', () => volG.set('vol', Number(msVol.value)));
-/** 残響の部屋（聴く位置は部屋の既定。残響音の大きさはパートの送る量で決める）。保存は演奏の枠の行だったときと同じ名前 */
+/** 残響の部屋（聴く位置は部屋の既定。残響音の大きさはパートのセンド量で決める）。保存は「演奏」パネルの行だったときと同じ名前 */
 {
   const KEY = 'c:p-room',
     el = $<HTMLSelectElement>('#ms-room'),
@@ -163,7 +163,7 @@ $('#panicBtn').addEventListener('click', () => {
 });
 autoPause(audio, { pause: () => transport.pause(), hidden: tick });
 songSel.addEventListener('change', (e) => {
-  /* 選んだ曲を頭から弾く（利用者が選んだときだけ）。音は押した操作の中で動かす */
+  /* 選んだ曲を先頭から弾く（利用者が選んだときだけ）。音は押した操作の中で動かす */
   if (e.isTrusted) void audio.ready();
   stopSong();
   transport.stopped(true);
@@ -189,7 +189,7 @@ const recolor = () => {
   wake();
 };
 onThemeChange(recolor);
-/* 閉じていた音色の枠やグループを開くと、大きさ 0 で描いたキャンバスが広がって白くなるので描き直す */
+/* 閉じていた「音色」パネルやグループを開くと、大きさ 0 で描いたキャンバスが広がって白くなるので描き直す */
 const sideRo = new ResizeObserver(() => {
   st.sideDirty = true;
   wake();

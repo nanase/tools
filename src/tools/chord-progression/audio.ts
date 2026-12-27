@@ -14,7 +14,7 @@ import { type GtKind, GtrVoices, gtrWorklet } from './gtr';
 import type { VoiceId } from './theory';
 
 export type Voice = VoiceId | 'bass' | 'cho' | 'kick' | 'snare' | 'hat' | 'rim' | 'tom' | 'crash' | 'clk';
-/** 1 つの音。t・end はコードの頭からの秒、m は MIDI のノート番号（ドラムでは使わない） */
+/** 1 つの音。t・end はコードの先頭からの秒、m は MIDI のノート番号（ドラムでは使わない） */
 export interface NoteEv {
   t: number;
   m: number;
@@ -24,7 +24,7 @@ export interface NoteEv {
   /** 和音の音（ギターで弦とフレットを割り当てるのに使う） */
   tones?: readonly number[];
 }
-/** ギターのページの模型の出力に掛ける倍率（ほかの音色と実効値をそろえる。書き出して測って決めた） */
+/** ギターのページのモデルの出力に掛ける倍率（ほかの音色と実効値をそろえる。書き出して測って決めた） */
 const GT_GAIN = 1;
 /**
  * 音色ごとの大きさの倍率。同じ和音（上下のアルペジオ 1 小節と全音符）を鳴らしたときの実効値が
@@ -86,7 +86,7 @@ export class CpAudio {
     build: () => true,
   });
   /**
-   * suspend() で止めて、まだ動き直していないか。その間の知らせでは onLost を呼ばない（知らせは遅れて届くことがあり、
+   * suspend() で止めて、まだ動き直していないか。その間の通知では onLost を呼ばない（通知は遅れて届くことがあり、
    * 画面に戻った後の弾き始めを取りやめないように）
    */
   private held = false;
@@ -158,7 +158,7 @@ export class CpAudio {
     master.gain.value = dbToAmp(this.db);
     master.connect(roomIn);
     lim.connect(ac.destination);
-    /* ギターのページの模型は 1 m 先の音圧 [Pa]。ほかの音色と同じ実効値になる倍率 */
+    /* ギターのページのモデルは 1 m 先の音圧 [Pa]。ほかの音色と同じ実効値になる倍率 */
     gtrIn.gain.value = GT_GAIN;
     gtrIn.connect(master);
     this.offline = !(ac instanceof AudioContext);

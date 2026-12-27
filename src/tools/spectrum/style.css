@@ -1,11 +1,11 @@
-/* スペクトラムアナライザのページだけのスタイル（共通は src/styles/site.css、入力とモニタの枠は src/styles/audio-input.css） */
+/* スペクトラムアナライザのページだけのスタイル（共通は src/styles/site.css、入力とモニタのパネルは src/styles/audio-input.css） */
 
-/* 枠の並び。スマホは スペクトラム（スペクトログラムと切り替え） → 入力 → モニタ → 解析 → 表示の設定 → 式。
+/* パネルの順序。スマホは スペクトラム（スペクトログラムと切り替え） → 入力 → モニタ → 解析 → 表示の設定 → 式。
    PC は左に図（右の列を送っても画面に残る）、右の列に操作 */
 .a-sp{order:1}.a-in{order:2}.a-snd{order:3}.a-fft{order:4}.spc-disp{order:5}.a-thy{order:6}
 @media (--pc){
   .tgrid{grid-template-columns:minmax(0,1fr) 384px;grid-template-areas:"c1 c2" "thy thy"}
-  /* 列ごと留めると、同じグリッドにある下の式の枠まで下がって重なる。列を右の列と同じ高さまで伸ばし、その中で図を留める */
+  /* 列ごと留めると、同じグリッドにある下の式のパネルまで下がって重なる。列を右の列と同じ高さまで伸ばし、その中で図を留める */
   .tgrid>.c1{align-self:stretch}
   .c1>.a-sp{position:sticky;top:calc(var(--rail-h) + 12px)}
 }
@@ -37,7 +37,7 @@
 .a-snd .thy-body>.ph{position:absolute;top:0;right:0;width:88px;margin:0;padding:0 8px 0 0;justify-content:flex-end}
 .a-snd:not([open]) .thy-body>.ph{display:none}
 
-/* 図の下の 1 行。左にピークを探すチャンネル、右にカーソルの読み値 */
+/* 図の下の 1 行。左にピークを探すチャンネル、右にカーソル位置の値 */
 .spc-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;margin-top:6px}
 .spc-foot>.stag{font:500 12px/1.3 var(--sans);color:var(--ink-2)}
 .spc-foot>.stag b{font-weight:500;color:var(--ink)}

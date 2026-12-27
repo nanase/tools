@@ -1,6 +1,6 @@
 /**
  * 映像の上の選択メニュー（components/PickMenu.astro）。ボタンに「名前：値」を出し、選んだ値を保存して開き直したときに戻す。
- * 枠の見出しの ↺ で既定値（初めの項目）に戻る
+ * パネルの見出しの ↺ で既定値（最初の項目）に戻る
  */
 import { setText } from '@lib/ui/dom';
 import { type PickItem, PickMenu } from '@lib/ui/pick-menu';

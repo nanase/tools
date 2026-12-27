@@ -1,4 +1,4 @@
-/** 図の時計。一定の高さの音は計算どおりの正弦、曲は鳴っている音の一部を、遅くして動かす */
+/** 図の時計。正弦波は計算どおりに、曲は鳴っている音の一部を、遅くして動かす */
 
 import { clamp } from '@lib/num/clamp';
 import type { Pair } from '@lib/num/complex-pair';
@@ -41,7 +41,7 @@ function midAcc(box: Box): number {
 }
 const wave = (c: Pair, a: number): number => c[0] * Math.cos(a) - c[1] * Math.sin(a);
 
-/** 一定の高さの音 */
+/** 正弦波 */
 export class Tone {
   private readonly s: State;
   private readonly w: number;

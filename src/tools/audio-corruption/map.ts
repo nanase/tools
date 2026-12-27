@@ -4,7 +4,7 @@ import { PER_BLOCK } from './ima';
 import type { Src } from './model';
 import { alpha, type Ink, open, SANS, spans, type View, xOf } from './paint';
 
-/** 図に出す範囲 [標本] と行の数。1 行は ADPCM の 1 ブロック分 */
+/** 図に表示する範囲 [サンプル] と行の数。1 行は ADPCM の 1 ブロック分 */
 export const ROWS = 40;
 export const T0 = 12 * PER_BLOCK,
   T1 = T0 + ROWS * PER_BLOCK;
@@ -25,7 +25,7 @@ export function rowsOf(s: Src): Row[] {
     return { b0: s.at + t0 * 2, b1: s.at + t1 * 2, t0, t1 };
   });
 }
-/** 行の左の印の幅、ヘッダのマスのある上の段の高さ、ヘッダのマスの大きさ */
+/** 行の左のマークの幅、ヘッダのマスのある上の段の高さ、ヘッダのマスの大きさ */
 const GUT = 4,
   TOP = 18,
   HEAD_W = 60,
@@ -42,14 +42,14 @@ export function spotAt(s: Src, w: number, h: number, x: number, y: number): Spot
   return { t: Math.round(t0 + f * (t1 - t0)), cell: i * 40 + Math.floor(f * 40) };
 }
 
-/** 時刻 [標本] を渡すと崩れ方を返す関数を作る。音がない所は、崩れたとみなす */
+/** 時刻 [サンプル] を渡すと崩れ方を返す関数を作る。音がない所は崩れたとみなす */
 export type StateAt = (t: number) => 0 | 1 | 2;
 export function stateAt(r: Result): StateAt {
   const a = new Uint8Array(T1 + 4000);
   for (const p of r.spans) if (p.st && p.t0 < a.length) a.fill(p.st === 3 ? 2 : p.st, p.t0, p.t1);
   return (t) => (a[Math.floor(t)] ?? 0) as 0 | 1 | 2;
 }
-/** now は鳴っている位置 [標本]。止まっていれば null */
+/** now は鳴っている位置 [サンプル]。止まっていれば null */
 export function drawMap(
   cv: HTMLCanvasElement,
   ink: Ink,
@@ -86,7 +86,7 @@ export function drawMap(
       g.fillStyle = alpha([ink.ok, ink.shift, ink.bad][st], 0.16 + (v / 255) * (st === 2 ? 0.8 : 0.42));
       g.fillRect(GUT + c * cw, y, cw - (cw > 5 ? 0.8 : 0), rh - gap);
     }
-    /* 区切りの始まりの印。欠落で始まりを取り違えた行は崩れた色にする */
+    /* 区切りの始まりのマーク。欠落で始まりを取り違えた行は崩れた色にする */
     if (s.fmt !== 'pcm') {
       g.fillStyle = lost && at(q.t0 + 40) === 2 ? ink.bad : ink.ink2;
       g.fillRect(0, y, 5, rh - gap);

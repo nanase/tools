@@ -56,7 +56,7 @@ function arrow(x2: number, y2: number, x1: number, y1: number, s: number): strin
 }
 
 /**
- * 結線図の SVG の中身（幅 W・高さ H）。big なら箱を大きくして番号を書く。キャリアの枠と中の塗りは色 col。
+ * 結線図の SVG の内容（幅 W・高さ H）。big なら箱を大きくして番号を書く。キャリアの枠線と中の塗りは色 col。
  * 塗り（class="af"、data-k）と変調の線（class="ae"、data-s）は liveAlg で書き換える
  */
 export function algSvg(alg: number, col: string, W: number, H: number, big = false): string {
@@ -287,7 +287,7 @@ export interface KeyColors {
   sus: string;
 }
 
-/** 鍵盤を描く。down は押している音、sus は延ばしている音（範囲の外の音は端の鍵に印を付ける） */
+/** 鍵盤を描く。down は押している音、sus は延ばしている音（範囲の外の音は端の鍵にマークを付ける） */
 export function drawKeys(
   g: CanvasRenderingContext2D,
   w: number,
@@ -374,7 +374,7 @@ export function drawPads(
     g.lineWidth = 1;
     g.strokeRect(x + 0.5, y + 0.5, cw - 1, ch - 1);
     if (!icon) continue;
-    /* 幅 24・高さ 16 のアイコンを枠に収める */
+    /* 幅 24・高さ 16 のアイコンをパッドに収める */
     const k = Math.min((cw - 4) / 24, (ch - 4) / 16);
     g.save();
     g.translate(x + (cw - 24 * k) / 2, y + (ch - 16 * k) / 2);

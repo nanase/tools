@@ -66,7 +66,7 @@ export class Sequencer {
     return this.h.song();
   }
 
-  /** 弾き始めているか（曲の頭で止まっていれば false） */
+  /** 弾き始めているか（曲の先頭で止まっていれば false） */
   get started(): boolean {
     return this.playing || this.pos.bar > 0 || this.pos.i > 0 || this.pausedPart > 0;
   }
@@ -86,7 +86,7 @@ export class Sequencer {
       this.active = b;
       this.pos = b.pos;
       this.sounded = true;
-      /* 直前の小節の分は、頭のクラッシュを決めるために残す */
+      /* 直前の小節の分は、先頭のクラッシュを決めるために残す */
       if (s.cues.some((a) => a < this.pos.abs - 1)) s.cues = s.cues.filter((a) => a >= this.pos.abs - 1);
     }
   }
@@ -145,7 +145,7 @@ export class Sequencer {
     this.cancelAhead();
   }
 
-  /** 小節 bar の頭へ移る。押して入れたフィルは消す。演奏中ならそこから弾き直す */
+  /** 小節 bar の先頭へ移る。押して入れたフィルは消す。演奏中ならそこから弾き直す */
   seek(bar: number): void {
     const resume = this.playing;
     this.stop();
@@ -157,7 +157,7 @@ export class Sequencer {
     if (resume) this.start();
   }
 
-  /** 曲を替えた（プリセット）。曲の頭に戻す（演奏中なら止めてから呼ぶ） */
+  /** 曲を替えた（プリセット）。曲の先頭に戻す（演奏中なら止めてから呼ぶ） */
   reset(): void {
     this.pos = first();
     this.pausedPart = 0;
@@ -187,7 +187,7 @@ export class Sequencer {
 
   /**
    * 並びを変えたあとに位置を合わせる。order は新しい並びの各位置にあった元の位置（差し込んだ所は -1）。
-   * まだ何も鳴らしていなければ位置の番号を保つ（曲の頭に差し込んだ小節から弾く）。
+   * まだ何も鳴らしていなければ位置の番号を保つ（曲の先頭に差し込んだ小節から弾く）。
    * 鳴らしたあとは今の小節のブロックを追い、予約した先の小節は新しい並びの次の位置にする
    */
   reorder(order: readonly number[]): void {

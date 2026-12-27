@@ -120,7 +120,7 @@ export function drawWave(cv: HTMLCanvasElement, y: ArrayLike<number>, color: str
 
 /** 倍音の図の下端 [dB] */
 const FLOOR = -48;
-/** 倍音ごとの大きさを棒で描く。h は振幅で、最も大きい倍音を 0 dB とする */
+/** 倍音ごとの大きさを棒グラフで描く。h は振幅で、最も大きい倍音を 0 dB とする */
 export function drawHarmonics(cv: HTMLCanvasElement, h: ArrayLike<number>, color: string): void {
   const s = clearedSurface(cv);
   if (!s) return;

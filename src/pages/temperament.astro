@@ -55,7 +55,7 @@ const row = (i: number) => `grid-row:${i + 2}`;
         </div>
         <div class="envw">
           <div class="cap"><span>全体の音の揺れ</span><span>2 秒</span></div>
-          <div class="scope env"><svg viewBox="0 0 300 64" preserveAspectRatio="none" role="img" aria-label="全体の音の波の山の高さ（2 秒）" id="env"><path class="g" d="M0 4H300M0 60H300M75 0V64M150 0V64M225 0V64" /><path class="e" id="env-p" d="" /><path class="now" id="env-now" d="M-10 0V64" /></svg><span class="tem-hi" id="env-hi"></span><span class="tem-lo" id="env-lo"></span></div>
+          <div class="scope env"><svg viewBox="0 0 300 64" preserveAspectRatio="none" role="img" aria-label="全体の音の波形の山の高さ（2 秒）" id="env"><path class="g" d="M0 4H300M0 60H300M75 0V64M150 0V64M225 0V64" /><path class="e" id="env-p" d="" /><path class="now" id="env-now" d="M-10 0V64" /></svg><span class="tem-hi" id="env-hi"></span><span class="tem-lo" id="env-lo"></span></div>
         </div>
         <More id="g-nts" title="音ごとの値">
           <div class="nts" role="table" aria-label="和音の音">
@@ -66,7 +66,7 @@ const row = (i: number) => `grid-row:${i + 2}`;
       </Panel>
 
       <Panel hid="hd-key" title="根音と調" class="tem-a-key">
-        <div class="kbw"><div class="kb" id="kb" role="group" aria-label="鍵盤（押すと根音にする）">
+        <div class="kbw"><div class="kb" id="kb" role="group" aria-label="鍵盤（押すと根音に設定）">
           {KEYS.map((k) => (
             <button type="button" class={k.black ? 'b' : 'w'} data-m={k.m} style={`left:${k.left.toFixed(3)}%;width:${k.width.toFixed(3)}%`}><b>{k.black ? '' : k.m % 12 === 0 ? `C${k.m / 12 - 1}` : NAMES[k.m % 12]}</b><span class="dv"></span></button>
           ))}

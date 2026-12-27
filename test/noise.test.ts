@@ -268,7 +268,7 @@ describe('生成器', () => {
     expect(at(1000) - at(3000)).toBeLessThan(5);
   });
   it('LFSR の短い周期は線スペクトル: NES の 93 ステップを 8718.75 Hz で回すと 93.75 Hz おき', () => {
-    /* 1 周期がちょうど 512 標本。32768 点の変換では 64 bin おき */
+    /* 1 周期がちょうど 512 サンプル。32768 点の変換では 64 bin おき */
     const c = cfg('lfsr', { lfsr: PRESETS[1].c, clk: 8718.75 }),
       x = render(c, 1 << 18),
       w = new Welch(32768, 1e9);
@@ -301,7 +301,7 @@ describe('解析', () => {
     const B = bands(FS, 8192);
     expect(B[0].fc).toBeCloseTo(25.1, 1);
     expect(B[B.length - 1].fc).toBeCloseTo(19953, 0);
-    /* 512 点（Δf = 93.75 Hz）では 100 Hz の帯から */
+    /* 512 点（Δf = 93.75 Hz）では 100 Hz のバンドから */
     expect(bands(FS, 512)[0].fc).toBeCloseTo(100, 6);
   });
   it('分布は確率密度（範囲の中の和 × 幅 = 1）', () => {

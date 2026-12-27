@@ -1,4 +1,4 @@
-/** ピットの並びとレーザーの光の立体の図（WebGL2） */
+/** ピットの並びとレーザーの光の立体図（WebGL2） */
 import { resizeCanvas } from '@lib/gfx/canvas';
 import { createFullscreenTriangle, getGL2 } from '@lib/gfx/gl';
 import { programReady, startProgram } from '@lib/gfx/gl-program';

@@ -53,7 +53,7 @@ describe('コード進行の推定', () => {
     ).concat(bars([[62, 65, 69]], 4));
     const segs = analyze(notes, starts(5), 20);
     expect(segs.map(name)).toEqual(['Am', 'Dm']);
-    /* 曲の頭の休みは最初の和音に含め、4 小節目（音なし）は Am を伸ばす */
+    /* 曲の先頭の休みは最初の和音に含め、4 小節目（音なし）は Am を伸ばす */
     expect(segs.map((s) => [s.b, s.e])).toEqual([
       [0, 16],
       [16, 20],
@@ -92,7 +92,7 @@ describe('コード進行の推定', () => {
   });
 });
 
-describe('推した和音を曲にする', () => {
+describe('推定した和音を曲にする', () => {
   it('地図の三角形は和音の長短に合い、調が変わる和音に転調を付ける', () => {
     const { key, chords } = chordsOf([
       { b: 0, e: 4, r: 0, q: 'M', key: { t: 0, m: 'maj' } },

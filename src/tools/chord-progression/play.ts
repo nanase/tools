@@ -30,10 +30,10 @@ import {
 } from './state';
 import { draw, hitParts, posText, showEd } from './view';
 
-const NO_SOUND = '音を出せませんでした';
-const NO_GUITAR = 'ギターの音を出せませんでした';
+const NO_SOUND = '音を出せませんでした。';
+const NO_GUITAR = 'ギターの音を出せませんでした。';
 const sndMsg = (s: string) => txt('#snd-msg', s);
-/** 鳴らそうとした結果 ok の知らせ */
+/** 鳴らそうとした結果 ok のメッセージ */
 const noticeOf = (ok: boolean): string => (!ok ? NO_SOUND : audio.noGuitar ? NO_GUITAR : '');
 
 /** 開いている曲を弾くもの */
@@ -128,14 +128,14 @@ export function cueTo(k: number): void {
  */
 function here(): number {
   const k = player.playing ? Math.max(0, curK()) : (player.cued ?? S.cue);
-  /* 末尾から消えていれば、くり返しで戻る先の頭 */
+  /* 末尾から消えていれば、繰り返しで戻る先の先頭 */
   return k < S.entries.length ? k : 0;
 }
 function barJump(dir: -1 | 1): void {
   if (!S.entries.length) return;
   if (S.M) {
-    /* MIDI ファイルは和音が複数の小節にまたがるので、今いる拍の小節から数え、移った小節の頭から弾き直す。
-       前へは、小節の頭から 1 拍より後ろならその小節の頭へ */
+    /* MIDI ファイルは和音が複数の小節にまたがるので、今いる拍の小節から数え、移った小節の先頭から弾き直す。
+       前へは、小節の先頭から 1 拍より後ろならその小節の先頭へ */
     const st = S.M.m.smf.starts,
       b = hereBeat(),
       n = barAt(b) - 1,

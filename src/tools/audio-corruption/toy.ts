@@ -1,5 +1,5 @@
 /**
- * しくみの図の模型: 3 形式の読み方を、値を 24 個に減らして動かす。読み方の規則は本物と同じで、数の細かさだけを粗くした。
+ * 「しくみ」の図の簡略モデル: 3 形式の読み方を、値を 24 個に減らして動かす。読み方の規則は実際と同じで、数の細かさだけを粗くした。
  * PCM: 上と下の 2 マスで 1 つの値。ADPCM: ブロックの先頭に値そのもの、続きは前の値との差。
  * MP3: フレームの先頭に目印、続きは波の強さ。隣のフレームと半分ずつ重ねて足す（MDCT）
  */
@@ -26,7 +26,7 @@ const win = (n: number) => Math.sin((Math.PI / (2 * M)) * (n + 0.5));
 const cs = (n: number, k: number) => Math.cos((Math.PI / M) * (n + 0.5 + M / 2) * (k + 0.5));
 const at = (i: number) => (i < 0 ? TRUE[0] : i >= LEN ? TRUE[LEN - 1] : TRUE[i]) - 31;
 export const MARK = 99;
-/** フレームは 5 つ。k 番目は値 6(k−1) から 12 個を受け持つ */
+/** フレームは 5 つ。k 番目は値 6(k−1) から 12 個を担当する */
 export const FR = LEN / M + 1;
 export function cells(k: Kind): Cell[] {
   const out: Cell[] = [];

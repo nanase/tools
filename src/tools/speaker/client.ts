@@ -1,4 +1,4 @@
-/** スピーカのページの入口: 選んだ箱・見え方・電流と、鳴っている音 → 立体の図・グラフ */
+/** スピーカのページのエントリポイント: 選んだ箱・見え方・電流と、鳴っている音 → 立体図・グラフ */
 import { watchGLLoss } from '@lib/gfx/context-loss';
 import { initToolPage } from '@lib/page/tool-page';
 import { widthQuery } from '@lib/ui/breakpoints';
@@ -44,7 +44,7 @@ const desk: Desk = new Desk(box(), () => {
   if (wired) heard();
 });
 const mover = new Mover(desk.sound, box(), desk.hz);
-/** 再生・音源・音の高さが変わった */
+/** 再生・音源・周波数が変わった */
 function heard(): void {
   mover.tune(box(), desk.hz);
   if (unit && desk.sound.on && feed !== 'sound') setFeed('sound');
@@ -211,5 +211,5 @@ theater.init().then(
     drawable = true;
     $('#spk-busy').hidden = true;
   },
-  (e: unknown) => gl.fail(e, 'このブラウザでは立体の図を表示できません。音とグラフは使えます。'),
+  (e: unknown) => gl.fail(e, '立体図を準備できませんでした。音とグラフは使えます。'),
 );

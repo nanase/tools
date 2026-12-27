@@ -27,7 +27,7 @@ const xor = (x: number, y: number, r = 5) =>
   `<circle class="d-x" cx="${x.toFixed(1)}" cy="${y}" r="${r}"/><path class="d-x" d="M${(x - r).toFixed(1)} ${y}h${2 * r}M${x.toFixed(1)} ${y - r}v${2 * r}"/>`;
 
 /**
- * 図の静的な部分（枠・タップ・帰還線・ビットの番号）と、押せるビットの枠。ビットの値は id="lf-bits" に入れる。
+ * 図の静的な部分（枠線・タップ・帰還線・ビットの番号）と、押せるビットの四角。ビットの値は id="lf-bits" に入れる。
  * 押せるビットは data-b に番号（ビット 0 はフィボナッチ形、ビット n−1 はガロア形で押せない）
  */
 export function frameSvg(c: LfsrCfg): string {
@@ -67,7 +67,7 @@ export function frameSvg(c: LfsrCfg): string {
     }
     s = `<path class="d-fb" d="${d}"/>${s}<path class="d-ah" d="M${X0 - 1} ${CY + CH / 2}l-6 -4v8Z"/><text class="d-g" x="${X0 - 18}" y="${by + 14}">${gate}</text>`;
   }
-  /* ビットの枠と番号 */
+  /* ビットの枠線と番号 */
   const every = w >= 18 ? 1 : w >= 10 ? 4 : 8;
   for (let i = 0; i < n; i++) {
     const x = cx(n, i),
@@ -85,7 +85,7 @@ export function frameSvg(c: LfsrCfg): string {
   return `${s}<g id="lf-bits"></g>${gx}<path class="d-h" id="lf-hist"/>${hit}`;
 }
 
-/** ビットの値（1 は塗る）。新しく入ったビット n−1 に印 */
+/** ビットの値（1 は塗る）。新しく入ったビット n−1 にマーク */
 export function bitsSvg(c: LfsrCfg, state: number, fresh: boolean): string {
   const n = c.n,
     w = cellW(n),

@@ -19,7 +19,7 @@ import Stage from '../tools/cd/Stage.astro';
 import Theory from '../tools/cd/Theory.astro';
 ---
 <ToolLayout id="cd" note="ピットの寸法・光の条件・線速度は CD の規格に合わせています。プレーヤーの部品の形と配置は一般的な例で、戻る光の強さは光の回折から計算した目安です。">
-  <Fragment slot="desc">CD プレーヤーの動きと、読み取り部の光がピットを読む様子を並べて見ます。読み取り部は左右にドラッグして動かせます。</Fragment>
+  <Fragment slot="desc">CD プレーヤーの動きと、読み取り部の光がピット（データを記録した微小な突起）を読む様子を並べて表示します。読み取り部（ピックアップ）は左右にドラッグして動かせます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-fig" title="プレーヤーとピット" class="cd-fig" fixed>
@@ -42,7 +42,7 @@ import Theory from '../tools/cd/Theory.astro';
         <Panel hid="hd-set" title="条件">
           <div class="ptab">
             <ParamRow d={WHEN} />
-            <ChoiceRow k="rot" name="回し方" sub="CD は、どこを読むときも線速度（光の下を通る速さ）が同じになるように回す。レコードは回転数が一定" choices={[['clv', '線速度一定'], ['cav', '回転数一定']]} value="clv" long />
+            <ChoiceRow k="rot" name="回し方" sub="CD はどこを読むときも線速度（光の下を通る速さ）が同じになるように回す。レコードは回転数が一定" choices={[['clv', '線速度一定'], ['cav', '回転数一定']]} value="clv" long />
             <ParamRow d={WARP} />
             <ChoiceRow k="servo" name="ピント合わせ" sub="受光部の光の形からずれを求め、レンズを上下に動かす" choices={[['1', '自動'], ['0', 'なし']]} value="1" />
             <ParamRow d={AIM} />

@@ -102,7 +102,7 @@ export class MapView {
   constructor(private readonly cv: HTMLCanvasElement) {
     this.ctx = cv.getContext('2d') as CanvasRenderingContext2D;
   }
-  /** 大きさを決める（枠の幅に合わせる） */
+  /** 大きさを決める（パネルの幅に合わせる） */
   layout(): void {
     const xs: number[] = [],
       ys: number[] = [];
@@ -115,7 +115,7 @@ export class MapView {
       x1 = Math.max(...xs),
       y0 = Math.min(...ys),
       y1 = Math.max(...ys);
-    /* 狭い画面では三角形が押せる大きさ（1 辺 MIN_S）まで広げ、枠の中で横にスクロールする */
+    /* 狭い画面では三角形が押せる大きさ（1 辺 MIN_S）まで広げ、パネルの中で横にスクロールする */
     const cw = this.cv.parentElement?.clientWidth || 600,
       wide = (x1 - x0) * MIN_S + 16 > cw,
       W = wide ? Math.round((x1 - x0) * MIN_S + 16) : cw,
@@ -255,7 +255,7 @@ export class MapView {
       ctx.lineTo(...pts[2]);
       ctx.closePath();
       if (dia) {
-        /* 札の側面が透けないように、地図の色に混ぜた不透明な色で塗る */
+        /* タイルの側面が透けないように、地図の色に混ぜた不透明な色で塗る */
         ctx.globalAlpha = 1;
         ctx.fillStyle = over(bg, col[f], 0.22 * a);
         ctx.fill();
@@ -332,7 +332,7 @@ export class MapView {
     if (st.lit) this.lights(st, key, css('--cp-note'), surf, sans);
     this.nodes(st, c);
   }
-  /** 調の 7 つの和音の札の側面。上の面より先に描くので、外側の下の辺にだけ厚みが残る */
+  /** 調の 7 つの和音のタイルの側面。上の面より先に描くので、外側の下の辺にだけ厚みが残る */
   private sides(key: Key, col: Record<'T' | 'S' | 'D', string>, bg: string, fade: (p: Place) => number): void {
     const { ctx, s } = this,
       th = Math.max(4, s * 0.06);
@@ -512,7 +512,7 @@ export class MapView {
       }
       if (ch.mod) tags.push({ x: x + r, y, to: ch.mod });
     }
-    /* 転調する和音には、点の右に新しい調の札を付ける（緊張の図の札と同じ形）。ほかの点に隠れないように最後に描く */
+    /* 転調する和音には、点の右に新しい調のラベルを付ける（緊張の図のラベルと同じ形）。ほかの点に隠れないように最後に描く */
     for (const g of tags) {
       const lb = `転調 ${keyTonic(g.to)}${g.to.m === 'min' ? 'm' : ''}`;
       ctx.font = `700 13px ${c.sans}`;

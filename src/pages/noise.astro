@@ -18,8 +18,8 @@ import { PRESETS } from '../tools/noise/lfsr';
 import { AVGS, P, RANGES, SPANS, SPEEDS } from '../tools/noise/params';
 import Theory from '../tools/noise/Theory.astro';
 ---
-<ToolLayout id="noise" note="実在の音源のプリセットはシフトレジスタの動きだけをまねたもので、音量の包絡や出力の回路は含みません。">
-  <Fragment slot="desc">ホワイト・ピンク・ブラウン・ブルー・バイオレット・グレー・ベルベットの各ノイズと、線形帰還シフトレジスタ（LFSR）によるノイズを作ります。波形・振幅の分布・平均したスペクトラム・スペクトログラムで表示し、スペクトラムの傾きを測ります。どのノイズも実効値を −20 dBFS にそろえるので、切り替えても大きさは変わりません。</Fragment>
+<ToolLayout id="noise" note="実在の音源のプリセットはシフトレジスタの動きだけを再現したもので、音量のエンベロープや出力回路は含みません。">
+  <Fragment slot="desc">ホワイト・ピンク・ブラウン・ブルー・バイオレット・グレー・ベルベットの各ノイズと、線形帰還シフトレジスタ（LFSR）によるノイズを作ります。波形・振幅の分布・平均したスペクトラム・スペクトログラムで表示し、スペクトラムの傾きを測ります。どのノイズも実効値を −20 dBFS にそろえるので、切り替えても音の大きさは変わりません。</Fragment>
 
   <div class="tgrid" data-l="cols">
     <div class="col c1">
@@ -30,12 +30,12 @@ import Theory from '../tools/noise/Theory.astro';
         </div>
         <!-- ピンクのときだけ -->
         <More id="g-gen"><div class="ptab">
-          <ChoiceRow k="pm" name="ピンクの作り方" sub="フィルタ: 6 つの 1 次のフィルタの和（Kellett）。1/f からのずれは ±0.03 dB。Voss–McCartney: 間隔を倍々にして引き直す乱数の和。ずれは ±0.9 dB" choices={[['kellett', 'Kellett のフィルタ'], ['voss', 'Voss–McCartney']]} value="kellett" layout="chips" />
+          <ChoiceRow k="pm" name="ピンクの作り方" sub="フィルタ: 6 つの 1 次のフィルタの和（Kellett）。1/f からのずれは ±0.03 dB。Voss–McCartney: 更新の間隔を倍々にした乱数の和。ずれは ±0.9 dB" choices={[['kellett', 'Kellett のフィルタ'], ['voss', 'Voss–McCartney']]} value="kellett" layout="chips" />
         </div></More>
       </Panel>
 
       <Panel hid="hd-snd" title="音" class="a-snd">
-        <LedToggle slot="aux" id="playBtn" label="再生" title="ノイズをスピーカで鳴らす・止める" />
+        <LedToggle slot="aux" id="playBtn" label="再生" title="ノイズの再生・停止" />
         <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
         <div class="ptab">
           <ParamRow d={VOL} />
@@ -43,15 +43,15 @@ import Theory from '../tools/noise/Theory.astro';
       </Panel>
 
       <Panel hid="hd-lfsr" title="LFSR" class="a-lfsr">
-        <Seg slot="aux" id="p-form" label="帰還の形" choices={[['fib', 'フィボナッチ', 'フィボナッチ形: タップのビットを外で排他的論理和し、左端（ビット n−1）に入れる'], ['gal', 'ガロア', 'ガロア形: 右端（ビット 0）の出力を、途中のタップのビットへ排他的論理和で足す']]} value="fib" />
+        <Seg slot="aux" id="p-form" label="帰還の形" choices={[['fib', 'フィボナッチ', 'フィボナッチ形: タップのビットの排他的論理和をレジスタの外で求め、左端（ビット n−1）に入れる'], ['gal', 'ガロア', 'ガロア形: 右端（ビット 0）の出力を、途中のタップのビットに排他的論理和で加える']]} value="fib" />
         <div class="ptab">
-          <ChoiceRow k="pre" name="実在の音源" sub="ゲーム機などの音源 IC のノイズのシフトレジスタ" choices={PRESETS.map((p) => [p.v, p.l, p.t] as const)} value="" layout="chips" />
+          <ChoiceRow k="pre" name="実在の音源" sub="ゲーム機などの音源 IC がノイズに使うシフトレジスタ" choices={PRESETS.map((p) => [p.v, p.l, p.t] as const)} value="" layout="chips" />
           <ParamRow d={P.n} />
-          <ChoiceRow k="tapm" name="タップ" sub="最大周期の表: ビット長ごとの原始多項式（Xilinx XAPP052）。任意: 図のビットを押してタップを切り替える" choices={[['table', '最大周期の表'], ['custom', '任意']]} value="table" />
+          <ChoiceRow k="tapm" name="タップ" sub="帰還に使うビット。最大周期の表: ビット長ごとの原始多項式（Xilinx XAPP052）。任意: 図のビットのクリックでタップを切り替える" choices={[['table', '最大周期の表'], ['custom', '任意']]} value="table" />
           <ParamRow d={P.clk} />
         </div>
         <More id="g-lf"><div class="ptab">
-          <ChoiceRow k="fb" name="帰還" sub="XNOR は XOR の否定。すべて 0 の状態から動くかわりに、すべて 1 の状態から動かない" choices={[['xor', 'XOR'], ['xnor', 'XNOR']]} value="xor" />
+          <ChoiceRow k="fb" name="帰還" sub="XNOR は XOR の否定。すべて 0 の状態からは動くが、すべて 1 の状態からは動かない" choices={[['xor', 'XOR'], ['xnor', 'XNOR']]} value="xor" />
           <ParamRow d={P.init} />
         </div></More>
         <div class="sbar lf-bar">
@@ -75,7 +75,7 @@ import Theory from '../tools/noise/Theory.astro';
           <div class="m"><dt>波高率</dt><dd><span id="o-cf">—</span><span class="m-sub mono" id="o-cfx"></span></dd></div>
           <div class="m"><dt>尖度</dt><dd><span id="o-ku">—</span><span class="m-sub mono" id="o-kut"></span></dd></div>
           <div class="m lf"><dt>周期</dt><dd><span id="o-per">—</span><span class="m-sub mono" id="o-pern"></span></dd></div>
-          <div class="m lf"><dt>周期の長さ</dt><dd id="o-pt">—</dd></div>
+          <div class="m lf"><dt>1 周期の時間</dt><dd id="o-pt">—</dd></div>
           <div class="m lf"><dt>繰り返しの基本周波数</dt><dd id="o-pf">—</dd></div>
         </dl>
       </Panel>
@@ -134,7 +134,7 @@ import Theory from '../tools/noise/Theory.astro';
       </Panel>
 
       <Panel hid="hd-sp" title="スペクトラム" class="a-sp">
-        <Seg slot="aux" id="p-sv" label="表示" choices={[['sp', 'スペクトラム', '平均したパワースペクトル密度'], ['sg', 'スペクトログラム', 'パワースペクトル密度の時間の変化']]} value="sp" />
+        <Seg slot="aux" id="p-sv" label="表示" choices={[['sp', 'スペクトラム', '平均したパワースペクトル密度'], ['sg', 'スペクトログラム', 'パワースペクトル密度の時間変化']]} value="sp" />
 
         <div id="v-sp">
           <div class="sbar">
@@ -173,10 +173,10 @@ import Theory from '../tools/noise/Theory.astro';
         <!-- 周波数軸・FFT の長さ・強度の範囲はどちらの表示にも使う。平均はスペクトラム、時間の幅はスペクトログラムだけ -->
         <More id="g-sp" title="表示と解析の設定"><div class="ana2">
           <div class="ptab">
-            <ChoiceRow k="ax" name="周波数軸" sub="対数: 1 オクターブを同じ幅に並べ、傾きが直線になる。リニア: LFSR のクロックの整数倍の零が等間隔に並ぶ" choices={[['log', '対数'], ['lin', 'リニア']]} value="log" />
+            <ChoiceRow k="ax" name="周波数軸" sub="対数: 1 オクターブが同じ幅になり、傾きが直線になる。リニア: LFSR のスペクトラムが 0 になる点（クロックの整数倍）が等間隔に並ぶ" choices={[['log', '対数'], ['lin', 'リニア']]} value="log" />
             <ParamRow d={P.fft} />
-            <ChoiceRow k="avg" name="平均の回数" sub="スペクトラムで平均する区間（半分ずつ重ねる）の数。超えた後は、同じ重みの指数移動平均" choices={AVGS.map((v) => [v, `${v} 回`] as const)} value={32} />
-            <ChoiceRow k="span" name="時間の幅" sub="スペクトログラムの横幅に入れる時間" choices={SPANS.map((v) => [v, `${v} s`] as const)} value={10} layout="chips" />
+            <ChoiceRow k="avg" name="平均の回数" sub="スペクトラムで平均する区間（半分ずつ重ねる）の数。超えた後は同じ重みの指数移動平均" choices={AVGS.map((v) => [v, `${v} 回`] as const)} value={32} />
+            <ChoiceRow k="span" name="時間の幅" sub="スペクトログラムの横幅が表す時間" choices={SPANS.map((v) => [v, `${v} s`] as const)} value={10} layout="chips" />
           </div>
           <div class="ptab">
             <ParamRow d={P.top} />

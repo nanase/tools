@@ -15,7 +15,7 @@ const SPIN_UP = 0.45,
 const WARP = 0.012,
   ECC = 3;
 
-/** step が返す出来事。drop は針が下りた、end は片面が終わった */
+/** step が返すイベント。drop は針が下りた、end は片面が終わった */
 export type TableEvent = 'drop' | 'end' | null;
 
 export class Table {
@@ -88,7 +88,7 @@ export class Table {
     this.deck.set({ ecc: v ? ECC : 0 });
   }
 
-  /** 針が触れた所の溝から始める。盤の角度と溝の位置をそろえる */
+  /** 針が触れた位置の溝から始める。盤の角度と溝の位置をそろえる */
   private touch(r: number): void {
     const phase = (((this.scene.spin / (2 * Math.PI)) % 1) + 1) % 1,
       k = Math.max(0, Math.round(timeAt(r * 10) / TURN - phase));

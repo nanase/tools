@@ -4,7 +4,7 @@ import { byteAt, type Fmt, FS, play, type Src } from './model';
 import { FRAME } from './mp3dec';
 
 export type Tool = 'flip' | 'set' | 'del' | 'gap' | 'head';
-/** 傷 1 つ。t は音の時刻 [標本] で、どの形式でも同じ時刻のデータを壊す */
+/** 傷 1 つ。t は音の時刻 [サンプル] で、どの形式でも同じ時刻のデータを壊す */
 export interface Hurt {
   k: Tool;
   t: number;
@@ -13,12 +13,12 @@ export interface Broken {
   bytes: Uint8Array;
   /** 壊した所。元のファイルのバイトの範囲 */
   hits: [number, number][];
-  /** PCM で、抜けた分だけ後ろの音がずれる量の候補 [標本] */
+  /** PCM で、抜けた分だけ後ろの音がずれる量の候補 [サンプル] */
   shifts: number[];
 }
 /** 反転するビット。PCM は上の桁、ADPCM は差の大きさの桁にして、変化が見えるようにする */
 const BIT: Readonly<Record<Fmt, number>> = { pcm: 6, adpcm: 2, mp3: 4 };
-/** まとめて抜く長さ [標本] */
+/** まとめて抜く長さ [サンプル] */
 export const GAP = Math.round(0.1 * FS);
 
 export function hurtAll(s: Src, list: readonly Hurt[]): Broken {
@@ -83,9 +83,9 @@ export interface Result extends Broken {
   spans: Span[];
 }
 const EPS = 1.2e-4;
-/** 崩れた所の間がこれより短ければ、続いているとみなす [標本] */
+/** 崩れた所の間がこれより短ければ、続いているとみなす [サンプル] */
 const JOIN = 320;
-/** 時刻だけがずれたとみなすのに、元の音と同じでなければならない長さ [標本] */
+/** 時刻だけがずれたとみなすのに、元の音と同じでなければならない長さ [サンプル] */
 const SAME = 1100;
 
 export function judge(s: Src, b: Broken): Result {

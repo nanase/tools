@@ -64,10 +64,10 @@ describe('ファイルの標本化周波数', () => {
   });
 });
 
-describe('標本の間の補間', () => {
+describe('サンプルの間の補間', () => {
   const src = (f: (i: number) => number, n: number) =>
     Float32Array.from({ length: n + 2 * PAD + 1 }, (_, i) => f(i - PAD));
-  it('元の標本を通り、間は元の正弦波に乗る', () => {
+  it('元のサンプルを通り、間は元の正弦波に乗る', () => {
     const f = (t: number) => Math.sin(0.6 * t + 0.3),
       o = upsample(src(f, 50), 50, 4);
     expect(o).toHaveLength(201);
@@ -117,7 +117,7 @@ describe('線の並び', () => {
     expect(end.x).toBeCloseTo(b.p[0].x, 4);
     expect(end.y).toBeCloseTo(b.p[0].y, 4);
     expect(end.age).toBe(0);
-    /* かかった時間の合計は、渡した標本の長さ */
+    /* かかった時間の合計は、渡したサンプルの長さ */
     expect(a.p.reduce((s, q) => s + q.dt, 0)).toBeCloseTo(n / 48000, 9);
   });
   it('M-S では、モノラルの音が縦の線になる', () => {
@@ -164,7 +164,7 @@ describe('線の色', () => {
   });
 });
 
-describe('見本の曲', () => {
+describe('サンプル曲', () => {
   it('4 つの場面のそれぞれで、最大を 0.7 にそろえる', () => {
     vi.stubGlobal('AudioBuffer', FakeBuffer);
     const b = song(9600),

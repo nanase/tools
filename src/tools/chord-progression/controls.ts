@@ -1,5 +1,5 @@
 /**
- * バンドの枠と設定の行: メンバーのミュート・音色のメニュー・スタイル・拍子・テンポ・くり返し・メトロノーム、
+ * バンドのパネルと設定の行: メンバーのミュート・音色のメニュー・スタイル・拍子・テンポ・繰り返し・メトロノーム、
  * MIDI ファイルを開いているときの操作の出し入れ
  */
 
@@ -44,12 +44,12 @@ const artOf = (m: MemberId): ArtId => (m === 'keys' ? S.song.keys : m === 'gtr' 
 const bandEl = $('#cp-band'),
   memberEl = {} as Record<MemberId, HTMLButtonElement>,
   artEl = {} as Record<MemberId, HTMLElement>,
-  /** メンバーの枠（鳴ったときに動かす） */
+  /** メンバーのカード（鳴ったときに動かす） */
   cardEl = {} as Record<MemberId, HTMLElement>,
-  /** 枠の下段: 鍵盤とギターは音色のボタン、ほかは文字 */
+  /** カードの下段: 鍵盤とギターは音色のボタン、ほかは文字 */
   subEl = {} as Record<MemberId, HTMLElement>,
   voiceBtn: Partial<Record<MemberId, HTMLButtonElement>> = {};
-/* メンバーの枠: 上はミュートのボタン、水平線の下は今の音色。鍵盤とギターの下段は押すと音色のメニューを開く */
+/* メンバーのカード: 上はミュートのボタン、水平線の下は今の音色。鍵盤とギターの下段は押すと音色のメニューを開く */
 for (const m of MEMBERS) {
   const w = document.createElement('div'),
     b = document.createElement('button');
@@ -88,7 +88,7 @@ function syncBand(): void {
   for (const m of MEMBERS) {
     const b = memberEl[m];
     b.setAttribute('aria-pressed', String(S.on[m]));
-    b.title = `${MEMBER_NAMES[m]}（押すと${S.on[m] ? 'ミュート' : '戻す'}）`;
+    b.title = `${MEMBER_NAMES[m]}（押すと${S.on[m] ? 'ミュート' : 'ミュートを解除'}）`;
     showArt(artEl[m], artOf(m));
     cardEl[m].classList.toggle('off', !S.on[m]);
     const v = voiceBtn[m],
@@ -123,7 +123,7 @@ function openVoiceMenu(m: MemberId): void {
     .join('');
   vmenu.hidden = false;
   btn.setAttribute('aria-expanded', 'true');
-  /* ボタンの下に置き、バンドの枠からはみ出さないように左右を寄せる */
+  /* ボタンの下に置き、バンドのパネルからはみ出さないように左右を寄せる */
   const br = bandEl.getBoundingClientRect(),
     r = btn.getBoundingClientRect(),
     w = vmenu.offsetWidth;
@@ -205,7 +205,7 @@ const metBtn = $<HTMLButtonElement>('#cp-met');
 export function syncMet(): void {
   metBtn.setAttribute('aria-pressed', String(S.met));
   metBtn.querySelector('.led')?.classList.toggle('on', S.met);
-  clickGroup.setOff('clk', !S.met, 'メトロノームを止めている間は使いません');
+  clickGroup.setOff('clk', !S.met, 'オフの間は使いません');
 }
 metBtn.addEventListener('click', () => {
   S.met = !S.met;
@@ -240,7 +240,7 @@ export function syncMidi(): void {
   for (const el of document.querySelectorAll<HTMLElement>('.cp-lgM')) el.hidden = !on;
   for (const el of document.querySelectorAll<HTMLElement>('.cp-lgE')) el.hidden = on;
   keyBtn.classList.toggle('ro', on);
-  keyBtn.title = on ? '推した調' : '曲の調';
+  keyBtn.title = on ? '推定した調' : '曲の調';
   const sig = S.M?.m.smf.sig[0];
   bpmGroup.setOff('bpm', on, S.M ? `${Math.round(S.M.m.smf.bpm)}（MIDI ファイル）` : '');
   meterCh.setOff(on, S.M ? `${sig ? `${sig[1]}/${sig[2]}` : '4/4'}（MIDI ファイル）` : '');

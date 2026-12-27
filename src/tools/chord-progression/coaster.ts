@@ -1,8 +1,8 @@
 /**
  * コード進行のページの緊張のレール: 和音を駅（幅は拍の数）として並べ、緊張の高さのレールの上をトロッコが走る。
- * 地図の右下に小さく重ね、トロッコの周りだけを見せてトロッコに合わせて流す。トロッコのいる名前のある進行の名前を、転調の札より上の段に出す。
+ * 地図の右下に小さく重ね、トロッコの周りだけを見せてトロッコに合わせて流す。トロッコのいる名前のある進行の名前を、転調のラベルより上の段に表示する。
  * ドミナントからトニックへ進む所で落ち、旗を立てる。急に高くなる所ではトロッコから「緊張！」の吹き出しを出す。
- * くり返すときは最後の和音の次に最初の和音を続けて描き、最後から最初へ戻る所の解決も見せる。
+ * 繰り返すときは最後の和音の次に最初の和音を続けて描き、最後から最初へ戻る所の解決も見せる。
  * 駅は押して選び、横へドラッグして並べ替える
  */
 import { pixelRatio } from '@lib/gfx/canvas';
@@ -19,11 +19,11 @@ export interface CoasterState {
   beats: number;
   sel: number | null;
   play: number;
-  /** トロッコの位置（曲の頭からの拍）。見せる範囲もこれに合わせる */
+  /** トロッコの位置（曲の先頭からの拍）。見せる範囲もこれに合わせる */
   cart: number;
   /** 演奏中か（吹き出しは演奏中だけ） */
   playing: boolean;
-  /** くり返すか（最後の次に最初を続けて描く） */
+  /** 繰り返すか（最後の次に最初を続けて描く） */
   loop: boolean;
   /** ドラッグで入れる位置の線（なければ null） */
   caret: number | null;
@@ -35,7 +35,7 @@ interface Item {
   b: number;
 }
 const PAD = 6,
-  /** 駅の帯の高さ */
+  /** 駅の段の高さ */
   STRIP = 22,
   /** 1 拍の幅 [px] */
   PXB = 20,
@@ -44,7 +44,7 @@ const PAD = 6,
   /** 「緊張！」を出す高さの上がり方（ドミナントへ上がるときは RISE_D から） */
   JUMP = 0.45,
   RISE_D = 0.25,
-  /** 上の端に空ける、進行の名前の段の高さ（転調の札と重ならないように、札より上に置く） */
+  /** 上の端に空ける、進行の名前の段の高さ（転調のラベルと重ならないように、ラベルより上に置く） */
   TITLE = 16;
 
 export class Coaster {
@@ -69,7 +69,7 @@ export class Coaster {
     this.cv.style.height = `${h}px`;
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
-  /** 拍 from〜to にかかる周の番号の範囲。くり返すなら前後の周も描き、短い曲では何周も並ぶ */
+  /** 拍 from〜to にかかる周の番号の範囲。繰り返すなら前後の周も描き、短い曲では何周も並ぶ */
   private laps(st: CoasterState, from: number, to: number): [number, number] {
     return st.loop && st.beats > 0 ? [Math.floor(from / st.beats), Math.floor(to / st.beats)] : [0, 0];
   }
@@ -107,17 +107,17 @@ export class Coaster {
     }
     return [items[g].k, this.xOf(items[g].b, V)];
   }
-  /** 次の和音（くり返さないなら最後の次はない） */
+  /** 次の和音（繰り返さないなら最後の次はない） */
   private nextOf(st: CoasterState, k: number): Entry | undefined {
     const n = st.entries.length;
     return k + 1 < n ? st.entries[k + 1] : st.loop ? st.entries[0] : undefined;
   }
-  /** 前の和音（くり返すなら最初の前は最後） */
+  /** 前の和音（繰り返すなら最初の前は最後） */
   private prevOf(st: CoasterState, k: number): Entry | undefined {
     const n = st.entries.length;
     return k > 0 ? st.entries[k - 1] : st.loop && n > 1 ? st.entries[n - 1] : undefined;
   }
-  /** k 番目の和音で転調するなら、その調。くり返して頭へ戻る所も、調が変わるなら転調とみる */
+  /** k 番目の和音で転調するなら、その調。繰り返して先頭に戻る所も、調が変わるなら転調とみる */
   private modTo(st: CoasterState, k: number): Entry['key'] | null {
     const es = st.entries,
       e = es[k],
@@ -135,7 +135,7 @@ export class Coaster {
       bot = this.H - STRIP - 10;
     return bot - t * (bot - top);
   }
-  /** 曲の頭から b 拍の所のレールの高さ: 駅の 6 割までは平ら、残りで次の駅の高さへなめらかに移る */
+  /** 曲の先頭から b 拍の所のレールの高さ: 駅の 6 割までは平ら、残りで次の駅の高さへなめらかに移る */
   private railAt(st: CoasterState, b: number): number {
     const { entries: es, beats: tot } = st,
       t = st.loop ? b - Math.floor(b / tot) * tot : b;
@@ -179,7 +179,7 @@ export class Coaster {
   private line(st: CoasterState, V: number, s0: number, ground: number): Line {
     const tot = st.beats,
       beat = this.xOf(1, V) - this.xOf(0, V),
-      /* くり返さない曲は、頭より左と終わりより右にレールがない */
+      /* 繰り返さない曲は、先頭より左と終わりより右にレールがない */
       x0 = Math.max(PAD - 2 * beat, st.loop ? Number.NEGATIVE_INFINITY : this.xOf(-s0, V)),
       x1 = Math.min(this.W - PAD + 2 * beat, st.loop ? Number.POSITIVE_INFINITY : this.xOf(tot - s0, V)),
       y = new Float32Array(Math.max(1, Math.floor(x1 - x0) + 1)),
@@ -188,10 +188,10 @@ export class Coaster {
       odd: boolean[] = [],
       [n0, n1] = this.laps(st, s0 - 2, s0 + V + 2);
     for (let i = 0; i < y.length; i++) y[i] = this.yAt(st, V, s0, x0 + i);
-    /* 高さと筋交いの向きは曲の頭からの拍 b で決める。流れた量から計算すると、わずかな差で組み方が変わって瞬く */
+    /* 高さと筋交いの向きは曲の先頭からの拍 b で決める。流れた量から計算すると、わずかな差で組み方が変わって瞬く */
     for (let n = n0; n <= n1; n++) {
       const from = s0 - n * tot,
-        /* 拍の数が小数の MIDI ファイルをくり返すとき、次の周の頭の柱に近すぎる柱は立てない */
+        /* 拍の数が小数の MIDI ファイルを繰り返すとき、次の周の先頭の柱に近すぎる柱は立てない */
         end = Math.min(st.loop ? tot - 0.25 : tot, from + V + 2);
       for (let b = Math.max(0, Math.floor(from) - 2); b <= end; b++) {
         const x = this.xOf(b + n * tot - s0, V);
@@ -229,7 +229,7 @@ export class Coaster {
       tie: w('tie'),
       steel: w('steel'),
     });
-    /* 札と旗は、文字が隠れないように車より手前に描く */
+    /* ラベルと旗は、文字が隠れないように車より手前に描く */
     const signs: (() => void)[] = [];
     /* 駅 */
     for (const it of items) {
@@ -256,7 +256,7 @@ export class Coaster {
       ctx.textBaseline = 'middle';
       ctx.fillText(roman(e.ch, e.key), xa + 5, sy + STRIP / 2);
       ctx.restore();
-      /* 転調する所: 上の端に新しい調の札を立て、駅まで点線で下ろす。くり返して頭へ戻る所も、調が変わるなら転調とみる */
+      /* 転調する所: 上の端に新しい調のラベルを立て、駅まで点線で下ろす。繰り返して先頭に戻る所も、調が変わるなら転調とみる */
       const to = this.modTo(st, k);
       if (to) {
         const lb = `転調 ${keyTonic(to)}${to.m === 'min' ? 'm' : ''}`;
@@ -284,7 +284,7 @@ export class Coaster {
           ctx.fillText(lb, xa + 4, 10.5);
         });
       }
-      /* くり返しで曲の頭へ戻る所（転調の札を立てた所は、その点線と重なるので引かない） */
+      /* 繰り返しで曲の先頭に戻る所（転調のラベルを立てた所は、その点線と重なるので引かない） */
       if (k === 0 && st.loop && st.entries.length > 1 && !to) {
         ctx.strokeStyle = ink3;
         ctx.lineWidth = 1.2;
@@ -298,7 +298,7 @@ export class Coaster {
       /* 解決: ドミナントからトニックへ（最後から最初へ戻る所も） */
       if (this.solved(st, k)) {
         const rail = this.yAt(st, V, s0, xa + 3),
-          /* 旗の上の端。乗っている人より高く立て、転調の札があればその下に置く */
+          /* 旗の上の端。乗っている人より高く立て、転調のラベルがあればその下に置く */
           y = Math.max(rail - 58, to ? 19 : 0);
         signs.push(() => {
           ctx.strokeStyle = lv;
@@ -355,7 +355,7 @@ export class Coaster {
       bh = 17,
       /* 乗っている人の頭の上 */
       top = y - 29,
-      /* 上り始めか上り切る所に札か旗があれば、上り下りのあいだずっと、それより上の段に出す */
+      /* 上り始めか上り切る所にラベルか旗があれば、上り下りのあいだずっと、それより上の段に出す */
       [from, to] = rising ? [cur.k, st.entries.indexOf(nx)] : [st.entries.indexOf(pv as Entry), cur.k],
       busy = [from, to].some((k) => this.modTo(st, k) || this.solved(st, k)),
       by = Math.max(1 - TITLE, busy ? 1 - TITLE : Math.min(y - 60, top - bh - 5)),

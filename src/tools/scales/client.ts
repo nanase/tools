@@ -1,4 +1,4 @@
-/** 世界の音階のページの入口: 音階・旋律の選択 → 演奏（player.ts）→ 音（sound.ts）と階段の図（stage.ts） */
+/** 世界の音階のページのエントリポイント: 音階・旋律の選択 → 演奏（player.ts）→ 音（sound.ts）と階段の図（stage.ts） */
 import { autoPause } from '@lib/music/auto-pause';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice, choice } from '@lib/ui/choice';
@@ -74,7 +74,7 @@ p.onScale = () => {
   $('#wsc-k-off').hidden = s.c.every((_, i) => p.uses(i));
   stage.touch();
 };
-/** 選んだ音階で、止まっていれば旋律の頭から鳴らす */
+/** 選んだ音階で、止まっていれば旋律の先頭から鳴らす */
 for (const c of chips)
   c.addEventListener('click', () => {
     const s = SCALES.find((v) => v.id === c.dataset.v) ?? SCALES[0];
@@ -124,7 +124,7 @@ let visible = true;
 new IntersectionObserver((es) => {
   visible = es.at(-1)?.isIntersecting ?? true;
 }).observe($('#wsc-stage'));
-/* 前に選んだ音階があるときは、見本の動きで音階を替えない */
+/* 前に選んだ音階があるときは、デモの動きで音階を替えない */
 p.demo = !RM.matches;
 p.tour = !had;
 frameLoop(

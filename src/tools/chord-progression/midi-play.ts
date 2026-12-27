@@ -1,5 +1,5 @@
 /**
- * コード進行のページで MIDI ファイルを演奏する: 原曲の音は FMシンセサイザの GM 音源で、バンドは推したコード進行で鳴らす。
+ * コード進行のページで MIDI ファイルを演奏する: 原曲の音は FMシンセサイザの GM 音源で、バンドは推定したコード進行で鳴らす。
  * 2 つを同じ AudioContext の時刻で予約し、テンポの変化（lib/music/tempo.ts）にも合わせる。
  * 「原曲」では全パートを鳴らし、「バンド」では解析に使ったパートと打楽器を止めて、解析で外したパート（メロディなど）だけを残す
  */
@@ -105,7 +105,7 @@ export function litAt(groups: readonly (readonly FNote[])[], b: number, extra: r
 const AHEAD = 0.25;
 /** 伸ばす音を途中から鳴らし直すのに要る、残りの時間 [s]（音の立ち上がりより長くする） */
 const HOLD_MIN = 0.5;
-/** 和音の頭から skip 秒より後に鳴り始める音と、skip の時点で伸びている音の残り */
+/** 和音の先頭から skip 秒より後に鳴り始める音と、skip の時点で伸びている音の残り */
 const notesFrom = (notes: readonly NoteEv[], skip: number): NoteEv[] =>
   notes.flatMap((x) => {
     if (x.t >= skip - 1e-3) return [x];
@@ -113,7 +113,7 @@ const notesFrom = (notes: readonly NoteEv[], skip: number): NoteEv[] =>
   });
 /** 予約したバンドの和音 */
 interface Occ {
-  /** 和音の頭の拍と、予約したときの音の並び（並べ直すときに、変わったかを調べる） */
+  /** 和音の先頭の拍と、予約したときの音の並び（並べ直すときに、変わったかを調べる） */
   start: number;
   sig: string;
   at: number;
@@ -134,13 +134,13 @@ export interface MidiCtx {
   met: boolean;
 }
 const NO_MEMBER: Record<MemberId, boolean> = { drums: false, bass: false, keys: false, gtr: false, cho: false };
-/** 原曲で鳴らさない出来事（音の始まり）か: ミュートしたパートと、バンドのときの解析に使ったパートと打楽器 */
+/** 原曲で鳴らさないイベント（音の始まり）か: ミュートしたパートと、バンドのときの解析に使ったパートと打楽器 */
 const dropped = (c: MidiCtx, e: SmfEv): boolean => {
   const id = `${e.tr}:${e.ch}`;
   return c.mute.has(id) || (c.band && (e.ch === 9 || c.use.has(id)));
 };
 
-/** MIDI ファイルの演奏。最後まで弾いたら、くり返しなら頭へ戻る */
+/** MIDI ファイルの演奏。最後まで弾いたら、繰り返しなら先頭に戻る */
 export class MidiPlay {
   private timer: ReturnType<typeof setInterval> | undefined;
   /** 拍 tau0（標準のテンポでの拍）を鳴らす AudioContext の時刻 */
@@ -207,7 +207,7 @@ export class MidiPlay {
     this.tick();
   }
   /**
-   * バンドとメトロノームだけを今の拍から並べ直す（メトロノームの切り替えや推し直しをすぐ効かせる）。原曲の音はそのまま。
+   * バンドとメトロノームだけを今の拍から並べ直す（メトロノームの切り替えや推定のし直しをすぐ反映する）。原曲の音はそのまま。
    * 鳴っている和音は、音の並びが変わらなければそのまま鳴らす。
    * 変わるなら鍵を離すように消し、今より後ろの音と、伸ばす音の残りを鳴らし直す
    */
@@ -245,8 +245,8 @@ export class MidiPlay {
     return bandNotes(e, c.song, c.band ? c.on : NO_MEMBER, spb, { met: c.met, modAt });
   }
   /**
-   * コード進行を推し直した: 今の小節は前の和音のまま弾き、次の小節から新しい和音にする（次の小節にまたがる和音は、
-   * 小節の頭で分ける）。解析に使うパートも変わるので、鳴らすパートを合わせてバンドを並べ直す
+   * コード進行を推定し直した: 今の小節は前の和音のまま弾き、次の小節から新しい和音にする（次の小節にまたがる和音は、
+   * 小節の先頭で分ける）。解析に使うパートも変わるので、鳴らすパートを合わせてバンドを並べ直す
    */
   resync(): void {
     const b = this.beat();
@@ -258,7 +258,7 @@ export class MidiPlay {
         .map((e) => ({ ...e, beats: Math.min(e.beats, head - e.start) })),
       after = compute(c.song)
         .entries.filter((e) => e.start + e.beats > head + 1e-6)
-        /* 分けた和音の頭は転調する所ではないので、直前のフィルを叩かない */
+        /* 分けた和音の先頭は転調する所ではないので、直前のフィルを叩かない */
         .map((e) =>
           e.start < head ? { ...e, c: { ...e.c, mod: null }, start: head, beats: e.start + e.beats - head } : e,
         );

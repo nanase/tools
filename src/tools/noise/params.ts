@@ -76,7 +76,7 @@ const dbRange = (
   lin: { step: 5, big: 20 },
   sign: 'any',
   ph: '例 −40',
-  bad: '読めない値です（例 −40・−120）',
+  bad: '数値を入力してください（例: −40・−120）。',
   pre: [],
   format: DBHZ,
 });
@@ -87,7 +87,7 @@ export const PARAMS: (ParamDef & { k: Key })[] = [
     nm: 'ρ',
     sym: '<i>ρ</i>',
     name: 'パルスの密度',
-    sub: '1 秒あたりのパルスの数',
+    sub: '1 秒あたりのパルス数',
     unit: '',
     min: 100,
     max: 24000,
@@ -96,7 +96,7 @@ export const PARAMS: (ParamDef & { k: Key })[] = [
     log: true,
     notation: 'plain',
     ph: '例 2000',
-    bad: '読めない値です（例 2000・5k）',
+    bad: '数値を入力してください（例: 2000・5k）。',
     pre: [],
     format: { step: HZ.step, text: (v) => `${plain(v, 6)} 個/s` },
     fix: intFix(
@@ -110,7 +110,7 @@ export const PARAMS: (ParamDef & { k: Key })[] = [
     nm: 'n',
     sym: '<i>n</i>',
     name: 'ビット長',
-    sub: 'シフトレジスタのビットの数',
+    sub: 'シフトレジスタのビット数',
     unit: '',
     min: NMIN,
     max: NMAX,
@@ -118,7 +118,7 @@ export const PARAMS: (ParamDef & { k: Key })[] = [
     lin: { step: 1, big: 4 },
     notation: 'plain',
     ph: '例 15',
-    bad: '読めない値です（例 15）',
+    bad: '数値を入力してください（例: 15）。',
     pre: [],
     format: { text: (v) => `${v} ビット` },
     fix: intFix(
@@ -143,7 +143,7 @@ export const PARAMS: (ParamDef & { k: Key })[] = [
     notation: 'plain',
     sig: 10,
     ph: '例 1',
-    bad: '読めない値です（例 1・16384）',
+    bad: '数値を入力してください（例: 1・16384）。',
     pre: [],
     format: {
       input: (v) => String(v),
@@ -170,7 +170,7 @@ export const PARAMS: (ParamDef & { k: Key })[] = [
     log: true,
     sig: 5,
     ph: '例 8k',
-    bad: '読めない値です（例 8k・447k）',
+    bad: '数値を入力してください（例: 8k・447k）。',
     pre: [
       [1e3, '1k'],
       [4e3, '4k'],
@@ -193,7 +193,7 @@ export const PARAMS: (ParamDef & { k: Key })[] = [
     log: true,
     snap: true,
     ph: '例 1m',
-    bad: '読めない値です（例 200u・1m・5ms）',
+    bad: '数値を入力してください（例: 200u・1m・5ms）。',
     pre: [],
     format: { text: (v) => `${fmt(v, 's', 3)}/div` },
   },
@@ -212,12 +212,12 @@ export const PARAMS: (ParamDef & { k: Key })[] = [
     snap: true,
     notation: 'plain',
     ph: '例 8192',
-    bad: '読めない値です（例 8192・16k）',
+    bad: '数値を入力してください（例: 8192・16k）。',
     pre: [],
     format: { input: String, step: (v) => `${v / 1024}k`, text: (v) => `${v} 点` },
   },
   dbRange('top', '最高強度', 'スペクトラムの上端と、スペクトログラムの最も明るい色（dBFS/Hz）', -30, -120, 0),
-  dbRange('bot', '最低強度', 'スペクトラムの下端と、スペクトログラムの地の色（dBFS/Hz）', -130, -180, -40),
+  dbRange('bot', '最低強度', 'スペクトラムの下端と、スペクトログラムの背景色（dBFS/Hz）', -130, -180, -40),
 ];
 export const P = Object.fromEntries(PARAMS.map((d) => [d.k, d])) as Record<Key, ParamDef>;
 

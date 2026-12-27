@@ -10,12 +10,12 @@
 @media (--dark){.tgrid{--tm-c3:#d197ff}}
 .k0{--k:var(--ch1)}.k1{--k:var(--ch2)}.k2{--k:var(--tm-c3)}.lad .g{--k:var(--ink-3)}
 
-/* うなりの灯り: うなりの包絡で明滅する。純正（うなりなし）は灯ったまま */
+/* うなりのランプ: うなりの包絡で明滅する。純正（うなりなし）は点灯したまま */
 .lamp{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--ch1);box-shadow:0 0 0 1px var(--line-2)}
 .lamp.k1{background:var(--ch2)}.lamp.k2{background:var(--tm-c3)}.lamp.g{background:var(--ink-3)}
 .lamp.still{background:var(--led-off)}
 
-/* A・B の印。音の組の色と重ならないよう、色でなく塗りと線で分ける */
+/* A・B のマーク。音の組の色と重ならないよう、色でなく塗りと線で区別する */
 .tem-bdg{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border:1.5px solid var(--ink);border-radius:4px;background:var(--ink);color:var(--surface);font:700 12px/1 var(--mono)}
 .tem-bdg.tem-b{background:var(--surface);color:var(--ink)}
 
@@ -63,7 +63,7 @@
 :is([data-on="a"]>[data-s="a"],[data-on="b"]>[data-s="b"])::after{transform:none}
 @media (prefers-reduced-motion:no-preference){:is([data-on="a"]>[data-s="a"],[data-on="b"]>[data-s="b"])::after{animation:tem-go var(--tem-t) linear}}
 @keyframes tem-go{from{transform:scaleX(0)}}
-/* 狭い枠では音律をいつも次の段に置き、和音の名前の長さで行の数を変えない */
+/* 狭いパネルでは音律をいつも次の段に置き、和音の名前の長さで行の数を変えない */
 @container (max-width:640px){.tem-one,.tem-ab{flex:1 1 100%;margin-left:0}}
 @container (max-width:440px){.tem-ab{flex-direction:column}}
 

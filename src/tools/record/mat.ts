@@ -1,4 +1,4 @@
-/** 立体の図の、ベクトルと 4×4 の行列（列優先） */
+/** 立体図のベクトルと 4×4 の行列（列優先） */
 export type V = [number, number, number];
 export type M = Float32Array;
 export const sub = (a: V, b: V): V => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];

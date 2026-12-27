@@ -1,5 +1,5 @@
 /**
- * リズムマシンのページの入口: パターンを棚に作り、曲の並び（タイムライン）に置いて鳴らす。
+ * リズムマシンのページのエントリポイント: パターンを棚（パターンの一覧）に作り、曲の並び（タイムライン）に置いて鳴らす。
  * 状態は state.ts、描画は view.ts、ブロックのドラッグは drag.ts、演奏の時刻は sequencer.ts、音は audio.ts・synth.ts。
  * ここでは操作を受けて曲を変え、演奏の予約を直し（seq.rebook）、描き直して保存する。
  * 演奏中は、鳴っている小節のパターンを格子に出す（A.follow）。棚や並びのブロックを押すと（止まっている間も）やめ、
@@ -67,7 +67,7 @@ import {
 initToolPage();
 initTips();
 
-const NO_SOUND = '音を出せませんでした';
+const NO_SOUND = '音を出せませんでした。';
 const sndMsg = (s: string) => setText('#snd-msg', s);
 
 /* ---------- 演奏 ---------- */
@@ -185,7 +185,7 @@ function reloadMine(): void {
   mine = l ?? [];
 }
 reloadMine();
-/* 前の版がページの設定の中（MINE_KEY）に置いた一覧を移す（今の一覧が読めないときは触らない） */
+/* 以前のバージョンがページの設定の中（MINE_KEY）に置いた一覧を移す（今の一覧が読めないときは触らない） */
 const oldMine = stored(MINE_KEY);
 if (oldMine !== undefined && !mineBad) {
   const m = mergeMine(mine, oldMine);
@@ -195,9 +195,9 @@ if (oldMine !== undefined && !mineBad) {
   }
 }
 /**
- * 2 段で確かめている操作: 消す印か上書きを 1 回押した曲。
+ * 2 段階で確認している操作: 削除ボタンか上書きを 1 回押した曲。
  * CONFIRM_MS のうちにもう一度押すと実行する。ダブルクリックで 2 回目にならないよう、CONFIRM_GAP より前の 2 回目は受けない。
- * sig は確かめを始めたときの保存曲の中身。ほかのタブで変わったら確かめを解く。msg はそのとき出した案内（解くときに消す）
+ * sig は確認を始めたときの保存曲の内容。ほかのタブで変わったら確認を取り消す。msg はそのとき表示した案内（取り消すときに消す）
  */
 let pending: { kind: 'del' | 'over'; name: string; at: number; sig: string; msg: string } | null = null,
   pendTimer: ReturnType<typeof setTimeout> | undefined;
@@ -205,18 +205,18 @@ const CONFIRM_MS = 4000,
   CONFIRM_GAP = 300;
 const msgEl = $('#rm-mmsg'),
   mineMsg = (t: string) => setText(msgEl, t);
-const NO_WRITE = 'ブラウザに保存できませんでした。保存できる量を超えたか、保存できない設定です';
-const BROKEN = '保存した自分のリズムが壊れていて読めないため、保存しませんでした';
-/** 保存曲の中身（確かめの間に変わったかを見る） */
+const NO_WRITE = 'ブラウザに保存できませんでした。保存できる容量を超えたか、保存できない設定です。';
+const BROKEN = '保存済みの「自分のリズム」が壊れていて読み込めないため、保存しませんでした。';
+/** 保存曲の内容（確認の間に変わったかを見る） */
 const sigOf = (name: string) => JSON.stringify(mine.find((m) => m.name === name)?.song ?? null);
-/** 確かめをやめる。そのとき出した案内が残っていれば消す */
+/** 確認をやめる。そのとき表示した案内が残っていれば消す */
 function clearPending(): void {
   clearTimeout(pendTimer);
   if (pending && msgEl.textContent === pending.msg) mineMsg('');
   pending = null;
 }
 /**
- * 確かめる操作を押した。go は実行してよい、wait は 1 回目か早すぎる 2 回目、stale は確かめの間にほかのタブで保存曲が変わった。
+ * 確認の必要な操作を押した。go は実行してよい、wait は 1 回目か早すぎる 2 回目、stale は確認の間にほかのタブで保存曲が変わった。
  * msg は 1 回目に出す案内
  */
 function ask(kind: 'del' | 'over', name: string, msg: string): 'go' | 'wait' | 'stale' {
@@ -236,7 +236,7 @@ function ask(kind: 'del' | 'over', name: string, msg: string): 'go' | 'wait' | '
   mineMsg(msg);
   return 'wait';
 }
-const staleMsg = (name: string) => `「${name}」は別のタブで更新されました。もう一度確かめてください`;
+const staleMsg = (name: string) => `「${name}」は別のタブで更新されました。もう一度確認してください。`;
 /** 保存のボタンの文字: 一覧にある名前なら「上書き」、1 回押したら「上書きする？」 */
 function saveLabel(): void {
   const n = cleanName(nameIn.value);
@@ -324,7 +324,7 @@ addEventListener('storage', (e) => {
   if (A.s.title && !mine.some((m) => m.name === A.s.title)) A.s.title = null;
   showMine();
 });
-/** 曲を入れ替える（プリセット・自分のリズム・その切り替えの取り消し）。演奏中なら曲の頭から続ける */
+/** 曲を入れ替える（プリセット・自分のリズム・その切り替えの取り消し）。演奏中なら曲の先頭から続ける */
 function swap(fn: () => void): void {
   cancelDrag();
   abortStroke();
@@ -385,7 +385,7 @@ function saveMine(): void {
   reloadMine();
   const name = cleanName(nameIn.value) || defaultName(mine);
   if (mine.some((m) => m.name === name)) {
-    const a = ask('over', name, `「${name}」はもうあります。もう一度押すと上書きします`);
+    const a = ask('over', name, `「${name}」は既にあります。もう一度押すと上書きします。`);
     if (a !== 'go') {
       showMine();
       if (a === 'stale') mineMsg(staleMsg(name));
@@ -396,7 +396,7 @@ function saveMine(): void {
   const r = putMine(mine, name, A.s);
   if (!r) {
     showMine();
-    mineMsg(`保存できるのは ${MAX_MINE} 曲までです。使わない曲を消してから保存します`);
+    mineMsg(`保存できるのは ${MAX_MINE} 曲までです。使わない曲を削除してから保存してください。`);
     return;
   }
   if (!writeMine(r.list)) {
@@ -412,13 +412,13 @@ function saveMine(): void {
   nameIn.value = name;
   showMine();
   mineMsg(
-    `「${name}」を${r.replaced ? '上書き' : '保存'}しました${was ? '。読めなかった前の一覧は、別の所に写して残しました' : ''}`,
+    `「${name}」を${r.replaced ? '上書き' : '保存'}しました。${was ? '読み込めなかった前の一覧はブラウザ内の別の場所に残しました。' : ''}`,
   );
 }
-/** 消す印を押した。1 回目は確かめる形にし、2 回目で消す */
+/** 削除ボタンを押した。1 回目は確認の表示にし、2 回目で削除する */
 function delMine(name: string): void {
   reloadMine();
-  const a = ask('del', name, `もう一度押すと「${name}」を消します`);
+  const a = ask('del', name, `もう一度押すと「${name}」を削除します。`);
   if (a !== 'go') {
     showMine();
     if (a === 'stale') mineMsg(staleMsg(name));
@@ -439,7 +439,7 @@ function delMine(name: string): void {
     persist();
   }
   showMine();
-  mineMsg(`「${name}」を消しました`);
+  mineMsg(`「${name}」を削除しました。`);
   nameIn.focus();
 }
 presetBtn.addEventListener('click', () => openMenu(!!menu.hidden));
@@ -454,7 +454,7 @@ menu.addEventListener('click', (e) => {
   if (b.dataset.m !== undefined) recall(b.dataset.m);
   else if (b.dataset.i !== undefined) choose(Number(b.dataset.i));
 });
-/* キーの押し続け（自動のくり返し）では、ボタンを押したことにしない。上書き・削除の確かめは、キーを離して押し直したときだけ進む */
+/* キーリピートでは、ボタンを押したことにしない。上書き・削除の確認は、キーを離して押し直したときだけ進む */
 menu.addEventListener('keydown', (e) => {
   if (e.repeat && (e.key === 'Enter' || e.key === ' ') && (e.target as Element).closest('button')) e.preventDefault();
 });
@@ -463,7 +463,7 @@ nameIn.addEventListener('input', () => {
   saveLabel();
 });
 nameIn.addEventListener('keydown', (e) => {
-  /* 変換を確定する Enter は保存しない（Safari は isComposing を立てず keyCode 229 で送ることがある）。押し続けのくり返しも受けない */
+  /* 変換を確定する Enter は保存しない（Safari は isComposing を立てず keyCode 229 で送ることがある）。キーリピートも受け付けない */
   if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
   e.preventDefault();
   if (!e.repeat) saveMine();
@@ -601,7 +601,7 @@ $('#rm-crash').addEventListener('click', () => {
 });
 
 /* ---------- 編集の面 ---------- */
-/* 見出しのボタン（フィルの印・複製・全消去・棚から削除）は、押し始めたときのパターンを対象にする。
+/* 見出しのボタン（フィルに指定・複製・全消去・パターンを削除）は、押し始めたときのパターンを対象にする。
    押している間に演奏が次の小節へ進んでも、格子を替えない */
 $('.rm-ehead').addEventListener('pointerdown', (e) => {
   if ((e.target as Element).closest('#rm-mark, #rm-dup, #rm-clear, #rm-remove')) holding = true;
@@ -679,7 +679,7 @@ async function preview(k: number, v: Level): Promise<void> {
 const bank = $('#rm-bank');
 let paintHow: Stroke = 'add',
   paintPat = 0,
-  /** 操作を始めたときの曲。取り消しや曲の切り替えで替わったら、その操作はもう効かせない */
+  /** 操作を始めたときの曲。取り消しや曲の切り替えで替わったら、その操作はもう反映しない */
   paintSong: Song | null = null,
   seen = new Set<Element>(),
   /** この操作でまだ履歴に入れていない */
@@ -692,7 +692,7 @@ let paintHow: Stroke = 'add',
     x: number;
     y: number;
     id: number;
-    /** 押したときに格子に出していたパターン。離すまで格子を替えず、このパターンに効かせる */
+    /** 押したときに格子に出していたパターン。離すまで格子を替えず、このパターンに反映する */
     pat: number;
     hold: ReturnType<typeof setTimeout>;
   } | null = null,
@@ -741,7 +741,7 @@ function hit(el: HTMLElement, how: Stroke): void {
 }
 /**
  * 1 マスだけの操作（タップ・キーボード・長押し）。
- * 操作したマスにフォーカスを移す（Delete・Backspace がそのマスに効き、テンポの欄などに打ちかけた値はここで確定する）
+ * 操作したマスにフォーカスを移す（Delete・Backspace がそのマスに働き、テンポの欄などに打ちかけた値はここで確定する）
  */
 function once(el: HTMLElement, how: Stroke, pat?: number): void {
   if (document.activeElement !== el) el.focus({ preventScroll: true });
@@ -765,7 +765,7 @@ function abortStroke(): void {
   lastPt = null;
   A.painting = false;
 }
-/** なぞった所 */
+/** ドラッグが通った所 */
 function draw(el: HTMLElement): void {
   if (seen.has(el)) return;
   seen.add(el);
@@ -908,11 +908,11 @@ bank.addEventListener('focusin', (e) => {
   el.tabIndex = 0;
 });
 
-/* ---------- 演奏の位置（小節の番号の帯） ---------- */
-/* マウスは押した所へ移り、押したままなぞった所へも移る。
+/* ---------- 演奏の位置（小節番号のルーラー） ---------- */
+/* マウスはクリックした位置へ移り、ドラッグすると続けて移る。
    指は横に送って長い曲の先を見られるよう、動かさずに離したときだけ移る */
 const ruler = $('#rm-ruler');
-/** 指で押した所（動かさずに離すのを待つ） */
+/** 指で触れた位置（動かさずに離すのを待つ） */
 let rulerTouch: { x: number; y: number; id: number } | null = null;
 function locate(e: PointerEvent): void {
   const el = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('#rm-ruler span');

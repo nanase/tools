@@ -16,13 +16,13 @@ import { P, SPANS } from '../tools/spectrum/params';
 import Theory from '../tools/spectrum/Theory.astro';
 ---
 <ToolLayout id="spectrum" note="音声はこの端末の中だけで処理し、送信しません。">
-  <Fragment slot="desc">マイクや音楽ファイルの音を FFT で周波数ごとの強さに分け、スペクトラムと、時間とともに流れるスペクトログラムで表示します。</Fragment>
+  <Fragment slot="desc">マイクや音楽ファイルの音を FFT で周波数ごとの強さに分け、スペクトラムと、時間変化が分かるスペクトログラムで表示します。</Fragment>
 
   <div class="tgrid" data-l="own">
     <div class="col c1">
       <Panel hid="hd-sp" title="スペクトラム" class="a-sp" fixed>
         <div slot="aux" class="pbar">
-          <Seg id="p-view" label="表示" choices={[['sp', 'スペクトラム', '周波数ごとの強さ'], ['sg', 'スペクトログラム', '周波数ごとの強さの時間の変化']]} value="sp" />
+          <Seg id="p-view" label="表示" choices={[['sp', 'スペクトラム', '周波数ごとの強さ'], ['sg', 'スペクトログラム', '周波数ごとの強さの時間変化']]} value="sp" />
           <LedToggle id="runS" label="RUN" on title="表示の停止・再開" />
         </div>
 
@@ -70,8 +70,8 @@ import Theory from '../tools/spectrum/Theory.astro';
       <Panel hid="hd-fft" title="解析" class="a-fft">
         <div class="ptab">
           <ParamRow d={P.n} />
-          <ChoiceRow k="win" sym="<i>w</i>" nm="w" name="窓関数" sub="ハン: 汎用。矩形: 漏れが大きいが山は細い。ブラックマン-ハリス: 小さな成分を見る。フラットトップ: 振幅を正しく読む" choices={WINS.map(([v, l]) => [v, l] as const)} value="hann" layout="chips" wide />
-          <ChoiceRow k="avg" name="平均化" sub="パワーを指数移動平均でならす。強いほどゆっくり変わる" choices={[['off', 'なし'], ['lo', '弱'], ['hi', '強']]} value="lo" />
+          <ChoiceRow k="win" sym="<i>w</i>" nm="w" name="窓関数" sub="ハン: 汎用。矩形: 漏れが大きいがピークは細い。ブラックマン-ハリス: 小さな成分を見る。フラットトップ: 振幅を正しく読む" choices={WINS.map(([v, l]) => [v, l] as const)} value="hann" layout="chips" wide />
+          <ChoiceRow k="avg" name="平均化" sub="パワーを指数移動平均で平滑化する。強いほどゆっくり変わる" choices={[['off', 'なし'], ['lo', '弱'], ['hi', '強']]} value="lo" />
         </div>
         <dl class="metrics spc-der" aria-label="FFT の長さと窓関数で決まる値">
           <div class="m"><dt>周波数分解能 Δ<i>f</i></dt><dd id="o-df">—</dd></div>
@@ -84,13 +84,13 @@ import Theory from '../tools/spectrum/Theory.astro';
       <!-- 周波数軸と強度の範囲はどちらの表示にも使う。時間の幅とチャンネルはスペクトログラムだけ -->
       <Panel hid="hd-disp" title="表示の設定" class="spc-disp">
         <div class="ptab">
-          <ChoiceRow k="ax" name="周波数軸" sub="対数: 1 オクターブを同じ幅に。メル: 人が感じる音の高さに近い目盛り" choices={[['lin', 'リニア'], ['log', '対数'], ['mel', 'メル']]} value="log" />
+          <ChoiceRow k="ax" name="周波数軸" sub="対数: 1 オクターブが同じ幅になる。メル: 人が感じる音の高さに近い目盛り" choices={[['lin', 'リニア'], ['log', '対数'], ['mel', 'メル']]} value="log" />
           <ParamRow d={P.fl} />
           <ParamRow d={P.fh} />
-          <ChoiceRow k="ym" name="縦軸" sub="dB: 対数の目盛り。リニア: 振幅そのまま（最高強度を上端にする）" choices={[['db', 'dB'], ['lin', 'リニア']]} value="db" />
+          <ChoiceRow k="ym" name="縦軸" sub="dB: 対数の目盛り。リニア: 振幅に比例（最高強度が上端）" choices={[['db', 'dB'], ['lin', 'リニア']]} value="db" />
           <ParamRow d={P.top} />
           <ParamRow d={P.bot} />
-          <ChoiceRow k="span" name="時間の幅" sub="スペクトログラムの横幅に入れる時間" choices={SPANS.map((v) => [v, `${v} s`] as const)} value={10} class="sg-only" />
+          <ChoiceRow k="span" name="時間の幅" sub="スペクトログラムの横幅が表す時間" choices={SPANS.map((v) => [v, `${v} s`] as const)} value={10} class="sg-only" />
           <ChoiceRow k="sgc" name="チャンネル" sub="スペクトログラムに描くチャンネル" choices={[['1', 'CH1'], ['2', 'CH2'], ['mix', '平均']]} value="mix" class="sg-only" />
         </div>
       </Panel>

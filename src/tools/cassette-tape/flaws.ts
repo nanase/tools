@@ -89,9 +89,9 @@ export const printed = (f: number): number => {
 export const AHEAD = 0.7;
 
 /* ---------- 粒のばらつき ---------- */
-/** 乱数をまとめて作る長さ [標本] */
+/** 乱数をまとめて作る長さ [サンプル] */
 const BLOCK = 256;
-/** from から n 標本の、実効値 1 の雑音。同じ位置なら、どこから作っても同じ値になる */
+/** from から n サンプルの、実効値 1 の雑音。同じ位置なら、どこから作っても同じ値になる */
 export function grains(from: number, n: number, seed: number): Float32Array {
   const out = new Float32Array(n),
     k = Math.sqrt(12);

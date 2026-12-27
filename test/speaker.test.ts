@@ -93,7 +93,7 @@ describe('低音の計算', () => {
     expect(l).toBeGreaterThan(0.05);
     expect(l).toBeLessThan(0.24);
   });
-  it('中音より 3 dB 下がる高さは、大きな箱ほど低い', () => {
+  it('中音より 3 dB 下がる周波数は、大きな箱ほど低い', () => {
     const f = (id: Box['id']): number => corner(boxOf(id), 3);
     expect(f('reflex')).toBeLessThan(f('large'));
     expect(f('large')).toBeLessThan(f('small'));
@@ -122,7 +122,7 @@ describe('音に当てる特性', () => {
       expect(Math.abs(h[TAPS - 1])).toBeLessThan(1e-5);
     }
   });
-  it('鳴っている音から求めたコーンの動きが、一定の高さの音の計算と合う', () => {
+  it('鳴っている音から求めたコーンの動きが、正弦波の計算と合う', () => {
     const hz = (40 * FS) / 16384,
       b = boxOf('large'),
       s = motionOf(

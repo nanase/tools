@@ -4,6 +4,6 @@
 export const kHzLabel = (v: number): string => String(Number((v / 1000).toFixed(4)));
 /** 3 桁区切り */
 export const comma = (v: number): string => Math.round(v).toLocaleString('en-US');
-/** 聴き比べのキーの札 */
+/** 聴き比べのキーのラベル */
 export const pcmLabel = (fs: number, bits: number, law: string): string =>
   `${kHzLabel(fs)} kHz・${law === 'lin' ? `${bits} bit` : law === 'mu' ? '8 bit μ-law' : '8 bit A-law'}`;

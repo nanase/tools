@@ -3,11 +3,11 @@ import { fft, fftArrays, plan } from '@lib/dsp/fft';
 import { cdiv, cmul, type Pair } from '@lib/num/complex-pair';
 import { type Box, type State, solve } from './model';
 
-/** インパルス応答の長さ [標本] */
+/** インパルス応答の長さ [サンプル] */
 export const TAPS = 8192;
-/** 応答の前に置く遅れ [標本]。高い音を打ち切ったために前へ出る揺れを、この中に収める */
+/** 応答の前に置く遅れ [サンプル]。高い音を打ち切ったために前へ出る揺れを、この中に収める */
 const LEAD = 48,
-  /** 応答の終わりを 0 へ下げる長さ [標本] */
+  /** 応答の終わりを 0 へ下げる長さ [サンプル] */
   TAIL = 1024,
   ONE: Pair = [1, 0];
 
@@ -33,7 +33,7 @@ export function impulse(box: Box, sr: number): Float32Array<ArrayBuffer> {
 
 /** 短い時間の動き。どれも時刻の順に並ぶ */
 export interface Snap {
-  /** 標本の間隔 [s] */
+  /** サンプリング間隔 [s] */
   dt: number;
   n: number;
   /** コーンの動き [m] */
@@ -45,9 +45,9 @@ export interface Snap {
   /** 電流 [A] */
   i: Float32Array;
 }
-/** 図に出す部分の長さ [標本] */
+/** 図に表示する部分の長さ [サンプル] */
 const SPAN = 3072,
-  /** 初めをなめらかに立ち上げる長さ [標本] */
+  /** 最初をなめらかに立ち上げる長さ [サンプル] */
   RISE = 2048;
 
 /** 音 buf の最後の部分を入力にした、コーンと空気の動き。cut は図に出す高さの上限 [Hz]。無音なら null */

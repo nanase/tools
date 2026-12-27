@@ -149,7 +149,7 @@ export interface Entry {
   /** 調からの度数で表した和音（theory.ts の関数に渡す形） */
   ch: Chord;
   beats: number;
-  /** 曲の頭からの拍 */
+  /** 曲の先頭からの拍 */
   start: number;
   /** 始まる小節（1 から） */
   bar: number;

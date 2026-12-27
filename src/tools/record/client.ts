@@ -1,4 +1,4 @@
-/** レコードのページの入口: 入力 → 溝と再生 → 図・グラフ・再生の状態 */
+/** レコードのページのエントリポイント: 入力 → 溝と再生 → 図・グラフ・再生の状態 */
 import { bindAudioFile } from '@lib/audio-input/audio-file';
 import { pixelRatio } from '@lib/gfx/canvas';
 import { watchGLLoss } from '@lib/gfx/context-loss';
@@ -52,7 +52,7 @@ let tip: TipId = 'cone',
   pan: PanId = 'st';
 
 /* ---------- 盤 ---------- */
-const NO_SOUND = '音を出せませんでした';
+const NO_SOUND = '音を出せませんでした。';
 const wake = (): void =>
   void deck.wake().then((ok) => {
     if (!ok) setText(sndMsg, NO_SOUND);
@@ -251,7 +251,7 @@ bindAudioFile({
   },
 });
 new Picker<PanId>($('#rd-pan'), {
-  name: '刻む壁',
+  name: '音を刻む壁',
   items: PAN_ITEMS,
   onPick: (v) => {
     pan = v;
@@ -318,8 +318,8 @@ async function setup(v: PlayerView | GrooveView, cv: HTMLCanvasElement): Promise
     w.fail(
       e,
       isUnsupportedGL(e)
-        ? 'このブラウザでは WebGL2 が使えないため、図を表示できません。音は再生できます。'
-        : '図を準備できませんでした。ページを読み込み直してください。',
+        ? 'このブラウザでは WebGL2 を使えないため、図を表示できません。音は再生できます。'
+        : '図を準備できませんでした。ページを再読み込みしてください。',
     );
   }
 }

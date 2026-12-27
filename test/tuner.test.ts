@@ -247,7 +247,7 @@ describe('追跡', () => {
     expect(r?.cents).toBeCloseTo(-5, 6);
     expect(r?.ft).toBeCloseTo(hzOf(69, 440, 5), 6);
   });
-  it('高い音は短い窓で決まる（A4 は出だしから 2048 標本で読める。E2 は窓を延ばしてから）', () => {
+  it('高い音は短い窓で決まる（A4 は出だしから 2048 サンプルで読める。E2 は窓を延ばしてから）', () => {
     const o = { fs: FS, fmin: 26, fmax: 4400, maxW: 16384 },
       x = new Float64Array(FS);
     x.set(tone(midiHz(69), 4096, RICH, 0, 40), FS - 4096);
@@ -309,7 +309,7 @@ describe('針のならしと入力の数え方', () => {
     }
     expect(Math.sqrt(ss / n)).toBeLessThan(0.4);
   });
-  it('AnalyserNode の波形が何標本進んだかを、前の末尾との突き合わせで数える', () => {
+  it('AnalyserNode の波形が何サンプル進んだかを、前の末尾との突き合わせで数える', () => {
     const N = 4096,
       src = new Float32Array(N + 2000);
     for (let i = 0; i < src.length; i++) src[i] = gauss();
@@ -317,7 +317,7 @@ describe('針のならしと入力の数え方', () => {
       probe = prev.slice(N - 32);
     for (const s of [0, 128, 768, 1111, 2000]) {
       const cur = src.subarray(s, s + N);
-      /* 時間の見込みが数百標本ずれていても */
+      /* 時間の見込みが数百サンプルずれていても */
       expect(advance(probe, cur, s + 300)).toBe(s);
       expect(advance(probe, cur, Math.max(0, s - 250))).toBe(s);
     }
@@ -351,10 +351,10 @@ function sines(fa: [number, number][]): Float64Array {
   for (const [f, a] of fa) for (let i = 0; i < x.length; i++) x[i] += a * Math.sin((2 * Math.PI * f * i) / FS);
   return x;
 }
-/** 窓 A・帯 4 オクターブ（A4） */
+/** 窓 A・段 4 オクターブ（A4） */
 const A4 = 9 * 4 + 2;
 const wrap = (v: number) => v - Math.round(v);
-/** ページと同じく 60 fps で 800 標本ずつ渡し、フレームごとの位相と濃さを記録する */
+/** ページと同じく 60 fps で 800 サンプルずつ渡し、フレームごとの位相と濃さを記録する */
 function strobeRun(x: Float64Array, dur: number, spd: 'hz' | 'cent' = 'hz') {
   const sb = new Strobe(),
     ph: Float64Array[] = [],
@@ -384,7 +384,7 @@ describe('表示の形', () => {
     expect([n(t20.major), n(t20.mid), n(t20.minor)]).toEqual([5, 4, 32]);
     expect(t50.major.startsWith('M0.0 0V30M0.0 100V70')).toBe(true);
   });
-  it('針は 0 で中央、端を少し越えたら止まる。合格の帯は目盛りの外へはみ出さない', () => {
+  it('針は 0 で中央、端を少し越えたら止まる。合格の範囲は目盛りの外へはみ出さない', () => {
     expect(needleX(0, 50)).toBe(0.5);
     expect(needleX(50, 50)).toBe(1);
     expect(needleX(-10, 20)).toBe(0.25);
@@ -393,17 +393,17 @@ describe('表示の形', () => {
     expect(zoneSpan(2, 50)).toEqual({ x0: 0.48, x1: 0.52 });
     expect(zoneSpan(100, 20)).toEqual({ x0: 0, x1: 1 });
   });
-  it('ストロボの帯の基準は、窓 A・帯 4 オクターブで A4', () => {
+  it('ストロボの段の基準は、窓 A・段 4 オクターブで A4', () => {
     expect(bandHz(9, 2, 440, null)).toBeCloseTo(440, 9);
     expect(bandHz(0, 0, 440, null)).toBeCloseTo(hzOf(36, 440), 9);
     expect(bandHz(0, 0, 440, deviations('wm3', 0))).toBeCloseTo(hzOf(36, 440, 11.73), 6);
   });
-  it('鳴っている音の窓・帯の縞が止まり、ずれれば周波数の差（本/s）で流れる', () => {
+  it('鳴っている音の窓・段の縞が止まり、ずれれば周波数の差（本/s）で流れる', () => {
     const { sb, ph } = strobeRun(sines([[440, 0.5]]), 0.6);
     expect(sb.c[A4]).toBeGreaterThan(0.9);
     /* 止まっている（0.3 秒で 0.01 周より動かない） */
     expect(Math.abs(wrap(ph[ph.length - 1][A4] - ph[ph.length - 19][A4]))).toBeLessThan(0.01);
-    /* ほかの音の窓は灰色（A の窓の 3・2 オクターブの帯には、二重・四重に写って薄く止まる） */
+    /* ほかの音の窓は灰色（A の窓の 3・2 オクターブの段には、二重・四重になって薄く止まる） */
     for (let i = 0; i < 48; i++) if (i < A4 - 2 || i > A4) expect(sb.c[i], `${i}`).toBeLessThan(0.1);
     expect(sb.c[A4 - 1]).toBeCloseTo(0.3 * 1.15, 1);
     expect(sb.c[A4 - 2]).toBeCloseTo(0.15 * 1.15, 1);
@@ -418,7 +418,7 @@ describe('表示の形', () => {
     expect(rateOf(hz.ph, A3)).toBeCloseTo(0.5, 1);
     expect(rateOf(ct.ph, A3)).toBeCloseTo(1200 * Math.log2(220.5 / 220) * 0.254, 1);
   });
-  it('和音は鳴っている音の窓がそれぞれ止まる。1 オクターブ下の帯は二重に写って薄く止まる', () => {
+  it('和音は鳴っている音の窓がそれぞれ止まる。1 オクターブ下の段は二重になって薄く止まる', () => {
     const { sb } = strobeRun(
       sines([
         [midiHz(60), 0.3],
@@ -429,7 +429,7 @@ describe('表示の形', () => {
     );
     for (const p of [0, 4, 7]) expect(sb.c[p * 4 + 2], `${p}`).toBeGreaterThan(0.9);
     for (const p of [1, 2, 3, 5, 6, 8, 9, 10, 11]) expect(sb.c[p * 4 + 2], `${p}`).toBeLessThan(0.1);
-    /* C3 の帯には C4 が二重に写る（重み 0.3） */
+    /* C3 の段には C4 が二重に見える（重み 0.3） */
     expect(sb.c[0 * 4 + 1]).toBeCloseTo(0.3 * 1.15, 1);
   });
   it('鳴らしてから 80 ms で縞が濃く出る（音高の推定を待たない）', () => {

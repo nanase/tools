@@ -49,7 +49,7 @@ const logT = (lo: number, hi: number, zero = false) => ({
 const sec = (v: number) => (v <= 0 ? '0 ms' : v < 1 ? `${Math.round(v * 1000)} ms` : `${Number(v.toPrecision(3))} s`);
 const pct = (v: number) => `${Math.round(v * 100)} %`;
 const panT = (v: number) => (Math.abs(v) < 0.005 ? '中央' : `${v < 0 ? '左' : '右'} ${Math.round(Math.abs(v) * 100)}`);
-/** 省ける値（0 なら消して、音色の写しを既定値と比べられるようにする） */
+/** 省ける値（0 なら消して、音色のコピーを既定値と比べられるようにする） */
 function setOpt<T extends object>(o: T, k: keyof T, v: number): void {
   if (v === 0) delete o[k];
   else (o as Record<keyof T, number>)[k] = v;
@@ -126,7 +126,7 @@ export function initSide(ctx: SideCtx) {
       },
     };
   }
-  /** 音色を直す（写しを fn で書き換えて保存し、音と図に送る） */
+  /** 音色を編集する（コピーを fn で書き換えて保存し、音と図に送る） */
   type Editable = { alg: number; fb: number; fbv?: number; fbk?: number; ops: Op[]; lfo: Tone['lfo'] };
   function edit(fn: (t: Editable) => void): void {
     const e = editing(),
@@ -139,7 +139,7 @@ export function initSide(ctx: SideCtx) {
   }
 
   const opOf = (t: Tone) => t.ops[selOp];
-  /** 省ける値の 0〜100 % のスライダー（帰還量の効きとオペレータの効き） */
+  /** 省ける値の 0〜100 % のスライダー（帰還量の感度と、オペレータのベロシティ感度・キースケール） */
   const optPct = (id: string, k: 'fbv' | 'fbk' | 'ka' | 'va', op: boolean): Sl => ({
     id,
     get: (t, o) => (op ? (o[k as 'ka' | 'va'] ?? 0) : (t[k as 'fbv' | 'fbk'] ?? 0)),

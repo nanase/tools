@@ -1,5 +1,5 @@
 /**
- * 見本の曲（オシロスコープミュージック）。図形をなぞる速さがそのまま音の高さになる。L が横、R が縦
+ * サンプル曲（オシロスコープミュージック）。図形をなぞる速さがそのまま音の高さになる。L が横、R が縦
  */
 type P2 = [number, number];
 type P3 = [number, number, number];
@@ -84,8 +84,8 @@ const SCENES: { f: number[]; at: (u: number, t: number) => P2; pts?: (t: number)
     },
   },
 ];
-export const SONG_NAME = '見本の曲';
-/** 見本の曲を作る（4 つの図形を 4 秒ずつ） */
+export const SONG_NAME = 'サンプル曲';
+/** サンプル曲を作る（4 つの図形を 4 秒ずつ） */
 export function song(fs = 96000): AudioBuffer {
   const len = 4,
     beat = 0.5,

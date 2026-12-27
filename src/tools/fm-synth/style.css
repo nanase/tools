@@ -1,6 +1,6 @@
 /* FM 音源のページだけのスタイル（共通は src/styles/site.css） */
 
-/* 枠の並び。スマホは 波形 → アルゴリズム → オペレータ → 音 → 演奏 → 式 → 楽譜の出典。
+/* パネルの順序。スマホは 波形 → アルゴリズム → オペレータ → 音 → 演奏 → 式 → 楽譜の出典。
    PC は左の列に アルゴリズム・音・演奏、右の列に 波形・オペレータ */
 .a-wave{order:1}.a-alg{order:2}.a-ops{order:3}.a-snd{order:4}.a-play,.a-midi{order:5}.a-thy{order:6}.a-src{order:7}
 @media (--pc){
@@ -13,7 +13,7 @@
 
 .snd-msg{margin:0 8px 6px}
 
-/* オペレータ: 上の段に 波形 | 周波数比 | 強さ、下の段に ADSR | デチューン。狭い枠では 3 段にする */
+/* オペレータ: 上の段に 波形 | 周波数比 | 強さ、下の段に ADSR | デチューン。狭いパネルでは 3 段にする */
 .ops{container-type:inline-size}
 .op{display:grid;grid-template-columns:5.6rem auto minmax(0,1fr);grid-template-areas:"h w c" "h e e";align-items:center;column-gap:14px;row-gap:6px;padding:9px 4px;border-bottom:1px solid var(--line)}
 .op:first-child{padding-top:2px}

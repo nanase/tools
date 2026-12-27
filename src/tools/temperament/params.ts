@@ -33,7 +33,7 @@ export const VOL: ParamDef & { k: Key } = {
       w = Math.round(c);
     return [w, c === v ? '' : `${dbIn(v)} dB は範囲外のため${w === 0 ? '上限' : '下限'} ${dbIn(w)} dB にしました`];
   },
-  bad: '読めない値です（例 −6・−20）',
+  bad: '数値を入力してください（例: −6・−20）。',
   pre: [],
 };
 

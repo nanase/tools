@@ -30,7 +30,7 @@ export const STEPS = [
 export const CAPTIONS = [
   '音は空気を伝わる圧力の変化です。マイクはこれを電圧の波に変えます。',
   `1 秒に ${comma(FS)} 回、波の高さを測ります。表せる音は ${kHzLabel(FS / 2)} kHz までです。`,
-  `測った値を ${2 ** N} 段階のうち最も近い値に丸めます。丸めたずれは雑音になります。`,
+  `測った値を ${2 ** N} 段階のうち最も近い値に丸めます。丸めの誤差は雑音になります。`,
   `丸めた値を ${N} ビットの 2 進数にします。1 秒で ${comma(FS)} × ${N} = ${comma(FS * N)} ビットです。`,
   '数値を電圧に戻すと階段状の波になり、ローパスフィルタで滑らかにします。',
 ] as const;
@@ -123,7 +123,7 @@ export function drawStory(c: HTMLCanvasElement, st: number, u: number): void {
     }
   }
 
-  /* 標本 */
+  /* サンプル */
   const revN = st === 1 ? Math.floor(ease(u / 0.85) * (cnt + 1)) : cnt + 1;
   if (st >= 1) {
     const slide = st === 2 ? ease((u - 0.3) / 0.5) : st > 2 ? 1 : 0;
@@ -213,12 +213,12 @@ export function drawStory(c: HTMLCanvasElement, st: number, u: number): void {
     if (revN > cnt * 0.25) {
       const n = n0 + Math.floor(cnt * 0.12),
         up = sAt(n) >= 0 ? 1 : -1;
-      tag(g, xt(n / FS) + 4, yv(sAt(n)) - 22 * up, '標本', COL.ch2, 'left');
+      tag(g, xt(n / FS) + 4, yv(sAt(n)) - 22 * up, 'サンプル', COL.ch2, 'left');
     }
   }
   if (st === 2 && lvA > 0.5) tag(g, L + 8, T + 2, `${2 ** N} 段階（${N} ビット）`, COL.ink, 'left');
 
-  /* 下の帯 */
+  /* 下の段 */
   if (band) {
     const by = T + mainH + gap,
       bm = by + band / 2,
@@ -262,7 +262,7 @@ export function drawStory(c: HTMLCanvasElement, st: number, u: number): void {
           }
         }
       }
-      /* 今の標本 */
+      /* 今のサンプル */
       if (rev >= 1 && rev <= cnt) {
         const n = n0 + rev - 1,
           X = xt(n / FS),
@@ -353,7 +353,7 @@ export function drawStory(c: HTMLCanvasElement, st: number, u: number): void {
         Y = (yv(yAt(n)) + yv(sAt(n))) / 2,
         d = Y < cy ? -1 : 1;
       seg(g, X + 3, Y, X + 16, Y + d * 16, COL.err);
-      tag(g, X + 19, Y + d * 18, 'ずれ', COL.err, 'left');
+      tag(g, X + 19, Y + d * 18, '誤差', COL.err, 'left');
     }
   }
 }

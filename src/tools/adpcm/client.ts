@@ -1,5 +1,5 @@
 /**
- * ADPCM のページの入口。上は 4 秒全体と拡大の図で、段階の間隔と誤差の変化を PCM と比べて確かめる。
+ * ADPCM のページのエントリポイント。上は 4 秒全体と拡大の図で、段階の間隔と誤差の変化を PCM と比べて確認する。
  * 下は「ADPCM のしくみ」（固定の値で 6 つの工程を順に動かす）。音の計算はワーカーで行う
  */
 
@@ -88,7 +88,7 @@ function drawFigs(): void {
   drawGap(cvG, r, w);
 }
 
-/* 全体の図: 押した所とドラッグした所を拡大する。指はスクロールと分けるため、離したときに移す */
+/* 全体の図: クリックした位置とドラッグした位置を拡大する。指はスクロールと分けるため、離したときに移す */
 const seekCentered = (t: number) => {
   const w = S.ms / 1000;
   deck.seek(Math.max(0, Math.min(Math.max(0, deck.dur - w), t - w / 2)));
@@ -115,7 +115,7 @@ cvA.addEventListener('keydown', (e) => {
   else return;
   e.preventDefault();
 });
-/* 移動先: 変化が枠の左から 1/3 の所に来るようにする */
+/* 移動先: 変化が図の左から 1/3 の所に来るようにする */
 $('#all-jump').addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLElement>('.chip');
   if (!b || !res) return;

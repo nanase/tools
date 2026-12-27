@@ -45,7 +45,7 @@ export const local = (ev: PointerEvent, el: HTMLElement): [number, number] => {
 /* ---------- 緊張のレール ---------- */
 export const rcCv = $<HTMLCanvasElement>('#cp-rc');
 export const coaster = new Coaster(rcCv);
-/** 止まっている間のトロッコは、次に弾き始める和音の頭に置く。MIDI ファイルで小節を移した後は、その小節の頭 */
+/** 止まっている間のトロッコは、次に弾き始める和音の先頭に置く。MIDI ファイルで小節を移した後は、その小節の先頭 */
 export const coasterState = (): CoasterState => ({
   entries: S.entries,
   beats: S.beats,
@@ -135,7 +135,7 @@ export function showEd(): void {
   /*
    * 番号の周りの和音を隠さないように、地図の上端か下端に寄せる（番号が下半分なら上端、上半分なら下端）。
    * 左右は番号に近づけるが、上端では左上の演奏の操作と調のボタンを、下端では右下の緊張の図を避ける。
-   * 位置は枠（mapw）からの値。狭い画面では小窓を地図の下に並べるので（CSS で static）、この値は効かない
+   * 位置は外側の要素（mapw）からの値。狭い画面では小窓を地図の下に並べるので（CSS で static）、この値は使われない
    */
   const st = mapState(),
     wr = mapw.getBoundingClientRect(),
@@ -202,7 +202,7 @@ export function renderParts(): void {
         by = band && (p.drum || on),
         voice = voiceName(p.drum, prog.get(p.id) ?? 0),
         dis = p.drum || (on && last);
-      return `<div class="cp-pl${mu ? ' mu' : ''}${by ? ' by' : ''}" data-p="${esc(p.id)}"><span class="cp-pi">${partIcon(p.drum, prog.get(p.id) ?? 0)}</span><span class="cp-pn">${esc(p.name)}</span><span class="cp-pg">${esc(voice === p.name ? '' : voice)}</span><span class="cp-rng" aria-hidden="true"><i style="left:${pc(p.lo)}%;width:${Math.max(1.5, pc(p.hi) - pc(p.lo))}%"></i></span><span class="cp-pu"><input type="checkbox" data-a="use"${on ? ' checked' : ''}${dis ? ' disabled' : ''} aria-label="${esc(`${p.name}を解析に使う`)}"${p.drum ? ' title="打楽器は解析に使いません"' : ''} /></span><button type="button" class="cp-pm" data-a="mute" aria-pressed="${mu}" aria-label="${esc(`${p.name}をミュート`)}" title="${mu ? '鳴らす' : 'ミュート'}">${mu ? ICON.mute : ICON.aud}</button></div>`;
+      return `<div class="cp-pl${mu ? ' mu' : ''}${by ? ' by' : ''}" data-p="${esc(p.id)}"><span class="cp-pi">${partIcon(p.drum, prog.get(p.id) ?? 0)}</span><span class="cp-pn">${esc(p.name)}</span><span class="cp-pg">${esc(voice === p.name ? '' : voice)}</span><span class="cp-rng" aria-hidden="true"><i style="left:${pc(p.lo)}%;width:${Math.max(1.5, pc(p.hi) - pc(p.lo))}%"></i></span><span class="cp-pu"><input type="checkbox" data-a="use"${on ? ' checked' : ''}${dis ? ' disabled' : ''} aria-label="${esc(`${p.name}を解析に使う`)}"${p.drum ? ' title="打楽器は解析に使いません"' : ''} /></span><button type="button" class="cp-pm" data-a="mute" aria-pressed="${mu}" aria-label="${esc(`${p.name}をミュート`)}" title="${mu ? 'ミュートを解除' : 'ミュート'}">${mu ? ICON.mute : ICON.aud}</button></div>`;
     })
     .join('')}`;
 }
