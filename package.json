@@ -34,6 +34,7 @@
     "data:jupiter-maps": "bun scripts/jupiter-maps.ts",
     "data:jupiter-moons": "bun scripts/jupiter-moons.ts",
     "data:math-font": "python scripts/math-font.py",
+    "data:milky-way-center": "python scripts/milky-way-center/build.py",
     "data:moon-eclipses": "bun scripts/moon-eclipses.ts",
     "data:moon-features": "bun scripts/moon-features.ts",
     "data:moon-textures": "bun scripts/moon-textures.ts",

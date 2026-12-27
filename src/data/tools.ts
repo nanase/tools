@@ -1079,7 +1079,7 @@ const LIST = [
     t: '太陽系',
     d: '地球から見た 7 惑星の大きさと欠けを日付ごとに比べます',
     ic: 'ss',
-    r: ['jupiter', 'saturn', 'n-body', 'shading'],
+    r: ['jupiter', 'saturn', 'n-body', 'milky-way-center'],
     k: 'solar system 太陽系 惑星 planets 水星 mercury 金星 venus 火星 mars 木星 jupiter 土星 saturn 天王星 uranus 海王星 neptune 視直径 apparent diameter 見かけの大きさ 満ち欠け phase 位相角 輝面比 最接近 closest approach 衝 opposition 内合 inferior conjunction 外合 離角 elongation 宵の明星 明けの明星 夕方 明け方 公転 軌道 orbit 会合周期 synodic period 大接近 vsop87 viking hubble opal 天文 astronomy',
   },
   {
@@ -1106,8 +1106,17 @@ const LIST = [
     t: '固有運動',
     d: '数万年で星座の形が崩れる様子を星図で見ます',
     ic: 'pm',
-    r: ['sunrise', 'moon', 'doppler', 'focusing-mask'],
+    r: ['sunrise', 'milky-way-center', 'doppler', 'focusing-mask'],
     k: '固有運動 proper motion 星空 星座 constellation 星図 star chart star map 星 star 恒星 北斗七星 big dipper 冬の大三角 夏の大三角 オリオン座 アルクトゥルス シリウス アルタイル バーナード星 視線速度 radial velocity 年周視差 parallax 距離 光年 light year 等級 magnitude 歳差 precession 地軸 北極星 pole star ポラリス ベガ トゥバン 天の北極 天の川 milky way 銀河座標 galactic coordinates hipparcos hyg ステレオ図法 stereographic 追尾 天文 astronomy',
+  },
+  {
+    id: 'milky-way-center',
+    c: '天文',
+    t: '天の川といて座A*',
+    d: '天の川から中心のブラックホールへ近づきます',
+    ic: 'mw',
+    r: ['proper-motion', 'n-body', 'solar', 'moon'],
+    k: '天の川といて座A* いて座Aスター いて座a* sagittarius a* sgr a* 天の川 milky way 銀河系 galaxy 銀河系の中心 銀河中心 galactic center 超大質量ブラックホール supermassive black hole ブラックホール black hole ブラックホールシャドウ 影 光の輪 光子リング photon ring イベントホライズンテレスコープ event horizon telescope eht 電波望遠鏡 radio telescope 干渉計 interferometer vlbi 恒星 star S2 s0-2 S星団 s-star 軌道 orbit ケプラーの法則 kepler 離心率 eccentricity 近点 pericenter 周期 period 質量 mass 太陽質量 solar mass 可視光 visible light 近赤外線 near infrared 赤外線 塵 ダスト dust 暗黒星雲 星間減光 extinction 補償光学 adaptive optics 見かけの大きさ 視直径 angular diameter 分角 arcminute 秒角 arcsecond ミリ秒角 マイクロ秒角 microarcsecond 光年 light year パーセク parsec 天文単位 銀河座標 galactic coordinates 拡大 ズーム zoom gaia 2mass vlt vista eso 天文 astronomy 宇宙 space',
   },
   {
     id: 'tide',
