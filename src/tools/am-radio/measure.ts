@@ -21,7 +21,7 @@ export interface MeasureOpts {
   t0?: number;
   /** 混信の局の番組（局ごとに 48 kHz の 1 本）。なければ program() の雑音 */
   prog?: readonly (Float32Array | null | undefined)[];
-  /** 乱数の種 */
+  /** 乱数のシード */
   seed?: number;
   /** 測る前に回す長さ [s]（既定 0.2 s） */
   settle?: number;
@@ -62,7 +62,7 @@ export interface Measured {
   forced: boolean;
 }
 
-/** 測定の条件の写し（芯は条件を書き換えないが、呼んだ側の物を守る。JSON に通すので Infinity・NaN は null になる） */
+/** 測定の条件のコピー（計算の本体は条件を書き換えないが、呼んだ側の物を守る。JSON に通すので Infinity・NaN は null になる） */
 const copy = <T>(p: T): T => JSON.parse(JSON.stringify(p)) as T;
 
 /**
@@ -70,7 +70,7 @@ const copy = <T>(p: T): T => JSON.parse(JSON.stringify(p)) as T;
  * 測るのは再生の出口の制限（limitOut、±1）の前のラジオの音（Link.raw。ラジオの音の段の ±1.5 の飽和は入る）。出口の制限は再生の安全のためなので、値に入れない。
  * SINAD は受信機の試験の定義 (S + N + D) / (N + D)。後ろ半分の、全体の電力と、1 kHz の成分を除いた電力の比で、0 dB より下にならない。
  * 自動音量（comp）は params に関わらず止める（試験音の変調度を保つため。o.comp で変えられる）。
- * 測る前に o.settle [s]（既定 0.2 s）だけ回し、その頭で AGC と PLL を搬送波に合わせる（Link.settle）。測る範囲の時刻は t0 から t0 + sec のまま。
+ * 測る前に o.settle [s]（既定 0.2 s）だけ回し、その先頭で AGC と PLL を搬送波に合わせる（Link.settle）。測る範囲の時刻は t0 から t0 + sec のまま。
  * 同期検波の値はロックした後の音を表す。PLL は搬送波のずれが ±500 Hz より小さければロックした状態から始め（再生では引き込みに数秒〜数十秒かかる）、
  * 後ろ半分でロックの具合の平均が LOCK_MIN より下なら（ずれが ±500 Hz を超える、雑音や混信でロックが外れる）、sinad を null にする。
  * 雷（sferics.rate > 0）のときは、既定の長さを 2·clamp(120 / rate, 0.4, 1) s（後ろ半分に閃光が平均 2 回入る長さ。画面から呼べるよう 2 s まで）にし、

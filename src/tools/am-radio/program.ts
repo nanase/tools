@@ -13,7 +13,7 @@ const PROG_RMS = 0.3;
 const PROG_FS = 48000;
 
 /**
- * 混信の局の番組の代わりを n 点（48 kHz）返す。決まった種の雑音を、番組の長い時間の平均のスペクトルに似せたもの（150 Hz の 1 次の高域通過と、
+ * 混信の局の番組の代わりを n 点（48 kHz）返す。決まったシードの雑音を、番組の長い時間の平均のスペクトルに似せたもの（150 Hz の 1 次の高域通過と、
  * 1.2 kHz の 1 次の低域通過 2 段で、1.2 kHz より上は −12 dB/オクターブ。実効値 0.3）
  */
 export function program(n: number, seed: number): Float32Array<ArrayBuffer> {

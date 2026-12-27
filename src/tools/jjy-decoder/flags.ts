@@ -1,4 +1,4 @@
-/** フラグの枠の行と、年の注記（DOM に依存しない） */
+/** フラグのパネルの行と、年の注記（DOM に依存しない） */
 import { OPT_ROWS } from '@lib/jjy/options';
 import type { Res, Val } from './decoder';
 

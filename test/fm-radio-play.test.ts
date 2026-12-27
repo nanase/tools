@@ -232,7 +232,7 @@ describe('B 局の番組', () => {
     el2.fail();
     expect([player.intfLost, player.playing, el.paused]).toEqual([true, true, false]);
     expect(onState).toHaveBeenCalledTimes(1);
-    /* 止めるか B 局を消せば、知らせは要らない */
+    /* 止めるか B 局を消せば、メッセージは不要 */
     player.set({ intf: null });
     expect([player.intfLost, onState.mock.calls.length]).toEqual([false, 2]);
     player.set(INTF);

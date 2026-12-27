@@ -199,7 +199,7 @@
   .fr-p-view>.selnav{width:96px}
   .fr-p-view .selnav>.selbox{margin:0}
   .fr-p-view .selnav>.selbox select{height:28px;border-radius:6px;font-size:13px}
-  /* 右の列の「聴取困難」が枠の線に付かないように、空きのある中の列を狭める */
+  /* 右の列の「聴取困難」が枠線に付かないように、空きのある中の列を狭める */
   .fr-hud{grid-template-columns:minmax(0,1fr) minmax(0,.95fr) minmax(0,1.05fr);border-bottom:0}
   .fr-hud>div{padding:3px 2px 4px 10px}
   .fr-hud i{margin-left:2px;font-size:10.5px}

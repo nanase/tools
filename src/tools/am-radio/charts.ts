@@ -304,7 +304,7 @@ export class Charts {
     p.intf.forEach((c, k) => {
       if (c.a > 0) line((s) => s.it[k], pal.accent, 1.2);
     });
-    /* 「雑音」の名前は、線から離れた側（上か下）に地の色の縁を付けて置く */
+    /* 「雑音」の名前は、線から離れた側（上か下）に背景色の縁を付けて置く */
     if (inR(rg.nz)) {
       const yn = Y(rg.nz),
         i0 = Math.round(n * 0.02),

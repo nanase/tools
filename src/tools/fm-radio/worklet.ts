@@ -15,7 +15,7 @@ const DELAY_RING = 512;
 const SNAPS = 3;
 /** 原音の大きさを、受信した音にそろえる倍率 */
 const RAW_GAIN = 0.9;
-/** 原音と受信した音が入れ替わる速さ（1 標本ごとの割合。約 5 ms） */
+/** 原音と受信した音が入れ替わる速さ（1 サンプルごとの割合。約 5 ms） */
 const FADE = 0.004;
 
 const emptySnap = (): Snap => ({
@@ -71,7 +71,7 @@ registerProcessor(
       return true;
     }
 
-    /** 原音へ混ぜ替え、出した音と原音を表示用に控える */
+    /** 原音へクロスフェードし、出力した音と原音を表示用に記録する */
     private blend(l: Float32Array, r: Float32Array, outL: Float32Array, outR: Float32Array): void {
       const to = this.raw ? 1 : 0,
         { gain } = this.link.p;

@@ -1,4 +1,4 @@
-/** 聞こえる範囲の帯。地形の端から端までを等間隔に区切り、地点ごとの聞こえやすさを求める */
+/** 聞こえる範囲のバー。地形の端から端までを等間隔に区切り、地点ごとの聞こえやすさを求める */
 import { audible, quality } from './quality';
 import type { Reception } from './reception';
 
@@ -19,11 +19,11 @@ export function bandCell(r: Reception, i: number): Cell {
 }
 export const rangeBand = (r: Reception): Cell[] => Array.from({ length: CELLS }, (_, i) => bandCell(r, i));
 
-/** 測った値が変わったときに、帯の濃さが移る時間の目安 [s] */
+/** 測った値が変わったときに、バーの濃さが変わる時間の目安 [s] */
 const EASE_S = 0.5;
 
 /**
- * 帯の、人のいる 1 マスの濃さ。ここだけは見積もりではなく、画面に出ている SINAD（測った値）で塗る。
+ * バーの、人のいる 1 マスの濃さ。ここだけは見積もりではなく、画面に出ている SINAD（測った値）で塗る。
  * 測り直しを待つ間は前の値のままにし、同じマスの中では値をなめらかに移して、飛行機の反射のように
  * 測るたびに値が揺れる場面でもちらつかせない
  */

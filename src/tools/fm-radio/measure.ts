@@ -17,7 +17,7 @@ export interface Quality {
   blend: number;
 }
 
-/** 条件の写し。process は経路の位相を書き換えるので、測るたびに写す */
+/** 条件のコピー。process は経路の位相を書き換えるので、測るたびに複製する */
 const copyParams = (p: Partial<LinkParams>): Partial<LinkParams> => ({
   ...p,
   paths: (p.paths ?? [{ a: 1, us: 0, ph: 0, rate: 0 }]).map((q) => ({ ...q })),
@@ -195,7 +195,7 @@ export interface Still extends Snap {
   sent: Float32Array;
 }
 
-/** 音の標本の数。表示用の断片と同じ時刻の音 */
+/** 音のサンプルの数。表示用の断片と同じ時刻の音 */
 export const SNAP_AUDIO = 2048;
 /** 表示用の断片を取る間隔と、落ち着くまで捨てる長さ（どちらもまとまりの数） */
 export const SNAP_EVERY = 12;

@@ -31,7 +31,7 @@ initToolPage();
 addTip($('#srcBtn'), $('#srcTip'), $('.a-in'), true);
 
 /**
- * 復号の結果の印（項目名の後ろ）: ok は読めた、ng は読めなかった、
+ * 復号の結果のマーク（項目名の後ろ）: ok は読めた、ng は読めなかった、
  * pv は仮の値（パリティや 1 分の終わりを確かめる前）、'' はまだ受け取っていない
  */
 type Mark = '' | 'ok' | 'ng' | 'pv';
@@ -112,7 +112,7 @@ function showCarrier(): void {
     auto = ui.fm === 'auto';
   $('#p-f').hidden = auto;
   fm.note(
-    !auto ? '' : f > 0 ? `自動: ${fmtR(f, 'Hz', 5)} を使っています` : '自動: 入力から最も振幅の大きい周波数を探します',
+    !auto ? '' : f > 0 ? `自動: ${fmtR(f, 'Hz', 5)} を使っています。` : '自動: 入力から最も振幅の大きい周波数を探します。',
   );
   if (!auto && g.get('f') !== manualF) g.set('f', manualF, { silent: true });
 }
@@ -221,13 +221,13 @@ async function makeNode(ac: AudioContext, on: (d: ProcOut) => void): Promise<Pro
 
 async function liveStart(kind: Src): Promise<void> {
   if (!AC) {
-    mRun.textContent = 'この環境では音声を扱えません';
+    mRun.textContent = 'このブラウザでは音声を処理できません。';
     return;
   }
   let stream: MediaStream | null = null;
   if (kind === 'mic') {
     if (!navigator.mediaDevices?.getUserMedia) {
-      mRun.textContent = 'この環境ではマイクを使えません';
+      mRun.textContent = 'このブラウザではマイクを使えません。';
       return;
     }
     mRun.textContent = 'マイクを準備中…';
@@ -296,7 +296,7 @@ function liveStop(): void {
   mRun.textContent = '';
   reset();
 }
-/** 包絡線の続き。文脈の時刻と端末の時計の対応を取りながら復号器へ流す */
+/** 包絡線の続き。文脈の時刻と端末の時計の対応を取りながらデコーダへ流す */
 function onProc(d: ProcOut): void {
   if (!live.on || !dec || !live.ac) return;
   if ('raw' in d) {
@@ -417,7 +417,7 @@ $('#wavBtn').addEventListener('click', () => {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  toast(`${p2(t.h)}:${p2(t.mi)}:${p2(t.s)} から 3 分ぶんのテスト信号を保存しました`);
+  toast(`${p2(t.h)}:${p2(t.mi)}:${p2(t.s)} から 3 分間のテスト信号を保存しました。`);
 });
 
 /* =====================================================================
@@ -467,7 +467,7 @@ async function loadFile(file: File): Promise<void> {
     if (!OAC) throw new Error('no audio');
     ab = await new OAC(1, 1, 48000).decodeAudioData(await file.arrayBuffer());
   } catch {
-    mRun.textContent = `${file.name} を音声として読めませんでした`;
+    mRun.textContent = `${file.name} を音声として読み込めませんでした。`;
     return;
   }
   const n = Math.min(ab.length, MAX_SEC * ab.sampleRate),
@@ -508,7 +508,7 @@ async function analyze(): Promise<void> {
   mRun.textContent = `${name} を復号中…`;
   const r = await runWorker(x, fs, ui.fm === 'manual' ? manualF : 0);
   if (!r) {
-    mRun.textContent = `${name} は短すぎて復号できません`;
+    mRun.textContent = `${name} は短すぎて復号できません。`;
     fileRes = null;
     reset();
     return;
@@ -575,7 +575,7 @@ function resFrame(v: View): Frame | null {
   if (v.file || !v.d) return v.fr;
   return v.d.frames.at(-1) ?? v.fr;
 }
-/** 読んでいる途中の分の仮の値（復号器の状態が変わるまで使い回す） */
+/** 読んでいる途中の分の仮の値（デコーダの状態が変わるまで使い回す） */
 const pres = new WeakMap<Frame, { v: number; r: Res }>();
 function evalOf(fr: Frame | null, d: Decoder | null): Res | null {
   if (!fr) return null;
@@ -609,9 +609,9 @@ function renderBars(v: View): void {
       : v.file
         ? `${when || '??:??'} の分`
         : v.fr.done
-          ? `${when} の分（同期が外れました）`
+          ? `${when} の分（同期外れ）`
           : v.d?.state !== 'LOCK'
-            ? `${when || '??:??'} の分（同期が外れました）`
+            ? `${when || '??:??'} の分（同期外れ）`
             : when
               ? `${when} の分を受信中`
               : '分の始まりから受信中',
@@ -629,7 +629,7 @@ function renderBars(v: View): void {
     const h = fileRes.frames
       .map((f, i) => {
         const ok = !!f.res?.ok;
-        return `<button type="button" class="chip${ok ? '' : ' bad'}" data-i="${i}" aria-pressed="${i === fsel}" title="${ok ? '検査を通った分' : '検査を通らなかった分'}"><span class="ck" aria-hidden="true">${ok ? '\u2714\uFE0E' : '？'}</span>${hm(f.res) || '??:??'}</button>`;
+        return `<button type="button" class="chip${ok ? '' : ' bad'}" data-i="${i}" aria-pressed="${i === fsel}" title="${ok ? '誤り検査を通った分' : '誤り検査を通らなかった分'}"><span class="ck" aria-hidden="true">${ok ? '\u2714\uFE0E' : '？'}</span>${hm(f.res) || '??:??'}</button>`;
       })
       .join('');
     if (fmins.innerHTML !== h) fmins.innerHTML = h;
@@ -759,7 +759,7 @@ function drawScope(v: View): void {
   }
   scopeSvg.setAttribute(
     'aria-label',
-    `包絡線。${s >= 0 && v.fr ? `${s} 秒` : '直近'}の 1 秒ぶん。横軸 100 ms/div、縦軸は高出力を 100 % とした 20 %/div。` +
+    `包絡線。${s >= 0 && v.fr ? `${s} 秒` : '直近'}の 1 秒分。横軸 100 ms/div、縦軸は高出力を 100 % とした 20 %/div。` +
       (Number.isFinite(w) ? `高出力の長さ ${(w / 1000).toFixed(3)} 秒。` : ''),
   );
 }
@@ -821,7 +821,7 @@ interface DateItems {
   /** 曜日のビットを読めなかった */
   wdBad?: boolean;
   doy?: number;
-  /** 仮の値（読めた項目の印を ✔ ではなく ？ にする） */
+  /** 仮の値（読めた項目のマークを ✔ ではなく ？ にする） */
   prov?: boolean;
 }
 function dateItems(o: DateItems): void {
@@ -853,7 +853,7 @@ const resItems = (r: Res): DateItems => ({
 function countHtml(L: Frame[]): string {
   const ok = L.filter((f) => f.res?.ok).length;
   return L.length
-    ? `${ok}<span class="u">分</span>${L.length > ok ? `<span class="m-note">検査を通らなかった分 ${L.length - ok}</span>` : ''}`
+    ? `${ok}<span class="u">分</span>${L.length > ok ? `<span class="m-note">誤り検査を通らなかった分 ${L.length - ok}</span>` : ''}`
     : '—';
 }
 const fan = $<SVGElement>('#fan');
@@ -877,7 +877,7 @@ function renderTime(v: View): void {
       const st = Math.round((r.tod - (fr.t0 - fileRes.lag)) / 100) * 100;
       diff = `${hms(st)}<span class="u">.${Math.round((((st % 1000) + 1000) % 1000) / 100)}</span>`;
       aux = `ファイルの ${Math.floor(fr.t0 / 60000)}:${p2(Math.floor(fr.t0 / 1000) % 60)} から`;
-      if (!r.ok) note = '検査を通らなかった分です';
+      if (!r.ok) note = '誤り検査を通らなかった分です。';
       tm = r.ok ? 'ok' : 'ng';
     }
     if (r) di = resItems(r);
@@ -907,11 +907,11 @@ function renderTime(v: View): void {
         di = { ...resItems(a.r), wd: nn(a.r.w) ? a.r.w : -1 };
         diff = diffHtml(tod);
       }
-      /* 仮の値であることは項目名の印（？）で示す */
+      /* 仮の値であることは項目名のマーク（？）で示す */
       note = !live.on
-        ? '受信を止めたため、端末の時計で進めています'
+        ? '受信を止めたため、端末の時計で進めています。'
         : !prov && dec.state !== 'LOCK'
-          ? '信号が途切れたため、端末の時計で進めています'
+          ? '信号が途切れたため、端末の時計で進めています。'
           : '';
       aux = prov ? '受信中の分から' : `${hm(a.r)} の分から`;
       tm = prov ? 'pv' : 'ok';

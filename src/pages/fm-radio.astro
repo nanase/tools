@@ -45,7 +45,7 @@ const grips = [
   { id: 'rxh', label: '受信アンテナの高さ', icon: ARROW.v, small: true },
   { id: 'rot', label: '受信アンテナの向き', icon: ARROW.r, small: true },
 ];
-/** 波形の帯の段。長さは、幅で変わるのでスクリプト（way.ts）が入れる */
+/** 波形を表示する段。長さは幅で変わるのでスクリプト（way.ts）が入れる */
 const stages = ['入力', '多重信号', 'FM 変調', '電波', '検波', '出力'];
 ---
 <ToolLayout id="fm-radio">
@@ -74,7 +74,7 @@ const stages = ['入力', '多重信号', 'FM 変調', '電波', '検波', '出�
       <div class="fr-hudw">
         <div class="fr-hud" id="fr-hud">
           <div><span class="fr-k">受信する局</span><b id="fr-r-n">A 局</b><span class="led" id="fr-r-st" aria-hidden="true"></span><em>ステレオ</em></div>
-          <div data-tip-box><button type="button" class="fr-k fr-tip" data-tip="アンテナの場所での、受信する局の電波の強さ" data-tip-tap>電界強度</button><b id="fr-r-e" style="width:3.1em">–</b><i>dBµV/m</i></div>
+          <div data-tip-box><button type="button" class="fr-k fr-tip" data-tip="アンテナの位置での、受信する局の電波の強さ" data-tip-tap>電界強度</button><b id="fr-r-e" style="width:3.1em">–</b><i>dBµV/m</i></div>
           <div data-tip-box><button type="button" class="fr-k fr-tip" data-tip="受信する局の電波と雑音の強さの比。大きいほど良好" data-tip-tap>CNR</button><b id="fr-r-c" style="width:2.2em">–</b><i>dB</i></div>
           <div data-tip-box><button type="button" class="fr-k fr-tip" data-tip="直接届く電波と比べた、最も強い反射波の強さ" data-tip-tap>反射波</button><b id="fr-r-r" style="width:1.8em">–</b><i id="fr-r-ru" style="width:3.5em"></i></div>
           <div data-tip-box><button type="button" class="fr-k fr-tip" data-tip="受信する局と比べた、もう一方の局の強さ" data-tip-tap>混信</button><b id="fr-r-i" style="width:1.8em">–</b><i id="fr-r-iu" style="width:3.5em"></i></div>
@@ -107,7 +107,7 @@ const stages = ['入力', '多重信号', 'FM 変調', '電波', '検波', '出�
 
     <Panel hid="hd-way" title="送信から受信までの波形" class="fr-waypnl">
       <Fragment slot="aux"><span class="fr-lg fr-lg-s">送った信号</span><span class="fr-lg" id="fr-lg-r">受けた信号</span></Fragment>
-      <div class="fr-way"><canvas id="fr-way" aria-hidden="true"></canvas><ol id="fr-way-l">{stages.map((t, i) => <li>{t}<small></small>{i === 3 && <small>周波数は約 1/900 で表示</small>}</li>)}</ol></div>
+      <div class="fr-way"><canvas id="fr-way" aria-hidden="true"></canvas><ol id="fr-way-l">{stages.map((t, i) => <li>{t}<small></small>{i === 3 && <small>周波数を約 1/900 に下げて表示</small>}</li>)}</ol></div>
     </Panel>
 
     <div class="fr-low">

@@ -21,7 +21,7 @@ export const PARAMS: (ParamDef & { k: Key })[] = [
     v: 440,
     series: 12,
     ph: '例 1k',
-    bad: '読めない値です（例 440・1k・1k5・1e3）',
+    bad: '数値を入力してください（例: 440・1k）。',
     pre: [
       [100, '100'],
       [440, '440'],
@@ -50,7 +50,7 @@ export const PARAMS: (ParamDef & { k: Key })[] = [
       const w = Math.min(0, Math.max(-60, v));
       return [w, w === v ? '' : `${dbT(v)} は範囲外のため${w === 0 ? '上限' : '下限'} ${dbT(w)} にしました`];
     },
-    bad: '読めない値です（例 −6・−20）',
+    bad: '数値を入力してください（例: −6・−20）。',
     pre: [],
   },
 ];

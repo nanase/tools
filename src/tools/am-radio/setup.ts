@@ -87,7 +87,7 @@ export function derive(st: Setup): Setup {
   return st;
 }
 
-/** 条件の写し（入れ子も写す） */
+/** 条件のコピー（入れ子も複製する） */
 export const cloneSetup = (st: Setup): Setup => JSON.parse(JSON.stringify(st)) as Setup;
 
 /** 既定の条件。位置 [km] は景色の左端から。pa は A 局、pl は受信する人 */
@@ -335,7 +335,7 @@ export const ANT_CHOICES: Choices<AntennaKey> = [
 export const WALL_CHOICES: Choices<WallKey> = [
   ['out', '屋外'],
   ['wood', '木造'],
-  ['rc', '鉄筋の窓ぎわ'],
+  ['rc', '鉄筋の窓際'],
   ['rcDeep', '鉄筋の奥'],
 ];
 export const DET_CHOICES: Choices<Setup['det']> = [
@@ -345,7 +345,7 @@ export const DET_CHOICES: Choices<Setup['det']> = [
 /** AGC の時定数 [s]。0 は止める */
 export const AGC_CHOICES: Choices<number> = [
   [0.1, '速い'],
-  [0.3, 'ふつう'],
+  [0.3, '標準'],
   [1, '遅い'],
   [0, 'なし'],
 ];
@@ -368,7 +368,7 @@ export const AREA_CHOICES: Choices<AreaKey> = [
 ];
 /** 放送局の自動音量の目標 */
 export const TARGET_CHOICES: Choices<number> = [
-  [0.3, 'ふつう'],
+  [0.3, '標準'],
   [0.5, '高め'],
 ];
 

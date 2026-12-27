@@ -1,14 +1,14 @@
-/** 図の上の操作。B 局の印（周波数の差）と、アンテナの前後の位置を、横のドラッグと矢印キーで動かす */
+/** 図の上の操作。B 局のマーク（周波数の差）と、アンテナの前後の位置を、横のドラッグと矢印キーで動かす */
 import { clamp } from '@lib/num/clamp';
 import { drag, keys } from '@lib/radio/drag';
 import { chartX, FINE_SPAN, RF_SPAN } from './charts';
 import { OFFSETS, offText } from './params';
 import type { Setup } from './scenes';
 
-/** B 局の印から、これより離れた所を押してもつかまない [px] */
+/** B 局のマークから、これより離れた位置を押してもつかまない [px] */
 const GRAB = 40;
 
-/** 電波のスペクトルの、B 局の印 */
+/** 電波のスペクトルの、B 局のマーク */
 export class OffsetInput {
   constructor(
     private readonly el: HTMLCanvasElement,

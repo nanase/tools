@@ -4,7 +4,7 @@ import { TAU } from '@lib/radio/dsp';
 /* AM ラジオと同じ部品は src/lib/radio/dsp.ts に置き、ここから出し直す（FM のほかのファイルはここから読む） */
 export { GAUSS, GAUSS_MASK, lowpass, TAU } from '@lib/radio/dsp';
 
-/** 1 標本ずつ入れる FIR。履歴を 2 つ並べて持ち、折り返しの判定を内側のループから外す */
+/** 1 サンプルずつ入れる FIR。履歴を 2 つ並べて持ち、折り返しの判定を内側のループから外す */
 export class Fir {
   private readonly z: Float32Array;
   private at = 0;

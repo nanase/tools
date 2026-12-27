@@ -10,7 +10,7 @@ import { powerDbPlus } from '@lib/num/db';
 /** 読んだ 1 秒の符号。?: 読めない */
 export type Sym = Code | '?';
 
-/** 立ち上がりを受け付けるずれ（ms）と、枠を合わせ直す割合 */
+/** 立ち上がりを受け付けるずれ（ms）と、区間の位置を補正する割合 */
 export const SLACK = 60,
   PLL = 0.1;
 /** パルス幅 τ（ms）から符号を決める。区切りは規定の 0.2・0.5・0.8 秒の中間 */
@@ -39,16 +39,16 @@ export interface Quality {
   lvl: number;
 }
 
-/** 1 分の枠。c・w・S・np は秒ごと（未受信は null・NaN・0） */
+/** 1 分間の記録。c・w・S・np は秒ごと（未受信は null・NaN・0） */
 export interface Frame {
   /** 0 秒の位置（ms） */
   t0: number;
   c: (Sym | null)[];
   /** パルス幅（ms） */
   w: number[];
-  /** その秒の枠の始まり（ms） */
+  /** その秒の区間の始まり（ms） */
   S: number[];
-  /** 枠の中の立ち上がりの数 */
+  /** 区間の中の立ち上がりの数 */
   np: number[];
   /** 読み終えた分の値（読んでいる途中は null） */
   res: Res | null;
@@ -329,7 +329,7 @@ export class Decoder {
     } else this.reg = 0;
   }
 
-  /** 同期中: 1 秒の枠を読み終えたら符号を決める */
+  /** 同期中: 1 秒の区間を読み終えたら符号を決める */
   private slot(): void {
     const s = this.s,
       S = this.t0 + 1000 * s,

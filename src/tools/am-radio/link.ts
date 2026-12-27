@@ -179,7 +179,7 @@ export const LINK_DEFAULTS: Readonly<LinkParams> = {
   pll: 20,
 };
 
-/** 既定の条件の写し（入れ子も写す） */
+/** 既定の条件のコピー（入れ子も複製する） */
 const freshDefaults = (): LinkParams => ({
   ...LINK_DEFAULTS,
   paths: LINK_DEFAULTS.paths.map((c) => ({ ...c })),
@@ -219,7 +219,7 @@ const num = (v: unknown, d: number, lo: number, hi: number): number => {
 
 /*
  * 混信の局・家電の雑音・雷の空電の、基準の搬送波との比の上限（振幅の比・dB）。数でない値や極端な値を止めるためのもので、
- * ページで選べる範囲では効かない所に置く（estimate は止めないので、効くと見積もりと音で条件が変わる）。
+ * ページで選べる範囲では適用されない位置に置く（estimate は止めないので、適用されると見積もりと音で条件が変わる）。
  * ページで最も強くなるのは、A 局 0.1 kW・1500 km・昼で e0 が約 −19 dBµV/m のときで、C 局 500 kW を人の所に置くと約 155 dB、
  * 家電 70 dBµV/m で約 89 dB、雷雲の 20 km で約 148 dB。電波の並びは Float32 で、桁は足りる（音は強い局と雑音に埋もれる）
  */
@@ -266,14 +266,14 @@ const PLL_ZETA = 0.707;
 /** PLL が追える搬送波のずれ [Hz]（周波数の積分を ±この値で止める）。これより外ではロックしない */
 const PLL_HOLD_HZ = 500;
 /**
- * 同調の回転から PLL までの遅れ [音の標本]。IF の FIR の (IF_TAPS − 1)/2 と、間引きの FIR の (DECIM_TAPS − 1)/2 [電波の標本] を音の標本に直した分から、
- * 回転を先に進めてから掛ける 1 標本を引いた値
+ * 同調の回転から PLL までの遅れ [音のサンプル]。IF の FIR の (IF_TAPS − 1)/2 と、間引きの FIR の (DECIM_TAPS − 1)/2 [電波のサンプル] を音のサンプルに直した分から、
+ * 回転を先に進めてから掛ける 1 サンプルを引いた値
  */
 const PLL_LAG = (IF_TAPS - 1) / 2 + (DECIM_TAPS - 1) / 2 / UP - 1;
 /** 位相を −π〜π に戻す */
 const wrap = (x: number): number => x - TAU * Math.round(x / TAU);
 
-/** snap の並びごとの、最後の標本の遅れ [音の標本（Link の fs）] */
+/** snap の並びごとの、最後のサンプルの遅れ [音のサンプル（Link の fs）] */
 export interface SnapDelays {
   tx: number;
   rf: number;
@@ -285,7 +285,7 @@ export interface SnapDelays {
 
 /**
  * 表示用の断片。並びは古い順。
- * 並び A の i 番目の標本は、番組の「最後の時刻 − (並びの長さ − 1 − i) / 並びの標本化周波数 − delay[A] / fs」にあたる（fs は Link の標本化周波数）
+ * 並び A の i 番目のサンプルは、番組の「最後の時刻 − (並びの長さ − 1 − i) / 並びのサンプリング周波数 − delay[A] / fs」にあたる（fs は Link のサンプリング周波数）
  */
 export interface Snap {
   /** 同調の前の電波（RF_SNAP 点、音の 2 倍の標本化周波数） */
@@ -325,7 +325,7 @@ export interface Snap {
   modPos: number;
   /** 前の断片からの耳に届く音の尖頭値 */
   level: number;
-  /** 前の断片で、出口の制限にかかった標本の割合 */
+  /** 前の断片で、出口の制限にかかったサンプルの割合 */
   over: number;
   /** いまの経路の和の搬送波 [dB]（雑音を除く。建物とアンテナを含む） */
   rx: number;
@@ -335,7 +335,7 @@ export interface Snap {
   t: number;
   tune: number;
   ifbw: number;
-  /** 処理の遅れ [音の標本（Link の fs）] */
+  /** 処理の遅れ [音のサンプル（Link の fs）] */
   latency: number;
   delay: SnapDelays;
   /** 原音に切り替えているか */
@@ -480,14 +480,14 @@ export class Link {
   private readonly hilN = HILBERT_TAPS;
 
   /* reset で始めに戻す状態 */
-  /** 96 kHz の標本の番号 */
+  /** 96 kHz のサンプルの番号 */
   private n0 = 0;
   /** 雑音・家電の雑音の xorshift32 の状態 */
   private noiseState = 0;
   private buzzState = 0;
   /** 雷の乱数 */
   private strike: () => number = () => 0;
-  /** 雷の放電の予定（96 kHz の標本の番号と振幅）。古い順 */
+  /** 雷の放電の予定（96 kHz のサンプルの番号と振幅）。古い順 */
   private readonly evAt = new Float64Array(EVENT_CAP);
   private readonly evAmp = new Float64Array(EVENT_CAP);
   private evCount = 0;
@@ -560,7 +560,7 @@ export class Link {
     this.n0 = Math.round(t0 * this.rate);
     this.noiseState = mix(this.seed, 7);
     this.buzzState = mix(this.seed, 8);
-    /* 雷の乱数は t0（96 kHz の標本の番号）も混ぜる。t0 をずらすと別の雷になり、同じ seed と t0 なら同じ雷になる */
+    /* 雷の乱数は t0（96 kHz のサンプルの番号）も混ぜる。t0 をずらすと別の雷になり、同じ seed と t0 なら同じ雷になる */
     this.strike = xorshift32(mix(mix(this.seed, 9), this.n0 | 0));
     this.evCount = 0;
     this.strokeHead = this.strokeCount = 0;
@@ -659,7 +659,7 @@ export class Link {
   }
 
   /**
-   * 処理の遅れ [音の標本（Link の fs）]。番組（放送局の音の処理の後）から受信した音まで。原音との聴き比べや、表示の音の時刻をそろえるのに使う。
+   * 処理の遅れ [音のサンプル（Link の fs）]。番組（放送局の音の処理の後）から受信した音まで。原音との聴き比べや、表示の音の時刻をそろえるのに使う。
    * 帯域制限の FIR 63 + ×2 の補間 5.5 + 間引き 7.5 + IF の FIR 127 = 203（usb・lsb はヒルベルト変換の 31 を足す）。相互相関で確かめた値
    */
   get latency(): number {
@@ -667,7 +667,7 @@ export class Link {
   }
 
   /**
-   * snap の並びごとの、最後の標本の遅れ [音の標本（Link の fs）]。番組（放送局の音の処理の後）の同じ時刻から測る。
+   * snap の並びごとの、最後のサンプルの遅れ [音のサンプル（Link の fs）]。番組（放送局の音の処理の後）の同じ時刻から測る。
    * tx は送信機の包絡線、rf は同調の前の電波（遅れ 0 の経路の分。空間波などは経路の us だけさらに遅れる）、if は IF の後
    */
   get delays(): SnapDelays {
@@ -1079,7 +1079,7 @@ export class Link {
     this.strokeCount++;
   }
 
-  /** 閃光を 1 回、96 kHz の標本の番号 at から起こす。flashes に最初の放電の時刻 [s] を残す */
+  /** 閃光を 1 回、96 kHz のサンプルの番号 at から起こす。flashes に最初の放電の時刻 [s] を残す */
   private addFlash(at: number, db: number, wall: number, ant: RxAnt): void {
     const r = this.strike,
       F = this.rate,
