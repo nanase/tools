@@ -322,7 +322,7 @@ function onMsg(rs: Results, d: FromWorker, rq: Run): void {
 const ST_TXT: Record<Exclude<St, 'run'>, string> = {
   wait: '待機中',
   none: '使える値がありません',
-  reach: '誤差の条件を満たしたため終了',
+  reach: '誤差の条件を満たし終了',
   all: '全探索が完了',
   abort: '中止しました',
   err: 'エラーで中止しました',

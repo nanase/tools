@@ -428,7 +428,7 @@ function find(): void {
   });
   fl.classList.remove('busy');
   const head =
-    '<div class="fr fr-h" aria-hidden="true"><span class="c1">形・寸法</span><span>L</span><span>抵抗</span><span>共振コンデンサ</span><span>Q（追加した抵抗込み）</span><span>1 m 先の磁界</span></div>';
+    '<div class="fr fr-h" aria-hidden="true"><span class="c1">形・寸法</span><span>L</span><span>抵抗</span><span>共振コンデンサ</span><span>Q（追加抵抗込み）</span><span>1 m 先の磁界</span></div>';
   fl.innerHTML = found.length
     ? head +
       found
@@ -441,7 +441,7 @@ function find(): void {
             `<span data-l="L"><b>${esc(fmtR(g.L, 'H', 3))}</b></span>` +
             `<span data-l="抵抗"><b>${esc(fmtR(c.rTot, 'Ω', 3))}</b><small>${c.rAdd > 0.05 ? `コイル ${esc(fmtR(g.rac, 'Ω', 3))} + ${esc(fmtR(c.rAdd, 'Ω', 2))}` : 'コイルのみ'}</small></span>` +
             `<span data-l="共振コンデンサ"><b>${esc(fmtF(c.ce, 2))}</b><small>E24・${esc(fmtR(c.fe, 'Hz', 3))}</small></span>` +
-            `<span data-l="Q（追加した抵抗込み）"><b>${sig(c.q, 3, true)}</b>${Number.isNaN(c.edge) ? '' : `<small>帯域の両端 ${sig(c.edge, 2, true)} dB</small>`}</span>` +
+            `<span data-l="Q（追加抵抗込み）"><b>${sig(c.q, 3, true)}</b>${Number.isNaN(c.edge) ? '' : `<small>帯域の両端 ${sig(c.edge, 2, true)} dB</small>`}</span>` +
             `<span data-l="1 m 先の磁界"><b>${esc(fmtR(c.h1, 'A/m', 3))}</b><small>1 V あたり</small></span>` +
             '</button>'
           );
