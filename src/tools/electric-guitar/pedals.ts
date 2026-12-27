@@ -128,7 +128,7 @@ export const KINDS: Record<Kind, KindDef> = {
         dig: 0,
         scale: 1000,
       },
-      { k: 'fb', name: 'リピート', sub: '音を繰り返す多さ · 上げるほど長く残る', v: 0.35, max: 9 },
+      { k: 'fb', name: 'リピート', sub: '遅らせた音を入力へ戻す量 · 上げるほど長く残る', v: 0.35, max: 9 },
       { k: 'mix', name: 'ミックス', sub: '繰り返す音の音量', v: 0.3 },
     ],
   },

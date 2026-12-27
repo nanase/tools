@@ -1,7 +1,7 @@
 /* エレキギターのページだけのスタイル（共通は src/styles/site.css）。クラスは eg- で始める */
 
-/* パネルの並び。スマホは 機材 → 指板 → 波形とスペクトル → 音色 → 演奏 → MIDI → しくみ → 式。
-   PC は左の列に 機材・指板・波形とスペクトル、右の列に 音色・演奏・MIDI、その下に しくみ・式（全幅） */
+/* パネルの並び。スマホは 機材 → 指板 → 波形とスペクトル → プリセット → 演奏 → MIDI → しくみ → 式。
+   PC は左の列に 機材・指板・波形とスペクトル、右の列に プリセット・演奏・MIDI、その下に しくみ・式（全幅） */
 .c1,.c2{display:contents}
 .a-rig{order:1}.a-fret{order:2}.a-out{order:3}.a-tone{order:4}.a-play,.a-midi{order:5}.a-how{order:7}.a-thy{order:8}
 @media (--pc){

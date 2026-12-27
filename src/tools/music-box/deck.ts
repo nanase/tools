@@ -60,7 +60,7 @@ export class Deck<T> {
   saveAs(id: string, keep: boolean): void {
     const { work, undo } = this.cur;
     if (!keep) this.slots.delete(this.id);
-    /* バックアップの曲は、元の曲と別にする。MIDI の範囲と編集前の曲は、保存した曲には関わらない */
+    /* 保存した曲は、元の曲と別にする。MIDI の範囲と編集前の曲は、保存した曲には関わらない */
     this.cur = {
       work: copy(work),
       base: copy(work),

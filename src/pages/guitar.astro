@@ -68,7 +68,7 @@ const PIANO = ROOTS.map((_, i) => {
 });
 ---
 <ToolLayout id="guitar" note="音と計算結果は、論文のモデルを簡略化した物理モデルで求めています。">
-  <Fragment slot="desc">弦の振動と、駒でつながった胴（表板とサウンドホールの空気など）の振動を計算してギターの音を合成します。弦を押すとそのフレットを押さえて弾きます。押したまま動かすとビブラートがかかり、胴の上をなでると横切った弦が鳴ります。部屋の残響を付けた曲の演奏もできます。</Fragment>
+  <Fragment slot="desc">弦の振動と、駒でつながった胴の振動（表板とサウンドホールの空気の共振、高い周波数の多数のモード）を計算してギターの音を合成します。弦を押すとそのフレットを押さえて弾きます。押したまま動かすとビブラートがかかり、胴の上をなでると横切った弦が鳴ります。部屋の残響を付けた曲の演奏もできます。</Fragment>
 
   <div class="tgrid" data-l="own">
     <Panel hid="hd-neck" title="指板" class="a-neck" fixed>
@@ -162,7 +162,7 @@ const PIANO = ROOTS.map((_, i) => {
           <ParamRow d={VIB_W} />
           <ParamRow d={VIB_HZ} />
           <ChoiceRow k="nz" name="フレットノイズ" sub="押さえる位置を変えたときに指が巻弦の上をすべる音の大きさ" choices={NOISE} value="1" />
-          <ChoiceRow k="sym" name="弦の共鳴" sub="弾いていない弦も駒を通して鳴る · 押さえている弦は押さえた高さで鳴る · コードで弾かない弦は共鳴しない" choices={[['0', 'なし'], ['1', 'あり']]} value="1" />
+          <ChoiceRow k="sym" name="弦の共鳴" sub="弾いていない弦も駒を通して鳴る · 押さえている弦は押さえた高さで鳴る · コードで鳴らさない弦は共鳴しない" choices={[['0', 'なし'], ['1', 'あり']]} value="1" />
         </div>
       </Panel>
 

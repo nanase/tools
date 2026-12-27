@@ -15,7 +15,7 @@ import type { Pin, Work } from './work';
 const TAU = Math.PI * 2;
 /** 図に出す名前: なし・歯の音・部品 */
 export type Label = '0' | 'n' | 'p';
-/** 円筒の上で指している所。pin はそこにあるピン */
+/** 円筒の上で指している位置。pin はそこにあるピン */
 export interface Mark {
   k: number;
   u: number;
@@ -143,7 +143,7 @@ export class Scene {
     g.fillStyle = on ? '#1b1206' : INK;
     g.fillText(t, x, y + 0.5);
   }
-  /** 円筒の上で指している所 */
+  /** 円筒の上で指している位置 */
   private pointed(g: CanvasRenderingContext2D, font: string, w: Work, m: Mark, u: number): void {
     const [x, y] = this.cam.pinTip(m.k, m.pin ? m.pin.u : m.u, u);
     g.strokeStyle = m.pin ? '#ff8f7a' : '#fff';

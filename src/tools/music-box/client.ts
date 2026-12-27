@@ -411,7 +411,7 @@ for (const t of [
   $('#mbx-edit-roll').addEventListener(t, () => kick(), { passive: true });
 
 /* ---------- 立体図の操作 ---------- */
-/** 円筒の上で指している所のピンか、打てる所 */
+/** 円筒の上で指している位置のピンか、打てる位置 */
 function aim(x: number, y: number): Mark | null {
   const c = editing ? cam.drumAt(x, y, m.u) : null;
   if (!c) return null;
