@@ -39,8 +39,6 @@
 /* 曲と演奏・残響・音色 */
 .mbx-two{display:grid;gap:18px 16px;align-items:start}
 .mbx-p3{min-width:0;container-type:inline-size}
-/* 項目名を語の途中で折り返さない */
-.mbx-p2 .pn{word-break:auto-phrase}
 .mbx-p3 .rmet{margin-top:12px}
 .mbx-p3 .rmet .m dd{font-size:16px}
 @media (--pc){.mbx-two{grid-template:auto auto 1fr/repeat(2,minmax(0,1fr))}.mbx-p2{grid-area:1/2/span 3}.mbx-two .prow{--fw:256px}}

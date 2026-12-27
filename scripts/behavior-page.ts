@@ -559,6 +559,9 @@ export function fakeAudio(g: typeof globalThis, log: string[]): void {
       stop(...a: unknown[]) {
         ctx.put(`${tag}.stop(${a.map(show).join(', ')})`);
       },
+      setPeriodicWave(...a: unknown[]) {
+        ctx.put(`${tag}.setPeriodicWave(${a.map(show).join(', ')})`);
+      },
       addEventListener() {},
       removeEventListener() {},
       /* 解析器と圧縮器: 無音として答える */

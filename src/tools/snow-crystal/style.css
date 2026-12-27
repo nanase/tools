@@ -41,8 +41,6 @@
 .sn-dg{position:relative;height:392px;touch-action:pan-y;cursor:crosshair}
 .sn-dg canvas{display:block;width:100%;height:100%}
 .sn-dg:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-/* 項目名が 2 行になるときは語の切れ目で折る */
-.sn-side .pn{word-break:auto-phrase}
 .sn-facts{display:grid;grid-template-columns:.7fr 1.35fr 1fr;gap:0 12px;margin:auto 0 0;padding-top:6px}
 .sn-facts dt{color:var(--ink-3);font-size:12px;line-height:1.4}
 .sn-facts dd{margin:0;font:700 15px/1.4 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}

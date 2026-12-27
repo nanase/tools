@@ -4,7 +4,6 @@
 .shd-work{display:grid;gap:inherit;grid-template-columns:minmax(0,1fr);min-width:0}
 .shd-low{display:grid;gap:inherit;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 .shd-low .prow{--sw:0px;--uw:36px}
-.shd-low .pn{word-break:auto-phrase}
 
 /* 映像 */
 .shd-stage{margin:-12px -14px -14px}

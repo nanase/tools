@@ -19,7 +19,7 @@
 .how[data-more~="start"]{--how-fs:var(--how-fade)}
 .how[data-more~="end"]{--how-fe:var(--how-fade)}
 .how-s{--how-cy:4s;--how-em:linear(0,1 65%,1);--how-eml:linear(0,0 30%,1 65%,1);display:flex;flex-direction:column;min-width:0;scroll-snap-align:center}
-.how-t{display:flex;align-items:center;gap:10px;min-height:30px;margin:0;font-size:16px;font-weight:700;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+.how-t{display:flex;align-items:center;gap:10px;min-height:30px;margin:0;font-size:16px;font-weight:700;line-height:1.45;color:var(--ink);overflow-wrap:anywhere;word-break:auto-phrase;text-wrap:balance}
 .how-t::after{content:"";flex:1 1 12px;min-width:0;height:1px;margin-left:2px;background:var(--line)}
 .how-no{flex:0 0 30px;display:inline-grid;place-items:center;height:30px;font:700 21px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:var(--ch2)}
 .how-f{box-sizing:border-box;display:grid;place-items:center;min-width:0;height:var(--how-fh);margin-top:10px;background:var(--screen);border:1px solid var(--grid);border-radius:var(--r)}
