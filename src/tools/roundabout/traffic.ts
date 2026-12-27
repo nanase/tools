@@ -70,7 +70,7 @@ export class Traffic implements World {
     this.nextWalker = ids().map(() => this.arrival(flow.walkers, 0));
   }
 
-  /** 同じ場面の写し。写しと元は、同じ操作をすれば同じように進む */
+  /** 同じ場面の複製。複製と元は、同じ操作をすれば同じように進む */
   clone(): Traffic {
     const { road, ...rest } = this;
     return Object.assign(Object.create(Traffic.prototype) as Traffic, structuredClone(rest), { road });
@@ -84,7 +84,7 @@ export class Traffic implements World {
     if (flow.walkers !== old.walkers) this.nextWalker = ids().map(() => this.arrival(flow.walkers, this.t));
   }
 
-  /** [0, 1) の乱数。写しでも同じ並びが続くよう、状態を持つ */
+  /** [0, 1) の乱数。複製でも同じ並びが続くよう、状態を持つ */
   private random(): number {
     this.rand = xorshift32Step(this.rand) >>> 0;
     return this.rand / 2 ** 32;

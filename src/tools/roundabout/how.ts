@@ -1,5 +1,5 @@
 /**
- * しくみの枠の工程。絵は viewBox 0 0 160 86 の SVG の中身で、線と塗りの class は style.css の .rab-how にある:
+ * 「しくみ」の工程。絵は viewBox 0 0 160 86 の SVG の中身で、線と塗りの class は style.css の .rab-how にある:
  * rab-rd 車道、rab-is 島、rab-mk 路面の白線、rab-c1・rab-c2 車、rab-cx 止まった車、rab-ar 進む向き、
  * rab-ax・rab-cv・rab-ov グラフの軸・曲線・列が延びる側、rab-pt 点、rab-mn 歩行者、rab-tx 文字。
  * 押すと動く部品には rab-k-* を付ける（動きは style.css の keyframes、決まりは styles/how.css）
@@ -28,7 +28,7 @@ const car = (cls: string, [x, y]: XY, deg: number): string =>
 /** 環道の上の車。時計回りに走る */
 const ringCar = (cls: string, deg: number): string => car(cls, polar(deg), deg + 90);
 
-/** 4 本の道と環道。上下の道は枠で切れる */
+/** 4 本の道と環道。上下の道は図の端で切れる */
 function ground(): string {
   const w = 9.5,
     arms = `M0 ${C[1] - w}H160V${C[1] + w}H0ZM${C[0] - w} 0H${C[0] + w}V86H${C[0] - w}Z`;
@@ -63,7 +63,7 @@ function capacity(): string {
     `<text class="rab-tx" x="17" y="41" text-anchor="middle" transform="rotate(-90 17 41)">台数</text>` +
     text(59, 60, '入れる台数') +
     `<g class="rab-k-over">${text(118, 27, '列が延びる')}</g>` +
-    `<g class="rab-k-dot"><circle class="rab-pt" cx="112" cy="43" r="4"/>${text(118, 46.4, '着く車', 'start')}</g>`
+    `<g class="rab-k-dot"><circle class="rab-pt" cx="112" cy="43" r="4"/>${text(118, 46.4, '到着する車', 'start')}</g>`
   );
 }
 
@@ -106,7 +106,7 @@ export const STEPS: readonly HowStep[] = [
   {
     h: '列が延びる理由',
     fig: svg(capacity()),
-    p: '環道の車が増えると入口から入れる台数が減り、それより多く車が着くと列が延びます。',
+    p: '環道の車が増えると入口から入れる台数が減り、それより多くの車が到着すると列が延びます。',
     anim: 4,
   },
   {

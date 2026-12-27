@@ -1,4 +1,4 @@
-/** 立体図の上に重ねる駅名と、列車の札。図の上のボタンと、先に置いた札には重ねない */
+/** 立体図の上に重ねる駅名と、列車のラベル。図の上のボタンと、先に置いたラベルには重ねない */
 import { clamp } from '@lib/num/clamp';
 import { type Box, boxesOf, dodge } from '@lib/street/overlay';
 import { $, $$, setText } from '@lib/ui/dom';
@@ -10,7 +10,7 @@ import type { View } from './view';
 
 /** 図の縁との間 [px] */
 const EDGE = 6;
-/** 札を置いてみる高さ。札の高さを 1 として、列車から上へ数える */
+/** ラベルを置く高さの候補。ラベルの高さを 1 として、列車から上へ数える */
 const TRIES = [-0.45, 2, -1.8, 3.2] as const;
 /** 駅の中心から駅名までの距離（図の座標） */
 const STATION_GAP = 6;
@@ -37,7 +37,7 @@ export class Labels {
     this.tags = $$('.trs-tag', fig).map((el) => ({ el, key: '', w: 0, h: 0 }));
   }
 
-  /** 列車が混んで札が足りないときに足す */
+  /** 列車が混んでラベルが足りないときに追加する */
   private add(): Tag {
     const [{ el }] = this.tags,
       tag = { el: el.cloneNode(true) as HTMLElement, key: '', w: 0, h: 0 };
@@ -108,7 +108,7 @@ export class Labels {
     }
   }
 
-  /** 札の文字を書く。変わったら true */
+  /** ラベルの文字を書く。変わったら true */
   private write(tag: Tag, { fast, kind, speed, note }: TagText): boolean {
     const key = `${fast},${kind},${speed},${note}`,
       { el } = tag;
@@ -132,7 +132,7 @@ interface TagText {
   speed: string;
   note: string;
 }
-/** 列車 k の札。予定どおりに駅で止まっている列車には付けない */
+/** 列車 k のラベル。予定どおりに駅で止まっている列車には付けない */
 export function tagText(m: Model, k: number, s: State, wait: number): TagText | null {
   const d = m.lateAt(k, m.t),
     held = s.held ? m.scene.held : '',

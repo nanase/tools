@@ -30,7 +30,7 @@ import Theory from '../tools/wifi/Theory.astro';
           <LedToggle id="wi-play" label="再生" />
           <Seg id="wi-sp" label="再生速度" choices={SPEEDS} value="s" nosave />
           <span class="wi-rate" id="wi-rate">{slowText('s')}</span>
-          <div class="wi-m"><span>1 台あたり<b id="wi-one"></b>Mbps</span><span>自分の家の合計<b id="wi-sum"></b>Mbps</span><span>衝突した送信<b id="wi-bad"></b>%</span></div>
+          <div class="wi-m"><span>1 台あたりの通信速度<b id="wi-one"></b>Mbps</span><span>自分の家の合計の通信速度<b id="wi-sum"></b>Mbps</span><span>衝突した送信<b id="wi-bad"></b>%</span></div>
         </div>
         {/* 端末を増やすと行が増える。選択で行が出入りするので、揺れの検査から外す */}
         <div id="wi-tl" data-shift="ok"></div>

@@ -104,17 +104,17 @@ export class Acts {
     const down = fs.filter((f) => f.algo !== 'bbr');
     if (!down.length)
       return {
-        h: 'BBR は半分にしない',
+        h: 'BBR は送れる数を半分にしない',
         say: `${names(this.who.keys())}はパケットの損失に気づきました。ただし BBR は送れる数を回線速度と往復時間の測定値から決めます。`,
       };
     const rto = down.every((f) => f.cutK === 'rto'),
       a = new Set(down.map((f) => (f.cutK === 'rto' ? '1 個' : f.algo === 'reno' ? '半分' : '7 割'))),
-      h = `${names(down.map((f) => f.slot))}が減らす`;
+      h = `${names(down.map((f) => f.slot))}が送れる数を減らす`;
     return {
       h,
       say: rto
         ? '待っても確認応答が届かないので、パケットが失われたと判断します。送れる数を 1 個に戻して再送します。'
-        : `後から送ったパケットの確認応答が先に戻ったので、途中で失われたと分かります。送れる数を${[...a].join('か')}に減らし、失われた分を再送します。`.replace(
+        : `後から送ったパケットの確認応答が先に戻ったので、前のパケットが途中で失われたと分かります。送れる数を${[...a].join('か')}に減らし、失われた分を再送します。`.replace(
             /([をか])(?=\d)/g,
             '$1 ',
           ),

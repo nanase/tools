@@ -22,7 +22,7 @@ export interface WhatIf {
   rule: Rule;
   name: string;
   note: string;
-  /** これより交通量が少なければ、ここまで増やす。tag はメニューでの断り、say は増やしている間の知らせ */
+  /** これより交通量が少なければ、ここまで増やす。tag はメニューでの断り、say は増やしている間のメッセージ */
   need?: { cars?: number; walkers?: number; tag: string; say: string };
 }
 
@@ -32,14 +32,14 @@ export const WHAT_IFS: readonly WhatIf[] = [
   {
     rule: 'kind',
     name: '親切に譲る',
-    note: '環道の車が止まって、待つ車を入れます',
+    note: '環道の車が止まって待つ車を入れます',
     need: { cars: BUSY, tag: '混雑で比較', say: `入る車を ${BUSY} 台/時以上に変更中` },
   },
-  { rule: 'stop', name: '必ず一時停止', note: '環道が空いていても、入口で一度止まります' },
+  { rule: 'stop', name: '必ず一時停止', note: '環道が空いていても入口で一度止まります' },
   {
     rule: 'timid',
     name: '全員が慎重すぎる',
-    note: 'ふだんより 3.5 秒長いすき間を待ちます',
+    note: '通常より 3.5 秒長いすき間を待ちます',
     need: { cars: BUSY, tag: '混雑で比較', say: `入る車を ${BUSY} 台/時以上に変更中` },
   },
   {

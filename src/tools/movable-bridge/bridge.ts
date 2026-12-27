@@ -51,7 +51,7 @@ export interface Built {
   pose(o: number, s: Sim): Record<string, M4[]>;
   works(): Works;
 }
-/** しくみの札。x・y は指す点から札の中心までの向き [px]。c は線の色（d は力を出す部品、h はおもりと軸） */
+/** 「しくみ」のラベル。x・y は指す点からラベルの中心までの向き [px]。c は線の色（d は力を出す部品、h はおもりと軸） */
 export interface Mark {
   t: string;
   c: 'd' | 'h';

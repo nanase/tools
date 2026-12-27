@@ -194,10 +194,10 @@ export class Lower {
     const best = this.ranks
       .filter((r) => r.id !== id && r.stats.m <= mine.m)
       .sort((x, y) => x.stats.loss - y.stats.loss)[0];
-    if (!best) return `${b(mine.m)} 本以下に比べるグラフなし`;
+    if (!best) return `${b(mine.m)} 本以下のグラフがほかになし`;
     const gap = pct1(mine.loss) - pct1(best.stats.loss);
     return gap < NOISE
-      ? `${b(mine.m)} 本以下のグラフの中で最も低い水準`
+      ? `${b(mine.m)} 本以下のグラフの中で消失率が最も低い水準`
       : `${nameOf(best.id)}（${best.stats.m} 本）の ${b(`${pct(best.stats.loss)}%`)} まであと ${b(gap.toFixed(1))} ポイント`;
   }
 

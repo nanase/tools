@@ -38,7 +38,7 @@ export class Model {
   run!: Run;
   plans!: Plan[];
   holds: Hold[] = [];
-  /** 最後に発車を遅らせた列車。なければ -1。立体図で印を付ける */
+  /** 最後に発車を遅らせた列車。なければ -1。立体図で強調する */
   picked = -1;
   t = T0;
   private services!: Service[];

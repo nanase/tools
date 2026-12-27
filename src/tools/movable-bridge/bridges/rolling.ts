@@ -181,7 +181,7 @@ export const rolling: Bridge = {
       barrel = made((k) => k.rod([0, 0, 0], [0, 0, 1], 0.055, STEEL2, 12, 0.055, true)),
       rod = made((k) => k.rod([0, 0, 0], [0, 0, 1], 0.03, '#dfe4e6', 10, 0.03, true)),
       links = (o: number): M4[] => eachKnee(o, (k) => [stretch(k.a, k.top), stretch(k.b, k.top)]),
-      /* 筒の長さは変わらず、棒だけが伸びる */
+      /* 筒の長さは変わらず、ロッドだけが伸びる */
       TUBE = 0.95,
       tubes = (o: number): M4[] =>
         eachKnee(o, (k) => [stretch(k.base, add(k.base, scl(sub(k.top, k.base), TUBE / dist(k.top, k.base))))]),

@@ -1,4 +1,4 @@
-/** 立体図。道路・動かない物・車・歩行者・信号の灯りを、視点（lib/street/view.ts）に合わせて描く */
+/** 立体図。道路・動かない物・車・歩行者・信号のランプを、視点（lib/street/view.ts）に合わせて描く */
 import { type SceneGL, SPAN } from '@lib/street/scene-gl';
 import { StreetView } from '@lib/street/view';
 import { addCar, addLamps, addStopGlow, addWalker } from './actors';

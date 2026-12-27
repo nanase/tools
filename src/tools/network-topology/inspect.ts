@@ -9,11 +9,11 @@ const LOG_ROWS = 4;
 function logText(o: LogEntry): string {
   switch (o.a) {
     case 'near':
-      return `宛先 ${o.d} は既知 → 近い隣接ノード ${o.v} へ`;
+      return `宛先 ${o.d} は範囲内 → 宛先に近い隣接ノード ${o.v} へ`;
     case 'far':
-      return `宛先 ${o.d} は未知 → ランダムに ${o.v} へ`;
+      return `宛先 ${o.d} は範囲外 → ランダムに ${o.v} へ`;
     case 'detour':
-      return `近いノードが故障 → 別のノード ${o.v} へ`;
+      return `宛先に近いノードが故障 → 別のノード ${o.v} へ`;
     case 'none':
       return `宛先 ${o.d} → 送れる隣接ノードなし`;
     case 'recv':

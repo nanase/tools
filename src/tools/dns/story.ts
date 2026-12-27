@@ -163,7 +163,7 @@ export function ending(w: World, a: Ask): string {
   if (a.ksLost) return `キャッシュサーバから応答がなく、${h} では開けませんでした。`;
   if (a.by === 'ks') return `${k} のキャッシュにあったので、ほかのサーバには問い合わせませんでした。`;
   if (a.rec)
-    return `${k} が ${n} か所に問い合わせて、${a.rec.kind === 'no' ? 'その名前はないと分かりました。' : 'アドレスが分かりました。'}`;
+    return `${k} が ${n} か所に問い合わせた結果、${a.rec.kind === 'no' ? 'その名前はないと分かりました。' : 'アドレスが分かりました。'}`;
   return `${srvName(a.steps[n - 1].to)}から応答がなく、アドレスが分かりませんでした。`;
 }
 
@@ -187,27 +187,27 @@ export const TRY: Readonly<Record<Scene, { todo: readonly Todo[]; end: string }>
   },
   move: {
     todo: [
-      { h: 2, n: 'www.example.com', by: FOUND, text: '家 3 から開く' },
+      { h: 2, n: 'www.example.com', by: FOUND, text: '家 3 から www.example.com を開く' },
       {
         h: 0,
         n: 'www.example.com',
         by: ['ks'],
         text: '家 1 のキャッシュから www.example.com を削除してもう一度開く',
       },
-      { h: 0, n: 'www.example.com', by: ['srv'], text: '時間を {T}進めて家 1 から開く' },
+      { h: 0, n: 'www.example.com', by: ['srv'], text: '時間を {T}進めて家 1 から www.example.com を開く' },
     ],
     end: '有効期間が過ぎると改めて問い合わせるので、新しいアドレスに切り替わります。',
   },
   auth: {
     todo: [
-      { h: 2, n: 'www.example.com', by: ['fail'], text: '家 3 から開く' },
-      { h: 0, n: 'www.example.com', by: ['fail'], text: '時間を {T}進めて家 1 から開く' },
+      { h: 2, n: 'www.example.com', by: ['fail'], text: '家 3 から www.example.com を開く' },
+      { h: 0, n: 'www.example.com', by: ['fail'], text: '時間を {T}進めて家 1 から www.example.com を開く' },
     ],
     end: '有効期間が過ぎると停止中の権威サーバに問い合わせることになり、開けなくなります。',
   },
   tld: {
     todo: [
-      { h: 2, n: 'www.example.com', by: ['fail'], text: '家 3 から開く' },
+      { h: 2, n: 'www.example.com', by: ['fail'], text: '家 3 から www.example.com を開く' },
       { h: 0, n: 'blog.example.com', by: FOUND, text: '家 1 から blog.example.com を開く' },
     ],
     end: 'example.com の権威サーバのアドレスがキャッシュにあれば、com のサーバが止まっていても開けます。',
@@ -222,7 +222,7 @@ export const TRY: Readonly<Record<Scene, { todo: readonly Todo[]; end: string }>
   ks: {
     todo: [
       { h: 0, n: 'blog.example.com', by: ['fail'], text: '家 1 から blog.example.com を開く' },
-      { h: 2, n: 'www.example.com', by: FOUND, text: '家 3 から開く' },
+      { h: 2, n: 'www.example.com', by: FOUND, text: '家 3 から www.example.com を開く' },
     ],
     end: '影響を受けるのは停止したキャッシュサーバを使う家だけです。',
   },

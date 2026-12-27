@@ -1,4 +1,4 @@
-/** 閉そくと信号のページの入口。条件と例を計算に渡し、立体図とダイヤを同じ時刻で描く */
+/** 閉そくと信号のページのエントリポイント。条件と例を計算に渡し、立体図とダイヤを同じ時刻で描く */
 
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { watchGLLoss } from '@lib/gfx/context-loss';
@@ -103,7 +103,7 @@ function changed(): void {
   setText('#trs-min', String(Math.ceil(model.min)));
   clearTimeout(warn);
   warn = window.setTimeout(() => {
-    setText('#trs-tight', model.tight ? '発車間隔が短すぎて予定どおりに走れません' : '');
+    setText('#trs-tight', model.tight ? '発車間隔が短すぎて予定どおりに走れません。' : '');
   }, WARN_AFTER);
   blocks.setOff(setup.mode === 'moving', '固定閉そく用');
 }
@@ -266,7 +266,7 @@ async function openView(): Promise<void> {
   for (const b of $$('#trs-view button')) b.addEventListener('click', act[b.dataset.v ?? '']);
   dirty = true;
 }
-openView().catch((e: unknown) => gl.fail(e, 'このブラウザでは立体図を表示できません（WebGL2 が必要です）'));
+openView().catch((e: unknown) => gl.fail(e, 'このブラウザでは WebGL2 を使えないため、立体図を表示できません。'));
 changed();
 
 new IntersectionObserver((es) => {

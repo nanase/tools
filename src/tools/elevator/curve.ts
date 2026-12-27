@@ -29,8 +29,8 @@ export function verdict(lines: readonly (readonly number[])[]): string {
       m.length === METHODS.length
         ? 'どれも同じくらい'
         : m.length > 1
-          ? `${m.map((k) => `「${NAME[k]}」`).join('と')}が短い`
-          : `「${NAME[m[0]]}」が最短`,
+          ? `${m.map((k) => `「${NAME[k]}」`).join('と')}の待ち時間が短い`
+          : `「${NAME[m[0]]}」の待ち時間が最短`,
     low = say(shortest(lines, 'low')),
     high = say(shortest(lines, 'high'));
   return low === high ? `空いていても混んでいても${low}` : `空いていると${low}\n混むと${high}`;

@@ -1,4 +1,4 @@
-/** ラウンドアバウトのページの入口。交通量・大きさ・「もしも」と、場面の進行・立体図・集計をつなぐ */
+/** ラウンドアバウトのページのエントリポイント。交通量・大きさ・「もしも」と、場面の進行・立体図・集計をつなぐ */
 import { watchGLLoss } from '@lib/gfx/context-loss';
 import { commaJa } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
@@ -94,7 +94,7 @@ const menu = new PickMenu<Rule>($('#rab-if'), (next) => {
   sync();
 });
 
-/** 例・メニュー・知らせを今の条件に合わせ、「もしも」を保存する */
+/** 例・メニュー・メッセージを今の条件に合わせ、「もしも」を保存する */
 function sync(): void {
   examples.set(exampleOf(demand()) ?? ('' as ExampleId));
   menu.set(rule, rule !== 'none');
@@ -187,7 +187,7 @@ function report(): void {
     setText(`#rab-${k}`, text(now, k));
     setText(`#rab-${k}-0`, was ? `もしもなし ${text(was, k)}` : '');
   }
-  setText('#rab-stuck', scenario.stuck ? '30 秒以上どの車も通り抜けていません' : '');
+  setText('#rab-stuck', scenario.stuck ? '30 秒以上、どの車も通り抜けていません' : '');
   drawHistory(hist, scenario);
 }
 new ResizeObserver(() => {
@@ -229,7 +229,7 @@ async function openView(): Promise<void> {
   for (const b of $$('#rab-view button')) b.addEventListener('click', act[b.dataset.v ?? '']);
   if (scenario.ready) showRoad();
 }
-openView().catch((e: unknown) => gl.fail(e, 'このブラウザでは立体図を表示できません（WebGL2 が必要です）'));
+openView().catch((e: unknown) => gl.fail(e, 'このブラウザでは WebGL2 を使えないため、立体図を表示できません。'));
 
 onThemeChange(() => {
   view?.recolor();

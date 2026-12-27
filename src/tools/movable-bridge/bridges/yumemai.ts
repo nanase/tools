@@ -54,7 +54,7 @@ export const yumemai: Bridge = {
   ],
   say: {
     clear: '車が渡り終えるのを待つ',
-    gate: 'ピンを差し、壁を倒し、船が寄る',
+    gate: 'ピンを差して壁を倒し、船が寄る',
     open: '船に押されて橋が回る',
     close: '船に押されて橋が戻る',
     lift: '船が離れ、通行を再開する',

@@ -15,7 +15,7 @@ import Theory from '../tools/tcp/Theory.astro';
 const BOX = 'M10 1l8 4.5v7L10 17l-8-4.5v-7z';
 ---
 <ToolLayout id="tcp" note="パケットの動きを単純にしたモデルの計算結果です。実際の通信は行いません。">
-  <Fragment slot="desc">何人もの送り手が 1 本の細い回線を分け合います。送りすぎて回線が混み合うことを輻輳と呼び、TCP の送り手は輻輳に気づくと、相手からの確認応答を待たずに送れるパケットの数を減らします。Reno・CUBIC・BBR は輻輳制御の方式の名前で、この数の決め方が違います。</Fragment>
+  <Fragment slot="desc">何人もの送り手が 1 本の細い回線を分け合います。送りすぎて回線が混み合うことを輻輳と呼び、TCP の送り手は輻輳に気づくと、相手からの確認応答（届いたという返事）を待たずに送れるパケットの数を減らします。Reno・CUBIC・BBR は輻輳制御の方式の名前で、この数の決め方が違います。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-tcp" title="回線を分け合う送り手" fixed>
@@ -39,7 +39,7 @@ const BOX = 'M10 1l8 4.5v7L10 17l-8-4.5v-7z';
           <dl class="tcp-dl">
             <dt>回線の使用率</dt><dd id="tcp-use"></dd>
             <dt>往復時間</dt><dd id="tcp-rtt"></dd>
-            <dt>4 秒間の損失数</dt><dd id="tcp-lost"></dd>
+            <dt>直近 4 秒間の損失数</dt><dd id="tcp-lost"></dd>
           </dl>
         </div>
         <div class="tcp-card tcp-hist">

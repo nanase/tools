@@ -12,7 +12,7 @@ import { STEPS } from '../tools/ping-traceroute/how';
 import Theory from '../tools/ping-traceroute/Theory.astro';
 ---
 <ToolLayout id="ping-traceroute" note="時間は計算で求めた参考値で、実際の通信は行いません。ターミナルの表示は macOS の形式に合わせ、一部を省いています。">
-  <Fragment slot="desc">パケットには TTL という数値が付いていて、ルータを通るたびに 1 減り、0 になると破棄されます。ping は相手までの往復時間を測ります。traceroute は TTL を 1 から順に増やし、破棄したルータから届くメッセージで途中の経路を調べます。</Fragment>
+  <Fragment slot="desc">パケット（送るデータのまとまり）には TTL という数値が付いています。TTL はルータ（パケットを中継する機器）を通るたびに 1 減り、0 になるとパケットが破棄されます。ping は相手までの往復時間を測ります。traceroute は TTL を 1 から順に増やし、破棄したルータから届くメッセージで途中の経路を調べます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-net" title="パケットの経路" fixed>

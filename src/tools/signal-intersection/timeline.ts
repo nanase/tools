@@ -277,7 +277,7 @@ export class Timeline {
     });
     b.addEventListener('pointermove', (e) => {
       if (this.dragging !== key) return;
-      /* 引いている間に図の幅が広がっても値が飛ばないように、押した所からの動きで決める */
+      /* 引いている間に図の幅が広がっても値が飛ばないように、押した位置からの移動量で決める */
       put(from.v + (e.clientX - from.x) / from.px);
     });
     for (const t of ['pointerup', 'pointercancel'] as const)
