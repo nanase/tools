@@ -218,7 +218,7 @@ function drawStatic(): void {
     for (const id of ['#o-mu', '#o-var']) txt($(id), '—');
     for (const id of ['#o-mus', '#o-vars']) txt($(id), '');
   }
-  $('#lg-h').textContent = flipOn ? 'カーネル h（反転して t へ）' : 'カーネル h（反転せずに t へ）';
+  $('#lg-h').textContent = flipOn ? 'カーネル h（反転して t だけずらす）' : 'カーネル h（反転せずに t だけずらす）';
 }
 function update(): void {
   const mode = modeCh.value;

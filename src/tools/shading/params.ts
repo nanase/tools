@@ -85,7 +85,7 @@ export const POWER = row({
   nm: 'P',
   sym: '',
   name: '明るさ',
-  sub: '1 で白い Lambert 面の明るさが 1',
+  sub: '1 のとき、白い Lambert 面の明るさが 1',
   unit: '倍',
   min: 0.1,
   max: 8,

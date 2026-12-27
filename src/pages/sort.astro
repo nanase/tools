@@ -34,7 +34,7 @@ const firstOfGroup = new Set(GROUPS.map((g) => ALGS.find((a) => a.g === g)?.id))
         <button type="button" class="tg" id="so-t-fix" aria-pressed="true" hidden><i class="so-sw fx" aria-hidden="true"></i><span>確定</span></button>
         <button type="button" class="tg" id="so-t-info" aria-pressed="true" hidden><i class="so-sw nf" aria-hidden="true"></i><span>ギャップ</span></button>
         <button type="button" class="tg" id="so-t-aux" aria-pressed="true" hidden><i class="so-sw au" aria-hidden="true"></i><span>補助配列</span></button>
-        <Seg id="so-axis" label="比べるもの" choices={[['alg', 'アルゴリズムを比較'], ['data', 'データを比較']]} value="alg" hidden class="so-axis" />
+        <Seg id="so-axis" label="比較の対象" choices={[['alg', 'アルゴリズムを比較'], ['data', 'データを比較']]} value="alg" hidden class="so-axis" />
       </div>
       <div class="so-solo">
         <div class="scope so-scr">

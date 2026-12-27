@@ -49,7 +49,7 @@ const F = (v: string): string => inl(v);
 ---
 <h3>元の問題</h3>
 <p>3 枚の扉のうち 1 枚の奥に当たりがあります。1 枚を選ぶと、当たりの場所を知っている司会者が残りの 2 枚からはずれの扉を開け、もう 1 枚の扉に変えてもよいと提案します<Cite n={1} />。はずれの扉を必ず開け、交換を必ず提案することが前提です。この問題は 1975 年に統計学の雑誌の投書に載り<Cite n={2} />、1990 年に雑誌のコラムで取り上げられて議論を呼びました<Cite n={1} />。</p>
-<p>最初の扉が当たりの確率は 1/3 です。どの扉を選んでも司会者は必ずはずれを開けられるので、扉が開いても 1/3 のままです。変えて当たるのは最初の扉がはずれのときなので、変えたときの勝率は 2/3 になります。</p>
+<p>最初に選んだ扉が当たりの確率は 1/3 です。どの扉を選んでも司会者は必ずはずれを開けられるので、扉が開いても 1/3 のままです。変えて当たるのは最初の扉がはずれのときなので、変えたときの勝率は 2/3 になります。</p>
 
 <h3>扉の数を変える</h3>
 <p>扉が <Fragment set:html={F(n)} /> 枚、当たりが <Fragment set:html={F(k)} /> 枚で、司会者がはずれを <Fragment set:html={F(m)} /> 枚開けるときの勝率は次のとおりです。当たりが 1 枚のときの式<Cite n={3} />を、<Fragment set:html={F(k)} /> 枚に広げました。</p>
@@ -67,7 +67,7 @@ const F = (v: string): string => inl(v);
   <Fragment set:html={blk(row(sR, EQ, safe(row(n, MI, k))))} />
   <Fragment set:html={blk(row(sW, EQ, safe(row(n, MI, one, MI, k))))} />
 </div>
-<p><Fragment set:html={F(sR)} /> と <Fragment set:html={F(sW)} /> は、司会者が開けた扉がすべてはずれになる確率です。縦に並べた括弧は組み合わせの数を表します。選び直せた回だけで数えた勝率は次のようになります。</p>
+<p><Fragment set:html={F(sR)} /> と <Fragment set:html={F(sW)} /> は、司会者が開けた扉がすべてはずれになる確率です。括弧の中に数を縦に 2 つ並べた記号は、組み合わせの数を表します。選び直せた回だけで数えた勝率は次のようになります。</p>
 <div class="eqs">
   <Fragment set:html={blk(row(stay, EQ, fracRow(R, row(R, PL, W))))} />
   <Fragment set:html={blk(row(swap, EQ, fracRow(row(R, par(row(k, MI, one)), PL, W, k), row(par(row(R, PL, W)), par(left)))))} />

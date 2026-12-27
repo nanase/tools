@@ -3,8 +3,8 @@ import { gaussOneMinus, mulberry32 } from '@lib/num/rng';
 
 export const DISTS = [
   ['random', 'ランダム'],
-  ['nearly', 'ほぼ並び替え済み'],
-  ['sorted', '並び替え済み'],
+  ['nearly', 'ほぼソート済み'],
+  ['sorted', 'ソート済み'],
   ['reversed', '逆順'],
   ['center', '中央値付近に偏り'],
   ['edges', '両端に偏り'],

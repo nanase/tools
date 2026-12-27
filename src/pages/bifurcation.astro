@@ -22,7 +22,7 @@ import Theory from '../tools/bifurcation/Theory.astro';
           <div class="chips" id="b-zoom" role="group" aria-label="表示の範囲">
             {ZOOMS.map(([n, , t], i) => <button type="button" class="chip" data-i={i} title={t} aria-pressed={i === 0 ? 'true' : 'false'}>{n}</button>)}
           </div>
-          <button type="button" class="chip" id="b-feig" title="Feigenbaum の段を 1 つ進めて δ 倍に拡大">δ 倍 ▸</button>
+          <button type="button" class="chip" id="b-feig" title="次の周期倍分岐に合わせて δ 倍に拡大">δ 倍 ▸</button>
           <button type="button" class="chip" id="b-back" title="1 つ前の範囲に戻す" disabled>◂ 1 つ前</button>
         </div>
         <div class="q"><canvas id="cv-bif" class="drag" tabindex="0" role="slider" aria-label="分岐図（ドラッグでパラメータを変更）"></canvas></div>
@@ -47,7 +47,7 @@ import Theory from '../tools/bifurcation/Theory.astro';
       <Panel hid="hd-map" title="写像" class="a-map">
         <p class="eq" id="b-eq" set:html={MAP_INFO.logistic.eq} />
         <div class="ptab">
-          <ChoiceRow k="map" name="種類" sub="極大が 2 次なら δ = 4.669…（4 次は 7.285…、テントは折れ目で段がない）" layout="chips" choices={MAP_CHOICES} value="logistic" />
+          <ChoiceRow k="map" name="種類" sub="極大が 2 次なら δ = 4.669…（4 次は 7.285…。テントは極大がとがっていて周期倍分岐を繰り返さない）" layout="chips" choices={MAP_CHOICES} value="logistic" />
           <ParamRow d={R} />
         </div>
         <More id="g-map"><div class="ptab"><ParamRow d={X0} /></div></More>

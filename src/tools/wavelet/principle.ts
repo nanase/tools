@@ -17,7 +17,7 @@ export const PCOI = coiPeriod(PN, PDT);
 export const freqOfJ = (j: number): number => 1 / (FF * PS[j]);
 /** 周波数 Hz → 尺度の番号（小数） */
 export const jOfFreq = (f: number): number => Math.log2(1 / (FF * PS0 * f)) / PDJ;
-/** 尺度の番号 j の影響の円錐の外か（端の 0 埋めの影響が残る所） */
+/** 尺度の番号 j の影響円錐の中か（端の 0 埋めの影響が残る範囲） */
 export const outCoi = (j: number, n: number): boolean => FF * PS[j] > PCOI[n];
 
 /** 2 つの音: 前半 6 Hz・後半 32 Hz（それぞれハンの包絡）。swap で入れ替える（半周の回転なので |DFT| は変わらない） */

@@ -12,7 +12,7 @@ import { SPEED } from '../tools/regex/params';
 import Theory from '../tools/regex/Theory.astro';
 ---
 <ToolLayout id="regex">
-  <Fragment slot="desc">文章の中から決まった形の文字列を探す書き方です。同じパターンでも、照合の方式で手間が大きく変わります。</Fragment>
+  <Fragment slot="desc">文章の中から決まった形の文字列を探す書き方です。同じパターンでも、照合の方式によって計算量が大きく変わります。</Fragment>
 
   <div class="tgrid" id="rx" data-l="own" data-mode="one">
     <Panel hid="hd-fig" title="照合の手順" class="a-fig" fixed>
@@ -43,7 +43,7 @@ import Theory from '../tools/regex/Theory.astro';
         <div><dt>一致</dt><dd id="o-m">0 件</dd></div>
         <div><dt id="o-aT">後戻り</dt><dd id="o-a">0</dd></div>
         <div><dt id="o-bT">スタックの深さ</dt><dd id="o-b">0</dd></div>
-        <div class="rx-use"><dt>使われている所</dt><dd id="rx-who"></dd></div>
+        <div class="rx-use"><dt>採用例</dt><dd id="rx-who"></dd></div>
       </dl>
       <div class="rx-play">
         <StepTransport unitId />
@@ -52,8 +52,8 @@ import Theory from '../tools/regex/Theory.astro';
     </Panel>
 
     <div class="col c2">
-      <Panel hid="hd-mat" title="方式と例の比較の回数" class="a-mat">
-        <Seg slot="aux" id="rx-tbl" label="表の内容" choices={[['steps', '比較の回数'], ['feat', '記法と手間']]} value="steps" />
+      <Panel hid="hd-mat" title="例と方式ごとの比較の回数" class="a-mat">
+        <Seg slot="aux" id="rx-tbl" label="表の内容" choices={[['steps', '比較の回数'], ['feat', '記法と計算量']]} value="steps" />
         {/* 表の中身は右上のボタンで入れ替える（表示の切り替え）ので検査から外す（design/page.md） */}
         <div class="rx-mw" data-shift="ok"><table class="rx-lt" id="rx-lt"></table></div>
       </Panel>
@@ -101,7 +101,7 @@ import Theory from '../tools/regex/Theory.astro';
 
     <Panel hid="hd-cmp" title="計算結果" class="a-cmp">
       <div class="rx-mw"><table class="rx-rk">
-        <thead><tr><th class="l">方式</th><th>文字の比較</th><th>後戻り</th><th>同時に追跡した状態の最大</th><th>DFA の状態</th><th>一致</th><th class="l">使われている所</th></tr></thead>
+        <thead><tr><th class="l">方式</th><th>文字の比較</th><th>後戻り</th><th>同時に追跡した状態の最大</th><th>DFA の状態</th><th>一致</th><th class="l">採用例</th></tr></thead>
         <tbody id="rx-rkb"></tbody>
       </table></div>
     </Panel>

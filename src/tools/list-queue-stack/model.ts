@@ -1,5 +1,5 @@
 /**
- * データ構造の模型。バーの追加と取り出しを 1 手ずつ記録する。
+ * データ構造のモデル。バーの追加と取り出しを 1 手ずつ記録する。
  * 新しいデータ構造は DEFS に足す。図の入れ物は shape で選ぶ（fig.ts）
  */
 import { type BarShape, shapeAt } from '@lib/algo/bar-shapes';
@@ -57,7 +57,7 @@ export interface Frame {
 export interface Op {
   key: OpKey;
   label: string;
-  /** 計算量の表記（表と操作の枠に出す） */
+  /** 計算量の表記（表と操作のパネルに表示する） */
   o: string;
   /** 追加か（満杯なら実行できない）。false はバーが 1 個以上あれば実行できる */
   add: boolean;

@@ -13,7 +13,7 @@ export const CDELTA = 0.776;
 
 /** 尺度 s とフーリエ周期 λ の比: λ = 4πs / (ω0 + √(2 + ω0²))（表 1、ω0 = 6 で 1.033） */
 export const fourierFactor = (w0 = W0): number => (4 * Math.PI) / (w0 + Math.sqrt(2 + w0 * w0));
-/** 影響の円錐: 尺度 s の e 倍に減る時間は √2 s（表 1） */
+/** 影響円錐: 尺度 s の e 倍に減る時間は √2 s（表 1） */
 export const COI = Math.SQRT2;
 
 /** s_j = s0 2^(j δj)、j = 0…J */
@@ -108,7 +108,7 @@ export function cdelta(N: number, dt: number, s: Float64Array, dj: number, w0 = 
   return ((dj * Math.sqrt(dt)) / PSI0) * sum;
 }
 
-/** 影響の円錐の境のフーリエ周期（時刻 n での、端から e 倍に減るまでの尺度を周期に直したもの） */
+/** 影響円錐の境界のフーリエ周期（時刻 n での、端から e 倍に減るまでの尺度を周期に直したもの） */
 export function coiPeriod(N: number, dt: number, w0 = W0): Float64Array {
   const f = fourierFactor(w0) / COI;
   return Float64Array.from({ length: N }, (_, n) => f * dt * Math.min(n + 0.5, N - n - 0.5));

@@ -1,4 +1,4 @@
-/** クラスタリングのページの計算の窓口: 今のデータ、データと既定のパラメータの控え、Worker への依頼（結果の控え・順番・取り消し） */
+/** クラスタリングのページの計算の窓口: 今のデータ、データと既定のパラメータの保存、Worker への依頼（結果の保存・順番・取り消し） */
 
 import { type Data, type Params, type Run, range, rng, shuffle } from './core';
 import { ctxOf, type DataId, drawnData, makeData } from './data';

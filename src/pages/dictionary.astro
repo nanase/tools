@@ -51,7 +51,7 @@ const name = 'ディクショナリ';
           </div>
           <div><dt>調べる回数の平均</dt><dd id="o-mean">–</dd></div>
           <div><dt>最大</dt><dd id="o-max">–</dd></div>
-          <div><dt>削除済みの印</dt><dd id="o-tb">–</dd></div>
+          <div><dt>削除済みマーク</dt><dd id="o-tb">–</dd></div>
         </dl>
         <StepTransport />
         <div class="dc-set ds-row"><ParamRow d={SPEED} /><ParamRow d={VOL} /><LedToggle id="dc-snd" label="音" on /></div>
@@ -94,7 +94,7 @@ const name = 'ディクショナリ';
           <ParamRow d={SIZE} />
           <ChoiceRow k="set" name="キー" choices={SETS.map(([v, t]) => [v, t, v === 'word' ? 'cat・dog・sun …（値は和訳）' : 'k01・k02・k03 …'] as const)} value="word" />
           <ChoiceRow k="hash" name="ハッシュ関数" choices={HASHES} value="fnv" />
-          <ChoiceRow k="grow" name="表の拡張" sub="あり: 場所 8 から 2 倍ずつ。なし: 初めから大きな表" choices={[['1', 'あり'], ['0', 'なし']]} value="1" />
+          <ChoiceRow k="grow" name="表の拡張" sub="あり: 場所 8 から 2 倍ずつ。なし: 最初から大きな表" choices={[['1', 'あり'], ['0', 'なし']]} value="1" />
         </div>
       </Panel>
     </div>

@@ -79,7 +79,7 @@ export function normalize(a: ArrayLike<number>, w: number, h: number, th = 0.1):
   return o;
 }
 
-/** 長さ 1 にした写し（0 ベクトルはそのまま） */
+/** 長さ 1 にしたコピー（0 ベクトルはそのまま） */
 export function unit(v: ArrayLike<number>): Vec {
   let s = 0;
   for (let i = 0; i < v.length; i++) s += v[i] * v[i];
@@ -105,10 +105,10 @@ function add(a: Vec, b: ArrayLike<number>, k = 1): void {
   for (let i = 0; i < a.length; i++) a[i] += b[i] * k;
 }
 
-/** 決まった種から作る乱数（0〜1） */
+/** 固定のシードから作る乱数（0〜1） */
 export const rng = mulberry32;
 
-/** 取り消し用の写し */
+/** 取り消し用のコピー */
 export interface Snapshot {
   labels: string[];
   sum: Map<string, Vec>;

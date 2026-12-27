@@ -98,7 +98,7 @@ export function beFind(run: Run, k: number): void {
     if (v.buf.length) run.cnt.c += Math.ceil(Math.log2(v.buf.length + 1));
     if (b) {
       run.cur = null;
-      run.fr(b.del ? `バッファに消す印: ${k} なし` : `バッファで ${k} を発見`, { r: [id], got: b.del ? [] : [k] });
+      run.fr(b.del ? `バッファに削除マーク: ${k} なし` : `バッファで ${k} を発見`, { r: [id], got: b.del ? [] : [k] });
       return;
     }
     const { i } = run.scan(id, k, false);

@@ -61,7 +61,7 @@ const SLIDERS = [
             <div class="mb-row"><label for="mb-p">べき</label><input type="range" id="mb-p" min="1.5" max="8" step="0.01" value="2"><span class="mb-v" id="mb-pv">z²</span></div>
             <div class="mb-btns">
               <button type="button" class="mb-tg" id="mb-conj" aria-pressed="false"><span class="led" aria-hidden="true"></span>共役</button>
-              <span class="mb-tg mb-deep" id="mb-deep"><span class="led on" aria-hidden="true"></span>深い拡大</span>
+              <span class="mb-tg mb-deep" id="mb-deep"><span class="led on" aria-hidden="true"></span>高倍率に対応</span>
             </div>
           </div>
           <div class="mb-flt" id="mb-p-co" hidden>
@@ -69,7 +69,7 @@ const SLIDERS = [
               {PALS.map((p) => <button type="button" class="mb-pal" data-pal={p.id} aria-pressed={p.id === 'sun' ? 'true' : 'false'} title={p.n} aria-label={p.n} style={`background:${swatch(p)}`}></button>)}
             </div>
             {SLIDERS.map(([id, n, lo, hi, st, v]) => <div class="mb-row"><label for={id}>{n}</label><input type="range" id={id} min={lo} max={hi} step={st} value={v}><span class="mb-v" id={`${id}-v`}>{v.toFixed(2)}</span></div>)}
-            <div class="mb-btns mb-end"><button type="button" class="mb-tg" id="mb-cyc" aria-pressed="false"><span class="led" aria-hidden="true"></span>色を回す</button></div>
+            <div class="mb-btns mb-end"><button type="button" class="mb-tg" id="mb-cyc" aria-pressed="false"><span class="led" aria-hidden="true"></span>色の循環</button></div>
           </div>
         </div>
         <div class="mb-flt mb-ju" id="mb-p-ju" hidden>

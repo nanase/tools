@@ -275,7 +275,7 @@ export class GlobeView {
     drawSpot(g, mx, my, 5);
     /* 名前は惑星の内側へ、通る空気の量は光の線の上へ */
     const [lx, ly] = spotAt(c, s.sun, R - 28);
-    if (space) drawLabel(g, '宇宙にある目', Math.max(46, mx), my - 18, { align: 'center', weight: 700 });
+    if (space) drawLabel(g, '宇宙から見る位置', Math.max(46, mx), my - 18, { align: 'center', weight: 700 });
     else {
       /* 夜の側では、マークの右に添える */
       if (s.sun < -25) drawLabel(g, '立つ場所', mx + 16, my + 4, { weight: 700 });

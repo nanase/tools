@@ -101,7 +101,7 @@ export function nearRoad(n: Network, x: number, y: number): { road: number; dist
   return { road, dist: Math.sqrt(d) };
 }
 
-/** 矢印キーの向き（dx, dy）で v の次に当たる交差点。その向きになければ v のまま。skip（もう一方の印の交差点）は飛ばす */
+/** 矢印キーの向き（dx, dy）で v の次に当たる交差点。その向きになければ v のまま。skip（もう一方のピンの交差点）は飛ばす */
 export function stepNode(n: Network, v: number, dx: number, dy: number, skip = -1): number {
   let best = v,
     score = Infinity;

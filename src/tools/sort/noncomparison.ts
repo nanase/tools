@@ -3,7 +3,7 @@
 import { insertRange } from './insertion';
 import type { Fn, Rec } from './recorder';
 
-/** key の順に補助配列へ写して戻す（計数の 1 パス）。各キーの頭の位置（lo からの相対）を返す */
+/** key の順に補助配列へコピーして戻す（計数の 1 パス）。各キーの先頭の位置（lo からの相対）を返す */
 function countPass(r: Rec, lo: number, hi: number, key: (v: number) => number, m: number): Int32Array {
   const cnt = new Int32Array(m + 1);
   for (let i = lo; i <= hi; i++) cnt[key(r.get(i)) + 1]++;

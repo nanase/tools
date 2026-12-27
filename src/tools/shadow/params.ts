@@ -173,7 +173,7 @@ export const CASES: readonly PickItem<CaseId>[] = [
   { v: 'acne', name: 'シャドウアクネ', note: 'バイアス不足のしま模様' },
   { v: 'pan', name: 'ピーターパン現象', note: 'バイアス過大で離れた影' },
   { v: 'pcf', name: 'PCF', note: '比較の結果を平均したなめらかな縁' },
-  { v: 'pcss', name: 'PCSS', note: '遠い影ほど広いぼけ' },
+  { v: 'pcss', name: 'PCSS', note: '遮る物から遠い影ほど大きなぼけ' },
   { v: 'good', name: '乱れを抑えた設定', note: '細かい画素と適切なバイアス' },
 ];
 export interface MapSetting {

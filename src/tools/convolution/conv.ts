@@ -1,6 +1,6 @@
 /**
  * 畳み込みのページの 1 次元の計算（DOM に依存しない）: 信号の形、畳み込みと相関、
- * 滑らせた位置での積と面積、円状畳み込み、スペクトル。
+ * 滑らせた位置での積と面積、巡回畳み込み、スペクトル。
  * 連続の信号は刻み dt の格子の値で持ち、積分は dt を掛けた和で近似する。離散は dt = 1
  */
 
@@ -87,7 +87,7 @@ export function area(s: Sig): number {
   return a * s.dt;
 }
 
-/** 長さ L の円状畳み込み（x と h は先頭から並べ、L を超えた分は先頭へ回す。JOS MDFT「Convolution Theorem」の ⊛） */
+/** 長さ L の巡回畳み込み（x と h は先頭から並べ、L を超えた分は先頭へ回す。JOS MDFT「Convolution Theorem」の ⊛） */
 export function cconv(x: ArrayLike<number>, h: ArrayLike<number>, L: number): Float64Array {
   const y = new Float64Array(L);
   for (let i = 0; i < x.length; i++) for (let j = 0; j < h.length; j++) y[(((i + j) % L) + L) % L] += x[i] * h[j];

@@ -59,7 +59,7 @@ const HOW_BY: Partial<Record<Kind, Partial<Record<OpKey, string>>>> = {
   cow: { add: '葉から根までを別のページへコピー', del: '葉から根までを別のページへコピー' },
   be: {
     add: '根のバッファへ入れ、満杯ならまとめて下へ',
-    del: '消す印を根のバッファへ',
+    del: '削除マークを根のバッファへ',
     find: 'バッファも見ながら下る',
   },
   bst: { add: '根から下り、空いた枝につなぐ', del: '消して、右の最小を上げる', find: '根から下る' },

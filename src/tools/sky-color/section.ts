@@ -91,7 +91,7 @@ export class SectionView {
     if (!main.length && !space) this.night(g, s, [ex, ey], Y(TOP), marks, w);
     if (space) {
       const v = this.marks[this.marks.length - 1];
-      if (v) drawLabel(g, '宇宙にある目へ', Math.max(8, v.X + 6), Math.max(30, v.Y - 12));
+      if (v) drawLabel(g, '宇宙から見る位置へ', Math.max(8, v.X + 6), Math.max(30, v.Y - 12));
     } else {
       drawSpot(g, ex, ey, 5);
       if (ex > 60) drawLabel(g, '立つ場所', ex, ey + 22, { weight: 700, align: 'center' });

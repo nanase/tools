@@ -1,7 +1,7 @@
 /**
- * 正規表現のページの入口。入力のたびに 5 つの方式で照合を記録し、一致を表に出し、照合の手順を図で再生する。
+ * 正規表現のページのエントリポイント。入力のたびに 5 つの方式で照合を記録し、一致を表に出し、照合の手順を図で再生する。
  * 表示は 単独（1 方式のコマ）・比較（全方式を比較の回数で同時に進める）・一覧（方式と例の表）の 3 つ。
- * 図の描き方（状態図・対応の線・表）は比較の枠としくみの小さな図にも使う
+ * 図の描き方（状態図・対応の線・表）は比較のパネルと「しくみ」の小さな図にも使う
  */
 
 import { comma } from '@lib/num/format';
@@ -328,7 +328,7 @@ const HEAD: Record<EngineId, string> = {
 function buildList(): void {
   const lt = $('#rx-lt'),
     steps = tableCh.value === 'steps';
-  $('#hd-mat').textContent = steps ? '方式と例の比較の回数' : '方式ごとの記法と手間';
+  $('#hd-mat').textContent = steps ? '例と方式ごとの比較の回数' : '方式ごとの記法と計算量';
   lt.classList.toggle('rx-num', steps);
   if (steps) {
     presetRuns ??= PRESETS.map((p) => analyze(p.pat, p.text) as Analysis);
@@ -349,7 +349,7 @@ function buildList(): void {
     };
     lt.innerHTML = `<thead><tr><th></th>${ENGINES.map((e) => `<th scope="col"><button type="button" class="rx-le" data-e="${e.id}">${HEAD[e.id]}</button></th>`).join('')}</tr></thead><tbody>${presetRuns.map((a, k) => `<tr><th scope="row"><button type="button" class="rx-lh" data-p="${k}" title="5 つの方式で比較">${esc(PRESETS[k].name)}</button></th>${ENGINES.map((e) => cell(a, k, e)).join('')}</tr>`).join('')}</tbody>`;
   } else {
-    lt.innerHTML = `<thead><tr><th></th><th scope="col">後方参照</th><th scope="col">^&nbsp;$&nbsp;\\b</th><th scope="col">グループ</th><th scope="col">最悪の<wbr>手間</th></tr></thead><tbody class="rx-ft">${ENGINES.map(
+    lt.innerHTML = `<thead><tr><th></th><th scope="col">後方参照</th><th scope="col">^&nbsp;$&nbsp;\\b</th><th scope="col">グループ</th><th scope="col">最悪の<wbr>計算量</th></tr></thead><tbody class="rx-ft">${ENGINES.map(
       (e) =>
         `<tr><th scope="row"><button type="button" class="rx-lr" data-e="${e.id}">${e.name}</button><small>${e.who}</small></th>${FEAT[
           e.id

@@ -7,7 +7,7 @@
 .hw-a-pad{grid-area:pad}.hw-a-res{grid-area:res}.hw-a-data{grid-area:data}.hw-a-how{grid-area:how}.hw-grid .a-thy{grid-area:thy}
 @media (--min-720){.hw-grid{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"pad res" "data data" "how how" "thy thy"}}
 
-/* 手書きの升目（16 px のマスが 16×16。縮めた絵のマスと同じ） */
+/* 手書きのマス目（16 px のマスが 16×16。縮小した画像のマスと同じ） */
 .hw-pad{width:256px;height:256px;margin:0 auto;border:1px solid var(--line-2);border-radius:3px;touch-action:none;
   background-color:var(--screen);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:16px 16px;background-position:-1px -1px}
 .hw-pad canvas{display:block;width:256px;height:256px;cursor:crosshair}
@@ -87,7 +87,7 @@
 .hw-mini .p{fill:var(--screen-ink)}
 .hw-mini text{fill:var(--ink-2);font:600 13px var(--mono)}
 .hw-mini text.on{fill:var(--accent)}
-/* 重みの図の間違えた印 */
+/* 重みの図の間違いを示すマーク */
 .hw-mini .hw-x{fill:none;stroke:var(--warn);stroke-width:2;stroke-linecap:round}
 .hw-mini .hw-xl{font:600 11px var(--sans)}
 /* 近傍の図の答え */

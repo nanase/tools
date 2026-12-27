@@ -67,7 +67,7 @@ describe('どの手法でも同じ結果', () => {
   }
 });
 
-describe('決まりごとの答え', () => {
+describe('規則ごとの答え', () => {
   it('順位', () => {
     expect(ans('1 + 2 * 3')).toBe('7');
     expect(ans('(1 + 2) * 3')).toBe('9');
@@ -175,7 +175,7 @@ describe('手順', () => {
   });
 });
 
-describe('決まりの編集', () => {
+describe('規則の編集', () => {
   it('順位を入れ替えると木と答えが変わる', () => {
     const d = rule('std'),
       next = swapRows(d, 2, 3);
@@ -189,13 +189,13 @@ describe('決まりの編集', () => {
     const left = setAssoc(rule('std'), 0, false);
     expect(fmt(build('2 ^ 3 ^ 2', left, 'rd').ans)).toBe('64');
   });
-  it('編集した決まりでも全手法が一致する', () => {
+  it('編集した規則でも全手法が一致する', () => {
     const d = setAssoc(swapRows(rule('std'), 0, 3), 0, true);
     for (const src of ['1 + 2 * 3 - 4', '2 ^ 3 + 1', '-2 + 3', '(1 - 2) - 3']) {
       expect(new Set(METHODS.map((m) => sexpr(build(src, d, m.id)))).size, src).toBe(1);
     }
   });
-  it('保存した決まりを確かめる', () => {
+  it('保存した規則を確かめる', () => {
     expect(checkRule(swapRows(rule('std'), 0, 1))?.id).toBe('custom');
     expect(checkRule(null)).toBeNull();
     expect(checkRule({ rank: [['+']], right: [] })).toBeNull();

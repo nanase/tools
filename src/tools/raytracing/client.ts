@@ -213,7 +213,7 @@ function change(drag = false): void {
 function syncRows(): void {
   const kind = kind$.value,
     integ = Number(integ$.value);
-  G.setOff('ls', kind === 'point' || kind === 'sky', kind === 'point' ? '点では使いません' : '空では使いません');
+  G.setOff('ls', kind === 'point' || kind === 'sky', kind === 'point' ? '点光源では使いません' : '空では使いません');
   rr$.setOff(integ === INTEG.WHITTED, 'ウィッテッド式では使いません');
   minis.forEach((b, i) => {
     b.disabled = MINI_B[i] > V.mb;

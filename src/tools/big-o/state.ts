@@ -17,7 +17,7 @@ export interface Item {
 export const MAX = 8;
 /** 取り消せる回数 */
 const PAST = 100;
-/** 式を変える・足す・外す前の一覧と、選んでいた式。Item は書き換えずに作り直すので、並びだけを控える */
+/** 式を変える・足す・外す前の一覧と、選んでいた式。Item は書き換えずに作り直すので、並びだけを保存する */
 const past: { items: Item[]; sel: number }[] = [];
 export const canUndo = (): boolean => past.length > 0;
 function keep(): void {

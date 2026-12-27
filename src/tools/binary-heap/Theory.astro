@@ -59,7 +59,7 @@ const ONL =
 <div class="eqs"><math display="block"><mrow><mi>A</mi><mo stretchy="false">[</mo><mi>parent</mi><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>≥</mo><mi>A</mi><mo stretchy="false">[</mo><mi>i</mi><mo stretchy="false">]</mo></mrow></math></div>
 
 <h3>木を配列に入れる</h3>
-<p>上の段から順に配列へ並べると、親と子の位置は添字の計算で求まります。子へのポインタは要りません <Cite n={3} />。</p>
+<p>上の段から順に配列へ並べると、親と子の位置は添字の計算で求まります。子へのポインタは必要ありません <Cite n={3} />。</p>
 <div class="eqs"><math display="block"><mrow><mi>parent</mi><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">⌊</mo><mo stretchy="false">(</mo><mi>i</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn><mo stretchy="false">⌋</mo><mspace width="1.2em"/><mi>left</mi><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn><mi>i</mi><mo>+</mo><mn>1</mn><mspace width="1.2em"/><mi>right</mi><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn><mi>i</mi><mo>+</mo><mn>2</mn></mrow></math></div>
 <p>記号: <math><mi>i</mi></math> は 0 から数える添字です。</p>
 
@@ -82,10 +82,10 @@ const ONL =
 <p>配列に入れず、子へのポインタで木をつなぐヒープです。木どうしのマージが速いので、追加も取り出しもマージで作れます。</p>
 <ul class="tl">
   <li>左傾ヒープ: どの要素でも左の子のほうが右の子より高い。右の枝が短いので、右の枝どうしをマージする <Cite n={5} /></li>
-  <li>スキューヒープ: 高さを覚えず、マージのたびに左右の子を入れ替える。1 回は遅くても、続けると対数に収まる <Cite n={6} /></li>
+  <li>スキューヒープ: 高さを保存せず、マージのたびに左右の子を入れ替える。1 回は遅くても、続けると対数に収まる <Cite n={6} /></li>
   <li>二項ヒープ: 大きさが 2 のべきの木を、大きさごとに 1 本ずつ持つ。追加は 2 進数の繰り上がりと同じ動きになる <Cite n={7} /></li>
   <li>ペアリングヒープ: 根どうしを比べて負けたほうを子にするだけ。取り出しのときに、子を 2 個ずつつないでまとめる <Cite n={8} /></li>
-  <li>フィボナッチヒープ: 追加は根の列に足すだけで、つなぐ作業を取り出しまで遅らせる。値の変更は切り離すだけで済む <Cite n={10} /></li>
+  <li>フィボナッチヒープ: 追加は根の列に加えるだけで、つなぐ処理を取り出しまで遅らせる。値の変更は切り離すだけで済む <Cite n={10} /></li>
 </ul>
 
 <h3>計算量</h3>
@@ -115,7 +115,7 @@ const ONL =
   <li>移動は要素かポインタを書き込んだ回数で、交換は 1 回と数える</li>
   <li>確認は根か末尾を読む 1 回を比較に含める</li>
   <li>値の変更は根に近づく向きに変える。変える場所はわかっているものとし、探す回数は数えない</li>
-  <li>二項ヒープの確認は最良の根を覚えず、根を全部見る</li>
+  <li>二項ヒープの確認は最良の根を記録せず、根を全部見る</li>
   <li>格納とソートの回数は工程ごとに 0 から数える</li>
   <li>二項・ペアリング・フィボナッチヒープのまとめて構築は 1 個ずつ追加と同じ手順にする</li>
   <li>操作の表の回数は 31 要素の状態から 1 回実行したときの 24 通りのデータの平均。償却の操作は 31 回続けた 1 回あたり</li>

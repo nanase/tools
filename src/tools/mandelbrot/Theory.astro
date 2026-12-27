@@ -42,7 +42,7 @@ const FAM: [string, string, number?][] = [
   </tbody>
 </table></div>
 <ul class="tl">
-  <li>式のパッド: 掛ける前の <math set:html={`${absFixed('<mi>x</mi>')}<mo>,</mo>${absFixed('<mi>y</mi>')}`} /> と、掛けた後の <math set:html={absFixed('<mi>Re</mi>')} /> を割合 <math><mi>t</mi></math> で混ぜる</li>
+  <li>式のパッド（四隅に種類を置いた四角い図）: 掛ける前の <math set:html={`${absFixed('<mi>x</mi>')}<mo>,</mo>${absFixed('<mi>y</mi>')}`} /> と、掛けた後の <math set:html={absFixed('<mi>Re</mi>')} /> を割合 <math><mi>t</mi></math> で混ぜる</li>
   <li>混ぜ方: <math set:html={`<mi>x</mi><mo>+</mo><mi>t</mi>${parFixed(`${absFixed('<mi>x</mi>')}<mo>−</mo><mi>x</mi>`)}`} />。負の値は <math><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mn>2</mn><mi>t</mi><mo stretchy="false">)</mo></math> 倍に縮み、<math><mi>t</mi><mo>≈</mo><mn>0.5</mn></math> で図の大部分が黒</li>
   <li>ジュリア集合: <math><mi>c</mi></math> を固定し、<math set:html={symMi('z', '0')} /> を画素の点にして同じ式を繰り返す</li>
 </ul>
@@ -73,7 +73,7 @@ const FAM: [string, string, number?][] = [
   <math display="block" set:html={`${absFixed(`${symMi('Z', 'm')}<mo>+</mo><mi>δ</mi>`)}<mo>&lt;</mo>${absFixed('<mi>δ</mi>')}<mspace width="0.6em"/><mo>⇒</mo><mspace width="0.6em"/><mi>δ</mi><mo>←</mo>${symMi('Z', 'm')}<mo>+</mo><mi>δ</mi><mo>,</mo><mspace width="0.4em"/><mi>m</mi><mo>←</mo><mn>0</mn>`} />
 </div>
 <ul class="tl">
-  <li>差が基準の値より大きくなると、単精度の差では足りない。今の値を差にして、基準の 0 番目から続ける<Cite n={4} /></li>
+  <li>差が基準の値より大きくなると、単精度では桁が足りない。今の値を新しい差とみなし、基準の軌道の先頭から続ける<Cite n={4} /></li>
   <li>基準の軌道の終わり（基準が発散した位置）に着いたときも同じ</li>
 </ul>
 
@@ -100,7 +100,7 @@ const FAM: [string, string, number?][] = [
 <Refs>
   <Ref for="マンデルブロ集合">B. B. Mandelbrot, “Fractal aspects of the iteration of z → λz(1 − z) for complex λ and z,” <i>Annals of the New York Academy of Sciences</i>, vol. 357, pp. 249–259, 1980</Ref>
   <Ref for="バーニングシップ">M. Michelitsch and O. E. Rössler, “The ‘burning ship’ and its quasi-Julia sets,” <i>Computers &amp; Graphics</i>, vol. 16, no. 4, pp. 435–438, 1992</Ref>
-  <Ref for="摂動法による深い拡大">K. I. Martin, “SuperFractalThing Maths,” 2013</Ref>
+  <Ref for="摂動法による高倍率の拡大">K. I. Martin, “SuperFractalThing Maths,” 2013</Ref>
   <Ref for="基準の先頭へ戻す（リベース）">Zhuoran, “Another solution to perturbation glitches,” fractalforums.org, 2021</Ref>
   <Ref for="絶対値の差・トリコーン・セルティック・バッファロー">C. Heiland-Allen, “Deep zoom theory and practice,” <a href="https://mathr.co.uk/blog/" target="_blank" rel="noopener">mathr.co.uk</a>, 2021</Ref>
   <Ref for="摂動法の手法の一覧">R. Munafo, “<a href="https://www.mrob.com/pub/muency/perturbationmethods.html" target="_blank" rel="noopener">Perturbation methods</a>,” <i>Mu-Ency</i></Ref>

@@ -129,7 +129,7 @@ export function drawBars(cv: HTMLCanvasElement, r: Run, s: Shown, small: boolean
       h = hOf(a[i]);
     c.fillStyle = kd ? C.ch1 : C.ch2;
     c.fillRect(x(i), H - h, w(i), h);
-    /* バーが細いと色が見えないので、足もとに印を付ける */
+    /* バーが細いと色が見えないので、バーの下端にマークを付ける */
     if (bw < 3) {
       c.fillStyle = C.ac;
       c.fillRect(x(i) - 1, H - 4, w(i) + 2, 4);

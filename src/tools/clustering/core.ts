@@ -60,7 +60,7 @@ export interface Cen {
   c: number;
   t?: 'ring' | 'small';
 }
-/** 図の中の札（大きい図だけ）。dx・dy は点からのずれ [px]。ry があれば箱の座標でもずらす */
+/** 図の中のラベル（大きい図だけ）。dx・dy は点からのずれ [px]。ry があれば箱の座標でもずらす */
 export interface Tag {
   x: number;
   y: number;
@@ -68,7 +68,7 @@ export interface Tag {
   c?: number;
   dx?: number;
   dy?: number;
-  /** 箱の座標でのずれ（円や楕円の上に出す札） */
+  /** 箱の座標でのずれ（円や楕円の上に出すラベル） */
   ry?: number;
 }
 /** 点の種類: 1 大きい、2 小さい、3 ノイズ（×） */
@@ -96,7 +96,7 @@ export interface Frame {
   tag?: Tag[];
   /** cen の重心の領域を塗る */
   reg?: boolean;
-  /** 固有ベクトルの軸の札の濃さ */
+  /** 固有ベクトルの軸のラベルの濃さ */
   ax?: number;
   /** 階層: ここまでの結合の回数 */
   m?: number;

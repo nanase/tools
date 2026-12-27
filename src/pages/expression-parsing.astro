@@ -17,7 +17,7 @@ const METHOD_LIST = METHODS.map((m) => ({ id: m.id, name: m.name, ex: m.ex }));
 const RULE_LIST = RULES.map((r) => ({ id: r.id, name: r.name }));
 ---
 <ToolLayout id="expression-parsing">
-  <Fragment slot="desc">文字で書いた式を、計算する順序がわかる木に組み立てる処理です。同じ式でも演算子の順位の決まりが変わると、木の形と答えが変わります。</Fragment>
+  <Fragment slot="desc">文字で書いた式を、計算する順序がわかる木に組み立てる処理です。同じ式でも演算子の順位の規則が変わると、木の形と答えが変わります。</Fragment>
 
   <div class="tgrid" id="ep" data-mode="one">
     <Panel hid="hd-fig" title={name} class="a-fig" fixed>
@@ -45,7 +45,7 @@ const RULE_LIST = RULES.map((r) => ({ id: r.id, name: r.name }));
       <div class="ptab ep-row"><ParamRow d={SPEED} /></div>
     </Panel>
 
-    <Panel hid="hd-mat" title="式と決まりの答え" class="a-mat">
+    <Panel hid="hd-mat" title="式と規則ごとの答え" class="a-mat">
       <Seg slot="aux" id="ep-tbl" label="表の内容" choices={[['ans', '答え'], ['steps', '手順の数']]} value="ans" />
       {/* 表の中身は右上のボタンで入れ替える（表示の切り替え）ので検査から外す（design/page.md） */}
       <div class="ep-mw" data-shift="ok"><table class="ep-mt" id="ep-mx"></table></div>
@@ -54,7 +54,7 @@ const RULE_LIST = RULES.map((r) => ({ id: r.id, name: r.name }));
 
     <Panel hid="hd-cmp" title="計算結果" class="a-cmp">
       <div class="ep-rtw"><table class="ep-rk">
-        <thead><tr><th class="l" id="ep-rkh">決まり</th><th>答え</th><th>手順</th><th>比較</th><th>スタックの最大</th><th>読み直した字句</th><th>木の段数</th></tr></thead>
+        <thead><tr><th class="l" id="ep-rkh">規則</th><th>答え</th><th>手順</th><th>比較</th><th>スタックの最大</th><th>読み直した字句</th><th>木の段数</th></tr></thead>
         <tbody id="ep-rkb"></tbody>
       </table></div>
     </Panel>
@@ -72,12 +72,12 @@ const RULE_LIST = RULES.map((r) => ({ id: r.id, name: r.name }));
           {METHOD_LIST.map((m) => <button type="button" class="chip" data-v={m.id} aria-pressed="false" title={m.ex}>{m.name}</button>)}
         </div>
         <div class="ptab ep-row" id="ep-byw" hidden>
-          <ChoiceRow k="by" name="比較の対象" choices={[['rule', '決まり'], ['method', '手法']]} value="rule" />
+          <ChoiceRow k="by" name="比較の対象" choices={[['rule', '規則'], ['method', '手法']]} value="rule" />
         </div>
       </Panel>
     </div>
     <div class="col">
-      <Panel hid="hd-rule" title="決まり" class="a-rule">
+      <Panel hid="hd-rule" title="規則" class="a-rule">
         <div class="chips" id="ep-rule">
           {RULE_LIST.map((r) => <button type="button" class="chip" data-v={r.id} aria-pressed="false">{r.name}</button>)}
         </div>

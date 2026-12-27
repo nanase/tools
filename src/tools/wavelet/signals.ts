@@ -7,7 +7,7 @@ import { gaussRetry, mulberry32 } from '@lib/num/rng';
 export type Sig = 'doppler' | 'blocks' | 'bumps' | 'heavisine' | 'chirp' | 'click';
 export const SIGS: readonly (readonly [Sig, string])[] = [
   ['doppler', 'ドップラー'],
-  ['blocks', '段'],
+  ['blocks', '階段状'],
   ['bumps', '山'],
   ['heavisine', '不連続のある正弦波'],
   ['chirp', 'チャープ'],

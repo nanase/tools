@@ -217,7 +217,7 @@ export const STEPS: readonly HowStep[] = [
     anim: 4,
   },
   {
-    h: 'x と y の独立',
+    h: 'x と y の独立性',
     fig: svg(free),
     p: 'x がどの値でも y の散らばり方が同じなら、x と y は独立です。',
     anim: 4,

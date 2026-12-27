@@ -92,7 +92,7 @@ export const KINDS: readonly { name: string; scenes: readonly SceneDef[] }[] = [
     name: '光る金属',
     scenes: [
       { id: 'metal', name: '朝の台所', alt: '灯りの揺れる台所に並ぶ、やかんと銅の鍋とボウル' },
-      { id: 'workshop', name: '作業台', alt: '灯りの揺れる鋼の作業台に並ぶ、歯車とボルトとばね' },
+      { id: 'workshop', name: '作業台', alt: '揺れる灯りの下で鋼の作業台に並ぶ、歯車とボルトとばね' },
       { id: 'ball', name: '球と波板', alt: '灯りが映る波板の床と金属の球' },
     ],
   },
@@ -115,8 +115,8 @@ const CAP0: Record<Method, string> = {
 };
 const MORE: Record<Method, readonly Step[]> = {
   none: [['サンプル点', '中心の 1 点', '拡大した画素（白い丸は色を決める点）', 'loupe']],
-  ssaa: [['サンプル点', '1 画素に N 点', '1 画素に N 点、どの点でも色を計算', 'loupe']],
-  msaa: [['覆う範囲', '縁だけ細かく', '点は覆うかどうかの判定、× は色を計算する位置、数字は計算の回数', 'loupe']],
+  ssaa: [['サンプル点', '1 画素に N 点', '1 画素に N 点、すべての点で色を計算', 'loupe']],
+  msaa: [['覆う範囲', '縁だけ細かく', '点は覆われているかを調べる位置、× は色を計算する位置、数字は計算の回数', 'loupe']],
   fxaa: [
     ['明るさ', '白黒にする', '明るさだけにした映像', 'luma'],
     ['縁を探す', '明るさの差', '明るさの差が大きい画素（桃色が濃いほど強くぼかす）', 'edge'],
@@ -171,7 +171,7 @@ export function cost(m: Method, n: number, shades?: number): { shade: string; me
 /** 計算結果の補足 */
 export const COST_NOTE: Record<Method, string> = {
   none: '画素の中心の 1 点だけ',
-  ssaa: '標本点の数だけ',
+  ssaa: 'サンプル点の数だけ',
   msaa: '縁の画素だけ増える',
   fxaa: '描いた後に縁を探す',
   smaa: '描いた後に縁の形を見る',

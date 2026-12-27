@@ -11,13 +11,13 @@ const note =
   '初期データ: E. Alpaydin, C. Kaynak, Optical Recognition of Handwritten Digits, UCI Machine Learning Repository, 1998（DOI 10.24432/C50P49, CC BY 4.0）を 16×16 に縮小';
 ---
 <ToolLayout id="handwriting" note={note}>
-  <Fragment slot="desc">手書きの文字を学習させて見分けるようすを見ます。平均・重み・近傍の 3 方式が同じ学習データから学びます。</Fragment>
+  <Fragment slot="desc">手書きの文字を学習させて認識する様子を見ます。平均・重み・近傍の 3 方式が同じ学習データから学習します。</Fragment>
 
   <div class="tgrid hw-grid" id="hw">
     <Panel hid="hd-pad" title="手書き" class="hw-a-pad">
       <button slot="aux" type="button" class="tg" id="hw-undo" disabled>取り消し</button>
       <button slot="aux" type="button" class="tg" id="hw-clear">クリア</button>
-      <div class="hw-pad"><canvas id="hw-cv" width="512" height="512" aria-label="手書きの升目"></canvas></div>
+      <div class="hw-pad"><canvas id="hw-cv" width="512" height="512" aria-label="手書きのマス目"></canvas></div>
       <div class="hw-teach">
         <span class="hw-rl">正解</span>
         {/* 文字を足すと増える（利用者が足した数で行数が決まる） */}

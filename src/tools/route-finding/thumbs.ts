@@ -88,7 +88,7 @@ export class Thumbs {
     cost.classList.toggle('rtf-long', isLonger(r, results.dijkstra));
   }
 
-  /** 選んでいる探し方の印 */
+  /** 選んでいる探し方のマーク */
   select(how: Method): void {
     for (const [m] of METHODS) $(`#rtf-t-${m}`).setAttribute('aria-pressed', String(m === how));
   }

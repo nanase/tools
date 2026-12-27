@@ -2,15 +2,15 @@
 import type { Metric } from './network';
 import type { Method, Result } from './search';
 
-export const NO_ROUTE = '目的地へ着く道がありません。';
+export const NO_ROUTE = '目的地に着く経路がありません。';
 
 /** 選んだ探し方の 1 行の説明 */
 export function describe(how: Method, metric: Metric, weight: number): string {
   const time = metric === 'time';
   if (how === 'dijkstra')
     return time
-      ? '出発点から早く着ける順に確定すると、最短時間の道が必ず見つかります。'
-      : '出発点から近い順に確定すると、最短の道が必ず見つかります。';
+      ? '出発点から早く着ける順に確定すると、最短時間の経路が必ず見つかります。'
+      : '出発点から近い順に確定すると、最短経路が必ず見つかります。';
   if (how === 'bi') return '出発点と目的地の両側から確定します。';
   if (how === 'greedy') return '目的地への直線距離だけで順番を決めるので、最短とは限りません。';
   if (how === 'bfs') return '道の本数だけで順番を決めるので、最短とは限りません。';

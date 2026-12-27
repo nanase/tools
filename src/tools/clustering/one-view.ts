@@ -68,7 +68,7 @@ export function createOneView(c: OneViewCtx) {
     s.append(i, t);
     host.append(s);
   }
-  /* 大きさの行の数はクラスタの数で変わり、下の枠が動く。出せる最大（8 個とその他）の高さを取っておく */
+  /* 大きさの行の数はクラスタの数で変わり、下のパネルが動く。表示する最大（8 個とその他）の高さを取っておく */
   reserveHeight($('#o-sz'), [Array.from({ length: 9 }, (_, i) => szRow(i < 8 ? i : -1, 1, '100,000')).join('')], {
     html: true,
   });

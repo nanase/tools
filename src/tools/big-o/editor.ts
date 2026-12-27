@@ -1,4 +1,4 @@
-/** 式の編集欄。部品をドラッグするか押して、式の空き・横・右上・上にはめる */
+/** 式の編集欄。部品をドラッグするか押して、式の空欄・横・右上・上にはめる */
 import { $, $$ } from '@lib/ui/dom';
 import { bump, type Entry, entered, places, press } from './entry';
 import { type E, find, hasHole, hole, kids, remove, swap } from './expr';
@@ -56,7 +56,7 @@ export function mountEditor(): void {
   let held: Held | null = null,
     heldKey = '',
     spots: Spot[] = [],
-    /** 指している場所の印。'out' は、離すと式から外れる所 */
+    /** ポインタの位置のマーク。'out' は、離すと式から外れる位置 */
     hot = '',
     /** 選んだ部品の id。0 なら選んでいない */
     pick = 0,
@@ -113,7 +113,7 @@ export function mountEditor(): void {
   function hint(): string {
     if (S.pv) return span('はめると') + math(S.pv);
     const e = cur().e;
-    if (hasHole(e)) return span(held ? 'はめる場所を選んでください。' : '空きに部品をはめてください。');
+    if (hasHole(e)) return span(held ? 'はめる場所を選んでください。' : '空欄に部品をはめてください。');
     if (held) return heldKey ? span('はめる場所を選んでください。') : TIPS;
     if (entry) return span('数字を入力してください。');
     const p = plain(e);
@@ -336,7 +336,7 @@ export function mountEditor(): void {
       open();
       return;
     }
-    /* 選んだ空きか最初の空きに入れる。空きがなければ、選んだ部品を置き換えるか包む */
+    /* 選んだ空欄か最初の空欄に入れる。空欄がなければ、選んだ部品を置き換えるか包む */
     const to = p?.t === 'hole' ? p : (firstHole(e) ?? p);
     if (to) {
       put(place(e, heldTile(t), { k: to.t === 'hole' ? 'fill' : 'on', id: to.id }), t.k);

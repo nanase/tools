@@ -1,5 +1,5 @@
 /**
- * ディクショナリのページの模型。操作の列を実行して、1 手ごとのコマを記録する。図と音は記録を再生する。
+ * ディクショナリのページのモデル。操作の列を実行して、1 手ごとのコマを記録する。図と音は記録を再生する。
  * 調べた回数は読んだ場所（空きの場所・列のノード・項目）の数、移動はキーを書き直した数である。回数は工程ごとに 0 から数える。
  * 表の大きさは 2 のべき乗で、番号はハッシュの下位のビットで決める
  */
@@ -53,7 +53,7 @@ export const DEFS: readonly Def[] = [
   },
   {
     id: 'compact',
-    name: '入れた順を保つ辞書',
+    name: '挿入順を保つ辞書',
     kind: 'compact',
     seq: 'py',
     load: 2 / 3,
@@ -76,7 +76,7 @@ export interface BigO {
   add: readonly [string, string];
   find: readonly [string, string];
   del: readonly [string, string];
-  /** 入れた順に取り出せるか */
+  /** 挿入順に取り出せるか */
   ord: string;
 }
 const O1 = 'O(1)',
@@ -92,12 +92,12 @@ export const BIG_O: Record<Kind, BigO> = {
 };
 const HOW: Record<string, Record<OpKey, string>> = {
   chain: { add: '番号の列の最後へつなぐ', find: '番号の列を前から比べる', del: '列から外す' },
-  lin: { add: '埋まっていれば隣へ', find: '空きまで隣へ進む', del: '削除済みの印を置く' },
-  quad: { add: '1・2・3 … と間を広げて進む', find: '空きまで同じ順に進む', del: '削除済みの印を置く' },
-  dbl: { add: '2 つ目のハッシュの歩幅で進む', find: '空きまで同じ歩幅で進む', del: '削除済みの印を置く' },
+  lin: { add: '埋まっていれば隣へ', find: '空きまで隣へ進む', del: '削除済みマークを置く' },
+  quad: { add: '1・2・3 … と間を広げて進む', find: '空きまで同じ順に進む', del: '削除済みマークを置く' },
+  dbl: { add: '2 つ目のハッシュの歩幅で進む', find: '空きまで同じ歩幅で進む', del: '削除済みマークを置く' },
   robin: { add: '距離の短いキーと入れ替えて進む', find: '距離が逆転したら打ち切り', del: '後ろのキーを詰める' },
   cuckoo: { add: '埋まっていれば前のキーを追い出す', find: '2 か所だけ見る', del: '2 か所のどちらかを消す' },
-  compact: { add: '項目は最後へ、番号を表へ', find: '番号の表から項目へ', del: '番号に印、項目を空ける' },
+  compact: { add: '項目は最後へ、番号を表へ', find: '番号の表から項目へ', del: '番号にマーク、項目を空ける' },
   list: { add: '最後へつなぐ', find: '前から全部比べる', del: '消して後ろを詰める' },
 };
 export const howOf = (d: Def, k: OpKey): string => HOW[d.kind === 'open' ? d.seq : d.kind][k];
@@ -290,11 +290,11 @@ export function probeSeq(seq: Seq, h: number, k: string, m: number): (i: number)
 }
 
 /* ---------- コマ ---------- */
-/** 削除済みの印（開番地法の表） */
+/** 削除済みマーク（開番地法の表） */
 export const TOMB = '#';
 /** 場所の番地。[表, 番号] か [表, 番号, 列の何番目]。表 'E' は項目の列 */
 export type Addr = readonly (number | 'E')[];
-/** 表の中身: 開番地法とカッコウはキーか null か TOMB、チェイン法はキーの列、入れた順の辞書は項目の番号（-1 空き、-2 削除済み） */
+/** 表の中身: 開番地法とカッコウはキーか null か TOMB、チェイン法はキーの列、挿入順の辞書は項目の番号（-1 空き、-2 削除済み） */
 export type Cellv = string | null | string[] | number;
 export interface Counts {
   /** 調べた回数 */
@@ -859,7 +859,7 @@ export function runTrace(def: Def, ops: StageOps, opt: Opt): Trace {
 export interface Shape {
   /** キーの数 */
   n: number;
-  /** 削除済みの印の数 */
+  /** 削除済みマークの数 */
   tomb: number;
   /** キーごとの見つけるまでに調べる回数 */
   cost: ReadonlyMap<string, number>;

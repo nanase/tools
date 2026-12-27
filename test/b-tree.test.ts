@@ -111,7 +111,7 @@ describe('充填率', () => {
 });
 
 describe('B*木', () => {
-  it('根だけ枠が広く、分けたときに下限を満たす', () => {
+  it('根だけ容量が大きく、分けたときに下限を満たす', () => {
     expect(run('bs', 8, 'rand', 15, 1).t).toMatchObject({ maxK: 7, minK: 4, rootK: 8 });
     expect(run('bs', 4, 'rand', 15, 1).t).toMatchObject({ maxK: 3, minK: 2, rootK: 4 });
     expect(run('bs', 3, 'rand', 15, 1).t).toMatchObject({ maxK: 2, minK: 1, rootK: 2 });
@@ -146,7 +146,7 @@ describe('検索と範囲', () => {
       if (id !== 'be') expect(got).toEqual(sorted(got));
     }
   });
-  it('B+木の範囲は途中のノードへ戻らない', () => {
+  it('B+木の範囲は内部ノードへ戻らない', () => {
     const { t } = run('bp', 4, 'rand', 63, 3),
       b = run('b', 4, 'rand', 63, 3).t;
     expect(t.frames.slice(t.starts[2], t.starts[3]).some((f) => f.say === '親へ')).toBe(false);
@@ -205,7 +205,7 @@ describe('種類ごとの違い', () => {
     expect(e.totals[0].r).toBeLessThan(b.totals[0].r);
     expect(endOf(e, 0).N.some((v) => v && v.buf.length > 0)).toBe(true);
   });
-  it('Bε木は消す印のあとに検索しても見つからない', () => {
+  it('Bε木は削除マークの後に検索しても見つからない', () => {
     const keys = makeKeys('rand', 63, 1),
       k = keys[5],
       t = runTrace(def('be'), 4, [
@@ -218,7 +218,7 @@ describe('種類ごとの違い', () => {
         [],
       ]);
     const says = t.frames.slice(t.starts[1], t.starts[2]).map((f) => f.say);
-    expect(says.some((s) => s === `バッファに消す印: ${k} なし` || s === `${k} なし`)).toBe(true);
+    expect(says.some((s) => s === `バッファに削除マーク: ${k} なし` || s === `${k} なし`)).toBe(true);
     expect(says).not.toContain(`${k} を発見`);
   });
   it('空で解放は半分で併合より書き込みが少なく、B+木だけに効く', () => {

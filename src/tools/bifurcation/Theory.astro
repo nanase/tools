@@ -53,7 +53,7 @@ const xn1 = '<msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub>'
   </tbody>
 </table></div>
 <ul class="tl">
-  <li>クモの巣図: 曲線 <math><mi>y</mi><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></math> へ縦、対角線 <math><mi>y</mi><mo>=</mo><mi>x</mi></math> へ横<Cite n={9} /></li>
+  <li>クモの巣図: 曲線 <math><mi>y</mi><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></math> まで縦に、対角線 <math><mi>y</mi><mo>=</mo><mi>x</mi></math> まで横に線を引くことを繰り返す<Cite n={9} /></li>
   <li>分岐図: 過渡状態を除いた <math><msub><mi>x</mi><mi>n</mi></msub></math> を <math><mi>r</mi></math> ごとに縦に並べて描く<Cite n={1} /></li>
 </ul>
 
@@ -90,7 +90,7 @@ const xn1 = '<msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub>'
 <h3>窓</h3>
 <ul class="tl">
   <li>周期 3 の窓は <math><mi>r</mi><mo>=</mo><mn>1</mn><mo>+</mo><mn>2</mn><msqrt><mn>2</mn></msqrt></math> = <Fragment set:html={f(W3, 9)} /> の接線分岐で始まる<Cite n={8} /></li>
-  <li>手前は間欠性（周期 3 に近い動きとカオスの交代）<Cite n={9} /></li>
+  <li>窓の手前では、周期 3 に近い動きとカオスが交互に現れる（間欠性）<Cite n={9} /></li>
   <li>周期 3 があればすべての周期がある<Cite n={7} /></li>
   <li>窓の並びはロジスティックと正弦で同じ<Cite n={6} /></li>
 </ul>
@@ -100,8 +100,8 @@ const xn1 = '<msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub>'
   <thead><tr><th>写像</th><th>集積点</th><th><math><msub><mi>δ</mi><mn>9</mn></msub></math></th><th>見どころ</th></tr></thead>
   <tbody>
     <tr><th>4 次</th><td class="num"><Fragment set:html={f(Q.rInf, 7)} /></td><td class="num"><Fragment set:html={f(Q.delta[9], 4)} /></td><td>δ が大きく、枝が速く細かくなる</td></tr>
-    <tr><th>3 次</th><td class="num"><Fragment set:html={f(K.rInf, 7)} /></td><td class="num"><Fragment set:html={f(K.delta[9], 4)} /></td><td>対称の破れと合体</td></tr>
-    <tr><th>ガウス</th><td class="num"><Fragment set:html={f(G.rInf, 7).replace('-', '−')} /></td><td class="num"><Fragment set:html={f(G.delta[9], 4)} /></td><td>泡（周期倍分岐が戻る）</td></tr>
+    <tr><th>3 次</th><td class="num"><Fragment set:html={f(K.rInf, 7)} /></td><td class="num"><Fragment set:html={f(K.delta[9], 4)} /></td><td>対称性の破れと、2 つのカオスの合体</td></tr>
+    <tr><th>ガウス</th><td class="num"><Fragment set:html={f(G.rInf, 7).replace('-', '−')} /></td><td class="num"><Fragment set:html={f(G.delta[9], 4)} /></td><td>泡（分岐した枝がまた合流する）</td></tr>
     <tr><th>リッカー</th><td class="num"><Fragment set:html={f(Rk.rInf, 7)} /></td><td class="num"><Fragment set:html={f(Rk.delta[9], 4)} /></td><td>個体数のモデル</td></tr>
   </tbody>
 </table></div>
@@ -110,7 +110,7 @@ const xn1 = '<msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub>'
   <li>3 次: <math><mi>r</mi><mo>=</mo><mn>1</mn></math> で 0 が不安定になり、正と負の 2 つに分かれる（<math><msub><mi>x</mi><mn>0</mn></msub></math> の符号で決まる）。<math><mi>r</mi><mo>=</mo><mn>3</mn><msqrt><mn>3</mn></msqrt><mo>/</mo><mn>2</mn></math> で 2 つのカオスが 1 つになる。<math><mi>r</mi><mo>=</mo><mn>3</mn></math> は <math><mi>x</mi><mo>=</mo><mn>2</mn><mi>cos</mi><mi>θ</mi></math> で <math><mi>θ</mi><mo>→</mo><mn>3</mn><mi>θ</mi></math>（<math><mi>λ</mi><mo>=</mo><mi>ln</mi><mn>3</mn></math>）</li>
   <li>ガウス: 左から周期倍分岐でカオスへ進み、右で逆にたどって戻る<Cite n={12} />。<math><mi>β</mi></math> が −1 に近いと、 <math><msub><mi>x</mi><mn>0</mn></msub></math> によって落ち着く先が 2 つに分かれる</li>
   <li>エノン: 2 次元の写像<Cite n={14} />。<math><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub></math> は <math><msub><mi>x</mi><mi>n</mi></msub></math> だけで決まらないので、クモの巣図の代わりに点 <math><mo stretchy="false">(</mo><msub><mi>x</mi><mi>n</mi></msub><mo>,</mo><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></math> を描く。<math><mi>λ</mi></math> は最大リアプノフ指数（<math><mi>a</mi></math> = 1.4 で <Fragment set:html={f(LH, 3)} />）。<math><mi>b</mi><mo>=</mo><mn>0</mn></math> なら 1 次元の 2 次写像</li>
-  <li>カオスニューロン: 減衰する膜電位 <math><mi>x</mi></math> から、出力 <math><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>tanh</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></math>（シグモイド）の分の不応性を引く<Cite n={15} />。<math><mi>a</mi></math> を動かすと周期とカオスが交互に並び、<math><mi>a</mi><mo>=</mo><mn>1</mn><mo>/</mo><mn>2</mn></math> を中心に左右対称</li>
+  <li>カオスニューロン: 膜電位 <math><mi>x</mi></math> は減衰しながら、出力 <math><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>tanh</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></math>（シグモイド）に比例する不応性の分だけ下がる<Cite n={15} />。<math><mi>a</mi></math> を動かすと周期とカオスが交互に並び、<math><mi>a</mi><mo>=</mo><mn>1</mn><mo>/</mo><mn>2</mn></math> を中心に左右対称</li>
   <li>リッカー: 魚の親と子の数のモデル<Cite n={13} />。極大の位置 <math><mi>x</mi><mo>=</mo><mn>1</mn><mo>/</mo><mi>r</mi></math> が <math><mi>r</mi></math> で動く。カオスでは 0 の近くまで減る年がある</li>
 </ul>
 

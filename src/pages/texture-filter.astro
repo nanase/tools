@@ -69,14 +69,14 @@ const longest = STEPS.reduce((a, s) => (s[2].length > a.length ? s[2] : a), '');
             <div class="ptab">
               <ChoiceRow k={`f${s.i}`} name="テクスチャフィルタ" sub="1 画素の色を決めるときに読むテクスチャの画素とその混ぜ方" layout="chips" value={s.f} choices={FILTERS} />
               <ChoiceRow k={`m${s.i}`} name="ミップマップ" sub="半分ずつ縮めた画像の組。遠い部分では小さな画像を読む" value={s.m} choices={[['0', 'なし'], ['1', 'あり']]} />
-              <ChoiceRow k={`a${s.i}`} name="異方性の倍率" sub="斜めに見た面の細長い範囲を分けて読む点の数の上限" value="16" choices={ANISO} />
+              <ChoiceRow k={`a${s.i}`} name="異方性の倍率" sub="斜めに見た面で、1 画素が覆う細長い範囲を最大で何点に分けて読むか" value="16" choices={ANISO} />
             </div>
           </div>
         ))}
       </div>
       <div class="ptab">
         <ChoiceRow k="course" name="コース" sub="走る道。切り替えるとスタート地点から走る" layout="chips" value={COURSE_NAMES[0][0]} choices={COURSE_NAMES.map(([v, name]) => [v, name])} />
-        <ChoiceRow k="px" name="画素の大きさ" sub="映像の 1 画素の幅。大きいほど遠くのちらつきが手前に来る" value="3" choices={PX} />
+        <ChoiceRow k="px" name="画素の大きさ" sub="映像の 1 画素の幅。大きいほど手前からちらつく" value="3" choices={PX} />
         <ChoiceRow k="tree" name="木" sub="道ばたに立てる木。木の画像にも同じフィルタを使う" value="1" choices={[['1', 'あり'], ['0', 'なし']]} />
         <ParamRow d={PITCH} />
       </div>
@@ -84,7 +84,7 @@ const longest = STEPS.reduce((a, s) => (s[2].length > a.length ? s[2] : a), '');
 
     <Panel hid="hd-out" title="計算結果" class="a-out">
       <dl class="metrics">
-        <div class="m m-main"><dt>1 画素で読むテクスチャの画素</dt><dd><span id="o-r">8</span><span class="m-sub sans hh" id="o-rs" data-ph="左 / 右">&nbsp;</span></dd></div>
+        <div class="m m-main"><dt>1 画素で読むテクスチャの画素数</dt><dd><span id="o-r">8</span><span class="m-sub sans hh" id="o-rs" data-ph="左 / 右">&nbsp;</span></dd></div>
         <div class="m m-wide"><dt>メモリ使用量</dt><dd><span id="o-mem">1.33</span><span class="u">倍</span><span class="m-sub sans">ミップマップなしとの比</span></dd></div>
       </dl>
     </Panel>

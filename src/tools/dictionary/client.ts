@@ -1,8 +1,8 @@
 /**
- * ディクショナリのページの入口。操作の列を先に記録し、再生で 1 手ずつ図と音へ出す。
+ * ディクショナリのページのエントリポイント。操作の列を先に記録し、再生で 1 手ずつ図と音へ出す。
  * 工程は追加・検索・削除の 3 つで、切り替えるとその工程を初めから再生する。
  * 表示は 単独（1 つの表）・比較（複数の表を同時に）・一覧（1 つの表と計算量の表）の 3 つ。
- * 再生と枠の組み立ては lib/algo/ds-page.ts が受け持つ
+ * 再生とパネルの組み立ては lib/algo/ds-page.ts が行う
  */
 
 import { DsPage } from '@lib/algo/ds-page';
@@ -156,7 +156,7 @@ function span(c: Cell): readonly [number, number] {
 }
 
 /* ---------- 描く ---------- */
-/** 工程のボタン: 選択中・回数・次に押すボタンの印 */
+/** 工程のボタン: 選択中・回数・次に押すボタンの表示 */
 function syncStages(): void {
   const one = page.mode !== 'cmp',
     c = page.cells[0];
@@ -223,7 +223,7 @@ function syncResults(): void {
   $('#o-tb').textContent = d.kind === 'open' || d.kind === 'compact' ? comma(z.tomb) : '–';
 }
 
-/* ---------- 操作の枠 ---------- */
+/* ---------- 操作のパネル ---------- */
 const avgs = new Map<string, Avg>();
 function avgOf(d: Def): Avg {
   const key = `${d.id}:${hashCh.value}:${growCh.value}`;
@@ -291,12 +291,12 @@ $('#dc-ops').addEventListener('click', (e) => {
 });
 
 /* ---------- 一覧の表 ---------- */
-/** 図に出しているデータ構造の行に印を付ける */
+/** 図に出しているデータ構造の行にマークを付ける */
 function markRow(): void {
   for (const b of $$('#dc-mx .ds-mr')) b.closest('tr')?.classList.toggle('dc-now', b.dataset.a === page.cur);
 }
 function buildMatrix(): void {
-  const head = `<thead><tr><th></th>${COLS.map(([k, t]) => `<th scope="col"><button type="button" class="ds-mh" data-k="${k}" title="データ構造を比較">${t}</button></th>`).join('')}<th scope="col">負荷率の<br>上限</th><th scope="col">入れた順</th><th scope="col" title="英単語 24 個を 8 通り試した検索 1 回の平均">検索の<br>調べた回数</th></tr></thead>`,
+  const head = `<thead><tr><th></th>${COLS.map(([k, t]) => `<th scope="col"><button type="button" class="ds-mh" data-k="${k}" title="データ構造を比較">${t}</button></th>`).join('')}<th scope="col">負荷率の<br>上限</th><th scope="col">挿入順</th><th scope="col" title="英単語 24 個を 8 通り試した検索 1 回の平均">検索の<br>調べた回数</th></tr></thead>`,
     body = DEFS.map((d) => {
       const o = BIG_O[d.kind];
       return `<tr><th scope="row"><button type="button" class="ds-mr" data-a="${d.id}">${d.name}</button></th>${COLS.map(([k]) => `<td><button type="button" class="ds-c${o[k][0] === 'O(n)' ? ' on' : ''}" data-a="${d.id}" data-k="${k}" title="${d.name}: ${k}">${bigO(o[k][0])}<small>最悪 ${bigO(o[k][1])}</small></button></td>`).join('')}<td class="ds-st">${loadText(d)}</td><td class="ds-st">${o.ord}</td><td class="ds-st">${avgOf(d).find.p.toFixed(1)}</td></tr>`;
