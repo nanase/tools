@@ -1,5 +1,5 @@
 /**
- * 1 本の細い回線を分け合う TCP の計算。パケットを 1 個ずつ、出来事の起きる順に進める。DOM には触れない。
+ * 1 本の細い回線を分け合う TCP の計算。パケットを 1 個ずつ、イベントの起きる順に進める。DOM には触れない。
  * 時間は秒、量はパケットの個数（1 個は 1,500 バイト）。同じ条件と操作なら同じ結果になる
  */
 import { mulberry32 } from '@lib/num/rng';
@@ -35,7 +35,7 @@ export interface Pkt {
   done: boolean;
   /** 後から送った分の確認が先に届いた数 */
   dup: number;
-  /* 配達の速さを測るための控え（BBR） */
+  /* 配送レートを測るための記録（BBR） */
   dlv: number;
   dlvT: number;
   first: number;
@@ -106,7 +106,7 @@ export interface Cond {
   cap: number;
 }
 
-/** 移り変わりの記録 1 点 */
+/** 送れる数の推移の記録 1 点 */
 export interface Sample {
   t: number;
   /** 送り手の場所ごとの、届いた速さ [Mbps] と cwnd。いなければ -1 */

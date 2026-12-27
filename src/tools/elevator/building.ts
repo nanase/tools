@@ -115,7 +115,7 @@ export function addCar(m: Mesh, glass: Mesh, car: Car, over: number, floors: num
   for (const x of [mid - open, mid + open]) m.box(HERE, [x - 0.06, x + 0.06, -0.02, 0.05], z, zt, c.frame);
 }
 
-/** 呼び出しに応えて来る箱の、行く向きを示す灯り */
+/** 呼び出しに応えて来る箱の、行く向きを示すランプ */
 export function addLamps(m: Mesh, l: Lift, { c }: Palette): void {
   const s = 0.5,
     y = -0.3;
@@ -129,7 +129,7 @@ export function addLamps(m: Mesh, l: Lift, { c }: Palette): void {
   }
 }
 
-/** 人。自分の頭の上には印を出す */
+/** 人。自分の頭の上には目印を出す */
 export function addPerson(m: Mesh, x: number, y: number, z: number, wear: RGB, you: boolean, { c }: Palette): void {
   const at = placed(x, y, 1, 0);
   m.post(at, 0, 0, 0.36, z + 0.02, z + 1.2, wear, 7, 0.24);

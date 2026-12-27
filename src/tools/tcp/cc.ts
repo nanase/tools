@@ -10,7 +10,7 @@ export interface Host {
   /** 届いたと確認できた数 */
   dlv: number;
 }
-/** 確認の届いたパケットの控え */
+/** 確認応答の届いたパケットの記録 */
 export interface Sent {
   sent: number;
   /** 送ったときの、届いた数・最後に届いた時刻・測り始めの時刻 */

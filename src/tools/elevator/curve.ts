@@ -59,7 +59,7 @@ export class Curve {
     this.listen();
   }
 
-  /** ビルか人の流れが変わったら計算し直し、来る人だけなら印を動かす */
+  /** ビルか人の流れが変わったら計算し直し、来る人だけなら目印を動かす */
   set(s: Setup): void {
     const old = this.setup;
     this.setup = s;
@@ -95,7 +95,7 @@ export class Curve {
   private listen(): void {
     const { canvas } = this;
     let on = false,
-      /** 指が触れた所。値を変え始めたら null */
+      /** タッチした位置。値を変え始めたら null */
       down: number | null = null;
     const at = (e: PointerEvent): void => {
       const r = canvas.getBoundingClientRect(),
