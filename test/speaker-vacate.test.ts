@@ -1,4 +1,4 @@
-/** スピーカ: 音の高さを使わない間、行の中の部品を残さず隠す */
+/** スピーカ: 周波数を使わない間、行の中の部品を残さず隠す */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readSrc } from './helpers/css';
 

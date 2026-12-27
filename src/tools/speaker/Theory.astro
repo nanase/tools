@@ -54,7 +54,7 @@ const F = mi('F'),
   Ri = symMi('r', 'k'),
   jw = row(j, w),
   root = sqrt(row(one, PL, alpha)),
-  /** 中音より 3 dB 下がる高さと、50 Hz の大きさ */
+  /** 中音より 3 dB 下がる周波数と、50 Hz の大きさ */
   rows = Object.entries(BOX_NAME).map(([id, name]) => {
     const b = BOXES.find((x) => x.id === id);
     if (!b) throw new Error(id);
@@ -123,7 +123,7 @@ const F = mi('F'),
 
 <h3>種類ごとの低音</h3>
 <div class="tt-w"><table class="tt">
-  <thead><tr><th scope="col">種類</th><th scope="col">中音より 3 dB 下がる高さ</th><th scope="col">50 Hz の大きさ</th></tr></thead>
+  <thead><tr><th scope="col">種類</th><th scope="col">中音より 3 dB 下がる周波数</th><th scope="col">50 Hz の大きさ</th></tr></thead>
   <tbody>{rows.map((r) => <tr><th scope="row">{r.name}</th><td>{r.f} Hz</td><td>{r.d} dB</td></tr>)}</tbody>
 </table></div>
 

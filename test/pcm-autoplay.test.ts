@@ -1,5 +1,5 @@
 /**
- * PCM のページの自動再生の予約。ページの入口（client.ts）をそのまま読み込み、再生・計算の頼み方・画面の部品を偽物にする
+ * PCM のページの自動再生の予約。ページのエントリポイント（client.ts）をそのまま読み込み、再生・計算の頼み方・画面の部品を偽物にする
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CalcLoopOpts } from '../src/lib/audio/calc-loop';

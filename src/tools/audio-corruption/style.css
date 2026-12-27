@@ -1,7 +1,7 @@
 /* 音声の破損のページだけのスタイル */
 .auc-g{display:grid;grid-template-columns:minmax(0,1fr) 216px;gap:10px 20px}
 .auc-l{display:grid;gap:8px;min-width:0}
-/* 図をなぞって壊すので、図の上では指でページを送らない */
+/* 図をなぞって壊すので、図の上では指でページをスクロールさせない */
 #auc-map{display:block;width:100%;height:350px;touch-action:none;cursor:crosshair}
 .auc-r{display:grid;gap:8px;align-content:start;position:relative}
 .auc-row{font-size:12.5px;line-height:1.55;color:var(--ink-2)}

@@ -14,7 +14,7 @@ const n2 = '<mo stretchy="false">[</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretch
 <h3>全体の流れ</h3>
 <ol class="flow"><li>予測</li><li>差</li><li>量子化</li><li>間隔の更新</li><li>再生</li></ol>
 <ul class="tl">
-  <li>隣の標本との差だけを記録する方式が DPCM<Cite n={1} /></li>
+  <li>隣のサンプルとの差だけを記録する方式が DPCM<Cite n={1} /></li>
   <li>段階の間隔（ステップサイズ）を音に合わせて変えると ADPCM<Fragment set:html={`${cite(2)}${cite(3)}`} /></li>
   <li>このページの計算は IMA ADPCM<Cite n={4} /></li>
 </ul>
@@ -25,14 +25,14 @@ const n2 = '<mo stretchy="false">[</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretch
   <math display="block" set:html={`<mi>d</mi>${n}<mo>=</mo><mi>s</mi>${n}<mo>−</mo><mi>p</mi>${n}`} />
 </div>
 <dl class="syms">
-  <dt><math><mi>s</mi></math></dt><dd>標本</dd>
+  <dt><math><mi>s</mi></math></dt><dd>サンプル</dd>
   <dt><math><mi>p</mi></math></dt><dd>予測値</dd>
   <dt><math><mi>d</mi></math></dt><dd>予測との差</dd>
   <dt><math><mi>y</mi></math></dt><dd>再生した値</dd>
 </dl>
 <ul class="tl">
-  <li>予測には元の標本ではなく再生した値を使う</li>
-  <li>再生する側も同じ値を持てるので、丸めの誤差がたまらない</li>
+  <li>予測には元のサンプルではなく再生した値を使う</li>
+  <li>再生する側も同じ値を持てるので、丸めの誤差が蓄積しない</li>
 </ul>
 
 <h3>量子化</h3>
@@ -60,7 +60,7 @@ const n2 = '<mo stretchy="false">[</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretch
   <dt><math><mi>M</mi></math></dt><dd>番号の増減（4 bit は −1, −1, −1, −1, 2, 4, 6, 8）</dd>
 </dl>
 <ul class="tl">
-  <li>次の間隔は今の結果だけで決まり、別に記録しなくてよい<Cite n={3} /></li>
+  <li>次の間隔は今の結果だけで決まるので、別に記録しなくてよい<Cite n={3} /></li>
   <li>大きさが小さければ間隔を狭め、大きければ広げる</li>
   <li>4 bit は 1 回で最大 8 番上がり、約 2.1 倍に広がる</li>
 </ul>
@@ -69,8 +69,8 @@ const n2 = '<mo stretchy="false">[</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretch
 <ul class="tl">
   <li>入力が小さくても間隔が縮むので、PCM のように SN 比が下がらない</li>
   <li>波の傾きが最も外側の段階を超えると追いつけない（スロープ過負荷）<Cite n={5} /></li>
-  <li>のこぎり波の段差や、音の立ち上がりで起きる</li>
-  <li>サンプリング周波数が高いほど隣の標本が近くなり、予測がよく当たる</li>
+  <li>のこぎり波の段差や音の立ち上がりで起きる</li>
+  <li>サンプリング周波数が高いほど隣のサンプルが近くなり、予測がよく当たる</li>
 </ul>
 
 <h3>ビットレートと誤り</h3>
@@ -89,21 +89,21 @@ const n2 = '<mo stretchy="false">[</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretch
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">
-  <li>「ADPCM のしくみ」の図は 8 kHz・4 bit・440 Hz に固定し、途中で音を大きくする</li>
+  <li>「しくみ」の図は 8 kHz・4 bit・440 Hz に固定し、途中で音を大きくする</li>
   <li>2・3・5 bit の番号の増減は Flash の ADPCM の表<Cite n={7} /></li>
   <li>4 bit の増減は IMA の表<Cite n={4} /></li>
   <li>段階は全部を比べて最も近いものを選ぶ</li>
-  <li>始めの予測値と表の番号は 0 で、WAV のような区切りは入れない</li>
+  <li>最初の予測値と表の番号は 0 で、WAV のような区切りは入れない</li>
   <li>予測なしは予測値を 0 に固定する</li>
   <li>適応なしは間隔を表の値の 1 つに固定する</li>
-  <li>PCM は同じ標本を同じビット数で丸め、入力のローパスと再生の計算も PCM のページと同じ</li>
-  <li>原音の線は入力のローパスを通したあとの波</li>
-  <li>SN 比は標本の 2 乗和と誤差の 2 乗和の比</li>
+  <li>PCM は同じサンプルを同じビット数で丸め、入力のローパスと再生の計算も PCM のページと同じ</li>
+  <li>原音の線は入力のローパスを通した後の波</li>
+  <li>SN 比はサンプルの 2 乗和と誤差の 2 乗和の比</li>
   <li>全体の図の間隔は対数、誤差は電力の dB で下端が −80 dB</li>
   <li>プリセットのサンプリング周波数は選べる値の 1 つ</li>
-  <li>サンプル音源は 4 秒で、くり返しても切れ目が出ない</li>
-  <li>ファイルは先頭 10 秒を使い、マイクは最大 10 秒を録る</li>
-  <li>音はこの端末の中だけで処理し、送らない</li>
+  <li>サンプル音源は 4 秒で、繰り返しても切れ目が出ない</li>
+  <li>ファイルは先頭 10 秒を使い、マイクは最大 10 秒を録音する</li>
+  <li>音はこの端末の中だけで処理し、送信しない</li>
 </ul>
 
 <h3>出典</h3>

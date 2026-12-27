@@ -1,6 +1,6 @@
 /**
  * 「MP3 のしくみ」の 7 工程。今の音と設定の実データ（1 グラニュールの途中経過）を描く。
- * 文は使わず、図の札と短い見出しで伝える
+ * 文は使わず、図のラベルと短い見出しで伝える
  */
 
 import { surface } from '@lib/gfx/wave-canvas';
@@ -18,7 +18,7 @@ export const STEPS: readonly (readonly [string, string])[] = [
   ['聞こえない音を探す', 'マスキング'],
   ['量子化', '粗く丸める'],
   ['ハフマン符号', '短い符号に'],
-  ['フレームに詰める', '決まった大きさ'],
+  ['フレームに詰める', '一定の大きさ'],
   ['ローパスとビット', 'ビットの配分'],
 ];
 
@@ -58,13 +58,13 @@ function countAbove(c: Capture): number {
 /** 高音を捨てて空いた分 [kbps] */
 function freedKbps(p: LpPair, dur: number): number {
   let s = 0;
-  /* sfb 21 は 16 kHz から上を 1 つにまとめるので、ローパスにかかる帯は減った分だけ数える */
+  /* sfb 21 は 16 kHz から上を 1 つにまとめるので、ローパスにかかる帯域は減った分だけ数える */
   for (let k = 0; k < 22; k++)
     if (SFB_L[k + 1] * LINE_HZ > p.cut) s += Math.max(0, p.none.bandBits[k] - p.with.bandBits[k]);
   return s / dur / 1000;
 }
 
-/** 工程ごとの札（今の値を入れる） */
+/** 工程ごとのラベル（今の値を入れる） */
 export function caption(i: number, d: StoryData | null): string {
   if (!d) return '';
   const c = d.cap;

@@ -43,7 +43,7 @@ const INSTS = [['chr', 'クロマチック'] as const, ...INSTRUMENTS.map((i) =>
 const PCS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 ---
 <ToolLayout id="tuner" note="音声はこの端末の中だけで処理し、送信しません。">
-  <Fragment slot="desc">楽器の音をマイクで聴き、いちばん近い音名と、そこからのずれ（セント）を針で示します。ストロボに切り替えると、12 の音名の窓のうち、鳴っている音の窓の縞が止まって見えます。</Fragment>
+  <Fragment slot="desc">マイクに入った楽器の音から最も近い音名を求め、そこからのずれ（セント）を針で示します。ストロボに切り替えると、12 の音名の窓のうち鳴っている音の窓の縞が止まって見えます。</Fragment>
   <div class="tgrid" data-l="fig-cols">
     <Panel hid="hd-fig" title="メータ" class="a-fig" fixed>
       <div slot="aux" class="pbar">
@@ -70,9 +70,9 @@ const PCS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯
               </svg></div></div>
             ))}
           </div>
-          <p class="sb12-k"><span>帯は下から 2・3・4・5 オクターブ</span><span>縞が止まれば合っている · 低いと左、高いと右へ流れる</span></p>
+          <p class="sb12-k"><span>段は下から 2・3・4・5 オクターブ</span><span>縞が止まれば合っている · 低いと左、高いと右へ流れる</span></p>
         </div>
-        {/* 弦の上を針が走る調律計。音叉の形の内側が合格の帯、針の駒が弦の上の位置を指す */}
+        {/* 弦の上を針が走る調律計。音叉の形の内側が合格の範囲、針の駒が弦の上の位置を指す */}
         <div class="scope mt mt-only" id="mt" role="img" aria-label="ずれを示す針">
           <span class="tn-fs lo" aria-hidden="true">♭</span><span class="tn-fs hi" aria-hidden="true">♯</span>
           <div class="tn-trk">
@@ -116,10 +116,10 @@ const PCS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯
         <div class="ptab">
           <ChoiceRow k="spd" name="縞の速さ" sub="周波数の差: ずれ（Hz）に比例、高い音ほど速い。セント: ずれ（セント）に比例" choices={[['hz', '周波数の差'], ['cent', 'セント']]} value="hz" class="st-only" />
           <ChoiceRow k="scale" name="目盛り" sub="目盛りの両端のセント数" choices={[['50', '±50'], ['20', '±20']]} value="50" class="mt-only" />
-          <ChoiceRow k="tol" name="合格の幅" sub="3 つの灯りがそろって点く幅（セント）" choices={TOLS.map((t) => [String(t), `±${t}`] as const)} value="2" />
+          <ChoiceRow k="tol" name="合格の幅" sub="3 つのランプがすべて点灯する幅（セント）" choices={TOLS.map((t) => [String(t), `±${t}`] as const)} value="2" />
         </div>
         <div class="ptab">
-          <ChoiceRow k="resp" name="針の動き" sub="測った値をならす強さ" choices={[['fast', '速い'], ['std', '標準'], ['slow', 'ゆっくり']]} value="std" class="mt-only" />
+          <ChoiceRow k="resp" name="針の動き" sub="測定値を平滑化する強さ" choices={[['fast', '速い'], ['std', '標準'], ['slow', 'ゆっくり']]} value="std" class="mt-only" />
         </div>
       </div></More>
     </Panel>
@@ -140,7 +140,7 @@ const PCS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯
         <Row name="明瞭度" sub="周期がどれだけはっきりしているか（0〜1）。0.90（縦線）未満は音高なし" class="wide">
           <div class="c-sub"><div class="lvs"><div class="lvr"><span>NSDF</span><span class="lvb cl" aria-hidden="true"><i id="cl-bar"></i></span><b id="cl-t">—</b></div></div></div>
         </Row>
-        <Row name="マイクの処理" sub="実際に効いた設定。Safari は雑音抑圧と自動ゲインの指定に非対応" class="wide">
+        <Row name="マイクの処理" sub="実際に適用された設定。Safari は雑音抑圧と自動ゲインの指定に非対応" class="wide">
           <div class="c-sub"><p class="flg" id="flg">—</p></div>
         </Row>
       </InputPanel>

@@ -60,7 +60,7 @@ export const TEMPERAMENTS: readonly Temperament[] = [
   { v: 'wm3', name: 'ヴェルクマイスター III', narrow: narrowAt([3, 4, 5, 8], PC / 4) },
   /* C–G・G–D・D–A・A–E をシントニック・コンマの 1/4、F♯–C♯ をスキスマ */
   { v: 'kb3', name: 'キルンベルガー III', narrow: narrowAt([3, 4, 5, 6], SC / 4, { 9: SCH }) },
-  /* F–C から E–B までをピタゴラス・コンマの 1/6（今ヴァロッティと呼ばれている版） */
+  /* F–C から E–B までをピタゴラス・コンマの 1/6（今ヴァロッティと呼ばれている音律） */
   { v: 'val', name: 'ヴァロッティ', narrow: narrowAt([2, 3, 4, 5, 6, 7], PC / 6) },
   /* C–G から B–F♯ までをピタゴラス・コンマの 1/6（T. Young, 1800 の第 2） */
   { v: 'yg2', name: 'ヤング 第 2', narrow: narrowAt([3, 4, 5, 6, 7, 8], PC / 6) },
@@ -309,7 +309,7 @@ export interface Beat {
 }
 /**
  * 一致する部分音が両方鳴っているか（部分音どうしのうなり）。片方でも欠けると、同じ速さの 2 次のうなりになる
- * （2 つの音の比が整数比から少しずれると、純音どうしでも波形の移り変わりがうなりとして聞こえる。R. Plomp, JASA 42, 1967）
+ * （2 つの音の比が整数比から少しずれると、純音どうしでも波形の変化がうなりとして聞こえる。R. Plomp, JASA 42, 1967）
  */
 export const firstOrder = (x: Beat): boolean => x.al > 0 && x.ah > 0;
 /** うならない（一致する部分音の高さがそろっている） */

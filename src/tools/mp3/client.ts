@@ -1,5 +1,5 @@
 /**
- * MP3 のページの入口。上で音を圧縮して見比べ・聴き比べ、下の「MP3 のしくみ」で工程を追う。
+ * MP3 のページのエントリポイント。上で音を圧縮して見比べ・聴き比べ、下の「MP3 のしくみ」で工程を追う。
  * エンコードと評価はワーカーで行い、復号はブラウザに任せる（本物の MP3 として読めることも確かめられる）
  */
 
@@ -63,7 +63,7 @@ const S = {
 /* ---------- 計算: 1 度に 1 つ。今の設定を先に、しくみが見えていれば比較の相手も計算して覚えておく ---------- */
 const cache = new Map<string, Result>();
 const CACHE_MAX = 8;
-/** srcKey は今の入力の番号で、音の無い入力では空。入力を替えるたびに進め、同じ音源へ戻しても前の返事を使わない */
+/** srcKey は今の入力の番号で、音の無い入力では空。入力を替えるたびに進め、同じ音源へ戻しても前の応答を使わない */
 let srcKey = '',
   srcN = 0,
   orig: Float32Array[] | null = null,
@@ -71,7 +71,7 @@ let srcKey = '',
   res: Result | null = null,
   jobN = 0,
   job: { id: number; key: string; srcKey: string; kbps: number; lp: number } | null = null,
-  /** 計算が落ちたときの知らせ。空なら落ちていない。設定か入力を替えると消す（Worker を読み込めなければ残す） */
+  /** 計算が異常終了したときのメッセージ。空なら異常はない。設定か入力を変えると消す（Worker を読み込めなければ残す） */
   failMsg = '',
   /** Worker を読み込めなかった。もう計算を頼めない */
   gone = false;
@@ -80,7 +80,7 @@ const keyOf = (kbps: number, lp: number) => `${srcKey}|${kbps}|${lp}`;
 /** 比較に使うローパス: 今かけていれば今の値、かけていなければ LAME の既定 */
 const cutNow = () => S.lp || LAME_LP[S.kbps];
 
-const DECODE_FAIL = 'この環境では MP3 を復号できません';
+const DECODE_FAIL = 'このブラウザでは MP3 をデコードできません。';
 
 /** 計算が落ちた: 計算中をやめ、前の図と音と数値を空にして知らせる。予約した自動再生も取り消す */
 function fail(msg: string): void {
@@ -150,7 +150,7 @@ async function decodeMp3(bytes: Uint8Array): Promise<Float32Array[]> {
 }
 
 const pendings = new Map<number, { bytes: Uint8Array; stats: Stats }>();
-/** 入力を替える前に頼んだ圧縮の返事を捨てて、今の入力の分を頼む */
+/** 入力を変える前に依頼した圧縮の応答を捨てて、今の入力の分を依頼する */
 function discard(id: number): void {
   pendings.delete(id);
   job = null;
@@ -211,7 +211,7 @@ worker.onmessage = (e: MessageEvent<Out>) => {
   pump();
 };
 
-/** 計算の例外か、Worker を読み込めなかった（返事が来ないので、頼んでいる計算があれば落ちたことにする） */
+/** 計算の例外か、Worker を読み込めなかった（応答が来ないので、依頼中の計算があれば異常終了とみなす） */
 worker.onerror = (e) => {
   e.preventDefault();
   if (workerGone(e)) gone = true;
@@ -416,7 +416,7 @@ $('#lp-pre').addEventListener('click', (e) => {
   if (b) P.set('lp', b.dataset.v === 'none' ? LP_NONE : LAME_LP[S.kbps]);
 });
 
-/* ファイル: 選ぶ・枠へ落とす。44.1 kHz へ直して読む */
+/* ファイル: 選択・ドロップ。44.1 kHz へ変換して読む */
 const syncFileAway = bindListenFile({
   max: MAX,
   context: () => new OfflineAudioContext(2, FS, FS),

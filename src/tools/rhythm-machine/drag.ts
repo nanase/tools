@@ -71,7 +71,7 @@ export function initDrag(drop: (t: Target, d: Dragged) => void): void {
     });
     return j < 0 ? blocks.length : j;
   }
-  /** 差し込み先 k の印を付けるブロックとクラス（k のブロックの左端か、末尾なら最後のブロックの右端） */
+  /** 差し込み先 k の目印を付けるブロックとクラス（k のブロックの左端か、末尾なら最後のブロックの右端） */
   function insMark(k: number): { el?: Element; cls: string } {
     const blocks = document.querySelectorAll('#rm-song .rm-blk');
     return k < blocks.length ? { el: blocks[k], cls: 'rm-il' } : { el: blocks[blocks.length - 1], cls: 'rm-ir' };
@@ -124,7 +124,7 @@ export function initDrag(drop: (t: Target, d: Dragged) => void): void {
 
   function begin(d: Drag): void {
     d.ghost = ghostOf(d.el);
-    /* ページの CSS は main の中だけに効くので、写しも main に置く（位置は画面に固定） */
+    /* ページの CSS は main の中だけに適用されるので、複製も main に置く（位置は画面に固定） */
     (d.el.closest('main') ?? document.body).append(d.ghost);
     if (d.from === 'song') d.el.classList.add('gone');
     document.body.style.cursor = 'grabbing';

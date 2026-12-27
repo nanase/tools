@@ -53,7 +53,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: String, step: String, text: (v) => `${v} kbps` },
-    bad: '数を入れてください（例 128）',
+    bad: '数値を入力してください（例: 128）。',
     pre: [
       [64, '64'],
       [128, '128'],
@@ -75,7 +75,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     list: LP_LIST,
     snap: true,
     format: { input: lpView, step: lpView, text: (v) => (v >= LP_NONE ? 'なし' : `${lpView(v)} Hz`) },
-    bad: '数を入れてください（例 16k）',
+    bad: '数値を入力してください（例: 16k）。',
     pre: [],
   },
   {
@@ -95,7 +95,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: (v) => String(Number(v.toPrecision(3))), view: dB, step: dB, text: (v) => `${dB(v)} dB` },
-    bad: '数を入れてください（例 -20）',
+    bad: '数値を入力してください（例: -20）。',
     pre: [
       [-40, '−40'],
       [-30, '−30'],

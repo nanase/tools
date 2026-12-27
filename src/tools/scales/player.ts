@@ -28,7 +28,7 @@ export interface Hit extends Ev {
 export const AHEAD = 0.14;
 /** 見本の動きで、1 つの音階を見せる音の数 */
 const PEEK = 14;
-/** 旋律のくり返しの間に空ける拍 */
+/** 旋律の繰り返しの間に空ける拍 */
 const GAP = 0.6;
 
 export class Player {
@@ -76,7 +76,7 @@ export class Player {
     if (!this.moving || !h || h.k < 0) return (this.ev[this.i]?.b ?? 0) / this.len;
     return Math.min(1, (h.b + Math.min(1, Math.max(0, this.clock - h.t) / h.s) * h.d) / this.len);
   }
-  /** 音階を選ぶ。くり返しの頭で替える予定より優先する */
+  /** 音階を選ぶ。繰り返しの先頭で替える予定より優先する */
   set(s: Scale): void {
     this.turn = false;
     this.change(s);
@@ -119,7 +119,7 @@ export class Player {
     this.ev = events(t, this.scale);
     this.rewind();
   }
-  /** 旋律の頭に戻す */
+  /** 旋律の先頭に戻す */
   rewind(): void {
     this.voice.hush();
     this.i = 0;
@@ -177,7 +177,7 @@ export class Player {
     if (!this.playing) this.now = h;
     this.onNote(h);
   }
-  /** くり返しの頭で替える音階 */
+  /** 繰り返しの先頭で替える音階 */
   private follow(): Scale {
     const { scale, repeat } = this;
     if (this.demo || repeat === 'next') return SCALES[(SCALES.indexOf(scale) + 1) % SCALES.length];

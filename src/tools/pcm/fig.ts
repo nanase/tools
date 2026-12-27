@@ -30,12 +30,12 @@ export interface ScopeOpt {
   ms: number;
   /** 入力 */
   x: ArrayLike<number>;
-  /** 標本（点と縦線） */
+  /** サンプル（点と縦線） */
   s?: ArrayLike<number>;
   /** 線で描く出力: stair は階段（y を fs ごとに保持）、o は F の列 */
   stair?: ArrayLike<number>;
   o?: ArrayLike<number>;
-  /** 量子化の線と誤差の帯 */
+  /** 量子化の線と誤差の表示 */
   bits?: number;
   law?: Law;
   e?: ArrayLike<number>;
@@ -103,7 +103,7 @@ export function drawScope(c: HTMLCanvasElement, o: ScopeOpt): void {
     n0 = Math.floor(t0 * fs),
     n1 = Math.ceil((t0 + win) * fs),
     dx = PW / (win * fs);
-  /* 標本の縦線 */
+  /* サンプルの縦線 */
   if (o.s && dx >= 3) {
     const s = o.s,
       Nf = s.length;
@@ -150,7 +150,7 @@ export function drawScope(c: HTMLCanvasElement, o: ScopeOpt): void {
     }
     g.stroke();
   } else if (o.o) curve(o.o);
-  /* 標本の点 */
+  /* サンプルの点 */
   if (o.s && dx >= 4) {
     const s = o.s,
       Nf = s.length,
@@ -164,7 +164,7 @@ export function drawScope(c: HTMLCanvasElement, o: ScopeOpt): void {
       g.fill();
     }
   }
-  /* 誤差の帯 */
+  /* 誤差の表示 */
   if (o.e && N != null) {
     const ey = top + mainH + gap + errH / 2,
       sc = (errH / 2 - 1) / stepOf(o.law && o.law !== 'lin' ? 6 : N),

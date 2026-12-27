@@ -1,4 +1,4 @@
-/** しくみの枠の工程。上の 3 つは 1 か所の書き換え、下の 3 つは 1 か所の欠落。図は how.ts で同じ順に描く */
+/** 「しくみ」パネルの工程。上の 3 つは 1 か所の書き換え、下の 3 つは 1 か所の欠落。図は how.ts で同じ順に描く */
 import type { HowStep } from '@lib/ui/how';
 
 const cv = (label: string): string => `<canvas role="img" aria-label="${label}"></canvas>`;

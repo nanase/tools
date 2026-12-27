@@ -1,7 +1,7 @@
 /**
  * リズムマシンの曲の形と、小節ごとに鳴らすパターンの決め方（DOM に触れない）。
  * 曲はパターンの棚（pats）と、小節に置いたパターンの並び（song）でできている。
- * フィルは棚のパターンに印（fill）を付けたもので、置いた小節のほか、自動の間隔（every）と押して入れた小節（cues）で鳴る
+ * フィルは棚のパターンに目印（fill）を付けたもので、置いた小節のほか、自動の間隔（every）と押して入れた小節（cues）で鳴る
  */
 import { CLOSED_HAT, CRASH, KEYS, KIT, OPEN_HAT } from './kit';
 import { PRESETS, type Rows } from './presets';
@@ -32,7 +32,7 @@ export interface Song {
   fillId: number | null;
   /** 自動のフィルの間隔 [小節]。0 は入れない */
   every: number;
-  /** フィルのあとの小節の頭でクラッシュを鳴らすか */
+  /** フィルの後の小節の先頭でクラッシュを鳴らすか */
   crash: boolean;
   mutes: boolean[];
   /** 押して入れたフィルの小節（演奏の通算の小節。0 から） */
@@ -117,7 +117,7 @@ export interface Resolved {
 }
 
 /**
- * 小節に鳴らすパターン。押して入れたフィルと自動のフィル（演奏の通算の小節で数える）は、置いたパターンより先に効く。
+ * 小節に鳴らすパターン。押して入れたフィルと自動のフィル（演奏の通算の小節で数える）は、置いたパターンより優先する。
  * 並びの中の位置で数えると、並びの長さが間隔で割り切れないときに間隔がずれるため
  */
 export function resolve(s: Song, bar: number, abs: number): Resolved {
@@ -131,7 +131,7 @@ export function resolve(s: Song, bar: number, abs: number): Resolved {
 }
 
 /**
- * 位置で鳴らす打点。フィルの次の小節の頭では、クラッシュを強で鳴らす（切っていなければ）。
+ * 位置で鳴らす打点。フィルの次の小節の先頭では、クラッシュを強で鳴らす（切っていなければ）。
  * from は弾き始めた小節（演奏の通算）。小節の番号で移った直後の小節では、聞いていない前の小節のフィルを数えない
  */
 export function hitsAt(s: Song, p: Pos, from = 0): Hit[] {
@@ -174,12 +174,12 @@ export function setHit(p: Pat, k: number, i: number, v: Level): number {
   return -1;
 }
 
-/** 格子の 1 マスの操作: 押した 1 マス（cycle）・左でなぞった所（add）・消す（erase。右クリック・長押し・Delete） */
+/** 格子の 1 マスの操作: 押した 1 マス（cycle）・左ボタンでドラッグしたマス（add）・消す（erase。右クリック・長押し・Delete） */
 export type Stroke = 'cycle' | 'add' | 'erase';
 
 /**
  * 操作したあとの強さ。変わらなければ null。
- * 押すと空きは中、打点は中 → 強 → 弱 → 中 の順に替わる。なぞった所は空きだけを中にし、今ある打点は変えない
+ * 押すと空きは中、打点は中 → 強 → 弱 → 中 の順に替わる。ドラッグが通ったマスは空きだけを中にし、今ある打点は変えない
  */
 export function strokeLevel(v: Level, how: Stroke): Level | null {
   if (how === 'erase') return v ? 0 : null;
@@ -231,7 +231,7 @@ export function removePat(s: Song, id: number): number[] {
   return order;
 }
 
-/** フィルの印を付け外す。使うフィルがなければ付けたものを使い、外したものを使っていればほかのフィルへ移す */
+/** フィルの指定を切り替える。使うフィルがなければ付けたものを使い、外したものを使っていればほかのフィルへ移す */
 export function toggleFill(s: Song, p: Pat): void {
   p.fill = !p.fill;
   if (p.fill && s.fillId === null) s.fillId = p.id;
@@ -289,7 +289,7 @@ const isId = (v: unknown): v is number => isInt(v) && v > 0 && v < 2 ** 31;
 
 /**
  * 並びと使うフィルが棚にあるパターンを指すようにする（保存する前と読み込んだとき）。
- * 棚にないパターンの小節は外し、並びが空になれば棚の先頭のふつうのパターンを 1 小節置く。使うフィルはフィルの印のあるパターンに限る
+ * 棚にないパターンの小節は外し、並びが空になれば棚の先頭のふつうのパターンを 1 小節置く。使うフィルはフィルに指定したパターンに限る
  */
 export function repair(s: Song): void {
   const ids = new Set(s.pats.map((p) => p.id));
@@ -297,7 +297,7 @@ export function repair(s: Song): void {
   if (!s.song.length) s.song = [(s.pats.find((p) => !p.fill) ?? s.pats[0]).id];
   if (!byId(s, s.fillId)?.fill) s.fillId = s.pats.find((p) => p.fill)?.id ?? null;
   s.nextId = Math.max(s.nextId, ...s.pats.map((p) => p.id + 1));
-  /* ハイハットの開と閉は同じ刻みに置かない（前の版の保存や手で直した保存）。両方あれば閉を残す */
+  /* ハイハットの開と閉は同じ刻みに置かない（以前のバージョンの保存や手で直した保存）。両方あれば閉を残す */
   for (const p of s.pats)
     p.grid[OPEN_HAT].forEach((v, i) => {
       if (v && p.grid[CLOSED_HAT][i]) p.grid[OPEN_HAT][i] = 0;

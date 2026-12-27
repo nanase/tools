@@ -92,7 +92,7 @@ export class StageGL {
     ortho(720, 620, 100, 4000),
     look([LIGHT[0] * 2000, LIGHT[1] * 2000 - 100, LIGHT[2] * 2000], [0, -100, 0]),
   );
-  /** 前の 1 枚の終わりを知らせる印と、描き始めた時刻 */
+  /** 前の 1 枚の終わりを知らせるフェンスと、描き始めた時刻 */
   private fence: WebGLSync | null = null;
   private from = 0;
   private slow = 0;

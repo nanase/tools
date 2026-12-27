@@ -16,7 +16,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     nm: 'fs',
     sym: '<i>f</i><sub>s</sub>',
     name: 'サンプリング周波数',
-    sub: '1 秒に波の高さを測る回数',
+    sub: '1 秒間に波の高さを測る回数',
     unit: 'Hz',
     min: 4000,
     max: 48000,
@@ -26,7 +26,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     log: true,
     snap: true,
     sig: 5,
-    bad: '数を入れてください（例 8k・22.05k）',
+    bad: '数値を入力してください（例: 8k・22.05k）。',
     pre: [
       [8000, '8k'],
       [22050, '22k'],
@@ -38,7 +38,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     nm: 'N',
     sym: '<i>N</i>',
     name: 'ビット数',
-    sub: '1 標本に使うビットの数',
+    sub: '1 サンプルに使うビット数',
     unit: 'bit',
     min: 2,
     max: 5,
@@ -49,7 +49,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: plain, step: plain, text: (v) => `${plain(v)} bit` },
-    bad: '数を入れてください（例 2・4）',
+    bad: '数値を入力してください（例: 2・4）。',
     pre: [
       [2, '2'],
       [3, '3'],
@@ -80,7 +80,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: plain, step: plain, text: plain },
-    bad: '数を入れてください（例 337）',
+    bad: '数値を入力してください（例: 337）。',
     pre: [
       [34, '34'],
       [337, '337'],
@@ -104,7 +104,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     notation: 'plain',
     inputmode: 'decimal',
     format: { input: plain, step: plain, text: (v) => `${plain(v)} ms` },
-    bad: '数を入れてください（例 10）',
+    bad: '数値を入力してください（例: 10）。',
     pre: [
       [2, '2'],
       [10, '10'],
@@ -116,7 +116,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
 
 type Opt = readonly (readonly [string, string] | readonly [string, string, string])[];
 export const PRED: Opt = [
-  ['1', '前の値', '前の標本の値で予測'],
+  ['1', '前の値', '前のサンプルの値で予測'],
   ['0', 'なし', '予測なしで丸める'],
 ];
 export const ADAPT: Opt = [

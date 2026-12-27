@@ -1,6 +1,6 @@
 /**
  * 音律とうなりの入口: 入力（音律・和音・音色）→ 和音の音と部分音・うなり（tem.ts）→ 純正の目盛り・音の組の一覧と拡大図・
- * 全体の音の揺れ・鍵盤・調ごとの 3 度・音律の一覧、和音の音（audio.ts）。入力が変わるたびに描き直して鳴らし直し、うなりの灯りとグラフの今の位置は毎フレーム動かす
+ * 全体の音の揺れ・鍵盤・調ごとの 3 度・音律の一覧、和音の音（audio.ts）。入力が変わるたびに描き直して鳴らし直し、うなりのランプとグラフの今の位置は毎フレーム動かす
  */
 
 import { perfNow } from '@lib/num/clock';
@@ -90,7 +90,7 @@ const choice = <V extends string>(id: string, fn: (v: V) => void): Choice<V> => 
   fn(c.value);
   return c;
 };
-/* 音律は行ではないので、枠の「↺ n」にだけ数える。B は比較の間だけ数える */
+/* 音律は行ではないので、パネルの「↺ n」にだけ数える。B は比較の間だけ数える */
 const temC = choice<string>('#p-tem', (v) => {
     S.tem = v;
   }),
@@ -341,7 +341,7 @@ function draw(): void {
   frame(perfNow());
 }
 
-/** 毎フレーム: 灯りとグラフの今の位置 */
+/** 毎フレーム: ランプとグラフの今の位置 */
 function frame(now: number): void {
   const T = Math.max(0, S.play ? (now - t0) / 1000 : 0);
   for (const el of $$<HTMLElement>('[data-i].lamp')) {
@@ -377,7 +377,7 @@ queueMicrotask(() => {
   requestAnimationFrame(loop);
 });
 
-/** 和音を変えても下の枠を動かさないよう、いちばん高い中身（音の組 6 つ・音 4 つ・拡大図）の高さを取っておく */
+/** 和音を変えても下のパネルを動かさないよう、いちばん高い内容（音の組 6 つ・音 4 つ・拡大図）の高さを取っておく */
 function holdHeights(): void {
   const rows = (el: HTMLElement, n: number) => (el.firstElementChild?.outerHTML ?? '').repeat(n);
   for (const [id, n] of [

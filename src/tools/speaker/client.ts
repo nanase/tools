@@ -44,7 +44,7 @@ const desk: Desk = new Desk(box(), () => {
   if (wired) heard();
 });
 const mover = new Mover(desk.sound, box(), desk.hz);
-/** 再生・音源・音の高さが変わった */
+/** 再生・音源・周波数が変わった */
 function heard(): void {
   mover.tune(box(), desk.hz);
   if (unit && desk.sound.on && feed !== 'sound') setFeed('sound');

@@ -123,7 +123,7 @@ export function drawStory(c: HTMLCanvasElement, st: number, u: number): void {
     }
   }
 
-  /* 標本 */
+  /* サンプル */
   const revN = st === 1 ? Math.floor(ease(u / 0.85) * (cnt + 1)) : cnt + 1;
   if (st >= 1) {
     const slide = st === 2 ? ease((u - 0.3) / 0.5) : st > 2 ? 1 : 0;
@@ -213,12 +213,12 @@ export function drawStory(c: HTMLCanvasElement, st: number, u: number): void {
     if (revN > cnt * 0.25) {
       const n = n0 + Math.floor(cnt * 0.12),
         up = sAt(n) >= 0 ? 1 : -1;
-      tag(g, xt(n / FS) + 4, yv(sAt(n)) - 22 * up, '標本', COL.ch2, 'left');
+      tag(g, xt(n / FS) + 4, yv(sAt(n)) - 22 * up, 'サンプル', COL.ch2, 'left');
     }
   }
   if (st === 2 && lvA > 0.5) tag(g, L + 8, T + 2, `${2 ** N} 段階（${N} ビット）`, COL.ink, 'left');
 
-  /* 下の帯 */
+  /* 下の段 */
   if (band) {
     const by = T + mainH + gap,
       bm = by + band / 2,
@@ -262,7 +262,7 @@ export function drawStory(c: HTMLCanvasElement, st: number, u: number): void {
           }
         }
       }
-      /* 今の標本 */
+      /* 今のサンプル */
       if (rev >= 1 && rev <= cnt) {
         const n = n0 + rev - 1,
           X = xt(n / FS),

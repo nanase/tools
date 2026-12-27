@@ -21,7 +21,7 @@ const scaled = (x: Float32Array, g: number) => Float32Array.from(x, (v) => v * g
 
 describe('量子化', () => {
   it('正弦波の SN 比は 6.02N + 1.76 dB に近い', () => {
-    /* 頭が切れないよう少し下げ、その分を足して比べる */
+    /* ピークがクリップしないよう少し下げ、その分を足して比べる */
     const g = 0.99,
       x = scaled(sine(997, F, 1), g);
     for (const N of [8, 12, 16, 20]) expect(quantize(x, N).snr - db(g), `${N} bit`).toBeCloseTo(idealSnr(N), 0);
@@ -132,12 +132,12 @@ describe('標本化と再生', () => {
       o = restore(sample(x, F, 16000, true), F, 16000, x.length, 'smooth');
     expect(db(rms(o))).toBeLessThan(-60);
   });
-  it('階段は標本の値をそのまま保つ', () => {
+  it('階段はサンプルの値をそのまま保つ', () => {
     const s = [0.1, 0.2, 0.3, 0.4],
       o = restore(s, F, 12000, 16, 'stair');
     expect([...o.slice(0, 8)].map((v) => +v.toFixed(3))).toEqual([0.1, 0.1, 0.1, 0.1, 0.2, 0.2, 0.2, 0.2]);
   });
-  it('出力のローパスは標本の点を通る', () => {
+  it('出力のローパスはサンプルの点を通る', () => {
     const x = sine(440, F, 0.25),
       s = sample(x, F, 8000, true),
       o = restore(s, F, 8000, x.length, 'smooth');

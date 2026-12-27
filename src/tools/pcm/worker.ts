@@ -31,7 +31,7 @@ export interface Out {
   qy: Float32Array[];
   /** 両方: 再生した音 */
   bo: Float32Array[];
-  /** 図の列（先頭のチャンネル）: 標本と量子化の誤差 */
+  /** 図の列（先頭のチャンネル）: サンプルと量子化の誤差 */
   ss: Float32Array;
   qe: Float32Array;
   /** 全チャンネルの量子化の SN 比 [dB] */

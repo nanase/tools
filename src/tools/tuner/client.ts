@@ -1,6 +1,6 @@
 /**
  * チューナーの入口: 入力（マイク・ファイル・テスト信号）→ 高域通過・出だし → 音高の推定と追跡（tracker.ts）→
- * 針のメータ、読み値、弦の並び、測定。12 音のストロボは推定を待たず、入力をそのまま帯ごとに復調する（view.ts の Strobe）。
+ * 針のメータ、測定値、弦の並び、測定。12 音のストロボは推定を待たず、入力をそのまま段ごとに復調する（view.ts の Strobe）。
  * 推定と描画は毎フレーム（推定が重い端末では間引く）
  */
 
@@ -207,7 +207,7 @@ function sync(): void {
       : 'クロマチック',
   );
   for (const row of tunRows) row.hidden = row.id !== `p-tun-${S.inst}`;
-  ocC.setOff(S.nm === 'ja', 'ハニホでは使いません（一点・二点…で書きます）');
+  ocC.setOff(S.nm === 'ja', 'ハニホでは使いません（一点・二点…で表します）');
   tonC.setOff(S.tem === 'et', '平均律では使いません');
 }
 
@@ -298,7 +298,7 @@ interface Win {
   bg: SVGPathElement[];
   st: SVGPathElement[];
 }
-/** 窓 p の帯 o（0〜3 = 2〜5 オクターブ）。bg・st は帯の下から順 */
+/** 窓 p の段 o（0〜3 = 2〜5 オクターブ）。bg・st は下の段から順 */
 const sbBox = $('#sb12');
 const wins: Win[] = $$('.swin').map((el) => {
   const bg = $$<SVGPathElement>('.bgd', el).reverse(),
@@ -321,7 +321,7 @@ function names(): void {
 
 /* ---------- 推定 ---------- */
 const xb = new Float64Array(NB),
-  /** ストロボに渡す新しい標本（マイクとファイルは CH1 と CH2 の平均） */
+  /** ストロボに渡す新しいサンプル（マイクとファイルは CH1 と CH2 の平均） */
   xs = new Float64Array(NB);
 let onset = new Onset(48000),
   since0 = 0,
@@ -333,7 +333,7 @@ let onset = new Onset(48000),
   stPos = 0,
   /** 推定 1 回にかかった時間 [ms]（重い端末では推定を間引く） */
   cost = 0,
-  /** 直近の読み値（追跡の結果）と、表示用にならしたずれ */
+  /** 直近の測定値（追跡の結果）と、表示用に平滑化したずれ */
   rd: Reading | null = null,
   cs = 0,
   seen = -1e9,
@@ -386,7 +386,7 @@ function analyze(now: number): void {
   }
 }
 
-/** ストロボ: 前のフレームから進んだ標本を、通し番号つきで渡す */
+/** ストロボ: 前のフレームから進んだサンプルを、通し番号つきで渡す */
 function strobeFeed(): void {
   const k = Math.min(NB, Math.max(0, a.seq - stPos));
   stPos = a.seq;
@@ -421,12 +421,12 @@ const el = {
 };
 /** 読み上げに出した文（変わったときだけ出し直す） */
 let shown: string | null = null;
-/** 最後に合格の幅に入っていた時刻 [ms]。外から入ったとき、中央の灯りから輪を 1 回広げる。
+/** 最後に合格の幅に入っていた時刻 [ms]。外から入ったとき、中央のランプから輪を 1 回広げる。
     境目での揺れで繰り返さないよう、0.4 秒より長く外れていたときだけ */
 let okAt = Number.NEGATIVE_INFINITY,
   ring: Animation | null = null;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-const flag = (v: unknown) => (v === false ? '切' : v === true ? '入' : '不明');
+const flag = (v: unknown) => (v === false ? 'オフ' : v === true ? 'オン' : '不明');
 
 function render(now: number, dt: number): void {
   const run = a.run,
@@ -443,7 +443,7 @@ function render(now: number, dt: number): void {
     cls(el.ndl, on ? 'ndl' : 'ndl dim');
     el.mt.classList.toggle('ok', ok);
   }
-  /* 灯りと読み値 */
+  /* ランプと測定値 */
   cls(el.lo, `lo${flat || ok ? ' on' : ''}`);
   cls(el.ok, `ok${ok ? ' on' : ''}`);
   cls(el.hi, `hi${sharp || ok ? ' on' : ''}`);
@@ -496,7 +496,7 @@ function render(now: number, dt: number): void {
       if (has) bar.style.left = `${(50 + Math.max(-50, Math.min(50, v))).toFixed(1)}%`;
       b.classList.toggle('cur', S.str < 0 && hold && rd?.si === i);
     }
-  /* ストロボ（窓 12 × 帯 4）。音がない間も明るさは変えず、縞のない灰色にする。止めている間だけ暗くする */
+  /* ストロボ（窓 12 × 段 4）。音がない間も明るさは変えず、縞のない灰色にする。止めている間だけ暗くする */
   sb.frame(dt);
   if (st) {
     const tgt = hold && rd ? ((rd.tgt % 12) + 12) % 12 : -1,
@@ -525,7 +525,7 @@ function measure(): void {
   txt($('#o-w'), win && a.run ? `${((win / a.fs) * 1000).toFixed(0)} ms` : '—');
   txt($('#o-wn'), win && a.run ? `${win} 点` : '');
   txt($('#o-fs'), a.run ? fmtR(a.fs, 'Hz', 4) : '—');
-  /* 入力レベルは入力の枠の表示（直近 50 ms のピーク）を写す */
+  /* 入力レベルは「入力」パネルの表示（直近 50 ms のピーク）と同じ値にする */
   txt($('#o-lv'), a.run ? ($('#lt0').textContent ?? '—') : '—');
   el.clBar.style.width = `${(a.run ? clar * 100 : 0).toFixed(1)}%`;
   cls(el.clBar, clar < 0.9 ? 'low' : '');

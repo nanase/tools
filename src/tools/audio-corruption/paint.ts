@@ -43,7 +43,7 @@ export const alpha = (hex: string, a: number): string => {
   const n = Number.parseInt(hex.slice(1), 16);
   return `rgb(${n >> 16} ${(n >> 8) & 255} ${n & 255} / ${a})`;
 };
-/** 横軸: 時刻 t0〜t1 [標本] を x から w の幅に置く */
+/** 横軸: 時刻 t0〜t1 [サンプル] を x から w の幅に置く */
 export interface View {
   t0: number;
   t1: number;

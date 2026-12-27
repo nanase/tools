@@ -9,14 +9,14 @@ import { delta, encode } from './adpcm';
 const FS = 8000,
   N = 4,
   M = 7,
-  /** 間隔が落ち着くまで先に流す標本の数・図の標本の数・音が大きくなる標本 */
+  /** 間隔が落ち着くまで先に処理するサンプル数・図のサンプル数・音が大きくなるサンプル */
   PRE = 200,
   CNT = 44,
   ON = 14,
   HZ = 440;
 
 export const STEPS = [
-  ['音の波', '隣の標本は近い値'],
+  ['音の波', '隣のサンプルは近い値'],
   ['予測', '前の値を次の予測値に'],
   ['差', '予測との差を測る'],
   ['量子化', '差を 16 段階に丸める'],
@@ -26,12 +26,12 @@ export const STEPS = [
 
 /** 工程ごとの説明 */
 export const CAPTIONS = [
-  '音の波を標本化すると、隣どうしの標本はほとんど同じ高さになります。',
-  '次の標本は前の値に近いはずです。前の値をそのまま予測値にします。',
+  '音の波を標本化すると、隣どうしのサンプルはほとんど同じ高さになります。',
+  '次のサンプルは前の値に近いはずです。前の値をそのまま予測値にします。',
   '記録するのは予測値との差だけです。差は波の高さよりずっと小さくなります。',
   '差を 16 段階のうち最も近い値に丸め、4 ビットの数にします。段階は予測値を中心に動きます。',
   '外側の段階を選ぶと段階の間隔を広げ、内側なら狭めます。音が急に大きくなると、追いつくまで差が残ります。',
-  '再生する側も同じ計算で予測値と間隔を作るので、記録したビットだけから波を戻せます。',
+  '再生する側も同じ計算で予測値と間隔を作るので、記録したビットだけから波を復元できます。',
 ] as const;
 
 const amp = (n: number) => (n < PRE + ON ? 0.07 : 0.72);
@@ -125,7 +125,7 @@ export function drawStory(c: HTMLCanvasElement, st: number, u: number): void {
     g.stroke();
     g.globalAlpha = 1;
   };
-  /** 下の帯のビット */
+  /** 下の段のビット */
   const bits = (by: number, h: number, last: number, dim = 0.13) => {
     const rh = h / N,
       cw = Math.max(1, dx - 1);
@@ -154,7 +154,7 @@ export function drawStory(c: HTMLCanvasElement, st: number, u: number): void {
       g.strokeStyle = COL.ink;
       g.lineWidth = 1.4;
       g.strokeRect(X(k) - 6, Math.min(y0, y1) - 6, dx + 12, Math.abs(y1 - y0) + 12);
-      tag(g, X(k) + dx / 2, Math.min(y0, y1) - 18, '隣の標本は近い', COL.ink);
+      tag(g, X(k) + dx / 2, Math.min(y0, y1) - 18, '隣のサンプルは近い', COL.ink);
     }
   } else if (st === 1) {
     for (let k = 0; k < CNT; k++) dot(k, sv(k), COL.ch2, 2.6);
@@ -216,7 +216,7 @@ export function drawStory(c: HTMLCanvasElement, st: number, u: number): void {
       if (cur >= ON + 1 && cur < ON + 9)
         tag(g, X(ON + 1), T + 8, '音が急に大きくなり、段階が追いつかない', COL.ink, 'left');
     }
-    /* 今の標本の段階を大きく見せる */
+    /* 今のサンプルの段階を大きく表示する */
     if (inset) {
       const ix = W - inset + 12,
         iw = inset - 22,

@@ -1,6 +1,6 @@
-/* チューナーのページだけのスタイル（共通は src/styles/site.css、入力とモニタの枠は src/styles/audio-input.css） */
+/* チューナーのページだけのスタイル（共通は src/styles/site.css、入力とモニタのパネルは src/styles/audio-input.css） */
 
-/* 枠の並び。スマホは 図 → 楽器 → 入力 → モニタ → 基準と表記 → 測定 → 式。
+/* パネルの順序。スマホは 図 → 楽器 → 入力 → モニタ → 基準と表記 → 測定 → 式。
    PC は上に図（全幅）、左の列に楽器・入力・モニタ、右の列に基準と表記・測定、その下に式（全幅） */
 .a-fig{order:1}.a-ins{order:2}.a-in{order:3}.a-snd{order:4}.a-set{order:5}.a-out{order:6}.a-thy{order:7}
 @media (--pc){
@@ -10,11 +10,11 @@
 .sbar .right{margin-left:auto}
 .a-fig:not(.st) .st-only,.a-fig.st .mt-only{display:none}
 
-/* 図と読み値。読み値は図の下に、広い枠では 向き（灯りと状態）・音名・値 の 3 列、狭い枠では 音名 → 向き → 値 の順に縦に並べる */
+/* 図と測定値。測定値は図の下に、幅の広いパネルでは 向き（ランプと状態）・音名・値 の 3 列、狭いパネルでは 音名 → 向き → 値 の順に縦に並べる */
 .tu{display:grid;gap:4px}
 
 /*
- * 弦の上を針が走る調律計。目盛りは枠の幅いっぱいに横へ伸ばし、高さは変えない（線の太さも変えない）。
+ * 弦の上を針が走る調律計。目盛りはパネルの幅いっぱいに横へ伸ばし、高さは変えない（線の太さも変えない）。
  * 目盛りの両端を結ぶ弦の上を、駒の付いた針が動く。音叉の形の内側が合格の幅
  */
 .mt{position:relative;height:212px;padding:0;overflow:hidden;border-color:var(--line-2);background:linear-gradient(180deg,var(--well),transparent 14%,transparent 88%,var(--well)),var(--screen);box-shadow:inset 0 2px 5px var(--well),0 1px var(--key-hi);color:var(--screen-ink);--axis:119px;--arm:51px}
@@ -42,7 +42,7 @@
 .tn-fork::before{content:"";position:absolute;left:50%;bottom:-19px;width:4px;height:18px;transform:translateX(-50%);border-radius:0 0 2px 2px;background:var(--lv-ok)}
 .tn-fork::after{content:"";position:absolute;left:50%;top:3px;bottom:15px;width:1px;background:var(--lv-ok);opacity:.85}
 .mt.ok .tn-fork{background:color-mix(in srgb,var(--lv-ok) 32%,transparent);box-shadow:0 5px 14px color-mix(in srgb,var(--lv-ok) 20%,transparent)}
-/* 針。両端に三角、弦の上の駒の中心が指す位置。要素は駒の幅で、線（--nw）は地の色の縁取りを付けて背景に描く */
+/* 針。両端に三角、弦の上の駒の中心が指す位置。要素は駒の幅で、線（--nw）は背景色の縁取りを付けて背景に描く */
 .ndl{--nw:4px;position:absolute;top:49px;bottom:25px;z-index:3;width:21px;margin-left:-10.5px;background:linear-gradient(90deg,transparent calc(50% - var(--nw) / 2 - 1px),var(--screen) 0 calc(50% - var(--nw) / 2),var(--ch1) 0 calc(50% + var(--nw) / 2),var(--screen) 0 calc(50% + var(--nw) / 2 + 1px),transparent 0)}
 .ndl::before,.ndl::after{content:"";position:absolute;left:50%;width:15px;height:12px;transform:translateX(-50%);background:var(--ch1)}
 .ndl::before{top:-2px;clip-path:polygon(0 0,100% 0,50% 100%)}
@@ -72,21 +72,21 @@
   .tn-hub::before{inset:3px}
 }
 
-/* 読み値 */
+/* 測定値 */
 .rdo{display:grid;justify-items:center;align-items:center;gap:14px;padding:16px 0 4px}
-/* 中くらいの枠では 音名 | 向きと値 の 2 列 */
+/* 中くらいの幅のパネルでは 音名 | 向きと値 の 2 列 */
 @container (560px < width < 970px){
   .rdo{grid-template-columns:246px minmax(0,1fr);gap:12px 24px;padding:20px 0 10px}
   .ntl{grid-row:1 / 3}
 }
 @container (min-width:970px){.rdo{grid-template-columns:minmax(0,1fr) 246px minmax(0,1fr);gap:20px;padding:20px 12px 10px}}
 .tn-dir{display:grid;grid-template-columns:auto auto;justify-content:center;justify-items:center;align-items:center;gap:17px 18px}
-/* 入力の波形（正方形）。灯りと状態の左に置く。2 列の狭い側では、灯りの幅を除いた残りに収める */
+/* 入力の波形（正方形）。ランプと状態の左に置く。2 列の狭い側では、ランプの幅を除いた残りに収める */
 .tn-osc{grid-row:1 / 3;display:block;width:clamp(68px,calc(100cqi - 490px),104px);aspect-ratio:1;border:1px solid var(--line-2);border-radius:6px;background:var(--screen);box-shadow:inset 0 2px 4px var(--well),0 1px var(--key-hi)}
 .tn-osc path{fill:none;vector-effect:non-scaling-stroke}
 .tn-osg{stroke:var(--grid);stroke-width:1}
 .tn-ost{stroke:var(--ch1);stroke-width:1.5;stroke-linejoin:round}
-/* ♭・○・♯ の灯り。合っているかを離れた所からも読めるよう大きく。合うと 3 つとも点く */
+/* ♭・○・♯ のランプ。合っているかが離れた所からも分かるよう大きくする。合うと 3 つとも点灯する */
 .lmp{display:flex;align-items:center;gap:28px;height:61px}
 .lmp>i{position:relative;display:block;width:47px;height:47px;color:var(--led-off)}
 .lmp>.lo::before,.lmp>.hi::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,var(--key-hi),transparent 45%),currentColor;box-shadow:inset 0 2px 3px var(--well)}
@@ -138,11 +138,11 @@
 }
 
 /*
- * 12 音のストロボ。窓ごとに 1 つの音名（ピッチクラス）、窓の中の帯は下から 2〜5 オクターブ。
- * 窓は機械式のストロボのように、テーマによらず暗い地に明るい縞で描く。帯は左右の端を暗くして回転胴に見せる。
- * 鳴っている音の窓は枠を明るく、合格の幅に入ると緑
+ * 12 音のストロボ。窓ごとに 1 つの音名（ピッチクラス）、窓の中の段は下から 2〜5 オクターブ。
+ * 窓は機械式のストロボのように、テーマによらず暗い背景に明るい縞で描く。段は左右の端を暗くして回転する円筒に見せる。
+ * 鳴っている音の窓は枠線を明るく、合格の幅に入ると緑
  */
-/* --k は最も長い音名の幅（em）。--fw は窓の中の幅（100cqi が帯の幅）に収まる字の大きさ */
+/* --k は最も長い音名の幅（em）。--fw は窓の中の幅（100cqi が段の幅）に収まる字の大きさ */
 .sb12{--k:1.7;--fw:calc((8.33cqi - 14.6px) / var(--k));display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;padding:12px;border-radius:var(--r);background:var(--vf-screen);box-shadow:inset 0 0 0 1px var(--vf-line-2)}
 .swin{display:grid;gap:3px;min-width:0;padding:3px;border:1px solid var(--vf-line);border-radius:5px;background:var(--vf-grid)}
 .swin>span{border-radius:2px;background:var(--vf-screen);font:600 min(16px,var(--fw)) / 30px var(--mono);color:var(--vf-ink-3);text-align:center;white-space:nowrap}
@@ -193,12 +193,12 @@
   .sbtn b{font-size:16px}
 }
 
-/* 入力の枠: レベルと明瞭度は 1 本ずつ（見出しの欄を広く）、マイクの処理、弦の音 */
+/* 「入力」パネル: レベルと明瞭度は 1 本ずつ（見出しの欄を広く）、マイクの処理、弦の音 */
 .a-in .lvr{grid-template-columns:3.4em minmax(0,1fr) 6.6em}
 .lvb i.low{background:var(--ink-3)}
 .lvb.cl::after{left:90%}
 .flg,.strl{margin:0;font:500 12px/1.7 var(--mono);color:var(--ink-2);font-variant-numeric:tabular-nums}
 .flg b{font-weight:700;color:var(--ink)}
 
-/* 強制カラーでは背景で描いた針・灯り・ストロボの縞が消えるので、図として作者の色のまま描く */
+/* 強制カラーでは背景で描いた針・ランプ・ストロボの縞が消えるので、図として作者の色のまま描く */
 @media (forced-colors:active){.mt,.lmp,.sb12{forced-color-adjust:none}}

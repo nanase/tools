@@ -11,7 +11,7 @@ export interface Mine {
 }
 
 /**
- * 一覧を置く localStorage のキー。ページの設定（store.ts）とは別にし、見出しの「設定をもとに戻す」では消さない。
+ * 一覧を置く localStorage のキー。ページの設定（store.ts）とは別にし、ヘッダの「設定を元に戻す」では消さない。
  * ほかのタブと食い違わないよう、保存・上書き・削除の直前に読み直す（コード進行の library.ts と同じ）
  */
 export const MINE_STORE = 'rhythm-machine:mine';
@@ -126,7 +126,7 @@ export function writeMine(list: readonly Mine[]): boolean {
   }
 }
 
-/** 前の版がページの設定の中に置いた一覧（old）を、今の一覧に足す。同じ名前は今の一覧を残し、上限で切る */
+/** 以前のバージョンがページの設定の中に置いた一覧（old）を、今の一覧に追加する。同じ名前は今の一覧を残し、上限で切る */
 export function mergeMine(cur: readonly Mine[], old: unknown): Mine[] {
   const out = [...cur];
   for (const m of readMine(old)) {

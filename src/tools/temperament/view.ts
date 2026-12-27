@@ -44,7 +44,7 @@ const beatLabel = (x: Beat): string =>
 /**
  * 純正の目盛りの図の SVG の中身。notes は和音の順（根音から）、ratios はその純正な比（justRatios）。
  * 上ほど高い音の行に、部分音を点（大きさは振幅、下の数字は部分音の番号）で描く。2 つの音の部分音が同じ目盛りに来る所
- * （cs）は縦の帯で結び、うなりの速さと灯り（circle.lmp、data-c は cs の番号）を添える。部分音がない 2 次のうなりは破線。
+ * （cs）は縦の棒で結び、うなりの速さとランプ（circle.lmp、data-c は cs の番号）を添える。部分音がない 2 次のうなりは破線。
  * cls(i) は音の組 i の色のクラス（k0〜k2。'' の組は灰色で、速さの数字を書かない）
  */
 export function ruler(
@@ -82,7 +82,7 @@ export function ruler(
         if (!hot.has(k) || hot.get(k) === '') hot.set(k, cls(c.i));
     }
 
-  /* 帯と、2 次のうなりの部分音があるはずの位置 */
+  /* 棒と、2 次のうなりの部分音があるはずの位置 */
   let band = '',
     txt = '';
   const bands: Record<string, string> = {},
@@ -107,7 +107,7 @@ export function ruler(
         txt += `<text class="pn ${k}" x="${f1(ux(u0))}" y="${f1(yy + 21)}">${n}</text>`;
       }
     if (!k) return;
-    /* 速さの数字は帯の上。ほかの数字と重なれば上へずらす */
+    /* 速さの数字は棒の上。ほかの数字と重なれば上へずらす */
     let ly = yh - 26;
     while (put.some((p) => Math.abs(p.x - x) < 70 && Math.abs(p.y - ly) < 14)) ly -= 15;
     put.push({ x, y: ly });
@@ -201,7 +201,7 @@ export function swellPath(v: readonly number[], W: number, H: number): { d: stri
 }
 
 /**
- * 灯りの明るさ。部分音どうしのうなりは包絡の 2 乗、2 次のうなりは同じ速さで浅く明滅する。
+ * ランプの明るさ。部分音どうしのうなりは包絡の 2 乗、2 次のうなりは同じ速さで浅く明滅する。
  * 純正（うならない）は灯ったまま、一致する部分音を持たない組（null）は暗いまま
  */
 export const lampOpacity = (p: Beat | null, t: number, playing: boolean): number => {

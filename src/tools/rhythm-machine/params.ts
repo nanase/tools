@@ -1,5 +1,5 @@
 /**
- * リズムマシンの演奏の枠の数値の行（ParamRow と ParamGroup）: テンポ。音量は楽器のページと同じ outVol（lib/music/play-params.ts）。
+ * リズムマシンの「演奏」パネルの数値の行（ParamRow と ParamGroup）: テンポ。音量は楽器のページと同じ outVol（lib/music/play-params.ts）。
  * テンポは曲の値で、保存は曲と一緒にする（ParamGroup では保存しない）。既定値（↺ で戻す値）は開いているプリセットのテンポ
  */
 import { linList } from '@lib/num/eseries';
@@ -31,7 +31,7 @@ export const BPM: ParamDef & { k: 'bpm' } = {
       w = Math.min(BPM_MAX, Math.max(BPM_MIN, r));
     return [w, w !== r ? `${bpmT(r)} は範囲外のため${w === BPM_MAX ? '上限' : '下限'} ${bpmT(w)} にしました` : ''];
   },
-  bad: '読めない値です（例 96・120）',
+  bad: '数値を入力してください（例: 96・120）。',
   pre: [
     [80, '80'],
     [100, '100'],

@@ -14,10 +14,10 @@ const PI = Math.PI,
 const WIN = Float64Array.from({ length: NF }, (_, i) => 0.5 - 0.5 * Math.cos((2 * PI * (i + 0.5)) / NF)),
   NORM = (2 / (NF * 0.5)) ** 2 * 0.5;
 const barkZ = (f: number) => 7 * Math.asinh(f / 650);
-/** 1/2 バークの帯 */
+/** 1/2 バークの帯域 */
 const BAND = Int32Array.from({ length: NB }, (_, i) => Math.floor(barkZ((i * FS) / NF) * 2));
 export const NBANDS = BAND[NB - 1] + 1;
-/** 帯の上端 [Hz] */
+/** 帯域の上端 [Hz] */
 export const BAND_HI = new Float64Array(NBANDS);
 const QT = new Float64Array(NBANDS);
 for (let i = 1; i < NB; i++) {
@@ -26,20 +26,20 @@ for (let i = 1; i < NB; i++) {
   BAND_HI[b] = Math.max(BAND_HI[b], f + FS / NF / 2);
   QT[b] += dbToPower(ath(f) - FULL_SCALE_SPL);
 }
-/** 周波数を含む帯 */
+/** 周波数を含む帯域 */
 export const bandOf = (f: number): number => {
   let b = 0;
   while (b < NBANDS - 1 && BAND_HI[b] < f) b++;
   return b;
 };
-/** 帯の幅を 1/2 バークとした広がりの傾き [dB/Bark] */
+/** 帯域の幅を 1/2 バークとした広がりの傾き [dB/Bark] */
 const SLOPE_LOW = 27,
   SLOPE_UP = 24;
 
 export interface Evaluation {
-  /** 時間の枠の数（1024 サンプルごと） */
+  /** 時間の区間の数（1024 サンプルごと） */
   T: number;
-  /** [枠][帯] の 雑音 / 閾値 */
+  /** [区間][帯域] の 雑音 / 閾値 */
   ratio: Float32Array;
   /** 雑音 / 閾値 の平均 [dB] */
   nmr: number;
@@ -183,7 +183,7 @@ const SGN = 1024,
   SG_HOP = 512,
   SGR = 256;
 const SG_WIN = Float64Array.from({ length: SGN }, (_, i) => 0.5 - 0.5 * Math.cos((2 * PI * (i + 0.5)) / SGN));
-/** 時間の 1 枠の長さ [s] */
+/** 時間の 1 区間の長さ [s] */
 export const SG_DT = SG_HOP / FS;
 
 /** スペクトログラム（線形の周波数、256 段） */

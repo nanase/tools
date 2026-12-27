@@ -13,7 +13,7 @@ export const mpmWin = (fs: number, fmin: number): number => Math.max(2048, pow2(
 export const refWin = (fs: number, f: number): number => pow2((12 * fs) / f);
 /**
  * MPM は 2048 点の窓から試し、見つけた音の周期がこの数だけ入っていれば、そこで決める（入らなければ窓を倍にする）。
- * 高い音ほど短い窓で決まり、鳴らしてから読み値が出るまでが短い。周波数の精度の下限は窓の長さの 3/2 乗で良くなるので
+ * 高い音ほど短い窓で決まり、鳴らしてから測定値が出るまでが短い。周波数の精度の下限は窓の長さの 3/2 乗で良くなるので
  * （Rife と Boorstyn、1974）、詰める窓（refWin）が長ければ、MPM の窓は周期を決めるだけの長さでよい
  */
 const MIN_PER = 4;
@@ -27,7 +27,7 @@ export interface EstOpts {
   /** 探す周波数の範囲 [Hz] */
   fmin: number;
   fmax: number;
-  /** 周波数を詰める窓の上限（標本）。これより長い窓が要る低い音は、MPM の値のまま */
+  /** 周波数を精密に求める窓の上限（サンプル）。これより長い窓が要る低い音は、MPM の値のまま */
   maxW: number;
   /** MPM のピークの選び方（いちばん高い山に対する比） */
   k?: number;
@@ -41,7 +41,7 @@ export interface Est {
   ps: { f: number; a: number }[] | null;
   /** 表示に使えるか。詰められる音なのに、出だしからまだ窓の長さが経っていない間は false */
   ready: boolean;
-  /** 周波数を求めた窓の長さ（標本。詰めたら詰めた窓、そうでなければ MPM の窓） */
+  /** 周波数を求めた窓の長さ（サンプル。精密に求めたときはその窓、そうでなければ MPM の窓） */
   w?: number;
 }
 
@@ -61,7 +61,7 @@ function fold(f: number, ref: number): number {
 }
 
 /**
- * x の since 以降、end より前の標本から音高の候補を求める（since は音の出だしの直後。出だしより前の音や無音を窓に入れない）。
+ * x の since 以降、end より前のサンプルから音高の候補を求める（since は音の出だしの直後。出だしより前の音や無音を窓に入れない）。
  * MPM で周期（オクターブ）を決め、その 1〜3 倍の部分音の周波数を位相の差で詰める。
  * hint は追っている音の周波数（Tracker.hint）。MPM が倍音に跳んだら hint の近くへ折り返してから詰める
  */
@@ -148,10 +148,10 @@ export class HighPass {
 
 /**
  * 音の出だしを見つける。5 ms ごとの 2 乗の平均が、直前 50 ms の最大の 4 倍（6 dB）を超え、gate を超えたら出だしとし、
- * その skip 秒後からを since（標本の番号）にする（撥弦の出だしの打撃音を窓に入れない）
+ * その skip 秒後からを since（サンプルの番号）にする（撥弦の出だしの打撃音を窓に入れない）
  */
 export class Onset {
-  /** 使ってよい最初の標本の番号 */
+  /** 使ってよい最初のサンプルの番号 */
   since = 0;
   private n = 0;
   private acc = 0;
@@ -168,7 +168,7 @@ export class Onset {
     this.blk = Math.round(0.005 * fs);
     this.skip = Math.round(skip * fs);
   }
-  /** since が今から何標本前か（出だしの直後で、まだ使えない間は負） */
+  /** since が今から何サンプル前か（出だしの直後で、まだ使えない間は負） */
   get ago(): number {
     return this.n - this.since;
   }

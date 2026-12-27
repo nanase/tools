@@ -15,8 +15,8 @@ import { EXAMPLES, SOUNDS, TOOLS, VOL } from '../tools/audio-corruption/params';
 import { STEPS } from '../tools/audio-corruption/steps';
 import Theory from '../tools/audio-corruption/Theory.astro';
 ---
-<ToolLayout id="audio-corruption" note="符号化と復号はこのツールの実装によるものです。読み込んだ音声はこの端末の中だけで処理します。">
-  <Fragment slot="desc">ファイルの中身を 1 行ずつ並べた図です。なぞると、その所のデータが壊れます。マスの濃さは、データの値の大きさです。</Fragment>
+<ToolLayout id="audio-corruption" note="符号化と復号はこのツールが独自に行います。読み込んだ音声はこの端末の中だけで処理します。">
+  <Fragment slot="desc">ファイルの中身を 1 行ずつ並べた図です。なぞると、その部分のデータが壊れます。マスの濃さはデータの値の大きさを表します。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-fig" title="ファイルの中身" fixed>
@@ -25,10 +25,10 @@ import Theory from '../tools/audio-corruption/Theory.astro';
       <LedToggle slot="aux" id="auc-play" label="再生" />
       <div class="auc-g">
         <div class="auc-l">
-          <canvas id="auc-map" role="img" aria-label="ファイルのバイトを並べた図。壊した所と、崩れた音の範囲"></canvas>
+          <canvas id="auc-map" role="img" aria-label="ファイルのバイトを並べた図。壊した所と崩れた音の範囲を示す"></canvas>
           <div class="auc-cmp" role="group" aria-label="同じ所を壊した 3 つの形式の音">
             {FMTS.map((f) => (
-              <button type="button" class="auc-m" id={`auc-m-${f}`} aria-pressed="false" title={`${NAME[f]} のファイルを上の図に出す`}>
+              <button type="button" class="auc-m" id={`auc-m-${f}`} aria-pressed="false" title={`${NAME[f]} のファイルを上の図に表示`}>
                 <span>{NAME[f]}</span><canvas id={`auc-w-${f}`}></canvas><b><span id={`auc-p-${f}`}>—</span><i>%</i></b>
               </button>
             ))}
