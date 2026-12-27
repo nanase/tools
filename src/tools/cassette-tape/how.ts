@@ -130,7 +130,7 @@ const feed = svg(
     ring('cas-h-rub', 80, 59, 24) +
     spin('cas-k-roll', 80, 59, 24, 3) +
     text(94, 14, 'キャプスタン') +
-    text(108, 66, 'ピンチローラー') +
+    text(108, 66, 'ローラー') +
     path('cas-h-gd', 'M10 14H42M38 11l4 3l-4 3'),
 );
 
