@@ -135,7 +135,7 @@ export function envelope([x, y]: Pt, color: string, label: string, k = 1, shift 
     `<g transform="translate(0 ${f1(-h - 17)})"><path d="M-5 9L0 15L5 9z" fill="${color}"/><g transform="translate(${f1(shift)} 0)"><rect x="${f1(-lw / 2)}" y="-11" width="${f1(lw)}" height="21" rx="10.5" fill="${color}"/><text class="dn-lb" text-anchor="middle" y="4.5">${label}</text></g></g>`
   }</g>`;
 }
-/** 停止したサーバの × 印 */
+/** 停止したサーバの × */
 export const crossMark = ([x, y]: Pt): string => {
   const d = 'M-9 -9L9 9M9 -9L-9 9';
   return `<g transform="translate(${f1(x)} ${f1(y)})"><path d="${d}" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="${d}" stroke="var(--warn)" stroke-width="3.6" stroke-linecap="round"/></g>`;

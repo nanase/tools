@@ -1,4 +1,4 @@
-/** バスの図の中身（DOM に依存しない）: 並び順・線の値・升・送っているビット。絵の描き方には触れない */
+/** バスの図の内容（DOM に依存しない）: 並び順・線の値・マス・送っているビット。図の描き方には触れない */
 import { hex } from '@lib/bus/format';
 import {
   type Bit,
@@ -24,7 +24,7 @@ export interface Theme {
   sans: string;
   mono: string;
 }
-/** 升の色の種類: m マスタが送った・s スレーブが送った・no 誰のでもない・bad 不定か誤り */
+/** マスの色の種類: m マスタが送った・s スレーブが送った・no 誰のでもない・bad 不定か誤り */
 export interface CellView {
   t: string;
   k: 'm' | 's' | 'no' | 'bad';
@@ -43,9 +43,9 @@ export interface DevView {
   /** 出口が線につながっている */
   out: boolean;
   cells: CellView[];
-  /** 升の列が右へずれている量（升の数。読み取りの直後に 1 から 0 へ） */
+  /** マスの列が右へずれている量（マスの数。読み取りの直後に 1 から 0 へ） */
   off: number;
-  /** 0 番の升が線の上へ出ていて、元の位置が空いている */
+  /** 0 番のマスが線の上へ出ていて、元の位置が空いている */
   sent: boolean;
   /** デイジーチェーンの LED の点灯。LED でなければ null */
   leds: boolean[] | null;
@@ -79,7 +79,7 @@ const ease = (u: number) => {
   const x = Math.max(0, Math.min(1, u));
   return x * x * (3 - 2 * x);
 };
-/** ビットが線を進む時間と、レジスタが 1 升ずれる時間（どちらも半周期に対する割合） */
+/** ビットが線を進む時間と、レジスタが 1 マスずれる時間（どちらも半周期に対する割合） */
 const TRAVEL = 0.85,
   SLIDE = 0.7;
 const cellOf = (b: Bit): CellView => ({
@@ -87,13 +87,13 @@ const cellOf = (b: Bit): CellView => ({
   k: bad(b) ? 'bad' : b.src < 0 ? 'no' : b.src === 0 ? 'm' : 's',
   one: b.v === 1,
 });
-/** 0 番の升が線の上へ出たか。出力の遅れの間は、まだ升にある */
+/** 0 番のマスが線の上へ出たか。出力の遅れの間は、まだ元のマスにある */
 const isSent = (st: Snap, line: Change) => !!st.o && st.o === st.reg[0] && st.kind !== 'sample' && line.b === st.o;
 /** src が線へ出したビットを、dst が読み取ったか。届く前の読み取りは、1 つ前のビットを読んでいる */
 export const taken = (s: Sim, src: number, dst: number, pt: number): boolean =>
   sampledSince(s.devs[dst], valAt(s.out[src], pt).t + (src && dst ? 0 : s.d), pt);
 /**
- * レジスタの升と、読み取りの直後のずれ。8 ビット目を読むと機器は次のバイトを積むので、
+ * レジスタのマスと、読み取りの直後のずれ。8 ビット目を読むと機器は次のバイトを積むので、
  * ずれ終わるまでは受け取った 8 ビットを見せる
  */
 function shown(s: Sim, dv: DevSim, st: Snap, pt: number): { reg: Bit[]; off: number } {
@@ -152,7 +152,7 @@ export function busView(s: Sim, pt: number): BusView {
   const flows = links.flatMap(({ src, dst }): FlowView[] => {
     const e = valAt(s.out[src], pt);
     if (!e.b || e.v === 'z' || e.b.idle || e.t < s.tCs || taken(s, src, dst, pt)) return [];
-    /* CS が上がると送り終わりで、ビットは出口の升へ戻る。線の値は出力の遅れの分だけ残る */
+    /* CS が上がると送り終わりで、ビットは出口のマスへ戻る。線の値は出力の遅れの分だけ残る */
     if (stateAt(s.devs[src], pt).kind === 'up') return [];
     return [{ src, dst, u: ease((pt - e.t) / (TRAVEL * s.h)), cell: cellOf(e.b) }];
   });

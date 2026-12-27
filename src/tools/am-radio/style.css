@@ -6,7 +6,7 @@
   --am-d:#c2442c;--am-e:#1f8f74;--am-f:#6a52c8;
   --am-land:#8fa182;--am-wet:#6f9172;--am-dry:#c8b98e;--am-city:#9aa3a8;--am-sea:#7fb2c4;--am-sea2:#b4d4de;--am-soil:#b8bfac;--am-soil2:#a9b09c;
   --am-bld:#8d99a1;--am-bld2:#a9b4ba;--am-win:#f4e2a0;--am-tree:#6f8a66;--am-cloud:#7b8792;--am-bolt:#fffbe0;--am-glow:#e0a010;--am-person:#15191c;
-  /* 景色の上の目盛りや印の線（明るい配色はインク、暗い配色は白）と、夜空の上の字の白 */
+  /* 景色の上の目盛りやマークの線（明るい配色はインク、暗い配色は白）と、夜空の上の字の白 */
   --am-mark:#15191c;--am-white:#ffffff;
 }
 @media (--dark){

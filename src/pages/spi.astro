@@ -19,7 +19,7 @@ const playIcon =
   '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg>';
 ---
 <ToolLayout id="spi">
-  <Fragment slot="desc">4 本の線で機器がデータを交換する SPI の信号を追います。</Fragment>
+  <Fragment slot="desc">マイコンやセンサが 4 本の線でデータを交換する SPI の信号を追います。</Fragment>
 
   <div class="tgrid sp-grid" id="spi">
     <div class="sp-main">
@@ -50,7 +50,7 @@ const playIcon =
         <h3 class="sp-gh">全体</h3>
         <div class="scope sp-scr"><canvas class="sp-cv sp-hO" id="sp-whole" role="slider" tabindex="-1" aria-label="通信全体の波形と解読。押すとその位置へ"></canvas></div>
         <h3 class="sp-gh">拡大</h3>
-        <div class="scope sp-scr"><canvas class="sp-cv sp-hZ" id="sp-zoom" role="img" aria-label="今の位置の前後の波形と読み取りの位置"></canvas></div>
+        <div class="scope sp-scr"><canvas class="sp-cv sp-hZ" id="sp-zoom" role="img" aria-label="再生位置の前後の波形と読み取りの位置"></canvas></div>
         <div class="sbar lg sp-lg">
           <span class="stag"><i class="sw cs" aria-hidden="true"></i>CS 選択</span>
           <span class="stag"><i class="sw" aria-hidden="true"></i>SCK クロック</span>
@@ -95,7 +95,7 @@ const playIcon =
         </div>
       </Panel>
 
-      <Panel hid="hd-ele" title="電気">
+      <Panel hid="hd-ele" title="電気的条件">
         <div class="ptab">
           <ParamRow d={P.f} />
           <ParamRow d={P.len} />

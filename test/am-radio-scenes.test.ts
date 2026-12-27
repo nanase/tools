@@ -19,7 +19,7 @@ const VERIFY = [
   { scene: '夜の遠くの局', hour: 22, E: 66.3, cnr: 43.5, sky: true, intf: 0, sinad: 24.8 },
   { scene: '夕方のフェージング', hour: 16.25, E: 51.6, cnr: 29, sky: true, intf: 0, sinad: 13.2 },
   { scene: '夜の同じ周波数の局', hour: 22, E: 80.4, cnr: 57.7, sky: true, intf: 1, sinad: 17.3 },
-  { scene: '隣の局のピー', hour: 12, E: 56.8, cnr: 31.9, sky: false, intf: 1, sinad: 15.5 },
+  { scene: '隣の局のピー音', hour: 12, E: 56.8, cnr: 31.9, sky: false, intf: 1, sinad: 15.5 },
   { scene: '家電の雑音とバーアンテナ', hour: 12, E: 61.3, cnr: 14.6, sky: false, intf: 0, sinad: 12 },
   { scene: '鉄筋の建物の奥', hour: 12, E: 66.9, cnr: 16.6, sky: false, intf: 0, sinad: 13 },
   { scene: '夏の雷', hour: 15, E: 56.8, cnr: 30.4, sky: false, intf: 0, sinad: 28.6 },

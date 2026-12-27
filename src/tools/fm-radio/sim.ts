@@ -8,7 +8,7 @@ import { TERRAINS, Terrain } from './terrain';
 
 /** 場面を選んでいない（条件を動かした） */
 export const FREE = -1;
-/** 飛行機が動いている間に、1 コマで求め直す帯のマスの数。10 コマで 1 巡する */
+/** 飛行機が動いている間に、1 フレームで求め直すバーのマスの数。10 フレームで 1 巡する */
 const BAND_STEP = CELLS / 10;
 
 export class Sim {
@@ -24,7 +24,7 @@ export class Sim {
   reception!: Reception;
   now!: Reading;
   band: Cell[] = [];
-  /** 次に求め直す帯のマス */
+  /** 次に求め直すバーのマス */
   private bandAt = 0;
 
   /** fine は、場面のままアンテナだけを前後に動かした位置 [m] */
@@ -81,12 +81,12 @@ export class Sim {
     this.now = this.reception.read(this.s.rx.x, this.phases);
   }
 
-  /** 聞こえる範囲の帯を作り直す */
+  /** 聞こえる範囲のバーを作り直す */
   rebuildBand(): void {
     this.band = rangeBand(this.reception);
   }
 
-  /** 帯の一部だけを求め直す。飛行機が動いている間、コマごとに呼ぶ */
+  /** バーの一部だけを求め直す。飛行機が動いている間、フレームごとに呼ぶ */
   stepBand(): void {
     for (let n = 0; n < BAND_STEP; n++) {
       this.band[this.bandAt] = bandCell(this.reception, this.bandAt);

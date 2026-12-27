@@ -1,4 +1,4 @@
-/** JJY のページの入口: 時刻の進行 → 1 分ぶんの符号 → 時刻・タイムコード・式・音 */
+/** JJY のページのエントリポイント: 時刻の進行 → 1 分ぶんの符号 → 時刻・タイムコード・式・音 */
 
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { drawFan } from '@lib/cards/shared/jjy-fan';
@@ -57,12 +57,12 @@ const g = new ParamGroup<Key>(PARAMS, (v) => {
   audio.vol = v.vol;
   audio.params();
 });
-/** 再生（枠の右上のボタン）。鳴らせなかったときは音の種類の行に知らせる */
+/** 再生（パネルの右上のボタン）。再生できなかったときは音の種類の行に表示する */
 const playBtn = $('#playBtn');
 let playErr = '';
 async function setPlay(on: boolean): Promise<void> {
   const ok = await audio.setPlay(on);
-  playErr = ok ? '' : '音を出せませんでした';
+  playErr = ok ? '' : '音を再生できませんでした。';
   syncSnd();
 }
 playBtn.addEventListener('click', () => {
@@ -81,7 +81,7 @@ function syncSnd(): void {
   playBtn.setAttribute('aria-pressed', String(audio.play));
   const fixed = audio.mode === 'sync',
     sr = audio.sampleRate;
-  g.setOff('f', fixed, '時刻合わせでは 13.333 kHz に固定します');
+  g.setOff('f', fixed, '時刻合わせでは 13.333 kHz に固定します。');
   mode.note(playErr || (fixed && sr ? `出力のサンプリング周波数 ${fmt(sr, 'Hz')}` : ''), playErr ? 'er' : '');
 }
 

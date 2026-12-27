@@ -22,8 +22,8 @@ const STAGES = [
   ['完成', 'q-s6'],
 ];
 const TOOLS_SOIL = [
-  ['ink', 'しみ', '押した所のまわりを黒く', '<path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/>'],
-  ['rub', 'こすれ', '押した所のまわりを白く', '<path d="M4 18L18 4M8 20L20 8"/>'],
+  ['ink', 'しみ', '押した位置のまわりを黒くする', '<path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/>'],
+  ['rub', 'こすれ', '押した位置のまわりを白くする', '<path d="M4 18L18 4M8 20L20 8"/>'],
   [
     'flip',
     '1 つずつ',
@@ -32,16 +32,16 @@ const TOOLS_SOIL = [
   ],
 ];
 ---
-<ToolLayout id="qr-code" note="符号化と復号はこのツールの実装によるものです。画像から格子を読み取る処理はしません。QRコードは株式会社デンソーウェーブの登録商標です。">
-  <Fragment slot="desc">文字列から QR コードができるまでを段に分けて追います。押した符号語のビットがどの文字のどの部分か、どこに置かれたかが分かります。「誤り訂正実験」で図をなぞると、壊れた符号語をリード・ソロモン符号で訂正して読み取ります。訂正できる上限を超えると読み取れなくなります。</Fragment>
+<ToolLayout id="qr-code" note="符号化と復号には、このツール独自の実装を使います。画像から格子を読み取る処理はしません。QRコードは株式会社デンソーウェーブの登録商標です。">
+  <Fragment slot="desc">文字列から QR コードができるまでを段階に分けて追います。押した符号語（8 ビットのまとまり）がどの文字のどの部分を表し、どこに配置されたかが分かります。「誤り訂正実験」で図をなぞると、壊れた符号語をリード・ソロモン符号で訂正して読み取ります。訂正できる上限を超えると読み取れなくなります。</Fragment>
 
   <div class="tgrid" data-l="own">
     <Panel hid="hd-map" title="QR コードの構造" class="a-map" fixed>
-      <Seg slot="aux" id="p-act" label="図で行うこと" choices={[['look', '調べる', '押した符号語の中身と配置した場所'], ['soil', '誤り訂正実験', '図にしみやこすれを付け、読み取って誤り訂正する']]} value="look" nosave />
+      <Seg slot="aux" id="p-act" label="図で行うこと" choices={[['look', '調べる', '押した符号語の内容と配置した位置'], ['soil', '誤り訂正実験', '図にしみやこすれを付け、読み取って誤り訂正する']]} value="look" nosave />
       <div slot="aux" class="seg"><button type="button" id="saveBtn" title="今の図の QR コードを PNG で保存">保存</button></div>
 
       <div class="q-stagerow" id="q-stagerow">
-        <ol class="q-stage" id="q-stage" aria-label="符号化の段">
+        <ol class="q-stage" id="q-stage" aria-label="符号化の段階">
           {STAGES.map(([t, id], i) => <li><button type="button" data-s={i} aria-labelledby={id}></button><span id={id}>{t}<small class="hw" data-ph="000 ビット"></small></span></li>)}
         </ol>
       </div>
@@ -67,7 +67,7 @@ const TOOLS_SOIL = [
             <div class="q-out" id="q-out" aria-live="polite"></div>
           </div>
           <div class="q-insp" id="q-insp" aria-live="polite"></div>
-          <div class="q-stepnav" id="q-stepnav"><button type="button" class="q-step" id="q-prev"><svg viewBox="0 0 7 12" aria-hidden="true"><path d="M5.75 1.5L1.25 6l4.5 4.5"/></svg><span><small>前の段</small><b></b></span></button><button type="button" class="q-step r" id="q-next"><span><small>次の段</small><b></b></span><svg viewBox="0 0 7 12" aria-hidden="true"><path d="M1.25 1.5L5.75 6l-4.5 4.5"/></svg></button></div>
+          <div class="q-stepnav" id="q-stepnav"><button type="button" class="q-step" id="q-prev"><svg viewBox="0 0 7 12" aria-hidden="true"><path d="M5.75 1.5L1.25 6l4.5 4.5"/></svg><span><small>前の段階</small><b></b></span></button><button type="button" class="q-step r" id="q-next"><span><small>次の段階</small><b></b></span><svg viewBox="0 0 7 12" aria-hidden="true"><path d="M1.25 1.5L5.75 6l-4.5 4.5"/></svg></button></div>
         </div>
       </div>
     </Panel>
@@ -81,7 +81,7 @@ const TOOLS_SOIL = [
             <div class="c-val"><textarea id="q-text" rows="2" maxlength={MAX_LEN} spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="q-cnt m-text">{TEXT0}</textarea></div>
             <div class="c-sub"><p class="q-cnt" id="q-cnt"></p><p class="msg" id="m-text" aria-live="polite"></p></div>
           </div>
-          <ChoiceRow k="ecc" name="誤り訂正" sub="誤り訂正語の割合。高いほど汚れに強いが、同じ文字列でもバージョンが大きくなる" choices={ECC_CHOICES} value="M" />
+          <ChoiceRow k="ecc" name="誤り訂正" sub="誤り訂正語の割合。高いほど汚れに強いが、同じ文字列でもバージョンが大きくなることがある" choices={ECC_CHOICES} value="M" />
           <ParamRow d={VER} />
         </div>
         <More id="g-in"><div class="ptab">
@@ -105,7 +105,7 @@ const TOOLS_SOIL = [
 
     <div class="col c2">
       <Panel hid="hd-mask" title="マスクの比較" class="a-mask">
-        <Seg slot="aux" id="p-mauto" label="マスクの選び方" choices={[['auto', '自動', 'ペナルティがいちばん小さいマスク'], ['fix', '固定', '下で選んだマスク']]} value="auto" nosave />
+        <Seg slot="aux" id="p-mauto" label="マスクの選び方" choices={[['auto', '自動', 'ペナルティが最も小さいマスク'], ['fix', '固定', '下で選んだマスク']]} value="auto" nosave />
         <div class="q-masks-c"><div class="q-masks" id="q-masks" role="group" aria-label="マスク">
           {Array.from({ length: 8 }, (_, i) => <button type="button" class="q-mask" data-m={i} aria-pressed="false"><canvas width="58" height="58" aria-hidden="true"></canvas><span class="t"><b>{i}</b><span></span></span></button>)}
         </div></div>

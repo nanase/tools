@@ -1,4 +1,4 @@
-/** 図の上を動く物: 封筒・聞いた順の番号・キャッシュの残り時間・停止の印。動かない絵は art.ts */
+/** 図の上を動く物: 封筒・問い合わせた順の番号・キャッシュの残り時間・停止のマーク。動かない絵は art.ts */
 import { f1, type Pt } from '@lib/gfx/iso';
 import type { Layout } from './art';
 import { type Ask, HOMES, type Home, type Ks, type Rec, type Srv, type World } from './core';
@@ -66,5 +66,5 @@ export function pills(L: Layout, w: World, name: string): string {
     (['k0', 'k1'] as const).map((k) => one(w.ks[k], pos(L, k, 0, L.narrow ? 3 : 2.6))).join('')
   );
 }
-/** 停止したサーバの印 */
+/** 停止したサーバのマーク */
 export const crosses = (L: Layout, w: World): string => [...w.down].map((s) => crossMark(pos(L, s, 0, 0.8))).join('');

@@ -1,14 +1,14 @@
 # FM ラジオの音源の出典とライセンス
 
-FM ラジオのページで放送する番組の出どころです。ファイルは [public/fm-radio/](../../../public/fm-radio/) にあります。AM ラジオのページも同じファイルを読みます（[../am-radio/SOURCES.md](../am-radio/SOURCES.md)）。
+FM ラジオのページで放送する番組の出典です。ファイルは [public/fm-radio/](../../../public/fm-radio/) にあります。AM ラジオのページも同じファイルを読みます（[../am-radio/SOURCES.md](../am-radio/SOURCES.md)）。
 
-どれも CC0 かパブリックドメインです。ページの「音源の出典」にも出しています。中身は [credits.ts](../../lib/radio/credits.ts) にあります。音源を足すときは、この文書と credits.ts に加えて、一覧の [tracks.ts](../../lib/radio/tracks.ts) も直します。
+どれも CC0 かパブリックドメインです。ページの「音源の出典」にも表示しています。内容は [credits.ts](../../lib/radio/credits.ts) にあります。音源を追加するときは、この文書と credits.ts に加えて、一覧の [tracks.ts](../../lib/radio/tracks.ts) も直します。
 
 ## どの音源にも共通の加工
 
 - 44.1 kHz の AAC（m4a）にした。音楽はステレオで 96 kbps、朗読はモノラルで 48 kbps
   - ffmpeg の `aac_at` を使い、`-ar 44100 -movflags +faststart -map_metadata -1` を付けた
-  - `+faststart` は、届いた分から鳴らすために要る
+  - `+faststart` は、届いた分から再生するために必要
 - 停止中の図と測定に使う 0.6 秒の断片（`<id>-clip.mp3`）を別に作った
   - 断片は、下の加工を済ませた MP3 から、書いてある位置で切り出した
 
@@ -44,5 +44,5 @@ FM ラジオのページで放送する番組の出どころです。ファイ�
 - 出典: <https://archive.org/details/gongitsune_um_librivox>（ファイルは <https://archive.org/download/gongitsune_um_librivox/gongitsune_01_niimi.mp3>）
 - 作者: 新美南吉（作）、ekzemplaro（LibriVox の朗読）
 - ライセンス: CC0 1.0
-- 加工: 冒頭の 33.4 秒を省き、70 Hz の高域通過を掛けた
+- 加工: 冒頭の 33.4 秒を省き、70 Hz のハイパスフィルタを掛けた
   - 元の録音の 33.1〜33.7 秒にある無音の中ほどから始める（2026-12-21、オーナーの要望。前は冒頭の前置き 14 秒だけを省いていた）

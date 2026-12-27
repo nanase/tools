@@ -129,7 +129,7 @@ export class Handles {
     };
   }
 
-  /** 押した所にいちばん近いつまみ。範囲が重なっても、見えているつまみは必ず引ける */
+  /** 押した位置に最も近いつまみ。範囲が重なっても、見えているつまみは必ずドラッグできる */
   private nearest(p: Pt): GripId | null {
     let min = Number.POSITIVE_INFINITY,
       id: GripId | null = null;

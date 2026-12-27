@@ -20,7 +20,7 @@ export function listen(cv: HTMLCanvasElement, to: DragTo): void {
     if (!p) return;
     const dx = e.clientX - p[0],
       dy = e.clientY - p[1];
-    /* 指では、ページを送る動きと分けるために少し待つ */
+    /* 指では、ページのスクロールと区別するために少し待つ */
     if (at.size === 1 && !go && Math.abs(dx) < 8) return;
     if (Math.abs(dx) + Math.abs(dy) < 1) return;
     const was = at.size === 2 ? gap([...at.values()]) : 0;

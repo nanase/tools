@@ -7,7 +7,7 @@
   --ev-sky:#12181c;--ev-ground:#1a211e;--ev-slab:#4d575d;--ev-wall:#2b3338;--ev-window:#1a2025;--ev-shaft:#0c1013;--ev-car:#c9b98f;--ev-frame:#707b82;--ev-home:#c8ced2;--ev-skin:#e0bf9f;--ev-lamp:#ffc24d;
   --ev-l:.74;--ev-c:.14;--ev-ambient:.72}}
 
-/* 立体図。枠の縁まで広げ、人の流れ・割り当て方・凡例・視点のボタンを上に重ねる */
+/* 立体図。パネルの端まで広げ、人の流れ・割り当て方・凡例・視点のボタンを上に重ねる */
 .ev-stage{position:relative;margin:-12px -14px -14px}
 .ev-fig{position:relative;height:650px;border-radius:0 0 7px 7px;background:linear-gradient(var(--ev-sky),color-mix(in srgb,var(--ev-sky) 70%,var(--ev-ground)));isolation:isolate;user-select:none;-webkit-user-select:none}
 .ev-fig canvas{display:block;width:100%;height:100%;border-radius:inherit;touch-action:pan-y;cursor:grab}
@@ -125,7 +125,7 @@
   .ev-stage.fs-on .fs-pop{position:static;order:3;flex:none;width:auto;max-height:34%;border-width:1px 0 0;border-radius:0;box-shadow:none}
 }
 
-/* しくみの図。線と塗りの名前は how.ts の頭にある */
+/* しくみの図。線と塗りの名前は how.ts の先頭にある */
 .ev-how svg{max-width:220px}
 .ev-how text{fill:var(--ink-2);font:600 9.5px var(--sans)}
 .ev-how text.ev-h-c{fill:var(--ev-m)}

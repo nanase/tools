@@ -1,4 +1,4 @@
-/** 時間の図。端末ごとの行に、残りの数の減り方（階段）・中断（斜線）・送信・返事を並べる */
+/** 時間の図。端末ごとの行に、残りの数の減り方（階段）・中断（斜線）・送信・確認応答を並べる */
 import { f1 } from '@lib/gfx/iso';
 import type { Mac } from './mac';
 
@@ -14,15 +14,15 @@ export interface LaneBox {
   y: number;
   h: number;
   gap: number;
-  /** 幅に入る時間 [µs] と、「いま」の位置（幅に対する割合） */
+  /** 幅に入る時間 [µs] と、「現在」の位置（幅に対する割合） */
   span: number;
   now: number;
-  /** 「いま」の線を、1 行目の上へ出す長さ [px] */
+  /** 「現在」の線を、1 行目の上へ出す長さ [px] */
   head: number;
 }
 /** 残りの数を高さ（0〜1）にする。大きい数も差が残るように、上ほど詰める */
 export const tall = (n: number): number => (n + 0.4) / (n + 13);
-/** 端末ごとの行。右端に寄せた「いま」の線より左が、過ぎた時間 */
+/** 端末ごとの行。右端に寄せた「現在」の線より左が、過ぎた時間 */
 export function lanes(m: Mac, rows: readonly Row[], b: LaneBox): string {
   const t = m.t,
     k = b.w / b.span,
@@ -43,7 +43,7 @@ export function lanes(m: Mac, rows: readonly Row[], b: LaneBox): string {
     }
     const segs = m.waits[i].slice(),
       wait = !st.tx && !st.hold,
-      /* 送信が終わってから返事が始まるまでも、数えずに待つ */
+      /* 送信が終わってから確認応答が始まるまでも、数えずに待つ */
       stop = wait && (st.busy > 0 || t <= st.idle);
     if (wait && !stop) segs.push({ t0: st.idle, ifs: st.ifs, b: st.b, t1: t });
     let num = '';
@@ -87,13 +87,13 @@ export function lanes(m: Mac, rows: readonly Row[], b: LaneBox): string {
       /* 途中で重なっても送信の全体が無駄になるので、初めから赤にする */
       s += `<rect x="${f1(x0)}" y="${f1(y)}" width="${f1(w)}" height="${b.h}" rx="2" fill="${f.bad < 0 ? r.hue : 'var(--wi-bad)'}"/>`;
       if (w > 40)
-        s += `<text class="wi-l-t" x="${f1(x0 + w / 2)}" y="${f1(y + b.h * 0.64)}" text-anchor="middle">${f.bad >= 0 ? (w > 66 ? 'ぶつかった' : '✕') : f.rate < 54 && w > 92 ? `送信 ${f.rate} Mbps` : '送信'}</text>`;
+        s += `<text class="wi-l-t" x="${f1(x0 + w / 2)}" y="${f1(y + b.h * 0.64)}" text-anchor="middle">${f.bad >= 0 ? (w > 66 ? '衝突' : '✕') : f.rate < 54 && w > 92 ? `送信 ${f.rate} Mbps` : '送信'}</text>`;
     }
     s += num;
   });
   const xn = b.x + b.w * b.now,
     y1 = b.y + rows.length * (b.h + b.gap) - b.gap;
-  s += `<path class="wi-l-now" d="M${f1(xn)} ${b.y - b.head}V${f1(y1 + 4)}"/><text class="wi-l-nt" x="${f1(xn)}" y="${b.y - (b.head + 4)}" text-anchor="middle">いま</text>`;
+  s += `<path class="wi-l-now" d="M${f1(xn)} ${b.y - b.head}V${f1(y1 + 4)}"/><text class="wi-l-nt" x="${f1(xn)}" y="${b.y - (b.head + 4)}" text-anchor="middle">現在</text>`;
   return s;
 }
 /** 時間の目盛り。長さ us の線を右端に寄せて描く */

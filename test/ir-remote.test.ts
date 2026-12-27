@@ -246,7 +246,7 @@ describe('1 回の送信', () => {
     expect(s).toBeGreaterThan(6);
     expect(s).toBeLessThan(9);
     expect(l.tv.ch).toBe(7);
-    expect(l.said).toBe('7 チャンネルになりました');
+    expect(l.said).toBe('7 チャンネルになりました。');
     expect(seen).toContain('tv');
   });
   it('読めなければテレビは変わらない', () => {
@@ -256,7 +256,7 @@ describe('1 回の送信', () => {
     l.press(ch === 7 ? 6 : 7);
     run(l);
     expect(l.tv.ch).toBe(ch);
-    expect(l.said).toBe('光が弱くて点滅を見分けられません');
+    expect(l.said).toBe('光が弱くて点滅を見分けられません。');
   });
   it('動きを減らす設定では、すぐに終わった所を見せる', () => {
     const { l } = make(true);

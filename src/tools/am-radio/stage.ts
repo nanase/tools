@@ -49,7 +49,7 @@ export interface Placed {
   bodies: Map<GripId, BodyAt>;
 }
 
-/** 数値の並びの場所。上の高さにある層の名前は、並びと右上のボタンの間に札で出す */
+/** 数値の並びの位置。上の高さにある層の名前は、並びと右上のボタンの間にラベルで表示する */
 export interface Over {
   bottom: number;
   mid: number;
@@ -73,7 +73,7 @@ export interface SceneFrame {
   coarse: boolean;
 }
 
-/** 町と木の並びの数。位置・大きさ・色・窓の灯りを決まった乱数で 1 度だけ決める */
+/** 町と木の並びの数。位置・大きさ・色・窓の明かりを決まった乱数で 1 度だけ決める */
 const DECO_N = 60;
 interface Deco {
   p: number;
@@ -210,11 +210,11 @@ export class Stage {
     if (st.c.on) this.groundLine(q, f.cov.gwC, orange, f.t, 1, nightSky, qOf);
     if (st.b.on) this.groundLine(q, f.cov.gwB, orange, f.t, st.c.on ? 2 : 1, nightSky, qOf);
 
-    /* 受信する人と建物。札と線の名前を建物の上に描くため、先に描く */
+    /* 受信する人と建物。ラベルと線の名前を建物の上に描くため、先に描く */
     const lx0 = X(st.pl);
     this.person(q, f, pal, lx0);
 
-    /* 局の塔と札。混信の局の札には周波数と電力を入れる */
+    /* 局の塔とラベル。混信の局のラベルには周波数と電力を入れる */
     const tags: { x: number; y: number; col: string; ink: string; text: string }[] = [];
     for (const s of stations) {
       const x = X(s.p),
@@ -240,7 +240,7 @@ export class Stage {
       const p = this.pill(q, tg.x, tg.y - lift, tg.text, tg.col, pal, { align: 'center', maxX: w, ink: tg.ink });
       lastR = p.x + p.w;
     }
-    /* 線にじかに名前を添える（地上波は破線の上、空間波は反射の点の下）。札の中にも線の見本を描く */
+    /* 線のそばに名前を添える（地上波は破線の上、空間波は反射の点の下）。ラベルの中にも線の見本を描く */
     if (gTag) this.lineTag(q, gTag[0], gTag[1] - 16, '地上波', true, blue, pal, [lx0 - 14, lx0 + 14, X(st.pa)]);
     const tagAt = skyTag as [number, number] | null,
       weakAt = skyWeak as [number, number] | null;
@@ -308,7 +308,7 @@ export class Stage {
         q.stroke();
         if (!label || dens <= 0.15) return;
         const ym = (y0 + y1) / 2;
-        /* 上の数値の並びの高さにある層は、並びの続きに読めないよう、並びと右上のボタンの間に小さな札で出す */
+        /* 上の数値の並びの高さにある層は、並びの続きに読めないよう、並びと右上のボタンの間に小さなラベルで表示する */
         if (f.over && ym < f.over.bottom) {
           this.pill(q, f.over.mid, ym, label, rgba(col, 0.9), pal, {
             align: 'center',
@@ -519,7 +519,7 @@ export class Stage {
 
   /**
    * 地上波を 1 本描く。地面から少し浮かせ、局から人へ向かって流れる破線にする。縁取りで地面・木・家から切り離す。
-   * 見えた所の真ん中 [x, y] を返す（名前の札を添えるため）
+   * 見えている部分の中央 [x, y] を返す（名前のラベルを添えるため）
    */
   private groundLine(
     q: Ctx,
@@ -587,7 +587,7 @@ export class Stage {
     q.fill();
   }
 
-  /** 札。地の色の角丸に字を書き、置いた場所 [左端, 幅] を返す */
+  /** ラベル。背景色の角丸に字を書き、置いた場所 [左端, 幅] を返す */
   private pill(
     q: Ctx,
     x: number,
@@ -617,7 +617,7 @@ export class Stage {
   }
 
   /**
-   * 線に添える名前の札。札の中にも線の見本を描く。avoid は [避ける左端, 右端, 局の位置]。受信する人の形とつまみに
+   * 線に添える名前のラベル。ラベルの中にも線の見本を描く。avoid は [避ける左端, 右端, 局の位置]。受信する人の形とつまみに
    * 掛かるときは、局の側の隙間か人の向こう側へ寄せる
    */
   private lineTag(
@@ -751,7 +751,7 @@ export class Stage {
     q.fillText('0', sc.x0, g.ay + 14);
   }
 
-  /** 届く範囲の図（人がその位置にいたら、A 局がどれだけ強いか）と、人のいる所の印 */
+  /** 届く範囲の図（人がその位置にいたら、A 局がどれだけ強いか）と、人のいる位置のマーク */
   private coverRows(q: Ctx, f: SceneFrame, pal: Palette, blue: string, qOf: (E: number) => number, lx0: number): void {
     const { g } = this,
       { h } = g,

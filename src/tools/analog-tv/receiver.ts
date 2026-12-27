@@ -25,12 +25,12 @@ export const RH = 600;
 export interface Line {
   /** 走査の表での行 */
   row: number;
-  /** 初めの発振の位相と、1 標本の進み */
+  /** 初めの発振の位相と、1 サンプルの進み */
   p0: number;
   inc: number;
-  /** 使った標本の数 */
+  /** 使ったサンプルの数 */
   n: number;
-  /** 標本ごとの同期信号（1 なら同期） */
+  /** サンプルごとの同期信号（1 なら同期） */
   sync: Uint8Array;
   /** 位相 0〜1 を RW 等分した所の、復調した信号・明るさ・色の 2 成分・画面の色 */
   sig: Float32Array;
@@ -43,7 +43,7 @@ export interface Line {
   /** 白黒にしたか。読めなかったときと、色の濃さが 0 のとき */
   mono: boolean;
 }
-/** 1 本に使う標本の上限（発振がいちばん遅いとき） */
+/** 1 本に使うサンプルの上限（発振が最も遅いとき） */
 const MAX = 1100;
 export const newLine = (): Line => ({
   row: 0,
@@ -105,7 +105,7 @@ const SNOW = 0.5;
 export const noiseOf = (level: number): number => 10 ** (-(level + REF - FLOOR) / 20) / Math.SQRT2;
 /** 映像の S/N [dB]（白と黒の差と、雑音の実効値の比） */
 export const snOf = (level: number): number => 20 * Math.log10(0.625 / noiseOf(level));
-/** 経路差 [m] で遅れる標本の数 */
+/** 経路差 [m] で遅れるサンプルの数 */
 export const delayOf = (far: number): number => Math.round((far / 299_792_458) * FS);
 
 const TAU = 2 * Math.PI;
@@ -118,14 +118,14 @@ const KILL_FIT = 0.45;
 
 export class Receiver {
   c: Cond = { ...GOOD };
-  /** 次に読む標本 */
+  /** 次に読むサンプル */
   s = 0;
   /** 水平の発振の位相と、速さの補正 */
   private p = 0;
   private f = 0;
   /** 自動利得制御が見ている同期の先端の強さ */
   private gain = 1;
-  /** 垂直同期を見つける積分、垂直の発振の時刻 [標本]、垂直同期の中にいるか */
+  /** 垂直同期を見つける積分、垂直の発振の時刻 [サンプル]、垂直同期の中にいるか */
   private integ = 0;
   private vt = 0;
   private wide = false;
@@ -180,7 +180,7 @@ export class Receiver {
     this.color(l, N, row < 20);
     const { yy, uu, vv } = this;
     const { sig, y, u, v, rgb } = l;
-    /* 標本の列を、発振の位相で等分した所へ移す */
+    /* サンプルの列を、発振の位相で等分した位置へ移す */
     for (let x = 0; x < RW; x++) {
       const t = ((x + 0.5) / RW - p0) / inc;
       const i = t < 0 ? 0 : t > N - 2 ? N - 2 : t | 0;
@@ -312,7 +312,7 @@ export class Receiver {
       const a = e[i > 1 ? i - 2 : i];
       const b = e[i];
       const z = e[i < N - 2 ? i + 2 : i];
-      /* 2 標本前後と逆向きに振れる成分が色、残りが明るさ */
+      /* 2 サンプル前後と逆向きに振れる成分が色、残りが明るさ */
       const h = (2 * b - a - z) / 4;
       const k = (s0 + i) & 3;
       yy[i] = b - h;

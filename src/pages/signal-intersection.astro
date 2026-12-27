@@ -49,12 +49,12 @@ const STATS = [
 const first = PRESETS[0];
 const ROWS = [...TIME_DEFS, WALK_DEF];
 ---
-<ToolLayout id="signal-intersection" note="車と歩行者の動きを単純にしたモデルの計算結果です。実際の交差点の設計や、運転の判断には使えません。">
-  <Fragment slot="desc">信号のある交差点を、車と歩行者が通り抜けるようすを眺められます。車線・横断歩道・信号の長さを変えて、流れの違いを比べられます。停止線の前の色は、その車線の信号を表します。</Fragment>
+<ToolLayout id="signal-intersection" note="車と歩行者の動きを単純にしたモデルの計算結果です。実際の交差点の設計や運転の判断には使えません。">
+  <Fragment slot="desc">信号のある交差点を車と歩行者が通り抜けるようすを眺められます。車線の数・横断歩道の種類・信号の時間を変えて流れの違いを比べられます。停止線の手前の路面の色は、その車線の信号を表します。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-sig" title="交差点" class="sig-p" fixed>
-      <Seg slot="aux" id="sig-rate" label="速さ" choices={SPEEDS} value={1} />
+      <Seg slot="aux" id="sig-rate" label="再生速度" choices={SPEEDS} value={1} />
       <LedToggle slot="aux" id="sig-play" label="再生" on />
       <div class="sig-stage" id="sig-stage">
         <div class="sig-top">
@@ -91,11 +91,11 @@ const ROWS = [...TIME_DEFS, WALK_DEF];
         <div class="ptab">
           {AXIS_NAMES.map((n, a) => (
             <Fragment>
-              <ChoiceRow k={`through${a}`} name={`${n}の車線数`} sub="片側の、直進できる車線の数です。" choices={[[1, '1'], [2, '2'], [3, '3']]} value={first.layout.axes[a].through} />
-              <ChoiceRow k={`bay${a}`} name={`${n}の専用レーン`} sub="交差点の手前に足す、左折や右折だけの車線です。両方を足すと、残りの車線はすべて直進専用になります。" choices={BAYS} value={bayOf(first.layout.axes[a])} />
+              <ChoiceRow k={`through${a}`} name={`${n}の車線数`} sub="片側にある、直進できる車線の数です。" choices={[[1, '1'], [2, '2'], [3, '3']]} value={first.layout.axes[a].through} />
+              <ChoiceRow k={`bay${a}`} name={`${n}の専用レーン`} sub="交差点の手前に追加する、左折や右折だけの車線です。両方を追加すると、残りの車線はすべて直進専用になります。" choices={BAYS} value={bayOf(first.layout.axes[a])} />
             </Fragment>
           ))}
-          <ChoiceRow k="cross" name="横断歩道" sub="スクランブルでは車をすべて止めて、歩行者が斜めにも渡ります。" choices={CROSSES} value={first.layout.cross} />
+          <ChoiceRow k="cross" name="横断歩道" sub="スクランブルでは車をすべて止め、歩行者は斜めにも渡れます。" choices={CROSSES} value={first.layout.cross} />
         </div>
       </Panel>
       <Panel hid="hd-flow" title="車の流れ">
@@ -105,8 +105,8 @@ const ROWS = [...TIME_DEFS, WALK_DEF];
         </dl>
         <p class="sig-span" id="sig-span"></p>
         <p class="sig-sub">待っている車（台）</p>
-        <canvas class="sig-hist" id="sig-hist" role="img" aria-label="道ごとの待っている車の台数の移り変わり"></canvas>
-        <div class="sig-key"><span><i></i>いま</span><span id="sig-kb" hidden><i class="sig-dash"></i>変更前</span><span><i class="sig-grn"></i>青か右折矢印</span></div>
+        <canvas class="sig-hist" id="sig-hist" role="img" aria-label="道ごとの待っている車の台数の推移"></canvas>
+        <div class="sig-key"><span><i></i>現在</span><span id="sig-kb" hidden><i class="sig-dash"></i>変更前</span><span><i class="sig-grn"></i>青か右折矢印</span></div>
       </Panel>
       <Panel hid="hd-cond" title="交通量">
         <div class="ptab">

@@ -38,19 +38,19 @@ const view = (v: If, nar = false): View => {
 };
 
 describe('時間の決まり', () => {
-  it('1,500 バイトの送信と返事の長さ', () => {
+  it('1,500 バイトの送信と確認応答の長さ', () => {
     expect(RATES.map(([r]) => G.data(r))).toEqual([254, 286, 370, 542, 710, 1054, 1394, 2078]);
     expect([G.ack(54), G.ack(24), G.ack(18), G.ack(9)]).toEqual([34, 34, 38, 50]);
     expect(G.eifs).toBe(88);
   });
-  it('1 台だけなら、待ち・送信・返事の長さから求めた速さになる', () => {
+  it('1 台だけなら、待ち・送信・確認応答の長さから求めた速さになる', () => {
     const t = G.difs + (G.cwMin / 2) * G.slot + G.data(54) + G.sifs + G.ack(54);
     expect(average(allHear([54]), mulberry32(1), 20).mbps[0]).toBeCloseTo((1500 * 8) / t, 1);
   });
 });
 
 describe('論文の値との照合', () => {
-  /* どちらの論文も、信号の延長なし・返事 54 Mbps・伝搬 1 µs の条件 */
+  /* どちらの論文も、信号の延長なし・確認応答 54 Mbps・伝搬 1 µs の条件 */
   const T: Timing = { ...G, data: () => 245, ack: () => 25, eifs: 82 };
   /** 54 Mbps に対する、中身（1,472 バイト）の速さの割合 */
   const share = (n: number): number => (sum(average(allHear(same(n)), mulberry32(3), 20, T).mbps) * 1472) / 1500 / 54;
@@ -127,7 +127,7 @@ describe('進み方', () => {
     }
     expect(data.some((f) => f.bad >= 0)).toBe(true);
   });
-  it('無事に届いた送信の 10 µs 後に、返事が 1 つずつ出る', () => {
+  it('無事に届いた送信の 10 µs 後に、確認応答が 1 つずつ出る', () => {
     const m = new Mac(allHear(same(3)), mulberry32(2), undefined, 1e9);
     m.run(1e5);
     const ok = m.frames.filter((f) => !f.ack && f.bad < 0 && f.t1 + 60 < m.t),
@@ -174,7 +174,7 @@ describe('進み方', () => {
     m.run(28 + G.data(9) + 1);
     expect(m.st[0]).toMatchObject({ busy: 0, ifs: G.eifs });
   });
-  it('送信が終わってから返事が始まるまでも、待つ端末の中断が途切れない', () => {
+  it('送信が終わってから確認応答が始まるまでも、待つ端末の中断が途切れない', () => {
     const v = view('normal');
     let n = 0;
     for (let k = 0; k < 4000; k++) {
@@ -187,7 +187,7 @@ describe('進み方', () => {
         expect(mac.count(i, mac.t)).toEqual({ b: s.b, idle: false });
         n++;
       });
-      /* 待つ 2 台の行に、「いま」の線まで届く斜線がある */
+      /* 待つ 2 台の行に、「現在」の線まで届く斜線がある */
       const row = { name: '', hue: '' },
         svg = lanes(mac, [row, row, row], { x: 0, w: 1000, y: 0, h: 30, gap: 0, span: 1000, now: 1, head: 0 }),
         ends = [...svg.matchAll(/url\(#wi-l-hp\)" x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/g)];
@@ -345,9 +345,9 @@ describe('図', () => {
     expect(timeSvg(v, 1000)).toContain('電波が親機に届かない');
     expect(v.st.mbps[1]).toBe(0);
   });
-  it('時間の図の「いま」は、どの幅でも図の中に収まる', () => {
+  it('時間の図の「現在」は、どの幅でも図の中に収まる', () => {
     for (const cw of [340, 641, 642, 760, 946, 948, 1200]) {
-      const m = timeSvg(view('normal', cw < 642), cw).match(/y="(-?[\d.]+)"[^>]*>いま</);
+      const m = timeSvg(view('normal', cw < 642), cw).match(/y="(-?[\d.]+)"[^>]*>現在</);
       expect(Number(m?.[1])).toBeGreaterThanOrEqual(14);
     }
   });

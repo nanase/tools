@@ -7,8 +7,8 @@ import { hills, house, lamp, lattice, sideBox, tree } from '../town';
 import { made } from '../works';
 
 /**
- * ビスカヤ橋。高い桁の中を走る台車が、綱でつった渡し台を運ぶ。塔 61 m・桁の長さ 160 m と高さ 45 m・
- * つりケーブル 8 本・つり材 70 本・台車の長さ 25 m と車輪 36 個は資料の値。桁の幅と渡し台の大きさは写真からの見積もり
+ * ビスカヤ橋。高い桁の中を走る台車が、ワイヤでつったゴンドラを運ぶ。塔 61 m・桁の長さ 160 m と高さ 45 m・
+ * つりケーブル 8 本・つり材 70 本・台車の長さ 25 m と車輪 36 個は資料の値。桁の幅とゴンドラの大きさは写真からの見積もり
  */
 const X = 80,
   TOP = 61,
@@ -74,15 +74,15 @@ export const vizcaya: Bridge = {
   sky: { a: -60, e: 24, x: [-92, 92], y: [70, 10], z: 58, p: { a: -40, e: 34, x: [-84, 84] } },
   marks: [
     { t: '桁の中を走る台車', c: 'd', at: (o) => [shift(o), -3.6, LOW], x: 40, y: -76, sx: 20, sy: -84 },
-    { t: 'つり綱', c: 'h', at: (o) => [shift(o) - 8, -3.6, 27], x: -66, y: 8, sx: 60, sy: 40 },
+    { t: 'つりワイヤ', c: 'h', at: (o) => [shift(o) - 8, -3.6, 27], x: -66, y: 8, sx: 60, sy: 40 },
   ],
   say: {
     warn: '船が来た',
-    clear: '渡し台は岸に着いて待つ',
+    clear: 'ゴンドラは岸に着いて待つ',
     pass: '船が高い桁の下を通る',
-    lift: '渡し台がまた動く',
-    open: '渡し台が対岸へ渡る',
-    close: '渡し台が対岸へ渡る',
+    lift: 'ゴンドラがまた動く',
+    open: 'ゴンドラが対岸へ渡る',
+    close: 'ゴンドラが対岸へ渡る',
   },
   spec,
   look: {
@@ -240,7 +240,7 @@ export const vizcaya: Bridge = {
           }
           for (const y of [-1, 1])
             for (const k of [0, 1]) {
-              /* 塔の後ろの控えの綱 */
+              /* 塔の後ろを支えるワイヤ */
               m.rod([s * X, y * (6.6 + k * 0.6), TOP], [s * (X + 60), y * (9 + k), Z], 0.13, IRON, 6);
               const at = (d: number): V3 => [
                 s * (X - d),
@@ -288,7 +288,7 @@ export const vizcaya: Bridge = {
       for (let i = 0; i < 9; i++)
         truck.box(-12.4 + i * 3.05, -12.1 + i * 3.05, -2.9, 2.9, LOW + 0.1, LOW + 0.4, '#8a9396');
     });
-    /* 渡し台。両側に客室、まん中に車 */
+    /* ゴンドラ。両側に客室、まん中に車 */
     cab.box(-HALF, HALF, -WIDE, WIDE, Z - 0.75, Z - 0.02, '#b9bfbe', '#7c8183');
     cab.box(-HALF, HALF, -WIDE + 0.4, WIDE - 0.4, Z - 1.2, Z - 0.75, '#5f676a');
     for (const s of [-1, 1]) {
@@ -323,7 +323,7 @@ export const vizcaya: Bridge = {
       still: m,
       parts: { cab, truck, rope },
       pose: (o) => ({ cab: moves(o), truck: moves(o), rope: moves(o) }),
-      /* 桁の中のレールを走る 25 m の台車・36 個の車輪・つり綱は公式の説明で確かめた。モーター 12 台の置き場所は資料がなく、描かない */
+      /* 桁の中のレールを走る 25 m の台車・36 個の車輪・つりワイヤは公式の説明で確認した。モーター 12 台の置き場所は資料がなく、描かない */
       works: () => {
         const g = '#888888',
           frame = made((w) => {

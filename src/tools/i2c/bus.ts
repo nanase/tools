@@ -98,11 +98,11 @@ export interface Frame {
   v?: number;
   bits?: Bit[];
   by?: number;
-  /** A・N が返事をした区切り */
+  /** A・N が応答した区切り */
   of?: FrameKind;
   role?: Role;
 }
-/** 出来事。i は機器（-1 はバス） */
+/** イベント。i は機器（-1 はバス） */
 export type NoteKind = 'start' | 'retry' | 'lost' | 'match' | 'skip' | 'stretch' | 'unstretch' | 'stop';
 export interface Note {
   t: number;

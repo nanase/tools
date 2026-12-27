@@ -2,7 +2,7 @@
 /* 記号のない行だけなので、記号の場所を空けない */
 .rab-size .prow,.rab-low .prow,.rab-stage .fs-pop .prow{--sw:0px;--uw:40px}
 
-/* 立体図。枠の縁まで広げ、例・もしも・大きさ・視点のボタンを上に重ねる */
+/* 立体図。パネルの端まで広げ、例・もしも・大きさ・視点のボタンを上に重ねる */
 .rab-stage{position:relative;margin:-12px -14px -14px}
 .rab-fig{position:relative;height:600px;border-radius:0 0 7px 7px;background:var(--street-sky);isolation:isolate;user-select:none;-webkit-user-select:none}
 .rab-fig canvas{display:block;width:100%;height:100%;border-radius:inherit;touch-action:pan-y;cursor:grab}

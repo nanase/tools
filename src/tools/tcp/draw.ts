@@ -28,7 +28,7 @@ export function cube(g: G, I: Iso, x: number, y: number, z: number, s: number, c
   poly(g, [p(1, -1, 0), p(1, 1, 0), p(1, 1, h), p(1, -1, h)], c[1]);
   poly(g, [p(-1, -1, h), p(1, -1, h), p(1, 1, h), p(-1, 1, h)], c[0]);
 }
-/** 送り直しの印。箱の上の白い丸 */
+/** 再送の目印。箱の上の白い丸 */
 export function dot(g: G, I: Iso, x: number, y: number, z: number, r: number, c: string): void {
   const [a, b] = I.pt(x, y, z);
   g.beginPath();

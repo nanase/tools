@@ -50,13 +50,13 @@ function box(x: number, y: number, w: number, h: number, edge = 3): string {
     rect(x + edge, y + h - edge - 2, w - 2 * edge, 2, IC.floor)
   );
 }
-/** ビットの升。m マスタの色、s スレーブの色。c は動きの class */
+/** ビットのマス。m マスタの色、s スレーブの色。c は動きの class */
 function bit(x: number, y: number, w: number, h: number, k: 'm' | 's', c = ''): string {
   const d = 1.6,
     cls = `class="spi-h-b sp-f${k}${c ? ` ${c}` : ''}"`;
   return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.2" ${cls}/><rect x="${x}" y="${y + h - d}" width="${w}" height="${d}" fill="#000" opacity="${CELL_SHADE}"/>`;
 }
-/** 遅れて出る升 */
+/** 遅れて現れるマス */
 const late = (s: string) => `<g class="spi-k-late">${s}</g>`;
 /** 箱の中に書く、機器の名前（縦書き） */
 const tall = (x: number, y: number, t: string) => `<text x="${x}" y="${y}" class="sp-mt spi-vt spi-h-n">${t}</text>`;

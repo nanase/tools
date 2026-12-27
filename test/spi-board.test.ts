@@ -54,18 +54,18 @@ describe('SPI の配線図のビット', () => {
       }
     });
   });
-  it.each(WAYS)('%s: 線の上のビットは、出口の升と同時には描かない', (_, c) => {
+  it.each(WAYS)('%s: 線の上のビットは、出口のマスと同時には描かない', (_, c) => {
     each(c, (s, pt, at, wrong) => {
       const v = busView(s, pt);
       for (const f of v.flows) {
         const d = v.devs[f.src],
           st = stateAt(s.devs[f.src], pt);
-        /* 送り手が次を読んでずれた後は、出口の升は次のビットになっている */
+        /* 送り手が次を読んでずれた後は、出口のマスは次のビットになっている */
         if (!d.sent && valAt(s.out[f.src], pt).b === st.reg[0]) wrong.push(`${at} ${d.name}`);
       }
     });
   });
-  it.each(WAYS)('%s: 読み取ったビットは、入口の升の位置から 7 番へ入る', (_, c) => {
+  it.each(WAYS)('%s: 読み取ったビットは、入口のマスの位置から 7 番へ入る', (_, c) => {
     each(c, (s, pt, at, wrong) => {
       if (pt !== s.tCs) return;
       for (const x of s.samples) {
@@ -216,7 +216,7 @@ describe('SPI の配線図の配置', () => {
     WIDE = [520, 560, 600, 640, 702, 760];
   const label = (t: string) => /^(マスタ|フラッシュメモリ|加速度センサ|AD 変換器|LED \d|モード \d|受信|0x..)$/.test(t);
 
-  it.each(WAYS)('%s・縦の配置: 線が、名前・モード・受信の値と、止まっている升に重ならない', (_, c) => {
+  it.each(WAYS)('%s・縦の配置: 線が、名前・モード・受信の値と、止まっているマスに重ならない', (_, c) => {
     for (const w of NARROW)
       for (const mode of MODES) {
         const s = run({ ...c, mode }),

@@ -24,7 +24,7 @@ export const PRESETS: readonly Preset[] = [
   {
     id: 'main',
     name: '大通りと細い道',
-    note: '大通りに右折のレーンと右折矢印があります',
+    note: '大通りに右折専用レーンと右折矢印があります',
     layout: layout(axisOf(2, 'right'), axisOf(1, 'none'), 'zebra'),
     timing: { green: [40, 30], arrow: [8, 0], yellow: 3, allRed: 2, walk: 40 },
   },
@@ -45,7 +45,7 @@ export const PRESETS: readonly Preset[] = [
   {
     id: 'scramble',
     name: '駅前のスクランブル',
-    note: '車をすべて止めて、歩行者が斜めにも渡ります',
+    note: '車をすべて止め、歩行者は斜めにも渡れます',
     layout: layout(axisOf(2, 'right'), axisOf(1, 'right'), 'scramble'),
     timing: { green: [32, 24], arrow: [6, 5], yellow: 3, allRed: 2, walk: 42 },
   },
@@ -58,7 +58,7 @@ export interface Demand {
 }
 /** 交通量の例。車線の数に合わせて台数を決める */
 export const EXAMPLES = {
-  normal: { name: 'ふつう', lane: 270, right: 20, walkers: 100 },
+  normal: { name: '標準', lane: 270, right: 20, walkers: 100 },
   busy: { name: '混雑', lane: 480, right: 20, walkers: 100 },
   right: { name: '右折が多い', lane: 270, right: 40, walkers: 100 },
   walkers: { name: '歩行者が多い', lane: 270, right: 20, walkers: 600 },

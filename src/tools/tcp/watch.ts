@@ -1,12 +1,12 @@
-/** 計算の進みを見て、いまの場面・減らした数・消えたパケットの置き場・再生の速さと止める時を決める。DOM には触れない */
+/** 計算の進みを見て、いまの場面・減らした数・破棄されたパケットの置き場所・再生速度と止める時を決める。DOM には触れない */
 import { Acts, type Kind } from './acts';
 import type { Flow, Pkt, Sim } from './sim';
 
-/** あふれた箱が置き場に落ちるまでの時間 [画面の秒] */
+/** あふれた箱が置き場所に落ちるまでの時間 [画面の秒] */
 export const FALL = 1.1;
 /** 気づかれた箱が消えていく時間 [画面の秒] */
 export const FADE = 1.6;
-/** 場面に着くまでの早送りと、出来事を読む間の倍率 */
+/** 場面に着くまでの早送りと、場面を読む間の倍率 */
 const FAST = 5;
 /** なかなか着かないときは、PATIENT 秒 [画面の秒] を過ぎてから 1 秒ごとに HASTE 倍にし、画面の 1 秒に LIMIT 秒まで速める */
 const PATIENT = 5;
@@ -17,7 +17,7 @@ const GIVE_UP = 25;
 /** 倍率が目標へ近づく速さ [1/秒] */
 const EASE = 7.7;
 const SLOW = 0.5;
-/** 出来事を遅く見せる時間 [画面の秒] */
+/** 場面を遅く見せる時間 [画面の秒] */
 const HOLD = 5;
 
 /** 減らしたとき。at は画面の時刻、from は減らす前の数 */
@@ -26,7 +26,7 @@ export interface Cut {
   at: number;
   from: number;
 }
-/** 置き場の箱。i は置く場所、at は落ち始め、end は送り手が気づいた時刻 [画面の秒]。まだなら 0 */
+/** 置き場所にある箱。i は置く場所、at は落ち始め、end は送り手が気づいた時刻 [画面の秒]。まだなら 0 */
 export interface Lost {
   i: number;
   at: number;
@@ -44,7 +44,7 @@ export class Watch {
   /** 選んだ場面に着かずにあきらめた */
   missed = false;
   private readonly was = new Map<Flow, number>();
-  /** 見終えた、消えたパケット。開く前に消えていた分は置き場に出さない */
+  /** 見終えた、消えたパケット。開く前に消えていた分は置き場所に表示しない */
   private readonly old = new WeakSet<Pkt>();
   private seen: Sim | undefined;
   /** 押したときの場面の番号。待っていなければ -1 */
@@ -108,7 +108,7 @@ export class Watch {
       this.missed = !there && k !== 'none';
       return true;
     }
-    /* 落ちる箱が置き場に着いてから止める */
+    /* 落ちる箱が置き場所に着いてから止める */
     if (far && moved && there) this.stopAt = clock + (k === 'drop' ? 2 : 1.6);
     if (!this.stopAt || clock < this.stopAt) return false;
     this.cancel();

@@ -1,5 +1,5 @@
 /**
- * 場面の進行。「もしも」を始めると、始めた時点の写し（twin）をふだんのルールのまま一緒に進め、違いを比べる。
+ * 場面の進行。「もしも」を始めると、始めた時点の複製（twin）を通常のルールのまま一緒に進め、違いを比べる。
  * 流れが落ち着くまでの先回りの計算（暖機）は、画面を止めないよう work で少しずつ進める。終わるまでは前の場面が続く
  */
 import { perfNow } from '@lib/num/clock';
@@ -46,7 +46,7 @@ interface Job {
 
 export class Scenario {
   traffic: Traffic;
-  /** ふだんのルールのまま続けた写し。「もしも」がなければ null */
+  /** 通常のルールのまま続けた複製。「もしも」がなければ null */
   twin: Traffic | null = null;
   /** 「もしも」を始めた時刻 */
   since: number | null = null;
@@ -93,7 +93,7 @@ export class Scenario {
   /** 今の場面のまま「もしも」を始める。故障は、ちょうどよい車が環道に来てから始まる */
   setRule(rule: Rule): void {
     this.rule = rule;
-    /* 作り直している途中の場面にも効かせる */
+    /* 作り直している途中の場面にも適用する */
     for (const job of [this.job, this.next]) if (job) job.rule = rule;
     this.twin = null;
     this.since = null;

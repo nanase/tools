@@ -79,7 +79,7 @@ function windows(m: Shell, day: boolean): void {
   }
   for (const z of [z0, zc, z1]) m.box(HERE, [W, yc, z], [0.03, (y1 - y0) / 2 + 0.03, 0.022], TRIM, 0.005);
   for (const y of [y0, y1]) m.box(HERE, [W - 0.005, y, zc], [0.045, 0.022, (z1 - z0) / 2 + 0.04], TRIM, 0.005);
-  /* 両端に寄せたカーテンと、その棒 */
+  /* 両端に寄せたカーテンと、そのカーテンレール */
   for (const a of [z0 - 0.34, z1 - 0.12]) {
     const n = 46;
     const at = (i: number, y: number): P3 => {

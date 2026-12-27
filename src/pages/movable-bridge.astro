@@ -26,8 +26,8 @@ const VIEWS = [
 const MAPS = AREAS.map((a) => ({ ...a, h: tall(a), pins: pins(a, a.id === 'europe' ? 0.088 : 0.1) }));
 const pct = (v: number): string => `${(v * 100).toFixed(2)}%`;
 ---
-<ToolLayout id="movable-bridge" note="橋の開く速さや車の量は、見やすいように変えています。細かな寸法には、写真から見積もった所があります。" noReset>
-  <Fragment slot="desc">実在する 14 の可動橋が動いて船を通すようすを、立体の映像で眺められます。橋を選んで船を呼ぶと、渡っていた人と車が止まり、橋が動きます。</Fragment>
+<ToolLayout id="movable-bridge" note="橋の開く速さや車の量は見やすいように変えています。細かな寸法には写真から見積もった値もあります。" noReset>
+  <Fragment slot="desc">実在する 14 の可動橋が動いて船を通すようすを、立体の映像で眺められます。橋を選んで船を呼ぶと、渡っていた人と車が止まって橋が動きます。</Fragment>
   <div class="tgrid">
     <Panel hid="hd-fig" title="橋と船" fixed>
       <LedToggle slot="aux" id="mvb-snd" label="音" on />
@@ -47,7 +47,7 @@ const pct = (v: number): string => `${(v * 100).toFixed(2)}%`;
         <div class="mvb-bar">
           <button type="button" class="mvb-ob mvb-sq" id="mvb-play" aria-label="一時停止" title="一時停止" data-on><svg class="mvb-i-stop" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg><svg class="mvb-i-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.2 13.5 8 4 13.8z"/></svg></button>
           <PickMenu id="mvb-view" class="mvb-view" label="視点" text="空から" items={VIEWS} value="sky" />
-          <button type="button" class="mvb-ob" id="mvb-x2" aria-pressed="false" aria-label="2 倍の速さ">2 倍</button>
+          <button type="button" class="mvb-ob" id="mvb-x2" aria-pressed="false" aria-label="2 倍速">2 倍速</button>
           <button type="button" class="mvb-ob" id="mvb-xray" aria-pressed="false">しくみ</button>
           <button type="button" class="mvb-ob mvb-call" id="mvb-call" disabled>{CALL}</button>
         </div>

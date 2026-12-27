@@ -141,7 +141,7 @@ export function drawFigure(g: G, l: Lay, sim: Sim, watch: Watch, v: View): void 
     [r, 0.04],
   ])
     line(g, [P(x, l.l0, z), P(x, l.l1, z)], dark ? 'rgb(190 215 230 / .55)' : 'rgb(255 255 255 / .85)', 1.4);
-  /* あふれた箱。置き場に落ち、輪郭と × になって、送り手が気づくまで残る */
+  /* あふれた箱。破棄されたパケットの置き場所に落ち、輪郭と × になって、送り手が気づくまで残る */
   const B = l.pit.c;
   let far: Pt | undefined;
   for (const [p, b] of lost) {
@@ -231,10 +231,15 @@ export function drawFigure(g: G, l: Lay, sim: Sim, watch: Watch, v: View): void 
   name(`細い回線 ${sim.c.mbps} Mbps`, [ax - (l.narrow ? 18 : 36), ay + (l.narrow ? 24 : 42)], 'end');
   const [px, py] = P(l.pit.x + B * 3, l.pit.y + B * 2.5, 0);
   if (lost.size)
-    name('消えたパケット', [px - (l.narrow ? 3 : 6), py + (l.narrow ? 11 : 20)], 'end', dark ? '#ff9a8c' : '#a81f14');
+    name(
+      '破棄されたパケット',
+      [px - (l.narrow ? 3 : 6), py + (l.narrow ? 11 : 20)],
+      'end',
+      dark ? '#ff9a8c' : '#a81f14',
+    );
   const [bx, by] = P(l.back[0][0], (l.l0 + l.l1) / 2 + 0.4, 0);
-  if (l.narrow) name('届いたという確認', [l.W - 5, by - 24], 'end');
-  else name('届いたという確認', [bx + 20, by - 14], 'start');
+  if (l.narrow) name('確認応答（ACK）', [l.W - 5, by - 24], 'end');
+  else name('確認応答（ACK）', [bx + 20, by - 14], 'start');
 }
 /** 消えた箱の輪郭 */
 function shell(g: G, l: Lay, x: number, y: number, z: number, s: number, c: string): void {

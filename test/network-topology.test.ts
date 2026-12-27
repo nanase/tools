@@ -175,7 +175,7 @@ describe('図の中で動かす計算', () => {
   /* 星は中心の故障の回数で揺れ、1 つの種では標準偏差が 0.01 を超えるので、3 つの種を合わせる */
   it.each<[string, Net, Partial<Cond>]>([
     ['格子', preset('grid'), {}],
-    ['星', preset('star'), {}],
+    ['スター', preset('star'), {}],
     ['検知なし・エッジの故障あり', preset('dodeca'), { detect: false, pe: 0.05 }],
     ['2 つに分けた格子', halves, { pn: 0 }],
   ])('まとめて流す計算と、消失率と内訳が合う: %s', (_, g, o) => {
@@ -300,13 +300,13 @@ describe('裏の計算とグラフの絵', () => {
   it('絵に NaN が入らない（エッジ 1 本、消失率 0・1、点が 1 つ）', () => {
     const dots = [
       { id: '', name: '編集中', m: 1, loss: 0, me: true },
-      { id: 'star', name: '星', m: 19, loss: 1 },
+      { id: 'star', name: 'スター', m: 19, loss: 1 },
     ];
     const svg = [
       scatterSvg(300, dots, []),
       scatterSvg(300, [], []),
       ...(['ttl', 'pn', 'k'] as const).map((ax) =>
-        curveSvg(300, ax, [{ name: '星', p: new Map() }], { x: 0, loss: 0 }, null),
+        curveSvg(300, ax, [{ name: 'スター', p: new Map() }], { x: 0, loss: 0 }, null),
       ),
     ].join('');
     expect(svg).not.toMatch(/NaN|Infinity|undefined/);

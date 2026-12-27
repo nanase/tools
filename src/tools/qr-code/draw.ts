@@ -1,5 +1,5 @@
 /**
- * QR コードの構造（canvas）を描く。QR コードは地の色に依らず白地に描く（読み取れる色のまま見せるため）。
+ * QR コードの構造（canvas）を描く。QR コードは背景色によらず白地に描く（読み取れる色のまま見せるため）。
  * 区分の色は、この図と符号語の表だけで使う（信号色・LED の色とは別。style.css の --q-* の明るい地の値と同じ）
  */
 import type { Encoded } from './encode';
@@ -17,7 +17,7 @@ const COL = {
   fmt: '#f6e7a8',
   rem: '#d9dbd6',
   bad: '#d1242f',
-  /** 訂正した符号語の枠（元と違うモジュールの赤と見分けるため青） */
+  /** 訂正した符号語の輪郭線（元と違うモジュールの赤と見分けるため青） */
   fix: '#1f6feb',
   cat: {
     h: ['#e4d8f3', '#5a2d91'],
@@ -125,7 +125,7 @@ export function drawMap(ctx: CanvasRenderingContext2D, k: number, s: MapState, e
       ctx.fillRect((x + QZ) * k, (y + QZ) * k, k, k);
     }
   if (soil) {
-    /* 元と違うモジュールに赤い枠 */
+    /* 元と違うモジュールに赤い輪郭線 */
     ctx.strokeStyle = COL.bad;
     ctx.lineWidth = Math.max(1.5, k * 0.16);
     const o = ctx.lineWidth / 2;

@@ -54,7 +54,7 @@ export function roundTrip(
 }
 /** 5 分間に運べる人数。1 周ごとに p 人ずつ乗るとき */
 export const capacity = (b: Building, p: number): number => (300 * p * b.cars) / roundTrip(b, p).rtt;
-/** 低い階を受け持つ箱の数 */
+/** 低い階を担当する箱の数 */
 export const lowCars = (cars: number): number => Math.floor(cars / 2) || 1;
 /** 高い階と低い階の境（低い階の担当の、いちばん上の階）。両方の余裕が同じになる所 */
 export function splitAt(b: Building): number {

@@ -1,4 +1,4 @@
-/** 4 つのシーンの進み方とカメラの動き。計算の結果を、描くもの（Shot）と札の位置にする */
+/** 4 つのシーンの進み方とカメラの動き。計算の結果を、描くもの（Shot）とラベルの位置にする */
 import { type Axes, behind, Camera, look, strike, swing, turn } from './camera';
 import { clockErr, clockPos } from './dial';
 import { solve } from './fix';
@@ -113,7 +113,7 @@ export class Show {
   private four: Star[] = [];
   private tour = -1;
   private from0: readonly [number, number] | null = null;
-  /** 信号の解説で出す、電波が進んだ距離の札 */
+  /** 信号の解説で表示する、電波が進んだ距離のラベル */
   km: { x: number; y: number; v: number; done: boolean } | null = null;
   /** 解説で囲む、輪が交わった所 */
   spot: readonly [number, number] | null = null;

@@ -144,7 +144,7 @@ export class Figure {
     drawWheel(g, wheel, mode, l, q, `${at}の色`, sans);
   }
 
-  /** 見ている走査線の印 */
+  /** 見ている走査線のマーク */
   private marker(g: CanvasRenderingContext2D, { screen: s }: Place, y: number, small: boolean, spot: boolean): void {
     g.fillStyle = INK;
     for (const k of [-1, 1]) {

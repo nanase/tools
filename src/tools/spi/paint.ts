@@ -42,7 +42,7 @@ export function readCols(root: Element): void {
     sans: v('--sans') || 'sans-serif',
   });
 }
-/** バスの図としくみの図の IC（手前を切った模型）の面の色。テーマで変えない */
+/** バスの図と「しくみ」の図の IC（手前を切った立体図）の面の色。テーマで変えない */
 export const IC = {
   roof: '#4a525a',
   front: '#2a3036',
@@ -51,7 +51,7 @@ export const IC = {
   well: '#0f1316',
   floor: '#39424a',
 } as const;
-/** ビットの升の手前の面で、升の色を黒へ寄せる割合 */
+/** ビットのマスの手前の面で、マスの色を黒へ寄せる割合 */
 export const CELL_SHADE = 0.38;
 export type G = CanvasRenderingContext2D;
 export const font = (g: G, px: number, w = 500, mono = false) => {

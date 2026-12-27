@@ -1,6 +1,6 @@
 /**
- * 「電波の届き方」の絵。動かない景色・電波の強さ・経路・塔と人・札・吹き出し・位置の溝・聞こえる範囲の帯を重ねる。
- * つまみ（DOM のボタン）の場所も、札と重ならないようにここで決めて返す
+ * 「電波の届き方」の図。動かない景色・電波の強さ・経路・塔と人・ラベル・吹き出し・位置の溝・聞こえる範囲のバーを重ねる。
+ * つまみ（DOM のボタン）の位置も、ラベルと重ならないようにここで決めて返す
  */
 import { clamp } from '@lib/num/clamp';
 import { type Ctx, fitCanvas, trace } from '@lib/radio/canvas';
@@ -47,7 +47,7 @@ export interface Frame {
   raw: boolean;
   /** 測った音の SINAD [dB] */
   sinad: number | null;
-  /** 絵に重ねて置いた、数値の並びと B 局の設定の枠 */
+  /** 図に重ねて置いた、数値の並びと B 局の設定欄 */
   hud: Box | null;
   tools: Box | null;
   /** 右上に、B 局・飛行機のボタンを重ねている */
@@ -95,7 +95,7 @@ export class Stage {
     this.refresh(sim);
   }
 
-  /** 今の絵を控え、次の絵から薄く消していく */
+  /** 今の図を保存し、次の図から薄く消していく */
   leave(now: number): void {
     const image = document.createElement('canvas');
     image.width = this.canvas.width;
@@ -159,7 +159,7 @@ export class Stage {
     this.field(sim, f);
     q.drawImage(this.backdrop.front, 0, 0, g.w, g.h);
 
-    /* つまみの場所は先に決め、札と吹き出しはそこを避ける */
+    /* つまみの位置は先に決め、ラベルと吹き出しはそこを避ける */
     const grips = this.grips(sim, f, solid);
     const marks = this.rays(sim);
     if (o.b) this.edged(() => tower(q, g, c, s.tx2, c.accent));
@@ -432,7 +432,7 @@ export class Stage {
     this.places.add({ x: x - 16, y: y - 10, w: 32, h: 20 });
   }
 
-  /* ---------- 札と吹き出し ---------- */
+  /* ---------- ラベルと吹き出し ---------- */
   private placeName(t: Station, away: number, off: number, space: Space): { text: string; at: Pt } {
     const { q, g, c } = this,
       tip = g.mastTip(t),
@@ -547,7 +547,7 @@ export class Stage {
     places.add(...labels.map((l) => ({ x: l.x - LABEL_W / 2, y: l.y - LABEL_H / 2, w: LABEL_W, h: LABEL_H })));
   }
 
-  /** 濃淡・等高線の値の凡例。聞こえる範囲の帯の凡例と同じ行の右端に置き、重ならない数だけ値を出す */
+  /** 濃淡・等高線の値の凡例。聞こえる範囲のバーの凡例と同じ行の右端に置き、重ならない数だけ値を表示する */
   private scale(): void {
     const { q, g, c, view } = this,
       y = g.h - 4,
@@ -634,7 +634,7 @@ export class Stage {
     q.fillText(text, mid, y + 4);
   }
 
-  /** 聞こえる範囲の帯。人のいる 1 マスだけは、測った値で塗る */
+  /** 聞こえる範囲のバー。人のいる 1 マスだけは、測った値で塗る */
   private bandRow(sim: Sim, f: Frame): void {
     const { q, g, c } = this,
       w = (g.w - 12) / CELLS,

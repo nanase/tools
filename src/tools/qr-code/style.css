@@ -1,6 +1,6 @@
 /* QR コードのページだけのスタイル（共通は src/styles/site.css） */
 
-/* 枠の並び。スマホは QR コードの構造 → 入力 → 計算結果 → マスクの比較 → 式。
+/* パネルの並び。スマホは QR コードの構造 → 入力 → 計算結果 → マスクの比較 → 式。
    PC は上に全幅で QR コードの構造、その下の左の列に 入力・計算結果、右の列に マスクの比較 */
 .a-map{order:1}.a-in{order:2}.a-out{order:3}.a-mask{order:4}.a-thy{order:5}
 @media (--pc){
@@ -9,7 +9,7 @@
 }
 
 /* 符号の区分の色（この図と表だけの色。信号色・LED の色とは別）。淡は地、濃は暗いモジュールと文字。
-   図（draw.ts）は地の色に依らず明るい地の値で描く */
+   図（draw.ts）は背景色によらず明るい背景用の値で描く */
 .tgrid{
   --q-head:#5a2d91;--q-head-l:#e4d8f3;
   --q-data:#1d4f91;--q-data-l:#d3e3f6;
@@ -144,7 +144,7 @@
 .q-mask:hover{border-color:var(--line-2)}
 .q-mask canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#fff}
 .q-mask .t{display:flex;justify-content:space-between;padding:5px 6px 6px}
-/* 狭い枠では大きなバージョンの失点が番号と同じ行に入らず折り返す。初めから 2 行に積み、高さを変えない */
+/* 狭いパネルでは大きなバージョンの失点が番号と同じ行に入らず折り返す。初めから 2 行に積み、高さを変えない */
 @container (max-width:440px){.q-mask .t{flex-direction:column}}
 .q-mask .t b{color:var(--ink)}
 .q-mask.best .t span::after{content:" ◆";font-size:9px;vertical-align:1px}
@@ -219,7 +219,7 @@
 .q-seg.h{background:var(--q-head-l);color:var(--q-head)}
 .q-seg.d{background:var(--q-data-l);color:var(--q-data)}
 .q-seg.p{background:var(--q-pad-l);color:var(--q-pad)}
-/* 容量の帯 */
+/* 容量のバー */
 .q-capbar{display:flex;height:14px;border:1px solid var(--line-2);border-radius:3px;overflow:hidden;background:var(--inset)}
 .q-capbar i{display:block;height:100%;transform-origin:left;animation:q-grow .5s ease-out both;animation-delay:calc(var(--i,0) * 450ms + 300ms)}
 .q-capbar .h{background:var(--q-head)}.q-capbar .d{background:var(--q-data)}.q-capbar .p{background:var(--q-pad)}
@@ -229,7 +229,7 @@
 .q-caplab i{width:9px;height:9px;border-radius:2px}
 .q-caplab .h{background:var(--q-head)}.q-caplab .d{background:var(--q-data)}.q-caplab .p{background:var(--q-pad)}
 .q-caplab .e{background:var(--q-ec)}.q-caplab .mk{background:var(--q-head)}.q-caplab .r{background:var(--q-fmt)}
-/* ブロックのます目 */
+/* ブロックのマス目 */
 .q-blk{display:flex;flex-wrap:wrap;gap:2px}
 .q-blk i{width:10px;height:10px;border-radius:1.5px}
 .q-blk .d{background:var(--q-data)}

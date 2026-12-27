@@ -4,11 +4,11 @@
  */
 import { lowpass, TAU } from '@lib/radio/dsp';
 
-/** 計算の 1 まとまりの標本数（AudioWorklet の 1 回分） */
+/** 計算の 1 まとまりのサンプル数（AudioWorklet の 1 回分） */
 export const BLOCK = 128;
 /** 音の標本化周波数に対する、電波の計算の標本化周波数の倍率（48 kHz なら 96 kHz） */
 export const UP = 2;
-/** 電波の計算の 1 まとまりの標本数 */
+/** 電波の計算の 1 まとまりのサンプル数 */
 export const RF_BLOCK = BLOCK * UP;
 
 /** 音の上限の範囲 [Hz] */
@@ -44,7 +44,7 @@ export class Transmitter {
   readonly aud = new Float32Array(BLOCK);
   /** 放送局の処理の後・帯域を制限する前の番組（BLOCK 点）。原音との聴き比べに使う */
   readonly pre = new Float32Array(BLOCK);
-  /** 直前の run で、搬送波が途切れた（包絡線が 0 になった）標本の数 */
+  /** 直前の run で、搬送波が途切れた（包絡線が 0 になった）サンプルの数 */
   clip = 0;
   /** 直前の run の、負の側・正の側の変調の山（m·x） */
   modNeg = 0;
@@ -55,7 +55,7 @@ export class Transmitter {
   private band = new Float32Array(BAND_TAPS);
   private readonly hist = new Float32Array(2 * BAND_TAPS);
   private histAt = 0;
-  /** 補間の係数（位相ごとに INTERP_TAPS 個を並べ、新しい標本の側から掛ける順） */
+  /** 補間の係数（位相ごとに INTERP_TAPS 個を並べ、新しいサンプルの側から掛ける順） */
   private readonly interp: Float32Array;
   private readonly interpHist = new Float32Array(INTERP_TAPS);
   /* 30 Hz の高域通過の前の入力と出力 */

@@ -357,7 +357,7 @@ export class Waves {
     g.setLineDash([]);
   }
 
-  /** 0.5 px ごとの、標本の範囲 */
+  /** 0.5 px ごとの、サンプルの範囲 */
   private *columns({ b, t0 }: Now): Generator<[x: number, from: number, to: number]> {
     const n = Math.max(2, Math.round(b.w) * 2);
     let p = at(t0);
@@ -374,7 +374,7 @@ export class Waves {
     g.lineTo(now.end, zero);
     g.fill();
   }
-  /** 1 px に標本がいくつも入る幅。最小から最大までを塗る */
+  /** 1 px にサンプルがいくつも入る幅。最小から最大までを塗る */
   private dense(g: G, now: Now, a: Float32Array, zero: number, k: number): void {
     const both = a === this.l.shot.rx.bp;
     for (const [x, p, q] of this.columns(now)) {
@@ -405,7 +405,7 @@ export class Waves {
       const left = x > end - 130;
       text(
         g,
-        '受光部に届いた所',
+        '受光部に届いた部分',
         x + (left ? -7 : 7),
         b.y + b.hs[0] + b.gap + b.hs[1] / 2 + 4,
         COLOR.ink,

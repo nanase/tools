@@ -9,7 +9,7 @@ export interface Scene {
   note: string;
   /** 行き先。1 つなら片方向 */
   ways: readonly string[];
-  /** 進路の開くのを待っているときに、札に出す文字 */
+  /** 進路の開くのを待っているときに、ラベルに表示する文字 */
   held: string;
   /** 発車の間隔の初めの値 */
   headway: number;

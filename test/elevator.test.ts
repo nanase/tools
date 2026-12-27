@@ -405,7 +405,7 @@ describe('画面の文', () => {
     }
   });
   it('分担の説明に、境の階を入れる', () => {
-    expect(noteOf('zone', 6)).toContain('7 階まで行く箱と 8 階から上へ');
+    expect(noteOf('zone', 6)).toContain('7 階まで行くかごと 8 階から上へ');
   });
   it('しくみの図は、どれも同じ大きさで読み上げの文を持つ', () => {
     for (const s of STEPS) {

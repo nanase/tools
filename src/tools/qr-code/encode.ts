@@ -250,7 +250,7 @@ export type EncodeError =
   | { err: 'char'; mode: Mode; at: number; ch: string }
   | { err: 'long'; mode: Mode; need: number; cap: number; ver: number };
 
-/** 置いた符号語の出どころ */
+/** 配置した符号語の元の位置 */
 export interface Src {
   /** ブロックの番号 */
   b: number;
@@ -293,7 +293,7 @@ export interface Encoded {
   fmt: number;
 }
 
-/** 配置順の符号語の出どころ: データ語を 1 語ずつブロックの順に交互に並べ、その後に誤り訂正語を同じく交互に並べる */
+/** 配置順の符号語の元の位置: データ語を 1 語ずつブロックの順に交互に並べ、その後に誤り訂正語を同じく交互に並べる */
 export function srcOrder(bk: Blocks): Src[] {
   const out: Src[] = [],
     maxD = Math.max(...bk.sizes);

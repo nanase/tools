@@ -18,17 +18,7 @@ src/tools/ac-adapter/turn.ts
 src/tools/ac-adapter/words.ts
 # adpcm
 # am-radio
-design/pages/am-radio.md
-src/tools/am-radio/SOURCES.md
-src/tools/am-radio/charts.ts
-src/tools/am-radio/client.ts
-src/tools/am-radio/handles.ts
-src/tools/am-radio/stage.ts
 # analog-tv
-design/pages/analog-tv.md
-src/tools/analog-tv/SOURCES.md
-src/tools/analog-tv/client.ts
-src/tools/analog-tv/ntsc.ts
 # antialias
 design/pages/antialias.md
 src/tools/antialias/Theory.astro
@@ -162,10 +152,6 @@ src/tools/dictionary/fig.ts
 src/tools/dictionary/model.ts
 src/tools/dictionary/style.css
 # dns
-design/pages/dns.md
-src/tools/dns/SOURCES.md
-src/tools/dns/Theory.astro
-src/tools/dns/story.ts
 # doppler
 design/pages/doppler.md
 src/tools/doppler/Theory.astro
@@ -187,12 +173,6 @@ src/tools/electric-guitar/style.css
 src/tools/electric-guitar/view.ts
 test/electric-guitar-midi.test.ts
 # elevator
-design/pages/elevator.md
-src/tools/elevator/SOURCES.md
-src/tools/elevator/client.ts
-src/tools/elevator/curve.ts
-src/tools/elevator/flows.ts
-src/tools/elevator/view.ts
 # engine
 design/pages/engine.md
 src/tools/engine/Theory.astro
@@ -233,18 +213,6 @@ src/tools/fluorescent-lamp/inside.ts
 src/tools/fluorescent-lamp/powder.ts
 src/tools/fluorescent-lamp/wires.ts
 # fm-radio
-design/pages/fm-radio.md
-src/tools/fm-radio/SOURCES.md
-src/tools/fm-radio/charts.ts
-src/tools/fm-radio/client.ts
-src/tools/fm-radio/clips.ts
-src/tools/fm-radio/contour.ts
-src/tools/fm-radio/handles.ts
-src/tools/fm-radio/params.ts
-src/tools/fm-radio/places.ts
-src/tools/fm-radio/reception.ts
-src/tools/fm-radio/stage.ts
-test/fm-radio-play.test.ts
 # fm-synth
 # fm-synthesizer
 # focusing-mask
@@ -252,17 +220,6 @@ test/fm-radio-play.test.ts
 # geyser
 # gif
 # gps
-design/pages/gps.md
-src/tools/gps/SOURCES.md
-src/tools/gps/client.ts
-src/tools/gps/how.ts
-src/tools/gps/shore.ts
-src/tools/gps/show.ts
-src/tools/gps/steps.ts
-src/tools/gps/street.ts
-src/tools/gps/style.css
-src/tools/gps/tags.ts
-test/gps.test.ts
 # guitar
 design/pages/guitar.md
 src/pages/guitar.astro
@@ -285,13 +242,6 @@ src/tools/handwriting/SOURCES.md
 src/tools/handwriting/client.ts
 src/tools/handwriting/style.css
 # i2c
-design/pages/i2c.md
-src/tools/i2c/client.ts
-src/tools/i2c/desk.ts
-src/tools/i2c/face.ts
-src/tools/i2c/fig.ts
-src/tools/i2c/parts.ts
-src/tools/i2c/scene.ts
 # iir
 src/tools/iir/client.ts
 src/tools/iir/style.css
@@ -313,17 +263,8 @@ src/tools/image-stabilizer/stage.ts
 src/tools/image-stabilizer/subjects.ts
 # impact
 # ir-remote
-design/pages/ir-remote.md
-src/tools/ir-remote/SOURCES.md
-src/tools/ir-remote/client.ts
-src/tools/ir-remote/link.ts
-src/tools/ir-remote/stage.ts
-src/tools/ir-remote/style.css
 # jjy
-src/tools/jjy/client.ts
-src/tools/jjy/params.ts
 # jjy-decoder
-src/tools/jjy-decoder/params.ts
 # jpeg
 # jupiter
 # kalman
@@ -385,18 +326,6 @@ src/tools/monty-hall/map.ts
 src/tools/monty-hall/stage.ts
 # moon
 # movable-bridge
-design/pages/movable-bridge.md
-src/tools/movable-bridge/SOURCES.md
-src/tools/movable-bridge/Theory.astro
-src/tools/movable-bridge/bridge.ts
-src/tools/movable-bridge/bridges/vizcaya.ts
-src/tools/movable-bridge/client.ts
-src/tools/movable-bridge/drag.ts
-src/tools/movable-bridge/how.ts
-src/tools/movable-bridge/marks.ts
-src/tools/movable-bridge/stage.ts
-src/tools/movable-bridge/steps.ts
-src/tools/movable-bridge/style.css
 # mp3
 # music-box
 design/pages/music-box.md
@@ -423,9 +352,6 @@ src/tools/music-siren/spec.ts
 src/tools/music-siren/stage.ts
 # n-body
 # network-topology
-design/pages/network-topology.md
-src/tools/network-topology/Theory.astro
-src/tools/network-topology/client.ts
 # noise
 # normal-map
 design/pages/normal-map.md
@@ -525,13 +451,6 @@ src/tools/pid/river-gl.ts
 src/tools/pid/river.ts
 src/tools/pid/style.css
 # ping-traceroute
-design/pages/ping-traceroute.md
-src/tools/ping-traceroute/SOURCES.md
-src/tools/ping-traceroute/Theory.astro
-src/tools/ping-traceroute/core.ts
-src/tools/ping-traceroute/how.ts
-src/tools/ping-traceroute/player.ts
-src/tools/ping-traceroute/story.ts
 # png
 # polarization
 # pole-zero
@@ -554,14 +473,6 @@ src/tools/power-transmission/world.ts
 # prism-lens
 # proper-motion
 # qr-code
-src/pages/qr-code.astro
-src/tools/qr-code/client.ts
-src/tools/qr-code/decode.ts
-src/tools/qr-code/draw.ts
-src/tools/qr-code/encode.ts
-src/tools/qr-code/params.ts
-src/tools/qr-code/style.css
-src/tools/qr-code/view.ts
 # raytracing
 src/tools/raytracing/client.ts
 src/tools/raytracing/style.css
@@ -609,10 +520,6 @@ test/reverb-figure.test.ts
 # rhythm-machine
 # rolling-shutter
 # roundabout
-design/pages/roundabout.md
-src/tools/roundabout/client.ts
-src/tools/roundabout/how.ts
-src/tools/roundabout/whatif.ts
 # route-finding
 design/pages/route-finding.md
 src/tools/route-finding/SOURCES.md
@@ -644,10 +551,6 @@ src/tools/shadow/steps.ts
 src/tools/shepard-tone/client.ts
 src/tools/shepard-tone/params.ts
 # signal-intersection
-design/pages/signal-intersection.md
-src/tools/signal-intersection/client.ts
-src/tools/signal-intersection/how.ts
-src/tools/signal-intersection/timeline.ts
 # siphon
 # sky-color
 design/pages/sky-color.md
@@ -678,14 +581,6 @@ src/tools/spatial-audio/solid.ts
 # speaker
 # spectrum
 # spi
-design/pages/spi.md
-src/tools/spi/board.ts
-src/tools/spi/client.ts
-src/tools/spi/how-parts.ts
-src/tools/spi/paint.ts
-src/tools/spi/plan.ts
-src/tools/spi/view.ts
-test/spi-board.test.ts
 # state-machine
 design/pages/state-machine.md
 src/tools/state-machine/art-park.ts
@@ -703,13 +598,6 @@ src/tools/suikinkutsu/how.ts
 # sunrise
 # svg-theme-checker
 # tcp
-design/pages/tcp.md
-src/tools/tcp/SOURCES.md
-src/tools/tcp/cc.ts
-src/tools/tcp/figure.ts
-src/tools/tcp/scene.ts
-src/tools/tcp/sim.ts
-src/tools/tcp/watch.ts
 # temperament
 # texture-filter
 design/pages/texture-filter.md
@@ -740,13 +628,6 @@ src/tools/timer555/board/view.ts
 src/tools/timer555/client.ts
 test/timer555-board.test.ts
 # train-signal
-design/pages/train-signal.md
-src/tools/train-signal/client.ts
-src/tools/train-signal/headway.ts
-src/tools/train-signal/how.ts
-src/tools/train-signal/labels.ts
-src/tools/train-signal/scenes.ts
-src/tools/train-signal/style.css
 # transmission
 design/pages/transmission.md
 src/tools/transmission/Theory.astro
@@ -816,11 +697,6 @@ src/tools/wavelet-denoise/params.ts
 test/wavelet-denoise-input.test.ts
 # white-balance
 # wifi
-design/pages/wifi.md
-src/tools/wifi/SOURCES.md
-src/tools/wifi/art.ts
-src/tools/wifi/mac.ts
-src/tools/wifi/radio.ts
 # wire-heating
 design/pages/wire-heating.md
 src/pages/wire-heating.astro

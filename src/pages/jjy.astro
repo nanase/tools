@@ -20,7 +20,7 @@ const off = offRows(DEFAULTS);
 const rows = (tab: OptRow['tab']) => OPT_ROWS.filter((r) => r.tab === tab);
 ---
 <ToolLayout id="jjy" note="時刻はこの端末の時計をもとにしています。">
-  <Fragment slot="desc">電波時計などで利用されている標準電波 JJY の信号をシミュレートします。日本標準時から 1 分ごとのタイムコードを作り、符号の種類で色分けして表示します。音で鳴らして、電波時計の時刻合わせにも使えます。</Fragment>
+  <Fragment slot="desc">電波時計などで利用されている標準電波 JJY の信号をシミュレートします。日本標準時から 1 分ごとのタイムコードを作り、符号の種類で色分けして表示します。音で再生して、電波時計の時刻合わせにも使えます。</Fragment>
   <div class="tgrid" data-l="own">
     <div class="col c1">
       <Panel hid="hd-out" title="時刻" class="a-out">
@@ -38,12 +38,12 @@ const rows = (tab: OptRow['tab']) => OPT_ROWS.filter((r) => r.tab === tab);
         <LedToggle slot="aux" id="playBtn" label="再生" title="信号の音（低出力は高出力の 10 % の音量）" />
         <div class="ptab">
           <ChoiceRow k="mode" sym="<i>~</i>" name="音の種類" sub="時刻合わせは 13.333 kHz の矩形波" choices={[['tone', '可聴音'], ['sync', '時刻合わせ']]} value="tone" msg>
-            <button slot="help" type="button" class="qbtn" id="syncBtn" aria-expanded="false" aria-controls="syncTip" aria-label="時刻合わせのやりかた" title="時刻合わせのやりかた">?</button>
+            <button slot="help" type="button" class="qbtn" id="syncBtn" aria-expanded="false" aria-controls="syncTip" aria-label="時刻合わせの方法" title="時刻合わせの方法">?</button>
           </ChoiceRow>
           {PARAMS.filter((d) => d.k !== 'f').map((d) => <ParamRow d={d} />)}
         </div>
         <More id="g-snd"><div class="ptab">{PARAMS.filter((d) => d.k === 'f').map((d) => <ParamRow d={d} />)}</div></More>
-        <p class="desc" id="syncTip" role="tooltip" hidden>スピーカかイヤホンをつなぎ、「時刻合わせ」を選んで再生します。配線の近くに電波時計を置くと受信が始まります。13.333 kHz の矩形波の第 3 高調波（40 kHz）を使います。サウンドデバイスのローパスフィルタで 40 kHz が出ず、合わせられない場合があります。時刻合わせによって生じた問題について責任は負いかねます。</p>
+        <p class="desc" id="syncTip" role="tooltip" hidden>スピーカかイヤホンをつなぎ、「時刻合わせ」を選んで再生します。配線の近くに電波時計を置くと受信が始まります。13.333 kHz の矩形波の第 3 高調波（40 kHz）を使います。サウンドデバイスのローパスフィルタのために 40 kHz が出力されず、時刻を合わせられない場合があります。時刻合わせによって生じた問題について責任は負いかねます。</p>
       </Panel>
     </div>
 

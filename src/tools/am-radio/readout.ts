@@ -12,7 +12,7 @@ export type IntfKind = '' | '同じ周波数' | '隣の局';
 /** 音の SINAD の段階 */
 export type Grade = '良好' | 'やや雑音' | '聞きにくい' | '聴取困難';
 
-/** 数値の並びの値。warn の付くものは、目立たせる印 */
+/** 数値の並びの値。warn の付くものは、目立たせる値 */
 export interface Readout {
   /** 電界強度 [dBµV/m] */
   E: number;

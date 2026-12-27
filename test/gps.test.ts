@@ -370,7 +370,7 @@ describe('シーンの進み方', () => {
       for (const t of s.tags.list) {
         const x = ((t.x + 1) / 2) * w,
           y = ((1 - t.y) / 2) * s.cam.h;
-        /* 番号と時間の札は、横の半分が 45 画素 */
+        /* 番号と時間のラベルは、横の半分が 45 画素 */
         if (y > 480) expect(x - 45, `${w} px の PRN ${s.w.sats[t.i].prn}`).toBeGreaterThanOrEqual(368);
         expect(x, `${w} px の PRN ${s.w.sats[t.i].prn}`).toBeLessThan(w);
       }
@@ -387,7 +387,7 @@ describe('シーンの進み方', () => {
     }
   });
 
-  /** 札が占める所 [画素] */
+  /** ラベルが占める範囲 [画素] */
   const box = (s: Show, t: { x: number; y: number }): Box => {
     const x = ((t.x + 1) / 2) * s.cam.w,
       y = ((1 - t.y) / 2) * s.cam.h;

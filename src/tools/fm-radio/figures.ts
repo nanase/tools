@@ -22,7 +22,7 @@ function dot(q: Ctx, x: number, y: number, r: number): void {
   q.fill();
 }
 
-/** 送信塔。先の棒と点を局の色で塗る */
+/** 送信塔。先端のアンテナと点を局の色で塗る */
 export function tower(q: Ctx, g: Geometry, c: Palette, t: Station, color: string): void {
   const x = g.x(t.x),
     y = g.ground - g.land(t.x),
@@ -114,7 +114,7 @@ function lobe(q: Ctx, c: Palette, rx: Setup['rx'], x: number, y: number): void {
   q.globalAlpha = 1;
 }
 
-/** 柱の先のアンテナ。八木は素子を並べ、ダイポールは向きに直角な棒にする */
+/** 柱の先のアンテナ。八木は素子を並べ、ダイポールは向きに直角な線にする */
 function antenna(q: Ctx, rx: Setup['rx'], x: number, y: number): void {
   const a = (rx.dir * Math.PI) / 180,
     cos = Math.cos(a),

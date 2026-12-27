@@ -473,7 +473,7 @@ class Near extends Brush {
   }
 
   legendEnd = 0;
-  /** 聞こえる範囲の帯の凡例。距離の目盛りとは別の行に置く */
+  /** 聞こえる範囲のバーの凡例。距離の目盛りとは別の行に置く */
   private legend(): void {
     const { q, g, c } = this,
       gap = g.narrow ? 7 : 12,

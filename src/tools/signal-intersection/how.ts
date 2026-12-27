@@ -1,5 +1,5 @@
 /**
- * しくみの枠の工程。絵は viewBox 0 0 160 86 の SVG の中身で、線と塗りの class は style.css の .sig-how にある:
+ * 「しくみ」の工程。図は viewBox 0 0 160 86 の SVG の中身で、線と塗りの class は style.css の .sig-how にある:
  * sig-rd 車道、sig-mk 路面の白線、sig-c1・sig-c2 車、sig-hg・sig-hy・sig-hr 信号の青・黄・赤、sig-hx 消えた灯、
  * sig-gp 全部を止める間、sig-ax・sig-cv グラフの軸・曲線、sig-pt 点、sig-tx 文字。
  * 押すと動く部品には sig-k-* を付ける（動きは style.css の keyframes、決まりは styles/how.css）
@@ -63,7 +63,7 @@ function gap(): string {
   );
 }
 
-/* 3: 右折車が、対向車の通る間は中央で待ち、右折矢印で曲がる。止まった絵は曲がり終えた所 */
+/* 3: 右折車が、対向車の通る間は中央で待ち、右折矢印で曲がる。静止画は曲がり終えた場面 */
 const R = 22;
 function rightTurn(): string {
   const x = C[0] - LANE,
@@ -116,15 +116,15 @@ const svg = (body: string): string => `<svg viewBox="0 0 160 86" aria-hidden="tr
 
 export const STEPS: readonly HowStep[] = [
   {
-    h: '時間を分けた交代',
+    h: '時間を分けて交代',
     fig: svg(turns()),
-    p: '信号は時間を分けて順番に青を出し、交わる向きの車を同時に進ませません。',
+    p: '信号は向きごとに順番に青になり、交わる向きの車が同時に進まないようにします。',
     anim: 4,
   },
   {
-    h: '切り替えの間',
+    h: '切り替え中の赤',
     fig: svg(gap()),
-    p: '青が終わると黄と全方向の赤をはさみ、交差点に残った車が出るのを待ちます。',
+    p: '青が終わると黄と全方向の赤を挟み、交差点に残った車が出るのを待ちます。',
     anim: 4,
   },
   {

@@ -1,4 +1,4 @@
-/** 可動橋のページの入口。橋の選択・視点・再生と、立体の映像・札・汽笛をつなぐ */
+/** 可動橋のページのエントリポイント。橋の選択・視点・再生と、立体の映像・ラベル・汽笛をつなぐ */
 import { showGLNotice, watchGLLoss } from '@lib/gfx/context-loss';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$, setText } from '@lib/ui/dom';
@@ -66,7 +66,7 @@ async function go(next: BridgeId): Promise<void> {
     if (await stage.load(next)) call.disabled = !stage.sim?.ready;
   } catch (e) {
     if (n !== asked) return;
-    const text = '橋の形を読み込めませんでした。ページを読み込み直してください';
+    const text = '橋の形を読み込めませんでした。ページを再読み込みしてください。';
     if (!stage?.id) gl.fail(e, text);
     else {
       /* 前の橋は映したままにして、選択だけを戻す */
@@ -97,7 +97,7 @@ for (const e of $$('[data-bridge]', sheet))
     if (isBridgeId(v)) void go(v);
     open(false);
   });
-/* 地図は点が込み合うので、押した所に一番近い橋を選ぶ。キーボードでは一覧から選ぶ */
+/* 地図は点が込み合うので、押した位置に最も近い橋を選ぶ。キーボードでは一覧から選ぶ */
 for (const map of $$('.mvb-map')) {
   const dots = $$('[data-bridge]', map),
     near = (x: number, y: number): HTMLElement | null => {
@@ -260,7 +260,7 @@ async function start(): Promise<void> {
   loop.resume();
 }
 facts();
-start().catch((e: unknown) => gl.fail(e, 'このブラウザでは立体の映像を表示できません（WebGL2 が必要です）'));
+start().catch((e: unknown) => gl.fail(e, 'このブラウザでは WebGL2 を使えないため、映像を表示できません。'));
 
 onThemeChange(paper);
 RM.addEventListener('change', (e) => {

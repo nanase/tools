@@ -132,7 +132,7 @@ export class Mesh {
       z = cross(x, y);
     return this.box(lerp3(a, b, 0.5), [w / 2, len(sub(b, a)) / 2, d / 2], [x, y, z], cell);
   }
-  /** 先の細る丸い棒 */
+  /** 先の細い円柱 */
   rod(a: V3, b: V3, ra: number, rb = ra, n = 10, seg = 1, cap = true): this {
     const y = norm(sub(b, a)),
       x = norm(cross(Math.abs(y[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0], y)),
@@ -165,7 +165,7 @@ export class Mesh {
       }
     return this;
   }
-  /** 折れ線に沿う丸い棒 */
+  /** 折れ線に沿う円柱 */
   pipe(ps: readonly V3[], r: number, n = 10): this {
     for (let k = 1; k < ps.length; k++) {
       this.rod(ps[k - 1], ps[k], r, r, n, 1, k === 1 || k === ps.length - 1);

@@ -1,4 +1,4 @@
-/** 人の流れの例。割合の出どころは SOURCES.md */
+/** 人の流れの例。割合の出典は SOURCES.md */
 import type { PickItem } from '@lib/ui/pick-menu';
 import type { Flow, Wave } from './crowd';
 

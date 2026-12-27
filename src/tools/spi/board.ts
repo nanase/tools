@@ -1,5 +1,5 @@
 /**
- * バスの図: 1 枚の基板に載った背の高い IC の、手前を切り落とした模型（canvas）。
+ * バスの図: 1 枚の基板に載った背の高い IC の、手前を切り落とした立体図（canvas）。
  * 上の面に名前を刷り、切り口の中にシフトレジスタを見せる。線は基板の奥を通る銅の配線
  */
 import {
@@ -279,7 +279,7 @@ const seat = (g: G, x: number, y: number, s: number) => {
 };
 const METAL = '#d8dde0';
 
-/** 手前を切り落とした IC。上の面に名前、切り口の中に升の列 */
+/** 手前を切り落とした IC。上の面に名前、切り口の中にマスの列 */
 function ic(c: Ctx, d: DevView, G: DevGeo): void {
   const { g, q, X, T, cut } = c,
     { chip: C, R } = G,
@@ -337,7 +337,7 @@ function ic(c: Ctx, d: DevView, G: DevGeo): void {
     g.stroke();
   }
 
-  /* 足から升までの線。上の面では、埋まった金属が細く見える */
+  /* 足からマスまでの線。上の面では、埋まった金属が細く見える */
   g.globalAlpha = d.on ? 1 : DIM;
   const put = (u: number) => X(u, R.mid),
     s = R.cs;

@@ -4,7 +4,7 @@ import { F0, type Fmt, LEAD, num, parity, type Span, UNIT } from './code';
 
 /** 38 kHz の 1 周期を何点で表すか */
 const PER = 8;
-/** 標本の速さ [Hz] */
+/** サンプリング周波数 [Hz] */
 export const FS = F0 * PER;
 export const us = (i: number): number => (i / FS) * 1e6;
 export const at = (t: number): number => Math.round((t / 1e6) * FS);
@@ -19,7 +19,7 @@ export interface Src {
   e: number;
   /** 送り始める時刻 [µs] */
   at?: number;
-  /** 点滅のずれ（標本の数） */
+  /** 点滅のずれ（サンプルの数） */
   ph?: number;
 }
 export interface Air {

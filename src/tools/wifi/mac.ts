@@ -1,7 +1,7 @@
 /**
- * IEEE 802.11g（ERP-OFDM だけ）の端末が電波を譲り合う手順（DCF）を、出来事の順に進める計算。時刻の単位は 1 µs で、画面には触れない。
+ * IEEE 802.11g（ERP-OFDM だけ）の端末が電波を譲り合う手順（DCF）を、イベントの順に進める計算。時刻の単位は 1 µs で、画面には触れない。
  * 端末は、ほかの電波が止まってから ifs だけ待ち、くじで引いた数を 1 スロットごとに 1 減らし、0 になったら送る。
- * 値の出どころは SOURCES.md
+ * 値の出典は SOURCES.md
  */
 export interface Timing {
   slot: number;
@@ -17,7 +17,7 @@ export interface Timing {
 }
 /** 中身 bits を OFDM のシンボル（4 µs）に詰めたときの長さ [µs]。16 と 6 は前後に付くビットの数 */
 const sym = (bits: number, rate: number): number => 4 * Math.ceil((16 + 6 + bits) / (rate * 4));
-/** 返事の速さ。データの速さ以下の 6・12・24 Mbps のうち一番速いもの */
+/** 確認応答の伝送速度。データの伝送速度以下の 6・12・24 Mbps のうち一番速いもの */
 export const ackRate = (r: number): number => (r >= 24 ? 24 : r >= 12 ? 12 : 6);
 /** 1 個のパケットの中身 [B] と、MAC 層で付くヘッダなど（24 + 4 + LLC 8）[B] */
 export const BODY = 1500;
@@ -42,7 +42,7 @@ export interface World {
   ap: number[];
   /** hear[i][j]: 端末 i に端末 j の電波が聞こえるか */
   hear: boolean[][];
-  /** hearAp[i][a]: 端末 i に親機 a の返事が聞こえるか */
+  /** hearAp[i][a]: 端末 i に親機 a の確認応答が聞こえるか */
   hearAp: boolean[][];
   /** hit[a][j]: 親機 a が受けている間に端末 j が送ると壊れるか */
   hit: ((from: number) => boolean)[][];
@@ -80,12 +80,12 @@ export interface Sta {
   ifs: number;
   /** いま聞こえている電波の数 */
   busy: number;
-  /** 聞こえた電波に書いてあった、返事が終わる時刻 */
+  /** 聞こえた電波に書いてあった、確認応答が終わる時刻 */
   nav: number;
   /** 重なって読めない電波を聞いた */
   dirty: boolean;
   tx: Frame | null;
-  /** 返事を待っている */
+  /** 確認応答を待っている */
   hold: boolean;
   /** 届いた送信と、ぶつかった送信の数 */
   ok: number;
@@ -98,7 +98,7 @@ export class Mac {
   readonly st: Sta[];
   /** いま出ている電波 */
   live: Frame[] = [];
-  /** 予定された返事 */
+  /** 予定された確認応答 */
   private acks: { at: number; f: Frame }[] = [];
   private id = 0;
   /** 記録に残した電波 */
@@ -187,7 +187,7 @@ export class Mac {
         if (g.bad < 0 && w.hit[b][f.src](g.src)) [g.bad, g.by] = [f.t0, f.src];
         if (f.bad < 0 && w.hit[a][g.src](f.src)) [f.bad, f.by] = [f.t0, g.src];
       } else if (!f.ack && g.ack) {
-        /* 返事を送っている親機は受けられない */
+        /* 確認応答を送っている親機は受けられない */
         if (w.ap[g.src] === w.ap[f.src]) [f.bad, f.by] = [f.t0, g.src];
       } else if (f.ack && !g.ack && w.ap[g.src] === w.ap[f.src] && g.bad < 0) [g.bad, g.by] = [f.t0, f.src];
     }
@@ -251,7 +251,7 @@ export class Mac {
       this.stuck(s, i, t);
     }
   }
-  /** 時刻 to までの出来事を進める */
+  /** 時刻 to までのイベントを進める */
   run(to: number): void {
     const { T, w } = this;
     for (;;) {
@@ -314,7 +314,7 @@ export class Mac {
     while (this.frames.length && this.frames[0].t1 < old) this.frames.shift();
     for (const q of this.waits) while (q.length && q[0].t1 < old) q.shift();
   }
-  /** 端末 i が時刻 t に待っている残りの数。待っていなければ null。idle は、電波も返事の予定もなく数えられる状態 */
+  /** 端末 i が時刻 t に待っている残りの数。待っていなければ null。idle は、電波も確認応答の予定もなく数えられる状態 */
   count(i: number, t: number): { b: number; idle: boolean } | null {
     const s = this.st[i];
     if (!s || s.tx || s.hold || !this.w.rate[i]) return null;

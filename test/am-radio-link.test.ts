@@ -17,7 +17,7 @@ const db = (x: number) => 20 * Math.log10(x);
 interface Run {
   /** every まとまりごとの [時刻 s, snap().carrier, snap().agc, snap().rx] */
   snaps: [number, number, number, number][];
-  /** 出口の音の山と、NaN・無限大の標本の数 */
+  /** 出口の音の山と、NaN・無限大のサンプルの数 */
   peak: number;
   bad: number;
   /** 1 s より後の音の実効値 [dB] */
@@ -252,7 +252,7 @@ describe('出口', () => {
     e0: 100,
   };
 
-  it('暴れる条件でも 1 を超えず、48 kHz 以外の標本化周波数でも NaN が出ない', () => {
+  it('暴れる条件でも 1 を超えず、48 kHz 以外のサンプリング周波数でも NaN が出ない', () => {
     for (const fs of [48000, 44100, 32000, 96000]) {
       const r = run(wild, 2, 1000, fs);
       expect(r.peak, `${fs} Hz`).toBeLessThanOrEqual(1);

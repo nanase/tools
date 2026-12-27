@@ -1,6 +1,6 @@
 /**
  * 絵の画素を、信号の材料（明るさと色の 2 成分）に変えて持つ。
- * 静止画は信号の標本と同じ細かさで、動く映像は 480 × 242 の 1 フィールドずつを縮めて持つ
+ * 静止画は信号のサンプルと同じ細かさで、動く映像は 480 × 242 の 1 フィールドずつを縮めて持つ
  */
 import { PH, type Picture, PW } from './ntsc';
 
@@ -26,14 +26,14 @@ function norm(k: number[]): number[] {
 }
 const gauss = (s: number): number[] =>
   norm(Array.from({ length: Math.ceil(3 * s) + 1 }, (_, i) => Math.exp((-i * i) / (2 * s * s))));
-/** 明るさの帯域 4.2 MHz の低域通過（窓付き sinc）。1 標本は副搬送波の 1/4 周期 */
+/** 明るさの帯域 4.2 MHz のローパスフィルタ（窓付き sinc）。1 サンプルは副搬送波の 1/4 周期 */
 const LUMA = norm(
   Array.from({ length: 10 }, (_, i) => {
     const f = 4.2 / 14.318;
     return (i ? Math.sin(2 * Math.PI * f * i) / (Math.PI * i) : 2 * f) * (0.54 + 0.46 * Math.cos((Math.PI * i) / 9));
   }),
 );
-/** 色の帯域。I はおよそ 1.3 MHz、Q はおよそ 0.5 MHz。標本の細かさ n（PW が信号と同じ）に合わせる */
+/** 色の帯域。I はおよそ 1.3 MHz、Q はおよそ 0.5 MHz。サンプルの細かさ n（PW が信号と同じ）に合わせる */
 const chromaOf = (n: number): readonly [number[], number[]] => [gauss((1.5 * n) / PW), gauss((5.3 * n) / PW)];
 
 /** 横 n 個の 1 行の画素（px の at 番目から）を、明るさ y と色 u・v にする */
@@ -134,7 +134,7 @@ export class Clip implements Picture {
     const a = r * VW;
     const c = r * HALF;
     for (let x = 0; x < PW; x++) {
-      /* 480 個の標本は 1 秒 910 万個で、帯域 4.2 MHz をちょうど表せる。間は直線でつなぐ */
+      /* 480 個のサンプルは 1 秒 910 万個で、帯域 4.2 MHz をちょうど表せる。間は直線でつなぐ */
       const t = ((x + 0.5) * VW) / PW - 0.5;
       const i = t < 0 ? 0 : t | 0;
       const g = t < 0 ? 0 : t - i;

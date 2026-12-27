@@ -52,10 +52,10 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
   byteParam('d1', 'データ 2', 0x07),
   {
     k: 'rate',
-    nm: '速さ',
+    nm: '再生速度',
     sym: '',
-    name: '速さ',
-    sub: '再生の速さ',
+    name: '再生速度',
+    sub: '1 秒に進むクロックの数',
     unit: 'クロック/秒',
     min: 0.5,
     max: 32,

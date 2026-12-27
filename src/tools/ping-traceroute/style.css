@@ -1,4 +1,4 @@
-/* ping と traceroute。色は 3 つで、req は行き、exc は時間超過、ok はサーバからの返事 */
+/* ping と traceroute。色は 3 つで、req は行き、exc は時間超過、ok はサーバからの応答 */
 :root{--pg-req:#1f63c4;--pg-exc:#c4560c;--pg-ok:#1c7d49}
 @media (--dark){:root{--pg-req:#79aeff;--pg-exc:#ff9d5c;--pg-ok:#6bd394}}
 
@@ -75,7 +75,7 @@ button.pg-r:not(:disabled):hover{background:var(--vf-field)}
   .pg-r{min-width:0;padding-left:calc(6px + 2ch);text-indent:-2ch;letter-spacing:-.02em;white-space:pre-wrap;overflow-wrap:anywhere}
 }
 
-/* しくみの図。線と塗りの名前は how.ts の頭にある */
+/* しくみの図。線と塗りの名前は how.ts の先頭にある */
 .pg-how svg{max-width:220px}
 .pg-how text{fill:var(--ink-2);font:600 9px var(--sans)}
 .pg-how .pg-h-mono{font-family:var(--mono)}

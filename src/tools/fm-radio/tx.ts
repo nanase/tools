@@ -1,11 +1,11 @@
 /** FM 放送の送信側。左右の音から多重信号（和・19 kHz のパイロット・38 kHz に載せた差）を作り、搬送波の位相にする */
 import { Fir, lowpass, TAU } from './dsp';
 
-/** 計算の 1 まとまりの標本数（AudioWorklet の 1 回分） */
+/** 計算の 1 まとまりのサンプル数（AudioWorklet の 1 回分） */
 export const BLOCK = 128;
 /** 音の標本化周波数に対する、電波の計算の標本化周波数の倍率（48 kHz なら 480 kHz） */
 export const UP = 10;
-/** 電波の計算の 1 まとまりの標本数 */
+/** 電波の計算の 1 まとまりのサンプル数 */
 export const RF_BLOCK = BLOCK * UP;
 /** ステレオの副搬送波のもとになるパイロットの周波数 [Hz] */
 export const PILOT_HZ = 19000;
@@ -60,7 +60,7 @@ export class Transmitter {
     const band = lowpass(95, 16000 / fs, 60);
     this.firL = new Fir(band);
     this.firR = new Fir(band);
-    /* 補間フィルタを位相ごとに並べ替え、0 を挟む標本の掛け算を省く */
+    /* 補間フィルタを位相ごとに並べ替え、0 を挟むサンプルの掛け算を省く */
     const h = lowpass(TAPS * UP, 24000 / this.rate, 60);
     this.interp = new Float32Array(h.length);
     for (let p = 0; p < UP; p++)

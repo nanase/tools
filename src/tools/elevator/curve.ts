@@ -29,8 +29,8 @@ export function verdict(lines: readonly (readonly number[])[]): string {
       m.length === METHODS.length
         ? 'どれも同じくらい'
         : m.length > 1
-          ? `${m.map((k) => `「${NAME[k]}」`).join('と')}が短い`
-          : `「${NAME[m[0]]}」が最短`,
+          ? `${m.map((k) => `「${NAME[k]}」`).join('と')}の待ち時間が短い`
+          : `「${NAME[m[0]]}」の待ち時間が最短`,
     low = say(shortest(lines, 'low')),
     high = say(shortest(lines, 'high'));
   return low === high ? `空いていても混んでいても${low}` : `空いていると${low}\n混むと${high}`;
@@ -59,7 +59,7 @@ export class Curve {
     this.listen();
   }
 
-  /** ビルか人の流れが変わったら計算し直し、来る人だけなら印を動かす */
+  /** ビルか人の流れが変わったら計算し直し、来る人だけなら目印を動かす */
   set(s: Setup): void {
     const old = this.setup;
     this.setup = s;
@@ -95,7 +95,7 @@ export class Curve {
   private listen(): void {
     const { canvas } = this;
     let on = false,
-      /** 指が触れた所。値を変え始めたら null */
+      /** タッチした位置。値を変え始めたら null */
       down: number | null = null;
     const at = (e: PointerEvent): void => {
       const r = canvas.getBoundingClientRect(),

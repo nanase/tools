@@ -1,4 +1,4 @@
-/** I2C のページの図（canvas）: バスの図・波形・解読の帯。色はサイトとページの変数から読む */
+/** I2C のページの図（canvas）: バスの図・波形・解読のバー。色はサイトとページの変数から読む */
 
 import { hex } from '@lib/bus/format';
 import { timeAtX, zoomWin as zoomWindow } from '@lib/bus/wave';
@@ -70,15 +70,15 @@ interface WaveOpt {
   pt: number;
   /** VIH・VIL の点線 */
   thr?: boolean;
-  /** 線を下げている機器の色の帯 */
+  /** 線を下げている機器の色のバー */
   who?: boolean;
   /** 1 クロックごとの縦線 */
   grid?: boolean;
   /** ビットの値の行の y */
   bits?: number;
-  /** 解読の帯 */
+  /** 解読のバー */
   band?: { y: number; h: number };
-  /** 拡大している範囲の枠 */
+  /** 拡大している範囲の輪郭線 */
   win?: { tA: number; tB: number };
 }
 interface Box {
@@ -247,7 +247,7 @@ function drawBits(
   });
 }
 
-/** 解読の帯。終わっていない区切りは破線の枠だけ */
+/** 解読のバー。終わっていない区切りは破線の輪郭だけ */
 function band(
   g: CanvasRenderingContext2D,
   s: Sim,
@@ -311,7 +311,7 @@ function band(
     g.restore();
   }
 }
-/** 区切りの札（長い順。入る最初のものを使う） */
+/** 区切りのラベル（長い順。入る最初のものを使う） */
 function labels(f: Frame): string[] {
   const v = f.v ?? 0;
   switch (f.k) {
@@ -332,12 +332,12 @@ function labels(f: Frame): string[] {
 export const zoomWin = (s: Sim, pt: number, w: number): { tA: number; tB: number } =>
   zoomWindow(s.T, pt, w, { px: 95, min: 6, max: 14 });
 
-/** 通信全体の波形と解読。拡大している範囲を破線の枠で示す */
+/** 通信全体の波形と解読。拡大している範囲を破線で囲んで示す */
 export function drawWhole(c: HTMLCanvasElement, s: Sim, pt: number, zoomW: number): void {
   const sf = surface(c);
   if (!sf) return;
   sf.g.clearRect(0, 0, sf.w, sf.h);
-  /* 2 本の波形は低く描き、下に解読の帯を置く */
+  /* 2 本の波形は低く描き、下に解読のバーを置く */
   const { g, w, h } = sf,
     rh = (h - 44) / 2;
   wave(g, s, { x: LEFT, y: 0, w: w - LEFT - 8, h }, 0, s.dur, {

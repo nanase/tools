@@ -29,14 +29,14 @@ const FORMATS = [
 ] as const;
 ---
 <ToolLayout id="ir-remote" note="点滅の長さは公開された形式に合わせています。機器とボタンの番号は説明用に決めた値です。光の強さは代表的な部品の値から求めた目安です。">
-  <Fragment slot="desc">リモコンはボタンごとに違う番号を目に見えない光の点滅で送ります。リモコンの向きや場所を変えて番号が届くかを試し、届いた光が番号に戻るまでの波形を拡大して確かめられます。</Fragment>
+  <Fragment slot="desc">リモコンはボタンごとに違う番号を目に見えない光の点滅で送ります。リモコンの向きや位置を変えて番号が届くかを試し、届いた光が番号に戻るまでの波形を拡大して確認できます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-fig" title="リモコンからテレビへ届く光" fixed>
       <div class="ir-fig" id="ir-fig">
         <div class="ir-room" id="ir-room">
           <canvas id="ir-gl" role="img" aria-label="リモコンとテレビのある部屋"></canvas>
-          <div class="ir-hit" id="ir-hit" tabindex="0" role="application" aria-label="リモコンの場所と向き。矢印キーの左右で向き、上下で距離を変更"></div>
+          <div class="ir-hit" id="ir-hit" tabindex="0" role="application" aria-label="リモコンの位置と向き。矢印キーの左右で向き、上下で距離を変更"></div>
           <Busy id="ir-busy" text="読み込み中…" center />
           <p class="ir-msg" id="ir-msg" role="status" hidden></p>
         </div>
@@ -58,7 +58,7 @@ const FORMATS = [
       <div class="ir-bar">
         <span class="ir-lab"><span id="ir-pace-l">点滅の速さ</span><Seg id="ir-pace" labelledby="ir-pace-l" choices={PACES} value="mid" /></span>
         <span class="ir-lab"><span id="ir-fmt-l">点滅の形式</span><Seg id="ir-fmt" labelledby="ir-fmt-l" choices={FORMATS} value="nec" /></span>
-        <span class="ir-note" id="ir-note">光は実際には一瞬で届きます。並びが見えるように遅く描いています</span>
+        <span class="ir-note" id="ir-note">光は実際には一瞬で届きます。並びが見えるように遅く描いています。</span>
       </div>
     </Panel>
 

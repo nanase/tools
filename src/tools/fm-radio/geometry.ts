@@ -4,9 +4,9 @@ import { lerp } from './mix';
 import type { Station } from './scenes';
 import { type Terrain, toMeters, toPx } from './terrain';
 
-/** 地面の線から絵の下端まで [px]。位置の溝・聞こえる範囲の帯・目盛り・凡例が入る */
+/** 地面の線から図の下端まで [px]。位置の溝・聞こえる範囲のバー・目盛り・凡例が入る */
 const BELOW = 66;
-/** これより狭い枠では、峰の上の塔まで入るように縦を縮める [px] */
+/** これより狭い幅では、峰の上の塔まで入るように縦を縮める [px] */
 const NARROW = 640;
 
 export interface Pt {

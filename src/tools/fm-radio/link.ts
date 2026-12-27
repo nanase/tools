@@ -79,11 +79,11 @@ export const LINK_DEFAULTS: Readonly<LinkParams> = {
   limiter: true,
 };
 
-/** 受信した音の、番組の音からの遅れ [標本]。フィルタの遅れの合計 */
+/** 受信した音の、番組の音からの遅れ [サンプル]。フィルタの遅れの合計 */
 export const LATENCY = 60;
 
 const MAX_PATHS = 8;
-/** 足している経路の枠の数。消える経路と現れる経路が、1 まとまりの間だけ重なる */
+/** 足している経路のスロットの数。消える経路と現れる経路が、1 まとまりの間だけ重なる */
 const VOICES = 2 * MAX_PATHS;
 /** 遅れて届く経路のための位相の輪の長さ（2 の累乗）。480 kHz で約 8.5 ms */
 const RING = 4096;
@@ -100,7 +100,7 @@ const IF_CLIP = 6;
 
 /** 足している経路。複素振幅 i・q は、次のまとまりの値へ直線でつなぐ */
 interface Voice {
-  /** 経路の番号。空いている枠は −1 */
+  /** 経路の番号。空いているスロットは −1 */
   id: number;
   i: number;
   q: number;
@@ -119,7 +119,7 @@ export interface Filters {
   edge: EdgeTaps;
 }
 
-/** 表示用の写し。nRf・nMpx を 0 に戻すと、次の process から取り直す */
+/** 表示用のコピー。nRf・nMpx を 0 に戻すと、次の process から取り直す */
 export interface Capture {
   I: Float32Array;
   Q: Float32Array;
@@ -277,7 +277,7 @@ export class Link {
     this.ringAt = (w + RF_BLOCK) & mask;
   }
 
-  /** 番号 id の経路の枠。なければ空いている枠を、振幅 0 から始める */
+  /** 番号 id の経路のスロット。なければ空いているスロットを、振幅 0 から始める */
   private voice(id: number): Voice {
     const { voices } = this;
     let free: Voice | null = null;
@@ -420,7 +420,7 @@ export class Link {
         y += h * (ifQ[u] + ifQ[v]);
       }
       if (at === IF_TAPS) at = 0;
-      /* 隣り合う標本の位相の差が周波数の偏移になる。角度だけを使うので、振幅の変動は落ちる（振幅制限） */
+      /* 隣り合うサンプルの位相の差が周波数の偏移になる。角度だけを使うので、振幅の変動は落ちる（振幅制限） */
       let v = Math.atan2(y * pi - x * pq, x * pi + y * pq) * kd;
       if (!p.limiter) {
         const amp = Math.min(Math.sqrt(x * x + y * y), clip * this.ampAvg);

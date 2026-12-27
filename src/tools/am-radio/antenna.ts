@@ -19,7 +19,7 @@ const isFigure8 = (ant: AntLike): boolean => !!ant && (ant.kind === 'bar' || ant
 
 /**
  * 電波の来る向き deg [度] での受け方 [振幅の比] を返す。無指向は 1。
- * 8 の字の ant.deg は棒の軸（ループは面の法線）の向きで、軸を電波の来る向きへ向けると最も弱く、真横で最も強い: |sin(deg − ant.deg)|。
+ * 8 の字の ant.deg はバーの軸（ループは面の法線）の向きで、軸を電波の来る向きへ向けると最も弱く、真横で最も強い: |sin(deg − ant.deg)|。
  * 谷は NULL_FLOOR で打ち切る
  */
 export function pattern(ant: AntLike, deg: number): number {

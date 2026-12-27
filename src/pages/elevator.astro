@@ -29,12 +29,12 @@ const VIEWS = [
   ['home', '元の向き', undefined],
 ] as const;
 ---
-<ToolLayout id="elevator" note="速さ 2.5 m/s の箱を使う事務所ビルを想定した計算です。実際の割り当て方はここで比べる方式よりも複雑です。">
-  <Fragment slot="desc">呼ばれた階へどの箱を送るかで待ち時間がどう変わるかを見ます。4 つの割り当て方を同じ人が同じ時刻に来る条件で比べます。</Fragment>
+<ToolLayout id="elevator" note="速度 2.5 m/s のエレベーターを使うオフィスビルを想定した計算です。実際の割り当て方はここで比べる 4 つよりも複雑です。">
+  <Fragment slot="desc">呼ばれた階へどのかご（人が乗る箱）を送るかで待ち時間がどう変わるかを見ます。同じ人が同じ時刻に来る条件で 4 つの割り当て方を比べます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-fig" title="ビルの断面" fixed>
-      <Seg slot="aux" id="ev-rate" label="速さ" choices={SPEEDS} value={4} />
+      <Seg slot="aux" id="ev-rate" label="再生速度" choices={SPEEDS} value={4} />
       <LedToggle slot="aux" id="ev-play" label="再生" on />
       <div class="ev-stage" id="ev-stage">
         <div class="ev-top">
@@ -55,7 +55,7 @@ const VIEWS = [
         </div>
         <div class="ev-key">
           <span><i class="ev-ramp"></i>行き先の階（1 階は灰色）</span>
-          <span><i class="ev-tri">▲▼</i>箱が来る扉と進む向き</span>
+          <span><i class="ev-tri">▲▼</i>エレベーターが来る扉と進む向き</span>
           <span><i class="ev-late">人</i>60 秒以上待っている人</span>
           <span class="ev-say" id="ev-say">乗る階と降りる階を押すと自分も乗れます</span>
         </div>
@@ -82,9 +82,9 @@ const VIEWS = [
         <p class="ev-nt">直近 10 分に来た人の値</p>
       </Panel>
       <Panel hid="hd-crv" title="混み具合と待ち時間">
-        <canvas class="ev-curve" id="ev-curve" role="img" aria-label="1 時間に来る人数と平均の待ち時間のグラフ。左右に動かして来る人数を変更"></canvas>
+        <canvas class="ev-curve" id="ev-curve" role="img" aria-label="1 時間に来る人数と平均の待ち時間のグラフ。左右にドラッグして来る人数を変更"></canvas>
         <p class="ev-tip" id="ev-tip" role="status"></p>
-        <p class="ev-nt">人の来方を変えた {RUNS} 回の平均</p>
+        <p class="ev-nt">乱数で人の来方を変えて計算した {RUNS} 回の平均</p>
       </Panel>
       <Panel hid="hd-cond" title="条件" class="ev-cond">
         <div class="ptab">{DEFS.map((d) => <ParamRow d={d} />)}</div>

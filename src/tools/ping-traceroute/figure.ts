@@ -73,7 +73,7 @@ function burst([x, y]: Pt, f: number, label: boolean): string {
       : '')
   );
 }
-/** 途中で消えた印 */
+/** パケットが途中で消えた位置の × */
 const cross = ([x, y]: Pt, f: number): string => {
   const d = 'M-9 -9L9 9M9 -9L-9 9';
   return `<g opacity="${(1 - f * f).toFixed(2)}" transform="translate(${f1(x)} ${f1(y - 4)})"><path d="${d}" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="${d}" stroke="var(--warn)" stroke-width="3.6" stroke-linecap="round"/></g>`;

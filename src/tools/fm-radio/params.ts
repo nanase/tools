@@ -31,7 +31,7 @@ const erp = (k: Key, nm: string, name: string, sub: string): Def => ({
   log: true,
   jump: 3,
   format: { view: watt, text: watt },
-  bad: '読めない値です（例 20・1k）',
+  bad: '数値を入力してください（例: 20・1k）。',
   pre: [0.1, 1, 10, 20, 50, 100, 1000, 10000, 100000].map((w) => [w, watt(w)]),
 });
 
@@ -78,7 +78,7 @@ export const offText = (hz: number): string => kHz(hz / 1000);
 export const freqText = (hz: number): string =>
   hz && hz < 1000 ? `${CARRIER_MHZ} MHz +${hz} Hz` : mhzText(CARRIER_MHZ + hz / 1e6);
 
-export const ERP = erp('erp', '実効放射電力', '実効放射電力 (ERP)', 'アンテナの利得を含めた、送信の電力');
+export const ERP = erp('erp', '実効放射電力', '実効放射電力 (ERP)', 'アンテナの利得を含めた送信電力');
 export const TX_H = lin(
   {
     k: 'txh',
@@ -99,7 +99,7 @@ export const DEV = lin(
     k: 'dev',
     nm: '最大周波数偏移',
     name: '最大周波数偏移',
-    sub: '音の大きさで周波数を振る幅の上限',
+    sub: '音の大きさに応じて変わる周波数のずれの最大値',
     unit: 'kHz',
     min: 10,
     max: 150,
@@ -205,7 +205,7 @@ export const OFF: Def = {
   list: OFFSETS,
   jump: 5,
   format: { input: (v) => minus(String(v)), view: kHz, text: kHz },
-  bad: '読めない値です（例 0.5・25）',
+  bad: '数値を入力してください（例: 0.5・25）。',
   pre: [0, 0.02, 0.1, 0.5, 1, 5, 10, 25, 50, 75, 100, 150, 200].map((v) => [v, kHz(v)]),
 };
 

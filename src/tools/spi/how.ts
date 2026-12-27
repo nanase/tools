@@ -83,13 +83,13 @@ export const HOW: readonly HowStep[] = [
       ['spi-k-q2', 'spi-k-q4'],
     ),
     anim: 4.5,
-    p: 'CPOL が待機中の SCK の向きを、CPHA が読むエッジを決めます。',
+    p: 'CPOL が待機中の SCK のレベル（High か Low）を、CPHA が読むエッジを決めます。',
   },
   {
     h: 'ビットの順',
     fig: orderFig(),
     anim: 4.5,
-    p: '多くの機器は MSB から送り、このツールではマスタだけ LSB からに変えられます。',
+    p: '多くの機器は MSB（最上位ビット）から送り、このツールではマスタだけ LSB（最下位ビット）からに変えられます。',
   },
   {
     h: 'デイジーチェーン',
@@ -97,5 +97,10 @@ export const HOW: readonly HowStep[] = [
     anim: 4.5,
     p: '押し出されたバイトが次の機器へ移り、全体が 1 本の長いシフトレジスタになります。',
   },
-  { h: 'MISO の遅れ', fig: LATE, anim: 4.5, p: 'MISO の往復の遅れが半周期を超えるとマスタはビットを読み違えます。' },
+  {
+    h: 'MISO の遅れ',
+    fig: LATE,
+    anim: 4.5,
+    p: 'SCK が機器に届いて MISO が戻るまでの遅れが半周期を超えるとマスタはビットを読み違えます。',
+  },
 ];
