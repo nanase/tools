@@ -57,7 +57,7 @@ const tenth = (s: number): number => Math.round((s + 43200) * 1e4);
 /** 信号を受けた正しい時刻（12:00:00 からの秒） */
 const AT = 0.1;
 
-/* ---------- 札 ---------- */
+/* ---------- ラベル ---------- */
 const tagEls = world.sats.map((q) => {
   const b = document.createElement('button');
   b.type = 'button';
@@ -153,7 +153,7 @@ function size(): void {
   });
   show.lift = low && show.scene !== 'clock' ? ((2 * low) / H) * (show.scene === 'rx' ? 0.85 : 0.5) : 0;
 }
-/** 札を重ねない操作と表示 */
+/** ラベルを重ねない操作と表示 */
 const COVERS = [$('#gps-sc'), tellB, note, $('.gps-h1'), $('.gps-h3'), $('#gps-home')];
 const narrow = widthQuery('--max-760');
 /** 解説を開く・替える・閉じる。k は時刻のシーンの 2 つの話の番号 */
@@ -177,13 +177,13 @@ const set = (el: HTMLElement, v: string): void => {
 function hud(): void {
   const sc = show.moving && show.scene === 'rx' ? '' : show.scene;
   if (stage.dataset.sc !== sc) {
-    /* シーンごとにボタンの位置が違うので、札を避ける所を決め直す */
+    /* シーンごとにボタンの位置が違うので、ラベルを避ける範囲を決め直す */
     stage.dataset.sc = sc;
     size();
   }
   stage.classList.toggle('gps-mv', show.moving);
   phone.inert = show.moving || show.scene !== 'clock';
-  /* 札 */
+  /* ラベル */
   const on = new Set<number>();
   for (const t of show.tags.list) {
     const el = tagEls[t.i];
@@ -317,7 +317,7 @@ let vis = true;
 const wake = (): void => {
   if (vis && !gl.lost) loop.resume();
 };
-/** 図の代わりに知らせを出す */
+/** 図の代わりにメッセージを表示する */
 const say = (text: string): void => {
   stage.classList.remove('gps-on');
   $('#gps-msg').textContent = text;
@@ -438,7 +438,7 @@ async function main(): Promise<void> {
     wake();
   }).observe(cv);
   loop.start();
-  /* 陸の形を読めなくても、押した所にそのまま置ける */
+  /* 陸の形を読み込めなくても、押した位置にそのまま置ける */
   mask = await loadLand(import.meta.env.BASE_URL).then(landMask, () => null);
 }
 main().catch((e: unknown) => {
@@ -446,6 +446,6 @@ main().catch((e: unknown) => {
     e,
     isUnsupportedGL(e)
       ? 'このブラウザでは WebGL2 を使えないため、図を表示できません。'
-      : '図を準備できませんでした。ページを読み込み直してください。',
+      : '図を準備できませんでした。ページを再読み込みしてください。',
   );
 });

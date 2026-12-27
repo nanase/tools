@@ -1,6 +1,6 @@
 /**
- * しくみの枠の 8 つの図（172 × 104）。文は steps.ts にある。
- * 衛星は色で見分け、白（明るい表示では黒）は受信機の側、黄は求まった時間と場所。
+ * 「しくみ」の 8 つの図（172 × 104）。文は steps.ts にある。
+ * 衛星は色で見分け、白（明るい表示では黒）は受信機の側、黄は求まった時間と位置。
  * 5〜8 の円は平面の中の球の切り口で、交わる点は実際の距離から決める。止まっているときは完成した絵で、図を押すと初めから順に進む
  */
 import { type HowFig, mountHowAnim } from '@lib/ui/how-anim';
@@ -206,7 +206,7 @@ function length(g: G, k: number): void {
   );
 }
 
-/* ---------- 5〜8: 距離から場所 ---------- */
+/* ---------- 5〜8: 距離から位置 ---------- */
 const ME: P2 = [88, 62];
 const SKY: readonly P2[] = [
   [30, 14],
@@ -223,7 +223,7 @@ function narrow(g: G, k: number): void {
   }
   if (k > 0.85) {
     dot(g, ME, C.hit, 5);
-    text(g, '自分の場所', 88, 95);
+    text(g, '自分の位置', 88, 95);
   }
 }
 /** 時計のずれを距離にした値 */
@@ -248,7 +248,7 @@ function four(g: G, k: number): void {
     ring(g, SKY[i], far(SKY[i]) + e, C.sat[i]);
   }
   if (t >= 1) dot(g, ME, C.hit, 5);
-  text(g, t < 1 ? '時計を直していく' : '時計と場所が決まる', 88, 95);
+  text(g, t < 1 ? '時計を合わせていく' : '時計と位置が決まる', 88, 95);
 }
 /** 2 機の距離の誤差の幅と、それが重なる所。dirs は衛星の向き [rad] */
 function fuzzy(g: G, x: number, dirs: readonly [number, number], k: number, cols: readonly string[]): void {
@@ -257,7 +257,7 @@ function fuzzy(g: G, x: number, dirs: readonly [number, number], k: number, cols
     w = 5,
     t = part(k, 0.05, 0.6),
     sat = dirs.map((a): P2 => [at[0] + R * Math.cos(a), at[1] - R * Math.sin(a)]),
-    /* 自分の場所の両側だけの弧 */
+    /* 自分の位置の両側だけの弧 */
     arc = (i: number): void => {
       const a = Math.PI - dirs[i];
       g.beginPath();

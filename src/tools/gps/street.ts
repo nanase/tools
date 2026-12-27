@@ -12,7 +12,7 @@ import type { Star } from './world';
 export const DOME = 380;
 
 export class Street {
-  /** 場所が決まった後の印の出方 */
+  /** 位置が決まった後のマークの表示の進み方 */
   private fix = 0;
   /** 候補の点の濃さ */
   private thin = 1;
@@ -68,7 +68,7 @@ export class Street {
           if (p && q) street.tri(c, p, q, [0, 0, 0, 0.2]);
         }
     }
-    /** 札を衛星のそばに置けなかった衛星 */
+    /** ラベルを衛星のそばに置けなかった衛星 */
     const rest: { q: Star; from: V3 }[] = [];
     for (const q of w.sats) {
       if (!q.up) continue;

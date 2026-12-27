@@ -246,7 +246,7 @@ describe('1 回の送信', () => {
     expect(s).toBeGreaterThan(6);
     expect(s).toBeLessThan(9);
     expect(l.tv.ch).toBe(7);
-    expect(l.said).toBe('7 チャンネルになりました');
+    expect(l.said).toBe('7 チャンネルになりました。');
     expect(seen).toContain('tv');
   });
   it('読めなければテレビは変わらない', () => {

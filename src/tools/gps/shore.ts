@@ -2,7 +2,7 @@
 import { isLand, type LandMask } from '@lib/geo/land';
 import { D2R } from '@lib/geo/projection';
 
-/** 緯度・経度 [°] に近い陸の緯度・経度 [°]。40° まで広げても陸がなければ、押した所のまま返す */
+/** 緯度・経度 [°] に近い陸の緯度・経度 [°]。40° まで広げても陸がなければ、押した位置のまま返す */
 export function shore(m: LandMask | null, lat: number, lon: number): [number, number] {
   if (!m || isLand(m, lat * D2R, lon * D2R)) return [lat, lon];
   for (let r = 0.5; r < 40; r += 0.7)

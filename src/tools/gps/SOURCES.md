@@ -1,12 +1,12 @@
 # GPS の出典
 
-衛星の位置は [orbit.ts](orbit.ts)、PRN コードは [prn.ts](prn.ts)、場所と時計のずれの計算は [fix.ts](fix.ts)、受信のシーンの候補の広がりは [spread.ts](spread.ts) にあります。
+衛星の位置は [orbit.ts](orbit.ts)、PRN コードは [prn.ts](prn.ts)、位置と時計のずれの計算は [fix.ts](fix.ts)、受信のシーンの候補の広がりは [spread.ts](spread.ts) にあります。
 
 ## 素材
 
-画像は `public/gps/` に置いています。どれも表記は必須ではありませんが、出どころを記録します。
+画像は `public/gps/` に置いています。どれも表記は必須ではありませんが、出典を記録します。
 
-| ファイル | 使う所 | 素材 | 出どころ | 利用条件 |
+| ファイル | 使用箇所 | 素材 | 出典 | 利用条件 |
 | --- | --- | --- | --- | --- |
 | `earth.webp` | 昼の地球 | [Blue Marble: Land Surface, Shallow Water, and Shaded Topography](https://visibleearth.nasa.gov/view.php?id=57752) | NASA | パブリックドメイン |
 | `lights.webp` | 夜の街の明かり | [Earth's City Lights](https://visibleearth.nasa.gov/view.php?id=55167) | NASA・NOAA | パブリックドメイン |
@@ -20,9 +20,9 @@
 - 街・人・車・木・衛星の形と雲は、外部の素材を使わず計算で作っている
 - 陸と海の区別は、日食のページの地図（`public/solar-eclipse/` の JSON）を使う
 
-## 計算の出どころ
+## 計算の出典
 
-| 内容 | 出どころ |
+| 内容 | 出典 |
 | --- | --- |
 | 24 機の昇交点赤経と緯度引数、軌道の半径と傾き | SPS PS 第 5 版の表 3.2-1 と A.2-3 |
 | 光の速さ・地球の自転の速さ | IS-GPS-200N |
@@ -31,18 +31,18 @@
 | コードを重ねて擬似距離を測る手順 | Navipedia「GNSS Basic Observables」 |
 | 4 つの値を 4 機以上から解く手順 | Navipedia「Code Based Positioning (SPS)」 |
 
-文書の一覧は [Theory.astro](Theory.astro) の「出典」にあります。gps.gov の PDF は、2026-12-24 の時点で www.gps.gov の URL から取れず、archive.gps.gov から取りました。
+文書の一覧は [Theory.astro](Theory.astro) の「出典」にあります。gps.gov の PDF は、2026-12-24 の時点で www.gps.gov の URL から取得できず、archive.gps.gov から取得しました。
 
-次の値には出典がなく、見やすさと目安から決めました。
+次の値には出典がなく、見やすさと目安を基準に決めました。
 
 - PRN 番号の割り当て。標準の配置の表には番号がないため、仮に付けた
 - 擬似距離の誤差 1.9 m（標準偏差）と、受信する前の候補の広がり
-- 見えるとみなす高さの下限 8°
+- 見えるとみなす仰角の下限 8°
 - 街の形、衛星の大きさ、動きの速さ
 
-## 計算の確かめ方
+## 計算の検証
 
-- 誤差のない擬似距離から解くと、時計が 1 時間ずれていても元の場所に戻ることを確かめる（`test/gps.test.ts`）
+- 誤差のない擬似距離から解くと、時計が 1 時間ずれていても元の位置に戻ることを確認する（`test/gps.test.ts`）
 - PRN コードの初めの 10 チップを、IS-GPS-200N の表 3-Ia の値と比べる（同上）
 - 受信のシーンの水平の誤差を、別に計算した HDOP と比べる（同上）
-- 2026-12-25 に、24 機の配置で出した HDOP の分布が SPS PS の図 B.3-1 と合うことを確かめた。中央値は 0.94、95 % の値は 1.25
+- 2026-12-25 に、24 機の配置で出した HDOP の分布が SPS PS の図 B.3-1 と合うことを確認した。中央値は 0.94、95 % の値は 1.25
