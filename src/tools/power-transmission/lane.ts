@@ -1,4 +1,4 @@
-/** 1 本の送電（交流か直流）の模型を描く。計算の結果を、家の灯り・電線の色と熱・電流の点で表す */
+/** 1 本の送電（交流か直流）の 3D モデルを描く。計算の結果を、家の灯り・電線の色と熱・電流の点で表す */
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { RM } from '@lib/ui/motion';
 import { Camera } from './camera';
@@ -13,7 +13,7 @@ import { build, type World, type WorldOptions } from './world';
 const DOT_GAP = 1.5;
 /** 交流の点が 1 往復する時間 [s]。実際の 50 Hz は速すぎて見えない */
 const SWING = 3;
-/** 電線の電流を控える区間の数 */
+/** 電線の電流を記録する区間の数 */
 const PARTS = 20;
 const LIGHT: V3 = [1, 0.62, 0.26];
 
@@ -62,7 +62,7 @@ export class Lane {
     private readonly dc: boolean,
   ) {}
 
-  /** 模型の形を決める。変わったときだけ組み直す */
+  /** 3D モデルの形を決める。変わったときだけ組み直す */
   shape(o: Omit<WorldOptions, 'dev'> & { dev: boolean }): void {
     const thick = Math.round(o.thick * 10) / 10,
       key = [o.size, o.cuts, o.dev, thick].join();

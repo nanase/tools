@@ -78,13 +78,13 @@ for (const k of NUM_KEYS)
 g.on('min', (v) => {
   if (v > g.get('max')) {
     g.set('max', v, { silent: true });
-    g.note('max', '最小に合わせました');
+    g.note('max', '最小値に合わせました');
   }
 });
 g.on('max', (v) => {
   if (v < g.get('min')) {
     g.set('min', v, { silent: true });
-    g.note('min', '最大に合わせました');
+    g.note('min', '最大値に合わせました');
   }
 });
 
@@ -360,7 +360,7 @@ function render(): void {
     '#o-e',
     c
       ? esc(errTxt(c.e)).replace(/ %$/, '<span class="u">%</span>') +
-          (Math.abs(c.e) < 1e-12 ? '<span class="m-q">正確</span>' : '')
+          (Math.abs(c.e) < 1e-12 ? '<span class="m-q">誤差なし</span>' : '')
       : '—',
   );
   html('#o-k', c ? `${c.k}<span class="u">種</span>` : '—');

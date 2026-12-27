@@ -1,4 +1,4 @@
-/** 模型を描く（WebGL2）。影の絵 → 物 → 光る点 の順に描く */
+/** 3D モデルを描く（WebGL2）。影の画像 → 物 → 光る点 の順に描く */
 import { getGL2 } from '@lib/gfx/gl';
 import { programReady, startProgram } from '@lib/gfx/gl-program';
 import type { Camera } from './camera';

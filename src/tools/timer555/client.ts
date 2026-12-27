@@ -159,7 +159,7 @@ function buildMetrics(): void {
       row('tL', 'L レベル時間 <i>t</i><sub>L</sub>') +
       row('T', '周期 <i>T</i>') +
       row('D', 'デューティ比 <i>D</i>') +
-      row('first', '電源を入れて最初の H');
+      row('first', '電源投入後の最初の H');
     if (cid === 'vco') h += row('U', 'しきい値（CV・CV/2）', false, false).replace('class="m"', 'class="m m-wide"');
     else if (cid === 'dark') h += row('rst', 'RST の電圧', false, false) + row('ldr', 'CdS の抵抗', false, false);
     else

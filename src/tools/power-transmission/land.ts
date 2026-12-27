@@ -1,4 +1,4 @@
-/** 模型の地面。左が風車、右が家で、途中を省いた所には切れ目を入れる */
+/** 3D モデルの地面。左が風車、右が家で、途中を省いた所には切れ目を入れる */
 import { clamp, mix, type V3 } from './math';
 import { type Color, hex, type Shape } from './shape';
 

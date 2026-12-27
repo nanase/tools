@@ -55,7 +55,7 @@ function compute(v: Record<Key, number>): void {
   S = r;
   const diff = (x: number) => {
     const d = (x / r.L - 1) * 100;
-    return `主値との差 ${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)} %`;
+    return `採用値との差 ${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)} %`;
   };
   html('#o-L', ro(r.L, 'H'));
   txt(
@@ -112,7 +112,7 @@ function showSrf(r: Stacked): void {
       ? '1 層では層間容量がありません'
       : r.conn === 'par'
         ? '並列では層間に電位差がありません'
-        : `層間容量 ${fmtF(r.cp, 3, true)}（重なった配線の平行平板・縁は含めない）`,
+        : `層間容量 ${fmtF(r.cp, 3, true)}（重なった配線を平行平板とみなす。縁の容量は含めない）`,
   );
   txt(
     '#o-srfn',
@@ -404,7 +404,7 @@ function findLater(): void {
   const f = G.get('f');
   txt(
     '#find-note',
-    `基板と周波数の設定（${stack.n > 1 ? `${stack.n} 層・${stack.ab}・${conn === 'ser' ? '直列' : '並列'}` : '片面の 1 層'}、銅箔 ${sig(G.get('t'), 3)} µm、${fmt(f, 'Hz', 4)} で共振）のまま、外径を配置できる領域いっぱいにして、形・巻数・配線の幅を探します。1 V で駆動したとき 1 m 先に作る磁界の強い順に並べます。`,
+    `基板と周波数の設定（${stack.n > 1 ? `${stack.n} 層・${stack.ab}・${conn === 'ser' ? '直列' : '並列'}` : '片面の 1 層'}、銅箔 ${sig(G.get('t'), 3)} µm、${fmt(f, 'Hz', 4)} で共振）は変えずに、外径を配置領域いっぱいに広げ、形・巻数・配線の幅を探します。1 V で駆動したとき 1 m 先に作る磁界の強い順に並べます。`,
   );
   fl.classList.add('busy');
   findT = setTimeout(find, 350);
@@ -438,7 +438,7 @@ function find(): void {
             `<span data-l="L"><b>${esc(fmtR(g.L, 'H', 3))}</b></span>` +
             `<span data-l="抵抗"><b>${esc(fmtR(c.rTot, 'Ω', 3))}</b><small>${c.rAdd > 0.05 ? `コイル ${esc(fmtR(g.rac, 'Ω', 3))} + ${esc(fmtR(c.rAdd, 'Ω', 2))}` : 'コイルのみ'}</small></span>` +
             `<span data-l="共振コンデンサ"><b>${esc(fmtF(c.ce, 2))}</b><small>E24・${esc(fmtR(c.fe, 'Hz', 3))}</small></span>` +
-            `<span data-l="Q（追加した抵抗込み）"><b>${sig(c.q, 3, true)}</b>${Number.isNaN(c.edge) ? '' : `<small>両端 ${sig(c.edge, 2, true)} dB</small>`}</span>` +
+            `<span data-l="Q（追加した抵抗込み）"><b>${sig(c.q, 3, true)}</b>${Number.isNaN(c.edge) ? '' : `<small>帯域の両端 ${sig(c.edge, 2, true)} dB</small>`}</span>` +
             `<span data-l="1 m 先の磁界"><b>${esc(fmtR(c.h1, 'A/m', 3))}</b><small>1 V あたり</small></span>` +
             '</button>'
           );

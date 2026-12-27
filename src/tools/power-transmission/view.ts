@@ -1,4 +1,4 @@
-/** 1 本の送電（交流か直流）の画面: 模型と、風車・電線・家の値、電線の途中の値 */
+/** 1 本の送電（交流か直流）の画面: 3D モデルと、風車・電線・家の値、電線の途中の値 */
 import { $, setText } from '@lib/ui/dom';
 import { Toggle } from '@lib/ui/toggle';
 import type { Pad } from './camera';
@@ -31,7 +31,7 @@ const DRAG = 5;
 /** 電線の途中の値を動かすキー */
 const STEP: Readonly<Record<string, number>> = { ArrowLeft: -1, ArrowRight: 1 };
 
-/** 模型の長さと、途中を省いた切れ目の数 */
+/** 3D モデルの長さと、途中を省いた切れ目の数 */
 const sizeOf = (km: number, slim: boolean): Pick<WorldOptions, 'size' | 'cuts'> => ({
   size: km < 0.35 ? 0 : km >= 8 ? 3 : slim ? 1 : 2,
   cuts: km < 8 ? 0 : km < 40 ? 1 : km < 350 ? 2 : 3,
@@ -100,7 +100,7 @@ export class View {
     return !this.root.hidden;
   }
 
-  /** 電線の印。押すと途中の値を出し、引くと電線に沿って動く */
+  /** 電線のマーク。押すと途中の値を出し、ドラッグすると電線に沿って動く */
   private bindPin(): void {
     const { pin, host } = this;
     let from: number | null = null,
@@ -226,7 +226,7 @@ export class View {
     if (Math.abs(r.i0 / r.i1 - 1) <= 0.08) return `電流 ${amp(r.i0)} A`;
     return slim ? `風車側 ${amp(r.i0)} A\n家側 ${amp(r.i1)} A` : `電流 風車側 ${amp(r.i0)}・家側 ${amp(r.i1)} A`;
   }
-  /** 家の様子の知らせ。何もなければ空 */
+  /** 家の様子を伝える文。何もなければ空 */
   private state(r: Line, slim: boolean): string {
     if (!r.enough) return slim ? '電力不足' : '電力が足りない';
     /* 装置を外したら、発電機の電圧に合う家電を使うものとして比べる */
@@ -246,7 +246,7 @@ export class View {
     this.card.hidden = !open;
     if (!open || !this.line) return;
     const p = this.line.at(u);
-    this.text('cd', `${dist(km * u)} の所`);
+    this.text('cd', `${dist(km * u)} の地点`);
     this.text('cv', volt(p.v));
     this.text('ci', `${amp(p.i)} A`);
     this.text('cl', `${percent(p.lost)} %`);
@@ -297,7 +297,7 @@ export class View {
     const [blade] = to([world.px + HUB[0] + BLADE, HUB[1], HUB[2]]);
     let y = put(this.loss, lane, [mid[0], 8], 0.5, 0, 8, blade) + this.loss.offsetHeight;
     if (open) y = put(this.card, lane, [spot[0], y + 5], 0.5, 0, 8, blade) + this.card.offsetHeight;
-    /* 値から電線への引き出し線。印と重なるときは、印の上で止める */
+    /* 値から電線への引き出し線。マークと重なるときは、マークの上で止める */
     const [x, end] = open ? spot : mid,
       gap = open || Math.abs(spot[0] - mid[0]) < 30 ? 13 : 2;
     this.lead.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;

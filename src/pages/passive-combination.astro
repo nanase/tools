@@ -23,7 +23,7 @@ import Theory from '../tools/passive-combination/Theory.astro';
       </div>
       <More id="g-in"><div class="ptab">
         <ExcludeRow />
-        <ChoiceRow k="stop" sym="<i>ε</i>" nm="ε" name="探索を終える誤差" sub="この誤差以内の組み合わせが見つかった本数で探索を終了する" layout="chips" choices={STOPS.map(([, l], i) => [i, l] as const)} value={2} />
+        <ChoiceRow k="stop" sym="<i>ε</i>" nm="ε" name="探索を終える誤差" sub="この誤差以内の組み合わせが見つかったら、それより多い本数は探さない" layout="chips" choices={STOPS.map(([, l], i) => [i, l] as const)} value={2} />
       </div></More>
     </Panel>
 
@@ -32,7 +32,7 @@ import Theory from '../tools/passive-combination/Theory.astro';
       <dl class="metrics">
         <div class="m m-main"><dt id="o-vl">合成抵抗</dt><dd id="o-v"></dd></div>
         <div class="m"><dt>誤差 <i>ε</i></dt><dd id="o-e"></dd></div>
-        <div class="m"><dt>素子の種類数</dt><dd id="o-k"></dd></div>
+        <div class="m"><dt>値の種類数</dt><dd id="o-k"></dd></div>
         <div class="m m-st"><dt>探索</dt><dd><span id="o-s" aria-live="polite"></span><button type="button" class="tg" id="runBtn" style="visibility:hidden">もう一度探索</button></dd></div>
         <div class="m m-wide"><dt>組み合わせ <span class="m-q" style="margin:0">+ は直列、∥ は並列</span><span class="m-q cmb-aux" id="cmb-aux"></span></dt><dd id="o-x"></dd></div>
       </dl>

@@ -89,7 +89,7 @@ const ROW: Record<NumKey, Row> = {
     sub: 'これ以上の値を使う',
     sym: (s) => `<i>${s}</i><sub>min</sub>`,
     stepLabel: '10 倍ずつ',
-    hint: '↑↓: 10 倍ずつ隣の値　PgUp/PgDn: 10 倍・1/10　Enter: 確定　Esc: 取り消し',
+    hint: '↑↓: 隣の 10 の累乗　PgUp/PgDn: 10 倍・1/10　Enter: 確定　Esc: 取り消し',
   },
   max: {
     series: 1,
@@ -98,7 +98,7 @@ const ROW: Record<NumKey, Row> = {
     sub: 'これ以下の値を使う',
     sym: (s) => `<i>${s}</i><sub>max</sub>`,
     stepLabel: '10 倍ずつ',
-    hint: '↑↓: 10 倍ずつ隣の値　PgUp/PgDn: 10 倍・1/10　Enter: 確定　Esc: 取り消し',
+    hint: '↑↓: 隣の 10 の累乗　PgUp/PgDn: 10 倍・1/10　Enter: 確定　Esc: 取り消し',
   },
 };
 
@@ -136,7 +136,7 @@ export const SERIES_CHOICES: readonly Series[] = [1, 3, 6, 12, 24, 48, 96, 192];
 /** 探索を終える誤差（相対値）。null は全探索 */
 export const STOPS: readonly (readonly [number | null, string])[] = [
   [null, '全探索'],
-  [0, '正確'],
+  [0, '誤差 0'],
   [1e-5, '0.001 %'],
   [1e-4, '0.01 %'],
   [1e-3, '0.1 %'],

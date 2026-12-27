@@ -51,8 +51,8 @@ export class Live {
               : c.on[i]
                 ? GRADE[grade]
                 : bad
-                  ? `切・${GRADE[grade]}`
-                  : '切';
+                  ? `オフ・${GRADE[grade]}`
+                  : 'オフ';
       setText(this.volts[i], volts(rms(c.roomVoltage(i))));
       this.volts[i].setAttribute('fill', bad ? 'var(--warn)' : 'var(--ink)');
       setText(this.states[i], state);

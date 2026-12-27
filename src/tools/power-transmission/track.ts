@@ -22,7 +22,7 @@ export function lowest(rs: readonly Line[]): number | null {
   const end = rs[rs.length - 1];
   return m < rs.length - 1 && rs[m].lost < 0.5 && end.lost > rs[m].lost * 1.1 ? m / (rs.length - 1) : null;
 }
-/** 溝の HTML。比べるときは、上に交流、下に直流を塗る。short は電力が足りない範囲があるか、best は最小の印を出したか */
+/** 溝の HTML。比べるときは、上に交流、下に直流を塗る。short は電力が足りない範囲があるか、best は最小のマークを出したか */
 export function drawTrack(ts: readonly Track[]): { html: string; short: boolean; best: boolean } {
   let short = false,
     best: number | null = null;

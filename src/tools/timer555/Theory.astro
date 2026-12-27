@@ -16,7 +16,7 @@ import Refs from '@components/Refs.astro';
   <dt><math><msub><mi>t</mi><mi mathvariant="normal">H</mi></msub></math></dt><dd>充電の時間。出力は H</dd>
   <dt><math><msub><mi>t</mi><mi mathvariant="normal">L</mi></msub></math></dt><dd>放電の時間。出力は L</dd>
 </dl>
-<p>充電の経路のほうが <math><msub><mi>R</mi><mn>1</mn></msub></math> のぶん長いので、デューティ比 <math><mi>D</mi></math> は常に 50 % を超えます。</p>
+<p>充電の電流は <math><msub><mi>R</mi><mn>1</mn></msub></math> も通るぶん時間が長くなるので、デューティ比 <math><mi>D</mi></math> は常に 50 % を超えます。</p>
 <h3>式</h3>
 <p>式は LM555 のデータシートの「非安定動作」の項に基づきます<Cite n={1} />。</p>
 <div class="eqs">
@@ -42,7 +42,7 @@ import Refs from '@components/Refs.astro';
 <h3>回路図の表し方</h3>
 <dl class="syms">
   <dt>配線の色</dt><dd>電圧。0 V の灰色から <msub><mi>V</mi><mi>CC</mi></msub> の黄緑まで</dd>
-  <dt>部品の塗り</dt><dd>両端の電圧のグラデーション。コンデンサの極板の間は電位差</dd>
+  <dt>部品の塗り</dt><dd>両端の電圧をつなぐグラデーション。コンデンサの極板の間の色は電位差を表す</dd>
   <dt>黄色い粒</dt><dd>電流の向きと大きさ。速さは電流の 0.35 乗に比例（10 倍で約 2.2 倍）</dd>
   <dt>電流の経路</dt><dd>VCC から GND まで。555 の内部は描かない</dd>
 </dl>

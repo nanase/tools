@@ -217,7 +217,7 @@ export function room(sh: Sheet, i: RoomIndex, flash: boolean): void {
   }
 }
 
-/** 漏電の印と、ストーブの横に立つ人。flash は、遮断器が切れるまでの一瞬の電撃を見せるか */
+/** 漏電のマークと、ストーブの横に立つ人。flash は、遮断器が切れるまでの一瞬の電撃を見せるか */
 function victim(sh: Sheet, flash: boolean): void {
   const { L, c } = sh,
     { I, narrow } = L,
@@ -361,7 +361,7 @@ export function earthing(sh: Sheet): void {
   );
 }
 
-/** 切れた物の名前の札。分電盤と合わせて、押すと入れ直すボタンにする。狭い画面では p が左の端、広い画面では真ん中 */
+/** 切れた物の名前のラベル。分電盤と合わせて、押すと入れ直すボタンにする。狭い画面では p が左の端、広い画面では真ん中 */
 function trippedTag([x, y]: Pt, box: Pt, name: string, narrow: boolean): string {
   const [size, sub, h] = narrow ? [13, 11.5, 38] : [14, 12, 44],
     lines = narrow ? [name, '遮断・押すと復帰'] : [`${name}が遮断`, '押すと復帰'],
@@ -392,7 +392,7 @@ export function breaker(sh: Sheet): void {
     [cx, cy] = I.pt(0.12, (y0 + y1) / 2, (z0 + z1) / 2);
   sh.put(
     'board',
-    /* 切れたときは、分電盤のまわりを赤く光らせ、切れた物の名前を札で出す */
+    /* 切れたときは、分電盤のまわりを赤く光らせ、切れた物の名前をラベルで出す */
     off
       ? `<ellipse class="ov-alarm" cx="${f1(cx)}" cy="${f1(cy)}" rx="${narrow ? 34 : 42}" ry="${narrow ? 38 : 48}"/>`
       : '',

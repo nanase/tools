@@ -59,7 +59,7 @@ function ballastSays(s: Scene): string {
   if (!s.on) return '鉄心とコイル';
   if (s.wear === 'cut') return '電流が流れない';
   if (s.spark > KICKING) return `約 ${peakVolts(s)} V を出す`;
-  if (s.run.closed[s.j]) return '磁気を蓄える';
+  if (s.run.closed[s.j]) return 'エネルギーを蓄える';
   return s.run.lit[s.j] ? '電流を抑える' : '電流は小さい';
 }
 function lenses(v: View, s: Scene): void {

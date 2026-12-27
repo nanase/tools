@@ -21,7 +21,7 @@ export function meterArt(sh: Sheet): string {
     `<circle cx="50" cy="84" r="20" class="mt fx"/><circle cx="50" cy="84" r="14" class="mt ft"/><path class="ov-ln" d="M50 84L41 73" stroke="var(--ho)" stroke-width="4"/><path class="ov-ln" d="${ticks}" stroke="var(--po-t)" stroke-width="1.6"/>` +
     '<circle cx="32" cy="125" r="6" class="b1"/><circle cx="32" cy="125" r="2.5" class="ho"/><circle cx="68" cy="125" r="6" class="ho"/><circle cx="68" cy="125" r="6" fill="none" stroke="var(--po-t)" stroke-width="1.4"/></g>' +
     sh.label([x - 12, y + 22], 'テスタ', { anchor: 'end', bold: true, halo: 'var(--gr)' }) +
-    sh.label([x - 12, y + 40], '棒を引いて測る', { anchor: 'end', halo: 'var(--gr)' })
+    sh.label([x - 12, y + 40], 'テスト棒をドラッグ', { anchor: 'end', halo: 'var(--gr)' })
   );
 }
 
@@ -38,7 +38,7 @@ export function probesArt(narrow: boolean, hint: boolean): string {
       const q = sideOf(k),
         c = k === 'red' ? 'rd1' : 'dk';
       return (
-        `<g class="ov-probe" data-probe="${k}" tabindex="0" role="slider" aria-valuemin="1" aria-label="テスタの${k === 'red' ? '赤' : '黒'}の棒"><circle r="${narrow ? 17 : 19}" cx="${q * 5}" cy="8" fill="transparent"/>` +
+        `<g class="ov-probe" data-probe="${k}" tabindex="0" role="slider" aria-valuemin="1" aria-label="テスタの${k === 'red' ? '赤' : '黒'}のテスト棒"><circle r="${narrow ? 17 : 19}" cx="${q * 5}" cy="8" fill="transparent"/>` +
         (hint ? `<circle class="ov-grab" r="${narrow ? 13 : 17}" cx="${q * 6}" cy="${narrow ? 12 : 16}"/>` : '') +
         `<g transform="rotate(${-q * 24}) scale(${narrow ? 0.8 : 1})"><path class="ov-ln" d="M0 0v11" stroke="var(--ho)" stroke-width="4.2"/><path class="ov-ln" d="M0 0v11" stroke="#e6ecee" stroke-width="2.4"/><path class="${c} ft" d="M-5.5 11H0V35H-3L-4 15H-5.5z"/><path class="${c} fy" d="M0 11H5.5V15H4L3 35H0z"/></g></g>`
       );

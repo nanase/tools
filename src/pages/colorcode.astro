@@ -22,7 +22,7 @@ import { ccChip, figFrame } from '../tools/colorcode/view';
         <SeriesSwitch slot="aux" id="esel" value={STEP_SERIES_INIT} series={STEP_SERIES} label="ドラッグと ‹ › の刻み" />
         <div class="ptab">
           <ParamRow d={R_DEF} />
-          <Row k="tol" sym="<i>t</i>" name="許容差" sub="許容差の帯の色。4 本帯の「なし」は帯が 3 本の抵抗器" class="wide">
+          <Row k="tol" sym="<i>t</i>" name="許容差" sub="許容差の帯の色。4 本帯で「なし」を選ぶと、帯が 3 本の抵抗器になる" class="wide">
             <RowReset label="許容差を既定値に戻す" />
             <div class="c-sub"><div class="chips" id="tolC" role="group" aria-labelledby="n-tol" aria-describedby="t-tol" set:html={TOL_KEYS.map((k) => ccChip('t', k, k === INIT.tol)).join('')} /></div>
           </Row>

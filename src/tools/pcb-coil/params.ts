@@ -116,7 +116,7 @@ export function wPatch(dout: number): ParamPatch {
 }
 
 /** 外径の補足は形で変わる */
-export const doutSub = (sh: Shape): string => (sh.k ? '向かい合う辺の外側の間' : '外側の直径');
+export const doutSub = (sh: Shape): string => (sh.k ? '向かい合う辺の外側どうしの距離' : '外側の直径');
 /** 形のボタンの説明（title） */
 export const shapeSub = (sh: Shape): string =>
   sh.k ? `${sh.k} 辺・径は向かい合う辺の間` : '修正 Wheeler 式と単項式近似は係数なし';
@@ -159,7 +159,7 @@ const DEFS: Def[] = [
     nm: 'dout',
     sym: '<i>d</i><sub>out</sub>',
     name: '外径',
-    sub: '向かい合う辺の外側の間',
+    sub: '向かい合う辺の外側どうしの距離',
     unit: 'mm',
     min: 1,
     max: 200,

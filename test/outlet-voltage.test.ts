@@ -336,9 +336,9 @@ describe('図と、状態を言う 1 句', () => {
     const c = made('jp', 'leak');
     c.elb = true;
     c.recheck();
-    expect(brief(c)).toBe('アースへ漏れた電流を見つけ、人が触れる前に遮断');
+    expect(brief(c)).toBe('アースへ漏れた電流を検出し、人が触れる前に遮断');
     c.touch = true;
-    expect(brief(c)).toBe('アースへ漏れた電流を見つけ、0.1 秒以内に遮断');
+    expect(brief(c)).toBe('アースへ漏れた電流を検出し、0.1 秒以内に遮断');
   });
 
   it('どの状態の 1 句も、図の中の 4 行に収まる長さで、句点で終わらない', () => {
