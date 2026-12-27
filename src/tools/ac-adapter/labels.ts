@@ -1,4 +1,4 @@
-/** 立体の図に重ねる部品の名前 */
+/** 立体図に重ねる部品の名前 */
 import { type LabelState, SIDE } from './dots';
 import type { V3 } from './matrix';
 import { open, SANS } from './plots';
@@ -37,7 +37,7 @@ const TAGS: Readonly<Record<string, Tag>> = {
 };
 /** この幅 [px] より狭ければ、選んだ段の名前だけを短く出す */
 const NARROW = 640;
-/** 押した所からこの距離 [px] までの部品を選ぶ */
+/** 押した位置からこの距離 [px] までの部品を選ぶ */
 const REACH = 60;
 /** 点 [mm] の、図の座標 [px] */
 export type Project = (p: V3) => readonly [number, number];

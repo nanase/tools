@@ -1,4 +1,4 @@
-/** 立体の図の位置・向きの計算。長さは mm、Y が上、Z が手前 */
+/** 立体図の位置・向きの計算。長さは mm、Y が上、Z が手前 */
 export type V3 = readonly [number, number, number];
 /** 列優先の 4×4 の行列 */
 export type M4 = Float32Array;

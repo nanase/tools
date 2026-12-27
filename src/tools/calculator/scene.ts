@@ -185,6 +185,6 @@ export function adderBoxes(l: Lay): { x: number; z: number; w: number; d: number
     { x: l.chip.x + 121, z, w: 25, d: 27 },
   ];
 }
-/** レジスタの i けた目の中心 */
+/** レジスタの i 桁目の中心 */
 export const colX = (l: Lay, i: number): number => l.chip.x + 3 + PITCH * (i + 0.5);
 export const lampX = (l: Lay, i: number, bit: number): number => colX(l, i) + (1.5 - bit) * 3.5;

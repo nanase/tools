@@ -26,7 +26,7 @@ export interface Node {
   /** タイミングチャートの「途中の信号」に出す名前 */
   nm?: string;
 }
-/** 前の状態も使う回路の動作の表の 1 行 */
+/** 前の状態も使う回路の動作表の 1 行 */
 export interface SeqRow {
   c: readonly (number | string)[];
   m: (v: Record<string, Bit>, edge: boolean) => boolean;
@@ -46,7 +46,7 @@ export interface Sample {
   extra?: (v: Record<string, Bit>) => string;
   /** 回路の下の補足 */
   hint?: string;
-  /** ゲートの初めの値（ラッチなど輪になった回路） */
+  /** ゲートの初期値（ラッチなどループのある回路） */
   init?: Record<string, Bit>;
   /** 入力の初めの値（0 で働く入力は 1 から） */
   defIn?: Record<string, Bit>;

@@ -205,6 +205,6 @@ export function chartSvg(
   return { svg, geo: { lw, dx, n } };
 }
 
-/** しくみの札の小さな記号（ゲート 1 個） */
+/** 「しくみ」の小さな記号（ゲート 1 個） */
 export const miniGate = (t: GateType, x: number, y: number, style: SymStyle = 'mil', n = 2): string =>
   `<g transform="translate(${x} ${y})">${gateShape(t, n, style)}</g>`;

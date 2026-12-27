@@ -28,7 +28,7 @@ const T = (n: number) => (n === 1 ? '<mi>T</mi>' : `<msup><mi>T</mi><mn>${n}</mn
   <dt><math><msub><mi>σ</mi><mi>a</mi></msub></math></dt><dd>加速度のゆらぎ（<math><msub><mi>a</mi><mi>k</mi></msub></math> の標準偏差）</dd>
   <dt><math><msub><mi>σ</mi><mi>z</mi></msub></math></dt><dd>観測の雑音（<math><msub><mi>w</mi><mi>k</mi></msub></math> の標準偏差）</dd>
 </dl>
-<p>加速度のゆらぎが 1 刻みで状態に足す分の共分散が、過程雑音の共分散 <math><mi>Q</mi></math> です<Cite n={5} /><Cite n={4} />。観測の雑音の分散が <math><mi>R</mi></math> です。</p>
+<p>加速度のゆらぎが 1 刻みで状態に加わる分の共分散が、プロセス雑音の共分散 <math><mi>Q</mi></math> です<Cite n={5} /><Cite n={4} />。観測の雑音の分散が <math><mi>R</mi></math> です。</p>
 <div class="eqs">
   <math display="block" set:html={`<mi>Q</mi><mo>=</mo>${square('<msub><mi>σ</mi><mi>a</mi></msub>')}<mi>Γ</mi><msup><mi>Γ</mi><mi mathvariant="normal">T</mi></msup><mo>=</mo>${square('<msub><mi>σ</mi><mi>a</mi></msub>')}${mat([[fracRow(T(4), '<mn>4</mn>'), fracRow(T(3), '<mn>2</mn>')], [fracRow(T(3), '<mn>2</mn>'), T(2)]])}<mo>,</mo><mspace width="1em"/><mi>R</mi><mo>=</mo>${sz2}`} />
 </div>
@@ -48,9 +48,9 @@ const T = (n: number) => (n === 1 ? '<mi>T</mi>' : `<msup><mi>T</mi><mn>${n}</mn
 <p>止まっていると分かっている台車（場面の「止まった台車」）では、推定をそのまま次の予測にして、観測を重ねるだけになります。<math><mi>k</mi></math> 回観測した後の推定の分散の逆数は <math set:html={`${fracRow('<mn>1</mn>', sp02)}<mo>+</mo>${fracRow('<mi>k</mi>', sz2)}`} /> なので、<math><mi>k</mi></math> 回目の <math><mi>K</mi></math> は <math set:html={`<mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mi>k</mi><mo>+</mo>${sz2}<mo>/</mo>${sp02}<mo stretchy="false">)</mo>`} /> です。観測を重ねるほど新しい観測の重みは小さくなり、推定は観測の平均に近づきます。</p>
 
 <h3>予測と更新</h3>
-<p>位置と速度の 2 次元では、平均がベクトル、分散が 2 × 2 の共分散行列 <math><mi>P</mi></math> になります。フィルタは観測の間隔ごとに、予測と更新をくり返します<Cite n={1} /><Cite n={3} />。</p>
+<p>位置と速度の 2 次元では、平均がベクトル、分散が 2 × 2 の共分散行列 <math><mi>P</mi></math> になります。フィルタは観測の間隔ごとに、予測と更新を繰り返します<Cite n={1} /><Cite n={3} />。</p>
 <ol class="flow">
-  <li>予測: 等速の模型で先へ進め、過程雑音の分だけ不確かさを広げる</li>
+  <li>予測: 等速モデルで先へ進め、プロセス雑音の分だけ不確かさを広げる</li>
   <li>観測: 距離計で位置を測る</li>
   <li>更新: 予測と観測を掛け合わせる</li>
 </ol>
@@ -60,7 +60,7 @@ const T = (n: number) => (n === 1 ? '<mi>T</mi>' : `<msup><mi>T</mi><mn>${n}</mn
   <math display="block" set:html={`${k_('<mi>y</mi>')}<mo>=</mo>${k_('<mi>z</mi>')}<mo>−</mo><mi>H</mi>${km(hbx('x'))}<mo>,</mo><mspace width="1em"/>${k_(hbx('x'))}<mo>=</mo>${km(hbx('x'))}<mo>+</mo>${k_('<mi>K</mi>')}${k_('<mi>y</mi>')}<mo>,</mo><mspace width="1em"/>${k_('<mi>P</mi>')}<mo>=</mo><mo stretchy="false">(</mo><mi>I</mi><mo>−</mo>${k_('<mi>K</mi>')}<mi>H</mi><mo stretchy="false">)</mo>${km('<mi>P</mi>')}`} />
 </div>
 <dl class="syms">
-  <dt><math set:html={`${hat('Q')}<mo>,</mo><mspace width="0.3em"/>${hat('R')}`} /></dt><dd>フィルタが使う過程雑音と観測の雑音の共分散（見積り）。本当の <math><mi>Q</mi></math>・<math><mi>R</mi></math> と同じとは限らない</dd>
+  <dt><math set:html={`${hat('Q')}<mo>,</mo><mspace width="0.3em"/>${hat('R')}`} /></dt><dd>フィルタが使うプロセス雑音と観測の雑音の共分散（見積り）。真の <math><mi>Q</mi></math>・<math><mi>R</mi></math> と同じとは限らない</dd>
   <dt><math><msub><mi>y</mi><mi>k</mi></msub><mo>,</mo><mspace width="0.3em"/><msub><mi>S</mi><mi>k</mi></msub></math></dt><dd>イノベーション（観測と予測の差）と、フィルタが見積るその分散</dd>
   <dt><math><msub><mi>K</mi><mi>k</mi></msub></math></dt><dd>カルマンゲイン。位置の分 <math><msub><mi>K</mi><mi>p</mi></msub></math> と速度の分 <math><msub><mi>K</mi><mi>v</mi></msub></math> の 2 つ</dd>
 </dl>
@@ -79,13 +79,13 @@ const T = (n: number) => (n === 1 ? '<mi>T</mi>' : `<msup><mi>T</mi><mn>${n}</mn
 <p>位置の分布の図は楕円を位置の軸に映したものです。予測の山と観測の山を掛け合わせると推定の山になります。1 次元と同じです。</p>
 
 <h3>雑音の設定を誤ると</h3>
-<p>フィルタは <math set:html={hat('Q')} />・<math set:html={hat('R')} /> が本当の値に合っていると仮定して不確かさ <math><mi>P</mi></math> を見積ります。見積りが外れると、<math><mi>P</mi></math> は本当の誤差の大きさを表さなくなります<Cite n={4} /><Cite n={3} />。</p>
+<p>フィルタは <math set:html={hat('Q')} />・<math set:html={hat('R')} /> が真の値に合っていると仮定して不確かさ <math><mi>P</mi></math> を見積ります。見積りが外れると、<math><mi>P</mi></math> は実際の誤差の大きさを表さなくなります<Cite n={4} /><Cite n={3} />。</p>
 <div class="tt-w"><table class="tt">
   <thead><tr><th>場面</th><th>見積り</th><th>起きること</th></tr></thead>
   <tbody>
-    <tr><td>動きを過信</td><td><math set:html={hat('Q')} /> が小さすぎる</td><td>楕円と ±2σ の帯が細くなり、<math><mi>K</mi></math> が 0 に近づく。観測をほとんど使わなくなり、推定が本当の動きから遅れて離れていく（発散）</td></tr>
-    <tr><td>観測を信じすぎ</td><td><math set:html={hat('R')} /> が小さすぎる</td><td><math><mi>K</mi></math> が 1 に近づき、推定が観測の雑音にそのまま振り回される。帯は誤差より細い</td></tr>
-    <tr><td>観測を疑いすぎ</td><td><math set:html={hat('R')} /> が大きすぎる</td><td><math><mi>K</mi></math> が小さく、推定が鈍い。帯は誤差より広い</td></tr>
+    <tr><td>動きを過信</td><td><math set:html={hat('Q')} /> が小さすぎる</td><td>楕円と ±2σ の範囲が狭くなり、<math><mi>K</mi></math> が 0 に近づく。観測をほとんど使わなくなり、推定が実際の動きから遅れて離れていく（発散）</td></tr>
+    <tr><td>観測を信じすぎ</td><td><math set:html={hat('R')} /> が小さすぎる</td><td><math><mi>K</mi></math> が 1 に近づき、推定が観測の雑音にそのまま振り回される。±2σ の範囲は誤差より狭い</td></tr>
+    <tr><td>観測を疑いすぎ</td><td><math set:html={hat('R')} /> が大きすぎる</td><td><math><mi>K</mi></math> が小さく、推定の反応が鈍い。±2σ の範囲は誤差より広い</td></tr>
   </tbody>
 </table></div>
 <p>見積りが合っているかは観測だけから確かめられます。イノベーションの 2 乗をフィルタが見積った分散で割った値が正規化イノベーション 2 乗（NIS）です<Cite n={5} /><Cite n={4} />。</p>
@@ -102,21 +102,21 @@ const T = (n: number) => (n === 1 ? '<mi>T</mi>' : `<msup><mi>T</mi><mn>${n}</mn
   <math display="block" set:html={`${fracRow('<msubsup><mi>χ</mi><mi>N</mi><mn>2</mn></msubsup>', '<mi>N</mi>')}<mo>≈</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo>${fracRow('<mn>2</mn>', '<mn>9</mn><mi>N</mi>')}<mo>±</mo><mn>1.96</mn><msqrt>${fracRow('<mn>2</mn>', '<mn>9</mn><mi>N</mi>')}</msqrt><mo>)</mo></mrow><mn>3</mn></msup>`} />
 </div>
 
-<h3>今の値を代入した式</h3>
-<p>観測の間隔とフィルタが使う見積りを代入した行列と、予測と更新をくり返して落ち着いたカルマンゲイン <math><msub><mi>K</mi><mi>∞</mi></msub></math> です。</p>
+<h3>現在の値を代入した式</h3>
+<p>観測の間隔とフィルタが使う見積りを代入した行列と、予測と更新を繰り返して収束したカルマンゲイン <math><msub><mi>K</mi><mi>∞</mi></msub></math> です。</p>
 <div class="eqs">
   <div class="subst" id="subst" role="group" aria-label="今の値を代入した式"></div>
 </div>
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">
-  <li>台車の加速度のゆらぎ・観測の雑音・観測の間隔・初めの速さの初期値</li>
-  <li>本当の初めの位置は、フィルタの初めの位置の不確かさと同じ広さの正規分布から選ぶ。フィルタは位置 0・速度 0 から推定を始める</li>
-  <li>乱数の種（同じ設定なら毎回同じ動きと観測になる）</li>
+  <li>台車の加速度のゆらぎ・観測の雑音・観測の間隔・初速の初期値</li>
+  <li>台車の実際の初期位置は、フィルタの初期位置の不確かさと同じ広さの正規分布から選ぶ。フィルタは位置 0・速度 0 から推定を始める</li>
+  <li>乱数のシード（同じ設定なら毎回同じ動きと観測になる）</li>
   <li>場面ごとに、選んだときに先に進めておく回数（止まった台車 3 回、走る台車 15 回、雑音の設定の誤り 120 回）</li>
-  <li>楕円は 95 % の範囲、誤差の帯は ±2σ</li>
+  <li>楕円は 95 % の範囲、誤差の範囲は ±2σ</li>
   <li>NIS の平均は直近 12 s で、15 回以上観測してから判定する</li>
-  <li>位置と速度の平面の表示の範囲は、落ち着いたときの予測の標準偏差の 4 倍と観測の雑音の 3 倍の大きい方。本当の状態が外に出るときは広げる</li>
+  <li>位置と速度の平面の表示の範囲は、収束したときの予測の標準偏差の 4 倍と観測の雑音の 3 倍の大きい方。真の状態が外に出るときは広げる</li>
 </ul>
 
 <h3>出典</h3>
@@ -124,8 +124,8 @@ const T = (n: number) => (n === 1 ? '<mi>T</mi>' : `<msup><mi>T</mi><mn>${n}</mn
   <Ref for="カルマンフィルタ">R. E. Kalman, “A New Approach to Linear Filtering and Prediction Problems,” <i>Journal of Basic Engineering</i>, vol. 82, no. 1, pp. 35–45, 1960, <a href="https://doi.org/10.1115/1.3662552" target="_blank" rel="noopener">doi:10.1115/1.3662552</a></Ref>
   <Ref for="1 次元の正規分布の積（式 (12)・(13)）">R. Faragher, “Understanding the Basis of the Kalman Filter Via a Simple and Intuitive Derivation,” <i>IEEE Signal Processing Magazine</i>, vol. 29, no. 5, pp. 128–132, 2012, <a href="https://doi.org/10.1109/MSP.2012.2203621" target="_blank" rel="noopener">doi:10.1109/MSP.2012.2203621</a></Ref>
   <Ref for="予測と更新の式、止まった量の推定と観測の雑音の見積りを誤った例（3 章）">G. Welch and G. Bishop, <a href="https://techreports.cs.unc.edu/papers/95-041.pdf" target="_blank" rel="noopener">An Introduction to the Kalman Filter</a>, TR 95-041, University of North Carolina at Chapel Hill, updated April 5, 2004</Ref>
-  <Ref for="1 次元のカルマンゲインと過程雑音の見積りの誤り（4 章 One Dimensional Kalman Filters）、共分散の楕円（5 章）、過程雑音の共分散と、小さすぎるときの発散（7 章 Kalman Filter Math）">R. R. Labbe Jr., <a href="https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python" target="_blank" rel="noopener">Kalman and Bayesian Filters in Python</a>（CC BY 4.0）</Ref>
-  <Ref for="離散白色雑音加速度の模型（6.3.2 節）、フィルタの整合性と NIS（5.4 節）">Y. Bar-Shalom, X. R. Li, and T. Kirubarajan, <i>Estimation with Applications to Tracking and Navigation</i>, Wiley, 2001, <a href="https://doi.org/10.1002/0471221279" target="_blank" rel="noopener">doi:10.1002/0471221279</a></Ref>
+  <Ref for="1 次元のカルマンゲインとプロセス雑音の見積りの誤り（4 章 One Dimensional Kalman Filters）、共分散の楕円（5 章）、プロセス雑音の共分散と、小さすぎるときの発散（7 章 Kalman Filter Math）">R. R. Labbe Jr., <a href="https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python" target="_blank" rel="noopener">Kalman and Bayesian Filters in Python</a>（CC BY 4.0）</Ref>
+  <Ref for="離散白色雑音加速度モデル（6.3.2 節）、フィルタの整合性と NIS（5.4 節）">Y. Bar-Shalom, X. R. Li, and T. Kirubarajan, <i>Estimation with Applications to Tracking and Navigation</i>, Wiley, 2001, <a href="https://doi.org/10.1002/0471221279" target="_blank" rel="noopener">doi:10.1002/0471221279</a></Ref>
   <Ref for="カイ 2 乗分布の分位点">NIST/SEMATECH, <i>e-Handbook of Statistical Methods</i>, <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda3674.htm" target="_blank" rel="noopener">1.3.6.7.4 Critical Values of the Chi-Square Distribution</a></Ref>
   <Ref for="カイ 2 乗分布の分位点の近似">E. B. Wilson and M. M. Hilferty, “The Distribution of Chi-Square,” <i>Proceedings of the National Academy of Sciences</i>, vol. 17, no. 12, pp. 684–688, 1931, <a href="https://doi.org/10.1073/pnas.17.12.684" target="_blank" rel="noopener">doi:10.1073/pnas.17.12.684</a></Ref>
 </Refs>

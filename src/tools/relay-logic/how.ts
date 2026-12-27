@@ -90,11 +90,11 @@ export const HOW: readonly (readonly [string, string, string, number?])[] = [
     4,
   ],
   [
-    '切り替えの接点',
+    '切り替え接点',
     fig(
       `${hw(true, 'M8 38H40')}${tm(40, 38, true)}${turn('flip', 'b', 40, 38, bl(40, 38, 103, 20.6, true))}${hw(true, 'M104 20H150', kc('wire', 's65'))}${hw(false, 'M104 56H150', kc('cut', 's30'))}${tm(104, 20, false)}${tm(104, 56, false)}<text x="112" y="14" class="hl">A</text><text x="112" y="69" class="hl ov">A</text>`,
     ),
-    'リレーが動作すると切り替えの接点で電流の行き先が下から上へ変わります。',
+    'リレーが動作すると切り替え接点で電流の行き先が下から上へ変わります。',
     4,
   ],
   [
@@ -103,7 +103,7 @@ export const HOW: readonly (readonly [string, string, string, number?])[] = [
       /* 入力は A の切り替えの接点の 2 本（A が 0 なので下の線に電流）。B が動作すると上下の線が入れ替わり、下の線の電流が上の出力へ出る */
       `${hw(false, 'M14 20H40')}${hw(true, 'M14 52H40')}${hw(false, 'M90 11H104M90 29H116V61')}${hw(true, 'M90 43H104V11H128', kc('wire', 's65'))}${hw(false, 'M90 61H116', kc('cut', 's30'))}${swap(20, false, false)}${swap(52, true, true)}${jn(104, 11)}${jn(116, 61)}${turn('link', 'b', 65, 36, '<path d="M65 24.5V47.5" class="rl-lk"/>')}<text x="4" y="24" class="hl">A</text><text x="4" y="56" class="hl ov">A</text><text x="60" y="40" class="hl" text-anchor="end">B</text><text x="131" y="15" class="hl">出力</text>`,
     ),
-    'B が動作すると切り替えの接点 2 組が上下の線を入れ替え、出力は A と B の XOR になります。',
+    'B が動作すると切り替え接点 2 組が上下の線を入れ替え、出力は A と B の XOR になります。',
     4,
   ],
   [

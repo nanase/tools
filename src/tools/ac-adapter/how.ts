@@ -1,5 +1,5 @@
 /**
- * しくみの枠の工程。絵は viewBox 0 0 150 84 の SVG で、線と塗りの class は style.css の .ac-how にある:
+ * 「しくみ」の工程。図は viewBox 0 0 150 84 の SVG で、線と塗りの class は style.css の .ac-how にある:
  * ac-h・ac-c 100 V 側と 5 V 側の線、ac-ln 灰色の線、ac-gd 破線、ac-hf・ac-cf 塗り、ac-tx 文字。
  * 押すと動く部品には ac-k-* を付ける（動きは style.css の keyframes、決まりは styles/how.css）
  */
@@ -165,13 +165,13 @@ export const STEPS: readonly HowStep[] = [
   {
     h: '平滑',
     fig: svg(smooth),
-    p: '平滑コンデンサが波の山で電気をためて谷で放ち、電圧の落ち込みを埋めます。',
+    p: '平滑コンデンサが波の山で充電して谷で放電し、電圧の落ち込みを埋めます。',
     anim: 4,
   },
   {
     h: 'スイッチがオン',
     fig: svg(flyback(true)),
-    p: '100 V 側のコイルに電流が流れ、トランスに磁気のエネルギーがたまります。',
+    p: '100 V 側のコイルに電流が流れ、トランスに磁気エネルギーがたまります。',
     anim: 4,
   },
   {
@@ -201,7 +201,7 @@ export const STEPS: readonly HowStep[] = [
   {
     h: '小さいトランス',
     fig: svg(size),
-    p: '1 秒に 6 万 5 千回の入り切りで 1 回に運ぶエネルギーを減らし、50 Hz のときよりトランスを小さくします。',
+    p: '1 秒に 6 万 5 千回のオン・オフで 1 回に運ぶエネルギーを減らし、50 Hz のときよりトランスを小さくします。',
     anim: 4,
   },
 ];

@@ -190,7 +190,7 @@ export const HOW: readonly (readonly [string, string, string, number])[] = [
         })
         .join(''),
     ),
-    '秒と分の 1 の位は 0〜9 を、10 の位は 0〜5 をくり返して 0 に戻るたびに桁上げします。',
+    '秒と分の 1 の位は 0〜9 を、10 の位は 0〜5 を繰り返して 0 に戻るたびに桁上げします。',
     4,
   ],
   [

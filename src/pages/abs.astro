@@ -21,18 +21,18 @@ const CARS = [
   { name: 'ABS なし', col: '--c:var(--ab-off)' },
   { name: 'ABS あり', col: '--c:var(--ab-on)' },
 ];
-/** 当たった瞬間の印。長い線と短い線を交互に、中心から放射状に並べる */
+/** 当たった瞬間のマーク。長い線と短い線を交互に、中心から放射状に並べる */
 const BOOM = Array.from({ length: 14 }, (_, k) => {
   const a = ((k + 0.5) * Math.PI) / 7;
   const at = (r: number) => `${(r * Math.sin(a)).toFixed(1)} ${(-r * Math.cos(a)).toFixed(1)}`;
   return k % 2 ? `M${at(31)}L${at(40)}` : `M${at(28)}L${at(47)}`;
 }).join('');
 ---
-<ToolLayout id="abs" note="4 つの車輪を単純にしたモデルの計算結果です。実際の車が止まる距離とは異なります。">
+<ToolLayout id="abs" note="車輪を簡略化したモデルの計算結果です。実際の車が止まる距離とは異なります。">
   <Fragment slot="desc">同じ速さの 2 台が同じ線から強くブレーキを踏みます。ABS のある車は車輪が滑りすぎる前にブレーキを緩めるので、止まりながら曲がれます。</Fragment>
   <div class="tgrid">
     <Panel hid="hd-f" title="急ブレーキの様子" fixed>
-      <Seg slot="aux" id="ab-rate" label="見る速さ" choices={RATES} value={0.25} />
+      <Seg slot="aux" id="ab-rate" label="再生の速さ" choices={RATES} value={0.25} />
       <div class="ab-stage">
         <label class="ab-eg"><span>例</span><span class="selbox bold"><select id="ab-eg" autocomplete="off">{EXAMPLES.map((e, i) => <option value={i}>{e.name}</option>)}<option value={OWN} hidden>自分で選んだ条件</option></select></span></label>
         <div class="ab-cond">
@@ -41,9 +41,9 @@ const BOOM = Array.from({ length: 14 }, (_, k) => {
         </div>
         <div class="ab-fig" id="ab-fig">
           <canvas id="ab-cv" tabindex="0" role="img" aria-label="並んでブレーキを掛ける 2 台の車。ドラッグか矢印キーで見る向きを変更"></canvas>
-          <canvas class="ab-in" id="ab-in" inert role="img" aria-label="前輪のブレーキの断面。ペダルから ABS ユニットを通って前輪のブレーキまで届く液の圧力"></canvas>
-          <div class="ab-view"><Seg id="ab-view" label="見る所" choices={[['road', '試験コース'], ['in', 'ブレーキの中']]} value="road" /></div>
-          <div class="ab-car" inert><Seg id="ab-car" label="見る車" choices={[['0', 'ABS なし'], ['1', 'ABS あり']]} value="1" /></div>
+          <canvas class="ab-in" id="ab-in" inert role="img" aria-label="前輪のブレーキの断面。ペダルから ABS ユニットを通って前輪のブレーキまで届くブレーキ液の圧力"></canvas>
+          <div class="ab-view"><Seg id="ab-view" label="表示する図" choices={[['road', '試験コース'], ['in', 'ブレーキの中']]} value="road" /></div>
+          <div class="ab-car" inert><Seg id="ab-car" label="表示する車" choices={[['0', 'ABS なし'], ['1', 'ABS あり']]} value="1" /></div>
           {CARS.map(({ name, col }, i) => (
             <div class="ab-tag" id={`ab-tag${i}`} style={col} hidden><div>{name} <b></b> <small>km/h</small></div><div class="ab-hit" id={`ab-hit${i}`} hidden>衝突時 <b></b> <small>km/h</small></div></div>
             <div class="ab-boom" id={`ab-boom${i}`} hidden><svg viewBox="-50 -50 100 100" aria-hidden="true"><path class="ab-rim" d={BOOM} /><path d={BOOM} /></svg></div>
@@ -68,7 +68,7 @@ const BOOM = Array.from({ length: 14 }, (_, k) => {
     </Panel>
     <div class="ab-low" id="ab-low">
       <Panel hid="hd-s" title="車と車輪の速さ">
-        <canvas class="ab-sp" id="ab-sp" role="img" aria-label="車と前輪の速さの移り変わり"></canvas>
+        <canvas class="ab-sp" id="ab-sp" role="img" aria-label="車と前輪の速さの変化"></canvas>
         <div class="ab-key"><span><i class="ab-dash"></i>車の速さ</span><span><i></i>前輪の外周の速さ</span></div>
       </Panel>
       <Panel hid="hd-r" title="止まるまでの距離">

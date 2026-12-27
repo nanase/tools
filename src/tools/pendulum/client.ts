@@ -1,5 +1,5 @@
 /**
- * 倒立振子のページの入口: 入力 → 模型と制御器の設計 → シミュレーション（requestAnimationFrame で実時間に合わせて進める）
+ * 倒立振子のページのエントリポイント: 入力 → モデルと制御器の設計 → シミュレーション（requestAnimationFrame で実時間に合わせて進める）
  * → 台車と振子の図・時間波形・極の配置図・計算結果
  */
 
@@ -237,8 +237,8 @@ function designOut(): void {
     txt(
       '#o-cls',
       unstable
-        ? '右半面に極があり、線形の模型でも倒れます'
-        : `線形の模型では安定${kindCh.value === 'pid' && ds.cl.length > 4 ? '（積分の極を含む）' : ''}`,
+        ? '右半面に極があり、線形モデルでも倒れます'
+        : `線形モデルでは安定${kindCh.value === 'pid' && ds.cl.length > 4 ? '（積分の極を含む）' : ''}`,
     );
     const units = [`${u}/m`, `${u}/rad`, `${u}·s/m`, `${u}·s/rad`];
     html('#o-k', ds.K.map((k, i) => `<span class="kv">${num(k)}<span class="u">${units[i]}</span></span>`).join(''));
@@ -377,7 +377,7 @@ function status(): void {
             : '安定化しています'
           : sim.mode === 'swing'
             ? '倒れたので振り上げ直します'
-            : '倒れました。制御を止めています',
+            : '倒れました。制御を止めています。',
       );
     lastMode = sim.mode;
   }

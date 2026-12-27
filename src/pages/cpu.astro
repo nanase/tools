@@ -20,7 +20,7 @@ const SPEEDS = [
 ] as const;
 ---
 <ToolLayout id="cpu">
-  <Fragment slot="desc">命令を 8 種だけ持つ 4 ビットの CPU です。1 クロックごとに、値がブロックからバスを通って行き先へ移ります。ROM のビットを押すと、動かしたまま命令を書き換えられます。</Fragment>
+  <Fragment slot="desc">命令が 8 種類だけの 4 ビットの CPU です。1 クロックごとに、値がブロックからバスを通って別のブロックへ移ります。ROM のビットを押すと、動かしたまま命令を書き換えられます。</Fragment>
 
   <div class="tgrid cp-grid" id="cp">
     <Panel hid="hd-cpu" title="CPU" class="cp-a-cpu" fixed>
@@ -32,7 +32,7 @@ const SPEEDS = [
       <div class="cp-figw" id="cp-figw">
         <Fragment set:html={figSvg('wide')} />
         <Fragment set:html={figSvg('narrow')} />
-        {/* 狭い枠だけ: 押した行を大きなスイッチで書く */}
+        {/* 狭い画面だけ: 押した行を大きなスイッチで書く */}
         <div class="cp-big" role="group" aria-labelledby="cp-bigT">
           <p class="cp-bigl"><span id="cp-bigT">0 行目</span><b id="cp-bigC"></b></p>
           <div class="cp-bgw">

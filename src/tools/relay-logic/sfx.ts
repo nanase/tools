@@ -1,5 +1,5 @@
 /**
- * リレーのカチッという音の合成（画面にも AudioContext にも触らない。標本の列を返す）。
+ * リレーのカチッという音の合成（画面にも AudioContext にも触らない。サンプルの列を返す）。
  * 樹脂のケースに入った小形のリレーの音にする（4 案からユーザーが選んだ、2026-11-27）。
  * 当たった部品がいくつかの高さで鳴って減っていく音（減衰する正弦波の和）に、当たりの瞬間の短い雑音を足し、
  * ケースでこもった音にするため高い音を落とす。
@@ -9,7 +9,7 @@ import { xorshift32 } from '@lib/num/rng';
 import type { ClickKind } from './relay';
 import { hs } from './relay';
 
-/** 決まった種から −1〜1 の雑音を出す（xorshift） */
+/** 固定のシードから −1〜1 のノイズを作る（xorshift） */
 function rng(seed: number): () => number {
   const r = xorshift32(seed * 2654435761);
   return () => r() * 2 - 1;

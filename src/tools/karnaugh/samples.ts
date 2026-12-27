@@ -113,7 +113,7 @@ export const SAMPLES: readonly Sample[] = [
   {
     id: 'add2',
     name: '2 桁の足し算',
-    sub: 'AB + CD の 3 けたの和 S2 S1 S0',
+    sub: 'AB + CD の 3 桁の和 S2 S1 S0',
     n: 4,
     outs: [2, 1, 0].map((i) => ({ name: `S${i}`, f: tab(4, (k) => b(!!((((k >> 2) + (k & 3)) >> i) & 1))) })),
   },
@@ -133,8 +133,8 @@ export const SAMPLES: readonly Sample[] = [
   },
   {
     id: 'gt3',
-    name: '3 けたの比較',
-    sub: 'ABC と DEF を 3 けたの数として ABC > DEF',
+    name: '3 桁の比較',
+    sub: 'ABC と DEF を 3 桁の数として ABC > DEF',
     n: 6,
     outs: [{ name: 'Y', f: tab(6, (k) => b(k >> 3 > (k & 7))) }],
   },

@@ -30,7 +30,7 @@ export const SAY: Readonly<Partial<Record<Key, string>>> = {
   '*': '掛ける',
   '/': '割る',
   '=': 'イコール',
-  E: 'CE（いま入れた数を消す）',
+  E: 'CE（最後に入力した数を消す）',
   C: 'C（すべて消す）',
 };
 export const isDigit = (k: Key): boolean => /\d/.test(k);
@@ -89,12 +89,12 @@ export const SAMPLES = [
   { v: 'plain', keys: '25+38=', name: '25 + 38', note: '桁上がり 1 回' },
   { v: 'neg', keys: '5-8=', name: '5 − 8', note: '負の答え' },
   { v: 'borrow', keys: '1000-1=', name: '1000 − 1', note: '続けて起きる桁借り' },
-  { v: 'mul', keys: '123*45=', name: '123 × 45', note: '足し算 6 回のかけ算' },
+  { v: 'mul', keys: '123*45=', name: '123 × 45', note: '足し算 6 回の掛け算' },
   { v: 'div', keys: '84/7=', name: '84 ÷ 7', note: '引けた回数が答え' },
   { v: 'third', keys: '1/3*3=', name: '1 ÷ 3 × 3', note: '切り捨てで 0.9999999' },
   { v: 'tenth', keys: '.1+.2=', name: '0.1 + 0.2', note: '誤差のない 0.3' },
   { v: 'order', keys: '2+3*4=', name: '2 + 3 × 4', note: '押した順に計算して 20' },
-  { v: 'again', keys: '2+===', name: '2 + = = =', note: '同じ数のくり返し' },
-  { v: 'over', keys: '99999999+1=', name: '99999999 + 1', note: '8 けたを超えるエラー' },
+  { v: 'again', keys: '2+===', name: '2 + = = =', note: '同じ数の繰り返し' },
+  { v: 'over', keys: '99999999+1=', name: '99999999 + 1', note: '8 桁を超えるエラー' },
   { v: 'zero', keys: '5/0=', name: '5 ÷ 0', note: '0 で割るエラー' },
 ] as const satisfies readonly Sample[];

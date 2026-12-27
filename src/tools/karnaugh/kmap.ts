@@ -109,7 +109,7 @@ export interface MapOpt {
   /** 図の上に重ねる絵 */
   extra?: (g: Geo) => string;
   label?: string;
-  /** 切り抜きの id の頭（ページの中で重ならない名前） */
+  /** 切り抜きの id の接頭辞（ページの中で重ならない名前） */
   id?: string;
 }
 let clipN = 0;

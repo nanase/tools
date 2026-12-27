@@ -1,4 +1,4 @@
-/** 手ぶれ補正のページの入口: 条件 → 撮影の再生 → 立体の図・写真・光の点の軌跡・ぶれの大きさ */
+/** 手ぶれ補正のページのエントリポイント: 条件 → 撮影の再生 → 立体図・写真・光の点の軌跡・ぶれの大きさ */
 
 import { pixelRatio } from '@lib/gfx/canvas';
 import { type GLWatch, watchGLLoss } from '@lib/gfx/context-loss';
@@ -56,13 +56,13 @@ const turn = new Turn(film, HOME, LIMIT, { prefix: 'is', perPx: -0.007, perKey: 
 let stage: Stage | null = null,
   photos: readonly [Photo, Photo] | null = null,
   swell = 1;
-/** 立体の図と写真の片方だけを使えなくても、もう片方は動かす */
+/** 立体図と写真の片方だけを使えなくても、もう片方は動かす */
 function watch(canvas: HTMLCanvasElement, box: HTMLElement, kept: () => boolean, stop: () => void): GLWatch {
   const [msg, busy] = [$('.is-msg', box), $('.busy-mark', box)];
   return watchGLLoss(canvas, { msg, view: box, busy }, { kept, stop });
 }
 const reason = (e: unknown, text: string): string =>
-  isUnsupportedGL(e) ? 'このブラウザでは WebGL2 が使えないため、図を表示できません。' : text;
+  isUnsupportedGL(e) ? 'このブラウザでは WebGL2 を使えないため、カメラの図と写真を表示できません。' : text;
 async function openStage(): Promise<void> {
   const cv = $<HTMLCanvasElement>('#is-gl'),
     box = $('#is-view');

@@ -44,7 +44,7 @@ export interface Lay {
   graph: readonly [number, number, number, number];
   /** 色の見方。狭い画面では、グラフの色が兼ねるので出さない */
   heat: readonly [number, number, number] | null;
-  /** 灯りの左上と、灯りどうしのすき間 */
+  /** ランプの左上と、ランプどうしのすき間 */
   state: readonly [number, number, number];
   /** 配管がキャリパーへ向かう途中の縦の位置 */
   riser: number;

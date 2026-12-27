@@ -1,5 +1,5 @@
 /**
- * 論理ゲートのページの入口。回路を選び、入力のスイッチか真理値表の行で入力を変える。
+ * 論理ゲートのページのエントリポイント。回路を選び、入力のスイッチか真理値表の行で入力を変える。
  * 入力を変えるたびに、落ち着くまでをゲート 1 段ずつ進めて記録し、タイミングチャートに描く。
  * チャートを押すと、その時刻の状態を回路図と真理値表に出す（再現）
  */
@@ -56,7 +56,7 @@ const st = {
   mid: stored('mid') === true,
   /** CLK の立ち上がりの直後（D フリップフロップの表の行） */
   edge: false,
-  /** 回路の下の知らせ（発振・不定） */
+  /** 回路の下のメッセージ（発振・不定） */
   note: '',
   osc: 0 as ReturnType<typeof setInterval> | 0,
   oscN: 0,
@@ -233,7 +233,7 @@ function drawCircuit(): void {
 function drawTable(): void {
   const c = st.c;
   const head = $('#hd-tt');
-  head.textContent = c.seq ? '動作の表' : '真理値表';
+  head.textContent = c.seq ? '動作表' : '真理値表';
   let s: string;
   if (c.seq) {
     const q = c.seq,
@@ -264,7 +264,7 @@ function drawStatic(): void {
   sel.value = c.id;
   $('#lg-sub').textContent = c.sub;
   $('#lg-ex').innerHTML = c.expr.map((e) => `<span>${e}</span>`).join('');
-  $('#lg-stat').textContent = `ゲート ${p.gateCount} 個・${p.depth == null ? '輪になった回路' : `最長 ${p.depth} 段`}`;
+  $('#lg-stat').textContent = `ゲート ${p.gateCount} 個・${p.depth == null ? 'ループのある回路' : `最長 ${p.depth} 段`}`;
   $('#lg-uses').innerHTML = c.uses.map((u) => `<li>${u}</li>`).join('');
   hideTip();
   drawCircuit();
@@ -297,7 +297,7 @@ function drawChart(): void {
   else if (st.c.osc && st.sim.inp.EN) h = '<span>発振中</span>';
   else if (st.steps == null) h = '<span>入力を変えた後の動きを 1 段ずつ記録</span>';
   else
-    h = `<span>${st.steps < 0 ? '落ち着かない' : st.steps ? `${st.steps} 段で安定` : '出力の変化なし'}</span>${st.hz.length ? `<span class="lg-hz">ハザード: ${st.hz.map(htmlLabel).join('・')}</span>` : '<span>ハザードなし</span>'}`;
+    h = `<span>${st.steps < 0 ? '安定しない' : st.steps ? `${st.steps} 段で安定` : '出力の変化なし'}</span>${st.hz.length ? `<span class="lg-hz">ハザード: ${st.hz.map(htmlLabel).join('・')}</span>` : '<span>ハザードなし</span>'}`;
   $('#lg-tinfo').innerHTML = h;
   $('#lg-rp').textContent = st.pick == null ? '' : `${ago} 段前の状態`;
 }
@@ -314,7 +314,7 @@ function refresh(): void {
   for (const tr of $$('tr[data-row]', ttBox)) {
     const on = Number(tr.dataset.row) === k;
     tr.classList.toggle('now', on);
-    /* 再現した時刻の出力が表と違えば、その欄に印（ハザードの最中） */
+    /* 再現した時刻の出力が表と違えば、その欄にマーク（ハザードの最中） */
     if (t)
       for (const [i, td] of $$('td.to', tr).entries())
         td.classList.toggle('mis', !m.now && on && t.rows[k][t.outs[i]] !== m.val(t.outs[i]));

@@ -14,14 +14,14 @@ import { LONGEST, STAGES } from '../tools/ac-adapter/words';
 
 const near = (span: string) => span.endsWith('µs');
 ---
-<ToolLayout id="ac-adapter" note="出力が 5 V・2.4 A のアダプタを簡略化したモデルで計算しています。雑音を抑える部品は省き、保護用の部品はヒューズだけを描いています。部品の間隔は実物より広くしています。電流の粒の速さは実際と異なります。">
+<ToolLayout id="ac-adapter" note="出力が 5 V・2.4 A のアダプタを簡略化したモデルで計算しています。ノイズを抑える部品は省き、保護用の部品はヒューズだけを描いています。部品の間隔は実物より広くしています。電流の粒の速さは実際と異なります。">
   <Fragment slot="desc">USB の充電に使うACアダプタの中を見ながら、コンセントの 100 V を 5 V の直流に変えるしくみを波形でたどります。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-fig" title="アダプタの中" fixed>
       <LedToggle slot="aux" id="ac-cap" label="平滑コンデンサ" title="外すと波の谷が残る" on />
       <LedToggle slot="aux" id="ac-fb" label="電圧の自動調整" title="切ると条件によって出力電圧が変わる" on />
-      <div class="ac-film" id="ac-film" tabindex="0" role="group" aria-roledescription="回せる図" aria-label="ふたを外したACアダプタの立体図。プラグから USB 端子まで、電流の通り道に部品が並ぶ" aria-describedby="ac-keys">
+      <div class="ac-film" id="ac-film" tabindex="0" role="group" aria-roledescription="回せる図" aria-label="ふたを外したACアダプタの立体図。プラグから USB 端子まで、電流の経路に沿って部品が並ぶ" aria-describedby="ac-keys">
         <canvas id="ac-gl"></canvas>
         <canvas id="ac-over"></canvas>
         <p class="ac-hint" aria-hidden="true">ドラッグで視点を変更・部品を押して選択</p>

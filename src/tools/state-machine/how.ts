@@ -34,7 +34,7 @@ export const HOW: readonly HowStep[] = [
       `${st(40, 40, '青', true, ...unlit('sm-e-a'))}${st(100, 40, '待ち', false, ...lit('sm-e-b'))}${st(160, 40, '黄', false, ...lit('sm-e-c'))}`,
     ),
     anim: 4,
-    p: '機械の今の段階を状態といい、いつも決まった状態のどれか 1 つにいます。',
+    p: '機械の今の段階を状態といい、常に決まった状態のどれか 1 つにあります。',
   },
   {
     h: '入力で移る',
@@ -61,7 +61,7 @@ export const HOW: readonly HowStep[] = [
       `${st(64, 48, '待ち', true)}<text class="ht nc sm-k-in sm-e-nc" x="64" y="20" text-anchor="middle">変化なし</text><path class="hx sm-k-pop sm-e-x" d="M114 42l14 12M128 42l-14 12"/><text class="ht sm-k-push sm-e-in" x="140" y="53">押す</text>`,
     ),
     anim: 4,
-    p: '今の状態から矢印の出ていない入力を受けても状態は変わりません。',
+    p: '現在の状態から矢印の出ていない入力を受けても状態は変わりません。',
   },
   {
     h: '回路にする',
@@ -73,6 +73,6 @@ export const HOW: readonly HowStep[] = [
         `${draw('hw2 on', 'M160 46H184V74H30V54H40', 'sm-e-in2')}${tip(48, 54, 'sm-e-h1', true)}`,
     ),
     anim: 4,
-    p: 'FF が状態を覚え、入力と今の状態からゲートが次の状態を決めます。',
+    p: 'フリップフロップ（FF）が状態を記憶し、入力と現在の状態からゲートが次の状態を決めます。',
   },
 ];

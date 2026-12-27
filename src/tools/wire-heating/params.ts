@@ -303,7 +303,7 @@ export const PRESET_OPT: Opt = [
   ['zig', 'ジグザグ'],
   ['spiral', '渦巻き'],
 ];
-/** 経路の見本。座標は図の幅を 1 とした割合（縦は 0〜0.56、下向き） */
+/** 経路のプリセット。座標は図の幅を 1 とした割合（縦は 0〜0.56、下向き） */
 export const PRESET: Record<string, [number, number][]> = {
   line: [
     [0.08, 0.28],

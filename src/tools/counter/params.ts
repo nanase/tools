@@ -24,7 +24,7 @@ export const SPEED: ParamDef & { k: Key } = {
   notation: 'plain',
   sig: 8,
   format: { view: fmtSpeed, step: fmtSpeed, text: fmtSpeed },
-  bad: '読めない値です（例 0.25・8）',
+  bad: '正の数値を入力してください（例: 0.25・8）。',
   pre: [
     [2 ** SP_MIN, '1/32768'],
     [2 ** -10, '1/1024'],

@@ -79,7 +79,7 @@ export function norLatch(p: string, ox: number, top: In, bottom: In): Node[] {
     ]),
   ];
 }
-/** D ラッチ（NOR の SR ラッチの前に AND 2 個）。p は id の頭。D は y = 20、E は x = ox + 128 の縦の線で届く */
+/** D ラッチ（NOR の SR ラッチの前に AND 2 個）。p は id の接頭辞。D は y = 20、E は x = ox + 128 の縦の線で届く */
 export function dlatch(p: string, dSrc: string, eSrc: string, ox = 0): Node[] {
   return [
     G('not', `${p}nd`, ox + 70, 20, [dSrc]),

@@ -18,12 +18,12 @@ const GRID = gridSvg(ROWS);
 const SVB = `-66 -14 482 ${ROWS * 40 + 40}`;
 ---
 <ToolLayout id="pid" note="シミュレーション結果は簡略化したモデルによる参考値です。">
-  <Fragment slot="desc">流れのある川で、ボートを目標のブイへ動かして留める PID 制御のシミュレーションです。計算のモードでは 100 秒のステップ応答をすぐ見比べられ、ライブのモードではブイを動かしたりボートを押したりして、PID が立て直す様子を見られます。</Fragment>
+  <Fragment slot="desc">流れのある川で、ボートを目標のブイへ動かして留める PID 制御のシミュレーションです。計算のモードでは 100 秒のステップ応答をすぐに比べられ、ライブのモードではブイを動かしたりボートを押したりして、PID が立て直す様子を見られます。</Fragment>
   <div class="tgrid" data-l="own">
     <Panel hid="hd-riv" title="川" class="a-riv">
       <Fragment slot="aux">
         <Seg id="p-mode" label="モード" choices={[['plan', '計算', '100 s のステップ応答を前もって計算して再生する。入力を変えるとすぐ表示窓が変わる'], ['live', 'ライブ', '止めずに計算を続け、ブイを動かす・押すと PID が立て直す']]} value="plan" />
-        <LedToggle id="rvPid" label="PID" on title="PID の入・切。切ると操作量は 0" />
+        <LedToggle id="rvPid" label="PID" on title="PID のオン・オフ。オフでは操作量が 0 になる" />
         <LedToggle id="rvRun" label="再生" title="動かす・止める" />
       </Fragment>
       <div class="sbar">
@@ -61,7 +61,7 @@ const SVB = `-66 -14 482 ${ROWS * 40 + 40}`;
           </div>
         </div>
         <div id="lv-u">
-          <div class="sbar lvc" role="group" aria-label="表示窓と矢印に出すもの">
+          <div class="sbar lvc" role="group" aria-label="表示窓と矢印に表示する項目">
             <button type="button" class="tg" id="lv-c-p" aria-pressed="true" title="比例項 K_P e"><i class="sw lp" aria-hidden="true"></i>P</button>
             <button type="button" class="tg" id="lv-c-i" aria-pressed="true" title="積分項 K_I ∫e dt"><i class="sw li" aria-hidden="true"></i>I</button>
             <button type="button" class="tg" id="lv-c-d" aria-pressed="true" title="微分項 K_D de/dt"><i class="sw ld" aria-hidden="true"></i>D</button>

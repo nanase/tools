@@ -2,7 +2,7 @@
 :root{--lg-rule:#edf0ea;--lg-rule-2:#d9ded6}
 @media (--dark){:root{--lg-rule:transparent;--lg-rule-2:transparent}}
 
-/* 並び: PC は回路の右に真理値表、下にタイミングチャートと使われる所。真理値表は回路の枠の高さに合わせて中をスクロール */
+/* 並び: PC は回路の右に真理値表、下にタイミングチャートと使用例。真理値表は回路のパネルの高さに合わせて中をスクロール */
 .lg-grid{grid-template-areas:"ckt" "tc" "tt" "use" "how" "thy"}
 .lg-a-ckt{grid-area:ckt}.lg-a-tt{grid-area:tt}.lg-a-tc{grid-area:tc}.lg-a-use{grid-area:use}.lg-a-how{grid-area:how}
 .lg-ttw{max-height:360px}
@@ -14,7 +14,7 @@
 }
 
 /* 回路の選択: ‹ 選択欄 › と回路の説明を 1 行に */
-/* 過去の状態の札。空の間も場所は取り、背景だけ消す（visibility:hidden にすると読み上げの対象から外れる） */
+/* 過去の状態のラベル。空の間も場所は取り、背景だけ消す（visibility:hidden にすると読み上げの対象から外れる） */
 .lg-rp{margin-left:auto;padding:1px 8px;border-radius:10px;background:var(--focus);color:var(--surface);font-size:12px;font-weight:700}
 .lg-rp:empty{background:none}
 
@@ -85,7 +85,7 @@
 .lg-tinfo .lg-hz{color:var(--warn);font-weight:700}
 .lg-tinfo .lg-rpi{color:var(--focus);font-weight:700}
 
-/* 使われる所 */
+/* 使用例 */
 .lg-uses{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
 .lg-uses li{display:flex;gap:8px;font-size:13.5px}
 .lg-uses li::before{content:"";flex:none;width:6px;height:6px;margin-top:8px;border-radius:50%;background:var(--lc-on)}

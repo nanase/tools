@@ -99,7 +99,7 @@
 .rl-gv{fill:none;stroke:var(--ry-glass);stroke-opacity:.35;stroke-width:.9}
 .rl-sh{fill:var(--ry-shade)}
 
-/* 凡例と札 */
+/* 凡例とラベル */
 .ry-lg{margin:10px 0 0}
 .ry-lg b{font:700 13px var(--sans);margin-right:2px}
 .ry-lg b.ov{text-decoration:overline}

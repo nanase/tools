@@ -130,7 +130,7 @@ const drive = svg(
     text(134, 66, '補正レンズ', 'is-h-sm'),
 );
 
-/* 7: 補正の 2 つの方式。どちらも傾いた光を、センサーの同じ所（印）に当てる */
+/* 7: 補正の 2 つの方式。どちらも傾いた光を、センサーの同じ位置（マーク）に当てる */
 const half = (x: number, name: string, sensor: boolean): string => {
   const y = 38,
     d = 7;

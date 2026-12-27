@@ -97,7 +97,7 @@ export const cell = (x: number, y: number, w: number, h: number, cls: string, tx
 /** 電球: 正面に付いた丸いガラス。id はにじみの塗り（halo）、ex は入れ物に付ける属性 */
 export const bulb = (x: number, y: number, r: number, id: string, ex = '', on = false): string =>
   `<g class="cp-lamp${on ? ' on' : ''}"${ex}><circle class="cpu-halo" cx="${f1(x)}" cy="${y}" r="${f1(r * 2.4)}" fill="url(#${id})"/><circle cx="${f1(x + 2)}" cy="${f1(y + 3)}" r="${f1(r + 1)}" fill="#000" opacity=".25"/><circle class="cpu-rim" cx="${f1(x)}" cy="${y}" r="${r}"/><circle class="cpu-glass" cx="${f1(x - r * 0.1)}" cy="${f1(y - r * 0.12)}" r="${f1(r * 0.84)}"/><ellipse class="cpu-shine" cx="${f1(x - r * 0.32)}" cy="${f1(y - r * 0.4)}" rx="${f1(r * 0.26)}" ry="${f1(r * 0.18)}"/></g>`;
-/** 数の札 */
+/** 数のラベル */
 export const num = (x: number, y: number, k: string, w = 32): string =>
   box(x, y, w - 3, 20, 3, 3, CREAM) + T(x + (w - 3) / 2, y + 15.5, '0', 'cp-dv', 'middle', ` data-v="${k}"`);
 
@@ -134,6 +134,6 @@ export const tray = (t: string, on?: string): string => {
   );
 };
 
-/** 灯りのにじみの塗り */
+/** 電球のにじみの塗り */
 export const halo = (id: string): string =>
   `<radialGradient id="${id}"><stop offset="0" stop-color="#ff9a48" stop-opacity=".75"/><stop offset=".5" stop-color="#ff8a3c" stop-opacity=".3"/><stop offset="1" stop-color="#ff8a3c" stop-opacity="0"/></radialGradient>`;

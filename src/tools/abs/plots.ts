@@ -1,4 +1,4 @@
-/** 滑りと摩擦の曲線と、速さの移り変わりのグラフ */
+/** 滑りと摩擦の曲線と、速さの変化のグラフ */
 import { surface } from '@lib/gfx/wave-canvas';
 import { cssVars } from '@lib/ui/theme';
 import { grip, type Road } from './road';

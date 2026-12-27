@@ -1,16 +1,16 @@
-/** 立体の図に重ねる、光の通り道・信号・動かした向き・部品の名前 */
+/** 立体図に重ねる、光の経路・信号・動かした向き・部品の名前 */
 import { type M4, projectPoint, type V3 } from './matrix';
 import { Z } from './model';
 import type { Axis2 } from './shake';
 
-/** 図の中の点。模型の動かない所・補正レンズ・センサーのどれに付くか */
+/** 図の中の点。モデルの動かない部分・補正レンズ・センサーのどれに付くか */
 type Place = 'body' | 'lens' | 'chip';
 export interface Look {
   g: CanvasRenderingContext2D;
   w: number;
   h: number;
   view: M4;
-  /** 模型の点を世界の点にする */
+  /** モデルの点を世界の点にする */
   at(p: V3, on: Place): V3;
   lens: boolean;
   on: boolean;

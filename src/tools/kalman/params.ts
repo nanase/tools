@@ -3,7 +3,7 @@
 import type { Unit } from '@lib/num/parse';
 import { type ParamDef, type ParamFormat, sigText as sig, unitFormat } from '@lib/ui/param-def';
 
-const BAD = '数を入れてください（例 0.3・1e-3）';
+const BAD = '数値を入力してください（例: 0.3・1e-3）。';
 const plainF = (u: string): ParamFormat => unitFormat((v) => sig(v, 4), u, { step: (v) => sig(v, 3) });
 /** 倍率の表記（×1/100・×1・×100） */
 export const facText = (v: number): string => (v >= 1 ? `×${sig(v, 3)}` : `×1/${sig(1 / v, 3)}`);
@@ -62,8 +62,8 @@ export const TRUE: ParamDef[] = [
     k: 'v0',
     nm: 'v0',
     sym: '<i>v</i><sub>0</sub>',
-    name: '初めの速さ',
-    sub: '台車が走り始めるときの本当の速さ',
+    name: '初速',
+    sub: '台車が走り始めるときの実際の速さ',
     unit: 'm/s',
     v: 0.6,
     list: [-2, -1.5, -1, -0.6, -0.3, 0, 0.3, 0.6, 1, 1.5, 2],
@@ -79,7 +79,7 @@ export const FILT: ParamDef[] = [
     nm: 'Q̂/Q',
     sym: '<i>Q̂</i>',
     name: 'ゆらぎの見積り',
-    sub: '本当の分散 Q に対する、過程雑音の分散 Q̂ の倍率',
+    sub: '真の分散 Q に対する、プロセス雑音の分散 Q̂ の倍率',
     v: 1,
     list: FAC,
     log: true,
@@ -95,7 +95,7 @@ export const FILT: ParamDef[] = [
     nm: 'R̂/R',
     sym: '<i>R̂</i>',
     name: '雑音の見積り',
-    sub: '本当の分散 R に対する、観測の雑音の分散 R̂ の倍率',
+    sub: '真の分散 R に対する、観測の雑音の分散 R̂ の倍率',
     v: 1,
     list: FAC,
     log: true,
@@ -110,7 +110,7 @@ export const FILT: ParamDef[] = [
     k: 'sp0',
     nm: 'σp0',
     sym: '<i>σ</i><sub><i>p</i>0</sub>',
-    name: '初めの位置の不確かさ',
+    name: '初期位置の不確かさ',
     sub: '推定を始めるときの位置の標準偏差',
     unit: 'm',
     v: 1.5,
@@ -121,7 +121,7 @@ export const FILT: ParamDef[] = [
     k: 'sv0',
     nm: 'σv0',
     sym: '<i>σ</i><sub><i>v</i>0</sub>',
-    name: '初めの速度の不確かさ',
+    name: '初期速度の不確かさ',
     sub: '推定を始めるときの速度の標準偏差',
     unit: 'm/s',
     v: 1,
@@ -161,21 +161,21 @@ export const SCENES: Scene[] = [
   {
     v: 'qlow',
     name: '動きを過信',
-    title: '過程雑音の分散の見積りが本当の 1/1000',
+    title: 'プロセス雑音の分散の見積りが真の値の 1/1000',
     vals: { sa: 0.3, v0: 0.6, sv0: 1, fq: 0.001, fr: 1 },
     warm: 120,
   },
   {
     v: 'rlow',
     name: '観測を信じすぎ',
-    title: '観測の雑音の分散の見積りが本当の 1/100',
+    title: '観測の雑音の分散の見積りが真の値の 1/100',
     vals: { sa: 0.3, v0: 0.6, sv0: 1, fq: 1, fr: 0.01 },
     warm: 120,
   },
   {
     v: 'rhigh',
     name: '観測を疑いすぎ',
-    title: '観測の雑音の分散の見積りが本当の 100 倍',
+    title: '観測の雑音の分散の見積りが真の値の 100 倍',
     vals: { sa: 0.3, v0: 0.6, sv0: 1, fq: 1, fr: 100 },
     warm: 120,
   },

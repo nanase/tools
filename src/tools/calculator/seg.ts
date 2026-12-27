@@ -14,7 +14,7 @@ export const LIT: Readonly<Record<string, string>> = {
   '': '',
 };
 export const SEGS = 'abcdefg';
-/** 幅 1・高さ 1.8 のけたの中の棒。太さ t、少し右へ傾ける */
+/** 幅 1・高さ 1.8 の桁の中の棒。太さ t、少し右へ傾ける */
 export function segPath(s: string, t = 0.15): [number, number][] {
   const g = 0.035,
     h = t / 2,

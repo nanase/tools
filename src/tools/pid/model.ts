@@ -78,7 +78,7 @@ export function simulate({ kp, ki, kd, x0, r, v0, w, al, c = 0 }: In): Sim {
 }
 
 /**
- * 1 ステップずつ進める版（川の枠のライブ）。simulate と同じ式で、目標を途中で変えたり、押したり、PID を切ったりできる。
+ * 1 ステップずつ進める版（川のパネルのライブ）。simulate と同じ式で、目標を途中で変えたり、押したり、PID を切ったりできる。
  * 目標を変えずに N − 1 回 step すると simulate と同じ列になる
  */
 export class Boat {
@@ -94,7 +94,7 @@ export class Boat {
   up = 0;
   ui = 0;
   ud = 0;
-  /** PID の入・切。切ると操作量は 0 */
+  /** PID のオン・オフ。オフでは操作量は 0 */
   on = true;
 
   constructor(public p: In) {
@@ -108,7 +108,7 @@ export class Boat {
     this.a = this.t = this.integral = this.prev = this.up = this.ui = this.ud = 0;
   }
 
-  /** PID の入・切。入に戻すときは積分を 0 から始め、前回の誤差を今の誤差にそろえる（微分項を跳ねさせない） */
+  /** PID のオン・オフ。オンに戻すときは積分を 0 から始め、前回の誤差を現在の誤差にそろえる（微分項を跳ねさせない） */
   setOn(on: boolean): void {
     if (on && !this.on) {
       this.integral = 0;
@@ -357,23 +357,23 @@ export function tune(p: In): { kp: number; ki: number; kd: number; ok: boolean }
   return { kp: cur[0], ki: cur[1], kd: cur[2], ok: bj < 1e9 };
 }
 
-/** 測り始める出来事: 最初から・目標の変更・押す・PID を入に戻す */
+/** 測り始める操作: 最初から・目標の変更・押す・PID をオンに戻す */
 export type EvKind = 'start' | 'target' | 'push' | 'pid';
 
-/** 整定とみなすまで帯の中に留まる時間 [s] */
+/** 整定とみなすまで許容範囲の中に留まる時間 [s] */
 export const HOLD = 10;
-/** 整定の帯の下限 [m]（押したときのように目標が変わらない出来事でも帯を持たせる） */
+/** 整定の許容範囲の下限 [m]（押したときのように目標が変わらない操作でも幅を持たせる） */
 export const BAND_MIN = 0.5;
 
 export interface Meas {
   kind: EvKind;
-  /** 出来事からの時間 [s] */
+  /** 操作からの時間 [s] */
   dt: number;
-  /** 整定の帯の半幅 [m]（変化幅の 2 %、少なくとも BAND_MIN） */
+  /** 整定の許容範囲の半幅 [m]（変化幅の 2 %、少なくとも BAND_MIN） */
   band: number;
-  /** 整定時間（帯に入って HOLD 秒留まったときの、入った時刻）。求まらなければ null */
+  /** 整定時間（許容範囲に入って HOLD 秒留まったときの、入った時刻）。求まらなければ null */
   ts: number | null;
-  /** 立ち上がり時間（10 %→90 %）・オーバーシュート [%]・ピーク時刻。目標が 1 m 以上動いた出来事だけ */
+  /** 立ち上がり時間（10 %→90 %）・オーバーシュート [%]・ピーク時刻。目標が 1 m 以上動いた操作だけ */
   tr: number | null;
   os: number | null;
   tp: number | null;
@@ -384,8 +384,8 @@ export interface Meas {
 }
 
 /**
- * 出来事からの応答を 1 ステップずつ測る（川の枠の計算結果）。
- * 目標が動いた出来事では、出来事の時の位置から目標への変化を 0→1 として立ち上がりと行き過ぎを測る
+ * 操作からの応答を 1 ステップずつ測る（川のパネルの計算結果）。
+ * 目標が動いた操作では、操作したときの位置から目標への変化を 0→1 として立ち上がりと行き過ぎを測る
  */
 export class Meter {
   private kind: EvKind = 'start';

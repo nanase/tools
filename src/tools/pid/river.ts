@@ -221,7 +221,7 @@ export class RiverFig {
     g.stroke();
   }
 
-  /** 流れの速さと向きの札。右端の x を返す */
+  /** 流れの速さと向きのラベル。右端の x を返す */
   private flowLabel(g: CanvasRenderingContext2D, w: number): number {
     const v = `${Math.abs(w).toFixed(1)} m/s`,
       s = Math.abs(w) < 1e-9 ? '流れ 0 m/s' : w < 0 ? `◀ 流れ ${v}` : `流れ ${v} ▶`;
@@ -239,7 +239,7 @@ export class RiverFig {
     return 6 + width;
   }
 
-  /** 出発・目標・ボートの位置を目盛りへ下ろす線。flowR は流れの札の右端 */
+  /** 出発・目標・ボートの位置を目盛りへ下ろす線。flowR は流れのラベルの右端 */
   private lines(g: CanvasRenderingContext2D, f: Frame, flowR: number): void {
     const { W, H, col: c } = this,
       { y1, yc } = rows(H),
@@ -247,7 +247,7 @@ export class RiverFig {
       rx = this.px(f.r),
       by = yc + BUOY_DY,
       lw = f.grab || f.hot ? 2.2 : 1.5,
-      /* 札と重なる目標の線と文字は、札の下から始める */
+      /* ラベルと重なる目標の線と文字は、ラベルの下から始める */
       top = rx < flowR + 4 ? 28 : 4;
     /* 出発と目標が重なるときは、目標の線だけにする */
     const sx = this.px(f.x0);
@@ -267,7 +267,7 @@ export class RiverFig {
     this.text(g, 'r', rx + (left ? -6 : 6), top + 13, red);
   }
 
-  /** P・I・D などの矢印。ボートの上に積み、長さは飽和する目盛り。ボートが図の外なら端に印を出す */
+  /** P・I・D などの矢印。ボートの上に積み、長さは飽和する目盛り。ボートが図の外なら端にマークを出す */
   private forces(g: CanvasRenderingContext2D, f: Frame): void {
     const { W, H, col: c } = this,
       { yc } = rows(H),
@@ -293,7 +293,7 @@ export class RiverFig {
     }
   }
 
-  /** 縦の線。水の模様に紛れないよう、地の色で縁を取る */
+  /** 縦の線。水の模様に紛れないよう、背景色で縁を取る */
   private line(
     g: CanvasRenderingContext2D,
     x: number,
@@ -329,7 +329,7 @@ export class RiverFig {
     this.edged(g, col);
   }
 
-  /** 今の図形を、地の色の縁を付けて塗る */
+  /** 今の図形を、背景色の縁を付けて塗る */
   private edged(g: CanvasRenderingContext2D, col: string): void {
     g.strokeStyle = this.col['--surface'];
     g.lineWidth = 3;

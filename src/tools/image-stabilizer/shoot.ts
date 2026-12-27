@@ -10,7 +10,7 @@ export class Shoot {
   /** 焦点距離 [mm] と、露光の長さ [s] */
   f = F.v;
   te = TE.v;
-  /** 補正の入り切り */
+  /** 補正のオン・オフ */
   on = true;
   method: Method = 'lens';
   kind: Case = 'hand';

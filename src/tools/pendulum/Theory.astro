@@ -19,11 +19,11 @@ const Jl =
 const Mm = `<mrow><mo stretchy="false">(</mo>${Me}<mo>+</mo><mi>m</mi><mo stretchy="false">)</mo></mrow>`;
 ---
 <h3>台車と振子</h3>
-<p>レールの上を動く台車に軸を付け、振子を下げます。ラグランジュの方程式から、次の運動方程式が出ます<Cite n={1} />。</p>
+<p>レールの上を動く台車に軸を付け、振子を下げます。ラグランジュの方程式から、次の運動方程式が得られます<Cite n={1} />。</p>
 <dl class="syms">
   <dt><math><mi>M</mi></math></dt><dd>台車の質量</dd>
   <dt><math><mi>m</mi></math></dt><dd>振子の質量</dd>
-  <dt><math><mi>l</mi></math></dt><dd>軸から振子の重心まで</dd>
+  <dt><math><mi>l</mi></math></dt><dd>軸から振子の重心までの距離</dd>
   <dt><math><mi>J</mi></math></dt><dd>振子の重心まわりの慣性モーメント</dd>
   <dt><math><mi>x</mi></math></dt><dd>台車の位置。右が正</dd>
   <dt><math><mi>θ</mi></math></dt><dd>振子の角度。真上から測り、先端が右へ傾くと正</dd>
@@ -37,7 +37,7 @@ const Mm = `<mrow><mo stretchy="false">(</mo>${Me}<mo>+</mo><mi>m</mi><mo stretc
 </div>
 
 <h3>駆動</h3>
-<p>台車は DC モータが減速の歯車とピニオンで動かします。巻線のインダクタンスを無視すると、電圧 <math><mi>V</mi></math> から力 <math><mi>F</mi></math> を下の式で求めます。</p>
+<p>台車は DC モータが減速機とピニオンを介して動かします。巻線のインダクタンスを無視すると、電圧 <math><mi>V</mi></math> から力 <math><mi>F</mi></math> を下の式で求めます。</p>
 <ul class="tl">
   <li>逆起電力は速さに比例する制動として働く</li>
   <li>回転子の慣性は台車の質量に足した等価質量 <math><msub><mi>M</mi><mi mathvariant="normal">e</mi></msub></math> として入る</li>
@@ -48,10 +48,10 @@ const Mm = `<mrow><mo stretchy="false">(</mo>${Me}<mo>+</mo><mi>m</mi><mo stretc
   <math display="block" set:html={`<mi>β</mi><mo>=</mo>${fracRow(`<msubsup><mi>K</mi><mi mathvariant="normal">g</mi><mn>2</mn></msubsup><msubsup><mi>k</mi><mi mathvariant="normal">t</mi><mn>2</mn></msubsup>`, `${symUp('R', 'm')}<msup><mi>r</mi><mn>2</mn></msup>`)}`} />
   <math display="block" set:html={`${Me}<mo>=</mo><mi>M</mi><mo>+</mo>${fracRow(`<msubsup><mi>K</mi><mi mathvariant="normal">g</mi><mn>2</mn></msubsup>${symUp('J', 'm')}`, '<msup><mi>r</mi><mn>2</mn></msup>')}`} />
 </div>
-<p>入力 <math><mi>u</mi></math> は電圧か力です。力で駆動するときは <math><mi>F</mi><mo>=</mo><mi>u</mi></math> です。どちらも入力は上限で切ります。</p>
+<p>入力 <math><mi>u</mi></math> は電圧か力です。力で駆動するときは <math><mi>F</mi><mo>=</mo><mi>u</mi></math> です。どちらも入力は上限で制限します。</p>
 
-<h3>線形の模型</h3>
-<p>真上（<math><mi>θ</mi><mo>=</mo><mn>0</mn></math>）の近くで <math><mi>sin</mi><mo>⁡</mo><mi>θ</mi><mo>≈</mo><mi>θ</mi></math>、<math><mi>cos</mi><mo>⁡</mo><mi>θ</mi><mo>≈</mo><mn>1</mn></math> とし、<math><msup><mover><mi>θ</mi><mo>˙</mo></mover><mn>2</mn></msup></math> とクーロン摩擦を落とします。すると、状態 <math><mi mathvariant="bold">x</mi><mo>=</mo><msup><mrow><mo stretchy="false">[</mo><mi>x</mi><mspace width="0.3em"/><mi>θ</mi><mspace width="0.3em"/><mover><mi>x</mi><mo>˙</mo></mover><mspace width="0.3em"/><mover><mi>θ</mi><mo>˙</mo></mover><mo stretchy="false">]</mo></mrow><mi mathvariant="normal">T</mi></msup></math> の線形の模型になります<Cite n={1} />。</p>
+<h3>線形モデル</h3>
+<p>真上（<math><mi>θ</mi><mo>=</mo><mn>0</mn></math>）の近くで <math><mi>sin</mi><mo>⁡</mo><mi>θ</mi><mo>≈</mo><mi>θ</mi></math>、<math><mi>cos</mi><mo>⁡</mo><mi>θ</mi><mo>≈</mo><mn>1</mn></math> とし、<math><msup><mover><mi>θ</mi><mo>˙</mo></mover><mn>2</mn></msup></math> とクーロン摩擦を落とします。すると、状態 <math><mi mathvariant="bold">x</mi><mo>=</mo><msup><mrow><mo stretchy="false">[</mo><mi>x</mi><mspace width="0.3em"/><mi>θ</mi><mspace width="0.3em"/><mover><mi>x</mi><mo>˙</mo></mover><mspace width="0.3em"/><mover><mi>θ</mi><mo>˙</mo></mover><mo stretchy="false">]</mo></mrow><mi mathvariant="normal">T</mi></msup></math> の線形モデルになります<Cite n={1} />。</p>
 <div class="eqs">
   <math display="block"><mover><mi mathvariant="bold">x</mi><mo>˙</mo></mover><mo>=</mo><mi>A</mi><mi mathvariant="bold">x</mi><mo>+</mo><mi>B</mi><mi>u</mi></math>
   <math display="block" set:html={`<mi>A</mi><mo>=</mo>${mat([
@@ -68,7 +68,7 @@ const Mm = `<mrow><mo stretchy="false">(</mo>${Me}<mo>+</mo><mi>m</mi><mo stretc
 <p><math><mi>A</mi></math> の固有値のうち正の 1 つ <math><msub><mi>p</mi><mi>+</mi></msub></math> が、振子が倒れていく速さです。これが開ループの不安定な極です。台車が振子よりずっと重く <math><mi>J</mi><mo>=</mo><mn>0</mn></math> なら、<math><msqrt><mrow><mi>g</mi><mo>/</mo><mi>l</mi></mrow></msqrt></math> に近づきます。固有値はヘッセンベルク化と QR 法で求めます<Cite n={2} />。</p>
 
 <h3>状態フィードバック</h3>
-<p>入力 1 つで 4 つの状態をすべて動かせる（可制御）のは、可制御性行列 <math><mi mathvariant="script">C</mi></math> の階数が 4 のときです<Cite n={1} />。振子と台車ではいつも可制御です。そのため、状態フィードバック <math><mi>u</mi><mo>=</mo><mo>−</mo><mi>K</mi><mi mathvariant="bold">x</mi></math> によって閉ループの極、つまり <math><mi>A</mi><mo>−</mo><mi>B</mi><mi>K</mi></math> の固有値をどこへでも置けます。</p>
+<p>入力 1 つで 4 つの状態をすべて動かせる（可制御）のは、可制御性行列 <math><mi mathvariant="script">C</mi></math> の階数が 4 のときです<Cite n={1} />。振子と台車では常に可制御です。そのため、状態フィードバック <math><mi>u</mi><mo>=</mo><mo>−</mo><mi>K</mi><mi mathvariant="bold">x</mi></math> によって閉ループの極、つまり <math><mi>A</mi><mo>−</mo><mi>B</mi><mi>K</mi></math> の固有値をどこへでも置けます。</p>
 <figure class="fig">
   <svg viewBox="0 0 360 122" width="360" role="img" aria-label="状態フィードバックのブロック線図。入力 u が台車と振子に入り、出てきた状態 x に −K を掛けて入力 u に戻す">
     <rect class="b" x="120" y="10" width="140" height="54" rx="3" />
@@ -150,9 +150,9 @@ const Mm = `<mrow><mo stretchy="false">(</mo>${Me}<mo>+</mo><mi>m</mi><mo stretc
   <math display="block" set:html={`<mi>K</mi><mo>=</mo><mo>−</mo><mrow><mo>[</mo><msub><mi>K</mi><mrow><mi mathvariant="normal">P</mi><mi>θ</mi></mrow></msub>${symUp('K', 'Px')}<mspace width="0.6em"/><msub><mi>K</mi><mrow><mi mathvariant="normal">P</mi><mi>θ</mi></mrow></msub><mspace width="0.6em"/><msub><mi>K</mi><mrow><mi mathvariant="normal">P</mi><mi>θ</mi></mrow></msub>${symUp('K', 'Dx')}<mspace width="0.6em"/><msub><mi>K</mi><mrow><mi mathvariant="normal">D</mi><mi>θ</mi></mrow></msub><mo>]</mo></mrow><mspace width="1em"/><mtext>（積分なし）</mtext>`} />
 </div>
 
-<h3>今の値を代入した式</h3>
+<h3>現在の値を代入した式</h3>
 <div class="eqs">
-  <div class="subst" id="subst" role="group" aria-label="今の値を代入した線形の模型とゲイン"></div>
+  <div class="subst" id="subst" role="group" aria-label="現在の値を代入した線形モデルとゲイン"></div>
 </div>
 
 <h3>振り上げ</h3>
@@ -162,12 +162,12 @@ const Mm = `<mrow><mo stretchy="false">(</mo>${Me}<mo>+</mo><mi>m</mi><mo stretc
   <math display="block" set:html={`<mi>E</mi><mo>=</mo>${fracRow('<mn>1</mn>', '<mn>2</mn>')}${Jl}<msup>${d('θ')}<mn>2</mn></msup><mo>+</mo><mi>m</mi><mi>g</mi><mi>l</mi><mo stretchy="false">(</mo><mi>cos</mi><mo>⁡</mo><mi>θ</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo>`} />
   <math display="block" set:html={`${fracRow('<mi>d</mi><mi>E</mi>', '<mi>d</mi><mi>t</mi>')}<mo>=</mo><mo>−</mo><mi>m</mi><mi>l</mi>${d('θ')}<mi>cos</mi><mo>⁡</mo><mi>θ</mi>${dd('x')}<mo>−</mo>${symUp('b', 'p')}<msup>${d('θ')}<mn>2</mn></msup>`} />
 </div>
-<h4>このツールで足したこと</h4>
-<p>この式に、このツールで次の 4 つを足しています。</p>
+<h4>このツールで追加したこと</h4>
+<p>この式に、このツールで次の 4 つを追加しています。</p>
 <ol class="tl">
   <li>目標を直立より少し上の <math><msub><mi>E</mi><mn>0</mn></msub><mo>=</mo><mn>0.05</mn><mi>m</mi><mi>g</mi><mi>l</mi></math> にする</li>
   <li><math><mi>s</mi><mo>=</mo><mo stretchy="false">(</mo><mover><mi>θ</mi><mo>˙</mo></mover><mo>/</mo><msub><mi>ω</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mi>cos</mi><mo>⁡</mo><mi>θ</mi></math> が小さい間、つまり直立の近くでは、加速を <math><mo stretchy="false">|</mo><mi>s</mi><mo stretchy="false">|</mo></math> に比例して弱める。下限は 0.2</li>
-  <li>台車をレールの中央へ寄せる項を足す。固有角周波数は 1.5 rad/s</li>
+  <li>台車をレールの中央へ寄せる項を加える。固有角周波数は 1.5 rad/s</li>
   <li>加速度から入力へ直すときに、逆起電力と台車の摩擦を補う</li>
 </ol>
 <div class="eqs">
@@ -196,7 +196,7 @@ const Mm = `<mrow><mo stretchy="false">(</mo>${Me}<mo>+</mo><mi>m</mi><mo stretc
   <math display="block" set:html={`<mi>H</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo>${fracRow('<msubsup><mi>ω</mi><mi mathvariant="normal">f</mi><mn>2</mn></msubsup><mi>s</mi>', '<msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mi>ζ</mi><msub><mi>ω</mi><mi mathvariant="normal">f</mi></msub><mi>s</mi><mo>+</mo><msubsup><mi>ω</mi><mi mathvariant="normal">f</mi><mn>2</mn></msubsup>')}`} />
   <math display="block" set:html={`<mi>s</mi><mo>←</mo>${fracRow('<mn>2</mn>', '<msub><mi>T</mi><mi mathvariant="normal">s</mi></msub>')}${fracRow('<mn>1</mn><mo>−</mo><msup><mi>z</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup>', '<mn>1</mn><mo>+</mo><msup><mi>z</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup>')}`} />
 </div>
-<p>制御器は連続時間の線形の模型で設計します。そのため、制御周期が長いほど、またフィルタの遅れが大きいほど、設計した閉ループの極からずれて、ついには倒れます。</p>
+<p>制御器は連続時間の線形モデルで設計します。そのため、制御周期が長いほど、またフィルタの遅れが大きいほど、設計した閉ループの極からずれて、ついには倒れます。</p>
 
 <h3>運動の計算</h3>
 <ul class="tl">
@@ -211,7 +211,7 @@ const Mm = `<mrow><mo stretchy="false">(</mo>${Me}<mo>+</mo><mi>m</mi><mo stretc
   <math display="block" set:html={`<mi mathvariant="bold">M</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo>${mat([[`${Me}<mo>+</mo><mi>m</mi>`, '<mi>m</mi><mi>l</mi><mi>cos</mi><mo>⁡</mo><mi>θ</mi>'], ['<mi>m</mi><mi>l</mi><mi>cos</mi><mo>⁡</mo><mi>θ</mi>', '<mi>J</mi><mo>+</mo><mi>m</mi><msup><mi>l</mi><mn>2</mn></msup>']])}`} />
 </div>
 <h4>整定時間</h4>
-<p>振り上げて切り替えた、押した、初めの状態から離した、のどれかの後に、角度 ±1° と位置 ±10 mm の範囲に入って 1 s 留まるまでの時間です。</p>
+<p>振り上げて切り替えた、押した、初期状態から離した、のどれかの後に、角度 ±1° と位置 ±10 mm の範囲に入って 1 s 留まるまでの時間です。</p>
 
 <h3>教材の値</h3>
 <p>教材の値は次の 2 つから取りました。</p>
@@ -223,7 +223,7 @@ const Mm = `<mrow><mo stretchy="false">(</mo>${Me}<mo>+</mo><mi>m</mi><mo stretc
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">
-  <li>振り上げに足した 4 つの工夫とその値</li>
+  <li>振り上げに追加した 4 つの工夫とその値</li>
   <li>クーロン摩擦の初期値</li>
   <li>速度のフィルタの遮断周波数の初期値。Quanser の SIP の設定は 10 Hz</li>
   <li>PID と極配置の初期値</li>
@@ -233,7 +233,7 @@ const Mm = `<mrow><mo stretchy="false">(</mo>${Me}<mo>+</mo><mi>m</mi><mo stretc
 
 <h3>出典</h3>
 <Refs>
-  <Ref for="台車と振子の模型、可制御性、状態フィードバック、LQR">K. J. Åström and R. M. Murray, <a href="https://fbswiki.org/wiki/index.php/Feedback_Systems:_An_Introduction_for_Scientists_and_Engineers" target="_blank" rel="noopener">Feedback Systems: An Introduction for Scientists and Engineers</a>, 2nd ed., Princeton University Press, 2021</Ref>
+  <Ref for="台車と振子のモデル、可制御性、状態フィードバック、LQR">K. J. Åström and R. M. Murray, <a href="https://fbswiki.org/wiki/index.php/Feedback_Systems:_An_Introduction_for_Scientists_and_Engineers" target="_blank" rel="noopener">Feedback Systems: An Introduction for Scientists and Engineers</a>, 2nd ed., Princeton University Press, 2021</Ref>
   <Ref for="固有値を求めるヘッセンベルク化と QR 法">W. H. Press et al., <i>Numerical Recipes in C</i>, 2nd ed., Cambridge University Press, 1992, 11.5・11.6 節</Ref>
   <Ref for="アッカーマンの式、極配置">K. Ogata, <i>Modern Control Engineering</i>, 5th ed., Prentice Hall, 2010</Ref>
   <Ref for="LQR">R. E. Kalman, “Contributions to the theory of optimal control,” <i>Boletín de la Sociedad Matemática Mexicana</i>, vol. 5, pp. 102–119, 1960</Ref>
