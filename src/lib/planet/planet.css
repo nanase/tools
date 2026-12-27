@@ -31,7 +31,7 @@
 .pn-view.nogl canvas{visibility:hidden}
 #pc,#ac{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #pc.drag,#ac.drag{cursor:grabbing}
-.pn-strip{aspect-ratio:8/1;margin-top:10px}
+.pn-strip{aspect-ratio:8/1;margin-top:2px}
 .pn-allv{aspect-ratio:2/1}
 @media (--max-640){.pn-view{aspect-ratio:3/2}.pn-strip{aspect-ratio:7/2}.pn-allv{aspect-ratio:1/1}}
 .pn-lab{position:absolute;left:10px;top:8px;font:500 11.5px/1.45 var(--mono);color:var(--vf-ink);text-shadow:0 0 3px #000,0 0 6px #000;pointer-events:none}

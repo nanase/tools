@@ -39,7 +39,7 @@
 }
 
 /* 比較 */
-.rz-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rz-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 2px}
 .rz-grid[hidden]{display:none}
 @media (--max-760){.rz-grid{grid-template-columns:minmax(0,1fr)}}
 .rz-cell{min-width:0}

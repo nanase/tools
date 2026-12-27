@@ -1,5 +1,5 @@
 /* 惑星の図・空の絵・断面図。上の 2 つを並べ、下に断面図を置く */
-.sky-figs{display:grid;gap:10px;min-width:0;grid-template-columns:calc(392px + var(--pnl-x)) minmax(0,1fr)}
+.sky-figs{display:grid;gap:2px;min-width:0;grid-template-columns:calc(392px + var(--pnl-x)) minmax(0,1fr)}
 .sky-figs canvas{display:block;width:100%}
 .sky-globe{height:392px;background:var(--vf-black);cursor:grab;touch-action:none}
 .sky-globe:active{cursor:grabbing}
@@ -57,7 +57,7 @@
   .sky-lights{gap:10px}
 }
 @media (--max-620){
-  .sky-figs{grid-template-columns:minmax(0,1fr);gap:7px}
+  .sky-figs{grid-template-columns:minmax(0,1fr)}
   .sky-globe{height:228px}
   .sky-photo{height:236px}
   .sky-sec{height:128px}

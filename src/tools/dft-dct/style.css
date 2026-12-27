@@ -50,6 +50,9 @@
   .dct-row{padding-right:0}
   :is(.dct-cap-b,.dct-tools){padding-left:0}
   .dct-cap-a{display:block}
+  /* 写真と変換結果の間だけを 2px に詰める。伸びた 3px は下の余白から引き、層の見本と操作は動かさない */
+  .dct-stage:not(.fs-on) .dct-pic{margin:0 -3px -3px 0}
+  .dct-stage:not(.fs-on) .dct-res{margin:0 0 -3px -3px}
   .dct-tools{align-content:start;gap:8px;padding-top:2px}
   .dct-use{flex:0 0 100%}
   .dct-note{order:9}

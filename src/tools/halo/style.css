@@ -98,16 +98,16 @@
 /* 写真と比べる */
 .phs{display:grid;gap:16px}
 .ph-pick{display:flex;flex-wrap:wrap;gap:4px}
-.ph-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ph-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 2px}
 .ph-pair figure{margin:0;min-width:0}
 .ph-pair img,.ph-pair canvas{display:block;width:100%;height:auto;background:var(--vf-black)}
 .ph-sim canvas{height:auto}
 .ph-pair figcaption{margin-top:4px;color:var(--ink-3);font-size:12.5px;line-height:1.6}
-.ph-pair figure:first-child figcaption{padding-left:var(--pnl-x)}
-.ph-pair figure:last-child figcaption{padding-right:var(--pnl-x)}
+.ph-pair figure:first-child figcaption{padding-inline:var(--pnl-x) 4px}
+.ph-pair figure:last-child figcaption{padding-inline:4px var(--pnl-x)}
 @media (--max-640){
   .ph-pair{grid-template-columns:minmax(0,1fr)}
-  .ph-pair figure figcaption{padding-inline:var(--pnl-x)}
+  .ph-pair figure:nth-child(n) figcaption{padding-inline:var(--pnl-x)}
 }
 .ph-meta{margin:0;color:var(--ink-2);font-size:13px;line-height:1.7}
 
