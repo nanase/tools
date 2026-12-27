@@ -79,7 +79,7 @@ function setList(r: Res, list: Found[], run: Run): void {
   r.sel = Math.max(0, i);
 }
 
-/** Worker の知らせを反映する */
+/** Worker からのメッセージを反映する */
 export function apply(rs: Results, d: FromWorker, run: Run): void {
   if (d.k === 'x') {
     halt(rs, 'err', run);

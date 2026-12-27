@@ -65,7 +65,7 @@ const sel = $<HTMLSelectElement>('#t5-cir');
 const fig = $('#t5-fig'),
   msg = $('#t5-msg'),
   rigBox = $('#t5-rig');
-/** 3D の図を描けない間は、平面の回路図を使う */
+/** 立体図を描けない間は、平面の回路図を使う */
 let flat = false;
 const rig = new Rig(rigBox, FRAME, {
   speed: pxPerSec,
@@ -78,8 +78,8 @@ const rig = new Rig(rigBox, FRAME, {
   fail: (e) =>
     setFlat(
       isUnsupportedGL(e)
-        ? 'このブラウザでは WebGL2 が使えないため、平面の回路図を表示しています。'
-        : '3D の図を準備できなかったため、平面の回路図を表示しています。',
+        ? 'このブラウザでは WebGL2 を使えないため、平面の回路図を表示しています。'
+        : '立体図を準備できなかったため、平面の回路図を表示しています。',
     ),
 });
 /** 図の中でフォーカスのある所（つまみ・ボタン・図そのもの）のセレクタ。図の外なら null */

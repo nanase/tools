@@ -26,7 +26,7 @@ export const R_DEF: ParamDef = {
   nm: 'R',
   sym: '<i>R</i>',
   name: '抵抗値',
-  sub: '色の並びに直す値',
+  sub: 'カラーコードに変換する値',
   unit: 'Ω',
   min: LO,
   max: HI,
@@ -36,6 +36,6 @@ export const R_DEF: ParamDef = {
   sig: 6,
   format: { text: (v) => fmt(v, 'Ω', 6) },
   fix: (v) => [v, ''],
-  bad: '読めない値です（例 4.7k・4k7・4R7・1M）',
+  bad: '数値を入力してください（例: 4.7k・4k7・4R7・1M）。',
   ...seriesPatch(STEP_SERIES_INIT),
 };

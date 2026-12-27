@@ -6,9 +6,9 @@
 
 /* 記号の列（R_min が入る幅） */
 .a-in .prow{--sw:2.2rem}
-/* 項目名: 取っておく高さを枠の幅で測るため、名前の欄を幅いっぱいにする */
+/* 項目名: 確保する高さをパネルの幅で測るため、名前の欄を幅いっぱいにする */
 .a-in .c-name>.pn{flex-grow:1}
-/* 狭い枠では記号と値の欄を詰め、項目名が 1 文字ずつ折り返さないようにする */
+/* 狭いパネルでは記号と値の欄を詰め、項目名が 1 文字ずつ折り返さないようにする */
 @container (max-width:400px){.a-in .prow{--sw:2rem;--fw:132px}}
 /* 追加欄: 入力欄 | ＋追加（数値欄と同じ高さ） */
 .exf{display:grid;grid-template-columns:minmax(0,1fr) auto;height:30px;border:1px solid var(--line-2);border-radius:4px;background:var(--inset);overflow:hidden}
@@ -66,7 +66,7 @@ button.cr:focus-visible{outline-offset:-2px}
 }
 .empty-c{padding:6px 0;font-size:13.5px;color:var(--ink-3)}
 
-/* 組み合わせの回路（計算結果の下）。枠の大きさは本数・つなぎ方によらず同じ */
+/* 組み合わせの回路（計算結果の下）。図の領域の大きさは本数・つなぎ方によらず同じ */
 .cmb-w{padding:10px 0 2px;border-top:1px solid var(--line)}
 .cmb-w .sch{max-width:none}
 
