@@ -50,7 +50,7 @@ const prm = (k: string) => {
         <div class="ptab">
           <ChoiceRow k="pre" name="プリセット" sub="よく使う配置" choices={PRESETS.map((p) => [p.v, p.name, p.t] as const)} value={PRESET0} layout="chips" />
           {SEL.map((d) => <ParamRow d={d} />)}
-          <ChoiceRow k="km" sym="<i>k</i>" nm="k" name="利得" sub="H(z) に掛ける定数。1 なら振幅は線の長さの積の比そのもの" choices={GAINS} value={GAIN0} />
+          <ChoiceRow k="km" sym="<i>k</i>" nm="k" name="利得" sub="H(z) に掛ける定数。1 なら振幅は零点までの長さの積 ÷ 極までの長さの積" choices={GAINS} value={GAIN0} />
         </div>
         <More id="g-z"><div class="ptab"><ParamRow d={prm('fs')} /></div></More>
       </Panel>
@@ -129,8 +129,8 @@ const prm = (k: string) => {
         <div class="geq" id="geo-eq"></div>
         <div class="stw pz-sc">
           <table class="stab gtab" id="geo-tab">
-            <caption class="sr">e の jω 乗から各根への線の長さと角度</caption>
-            <thead><tr><th scope="col">根</th><th scope="col">位置</th><th scope="col">長さ <i>d</i></th><th scope="col">角度 <i>φ</i></th></tr></thead>
+            <caption class="sr">e の jω 乗から極と零点への線の長さと角度</caption>
+            <thead><tr><th scope="col">点</th><th scope="col">位置</th><th scope="col">長さ <i>d</i></th><th scope="col">角度 <i>φ</i></th></tr></thead>
             <tbody></tbody>
           </table>
         </div>

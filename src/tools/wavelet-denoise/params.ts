@@ -59,7 +59,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     nm: '残す',
     sym: '',
     name: '残す係数',
-    sub: '信号のサンプル数に対する、残す係数の割合。どの基底でも同じ数を残す',
+    sub: '信号のサンプル数に対する、残す係数の割合。どの変換でも同じ数を残す',
     unit: '%',
     min: 0.5,
     max: 30,
@@ -88,12 +88,12 @@ export const NOISE: Opt = [
 ];
 export const RULE: Opt = [
   ['universal', 'VisuShrink', '普遍閾値 σ√(2 ln N)。全段で 1 つ'],
-  ['sure', 'SureShrink', '段ごとに SURE が最小の閾値'],
+  ['sure', 'SureShrink', '段ごとに誤差の推定値（SURE）が最小の閾値'],
   ['bayes', 'BayesShrink', '段ごとに σ²/σX'],
 ];
 export const SHRINK: Opt = [
   ['hard', 'ハード', '閾値より小さい係数を 0 に'],
-  ['soft', 'ソフト', 'さらに残す係数を λ だけ 0 へ'],
+  ['soft', 'ソフト', '残す係数も閾値の分だけ 0 に近づける'],
 ];
 export const SIGMA: Opt = [
   ['global', '最も細かい段', '最も細かい段の係数の中央値から 1 つ'],
@@ -101,7 +101,7 @@ export const SIGMA: Opt = [
 ];
 export const SPIN: Opt = [
   ['1', 'なし'],
-  ['8', '8 回', '0〜7 点ずらして除き、戻した平均'],
+  ['8', '8 回', '0〜7 サンプルずらして雑音を除き、位置を戻して平均'],
 ];
 export const WAV: Opt = [
   ['haar', 'Haar', '長さ 2 の階段の波'],

@@ -99,7 +99,7 @@ ${part(0)}
     <math display="block"><msup><mi>r</mi><mi>n</mi></msup><mi>cos</mi><mi>θ</mi><mi>n</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup data-k="a"><mi>a</mi><mi>n</mi></msup><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup data-k="q"><mover><mi>a</mi><mo>¯</mo></mover><mi>n</mi></msup><mspace width="1.2em"/><mo>⟷</mo><mspace width="1.2em"/><mi>X</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow><mrow data-k="a"><mn>1</mn><mo>−</mo><mi>a</mi><msup><mi>z</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></mfrac><mo>+</mo><mfrac><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow><mrow data-k="q"><mn>1</mn><mo>−</mo><mover><mi>a</mi><mo>¯</mo></mover><msup><mi>z</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></mfrac></math>
     <span class="zn">ā は a の共役（実軸で折り返した点）です。極は a と ā の 2 つです${rf(1)}。</span>
   </div>
-  <p class="take">実数の振動 rⁿcos θn は逆向きに回る共役な 2 本の点の列を半分ずつ足したものです。極や零点が実軸を挟んで対になるのはこのためです。</p>
+  <p class="take">実数の振動 rⁿcos θn は逆向きに回る共役な 2 本の点の列をそれぞれ 1/2 倍して足したものです。極や零点が実軸を挟んで対になるのはこのためです。</p>
 </section>
 
 ${part(1)}
@@ -138,7 +138,7 @@ ${part(1)}
   <p class="live" id="q5t"></p>
   <div class="eq">
     <math display="block"><mi>z</mi><mo>=</mo><msup><mi>e</mi><mrow><mi>j</mi><mi>ω</mi><mi>T</mi></mrow></msup><mo>=</mo><msup><mi>e</mi><mrow><mi>j</mi><mn>2</mn><mi>π</mi><mi data-k="f">f</mi><mo>/</mo><msub><mi>f</mi><mi>s</mi></msub></mrow></msup><mspace width="1.4em"/><msup><mi>e</mi><mrow><mi>j</mi><mn>2</mn><mi>π</mi><mo>(</mo><mi>f</mi><mo>+</mo><msub><mi>f</mi><mi>s</mi></msub><mo>)</mo><mo>/</mo><msub><mi>f</mi><mi>s</mi></msub></mrow></msup><mo>=</mo><msup><mi>e</mi><mrow><mi>j</mi><mn>2</mn><mi>π</mi><mi>f</mi><mo>/</mo><msub><mi>f</mi><mi>s</mi></msub></mrow></msup><mo>·</mo><msup data-k="T"><mi>e</mi><mrow><mi>j</mi><mn>2</mn><mi>π</mi></mrow></msup><mo>=</mo><msup><mi>e</mi><mrow><mi>j</mi><mn>2</mn><mi>π</mi><mi>f</mi><mo>/</mo><msub><mi>f</mi><mi>s</mi></msub></mrow></msup></math>
-    <span class="zn">fs = 1/T はサンプリング周波数、ω = 2πf です${rf(2)}。cos の波は e<sup>jωt</sup> と e<sup>−jωt</sup> を半分ずつ足したものなので、s も z も上下の 2 点になります（問い 3）。サンプル列の音は窓付き sinc で連続の音に戻して鳴らします。</span>
+    <span class="zn">fs = 1/T はサンプリング周波数、ω = 2πf です${rf(2)}。cos の波は e<sup>jωt</sup> と e<sup>−jωt</sup> をそれぞれ 1/2 倍して足したものなので、s も z も上下の 2 点になります（問い 3）。サンプル列の音は窓付き sinc で連続の音に戻して鳴らします。</span>
   </div>
   <p class="take">f が fs 増えるごとに z は単位円を 1 周して同じ点に戻ります。単位円は s 平面の虚軸を巻き付けたものです。</p>
 </section>
@@ -154,9 +154,9 @@ ${part(2)}
   <p class="live" id="q6t"></p>
   <div class="eq">
     <math display="block"><msup data-k="d1"><mi>z</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>X</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><munder><mo>∑</mo><mi>n</mi></munder><mi>x</mi><mo>[</mo><mi>n</mi><mo>]</mo><msup data-k="d1"><mi>z</mi><mrow><mo>−</mo><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow></msup><mo>=</mo><munder><mo>∑</mo><mi>n</mi></munder><mi>x</mi><mo>[</mo><mrow data-k="d1"><mi>n</mi><mo>−</mo><mn>1</mn></mrow><mo>]</mo><msup><mi>z</mi><mrow><mo>−</mo><mi>n</mi></mrow></msup></math>
-    <span class="zn">z⁻ⁿ の係数が n 番目の値です。z⁻¹ を掛けるとすべての項の次数が 1 つ上がります${rf(1)}。</span>
+    <span class="zn">z⁻ⁿ の係数が n 番目の値です。z⁻¹ を掛けるとすべての項の z⁻¹ の次数が 1 つ上がります${rf(1)}。</span>
   </div>
-  <p class="take">z⁻¹ を掛けるとすべての項の次数が 1 つ上がり、数列は 1 サンプル遅れます。z⁻¹ は 1 サンプルの遅延素子です。</p>
+  <p class="take">z⁻¹ を掛けるとすべての項の z⁻¹ の次数が 1 つ上がり、数列は 1 サンプル遅れます。z⁻¹ は 1 サンプルの遅延素子です。</p>
 </section>
 
 <section class="ch" id="q7">
@@ -174,7 +174,7 @@ ${part(2)}
   <p class="live" id="q7t"></p>
   <div class="eq">
     <math display="block"><mi>y</mi><mo>[</mo><mi>n</mi><mo>]</mo><mo>=</mo><mi>x</mi><mo>[</mo><mi>n</mi><mo>]</mo><mo>+</mo><mrow data-k="fb"><mi>a</mi><mi>y</mi><mo>[</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>]</mo></mrow><mspace width="1em"/><mo>⟶</mo><mspace width="1em"/><mi>Y</mi><mo>=</mo><mi>X</mi><mo>+</mo><mrow data-k="fb"><mi>a</mi><msup><mi>z</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>Y</mi></mrow><mspace width="1em"/><mo>⟶</mo><mspace width="1em"/><mi>H</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mrow data-k="den"><mn>1</mn><mo>−</mo><mi>a</mi><msup><mi>z</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></mfrac><mo>=</mo><mfrac><mi>z</mi><mrow data-k="den"><mi>z</mi><mo>−</mo><mi>a</mi></mrow></mfrac></math>
-    <span class="zn">H(z) は伝達関数です。分母が 0 になる z = a が極です${rf(4)}。音はノイズをサンプリング周波数 8000 Hz でこの式に通し、膨らむときは上限で止めます。</span>
+    <span class="zn">H(z) は伝達関数です。分母が 0 になる z = a が極です${rf(4)}。音はノイズをサンプリング周波数 8000 Hz でこの式に通し、膨らむときは振幅を上限で抑えます。</span>
   </div>
   <p class="take">出力を戻すと、1 つのインパルスが問い 2 の数列 aⁿ になります。a は伝達関数の極で、|a| &lt; 1 なら数列は 0 に近づきます。</p>
 </section>

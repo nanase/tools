@@ -471,7 +471,7 @@ const S = new ParamGroup<SelKey>(
     const s = polar(p.k, v.r, v.th * D);
     if (p.im === 0 && s.im > 0 && order(pts, p.k) + 1 > MAXO) {
       syncSel();
-      S.note(k, `${KIND[p.k]}は ${MAXO} 個までのため、実軸から動かせません。`, 'er');
+      S.note(k, `実軸から離すと共役の対で 2 個になり、${KIND[p.k]}の上限の ${MAXO} 個を超えるため動かせません。`, 'er');
       return;
     }
     keepDefault(k, v[k]);

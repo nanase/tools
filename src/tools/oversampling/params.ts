@@ -90,8 +90,8 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
 
 export const WAVE_CH: readonly (readonly [WaveId, string] | readonly [WaveId, string, string])[] = [
   ['sine', '正弦波', '倍音のない音'],
-  ['tri', '三角波', '奇数の倍音が速く小さくなる音'],
-  ['square', '矩形波', '奇数の倍音が限りなく続く音'],
+  ['tri', '三角波', '奇数倍音だけで、高い倍音ほど急に弱くなる音'],
+  ['square', '矩形波', '奇数倍音が限りなく続く音'],
   ['pulse', 'パルス波', '1 周期の 1/4 だけ +1 になる波'],
   ['saw', 'のこぎり波', 'すべての倍音が限りなく続く音'],
   ['clip', 'クリップした正弦波', '正弦波を 4 倍に増幅して ±1 でクリップ'],

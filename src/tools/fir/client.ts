@@ -198,9 +198,9 @@ function designNote(): void {
     if (s.method === 'window' && s.win === 'kaiser') parts.push(`β = ${sig(d.beta, 4, true)}`);
     if (s.method !== 'window') parts.push(`Ws/Wp = ${sig(d.ws, 4, true)}`);
   }
-  if (d.fallback) parts.push('誤差が倍精度の丸め誤差に近く Remez 交換が進まないため、最小二乗法の係数です。');
+  if (d.fallback) parts.push('誤差が倍精度の丸め誤差に近く Remez 交換が進まないため、最小二乗法で求めた係数を使用');
   else if (d.iter != null)
-    parts.push(d.converged ? `Remez 交換 ${d.iter} 回` : `Remez 交換が ${d.iter} 回で収束しません`);
+    parts.push(d.converged ? `Remez 交換 ${d.iter} 回` : `Remez 交換が ${d.iter} 回では収束せず`);
   if (d.iter != null && !d.converged) er = true;
   let tail = '';
   if (s.auto && d.capped) {

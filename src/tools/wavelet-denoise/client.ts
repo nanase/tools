@@ -210,7 +210,7 @@ function heads(): void {
   const dn = S.mode === 'dn';
   for (const [k, h] of [
     ['b', dn ? (S.set.noise === 'none' ? '処理の前' : '雑音入り') : '原音'],
-    ['a', dn ? '除いた後' : `圧縮後（${BASES.find((b) => b[0] === S.basis)?.[1]}）`],
+    ['a', dn ? '雑音除去後' : `圧縮後（${BASES.find((b) => b[0] === S.basis)?.[1]}）`],
   ]) {
     txt(`#sc-h${k}`, h);
     $(`#sc-s${k}`).setAttribute('aria-label', `${h}のスカログラム`);
@@ -245,7 +245,7 @@ function show(): void {
       '#pr-out',
       (none
         ? m('取り除いた成分', fx(ampDbPlus(rms(d.removed), 1e-12)), 'dBFS', true)
-        : m('除いた後の SN 比', fx(d.snrOut), 'dB', true) + m('改善', fx(d.snrOut - d.snrIn), 'dB')) +
+        : m('雑音除去後の SN 比', fx(d.snrOut), 'dB', true) + m('改善', fx(d.snrOut - d.snrIn), 'dB')) +
         m('残した係数', pct(d.kept / d.total), '%'),
     );
     html('#pr-tab', levelTable(d, s.fs));

@@ -355,10 +355,10 @@ describe('雑音除去と圧縮の入力の切り替え', () => {
     expect(p.headings()).toEqual(['原音', '圧縮後（DFT）']);
     p.pick('#ab-mode', 'dn');
     p.wait();
-    expect(p.headings()).toEqual(['雑音入り', '除いた後']);
+    expect(p.headings()).toEqual(['雑音入り', '雑音除去後']);
     p.pick('#p-noise', 'none');
     p.wait();
-    expect(p.headings()).toEqual(['処理の前', '除いた後']);
+    expect(p.headings()).toEqual(['処理の前', '雑音除去後']);
   });
   it('計算中に音の無い入力へ切り替えると、返事を待たずに前の音を止め、返事が届いても戻さない', async () => {
     const p = await open();

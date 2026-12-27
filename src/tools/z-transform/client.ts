@@ -459,7 +459,7 @@ function q3(root: HTMLElement): void {
   function text3(): void {
     const v = seq(U.r, U.t, U.k)[0];
     $('#q3t', root).innerHTML =
-      `a = <b class="c1">${pstr(U.r, U.t)}</b> と ā = <b class="c2">${pstr(U.r, -U.t)}</b> は逆向きに回ります。n = ${U.k} で半分ずつ足すと虚部が打ち消し合い、和は実数の <b>${num(v)}</b> になります。`;
+      `a = <b class="c1">${pstr(U.r, U.t)}</b> と ā = <b class="c2">${pstr(U.r, -U.t)}</b> は逆向きに回ります。n = ${U.k} でそれぞれ 1/2 倍して足すと虚部が打ち消し合い、和は実数の <b>${num(v)}</b> になります。`;
   }
   hz3.draw = drawZ3;
   hs3.draw = drawS3;
@@ -850,8 +850,8 @@ function q6(root: HTMLElement): void {
       `<span class="ml">${S.d === 0 ? 'X(z)' : `z${sup(`−${S.d}`)}X(z)`} =</span> <b>${terms}</b>`;
     $('#q6t', root).innerHTML =
       S.d === 0
-        ? '元の数列 X(z) では、各項の z⁻ⁿ の次数が番号 n を表します。'
-        : `z⁻¹ を <b>${S.d}</b> 回掛けました。どの項も次数が ${S.d} つ上がり、数列は <b>${S.d}</b> サンプル右へ遅れました。`;
+        ? '元の数列の z 変換 X(z) では、各項の z⁻¹ の次数が番号 n を表します。'
+        : `z⁻¹ を <b>${S.d}</b> 回掛けました。どの項も z⁻¹ の次数が ${S.d} つ上がり、数列は <b>${S.d}</b> サンプル右へ遅れました。`;
     div.disabled = S.d === 0;
     mul.disabled = S.d >= N1 - 3;
   }

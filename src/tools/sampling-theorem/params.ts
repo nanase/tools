@@ -107,9 +107,9 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
 
 export const SRC: readonly (readonly [SrcId, string] | readonly [SrcId, string, string])[] = [
   ['sine', '正弦波'],
-  ['square', '矩形波', '奇数の倍音が限りなく続く音'],
+  ['square', '矩形波', '奇数倍音が限りなく続く音'],
   ['saw', 'のこぎり波', 'すべての倍音が限りなく続く音'],
-  ['tri', '三角波', '奇数の倍音が速く小さくなる音'],
+  ['tri', '三角波', '奇数倍音だけで、高い倍音ほど急に弱くなる音'],
   ['chord', '和音', '3 音 × 8 倍音'],
   ['sweep', 'スイープ', '50 Hz から 16 kHz まで 8 秒で上がる音'],
   ...MUSIC.map(([v, l, t]) => [v, l, `${t}（PCM・MP3 と同じ 4 秒の音源）`] as const),

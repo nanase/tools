@@ -137,7 +137,7 @@ const pzSvg = (id: string, label: string) =>
         <figure class="pzf"><figcaption>z 平面（双一次変換）</figcaption><div class="scope" set:html={pzSvg('pz', 'z 平面の極と零点')} /></figure>
       </div>
       <More id="g-pz" title="表示の設定"><div class="ptab">
-        <ChoiceRow k="sv" name="s 平面の表示" sub="原型は基準の端を 1 rad/s にした LPF。周波数変換後はプリワーピングした周波数で、目盛りは Hz（σ/2π、Ω/2π）" choices={[['proto', '原型'], ['ana', '周波数変換後']]} value="proto" />
+        <ChoiceRow k="sv" name="s 平面の表示" sub="原型は基準の周波数を 1 rad/s にした LPF。周波数変換後はプリワーピングした周波数で、目盛りは Hz（σ/2π、Ω/2π）" choices={[['proto', '原型'], ['ana', '周波数変換後']]} value="proto" />
       </div></More>
     </Panel>
 

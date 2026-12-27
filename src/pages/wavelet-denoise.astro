@@ -21,20 +21,20 @@ const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
 const KEYS = [
   ['原音', '原音', 'k0'],
   ['雑音入り', '圧縮後', 'k1'],
-  ['除いた後', '差分', 'k2'],
+  ['雑音除去後', '差分', 'k2'],
   ['取り除いた成分', '', 'k3'],
 ] as const;
 const SC = [
   { k: 'b', h: '雑音入り' },
-  { k: 'a', h: '除いた後' },
+  { k: 'a', h: '雑音除去後' },
 ];
 ---
 <ToolLayout id="wavelet-denoise" toast note="音声はこの端末の中だけで処理し、外部には送信しません。">
-  <Fragment slot="desc">ウェーブレットの係数を捨てた音を元の音と聴き比べます。</Fragment>
+  <Fragment slot="desc">ウェーブレットの小さい係数を捨てて復元した音を、元の音と聴き比べます。</Fragment>
   <div class="tgrid" data-l="own" id="wd" data-m="dn">
     <Panel hid="hd-ab" title="聴き比べ" class="a-ab" fixed>
       <Seg slot="aux" id="ab-mode" label="目的" choices={[['dn', '雑音除去', '雑音を足し、閾値で小さい係数を除去'], ['cp', '圧縮', '大きい順に係数を残して量子化']]} value="dn" />
-      <div class="bar"><span class="bl" id="ab-src-l">入力</span><Seg id="ab-src" labelledby="ab-src-l" choices={[['test', 'サンプル音源', 'この端末の中で作る 4 秒の音（そのまま繰り返せる長さ）'], ['file', 'ファイル', 'WAV・MP3・FLAC など。先頭 10 秒'], ['mic', 'マイク', '押している間（最大 10 秒）の録音']]} value="test" nosave /></div>
+      <div class="bar"><span class="bl" id="ab-src-l">入力</span><Seg id="ab-src" labelledby="ab-src-l" choices={[['test', 'サンプル音源', 'この端末の中で作る 4 秒の音（そのまま繰り返せる長さ）'], ['file', 'ファイル', 'WAV・MP3・FLAC など。先頭 10 秒'], ['mic', 'マイク', 'マイクで録音した音（最大 10 秒）']]} value="test" nosave /></div>
       <p class="msg snd-msg" id="ab-fileAway" aria-live="polite"></p>
       <div class="ptab" id="ab-tab" data-src="test">
         <ChoiceRow k="clip" name="サンプル音源" choices={CLIPS} value="drums" layout="chips" wide />
@@ -49,7 +49,7 @@ const SC = [
           <button type="button" class:list={['key', cls]} data-i={i} aria-pressed={i === 2 ? 'true' : 'false'}><kbd>{i + 1}</kbd><b data-dn={d} data-cp={c}>{d}</b><small id={`ab-km${i}`}></small></button>
         ))}
       </div>
-      <div class="bar cp-only"><span class="bl" id="ab-b-l">圧縮後の基底</span><Seg id="ab-b" labelledby="ab-b-l" choices={BASES} value={BASES[0][0]} /></div>
+      <div class="bar cp-only"><span class="bl" id="ab-b-l">圧縮に使う変換</span><Seg id="ab-b" labelledby="ab-b-l" choices={BASES} value={BASES[0][0]} /></div>
       <div class="tp">
         <button type="button" class="tp-ib" id="ab-home" title="先頭へ戻す" aria-label="先頭へ戻す"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
         <button type="button" class="tp-pp" id="ab-pp" title="再生・一時停止（スペース）" aria-label="再生"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
@@ -61,7 +61,7 @@ const SC = [
     </Panel>
 
     <Panel hid="hd-sc" title="スカログラム" class="a-sc">
-      <span slot="aux" class="aux">Morlet・1 オクターブ 8 行</span>
+      <span slot="aux" class="aux">Morlet・1 オクターブを 8 分割</span>
       <div class="sc2">
         {SC.map((v) => (
           <figure>

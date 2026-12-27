@@ -197,7 +197,7 @@ function reconcile(): void {
     G.set(k, vs[i], { silent: true });
     first ??= k;
   });
-  if (first) G.note(first, '端の大小関係に合わせて周波数を修正しました', 'er');
+  if (first) G.note(first, '通過域端と阻止域端の大小関係に合わせて周波数を修正しました', 'er');
 }
 
 /**
@@ -756,7 +756,7 @@ G.on('fs', (fs) => {
   if (top >= (fs / 2) * (1 - 1e-9)) {
     const r = fs / lastFs;
     for (const k of EDGES) G.set(k, Number((G.get(k) * r).toPrecision(4)), { silent: true });
-    G.note('fs', '端の周波数を fs に比例させて下げました', 'er');
+    G.note('fs', '帯域の端の周波数を fs に比例させて下げました', 'er');
   }
   lastFs = fs;
   reconcile();

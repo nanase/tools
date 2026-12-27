@@ -58,12 +58,12 @@ ${part(0)}
     <span class="sp"></span>
     ${run('q1run')}
   </div>
-  ${live('q1t', 'σ = −0.30 なので 1 秒ごとに 0.74 倍に膨らみます。ω = −6.28 rad/s なので 1 秒に 1.00 回まわります。ω が負だと逆向きに回りますが、実部の波は ω が正のときと同じです。')}
+  ${live('q1t', 'σ = −0.30 なので 1 秒ごとに 0.74 倍に膨らみます。ω = −6.28 rad/s なので 1 秒に 1.00 回転します。ω が負だと逆向きに回りますが、実部の波は ω が正のときと同じです。')}
   <div class="eq">
     <math display="block"><mtext>Re</mtext><mspace width=".3em"/><mrow data-k="s">${eST}</mrow><mo>=</mo><mrow data-k="env">${eSgT}</mrow><mo>·</mo><mrow data-k="rot"><mi>cos</mi><mi>ω</mi><mi>t</mi></mrow><mspace width="1.2em"/><mi>s</mi><mo>=</mo><mi>σ</mi><mo>+</mo><mi>j</mi><mi>ω</mi><mo>=</mo><mpadded height=".72em" depth=".22em"><mn id="lap-v-sg">−0.30</mn></mpadded><mo id="lap-v-pm">+</mo><mpadded height=".72em" depth=".22em"><mn id="lap-v-om">6.28</mn></mpadded><mi>j</mi></math>
-    <span class="zn">σ は 1 秒あたりの縮み方、ω は 1 秒あたりに回る角度（rad/s）です${rf(1)}。点線の下線が付いた項に指を載せると、図の同じ部分が光ります。</span>
+    <span class="zn">σ は大きさの変わる速さ（負なら縮み、正なら膨らむ）、ω は 1 秒あたりに回る角度（rad/s）です${rf(1)}。点線の下線が付いた項に指を載せると、図の同じ部分が光ります。</span>
   </div>
-  <p class="take">s は波 e<sup>st</sup> の名前です。横の位置 σ が縮み方を、縦の位置 ω が回る速さを決めます。</p>
+  <p class="take">s は波 e<sup>st</sup> の名前です。横の位置 σ が大きさの変わり方を、縦の位置 ω が回る速さを決めます。</p>
 </section>
 
 <section class="ch" id="q2">
@@ -73,12 +73,12 @@ ${part(0)}
     <div class="pnl"><h3>回る矢印とその実部</h3><div class="aux"><span style="color:var(--ch1)">→ e<sup>st</sup></span><span style="color:var(--ch2)">— 実部</span></div><div class="scope"><canvas role="img" aria-label="回る矢印 e^st と、その実部が下へ描く波"></canvas></div></div>
   </div>
   <div class="ctl"><span class="sp"></span>${run('q2run')}</div>
-  ${live('q2t', '矢印は反時計回りに 1 秒に 1.00 回まわりながら、長さが 1 秒ごとに 0.74 倍になります。実部の波は矢印の先を実軸に落とした位置です。')}
+  ${live('q2t', '矢印は反時計回りに 1 秒に 1.00 回転しながら、長さが 1 秒ごとに 0.74 倍になります。実部の波は矢印の先を実軸に落とした位置です。')}
   <div class="eq">
     <math display="block">${eST}<mo>=</mo><msup><mi>e</mi><mrow><mo>(</mo><mi>σ</mi><mo>+</mo><mi>j</mi><mi>ω</mi><mo>)</mo><mi>t</mi></mrow></msup><mo>=</mo><mrow data-k="env">${eSgT}</mrow><mo>·</mo><mrow data-k="rot"><msup><mi>e</mi><mrow><mi>j</mi><mi>ω</mi><mi>t</mi></mrow></msup></mrow><mspace width="1.2em"/><mrow data-k="re"><mtext>Re</mtext><mspace width=".3em"/>${eST}</mrow><mo>=</mo>${eSgT}<mi>cos</mi><mi>ω</mi><mi>t</mi></math>
     <span class="zn">e<sup>σt</sup> は矢印の長さ、e<sup>jωt</sup> は矢印の向きです。矢印の下の波は、回る矢印の先を実軸に落とした位置を時間の順に下へ並べたものです。</span>
   </div>
-  <p class="take">縮む速さ σ と回る速さ ω を 1 つの数にまとめたものが複素数 s です。</p>
+  <p class="take">大きさの変わる速さ σ と回る速さ ω を 1 つの数にまとめたものが複素数 s です。</p>
 </section>
 
 <section class="ch" id="q3">
@@ -118,7 +118,7 @@ ${part(1)}
     <div class="pnl wide"><h3>σ &gt; 0 を切り落とした曲面</h3><div class="scope"><canvas class="sf" tabindex="0" aria-label="虚軸で切った |H(s)| の曲面。横にドラッグか矢印キーで回転"></canvas></div></div>
     <div class="pnl"><h3>断面</h3><div class="aux"><span style="color:var(--ch2)">— |H(jω)|</span></div><div class="scope"><canvas role="img" aria-label="虚軸の断面 |H(jω)|"></canvas></div></div>
   </div>
-  ${live('q5t', '断面の山は ω ≈ ±10.0 rad/s にあり、問い 1 の波の回る速さと同じです。極は虚軸から 0.30 離れています。離れると山は低くなだらかになります。')}
+  ${live('q5t', '断面の山は ω ≈ ±10.0 rad/s にあり、問い 1 の波の回る速さとほぼ同じです。極は虚軸から 0.30 離れています。離れると山は低くなだらかになります。')}
   <div class="eq">
     <math display="block"><mrow data-k="jw"><mi>H</mi><mo>(</mo><mi>j</mi><mi>ω</mi><mo>)</mo></mrow><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>∞</mi></msubsup><mi>h</mi><mo>(</mo><mi>t</mi><mo>)</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>j</mi><mi>ω</mi><mi>t</mi></mrow></msup><mi>d</mi><mi>t</mi></math>
     <span class="zn">ラプラス変換の式に s = jω を入れるとフーリエ変換の式になります${rf(1)}。h(t) のフーリエ変換が周波数特性です。</span>
