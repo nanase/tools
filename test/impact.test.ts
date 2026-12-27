@@ -256,7 +256,7 @@ describe('表記', () => {
 describe('形の下の補足', () => {
   const read = (p: string) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
   it('1 行に入らないので、境の直径の後で改行する', () => {
-    expect(kindNote(transitionD(BODIES.earth.g))).toBe('4.54 km から\n複雑クレーター');
+    expect(kindNote(transitionD(BODIES.earth.g))).toBe('4.54 km 以上で\n複雑クレーター');
     expect(read('tools/impact/style.css')).toMatch(/#impact #o-kinds[^{]*\{white-space:pre-line\}/);
   });
   it('出る前から、いちばん長い補足の高さを取る', () => {

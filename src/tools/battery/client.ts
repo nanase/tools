@@ -152,7 +152,7 @@ function now(): Volts {
 function reading(): Reading {
   const why =
     what === 'block'
-      ? '電荷の偏り'
+      ? '偏り'
       : what === 'charge'
         ? '内部抵抗'
         : !on
