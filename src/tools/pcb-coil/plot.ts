@@ -183,7 +183,7 @@ export function frPlot(g: Coil & { srf?: number }): FrPlot {
       `Q と交流抵抗の周波数特性。横軸は 1 kHz から 100 MHz の対数、縦軸は Q ${sig(qd, 2)}/div と交流抵抗 ${fmt(rd, 'Ω', 2)}/div。${hzT(g.f)} で Q ${sig(g.q, 3, true)}、交流抵抗 ${fmtR(g.rac, 'Ω')}。` +
       (inX(ft) ? `表皮の深さが銅箔の厚さと等しくなるのは ${fmtR(ft, 'Hz', 3)}。` : '') +
       (fl < F1 ? `${fmt(Math.max(fl, F0), 'Hz', 3)} より上は配線の長さが波長の 1/10 を超えるため破線。` : '') +
-      (srfIn ? `層の間の容量による自己共振は ${fmtR(fs, 'Hz', 3)}。` : ''),
+      (srfIn ? `層間容量による自己共振は ${fmtR(fs, 'Hz', 3)}。` : ''),
   };
 }
 
@@ -291,7 +291,7 @@ export function layerPaths(P: readonly P2[], nl: number, conn: Conn, k = 0, p = 
   return { paths, vias };
 }
 
-/** 立体の図の読み上げの説明 */
+/** 立体図の読み上げの説明 */
 export function label3d({ sh, n, dout, w, s, st, conn }: Omit<View3d, 'az' | 'el' | 'zoom'>): string {
   return (
     `${sh.ab}の渦巻きコイルを斜めから見た図。${n} 巻、外径 ${mmT(dout)}、配線の幅 ${mmT(w)}、間隔 ${mmT(s)}。` +

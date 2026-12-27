@@ -93,7 +93,7 @@ export function drawAir(cv: HTMLCanvasElement, s: WireSim, c: Ctx, o: WireOpt, p
       g.fillRect(cx - ww / 2 - e, cy - hh / 2 - e, ww + 2 * e, hh + 2 * e);
       g.fillStyle = heat(1);
     }
-    /* 周りの空気と同じ淡い色になるので、地の色で縁取って形を見せる */
+    /* 周りの空気と同じ淡い色になるので、背景色で縁取って形を見せる */
     g.strokeStyle = COL.screen;
     g.lineWidth = 2;
     g.strokeRect(cx - ww / 2 - 1, cy - hh / 2 - 1, ww + 2, hh + 2);

@@ -120,7 +120,7 @@ export function tag(g: G, s: string, x: number, y: number, col = SC.ink): void {
   g.fillText(s, x, y);
   g.lineJoin = 'miter';
 }
-/** 最高の点の印。淡い黄の上でも見えるよう、暗い線で縁取る */
+/** 最高の点のマーク。淡い黄の上でも見えるよう、暗い線で縁取る */
 export function ring(g: G, x: number, y: number, r: number): void {
   for (const [c, w] of [
     [SC.edge, 3.4],

@@ -31,7 +31,7 @@ export function paintField(
       const u = row(i) / Math.max(1e-9, span),
         k = (j * nx + i) * 4,
         a = Math.round(255 * Math.min(1, u * 2.4));
-      /* 透明な升は色も要らない */
+      /* 透明なセルは色も要らない */
       if (a <= 0) continue;
       heatTo(im.data, k, u);
       im.data[k + 3] = a;

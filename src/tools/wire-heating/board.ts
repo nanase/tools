@@ -119,10 +119,10 @@ export interface BoardSim {
   Ion: number[];
   maxT: number[];
   bal: { gen: number; conv: number; rad: number; term: number }[];
-  /** 初めの銅箔と、その升の番号 */
+  /** 最初の銅箔と、そのセルの番号 */
   cu: Uint8Array;
   idx: Int32Array;
-  /** 升が溶けた時刻（溶けていなければ Infinity） */
+  /** セルが溶けた時刻（溶けていなければ Infinity） */
   cutAt: Float64Array;
   /** パッドの間が切れた時刻と、電流を止めた時刻（パルスの終わりか切断）。どちらもなければ null */
   tOpen: number | null;
@@ -153,7 +153,7 @@ export function boardSim(o: BoardIn): BoardSim {
   /** 自動のとき計算を終える時刻。止める条件を満たした時刻の 1.5 倍 */
   let endAt: number | null = null;
   const { cu: cu0, fix } = boardMask(o.kind, o.w);
-  /* 溶けた升は銅箔から外す（電気も、銅箔どうしの熱伝導も通さない） */
+  /* 溶けたセルは銅箔から外す（電気も、銅箔どうしの熱伝導も通さない） */
   const cu = Uint8Array.from(cu0),
     cutAt = new Float64Array(n).fill(Number.POSITIVE_INFINITY);
   const listOf = () => {
@@ -279,7 +279,7 @@ export function boardSim(o: BoardIn): BoardSim {
     for (let k = 0; k < n; k++) if (T[k] > mx) mx = T[k];
     return mx;
   };
-  /* 記録は、時刻が 1.5 % 進むごと（と出来事の直後）に残す。長い冷却でも枚数を抑える */
+  /* 記録は、時刻が 1.5 % 進むごと（と溶断・通電の変わり目の直後）に残す。長い冷却でも枚数を抑える */
   const snap = (I: number, gen: number, conv: number, rad: number, force: boolean) => {
     if (st.times.length && st.times[st.times.length - 1] === st.t) return;
     if (!force && st.times.length > 30 && st.t < lastSnap * 1.015) return;
@@ -334,7 +334,7 @@ export function boardSim(o: BoardIn): BoardSim {
             T[k] += 1.5 * (num / den - T[k]);
           }
     st.t += dt;
-    /* 融点に届いた升は溶けて外れる。パッドの間が切れたら電流が止まる */
+    /* 融点に達したセルは溶けて外れる。パッドの間が切れたら電流が止まる */
     let melted = false;
     for (const k of idx)
       if (T[k] >= m.mp) {

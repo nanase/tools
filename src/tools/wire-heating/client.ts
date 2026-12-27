@@ -1,5 +1,5 @@
 /**
- * 配線の発熱のページの入口。形（基板・線・経路）ごとに温度の時間変化を計算し、再生位置に合わせて描く。
+ * 配線の発熱のページのエントリポイント。形（基板・線・経路）ごとに温度の時間変化を計算し、再生位置に合わせて描く。
  * 線と経路は主スレッドで一度に解き、基板はワーカーで解きながら届いた分から再生する
  */
 
@@ -194,7 +194,7 @@ function startBoard(): void {
   worker.postMessage(msg);
 }
 
-/** 計算に効く設定（変わったときだけ解き直す） */
+/** 計算に影響する設定（変わったときだけ解き直す） */
 const keyOf = () =>
   C.form === 'board'
     ? JSON.stringify([
@@ -425,7 +425,7 @@ function wireMax(s: WireSim): number {
 /** 色の目盛りの上限（記録の最高に合わせる） */
 function scaleTop(T: ArrayLike<number>, all = false): number {
   const Ta = val('Ta');
-  /* 「今の最高」では今の時刻の最高に合わせる（冷えていく熱の広がりを見るため） */
+  /* 「現在の最高」では現在の時刻の最高に合わせる（冷えていく熱の広がりを見るため） */
   if (C.scale === 'now' && !all) return Math.max(Ta + 5, maxOf(T));
   if (C.form === 'board') return Math.max(Ta + 20, ...(S.board?.maxT ?? [Ta]));
   return Math.max(Ta + 20, S.wire ? wireMax(S.wire) : Ta);
@@ -470,8 +470,8 @@ function showResult(T?: Float32Array, i = 0): void {
         `<span class="${mx >= s.m.mp || over ? 'ng' : ''}">${fmtC(mx)}</span><small>上昇 ${(mx - s.Ta).toFixed(1)} K${over ? '・被覆の耐熱を超過' : ''}</small>`,
       ) +
         m(
-          C.mode === 'pulse' ? '連続なら' : C.form === 'path' ? 'まっすぐなら' : '行き着く温度',
-          `${fin}<small>長い線の中ほど</small>`,
+          C.mode === 'pulse' ? '連続通電の場合' : C.form === 'path' ? '直線の場合' : '定常温度',
+          `${fin}<small>長い線の中央付近</small>`,
         ) +
         m(
           '抵抗',
@@ -479,7 +479,7 @@ function showResult(T?: Float32Array, i = 0): void {
         ) +
         m('電圧降下・発熱', I > 0 ? `${fmtV(I * R)}<small>${fmtP(I * I * R)}</small>` : '0<small>電流なし</small>') +
         m('温度上昇 30 K の電流', `${fmtA(s.I30)}<small>溶断は ${fmtA(s.Imelt)}</small>`) +
-        m('時定数', `${fmtT(s.tau)}<small>63 % に届くまで</small>`),
+        m('時定数', `${fmtT(s.tau)}<small>63 % に達するまで</small>`),
     );
     params.note('d', `断面積 ${Number((s.g.A * 1e6).toPrecision(3))} mm²`);
     params.note('I', `電流密度 ${Number((val('I') / (s.g.A * 1e6)).toPrecision(3))} A/mm²`);
@@ -505,13 +505,13 @@ function showResult(T?: Float32Array, i = 0): void {
           '最大の電流密度',
           `${I > 0 ? `${Number((jMax(b, I) * 1e-6).toPrecision(3))} A/mm²` : '0'}<small>平均 ${Number((val('bI') / (val('bw') * val('tcu') * 1e-3)).toPrecision(3))} A/mm²</small>`,
         ) +
-        /* 線の形と同じ 6 項目にそろえ、形を切り替えても枠の高さを変えない */
+        /* 線の形と同じ 6 項目にそろえ、形を切り替えてもパネルの高さを変えない */
         m('基板の平均温度', `${fmtC(meanOf(fr))}<small>30 × 18 mm 全体</small>`) +
         m(
           '溶断',
           b.tOpen !== null
             ? `<span class="ng">${fmtT(b.tOpen)}</span><small>パッドの間が切れた時刻</small>`
-            : `なし<small>${b.done ? '融点 1085 °C に届かない' : '計算中'}</small>`,
+            : `なし<small>${b.done ? '融点 1085 °C に達しない' : '計算中'}</small>`,
         ),
     );
     params.note('f', C.ac === 'ac' ? `表皮の深さ ${lenText(b.dl)}` : '');
@@ -701,13 +701,13 @@ function loop(dt: number): void {
   if (S.playing) {
     const tm = tmap(),
       lim = tAvail();
-    /* 時間軸の上を一定の速さで進む（対数に近いので、速い出来事はゆっくり、長い冷却は速く） */
+    /* 時間軸の上を一定の速さで進む（対数に近いので、速い現象はゆっくり、長い冷却は速く） */
     const u = uOf(tm, S.pt) + (dt * S.rate) / PLAY_S;
     S.pt = tOf(tm, u);
     /* 目盛りの端（u = 1）は丸めで最後の時刻に少し届かないことがあるので、u でも見る */
     if (u >= 1 || S.pt >= lim - 1e-9) {
       S.pt = lim;
-      /* 最後まで来たら止める（頭へは戻さない。計算中なら届くのを待つ） */
+      /* 最後まで来たら止める（先頭へは戻さない。計算中なら届くのを待つ） */
       if (C.form !== 'board' || S.board?.done) {
         S.playing = false;
         syncPlay();

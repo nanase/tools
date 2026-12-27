@@ -237,7 +237,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     nm: '速さ',
     sym: '',
     name: '速さ',
-    sub: '再生の速さ',
+    sub: '再生速度',
     unit: '',
     list: [0.25, 0.5, 1, 2, 4],
     v: 1,

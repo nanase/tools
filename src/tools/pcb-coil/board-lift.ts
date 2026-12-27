@@ -1,4 +1,4 @@
-/** 立体の図: 銅箔と誘電体を 1 枚ずつ持ち上げ、ビアを銅の柱で見せる。上はレジストの膜 */
+/** 立体図: 銅箔と誘電体を 1 枚ずつ持ち上げ、ビアを銅の柱で見せる。上はレジストの膜 */
 export const LIFT_GLSL = `
 float drop(vec2 p,float g){return smoothstep(-g*.55,g*.55,rbox(p+lean()*g,uB,.05));}
 void render(vec3 ro,vec3 rd,vec2 scr,out vec4 col,out vec4 flow){
