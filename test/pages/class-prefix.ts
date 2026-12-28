@@ -157,6 +157,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   tuner: 'tn',
   violin: 'vn',
   'video-compression': 'vc',
+  uart: 'uar',
   voice: 'vo',
   vvvf: 'vv',
   waveform: 'wf',
