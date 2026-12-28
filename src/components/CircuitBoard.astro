@@ -1,0 +1,42 @@
+---
+/**
+ * 立体の回路図を置く要素: キャンバス 2 枚・操作する所・視点のボタン・操作の案内。描画と操作は lib/circuit/board/rig.ts の Rig。
+ * 大きさはページの CSS で決める。凡例・再生・回路の選択はページに置く
+ */
+import '../styles/circuit-board.css';
+
+interface Props {
+  /** 図の id。キーの説明の id は `<id>-keys` になる */
+  id: string;
+  /** 図の読み上げ用の名前 */
+  label: string;
+  /** 右上の案内。マウスと指 */
+  hint?: string;
+  touchHint?: string;
+  /** 読み上げ用の、キーの説明 */
+  keys?: string;
+  class?: string;
+}
+const {
+  id,
+  label,
+  hint = 'ドラッグで回転 · Ctrl + ホイールで拡大',
+  touchHint = '1 本指で回転 · 2 本指で拡大',
+  keys = '矢印キーで回転、プラスとマイナスのキーで拡大と縮小、Shift と矢印キーで移動、Home キーで視点を戻す',
+  class: cls,
+} = Astro.props;
+---
+<div class:list={['cb-rig cb-wait', cls]} id={id}>
+  <canvas class="cb-gl"></canvas>
+  <canvas class="cb-txt"></canvas>
+  <svg class="cb-hits" tabindex="0" role="group" aria-label={label} aria-describedby={`${id}-keys`}></svg>
+  <p class="sr" id={`${id}-keys`}>{keys}</p>
+  <p class="cb-hint" aria-hidden="true"><span class="cb-hm">{hint}</span><span class="cb-ht">{touchHint}</span></p>
+  <div class="cb-vb">
+    <button type="button" data-z="0.8" aria-label="縮小" title="縮小"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7h8"/></svg></button>
+    <button type="button" data-z="1.25" aria-label="拡大" title="拡大"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7h8M7 3v8"/></svg></button>
+    <button type="button" class="cb-back" data-z="" disabled>視点を戻す</button>
+  </div>
+  {/* 図に重ねるもの（準備中の表示など） */}
+  <slot />
+</div>

@@ -35,13 +35,13 @@ export class Rig {
   /** 画面の中にあるか */
   private seen = true;
 
-  /** box の中身は Schematic.astro が出す */
+  /** box の中身は components/CircuitBoard.astro が出す */
   constructor(box: HTMLElement, frame: Frame, on: RigOptions) {
-    const cv = $<HTMLCanvasElement>('.t5-gl', box),
-      hint = $('.t5-hint', box),
-      bar = $('.t5-vb', box),
-      back = $<HTMLButtonElement>('.t5-back', bar);
-    this.svg = $<SVGSVGElement>('svg.t5-hits', box);
+    const cv = $<HTMLCanvasElement>('.cb-gl', box),
+      hint = $('.cb-hint', box),
+      bar = $('.cb-vb', box),
+      back = $<HTMLButtonElement>('.cb-back', bar);
+    this.svg = $<SVGSVGElement>('svg.cb-hits', box);
     this.view = new View(frame);
     new ResizeObserver(([e]) => {
       const { width, height } = e.contentRect,
@@ -49,13 +49,13 @@ export class Rig {
       this.view.aspect(width, height);
       this.svg.setAttribute('viewBox', `0 0 ${2 * f.hw} ${2 * f.hh}`);
     }).observe(box);
-    this.stage = new Stage(cv, $<HTMLCanvasElement>('.t5-txt', box), this.view, bar, on.speed);
+    this.stage = new Stage(cv, $<HTMLCanvasElement>('.cb-txt', box), this.view, bar, on.speed);
     this.view.onChange = () => {
       const { moved } = this.view;
       /* 押したボタンが消えるときは、フォーカスを図へ移す */
       if (!moved && document.activeElement === back) this.svg.focus({ preventScroll: true });
       back.disabled = !moved;
-      if (moved) hint.classList.add('t5-off');
+      if (moved) hint.classList.add('cb-off');
     };
     bar.addEventListener('click', (e) => {
       const z = (e.target as Element).closest('button')?.dataset.z;
@@ -65,8 +65,8 @@ export class Rig {
     });
     bindView(this.svg, this.view, {
       own: (e) => {
-        const h = (e.target as Element).closest('.t5-hit');
-        return h && (h.matches('.t5-pot') ? 'slide' : 'press');
+        const h = (e.target as Element).closest('.cb-hit');
+        return h && (h.matches('.cb-pot') ? 'slide' : 'press');
       },
       yield: () => on.yield(),
     });
@@ -101,7 +101,7 @@ export class Rig {
     this.svg.innerHTML = '';
     for (const h of this.scene.hits) {
       const el = svgEl('path');
-      el.setAttribute('class', h.btn ? 't5-hit' : 't5-hit t5-pot');
+      el.setAttribute('class', h.btn ? 'cb-hit' : 'cb-hit cb-pot');
       if (h.btn) el.dataset.btn = h.btn;
       el.setAttribute('tabindex', '0');
       el.setAttribute('role', h.btn ? 'button' : 'slider');

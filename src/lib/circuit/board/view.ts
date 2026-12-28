@@ -172,7 +172,7 @@ export function bindView(el: SVGSVGElement, view: View, on: Share): void {
     };
   const end = (e: PointerEvent) => {
     if (slide?.[0] === e.pointerId) slide = null;
-    if (fingers.delete(e.pointerId) && !fingers.size) el.classList.remove('t5-turn');
+    if (fingers.delete(e.pointerId) && !fingers.size) el.classList.remove('cb-turn');
   };
   el.addEventListener('pointerdown', (e) => {
     if (e.button) return;
@@ -190,7 +190,7 @@ export function bindView(el: SVGSVGElement, view: View, on: Share): void {
     if (own) e.stopPropagation();
     el.setPointerCapture(e.pointerId);
     fingers.set(e.pointerId, [e.clientX, e.clientY]);
-    el.classList.add('t5-turn');
+    el.classList.add('cb-turn');
   });
   el.addEventListener('pointermove', (e) => {
     if (slide?.[0] === e.pointerId) slide = [e.pointerId, e.clientX, e.clientY];

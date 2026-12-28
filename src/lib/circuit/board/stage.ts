@@ -110,7 +110,7 @@ const FONT: Record<string, Font> = {
   's-v': font('600', 12.4, '#f3f7fa'),
   's-t': font('400', 11.2, '#d3dde6'),
   's-n': font('400', 10.4, '#d3dde6'),
-  't5-act': font('700', 12, '#ffa56e', '--sans'),
+  act: font('700', 12, '#ffa56e', '--sans'),
   ic: font('400', 11.2, '#cdd4da'),
   ic5: font('700', 18, '#f1f4f6'),
 };
@@ -481,7 +481,7 @@ export class Stage {
         rows: Row[] = [{ F, t: s, sub: l.sub, a, w: w0, y: F.px * 0.35 }];
       let w = w0,
         /* 漢字とかなは、英数字より背が高い */
-        h = F.px * (l.cls === 't5-act' ? 1 : 0.8);
+        h = F.px * (l.cls === 'act' ? 1 : 0.8);
       if (val) {
         const V = FONT['s-v'] as Font,
           wv = wide(V, val);

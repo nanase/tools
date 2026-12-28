@@ -1,0 +1,23 @@
+/* 立体の回路図（components/CircuitBoard.astro・lib/circuit/board/）。基板・部品・文字の色はテーマで変えない。大きさはページで決める */
+.cb-rig{position:relative;overflow:hidden;background:var(--inset)}
+.cb-wait{background:#1c3a5e}
+.cb-rig>canvas,.cb-hits{position:absolute;inset:0;width:100%;height:100%}
+.cb-rig>canvas{pointer-events:none}
+.cb-hits{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.cb-hits:focus-visible{outline:2px solid #ffa56e;outline-offset:-3px}
+.cb-hits.cb-turn{cursor:grabbing}
+.cb-hit{fill:transparent;cursor:pointer;outline:none}
+.cb-hit:is(:hover,:focus-visible){stroke:#ffa56e;stroke-width:1.2;stroke-dasharray:3 2}
+.cb-pot{cursor:grab}
+.cb-pot:active{cursor:grabbing}
+.cb-vb{position:absolute;right:8px;bottom:8px;display:flex;gap:4px}
+.cb-vb button{display:grid;place-items:center;min-width:28px;height:28px;padding:0 9px;border:1px solid rgb(255 255 255/.22);border-radius:6px;background:#13263d;color:#e8eef4;font:500 12px/1 var(--sans);cursor:pointer}
+.cb-vb button[aria-label]{padding:0}
+.cb-vb button:hover{background:#0c1a2c}
+.cb-vb button:disabled{display:none}
+.cb-vb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.cb-hint{position:absolute;right:11px;top:7px;margin:0;color:#b9c7d5;font-size:11.5px;line-height:1.3;pointer-events:none;transition:opacity .3s}
+.cb-off{opacity:0}
+.cb-ht{display:none}
+/* 指では 2 本指で拡大できるので、配線に重なる拡大のボタンを出さない */
+@media (pointer:coarse){.cb-hm,.cb-vb button[aria-label]{display:none}.cb-ht{display:inline}.cb-hint{font-size:11px;top:4px}}

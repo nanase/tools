@@ -253,7 +253,7 @@ export class Scene {
     part.buttonBase(this.solid, x, y * KY);
     part.buttonCap(this.mover(k), x, y * KY);
     this.hits.push({ btn: k, label, box: [x - 15, y * KY - 15, x + 15, y * KY + 15, 0, 14] });
-    return this.t('t5-act', x + 18, y + 4, label);
+    return this.t('act', x + 18, y + 4, label);
   }
   /** スライド抵抗。dir は抵抗の面の向き、p は面・q はレールの位置、a〜b は面の両端、w はつまみの位置、tap はレールの端子の位置。値は、横では左、縦では手前が小さい */
   slide(
