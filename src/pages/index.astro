@@ -2,11 +2,13 @@
 import ShareButton from '@components/ShareButton.astro';
 import ShareMenu from '@components/ShareMenu.astro';
 import ToolCard from '@components/ToolCard.astro';
+import { grouped } from '../data/tool-groups';
 import { CATS, TOOLS } from '../data/tools';
 import SiteLayout from '../layouts/SiteLayout.astro';
+import '../styles/home.css';
 
 const description = '電子回路やフィルタの計算と楽器・光学・天文のシミュレーションができるツール集';
-const shelves = CATS.map((c) => [c, TOOLS.filter((t) => t.c === c)] as const);
+const groups = grouped(CATS, TOOLS);
 ---
 <SiteLayout description={description}>
   <h1 class="sr">Tools + Simulators</h1>
@@ -29,16 +31,34 @@ const shelves = CATS.map((c) => [c, TOOLS.filter((t) => t.c === c)] as const);
     <ShareButton />
     <ShareMenu name="Tools + Simulators" description={description} />
   </div>
+  <div class="home">
+  {/* 目次。大分類を押すとその先頭へ、カテゴリを押すとそのカテゴリへスクロールする（scripts/home-toc.ts） */}
+  <nav class="toc" id="toc" aria-label="カテゴリ">
+    {groups.map((g, i) => (
+      <div class:list={['toc-g', i === 0 && 'on']}>
+        <button type="button" class="toc-b" aria-current={i === 0 ? 'true' : undefined}>{g.name}</button>
+        <div class="toc-cs">
+          {g.cats.map((c) => <button type="button" class="toc-c">{c.name}<span class="n">{c.tools.length}</span></button>)}
+        </div>
+      </div>
+    ))}
+  </nav>
   <div id="shelves" data-view="list">
     {/* 保存した表示（scripts/home.ts）を描く前に戻す */}
     <script is:inline data-cfasync="false">try{if(JSON.parse(localStorage.getItem('settings:'+location.pathname)||'{}')['c:view']==='card'){document.currentScript.parentElement.dataset.view='card';document.querySelectorAll('#views [data-v]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v==='card'))})}}catch(e){}</script>
-    {shelves.map(([c, L]) => (
-      <section aria-label={c} data-c={c}>
-        <h2 class="shelf-h">{c}<span class="n">{L.length}</span></h2>
-        <div class="units">{L.map((t) => <ToolCard t={t} filterable />)}</div>
-      </section>
+    {groups.map((g) => (
+      <div class="tgrp">
+        <h2 class="tgrp-h" tabindex="-1">{g.name}</h2>
+        {g.cats.map((c) => (
+          <section aria-label={c.name} data-c={c.name}>
+            <h3 class="shelf-h" tabindex="-1">{c.name}<span class="n">{c.tools.length}</span></h3>
+            <div class="units">{c.tools.map((t) => <ToolCard t={t} filterable sub={t.c !== c.name} />)}</div>
+          </section>
+        ))}
+      </div>
     ))}
     <p class="empty" hidden>該当するツールはありません。</p>
+  </div>
   </div>
   {/* 一覧で行にマウスを乗せたとき、その行のカードを浮かべる（中身は scripts/home.ts が複製する） */}
   <div class="peek" id="peek" aria-hidden="true" hidden></div>

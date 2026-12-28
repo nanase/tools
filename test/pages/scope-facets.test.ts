@@ -82,11 +82,11 @@ describe('メニュー（Rail）', () => {
 });
 
 describe('関連ツールのカード（ToolCard、絞り込みなし）', () => {
-  const t = TOOLS[0] as Tool;
+  const t = TOOLS.find((x) => x.s) as Tool;
   const others = Object.keys(t).filter((k) => !(CARD_KEYS as readonly string[]).includes(k));
 
-  it('指紋に入れない値（c・k・r）を変えても、出力は変わらない', async () => {
-    expect(others.sort()).toEqual(['c', 'k', 'r']);
+  it('指紋に入れない値（c・k・r・s）を変えても、出力は変わらない', async () => {
+    expect(others.sort()).toEqual(['c', 'k', 'r', 's']);
     const a = await container.renderToString(ToolCard, { props: { t } });
     const b = await container.renderToString(ToolCard, { props: { t: vary(t, others) } });
     expect(b).toBe(a);
@@ -119,10 +119,10 @@ describe('ツールのページ（メニューの外）', () => {
   const unseen = (): Tool[] => [
     ...REAL.map((t) =>
       t.id === PAGE
-        ? vary(t, ['c', 'ic', 'k'])
+        ? vary(t, ['c', 's', 'ic', 'k'])
         : related.has(t.id)
-          ? vary(t, ['c', 'k', 'r'])
-          : vary(t, ['c', 't', 'd', 'ic', 'k', 'r']),
+          ? vary(t, ['c', 's', 'k', 'r'])
+          : vary(t, ['c', 's', 't', 'd', 'ic', 'k', 'r']),
     ),
     { ...(REAL[1] as Tool), id: 'added-tool' as Tool['id'] },
   ];

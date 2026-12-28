@@ -83,10 +83,14 @@ const TOOL_FIELDS: Record<string, 'string' | 'list'> = {
   r: 'list',
   k: 'string',
 };
+/** 省いてもよい項目 */
+const TOOL_OPTIONAL: Record<string, 'string' | 'list'> = {
+  s: 'list',
+};
 
 /**
  * tools.ts を読む。読めない形なら null。
- * CATS と LIST がそれぞれ 1 つで、TOOLS が LIST をそのまま出し、項目がすべて TOOL_FIELDS の形のときだけ読む
+ * CATS と LIST がそれぞれ 1 つで、TOOLS が LIST をそのまま出し、項目がすべて TOOL_FIELDS と TOOL_OPTIONAL の形のときだけ読む
  */
 export function readTools(text: string): ToolsData | null {
   const sf = ts.createSourceFile('tools.ts', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -120,9 +124,9 @@ export function readTools(text: string): ToolsData | null {
       else return null;
     }
     const names = Object.keys(item);
-    if (names.length !== Object.keys(TOOL_FIELDS).length) return null;
+    if (Object.keys(TOOL_FIELDS).some((k) => !(k in item))) return null;
     for (const k of names) {
-      const want = TOOL_FIELDS[k];
+      const want = TOOL_FIELDS[k] ?? TOOL_OPTIONAL[k];
       if (want === undefined || (want === 'list') !== Array.isArray(item[k])) return null;
     }
     items.push(item as ToolItem);
