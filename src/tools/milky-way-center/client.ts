@@ -1,7 +1,7 @@
 /** 天の川といて座A*のページのエントリポイント */
 
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
-import { watchGLLoss } from '@lib/gfx/context-loss';
+import { onContextLoss, watchGLLoss } from '@lib/gfx/context-loss';
 import { isUnsupportedGL } from '@lib/gfx/gl';
 import { clamp } from '@lib/num/clamp';
 import { nowDate, perfNow } from '@lib/num/clock';
@@ -17,18 +17,21 @@ import { angle, number, span, two, yearMonth } from './format';
 import { SkyGL } from './gl';
 import { mountHow } from './how';
 import { type Band, credits, liveShare } from './layers';
+import { NetworkError } from './net';
 import { nextPeri, R0, S2, STARS, speed, starOf } from './orbit';
-import { type Box, Overlay, type Shown } from './overlay';
+import { type Box, COVERED, Overlay, type Shown } from './overlay';
+import type { Picture } from './picture';
 import {
+  DEPTH_MAX,
   fitView,
   fromPos,
+  pictureWidth,
   ringStop,
   SEC,
   toPos,
   V_IR,
   V_LIVE,
   V_MAX,
-  V_MIN,
   V_ORBIT,
   V_RADIO,
   type View,
@@ -43,6 +46,7 @@ const fig = $('#mw-fig'),
   top = $<HTMLCanvasElement>('#mw-cv'),
   busy = $('#mw-busy'),
   msg = $('#mw-msg');
+const BASE = `${import.meta.env.BASE_URL}milky-way-center/`;
 const notice = { msg, view: fig, busy };
 
 /** 今日 [年] */
@@ -129,13 +133,45 @@ let vel = 0;
 let hold = 0;
 /** 自動で近づいている行き先の縮尺 [°] */
 let goal = 0;
-let flight: { from: number; to: number; start: number; ms: number } | null = null;
+
+/** 想像図の深さ。0 は撮影された画像、1 は想像図、2 はいちばん拡大した想像図 */
+let depth = 0;
+/** 深さ 1 を、縮尺の対数でどれだけの拡大とみなすか */
+const DEPTH_LOG = 1.6;
+/** 段階のボタンなどで順に進む道のり。deep は想像図の深さ、そうでなければ縮尺を変える */
+interface Leg {
+  deep: boolean;
+  from: number;
+  to: number;
+  start: number;
+  ms: number;
+}
+let legs: Leg[] = [];
+/** 想像図から撮影された画像へ戻ってきたか。戻った後のボタンは、さらに手前へ戻る */
+let returned = false;
+/** 手で近づいてブラックホールの画像に着いた時刻 [ms]。続けて回したホイールで、想像図まで行き過ぎないようにする */
+let landed = 0;
+const LAND = 350;
 
 const ring = (): number => ringStop(view.w, view.h);
 const atRing = (): boolean => view.v <= ring() * 1.001;
 const atOrbit = (): boolean => view.v <= V_ORBIT * 1.001;
 
+/** k 倍に近づく。ブラックホールの画像より先は、想像図の深さを変える */
 function zoom(k: number): void {
+  const d = Math.log(k),
+    before = view.v;
+  if (d < 0 && depth > 0) {
+    const used = Math.min(-d, depth * DEPTH_LOG);
+    setDepth(depth - used / DEPTH_LOG);
+    if (-d - used > 1e-6) zoomSky(Math.exp(d + used));
+    return;
+  }
+  zoomSky(k);
+  const rest = d - Math.log(before / view.v);
+  if (rest > 1e-6 && atRing()) setDepth(depth + rest / DEPTH_LOG);
+}
+function zoomSky(k: number): void {
   const before = view.v;
   zoomBy(view, k);
   const v = view.v;
@@ -146,6 +182,10 @@ function zoom(k: number): void {
   }
   if (!chosen && before <= V_IR && v > V_IR && band === 'i') setBand('v');
   if (before <= 200 && v > 200) chosen = false;
+  if (!atRing()) {
+    returned = false;
+    pictureLost = '';
+  }
   if (v < V_ORBIT * 5 && !arrived) {
     arrived = true;
     if (!RM.matches) setPlaying(true);
@@ -155,28 +195,111 @@ function zoom(k: number): void {
 /** 自分で動かしたとき。自動の動きを止めてから縮尺を変える */
 function zoomByHand(k: number): void {
   stop();
-  zoom(k);
+  const now = perfNow(),
+    near = atRing();
+  if (k > 1 && landed) {
+    const rush = now - landed < LAND;
+    landed = rush ? now : 0;
+    if (rush) return;
+  }
+  if (k > 1 && !near) {
+    zoomSky(k);
+    if (atRing()) landed = now;
+  } else zoom(k);
 }
 function stop(): void {
   if (goal) vel = 0;
   goal = 0;
-  flight = null;
+  legs = [];
   wake();
 }
-/** 縮尺 v までなめらかに移る */
-function fly(v: number): void {
+/** 縮尺 v と想像図の深さ d まで、なめらかに移る。動きを減らす設定では、すぐに切り替える */
+function fly(v: number, d = 0): void {
   stop();
-  const far = Math.abs(Math.log(v / view.v));
-  if (far < 0.01) return;
-  if (RM.matches) zoom(view.v / v);
-  else flight = { from: view.v, to: v, start: perfNow(), ms: clamp(far * 420, 700, 5200) };
+  const far = Math.abs(Math.log(v / view.v)),
+    calm = RM.matches,
+    leg = (deep: boolean, from: number, to: number, ms: number): void => {
+      legs.push({ deep, from, to, start: 0, ms: calm ? 0 : ms });
+    };
+  const away = far >= 0.01,
+    mid = away ? 0 : depth;
+  if (away && depth > 0) leg(true, depth, 0, 1600 * depth);
+  if (away) leg(false, view.v, v, clamp(far * 420, 700, 5200));
+  if (d !== mid) leg(true, mid, d, Math.abs(d - mid) * (d > mid ? 5000 : 2200));
+}
+
+/* ---------- 想像図 ---------- */
+const hole = $<HTMLCanvasElement>('#mw-hole'),
+  wait = $('#mw-wait');
+let picture: Picture | null = null;
+/** 想像図の用意。fail は通信の失敗などで、もう一度試せる。dead は描けないと分かった状態 */
+let opened: 'none' | 'wait' | 'on' | 'fail' | 'dead' = 'none';
+/** 想像図を出せない理由の文と、映像の上に出している文 */
+let why = '',
+  pictureLost = '';
+/** 想像図の計算と画像を用意する。ブラックホールの画像に近づくまでは読み込まない */
+async function openPicture(): Promise<void> {
+  if (opened === 'dead') dropPicture();
+  if (opened === 'wait' || opened === 'on' || opened === 'dead') return;
+  opened = 'wait';
+  pictureLost = '';
+  try {
+    const { Picture } = await import('./picture');
+    const p = await Picture.open(hole, fig, BASE, wake, RM.matches);
+    onContextLoss(hole, {
+      lost: () => {
+        opened = 'dead';
+        why = '想像図の描画が止まりました。ページを再読み込みしてください。';
+        picture = null;
+        dropPicture();
+      },
+    });
+    picture = p;
+    opened = 'on';
+  } catch (e) {
+    const lost = e instanceof NetworkError || e instanceof TypeError;
+    opened = lost ? 'fail' : 'dead';
+    why = lost
+      ? '想像図を読み込めませんでした。通信の状態を確認して、もう一度お試しください。'
+      : 'このブラウザでは想像図を表示できません。';
+    if (legs[0]?.deep) dropPicture();
+  }
+  wake();
+}
+/** 想像図を出せないときは、撮影された画像に戻す */
+function dropPicture(): void {
+  legs = [];
+  if (depth > 0 || atRing()) pictureLost = why;
+  depth = 0;
+  wake();
+}
+function setDepth(x: number): void {
+  let d = clamp(x, 0, DEPTH_MAX);
+  if (d > 0 && !picture) {
+    /* 用意ができたら進めるよう、行き先を残して待つ */
+    if (!legs.length) legs = [{ deep: true, from: 0, to: Math.min(d, 1), start: 0, ms: 5000 * Math.min(d, 1) }];
+    void openPicture();
+    d = 0;
+  }
+  if (d > 0) {
+    /* 想像図は画面の中心に描くので、ずらした分を移り始めに戻す */
+    const left = clamp((COVERED - d) / Math.max(1e-6, COVERED - depth), 0, 1);
+    if (d > depth) {
+      view.cx *= left;
+      view.cy *= left;
+    }
+  }
+  if (d !== depth) returned = d === 0;
+  depth = d;
+  touch();
 }
 const goBtn = $('#mw-go');
 goBtn.addEventListener('click', () => {
-  if (goal) return stop();
-  if (atRing()) return fly(V_ORBIT);
+  if (goal || legs[0]?.deep) return stop();
+  if (depth > 0.995) return fly(ring());
+  if (atRing()) return depth === 0 && returned ? fly(V_ORBIT) : fly(ring(), 1);
   const next = atOrbit() ? ring() : V_ORBIT;
-  if (RM.matches) return zoomByHand(view.v / next);
+  if (RM.matches) return fly(next);
   stop();
   vel = 0;
   goal = next;
@@ -218,14 +341,22 @@ for (const el of [pos, yearIn]) {
       wake();
     });
 }
-pos.addEventListener('input', () => zoomByHand(view.v / fromPos(Number(pos.value) / 1000)));
+pos.addEventListener('input', () => {
+  const [v, d] = fromPos(Number(pos.value) / 1000, ring());
+  stop();
+  if (d === 0 && depth > 0) setDepth(0);
+  zoomSky(view.v / v);
+  if (d > 0) setDepth(d);
+});
 $('#mw-stops').addEventListener('click', (e) => {
   const id = (e.target as Element).closest<HTMLElement>('button')?.dataset.go,
     s = STOPS.find((q) => q.id === id);
-  if (s) fly(s.id === 'ring' ? ring() : s.v);
+  if (s) fly(Math.max(s.v, ring()), s.depth);
 });
 
 /* ---------- 映像の上の操作 ---------- */
+/** 見る向きを変えられる所まで、想像図へ進んだか */
+const inPicture = (): boolean => depth >= 0.9;
 const fingers = new Map<number, [x: number, y: number]>();
 let pinch = 0;
 let press: { x: number; y: number; at: number } | null = null;
@@ -239,6 +370,7 @@ top.addEventListener('pointerdown', (e) => {
   fingers.set(e.pointerId, [e.offsetX, e.offsetY]);
   press = { x: e.offsetX, y: e.offsetY, at: perfNow() };
   stop();
+  picture?.grab();
   if (fingers.size !== 2) return;
   pinch = apart();
   press = null;
@@ -246,7 +378,11 @@ top.addEventListener('pointerdown', (e) => {
 top.addEventListener('pointermove', (e) => {
   const p = fingers.get(e.pointerId);
   if (!p) return;
-  if (fingers.size === 1) {
+  if (fingers.size === 1 && inPicture()) {
+    const k = 2.6 / Math.min(view.w, view.h);
+    picture?.look((p[0] - e.offsetX) * k, (p[1] - e.offsetY) * k, true);
+    touch();
+  } else if (fingers.size === 1 && depth === 0) {
     view.cx -= ((e.offsetX - p[0]) * view.v) / view.w;
     view.cy += ((e.offsetY - p[1]) * view.v) / view.w;
     fitView(view);
@@ -272,7 +408,7 @@ const release = (e: PointerEvent): void => {
 top.addEventListener('pointercancel', release);
 /** 押した位置に近い恒星を選ぶ */
 function choose(x: number, y: number): void {
-  if (liveShare(view.v) < 1 || band === 'v') return;
+  if (liveShare(view.v) < 1 || band === 'v' || depth > 0) return;
   const k = (view.w * SEC) / view.v;
   let best = 26;
   for (const s of STARS) {
@@ -298,7 +434,21 @@ top.addEventListener(
   },
   { passive: false },
 );
+/** 矢印キーで見る向きを変える量 [rad] */
+const TURNS: Readonly<Record<string, readonly [number, number]>> = {
+  ArrowLeft: [-0.1, 0],
+  ArrowRight: [0.1, 0],
+  ArrowUp: [0, -0.1],
+  ArrowDown: [0, 0.1],
+};
 top.addEventListener('keydown', (e) => {
+  const turn = inPicture() && !(e.altKey || e.ctrlKey || e.metaKey) && TURNS[e.key];
+  if (turn) {
+    e.preventDefault();
+    picture?.look(...turn);
+    touch();
+    return;
+  }
   const k = { '+': 1.25, ';': 1.25, '=': 1.25, ArrowUp: 1.25, '-': 0.8, ArrowDown: 0.8 }[e.key];
   if (!k || e.altKey || e.ctrlKey || e.metaKey) return;
   e.preventDefault();
@@ -362,9 +512,12 @@ initFullscreen({ root: fig, btn: $<HTMLButtonElement>('#mw-fs') });
 const bandBtns = $$<HTMLButtonElement>('#mw-band button');
 /** 光の種類のボタンに反映した状態 */
 let bandState = '';
+const sizeBtn = $<HTMLButtonElement>('#mw-o-size'),
+  markBtn = $<HTMLButtonElement>('#mw-o-mark'),
+  ctl = $('#mw-ctl');
 const orbitBtn = $<HTMLButtonElement>('#mw-o-orbit'),
   timeBtn = $<HTMLButtonElement>('#mw-o-time'),
-  ringMark = $('#mw-stops span:last-child');
+  ringMark = $('#mw-stops span:nth-last-child(2)');
 function sync(): void {
   const { v } = view,
     radio = v < V_RADIO,
@@ -382,43 +535,75 @@ function sync(): void {
   }
   const away = v > V_LIVE || radio;
   orbitBtn.disabled = timeBtn.disabled = away;
+  /* 想像図には、比べる大きさも中心のマークも重ねない */
+  const drawn = depth >= 0.2;
+  sizeBtn.disabled = markBtn.disabled = drawn;
   const { size, name, mark, orbit, time, info } = shown;
-  fig.classList.toggle('mw-bare', !(size || name || mark || info || (!away && (orbit || time))));
+  fig.classList.toggle('mw-bare', !(name || info || (!drawn && (size || mark)) || (!away && (orbit || time))));
 
-  setText('#mw-place', PLACES.find((p) => v >= p[0])?.[1] ?? '');
-  setText('#mw-width', angle(v / SEC));
+  const tilt = picture?.tilt ?? 0;
+  setText('#mw-place', drawn ? 'いて座A*の想像図' : (PLACES.find((p) => v >= p[0])?.[1] ?? ''));
+  setText('#mw-width', drawn ? span(pictureWidth(v, depth)) : angle(v / SEC));
   setText('#mw-span', span(v));
-  $('#mw-at').hidden = !span(v);
+  $('#mw-at').hidden = drawn || !span(v);
   setText(
     '#mw-src',
-    radio ? '電波で撮影された画像' : v < V_LIVE * 0.7 && band !== 'v' ? '観測から求めた軌道で描いた図' : '',
+    drawn
+      ? depth < 0.62
+        ? '撮影と同じ細かさにぼかした想像図'
+        : `計算で描いた図・真上から ${tilt}°`
+      : radio
+        ? '電波で撮影された画像'
+        : v < V_LIVE * 0.7 && band !== 'v'
+          ? '観測から求めた軌道で描いた図'
+          : '',
   );
   setText(
     '#mw-note',
-    band === 'v' && v < 1.2
-      ? '中心は塵に隠れて見えません'
-      : band === 'i' && v > V_LIVE && perfNow() < noteEnd
-        ? '塵に隠れるため近赤外線に切り替えました'
-        : '',
+    depth >= 0.97 && tilt > 50
+      ? '観測から考えられる角度の外'
+      : band === 'v' && v < 1.2
+        ? '中心は塵に隠れて見えません'
+        : band === 'i' && v > V_LIVE && perfNow() < noteEnd
+          ? '塵に隠れるため近赤外線に切り替えました'
+          : '',
   );
   $('#mw-info').hidden = !info;
-  setText('#mw-credit', credits(view, band === 'both' ? ['v', 'i'] : [band]).join(' / '));
+  setText('#mw-credit', credits(view, band === 'both' ? ['v', 'i'] : [band], depth).join(' / '));
+  top.setAttribute('aria-label', inPicture() ? LABEL_PICTURE : LABEL);
 
+  const going = goal > 0 || !!legs[0]?.deep,
+    deepest = depth > 0.995,
+    back = deepest || (depth === 0 && atRing() && returned);
   setText(
     '#mw-go-t',
-    goal ? '止める' : atRing() ? '恒星の軌道へ戻る' : atOrbit() ? 'ブラックホールまで進む' : '中心まで進む',
+    going
+      ? '止める'
+      : deepest
+        ? view.w < 600
+          ? '戻る'
+          : '撮影された画像へ戻る'
+        : back
+          ? '恒星の軌道へ戻る'
+          : atRing()
+            ? '想像図へ進む'
+            : atOrbit()
+              ? 'ブラックホールまで進む'
+              : '中心まで進む',
   );
-  goBtn.toggleAttribute('data-on', goal > 0);
-  goBtn.toggleAttribute('data-back', !goal && atRing());
-  $<HTMLButtonElement>('#mw-in').disabled = v <= V_MIN * 1.0001;
+  goBtn.toggleAttribute('data-on', going);
+  goBtn.toggleAttribute('data-back', !going && back);
+  $<HTMLButtonElement>('#mw-in').disabled = depth >= DEPTH_MAX;
   $<HTMLButtonElement>('#mw-out').disabled = v >= V_MAX * 0.9999;
-  const p = toPos(v);
+  const p = toPos(v, depth);
   if (sliding !== pos) pos.value = String(p * 1000);
   pos.style.setProperty('--p', String(p));
 
   const clock = deep && !radio && time;
   $('#mw-time').hidden = !clock || goal > 0;
-  $('#mw-zoom').classList.toggle('mw-up', clock);
+  ctl.hidden = depth < 0.97;
+  $('#mw-zoom').classList.toggle('mw-up', clock || !ctl.hidden);
+  wait.hidden = !(opened === 'wait' && legs[0]?.deep);
   if (!clock) return;
   setText('#mw-date', yearMonth(year));
   $('#mw-future').hidden = year <= today + 0.05;
@@ -442,28 +627,47 @@ function travel(dt: number, now: number): void {
       left = Math.log(view.v / goal);
     vel += (max - vel) * Math.min(1, dt * (far ? 2.6 : 1.6));
     if (left < slow) vel = Math.min(vel, max * (0.2 + 0.8 * Math.max(0, left / slow)));
-    zoom(Math.min(Math.exp(vel * dt), view.v / goal));
+    zoomSky(Math.min(Math.exp(vel * dt), view.v / goal));
     if (view.v <= goal * 1.0001) {
       goal = 0;
       vel = 0;
     }
-  } else if (flight) {
-    const k = clamp((now - flight.start) / flight.ms, 0, 1),
-      e = k * k * (3 - 2 * k);
-    zoom((view.v / flight.from) * (flight.from / flight.to) ** e);
-    if (k === 1) flight = null;
-  } else if (hold) {
+  } else if (legs.length) follow(legs[0], now);
+  else if (hold) {
     vel += (hold * 1.05 - vel) * Math.min(1, dt * 6);
-    zoom(Math.exp(vel * dt));
-    if (hold > 0 ? view.v <= V_MIN : view.v >= V_MAX) hold = vel = 0;
+    /* 撮影された画像と想像図の境目で一度止める。もう一度押すと先へ進む */
+    const sky = depth === 0 && !(hold > 0 && atRing());
+    if (sky) zoomSky(Math.exp(vel * dt));
+    else setDepth(depth + (vel * dt) / DEPTH_LOG);
+    const end = sky ? (hold > 0 ? atRing() : view.v >= V_MAX) : depth === 0 || depth === DEPTH_MAX;
+    if (end) hold = vel = 0;
   } else if (Math.abs(vel) > 0.01) {
     vel *= Math.exp(-dt * 9);
-    zoom(Math.exp(vel * dt));
+    if (depth > 0) setDepth(depth + (vel * dt) / DEPTH_LOG);
+    else zoomSky(Math.exp(vel * dt));
   } else vel = 0;
 }
+/** 段階のボタンなどで決めた道のりを進む */
+function follow(l: Leg, now: number): void {
+  /* 想像図の用意ができるまでは、撮影された画像のまま待つ */
+  if (l.deep && l.to > 0 && !picture) {
+    setDepth(l.to);
+    return;
+  }
+  l.start ||= now;
+  const k = l.ms ? clamp((now - l.start) / l.ms, 0, 1) : 1;
+  if (l.deep) setDepth(l.from + (l.to - l.from) * k);
+  else zoomSky(view.v / (l.from * (l.to / l.from) ** (k * k * (3 - 2 * k))));
+  if (k === 1) legs.shift();
+}
+/** 前のフレームの時刻 [ms] */
+let before = 0;
 function step(dt: number, now: number): void {
+  const raw = now - before;
+  before = now;
   if (!sky || !seen) return;
   travel(dt, now);
+  if (opened === 'none' && view.v < V_RADIO * 2) void openPicture();
   if (playing && view.v < V_LIVE && view.v > V_RADIO) {
     year += rate * dt;
     if (year >= LAST_YEAR) {
@@ -487,14 +691,32 @@ function step(dt: number, now: number): void {
     names = next;
     wake();
   }
+  if (depth >= COVERED && picture && (dirty || turning)) {
+    turning = picture.step(dt, raw, {
+      w: view.w,
+      h: view.h,
+      ring: view.v,
+      depth,
+      names: shown.name && !legs.length ? names : 0,
+      calm: RM.matches,
+      held: fingers.size > 0,
+    });
+    if (picture.tilt !== tilted) wake();
+    tilted = picture.tilt;
+  }
   if (!dirty) return;
   dirty = false;
   render();
 }
+/** 想像図がまだ動いているか */
+let turning = true;
+let tilted = 0;
 function render(): void {
   if (!sky) return;
   if (view.v < V_LIVE) sky.move(year);
-  sky.draw(view, dpr, mix * mix * (3 - 2 * mix), band === 'both' ? split : null);
+  if (depth < COVERED && !hole.hidden) picture?.hide();
+  hole.hidden = depth < COVERED;
+  if (hole.hidden) sky.draw(view, dpr, mix * mix * (3 - 2 * mix), band === 'both' ? split : null);
   sync();
   const f = fig.getBoundingClientRect();
   const boxes = keep
@@ -504,16 +726,20 @@ function render(): void {
         x = e === cut ? CUT_TEXT : 4;
       return [b.left - f.left - x, b.top - f.top - 4, b.right - f.left + x, b.bottom - f.top + 4];
     });
-  over.draw({ ...view, dpr, band, split, t: year, names, pick, playing, shown, keep: boxes });
+  over.draw({ ...view, dpr, band, split, t: year, names, pick, playing, shown, depth, keep: boxes });
   const main = band === 'i' ? 'i' : 'v',
     lost = view.v > V_LIVE && sky.failed(main, view.v);
-  setText(msg, lost ? FAIL : '');
-  msg.hidden = !lost;
+  const text = lost ? FAIL : pictureLost;
+  setText(msg, text);
+  msg.hidden = !text;
   if (!busy.hidden && (lost || sky.ready(main, view))) busy.hidden = true;
 }
 const FAIL = '画像を読み込めませんでした。通信の状態を確認して、ページを再読み込みしてください。';
 
-const over = new Overlay(top, `${import.meta.env.BASE_URL}milky-way-center/`, wake);
+const LABEL = top.getAttribute('aria-label') ?? '',
+  LABEL_PICTURE = 'いて座A*の想像図。ドラッグか矢印キーで見る向きを変更、ホイールかピンチで拡大と縮小';
+
+const over = new Overlay(top, BASE, wake);
 const loop = frameLoop(step, { maxDt: 0.05 });
 
 function resize(): void {

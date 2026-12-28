@@ -27,16 +27,20 @@ const SHOWN = [
   ['info', '画面の説明', true],
 ] as const;
 ---
-<ToolLayout id="milky-way-center" note="画像: ESO/S. Brunier · ESO/S. Guisard (www.eso.org/~sguisard) · ESO/VVV Survey/D. Minniti（Acknowledgement: Ignacio Toledo, Martin Kornmesser）· ESO/Nogueras-Lara et al. · ESO/S. Gillessen et al.（CC BY 4.0、切り抜き・投影の変換・明るさと色の調整・合成）· 2MASS/J. Carpenter, T. H. Jarrett, & R. Hurt（同じ加工）· ブラックホール: EHT Collaboration（CC BY 4.0、回転・切り抜き・ふちの透明化）· 可視光の星: ESA/Gaia/DPAC · 恒星の動き: Gillessen et al. 2017 · 星雲・星団・銀河の位置: OpenNGC（Mattia Verga, CC BY-SA 4.0）を変換 · 木星と土星の絵: NASA/ESA Hubble OPAL（PI: Simon, CC BY 4.0）を加工 · 謝辞の全文は「動作原理と式」の出典にあります。" noReset>
-  <Fragment slot="desc">手前の塵が可視光をさえぎるため、中心のブラックホール「いて座A*」には近赤外線で近づきます。「見かけの大きさ」をオンにすると、地球から見た月や惑星と同じ大きさの円が中心に重なります。ブラックホールの画像は、電波の観測に合う多くの画像の平均です。明るい所はまわりの高温のガスで、色は電波の強さを表します。</Fragment>
+<ToolLayout id="milky-way-center" note="画像: ESO/S. Brunier · ESO/S. Guisard (www.eso.org/~sguisard) · ESO/VVV Survey/D. Minniti（Acknowledgement: Ignacio Toledo, Martin Kornmesser）· ESO/Nogueras-Lara et al. · ESO/S. Gillessen et al.（CC BY 4.0、切り抜き・投影の変換・明るさと色の調整・合成）· 2MASS/J. Carpenter, T. H. Jarrett, & R. Hurt（同じ加工）· ブラックホール: EHT Collaboration（CC BY 4.0、回転・切り抜き・ふちの透明化）· 想像図の奥の銀河: NASA, ESA, and S. Beckwith (STScI) and the HUDF Team（CC BY 4.0、縮小・明るさの調整）· アンドロメダ銀河: NASA/JPL-Caltech（回転・切り抜き・手前の星を弱める・色の調整）· 可視光の星: ESA/Gaia/DPAC · 恒星の動き: Gillessen et al. 2017 · 星雲・星団・銀河の位置: OpenNGC（Mattia Verga, CC BY-SA 4.0）を変換 · 木星と土星の絵: NASA/ESA Hubble OPAL（PI: Simon, CC BY 4.0）を加工 · 謝辞の全文は「動作原理と式」の出典にあります。" noReset>
+  <Fragment slot="desc">手前の塵が可視光をさえぎるため、中心のブラックホール「いて座A*」には近赤外線で近づきます。「見かけの大きさ」をオンにすると、地球から見た月や惑星と同じ大きさの円が中心に重なります。ブラックホールの画像は、電波の観測に合う多くの画像の平均です。明るい所はまわりの高温のガスで、色は電波の強さを表します。さらに近づくと、光の曲がりを計算して描いた想像図に替わります。奥の銀河は、光の曲がり方が見やすいように置いた写真です。</Fragment>
   <div class="tgrid">
     <Panel hid="hd-sky" title="天の川の映像" fixed>
       <Seg slot="aux" id="mw-band" label="光の種類" choices={BANDS} value="v" nosave />
       <div class="mw-fig edge edge-t" id="mw-fig">
         <canvas id="mw-gl"></canvas>
+        <canvas id="mw-hole" hidden></canvas>
         <canvas id="mw-cv" tabindex="0" role="img" aria-label="天の川の映像。ホイールかピンチで拡大、ドラッグで移動、上下の矢印キーで拡大と縮小"></canvas>
         <Busy id="mw-busy" text="読み込み中…" center />
-        <p class="mw-msg" id="mw-msg" role="status" hidden></p>
+        <Busy id="mw-wait" text="読み込み中…" hidden />
+        <div class="mw-names" id="mw-names" hidden></div>
+        <p class="mw-tip mw-ob" id="mw-tip" role="status" hidden></p>
+        <p class="mw-msg" id="mw-msg" role="status" data-keep hidden></p>
         <div class="mw-info mw-ob" id="mw-info" data-keep>
           <b id="mw-place">天の川の全体</b>
           <span>画面の幅 <i id="mw-width">360°</i></span>
@@ -49,6 +53,11 @@ const SHOWN = [
           <button type="button" class="mw-ob mw-sq" id="mw-in" data-keep aria-label="拡大" title="拡大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
           <button type="button" class="mw-ob mw-sq" id="mw-out" data-keep aria-label="縮小" title="縮小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
           <button type="button" class="mw-ob mw-go" id="mw-go" data-keep><svg viewBox="0 0 24 24" aria-hidden="true"><path class="mw-i-go" d="M8 5l10 7-10 7z"/><path class="mw-i-stop" d="M8 5v14M16 5v14"/></svg><span id="mw-go-t">中心まで進む</span></button>
+        </div>
+        <div class="mw-ctl mw-ob" id="mw-ctl" role="group" aria-label="想像図の操作" hidden>
+          <LedToggle id="mw-bend" label="光の曲がり" on />
+          <button type="button" id="mw-pass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M13 7l5 5-5 5"/></svg><span id="mw-pass-t">銀河を通す</span></button>
+          <span id="mw-hint">ドラッグで見る向きを変更</span>
         </div>
         <div class="mw-time mw-ob" id="mw-time" data-keep hidden>
           <button type="button" class="mw-play" id="mw-play" aria-label="再生"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="mw-i-go" d="M8 5l10 7-10 7z"/><path class="mw-i-stop" d="M8 5v14M16 5v14"/></svg></button>
@@ -67,7 +76,7 @@ const SHOWN = [
       </div>
       <div class="mw-under">
         <div class="sl"><input type="range" id="mw-pos" min="0" max="1000" step="1" value="0" aria-label="拡大"></div>
-        <div class="mw-stops" id="mw-stops" role="group" aria-label="見る範囲">{STOPS.map((s) => <span class:list={{ 'mw-less': s.less }} style={`--at:${toPos(s.v).toFixed(4)}`}><button type="button" data-go={s.id}>{s.name}</button></span>)}</div>
+        <div class="mw-stops" id="mw-stops" role="group" aria-label="見る範囲">{STOPS.map((s) => <span class:list={{ 'mw-less': s.less }} style={`--at:${toPos(s.v, s.depth).toFixed(4)}`}><button type="button" data-go={s.id}>{s.name}</button></span>)}</div>
         <div class="mw-shown" role="group" aria-label="表示するもの">{SHOWN.map(([k, t, on]) => <LedToggle id={`mw-o-${k}`} label={t} on={on} />)}</div>
       </div>
     </Panel>

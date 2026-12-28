@@ -1,6 +1,6 @@
 /**
- * 「しくみ」の 6 つの図（172 × 104）。文は steps.ts にある。
- * 止まっているときは完成した絵で、図を押すと初めから順に進む。S2 の軌道は orbit.ts の計算、ほかの形は図のために決めた値
+ * 「しくみ」の 9 つの図（172 × 104）。文は steps.ts にある。
+ * 止まっているときは完成した絵で、図を押すと初めから順に進む。S2 の軌道は orbit.ts の計算、8 つ目の光の道筋は lens.ts と同じ式の計算で、ほかの形は図のために決めた値
  */
 import { type HowFig, mountHowAnim } from '@lib/ui/how-anim';
 import { cssVars } from '@lib/ui/theme';
@@ -323,6 +323,171 @@ const F6: HowFig = {
   },
 };
 
+/* 7 奥の銀河の光が、ブラックホールの両側を通って届く */
+const F7: HowFig = {
+  dur: 3.2,
+  draw(c, k) {
+    const eye = [16, 52] as const,
+      hx = 84,
+      gal = [150, 52] as const,
+      q = part(k, 0, 0.6),
+      seen = part(k, 0.6, 0.85);
+    for (const s of [-1, 1]) {
+      const top = 52 + s * 25,
+        ray: [number, number][] = [];
+      for (let i = 0; i <= 60 * q; i++) {
+        const t = i / 60,
+          u = 1 - t;
+        ray.push([u * u * gal[0] + 2 * u * t * hx + t * t * eye[0], u * u * gal[1] + 2 * u * t * top + t * t * eye[1]]);
+      }
+      /* 目に届いた向きをまっすぐ延ばした先に、銀河が見える */
+      const far = 124,
+        fx = eye[0] + far * seen,
+        fy = eye[1] + ((top - eye[1]) / (hx - eye[0])) * far * seen;
+      c.save();
+      c.setLineDash([3, 4]);
+      if (seen > 0) line(c, [eye, [fx, fy]], C.b, 1.2);
+      c.restore();
+      if (ray.length > 1) line(c, ray, C.a, 2);
+      if (seen === 1) spiral(c, fx + 5, fy + s * 2, C.b);
+    }
+    spiral(c, gal[0], gal[1], C.a);
+    hole(c, hx, 52, 8);
+    dot(c, eye[0], eye[1], 3, C.ink);
+    text(c, '見る位置', 4, 70);
+    text(c, '銀河', 166, 72, C.a, 'right');
+    if (seen === 1) {
+      text(c, '見える位置', 124, 12, C.b, 'right');
+      text(c, '見える位置', 124, 100, C.b, 'right');
+    }
+  },
+};
+/** ブラックホール。暗い配色でも見えるように、ふちに線を付ける */
+function hole(c: G, x: number, y: number, r: number): void {
+  dot(c, x, y, r, '#0b0e12');
+  c.strokeStyle = C.ink;
+  c.lineWidth = 1.3;
+  c.stroke();
+}
+/** 小さな銀河 */
+function spiral(c: G, x: number, y: number, col: string): void {
+  c.save();
+  c.translate(x, y);
+  c.rotate(-0.5);
+  c.scale(1, 0.42);
+  faint(c, 0.45, () => dot(c, 0, 0, 10, col));
+  dot(c, 0, 0, 4.5, col);
+  c.restore();
+}
+
+/* 8 見る位置から逆にたどった光の道筋。影の内側をねらうと、ブラックホールに入る */
+const PX = 4.7;
+const RAYS = [-7.4, -5.8, -4.2, -2.2, 0, 2.2, 4.2, 5.8, 7.4].map((b) => {
+  const h2 = b * b,
+    pts: [number, number][] = [];
+  let x = -16.5,
+    y = b,
+    vx = 1,
+    vy = 0,
+    r = 20;
+  for (let n = 0; n < 900 && r > 2 && r < 26; n++) {
+    r = Math.hypot(x, y);
+    const g = (-3 * h2) / r ** 5,
+      d = 0.05;
+    vx += g * x * d;
+    vy += g * y * d;
+    x += vx * d;
+    y += vy * d;
+    if (n % 4 === 0) pts.push([98 + x * PX, 44 + y * PX]);
+  }
+  return { pts, lost: r <= 2 };
+});
+const F8: HowFig = {
+  dur: 3.2,
+  draw(c, k) {
+    const q = part(k, 0, 0.8),
+      half = Math.sqrt(27) * PX;
+    c.save();
+    c.beginPath();
+    c.rect(0, 0, W, 86);
+    c.clip();
+    for (const { pts, lost } of RAYS)
+      faint(c, lost ? 0.9 : 0.75, () =>
+        line(c, pts.slice(0, Math.max(2, Math.round(pts.length * q))), lost ? C.a : C.b, 1.5),
+      );
+    c.restore();
+    hole(c, 98, 44, 2 * PX);
+    line(
+      c,
+      [
+        [16, 44 - half],
+        [11, 44 - half],
+        [11, 44 + half],
+        [16, 44 + half],
+      ],
+      C.a,
+      1.8,
+    );
+    text(c, '影の大きさ', 8, 100, C.a);
+    line(
+      c,
+      [
+        [100, 54],
+        [112, 88],
+      ],
+      C.ink,
+      1.2,
+    );
+    text(c, 'ブラックホール', 118, 100, C.ink, 'center');
+  },
+};
+
+/* 9 横から見たガスの円盤。裏側の部分は、影の上と下に回り込んで見える */
+const F9: HowFig = {
+  dur: 3.2,
+  draw(c, k) {
+    const cx = 86,
+      cy = 52,
+      r = 19,
+      q = part(k, 0.1, 0.75),
+      /* こちらへ向かう右側ほど明るい */
+      light = (x: number): number => 0.2 + 0.8 * smooth(-46, 50, x);
+    const arc = (up: number, rx: number, ry: number, w: number): void => {
+      const n = 40;
+      for (let i = 0; i < n * q; i++) {
+        const at = (j: number): [number, number] => [
+          cx + rx * Math.cos((Math.PI * j) / n),
+          cy - up * ry * Math.sin((Math.PI * j) / n),
+        ];
+        faint(c, light(at(i)[0] - cx), () => line(c, [at(i), at(i + 1)], C.a, w));
+      }
+    };
+    arc(1, 36, 31, 9);
+    arc(-1, 25, 24, 3.5);
+    hole(c, cx, cy, r);
+    /* 手前の部分は、影の前を横切る */
+    for (let x = -62; x < 62; x += 2) {
+      const w = 8 * Math.sqrt(1 - (x / 64) ** 2);
+      c.globalAlpha = light(x);
+      c.fillStyle = C.a;
+      c.fillRect(cx + x, cy - w / 2 + 2, 2.3, w);
+    }
+    c.globalAlpha = 1;
+    if (q > 0.6) text(c, '裏側のガス', cx, 12, C.a, 'center');
+    text(c, 'こちらへ向かう側', W - 4, 98, C.a, 'right');
+    text(c, '影', 52, 88, C.ink, 'center');
+    line(
+      c,
+      [
+        [57, 80],
+        [76, 65],
+      ],
+      C.ink,
+      1.2,
+    );
+  },
+};
+
 /** しくみの図を動かす */
 export function mountHow(host: HTMLElement): void {
   mountHowAnim(host, HOW, {
@@ -341,4 +506,4 @@ export function mountHow(host: HTMLElement): void {
     },
   });
 }
-export const HOW: readonly HowFig[] = [F1, F2, F3, F4, F5, F6];
+export const HOW: readonly HowFig[] = [F1, F2, F3, F4, F5, F6, F7, F8, F9];

@@ -2,7 +2,7 @@
 import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
-import { blk, EQ, frac, fracRow, inl, mi, mn, mo, parFixed, sqrt, square, sup, symMi } from '@lib/page/mathml';
+import { blk, bold, EQ, frac, fracRow, inl, mi, mn, mo, parFixed, sqrt, square, sup, symMi } from '@lib/page/mathml';
 
 // 動作原理と式
 const gap = '<mspace width="0.15em"/>';
@@ -52,27 +52,50 @@ const cube = (x: string): string => sup(x, mn(3));
   <li>画像は観測に合う多くの画像を平均したもの。3 つの明るい部分の位置と明るさは確かではない<Cite n={2} /></li>
 </ul>
 
+<h3>想像図での光の道筋</h3>
+<div class="eqs">
+  <Fragment set:html={blk(`${frac(`<mrow>${square(mi('d'))}${bold('r')}</mrow>`, `<mrow>${mi('d')}${square(mi('λ'))}</mrow>`)}${EQ}${mo('−')}${fracRow(mn(3) + mi('G') + mi('M') + square(mi('h')), square(mi('c')))}${gap}${frac(bold('r'), sup(mi('r'), mn(5)))}`)} />
+</div>
+<ul class="tl">
+  <li>自転していないブラックホールのまわりで光が進む向きの変化。<Fragment set:html={inl(bold('r'))} /> は中心からの位置、<Fragment set:html={inl(mi('λ'))} /> は道筋に沿って進む量、<Fragment set:html={inl(mi('h'))} /> は 1 本の光の道筋で変わらない量<Cite n={3} /></li>
+  <li>画面の点ごとに、見る位置から光の道筋を逆にたどり、途中のガスが出す光を足す</li>
+  <li>衝突径数（遠くでの光の道筋を延ばした直線と、中心との距離）が <Fragment set:html={inl(`${sqrt(mn(27))}${gap}${frac(`<mrow>${mi('G')}${mi('M')}</mrow>`, square(mi('c')))}`)} /> より小さい光は吸い込まれる。ブラックホールの半径は <Fragment set:html={inl(`${mn(2)}${mi('G')}${mi('M')}${mo('/')}${square(mi('c'))}`)} /> なので、影はその約 2.6 倍の大きさに見える<Cite n={3} /></li>
+  <li>ガスの動きと重力で光の振動数が <Fragment set:html={inl(mi('g'))} /> 倍になると、明るさは <Fragment set:html={inl(cube(mi('g')))} /> 倍になる。こちらへ向かう側では振動数が上がるので明るい</li>
+</ul>
+
 <h3>塵による減光</h3>
 <ul class="tl">
-  <li>いて座A*の方向では、波長 2.2 μm の近赤外線でも約 10 分の 1 に弱まる<Cite n={3} /></li>
+  <li>いて座A*の方向では、波長 2.2 μm の近赤外線でも約 10 分の 1 に弱まる<Cite n={4} /></li>
   <li>波長が短いほど強くさえぎられるので、可視光では中心の星が見えない</li>
 </ul>
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">
-  <li>位置はいて座A*を原点にした銀河座標の銀経と銀緯で表す。銀河の北が上、銀経は左へ増える<Cite n={4} /></li>
+  <li>位置はいて座A*を原点にした銀河座標の銀経と銀緯で表す。銀河の北が上、銀経は左へ増える<Cite n={5} /></li>
   <li>画像は近赤外線が 4 つの望遠鏡、可視光が 2 つのカメラのもの。画像の中の星と星表の位置を比べて重ね合わせた</li>
   <li>別の画像に替わる間は、内側の画像の色と明るさを外側に合わせ、近づくにつれて元に戻す</li>
-  <li>幅が 9° より狭い可視光の映像では、写真で見分けられない暗い星を Gaia の星表から点で描き足す<Cite n={5} /></li>
+  <li>幅が 9° より狭い可視光の映像では、写真で見分けられない暗い星を Gaia の星表から点で描き足す<Cite n={6} /></li>
   <li>幅が 11 秒角より狭い映像は写真ではない。動く恒星は計算した位置に、動きの遅い星は 2008 年に公開された画像の位置に点で描く</li>
   <li>恒星の色は見やすいように決めた。ブラックホールの画像は 2017 年の観測による静止画で、恒星の時刻とは連動しない</li>
   <li>「見かけの大きさ」の円は、地球から見たときの直径。実線は地球に最も近いとき、点線は最も遠いとき。月面の自動車とドーナツは、月の平均距離から計算した</li>
+</ul>
+
+<h3>想像図で決めたこと</h3>
+<ul class="tl">
+  <li>影の直径は、質量と距離から求めた約 53 マイクロ秒角。見る位置は中心から約 1.9 億 km で、地球から太陽までの約 1.3 倍</li>
+  <li>初めに見る角度は真上から 30° とした。観測からは、50° より小さい角度と、自転しているブラックホールが有望とされる<Cite n={2} />。計算では自転を省いた</li>
+  <li>ガスの分布、円盤の厚み、むらの模様は、撮影された画像に近い明るさになるように決めた。回る速さは、円軌道を回るときの 0.75 倍</li>
+  <li>色は撮影された画像に合わせた。実際の色ではない</li>
+  <li>ガスの動きは実際の約 100 倍の速さ</li>
+  <li>奥の銀河は、曲がり方が見やすいように置いた写真。アンドロメダ銀河は実際にはこの方向になく、大きさ・明るさ・動きも見やすいように決めた</li>
+  <li>撮影された画像から移る途中は、観測で見分けられる細かさまでぼかした想像図を重ねる</li>
 </ul>
 
 <h3>出典</h3>
 <Refs>
   <Ref for="恒星の軌道・質量・距離">S. Gillessen et al., “An Update on Monitoring Stellar Orbits in the Galactic Center,” <i>The Astrophysical Journal</i>, vol. 837, 30, 2017</Ref>
   <Ref for="ブラックホールの影">Event Horizon Telescope Collaboration, “First Sagittarius A* Event Horizon Telescope Results. I. The Shadow of the Supermassive Black Hole in the Center of the Milky Way,” <i>The Astrophysical Journal Letters</i>, vol. 930, L12, 2022</Ref>
+  <Ref for="光の道筋・影の大きさ">J.-P. Luminet, “Image of a Spherical Black Hole with Thin Accretion Disk,” <i>Astronomy and Astrophysics</i>, vol. 75, 228, 1979</Ref>
   <Ref for="近赤外線の減光">T. K. Fritz et al., “Line derived infrared extinction towards the Galactic Center,” <i>The Astrophysical Journal</i>, vol. 737, 73, 2011</Ref>
   <Ref for="いて座A*の位置">M. J. Reid and A. Brunthaler, “The Proper Motion of Sagittarius A*. II. The Mass of Sagittarius A*,” <i>The Astrophysical Journal</i>, vol. 616, 872, 2004</Ref>
   <Ref for="可視光の星">Gaia Collaboration, A. Vallenari et al., “Gaia Data Release 3. Summary of the content and survey properties,” <i>Astronomy &amp; Astrophysics</i>, vol. 674, A1, 2023</Ref>
@@ -80,7 +103,7 @@ const cube = (x: string): string => sup(x, mn(3));
 
 <h3>画像とデータの謝辞</h3>
 <ul class="tl">
-  <li>ESO の画像と EHT Collaboration の画像は <a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a> で公開されている</li>
+  <li>ESO の画像と EHT Collaboration の画像は <a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a> で公開されている。想像図の奥に見える遠くの銀河の画像（NASA, ESA, and S. Beckwith (STScI) and the HUDF Team）も同じ</li>
   <li lang="en">Atlas Image mosaic obtained as part of the Two Micron All Sky Survey (2MASS), a joint project of the University of Massachusetts and the Infrared Processing and Analysis Center/California Institute of Technology, funded by the National Aeronautics and Space Administration and the National Science Foundation.</li>
   <li lang="en">This work has made use of data from the European Space Agency (ESA) mission <i>Gaia</i> (<a href="https://www.cosmos.esa.int/gaia" target="_blank" rel="noopener">https://www.cosmos.esa.int/gaia</a>), processed by the <i>Gaia</i> Data Processing and Analysis Consortium (DPAC, <a href="https://www.cosmos.esa.int/web/gaia/dpac/consortium" target="_blank" rel="noopener">https://www.cosmos.esa.int/web/gaia/dpac/consortium</a>). Funding for the DPAC has been provided by national institutions, in particular the institutions participating in the <i>Gaia</i> Multilateral Agreement.</li>
 </ul>

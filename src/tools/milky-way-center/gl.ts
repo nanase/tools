@@ -18,6 +18,7 @@ import {
   toneShare,
   visibleGain,
 } from './layers';
+import { bytes } from './net';
 import { drift, STARS, toScreen } from './orbit';
 import { DRIFTS } from './orbits';
 import { SEC, smooth, V_IR, V_LIVE, type View } from './view';
@@ -112,21 +113,9 @@ const AHEAD = 4;
 const FADE = 500;
 const LIVE_COLOR = [0.72, 0.86, 1] as const;
 
-/** 読めなかったときに、もう一度読むまでの時間 [ms] */
-const RETRY = [1000, 4000];
 /** 読めなかった画像を、操作に合わせて読み直してよくなるまでの時間 [ms] */
 const AGAIN = 8000;
-async function bytes(name: string, n = 0): Promise<ArrayBuffer> {
-  try {
-    const r = await fetch(BASE + name);
-    if (!r.ok) throw new Error(`${name}: ${r.status}`);
-    return await r.arrayBuffer();
-  } catch (e) {
-    if (n >= RETRY.length) throw e;
-    await new Promise((done) => setTimeout(done, RETRY[n]));
-    return bytes(name, n + 1);
-  }
-}
+const load = (name: string): Promise<ArrayBuffer> => bytes(BASE + name);
 /** 星の表は、読めなくても画像だけで映せる */
 const skip = (): void => {};
 
@@ -168,9 +157,9 @@ export class SkyGL {
 
   /** 表を読む。星の表は後から届いてよいので、調子の表だけを待つ */
   async load(): Promise<void> {
-    void bytes('stars.bin').then((b) => this.setFields(b), skip);
-    void bytes('center.bin').then((b) => this.setStill(b), skip);
-    this.setTones(await bytes('tone.bin'));
+    void load('stars.bin').then((b) => this.setFields(b), skip);
+    void load('center.bin').then((b) => this.setStill(b), skip);
+    this.setTones(await load('tone.bin'));
   }
   /** いま主に映す画像を読めなかったか */
   failed(band: Band, v: number): boolean {
@@ -270,7 +259,7 @@ export class SkyGL {
     if (!p || (p.st !== 'none' && !(p.st === 'fail' && perfNow() - p.at > AGAIN))) return;
     p.st = 'wait';
     try {
-      const blob = new Blob([await bytes(`${name}.avif`)], { type: 'image/avif' });
+      const blob = new Blob([await load(`${name}.avif`)], { type: 'image/avif' });
       /* 狭い画面では、画面の画素より細かい画像を持たない */
       p.bmp = await createImageBitmap(blob, {
         premultiplyAlpha: 'none',

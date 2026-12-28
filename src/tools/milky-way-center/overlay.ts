@@ -29,6 +29,12 @@ const NAME_SIZE = 13;
 /** 名前を先に置く恒星。ほかは明るい順 */
 const FIRST: Readonly<Record<string, number>> = { S2: 1, S1: 3, S4: 3, S14: 3, S55: 4, S38: 4 };
 
+/** 想像図の深さがここまで進むと、下の映像が黒で隠れる。想像図はここから下に描く */
+export const COVERED = 0.05;
+/** 想像図へ移る間の、撮影された画像の濃さ */
+export const photoShare = (depth: number): number =>
+  depth < COVERED ? depth / COVERED : 1 - smooth(0.08, 0.36, depth);
+
 export interface Shown {
   /** 見かけの大きさ・天体の名前・中心のマーク・軌道 */
   size: boolean;
@@ -49,6 +55,8 @@ export interface Scene extends View {
   pick: string;
   playing: boolean;
   shown: Shown;
+  /** 想像図の深さ。0 は撮影された画像 */
+  depth: number;
   /** 操作のある場所。名前を置かない [左, 上, 右, 下] */
   keep: readonly Box[];
 }
@@ -97,6 +105,7 @@ export class Overlay {
     }
     if (live > 0 && s.v > 0.003 * SEC && s.shown.orbit) this.orbits(x0, y0, k, cut, live);
     const inRing = infrared && this.light(x0, y0, k);
+    if (s.depth > 0) return;
     const body = s.shown.size ? pickBody(Math.min(s.w, s.h), k) : null;
     const mark = s.shown.mark && !inRing && x0 > -20 && x0 < s.w + 20;
     if (mark) this.cross(x0, y0);
@@ -226,12 +235,20 @@ export class Overlay {
       a = smooth(3, 14, r);
     if (a > 0 && this.ring.naturalWidth) {
       const q = RING_SIDE * k;
+      /* 想像図へ移る間は、まず黒で下の映像を隠し、次に画像ごと透かす。透かすときは黒の上だけに描いて、二重に暗くしない */
+      if (s.depth > 0) {
+        g.globalAlpha = photoShare(s.depth);
+        g.fillStyle = '#000';
+        g.fillRect(0, 0, s.w, s.h);
+        if (s.depth >= COVERED) g.globalCompositeOperation = 'source-atop';
+      }
       g.globalAlpha = a;
       g.imageSmoothingQuality = 'high';
       g.drawImage(this.ring, x0 - q / 2, y0 - q / 2, q, q);
       g.globalAlpha = 1;
+      g.globalCompositeOperation = 'source-over';
     }
-    if (r > 40 && s.shown.name && s.names > 0) this.parts(x0, y0, k);
+    if (r > 40 && s.depth < 0.2 && s.shown.name && s.names > 0) this.parts(x0, y0, k);
     return r > 6;
   }
   /** 画像の明るい所と暗い所の名前。どちらも引き出し線を付けて、画像の外側に置く */

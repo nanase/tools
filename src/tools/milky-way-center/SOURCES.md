@@ -6,6 +6,8 @@
 | --- | --- | --- |
 | [ESO の画像 5 枚](#eso-の画像) | `v0`〜`v4`・`i2`〜`i12`・`glow`・`center.bin`・`tone.bin` | CC BY 4.0 |
 | [ブラックホールの画像](#ブラックホールの画像) | `ring.webp` | CC BY 4.0 |
+| [遠くの銀河](#遠くの銀河) | `field.webp` | CC BY 4.0 |
+| [アンドロメダ銀河](#アンドロメダ銀河) | `andromeda.webp` | NASA の画像の利用条件（著作権の保護なし） |
 | [2MASS の全天の画像](#2mass-の全天の画像) | `i0`・`i1`・`tone.bin` | パブリックドメイン |
 | [Gaia の星](#gaia-の星) | `stars.bin` | 星表の値だけを使い、謝辞を表示する |
 | [月と惑星の絵](#月と惑星の絵) | `discs.webp` | 月・火星はパブリックドメイン、木星・土星は CC BY 4.0 |
@@ -55,6 +57,30 @@ bun run data:milky-way-center <保存先>
 - 画像の横幅は 139.06 マイクロ秒角とする
   - 配布元のページに縮尺がないので、[arXiv:2311.08680](https://arxiv.org/abs/2311.08680) の図 3 の縮尺の線から求めた
   - この縮尺で測った輪の直径は 51.6 マイクロ秒角で、論文の 51.8 ± 2.3 マイクロ秒角に合う
+
+## 遠くの銀河
+
+想像図の奥の空に使う、ハッブル・ウルトラ・ディープ・フィールドの画像です。
+
+- [heic0406a](https://esahubble.org/images/heic0406a/)
+  - クレジット: NASA, ESA, and S. Beckwith (STScI) and the HUDF Team
+  - ライセンス: CC BY 4.0（[ESA/Hubble の利用条件](https://esahubble.org/copyright/)）
+- 加工: sRGB への変換、2048 px への縮小、背景を黒にする調整、4 辺を黒くする処理、WebP への変換
+- 1 枚を立方体の 6 面に貼って空の全体をおおうので、同じ銀河が何度も映る
+
+## アンドロメダ銀河
+
+想像図でブラックホールの真後ろを通る銀河です。紫外線の宇宙望遠鏡 GALEX の画像を使います。
+
+- [PIA15416](https://science.nasa.gov/photojournal/andromeda/)
+  - クレジット: NASA/JPL-Caltech
+  - 個別の著作権の表示はない
+- 利用条件は 2026-12-28 に確認した
+  - [NASA の画像の利用条件](https://www.nasa.gov/nasa-brand-center/images-and-media/)では、NASA の画像はふつう著作権で保護されず、出所を NASA と表示して使える
+  - NASA の推薦に見える使い方はできない。NASA と JPL のロゴは使わない
+  - [JPL の画像の利用条件](https://www.jpl.nasa.gov/jpl-image-use-policy/)のページは 403 が返り、内容を確認できなかった
+- 加工: 回転、切り抜き、手前の星（橙の点）を弱める、色の調整、だ円の外を黒くする処理、1024 px への縮小、WebP への変換
+- 実際のアンドロメダ銀河はいて座A*の方向にない。光の曲がり方が見やすいように、位置・大きさ・明るさを決めて置いた
 
 ## 2MASS の全天の画像
 

@@ -1,7 +1,7 @@
 """天の川といて座A*のページの画像と星の表（public/milky-way-center/）を作る。
 
     bun run data:milky-way-center fetch <保存先>        元の画像と Gaia の星を保存先へ取る
-    bun run data:milky-way-center <保存先> [作る物…]    作る物は tone layers ring stars center discs（省くと全部）
+    bun run data:milky-way-center <保存先> [作る物…]    作る物は tone layers ring sky stars center discs（省くと全部）
 
 保存先はリポジトリの外のフォルダにする。Python 3 と numpy・scipy・pillow・astropy が要る。
 出典・許諾・加工の説明は src/tools/milky-way-center/SOURCES.md にある。
@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 import plane as P
-from PIL import Image
+from PIL import Image, ImageCms
 from scipy.ndimage import distance_transform_edt, gaussian_filter, grey_opening, map_coordinates, maximum_filter
 
 OUT = Path(__file__).resolve().parents[2] / "public" / "milky-way-center"
@@ -32,6 +32,8 @@ FILES = {
     "eso0846a.jpg": f"{ESO}/large/eso0846a.jpg",
     "eso2208-eht-mwa.jpg": f"{ESO}/large/eso2208-eht-mwa.jpg",
     "allsky.jpg": "https://www.ipac.caltech.edu/2mass/gallery/showcase/allsky_stars/Allsky-Stars_full.jpg",
+    "heic0406a.jpg": "https://cdn.esahubble.org/archives/images/large/heic0406a.jpg",
+    "PIA15416.jpg": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia15/pia15416/PIA15416.jpg?w=4000&fit=clip",
 }
 # 段に分けて配られる画像から切り出す大きさ [px]
 CROPS = {
@@ -223,6 +225,51 @@ def ring(_):
     picture(np.dstack([o, alpha])).save(OUT / "ring.webp", quality=95, method=6, alpha_quality=95)
 
 
+# ---------- 想像図の奥の空 ----------
+
+
+def srgb(name):
+    im = Image.open(P.SRC / name)
+    icc = im.info.get("icc_profile")
+    if icc:
+        im = ImageCms.profileToProfile(im, BytesIO(icc), ImageCms.createProfile("sRGB"), outputMode="RGB")
+    return im.convert("RGB")
+
+
+def dark(a, floor, gamma=1.0):
+    """floor より暗い背景を黒にする"""
+    return np.clip((a - floor) / (255 - floor), 0, 1) ** gamma * 255
+
+
+def sky(_):
+    """遠くの銀河の空（4 辺は黒くする）と、アンドロメダ銀河"""
+    n = 2048
+    a = np.asarray(srgb("heic0406a.jpg").resize((n, n), Image.Resampling.LANCZOS)).astype(float)
+    a = dark(a, np.median(a, axis=(0, 1)) + 9, 0.92)
+    y, x = np.mgrid[0:n, 0:n] / (n - 1) * 2 - 1
+    a *= np.clip((1 - np.maximum(abs(x), abs(y))) / 0.02, 0, 1)[..., None]
+    Image.fromarray(a.astype("u1")).save(OUT / "field.webp", quality=80, method=6)
+
+    a = np.asarray(srgb("PIA15416.jpg")).astype(float)
+    # 手前の星（橙の点）を弱め、全体を少し青へ寄せて明るくする。中心の古い星の光は残す
+    y, x = np.mgrid[0 : a.shape[0], 0 : a.shape[1]]
+    far = np.clip((np.hypot(x - 1960, y - 1640) - 260) / 200, 0, 1)
+    q = (np.clip((a[..., 0] - a[..., 2]) / 30, 0, 1) * far)[..., None]
+    a = a * (1 - q) + a.min(2, keepdims=True) * q
+    im = Image.fromarray(np.clip(a * [1.12, 1.32, 1.62], 0, 255).astype("u1"))
+    # 長い軸が横になるように回して切り抜き、だ円の外を黒くする
+    cx, cy, r, n = 2080, 1590, 1760, 1024
+    im = im.crop([int(v) for v in (cx - r * 1.45, cy - r * 1.45, cx + r * 1.45, cy + r * 1.45)]).rotate(36, Image.Resampling.BICUBIC)
+    k = im.size[0]
+    m = int(k * (1 - 1 / 1.45) / 2)
+    im = im.crop((m, m, k - m, k - m)).resize((n, n), Image.Resampling.LANCZOS)
+    a = dark(np.asarray(im).astype(float), np.array([14, 16, 24]))
+    y, x = np.mgrid[0:n, 0:n] / (n - 1) * 2 - 1
+    c, s = np.cos(np.radians(62)), np.sin(np.radians(62))
+    a *= P.smooth((1 - np.hypot(x * c - y * s, (x * s + y * c) / 0.42)) / 0.28)[..., None]
+    Image.fromarray(a.astype("u1")).save(OUT / "andromeda.webp", quality=84, method=6)
+
+
 # ---------- 星の表 ----------
 
 
@@ -330,7 +377,7 @@ def discs(_):
     im.save(OUT / "discs.webp", quality=82)
 
 
-MAKE = {"tone": tone, "layers": layers, "ring": ring, "stars": stars, "center": center, "discs": discs}
+MAKE = {"tone": tone, "layers": layers, "ring": ring, "sky": sky, "stars": stars, "center": center, "discs": discs}
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:

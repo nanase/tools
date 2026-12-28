@@ -105,8 +105,11 @@ const CREDIT = {
   hawk: 'ESO/Nogueras-Lara et al.',
   naco: 'ESO/S. Gillessen et al.',
 } as const satisfies Record<Source, string>;
-/** 画面に映っている画像のクレジット */
-export function credits(s: View, bands: readonly Band[]): string[] {
+/** 想像図の奥に見える銀河の写真 */
+const GALAXIES = '銀河: NASA/JPL-Caltech・NASA, ESA, HUDF Team';
+/** 画面に映っている画像のクレジット。depth は想像図の深さ */
+export function credits(s: View, bands: readonly Band[], depth = 0): string[] {
+  if (depth > 0) return [...(depth < 0.36 ? ['EHT Collaboration'] : []), ...(depth > 0.2 ? [GALAXIES] : [])];
   const { v } = s,
     out = new Set<string>(),
     infrared = bands.includes('i');

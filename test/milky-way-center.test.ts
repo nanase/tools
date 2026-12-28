@@ -6,6 +6,19 @@ import { angle, angleRange, number, span, yearMonth } from '../src/tools/milky-w
 import { FIELDS } from '../src/tools/milky-way-center/gl';
 import { HOW } from '../src/tools/milky-way-center/how';
 import { covers, credits, GLOW, LAYERS, layerAlpha, TONE_ORDER, TONES } from '../src/tools/milky-way-center/layers';
+import {
+  angleOf,
+  bend,
+  bends,
+  camera,
+  dot,
+  EYE,
+  edgeOf,
+  fitTurn,
+  imageOf,
+  SHADOW,
+  UNIT,
+} from '../src/tools/milky-way-center/lens';
 import { NAMES } from '../src/tools/milky-way-center/names';
 import {
   drift,
@@ -20,13 +33,16 @@ import {
   toScreen,
 } from '../src/tools/milky-way-center/orbit';
 import { DRIFTS, ORBITS } from '../src/tools/milky-way-center/orbits';
+import { Passing } from '../src/tools/milky-way-center/passing';
 import { BODIES, pickBody } from '../src/tools/milky-way-center/sizes';
 import { STEPS } from '../src/tools/milky-way-center/steps';
 import {
   DEG,
+  DEPTH_MAX,
   fitView,
   fromPos,
   MUAS,
+  pictureWidth,
   ringStop,
   SEC,
   toPos,
@@ -108,11 +124,21 @@ describe('恒星の軌道', () => {
 describe('縮尺', () => {
   it('スライダーの位置と縮尺は、行って戻ると同じ', () => {
     expect(toPos(V_MAX)).toBe(0);
-    expect(toPos(V_MIN)).toBeCloseTo(1, 12);
-    for (const v of [100, 1, V_ORBIT, V_RADIO]) expect(fromPos(toPos(v)) / v).toBeCloseTo(1, 9);
+    expect(toPos(V_MIN, DEPTH_MAX)).toBe(1);
+    const ring = ringStop(1146, 560);
+    for (const v of [100, 1, V_ORBIT, V_RADIO]) {
+      const [w, d] = fromPos(toPos(v), ring);
+      expect(w / v).toBeCloseTo(1, 9);
+      expect(d).toBe(0);
+    }
+    for (const depth of [0.1, 0.5, 1, 1.4, 2]) {
+      const [w, d] = fromPos(toPos(ring, depth), ring);
+      expect(w).toBe(ring);
+      expect(d).toBeCloseTo(depth, 9);
+    }
   });
   it('段階のボタンは、広いほうから順に並ぶ', () => {
-    const at = STOPS.map((s) => toPos(s.v));
+    const at = STOPS.map((s) => toPos(s.v, s.depth));
     expect(at).toEqual([...at].sort((a, b) => a - b));
     expect(at[0]).toBeGreaterThanOrEqual(0);
     expect(at[at.length - 1]).toBeLessThanOrEqual(1);
@@ -154,6 +180,8 @@ describe('画像の層', () => {
       ...LAYERS.map((l) => `${l.name}.avif`),
       `${GLOW.name}.avif`,
       'ring.webp',
+      'field.webp',
+      'andromeda.webp',
       'discs.webp',
       'stars.bin',
       'center.bin',
@@ -180,6 +208,105 @@ describe('画像の層', () => {
         expect(credits(view(v), [band]).length, `${band} ${v}`).toBeGreaterThan(0);
     expect(credits(view(V_MIN), ['i'])).toEqual(['EHT Collaboration']);
     expect(credits(view(V_MAX), ['v'])).toEqual(['ESO/S. Brunier']);
+  });
+  it('想像図では、移る途中は撮影された画像と銀河、着いたら銀河だけのクレジットになる', () => {
+    const at = (d: number): string[] => credits(view(V_MIN), ['i'], d);
+    expect(at(1)).toHaveLength(1);
+    expect(at(1)[0]).toContain('NASA/JPL-Caltech');
+    expect(at(1)[0]).toContain('HUDF Team');
+    for (let d = 0; d <= DEPTH_MAX; d += 0.05) expect(at(d).length, `${d}`).toBeGreaterThan(0);
+  });
+});
+
+describe('想像図の光の道筋', () => {
+  it('ブラックホールから離れた光が曲がる角度は、弱い重力の近似と 2 次の項まで合う', () => {
+    /* 見る位置を遠くに置いたときの式 4/b + 15π/(4b²) から、手前の区間の分だけ小さくなる */
+    for (const b of [15, 20, 25]) {
+      const far = 4 / b + (15 * Math.PI) / (4 * b * b),
+        cos = Math.cos(angleOf(b)),
+        near = (2 / b) * (1 + cos) + (15 * Math.PI) / (4 * b * b),
+        turned = angleOf(b) - bend(b);
+      expect(Math.abs(turned), `${b}`).toBeLessThan(far);
+      expect(Math.abs(turned) / near, `${b}`).toBeGreaterThan(0.85);
+      expect(Math.abs(turned) / near, `${b}`).toBeLessThan(1.15);
+    }
+  });
+  it('影のふちの半径は √27 で、光はその外側だけで抜け、ふちに近いほど大きく曲がる', () => {
+    expect(edgeOf(1)).toBeCloseTo(Math.sqrt(27), 12);
+    expect(SHADOW / 2).toBeCloseTo(2.6, 1);
+    expect(Math.abs(bend(SHADOW + 1e-4) - bend(SHADOW + 1e-2))).toBeGreaterThan(2);
+    expect(Math.abs(bend(SHADOW + 1e-2))).toBeGreaterThan(Math.PI);
+  });
+  it('曲がりがなければ、光は初めの向きのまま進む', () => {
+    for (const b of [4, 10, 25]) expect(bend(b, 0)).toBeCloseTo(angleOf(b, 0), 6);
+  });
+  it('真後ろの天体は、影より大きい輪に見える', () => {
+    const table = bends(1),
+      ring = imageOf(table, 0);
+    expect(ring).toBeGreaterThan(SHADOW * 1.5);
+    expect(ring).toBeLessThan(EYE / 2);
+    expect(imageOf(table, 10 * DEG)).toBeGreaterThan(ring);
+  });
+  it('影の直径は、質量と距離から求めた約 53 マイクロ秒角', () => {
+    /* GM/c² = 1.4766 km × 太陽の質量を 1 とした値。距離は 8320 パーセク */
+    const unit = ((1.4766 * 4.28e6) / (R0 * 1.495979e8)) * 1e6;
+    expect(unit / UNIT).toBeCloseTo(1, 1);
+    expect(2 * SHADOW * UNIT).toBeCloseTo(53, 0);
+  });
+  it('カメラの向きは直交し、画面の幅は影の大きさと合う', () => {
+    for (const inc of [0, 0.5, Math.PI / 2, 3, Math.PI].map(fitTurn)) {
+      const c = camera({ inc, az: 0.7 }, 1146, 560, 2 * SHADOW * UNIT);
+      expect(dot(c.r, c.up)).toBeCloseTo(0, 12);
+      expect(dot(c.f, c.up)).toBeCloseTo(0, 12);
+      expect(Math.hypot(...c.up)).toBeCloseTo(1, 12);
+      expect(c.hx).toBeCloseTo(Math.tan(angleOf(SHADOW)), 12);
+    }
+  });
+  it('進むほど深くなり、途中で少し広がってから拡大する', () => {
+    const ring = ringStop(1146, 560);
+    expect(pictureWidth(ring, 0)).toBe(ring);
+    expect(pictureWidth(ring, 1)).toBeGreaterThan(ring);
+    expect(pictureWidth(ring, DEPTH_MAX)).toBeLessThan(ring);
+  });
+});
+
+describe('奥を通る銀河', () => {
+  const cam = camera({ inc: 30 * DEG, az: 0 }, 1146, 560, 260);
+  it('どの回も真後ろの近くを通り、見る向きを変えても通る', () => {
+    const p = new Passing();
+    p.reset(cam, false);
+    let near = 99,
+      times = 0,
+      last = p.beta(cam),
+      turned = false;
+    for (let t = 0; t < 90; t += 1 / 60) {
+      const at = camera({ inc: 30 * DEG, az: t < 30 ? 0 : 1.2 }, 1146, 560, 260);
+      p.flow(1 / 60, at, 1);
+      const b = p.beta(at);
+      near = Math.min(near, b);
+      /* 次の銀河に替わるたびに数える。向きを変えたときに通り過ぎていた銀河は除く */
+      if (b - last > 5 || last - b > 5) {
+        if (t < 30 || turned) expect(near, `${times} 回目`).toBeLessThan(1);
+        turned = t > 31;
+        near = 99;
+        times++;
+      }
+      last = b;
+      expect(p.lum).toBeGreaterThanOrEqual(0);
+      expect(p.lum).toBeLessThanOrEqual(1);
+    }
+    expect(times).toBeGreaterThanOrEqual(3);
+  });
+  it('動きを減らす設定では、ボタンで 3 か所を順に替える', () => {
+    const p = new Passing();
+    p.reset(cam, true);
+    const at = [0, 1, 2, 3].map(() => {
+      p.rest(cam);
+      const b = p.beta(cam);
+      p.pass(true);
+      return Math.round(b);
+    });
+    expect(at).toEqual([9, 0, 9, 9]);
   });
 });
 
