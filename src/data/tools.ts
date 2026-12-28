@@ -576,7 +576,7 @@ const LIST = [
     d: 'SVG の見た目をライトとダークのテーマで比べます',
     ic: 'svg',
     r: ['png', 'jpeg', 'image-optimizer', 'qr-code'],
-    k: 'dark light ダーク ライト テーマ ダークモード チェッカー checker スキーマ schema',
+    k: 'dark light ダーク ライト テーマ ダークモード チェッカー checker スキーマ schema 画像形式',
   },
   {
     id: 'laplace',
@@ -784,7 +784,7 @@ const LIST = [
     d: 'PNG の行ごとのフィルタと Deflate の圧縮を 1 行ずつ追います',
     ic: 'png',
     r: ['gif', 'jpeg', 'adpcm', 'svg-theme-checker'],
-    k: 'png portable network graphics 画像 可逆圧縮 lossless compression deflate zlib lz77 ハフマン huffman フィルタ filter none sub up average paeth 予測 prediction adam7 インターレース interlace チャンク chunk ihdr plte trns idat iend crc-32 crc32 adler-32 パレット palette 透過 alpha 16進ダンプ hex dump',
+    k: 'png portable network graphics 画像 可逆圧縮 lossless compression deflate zlib lz77 ハフマン huffman フィルタ filter none sub up average paeth 予測 prediction adam7 インターレース interlace チャンク chunk ihdr plte trns idat iend crc-32 crc32 adler-32 パレット palette 透過 alpha 16進ダンプ hex dump 画像形式',
   },
   {
     id: 'gif',
@@ -793,7 +793,7 @@ const LIST = [
     d: 'GIF の LZW 圧縮で辞書の項目が増える様子を 1 符号ずつ追います',
     ic: 'gif',
     r: ['png', 'jpeg', 'clustering', 'video-compression'],
-    k: 'gif graphics interchange format 画像 可逆圧縮 lossless compression lzw 辞書 dictionary 符号長 clear eoi kwkwk パレット palette カラーテーブル color table 減色 median cut ディザ dither 誤差拡散 floyd-steinberg インターレース interlace 透過色 transparent サブブロック sub-block 16進ダンプ hex dump',
+    k: 'gif graphics interchange format 画像 可逆圧縮 lossless compression lzw 辞書 dictionary 符号長 clear eoi kwkwk パレット palette カラーテーブル color table 減色 median cut ディザ dither 誤差拡散 floyd-steinberg インターレース interlace 透過色 transparent サブブロック sub-block 16進ダンプ hex dump 画像形式',
   },
   {
     id: 'jpeg',
@@ -802,7 +802,7 @@ const LIST = [
     d: 'JPEG に符号化する過程を順に解説して圧縮の結果と画質を比べます',
     ic: 'jp',
     r: ['png', 'image-optimizer', 'video-compression', 'dft-dct'],
-    k: 'jpeg jpg 画像 圧縮 image compression dct 離散コサイン変換 量子化 quantization ハフマン huffman ジグザグ zigzag ycbcr 色差 間引き chroma subsampling 4:2:0 ブロックノイズ psnr',
+    k: 'jpeg jpg 画像 圧縮 image compression dct 離散コサイン変換 量子化 quantization ハフマン huffman ジグザグ zigzag ycbcr 色差 間引き chroma subsampling 4:2:0 ブロックノイズ psnr 画像形式',
   },
   {
     id: 'image-corruption',
@@ -811,7 +811,7 @@ const LIST = [
     d: 'PNG・JPEG・GIF を同じ操作で壊して崩れ方を比べます',
     ic: 'crp',
     r: ['audio-corruption', 'jpeg', 'gif', 'qr-code'],
-    k: 'corruption corrupt glitch グリッチ 破損 壊す 壊れる ビット反転 bit flip 16進 png jpeg gif deflate フィルタ filter crc adler dc 差分 リスタート restart rst dri lzw 辞書 clear サブブロック 砂嵐 ヘッダ header ihdr sof dqt dht',
+    k: 'corruption corrupt glitch グリッチ 破損 壊す 壊れる ビット反転 bit flip 16進 png jpeg gif deflate フィルタ filter crc adler dc 差分 リスタート restart rst dri lzw 辞書 clear サブブロック 砂嵐 ヘッダ header ihdr sof dqt dht 画像形式',
   },
   {
     id: 'video-compression',
@@ -820,7 +820,7 @@ const LIST = [
     d: '前のコマを使い回して差分だけを記録するしくみを追います',
     ic: 'vc',
     r: ['jpeg', 'gif', 'image-corruption', 'analog-tv'],
-    k: 'video compression 動画 圧縮 映像 ムービー movie コーデック codec h.264 h264 avc h.265 hevc mpeg mpeg-4 mp4 webm av1 vp9 フレーム間予測 inter prediction フレーム内予測 intra prediction 動き補償 motion compensation 動きベクトル motion vector 動き探索 motion estimation 残差 residual 差分 マクロブロック macroblock ブロック block iフレーム i frame pフレーム p frame bフレーム b frame キーフレーム key frame gop スキップ skip dct 量子化 quantization 指数ゴロム exp-golomb ビットレート bitrate データ量 ファイルサイズ 容量 コマ 4:2:0 差の絶対値 sad 非可逆 lossy',
+    k: 'video compression 動画 圧縮 映像 ムービー movie コーデック codec h.264 h264 avc h.265 hevc mpeg mpeg-4 mp4 webm av1 vp9 フレーム間予測 inter prediction フレーム内予測 intra prediction 動き補償 motion compensation 動きベクトル motion vector 動き探索 motion estimation 残差 residual 差分 マクロブロック macroblock ブロック block iフレーム i frame pフレーム p frame bフレーム b frame キーフレーム key frame gop スキップ skip dct 量子化 quantization 指数ゴロム exp-golomb ビットレート bitrate データ量 ファイルサイズ 容量 コマ 4:2:0 差の絶対値 sad 非可逆 lossy 画像形式',
   },
   {
     id: 'image-optimizer',
@@ -829,7 +829,7 @@ const LIST = [
     d: '画質の下限を守って最も小さい形式と設定を探します',
     ic: 'io',
     r: ['jpeg', 'png', 'image-resize', 'svg-theme-checker'],
-    k: 'image optimizer optimize optimization 最適化 軽量化 圧縮 compress compression 小さく ファイルサイズ 容量 削減 画質 psnr 下限 jpeg jpg png webp 形式 format 品質 quality 色差 間引き 4:2:0 4:4:4 フィルタ filter paeth deflate 圧縮レベル 減色 パレット palette quantize 可逆 lossless 非可逆 lossy 探索 search tinypng squoosh oxipng pngquant mozjpeg 保存 データ uri data uri base64 クリップボード clipboard 貼り付け paste コピー copy',
+    k: 'image optimizer optimize optimization 最適化 軽量化 圧縮 compress compression 小さく ファイルサイズ 容量 削減 画質 psnr 下限 jpeg jpg png webp 形式 format 品質 quality 色差 間引き 4:2:0 4:4:4 フィルタ filter paeth deflate 圧縮レベル 減色 パレット palette quantize 可逆 lossless 非可逆 lossy 探索 search tinypng squoosh oxipng pngquant mozjpeg 保存 データ uri data uri base64 クリップボード clipboard 貼り付け paste コピー copy 画像形式',
   },
   {
     id: 'organ',
