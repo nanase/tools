@@ -80,7 +80,8 @@ function initMenu(): void {
     btn = $('#menuBtn'),
     scrim = $('#scrim'),
     mq = $<HTMLInputElement>('#mq'),
-    list = $('#menuList');
+    list = $('#menuList'),
+    cats = $('#menuCats');
   /* カテゴリのボタンと、そのツールの節は同じ順に並ぶ */
   const tabs = $$<HTMLButtonElement>('.menu-cat', menu),
     secs = $$('.menu-sec', list),
@@ -137,7 +138,7 @@ function initMenu(): void {
     });
     b.addEventListener('pointerleave', () => clearTimeout(hov));
   });
-  $('#menuCats').addEventListener('keydown', (e) => {
+  cats.addEventListener('keydown', (e) => {
     const n = tabs.length,
       i =
         e.key === 'ArrowDown'
@@ -181,6 +182,10 @@ function initMenu(): void {
     filter();
     list.scrollTop = 0;
     menu.hidden = scrim.hidden = false;
+    /* カテゴリの列は 1 画面に入りきらないので、選択中のカテゴリを列の中央に出す。ページごとスクロールしないよう、scrollIntoView は使わない */
+    const tab = tabs[cur];
+    cats.scrollTop +=
+      tab.getBoundingClientRect().top - cats.getBoundingClientRect().top - (cats.clientHeight - tab.offsetHeight) / 2;
     btn.setAttribute('aria-expanded', 'true');
     fx(menu, POP_IN, 180);
     fx(scrim, FADE_IN, 180);
