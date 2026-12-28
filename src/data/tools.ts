@@ -4,28 +4,34 @@ import { foldKey } from '@lib/ui/dom';
 import type { ArtKey } from './card-art';
 
 export const CATS = [
+  '電気',
   '電子回路',
   '論理回路',
   '通信・符号',
   'ネットワーク',
+  'アルゴリズム',
+  'データ構造',
+  '記録メディア',
   '制御',
   '信号処理',
   '数学',
   '音響機器',
+  '電子音楽',
   '音響',
   '楽器',
   '調律・和声',
   '音声形式',
-  '画像形式',
-  '画像・光学',
+  '画像・動画形式',
+  '画像処理',
+  'カメラ・写真',
+  '光学',
   'CG',
   '天文',
+  '地球・気象',
   '物理',
   '化学',
   '機械',
   '交通',
-  'アルゴリズム',
-  'データ構造',
 ] as const;
 export type Cat = (typeof CATS)[number];
 
@@ -103,15 +109,6 @@ const LIST = [
     ic: 'kf',
     r: ['pendulum', 'image-stabilizer', 'box-muller', 'gps'],
     k: 'kalman filter 推定 estimation 状態推定 state estimation ベイズ bayes 正規分布 gaussian 共分散 covariance 楕円 ellipse 予測 更新 predict update カルマンゲイン kalman gain イノベーション innovation nis 過程雑音 観測雑音 process noise measurement noise q r 発散 divergence 追跡 tracking センサ sensor',
-  },
-  {
-    id: 'image-stabilizer',
-    c: '制御',
-    t: '手ぶれ補正',
-    d: 'カメラの中のレンズやセンサーを動かして写真のぶれを抑えます',
-    ic: 'is',
-    r: ['kalman', 'pid', 'lens', 'rolling-shutter'],
-    k: 'image stabilization stabilizer 手ブレ補正 手振れ補正 手ぶれ 手ブレ 手振れ ぶれ ブレ is ois ibis vr vc oss 光学式 レンズシフト センサーシフト ボディ内手ぶれ補正 ジャイロセンサー gyro 角速度 ボイスコイルモーター vcm ホール素子 シャッター速度 焦点距離 露光 望遠 夜景 流し撮り カメラ camera 写真 photo',
   },
   {
     id: 'abs',
@@ -299,7 +296,7 @@ const LIST = [
     t: 'FIR フィルタ',
     d: '直線位相の FIR フィルタを設計し周波数特性・零点・係数を求めます',
     ic: 'fir',
-    r: ['convolution', 'iir', 'pole-zero', 'biquad'],
+    r: ['convolution', 'iir', 'biquad', 'noise'],
     k: 'fir finite impulse response 有限インパルス応答 窓関数 window カイザー kaiser ハミング hamming ハン hann ブラックマン blackman 等リップル equiripple parks-mcclellan remez 最小二乗 least squares 直線位相 linear phase タップ tap 係数 lpf hpf bpf bsf ローパス ハイパス デジタルフィルタ',
   },
   {
@@ -322,7 +319,7 @@ const LIST = [
   },
   {
     id: 'fm-synth',
-    c: '音響機器',
+    c: '電子音楽',
     t: 'FM音源',
     d: '4 つのオペレータの FM 音源で波形と音を作ります',
     ic: 'fm',
@@ -331,7 +328,7 @@ const LIST = [
   },
   {
     id: 'fm-synthesizer',
-    c: '音響機器',
+    c: '電子音楽',
     t: 'FMシンセサイザ',
     d: '複数のパートを FM 音源で鳴らし MIDI 機器でも弾けます',
     ic: 'fy',
@@ -340,7 +337,7 @@ const LIST = [
   },
   {
     id: 'waveform',
-    c: '音響機器',
+    c: '電子音楽',
     t: '波形と音色',
     d: '矩形波や三角波などの波形を選び同じ曲で音色を聴き比べます',
     ic: 'wf',
@@ -349,7 +346,7 @@ const LIST = [
   },
   {
     id: 'game-sound',
-    c: '音響機器',
+    c: '電子音楽',
     t: 'レトロゲーム音源',
     d: '4 つの音で鳴る曲を波形で見ながら音色を変えて聴けます',
     ic: 'gsnd',
@@ -358,7 +355,7 @@ const LIST = [
   },
   {
     id: 'record',
-    c: '音響機器',
+    c: '記録メディア',
     t: 'レコード',
     d: '溝まで拡大して針が音を読むしくみを確かめます',
     ic: 'lp',
@@ -367,7 +364,7 @@ const LIST = [
   },
   {
     id: 'cassette-tape',
-    c: '音響機器',
+    c: '記録メディア',
     t: 'カセットテープ',
     d: 'テープの傷みや調整のずれによる音の変化を聴き比べます',
     ic: 'cas',
@@ -385,7 +382,7 @@ const LIST = [
   },
   {
     id: 'cd',
-    c: '音響機器',
+    c: '記録メディア',
     t: 'CD',
     d: 'レーザーの光でピットを読むプレーヤーのしくみを確かめます',
     ic: 'cd',
@@ -403,7 +400,7 @@ const LIST = [
   },
   {
     id: 'rhythm-machine',
-    c: '音響機器',
+    c: '電子音楽',
     t: 'リズムマシン',
     d: 'ドラムのパターンを作り小節に並べて鳴らします',
     ic: 'rm',
@@ -427,15 +424,6 @@ const LIST = [
     ic: 'dp',
     r: ['engine', 'vvvf', 'spatial-audio', 'music-siren'],
     k: 'doppler effect ドップラー 救急車 サイレン siren 電車 警笛 horn エンジン engine すれ違い 音速 マッハ mach 衝撃波 マッハコーン マッハ円錐 mach cone ソニックブーム sonic boom 波面 空気の吸収 air absorption iso 9613 地面の反射 ground reflection 遅延線 delay line オーディオ audio',
-  },
-  {
-    id: 'music-siren',
-    c: '音響',
-    t: 'サイレン',
-    d: '回る筒の穴で空気を断続させて曲を鳴らします',
-    ic: 'sr',
-    r: ['doppler', 'music-box', 'thunder', 'vvvf'],
-    k: 'siren music siren ミュージックサイレン 時報 手回しサイレン hand crank 霧笛 foghorn fog horn 霧信号 ダイアフォン diaphone 回転 rotor ローター 固定子 stator 穴 hole ポート port チョッパー chopper 遠心 centrifugal 羽根 fan 圧縮空気 compressed air ラッパ horn ふた シャッター shutter damper 純正律 just intonation 倍音 harmonics 遠く 空気の吸収 air absorption iso 9613 町 屋上 埴生の宿 home sweet home 家路 ドヴォルザーク dvorak 蛍の光 auld lang syne オーディオ audio',
   },
   {
     id: 'reverb',
@@ -528,6 +516,15 @@ const LIST = [
     k: 'music box musical box オルゴル 自動演奏 mechanical music 円筒 シリンダ シリンダー cylinder ドラム drum ピン pin 櫛 櫛歯 comb 歯 振動弁 tooth teeth lamella 片持ち梁 cantilever はじく pluck 撥 ぜんまい ゼンマイ mainspring spring 巻きかぎ 調速機 ガバナ governor 羽根 fan fly ウォーム worm 歯車 gear ダンパー damper おもり 鉛 lead 共鳴箱 soundbox 倍音 モード合成 modal synthesis 作曲 編集 打ち込み MIDI ミディ smf 自分の曲 保存 音色 残響 reverb 主よ人の望みの喜びよ バッハ bach きらきら星 twinkle エリーゼのために für elise ベートーヴェン beethoven カノン canon パッヘルベル pachelbel 子守歌 lullaby ブラームス brahms オーディオ audio 音響モデル',
   },
   {
+    id: 'music-siren',
+    c: '楽器',
+    t: 'サイレン',
+    d: '回る筒の穴で空気を断続させて曲を鳴らします',
+    ic: 'sr',
+    r: ['doppler', 'music-box', 'thunder', 'vvvf'],
+    k: 'siren music siren ミュージックサイレン 時報 手回しサイレン hand crank 霧笛 foghorn fog horn 霧信号 ダイアフォン diaphone 回転 rotor ローター 固定子 stator 穴 hole ポート port チョッパー chopper 遠心 centrifugal 羽根 fan 圧縮空気 compressed air ラッパ horn ふた シャッター shutter damper 純正律 just intonation 倍音 harmonics 遠く 空気の吸収 air absorption iso 9613 町 屋上 埴生の宿 home sweet home 家路 ドヴォルザーク dvorak 蛍の光 auld lang syne オーディオ audio',
+  },
+  {
     id: 'violin',
     c: '楽器',
     t: 'ヴァイオリン',
@@ -574,7 +571,7 @@ const LIST = [
   },
   {
     id: 'svg-theme-checker',
-    c: '画像形式',
+    c: '画像・動画形式',
     t: 'SVG テーマ',
     d: 'SVG の見た目をライトとダークのテーマで比べます',
     ic: 'svg',
@@ -619,7 +616,7 @@ const LIST = [
   },
   {
     id: 'led',
-    c: '電子回路',
+    c: '電気',
     t: 'LED',
     d: '電子と正孔が結びついて光が出るしくみを色と電圧を変えて確かめます',
     ic: 'ld',
@@ -628,7 +625,7 @@ const LIST = [
   },
   {
     id: 'fluorescent-lamp',
-    c: '電子回路',
+    c: '電気',
     t: '蛍光灯',
     d: '放電で出た紫外線が目に見える光に変わるまでを拡大して確かめます',
     ic: 'fl',
@@ -646,7 +643,7 @@ const LIST = [
   },
   {
     id: 'wire-heating',
-    c: '電子回路',
+    c: '電気',
     t: '配線の発熱',
     d: '電流を流した導線の発熱と熱の広がりを計算します',
     ic: 'wh',
@@ -655,7 +652,7 @@ const LIST = [
   },
   {
     id: 'outlet-voltage',
-    c: '電子回路',
+    c: '電気',
     t: 'コンセントの電圧',
     d: 'コンセントの電圧の決まり方と事故の起こり方を確かめます',
     ic: 'ov',
@@ -664,7 +661,7 @@ const LIST = [
   },
   {
     id: 'power-transmission',
-    c: '電子回路',
+    c: '電気',
     t: '送電',
     d: '家で使う電力や電線の長さを変えて交流と直流を比べます',
     ic: 'pwr',
@@ -673,7 +670,7 @@ const LIST = [
   },
   {
     id: 'ac-adapter',
-    c: '電子回路',
+    c: '電気',
     t: 'ACアダプタ',
     d: 'コンセントの 100 V を 5 V の直流に変えるしくみを確かめます',
     ic: 'ac',
@@ -782,7 +779,7 @@ const LIST = [
   },
   {
     id: 'png',
-    c: '画像形式',
+    c: '画像・動画形式',
     t: 'PNG',
     d: 'PNG の行ごとのフィルタと Deflate の圧縮を 1 行ずつ追います',
     ic: 'png',
@@ -791,7 +788,7 @@ const LIST = [
   },
   {
     id: 'gif',
-    c: '画像形式',
+    c: '画像・動画形式',
     t: 'GIF',
     d: 'GIF の LZW 圧縮で辞書の項目が増える様子を 1 符号ずつ追います',
     ic: 'gif',
@@ -800,7 +797,7 @@ const LIST = [
   },
   {
     id: 'jpeg',
-    c: '画像形式',
+    c: '画像・動画形式',
     t: 'JPEG',
     d: 'JPEG に符号化する過程を順に解説して圧縮の結果と画質を比べます',
     ic: 'jp',
@@ -809,7 +806,7 @@ const LIST = [
   },
   {
     id: 'image-corruption',
-    c: '画像形式',
+    c: '画像・動画形式',
     t: '画像の破損',
     d: 'PNG・JPEG・GIF を同じ操作で壊して崩れ方を比べます',
     ic: 'crp',
@@ -818,7 +815,7 @@ const LIST = [
   },
   {
     id: 'video-compression',
-    c: '画像形式',
+    c: '画像・動画形式',
     t: '動画の圧縮',
     d: '前のコマを使い回して差分だけを記録するしくみを追います',
     ic: 'vc',
@@ -827,7 +824,7 @@ const LIST = [
   },
   {
     id: 'image-optimizer',
-    c: '画像形式',
+    c: '画像・動画形式',
     t: '画像の最適化',
     d: '画質の下限を守って最も小さい形式と設定を探します',
     ic: 'io',
@@ -863,7 +860,7 @@ const LIST = [
   },
   {
     id: 'lens',
-    c: '画像・光学',
+    c: 'カメラ・写真',
     t: 'カメラレンズ',
     d: '実在のレンズのデータで光線を追跡してボケや収差を再現します',
     ic: 'ln',
@@ -872,7 +869,7 @@ const LIST = [
   },
   {
     id: 'autofocus',
-    c: '画像・光学',
+    c: 'カメラ・写真',
     t: 'オートフォーカス',
     d: '2 つの像のずれを測って写真の好きな位置にピントを合わせます',
     ic: 'af',
@@ -880,8 +877,17 @@ const LIST = [
     k: 'autofocus auto focus af オートフォーカス 自動焦点 ピント ピント合わせ 合焦 focus カメラ camera 写真 photo 位相差 位相差方式 位相差検出 phase detection pdaf 像面位相差 デュアルピクセル dual pixel コントラスト方式 コントラスト検出 contrast detection cdaf 山登り hill climbing 測距点 フォーカスポイント focus point 被写界深度 depth of field ボケ bokeh ピンぼけ defocus 絞り aperture f値 f-number 明るさ ev 暗所 薄いレンズ thin lens 射出瞳 pupil 撮像素子 イメージセンサ image sensor 視差 disparity 差の絶対値 sad 相関 correlation ミラーレス mirrorless 一眼レフ slr',
   },
   {
+    id: 'image-stabilizer',
+    c: 'カメラ・写真',
+    t: '手ぶれ補正',
+    d: 'カメラの中のレンズやセンサーを動かして写真のぶれを抑えます',
+    ic: 'is',
+    r: ['kalman', 'pid', 'lens', 'rolling-shutter'],
+    k: 'image stabilization stabilizer 手ブレ補正 手振れ補正 手ぶれ 手ブレ 手振れ ぶれ ブレ is ois ibis vr vc oss 光学式 レンズシフト センサーシフト ボディ内手ぶれ補正 ジャイロセンサー gyro 角速度 ボイスコイルモーター vcm ホール素子 シャッター速度 焦点距離 露光 望遠 夜景 流し撮り カメラ camera 写真 photo',
+  },
+  {
     id: 'halo',
-    c: '画像・光学',
+    c: '地球・気象',
     t: 'ハロ（暈）',
     d: '氷晶に通した光線を追って日暈・幻日・環天頂アークの空を描きます',
     ic: 'hl',
@@ -890,7 +896,7 @@ const LIST = [
   },
   {
     id: 'prism-lens',
-    c: '画像・光学',
+    c: '光学',
     t: 'プリズムとレンズ',
     d: 'プリズムやレンズを置いて光の分かれ方を見ます',
     ic: 'prl',
@@ -899,7 +905,7 @@ const LIST = [
   },
   {
     id: 'polarization',
-    c: '画像・光学',
+    c: '光学',
     t: '偏光',
     d: '偏光板を回して消える光と残る光を見比べます',
     ic: 'pol',
@@ -908,7 +914,7 @@ const LIST = [
   },
   {
     id: 'focusing-mask',
-    c: '画像・光学',
+    c: '光学',
     t: 'フォーカシングマスク',
     d: 'バーティノフマスクなどを付けた望遠鏡の星の像を回折で計算します',
     ic: 'fk',
@@ -917,7 +923,7 @@ const LIST = [
   },
   {
     id: 'image-convolution',
-    c: '画像・光学',
+    c: '画像処理',
     t: '画像の畳み込み',
     d: 'ぼかしやエッジ検出の出力をカーネルの積和で 1 画素ずつ計算します',
     ic: 'icv',
@@ -926,7 +932,7 @@ const LIST = [
   },
   {
     id: 'image-resize',
-    c: '画像・光学',
+    c: '画像処理',
     t: '画像の拡大縮小',
     d: '拡大と縮小の結果を 11 の手法で見比べます',
     ic: 'rz',
@@ -935,7 +941,7 @@ const LIST = [
   },
   {
     id: 'demosaic',
-    c: '画像・光学',
+    c: 'カメラ・写真',
     t: 'デモザイク',
     d: 'ベイヤー配列から RGB を復元する 6 つの手法を比べます',
     ic: 'dm',
@@ -944,7 +950,7 @@ const LIST = [
   },
   {
     id: 'rolling-shutter',
-    c: '画像・光学',
+    c: 'カメラ・写真',
     t: 'ローリングシャッター',
     d: 'プロペラや電車がゆがんで写る様子を走査線で追います',
     ic: 'rs',
@@ -953,7 +959,7 @@ const LIST = [
   },
   {
     id: 'white-balance',
-    c: '画像・光学',
+    c: 'カメラ・写真',
     t: 'ホワイトバランス',
     d: '光の色に合わせて写真の白を正しい白に補正します',
     ic: 'wb',
@@ -962,7 +968,7 @@ const LIST = [
   },
   {
     id: 'color-space',
-    c: '画像・光学',
+    c: '画像処理',
     t: '色空間',
     d: '画像の色が色空間ごとにどう広がるかを見比べます',
     ic: 'cs',
@@ -1029,7 +1035,7 @@ const LIST = [
   },
   {
     id: 'sky-color',
-    c: 'CG',
+    c: '地球・気象',
     t: '空の色',
     d: '空気やちりの量を変えて地球や火星の空の色を計算します',
     ic: 'sky',
@@ -1156,7 +1162,7 @@ const LIST = [
   },
   {
     id: 'snow-crystal',
-    c: '物理',
+    c: '地球・気象',
     t: '雪の結晶',
     d: '温度と水蒸気の量を変えて雪の結晶を育てます',
     ic: 'snw',
@@ -1174,7 +1180,7 @@ const LIST = [
   },
   {
     id: 'geyser',
-    c: '物理',
+    c: '地球・気象',
     t: '間欠泉',
     d: '水が溜まって噴き上がるまでを断面図で確かめます',
     ic: 'gy',
@@ -1201,7 +1207,7 @@ const LIST = [
   },
   {
     id: 'film-development',
-    c: '化学',
+    c: 'カメラ・写真',
     t: 'フィルムの現像',
     d: '光が当たった粒が銀に変わり写真になるまでを拡大して確かめます',
     ic: 'fi',
@@ -1291,7 +1297,7 @@ const LIST = [
   },
   {
     id: 'floppy',
-    c: '機械',
+    c: '記録メディア',
     t: 'フロッピーディスク',
     d: 'ドライブ全体から 1 ビットの磁化まで続けて拡大します',
     ic: 'fd',
@@ -1381,7 +1387,7 @@ const LIST = [
   },
   {
     id: 'convolution',
-    c: '数学',
+    c: '信号処理',
     t: '畳み込み',
     d: '反転したカーネルを滑らせ信号と重なる面積が出力になる様子を見ます',
     ic: 'cv',
@@ -1390,7 +1396,7 @@ const LIST = [
   },
   {
     id: 'fft',
-    c: '数学',
+    c: '信号処理',
     t: 'FFT',
     d: 'バタフライ図の上を値が流れる様子を見ます',
     ic: 'ff',
@@ -1399,7 +1405,7 @@ const LIST = [
   },
   {
     id: 'dft-dct',
-    c: '数学',
+    c: '信号処理',
     t: 'DFT と DCT',
     d: '写真を波の層に分けて重ね DFT と DCT の違いを見比べます',
     ic: 'dct',
@@ -1408,11 +1414,11 @@ const LIST = [
   },
   {
     id: 'wavelet',
-    c: '数学',
+    c: '信号処理',
     t: 'ウェーブレット変換',
     d: '信号に短い波を掛けて足した値からいつ・どの高さの音が鳴ったかを見ます',
     ic: 'wv',
-    r: ['wavelet-denoise', 'fft', 'convolution', 'dft-dct'],
+    r: ['wavelet-denoise', 'fft', 'spectrum', 'dft-dct'],
     k: 'wavelet ウェーブレット 変換 transform cwt dwt 連続ウェーブレット変換 離散ウェーブレット変換 morlet モルレ haar ハール daubechies ドベシィ スカログラム scalogram 多重解像度 multiresolution mra mallat フィルタバンク filter bank 時間周波数 time-frequency stft 短時間フーリエ変換 不確定性 heisenberg gabor ガボール 内積 inner product 平均と差 位相 phase フーリエ fourier 数学 math',
   },
   {
