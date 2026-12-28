@@ -86,6 +86,7 @@ import * as mbx from '@lib/cards/arts/mbx';
 import * as mh from '@lib/cards/arts/mh';
 import * as mn from '@lib/cards/arts/mn';
 import * as mp3 from '@lib/cards/arts/mp3';
+import * as mw from '@lib/cards/arts/mw';
 import * as mxd from '@lib/cards/arts/mxd';
 import * as nav from '@lib/cards/arts/nav';
 import * as nb from '@lib/cards/arts/nb';
@@ -337,6 +338,7 @@ const ARTS = {
   mbr,
   lxg,
   pwr,
+  mw,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

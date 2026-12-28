@@ -116,6 +116,7 @@
   "impact": { "hues": ["orange", "yellow"], "html": "658b402c36692ef6", "png": "6aa4544d4fd72c7a" },
   "sunrise": { "hues": ["yellow", "orange"], "html": "3f57bd9e41f211c1", "png": "e55fe670c707d57c" },
   "proper-motion": { "hues": ["yellow", "cyan"], "html": "58b78043677cf0af", "png": "115d6ced1ed7ef7c" },
+  "milky-way-center": { "hues": ["orange", "yellow"], "html": "5ad11632accf3c2e", "png": "c94dcd204361f519" },
   "tide": { "hues": ["orange", "yellow"], "html": "88cced84020609f9", "png": "5f6decfc27df6945" },
   "n-body": { "hues": ["yellow", "cyan"], "html": "f374f8cfdf2ea964", "png": "343aca39d17a8f7f" },
   "maxwell-demon": { "hues": ["cyan", "yellow"], "html": "edec3eac89df407c", "png": "896945ead8f4a557" },

@@ -79,6 +79,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'logic-gates': 'lgt',
   mandelbrot: 'mb',
   'maxwell-demon': 'mxd',
+  'milky-way-center': 'mw',
   'monty-hall': 'mh',
   moon: 'mn',
   'level-crossing': 'lxg',

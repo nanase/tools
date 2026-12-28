@@ -1106,8 +1106,17 @@ const LIST = [
     t: '固有運動',
     d: '数万年で星座の形が崩れる様子を星図で見ます',
     ic: 'pm',
-    r: ['sunrise', 'moon', 'doppler', 'focusing-mask'],
+    r: ['sunrise', 'milky-way-center', 'doppler', 'focusing-mask'],
     k: '固有運動 proper motion 星空 星座 constellation 星図 star chart star map 星 star 恒星 北斗七星 big dipper 冬の大三角 夏の大三角 オリオン座 アルクトゥルス シリウス アルタイル バーナード星 視線速度 radial velocity 年周視差 parallax 距離 光年 light year 等級 magnitude 歳差 precession 地軸 北極星 pole star ポラリス ベガ トゥバン 天の北極 天の川 milky way 銀河座標 galactic coordinates hipparcos hyg ステレオ図法 stereographic 追尾 天文 astronomy',
+  },
+  {
+    id: 'milky-way-center',
+    c: '天文',
+    t: '天の川といて座A*',
+    d: '天の川から中心のブラックホールへ近づきます',
+    ic: 'mw',
+    r: ['proper-motion', 'n-body', 'solar', 'sky-color'],
+    k: '天の川といて座A* いて座Aスター いて座a* sagittarius a* sgr a* 天の川 milky way 銀河系 galaxy 銀河系の中心 銀河中心 galactic center 超大質量ブラックホール supermassive black hole ブラックホール black hole ブラックホールシャドウ 影 高温のガス リング 光子リング photon ring 重力レンズ gravitational lens gravitational lensing アインシュタインリング einstein ring 光の曲がり 一般相対性理論 general relativity シュワルツシルト schwarzschild 降着円盤 accretion disk ドップラー効果 相対論的ビーミング 想像図 アンドロメダ銀河 andromeda galaxy m31 ハッブル hubble ultra deep field イベントホライズンテレスコープ event horizon telescope eht 電波望遠鏡 radio telescope 干渉計 interferometer vlbi 恒星 star S2 s0-2 S星団 s-star 軌道 orbit ケプラーの法則 kepler 離心率 eccentricity 近点 pericenter 周期 period 質量 mass 太陽質量 solar mass 可視光 visible light 近赤外線 near infrared 赤外線 塵 ダスト dust 暗黒星雲 星間減光 extinction 補償光学 adaptive optics 見かけの大きさ 視直径 angular diameter 分角 arcminute 秒角 arcsecond ミリ秒角 マイクロ秒角 microarcsecond 光年 light year パーセク parsec 天文単位 銀河座標 galactic coordinates 拡大 ズーム zoom gaia 2mass vlt vista eso 天文 astronomy 宇宙 space',
   },
   {
     id: 'tide',
@@ -1124,7 +1133,7 @@ const LIST = [
     t: 'N 体問題',
     d: '重力で引き合う天体の動きを 3 体から銀河まで計算します',
     ic: 'nb',
-    r: ['solar', 'tide', 'impact', 'bifurcation'],
+    r: ['solar', 'tide', 'milky-way-center', 'bifurcation'],
     k: 'n-body problem n体問題 n 体問題 多体問題 三体問題 3体問題 three-body problem 二体問題 two-body 万有引力 universal gravitation 重力 gravity ニュートン newton 運動方程式 軌道 orbit 公転 ケプラー kepler 連星 binary star 8 の字解 8の字 figure-eight figure eight chenciner montgomery 周期解 ピタゴラスの三体 pythagorean three-body burrau トロヤ群 trojan ラグランジュ点 lagrange point l4 l5 ラグランジュの解 正三角形解 lagrange triangle routh 蝶の三体 butterfly šuvakov suvakov 馬蹄形軌道 horseshoe orbit ヤヌス janus エピメテウス epimetheus 周連星惑星 circumbinary ケプラー16 kepler-16 スイングバイ swing-by swingby gravity assist 重力アシスト 探査機 ガリレオ衛星 galilean moons イオ io エウロパ europa ガニメデ ganymede カリスト callisto ラプラス共鳴 laplace resonance 恒星の接近 stellar flyby 原始惑星系円盤 protoplanetary disk 冷たい崩壊 cold collapse 激しい緩和 violent relaxation 自由落下 free fall 太陽系 solar system 星団 star cluster 球状星団 plummer 銀河 galaxy 銀河の衝突 galaxy collision galaxy merger 潮汐の尾 tidal tail toomre 円盤 disk カオス chaos 合体 merger collision barnes-hut barnes hut 八分木 octree ツリー法 tree code リープフロッグ leapfrog シンプレクティック symplectic bulirsch-stoer 外挿 extrapolation 時間変換 time transformation hermite エルミート 軟化 softening エネルギー保存 energy conservation 試験粒子 test particle 重力場 gravitational field 等ポテンシャル equipotential シミュレーション simulation webgl worker 天文 astronomy 物理 physics',
   },
   {

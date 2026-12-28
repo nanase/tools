@@ -1043,7 +1043,7 @@ bun run shot-diff --scheme light,dark --state 既定,開,メニュー
 
 - 元のファイルを残して使い回すスクリプトは、OS の一時ディレクトリの `nanase-tools-*` に保存する。保存先は引数で変えられる
 - 複数のスクリプトが使う処理は `scripts/lib/` に置く
-- `data:math-font` だけは Python で動く
+- `data:math-font` と `data:milky-way-center` だけは Python で動く。後者には numpy・scipy・pillow・astropy も必要
 
 ## 共有の画像
 
