@@ -589,8 +589,18 @@ const LIST = [
     t: '木琴と鉄琴',
     d: '板の材料と形と叩く場所で変わる音のしくみを確かめます',
     ic: 'xy',
-    r: ['music-box', 'piano', 'piano-action', 'suikinkutsu'],
+    r: ['music-box', 'piano', 'tubular-bells', 'suikinkutsu'],
     k: 'xylophone 木琴 もっきん 鉄琴 てっきん シロフォン ザイロフォン マリンバ marimba グロッケン グロッケンシュピール glockenspiel ビブラフォン ヴィブラフォン vibraphone vibes 鍵盤打楽器 打楽器 percussion mallet マレット ばち 音板 おんばん 板 bar ローズウッド rosewood アルミ 鋼 鉄 ガラス 固有振動 固有振動数 振動モード mode 節 node 曲げ振動 梁 beam ティモシェンコ timoshenko 調律 チューニング tuning 倍音 アーチ 共鳴管 レゾネーター resonator 余韻 減衰 decay モード合成 modal synthesis 残響 reverb 演奏 天国と地獄 オッフェンバック offenbach galop ジ・エンターテイナー entertainer ジョプリン joplin バッハ bach チェロ組曲 ジムノペディ サティ satie チャイコフスキー tchaikovsky メヌエット minuet オーディオ audio 音響モデル',
+  },
+  {
+    id: 'tubular-bells',
+    c: '楽器',
+    s: ['音響'],
+    t: 'チューブラーベル',
+    d: '並んだ管を叩いて鐘の曲を鳴らします',
+    ic: 'tbl',
+    r: ['xylophone', 'music-box', 'suikinkutsu', 'shepard-tone'],
+    k: 'tubular bells tubular bell チューブラーベル チューブラー・ベル チューブラーベルズ チャイム chimes orchestral chimes コンサートチャイム のど自慢 鐘 かね ベル bell 教会 church 管 パイプ 真ちゅう 真鍮 brass 打楽器 percussion 鍵盤打楽器 ハンマー hammer ペダル ダンパー damper 部分音 partial 倍音 上音 overtone 仮想ピッチ virtual pitch ミッシングファンダメンタル missing fundamental ストライクノート strike note 音の高さ 音高 pitch 固有振動 振動モード mode 節 node 曲げ振動 梁 beam ティモシェンコ timoshenko 余韻 減衰 decay モード合成 modal synthesis 残響 reverb 演奏 midi ウェストミンスターの鐘 キンコンカンコン westminster quarters westminster chimes もろびとこぞりて joy to the world 歓喜の歌 ode to joy ベートーヴェン beethoven キャロル・オブ・ザ・ベル carol of the bells クリスマス christmas オーディオ audio 音響モデル 立体 3d webgl',
   },
   {
     id: 'svg-theme-checker',
@@ -1345,7 +1355,7 @@ const LIST = [
     t: '振り子時計',
     d: '置時計の歯車と振り子の動きを歯のかみ合いまで再現します',
     ic: 'pcl',
-    r: ['transmission', 'music-box', 'jjy', 'floppy'],
+    r: ['transmission', 'music-box', 'jjy', 'tubular-bells'],
     k: '振り子時計 振子時計 pendulum clock 置時計 置き時計 mantel clock 掛け時計 柱時計 ボンボン時計 機械式時計 mechanical clock 脱進機 escapement アンクル anchor がんぎ車 escape wheel リコイル recoil グラハム graham デッドビート deadbeat ブロコ brocot 振り子 pendulum 振り角 円弧誤差 circular error ゼンマイ mainspring 香箱 barrel 8 日巻き eight-day 輪列 gear train 歯車 時打ち strike 数取り車 count wheel ゴング gong ハンマー 風切り fly 地震 earthquake 物理 physics',
   },
   {

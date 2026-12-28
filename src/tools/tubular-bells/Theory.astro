@@ -1,0 +1,115 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import { blk, EQ, fracRow, inl, MI, mi, mn, mo, PL, par, row, square, symMi, symMn, symUp } from '@lib/page/mathml';
+
+// 動作原理と式
+const E = mi('E'),
+  G = mi('G'),
+  I = mi('I'),
+  A = mi('A'),
+  f = mi('f'),
+  w = mi('w'),
+  x = mi('x'),
+  t = mi('t'),
+  m = mi('m'),
+  rho = mi('ρ'),
+  phi = mi('φ'),
+  kappa = mi('κ'),
+  pi = mi('π'),
+  tc = symUp('t', 'c'),
+  ti = symMi('T', 'i'),
+  si = symMi('σ', 'i'),
+  by = (y: string): string => fracRow(mi('∂'), `${mi('∂')}${y}`),
+  by2 = (n: string, y: string): string => fracRow(`${square(mi('∂'))}${n}`, `${mi('∂')}${square(y)}`),
+  shear = `${kappa}${G}${A}${par(`${fracRow(`${mi('∂')}${w}`, `${mi('∂')}${x}`)}${MI}${phi}`)}`;
+const REFS = [
+  {
+    for: '4・5・6 番目の部分音の比 2 : 3 : 4 と、聞こえる高さ',
+    src: 'HyperPhysics, Tubular Bells or Chimes',
+    url: 'https://hyperphysics.gsu.edu/hbase/Music/tbell.html',
+  },
+  {
+    for: '管の部分音と聞こえる高さの関係',
+    src: 'W. Hibberts, Tubular bells',
+    url: 'https://www.hibberts.co.uk/tubular-bells/',
+  },
+  {
+    for: '音域・管の長さと直径・基準の高さ・叩く位置・ペダル',
+    src: 'Vienna Symphonic Library, Tubular bells',
+    url: 'https://www.vsl.co.at/academy/percussion/tubular-bells',
+  },
+  {
+    for: 'ハンマーの頭と柄の寸法',
+    src: 'Thomann, Kolberg 845H',
+    url: 'https://www.thomann.co.uk/kolberg_845h.htm',
+  },
+  {
+    for: 'ハンマーを当てる位置',
+    src: 'ヤマハ, Anatomy of Chimes',
+    url: 'https://hub.yamaha.com/drums/percussion/anatomy-of-chimes',
+  },
+  {
+    for: '部分音の強さと余韻の確認に使った録音（CC0）',
+    src: 'VCSL, Versilian Community Sample Library',
+    url: 'https://github.com/sgossner/VCSL',
+  },
+];
+---
+<h3>計算の流れ</h3>
+<p>管の寸法と材料から、低い順に 16 の部分音の高さと揺れの形を求めます。叩く位置とハンマーの硬さで強さを、吊す位置で余韻を決め、減っていく正弦波を足し合わせて音にしています。録音した音は使っていません。</p>
+
+<h3>管の曲げの振動</h3>
+<p>両端の動く細長い梁として、曲げのほかに断面のずれ（せん断）と回転も入れたティモシェンコ梁の式を解きます。高い部分音ほど、せん断と回転の影響で低くなります。</p>
+<div class="eqs">
+  <Fragment set:html={blk(`${rho}${A}${by2(w, t)}${EQ}${by(x)}${row(mo('['), shear, mo(']'))}`)} />
+  <Fragment set:html={blk(`${rho}${I}${by2(phi, t)}${EQ}${by(x)}${par(`${E}${I}${fracRow(`${mi('∂')}${phi}`, `${mi('∂')}${x}`)}`)}${PL}${shear}`)} />
+</div>
+<ul class="tl">
+  <li><Fragment set:html={inl(w)} />: 管の振れ、<Fragment set:html={inl(phi)} />: 断面の傾き、<Fragment set:html={inl(x)} />: 上端からの距離</li>
+  <li><Fragment set:html={inl(E)} />: ヤング率、<Fragment set:html={inl(G)} />: 横弾性係数、<Fragment set:html={inl(rho)} />: 密度</li>
+  <li><Fragment set:html={inl(A)} />・<Fragment set:html={inl(I)} />: 断面積と断面二次モーメント、<Fragment set:html={inl(kappa)} />: 円管のせん断係数（0.53）</li>
+</ul>
+<p>下端では曲げの力もせん断の力も 0 になります。上端では、せん断の力が質量 <Fragment set:html={inl(m)} /> のふたを揺らします。</p>
+<div class="eqs">
+  <Fragment set:html={blk(`${shear}${EQ}${m}${by2(w, t)}`)} />
+</div>
+<p>この条件に合う振動数だけが部分音になります。C4 の管では低い順に 59・164・320・526・777・1071 Hz です。振動数は長さの 2 乗にほぼ反比例するので、1 オクターブ高い管の長さは半分ではなく約 7 割です。</p>
+
+<h3>聞こえる高さ</h3>
+<p>4・5・6 番目の部分音の比は 2 : 3 : 4 に近く、耳はその 1 に当たる高さを感じ取ります<Cite n={1} /><Cite n={2} />。C4 の管で聞こえる高さは約 263 Hz ですが、その高さの部分音はありません。このツールでは、聞こえる高さを 4 番目の部分音の半分とします。</p>
+<div class="eqs">
+  <Fragment set:html={blk(`${symUp('f', 'p')}${EQ}${fracRow(symMn('f', 4), mn(2))}`)} />
+</div>
+<p>比は正確な整数ではなく、管によって少しずれます。C4 の管では 2 : 2.96 : 4.08、F5 の管では 2 : 2.91 : 3.93 です。ふたは低い部分音ほど高さを大きく下げますが、この比はほとんど変えません。</p>
+
+<h3>叩く位置とハンマー</h3>
+<p>部分音の強さは叩いた位置でのその部分音の振れに比例します。節を叩くとその部分音は鳴りません。上端はどの部分音の節でもないので、すべての部分音が鳴ります。</p>
+<p>ハンマーが管を押す力は触れている時間 <Fragment set:html={inl(tc)} /> だけ続く半周期の正弦波とみなします。振動数 <Fragment set:html={inl(f)} /> の部分音を起こす強さは次の式になります。</p>
+<div class="eqs">
+  <Fragment set:html={blk(`${mi('F')}${par(f)}${EQ}<mrow><mo>|</mo>${fracRow(row(mi('cos', true), par(`${pi}${f}${tc}`)), `${mn(1)}${MI}${square(par(`${mn(2)}${f}${tc}`))}`)}<mo>|</mo></mrow>`)} />
+</div>
+<p>硬い頭ほど <Fragment set:html={inl(tc)} /> が短く、高い部分音まで強く鳴ります。</p>
+
+<h3>余韻</h3>
+<p>音が 60 dB 小さくなるまでの時間 <Fragment set:html={inl(ti)} /> は、空気へ出る分と金属の中で失う分に、吊すひもへ逃げる分を足した減り方 <Fragment set:html={inl(si)} /> の逆数で求めます。ひもへ逃げる分は吊す位置での振れの 2 乗に比例させています。</p>
+<div class="eqs">
+  <Fragment set:html={blk(`${ti}${EQ}${fracRow(mn(1), si)}`)} />
+</div>
+<p>4〜6 番目の部分音では最も上の節が上端から 3〜5 % の位置にあり、その近くで吊すと長く響きます。</p>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>管は外径 31.75 mm・厚さ 1.4 mm の真ちゅうとし、18 本の長さは聞こえる高さが A4 = 442 Hz の平均律に合うように計算した。C4 は 144.8 cm、F5 は 85.9 cm</li>
+  <li>ふたの質量 62 g と吊す位置 4.5 % は資料が見つからず、録音の部分音の高さと余韻に合わせた<Cite n={6} /></li>
+  <li>部分音ごとの強さと余韻の式も、同じ録音の C4・G4・C5・F5 の測定値に合わせた</li>
+  <li>ハンマーが触れている時間は、やわらかい頭 0.9 ms・標準 0.38 ms・硬い頭 0.17 ms とした</li>
+  <li>実物の管はわずかに丸くないので、どの部分音も近い 2 つの高さに分け、ゆっくりしたうなりを付けた</li>
+  <li>図の揺れは低い順に 4 つの部分音だけを大きくゆっくり描いた</li>
+  <li>曲では小節の先頭でペダルを踏み替え、前の小節の響きを止める</li>
+  <li>ウェストミンスターの鐘は最も低い音が C4 になるように移した</li>
+  <li>MIDI 機器で音域の外の鍵を弾くと、オクターブ単位で移して鳴らす</li>
+</ul>
+
+<h3>出典</h3>
+<Refs items={REFS} />

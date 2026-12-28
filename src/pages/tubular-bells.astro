@@ -1,0 +1,132 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import MidiPanel from '@components/MidiPanel.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import RoomPanel from '@components/RoomPanel.astro';
+import Row from '@components/Row.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import Transport from '@components/Transport.astro';
+import TransportState from '@components/TransportState.astro';
+import { TEMPO } from '@lib/music/play-params';
+import '../tools/tubular-bells/style.css';
+import Credits from '../tools/tubular-bells/Credits.astro';
+import { ALL, CORE, isCore } from '../tools/tubular-bells/chimes';
+import { STEPS } from '../tools/tubular-bells/how';
+import { DIST, HANGAT, HIT, LEN, VOL } from '../tools/tubular-bells/params';
+import { SHOWN } from '../tools/tubular-bells/shapes';
+import { SONGS } from '../tools/tubular-bells/songs';
+import Theory from '../tools/tubular-bells/Theory.astro';
+import { HAMMERS } from '../tools/tubular-bells/tone';
+
+const SCENES = [
+  ['inst', '楽器'],
+  ['lab', '1 本の管'],
+] as const;
+const SETS = [
+  [ALL, 'すべて'],
+  [CORE, '4〜6 番目だけ'],
+  [ALL ^ CORE, '4〜6 番目なし'],
+] as const;
+const NOTES = [
+  [60, 'ド C4'],
+  [65, 'ファ F4'],
+  [72, 'ド C5'],
+  [77, 'ファ F5'],
+] as const;
+---
+<ToolLayout id="tubular-bells" note="音は管の寸法から計算しています。管の揺れは見えるように大きくゆっくり描いています。">
+  <Fragment slot="desc">管を押すとハンマーで叩きます。1 本の管からは高さの違う「部分音」が同時に鳴ります。「1 本の管」では長さや叩く位置を変えて音を比べられます。</Fragment>
+
+  <div class="tgrid tbl-grid" id="tbl-grid" data-scene="inst">
+    <Panel hid="hd-fig" title="チューブラーベル" class="tbl-fig" fixed>
+      <TransportState slot="aux" />
+      <Seg slot="aux" id="tbl-scene" label="見るもの" choices={SCENES} value="inst" nosave />
+      <div class="tbl-inst">
+        <div class="tbl-stage edge edge-t" id="tbl-stage">
+          <canvas id="tbl-gl" aria-hidden="true"></canvas>
+          <div class="tbl-face" id="tbl-face" tabindex="0" role="application" aria-label="チューブラーベルの立体図。左右の矢印キーで管を選んで叩き、スペースキーでもう一度叩く"></div>
+          <span class="tbl-tag" id="tbl-mark" aria-hidden="true" hidden></span>
+          <span class="tbl-tag tbl-tip" id="tbl-tip" aria-hidden="true" hidden></span>
+          <div class="tbl-ops">
+            <LedToggle id="tbl-pedal" label="ペダルを踏む" on title="ペダル（P キー）。離すと管の響きが止まる" />
+            <LedToggle id="tbl-whole" label="全体を表示" />
+          </div>
+          <p class="tbl-busy" id="tbl-busy">準備中…</p>
+          <p class="tbl-busy" id="tbl-msg" role="status" hidden></p>
+        </div>
+        <div class="tbl-play">
+          <div class="ptab">
+            <Row k="piece" for="piece" name="曲" class="tbl-pick"><div class="c-val selbox"><select id="piece" autocomplete="off">{SONGS.map((s) => <option value={s.id}>{s.name}（{s.by}）</option>)}</select></div></Row>
+          </div>
+          <Transport />
+        </div>
+      </div>
+      <div class="tbl-one">
+        <canvas class="tbl-lab edge edge-t" id="tbl-lab" tabindex="0" role="application" aria-label="吊した管と、部分音ごとの揺れの形。上下の矢印キーで叩く位置を変え、スペースキーで叩く"></canvas>
+        <div class="tbl-row">
+          <div class="tbl-two">
+            <button type="button" class="tbl-big" id="tbl-hit">管を叩く</button>
+            <button type="button" class="tbl-big tbl-off" id="tbl-stop">響きを止める</button>
+          </div>
+          <p class="tbl-note"><span>聞こえる高さ</span><b id="tbl-l-name">ド</b><span id="tbl-l-abc">C4</span><span id="tbl-l-cent">ちょうど</span><span><span id="tbl-l-hz">263</span> Hz</span></p>
+          <div class="tbl-sets"><span>音名で長さを選択</span><Seg id="tbl-note" label="楽器の管と同じ長さにする" choices={NOTES} value={60} nosave /></div>
+        </div>
+        <p class="tbl-key"><span><i class="tbl-k-core"></i>聞こえる高さを決める 3 つの部分音</span><span><i class="tbl-k-node"></i>節（揺れない位置）</span><span>1 番目は弱いので省略</span></p>
+      </div>
+      <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
+    </Panel>
+
+    <Panel hid="hd-parts" title="叩いた管の部分音" class="tbl-inst" fixed>
+      <div class="tbl-head">
+        <p class="tbl-note"><b id="tbl-name">ラ</b><span id="tbl-abc">A4</span><span id="tbl-len"></span></p>
+        <button type="button" class="chip" id="tbl-open">この管の長さや叩く位置を変える</button>
+      </div>
+      <div class="tbl-head">
+        <p class="tbl-note"><span>この管の高さ</span><b id="tbl-hz">442</b><span>Hz</span><em>この高さの部分音はない</em></p>
+        <button type="button" class="chip" id="tbl-ref">この高さの音と比べる</button>
+      </div>
+      <ol class="tbl-parts" id="tbl-parts">
+        {SHOWN.map((k) => (
+          <li class:list={{ core: isCore(k) }}>
+            <button type="button" aria-pressed="true" aria-label={`${k + 1} 番目の部分音`}><span class="led" aria-hidden="true"></span>{k + 1}</button>
+            <canvas aria-hidden="true"></canvas>
+            <span><b></b> Hz</span>
+            <i aria-hidden="true"></i>
+          </li>
+        ))}
+      </ol>
+      <p class="tbl-key"><span><i class="tbl-k-core"></i>聞こえる高さを決める 3 つの部分音</span><span>バー: 強さ</span><span>1 番目は弱いので省略</span></p>
+      <div class="tbl-sets"><span>鳴らす部分音</span><Seg id="tbl-set" label="鳴らす部分音" choices={SETS} value={ALL} nosave /></div>
+    </Panel>
+    <Panel hid="hd-tube" title="管の設定" class="tbl-one" fixed>
+      <div class="ptab">
+        <ParamRow d={LEN} />
+        <ParamRow d={HIT} />
+        <ParamRow d={HANGAT} />
+        <ChoiceRow k="cap" name="上端のふた" sub="重さのある真ちゅうのふたです。低い部分音ほど高さが大きく下がります。" choices={[['on', 'あり'], ['off', 'なし']]} value="on" />
+      </div>
+    </Panel>
+
+    <div class="col">
+      <Panel hid="hd-snd" title="音">
+        <div class="ptab">
+          <ChoiceRow k="ham" name="ハンマーの頭" sub="硬いほど管に触れる時間が短く、高い部分音まで鳴ります。" choices={Object.values(HAMMERS).map((h) => [h.id, h.name] as const)} value="std" long />
+          <ParamRow d={TEMPO} />
+          <ParamRow d={VOL} />
+        </div>
+      </Panel>
+      <RoomPanel sub="響きを付ける部屋です。" value="hall" dist={DIST} wide />
+      <MidiPanel />
+    </div>
+
+    <Panel hid="hd-how" title="しくみ" class="tbl-how tbl-all"><HowSteps steps={STEPS} /></Panel>
+    <Collapsible hid="hd-thy" title="動作原理と式" class="tbl-all"><Theory /></Collapsible>
+    <Collapsible hid="hd-src" title="楽譜の出典" class="tbl-all"><Credits /></Collapsible>
+  </div>
+  <Fragment slot="script"><script>import '../tools/tubular-bells/client';</script></Fragment>
+</ToolLayout>
