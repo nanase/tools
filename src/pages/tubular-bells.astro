@@ -92,8 +92,8 @@ const NOTES = [
       </div>
       <ol class="tbl-parts" id="tbl-parts">
         {SHOWN.map((k) => (
-          <li class:list={{ core: isCore(k) }}>
-            <button type="button" aria-pressed="true" aria-label={`${k + 1} 番目の部分音`}><span class="led" aria-hidden="true"></span>{k + 1}</button>
+          <li class:list={{ 'tbl-core': isCore(k) }}>
+            <LedToggle label={String(k + 1)} on aria-label={`${k + 1} 番目の部分音`} />
             <canvas aria-hidden="true"></canvas>
             <span><b></b> Hz</span>
             <i aria-hidden="true"></i>

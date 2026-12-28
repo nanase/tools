@@ -1,6 +1,6 @@
 /** 数値の行 */
 import { outVol } from '@lib/music/play-params';
-import { linDef, type ParamDef } from '@lib/ui/param-def';
+import { linDef, type ParamDef, rangeFix } from '@lib/ui/param-def';
 import { HANG } from './tone';
 
 const row = <K extends string>(
@@ -14,7 +14,7 @@ const row = <K extends string>(
 });
 /** 「1 本の管」の行 */
 export type LabKey = 'len' | 'hit' | 'hang';
-export const LEN = row('len', '長さ', '短いほど高い音になります。', {
+const len = row('len', '長さ', '短いほど高い音になります。', {
   unit: 'cm',
   min: 70,
   max: 165,
@@ -22,6 +22,8 @@ export const LEN = row('len', '長さ', '短いほど高い音になります。
   step: 0.5,
   big: 5,
 });
+/** 楽器の管と同じ長さも入力できるよう、確定する値は 1 mm の単位にする */
+export const LEN = { ...len, fix: rangeFix(len.min, len.max, (v) => `${v} cm`, 0.1) };
 export const HIT = row('hit', '叩く位置', '管の長さに対する、上端からの距離の割合です。楽器では上端を叩きます。', {
   unit: '%',
   min: 0,
