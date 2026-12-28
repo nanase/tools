@@ -27,7 +27,8 @@ button.mw-ob:hover{background:rgb(12 16 22/.92)}
 .mw-info[hidden]{display:none}
 .mw-info b{color:#fff;font-size:15px}
 .mw-info i{color:#fff;font-style:normal;font-weight:700}
-.mw-info span:empty{display:none}
+.mw-info span:is(:empty,[hidden]){display:none}
+#mw-note{text-wrap:balance}
 .mw-info .mw-src{color:#ffd98a}
 
 /* 縮尺 */
@@ -118,4 +119,6 @@ button.mw-ob:hover{background:rgb(12 16 22/.92)}
 @media (width<430px){.mw-stops span:nth-last-child(2) button{transform:translateX(calc(-100% + 8px))}}
 @media (width<390px){
   .mw-shown{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mw-info{font-size:12px}
+  .mw-info .mw-more{display:none}
 }

@@ -387,7 +387,8 @@ function sync(): void {
 
   setText('#mw-place', PLACES.find((p) => v >= p[0])?.[1] ?? '');
   setText('#mw-width', angle(v / SEC));
-  setText('#mw-span', span(v) && `いて座A*の位置で${span(v)}`);
+  setText('#mw-span', span(v));
+  $('#mw-at').hidden = !span(v);
   setText(
     '#mw-src',
     radio ? '電波で撮影された画像' : v < V_LIVE * 0.7 && band !== 'v' ? '観測から求めた軌道で描いた図' : '',
