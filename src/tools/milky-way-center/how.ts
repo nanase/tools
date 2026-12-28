@@ -341,7 +341,7 @@ const F7: HowFig = {
         ray.push([u * u * gal[0] + 2 * u * t * hx + t * t * eye[0], u * u * gal[1] + 2 * u * t * top + t * t * eye[1]]);
       }
       /* 目に届いた向きをまっすぐ延ばした先に、銀河が見える */
-      const far = 124,
+      const far = 108,
         fx = eye[0] + far * seen,
         fy = eye[1] + ((top - eye[1]) / (hx - eye[0])) * far * seen;
       c.save();
@@ -354,11 +354,11 @@ const F7: HowFig = {
     spiral(c, gal[0], gal[1], C.a);
     hole(c, hx, 52, 8);
     dot(c, eye[0], eye[1], 3, C.ink);
-    text(c, '見る位置', 4, 70);
+    text(c, '見る位置', 4, 77);
     text(c, '銀河', 166, 72, C.a, 'right');
     if (seen === 1) {
-      text(c, '見える位置', 124, 12, C.b, 'right');
-      text(c, '見える位置', 124, 100, C.b, 'right');
+      text(c, '見える位置', 112, 13, C.b, 'right');
+      text(c, '見える位置', 112, 99, C.b, 'right');
     }
   },
 };
