@@ -1,10 +1,13 @@
-/** 板の音を鳴らす。板と叩く位置ごとの波形を作って覚え、残響と音量を通して出す */
-import { makeContext } from '@lib/audio/context';
-import { wakeOnRelease } from '@lib/audio/gesture';
-import { IdleSuspend } from '@lib/audio/idle-suspend';
-import { MasterOut } from '@lib/audio/master-out';
-import type { ReverbSpec } from '@lib/audio/reverb';
-import { roomTail, tailKey } from '@lib/audio/room-tail';
+/**
+ * 叩いて鳴らす楽器（木琴と鉄琴・チューブラーベル）の音。作った波形を覚え、残響と音量を通して出す。
+ * 音の番号は、叩く物（板・管）ごとに 1 つで、同じ物を叩き直すと前の音を消す
+ */
+import { makeContext } from './context';
+import { wakeOnRelease } from './gesture';
+import { IdleSuspend } from './idle-suspend';
+import { MasterOut } from './master-out';
+import type { ReverbSpec } from './reverb';
+import { roomTail, tailKey } from './room-tail';
 
 interface Voice {
   src: AudioBufferSourceNode;
@@ -18,10 +21,10 @@ export const RATE = 48000;
 const KEEP = 16e6;
 /** 部屋を替えるときに、響きが入れ替わる速さ [s] */
 const SWAP = 0.02;
-/** 同じ板を叩き直すときに、前の音を消す速さ [s] */
+/** 同じ物を叩き直すときに、前の音を消す速さ [s] */
 const AGAIN = 0.02;
 
-export class Sound {
+export class StruckSound {
   ac: AudioContext | null = null;
   /** ブラウザが音を止めたとき（autoPause が使う） */
   onLost: (() => void) | null = null;
@@ -42,7 +45,7 @@ export class Sound {
   private timer: ReturnType<typeof setTimeout> | undefined;
   /** 予約した音も含めて、終わっていない音 */
   private readonly voices = new Set<Voice>();
-  /** 板の番号 → その板の最後の音 */
+  /** 叩く物の番号 → その最後の音 */
   private readonly live = new Map<number, Voice>();
   private readonly idle = new IdleSuspend({ ac: () => this.ac, busy: () => this.busy() });
 
@@ -187,7 +190,7 @@ export class Sound {
     this.timer = setTimeout(next, 200);
   }
 
-  /** 板 id を鳴らす。at は AudioContext の時刻、pan は左右（−1〜1） */
+  /** 番号 id の音を鳴らす。at は AudioContext の時刻、pan は左右（−1〜1） */
   play(id: number, b: AudioBuffer, at: number, v: number, pan: number): void {
     const { ac, bus } = this;
     if (!ac || !bus) return;
@@ -212,7 +215,7 @@ export class Sound {
     if (!later) this.live.set(id, voice);
     this.idle.keep();
   }
-  /** 板 id の音を、時刻 at から消す。tau は消える速さ [s] */
+  /** 番号 id の音を、時刻 at から消す。tau は消える速さ [s] */
   damp(id: number, at: number, tau: number): void {
     const v = this.live.get(id);
     if (!v || !this.ac) return;
