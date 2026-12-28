@@ -117,7 +117,7 @@ describe('縮尺', () => {
     expect(at[0]).toBeGreaterThanOrEqual(0);
     expect(at[at.length - 1]).toBeLessThanOrEqual(1);
   });
-  it('光の輪で止まる縮尺では、光の広がり（直径 120 マイクロ秒角）が画面に入る', () => {
+  it('ブラックホールで止まる縮尺では、光の広がり（直径 120 マイクロ秒角）が画面に入る', () => {
     for (const [w, h] of [
       [1146, 560],
       [378, 534],
@@ -247,7 +247,7 @@ describe('名前と見かけの大きさ', () => {
     expect(seen.size).toBeGreaterThanOrEqual(7);
     for (const b of BODIES) expect(b.min).toBeLessThanOrEqual(b.max);
   });
-  it('光の輪に着いたときの目安は、月面のドーナツ', () => {
+  it('ブラックホールに着いたときの目安は、月面のドーナツ', () => {
     for (const [w, h] of [
       [1146, 560],
       [378, 534],

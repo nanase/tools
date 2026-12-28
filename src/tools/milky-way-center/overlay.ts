@@ -1,4 +1,4 @@
-/** 映像に重ねる図と文字。軌道・光の輪・見かけの大きさ・天体の名前 */
+/** 映像に重ねる図と文字。軌道・ブラックホールの画像・見かけの大きさ・天体の名前 */
 import { fitContext } from '@lib/gfx/canvas';
 import { angleRange } from './format';
 import type { Band } from './layers';
@@ -11,9 +11,19 @@ const TAU = 2 * Math.PI;
 const FONT = 'system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif';
 const SHADE = 'rgb(12 16 22/.72)',
   EDGE = 'rgb(5 8 12/.88)';
-/** ring.webp の一辺と、光の輪の直径 [″] */
+/** ring.webp の一辺と、明るい輪の直径 [″] */
 const RING_SIDE = 140e-6;
 export const RING_WIDTH = 51.8e-6;
+/** 画像の中の名前。指す点と文字の位置は、いて座A*からの向き [マイクロ秒角]。上と右が正 */
+type Part = readonly [name: string, ax: number, ay: number, bx: number, by: number];
+const PARTS: readonly Part[] = [
+  ['高温のガス', -10, 20, -44, 50],
+  ['ブラックホールの影', 2, -4, 52, -50],
+];
+const PARTS_NARROW: readonly Part[] = [
+  ['高温のガス', -10, 20, -36, 58],
+  ['ブラックホールの影', 2, -4, -26, -68],
+];
 const NAME_SIZE = 13;
 
 /** 名前を先に置く恒星。ほかは明るい順 */
@@ -209,7 +219,7 @@ export class Overlay {
       last = p;
     }
   }
-  /** 電波で撮影した光の輪。輪として見える大きさになったら true */
+  /** 電波で撮影したブラックホールの画像。輪として見える大きさになったら true */
   private light(x0: number, y0: number, k: number): boolean {
     const { g, s } = this,
       r = (RING_WIDTH / 2) * k,
@@ -221,13 +231,39 @@ export class Overlay {
       g.drawImage(this.ring, x0 - q / 2, y0 - q / 2, q, q);
       g.globalAlpha = 1;
     }
-    if (r > 40 && s.shown.name && s.names > 0) {
-      const p = this.place('光の輪', x0, y0 - r * 1.5, 6);
-      g.globalAlpha = s.names;
-      if (p) this.text('光の輪', p[0], p[1], '#ffc79a', p[2]);
-      g.globalAlpha = 1;
-    }
+    if (r > 40 && s.shown.name && s.names > 0) this.parts(x0, y0, k);
     return r > 6;
+  }
+  /** 画像の明るい所と暗い所の名前。どちらも引き出し線を付けて、画像の外側に置く */
+  private parts(x0: number, y0: number, k: number): void {
+    const { g, s } = this,
+      wide = s.w >= 600;
+    g.globalAlpha = s.names;
+    for (const [t, ax, ay, bx, by] of wide ? PARTS : PARTS_NARROW) {
+      const x = x0 + ax * 1e-6 * k,
+        y = y0 - ay * 1e-6 * k;
+      this.font(NAME_SIZE);
+      const half = g.measureText(t).width / 2,
+        cx = Math.min(Math.max(x0 + bx * 1e-6 * k, half + 10), s.w - half - 10),
+        up = by > ay;
+      /* ほかの表示と重なるときは、画像に近い位置へ寄せる */
+      const spot = [1, 0.9, 0.8, 0.7]
+        .map((f) => y0 - by * f * 1e-6 * k)
+        .map((cy) => ({ cy, b: [cx - half - 4, cy - NAME_SIZE - 2, cx + half + 4, cy + 6] as Box }))
+        .find(({ b }) => b[1] >= 4 && b[3] <= s.h - 4 && !this.hit(b));
+      if (!spot) continue;
+      const { cy, b } = spot;
+      this.boxes.push(b);
+      this.edged(x, y, 2.5, 4, 1.8);
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(cx, up ? cy + 7 : cy - NAME_SIZE - 3);
+      g.strokeStyle = '#fff';
+      g.lineWidth = 1.2;
+      g.stroke();
+      this.text(t, cx, cy, '#fff', 'center');
+    }
+    g.globalAlpha = 1;
   }
   /** いて座A*の位置のマーク */
   private cross(x0: number, y0: number): void {

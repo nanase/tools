@@ -231,7 +231,7 @@ const F4: HowFig = {
   },
 };
 
-/* 5 目から同じ角度に広がる 2 本の線の間に、月面のドーナツと光の輪が入る */
+/* 5 目から同じ角度に広がる 2 本の線の間に、月面のドーナツと高温のガスが入る */
 const F5: HowFig = {
   dur: 3,
   draw(c, k) {
@@ -263,12 +263,12 @@ const F5: HowFig = {
     text(c, '地球', ex - 6, ey + 20);
     text(c, 'ドーナツ', ex + 46, 24, C.b, 'center');
     text(c, '月', ex + 46, 78, C.b, 'center');
-    text(c, '光の輪', W - 8, 12, C.a, 'right');
+    text(c, '高温のガス', W - 8, 12, C.a, 'right');
     text(c, 'いて座A*', W - 8, 99, C.a, 'right');
   },
 };
 
-/* 6 地球の各地の望遠鏡を線で結ぶと、光の輪の形がはっきりする */
+/* 6 地球の各地の望遠鏡を線で結ぶと、ガスの明るい輪の形がはっきりする */
 const SITES: readonly (readonly [number, number])[] = [
   [-20, -14],
   [-9, -19],

@@ -27,8 +27,8 @@ const SHOWN = [
   ['info', '画面の説明', true],
 ] as const;
 ---
-<ToolLayout id="milky-way-center" note="画像: ESO/S. Brunier · ESO/S. Guisard (www.eso.org/~sguisard) · ESO/VVV Survey/D. Minniti（Acknowledgement: Ignacio Toledo, Martin Kornmesser）· ESO/Nogueras-Lara et al. · ESO/S. Gillessen et al.（CC BY 4.0、切り抜き・投影の変換・明るさと色の調整・合成）· 2MASS/J. Carpenter, T. H. Jarrett, & R. Hurt（同じ加工）· 光の輪: EHT Collaboration（CC BY 4.0、回転・切り抜き・ふちの透明化）· 可視光の星: ESA/Gaia/DPAC · 恒星の動き: Gillessen et al. 2017 · 星雲・星団・銀河の位置: OpenNGC（Mattia Verga, CC BY-SA 4.0）を変換 · 木星と土星の絵: NASA/ESA Hubble OPAL（PI: Simon, CC BY 4.0）を加工 · 謝辞の全文は「動作原理と式」の出典にあります。" noReset>
-  <Fragment slot="desc">手前の塵が可視光をさえぎるため、中心のブラックホール「いて座A*」には近赤外線で近づきます。「見かけの大きさ」をオンにすると、地球から見た月や惑星と同じ大きさの円が中心に重なります。光の輪は電波で撮影した多くの画像の平均で、色は電波の強さを表します。</Fragment>
+<ToolLayout id="milky-way-center" note="画像: ESO/S. Brunier · ESO/S. Guisard (www.eso.org/~sguisard) · ESO/VVV Survey/D. Minniti（Acknowledgement: Ignacio Toledo, Martin Kornmesser）· ESO/Nogueras-Lara et al. · ESO/S. Gillessen et al.（CC BY 4.0、切り抜き・投影の変換・明るさと色の調整・合成）· 2MASS/J. Carpenter, T. H. Jarrett, & R. Hurt（同じ加工）· ブラックホール: EHT Collaboration（CC BY 4.0、回転・切り抜き・ふちの透明化）· 可視光の星: ESA/Gaia/DPAC · 恒星の動き: Gillessen et al. 2017 · 星雲・星団・銀河の位置: OpenNGC（Mattia Verga, CC BY-SA 4.0）を変換 · 木星と土星の絵: NASA/ESA Hubble OPAL（PI: Simon, CC BY 4.0）を加工 · 謝辞の全文は「動作原理と式」の出典にあります。" noReset>
+  <Fragment slot="desc">手前の塵が可視光をさえぎるため、中心のブラックホール「いて座A*」には近赤外線で近づきます。「見かけの大きさ」をオンにすると、地球から見た月や惑星と同じ大きさの円が中心に重なります。ブラックホールの画像は、電波の観測に合う多くの画像の平均です。明るい所はまわりの高温のガスで、色は電波の強さを表します。</Fragment>
   <div class="tgrid">
     <Panel hid="hd-sky" title="天の川の映像" fixed>
       <Seg slot="aux" id="mw-band" label="光の種類" choices={BANDS} value="v" nosave />

@@ -5,7 +5,7 @@
 | 素材 | ファイル（`public/milky-way-center/`） | ライセンス |
 | --- | --- | --- |
 | [ESO の画像 5 枚](#eso-の画像) | `v0`〜`v4`・`i2`〜`i12`・`glow`・`center.bin`・`tone.bin` | CC BY 4.0 |
-| [光の輪の画像](#光の輪の画像) | `ring.webp` | CC BY 4.0 |
+| [ブラックホールの画像](#ブラックホールの画像) | `ring.webp` | CC BY 4.0 |
 | [2MASS の全天の画像](#2mass-の全天の画像) | `i0`・`i1`・`tone.bin` | パブリックドメイン |
 | [Gaia の星](#gaia-の星) | `stars.bin` | 星表の値だけを使い、謝辞を表示する |
 | [月と惑星の絵](#月と惑星の絵) | `discs.webp` | 月・火星はパブリックドメイン、木星・土星は CC BY 4.0 |
@@ -45,7 +45,7 @@ bun run data:milky-way-center <保存先>
   - `center.bin` は eso0846a から読み取った星の位置・明るさ・色
   - `tone.bin` は外側の画像に色と明るさを合わせるための表
 
-## 光の輪の画像
+## ブラックホールの画像
 
 - [eso2208-eht-mwa](https://www.eso.org/public/images/eso2208-eht-mwa/)
   - クレジット: EHT Collaboration

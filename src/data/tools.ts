@@ -1116,7 +1116,7 @@ const LIST = [
     d: '天の川から中心のブラックホールへ近づきます',
     ic: 'mw',
     r: ['proper-motion', 'n-body', 'solar', 'sky-color'],
-    k: '天の川といて座A* いて座Aスター いて座a* sagittarius a* sgr a* 天の川 milky way 銀河系 galaxy 銀河系の中心 銀河中心 galactic center 超大質量ブラックホール supermassive black hole ブラックホール black hole ブラックホールシャドウ 影 光の輪 光子リング photon ring イベントホライズンテレスコープ event horizon telescope eht 電波望遠鏡 radio telescope 干渉計 interferometer vlbi 恒星 star S2 s0-2 S星団 s-star 軌道 orbit ケプラーの法則 kepler 離心率 eccentricity 近点 pericenter 周期 period 質量 mass 太陽質量 solar mass 可視光 visible light 近赤外線 near infrared 赤外線 塵 ダスト dust 暗黒星雲 星間減光 extinction 補償光学 adaptive optics 見かけの大きさ 視直径 angular diameter 分角 arcminute 秒角 arcsecond ミリ秒角 マイクロ秒角 microarcsecond 光年 light year パーセク parsec 天文単位 銀河座標 galactic coordinates 拡大 ズーム zoom gaia 2mass vlt vista eso 天文 astronomy 宇宙 space',
+    k: '天の川といて座A* いて座Aスター いて座a* sagittarius a* sgr a* 天の川 milky way 銀河系 galaxy 銀河系の中心 銀河中心 galactic center 超大質量ブラックホール supermassive black hole ブラックホール black hole ブラックホールシャドウ 影 高温のガス リング 光子リング photon ring イベントホライズンテレスコープ event horizon telescope eht 電波望遠鏡 radio telescope 干渉計 interferometer vlbi 恒星 star S2 s0-2 S星団 s-star 軌道 orbit ケプラーの法則 kepler 離心率 eccentricity 近点 pericenter 周期 period 質量 mass 太陽質量 solar mass 可視光 visible light 近赤外線 near infrared 赤外線 塵 ダスト dust 暗黒星雲 星間減光 extinction 補償光学 adaptive optics 見かけの大きさ 視直径 angular diameter 分角 arcminute 秒角 arcsecond ミリ秒角 マイクロ秒角 microarcsecond 光年 light year パーセク parsec 天文単位 銀河座標 galactic coordinates 拡大 ズーム zoom gaia 2mass vlt vista eso 天文 astronomy 宇宙 space',
   },
   {
     id: 'tide',

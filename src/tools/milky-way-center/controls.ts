@@ -16,7 +16,7 @@ export const SPEEDS = [
 export interface Stop {
   id: string;
   name: string;
-  /** 縮尺（画面の幅）[°]。光の輪は画面の形で変わるので、代わりに目安を置く */
+  /** 縮尺（画面の幅）[°]。ブラックホールの段階は画面の形で変わるので、代わりに目安を置く */
   v: number;
   /** 狭い画面では出さない */
   less?: true;
@@ -27,7 +27,7 @@ export const STOPS: readonly Stop[] = [
   { id: 'core', name: '中心部', v: 0.5 },
   { id: 'cluster', name: '中心の星団', v: 24 * SEC, less: true },
   { id: 'orbit', name: '恒星の軌道', v: V_ORBIT },
-  { id: 'ring', name: '光の輪', v: 260 * MUAS },
+  { id: 'ring', name: 'ブラックホール', v: 260 * MUAS },
 ];
 
 /** 縮尺ごとの、映している範囲の名前。上から順に、縮尺がこの値 [°] 以上なら使う */
@@ -38,5 +38,5 @@ export const PLACES: readonly (readonly [v: number, name: string])[] = [
   [0.06, '銀河の中心部'],
   [11 * SEC, '中心の星団'],
   [0.012 * SEC, 'いて座A*を回る恒星'],
-  [0, 'いて座A*の光の輪'],
+  [0, 'いて座A*（ブラックホール）'],
 ];

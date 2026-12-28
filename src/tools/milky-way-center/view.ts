@@ -11,7 +11,7 @@ export const SEC = 1 / 3600;
 export const MUAS = 1e-6 / 3600;
 
 export const V_MAX = 360;
-/** いちばん近づいたとき。光の輪の画像が画面の幅に入る */
+/** いちばん近づいたとき。ブラックホールの画像が画面の幅に入る */
 export const V_MIN = 130 * MUAS;
 /** 恒星の軌道を見る縮尺 */
 export const V_ORBIT = 0.62 * SEC;
@@ -23,7 +23,7 @@ export const V_LIVE = 11 * SEC;
 export const V_RADIO = 0.012 * SEC;
 
 /**
- * 光の輪へ進んだときに止まる縮尺。電波の画像は光が直径 120 マイクロ秒角ほどまで広がるので、
+ * ブラックホールへ進んだときに止まる縮尺。電波の画像は光が直径 120 マイクロ秒角ほどまで広がるので、
  * 高さに 125、幅に 150 マイクロ秒角が入るようにして、光の全体を映す
  */
 export const ringStop = (w: number, h: number): number => Math.max(150, (125 * w) / h) * MUAS;

@@ -369,14 +369,14 @@ function sync(): void {
   const { v } = view,
     radio = v < V_RADIO,
     deep = liveShare(v) >= 1;
-  /* 恒星の動きと光の輪は近赤外線と電波だけで見えるので、光の種類を選べなくする */
+  /* 恒星の動きとブラックホールの画像は近赤外線と電波だけで見えるので、光の種類を選べなくする */
   if (deep && band !== 'i') setBand('i');
   const state = radio ? 'radio' : deep ? 'deep' : band;
   if (state !== bandState) {
     bandState = state;
     for (const b of bandBtns) {
       b.disabled = deep;
-      /* 光の輪は電波の画像なので、どの光も選ばれていない見た目にする */
+      /* ブラックホールの画像は電波なので、どの光も選ばれていない見た目にする */
       b.setAttribute('aria-pressed', String(!radio && b.dataset.v === band));
     }
   }
@@ -403,7 +403,10 @@ function sync(): void {
   $('#mw-info').hidden = !info;
   setText('#mw-credit', credits(view, band === 'both' ? ['v', 'i'] : [band]).join(' / '));
 
-  setText('#mw-go-t', goal ? '止める' : atRing() ? '恒星の軌道へ戻る' : atOrbit() ? '光の輪まで進む' : '中心まで進む');
+  setText(
+    '#mw-go-t',
+    goal ? '止める' : atRing() ? '恒星の軌道へ戻る' : atOrbit() ? 'ブラックホールまで進む' : '中心まで進む',
+  );
   goBtn.toggleAttribute('data-on', goal > 0);
   goBtn.toggleAttribute('data-back', !goal && atRing());
   $<HTMLButtonElement>('#mw-in').disabled = v <= V_MIN * 1.0001;
@@ -431,7 +434,7 @@ function sync(): void {
 /** 縮尺を 1 コマ進める */
 function travel(dt: number, now: number): void {
   if (goal) {
-    /* 軌道から光の輪までは映る物が少ないので、速く進む */
+    /* 軌道からブラックホールまでは映る物が少ないので、速く進む */
     const far = goal < V_ORBIT * 0.9,
       max = far ? 2.3 : 0.46,
       slow = far ? 1.5 : 1,
@@ -515,7 +518,7 @@ const loop = frameLoop(step, { maxDt: 0.05 });
 function resize(): void {
   const r = fig.getBoundingClientRect();
   if (!r.width || !r.height) return;
-  /* 光の輪に着いているときは、画面の形が変わっても光の全体を映す */
+  /* ブラックホールに着いているときは、画面の形が変わっても画像の光の全体を映す */
   const stay = view.w > 0 && Math.abs(view.v / ring() - 1) < 0.001;
   view.w = r.width;
   view.h = r.height;
