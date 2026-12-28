@@ -1,5 +1,5 @@
 /** 「1 本の管」: 長さ・叩く位置・吊す位置・ふたを変えて、1 本の管を叩く */
-import type { StruckSound } from '@lib/audio/struck-sound';
+import { bufferOf, type StruckSound } from '@lib/audio/struck-sound';
 import { pixelRatio } from '@lib/gfx/canvas';
 import { noteName } from '@lib/music/note';
 import { nowS } from '@lib/num/clock';
@@ -37,6 +37,8 @@ export class Lab {
   private hang = HANGAT.v / 100;
   private cap = true;
   private ring: { t: number; ps: Partial[] } | null = null;
+  /** 最後に作った波形。値を変えるたびに増えるので、1 つだけ覚える */
+  private made: { key: string; wave: AudioBuffer } | null = null;
   private grip: Grip | null = null;
   /** 値を変えても鳴らさない。保存した値を戻す間と、続けて鳴らす操作の間 */
   private quiet = true;
@@ -62,8 +64,7 @@ export class Lab {
     $('#tbl-hit').addEventListener('click', () => this.hit());
     $('#tbl-stop').addEventListener('click', () => {
       on.sound.damp(VOICE, on.sound.now, 0.09);
-      this.ring = null;
-      on.redraw();
+      this.hush();
     });
     this.bind();
     queueMicrotask(() => {
@@ -100,16 +101,16 @@ export class Lab {
     say(!!ac);
     if (ac) {
       const key = ['lab', tube.L.toFixed(4), tube.cap, s.toFixed(3), hang.toFixed(3), ham.id].join('/');
-      sound.play(
-        VOICE,
-        sound.wave(key, () => render(ps, ham)),
-        0,
-        v,
-        0,
-      );
+      if (this.made?.key !== key) this.made = { key, wave: bufferOf(render(ps, ham)) };
+      sound.play(VOICE, this.made.wave, 0, v, 0);
     }
     this.ring = { t: nowS(), ps };
     redraw();
+  }
+  /** 図の揺れを止める */
+  hush(): void {
+    this.ring = null;
+    this.on.redraw();
   }
   /** 長さを、楽器の音 n の管に合わせる */
   setNote(n: number): void {
@@ -136,18 +137,36 @@ export class Lab {
     const { cv, view } = this;
     /** 長さのつまみを、つかんだ位置からずらさない量 [px] と、最後に叩いた位置 */
     let slip = 0,
-      last = 0;
+      last = 0,
+      /** つまみの外に触れた指。画面のスクロールかもしれないので、離れるまで叩かない */
+      tap = -1;
+    const strikeAt = (y: number): void => {
+      this.grip = 'hit';
+      this.put('hit', view.percentAt(y));
+      last = this.s;
+      this.hit();
+    };
+    /* 図の上からも画面をスクロールできるよう、つまみと管に触れたときだけ止める */
+    cv.addEventListener(
+      'touchstart',
+      (e) => {
+        const r = cv.getBoundingClientRect(),
+          [t] = e.touches;
+        if (e.touches.length === 1 && view.holds(t.clientX - r.left, t.clientY - r.top, this.hang)) e.preventDefault();
+      },
+      { passive: false },
+    );
     cv.addEventListener('pointerdown', (e) => {
       if (e.button) return;
+      if (e.pointerType === 'touch' && !view.holds(e.offsetX, e.offsetY, this.hang)) {
+        tap = e.pointerId;
+        return;
+      }
       this.grip = view.gripAt(e.offsetX, e.offsetY, this.hang);
       if (!this.grip) return;
       cv.setPointerCapture(e.pointerId);
       slip = e.offsetY - view.end;
-      if (this.grip === 'hit') {
-        this.put('hit', view.percentAt(e.offsetY));
-        last = this.s;
-        this.hit();
-      }
+      if (this.grip === 'hit') strikeAt(e.offsetY);
       this.on.redraw();
     });
     cv.addEventListener('pointermove', (e) => {
@@ -159,7 +178,13 @@ export class Lab {
       else this.put(grip, view.percentAt(e.offsetY));
     });
     for (const t of ['pointerup', 'pointercancel'] as const)
-      cv.addEventListener(t, () => {
+      cv.addEventListener(t, (e) => {
+        if (e.pointerId === tap) {
+          tap = -1;
+          if (t === 'pointerup' && view.gripAt(e.offsetX, e.offsetY, this.hang)) strikeAt(e.offsetY);
+          this.grip = null;
+          return;
+        }
         const { grip } = this;
         this.grip = null;
         if (t === 'pointerup' && grip && (grip !== 'hit' || Math.abs(this.s - last) > 0.015)) this.hit();

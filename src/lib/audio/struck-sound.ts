@@ -10,10 +10,14 @@ import type { ReverbSpec } from './reverb';
 import { roomTail, tailKey } from './room-tail';
 
 interface Voice {
+  /** 叩く物の番号 */
+  id: number;
   src: AudioBufferSourceNode;
   g: GainNode;
   /** 鳴り始める時刻 [s] */
   at: number;
+  /** まだ消し始めていない */
+  held: boolean;
 }
 /** 波形の標本化周波数。AudioContext を開く前にも作れるように、端末の値によらず決める */
 export const RATE = 48000;
@@ -23,6 +27,13 @@ const KEEP = 16e6;
 const SWAP = 0.02;
 /** 同じ物を叩き直すときに、前の音を消す速さ [s] */
 const AGAIN = 0.02;
+
+/** 波形を AudioBuffer にする */
+export function bufferOf(d: Float32Array<ArrayBuffer>): AudioBuffer {
+  const b = new AudioBuffer({ length: d.length, sampleRate: RATE });
+  b.copyToChannel(d, 0);
+  return b;
+}
 
 export class StruckSound {
   ac: AudioContext | null = null;
@@ -45,8 +56,6 @@ export class StruckSound {
   private timer: ReturnType<typeof setTimeout> | undefined;
   /** 予約した音も含めて、終わっていない音 */
   private readonly voices = new Set<Voice>();
-  /** 叩く物の番号 → その最後の音 */
-  private readonly live = new Map<number, Voice>();
   private readonly idle = new IdleSuspend({ ac: () => this.ac, busy: () => this.busy() });
 
   constructor(private db: number) {}
@@ -167,8 +176,7 @@ export class StruckSound {
       return had;
     }
     const d = make(),
-      b = new AudioBuffer({ length: d.length, sampleRate: RATE });
-    b.copyToChannel(d, 0);
+      b = bufferOf(d);
     this.bank.set(key, b);
     this.kept += d.length;
     for (const [k, old] of this.bank) {
@@ -194,13 +202,12 @@ export class StruckSound {
   play(id: number, b: AudioBuffer, at: number, v: number, pan: number): void {
     const { ac, bus } = this;
     if (!ac || !bus) return;
-    /* 曲の先の音を予約してあれば、それは残し、今の音だけを重ねる */
-    const later = (this.live.get(id)?.at ?? 0) > Math.max(at, ac.currentTime);
-    if (!later) this.damp(id, at, AGAIN);
+    /* 曲の先の音を予約してあれば、それは残る */
+    this.damp(id, at, AGAIN);
     const src = ac.createBufferSource(),
       g = ac.createGain(),
       p = ac.createStereoPanner(),
-      voice: Voice = { src, g, at: Math.max(at, ac.currentTime) };
+      voice: Voice = { id, src, g, at: Math.max(at, ac.currentTime), held: true };
     src.buffer = b;
     g.gain.value = v;
     p.pan.value = pan;
@@ -209,20 +216,19 @@ export class StruckSound {
     src.onended = () => {
       p.disconnect();
       this.voices.delete(voice);
-      if (this.live.get(id) === voice) this.live.delete(id);
     };
     this.voices.add(voice);
-    if (!later) this.live.set(id, voice);
     this.idle.keep();
   }
-  /** 番号 id の音を、時刻 at から消す。tau は消える速さ [s] */
+  /** 番号 id の音のうち、時刻 at までに鳴り始めるものを at から消す。tau は消える速さ [s] */
   damp(id: number, at: number, tau: number): void {
-    const v = this.live.get(id);
-    if (!v || !this.ac) return;
-    const t = Math.max(at, this.ac.currentTime);
-    v.g.gain.setTargetAtTime(0, t, tau);
-    v.src.stop(t + tau * 9);
-    this.live.delete(id);
+    const t = Math.max(at, this.now);
+    for (const v of this.voices) {
+      if (v.id !== id || !v.held || v.at > t) continue;
+      v.g.gain.setTargetAtTime(0, t, tau);
+      v.src.stop(t + tau * 9);
+      v.held = false;
+    }
   }
   /** まだ鳴り始めていない音を取り消す。all なら、鳴っている音も消す */
   cut(all = false): void {
@@ -232,6 +238,7 @@ export class StruckSound {
       v.g.gain.cancelScheduledValues(t);
       v.g.gain.setTargetAtTime(0, t, AGAIN);
       v.src.stop(t + AGAIN * 9);
+      v.held = false;
     }
   }
 }

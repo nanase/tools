@@ -35,6 +35,8 @@ const TOP = 92,
   LONGEST = 1.66;
 /** 上端の近くでは、ハンマーを斜め上からふたの角へ当てる。その範囲（管の長さに対する割合）と角度 */
 const SLANT = { to: 0.05, a: (24 * Math.PI) / 180 };
+/** 管の中心から、叩く位置を指でドラッグできる右端まで [px]。ハンマーとつまみが入る */
+const REACH = { small: 60, wide: 140 };
 
 export class LabView {
   private w = 1;
@@ -75,6 +77,11 @@ export class LabView {
     if (Math.hypot(x - this.x, y - this.end - 17) < 24) return 'len';
     if (Math.hypot(x - this.post, y - this.y(hang)) < 26) return 'hang';
     return y > TOP - 14 && y < this.end + 6 && x > this.x - 22 ? 'hit' : null;
+  }
+  /** 指でドラッグできる範囲か。部分音の図の上では、画面のスクロールを優先する */
+  holds(x: number, y: number, hang: number): boolean {
+    const g = this.gripAt(x, y, hang);
+    return g === 'hit' ? x < this.x + (this.small ? REACH.small : REACH.wide) : g !== null;
   }
   draw(st: LabState, dpr: number): void {
     const w = this.cv.clientWidth,

@@ -9,7 +9,7 @@ import { MidiBox } from '@lib/music/midi';
 import { noteName } from '@lib/music/note';
 import { type PlayKey, TEMPO } from '@lib/music/play-params';
 import { StartGate } from '@lib/music/start-gate';
-import { StruckPlayer } from '@lib/music/struck-player';
+import { AHEAD, StruckPlayer } from '@lib/music/struck-player';
 import { Transport } from '@lib/music/transport';
 import { nowS } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
@@ -53,8 +53,8 @@ let scene: Scene = 'inst',
   tempo = 1,
   /** 利用者がペダルを踏んでいるか */
   pedal = true,
-  /** 図のペダルの踏み込み。曲では小節ごとに踏み替える */
-  press = true,
+  /** 曲がペダルを踏んでいるか。小節ごとに踏み替える */
+  foot = true,
   /** 全体を表示しているか */
   whole = false;
 const rings = new Map<number, Ring>();
@@ -66,7 +66,9 @@ const say = (ok: boolean): void => setText('#snd-msg', ok ? '' : NO_SOUND);
 
 /* ---------- 叩く ---------- */
 /** ペダルを離しているときに、叩いてから管を止めるまでの時間 [s] */
-const SHORT = 0.12;
+const SHORT = 0.12,
+  /** 管が止まる速さ [s] */
+  STOP = 0.09;
 function select(i: number): void {
   sel = i;
   parts.show(i);
@@ -84,7 +86,7 @@ function hit(i: number, v = 1): void {
   say(ok);
   if (ok) {
     bells.hit(i, 0, v);
-    if (!pedal) sound.damp(i, sound.now + SHORT, 0.09);
+    if (!pedal) sound.damp(i, sound.now + SHORT, STOP);
   }
   hands.strike(spot(i));
   show(i, pedal);
@@ -136,6 +138,7 @@ const player = new StruckPlayer({
       cues.push({ at: off, down: false }, { at: when + CHANGE.after, down: true });
     }
     bells.hit(i, when, v);
+    if (!pedal) sound.damp(i, when + SHORT, STOP);
     hands.reach(spot(i), nowS() + when - sound.now);
     cues.push({ at: when, i });
     cues.sort((a, b) => a.at - b.at);
@@ -143,13 +146,18 @@ const player = new StruckPlayer({
   ended: () => transport.stopped(true),
 });
 sound.busy = () => player.active;
+/** 図に出す予定の合図を捨てる */
+function forget(): void {
+  cues.length = 0;
+  foot = true;
+}
 async function startSong(beat: number): Promise<void> {
   const ok = await gate.start(async () => !!(await sound.ready()));
   if (ok === undefined) return;
   say(ok);
   if (!ok) return;
   sound.cut(true);
-  cues.length = 0;
+  forget();
   changed = 0;
   setPedal(true);
   player.start(song, beat, tempo);
@@ -163,7 +171,7 @@ function halt(all: boolean): void {
   player.stop();
   sound.cut(all);
   if (all) hush(nowS());
-  cues.length = 0;
+  forget();
   hands.release();
   loop.resume();
 }
@@ -196,6 +204,8 @@ function usePedal(down: boolean): void {
   pedal = down;
   if (!down) {
     bells.damp(sound.now);
+    /* 曲が予約した音も、鳴ってから短く止める */
+    bells.damp(sound.now + AHEAD + SHORT);
     hush(nowS());
   }
   loop.resume();
@@ -301,21 +311,20 @@ function due(now: number): void {
   while (cues.length && cues[0].at <= sound.now) {
     const q = cues.shift();
     if (!q) return;
-    if ('i' in q) show(q.i, true);
+    if ('i' in q) show(q.i, pedal);
     else {
-      press = q.down;
+      foot = q.down;
       if (!q.down) hush(now);
     }
   }
-  if (!player.active) press = pedal;
 }
 /** 立体図を描く。まだ動いていれば true */
 function drawStage(now: number, dt: number): boolean {
   const to = whole ? 1 : 0,
-    foot = press ? 1 : 0,
+    down = pedal && foot ? 1 : 0,
     step = RM.matches ? 1 : dt * 1.5;
   stage.full += Math.max(-step, Math.min(step, to - stage.full));
-  stage.pedal += (foot - stage.pedal) * (RM.matches ? 1 : 1 - Math.exp(-dt * 26));
+  stage.pedal += (down - stage.pedal) * (RM.matches ? 1 : 1 - Math.exp(-dt * 26));
   const moving = hands.step(now, dt, RM.matches);
   stage.aim(face.clientWidth, face.clientHeight);
   /* 全体の図では、休んでいるハンマーを描かない */
@@ -323,7 +332,7 @@ function drawStage(now: number, dt: number): boolean {
   label(mark, sel);
   tip.hidden = hover === null || hover === sel;
   if (hover !== null) label(tip, hover);
-  return moving || Math.abs(stage.pedal - foot) > 0.004 || stage.full !== to;
+  return moving || Math.abs(stage.pedal - down) > 0.004 || stage.full !== to;
 }
 function frame(dt: number): boolean {
   if (scene === 'lab') return lab.draw();
@@ -348,6 +357,7 @@ function setScene(v: Scene): void {
   }
   sound.cut(true);
   rings.clear();
+  lab.hush();
   scene = v;
   grid.dataset.scene = v;
   loop.resume();
@@ -387,7 +397,7 @@ new ParamGroup<PlayKey>([TEMPO, VOL], (v, k) => {
   if (player.active) {
     /* 今の位置から、新しい速さで弾き直す */
     sound.cut();
-    cues.length = 0;
+    forget();
     player.retime(tempo);
   } else if (k) transport.refresh();
 });

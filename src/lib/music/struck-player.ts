@@ -21,8 +21,8 @@ export interface StruckSong {
 }
 
 /** 先に予約する時間 [s] と、予約を見直す間隔 [ms] */
-const AHEAD = 0.24,
-  EVERY = 50;
+export const AHEAD = 0.24;
+const EVERY = 50;
 /** 弾き始める前の間 [s]。ばちやハンマーが最初の音へ届く時間 */
 const LEAD = 0.3;
 export interface StruckPlayerHooks {
