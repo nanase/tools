@@ -182,6 +182,8 @@ function sign(m: Mesh, [x, y, z]: V3, plus: boolean, c: string, r: number): void
       c,
     );
 }
+/** 乾電池の ＋（s = 1）と −（s = -1）のマークの、軸からのずれ。半回転すると入れ替わる向きに置く。横向きは、奥のマークが電池に隠れない分だけ離す */
+export const markAt = (dir: Dir, s: number, R: number): number => -s * (R + (dir === 'h' ? 17 : 10));
 /** 台に寝かせた円筒の乾電池を n 本つないだもの。H は台を除く本体の半分の長さ、pad は穴の位置、plus は ＋ の向き（1 が手前か右） */
 export function cells(
   m: Mesh,
@@ -193,6 +195,7 @@ export function cells(
   pad: number,
   n: number,
   R: number,
+  marks: boolean,
 ): void {
   const z = R - 1,
     L = (2 * H - 4) / n,
@@ -236,8 +239,9 @@ export function cells(
       28,
     );
   }
+  if (!marks) return;
   for (const s of [1, -1])
-    sign(m, off(x, y, dir, s * plus * (H - 2), -s * (w + 7), 0.2), s > 0, s > 0 ? '#ff9d86' : '#dfe7ee', 4.6);
+    sign(m, off(x, y, dir, s * plus * (H - 2), markAt(dir, s, R), 0.2), s > 0, s > 0 ? '#ff9d86' : '#dfe7ee', 4.6);
 }
 /** 逆向きに並べたときの i 番目の点。色は、その点から先の区間の色にする */
 function at(cut: readonly (readonly [number, number, string])[], i: number): readonly [number, number, string] {

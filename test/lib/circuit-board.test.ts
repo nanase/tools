@@ -18,11 +18,33 @@ const verts = (m: Mesh | undefined): V3[] => {
 const DIRS = ['v', 'h'] as const;
 
 describe('部品', () => {
-  it('縦の抵抗器は、Scene の res と同じ形になる', () => {
-    const a = kit().resistor('v', 100, 90, 30, 'p', 'n', 4700),
-      b = new Scene(FRAME).res(100, 60, 120, 'p', 'n', 4700);
+  it.each([15, 30])('長さ %d の縦の抵抗器は、Scene の res と同じ形になる', (half) => {
+    const a = kit().resistor('v', 100, 90, half, 'p', 'n', 4700),
+      b = new Scene(FRAME).res(100, 90 - half, 90 + half, 'p', 'n', 4700);
     for (const k of ['under', 'silk', 'solid'] as const) expect(a[k].data).toEqual(b[k].data);
     expect(a.path([100, 50], [100, 130])).toEqual(b.path([100, 50], [100, 130]));
+    expect(a.blocks).toEqual(b.blocks);
+  });
+  it.each(DIRS)('%s: 抵抗器の本体は盤面の長さで決められ、太くしても基板に沈まない', (dir) => {
+    const ps = verts(kit().resistor(dir, 100, 100, 40, 'p', 'n', 220, { body: 24, R: 9.2 }).solid),
+      k = dir === 'v' ? KY : 1,
+      c = W(100, 100),
+      end = Math.max(...ps.filter((p) => p[2] > 12).map((p) => Math.abs(dir === 'v' ? p[1] - c[1] : p[0] - c[0])));
+    /* 端の丸みは、本体の端から 2 だけ外へ出る */
+    expect(end).toBeCloseTo(24 * k + 2, 3);
+    expect(Math.min(...ps.map((p) => p[2]))).toBeGreaterThan(-2);
+  });
+  it.each(DIRS)('%s: 電池の ＋ と − のマークには文字がよけ、省くとマークもよける場所もなくなる', (dir) => {
+    const a = kit().battery(dir, 100, 100, 40, 1),
+      b = kit().battery(dir, 100, 100, 40, 1, { marks: false }),
+      marks = a.blocks.filter(([p]) => p[2] === 0);
+    expect(marks).toHaveLength(2);
+    /* マークの頂点は、2 つのよける場所のどちらかに入る */
+    for (const [x, y, z] of verts(a.solid))
+      if (z > 0.19 && z < 0.21)
+        expect(marks.some(([p]) => Math.abs(p[0] - x) < 8 && Math.abs(p[1] - y) < 8)).toBe(true);
+    expect(b.solid.count).toBeLessThan(a.solid.count);
+    expect(b.blocks).toHaveLength(a.blocks.length - 2);
   });
   it.each(DIRS)('%s: 抵抗器は、bare なら下の色の面だけがなくなり、face で後から同じ面を描ける', (dir) => {
     const a = kit().resistor(dir, 100, 100, 30, 'p', 'n', 220),
@@ -162,6 +184,37 @@ describe('線の電圧の色と粒', () => {
     expect(color({ p: 5, n: -5, g: 0 }, 1)).toEqual(hex('#cf8dff'));
     expect(color({ p: 5, n: -5, g: 0 }, 2)).toEqual(hex('#8796a6'));
     expect(color({ p: 9, n: -9, g: 0 }, 1)).toEqual(hex('#cf8dff'));
+  });
+  it('線の色にそろえた文字は、値が同じでも、線の色が変われば描き直す', () => {
+    const s = open(),
+      scene = line();
+    scene.read(0, 0, '電圧', '6 V').hue('p');
+    s.set(scene);
+    s.update({ ...now, n: { p: 5 } });
+    /* 描いた後の状態にする */
+    s['stamp'] = 0;
+    s['toned'] = s['tones'](scene);
+    s.update({ ...now, n: { p: 5 } });
+    expect(s['stamp']).toBe(0);
+    s.update({ ...now, n: { p: 0 } });
+    expect(s['stamp']).toBe(-1);
+  });
+  it('引き継ぐ指定でも、通り道の線分の数が変われば始点から流す', () => {
+    const s = open(),
+      two = line();
+    s.set(line());
+    s.update({ ...now, n: {} });
+    two.branches.push({
+      k: 'b',
+      p: [
+        [
+          [0, 50],
+          [100, 50],
+        ],
+      ],
+    });
+    s.set(two, true);
+    expect(s['runs'].map((r) => r.ph)).toEqual([0, 0]);
   });
   it('形を作り直した図では粒を始点から流し、引き継ぐよう指定すると位置を保つ', () => {
     const s = open();

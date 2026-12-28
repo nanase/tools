@@ -45,7 +45,10 @@ export class Kit extends Scene {
     else this.mat(x - half + 1, y - w, 2 * half - 2, 2 * w, a, b, 'h');
     return this;
   }
-  /** 抵抗器。bare なら下の色の面を描かない。縦で色の面があるものは Scene の res と同じ形になる */
+  /**
+   * 抵抗器。bare なら下の色の面を描かない。body は本体の半分の長さ（盤面）で、R は太さ（半径）。
+   * 決めなければ Scene の res と同じ形になる
+   */
   resistor(
     dir: Dir,
     x: number,
@@ -54,18 +57,21 @@ export class Kit extends Scene {
     a: string,
     b: string,
     val: number,
-    { R = 6.6, bare = false } = {},
+    { bare = false, body, R }: { bare?: boolean; body?: number; R?: number } = {},
   ): this {
     const k = along(dir),
       pad = half * k,
-      H = Math.min(17, pad - 7.5),
+      H = body ? body * k : Math.min(17, pad - 7.5),
+      r = R ?? (H < 15 ? 5.8 : 6.6),
       [p, q] = this.ends(dir, x, y, half);
     if (!bare) this.face(dir, x, y, half, 9.5, a, b);
     this.pad(p, q);
-    this.lifts.push([...p, ...q, part.RZ, (pad - H) / k]);
+    this.lifts.push([...p, ...q, part.axisOf(r), (pad - H) / k]);
     for (const [bx, by] of [-0.7, 0, 0.7].map((t) => this.ends(dir, x, y, (t * H) / k)[1]))
-      this.block(bx, by, R + 2, part.RZ);
-    part.resistor(this.solid, x, y * KY, dir, pad, val, H, R);
+      this.block(bx, by, r + 2, part.axisOf(r));
+    this.solid.once(`resistor ${[dir, x, y, pad, H, r, ...part.bandsOf(val)]}`, () =>
+      part.resistor(this.solid, x, y * KY, dir, pad, val, H, r),
+    );
     return this;
   }
   /**
@@ -158,22 +164,29 @@ export class Kit extends Scene {
     this.block(x, y, 12, 16, 30);
     return this;
   }
-  /** 円筒の乾電池を n 本。half は本体の半分の長さで、線は half + TAIL の穴につなぐ。＋ と − のマークも付く。name を渡すと、その名前で回せる */
+  /** 円筒の乾電池を n 本。half は本体の半分の長さで、線は half + TAIL の穴につなぐ。＋ と − のマークは marks: false で省ける。name を渡すと、その名前で回せる */
   battery(
     dir: Dir,
     x: number,
     y: number,
     half: number,
     plus: 1 | -1,
-    { n = 1, R = 10.5, name }: { n?: number; R?: number; name?: string } = {},
+    { n = 1, R = 10.5, marks = true, name }: { n?: number; R?: number; marks?: boolean; name?: string } = {},
   ): this {
     const k = along(dir),
       m = name ? this.mover(name, { axis: 'z', at: [x, y * KY, 0] }) : this.solid,
       [p, q] = this.ends(dir, x, y, half + TAIL);
     this.pad(p, q);
-    shape.cells(m, x, y * KY, dir, plus, half * k, (half + TAIL) * k, n, R);
+    m.once(`cells ${[dir, x, y, half, plus, n, R, marks]}`, () =>
+      shape.cells(m, x, y * KY, dir, plus, half * k, (half + TAIL) * k, n, R, marks),
+    );
     this.lifts.push([...p, ...q, R + 1.5, TAIL - 1]);
     for (const t of [-1, -0.5, 0, 0.5, 1]) this.block(...this.ends(dir, x, y, t * (half - 6))[1], R + 3, 8);
+    if (marks)
+      for (const s of [1, -1]) {
+        const [u, w] = [s * plus * (half - 2 / k), shape.markAt(dir, s, R) / (dir === 'v' ? 1 : KY)];
+        this.block(dir === 'v' ? x + w : x + u, dir === 'v' ? y + u : y + w, 5, 0);
+      }
     return this;
   }
   /** 電源装置。half は箱の半分の長さで、線は half + TAIL の穴につなぐ。名前 k で回せる。粒は箱に隠れる */

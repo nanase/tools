@@ -96,7 +96,6 @@ function setFlat(why: string): void {
   const at = focusAt();
   flat = !!why;
   fig.classList.toggle('t5-flat', flat);
-  rigBox.classList.remove('cb-wait');
   $('#t5-busy').hidden = true;
   setText(msg, why);
   msg.hidden = !flat;

@@ -3,7 +3,8 @@
 .cb-wait{background:#1c3a5e}
 .cb-rig>canvas,.cb-hits{position:absolute;inset:0;width:100%;height:100%}
 .cb-rig>canvas{pointer-events:none}
-.cb-hits{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.cb-hits[tabindex]{touch-action:none;cursor:grab}
+.cb-hits{user-select:none;-webkit-user-select:none}
 .cb-hits:focus-visible{outline:2px solid #ffa56e;outline-offset:-3px}
 .cb-hits.cb-turn{cursor:grabbing}
 .cb-hit{fill:transparent;cursor:pointer;outline:none}

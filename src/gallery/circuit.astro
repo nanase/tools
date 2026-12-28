@@ -1,0 +1,30 @@
+---
+/**
+ * 部品の見本: 立体の回路図（CircuitBoard）。lib/circuit/board/kit.ts の部品を並べる。
+ * 撮影のたびに同じ画像になるように、粒は流さない
+ */
+import CircuitBoard from '@components/CircuitBoard.astro';
+import Panel from '@components/Panel.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Nav from './Nav.astro';
+---
+<SiteLayout title="部品の見本: 立体の回路図" description="立体の回路図の部品を並べた見本">
+  <Nav current="circuit" />
+  <Panel hid="hd-board" title="視点を回せる図（CircuitBoard）">
+    <CircuitBoard id="board" label="立体の回路図の部品" class="edge" />
+  </Panel>
+  <Panel hid="hd-fixed" title="視点を固定した図（fixed）">
+    <CircuitBoard id="fixed" label="視点を固定した回路図" class="edge" fixed />
+  </Panel>
+  <style is:global>
+    #board{aspect-ratio:660/350}
+    #fixed{height:220px}
+  </style>
+  <script>
+    import { initGallery } from './client';
+    import { drawBoards } from './circuit';
+
+    initGallery();
+    drawBoards();
+  </script>
+</SiteLayout>

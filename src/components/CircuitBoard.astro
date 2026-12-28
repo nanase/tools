@@ -15,6 +15,8 @@ interface Props {
   touchHint?: string;
   /** 読み上げ用の、キーの説明 */
   keys?: string;
+  /** 視点を固定する。視点の操作・ボタン・案内がなくなり、図の上のドラッグをページで使える */
+  fixed?: boolean;
   class?: string;
 }
 const {
@@ -23,20 +25,21 @@ const {
   hint = 'ドラッグで回転 · Ctrl + ホイールで拡大',
   touchHint = '1 本指で回転 · 2 本指で拡大',
   keys = '矢印キーで回転、プラスとマイナスのキーで拡大と縮小、Shift と矢印キーで移動、Home キーで視点を戻す',
+  fixed = false,
   class: cls,
 } = Astro.props;
 ---
-<div class:list={['cb-rig cb-wait', cls]} id={id}>
+<div class:list={['cb-rig cb-wait', cls]} id={id} data-fixed={fixed ? '' : undefined}>
   <canvas class="cb-gl"></canvas>
   <canvas class="cb-txt"></canvas>
-  <svg class="cb-hits" tabindex="0" role="group" aria-label={label} aria-describedby={`${id}-keys`}></svg>
-  <p class="sr" id={`${id}-keys`}>{keys}</p>
+  <svg class="cb-hits" tabindex={fixed ? undefined : 0} role="group" aria-label={label} aria-describedby={fixed ? undefined : `${id}-keys`}></svg>
+  {!fixed && <Fragment><p class="sr" id={`${id}-keys`}>{keys}</p>
   <p class="cb-hint" aria-hidden="true"><span class="cb-hm">{hint}</span><span class="cb-ht">{touchHint}</span></p>
   <div class="cb-vb">
     <button type="button" data-z="0.8" aria-label="縮小" title="縮小"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7h8"/></svg></button>
     <button type="button" data-z="1.25" aria-label="拡大" title="拡大"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7h8M7 3v8"/></svg></button>
     <button type="button" class="cb-back" data-z="" disabled>視点を戻す</button>
-  </div>
+  </div></Fragment>}
   {/* 図に重ねるもの（準備中の表示など） */}
   <slot />
 </div>

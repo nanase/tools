@@ -20,8 +20,8 @@ export interface RigOptions {
   lost(): void;
   /** WebGL2 が使えない */
   fail(e: unknown): void;
-  /** つまみをつかんだ指を、2 本目の指が来たので拡大に使う。つまみをやめる */
-  yield(): void;
+  /** つまみをつかんだ指を、2 本目の指が来たので拡大に使う。つまみをやめる。視点を固定した図では呼ばない */
+  yield?(): void;
 }
 
 export class Rig {
@@ -39,9 +39,7 @@ export class Rig {
   /** box の中身は components/CircuitBoard.astro が出す */
   constructor(box: HTMLElement, frame: Frame, on: RigOptions) {
     const cv = $<HTMLCanvasElement>('.cb-gl', box),
-      hint = $('.cb-hint', box),
-      bar = $('.cb-vb', box),
-      back = $<HTMLButtonElement>('.cb-back', bar);
+      bar = 'fixed' in box.dataset ? null : $('.cb-vb', box);
     this.svg = $<SVGSVGElement>('svg.cb-hits', box);
     this.view = new View(frame);
     new ResizeObserver(([e]) => {
@@ -49,6 +47,36 @@ export class Rig {
       this.sizeHits();
     }).observe(box);
     this.stage = new Stage(cv, $<HTMLCanvasElement>('.cb-txt', box), this.view, bar, on.speed);
+    if (bar) this.free(box, bar, on);
+    new IntersectionObserver((es) => {
+      this.seen = (es.at(-1) as IntersectionObserverEntry).isIntersecting;
+    }).observe(box);
+    const start = () =>
+      this.stage.init().then(
+        (ok) => {
+          if (!ok) return;
+          box.classList.remove('cb-wait');
+          on.ready();
+        },
+        (e) => {
+          box.classList.remove('cb-wait');
+          on.fail(e);
+        },
+      );
+    onContextLoss(cv, {
+      lost: () => {
+        this.stage.drop();
+        on.lost();
+      },
+      restored: () => void start(),
+    });
+    void start();
+  }
+
+  /** 視点の操作とボタンをつなぐ */
+  private free(box: HTMLElement, bar: HTMLElement, on: RigOptions): void {
+    const hint = $('.cb-hint', box),
+      back = $<HTMLButtonElement>('.cb-back', bar);
     this.view.onChange = () => {
       const { moved } = this.view;
       /* 押したボタンが消えるときは、フォーカスを図へ移す */
@@ -67,26 +95,8 @@ export class Rig {
         const h = (e.target as Element).closest('.cb-hit');
         return h && (h.matches('.cb-pot') ? 'slide' : 'press');
       },
-      yield: () => on.yield(),
+      yield: () => on.yield?.(),
     });
-    new IntersectionObserver((es) => {
-      this.seen = (es.at(-1) as IntersectionObserverEntry).isIntersecting;
-    }).observe(box);
-    const start = () =>
-      this.stage.init().then(
-        (ok) => {
-          if (ok) on.ready();
-        },
-        (e) => on.fail(e),
-      );
-    onContextLoss(cv, {
-      lost: () => {
-        this.stage.drop();
-        on.lost();
-      },
-      restored: () => void start(),
-    });
-    void start();
   }
 
   private sizeHits(): void {
@@ -98,12 +108,15 @@ export class Rig {
     this.view.reframe(f);
     this.sizeHits();
   }
-  /** 図を差し替える。shape は部品の形を決める値で、前と同じなら形を作り直さない（make の引数が真になる） */
-  show(shape: string, make: (keep: boolean) => Scene): void {
+  /**
+   * 図を差し替える。shape は部品の形を決める値で、前と同じなら形を作り直さない（make の引数が真になる）。
+   * flow なら、形を作り直しても、通り道の線分の数が前と同じ間は粒の位置を引き継ぐ
+   */
+  show(shape: string, make: (keep: boolean) => Scene, flow = false): void {
     const keep = shape === this.shape;
     this.shape = shape;
     this.scene = make(keep);
-    this.stage.set(this.scene);
+    this.stage.set(this.scene, flow);
     if (keep) return;
     this.zones.length = 0;
     this.svg.innerHTML = '';
