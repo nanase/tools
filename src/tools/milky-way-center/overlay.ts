@@ -235,18 +235,26 @@ export class Overlay {
       a = smooth(3, 14, r);
     if (a > 0 && this.ring.naturalWidth) {
       const q = RING_SIDE * k;
-      /* 想像図へ移る間は、まず黒で下の映像を隠し、次に画像ごと透かす。透かすときは黒の上だけに描いて、二重に暗くしない */
-      if (s.depth > 0) {
-        g.globalAlpha = photoShare(s.depth);
-        g.fillStyle = '#000';
-        g.fillRect(0, 0, s.w, s.h);
-        if (s.depth >= COVERED) g.globalCompositeOperation = 'source-atop';
-      }
+      /* 想像図へ移る間は、まず黒で下の映像を隠し、次に黒と画像をまとめて透かす */
+      const fading = s.depth >= COVERED,
+        share = photoShare(s.depth),
+        cover = (color: string, mode: GlobalCompositeOperation, alpha: number): void => {
+          g.globalCompositeOperation = mode;
+          g.globalAlpha = alpha;
+          g.fillStyle = color;
+          g.fillRect(0, 0, s.w, s.h);
+          g.globalCompositeOperation = 'source-over';
+        };
+      if (s.depth > 0) cover('#000', 'source-over', fading ? 1 : share);
       g.globalAlpha = a;
       g.imageSmoothingQuality = 'high';
       g.drawImage(this.ring, x0 - q / 2, y0 - q / 2, q, q);
+      if (fading) {
+        /* 白い所を先に橙へ寄せる。そのまま透かすと、想像図の赤と混ざって藤色ににじむ */
+        cover(`rgb(255 ${Math.round(150 + 105 * share)} ${Math.round(255 * share ** 2)})`, 'multiply', 1);
+        cover('#000', 'destination-in', share);
+      }
       g.globalAlpha = 1;
-      g.globalCompositeOperation = 'source-over';
     }
     if (r > 40 && s.depth < 0.2 && s.shown.name && s.names > 0) this.parts(x0, y0, k);
     return r > 6;

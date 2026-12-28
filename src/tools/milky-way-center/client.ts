@@ -237,6 +237,18 @@ let opened: 'none' | 'wait' | 'on' | 'fail' | 'dead' = 'none';
 /** 想像図を出せない理由の文と、映像の上に出している文 */
 let why = '',
   pictureLost = '';
+/** 想像図の描画が止まったか。準備の途中でも起きる */
+let gone = false;
+onContextLoss(hole, {
+  lost: () => {
+    gone = true;
+    opened = 'dead';
+    why = '想像図の描画が止まりました。ページを再読み込みしてください。';
+    picture?.hide();
+    picture = null;
+    if (depth > 0 || legs[0]?.deep) dropPicture();
+  },
+});
 /** 想像図の計算と画像を用意する。ブラックホールの画像に近づくまでは読み込まない */
 async function openPicture(): Promise<void> {
   if (opened === 'dead') dropPicture();
@@ -246,17 +258,11 @@ async function openPicture(): Promise<void> {
   try {
     const { Picture } = await import('./picture');
     const p = await Picture.open(hole, fig, BASE, wake, RM.matches);
-    onContextLoss(hole, {
-      lost: () => {
-        opened = 'dead';
-        why = '想像図の描画が止まりました。ページを再読み込みしてください。';
-        picture = null;
-        dropPicture();
-      },
-    });
+    if (gone) return;
     picture = p;
     opened = 'on';
   } catch (e) {
+    if (gone) return;
     const lost = e instanceof NetworkError || e instanceof TypeError;
     opened = lost ? 'fail' : 'dead';
     why = lost
@@ -276,8 +282,9 @@ function dropPicture(): void {
 function setDepth(x: number): void {
   let d = clamp(x, 0, DEPTH_MAX);
   if (d > 0 && !picture) {
-    /* 用意ができたら進めるよう、行き先を残して待つ */
-    if (!legs.length) legs = [{ deep: true, from: 0, to: Math.min(d, 1), start: 0, ms: 5000 * Math.min(d, 1) }];
+    /* 用意ができたら進めるよう、行き先を残して待つ。少しずつの拡大では、行き先を想像図にする */
+    const to = sliding === pos ? Math.min(d, 1) : 1;
+    if (!legs.length) legs = [{ deep: true, from: 0, to, start: 0, ms: RM.matches ? 0 : 5000 * to }];
     void openPicture();
     d = 0;
   }
@@ -551,7 +558,7 @@ function sync(): void {
     drawn
       ? depth < 0.62
         ? '撮影と同じ細かさにぼかした想像図'
-        : `計算で描いた図・真上から ${tilt}°`
+        : `計算で描いた図・真${picture?.below ? '下' : '上'}から ${tilt}°`
       : radio
         ? '電波で撮影された画像'
         : v < V_LIVE * 0.7 && band !== 'v'
@@ -718,6 +725,12 @@ function render(): void {
   hole.hidden = depth < COVERED;
   if (hole.hidden) sky.draw(view, dpr, mix * mix * (3 - 2 * mix), band === 'both' ? split : null);
   sync();
+  const main = band === 'i' ? 'i' : 'v',
+    lost = view.v > V_LIVE && sky.failed(main, view.v);
+  /* 名前がよけられるように、文は名前より先に出す */
+  const text = lost ? FAIL : pictureLost;
+  setText(msg, text);
+  msg.hidden = !text;
   const f = fig.getBoundingClientRect();
   const boxes = keep
     .filter((e) => e.offsetParent && e.textContent + (e.getAttribute('aria-label') ?? ''))
@@ -727,11 +740,6 @@ function render(): void {
       return [b.left - f.left - x, b.top - f.top - 4, b.right - f.left + x, b.bottom - f.top + 4];
     });
   over.draw({ ...view, dpr, band, split, t: year, names, pick, playing, shown, depth, keep: boxes });
-  const main = band === 'i' ? 'i' : 'v',
-    lost = view.v > V_LIVE && sky.failed(main, view.v);
-  const text = lost ? FAIL : pictureLost;
-  setText(msg, text);
-  msg.hidden = !text;
   if (!busy.hidden && (lost || sky.ready(main, view))) busy.hidden = true;
 }
 const FAIL = '画像を読み込めませんでした。通信の状態を確認して、ページを再読み込みしてください。';

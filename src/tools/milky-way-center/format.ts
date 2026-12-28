@@ -36,7 +36,7 @@ export function span(v: number): string {
   const pc = v * DEG * R0,
     au = v * 3600 * R0;
   if (pc * LY >= 0.5) return `約 ${number(pc * LY)} 光年`;
-  return au >= 1 ? `約 ${number(au)} 天文単位` : '';
+  return `約 ${number(au)} 天文単位`;
 }
 /** 年の小数を年と月で書く */
 export function yearMonth(t: number): string {

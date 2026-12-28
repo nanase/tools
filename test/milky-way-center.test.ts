@@ -398,6 +398,8 @@ describe('数の書き方', () => {
     expect(number(12345)).toBe('1 万 2000');
     expect(span(V_ORBIT)).toBe('約 5,200 天文単位');
     expect(span(200)).toBe('');
+    /* 縦長の画面で、想像図をいちばん拡大したとき */
+    expect(span(pictureWidth(V_MIN, DEPTH_MAX))).toBe('約 0.76 天文単位');
     expect(yearMonth(2018.38)).toBe('2018年 5月');
     expect(yearMonth(2018.9999)).toBe('2018年 12月');
   });

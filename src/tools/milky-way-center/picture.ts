@@ -108,6 +108,10 @@ export class Picture {
     this.vel = [0, 0];
     this.inside = this.turned = false;
   }
+  /** 円盤を下から見ているか */
+  get below(): boolean {
+    return this.turn.inc > Math.PI / 2;
+  }
   /** 真上からの角度 [°]。下から見ているときは、真下からの角度 */
   get tilt(): number {
     const { inc } = this.turn;
@@ -158,7 +162,10 @@ export class Picture {
       turn.inc += (INC - turn.inc) * e;
       turn.az += (Math.round(turn.az / round) * round - turn.az) * e;
       this.vel = [0, 0];
-    } else if (!s.held && (vel[0] || vel[1])) {
+    } else if (s.held) {
+      /* 止めてから離したときに流れないよう、押している間も勢いを弱める */
+      this.vel = vel.map((v) => v * Math.exp(-dt * 14)) as [number, number];
+    } else if (vel[0] || vel[1]) {
       turn.az += vel[0];
       turn.inc = fitTurn(turn.inc + vel[1]);
       this.vel = vel.map((v) => (s.calm || Math.abs(v) < 1e-4 ? 0 : v * Math.exp(-dt * 5))) as [number, number];
