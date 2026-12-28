@@ -114,6 +114,7 @@ function initMenu(): void {
     secs.forEach((s, j) => {
       let n = 0;
       for (const li of $$('li', s)) {
+        /* 副のカテゴリに並べたツール（data-k がない）は、絞り込み中は出さない。同じツールを 2 回出さないため */
         const hit = ws.every((w) => li.dataset.k?.includes(w));
         li.hidden = !hit;
         if (hit) n++;
