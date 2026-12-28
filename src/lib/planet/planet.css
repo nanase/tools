@@ -39,7 +39,7 @@
 .pn-labs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .pn-sl{position:absolute;transform:translate(-50%,0);font:600 11px/1.2 var(--sans);white-space:nowrap;text-shadow:0 0 3px #000,0 0 6px #000;color:var(--vf-ink);text-align:center}
 .pn-sl.pn-up{transform:translate(-50%,-100%)}
-.pn-sl small{display:block;font:500 10px var(--mono);color:var(--vf-ink-2)}
+.pn-sl small{display:block;font:500 10px/1.2 var(--mono);color:var(--vf-ink-2)}
 .pn-sl.pn-sh{color:var(--vf-ink-2);font-weight:500}
 .pn-edge{position:absolute;top:46%;font:500 11.5px/1.45 var(--mono);color:var(--vf-ink);text-shadow:0 0 3px #000,0 0 6px #000}
 .pn-edge.pn-l{left:10px}
