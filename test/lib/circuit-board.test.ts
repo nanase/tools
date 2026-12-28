@@ -1,0 +1,177 @@
+/** 立体の回路図の共通の部品（lib/circuit/board/）: 部品の図で使う kit.ts と、図・線の電圧・粒の扱い */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Kit, TAIL } from '../../src/lib/circuit/board/kit';
+import { Scene } from '../../src/lib/circuit/board/scene';
+import { Stage } from '../../src/lib/circuit/board/stage';
+import { type Frame, KY, View, W } from '../../src/lib/circuit/board/view';
+import { type Mesh, rgb, STRIDE, type V3 } from '../../src/lib/gfx/mesh';
+
+const FRAME: Frame = { cx: 100, cy: 100, hw: 100, hh: 100, fit: [0, 0, 200, 200], board: [-50, -50, 250, 250] };
+const kit = () => new Kit(FRAME);
+const verts = (m: Mesh | undefined): V3[] => {
+  const d = m?.data ?? [];
+  return Array.from(
+    { length: d.length / STRIDE },
+    (_, i): V3 => [d[i * STRIDE] as number, d[i * STRIDE + 1] as number, d[i * STRIDE + 2] as number],
+  );
+};
+const DIRS = ['v', 'h'] as const;
+
+describe('部品', () => {
+  it('縦の抵抗器は、Scene の res と同じ形になる', () => {
+    const a = kit().resistor('v', 100, 90, 30, 'p', 'n', 4700),
+      b = new Scene(FRAME).res(100, 60, 120, 'p', 'n', 4700);
+    for (const k of ['under', 'silk', 'solid'] as const) expect(a[k].data).toEqual(b[k].data);
+    expect(a.path([100, 50], [100, 130])).toEqual(b.path([100, 50], [100, 130]));
+  });
+  it.each(DIRS)('%s: 抵抗器は、bare なら下の色の面だけがなくなり、face で後から同じ面を描ける', (dir) => {
+    const a = kit().resistor(dir, 100, 100, 30, 'p', 'n', 220),
+      b = kit().resistor(dir, 100, 100, 30, 'p', 'n', 220, { bare: true });
+    expect(b.under.count).toBeLessThan(a.under.count);
+    expect(b.solid.data).toEqual(a.solid.data);
+    expect(b.face(dir, 100, 100, 30, 9.5, 'p', 'n').under.data).toEqual(a.under.data);
+  });
+  it.each(DIRS)('%s: 電池と電源装置の足は half + TAIL の穴へ下り、粒は穴の外では基板の上を通る', (dir) => {
+    const half = 40,
+      end = half + TAIL,
+      k = dir === 'v' ? KY : 1,
+      reach = (m: Mesh | undefined) => {
+        const c = W(100, 100);
+        return Math.max(...verts(m).map((p) => (dir === 'v' ? p[1] - c[1] : p[0] - c[0])));
+      },
+      b = kit().battery(dir, 100, 100, half, 1).supply('psu', dir, 100, 100, half, 1);
+    expect(reach(b.solid)).toBeGreaterThanOrEqual(end * k);
+    expect(reach(b.solid)).toBeLessThan(end * k + 2);
+    expect(reach(b.movers.get('psu'))).toBeCloseTo(end * k, 3);
+    const at = (d: number): [number, number] => (dir === 'v' ? [100, 100 + d] : [100 + d, 100]),
+      path = b.path(at(-end - 10), at(end + 10)),
+      off = (p: V3) => Math.abs(dir === 'v' ? p[1] - 100 : p[0] - 100);
+    for (const p of path) if (off(p) >= end) expect(p[2]).toBe(0);
+    for (const p of path) if (off(p) < half) expect(p[2]).toBeGreaterThan(10);
+  });
+  it.each(DIRS)('%s: 電池は、半回転させると ＋ と − を入れ替えたものと重なる', (dir) => {
+    const [cx, cy] = W(100, 100),
+      set = (ps: V3[]) => new Set(ps.map((p) => p.map((v) => (Math.round(v * 20) / 20 + 0).toFixed(2)).join())),
+      a = verts(kit().battery(dir, 100, 100, 40, 1, { n: 3, name: 'x' }).movers.get('x')),
+      b = verts(kit().battery(dir, 100, 100, 40, -1, { n: 3, name: 'x' }).movers.get('x')),
+      z = (ps: V3[], s: number) =>
+        /* ＋ の端の突起は細いので、端の近くの半径で向きが分かる */
+        Math.max(
+          ...ps
+            .filter(
+              (p) =>
+                p[2] > 6 && Math.abs((dir === 'v' ? p[1] - cy : p[0] - cx) * s - 40 * (dir === 'v' ? KY : 1) + 2) < 0.2,
+            )
+            .map((p) => p[2]),
+        );
+    const turned = set(a.map(([x, y, h]): V3 => [2 * cx - x, 2 * cy - y, h]));
+    expect([...set(b)].filter((p) => !turned.has(p)).length / b.length).toBeLessThan(0.05);
+    expect(z(a, 1)).toBeLessThan(z(a, -1));
+    expect(z(b, 1)).toBeGreaterThan(z(b, -1));
+  });
+  it('回せる部品は、部品の中央を通る縦の軸で回る', () => {
+    const b = kit()
+      .battery('v', 60, 100, 40, 1, { name: 'bat' })
+      .supply('psu', 'h', 120, 40, 45, 1, true)
+      .turnDiode('d', 'zd', 'v', 160, 120, 'p', 'n', 1);
+    expect(b.looks.get('bat')).toMatchObject({ axis: 'z', at: W(60, 100) });
+    expect(b.looks.get('psu')).toMatchObject({ axis: 'z', at: W(120, 40) });
+    expect(b.looks.get('d')).toMatchObject({ axis: 'z', at: W(160, 120) });
+    expect(b.looks.get('d-s')).toMatchObject({ axis: 'z', at: W(135, 120) });
+    expect(b.hits.map((h) => h.btn)).toEqual(['d']);
+    expect(kit().battery('v', 60, 100, 40, 1).movers.size).toBe(0);
+  });
+  it('1 つの図に、別の名前の豆電球を 2 つ置ける', () => {
+    const b = kit().bulb('a', 60, 100, 'p', 'n').bulb('b', 120, 100, 'p', 'n');
+    expect([...b.movers.keys()]).toEqual(['a-glass', 'a', 'b-glass', 'b']);
+    expect(b.looks.get('a-glass')?.glass).toBe(true);
+    expect([...b.glows.keys()]).toEqual(['a', 'b']);
+  });
+  it('値の文字に、線の電圧の色か、決まった色を付けられる', () => {
+    const b = kit().read(10, 10, '電圧', 'v').hue('p').read(10, 40, '電流', 'i').tint('#ffd84a');
+    expect(b.labels).toMatchObject([
+      { val: 'v', net: 'p' },
+      { val: 'i', tint: '#ffd84a' },
+    ]);
+  });
+});
+
+describe('図に入れる範囲', () => {
+  it('範囲を替えても、図の縦横比と向きを保つ', () => {
+    const v = new View(FRAME);
+    v.aspect(300, 100);
+    v.turn(0.5, 0);
+    const { az } = v;
+    v.reframe({ ...FRAME, cx: 50, hw: 1, hh: 60 });
+    expect(v.f.hw).toBeCloseTo(180, 9);
+    expect(v.az).toBe(az);
+  });
+  it('least を決めると、向きを変えてもそれより小さくならない', () => {
+    const wide: Frame = { ...FRAME, hw: 300, hh: 60, cx: 300, cy: 50, fit: [0, 0, 600, 100] },
+      free = new View(wide),
+      held = new View({ ...wide, least: 0.7 });
+    for (const v of [free, held]) v.turn(Math.PI / 2, 0);
+    expect(free.k).toBeLessThan(0.5);
+    expect(held.k).toBe(0.7);
+  });
+});
+
+describe('線の電圧の色と粒', () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+      },
+    );
+    vi.stubGlobal('document', { fonts: { ready: Promise.resolve(), addEventListener() {} } });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+  const open = () => {
+    const cv = { getContext: () => ({}) } as unknown as HTMLCanvasElement;
+    return new Stage(cv, cv, new View(FRAME), {} as HTMLElement, (i) => 10 * i);
+  };
+  const now = { I: { a: 1 }, vmax: 5, dt: 0.1, down: {}, lit: {}, off: [] };
+  const line = () =>
+    kit()
+      .wire('p', 'M0 0H100')
+      .wire('n', 'M0 50H100')
+      .wire('g', 'M0 90H100')
+      .resistor('h', 50, 0, 30, 'p', 'n', 100)
+      .flow([
+        {
+          k: 'a',
+          p: [
+            [
+              [0, 0],
+              [100, 0],
+            ],
+          ],
+        },
+      ]);
+
+  it('0 V は灰色、正は黄緑、負は紫で、vmax より外は同じ色になる', () => {
+    const s = open(),
+      color = (n: Record<string, number>, i: number) => {
+        s.update({ ...now, n });
+        return [...s['net'].slice(i * 3, i * 3 + 3)].map((x) => Math.fround(x));
+      },
+      hex = (c: string) => rgb(c).map((x) => Math.fround(x));
+    s.set(line());
+    expect(color({ p: 5, n: -5, g: 0 }, 0)).toEqual(hex('#b2e84c'));
+    expect(color({ p: 5, n: -5, g: 0 }, 1)).toEqual(hex('#cf8dff'));
+    expect(color({ p: 5, n: -5, g: 0 }, 2)).toEqual(hex('#8796a6'));
+    expect(color({ p: 9, n: -9, g: 0 }, 1)).toEqual(hex('#cf8dff'));
+  });
+  it('形を作り直した図では粒を始点から流し、引き継ぐよう指定すると位置を保つ', () => {
+    const s = open();
+    s.set(line());
+    for (let i = 0; i < 3; i++) s.update({ ...now, n: {} });
+    const at = s['runs'][0]?.ph;
+    expect(at).toBeGreaterThan(0);
+    s.set(line(), true);
+    expect(s['runs'][0]?.ph).toBe(at);
+    s.set(line());
+    expect(s['runs'][0]?.ph).toBe(0);
+  });
+});

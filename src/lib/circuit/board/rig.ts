@@ -26,7 +26,8 @@ export interface RigOptions {
 
 export class Rig {
   readonly svg: SVGSVGElement;
-  private readonly view: View;
+  /** 視点。図に重ねる絵の位置を求めるのにも使う */
+  readonly view: View;
   private readonly stage: Stage;
   private scene: Scene | null = null;
   private shape = '';
@@ -44,10 +45,8 @@ export class Rig {
     this.svg = $<SVGSVGElement>('svg.cb-hits', box);
     this.view = new View(frame);
     new ResizeObserver(([e]) => {
-      const { width, height } = e.contentRect,
-        { f } = this.view;
-      this.view.aspect(width, height);
-      this.svg.setAttribute('viewBox', `0 0 ${2 * f.hw} ${2 * f.hh}`);
+      this.view.aspect(e.contentRect.width, e.contentRect.height);
+      this.sizeHits();
     }).observe(box);
     this.stage = new Stage(cv, $<HTMLCanvasElement>('.cb-txt', box), this.view, bar, on.speed);
     this.view.onChange = () => {
@@ -90,6 +89,15 @@ export class Rig {
     void start();
   }
 
+  private sizeHits(): void {
+    const { f } = this.view;
+    this.svg.setAttribute('viewBox', `0 0 ${2 * f.hw} ${2 * f.hh}`);
+  }
+  /** 図に入れる範囲を替える */
+  frame(f: Frame): void {
+    this.view.reframe(f);
+    this.sizeHits();
+  }
   /** 図を差し替える。shape は部品の形を決める値で、前と同じなら形を作り直さない（make の引数が真になる） */
   show(shape: string, make: (keep: boolean) => Scene): void {
     const keep = shape === this.shape;

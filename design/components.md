@@ -19,7 +19,7 @@
 | `components/InputPanel.astro`・`MonitorPanel.astro` | `lib/audio-input/input.ts` | 音声の入力とモニタのパネル |
 | `components/RoomPanel.astro` | `lib/audio/room-panel.ts` の `bindRoom` | 楽器のページの残響のパネル。音を AudioWorklet で作らないページは、`lib/audio/room-tail.ts` の応答を畳み込む。聴く位置の値と無効の切り替えは、ページの `ParamGroup` がコールバックで受け取る |
 | `components/WavePanel.astro` | `lib/acoustics/wave-view.ts` の `WaveView`、`lib/acoustics/wave-job.ts` の `WaveJobs`・`serveRender` | 楽器のページの音の波形のパネル。描画する `WaveView` と、Worker で音を作る `WaveJobs` に分ける。直前の音を受け取るページ（ヴァイオリン・トランペット）は `WaveView` だけを使う |
-| `tools/timer555/Schematic.astro` | `tools/timer555/board/rig.ts` の `Rig` | ページ専用。`.astro` が出力するのは、キャンバス・操作する部分・視点のボタンを置く要素だけで、図はブラウザで描く |
+| `components/CircuitBoard.astro` | `lib/circuit/board/rig.ts` の `Rig` | 立体の回路図（[circuit-board.md](circuit-board.md)）。`.astro` が出力するのは、キャンバス・操作する部分・視点のボタンを置く要素だけで、図はブラウザで描く |
 
 ## .astro に書くもの
 
@@ -85,6 +85,7 @@
 | `src/lib/page/` | ページ全体に関わるもの（`tool-page.ts`・`cite.ts`・`credits.ts`・`chapter-page.ts`） |
 | `src/lib/planet/page/` | 天体のページが共有する日時・描画の部品（`clock.ts` の `PageClock` など） |
 | `src/lib/street/` | ラウンドアバウトと信号つき交差点の立体図。WebGL2 の描画（`scene-gl.ts`）・視点の操作（`view.ts`）・図の上の表示の位置（`overlay.ts`）・色（`colors.css`） |
+| `src/lib/circuit/board/` | 立体の回路図（[circuit-board.md](circuit-board.md)） |
 | `src/tools/<id>/` | そのページだけの部品。エントリポイントの `client.ts`、`params.ts`、`style.css`、`Theory.astro`、`Schematic.astro` など |
 | `src/pages/<id>.astro` | `ToolLayout` の中に部品を並べ、`<script>` で `tools/<id>/client` を読み込む |
 | `src/gallery/` | 部品の見本のページ。公開するサイトには含まれない（[DEVELOPMENT.md](../DEVELOPMENT.md#部品の見本)） |

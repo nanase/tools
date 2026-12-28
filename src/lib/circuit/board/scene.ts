@@ -33,6 +33,27 @@ export interface Label {
   val: string;
   /** 文字の指す部品の中央（回路図の座標）。込み合う向きでは、部品の反対側にも置く */
   of?: Pt;
+  /** この名前の線の電圧を書く文字。色を線にそろえる */
+  net?: string;
+  /** 線の電圧でない値（電流など）の色 */
+  tint?: string;
+}
+/** 点いた部品の色（0〜1）: 縁・正面・まわりの光と、光の広がり */
+export interface Light {
+  edge: V3;
+  face: V3;
+  halo: V3;
+  reach?: number;
+}
+/** 動かす部品の見え方。決めなければ、影のある回らない部品で、点くと赤く光る */
+export interface Look {
+  /** at を通る軸のまわりに回す。角度は呼ぶ側が turn で渡す */
+  axis?: 'x' | 'z';
+  at?: V3;
+  glass?: boolean;
+  light?: Light;
+  /** 影を落とさない */
+  bare?: boolean;
 }
 /** 文字がよける所: 世界の点と半分の大きさ */
 export type Obstacle = readonly [p: V3, w: number, h: number, body?: boolean];
@@ -57,15 +78,16 @@ export class Scene {
   readonly solid: Mesh;
   /** 動かす・光らせる・隠す部品 */
   readonly movers = new Map<string, Mesh>();
+  readonly looks = new Map<string, Look>();
   /** 点いたときに、まわりへ光を広げる所 */
   readonly glows = new Map<string, V3>();
   readonly labels: Label[] = [];
   readonly hits: Hit[] = [];
   readonly blocks: Obstacle[] = [];
   /** 寝かせた部品の上を粒が通る区間 [x0, y0, x1, y1, 高さ, 上り下りの長さ] */
-  private readonly lifts: [number, number, number, number, number, number][] = [];
+  protected readonly lifts: [number, number, number, number, number, number][] = [];
   /** 台の上を粒が通る場所 [x0, y0, x1, y1, 高さ] */
-  private readonly decks: [number, number, number, number, number][] = [];
+  protected readonly decks: [number, number, number, number, number][] = [];
   /** 電流の通り道 */
   branches: Branch[] = [];
   /** つまみの動く範囲の両端（値の小さい側・大きい側） */
@@ -77,7 +99,7 @@ export class Scene {
   /** keep なら形は作らない（値を変えても形が前と同じときに、文字・つまみ・電流の通り道だけを求める） */
   constructor(
     { board }: Frame,
-    private readonly keep = false,
+    protected readonly keep = false,
   ) {
     this.under = new Mesh(keep);
     this.silk = new Mesh(keep);
@@ -101,18 +123,19 @@ export class Scene {
     u.rect(x0, y0, x1, y1, 0, MASK);
   }
 
-  private net(n: string): number {
+  protected net(n: string): number {
     const i = this.nets.indexOf(n);
     if (i >= 0) return i;
     if (this.nets.length === NETS) throw new Error(`線の電圧の種類は ${NETS} まで（${n}）`);
     return this.nets.push(n) - 1;
   }
-  private mover(k: string): Mesh {
+  protected mover(k: string, look?: Look): Mesh {
     const m = new Mesh(this.keep);
     this.movers.set(k, m);
+    if (look) this.looks.set(k, look);
     return m;
   }
-  private print(m: Mesh, d: string, w: number, c: Paint): void {
+  protected print(m: Mesh, d: string, w: number, c: Paint): void {
     m.gloss = 1;
     for (const l of lines(d))
       m.ribbon(
@@ -124,7 +147,7 @@ export class Scene {
   }
 
   /** 部品の場所を、文字がよける四角で覆う。y は回路図の座標 */
-  private block(x: number, y: number, w: number, ...zs: number[]): void {
+  protected block(x: number, y: number, w: number, ...zs: number[]): void {
     for (const z of zs) this.blocks.push([W(x, y, z), w, w]);
   }
 
@@ -133,7 +156,7 @@ export class Scene {
     this.print(this.under, d, 3.6, { a: i, b: i, t: 0 });
     return this;
   }
-  private pad(...ps: Pt[]): this {
+  protected pad(...ps: Pt[]): this {
     for (const [x, y] of ps) {
       this.silk.disc(x, y * KY, 0, 4.4, PAD);
       this.silk.disc(x, y * KY, 0, 1.8, HOLE, 12);
@@ -144,11 +167,11 @@ export class Scene {
     for (const [x, y] of ps) this.silk.disc(x, y * KY, 0, 4, SILK);
     return this;
   }
-  /** 両端の電圧の色の下敷き */
-  private mat(x: number, y: number, w: number, h: number, a: string, b: string): void {
+  /** 両端の電圧の色の下敷き。色は、縦（v）なら奥から手前へ、横（h）なら左から右へ変わる */
+  protected mat(x: number, y: number, w: number, h: number, a: string, b: string, dir: part.Dir = 'v'): void {
     const u = this.under;
     u.gloss = 0.62;
-    u.rect(x, y * KY, x + w, (y + h) * KY, 0, [this.net(a), this.net(b)]);
+    u.rect(x, y * KY, x + w, (y + h) * KY, 0, [this.net(a), this.net(b)], dir);
     u.gloss = 1;
   }
   /** 縦の抵抗器（上 a・下 b） */
@@ -222,6 +245,18 @@ export class Scene {
   /** 記号と、下の行の値。値は呼ぶ側が id で入れるか、そのまま渡す */
   lbl(x: number, y: number, sym: string, sub: string, val: string): this {
     return this.t('s-l', x, y, sym, 'end', '', 0, sub, val);
+  }
+  /** 直前の文字の値を、線 n の電圧の色で書く */
+  hue(n: string): this {
+    const l = this.labels.at(-1);
+    if (l) l.net = n;
+    return this;
+  }
+  /** 直前の文字の値を、決まった色で書く */
+  tint(c: string): this {
+    const l = this.labels.at(-1);
+    if (l) l.tint = c;
+    return this;
   }
   /** 直前の文字が指す部品の中央を決める */
   of(x: number, y: number): this {
