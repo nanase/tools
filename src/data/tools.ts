@@ -1223,7 +1223,7 @@ const LIST = [
     t: 'サイフォン',
     d: '水を管で持ち上げて流すしくみを身近な道具と間欠冷泉で見ます',
     ic: 'sf',
-    r: ['geyser', 'maxwell-demon', 'suikinkutsu', 'tide'],
+    r: ['geyser', 'ballpoint-pen', 'suikinkutsu', 'tide'],
     k: 'サイフォン サイホン siphon syphon 間欠冷泉 間歇冷泉 間欠泉 intermittent spring periodic spring rhythmic spring 草間 新見 ピリオディック・スプリング wyoming 教訓茶碗 ピタゴラスカップ pythagorean cup tantalus cup 灯油ポンプ 灯油 ポリタンク 水槽 水換え アクアリウム トイレ 便器 サイフォン式 洗浄 呼び水 落差 負圧 大気圧 蒸気圧 沸騰 キャビテーション cavitation ベルヌーイ bernoulli 流体 fluid 水 物理 physics',
   },
   {
@@ -1282,6 +1282,16 @@ const LIST = [
     ic: 'gb',
     r: ['engine', 'pendulum-clock', 'piano-action', 'roundabout'],
     k: '変速機 トランスミッション transmission gearbox ギアボックス ミッション 遠心クラッチ centrifugal clutch 自動遠心クラッチ 多板クラッチ multi-plate clutch 湿式 ワンウェイクラッチ one-way clutch ドグ dog clutch 常時噛合 constant mesh シフトドラム shift drum シフトフォーク shift fork チェンジペダル ロータリー rotary スプロケット sprocket チェーン chain 1 次減速 2 次減速 減速比 gear ratio 歯車 歯数 gear エンジンブレーキ engine brake ハンターカブ hunter cub ct125 スーパーカブ super cub cub ja65 honda ホンダ バイク オートバイ motorcycle',
+  },
+  {
+    id: 'ballpoint-pen',
+    c: '機械',
+    s: ['物理'],
+    t: 'ボールペン',
+    d: '線を書いて先端のボールがインクを移す様子を見ます',
+    ic: 'pen',
+    r: ['transmission', 'siphon', 'record', 'handwriting'],
+    k: 'ボールペン ballpoint pen ball pen biro ペン 筆記具 文房具 stationery 油性 oil-based 水性 water-based rollerball ローラーボール ゲル gel ゲルインク 中性 インク ink インキ 粘度 viscosity せん断速度 shear rate ずり流動化 shear thinning チキソトロピー thixotropy ボール径 0.5 0.7 1.0 線幅 筆跡 紙 繊維 にじみ かすれ ボテ 空気 上向き 逆流 重力 加圧式 傾き 角度 筆圧 チップ 先端 替え芯 リフィル refill ノック ノック式 click pen retractable カム cam カム機構 回転子 rotor ばね スプリング spring 溝 突起 断面 分解 しくみ 仕組み 筆記 書く write drawing 3d webgl',
   },
   {
     id: 'roundabout',
@@ -1533,7 +1543,7 @@ const LIST = [
     t: '手書き文字認識',
     d: '手書きの文字を学習させて見分ける様子を見ます',
     ic: 'hw',
-    r: ['clustering', 'image-resize', 'image-convolution', 'qr-code'],
+    r: ['clustering', 'image-resize', 'image-convolution', 'ballpoint-pen'],
     k: 'handwriting recognition 手書き 文字認識 数字 digits ocr 光学文字認識 mnist optdigits uci 機械学習 machine learning 教師あり学習 supervised 分類 classification 学習データ training data テンプレートマッチング template matching 平均 mean 余弦類似度 cosine similarity パーセプトロン perceptron 単層 ニューラルネットワーク neural network 重み weight 線形分類器 linear classifier k近傍法 k-nearest neighbors knn 近傍 多数決 主成分分析 pca 散布図 べき乗法 power iteration',
   },
   {

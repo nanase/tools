@@ -102,6 +102,7 @@ import * as pa from '@lib/cards/arts/pa';
 import * as pc from '@lib/cards/arts/pc';
 import * as pcl from '@lib/cards/arts/pcl';
 import * as pcm from '@lib/cards/arts/pcm';
+import * as pen from '@lib/cards/arts/pen';
 import * as pg from '@lib/cards/arts/pg';
 import * as pid from '@lib/cards/arts/pid';
 import * as pm from '@lib/cards/arts/pm';
@@ -339,6 +340,7 @@ const ARTS = {
   lxg,
   pwr,
   mw,
+  pen,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */
