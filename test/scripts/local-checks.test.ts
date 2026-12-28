@@ -9,8 +9,10 @@ import {
   END,
   formatBlock,
   layoutJobs,
+  mergeRecords,
   parseBlock,
   replaceBlock,
+  toRuns,
   unmet,
   verify,
 } from '../../scripts/local-checks-record';
@@ -873,6 +875,47 @@ describe('記録', () => {
     // メニューを広い幅で調べた別の記録と合わせれば足りる
     const menu = { v: 2, layout: [{ group: 'menu' as const, w: wide, pages: { a: 'aaaam' } }] };
     expect(unmet(now, [rec, menu]).size).toBe(0);
+  });
+
+  it('組ごとに書き足すと、残りのページだけが流す分に残り、すべて足せば空になる', () => {
+    const now = new Map([
+      ['a', need('aaaa')],
+      ['b', need('bbbb')],
+    ]);
+    const first = mergeRecords(null, toRuns(new Map([['a', need('aaaa')]])));
+    expect([...unmet(now, [first]).keys()]).toEqual(['b']);
+    const both = mergeRecords(first, toRuns(new Map([['b', need('bbbb')]])));
+    expect(unmet(now, [both]).size).toBe(0);
+  });
+
+  it('書き足しても、前の記録のほかのページ・単位・幅を消さない。ハッシュが変わったものは新しい方にする', () => {
+    const wide = ['412t', '619', '620'];
+    const old = mergeRecords(
+      null,
+      toRuns(
+        new Map([
+          ['a', need('aaaa')],
+          ['b', need('bbbb')],
+          ['z', need('zzzz')],
+        ]),
+      ),
+    );
+    const next = mergeRecords(old, [
+      // a は同じハッシュで別の幅、b は違うハッシュ。どちらも本文だけ
+      { group: 'normal', w: wide, pages: { a: 'aaaa', b: 'new' } },
+    ]);
+    const all = ['412t', '619', '620', '1000', '1280'];
+    const left = unmet(
+      new Map([
+        ['a', { ...need('aaaa', all), units: { normal: 'aaaa' } }],
+        ['b', { ...need('new', wide), units: { normal: 'new', menu: 'bbbbm' } }],
+        ['z', need('zzzz')],
+      ]),
+      [next],
+    );
+    // b のメニューは前のハッシュのまま残り、幅 619・620 を調べていない分だけが足りない
+    expect([...left].map(([p, n]) => [p, n.units])).toEqual([['b', { menu: 'bbbbm' }]]);
+    expect(unmet(new Map([['b', { ...need('bbbb'), units: { normal: 'bbbb' } }]]), [next]).size).toBe(1);
   });
 
   it('範囲の外のページの記録は見ない', () => {
