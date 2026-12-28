@@ -56,6 +56,24 @@ export function recordedPages(rec: LocalRecord): Record<Unit, Map<string, Record
   return out;
 }
 
+/**
+ * 前の記録に、新しく調べた分を足す。同じページと単位でハッシュが同じなら幅を合わせ、違えば新しい方を残す。
+ * 足す分にないページと単位は、前の記録のまま残す
+ */
+export function mergeRecords(old: LocalRecord | null, add: readonly Run[]): LocalRecord {
+  const all = recordedPages({ v: VERSION, layout: [...(old?.layout ?? []), ...add] });
+  const runs = new Map<string, Run>();
+  for (const u of UNIT_IDS)
+    for (const [p, r] of all[u]) {
+      const w = sortWidths(r.widths);
+      const k = `${u}|${w.join(',')}`;
+      const run = runs.get(k) ?? { group: u, w, pages: {} };
+      runs.set(k, run);
+      run.pages[p] = r.hash;
+    }
+  return { v: VERSION, layout: [...runs.values()] };
+}
+
 /** 1 つの単位を満たすか。ハッシュが同じで、要る幅をすべて調べてあれば満たす */
 export function satisfies(rec: Recorded | undefined, hash: string, widths: readonly string[]): boolean {
   return !!rec && rec.hash === hash && widths.every((w) => rec.widths.has(w));

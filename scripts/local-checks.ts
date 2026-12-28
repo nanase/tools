@@ -6,6 +6,7 @@
  *     --update-pr                        今のブランチの PR の本文の記録を差し替える（gh pr edit）
  *     --dry-run                          範囲と、流す検査だけを出す
  *     --par 4                            bun run layout の --par
+ *     --minutes 110                      この時間 [分] に収まる分だけを流す。残りは、もう一度流すと続きから始まる
  *   bun run local-checks verify --base <rev> --body-file <file>
  *                                        照らすだけ（CI が使う）。範囲は <rev> から分かれた点と HEAD で決める
  *
@@ -14,26 +15,33 @@
  * - 範囲はページと単位（本文・メニュー）の組。メニューだけが要るページは、崩れの検査をメニューの状態だけで流す
  * - 前に記録したページと単位（この worktree で前に流したもの。--update-pr では PR 本文の記録も）のうち、
  *   ハッシュと幅が今も合うものは実行し直さない
+ * - 検査はページの組に分けて順に流し（scripts/local-checks-plan.ts）、組が終わるたびに記録する。
+ *   途中で止めても、次は続きから流す。PR 本文に貼るブロックは、範囲がすべてそろったときだけ出す
  * - 重い検査は、同じリポジトリのほかの worktree と同時に走らせない（ロックと、ほかの検査のプロセスを待つ）。ロックは来た順に取る
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { failUsage, takeFlag, takeOpt } from './lib/cli';
 import { git as gitIn, gitTree as gitTreeIn } from './lib/git-tree';
+import { readTimes } from './lib/page-times';
 import { release } from './lib/repo-lock';
 import { tryLockInOrder } from './lib/repo-queue';
 import { sleepSync } from './lib/sleep';
+import { type Chunk, minutesFor, planChunks, runChunks } from './local-checks-plan';
 import {
   checkRecord,
   formatBlock,
   type LocalRecord,
   layoutJobs,
   locateBlock,
+  mergeRecords,
   parseBlock,
+  type Run,
   replaceBlock,
+  toRuns,
   unmet,
   verify,
 } from './local-checks-record';
@@ -58,7 +66,7 @@ const WAIT_MS = 10_000;
 
 function usage(msg?: string): never {
   failUsage(
-    '使い方:\n  bun run local-checks [--update-pr] [--dry-run] [--par N]\n' +
+    '使い方:\n  bun run local-checks [--update-pr] [--dry-run] [--par N] [--minutes N]\n' +
       '  bun run local-checks verify --base <rev> --body-file <file>',
     msg,
   );
@@ -106,6 +114,8 @@ const updatePr = takeFlag(args, '--update-pr');
 const dryRun = takeFlag(args, '--dry-run');
 const parArg = takeOpt(args, '--par', usage);
 if (parArg !== undefined && !/^[1-9]\d*$/.test(parArg)) usage('--par には 1 以上の整数を渡してください');
+const minArg = takeOpt(args, '--minutes', usage);
+if (minArg !== undefined && !/^[1-9]\d*$/.test(minArg)) usage('--minutes には 1 以上の整数を渡してください');
 if (args.length) usage(`${args[0]} は使えません`);
 
 /** 作業ツリーに変更がない（追跡していないファイルも含む）ことを確かめる */
@@ -140,15 +150,25 @@ if (unreached.length)
     `どのページからも import でたどれない src/ のファイルがあるので、全ページに効くとみなします（bun run test も落ちます）:\n  ${unreached.join('\n  ')}`,
   );
 
-/** この worktree で前に出した記録 */
+/** この worktree で前に流した分の記録 */
 const statePath = resolve(ROOT, git(['rev-parse', '--git-path', 'local-checks.json']).trim());
-const previous: LocalRecord[] = [];
-if (existsSync(statePath))
+function readState(): LocalRecord | null {
+  if (!existsSync(statePath)) return null;
   try {
-    previous.push(checkRecord(JSON.parse(readFileSync(statePath, 'utf8'))));
+    return checkRecord(JSON.parse(readFileSync(statePath, 'utf8')));
   } catch {
     console.error(`前の記録（${statePath}）が読めないので使いません`);
+    return null;
   }
+}
+/** 記録に書き足す。書いている途中で止められても前の記録が壊れないよう、別名に書いてから置き換える */
+function addState(runs: readonly Run[]): void {
+  const tmp = `${statePath}.${process.pid}.tmp`;
+  writeFileSync(tmp, JSON.stringify(mergeRecords(readState(), runs)));
+  renameSync(tmp, statePath);
+}
+const recorded = readState();
+const previous: LocalRecord[] = recorded ? [recorded] : [];
 
 /** PR の本文。number を省くと今のブランチの PR。無ければ null */
 function prBody(number?: number): { number: number; body: string } | null {
@@ -204,16 +224,28 @@ if (partly.length)
       allPages,
     )}`,
   );
-/** 流す崩れの検査の引数。全ページなら名前を渡さない（全ページを全状態で流せば、どの崩れにも合わなかった許可が出る） */
-const layoutRuns = layoutJobs(pending).map((j) => [
-  ...(j.pages.length === allPages.length ? [] : j.pages),
+/** ページごとの所要時間の記録。scripts/layout.ts が書く */
+const times = readTimes(resolve(ROOT, git(['rev-parse', '--git-common-dir']).trim(), 'layout-times.json'));
+/** 流す検査。scripts/layout.ts の --par の既定は 4 */
+const plan = (pages: Map<string, Need>): Chunk[] => planChunks(layoutJobs(pages), times, Number(parArg ?? 4));
+const planned = plan(pending);
+const layoutArgs = (c: Chunk): string[] => [
+  ...c.pages,
   '--width',
-  j.widths.join(','),
-  ...(j.states ? ['--state', j.states.join(',')] : []),
+  c.widths.join(','),
+  ...(c.states ? ['--state', c.states.join(',')] : []),
   ...(parArg ? ['--par', parArg] : []),
-]);
-for (const a of layoutRuns) console.log(`流す検査: bun run layout ${a.join(' ')}`);
+];
+const minutes = (ms: number): string => `約 ${Math.max(1, Math.round(ms / 60_000))} 分`;
+for (const [i, c] of planned.entries())
+  console.log(`流す検査 ${i + 1}/${planned.length}（${minutes(c.ms)}）: bun run layout ${layoutArgs(c).join(' ')}`);
 if (dryRun) process.exit(0);
+/** いちばん短い組も制限時間に収まらなければ、始めずに終わる */
+const shortest = planned.at(-1);
+if (minArg !== undefined && shortest && minutesFor(shortest) > Number(minArg)) {
+  console.error(`どの組も ${minArg} 分に収まらない見込みです。--minutes を ${minutesFor(shortest)} 以上にしてください`);
+  process.exit(3);
+}
 
 /* ---------- 同時に走らせない ---------- */
 const lockDir = resolve(ROOT, git(['rev-parse', '--git-common-dir']).trim(), 'local-checks.lock');
@@ -268,21 +300,46 @@ function waitHeavy(): void {
 if (pending.size) {
   lock();
   waitHeavy();
+  // 待っている間に、同じ worktree の別の local-checks が記録した分を除く
+  const state = readState();
+  const rest = unmet(pending, state ? [state] : []);
+  const chunks = plan(rest);
+  if (rest.size < pending.size) console.log(`待っている間に記録されたページを除き、${chunks.length} 組を流します`);
   // bun.lock を変えたブランチで、前の依存のまま調べないように入れ直す。ほかの local-checks を待ってから行う
   run('bun', ['install', '--frozen-lockfile']);
   run('bun', ['run', 'build']);
-  for (const a of layoutRuns) run('bun', ['run', 'layout', ...a]);
-  // 実行している間にバージョンが変わっていないこと
-  needClean();
-  if (git(['rev-parse', 'HEAD']).trim() !== head) {
-    console.error('流している間に HEAD が変わりました。記録は出しません。もう一度流してください');
-    process.exit(1);
+  const left = runChunks(chunks, {
+    elapsed: () => performance.now(),
+    limit: minArg === undefined ? null : Number(minArg) * 60_000,
+    run: (c) => {
+      console.log(`検査 ${chunks.indexOf(c) + 1}/${chunks.length}（${minutes(c.ms)}）`);
+      run('bun', ['run', 'layout', ...layoutArgs(c)]);
+    },
+    // 実行している間にバージョンが変わっていないこと
+    check: () => {
+      needClean();
+      if (git(['rev-parse', 'HEAD']).trim() === head) return;
+      console.error('流している間に HEAD が変わりました。この組は記録しません。もう一度流してください');
+      process.exit(1);
+    },
+    save: (c) => addState(toRuns(new Map(c.pages.map((p) => [p, rest.get(p) as Need])))),
+  });
+  if (left.length) {
+    const pages = left.reduce((n, c) => n + c.pages.length, 0);
+    console.log(
+      `\n${minArg} 分に収まらない見込みの ${left.length} 組（${pages} ページ）が残っています。同じコマンドをもう一度流すと、続きから始まります`,
+    );
+    if (left.length === chunks.length)
+      console.error(
+        `ロックを待つ間に時間を使い、1 組も流せませんでした。いちばん短い組には、待ち時間のほかに ${minutesFor(chunks.at(-1) as Chunk)} 分が要ります`,
+      );
+    process.exit(3);
   }
 }
 
 /* ---------- 記録 ---------- */
 const block = formatBlock(scope, head);
-writeFileSync(statePath, JSON.stringify(parseBlock(block)));
+addState(toRuns(scope));
 if (pr) {
   // 流している間に本文を書き換えていることがあるので、差し替える直前に読み直す
   const now = prBody(pr.number);

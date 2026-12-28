@@ -757,12 +757,24 @@ bun run layout --json ../layout.json --shots ../layout-shots
 bun run local-checks --dry-run    # 範囲と、実行する検査だけを表示する（依存のインストールもビルドもしない）
 bun run local-checks              # 範囲を計算して検査を実行し、PR 本文に貼るブロックを出力する
 bun run local-checks --update-pr  # 実行した後、今のブランチの PR の本文にある記録を差し替える
+bun run local-checks --minutes 110  # 110 分に収まる分だけを実行する。残りは、もう一度実行すると続きから始まる
 ```
 
 - コミットした内容を調べる。作業ツリーに変更があるとエラーで止まる
 - 検査の前に `bun install --frozen-lockfile` で依存を `bun.lock` にそろえ、`bun run build` を実行する。`--dry-run` ではどちらも実行しない
   - 範囲はインストールし直す前のローカルの依存で計算する。依存のバージョンの違いで範囲が CI と一致しなければ、照合が失敗する。一致しないまま通ることはない
 - すべて成功したときだけ記録を出力する。崩れか調べられないページがあれば終了コード 1
+- 検査はページの組に分けて順に実行し、組が終わるたびに、その組のページをこの worktree の記録に書き足す
+  - 途中で止めても、次に実行すると、終わった組のページを省いて続きから始まる
+  - 書き足す前に毎回、作業ツリーに変更がないことと、コミットが変わっていないことを確認する
+  - 崩れが出た組と途中で止まった組は記録しない。崩れが出るとそこで終わり、後の組は実行しない
+  - 前からある記録は、同じページと単位のハッシュが変わったときだけ置き換える
+  - 1 組の目安は 20 分。それより遅いページがあれば、そのページの時間に合わせ、同時に開く残りの枠をほかのページで埋める
+  - 時間は、`bun run layout` がページごとに残した前回までの所要時間から見積もる。所要時間の記録がないページは長めに見積もる
+- `--minutes <分>` を付けると、見積もりの 1.2 倍がその時間に収まる組だけを実行する。ロックを待つ時間も含める
+  - 残りがあれば終了コード 3 で終わり、PR 本文に貼るブロックは出力しない
+  - どの組も収まらない見込みなら、何も実行せずに必要な時間を表示する
+  - 1 ページの検査は分けない。調べる幅が増えると時間も増えるので、`--dry-run` で 1 番長い組の見積もりを確認する
 - 記録は本文の `<!-- local-checks:begin` から `<!-- local-checks:end -->` までのブロック
   - PR を出す前に実行したときは、出力されたブロックを本文に貼る。PR を出した後は `--update-pr` で差し替える
   - `--update-pr` は差し替える直前に本文を読み直す。検査中に書き足した本文は残る。読み直してから差し替えるまでの間に書き換えた内容は失われる
@@ -776,7 +788,7 @@ bun run local-checks --update-pr  # 実行した後、今のブランチの PR �
 - 範囲と、範囲に入った理由（ハッシュのもとになったファイルのうち、内容の変わったもの）を表示する
   - 同じページの組に影響するファイルを 1 行にまとめる。メニューだけに影響するファイルの行には「（メニューだけ）」と付ける
 - 前回調べたページと単位のうち、ハッシュと幅が今も一致するものは省く
-  - 前回の記録は、この worktree で前に出力したものと、`--update-pr` のときの PR 本文のもの
+  - 前回の記録は、この worktree で前に実行したものと、`--update-pr` のときの PR 本文のもの
 - `--par` は `bun run layout` に渡す
 - 同じリポジトリのほかの worktree の `local-checks` とは同時に実行しない。ロックが外れるまで待ち、開始した順に実行する
   - ロックは git の共通ディレクトリ（`git rev-parse --git-common-dir`）の `local-checks.lock`。中に、ロックを取得したプロセスの PID がある
@@ -949,7 +961,7 @@ bun run local-checks --update-pr  # 実行した後、今のブランチの PR �
   - 記録を読み取れない
 - 本文は信頼できない入力として扱う。式で `run:` に埋め込まず、API から取得してファイルに書き出す
 - 防ぐのは検査の実行し忘れ・古い記録の使い回し・ページや幅の漏れ。記録の偽装は防がない
-- しくみは [scripts/local-checks.ts](scripts/local-checks.ts)・[scripts/local-checks-scope.ts](scripts/local-checks-scope.ts)・[scripts/local-checks-record.ts](scripts/local-checks-record.ts) にある
+- しくみは [scripts/local-checks.ts](scripts/local-checks.ts)・[scripts/local-checks-scope.ts](scripts/local-checks-scope.ts)・[scripts/local-checks-record.ts](scripts/local-checks-record.ts)・[scripts/local-checks-plan.ts](scripts/local-checks-plan.ts) にある
 
 ## 前後の画像比較
 
