@@ -124,6 +124,9 @@ button.mw-ob:hover{background:rgb(12 16 22/.92)}
 
 #mw-how canvas{max-width:172px;aspect-ratio:172/104;border-radius:2px;background:var(--screen)}
 
+/* 謝辞の長い URL は途中で折り返す */
+.mw-gaia{overflow-wrap:anywhere}
+
 /* 全画面 */
 .mw-fig.fs-on{--mw-h:100%}
 
@@ -150,7 +153,8 @@ button.mw-ob:hover{background:rgb(12 16 22/.92)}
   .mw-shown .tg{justify-content:center;gap:5px;padding:0 2px;white-space:nowrap}
 }
 /* 隣の段階と名前が重ならないようにする */
-@media (width<840px){.mw-stops span:nth-child(2){display:none}}
+@media (width<1200px){.mw-stops span:nth-child(2){display:none}}
+@media (width<430px){.mw-stops button{padding:0}}
 @media (width<390px){.mw-stops span:is(:nth-last-child(2),:nth-last-child(3)) button{transform:translateX(-58%)}}
 @media (width<350px){
   .mw-stops button{font-size:11px}
