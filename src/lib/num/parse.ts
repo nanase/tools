@@ -61,6 +61,7 @@ export type Unit =
   | '枚'
   | 'bit'
   | 'ms'
+  | 'bps'
   | 'kbps'
   | 'Mbps'
   | '半音'
@@ -68,6 +69,7 @@ export type Unit =
   | 'クロック/秒'
   | 'オクターブ'
   | 'ビット'
+  | 'ビット/秒'
   | 'km/s'
   | '倍'
   | 'cm'
@@ -137,6 +139,10 @@ const STRIP: Partial<Record<Unit, [RegExp, string]>> = {
   /* 周波数の差と同調（FM ラジオ） */
   kHz: [/khz$/i, ''],
   MHz: [/mhz$/i, ''],
+  /* 通信速度（UART）。k や M の接頭辞を読む */
+  bps: [/bps$/i, ''],
+  /* 音の圧縮の速さ（MP3） */
+  kbps: [/kbps$/i, ''],
   /* 回線の速さ（TCP） */
   Mbps: [/mbps$/i, ''],
   s: [/(sec|s)$/, ''],
@@ -175,6 +181,10 @@ const STRIP: Partial<Record<Unit, [RegExp, string]>> = {
   セント: [/(セント|cents?|¢)$/i, ''],
   /* 移調（FMシンセサイザ） */
   半音: [/(半音|semitones?)$/i, ''],
+  /* 1 秒あたりの音の高さの変化。/秒 は省いてもよい */
+  '半音/秒': [/(半音|semitones?)(\/秒)?$/i, ''],
+  /* 音の高さの幅 */
+  オクターブ: [/(オクターブ|octaves?|oct)$/i, ''],
   /* 弦の長さに対する割合（ヴァイオリンの弓の位置 β） */
   '× L': [/[×x*]?L$/i, ''],
   /* 雲の高さ（ハロ） */
@@ -183,6 +193,11 @@ const STRIP: Partial<Record<Unit, [RegExp, string]>> = {
   EV: [/ev$/i, ''],
   /* 月齢（ハロ） */
   日: [/日$/, ''],
+  /* 時間（ミリ秒） */
+  ms: [/ms$/i, ''],
+  個: [/個$/, ''],
+  /* 明るさ（ルクス） */
+  lx: [/(lx|lux)$/i, ''],
   /* 扉の数（モンティ・ホール問題） */
   枚: [/枚$/, ''],
   /* 信号の長さ（信号つき交差点） */
@@ -199,6 +214,12 @@ const STRIP: Partial<Record<Unit, [RegExp, string]>> = {
   倍: [/倍$/, ''],
   /* 記憶の容量（マクスウェルの悪魔） */
   ビット: [/(ビット|bits?)$/i, ''],
+  /* 1 秒に進むビットの数（UART）。/秒 は省いてもよい */
+  'ビット/秒': [/(ビット|bits?)(\/秒)?$/i, ''],
+  /* 量子化の細かさ */
+  bit: [/(ビット|bits?)$/i, ''],
+  /* 1 秒に進むクロックの数（I2C・SPI）。/秒 は省いてもよい */
+  'クロック/秒': [/クロック(\/秒)?$/, ''],
   /* 離散の信号の点の数（畳み込み） */
   点: [/点$/, ''],
   /* 温度（ケルビン）。数字の直後だけ外す（5.8k は 5800） */
@@ -223,7 +244,9 @@ const STRIP: Partial<Record<Unit, [RegExp, string]>> = {
 const NO_PREFIX = new Set<Unit>([
   'kHz',
   'MHz',
+  'kbps',
   'Mbps',
+  'ms',
   'kPa',
   'mm',
   'nm',
@@ -287,6 +310,8 @@ export function parse(raw: string, unit: Unit, signed = false): number {
     const v = s.match(/^(\d+)[vV](\d+)$/);
     if (v) return sg * Number(`${v[1]}.${v[2]}`);
   }
+  /* bps の欄の小文字の m は、ミリではなくメガ（10mbps） */
+  if (unit === 'bps') s = s.replace(/m(bps)?$/, 'M$1');
   /* mm の欄は mil（1/1000 インチ）でも読む */
   let k = 1;
   if (unit === 'mm' && /mils?$/i.test(s)) {
