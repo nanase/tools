@@ -74,6 +74,7 @@ import * as jv from '@lib/cards/arts/jv';
 import * as kf from '@lib/cards/arts/kf';
 import * as km from '@lib/cards/arts/km';
 import * as lap from '@lib/cards/arts/lap';
+import * as lcd from '@lib/cards/arts/lcd';
 import * as ld from '@lib/cards/arts/ld';
 import * as lg from '@lib/cards/arts/lg';
 import * as ln from '@lib/cards/arts/ln';
@@ -305,6 +306,7 @@ const ARTS = {
   cw,
   ov,
   wf,
+  lcd,
   ld,
   bx,
   fd,

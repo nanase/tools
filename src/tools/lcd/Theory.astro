@@ -1,0 +1,123 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: '方式ごとの並び方・コントラスト・応答時間・用途',
+    src: 'H.-W. Chen ほか, “Liquid crystal display and organic light-emitting diode display: present status and future perspectives,” Light: Science & Applications 7, 17168, 2018',
+    url: 'https://doi.org/10.1038/lsa.2017.168',
+  },
+  {
+    for: 'ねじれた液晶を通る光の割合',
+    src: 'N. Gheorghiu and G. Y. Panasyuk, “Computational physics approaches to light transmission through a twisted nematic liquid crystal slab,” arXiv:1705.02683, 2017',
+    url: 'https://arxiv.org/abs/1705.02683',
+  },
+  {
+    for: '2 色の画面で、光が反射板との間を往復すること',
+    src: 'NEC（現 Renesas Electronics）, Liquid Crystal Displays: Theory, Operation and Application',
+  },
+  {
+    for: '画面の構成と、画素ごとのトランジスタによる駆動',
+    src: 'シャープ「液晶の世界」液晶ディスプレイの原理と技術（2026 年 12 月 29 日に確認）',
+    url: 'https://jp.sharp/products/lcd/tech/s2_4_3.html',
+  },
+  {
+    for: '分子の向きが電圧の正負によらないことと、直流をかけたときのイオン',
+    src: 'NXP Semiconductors（旧 Freescale）, Application Note AN3219',
+  },
+  {
+    for: '直流の成分を小さくすること',
+    src: 'Texas Instruments, Application Report SLAA654A',
+    url: 'https://www.ti.com/lit/pdf/slaa654',
+  },
+  {
+    for: '5CB の弾性定数・誘電率・回転粘度・屈折率',
+    src: 'P. J. Ackerman, T. Boyle, and I. I. Smalyukh, “Liquid crystal Skyrmions can swim,” arXiv:1706.09514, 2017（補足表 1）',
+    url: 'https://arxiv.org/abs/1706.09514',
+  },
+];
+---
+<h3>液晶の並び方と方式</h3>
+<p>液晶の分子は細長く、近くの分子と向きをそろえます。平均の向きはガラスに付けた膜の溝と電圧で決まります。上の図の 2 色の画面は TN 方式、カラーの画面は IPS 方式です。値は総説の比較表によります<Cite n={1} />。</p>
+<div class="tt-w">
+  <table class="tt lcd-modes">
+    <thead><tr><th>方式</th><th>電圧がないとき</th><th>電圧をかけたとき</th><th>コントラスト</th><th>応答時間</th><th>主な用途</th></tr></thead>
+    <tbody>
+      <tr><th>TN</th><td>90° ねじれて明るい</td><td>起き上がって暗い</td><td>約 1000:1</td><td>約 5 ms</td><td>時計・電卓・ノートパソコン</td></tr>
+      <tr><th>VA（MVA）</th><td>画面と垂直に立って暗い</td><td>斜めに倒れて明るい</td><td>約 5000:1</td><td>約 5 ms</td><td>テレビ</td></tr>
+      <tr><th>IPS</th><td>画面と平行にそろって暗い</td><td>平行なまま回って明るい</td><td>約 2000:1</td><td>約 10 ms</td><td>パソコンのモニタ・タブレット</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>分子の向きと電圧</h3>
+<p>液晶には向きをそろえようとする弾性があります。広がり・ねじれ・曲がりの強さは、弾性定数 <math><msub><mi>K</mi><mn>1</mn></msub></math>・<math><msub><mi>K</mi><mn>2</mn></msub></math>・<math><msub><mi>K</mi><mn>3</mn></msub></math> で表します。電圧をかけると、分子の長い方向と短い方向の誘電率の差 <math><mi>Δ</mi><mi>ε</mi></math> に応じて、分子を回す力がはたらきます。</p>
+<p>弾性の力より電圧の力が大きくなると、分子が動き始めます。溝の向きに傾きがない TN 方式では、動き始める電圧 <math><msub><mi>V</mi><mtext>th</mtext></msub></math> は次のとおりです。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>V</mi><mtext>th</mtext></msub><mo>=</mo><mi>π</mi><msqrt><mfrac><mrow><msub><mi>K</mi><mn>1</mn></msub><mo>+</mo><mo stretchy="false">(</mo><msub><mi>K</mi><mn>3</mn></msub><mo>−</mo><mn>2</mn><msub><mi>K</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mo>/</mo><mn>4</mn></mrow><mrow><msub><mi>ε</mi><mn>0</mn></msub><mi>Δ</mi><mi>ε</mi></mrow></mfrac></msqrt></mrow></math>
+</div>
+<p>層の厚さは式に入りません。このページの値では 0.77 V です。</p>
+<p>電圧を切ると、弾性の力だけで元に戻ります。戻る時間の目安 <math><mi>τ</mi></math> は次のとおりで、層が薄いほど短くなります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>τ</mi><mo>=</mo><mfrac><mrow><mi>γ</mi><msup><mi>d</mi><mn>2</mn></msup></mrow><mrow><msup><mi>π</mi><mn>2</mn></msup><mi>K</mi></mrow></mfrac></mrow></math>
+</div>
+<p><math><mi>γ</mi></math> は回転粘度、<math><mi>d</mi></math> は層の厚さです。<math><mi>K</mi></math> には TN 方式では <math><msub><mi>K</mi><mn>1</mn></msub></math>、IPS 方式では <math><msub><mi>K</mi><mn>2</mn></msub></math> を使います。このページではどちらも約 7 ms です。</p>
+
+<h3>TN 方式の光の通り方</h3>
+<p>分子に平行な振動と直角な振動では、屈折率が <math><mi>Δ</mi><mi>n</mi></math> だけ違います。ねじれた層を通ると、振動の向きがねじれに沿って回ります。2 枚の偏光板を直角に置いたとき、波長 <math><mi>λ</mi></math> の光が通る割合 <math><mi>T</mi></math> は次のとおりです<Cite n={2} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>T</mi><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><msup><mi>sin</mi><mn>2</mn></msup><mo>(</mo><mfrac><mi>π</mi><mn>2</mn></mfrac><msqrt><mrow><mn>1</mn><mo>+</mo><msup><mi>u</mi><mn>2</mn></msup></mrow></msqrt><mo>)</mo></mrow><mrow><mn>1</mn><mo>+</mo><msup><mi>u</mi><mn>2</mn></msup></mrow></mfrac><mo>,</mo><mspace width="1em"/><mi>u</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>d</mi><mspace width=".17em"/><mi>Δ</mi><mi>n</mi></mrow><mi>λ</mi></mfrac></mrow></math>
+</div>
+<p><math><mrow><mi>u</mi><mo>=</mo><msqrt><mn>3</mn></msqrt></mrow></math> のとき <math><mi>T</mi></math> は 1 になります。このページでは、550 nm の光がこの条件を満たす厚さ 2.47 µm にしています。</p>
+
+<h3>IPS 方式の光の通り方</h3>
+<p>分子の向きがそろったまま、後ろの偏光板の透過軸から <math><mi>φ</mi></math> だけ回ったとします。直角に置いた 2 枚の偏光板を通る割合は次のとおりです。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>T</mi><mo>=</mo><msup><mi>sin</mi><mn>2</mn></msup><mo stretchy="false">(</mo><mn>2</mn><mi>φ</mi><mo stretchy="false">)</mo><mspace width=".17em"/><msup><mi>sin</mi><mn>2</mn></msup><mo>(</mo><mfrac><mrow><mi>π</mi><mi>d</mi><mspace width=".17em"/><mi>Δ</mi><mi>n</mi></mrow><mi>λ</mi></mfrac><mo>)</mo></mrow></math>
+</div>
+<p><math><mrow><mi>φ</mi><mo>=</mo><mn>0</mn></mrow></math> では光が通らず、45° で最も明るくなります。実際の層では溝に近い分子が動かず、中央ほど大きく回ります。このページでは層を 24 に分け、向きを 1 つずつ計算しています。</p>
+
+<h3>2 色の画面の光</h3>
+<p>2 色の画面では部屋の光が前から入って反射板ではね返り、同じ層をもう一度通ります<Cite n={3} />。層を 1 回通る割合を <math><mi>T</mi></math> とすると、理想的な偏光板で戻る光の割合 <math><mi>R</mi></math> は次のとおりです。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>R</mi><mo>=</mo><mfrac><msup><mi>T</mi><mn>2</mn></msup><mn>2</mn></mfrac></mrow></math>
+</div>
+<p>2 で割るのは最初の偏光板で光が半分になるためです。後ろの偏光板を通った光は向きがそろっているので、戻るときには減りません。</p>
+
+<h3>カラーの画面の光</h3>
+<p>バックライトの白い光は、理想的な偏光板でも半分になり、カラーフィルターを通るとさらに 3 分の 1 ほどに減ります。画素の色は赤・緑・青の 3 つの明るさの足し算で決まります。液晶を通る割合は波長によって違うので、13 の波長で計算して赤・緑・青にまとめています。</p>
+<p>画素には薄膜トランジスタ（TFT）が付いています。行の線でトランジスタをオンにし、列の線から電圧をかけます<Cite n={4} />。</p>
+
+<h3>交流で動かす理由</h3>
+<p>分子を回す力は電圧の 2 乗に比例し、プラスとマイナスのどちらでも同じ向きにはたらきます<Cite n={5} />。直流をかけ続けると液晶の中のイオンが電極に集まって画面が傷むので、実際の画面ではプラスとマイナスを交互に入れ替えます<Cite n={5} /><Cite n={6} />。図の電圧は実効値です。</p>
+
+<h3>計算に使った値</h3>
+<p>5CB という液晶の 20 ℃ での値です。誘電率は 1 kHz、屈折率は 589.3 nm で測ったものです<Cite n={7} />。</p>
+<div class="tt-w">
+  <table class="tt">
+    <thead><tr><th>量</th><th>値</th></tr></thead>
+    <tbody>
+      <tr><th>弾性定数（広がり・ねじれ・曲がり）</th><td>6.4 pN・3.0 pN・10 pN</td></tr>
+      <tr><th>比誘電率（長い方向・短い方向）</th><td>19・5.2</td></tr>
+      <tr><th>屈折率（異常光・常光）</th><td>1.726・1.533</td></tr>
+      <tr><th>回転粘度</th><td>0.077 Pa·s</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>分子の数・大きさ・間隔は向きが見える値にする。5CB の長さは約 2 nm で、層の厚さは分子 1000 個分以上ある</li>
+  <li>分子は細かく揺れるように描く。揺れの幅は見やすさで決めた</li>
+  <li>市販の画面は何種類もの液晶を混ぜて使う。このページでは値の分かる 5CB だけで計算する</li>
+  <li>IPS 方式の電場は層の中で一様とする。実際は電極の真上で弱く、その部分は暗くなる</li>
+  <li>時計の層の厚さは計算で決めた値で、実際の時計を測ったものではない</li>
+  <li>偏光板は理想的なものとする。表面の反射と、配線や電極で隠れる光は入れない</li>
+  <li>カラーの「電圧」は、写真の明るさになる電圧を 100% とする</li>
+</ul>
