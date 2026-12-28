@@ -124,7 +124,7 @@ export const ALLOW: Allow[] = [
     page: 'video-compression',
     kind: 'frame-overflow',
     selector: '.vc-scr',
-    widths: [412],
+    widths: [412, 559, 560],
     why: '映像。狭い画面では、カードの枠を越えて画面の端まで広げる',
   },
   /* 状態に応じて出す表示。出していない間も場所を取っておくため、visibility: hidden で隠す */

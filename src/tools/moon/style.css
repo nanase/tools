@@ -54,10 +54,11 @@
 .orient .tn{fill:var(--vf-ch2)}
 .orient .tp{fill:var(--vf-ch1)}
 
-/* 1 か月のタイムライン: 満ち欠けの小さな月と時刻の軸 */
+/* 1 か月のタイムライン: 満ち欠けの小さな月と時刻の軸。
+   月の間隔は幅の 1/32（1 日分）で、26 px より狭くなる画面では月を間隔の大きさまで小さくする */
 .month{margin-top:12px}
 .phrow{position:relative;height:30px}
-.phrow button{position:absolute;top:0;width:26px;height:26px;margin-left:-13px;padding:0;border:0;border-radius:50%;background:var(--vf-black);box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.phrow button{position:absolute;bottom:4px;width:min(26px,3.125%);aspect-ratio:1;margin-left:max(-13px,-1.5625%);padding:0;border:0;border-radius:50%;background:var(--vf-black);box-shadow:0 0 0 1px var(--line);cursor:pointer}
 .phrow button:hover{box-shadow:0 0 0 1px var(--ink-2)}
 .phrow button.on{box-shadow:0 0 0 2px var(--ink)}
 .phrow canvas{display:block;width:100%;height:100%;border-radius:50%}
@@ -162,7 +163,7 @@
 @media (--max-640){
   #p-or .w{display:none}
   .phrow{height:14px}
-  .phrow button{width:11px;height:11px;margin-left:-5.5px}
+  .phrow button{bottom:3px;width:11px;margin-left:-5.5px}
   .tstep .seg{flex-wrap:wrap}
   .tstep .seg button{min-width:0;white-space:nowrap}
   .mview.zoomed .lab.b{display:none}
