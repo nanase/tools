@@ -48,8 +48,8 @@ new Choice<Scene>($('#pen-scene'), (v) => {
   scene = v;
   sync();
 });
-new IntersectionObserver(([e]) => {
-  seen = e.isIntersecting;
+new IntersectionObserver((es) => {
+  seen = es.at(-1)?.isIntersecting ?? true;
   sync();
 }).observe($('#pen-fig'));
 

@@ -48,7 +48,7 @@ void main(){vec2 uv=(gl_FragCoord.xy-uC*uRes)/uPx;float cr=cos(uRoll),sr=sin(uRo
   float sh=shadow(p+vec3(0,.004,0),L);float ao=clamp(.25+.75*smoothstep(0.,uR*1.15,length(p.xz)),0.,1.);
   float df=max(dot(n,L),0.);vec3 pc=mix(vec3(.74,.722,.675),vec3(.95,.935,.895),h);
   float wet=uWet*exp(-dot(p.xz,p.xz)*.10);
-  vec3 ic=uInk*mix(.6,1.05,h);vec3 al=mix(pc,ic,ik);
+  vec3 ic=pow(ln.rgb/max(ln.a,.004),vec3(2.2))*mix(.6,1.05,h);vec3 al=mix(pc,ic,ik);
   col=al*(df*sh*vec3(1.,.95,.86)*.92+vec3(.20,.225,.25)*ao);
   vec3 r=reflect(rd,normalize(mix(n,vec3(0,1,0),.55*wet)));col+=env(r,.35)*ik*(.004+.045*wet)*mix(.4,1.,sh);
   float f=smoothstep(2.2,5.2,-p.z)+smoothstep(3.6,6.,abs(p.x))*.6;col=mix(col,bg*1.2,clamp(f,0.,1.)*.96);

@@ -82,6 +82,24 @@ describe('線を書く', () => {
     write(w, 30, 40);
     expect(turned).toBeCloseTo(30 / 0.35, 6);
   });
+  it('速さは、動きが届く間隔によらない', () => {
+    for (const hz of [60, 120, 250, 1000]) {
+      const w = new Writing();
+      w.begin(0, 10);
+      for (let i = 1; i <= hz; i++) w.draw((70 * i) / hz, 10, 1 / hz);
+      expect(w.v, `${hz} Hz`).toBeCloseTo(70, 3);
+    }
+  });
+  it('動かさずに離すと、点を 1 つ書く', () => {
+    const w = new Writing();
+    w.begin(5, 5);
+    expect(w.dot()).toBe(1);
+    expect(w.strokes[0].dots).toHaveLength(2);
+    expect(w.strokes[0].dots[1].d).toBe(1);
+    expect(Replay.able(w.strokes[0])).toBe(false);
+    write(w, 5, 40);
+    expect(w.dot()).toBe(-1);
+  });
   it('上向きに書くと、かすれるまで薄くなる。消すと空気もなくなる', () => {
     const w = new Writing();
     expect(least(write(w, 40, 40))).toBe(1);
@@ -99,8 +117,10 @@ describe('線を書く', () => {
   });
   it('点の道のりは増え続ける', () => {
     const w = new Writing();
+    w.choose('oil');
     w.sample({ left: 4, base: 16, wide: 25, turns: 6, k: 1 });
-    const { dots } = w.strokes[0];
+    const { ink, dots } = w.strokes[0];
+    expect(ink).toBe('gel');
     for (let i = 1; i < dots.length; i++) expect(dots[i].s).toBeGreaterThan(dots[i - 1].s);
   });
 });
@@ -180,6 +200,25 @@ describe('ノックのカム', () => {
     cam.release();
     settle(cam, 1 / 60);
     expect(cam.rest).toBe('out');
+  });
+  it('ノック棒を引いても、回転子に触れる位置より先へは出ない', () => {
+    const cam = new Cam();
+    cam.press();
+    cam.release();
+    settle(cam, 1 / 60);
+    const { p } = cam;
+    cam.drag = IN;
+    settle(cam, 1 / 60);
+    expect(cam.p).toBeCloseTo(p, 6);
+  });
+  it('ノック棒を押し込んで引き戻すと、離す前でも先端が出る', () => {
+    const cam = new Cam();
+    for (const to of [-2.5, 6]) {
+      cam.drag = to;
+      settle(cam, 1 / 60);
+    }
+    expect(cam.th).toBeCloseTo(60, 0);
+    expect(cam.u).toBeCloseTo(OUT, 1);
   });
   it('図の中のノック棒を少しだけ押して離すと、元の位置に戻る', () => {
     const cam = new Cam();

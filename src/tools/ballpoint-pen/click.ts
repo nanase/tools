@@ -7,6 +7,8 @@ import { mulberry32 } from '@lib/num/rng';
 /** 響きの高さ [Hz]。強く当たるときほど高い */
 const TONES = { hard: [2300, 4100, 6900], soft: [1500, 3300, 5600] } as const;
 const LEVEL = [0.09, 0.08, 0.05] as const;
+/** 音を出せる状態になるのを待って鳴らす、遅れの限り [ms] */
+const LATE = 150;
 /** 音の長さ [s] */
 const LONG = 0.05;
 
@@ -38,13 +40,22 @@ export function clickWave(hard: boolean, fs: number): Float32Array<ArrayBuffer> 
 export class Click {
   on = true;
   private ac: AudioContext | null = null;
+  /** 音を出せる状態になる前に当たった音と、その時刻 [ms] */
+  private late: { hard: boolean; at: number } | null = null;
   private readonly bufs = new Map<boolean, AudioBuffer>();
   private readonly idle = new IdleSuspend({ ac: () => this.ac, busy: () => false });
 
   /** 利用者の操作の中で呼ぶ。音を出せる状態にする */
   wake(): void {
     if (!this.on) return;
-    this.ac ??= makeContext({ latencyHint: 'interactive' });
+    if (!this.ac) {
+      this.ac = makeContext({ latencyHint: 'interactive' });
+      this.ac?.addEventListener('statechange', () => {
+        const q = this.late;
+        this.late = null;
+        if (q && performance.now() - q.at < LATE) this.hit(q.hard);
+      });
+    }
     if (!this.ac) return;
     void this.ac.resume();
     wakeOnRelease(this.ac);
@@ -53,7 +64,11 @@ export class Click {
 
   hit(hard: boolean): void {
     const { ac } = this;
-    if (!this.on || ac?.state !== 'running') return;
+    if (!this.on || !ac) return;
+    if (ac.state !== 'running') {
+      this.late = { hard, at: performance.now() };
+      return;
+    }
     let buf = this.bufs.get(hard);
     if (!buf) {
       const wave = clickWave(hard, ac.sampleRate);

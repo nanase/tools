@@ -17,6 +17,9 @@ export interface Stroke {
 }
 export type Dir = readonly [number, number];
 
+/** 速さを測り直すまでの時間と、速さをならす時間 [s]。1 ms ごとに動きが届くマウスでも同じ速さになるよう、時間で決める */
+const SPAN = 0.004,
+  EASE = 0.039;
 /** 線を刻む間隔 */
 const STEP = 0.06;
 /** 油性のインクがチップの縁にたまり、紙に落ちるまでの長さ */
@@ -40,6 +43,8 @@ export class Writing {
   private dist = 0;
   private run = 0;
   private turned = 0;
+  /** 速さを前に測ってから動いた長さと時間 */
+  private gone = { ds: 0, dt: 0 };
   private last: Dir = [1, 0];
 
   /** ボールが転がった向きと角度 [rad] を受け取る */
@@ -74,6 +79,23 @@ export class Writing {
     this.strokes.push({ ink: this.ink, dots: [{ x, y, s: this.dist, w: this.width, d: 0.6 }] });
     this.pos = { x, y };
     this.run = 0;
+    this.v = 0;
+    this.gone = { ds: 0, dt: 0 };
+  }
+  /** 動かさずに離したとき、点を書く。描き始める点の番号を返す */
+  dot(): number {
+    const st = this.strokes.at(-1);
+    if (st?.dots.length !== 1) return -1;
+    const { x, y } = st.dots[0];
+    this.dist += 0.01;
+    st.dots.push({
+      x: x + 0.01,
+      y,
+      s: this.dist,
+      w: this.width * 1.2,
+      d: cover({ ink: this.ink, v: 0, run: 2, air: this.air, touch: this.touch }),
+    });
+    return 1;
   }
 
   /** ペン先だけを動かす。書いた線は変えない。動いた長さと向きを返す */
@@ -87,7 +109,13 @@ export class Writing {
       ex = mix(this.dir[0], e[0], m),
       ey = mix(this.dir[1], e[1], m),
       l = Math.hypot(ex, ey) || 1;
-    this.v = mix(this.v, ds / Math.max(dt, 0.004), 0.35);
+    const { gone } = this;
+    gone.ds += ds;
+    gone.dt += dt;
+    if (gone.dt >= SPAN) {
+      this.v = mix(this.v, gone.ds / gone.dt, 1 - Math.exp(-gone.dt / EASE));
+      this.gone = { ds: 0, dt: 0 };
+    }
     this.dir = [ex / l, ey / l];
     this.onRoll?.(e, (ds / this.radius) * this.turning);
     this.pos = { x, y };
@@ -130,7 +158,7 @@ export class Writing {
     return first;
   }
 
-  /** 初めから紙にある、輪の続く線。left・base は書き出しの位置、wide は横の長さ、turns は輪の数、k は大きさ */
+  /** 初めから紙にある、輪の続く線。選んでいるインクに関わらずゲルの 0.7 mm で書いてある。left・base は書き出しの位置、wide は横の長さ、turns は輪の数、k は大きさ */
   sample(o: { left: number; base: number; wide: number; turns: number; k: number }): void {
     const dots: Dot[] = [],
       N = Math.round(o.turns * 104);
@@ -141,9 +169,9 @@ export class Writing {
         y = o.base - 1.9 * o.k + Math.cos(q) * 1.9 * o.k,
         p = dots.at(-1);
       if (p) s += Math.hypot(x - p.x, y - p.y);
-      dots.push({ x, y, s, w: this.width, d: 1 });
+      dots.push({ x, y, s, w: INKS.gel.width['0.7'], d: 1 });
     }
-    this.strokes = [{ ink: this.ink, dots }];
+    this.strokes = [{ ink: 'gel', dots }];
     this.dist = s;
     const e = dots[N],
       b = dots[N - 5],

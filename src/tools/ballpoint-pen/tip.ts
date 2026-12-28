@@ -62,14 +62,16 @@ export class Tip {
     const half = SPAN / 2,
       far = half + 0.4;
     c.clearRect(0, 0, SIZE, SIZE);
-    for (const { dots } of strokes)
+    for (const { ink, dots } of strokes) {
+      const color = `rgb(${INKS[ink].rgb.join(' ')})`;
       for (let i = dots.length - 1; i > 0; i--) {
         const a = dots[i - 1],
           b = dots[i];
         if (Math.abs(b.x - x) > far && Math.abs(a.x - x) > far) continue;
         if (Math.abs(b.y - y) > far && Math.abs(a.y - y) > far) continue;
-        drawSegment(c, a, b, SIZE / SPAN, x - half, y - half, '#000');
+        drawSegment(c, a, b, SIZE / SPAN, x - half, y - half, color);
       }
+    }
   }
 
   /** sharp は CSS の 1 px あたりの画素、blur は流れる長さ [mm] */
@@ -80,6 +82,8 @@ export class Tip {
     this.trace(strokes, w.pos.x, w.pos.y);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.useProgram(this.prog);
+    /* 線の縁の色が黒ずまないよう、色に濃さを掛けて渡す。シェーダで割り戻す */
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.lines.canvas);
     const one = (name: string, v: number): void => gl.uniform1f(this.spot(name), v),
       two = (name: string, a: number, b: number): void => gl.uniform2f(this.spot(name), a, b);

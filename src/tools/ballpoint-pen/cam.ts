@@ -74,7 +74,11 @@ export class Cam {
 
   private sub(h: number, want: number | null): void {
     const free = want === null;
-    if (want !== null) this.p += clamp(want - this.p, -70 * h, 150 * h);
+    if (want !== null) {
+      /* 引き出しても、回転子に触れる位置より先へは出ない */
+      const far = Math.max(OUT - teeth(0), stop(this.th) - teeth(this.th));
+      this.p += clamp(Math.min(want, far) - this.p, -70 * h, 150 * h);
+    }
     const limit = (a: number): number => (free ? stop(a) : Math.min(stop(a), this.p + teeth(a)));
     /* ばねが回転子を押し戻す */
     const L = limit(this.th);

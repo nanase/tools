@@ -177,7 +177,8 @@ export class KnockScene {
     if (this.move < 0.05 && !to) this.move = 0;
     if (moved || this.dirty || this.move > 0) this.paint();
     this.dirty = false;
-    return moved || this.move > 0;
+    /* 時刻の刻みが粗いと、動き始めの 1 回目は dt が 0 になる。そこで止めない */
+    return moved || this.move > 0 || dt === 0;
   }
   private paint(): void {
     const c = this.overEl.getContext('2d');

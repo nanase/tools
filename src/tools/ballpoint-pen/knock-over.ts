@@ -9,8 +9,8 @@ const INK = '#f2f2ee',
   YELLOW = '#f2c230',
   MOVE = '#ff8a4c';
 
-/** 部品を指す線と名前。名前は p の真下に置く */
-function lead(c: CanvasRenderingContext2D, text: string, p: Pt, y: number): void {
+/** 部品を指す線と名前。名前は p の真下に置き、right を越える分だけ左へ寄せる */
+function lead(c: CanvasRenderingContext2D, text: string, p: Pt, y: number, right: number): void {
   c.strokeStyle = 'rgb(242 242 238/.75)';
   c.lineWidth = 1.2;
   c.beginPath();
@@ -21,7 +21,7 @@ function lead(c: CanvasRenderingContext2D, text: string, p: Pt, y: number): void
   c.beginPath();
   c.arc(p[0], p[1], 2.3, 0, 7);
   c.fill();
-  label(c, text, p[0], y + 11, { align: 'center' });
+  label(c, text, Math.min(p[0], right - text.length * 6.5 - 8), y + 11, { align: 'center' });
 }
 
 export function drawNames(
@@ -32,10 +32,10 @@ export function drawNames(
   cut: boolean,
   big: boolean,
 ): void {
-  const [, top, , h] = eye.box,
+  const [left, top, w, h] = eye.box,
     x = cam.u - LEAD,
     y = top + h * 0.86,
-    name = (text: string, px: number, py: number): void => lead(c, text, eye.place(px, py, 0), y);
+    name = (text: string, px: number, py: number): void => lead(c, text, eye.place(px, py, 0), y, left + w);
   if (cut) {
     name('ばね', 19, -1.9);
     name('インク', 44 + x, -0.6);

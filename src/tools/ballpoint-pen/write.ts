@@ -122,8 +122,8 @@ export class WriteScene {
   }
 
   private play(): void {
-    const st = this.pen.strokes.at(-1);
-    this.replay = Replay.able(st) ? new Replay(st) : null;
+    const st = this.pen.strokes.findLast((s) => Replay.able(s));
+    this.replay = st ? new Replay(st) : null;
     this.hover = null;
   }
   /** たどるのをやめ、ペン先を線の終わりへ戻す */
@@ -152,7 +152,6 @@ export class WriteScene {
       this.fresh = false;
       this.hover = null;
       const p = at(e);
-      this.pen.v = 0;
       this.pen.begin(p.x, p.y);
       this.wake();
     });
@@ -166,6 +165,9 @@ export class WriteScene {
     const up = (e: PointerEvent): void => {
       if (this.down !== e.pointerId) return;
       this.down = null;
+      const st = this.pen.strokes.at(-1),
+        from = this.pen.dot();
+      if (st && from > 0) this.paper.ink(st, from);
       if (this.slow) this.play();
       this.wake();
     };
@@ -197,8 +199,10 @@ export class WriteScene {
         if (held !== e.pointerId) return;
         const r = tipEl.getBoundingClientRect(),
           [x, y] = project(this.look(), ...this.size)(0, pen.radius, 0),
-          side = pen.up ? -1 : 1;
-        set(Math.atan2(side * (y - (e.clientY - r.top)), side * (e.clientX - r.left - x)));
+          side = pen.up ? -1 : 1,
+          a = Math.atan2(side * (y - (e.clientY - r.top)), side * (e.clientX - r.left - x));
+        /* 垂直を越えて紙より下まで動かしても、寝かせた向きへ飛ばさない */
+        set(a < -Math.PI / 2 ? a + 2 * Math.PI : a);
       },
       grab = (el: HTMLElement) => (e: PointerEvent) => {
         if (held !== null || e.button !== 0) return;
