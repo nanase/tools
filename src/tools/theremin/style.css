@@ -36,14 +36,18 @@
   .tmn-side{order:-1;height:274px}
   .tmn-osc{height:64px}
   .tmn-pad{height:380px}
+  /* 曲の選択とボタンの残りの幅では曲の全体の図が縮んで消えるので、次の行に横いっぱいに置く */
+  .tmn-song{grid-template-columns:minmax(0,300px) auto;justify-content:space-between}
+  .tmn-btns{justify-self:end}
+  .tmn-strip{grid-column:1/-1;order:3}
+  .tmn-song.tmn-free .tmn-strip{display:none}
 }
 @media (--max-620){
   .tmn-side{height:226px}
   .tmn-osc{height:52px}
   .tmn-pad{height:326px}
   .tmn-song{grid-template-columns:minmax(0,1fr)}
-  .tmn-strip{grid-column:1/-1;order:3}
-  .tmn-btns{grid-column:1/-1;order:4}
+  .tmn-btns{grid-column:1/-1;order:4;justify-self:stretch}
   .tmn-count{margin-left:auto}
   .tmn-chain{height:500px}
   .tmn-song.tmn-free .sg{display:none}
