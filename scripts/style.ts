@@ -30,9 +30,10 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
+import { launchLayoutBrowsers, layoutQueueFailures, runLayoutQueue } from './layout-browsers';
 import { failUsage, needEmptyDir, takeFlag, takeOpt } from './lib/cli';
 import { endIfArgsOnly } from './lib/heavy-lock';
-import { allPages, DIST, launchBrowser, openPage, serveDist, type Viewport } from './page-driver';
+import { allPages, type Browser, DIST, launchBrowser, openPage, serveDist, type Viewport } from './page-driver';
 import { diffRec, group } from './style-diff';
 import { collectStyles, type StyleRec } from './style-page';
 import { readSrc, type Usage, unusedReport } from './style-usage';
@@ -279,10 +280,7 @@ const pages = args.length
 endIfArgsOnly();
 
 const srv = await serveDist(par);
-const browser = await launchBrowser('style').catch((e: unknown) => {
-  srv.close();
-  throw e;
-});
+const browsers = await launchLayoutBrowsers(Math.min(par, pages.length), () => launchBrowser('style'), srv.close);
 
 /* ---------- 1 回開いて記録する ---------- */
 /** 規則の使われ方を全ページで集める。キーは styleSheetKey */
@@ -298,7 +296,12 @@ interface SheetHeader {
   startColumn: number;
 }
 
-async function visit(page: string, c: Combo, origin: string): Promise<{ rec: StyleRec; errors: string[] }> {
+async function visit(
+  page: string,
+  c: Combo,
+  origin: string,
+  browser: Browser,
+): Promise<{ rec: StyleRec; errors: string[] }> {
   const headers = new Map<string, SheetHeader>();
   return openPage(
     browser,
@@ -347,16 +350,20 @@ async function visit(page: string, c: Combo, origin: string): Promise<{ rec: Sty
 }
 
 /** 1 ページの全組み合わせを記録する */
-async function record(page: string, origin: string): Promise<{ recs: Record<string, StyleRec>; ms: number }> {
+async function record(
+  page: string,
+  origin: string,
+  browser: Browser,
+): Promise<{ recs: Record<string, StyleRec>; ms: number }> {
   const t0 = Date.now();
   const recs: Record<string, StyleRec> = {};
   /*
    * 開いたばかりのレンダラでは、そのページの 1 回目だけ寸法が違うことがある（フォントなどの用意ができる前に
    * ページが寸法を測ると起きる）。捨てるつもりで 1 回開いて、用意を済ませてから記録する
    */
-  await visit(page, COMBOS[0] as Combo, origin);
+  await visit(page, COMBOS[0] as Combo, origin, browser);
   for (const c of COMBOS) {
-    const v = await visit(page, c, origin);
+    const v = await visit(page, c, origin, browser);
     if (v.errors.length) console.log(`  ${page} ${c.id} のエラー: ${v.errors[0]?.slice(0, 200)}`);
     recs[c.id] = v.rec;
   }
@@ -383,78 +390,75 @@ const swayed: string[] = [];
 const started = Date.now();
 const queue = [...pages];
 try {
-  await Promise.all(
-    Array.from({ length: Math.min(par, queue.length) }, async (_, w) => {
-      for (let page = queue.shift(); page && !browser.closed; page = queue.shift()) {
-        const r = await record(page, srv.origins[w] as string).catch((e: unknown) => {
-          console.log(`── 記録できません ${page}: ${String(e).slice(0, 300)}`);
-          failed++;
-          return null;
-        });
-        if (!r) continue;
-        times.push([page, r.ms]);
-        const gz = gzipSync(JSON.stringify(r.recs));
-        bytes.push([page, gz.length]);
-        if (outDir) writeFileSync(join(outDir, `${page}.json.gz`), gz);
-        if (saving) {
-          console.log(`${page}  ${(r.ms / 1000).toFixed(1)} 秒  ${(gz.length / 1024).toFixed(0)} KB`);
-          continue;
-        }
-        const before = readRecs(join(dir, `${page}.json.gz`));
-        /** 組み合わせごとの変化 */
-        const compare = (recs: Record<string, StyleRec>) =>
-          COMBOS.map((c) => ({
-            id: c.id,
-            ch: diffRec(PROPS, before[c.id] as StyleRec, recs[c.id] as StyleRec),
-          })).filter((x) => x.ch.length);
-        let found = compare(r.recs),
-          sec = r.ms;
-        /*
-         * ページを開いた直後の寸法が、たまに食い違うページがある（organ の main の margin など）。
-         * 差があれば 1 度だけ記録し直し、2 回目で一致すれば揺れとして数える。2 回とも差があれば、2 回目の差を出す
-         */
-        if (found.length) {
-          const again = await record(page, srv.origins[w] as string).catch((e: unknown) => {
-            console.log(`  ${page} の記録し直しに失敗: ${String(e).slice(0, 200)}`);
-            return null;
-          });
-          if (again) {
-            sec += again.ms;
-            const second = compare(again.recs);
-            if (!second.length) swayed.push(`${page}（${found.map((x) => x.id).join('・')}）`);
-            found = second;
-          }
-        }
-        if (!found.length) {
-          same++;
-          console.log(`${page}  ${(sec / 1000).toFixed(1)} 秒  一致`);
-          continue;
-        }
-        const lines: string[] = [];
-        const diffs = found.length;
-        for (const { id, ch } of found) {
-          lines.push(`  [${id}] 要素 ${ch.length} 件の変化`);
-          for (const g of group(ch)) {
-            lines.push(`    ×${g.n} ${g.key}   例: ${g.samples.join(' | ')}`);
-            const tt = total.get(g.key) ?? { n: 0, pages: new Set<string>() };
-            tt.n += g.n;
-            tt.pages.add(page);
-            total.set(g.key, tt);
-          }
-        }
-        changed++;
-        console.log(`── 差分 ${page}  ${(sec / 1000).toFixed(1)} 秒  ${COMBOS.length} 組中 ${diffs} 組`);
-        for (const l of lines.slice(0, maxLines)) console.log(l.length > 400 ? `${l.slice(0, 400)} …` : l);
-        if (lines.length > maxLines) console.log(`  … 残り ${lines.length - maxLines} 行（--lines で増やせます）`);
+  const outcome = await runLayoutQueue(queue, browsers, async (page, w) => {
+    const browser = browsers[w] as Browser;
+    const r = await record(page, srv.origins[w] as string, browser).catch((e: unknown) => {
+      console.log(`── 記録できません ${page}: ${String(e).slice(0, 300)}`);
+      failed++;
+      return null;
+    });
+    if (!r) return;
+    times.push([page, r.ms]);
+    const gz = gzipSync(JSON.stringify(r.recs));
+    bytes.push([page, gz.length]);
+    if (outDir) writeFileSync(join(outDir, `${page}.json.gz`), gz);
+    if (saving) {
+      console.log(`${page}  ${(r.ms / 1000).toFixed(1)} 秒  ${(gz.length / 1024).toFixed(0)} KB`);
+      return;
+    }
+    const before = readRecs(join(dir, `${page}.json.gz`));
+    /** 組み合わせごとの変化 */
+    const compare = (recs: Record<string, StyleRec>) =>
+      COMBOS.map((c) => ({
+        id: c.id,
+        ch: diffRec(PROPS, before[c.id] as StyleRec, recs[c.id] as StyleRec),
+      })).filter((x) => x.ch.length);
+    let found = compare(r.recs),
+      sec = r.ms;
+    /*
+     * ページを開いた直後の寸法が、たまに食い違うページがある（organ の main の margin など）。
+     * 差があれば 1 度だけ記録し直し、2 回目で一致すれば揺れとして数える。2 回とも差があれば、2 回目の差を出す
+     */
+    if (found.length) {
+      const again = await record(page, srv.origins[w] as string, browser).catch((e: unknown) => {
+        console.log(`  ${page} の記録し直しに失敗: ${String(e).slice(0, 200)}`);
+        return null;
+      });
+      if (again) {
+        sec += again.ms;
+        const second = compare(again.recs);
+        if (!second.length) swayed.push(`${page}（${found.map((x) => x.id).join('・')}）`);
+        found = second;
       }
-    }),
-  );
-  if (browser.closed && queue.length) {
-    console.log(`── ブラウザとの接続が切れたため、${queue.length} ページを開いていません: ${queue.join(' ')}`);
-    failed += queue.length;
+    }
+    if (!found.length) {
+      same++;
+      console.log(`${page}  ${(sec / 1000).toFixed(1)} 秒  一致`);
+      return;
+    }
+    const lines: string[] = [];
+    const diffs = found.length;
+    for (const { id, ch } of found) {
+      lines.push(`  [${id}] 要素 ${ch.length} 件の変化`);
+      for (const g of group(ch)) {
+        lines.push(`    ×${g.n} ${g.key}   例: ${g.samples.join(' | ')}`);
+        const tt = total.get(g.key) ?? { n: 0, pages: new Set<string>() };
+        tt.n += g.n;
+        tt.pages.add(page);
+        total.set(g.key, tt);
+      }
+    }
+    changed++;
+    console.log(`── 差分 ${page}  ${(sec / 1000).toFixed(1)} 秒  ${COMBOS.length} 組中 ${diffs} 組`);
+    for (const l of lines.slice(0, maxLines)) console.log(l.length > 400 ? `${l.slice(0, 400)} …` : l);
+    if (lines.length > maxLines) console.log(`  … 残り ${lines.length - maxLines} 行（--lines で増やせます）`);
+  });
+  for (const message of layoutQueueFailures(outcome)) {
+    console.log(`── 記録できません ${message}`);
+    failed++;
   }
 } finally {
-  browser.close();
+  await Promise.allSettled(browsers.map((b) => b.stop()));
   srv.close();
   rmSync(tmp, { recursive: true, force: true });
 }
