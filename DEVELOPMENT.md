@@ -39,7 +39,10 @@ Astro と Vitest は、mise でインストールした Node で動きます。N
   - 待機中のプロセスは `local-checks.lock.queue` に待機ファイルを置き、開始した順に進む（[scripts/lib/repo-queue.ts](scripts/lib/repo-queue.ts)）
   - ロックを取得したプロセスが終了していれば、待機中のプロセスがロックを引き継ぐ。待機中に終了したプロセスは順番から外す
   - 1 分間ロックを確認しなかった待機中のプロセスは飛ばす。確認を再開したら元の順番に戻る
-  - ロックの取得・引き継ぎ・解放は、短い排他制御（`local-checks.lock.mutex`）の中で行う。10 秒たっても排他が外れなければエラーで止まるので、重い処理が動いていないことを確認してから削除する
+  - ロックの取得・引き継ぎ・解放は、短い排他制御（空のフォルダ `local-checks.lock.mutex`）の中で行う
+- 「ロックの排他用のフォルダが残っています」と表示されて止まるときは、表示された `rmdir` のコマンドでフォルダを削除してから実行し直す
+  - このフォルダがあるのは、ふつうは数ミリ秒だけ。作った直後にプロセスが強制終了されると残り、ほかの重い処理もすべて 10 秒待ってから同じエラーで止まる
+  - `local-checks` の全体用のロックでは、名前が `local-checks.run.lock.mutex` になる
 - しくみは [scripts/lib/heavy-lock.ts](scripts/lib/heavy-lock.ts) と [scripts/heavy.ts](scripts/heavy.ts) にある。重い処理を増やすときは、本体の中で待たずに `scripts/heavy.ts` の一覧へ足す
 
 曲・地図・衛星などのデータを作り直すコマンドは、各ページの `src/tools/<id>/SOURCES.md` にあります。曲を修正する手順は [docs/scores.md](docs/scores.md) にあります。

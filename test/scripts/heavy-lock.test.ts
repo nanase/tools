@@ -77,6 +77,13 @@ describe('重い処理のロック（実際のプロセス）', () => {
     expect(events()).toEqual(['a take', 'a-body done', 'b take', 'b done']);
   });
 
+  it('排他用のフォルダが残っていたら、直し方を出して止まる', async () => {
+    mkdirSync(`${dir}.mutex`);
+    expect(await worker(['a', '0']).done).not.toBe(0);
+    expect(log.join('\n')).toContain(`rmdir '${dir}.mutex'`);
+    expect(existsSync(dir)).toBe(false);
+  });
+
   it('待っている間に強制終了されたものは、順番から外れる', async () => {
     const a = worker(['a', '800']);
     await seen('a take');

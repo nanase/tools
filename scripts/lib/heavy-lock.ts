@@ -69,6 +69,24 @@ export function describeHolder(dir: string, pid: number, now = Date.now()): stri
   return `${info?.what ?? ''}（${parts.join('・')}）`;
 }
 
+/**
+ * 排他用のフォルダ（<ロック>.mutex）が残って進めないときに、直し方を添える。このフォルダがあるのは、ふつうは数ミリ秒だけ。
+ * 作った直後に強制終了されると残る。自動では消さない（止まっているだけの持ち主がいると、2 つが同時に取るため）
+ */
+function withHint<T>(dir: string, f: () => T): T {
+  try {
+    return f();
+  } catch (e) {
+    const at = statSync(`${dir}.mutex`, { throwIfNoEntry: false })?.mtimeMs;
+    if (at === undefined) throw e;
+    const sec = Math.round((Date.now() - at) / 1000);
+    throw new Error(
+      `ロックの排他用のフォルダが ${sec} 秒前から残っています。途中で強制終了されたものと見られます。次のコマンドで消してから、もう一度実行してください:\n  rmdir '${dir}.mutex'`,
+      { cause: e },
+    );
+  }
+}
+
 export interface WaitOpts {
   /** 動かすもの。待っている相手に見せる */
   what: string;
@@ -91,7 +109,7 @@ export function takeInOrder(dir: string, o: WaitOpts): void {
     return child !== undefined && alive(child);
   };
   for (;;) {
-    const w = tryLockInOrder(dir, process.pid, isAlive);
+    const w = withHint(dir, () => tryLockInOrder(dir, process.pid, isAlive));
     if (w === null) break;
     if (!front && o.frontAfter !== undefined && Date.now() - start >= o.frontAfter) {
       toFront(dir, process.pid);
