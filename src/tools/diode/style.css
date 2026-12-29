@@ -1,0 +1,98 @@
+/* ダイオードのページ。--dio-on と --dio-off は、入力欄とグラフで電流が流れる範囲と流れない範囲、--dio-air は放送局を受信できる範囲。
+   色を見分けにくい人にも分かるように、2 つの範囲の明るさに差を付ける */
+:root{--dio-on:#ffe48a;--dio-off:#b9bfc2;--dio-air:#a9dcff}
+@media (--dark){:root{--dio-on:#75600e;--dio-off:#22282b;--dio-air:#1f648f}}
+
+/* 図。基板の図の下に、接合の拡大図が続く。色はテーマで変えない */
+.dio-fig{position:relative;overflow:hidden;background:#0b1016}
+.dio-over{position:absolute;left:0;top:0;display:block;width:100%;pointer-events:none}
+/* 拡大図へ広がる線より手前に出す */
+.dio-fig .cb-vb{z-index:1}
+.dio-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;color:#d3dce4;font-size:14px;line-height:1.6;text-align:center}
+.dio-msg[hidden]{display:none}
+
+.dio-tp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:12px 0 0}
+.dio-tp[hidden]{display:none}
+.dio-rate{font-size:12px;color:var(--ink-3)}
+
+/* 凡例 */
+.dio-lg{display:flex;flex-wrap:wrap;gap:2px 18px;margin:12px 0 6px;font-size:13.5px;line-height:1.6;color:var(--ink-2)}
+.dio-lg [hidden]{display:none}
+.dio-lg i{display:inline-block;box-sizing:border-box;width:12px;height:12px;margin-right:6px;border-radius:50%;vertical-align:-1.5px}
+.dio-vn{white-space:nowrap}
+.dio-lg .dio-v{width:56px;height:5px;margin:0 6px;border-radius:3px;background:linear-gradient(90deg,#cf8dff,#8796a6,#b2e84c);vertical-align:3px}
+.dio-lg .dio-i{width:9px;height:9px;background:#ffcc00;box-shadow:0 0 0 1px #5a4300;vertical-align:0}
+.dio-lg .dio-e{background:#2f9fc6}
+.dio-lg .dio-h{border:2.5px solid #dd7429}
+.dio-lg .dio-n{border-radius:3px;background:#87919a}
+.dio-x{width:20px;height:8px;margin-right:6px;fill:none;stroke:#e0ac12;stroke-width:2}
+.dio-led{margin-left:auto}
+
+/* 電圧の入力欄。背景を状態の色で塗り、今の値は三角の印で示す */
+.dio-tab .prow.num{--fw:min(46%,440px)}
+@media (max-width:600px){.dio-tab .prow.num{grid-template-columns:var(--sw) minmax(0,1fr) var(--uw) 24px;grid-template-areas:"sym name name rst" ". val unit unit" ". sub sub sub";row-gap:4px}}
+.prow:not(.off) .dio-sc{background-image:var(--dio-band)}
+.dio-sc :is(.sc-f,.sc-p){display:none}
+/* 端に近い値の印が「‹」「›」に隠れないようにする */
+.dio-sc .sc-c{z-index:2}
+
+/* グラフ */
+.dio-two{display:grid;gap:18px 16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.dio-two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dio-plot{height:250px}
+.dio-plot canvas{display:block;width:100%;height:100%}
+.dio-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;color:var(--ink-2);font-size:13px}
+.dio-key:empty{display:none}
+.dio-key i{display:inline-block;width:18px;height:3px;margin-right:6px;border-radius:2px;vertical-align:4px;background:var(--c)}
+
+/* しくみの図 */
+.dio-how{--e:#2f9fc6;--h:#dd7429;--a:#b98500}
+@media (--dark){.dio-how{--a:#ffd23f}}
+.dio-how svg{max-width:228px}
+.dio-how .dio-he{fill:var(--e)}
+.dio-how .dio-hh{fill:var(--screen);stroke:var(--h);stroke-width:1.6}
+.dio-how .dio-hi{fill:#87919a}
+.dio-how .dio-hm{fill:none;stroke:#fff;stroke-width:1.3;stroke-linecap:round}
+.dio-how .dio-hp{stroke:var(--h)}
+.dio-how .dio-hw{fill:color-mix(in srgb,var(--h) 22%,var(--screen))}
+.dio-how .dio-hn{fill:color-mix(in srgb,var(--e) 22%,var(--screen))}
+.dio-how .dio-hz{fill:color-mix(in srgb,var(--ink) 9%,var(--screen))}
+.dio-how :is(.dio-hl,.dio-hg,.dio-ha,.dio-hb,.dio-hx){fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.dio-how .dio-hg{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:2.5 2.5}
+.dio-how .dio-hf{stroke:var(--ink-3)}
+.dio-how .dio-hk{stroke-width:3}
+.dio-how .dio-hs{fill:var(--ink-2)}
+.dio-how .dio-ha{stroke:var(--a);stroke-width:2.4}
+.dio-how .dio-hb{stroke:var(--e);stroke-width:2.4}
+.dio-how .dio-hx{stroke:var(--a);stroke-width:2}
+.dio-how .dio-ht{fill:var(--ink);font:600 9.5px var(--sans);text-anchor:middle}
+.dio-how :is(.dio-hd,.dio-tb){fill:color-mix(in srgb,var(--e) 72%,var(--ink))}
+.dio-how .dio-hc{fill:color-mix(in srgb,var(--h) 72%,var(--ink))}
+.dio-how .dio-ta{fill:color-mix(in srgb,var(--a) 72%,var(--ink))}
+/* しくみの図の動き（決まりは styles/how.css）。keyframes には始まりの姿だけを書く */
+.dio-k-show{--how-k:dio-k-show;--how-e:var(--how-eml)}
+.dio-k-gone{opacity:0;--how-k:dio-k-gone;transform:translateX(-7px)}
+.dio-k-gone2{transform:translateX(7px)}
+.dio-k-thin{transform-origin:75px 38px;--how-k:dio-k-thin;--how-e:linear(0,0 8%,1 35%,1)}
+.dio-k-wide{transform-origin:75px 38px;--how-k:dio-k-wide}
+.dio-k-left{--how-k:dio-k-left;--how-e:linear(0,0 25%,1 65%,1)}
+.dio-k-right{--how-k:dio-k-right;--how-e:linear(0,0 25%,1 65%,1)}
+.dio-k-back{--how-k:dio-k-back}
+.dio-k-back2{--how-k:dio-k-back2}
+.dio-k-draw{stroke-dasharray:1;--how-k:dio-k-draw}
+.dio-k-draw2{stroke-dasharray:1;--how-k:dio-k-draw;--how-e:var(--how-eml)}
+.dio-k-fly{--how-k:dio-k-fly;--how-e:linear(0,1 25%,1)}
+.dio-k-born{--how-k:dio-k-born;--how-e:linear(0,0 25%,1 65%,1)}
+.dio-k-born2{--how-k:dio-k-born2}
+@keyframes dio-k-show{from{opacity:0}}
+@keyframes dio-k-gone{0%{opacity:1;transform:none}70%{opacity:1}}
+@keyframes dio-k-thin{from{transform:scaleX(3.5)}}
+@keyframes dio-k-wide{from{transform:scaleX(.47)}}
+@keyframes dio-k-left{from{transform:translateX(8px)}}
+@keyframes dio-k-right{from{transform:translateX(-8px)}}
+@keyframes dio-k-back{from{transform:translateX(-16px)}}
+@keyframes dio-k-back2{from{transform:translateX(16px)}}
+@keyframes dio-k-draw{from{stroke-dashoffset:1}}
+@keyframes dio-k-fly{from{transform:translateY(-34px)}}
+@keyframes dio-k-born{from{opacity:0;transform:translateX(-21px)}}
+@keyframes dio-k-born2{from{opacity:0;transform:translateX(21px)}}

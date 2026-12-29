@@ -86,6 +86,16 @@ const LIST = [
     k: '合成抵抗 直列 並列 e系列 resistor capacitor 計算機 calculator',
   },
   {
+    id: 'diode',
+    c: '電子回路',
+    s: ['電気'],
+    t: 'ダイオード',
+    d: '電流を一方向にだけ流すしくみを確かめます',
+    ic: 'dio',
+    r: ['led', 'ac-adapter', 'am-radio', 'passive-combination'],
+    k: 'diode ダイオード 半導体 semiconductor 整流 整流用 rectifier 整流器 pn接合 pn junction p型 n型 電子 electron 正孔 ホール hole 空乏層 depletion layer 順方向 逆方向 forward reverse bias バイアス 順電圧 vf 逆電圧 降伏 ブレークダウン breakdown ツェナー zener 定電圧ダイオード ショットキー schottky バリア barrier フォトダイオード photodiode 可変容量ダイオード バリキャップ varicap varactor バラクタ 静電容量 capacitance 同調 選局 ブリッジ整流 bridge 全波整流 平滑 コンデンサ capacitor リプル ripple 逆接続 保護 リレー relay コイル 逆起電力 サージ surge フライバック flyback 還流ダイオード freewheel クリッパ clipper リミッタ limiter 照度 明るさ センサ 1n4007 1n5819 1n4733 特性曲線 電圧電流特性 iv curve 回路 circuit シミュレータ simulator 3d 立体 webgl',
+  },
+  {
     id: 'pid',
     c: '制御',
     t: 'PID制御',
@@ -675,7 +685,7 @@ const LIST = [
     t: 'LED',
     d: '電子と正孔が結びついて光が出るしくみを色と電圧を変えて確かめます',
     ic: 'ld',
-    r: ['colorcode', 'fluorescent-lamp', 'ir-remote', 'ac-adapter'],
+    r: ['diode', 'fluorescent-lamp', 'ir-remote', 'ac-adapter'],
     k: 'led 発光ダイオード light emitting diode ダイオード diode 半導体 semiconductor pn接合 pn junction p型 n型 電子 electron 正孔 ホール hole 再結合 recombination バンドギャップ band gap bandgap バンド図 band diagram エネルギー 光子 photon 発光層 活性層 active layer 順方向 逆方向 順電圧 forward voltage vf 電流制限抵抗 抵抗器 resistor 過電流 波長 wavelength 赤外線 infrared 紫外線 ultraviolet 赤色 黄色 緑色 青色 砲弾型 窒化ガリウム gan ingan algainp gaas ショックレー shockley 電圧電流特性 iv curve 電池 回路 circuit シミュレータ simulator webgl',
   },
   {
@@ -732,7 +742,7 @@ const LIST = [
     t: 'ACアダプタ',
     d: 'コンセントの 100 V を 5 V の直流に変えるしくみを確かめます',
     ic: 'ac',
-    r: ['outlet-voltage', 'led', 'battery', 'passive-combination'],
+    r: ['outlet-voltage', 'diode', 'battery', 'passive-combination'],
     k: 'ac アダプタ acアダプタ エーシーアダプタ ac adapter 電源アダプタ 充電器 charger usb 充電 電源 電源回路 power supply スイッチング電源 switching power supply smps フライバック flyback コンバータ converter ac-dc 交流 直流 100 v 5 v 整流 rectifier ブリッジ整流 bridge ダイオード diode 平滑 コンデンサ capacitor リプル ripple トランス transformer 変圧器 トランジスタ mosfet pwm デューティ duty フォトカプラ photocoupler optocoupler 帰還 フィードバック feedback 絶縁 isolation 定電圧ダイオード ツェナー zener ヒューズ fuse 基板 立体 3d webgl シミュレータ simulator',
   },
   {

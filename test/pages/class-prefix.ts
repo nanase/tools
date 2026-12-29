@@ -36,6 +36,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   demosaic: 'dm',
   'dft-dct': 'dct',
   dictionary: 'dc',
+  diode: 'dio',
   dns: 'dn',
   doppler: 'dop',
   'electric-guitar': 'eg',
