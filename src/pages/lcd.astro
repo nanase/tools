@@ -1,0 +1,94 @@
+---
+import Busy from '@components/Busy.astro';
+import Collapsible from '@components/Collapsible.astro';
+import FigureNotes from '@components/FigureNotes.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/lcd/style.css';
+import { PICS } from '../tools/lcd/pics';
+import { STEPS } from '../tools/lcd/steps';
+import Theory from '../tools/lcd/Theory.astro';
+
+const KINDS = [
+  ['mono', '2 色'],
+  ['color', 'カラー'],
+] as const;
+const FIGS = [
+  ['zoom', '画面の拡大'],
+  ['film', '偏光板をずらす'],
+] as const;
+const STAGES = [
+  ['0', '画面'],
+  ['1', '画素'],
+  ['2', '層'],
+  ['3', '分子'],
+] as const;
+const HELP = {
+  zoom: '液晶の画面の拡大。ホイールか＋・−キーで拡大・縮小、画面をクリックして拡大する位置を選択、層と分子はドラッグか左右の矢印キーで向きを変更',
+  film: '前の偏光板。ドラッグで移動、丸いつまみのドラッグか左右の矢印キーで回転',
+  lens: '偏光板の中心にある画素を前から見た拡大。分子の向きと光の振動',
+};
+---
+<ToolLayout id="lcd" note="層の厚さと分子の大きさは見やすい値に変えています。">
+  <Fragment slot="desc">液晶の画面を、分子が見える大きさまで拡大できます。電圧を変えると、分子の向きと画面の明るさが変わります。「解説」か図の中の名前を押すと、その部分の役目が表示されます。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="液晶の画面" fixed class="lcd-main">
+      <Seg slot="aux" id="lcd-kind" label="液晶の種類" choices={KINDS} value="color" nosave />
+      <Seg slot="aux" id="lcd-fig" label="図" choices={FIGS} value="zoom" nosave />
+      <div id="lcd-figs" class="edge edge-t">
+        <div class="lcd-fig" id="lcd-zoom" data-fig="zoom">
+          <canvas id="lcd-zoom-screen" data-gl></canvas>
+          <canvas id="lcd-zoom-layer" data-gl></canvas>
+          <canvas id="lcd-zoom-mol" data-gl></canvas>
+          <canvas id="lcd-zoom-ov" aria-hidden="true"></canvas>
+          <div class="lcd-hit" id="lcd-zoom-hit" tabindex="0" role="application" aria-label={HELP.zoom}></div>
+          <FigureNotes id="lcd-zoom-note" />
+          <Busy id="lcd-zoom-busy" text="読み込み中…" center />
+          <p class="lcd-msg" id="lcd-zoom-msg" role="status" hidden></p>
+        </div>
+        <div class="lcd-film" id="lcd-film" data-fig="film" hidden>
+          <div class="lcd-fig" id="lcd-film-fig">
+            <canvas id="lcd-film-screen" data-gl></canvas>
+            <canvas id="lcd-film-ov" aria-hidden="true"></canvas>
+            <div class="lcd-hit" id="lcd-film-hit" tabindex="0" role="application" aria-label={HELP.film}></div>
+          </div>
+          <canvas id="lcd-film-lens" role="img" aria-label={HELP.lens}></canvas>
+          <FigureNotes id="lcd-film-note" />
+          <Busy id="lcd-film-busy" text="読み込み中…" center />
+          <p class="lcd-msg" id="lcd-film-msg" role="status" hidden></p>
+        </div>
+      </div>
+      <div class="lcd-bar">
+        <div class="lcd-ctl lcd-long" data-fig="zoom"><label for="lcd-z">拡大</label><span class="sl"><input id="lcd-z" type="range" min="0" max="3" step="0.005" value="0" /></span></div>
+        <div class="lcd-ctl" data-fig="zoom"><Seg id="lcd-stage" label="拡大する段" choices={STAGES} value="0" nosave /></div>
+        <div class="lcd-ctl" data-fig="zoom"><label for="lcd-v">電圧</label><span class="sl"><input id="lcd-v" type="range" min="0" max="100" step="1" value="100" /></span><output id="lcd-vo" for="lcd-v">100%</output></div>
+        <div class="lcd-ctl" data-fig="film" hidden><label for="lcd-turn">偏光板の回転</label><span class="sl"><input id="lcd-turn" type="range" min="0" max="180" step="1" value="0" /></span><output id="lcd-turn-o" for="lcd-turn">0°</output></div>
+        <div class="lcd-ctl lcd-parts" data-fig="film" hidden>
+          <LedToggle id="lcd-cf" label="カラーフィルター" on />
+          <LedToggle id="lcd-volt" label="電圧" on />
+          <LedToggle id="lcd-rear" label="後ろの偏光板" on />
+          <LedToggle id="lcd-lamp" label="バックライト" on />
+        </div>
+        <div class="lcd-ctl" id="lcd-photo"><span>写真</span><Seg id="lcd-pic" label="写真" choices={PICS} value="autumn" /></div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ" class="lcd-how">
+      <HowSteps id="lcd-how" bleed steps={STEPS.map((s) => ({ ...s, fig: `<canvas role="img" aria-label="${s.h}"></canvas>`, anim: true }))} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/lcd/client';
+    </script>
+  </Fragment>
+</ToolLayout>

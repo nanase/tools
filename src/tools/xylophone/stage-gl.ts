@@ -2,7 +2,7 @@
 import { resizeCanvas } from '@lib/gfx/canvas';
 import { getGL2 } from '@lib/gfx/gl';
 import { programReady, startProgram } from '@lib/gfx/gl-program';
-import { ident, look, type M4, mul, norm, ortho, type P3, type Solid } from './solid';
+import { ident, look, type M4, mul, norm, ortho, type P3, type Solid } from '@lib/gfx/solid';
 
 export interface Mat {
   c: P3;
