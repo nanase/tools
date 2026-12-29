@@ -153,8 +153,8 @@ function names({ tags, w: W, h: H, slim, to }: Pane, now: readonly Part[], act: 
               [x - far, y],
             ];
     for (const [k, s, label, q, d] of [
-      ['up', '＋', '大きく', up, 1],
-      ['dn', '−', '小さく', down, -1],
+      ['more', '＋', '大きく', up, 1],
+      ['less', '−', '小さく', down, -1],
     ] as const) {
       tags.put(k, 'ohm-t-step', `<span>${s}</span>`, ...q, {
         label: `${nameOf(p)} の値を${label}`,
@@ -217,7 +217,8 @@ function wires({ tags, w: W, h: H, slim, unit, to }: Pane, act: Acts, jobs: Job[
     v = vert(p),
     [ox, oy] = v ? [slim ? 62 : 84, 0] : [0, slim ? 34 : 42],
     away = (q: Spot) => Math.hypot(q[0] - x, q[1] - y);
-  tags.block('sp', x, y, v ? 6 : (S.geo.dx * unit) / 2 - 8, v ? (S.geo.dy * unit) / 2 - 8 : 6);
+  /* 縦の導線は、図の端で値を横に置く幅がないので、値が重なってもよいことにする */
+  if (!v) tags.block('sp', x, y, (S.geo.dx * unit) / 2 - 8, 6);
   const cand = [1, -1]
     .flatMap((e) => around(x + ox * e, y + oy * e, slim ? 34 : 50, slim ? 20 : 28))
     .sort((a, b) => away(a) - away(b));
@@ -332,7 +333,7 @@ function currentLabels({ tags, w: W, h: H, slim, unit, to }: Pane, act: Acts, jo
       }
     cand.push(...around(cx, cy, slim ? 44 : 60, slim ? 34 : 44));
     const mark = colored(live, w),
-      word = slim ? (mark ? '' : '計') : w.i > 0 ? '入る' : '出る',
+      word = slim && mark ? '' : w.i > 0 ? '入る' : '出る',
       i = Math.abs(w.i),
       html = `${mark ? `<i style="background:${hue(w.id)}"></i>` : ''}${word && `<em>${word}</em>`}${slim && i < 1000 ? num(i) : amp(i)}`;
     /* 線のどちら側でもよい */
@@ -394,9 +395,10 @@ export function label(pane: Pane, act: Acts): void {
     const calm = slim && !!byId(S.spot);
     if (S.law === 'ohm') g = ohmLabels(pane, act, jobs);
     wires(pane, act, jobs);
-    zeros(pane, jobs);
     if (S.law === 'kcl') currentLabels(pane, act, jobs, calm);
     if (S.law === 'kvl') voltageLabels(pane, act, jobs, calm);
+    /* 法則の値を先に置く。0 V が先だと、値の場所がなくなる回路がある */
+    zeros(pane, jobs);
   }
   for (let k = 0; k < 3; k++) for (const f of jobs) f();
   if (!S.build) for (const k of slim ? ['i', 'd', 'V'] : ['i', 'd']) tags.yield(k);

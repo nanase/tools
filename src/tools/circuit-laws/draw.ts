@@ -1,18 +1,17 @@
 /** 法則の図（law-*.ts）で使う色と、SVG の部品。線と文字の見た目は style.css の .ohm-side にある */
 
 /** 部品ごとの色。回路の図の強調と、法則の図の線をそろえる */
-const HUE: Readonly<Record<string, string>> = {
-  E1: '#a9dc4a',
-  E2: '#62d6b4',
-  R1: '#ff9f57',
-  R2: '#5fc1ff',
-  R3: '#ff86b6',
-  R4: '#b79cff',
-  R5: '#e8d25c',
+const HUE: Readonly<Record<string, readonly string[]>> = {
+  E: ['#a9dc4a', '#62d6b4'],
+  R: ['#ff9f57', '#5fc1ff', '#ff86b6', '#b79cff', '#e8d25c'],
+  /* 導線 */
+  w: ['#c8d4df'],
 };
-/** 導線と、色を決めていない部品 */
-const PLAIN = '#c8d4df';
-export const hue = (id: string): string => HUE[id] ?? PLAIN;
+/** 番号の順に色を割り当て、足りなければ初めの色に戻る */
+export const hue = (id: string): string => {
+  const list = HUE[id[0]];
+  return list[(Number(id.slice(1)) - 1) % list.length];
+};
 export const VOLT = '#c6f07a';
 export const AMP = '#ffd84a';
 /** 基板の色。丸の縁に使う */

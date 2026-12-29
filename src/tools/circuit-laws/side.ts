@@ -14,7 +14,7 @@ export function sideFig(W: number, H: number): string {
     p = byId(S.pick);
   if (law === 'ohm' && pins && p) {
     const v = between(sol, ...pins);
-    if (v === null) return note(W, H, 'つながっていない 2 点');
+    if (v === null) return note(W, H - 24, '2 点がつながっていないため、') + note(W, H + 24, '電圧は決まりません。');
     return note(W, H - 60, '2 点の間の電圧') + text(W / 2, H / 2 + 10, `${num(v)} V`, 'Q');
   }
   const none = blank(law, S.parts, S.rings.length);

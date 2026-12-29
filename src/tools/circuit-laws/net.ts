@@ -164,3 +164,22 @@ export const between = (s: Sol, a: number, b: number): number | null =>
   s.comp[a] === s.comp[b] ? s.v[a] - s.v[b] : null;
 /** 端子につながる部品の数。3 つ以上なら分岐点 */
 export const degree = (parts: readonly Part[], n: number): number => parts.filter((p) => p.a === n || p.b === n).length;
+
+/** 導線だけでつながっているか */
+function wired(parts: readonly Part[], a: number, b: number): boolean {
+  const seen = new Set([a]);
+  for (const n of seen)
+    for (const p of parts) if (p.k === 'wire' && (p.a === n || p.b === n)) seen.add(p.a === n ? p.b : p.a);
+  return seen.has(b);
+}
+/**
+ * 端子 a と b が両端になる抵抗器。loose なら、導線の先の端子も両端とみなす。
+ * 並列の抵抗器では、端子がちょうど合う方、今まで見ていた cur の順に選ぶ
+ */
+export function across(parts: readonly Part[], a: number, b: number, cur: string, loose: boolean): Part | undefined {
+  const res = parts.filter((p) => p.k === 'res'),
+    find = (same: (m: number, n: number) => boolean): Part[] =>
+      res.filter((p) => (same(p.a, a) && same(p.b, b)) || (same(p.a, b) && same(p.b, a)));
+  const far = loose ? find((m, n) => wired(parts, m, n)) : [];
+  return find((m, n) => m === n)[0] ?? far.find((p) => p.id === cur) ?? far[0];
+}

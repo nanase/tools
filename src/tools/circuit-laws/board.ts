@@ -56,7 +56,7 @@ class Board extends Kit {
     for (let s = 14; s < l - 14; s += 9)
       this.stroke([f(s), f(Math.min(s + 4.5, l - 12))], 1.6, '#5c7a9c', this.under, false);
   }
-  /** 部品と、端子までの線。lit は電圧則で見ている部品で、色の面が下にある */
+  /** 部品と、端子までの線。lit なら ＋ と − のマークを離し、周りの色の面や選択の線と重ねない */
   add(p: Part, lit: boolean): void {
     const { g } = this,
       line = (n: number, u: Pt, v: Pt) => this.wire(`n${n}`, `M${u.join(' ')}L${v.join(' ')}`);
@@ -105,7 +105,7 @@ class Board extends Kit {
         const [a, b] = w.path,
           l = Math.hypot(b[0] - a[0], b[1] - a[1]) - 4,
           p = byId(w.id),
-          near = p?.a === n || p?.b === n;
+          near = p?.k !== 'wire' && (p?.a === n || p?.b === n);
         /* すぐ先が部品なら、部品の下まで伸ばす */
         return [w.d.join(), near && w.i > 0 ? Math.max(l, Math.min(38, l + 26)) : Math.max(Math.min(l, 74), 30)];
       }),
@@ -139,6 +139,8 @@ export function compose(frame: Frame): Board {
   const spot = build ? undefined : byId(S.spot);
   if (spot) b.stroke(ends(spot), 13, '#ffffff');
   const lit = new Set(steps.map((s) => s.p.id));
+  /* 組み替えで選んだ電池には、周りに選択の線が付く */
+  if (build && byId(S.cur)?.k === 'bat') lit.add(S.cur);
   for (const p of now) b.add(target(p), lit.has(p.id));
   const node = !build && law === 'kcl' ? S.node : -1;
   if (node >= 0) b.arrows(node);

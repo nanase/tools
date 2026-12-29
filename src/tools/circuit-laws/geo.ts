@@ -61,7 +61,7 @@ export function plan(parts: readonly Part[], { w, h, slim, build, warned }: Room
     /* 右端の列が 3 列目より手前なら、測った値がその部品の右に出る */
     right = (slim ? (build ? 80 : 74) : 82) + (!build && c1 < COLS - 1 ? 26 : 0),
     top = slim ? (named(r0) ? 57 : 44) : named(r0) ? 56 : 40,
-    bottom = (slim ? (named(ROWS - 1) ? 54 : 36) : named(ROWS - 1) ? 60 : 38) + (warned ? (slim ? 42 : 22) : 0);
+    bottom = (slim ? (named(r1) ? 54 : 36) : named(r1) ? 62 : 38) + (warned ? (slim ? 42 : 22) : 0);
   const [nx, ny] = [Math.max(1, c1 - c0), Math.max(1, r1 - r0)],
     geo = {
       dx: clamp((w / scale - left - right) / nx, 96, 210),

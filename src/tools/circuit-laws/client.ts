@@ -17,7 +17,7 @@ import { at, mid, NODES, type Pt, plan } from './geo';
 import { type Acts, label, type Pane, valueText } from './labels';
 import { spotAt } from './law-voltage';
 import { loops } from './loops';
-import { col, HOT, type Kind, type Part, row, solve } from './net';
+import { across, col, HOT, type Kind, type Part, row, solve } from './net';
 import { PRESETS } from './presets';
 import { sideFig } from './side';
 import { byId, currentOf, degreeOf, goal, hops, S } from './state';
@@ -218,7 +218,7 @@ function step(id: string, d: 1 | -1): void {
   if (n === now) return;
   if (p.k === 'res' && id === S.pick && !(S.was && S.was.t < 1.6))
     S.was = { r: now, v: Math.abs(S.sol.v[p.a] - S.sol.v[p.b]), i: Math.abs(currentOf(p)), t: 0 };
-  else if (S.was) S.was.t = 0;
+  else if (S.was && id === S.pick) S.was.t = 0;
   S.aim.set(id, n);
   /* 電池は、途中の半端な電圧で大きな電流が流れないように、すぐ変える */
   if (RM.matches || p.k === 'bat') {
@@ -260,8 +260,9 @@ function panel(): void {
     setText('#ohm-adj-val', valueText(p));
   }
   for (const b of tools) b.setAttribute('aria-pressed', String(kindOf(b) === S.hand));
-  setText('#ohm-do', S.hand[0] === '@' ? '＋ を押すか、ドラッグで移動' : '＋ を押すか、ドラッグで配置');
+  setText('#ohm-do', S.hand[0] === '@' ? '図の ＋ を押すか、ドラッグで移動' : '図の ＋ を押すか、ドラッグで配置');
   $('#ohm-lp').hidden = S.build || S.law !== 'ohm';
+  $('#ohm-ln').hidden = S.build || S.law !== 'kcl' || NODES.filter((n) => degreeOf(n) > 2).length < 2;
   $('#ohm-pick').hidden = !p;
   if (!p) return;
   setHtml('#ohm-pick-name', name);
@@ -315,9 +316,12 @@ function near(x: number, y: number, taken: boolean): Edge | null {
   return best;
 }
 const ghost = $('#ohm-ghost');
+/** 部品に触れている指がある。2 本目の指では動かさない */
+let held = false;
 /** 部品のドラッグ。id は回路から動かす部品で、一覧から出すなら null */
 function pull(e: PointerEvent, kind: Kind, id: string | null): void {
-  if (e.button || S.drag) return;
+  if (e.button || held) return;
+  held = true;
   const [x0, y0] = [e.clientX, e.clientY],
     ac = new AbortController(),
     show = () => {
@@ -354,6 +358,7 @@ function pull(e: PointerEvent, kind: Kind, id: string | null): void {
   };
   const end = (m: PointerEvent): void => {
     if (m.pointerId !== e.pointerId) return;
+    held = false;
     ac.abort();
     ghost.hidden = true;
     const d = S.drag;
@@ -378,6 +383,7 @@ for (const b of tools) {
     S.hand = kindOf(b);
     S.cur = '';
     panel();
+    scene();
     paint();
   });
 }
@@ -418,6 +424,7 @@ const acts: Acts = {
   hold(id) {
     Object.assign(S, { cur: id, hand: `@${id}` });
     panel();
+    scene();
     paint();
   },
   slot(e) {
@@ -435,25 +442,18 @@ function free(): [number, number] | null {
   if (!S.pins && p) S.pins = currentOf(p) >= 0 ? [p.a, p.b] : [p.b, p.a];
   return S.pins;
 }
-/** 導線だけでつながっているか */
-function wired(a: number, b: number): boolean {
-  const seen = new Set([a]);
-  for (const n of seen)
-    for (const p of S.parts) if (p.k === 'wire' && (p.a === n || p.b === n)) seen.add(p.a === n ? p.b : p.a);
-  return seen.has(b);
-}
-/** 抵抗器の両端に当たったら、その抵抗器のオームの法則に戻す */
-function settle(): void {
+/** 抵抗器の両端に当たったら、その抵抗器のオームの法則に戻す。loose なら、導線の先の端子も両端とみなす */
+function settle(loose: boolean): void {
   if (!S.pins) return;
   const [a, b] = S.pins,
-    p = S.parts.find((q) => q.k === 'res' && ((wired(q.a, a) && wired(q.b, b)) || (wired(q.a, b) && wired(q.b, a))));
+    p = across(S.parts, a, b, S.pick, loose);
   if (p && S.sol.v[a] >= S.sol.v[b]) Object.assign(S, { pick: p.id, cur: p.id, pins: null });
   panel();
 }
 const terminals = (): number[] => [...new Set(S.parts.flatMap((p) => [p.a, p.b]))];
 fig.addEventListener('pointerdown', (e) => {
   const k = keyOf(e);
-  if (!k.startsWith('pin') || !free()) return;
+  if (e.button || S.hold || !k.startsWith('pin') || !free()) return;
   const r = fig.getBoundingClientRect();
   S.hold = { k: k === 'pin1' ? 1 : 0, x: e.clientX - r.left, y: e.clientY - r.top };
   fig.setPointerCapture(e.pointerId);
@@ -461,7 +461,7 @@ fig.addEventListener('pointerdown', (e) => {
 });
 fig.addEventListener('pointermove', (e) => {
   const { hold, pins } = S;
-  if (!hold || !pins) return;
+  if (!hold || !pins || !fig.hasPointerCapture(e.pointerId)) return;
   const r = fig.getBoundingClientRect();
   [hold.x, hold.y] = [e.clientX - r.left, e.clientY - r.top];
   const away = (n: number): number => {
@@ -471,13 +471,12 @@ fig.addEventListener('pointermove', (e) => {
   pins[hold.k] = terminals().reduce((a, b) => (away(b) < away(a) ? b : a));
   paint();
 });
-for (const ev of ['pointerup', 'pointercancel'] as const)
-  fig.addEventListener(ev, () => {
-    if (!S.hold) return;
-    S.hold = null;
-    settle();
-    paint();
-  });
+fig.addEventListener('lostpointercapture', () => {
+  if (!S.hold) return;
+  S.hold = null;
+  settle(true);
+  paint();
+});
 const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -500,7 +499,8 @@ fig.addEventListener('keydown', (e) => {
     .filter((m) => ahead(m) > 0)
     .sort((a, b) => away(a) - away(b))[0];
   if (next !== undefined) pins[i] = next;
-  settle();
+  /* 導線の先も両端とみなすと、導線を越えて進めない */
+  settle(false);
   paint();
 });
 

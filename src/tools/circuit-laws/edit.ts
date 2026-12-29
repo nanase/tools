@@ -50,7 +50,7 @@ type Row = readonly [id: string, k: Kind, a: number, b: number, v: number];
 export const pack = (parts: readonly Part[]): Row[] => parts.map(({ id, k, a, b, v }) => [id, k, a, b, v]);
 /** 保存した形を部品に戻す。形が違えば null */
 export function unpack(raw: unknown): Part[] | null {
-  if (!Array.isArray(raw) || !raw.length) return null;
+  if (!Array.isArray(raw)) return null;
   const parts: Part[] = [];
   for (const q of raw) {
     if (!Array.isArray(q) || q.length !== 5) return null;

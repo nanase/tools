@@ -1,5 +1,5 @@
 /** オームの法則の図。電圧と電流のグラフで、抵抗が線の傾きを決める */
-import { AMP, BOARD, ceil, dot, equals, equation, head, hue, path, shown, text, VOLT } from './draw';
+import { AMP, BOARD, ceil, dot, equals, equation, head, hue, path, shown, text, tsym, VOLT } from './draw';
 import { amp, num } from './format';
 
 export interface Point {
@@ -26,7 +26,7 @@ export function ohmFig(W: number, H: number, id: string, now: Point, was: Point 
     g += text(X(v), y0 + 17, num(v, 0), 't') + text(x0 - 8, Y(i) + 4, num(i, 0), 't', 'end');
   }
   g += path(`M${x0} ${y1 - 8}V${y0}H${x1 + 8}`, 'ax');
-  g += text(x1 + 6, y0 - 8, '電圧 [V]', 'c', 'end') + text(x0 + 8, y1 - 2, '電流 [mA]', 'c', 'start');
+  g += text(x1 + 6, y0 - 8, '電圧 [V]', 'c', 'end') + text(x0 + 8, y1 - 8, '電流 [mA]', 'c', 'start');
   /** 抵抗 r の線がグラフの端に届く点 */
   const tip = (r: number): readonly [v: number, i: number] => (vm / r <= im ? [vm, vm / r] : [im * r, im]);
   const line = (r: number, c: string, stroke = '') => path(`M${x0} ${y0}L${X(tip(r)[0])} ${Y(tip(r)[1])}`, c, stroke);
@@ -47,8 +47,16 @@ export function ohmFig(W: number, H: number, id: string, now: Point, was: Point 
   }
   g += line(now.r, 'ry', hue(id));
   const [v, i] = tip(now.r),
-    flat = vm / now.r <= im;
-  g += text(X(v) + (flat ? 0 : 10), Y(i) + (flat ? -10 : 14), `${now.r} kΩ`, 'n', flat ? 'end' : 'start', hue(id));
+    /* 右に書く幅がなければ、線の先の上に書く */
+    over = X(v) + 110 > W;
+  g += text(
+    X(v) + (over ? 0 : 10),
+    Y(i) + (over ? -8 : 14),
+    `${tsym(id)} ${now.r} kΩ`,
+    'n',
+    over ? 'end' : 'start',
+    hue(id),
+  );
   g += path(`M${X(now.v)} ${y0}V${Y(now.i)}`, 'gv') + path(`M${X(now.v)} ${Y(now.i)}H${x0}`, 'gi');
   g += dot(X(now.v), Y(now.i), 8, '#fff', BOARD, 3);
   return (
