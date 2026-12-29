@@ -73,6 +73,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   kalman: 'kl',
   karnaugh: 'km',
   laplace: 'lap',
+  lcd: 'lcd',
   led: 'ld',
   lens: 'mp',
   'list-queue-stack': 'ls',

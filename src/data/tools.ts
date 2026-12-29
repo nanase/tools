@@ -183,7 +183,7 @@ const LIST = [
     t: 'アナログテレビ',
     d: '電波の強さや受像機のつまみを変えて映りの乱れを試します',
     ic: 'tv',
-    r: ['am-radio', 'fm-radio', 'rolling-shutter', 'color-space'],
+    r: ['am-radio', 'lcd', 'rolling-shutter', 'color-space'],
     k: 'analog tv television テレビ アナログテレビ アナログ放送 地上波 放送 broadcast 受像機 ブラウン管 crt cathode ray tube 電子ビーム electron beam 走査線 scanning line 走査 飛び越し走査 インターレース interlace フィールド field フレーム frame ntsc 映像信号 コンポジット composite video 輝度 luma 色信号 色差 chroma 副搬送波 subcarrier カラーバースト color burst yiq 同期 sync 水平同期 垂直同期 horizontal vertical hold 砂嵐 snow static 雑音 noise ゴースト ghost マルチパス multipath 反射波 色合い tint hue 白黒 残像 残光 停波 地デジ 映像 動画 video vhf uhf',
   },
   {
@@ -955,8 +955,18 @@ const LIST = [
     t: '偏光',
     d: '偏光板を回して消える光と残る光を見比べます',
     ic: 'pol',
-    r: ['prism-lens', 'halo', 'raytracing', 'analog-tv'],
+    r: ['prism-lens', 'lcd', 'raytracing', 'analog-tv'],
     k: 'polarization polarisation 偏光 偏光板 偏光フィルター polarizer polarizing filter cpl pl フィルター 偏光サングラス sunglasses 直線偏光 linear 円偏光 circular 楕円偏光 elliptical 透過軸 transmission axis マリュスの法則 malus ブリュースター角 brewster angle 反射 reflection フレネル fresnel 水面 water ショーウィンドウ ガラス glass 青空 blue sky レイリー散乱 rayleigh scattering 液晶 lcd liquid crystal tn 画素 pixel 複屈折 birefringence 波長板 wave plate 位相差 retardation セロハンテープ tape 旋光 optical rotation 3d 映画 立体映画 めがね glasses 振動 電場 electric field 横波 transverse wave ジョーンズ行列 jones matrix カメラ camera webgl',
+  },
+  {
+    id: 'lcd',
+    c: '光学',
+    s: ['電気'],
+    t: '液晶',
+    d: '液晶の分子の向きを変えて画面に絵を映します',
+    ic: 'lcd',
+    r: ['polarization', 'color-space', 'analog-tv', 'fluorescent-lamp'],
+    k: 'lcd liquid crystal display 液晶 液晶ディスプレイ 液晶画面 液晶パネル ディスプレイ モニタ monitor テレビ スマートフォン 電卓 時計 デジタル時計 7セグメント seven segment セグメント tn ips va ねじれネマティック twisted nematic in-plane switching ネマティック nematic 5cb 分子 配向 配向膜 偏光 偏光板 polarizer 画素 ピクセル pixel サブピクセル 副画素 subpixel カラーフィルター color filter ブラックマトリクス black matrix バックライト backlight 反射板 reflector 透明電極 ito tft 薄膜トランジスタ thin film transistor アクティブマトリクス active matrix 電圧 しきい値 応答速度 視野角 コントラスト contrast 複屈折 birefringence ジョーンズ行列 jones matrix 拡大 顕微鏡 webgl',
   },
   {
     id: 'focusing-mask',
