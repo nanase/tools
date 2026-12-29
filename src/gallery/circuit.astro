@@ -5,12 +5,23 @@
  */
 import CircuitBoard from '@components/CircuitBoard.astro';
 import Panel from '@components/Panel.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import Nav from './Nav.astro';
+
+const ITEMS = [
+  { v: '1', name: '回路 1', note: '1 行の説明' },
+  { v: '2', name: '回路 2', note: '1 行の説明' },
+];
 ---
 <SiteLayout title="部品の見本: 立体の回路図" description="立体の回路図の部品を並べた見本">
   <Nav current="circuit" />
-  <Panel hid="hd-board" title="視点を回せる図（CircuitBoard）">
+  <Panel hid="hd-board" title="視点を回せる図（CircuitBoard・cb-bar）" fixed>
+    <div slot="aux" class="cb-bar">
+      <Seg id="view" label="場面" nosave choices={[['a', '場面 A'], ['b', '場面 B']]} value="a" />
+      <PickMenu id="pick" label="回路" text="回路 1" items={ITEMS} value="1" />
+    </div>
     <CircuitBoard id="board" label="立体の回路図の部品" class="edge" />
   </Panel>
   <Panel hid="hd-fixed" title="視点を固定した図（fixed）">
@@ -22,9 +33,12 @@ import Nav from './Nav.astro';
   </style>
   <script>
     import { initGallery } from './client';
+    import { $ } from '@lib/ui/dom';
+    import { PickMenu } from '@lib/ui/pick-menu';
     import { drawBoards } from './circuit';
 
     initGallery();
     drawBoards();
+    new PickMenu($('#pick'), () => {});
   </script>
 </SiteLayout>
