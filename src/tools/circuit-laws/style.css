@@ -1,4 +1,195 @@
 /* 電圧と電流の法則のページ */
+/* 見出しの行の操作。並びの位置と重なりの順は styles/circuit-board.css の .cb-bar が決める */
+.ohm-bar .seg button{min-height:38px;padding-inline:14px}
+.ohm-bar .chip{min-width:92px;min-height:44px}
+.ohm-bar .chip.ohm-fin{border-color:var(--ink);background:var(--ink);color:var(--surface)}
+.ohm-bar .pk-b{justify-content:space-between;min-width:146px;min-height:44px}
+/* 組み替え中は法則を選べない。ボタンが動かないように場所は残す */
+.ohm-bar .ohm-off{visibility:hidden}
+
+/* 図。左に回路、右に法則の図か組み替えの部品。色はテーマで変えない */
+.ohm-lab{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.62fr);height:clamp(440px,calc(100dvh - 312px),600px);overflow:hidden;background:#1c3a5e;color:#f3f7fa}
+#ohm-rig{min-width:0;user-select:none;-webkit-user-select:none}
+.ohm-lines,.ohm-tags,.ohm-lap{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ohm-lines{fill:none;stroke:#c6f07a;stroke-width:2.5}
+.ohm-lap{fill:#fff;stroke:#1c3a5e;stroke-width:3}
+.ohm-nogl :is(.ohm-lines,.ohm-tags,.ohm-lap,.ohm-msg){display:none}
+.ohm-fail{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;font-size:14px;line-height:1.6;text-align:center}
+.ohm-fail:empty{display:none}
+/* 大きすぎる電流のメッセージ。大きさは labels.ts と geo.ts でも使う */
+.ohm-msg{position:absolute;inset:auto 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px;margin:0;padding:6px 10px;background:#7a2417;color:#fff;font:500 14px/1.6 var(--sans);pointer-events:none}
+
+/* 値を変える行（スマートフォン） */
+.ohm-adj{display:none}
+.ohm-adj.ohm-off>*{visibility:hidden}
+.ohm-val{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.ohm-val output{min-width:76px;text-align:center;font:600 17px/1 var(--mono)}
+:is(.ohm-pick,.ohm-adj) :is(i,sub){font-family:var(--math)}
+:is(.ohm-pick,.ohm-adj) i{font-size:20px;font-style:italic}
+:is(.ohm-pick,.ohm-adj) sub{font-size:13px}
+:is(.ohm-pick,.ohm-adj) button{flex:1;height:44px;border:1.5px solid #ffffff59;border-radius:8px;background:#1c3a5e;color:#f3f7fa;font:600 14.5px/1 var(--sans);cursor:pointer}
+.ohm-val button{flex:none;width:44px;font-size:20px}
+:is(.ohm-pick,.ohm-adj) button:hover{border-color:#fff}
+.ohm-lab button:focus-visible{outline:2px solid #ffa56e;outline-offset:2px}
+
+/* 組み替えの部品 */
+.ohm-side-w{position:relative;min-width:0;border-left:1px solid #ffffff26}
+.ohm-side{position:absolute;inset:0;width:100%;height:100%}
+.ohm-pal{display:none}
+.ohm-build .ohm-side{display:none}
+.ohm-build .ohm-pal{display:grid;align-content:start;gap:14px;height:100%;padding:72px 22px 16px}
+.ohm-pal p{margin:0;text-align:center;font:600 15px/1.6 var(--sans)}
+.ohm-kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ohm-kinds button{display:grid;justify-items:center;gap:4px;padding:12px 6px 10px;border:1.5px solid #ffffff38;border-radius:10px;background:#13263d;color:#f3f7fa;font:600 14px/1.4 var(--sans);cursor:grab;touch-action:none}
+.ohm-kinds button[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px #fff;background:#24476f}
+:is(.ohm-pal,.ohm-ghost) svg{width:84px;height:48px;fill:none}
+.ohm-pick{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px 14px;padding:12px 14px;border-radius:10px;background:#13263d}
+.ohm-pick p{text-align:left;font-size:16px}
+.ohm-acts{grid-column:1/-1;display:flex;gap:8px}
+.ohm-pal .ohm-drop{display:none}
+.ohm-drag .ohm-pal>*{visibility:hidden}
+.ohm-drag .ohm-pal .ohm-drop{visibility:visible;position:absolute;inset:12px;display:grid;place-items:start center;padding-top:26px;border:2px dashed #ff9d86;border-radius:12px;color:#ffd8c9}
+.ohm-out .ohm-pal .ohm-drop{background:#7a2c1c80;border-style:solid}
+.ohm-ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;filter:drop-shadow(0 4px 6px #0009)}
+
+/* 図の上のラベルとボタン */
+.ohm-tags{overflow:hidden}
+.ohm-tags>*{position:absolute;left:0;top:0;white-space:nowrap}
+.ohm-tags button{pointer-events:auto;padding:0;border:0;background:none;color:#f3f7fa;cursor:pointer}
+.ohm-tags button:focus-visible{border-radius:8px}
+.ohm-t-name{display:grid;justify-items:center;align-items:center;min-width:44px;min-height:44px;font:600 20px/1.25 var(--mono)}
+.ohm-t-name b{height:28px;font-weight:400;font-size:22px;line-height:1.35}
+.ohm-t-name :is(i,sub){font-family:var(--math)}
+.ohm-t-name i{font-style:italic}
+.ohm-t-name sub{font-size:.68em}
+button.ohm-t-name span{border-bottom:1.5px dotted #ffffff80}
+button.ohm-t-name:hover span,.ohm-t-name.ohm-on span{border-bottom-color:transparent;border-radius:5px;background:#0f2136;box-shadow:-4px 0 0 #0f2136,4px 0 0 #0f2136}
+.ohm-tags .ohm-t-row{display:flex;gap:10px}
+.ohm-t-step span{display:grid;place-items:center;width:44px;height:44px;border:1.5px solid #ffffff59;border-radius:8px;background:#13263d;font:600 20px/1 var(--sans)}
+.ohm-t-step:hover span{border-color:#fff;background:#0c1a2c}
+.ohm-t-body{width:56px;height:110px}
+.ohm-t-body.ohm-lie{width:110px;height:56px}
+.ohm-t-body span{display:block;width:100%;height:100%;border-radius:12px}
+.ohm-t-body:hover span{box-shadow:0 0 0 2px #ffffff80}
+.ohm-tags :is(.ohm-t-node,.ohm-t-loop,.ohm-t-pin,.ohm-t-wire,.ohm-t-add,.ohm-t-has,.ohm-t-to){display:grid;place-items:center}
+.ohm-t-node{width:48px;height:48px}
+.ohm-t-node span{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 2.5px #ffffffb0}
+.ohm-t-node[aria-pressed="true"] span{box-shadow:none}
+.ohm-t-loop{height:48px}
+.ohm-t-loop span{display:flex;align-items:center;gap:4px;height:36px;padding:0 13px 0 9px;border-radius:18px;background:#13263d;font:600 15px/1 var(--sans);box-shadow:0 0 0 1.5px #ffffff59}
+.ohm-t-loop[aria-pressed="true"] span{background:#fff;color:#1c3a5e}
+:is(.ohm-t-node,.ohm-t-loop):hover span{box-shadow:0 0 0 3px #fff}
+.ohm-t-loop svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ohm-t-loop .ohm-flip{transform:scaleX(-1)}
+.ohm-t-num{padding:1px 8px;border-radius:6px;background:#0f2136;font:700 17px/1.55 var(--mono)}
+.ohm-t-num em{margin-right:6px;color:#c3d0dc;font:600 .82em/1 var(--sans)}
+.ohm-t-num i{display:inline-block;width:11px;height:11px;margin-right:6px;border-radius:3px}
+.ohm-t-num:is(.ohm-t-meas,.ohm-t-spot){color:#c6f07a;line-height:1.4;text-align:center}
+:is(.ohm-t-meas,.ohm-t-spot) em{display:block;margin:0;color:#ffd84a;font:inherit}
+.ohm-t-spot{border:1.5px solid #fff}
+.ohm-t-spot small{color:#c3d0dc;font:500 .76em var(--sans)}
+.ohm-t-full{background:#7a2c1c;font:600 14px/1.8 var(--sans)}
+.ohm-t-zero{padding:0 6px;border-radius:5px;background:#8796a6;color:#0f2136;font:700 13px/1.45 var(--mono)}
+.ohm-tags .ohm-t-pin{width:44px;height:44px;cursor:grab;touch-action:none}
+.ohm-t-pin span{width:18px;height:18px;border:2.5px solid #fff;border-radius:50%;background:#e2473a}
+.ohm-t-pin1 span{background:#14181c}
+.ohm-t-pin:hover span{box-shadow:0 0 0 4px #ffffff40}
+.ohm-t-wire.ohm-lie{height:44px}
+.ohm-t-wire.ohm-up{width:44px}
+.ohm-t-wire span{display:block;border-radius:9px}
+.ohm-t-wire.ohm-lie span{width:100%;height:18px}
+.ohm-t-wire.ohm-up span{width:18px;height:100%}
+.ohm-t-wire:hover span{box-shadow:0 0 0 2px #ffffffa0}
+/* 組み替え中の、空いている場所と部品 */
+.ohm-t-add{width:64px;height:64px}
+.ohm-t-add span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#1c3a5e;box-shadow:0 0 0 1.5px #8fb0d2;color:#c9d9e8;font:600 18px/1 var(--sans)}
+.ohm-t-add.ohm-can span{box-shadow:0 0 0 2.5px #ffd84a;color:#ffd84a}
+.ohm-tags .ohm-t-has{cursor:grab;touch-action:none}
+:is(.ohm-t-has,.ohm-t-to).ohm-up{width:56px;height:116px}
+:is(.ohm-t-has,.ohm-t-to).ohm-lie{width:116px;height:56px}
+:is(.ohm-t-has,.ohm-t-to) span{display:block;width:100%;height:100%;border-radius:10px}
+:is(.ohm-t-add,.ohm-t-has):hover span{box-shadow:0 0 0 3px #ffffffa0}
+.ohm-t-has.ohm-sel span{box-shadow:0 0 0 3px #fff}
+.ohm-t-has.ohm-src span{box-shadow:0 0 0 2px #ffffff50}
+.ohm-t-to span{box-shadow:0 0 0 3.5px #ffd84a}
+
+/* 一時停止と凡例 */
+.ohm-foot{display:flex;align-items:center;gap:8px 16px;min-height:44px;margin-top:10px}
+.ohm-foot .tp-pp{flex:none;width:44px;height:44px}
+.ohm-lg{display:flex;flex-wrap:wrap;gap:2px 18px;margin:0;color:var(--ink-2);font-size:13.5px;line-height:1.6}
+.ohm-lg span{display:flex;align-items:center;gap:6px}
+.ohm-lg i{border-radius:50%}
+.ohm-lv i{width:52px;height:6px;border-radius:3px;background:linear-gradient(90deg,#8796a6,#b2e84c)}
+.ohm-li i{width:10px;height:10px;background:#ffd84a;box-shadow:0 0 0 1px #5a4300}
+.ohm-lp i{width:12px;height:12px;border:2px solid #fff;background:#e2473a;box-shadow:0 0 0 1px #5c6670}
+.ohm-lp i+i{margin-left:-2px;background:#14181c}
+
+/* 法則の図の文字と線（draw.ts） */
+.ohm-side text{fill:#f3f7fa;font:600 17px var(--mono)}
+.ohm-side path{fill:none}
+.ohm-side .ohm-f-h{font:700 18px var(--sans)}
+.ohm-side .ohm-f-s{fill:#c3d0dc;font:500 15px var(--sans)}
+.ohm-side .ohm-f-n{stroke:#1c3a5e;stroke-width:6;paint-order:stroke}
+.ohm-side .ohm-f-c{fill:#c3d0dc;font:500 13px var(--sans)}
+.ohm-side .ohm-f-t{fill:#a9bac8;font:500 12.5px var(--mono)}
+.ohm-side .ohm-f-v{font-size:20px;font-weight:700}
+.ohm-side .ohm-f-q{font-size:19px;font-weight:700}
+.ohm-side .ohm-f-o{fill:#b9c7d5}
+.ohm-side .ohm-f-Q{fill:#c6f07a;font-size:40px;font-weight:700}
+.ohm-side .ohm-f-y{font-size:19px;font-weight:400}
+.ohm-side :is(.ohm-f-m,.ohm-f-b){font-family:var(--math)}
+.ohm-side .ohm-f-m{font-style:italic}
+.ohm-side .ohm-f-b{font-size:.68em}
+.ohm-side .ohm-f-gr{stroke:#ffffff1c;stroke-width:1}
+.ohm-side .ohm-f-ax{stroke:#ffffff8c;stroke-width:1.5}
+.ohm-side .ohm-f-wa{stroke:#ffffff70;stroke-width:2;stroke-dasharray:4 6}
+.ohm-side .ohm-f-ry{stroke-width:4;stroke-linecap:round}
+.ohm-side .ohm-f-gv{stroke:#c6f07a;stroke-width:3}
+.ohm-side .ohm-f-gi{stroke:#ffd84a;stroke-width:3}
+.ohm-side .ohm-f-wl{stroke:#c8d4df;stroke-width:4;stroke-linecap:round}
+.ohm-side .ohm-f-hl{stroke-width:5;stroke-linecap:round}
+
+@media (--not-pc){
+  /* 法則は見出しの行の下に、幅いっぱいに置く */
+  .ohm-bar .seg{order:1;display:flex;width:100%}
+  .ohm-bar .seg button{flex:1;min-height:40px;padding-inline:4px}
+  .ohm-bar .ohm-off{display:none}
+  .ohm-lab{grid-template-columns:minmax(0,1fr);grid-template-rows:296px 52px 244px;height:auto}
+  .ohm-build{grid-template-rows:312px 280px}
+  .ohm-lab:not(.ohm-build) .ohm-adj{display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#13263d}
+  .ohm-adj p{margin:0;font:600 15px/1.4 var(--sans)}
+  .ohm-side-w{border-top:1px solid #ffffff26;border-left:0}
+  .ohm-foot{gap:8px 12px}
+  .ohm-lg{gap:2px 12px;font-size:12.5px}
+  .ohm-lv i{width:36px}
+  .ohm-msg{padding:4px 8px;font-size:12.5px}
+  .ohm-t-name{font-size:14px}
+  .ohm-t-name b{height:21px;font-size:17px;line-height:1.2}
+  .ohm-t-num{padding:0 5px;font-size:13.5px}
+  .ohm-t-num i{width:9px;height:9px;margin-right:4px}
+  .ohm-t-num em{margin-right:3px}
+  .ohm-t-zero{padding:0 4px;font-size:11.5px}
+  .ohm-t-body{width:44px;height:74px}
+  .ohm-t-body.ohm-lie{width:74px;height:44px}
+  .ohm-t-loop span{gap:2px;height:30px;padding:0 9px 0 6px;font-size:13px}
+  .ohm-t-loop svg{width:17px;height:17px}
+  .ohm-t-pin span{width:16px;height:16px}
+  .ohm-t-add{width:48px;height:48px}
+  :is(.ohm-t-has,.ohm-t-to).ohm-up{width:44px;height:84px}
+  :is(.ohm-t-has,.ohm-t-to).ohm-lie{width:84px;height:44px}
+  .ohm-t-has.ohm-up span{width:38px;margin:0 auto}
+  .ohm-side text{font-size:14.5px}
+  .ohm-side .ohm-f-h{font-size:16px}
+  .ohm-side .ohm-f-s{font-size:13.5px}
+  .ohm-side :is(.ohm-f-v,.ohm-f-q,.ohm-f-y){font-size:16px}
+  .ohm-build .ohm-pal{gap:8px;padding:16px 14px 10px}
+  .ohm-pal p{font-size:13.5px}
+  .ohm-kinds{gap:7px}
+  .ohm-kinds button{gap:0;padding:4px 4px 6px}
+  .ohm-pick{gap:6px 10px;padding:7px 10px}
+  .ohm-pal svg{width:62px;height:36px}
+}
+
 /* しくみの図 */
 .ohm-how{--hi:#74ae22;--lo:#8b979f;--cur:#d99a12;--r1:#e07a2f;--r2:#2f8fd0;--r3:#9a7de0;--bad:#d8402e}
 .ohm-how svg{max-width:228px}

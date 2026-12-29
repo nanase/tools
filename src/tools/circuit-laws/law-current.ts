@@ -1,19 +1,19 @@
 /** 電流則の図。分岐点の拡大で、矢印の幅が電流に比例する */
 import { area, BOARD, ceil, equals, equation, head, hue, INK, shown, type Term, text } from './draw';
 import { amp, num } from './format';
+import type { Pt } from './geo';
 
-type Vec = readonly [x: number, y: number];
 /** 分岐点から出る線。d は向き、i は流れ込む電流（流れ出すなら負）[mA] */
 export interface Arm {
   id: string;
-  d: Vec;
+  d: Readonly<Pt>;
   i: number;
 }
 /** 入る線から出る線への流れ。w は幅、pts は中心線 */
 export interface Stream {
   color: string;
   w: number;
-  pts: Vec[];
+  pts: Pt[];
 }
 /** これより小さい電流は、表示すると 0.00 になるので描かない */
 const SHOW = 5e-4;
@@ -26,12 +26,12 @@ const BEND = 9;
  * 流れ込む電流を流れ出す線へ割り当てる。per は 1 mA の幅、len は線の長さ。
  * 向きの順に隣どうしを組み合わせるので、流れは交わらない
  */
-export function streams(c: Vec, arms: readonly Arm[], per: number, len: (a: Arm) => number): Stream[] {
+export function streams(c: Pt, arms: readonly Arm[], per: number, len: (a: Arm) => number): Stream[] {
   const flow = pair(arms),
     side = offsets(arms, flow, per),
     split = arms.filter(outward).length > 1;
   return flow.map((q) => {
-    const at = (a: Arm, t: number): Vec => {
+    const at = (a: Arm, t: number): Pt => {
       const e = side.get(q)?.get(a) ?? 0;
       return [c[0] + a.d[0] * t - a.d[1] * e, c[1] + a.d[1] * t + a.d[0] * e];
     };
@@ -90,10 +90,10 @@ function offsets(arms: readonly Arm[], flow: readonly Flow[], per: number): Map<
   return out;
 }
 /** 直角に曲がる流れの、丸めた角 */
-function corner(u: Vec, v: Vec, da: Vec, db: Vec): Vec[] {
-  const m: Vec = da[0] ? [v[0], u[1]] : [u[0], v[1]],
-    p: Vec = [m[0] + da[0] * BEND, m[1] + da[1] * BEND],
-    q: Vec = [m[0] + db[0] * BEND, m[1] + db[1] * BEND];
+function corner(u: Pt, v: Pt, da: Readonly<Pt>, db: Readonly<Pt>): Pt[] {
+  const m: Pt = da[0] ? [v[0], u[1]] : [u[0], v[1]],
+    p: Pt = [m[0] + da[0] * BEND, m[1] + da[1] * BEND],
+    q: Pt = [m[0] + db[0] * BEND, m[1] + db[1] * BEND];
   return Array.from({ length: 7 }, (_, k) => {
     const s = k / 6,
       mix = (i: 0 | 1) => (1 - s) ** 2 * p[i] + 2 * s * (1 - s) * m[i] + s * s * q[i];
@@ -101,7 +101,7 @@ function corner(u: Vec, v: Vec, da: Vec, db: Vec): Vec[] {
   });
 }
 /** まっすぐ抜ける流れ。横のずれが違うときは、なめらかに寄せる */
-function ease(u: Vec, v: Vec, d: Vec): Vec[] {
+function ease(u: Pt, v: Pt, d: Readonly<Pt>): Pt[] {
   return Array.from({ length: 9 }, (_, k) => {
     const s = k / 8,
       e = s * s * (3 - 2 * s),
@@ -131,7 +131,7 @@ export function currentFig(W: number, H: number, arms: readonly Arm[]): string {
     per = thick / ceil(total, [3, 6, 12, 24, 60]),
     R = Math.min(W * (big ? 0.24 : 0.29), ups && downs ? room / 2 - 4 : room - thick / 2 - 10),
     /* 上か下の一方にしか線がなければ、線のある側を広く取る */
-    c: Vec = [W / 2, 62 + room / 2 + (ups === downs ? 0 : ((ups ? 1 : -1) * (R - thick / 2)) / 2)];
+    c: Pt = [W / 2, 62 + room / 2 + (ups === downs ? 0 : ((ups ? 1 : -1) * (R - thick / 2)) / 2)];
   const flows = streams(c, arms, per, (a) => R - (a.i < 0 ? 15 : 0)).map(
     (s) =>
       `<polyline points="${s.pts.map((p) => p.map((v) => v.toFixed(1)).join()).join(' ')}" fill="none" stroke="${s.color}" stroke-width="${Math.max(1, s.w - 1.5).toFixed(1)}" stroke-linejoin="round"/>`,

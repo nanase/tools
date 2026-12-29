@@ -1,0 +1,66 @@
+---
+/** 回路の図と、横（スマートフォンでは下）の法則の図・組み替えの部品。動作は client.ts */
+import CircuitBoard from '@components/CircuitBoard.astro';
+import Panel from '@components/Panel.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import { PRESETS } from './presets';
+
+const LAWS = [
+  ['ohm', 'オームの法則'],
+  ['kcl', '電流則'],
+  ['kvl', '電圧則'],
+] as const;
+/** 組み替えで置ける部品と、その絵 */
+const KINDS = [
+  ['wire', '導線', '<path d="M4 16H52" stroke="#a9dc4a" stroke-width="5"/>'],
+  [
+    'res',
+    '抵抗器',
+    '<path d="M2 16H54" stroke="#c6ced4" stroke-width="2.5"/><rect x="13" y="7.5" width="30" height="17" rx="7" fill="#dfb888"/><path d="M20 8v16" stroke="#c8322a" stroke-width="3.5"/><path d="M26.5 8v16" stroke="#1d1d1d" stroke-width="3.5"/><path d="M36 8v16" stroke="#c9a23a" stroke-width="3"/>',
+  ],
+  [
+    'bat',
+    '電池',
+    '<rect x="5" y="8" width="42" height="16" rx="2" fill="#d59a3f"/><rect x="5" y="8" width="15" height="16" rx="2" fill="#23282e"/><rect x="47" y="12.5" width="4" height="7" fill="#c6ced4"/><path d="M36 16h7M39.5 12.5v7" stroke="#3a2500" stroke-width="2"/>',
+  ],
+] as const;
+---
+<Panel hid="hd-fig" title="回路" fixed>
+  <div slot="aux" class="cb-bar ohm-bar">
+    <Seg id="ohm-law" label="法則" choices={LAWS} value="ohm" />
+    <button type="button" class="chip" id="ohm-make">組み替え</button>
+    <PickMenu id="ohm-net" label="回路" text="直列と並列" items={PRESETS} value="mix" />
+  </div>
+  <div class="ohm-lab edge edge-t" id="ohm-lab">
+    <CircuitBoard id="ohm-rig" label="回路図。配線の色は電圧、黄色い粒は電流" fixed>
+      <svg class="ohm-lines" id="ohm-lines" aria-hidden="true"></svg>
+      <div class="ohm-tags" id="ohm-tags"></div>
+      <svg class="ohm-lap" aria-hidden="true"><circle id="ohm-ball" /></svg>
+      <p class="ohm-msg" id="ohm-msg" role="status" hidden></p>
+      <p class="ohm-fail" id="ohm-fail" role="status"></p>
+    </CircuitBoard>
+    <div class="ohm-adj" id="ohm-adj">
+      <p id="ohm-adj-name"></p>
+      <div class="ohm-val"><button type="button" data-step="-1" aria-label="値を小さく">−</button><output id="ohm-adj-val"></output><button type="button" data-step="1" aria-label="値を大きく">＋</button></div>
+    </div>
+    <div class="ohm-side-w">
+      <svg class="ohm-side" id="ohm-side" role="img" aria-label="法則の図"></svg>
+      <div class="ohm-pal" id="ohm-pal">
+        <p id="ohm-do"></p>
+        <div class="ohm-kinds">{KINDS.map(([k, name, d]) => <button type="button" data-kind={k} aria-pressed="false"><svg viewBox="0 0 56 32" aria-hidden="true" set:html={d} /><span>{name}</span></button>)}</div>
+        <div class="ohm-pick" id="ohm-pick" hidden>
+          <p id="ohm-pick-name"></p>
+          <div class="ohm-val" id="ohm-pick-val"><button type="button" data-step="-1" aria-label="値を小さく">−</button><output id="ohm-num"></output><button type="button" data-step="1" aria-label="値を大きく">＋</button></div>
+          <div class="ohm-acts"><button type="button" id="ohm-turn">向きの反転</button><button type="button" id="ohm-del">取り外し</button></div>
+        </div>
+        <p class="ohm-drop" aria-hidden="true">ここで取り外し</p>
+      </div>
+    </div>
+  </div>
+  <div class="ohm-foot">
+    <button type="button" class="tp-pp on" id="ohm-pp" title="一時停止" aria-label="一時停止"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
+    <p class="ohm-lg"><span class="ohm-lv">0 V<i></i>高い電圧</span><span class="ohm-li"><i></i>電流</span><span class="ohm-lp" id="ohm-lp"><i></i><i></i>電圧を測る 2 点</span></p>
+  </div>
+  <div class="ohm-ghost" id="ohm-ghost" hidden></div>
+</Panel>
