@@ -27,4 +27,4 @@
 .cb-bar{position:relative;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 8px;min-width:0}
 .cb-bar .pk-l{right:0;left:auto}
 /* 狭い画面では、選んだ名前の長さで図が上下に動かないように、いつも見出しの下の行に置く */
-@media (max-width:600px){.pha:has(>.cb-bar){flex:1 1 100%;justify-content:flex-end}.cb-bar .pk{position:static}}
+@media (max-width:600px){.ph>.pha:has(>.cb-bar){flex:1 1 100%;justify-content:flex-end}.cb-bar .pk{position:static}}
