@@ -421,8 +421,18 @@ const LIST = [
     t: 'スピーカ',
     d: 'スピーカの中を開いて音の出るしくみと箱の役割を調べます',
     ic: 'spk',
-    r: ['record', 'electric-guitar', 'pcb-coil', 'reverb'],
+    r: ['record', 'electric-guitar', 'pcb-coil', 'microphone'],
     k: 'speaker loudspeaker スピーカ スピーカー ラウドスピーカー ダイナミック型 dynamic driver スピーカユニット ドライバー ウーファ ウーファー woofer ツイータ ツイーター tweeter フルレンジ コーン cone 振動板 diaphragm エッジ surround ダンパー spider ボイスコイル voice coil 磁石 magnet 磁気回路 フレミングの左手の法則 ローレンツ力 lorentz force エンクロージャ エンクロージャー enclosure キャビネット cabinet 箱 密閉型 closed box sealed バスレフ バスレフ型 bass reflex vented ported ポート ダクト port duct ヘルムホルツ共鳴 helmholtz 平面バッフル baffle 音響短絡 後面開放 2 ウェイ 2way ネットワーク クロスオーバー crossover 低音 bass 周波数特性 frequency response 最低共振周波数 f0 fs ティール スモール thiele small ts パラメータ q0 qts vas スマートフォン スマホ マイクロスピーカー オーディオ audio 断面 webgl',
+  },
+  {
+    id: 'microphone',
+    c: '音響機器',
+    s: ['音響'],
+    t: 'マイクロフォン',
+    d: 'マイクの種類で変わる音としくみを比べます',
+    ic: 'mph',
+    r: ['speaker', 'voice', 'spatial-audio', 'record'],
+    k: 'microphone mic mike マイクロフォン マイクロホン マイク 録音 recording ダイナミック型 dynamic ダイナミックマイク コンデンサ型 condenser コンデンサマイク コンデンサーマイク エレクトレット electret リボン型 ribbon リボンマイク カーボン型 carbon カーボンマイク 送話器 transmitter 電話機 telephone スマートフォン smartphone mems 振動板 diaphragm ダイヤフラム コイル coil 磁石 magnet 電極 炭素の粒 指向性 directivity polar pattern 無指向性 omnidirectional 単一指向性 cardioid カーディオイド 双指向性 bidirectional figure 8 近接効果 proximity effect 周波数特性 frequency response 感度 sensitivity 残響 臨界距離 critical distance ファンタム電源 phantom power 断面',
   },
   {
     id: 'rhythm-machine',
@@ -440,7 +450,7 @@ const LIST = [
     t: '声のしくみ',
     d: '声が口の形で「あ」や「い」に変わる様子を計算して鳴らします',
     ic: 'vo',
-    r: ['recorder', 'trumpet', 'waveform', 'spectrum'],
+    r: ['recorder', 'microphone', 'waveform', 'spectrum'],
     k: '声 voice speech 音声 音声合成 speech synthesis 読み上げ text to speech tts しゃべる 話す 喋る 発声 発音 音声学 phonetics 調音 articulation 口 mouth 舌 tongue 唇 lips のど 喉 声帯 vocal folds vocal cords 声門 glottis 声道 vocal tract 口蓋 軟口蓋 velum 鼻音 nasal 母音 vowel 子音 consonant 破裂音 stop plosive 摩擦音 fricative 破擦音 affricate はじき音 flap 五十音 ひらがな あいうえお フォルマント formant 共鳴 resonance ソースフィルタ source filter 音源フィルタ理論 lf モデル 声門流 断面積 area function 管 音響管 acoustic tube 国際音声記号 ipa 発音記号 アクセント accent 高低 イントネーション intonation 藤崎モデル fujisaki 基本周波数 f0 スペクトログラム spectrogram 声紋 ささやき声 whisper 男性 女性 子ども 早口言葉 横顔 断面 オーディオ audio 物理モデル',
   },
   {
