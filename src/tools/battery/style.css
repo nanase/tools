@@ -35,6 +35,8 @@
 @media (max-width:700px){
 .bd-cap{grid-template-columns:1fr;gap:8px}.bd-cap>.bd-e,.bd-cap>.bd-p{text-align:left}.bd-cap .bd-p p{margin-left:0}.bd-cap p{white-space:normal}
 .bd-top{position:relative;left:auto;top:auto;padding:8px;gap:6px}.bd-top .pk-b{gap:7px;padding:0 9px 0 10px}
+/* 右のボタンの一覧が画面からはみ出さないよう、どの一覧もボタンの並び全体の下に左をそろえて開く */
+.bd-top .pk{position:static}.bd-top .pk-l{left:8px;top:calc(100% - 3px)}
 .bd-lg{position:static;padding:0 10px 8px}
 .bd-life{grid-template-columns:1fr auto;grid-template-rows:auto}
 .bd-curve{grid-area:2/1/3/3}
