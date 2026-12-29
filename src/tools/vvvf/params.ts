@@ -3,7 +3,7 @@ import { linList } from '@lib/num/eseries';
 import { signedSig3 as dB, type ParamDef, sigText as sig } from '@lib/ui/param-def';
 import { CARS, type CarId } from './cars';
 
-export type PKey = 'forceMix' | 'vol' | 'roadDb';
+export type PKey = 'forceMix' | 'vol' | 'roadDb' | 'brakeDb';
 
 export const PARAMS: (ParamDef & { k: PKey })[] = [
   {
@@ -80,6 +80,31 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
       [-6, '−6'],
       [-3, '−3'],
       [0, '0'],
+    ],
+  },
+  {
+    k: 'brakeDb',
+    nm: 'ブレーキ音',
+    sym: '',
+    name: 'ブレーキ音の音量',
+    sub: '停車前に車輪が「キーー」と鳴く音',
+    unit: 'dB',
+    min: -30,
+    max: 6,
+    v: 0,
+    ph: '例 0',
+    list: linList(-30, 6, 1),
+    jump: 6,
+    sign: 'any',
+    notation: 'plain',
+    inputmode: 'decimal',
+    format: { input: (v) => sig(v, 3), view: dB, step: dB, text: (v) => `${dB(v)} dB` },
+    bad: '数値を入力してください（例: 0）。',
+    pre: [
+      [-12, '−12'],
+      [-6, '−6'],
+      [0, '0'],
+      [6, '+6'],
     ],
   },
 ];

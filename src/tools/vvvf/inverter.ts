@@ -2,12 +2,13 @@
  * VVVF の音を 1 ブロックずつ作る。3 相 2 レベルのインバータのオン・オフをサンプルごとに決め、次の 2 通りで音にする。
  * - 線間電圧: U 相と V 相の差をそのまま鳴らす
  * - 磁力: 固定子の 1 点の磁束の 2 乗（マクスウェルの応力に比例）を、仮の固有振動に通して鳴らす
- * 2 つは割合を決めて同時に鳴らせる。走行音（歯車と転がり）とレールの継ぎ目の音は別に足す。ステレオでは 2 台のインバータを左右へ振り、
+ * 2 つは割合を決めて同時に鳴らせる。走行音（歯車と転がり）・レールの継ぎ目の音・ブレーキの音（brake.ts）は別に足す。ステレオでは 2 台のインバータを左右へ振り、
  * 継ぎ目の音は聞く席より前の車軸（左）から後ろの車軸（右）へ移る。切り替えの折り返しを減らすため 8 倍のサンプリング周波数で計算して落とす
  */
 
 import { dbToAmp } from '@lib/num/db';
 import { lcgNrStep } from '@lib/num/rng';
+import { Brake, elecGain } from './brake';
 import { axleOffsets, type Car, f1Of, gateOn, pick, type Run, seatAt, WHEEL } from './cars';
 import { V_TOP } from './drive';
 
@@ -183,6 +184,8 @@ const SRC_WARM = 0.12,
   SRC_FADE = 0.04;
 /** VVVF の直接音の大きさが変わるときの時間 [s] */
 const DRY_TIME = 0.02;
+/** 電気ブレーキの絞りに合わせてスイッチングの音の大きさが変わるときの時間 [s] */
+const ELEC_TIME = 0.005;
 
 /** 1 チャンネル分の音の仕上げ: 線間電圧はそのまま、磁力は仮の固有振動に通す */
 class Chain {
@@ -458,6 +461,9 @@ export class Inverter {
   private runF = false;
   private dryNow = 1;
   private readonly dryK: number;
+  private elecNow = 1;
+  private readonly elecK: number;
+  private readonly brake: Brake;
   private readonly chL: Chain;
   private readonly chR: Chain;
   private readonly rl: Roll;
@@ -485,6 +491,8 @@ export class Inverter {
     this.eqUp = 1 - Math.exp(-1 / (EQUIP_FADE * fs));
     this.eqHush = 1 - Math.exp(-1 / (EQUIP_HUSH * fs));
     this.dryK = 1 - Math.exp(-1 / (DRY_TIME * fs));
+    this.elecK = 1 - Math.exp(-1 / (ELEC_TIME * fs));
+    this.brake = new Brake(fs);
   }
   /**
    * 磁力の音の割合を決める（0 が線間電圧だけ、1 が磁力だけ）。スイッチが動いている間に止めていた音を足すときは、
@@ -497,6 +505,10 @@ export class Inverter {
       this.setMix(q);
       this.warm = 0;
     } else if ((q < 1 && !this.runV) || (q > 0 && !this.runF)) this.warm = Math.round(SRC_WARM * this.fs);
+  }
+  /** ブレーキの音の音量の倍率 */
+  set brakeLevel(g: number) {
+    this.brake.gain = g;
   }
   private setMix(q: number): void {
     this.mix = q;
@@ -531,9 +543,16 @@ export class Inverter {
     this.runV = v;
     this.runF = f;
   }
-  /** 音を出すものがないか（止まっていて、スイッチの音と機器の音が消え切った） */
+  /** 音を出すものがないか（止まっていて、スイッチの音・ブレーキの音・機器の音が消え切った） */
   idle(r: Run): boolean {
-    return r.v <= 0 && !gateOn(this.car, r) && this.units.every((u) => u.silent) && !this.equipOn && this.eqG < 1e-4;
+    return (
+      r.v <= 0 &&
+      !gateOn(this.car, r) &&
+      this.units.every((u) => u.silent) &&
+      !this.brake.active &&
+      !this.equipOn &&
+      this.eqG < 1e-4
+    );
   }
   private get equipOn(): boolean {
     return this.equip && this.awake;
@@ -605,6 +624,10 @@ export class Inverter {
       Fa.fill(0, 0, n);
       Fb.fill(0, 0, n);
     }
+    /* 惰行と緊急停止では今の倍率のままにし、スイッチが止まるのに任せる */
+    const elecT = r.power || r.brake ? elecGain(car, r) : this.elecNow;
+    /* 音が消えていれば倍率をすぐに合わせ、出だしの立ち上がりを変えない */
+    if (this.units.every((u) => u.silent)) this.elecNow = elecT;
     this.units[0].run(car, r, n, runV ? Va : null, runF ? Fa : null, 1);
     this.units[1].run(car, r, n, runV ? Vb : null, runF ? Fb : null, 0.5);
     this.joints(r, n);
@@ -617,7 +640,8 @@ export class Inverter {
       rollG = nv * nv * ROAD_GAIN,
       lowG = nv * ROAD_LOW,
       eqT = this.equipOn ? EQUIP_GAIN : 0,
-      eqK = this.awake ? this.eqUp : this.eqHush;
+      eqK = this.awake ? this.eqUp : this.eqHush,
+      br = this.brake.render(car, r, n) ? this.brake : null;
     for (let i = 0; i < n; i++) {
       this.eqG += (eqT - this.eqG) * eqK;
       const eg = this.eqG,
@@ -631,18 +655,21 @@ export class Inverter {
       this.stepMix();
       this.dryNow += (this.motorDry - this.dryNow) * this.dryK;
       const dry = this.dryNow;
+      this.elecNow += (elecT - this.elecNow) * this.elecK;
+      const el = this.elecNow;
       if (st && R) {
         const b = this.rr.next(rollG, lowG),
           airR = eg > 1e-6 ? this.humR.air() * eg : 0,
-          x = this.motor(this.chL, Va[i] * 0.85 + Vb[i] * 0.5, Fa[i] * 0.85 + Fb[i] * 0.5),
-          y = this.motor(this.chR, Va[i] * 0.52 + Vb[i] * 0.86, Fa[i] * 0.52 + Fb[i] * 0.86);
-        L[off + i] = soft(x * dry + (a + tone) * roadG + this.th.L + hum + airL);
-        R[off + i] = soft(y * dry + (b + tone) * roadG + this.th.Rv + hum + airR);
+          x = this.motor(this.chL, Va[i] * 0.85 + Vb[i] * 0.5, Fa[i] * 0.85 + Fb[i] * 0.5) * el,
+          y = this.motor(this.chR, Va[i] * 0.52 + Vb[i] * 0.86, Fa[i] * 0.52 + Fb[i] * 0.86) * el;
+        L[off + i] = soft(x * dry + (a + tone) * roadG + this.th.L + hum + airL + (br ? br.L[i] : 0));
+        R[off + i] = soft(y * dry + (b + tone) * roadG + this.th.Rv + hum + airR + (br ? br.R[i] : 0));
         if (ML) ML[off + i] = x;
         if (MR) MR[off + i] = y;
       } else {
-        const x = this.motor(this.chL, Va[i] + Vb[i], Fa[i] + Fb[i]),
-          v = soft(x * dry + (a + tone) * roadG + this.th.L + hum + airL);
+        const x = this.motor(this.chL, Va[i] + Vb[i], Fa[i] + Fb[i]) * el,
+          b = br ? (br.L[i] + br.R[i]) * Math.SQRT1_2 : 0,
+          v = soft(x * dry + (a + tone) * roadG + this.th.L + hum + airL + b);
         L[off + i] = v;
         if (R) R[off + i] = v;
         if (ML) ML[off + i] = x;

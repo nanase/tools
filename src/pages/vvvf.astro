@@ -94,6 +94,7 @@ const playIcon =
               <div class="ptab">
                 <ChoiceRow k="road" name="走行音" sub="歯車と車輪の転がりの音" choices={ROAD} value="1" />
                 <ParamRow d={P.roadDb} />
+                <ParamRow d={P.brakeDb} />
                 <ChoiceRow k="equip" name="車内の機器" sub="電源装置のうなりと空調の送風。止まっても鳴り続ける" choices={EQUIP_OPT} value="1" />
                 <ChoiceRow k="motorEcho" name="VVVF の反響" sub="スイッチングの音だけに付く短い反響" choices={MOTOR_OPT} value="strong" />
                 <ChoiceRow k="echo" name="反響" sub="車両のまわりの壁や地面での反射" choices={ECHO_OPT} value="ground" />
