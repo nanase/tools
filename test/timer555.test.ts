@@ -54,7 +54,7 @@ describe('555 非安定マルチバイブレータ', () => {
   });
 });
 
-import { segments } from '../src/tools/timer555/board/segments';
+import { segments } from '../src/lib/circuit/board/segments';
 import { CIR, CIRCUITS, ldr, rstV, type Vals, VRST } from '../src/tools/timer555/circuits';
 import { pxPerSec } from '../src/tools/timer555/flow';
 import { PARAMS } from '../src/tools/timer555/params';

@@ -1,0 +1,113 @@
+---
+import Busy from '@components/Busy.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/microphone/style.css';
+import Credits from '../tools/microphone/Credits.astro';
+import { STEPS } from '../tools/microphone/how';
+import { KINDS } from '../tools/microphone/kinds';
+import { CM, HZ, VOL } from '../tools/microphone/params';
+import { PAT } from '../tools/microphone/pickup';
+import { SRC } from '../tools/microphone/sound';
+import Theory from '../tools/microphone/Theory.astro';
+---
+<ToolLayout id="microphone" note="周波数特性は代表的な製品の公表値をもとにした例です。「音の位置」は広さ 60 m³・残響時間 0.25 秒の部屋で、口とスピーカを点とみなした計算です。">
+  <Fragment slot="desc">マイクロフォンは音で揺れる膜の動きを電気の信号に変えます。種類によって音が違い、拾いやすい向きと置く場所でも録れる音が変わります。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="マイクと音" fixed>
+      <Seg slot="aux" id="mph-scene" label="表示する図" choices={[['mic', '外観と断面'], ['room', '音の位置']]} value="mic" nosave />
+      <div class="mph-stage edge edge-t" id="mph-stage">
+        <canvas id="mph-gl" aria-hidden="true"></canvas>
+        <canvas id="mph-ov" aria-hidden="true"></canvas>
+        <div class="mph-layer" id="mph-s-mic" data-scene="mic">
+          <div class="mph-turn" tabindex="0" role="img" aria-label="マイクロフォンの立体図。外観と断面を切り替えられる。ドラッグか矢印キーで向きが変わる"></div>
+          <div class="mph-pick">
+            <Seg id="mph-kind" label="マイクの種類" choices={KINDS.map((k) => [k.id, k.name] as const)} value="dyn" />
+            <Seg id="mph-cut" label="見え方" choices={[['out', '外観'], ['cut', '断面']]} value="out" />
+          </div>
+          <p class="mph-say" id="mph-say" aria-live="polite"></p>
+          <p class="mph-rate" id="mph-rate"></p>
+          <button type="button" class="mph-back" disabled>視点を戻す</button>
+          <div class="mph-side">
+            <figure>
+              <figcaption><b id="mph-wt">音と電圧</b></figcaption>
+              <canvas id="mph-wv" role="img" aria-label="膜に届く音と、マイクが出す電圧の波形"></canvas>
+              <p class="mph-key"><span><i class="mph-ln" style="background:#f2c230"></i>膜に届く音</span><span><i class="mph-ln" style="background:#52c4dd"></i><span id="mph-wk">マイクの電圧</span></span></p>
+            </figure>
+            <figure>
+              <figcaption><b>周波数特性</b></figcaption>
+              <canvas id="mph-fr" role="img" aria-label="周波数ごとの感度"></canvas>
+              <p class="mph-key"><span><i class="mph-ln" style="background:#8a949c"></i>ほかの種類</span></p>
+            </figure>
+            <p class="mph-key mph-air" id="mph-air" hidden><span><i style="background:#fa9942"></i>気圧が高い</span><span><i style="background:#4da8f0"></i>気圧が低い</span></p>
+          </div>
+        </div>
+        <div class="mph-layer" id="mph-s-room" data-scene="room" hidden>
+          <div class="mph-turn" tabindex="0" role="img" aria-label="マイクと声を出す頭とスピーカの立体図。ドラッグか矢印キーで向きが変わる"></div>
+          <div class="mph-hand" id="mph-box" role="button" tabindex="0" aria-label="スピーカの位置。ドラッグか矢印キーで動かす"></div>
+          <div class="mph-hand" id="mph-man" role="button" tabindex="0" aria-label="声を出す頭の位置。ドラッグか矢印キーで動かす"></div>
+          <div class="mph-pick">
+            <Seg id="mph-pat" label="マイクの指向性" choices={PAT} value="card" nosave />
+          </div>
+          <button type="button" class="mph-back" disabled>視点を戻す</button>
+          <p class="mph-say"><i class="mph-dot"></i><span id="mph-way" aria-live="polite"></span></p>
+          <p class="mph-rate">頭とスピーカはドラッグで移動</p>
+          <div class="mph-side">
+            <figure>
+              <figcaption><b>録音に入る音</b><span id="mph-zero">声を 0 dB とした大きさ</span></figcaption>
+              <div class="mph-bars">
+                <div style="--c:#f2c230;--x:66.7%"><span id="mph-main">声</span><i></i><output>0 dB</output></div>
+                <div id="mph-hall" style="--c:#9aa7b2">部屋の響き<i></i><output></output></div>
+                <div id="mph-nz" style="--c:#4da8f0">スピーカの音<i></i><output></output></div>
+              </div>
+            </figure>
+            <figure>
+              <figcaption><b>この距離での低音</b></figcaption>
+              <canvas id="mph-fr2" role="img" aria-label="いまの距離と向きで録れる声の、周波数ごとの大きさ"></canvas>
+            </figure>
+          </div>
+        </div>
+        <Busy id="mph-busy" text="読み込み中…" center />
+        <p class="mph-msg" id="mph-msg" aria-live="polite" hidden></p>
+      </div>
+      <div class="mph-play">
+        <LedToggle id="mph-on" label="再生" />
+        <Seg id="mph-src" label="鳴らす音" choices={SRC} value="voice" />
+        <Seg id="mph-raw" label="聴く音" choices={[['mic', 'マイクを通した音'], ['raw', '元の音']]} value="mic" nosave />
+      </div>
+      <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
+      <div class="mph-play mph-set" data-scene="room" hidden>
+        <LedToggle id="mph-noise" label="スピーカの音楽" on />
+        <div class="mph-ex" role="group" aria-label="置き方の例">
+          <button type="button" class="tg" data-ex="mid">30 cm</button>
+          <button type="button" class="tg" data-ex="lip">口もと</button>
+          <button type="button" class="tg" data-ex="far">部屋の向こう</button>
+          <button type="button" class="tg" data-ex="back">スピーカを後ろへ</button>
+          <button type="button" class="tg" data-ex="side">スピーカを真横へ</button>
+        </div>
+      </div>
+      <div class="mph-low"><div class="ana2">
+        <div class="ptab"><ParamRow d={VOL} /></div>
+        <div class="ptab" data-scene="room" hidden><ParamRow d={CM} /></div>
+        <div class="ptab" id="mph-pitch"><ParamRow d={HZ} /></div>
+      </div></div>
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ">
+      <HowSteps id="mph-how" steps={STEPS} />
+    </Panel>
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+    <Collapsible hid="hd-cred" title="音源の出典" class="a-src">
+      <Credits />
+    </Collapsible>
+  </div>
+  <Fragment slot="script"><script>import '../tools/microphone/client';</script></Fragment>
+</ToolLayout>

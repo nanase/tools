@@ -1,0 +1,146 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import { fixed } from '@lib/num/format';
+import { blk, EQ, fnSpace, frac, fracRow, inl, MI, mi, mn, one, PL, row, sqrt, symMn, symUp } from '@lib/page/mathml';
+import { PAT, PATS, ROOM, reach } from './pickup';
+
+const SP = '<mspace width="0.17em"/>';
+
+// 動作原理と式
+const e = mi('e'),
+  B = mi('B'),
+  l = mi('l'),
+  v = mi('v'),
+  d = mi('d'),
+  x = mi('x'),
+  y = mi('y'),
+  A = mi('a'),
+  G = mi('b'),
+  r = mi('r'),
+  c = mi('c'),
+  j = mi('j', true),
+  w = mi('ω'),
+  th = mi('θ'),
+  E0 = symMn('E', 0),
+  d0 = symMn('d', 0),
+  rc = symUp('r', 'c'),
+  V = mi('V'),
+  T = mi('T'),
+  /** 真横と真後ろの感度、全体から来る響きを拾う割合 */
+  db = (s: number): string =>
+    Math.abs(s) < 1e-6
+      ? 'なし'
+      : Math.abs(s) > 0.999
+        ? '0\u00a0dB'
+        : `−${fixed(-20 * Math.log10(Math.abs(s)), 0)}\u00a0dB`,
+  rows = PAT.map(([id, name]) => {
+    const [a, b] = PATS[id];
+    return { name, a, b, side: db(a), back: db(a - b), hall: `${fixed((a * a + (b * b) / 3) * 100, 0)}%` };
+  }),
+  REFS = [
+    {
+      for: 'コンデンサ型の膜と電極の間隔、電圧の式',
+      src: 'Brüel & Kjær, Microphone Handbook Vol. 1: Theory',
+      url: 'https://www.bksv.com/media/doc/be1447.pdf',
+    },
+    {
+      for: '昔の電話機の周波数特性（Fig. 8）と、カーボン型の構造（Fig. 11）',
+      src: 'A. H. Inglis and W. L. Tuffnell, An Improved Telephone Set, Bell System Technical Journal 30(2), 239–270, 1951',
+      url: 'https://delibra.bg.polsl.pl/Content/78499/',
+    },
+    {
+      for: 'カーボン型のひずみに 2 倍の周波数の成分が多いこと',
+      src: 'US Patent 4,476,348, Carbon microphone linearization technique',
+      url: 'https://patents.google.com/patent/US4476348',
+    },
+    {
+      for: '点から広がる音に対する圧力差の式',
+      src: 'M. Williamsen, Design and Measurement Of a Dipole Microphone, audioXpress',
+      url: 'https://audioxpress.com/assets/upload/files/williamson3063.pdf',
+    },
+    {
+      for: 'ダイナミック型の周波数特性と近接効果の大きさ',
+      src: 'Shure, SM58 User Guide',
+      url: 'https://aadl.org/files/catalog_guides/SM58_guide_en-US.pdf',
+    },
+    {
+      for: 'コンデンサ型の周波数特性（単一指向性）',
+      src: 'Neumann, U 87 Ai Operating Instructions',
+      url: 'https://www.neumann.com/globalassets/digizuite/16474-en-opin0134_u87ai_06-10.pdf',
+    },
+    {
+      for: 'リボンの寸法と周波数特性',
+      src: 'AEA, R44 Series Owner’s Manual',
+      url: 'https://aearibbonmics.com/wp-content/uploads/2022/11/AEA_R44_OwnersManual_2024V1-web.pdf',
+    },
+    {
+      for: 'スマートフォン用の部品の寸法と特性',
+      src: 'Infineon, IM69D130 データシート',
+      url: 'https://www.infineon.cn/content/dam/infineon/row/public/documents/24/49/infineon-im69d130-datasheet-en.pdf',
+    },
+    {
+      for: '直接届く音と響きが等しくなる距離の式',
+      src: 'Arup, Strutt Help: Critical Distance',
+      url: 'https://strutt.arup.com/help/Electroacoustics/DCritical.htm',
+    },
+    {
+      for: '膜の表と裏の差で近接効果が起こること',
+      src: 'Schoeps, Proximity Effect',
+      url: 'https://schoeps.de/en/knowledge/knowledge-base/technical-basics/proximity-effect.html',
+    },
+  ];
+---
+<h3>計算の流れ</h3>
+<p>「外観と断面」では選んだ種類の周波数特性を音に掛け、再生中は図の膜とグラフも同じ音から動かします。「音の位置」では、マイクに直接届く音、近接効果で増える低音、部屋の響きを別々に求めて足し合わせます。</p>
+
+<h3>コイルとリボンの電圧</h3>
+<p>磁石のすき間の磁束密度を <Fragment set:html={inl(B)} />、すき間にある導線やリボンの長さを <Fragment set:html={inl(l)} />、動く速さを <Fragment set:html={inl(v)} /> とすると、電圧は次の式になります。</p>
+<div class="eqs"><Fragment set:html={blk(row(e, EQ, B, l, v))} /></div>
+<p>電圧は膜の位置ではなく速さに比例します。膜が最も速く動く中央の位置で最大になり、折り返す瞬間に 0 になります。</p>
+
+<h3>コンデンサ型の電圧</h3>
+<p>電気の量を一定に保つと、膜と電極の間の電圧は間隔に比例します。はじめの電圧を <Fragment set:html={inl(E0)} />、間隔を <Fragment set:html={inl(d0)} />、膜の動きを <Fragment set:html={inl(d)} /> とすると、出てくる電圧は次の式になります<Cite n={1} />。</p>
+<div class="eqs"><Fragment set:html={blk(row(e, EQ, E0, frac(d, d0)))} /></div>
+<p>電圧の正負は配線で決まります。図では膜が押されたときに上がる向きで描いています。</p>
+
+<h3>カーボン型のひずみ</h3>
+<p>粒の抵抗は押された分だけ下がり、電流は抵抗に反比例します。抵抗の変化の割合を <Fragment set:html={inl(x)} /> とすると、電流の変化は次の式で表せます。</p>
+<div class="eqs"><Fragment set:html={blk(row(y, EQ, fracRow(x, row(one, MI, x))))} /></div>
+<p>同じ幅で押し引きしても電流は増えるときのほうが大きく変わり、元の 2 倍の周波数の音が混ざります<Cite n={3} />。</p>
+
+<h3>指向性</h3>
+<p>正面から角度 <Fragment set:html={inl(th)} /> だけ外れた音への感度は次の式で表せます。<Fragment set:html={inl(A)} /> は圧力に反応する割合、<Fragment set:html={inl(G)} /> は膜の表と裏の圧力差に反応する割合です。</p>
+<div class="eqs"><Fragment set:html={blk(row(A, PL, G, SP, fnSpace('cos', mi('θ'))))} /></div>
+<div class="tt-w"><table class="tt">
+  <thead><tr><th scope="col">指向性</th><th scope="col"><Fragment set:html={inl(A)} /></th><th scope="col"><Fragment set:html={inl(G)} /></th><th scope="col">真横の感度</th><th scope="col">真後ろの感度</th><th scope="col">部屋の響きを拾う割合</th></tr></thead>
+  <tbody>{rows.map((q) => <tr><th scope="row">{q.name}</th><td>{q.a}</td><td>{q.b}</td><td>{q.side}</td><td>{q.back}</td><td>{q.hall}</td></tr>)}</tbody>
+</table></div>
+<p>響きはあらゆる向きから届くので、割合は感度の 2 乗を全方向で平均した値です。単一指向性と双指向性は拾う向きが限られるので、響きのエネルギーが無指向性の 3 分の 1 になります。</p>
+
+<h3>近接効果</h3>
+<p>口から広がる音は近いほど距離による圧力の差が大きくなります。この差は低い音ほど目立つので、圧力差に反応する分は次の倍率で大きくなります<Cite n={[4, 10]} />。<Fragment set:html={inl(r)} /> は距離、<Fragment set:html={inl(c)} /> は音速、<Fragment set:html={inl(w)} /> は角周波数です。</p>
+<div class="eqs"><Fragment set:html={blk(row(one, PL, fracRow(c, row(j, w, r))))} /></div>
+<p>無指向性のマイクは圧力差に反応しないので、近づけても低音の割合は変わりません。</p>
+
+<h3>部屋の響き</h3>
+<p>直接届く音は距離に反比例して小さくなり、響きは部屋のどこでもほぼ同じ大きさです。2 つが等しくなる距離 <Fragment set:html={inl(rc)} />（m）は、部屋の容積 <Fragment set:html={inl(V)} />（m³）と残響時間 <Fragment set:html={inl(T)} />（秒）で決まります<Cite n={9} />。</p>
+<div class="eqs"><Fragment set:html={blk(row(rc, EQ, mn(0.057), sqrt(frac(V, T))))} /></div>
+<p>このツールの部屋では {fixed(reach, 2)} m です。これは無指向性の場合で、単一指向性と双指向性では約 1.7 倍に伸びます。</p>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li><b>周波数特性</b>: メーカーのグラフから読み取った。ダイナミック型は Shure SM58<Cite n={5} />、コンデンサ型は Neumann U 87 Ai の単一指向性<Cite n={6} />、リボン型は AEA R44<Cite n={7} />による。スマートフォンは Infineon IM69D130 の公表された範囲<Cite n={8} />に収まるように決めた。製品ごとに違うので、種類全体の特性ではない</li>
+  <li><b>公表値のない範囲</b>: リボン型の 200 Hz より下と、昔の電話機の 140 Hz より下・4 kHz より上は仮定値を使った</li>
+  <li><b>昔の電話機</b>: 1950 年ごろの電話機 2 台を短い線でつなぎ、口もとから相手の受話器までを測った特性<Cite n={2} />。マイクだけの特性はこれより広い</li>
+  <li><b>カーボン型のひずみ</b>: 強さの公表値が見つからず、最も大きい音で抵抗が約半分になると仮定した</li>
+  <li><b>種類ごとの音量</b>: 実際の感度は種類で大きく違う。音色を聴き比べられるように、聞こえる大きさをそろえた</li>
+  <li><b>指向性</b>: どの高さの音でも同じとした。実際のマイクは高い音ほど正面に偏る</li>
+  <li><b>部屋</b>: 容積 {ROOM.v} m³、残響時間 {ROOM.t} 秒。壁からの反射を 1 つずつは追わず、響きは全体から一様に届くとした</li>
+  <li><b>口とスピーカ</b>: どちらも 1 点からあらゆる向きへ音が出るとした。頭の影になる効果は入れていない</li>
+  <li><b>低音の上限</b>: 近接効果の式では低音が限りなく大きくなるため、35 Hz より下で頭打ちにした</li>
+  <li><b>膜の動き</b>: 話し声で動く幅は 1 mm の 1,000 分の 1 に満たない見積もりなので、大きく広げて描いた</li>
+</ul>
+
+<h3>出典</h3>
+<Refs items={REFS} />

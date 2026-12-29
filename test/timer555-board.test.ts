@@ -1,10 +1,10 @@
-/** 555 の回路の立体（board/ と scenes.ts）: 平面の回路図と同じ内容であること、文字の配置、視点、文脈の喪失からの復帰 */
+/** 555 の回路の立体（lib/circuit/board/ と scenes.ts）: 平面の回路図と同じ内容であること、文字の配置、視点、文脈の喪失からの復帰 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { type Block, type Spot, settle } from '../src/lib/circuit/board/labels';
+import { Scene } from '../src/lib/circuit/board/scene';
+import { segments } from '../src/lib/circuit/board/segments';
+import { View, W } from '../src/lib/circuit/board/view';
 import { lines } from '../src/lib/gfx/mesh';
-import { type Block, type Spot, settle } from '../src/tools/timer555/board/labels';
-import { Scene } from '../src/tools/timer555/board/scene';
-import { segments } from '../src/tools/timer555/board/segments';
-import { View, W } from '../src/tools/timer555/board/view';
 import { CIR, CIRCUITS, type CirId, type Vals } from '../src/tools/timer555/circuits';
 import { PARAMS } from '../src/tools/timer555/params';
 import { FRAME, sceneOf } from '../src/tools/timer555/scenes';
@@ -285,7 +285,7 @@ describe('文脈の喪失と復帰', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.doUnmock('../src/lib/ui/dom');
-    vi.doUnmock('../src/tools/timer555/board/stage');
+    vi.doUnmock('../src/lib/circuit/board/stage');
     vi.resetModules();
   });
   async function open(next: () => Promise<boolean>) {
@@ -298,7 +298,7 @@ describe('文脈の喪失と復帰', () => {
       return e;
     };
     vi.doMock('../src/lib/ui/dom', () => ({ $, svgEl: () => fakeElement() }));
-    vi.doMock('../src/tools/timer555/board/stage', () => ({
+    vi.doMock('../src/lib/circuit/board/stage', () => ({
       Stage: class {
         calls: string[] = [];
         next = next;
@@ -326,7 +326,7 @@ describe('文脈の喪失と復帰', () => {
         observe() {}
       },
     );
-    const { Rig } = await import('../src/tools/timer555/board/rig');
+    const { Rig } = await import('../src/lib/circuit/board/rig');
     const got: string[] = [];
     new Rig(fakeElement() as unknown as HTMLElement, FRAME, {
       ready: () => got.push('ready'),
@@ -337,7 +337,7 @@ describe('文脈の喪失と復帰', () => {
     });
     await Promise.resolve();
     await Promise.resolve();
-    return { got, cv: $('.t5-gl'), stage: stages[0] as (typeof stages)[number] };
+    return { got, cv: $('.cb-gl'), stage: stages[0] as (typeof stages)[number] };
   }
   const flush = () => new Promise((r) => setTimeout(r, 0));
 
