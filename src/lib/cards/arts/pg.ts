@@ -1,5 +1,6 @@
 /** ping と traceroute: 海を越えてサーバまで往復する封筒。ルータを通るたびに数（TTL）が 1 減る */
 import { P, pl, r1 } from '../draw';
+import { serverRack } from '../shared/server-rack';
 
 export const loop = 4.2;
 
@@ -108,7 +109,7 @@ const num = (c: string, s: string, x: number, y: number): string =>
       .join(''),
   );
 
-/* 斜めに横切る海と波、線、PC、ルータ、サーバの棚 */
+/* 斜めに横切る海と波、線、PC、ルータ */
 const STILL =
   P('fb', 'M88 0H110L66 48H44Z', ' opacity=".22"') +
   P('b t', 'M91 6q2 -2.4 4 0t4 0M62 43q2 -2.4 4 0t4 0M55.5 37.5q2 -2.4 4 0M82 14.5q2 -2.4 4 0t4 0') +
@@ -119,15 +120,13 @@ const STILL =
   P('b', 'M8 19.5L10.5 21.5L8 23.5M13 23.5H17') +
   router(33, 35) +
   router(49, 22) +
-  router(87, 34) +
-  P('fs', 'M101 8H117V35H101Z') +
-  P('c', 'M101 17H117M101 26H117');
+  router(87, 34);
 
 export function art(t: number): string {
   /* 1 周の端で同じ絵に戻るよう、端数を落とす */
   const u = Math.round(((t + T0) % loop) * 1000) / 1000,
     back = u - OUT - STAY;
-  let s = STILL + P(u > OUT && back < 0 ? 's3' : 'c', 'M105 12.5H109M105 21.5H109M105 30.5H109');
+  let s = STILL + serverRack(101, 8, 16, 26, 6, () => u > OUT && back < 0);
   if (u < OUT) {
     const [x, y, i] = spot(u / OUT);
     s += mail('s4', x, y - 8) + num('s4', `6${4 - i}`, x - 4.5, y - 22);
