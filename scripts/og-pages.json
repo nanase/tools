@@ -2,6 +2,7 @@
   "timer555": { "hues": ["orange", "cyan"], "html": "deb21cb6e589bb3b", "png": "371addff92ad81e8" },
   "crystal-oscillator": { "hues": ["yellow", "cyan"], "html": "850788e48146091b", "png": "aeb556de6d97acde" },
   "passive-combination": { "hues": ["violet", "orange"], "html": "8472df53624b2db8", "png": "bf5d10666495f9c4" },
+  "diode": { "hues": ["yellow", "cyan"], "html": "e2663964c5df2fc9", "png": "354edabb88d08cbd" },
   "pid": { "hues": ["cyan", "yellow"], "html": "7ea55dfab0ea2812", "png": "64473f7c3634087a" },
   "pendulum": { "hues": ["yellow", "cyan"], "html": "4ad14e1490be34f7", "png": "7a0a676bead42e9c" },
   "kalman": { "hues": ["yellow", "cyan"], "html": "9a4a31f7eaf00ac3", "png": "c27e2554534b538a" },

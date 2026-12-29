@@ -32,6 +32,7 @@ import * as cv from '@lib/cards/arts/cv';
 import * as cw from '@lib/cards/arts/cw';
 import * as dc from '@lib/cards/arts/dc';
 import * as dct from '@lib/cards/arts/dct';
+import * as dio from '@lib/cards/arts/dio';
 import * as dm from '@lib/cards/arts/dm';
 import * as dn from '@lib/cards/arts/dn';
 import * as dp from '@lib/cards/arts/dp';
@@ -347,6 +348,7 @@ const ARTS = {
   uar,
   tbl,
   pen,
+  dio,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */
