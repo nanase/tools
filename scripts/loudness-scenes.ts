@@ -59,6 +59,7 @@ put(['waveform'], { click: ['#wf-pp'], dur: 20 });
 put(['audio-corruption'], { click: ['#auc-play'], dur: 15 });
 put(['cd'], { click: ['#cd-snd'], dur: 30 });
 put(['speaker'], { click: ['#spk-on'], dur: 30 });
+put(['microphone'], { click: ['#mph-on'], dur: 30 });
 put(['game-sound'], { click: ['#tp-pp'], dur: 30 });
 put(['fm-radio'], { click: ['#fr-pp'], dur: 30 });
 put(['am-radio'], { click: ['#am-pp'], dur: 30 });
@@ -111,6 +112,7 @@ put(['music-box'], { click: ['#mbx-pp'], dur: 30 });
 put(['music-siren'], { click: ['#msr-pp'], dur: 30 });
 put(['scales'], { click: ['#wsc-pp'], dur: 30 });
 put(['suikinkutsu'], { click: ['#sk-snd'], dur: 30 });
+put(['tubular-bells'], { click: ['#tp-pp'], dur: 30 });
 /* 楽器ごとに板も曲も違うので、4 つとも測る */
 put(['xylophone'], { click: ['#tp-pp'], dur: 30 });
 for (const k of ['marimba', 'glock', 'vibes'])

@@ -3,8 +3,8 @@
  * GND・VDD・SDA・SCL は左右の端子の間をまっすぐ通り、それぞれから分かれた配線が、手前の線の下をくぐって IC の端子まで届く。
  * 主役は SDA と SCL なので、電源とグランドは細く、くすんだ色にする
  */
+import { type View, viewOf } from '@lib/gfx/board-parts';
 import { mix } from '@lib/gfx/color';
-import type { BusView, DevView } from './bus-view';
 import {
   chip,
   desk,
@@ -15,10 +15,9 @@ import {
   slab,
   supply,
   tags,
-  type View,
-  viewOf,
   WIRE,
-} from './desk';
+} from '@lib/gfx/desk-board';
+import type { BusView, DevView } from './bus-view';
 import { badge, type Fonts, face } from './face';
 import { drawIcon } from './icons';
 import {

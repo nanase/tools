@@ -2,6 +2,8 @@
 .is-film{position:relative;height:590px;margin:-12px -14px 0;overflow:hidden;background:#07090c;color:var(--vf-ink)}
 .is-film canvas{display:block}
 .is-view,.is-view canvas,.is-turn{position:absolute;inset:0;width:100%;height:100%}
+/* 読み込み中の表示を、開いたメニューより下にする */
+.is-view,.is-photo{isolation:isolate}
 .is-view>.busy-mark{left:30%}
 .is-turn{right:41%;width:auto;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .is-turn:active{cursor:grabbing}
@@ -30,7 +32,8 @@
 .is-subject.is-subject{position:absolute;right:8px;top:8px}
 .is-subject.pk-on .pk-b{border-color:var(--line);background:var(--surface);color:var(--ink)}
 .is-subject .pk-l{right:0;left:auto}
-.is-trace{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:5px;box-shadow:0 0 0 1px rgb(255 255 255/.25)}
+/* 見出しの重ね順を図の中に閉じ、開いた被写体のメニューより下にする */
+.is-trace{position:relative;isolation:isolate;flex:1;min-height:0;overflow:hidden;border-radius:5px;box-shadow:0 0 0 1px rgb(255 255 255/.25)}
 .is-trace canvas{position:absolute;inset:0;width:100%;height:100%}
 .is-trace p{position:absolute;left:10px;top:7px;z-index:1;margin:0;font:600 12.5px/1.5 var(--sans);pointer-events:none}
 .is-key{position:absolute;right:10px;bottom:6px;display:flex;gap:2px 14px;font:500 12px/1.6 var(--sans)}

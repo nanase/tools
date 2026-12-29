@@ -14,6 +14,7 @@
 | [page.md](page.md) | ツールページのパネル・配置・単独・比較・一覧・数値と式・設定の保存 |
 | [components.md](components.md) | 部品の組み立て。`.astro` と制御クラスの組・置き場所・名前・テスト |
 | [input.md](input.md) | 入力の行 |
+| [circuit-board.md](circuit-board.md) | 立体の回路図の描き方と使い方 |
 | [instruments.md](instruments.md) | 楽器のページの「演奏」パネル・「MIDI」パネル・MIDI ファイル |
 | [card-art.md](card-art.md) | カードの図柄の決まり |
 | [pages/](pages/) | ページごとの決定。ファイル名は `src/data/tools.ts` の `id` |

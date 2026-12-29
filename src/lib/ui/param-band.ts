@@ -33,8 +33,11 @@ export function paintBand(sc: HTMLElement, colors: readonly string[], pos: reado
   sc.classList.add('sc-tint');
   sc.style.setProperty('--sc-tint', mix(22));
   sc.style.setProperty('--sc-tint2', mix(55));
-  /* 塗りの幅に合わせて伸ばし、欄の全体と同じ位置に色が来るようにする */
-  const fill = sc.querySelector<HTMLElement>('.sc-f'),
-    w = Number.parseFloat(fill?.style.width ?? '0');
-  if (fill) fill.style.backgroundSize = w > 0.5 ? `${(100 / w) * 100}% 100%` : '0 0';
+  /* 塗りの幅と始まりに合わせて伸ばしてずらし、欄の全体と同じ位置に色が来るようにする。± の量の塗りは 0 の位置から始まる */
+  const fill = sc.querySelector<HTMLElement>('.sc-f');
+  if (!fill) return;
+  const w = Number.parseFloat(fill.style.width || '0'),
+    x = Number.parseFloat(fill.style.left || '0');
+  fill.style.backgroundSize = w > 0.5 ? `${(100 / w) * 100}% 100%` : '0 0';
+  fill.style.backgroundPosition = x > 0 && w < 100 ? `${(x / (100 - w)) * 100}% 0` : '';
 }

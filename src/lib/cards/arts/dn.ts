@@ -1,5 +1,6 @@
 /** DNS: 円柱のキャッシュサーバが、3 段に並んだサーバへ上の段から順に問い合わせる。聞くたびに中身がたまる */
 import { ease, mod, P, r1 } from '../draw';
+import { serverRack } from '../shared/server-rack';
 
 /** 1 か所への往復の時間と、答えが着いてからの間 [s] */
 const TURN = 1.5,
@@ -22,10 +23,6 @@ const X0 = 16,
     [47.5, 26, 33, 7],
   ] as const;
 
-const rack = (x: number, y: number, c: string): string =>
-  P('fs', `M${x} ${y}v-15h14v15Z`) +
-  P('c', `M${x} ${y - 5}h14M${x} ${y - 10}h14`) +
-  P(c, `M${x + 3.5} ${y - 2.5}h3M${x + 3.5} ${y - 7.5}h3M${x + 3.5} ${y - 12.5}h3`);
 const mail = (c: string, x: number, y: number): string => {
   const X = r1(x - 5),
     Y = r1(y - 3.6),
@@ -43,7 +40,11 @@ export function art(t: number): string {
     /* 中身の量。答えが着くたびに 3 分の 1 ずつ増え、周の終わりに空になる */
     full = i === 3 ? 1 - ease((v * TURN - REST + 0.4) / 0.4) : (i + ease((v - 0.92) / 0.08)) / 3,
     y = r1(39 - 14 * full);
-  let s = STEPS + AT.map(([x, h], k) => rack(x, h, k <= i && full + (i < 3 ? 1 : 0) > 0.5 ? 'b' : 'c')).join('');
+  let s =
+    STEPS +
+    AT.map(([x, h], k) => serverRack(x, h - 15, 14, 13.5, 3, () => k <= i && full + (i < 3 ? 1 : 0) > 0.5, 1.5)).join(
+      '',
+    );
   s +=
     P('fs', `${CAN}Z`) +
     (full > 0.02 ? P('fb', `M4 ${y}V39a12 4 0 0 0 24 0V${y}a12 4 0 0 1 -24 0Z`, ' opacity=".45"') : '') +

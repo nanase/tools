@@ -15,6 +15,7 @@ const PAGES = [
   ['instrument', '楽器のパネル'],
   ['input', '音声入力のパネル'],
   ['player', '再生・日時・観測地'],
+  ['circuit', '立体の回路図'],
 ] as const;
 const base = import.meta.env.BASE_URL;
 const title = PAGES.find(([p]) => p === current)?.[1];

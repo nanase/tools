@@ -1,4 +1,4 @@
-/** I2C と SPI のページが共有する、値の表記 */
+/** シリアル通信のページ（I2C・SPI など）が共有する、値の表記 */
 
 /** 1 バイトの 16 進（0x2A） */
 export const hex = (v: number): string => `0x${v.toString(16).toUpperCase().padStart(2, '0')}`;

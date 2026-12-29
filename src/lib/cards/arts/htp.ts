@@ -1,5 +1,6 @@
 /** HTTP: サーバから届いた色の箱が、ブラウザの Web ページの部品（見出し・写真・文章）になっていく */
 import { ease, mod, P, r1 } from '../draw';
+import { serverRack } from '../shared/server-rack';
 
 export const loop = 6.2;
 
@@ -45,28 +46,6 @@ function photo(x: number, y: number, w: number, h: number, k = 1): string {
         ]),
       ) + (c > 0.8 ? P('s3 ', `M${r1(x + 1)} ${r1(y + h * c - 1)}H${r1(x + w - 1)}`) : '');
   return s;
-}
-/** サーバのラック。両側に支柱のあるラックに薄い機器が積まれ、左にランプ、右に通気口が並ぶ */
-function rack(x: number, y: number, w: number, h: number, n: number, on: (i: number) => boolean): string {
-  const u = (h - 3) / n;
-  let s = P('c', `M${x + 3} ${y + h}v2M${x + w - 3} ${y + h}v2`) + rect('fs', x, y, w, h, ' rx="1"'),
-    vent = '',
-    a = '',
-    b = '';
-  for (let i = 0; i < n; i++) {
-    const t = y + 1.5 + u * i,
-      c = r1(t + u / 2);
-    s += rect('pd', x + 2.8, t + 0.6, w - 5.6, u - 1.2) + rect('c t', x + 2.8, t + 0.6, w - 5.6, u - 1.2);
-    for (let j = 0; j < 4; j++) vent += `M${r1(x + w - 5 - j * 2.2)} ${r1(c - u * 0.2)}V${r1(c + u * 0.2)}`;
-    if (on(i)) a += `M${x + 5.6} ${c}h.01`;
-    else b += `M${x + 5.6} ${c}h.01`;
-  }
-  s += P('t', vent, ' style="stroke:var(--vf-ink);opacity:.85"');
-  return (
-    s +
-    (b ? P('', b, ' style="stroke:var(--vf-ink);opacity:.45"') : '') +
-    (a ? P('', a, ' style="stroke:#74e085;stroke-width:3"') : '')
-  );
 }
 /** ブラウザの窓の外側 */
 const win = (x: number, y: number, w: number, h: number, bar = 7.5): string =>
@@ -123,6 +102,7 @@ export function art(t: number): string {
   }
   s += win(2, 2, 66, 44).replace('class="fs"', 'class="c"');
   return (
-    s + rack(93, 2, 25, 42, 6, (i) => u > ASK * 0.9 && u < ASK + Q.length * GAP && (i + Math.floor(u / GAP)) % 6 < 4)
+    s +
+    serverRack(93, 2, 25, 42, 6, (i) => u > ASK * 0.9 && u < ASK + Q.length * GAP && (i + Math.floor(u / GAP)) % 6 < 4)
   );
 }
