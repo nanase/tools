@@ -42,7 +42,7 @@ function sync(): void {
   }
   write.show(seen && scene === 'write');
   knock?.show(seen && scene === 'knock');
-  for (const el of $$('[data-scene]')) el.toggleAttribute('data-off', el.dataset.scene !== scene);
+  for (const el of $$('[data-scene]')) el.inert = el.dataset.scene !== scene;
 }
 new Choice<Scene>($('#pen-scene'), (v) => {
   scene = v;

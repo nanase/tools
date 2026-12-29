@@ -29,7 +29,7 @@ import Theory from '../tools/ballpoint-pen/Theory.astro';
             <Busy id="pen-a-busy" text="読み込み中…" />
             <p class="pen-msg" id="pen-a-msg" role="status" hidden></p>
           </div>
-          <div class="pen-view" id="pen-b" data-scene="knock" data-off>
+          <div class="pen-view" id="pen-b" data-scene="knock" inert>
             <canvas id="pen-gl" role="img" aria-label="ボールペンの断面とノックのカムの拡大図。ノック棒を左へドラッグすると押し込みます"></canvas>
             <canvas id="pen-names" aria-hidden="true"></canvas>
             <Busy id="pen-b-busy" text="読み込み中…" />
@@ -44,7 +44,7 @@ import Theory from '../tools/ballpoint-pen/Theory.astro';
               <div class="pen-op"><b id="pen-l3">ペン先</b><Seg id="pen-face" labelledby="pen-l3" nosave value="down" choices={[['down', '下向き'], ['up', '上向き']]} /></div>
               <button type="button" class="tg pen-clear" id="pen-clear">消す</button>
             </div>
-            <div class="pen-ops pen-ops-b" data-scene="knock" data-off>
+            <div class="pen-ops pen-ops-b" data-scene="knock" inert>
               <button type="button" class="tg pen-knock" id="pen-knock">ノック</button>
               <LedToggle id="pen-cut" label="断面" on />
               <LedToggle id="pen-snd" label="音" on />

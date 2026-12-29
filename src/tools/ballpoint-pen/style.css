@@ -3,7 +3,7 @@
 /* 2 つの場面を同じ場所に重ね、高い方に高さをそろえる。切り替えても下のパネルが動かない */
 .pen-same{display:grid;min-width:0}
 .pen-same>*{grid-area:1/1;min-width:0}
-.pen-same>[data-off]{visibility:hidden}
+.pen-same>[inert]{visibility:hidden}
 .pen-view{position:relative;height:560px;background:#15191c;user-select:none;-webkit-user-select:none}
 .pen-view canvas{position:absolute;top:0;left:0;display:block;width:100%;height:100%}
 .pen-view.nogl #pen-tip,.pen-view.nogl #pen-gl{visibility:hidden}
