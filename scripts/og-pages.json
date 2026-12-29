@@ -62,6 +62,7 @@
   "pole-zero": { "hues": ["orange", "yellow"], "html": "ebcf6f02fd1de938", "png": "3c412d367afa589a" },
   "z-transform": { "hues": ["orange", "cyan"], "html": "df8b8c2b8aa7c1b5", "png": "e2196c6aedd3fd1b" },
   "colorcode": { "hues": ["orange", "cyan"], "html": "8aabe27f2a8d2d70", "png": "b7833f60fdf9651e" },
+  "circuit-laws": { "hues": ["red", "orange"], "html": "1fbbe6759af00923", "png": "0d87d52bc4d5914d" },
   "led": { "hues": ["orange", "cyan"], "html": "632ff3e264e7fa6b", "png": "eba8d49cb3882d78" },
   "fluorescent-lamp": { "hues": ["orange", "yellow"], "html": "9e3e80368160e7c9", "png": "22abc951dc86f895" },
   "pcb-coil": { "hues": ["orange", "cyan"], "html": "ccdd7553df58d045", "png": "9aa36f3c61ec3e1a" },

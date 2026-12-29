@@ -174,6 +174,7 @@ const HASH: Record<string, string> = {
   pwr: '1d43db9a1a202187',
   mw: 'f014ee8f8318d130',
   uar: '00e4f3d1e299bd59',
+  ohm: '58c2f8824f3d5be1',
 };
 
 describe('カードの図柄の出力', () => {
