@@ -102,6 +102,29 @@ describe('組を順に流す', () => {
     expect(log).toEqual(['流す a', '確かめる', '記録 a', '流す b', '確かめる', '記録 b']);
   });
 
+  it('次に流す組があるときだけ、組の間で順番を譲る', () => {
+    const { log, opts } = fake(null, { check: () => undefined });
+    opts.yieldTurn = () => log.push('譲る');
+    runChunks([chunk('a', MIN), chunk('b', MIN)], opts);
+    expect(log).toEqual(['流す a', '記録 a', '譲る', '流す b', '記録 b']);
+  });
+
+  it('譲っている間に収まらなくなった組は残し、収まる組は続けて流す', () => {
+    let now = 0;
+    const { log, opts } = fake(20 * MIN, { check: () => undefined, elapsed: () => now });
+    opts.run = (c) => {
+      now += c.ms;
+      log.push(`流す ${c.pages}`);
+    };
+    opts.yieldTurn = () => {
+      now += 5 * MIN;
+      log.push('譲る');
+    };
+    const left = runChunks([chunk('a', 6 * MIN), chunk('b', 9 * MIN), chunk('c', 2 * MIN)], opts);
+    expect(names(left)).toEqual([['b']]);
+    expect(log).toEqual(['流す a', '記録 a', '譲る', '流す c', '記録 c']);
+  });
+
   it('崩れの出た組と、その後の組は記録しない。前に終わった組の記録は残る', () => {
     const saved: string[] = [];
     const { opts } = fake(null, {
