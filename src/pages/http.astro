@@ -1,0 +1,126 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/http/style.css';
+import { STEPS } from '../tools/http/how';
+import { LINES, PARAMS } from '../tools/http/params';
+import Theory from '../tools/http/Theory.astro';
+
+/* 高さを取っておくための最も長い説明 */
+const PH =
+  'リクエスト送信　GET: 指定した URL の内容を求めるメソッド　If-None-Match: キャッシュしたデータの ETag。サーバの ETag と同じなら 304 になる';
+const STAGES = [
+  ['リクエスト', '送信'],
+  ['サーバの', '処理'],
+  ['レスポンス', '受信'],
+  ['ページの', '描画'],
+];
+const VERS = [
+  ['1.1', '11', '6 本'],
+  ['2', '2', '1 本'],
+  ['3', '3', '1 本'],
+];
+const LEGEND = [
+  ['接続の準備', 'light-dark(#8d979d,#76818a)'],
+  ['順番待ち', 'light-dark(#d3d8d6,#3c454c)'],
+  ['レスポンス待ち', 'light-dark(#a9c6de,#5b7f9c)'],
+];
+---
+<ToolLayout id="http" note="架空のサイトをページの中だけで動かし、通信の時間は単純にしたモデルで計算しています。実際の通信は行いません。実際のブラウザは画像を並行して受信しますが、やり取りの図では 1 枚ずつ受信します。">
+  <Fragment slot="desc">水族館のサイトを操作すると、ブラウザとサーバの間を行き来する HTTP のリクエストとレスポンスが見えます。「バージョンの比較」に切り替えると、同じページが届くまでの時間を HTTP のバージョンごとに比べられます。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-http" title="HTTP の通信" fixed>
+      <Fragment slot="aux"><Seg id="htp-scene" label="シーン" choices={[['talk', 'ブラウザとサーバのやり取り'], ['ver', 'バージョンの比較']]} value="talk" nosave /></Fragment>
+
+      <div id="htp-talk">
+        <div class="htp-fig edge edge-t" id="htp-fig">
+          <div id="htp-bg"></div>
+          <div class="htp-bw htp-win">
+            <div class="htp-bar">
+              <button type="button" class="htp-ib" id="htp-back" aria-label="前のページに戻る"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button>
+              <button type="button" class="htp-ib" id="htp-re" aria-label="再読み込み"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1L19 9M19 4v5h-5" /></svg></button>
+              <span class="htp-url" id="htp-url">www.example.com</span>
+            </div>
+            <div class="htp-pg" id="htp-pg"></div>
+            <div class="htp-site" id="htp-site"></div>
+          </div>
+          <div>
+            <div class="htp-way" id="htp-way">
+              <div class="htp-top" id="htp-top"><div id="htp-nav"></div><span class="htp-cap" id="htp-cap"></span></div>
+              <div class="htp-env" id="htp-env" hidden><svg viewBox="0 0 50 34"><path d="M2 2h46v30H2zl23 16L48 2" /></svg><span></span></div>
+              <i class="htp-flow" id="htp-flow" hidden></i>
+            </div>
+            <div class="htp-ct">
+              <button type="button" class="htp-ib" id="htp-pv" aria-label="前へ"><svg viewBox="0 0 24 24"><path d="M18 6v12l-9-6zM6 6v12" /></svg></button>
+              <button type="button" class="htp-ib" id="htp-pp" aria-label="再生"><svg viewBox="0 0 24 24"><path class="htp-pa" d="M8 6v12M16 6v12" /><path class="htp-pl" d="M8 5v14l11-7z" /></svg></button>
+              <button type="button" class="htp-ib" id="htp-nx" aria-label="次へ"><svg viewBox="0 0 24 24"><path d="M6 6v12l9-6zM18 6v12" /></svg></button>
+              <div class="htp-st" id="htp-st" role="group" aria-label="段階">{STAGES.map(([a, z], i) => <button type="button" data-s={i} aria-pressed="false"><span>{a}</span><span>{z}</span></button>)}</div>
+            </div>
+            <div class="htp-pair" id="htp-pair">
+              <div><h3>リクエスト</h3><div class="htp-paper htp-rq" id="htp-q" tabindex="0" role="group" aria-label="リクエストの内容"></div></div>
+              <div><h3>レスポンス</h3><div class="htp-paper" id="htp-s" tabindex="0" role="group" aria-label="レスポンスの内容"></div></div>
+            </div>
+            <p class="htp-about hh" id="htp-about" role="status" data-ph={PH}></p>
+          </div>
+        </div>
+        <div class="htp-low">
+          <div class="htp-ctl">
+            <div class="htp-gr"><span id="htp-mode-l">サーバ</span><Seg id="htp-mode" labelledby="htp-mode-l" choices={[['ok', '正常'], ['busy', '混雑'], ['broken', '故障']]} value="ok" nosave /></div>
+            <div class="htp-gr"><span id="htp-lang-l">ブラウザの言語</span><Seg id="htp-lang" labelledby="htp-lang-l" choices={[['ja', '日本語'], ['en', 'English']]} value="ja" nosave /></div>
+            <button type="button" class="tg" id="htp-news">お知らせを書き換え</button>
+            <button type="button" class="tg" id="htp-hour">時計を 1 時間進める</button>
+          </div>
+          <div><h3>やり取りの記録<span id="htp-sum"></span></h3><div id="htp-log"></div></div>
+        </div>
+      </div>
+
+      <div id="htp-ver" hidden>
+        <div class="htp-b-top">
+          <button type="button" class="tg" id="htp-open">もう一度開く</button>
+          <PickMenu id="htp-line" label="回線の例" items={LINES} value={LINES[0].v} />
+        </div>
+        <div class="htp-b-fig" id="htp-vers">
+          {VERS.map(([v, i, n]) => (
+            <div class="htp-b" id={`htp-b${i}`}>
+              <div class="htp-b-h">HTTP/{v}<span class="htp-b-n">接続 {n}</span><br /><b id={`htp-t${i}`}>0</b><small>ms</small></div>
+              <div class="htp-bw"><div class="htp-bar"><span class="htp-url">www.example.com/gallery</span></div><div class="htp-ph" id={`htp-ph${i}`}></div></div>
+              <canvas id={`htp-w${i}`} role="img" aria-label={`HTTP/${v} でファイルが届いた時間のグラフ`}></canvas>
+            </div>
+          ))}
+        </div>
+        <div class="htp-lg static">
+          {LEGEND.map(([t, c]) => <span><i style={`--c:${c}`}></i>{t}</span>)}
+          <span><i style="background:linear-gradient(90deg,#2f6cc0 0 25%,#2f9a95 0 50%,#ee6c22 0 75%,#4b9455 0)"></i>受信（薄い色は続きの待ち時間）</span>
+        </div>
+        <div class="htp-b-low">
+          <div class="ptab">
+            {PARAMS.map((d) => <ParamRow d={d} />)}
+            <ChoiceRow k="cache" name="キャッシュ" sub="前に開いたときに保存したファイルの使い方です。「変更を確認」はファイルごとにサーバへ問い合わせます。「有効期間内」は問い合わせずに使います。" choices={[['none', 'なし'], ['check', '変更を確認'], ['fresh', '有効期間内']]} value="none" />
+          </div>
+          <div class="htp-dt"><h3 id="htp-dh">バージョンごとの完了時間</h3><canvas id="htp-dots" role="img" aria-label="バージョンごとの完了時間の分布"></canvas></div>
+        </div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ" class="htp-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/http/client';
+    </script>
+  </Fragment>
+</ToolLayout>

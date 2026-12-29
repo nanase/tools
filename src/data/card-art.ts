@@ -59,6 +59,7 @@ import * as gt from '@lib/cards/arts/gt';
 import * as gy from '@lib/cards/arts/gy';
 import * as hl from '@lib/cards/arts/hl';
 import * as hp from '@lib/cards/arts/hp';
+import * as htp from '@lib/cards/arts/htp';
 import * as hw from '@lib/cards/arts/hw';
 import * as i2c from '@lib/cards/arts/i2c';
 import * as icv from '@lib/cards/arts/icv';
@@ -327,6 +328,7 @@ const ARTS = {
   sk,
   wi,
   tc,
+  htp,
   ev,
   xy,
   tn,

@@ -1,0 +1,145 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: 'メソッド・ステータスコード・ヘッダの意味',
+    src: 'R. Fielding, M. Nottingham, J. Reschke (eds.), “HTTP Semantics,” RFC 9110, 2022',
+    url: 'https://www.rfc-editor.org/rfc/rfc9110.html',
+  },
+  {
+    for: 'Cache-Control と ETag によるキャッシュ',
+    src: 'R. Fielding, M. Nottingham, J. Reschke (eds.), “HTTP Caching,” RFC 9111, 2022',
+    url: 'https://www.rfc-editor.org/rfc/rfc9111.html',
+  },
+  {
+    for: 'HTTP/1.1 の書式と複数の接続',
+    src: 'R. Fielding, M. Nottingham, J. Reschke (eds.), “HTTP/1.1,” RFC 9112, 2022',
+    url: 'https://www.rfc-editor.org/rfc/rfc9112.html',
+  },
+  {
+    for: 'HTTP/2 の多重化',
+    src: 'M. Thomson, C. Benfield (eds.), “HTTP/2,” RFC 9113, 2022',
+    url: 'https://www.rfc-editor.org/rfc/rfc9113.html',
+  },
+  {
+    for: 'HTTP/3 と、パケットの損失による待ち',
+    src: 'M. Bishop (ed.), “HTTP/3,” RFC 9114, 2022',
+    url: 'https://www.rfc-editor.org/rfc/rfc9114.html',
+  },
+  {
+    for: 'TLS 1.3 の接続の準備',
+    src: 'E. Rescorla, “The Transport Layer Security (TLS) Protocol Version 1.3,” RFC 8446, 2018',
+    url: 'https://www.rfc-editor.org/rfc/rfc8446.html',
+  },
+  {
+    for: 'QUIC の接続の準備',
+    src: 'M. Thomson, S. Turner (eds.), “Using TLS to Secure QUIC,” RFC 9001, 2021',
+    url: 'https://www.rfc-editor.org/rfc/rfc9001.html',
+  },
+  {
+    for: 'Cookie',
+    src: 'A. Barth, “HTTP State Management Mechanism,” RFC 6265, 2011',
+    url: 'https://www.rfc-editor.org/rfc/rfc6265.html',
+  },
+  {
+    for: 'ブラウザが同時に使う接続の数',
+    src: 'MDN Web Docs, “Connection management in HTTP/1.x”',
+    url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Connection_management_in_HTTP_1.x',
+  },
+  {
+    for: '最初に送れるパケットの数',
+    src: 'J. Chu, N. Dukkipati, Y. Cheng, M. Mathis, “Increasing TCP’s Initial Window,” RFC 6928, 2013',
+    url: 'https://www.rfc-editor.org/rfc/rfc6928.html',
+  },
+  {
+    for: '送れる数の増減と、損失の判断',
+    src: 'J. Iyengar, I. Swett (eds.), “QUIC Loss Detection and Congestion Control,” RFC 9002, 2021',
+    url: 'https://www.rfc-editor.org/rfc/rfc9002.html',
+  },
+];
+---
+<h3>リクエストとレスポンス</h3>
+<p>HTTP ではブラウザがリクエストを送り、サーバがレスポンスを返します。リクエストはメソッドと URL、レスポンスはステータスコードを伝えます。どちらにもヘッダがあり、必要なら本文が続きます<Cite n={1} />。</p>
+<p>HTTP のリクエストは 1 つずつ独立していて、サーバは前のやり取りを知らなくても処理できます。会員のページのように利用者を見分けたいときは、サーバが Set-Cookie で値を渡し、ブラウザが次のリクエストから Cookie で同じ値を送り返します<Cite n={8} />。</p>
+
+<h3>ステータスコード</h3>
+<p>3 桁の数字の先頭が結果の種類を表します。200 番台は成功、300 番台は転送やキャッシュの利用、400 番台はリクエスト側の誤り、500 番台はサーバ側の失敗です<Cite n={1} />。このページに出てくるのは次の 8 つです。</p>
+<div class="tt-w">
+  <table class="tt">
+    <thead><tr><th>コード</th><th>意味</th><th>ブラウザの動き</th></tr></thead>
+    <tbody>
+      <tr><td>200 OK</td><td>成功</td><td>本文を表示する</td></tr>
+      <tr><td>301 Moved Permanently</td><td>別の URL に移転した</td><td>Location の URL を開く。キャッシュが残っていれば次からは直接そこを開く</td></tr>
+      <tr><td>302 Found</td><td>一時的に別の URL にある</td><td>Location の URL を開く</td></tr>
+      <tr><td>303 See Other</td><td>結果は別の URL にある</td><td>Location の URL を GET で開く</td></tr>
+      <tr><td>304 Not Modified</td><td>変更がない</td><td>キャッシュした本文を使う</td></tr>
+      <tr><td>404 Not Found</td><td>ページが見つからない</td><td>届いたエラーのページを表示する</td></tr>
+      <tr><td>500 Internal Server Error</td><td>サーバの処理が失敗した</td><td>同上</td></tr>
+      <tr><td>503 Service Unavailable</td><td>混雑や保守で処理できない</td><td>同上。Retry-After は次に試すまでの時間の目安</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>キャッシュ</h3>
+<p>ブラウザは受け取ったデータを保存し、次に同じ URL を開くときに使えます。保存と使い方の条件はサーバが Cache-Control などで示します<Cite n={2} />。</p>
+<ul class="tl">
+  <li>max-age: 指定した秒数の間はサーバに問い合わせずに使う。水族館の画像は 3,600 秒</li>
+  <li>no-cache: 保存はできるが、使う前に毎回サーバに確かめる。水族館のトップやいきもののページ</li>
+  <li>no-store: 保存しない。会員のページとログインのページ</li>
+</ul>
+<p>確かめるときは、前に受け取った ETag を If-None-Match で送ります。サーバのデータの ETag と同じなら 304 が本文なしで返り、違えば 200 で新しい本文が返ります<Cite n={1} />。Vary にあるリクエストヘッダが違うときは、保存したデータを確かめずには使えません<Cite n={2} />。言語を切り替えると本文を受信し直すのはこのためです。</p>
+
+<h3>バージョンの違い</h3>
+<p>リクエストとレスポンスの意味は 3 つのバージョンで同じです。違うのは運び方です。</p>
+<div class="tt-w">
+  <table class="tt">
+    <thead><tr><th></th><th>HTTP/1.1</th><th>HTTP/2</th><th>HTTP/3</th></tr></thead>
+    <tbody>
+      <tr><th>下の層</th><td>TCP と TLS</td><td>TCP と TLS</td><td>QUIC</td></tr>
+      <tr><th>最初のリクエストまでの往復</th><td>2 回</td><td>2 回</td><td>1 回</td></tr>
+      <tr><th>1 本の接続で運ぶもの</th><td>1 つずつ</td><td>複数を同時に</td><td>複数を同時に</td></tr>
+      <tr><th>パケットが失われたとき</th><td>その接続だけが待つ</td><td>全部が待つ</td><td>同じファイルだけが待つ</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>HTTP/1.1 の接続では、ブラウザは前のレスポンスが終わってから次のリクエストを送ります。待ち時間を減らすため、複数の接続を同時に使います<Cite n={3} />。数は 6 本が一般的です<Cite n={9} />。HTTP/2 は 1 本の接続の中に複数のやり取りを並べます<Cite n={4} />。</p>
+<p>接続の準備には、TCP で 1 往復と TLS 1.3 で 1 往復<Cite n={6} />、QUIC では両方を合わせて 1 往復かかります<Cite n={7} />。往復時間を <math><mi>T</mi></math>、準備の往復の回数を <math><mi>n</mi></math> とすると、最初のデータが届くまでの時間は、サーバの処理時間を除いて次のとおりです。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>t</mi><mn>0</mn></msub><mo>=</mo><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi>T</mi></mrow></math>
+</div>
+<p>往復時間が長いほど差は大きくなります。60 ms なら 180 ms と 120 ms、静止衛星の 600 ms なら 1.8 秒と 1.2 秒です。</p>
+
+<h3>少しずつ増える送信量</h3>
+<p>サーバは初めから回線いっぱいには送りません。最初は約 10 個のパケットを送り<Cite n={10} />、失われなければ 1 往復ごとに倍に増やします<Cite n={11} />。パケット 1 個の本文を <math><mi>L</mi></math> とすると、<math><mi>k</mi></math> 往復で送れる量は次のとおりです。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>S</mi><mo>=</mo><mn>10</mn><mi>L</mi><mo stretchy="false">(</mo><msup><mn>2</mn><mi>k</mi></msup><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math>
+</div>
+<p>比較に使うページは約 380 kB です。1 本の接続では、回線がどれほど速くても準備の後に少なくとも 6 往復かかります。回線速度を上げても完了時間があまり縮まらないのはこのためです。</p>
+
+<h3>パケットの損失</h3>
+<p>TCP はデータを送った順番に並べ直してからブラウザに渡します。HTTP/2 ではすべてのファイルが 1 本の TCP に乗っているので、パケットが 1 個失われると、関係のないファイルも再送が届くまで待ちます。QUIC はストリームという単位で順番をそろえ、HTTP/3 はファイルごとに別のストリームを使います。失われたパケットにデータが入っていたファイルだけが待ちます<Cite n={5} />。</p>
+
+<h3>条件を変えると分かること</h3>
+<ul class="tl">
+  <li>損失がなければ、どの回線の例でも HTTP/1.1・HTTP/2・HTTP/3 の順に速くなる</li>
+  <li>キャッシュを「変更を確認」にすると、本文は受信しないのに HTTP/1.1 はあまり速くならない。24 枚の画像を 6 本の接続で順番に確かめ、往復の回数が減らないため</li>
+  <li>「有効期間内」では HTTP/1.1 と HTTP/2 の差がなくなる。サーバに送るのが HTML の 1 回だけになるため</li>
+  <li>初期の条件のまま損失を 2 % にすると HTTP/1.1 が最も速くなる。送信量を減らすのは 6 本のうち損失に気づいた接続だけなので、全体の送信量が落ちにくい</li>
+</ul>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>水族館のサイトは架空のもので、サーバの応答も通信の時間もページの中で計算している</li>
+  <li>やり取りの図は順番を見せるもので、動く速さは実際の時間を表さない。画像は 1 枚ずつ受信する。実際のブラウザは並行して受信する</li>
+  <li>ヘッダは説明に使うものだけを表示する。実際のリクエストとレスポンスにはもっと多くのヘッダが付く</li>
+  <li>比較では、サーバの処理時間を 10 ms、パケット 1 個の本文を 1,200 バイト、HTTP/1.1 の接続を 6 本までとした。DNS の問い合わせと、2 回目以降の接続で準備を省くしくみ（0-RTT など）は省いた</li>
+  <li>後から送った 3 個が先に届いたら損失とみなして再送し、送れる数を半分に減らす。3 つのバージョンで同じ計算を使う。実際には TCP の多くが 7 割に減らす CUBIC を使うなど、実装によって違う</li>
+  <li>損失のある結果はこの計算によるもので、実測ではない。損失率が同じでも、実際の回線では損失がまとまって起きるなど条件が違う</li>
+</ul>

@@ -59,6 +59,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   guitar: 'nk',
   halo: 'hl',
   handwriting: 'hw',
+  http: 'htp',
   i2c: 'i2c',
   iir: 'iir',
   'image-convolution': 'icv',
