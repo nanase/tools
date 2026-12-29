@@ -78,8 +78,8 @@ export class Stage {
   private colors: (t: number) => string = () => COLOR.orbit;
   /** 1 秒に進む時間 [秒] */
   private rate = 0;
-  /** 角度のつまみの画面での位置 */
-  private tip: [number, number] = [0, 0];
+  /** 角度のつまみの画面での位置。大砲が見えない間は null */
+  private tip: [number, number] | null = null;
 
   constructor(c: CanvasRenderingContext2D, aim: Aim, calm: boolean) {
     this.aim = aim;
@@ -214,6 +214,7 @@ export class Stage {
       s = cam.scale;
     cam.update(earth, sun);
     o.begin(dpr);
+    this.tip = null;
     const g = this.gun(earth),
       close = 1 - smoothLog(s, 4 * R_E, 14 * R_E),
       far = smoothLog(s, 1.2 * KPC, 5 * KPC);
@@ -436,7 +437,7 @@ export class Stage {
 
   /** 画面の点が、砲身かつまみをつかめる近さにあるか */
   grabs(x: number, y: number, r: number): boolean {
-    if (this.busy) return false;
+    if (this.busy || !this.tip) return false;
     const g = this.gun(this.sim.earth0);
     return Math.hypot(x - this.tip[0], y - this.tip[1]) < r || Math.hypot(x - g.x, y - g.y) < r;
   }

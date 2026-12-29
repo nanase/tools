@@ -176,26 +176,26 @@ export class Fan {
         this.counted(q.id, q.shots.filter((s) => s.kind === 'escape').length, q.total);
       }
     }
-    for (const q of this.panes) this.drawPane(q, dpr);
+    for (const q of this.panes) this.drawPane(q, dt, dpr);
   }
 
   /** 地球の図を、弾が届く高さに合わせて引く */
-  private fitEarth(shots: readonly Shot[]): number {
+  private fitEarth(shots: readonly Shot[], dt: number): number {
     const stay = shots.filter((s) => s.kind !== 'escape'),
       far = stay.length ? Math.max(1.25, ...stay.flatMap((s) => s.p.map(([x, y]) => Math.hypot(x, y)))) : 1.9,
       want = Math.min(6, far * 1.3);
-    this.reach = this.calm || !this.reach ? want : this.reach + (want - this.reach) * 0.12;
+    this.reach = this.calm || !this.reach ? want : this.reach + (want - this.reach) * (1 - Math.exp(-dt * 7.7));
     return this.reach;
   }
 
-  private drawPane(q: Pane, dpr: number): void {
+  private drawPane(q: Pane, dt: number, dpr: number): void {
     const w = q.cv.clientWidth,
       h = q.cv.clientHeight,
       c = w && h ? fitContext(q.cv, w, h, dpr) : null;
     if (!c) return;
     const half = Math.min(w, h) / 2,
       /* 太陽系を離れられない速さでは、地球の軌道のあたりを大きく見せる */
-      zoom = q.id === 'earth' ? 1 / this.fitEarth(q.shots) : q.id === 'sun' && this.v < 14 ? 3.2 : 1,
+      zoom = q.id === 'earth' ? 1 / this.fitEarth(q.shots, dt) : q.id === 'sun' && this.v < 14 ? 3.2 : 1,
       s = half * zoom,
       large = half > 90;
     c.drawImage(this.backdrop(q, s, w, h, dpr), 0, 0, w, h);

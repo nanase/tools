@@ -1,6 +1,6 @@
 /** 速さのつまみの目盛りと、宇宙速度のボタン */
 import { needs, type Way } from './climb';
-import { need } from './format';
+import { enough, need } from './format';
 import { fromGround, GM_E, R_E, V1, V2, V3 } from './space';
 
 /** 打ち出しの速さの範囲 [km/s] */
@@ -46,7 +46,7 @@ export function toKnob(v: number): number {
 export const snap = (v: number): number =>
   Math.max(V_MIN, Math.min(V_MAX, v < 100 ? Math.round(v * 10) / 10 : Math.round(v / 5) * 5));
 /** 目盛りの速さを、越えられる値に丸める */
-export const reach = (v: number): number => (v > 100 ? Math.ceil(v / 5) * 5 : Math.round(v * 10 + 0.02) / 10);
+export const reach = (v: number): number => (v > 100 ? Math.ceil(v / 5) * 5 : enough(v));
 /** ＋と − で、速さを d の向きへ 1 段変える */
 export function step(v: number, d: 1 | -1): number {
   const near = v + d * 0.01,

@@ -107,7 +107,10 @@ export class Track {
       this.period = e.period;
       if (e.hit) {
         this.finish = e.t[last];
-        if (angle < 90) this.range = R_E * Math.acos(Math.min(1, dot(unit(e.p[last]), site.up)));
+        /* 半周より長く飛ぶこともあるので、向きの変化を足していく */
+        if (angle < 90)
+          for (let i = 1; i <= last; i++)
+            this.range += R_E * Math.atan2(len(cross(e.p[i - 1], e.p[i])), dot(e.p[i - 1], e.p[i]));
       }
       this.t = e.t;
       this.p = this.t.map((t) => this.at(t));
@@ -149,7 +152,7 @@ export class Track {
 
     /* 銀河系の区間 */
     const out = this.nearSun.t[end],
-      g = galaxyPath(add(SUN_V, toGal(mul(unit(s.v[end]), Math.sqrt(escape2)))));
+      g = galaxyPath(add(SUN_V, toGal(mul(unit(s.v[end]), Math.sqrt(Math.max(0, escape2))))));
     this.leaveSun = out;
     this.exit = s.p[end];
     this.inGalaxy = g;

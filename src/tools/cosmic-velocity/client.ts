@@ -122,6 +122,13 @@ speedIn.addEventListener('input', () => {
     near = scale.find((m) => Math.abs(x - toKnob(m.v)) < 0.007);
   change({ v: near ? reach(near.v) : snap(toSpeed(x)) });
 });
+/* つまみを丸めた位置に戻すので、矢印キーでは目盛りの 1 つでなく速さの 1 段を動かす */
+speedIn.addEventListener('keydown', (e) => {
+  const d = ({ ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 } as const)[e.key];
+  if (!d || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault();
+  change({ v: snap(step(stage.aim.v, d)) });
+});
 for (const b of $$<HTMLButtonElement>('[data-step]'))
   b.addEventListener('click', () => change({ v: snap(step(stage.aim.v, b.dataset.step === '1' ? 1 : -1)) }));
 $('#uv-marks').addEventListener('click', (e) => {
@@ -200,6 +207,7 @@ go.addEventListener('click', () => {
   stage.launch();
   climbed = across(0, R_E + stage.aim.alt);
   res.hidden = true;
+  showStat(0, 0, R_E + stage.aim.alt, stage.aim.v);
   showState();
 });
 
@@ -236,9 +244,9 @@ function showResult(t: Track): void {
 
 const FROM = ['地表からの高さ', '太陽からの距離', '銀河系の中心から'],
   AGAINST = ['地球に対する速さ', '太陽に対する速さ', '銀河系に対する速さ'];
-function showStat(zone: Zone, r: number, v: number): void {
+function showStat(t: number, zone: Zone, r: number, v: number): void {
   stat.style.setProperty('--z', ZONE[zone]);
-  setText('#uv-st-t', duration(sim.t));
+  setText('#uv-st-t', duration(t));
   setText('#uv-st-from', FROM[zone]);
   setText('#uv-st-r', distance(Math.max(0, zone ? r : r - R_E)));
   setText('#uv-st-to', AGAINST[zone]);
@@ -295,7 +303,7 @@ function drawOne(dt: number, dpr: number): void {
       at = low ? 1.2e6 : Math.max(r, z ? 0 : R_E);
     if (t > 0) climbed = Math.max(climbed, across(z, at));
     ball = { zone: z, r: at, far: climbed, color: stage.color };
-    if (ticks++ % 4 === 0) showStat(zone, r, v);
+    if (ticks++ % 4 === 0) showStat(t, zone, r, v);
     if (res.hidden && settled(track, r)) showResult(track);
   }
   slope.draw(

@@ -105,6 +105,21 @@ describe('弾の道', () => {
     }
   });
 
+  it('半周より長く飛んだときも、飛んだ道に沿って距離を測る', () => {
+    const tr = shoot(9, 10);
+    expect(tr.end).toBe('fall');
+    expect(tr.range).toBeGreaterThan(Math.PI * R_E);
+    expect(tr.range).toBeLessThan(2 * Math.PI * R_E);
+  });
+
+  it('太陽系をちょうど離れるあたりの速さでも、位置が決まる', () => {
+    for (let alt = 0; alt <= 6400; alt += 200)
+      for (const v of [72, 72.2, 72.4, 72.6, 72.8]) {
+        const tr = shoot(v, 0, 'against', alt);
+        expect(tr.p.flat().every(Number.isFinite), `${v} km/s・${alt} km`).toBe(true);
+      }
+  });
+
   it('真上に 11.1 km/s で打つと月の距離まで届き、戻ってくる', () => {
     const tr = shoot(11.1, 90);
     expect(tr.end).toBe('fall');
@@ -186,10 +201,15 @@ describe('操作と文字', () => {
   });
   it('目盛りを押すと、その速さで目的の所へ届く', () => {
     for (const way of ['with', 'against'] as const) {
-      const [, two, three, four] = marks(climb(way), 'one', way, 0, 45).map((m) => reach(m.v));
-      expect(shoot(two, 45, way).end).toMatch(/^sun/);
-      expect(shoot(three, 45, way).end).toBe('galaxy');
-      expect(shoot(four, 45, way).end).toBe('free');
+      const table = climb(way);
+      for (const alt of [0, 5, 100, 400, 500, 3000, 6400]) {
+        const [one, two, three, four] = marks(table, 'one', way, alt, 45).map((m) => reach(m.v)),
+          at = `${way}・${alt} km`;
+        expect(shoot(one, 0, way, alt).end, at).toBe('orbit');
+        expect(shoot(two, 45, way, alt).end, at).toMatch(/^sun/);
+        expect(shoot(three, 45, way, alt).end, at).toBe('galaxy');
+        expect(shoot(four, 45, way, alt).end, at).toBe('free');
+      }
     }
   });
   it('例は、選んだ後も同じ例と分かる', () => {

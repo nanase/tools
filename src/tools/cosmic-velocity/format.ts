@@ -1,5 +1,5 @@
 /** 画面に出す数値の書式 */
-import { LY, YEAR } from './space';
+import { LY, V1, YEAR } from './space';
 
 const comma = (v: number): string => Math.round(v).toLocaleString('en-US');
 /** 10 未満は小数第 1 位まで、それ以上は整数にする */
@@ -30,6 +30,10 @@ export function duration(s: number): string {
 /** 速さ。100 km/s 未満は小数第 1 位まで */
 export const speed = (v: number): string => (v < 99.95 ? v.toFixed(1) : String(Math.round(v)));
 
-/** 脱出に必要な速さ。銀河系は仮定で大きく変わるので、10 km/s 単位の概数にする */
-export const need = (v: number): string =>
-  v < 100 ? (Math.round(v * 10 + 0.02) / 10).toFixed(1) : `約 ${Math.round(v / 10) * 10}`;
+/**
+ * 100 km/s 未満の必要な速さを、足りなくならないように 0.1 単位で切り上げる。
+ * 第一宇宙速度だけは広く使われる 7.9 にし、打つときに丸める前の値へ戻す（track.ts の exact）
+ */
+export const enough = (v: number): number => (v > 7.9 && v < V1 + 1e-6 ? 7.9 : Math.ceil(v * 10 - 1e-6) / 10);
+/** 必要な速さ。銀河系は仮定で大きく変わるので、10 km/s 単位の概数にする */
+export const need = (v: number): string => (v < 100 ? enough(v).toFixed(1) : `約 ${Math.round(v / 10) * 10}`);
