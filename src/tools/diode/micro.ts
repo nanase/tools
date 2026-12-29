@@ -55,13 +55,15 @@ export class Micro {
   /** 空乏層の幅。電圧に遅れて追いつく */
   private wd = 0;
   private readonly rows: number;
+  /** v は作った時点の、ダイオードの電圧 [V] */
   constructor(
     public kind: Kind,
     public w: number,
     public h: number,
     public look: Look,
+    v: number,
   ) {
-    this.wd = depletion(kind, 0) * w;
+    this.wd = depletion(kind, v) * w;
     this.rows = Math.max(2, Math.round(h / (look.gap * 0.94)));
     for (let row = 0; row < this.rows; row++) {
       const a = random();
@@ -98,6 +100,10 @@ export class Micro {
     const { r } = this.look;
     return Math.max(r + 1, Math.min(this.h - r - 1, ((d.row + 0.5) * this.h) / this.rows + d.dy));
   }
+  /** 粒の、空乏層の端からの距離 [px] */
+  at(k: Side): number[] {
+    return this.side[k].map((d) => d.u);
+  }
   private shake(dt: number): void {
     const kick = this.look.gap * 9 * Math.sqrt(dt),
       n = () => random() + random() - 1;
@@ -118,7 +124,8 @@ export class Micro {
     const a = Math.abs(i),
       { full } = this.kind,
       pace = (q: number): number => (q < full * 1e-4 ? 0 : look.speed * Math.min(1.5, (q / full) ** 0.42)),
-      go = pace(a) * (i > 0 ? 1 : -1);
+      /* 漏れる電流では粒を動かさない。接合面から粒を補う降伏と光のほかで動かすと、空乏層より外へ離れ続ける */
+      go = i > 0 ? pace(a) : this.kind.id === 'zd' || this.light ? -pace(a) : 0;
     for (const k of ['p', 'n', 'm'] as const) {
       const g = this.space(k),
         list = side[k];

@@ -5,7 +5,7 @@
 import { flowSpeed } from '@lib/circuit/flow';
 import { minus } from '@lib/num/format';
 import { posOf } from '@lib/ui/param-core';
-import { best, HEARD, type Row, S, tuned } from './demos';
+import { best, HEARD, type Row, S, SWING, tuned } from './demos';
 import { type Kind, series } from './device';
 
 /** 電流 i [A] → 粒の速さ。full は上限とみなす電流で、その約 0.2 % 未満なら 0（粒を出さない） */
@@ -37,8 +37,10 @@ export function demoBand(k: Row, full: number): Band | null {
   if (k === 'vin') {
     /* 100 Ω と 120 Ω の電球で分けた電圧を、1 つの電源と抵抗に置き換える */
     const q = S.load ? 120 / 220 : 1,
-      d = S.dirs[0];
-    return { key: `vin ${S.load} ${d}`, on: (v) => on(-d * v * q, 100 * q), say };
+      d = S.dirs[0],
+      /* 入力が変わる間に一度でも流れれば、流れるとする */
+      up = S.wave ? SWING : 0;
+    return { key: `vin ${S.load} ${d} ${up}`, on: (v) => on(-d * (v + up) * q, 100 * q), say };
   }
   /* 波は正と負の両方に振れるので、向きによらず流れる */
   if (k === 'amp') return { key: 'amp', on: (v) => on(v, 1000), say };
@@ -88,8 +90,6 @@ export function paint(row: HTMLElement, k: Row | 'e' | 'vr', list: readonly numb
   const n = list.reduce((m, x, i) => (Math.abs(x - v) < Math.abs(list[m] - v) ? i : m), 0),
     [a, z, o] = q.ss.find(([p, r]) => n >= p && n <= r) as [number, number, boolean],
     now = (sc.getAttribute('aria-valuetext') ?? '').split('、')[0];
-  sc.setAttribute(
-    'aria-valuetext',
-    `${now}、${b.say[o ? 0 : 1]}（${minus(String(list[a]))}〜${minus(String(list[z]))} V）`,
-  );
+  const s = `${now}、${b.say[o ? 0 : 1]}（${minus(String(list[a]))}〜${minus(String(list[z]))} V）`;
+  if (sc.getAttribute('aria-valuetext') !== s) sc.setAttribute('aria-valuetext', s);
 }

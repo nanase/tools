@@ -131,6 +131,7 @@ export class Inside implements Scene {
         w,
         low,
         wide ? { r: 9, gap: 41, speed: 74, px: 15 } : { r: 7.5, gap: 32, speed: 46, px: 13.5 },
+        this.now.v,
       );
   }
   /** ダイオードの電圧。可変容量ダイオードでは静電容量 */

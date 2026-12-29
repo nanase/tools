@@ -1,6 +1,6 @@
 ## forward
-ops 4942  steps 599419300739  all c58ea28f7c44
-  lineTo×1424 fillStyle=×806 fillRect×662 globalAlpha=×551 beginPath×284 fill×194 drawImage×189 roundRect×186 lineWidth=×94 strokeStyle=×92 stroke×84 lineJoin=×74 fillText×42 font=×42 textAlign=×42 textBaseline=×42 addColorStop×26 arc×16 moveTo×14 restore×10 save×10 clip×8 rect×8 strokeText×8 createLinearGradient×6 createRadialGradient×6 translate×6 height=×4 scale×4 setLineDash×4 width=×4
+ops 4956  steps 9397e862f4fd  all 1aa3f42d073f
+  lineTo×1424 fillStyle=×806 fillRect×662 globalAlpha=×551 beginPath×287 fill×194 drawImage×188 roundRect×186 lineWidth=×97 strokeStyle=×95 stroke×87 lineJoin=×74 fillText×42 font=×42 textAlign=×42 textBaseline=×42 addColorStop×26 arc×19 moveTo×14 restore×10 save×10 clip×8 rect×8 strokeText×8 createLinearGradient×6 createRadialGradient×6 translate×6 height=×4 scale×4 setLineDash×4 width=×4
 return [
   {
     charts: [
@@ -57,8 +57,8 @@ return [
 ]
 
 ## reverse
-ops 4760  steps 2f8de3b262c9  all 08dad3c6bab3
-  lineTo×1424 fillStyle=×794 fillRect×652 globalAlpha=×517 beginPath×272 fill×190 roundRect×186 drawImage×151 lineWidth=×86 strokeStyle=×84 stroke×76 lineJoin=×74 fillText×42 font=×42 textAlign=×42 textBaseline=×42 moveTo×14 addColorStop×12 restore×10 save×10 clip×8 rect×8 strokeText×8 createLinearGradient×6 arc×4 setLineDash×4 translate×2
+ops 4766  steps 7b655c51158e  all b328508cfbb0
+  lineTo×1424 fillStyle=×794 fillRect×652 globalAlpha=×520 beginPath×272 fill×190 roundRect×186 drawImage×154 lineWidth=×86 strokeStyle=×84 stroke×76 lineJoin=×74 fillText×42 font=×42 textAlign=×42 textBaseline=×42 moveTo×14 addColorStop×12 restore×10 save×10 clip×8 rect×8 strokeText×8 createLinearGradient×6 arc×4 setLineDash×4 translate×2
 return [
   {
     charts: [
@@ -115,8 +115,8 @@ return [
 ]
 
 ## ac
-ops 4253  steps a1f46cdf9af7  all b440e36bd341
-  lineTo×1408 fillStyle=×620 fillRect×566 globalAlpha=×452 drawImage×267 beginPath×176 fill×102 roundRect×96 lineWidth=×78 strokeStyle=×76 stroke×68 lineJoin=×66 fillText×42 font=×42 textAlign=×42 textBaseline=×42 addColorStop×22 moveTo×14 restore×10 save×10 clip×8 rect×8 strokeText×8 arc×6 createLinearGradient×6 createRadialGradient×4 setLineDash×4 translate×4 height=×2 scale×2 width=×2
+ops 4251  steps 4f8d24ae34fc  all 0f35de13f047
+  lineTo×1408 fillStyle=×620 fillRect×566 globalAlpha=×450 drawImage×267 beginPath×176 fill×102 roundRect×96 lineWidth=×78 strokeStyle=×76 stroke×68 lineJoin=×66 fillText×42 font=×42 textAlign=×42 textBaseline=×42 addColorStop×22 moveTo×14 restore×10 save×10 clip×8 rect×8 strokeText×8 arc×6 createLinearGradient×6 createRadialGradient×4 setLineDash×4 translate×4 height=×2 scale×2 width=×2
 return [
   {
     charts: [
@@ -173,8 +173,8 @@ return [
 ]
 
 ## zener
-ops 4857  steps f2f412ac640a  all 1c054207d37f
-  lineTo×1424 fillStyle=×794 fillRect×652 globalAlpha=×542 beginPath×280 fill×190 roundRect×186 drawImage×183 lineWidth=×94 strokeStyle=×92 stroke×84 lineJoin=×74 fillText×42 font=×42 textAlign=×42 textBaseline=×42 moveTo×14 addColorStop×12 arc×12 restore×10 save×10 clip×8 rect×8 strokeText×8 createLinearGradient×6 setLineDash×4 translate×2
+ops 4861  steps cc02ed8586fc  all 8b5337935f75
+  lineTo×1424 fillStyle=×794 fillRect×652 globalAlpha=×544 beginPath×280 fill×190 roundRect×186 drawImage×185 lineWidth=×94 strokeStyle=×92 stroke×84 lineJoin=×74 fillText×42 font=×42 textAlign=×42 textBaseline=×42 moveTo×14 addColorStop×12 arc×12 restore×10 save×10 clip×8 rect×8 strokeText×8 createLinearGradient×6 setLineDash×4 translate×2
 return [
   {
     charts: [
@@ -231,8 +231,8 @@ return [
 ]
 
 ## photo
-ops 5558  steps ac6c390503cf  all d7f59c7c72b3
-  lineTo×2238 fillStyle=×794 fillRect×652 globalAlpha=×490 beginPath×281 fill×190 roundRect×186 drawImage×129 lineWidth=×91 strokeStyle=×89 stroke×85 lineJoin=×76 fillText×42 font=×42 textAlign=×42 textBaseline=×42 moveTo×14 addColorStop×12 restore×10 save×10 clip×8 rect×8 strokeText×8 arc×7 createLinearGradient×6 setLineDash×4 translate×2
+ops 5558  steps 5813aeff2eed  all b6eb5eff3af2
+  lineTo×2238 fillStyle=×794 fillRect×652 globalAlpha=×492 beginPath×280 fill×190 roundRect×186 drawImage×132 lineWidth=×90 strokeStyle=×88 stroke×84 lineJoin=×76 fillText×42 font=×42 textAlign=×42 textBaseline=×42 moveTo×14 addColorStop×12 restore×10 save×10 clip×8 rect×8 strokeText×8 arc×6 createLinearGradient×6 setLineDash×4 translate×2
 return [
   {
     charts: [
@@ -295,8 +295,8 @@ return [
 ]
 
 ## varicap
-ops 4556  steps a3f66cd040a8  all abbd32377ae4
-  lineTo×1116 fillStyle=×810 fillRect×652 globalAlpha=×545 beginPath×266 fill×192 roundRect×186 drawImage×179 lineWidth=×82 strokeStyle=×80 stroke×72 lineJoin=×68 fillText×56 font=×56 textAlign=×56 textBaseline=×56 moveTo×14 addColorStop×12 restore×8 save×8 setLineDash×8 strokeText×8 arc×6 clip×6 createLinearGradient×6 rect×6 translate×2
+ops 4554  steps 471a577d3a12  all 348ebe813ae2
+  lineTo×1116 fillStyle=×810 fillRect×652 globalAlpha=×544 beginPath×266 fill×192 roundRect×186 drawImage×178 lineWidth=×82 strokeStyle=×80 stroke×72 lineJoin=×68 fillText×56 font=×56 textAlign=×56 textBaseline=×56 moveTo×14 addColorStop×12 restore×8 save×8 setLineDash×8 strokeText×8 arc×6 clip×6 createLinearGradient×6 rect×6 translate×2
 return [
   {
     charts: [
@@ -469,7 +469,7 @@ return [
 ]
 
 ## coil
-ops 6508  steps e0eee3179a76  all 3eba55ebdadf
+ops 6508  steps e0eee3179a76  all 91dac03103cb
   lineTo×5968 lineWidth=×66 strokeStyle=×66 lineJoin=×64 beginPath×62 stroke×58 fillStyle=×38 fillText×34 font=×34 textAlign=×34 textBaseline=×34 addColorStop×8 restore×8 save×8 strokeText×8 clip×4 fillRect×4 rect×4 createRadialGradient×2 globalAlpha=×2 globalCompositeOperation=×2
 return [
   {

@@ -83,6 +83,8 @@ const kind = (): Kind => S.kind,
 /** コイルのサージの例のコイル。オムロン MY 形リレーの 12 V 用 */
 const COIL_R = 160,
   COIL_L = 0.73;
+/** 電圧の安定化の例で、入力の電圧が上下に変わる幅 [V] */
+export const SWING = 2.5;
 
 export const DEMOS: readonly Demo[] = [
   {
@@ -185,7 +187,7 @@ export const DEMOS: readonly Demo[] = [
       new Net(
         [
           dio(0, 2, 0),
-          { t: 'v', a: 1, b: 0, v: (t) => Math.max(0, S.vin + (S.wave ? 2.5 * Math.sin(t * 2.4) : 0)), rs: 0.1 },
+          { t: 'v', a: 1, b: 0, v: (t) => Math.max(0, S.vin + (S.wave ? SWING * Math.sin(t * 2.4) : 0)), rs: 0.1 },
           { t: 'r', a: 1, b: 2, r: 100 },
           { t: 'r', a: 2, b: 0, r: () => (S.load ? 120 : 1e9) },
         ],

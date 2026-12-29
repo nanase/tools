@@ -216,6 +216,9 @@ function paintRows(): void {
     if (!inside.live) put(sourceOf(), inside.band);
   } else for (const k of circuit.demo.rows) if (k in P) put(k as keyof typeof P, demoBand(k, circuit.full));
 }
+/* 打ち込みを Esc で取り消したときなど、値が変わらずに読み上げの文だけが書き直される場合にも、範囲を付け直す */
+for (const k in P)
+  new MutationObserver(paintRows).observe($(`#p-${k} .sc`), { attributes: true, attributeFilter: ['aria-valuetext'] });
 /** 「中を見る」で使う、電源の電圧の行 */
 const sourceOf = (): 'e' | 'vr' => (S.kind.id === 'vc' ? 'vr' : 'e');
 
@@ -258,6 +261,7 @@ const rows = {
     'has',
     (v) => {
       S.has = yes(v);
+      S.surge = 0;
     },
     place,
   ),

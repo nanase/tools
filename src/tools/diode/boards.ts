@@ -7,7 +7,7 @@ import type { Frame } from '@lib/circuit/board/view';
 import type { Pt } from '@lib/circuit/parts';
 import { stationName } from './charts';
 import { back, best, type DemoId, HEARD, S, tuned } from './demos';
-import { voltText } from './device';
+import { ampText, voltText } from './device';
 import type { Net } from './net';
 import { Parts } from './parts';
 
@@ -427,6 +427,7 @@ export function build(id: DemoId, n: Net, wide: boolean, f: Frame): Built {
       [L, B],
       [L, T],
       [xd, T],
+      [xd, B],
     ]),
     br(
       'rf',
@@ -458,12 +459,13 @@ export function build(id: DemoId, n: Net, wide: boolean, f: Frame): Built {
     amps: () => {
       const { g } = pick(),
         i = g > HEARD ? g * Math.sin(n.t * 5) : 0;
-      return { i: 0, rf: 0.06 * i, get: 0.012 * i };
+      /* 選局の電流はほかよりずっと小さいので、100 µA を上限とみなして粒を動かす */
+      return { i: n.i[2] * 1000, rf: 0.06 * i, get: 0.012 * i };
     },
     texts: () => {
       const { g, k } = pick();
       return {
-        dc: 'ほぼ 0',
+        dc: ampText(n.i[2]),
         src: voltText(n.x[1]),
         out: `${tuned(back(n)).toFixed(1)} MHz`,
         st: g > HEARD ? stationName(k) : '局なし',

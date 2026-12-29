@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { back, best, DEMOS, demoOf, gain, HEARD, restart, S, STATIONS, tuned } from '../src/tools/diode/demos';
+import { type Band, demoBand, flows, insideBand, spans } from '../src/tools/diode/bands';
+import { back, best, DEMOS, demoOf, gain, HEARD, restart, S, STATIONS, SWING, tuned } from '../src/tools/diode/demos';
 import {
   ampText,
   CV_MIN,
@@ -8,11 +9,13 @@ import {
   farad,
   forwardV,
   KINDS,
+  type Kind,
   kindOf,
   LUX,
   series,
   voltText,
 } from '../src/tools/diode/device';
+import { Micro } from '../src/tools/diode/micro';
 import { ARC, type Net } from '../src/tools/diode/net';
 import { DEMO_ITEMS, KIND_ITEMS, START } from '../src/tools/diode/params';
 
@@ -218,4 +221,58 @@ it('メニューの項目は、種類と回路例のすべてに対応する', (
   expect(KIND_ITEMS.map((x) => x.v)).toEqual(KINDS.map((k) => k.id));
   expect(DEMO_ITEMS.map((x) => x.v)).toEqual(DEMOS.map((d) => d.id));
   expect(Object.keys(START).sort()).toEqual(KINDS.map((k) => k.id).sort());
+});
+
+describe('入力欄の色', () => {
+  const list = Array.from({ length: 151 }, (_, i) => i / 10);
+  /** 入力の電圧の欄で、流れる範囲の始まり */
+  const from = (): number => {
+    const { on } = demoBand('vin', 0.1) as Band;
+    return list.find(on) ?? Infinity;
+  };
+  beforeEach(() => restart('zd'));
+  it('入力の電圧の欄は、図の回路で電流の粒が動く範囲と一致する', () => {
+    for (const wave of [true, false])
+      for (const load of [true, false]) {
+        Object.assign(S, { wave, load });
+        for (const [dv, want] of [
+          [0.3, true],
+          [-0.3, false],
+        ] as const) {
+          S.vin = from() + dv;
+          let moved = false;
+          run('zener', 3, (n) => {
+            moved ||= flows(n.i[0], 0.1);
+          });
+          expect(moved).toBe(want);
+        }
+      }
+  });
+  it('入力が変わる間は、流れる範囲が変動の幅だけ広がる', () => {
+    const a = from();
+    S.wave = false;
+    expect(from() - a).toBeCloseTo(SWING, 6);
+  });
+  it('範囲は並びの端から端までを、すき間なく分ける', () => {
+    const ss = spans(list, insideBand(zd, 120, 0).on);
+    expect(ss[0][0]).toBe(0);
+    expect(ss.at(-1)?.[1]).toBe(list.length - 1);
+    for (let i = 1; i < ss.length; i++) {
+      expect(ss[i][0]).toBe(ss[i - 1][1] + 1);
+      expect(ss[i][2]).not.toBe(ss[i - 1][2]);
+    }
+  });
+});
+
+describe('接合の拡大図', () => {
+  /** v [V] を sec 秒かけたときの、接合面から見た n 型の電子の最も近い距離 [px] */
+  const near = (kind: Kind, v: number, i: number, sec: number): number => {
+    const m = new Micro(kind, 1000, 210, { r: 9, gap: 41, speed: 74, px: 15 }, v);
+    for (let t = 0; t < sec; t += 1 / 30) m.step(1 / 30, v, i);
+    return Math.min(...m.at('n'));
+  };
+  it.each(KINDS.map((k) => [k.name, k] as const))('%s: 逆方向のまま置いても、粒が空乏層から離れ続けない', (_, k) => {
+    const { v, i } = series(k, -10, 120);
+    expect(near(k, v, i, 120)).toBeLessThan(near(k, v, i, 5) + 40);
+  });
 });

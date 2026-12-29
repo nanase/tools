@@ -23,6 +23,8 @@ export class Circuit implements Scene {
   /** まだ計算していない時間 [s] */
   private left = 0;
   private glow = 0;
+  /** 火花の線の折れ方（−0.5〜0.5） */
+  private jag: number[] = [];
   /** リレーの鉄片を引き寄せている */
   private pulled = false;
   /** 図のスイッチを押した */
@@ -68,6 +70,7 @@ export class Circuit implements Scene {
     else {
       const n = Number(k.slice(1));
       S.dirs[n] = S.dirs[n] === 1 ? -1 : 1;
+      S.surge = 0;
     }
   }
   /** 接点の間で放電している */
@@ -103,6 +106,7 @@ export class Circuit implements Scene {
         turn[k] = chase(turn[k], to, dt, rate);
       },
       lamp = demo.id === 'br' ? net.i[5] : demo.id === 'zener' && S.load ? net.i[3] : 0;
+    if (this.arc) this.jag = Array.from({ length: 14 }, () => random() - 0.5);
     this.glow = chase(this.glow, Math.min(1, (Math.abs(lamp) / 0.1) ** 1.3), dt, 9);
     S.dirs.forEach((d, n) => {
       go(`d${n}`, d === 1 ? 0 : Math.PI);
@@ -135,12 +139,13 @@ export class Circuit implements Scene {
       const k = Math.min(1, 0.45 + Math.abs(this.net.i[4]) / 0.09),
         [x, y] = pxOf(v, w, b.gap[0]),
         [X, Y] = pxOf(v, w, b.gap[1]),
-        jag = (n: number, size: number): number => (n % 7 ? (random() - 0.5) * size : 0);
+        jag = (n: number, k: 0 | 1, size: number): number => (n % 7 ? (this.jag[n + k * 7] ?? 0) * size : 0);
       glowAt(g, (x + X) / 2, (y + Y) / 2, 22, k);
       g.strokeStyle = `rgba(205,228,255,${k})`;
       g.lineWidth = 2.6;
       g.beginPath();
-      for (let n = 0; n <= 7; n++) g.lineTo(x + ((X - x) * n) / 7 + jag(n, 11), y + ((Y - y) * n) / 7 + jag(n, 6));
+      for (let n = 0; n <= 7; n++)
+        g.lineTo(x + ((X - x) * n) / 7 + jag(n, 0, 11), y + ((Y - y) * n) / 7 + jag(n, 1, 6));
       g.stroke();
     }
     if (b?.dish) {
