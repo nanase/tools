@@ -983,7 +983,7 @@ bun run shot-diff --scheme light,dark --state 既定,開,メニュー
   - ほかの worktree の `shot-diff` とは同時に実行しない。ロック（一時フォルダの `tools-shot-diff/lock`）が外れるまで待つ
     - 古いビルドを削除するときに、別の実行で使用中のビルドを消さないため。ロックのしくみは local-checks と同じ（[scripts/lib/repo-lock.ts](scripts/lib/repo-lock.ts)）
 - 撮影するページ
-  - ページ名を省略すると、local-checks と同じ範囲（「ローカルの検査の記録」の「範囲」）のページと、部品の見本の 4 ページ
+  - ページ名を省略すると、local-checks と同じ範囲（「ローカルの検査の記録」の「範囲」）のページと、部品の見本の 5 ページ
     - 基準にだけあるページ（削除したページ）も追加する。範囲の計算では、比較対象のページだけを数えるため
   - `--all` で全ページと見本。ページ名と一緒には指定できない
   - 片方のコミットにしかないページも撮影し、「基準だけ」「比較対象だけ」として並べる
@@ -1027,7 +1027,7 @@ bun run shot-diff --scheme light,dark --state 既定,開,メニュー
 
 - フォルダは [src/gallery/](src/gallery/)
   - 小文字で始まる `.astro` が見本のページ。大文字で始まるもの（`Nav.astro`）は見本の中で使う部品
-  - ページは 4 つ: `parts`（汎用の部品）・`parts/instrument`（楽器のパネル）・`parts/input`（音声入力のパネル）・`parts/player`（再生・日時・観測地）
+  - ページは 5 つ: `parts`（汎用の部品）・`parts/instrument`（楽器のパネル）・`parts/input`（音声入力のパネル）・`parts/player`（再生・日時・観測地）・`parts/circuit`（立体の回路図）
   - 決まった `id` の部品は 1 ページに 1 つしか置けないので、ページを分けている
 - 表示される場所
   - 開発サーバ（`bun run dev`）では `/tools/parts/` に表示される
@@ -1040,6 +1040,7 @@ bun run shot-diff --scheme light,dark --state 既定,開,メニュー
     - 前後の画像比較では、この保存した配色を使って明と暗を撮影する
   - 押した状態・警告・無効などの見た目は、見本の `script` で制御を動かして作る。要素が欠けていれば例外を投げる（`$()`）
   - `Busy` は表示された後の状態にする。撮影ではアニメーションを止めるので、そのままだと表示される前の透明な状態で写る
+  - 立体の回路図は電流の粒を止めて描く。撮影のたびに粒の位置が変わらないようにするため
   - 通知（`Toast`）はマークアップだけを置き、表示しない。画面の下に固定され、本文の行を隠すため
 - 漏れの検査: [test/pages/gallery.test.ts](test/pages/gallery.test.ts)
   - `src/components/` の部品が、見本のページから import でたどれて、タグとして置かれているか

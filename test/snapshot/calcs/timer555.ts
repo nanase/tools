@@ -3,7 +3,7 @@
  * circuits（応用回路 9 種の環境・式の時間・各所の電圧と電流）・schematic（回路図の SVG と電流の枝）・board/segments（枝を線分に分ける）・
  * flow（粒の速さ pxPerSec だけ）。FlowView は DOM を書き換えるクラスなので対象外。client・params も対象外
  */
-import { type Branch, type Seg, segments } from '../../../src/tools/timer555/board/segments';
+import { type Branch, type Seg, segments } from '../../../src/lib/circuit/board/segments';
 import {
   CIR,
   CIRCUITS,
