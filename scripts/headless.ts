@@ -220,7 +220,7 @@ export function launchHeadless(name: string, args: string[] = [], bin = browserB
   let port: number | undefined;
   return {
     get port() {
-      /* 同期で待つ間は終わったことの知らせが届かないので、動かせなかったことは PID がないことで見分ける */
+      /* 同期で待つ間は終わったときのイベントが届かないので、動かせなかったことは PID がないことで見分ける */
       if (proc.pid === undefined) throw new Error(`ブラウザ（${bin}）を起動できません`);
       for (const until = Date.now() + OPEN_WAIT; port === undefined; sleepSync(OPEN_POLL)) {
         port = readActivePort(prof)?.port;
