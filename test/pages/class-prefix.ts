@@ -26,6 +26,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   calculator: 'cal',
   cd: 'cd',
   'chord-progression': 'cp',
+  'circuit-laws': 'ohm',
   clustering: 'cl',
   'color-space': 'cs',
   colorcode: 'cc',

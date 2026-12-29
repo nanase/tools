@@ -82,7 +82,7 @@ const LIST = [
     t: '受動素子の組み合わせ',
     d: '抵抗器・コンデンサ・インダクタで目標の値に近い組み合わせを探します',
     ic: 'rr',
-    r: ['colorcode', 'timer555', 'pcb-coil', 'biquad'],
+    r: ['colorcode', 'timer555', 'pcb-coil', 'circuit-laws'],
     k: '合成抵抗 直列 並列 e系列 resistor capacitor 計算機 calculator',
   },
   {
@@ -688,6 +688,16 @@ const LIST = [
     k: '色帯 color code e系列 許容差 resistor',
   },
   {
+    id: 'circuit-laws',
+    c: '電気',
+    s: ['電子回路'],
+    t: '電圧と電流の法則',
+    d: '回路の電圧と電流がどう決まるかを確かめます',
+    ic: 'ohm',
+    r: ['passive-combination', 'colorcode', 'battery', 'wire-heating'],
+    k: 'オームの法則 ohm law キルヒホッフの法則 キルヒホッフ kirchhoff 第一法則 第二法則 電流則 電圧則 kcl kvl 電圧 voltage 電流 current 抵抗 抵抗器 resistor resistance 電池 battery 乾電池 導線 wire 電気回路 electric circuit 直流 dc 回路図 直列 series 並列 parallel 直並列 合成抵抗 分圧 voltage divider 分流 current divider 分岐点 節点 node junction 閉回路 loop 網目 節点電圧法 nodal analysis 回路の計算 回路シミュレータ circuit simulator ホイートストンブリッジ wheatstone bridge ブリッジ回路 平衡 ショート 短絡 short circuit 内部抵抗 internal resistance 起電力 emf テスタ 電圧計 電流計 multimeter ボルト アンペア v=ir 理科 物理 中学 高校',
+  },
+  {
     id: 'led',
     c: '電気',
     s: ['電子回路', '物理'],
@@ -723,7 +733,7 @@ const LIST = [
     t: '配線の発熱',
     d: '電流を流した導線の発熱と熱の広がりを計算します',
     ic: 'wh',
-    r: ['pcb-coil', 'outlet-voltage', 'power-transmission', 'catalytic-warmer'],
+    r: ['pcb-coil', 'outlet-voltage', 'power-transmission', 'circuit-laws'],
     k: 'ジュール熱 温度上昇 許容電流 溶断 ヒューズ 表皮効果 対流 放射 プルーム 銅線 電線 パターン 基板 プリント基板 ipc-2152 joule heating ampacity fusing current trace temperature',
   },
   {

@@ -99,6 +99,7 @@ import * as nm from '@lib/cards/arts/nm';
 import * as nt from '@lib/cards/arts/nt';
 import * as nz from '@lib/cards/arts/nz';
 import * as og from '@lib/cards/arts/og';
+import * as ohm from '@lib/cards/arts/ohm';
 import * as os from '@lib/cards/arts/os';
 import * as ov from '@lib/cards/arts/ov';
 import * as ovs from '@lib/cards/arts/ovs';
@@ -357,6 +358,7 @@ const ARTS = {
   dio,
   rdc,
   uv,
+  ohm,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */
