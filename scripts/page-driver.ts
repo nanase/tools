@@ -10,6 +10,7 @@ import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fakeAudio, observers, type PreludeCfg, pageClock, prelude } from './behavior-page';
 import { browserBin, launchHeadless, reap } from './headless';
+import { CdpPending } from './lib/cdp-pending';
 import { sleep } from './lib/sleep';
 
 export const DIST = fileURLToPath(new URL('../dist', import.meta.url));
@@ -221,19 +222,21 @@ async function connect(name: string, bin: string, extra: string[]): Promise<Brow
     });
   let lastId = 0,
     closed = false;
-  const waiting = new Map<number, (m: Msg) => void>();
+  const waiting = new CdpPending<Msg>();
   const listeners = new Set<(m: Msg) => void>();
   sock.onclose = () => {
     closed = true;
-    for (const f of waiting.values()) f({ error: { message: 'ブラウザとの接続が切れました' } });
-    waiting.clear();
+    waiting.close({ error: { message: 'ブラウザとの接続が切れました' } });
   };
   sock.onmessage = (e) => {
     const m = JSON.parse(String(e.data)) as Msg;
     if (m.id) {
-      waiting.get(m.id)?.(m);
-      waiting.delete(m.id);
-    } else for (const f of listeners) f(m);
+      waiting.resolve(m.id, m);
+    } else {
+      if (m.method === 'Target.detachedFromTarget' && typeof m.params?.sessionId === 'string')
+        waiting.detach(m.params.sessionId, { error: { message: 'セッションが切れました' } });
+      for (const f of listeners) f(m);
+    }
   };
   async function send(
     method: string,
@@ -246,7 +249,7 @@ async function connect(name: string, bin: string, extra: string[]): Promise<Brow
     let timer: ReturnType<typeof setTimeout> | undefined;
     const m = await Promise.race([
       new Promise<Msg>((ok) => {
-        waiting.set(id, ok);
+        waiting.set(id, sessionId, ok);
         sock.send(JSON.stringify({ id, method, params, sessionId }));
       }),
       new Promise<never>((_, ng) => {
