@@ -84,9 +84,9 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
   },
   {
     k: 'brakeDb',
-    nm: 'ブレーキ音',
+    nm: 'ブレーキ音の音量',
     sym: '',
-    name: 'ブレーキ音の音量',
+    name: 'ブレーキ音',
     sub: '停車前に車輪が「キーー」と鳴く音',
     unit: 'dB',
     min: -30,
