@@ -25,6 +25,8 @@ export interface Frame {
   fit: readonly [number, number, number, number];
   /** 基板の範囲 [x0, y0, x1, y1] */
   board: readonly [number, number, number, number];
+  /** 向きを変えて fit が図に収まらなくなったときに、縮める下限（最初の向きの何倍か）。横に広い図で、部品が小さくなりすぎるのを防ぐ */
+  least?: number;
 }
 
 type Axes = Pick<View, 'x' | 'y' | 'd'>;
@@ -49,18 +51,26 @@ export class View {
   d: V3 = [0, 0, 1];
   k = 1;
   /** 最初の視点で図の中心にある、基板の上の点 */
-  readonly c: V3;
+  c: V3 = [0, 0, 0];
   /** 最初の向きで図に収まる倍率 */
   private fit0 = 1;
+  /** 図の縦横比。測るまでは 0 で、渡された hw をそのまま使う */
+  private ratio = 0;
   /** 変わるたびに増える番号 */
   stamp = 0;
   onChange: () => void = () => {};
 
-  readonly f: Frame;
+  f: Frame;
 
   constructor(frame: Frame) {
     this.f = { ...frame };
+    this.reframe(frame);
+  }
+  /** 図に入れる範囲を替える。向き・拡大・位置は変えない */
+  reframe(frame: Frame): void {
+    this.f = { ...frame };
     const { f } = this;
+    if (this.ratio) f.hw = f.hh * this.ratio;
     const c = Math.cos(HOME.az),
       s = Math.sin(HOME.az),
       r = f.cy / Math.sin(HOME.el);
@@ -70,7 +80,8 @@ export class View {
   /** 図の縦横比に、入れる範囲の幅を合わせる。回路は中央に置いたまま、左右の余白だけが変わる */
   aspect(w: number, h: number): void {
     if (!w || !h) return;
-    this.f.hw = (this.f.hh * w) / h;
+    this.ratio = w / h;
+    this.f.hw = this.f.hh * this.ratio;
     this.refit();
   }
   private refit(): void {
@@ -105,7 +116,7 @@ export class View {
   }
   private sync(): void {
     Object.assign(this, axes(this.az, this.el));
-    this.k = this.zoom * Math.min(1, this.scaleOf(this) / this.fit0);
+    this.k = this.zoom * Math.min(1, Math.max(this.f.least ?? 0, this.scaleOf(this) / this.fit0));
     /* 基板が図の外へ出きらないようにする */
     const lx = this.f.hw * Math.max(0, this.zoom - 0.6),
       ly = this.f.hh * Math.max(0, this.zoom - 0.6);
@@ -172,7 +183,7 @@ export function bindView(el: SVGSVGElement, view: View, on: Share): void {
     };
   const end = (e: PointerEvent) => {
     if (slide?.[0] === e.pointerId) slide = null;
-    if (fingers.delete(e.pointerId) && !fingers.size) el.classList.remove('t5-turn');
+    if (fingers.delete(e.pointerId) && !fingers.size) el.classList.remove('cb-turn');
   };
   el.addEventListener('pointerdown', (e) => {
     if (e.button) return;
@@ -190,7 +201,7 @@ export function bindView(el: SVGSVGElement, view: View, on: Share): void {
     if (own) e.stopPropagation();
     el.setPointerCapture(e.pointerId);
     fingers.set(e.pointerId, [e.clientX, e.clientY]);
-    el.classList.add('t5-turn');
+    el.classList.add('cb-turn');
   });
   el.addEventListener('pointermove', (e) => {
     if (slide?.[0] === e.pointerId) slide = [e.pointerId, e.clientX, e.clientY];

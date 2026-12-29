@@ -10,7 +10,7 @@ import { type Mesh, rgb, STRIDE, type V3 } from '@lib/gfx/mesh';
 import { clamp } from '@lib/num/clamp';
 import { RM } from '@lib/ui/motion';
 import { type Spot, settle } from './labels';
-import { DECK, KNOB, type Label, NETS, type Scene } from './scene';
+import { DECK, KNOB, type Label, type Light, type Look, NETS, type Scene } from './scene';
 import { GAP, segments } from './segments';
 import { KY, type View } from './view';
 
@@ -27,59 +27,86 @@ export interface Now {
   down: Partial<Record<string, boolean>>;
   lit: Partial<Record<string, number>>;
   off: readonly string[];
+  /** 回る部品（Scene.looks の axis）の角度 [rad] */
+  turn?: Partial<Record<string, number>>;
 }
 
-/** 0 V・VCC の色と、粒の色 */
+/** 0 V・いちばん高い電圧・いちばん低い負の電圧の色 */
 const V0 = rgb('#8796a6'),
-  V1 = rgb('#b2e84c');
+  V1 = rgb('#b2e84c'),
+  VN = rgb('#cf8dff');
+/** 点いた部品の色を決めていないときの、赤い LED の色 */
+const LED: Light = { edge: [1, 0.27, 0.18], face: [1, 0.66, 0.5], halo: [1, 0.38, 0.26] };
+/** 透ける部品を正面から見たときの濃さ。奥の面も重ねて描き、その面は縁と同じ濃さになるので、実際はもっと濃く見える */
+const CLEAR = 0.16;
+/** 視点のボタンがない図で、文字がよける場所 */
+const NO_BAR = { offsetLeft: -99, offsetTop: -99, offsetWidth: 0, offsetHeight: 0 };
+const STILL = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+/** 軸のまわりに a だけ回す行列（列の順） */
+function rot(axis: Look['axis'], a: number): number[] {
+  if (!axis || !a) return STILL;
+  const c = Math.cos(a),
+    s = Math.sin(a);
+  return axis === 'z' ? [c, s, 0, -s, c, 0, 0, 0, 1] : [1, 0, 0, 0, c, s, 0, -s, c];
+}
 
 const VS = `#version 300 es
 in vec3 p,n,c,e;in float g;
-uniform vec3 uX,uY,uD,uC,uO,uNet[${NETS}];uniform vec2 uP;uniform float uSh;
-out vec3 vn,vc;out float vg;
+uniform vec3 uX,uY,uD,uC,uO,uQ,uNet[${NETS}];uniform float uV[${NETS}];uniform mat3 uM;uniform vec2 uP;uniform float uSh;
+out vec3 vn,vc,ve;out float vg;
 void main(){
-  vec3 q=p+uO;
+  vec3 q=uM*(p-uQ)+uQ+uO;
   if(uSh>.5){q.xy+=max(q.z,0.)*vec2(.55,.26);q.z=0.;}
   q-=uC;
   gl_Position=vec4(dot(q,uX)+uP.x,dot(q,uY)+uP.y,-dot(q,uD)/900.,1.);
-  vn=n;vg=g;
+  vn=uM*n;vg=g;
   vc=e.x<0.?c:mix(uNet[int(e.x)],uNet[int(e.y)],e.z);
+  ve=e.x<0.?vec3(0.):vec3(uV[int(e.x)],uV[int(e.y)],e.z);
 }`;
+const vec3 = (c: V3): string => `vec3(${c.map((x) => x.toFixed(5)).join()})`;
 const FS = `#version 300 es
 precision highp float;
-in vec3 vn,vc;in float vg;
-uniform vec3 uD;uniform float uSh,uE;
+in vec3 vn,vc,ve;in float vg;
+uniform vec3 uD,uW[2];uniform float uSh,uE,uA;
 out vec4 o;
 void main(){
   if(uSh>.5){o=vec4(.016,.063,.122,1.)*.42;return;}
   if(dot(vn,vn)<.01){o=vec4(vc*vg,vg);return;}
   vec3 N=normalize(vn),L=normalize(vec3(-.55,-.26,1.)),H=normalize(L+uD);
   float d=max(dot(N,L),0.)/.854;
-  vec3 k=vc*(.5+.5*d+.1*max(N.y,0.)+.05*N.z);
-  k+=pow(max(dot(N,H),0.),30.)*vg*.5;
-  float f=max(dot(N,uD),0.);
-  k=mix(k,mix(vec3(1.,.27,.18),vec3(1.,.66,.5),f*f),uE);
-  o=vec4(k,1.);
+  vec3 k=vc;
+  /* 正の線と負の線をつなぐ面では、途中で 0 V の色を通る */
+  if(ve.x*ve.y<0.){float v=mix(ve.x,ve.y,ve.z);k=mix(${vec3(V0)},v<0.?${vec3(VN)}:${vec3(V1)},abs(v));}
+  k*=(.5+.5*d+.1*max(N.y,0.)+.05*N.z);
+  float s=pow(max(dot(N,H),0.),30.)*vg*.5,f=max(dot(N,uD),0.);
+  vec3 w=mix(uW[0],uW[1],f*f);
+  if(uA<1.){
+    /* 透ける部品。縁ほど濃く、つやは透けない */
+    float a=min(1.,mix(uA,.9,uE)+(1.-f)*(1.-f)*.45);
+    o=vec4(mix(k,w,uE)*a+s,min(1.,a+s));
+    return;
+  }
+  o=vec4(mix(k+s,w,uE),1.);
 }`;
 /* 粒と、点いた LED のまわりの光。a.w は手前へ寄せる量（寝かせた部品の中を通る粒を、部品より手前に描く）。
    点の大きさには端末ごとの上限があるので、拡大すると大きくなる光は、点ではなく四角形で描く */
 const VP = `#version 300 es
 in vec4 a;
-uniform vec3 uX,uY,uD,uC;uniform vec2 uP;uniform float uR,uG;uniform vec2 uV;
+uniform vec3 uX,uY,uD,uC;uniform vec2 uP;uniform float uR,uG,uZ;uniform vec2 uV;
 out vec2 k;
 void main(){
   vec3 q=a.xyz-uC;
   k=uG>0.?vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.:vec2(0.);
-  gl_Position=vec4(vec2(dot(q,uX),dot(q,uY))+uP+k*60.*uR/uV,-(dot(q,uD)+a.w)/900.,1.);
+  gl_Position=vec4(vec2(dot(q,uX),dot(q,uY))+uP+k*uZ*uR/uV,-(dot(q,uD)+a.w)/900.,1.);
   gl_PointSize=6.*uR;
 }`;
 const FP = `#version 300 es
 precision highp float;
-uniform float uG;
+uniform float uG;uniform vec3 uW;
 in vec2 k;
 out vec4 o;
 void main(){
-  if(uG>0.){float g=max(0.,1.-length(k));o=vec4(1.,.38,.26,1.)*(g*g*.7+g*.12)*uG;return;}
+  if(uG>0.){float g=max(0.,1.-length(k));o=vec4(uW,1.)*(g*g*.7+g*.12)*uG;return;}
   float r=length(gl_PointCoord*2.-1.);
   float w=fwidth(r),a=1.-smoothstep(1.-w,1.,r);
   if(a<=0.)discard;
@@ -110,7 +137,7 @@ const FONT: Record<string, Font> = {
   's-v': font('600', 12.4, '#f3f7fa'),
   's-t': font('400', 11.2, '#d3dde6'),
   's-n': font('400', 10.4, '#d3dde6'),
-  't5-act': font('700', 12, '#ffa56e', '--sans'),
+  act: font('700', 12, '#ffa56e', '--sans'),
   ic: font('400', 11.2, '#cdd4da'),
   ic5: font('700', 18, '#f1f4f6'),
 };
@@ -149,7 +176,11 @@ export class Stage {
   /** 三角形の頂点と、部分ごとの [始まり, 数] */
   private verts = new Float32Array(0);
   private readonly part = new Map<string, [number, number]>();
+  /** 線の色と、いちばん高い電圧を 1 とした電圧（−1〜1） */
   private readonly net = new Float32Array(NETS * 3);
+  private readonly volt = new Float32Array(NETS);
+  /** 文字を描いたときの、線の色にそろえた文字の色 */
+  private toned = '';
   private dots = new Float32Array(4 * 512);
   private nDots = 0;
   private runs: Run[] = [];
@@ -157,6 +188,7 @@ export class Stage {
   private down: Now['down'] = {};
   private lit: Now['lit'] = {};
   private off: Now['off'] = [];
+  private turned: Partial<Record<string, number>> = {};
   private readonly texts = new Map<string, string>();
   private readonly sized = new Map<string, ReturnType<Stage['rows']>>();
   private readonly spots = new Map<number, Spot>();
@@ -175,8 +207,8 @@ export class Stage {
     private readonly cv: HTMLCanvasElement,
     private readonly tv: HTMLCanvasElement,
     private readonly view: View,
-    /** 図の右下の、視点のボタンの列。文字を下に隠さない */
-    private readonly bar: HTMLElement,
+    /** 図の右下の、視点のボタンの列。文字を下に隠さない。視点を固定した図にはない */
+    private readonly bar: HTMLElement | null,
     /** 電流 [A] → 粒の速さ [回路図の単位/秒]。0 なら粒を出さない */
     private readonly speed: (i: number) => number,
   ) {
@@ -237,8 +269,8 @@ export class Stage {
     gl.enableVertexAttribArray(a);
     gl.vertexAttribPointer(a, 4, gl.FLOAT, false, 0, 0);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    const u = places(gl, prog, ['uX', 'uY', 'uD', 'uC', 'uO', 'uNet', 'uP', 'uSh', 'uE']),
-      q = places(gl, pts, ['uX', 'uY', 'uD', 'uC', 'uP', 'uR', 'uG', 'uV']);
+    const u = places(gl, prog, ['uX', 'uY', 'uD', 'uC', 'uO', 'uNet', 'uP', 'uSh', 'uE', 'uQ', 'uM', 'uW', 'uA', 'uV']),
+      q = places(gl, pts, ['uX', 'uY', 'uD', 'uC', 'uP', 'uR', 'uG', 'uV', 'uZ', 'uW']);
     this.gpu = { gl, prog, pts, u, q, vao, buf, dotVao, dotBuf };
     this.upload();
     this.touch();
@@ -262,8 +294,11 @@ export class Stage {
     this.stale = true;
   }
 
-  /** 図を差し替える。s が形を持たなければ、前の形のまま文字・つまみ・電流の通り道だけを替える */
-  set(s: Scene): void {
+  /**
+   * 図を差し替える。s が形を持たなければ、前の形のまま文字・つまみ・電流の通り道だけを替える。
+   * flow なら、形を作り直しても、通り道の線分の数が前と同じ間は粒の位置を引き継ぐ
+   */
+  set(s: Scene, flow = false): void {
     const { solid } = s;
     if (solid.count) {
       this.fresh = true;
@@ -279,8 +314,10 @@ export class Stage {
       }
       this.upload();
     }
-    const old = this.runs;
-    this.runs = segments(s.branches).map((g, i) => {
+    const old = this.runs,
+      segs = segments(s.branches),
+      go = !solid.count || (flow && segs.length === old.length);
+    this.runs = segs.map((g, i) => {
       const pts = s.path(g.a, g.b),
         at = [0];
       for (let k = 1; k < pts.length; k++) {
@@ -296,7 +333,7 @@ export class Stage {
         len,
         n,
         gap: len / n,
-        ph: solid.count ? 0 : (old[i]?.ph ?? 0),
+        ph: go ? (old[i]?.ph ?? 0) % (len / n) : 0,
       };
     });
     this.scene = s;
@@ -315,24 +352,30 @@ export class Stage {
     this.stale = true;
   }
   /** 1 フレーム分 */
-  update({ n, I, vmax, dt, down, lit, off }: Now): void {
+  update({ n, I, vmax, dt, down, lit, off, turn = {} }: Now): void {
     const { scene } = this;
     if (!scene) return;
     scene.nets.forEach((k, i) => {
-      const t = clamp((n[k] ?? 0) / (vmax || 1), 0, 1);
+      const t = clamp((n[k] ?? 0) / (vmax || 1), -1, 1),
+        far = t < 0 ? VN : V1;
+      this.put(this.volt, i, t);
       for (let j = 0; j < 3; j++)
-        this.put(this.net, i * 3 + j, (V0[j] as number) + ((V1[j] as number) - (V0[j] as number)) * t);
+        this.put(this.net, i * 3 + j, (V0[j] as number) + ((far[j] as number) - (V0[j] as number)) * Math.abs(t));
     });
+    /* 線の色にそろえた文字は、値が同じでも色が変われば描き直す */
+    if (this.stamp >= 0 && this.tones(scene) !== this.toned) this.stamp = -1;
     for (const k of scene.movers.keys())
       if (
         !!down[k] !== !!this.down[k] ||
         (lit[k] ?? 0) !== (this.lit[k] ?? 0) ||
+        (turn[k] ?? 0) !== (this.turned[k] ?? 0) ||
         off.includes(k) !== this.off.includes(k)
       )
         this.stale = true;
     this.down = { ...down };
     this.lit = { ...lit };
     this.off = off;
+    this.turned = { ...turn };
     let m = 0;
     for (const r of this.runs) {
       let i = 0;
@@ -357,7 +400,7 @@ export class Stage {
         this.put(this.dots, m * 4, a[0] + (b[0] - a[0]) * f);
         this.put(this.dots, m * 4 + 1, (a[1] + (b[1] - a[1]) * f) * KY);
         this.put(this.dots, m * 4 + 2, z + 0.5);
-        this.put(this.dots, m * 4 + 3, z > 0.5 && z !== DECK ? 9 : 2);
+        this.put(this.dots, m * 4 + 3, z > 0.5 && z !== DECK ? Math.max(9, z) : 2);
         m++;
       }
     }
@@ -390,23 +433,35 @@ export class Stage {
     gl.uniform3fv(u('uC'), view.c);
     gl.uniform2f(u('uP'), ...pan);
     gl.uniform3fv(u('uNet'), this.net);
-    gl.uniform3f(u('uO'), 0, 0, 0);
+    gl.uniform1fv(u('uV'), this.volt);
     gl.uniform1f(u('uSh'), 0);
-    gl.uniform1f(u('uE'), 0);
+    gl.uniform1f(u('uA'), 1);
+    const still = () => {
+      gl.uniform3f(u('uO'), 0, 0, 0);
+      gl.uniform3f(u('uQ'), 0, 0, 0);
+      gl.uniformMatrix3fv(u('uM'), false, STILL);
+      gl.uniform1f(u('uE'), 0);
+    };
+    still();
     const go = (name: string) => {
       const r = part.get(name);
       if (r?.[1]) gl.drawArrays(gl.TRIANGLES, r[0], r[1]);
     };
-    const movers = (shade: boolean) => {
+    const movers = (shade: boolean, clear = false) => {
       for (const m of scene.movers.keys()) {
-        if (this.off.includes(m)) continue;
+        const { axis, at = [0, 0, 0], glass, light = LED, bare } = scene.looks.get(m) ?? {};
+        if (this.off.includes(m) || !!glass !== clear || (shade && bare)) continue;
         const o: V3 = m === KNOB ? scene.knob : [0, 0, this.down[m] ? -4 : 0];
         gl.uniform3f(u('uO'), ...o);
-        if (!shade) gl.uniform1f(u('uE'), this.lit[m] ?? 0);
+        gl.uniform3f(u('uQ'), ...at);
+        gl.uniformMatrix3fv(u('uM'), false, rot(axis, this.turned[m] ?? 0));
+        if (!shade) {
+          gl.uniform1f(u('uE'), this.lit[m] ?? 0);
+          gl.uniform3fv(u('uW'), [...light.edge, ...light.face]);
+        }
         go(m);
       }
-      gl.uniform3f(u('uO'), 0, 0, 0);
-      gl.uniform1f(u('uE'), 0);
+      still();
     };
     gl.disable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
@@ -423,6 +478,12 @@ export class Stage {
     gl.enable(gl.DEPTH_TEST);
     go('solid');
     movers(false);
+    /* 透ける部品は最後に重ね、後ろの部品を隠さない */
+    gl.depthMask(false);
+    gl.uniform1f(u('uA'), CLEAR);
+    movers(false, true);
+    gl.uniform1f(u('uA'), 1);
+    gl.depthMask(true);
     /* 粒と光 */
     gl.useProgram(gpu.pts);
     gl.bindVertexArray(gpu.dotVao);
@@ -449,7 +510,10 @@ export class Stage {
         new Float32Array(Array.from({ length: 4 }, () => [...o, 0]).flat()),
         gl.DYNAMIC_DRAW,
       );
+      const { light = LED } = scene.looks.get(m) ?? {};
       gl.uniform1f(q('uG'), e);
+      gl.uniform1f(q('uZ'), light.reach ?? 60);
+      gl.uniform3fv(q('uW'), light.halo);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     if (this.stamp !== view.stamp) this.stamp = this.write() ? -1 : view.stamp;
@@ -462,6 +526,16 @@ export class Stage {
       this.fams.set(k, f);
     }
     return f;
+  }
+  /** 線の電圧を書く文字の色。線の色のままでは暗いので、白を混ぜる */
+  private tone(net: string): string | null {
+    const i = this.scene?.nets.indexOf(net) ?? -1;
+    if (i < 0) return null;
+    return `rgb(${[0, 1, 2].map((j) => Math.round(255 * (0.3 + 0.7 * (this.net[i * 3 + j] as number)))).join(' ')})`;
+  }
+  /** 線の色にそろえた文字の色を並べたもの */
+  private tones(s: Scene): string {
+    return s.labels.map((l) => (l.net ? this.tone(l.net) : '')).join();
   }
   /** 文字の行（文字・大きさ・色）。測った幅は、文字が同じ間は使い回す */
   private rows(l: Label): { w: number; h: number; dy: number; rows: Row[] } {
@@ -481,7 +555,7 @@ export class Stage {
         rows: Row[] = [{ F, t: s, sub: l.sub, a, w: w0, y: F.px * 0.35 }];
       let w = w0,
         /* 漢字とかなは、英数字より背が高い */
-        h = F.px * (l.cls === 't5-act' ? 1 : 0.8);
+        h = F.px * (l.cls === 'act' ? 1 : 0.8);
       if (val) {
         const V = FONT['s-v'] as Font,
           wv = wide(V, val);
@@ -502,7 +576,7 @@ export class Stage {
     if (!scene) return false;
     const s = this.cv.width / (2 * hw),
       px = (2 * hw) / this.w,
-      { offsetLeft: bx, offsetTop: by, offsetWidth: bw, offsetHeight: bh } = this.bar,
+      { offsetLeft: bx, offsetTop: by, offsetWidth: bw, offsetHeight: bh } = this.bar ?? NO_BAR,
       z = view.textScale,
       k = view.k,
       all = scene.labels.flatMap((l, i) => {
@@ -542,6 +616,7 @@ export class Stage {
         this.fresh || RM.matches,
       );
     this.fresh = false;
+    this.toned = this.tones(scene);
     tx.setTransform(1, 0, 0, 1, 0, 0);
     tx.clearRect(0, 0, this.tv.width, this.tv.height);
     tx.setTransform(s * z, 0, 0, s * z, 0, 0);
@@ -552,9 +627,11 @@ export class Stage {
         cy = (spot.y + spot.dy) / z;
       if (cx < -40 || cy < -20 || cx * z > 2 * hw + 40 || cy * z > 2 * hh + 20) continue;
       tx.strokeStyle = l.cls.startsWith('ic') ? '#282c30' : '#1c3a5e';
-      for (const { F, t, sub, a, w, y } of r.rows) {
+      const tone = l.net ? this.tone(l.net) : l.tint;
+      for (const [i, { F, t, sub, a, w, y }] of r.rows.entries()) {
         const x = cx + (l.an === 'end' ? r.w / 2 - w : l.an === 'start' ? -r.w / 2 : -w / 2);
-        tx.fillStyle = F.c;
+        /* 名前と値の 2 行の文字では、値だけに色を付ける。値がない間も、名前には付けない */
+        tx.fillStyle = ((i || !l.val) && tone) || F.c;
         for (const [str, X, Y, px] of [
           [t, x, cy + y, F.px],
           [sub, x + a, cy + y + 3, 9],
