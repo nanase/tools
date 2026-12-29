@@ -27,6 +27,13 @@ describe('オームの法則の図', () => {
     expect(ohmFig(400, 500, 'R1', now, { r: 4, v: 6, i: 1.5 })).toContain('前 4 kΩ');
     expect(ohmFig(400, 500, 'R1', now, now)).not.toContain('前 ');
   });
+  it('前の抵抗の文字は、今の電圧の縦線を避けるか、縦線の上に描く', () => {
+    const svg = ohmFig(378, 244, 'R2', { r: 1.5, v: 6, i: 4 }, { r: 2, v: 6, i: 3 }),
+      left = Number(/<text x="([\d.]+)" y="[\d.]+" text-anchor="start"[^>]*>前 2 kΩ/.exec(svg)?.[1]),
+      line = Number(/<path d="M([\d.]+) [^"]*" class="ohm-f-gv"/.exec(svg)?.[1]);
+    expect(left).toBeGreaterThan(line + 6);
+    expect(svg.indexOf('前 2 kΩ')).toBeGreaterThan(svg.indexOf('ohm-f-gv'));
+  });
 });
 
 describe('電流則の図', () => {

@@ -66,11 +66,9 @@ button.ohm-t-name span{border-bottom:1.5px dotted #ffffff80}
 button.ohm-t-name:hover span,.ohm-t-name.ohm-on span{border-bottom-color:transparent;border-radius:5px;background:#0f2136;box-shadow:-4px 0 0 #0f2136,4px 0 0 #0f2136}
 .ohm-tags .ohm-t-row{display:flex;gap:10px}
 .ohm-t-step span{display:grid;place-items:center;width:44px;height:44px;border:1.5px solid #ffffff59;border-radius:8px;background:#13263d;font:600 20px/1 var(--sans)}
-.ohm-t-step:hover span{border-color:#fff;background:#0c1a2c}
 .ohm-t-body{width:56px;height:110px}
 .ohm-t-body.ohm-lie{width:110px;height:56px}
 .ohm-t-body span{display:block;width:100%;height:100%;border-radius:12px}
-.ohm-t-body:hover span{box-shadow:0 0 0 2px #ffffff80}
 .ohm-tags :is(.ohm-t-node,.ohm-t-loop,.ohm-t-pin,.ohm-t-wire,.ohm-t-add,.ohm-t-has,.ohm-t-to){display:grid;place-items:center}
 .ohm-t-node{width:48px;height:48px}
 .ohm-t-node span{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 2.5px #ffffffb0}
@@ -78,7 +76,6 @@ button.ohm-t-name:hover span,.ohm-t-name.ohm-on span{border-bottom-color:transpa
 .ohm-t-loop{height:48px}
 .ohm-t-loop span{display:flex;align-items:center;gap:4px;height:36px;padding:0 13px 0 9px;border-radius:18px;background:#13263d;font:600 15px/1 var(--sans);box-shadow:0 0 0 1.5px #ffffff59}
 .ohm-t-loop[aria-pressed="true"] span{background:#fff;color:#1c3a5e}
-:is(.ohm-t-node,.ohm-t-loop):hover span{box-shadow:0 0 0 3px #fff}
 .ohm-t-loop svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .ohm-t-loop .ohm-flip{transform:scaleX(-1)}
 .ohm-t-num{padding:1px 8px;border-radius:6px;background:#0f2136;font:700 17px/1.55 var(--mono)}
@@ -93,13 +90,11 @@ button.ohm-t-name:hover span,.ohm-t-name.ohm-on span{border-bottom-color:transpa
 .ohm-tags .ohm-t-pin{width:44px;height:44px;cursor:grab;touch-action:none}
 .ohm-t-pin span{width:18px;height:18px;border:2.5px solid #fff;border-radius:50%;background:#e2473a}
 .ohm-t-pin1 span{background:#14181c}
-.ohm-t-pin:hover span{box-shadow:0 0 0 4px #ffffff40}
 .ohm-t-wire.ohm-lie{height:44px}
 .ohm-t-wire.ohm-up{width:44px}
 .ohm-t-wire span{display:block;border-radius:9px}
 .ohm-t-wire.ohm-lie span{width:100%;height:18px}
 .ohm-t-wire.ohm-up span{width:18px;height:100%}
-.ohm-t-wire:hover span{box-shadow:0 0 0 2px #ffffffa0}
 /* 組み替え中の、空いている場所と部品 */
 .ohm-t-add{width:64px;height:64px}
 .ohm-t-add span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#1c3a5e;box-shadow:0 0 0 1.5px #8fb0d2;color:#c9d9e8;font:600 18px/1 var(--sans)}
@@ -108,10 +103,18 @@ button.ohm-t-name:hover span,.ohm-t-name.ohm-on span{border-bottom-color:transpa
 :is(.ohm-t-has,.ohm-t-to).ohm-up{width:56px;height:116px}
 :is(.ohm-t-has,.ohm-t-to).ohm-lie{width:116px;height:56px}
 :is(.ohm-t-has,.ohm-t-to) span{display:block;width:100%;height:100%;border-radius:10px}
-:is(.ohm-t-add,.ohm-t-has):hover span{box-shadow:0 0 0 3px #ffffffa0}
 .ohm-t-has.ohm-sel span{box-shadow:0 0 0 3px #fff}
 .ohm-t-has.ohm-src span{box-shadow:0 0 0 2px #ffffff50}
 .ohm-t-to span{box-shadow:0 0 0 3.5px #ffd84a}
+/* タッチでは、押した後に縁が残るので付けない */
+@media (hover:hover){
+  .ohm-t-step:hover span{border-color:#fff;background:#0c1a2c}
+  .ohm-t-body:hover span{box-shadow:0 0 0 2px #ffffff80}
+  :is(.ohm-t-node,.ohm-t-loop):hover span{box-shadow:0 0 0 3px #fff}
+  .ohm-t-pin:hover span{box-shadow:0 0 0 4px #ffffff40}
+  .ohm-t-wire:hover span{box-shadow:0 0 0 2px #ffffffa0}
+  :is(.ohm-t-add,.ohm-t-has:not(.ohm-sel)):hover span{box-shadow:0 0 0 3px #ffffffa0}
+}
 
 /* 一時停止と凡例 */
 .ohm-foot{display:flex;align-items:center;gap:8px 16px;min-height:44px;margin-top:10px}
@@ -130,8 +133,8 @@ button.ohm-t-name:hover span,.ohm-t-name.ohm-on span{border-bottom-color:transpa
 .ohm-side path{fill:none}
 .ohm-side .ohm-f-h{font:700 18px var(--sans)}
 .ohm-side .ohm-f-s{fill:#c3d0dc;font:500 15px var(--sans)}
-.ohm-side .ohm-f-n{stroke:#1c3a5e;stroke-width:6;paint-order:stroke}
-.ohm-side .ohm-f-c{fill:#c3d0dc;font:500 13px var(--sans)}
+.ohm-side :is(.ohm-f-n,.ohm-f-p){stroke:#1c3a5e;stroke-width:6;paint-order:stroke}
+.ohm-side :is(.ohm-f-c,.ohm-f-p){fill:#c3d0dc;font:500 13px var(--sans)}
 .ohm-side .ohm-f-t{fill:#a9bac8;font:500 12.5px var(--mono)}
 .ohm-side .ohm-f-v{font-size:20px;font-weight:700}
 .ohm-side .ohm-f-q{font-size:19px;font-weight:700}
