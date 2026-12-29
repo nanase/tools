@@ -1,0 +1,118 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import { EQ, frac, mi, mn, mo, row, sup, symMn } from '@lib/page/mathml';
+
+// 動作原理と式
+const TIMES = mo('×'),
+  a = mi('a'),
+  v = mi('v'),
+  R = mi('R'),
+  L = mi('L'),
+  s = mi('s'),
+  k = mi('k'),
+  j = mi('j'),
+  mu = mi('μ'),
+  g = mi('g'),
+  t = mi('t'),
+  vMax = symMn('v', 1);
+const unit = (u: string) => `<mspace width="0.2em"/>${mi(u, true)}`;
+const sq = (x: string) => sup(x, mn('2')),
+  cube = (x: string) => sup(x, mn('3'));
+const force = row(a, EQ, frac(sq(v), R)),
+  forceAt = row(frac(sq(mn('16.7')), mn('150')), EQ, mn('1.85'), unit('m/s²'), mo('≈'), mn('0.19'), unit('G')),
+  clothoid = row(k, EQ, frac(s, row(R, L))),
+  rate = row(j, EQ, frac(cube(v), row(R, L))),
+  rateAt = row(frac(cube(mn('16.7')), row(mn('150'), TIMES, mn('50'))), EQ, mn('0.62'), unit('m/s³')),
+  length = row(L, EQ, v, t),
+  lengthAt = row(mn('16.7'), unit('m/s'), TIMES, mn('3'), unit('s'), EQ, mn('50'), unit('m')),
+  limit = row(sq(vMax), EQ, mu, g, R);
+const REFS = [
+  {
+    for: '緩和曲線を置く理由・遠心力の増え方の目安・3 秒で走る長さ・設計に使う摩擦係数',
+    src: '国土交通省 道路構造令の資料「4 線形」（PDF、76〜81 ページ）',
+    url: 'https://www.mlit.go.jp/road/sign/pdf/kouzourei_3-4.pdf',
+  },
+  {
+    for: '半径と緩和区間の長さの最小値',
+    src: '道路構造令 第 15 条・第 18 条',
+    url: 'https://ja.wikisource.org/wiki/道路構造令_(昭和45年政令第320号)',
+  },
+  {
+    for: 'ハンドルを切る時間',
+    src: 'Xu ほか, Effects of geometric features of highway horizontal alignment on steering behavior of passenger car, 2016',
+    url: 'https://extrica.com/article/16854',
+  },
+  {
+    for: 'ハンドルを切る時間と緩和曲線の長さ',
+    src: 'University of Kentucky, Countermeasures for Improving Steering and Vehicle Control Through Curves',
+    url: 'https://safedesign.uky.edu/6-8-countermeasures-for-improving-steering-and-vehicle-control-through-curves',
+  },
+  {
+    for: 'タイヤと路面の摩擦係数',
+    src: 'Tire friction and rolling coefficients（Wong, Theory of Ground Vehicles の表）',
+    url: 'https://hpwizard.com/tire-friction-coefficient.html',
+  },
+  {
+    for: 'ハンドルと前輪の角度の比',
+    src: 'Wikipedia: Steering ratio',
+    url: 'https://en.wikipedia.org/wiki/Steering_ratio',
+  },
+  {
+    for: 'タイヤの鳴りの高さと鳴り始める条件',
+    src: '酒井秀男, タイヤのスキールノイズに関する研究, 日本ゴム協会誌 67(2), 1994',
+    url: 'https://www.jstage.jst.go.jp/article/gomu1944/67/2/67_2_151/_article/-char/ja/',
+  },
+];
+---
+<h3>遠心力</h3>
+<p>速さ <math set:html={v} /> の車が半径 <math set:html={R} /> の円を走るとき、車の中では次の大きさの力を外向きに感じます。1 G は体重と同じ大きさの力です。</p>
+<div class="eqs"><math display="block" set:html={force} /><math display="block" set:html={forceAt} /></div>
+<p>2 つ目の式は 60 km/h（秒速 16.7 m）で半径 150 m のカーブを走るときの値です。道の側から見ると、タイヤと路面の摩擦が同じ大きさの力で車を内側へ押しています。</p>
+
+<h3>緩和曲線の形</h3>
+<p>緩和曲線に使うクロソイドは、曲がりのきつさ <math set:html={k} />（半径の逆数）が進んだ距離 <math set:html={s} /> に比例して増える曲線です。長さを <math set:html={L} /> とすると、終わりで円弧の半径 <math set:html={R} /> にちょうどつながります。</p>
+<div class="eqs"><math display="block" set:html={clothoid} /></div>
+<p>ハンドルの角度は曲がりのきつさにほぼ比例します。一定の速さで走りながらハンドルを一定の速さで回すと、車はクロソイドを描きます。</p>
+
+<h3>遠心力の増え方</h3>
+<p>緩和曲線を走る間、遠心力は次の割合で増えます。</p>
+<div class="eqs"><math display="block" set:html={rate} /><math display="block" set:html={rateAt} /></div>
+<p>日本の道路の設計では、乗っている人に無理のない値として 0.5〜0.75 m/s³ を目安にします<Cite n={1} />。1 G は 9.8 m/s² なので、0.05〜0.08 G/秒に当たります。円弧だけのカーブは長さ <math set:html={L} /> が 0 で、式の値は無限に大きくなります。実際にはハンドルを切り終えるまでの時間があるため、有限の値に収まります。</p>
+
+<h3>緩和曲線の長さ</h3>
+<p>設計では、走り抜けるのに <math set:html={t} /> = 3 秒かかる長さを使います<Cite n={1} />。60 km/h なら 50 m、100 km/h なら約 85 m で、道路構造令の最小値と合います<Cite n={2} />。</p>
+<div class="eqs"><math display="block" set:html={length} /><math display="block" set:html={lengthAt} /></div>
+
+<h3>タイヤの限界</h3>
+<p>タイヤと路面の摩擦係数を <math set:html={mu} />、重力の加速度を <math set:html={g} /> とすると、曲がれる速さの上限 <math set:html={vMax} /> は次の式で決まります。</p>
+<div class="eqs"><math display="block" set:html={limit} /></div>
+<p>このツールの摩擦係数は乾いた路面で 0.7、濡れた路面で 0.4 です。資料の値はアスファルトで 0.75〜0.90 と 0.45〜0.70 なので<Cite n={5} />、少し低めにした仮の値です。道路の設計では 0.10〜0.15 しか使わず、大きな余裕を取ります<Cite n={1} />。</p>
+<p>「白線をはみ出す速度」は、この上限より低くなることがあります。滑り出す前でも、ハンドルを切り終えるまでに車が外側へずれるためです。</p>
+
+<h3>ハンドルを切る時間</h3>
+<p>このツールの運転手はカーブに入ってからハンドルを切り始め、1 秒で切り終えます。この 1 秒は出典のない仮の値です。手前から切り始めないモデルなので、実際より短くしています。</p>
+<p>実際の運転手はカーブの手前の直線から切り始めます。切り終えるまでの時間は、模擬走行の平均で 3.75 秒<Cite n={3} />、設計の資料で 2〜3 秒とされています<Cite n={4} />。そのため実際の車のずれはこのツールより小さくなります。</p>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>道は平らで、幅 3.5 m の車線を白線だけで示す</li>
+  <li>右カーブは 60°、S 字カーブは 46° ずつ曲がる。半径が大きいカーブでは角を小さくする</li>
+  <li>「途中できつくなる」は、前半の半径を後半の 2 倍にする</li>
+  <li>前輪と後輪の間隔は 2.7 m</li>
+  <li>ハンドルは前輪の 15 倍の角度だけ回る。乗用車の多くは 12〜20 倍<Cite n={6} /></li>
+  <li>「カーブの手前で減速」では、はみ出す速度の 88% まで落とす</li>
+  <li>吊るした飾りの長さは 22 cm。揺れの減り方と車体の傾きは見た目で決めた値</li>
+  <li>タイヤの鳴りは 700 Hz とその倍音で作り、横に滑る速さが 0.8 m/s を超えると鳴る<Cite n={7} />。濡れた路面では水を切る音だけにする</li>
+  <li>エンジンは変速せず、速度に比例した回転数で鳴らす。エンジンの寸法とブレーキの音色は仮の値</li>
+</ul>
+
+<h3>扱わないこと</h3>
+<ul class="tl">
+  <li>路面の傾き（片勾配）。実際のカーブでは内側を低くして遠心力の一部を打ち消す</li>
+  <li>坂道と、カーブの先の見通し</li>
+  <li>前輪と後輪の重さの配分、車種による曲がりやすさの違い</li>
+  <li>横滑りを防ぐ装置</li>
+</ul>
+
+<Refs items={REFS} />

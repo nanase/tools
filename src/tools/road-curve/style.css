@@ -1,0 +1,107 @@
+/* カーブと緩和曲線のページだけのスタイル */
+:root{--rdc-dark:0;--rdc-a:#bd4a2e;--rdc-b:#1f6796;--rdc-force:#e8690f;--rdc-road:#cfd6d8;--rdc-shade:rgb(20 26 30/.72)}
+@media (--dark){:root{--rdc-dark:1;--rdc-a:#ef8064;--rdc-b:#6db3e2;--rdc-force:#ff8a3c;--rdc-road:#3a444a}}
+#rdc-snd{position:relative}
+#rdc-snd::after{content:"";position:absolute;inset:-8px -4px}
+.rdc-eg{width:230px}
+/* 映像 */
+.rdc-fig{position:relative;height:clamp(380px,min(100dvh - 268px,66vw),640px);overflow:hidden;background:var(--surface);user-select:none;-webkit-user-select:none}
+.rdc-fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+#rdc-gl{touch-action:pan-y;cursor:grab}
+#rdc-gl:active{cursor:grabbing}
+.rdc-seat #rdc-gl{cursor:default}
+#rdc-gl:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+#rdc-ink{pointer-events:none}
+.rdc-fig.nogl>:is(canvas,.rdc-pane,.rdc-win){visibility:hidden}
+.rdc-msg{position:absolute;left:50%;top:42%;z-index:2;width:min(90%,460px);margin:0;font:600 14px/1.6 var(--sans);text-align:center;text-wrap:balance;transform:translate(-50%,-50%)}
+/* カーブの名前・いつもと違うときの様子・車ごとの消音 */
+.rdc-pane{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:10px;width:calc(50% - 25px);margin:0;color:#fff;font-size:17px;line-height:1.3;text-shadow:0 0 3px #1d2529,0 1px 5px #1d2529;pointer-events:none}
+#rdc-p1{left:calc(50% + 13px)}
+.rdc-pane b::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;border:2px solid #fff;border-radius:50%;background:var(--c);vertical-align:-1px}
+.rdc-pane em:not(:empty){padding:2px 9px;border-radius:6px;background:var(--surface);color:var(--ink);font-size:14px;font-style:normal;font-weight:700;text-shadow:none}
+.rdc-pane em.rdc-ng{color:var(--warn)}
+.rdc-ear{position:relative;display:inline-flex;align-items:center;gap:5px;height:32px;margin-left:auto;padding:0 10px 0 8px;border:0;border-radius:16px;background:var(--rdc-shade);color:#fff;font:700 14px/1 var(--sans);white-space:nowrap;cursor:pointer;pointer-events:auto}
+.rdc-ear[hidden]{display:none}
+.rdc-ear::after{content:"";position:absolute;inset:-6px}
+.rdc-ear:hover{background:#14191c}
+.rdc-ear:focus-visible,.rdc-win:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.rdc-ear svg{width:22px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rdc-ear path:first-child{fill:currentColor}
+.rdc-ear .rdc-x{display:none}
+.rdc-ear[aria-pressed=false]{color:#b9c0c3}
+.rdc-ear[aria-pressed=false] .rdc-on{display:none}
+.rdc-ear[aria-pressed=false] .rdc-x{display:inline}
+.rdc-ear.rdc-wait{opacity:.55}
+/* 小さな映像に重ねる、視点を入れ替えるボタン */
+.rdc-win{position:absolute;padding:0;border:0;border-radius:3px;background:none;cursor:pointer}
+.rdc-win svg{position:absolute;top:5px;right:5px;width:24px;height:24px;padding:5px;border-radius:5px;background:var(--rdc-shade)}
+.rdc-win path{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rdc-win:hover svg{background:#14191c}
+/* 運転席から見るときは、ルームミラーと飾りを避けて名前を下に置く */
+.rdc-seat .rdc-pane{top:0;bottom:0;align-items:flex-end;padding-bottom:12px;word-break:keep-all}
+.rdc-seat .rdc-pane b{max-width:6.9em;padding-left:20px;text-indent:-20px}
+.rdc-seat .rdc-pane em{position:absolute}
+/* 時刻のバーと速度 */
+.rdc-bar{display:grid;grid-template-columns:auto minmax(0,1fr) 380px;gap:20px;align-items:center;padding-top:8px}
+.rdc-bar .ptab{margin:0}
+/* 走りの比較・カーブと条件 */
+.rdc-two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px 32px;align-items:start}
+#rdc-graph{display:block;width:100%;height:280px;margin-top:10px;touch-action:pan-y;cursor:col-resize}
+#rdc-plan{display:block;width:100%;height:270px}
+.rdc-pick{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.rdc-pick .selbox{border-left:5px solid var(--c);border-radius:7px}
+.rdc-key{display:flex;flex-wrap:wrap;gap:5px 16px;margin-top:8px;color:var(--ink-2);font-size:12.5px}
+.rdc-key span{display:inline-flex;align-items:center;gap:7px}
+.rdc-key span[hidden]{display:none}
+.rdc-key i{width:22px;border-top:3px solid var(--ink-2)}
+.rdc-key .rdc-dash{border-top:2px dashed var(--ink-2)}
+.rdc-key :is(.rdc-ease,.rdc-arc){height:11px;border:0;background:#1d8f93;opacity:.62}
+.rdc-key .rdc-arc{background:#d18a12}
+.rdc-tb{width:100%;border-collapse:collapse;font-size:14px}
+.rdc-tb th{font-weight:500;text-align:left}
+.rdc-tb thead th{padding:0 0 7px;color:var(--c);font-weight:700;text-align:right}
+.rdc-tb :is(tbody th,td){padding:10px 0;border-top:1px solid var(--line)}
+.rdc-tb th button{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:underline dotted var(--ink-3);text-underline-offset:4px;text-decoration-thickness:1px;cursor:help}
+.rdc-tb td{width:27%;text-align:right;font:700 17px/1.3 var(--mono);white-space:nowrap}
+.rdc-tb small{margin-left:4px;color:var(--ink-2);font:400 12px var(--sans)}
+.rdc-tb .rdc-r-j :is(th,td){padding:12px 0}
+.rdc-tb .rdc-r-j th{font-weight:700}
+.rdc-tb .rdc-r-j td{color:var(--c);font-size:23px}
+.rdc-tb .rdc-r-j td::after{content:"";display:block;width:var(--w,0);height:6px;margin:5px 0 0 auto;border-radius:3px;background:var(--c)}
+.rdc-tb .rdc-r-b td{font:700 14px/1.4 var(--sans);white-space:normal}
+.rdc-tb .rdc-ng{color:var(--warn)}
+.rdc-segs{display:grid;gap:8px;margin-bottom:8px}
+.rdc-segs>div{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}
+.rdc-cut{min-height:1.5em;margin:6px 0 0;color:var(--ink-2);font-size:12.5px}
+@media (max-width:1200px){.rdc-seat .rdc-pane b{font-size:15px}}
+@media (max-width:1000px){
+.rdc-pane :is(b,em){white-space:nowrap}
+.rdc-pane em{position:absolute;left:0;top:calc(100% + 5px)}
+.rdc-seat .rdc-pane em{left:auto}
+.rdc-seat .rdc-pane b{padding-left:14px;font-size:13.5px;text-indent:-14px;white-space:normal}
+.rdc-seat .rdc-pane b::before{width:9px;height:9px;margin-right:5px}
+.rdc-seat .rdc-pane em:not(:empty){padding:1px 7px;font-size:13px}
+.rdc-seat .rdc-ear{gap:3px;padding:0 8px 0 6px;font-size:13px}
+.rdc-seat .rdc-ear svg{width:19px}
+}
+@media (max-width:900px){
+.rdc-two{grid-template-columns:minmax(0,1fr)}
+.rdc-bar{grid-template-columns:auto minmax(0,1fr)}
+.rdc-bar .ptab{grid-column:1/-1}
+}
+/* 映像を上下に並べる幅。view.ts の STACK と同じ */
+@media (max-width:699px){
+.rdc-eg{width:176px}
+:is(.rdc-eg,.rdc-pick) select{height:44px}
+.rdc-fig{height:clamp(480px,calc(100dvh - 330px),620px)}
+.rdc-pane{top:8px;left:10px;width:calc(100% - 18px);font-size:15px}
+#rdc-p1{left:10px;top:calc(50% + 9px)}
+.rdc-seat .rdc-pane{top:0;bottom:calc(50% + 1px);padding-bottom:8px}
+.rdc-seat #rdc-p1{top:calc(50% + 1px);bottom:0}
+.rdc-bar{gap:6px 16px}
+.rdc-two .seg button{min-height:44px}
+.rdc-tb td{width:29%;font-size:16px}
+.rdc-tb .rdc-r-j td{font-size:20px}
+.rdc-tb th button{min-height:44px}
+.rdc-tb :is(tbody th,.rdc-r-j th){padding:0}
+}
