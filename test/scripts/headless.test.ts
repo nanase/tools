@@ -122,7 +122,7 @@ ${body}
       fake("fs.mkdirSync(prof + '/busy'); fs.writeFileSync(prof + '/busy/f', ''); open(45678);"),
     );
     await b.endpoint();
-    const [{ prof }] = launches() as [{ prof: string }];
+    const prof = launches()[0]?.prof as string;
     chmodSync(join(prof, 'busy'), 0o500);
     await b.stop();
     expect(existsSync(prof)).toBe(true);
