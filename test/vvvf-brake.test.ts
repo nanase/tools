@@ -75,16 +75,17 @@ describe('ブレーキの音', () => {
   it('加速ではスイッチングの音を弱めない', () => {
     for (const id of ids) expect(elecGain(CARS[id], { v: 1, a: 1, power: true, brake: false })).toBe(1);
   });
-  it.each([-1, -2, -3])('どの車種も、ブレーキ（%i）を掛けてから止まる直前まで音が途切れない', (lever) => {
-    for (const id of ids) {
+  it.each(ids)('%s: どの段でも、ブレーキを掛けてから止まる直前まで音が途切れない', (id) => {
+    const c = CARS[id];
+    for (const lever of [-1, -2, -3]) {
       /* 電気ブレーキが弱まり始める少し前から */
-      const { x, v } = run(CARS[id], (CARS[id].vEnd || 2) + 3.5, lever),
+      const { x, v } = run(c, (c.vEnd || 2) + 3.5, lever),
         l = levels(x),
         /* 0.4 km/h まで。その先は止まるのに合わせて消える */
         end = Math.floor((v.findIndex((q) => q < 0.4) * STEP) / 2400);
       expect(end).toBeGreaterThan(20);
-      expect(Math.min(...l.slice(0, end)), id).toBeGreaterThan(CARS[id].vEnd ? 0.008 : 0.004);
-      for (const q of x) if (!(Math.abs(q) < 1)) expect.fail(`${id}: 1 を超える値か、数でない値がある`);
+      expect(Math.min(...l.slice(0, end)), `${lever}`).toBeGreaterThan(c.vEnd ? 0.008 : 0.004);
+      for (const q of x) if (!(Math.abs(q) < 1)) expect.fail(`${lever}: 1 を超える値か、数でない値がある`);
     }
   });
   it('止まると消え、惰行と加速では鳴らない', () => {
