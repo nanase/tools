@@ -129,6 +129,7 @@ new ParamGroup<PKey>(PARAMS, (v) => {
   audio.vol(v.vol);
   audio.post({ type: 'forceMix', q: v.forceMix / 100 });
   audio.post({ type: 'roadDb', db: v.roadDb });
+  audio.post({ type: 'brakeDb', db: v.brakeDb });
 });
 new Choice<MotorEcho>($('#p-motorEcho'), (v) => audio.motorEcho(v));
 const Snd = { echo: 'ground' as EchoKind, stereo: true };
