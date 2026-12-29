@@ -33,7 +33,7 @@ import { type CheckCfg, checkLayout, expandAll, type Found, type Kind, markRects
 import { failUsage, inside, takeOpt } from './lib/cli';
 import { git } from './lib/git-tree';
 import { addTimes, readTimes, slowestFirst } from './lib/page-times';
-import { allPages, DIST, launchBrowser, openPage, type PageHandle, serveDist } from './page-driver';
+import { allPages, DIST, launchBrowser, type OpenOpts, openPage, type PageHandle, serveDist } from './page-driver';
 
 /** これを超えたら崩れとみなす [px] */
 const TOL = 1;
@@ -44,6 +44,13 @@ const SHARED = ['.rail', '.foot'];
  * 中だけに影響する変更（メニューの図柄など）では、既定・a・b を調べ直さずに済む（scripts/local-checks-scope.ts の MENU_ROOTS）
  */
 const CLOSED = ['#menu'];
+/**
+ * 開くたびに専用の Chrome を起動するページ。ほかのページは 1 つの Chrome を共有する。
+ * 同じ Chrome で続けて開くと、後の回だけが何倍も遅くなるページがある（前の回の描画が残るためと見ているが、確かめていない）。
+ * 足す前に、続けて開いたときと単独で開いたときの時間と結果を比べる。layout-times.json の時間だけでは決めない
+ * （前に開いたページの影響で遅くなったページも、時間が長く出る）
+ */
+const OWN_CHROME: ReadonlySet<string> = new Set(['lens']);
 /** 畳んだところを開いてから調べるまでの仮想時間 [ms] */
 const EXPAND_MS = 600;
 /** メニューを開いてから調べるまでの仮想時間 [ms] */
@@ -99,17 +106,18 @@ const STATES = ['既定', 'a', 'b', 'メニュー'] as const;
 type StateId = (typeof STATES)[number];
 
 /** 1 回開いて調べる間の実時間の内訳 [ms] */
-const PHASES = ['load', 'settle', 'check', 'clock', 'other'] as const;
+const PHASES = ['launch', 'load', 'settle', 'check', 'clock', 'other'] as const;
 type Phase = (typeof PHASES)[number];
 type Phases = Record<Phase, number>;
 const PHASE_JA: Record<Phase, string> = {
+  launch: '起動と終了',
   load: '読み込み',
   settle: '開いた直後',
   check: '調べる',
   clock: '時計',
   other: 'そのほか',
 };
-const noPhases = (): Phases => ({ load: 0, settle: 0, check: 0, clock: 0, other: 0 });
+const noPhases = (): Phases => ({ launch: 0, load: 0, settle: 0, check: 0, clock: 0, other: 0 });
 
 /* ---------- 引数 ---------- */
 function usage(msg?: string): never {
@@ -213,10 +221,13 @@ const chrome = process.env.CHROME ? resolve(process.env.CHROME) : chromeBin();
 if (!chrome || !existsSync(chrome))
   usage('Chrome が見つかりません。環境変数 CHROME で Chrome の実行ファイルを指してください');
 const srv = await serveDist(par);
-const browser = await launchBrowser('layout', chrome).catch((e: unknown) => {
-  srv.close();
-  throw e;
-});
+/** 専用の Chrome で開くページ（OWN_CHROME）のほかが共有する Chrome。共有するページがなければ起動しない */
+const sharedChrome = pages.every((p) => OWN_CHROME.has(p))
+  ? null
+  : await launchBrowser('layout', chrome).catch((e: unknown) => {
+      srv.close();
+      throw e;
+    });
 
 /** a・b の設定を作るときの開き方。scripts/behavior.ts と同じ */
 const DERIVE_COMBO: Combo = {
@@ -358,6 +369,21 @@ async function shoot(h: PageHandle, name: string, fs: Found[]): Promise<Map<stri
   return out;
 }
 
+/** ページを開いて fn を呼ぶ。OWN_CHROME のページは専用の Chrome を起動し、終わったら止める。その時間は launch に数える */
+async function openIn<T>(
+  o: OpenOpts,
+  launchT: <R>(f: () => Promise<R>) => Promise<R>,
+  fn: (h: PageHandle) => Promise<T>,
+): Promise<T> {
+  if (sharedChrome && !OWN_CHROME.has(o.page)) return openPage(sharedChrome, o, fn);
+  const own = await launchT(() => launchBrowser('layout', chrome as string));
+  try {
+    return await openPage(own, o, fn);
+  } finally {
+    await launchT(() => own.stop());
+  }
+}
+
 /** ph には実時間の内訳を足す。失敗した回でも、そこまでの分が残る（数えられなかった分は other） */
 function visit(o: VisitOpts, ph: Phases): Promise<VisitResult> {
   /* a・b の設定を作る回は scripts/behavior.ts と同じく、端末の配色を明るくし、サイトの配色の設定は置かない */
@@ -377,8 +403,7 @@ function visit(o: VisitOpts, ph: Phases): Promise<VisitResult> {
     };
   const checkT = timed('check'),
     clockT = timed('clock');
-  return openPage(
-    browser,
+  return openIn(
     {
       page: o.page,
       origin: o.origin,
@@ -388,6 +413,7 @@ function visit(o: VisitOpts, ph: Phases): Promise<VisitResult> {
       storage: o.storage,
       audio: false,
     },
+    timed('launch'),
     async (h) => {
       ph.load = h.opened.load;
       ph.settle = h.opened.settle;
@@ -455,7 +481,7 @@ function visit(o: VisitOpts, ph: Phases): Promise<VisitResult> {
     },
   ).finally(() => {
     /* 文脈を捨てる・畳んだところを開く・撮る・失敗するまでなど、数えなかった分 */
-    ph.other = Math.max(0, Date.now() - t0 - ph.load - ph.settle - ph.check - ph.clock);
+    ph.other = Math.max(0, Date.now() - t0 - ph.launch - ph.load - ph.settle - ph.check - ph.clock);
   });
 }
 
@@ -639,7 +665,7 @@ const queue = timesPath ? slowestFirst(pages, readTimes(timesPath)) : [...pages]
 try {
   await Promise.all(
     Array.from({ length: Math.min(par, queue.length) }, async (_, w) => {
-      while (!browser.closed) {
+      while (!sharedChrome?.closed) {
         const page = queue.shift();
         if (!page) break;
         const r = await record(page, srv.origins[w] as string);
@@ -669,12 +695,12 @@ try {
       }
     }),
   );
-  if (browser.closed && queue.length) {
+  if (sharedChrome?.closed && queue.length) {
     log(`── ブラウザとの接続が切れたため、${queue.length} ページを開いていません: ${queue.join(' ')}`);
     failed.push(...queue.map((p) => `${p}: 開いていません`));
   }
 } finally {
-  browser.close();
+  sharedChrome?.close();
   srv.close();
 }
 const seconds = Math.round((Date.now() - started) / 1000);
