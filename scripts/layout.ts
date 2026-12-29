@@ -29,11 +29,21 @@ import { fileURLToPath } from 'node:url';
 import { deriveExpr } from './behavior-page';
 import { chromeBin } from './headless';
 import { ALLOW, type Allow } from './layout-allow';
+import { launchLayoutBrowsers, layoutQueueFailures, runLayoutQueue } from './layout-browsers';
 import { type CheckCfg, checkLayout, expandAll, type Found, type Kind, markRects, menuShown } from './layout-page';
 import { failUsage, inside, takeOpt } from './lib/cli';
 import { git } from './lib/git-tree';
 import { addTimes, readTimes, slowestFirst } from './lib/page-times';
-import { allPages, DIST, launchBrowser, type OpenOpts, openPage, type PageHandle, serveDist } from './page-driver';
+import {
+  allPages,
+  type Browser,
+  DIST,
+  launchBrowser,
+  type OpenOpts,
+  openPage,
+  type PageHandle,
+  serveDist,
+} from './page-driver';
 
 /** これを超えたら崩れとみなす [px] */
 const TOL = 1;
@@ -223,13 +233,11 @@ if (!chrome || !existsSync(chrome))
 const srv = await serveDist(par);
 /** 全体の所要時間の始まり。Chrome の起動も含める */
 const started = Date.now();
-/** 専用の Chrome で開くページ（OWN_CHROME）のほかが共有する Chrome。共有するページがなければ起動しない */
-const sharedChrome = pages.every((p) => OWN_CHROME.has(p))
-  ? null
-  : await launchBrowser('layout', chrome).catch((e: unknown) => {
-      srv.close();
-      throw e;
-    });
+/** 窓ごとに Chrome を起動する。専用の Chrome で開くページだけなら起動しない */
+const windowCount = Math.min(par, pages.length);
+const browsers: (Browser | null)[] = pages.every((p) => OWN_CHROME.has(p))
+  ? Array.from({ length: windowCount }, () => null)
+  : await launchLayoutBrowsers(windowCount, () => launchBrowser('layout', chrome), srv.close);
 
 /** a・b の設定を作るときの開き方。scripts/behavior.ts と同じ */
 const DERIVE_COMBO: Combo = {
@@ -242,6 +250,7 @@ const DERIVE_COMBO: Combo = {
 interface VisitOpts {
   page: string;
   origin: string;
+  browser: Browser | null;
   combo: Combo;
   storage: string | null;
   /** 調べる状態。既定・メニュー・a・b のどれか 1 つ */
@@ -373,11 +382,12 @@ async function shoot(h: PageHandle, name: string, fs: Found[]): Promise<Map<stri
 
 /** ページを開いて fn を呼ぶ。OWN_CHROME のページは専用の Chrome を起動し、終わったら止める。その時間は launch に数える */
 async function openIn<T>(
+  browser: Browser | null,
   o: OpenOpts,
   launchT: <R>(f: () => Promise<R>) => Promise<R>,
   fn: (h: PageHandle) => Promise<T>,
 ): Promise<T> {
-  if (sharedChrome && !OWN_CHROME.has(o.page)) return openPage(sharedChrome, o, fn);
+  if (browser && !OWN_CHROME.has(o.page)) return openPage(browser, o, fn);
   const own = await launchT(() => launchBrowser('layout', chrome as string));
   try {
     return await openPage(own, o, fn);
@@ -406,6 +416,7 @@ function visit(o: VisitOpts, ph: Phases): Promise<VisitResult> {
   const checkT = timed('check'),
     clockT = timed('clock');
   return openIn(
+    o.browser,
     {
       page: o.page,
       origin: o.origin,
@@ -518,7 +529,7 @@ interface Skip {
 const command = (page: string, c: Combo, st: StateId) =>
   `bun run layout ${page} --width ${c.w.id} --scheme ${c.schemeId} --state ${st}`;
 
-async function record(page: string, origin: string): Promise<PageResult> {
+async function record(page: string, origin: string, browser: Browser | null): Promise<PageResult> {
   const t0 = Date.now();
   const res: PageResult = {
     violations: [],
@@ -553,12 +564,13 @@ async function record(page: string, origin: string): Promise<PageResult> {
   if (wantA || wantB) {
     const t = Date.now(),
       ph = noPhases();
-    const r = await visit({ page, origin, combo: DERIVE_COMBO, storage: null, check: [], derive: true }, ph).catch(
-      (e: unknown) => {
-        res.failed.push(`${page} a・b の設定の用意: ${String(e).slice(0, 300)}`);
-        return null;
-      },
-    );
+    const r = await visit(
+      { page, origin, browser, combo: DERIVE_COMBO, storage: null, check: [], derive: true },
+      ph,
+    ).catch((e: unknown) => {
+      res.failed.push(`${page} a・b の設定の用意: ${String(e).slice(0, 300)}`);
+      return null;
+    });
     took('用意', ph, t, r !== null);
     derived = r?.derived ?? null;
     if (r) addErrors('a・b の設定の用意', r.errors);
@@ -579,7 +591,7 @@ async function record(page: string, origin: string): Promise<PageResult> {
       const label = `${page} ${c.id} ${v.check.join('・')}`;
       const t1 = Date.now(),
         ph1 = noPhases();
-      const r1 = await visit({ page, origin, combo: c, ...v, derive: false }, ph1).catch((e: unknown) => {
+      const r1 = await visit({ page, origin, browser, combo: c, ...v, derive: false }, ph1).catch((e: unknown) => {
         res.failed.push(`${label}: ${String(e).slice(0, 300)}`);
         return null;
       });
@@ -600,10 +612,12 @@ async function record(page: string, origin: string): Promise<PageResult> {
       /* 開き直して、2 回とも出たものだけを数える */
       const t2 = Date.now(),
         ph2 = noPhases();
-      const r2 = await visit({ page, origin, combo: c, ...v, derive: false, shoot: bad }, ph2).catch((e: unknown) => {
-        res.failed.push(`${label} の開き直し: ${String(e).slice(0, 300)}`);
-        return null;
-      });
+      const r2 = await visit({ page, origin, browser, combo: c, ...v, derive: false, shoot: bad }, ph2).catch(
+        (e: unknown) => {
+          res.failed.push(`${label} の開き直し: ${String(e).slice(0, 300)}`);
+          return null;
+        },
+      );
       took(`${c.id} ${v.check.join('・')} 開き直し`, ph2, t2, r2 !== null && !r2.failed.size);
       if (!r2) continue;
       addErrors(`${c.id} ${v.check.join('・')} の開き直し`, r2.errors);
@@ -664,44 +678,39 @@ const timesPath = (() => {
 })();
 const queue = timesPath ? slowestFirst(pages, readTimes(timesPath)) : [...pages];
 try {
-  await Promise.all(
-    Array.from({ length: Math.min(par, queue.length) }, async (_, w) => {
-      while (!sharedChrome?.closed) {
-        const page = queue.shift();
-        if (!page) break;
-        const r = await record(page, srv.origins[w] as string);
-        times.push([page, r]);
-        violations.push(...r.violations);
-        swayed.push(...r.swayed);
-        failed.push(...r.failed);
-        skipped.push(...r.skipped.map((x) => ({ page, ...x })));
-        if (r.errors.length) pageErrors.push({ page, errors: r.errors });
-        checked += r.checked;
-        for (const i of r.allowUsed) allowUsed.add(i);
-        for (const f of r.failed) log(`── 調べられません ${f}`);
-        log(
-          `${page}  ${(r.ms / 1000).toFixed(1)} 秒  ${r.violations.length ? `崩れ ${r.violations.length} 件` : '崩れなし'}`,
-        );
-        for (const x of r.skipped) log(`  調べなかった状態 [${x.combo ?? '全組'} ${x.state}] ${x.why}`);
-        for (const e of r.errors.slice(0, 3)) log(`  ページのエラー ${e.slice(0, 200)}`);
-        for (const v of r.violations) {
-          const px = Object.entries(v.px)
-            .map(([s, n]) => `${SIDE_JA[s]} ${n}px`)
-            .join('・');
-          log(
-            `  [${v.combo} ${v.state}] ${KIND_JA[v.kind]}  ${v.el.label}${v.other ? ` ↔ ${v.other.label}` : ''}` +
-              `${px ? `  ${px}` : ''}${v.note ? `（${v.note}）` : ''}`,
-          );
-        }
-      }
-    }),
-  );
-  if (sharedChrome?.closed && queue.length) {
-    log(`── ブラウザとの接続が切れたため、${queue.length} ページを開いていません: ${queue.join(' ')}`);
-    failed.push(...queue.map((p) => `${p}: 開いていません`));
+  const outcome = await runLayoutQueue(queue, browsers, async (page, w) => {
+    const r = await record(page, srv.origins[w] as string, browsers[w] ?? null);
+    times.push([page, r]);
+    violations.push(...r.violations);
+    swayed.push(...r.swayed);
+    failed.push(...r.failed);
+    skipped.push(...r.skipped.map((x) => ({ page, ...x })));
+    if (r.errors.length) pageErrors.push({ page, errors: r.errors });
+    checked += r.checked;
+    for (const i of r.allowUsed) allowUsed.add(i);
+    for (const f of r.failed) log(`── 調べられません ${f}`);
+    log(
+      `${page}  ${(r.ms / 1000).toFixed(1)} 秒  ${r.violations.length ? `崩れ ${r.violations.length} 件` : '崩れなし'}`,
+    );
+    for (const x of r.skipped) log(`  調べなかった状態 [${x.combo ?? '全組'} ${x.state}] ${x.why}`);
+    for (const e of r.errors.slice(0, 3)) log(`  ページのエラー ${e.slice(0, 200)}`);
+    for (const v of r.violations) {
+      const px = Object.entries(v.px)
+        .map(([s, n]) => `${SIDE_JA[s]} ${n}px`)
+        .join('・');
+      log(
+        `  [${v.combo} ${v.state}] ${KIND_JA[v.kind]}  ${v.el.label}${v.other ? ` ↔ ${v.other.label}` : ''}` +
+          `${px ? `  ${px}` : ''}${v.note ? `（${v.note}）` : ''}`,
+      );
+    }
+  });
+  for (const { page } of outcome.interrupted) for (const [p, r] of times) if (p === page) r.partial = true;
+  for (const message of layoutQueueFailures(outcome)) {
+    failed.push(message);
+    log(`── 調べられません ${message}`);
   }
 } finally {
-  sharedChrome?.close();
+  await Promise.allSettled(browsers.map((b) => b?.stop()));
   srv.close();
 }
 const seconds = Math.round((Date.now() - started) / 1000);
