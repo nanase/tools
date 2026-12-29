@@ -68,46 +68,53 @@ export function reap(): void {
  * spawn の PID では止まらない。プロファイルのフォルダをコマンドラインに持つ本体を探して止める
  */
 function killBrowser(p: ChildProcess, prof: string): void {
-  if (!WIN) {
-    if (p.exitCode === null) p.kill('SIGKILL');
-    return;
-  }
-  const q = prof.replaceAll("'", "''");
-  spawnSync(
-    'powershell.exe',
-    [
-      '-NoProfile',
-      '-Command',
-      `Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -and $_.CommandLine.Contains('${q}') -and $_.CommandLine -notmatch '--type=' } | ForEach-Object { taskkill.exe /PID $_.ProcessId /T /F | Out-Null }`,
-    ],
-    { stdio: 'ignore' },
-  );
+  if (WIN) spawnSync('powershell.exe', killArgs(prof), { stdio: 'ignore' });
+  else if (p.exitCode === null) p.kill('SIGKILL');
 }
+
+/** killBrowser と同じことを、ほかの処理を止めずに行う */
+async function killBrowserAsync(p: ChildProcess, prof: string): Promise<void> {
+  if (!WIN) return killBrowser(p, prof);
+  const ps = spawn('powershell.exe', killArgs(prof), { stdio: 'ignore' });
+  await new Promise<void>((ok) => {
+    ps.once('exit', () => ok());
+    ps.once('error', () => ok());
+  });
+}
+
+const killArgs = (prof: string): string[] => [
+  '-NoProfile',
+  '-Command',
+  `Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -and $_.CommandLine.Contains('${prof.replaceAll("'", "''")}') -and $_.CommandLine -notmatch '--type=' } | ForEach-Object { taskkill.exe /PID $_.ProcessId /T /F | Out-Null }`,
+];
 
 /** プロファイルを消すのを試す回数と間隔 [ms]。止めた直後はファイルがまだつかまれていることがあるので、少し待ちながら消す */
 const RM_TRIES = 20;
 const RM_WAIT = 150;
 
-function removeDir(dir: string): void {
+/** dir を消す。消せたかを返す */
+function removeDir(dir: string): boolean {
   for (let i = 0; i < RM_TRIES; i++) {
     try {
       rmSync(dir, { recursive: true, force: true });
-      return;
+      return true;
     } catch {
       sleepSync(RM_WAIT);
     }
   }
+  return false;
 }
 
-async function removeDirAsync(dir: string): Promise<void> {
+async function removeDirAsync(dir: string): Promise<boolean> {
   for (let i = 0; i < RM_TRIES; i++) {
     try {
       await rm(dir, { recursive: true, force: true });
-      return;
+      return true;
     } catch {
       await sleep(RM_WAIT);
     }
   }
+  return false;
 }
 
 /** ブラウザが CDP のポートを開くのを待つ上限と、見に行く間隔 [ms] */
@@ -194,27 +201,28 @@ export function launchHeadless(name: string, args: string[] = [], bin = browserB
       ok();
     });
   });
+  /* プロファイルを消せるまでは live に残す。消せなかったときと、stop の途中でこのプロセスが終わるときは、終わるときの close がもう一度試す */
   let closed = false;
-  const close = (): void => {
-    if (closed) return;
-    killBrowser(proc, prof);
-    removeDir(prof);
+  const done = (removed: boolean): void => {
+    if (!removed) return;
     closed = true;
     live.delete(close);
   };
-  live.add(close);
-  /* 消し終わるまでは live に残す。途中でこのプロセスが終わるときは close が引き継ぐ */
-  const stop = async (): Promise<void> => {
+  const close = (): void => {
     if (closed) return;
     killBrowser(proc, prof);
+    done(removeDir(prof));
+  };
+  live.add(close);
+  const stop = async (): Promise<void> => {
+    if (closed) return;
+    await killBrowserAsync(proc, prof);
     let timer: ReturnType<typeof setTimeout> | undefined;
     const limit = new Promise<void>((ok) => {
       timer = setTimeout(ok, RM_TRIES * RM_WAIT);
     });
     await Promise.race([ended, limit]).finally(() => clearTimeout(timer));
-    await removeDirAsync(prof);
-    closed = true;
-    live.delete(close);
+    done(await removeDirAsync(prof));
   };
   const late = () => new Error(`ブラウザが ${OPEN_WAIT / 1000} 秒たっても CDP のポートを開きません`);
   let port: number | undefined;

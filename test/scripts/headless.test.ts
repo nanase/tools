@@ -115,6 +115,22 @@ ${body}
     expect(count()).toEqual(before);
   });
 
+  it('プロファイルを消せなかったら、次に止めるときにもう一度消す', async () => {
+    const b = launchHeadless(
+      'test',
+      [],
+      fake("fs.mkdirSync(prof + '/busy'); fs.writeFileSync(prof + '/busy/f', ''); open(45678);"),
+    );
+    await b.endpoint();
+    const [{ prof }] = launches() as [{ prof: string }];
+    chmodSync(join(prof, 'busy'), 0o500);
+    await b.stop();
+    expect(existsSync(prof)).toBe(true);
+    chmodSync(join(prof, 'busy'), 0o700);
+    b.close();
+    await allGone();
+  });
+
   it('起動の途中で終わったら、新しいプロファイルで 1 回だけやり直し、だめなら何も残さない', async () => {
     await expect(launchBrowser('test', fake('process.exit(3);'))).rejects.toThrow('起動の途中で終わりました（3）');
     expect(new Set(launches().map((l) => l.prof)).size).toBe(2);
