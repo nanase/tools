@@ -212,7 +212,7 @@ const LIST = [
     t: 'GPS',
     d: '電波が届くまでの時間から自分の位置を求めます',
     ic: 'gp',
-    r: ['jjy', 'wifi', 'route-finding', 'kalman'],
+    r: ['jjy', 'cosmic-velocity', 'route-finding', 'kalman'],
     k: 'gps global positioning system 全地球測位システム 衛星測位 測位 位置 場所 現在地 位置情報 gnss 人工衛星 衛星 satellite 軌道 orbit 電波 信号 signal 受信 受信機 receiver 地図 ナビ カーナビ スマホ スマートフォン 到達時間 伝搬時間 光の速さ 光速 距離 擬似距離 pseudorange 三辺測量 trilateration 球面 時計 時計の誤差 原子時計 atomic clock 時刻 時刻同期 prn コード 疑似乱数 擬似雑音 c/a コード gold code ゴールド符号 相関 correlation 精度 誤差 dop hdop 精度低下率 地球 ビル 遮蔽 24 機 4 機',
   },
   {
@@ -1253,8 +1253,18 @@ const LIST = [
     t: 'N 体問題',
     d: '重力で引き合う天体の動きを 3 体から銀河まで計算します',
     ic: 'nb',
-    r: ['solar', 'tide', 'milky-way-center', 'bifurcation'],
+    r: ['solar', 'cosmic-velocity', 'milky-way-center', 'bifurcation'],
     k: 'n-body problem n体問題 n 体問題 多体問題 三体問題 3体問題 three-body problem 二体問題 two-body 万有引力 universal gravitation 重力 gravity ニュートン newton 運動方程式 軌道 orbit 公転 ケプラー kepler 連星 binary star 8 の字解 8の字 figure-eight figure eight chenciner montgomery 周期解 ピタゴラスの三体 pythagorean three-body burrau トロヤ群 trojan ラグランジュ点 lagrange point l4 l5 ラグランジュの解 正三角形解 lagrange triangle routh 蝶の三体 butterfly šuvakov suvakov 馬蹄形軌道 horseshoe orbit ヤヌス janus エピメテウス epimetheus 周連星惑星 circumbinary ケプラー16 kepler-16 スイングバイ swing-by swingby gravity assist 重力アシスト 探査機 ガリレオ衛星 galilean moons イオ io エウロパ europa ガニメデ ganymede カリスト callisto ラプラス共鳴 laplace resonance 恒星の接近 stellar flyby 原始惑星系円盤 protoplanetary disk 冷たい崩壊 cold collapse 激しい緩和 violent relaxation 自由落下 free fall 太陽系 solar system 星団 star cluster 球状星団 plummer 銀河 galaxy 銀河の衝突 galaxy collision galaxy merger 潮汐の尾 tidal tail toomre 円盤 disk カオス chaos 合体 merger collision barnes-hut barnes hut 八分木 octree ツリー法 tree code リープフロッグ leapfrog シンプレクティック symplectic bulirsch-stoer 外挿 extrapolation 時間変換 time transformation hermite エルミート 軟化 softening エネルギー保存 energy conservation 試験粒子 test particle 重力場 gravitational field 等ポテンシャル equipotential シミュレーション simulation webgl worker 天文 astronomy 物理 physics',
+  },
+  {
+    id: 'cosmic-velocity',
+    c: '天文',
+    s: ['物理'],
+    t: '宇宙速度',
+    d: '地球や銀河系から脱出できる速さを確かめます',
+    ic: 'uv',
+    r: ['n-body', 'moon', 'solar', 'gps'],
+    k: '宇宙速度 cosmic velocity 第一宇宙速度 first cosmic velocity 第二宇宙速度 第三宇宙速度 第四宇宙速度 脱出速度 escape velocity 周回 人工衛星 satellite 軌道 orbit 軌道速度 orbital velocity 楕円 ellipse 放物線 parabola 双曲線 hyperbola 脱出 落下 弾道 ballistic 大砲 cannon ニュートンの大砲 ニュートンの砲弾 newton cannonball ロケット rocket 探査機 probe ボイジャー voyager 打ち上げ 発射 launch 重力 gravity 万有引力 重力の坂 重力の井戸 gravity well 位置エネルギー ポテンシャル potential energy 運動エネルギー kinetic energy エネルギー保存 ケプラー kepler 地球 earth 月 moon 太陽 sun 太陽系 solar system 公転 公転速度 銀河系 天の川銀河 milky way galaxy 恒星 star 高度 角度 縮尺 scale 影響圏 sphere of influence パッチドコニック patched conic 天文 astronomy 物理 physics 宇宙 space',
   },
   {
     id: 'maxwell-demon',
