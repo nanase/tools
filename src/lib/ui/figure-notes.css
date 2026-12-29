@@ -1,0 +1,28 @@
+/* 図の要素の解説（components/FigureNotes.astro）。図は配色の設定に関わらず暗いとみなす。幅 860 px 以上の図では左上、狭い図では下に文を表示する */
+.fnote{--fnote-on:#ffe08a;--fnote-line:rgb(255 255 255/.18);position:absolute;inset:0;z-index:2;pointer-events:none;container-type:size;color:#eef3f6}
+.fnote button{pointer-events:auto;cursor:pointer}
+.fnote button:focus-visible{outline:2px solid var(--rail-focus);outline-offset:-2px}
+.fnote .fnote-btn{position:absolute;left:12px;top:12px;z-index:3;height:46px;padding:0 15px;border:1px solid var(--fnote-line);border-radius:11px;background:rgb(10 15 24/.72);color:#eef3f6;font:700 14.5px/1 var(--sans);box-shadow:none}
+.fnote-box{position:absolute;left:12px;top:68px;z-index:3;width:340px;box-sizing:border-box;padding:4px 14px 13px;border:1px solid var(--fnote-line);border-radius:11px;background:rgb(10 15 24/.88);pointer-events:auto;user-select:text;-webkit-user-select:text}
+.fnote-box[hidden]{display:none}
+.fnote-box header{display:flex;align-items:center;margin-right:-10px}
+.fnote-box h3{margin:0;white-space:nowrap;color:var(--fnote-on);font-size:16px;line-height:1.4}
+.fnote-box small{margin:0 auto 0 9px;color:#aebac3;font:500 12.5px/1 var(--mono);white-space:nowrap}
+.fnote-box header button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:9px;background:none;color:#dfe7ec}
+.fnote-box header button:hover{background:rgb(255 255 255/.12)}
+.fnote-box svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fnote-box p{margin:0;font-size:14.5px;line-height:1.7;word-break:auto-phrase;text-wrap:pretty}
+/* 名前。見た目は小さくし、押せる範囲は縦 44px にする */
+.fnote-mark{position:absolute;left:0;top:0;display:grid;place-items:center;min-width:44px;height:44px;padding:0;border:0;background:none;color:#eef3f6;font:600 12.5px/1 var(--sans);white-space:nowrap}
+.fnote-mark[hidden]{display:none}
+.fnote-mark span{display:block;padding:6px 9px;border:1px solid rgb(255 255 255/.34);border-radius:14px;background:rgb(10 15 24/.86);transition:border-color .15s,background .15s}
+.fnote-mark:hover span,.fnote-mark.hot span{border-color:#fff;background:rgb(40 50 62/.95)}
+.fnote-mark[aria-pressed=true] span{border-color:var(--fnote-on);background:var(--fnote-on);color:#14181d}
+/* 解説を消している間の目印。名前は読み上げにだけ残す */
+.fnote-mark.fnote-dot span{position:relative;box-sizing:border-box;width:14px;height:14px;padding:0;overflow:hidden;border:2px solid #fff;border-radius:50%;background:rgb(10 15 24/.55);box-shadow:0 0 0 1.5px rgb(8 11 15/.6),0 0 0 6px rgb(255 255 255/.2);color:transparent;font-size:1px}
+.fnote-mark.fnote-dot:hover span,.fnote-mark.fnote-dot.hot span{background:#fff;box-shadow:0 0 0 1.5px rgb(8 11 15/.6),0 0 0 8px rgb(255 255 255/.34)}
+@container (width < 860px){
+  .fnote .fnote-btn{left:8px;top:8px;height:44px}
+  .fnote-box{left:8px;right:8px;top:auto;bottom:8px;width:auto;padding:0 12px 10px}
+  .fnote-box p{line-height:1.62}
+}
