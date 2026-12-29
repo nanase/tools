@@ -56,7 +56,7 @@ export interface Shot {
 }
 export interface Run {
   line: Line;
-  /** 記録がカーブの入口の何秒前から始まるか */
+  /** 記録を始めてからカーブの入口に着くまで [s] */
   lead: number;
   shots: Shot[];
   /** 記録の長さ [s] */
@@ -201,17 +201,26 @@ function fastest(shots: readonly Shot[], f: (s: Shot) => number): number {
   return m / (n * FRAME);
 }
 
+/** カーブの入口を通る時刻。記録の初めから数える [s] */
+function arrival(shots: readonly Shot[]): number {
+  const i = shots.findIndex((s) => s.s >= 0);
+  if (i < 1) return 0;
+  const a = shots[i - 1].s;
+  return (i - 1 + a / (a - shots[i].s)) * FRAME;
+}
+
 export function drive(spec: Spec, c: Cond): Run {
   const line = new Line(spec),
     top = topSpeed(line, c.mu, c.hand),
-    slow = c.pace === 'slow' && c.v * 3.6 > top,
+    /* 0.001 は、km/h に戻すときの丸めの誤差の分 */
+    slow = c.pace === 'slow' && c.v * 3.6 > top + 0.001,
     /* 上限より少し遅く曲がり始める */
     goal = slow ? Math.min(c.v, Math.max(4, (top * 0.88) / 3.6)) : c.v,
-    lead = Math.max(3, slow ? (c.v ** 2 - goal ** 2) / (2 * BRAKE) / c.v + 2.4 : 0),
-    { shots, off, braked, time } = sim(line, { ...c, pace: slow ? 'slow' : 'keep' }, goal, lead, false);
+    before = Math.max(3, slow ? (c.v ** 2 - goal ** 2) / (2 * BRAKE) / c.v + 2.4 : 0),
+    { shots, off, braked, time } = sim(line, { ...c, pace: slow ? 'slow' : 'keep' }, goal, before, false);
   return {
     line,
-    lead,
+    lead: arrival(shots),
     shots,
     time,
     g: shots.reduce((m, s) => Math.max(m, Math.abs(s.ay)), 0) / G,

@@ -14,16 +14,16 @@ import Theory from '../tools/road-curve/Theory.astro';
 
 /** 比較の表の行: [キー, 項目名, 単位, 説明] */
 const ROWS = [
-  ['j', '遠心力の増え方', 'G/秒', '1 秒あたりに増える遠心力です。小さいほど乗り心地が良くなります。'],
+  ['j', '遠心力の増え方', 'G/秒', '1 秒あたりに増える遠心力です。小さいほど、横へ引かれる力がゆっくり変わります。'],
   ['g', '最大の遠心力', 'G', '0.2 G なら体重の 2 割の力で横へ引かれます。'],
   ['q', 'ハンドルを切る速さ', '°/秒', '最も速く切ったところの値です。'],
   [
     't',
     '白線をはみ出す速度',
     'km/h',
-    'この速度を超えると、ブレーキなしでは白線をはみ出します。計算上の値で、実際の道路の制限速度とは異なります。',
+    'この速度を超えると、減速しない限り白線をはみ出します。計算上の値で、実際の道路の制限速度とは異なります。',
   ],
-  ['b', 'ブレーキ', '', '今の速度で白線の中を走るために減速が必要かを表します。'],
+  ['b', 'ブレーキ', '', '白線をはみ出さずに曲がるために、減速が必要かどうかを表します。'],
 ] as const;
 const CARS = [
   { i: 0, side: '左', col: '--c:var(--rdc-a)', shape: 'arc' },
@@ -71,7 +71,7 @@ const CONDS = [
 ] as const;
 ---
 <ToolLayout id="road-curve" note="車を簡略化したモデルの計算結果です。実際の道路で安全に走れる速度ではありません。" noReset>
-  <Fragment slot="desc">平らな舗装に白線で引いたカーブを同じ速度の車で走り、形による違いを比べます。</Fragment>
+  <Fragment slot="desc">形の違う 2 つのカーブを 2 台の車が同じ速度で走り、遠心力とハンドル操作の違いを比べます。</Fragment>
   <div class="tgrid">
     <Panel hid="hd-fig" title="カーブを走る車" fixed>
       <LedToggle slot="aux" id="rdc-snd" label="音" />
@@ -97,7 +97,7 @@ const CONDS = [
         <div>
           <Seg id="rdc-kind" label="グラフの値" choices={[['force', '遠心力'], ['wheel', 'ハンドル'], ['off', '車線からのずれ']]} value="force" nosave />
           <canvas id="rdc-graph" role="img" aria-label="2 台の値の変化"></canvas>
-          <div class="rdc-key"><span><i></i>実際の走り</span><span id="rdc-ideal"><i class="rdc-dash"></i>車線の中央を走る場合</span><span><i class="rdc-ease"></i>緩和曲線</span><span><i class="rdc-arc"></i>円弧</span></div>
+          <div class="rdc-key"><span><i></i>車の走り</span><span id="rdc-ideal"><i class="rdc-dash"></i>車線の中央を走る場合</span><span><i class="rdc-ease"></i>緩和曲線</span><span><i class="rdc-arc"></i>円弧</span><span class="rdc-tight" hidden><i class="rdc-hard"></i>きつい円弧</span></div>
         </div>
         <table class="rdc-tb">
           <thead><tr><th></th>{CARS.map(({ i, col }) => <th id={`rdc-n${i}`} style={col}></th>)}</tr></thead>
@@ -110,7 +110,7 @@ const CONDS = [
         <div>
           <div class="rdc-pick">{CARS.map(({ i, side, col, shape }) => <span class="selbox bold" style={col}><select id={`rdc-s${i}`} aria-label={`${side}の車が走るカーブの形`} autocomplete="off">{SHAPES.map(([v, n]) => <option value={v} selected={v === shape}>{n}</option>)}</select></span>)}</div>
           <canvas id="rdc-plan" role="img" aria-label="上から見たカーブの形。外側に伸びる線が長いほどきつく曲がる"></canvas>
-          <div class="rdc-key"><span><i class="rdc-ease"></i>緩和曲線</span><span><i class="rdc-arc"></i>円弧</span><span>外側の線が長いほどきつく曲がります。</span></div>
+          <div class="rdc-key"><span><i class="rdc-ease"></i>緩和曲線</span><span><i class="rdc-arc"></i>円弧</span><span class="rdc-tight" hidden><i class="rdc-hard"></i>きつい円弧</span><span>外側の線が長いほどきつく曲がります。</span></div>
         </div>
         <div>
           <div class="rdc-segs">{CONDS.map(([id, name, choices, value]) => <div><span>{name}</span><Seg id={id} label={name} choices={choices} value={value} nosave /></div>)}</div>

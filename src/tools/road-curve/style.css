@@ -55,11 +55,12 @@
 .rdc-key span[hidden]{display:none}
 .rdc-key i{width:22px;border-top:3px solid var(--ink-2)}
 .rdc-key .rdc-dash{border-top:2px dashed var(--ink-2)}
-.rdc-key :is(.rdc-ease,.rdc-arc){height:11px;border:0;background:#1d8f93;opacity:.62}
+.rdc-key :is(.rdc-ease,.rdc-arc,.rdc-hard){height:11px;border:0;background:#1d8f93;opacity:.62}
 .rdc-key .rdc-arc{background:#d18a12}
+.rdc-key .rdc-hard{background:#b0480c}
 .rdc-tb{width:100%;border-collapse:collapse;font-size:14px}
 .rdc-tb th{font-weight:500;text-align:left}
-.rdc-tb thead th{padding:0 0 7px;color:var(--c);font-weight:700;text-align:right}
+.rdc-tb thead th{padding:0 0 7px;color:var(--c);font-weight:700;text-align:right;word-break:keep-all}
 .rdc-tb :is(tbody th,td){padding:10px 0;border-top:1px solid var(--line)}
 .rdc-tb th button{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:underline dotted var(--ink-3);text-underline-offset:4px;text-decoration-thickness:1px;cursor:help}
 .rdc-tb td{width:27%;text-align:right;font:700 17px/1.3 var(--mono);white-space:nowrap}
@@ -72,9 +73,9 @@
 .rdc-tb .rdc-ng{color:var(--warn)}
 .rdc-segs{display:grid;gap:8px;margin-bottom:8px}
 .rdc-segs>div{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}
-.rdc-cut{min-height:1.5em;margin:6px 0 0;color:var(--ink-2);font-size:12.5px}
+.rdc-cut{min-height:1.7em;margin:6px 0 0;color:var(--ink-2);font-size:12.5px;line-height:1.7}
 @media (max-width:1200px){.rdc-seat .rdc-pane b{font-size:15px}}
-@media (max-width:1000px){
+@media (--not-pc){
 .rdc-pane :is(b,em){white-space:nowrap}
 .rdc-pane em{position:absolute;left:0;top:calc(100% + 5px)}
 .rdc-seat .rdc-pane em{left:auto}
@@ -89,8 +90,8 @@
 .rdc-bar{grid-template-columns:auto minmax(0,1fr)}
 .rdc-bar .ptab{grid-column:1/-1}
 }
-/* 映像を上下に並べる幅。view.ts の STACK と同じ */
-@media (max-width:699px){
+/* 映像を上下に並べる幅。film.ts の stack と同じ */
+@media (--max-720){
 .rdc-eg{width:176px}
 :is(.rdc-eg,.rdc-pick) select{height:44px}
 .rdc-fig{height:clamp(480px,calc(100dvh - 330px),620px)}

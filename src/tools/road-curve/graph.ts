@@ -138,8 +138,8 @@ function lane({ g, w, h, y, css }: Axes): void {
   g.fillRect(LEFT, TOP, w - LEFT - RIGHT, Math.max(0, left - TOP));
   g.fillRect(LEFT, right, w - LEFT - RIGHT, Math.max(0, h - BOTTOM - right));
   g.globalAlpha = 1;
-  text(g, '白線に掛かる（左）', w - RIGHT - 6, TOP + 14, css('--ink-2'), WORD, 'right', bg);
-  text(g, '白線に掛かる（右）', w - RIGHT - 6, h - BOTTOM - 6, css('--ink-2'), WORD, 'right', bg);
+  text(g, '左の白線をはみ出す範囲', w - RIGHT - 6, TOP + 14, css('--ink-2'), WORD, 'right', bg);
+  text(g, '右の白線をはみ出す範囲', w - RIGHT - 6, h - BOTTOM - 6, css('--ink-2'), WORD, 'right', bg);
 }
 function grip(a: Axes, mu: number): void {
   const { g, w, css } = a;

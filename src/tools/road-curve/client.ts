@@ -9,7 +9,7 @@ import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
 import { Toggle } from '@lib/ui/toggle';
-import { FASTEST, type Pace, type Pair, pair, type Run } from './drive';
+import { FASTEST, FRAME, type Pace, type Pair, pair, type Run } from './drive';
 import { Film } from './film';
 import { graph, type Kind, LEFT, type Plot, RIGHT } from './graph';
 import { mountHow } from './how';
@@ -109,8 +109,15 @@ ears.forEach((b, i) => {
 new ParamGroup<'vol'>([VOL], (v) => sound.vol(v.vol), null, { save: false });
 
 /* ---------- 走り ---------- */
-/** カーブの手前から流し始める時刻 [s]。手前で減速するときは、ブレーキから見せる */
-const startOf = (runs: readonly Run[], slow: boolean): number => (slow && runs.some((r) => r.braked) ? -4.2 : -2.2);
+/** 流し始める時刻 [s]。カーブの少し手前か、そこで減速するときはブレーキの少し前 */
+const startOf = (runs: readonly Run[]): number =>
+  Math.min(
+    -2.2,
+    ...runs.map((r) => {
+      const i = r.shots.findIndex((s) => s.brake > 0);
+      return i < 0 ? 0 : i * FRAME - r.lead - 0.6;
+    }),
+  );
 
 function calc(): void {
   const c = setup(),
@@ -125,19 +132,21 @@ function calc(): void {
   film.load(runs);
   runs.forEach((r, i) => {
     /* 狭い所では、語の切れ目で折り返す */
-    setText($('b', $(`#rdc-p${i}`)), nameOf(shape[i]).replace(/で|線(?=[つだ])/g, '$&\u200b'));
-    setText(`#rdc-n${i}`, nameOf(shape[i]));
+    const name = nameOf(shape[i]).replace(/で|線(?=[つだ])/g, '$&\u200b');
+    setText($('b', $(`#rdc-p${i}`)), name);
+    setText(`#rdc-n${i}`, name);
     table(r, i, c);
   });
   const most = Math.max(...runs.map((r) => r.jerk));
   runs.forEach((r, i) => {
     $(`#rdc-j${i}`).parentElement?.style.setProperty('--w', `${(r.jerk / most) * 100}%`);
   });
+  for (const e of document.querySelectorAll<HTMLElement>('.rdc-tight')) e.hidden = !shape.includes('tight');
   setText('#rdc-cut', shortened(runs, c.l));
   showEars();
   sound.load({ runs, mu: MU[c.road], wet: c.road === 'wet', t1 });
   /* 動きを減らす設定では、曲がり始めたところの 1 コマを見せる */
-  const from = startOf(runs, c.pace === 'slow');
+  const from = startOf(runs);
   player.clock.load(t0, t1, from, RM.matches ? 1.2 : from);
   player.touch();
 }
@@ -145,7 +154,7 @@ function calc(): void {
 function shortened(runs: readonly Run[], l: number): string {
   const cut = runs.filter(({ line }) => ['spiral', 'tight'].includes(line.spec.shape) && line.segs[0].len < l - 0.01);
   if (!cut.length) return '';
-  return `このカーブでは緩和曲線を ${Math.floor(Math.min(...cut.map((r) => r.line.segs[0].len)))} m までにしています。`;
+  return `カーブの長さに合わせて、緩和曲線を ${Math.floor(Math.min(...cut.map((r) => r.line.segs[0].len)))} m に短くしています。`;
 }
 /** 比較の表の、i 台目の列 */
 function table(r: Run, i: number, c: Setup): void {

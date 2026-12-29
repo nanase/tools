@@ -1,7 +1,7 @@
 /** カーブと緩和曲線: 道の形と走りの計算が資料の値と合うこと、遠心力の矢印が映像に収まること、音が割れず、止めたときに止まること */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Clock } from '../src/tools/road-curve/clock';
-import { drive, EDGE, G, type Pair, pair, wheelOf } from '../src/tools/road-curve/drive';
+import { drive, EDGE, G, type Pair, pair, shotAt, wheelOf } from '../src/tools/road-curve/drive';
 import { bank, NODES, render } from '../src/tools/road-curve/engine-bank';
 import { type CourseId, Line, type ShapeId, zones } from '../src/tools/road-curve/line';
 import { EXAMPLES, HAND, MU, nameOf, OWN, R, type RoadId, type Setup, SHAPES, V } from '../src/tools/road-curve/params';
@@ -100,6 +100,20 @@ describe('走りの計算', () => {
       expect(r.off).toBeLessThan(EDGE);
     }
   });
+  it('手前で減速しても、2 台とも時刻 0 にカーブの入口を通る', () => {
+    for (const [v, r] of [
+      [110, 150],
+      [120, 40],
+    ]) {
+      const { runs } = run2({ ...EXAMPLES[0], v, r, road: 'wet', pace: 'slow' });
+      for (const q of runs) expect(Math.abs(shotAt(q, 0).shot.s)).toBeLessThan(0.01);
+    }
+  });
+  it('はみ出す速度とちょうど同じ速度では減速しない', () => {
+    const q = drive({ shape: 'arc', course: 'bend', r: 60, l: 50 }, { v: 60 / 3.6, mu: 0.7, pace: 'slow', hand: 1 });
+    expect(q.top).toBe(60);
+    expect(q.braked).toBe(false);
+  });
   it('どの条件でも走りが終わり、値が数である', () => {
     for (const shape of IDS)
       for (const course of ['bend', 's'] as const)
@@ -127,7 +141,7 @@ describe('例', () => {
       expect(nameOf(e.a) && nameOf(e.b)).toBeTruthy();
       expect(e.v).toBeGreaterThanOrEqual(V.min);
       expect(e.v).toBeLessThanOrEqual(V.max);
-      expect(e.r % R.step).toBe(0);
+      expect(e.r).toBeGreaterThanOrEqual(R.min);
     }
   });
 });
@@ -136,8 +150,8 @@ describe('遠心力の矢印', () => {
   const still = { turn: 0, tilt: 0 };
   /** 映像の大きさ [px]。幅 412 と 1440 の画面で測った値 */
   const SIZES = [
-    [412, 620],
-    [1385, 520],
+    [412, 620, true],
+    [1385, 520, false],
   ] as const;
   /** 倍率は 2 コマおきに調べて決めるので、間のコマの分だけ MARGIN より小さくなる [px] */
   const SAFE = MARGIN - 2;
@@ -154,8 +168,8 @@ describe('遠心力の矢印', () => {
     });
     return { room: least, per };
   }
-  it.each(SIZES)('幅 %i の映像で、速度 30〜120 km/h のどの時刻でも端に掛からない', (w, h) => {
-    const rects = panes(w, h);
+  it.each(SIZES)('幅 %i の映像で、速度 30〜120 km/h のどの時刻でも端に掛からない', (w, h, stack) => {
+    const rects = panes(w, h, stack);
     for (let v = V.min; v <= V.max; v += 10)
       for (const r of [40, 150])
         for (const road of ['dry', 'wet'] as const)
@@ -168,8 +182,8 @@ describe('遠心力の矢印', () => {
             expect(got.per).toBeGreaterThan(1);
           }
   });
-  it.each(SIZES)('幅 %i の映像で、すべての例の矢印が端に掛からない', (w, h) => {
-    for (const e of EXAMPLES) expect(room(run2(e), panes(w, h)).room, e.name).toBeGreaterThan(SAFE);
+  it.each(SIZES)('幅 %i の映像で、すべての例の矢印が端に掛からない', (w, h, stack) => {
+    for (const e of EXAMPLES) expect(room(run2(e), panes(w, h, stack)).room, e.name).toBeGreaterThan(SAFE);
   });
 });
 

@@ -30,14 +30,12 @@ export interface Drag {
 
 /** 2 台の映像の間 [px] */
 const GAP = 2;
-/** 映像を上下に並べる幅 [px]。style.css の境目と同じ */
-export const STACK = 700;
 /** 1 台分の幅がこれより狭いと、小さい画面の寸法にする [px] */
 export const NARROW = 500;
 
-/** 2 台の映像の場所。左右に並べ、狭い画面では上下に並べる */
-export const panes = (w: number, h: number): readonly Rect[] => {
-  if (w < STACK) {
+/** 2 台の映像の場所。stack なら上下に、ほかは左右に並べる */
+export const panes = (w: number, h: number, stack: boolean): readonly Rect[] => {
+  if (stack) {
     const half = (h - GAP) / 2;
     return [0, 1].map((i) => ({ x: 0, y: i * (half + GAP), w, h: half }));
   }
@@ -151,8 +149,8 @@ const beside = (c: Shot, o: number, rect: Rect): V3 => [
   c.y + Math.cos(c.h) * o,
   rect.w < NARROW ? 1.05 : 0.75,
 ];
-const inX = (p: P2 | null, rect: Rect, margin: number): boolean =>
-  !!p && p.x >= rect.x + margin && p.x <= rect.x + rect.w - margin;
+const inside = (p: P2 | null, { x, y, w, h }: Rect): boolean =>
+  !!p && p.x >= x + MARGIN && p.x <= x + w - MARGIN && p.y >= y + MARGIN && p.y <= y + h - MARGIN;
 /** 遠心力の矢印の根元と先。per は 1 G あたりの長さ [m] */
 export function forceArrow(to: Project, c: Shot, rect: Rect, per: number): readonly [P2, P2] | null {
   const a = c.ay / G,
@@ -169,11 +167,13 @@ export function forceArrow(to: Project, c: Shot, rect: Rect, per: number): reado
 export function arrowScale(runs: readonly Run[], rects: readonly Rect[], drag: Drag): number {
   let per = PER_G;
   runs.forEach((run, i) => {
-    const rect = rects[i];
-    for (let k = 0; k < run.shots.length; k += 2) {
+    const rect = rects[i],
+      /* 長い走りほど変化がゆるやかなので、間を空けて調べる */
+      step = Math.max(2, Math.floor(run.shots.length / 500));
+    for (let k = 0; k < run.shots.length; k += step) {
       const c = run.shots[k],
         to = projector(camOf('back', run, c, rect, drag), rect),
-        fits = (q: number): boolean => inX(forceArrow(to, c, rect, q)?.[1] ?? null, rect, MARGIN);
+        fits = (q: number): boolean => inside(forceArrow(to, c, rect, q)?.[1] ?? null, rect);
       if (Math.abs(c.ay) / G < FEEBLE || !fits(0) || fits(per)) continue;
       let lo = 0,
         hi = per;

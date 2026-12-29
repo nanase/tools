@@ -20,7 +20,7 @@ const plainPre = (...v: number[]): [number, string][] => v.map((q) => [q, String
 export const V = def('v', {
   nm: '速度',
   name: '車の速度',
-  sub: '2 台とも同じ速度でカーブに入ります。',
+  sub: 'カーブの手前での速度です。2 台とも同じ値になります。',
   unit: 'km/h',
   min: 30,
   max: 120,
@@ -46,7 +46,7 @@ export const R = def('r', {
 export const L = def('l', {
   nm: '緩和曲線の長さ',
   name: '緩和曲線の長さ',
-  sub: '直線と円弧をつなぐ区間の長さです。長いほどゆっくり曲がり始めます。',
+  sub: '直線と円弧をつなぐ区間の長さです。長いほどカーブが少しずつきつくなります。',
   unit: 'm',
   min: 5,
   max: 150,
@@ -72,12 +72,12 @@ export const HAND = def('hand', {
 export const VOL = def('vol', {
   nm: '音量',
   name: '音量',
-  sub: '「音」を入れたときの大きさです。',
+  sub: '「音」をオンにしたときの音量です。',
   unit: 'dB',
   min: -40,
   max: 0,
-  v: -10,
-  ph: '例 -10',
+  v: -15,
+  ph: '例 -15',
   step: 1,
   big: 5,
   pre: [],

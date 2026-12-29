@@ -1,5 +1,6 @@
 /** 2 台の映像。左右（狭い画面では上下）に並べ、それぞれに視点の違う小さな映像を重ねる */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
+import { widthQuery } from '@lib/ui/breakpoints';
 import { $, setText } from '@lib/ui/dom';
 import { cabin } from './cabin';
 import { EDGE, type Run, type Shot, shotAt } from './drive';
@@ -19,6 +20,8 @@ export interface Reel {
 const other = (v: ViewId): ViewId => (v === 'seat' ? 'back' : 'seat');
 
 export class Film {
+  /** 映像を上下に並べる幅。style.css の境目と同じ */
+  private readonly stack = widthQuery('--max-720');
   /** 大きく映す視点。もう一方は小さな映像になる */
   view: ViewId = 'back';
   private stage: Stage | null = null;
@@ -69,7 +72,7 @@ export class Film {
     this.root.classList.toggle('rdc-seat', v === 'seat');
     this.swap.forEach((b, i) => {
       b.title = v === 'seat' ? '車の後ろから見る' : '運転席から見る';
-      b.setAttribute('aria-label', `${'左右'[i]}の車を${b.title.replace(/^車/, '')}`);
+      b.setAttribute('aria-label', `${b.title}（${'左右'[i]}の車）`);
     });
     this.touch();
   }
@@ -93,7 +96,7 @@ export class Film {
       g = fitContext(this.ink, w, h, pixelRatio(2));
     if (!g) return;
     g.clearRect(0, 0, w, h);
-    const rects = panes(w, h);
+    const rects = panes(w, h, this.stack.matches);
     rects.forEach((pane, i) => {
       const run = reel.runs[i],
         { shot, i: k } = shotAt(run, reel.t),
