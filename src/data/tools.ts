@@ -221,7 +221,7 @@ const LIST = [
     t: 'I2C',
     d: 'マイコンやセンサが 2 本の線でやり取りする I2C の信号を追います',
     ic: 'i2c',
-    r: ['spi', 'logic-gates', 'oscilloscope', 'network-topology'],
+    r: ['spi', 'logic-gates', 'oscilloscope', 'uart'],
     k: 'i2c iic i²c twi smbus シリアル通信 serial bus バス sda scl プルアップ抵抗 pull-up オープンドレイン open drain ack nack 調停 arbitration クロックストレッチ clock stretching マスタ スレーブ コントローラ ターゲット controller target ロジックアナライザ logic analyzer um10204',
   },
   {
@@ -231,8 +231,17 @@ const LIST = [
     t: 'SPI',
     d: 'マイコンやセンサが 4 本の線でデータを交換する SPI の信号を追います',
     ic: 'spi',
-    r: ['i2c', 'logic-gates', 'oscilloscope', 'ping-traceroute'],
+    r: ['i2c', 'logic-gates', 'oscilloscope', 'uart'],
     k: 'spi serial peripheral interface シリアル通信 serial bus バス sck sclk mosi miso ss cs chip select チップセレクト copi cipo sdo sdi シフトレジスタ shift register cpol cpha spiモード spi mode 全二重 full duplex デイジーチェーン daisy chain マスタ スレーブ コントローラ ペリフェラル controller peripheral ロジックアナライザ logic analyzer',
+  },
+  {
+    id: 'uart',
+    c: '通信・符号',
+    t: 'UART',
+    d: '文字を 1 本の線で送る UART の信号を追います',
+    ic: 'uar',
+    r: ['i2c', 'spi', 'ir-remote', 'oscilloscope'],
+    k: 'uart usart シリアル通信 serial シリアルポート com ポート 調歩同期 非同期 asynchronous start stop スタートビット ストップビット パリティ parity 偶数 奇数 誤り検出 フレーミングエラー framing error ボーレート baud rate bps 通信速度 9600 115200 8n1 7e1 tx rx txd rxd gnd クロス ascii 文字コード utf-8 文字化け シフトレジスタ shift register 多数決 オーバーサンプリング oversampling 時計のずれ クロック 雑音 ノイズ rs-232 rs232c ttl usb シリアル変換 端末 ターミナル マイコン arduino gps nmea ロジックアナライザ logic analyzer',
   },
   {
     id: 'network-topology',

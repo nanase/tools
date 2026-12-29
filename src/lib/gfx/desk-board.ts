@@ -1,13 +1,10 @@
 /**
- * 机の上に基板を並べた場面の部品（canvas）: 机・基板・IC の外形・ケーブル・電源の端子・電圧のラベル。通信の中身には触れない。
+ * 木の机の上に基板を並べた場面の部品（canvas）: 机・基板・IC の外形・ケーブル・電源の端子・電圧のラベル。I2C と UART のページが共有する。
+ * 通信の中身には触れない。色と、面や線を塗る小さな部品は board-parts.ts にある。
  * 正面の少し上から見て、奥へ行くほど狭くする。基板の面の座標は u（左右）と v（奥行き。画面の y と同じ）
  */
-import type { View } from '@lib/gfx/board-parts';
-import { mix } from '@lib/gfx/color';
-import { CHIP, type G, type Pt, poly, round, seg } from './parts';
-
-/* SPI のページと共有する、奥行きの見え方 */
-export { type View, viewOf } from '@lib/gfx/board-parts';
+import { CHIP, type G, type Pt, poly, round, seg, type View } from './board-parts';
+import { mix } from './color';
 
 /** 木目の机。大きさとテーマが変わったときだけ描き直す */
 let wood: { cv: HTMLCanvasElement; key: string } | null = null;
