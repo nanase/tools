@@ -78,6 +78,10 @@
 | [古いフランスの歌](src/tools/xylophone/SOURCES.md#古いフランスの歌) | 木琴と鉄琴 | パブリックドメイン |
 | [メヌエット ト長調](src/tools/xylophone/SOURCES.md#メヌエット-ト長調) | 木琴と鉄琴 | パブリックドメイン |
 | [木の兵隊の行進](src/tools/xylophone/SOURCES.md#木の兵隊の行進) | 木琴と鉄琴 | パブリックドメイン |
+| [ウェストミンスターの鐘](src/tools/tubular-bells/SOURCES.md#ウェストミンスターの鐘) | チューブラーベル | パブリックドメイン |
+| [もろびとこぞりて](src/tools/tubular-bells/SOURCES.md#もろびとこぞりて) | チューブラーベル | パブリックドメイン |
+| [歓喜の歌](src/tools/tubular-bells/SOURCES.md#歓喜の歌) | チューブラーベル | パブリックドメイン |
+| [キャロル・オブ・ザ・ベル](src/tools/tubular-bells/SOURCES.md#キャロルオブザベル) | チューブラーベル | パブリックドメイン |
 | [天国と地獄](src/tools/game-sound/SOURCES.md#天国と地獄) | レトロゲーム音源 | パブリックドメイン |
 | [トルコ行進曲](src/tools/game-sound/SOURCES.md#トルコ行進曲) | レトロゲーム音源 | パブリックドメイン |
 | [エリーゼのために](src/tools/game-sound/SOURCES.md#エリーゼのために) | レトロゲーム音源 | パブリックドメイン |

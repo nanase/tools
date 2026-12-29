@@ -1,5 +1,6 @@
 /** 演奏する曲。どの曲も、楽器を替えるとオクターブ単位で移し、すべての音が音域に入る楽器でだけ弾く */
-import { evenLine, type Line } from '@lib/music/transport';
+import type { StruckNote, StruckSong } from '@lib/music/struck-player';
+import { evenLine } from '@lib/music/transport';
 import { notes as galop } from './galop';
 import type { Kind, KindId } from './kinds';
 import { notes as bwv846 } from './scores/bwv846';
@@ -159,21 +160,11 @@ export function songsFor(k: Kind): readonly Source[] {
 }
 export const sourceOf = (id: string): Source => SOURCES.find((s) => s.id === id) ?? SOURCES[0];
 
-export interface Note {
-  /** 始まりと長さ [拍] */
-  t: number;
-  d: number;
-  n: number;
-  /** 叩く強さ（0〜1） */
-  v: number;
-}
-export interface Song {
+export interface Song extends StruckSong {
   id: SongId;
   /** 薦める楽器で弾く高さとの差 [オクターブ] */
   oct: number;
-  notes: Note[];
-  line: Line;
-  bpm: number;
+  notes: StruckNote[];
 }
 /** 楽器 k で弾く形にした曲 */
 export function songFor(id: SongId, k: Kind): Song {
