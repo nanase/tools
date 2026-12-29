@@ -15,6 +15,7 @@
 | `components/Toast.astro` | `lib/ui/toast.ts` の `toast()` | 状態を持たない関数 |
 | `components/FsButton.astro` | `lib/ui/fullscreen.ts` の `initFullscreen` | 要素と設定（`FsOptions`）を渡す関数 |
 | `components/FloatPanel.astro`・`FloatButton.astro` | `lib/ui/float-panel.ts` の `bindFloatPanel` | パネルの `id` と設定（`FloatPanelOptions`）を渡す関数。運転の操作盤（`DriveFloat.astro`）はこのパネルに内容を入れる |
+| `components/FigureNotes.astro` | `lib/ui/figure-notes.ts` の `FigureNotes` | 要素と、描き直しを頼む関数を渡して作るクラス。使い方は「図の要素の解説」にある |
 | `components/Transport.astro`・`TransportState.astro` | `lib/music/transport.ts` | 楽器のページの「演奏」パネル |
 | `components/InputPanel.astro`・`MonitorPanel.astro` | `lib/audio-input/input.ts` | 音声の入力とモニタのパネル |
 | `components/RoomPanel.astro` | `lib/audio/room-panel.ts` の `bindRoom` | 楽器のページの残響のパネル。音を AudioWorklet で作らないページは、`lib/audio/room-tail.ts` の応答を畳み込む。聴く位置の値と無効の切り替えは、ページの `ParamGroup` がコールバックで受け取る |
@@ -85,6 +86,7 @@
 | `src/lib/page/` | ページ全体に関わるもの（`tool-page.ts`・`cite.ts`・`credits.ts`・`chapter-page.ts`） |
 | `src/lib/planet/page/` | 天体のページが共有する日時・描画の部品（`clock.ts` の `PageClock` など） |
 | `src/lib/street/` | ラウンドアバウトと信号つき交差点の立体図。WebGL2 の描画（`scene-gl.ts`）・視点の操作（`view.ts`）・図の上の表示の位置（`overlay.ts`）・色（`colors.css`） |
+| `src/lib/audio/struck-sound.ts`・`src/lib/music/struck-player.ts`・`src/lib/gfx/solid.ts` | 木琴と鉄琴とチューブラーベルが共有する、叩いて鳴らす楽器の部品。音の再生と残響（`StruckSound`）・曲の演奏の予約（`StruckPlayer`）・立体の部品の形と行列（`Solid`） |
 | `src/tools/<id>/` | そのページだけの部品。エントリポイントの `client.ts`、`params.ts`、`style.css`、`Theory.astro`、`Schematic.astro` など |
 | `src/pages/<id>.astro` | `ToolLayout` の中に部品を並べ、`<script>` で `tools/<id>/client` を読み込む |
 | `src/gallery/` | 部品の見本のページ。公開するサイトには含まれない（[DEVELOPMENT.md](../DEVELOPMENT.md#部品の見本)） |
@@ -150,10 +152,43 @@
 
 | 部品 | 合わない点 |
 | --- | --- |
-| 再生バーの手書き（`pages/clustering.astro`・`convolution.astro`・`fft.astro`・`i2c.astro`・`image-resize.astro`・`piano-action.astro`・`spi.astro`・`transmission.astro`・`wire-heating.astro`） | `StepTransport` も `Transport` も使わず、`#tp-pp` などをページに直接書く。`i2c.astro`・`spi.astro` の再生バーは、`lib/bus/player.ts` の先頭のコメントに「`id` を合わせてページが持つ」とある形である。同じ `#tp-*` の再生バーに、制御が 3 種類（`step-player.ts`・`music/transport.ts`・`bus/player.ts`）ある |
+| 再生バーの手書き（`pages/clustering.astro`・`convolution.astro`・`fft.astro`・`i2c.astro`・`image-resize.astro`・`piano-action.astro`・`spi.astro`・`transmission.astro`・`uart.astro`・`wire-heating.astro`） | `StepTransport` も `Transport` も使わず、`#tp-pp` などをページに直接書く。`i2c.astro`・`spi.astro`・`uart.astro` の再生バーは、`lib/bus/player.ts` の先頭のコメントに「`id` を合わせてページが持つ」とある形である。同じ `#tp-*` の再生バーに、制御が 3 種類（`step-player.ts`・`music/transport.ts`・`bus/player.ts`）ある |
 | しくみの工程の再生バーの手書き（`pages/pcm.astro`・`adpcm.astro`・`mp3.astro`・`vvvf.astro`） | `HowSteps` を使わず、工程のカードと `#how-pp`・`#how-prev`・`#how-trk` などをページに直接書く。制御は `lib/ui/how-player.ts` の `HowPlayer` がまとめ、`id` はページが合わせる。`#tp-*` の再生バーとは別のもの |
 | 聴き比べのパネルの手書き（`pages/pcm.astro`・`adpcm.astro`・`mp3.astro`） | 入力のパネル（`#ls-src`・`#p-src`・`#ls-tab`・`#ls-file`・`#ls-rec`）・再生のパネル（`#ls-pp`・`#ls-keys`・`#ls-wv`・`#ls-wc`）・計算中の表示（`#ls-busy`）の要素をページに直接書く。制御は `lib/audio-input/listen-source.ts` の `ListenSource`・`lib/audio/deck-panel.ts` の `DeckPanel`・`lib/audio/calc-loop.ts` の `CalcLoop` がまとめ、`id` はページが合わせる。`mp3.astro` は `DeckPanel` を使い、`ListenSource` と `CalcLoop` は使わない。マイクと周波数の行がなく、Worker へ渡す音の形と計算の順が違うので、入力の選択と計算の依頼は `client.ts` が処理する。ファイルの入力（`lib/audio-input/listen-file.ts`）は pcm・adpcm と、鳴らし始めの予約（`lib/audio/play-on-pick.ts`）は pcm と共有する。予約はノイズ除去のページも使う |
 | 日時の操作（`pages/moon.astro`・`jupiter.astro`・`saturn.astro`・`sunrise.astro`） | `lib/planet/page/clock.ts` の `PageClock` が使う `#nowbtn`・`#play`・`#tstep` を、ページに直接書く。「現在」のボタンのクラスも `.nowbtn`（月）と `.pn-nowbtn`（ほか）に分かれている。`DatePicker.astro` だけが部品になっている。日の出と日の入りは `PageClock` を使わず、`[data-now]`・`[data-play]`・`[data-sec]` のボタンを `client.ts` が動かす |
 | `components/ToolCard.astro` | 部品の中に `<script>`（`scripts/card-motion.ts` の読み込み）がある。ほかの部品にはない |
 | `components/DatePicker.astro` | CSS を `@lib/ui/date-picker.css` から読み込む。ほかの部品の CSS は `styles/` にある |
 | `components/InputPanel.astro`・`MonitorPanel.astro` | 先頭のコメントに相手を「`input.ts`」とだけ書き、パスを書いていない |
+
+## 図の要素の解説
+
+canvas で描いた図の要素に名前を付け、押すとその要素の解説を表示する部品である。左上の「解説」で表示と非表示を切り替える。渡すデータだけで動き、図の種類には依存しない。
+
+ページは次の 2 つを渡す。
+
+| 型 | 中身 | 渡すとき |
+| --- | --- | --- |
+| `Note` | 要素の `id`・名前・文（1〜3 文） | 図の内容が変わったとき |
+| `Spot` | 要素の `id` と、名前の位置 `at`・線を引く先 `to`・押せる形 `shape` | 描くたび |
+
+```ts
+const notes = new FigureNotes($('#lcd-zoom-note'), () => loop.start());
+function draw(dt: number): boolean {
+  notes.set(NOTES); // 同じ配列なら何もしない
+  const moving = notes.step(dt);
+  const area = notes.area(w, h); // 解説の文に隠れない範囲
+  // area の中央に図を描く
+  notes.place(spots);
+  notes.paint(g); // 名前の線と縁取り
+  return moving;
+}
+```
+
+- `.astro` は、図の canvas を重ねた要素（`position: relative`）の中に置く
+- `set` は `place` より先に呼ぶ。後にすると、名前のボタンがまだないので表示されない
+- `place` には、いま図に見えている要素だけを渡す。渡さない要素は前後の送りだけで読める
+- 図を押したときは `at` で要素の `id` を調べ、`show` に渡す。`Spot` は手前にあるものから順に並べる
+- 解説を消している間は `always` を付けない要素に丸い目印を出す。目印は `dot` の位置に置く。省くと `to`、それもなければ `at` を使う
+- `at` を省いた `Spot` は押せる形だけになる。同じ `id` の形がいくつもあるときに使う
+- 文は幅 860 px 以上の図では左上、それより狭い図では下に表示する。`area` がその分を除いた範囲を返す
+- 見た目は `lib/ui/figure-notes.css` にあり、部品が読み込む。図は暗いものとする

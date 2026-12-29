@@ -1,0 +1,103 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Row from '@components/Row.astro';
+import RowReset from '@components/RowReset.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../styles/serial-bus.css';
+import '../tools/uart/style.css';
+import { HOW } from '../tools/uart/how';
+import { DATA_OPT, PARAMS, PARITY_OPT, STOP_OPT, TEXT, TEXT_MAX } from '../tools/uart/params';
+import Theory from '../tools/uart/Theory.astro';
+
+const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
+const playIcon =
+  '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg>';
+---
+<ToolLayout id="uart">
+  <Fragment slot="desc">文字を 1 本の線で送る UART の信号を追います。</Fragment>
+
+  <div class="tgrid ua-grid" id="uart">
+    <div class="ua-main">
+      <Panel hid="hd-bus" title="配線" fixed>
+        <span slot="aux" class="aux tp-st"><span class="led" id="uar-led" aria-hidden="true"></span><span id="uar-st" aria-live="polite"></span></span>
+        <div class="ua-scr edge edge-t"><canvas class="ua-cv uar-hB" id="uar-bus" role="img" aria-label="送信側と受信側の基板と、その間の線"></canvas></div>
+        <p class="ua-say" id="uar-say" aria-live="off"></p>
+        <div class="tp">
+          <button type="button" class="tp-ib" id="tp-home" title="最初へ" aria-label="最初へ"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="tp-pp" id="tp-pp" title="再生" aria-label="再生" set:html={playIcon} />
+          <div class="tp-tl">
+            <div class="tp-trk" id="tp-trk" role="slider" tabindex="0" aria-label="再生位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="tp-rail"></div>
+              <div class="tp-fill" id="tp-fill"></div>
+              <div class="tp-th" id="tp-th"></div>
+            </div>
+            <div class="tp-tm"><span><b id="tp-a">0</b> / <span id="tp-b">0</span> ビット</span><span id="tp-t"></span></div>
+          </div>
+          <div class="tp-side">
+            <button type="button" class="tp-sq" id="tp-back" title="前のビット" aria-label="前のビット"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12 3L6 8l6 5M4 3v10"/></svg></button>
+            <button type="button" class="tp-sq" id="tp-step" title="次のビット" aria-label="次のビット"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3l6 5-6 5M12 3v10"/></svg></button>
+          </div>
+        </div>
+        <div class="ptab">
+          <Row k="text" for="uar-text" name="送る文字" class="chr">
+            <RowReset label="送る文字を既定値に戻す" />
+            <div class="c-val"><input id="uar-text" class="uar-in" type="text" value={TEXT} maxlength={TEXT_MAX} autocomplete="off" autocapitalize="off" spellcheck="false" /></div>
+          </Row>
+          <ParamRow d={P.rate} />
+        </div>
+      </Panel>
+
+      <Panel hid="hd-wave" title="波形" fixed>
+        <h3 class="ua-gh">拡大</h3>
+        <div class="scope ua-scr"><canvas class="ua-cv uar-hZ" id="uar-zoom" role="img" aria-label="再生位置の前後の波形と読み取る位置"></canvas></div>
+        <h3 class="ua-gh">全体</h3>
+        <div class="scope ua-scr"><canvas class="ua-cv uar-hO" id="uar-whole" role="img" aria-label="通信全体の波形と、送った文字と受信した文字"></canvas></div>
+      </Panel>
+    </div>
+
+    <div class="ua-side">
+      <Panel hid="hd-com" title="通信">
+        <div class="ptab">
+          <ParamRow d={P.baud} />
+          <ParamRow d={P.err} />
+          <ChoiceRow k="data" name="データ" choices={DATA_OPT} value="8" />
+          <ChoiceRow k="par" name="パリティ" sub="1 の数を偶数か奇数にそろえて誤りを見つけるビット" choices={PARITY_OPT} value="n" />
+          <ChoiceRow k="stop" name="ストップ" choices={STOP_OPT} value="1" />
+          <Row k="noise" name="線の雑音" class="chr">
+            <RowReset label="線の雑音を既定値に戻す" />
+            <div class="c-val"><LedToggle id="tg-noise" label="加える" /></div>
+          </Row>
+        </div>
+      </Panel>
+
+      <Panel hid="hd-res" title="結果">
+        <dl class="metrics ua-res">
+          <div class="m m-wide ua-res0"><dt>全体の受信結果</dt><dd id="o-res" class="static">–</dd></div>
+          <div class="m"><dt>エラー</dt><dd id="o-err">–</dd></div>
+          <div class="m"><dt>読み取れるずれ</dt><dd id="o-lim">–</dd></div>
+          <div class="m"><dt>1 文字の時間</dt><dd id="o-ch">–</dd></div>
+          <div class="m"><dt>データの割合</dt><dd id="o-eff">–</dd></div>
+        </dl>
+      </Panel>
+    </div>
+
+    <Panel hid="hd-how" title="しくみ" class="ua-howp">
+      <HowSteps steps={HOW} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/uart/client';
+    </script>
+  </Fragment>
+</ToolLayout>

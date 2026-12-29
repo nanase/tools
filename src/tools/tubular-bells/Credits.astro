@@ -1,0 +1,39 @@
+---
+// 曲の出典。音符はこのツールで打ち込み、下の楽譜や説明と照らし合わせた
+import Fact from '@components/Fact.astro';
+import Source from '@components/Source.astro';
+import Sources from '@components/Sources.astro';
+---
+<p>どの曲も楽器の音域（C4〜F5）に入るように移調しています。</p>
+<Sources>
+  <Source title="ウェストミンスターの鐘" sub="作曲者不詳、1793 年">
+    <p>正時に鳴る 4 つの並びと、時を告げる鐘 3 回です。音の並びと順番を <a href="https://en.wikipedia.org/wiki/Westminster_Quarters">英語版 Wikipedia</a> と照らし合わせました。</p>
+    <ul class="tl">
+      <Fact k="変えた点">時を告げる鐘を 1 オクターブ上げました。</Fact>
+      <Fact k="ライセンス">パブリックドメイン</Fact>
+    </ul>
+  </Source>
+  <Source title="もろびとこぞりて" sub="L. メーソン編「ANTIOCH」、1839 年">
+    <p>旋律を <a href="https://archive.org/details/modernpsalmistco00maso/page/144">The Modern Psalmist</a> の 144 ページと照らし合わせました。</p>
+    <ul class="tl">
+      <Fact k="変えた点">7〜8 小節目の長い音を、今広く歌われる 3 拍に縮めました。</Fact>
+      <Fact k="ライセンス">パブリックドメイン</Fact>
+    </ul>
+  </Source>
+  <Source title="歓喜の歌" sub="ベートーヴェン「交響曲 第 9 番」作品 125 から">
+    <p>16 小節の旋律を <a href="https://www.mutopiaproject.org/ftp/BeethovenLv/ode/ode.ly">Mutopia Project の楽譜</a>と照らし合わせました。</p>
+    <ul class="tl">
+      <Fact k="楽譜の入力">Peter Chubb</Fact>
+      <Fact k="楽譜の番号">Mutopia-2009/08/05-528</Fact>
+      <Fact k="ライセンス">パブリックドメイン</Fact>
+    </ul>
+  </Source>
+  <Source title="キャロル・オブ・ザ・ベル" sub="M. レオントーヴィチ「シチェドリック」から">
+    <p>冒頭の 16 小節を <a href="https://commons.wikimedia.org/wiki/File:Щедрик.pdf">Wikimedia Commons の楽譜</a>と照らし合わせました。</p>
+    <ul class="tl">
+      <Fact k="底本">М. Леонтович. Хорові твори（Музична Україна、1970 年）</Fact>
+      <Fact k="変えた点">4 つの音の繰り返しに、低い声部を 1 つだけ重ねました。</Fact>
+      <Fact k="ライセンス">パブリックドメイン</Fact>
+    </ul>
+  </Source>
+</Sources>

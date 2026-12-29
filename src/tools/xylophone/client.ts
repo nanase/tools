@@ -1,5 +1,6 @@
-/** 木琴と鉄琴のページのエントリポイント: 板を選んで叩く・曲を弾く → 板の振動（bar.ts）→ 音（tone.ts・sound.ts）と図 */
+/** 木琴と鉄琴のページのエントリポイント: 板を選んで叩く・曲を弾く → 板の振動（bar.ts）→ 音（tone.ts・lib/audio/struck-sound.ts）と図 */
 import { bindRoom } from '@lib/audio/room-panel';
+import { RATE, StruckSound } from '@lib/audio/struck-sound';
 import { pixelRatio } from '@lib/gfx/canvas';
 import { watchGLLoss } from '@lib/gfx/context-loss';
 import { isUnsupportedGL } from '@lib/gfx/gl';
@@ -7,6 +8,7 @@ import { autoPause } from '@lib/music/auto-pause';
 import { noteName } from '@lib/music/note';
 import { outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
 import { StartGate } from '@lib/music/start-gate';
+import { StruckPlayer } from '@lib/music/struck-player';
 import { Transport } from '@lib/music/transport';
 import { nowS } from '@lib/num/clock';
 import { ro } from '@lib/num/format';
@@ -25,12 +27,10 @@ import { Hands } from './hands';
 import { type Bar, barOf, KIND_IDS, KINDS, type Kind, type KindId, kana } from './kinds';
 import { drawMarks } from './marks';
 import { DIST, type ShapeKey, shapeRows, VOL0 } from './params';
-import { Player } from './player';
 import { Rebuild } from './rebuild';
 import { Stage, sample } from './scene';
 import { buildBar, midMax, plainRig, type Rig } from './setup';
 import { type Song, type SongId, songFor, songsFor, sourceOf } from './songs';
-import { RATE, Sound } from './sound';
 import { hitOf, LEVEL, MALLETS, type MalletId, type Partial, render } from './tone';
 
 initToolPage();
@@ -41,7 +41,7 @@ const stageEl = $('#xy-stage'),
   close = $<HTMLCanvasElement>('#xy-close'),
   tip = $('#xy-tip'),
   piece = $<HTMLSelectElement>('#piece');
-const sound = new Sound(VOL0),
+const sound = new StruckSound(VOL0),
   stage = new Stage(cv),
   hands = new Hands();
 
@@ -273,7 +273,7 @@ const rebuild = new Rebuild(prepare, (on) => {
 /** ビブラフォンの曲で、音符の長さだけ鳴らしたあとに板を止める速さ [s] */
 const DAMPER = 0.12;
 const gate = new StartGate();
-const player = new Player({
+const player = new StruckPlayer({
   now: () => sound.now,
   strike: (n, at, long) => {
     const i = n.n - kind.lo,
