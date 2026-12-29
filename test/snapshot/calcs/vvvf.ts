@@ -1,10 +1,11 @@
 /**
  * vvvf の計算の固定。cars（車種の表・諸元と、基本波の周波数からモード・キャリア・変調率を引く関数）・
  * drive（自動・手動・緊急停止で速度を決める運転のモデル）・echo（反響のインパルス応答）・
- * inverter の純関数（三角波 tri・打音の距離による減り railLevel）・record（走行の記録と自動運転の予定）を通す。長い配列は要約とハッシュで固定する。
+ * brake の純関数（電気ブレーキの割合 elecShare・鳴きの大きさ squealLevel・鳴き始める速度 squealFrom）・inverter の純関数（三角波 tri・打音の距離による減り railLevel）・record（走行の記録と自動運転の予定）を通す。長い配列は要約とハッシュで固定する。
  * 対象外: Inverter（音を作るクラス）・audio・worklet・fig・params・story・client
  */
 
+import { elecShare, squealFrom, squealLevel } from '../../../src/tools/vvvf/brake';
 import {
   axleOffsets,
   CARS,
@@ -385,6 +386,24 @@ scenes['echo/繰り返しても同じ'] = () => {
     [b] = makeIr('ground', 2000, true);
   return { 同じ: a.every((v, i) => v === b[i]) };
 };
+
+/* brake の純関数 */
+scenes['brake/電気ブレーキの割合と鳴きの大きさ'] = () =>
+  Object.fromEntries(
+    IDS.map((id) => {
+      const c = CARS[id];
+      return [
+        id,
+        [0, 0.1, 1, 3, 5.5, 7, 9, 11, 12].map((v) => [
+          v,
+          elecShare(c, v),
+          squealLevel(c, v, 1),
+          squealLevel(c, v, 1 / 3),
+        ]),
+      ];
+    }),
+  );
+scenes['brake/鳴き始める速度'] = () => [0, 1 / 3, 2 / 3, 1].map((f) => [f, squealFrom(f)]);
 
 /* inverter の純関数 */
 scenes['inverter/tri'] = () => ({

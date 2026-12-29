@@ -31,6 +31,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { failUsage, needEmptyDir, takeFlag, takeOpt } from './lib/cli';
+import { endIfArgsOnly } from './lib/heavy-lock';
 import { allPages, DIST, launchBrowser, openPage, serveDist, type Viewport } from './page-driver';
 import { diffRec, group } from './style-diff';
 import { collectStyles, type StyleRec } from './style-page';
@@ -274,6 +275,8 @@ if (saving) {
 const pages = args.length
   ? args
   : (saving ? all : all.filter((p) => saved.includes(p))).filter((p) => !(p in UNSTABLE));
+
+endIfArgsOnly();
 
 const srv = await serveDist(par);
 const browser = await launchBrowser('style').catch((e: unknown) => {

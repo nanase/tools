@@ -18,6 +18,7 @@ import { readdirSync } from 'node:fs';
 import { launchHeadless } from './headless';
 import { cdp, openSocket } from './lib/cdp';
 import { needDevServer } from './lib/cli';
+import { endIfArgsOnly } from './lib/heavy-lock';
 import { sleep } from './lib/sleep';
 
 type Trig = 'idle' | 'play' | 'num' | 'sel' | 'btn';
@@ -238,6 +239,7 @@ const all = readdirSync(new URL('../src/pages/', import.meta.url))
 const pages = args.length ? args : all;
 for (const p of pages) if (!all.includes(p)) throw new Error(`${p} というページはありません`);
 await needDevServer(base);
+endIfArgsOnly();
 
 /* ---------- ブラウザ ---------- */
 const { port, close } = launchHeadless('shift', [

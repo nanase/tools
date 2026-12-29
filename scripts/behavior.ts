@@ -36,6 +36,7 @@ import { join, resolve } from 'node:path';
 import { collect, deriveExpr, type Snap } from './behavior-page';
 import { foldForDiff, normalizeHtml } from './dist-normalize';
 import { failUsage, needEmptyDir, takeOpt } from './lib/cli';
+import { endIfArgsOnly } from './lib/heavy-lock';
 import { allPages, DIST, launchBrowser, openPage, serveDist, type Viewport } from './page-driver';
 import { gitDiff } from './text-diff';
 
@@ -100,6 +101,8 @@ if (saving) {
   if (outOpt && resolve(outOpt) === dir) usage('--out には保存先と別のフォルダを渡してください');
 }
 const pages = args.length ? args : (saving ? all : all.filter((p) => p in baseStates)).filter((p) => !(p in UNSTABLE));
+
+endIfArgsOnly();
 
 const srv = await serveDist(par);
 const browser = await launchBrowser('behavior').catch((e: unknown) => {

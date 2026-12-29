@@ -1,0 +1,108 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: '空乏層、電圧と電流の式、降伏、光による電流',
+    src: 'Chenming Hu, “Modern Semiconductor Devices for Integrated Circuits,” Chapter 4, 2009',
+    url: 'https://www.chu.berkeley.edu/wp-content/uploads/2020/01/Chenming-Hu_ch4-1.pdf',
+  },
+  {
+    for: 'ダイオードの種類と用途',
+    src: 'ローム、アプリケーションノート「ダイオードの種類と用途」No. 66AN001J',
+    url: 'https://fscdn.rohm.com/jp/products/databook/applinote/common/diode_types_and_applications_an-j.pdf',
+  },
+  {
+    for: '整流用（1N4007）の値',
+    src: 'Vishay General Semiconductor, 1N4001–1N4007, Document Number 88503',
+    url: 'https://www.vishay.com/docs/88503/1n4001.pdf',
+  },
+  {
+    for: 'ショットキー（1N5819）の値',
+    src: 'onsemi, 1N5817, 1N5818, 1N5819, Rev. 11, 2021',
+    url: 'https://www.onsemi.com/pdf/datasheet/1n5817-d.pdf',
+  },
+  {
+    for: 'ツェナー（1N4733A）の値',
+    src: 'Vishay Semiconductors, 1N4728A to 1N4761A, Document Number 85816, Rev. 2.7, 2024',
+    url: 'https://www.vishay.com/docs/85816/1n4728a.pdf',
+  },
+  {
+    for: 'フォトダイオード（BPW21R）の値',
+    src: 'Vishay Semiconductors, BPW21R, Document Number 81519, Rev. 1.7, 2011',
+    url: 'https://www.vishay.com/docs/81519/bpw21r.pdf',
+  },
+  {
+    for: '可変容量ダイオード（MV209）の値',
+    src: 'onsemi, MMBV109LT1, MV209, Rev. 5, 2006',
+    url: 'https://www.onsemi.com/pdf/datasheet/mmbv109lt1-d.pdf',
+  },
+  {
+    for: 'リレーのコイルの抵抗とインダクタンス',
+    src: 'OMRON, MY, Cat. No. J219-E1-12',
+    url: 'https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/8884/MYx-Datasheet.pdf',
+  },
+  {
+    for: '空気中で放電が始まる最低の電圧',
+    src: 'Wikipedia, “Paschen’s law”',
+    url: 'https://en.wikipedia.org/wiki/Paschen%27s_law',
+  },
+  {
+    for: '事務所の推奨照度（JIS Z 9110）',
+    src: 'パナソニック「照明設計の手順」',
+    url: 'https://www2.panasonic.biz/jp/lighting/plam/manual/calc/design-procedure/',
+  },
+];
+---
+<h3>空乏層の幅</h3>
+<p>接合面の近くでは電子と正孔が結びついてなくなり、動けないイオンだけが残ります。この範囲が空乏層で、イオンの電荷が作る電位差（内蔵電位）<math><msub><mi>V</mi><mi>bi</mi></msub></math> が、電子と正孔の移動を妨げます<Cite n={1} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>W</mi><mo>∝</mo><msqrt><mrow><msub><mi>V</mi><mi>bi</mi></msub><mo>−</mo><mi>V</mi></mrow></msqrt></mrow></math>
+</div>
+<p>順方向の電圧 <math><mi>V</mi></math> を加えると空乏層の幅 <math><mi>W</mi></math> は狭くなり、逆方向（<math><mi>V</mi><mo>&lt;</mo><mn>0</mn></math>）では広がります。</p>
+
+<h3>電圧と電流</h3>
+<p>順方向の電流 <math><mi>I</mi></math> は電圧に対して指数関数的に増えます<Cite n={1} />。このページでは、チップと足の抵抗 <math><msub><mi>r</mi><mi>s</mi></msub></math> も含めた次の式を使います。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>I</mi><mo>=</mo><msub><mi>I</mi><mn>0</mn></msub><mrow><mo>(</mo><mi>exp</mi><mfrac><mrow><mi>V</mi><mo>−</mo><mi>I</mi><msub><mi>r</mi><mi>s</mi></msub></mrow><mrow><mi>n</mi><msub><mi>V</mi><mi>T</mi></msub></mrow></mfrac><mo>−</mo><mn>1</mn><mo>)</mo></mrow></mrow></math>
+</div>
+<p><math><mi>n</mi><msub><mi>V</mi><mi>T</mi></msub></math> は電流が約 2.7 倍に増えるのに必要な電圧の上昇幅です。ショットキーは半導体と金属の接合を使うため <math><msub><mi>I</mi><mn>0</mn></msub></math> が大きく、低い電圧で流れ始めます。その代わりに、逆方向に漏れる電流も大きくなります<Cite n={[1, 4]} />。</p>
+
+<h3>逆方向の降伏</h3>
+<p>逆方向の電圧が降伏電圧に達すると、電流が急に増えます。強い電界で電子が空乏層を通り抜けるツェナー降伏と、加速された電子が次々に電子と正孔を生むアバランシェ降伏があります<Cite n={1} />。ツェナーダイオードは降伏電圧を低くそろえた部品で、電流が変わっても電圧がほとんど変わらない性質を使います<Cite n={2} />。</p>
+
+<h3>コイルのサージ</h3>
+<p>コイルの電圧 <math><msub><mi>V</mi><mi>L</mi></msub></math> は電流の変化の速さに比例します。スイッチを切って電流を急に止めようとすると、大きな電圧が発生します。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>V</mi><mi>L</mi></msub><mo>=</mo><mi>L</mi><mfrac><mrow><mi>d</mi><mi>I</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac></mrow></math>
+</div>
+<p>ダイオードをコイルと並列につなぐと、切った後の電流がダイオードを通ってコイルに戻り、少しずつ減ります。この例のリレーは抵抗 160 Ω、インダクタンス 0.73 H なので<Cite n={8} />、電流は約 4.6 ms ごとに 37 % まで減ります。</p>
+
+<h3>光による電流</h3>
+<p>光が空乏層に電子と正孔を作り、内部の電界がそれを両側へ分けます。このとき流れる逆方向の電流は、光の強さに比例します<Cite n={1} />。このページのフォトダイオードでは 1 lx あたり 9 nA です<Cite n={6} />。</p>
+
+<h3>静電容量と選局</h3>
+<p>空乏層をはさむ p 型と n 型はコンデンサの 2 枚の極板に相当し、空乏層が広がるほど静電容量 <math><mi>C</mi></math> は小さくなります<Cite n={1} />。コイルとつないだ回路は、次の周波数 <math><mi>f</mi></math> の電波を選びます。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>f</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>π</mi><msqrt><mrow><mi>L</mi><mi>C</mi></mrow></msqrt></mrow></mfrac></mrow></math>
+</div>
+<p>可変容量ダイオードに加える電圧を変えると、つまみで極板を回さなくても選局できます。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>電圧と電流は、代表的な製品の 25 ℃ の標準値に合わせた近似<Cite n={[3, 4, 5, 6, 7]} />。製品ごとの差と温度による変化は扱わない</li>
+  <li>可変容量ダイオードの 1.3 V 未満の静電容量と順方向の電流は、データシートに値がないため推定した値</li>
+  <li>空乏層は見やすいように広く描く。実際の幅はふつう 1 µm 前後かそれ以下で、図の幅の割合は実際と異なる</li>
+  <li>電子と正孔の数・大きさ・速さは見やすさで決めた値。0.1 mA 未満のような弱い電流では粒を動かさない場合がある</li>
+  <li>スイッチの火花は、空気中で放電が始まる最低の電圧 327 V<Cite n={9} />に達したら飛び、その間の電圧も 327 V とする。実際の火花の電圧は、放電の種類や接点の間隔で変わる</li>
+  <li>電球の抵抗は明るさによらず 120 Ω とする。実際の白熱電球は冷えているときの抵抗がずっと小さい</li>
+  <li>火花・過大な電流・発熱で部品が壊れる様子は扱わない</li>
+  <li>放送局は架空で、周波数は 79.5・85・91.5 MHz とする。受信の強さは、ピークの半分以上を受信中とみなす</li>
+  <li>明るさの目安の 750 lx は、事務所の推奨照度<Cite n={10} /></li>
+</ul>
