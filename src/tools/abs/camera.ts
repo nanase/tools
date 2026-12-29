@@ -1,6 +1,6 @@
 /** 試験コースの視点と、その操作 */
 import { clamp } from '@lib/num/clamp';
-import type { V3 } from './geo';
+import type { V3 } from '@lib/street/car-geo';
 
 export interface Cam {
   /** 向きと、見下ろす角度 [rad] */

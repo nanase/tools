@@ -67,6 +67,7 @@ put(['record'], { click: ['#rd-play'], dur: 30 });
 put(['cassette-tape'], { click: ['#cas-play'], dur: 30 });
 put(['movable-bridge'], { click: ['#mvb-call'], dur: 14 });
 put(['level-crossing'], { click: ['#lxg-snd', '#lxg-call'], dur: 40 });
+put(['road-curve'], { click: ['#rdc-snd'], dur: 24 });
 /* コード進行のページで MIDI ファイル（FMシンセサイザの同梱曲。開発サーバでだけ取れる）を開いて鳴らす */
 const openMidi = (f: string, band: boolean) =>
   `(async () => { const r = await fetch('/tools/src/tools/fm-synthesizer/songs/${f}'); if (!r.ok) throw new Error('${f} が取れません');

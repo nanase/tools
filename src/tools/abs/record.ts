@@ -1,6 +1,7 @@
 /** 走りの記録を、図が時刻だけで描ける形にする: 車輪の回った角と、ブレーキの中の弁・流れ */
+
+import { WHEEL_R } from '@lib/street/car-mesh';
 import { type CarRun, type CarShot, drive } from './car';
-import { WHEEL_R } from './carmesh';
 import type { Road } from './road';
 import { QUIT, type Wheel } from './wheel';
 

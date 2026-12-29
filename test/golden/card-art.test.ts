@@ -155,6 +155,7 @@ const HASH: Record<string, string> = {
   sk: '151e0698ccf67ab0',
   wi: 'b59c622f96551f10',
   tc: '30643608626a8ac8',
+  htp: '455a237db71d819b',
   ev: '60b93e885561c553',
   xy: '725a55e68566460a',
   tn: '8bf37286d44ee625',
@@ -179,6 +180,7 @@ const HASH: Record<string, string> = {
   tbl: 'dcf37b118b3cbdfc',
   pen: '9580acc475f4d1eb',
   dio: 'a886b5134017a24f',
+  rdc: 'ea51fb25331a33a2',
   uv: '99f3813c2326e04e',
 };
 

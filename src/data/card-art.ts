@@ -59,6 +59,7 @@ import * as gt from '@lib/cards/arts/gt';
 import * as gy from '@lib/cards/arts/gy';
 import * as hl from '@lib/cards/arts/hl';
 import * as hp from '@lib/cards/arts/hp';
+import * as htp from '@lib/cards/arts/htp';
 import * as hw from '@lib/cards/arts/hw';
 import * as i2c from '@lib/cards/arts/i2c';
 import * as icv from '@lib/cards/arts/icv';
@@ -120,6 +121,7 @@ import * as qr from '@lib/cards/arts/qr';
 import * as ra from '@lib/cards/arts/ra';
 import * as rb from '@lib/cards/arts/rb';
 import * as rd from '@lib/cards/arts/rd';
+import * as rdc from '@lib/cards/arts/rdc';
 import * as rl from '@lib/cards/arts/rl';
 import * as rm from '@lib/cards/arts/rm';
 import * as rr from '@lib/cards/arts/rr';
@@ -328,6 +330,7 @@ const ARTS = {
   sk,
   wi,
   tc,
+  htp,
   ev,
   xy,
   tn,
@@ -352,6 +355,7 @@ const ARTS = {
   tbl,
   pen,
   dio,
+  rdc,
   uv,
 } satisfies Record<string, ArtModule>;
 
