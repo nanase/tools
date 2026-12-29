@@ -1,0 +1,101 @@
+---
+import Busy from '@components/Busy.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import Panel from '@components/Panel.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/cosmic-velocity/style.css';
+import { climb } from '../tools/cosmic-velocity/climb';
+import { FAN_COLOR } from '../tools/cosmic-velocity/fan';
+import { FIRST, PRESETS, rulerAt, STOPS } from '../tools/cosmic-velocity/presets';
+import { marks, marksHtml } from '../tools/cosmic-velocity/speed';
+import { STEPS } from '../tools/cosmic-velocity/steps';
+import Theory from '../tools/cosmic-velocity/Theory.astro';
+
+/* 坂の高さは計算に時間がかかるので、ここで求めて HTML に入れる */
+const table = { with: climb('with'), against: climb('against') };
+const json = JSON.stringify(table, (_, v) => (typeof v === 'number' ? Number(v.toPrecision(5)) : v));
+const PANES = [
+  ['earth', '地球から脱出', 'どの向きでも 11.2 km/s'],
+  ['sun', '太陽系から脱出', '向きにより 16.7〜73 km/s'],
+  ['galaxy', '銀河系から脱出', '向きにより 約 290〜810 km/s'],
+] as const;
+const KEYS = [
+  ['落下', FAN_COLOR.fall],
+  ['周回', FAN_COLOR.orbit],
+  ['脱出', FAN_COLOR.escape],
+] as const;
+---
+<ToolLayout id="cosmic-velocity" note="地球の画像: NASA Visible Earth（Blue Marble・Earth's City Lights、パブリックドメイン）· 恒星の位置と距離: Hipparcos（van Leeuwen 2007）· 天体の値: NASA NSSDCA">
+  <Fragment slot="desc">大砲の弾は、第一宇宙速度で地球を回り、第二で地球から、第三で太陽系から、第四で銀河系から離れます。「全方向」では、同じ速さでも打ち出す向きによって行き先が変わることを確かめられます。</Fragment>
+  <div class="tgrid">
+    <Panel hid="hd-uv" title="打ち出し" class="uv-main" fixed>
+      <button slot="help" type="button" class="qbtn" id="uv-q" aria-expanded="false" aria-controls="uv-tip" aria-label="速さの前提" title="速さの前提">?</button>
+      <Seg slot="aux" id="uv-mode" label="打ち出し方" choices={[['one', '1 発'], ['all', '全方向']]} value="one" />
+      <p class="desc" id="uv-tip" role="tooltip" hidden>空気の抵抗と地球の自転は計算に入れていません。第四には決まった値がないため、太陽付近での銀河系の脱出速度を約 550 km/s として計算しました。</p>
+      <div class="uv-two edge edge-t" data-mode="one">
+        <div class="uv-stage" id="uv-stage">
+          <canvas id="uv-gl"></canvas>
+          <canvas id="uv-cv" tabindex="0" role="img" aria-label="地球と大砲。砲身をドラッグして角度を、ほかの所をドラッグするか矢印キーで見る向きを変更。＋と − のキーで縮尺を変更"></canvas>
+          <Busy id="uv-busy" text="読み込み中…" center />
+          <p class="uv-msg" id="uv-msg" role="status" hidden></p>
+          <div class="uv-stat uv-ob" id="uv-stat" hidden>
+            <p><small>経過時間</small><b id="uv-st-t"></b></p>
+            <p><small id="uv-st-from"></small><b id="uv-st-r"></b></p>
+            <p><small id="uv-st-to"></small><b><i id="uv-st-v"></i> km/s</b></p>
+          </div>
+          <div class="uv-res uv-ob" id="uv-res" role="status" hidden><b id="uv-res-n"></b><span id="uv-res-d"></span></div>
+          <div class="uv-ruler" id="uv-ruler" role="group" aria-label="縮尺" hidden>
+            {STOPS.map(([n, w]) => <button type="button" style={`top:${(rulerAt(w) * 100).toFixed(2)}%`} data-w={w}><span>{n}</span></button>)}
+            <b id="uv-at"></b>
+          </div>
+        </div>
+        <div class="uv-slope">
+          <canvas id="uv-hill" role="img" aria-label="重力の坂。左から地球・太陽・銀河系の重力を抜ける順に高くなる" data-climb={json}></canvas>
+          <h3>重力の坂<button type="button" class="qbtn" id="uv-hq" aria-expanded="false" aria-controls="uv-htip" aria-label="重力の坂の見方" title="重力の坂の見方">?</button></h3>
+        </div>
+      </div>
+      <p class="desc" id="uv-htip" role="tooltip" hidden>坂の高さはそこまで上るのに必要な打ち出しの速さです。横は距離で、左から順に地球・太陽・銀河系の中心から測ります。黄色の破線は真上に打ち出したときに届く高さです。</p>
+      <div class="uv-fan edge edge-t" data-mode="all" hidden>
+        {PANES.map(([id, name, note], i) => (
+          <button type="button" class="uv-pane" aria-pressed={i ? 'false' : 'true'}>
+            <canvas id={`uv-c-${id}`}></canvas>
+            <span class="uv-pn"><span>{name}</span><span class="uv-n" id={`uv-n-${id}`}></span></span>
+            <span class="uv-bar"><span id={`uv-b-${id}`}></span></span>
+            <small>{note}</small>
+          </button>
+        ))}
+        <ul class="uv-key">{KEYS.map(([n, c]) => <li style={`--c:${c}`}>{n}</li>)}</ul>
+      </div>
+      <div class="uv-ctl">
+        <div class="uv-row" id="uv-row">
+          <div class="uv-sp">
+            <div class="uv-spv">
+              <button type="button" class="uv-st" data-step="-1" aria-label="遅くする"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>
+              <span class="uv-num"><b id="uv-v-n">{FIRST.v.toFixed(1)}</b><small>km/s</small></span>
+              <button type="button" class="uv-st" data-step="1" aria-label="速くする"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>
+            </div>
+            <div class="uv-sl">
+              <div class="sl"><input type="range" id="uv-v" min="0" max="1000" aria-label="打ち出す速さ"></div>
+              <div class="uv-mk" id="uv-marks" set:html={marksHtml(marks(table.with, 'one', 'with', FIRST.alt, FIRST.angle))} />
+            </div>
+          </div>
+          <button type="button" class="uv-go" id="uv-go" data-mode="one"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 15.5l11-11M8 4.5h7.5V12"/></svg><span id="uv-go-t">発射</span></button>
+        </div>
+        <div class="uv-row uv-aim" id="uv-aim" data-mode="one">
+          <label class="uv-f"><span class="uv-l">角度</span><output class="uv-o" id="uv-angle-v">{FIRST.angle}°</output><span class="sl"><input type="range" id="uv-angle" min="0" max="90" step="1" value={FIRST.angle}></span></label>
+          <label class="uv-f"><span class="uv-l">高度</span><output class="uv-o uv-wide" id="uv-alt-v">地上</output><span class="sl"><input type="range" id="uv-alt" min="0" max="100" step="1" value="0"></span></label>
+          <div class="uv-f uv-out uv-none" id="uv-out"><span class="uv-l">地球を出る向き</span><Seg id="uv-way" label="地球を出る向き" choices={[['with', '公転の向き'], ['against', '公転と逆']]} value="with" /></div>
+          <PickMenu id="uv-ex" class="uv-ex" label="例" items={PRESETS} value="" />
+        </div>
+      </div>
+    </Panel>
+    <Panel hid="hd-how" title="しくみ">
+      <HowSteps id="uv-how" steps={STEPS.map((s) => ({ ...s, fig: `<canvas role="img" aria-label="${s.h}"></canvas>`, anim: true }))} />
+    </Panel>
+    <Collapsible hid="hd-thy" title="動作原理と式"><Theory /></Collapsible>
+  </div>
+  <Fragment slot="script"><script>import '../tools/cosmic-velocity/client';</script></Fragment>
+</ToolLayout>

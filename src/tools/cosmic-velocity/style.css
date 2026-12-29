@@ -1,0 +1,147 @@
+/* 宇宙速度のページ。映像に重ねる物は、明るい配色でも暗い背景にする */
+.uv-main [hidden]{display:none!important}
+.uv-two{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:2px;height:clamp(380px,calc(100svh - 430px),560px);background:var(--vf-line)}
+.uv-stage{position:relative;height:100%;overflow:hidden;background:#02030a;color:var(--vf-ink);isolation:isolate;user-select:none;-webkit-user-select:none}
+:is(.uv-stage,.uv-slope,.uv-pane) canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#uv-cv{touch-action:none;cursor:grab}
+#uv-cv:active{cursor:grabbing}
+#uv-cv:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+.uv-stage.nogl>:not(.uv-msg){visibility:hidden}
+.uv-msg{position:absolute;inset:0;z-index:3;display:grid;place-items:center;margin:0;padding:0 24px;color:var(--vf-msg-ink);font-size:14px;text-align:center;text-wrap:balance}
+.uv-ob{border:1px solid rgb(255 255 255/.16);border-radius:10px;background:rgb(12 16 22/.72);color:#f4f5f1;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);pointer-events:none}
+
+/* 飛んでいる間の数値と結果 */
+.uv-stat{position:absolute;left:12px;top:12px;display:grid;gap:2px;min-width:212px;padding:8px 12px;font-variant-numeric:tabular-nums}
+.uv-stat p{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin:0;white-space:nowrap}
+.uv-stat small{color:var(--vf-ink-2);font-size:12px}
+.uv-stat p+p small{color:var(--z,var(--vf-ink-2))}
+.uv-stat b{font-size:14.5px}
+.uv-stat i{font-style:normal}
+.uv-res{position:absolute;left:12px;bottom:12px;display:grid;gap:2px;width:max-content;max-width:calc(100% - 110px);padding:10px 18px 11px}
+.uv-res b{color:#fff;font-size:18px}
+.uv-res b::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;background:var(--c)}
+.uv-res span{color:#cdd6dd;font-size:13px;font-variant-numeric:tabular-nums}
+
+/* 縮尺 */
+.uv-ruler{position:absolute;right:14px;top:40px;bottom:28px;width:1px;background:rgb(255 255 255/.34)}
+.uv-ruler::before{content:"縮尺";position:absolute;right:-6px;top:-22px;font:600 11px/1 var(--sans);white-space:nowrap}
+.uv-ruler>b{position:absolute;right:-7px;width:15px;height:5px;margin-top:-2.5px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px #02030a;pointer-events:none}
+.uv-ruler button{position:absolute;right:-14px;height:44px;margin-top:-22px;padding:0 24px 0 10px;border:0;background:none;font:600 12px/1 var(--sans);white-space:nowrap;cursor:pointer}
+.uv-ruler button::after{content:"";position:absolute;right:10px;top:50%;width:9px;height:1px;background:#fff}
+.uv-ruler button:focus-visible{outline:2px solid var(--focus);outline-offset:-8px}
+.uv-ruler button,.uv-ruler::before{color:#fff;text-shadow:0 0 3px #02030a,0 0 3px #02030a,0 1px 5px #02030a}
+
+/* 重力の坂 */
+.uv-slope{position:relative;background:#050917}
+.uv-slope h3{position:absolute;right:8px;top:6px;display:flex;align-items:center;gap:8px;margin:0;color:#f4f5f1;font:600 13px/1.4 var(--sans);text-shadow:0 0 5px #02040a}
+.uv-slope .qbtn{border-color:rgb(255 255 255/.55);background:rgb(4 7 14/.5);color:#f4f5f1}
+
+/* 全方向 */
+.uv-fan{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--vf-line)}
+.uv-pane{position:relative;display:block;height:clamp(360px,calc(100svh - 380px),440px);padding:0;border:0;background:#02040a;color:#f4f5f1;font-family:var(--sans);text-align:left;cursor:default}
+.uv-pane:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+.uv-pane::before{content:"";position:absolute;inset:0 0 auto;z-index:1;height:80px;background:linear-gradient(#02040a 55%,#02040a00);pointer-events:none}
+.uv-pane>:is(span,small){position:absolute;left:12px;right:12px;z-index:2;pointer-events:none}
+.uv-pn{top:10px;display:flex;justify-content:space-between;align-items:baseline;font:600 14px/1.4 var(--sans);text-shadow:0 0 5px #02040a,0 0 5px #02040a}
+.uv-n{color:#cdd6dd;font-size:13px;font-variant-numeric:tabular-nums}
+.uv-n b{color:#5fd0ea;font-size:22px}
+.uv-bar{top:42px;height:4px;border-radius:2px;background:rgb(255 255 255/.18);overflow:hidden}
+.uv-bar span{display:block;width:0;height:100%;background:#5fd0ea}
+.uv-pane small{top:50px;color:#cdd6dd;font:500 12.5px/1.4 var(--sans);text-shadow:0 0 5px #02040a,0 0 5px #02040a}
+.uv-key{position:absolute;left:12px;bottom:10px;z-index:1;display:flex;gap:12px;margin:0;padding:0;list-style:none;color:#e6e8e4;font:600 12px/1.4 var(--sans);text-shadow:0 0 4px #02040a,0 0 4px #02040a;pointer-events:none}
+.uv-key li::before{content:"";display:inline-block;width:14px;height:3px;margin-right:6px;border-radius:2px;background:var(--c);vertical-align:middle}
+
+/* 操作 */
+.uv-ctl{display:grid;gap:12px;padding-top:14px}
+.uv-row{display:flex;align-items:center;gap:18px}
+.uv-sp{display:flex;align-items:center;gap:18px;flex:1;min-width:0}
+.uv-spv{display:flex;align-items:center;gap:4px}
+.uv-num{display:inline-flex;align-items:baseline;justify-content:center;gap:5px;min-width:134px}
+.uv-num b{font:700 28px/1 var(--mono);font-variant-numeric:tabular-nums}
+.uv-num small{color:var(--ink-2);font-size:13px}
+.uv-st{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);box-shadow:inset 0 1px 0 var(--key-hi),0 1px 2px var(--key-sh);color:var(--ink);cursor:pointer}
+.uv-st:hover{border-color:var(--ink-3)}
+.uv-st svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.uv-sl{flex:1;min-width:0}
+.uv-sl .sl input{height:34px}
+.uv-ctl .sl::after{content:none}
+.uv-mk{position:relative;height:40px;margin:-4px 8px 0}
+.uv-mk span{position:absolute;left:calc(var(--at)*100%);top:0}
+.uv-mk span::before{content:"";position:absolute;left:0;top:-4px;width:1px;height:8px;background:var(--ink-3)}
+.uv-mk button{display:grid;align-content:start;justify-items:center;gap:1px;min-width:56px;height:44px;padding:7px 4px 0;border:0;background:none;color:var(--ink-2);font:500 11.5px/1.25 var(--sans);white-space:nowrap;transform:translateX(-50%);cursor:pointer}
+.uv-mk button:hover{color:var(--ink)}
+.uv-mk b{color:var(--ink);font-weight:700;font-size:12.5px}
+.uv-mk i{font-style:normal;font-variant-numeric:tabular-nums}
+.uv-mk .l button{justify-items:end;transform:translateX(calc(-100% + 12px))}
+.uv-mk .n button{justify-items:start;transform:translateX(-14px)}
+.uv-mk .r button{transform:translateX(-78%)}
+.uv-go{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:180px;height:52px;padding:0 20px;border:0;border-radius:10px;background:var(--ink);color:var(--surface);font:700 16px/1 var(--sans);white-space:nowrap;cursor:pointer}
+.uv-go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.uv-go[data-on]{background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink)}
+.uv-go[data-on] svg{transform:rotate(180deg)}
+.uv-aim{gap:22px}
+.uv-f{display:flex;align-items:center;gap:8px}
+label.uv-f{flex:1 1 180px;min-width:0}
+.uv-f .sl{flex:1;min-width:0}
+.uv-f .sl input{height:44px}
+.uv-l{color:var(--ink-2);font-size:13px;font-weight:600;white-space:nowrap}
+.uv-o{min-width:34px;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.uv-wide{min-width:66px}
+.uv-out.uv-none{visibility:hidden}
+.uv-out .seg button{min-height:44px;padding:0 14px;font-size:14px}
+.uv-ex{flex:none;margin-left:auto}
+.uv-ex .pk-b{min-height:44px}
+.uv-ex .pk-l{left:auto;right:0;top:auto;bottom:calc(100% + 5px);z-index:5;width:250px}
+.uv-ex .pk-l button{min-height:44px}
+
+@media (max-width:1100px){.uv-aim{flex-wrap:wrap}}
+@media (max-width:999px){
+  .uv-row{flex-wrap:wrap}
+  .uv-sp{flex-basis:100%}
+}
+@media (max-width:760px){
+  .uv-two{grid-template-columns:1fr;grid-template-rows:minmax(0,1.85fr) minmax(0,1fr);height:clamp(400px,calc(100svh - 440px),600px)}
+  /* 大砲と弾を隠さないように、数値を上の 1 行に並べる。結果が出たら入れ替える */
+  .uv-stat{left:6px;right:70px;top:6px;display:flex;justify-content:space-between;gap:10px;min-width:0;padding:5px 9px}
+  .uv-stat p{display:grid;gap:1px;justify-content:start}
+  .uv-stat small{font-size:10.5px;letter-spacing:-.02em}
+  .uv-stat b{font-size:13px}
+  .uv-stage:has(.uv-res:not([hidden])) .uv-stat{display:none}
+  .uv-res{left:6px;right:70px;top:6px;bottom:auto;width:auto;max-width:none;padding:6px 12px}
+  .uv-res b{font-size:15px}
+  .uv-res span{font-size:12.5px}
+  .uv-ruler{right:10px;bottom:22px}
+  .uv-ruler button{font-size:11px}
+  .uv-fan{grid-template-columns:1fr 1fr}
+  .uv-pane{height:140px;cursor:pointer}
+  .uv-pane[aria-pressed="true"]{grid-column:1/-1;order:-1;height:clamp(270px,calc(100svh - 560px),400px);cursor:default}
+  .uv-pane[aria-pressed="false"]::before{height:40px}
+  .uv-pane[aria-pressed="false"]>:is(span,small){left:8px;right:8px}
+  .uv-pane[aria-pressed="false"] .uv-pn{top:6px;font-size:12px}
+  .uv-pane[aria-pressed="false"] .uv-n{font-size:11px}
+  .uv-pane[aria-pressed="false"] .uv-n b{font-size:15px}
+  .uv-pane[aria-pressed="false"] .uv-bar{top:28px;height:3px}
+  .uv-pane[aria-pressed="false"] small{display:none}
+  .uv-key{top:calc(clamp(270px,calc(100svh - 560px),400px) - 28px);bottom:auto}
+  .uv-aim{gap:2px 14px}
+  label.uv-f{flex:1 1 100%}
+  .uv-out.uv-none{display:none}
+}
+@media (max-width:620px){
+  .uv-ctl{gap:8px;padding-top:10px}
+  .uv-sp{flex-wrap:wrap;gap:6px}
+  .uv-spv{width:100%;justify-content:space-between}
+  .uv-sl{flex-basis:100%}
+  .uv-row{gap:10px}
+  .uv-go{width:100%}
+  .uv-out .uv-l{display:none}
+  .uv-out .seg button{padding:0 9px;font-size:12.5px}
+}
+@media (max-width:400px){
+  .uv-stat{right:58px;gap:6px;padding:5px 7px}
+  .uv-stat small{letter-spacing:-.06em}
+  .uv-res{right:58px}
+  .uv-res b{font-size:14px}
+  .uv-mk b{font-size:11px;letter-spacing:-.03em}
+  .uv-mk i{font-size:10px;letter-spacing:-.04em}
+}

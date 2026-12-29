@@ -1,0 +1,94 @@
+---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
+import {
+  blk,
+  EQ,
+  frac,
+  fracRow,
+  inl,
+  mi,
+  mn,
+  mo,
+  parFixed,
+  sqrt,
+  squareRow,
+  sup,
+  symMn,
+  symText,
+} from '@lib/page/mathml';
+
+// 動作原理と式
+const next = '<mo>,</mo><mspace width="0.8em"/>';
+const G = mi('G');
+const M = mi('M');
+const PLUS = mo('+');
+const MINUS = mo('−');
+const vEarth = symText('v', '公転');
+---
+<h3>第一・第二宇宙速度</h3>
+<div class="eqs">
+  <Fragment set:html={blk(`${symMn('v', 1)}${EQ}${sqrt(fracRow(G + M, mi('r')))}${next}${symMn('v', 2)}${EQ}${sqrt(fracRow(mn(2) + G + M, mi('r')))}${EQ}${sqrt(mn(2))}${symMn('v', 1)}`)} />
+</div>
+<ul class="tl">
+  <li><Fragment set:html={inl(G + M)} /> は重力定数と地球の質量の積（398600 km³/s²）、<Fragment set:html={inl(mi('r'))} /> は地球の中心からの距離。地上では赤道の半径 6378 km を入れて、7.9 km/s と 11.2 km/s になる<Cite n={1} /></li>
+  <li>第一は円軌道を回る速さ、第二は運動エネルギーと重力の位置エネルギーの和が 0 になる速さ</li>
+  <li>第二は打つ角度によらない。水平でも真上でも、同じ速さで離れられる</li>
+</ul>
+
+<h3>第三宇宙速度</h3>
+<div class="eqs">
+  <Fragment set:html={blk(`${symMn('v', 3)}${EQ}${sqrt(`${squareRow(parFixed(`${sqrt(mn(2))}${MINUS}${mn(1)}`))}${sup(vEarth, mn(2))}${PLUS}${sup(symMn('v', 2), mn(2))}`)}`)} />
+</div>
+<ul class="tl">
+  <li>地球が太陽を回る速さ <Fragment set:html={inl(vEarth)} /> は 29.8 km/s、その位置で太陽から離れる速さは <Fragment set:html={inl(sqrt(mn(2)))} /> 倍の 42.1 km/s。公転の向きに打てば、差の 12.3 km/s が残ればよい</li>
+  <li>地球の重力で減る分を足すと 16.7 km/s になる。公転と逆に打つときは差が和に替わり、72.8 km/s が必要になる</li>
+</ul>
+
+<h3>第四宇宙速度</h3>
+<div class="eqs">
+  <Fragment set:html={blk(`${frac(mn(1), mn(2))}${sup(mi('v'), mn(2))}${PLUS}${mi('Φ')}${parFixed(mi('r'))}${mo('≥')}${mn(0)}`)} />
+</div>
+<ul class="tl">
+  <li><Fragment set:html={inl(mi('v'))} /> は銀河系の中心に対する弾の速さ、<Fragment set:html={inl(mi('Φ'))} /> は銀河系の重力の位置エネルギー</li>
+  <li>太陽の位置で銀河系から離れる速さは、星の動きから 480〜580 km/s と推定されている<Cite n={3} /><Cite n={4} /><Cite n={5} />。ここでは 550 km/s とした</li>
+  <li>太陽は約 245 km/s で動いているので、その向きに打てば約 290 km/s、逆では約 810 km/s で離れられる。仮定した値で変わるので、画面では「約」を付ける</li>
+  <li>銀河系の重力は、中心のふくらみ・円盤・ダークマターハローの 3 つを足して計算する。太陽の位置で円軌道の速さが 232.8 km/s、銀河系から離れる速さが 550 km/s になるようにハローの大きさを決めた<Cite n={2} /></li>
+</ul>
+
+<h3>弾の道の計算</h3>
+<ul class="tl">
+  <li>弾が受ける重力は 1 つずつ順に替える。地球から約 92 万 km までは地球、そこから約 2.6 光年までは太陽、その先は銀河系の重力だけで計算する</li>
+  <li>地球と太陽の重力だけを受ける道は、楕円か双曲線になる。銀河系の中の道は短い時間ごとに位置と速度を更新して求める</li>
+  <li>重力を替える所では、位置と進む向きをそのまま引き継ぐ。速さは地球の重力が届かなくなった後の値に合わせる</li>
+</ul>
+
+<h3>重力の坂</h3>
+<ul class="tl">
+  <li>坂の高さは地上から打った弾がその距離まで届くのに必要な速さ。太陽系と銀河系の部分は選んだ「地球を出る向き」での値</li>
+  <li>遅い所を広く見せるために、高さの目盛りは等間隔ではない。横は距離の対数</li>
+  <li>高い所から打つときは、エネルギーが同じになる地上での速さに直して描く</li>
+</ul>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>地球の自転と空気の抵抗は無視した。月とほかの惑星の重力、地球の軌道の細長さも計算に入れていない</li>
+  <li>打つ時期は公転の向きが太陽系の動く向きに最も近くなる日とした。大砲の場所は弾が地球を離れた後に選んだ向きへ進むように決まる</li>
+  <li>100 km/s 以上では、「公転の向き」を太陽系が銀河系の中を動く向きに替える。この速さでは地球の公転の影響が小さいため</li>
+  <li>「全方向」の図は、地球が地平線の上の 37 方向、太陽系が公転の面の 72 方向、銀河系が円盤の面の 72 方向。面から外れた向きには打たない</li>
+  <li>図の中で弾がほぼ同じ速さで進んで見えるように、縮尺に合わせて時間の進み方を変える。実際の時間は左上の経過時間に出す</li>
+  <li>大砲は離れても見えるように大きく描く。月と惑星の並び・背景の星・銀河系の形も見やすいように決めたもの</li>
+  <li>名前のある近い恒星は星表の位置と年周視差から求めた距離に置いた<Cite n={6} /></li>
+</ul>
+
+<h3>出典</h3>
+<Refs>
+  <Ref for="地球・太陽・月・惑星の値">NASA Space Science Data Coordinated Archive, “Planetary Fact Sheets”</Ref>
+  <Ref for="銀河系の円軌道の速さ">P. J. McMillan, “The mass distribution and gravitational potential of the Milky Way,” <i>Monthly Notices of the Royal Astronomical Society</i>, vol. 465, 76, 2017</Ref>
+  <Ref for="銀河系の脱出速度">G. Monari et al., “The escape speed curve of the Galaxy obtained from Gaia DR2 implies a heavy Milky Way,” <i>Astronomy &amp; Astrophysics</i>, vol. 616, L9, 2018</Ref>
+  <Ref for="銀河系の脱出速度">H. H. Koppelman and A. Helmi, “Determination of the escape velocity of the Milky Way using a halo sample selected based on proper motion,” <i>Astronomy &amp; Astrophysics</i>, vol. 649, A136, 2021</Ref>
+  <Ref for="銀河系の脱出速度">L. Necib and T. Lin, “Substructure at high speed. II. The Local Escape Velocity and Milky Way Mass with Gaia eDR3,” <i>The Astrophysical Journal</i>, vol. 926, 189, 2022</Ref>
+  <Ref for="近い恒星の位置と距離">F. van Leeuwen, “Validation of the new Hipparcos reduction,” <i>Astronomy &amp; Astrophysics</i>, vol. 474, 653, 2007</Ref>
+  <Ref for="大砲から打つ考え方">I. Newton, <i>A Treatise of the System of the World</i>, 1728</Ref>
+</Refs>

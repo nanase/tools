@@ -173,6 +173,7 @@ const HASH: Record<string, string> = {
   lxg: '8e7e0834089667be',
   pwr: '1d43db9a1a202187',
   mw: 'f014ee8f8318d130',
+  uv: '99f3813c2326e04e',
 };
 
 describe('カードの図柄の出力', () => {

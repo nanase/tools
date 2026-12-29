@@ -30,6 +30,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'color-space': 'cs',
   colorcode: 'cc',
   convolution: 'cv',
+  'cosmic-velocity': 'uv',
   counter: 'ct',
   cpu: 'cpu',
   'crystal-oscillator': 'xo',

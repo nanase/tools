@@ -158,6 +158,7 @@ import * as tn from '@lib/cards/arts/tn';
 import * as tp from '@lib/cards/arts/tp';
 import * as tu from '@lib/cards/arts/tu';
 import * as tv from '@lib/cards/arts/tv';
+import * as uv from '@lib/cards/arts/uv';
 import * as vc from '@lib/cards/arts/vc';
 import * as vn from '@lib/cards/arts/vn';
 import * as vo from '@lib/cards/arts/vo';
@@ -339,6 +340,7 @@ const ARTS = {
   lxg,
   pwr,
   mw,
+  uv,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */
