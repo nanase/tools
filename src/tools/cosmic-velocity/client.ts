@@ -108,7 +108,7 @@ function setAim(aim: Aim): void {
   scale = marks(TABLE[mode === 'one' ? way : 'with'], mode, way, alt, angle);
   setHtml('#uv-marks', marksHtml(scale));
   menu.set(presetOf(mode, aim));
-  $('#uv-out').classList.toggle('uv-none', v < fromGround(V2, alt) - 0.05);
+  $('#uv-out').inert = v < fromGround(V2, alt) - 0.05;
   fan.speed = v;
   showState();
 }

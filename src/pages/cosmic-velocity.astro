@@ -87,7 +87,7 @@ const KEYS = [
         <div class="uv-row uv-aim" id="uv-aim" data-mode="one">
           <label class="uv-f"><span class="uv-l">角度</span><output class="uv-o" id="uv-angle-v">{FIRST.angle}°</output><span class="sl"><input type="range" id="uv-angle" min="0" max="90" step="1" value={FIRST.angle}></span></label>
           <label class="uv-f"><span class="uv-l">高度</span><output class="uv-o uv-wide" id="uv-alt-v">地上</output><span class="sl"><input type="range" id="uv-alt" min="0" max="100" step="1" value="0"></span></label>
-          <div class="uv-f uv-out uv-none" id="uv-out"><span class="uv-l">地球を出る向き</span><Seg id="uv-way" label="地球を出る向き" choices={[['with', '公転の向き'], ['against', '公転と逆']]} value="with" /></div>
+          <div class="uv-f uv-out" id="uv-out" inert><span class="uv-l">地球を出る向き</span><Seg id="uv-way" label="地球を出る向き" choices={[['with', '公転の向き'], ['against', '公転と逆']]} value="with" /></div>
           <PickMenu id="uv-ex" class="uv-ex" label="例" items={PRESETS} value="" />
         </div>
       </div>

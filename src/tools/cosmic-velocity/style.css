@@ -65,10 +65,10 @@
 .uv-sl{flex:1;min-width:0}
 .uv-sl .sl input{height:34px}
 .uv-ctl .sl::after{content:none}
-.uv-mk{position:relative;height:40px;margin:-4px 8px 0}
+.uv-mk{position:relative;height:40px;margin:0 8px}
 .uv-mk span{position:absolute;left:calc(var(--at)*100%);top:0}
-.uv-mk span::before{content:"";position:absolute;left:0;top:-4px;width:1px;height:8px;background:var(--ink-3)}
-.uv-mk button{display:grid;align-content:start;justify-items:center;gap:1px;min-width:56px;height:44px;padding:7px 4px 0;border:0;background:none;color:var(--ink-2);font:500 11.5px/1.25 var(--sans);white-space:nowrap;transform:translateX(-50%);cursor:pointer}
+.uv-mk span::before{content:"";position:absolute;left:0;top:-8px;width:1px;height:8px;background:var(--ink-3)}
+.uv-mk button{display:grid;align-content:start;justify-items:center;gap:1px;min-width:56px;height:44px;padding:3px 4px 0;border:0;background:none;color:var(--ink-2);font:500 11.5px/1.25 var(--sans);white-space:nowrap;transform:translateX(-50%);cursor:pointer}
 .uv-mk button:hover{color:var(--ink)}
 .uv-mk b{color:var(--ink);font-weight:700;font-size:12.5px}
 .uv-mk i{font-style:normal;font-variant-numeric:tabular-nums}
@@ -87,7 +87,7 @@ label.uv-f{flex:1 1 180px;min-width:0}
 .uv-l{color:var(--ink-2);font-size:13px;font-weight:600;white-space:nowrap}
 .uv-o{min-width:34px;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .uv-wide{min-width:66px}
-.uv-out.uv-none{visibility:hidden}
+.uv-out[inert]{visibility:hidden}
 .uv-out .seg button{min-height:44px;padding:0 14px;font-size:14px}
 .uv-ex{flex:none;margin-left:auto}
 .uv-ex .pk-b{min-height:44px}
@@ -125,7 +125,7 @@ label.uv-f{flex:1 1 180px;min-width:0}
   .uv-key{top:calc(clamp(270px,calc(100svh - 560px),400px) - 28px);bottom:auto}
   .uv-aim{gap:2px 14px}
   label.uv-f{flex:1 1 100%}
-  .uv-out.uv-none{display:none}
+  .uv-out[inert]{display:none}
 }
 @media (max-width:620px){
   .uv-ctl{gap:8px;padding-top:10px}
@@ -134,6 +134,7 @@ label.uv-f{flex:1 1 180px;min-width:0}
   .uv-sl{flex-basis:100%}
   .uv-row{gap:10px}
   .uv-go{width:100%}
+  .uv-mk button{min-width:0;padding-inline:1px}
   .uv-out .uv-l{display:none}
   .uv-out .seg button{padding:0 9px;font-size:12.5px}
 }
