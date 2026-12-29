@@ -129,7 +129,9 @@ export class Camera {
     );
     if (ground > 0) {
       const round = smoothLog(s, 40, 1.1 * R_E),
-        low = clamp(0.02 + 0.34 * round + this.pitch, 0.012 - 1.4 * round, 1.4);
+        /* 日本の形が分かるように、引くにつれて高い所から見下ろす */
+        high = 0.02 + 0.6 * smoothLog(s, 50, 1100),
+        low = clamp(high + this.pitch, 0.012 - 1.4 * round, 1.4);
       this.axes = turn(solar, look(cross(side, up), side, up, this.yaw, low), ground);
     } else if (galaxy > 0) {
       const yaw = (0.88 + this.yaw) * 0.6 + 0.35 + this.galaxyYaw;

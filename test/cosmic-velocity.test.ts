@@ -5,12 +5,12 @@ import { distance, duration, need, speed } from '../src/tools/cosmic-velocity/fo
 import { HOW } from '../src/tools/cosmic-velocity/how';
 import { crosses } from '../src/tools/cosmic-velocity/labels';
 import { PRESETS, presetOf } from '../src/tools/cosmic-velocity/presets';
-import { KPC, R_E, V1, V2, V3 } from '../src/tools/cosmic-velocity/space';
+import { KPC, LAT, LON, mapAxes, R_E, V1, V2, V3 } from '../src/tools/cosmic-velocity/space';
 import { marks, reach, snap, step, toKnob, toSpeed, V_MAX, V_MIN } from '../src/tools/cosmic-velocity/speed';
 import { type Aim, Stage } from '../src/tools/cosmic-velocity/stage';
 import { STEPS } from '../src/tools/cosmic-velocity/steps';
 import { siteFor, Track } from '../src/tools/cosmic-velocity/track';
-import { add, dot, len, type V } from '../src/tools/cosmic-velocity/vec';
+import { add, dot, len, unit, type V } from '../src/tools/cosmic-velocity/vec';
 
 const shoot = (v: number, angle = 45, way: Way = 'with', alt = 0): Track =>
   new Track(siteFor(heading(way, v), angle, v, alt), angle, v, alt);
@@ -124,6 +124,58 @@ describe('弾の道', () => {
     const tr = shoot(11.1, 90);
     expect(tr.end).toBe('fall');
     expect(tr.far).toBeGreaterThan(384400);
+  });
+});
+
+describe('大砲の場所', () => {
+  const DEG = Math.PI / 180;
+  /** 弾の真下の緯度と経度 [度] */
+  const under = (tr: Track, t: number): [number, number] => {
+    const { zero, east, pole } = mapAxes(tr.site.up, tr.site.side),
+      n = unit(add(tr.at(t), tr.earth(t), -1));
+    return [Math.asin(dot(n, pole)) / DEG, Math.atan2(dot(n, east), dot(n, zero)) / DEG];
+  };
+
+  it('どの打ち方でも、日本の地面の上から東へ打つ', () => {
+    for (const way of ['with', 'against'] as const)
+      for (const v of [2, 7.9, 11.2, 16.7, 300])
+        for (const angle of [0, 45]) {
+          const tr = shoot(v, angle, way),
+            [lat, lon] = under(tr, 0),
+            [lat1, lon1] = under(tr, Math.min(1, tr.finish / 2));
+          expect(lat).toBeCloseTo(LAT / DEG, 6);
+          expect(lon).toBeCloseTo(LON / DEG, 6);
+          expect(lon1).toBeGreaterThan(lon);
+          expect(Math.abs(lat1 - lat)).toBeLessThan((lon1 - lon) * 0.02);
+        }
+  });
+
+  it('地球を回る弾は、地球の中心を通る面の上を進み、元の場所へ戻る', () => {
+    const tr = shoot(7.9, 0),
+      at = (k: number): [number, number] => under(tr, tr.period * k);
+    /* 4 分の 1 周で赤道を南へ越え、半周で地球の反対側に来る */
+    expect(at(0.25)[0]).toBeCloseTo(0, 1);
+    expect(at(0.25)[1]).toBeCloseTo(LON / DEG + 90 - 360, 1);
+    expect(at(0.5)[0]).toBeCloseTo(-LAT / DEG, 1);
+    expect(at(0.5)[1]).toBeCloseTo(LON / DEG - 180, 1);
+    expect(at(1)[0]).toBeCloseTo(LAT / DEG, 1);
+    expect(at(1)[1]).toBeCloseTo(LON / DEG, 1);
+  });
+
+  it('地球を離れた弾は、選んだ向きへ進む', () => {
+    for (const way of ['with', 'against'] as const)
+      for (const [v, angle] of [
+        [12, 0],
+        [16.7, 45],
+        [30, 90],
+        [300, 20],
+      ]) {
+        const tr = shoot(v, angle, way),
+          t = tr.leaveEarth * 0.999,
+          from = (u: number): V => add(tr.at(u), tr.earth(u), -1),
+          go = unit(add(from(t), from(t * 0.99), -1));
+        expect(dot(go, heading(way, v)), `${way}・${v} km/s・${angle} 度`).toBeGreaterThan(0.999);
+      }
   });
 });
 

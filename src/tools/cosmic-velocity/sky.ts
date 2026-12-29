@@ -5,7 +5,7 @@ import { programReady, startProgram } from '@lib/gfx/gl-program';
 import { type Camera, FOCAL } from './camera';
 import { galaxyPoints, POINT, starPoints } from './points';
 import { BOX_V, DOT_F, DOT_V, EARTH_F, SUN_F } from './shaders';
-import { AU, CENTER, fromGal, KPC, LY, R_E, R_S } from './space';
+import { AU, CENTER, fromGal, KPC, LY, mapAxes, R_E, R_S } from './space';
 import { add, cross, mix, mul, smoothLog, unit, type V } from './vec';
 
 type Uniforms = Record<string, WebGLUniformLocation | null>;
@@ -34,9 +34,6 @@ const MAPS = [
   { name: 'earth.webp', first: [12, 36, 70, 255] },
   { name: 'lights.webp', first: [0, 0, 0, 255] },
 ] as const;
-/** 大砲を置いて見せる場所の緯度と経度 [rad]。北緯 47 度・東経 128 度 */
-const LAT = 0.82,
-  LON = 2.234;
 
 export class Sky {
   private readonly gl: WebGL2RenderingContext;
@@ -230,12 +227,8 @@ export class Sky {
       ground = add(earth, up, R_E),
       eye = add(cam.toward(mul(add(cam.target, ground, -1), 1 / s)), [0, 0, 1], FOCAL),
       up_ = cam.toward(up),
-      near = 1 - smoothLog(s, 30, 1500);
-    /* 地図の北極と、赤道の 2 つの向き。大砲の場所が LAT・LON になるように置く */
-    const pole = add(mul(up, Math.sin(LAT)), north, Math.cos(LAT)),
-      out = add(mul(up, Math.cos(LAT)), north, -Math.sin(LAT)),
-      zero = add(mul(out, Math.cos(LON)), side, -Math.sin(LON)),
-      east = add(mul(out, Math.sin(LON)), side, Math.cos(LON));
+      near = 1 - smoothLog(s, 30, 1500),
+      { zero, east, pole } = mapAxes(up, side);
     /* 太陽系が見えるまでは、地面が明るく見える向きから照らす */
     const morning = unit(add(add(mul(up, 0.55), north, -0.72), side, -0.42)),
       light = unit(mix(morning, unit(add(sun, earth, -1)), smoothLog(s, 2.5e4, 4e5)));

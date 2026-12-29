@@ -6,7 +6,25 @@ import { galaxyPath } from './galaxy';
 import { kepler } from './kepler';
 import { outlined } from './overlay';
 import { ARM_R, armAngle, BAR } from './points';
-import { AU, E_DIR, E_POS, fromGal, GM_E, GM_S, R_E, R_S, R0, S_OUT, SOI, SUN_V, toGal, V_E, V1, V2 } from './space';
+import {
+  AU,
+  E_DIR,
+  E_POS,
+  fromGal,
+  GM_E,
+  GM_S,
+  mapAxes,
+  R_E,
+  R_S,
+  R0,
+  S_OUT,
+  SOI,
+  SUN_V,
+  toGal,
+  V_E,
+  V1,
+  V2,
+} from './space';
 import { add, dot, len, mul, unit, type V } from './vec';
 
 type G = CanvasRenderingContext2D;
@@ -420,7 +438,9 @@ export class Fan {
       cv = document.createElement('canvas'),
       c = cv.getContext('2d'),
       R = size / 2.8,
-      { map } = this;
+      { map } = this,
+      /* 上の端が大砲の場所、右が東。手前は南になる */
+      { zero, east, pole } = mapAxes([0, 1, 0], [1, 0, 0]);
     cv.width = size;
     cv.height = size;
     if (!c) return cv;
@@ -432,8 +452,9 @@ export class Fan {
           r = Math.hypot(x, y);
         if (r > 1) continue;
         const z = Math.sqrt(1 - r * r),
-          u = (((Math.atan2(x, z) + 2.35 + Math.PI) / TAU) % 1) * 1023,
-          v = (0.5 - Math.asin(y) / Math.PI) * 511,
+          n: V = [x, y, z],
+          u = (Math.atan2(dot(n, east), dot(n, zero)) / TAU + 0.5) * 1023,
+          v = (0.5 - Math.asin(dot(n, pole)) / Math.PI) * 511,
           at = (Math.floor(v) * 1024 + Math.floor(u)) * 4;
         let col = map ? [map.data[at], map.data[at + 1], map.data[at + 2]] : [18, 50, 96];
         if (map && col[2] > col[0] * 1.6) col = [12, 44, 92];

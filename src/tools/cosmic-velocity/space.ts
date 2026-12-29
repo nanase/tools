@@ -19,6 +19,26 @@ export const SOI = AU * (GM_E / GM_S) ** 0.4;
 /** 砲耳（砲身を支える軸）の高さ。弾はこの高さから出て、地面に当たると止まる */
 export const PIVOT = 0.00105;
 
+/** 大砲を置く場所の緯度と経度 [rad]。関東平野の北緯 36.1 度・東経 139.9 度 */
+export const LAT = 36.1 * DEG;
+export const LON = 139.9 * DEG;
+/** 地図の座標軸（経度 0 度の赤道・東経 90 度の赤道・北極の向き） */
+export interface MapAxes {
+  zero: V;
+  east: V;
+  pole: V;
+}
+/** 大砲の上が up、弾を打つ水平の向き side が東になるように、地図を地球へ貼る向き */
+export function mapAxes(up: V, side: V): MapAxes {
+  const north = cross(up, side),
+    out = add(mul(up, Math.cos(LAT)), north, -Math.sin(LAT));
+  return {
+    zero: add(mul(out, Math.cos(LON)), side, -Math.sin(LON)),
+    east: add(mul(out, Math.sin(LON)), side, Math.cos(LON)),
+    pole: add(mul(up, Math.sin(LAT)), north, Math.cos(LAT)),
+  };
+}
+
 /** 第一・第二・第三宇宙速度 */
 export const V1 = Math.sqrt(GM_E / R_E);
 export const V2 = Math.SQRT2 * V1;
