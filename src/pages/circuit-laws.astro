@@ -1,0 +1,28 @@
+---
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import Panel from '@components/Panel.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/circuit-laws/style.css';
+import { HOW } from '../tools/circuit-laws/how';
+import Theory from '../tools/circuit-laws/Theory.astro';
+---
+<ToolLayout id="circuit-laws">
+  <Fragment slot="desc">回路の電圧と電流がどう決まるかを確かめます。</Fragment>
+
+  <div class="tgrid" id="ohm">
+    <Panel hid="hd-how" title="しくみ" class="ohm-how">
+      <HowSteps steps={HOW} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/circuit-laws/client';
+    </script>
+  </Fragment>
+</ToolLayout>

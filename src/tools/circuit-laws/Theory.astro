@@ -1,0 +1,96 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const UP2 = 'W. Moebs, S. J. Ling and J. Sanny, “University Physics Volume 2,”';
+const BOOK = 'https://openstax.org/books/university-physics-volume-2/pages/';
+const REFS: readonly RefItem[] = [
+  {
+    for: 'オームの法則と、比例しない部品の例',
+    src: `${UP2} 9.4 Ohm’s Law, OpenStax, 2016`,
+    url: `${BOOK}9-4-ohms-law`,
+  },
+  {
+    for: '電流則（junction rule）と電圧則（loop rule）',
+    src: `${UP2} 10.3 Kirchhoff’s Rules, OpenStax, 2016`,
+    url: `${BOOK}10-3-kirchhoffs-rules`,
+  },
+  {
+    for: '直列と並列の合成抵抗',
+    src: `${UP2} 10.2 Resistors in Series and Parallel, OpenStax, 2016`,
+    url: `${BOOK}10-2-resistors-in-series-and-parallel`,
+  },
+  {
+    for: '内部抵抗と端子の電圧',
+    src: `${UP2} 10.1 Electromotive Force, OpenStax, 2016`,
+    url: `${BOOK}10-1-electromotive-force`,
+  },
+  {
+    for: '単 3 形アルカリ乾電池の内部抵抗',
+    src: 'Energizer, E91 のデータシート',
+    url: 'https://courses.egr.uh.edu/ECE/ECE2100/Archive/Spring%202024%20Honors/E91.pdf',
+  },
+];
+---
+<h3>オームの法則</h3>
+<p>抵抗器を流れる電流 <math><mi>I</mi></math> は両端の電圧 <math><mi>V</mi></math> に比例します。比例の割合を決めるのが抵抗 <math><mi>R</mi></math> です<Cite n={1} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>I</mi><mo>=</mo><mfrac><mi>V</mi><mi>R</mi></mfrac></mrow></math>
+  <math display="block"><mrow><mi>V</mi><mo>=</mo><mi>R</mi><mi>I</mi></mrow></math>
+</div>
+<p>このページの単位（V・mA・kΩ）では、数値をそのまま割り算できます。6 V を 2 kΩ で割ると 3 mA です。</p>
+<p>電圧と電流が比例しない部品もあります。ダイオードはその例で、電圧を変えると抵抗も変わります<Cite n={1} />。</p>
+
+<h3>キルヒホッフの電流則</h3>
+<p>電気は分岐点にたまったり消えたりしません。分岐点に入る電流の合計は出る電流の合計と等しくなります<Cite n={2} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><munder><mo>∑</mo><mtext>入る</mtext></munder><mi>I</mi><mo>=</mo><munder><mo>∑</mo><mtext>出る</mtext></munder><mi>I</mi></mrow></math>
+</div>
+
+<h3>キルヒホッフの電圧則</h3>
+<p>閉回路を 1 周すると元の場所に戻るので、電圧も元の値に戻ります。電池で上がる電圧を正、抵抗器で下がる電圧を負として足すと 0 です<Cite n={2} />。1 周する向きと電流の向きが逆の抵抗器では、電圧が上がります。</p>
+<div class="eqs">
+  <math display="block"><mrow><munder><mo>∑</mo><mtext>1 周</mtext></munder><mi>V</mi><mo>=</mo><mn>0</mn></mrow></math>
+</div>
+
+<h3>直列と並列の合成抵抗</h3>
+<p>直列では電流が共通なので電圧を足し、並列では電圧が共通なので電流を足します。2 本の抵抗器をまとめた抵抗は次のとおりです<Cite n={3} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>R</mi><mtext>直列</mtext></msub><mo>=</mo><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub></mrow></math>
+  <math display="block"><mrow><msub><mi>R</mi><mtext>並列</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>R</mi><mn>1</mn></msub><msub><mi>R</mi><mn>2</mn></msub></mrow><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub></mrow></mfrac></mrow></math>
+</div>
+
+<h3>ブリッジのつり合い</h3>
+<p>左の 2 本を上から <math><msub><mi>R</mi><mn>1</mn></msub></math>・<math><msub><mi>R</mi><mn>3</mn></msub></math>、右の 2 本を <math><msub><mi>R</mi><mn>2</mn></msub></math>・<math><msub><mi>R</mi><mn>4</mn></msub></math> とします。上下の抵抗の比が左右で同じなら中央の抵抗器の両端が同じ電圧になり、電流が流れません。</p>
+<div class="eqs">
+  <math display="block"><mrow><mfrac><msub><mi>R</mi><mn>1</mn></msub><msub><mi>R</mi><mn>3</mn></msub></mfrac><mo>=</mo><mfrac><msub><mi>R</mi><mn>2</mn></msub><msub><mi>R</mi><mn>4</mn></msub></mfrac></mrow></math>
+</div>
+<p>抵抗を精密に測るホイートストンブリッジは、このつり合いを利用します。</p>
+
+<h3>回路の計算</h3>
+<p>このツールは節点電圧法で計算します。端子の電圧を未知数とし、オームの法則で電流を表して端子ごとに電流則の式を立てます。連立方程式を解くと、すべての電圧と電流が一度に求まります。電圧則は端子ごとに電圧を 1 つに決めた時点で成り立ちます。</p>
+<div class="eqs">
+  <math display="block"><mrow><munder><mo>∑</mo><mtext>つながる部品</mtext></munder><mfrac><mrow><msub><mi>V</mi><mtext>隣</mtext></msub><mo>−</mo><mi>V</mi></mrow><mi>R</mi></mfrac><mo>+</mo><mtext>電池からの電流</mtext><mo>=</mo><mn>0</mn></mrow></math>
+</div>
+
+<h3>内部抵抗とショート</h3>
+<p>電池の中にも小さな抵抗 <math><mi>r</mi></math> があります。電流 <math><mi>I</mi></math> を流すと、両端の電圧は起電力 <math><mi>E</mi></math> より <math><mrow><mi>r</mi><mi>I</mi></mrow></math> だけ低くなります<Cite n={4} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>V</mi><mo>=</mo><mi>E</mi><mo>−</mo><mi>r</mi><mi>I</mi></mrow></math>
+</div>
+<p>新品の単 3 形アルカリ乾電池の内部抵抗は 0.15〜0.3 Ω です<Cite n={5} />。数 mA の電流では下がる電圧が 0.01 V に届かないので、ふだんは無視できます。電池の両端を導線だけでつなぐと、電流を抑えるものが内部抵抗しかありません。0.2 Ω とすると 1.5 V の電池で 7.5 A になり、電池も導線も熱くなります。</p>
+<p>電圧の違う電池を並べてつないだときも、電圧の差を 2 つの内部抵抗の和で割った大きな電流が流れます。電圧の低い電池には逆向きの電流が流れ込みます。</p>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>導線の抵抗は 0 とする。導線だけでできた輪の電流は決まらないので、どの導線も同じ抵抗とみなして分ける</li>
+  <li>200 mA を超える電流が流れる回路だけ、電池 1.5 V あたり 0.2 Ω の内部抵抗を入れて計算する。ほかの回路では、並列の電池に電流を等しく分けるために 1.5 V あたり 0.01 Ω だけを入れる</li>
+  <li>つながっている部品のまとまりごとに、最も低い電圧を 0 V とする</li>
+  <li>温度による抵抗の変化、電池の消耗、スイッチを入れた直後の変化は扱わない</li>
+  <li>黄色い粒は電流の向きに動く。実際に動く電子の向きは逆になる</li>
+</ul>
+
+<h3>出典</h3>
+<Refs items={REFS} />
