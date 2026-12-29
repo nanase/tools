@@ -57,7 +57,11 @@
 .ohm-tags>*{position:absolute;left:0;top:0;white-space:nowrap}
 .ohm-tags button{pointer-events:auto;padding:0;border:0;background:none;color:#f3f7fa;cursor:pointer}
 .ohm-tags button:focus-visible{border-radius:8px}
-.ohm-t-name{display:grid;justify-items:center;align-items:center;min-width:44px;min-height:44px;font:600 20px/1.25 var(--mono)}
+/* 名前・部品・導線の押せる範囲は、tags.ts の trim が隣のボタンの分を削る。中身は元の位置に残し、削った所では押せないようにする */
+:is(.ohm-t-name,.ohm-t-wire)>*{translate:var(--dx,0) var(--dy,0)}
+.ohm-tags button:is(.ohm-t-name,.ohm-t-wire,.ohm-t-body)>*{pointer-events:none}
+.ohm-t-name[style*="--dy"]{align-content:center}
+.ohm-t-name{display:grid;justify-content:center;justify-items:center;align-items:center;box-sizing:border-box;min-width:44px;min-height:44px;font:600 20px/1.25 var(--mono)}
 .ohm-t-name b{height:28px;font-weight:400;font-size:22px;line-height:1.35}
 .ohm-t-name :is(i,sub){font-family:var(--math)}
 .ohm-t-name i{font-style:italic}
@@ -66,8 +70,6 @@ button.ohm-t-name span{border-bottom:1.5px dotted #ffffff80}
 button.ohm-t-name:hover span,.ohm-t-name.ohm-on span{border-bottom-color:transparent;border-radius:5px;background:#0f2136;box-shadow:-4px 0 0 #0f2136,4px 0 0 #0f2136}
 .ohm-tags .ohm-t-row{display:flex;gap:10px}
 .ohm-t-step span{display:grid;place-items:center;width:44px;height:44px;border:1.5px solid #ffffff59;border-radius:8px;background:#13263d;font:600 20px/1 var(--sans)}
-.ohm-t-body{width:56px;height:110px}
-.ohm-t-body.ohm-lie{width:110px;height:56px}
 .ohm-t-body span{display:block;width:100%;height:100%;border-radius:12px}
 .ohm-tags :is(.ohm-t-node,.ohm-t-loop,.ohm-t-pin,.ohm-t-wire,.ohm-t-add,.ohm-t-has,.ohm-t-to){display:grid;place-items:center}
 .ohm-t-node{width:48px;height:48px}
@@ -90,8 +92,6 @@ button.ohm-t-name:hover span,.ohm-t-name.ohm-on span{border-bottom-color:transpa
 .ohm-tags .ohm-t-pin{width:44px;height:44px;cursor:grab;touch-action:none}
 .ohm-t-pin span{width:18px;height:18px;border:2.5px solid #fff;border-radius:50%;background:#e2473a}
 .ohm-t-pin1 span{background:#14181c}
-.ohm-t-wire.ohm-lie{height:44px}
-.ohm-t-wire.ohm-up{width:44px}
 .ohm-t-wire span{display:block;border-radius:9px}
 .ohm-t-wire.ohm-lie span{width:100%;height:18px}
 .ohm-t-wire.ohm-up span{width:18px;height:100%}
@@ -109,7 +109,7 @@ button.ohm-t-name:hover span,.ohm-t-name.ohm-on span{border-bottom-color:transpa
 /* タッチでは、押した後に縁が残るので付けない */
 @media (hover:hover){
   .ohm-t-step:hover span{border-color:#fff;background:#0c1a2c}
-  .ohm-t-body:hover span{box-shadow:0 0 0 2px #ffffff80}
+  .ohm-t-body:not([aria-pressed="true"]):hover span{box-shadow:0 0 0 2px #ffffff80}
   :is(.ohm-t-node,.ohm-t-loop):hover span{box-shadow:0 0 0 3px #fff}
   .ohm-t-pin:hover span{box-shadow:0 0 0 4px #ffffff40}
   .ohm-t-wire:hover span{box-shadow:0 0 0 2px #ffffffa0}
@@ -173,8 +173,9 @@ button.ohm-t-name:hover span,.ohm-t-name.ohm-on span{border-bottom-color:transpa
   .ohm-t-num i{width:9px;height:9px;margin-right:4px}
   .ohm-t-num em{margin-right:3px}
   .ohm-t-zero{padding:0 4px;font-size:11.5px}
-  .ohm-t-body{width:44px;height:74px}
-  .ohm-t-body.ohm-lie{width:74px;height:44px}
+  .ohm-t-loop{height:44px}
+  .ohm-tags .ohm-above{padding-top:8px}
+  .ohm-tags .ohm-below{padding-bottom:8px}
   .ohm-t-loop span{gap:2px;height:30px;padding:0 9px 0 6px;font-size:13px}
   .ohm-t-loop svg{width:17px;height:17px}
   .ohm-t-pin span{width:16px;height:16px}

@@ -120,7 +120,7 @@ function names({ tags, w: W, h: H, slim, to }: Pane, now: readonly Part[], act: 
         : [mx, my + o * (slim ? 31 : 47)],
       cls = `ohm-t-name${v ? '' : ' ohm-t-row'}${on ? ' ohm-on' : ''}`,
       html = `<b>${sym(p.id)}</b><span>${valueText(p)}</span>`,
-      btn: Btn = { label: `${nameOf(p)} の値、${valueText(p)}`, on, go: () => act.value(p.id) };
+      btn: Btn = { label: `${nameOf(p)} の値、${valueText(p)}`, on, soft: true, go: () => act.value(p.id) };
     /* 真ん中の行の横の部品は、周りが込み合うので少しずらせるようにする */
     if (slim && !v && row(p.a) > 0 && !S.build) {
       const cand = [0, 6, -6, 12, -12].flatMap((k): Spot[] => [
@@ -203,13 +203,13 @@ function wires({ tags, w: W, h: H, slim, unit, to }: Pane, act: Acts, jobs: Job[
   for (const p of S.parts) {
     if (p.k !== 'wire') continue;
     const v = vert(p),
-      e = tags.put(`w${p.id}`, `ohm-t-wire ${lie(p)}`, '<span></span>', ...to(mid(S.geo, p)), {
-        label: `導線（${edgeName([p.a, p.b])}）の電流と電圧`,
-        on: S.spot === p.id,
-        go: () => act.wire(p.id),
-      });
-    e.style[v ? 'height' : 'width'] = `${Math.max(44, (v ? S.geo.dy : S.geo.dx) * unit - (slim ? 40 : 52))}px`;
-    e.style[v ? 'width' : 'height'] = '';
+      l = Math.max(BTN, (v ? S.geo.dy : S.geo.dx) * unit - (slim ? 40 : 52)),
+      [x, y] = to(mid(S.geo, p));
+    tags.area(`w${p.id}`, `ohm-t-wire ${lie(p)}`, x, y, v ? BTN : l, v ? l : BTN, {
+      label: `導線（${edgeName([p.a, p.b])}）の電流と電圧`,
+      on: S.spot === p.id,
+      go: () => act.wire(p.id),
+    });
   }
   const p = byId(S.spot);
   if (!p) return;
@@ -262,13 +262,17 @@ function zeros({ tags, w: W, h: H, slim, to }: Pane, jobs: Job[]): void {
 }
 /** オームの法則: 測る 2 点と、抵抗器の電圧と電流。重ねる線を返す */
 function ohmLabels({ tags, w: W, h: H, slim, to }: Pane, act: Acts, jobs: Job[]): string {
-  for (const p of S.parts)
-    if (p.k === 'res')
-      tags.put(`b${p.id}`, `ohm-t-body ${lie(p)}`, '<span></span>', ...to(mid(S.geo, p), 6), {
-        label: `${nameOf(p)} の電圧と電流`,
-        on: S.pick === p.id && !S.pins,
-        go: () => act.resistor(p.id),
-      });
+  const [thick, long] = slim ? [BTN, 74] : [56, 110];
+  for (const p of S.parts) {
+    if (p.k !== 'res') continue;
+    const v = vert(p),
+      [x, y] = to(mid(S.geo, p), 6);
+    tags.area(`b${p.id}`, `ohm-t-body ${lie(p)}`, x, y, v ? thick : long, v ? long : thick, {
+      label: `${nameOf(p)} の電圧と電流`,
+      on: S.pick === p.id && !S.pins,
+      go: () => act.resistor(p.id),
+    });
+  }
   if (!byId(S.pick)) return '';
   const [A, B, p] = probes(),
     [pa, pb] = [to(A), to(B)],
@@ -352,7 +356,9 @@ function voltageLabels({ tags, w: W, h: H, slim, to }: Pane, act: Acts, jobs: Jo
       raised = l.steps.some((q) => !vert(q.p) && row(q.from) === low && q.p.k !== 'wire'),
       [px, py] = to([x, (raised ? Math.min(...rows) : low) * S.geo.dy]),
       y = py + (raised ? (slim ? 38 : 46) : slim ? -22 : -46);
-    tags.put(`l${i}`, 'ohm-t-loop', `<span>${turnIcon(l)}1 周</span>`, px, y, {
+    /* スマートフォンでは、押せる範囲を導線から離れる側へ広げる */
+    const out = slim ? (raised ? 'ohm-below' : 'ohm-above') : '';
+    tags.put(`l${i}`, `ohm-t-loop ${out}`, `<span>${turnIcon(l)}1 周</span>`, px, y + (slim ? (raised ? 4 : -4) : 0), {
       label: `閉回路 ${i + 1} の電圧`,
       on: S.ring === i,
       go: () => act.loop(i),
@@ -403,5 +409,6 @@ export function label(pane: Pane, act: Acts): void {
   for (let k = 0; k < 3; k++) for (const f of jobs) f();
   if (!S.build) for (const k of slim ? ['i', 'd', 'V'] : ['i', 'd']) tags.yield(k);
   tags.end();
+  tags.trim(S.hold ? `pin${S.hold.k}` : '');
   lines.innerHTML = g;
 }

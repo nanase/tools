@@ -4,11 +4,50 @@ export interface Btn {
   label: string;
   /** 選んでいるか。選ぶボタンでなければ省く */
   on?: boolean;
+  /** 文字の周りの余白が隣のボタンに掛かるとき、余白を削ってよい */
+  soft?: true;
   go: () => void;
 }
 export type Spot = readonly [x: number, y: number];
 /** 中心と、半分の大きさ */
 type Rect = readonly [x: number, y: number, hw: number, hh: number];
+/** 左上と右下 */
+export type Box = readonly [l: number, t: number, r: number, b: number];
+
+/**
+ * box のうち、others に掛からない最も広い部分。幅と高さは least より小さくしない。
+ * すべては避けられないときは、重なる相手が最も少ない部分を返す
+ */
+export function clear(box: Box, others: readonly Box[], least = 14): Box {
+  const size = (q: Box): number => (q[2] - q[0]) * (q[3] - q[1]);
+  let best = box,
+    few = Number.POSITIVE_INFINITY;
+  /* 相手ごとに 4 つの辺のどこを削るかを、すべて試す。1 つずつ決めると、後の相手を避けられなくなることがある */
+  const cut = (now: Box, from: number, hit: number): void => {
+    if (hit > few || (hit === few && size(now) <= size(best))) return;
+    const [l, t, r, b] = now;
+    for (let i = from; i < others.length; i++) {
+      const o = others[i];
+      if (o[0] >= r || o[2] <= l || o[1] >= b || o[3] <= t) continue;
+      const parts = (
+        [
+          [o[2], t, r, b],
+          [l, t, o[0], b],
+          [l, o[3], r, b],
+          [l, t, r, o[1]],
+        ] satisfies Box[]
+      )
+        .filter((q) => q[2] - q[0] >= least && q[3] - q[1] >= least)
+        .sort((p, q) => size(q) - size(p));
+      for (const q of parts) cut(q, i + 1, hit);
+      if (!parts.length) cut(now, i + 1, hit + 1);
+      return;
+    }
+    [best, few] = [now, hit];
+  };
+  cut(box, 0, 0);
+  return best;
+}
 
 export class Tags {
   private readonly els = new Map<string, HTMLElement>();
@@ -18,6 +57,10 @@ export class Tags {
   readonly taken = new Map<string, Rect>();
   private readonly last = new Map<string, Spot>();
   private readonly size = new Map<string, Spot>();
+  private readonly pos = new Map<string, Spot>();
+  /** 部品や導線に重ねた、押せる範囲。trim で隣のボタンの分を除く */
+  private readonly areas = new Map<string, Box>();
+  private readonly soft = new Set<string>();
   /** 近くに置けなかったもの */
   private readonly poor = new Set<string>();
   constructor(private readonly box: HTMLElement) {}
@@ -25,6 +68,8 @@ export class Tags {
   begin(): void {
     this.used.clear();
     this.taken.clear();
+    this.areas.clear();
+    this.soft.clear();
   }
   /** 中心を (x, y) [px] に合わせて置く。btn を渡すとボタンにする */
   put(key: string, cls: string, html: string, x: number, y: number, btn?: Btn): HTMLElement {
@@ -37,6 +82,7 @@ export class Tags {
       this.els.set(key, e);
     }
     if (btn) {
+      if (btn.soft) this.soft.add(key);
       e.onclick = btn.go;
       if (e.getAttribute('aria-label') !== btn.label) e.setAttribute('aria-label', btn.label);
       if (btn.on !== undefined) e.setAttribute('aria-pressed', String(btn.on));
@@ -48,7 +94,42 @@ export class Tags {
     }
     e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;
     this.used.add(key);
+    this.pos.set(key, [x, y]);
     return e;
+  }
+  /** 部品や導線の、幅 w・高さ h の押せる範囲を置く */
+  area(key: string, cls: string, x: number, y: number, w: number, h: number, btn: Btn): void {
+    this.put(key, cls, '<span></span>', x, y, btn);
+    this.areas.set(key, [x - w / 2, y - h / 2, x + w / 2, y + h / 2]);
+  }
+  /** 押せる範囲を、ほかのボタンに重ならない大きさにする。すべて置いた後に呼ぶ。held は動かしている最中のもの */
+  trim(held = ''): void {
+    const others: Box[] = [],
+      names: [string, Box][] = [];
+    for (const k of this.used) {
+      if (k === held || this.areas.has(k) || !(this.els.get(k) instanceof HTMLButtonElement)) continue;
+      const [x, y] = this.pos.get(k) ?? [0, 0],
+        [w, h] = this.measure(k),
+        box: Box = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
+      if (this.soft.has(k)) names.push([k, box]);
+      else others.push(box);
+    }
+    for (const [k, box] of [...names, ...this.areas]) {
+      const [l, t, r, b] = clear(box, others),
+        e = this.els.get(k);
+      others.push([l, t, r, b]);
+      if (!e) continue;
+      const [x, y] = [(l + r) / 2, (t + b) / 2],
+        [w, h] = [r - l, b - t],
+        move = `transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;
+      if (this.soft.has(k) && w * h > (box[2] - box[0]) * (box[3] - box[1]) - 0.01) {
+        e.style.cssText = move;
+        continue;
+      }
+      /* 削った分だけ中身をずらし、文字や線の位置を変えない */
+      const [dx, dy] = [(box[0] + box[2]) / 2 - x, (box[1] + box[3]) / 2 - y];
+      e.style.cssText = `${move};width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;min-width:0;min-height:0;--dx:${dx.toFixed(1)}px;--dy:${dy.toFixed(1)}px`;
+    }
   }
   private measure(key: string): Spot {
     const e = this.els.get(key);
@@ -56,6 +137,8 @@ export class Tags {
     const id = `${e.className}|${this.html.get(key)}`,
       old = this.size.get(id);
     if (old?.[0]) return old;
+    /* trim で付けた大きさを外して測る */
+    e.style.cssText = `transform:${e.style.transform}`;
     const z: Spot = [e.offsetWidth, e.offsetHeight];
     this.size.set(id, z);
     return z;
@@ -132,7 +215,7 @@ export class Tags {
     for (const [k, e] of this.els)
       if (!this.used.has(k)) {
         e.remove();
-        for (const m of [this.els, this.html, this.last]) m.delete(k);
+        for (const m of [this.els, this.html, this.last, this.pos]) m.delete(k);
       }
   }
 }

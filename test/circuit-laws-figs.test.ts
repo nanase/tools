@@ -3,6 +3,7 @@ import { HOW } from '../src/tools/circuit-laws/how';
 import { type Arm, currentFig, streams, tipColor } from '../src/tools/circuit-laws/law-current';
 import { ohmFig } from '../src/tools/circuit-laws/law-ohm';
 import { along, type Hop, spotAt, voltageFig } from '../src/tools/circuit-laws/law-voltage';
+import { type Box, clear } from '../src/tools/circuit-laws/tags';
 
 /** 図の文字。式の語は空白でつながる */
 const words = (svg: string): string[] =>
@@ -151,5 +152,28 @@ describe('しくみ', () => {
       expect(String(s.p).length, s.h).toBeGreaterThanOrEqual(24);
       expect(String(s.p).length, s.h).toBeLessThanOrEqual(45);
     }
+  });
+});
+
+describe('押せる範囲', () => {
+  const box: Box = [0, 0, 44, 74],
+    apart = (a: Box, b: Box): boolean => a[0] >= b[2] || a[2] <= b[0] || a[1] >= b[3] || a[3] <= b[1];
+  it('隣のボタンがなければそのまま、あれば最も広く残る辺を削る', () => {
+    expect(clear(box, [[44, 0, 80, 74]])).toEqual(box);
+    expect(clear(box, [[-20, 60, 60, 90]])).toEqual([0, 0, 44, 60]);
+    expect(clear(box, [[40, 0, 80, 74]])).toEqual([0, 0, 40, 74]);
+  });
+  it('名前と測る 2 点に囲まれても、すべてを避ける', () => {
+    const near: Box[] = [
+      [20, -18, 64, 25],
+      [20, 57, 64, 101],
+      [-42, 15, 2, 59],
+    ];
+    const got = clear(box, near);
+    for (const o of near) expect(apart(got, o)).toBe(true);
+    expect(Math.min(got[2] - got[0], got[3] - got[1])).toBeGreaterThanOrEqual(14);
+  });
+  it('避けられない相手があっても、細くしすぎない', () => {
+    expect(clear(box, [[-10, -10, 60, 90]])).toEqual(box);
   });
 });
