@@ -130,7 +130,7 @@ const LIST = [
     t: 'ABS',
     d: '急ブレーキを掛けた車が止まる距離を ABS のありなしで比べます',
     ic: 'ab',
-    r: ['pid', 'engine', 'signal-intersection', 'kalman'],
+    r: ['pid', 'engine', 'road-curve', 'kalman'],
     k: 'abs anti-lock braking system antilock brake アンチロックブレーキ アンチロックブレーキシステム アンチロック・ブレーキ・システム ブレーキ brake braking 急ブレーキ 制動 制動距離 停止距離 braking distance stopping distance 車輪 タイヤ tire tyre ロック wheel lock 滑り スリップ スリップ率 slip ratio 摩擦 摩擦係数 friction 路面 舗装 濡れた路面 雨 砂利 gravel 雪道 圧雪 snow 氷 凍結 ice burckhardt ハンドル 操舵 steering 回避 キャリパー caliper ディスクブレーキ disc brake ブレーキパッド マスターシリンダー master cylinder 油圧 hydraulic 保持弁 減圧弁 ソレノイドバルブ solenoid valve 車輪速センサー wheel speed sensor 自動車 車 car vehicle',
   },
   {
@@ -1357,7 +1357,7 @@ const LIST = [
     t: 'ラウンドアバウト',
     d: '円形の交差点の大きさやルールを変えて車の流れを比べます',
     ic: 'ra',
-    r: ['signal-intersection', 'movable-bridge', 'network-topology', 'train-signal'],
+    r: ['signal-intersection', 'movable-bridge', 'network-topology', 'road-curve'],
     k: 'roundabout ラウンドアバウト 環状交差点 ロータリー rotary traffic circle 円形交差点 交差点 intersection junction 道路 road 交通 交通工学 traffic engineering 交通流 traffic flow 交通量 渋滞 congestion traffic jam 行列 待ち行列 queue 容量 交通容量 capacity すき間 ギャップ ギャップアクセプタンス gap acceptance 臨界流入ギャップ 追従 car following idm intelligent driver model 優先 priority yield give way 譲る ゆずれ 一時停止 横断歩道 crosswalk pedestrian crossing 歩行者 pedestrian 車 自動車 car バス bus バイク 右折 左折 左側通行 環道 エプロン 中央島 分離島 道路交通法 もしも what if シミュレーション simulation 立体 3d webgl',
   },
   {
@@ -1368,6 +1368,16 @@ const LIST = [
     ic: 'sg',
     r: ['roundabout', 'state-machine', 'tcp', 'transmission'],
     k: 'signalized intersection signal intersection 信号つき交差点 信号付き交差点 信号のある交差点 信号交差点 交差点 十字路 crossroads junction 信号 信号機 traffic light traffic signal 青信号 黄信号 赤信号 右折信号 右折矢印 右折専用信号 矢印信号 arrow signal 時差式 現示 phase サイクル サイクル長 cycle length スプリット split 青時間 全赤 クリアランス 損失時間 飽和交通流率 saturation flow webster ウェブスター 車線 レーン lane 右折レーン 左折レーン 専用レーン 直進 右折 左折 導流線 停止線 スクランブル スクランブル交差点 scramble 歩車分離 横断歩道 crosswalk pedestrian 歩行者 歩行者信号 点滅 道路 road 交通 交通工学 traffic engineering 交通流 traffic flow 交通量 渋滞 congestion traffic jam 行列 待ち行列 queue 待ち時間 delay 交通容量 capacity 追従 car following idm intelligent driver model 車 自動車 car バス bus バイク 左側通行 道路交通法 シミュレーション simulation 立体 3d webgl',
+  },
+  {
+    id: 'road-curve',
+    c: '交通',
+    s: ['物理'],
+    t: 'カーブと緩和曲線',
+    d: 'カーブの形で変わる遠心力とハンドル操作を比べます',
+    ic: 'rdc',
+    r: ['roundabout', 'abs', 'signal-intersection', 'transmission'],
+    k: 'road curve カーブ カーブと緩和曲線 緩和曲線 緩和区間 transition curve easement spiral クロソイド クロソイド曲線 clothoid オイラー螺旋 euler spiral cornu spiral 円弧 円曲線 circular arc 単曲線 複合曲線 s 字カーブ s字カーブ s-curve 右カーブ 曲線半径 半径 radius 曲率 curvature 線形 道路線形 平面線形 road alignment 道路 road 高速道路 highway expressway 設計速度 design speed 道路構造令 遠心力 centrifugal force 向心力 centripetal force 横加速度 lateral acceleration 躍度 加加速度 ジャーク jerk 乗り心地 ride comfort ハンドル ステアリング steering wheel 操舵 操舵角 steering angle タイヤ tire tyre 摩擦 摩擦係数 friction グリップ grip 横滑り スキール音 squeal 限界速度 減速 ブレーキ 濡れた路面 運転 driving 運転席 車 自動車 car 車線 lane 白線 片勾配 バンク エンジン音 交通 物理 シミュレーション simulation 立体 3d webgl',
   },
   {
     id: 'elevator',

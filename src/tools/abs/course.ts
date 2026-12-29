@@ -1,7 +1,8 @@
 /** 試験コースの、動かない物とタイヤの跡。x が進む向き、y が右、z が上で、0 m の線を車の前の端が通る所に引く */
+
+import { Geo, hex, mix, type RGB, TAU, type V3 } from '@lib/street/car-geo';
+import { WHEELS } from '@lib/street/car-mesh';
 import { LANE, NOSE } from './car';
-import { WHEELS } from './carmesh';
-import { Geo, hex, mix, type RGB, TAU, type V3 } from './geo';
 import { DRUM_H, DRUM_R } from './pile';
 import type { Shot } from './record';
 import type { RoadId } from './road';

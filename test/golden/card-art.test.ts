@@ -180,6 +180,7 @@ const HASH: Record<string, string> = {
   tbl: 'dcf37b118b3cbdfc',
   pen: '9580acc475f4d1eb',
   dio: 'a886b5134017a24f',
+  rdc: 'ea51fb25331a33a2',
 };
 
 describe('カードの図柄の出力', () => {

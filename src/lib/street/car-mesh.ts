@@ -1,5 +1,5 @@
-/** 乗用車の形。重心の下の路面が原点で、前が x・右が y。車輪は別の形にして、回して置く */
-import { Geo, hex, type RGB, TAU, tone, type V3 } from './geo';
+/** 近くで見る乗用車 1 台の形。ABS とカーブと緩和曲線が使う。重心の下の路面が原点で、前が x・右が y。車輪は別の形にして、回して置く */
+import { Geo, hex, type RGB, TAU, tone, type V3 } from './car-geo';
 
 const DARK = hex('#1a1f22');
 const GLASS = hex('#2b3942');

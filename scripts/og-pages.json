@@ -138,6 +138,7 @@
   "ballpoint-pen": { "hues": ["cyan", "blue"], "html": "2930d96f350af893", "png": "f9203538dd95745b" },
   "roundabout": { "hues": ["cyan", "yellow"], "html": "6f7afe1389d2a417", "png": "b8d9b4374e3f29ce" },
   "signal-intersection": { "hues": ["red", "cyan"], "html": "fcc4d043eb820c29", "png": "bcfad3bfd2b9a9e7" },
+  "road-curve": { "hues": ["red", "orange"], "html": "01c0ce3a0f378e9c", "png": "59e5c02b82cab71b" },
   "elevator": { "hues": ["cyan", "yellow"], "html": "2e5c45864c1e834c", "png": "0f4aa96db812d62e" },
   "train-signal": { "hues": ["green", "red"], "html": "938455e405e0d9b3", "png": "d25f437cadcd1cbf" },
   "movable-bridge": { "hues": ["yellow", "cyan"], "html": "35a326e629e7006c", "png": "81b6f477af737096" },

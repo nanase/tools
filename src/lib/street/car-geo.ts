@@ -1,4 +1,4 @@
-/** 三角形を集める。頂点は 位置 3・法線 3・色 3・つや 1。つやが 10 以上は、地面の絵の番号 */
+/** 車の形（car-mesh.ts）と、それを置く道や設備を組み立てる三角形の入れ物。ABS とカーブと緩和曲線が使う。頂点は 位置 3・法線 3・色 3・つや 1。つやが 10 以上は、地面の絵の番号 */
 export type V3 = readonly [number, number, number];
 export type RGB = readonly [number, number, number];
 export const TAU = Math.PI * 2;

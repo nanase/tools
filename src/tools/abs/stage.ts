@@ -1,9 +1,10 @@
 /** 試験コースの立体図: 2 台の車・樽・タイヤの跡を、1 つの時刻の姿で描く */
+
+import { Geo, hex, type RGB, type V3 } from '@lib/street/car-geo';
+import { carBody, carBrake, carWheel, WHEEL_R, WHEELS } from '@lib/street/car-mesh';
 import { type Cam, orbit } from './camera';
 import { type CarRun, FRAME, NOSE } from './car';
-import { carBody, carBrake, carWheel, WHEEL_R, WHEELS } from './carmesh';
 import { drum, ground, HOME, lines, roadside, skid, skidAlpha } from './course';
-import { Geo, hex, type RGB, type V3 } from './geo';
 import { DRUMS, POSE } from './pile';
 import type { Track } from './record';
 import { ROAD_IDS, ROADS, type Road } from './road';

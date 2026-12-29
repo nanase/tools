@@ -121,6 +121,7 @@ import * as qr from '@lib/cards/arts/qr';
 import * as ra from '@lib/cards/arts/ra';
 import * as rb from '@lib/cards/arts/rb';
 import * as rd from '@lib/cards/arts/rd';
+import * as rdc from '@lib/cards/arts/rdc';
 import * as rl from '@lib/cards/arts/rl';
 import * as rm from '@lib/cards/arts/rm';
 import * as rr from '@lib/cards/arts/rr';
@@ -353,6 +354,7 @@ const ARTS = {
   tbl,
   pen,
   dio,
+  rdc,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */
