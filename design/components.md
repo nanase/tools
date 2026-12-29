@@ -15,11 +15,12 @@
 | `components/Toast.astro` | `lib/ui/toast.ts` の `toast()` | 状態を持たない関数 |
 | `components/FsButton.astro` | `lib/ui/fullscreen.ts` の `initFullscreen` | 要素と設定（`FsOptions`）を渡す関数 |
 | `components/FloatPanel.astro`・`FloatButton.astro` | `lib/ui/float-panel.ts` の `bindFloatPanel` | パネルの `id` と設定（`FloatPanelOptions`）を渡す関数。運転の操作盤（`DriveFloat.astro`）はこのパネルに内容を入れる |
+| `components/FigureNotes.astro` | `lib/ui/figure-notes.ts` の `FigureNotes` | 要素と、描き直しを頼む関数を渡して作るクラス。使い方は「図の要素の解説」にある |
 | `components/Transport.astro`・`TransportState.astro` | `lib/music/transport.ts` | 楽器のページの「演奏」パネル |
 | `components/InputPanel.astro`・`MonitorPanel.astro` | `lib/audio-input/input.ts` | 音声の入力とモニタのパネル |
 | `components/RoomPanel.astro` | `lib/audio/room-panel.ts` の `bindRoom` | 楽器のページの残響のパネル。音を AudioWorklet で作らないページは、`lib/audio/room-tail.ts` の応答を畳み込む。聴く位置の値と無効の切り替えは、ページの `ParamGroup` がコールバックで受け取る |
 | `components/WavePanel.astro` | `lib/acoustics/wave-view.ts` の `WaveView`、`lib/acoustics/wave-job.ts` の `WaveJobs`・`serveRender` | 楽器のページの音の波形のパネル。描画する `WaveView` と、Worker で音を作る `WaveJobs` に分ける。直前の音を受け取るページ（ヴァイオリン・トランペット）は `WaveView` だけを使う |
-| `tools/timer555/Schematic.astro` | `tools/timer555/board/rig.ts` の `Rig` | ページ専用。`.astro` が出力するのは、キャンバス・操作する部分・視点のボタンを置く要素だけで、図はブラウザで描く |
+| `components/CircuitBoard.astro` | `lib/circuit/board/rig.ts` の `Rig` | 立体の回路図（[circuit-board.md](circuit-board.md)）。`.astro` が出力するのは、キャンバス・操作する部分・視点のボタンを置く要素だけで、図はブラウザで描く |
 
 ## .astro に書くもの
 
@@ -85,6 +86,8 @@
 | `src/lib/page/` | ページ全体に関わるもの（`tool-page.ts`・`cite.ts`・`credits.ts`・`chapter-page.ts`） |
 | `src/lib/planet/page/` | 天体のページが共有する日時・描画の部品（`clock.ts` の `PageClock` など） |
 | `src/lib/street/` | ラウンドアバウトと信号つき交差点の立体図。WebGL2 の描画（`scene-gl.ts`）・視点の操作（`view.ts`）・図の上の表示の位置（`overlay.ts`）・色（`colors.css`） |
+| `src/lib/circuit/board/` | 立体の回路図（[circuit-board.md](circuit-board.md)） |
+| `src/lib/audio/struck-sound.ts`・`src/lib/music/struck-player.ts`・`src/lib/gfx/solid.ts` | 木琴と鉄琴とチューブラーベルが共有する、叩いて鳴らす楽器の部品。音の再生と残響（`StruckSound`）・曲の演奏の予約（`StruckPlayer`）・立体の部品の形と行列（`Solid`） |
 | `src/tools/<id>/` | そのページだけの部品。エントリポイントの `client.ts`、`params.ts`、`style.css`、`Theory.astro`、`Schematic.astro` など |
 | `src/pages/<id>.astro` | `ToolLayout` の中に部品を並べ、`<script>` で `tools/<id>/client` を読み込む |
 | `src/gallery/` | 部品の見本のページ。公開するサイトには含まれない（[DEVELOPMENT.md](../DEVELOPMENT.md#部品の見本)） |
@@ -157,3 +160,36 @@
 | `components/ToolCard.astro` | 部品の中に `<script>`（`scripts/card-motion.ts` の読み込み）がある。ほかの部品にはない |
 | `components/DatePicker.astro` | CSS を `@lib/ui/date-picker.css` から読み込む。ほかの部品の CSS は `styles/` にある |
 | `components/InputPanel.astro`・`MonitorPanel.astro` | 先頭のコメントに相手を「`input.ts`」とだけ書き、パスを書いていない |
+
+## 図の要素の解説
+
+canvas で描いた図の要素に名前を付け、押すとその要素の解説を表示する部品である。左上の「解説」で表示と非表示を切り替える。渡すデータだけで動き、図の種類には依存しない。
+
+ページは次の 2 つを渡す。
+
+| 型 | 中身 | 渡すとき |
+| --- | --- | --- |
+| `Note` | 要素の `id`・名前・文（1〜3 文） | 図の内容が変わったとき |
+| `Spot` | 要素の `id` と、名前の位置 `at`・線を引く先 `to`・押せる形 `shape` | 描くたび |
+
+```ts
+const notes = new FigureNotes($('#lcd-zoom-note'), () => loop.start());
+function draw(dt: number): boolean {
+  notes.set(NOTES); // 同じ配列なら何もしない
+  const moving = notes.step(dt);
+  const area = notes.area(w, h); // 解説の文に隠れない範囲
+  // area の中央に図を描く
+  notes.place(spots);
+  notes.paint(g); // 名前の線と縁取り
+  return moving;
+}
+```
+
+- `.astro` は、図の canvas を重ねた要素（`position: relative`）の中に置く
+- `set` は `place` より先に呼ぶ。後にすると、名前のボタンがまだないので表示されない
+- `place` には、いま図に見えている要素だけを渡す。渡さない要素は前後の送りだけで読める
+- 図を押したときは `at` で要素の `id` を調べ、`show` に渡す。`Spot` は手前にあるものから順に並べる
+- 解説を消している間は `always` を付けない要素に丸い目印を出す。目印は `dot` の位置に置く。省くと `to`、それもなければ `at` を使う
+- `at` を省いた `Spot` は押せる形だけになる。同じ `id` の形がいくつもあるときに使う
+- 文は幅 860 px 以上の図では左上、それより狭い図では下に表示する。`area` がその分を除いた範囲を返す
+- 見た目は `lib/ui/figure-notes.css` にあり、部品が読み込む。図は暗いものとする

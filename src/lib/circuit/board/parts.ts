@@ -5,11 +5,14 @@ import { boneOf } from '@lib/gfx/turned';
 import { COLORS, type ColorKey, DIGIT_KEYS } from '@lib/num/colorcode';
 
 export type Dir = 'v' | 'h';
-const TIN = '#c6ced4',
-  BRASS = '#d8b257',
+/** 足の金属の色 */
+export const TIN = '#c6ced4';
+const BRASS = '#d8b257',
   KNOB = '#f2823f';
 /** 寝かせた部品の軸の高さ */
 export const RZ = 7.5;
+/** 抵抗器の軸の高さ。太いものは基板に沈まないように上げる */
+export const axisOf = (R: number): number => Math.max(RZ, R + 0.9);
 
 /* ---------- 値から決まる見た目 ---------- */
 const fillOf = (k: ColorKey) => COLORS[k].fill ?? 'none';
@@ -35,8 +38,8 @@ export const capKind = (v: number) => (v < 0.99e-8 ? 'disc' : v < 0.99e-6 ? 'fil
 /** 軸の向きに沿って d だけ動いた点 */
 const along = (x: number, y: number, dir: Dir, d: number, z: number): V3 =>
   dir === 'h' ? [x + d, y, z] : [x, y + d, z];
-/** 足: 本体の端 a から穴 b へ下りる針金 */
-function lead(m: Mesh, x: number, y: number, z: number, dir: Dir, a: number, b: number): void {
+/** 足: 本体の端 a から穴 b へ下りる針金。R は太さ（半径） */
+export function lead(m: Mesh, x: number, y: number, z: number, dir: Dir, a: number, b: number, R = 1.15): void {
   const sg = Math.sign(b - a),
     r = Math.min(4, Math.abs(b - a)),
     ps = [along(x, y, dir, a, z)];
@@ -46,10 +49,10 @@ function lead(m: Mesh, x: number, y: number, z: number, dir: Dir, a: number, b: 
   }
   ps.push(along(x, y, dir, b, -0.5));
   m.gloss = 0.7;
-  m.tube(ps, 1.15, TIN);
+  m.tube(ps, R, TIN);
 }
 /** 色の線の入った回転体。bands は [中央, 幅, 色] */
-function body(
+export function body(
   m: Mesh,
   o: V3,
   dir: Dir,
@@ -75,12 +78,13 @@ export function resistor(m: Mesh, x: number, y: number, dir: Dir, pad: number, v
   const bd = bandsOf(val),
     five = bd.length === 5,
     at = five ? [-0.78, -0.47, -0.18, 0.11, 0.74] : [-0.74, -0.4, -0.08, 0.72],
-    w = H * (five ? 0.17 : 0.2);
-  for (const s of [-1, 1]) lead(m, x, y, RZ, dir, s * H, s * pad);
+    w = H * (five ? 0.17 : 0.2),
+    z = axisOf(R);
+  for (const s of [-1, 1]) lead(m, x, y, z, dir, s * H, s * pad);
   m.gloss = 0.45;
   body(
     m,
-    [x, y, RZ],
+    [x, y, z],
     dir,
     boneOf(H, R, R * 0.85, R * 0.64, H * 0.36, 1.2),
     H + 2,

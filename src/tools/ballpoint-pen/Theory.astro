@@ -1,0 +1,111 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import { EQ, fnSpace, frac, mi, mn, mo, row, symMi } from '@lib/page/mathml';
+
+// 動作原理と式
+const TIMES = mo('×'),
+  v = mi('v'),
+  d = mi('d'),
+  h = mi('h'),
+  n = mi('n'),
+  gamma = mi('γ'),
+  PI = mi('π'),
+  C = symMi('C', 's'),
+  Cr = symMi('C', 'r'),
+  th = mi('θ');
+const unit = (s: string) => `<mspace width="0.2em"/>${mi(s, true)}`;
+const spin = row(n, EQ, frac(v, row(PI, d))),
+  spinAt = row(frac(row(mn('70'), unit('mm/s')), row(PI, TIMES, mn('0.7'), unit('mm'))), EQ, mn('32'), unit('回転/s')),
+  shear = row(gamma, EQ, frac(v, h)),
+  shearAt = row(frac(row(mn('70'), unit('mm/s')), row(mn('0.02'), unit('mm'))), EQ, mn('3500'), unit('/s')),
+  touch = row(mn('1'), EQ, C, fnSpace('sin', th), mo('+'), Cr, fnSpace('cos', th));
+const REFS = [
+  {
+    for: 'ボールの回転とインクの移り方',
+    src: '日本筆記具工業会 ボールペンのしくみ',
+    url: 'https://www.jwima.org/knowledge/types/ballpoint-pen/structure/',
+  },
+  {
+    for: 'インクの補給・適した傾き・上向きの筆記',
+    src: '日本筆記具工業会 ボールペン',
+    url: 'https://www.jwima.org/knowledge/types/ballpoint-pen/',
+  },
+  {
+    for: '油性・水性・ゲルの性質',
+    src: '日本筆記具工業会 インキの種類',
+    url: 'https://www.jwima.org/knowledge/types/ballpoint-pen/ink/',
+  },
+  {
+    for: '線の太さ',
+    src: 'オート ボール径と筆記線幅の参考値',
+    url: 'https://ohto.co.jp/?page_id=4769',
+  },
+  {
+    for: '油性と水性の粘度',
+    src: '特開平 6-256699（Google Patents）',
+    url: 'https://patents.google.com/patent/JPH06256699A/ja',
+  },
+  {
+    for: 'ゲルの粘度とせん断速度',
+    src: '米国特許 6926765（Google Patents）',
+    url: 'https://patents.google.com/patent/US6926765',
+  },
+  {
+    for: '書く速さ 70 mm/s',
+    src: '米国特許 9365732（Google Patents）',
+    url: 'https://patents.google.com/patent/US9365732',
+  },
+  {
+    for: 'ボールとチップのすき間',
+    src: '米国特許 8491213（Google Patents）',
+    url: 'https://patents.google.com/patent/US8491213',
+  },
+  {
+    for: '回転子の爪の数と回り方',
+    src: 'MONOist ノック式ボールペンのカム機構',
+    url: 'https://monoist.itmedia.co.jp/mn/articles/2003/16/news007_2.html',
+  },
+];
+---
+<h3>ボールの回転</h3>
+<p>ボールが滑らずに転がるとき、直径 <math set:html={d} /> のボールは 1 周で <math set:html={row(PI, d)} /> だけ進みます。速さ <math set:html={v} /> で書いたときの 1 秒あたりの回転数は次の式で求まります。</p>
+<div class="eqs"><math display="block" set:html={spin} /><math display="block" set:html={spinAt} /></div>
+<p>秒速 70 mm は書き味の試験で使われる速さの例です<Cite n={7} />。ボールの上側には内側のインクが付き、回転して下側に来ると紙へ移ります<Cite n={1} />。</p>
+
+<h3>インクの粘度</h3>
+<p>ボールとチップのすき間 <math set:html={h} /> にあるインクは、ボールの回転に引きずられます。インクがずれる速さを表すせん断速度は次の式で見積もれます。</p>
+<div class="eqs"><math display="block" set:html={shear} /><math display="block" set:html={shearAt} /></div>
+<p>油性の粘度は 1000〜20000 mPa·s、水性は 10 mPa·s 以下です<Cite n={5} />。ゲルの粘度は止まっているときに 10000 mPa·s ほどで、せん断速度が 1000 /s になると 20〜40 mPa·s まで下がります<Cite n={6} />。書き終えると粘度が戻り、紙の上でにじみにくくなります<Cite n={3} />。</p>
+
+<h3>線の太さ</h3>
+<p>線はボールの直径より細くなります。直径 0.7 mm のボールの線は、油性で 0.23 mm、水性で 0.30 mm ほどです<Cite n={4} />。</p>
+
+<h3>ペンの傾き</h3>
+<p>チップの縁はボールの中心より紙に近い所まで回り込んでいます。ペンと紙のなす角 <math set:html={th} /> を小さくしていくと、次の式を満たす角度で縁が紙に当たります。<math set:html={C} /> と <math set:html={Cr} /> はボールの半径を 1 としたときの縁の位置です。</p>
+<div class="eqs"><math display="block" set:html={touch} /></div>
+<p>図のチップの形では約 37° です。実際のペンでは 60〜90° で書くのが適しています<Cite n={2} />。</p>
+
+<h3>上向きの筆記</h3>
+<p>多くのボールペンはインクが自身の重みで下がることを利用しています。ペン先を上へ向けるとインクが逆へ流れ、ボールのすき間から空気が入って線がかすれます<Cite n={2} />。</p>
+
+<h3>ノックのカム</h3>
+<p>回転子の爪は 120° ごとに 3 つあります<Cite n={9} />。ノック棒と軸の内側の突起は斜面の向きがそろっています。ばねに押された爪がどちらの斜面でも同じ向きへ滑るので、1 回のノックで 60° ずつ回ります。2 回で 120° 回って元と同じ形になり、出た位置と引っ込んだ位置が交互に現れます。</p>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>油性の粘度は 5000 mPa·s、水性は 5 mPa·s、すき間は 0.02 mm とする。すき間は資料<Cite n={8} />の範囲の値</li>
+  <li>直径 0.7 mm と 1.0 mm のゲルの線の太さは水性と同じにする</li>
+  <li>速さ・傾き・上向きで線が薄くなる程度と空気が入るまでの長さは、違いを見せるために決めた値</li>
+  <li>「消す」を選ぶとボールの周りの空気もなくなる。実物のかすれたペンが直るという意味ではない</li>
+  <li>カムと部品の寸法、ノックの音は見積もり</li>
+</ul>
+
+<h3>扱わないこと</h3>
+<ul class="tl">
+  <li>インクが乾くまでの時間</li>
+  <li>筆圧と紙の種類による違い</li>
+  <li>インクに圧力をかけて上向きでも書けるようにしたペン</li>
+</ul>
+
+<Refs items={REFS} />

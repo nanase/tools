@@ -1,4 +1,6 @@
 /** 555 ページのエントリポイント: 回路の選択 → 入力 → 時間を進める計算 → 波形・回路図の動き・計算結果・代入式 */
+
+import { Rig } from '@lib/circuit/board/rig';
 import { isUnsupportedGL } from '@lib/gfx/gl';
 import { clamp } from '@lib/num/clamp';
 import { commaJa, fmt, fmtR, mqty, ro } from '@lib/num/format';
@@ -13,7 +15,6 @@ import { mapper, nice, ScopeView, SW } from '@lib/ui/scope';
 import { store, stored } from '@lib/ui/store';
 import { storedOneOf } from '@lib/ui/stored';
 import { svgPt } from '@lib/ui/svg-point';
-import { Rig } from './board/rig';
 import {
   CIR,
   CIRCUITS,
@@ -82,18 +83,19 @@ const rig = new Rig(rigBox, FRAME, {
         : '立体図を準備できなかったため、平面の回路図を表示しています。',
     ),
 });
+/** つまみ。平面の図と立体の図 */
+const POT = '.t5-pot,.cb-pot';
 /** 図の中でフォーカスのある所（つまみ・ボタン・図そのもの）のセレクタ。図の外なら null */
 function focusAt(): string | null {
   const a = document.activeElement;
   if (!a || !fig.contains(a)) return null;
   const b = a.closest<SVGElement>('[data-btn]')?.dataset.btn;
-  return b ? `[data-btn="${b}"]` : a.closest('.t5-pot') ? '.t5-pot' : 'svg';
+  return b ? `[data-btn="${b}"]` : a.closest(POT) ? POT : 'svg';
 }
 function setFlat(why: string): void {
   const at = focusAt();
   flat = !!why;
   fig.classList.toggle('t5-flat', flat);
-  rigBox.classList.remove('t5-wait');
   $('#t5-busy').hidden = true;
   setText(msg, why);
   msg.hidden = !flat;
@@ -120,7 +122,7 @@ function redraw(): void {
 }
 /** つまみの値を読み上げに伝える */
 function markPot(): void {
-  const el = pot && figSvg().querySelector('.t5-pot');
+  const el = pot && figSvg().querySelector(POT);
   if (!pot || !el) return;
   const [lo, hi] = potRange(pot.k),
     x = Math.min(v[pot.k], hi);
@@ -459,7 +461,7 @@ fig.addEventListener('pointerdown', (e) => {
   if (b === 'trig' || b === 'rst') {
     grab = { id: e.pointerId };
     live[b] = true;
-  } else if ((e.target as Element).closest('.t5-pot') && pot) {
+  } else if ((e.target as Element).closest(POT) && pot) {
     grab = { id: e.pointerId, was: v[pot.k] };
     potTo(e);
   } else return;
@@ -495,7 +497,7 @@ const POT_KEYS: Partial<Record<string, number>> = {
 fig.addEventListener('keydown', (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
   const n = POT_KEYS[e.key];
-  if (pot && n && (e.target as Element).closest('.t5-pot')) {
+  if (pot && n && (e.target as Element).closest(POT)) {
     e.preventDefault();
     const [, hi, per] = potRange(pot.k);
     setPot(Math.min(v[pot.k], hi) + n / per);

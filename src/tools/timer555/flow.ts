@@ -2,8 +2,9 @@
  * 平面の回路図の動き: 配線と部品を電圧の色で塗り、電流を黄色い粒で流す。
  * 粒は経路の電流を線分ごとに足した値で動き、速さは電流の大きさで決まる（pxPerSec）
  */
+
+import { GAP, segments } from '@lib/circuit/board/segments';
 import { DotRun, flowSpeed, NetColors } from '@lib/circuit/flow';
-import { GAP, segments } from './board/segments';
 import type { State } from './circuits';
 import type { Drawing } from './schematic';
 

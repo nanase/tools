@@ -1,8 +1,8 @@
 /** 楽器の全体の立体: 板・共鳴管・台・ばち。x は低い音から高い音へ、y は上、z は手前 [mm] */
+import { dirOf, ident, look, type M4, move, mul, norm, type P3, persp, Solid } from '@lib/gfx/solid';
 import { isBlack } from '@lib/music/note';
 import { at, type MatId, NE } from './bar';
 import { type Bar, barOf, type Kind, type KindId, whites } from './kinds';
-import { dirOf, ident, look, type M4, move, mul, norm, type P3, persp, Solid } from './solid';
 import { type Mat, type Part, StageGL } from './stage-gl';
 import type { Mallet } from './tone';
 

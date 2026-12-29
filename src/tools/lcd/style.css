@@ -1,0 +1,45 @@
+/* 液晶。図は配色の設定に関わらず暗い */
+.lcd-main .pha{flex-wrap:wrap}
+#lcd-figs{container-type:inline-size;background:#0b0e12;color:var(--vf-ink)}
+.lcd-fig{position:relative;height:min(580px,64vh);min-height:440px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.lcd-fig[hidden],.lcd-film[hidden],.lcd-ctl[hidden]{display:none}
+.lcd-fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lcd-film{position:relative}
+#lcd-film-fig{height:min(500px,50vh);min-height:400px}
+#lcd-film-lens{display:block;width:100%;height:154px;border-top:1px solid #262d34}
+.lcd-hit{position:absolute;inset:0;touch-action:pan-y;outline-offset:-3px}
+.lcd-hit:focus-visible{outline:2px solid var(--rail-focus)}
+#lcd-zoom-hit{cursor:crosshair}
+#lcd-zoom-hit[data-t="turn"],.lcd-hit[data-z="move"]{cursor:grab}
+.lcd-hit:is([data-t="note"],[data-z="note"]){cursor:pointer}
+.lcd-hit[data-z="turn"]{cursor:crosshair}
+#lcd-figs .busy-mark{--surface:var(--vf-field);--ink-2:var(--vf-ink-2)}
+.nogl :is(canvas,.lcd-hit,.fnote){visibility:hidden}
+.lcd-msg{position:absolute;inset:0;z-index:2;display:grid;place-items:center;margin:0;padding:0 20px;text-align:center;background:rgb(10 15 24/.78);color:var(--vf-msg-ink);pointer-events:none}
+.lcd-msg[hidden]{display:none}
+
+/* 図の下の操作 */
+.lcd-bar{display:flex;flex-wrap:wrap;gap:6px 26px;padding:12px 0 2px;font-size:14px}
+.lcd-ctl{display:flex;align-items:center;gap:10px;min-height:44px}
+.lcd-ctl .sl{width:200px}
+.lcd-long .sl{width:340px}
+.lcd-ctl output{min-width:4.6em;font:500 15px/1 var(--mono);font-variant-numeric:tabular-nums}
+.lcd-parts{flex-wrap:wrap;gap:8px 10px}
+
+@media (--max-760){
+  .lcd-fig{height:500px}
+  #lcd-film-fig{height:350px;min-height:0}
+  .lcd-ctl{flex:1 1 100%}
+  .lcd-ctl .sl{flex:1;width:auto}
+  .lcd-ctl label{min-width:2.4em}
+  .lcd-parts .tg{min-height:44px}
+}
+/* 偏光板の図では、解説が下に来る幅（figure-notes.css と同じ）のとき、拡大図のさらに下に出す。写真と拡大図を隠さない */
+@container (width < 860px){
+  .lcd-film:has(.fnote-box:not([hidden])){padding-bottom:142px}
+  .lcd-film .fnote-box{left:0;right:0;bottom:0;height:142px;border-width:1px 0 0;border-radius:0}
+}
+
+#lcd-how canvas{aspect-ratio:172/104}
+/* 狭い画面では列を縮めず、横にスクロールさせる */
+.lcd-modes{white-space:nowrap}

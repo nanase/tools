@@ -20,13 +20,14 @@ export interface RigOptions {
   lost(): void;
   /** WebGL2 が使えない */
   fail(e: unknown): void;
-  /** つまみをつかんだ指を、2 本目の指が来たので拡大に使う。つまみをやめる */
-  yield(): void;
+  /** つまみをつかんだ指を、2 本目の指が来たので拡大に使う。つまみをやめる。視点を固定した図では呼ばない */
+  yield?(): void;
 }
 
 export class Rig {
   readonly svg: SVGSVGElement;
-  private readonly view: View;
+  /** 視点。図に重ねる絵の位置を求めるのにも使う */
+  readonly view: View;
   private readonly stage: Stage;
   private scene: Scene | null = null;
   private shape = '';
@@ -35,50 +36,32 @@ export class Rig {
   /** 画面の中にあるか */
   private seen = true;
 
-  /** box の中身は Schematic.astro が出す */
+  /** box の中身は components/CircuitBoard.astro が出す */
   constructor(box: HTMLElement, frame: Frame, on: RigOptions) {
-    const cv = $<HTMLCanvasElement>('.t5-gl', box),
-      hint = $('.t5-hint', box),
-      bar = $('.t5-vb', box),
-      back = $<HTMLButtonElement>('.t5-back', bar);
-    this.svg = $<SVGSVGElement>('svg.t5-hits', box);
+    const cv = $<HTMLCanvasElement>('.cb-gl', box),
+      bar = 'fixed' in box.dataset ? null : $('.cb-vb', box);
+    this.svg = $<SVGSVGElement>('svg.cb-hits', box);
     this.view = new View(frame);
     new ResizeObserver(([e]) => {
-      const { width, height } = e.contentRect,
-        { f } = this.view;
-      this.view.aspect(width, height);
-      this.svg.setAttribute('viewBox', `0 0 ${2 * f.hw} ${2 * f.hh}`);
+      this.view.aspect(e.contentRect.width, e.contentRect.height);
+      this.sizeHits();
     }).observe(box);
-    this.stage = new Stage(cv, $<HTMLCanvasElement>('.t5-txt', box), this.view, bar, on.speed);
-    this.view.onChange = () => {
-      const { moved } = this.view;
-      /* 押したボタンが消えるときは、フォーカスを図へ移す */
-      if (!moved && document.activeElement === back) this.svg.focus({ preventScroll: true });
-      back.disabled = !moved;
-      if (moved) hint.classList.add('t5-off');
-    };
-    bar.addEventListener('click', (e) => {
-      const z = (e.target as Element).closest('button')?.dataset.z;
-      if (z == null) return;
-      if (z) this.view.scale(+z);
-      else this.view.home();
-    });
-    bindView(this.svg, this.view, {
-      own: (e) => {
-        const h = (e.target as Element).closest('.t5-hit');
-        return h && (h.matches('.t5-pot') ? 'slide' : 'press');
-      },
-      yield: () => on.yield(),
-    });
+    this.stage = new Stage(cv, $<HTMLCanvasElement>('.cb-txt', box), this.view, bar, on.speed);
+    if (bar) this.free(box, bar, on);
     new IntersectionObserver((es) => {
       this.seen = (es.at(-1) as IntersectionObserverEntry).isIntersecting;
     }).observe(box);
     const start = () =>
       this.stage.init().then(
         (ok) => {
-          if (ok) on.ready();
+          if (!ok) return;
+          box.classList.remove('cb-wait');
+          on.ready();
         },
-        (e) => on.fail(e),
+        (e) => {
+          box.classList.remove('cb-wait');
+          on.fail(e);
+        },
       );
     onContextLoss(cv, {
       lost: () => {
@@ -90,18 +73,56 @@ export class Rig {
     void start();
   }
 
-  /** 図を差し替える。shape は部品の形を決める値で、前と同じなら形を作り直さない（make の引数が真になる） */
-  show(shape: string, make: (keep: boolean) => Scene): void {
+  /** 視点の操作とボタンをつなぐ */
+  private free(box: HTMLElement, bar: HTMLElement, on: RigOptions): void {
+    const hint = $('.cb-hint', box),
+      back = $<HTMLButtonElement>('.cb-back', bar);
+    this.view.onChange = () => {
+      const { moved } = this.view;
+      /* 押したボタンが消えるときは、フォーカスを図へ移す */
+      if (!moved && document.activeElement === back) this.svg.focus({ preventScroll: true });
+      back.disabled = !moved;
+      if (moved) hint.classList.add('cb-off');
+    };
+    bar.addEventListener('click', (e) => {
+      const z = (e.target as Element).closest('button')?.dataset.z;
+      if (z == null) return;
+      if (z) this.view.scale(+z);
+      else this.view.home();
+    });
+    bindView(this.svg, this.view, {
+      own: (e) => {
+        const h = (e.target as Element).closest('.cb-hit');
+        return h && (h.matches('.cb-pot') ? 'slide' : 'press');
+      },
+      yield: () => on.yield?.(),
+    });
+  }
+
+  private sizeHits(): void {
+    const { f } = this.view;
+    this.svg.setAttribute('viewBox', `0 0 ${2 * f.hw} ${2 * f.hh}`);
+  }
+  /** 図に入れる範囲を替える */
+  frame(f: Frame): void {
+    this.view.reframe(f);
+    this.sizeHits();
+  }
+  /**
+   * 図を差し替える。shape は部品の形を決める値で、前と同じなら形を作り直さない（make の引数が真になる）。
+   * flow なら、形を作り直しても、通り道の線分の数が前と同じ間は粒の位置を引き継ぐ
+   */
+  show(shape: string, make: (keep: boolean) => Scene, flow = false): void {
     const keep = shape === this.shape;
     this.shape = shape;
     this.scene = make(keep);
-    this.stage.set(this.scene);
+    this.stage.set(this.scene, flow);
     if (keep) return;
     this.zones.length = 0;
     this.svg.innerHTML = '';
     for (const h of this.scene.hits) {
       const el = svgEl('path');
-      el.setAttribute('class', h.btn ? 't5-hit' : 't5-hit t5-pot');
+      el.setAttribute('class', h.btn ? 'cb-hit' : 'cb-hit cb-pot');
       if (h.btn) el.dataset.btn = h.btn;
       el.setAttribute('tabindex', '0');
       el.setAttribute('role', h.btn ? 'button' : 'slider');
