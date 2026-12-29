@@ -215,14 +215,16 @@ const F3: HowFig = {
   dur: 3.6,
   draw(c, k) {
     orbit(c, k, false);
-    text(c, '約 42 km/s', 166, 16, C.ink, 'right');
+    text(c, '太陽から見て', 166, 14, C.dim, 'right');
+    text(c, '約 42 km/s', 166, 29, C.ink, 'right');
   },
 };
 const F4: HowFig = {
   dur: 3.6,
   draw(c, k) {
     orbit(c, k, true);
-    text(c, 'ほぼ 0', 166, 30, C.ink, 'right');
+    text(c, '太陽から見て', 166, 14, C.dim, 'right');
+    text(c, 'ほぼ 0', 166, 29, C.ink, 'right');
   },
 };
 

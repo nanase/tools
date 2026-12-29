@@ -29,7 +29,7 @@ const KEYS = [
 ] as const;
 ---
 <ToolLayout id="cosmic-velocity" note="地球の画像: NASA Visible Earth（Blue Marble・Earth's City Lights、パブリックドメイン）· 恒星の位置と距離: Hipparcos（van Leeuwen 2007）· 天体の値: NASA NSSDCA">
-  <Fragment slot="desc">大砲の弾は、第一宇宙速度で地球を回り、第二で地球から、第三で太陽系から、第四で銀河系から離れます。「全方向」では、同じ速さでも打ち出す向きによって行き先が変わることを確かめられます。</Fragment>
+  <Fragment slot="desc">大砲の弾は第一宇宙速度で水平に打つと地球を回ります。第二では地球から、第三では太陽系から、第四では銀河系から離れます。「全方向」では、同じ速さでも打ち出す向きによって行き先が変わることを確かめられます。</Fragment>
   <div class="tgrid">
     <Panel hid="hd-uv" title="打ち出し" class="uv-main" fixed>
       <button slot="help" type="button" class="qbtn" id="uv-q" aria-expanded="false" aria-controls="uv-tip" aria-label="速さの前提" title="速さの前提">?</button>
@@ -57,7 +57,7 @@ const KEYS = [
           <h3>重力の坂<button type="button" class="qbtn" id="uv-hq" aria-expanded="false" aria-controls="uv-htip" aria-label="重力の坂の見方" title="重力の坂の見方">?</button></h3>
         </div>
       </div>
-      <p class="desc" id="uv-htip" role="tooltip" hidden>坂の高さはそこまで上るのに必要な打ち出しの速さです。横は距離で、左から順に地球・太陽・銀河系の中心から測ります。黄色の破線は真上に打ち出したときに届く高さです。</p>
+      <p class="desc" id="uv-htip" role="tooltip" hidden>坂の高さはそこまで上るのに必要な打ち出しの速さです。横は距離で、左から順に地球・太陽・銀河系の中心から測ります。真上に打った弾は黄色の破線が坂と交わる所まで届きます。</p>
       <div class="uv-fan edge edge-t" data-mode="all" hidden>
         {PANES.map(([id, name, note], i) => (
           <button type="button" class="uv-pane" aria-pressed={i ? 'false' : 'true'}>

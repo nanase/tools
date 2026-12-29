@@ -148,7 +148,7 @@ export class Stage {
   resize(w: number, h: number): void {
     const { cam } = this.sim,
       small = w < 620;
-    if (cam.w !== w || cam.h !== h) cam.resize(w, h, { l: 0, r: small ? 40 : 60, t: small ? 48 : 50, b: 0 });
+    if (cam.w !== w || cam.h !== h) cam.resize(w, h, { l: 0, r: small ? 58 : 60, t: small ? 48 : 50, b: 0 });
   }
 
   advance(dt: number): void {
