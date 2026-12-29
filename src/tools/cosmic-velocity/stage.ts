@@ -9,7 +9,7 @@ import { drawCannon, drawSmoke, drawTower } from './cannon';
 import { heading, type Way } from './climb';
 import { type Ball, Overlay } from './overlay';
 import { BARREL, Sim } from './sim';
-import { AU, E_DIR, earthAt, KPC, LY, PIVOT, R_E, SUN_DIR } from './space';
+import { AU, CENTER, E_DIR, earthAt, KPC, LY, PIVOT, R_E, SUN_DIR } from './space';
 import { barrel, type End, type Site, siteFor, Track } from './track';
 import { add, dot, len, mix, smoothLog, unit, type V } from './vec';
 
@@ -259,6 +259,9 @@ export class Stage {
       [x, y] = cam.project(sun),
       { track, t } = this.sim;
     if (far > 0.02) {
+      /* 明るい中心に名前を重ねない */
+      const [cx, cy] = cam.project(CENTER);
+      if (far > 0.5) o.labels.point(cx, cy, Math.max(7, ((1.2 * KPC) / s) * cam.half));
       o.dot(x, y, 3, '#ffd98a', far);
       o.labels.point(x, y, 4);
       const ball = track && cam.project(track.at(t));
