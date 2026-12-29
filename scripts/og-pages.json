@@ -125,6 +125,7 @@
   "milky-way-center": { "hues": ["orange", "yellow"], "html": "5ad11632accf3c2e", "png": "c94dcd204361f519" },
   "tide": { "hues": ["orange", "yellow"], "html": "88cced84020609f9", "png": "5f6decfc27df6945" },
   "n-body": { "hues": ["yellow", "cyan"], "html": "f374f8cfdf2ea964", "png": "343aca39d17a8f7f" },
+  "cosmic-velocity": { "hues": ["cyan", "yellow"], "html": "3186ec70ccfb16aa", "png": "7bde67876fa4f6b7" },
   "maxwell-demon": { "hues": ["cyan", "yellow"], "html": "edec3eac89df407c", "png": "896945ead8f4a557" },
   "nuclide-chart": { "hues": ["orange", "yellow"], "html": "1a0c35ab3b343240", "png": "9cd6f97010512ed3" },
   "snow-crystal": { "hues": ["cyan", "yellow"], "html": "8a6c0128ed2be9f3", "png": "2d89e2004cc6712d" },
