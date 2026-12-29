@@ -28,6 +28,7 @@ import { type Block, freezeDate, type PcmDump, seedRandom, tap, tapProcessor } f
 import { launchHeadless } from './headless';
 import { cdp } from './lib/cdp';
 import { failUsage, needDevServer, needEmptyDir, takeFlag, takeOpt } from './lib/cli';
+import { endIfArgsOnly } from './lib/heavy-lock';
 import { integrated } from './loudness-meter';
 import { SCENES } from './loudness-scenes';
 
@@ -78,6 +79,7 @@ const baseScenes: string[] = saving ? [] : JSON.parse(readFileSync(join(dir, 'sc
 for (const p of args) if (!saving && !baseScenes.includes(p)) usage(`${p} の記録が保存先にありません`);
 const scenes = args.length ? args : saving ? Object.keys(SCENES) : baseScenes.filter((p) => SCENES[p]);
 await needDevServer(base);
+endIfArgsOnly();
 
 /* ---------- 記録する ---------- */
 const { port, close } = launchHeadless('audio-golden', [

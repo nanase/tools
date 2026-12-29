@@ -88,6 +88,7 @@
 | `src/lib/street/` | ラウンドアバウトと信号つき交差点の立体図。WebGL2 の描画（`scene-gl.ts`）・視点の操作（`view.ts`）・図の上の表示の位置（`overlay.ts`）・色（`colors.css`） |
 | `src/lib/circuit/board/` | 立体の回路図（[circuit-board.md](circuit-board.md)） |
 | `src/lib/audio/struck-sound.ts`・`src/lib/music/struck-player.ts`・`src/lib/gfx/solid.ts` | 木琴と鉄琴とチューブラーベルが共有する、叩いて鳴らす楽器の部品。音の再生と残響（`StruckSound`）・曲の演奏の予約（`StruckPlayer`）・立体の部品の形と行列（`Solid`） |
+| `src/lib/street/car-geo.ts`・`car-mesh.ts` | ABS とカーブと緩和曲線の車の形（車体・車輪） |
 | `src/tools/<id>/` | そのページだけの部品。エントリポイントの `client.ts`、`params.ts`、`style.css`、`Theory.astro`、`Schematic.astro` など |
 | `src/pages/<id>.astro` | `ToolLayout` の中に部品を並べ、`<script>` で `tools/<id>/client` を読み込む |
 | `src/gallery/` | 部品の見本のページ。公開するサイトには含まれない（[DEVELOPMENT.md](../DEVELOPMENT.md#部品の見本)） |

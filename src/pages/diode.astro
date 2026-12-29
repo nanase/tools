@@ -1,0 +1,93 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import CircuitBoard from '@components/CircuitBoard.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/diode/style.css';
+import { HOW } from '../tools/diode/how';
+import { DEMO_ITEMS, KIND_ITEMS, P } from '../tools/diode/params';
+import Theory from '../tools/diode/Theory.astro';
+
+const playIcon =
+  '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg>';
+const YN = [
+  ['0', 'なし'],
+  ['1', 'あり'],
+] as const;
+---
+<ToolLayout id="diode" note="電子と正孔の数・大きさ・速さは実際と異なります。チップは見やすいように厚く描いています。">
+  <Fragment slot="desc">電流を一方向にだけ流すしくみを確かめます。</Fragment>
+
+  <div class="tgrid" id="diode">
+    <Panel hid="hd-fig" title="部品と回路" fixed>
+      <div slot="aux" class="cb-bar">
+        <Seg id="dio-scene" label="場面" nosave choices={[['in', '中を見る'], ['ci', '回路例']]} value="in" />
+        <PickMenu id="dio-kind" label="ダイオードの種類" text="整流用" items={KIND_ITEMS} value="pn" />
+        <PickMenu id="dio-demo" label="回路例" items={DEMO_ITEMS} value="br" />
+      </div>
+      <div class="dio-fig edge edge-t" id="dio-fig">
+        <CircuitBoard id="dio-rig" label="回路図。配線の色は電圧、黄色い粒は電流"><p class="dio-msg" id="dio-msg" hidden></p></CircuitBoard>
+        <canvas class="dio-over" id="dio-cv" aria-hidden="true"></canvas>
+      </div>
+      <div class="dio-tp" id="dio-tp" hidden>
+        <button type="button" class="tp-pp on" id="dio-pp" title="一時停止" aria-label="一時停止" set:html={playIcon} />
+        <span class="dio-rate" id="dio-rate"></span>
+      </div>
+      <p class="dio-lg" id="dio-lg">
+        <span class="dio-vn">電圧 <span id="dio-v0"></span><i class="dio-v"></i><span id="dio-v1"></span></span>
+        <span data-in="i"><i class="dio-i"></i>電流</span>
+        <span data-in="e"><i class="dio-e"></i>電子</span>
+        <span data-in="h"><i class="dio-h"></i>正孔</span>
+        <span data-in="n"><i class="dio-n"></i>動けないイオン</span>
+        <span data-in="x"><svg class="dio-x" viewBox="0 0 20 8" aria-hidden="true"><path d="M1 4q2.2-6 4.5 0t4.5 0 4.5 0 4.5 0"/></svg>光</span>
+        <span data-in="d">ダイオードを押すと向きが反転</span>
+        <a class="dio-led" data-in="led" href="../led/">光るダイオードは「LED」へ</a>
+      </p>
+      <div class="ptab dio-tab">
+        <ParamRow d={P.lux} />
+        <ParamRow d={P.e} />
+        <ParamRow d={P.vr} />
+        <ParamRow d={P.vin} />
+        <ParamRow d={P.amp} />
+        <ParamRow d={P.vt} />
+        <ChoiceRow k="src" name="電源の種類" sub="交流は 50 Hz" choices={[['dc', '直流'], ['ac', '交流']]} value="dc" />
+        <ChoiceRow k="cap" name="コンデンサ" sub="電球と並列につなぎ、電圧の波を小さくする" choices={YN} value="0" />
+        <ChoiceRow k="pole" name="電池の向き" choices={[['ok', '正しい'], ['rev', '逆']]} value="ok" />
+        <ChoiceRow k="sw" name="スイッチ" sub="火花が飛ぶ間はさらに遅く再生" choices={[['0', '切'], ['1', '入']]} value="1" />
+        <ChoiceRow k="has" name="ダイオード" choices={YN} value="1" />
+        <ChoiceRow k="wave" name="入力の変動" sub="±2.5 V" choices={YN} value="1" />
+        <ChoiceRow k="load" name="電球" choices={YN} value="1" />
+      </div>
+    </Panel>
+
+    <div class="dio-two">
+      <Panel hid="hd-iv" title="電圧と電流">
+        <div class="scope dio-plot"><canvas id="dio-iv" role="img" aria-label="電圧と電流のグラフ"></canvas></div>
+        <p class="dio-key" id="dio-k-iv"></p>
+      </Panel>
+      <Panel hid="hd-wv" title="電源と電球の電圧">
+        <div class="scope dio-plot"><canvas id="dio-wv" role="img" aria-label="電源と電球の電圧のグラフ"></canvas></div>
+        <p class="dio-key" id="dio-k-wv"></p>
+      </Panel>
+    </div>
+
+    <Panel hid="hd-how" title="しくみ" class="dio-how">
+      <HowSteps steps={HOW} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/diode/client';
+    </script>
+  </Fragment>
+</ToolLayout>

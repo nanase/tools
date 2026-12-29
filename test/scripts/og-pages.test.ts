@@ -1,8 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { artCss, H, type Hue, hueOf, isFresh, type OgRecord, pickHues, W } from '../../scripts/lib/og-page';
+import { artCss, H, type Hue, hueOf, isFresh, type OgRecord, pickHues, scaleDots, W } from '../../scripts/lib/og-page';
 import record from '../../scripts/og-pages.json';
 import { TOOLS } from '../../src/data/tools';
+import { serverRack } from '../../src/lib/cards/shared/server-rack';
 
 const DIR = new URL('../../public/og/', import.meta.url),
   site = readFileSync(new URL('../../src/styles/site.css', import.meta.url), 'utf8');
@@ -47,6 +48,15 @@ describe('site.css から取り出す図柄の色', () => {
   });
   it('図柄が使う色を変えると変わる', () => {
     expect(css('--ch1:#f2c230', '--ch1:#ffffff')).not.toBe(artCss(site, 1, ''));
+  });
+  it('図柄に太さを直接書いた点は、線と同じ倍率で大きくする', () => {
+    const lit = serverRack(93, 2, 25, 42, 6, () => true);
+    expect(lit).toContain('stroke-width:3"');
+    expect(scaleDots(lit, 2.65)).toBe(lit.replace('stroke-width:3"', 'stroke-width:7.95"'));
+  });
+  it('点でない線の太さは変えない', () => {
+    const line = '<path class="b" d="M1 2h.01L3 4" style="stroke-width:2.6"/>';
+    expect(scaleDots(line, 2.65)).toBe(line);
   });
 });
 

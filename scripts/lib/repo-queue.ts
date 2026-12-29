@@ -1,5 +1,5 @@
 /**
- * リポジトリで共有するロック（scripts/lib/repo-lock.ts）を、来た順に取る。scripts/local-checks.ts が使う。
+ * リポジトリで共有するロック（scripts/lib/repo-lock.ts）を、来た順に取る。scripts/lib/heavy-lock.ts が使う。
  * - 待ち手は <ロック>.queue/ に「来た時刻-PID」の順番待ちファイルを置き、古いものから順に取る
  * - 同時に 1 つしか取らないことは、ロックの側で守る。順番待ちファイルは順番を決めるだけ
  * - 順番待ちファイルを置かずに tryLock で取る相手（以前のバージョンの local-checks）は、順番を守らない
@@ -9,10 +9,10 @@
  *
  * repo-lock.ts は崩れの検査の道具（scripts/layout.ts）も読むので、変えると全ページの検査が要る。そのため別のファイルに置く
  */
-import { mkdirSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { alive, holder, tryLock } from './repo-lock';
 
-/** この時間、更新のない順番待ちファイルは飛ばす [ms]。待ち手が見に来る間隔（scripts/local-checks.ts の WAIT_MS）より十分に長くする */
+/** この時間、更新のない順番待ちファイルは飛ばす [ms]。待ち手が見に来る間隔（scripts/lib/heavy-lock.ts の POLL_MS）より十分に長くする */
 const STALE_MS = 60_000;
 
 /** 順番待ちの様子 */
@@ -60,4 +60,12 @@ export function tryLockInOrder(
   if (other !== null) return { holder: other, ahead: 0 };
   for (const t of tickets) if (t.pid === pid) rmSync(`${queue}/${t.name}`, { force: true });
   return null;
+}
+
+/** 待っている pid の順番待ちファイルを、列の先頭へ移す。いまの持ち主が外した後、次に取れるようになる */
+export function toFront(dir: string, pid: number): void {
+  const queue = `${dir}.queue`;
+  if (!existsSync(queue)) return;
+  for (const name of readdirSync(queue))
+    if (name.endsWith(`-${pid}`)) renameSync(`${queue}/${name}`, `${queue}/0-${pid}`);
 }

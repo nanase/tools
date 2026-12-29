@@ -59,6 +59,7 @@ put(['waveform'], { click: ['#wf-pp'], dur: 20 });
 put(['audio-corruption'], { click: ['#auc-play'], dur: 15 });
 put(['cd'], { click: ['#cd-snd'], dur: 30 });
 put(['speaker'], { click: ['#spk-on'], dur: 30 });
+put(['microphone'], { click: ['#mph-on'], dur: 30 });
 put(['game-sound'], { click: ['#tp-pp'], dur: 30 });
 put(['fm-radio'], { click: ['#fr-pp'], dur: 30 });
 put(['am-radio'], { click: ['#am-pp'], dur: 30 });
@@ -66,6 +67,7 @@ put(['record'], { click: ['#rd-play'], dur: 30 });
 put(['cassette-tape'], { click: ['#cas-play'], dur: 30 });
 put(['movable-bridge'], { click: ['#mvb-call'], dur: 14 });
 put(['level-crossing'], { click: ['#lxg-snd', '#lxg-call'], dur: 40 });
+put(['road-curve'], { click: ['#rdc-snd'], dur: 24 });
 /* コード進行のページで MIDI ファイル（FMシンセサイザの同梱曲。開発サーバでだけ取れる）を開いて鳴らす */
 const openMidi = (f: string, band: boolean) =>
   `(async () => { const r = await fetch('/tools/src/tools/fm-synthesizer/songs/${f}'); if (!r.ok) throw new Error('${f} が取れません');

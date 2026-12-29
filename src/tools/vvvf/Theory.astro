@@ -82,6 +82,14 @@ const fs = subRow('<mi>f</mi>', '<mi>s</mi>');
   <li>遠い車両の音は小さく、遅れて届く</li>
 </ul>
 
+<h3>ブレーキの音</h3>
+<ul class="tl">
+  <li>モータを発電機として使う電気ブレーキは停車の直前に弱まり、足りない力を空気ブレーキが補う<Cite n={24} /></li>
+  <li>空気ブレーキで車輪の踏面に制輪子を押し付けると、摩擦で振動が育ち、「キーー」と鳴ることがある。踏面ブレーキの鉄道車両の測定では 5 kHz 付近が強い<Cite n={25} /></li>
+  <li>スイッチングの音が途中で消える車種は、残りを空気ブレーキだけで止まる</li>
+  <li>惰行のまま止まるときは、ブレーキの音は鳴らない</li>
+</ul>
+
 <h3>車種</h3>
 <ul class="tl">
   <li>東急 5000系: 日立の IGBT。2011 年度以降の装置はスペクトラム拡散で磁励音が静か<Cite n={8} /></li>
@@ -123,6 +131,14 @@ const fs = subRow('<mi>f</mi>', '<mi>s</mi>');
   <li>阪急 8300系の推定値は装置を日立としているが、諸元の出典では東洋電機製造なので、こちらを採用する</li>
   <li>車内の機器の音は、電源装置の 120 Hz と 60 Hz のうなりに空調の送風音を加えて作る。停車中の新幹線の車内の録音のピークと帯域に合わせたもので、通勤電車の装置とは異なる可能性がある<Cite n={22} /></li>
   <li>機器の音の大きさは東京の地下鉄の車内の録音に合わせ、停車中の音を電気ブレーキ中より 11〜13 dB 小さくする。運転を始めると鳴り、緊急停止で消える<Cite n={23} /></li>
+  <li>ブレーキの音は「キーー」という鳴きだけで、揺れる正弦波から計算する。録音は解析だけに使う</li>
+  <li>電気ブレーキは切れる速度の 3 km/h 上から弱める。阪神 5500系と名古屋市営 6000形の録音で、インバータの音が 0.6〜1 秒かけて小さくなることに合わせた。弱まり方の曲線は仮定する<Fragment set:html={`${cite(29)}${cite(30)}`} /></li>
+  <li>停止まで電気ブレーキが働く東急 5000系と E233系では、鳴きをほかの車種より約 4 dB 小さくする（仮定）</li>
+  <li>鳴きの高さは 5.0〜5.4 kHz と 6.1 kHz とする。ポーランド・トロント・モントリオールの録音で 5.0〜5.2 kHz 付近にあり、幅・揺れ・立ち上がりはポーランドの電車の車内の録音に合わせた<Fragment set:html={`${cite(26)}${cite(27)}${cite(28)}`} /></li>
+  <li>日本の通勤電車で鳴きを測った資料は見つからなかったので、実車の高さとは異なる可能性がある。どの車種でも同じ高さで鳴らす</li>
+  <li>ポーランドの録音では停車の約 8 秒前から鳴り、停車の約 2 秒前までに 10〜12 dB 大きくなる。これに合わせて小さく鳴き始め、遅くなるほど大きくする<Cite n={26} /></li>
+  <li>録音に速度の記録はないので、鳴き始める速度は 3 段で 12 km/h、1 段で 9.6 km/h と仮定する。電気ブレーキが弱まる前から、空気ブレーキも軽く掛かっているとみなす</li>
+  <li>実車は鳴かないことも多いが、このツールでは毎回鳴らす</li>
   <li>反響の値は実測ではない。地上は残響時間 0.45 秒、トンネルは 2.4 秒で、トンネルでは走行音を 1.35 倍にする</li>
   <li>VVVF の反響はスイッチングの音だけに付け、残響時間は 0.5 秒。実車の音が急に出たり消えたりしないのは反響のためという仮説によるもので、実測ではない。「強い」は直接音 0.6 倍・反響 0.9 倍、「弱い」は 0.85 倍・0.5 倍</li>
   <li>ステレオは 2 台のインバータの音を左右に振り分け、継ぎ目の音を席より前（左）から後ろ（右）へ移動する。遠い音ほど中央に近づける</li>
@@ -157,4 +173,11 @@ const fs = subRow('<mi>f</mi>', '<mi>s</mi>');
   <Ref for="名古屋市営 6000形の装置と諸元">「名古屋市交通局6000形電車」、Wikipedia、<a href="https://ja.wikipedia.org/wiki/名古屋市交通局6000形電車">ja.wikipedia.org</a></Ref>
   <Ref for="車内の機器の音の解析に使った録音">KoimeMatsuchiya, “Shinkansen Hikari Green Car Interior Ambience Stopped”, Freesound（CC0）, <a href="https://freesound.org/s/872230/">freesound.org/s/872230</a>。解析にだけ使い、音は含めていない</Ref>
   <Ref for="停車中の音の大きさの解析に使った録音">florianreichelt, “ambience noises of a metro train in tokyo while driving”, Freesound（CC0）, <a href="https://freesound.org/s/440602/">freesound.org/s/440602</a>。解析にだけ使い、音は含めていない</Ref>
+  <Ref for="電気ブレーキと空気ブレーキの切り替え">三菱電機「電気車用ブレーキ装置」、特開平2-146903、1990、<a href="https://patents.google.com/patent/JPH02146903A/ja">patents.google.com</a></Ref>
+  <Ref for="踏面ブレーキの鳴きの高さ">G. Brown, R. Emslie, D. Hanson, P. Walsh, S. Grobler, and N. Broner, “The Design of a Constrained layer Damping Solution for Rail Car Brake Squeal,” <i>Acoustics 2008</i>, Geelong, Australia, 2008, <a href="https://acoustics.asn.au/conference_proceedings/AAS2008/papers/p69.pdf">acoustics.asn.au</a></Ref>
+  <Ref for="鳴きの解析に使った電車の車内の録音（ポーランド）">be_a_hero_not_a_patriot, “train, int, commuter, EN57AKM, ride, passengers talking, wheels clank, squeal braking to stop, idle, Poland.wav”, Freesound（CC0）, <a href="https://freesound.org/s/430996/">freesound.org/s/430996</a>。解析にだけ使い、音は含めていない</Ref>
+  <Ref for="鳴きの高さの比較に使った録音（トロントの地下鉄）">TRP, “220919 TTC subway, arrives brake squeals announcements tracks doors moving train, R-07 Toronto”, Freesound（CC0）, <a href="https://freesound.org/s/717593/">freesound.org/s/717593</a>。解析にだけ使い、音は含めていない</Ref>
+  <Ref for="鳴きの高さの比較に使った録音（モントリオールの地下鉄）">kyles, “metro subway Montreal arrive and stop brake squeal”, Freesound（CC0）, <a href="https://freesound.org/s/450888/">freesound.org/s/450888</a>。解析にだけ使い、音は含めていない</Ref>
+  <Ref for="電気ブレーキの切れ方の解析に使った録音（阪神 5500系）">Jr223, “Hanshin-5500.ogg”, Wikimedia Commons（CC BY-SA 3.0）, <a href="https://commons.wikimedia.org/wiki/File:Hanshin-5500.ogg">commons.wikimedia.org</a>。解析にだけ使い、音は含めていない</Ref>
+  <Ref for="電気ブレーキの切れ方の解析に使った録音（名古屋市営 6000形）">Koki i9,「名古屋市交通局6000形未更新車(丸の内⇒久屋大通).ogg」, Wikimedia Commons（CC BY-SA 4.0）, <a href="https://commons.wikimedia.org/wiki/File:名古屋市交通局6000形未更新車(丸の内⇒久屋大通).ogg">commons.wikimedia.org</a>。解析にだけ使い、音は含めていない</Ref>
 </Refs>

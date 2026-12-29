@@ -105,6 +105,18 @@ export function artFrames(t: Tool): string[] {
   });
 }
 
+/** 共有の画像の線の太さの倍率 */
+const SCALE = 2.65;
+/**
+ * 図柄に太さを直接書いた点（長さのない線だけのパス）を、線と同じ倍率で大きくする。
+ * 線の太さは図柄の拡大に付いてこず、CSS の太さだけを artCss で直しているため
+ */
+export const scaleDots = (art: string, scale: number): string =>
+  art.replace(
+    /(<path class="[^"]*" d="(?:M[\d.-]+ [\d.-]+h\.01)+" style="[^"]*stroke-width:)([\d.]+)/g,
+    (_, head, w) => head + Math.round(Number(w) * scale * 100) / 100,
+  );
+
 /**
  * site.css から、暗い配色の変数と図柄の規則を取り出す。scale は線の太さの倍率。
  * 変数は、図柄の規則と body（図柄と配置）が使うものだけにする。画像に関係のない色を変えても、画像が古くならないようにするため
@@ -145,6 +157,19 @@ const BREAKS: Record<string, string[]> = {
   ノイズジェネレータ: ['ノイズ', 'ジェネレータ'],
   フォーカシングマスク: ['フォーカシング', 'マスク'],
 };
+
+/** ブラウザの折り返しが語の途中になる説明の、折ってよい所。ページ名ごとに並べ、つなぐと説明と同じになる。並べた所だけで折る */
+const TEXT_BREAKS: Record<string, string[]> = {
+  ダイオード: ['電流を', '一方向にだけ', '流す', 'しくみを', '確かめます'],
+};
+
+/** 説明の段落 */
+function textHtml(t: Tool): string {
+  const parts = TEXT_BREAKS[t.t];
+  if (!parts) return `<p>${esc(t.d)}</p>`;
+  if (parts.join('') !== t.d) throw new Error(`${t.t} の TEXT_BREAKS が説明と違う`);
+  return `<p style="word-break:keep-all">${parts.map(esc).join('<wbr>')}</p>`;
+}
 
 /**
  * ページの中で動かす。ページ名を語の切れ目だけで折り、いちばん長い語が入るまで文字を縮める。
@@ -199,12 +224,12 @@ const LOGO =
 export function ogHtml(t: Tool, [a, b]: Hues, site: string): string {
   const breaks = BREAKS[t.t],
     frames = artFrames(t)
-      .map((s) => `<div class="scr">${s}</div>`)
+      .map((s) => `<div class="scr">${scaleDots(s, SCALE)}</div>`)
       .join('');
   const vars = `--line1:${HUES[a].line};--glow1:${HUES[a].glow};--line2:${HUES[b].line};--glow2:${HUES[b].glow}`;
   return `<!doctype html><!-- ${VERSION} --><html lang="ja"><meta charset="utf-8"><link rel="stylesheet" href="${FONT}">
-<style>${artCss(site, 2.65, LAYOUT + frames)}\n${LAYOUT}</style>
-<div class="og" style="${vars}"><div class="text"><div class="brand">${LOGO}<span>Tools + Simulators<small>nanase.cc / tools</small></span></div><h1${breaks ? ` data-breaks="${breaks.join('|')}"` : ''}>${esc(t.t)}</h1><p>${esc(t.d)}</p></div>
+<style>${artCss(site, SCALE, LAYOUT + frames)}\n${LAYOUT}</style>
+<div class="og" style="${vars}"><div class="text"><div class="brand">${LOGO}<span>Tools + Simulators<small>nanase.cc / tools</small></span></div><h1${breaks ? ` data-breaks="${breaks.join('|')}"` : ''}>${esc(t.t)}</h1>${textHtml(t)}</div>
 <div class="frames">${frames}</div></div></html>`;
 }
 

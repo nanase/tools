@@ -32,6 +32,7 @@ import * as cv from '@lib/cards/arts/cv';
 import * as cw from '@lib/cards/arts/cw';
 import * as dc from '@lib/cards/arts/dc';
 import * as dct from '@lib/cards/arts/dct';
+import * as dio from '@lib/cards/arts/dio';
 import * as dm from '@lib/cards/arts/dm';
 import * as dn from '@lib/cards/arts/dn';
 import * as dp from '@lib/cards/arts/dp';
@@ -58,6 +59,7 @@ import * as gt from '@lib/cards/arts/gt';
 import * as gy from '@lib/cards/arts/gy';
 import * as hl from '@lib/cards/arts/hl';
 import * as hp from '@lib/cards/arts/hp';
+import * as htp from '@lib/cards/arts/htp';
 import * as hw from '@lib/cards/arts/hw';
 import * as i2c from '@lib/cards/arts/i2c';
 import * as icv from '@lib/cards/arts/icv';
@@ -87,6 +89,7 @@ import * as mbx from '@lib/cards/arts/mbx';
 import * as mh from '@lib/cards/arts/mh';
 import * as mn from '@lib/cards/arts/mn';
 import * as mp3 from '@lib/cards/arts/mp3';
+import * as mph from '@lib/cards/arts/mph';
 import * as mw from '@lib/cards/arts/mw';
 import * as mxd from '@lib/cards/arts/mxd';
 import * as nav from '@lib/cards/arts/nav';
@@ -119,6 +122,7 @@ import * as qr from '@lib/cards/arts/qr';
 import * as ra from '@lib/cards/arts/ra';
 import * as rb from '@lib/cards/arts/rb';
 import * as rd from '@lib/cards/arts/rd';
+import * as rdc from '@lib/cards/arts/rdc';
 import * as rl from '@lib/cards/arts/rl';
 import * as rm from '@lib/cards/arts/rm';
 import * as rr from '@lib/cards/arts/rr';
@@ -326,6 +330,7 @@ const ARTS = {
   sk,
   wi,
   tc,
+  htp,
   ev,
   xy,
   tn,
@@ -337,6 +342,7 @@ const ARTS = {
   vc,
   bat,
   spk,
+  mph,
   ab,
   cas,
   sci,
@@ -348,6 +354,8 @@ const ARTS = {
   uar,
   tbl,
   pen,
+  dio,
+  rdc,
   ohm,
 } satisfies Record<string, ArtModule>;
 

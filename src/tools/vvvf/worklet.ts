@@ -20,6 +20,8 @@ export type VvMsg =
   | { type: 'road'; on: boolean }
   /** 走行音の音量 [dB] */
   | { type: 'roadDb'; db: number }
+  /** ブレーキの音の音量 [dB] */
+  | { type: 'brakeDb'; db: number }
   /** 継ぎ目の間隔 [m]。0 なら継ぎ目の音を出さない */
   | { type: 'rail'; len: number }
   /** 連結部寄りの席で聞くか */
@@ -76,6 +78,7 @@ registerProcessor(
         else if (m.type === 'forceMix') this.inv.forceMix = m.q;
         else if (m.type === 'road') this.inv.road = m.on;
         else if (m.type === 'roadDb') this.inv.roadLevel = dbToAmp(m.db);
+        else if (m.type === 'brakeDb') this.inv.brakeLevel = dbToAmp(m.db);
         else if (m.type === 'rail') this.inv.rail = m.len;
         else if (m.type === 'seat') this.inv.seatEnd = m.end;
         else if (m.type === 'stereo') this.inv.stereo = m.on;
