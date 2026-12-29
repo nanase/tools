@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { REDIRECTS } from '../../src/data/redirects';
+import { GROUPS, grouped, toolsIn } from '../../src/data/tool-groups';
 import { CATS, keys, TOOLS, type ToolId } from '../../src/data/tools';
 import { RELATED_MAX } from '../../src/lib/page/related';
 import { foldKey } from '../../src/lib/ui/dom';
@@ -106,5 +107,46 @@ describe('カテゴリ', () => {
         TOOLS.some((t) => t.c === c),
         c,
       ).toBe(true);
+  });
+});
+
+describe('副のカテゴリ', () => {
+  it('CATS にあり、主と重ならず、2 つまでで、同じものを 2 回書かない', () => {
+    for (const t of TOOLS) {
+      if (!t.s) continue;
+      expect([1, 2], t.id).toContain(t.s.length);
+      expect(new Set([t.c, ...t.s]).size, t.id).toBe(t.s.length + 1);
+      for (const c of t.s) expect(CATS, t.id).toContain(c);
+    }
+  });
+
+  it('検索は副のカテゴリの名前でも当たる', () => {
+    const abs = TOOLS.find((t) => t.id === 'abs');
+    expect(abs?.s).toContain('機械');
+    expect(abs && keys(abs)).toContain('機械');
+  });
+
+  it('カテゴリには主のツール、副のツールの順に並べる', () => {
+    for (const c of CATS) {
+      const list = toolsIn(TOOLS, c);
+      const first = list.findIndex((t) => t.c !== c);
+      const main = first < 0 ? list : list.slice(0, first);
+      expect(
+        main.map((t) => t.id),
+        c,
+      ).toEqual(TOOLS.filter((t) => t.c === c).map((t) => t.id));
+      for (const t of list.slice(main.length)) expect(t.s, `${c} ${t.id}`).toContain(c);
+    }
+  });
+});
+
+describe('大分類', () => {
+  it('すべてのカテゴリが 1 度ずつ、CATS と同じ順に入る', () => {
+    expect(GROUPS.flatMap((g) => g.cats)).toEqual([...CATS]);
+  });
+
+  it('どのツールも、主と副のカテゴリの数だけ並ぶ', () => {
+    const ids = grouped(CATS, TOOLS).flatMap((g) => g.cats.flatMap((c) => c.tools.map((t) => t.id)));
+    for (const t of TOOLS) expect(ids.filter((id) => id === t.id).length, t.id).toBe(1 + (t.s?.length ?? 0));
   });
 });

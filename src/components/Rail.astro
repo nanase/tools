@@ -1,4 +1,5 @@
 ---
+import { grouped } from '../data/tool-groups';
 import { CATS, href, keys, TOOLS, type ToolId } from '../data/tools';
 
 interface Props {
@@ -8,10 +9,12 @@ interface Props {
   page?: string | undefined;
 }
 const { current, page } = Astro.props;
-const groups = CATS.map((c) => [c, TOOLS.filter((t) => t.c === c)] as const);
-/** 開いたときに選んでおくカテゴリ: 今のツールのカテゴリ（トップでは先頭） */
+const groups = grouped(CATS, TOOLS);
+/** カテゴリの通し番号。ボタンとツールの節を結ぶ id に使う */
+const cats = groups.flatMap((g, gi) => g.cats.map((c, k) => ({ ...c, gi, group: g.name, first: k === 0 })));
+/** 開いたときに選んでおくカテゴリ: 今のツールの主のカテゴリ（トップでは先頭） */
 const here = TOOLS.find((t) => t.id === current)?.c;
-const sel = here ?? CATS[0];
+const sel = here ?? cats[0]?.name;
 ---
 <header class="rail">
   <div class="wrap">
@@ -48,20 +51,24 @@ const sel = here ?? CATS[0];
     </label>
     <div class="menu-body">
       <div class="menu-cats" id="menuCats" role="tablist" aria-label="カテゴリ" aria-orientation="vertical">
-        {groups.map(([c, L], i) => (
-          <button type="button" class="menu-cat" role="tab" id={`mc${i}`} aria-controls={`mp${i}`} aria-selected={c === sel ? 'true' : 'false'} tabindex={c === sel ? 0 : -1}>
-            <span class="menu-cn">{c}</span>{c === here && <span class="led on" aria-hidden="true"></span>}<span class="menu-n">{L.length}</span>
-          </button>
+        {cats.map((c, i) => (
+          <>
+            {c.first && <div class="menu-gh" id={`mg${c.gi}`} aria-hidden="true">{c.group}</div>}
+            <button type="button" class="menu-cat" role="tab" id={`mc${i}`} aria-controls={`mp${i}`} aria-describedby={`mg${c.gi}`} aria-selected={c.name === sel ? 'true' : 'false'} tabindex={c.name === sel ? 0 : -1}>
+              <span class="menu-cn">{c.name}</span>{c.name === here && <span class="led on" aria-hidden="true"></span>}<span class="menu-n">{c.tools.length}</span>
+            </button>
+          </>
         ))}
       </div>
       <div class="menu-pane" id="menuList">
-        {groups.map(([c, L], i) => (
-          <section class="menu-sec" id={`mp${i}`} role="tabpanel" aria-labelledby={`mc${i}`} hidden={c !== sel}>
-            <h2>{c}<span class="menu-n">{L.length}</span></h2>
+        {cats.map((c, i) => (
+          <section class="menu-sec" id={`mp${i}`} role="tabpanel" aria-labelledby={`mc${i}`} hidden={c.name !== sel}>
+            <h2>{c.name}<span class="menu-n">{c.tools.length}</span></h2>
             <ul>
-              {L.map(t => (
-                <li data-k={keys(t)}>
-                  <a class="menu-tile" href={href(t)} aria-current={t.id === current ? 'page' : undefined}><span class="menu-scr" data-ic={t.ic} aria-hidden="true"></span><span class="menu-tn">{t.id === current && <span class="led on" aria-hidden="true"></span>}{t.t}</span></a>
+              {/* 副のカテゴリに並べるツールは絞り込みの対象にしないので、検索文字列（data-k）を持たせない */}
+              {c.tools.map(t => (
+                <li data-k={t.c === c.name ? keys(t) : undefined}>
+                  <a class="menu-tile" href={href(t)} aria-current={t.id === current ? 'page' : undefined}><span class="menu-scr" data-ic={t.ic} aria-hidden="true"></span><span class="menu-tn">{t.id === current && <span class="led on" aria-hidden="true"></span>}{t.t}{t.c !== c.name && <span class="from">{t.c}</span>}</span></a>
                 </li>
               ))}
             </ul>

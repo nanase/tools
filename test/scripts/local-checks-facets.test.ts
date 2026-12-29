@@ -298,6 +298,14 @@ describe('絞れないときは全体に戻す', () => {
     expect(readTools(toolsTs().replace("id: 'b'", "id: 'a'"))).toBeNull();
   });
 
+  it('省いてもよい項目 s（副のカテゴリ）を読み、変えるとトップの本文と代表のページのメニュー', () => {
+    const add = edit('src/data/tools.ts', "c: 'X',\n    t: 'b の名前'", "c: 'X',\n    s: ['Y'],\n    t: 'b の名前'");
+    expect(readTools(add['src/data/tools.ts'])?.items[1]?.s).toEqual(['Y']);
+    expect(readTools(add['src/data/tools.ts'].replace("s: ['Y']", "s: 'Y'"))).toBeNull();
+    expect(body(scope(add))).toEqual(['index']);
+    expect(menu(scope(add))).toEqual(REPS);
+  });
+
   it('全ページに効く入口から一覧を読むなら、一覧はファイル全体で数える', () => {
     const odd = change({ 'scripts/layout.ts': "import { TOOLS } from '../src/data/tools';\nTOOLS;" });
     expect(groupsOf(tree(odd)).tools).toBeNull();

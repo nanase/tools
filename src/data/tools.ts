@@ -38,8 +38,10 @@ export type Cat = (typeof CATS)[number];
 /** TOOLS の 1 件。id と r の綴りは、下の ToolId と BadRef で型検査する */
 interface ToolDef {
   id: string;
-  /** カテゴリ */
+  /** 主のカテゴリ */
   c: Cat;
+  /** 副のカテゴリ。トップとメニューで、このカテゴリにも並べる。主と同じものは入れない */
+  s?: readonly [Cat] | readonly [Cat, Cat];
   t: string;
   /**
    * カードの説明。検索結果と共有の説明にも使う。
@@ -104,6 +106,7 @@ const LIST = [
   {
     id: 'kalman',
     c: '制御',
+    s: ['信号処理'],
     t: 'カルマンフィルタ',
     d: '雑音のある測定値から台車の位置と速度を推定します',
     ic: 'kf',
@@ -113,6 +116,7 @@ const LIST = [
   {
     id: 'abs',
     c: '制御',
+    s: ['機械'],
     t: 'ABS',
     d: '急ブレーキを掛けた車が止まる距離を ABS のありなしで比べます',
     ic: 'ab',
@@ -194,6 +198,7 @@ const LIST = [
   {
     id: 'gps',
     c: '通信・符号',
+    s: ['天文'],
     t: 'GPS',
     d: '電波が届くまでの時間から自分の位置を求めます',
     ic: 'gp',
@@ -212,20 +217,31 @@ const LIST = [
   {
     id: 'i2c',
     c: '通信・符号',
+    s: ['電子回路'],
     t: 'I2C',
     d: 'マイコンやセンサが 2 本の線でやり取りする I2C の信号を追います',
     ic: 'i2c',
-    r: ['spi', 'logic-gates', 'oscilloscope', 'network-topology'],
+    r: ['spi', 'logic-gates', 'oscilloscope', 'uart'],
     k: 'i2c iic i²c twi smbus シリアル通信 serial bus バス sda scl プルアップ抵抗 pull-up オープンドレイン open drain ack nack 調停 arbitration クロックストレッチ clock stretching マスタ スレーブ コントローラ ターゲット controller target ロジックアナライザ logic analyzer um10204',
   },
   {
     id: 'spi',
     c: '通信・符号',
+    s: ['電子回路'],
     t: 'SPI',
     d: 'マイコンやセンサが 4 本の線でデータを交換する SPI の信号を追います',
     ic: 'spi',
-    r: ['i2c', 'logic-gates', 'oscilloscope', 'ping-traceroute'],
+    r: ['i2c', 'logic-gates', 'oscilloscope', 'uart'],
     k: 'spi serial peripheral interface シリアル通信 serial bus バス sck sclk mosi miso ss cs chip select チップセレクト copi cipo sdo sdi シフトレジスタ shift register cpol cpha spiモード spi mode 全二重 full duplex デイジーチェーン daisy chain マスタ スレーブ コントローラ ペリフェラル controller peripheral ロジックアナライザ logic analyzer',
+  },
+  {
+    id: 'uart',
+    c: '通信・符号',
+    t: 'UART',
+    d: '文字を 1 本の線で送る UART の信号を追います',
+    ic: 'uar',
+    r: ['i2c', 'spi', 'ir-remote', 'oscilloscope'],
+    k: 'uart usart シリアル通信 serial シリアルポート com ポート 調歩同期 非同期 asynchronous start stop スタートビット ストップビット パリティ parity 偶数 奇数 誤り検出 フレーミングエラー framing error ボーレート baud rate bps 通信速度 9600 115200 8n1 7e1 tx rx txd rxd gnd クロス ascii 文字コード utf-8 文字化け シフトレジスタ shift register 多数決 オーバーサンプリング oversampling 時計のずれ クロック 雑音 ノイズ rs-232 rs232c ttl usb シリアル変換 端末 ターミナル マイコン arduino gps nmea ロジックアナライザ logic analyzer',
   },
   {
     id: 'network-topology',
@@ -266,6 +282,7 @@ const LIST = [
   {
     id: 'wifi',
     c: 'ネットワーク',
+    s: ['通信・符号'],
     t: 'Wi-Fi',
     d: '端末が電波を譲り合って送るしくみを家の中で確かめます',
     ic: 'wi',
@@ -311,6 +328,7 @@ const LIST = [
   {
     id: 'spectrum',
     c: '音響機器',
+    s: ['信号処理'],
     t: 'スペクトラムアナライザ',
     d: 'マイクや音楽ファイルの音の周波数成分を表示します',
     ic: 'sp',
@@ -320,6 +338,7 @@ const LIST = [
   {
     id: 'fm-synth',
     c: '電子音楽',
+    s: ['音響機器'],
     t: 'FM音源',
     d: '4 つのオペレータの FM 音源で波形と音を作ります',
     ic: 'fm',
@@ -329,6 +348,7 @@ const LIST = [
   {
     id: 'fm-synthesizer',
     c: '電子音楽',
+    s: ['音響機器'],
     t: 'FMシンセサイザ',
     d: '複数のパートを FM 音源で鳴らし MIDI 機器でも弾けます',
     ic: 'fy',
@@ -338,6 +358,7 @@ const LIST = [
   {
     id: 'waveform',
     c: '電子音楽',
+    s: ['音響'],
     t: '波形と音色',
     d: '矩形波や三角波などの波形を選び同じ曲で音色を聴き比べます',
     ic: 'wf',
@@ -347,6 +368,7 @@ const LIST = [
   {
     id: 'game-sound',
     c: '電子音楽',
+    s: ['音響機器'],
     t: 'レトロゲーム音源',
     d: '4 つの音で鳴る曲を波形で見ながら音色を変えて聴けます',
     ic: 'gsnd',
@@ -356,6 +378,7 @@ const LIST = [
   {
     id: 'record',
     c: '記録メディア',
+    s: ['音響機器'],
     t: 'レコード',
     d: '溝まで拡大して針が音を読むしくみを確かめます',
     ic: 'lp',
@@ -365,6 +388,7 @@ const LIST = [
   {
     id: 'cassette-tape',
     c: '記録メディア',
+    s: ['音響機器'],
     t: 'カセットテープ',
     d: 'テープの傷みや調整のずれによる音の変化を聴き比べます',
     ic: 'cas',
@@ -374,6 +398,7 @@ const LIST = [
   {
     id: 'noise',
     c: '音響機器',
+    s: ['信号処理'],
     t: 'ノイズジェネレータ',
     d: 'ホワイト・ピンクなどのノイズや LFSR のノイズを作って鳴らします',
     ic: 'nz',
@@ -383,6 +408,7 @@ const LIST = [
   {
     id: 'cd',
     c: '記録メディア',
+    s: ['音響機器'],
     t: 'CD',
     d: 'レーザーの光でピットを読むプレーヤーのしくみを確かめます',
     ic: 'cd',
@@ -401,6 +427,7 @@ const LIST = [
   {
     id: 'rhythm-machine',
     c: '電子音楽',
+    s: ['音響機器'],
     t: 'リズムマシン',
     d: 'ドラムのパターンを作り小節に並べて鳴らします',
     ic: 'rm',
@@ -419,6 +446,7 @@ const LIST = [
   {
     id: 'doppler',
     c: '音響',
+    s: ['物理'],
     t: 'ドップラー効果',
     d: 'すれ違う救急車やエンジンの音の変化を計算して鳴らします',
     ic: 'dp',
@@ -437,6 +465,7 @@ const LIST = [
   {
     id: 'thunder',
     c: '音響',
+    s: ['地球・気象'],
     t: '雷鳴',
     d: '稲妻の放電路の衝撃波を再現して雷鳴として試聴できます',
     ic: 'th',
@@ -500,6 +529,7 @@ const LIST = [
   {
     id: 'piano-action',
     c: '楽器',
+    s: ['機械'],
     t: 'ピアノのアクション',
     d: '鍵からハンマーまでの機構の動きをスローで追います',
     ic: 'pa',
@@ -509,6 +539,7 @@ const LIST = [
   {
     id: 'music-box',
     c: '楽器',
+    s: ['機械'],
     t: 'オルゴール',
     d: 'ピンを打って作った曲をオルゴールの機械で鳴らします',
     ic: 'mbx',
@@ -518,6 +549,7 @@ const LIST = [
   {
     id: 'music-siren',
     c: '楽器',
+    s: ['音響', '機械'],
     t: 'サイレン',
     d: '回る筒の穴で空気を断続させて曲を鳴らします',
     ic: 'sr',
@@ -581,6 +613,7 @@ const LIST = [
   {
     id: 'laplace',
     c: '信号処理',
+    s: ['数学'],
     t: 'ラプラス変換',
     d: 's 平面の点が表す波からラプラス変換と極を読み解きます',
     ic: 'lap',
@@ -599,6 +632,7 @@ const LIST = [
   {
     id: 'z-transform',
     c: '信号処理',
+    s: ['数学'],
     t: 'z 変換',
     d: 'z 平面の点と数列のつながりを動かして確かめます',
     ic: 'zt',
@@ -617,6 +651,7 @@ const LIST = [
   {
     id: 'led',
     c: '電気',
+    s: ['電子回路', '物理'],
     t: 'LED',
     d: '電子と正孔が結びついて光が出るしくみを色と電圧を変えて確かめます',
     ic: 'ld',
@@ -626,6 +661,7 @@ const LIST = [
   {
     id: 'fluorescent-lamp',
     c: '電気',
+    s: ['物理'],
     t: '蛍光灯',
     d: '放電で出た紫外線が目に見える光に変わるまでを拡大して確かめます',
     ic: 'fl',
@@ -644,6 +680,7 @@ const LIST = [
   {
     id: 'wire-heating',
     c: '電気',
+    s: ['電子回路', '物理'],
     t: '配線の発熱',
     d: '電流を流した導線の発熱と熱の広がりを計算します',
     ic: 'wh',
@@ -671,6 +708,7 @@ const LIST = [
   {
     id: 'ac-adapter',
     c: '電気',
+    s: ['電子回路'],
     t: 'ACアダプタ',
     d: 'コンセントの 100 V を 5 V の直流に変えるしくみを確かめます',
     ic: 'ac',
@@ -734,6 +772,7 @@ const LIST = [
   {
     id: 'state-machine',
     c: '論理回路',
+    s: ['アルゴリズム'],
     t: 'ステートマシン',
     d: '機械の状態が入力と時間で移る様子を見ます',
     ic: 'sm',
@@ -744,6 +783,7 @@ const LIST = [
   {
     id: 'pcm',
     c: '音声形式',
+    s: ['信号処理'],
     t: 'PCM',
     d: '標本化と量子化で音がどう変わるかを聴き比べます',
     ic: 'pcm',
@@ -852,6 +892,7 @@ const LIST = [
   {
     id: 'vvvf',
     c: '機械',
+    s: ['電気'],
     t: 'VVVF',
     d: '電車のモータ音でインバータの同期・非同期 PWM を確かめます',
     ic: 'vv',
@@ -861,6 +902,7 @@ const LIST = [
   {
     id: 'lens',
     c: 'カメラ・写真',
+    s: ['光学'],
     t: 'カメラレンズ',
     d: '実在のレンズのデータで光線を追跡してボケや収差を再現します',
     ic: 'ln',
@@ -870,6 +912,7 @@ const LIST = [
   {
     id: 'autofocus',
     c: 'カメラ・写真',
+    s: ['光学'],
     t: 'オートフォーカス',
     d: '2 つの像のずれを測って写真の好きな位置にピントを合わせます',
     ic: 'af',
@@ -879,6 +922,7 @@ const LIST = [
   {
     id: 'image-stabilizer',
     c: 'カメラ・写真',
+    s: ['制御'],
     t: '手ぶれ補正',
     d: 'カメラの中のレンズやセンサーを動かして写真のぶれを抑えます',
     ic: 'is',
@@ -888,6 +932,7 @@ const LIST = [
   {
     id: 'halo',
     c: '地球・気象',
+    s: ['光学'],
     t: 'ハロ（暈）',
     d: '氷晶に通した光線を追って日暈・幻日・環天頂アークの空を描きます',
     ic: 'hl',
@@ -906,6 +951,7 @@ const LIST = [
   {
     id: 'polarization',
     c: '光学',
+    s: ['物理'],
     t: '偏光',
     d: '偏光板を回して消える光と残る光を見比べます',
     ic: 'pol',
@@ -915,6 +961,7 @@ const LIST = [
   {
     id: 'focusing-mask',
     c: '光学',
+    s: ['カメラ・写真', '天文'],
     t: 'フォーカシングマスク',
     d: 'バーティノフマスクなどを付けた望遠鏡の星の像を回折で計算します',
     ic: 'fk',
@@ -924,6 +971,7 @@ const LIST = [
   {
     id: 'image-convolution',
     c: '画像処理',
+    s: ['信号処理'],
     t: '画像の畳み込み',
     d: 'ぼかしやエッジ検出の出力をカーネルの積和で 1 画素ずつ計算します',
     ic: 'icv',
@@ -942,6 +990,7 @@ const LIST = [
   {
     id: 'demosaic',
     c: 'カメラ・写真',
+    s: ['画像処理'],
     t: 'デモザイク',
     d: 'ベイヤー配列から RGB を復元する 6 つの手法を比べます',
     ic: 'dm',
@@ -960,6 +1009,7 @@ const LIST = [
   {
     id: 'white-balance',
     c: 'カメラ・写真',
+    s: ['画像処理'],
     t: 'ホワイトバランス',
     d: '光の色に合わせて写真の白を正しい白に補正します',
     ic: 'wb',
@@ -979,6 +1029,7 @@ const LIST = [
   {
     id: 'raytracing',
     c: 'CG',
+    s: ['光学'],
     t: 'レイトレーシング',
     d: '光線の反射と屈折を追跡して 3D の画像を少しずつ仕上げます',
     ic: 'rt',
@@ -1017,6 +1068,7 @@ const LIST = [
   {
     id: 'antialias',
     c: 'CG',
+    s: ['画像処理'],
     t: 'アンチエイリアス',
     d: '輪郭のギザギザを消す 6 つの手法を見比べます',
     ic: 'aa',
@@ -1036,6 +1088,7 @@ const LIST = [
   {
     id: 'sky-color',
     c: '地球・気象',
+    s: ['光学'],
     t: '空の色',
     d: '空気やちりの量を変えて地球や火星の空の色を計算します',
     ic: 'sky',
@@ -1091,6 +1144,7 @@ const LIST = [
   {
     id: 'impact',
     c: '天文',
+    s: ['物理'],
     t: '天体衝突',
     d: '衝突の条件からクレーターと噴出物の行方を計算します',
     ic: 'imp',
@@ -1136,6 +1190,7 @@ const LIST = [
   {
     id: 'n-body',
     c: '天文',
+    s: ['物理'],
     t: 'N 体問題',
     d: '重力で引き合う天体の動きを 3 体から銀河まで計算します',
     ic: 'nb',
@@ -1154,6 +1209,7 @@ const LIST = [
   {
     id: 'nuclide-chart',
     c: '物理',
+    s: ['化学'],
     t: '核図表',
     d: '核種ごとの半減期を見比べて崩壊系列をたどります',
     ic: 'nc',
@@ -1163,6 +1219,7 @@ const LIST = [
   {
     id: 'snow-crystal',
     c: '地球・気象',
+    s: ['物理'],
     t: '雪の結晶',
     d: '温度と水蒸気の量を変えて雪の結晶を育てます',
     ic: 'snw',
@@ -1181,6 +1238,7 @@ const LIST = [
   {
     id: 'geyser',
     c: '地球・気象',
+    s: ['物理'],
     t: '間欠泉',
     d: '水が溜まって噴き上がるまでを断面図で確かめます',
     ic: 'gy',
@@ -1208,6 +1266,7 @@ const LIST = [
   {
     id: 'film-development',
     c: 'カメラ・写真',
+    s: ['化学'],
     t: 'フィルムの現像',
     d: '光が当たった粒が銀に変わり写真になるまでを拡大して確かめます',
     ic: 'fi',
@@ -1217,6 +1276,7 @@ const LIST = [
   {
     id: 'battery',
     c: '化学',
+    s: ['電気'],
     t: '電池',
     d: '電池を切り開いて電子とイオンの動きを確かめます',
     ic: 'bat',
@@ -1253,6 +1313,7 @@ const LIST = [
   {
     id: 'elevator',
     c: '交通',
+    s: ['アルゴリズム', '機械'],
     t: 'エレベーターの待ち時間',
     d: '4 つの割り当て方でエレベーターの動きと待ち時間を比べます',
     ic: 'ev',
@@ -1271,6 +1332,7 @@ const LIST = [
   {
     id: 'movable-bridge',
     c: '交通',
+    s: ['機械'],
     t: '可動橋',
     d: '跳ね上がる橋や沈む橋が船を通す様子を 3D の映像で見ます',
     ic: 'mbr',
@@ -1298,6 +1360,7 @@ const LIST = [
   {
     id: 'floppy',
     c: '記録メディア',
+    s: ['機械'],
     t: 'フロッピーディスク',
     d: 'ドライブ全体から 1 ビットの磁化まで続けて拡大します',
     ic: 'fd',
@@ -1352,6 +1415,7 @@ const LIST = [
   {
     id: 'tuner',
     c: '調律・和声',
+    s: ['音響機器'],
     t: 'チューナー',
     d: '楽器の音を聴いて音名とずれを針か 12 音のストロボで示します',
     ic: 'tu',
@@ -1388,6 +1452,7 @@ const LIST = [
   {
     id: 'convolution',
     c: '信号処理',
+    s: ['数学'],
     t: '畳み込み',
     d: '反転したカーネルを滑らせ信号と重なる面積が出力になる様子を見ます',
     ic: 'cv',
@@ -1397,6 +1462,7 @@ const LIST = [
   {
     id: 'fft',
     c: '信号処理',
+    s: ['数学', 'アルゴリズム'],
     t: 'FFT',
     d: 'バタフライ図の上を値が流れる様子を見ます',
     ic: 'ff',
@@ -1406,6 +1472,7 @@ const LIST = [
   {
     id: 'dft-dct',
     c: '信号処理',
+    s: ['数学', '画像処理'],
     t: 'DFT と DCT',
     d: '写真を波の層に分けて重ね DFT と DCT の違いを見比べます',
     ic: 'dct',
@@ -1415,6 +1482,7 @@ const LIST = [
   {
     id: 'wavelet',
     c: '信号処理',
+    s: ['数学'],
     t: 'ウェーブレット変換',
     d: '信号に短い波を掛けて足した値からいつ・どの高さの音が鳴ったかを見ます',
     ic: 'wv',
@@ -1424,6 +1492,7 @@ const LIST = [
   {
     id: 'wavelet-denoise',
     c: '信号処理',
+    s: ['音声形式'],
     t: '雑音除去と圧縮',
     d: 'ウェーブレットの小さい係数を捨てた音を元の音と聴き比べます',
     ic: 'wd',
@@ -1469,6 +1538,7 @@ const LIST = [
   {
     id: 'handwriting',
     c: 'アルゴリズム',
+    s: ['画像処理'],
     t: '手書き文字認識',
     d: '手書きの文字を学習させて見分ける様子を見ます',
     ic: 'hw',
@@ -1563,4 +1633,4 @@ export const TOOLS: readonly Tool[] = LIST;
 /** ツールのページの URL */
 export const href = (t: Tool): string => `${import.meta.env.BASE_URL}${t.id}/`;
 /** 絞り込み用の検索文字列 */
-export const keys = (t: Tool): string => foldKey(`${t.t} ${t.d} ${t.c} ${t.k}`);
+export const keys = (t: Tool): string => foldKey([t.t, t.d, t.c, ...(t.s ?? []), t.k].join(' '));

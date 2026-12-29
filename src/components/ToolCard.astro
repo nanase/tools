@@ -6,12 +6,16 @@ interface Props {
   t: Tool;
   /** トップの絞り込みの対象にする（検索文字列を持たせる） */
   filterable?: boolean;
+  /** 副のカテゴリに並べるカード。主のカテゴリの名前を添える。絞り込みでは主のカテゴリのカードだけを使うので、検索文字列は持たせない */
+  sub?: boolean;
 }
-const { t, filterable } = Astro.props;
+const { t, filterable, sub } = Astro.props;
+/** トップではカテゴリの見出しが h3 なので、1 つ下げる */
+const H = filterable ? 'h4' : 'h3';
 ---
-<a href={href(t)} data-k={filterable ? keys(t) : undefined} class="unit">
+<a href={href(t)} data-k={filterable && !sub ? keys(t) : undefined} class="unit">
   <div class="scr"><svg class="ic" viewBox="0 0 120 48" aria-hidden="true" data-art={t.ic} set:html={artAt(t.ic)} /></div>
-  <h3>{t.t}</h3><p>{t.d}</p>
+  {sub ? <div class="unit-n"><H>{t.t}</H><span class="from">{t.c}</span></div> : <H>{t.t}</H>}<p>{t.d}</p>
 </a>
 <script>
   import '../scripts/card-motion';

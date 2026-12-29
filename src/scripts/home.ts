@@ -1,5 +1,5 @@
 /**
- * トップの入口: 共通の動き、共有のメニュー、ツール一覧の絞り込み、一覧とカードの切り替え（一覧はビルド時に HTML で出している）。
+ * トップの入口: 共通の動き、共有のメニュー、ツール一覧の絞り込みと目次、一覧とカードの切り替え（一覧はビルド時に HTML で出している）。
  * 一覧では行にマウスを乗せると、その行のカードを横に浮かべて図柄を動かす
  */
 
@@ -9,35 +9,42 @@ import { $, $$, foldKey } from '@lib/ui/dom';
 import { FADE_IN, fx } from '@lib/ui/motion';
 import { forget, store } from '@lib/ui/store';
 import { drop, play } from './card-motion';
+import { initToc } from './home-toc';
 
 initSite();
 initShare();
 
 const q = $<HTMLInputElement>('#q'),
   box = $('#shelves'),
+  grps = $$('#shelves .tgrp'),
   shelves = $$('#shelves section'),
   rows = $$<HTMLElement>('#shelves .unit'),
   views = $$<HTMLButtonElement>('#views [data-v]'),
-  peek = $('#peek');
+  peek = $('#peek'),
+  updateToc = initToc();
 
 /* ---------- 絞り込み ---------- */
 function render(): void {
   const ws = foldKey(q.value.trim()).split(/\s+/).filter(Boolean);
   let n = 0;
+  /* 副のカテゴリに並べたカード（data-k がない）は、絞り込み中は出さない。件数にも入れない */
   for (const s of shelves) {
     let k = 0;
     for (const u of $$('.unit', s)) {
       const hit = ws.every((w) => u.dataset.k?.includes(w));
       u.hidden = !hit;
-      if (hit) k++;
+      if (!hit) continue;
+      k++;
+      if (u.dataset.k !== undefined) n++;
     }
     s.hidden = !k;
     $('.shelf-h .n', s).textContent = String(k);
-    n += k;
   }
+  for (const g of grps) g.hidden = !$$('section', g).some((s) => !s.hidden);
   $('#shelves .empty').hidden = n > 0;
   $('#count').textContent = String(n);
   hidePeek();
+  updateToc();
 }
 q.addEventListener('input', render);
 
@@ -51,6 +58,7 @@ for (const b of views)
     if (v === 'list') forget('c:view');
     else store('c:view', v);
     hidePeek();
+    updateToc();
   });
 
 /* ---------- 一覧の行に浮かべるカード（マウスで指せる端末と、キーボードで行へ移ったとき） ---------- */
