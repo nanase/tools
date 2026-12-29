@@ -1,4 +1,4 @@
-/** I2C と SPI のページが共有する、入力の定義の部品 */
+/** シリアル通信のページ（I2C・SPI など）が共有する、入力の定義の部品 */
 
 import type { ParamDef } from '../ui/param-def';
 import { hex } from './format';
