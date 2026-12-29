@@ -2,8 +2,8 @@
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { getGL2 } from '@lib/gfx/gl';
 import { programReady, startProgram } from '@lib/gfx/gl-program';
+import { type Geo, type RGB, STRIDE, type V3 } from '@lib/street/car-geo';
 import type { Cam } from './camera';
-import { type Geo, type RGB, STRIDE, type V3 } from './geo';
 
 export type Mat = Float32Array<ArrayBuffer>;
 export const mul = (a: Mat, b: Mat): Mat => {
