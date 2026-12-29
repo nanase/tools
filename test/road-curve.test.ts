@@ -8,6 +8,7 @@ import { EXAMPLES, HAND, MU, nameOf, OWN, R, type RoadId, type Setup, SHAPES, V 
 import { compose, Sound } from '../src/tools/road-curve/sound';
 import { arrowScale, camOf, forceArrow, MARGIN, panes, projector, type Rect } from '../src/tools/road-curve/view';
 import { Voice } from '../src/tools/road-curve/voice';
+import { LATE, lateCar, lateRoad, steer } from '../src/tools/road-curve/way';
 
 const IDS = SHAPES.map(([id]) => id);
 const run2 = (c: Setup): Pair =>
@@ -129,6 +130,53 @@ describe('走りの計算', () => {
             expect(q.time).toBeLessThan(130.1);
             for (const s of q.shots) expect(Object.values(s).every(Number.isFinite)).toBe(true);
           }
+  });
+});
+
+describe('右カーブでの曲がる向き', () => {
+  it('「しくみ」の図の車は、入口まで真っすぐ進み、その後は右へだけ曲がる', () => {
+    for (let s = 1; s <= LATE.len; s++) {
+      const [was, now] = [lateCar.at(s - 1), lateCar.at(s)];
+      expect(now.a).toBeGreaterThanOrEqual(was.a);
+      expect(steer(s)).toBeGreaterThanOrEqual(steer(s - 1));
+      /* 図では下が右に当たる。線が上へ動くと、左へ寄ったように見える */
+      expect(now.p[1]).toBeGreaterThanOrEqual(was.p[1]);
+      /* 車の絵の向きは、線の向きと同じ */
+      expect(Math.atan2(now.p[1] - was.p[1], now.p[0] - was.p[0])).toBeCloseTo((was.a + now.a) / 2, 6);
+    }
+    expect(lateCar.at(LATE.turn).a).toBe(0);
+    expect(lateCar.at(LATE.turn + LATE.ramp).a).toBeGreaterThan(0.2);
+    /* 道の中央より外側（上）を通る */
+    const s = LATE.turn + LATE.ramp;
+    expect(lateRoad.at(s).p[1] - lateCar.at(s).p[1]).toBeGreaterThan(3);
+  });
+  it('映像の車は、入口まで真っすぐ進み、カーブの前半では左へ向かない', () => {
+    for (const shape of IDS)
+      for (const r of [40, 150, 460])
+        for (const road of ['dry', 'wet'] as const)
+          for (const v of [30, 60, 84, 110, 120])
+            for (const pace of ['keep', 'slow'] as const) {
+              const { shots, line } = drive(
+                  { shape, course: 'bend', r, l: 50 },
+                  { v: v / 3.6, mu: MU[road], pace, hand: 1 },
+                ),
+                name = `${shape} R${r} ${road} ${v} km/h ${pace}`;
+              const half = shots.filter((s) => s.s < line.len / 2);
+              expect(
+                half.filter((s) => s.s < 0).every((s) => s.h === 0 && s.wheel === 0),
+                name,
+              ).toBe(true);
+              expect(Math.min(...half.map((s) => s.wheel)), name).toBeGreaterThanOrEqual(0);
+              expect(
+                half.every((s, i) => !i || s.h >= half[i - 1].h),
+                name,
+              ).toBe(true);
+              /* 遠心力とハンドルの向きは、いつもそろう */
+              expect(
+                shots.every((s) => s.ay * s.wheel >= 0),
+                name,
+              ).toBe(true);
+            }
   });
 });
 

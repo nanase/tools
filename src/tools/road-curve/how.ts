@@ -6,8 +6,8 @@
 import { type HowFig, mountHowAnim } from '@lib/ui/how-anim';
 import { cssVars } from '@lib/ui/theme';
 import { arrow, disc, type G2, hoop, PAINT, path, plate, SANS, text, ZONE } from './ink';
+import { LATE, lateCar, lateRoad, type Spot, steer, type Way, way, type XY } from './way';
 
-type XY = readonly [number, number];
 const W = 172,
   H = 104;
 /** テーマの色（prepare で読む） */
@@ -42,24 +42,6 @@ function car(g: G2, [x, y]: XY, a: number, col: string = PAINT[1], k = 1): void 
   g.restore();
 }
 
-/** 図のための道。曲率 k(s) を積分した点の並びを返す */
-interface Way {
-  at: (s: number) => { p: XY; a: number };
-  pts: (from: number, to: number) => XY[];
-}
-function way(start: XY, angle: number, len: number, k: (s: number) => number): Way {
-  const pts: { p: XY; a: number }[] = [];
-  let [x, y] = start,
-    a = angle;
-  for (let s = 0; s <= len; s++) {
-    pts.push({ p: [x, y], a });
-    a += k(s + 0.5);
-    x += Math.cos(a);
-    y += Math.sin(a);
-  }
-  const at = (s: number): { p: XY; a: number } => pts[Math.max(0, Math.min(len, Math.round(s)))];
-  return { at, pts: (from, to) => pts.slice(Math.max(0, from), to + 1).map((q) => q.p) };
-}
 /** 車線。路面の上に、色を付けた区間を重ねる */
 function lane(g: G2, w: Way, len: number, zones: readonly (readonly [number, number, string])[]): void {
   stroke(g, w.pts(0, len), C.dim, 20);
@@ -69,7 +51,7 @@ function lane(g: G2, w: Way, len: number, zones: readonly (readonly [number, num
   g.globalAlpha = 1;
 }
 /** 外側（進む向きの左）へ伸びる遠心力の矢印 */
-function pull(g: G2, { p: [x, y], a }: { p: XY; a: number }, l: number): void {
+function pull(g: G2, { p: [x, y], a }: Spot, l: number): void {
   const dx = Math.sin(a),
     dy = -Math.cos(a);
   arrow(g, { x: x + dx * 7, y: y + dy * 7 }, { x: x + dx * (7 + l), y: y + dy * (7 + l) }, 6, C.force, C.bg);
@@ -160,27 +142,16 @@ function entering(g: G2, k: number, ease: number): void {
 
 /* ---------- 03 ハンドルの遅れ ---------- */
 function late(g: G2, k: number): void {
-  const bend = (s: number): number => (s < 58 ? 0 : 1 / 80),
-    w = way([-4, 30], 0, 200, bend),
-    s = 12 + k * 122,
-    /* 外へずれてから、道の中央へ戻る */
-    off = 11 * Math.exp(-(((s - 92) / 22) ** 2)),
-    at = w.at(s),
-    p: XY = [at.p[0] + Math.sin(at.a) * off, at.p[1] - Math.cos(at.a) * off];
-  lane(g, w, 200, [[58, 200, ZONE.arc]]);
+  const s = 12 + Math.round(k * 122),
+    { p, a } = lateCar.at(s);
+  lane(g, lateRoad, LATE.len, [[LATE.turn, LATE.len, ZONE.arc]]);
   g.setLineDash([4, 3]);
-  stroke(g, w.pts(0, 200), C.ink, 1);
+  stroke(g, lateRoad.pts(0, LATE.len), C.ink, 1);
   g.setLineDash([]);
-  const trace: XY[] = [];
-  for (let q = 0; q <= s; q++) {
-    const u = w.at(q),
-      o = 11 * Math.exp(-(((q - 92) / 22) ** 2));
-    trace.push([u.p[0] + Math.sin(u.a) * o, u.p[1] - Math.cos(u.a) * o]);
-  }
-  stroke(g, trace, PAINT[1], 2.5);
-  car(g, p, at.a - 0.1 * Math.sin(clamp((s - 58) / 34) * Math.PI));
-  wheel(g, 36, 76, 15, 70 * part(s, 58, 96));
-  label(g, `${clamp((s - 58) / 38).toFixed(1)} 秒`, 74, 80);
+  stroke(g, lateCar.pts(0, s), PAINT[1], 2.5);
+  car(g, p, a);
+  wheel(g, 36, 76, 15, 70 * steer(s));
+  label(g, `${clamp((s - LATE.turn) / LATE.ramp).toFixed(1)} 秒`, 74, 80);
 }
 
 /* ---------- 05 緩和曲線の長さ ---------- */
