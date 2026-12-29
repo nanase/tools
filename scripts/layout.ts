@@ -221,6 +221,8 @@ const chrome = process.env.CHROME ? resolve(process.env.CHROME) : chromeBin();
 if (!chrome || !existsSync(chrome))
   usage('Chrome が見つかりません。環境変数 CHROME で Chrome の実行ファイルを指してください');
 const srv = await serveDist(par);
+/** 全体の所要時間の始まり。Chrome の起動も含める */
+const started = Date.now();
 /** 専用の Chrome で開くページ（OWN_CHROME）のほかが共有する Chrome。共有するページがなければ起動しない */
 const sharedChrome = pages.every((p) => OWN_CHROME.has(p))
   ? null
@@ -641,7 +643,6 @@ async function record(page: string, origin: string): Promise<PageResult> {
 }
 
 /* ---------- 全ページ ---------- */
-const started = Date.now();
 const violations: Violation[] = [];
 const swayed: string[] = [];
 const failed: string[] = [];

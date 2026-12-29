@@ -152,6 +152,9 @@ ${body}
     writeFileSync(bin, '');
     const before = readdirSync(tmpdir()).filter((f) => f.startsWith('nanase-tools-noexec-'));
     await expect(launchBrowser('noexec', bin)).rejects.toThrow('EACCES');
+    const b = launchHeadless('noexec', [], bin);
+    expect(() => b.port).toThrow('起動できません');
+    b.close();
     expect(readdirSync(tmpdir()).filter((f) => f.startsWith('nanase-tools-noexec-'))).toEqual(before);
   });
 });
