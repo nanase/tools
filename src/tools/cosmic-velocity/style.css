@@ -40,7 +40,7 @@
 .uv-fan{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--vf-line)}
 .uv-pane{position:relative;display:block;height:clamp(360px,calc(100svh - 380px),440px);padding:0;border:0;background:#02040a;color:#f4f5f1;font-family:var(--sans);text-align:left;cursor:default}
 .uv-pane:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
-.uv-pane::before{content:"";position:absolute;inset:0 0 auto;z-index:1;height:80px;background:linear-gradient(#02040a 55%,#02040a00);pointer-events:none}
+.uv-pane::before{content:"";position:absolute;inset:0 0 auto;z-index:1;height:92px;background:linear-gradient(#02040a 76%,#02040a00);pointer-events:none}
 .uv-pane>:is(span,small){position:absolute;left:12px;right:12px;z-index:2;pointer-events:none}
 .uv-pn{top:10px;display:flex;justify-content:space-between;align-items:baseline;font:600 14px/1.4 var(--sans);text-shadow:0 0 5px #02040a,0 0 5px #02040a}
 .uv-n{color:#cdd6dd;font-size:13px;font-variant-numeric:tabular-nums}

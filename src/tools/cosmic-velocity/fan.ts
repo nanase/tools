@@ -44,6 +44,9 @@ const N = 72;
 /** 図の短い辺の半分に当たる長さ。太陽系は km、銀河系は kpc */
 const WIDE = { sun: 9.6 * AU, galaxy: 23 };
 
+/** 地球の図の余白。弾が届く高さの何倍までを図の半分に入れるか */
+const FIT = 1.3;
+
 /** 近すぎる点を省き、図の外へ出たら終える */
 function thin(ps: readonly Point[], limit: number): Point[] {
   const out: Point[] = [];
@@ -201,7 +204,7 @@ export class Fan {
   private fitEarth(shots: readonly Shot[], dt: number): number {
     const stay = shots.filter((s) => s.kind !== 'escape'),
       far = stay.length ? Math.max(1.25, ...stay.flatMap((s) => s.p.map(([x, y]) => Math.hypot(x, y)))) : 1.9,
-      want = Math.min(6, far * 1.3);
+      want = Math.min(6, far * FIT);
     this.reach = this.calm || !this.reach ? want : this.reach + (want - this.reach) * (1 - Math.exp(-dt * 7.7));
     return this.reach;
   }
@@ -212,16 +215,20 @@ export class Fan {
       c = w && h ? fitContext(q.cv, w, h, dpr) : null;
     if (!c) return;
     const half = Math.min(w, h) / 2,
+      large = half > 90,
+      /* 地球の図は、弾が届く高さまでを見出しの下に収める */
+      top = large ? 74 : 36,
+      r = Math.min(half / FIT, (h - top - 4) / 2),
+      cy = q.id === 'earth' ? Math.max(h / 2, top + r) : h / 2,
       /* 太陽系を離れられない速さでは、地球の軌道のあたりを大きく見せる */
       zoom = q.id === 'earth' ? 1 / this.fitEarth(q.shots, dt) : q.id === 'sun' && this.v < 14 ? 3.2 : 1,
-      s = half * zoom,
-      large = half > 90;
+      s = (q.id === 'earth' ? r * FIT : half) * zoom;
     c.drawImage(this.backdrop(q, s, w, h, dpr), 0, 0, w, h);
-    c.translate(w / 2, h / 2);
+    c.translate(w / 2, cy);
     if (q.id === 'earth') {
-      const r = s * 1.4;
+      const a = s * 1.4;
       this.globe ??= this.drawGlobe();
-      c.drawImage(this.globe, -r, -r, r * 2, r * 2);
+      c.drawImage(this.globe, -a, -a, a * 2, a * 2);
     }
     c.lineJoin = 'round';
     this.drawShots(c, q, s);
@@ -332,7 +339,7 @@ export class Fan {
         const r = (s * p.r) / WIDE.sun,
           px = r * Math.cos(p.a),
           py = -r * Math.sin(p.a);
-        if (Math.abs(px) < w / 2 && py > -h / 2 + 64) outlined(c, p.name, px + 9, py, { color: '#dfe5e9' });
+        if (Math.abs(px) < w / 2 && py > -h / 2 + 100) outlined(c, p.name, px + 9, py, { color: '#dfe5e9' });
       }
       const r = (s * AU) / WIDE.sun;
       this.arc(c, r + 9, 0.25, 1.5);
