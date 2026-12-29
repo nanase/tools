@@ -1,14 +1,15 @@
 /** 555 の応用回路 9 種の立体: 部品をどこに置き、どうつなぐか。配置は平面の回路図（schematic.ts）に合わせ、電流の通り道もそこから取る */
+
+import { ICZ } from '@lib/circuit/board/parts';
+import { type Label, Scene } from '@lib/circuit/board/scene';
+import type { Branch } from '@lib/circuit/board/segments';
+import type { Frame } from '@lib/circuit/board/view';
 import type { Pt } from '@lib/circuit/parts';
 import { clamp } from '@lib/num/clamp';
-import { ICZ } from './board/parts';
-import { type Label, Scene } from './board/scene';
-import type { Branch } from './board/segments';
-import type { Frame } from './board/view';
 import type { CirId, Vals } from './circuits';
 import { drawCircuit } from './schematic';
 
-/** 図に入れる範囲。hw は図の縦横比に合わせて変わる（board/view.ts の aspect）。基板は、横に長い図でも最初の視点で全体を埋める大きさにする */
+/** 図に入れる範囲。hw は図の縦横比に合わせて変わる（lib/circuit/board/view.ts の aspect）。基板は、横に長い図でも最初の視点で全体を埋める大きさにする */
 export const FRAME: Frame = {
   cx: 205.5,
   cy: 138,
@@ -25,7 +26,7 @@ function common(b: Scene, o: { cv?: boolean; out?: boolean; pin2?: Pt } = {}): S
     .term(18, 24)
     .t('s-t', 18, 10, 'VCC', 'middle')
     .t('s-v', 18, 47, '', 'middle', 's-vcc')
-    .t('t5-act', 49, 45, '電源', 'middle')
+    .t('act', 49, 45, '電源', 'middle')
     .knife('pw', 31, 52, 24, '電源')
     .gnd(210, 272)
     .jn([210, 272])
