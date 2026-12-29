@@ -111,6 +111,7 @@ put(['music-box'], { click: ['#mbx-pp'], dur: 30 });
 put(['music-siren'], { click: ['#msr-pp'], dur: 30 });
 put(['scales'], { click: ['#wsc-pp'], dur: 30 });
 put(['suikinkutsu'], { click: ['#sk-snd'], dur: 30 });
+put(['tubular-bells'], { click: ['#tp-pp'], dur: 30 });
 /* 楽器ごとに板も曲も違うので、4 つとも測る */
 put(['xylophone'], { click: ['#tp-pp'], dur: 30 });
 for (const k of ['marimba', 'glock', 'vibes'])

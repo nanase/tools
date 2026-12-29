@@ -1,22 +1,40 @@
-/** 曲の演奏。音を少し先まで予約し、叩く時刻を知らせる */
-import { lookahead } from '@lib/music/auto-pause';
-import type { Note, Song } from './songs';
+/**
+ * 叩いて鳴らす楽器（木琴と鉄琴・チューブラーベル）の曲の演奏。音を少し先まで予約し、叩く時刻を知らせる。
+ * 音は audio/struck-sound.ts が鳴らす
+ */
+import { lookahead } from './auto-pause';
+import type { Line } from './transport';
+
+export interface StruckNote {
+  /** 始まりと長さ [拍] */
+  t: number;
+  d: number;
+  n: number;
+  /** 叩く強さ（0〜1） */
+  v: number;
+}
+/** 演奏に要る曲の中身。notes は始まりの順 */
+export interface StruckSong {
+  notes: readonly StruckNote[];
+  bpm: number;
+  line: Line;
+}
 
 /** 先に予約する時間 [s] と、予約を見直す間隔 [ms] */
-const AHEAD = 0.24,
-  EVERY = 50;
-/** 弾き始める前の間 [s]。ばちが最初の板へ届く時間 */
+export const AHEAD = 0.24;
+const EVERY = 50;
+/** 弾き始める前の間 [s]。ばちやハンマーが最初の音へ届く時間 */
 const LEAD = 0.3;
-export interface PlayerHooks {
+export interface StruckPlayerHooks {
   /** 音の時計 [s] */
   now: () => number;
   /** 音 n を時刻 at に叩く。long は音符の長さ [s] */
-  strike: (n: Note, at: number, long: number) => void;
+  strike: (n: StruckNote, at: number, long: number) => void;
   /** 曲の終わりまで弾いた */
   ended: () => void;
 }
-export class Player {
-  private song: Song | null = null;
+export class StruckPlayer {
+  private song: StruckSong | null = null;
   private next = 0;
   /** 拍 0 に当たる時刻と、1 拍の長さ [s] */
   private zero = 0;
@@ -24,7 +42,7 @@ export class Player {
   /** 弾き始めた拍。間を置いて始めるので、それまでは時計がこれより前を指す */
   private from = 0;
   private timer: ReturnType<typeof setInterval> | undefined;
-  constructor(private readonly on: PlayerHooks) {}
+  constructor(private readonly on: StruckPlayerHooks) {}
   get active(): boolean {
     return this.song !== null;
   }
@@ -34,7 +52,7 @@ export class Player {
     return song ? Math.min(song.line.end, Math.max(this.from, (this.on.now() - this.zero) / this.beat)) : 0;
   }
   /** 拍 from から弾く。tempo は標準の速さに対する割合 */
-  start(song: Song, from: number, tempo: number): void {
+  start(song: StruckSong, from: number, tempo: number): void {
     this.stop();
     const b = from < song.line.end - 1e-6 ? from : 0;
     this.song = song;

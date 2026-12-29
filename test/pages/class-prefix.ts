@@ -155,6 +155,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'train-signal': 'trs',
   transmission: 'tm',
   trumpet: 'trp',
+  'tubular-bells': 'tbl',
   tuner: 'tn',
   violin: 'vn',
   'video-compression': 'vc',

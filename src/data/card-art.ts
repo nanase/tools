@@ -149,6 +149,7 @@ import * as ss from '@lib/cards/arts/ss';
 import * as st from '@lib/cards/arts/st';
 import * as sun from '@lib/cards/arts/sun';
 import * as svg from '@lib/cards/arts/svg';
+import * as tbl from '@lib/cards/arts/tbl';
 import * as tc from '@lib/cards/arts/tc';
 import * as td from '@lib/cards/arts/td';
 import * as te from '@lib/cards/arts/te';
@@ -343,6 +344,7 @@ const ARTS = {
   pwr,
   mw,
   uar,
+  tbl,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */
