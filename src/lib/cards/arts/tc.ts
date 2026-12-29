@@ -1,5 +1,6 @@
 /** TCP: 3 軒の家のパケットが 1 本の細い回線へ並び、サーバへ向かう。並びきれない分は消え、確認が戻る */
 import { ease, P, pl, r1 } from '../draw';
+import { serverRack } from '../shared/server-rack';
 
 export const loop = 6;
 
@@ -121,8 +122,7 @@ const TOWN =
   HOME.map(house).join('') +
   P('fs', 'M45 20v4a7 3.2 0 0 0 14 0v-4') +
   P('fs', 'M45 20a7 3.2 0 1 0 14 0a7 3.2 0 1 0 -14 0Z');
-const SERVER =
-  P('fs', 'M101 16h16v29h-16Z') + P('c', 'M101 25.7h16M101 35.3h16') + P('s3', 'M105 21h4M105 30.5h4M105 40h4');
+const SERVER = serverRack(101, 16, 16, 28, 6, () => true);
 /** 待ち行列の囲み */
 const SHELF = ((): string => {
   const [ax, ay] = on(HEAD - STEP * CAP - 0.02),
