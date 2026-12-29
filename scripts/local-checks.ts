@@ -17,18 +17,22 @@
  *   ハッシュと幅が今も合うものは実行し直さない
  * - 検査はページの組に分けて順に流し（scripts/local-checks-plan.ts）、組が終わるたびに記録する。
  *   途中で止めても、次は続きから流す。PR 本文に貼るブロックは、範囲がすべてそろったときだけ出す
- * - 重い検査は、同じリポジトリのほかの worktree と同時に走らせない（ロックと、ほかの検査のプロセスを待つ）。ロックは来た順に取る
+ * - 重い処理は、同じリポジトリのほかの worktree と同時に走らせない（scripts/lib/heavy-lock.ts）。ロックは来た順に取る
+ * - 組が終わるたびに、ほかの重い処理へ順番を譲る（YIELD_MS まで）。local-checks どうしは、終わるまで次を待たせる
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { failUsage, takeFlag, takeOpt } from './lib/cli';
 import { git as gitIn, gitTree as gitTreeIn } from './lib/git-tree';
+import { sharedPath, takeHeavy, takeInOrder } from './lib/heavy-lock';
+import { heavyProcesses } from './lib/heavy-processes';
+import { runHeld } from './lib/heavy-run';
 import { readTimes } from './lib/page-times';
-import { release } from './lib/repo-lock';
-import { tryLockInOrder } from './lib/repo-queue';
+import { parsePs } from './lib/reap';
 import { sleepSync } from './lib/sleep';
 import { type Chunk, minutesFor, planChunks, runChunks } from './local-checks-plan';
 import {
@@ -59,9 +63,9 @@ import {
 } from './local-checks-scope';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-/** 同時に走らせない検査のプロセス（コマンドラインで見分ける） */
-const HEAVY = /scripts[\\/](layout|style|behavior|audio-golden|layout-shift|loudness|shot-diff)\.ts\b/;
-/** ほかの検査を待つ間隔 [ms] */
+/** 組が終わるたびに、ほかの重い処理へ譲る時間の上限 [ms]。過ぎたら、動いている 1 件の次に戻る */
+const YIELD_MS = 5 * 60_000;
+/** ロックを取らない検査を待つ間隔 [ms] */
 const WAIT_MS = 10_000;
 
 function usage(msg?: string): never {
@@ -128,13 +132,12 @@ function needClean(): void {
 }
 
 /** コマンドを流す。失敗したら記録を出さずに終わる */
-function run(cmd: string, cmdArgs: string[]): void {
+async function run(cmd: string, cmdArgs: string[]): Promise<void> {
   console.log(`$ ${cmd} ${cmdArgs.join(' ')}`);
-  const r = spawnSync(cmd, cmdArgs, { cwd: ROOT, stdio: 'inherit' });
-  if (r.status !== 0) {
-    console.error(`${cmd} ${cmdArgs.join(' ')} が失敗しました（終了コード ${r.status}）。記録は出しません`);
-    process.exit(1);
-  }
+  const { code, stopped } = await runHeld(cmd, cmdArgs, ROOT);
+  if (code === 0) return;
+  console.error(`${cmd} ${cmdArgs.join(' ')} が失敗しました（終了コード ${code}）。記録は出しません`);
+  process.exit(stopped ?? 1);
 }
 
 needClean();
@@ -248,57 +251,42 @@ if (minArg !== undefined && shortest && minutesFor(shortest) > Number(minArg)) {
 }
 
 /* ---------- 同時に走らせない ---------- */
-const lockDir = resolve(ROOT, git(['rev-parse', '--git-common-dir']).trim(), 'local-checks.lock');
-
-/** ロックを来た順に取る。取れるまで待ち、終わると外れる。仕組みは scripts/lib/repo-queue.ts */
-function lock(): void {
-  let told = '';
-  for (;;) {
-    const wait = tryLockInOrder(lockDir, process.pid);
-    if (wait === null) {
-      process.on('exit', () => release(lockDir, process.pid));
-      for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, () => process.exit(130));
-      return;
-    }
-    const who = wait.holder === null ? '' : `（PID ${wait.holder}）`;
-    const msg = `ほかの worktree の local-checks${who}が終わるのを待ちます。先に待っているもの: ${wait.ahead} 件`;
-    if (msg !== told) console.log(msg);
-    told = msg;
-    sleepSync(WAIT_MS);
-  }
-}
-
-/** 自分と、自分を起動したプロセスの PID */
-function ancestors(table: Map<number, number>): Set<number> {
-  const out = new Set<number>();
-  for (let p = process.pid; p > 1 && !out.has(p); p = table.get(p) ?? 0) out.add(p);
-  return out;
-}
 /**
- * local-checks を通さずに流している重い検査（bun run layout・style・behavior など）が終わるまで待つ（macOS・Linux）。
- * 待つのは始める前だけ。始めた後に別の端末で流した検査とは並ぶ
+ * ロックを取らずに流している検査（単独の bun run layout と、ロックを入れる前の版）が終わるまで待つ（macOS・Linux）。
+ * ロックを待っている処理は scripts/heavy.ts として見えるので、ここでは待たない（待つと、互いに待ち合って止まる）
  */
 function waitHeavy(): void {
   if (process.platform === 'win32') return;
-  let told = false;
+  let told = '';
   for (;;) {
-    const rows = (
-      spawnSync('ps', ['-A', '-o', 'pid=', '-o', 'ppid=', '-o', 'command='], { encoding: 'utf8' }).stdout ?? ''
-    )
-      .split('\n')
-      .map((l) => /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(l))
-      .filter((m) => m !== null);
-    const mine = ancestors(new Map(rows.map((m) => [Number(m[1]), Number(m[2])])));
-    const others = rows.filter((m) => HEAVY.test(m[3]) && !mine.has(Number(m[1]))).map((m) => `${m[1]} ${m[3]}`);
+    const out = spawnSync('ps', ['-A', '-ww', '-o', 'pid=,ppid=,etime=,command='], { encoding: 'utf8' }).stdout ?? '';
+    const others = heavyProcesses(parsePs(out), process.pid);
     if (!others.length) return;
-    if (!told) console.log(`ほかの重い検査が終わるのを待ちます:\n  ${others.join('\n  ')}`);
-    told = true;
+    const list = others.map((p) => `PID ${p.pid}（${Math.round(p.ageMin)} 分経過） ${p.command.slice(0, 200)}`);
+    if (others.map((p) => p.pid).join() !== told)
+      console.error(`ロックを取らない検査が終わるのを待ちます:\n  ${list.join('\n  ')}`);
+    told = others.map((p) => p.pid).join();
     sleepSync(WAIT_MS);
   }
 }
 
+/** dist のファイルの名前と中身のハッシュ */
+function distHash(): string {
+  const dist = join(ROOT, 'dist');
+  const h = createHash('sha256');
+  const files = readdirSync(dist, { recursive: true, withFileTypes: true })
+    .filter((e) => e.isFile())
+    .map((e) => join(e.parentPath, e.name))
+    .sort();
+  for (const f of files) h.update(`${f}\0`).update(readFileSync(f));
+  return h.digest('hex');
+}
+
 if (pending.size) {
-  lock();
+  // local-checks どうしは、組の途中で入れ替わらないよう、別のロックで全体を 1 つずつにする
+  const runLock = sharedPath('local-checks.run.lock');
+  if (runLock) takeInOrder(runLock, { what: 'local-checks', label: 'ほかの local-checks が終わるのを待ちます' });
+  let releaseHeavy = takeHeavy({ what: 'local-checks' });
   waitHeavy();
   // 待っている間に、同じ worktree の別の local-checks が記録した分を除く
   const state = readState();
@@ -306,21 +294,36 @@ if (pending.size) {
   const chunks = plan(rest);
   if (rest.size < pending.size) console.log(`待っている間に記録されたページを除き、${chunks.length} 組を流します`);
   // bun.lock を変えたブランチで、前の依存のまま調べないように入れ直す。ほかの local-checks を待ってから行う
-  run('bun', ['install', '--frozen-lockfile']);
-  run('bun', ['run', 'build']);
-  const left = runChunks(chunks, {
+  await run('bun', ['install', '--frozen-lockfile']);
+  await run('bun', ['run', 'build']);
+  const built = distHash();
+  /** 調べる中身が、ビルドした直後から変わっていないこと */
+  const check = () => {
+    needClean();
+    const changed = git(['rev-parse', 'HEAD']).trim() !== head ? 'HEAD' : distHash() !== built ? 'dist' : '';
+    if (!changed) return;
+    console.error(`流している間に ${changed} が変わりました。前の組までの記録は残っています。もう一度流してください`);
+    process.exit(1);
+  };
+  const left = await runChunks(chunks, {
     elapsed: () => performance.now(),
     limit: minArg === undefined ? null : Number(minArg) * 60_000,
-    run: (c) => {
+    run: async (c) => {
       console.log(`検査 ${chunks.indexOf(c) + 1}/${chunks.length}（${minutes(c.ms)}）`);
-      run('bun', ['run', 'layout', ...layoutArgs(c)]);
+      await run('bun', ['run', 'layout', ...layoutArgs(c)]);
     },
-    // 実行している間にバージョンが変わっていないこと
-    check: () => {
-      needClean();
-      if (git(['rev-parse', 'HEAD']).trim() === head) return;
-      console.error('流している間に HEAD が変わりました。この組は記録しません。もう一度流してください');
-      process.exit(1);
+    check,
+    // 譲っている間に中身が変わっていたら、続きを流さずに止まる
+    yieldTurn: () => {
+      if (!releaseHeavy) return;
+      releaseHeavy();
+      releaseHeavy = takeHeavy({
+        what: 'local-checks',
+        label: 'ほかの重い処理へ順番を譲ります',
+        frontAfter: YIELD_MS,
+      });
+      waitHeavy();
+      check();
     },
     save: (c) => addState(toRuns(new Map(c.pages.map((p) => [p, rest.get(p) as Need])))),
   });

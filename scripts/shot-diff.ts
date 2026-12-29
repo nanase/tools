@@ -49,6 +49,7 @@ import { chromeBin } from './headless';
 import { expandAll, menuShown } from './layout-page';
 import { failUsage, inside, needEmptyDir, takeFlag, takeOpt } from './lib/cli';
 import { git as gitIn, gitTree } from './lib/git-tree';
+import { endIfArgsOnly } from './lib/heavy-lock';
 import { crop, decodePng, encodePng, type Image } from './lib/png';
 import { release, tryLock } from './lib/repo-lock';
 import { sleepSync } from './lib/sleep';
@@ -184,6 +185,7 @@ if (!baseArg && spawnSync('git', ['fetch', '--quiet', 'origin', 'main'], { cwd: 
   console.error('origin の main を取りに行けませんでした。手元の origin/main を使います');
 const head = commitOf(headArg ?? 'HEAD');
 const base = baseArg ? commitOf(baseArg) : git(['merge-base', 'origin/main', head]);
+endIfArgsOnly();
 if (!headArg && git(['status', '--porcelain', '--untracked-files=normal']))
   console.error('作業ツリーに、コミットしていない変更があります。比べるのは HEAD のコミットです');
 const subject = (sha: string) => git(['log', '-1', '--format=%s', sha]);

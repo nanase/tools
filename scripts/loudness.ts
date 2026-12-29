@@ -14,6 +14,7 @@ import { type Block, tap, tapProcessor } from './audio-tap';
 import { launchHeadless } from './headless';
 import { cdp } from './lib/cdp';
 import { needDevServer } from './lib/cli';
+import { endIfArgsOnly } from './lib/heavy-lock';
 import { activeRatio, integrated } from './loudness-meter';
 import { SCENES } from './loudness-scenes';
 
@@ -30,6 +31,7 @@ const pages = args.length ? args : Object.keys(SCENES);
 for (const p of pages)
   if (!SCENES[p]) throw new Error(`${p} の場面がありません。scripts/loudness-scenes.ts の SCENES に足してください`);
 await needDevServer(base);
+endIfArgsOnly();
 
 const { port, close } = launchHeadless('loudness', [
   '--autoplay-policy=no-user-gesture-required',
