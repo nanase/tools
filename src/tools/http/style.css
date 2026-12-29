@@ -1,0 +1,224 @@
+:root{--htp-rq:#1f63c4;--htp-ok:#1c7d49;--htp-mv:#7a43ad;--htp-ng:#c4470c}
+@media (--dark){:root{--htp-rq:#79aeff;--htp-ok:#6bd394;--htp-mv:#c99af0;--htp-ng:#ff9d5c}}
+.htp-rq{--c:var(--htp-rq)}.htp-ok{--c:var(--htp-ok)}.htp-mv{--c:var(--htp-mv)}.htp-ng{--c:var(--htp-ng)}.htp-ca{--c:var(--ink-2)}
+
+/* やり取りの図。背景の上にブラウザ・送信の道・リクエストとレスポンスを置く */
+.htp-fig{position:relative;box-sizing:border-box;min-height:560px;padding:14px var(--pnl-x);display:grid;grid-template-columns:minmax(0,486px) minmax(0,1fr);gap:0 26px;align-items:start}
+#htp-bg{position:absolute;inset:0;overflow:hidden}
+#htp-bg svg{display:block;width:100%;height:100%}
+.htp-nm{fill:var(--ink);paint-order:stroke;stroke:var(--htp-gr);stroke-width:4px;stroke-linejoin:round;font:700 14px var(--sans)}
+.htp-blink{animation:htp-blink 1.5s steps(1) infinite}
+@keyframes htp-blink{50%{opacity:.25}}
+
+/* ブラウザ */
+.htp-bw{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line-2);border-radius:9px;background:var(--surface)}
+.htp-bar{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--inset);border-bottom:1px solid var(--line)}
+.htp-url{flex:1;min-width:0;padding:0 11px;border-radius:14px;background:var(--surface);color:var(--ink);font:500 12.5px/28px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.htp-win{position:relative;z-index:2;box-shadow:0 5px 18px var(--key-sh)}
+.htp-ib{display:grid;place-items:center;flex:none;width:36px;height:32px;padding:0;border:0;border-radius:7px;background:none;color:var(--ink);cursor:pointer}
+.htp-ib:hover{background:var(--surface)}
+.htp-ib:disabled{opacity:.3;cursor:default}
+.htp-ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.htp-pg{position:relative;height:3px;margin-top:-3px;background:linear-gradient(#1f7ae0,#1f7ae0) 0/calc(var(--k,0)*100%) 100% no-repeat}
+
+/* 水族館のページ。サイトの配色に関係なく、いつも明るい色にする */
+.htp-site{height:462px;background:#f6fafb;color:#16324a;font:14px/1.6 var(--sans)}
+.htp-past .htp-site{opacity:.45}
+.htp-site [data-no]{display:none}
+.htp-site header{padding:9px 14px 0;background:#14527c;color:#fff}
+.htp-site header b{font-size:16px}
+.htp-site nav{display:flex;gap:2px;min-height:44px;margin:5px -6px 0}
+.htp-site nav button{flex:1;min-height:44px;border:0;border-radius:7px 7px 0 0;background:none;color:#fff;font:600 14px var(--sans);cursor:pointer}
+.htp-site nav button:hover{background:rgb(255 255 255/.16)}
+.htp-site nav [aria-current]{background:#f6fafb;color:#14527c}
+.htp-site nav [aria-current]:hover{background:#fff}
+.htp-site h4{margin:0 0 6px;font-size:18px}
+.htp-site p{margin:0}
+.htp-s-i{background:#e4ecef;overflow:hidden}
+.htp-s-i>div{height:100%}
+.htp-s-i svg{display:block;width:100%;height:100%}
+.htp-s-hero .htp-s-i{height:300px}
+.htp-s-hero p{padding:12px 16px;font-weight:600}
+.htp-s-hero small{margin-right:10px;padding:2px 9px;border-radius:4px;background:#14527c;color:#fff;font-size:12px}
+.htp-s-g{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px}
+.htp-s-t{padding:0;border:0;background:none;color:inherit;font:600 13px/1.9 var(--sans);text-align:center}
+.htp-s-t span{display:block;border-radius:7px;overflow:hidden}
+.htp-s-t .htp-s-i,.htp-s-t i{aspect-ratio:120/88}
+.htp-s-t i{display:grid;place-items:center;background:#dfe8ec;color:#566a75;font:600 13px var(--sans)}
+button.htp-s-t{color:#14527c;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+button.htp-s-t:hover span{outline:3px solid #4a8db5}
+.htp-s-two{display:grid;grid-template-columns:210px 1fr;gap:18px;align-items:center;padding:22px 18px}
+.htp-s-two .htp-s-i{aspect-ratio:120/88;border-radius:9px}
+.htp-s-form{width:290px;margin:26px auto}
+.htp-s-form p{display:grid;grid-template-columns:92px 1fr;align-items:center;margin:10px 0}
+.htp-s-form i{padding:0 12px;border:1px solid #a9bcc7;border-radius:6px;background:#fff;font:500 14px/36px var(--mono)}
+.htp-s-ok{width:100%;min-height:44px;margin-top:8px;border:0;border-radius:7px;background:#14527c;color:#fff;font:700 15px var(--sans);cursor:pointer}
+.htp-s-err{padding:70px 0;text-align:center}
+.htp-s-err b{font:700 64px/1.2 var(--mono);color:#7e929c}
+.htp-s-err p{font-size:16px}
+
+/* 送信の道 */
+.htp-way{position:relative;z-index:2;height:172px}
+.htp-top{position:absolute;left:0;top:0;display:flex;gap:10px;align-items:center}
+#htp-nav{display:flex;align-items:center;gap:6px}
+#htp-nav:empty{display:none}
+#htp-nav button{min-height:28px;padding:0 9px;background:var(--surface);font:600 12.5px var(--mono)}
+#htp-nav [data-new]{font-family:var(--sans)}
+#htp-nav b{color:var(--c)}
+#htp-nav .htp-on{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.htp-pt,.htp-cap{padding:0 12px;border-radius:15px;background:var(--ink);color:var(--surface);font:600 13px/29px var(--sans)}
+.htp-cap:empty{display:none}
+.htp-env{position:absolute;left:0;top:103px;width:calc(100% - 200px);height:0;pointer-events:none}
+.htp-env svg{position:absolute;left:calc(var(--k)*100%);top:-3px;width:50px;margin-left:-25px;filter:drop-shadow(0 2px 2px rgb(0 0 0/.25))}
+.htp-env path{fill:#fff;stroke:var(--c);stroke-width:3;stroke-linejoin:round}
+.htp-env span{position:absolute;left:calc(var(--k)*100%);top:-39px;transform:translateX(-50%);padding:0 12px;border-radius:15px;background:var(--c);color:var(--surface);font:700 14px/29px var(--mono);white-space:nowrap}
+.htp-flow{position:absolute;left:0;top:118px;width:calc(100% - 200px);height:5px;background:repeating-linear-gradient(90deg,var(--htp-ok) 0 9px,transparent 9px 22px);animation:htp-flow .35s linear infinite}
+.htp-flow.htp-stop{animation:none}
+@keyframes htp-flow{from{background-position-x:22px}to{background-position-x:0}}
+@media (prefers-reduced-motion:reduce){.htp-blink,.htp-flow{animation:none}}
+
+/* 送りと段 */
+.htp-ct{position:relative;z-index:2;display:flex;gap:6px;align-items:center;margin-bottom:8px;padding:4px;border-radius:9px;background:var(--surface);box-shadow:0 1px 5px var(--key-sh)}
+.htp-ct .htp-ib{width:40px;height:36px}
+.htp-ct .htp-ib:hover{background:var(--inset)}
+.htp-ct [d*=z],.htp-pl{fill:currentColor}
+.htp-pl,#htp-pp.htp-on .htp-pa{display:none}
+#htp-pp.htp-on .htp-pl{display:inline}
+#htp-pp.htp-on{background:var(--ink);color:var(--surface)}
+#htp-nx.htp-go{background:#1f63c4;color:#fff}
+.htp-st{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-left:4px}
+.htp-st button{min-height:36px;padding:0 4px;border:1px solid var(--line);border-radius:7px;background:none;color:var(--ink-2);font:600 12.5px/1.3 var(--sans);cursor:pointer}
+.htp-st button:hover{background:var(--inset)}
+.htp-st button:disabled{opacity:.4;cursor:default}
+.htp-st span{display:inline-block}
+.htp-st [aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);color:var(--ink);font-weight:700}
+
+/* リクエストとレスポンス */
+.htp-pair{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.htp-pair h3{margin:0 0 4px;font:700 13px/1.5 var(--sans);color:var(--ink)}
+.htp-paper{box-sizing:border-box;height:222px;padding:0 0 10px;overflow:auto;border:1px solid var(--line-2);border-top:4px solid var(--c,var(--line-2));border-radius:8px;background:var(--surface);box-shadow:0 3px 12px var(--key-sh);font:500 12px/1.5 var(--mono)}
+.htp-cached .htp-paper{opacity:.55}
+.htp-1{padding:8px 10px 5px;font-weight:700;font-size:12.5px;color:var(--c);overflow-wrap:anywhere}
+.htp-wait{color:var(--ink-3)}
+.htp-l{display:block;width:100%;padding:3px 10px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+.htp-l b{text-decoration:underline dotted;text-underline-offset:3px;font-weight:500;color:var(--ink-2)}
+.htp-l:hover{background:var(--inset)}
+.htp-l.htp-key{background:color-mix(in srgb,var(--c) 14%,transparent);font-weight:700}
+.htp-body{margin:6px 10px 0;padding-top:6px;border-top:1px dashed var(--line-2);color:var(--ink-2)}
+.htp-about{position:relative;z-index:2;margin:8px 0 0;padding:6px 12px;border-radius:7px;background:var(--surface);font-size:13px;line-height:1.6;color:var(--ink)}
+.htp-about b{margin-right:10px}
+
+/* 図の下の条件と記録 */
+.htp-low{display:grid;grid-template-columns:minmax(0,486px) minmax(0,1fr);gap:16px 26px;margin-top:14px}
+.htp-low h3{margin:0;font:700 13px/1.6 var(--sans);color:var(--ink)}
+.htp-low h3 span{margin-left:10px;font:600 13px var(--mono);color:var(--ink-2)}
+.htp-ctl{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;align-content:start}
+.htp-gr{display:flex;align-items:center;gap:8px}
+.htp-gr>span{font:700 13px/1.6 var(--sans);color:var(--ink)}
+#htp-log{height:212px;margin-top:6px}
+.htp-r{display:grid;grid-template-columns:44px 1fr 84px 66px;gap:8px;align-items:center;width:100%;min-height:30px;padding:0 8px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:500 12.5px var(--mono);text-align:left;cursor:pointer}
+.htp-r:hover,.htp-r.htp-on{background:var(--inset)}
+.htp-m{color:var(--ink-2)}
+.htp-p{overflow:hidden;text-overflow:ellipsis}
+.htp-c{color:var(--c);font-weight:700}
+.htp-z{text-align:right}
+
+/* バージョンの比較 */
+.htp-b-top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+#htp-open{min-height:38px;padding:0 20px;background:#1f63c4;border-color:#1f63c4;color:#fff;font:700 14px var(--sans)}
+.htp-b-fig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-top:12px}
+.htp-b{min-width:0;display:flex;flex-direction:column;gap:8px}
+.htp-b-h{display:flex;align-items:baseline;gap:10px;font:700 15px/1.4 var(--sans);color:var(--ink)}
+.htp-b-h b{margin-left:auto;font:700 26px/1.1 var(--mono)}
+.htp-b-h small{margin-left:-5px;font:600 13px var(--mono);color:var(--ink-2)}
+.htp-b-h br{display:none}
+.htp-b-n{font:500 13px var(--sans);color:var(--ink-2)}
+.htp-b .htp-bar{padding:4px 8px}
+.htp-b .htp-url{line-height:22px;font-size:11.5px}
+.htp-b.htp-done .htp-bw{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.htp-b canvas{display:block;width:100%;height:158px;touch-action:pan-y;cursor:crosshair}
+.htp-ph{flex:1;background:#fff;color:#16324a;overflow:hidden}
+.htp-ph-h{padding:4px 9px;background:#14527c;color:#fff;font:700 12px/1.5 var(--sans)}
+.htp-ph-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:6px}
+.htp-ph-i{aspect-ratio:60/44;border-radius:4px;background:#e9eef1;overflow:hidden}
+.htp-ph-i svg{display:block;width:100%;height:100%}
+.htp-ph-off>*{visibility:hidden}
+.htp-lg{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:12.5px;color:var(--ink-2)}
+.htp-lg span{display:flex;align-items:center;gap:6px}
+.htp-lg i{width:18px;height:9px;background:var(--c)}
+.htp-b-low{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 28px;margin-top:14px;align-items:start}
+.htp-dt h3{margin:4px 0 8px;font:700 13.5px/1.5 var(--sans)}
+.htp-dt canvas{display:block;width:100%;height:132px}
+
+@media (max-width:999px){.htp-fig,.htp-low{grid-template-columns:minmax(0,420px) minmax(0,1fr)}}
+@media (max-width:760px){
+  .htp-fig{display:block;min-height:0;padding:10px var(--pnl-x) 12px}
+  .htp-way{z-index:1;height:128px;margin-top:-6px}
+  .htp-way #htp-bg{inset:0 calc(var(--pnl-x)*-1)}
+  .htp-site{height:314px}
+  .htp-s-hero .htp-s-i{height:158px}
+  .htp-s-hero p{padding:9px 12px;font-size:13px}
+  .htp-s-g{gap:8px 10px;padding:10px 12px}
+  .htp-s-g .htp-s-t{font-size:12px;line-height:1.7}
+  .htp-s-two{grid-template-columns:140px 1fr;gap:12px;padding:16px 12px}
+  .htp-s-form{margin:8px auto}
+  .htp-s-form p{margin:6px 0}
+  .htp-s-err{padding:24px 0}
+  .htp-env{top:69px;width:calc(100% - 118px)}
+  .htp-env svg{width:38px;margin-left:-19px}
+  .htp-env span{top:-34px;font-size:12px;line-height:25px;transform:translateX(calc(var(--k)*-60% - 20%))}
+  .htp-flow{top:78px;width:calc(100% - 118px)}
+  .htp-ct{margin:8px 0 6px;box-shadow:none;border:1px solid var(--line-2)}
+  .htp-st span:first-child{display:none}
+  .htp-top{position:static;min-height:40px;margin:2px 0 4px}
+  #htp-nav button{padding:0 7px;font-size:11.5px}
+  .htp-cap{padding:0 9px;font-size:11.5px}
+  .htp-pair{gap:8px;margin-top:6px}
+  .htp-paper{height:292px;font-size:11px}
+  .htp-1{font-size:11.5px}
+  .htp-low,.htp-b-low{grid-template-columns:1fr}
+  .htp-b-fig{gap:7px}
+  .htp-b-h{display:block;font-size:12.5px}
+  .htp-b-h br{display:inline}
+  .htp-b-n,.htp-b .htp-bar,.htp-b .htp-ph-h{display:none}
+  .htp-b-h b{margin-left:0;font-size:18px}
+  .htp-b-h small{margin:0 0 0 2px;font-size:11px}
+  .htp-ph-g{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:4px}
+  .htp-b canvas{height:150px}
+}
+@media (pointer:coarse){
+  .htp-ib,.htp-ct .htp-ib{width:44px;height:44px}
+  #htp-nav button{min-height:40px}
+  .htp-st button,.htp-ctl .tg,#htp-open,.htp-b-top .pk-b{min-height:44px}
+  .htp-ctl .seg button{min-height:40px}
+  .htp-r{min-height:44px}
+  #htp-log{height:308px}
+  .htp-l{padding-block:6px}
+}
+
+/* しくみの図。色は CSS の変数で、明るい配色と暗い配色のどちらでも読める */
+.htp-how svg{max-width:224px}
+.htp-how text{fill:var(--ink-2);font:600 9px var(--sans)}
+.htp-how text.htp-h-b{font-size:10.5px;font-weight:700;fill:var(--ink)}
+.htp-how text.htp-h-hl{paint-order:stroke;stroke:var(--screen);stroke-width:3px;stroke-linejoin:round}
+.htp-how .htp-h-dv{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.5;stroke-linejoin:round}
+.htp-how .htp-h-dl{fill:none;stroke:var(--ink-2);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.htp-how .htp-h-w{fill:none;stroke:var(--ink-3);stroke-width:2.4;stroke-linecap:round}
+.htp-how .htp-h-l{fill:var(--surface);stroke-width:1.8;stroke-linejoin:round}
+.htp-how .htp-h-ar{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.htp-how .htp-h-rq{stroke:var(--htp-rq)}
+.htp-how .htp-h-ok{stroke:var(--htp-ok)}
+.htp-how .htp-h-mv{stroke:var(--htp-mv)}
+.htp-how .htp-h-wt{stroke:var(--ink-3)}
+.htp-how .htp-h-b1{fill:var(--htp-ok)}
+.htp-how .htp-h-a{fill:#2f7fc4}
+.htp-how rect.htp-h-b{fill:#e07b26}
+.htp-how .htp-h-c{fill:#3d9a6a}
+.htp-how .htp-h-off{opacity:.32}
+.htp-how .htp-h-gone{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:2 2}
+.htp-how .htp-h-x{fill:none;stroke:var(--warn);stroke-width:2.2;stroke-linecap:round}
+/* 動き（決まりは styles/how.css）。keyframes には始まりの姿だけを書き、いつ動くかは図の style の --how-e で決める */
+.htp-k-go{--how-k:htp-k-go}
+.htp-k-in{--how-k:htp-k-in}
+@keyframes htp-k-go{from{transform:translateX(var(--htp-x))}}
+@keyframes htp-k-in{from{opacity:0}}

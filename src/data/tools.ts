@@ -258,7 +258,7 @@ const LIST = [
     t: 'TCP',
     d: '送り手が回線の混み具合に合わせて送る量を変える様子を追います',
     ic: 'tc',
-    r: ['network-topology', 'ping-traceroute', 'list-queue-stack', 'signal-intersection'],
+    r: ['network-topology', 'ping-traceroute', 'list-queue-stack', 'http'],
     k: 'tcp transmission control protocol tcp/ip 伝送制御プロトコル ネットワーク network インターネット internet 通信 プロトコル protocol 輻輳 輻輳制御 congestion control 混雑 渋滞 輻輳ウィンドウ congestion window cwnd ウィンドウ window スロースタート slow start 輻輳回避 congestion avoidance aimd reno リノ newreno cubic キュービック bbr パケット packet パケットロス packet loss 損失 消失 再送 送り直し retransmission 高速再送 fast retransmit 重複 ack 確認応答 acknowledgment タイムアウト timeout rto 待ち行列 キュー queue バッファ buffer バッファブロート bufferbloat ルータ router 帯域 帯域幅 bandwidth 帯域幅遅延積 bdp ボトルネック bottleneck 回線 速度 スループット throughput 使用率 往復時間 rtt round trip time 遅延 latency 公平性 fairness',
   },
   {
@@ -267,8 +267,17 @@ const LIST = [
     t: 'DNS',
     d: '名前から IP アドレスを調べる流れとキャッシュの働きを確かめます',
     ic: 'dn',
-    r: ['ping-traceroute', 'network-topology', 'dictionary', 'b-tree'],
+    r: ['ping-traceroute', 'network-topology', 'dictionary', 'http'],
     k: 'dns domain name system ドメインネームシステム ディーエヌエス 名前解決 name resolution ネットワーク network インターネット internet ドメイン名 domain name ホスト名 hostname url アドレス ip address ネームサーバ name server ルートサーバ root server tld トップレベルドメイン top level domain 権威サーバ authoritative server 再帰リゾルバ recursive resolver フルサービスリゾルバ スタブリゾルバ stub resolver キャッシュサーバ キャッシュ cache ttl time to live 有効期間 生存時間 引っ越し 移転 サーバ移行 切り替え 浸透 propagation ネガティブキャッシュ negative cache nxdomain 委任 delegation ゾーン zone レコード record ns a dnssec doh dns over https 停止 障害 outage',
+  },
+  {
+    id: 'http',
+    c: 'ネットワーク',
+    t: 'HTTP',
+    d: 'Web サイトを操作して HTTP の通信を読み取ります',
+    ic: 'htp',
+    r: ['tcp', 'dns', 'ping-traceroute', 'image-optimizer'],
+    k: 'http https hypertext transfer protocol エイチティーティーピー ネットワーク network インターネット internet web ウェブ ブラウザ browser サーバ server サイト site ホームページ url リンク link リクエスト request 要求 レスポンス response 応答 メソッド method get post ヘッダ ヘッダー header 本文 body ステータスコード status code 200 ok 301 302 303 304 not modified 404 not found 500 internal server error 503 service unavailable リダイレクト redirect 転送 移転 location キャッシュ cache cache-control max-age no-cache no-store etag if-none-match vary 有効期間 再読み込み リロード reload cookie クッキー set-cookie ログイン login セッション session accept-language 言語 http/1.1 http/2 http/3 h2 h3 quic tcp tls 多重化 multiplexing 接続 connection ハンドシェイク handshake head-of-line blocking hol ウォーターフォール waterfall 読み込み 表示 速度 遅い 往復時間 rtt latency パケット損失 packet loss 水族館',
   },
   {
     id: 'wifi',
