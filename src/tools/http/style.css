@@ -124,7 +124,7 @@ button.htp-s-t:hover span{outline:3px solid #4a8db5}
 .htp-z{text-align:right}
 
 /* バージョンの比較 */
-.htp-b-top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.htp-b-top{position:relative;z-index:3;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 #htp-open{min-height:38px;padding:0 20px;background:#1f63c4;border-color:#1f63c4;color:#fff;font:700 14px var(--sans)}
 .htp-b-fig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-top:12px}
 .htp-b{min-width:0;display:flex;flex-direction:column;gap:8px}
@@ -177,6 +177,7 @@ button.htp-s-t:hover span{outline:3px solid #4a8db5}
   .htp-paper{height:292px;font-size:11px}
   .htp-1{font-size:11.5px}
   .htp-low,.htp-b-low{grid-template-columns:1fr}
+  .htp-b-top .pk{position:static}
   .htp-b-fig{gap:7px}
   .htp-b-h{display:block;font-size:12.5px}
   .htp-b-h br{display:inline}
