@@ -23,6 +23,7 @@ const SKIP_COMPONENTS: Record<string, string> = {
   FloatPanel: '画面の右下に固定で出て、見本のほかの部品に重なる。全ページの比較で撮る',
   FloatButton: '開閉する FloatPanel と組で使う。全ページの比較で撮る',
   DriveFloat: 'FloatPanel に運転の操作を入れたもの。全ページの比較で撮る',
+  FigureNotes: '図の canvas に重ね、名前の位置をページの script が毎回渡す。全ページの比較で撮る',
 };
 
 const SCRIPT = '見本の script が制御を動かして付ける';

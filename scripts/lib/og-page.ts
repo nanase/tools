@@ -146,6 +146,19 @@ const BREAKS: Record<string, string[]> = {
   フォーカシングマスク: ['フォーカシング', 'マスク'],
 };
 
+/** ブラウザの折り返しが語の途中になる説明の、折ってよい所。ページ名ごとに並べ、つなぐと説明と同じになる。並べた所だけで折る */
+const TEXT_BREAKS: Record<string, string[]> = {
+  ダイオード: ['電流を', '一方向にだけ', '流す', 'しくみを', '確かめます'],
+};
+
+/** 説明の段落 */
+function textHtml(t: Tool): string {
+  const parts = TEXT_BREAKS[t.t];
+  if (!parts) return `<p>${esc(t.d)}</p>`;
+  if (parts.join('') !== t.d) throw new Error(`${t.t} の TEXT_BREAKS が説明と違う`);
+  return `<p style="word-break:keep-all">${parts.map(esc).join('<wbr>')}</p>`;
+}
+
 /**
  * ページの中で動かす。ページ名を語の切れ目だけで折り、いちばん長い語が入るまで文字を縮める。
  * 書体を読めなかったときと、文字がはみ出したときは、その理由を返す（問題がなければ空）
@@ -204,7 +217,7 @@ export function ogHtml(t: Tool, [a, b]: Hues, site: string): string {
   const vars = `--line1:${HUES[a].line};--glow1:${HUES[a].glow};--line2:${HUES[b].line};--glow2:${HUES[b].glow}`;
   return `<!doctype html><!-- ${VERSION} --><html lang="ja"><meta charset="utf-8"><link rel="stylesheet" href="${FONT}">
 <style>${artCss(site, 2.65, LAYOUT + frames)}\n${LAYOUT}</style>
-<div class="og" style="${vars}"><div class="text"><div class="brand">${LOGO}<span>Tools + Simulators<small>nanase.cc / tools</small></span></div><h1${breaks ? ` data-breaks="${breaks.join('|')}"` : ''}>${esc(t.t)}</h1><p>${esc(t.d)}</p></div>
+<div class="og" style="${vars}"><div class="text"><div class="brand">${LOGO}<span>Tools + Simulators<small>nanase.cc / tools</small></span></div><h1${breaks ? ` data-breaks="${breaks.join('|')}"` : ''}>${esc(t.t)}</h1>${textHtml(t)}</div>
 <div class="frames">${frames}</div></div></html>`;
 }
 

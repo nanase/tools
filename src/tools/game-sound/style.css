@@ -74,6 +74,10 @@
   #gsn-tune .pk-l { left: -104px; }
   #gsn-speed .pk-l { left: auto; right: 0; }
   #gsn-speed .pk-b { padding-inline: 11px; gap: 8px; }
+  /* 長い名前でボタンが下の行の左端へ折り返しても、プリセットの一覧は見出しの行の右端にそろえて開く */
+  .gsn-adj > .ph { position: relative; }
+  .gsn-adj .gsn-pk { position: static; }
+  .gsn-pk .pk-l { top: calc(100% - 1px); right: 8px; z-index: 4; }
   .gsn-vol { order: 0; }
   .gsn-page .prow { --fw: 150px; min-height: 52px; }
   .gsn-page :is(.sc, .sc-in) { height: 44px; }

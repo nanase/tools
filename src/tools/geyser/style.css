@@ -34,7 +34,8 @@
 .gy-play:not(.gy-paused) .gy-i-go,.gy-paused .gy-i-stop{display:none}
 .gy-back{position:absolute;right:12px;bottom:58px;z-index:2}
 .gy-back[hidden]{display:none}
-.gy-bar .pk-l{top:auto;bottom:calc(100% + 5px)}
+/* 開いた一覧を、「メニュー」にまとめたボタンより上に出す */
+.gy-bar .pk-l{z-index:1;top:auto;bottom:calc(100% + 5px)}
 .gy-bar .pk-b{justify-content:space-between}
 .gy-bar .gy-play{justify-content:center}
 .gy-speed .pk-b{min-width:158px;font-variant-numeric:tabular-nums}
@@ -195,6 +196,8 @@
   .gy-bar .pk-b{flex:none;min-height:40px;gap:5px;padding:0 9px}
   .gy-bar .gy-play{width:40px;padding:0}
   .gy-speed .pk-b{min-width:98px}
+  /* 図の右へはみ出す分だけ左へ寄せる。440px は、一覧の幅 250px とボタンの左の位置と余白の合計 */
+  .gy-speed .pk-l{left:min(0px,100vw - 440px)}
   .gy-bar::before{content:'';order:-1;flex-basis:100%;margin-top:-6px}
   .gy-key{order:-2;margin:0}
   .gy-more{margin-left:auto}

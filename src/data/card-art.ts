@@ -32,6 +32,7 @@ import * as cv from '@lib/cards/arts/cv';
 import * as cw from '@lib/cards/arts/cw';
 import * as dc from '@lib/cards/arts/dc';
 import * as dct from '@lib/cards/arts/dct';
+import * as dio from '@lib/cards/arts/dio';
 import * as dm from '@lib/cards/arts/dm';
 import * as dn from '@lib/cards/arts/dn';
 import * as dp from '@lib/cards/arts/dp';
@@ -74,6 +75,7 @@ import * as jv from '@lib/cards/arts/jv';
 import * as kf from '@lib/cards/arts/kf';
 import * as km from '@lib/cards/arts/km';
 import * as lap from '@lib/cards/arts/lap';
+import * as lcd from '@lib/cards/arts/lcd';
 import * as ld from '@lib/cards/arts/ld';
 import * as lg from '@lib/cards/arts/lg';
 import * as ln from '@lib/cards/arts/ln';
@@ -86,6 +88,7 @@ import * as mbx from '@lib/cards/arts/mbx';
 import * as mh from '@lib/cards/arts/mh';
 import * as mn from '@lib/cards/arts/mn';
 import * as mp3 from '@lib/cards/arts/mp3';
+import * as mph from '@lib/cards/arts/mph';
 import * as mw from '@lib/cards/arts/mw';
 import * as mxd from '@lib/cards/arts/mxd';
 import * as nav from '@lib/cards/arts/nav';
@@ -102,6 +105,7 @@ import * as pa from '@lib/cards/arts/pa';
 import * as pc from '@lib/cards/arts/pc';
 import * as pcl from '@lib/cards/arts/pcl';
 import * as pcm from '@lib/cards/arts/pcm';
+import * as pen from '@lib/cards/arts/pen';
 import * as pg from '@lib/cards/arts/pg';
 import * as pid from '@lib/cards/arts/pid';
 import * as pm from '@lib/cards/arts/pm';
@@ -148,6 +152,7 @@ import * as ss from '@lib/cards/arts/ss';
 import * as st from '@lib/cards/arts/st';
 import * as sun from '@lib/cards/arts/sun';
 import * as svg from '@lib/cards/arts/svg';
+import * as tbl from '@lib/cards/arts/tbl';
 import * as tc from '@lib/cards/arts/tc';
 import * as td from '@lib/cards/arts/td';
 import * as te from '@lib/cards/arts/te';
@@ -158,6 +163,7 @@ import * as tn from '@lib/cards/arts/tn';
 import * as tp from '@lib/cards/arts/tp';
 import * as tu from '@lib/cards/arts/tu';
 import * as tv from '@lib/cards/arts/tv';
+import * as uar from '@lib/cards/arts/uar';
 import * as uv from '@lib/cards/arts/uv';
 import * as vc from '@lib/cards/arts/vc';
 import * as vn from '@lib/cards/arts/vn';
@@ -306,6 +312,7 @@ const ARTS = {
   cw,
   ov,
   wf,
+  lcd,
   ld,
   bx,
   fd,
@@ -332,6 +339,7 @@ const ARTS = {
   vc,
   bat,
   spk,
+  mph,
   ab,
   cas,
   sci,
@@ -340,6 +348,10 @@ const ARTS = {
   lxg,
   pwr,
   mw,
+  uar,
+  tbl,
+  pen,
+  dio,
   uv,
 } satisfies Record<string, ArtModule>;
 
