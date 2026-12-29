@@ -40,7 +40,7 @@
 | 地球・太陽・月・惑星の大きさと距離と周期 | NASA NSSDCA [Planetary Fact Sheets](https://nssdc.gsfc.nasa.gov/planetary/planetfact.html) |
 | 太陽の位置での円軌道の速さ 232.8 km/s、中心までの距離 8.2 kpc | P. J. McMillan, MNRAS 465, 76 (2017) |
 | 太陽の位置での銀河系の脱出速度 | G. Monari ほか, A&A 616, L9 (2018)、H. H. Koppelman・A. Helmi, A&A 649, A136 (2021)、L. Necib・T. Lin, ApJ 926, 189 (2022) |
-| 大砲から打つ考え方 | I. Newton, *A Treatise of the System of the World* (1728) |
+| 高い所から水平に打つ考え方 | I. Newton, *A Treatise of the System of the World* (1728) |
 
 次の値は、定まった値か出典がないためこのツールで決めました。
 
