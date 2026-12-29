@@ -9,8 +9,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fakeAudio, observers, type PreludeCfg, pageClock, prelude } from './behavior-page';
-import { launchHeadless } from './headless';
-import { cdp } from './lib/cdp';
+import { browserBin, launchHeadless, reap } from './headless';
 import { sleep } from './lib/sleep';
 
 export const DIST = fileURLToPath(new URL('../dist', import.meta.url));
@@ -150,16 +149,53 @@ export interface Browser {
   readonly closed: boolean;
   /** ブラウザを止めてプロファイルを消す */
   close(): void;
+  /** close と同じことを、ほかの窓の処理を止めずに行う */
+  stop(): Promise<void>;
 }
+
+/** WebSocket がつながるのを待つ上限 [ms] */
+const CONNECT_WAIT = 20_000;
 
 /**
  * ヘッドレスのブラウザを起動して CDP でつなぐ。
  * 2D の canvas は GPU で描くと、GPU のメモリが足りないときにソフトウェアの描画へ移ることがあり、縁のなめらかさが変わる。
  * 負荷が高いときにだけ絵が変わるので、初めからソフトウェアで描く。bin を省くと scripts/headless.ts の browserBin() で探す。
- * extra は起動の引数に足す
+ * extra は起動の引数に足す。
+ * つながらなかったときは、取り残しを片付け、新しいプロファイルで 1 回だけやり直す。つながった後の切断はやり直さない
  */
-export async function launchBrowser(name: string, bin?: string, extra: string[] = []): Promise<Browser> {
-  const { port, close } = launchHeadless(
+export async function launchBrowser(name: string, bin = browserBin(), extra: string[] = []): Promise<Browser> {
+  try {
+    return await connect(name, bin, extra);
+  } catch (e) {
+    console.error(`ブラウザを起動できなかったので、もう一度だけ試します: ${String(e).slice(0, 200)}`);
+    reap();
+    return connect(name, bin, extra);
+  }
+}
+
+/** ws へつなぐ。上限を過ぎてもつながらなければ例外にする */
+async function openSock(url: string): Promise<WebSocket> {
+  const sock = new WebSocket(url);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await new Promise((ok, ng) => {
+      const fail = () => ng(new Error('ブラウザに CDP でつながりません'));
+      sock.onopen = ok;
+      sock.onerror = fail;
+      sock.onclose = fail;
+      timer = setTimeout(fail, CONNECT_WAIT);
+    });
+    return sock;
+  } catch (e) {
+    sock.close();
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function connect(name: string, bin: string, extra: string[]): Promise<Browser> {
+  const { endpoint, close, stop } = launchHeadless(
     name,
     [
       '--use-angle=swiftshader',
@@ -176,15 +212,13 @@ export async function launchBrowser(name: string, bin?: string, extra: string[] 
     ],
     bin,
   );
-  const { webSocketDebuggerUrl } = await cdp(port).catch((e: unknown) => {
-    close();
-    throw e;
-  });
-  const sock = new WebSocket(webSocketDebuggerUrl);
-  await new Promise((ok, ng) => {
-    sock.onopen = ok;
-    sock.onerror = () => ng(new Error('ブラウザに CDP でつながりません'));
-  });
+  /* つながる前に失敗したら、どこで失敗してもブラウザを残さない */
+  const sock = await endpoint()
+    .then(openSock)
+    .catch(async (e: unknown) => {
+      await stop();
+      throw e;
+    });
   let lastId = 0,
     closed = false;
   const waiting = new Map<number, (m: Msg) => void>();
@@ -232,6 +266,7 @@ export async function launchBrowser(name: string, bin?: string, extra: string[] 
       return closed;
     },
     close,
+    stop,
   };
 }
 
