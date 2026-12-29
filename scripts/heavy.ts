@@ -11,9 +11,10 @@
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
+import { constants } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ARGS_ENV, heavyDir, inherited, takeHeavy } from './lib/heavy-lock';
+import { ARGS_ENV, heavyDir, holdFor, inherited, takeHeavy } from './lib/heavy-lock';
 import { fewTests } from './lib/heavy-tests';
 import { parsePs } from './lib/reap';
 import { alive, holder } from './lib/repo-lock';
@@ -63,8 +64,12 @@ if (dir !== null && !inherited(dir)) {
 }
 
 const child = spawn(process.execPath, argv, { cwd: ROOT, stdio: 'inherit' });
+if (dir !== null && child.pid !== undefined) holdFor(child.pid);
+/** 受けたシグナル。本体が後片付けをして 0 で終わっても、成功とは返さない */
+let stopped: NodeJS.Signals | undefined;
 /** 止められたら、孫（node.ts が動かす vitest など）まで伝える。残すと、ロックを外した後も動き続ける */
 const stop = (sig: NodeJS.Signals): void => {
+  stopped = sig;
   const out = spawnSync('ps', ['-A', '-ww', '-o', 'pid=,ppid=,etime=,command='], { encoding: 'utf8' }).stdout ?? '';
   const table = parsePs(out);
   const tree = [child.pid as number];
@@ -81,4 +86,7 @@ child.on('error', (e) => {
   console.error(String(e));
   process.exit(1);
 });
-child.on('exit', (code, sig) => process.exit(code ?? (sig === 'SIGINT' ? 130 : 143)));
+child.on('exit', (code, sig) => {
+  const by = stopped ?? sig;
+  process.exit(by ? 128 + (constants.signals[by] ?? 0) : (code ?? 1));
+});

@@ -4,7 +4,7 @@
  *
  * - ロックは git の共通のフォルダの local-checks.lock。前からある local-checks のロックと同じもので、来た順に取る（scripts/lib/repo-queue.ts）
  * - 取ったプロセスは、環境変数で自分の PID を子へ伝える。子は、その PID が今も持ち主なら、取り直さずに進む
- * - 持ち主が強制終了されたら、次に待っているものが引き取る
+ * - 持ち主が強制終了されたら、次に待っているものが引き取る。本体（holdFor で伝えた子）がまだ動いていれば、終わるまで待つ
  * - CI と git のない場所では何もしない
  *
  * ここを崩れの検査の道具（scripts/layout.ts・scripts/node.ts）から読まない。読むと、変えるたびに全ページの検査が要る
@@ -43,20 +43,30 @@ export function inherited(dir: string): boolean {
   return pid > 0 && alive(pid) && holder(dir) === pid;
 }
 
+/** 持ち主がロックの中に書く、待っている相手に見せる中身 */
+interface Info {
+  what: string;
+  tree: string;
+  /** 本体のプロセス。持ち主だけが強制終了されても、これが動いている間は引き取らせない */
+  child?: number;
+}
+function readInfo(dir: string): Info | null {
+  try {
+    return JSON.parse(readFileSync(`${dir}/info.json`, 'utf8')) as Info;
+  } catch {
+    /* 書いていない・書いている途中・外したところ */
+    return null;
+  }
+}
+
 /** 持ち主の説明。中身を書かない相手（前からある local-checks）は PID と経過時間だけになる */
 export function describeHolder(dir: string, pid: number, now = Date.now()): string {
   const parts = [`PID ${pid}`];
-  let what = '';
-  try {
-    const i = JSON.parse(readFileSync(`${dir}/info.json`, 'utf8')) as { what: string; tree: string };
-    what = i.what;
-    parts.unshift(i.tree);
-  } catch {
-    /* 書いていない・書いている途中・外したところ */
-  }
+  const info = readInfo(dir);
+  if (info) parts.unshift(info.tree);
   const at = statSync(`${dir}/pid`, { throwIfNoEntry: false })?.mtimeMs;
   if (at !== undefined) parts.push(`${Math.max(0, Math.round((now - at) / 60_000))} 分経過`);
-  return `${what}（${parts.join('・')}）`;
+  return `${info?.what ?? ''}（${parts.join('・')}）`;
 }
 
 export interface WaitOpts {
@@ -75,8 +85,13 @@ export function takeInOrder(dir: string, o: WaitOpts): void {
   let told = '',
     toldAt = 0,
     front = false;
+  const isAlive = (pid: number) => {
+    if (alive(pid)) return true;
+    const child = holder(dir) === pid ? readInfo(dir)?.child : undefined;
+    return child !== undefined && alive(child);
+  };
   for (;;) {
-    const w = tryLockInOrder(dir, process.pid);
+    const w = tryLockInOrder(dir, process.pid, isAlive);
     if (w === null) break;
     if (!front && o.frontAfter !== undefined && Date.now() - start >= o.frontAfter) {
       toFront(dir, process.pid);
@@ -91,10 +106,19 @@ export function takeInOrder(dir: string, o: WaitOpts): void {
     }
     sleepSync(o.pollMs ?? POLL_MS);
   }
-  writeFileSync(`${dir}/info.json`, JSON.stringify({ what: o.what, tree: TREE }));
+  writeInfo(dir, { what: o.what, tree: TREE });
   held.add(dir);
   if (!guarded) process.on('exit', () => [...held].forEach(drop));
   guarded = true;
+}
+
+const writeInfo = (dir: string, info: Info) => writeFileSync(`${dir}/info.json`, JSON.stringify(info));
+
+/** このプロセスが持っている重い処理のロックに、本体のプロセスを書く */
+export function holdFor(child: number): void {
+  const dir = heavyDir();
+  const info = dir !== null && holder(dir) === process.pid ? readInfo(dir) : null;
+  if (dir !== null && info) writeInfo(dir, { ...info, child });
 }
 
 /** このプロセスが持っているロック */

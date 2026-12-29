@@ -41,7 +41,7 @@ const events = () => log.filter((l) => !l.includes('待ち'));
 
 describe('重い処理のロック（実際のプロセス）', () => {
   it('来た順に 1 つずつ動き、待つ側は相手の名前と経過時間を出す', async () => {
-    const a = worker(['a', '1500']);
+    const a = worker(['a', '800']);
     await seen('a take');
     const b = worker(['b', '0']);
     await seen('先に待っているもの: 0 件');
@@ -69,8 +69,16 @@ describe('重い処理のロック（実際のプロセス）', () => {
     expect(events()).toEqual(['a take', 'b take', 'b done']);
   });
 
+  it('持ち主だけが強制終了され、本体が動いていれば、終わるまで待つ', async () => {
+    const a = worker(['a', '800', 'orphan']);
+    await seen('a take');
+    const b = worker(['b', '0']);
+    await Promise.all([a.done, b.done]);
+    expect(events()).toEqual(['a take', 'a-body done', 'b take', 'b done']);
+  });
+
   it('待っている間に強制終了されたものは、順番から外れる', async () => {
-    const a = worker(['a', '1500']);
+    const a = worker(['a', '800']);
     await seen('a take');
     const b = worker(['b', '0']);
     await seen('先に待っているもの: 0 件');
@@ -82,7 +90,7 @@ describe('重い処理のロック（実際のプロセス）', () => {
   });
 
   it('譲ると先に待っていたものが動き、上限の内なら全部が終わってから戻る', async () => {
-    const a = worker(['a', '1500', 'yield', '60000']);
+    const a = worker(['a', '800', 'yield', '60000']);
     await seen('a take');
     const b = worker(['b', '0']);
     await seen('先に待っているもの: 0 件');
@@ -93,9 +101,9 @@ describe('重い処理のロック（実際のプロセス）', () => {
   });
 
   it('譲る上限を過ぎたら、動いている 1 件の次に戻る', async () => {
-    const a = worker(['a', '1500', 'yield', '200']);
+    const a = worker(['a', '800', 'yield', '200']);
     await seen('a take');
-    const b = worker(['b', '1000']);
+    const b = worker(['b', '600']);
     await seen('先に待っているもの: 0 件');
     const c = worker(['c', '0']);
     await seen('先に待っているもの: 1 件');
@@ -150,6 +158,11 @@ describe('ロックを取らずに動いている検査', () => {
         p(14, 'bun scripts/layout-page.ts'),
       ),
     ).toEqual([]);
+  });
+  it('前の版の local-checks が、ロックを待っているものを検査と取り違えない', () => {
+    const old = /scripts[\\/](layout|style|behavior|audio-golden|layout-shift|loudness|shot-diff)\.ts\b/;
+    expect(old.test('bun scripts/heavy.ts style save ../style')).toBe(false);
+    expect(old.test('bun scripts/heavy.ts shot-diff lens')).toBe(false);
   });
   it('自分を起動したものは数えない', () => {
     expect(pids(p(10, 'bun scripts/style.ts'), p(1000, 'bun scripts/local-checks.ts', 10))).toEqual([]);
