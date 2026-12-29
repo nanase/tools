@@ -59,6 +59,8 @@
   .shd-top{left:8px;right:8px;top:8px;gap:6px}
   .shd-top .pk-b{padding:0 10px;font-size:12px}
   #shd-case{position:static}
+  /* 場面の一覧が映像より長いときは、下のパネルの上まで出す */
+  .shd-view:has(.pk-l:not([hidden])){z-index:3;overflow:visible}
   .shd-note{left:8px;top:54px;font-size:12px}
   .shd-key{right:8px;top:86px;font-size:12px}
   /* 物に重ならないよう、説明は見どころの注記と同じ所に出す */
