@@ -30,7 +30,7 @@ const YN = [
         <PickMenu id="dio-kind" label="ダイオードの種類" text="整流用" items={KIND_ITEMS} value="pn" />
         <PickMenu id="dio-demo" label="回路例" items={DEMO_ITEMS} value="br" />
       </div>
-      <div class="dio-fig edge" id="dio-fig">
+      <div class="dio-fig edge edge-t" id="dio-fig">
         <CircuitBoard id="dio-rig" label="回路図。配線の色は電圧、黄色い粒は電流"><p class="dio-msg" id="dio-msg" hidden></p></CircuitBoard>
         <canvas class="dio-over" id="dio-cv" aria-hidden="true"></canvas>
       </div>
