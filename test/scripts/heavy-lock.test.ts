@@ -70,11 +70,22 @@ describe('重い処理のロック（実際のプロセス）', () => {
   });
 
   it('持ち主だけが強制終了され、本体が動いていれば、終わるまで待つ', async () => {
-    const a = worker(['a', '800', 'orphan']);
-    await seen('a take');
+    const a = worker(['a', '1500', 'run']);
+    await seen('a-body start');
+    a.p.kill('SIGKILL');
     const b = worker(['b', '0']);
     await Promise.all([a.done, b.done]);
-    expect(events()).toEqual(['a take', 'a-body done', 'b take', 'b done']);
+    expect(events()).toEqual(['a take', 'a-body start', 'a-body done', 'b take', 'b done']);
+  });
+
+  it('持ち主だけに終了のシグナルが届いたら、本体も止めてから外し、成功とは返さない', async () => {
+    const a = worker(['a', '60000', 'run']);
+    await seen('a-body start');
+    const b = worker(['b', '0']);
+    await seen('先に待っているもの: 0 件');
+    a.p.kill('SIGTERM');
+    expect(await Promise.all([a.done, b.done])).toEqual([143, 0]);
+    expect(events()).toEqual(['a take', 'a-body start', 'b take', 'b done']);
   });
 
   it('排他用のフォルダが残っていたら、直し方を出して止まる', async () => {

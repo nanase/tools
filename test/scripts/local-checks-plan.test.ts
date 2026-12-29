@@ -64,11 +64,11 @@ describe('組に分ける', () => {
     ]);
   });
 
-  it('待ち時間なしで収まる制限時間なら、いちばん短い組は必ず流れる', () => {
+  it('待ち時間なしで収まる制限時間なら、いちばん短い組は必ず流れる', async () => {
     const [c] = planChunks([job(['a'])], { a: 20 * MIN }, 4);
     expect(minutesFor(c)).toBe(25);
     const o = { elapsed: () => MIN, limit: 25 * MIN, run: () => {}, check: () => {}, save: () => {} };
-    expect(runChunks([c], o)).toEqual([]);
+    expect(await runChunks([c], o)).toEqual([]);
   });
 
   it('流すページがなければ組もない', () => {
@@ -96,20 +96,20 @@ describe('組を順に流す', () => {
     return { log, opts };
   }
 
-  it('組が終わるたびに、確かめてから記録する', () => {
+  it('組が終わるたびに、確かめてから記録する', async () => {
     const { log, opts } = fake(null);
-    expect(runChunks([chunk('a', MIN), chunk('b', MIN)], opts)).toEqual([]);
+    expect(await runChunks([chunk('a', MIN), chunk('b', MIN)], opts)).toEqual([]);
     expect(log).toEqual(['流す a', '確かめる', '記録 a', '流す b', '確かめる', '記録 b']);
   });
 
-  it('次に流す組があるときだけ、組の間で順番を譲る', () => {
+  it('次に流す組があるときだけ、組の間で順番を譲る', async () => {
     const { log, opts } = fake(null, { check: () => undefined });
     opts.yieldTurn = () => log.push('譲る');
-    runChunks([chunk('a', MIN), chunk('b', MIN)], opts);
+    await runChunks([chunk('a', MIN), chunk('b', MIN)], opts);
     expect(log).toEqual(['流す a', '記録 a', '譲る', '流す b', '記録 b']);
   });
 
-  it('譲っている間に収まらなくなった組は残し、収まる組は続けて流す', () => {
+  it('譲っている間に収まらなくなった組は残し、収まる組は続けて流す', async () => {
     let now = 0;
     const { log, opts } = fake(20 * MIN, { check: () => undefined, elapsed: () => now });
     opts.run = (c) => {
@@ -120,12 +120,12 @@ describe('組を順に流す', () => {
       now += 5 * MIN;
       log.push('譲る');
     };
-    const left = runChunks([chunk('a', 6 * MIN), chunk('b', 9 * MIN), chunk('c', 2 * MIN)], opts);
+    const left = await runChunks([chunk('a', 6 * MIN), chunk('b', 9 * MIN), chunk('c', 2 * MIN)], opts);
     expect(names(left)).toEqual([['b']]);
     expect(log).toEqual(['流す a', '記録 a', '譲る', '流す c', '記録 c']);
   });
 
-  it('崩れの出た組と、その後の組は記録しない。前に終わった組の記録は残る', () => {
+  it('崩れの出た組と、その後の組は記録しない。前に終わった組の記録は残る', async () => {
     const saved: string[] = [];
     const { opts } = fake(null, {
       run: (c) => {
@@ -133,11 +133,11 @@ describe('組を順に流す', () => {
       },
       save: (c) => saved.push(...c.pages),
     });
-    expect(() => runChunks([chunk('a', MIN), chunk('b', MIN), chunk('c', MIN)], opts)).toThrow('崩れ');
+    await expect(runChunks([chunk('a', MIN), chunk('b', MIN), chunk('c', MIN)], opts)).rejects.toThrow('崩れ');
     expect(saved).toEqual(['a']);
   });
 
-  it('流している間に作業ツリーかコミットが変わった組は記録しない', () => {
+  it('流している間に作業ツリーかコミットが変わった組は記録しない', async () => {
     const saved: string[] = [];
     const { opts } = fake(null, {
       check: () => {
@@ -145,20 +145,20 @@ describe('組を順に流す', () => {
       },
       save: (c) => saved.push(...c.pages),
     });
-    expect(() => runChunks([chunk('a', MIN)], opts)).toThrow('変わった');
+    await expect(runChunks([chunk('a', MIN)], opts)).rejects.toThrow('変わった');
     expect(saved).toEqual([]);
   });
 
-  it('制限時間に収まらない見込みの組は飛ばして、短い組を流し、残りを返す', () => {
+  it('制限時間に収まらない見込みの組は飛ばして、短い組を流し、残りを返す', async () => {
     const { log, opts } = fake(100 * MIN);
     const cs = [chunk('long', 80 * MIN), chunk('mid', 20 * MIN), chunk('short', 10 * MIN)];
     // 80 分の後は、余裕を見ると 20 分の組は入らず、10 分の組は入る
-    expect(names(runChunks(cs, opts))).toEqual([['mid']]);
+    expect(names(await runChunks(cs, opts))).toEqual([['mid']]);
     expect(log.filter((l) => l.startsWith('記録'))).toEqual(['記録 long', '記録 short']);
   });
 
-  it('余裕を見ても収まるちょうどの時間なら流す', () => {
+  it('余裕を見ても収まるちょうどの時間なら流す', async () => {
     const { opts } = fake(10 * MIN * MARGIN);
-    expect(runChunks([chunk('a', 10 * MIN)], opts)).toEqual([]);
+    expect(await runChunks([chunk('a', 10 * MIN)], opts)).toEqual([]);
   });
 });

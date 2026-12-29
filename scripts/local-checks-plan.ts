@@ -68,7 +68,7 @@ export interface RunOpts {
   /** 前の組を流した後、次の組を流す前に呼ぶ。ほかの重い処理へ順番を譲る。待つので、時間が過ぎる */
   yieldTurn?: () => void;
   /** 組を流す。崩れがあれば戻らない（例外か、プロセスの終了） */
-  run: (c: Chunk) => void;
+  run: (c: Chunk) => void | Promise<void>;
   /** 作業ツリーとコミットが、始めたときから変わっていないことを確かめる。変わっていれば戻らない */
   check: () => void;
   /** 組を記録する */
@@ -79,7 +79,7 @@ export interface RunOpts {
  * 組を順に流し、終わった組だけを記録する。記録の直前に、毎回 check を通す。
  * 制限時間に収まらない見込みの組は飛ばし、後の短い組を先に流す。譲っている間に収まらなくなった組も飛ばす。戻り値は流さなかった組
  */
-export function runChunks(chunks: readonly Chunk[], o: RunOpts): Chunk[] {
+export async function runChunks(chunks: readonly Chunk[], o: RunOpts): Promise<Chunk[]> {
   const left: Chunk[] = [];
   const fits = (c: Chunk) => o.limit === null || o.elapsed() + c.ms * MARGIN <= o.limit;
   let ran = false;
@@ -92,7 +92,7 @@ export function runChunks(chunks: readonly Chunk[], o: RunOpts): Chunk[] {
       left.push(c);
       continue;
     }
-    o.run(c);
+    await o.run(c);
     ran = true;
     o.check();
     o.save(c);

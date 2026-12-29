@@ -9,14 +9,13 @@
  * - build と layout は入れない。この 2 つの script は崩れの検査の指紋に入るので、変えると全ページの検査が要る。
  *   build は 10 秒ほどで終わる。layout は local-checks が前後に並ばないよう見張る（scripts/local-checks.ts の waitHeavy）
  */
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
-import { constants } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ARGS_ENV, heavyDir, holdFor, inherited, takeHeavy } from './lib/heavy-lock';
+import { ARGS_ENV, heavyDir, inherited, takeHeavy } from './lib/heavy-lock';
+import { runHeld } from './lib/heavy-run';
 import { fewTests } from './lib/heavy-tests';
-import { parsePs } from './lib/reap';
 import { alive, holder } from './lib/repo-lock';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -63,30 +62,4 @@ if (dir !== null && !inherited(dir)) {
   takeHeavy({ what: name });
 }
 
-const child = spawn(process.execPath, argv, { cwd: ROOT, stdio: 'inherit' });
-if (dir !== null && child.pid !== undefined) holdFor(child.pid);
-/** 受けたシグナル。本体が後片付けをして 0 で終わっても、成功とは返さない */
-let stopped: NodeJS.Signals | undefined;
-/** 止められたら、孫（node.ts が動かす vitest など）まで伝える。残すと、ロックを外した後も動き続ける */
-const stop = (sig: NodeJS.Signals): void => {
-  stopped = sig;
-  const out = spawnSync('ps', ['-A', '-ww', '-o', 'pid=,ppid=,etime=,command='], { encoding: 'utf8' }).stdout ?? '';
-  const table = parsePs(out);
-  const tree = [child.pid as number];
-  for (const pid of tree) tree.push(...table.filter((p) => p.ppid === pid).map((p) => p.pid));
-  for (const pid of tree)
-    try {
-      process.kill(pid, sig);
-    } catch {
-      /* 先に終わった */
-    }
-};
-for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(sig, () => stop(sig));
-child.on('error', (e) => {
-  console.error(String(e));
-  process.exit(1);
-});
-child.on('exit', (code, sig) => {
-  const by = stopped ?? sig;
-  process.exit(by ? 128 + (constants.signals[by] ?? 0) : (code ?? 1));
-});
+process.exit((await runHeld(process.execPath, argv, ROOT)).code);

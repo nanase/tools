@@ -30,6 +30,7 @@ import { failUsage, takeFlag, takeOpt } from './lib/cli';
 import { git as gitIn, gitTree as gitTreeIn } from './lib/git-tree';
 import { sharedPath, takeHeavy, takeInOrder } from './lib/heavy-lock';
 import { heavyProcesses } from './lib/heavy-processes';
+import { runHeld } from './lib/heavy-run';
 import { readTimes } from './lib/page-times';
 import { parsePs } from './lib/reap';
 import { sleepSync } from './lib/sleep';
@@ -131,13 +132,12 @@ function needClean(): void {
 }
 
 /** コマンドを流す。失敗したら記録を出さずに終わる */
-function run(cmd: string, cmdArgs: string[]): void {
+async function run(cmd: string, cmdArgs: string[]): Promise<void> {
   console.log(`$ ${cmd} ${cmdArgs.join(' ')}`);
-  const r = spawnSync(cmd, cmdArgs, { cwd: ROOT, stdio: 'inherit' });
-  if (r.status !== 0) {
-    console.error(`${cmd} ${cmdArgs.join(' ')} が失敗しました（終了コード ${r.status}）。記録は出しません`);
-    process.exit(1);
-  }
+  const { code, stopped } = await runHeld(cmd, cmdArgs, ROOT);
+  if (code === 0) return;
+  console.error(`${cmd} ${cmdArgs.join(' ')} が失敗しました（終了コード ${code}）。記録は出しません`);
+  process.exit(stopped ?? 1);
 }
 
 needClean();
@@ -294,8 +294,8 @@ if (pending.size) {
   const chunks = plan(rest);
   if (rest.size < pending.size) console.log(`待っている間に記録されたページを除き、${chunks.length} 組を流します`);
   // bun.lock を変えたブランチで、前の依存のまま調べないように入れ直す。ほかの local-checks を待ってから行う
-  run('bun', ['install', '--frozen-lockfile']);
-  run('bun', ['run', 'build']);
+  await run('bun', ['install', '--frozen-lockfile']);
+  await run('bun', ['run', 'build']);
   const built = distHash();
   /** 調べる中身が、ビルドした直後から変わっていないこと */
   const check = () => {
@@ -305,12 +305,12 @@ if (pending.size) {
     console.error(`流している間に ${changed} が変わりました。前の組までの記録は残っています。もう一度流してください`);
     process.exit(1);
   };
-  const left = runChunks(chunks, {
+  const left = await runChunks(chunks, {
     elapsed: () => performance.now(),
     limit: minArg === undefined ? null : Number(minArg) * 60_000,
-    run: (c) => {
+    run: async (c) => {
       console.log(`検査 ${chunks.indexOf(c) + 1}/${chunks.length}（${minutes(c.ms)}）`);
-      run('bun', ['run', 'layout', ...layoutArgs(c)]);
+      await run('bun', ['run', 'layout', ...layoutArgs(c)]);
     },
     check,
     // 譲っている間に中身が変わっていたら、続きを流さずに止まる
