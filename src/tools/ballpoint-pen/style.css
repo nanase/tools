@@ -1,0 +1,103 @@
+/* 図の場面 */
+.pen-fig{position:relative;overflow:hidden;background:#0f1315;color:var(--vf-ink)}
+/* 2 つの場面を同じ場所に重ね、高い方に高さをそろえる。切り替えても下のパネルが動かない */
+.pen-same{display:grid;min-width:0}
+.pen-same>*{grid-area:1/1;min-width:0}
+.pen-same>[inert]{visibility:hidden}
+.pen-view{position:relative;height:560px;background:#15191c;user-select:none;-webkit-user-select:none}
+.pen-view canvas{position:absolute;top:0;left:0;display:block;width:100%;height:100%}
+.pen-view.nogl #pen-tip,.pen-view.nogl #pen-gl{visibility:hidden}
+#pen-a #pen-paper{width:52%;cursor:crosshair;touch-action:none}
+#pen-a #pen-tip,#pen-a #pen-over{left:52%;width:48%}
+#pen-tip{cursor:grab}
+#pen-tip:active,#pen-gl:active{cursor:grabbing}
+#pen-gl{cursor:grab;touch-action:pan-y}
+#pen-over,#pen-link,#pen-names{pointer-events:none}
+/* 傾きを変えるつまみ。見える円より広く押せる */
+.pen-knob{position:absolute;left:52%;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none;cursor:grab;touch-action:none}
+.pen-knob::before{content:"";position:absolute;inset:12px;border-radius:50%;background:var(--vf-tag-ink);box-shadow:0 0 0 2px #0f1315,0 0 5px 2px #000}
+.pen-knob:hover::before{inset:10px}
+.pen-knob:active{cursor:grabbing}
+.pen-knob:focus-visible{outline:none}
+.pen-knob:focus-visible::before{box-shadow:0 0 0 2px #0f1315,0 0 0 5px var(--vf-ch1)}
+.pen-knob[data-off],.nogl :is(.pen-knob,.pen-scale){visibility:hidden}
+.pen-scale{position:absolute;right:14px;top:12px;width:var(--scale,62px);margin:0;border-bottom:2px solid var(--vf-tag-ink);background:var(--vf-shade);color:var(--vf-tag-ink);font:600 12px/1.6 var(--mono);text-align:center;pointer-events:none}
+.pen-tag{position:absolute;margin:0;padding:3px 9px;border-radius:5px;background:var(--vf-shade);color:var(--vf-tag-ink);font-size:12.5px;line-height:1.5;white-space:nowrap;pointer-events:none}
+.pen-tag:empty{display:none}
+.pen-say{left:12px;bottom:12px}
+.pen-spin{right:12px;bottom:12px;font-variant-numeric:tabular-nums}
+.pen-msg{position:absolute;left:52%;right:0;top:45%;margin:0;padding:0 20px;color:var(--vf-msg-ink);font-size:14px;text-align:center}
+#pen-b .pen-msg{left:0;top:100px}
+/* 操作 */
+.pen-ctl{display:flex;align-items:flex-end;gap:8px 14px;padding:10px 12px}
+.pen-ctl>.pen-same{flex:1}
+.pen-ops{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.pen-op{display:flex;align-items:center;gap:8px}
+.pen-op>b{color:var(--vf-ink-2);font-size:12.5px;font-weight:600;white-space:nowrap}
+.pen-ctl .seg{background:var(--vf-shade-2);box-shadow:inset 0 0 0 1px var(--vf-edge)}
+.pen-ctl .seg button{height:36px;padding:0 12px;color:var(--vf-ink-2);font:600 13px/1 var(--sans)}
+.pen-ctl .seg button:hover{color:var(--vf-ink)}
+.pen-ctl .seg button[aria-pressed="true"]{background:#e6e8e4;color:#15191c;box-shadow:none}
+.pen-ctl .tg{min-height:40px;border-color:var(--vf-edge);background:var(--vf-shade-2);color:var(--vf-ink);font:600 13px/1 var(--sans);box-shadow:none}
+.pen-ctl .tg:hover{border-color:var(--vf-edge-2)}
+.pen-knock{min-width:150px;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pen-ctl .pen-knock[data-down]{background:#e6e8e4;color:#15191c}
+@media (--max-760){
+  .pen-view{height:600px}
+  #pen-a #pen-paper{top:300px;width:100%;height:300px}
+  #pen-a #pen-tip,#pen-a #pen-over{left:0;width:100%;height:300px}
+  .pen-knob{left:0}
+  .pen-say{top:310px;bottom:auto}
+  .pen-spin{top:262px;bottom:auto}
+  /* 上向きでは粘度のグラフが右下へ移る */
+  .pen-view[data-up] .pen-spin{top:12px;right:auto;left:12px}
+  .pen-msg{left:0;top:160px}
+  .pen-view[data-up] .pen-msg{top:70px}
+  #pen-b .pen-msg{top:60px}
+  .pen-ctl .seg button{height:44px;padding:0 11px}
+  .pen-ctl .tg{min-height:44px}
+}
+@media (--max-620){
+  .pen-ctl{position:relative;padding:10px}
+  .pen-op>b{min-width:3.4em}
+  /* 「書く」の 3 段と高さをそろえ、「ノック」のボタンを大きくする */
+  .pen-ops-b{display:grid;grid-template:1fr auto/auto auto 1fr}
+  .pen-ops-b .pen-knock{grid-column:1/-1;height:100%;font-size:16px}
+  .pen-slow{position:absolute;right:10px;bottom:10px}
+}
+/* しくみの図 */
+.pen-how svg{max-width:228px}
+.pen-how .pen-pp{fill:color-mix(in srgb,var(--ink) 16%,var(--screen))}
+.pen-how .pen-fb{fill:none;stroke:var(--ink-3);stroke-width:1;opacity:.6}
+.pen-how .pen-mt{fill:color-mix(in srgb,var(--ink) 42%,var(--screen))}
+.pen-how .pen-ink{fill:#3b62c4}
+.pen-how .pen-wet{opacity:.72}
+.pen-how .pen-air{fill:color-mix(in srgb,var(--ink) 6%,var(--screen))}
+.pen-how .pen-ball{fill:color-mix(in srgb,#3b62c4 35%,var(--screen));stroke:var(--ink-2);stroke-width:1.2}
+.pen-how .pen-film{fill:none;stroke:#3b62c4;stroke-width:2.2}
+.pen-how .pen-mk{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.pen-how .pen-line{fill:none;stroke:#3b62c4;stroke-width:3}
+.pen-how .pen-dot{fill:#fff}
+.pen-how .pen-net{fill:none;stroke:#cfe0ff;stroke-width:.9}
+.pen-how .pen-bub{fill:var(--screen);stroke:var(--ink-2);stroke-width:1}
+.pen-how .pen-ar{fill:var(--ink-2);stroke:var(--ink-2);stroke-width:1.5}
+.pen-how .pen-warm{fill:none;stroke:var(--accent);stroke-width:2}
+.pen-how .pen-rib{fill:color-mix(in srgb,var(--ink) 38%,var(--screen))}
+.pen-how .pen-rod{fill:#2a9bc0;fill-opacity:.5;stroke:#2a9bc0;stroke-width:1.6}
+.pen-how .pen-ro{fill:#d9a534}
+.pen-how .pen-cl{fill:#d9a534;stroke:#8a5f0c;stroke-width:1}
+.pen-how .pen-on{fill:#ffd23f;stroke-width:1.6}
+.pen-how .pen-go{fill:#1d1a10;stroke:#1d1a10;stroke-width:1.4}
+.pen-how .pen-tx{fill:var(--ink);font:600 9.5px var(--sans);text-anchor:middle}
+.pen-how .pen-tx.pen-st{text-anchor:start}
+.pen-how .pen-tx.pen-dk{fill:#1d1a10}
+.pen-k-draw{stroke-dasharray:1;--how-k:pen-k-draw;--how-e:linear(0,1 65%,1)}
+.pen-k-move{--how-k:pen-k-move;--how-e:linear(0,1 65%,1)}
+.pen-k-turn{--how-k:pen-k-turn;--how-e:linear(0,1 65%,1)}
+.pen-k-grow{--how-k:pen-k-grow;--how-e:linear(0,1 65%,1)}
+.pen-k-fade{--how-k:pen-k-fade;--how-e:linear(0,0 45%,1 65%,1)}
+@keyframes pen-k-draw{from{stroke-dashoffset:1}}
+@keyframes pen-k-move{from{transform:translate(var(--pen-x,0),var(--pen-y,0))}}
+@keyframes pen-k-turn{from{transform:rotate(var(--pen-a))}}
+@keyframes pen-k-grow{from{transform:scale(var(--pen-s))}}
+@keyframes pen-k-fade{from{opacity:0}}

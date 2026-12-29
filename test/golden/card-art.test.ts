@@ -176,6 +176,7 @@ const HASH: Record<string, string> = {
   mw: 'f014ee8f8318d130',
   uar: '00e4f3d1e299bd59',
   tbl: 'dcf37b118b3cbdfc',
+  pen: '9580acc475f4d1eb',
 };
 
 describe('カードの図柄の出力', () => {

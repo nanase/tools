@@ -132,6 +132,7 @@
   "film-development": { "hues": ["orange", "yellow"], "html": "296fc445291baba6", "png": "d89b16c89bd311f0" },
   "battery": { "hues": ["blue", "yellow"], "html": "156fdcd80dc4f9a3", "png": "916ce0fc95a95f52" },
   "transmission": { "hues": ["yellow", "orange"], "html": "c64d395ac5f38f1e", "png": "57ed7d06c7022fa2" },
+  "ballpoint-pen": { "hues": ["cyan", "blue"], "html": "2930d96f350af893", "png": "f9203538dd95745b" },
   "roundabout": { "hues": ["cyan", "yellow"], "html": "6f7afe1389d2a417", "png": "b8d9b4374e3f29ce" },
   "signal-intersection": { "hues": ["red", "cyan"], "html": "fcc4d043eb820c29", "png": "bcfad3bfd2b9a9e7" },
   "elevator": { "hues": ["cyan", "yellow"], "html": "2e5c45864c1e834c", "png": "0f4aa96db812d62e" },

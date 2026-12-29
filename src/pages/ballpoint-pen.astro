@@ -1,0 +1,63 @@
+---
+import Busy from '@components/Busy.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/ballpoint-pen/style.css';
+import { HOW } from '../tools/ballpoint-pen/how';
+import Theory from '../tools/ballpoint-pen/Theory.astro';
+---
+<ToolLayout id="ballpoint-pen" note="線の太さと粘度はメーカーや特許の資料に合わせ、資料のない部分は見せるために決めた値です。" noReset>
+  <Fragment slot="desc">紙に線を書くと、先端のボールが回ってインクを移す様子が拡大図に出ます。インクの種類やペンの傾きで線が変わります。「ノック」では先端が出たまま止まるしくみを追えます。</Fragment>
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="ペンの動き" fixed>
+      <Seg slot="aux" id="pen-scene" label="見る所" nosave value="write" choices={[['write', '書く'], ['knock', 'ノック']]} />
+      <div class="pen-fig edge edge-t edge-b" id="pen-fig">
+        <div class="pen-same">
+          <div class="pen-view" id="pen-a" data-scene="write">
+            <canvas id="pen-paper" role="img" aria-label="紙。ドラッグすると線を書きます"></canvas>
+            <canvas id="pen-tip" role="img" aria-label="先端の拡大図。縦に切ったチップの中で、ボールがインクを紙へ移します"></canvas>
+            <canvas id="pen-over" aria-hidden="true"></canvas>
+            <canvas id="pen-link" aria-hidden="true"></canvas>
+            <button type="button" class="pen-knob" id="pen-knob" role="slider" aria-label="ペンの傾き" aria-valuemin="30" aria-valuemax="90" aria-valuenow="62" aria-valuetext="62°"></button>
+            <p class="pen-scale" aria-hidden="true">0.3 mm</p>
+            <p class="pen-tag pen-say" id="pen-say" role="status"></p>
+            <p class="pen-tag pen-spin" id="pen-spin"></p>
+            <Busy id="pen-a-busy" text="読み込み中…" />
+            <p class="pen-msg" id="pen-a-msg" role="status" hidden></p>
+          </div>
+          <div class="pen-view" id="pen-b" data-scene="knock" inert>
+            <canvas id="pen-gl" role="img" aria-label="ボールペンの断面とノックのカムの拡大図。ノック棒を左へドラッグすると押し込みます"></canvas>
+            <canvas id="pen-names" aria-hidden="true"></canvas>
+            <Busy id="pen-b-busy" text="読み込み中…" />
+            <p class="pen-msg" id="pen-b-msg" role="status" hidden></p>
+          </div>
+        </div>
+        <div class="pen-ctl">
+          <div class="pen-same">
+            <div class="pen-ops" data-scene="write">
+              <div class="pen-op"><b id="pen-l1">インク</b><Seg id="pen-ink" labelledby="pen-l1" nosave value="gel" choices={[['oil', '油性'], ['gel', 'ゲル'], ['water', '水性']]} /></div>
+              <div class="pen-op"><b id="pen-l2">ボール</b><Seg id="pen-ball" labelledby="pen-l2" nosave value="0.7" choices={[['0.5', '0.5'], ['0.7', '0.7'], ['1.0', '1.0 mm']]} /></div>
+              <div class="pen-op"><b id="pen-l3">ペン先</b><Seg id="pen-face" labelledby="pen-l3" nosave value="down" choices={[['down', '下向き'], ['up', '上向き']]} /></div>
+              <button type="button" class="tg pen-clear" id="pen-clear">消す</button>
+            </div>
+            <div class="pen-ops pen-ops-b" data-scene="knock" inert>
+              <button type="button" class="tg pen-knock" id="pen-knock">ノック</button>
+              <LedToggle id="pen-cut" label="断面" on />
+              <LedToggle id="pen-snd" label="音" on />
+            </div>
+          </div>
+          <LedToggle id="pen-slow" class="pen-slow" label="ゆっくり" />
+        </div>
+      </div>
+    </Panel>
+    <Panel hid="hd-how" title="しくみ">
+      <div class="pen-how"><HowSteps steps={HOW} /></div>
+    </Panel>
+    <Collapsible hid="hd-thy" title="動作原理と式"><Theory /></Collapsible>
+  </div>
+  <Fragment slot="script"><script>import '../tools/ballpoint-pen/client';</script></Fragment>
+</ToolLayout>
