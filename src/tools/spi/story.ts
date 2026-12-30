@@ -26,7 +26,7 @@ export function say(s: Sim, pt: number): Say {
   if (pt >= s.tUp)
     return s.chain
       ? { t: 'CS ↑ 終了 ― 押し込まれたバイトで LED が点灯', w: null }
-      : { t: `${cs} ↑ 終了 ― ${dn}が MISO を解放`, w: null };
+      : { t: `${cs} ↑ 終了 ― MISO はどの機器も出力なし`, w: null };
   if (!s.chain && s.c.both)
     return { t: `CS${s.sel[0] + 1} と CS${s.sel[1] + 1} が両方 Low ― 2 台が MISO に同時に出力`, w: 'x' };
   let last = null;
