@@ -49,7 +49,7 @@ export const HOW: readonly HowStep[] = [
     h: 'オープンドレイン',
     fig: openDrainFig(),
     anim: 4,
-    p: '各機器は線を GND につないで Low に下げるか解放するかだけを選び、1 台でも下げれば線は Low になります。',
+    p: '各機器は線を GND につないで Low に下げるか線から切り離すかだけを選び、1 台でも下げれば線は Low になります。',
   },
   {
     h: '開始と終了',
