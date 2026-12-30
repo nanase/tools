@@ -1,10 +1,12 @@
 import { configDefaults, defineConfig } from 'vitest/config';
+import { WeightedSequencer } from './scripts/vitest-sequencer';
 
 export default defineConfig({
   /* @lib/・@components/ は tsconfig.json の paths から解決する */
   resolve: { tsconfigPaths: true },
   test: {
     /* 独自の matcher（toBeCloseToArray）を登録する */
+    sequence: { sequencer: WeightedSequencer },
     setupFiles: ['test/helpers/setup.ts'],
     /* 計算の重いテストは、全体を並列に動かすと既定の 5 秒を超えることがある */
     testTimeout: 30000,
