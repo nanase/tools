@@ -27,3 +27,8 @@ export function shouldSkipDraw(page: string, pages: readonly string[], draw: boo
 export function recheckWithDraw<T>(visit: (skip: boolean) => Promise<T>): Promise<T> {
   return visit(false);
 }
+
+/** ページ側のエラーも、描画を省いた回の結果を採用しない */
+export function drawReadReasons(reads: string[], errors: readonly string[]): string[] {
+  return errors.length ? [...reads, 'ページのエラー'] : reads;
+}

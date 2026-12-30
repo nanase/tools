@@ -43,7 +43,7 @@ export function skipWebGLDraw(): void {
         mark('readPixels');
         return Reflect.apply(read, this, args);
       } as typeof read;
-    for (const name of ['copyTexImage2D', 'copyTexSubImage2D', 'copyTexSubImage3D', 'getBufferSubData'] as const) {
+    for (const name of ['getBufferSubData'] as const) {
       const original = Reflect.get(p, name);
       if (Object.hasOwn(p, name) && typeof original === 'function')
         Reflect.set(p, name, function (this: unknown, ...args: unknown[]) {
@@ -69,14 +69,6 @@ export function skipWebGLDraw(): void {
         }
         return result;
       });
-    for (const name of ['texImage2D', 'texSubImage2D', 'texImage3D', 'texSubImage3D'] as const) {
-      const original = Reflect.get(p, name);
-      if (Object.hasOwn(p, name) && typeof original === 'function')
-        Reflect.set(p, name, function (this: unknown, ...args: unknown[]) {
-          if (args.some(isGL)) mark(name);
-          return Reflect.apply(original, this, args);
-        });
-    }
   }
   for (const C of [globalThis.HTMLCanvasElement, globalThis.OffscreenCanvas]) {
     if (!C) continue;
@@ -101,9 +93,15 @@ export function skipWebGLDraw(): void {
     const p = C.prototype,
       draw = p.drawImage;
     p.drawImage = function (this: CanvasRenderingContext2D, ...args: Parameters<typeof draw>) {
-      if (isGL(args[0])) mark('drawImage');
-      return Reflect.apply(draw, this, args);
+      const result = Reflect.apply(draw, this, args);
+      if (isGL(args[0])) used.add(this.canvas);
+      return result;
     } as typeof draw;
+    const getImageData = p.getImageData;
+    p.getImageData = function (this: CanvasRenderingContext2D, ...args: Parameters<typeof getImageData>) {
+      if (isGL(this.canvas)) mark('getImageData');
+      return Reflect.apply(getImageData, this, args);
+    } as typeof getImageData;
   }
   const transfer = HTMLCanvasElement.prototype.transferControlToOffscreen;
   if (transfer)
@@ -111,22 +109,6 @@ export function skipWebGLDraw(): void {
       mark('transferControlToOffscreen');
       return Reflect.apply(transfer, this, []);
     };
-  const worker = globalThis.Worker;
-  if (worker)
-    globalThis.Worker = new Proxy(worker, {
-      construct(target, args, newTarget) {
-        mark('Worker');
-        return Reflect.construct(target, args, newTarget);
-      },
-    });
-  const sharedWorker = globalThis.SharedWorker;
-  if (sharedWorker)
-    globalThis.SharedWorker = new Proxy(sharedWorker, {
-      construct(target, args, newTarget) {
-        mark('SharedWorker');
-        return Reflect.construct(target, args, newTarget);
-      },
-    });
   const bitmap = globalThis.createImageBitmap;
   if (bitmap)
     globalThis.createImageBitmap = ((...args: Parameters<typeof bitmap>) => {

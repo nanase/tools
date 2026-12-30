@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DrawReadback, recheckWithDraw, shouldSkipDraw, withDrawFallback } from '../../scripts/layout-draw';
+import {
+  DrawReadback,
+  drawReadReasons,
+  recheckWithDraw,
+  shouldSkipDraw,
+  withDrawFallback,
+} from '../../scripts/layout-draw';
 import { drawPrelude, skipWebGLDraw } from '../../scripts/layout-draw-page';
 import { skipDrawFingerprint } from '../../scripts/local-checks-scope';
 
@@ -22,6 +28,12 @@ describe('描画の省略', () => {
       texImage2D(value: unknown) {
         image(value);
       }
+      copyTexImage2D() {
+        image();
+      }
+      getBufferSubData() {
+        read();
+      }
       getExtension() {
         return { drawArraysInstancedANGLE: extensionDraw };
       }
@@ -37,11 +49,23 @@ describe('描画の省略', () => {
       toBlob() {
         return 'blob';
       }
+      captureStream() {
+        return 'stream';
+      }
       transferControlToOffscreen() {
         return {};
       }
     }
+    class Offscreen extends Canvas {
+      transferToImageBitmap() {
+        return 'bitmap';
+      }
+    }
     class Context2D {
+      constructor(readonly canvas: Canvas) {}
+      getImageData() {
+        return 'pixels';
+      }
       drawImage(value: unknown) {
         pixels(value);
       }
@@ -58,10 +82,11 @@ describe('描画の省略', () => {
     vi.stubGlobal('WebGLRenderingContext', GL);
     vi.stubGlobal('WebGL2RenderingContext', undefined);
     vi.stubGlobal('HTMLCanvasElement', Canvas);
-    vi.stubGlobal('OffscreenCanvas', undefined);
+    vi.stubGlobal('OffscreenCanvas', Offscreen);
     vi.stubGlobal('CanvasRenderingContext2D', Context2D);
     vi.stubGlobal('OffscreenCanvasRenderingContext2D', undefined);
     vi.stubGlobal('Worker', class Worker {});
+    vi.stubGlobal('SharedWorker', class SharedWorker {});
     vi.stubGlobal('createImageBitmap', vi.fn());
     skipWebGLDraw();
     const canvas = new Canvas();
@@ -72,16 +97,42 @@ describe('描画の省略', () => {
     expect(draw).not.toHaveBeenCalled();
     GL.prototype.getExtension.call(gl).drawArraysInstancedANGLE();
     expect(extensionDraw).not.toHaveBeenCalled();
-    GL.prototype.readPixels.call(gl);
+    const reads = (page as { __layoutDrawReads: Set<string> }).__layoutDrawReads;
+    const middle = new Canvas(),
+      end = new Canvas();
     GL.prototype.texImage2D.call(gl, canvas);
-    canvas.toDataURL();
-    canvas.toBlob();
-    createImageBitmap(canvas as unknown as HTMLCanvasElement);
+    GL.prototype.copyTexImage2D.call(gl);
     new Worker('test');
-    Context2D.prototype.drawImage.call(new Context2D(), canvas);
-    expect(read).toHaveBeenCalledOnce();
-    expect((page as { __layoutDrawReads?: Set<string> }).__layoutDrawReads).toEqual(
-      new Set(['readPixels', 'texImage2D', 'toDataURL', 'toBlob', 'createImageBitmap', 'Worker', 'drawImage']),
+    new SharedWorker('test');
+    Context2D.prototype.drawImage.call(new Context2D(middle), canvas);
+    Context2D.prototype.drawImage.call(new Context2D(end), middle);
+    expect(reads.size).toBe(0);
+    expect(Context2D.prototype.getImageData.call(new Context2D(end))).toBe('pixels');
+    GL.prototype.readPixels.call(gl);
+    GL.prototype.getBufferSubData.call(gl);
+    end.toDataURL();
+    middle.toBlob();
+    createImageBitmap(canvas as unknown as HTMLCanvasElement);
+    canvas.transferControlToOffscreen();
+    end.captureStream();
+    const offscreen = new Offscreen();
+    offscreen.getContext('webgl');
+    offscreen.transferToImageBitmap();
+    document.createElement('iframe');
+    expect(read).toHaveBeenCalledTimes(2);
+    expect(reads).toEqual(
+      new Set([
+        'getImageData',
+        'readPixels',
+        'getBufferSubData',
+        'toDataURL',
+        'toBlob',
+        'createImageBitmap',
+        'transferControlToOffscreen',
+        'captureStream',
+        'transferToImageBitmap',
+        'frame',
+      ]),
     );
   });
 });
@@ -104,6 +155,15 @@ describe('開き直し', () => {
       return 'drawn';
     });
     expect(await withDrawFallback(true, run)).toEqual({ result: 'drawn', reads: ['readPixels'] });
+    expect(run.mock.calls).toEqual([[true], [false]]);
+  });
+  it('ページのエラーがあれば描画して調べ直す', async () => {
+    const run = vi.fn(async (skip: boolean) => {
+      const reasons = skip ? drawReadReasons([], ['error']) : [];
+      if (reasons.length) throw new DrawReadback(reasons);
+      return 'drawn';
+    });
+    expect(await withDrawFallback(true, run)).toEqual({ result: 'drawn', reads: ['ページのエラー'] });
     expect(run.mock.calls).toEqual([[true], [false]]);
   });
   it('崩れの再確認は描画して開く', async () => {

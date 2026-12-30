@@ -32,7 +32,7 @@ import { deriveExpr } from './behavior-page';
 import { chromeBin } from './headless';
 import { ALLOW, type Allow } from './layout-allow';
 import { launchLayoutBrowsers, layoutQueueFailures, runLayoutQueue } from './layout-browsers';
-import { DrawReadback, recheckWithDraw, shouldSkipDraw, withDrawFallback } from './layout-draw';
+import { DrawReadback, drawReadReasons, recheckWithDraw, shouldSkipDraw, withDrawFallback } from './layout-draw';
 import { type CheckCfg, checkLayout, expandAll, type Found, type Kind, markRects, menuShown } from './layout-page';
 import { SKIP_DRAW } from './layout-skip-draw';
 import { failUsage, inside, takeFlag, takeOpt } from './lib/cli';
@@ -461,8 +461,8 @@ function visit(o: VisitOpts, ph: Phases): Promise<VisitResult> {
       const guard = async () => {
         if (!o.skipDraw) return;
         const reads = await h.run<string[]>('Array.from(window.__layoutDrawReads ?? [])');
-        if (h.errors.length) reads.push('ページのエラー');
-        if (reads.length) throw new DrawReadback(reads);
+        const reasons = drawReadReasons(reads, h.errors);
+        if (reasons.length) throw new DrawReadback(reasons);
       };
       /** 調べた結果を状態へ足し、求められていれば撮る（撮るのは調べた直後。後で開いたところで矩形が動くため） */
       const pick = async (st: StateId, fs: Found[], tag: string) => {
