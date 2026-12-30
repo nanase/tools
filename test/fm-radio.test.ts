@@ -126,10 +126,11 @@ describe('自動車の雑音', () => {
 
   it('電波が強いほど目立たない', () => {
     const at = (cnr: number) => measure({ cnr, impulse: 50 }, { sec: 3 }).sinad;
-    expect(at(48.6)).toBeGreaterThan(29);
-    expect(at(48.6)).toBeLessThan(35);
-    expect(at(75)).toBeGreaterThan(at(48.6) + 10);
-    expect(at(20)).toBeLessThan(at(48.6) - 5);
+    const reference = at(48.6);
+    expect(reference).toBeGreaterThan(29);
+    expect(reference).toBeLessThan(35);
+    expect(at(75)).toBeGreaterThan(reference + 10);
+    expect(at(20)).toBeLessThan(reference - 5);
   });
 
   it('強い B 局を聴くときは、A 局の弱さに引きずられない', () => {

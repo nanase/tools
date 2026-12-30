@@ -107,17 +107,18 @@ describe('ブレーキの音', () => {
         return Math.sqrt(e);
       },
       slow = hold(c, braking(2)),
-      fast = hold(c, braking(10));
+      fast = hold(c, braking(10)),
+      slowBand = band(slow, 4900, 5300);
     expect(rms(hold(c, braking(12.1), 0.2))).toBe(0);
-    expect(band(slow, 4900, 5300)).toBeGreaterThan(band(slow, 3900, 4300) * 10);
+    expect(slowBand).toBeGreaterThan(band(slow, 3900, 4300) * 10);
     expect(band(fast, 4900, 5300)).toBeGreaterThan(band(fast, 3900, 4300) * 5);
     expect(rms(fast)).toBeLessThan(rms(slow) / 2);
     /* 2 倍音は 14〜24 dB 小さい */
-    const h2 = 20 * Math.log10(band(slow, 9800, 10600) / band(slow, 4900, 5300));
+    const h2 = 20 * Math.log10(band(slow, 9800, 10600) / slowBand);
     expect(h2).toBeGreaterThan(-24);
     expect(h2).toBeLessThan(-14);
     /* 低い音は足さない */
-    expect(band(slow, 100, 1000)).toBeLessThan(band(slow, 4900, 5300) / 100);
+    expect(band(slow, 100, 1000)).toBeLessThan(slowBand / 100);
   });
   it('加速から惰行へ移っても、前からあるスイッチングの音を変えない', () => {
     const drive = (c: Car) => {
