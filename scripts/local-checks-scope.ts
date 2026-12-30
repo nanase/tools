@@ -903,9 +903,8 @@ const TEXT = /\.(ts|mts|js|mjs|astro|css)$/;
  * 範囲を決める。基点（main から分かれた点）と先（ブランチの先）で、ハッシュの違うページを返す。
  * 先にしかないページも入る。先で消えたページは入らない
  */
-export function scopeOf(base: Tree, head: Tree, opts: ScopeOpts = {}): Map<string, Need> {
-  const gBase = groupsOf(base, opts);
-  const gHead = groupsOf(head, opts);
+export function scopeOf(base: Tree, head: Tree, opts: ScopeOpts = {}, groups?: [Groups, Groups]): Map<string, Need> {
+  const [gBase, gHead] = groups ?? [groupsOf(base, opts), groupsOf(head, opts)];
   const hBase = pageHashes(base, gBase);
   const hHead = pageHashes(head, gHead);
   const menuReps = menuPages(gHead, new Set(gBase.pages));
@@ -1067,15 +1066,9 @@ function namedAllow(tree: Tree, page: string): string | null {
   return JSON.stringify(entries);
 }
 
-/** 共通の変更によるページを代表に絞る */
-export function narrowScope(base: Tree, head: Tree, full: Map<string, Need>, opts: ScopeOpts = {}): Narrowed {
-  const before = groupsOf(base, opts),
-    after = groupsOf(head, opts);
-  const layout = (tree: Tree) =>
-    closure(tree, tree.oid('tsconfig.json') ? aliasesOf(tree.read('tsconfig.json')) : [], ['scripts/layout.ts']);
-  const tools = new Set([...layout(base), ...layout(head)].filter((f) => f.startsWith('scripts/') && f !== ALLOW_FILE));
-  if ([...full.values()].some((n) => n.why && [...n.why.normal, ...n.why.menu].some((f) => tools.has(f))))
-    return { scope: full, reps: [], skipped: [] };
+/** 直接の変更とメニューだけのページ */
+export function directPages(base: Tree, head: Tree, full: Map<string, Need>, groups: [Groups, Groups]): Set<string> {
+  const [before, after] = groups;
   const users = new Map<string, Set<string>>();
   for (const g of [before, after])
     for (const [p, files] of g.own)
@@ -1084,8 +1077,7 @@ export function narrowScope(base: Tree, head: Tree, full: Map<string, Need>, opt
         set.add(p);
         users.set(f, set);
       }
-  const direct = new Set<string>(),
-    shared: string[] = [];
+  const direct = new Set<string>();
   for (const [p, n] of full) {
     const own =
       n.why === null ||
@@ -1107,12 +1099,35 @@ export function narrowScope(base: Tree, head: Tree, full: Map<string, Need>, opt
         return !before.global.has(f) && !after.global.has(f) && users.get(f)?.size === 1;
       });
     if (own) direct.add(p);
-    else shared.push(p);
   }
+  return direct;
+}
+
+const REPRESENTATIVE_PAGES = 20;
+
+/**
+ * ページ自身の変更とメニューだけのページは残し、共通の変更を代表に絞る。
+ * 検査の道具の変更は絞らない。共通ファイルの網羅を先にする。
+ */
+export function narrowScope(
+  base: Tree,
+  head: Tree,
+  full: Map<string, Need>,
+  opts: ScopeOpts = {},
+  groups?: [Groups, Groups],
+): Narrowed {
+  const [before, after] = groups ?? [groupsOf(base, opts), groupsOf(head, opts)];
+  const layout = (tree: Tree) =>
+    closure(tree, tree.oid('tsconfig.json') ? aliasesOf(tree.read('tsconfig.json')) : [], ['scripts/layout.ts']);
+  const tools = new Set([...layout(base), ...layout(head)].filter((f) => f.startsWith('scripts/') && f !== ALLOW_FILE));
+  if ([...full.values()].some((n) => n.why && [...n.why.normal, ...n.why.menu].some((f) => tools.has(f))))
+    return { scope: full, reps: [], skipped: [] };
+  const direct = directPages(base, head, full, [before, after]);
+  const shared = [...full.keys()].filter((p) => !direct.has(p));
   const order = (a: string, b: string) =>
     Number(SLOW_PAGES.has(a)) - Number(SLOW_PAGES.has(b)) || (a < b ? -1 : a > b ? 1 : 0);
   shared.sort(order);
-  if (shared.length <= 20) return { scope: full, reps: [...shared], skipped: [] };
+  if (shared.length <= REPRESENTATIVE_PAGES) return { scope: full, reps: [], skipped: [] };
   const missing = new Set(shared.flatMap((p) => full.get(p)?.why?.normal ?? []));
   const selected = new Set<string>(),
     features = new Set<string>();
@@ -1126,7 +1141,7 @@ export function narrowScope(base: Tree, head: Tree, full: Map<string, Need>, opt
     }
     return out;
   };
-  while (missing.size || selected.size < 20) {
+  while (missing.size || selected.size < REPRESENTATIVE_PAGES) {
     let best = '',
       score = -1;
     for (const p of shared) {

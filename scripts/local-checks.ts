@@ -4,6 +4,7 @@
  *
  *   bun run local-checks                 範囲を計算して崩れの検査を流し、記録を出す
  *     --update-pr                        今のブランチの PR の本文の記録を差し替える（gh pr edit）
+ *     --all                              全ページを調べる
  *     --dry-run                          範囲と、流す検査だけを出す
  *     --par 4                            bun run layout の --par
  *     --minutes 110                      この時間 [分] に収まる分だけを流す。残りは、もう一度流すと続きから始まる
@@ -52,15 +53,14 @@ import {
 import {
   describePages,
   explainScope,
-  groupsOf,
   type Need,
   pagesOf,
   RELATED_FILE,
   type ScopeOpts,
-  scopeOf,
   type Tree,
   UNIT_JA,
 } from './local-checks-scope';
+import { representativeSummary, selectScope } from './local-checks-selection';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 /** 組が終わるたびに、ほかの重い処理へ譲る時間の上限 [ms]。過ぎたら、動いている 1 件の次に戻る */
@@ -70,7 +70,7 @@ const WAIT_MS = 10_000;
 
 function usage(msg?: string): never {
   failUsage(
-    '使い方:\n  bun run local-checks [--update-pr] [--dry-run] [--par N] [--minutes N]\n' +
+    '使い方:\n  bun run local-checks [--update-pr] [--dry-run] [--all] [--par N] [--minutes N]\n' +
       '  bun run local-checks verify --base <rev> --body-file <file>',
     msg,
   );
@@ -84,8 +84,8 @@ const mergeBase = (rev: string): string => git(['merge-base', rev, 'HEAD']).trim
 const OPTS: ScopeOpts = { related: readFileSync(resolve(ROOT, RELATED_FILE), 'utf8') };
 
 /** 範囲を計算する */
-function scopeFrom(base: string): Map<string, Need> {
-  return scopeOf(gitTree(base), gitTree('HEAD'), OPTS);
+function scopeFrom(base: string, all = false, head = gitTree('HEAD')) {
+  return selectScope(gitTree(base), head, OPTS, all);
 }
 
 /** 範囲に入った理由の行 */
@@ -102,7 +102,10 @@ if (args[0] === 'verify') {
   const bodyFile = takeOpt(args, '--body-file', usage);
   if (!base || !bodyFile) usage('--base と --body-file を渡してください');
   if (args.length) usage(`${args[0]} は使えません`);
-  const scope = scopeFrom(mergeBase(base));
+  const selection = scopeFrom(mergeBase(base));
+  const { scope } = selection;
+  const summary = representativeSummary(selection);
+  if (summary) console.log(summary);
   const v = verify(scope, readFileSync(bodyFile, 'utf8'));
   for (const l of v.lines) (v.ok ? console.log : console.error)(l);
   if (scope.size) {
@@ -116,6 +119,7 @@ if (args[0] === 'verify') {
 /* ---------- ローカルで流す ---------- */
 const updatePr = takeFlag(args, '--update-pr');
 const dryRun = takeFlag(args, '--dry-run');
+const all = takeFlag(args, '--all');
 const parArg = takeOpt(args, '--par', usage);
 if (parArg !== undefined && !/^[1-9]\d*$/.test(parArg)) usage('--par には 1 以上の整数を渡してください');
 const minArg = takeOpt(args, '--minutes', usage);
@@ -145,9 +149,10 @@ const head = git(['rev-parse', 'HEAD']).trim();
 if (spawnSync('git', ['fetch', '--quiet', 'origin', 'main'], { cwd: ROOT, stdio: 'inherit' }).status !== 0)
   console.error('origin の main を取りに行けませんでした。手元の origin/main で範囲を決めます');
 const headTree = gitTree('HEAD');
-const scope = scopeOf(gitTree(mergeBase('origin/main')), headTree, OPTS);
+const selection = scopeFrom(mergeBase('origin/main'), all, headTree);
+const { scope, unreached } = selection;
+const summary = representativeSummary(selection);
 const allPages = pagesOf(headTree);
-const unreached = groupsOf(headTree).unreached;
 if (unreached.length)
   console.error(
     `どのページからも import でたどれない src/ のファイルがあるので、全ページに効くとみなします（bun run test も落ちます）:\n  ${unreached.join('\n  ')}`,
@@ -216,6 +221,9 @@ const describe = (m: Map<string, Need>): string =>
     .join('、');
 console.log(`範囲: ${scope.size ? describe(scope) : 'なし（描画に関わるファイルの変更がない）'}`);
 printWhy(scope, allPages);
+if (summary) console.log(summary);
+if (dryRun && summary)
+  console.log(`代表のページ: ${selection.reps.join('、')}。調べないページ: ${selection.skipped.length} ページ`);
 if (done.length) console.log(`前の記録で足りるページ: ${describePages(done, allPages)}`);
 const partly = [...pending].filter(
   ([p, n]) => Object.keys(n.units).length < Object.keys(scope.get(p)?.units ?? {}).length,
@@ -341,7 +349,7 @@ if (pending.size) {
 }
 
 /* ---------- 記録 ---------- */
-const block = formatBlock(scope, head);
+const block = formatBlock(scope, head, summary);
 addState(toRuns(scope));
 if (pr) {
   // 流している間に本文を書き換えていることがあるので、差し替える直前に読み直す
