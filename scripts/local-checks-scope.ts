@@ -1108,6 +1108,11 @@ export function directPages(base: Tree, head: Tree, full: Map<string, Need>, gro
             b = namedAllow(head, p);
           return a === null || b === null || a !== b;
         }
+        if (f === SKIP_DRAW_FILE) {
+          const a = base.oid(f) ? skipDrawFingerprint(base.read(f), p) : '',
+            b = head.oid(f) ? skipDrawFingerprint(head.read(f), p) : '';
+          return a !== b;
+        }
         if (f === TOOLS_FILE)
           return (
             !before.tools ||
@@ -1139,7 +1144,14 @@ export function narrowScope(
   const [before, after] = groups ?? [groupsOf(base, opts), groupsOf(head, opts)];
   const layout = (tree: Tree) =>
     closure(tree, tree.oid('tsconfig.json') ? aliasesOf(tree.read('tsconfig.json')) : [], ['scripts/layout.ts']);
-  const tools = new Set([...layout(base), ...layout(head)].filter((f) => f.startsWith('scripts/') && f !== ALLOW_FILE));
+  const tools = new Set(
+    [...layout(base), ...layout(head)].filter(
+      (f) => f.startsWith('scripts/') && f !== ALLOW_FILE && f !== SKIP_DRAW_FILE,
+    ),
+  );
+  const skipRest = (tree: Tree) =>
+    tree.oid(SKIP_DRAW_FILE) ? skipDrawFingerprint(tree.read(SKIP_DRAW_FILE), '\0') : '';
+  if (skipRest(base) !== skipRest(head)) tools.add(SKIP_DRAW_FILE);
   if ([...full.values()].some((n) => n.why && [...n.why.normal, ...n.why.menu].some((f) => tools.has(f))))
     return { scope: full, reps: [], skipped: [] };
   const direct = directPages(base, head, full, [before, after]);

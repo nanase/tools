@@ -91,6 +91,43 @@ describe('代表の範囲', () => {
     });
     expect(narrowScope(base, named, full).scope.has('p29')).toBe(true);
   });
+  it('描画を省く一覧の項目は直接変更として残す', () => {
+    const files = {
+      ...fixture(30),
+      'scripts/layout.ts': "import './layout-skip-draw';",
+      'scripts/layout-skip-draw.ts': "export const SKIP_DRAW = ['p28'] as const;",
+    };
+    const base = tree(files);
+    const head = tree({
+      ...files,
+      'src/components/shared.ts': 'export const x = 2;',
+      'scripts/layout-skip-draw.ts': "export const SKIP_DRAW = ['p29'] as const;",
+    });
+    const full = scopeOf(base, head),
+      result = narrowScope(base, head, full);
+    expect(result.scope.has('p28')).toBe(true);
+    expect(result.scope.has('p29')).toBe(true);
+    expect(result.reps).toHaveLength(20);
+    expect(result.skipped).toHaveLength(8);
+    const only = tree({ ...files, 'scripts/layout-skip-draw.ts': "export const SKIP_DRAW = ['p29'] as const;" });
+    expect([...narrowScope(base, only, scopeOf(base, only)).scope.keys()].sort()).toEqual(['p28', 'p29']);
+  });
+  it('省略一覧の項目以外の変更は検査の道具の変更として絞らない', () => {
+    const files = {
+      ...fixture(30),
+      'scripts/layout.ts': "import './layout-skip-draw';",
+      'scripts/layout-skip-draw.ts': "export const SKIP_DRAW = ['p28'] as const;\nexport const extra = 1;",
+    };
+    const base = tree(files),
+      head = tree({
+        ...files,
+        'src/components/shared.ts': 'export const x = 2;',
+        'scripts/layout-skip-draw.ts': "export const SKIP_DRAW = ['p28'] as const;\nexport const extra = 2;",
+      });
+    const full = scopeOf(base, head);
+    expect(full.size).toBe(30);
+    expect(narrowScope(base, head, full).scope).toBe(full);
+  });
   it('直接変更と共通変更が混ざっても直接のページを残す', () => {
     const files = fixture(30),
       base = tree(files);
