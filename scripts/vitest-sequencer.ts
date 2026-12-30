@@ -1,6 +1,6 @@
 import { relative } from 'node:path';
 import { BaseSequencer, type TestSpecification } from 'vitest/node';
-import { splitShards, WEIGHTS } from './vitest-shards';
+import { DEFAULT_WEIGHT, splitShards, WEIGHTS } from './vitest-shards';
 
 export class WeightedSequencer extends BaseSequencer {
   private pathOf(spec: TestSpecification): string {
@@ -15,11 +15,12 @@ export class WeightedSequencer extends BaseSequencer {
   }
 
   override async sort(files: TestSpecification[]): Promise<TestSpecification[]> {
+    if (files.every((spec) => this.ctx.cache.getTestSpecificationResult(spec))) return super.sort(files);
     return [...files].sort(
       (a, b) =>
         a.project.config.sequence.groupOrder - b.project.config.sequence.groupOrder ||
         a.project.name.localeCompare(b.project.name) ||
-        (WEIGHTS[this.pathOf(b)] ?? 0.45) - (WEIGHTS[this.pathOf(a)] ?? 0.45) ||
+        (WEIGHTS[this.pathOf(b)] ?? DEFAULT_WEIGHT) - (WEIGHTS[this.pathOf(a)] ?? DEFAULT_WEIGHT) ||
         this.pathOf(a).localeCompare(this.pathOf(b)),
     );
   }
