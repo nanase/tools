@@ -4,6 +4,7 @@
  *
  *   bun run local-checks                 範囲を計算して崩れの検査を流し、記録を出す
  *     --update-pr                        今のブランチの PR の本文の記録を差し替える（gh pr edit）
+ *     --all                              全ページを調べる
  *     --dry-run                          範囲と、流す検査だけを出す
  *     --par 4                            bun run layout の --par
  *     --minutes 110                      この時間 [分] に収まる分だけを流す。残りは、もう一度流すと続きから始まる
@@ -34,6 +35,7 @@ import { runHeld } from './lib/heavy-run';
 import { readTimes } from './lib/page-times';
 import { parsePs } from './lib/reap';
 import { sleepSync } from './lib/sleep';
+import { commonPages, mainDecision } from './local-checks-main';
 import { type Chunk, minutesFor, planChunks, runChunks } from './local-checks-plan';
 import {
   checkRecord,
@@ -50,10 +52,12 @@ import {
   verify,
 } from './local-checks-record';
 import {
+  DEFAULT_WIDTHS,
   describePages,
   explainScope,
   groupsOf,
   type Need,
+  pageHashes,
   pagesOf,
   RELATED_FILE,
   type ScopeOpts,
@@ -61,6 +65,7 @@ import {
   type Tree,
   UNIT_JA,
 } from './local-checks-scope';
+import { representativeSummary, selectScope } from './local-checks-selection';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 /** 組が終わるたびに、ほかの重い処理へ譲る時間の上限 [ms]。過ぎたら、動いている 1 件の次に戻る */
@@ -70,8 +75,9 @@ const WAIT_MS = 10_000;
 
 function usage(msg?: string): never {
   failUsage(
-    '使い方:\n  bun run local-checks [--update-pr] [--dry-run] [--par N] [--minutes N]\n' +
-      '  bun run local-checks verify --base <rev> --body-file <file>',
+    '使い方:\n  bun run local-checks [--update-pr] [--dry-run] [--all] [--par N] [--minutes N]\n' +
+      '  bun run local-checks verify --base <rev> --body-file <file>\n' +
+      '  bun run local-checks main [--dry-run] [--mark] [--par N] [--minutes N]',
     msg,
   );
 }
@@ -84,8 +90,8 @@ const mergeBase = (rev: string): string => git(['merge-base', rev, 'HEAD']).trim
 const OPTS: ScopeOpts = { related: readFileSync(resolve(ROOT, RELATED_FILE), 'utf8') };
 
 /** 範囲を計算する */
-function scopeFrom(base: string): Map<string, Need> {
-  return scopeOf(gitTree(base), gitTree('HEAD'), OPTS);
+function scopeFrom(base: string, all = false, head = gitTree('HEAD')) {
+  return selectScope(gitTree(base), head, OPTS, all);
 }
 
 /** 範囲に入った理由の行 */
@@ -102,7 +108,10 @@ if (args[0] === 'verify') {
   const bodyFile = takeOpt(args, '--body-file', usage);
   if (!base || !bodyFile) usage('--base と --body-file を渡してください');
   if (args.length) usage(`${args[0]} は使えません`);
-  const scope = scopeFrom(mergeBase(base));
+  const selection = scopeFrom(mergeBase(base));
+  const { scope } = selection;
+  const summary = representativeSummary(selection);
+  if (summary) console.log(summary);
   const v = verify(scope, readFileSync(bodyFile, 'utf8'));
   for (const l of v.lines) (v.ok ? console.log : console.error)(l);
   if (scope.size) {
@@ -114,13 +123,18 @@ if (args[0] === 'verify') {
 }
 
 /* ---------- ローカルで流す ---------- */
+const isMain = args[0] === 'main';
+if (isMain) args.shift();
+const mark = takeFlag(args, '--mark');
 const updatePr = takeFlag(args, '--update-pr');
 const dryRun = takeFlag(args, '--dry-run');
+const all = takeFlag(args, '--all');
 const parArg = takeOpt(args, '--par', usage);
 if (parArg !== undefined && !/^[1-9]\d*$/.test(parArg)) usage('--par には 1 以上の整数を渡してください');
 const minArg = takeOpt(args, '--minutes', usage);
 if (minArg !== undefined && !/^[1-9]\d*$/.test(minArg)) usage('--minutes には 1 以上の整数を渡してください');
 if (args.length) usage(`${args[0]} は使えません`);
+if ((!isMain && mark) || (isMain && (updatePr || all))) usage('このオプションは使えません');
 
 /** 作業ツリーに変更がない（追跡していないファイルも含む）ことを確かめる */
 function needClean(): void {
@@ -142,12 +156,79 @@ async function run(cmd: string, cmdArgs: string[]): Promise<void> {
 
 needClean();
 const head = git(['rev-parse', 'HEAD']).trim();
-if (spawnSync('git', ['fetch', '--quiet', 'origin', 'main'], { cwd: ROOT, stdio: 'inherit' }).status !== 0)
+if (isMain && head !== git(['rev-parse', 'origin/main']).trim()) {
+  console.error('HEAD が origin/main と同じコミットではありません。main を更新してから実行してください');
+  process.exit(2);
+}
+if (!isMain && spawnSync('git', ['fetch', '--quiet', 'origin', 'main'], { cwd: ROOT, stdio: 'inherit' }).status !== 0)
   console.error('origin の main を取りに行けませんでした。手元の origin/main で範囲を決めます');
+const mainPath = resolve(ROOT, git(['rev-parse', '--git-common-dir']).trim(), 'layout-main.json');
+const mainLock = sharedPath('local-checks.run.lock');
+if (isMain && !dryRun && mainLock) {
+  takeInOrder(mainLock, { what: 'local-checks main', label: 'ほかの local-checks が終わるのを待ちます' });
+  needClean();
+  if (git(['rev-parse', 'HEAD']).trim() !== head || git(['rev-parse', 'origin/main']).trim() !== head) {
+    console.error('待っている間に HEAD または origin/main が変わりました');
+    process.exit(2);
+  }
+}
 const headTree = gitTree('HEAD');
-const scope = scopeOf(gitTree(mergeBase('origin/main')), headTree, OPTS);
 const allPages = pagesOf(headTree);
-const unreached = groupsOf(headTree).unreached;
+let selection: ReturnType<typeof selectScope>;
+let decision: ReturnType<typeof mainDecision> = 'scope';
+if (isMain) {
+  let previousCommit: string | null = null;
+  try {
+    const record = JSON.parse(readFileSync(mainPath, 'utf8')) as { commit?: unknown; at?: unknown };
+    if (typeof record.commit === 'string' && /^[a-f0-9]{40,64}$/.test(record.commit) && typeof record.at === 'string')
+      previousCommit = record.commit;
+  } catch {
+    /* 記録がなければ全ページ */
+  }
+  const ancestor =
+    previousCommit !== null &&
+    spawnSync('git', ['merge-base', '--is-ancestor', previousCommit, head], { cwd: ROOT }).status === 0;
+  const baseTree = ancestor && previousCommit ? gitTree(previousCommit) : headTree;
+  const groups: [ReturnType<typeof groupsOf>, ReturnType<typeof groupsOf>] = [
+    groupsOf(baseTree, OPTS),
+    groupsOf(headTree, OPTS),
+  ];
+  const full = scopeOf(baseTree, headTree, OPTS, groups);
+  const common = commonPages(baseTree, headTree, full, groups);
+  decision = mainDecision(previousCommit !== null, ancestor, common.length);
+  const scope =
+    decision === 'all'
+      ? new Map(
+          [...pageHashes(headTree, groups[1])].map(([p, units]) => [
+            p,
+            { units, widths: [...DEFAULT_WIDTHS], why: null },
+          ]),
+        )
+      : full;
+  selection = { scope, reps: [], skipped: [], unreached: groups[1].unreached };
+  console.log(
+    decision === 'all'
+      ? '前回の合格記録がないか祖先ではないため、全ページを調べます'
+      : `共通の変更が理由のページ: ${common.length} ページ`,
+  );
+} else selection = scopeFrom(mergeBase('origin/main'), all, headTree);
+const { scope, unreached } = selection;
+const summary = representativeSummary(selection);
+/** main の合格記録を置き換える */
+function markMain(): void {
+  const tmp = `${mainPath}.${process.pid}.tmp`;
+  writeFileSync(tmp, JSON.stringify({ commit: head, at: new Date().toISOString() }));
+  renameSync(tmp, mainPath);
+}
+if (isMain && mark) {
+  console.log(`${scope.size} ページを合格とみなします${dryRun ? '（記録は書きません）' : ''}`);
+  if (!dryRun) markMain();
+  process.exit(0);
+}
+if (isMain && decision === 'skip') {
+  console.log('共通の変更が理由のページは 20 以下のため、流す必要はありません');
+  process.exit(0);
+}
 if (unreached.length)
   console.error(
     `どのページからも import でたどれない src/ のファイルがあるので、全ページに効くとみなします（bun run test も落ちます）:\n  ${unreached.join('\n  ')}`,
@@ -216,6 +297,9 @@ const describe = (m: Map<string, Need>): string =>
     .join('、');
 console.log(`範囲: ${scope.size ? describe(scope) : 'なし（描画に関わるファイルの変更がない）'}`);
 printWhy(scope, allPages);
+if (summary) console.log(summary);
+if (dryRun && summary)
+  console.log(`代表のページ: ${selection.reps.join('、')}。調べないページ: ${selection.skipped.length} ページ`);
 if (done.length) console.log(`前の記録で足りるページ: ${describePages(done, allPages)}`);
 const partly = [...pending].filter(
   ([p, n]) => Object.keys(n.units).length < Object.keys(scope.get(p)?.units ?? {}).length,
@@ -285,7 +369,8 @@ function distHash(): string {
 if (pending.size) {
   // local-checks どうしは、組の途中で入れ替わらないよう、別のロックで全体を 1 つずつにする
   const runLock = sharedPath('local-checks.run.lock');
-  if (runLock) takeInOrder(runLock, { what: 'local-checks', label: 'ほかの local-checks が終わるのを待ちます' });
+  if (runLock && !isMain)
+    takeInOrder(runLock, { what: 'local-checks', label: 'ほかの local-checks が終わるのを待ちます' });
   let releaseHeavy = takeHeavy({ what: 'local-checks' });
   waitHeavy();
   // 待っている間に、同じ worktree の別の local-checks が記録した分を除く
@@ -310,7 +395,41 @@ if (pending.size) {
     limit: minArg === undefined ? null : Number(minArg) * 60_000,
     run: async (c) => {
       console.log(`検査 ${chunks.indexOf(c) + 1}/${chunks.length}（${minutes(c.ms)}）`);
-      await run('bun', ['run', 'layout', ...layoutArgs(c)]);
+      if (!isMain) await run('bun', ['run', 'layout', ...layoutArgs(c)]);
+      else {
+        const dir = mkdtempSync(join(tmpdir(), 'local-checks-main-'));
+        const file = join(dir, 'layout.json');
+        const cmdArgs = ['run', 'layout', ...layoutArgs(c), '--json', file];
+        console.log(`$ bun ${cmdArgs.join(' ')}`);
+        const result = await runHeld('bun', cmdArgs, ROOT);
+        if (result.code !== 0) {
+          let failedPages: string[] = [];
+          try {
+            const report = JSON.parse(readFileSync(file, 'utf8')) as {
+              violations: { page: string }[];
+              failed: string[];
+            };
+            failedPages = [
+              ...new Set([
+                ...report.violations.map((v) => v.page),
+                ...c.pages.filter((p) => report.failed.some((f) => f.startsWith(`${p} `) || f.startsWith(`${p}:`))),
+              ]),
+            ];
+          } catch {
+            /* 結果が読めなければ組のページすべてを出す */
+          }
+          if (!failedPages.length) failedPages = c.pages;
+          for (const p of failedPages) {
+            const why = scope.get(p)?.why;
+            console.error(
+              `${p} の理由: ${why ? [...new Set([...why.normal, ...why.menu])].join('、') || '変更なし' : '新しいページまたは全ページ'}`,
+            );
+          }
+          rmSync(dir, { recursive: true, force: true });
+          process.exit(result.stopped ?? 1);
+        }
+        rmSync(dir, { recursive: true, force: true });
+      }
     },
     check,
     // 譲っている間に中身が変わっていたら、続きを流さずに止まる
@@ -341,7 +460,17 @@ if (pending.size) {
 }
 
 /* ---------- 記録 ---------- */
-const block = formatBlock(scope, head);
+if (isMain) {
+  needClean();
+  if (git(['rev-parse', 'HEAD']).trim() !== head || git(['rev-parse', 'origin/main']).trim() !== head) {
+    console.error('HEAD または origin/main が変わったため、記録しません');
+    process.exit(1);
+  }
+  markMain();
+  console.log(`main の合格を ${head.slice(0, 7)} で記録しました`);
+  process.exit(0);
+}
+const block = formatBlock(scope, head, summary);
 addState(toRuns(scope));
 if (pr) {
   // 流している間に本文を書き換えていることがあるので、差し替える直前に読み直す

@@ -140,13 +140,13 @@ function countUnits(pages: Map<string, Need>): string {
 }
 
 /** 記録のブロックを作る。commit は記録したバージョン（要約に出すだけで、照合には使わない） */
-export function formatBlock(pages: Map<string, Need>, commit: string): string {
+export function formatBlock(pages: Map<string, Need>, commit: string, representative = ''): string {
   const rec: LocalRecord = { v: VERSION, layout: toRuns(pages) };
   const widths = sortWidths([...pages.values()].flatMap((n) => n.widths));
   const summary = pages.size
     ? `**local-checks**: 崩れの検査（\`bun run layout\`）を ${countUnits(pages)}で通しました。幅 ${widths.join('・')}。${commit.slice(0, 7)} で記録`
     : `**local-checks**: 調べるページはありません（描画に関わるファイルの変更がない）。${commit.slice(0, 7)} で記録`;
-  return `${BEGIN}\n${JSON.stringify(rec)}\n-->\n${summary}\n${END}`;
+  return `${BEGIN}\n${JSON.stringify(rec)}\n-->\n${summary}${representative ? `。${representative}` : ''}\n${END}`;
 }
 
 /** 本文の中の記録のブロックの位置。start は開始の目印、json は JSON の終わり（-->）、end はブロックの終わり（終了の目印の後） */
