@@ -151,4 +151,20 @@ export const TOOLS = LIST;`;
     expect(verify(changed, block).ok).toBe(false);
     expect(verify(changed, formatBlock(new Map([...selected.scope, ...pending]), 'next')).ok).toBe(true);
   });
+  it('新しいページと直接変更が共通部品の変更と重なっても残る', () => {
+    const files = fixture(30),
+      base = tree(files);
+    const head = tree({
+      ...files,
+      'src/components/shared.ts': "export const x = 2; export const unit = 'bps';",
+      'src/pages/p29.astro': `${files['src/pages/p29.astro']}<p>変更</p>`,
+      'src/pages/new.astro': "---\nimport { unit } from '../components/shared';\n---\n{unit}",
+    });
+    const full = scopeOf(base, head),
+      selected = narrowScope(base, head, full);
+    expect(selected.scope.has('new')).toBe(true);
+    expect(selected.scope.has('p29')).toBe(true);
+    expect(selected.reps).toHaveLength(20);
+    expect(selected.skipped).toHaveLength(9);
+  });
 });
