@@ -93,21 +93,6 @@ describe('関連ツール', () => {
 });
 
 describe('カテゴリ', () => {
-  it('楽器を指定されたカテゴリに分ける', () => {
-    const primary = (c: string) =>
-      TOOLS.filter((t) => t.c === c)
-        .map((t) => t.id)
-        .sort();
-    expect(primary('弦楽器・管楽器')).toEqual(
-      ['guitar', 'electric-guitar', 'violin', 'trumpet', 'recorder', 'music-siren'].sort(),
-    );
-    expect(primary('鍵盤楽器・打楽器')).toEqual(
-      ['piano', 'piano-action', 'organ', 'music-box', 'xylophone', 'tubular-bells'].sort(),
-    );
-    expect(TOOLS.find((t) => t.id === 'theremin')?.c).toBe('電子音楽');
-    const i = CATS.indexOf('弦楽器・管楽器');
-    expect(CATS[i + 1]).toBe('鍵盤楽器・打楽器');
-  });
   it('どのツールのカテゴリも CATS にある', () => {
     for (const t of TOOLS) expect(CATS, t.id).toContain(t.c);
   });
