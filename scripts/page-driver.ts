@@ -10,6 +10,7 @@ import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fakeAudio, observers, type PreludeCfg, pageClock, prelude } from './behavior-page';
 import { browserBin, launchHeadless, reap } from './headless';
+import { drawPrelude } from './layout-draw-page';
 import { CdpPending } from './lib/cdp-pending';
 import { sleep } from './lib/sleep';
 
@@ -294,6 +295,8 @@ export interface OpenOpts {
   theme?: 'light' | 'dark' | null;
   /** 偽の AudioContext を差し込むか */
   audio: boolean;
+  /** WebGL の描画命令を省き、読み返しを記録する */
+  skipWebGLDraw?: boolean;
   /** 移動の前に呼ぶ（CDP のドメインを開くなど）。この間は advance を使えない */
   setup?: (p: PageHandle) => Promise<void>;
 }
@@ -383,6 +386,8 @@ export async function openPage<T>(b: Browser, o: OpenOpts, fn: (p: PageHandle) =
       await s('Page.addScriptToEvaluateOnNewDocument', {
         source: `(${prelude})(${JSON.stringify(cfg)}, ${pageClock}, ${observers}, ${fakeAudio})`,
       });
+      const drawScript = drawPrelude(o.skipWebGLDraw);
+      if (drawScript) await s('Page.addScriptToEvaluateOnNewDocument', { source: drawScript });
       if (o.theme)
         await s('Page.addScriptToEvaluateOnNewDocument', {
           source: `if (window === window.top) try { localStorage.setItem('theme', ${JSON.stringify(o.theme)}) } catch {}`,
