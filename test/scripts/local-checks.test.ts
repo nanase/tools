@@ -566,6 +566,14 @@ describe('範囲', () => {
     );
   });
 
+  it('描画を省く一覧は、変えた項目のページだけ', () => {
+    const layout = `${BASE['scripts/layout.ts']}\nimport { SKIP_DRAW } from './layout-skip-draw';\nconsole.log(SKIP_DRAW);`;
+    const list = "export const SKIP_DRAW = ['a', 'b'] as const;";
+    const before = change({ 'scripts/layout.ts': layout, 'scripts/layout-skip-draw.ts': list });
+    const after = { ...before, 'scripts/layout-skip-draw.ts': "export const SKIP_DRAW = ['a'] as const;" };
+    expect(pagesIn(scopeOf(tree(before), tree(after)))).toEqual(['b']);
+  });
+
   it('許可リストは、変えた項目のページだけ。* の項目は全ページ', () => {
     expect(pagesIn(scope({ 'scripts/layout-allow.ts': ALLOW.replace("'.x', why", "'.x2', why") }))).toEqual(['a']);
     expect(pagesIn(scope({ 'scripts/layout-allow.ts': ALLOW.replace(/ {2}\{ page: 'b'.*\n/, '') }))).toEqual(['b']);

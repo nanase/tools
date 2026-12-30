@@ -83,6 +83,8 @@ export const MENU_ROOTS = ['src/pages/menu-art.json.ts'];
 export const MENU_PARTS = ['src/components/Rail.astro'];
 /** 崩れの検査の許可リスト。ページごとに、そのページに当たる項目だけを数える */
 export const ALLOW_FILE = 'scripts/layout-allow.ts';
+/** 描画を省くページの一覧 */
+export const SKIP_DRAW_FILE = 'scripts/layout-skip-draw.ts';
 /** 幅の境目の表 */
 export const BREAKPOINTS_FILE = 'src/lib/ui/breakpoints.ts';
 /** package.json の scripts のうち、ビルドとレイアウト崩れの検査に影響するもの。ほかの scripts の増減では実行し直さない */
@@ -638,6 +640,23 @@ export function allowFingerprint(text: string, page: string): string {
   return `${text.slice(0, arr.getStart(sf))}[\n${kept.join('\n')}\n]${text.slice(arr.getEnd())}`;
 }
 
+/** 一覧が文字列の配列と読める場合だけ、そのページの項目に絞る */
+export function skipDrawFingerprint(text: string, page: string): string {
+  const sf = ts.createSourceFile('skip.ts', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  let arr: ts.ArrayLiteralExpression | undefined;
+  const visit = (n: ts.Node): void => {
+    if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.name.text === 'SKIP_DRAW' && n.initializer) {
+      const init = ts.isAsExpression(n.initializer) ? n.initializer.expression : n.initializer;
+      if (ts.isArrayLiteralExpression(init)) arr = init;
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  if (!arr || arr.elements.some((e) => !ts.isStringLiteral(e))) return text;
+  const kept = arr.elements.filter((e) => ts.isStringLiteral(e) && e.text === page).map((e) => e.getText(sf));
+  return `${text.slice(0, arr.getStart(sf))}[${kept.join(',')}]${text.slice(arr.getEnd())}`;
+}
+
 const sha = (s: string): string => createHash('sha256').update(s).digest('hex');
 
 /**
@@ -678,6 +697,7 @@ export function artIndexFingerprint(g: Groups, page: string, unit: Unit): string
 export function fingerprint(tree: Tree, path: string, page: string, g?: Groups, unit: Unit = 'normal'): string {
   if (path === 'package.json') return sha(packageFingerprint(tree.read(path)));
   if (path === ALLOW_FILE) return sha(allowFingerprint(tree.read(path), page));
+  if (path === SKIP_DRAW_FILE) return sha(skipDrawFingerprint(tree.read(path), page));
   const part =
     g && path === TOOLS_FILE
       ? toolsFingerprint(g, page, unit)
@@ -1088,6 +1108,11 @@ export function directPages(base: Tree, head: Tree, full: Map<string, Need>, gro
             b = namedAllow(head, p);
           return a === null || b === null || a !== b;
         }
+        if (f === SKIP_DRAW_FILE) {
+          const a = base.oid(f) ? skipDrawFingerprint(base.read(f), p) : '',
+            b = head.oid(f) ? skipDrawFingerprint(head.read(f), p) : '';
+          return a !== b;
+        }
         if (f === TOOLS_FILE)
           return (
             !before.tools ||
@@ -1119,7 +1144,14 @@ export function narrowScope(
   const [before, after] = groups ?? [groupsOf(base, opts), groupsOf(head, opts)];
   const layout = (tree: Tree) =>
     closure(tree, tree.oid('tsconfig.json') ? aliasesOf(tree.read('tsconfig.json')) : [], ['scripts/layout.ts']);
-  const tools = new Set([...layout(base), ...layout(head)].filter((f) => f.startsWith('scripts/') && f !== ALLOW_FILE));
+  const tools = new Set(
+    [...layout(base), ...layout(head)].filter(
+      (f) => f.startsWith('scripts/') && f !== ALLOW_FILE && f !== SKIP_DRAW_FILE,
+    ),
+  );
+  const skipRest = (tree: Tree) =>
+    tree.oid(SKIP_DRAW_FILE) ? skipDrawFingerprint(tree.read(SKIP_DRAW_FILE), '\0') : '';
+  if (skipRest(base) !== skipRest(head)) tools.add(SKIP_DRAW_FILE);
   if ([...full.values()].some((n) => n.why && [...n.why.normal, ...n.why.menu].some((f) => tools.has(f))))
     return { scope: full, reps: [], skipped: [] };
   const direct = directPages(base, head, full, [before, after]);
