@@ -161,6 +161,7 @@ sub{font-size:.7em;line-height:0}
 @media (--min-720){.menu-body{flex-basis:486px;grid-template-columns:200px minmax(0,1fr)}}
 .menu-cats{display:flex;flex-direction:column;gap:2px;padding:8px 6px;border-right:1px solid var(--line);overflow:auto;overscroll-behavior:contain}
 .menu-cat{display:flex;align-items:center;gap:6px;flex:none;min-height:44px;padding:4px 8px;border:0;border-radius:4px;background:none;color:var(--ink);font:inherit;font-size:13px;line-height:1.25;text-align:left;cursor:pointer}
+.menu-cn{word-break:keep-all}
 .menu-cat:hover{background:var(--inset)}
 .menu-n{margin-left:auto;font:500 11.5px/1 var(--mono);color:var(--ink-3)}
 .menu .menu-cat[aria-selected="true"]{background:var(--ink);color:var(--surface)}
