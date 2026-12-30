@@ -1028,3 +1028,128 @@ export function explainScope(scope: Map<string, Need>, allPages: readonly string
   if (fresh.length) lines.push(`新しいページ: ${listOf(fresh, 'ページ')}`);
   return lines;
 }
+
+export interface Narrowed {
+  /** 調べるページ */
+  scope: Map<string, Need>;
+  /** 代表に選んだページ */
+  reps: string[];
+  /** 共通の変更が理由で範囲に入ったが、調べないページ */
+  skipped: string[];
+}
+
+/** 許可リストの名指しの項目。読めないときは null */
+function namedAllow(tree: Tree, page: string): string | null {
+  if (!tree.oid(ALLOW_FILE)) return '';
+  const text = tree.read(ALLOW_FILE);
+  const sf = ts.createSourceFile('allow.ts', text, ts.ScriptTarget.Latest, true);
+  let arr: ts.ArrayLiteralExpression | undefined;
+  const visit = (n: ts.Node): void => {
+    if (
+      ts.isVariableDeclaration(n) &&
+      ts.isIdentifier(n.name) &&
+      n.name.text === 'ALLOW' &&
+      n.initializer &&
+      ts.isArrayLiteralExpression(n.initializer)
+    )
+      arr = n.initializer;
+    else ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  if (!arr) return null;
+  const entries: string[] = [];
+  for (const e of (arr as ts.ArrayLiteralExpression).elements) {
+    if (!ts.isObjectLiteralExpression(e)) return null;
+    const prop = e.properties.find((p) => ts.isPropertyAssignment(p) && p.name.getText(sf) === 'page');
+    if (!prop || !ts.isPropertyAssignment(prop) || !ts.isStringLiteralLike(prop.initializer)) return null;
+    if (prop.initializer.text === page) entries.push(e.getText(sf));
+  }
+  return JSON.stringify(entries);
+}
+
+/** 共通の変更によるページを代表に絞る */
+export function narrowScope(base: Tree, head: Tree, full: Map<string, Need>, opts: ScopeOpts = {}): Narrowed {
+  const before = groupsOf(base, opts),
+    after = groupsOf(head, opts);
+  const layout = (tree: Tree) =>
+    closure(tree, tree.oid('tsconfig.json') ? aliasesOf(tree.read('tsconfig.json')) : [], ['scripts/layout.ts']);
+  const tools = new Set([...layout(base), ...layout(head)].filter((f) => f.startsWith('scripts/') && f !== ALLOW_FILE));
+  if ([...full.values()].some((n) => n.why && [...n.why.normal, ...n.why.menu].some((f) => tools.has(f))))
+    return { scope: full, reps: [], skipped: [] };
+  const users = new Map<string, Set<string>>();
+  for (const g of [before, after])
+    for (const [p, files] of g.own)
+      for (const f of files) {
+        const set = users.get(f) ?? new Set<string>();
+        set.add(p);
+        users.set(f, set);
+      }
+  const direct = new Set<string>(),
+    shared: string[] = [];
+  for (const [p, n] of full) {
+    const own =
+      n.why === null ||
+      n.units.normal === undefined ||
+      n.why.normal.some((f) => {
+        if (f === ALLOW_FILE) {
+          const a = namedAllow(base, p),
+            b = namedAllow(head, p);
+          return a === null || b === null || a !== b;
+        }
+        if (f === TOOLS_FILE)
+          return (
+            !before.tools ||
+            !after.tools ||
+            JSON.stringify(selfOf(before.tools, p)) !== JSON.stringify(selfOf(after.tools, p))
+          );
+        if (f === `src/pages/${p}.astro` || f.startsWith(`src/tools/${p}/`)) return true;
+        if (f.startsWith(TOOLS_DIR)) return false;
+        return !before.global.has(f) && !after.global.has(f) && users.get(f)?.size === 1;
+      });
+    if (own) direct.add(p);
+    else shared.push(p);
+  }
+  const order = (a: string, b: string) =>
+    Number(SLOW_PAGES.has(a)) - Number(SLOW_PAGES.has(b)) || (a < b ? -1 : a > b ? 1 : 0);
+  shared.sort(order);
+  if (shared.length <= 20) return { scope: full, reps: [...shared], skipped: [] };
+  const missing = new Set(shared.flatMap((p) => full.get(p)?.why?.normal ?? []));
+  const selected = new Set<string>(),
+    features = new Set<string>();
+  const featuresOf = (p: string) => {
+    const out = new Set<string>();
+    for (const g of [before, after]) {
+      const c = g.tools?.items.find((t) => t.id === p)?.c;
+      if (c) out.add(`cat:${c}`);
+      for (const f of g.reached.get(p) ?? [])
+        if (f.startsWith('src/components/') || f.startsWith('src/lib/ui/')) out.add(f);
+    }
+    return out;
+  };
+  while (missing.size || selected.size < 20) {
+    let best = '',
+      score = -1;
+    for (const p of shared) {
+      if (selected.has(p)) continue;
+      const count = missing.size
+        ? (full.get(p)?.why?.normal ?? []).filter((f) => missing.has(f)).length
+        : [...featuresOf(p)].filter((f) => !features.has(f)).length;
+      if (count > score) {
+        best = p;
+        score = count;
+      }
+    }
+    if (!best || (missing.size && score === 0)) break;
+    selected.add(best);
+    for (const f of full.get(best)?.why?.normal ?? []) missing.delete(f);
+    for (const f of featuresOf(best)) features.add(f);
+  }
+  const skipped = shared.filter((p) => !selected.has(p)).sort();
+  return {
+    scope: new Map(
+      [...full].filter(([p]) => direct.has(p) || selected.has(p)).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+    ),
+    reps: [...selected],
+    skipped,
+  };
+}
