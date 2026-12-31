@@ -1,0 +1,63 @@
+---
+import Panel from '@components/Panel.astro';
+import Seg from '@components/Seg.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '../styles/settings.css';
+
+/** ボタンのアイコン。書き出しと読み込みはコード進行、削除はリズムマシンと同じ形 */
+const ICON = {
+  out: 'M12 14.5V4M7.5 8.5L12 4l4.5 4.5M4.5 14.5V18a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-3.5',
+  in: 'M12 4v10.5M7.5 10L12 14.5 16.5 10M4.5 14.5V18a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-3.5',
+  rm: 'M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7',
+};
+const ACTS = [
+  ['out', '書き出し'],
+  ['in', '読み込み'],
+  ['rm', '削除'],
+] as const;
+---
+<SiteLayout title="サイトの設定" description="Tools + Simulators の設定" settings note="設定と曲はこのブラウザだけに保存されます。">
+  <div class="ttl"><div class="ttl-h"><h1 tabindex="-1">サイトの設定</h1></div></div>
+  <Seg id="cfg-tab" class="cfg-tab" label="表示する設定" choices={[['main', '設定']]} value="main" nosave />
+  <div class="cfg">
+    <div class="cfg-l">
+      <Panel hid="hd-all" title="すべての設定と曲" fixed>
+        <dl class="metrics" id="all-n">
+          <div class="m"><dt>設定</dt><dd><span id="all-p">0</span><span class="u">ページ分</span></dd></div>
+          <div class="m"><dt>曲</dt><dd><span id="all-s">0</span><span class="u">曲</span></dd></div>
+        </dl>
+        <div class="cfg-b" id="all-b" role="group" aria-labelledby="hd-all">
+          {ACTS.map(([k, t]) => <button type="button" class="tg" data-a={k}><svg class="ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d={ICON[k]} /></svg>{t}</button>)}
+        </div>
+        <p class="cfg-msg" id="all-msg" role="status"></p>
+      </Panel>
+    </div>
+    <Panel hid="hd-pg" title="ページごとの設定と曲" class="cfg-pg" fixed>
+      <div class="cfg-f" id="pg-f">
+        <label class="qf" id="pg-qf"><svg class="ic-s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span class="sr">ページを絞り込み</span><input id="pg-q" type="search" placeholder="ページを絞り込み" autocomplete="off" spellcheck="false" enterkeyhint="search"></label>
+        <label class="cfg-r cfg-a"><input type="checkbox" id="pg-all"><span id="pg-alln">すべて選択</span></label>
+      </div>
+      <a class="cfg-skip" id="pg-skip" href="#pg-b" hidden>選択したページの操作へ移動</a>
+      <div id="pg-list"></div>
+      <p class="empty" id="pg-none" hidden></p>
+      <div class="cfg-bar" id="pg-b" tabindex="-1" role="group" aria-label="選択したページの操作">
+        <p id="pg-n" role="status"></p>
+        <div class="cfg-b">
+          {ACTS.map(([k, t]) => <button type="button" class="tg" data-a={k} aria-label={`選択したページの${t}`}><svg class="ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d={ICON[k]} /></svg>{t}</button>)}
+        </div>
+        <p class="cfg-msg" id="pg-msg" role="status"></p>
+      </div>
+    </Panel>
+  </div>
+  <div class="tpop rstq cfg-pop" id="rm-pop" popover="auto" tabindex="-1" autofocus role="dialog" aria-labelledby="rm-t"><p id="rm-t"></p><p class="cfg-nm" id="rm-nm"></p><button type="button" class="w" id="rm-go">削除</button></div>
+  <div class="tpop rstq cfg-pop cfg-in" id="in-pop" popover="auto" tabindex="-1" autofocus role="dialog" aria-labelledby="in-t">
+    <p id="in-t">読み込む設定と曲</p>
+    <div id="in-b"></div>
+    <p class="cfg-w" id="in-w" role="status"></p>
+    <button type="button" id="in-go">読み込み</button>
+  </div>
+  <input type="file" id="in-file" accept=".json,application/json" hidden>
+  <script>
+    import '../scripts/settings';
+  </script>
+</SiteLayout>

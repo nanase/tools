@@ -61,12 +61,15 @@ function outsideMenu(html: string): string {
   throw new Error('#menu が閉じていない');
 }
 
-/** メニューの、選んだカテゴリと現在のページのマークを外した HTML */
+/** メニューの、選んだカテゴリと現在のページのマークと、「サイトの設定」を新しいタブで開く指定（配置には影響しない）を外した HTML */
 const plainMenu = (html: string): string =>
   html
     .slice(html.indexOf('<div class="menu" id="menu"'))
     .replace(/<span class="led on" aria-hidden="true"[^>]*><\/span>/g, '')
-    .replace(/ (?:aria-current="page"|aria-selected="(?:true|false)"|tabindex="(?:0|-1)"|hidden(?=[ >]))/g, '');
+    .replace(
+      / (?:aria-current="page"|aria-selected="(?:true|false)"|tabindex="(?:0|-1)"|hidden(?=[ >])|target="_blank" title="新しいタブで開く")/g,
+      '',
+    );
 
 describe('メニュー（Rail）', () => {
   // メニューだけが変わったとき、崩れの検査はカテゴリごとの代表のページだけを調べる（scripts/local-checks-scope.ts の menuPages）

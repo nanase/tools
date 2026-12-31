@@ -48,15 +48,16 @@ const isSongKey = (key: string): key is SongKey => (SONG_KEYS as readonly string
 const failure = (error: unknown): Failure =>
   error instanceof Error && error.name === 'QuotaExceededError' ? 'capacity' : 'storage';
 
-/** JSON に含められる大きさと構造。危険なプロパティ名も拒否する。 */
+/** 入れ子の深さの上限。ブロックのプログラムは、ブロックを入れるたびに深くなる */
+const MAX_DEPTH = 200;
+/** 保存してよい値か。危険なプロパティ名は拒否する。大きさはファイル全体の上限で抑える */
 function jsonValue(v: unknown, depth = 0): boolean {
-  if (depth > 32) return false;
+  if (depth > MAX_DEPTH) return false;
   if (v === null || typeof v === 'boolean' || typeof v === 'string') return true;
   if (typeof v === 'number') return Number.isFinite(v);
-  if (Array.isArray(v)) return v.length <= 10000 && v.every((x) => jsonValue(x, depth + 1));
+  if (Array.isArray(v)) return v.every((x) => jsonValue(x, depth + 1));
   return (
     object(v) &&
-    Object.entries(v).length <= 10000 &&
     Object.entries(v).every(
       ([k, x]) => !['__proto__', 'constructor', 'prototype'].includes(k) && jsonValue(x, depth + 1),
     )
@@ -243,7 +244,7 @@ function emptyReport(): ImportReport {
     theme: false,
   };
 }
-/** 全体の形・版・サイズだけを全体エラーにし、ページと曲は個別に検査する。 */
+/** 全体の形・バージョン・サイズだけを全体エラーにし、ページと曲は個別に検査する。 */
 function planImport(storage: Storage, base: string, text: string, opts: Options): Result<Plan> {
   if (!optionsValid(base, opts)) return { ok: false, reason: 'argument' };
   if (size(text) > MAX_SAVED_BYTES) return { ok: false, reason: 'size' };

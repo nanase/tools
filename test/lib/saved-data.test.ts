@@ -244,6 +244,7 @@ describe('保存内容', () => {
         'lib/ui/saved-data.ts',
         'lib/ui/store.ts',
         'pages/index.astro',
+        'scripts/settings.ts',
         'tools/chord-progression/library.ts',
         'tools/music-box/mine.ts',
         'tools/rhythm-machine/mine.ts',
@@ -283,5 +284,17 @@ describe('保存内容', () => {
       const source = readFileSync(new URL(path, root), 'utf8');
       for (const value of values) expect(source, path).toContain(value);
     }
+  });
+  it('入れ子の深い設定と長い配列も書き出して戻す', () => {
+    const a = new Memory(),
+      b = new Memory();
+    let nest: unknown = [];
+    for (let i = 0; i < 60; i++) nest = [{ body: nest }];
+    const value = JSON.stringify({ 'bp:docs': nest, long: Array.from({ length: 20000 }, (_, i) => i) });
+    a.setItem('settings:/tools/block-program/', value);
+    const out = ok(exportSaved(a, '/tools/'));
+    expect(out.skipped).toEqual([]);
+    ok(importSaved(b, '/tools/', JSON.stringify(out.file)));
+    expect(b.getItem('settings:/tools/block-program/')).toBe(value);
   });
 });

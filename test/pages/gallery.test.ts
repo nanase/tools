@@ -57,6 +57,7 @@ const SKIP_CLASSES: Record<string, string> = {
       'mf-band',
       'mf-line',
       'out',
+      'stale',
     ].map((c) => [c, ACTION]),
   ),
   'mi-leds': 'FM 音源のページだけが書くチャンネルの LED（MidiPanel の外）。全ページの比較で撮る',

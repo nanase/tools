@@ -1,10 +1,11 @@
 /**
- * 全ページ共通の動き: 配色、ツールメニュー、上部バーのページ名。
+ * 全ページ共通の動き: 配色、ツールメニュー、上部バーのページ名、設定が変わったことの通知。
  * 各ページのエントリポイントスクリプトから initSite() を 1 度だけ呼ぶ
  */
 import { $, $$, foldKey } from '../ui/dom';
 import { frameLoop } from '../ui/frame-loop';
 import { FADE_IN, FADE_OUT, fx, POP_IN, POP_OUT, RM } from '../ui/motion';
+import { onStale } from '../ui/store';
 import { wavePath } from './logo';
 
 /* ---------- 配色 ---------- */
@@ -30,6 +31,9 @@ const save = (v: Pin) => {
     /* 保存できない環境では、このページの中だけ切り替える */
   }
 };
+
+/** 保存した配色を読み直して当てる。サイトの設定で配色も消したり読み込んだりしたときに使う */
+export let reloadTheme = (): void => {};
 
 /**
  * 左のボタンで端末の設定に合わせ、右のスイッチでライトとダークを切り替える。どの状態からでも 1 回で目的の配色に届く。
@@ -68,6 +72,17 @@ function initTheme(): void {
   sys.addEventListener('click', () => set(pin() === null ? shown() : null));
   sw.addEventListener('click', () => set(shown() === 'dark' ? 'light' : 'dark'));
   dark.addEventListener('change', sync);
+  reloadTheme = () => {
+    let v: string | null;
+    try {
+      v = localStorage.getItem(KEY);
+    } catch {
+      return;
+    }
+    if (v === 'light' || v === 'dark') root.dataset.theme = v;
+    else delete root.dataset.theme;
+    sync();
+  };
   sync();
 }
 
@@ -312,9 +327,29 @@ function initLogo(): void {
   brand.addEventListener('pointerleave', hover(false));
 }
 
+/* ---------- 別のタブで設定を読み込んだか消したときの通知 ---------- */
+/** このページの内容は古く、もう保存しない（lib/ui/store.ts）。読み直すまで消さずに出しておく */
+function initStale(): void {
+  /* 読み上げソフトが文の追加を読めるよう、空の要素を先に置く */
+  const box = document.createElement('div');
+  box.className = 'stale';
+  box.setAttribute('role', 'status');
+  document.body.append(box);
+  onStale(() => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = '再読み込み';
+    b.addEventListener('click', () => location.reload());
+    box.classList.add('toast');
+    box.replaceChildren('設定が変更されました。', b);
+    fx(box, FADE_IN, 180);
+  });
+}
+
 export function initSite(): void {
   initTheme();
   initMenu();
   initBrand();
   initLogo();
+  initStale();
 }
