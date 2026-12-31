@@ -20,6 +20,7 @@
   "i2c": { "hues": ["orange", "cyan"], "html": "56ccbff69534935c", "png": "b02b75041d2fbae7" },
   "spi": { "hues": ["yellow", "cyan"], "html": "54a947ed5a255a55", "png": "d236c7fdee92cab7" },
   "uart": { "hues": ["cyan", "yellow"], "html": "7248f2672f3e2a73", "png": "ad713c95da50ed50" },
+  "one-wire": { "hues": ["orange", "yellow"], "html": "6b5bbbca26a0a0ca", "png": "c3ec55e4f62260bc" },
   "network-topology": { "hues": ["green", "yellow"], "html": "e80b7efa49d996b6", "png": "03a38634003305ce" },
   "ping-traceroute": { "hues": ["green", "cyan"], "html": "e7f53e21b3beb133", "png": "6a5295582c4f9df1" },
   "tcp": { "hues": ["green", "cyan"], "html": "7c5939a0bd895de1", "png": "be6ed14b45ef14c4" },

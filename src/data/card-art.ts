@@ -104,6 +104,7 @@ import * as ohm from '@lib/cards/arts/ohm';
 import * as os from '@lib/cards/arts/os';
 import * as ov from '@lib/cards/arts/ov';
 import * as ovs from '@lib/cards/arts/ovs';
+import * as owr from '@lib/cards/arts/owr';
 import * as pa from '@lib/cards/arts/pa';
 import * as pc from '@lib/cards/arts/pc';
 import * as pcl from '@lib/cards/arts/pcl';
@@ -361,6 +362,7 @@ const ARTS = {
   rdc,
   uv,
   ohm,
+  owr,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

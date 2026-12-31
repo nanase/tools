@@ -102,6 +102,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   noise: 'ns',
   'normal-map': 'nm',
   'nuclide-chart': 'nc',
+  'one-wire': 'owr',
   organ: 'og',
   oscilloscope: 'osc',
   'outlet-voltage': 'ov',
