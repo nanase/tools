@@ -140,8 +140,8 @@ describe('設定の保存', () => {
     expect(on).not.toHaveBeenCalled();
     expect(m.stored('p:r1')).toBe(4700);
     m.store('p:r2', 1);
-    expect(get).toHaveBeenCalledOnce();
-    expect(on).toHaveBeenCalledOnce();
+    expect(get).toHaveBeenCalledTimes(4);
+    expect(on).toHaveBeenCalledTimes(2);
     expect(on).toHaveBeenCalledWith('pagehide', expect.any(Function));
   });
 
@@ -167,10 +167,10 @@ describe('設定の保存', () => {
     const { m, ls, read } = await open('{"a":1,"song":"古い"}'),
       got = vi.fn();
     m.follow('song', got);
-    const [, hear] = vi.mocked(addEventListener).mock.calls.filter(([t]) => t === 'storage')[0] as unknown as [
-      string,
-      (e: { key: string | null }) => void,
-    ];
+    const [, hear] = vi
+      .mocked(addEventListener)
+      .mock.calls.filter(([t]) => t === 'storage')
+      .at(-1) as unknown as [string, (e: { key: string | null }) => void];
     ls.setItem(KEY, '{"a":1,"song":"新しい"}');
     hear({ key: 'ほかのキー' });
     expect(got).not.toHaveBeenCalled();
@@ -184,5 +184,32 @@ describe('設定の保存', () => {
     hear({ key: null });
     expect(got).toHaveBeenLastCalledWith(undefined);
     expect(m.stored('song')).toBeUndefined();
+  });
+  it('一括操作の印が変わったら、イベント前でも古い控えを書かない', async () => {
+    const { m, ls } = await open('{"song":"古い"}');
+    m.store('p:r1', 1);
+    ls.setItem('saved-data:revision:/tools/timer555/', 'changed');
+    ls.setItem(KEY, '{"song":"新しい"}');
+    vi.advanceTimersByTime(300);
+    m.store('p:r2', 2);
+    m.flush();
+    expect(ls.getItem(KEY)).toBe('{"song":"新しい"}');
+    expect(m.stored('song')).toBeUndefined();
+  });
+  it('一括操作を通知し、古い状態でもリセットを実行する', async () => {
+    const { m, ls, reload } = await open('{"song":"古い"}');
+    const notice = vi.fn();
+    const off = m.onStale(notice);
+    m.store('p:r1', 1);
+    ls.setItem('saved-data:revision:/tools/timer555/', 'changed');
+    ls.setItem(KEY, '{"song":"新しい"}');
+    vi.advanceTimersByTime(300);
+    expect(notice).toHaveBeenCalledOnce();
+    m.store('p:r2', 2);
+    expect(notice).toHaveBeenCalledOnce();
+    off();
+    m.resetAll();
+    expect(ls.getItem(KEY)).toBeNull();
+    expect(reload).toHaveBeenCalledOnce();
   });
 });

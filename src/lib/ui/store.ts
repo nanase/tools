@@ -7,6 +7,8 @@
  * ページを離れる処理の中で store() を呼ぶときは、続けて flush() も呼ぶ。このモジュールの pagehide の書き込みは先に済んでいる。
  * localStorage を使えない環境（プライベートブラウズなど）では、保存せずに既定値で動く
  */
+import { revisionKey } from './saved-revision';
+
 type Data = Record<string, unknown>;
 
 /** このページのキー。ページの外（location が無い環境）では空のままで、保存しない */
@@ -16,6 +18,30 @@ let opened = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
 /** 「初期設定に戻す」の直後は true で、書かない */
 let held = false;
+/** 一括操作後は、開いたページの古い記録を書き戻さない。 */
+let stale = false;
+let revision: string | null = null;
+const staleListeners = new Set<() => void>();
+/** 別タブの一括操作で保存を止めたことを通知する。解除する関数を返す。 */
+export function onStale(fn: () => void): () => void {
+  staleListeners.add(fn);
+  if (stale) fn();
+  return () => staleListeners.delete(fn);
+}
+function checkRevision(): void {
+  if (!KEY || stale) return;
+  try {
+    if (localStorage.getItem(revisionKey(location.pathname)) !== revision) {
+      stale = true;
+      data = {};
+      clearTimeout(timer);
+      timer = undefined;
+      for (const fn of staleListeners) fn();
+    }
+  } catch {
+    /* 保存できない環境 */
+  }
+}
 
 /** import しただけでは読まず、初めて使うときに保存した値を読み、ページを離れるときの書き込みを登録する */
 function open(): void {
@@ -23,7 +49,16 @@ function open(): void {
   opened = true;
   if (typeof location === 'undefined') return;
   KEY = `settings:${location.pathname}`;
+  try {
+    revision = localStorage.getItem(revisionKey(location.pathname));
+  } catch {
+    /* 保存できない環境 */
+  }
   data = read();
+  checkRevision();
+  addEventListener('storage', (e) => {
+    if (e.key === revisionKey(location.pathname) || e.key === null) checkRevision();
+  });
   /* まとめて書く前にページを離れても、最後の変更を残す */
   addEventListener('pagehide', flush);
 }
@@ -39,7 +74,8 @@ function read(): Data {
 function write(): void {
   clearTimeout(timer);
   timer = undefined;
-  if (held || !KEY) return;
+  checkRevision();
+  if (held || stale || !KEY) return;
   try {
     if (Object.keys(data).length) localStorage.setItem(KEY, JSON.stringify(data));
     else localStorage.removeItem(KEY);
@@ -66,7 +102,8 @@ export const stored = (k: string): unknown => {
 /** 値を保存する（少し待ってまとめて書く） */
 export function store(k: string, v: unknown): void {
   open();
-  if (!KEY) return;
+  checkRevision();
+  if (!KEY || stale) return;
   data[k] = v;
   later();
 }
@@ -78,7 +115,8 @@ export function store(k: string, v: unknown): void {
 export function follow(k: string, fn: (v: unknown) => void): void {
   open();
   addEventListener('storage', (e) => {
-    if (!KEY || (e.key !== KEY && e.key !== null)) return;
+    checkRevision();
+    if (stale || !KEY || (e.key !== KEY && e.key !== null)) return;
     const v = read()[k];
     if (JSON.stringify(v) === JSON.stringify(data[k])) return;
     if (v === undefined) delete data[k];
@@ -90,7 +128,8 @@ export function follow(k: string, fn: (v: unknown) => void): void {
 /** 保存した値を消す（既定値に戻したとき。開き直すと既定値になる） */
 export function forget(k: string): void {
   open();
-  if (!KEY || !(k in data)) return;
+  checkRevision();
+  if (stale || !KEY || !(k in data)) return;
   delete data[k];
   later();
 }
@@ -108,6 +147,16 @@ export function flush(): void {
 /** このページの設定を消して、既定値で読み込み直す */
 export function resetAll(): void {
   open();
+  checkRevision();
+  if (stale) {
+    try {
+      localStorage.removeItem(KEY);
+    } catch {
+      /* 保存できない環境 */
+    }
+    location.reload();
+    return;
+  }
   data = {};
   write();
   /*
