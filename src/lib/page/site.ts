@@ -5,6 +5,7 @@
 import { $, $$, foldKey } from '../ui/dom';
 import { frameLoop } from '../ui/frame-loop';
 import { FADE_IN, FADE_OUT, fx, POP_IN, POP_OUT, RM } from '../ui/motion';
+import { autoTransferFromOldSite } from '../ui/old-site-transfer';
 import { onStale } from '../ui/store';
 import { wavePath } from './logo';
 
@@ -351,6 +352,7 @@ function initStale(): void {
 }
 
 export function initSite(): void {
+  autoTransferFromOldSite();
   initTheme();
   initMenu();
   initBrand();
