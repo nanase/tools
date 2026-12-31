@@ -32,7 +32,7 @@ const id = Astro.props.id ?? (k && `p-${k}`),
   tipId = Astro.props.tipId ?? (k && sub !== undefined ? `t-${k}` : undefined);
 ---
 <div class:list={['prow', cls]} id={id} data-nm={nm} data-nosave={nosave ? '' : undefined} data-noreset={noreset ? '' : undefined} hidden={hidden}>
-  <div class="c-sym" aria-hidden="true" set:html={sym} />
-  <div class="c-name">{forId ? <label class="pn" id={nameId} for={forId}>{name}</label> : <span class="pn" id={nameId}>{name}</span>}{sub !== undefined && <p class="desc tip" id={tipId} role="tooltip" hidden>{sub}</p>}</div>
+  <div data-nosnippet class="c-sym" aria-hidden="true" set:html={sym} />
+  <div class="c-name">{forId ? <label class="pn" id={nameId} for={forId}><span data-nosnippet>{name}</span></label> : <span data-nosnippet class="pn" id={nameId}>{name}</span>}{sub !== undefined && <p class="desc tip" id={tipId} role="tooltip" hidden>{sub}</p>}</div>
   <slot />
 </div>

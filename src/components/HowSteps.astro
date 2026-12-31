@@ -34,7 +34,7 @@ const FIT =
         <li class="how-s" style={typeof s.anim === 'number' ? `--how-cy:${s.anim}s` : undefined}>
           <h3 class="how-t"><b class="how-no">{n}</b>{s.h}</h3>
           {s.fig && (
-            <div class="how-f">
+            <div class="how-f" data-nosnippet>
               {s.anim ? (
                 <button type="button" class="how-b" aria-pressed="false" aria-label={`${n} ${s.h}の図を動かす`} set:html={s.fig} />
               ) : (

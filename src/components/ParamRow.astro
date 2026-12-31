@@ -15,9 +15,9 @@ const { d } = Astro.props;
 const k = d.k;
 ---
 <div class="prow num" id={`p-${k}`} data-nm={d.nm}>
-  <div class="c-sym" aria-hidden="true" set:html={d.sym} />
-  <div class="c-name"><span class="pn" id={`n-${k}`}><span class="sr">{d.nm} </span>{d.name}</span><p class="desc tip" id={`t-${k}`} role="tooltip" hidden>{d.sub}</p></div>
-  <div class="c-val">
+  <div data-nosnippet class="c-sym" aria-hidden="true" set:html={d.sym} />
+  <div class="c-name"><span data-nosnippet class="pn" id={`n-${k}`}><span class="sr">{d.nm} </span>{d.name}</span><p class="desc tip" id={`t-${k}`} role="tooltip" hidden>{d.sub}</p></div>
+  <div data-nosnippet class="c-val">
     <span class="nt" aria-hidden="true"></span>
     <div class="sc" tabindex="0" role="slider" aria-labelledby={`n-${k}`} aria-describedby={`t-${k} u-${k} m-${k}`}>
       <span class="sc-f" aria-hidden="true"></span><span class="sc-c" aria-hidden="true"></span><span class="sc-p" aria-hidden="true"></span>
@@ -37,7 +37,7 @@ const k = d.k;
       <button type="button" class="sc-df"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.07 16A8 8 0 1 0 6.34 6.34L4.5 8.18"/><path d="M4.5 3.68V8.18H9"/></svg><span></span></button>
     </div>
   </div>
-  <div class="c-unit" id={`u-${k}`}>{d.unit}</div>
+  <div data-nosnippet class="c-unit" id={`u-${k}`}>{d.unit}</div>
   <RowReset label={`${d.nm} を既定値に戻す`} />
   <div class="c-sub"><p class="msg" id={`m-${k}`} aria-live="polite"></p></div>
 </div>

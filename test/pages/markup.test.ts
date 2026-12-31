@@ -175,3 +175,48 @@ describe('展開されていない {…}', () => {
     expect(unexpanded(h)).toEqual([]);
   });
 });
+
+describe('検索結果に使わない部分', () => {
+  it('共通メニューと共有、リセットの確認を除外し、説明文は残す', () => {
+    for (const [page, source] of html) {
+      if (page.startsWith('gallery/')) continue;
+      const h = markup(source);
+      expect(h, page).toMatch(/<div\b[^>]*\bid="menu"[^>]*\bdata-nosnippet\b/);
+      expect(h, page).toMatch(/<div\b[^>]*\bdata-nosnippet\b[^>]*\bid="shr"/);
+      expect(h, page).toMatch(/<footer\b[^>]*>\s*<div\b[^>]*\bdata-nosnippet\b/);
+      if (page === 'index') {
+        expect(h).toMatch(/<div\b[^>]*\bdata-nosnippet\b[^>]*\bclass="toc-g/);
+        expect(h).toMatch(/class="unit"/);
+      }
+      if (h.includes('id="rstq"')) expect(h, page).toMatch(/<div\b[^>]*\bdata-nosnippet\b[^>]*\bid="rstq"/);
+      // 説明文と工程の文章を囲む要素も含め、除外されていないことを確かめる。
+      const stack: { tag: string; excluded: boolean; prose: boolean }[] = [];
+      for (const match of h.matchAll(/<\/?([a-zA-Z][\w-]*)\b[^>]*>/g)) {
+        const [tagText, rawTag] = match;
+        const tag = rawTag.toLowerCase();
+        if (tagText.startsWith('</')) {
+          const index = stack.findLastIndex((item) => item.tag === tag);
+          if (index >= 0) stack.length = index;
+          continue;
+        }
+        const marked = /\bdata-nosnippet\b/.test(tagText);
+        if (marked) expect(['div', 'span', 'section'], `${page}: ${tagText}`).toContain(tag);
+        const excluded = (stack.at(-1)?.excluded ?? false) || marked;
+        if (page === 'index' && tag === 'a' && /\bclass="unit"/.test(tagText)) expect(excluded, tagText).toBe(false);
+        const prose =
+          (stack.at(-1)?.prose ?? false) ||
+          /\bid="desc"/.test(tagText) ||
+          /(?:^|\s)(?:how-d|tip)(?:\s|$)/.test(tagText.match(/\bclass="([^"]*)"/)?.[1] ?? '');
+        if (prose) expect(excluded, `${page}: ${tagText}`).toBe(false);
+        if (page === 'timer555' && /(?:^|\s)sc(?:\s|$)/.test(tagText.match(/\bclass="([^"]*)"/)?.[1] ?? ''))
+          expect(excluded, `${page}: ${tagText}`).toBe(true);
+        if (/\bclass="[^"]*\bhow-f\b/.test(tagText)) expect(excluded, page).toBe(true);
+        if (
+          !/^(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/.test(tag) &&
+          !tagText.endsWith('/>')
+        )
+          stack.push({ tag, excluded, prose });
+      }
+    }
+  });
+});
