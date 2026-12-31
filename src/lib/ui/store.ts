@@ -43,6 +43,17 @@ function checkRevision(): void {
   }
 }
 
+/** このタブで読み込んだ内容を、開いているページに知らせる。 */
+export function invalidateSavedPage(): void {
+  open();
+  if (stale) return;
+  stale = true;
+  data = {};
+  clearTimeout(timer);
+  timer = undefined;
+  for (const fn of staleListeners) fn();
+}
+
 /** import しただけでは読まず、初めて使うときに保存した値を読み、ページを離れるときの書き込みを登録する */
 function open(): void {
   if (opened) return;
