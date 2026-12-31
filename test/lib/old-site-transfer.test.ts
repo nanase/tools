@@ -70,7 +70,7 @@ describe('旧サイトからの引き継ぎ', () => {
     expect(append).toHaveBeenCalledOnce();
     const pending = m.transferFromOldWindow();
     data({ version: 1, pages: {} });
-    expect(await pending).toBe('empty');
+    expect(await pending).toEqual({ status: 'empty' });
     expect(peer.close).toHaveBeenCalled();
   });
   it('自動失敗は 3 回までで、手動は試せる', async () => {
@@ -83,7 +83,7 @@ describe('旧サイトからの引き継ぎ', () => {
     expect(m.transferStatus()).toBe('failed');
     const pending = m.transferFromOldWindow();
     vi.advanceTimersByTime(8000);
-    expect(await pending).toBe('failed');
+    expect(await pending).toEqual({ status: 'failed', reason: 'incomplete' });
   });
   it('許可相手以外を拒否し、一部破損は success として一度だけ再読み込みする', async () => {
     const { m, peer, storage, message, data, reload, append } = await setup();
@@ -130,5 +130,20 @@ describe('旧サイトからの引き継ぎ', () => {
     data({ version: 1, pages: { index: { settings: { x: 1 } } } });
     expect(reload).not.toHaveBeenCalled();
     expect(notice).toHaveBeenCalledOnce();
+  });
+  it('別窓が開けない場合と途中で閉じた場合を区別する', async () => {
+    const { m, peer } = await setup();
+    vi.mocked(window.open).mockReturnValueOnce(null);
+    expect(await m.transferFromOldWindow()).toEqual({ status: 'failed', reason: 'blocked' });
+    const pending = m.transferFromOldWindow();
+    Object.assign(peer, { closed: true });
+    vi.advanceTimersByTime(250);
+    expect(await pending).toEqual({ status: 'failed', reason: 'incomplete' });
+  });
+  it('別窓の成功時に件数を返す', async () => {
+    const { m, data } = await setup();
+    const pending = m.transferFromOldWindow();
+    data({ version: 1, pages: { index: { settings: { x: 1 } } } }, true);
+    expect(await pending).toEqual({ status: 'success', settings: 1, songs: 0, skipped: 1 });
   });
 });

@@ -44,7 +44,7 @@ describe('旧サイトの引き渡しページ', () => {
     handler({ origin: ORIGIN, source: peer, data: { type: 'tools-transfer-request', nonce: 'n' } });
     const [message, target] = peer.postMessage.mock.calls[0];
     expect(target).toBe(ORIGIN);
-    expect(message.invalid).toBe(true);
+    expect(message.invalid).toBe(1);
     expect(JSON.parse(message.file).pages.good.settings).toEqual({ x: 1 });
   });
 });

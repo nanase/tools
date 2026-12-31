@@ -10,15 +10,15 @@
   window.addEventListener('message', (event) => {
     if (event.origin !== target || event.source !== peer || !event.data || event.data.type !== 'tools-transfer-request' || typeof event.data.nonce !== 'string') return;
     try {
-      const pages = Object.create(null); let invalid = false;
+      const pages = Object.create(null); let invalid = 0;
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i); if (!k) continue;
         const m = /^settings:__OLD_BASE_REGEX__(?:(\w[\w-]*)\/)?$/.exec(k);
         if (m) {
           const id = m[1] || 'index';
-          try { if (!pages[id]) pages[id] = {}; pages[id].settings = JSON.parse(localStorage.getItem(k)); } catch { invalid = true; }
+          try { if (!pages[id]) pages[id] = {}; pages[id].settings = JSON.parse(localStorage.getItem(k)); } catch { invalid++; }
         } else if (Object.hasOwn(extra,k)) {
-          try { const id = extra[k]; const value = localStorage.getItem(k); if (!pages[id]) pages[id] = {}; if (!pages[id].extra) pages[id].extra = {}; pages[id].extra[k] = songs.has(k) ? JSON.parse(value) : value; } catch { invalid = true; }
+          try { const id = extra[k]; const value = localStorage.getItem(k); if (!pages[id]) pages[id] = {}; if (!pages[id].extra) pages[id].extra = {}; pages[id].extra[k] = songs.has(k) ? JSON.parse(value) : value; } catch { invalid++; }
         }
       }
       const file = { version:1, pages }; const theme = localStorage.getItem('theme'); if (theme !== null) file.theme = theme;

@@ -8,6 +8,10 @@ const KEY = 'old-site-transfer:status';
 const COUNT = 'old-site-transfer:attempts';
 const SKIPPED = 'old-site-transfer:skipped';
 export type TransferStatus = 'pending' | 'success' | 'empty' | 'failed';
+export type TransferResult =
+  | { status: 'success'; settings: number; songs: number; skipped: number }
+  | { status: 'empty' }
+  | { status: 'failed'; reason: 'blocked' | 'incomplete' };
 let reloadTheme = (): void => {};
 /** 配色の再描画を登録する。 */
 export function setTransferThemeReload(fn: () => void): void {
@@ -50,18 +54,20 @@ function currentKeys(): string[] {
       .map(([key]) => key),
   ];
 }
-function receive(peer: Window, frame: HTMLIFrameElement | null): Promise<TransferStatus> {
+function receive(peer: Window, frame: HTMLIFrameElement | null): Promise<TransferResult> {
   const nonce = crypto.randomUUID();
   return new Promise((resolve) => {
     let done = false;
-    const finish = (status: TransferStatus) => {
+    const finish = (outcome: TransferResult) => {
       if (done) return;
       done = true;
       clearTimeout(timer);
+      clearInterval(closedTimer);
       removeEventListener('message', onMessage);
       frame?.remove();
       if (!frame) peer.close();
-      resolve(saveStatus(status));
+      saveStatus(outcome.status);
+      resolve(outcome);
     };
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== OLD_ORIGIN || e.source !== peer || !e.data || typeof e.data !== 'object') return;
@@ -71,7 +77,7 @@ function receive(peer: Window, frame: HTMLIFrameElement | null): Promise<Transfe
       }
       if (e.data.nonce !== nonce) return;
       if (e.data.type !== 'tools-transfer-data' || typeof e.data.file !== 'string') {
-        finish('failed');
+        finish({ status: 'failed', reason: 'incomplete' });
         return;
       }
       try {
@@ -80,10 +86,16 @@ function receive(peer: Window, frame: HTMLIFrameElement | null): Promise<Transfe
         const theme = localStorage.getItem('theme');
         const result = importSaved(localStorage, import.meta.env.BASE_URL, e.data.file, { mode: 'keep' });
         if (!result.ok) {
-          finish('failed');
+          finish({ status: 'failed', reason: 'incomplete' });
           return;
         }
-        const skipped = Boolean(e.data.invalid) || result.value.skipped.length > 0;
+        const senderSkipped =
+          typeof e.data.invalid === 'number' && Number.isSafeInteger(e.data.invalid) && e.data.invalid >= 0
+            ? e.data.invalid
+            : e.data.invalid === true
+              ? 1
+              : 0;
+        const skipped = senderSkipped + result.value.skipped.length;
         localStorage.setItem(SKIPPED, skipped ? '1' : '0');
         const file = JSON.parse(e.data.file) as { theme?: unknown };
         const found =
@@ -92,24 +104,34 @@ function receive(peer: Window, frame: HTMLIFrameElement | null): Promise<Transfe
           file.theme === 'dark' ||
           skipped;
         const changed = keys.some((key, i) => localStorage.getItem(key) !== before[i]);
-        finish(found ? 'success' : 'empty');
+        const songs = Object.values(result.value.songsAdded).reduce((sum, n) => sum + n, 0);
+        finish(
+          found ? { status: 'success', settings: result.value.settingsImported, songs, skipped } : { status: 'empty' },
+        );
         if (localStorage.getItem('theme') !== theme) reloadTheme();
         if (changed) {
           if (interacted) invalidateSavedPage();
           else location.reload();
         }
       } catch {
-        finish('failed');
+        finish({ status: 'failed', reason: 'incomplete' });
       }
     };
     addEventListener('message', onMessage);
-    const timer = setTimeout(() => finish('failed'), 8000);
+    const timer = setTimeout(() => finish({ status: 'failed', reason: 'incomplete' }), 8000);
+    const closedTimer = frame
+      ? undefined
+      : setInterval(() => {
+          if (peer.closed) finish({ status: 'failed', reason: 'incomplete' });
+        }, 250);
   });
 }
 /** 利用者のクリックから呼ぶ。自動の試行回数には含めない。 */
-export function transferFromOldWindow(): Promise<TransferStatus> {
+export function transferFromOldWindow(): Promise<TransferResult> {
   const peer = window.open(URL, '_blank');
-  return peer ? receive(peer, null) : Promise.resolve(saveStatus('failed'));
+  if (peer) return receive(peer, null);
+  saveStatus('failed');
+  return Promise.resolve({ status: 'failed', reason: 'blocked' });
 }
 function start(): void {
   const status = transferStatus();
