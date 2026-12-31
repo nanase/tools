@@ -1,0 +1,94 @@
+---
+import Busy from '@components/Busy.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import Panel from '@components/Panel.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/mouse/style.css';
+import { STEPS } from '../tools/mouse/how';
+import Theory from '../tools/mouse/Theory.astro';
+
+const SCENES = [
+  ['desk', 'カーソルの動き'],
+  ['inside', '内部構造'],
+  ['how', '動きの検出'],
+] as const;
+const KINDS = [
+  ['opt', '光学式'],
+  ['ball', 'ボール式'],
+] as const;
+const ZOOMS = [
+  ['mid', '全体'],
+  ['near', '拡大'],
+] as const;
+const PADS = [
+  ['wood', 'なし'],
+  ['cloth', '布'],
+  ['paper', '紙'],
+  ['glass', 'ガラス板'],
+  ['mirror', '鏡'],
+] as const;
+const SENSORS = [
+  ['slow', '一般用'],
+  ['fast', 'ゲーミング用'],
+] as const;
+const DPIS = [
+  ['400', '400'],
+  ['800', '800'],
+  ['1600', '1600'],
+] as const;
+---
+<ToolLayout id="mouse" note="机やマウスパッドの模様・ほこり・拭き跡は計算で作ったモデルです。実際の動作は面の素材やマウスの機種によって異なります。画素数と 1 秒あたりの最大撮影枚数はセンサのデータシートの値です。">
+  <Fragment slot="desc">底面のイメージセンサで机やマウスパッドの表面を連続して撮影し、前の画像とのずれからマウスの動きを検出します。画面の青い線は撮影した画像だけから計算したカーソルの動きです。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="マウスの動作" fixed>
+      <Seg slot="aux" id="mus-scene" label="表示内容" nosave value="desk" choices={SCENES} />
+      <div class="mus-fig edge edge-t edge-b">
+        <div class="mus-view">
+          <div class="mus-room" id="mus-room" data-scene="desk inside">
+            <canvas class="mus-gl" id="mus-gl" tabindex="0" role="img" aria-label="マウスとディスプレイ。ドラッグするか矢印キーを押すと、マウスが動きます"></canvas>
+            <canvas class="mus-over" id="mus-over" aria-hidden="true"></canvas>
+            <figure class="mus-eye" id="mus-eyebox"><canvas id="mus-eye" width="190" height="190" role="img" aria-label="イメージセンサの撮影画像、または受光素子の出力信号"></canvas><figcaption id="mus-cap">センサの画像</figcaption></figure>
+            <div class="mus-state">
+              <div class="mus-miss" id="mus-miss" hidden>
+                <figure><canvas id="mus-prev" width="30" height="30" role="img" aria-label="前の画像"></canvas><figcaption>前の画像</figcaption></figure>
+                <figure><canvas id="mus-now" width="30" height="30" role="img" aria-label="今の画像"></canvas><figcaption>今の画像</figcaption></figure>
+              </div>
+              <p class="mus-tag mus-say" id="mus-say" role="status"></p>
+            </div>
+            <p class="mus-tag mus-cnt" id="mus-cnt"></p>
+            <p class="mus-tag mus-hint" id="mus-hint">マウスをドラッグ</p>
+            <Busy id="mus-busy" text="読み込み中…" center />
+            <p class="mus-msg" id="mus-msg" role="status" hidden></p>
+          </div>
+          <div class="mus-room" data-scene="how" hidden>
+            <canvas class="mus-pz" id="mus-pz" tabindex="0" role="img" aria-label="前の画像と今の画像。今の画像をドラッグするか矢印キーで動かし、前の画像に重ねます"></canvas>
+            <div class="mus-foot"><p class="mus-tag mus-from" id="mus-from">直前の位置と向きで撮影した画像</p><p class="mus-tag mus-hint" id="mus-hhint">今の画像をドラッグ</p></div>
+            <p class="sr" id="mus-ans" role="status"></p>
+          </div>
+        </div>
+        <div class="mus-ctl">
+          <div class="mus-op" data-scene="inside" hidden><b id="mus-l4">種類</b><Seg id="mus-kind" labelledby="mus-l4" nosave value="opt" choices={KINDS} /></div>
+          <div class="mus-op" data-scene="inside" hidden><b id="mus-l5">表示範囲</b><Seg id="mus-look" labelledby="mus-l5" nosave value="mid" choices={ZOOMS} /></div>
+          <div class="mus-op"><b id="mus-l1">マウスパッド</b><Seg id="mus-mat" labelledby="mus-l1" value="wood" choices={PADS} /></div>
+          <div class="mus-op" data-scene="desk"><b id="mus-l2">センサ</b><Seg id="mus-spec" labelledby="mus-l2" value="fast" choices={SENSORS} /></div>
+          <div class="mus-op" data-scene="desk"><b id="mus-l3">感度（dpi）</b><Seg id="mus-cpi" labelledby="mus-l3" value="400" choices={DPIS} /></div>
+          <div class="mus-end" data-scene="desk inside"><button type="button" class="tg" id="mus-back">持ち上げて中央へ</button><button type="button" class="tg" id="mus-clear" data-scene="desk">線を消去</button></div>
+          <div class="mus-end" data-scene="how" hidden><button type="button" class="tg" id="mus-scan">全位置を比較</button><button type="button" class="tg" id="mus-next">別の画像</button></div>
+        </div>
+      </div>
+      <p class="mus-note" data-scene="how" hidden>今の画像を少しずつずらして前の画像と比べ、明るさの差が最も小さい位置から、マウスが動いた向きと距離を求めます。ガラスや鏡では表面の陰影がはっきり写らず、ノイズや映り込みの影響を受けやすくなります。そのため、実際とは違う動きを検出することがあります。微細なほこりや傷を検出して、ガラスの上でも使えるようにした機種もあります。</p>
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ" class="mus-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+  <Fragment slot="script"><script>import '../tools/mouse/client';</script></Fragment>
+</ToolLayout>

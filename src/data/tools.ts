@@ -919,7 +919,7 @@ const LIST = [
     t: '動画の圧縮',
     d: '前のコマを使い回して差分だけを記録するしくみを追います',
     ic: 'vc',
-    r: ['jpeg', 'gif', 'image-corruption', 'analog-tv'],
+    r: ['jpeg', 'gif', 'mouse', 'analog-tv'],
     k: 'video compression 動画 圧縮 映像 ムービー movie コーデック codec h.264 h264 avc h.265 hevc mpeg mpeg-4 mp4 webm av1 vp9 フレーム間予測 inter prediction フレーム内予測 intra prediction 動き補償 motion compensation 動きベクトル motion vector 動き探索 motion estimation 残差 residual 差分 マクロブロック macroblock ブロック block iフレーム i frame pフレーム p frame bフレーム b frame キーフレーム key frame gop スキップ skip dct 量子化 quantization 指数ゴロム exp-golomb ビットレート bitrate データ量 ファイルサイズ 容量 コマ 4:2:0 差の絶対値 sad 非可逆 lossy 画像形式',
   },
   {
@@ -986,7 +986,7 @@ const LIST = [
     t: '手ぶれ補正',
     d: 'カメラの中のレンズやセンサーを動かして写真のぶれを抑えます',
     ic: 'is',
-    r: ['kalman', 'pid', 'lens', 'rolling-shutter'],
+    r: ['kalman', 'mouse', 'lens', 'rolling-shutter'],
     k: 'image stabilization stabilizer 手ブレ補正 手振れ補正 手ぶれ 手ブレ 手振れ ぶれ ブレ is ois ibis vr vc oss 光学式 レンズシフト センサーシフト ボディ内手ぶれ補正 ジャイロセンサー gyro 角速度 ボイスコイルモーター vcm ホール素子 シャッター速度 焦点距離 露光 望遠 夜景 流し撮り カメラ camera 写真 photo',
   },
   {
@@ -1094,6 +1094,16 @@ const LIST = [
     ic: 'cs',
     r: ['white-balance', 'prism-lens', 'demosaic', 'led'],
     k: 'color space 色空間 カラースペース 色の立体 color solid srgb rgb 立方体 hsv hsb hsl 色相 hue 彩度 saturation chroma 明度 value lightness 円柱 円錐 双円錐 cielab lab l*a*b* lch cielch oklab oklch xyz cie 1931 色度図 chromaticity diagram xy スペクトル軌跡 spectral locus 主波長 dominant wavelength 補色主波長 色域 gamut display p3 dci-p3 白色点 white point d65 ガンマ gamma 線形 linear 色差 delta e ΔE 色票 colorchecker カラーチェッカー ヒストグラム histogram 分布 画素 ピクセル pixel 色の変換 color conversion 16 進 hex カラーコード',
+  },
+  {
+    id: 'mouse',
+    c: '画像処理',
+    s: ['光学'],
+    t: 'マウス',
+    d: '机の表面を撮って動きを読み取るしくみを観察します',
+    ic: 'mus',
+    r: ['video-compression', 'image-stabilizer', 'autofocus', 'counter'],
+    k: 'mouse マウス 光学式マウス optical mouse ボール式マウス マウスパッド センサ sensor イメージセンサ カーソル cursor dpi cpi 感度 エンコーダ encoder ロータリーエンコーダ',
   },
 
   {

@@ -109,6 +109,7 @@
   "rolling-shutter": { "hues": ["yellow", "cyan"], "html": "26317097c287ebb6", "png": "aaea0aef7b405b9d" },
   "white-balance": { "hues": ["red", "orange"], "html": "709d0f5187529b30", "png": "06768a95aa62523b" },
   "color-space": { "hues": ["violet", "blue"], "html": "352a09fbcb6ad1b8", "png": "ada0f91fc6f37769" },
+  "mouse": { "hues": ["orange", "cyan"], "html": "fc0939498d996046", "png": "c2fad3c7632b19ab" },
   "raytracing": { "hues": ["cyan", "yellow"], "html": "fe74da7ff6b11f67", "png": "d9926e93c8d683db" },
   "shading": { "hues": ["yellow", "cyan"], "html": "31eac101409e0cc9", "png": "fd9ed00d3124bdf2" },
   "shadow": { "hues": ["yellow", "cyan"], "html": "099f717a96dd09b1", "png": "6f7d290c4fb7cc79" },

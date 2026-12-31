@@ -176,6 +176,7 @@ const HASH: Record<string, string> = {
   lxg: '8e7e0834089667be',
   pwr: '1d43db9a1a202187',
   mw: 'f014ee8f8318d130',
+  mus: '337003be15af5a0a',
   uar: '00e4f3d1e299bd59',
   tbl: 'dcf37b118b3cbdfc',
   pen: '9580acc475f4d1eb',

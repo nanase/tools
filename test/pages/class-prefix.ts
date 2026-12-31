@@ -90,6 +90,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   moon: 'mn',
   'level-crossing': 'lxg',
   'ballpoint-pen': 'pen',
+  mouse: 'mus',
   'movable-bridge': 'mvb',
   mp3: 'mp3',
   'music-box': 'mbx',

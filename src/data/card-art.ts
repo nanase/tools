@@ -90,6 +90,7 @@ import * as mh from '@lib/cards/arts/mh';
 import * as mn from '@lib/cards/arts/mn';
 import * as mp3 from '@lib/cards/arts/mp3';
 import * as mph from '@lib/cards/arts/mph';
+import * as mus from '@lib/cards/arts/mus';
 import * as mw from '@lib/cards/arts/mw';
 import * as mxd from '@lib/cards/arts/mxd';
 import * as nav from '@lib/cards/arts/nav';
@@ -353,6 +354,7 @@ const ARTS = {
   lxg,
   pwr,
   mw,
+  mus,
   uar,
   tbl,
   pen,
