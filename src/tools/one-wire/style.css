@@ -1,0 +1,73 @@
+/* 1-Wire のページ（共通は src/styles/serial-bus.css） */
+.owr-flow{display:grid;gap:14px}
+.owr-flow>*{min-width:0}
+.owr-table{height:464px;cursor:pointer}
+.owr-strip{height:206px;border-radius:0;background:none;cursor:pointer;touch-action:pan-y}
+.owr-board{height:262px}
+.owr-wave{height:212px;cursor:ew-resize;touch-action:pan-y}
+.owr-stage{margin-bottom:10px}
+.owr-all>summary{min-height:44px;align-content:center;font-size:14px;font-weight:700;cursor:pointer}
+/* 説明はビットごとに行の数が変わり、下が動く。いつも 3 行を取る */
+.ow-say{min-height:3lh}
+/* センサ 2 の行は 2 台のときだけ出す。描く前から隠し、下の行を動かさない */
+#p-t2[hidden]{display:none}
+@media (--pc){
+  .ow-grid{grid-template-columns:minmax(0,1fr) 312px}
+  .owr-flow{grid-template-columns:minmax(0,1fr) minmax(0,1.06fr)}
+  .owr-all{grid-row:1/3}
+  .owr-all>summary,.owr-strip{display:none}
+  .owr-bar{align-self:start}
+  /* 表と並ぶので、端まで広げない */
+  .pnl .owr-stage.edge{width:auto;margin-inline:0;overflow:hidden;border-radius:var(--r)}
+}
+@media (--not-pc){
+  .owr-flow{gap:8px}
+  .owr-strip{order:-3}
+  .owr-zoom{order:-2}
+  .owr-bar{order:-1}
+}
+@media (--max-620){
+  .owr-board{height:206px}
+  .owr-wave{height:156px}
+}
+/* 再生バーが狭いと位置の欄が細くなり、時刻（11.84 ms / 11.84 ms）の末尾が … で切れる。間を詰め、それでも入らない幅では欄を上の段に分ける */
+.owr-bar{container:owr-bar/inline-size}
+@container owr-bar (max-width:360px){
+  .owr-bar .tp{column-gap:6px;padding-inline:4px}
+  .owr-bar .tp-side{gap:2px;padding-left:6px}
+}
+@container owr-bar (max-width:340px){
+  .owr-bar .tp-tl{grid-column:1/-1;grid-row:1}
+  .owr-bar .tp-side{grid-column:4}
+}
+
+/* しくみの図 */
+.owr-lm{stroke:var(--bus-m)}.owr-ls{stroke:var(--bus-s)}.owr-lc{stroke:var(--ch1)}
+.owr-fm{fill:var(--bus-m)}.owr-fs{fill:var(--bus-s)}.owr-fc1{fill:var(--ch1)}
+.ow-mini .owr-fc{fill:color-mix(in srgb,var(--ch1) 28%,transparent)}
+.ow-mini .owr-w{stroke-width:3}
+.ow-mini .owr-tm{fill:var(--bus-m)}.ow-mini .owr-ts{fill:var(--bus-s)}.ow-mini .owr-tc{fill:var(--ch1);font-family:var(--sans)}
+.ow-mini .owr-tb{font-size:15px}.ow-mini .owr-s9{font-size:9px;font-family:var(--sans)}
+.owr-b{fill:var(--inset);stroke-width:1.6}
+.owr-cs,.owr-cl{fill:none;stroke-width:1.2}
+.owr-cs{stroke:var(--bus-s)}.owr-cl{stroke:var(--ch2)}
+.owr-cs.owr-on{fill:var(--bus-s)}.owr-cl.owr-on{fill:var(--ch2)}
+.ow-mini .owr-t1{fill:var(--bus-on-s)}
+.owr-off{opacity:.45}
+
+/* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く */
+.owr-k-draw{--how-k:owr-k-draw;stroke-dasharray:1 1}
+.owr-k-wipe{--how-k:owr-k-wipe}
+.owr-k-fade{--how-k:owr-k-fade}
+.owr-k-dim{--how-k:owr-k-dim}
+.owr-k-pop{--how-k:owr-k-pop;transform-box:fill-box;transform-origin:center}
+.owr-k-close{--how-k:owr-k-close;--how-e:linear(0,1 20%,1);transform-box:fill-box;transform-origin:left center}
+@keyframes owr-k-draw{from{stroke-dashoffset:1px}}
+@keyframes owr-k-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes owr-k-fade{from{opacity:0}}
+@keyframes owr-k-dim{from{opacity:1}}
+@keyframes owr-k-pop{from{transform:scale(0)}}
+@keyframes owr-k-close{from{transform:rotate(-32deg)}}
+/* 動きの時点。q1〜q6 は 65% を 6 つに分けた q 番目の時点で一度に切り替える */
+.owr-k-q1{--how-e:linear(0,0 10.83%,1 10.83%,1)}.owr-k-q2{--how-e:linear(0,0 21.67%,1 21.67%,1)}.owr-k-q3{--how-e:linear(0,0 32.5%,1 32.5%,1)}
+.owr-k-q4{--how-e:linear(0,0 43.33%,1 43.33%,1)}.owr-k-q5{--how-e:linear(0,0 54.17%,1 54.17%,1)}.owr-k-q6{--how-e:linear(0,0 65%,1 65%,1)}

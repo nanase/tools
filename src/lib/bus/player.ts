@@ -1,6 +1,7 @@
 /**
  * シリアル通信のページ（I2C・SPI など）の再生の部品。設定が変わるたびに 1 回の通信を模擬し、その記録を再生位置に合わせて描く。
  * 開いた直後から再生し（start() の前に playing を false にすると、止めて開く）、終わりで少し止まってから先頭へ戻る。
+ * hooks の once を付けると、終わりで止まったままにする。playTo() は、ある時刻から別の時刻までを再生して止まる。
  * 再生バー（#tp-pp・#tp-home・#tp-back・#tp-step・#tp-trk と、#tp-fill・#tp-th・#tp-a・#tp-b・#tp-t の表示）の配線と、
  * 模擬の取りまとめ・時計を担当する。模擬・結果の表示・図の描き方はページが hooks で渡す。
  * 手順を 1 つずつ進める再生（lib/ui/step-player.ts・StepTransport.astro）とは別物で、こちらは連続した時間を動く。
@@ -16,7 +17,7 @@ import { onThemeChange } from '../ui/theme';
 /** 終わりで止まる時間 [s] */
 const HOLD = 1.6;
 
-/** 模擬の結果のうち、再生が使うもの */
+/** 模擬の結果のうち、再生が使うもの。時刻の単位は、秒のほかでもページの中でそろっていればよい */
 export interface BusSim {
   /** 通信の全長 [s] */
   dur: number;
@@ -45,6 +46,13 @@ export interface BusPlayerHooks<S extends BusSim> {
   draw(s: S, pt: number): void;
   /** テーマの色を読み直す */
   readCols(root: Element): void;
+  /** 終わりで再生を止め、先頭へ戻らない。「最初へ」のボタンでも再生を止める */
+  once?: boolean;
+  /**
+   * 前後のボタンで再生する範囲 [始まり, 終わり]。dir は次なら 1、前なら −1。同じ時刻なら、再生せずにそこへ移る。
+   * 省くと、stops の前後の時刻へ移る。null を返すと何もしない
+   */
+  range?(s: S, pt: number, dir: 1 | -1): readonly [number, number] | null;
 }
 
 export class BusPlayer<S extends BusSim> {
@@ -58,6 +66,8 @@ export class BusPlayer<S extends BusSim> {
   /** 前後のボタンで止まる時刻 */
   stops: number[] = [];
   dirty = true;
+  /** 再生を止める時刻。null なら終わりまで再生する */
+  private until: number | null = null;
   private queued = false;
   private readonly pp = $<HTMLButtonElement>('#tp-pp');
   private readonly trk = $('#tp-trk');
@@ -92,6 +102,46 @@ export class BusPlayer<S extends BusSim> {
     this.dirty = true;
   }
 
+  /** playTo() の範囲を再生しているか */
+  get partial(): boolean {
+    return this.playing && this.until !== null;
+  }
+
+  /** 再生を止める */
+  pause(): void {
+    this.until = null;
+    if (!this.playing) return;
+    this.playing = false;
+    this.syncPlay();
+  }
+
+  /** from から to まで再生して止まる。動きを減らす設定では、再生せずに to へ移る */
+  playTo(from: number, to: number): void {
+    if (!this.sim) return;
+    if (RM.matches || to <= from) {
+      this.pause();
+      this.seek(to);
+      return;
+    }
+    this.seek(from);
+    this.until = clampLoWins(to, 0, this.sim.dur);
+    this.playing = true;
+    this.syncPlay();
+  }
+
+  /** 前後のボタン */
+  private move(dir: 1 | -1): void {
+    const { sim, stops } = this;
+    if (sim && this.h.range) {
+      const r = this.h.range(sim, this.pt, dir);
+      if (r) this.playTo(r[0], r[1]);
+      return;
+    }
+    this.pause();
+    if (dir > 0) this.seek(stops.find((t) => t > this.pt + 1e-12) ?? sim?.dur ?? 0);
+    else this.seek(stops.filter((t) => t < this.pt - 1e-12).at(-1) ?? 0);
+  }
+
   /** 図の上を押す・なぞると、at(clientX) の時刻へ動く */
   dragOn(el: HTMLElement, at: (x: number) => number): void {
     el.addEventListener('pointerdown', (e) => {
@@ -113,22 +163,17 @@ export class BusPlayer<S extends BusSim> {
   start(): void {
     const { pp, trk } = this;
     pp.addEventListener('click', () => {
+      this.until = null;
       this.playing = !this.playing;
       if (this.playing && this.sim && this.pt >= this.sim.dur) this.seek(0);
       this.syncPlay();
     });
-    $('#tp-home').addEventListener('click', () => this.seek(0));
-    $('#tp-back').addEventListener('click', () => {
-      this.playing = false;
-      this.syncPlay();
-      const prev = this.stops.filter((t) => t < this.pt - 1e-12);
-      this.seek(prev.length ? prev[prev.length - 1] : 0);
+    $('#tp-home').addEventListener('click', () => {
+      if (this.h.once) this.pause();
+      this.seek(0);
     });
-    $('#tp-step').addEventListener('click', () => {
-      this.playing = false;
-      this.syncPlay();
-      this.seek(this.stops.find((t) => t > this.pt + 1e-12) ?? this.sim?.dur ?? 0);
-    });
+    $('#tp-back').addEventListener('click', () => this.move(-1));
+    $('#tp-step').addEventListener('click', () => this.move(1));
     this.dragOn(trk, (x) => {
       const r = trk.getBoundingClientRect();
       return clampLoWins((x - r.left) / r.width, 0, 1) * (this.sim?.dur ?? 0);
@@ -192,7 +237,11 @@ export class BusPlayer<S extends BusSim> {
         if (this.hold <= 0) this.pt = 0;
       } else {
         this.pt += dt * this.rate * s.T;
-        if (this.pt >= s.dur) {
+        const end = this.until ?? (this.h.once ? s.dur : null);
+        if (end !== null && this.pt >= end) {
+          this.pt = end;
+          this.pause();
+        } else if (this.pt >= s.dur) {
           this.pt = s.dur;
           this.hold = HOLD;
         }
