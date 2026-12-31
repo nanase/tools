@@ -7,6 +7,13 @@ import { initSite, reloadTheme } from '@lib/page/site';
 import { $, $$, esc, foldKey } from '@lib/ui/dom';
 import { fx, POP_IN } from '@lib/ui/motion';
 import {
+  onTransferred,
+  type TransferResult,
+  transferFromOldWindow,
+  transferSkipped,
+  transferStatus,
+} from '@lib/ui/old-site-transfer';
+import {
   deleteSaved,
   exportSaved,
   type Failure,
@@ -179,7 +186,7 @@ function openPop(pop: HTMLElement, btn: HTMLElement): void {
   pop.style.top = `${below ? r.bottom + 6 : Math.max(8, r.top - 6 - h)}px`;
   fx(pop, POP_IN, 160);
 }
-function say(where: Where, t: string, er = false): void {
+function say(where: Where | 'old', t: string, er = false): void {
   const m = $(`#${where}-msg`);
   m.textContent = t;
   m.classList.toggle('er', er);
@@ -395,6 +402,42 @@ for (const where of ['all', 'pg'] as const)
       fileIn.click();
     }
   });
+
+/* ---------- 以前のサイトからの引き継ぎ ---------- */
+const oldGo = $<HTMLButtonElement>('#old-go');
+const OLD_SKIPPED = '引き継げなかった設定や曲があります。';
+function oldText(r: TransferResult): string {
+  if (r.status === 'empty') return '引き継ぐ設定と曲はありませんでした。';
+  if (r.status === 'failed')
+    return r.reason === 'blocked'
+      ? 'ウィンドウを開けませんでした。ブラウザでポップアップを許可してから、もう一度お試しください。'
+      : '引き継ぎが完了しませんでした。もう一度お試しください。';
+  const done =
+    r.settings || r.songs || r.theme
+      ? `${amount(r.settings, r.songs)}を引き継ぎました。`
+      : r.skipped
+        ? ''
+        : '新しく引き継ぐ設定と曲はありませんでした。';
+  return done + (r.skipped ? OLD_SKIPPED : '');
+}
+oldGo.addEventListener('click', async () => {
+  if (oldGo.ariaDisabled) return;
+  /* disabled にすると、押したボタンからフォーカスが外れる */
+  oldGo.ariaDisabled = 'true';
+  say('old', '引き継ぎ中…');
+  const r = await transferFromOldWindow();
+  oldGo.ariaDisabled = null;
+  say('old', oldText(r), r.status === 'failed');
+});
+/** 自動の引き継ぎで引き継げなかったものも知らせる。ボタンからの引き継ぎの間は、その結果の文に任せる */
+function autoSkipped(): void {
+  if (!oldGo.ariaDisabled && transferStatus() === 'success' && transferSkipped()) say('old', OLD_SKIPPED);
+}
+autoSkipped();
+onTransferred(() => {
+  refresh();
+  autoSkipped();
+});
 
 /* ---------- 保存した内容の読み直し ---------- */
 function refresh(): void {

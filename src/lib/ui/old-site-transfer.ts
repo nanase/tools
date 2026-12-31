@@ -9,13 +9,19 @@ const COUNT = 'old-site-transfer:attempts';
 const SKIPPED = 'old-site-transfer:skipped';
 export type TransferStatus = 'pending' | 'success' | 'empty' | 'failed';
 export type TransferResult =
-  | { status: 'success'; settings: number; songs: number; skipped: number }
+  /** theme は、配色を引き継いだか。すでに保存してあるものは、どの数にも入れない */
+  | { status: 'success'; settings: number; songs: number; theme: boolean; skipped: number }
   | { status: 'empty' }
   | { status: 'failed'; reason: 'blocked' | 'incomplete' };
 let reloadTheme = (): void => {};
 /** 配色の再描画を登録する。 */
 export function setTransferThemeReload(fn: () => void): void {
   reloadTheme = fn;
+}
+const importListeners = new Set<() => void>();
+/** 自動・手動のどちらでも、引き継いだ内容を保存した後に fn を呼ぶ。 */
+export function onTransferred(fn: () => void): void {
+  importListeners.add(fn);
 }
 let interacted = false;
 let tracking = false;
@@ -35,13 +41,15 @@ export function transferSkipped(): boolean {
     return false;
   }
 }
-function saveStatus(status: TransferStatus): TransferStatus {
+/** 一度済んだら、その後の失敗では書き換えない。自動の引き継ぎがもう一度走り、利用者が消した設定が戻るのを防ぐ */
+function saveStatus(status: TransferStatus): void {
+  const now = transferStatus();
+  if (status === 'failed' && (now === 'success' || now === 'empty')) return;
   try {
     localStorage.setItem(KEY, status);
   } catch {
     /* 保存できない */
   }
-  return status;
 }
 function currentKeys(): string[] {
   const base = import.meta.env.BASE_URL;
@@ -106,9 +114,12 @@ function receive(peer: Window, frame: HTMLIFrameElement | null): Promise<Transfe
         const changed = keys.some((key, i) => localStorage.getItem(key) !== before[i]);
         const songs = Object.values(result.value.songsAdded).reduce((sum, n) => sum + n, 0);
         finish(
-          found ? { status: 'success', settings: result.value.settingsImported, songs, skipped } : { status: 'empty' },
+          found
+            ? { status: 'success', settings: result.value.settingsImported, songs, theme: result.value.theme, skipped }
+            : { status: 'empty' },
         );
         if (localStorage.getItem('theme') !== theme) reloadTheme();
+        for (const fn of importListeners) fn();
         if (changed) {
           if (interacted) invalidateSavedPage();
           else location.reload();

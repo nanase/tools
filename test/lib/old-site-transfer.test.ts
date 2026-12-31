@@ -144,6 +144,55 @@ describe('旧サイトからの引き継ぎ', () => {
     const { m, data } = await setup();
     const pending = m.transferFromOldWindow();
     data({ version: 1, pages: { index: { settings: { x: 1 } } } }, true);
-    expect(await pending).toEqual({ status: 'success', settings: 1, songs: 0, skipped: 1 });
+    expect(await pending).toEqual({ status: 'success', settings: 1, songs: 0, theme: false, skipped: 1 });
+  });
+  it('すでにあるものだけなら 0 件、配色だけなら theme を返す', async () => {
+    const { m, data } = await setup();
+    const file = { version: 1, pages: { index: { settings: { x: 1 } } } };
+    let pending = m.transferFromOldWindow();
+    data(file);
+    await pending;
+    pending = m.transferFromOldWindow();
+    data(file);
+    expect(await pending).toEqual({ status: 'success', settings: 0, songs: 0, theme: false, skipped: 0 });
+    pending = m.transferFromOldWindow();
+    data({ version: 1, theme: 'dark', pages: {} });
+    expect(await pending).toEqual({ status: 'success', settings: 0, songs: 0, theme: true, skipped: 0 });
+  });
+  it('自動でも手動でも、引き継いだ後に知らせる。失敗では知らせない', async () => {
+    const { m, data } = await setup();
+    const fn = vi.fn();
+    m.onTransferred(fn);
+    m.autoTransferFromOldSite();
+    vi.advanceTimersByTime(8000);
+    expect(fn).not.toHaveBeenCalled();
+    m.autoTransferFromOldSite();
+    vi.advanceTimersByTime(0);
+    data({ version: 1, pages: { timer555: { settings: { x: 1 } } } });
+    expect(fn).toHaveBeenCalledOnce();
+    const pending = m.transferFromOldWindow();
+    data({ version: 1, pages: {} });
+    await pending;
+    expect(fn).toHaveBeenCalledTimes(2);
+  });
+  it.each([
+    ['success', { index: { settings: { x: 1 } } }],
+    ['empty', {}],
+  ])('%s の後に手動で失敗しても、自動の引き継ぎは再開しない', async (status, pages) => {
+    const { m, storage, append, data } = await setup();
+    m.autoTransferFromOldSite();
+    vi.advanceTimersByTime(0);
+    data({ version: 1, pages });
+    storage.removeItem('settings:/');
+    vi.mocked(window.open).mockReturnValueOnce(null);
+    expect(await m.transferFromOldWindow()).toEqual({ status: 'failed', reason: 'blocked' });
+    const pending = m.transferFromOldWindow();
+    vi.advanceTimersByTime(8000);
+    expect(await pending).toEqual({ status: 'failed', reason: 'incomplete' });
+    expect(m.transferStatus()).toBe(status);
+    m.autoTransferFromOldSite();
+    vi.advanceTimersByTime(0);
+    expect(append).toHaveBeenCalledOnce();
+    expect(storage.getItem('settings:/')).toBeNull();
   });
 });

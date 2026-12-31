@@ -21,6 +21,11 @@ const ACTS = [
   <Seg id="cfg-tab" class="cfg-tab" label="表示する設定" choices={[['main', '設定']]} value="main" nosave />
   <div class="cfg">
     <div class="cfg-l">
+      <Panel hid="hd-old" title="以前のサイトからの引き継ぎ" fixed>
+        <p class="cfg-p">nanase.cc/tools/ で保存した設定と曲を、このサイトにコピーします。</p>
+        <div class="cfg-b"><button type="button" class="tg" id="old-go">引き継ぎを開始</button></div>
+        <p class="cfg-msg" id="old-msg" role="status"></p>
+      </Panel>
       <Panel hid="hd-all" title="すべての設定と曲" fixed>
         <dl class="metrics" id="all-n">
           <div class="m"><dt>設定</dt><dd><span id="all-p">0</span><span class="u">ページ分</span></dd></div>
