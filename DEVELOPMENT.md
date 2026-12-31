@@ -273,7 +273,7 @@ bun は、依存パッケージの `preinstall`・`postinstall` などを既定�
 
 ## ページの説明文
 
-カードの説明は `src/data/tools.ts` の `d` に書きます。検索結果と、SNS で共有したときの説明にも同じ文が表示されます。
+カードと SNS 共有の説明は `src/data/tools.ts` の `d` に書きます。ページを追加するときは、検索結果用の説明も `src/data/descriptions.ts` に書きます。
 
 - 長さ
   - 目安は 24 字前後
