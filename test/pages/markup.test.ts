@@ -1,7 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { SEARCH_DESCRIPTIONS, SEARCH_DESCRIPTIONS_READY } from '../../src/data/descriptions';
+import { SEARCH_DESCRIPTIONS } from '../../src/data/descriptions';
 import { BASE, ORIGIN } from '../../src/data/redirects';
 import { TOOLS } from '../../src/data/tools';
 
@@ -238,9 +238,7 @@ describe('検索と共有の説明', () => {
           return key ? [[key, a.content]] : [];
         }),
       );
-      expect(meta.description, tool.id).toBe(
-        SEARCH_DESCRIPTIONS_READY ? (SEARCH_DESCRIPTIONS[tool.id] ?? tool.d) : tool.d,
-      );
+      expect(meta.description, tool.id).toBe(SEARCH_DESCRIPTIONS[tool.id]);
       expect(meta['og:description'], tool.id).toBe(tool.d);
     }
   });

@@ -3,7 +3,7 @@ import '../styles/site.css';
 import Fonts from '@components/Fonts.astro';
 import Footer from '@components/Footer.astro';
 import Rail from '@components/Rail.astro';
-import { SEARCH_DESCRIPTIONS, SEARCH_DESCRIPTIONS_READY } from '../data/descriptions';
+import { SEARCH_DESCRIPTIONS } from '../data/descriptions';
 import { TOOLS, type ToolId } from '../data/tools';
 
 interface Props {
@@ -21,8 +21,7 @@ interface Props {
 const { title, tool, note, settings } = Astro.props;
 const description = Astro.props.description ?? TOOLS.find((t) => t.id === tool?.id)?.d;
 if (!description) throw new Error(`説明がない: ${tool?.id ?? title}`);
-const searchDescription =
-  tool && SEARCH_DESCRIPTIONS_READY ? (SEARCH_DESCRIPTIONS[tool.id] ?? description) : description;
+const searchDescription = tool ? SEARCH_DESCRIPTIONS[tool.id] : description;
 const site = 'Tools + Simulators';
 /* アイコンは public/ に置く。ルート（/favicon.ico）はドメインのものなので base を付ける */
 const base = import.meta.env.BASE_URL;
