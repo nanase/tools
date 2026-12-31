@@ -16,6 +16,9 @@ const playIcon =
   '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg>';
 /* 広い画面では、描く前に表を開く（後から開くと下のパネルが動く） */
 const OPEN = `document.currentScript.parentElement.open=matchMedia('${BREAKPOINTS['--pc']}').matches`;
+/* センサ 2 の行は 2 台のときだけ出す。描いた後に消すと下の行が動くので、保存した台数を先に読む（形式は lib/ui/store.ts と choice.ts） */
+const HIDE =
+  "(()=>{let n;try{n=JSON.parse(localStorage.getItem('settings:'+location.pathname))['c:p-n']}catch{}document.getElementById('p-t2').hidden=n!=='2'})()";
 ---
 <ToolLayout id="one-wire">
   <Fragment slot="desc">マイコンが温度センサ（DS18B20）から 1-Wire で温度を読み取ります。ビットを選ぶと、そのときのデータ線の電圧を確認できます。</Fragment>
@@ -73,6 +76,7 @@ const OPEN = `document.currentScript.parentElement.open=matchMedia('${BREAKPOINT
           <ParamRow d={LEN} />
           <ChoiceRow k="rate" name="再生速度" sub="連続して再生するときの速度です。" choices={RATE_OPT} value="1" />
         </div>
+        <script is:inline data-cfasync="false" set:html={HIDE} />
       </Panel>
     </div>
 

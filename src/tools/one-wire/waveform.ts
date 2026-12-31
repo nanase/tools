@@ -2,9 +2,10 @@
 import { disc, type G, round, seg } from '@lib/gfx/board-parts';
 import { clearedSurface } from '@lib/gfx/wave-canvas';
 import { clamp } from '@lib/num/clamp';
+import { T_MASTER } from './line';
 import { COL, text } from './paint';
 import { V_DIODE, VDD } from './sensor';
-import { at, type Rec, readTimes, slotAt, voltAt } from './sim';
+import { at, type Rec, readTimes, type Slot, slotAt, voltAt } from './sim';
 import { heading } from './story';
 
 /** 波形の左の余白（名前の欄）と右の余白 */
@@ -49,16 +50,18 @@ export function trace(
   g.stroke();
 }
 
+/** ビットの図に出す最後の時刻。測定では、強いプルアップを終えた後の待機を映さない */
+export const lastOf = (s: Slot): number => s.end - 1 - (s.kind === 'convert' ? T_MASTER.settle : 0);
 /** i 番目のビットの図に出す時刻の範囲。始まりの少し前から映す */
 function span(r: Rec, i: number): [number, number] {
   const s = r.slots[i];
-  return s.kind === 'convert' ? [s.t, s.end - 21] : [s.t - (s.end - s.t) * 0.05, s.end - 1];
+  return [s.kind === 'convert' ? s.t : s.t - (s.end - s.t) * 0.05, lastOf(s)];
 }
 /** 図の上の x（左端から）に当たる時刻。i 番目のビットの中に収める */
 export function timeAt(r: Rec, i: number, x: number, w: number): number {
   const [a, b] = span(r, i),
     s = r.slots[i];
-  return clamp(a + ((x - LEFT) / (w - LEFT - RIGHT)) * (b - a), s.t, s.end - 1);
+  return clamp(a + ((x - LEFT) / (w - LEFT - RIGHT)) * (b - a), s.t, b);
 }
 
 /** 一定の条件の間だけ塗るバー。再生位置より後は薄くする */

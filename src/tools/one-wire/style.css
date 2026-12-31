@@ -9,7 +9,6 @@
 .owr-all>summary{min-height:44px;align-content:center;font-size:14px;font-weight:700;cursor:pointer}
 /* 説明はビットごとに行の数が変わり、下が動く。いつも 3 行を取る */
 .ow-say{min-height:3lh}
-/* センサ 2 の行は 2 台のときだけ出す。描く前から隠し、下の行を動かさない */
 #p-t2[hidden]{display:none}
 @media (--pc){
   .ow-grid{grid-template-columns:minmax(0,1fr) 312px}

@@ -77,7 +77,7 @@ const REFS: readonly Ref[] = [
 <h3>ケーブルの長さと抵抗</h3>
 <p>ケーブルには静電容量があるので、データ線の電圧はプルアップ抵抗を通して充電されながら少しずつ High に戻ります。電源の電圧を <math><mi>E</mi></math>、抵抗を <math><mi>R</mi></math>、全体の静電容量を <math><mi>C</mi></math> とすると、0 V から電圧 <math><mi>V</mi></math> に達するまでの時間は次のとおりです。</p>
 <div class="eqs">
-  <math display="block"><mrow><mi>t</mi><mo>=</mo><mi>R</mi><mi>C</mi><mi>ln</mi><mfrac><mi>E</mi><mrow><mi>E</mi><mo>−</mo><mi>V</mi></mrow></mfrac></mrow></math>
+  <math display="block"><mrow><mi>t</mi><mo>=</mo><mi>R</mi><mi>C</mi><mspace width="0.17em"/><mi>ln</mi><mfrac><mi>E</mi><mrow><mi>E</mi><mo>−</mo><mi>V</mi></mrow></mfrac></mrow></math>
 </div>
 <p>カテゴリ 5e のケーブルの静電容量は 1 m あたり約 50 pF です<Cite n={5} />。40 m では約 2 nF になり、4.7 kΩ のプルアップ抵抗では 3.0 V に達するまで約 9 µs かかります。マイコンが読み取るのは Low の出力を終えてから 9 µs 後なので、このツールの計算では 40 m が限界です。</p>
 <p>同じ計算でも、抵抗が 2.2 kΩ なら 89 m、1 kΩ なら 200 m まで読み取れます。ただし、抵抗を小さくすると Low にするときに流れる電流が増えるので、小さくできる範囲には限りがあります。Application Note 148 では、1 kΩ のプルアップ抵抗と電圧の下がる速さを抑えた回路を組み合わせると、約 200 m まで使えるとしています<Cite n={4} />。</p>
@@ -93,5 +93,6 @@ const REFS: readonly Ref[] = [
   <li>ケーブルは静電容量だけで表し、信号の反射・線の抵抗・伝わる時間は計算しない</li>
   <li>High と判断する電圧は、マイコンもセンサも 3.0 V とする</li>
   <li>センサの中のコンデンサは 800 pF、ダイオードの電圧降下は 0.3 V、再起動する電圧は 1.8 V とする。どれも仮定の値で、画面のコンデンサの電圧はこの値から計算する</li>
+  <li>測定中にセンサが使う電流は 1 mA、リセットパルスとみなす Low の長さは 380 µs 以上とする</li>
   <li>センサの個体差として、センサ 2 の時間をセンサ 1 の 1.2 倍とする</li>
 </ul>

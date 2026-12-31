@@ -53,6 +53,11 @@ export interface BusPlayerHooks<S extends BusSim> {
    * 省くと、stops の前後の時刻へ移る。null を返すと何もしない
    */
   range?(s: S, pt: number, dir: 1 | -1): readonly [number, number] | null;
+  /**
+   * 時刻 pt での再生速度。区間によって速さを変えるページが渡し、rate の代わりに使う。速さは stops の時刻でだけ変わるものとし、
+   * 1 コマの間に stops をまたぐときは、残りの時間を次の区間の速さで進める
+   */
+  rateAt?(s: S, pt: number): number;
 }
 
 export class BusPlayer<S extends BusSim> {
@@ -228,6 +233,20 @@ export class BusPlayer<S extends BusSim> {
     this.syncStatus();
   }
 
+  /** dt 秒だけ再生した後の位置 */
+  private advance(s: S, dt: number): number {
+    const { h } = this;
+    if (!h.rateAt) return this.pt + dt * this.rate * s.T;
+    let t = this.pt;
+    for (const edge of [...this.stops.filter((x) => x > t), Infinity]) {
+      const v = h.rateAt(s, t) * s.T;
+      if (t + dt * v < edge) return t + dt * v;
+      dt -= (edge - t) / v;
+      t = edge;
+    }
+    return t;
+  }
+
   private step(dt: number): void {
     const s = this.sim;
     if (!s) return;
@@ -236,7 +255,7 @@ export class BusPlayer<S extends BusSim> {
         this.hold -= dt;
         if (this.hold <= 0) this.pt = 0;
       } else {
-        this.pt += dt * this.rate * s.T;
+        this.pt = this.advance(s, dt);
         const end = this.until ?? (this.h.once ? s.dur : null);
         if (end !== null && this.pt >= end) {
           this.pt = end;

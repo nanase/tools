@@ -69,7 +69,7 @@ function cell(g: G, r: Rec, i: number, t: number, b: Box, slim = false): void {
       mid,
       b.y + (slim ? b.h / 2 + 0.5 : temp ? 24 : 14),
       slim ? 13 : 16,
-      temp && s.bit !== expected(r, i) ? COL.warn : sideColor(side),
+      temp && s.bit !== expected(r, i) ? COL.warn : done && s.bit && temp ? COL.ink : sideColor(side),
       { align: 'center', mono: true },
     );
   if (temp)

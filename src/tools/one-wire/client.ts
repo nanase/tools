@@ -16,7 +16,7 @@ import { LEN, type PKey, RATE_ONE, T1, T2 } from './params';
 import { type Call, type Config, carry, correct, type Rec, SPEED, simulate, slotAt } from './sim';
 import { degrees, heading, say } from './story';
 import { drawStrip, drawTable, type Hit, hitAt, tableHeight } from './table';
-import { drawWave, timeAt } from './waveform';
+import { drawWave, lastOf, timeAt } from './waveform';
 
 initToolPage();
 
@@ -35,8 +35,8 @@ let c: Config = { n: 1, call: 'skip', temp: [T1.v, T2.v], len: LEN.v },
 const hits = { table: [] as Hit[], strip: [] as Hit[] };
 
 /* ---------- 再生 ---------- */
-/** i 番目のビットの終わりの時刻。最後のビットだけは通信の終わりまで進む */
-const endOf = (r: Rec, i: number): number => (i === r.slots.length - 1 ? r.dur : r.slots[i].end - 1);
+/** i 番目のビットの終わりの時刻。測定は強いプルアップを終える前に止め、最後のビットは通信の終わりまで進む */
+const endOf = (r: Rec, i: number): number => (i === r.slots.length - 1 ? r.dur : lastOf(r.slots[i]));
 const rangeOf = (r: Rec, i: number): [number, number] => [r.slots[i].t + 0.5, endOf(r, i)];
 
 const player: BusPlayer<Rec> = new BusPlayer<Rec>({
@@ -52,6 +52,7 @@ const player: BusPlayer<Rec> = new BusPlayer<Rec>({
     if (i >= r.slots.length) return [r.dur, r.dur];
     return dir > 0 ? rangeOf(r, i) : [endOf(r, i), endOf(r, i)];
   },
+  rateAt: (r, t) => (player.partial ? RATE_ONE : rate) * SPEED[r.slots[Math.max(0, slotAt(r, t))].kind],
   show: (r) => {
     cvTable.style.height = `${tableHeight(r)}px`;
   },
@@ -67,7 +68,6 @@ const player: BusPlayer<Rec> = new BusPlayer<Rec>({
 function draw(r: Rec, t: number): void {
   const i = slotAt(r, t),
     line = say(r, t);
-  player.rate = (player.partial ? RATE_ONE : rate) * (i < 0 ? 1 : SPEED[r.slots[i].kind]);
   hits.table = drawTable(cvTable, r, t, hint);
   hits.strip = drawStrip(cvStrip, r, t);
   drawBoard(cvBoard, r, t);

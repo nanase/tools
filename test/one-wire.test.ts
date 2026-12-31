@@ -21,7 +21,7 @@ import {
 } from '../src/tools/one-wire/sim';
 import { heading, say } from '../src/tools/one-wire/story';
 import { hitAt, tableHeight } from '../src/tools/one-wire/table';
-import { timeAt } from '../src/tools/one-wire/waveform';
+import { lastOf, timeAt } from '../src/tools/one-wire/waveform';
 
 const conf = (c: Partial<Config> = {}): Config => ({ n: 1, call: 'skip', temp: [25, 40], len: 3, ...c });
 const run = (c: Partial<Config> = {}, o: Parameters<typeof simulate>[1] = {}): Rec => simulate(conf(c), o);
@@ -215,6 +215,46 @@ describe('ケーブルの長さとプルアップ抵抗', () => {
     expect(say(r, r.dur).text).toContain('電圧が十分に上がる前に読み取ったため');
   });
 
+  it('設計文書に書いた、起きることが変わる長さ', () => {
+    const from = (c: Partial<Config>, key: string, len: number) =>
+      expect([len - 1, len].map((x) => troubles(run({ ...c, len: x })).includes(key))).toEqual([false, true]);
+    for (const [, c] of SETUPS) from(c, 'unmeasured', 46);
+    for (const call of ['0', '1'] as const) {
+      from({ n: 2, call }, 'unsent', 42);
+      expect([63, 64].map((len) => lowest(run({ n: 2, call, len })) < 1.8)).toEqual([false, true]);
+    }
+    from({}, 'presence', 184);
+    from({ n: 2 }, 'presence', 183);
+  });
+  it('45 m では、センサを指定しなければマイコンが読み違え、指定すると命令を受信できない', () => {
+    for (const [, c] of SETUPS) {
+      const r = run({ ...c, len: 45 }),
+        end = say(r, r.dur).text;
+      expect(r.measured).not.toContain(false);
+      expect(r.temp).toBe(0);
+      if (c.call) {
+        expect(troubles(r)).toEqual(['missed', 'asReset', 'waiting', 'unsent']);
+        expect(end).toContain('応答せず');
+      } else {
+        expect(troubles(r)).toEqual(['misread']);
+        expect(end).toContain('電圧が十分に上がる前に読み取ったため');
+      }
+    }
+  });
+  it('どの説明も、選べる長さのどれかで出る', () => {
+    const list = Array.isArray(LEN.list) ? (LEN.list as number[]) : [],
+      seen = SETUPS.flatMap(([, c]) => list.flatMap((len) => troubles(run({ ...c, len }))));
+    expect([...new Set(seen)].sort()).toEqual(Object.keys(TROUBLE).sort());
+  });
+  it('2 台の送信の重なりが 0.0 °C になる温度でも、応答しないことを原因に書く', () => {
+    const temp: [number, number] = [16, 36],
+      near = run({ n: 2, temp }),
+      far = run({ n: 2, temp, len: 60 });
+    expect([near.temp, far.temp]).toEqual([0, 0]);
+    expect(say(near, near.dur).text).toMatch(/^2 台が同時に送信したため/);
+    expect(say(far, far.dur).text).toMatch(/^センサが応答せず/);
+  });
+
   const broadcast: Record<number, string[]> = {
       60: ['missed', 'unmeasured', 'waiting', 'unsent'],
       100: ['missed', 'unmeasured', 'waiting', 'unsent'],
@@ -234,7 +274,9 @@ describe('ケーブルの長さとプルアップ抵抗', () => {
       expect(troubles(r)).toEqual((c.call ? chosen : broadcast)[len]);
       expect(r.measured).not.toContain(true);
       expect(r.temp).toBe(0);
-      expect(say(r, r.dur).text).toContain('命令を受信できず、0.0 °C になりました');
+      expect(say(r, r.dur).text).toContain('応答せず、電圧の上昇も遅いため、0.0 °C になりました');
+      /* 応答しないセンサのビットを、マイコンはすべて 0 と読む */
+      expect(r.slots.filter((s) => s.kind === 'read').map((s) => s.bit)).not.toContain(1);
       /* 再起動の説明は、コンデンサの電圧が下回るときだけ出る */
       expect(lowest(r) < 1.8).toBe(troubles(r).includes('low'));
     },
@@ -317,8 +359,9 @@ describe('設定を変えた後の再生位置', () => {
 
 describe('図の配置', () => {
   it.each([258, 286, 326, 350, 400, 560, 760])('幅 %i px の接続図で、部品が重ならず図に収まる', (w) => {
+    const h = w < 600 ? 206 : 262;
     for (const n of [1, 2]) {
-      const L = layout(w, w < 600 ? 206 : 262, n);
+      const L = layout(w, h, n);
       let right = L.master.x + L.master.w;
       expect(L.sensors).toHaveLength(n);
       for (const b of L.sensors) {
@@ -326,6 +369,7 @@ describe('図の配置', () => {
         right = b.x + b.w;
       }
       expect(right).toBeLessThanOrEqual(w);
+      for (const b of [L.master, ...L.sensors]) expect([b.y >= 0, b.y + b.h <= h]).toEqual([true, true]);
     }
   });
   it('表の高さは、バイトの数で決まる', () => {
@@ -341,6 +385,15 @@ describe('図の配置', () => {
       s = r.slots[i];
     expect(timeAt(r, i, -50, 400)).toBe(s.t);
     expect(timeAt(r, i, 900, 400)).toBe(s.end - 1);
+  });
+  it('測定は、強いプルアップが続いている間に終わる', () => {
+    const r = run(),
+      s = r.slots.find((x) => x.kind === 'convert');
+    if (!s) throw new Error('測定がない');
+    const end = lastOf(s);
+    expect(timeAt(r, r.slots.indexOf(s), 900, 400)).toBe(end);
+    expect(end).toBeLessThan(s.t + T_MASTER.convert);
+    expect(end).toBeGreaterThan(s.t + T_MASTER.convert - 5);
   });
 });
 

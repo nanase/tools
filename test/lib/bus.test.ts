@@ -295,6 +295,38 @@ describe('BusPlayer', () => {
     expect(els['#x-led'].className).toBe('led on');
   });
 
+  it('rateAt がなければ、stops をまたいでも rate のまま進む', async () => {
+    const p = await make(),
+      at: number[] = [];
+    runFrame(1000);
+    p.pt = 1.9;
+    for (const now of [1100, 1200, 1300]) {
+      runFrame(now);
+      at.push(p.pt);
+    }
+    expect(at.map((t) => t.toFixed(6))).toEqual(['2.100000', '2.300000', '2.500000']);
+  });
+
+  it('rateAt があれば、stops をまたいだ残りの時間を次の区間の速さで進む', async () => {
+    const p = await make({ rateAt: (_s, t) => (t < 2 ? 40 : 1) });
+    runFrame(1000);
+    /* 0.05 秒で 0 から 2 まで進み、残りの 0.05 秒は 1 倍 */
+    runFrame(1100);
+    expect(p.pt).toBeCloseTo(2.05);
+    runFrame(1200);
+    expect(p.pt).toBeCloseTo(2.15);
+  });
+
+  it('rateAt の速さは、playTo で移った先の最初のコマから使う', async () => {
+    const p = await make({ rateAt: (_s, t) => (t < 2 ? 100 : 1) });
+    runFrame(1000);
+    p.seek(1);
+    p.playTo(2.5, 4);
+    runFrame(1100);
+    expect(p.pt).toBeCloseTo(2.6);
+    expect(p.partial).toBe(true);
+  });
+
   it('終わりで止まっている間に通信が短くなると、位置を頭へ戻して止まりを解く', async () => {
     let dur = 10;
     const p = await make({ simulate: () => ({ dur, T: 1, tag: ++simTag }) });

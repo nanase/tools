@@ -55,13 +55,14 @@ export function say(r: Rec, t: number): Line {
   if (t >= r.dur) {
     const got = `${degrees(r.temp)} °C`;
     if (correct(r)) return { text: `${who}から ${got} を読み取りました。`, tone: 'ok' };
+    /* 命令を受信できないセンサは何も送らない。電圧の上昇も遅いので、マイコンはどのビットも 0 と読む */
+    if (r.slots.some((s) => s.kind === 'read' && s.sent[k] === null))
+      return bad(
+        `${mixed(c) ? 'センサ' : who}が応答せず、電圧の上昇も遅いため、${got} になりました。ケーブルを短くしてください。`,
+      );
     if (mixed(c) && r.slots.every((s, i) => s.kind !== 'read' || s.bit === expected(r, i)))
       return bad(`2 台が同時に送信したため、${got} になりました。「読み取るセンサ」で 1 台を選んでください。`);
-    return bad(
-      r.slots.some((s) => s.kind === 'read' && s.sent[k] === null)
-        ? `${who}が命令を受信できず、${got} になりました。ケーブルを短くしてください。`
-        : `電圧が十分に上がる前に読み取ったため、${got} になりました。ケーブルを短くしてください。`,
-    );
+    return bad(`電圧が十分に上がる前に読み取ったため、${got} になりました。ケーブルを短くしてください。`);
   }
   const i = slotAt(r, t);
   if (i < 0)
@@ -85,7 +86,8 @@ function trouble(r: Rec, i: number, t: number): Line | null {
   if (all.some((k) => at(r.vc[k], t) < V_RESET))
     return bad('コンデンサを十分に充電できず、電圧が 1.8 V を下回りました。電圧が戻るとセンサは再起動します。');
   if (s.kind === 'read') {
-    if (to.some((k) => s.sent[k] === null)) return bad(`${who}は命令を正しく受信できず、温度を送信していません。`);
+    if (to.some((k) => s.sent[k] === null))
+      return bad(`${who}は命令を正しく受信できず、温度を送信していません。電圧の上昇も遅く、0 と読み取ります。`);
     return s.bit === expected(r, i)
       ? null
       : bad('電圧の上昇が遅く、マイコンが読み取るときに High まで上がっていません。1 が 0 になります。');
