@@ -9,7 +9,7 @@ export interface PreludeCfg {
   seed: number;
   /** 1 コマの間隔 [ms]。requestAnimationFrame を仮想時間のタイマーへ置き換える */
   frame: number;
-  /** このページの設定のキー（settings:/tools/<id>/）と、読み込みの前に書く値（JSON）。null なら書かない */
+  /** このページの設定のキー（settings:/<id>/）と、読み込みの前に書く値（JSON）。null なら書かない */
   key: string;
   storage: string | null;
   /** 偽の AudioContext を差し込むか */

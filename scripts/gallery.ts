@@ -1,7 +1,7 @@
 /**
- * 部品の見本ページ（src/gallery/）を /tools/parts/ に足す（astro.config.ts の integrations に入れる）。
+ * 部品の見本ページ（src/gallery/）を /parts/ に足す（astro.config.ts の integrations に入れる）。
  * 足すのは開発サーバと、環境変数 TOOLS_GALLERY=1 を付けたビルド（scripts/shot-diff.ts が使う）のときだけ。
- * 公開するビルドには出さない。src/gallery/index.astro は /tools/parts/、ほかの <名前>.astro は /tools/parts/<名前>/ になる。
+ * 公開するビルドには出さない。src/gallery/index.astro は /parts/、ほかの <名前>.astro は /parts/<名前>/ になる。
  * ページは小文字で始まる .astro。大文字で始まる .astro（Nav.astro など）は見本のページが使う部品
  */
 import { readdirSync } from 'node:fs';
