@@ -31,7 +31,7 @@ describe('絞り込み', () => {
 
 describe('ページ', () => {
   const pages = readdirSync(new URL('../../src/pages/', import.meta.url))
-    .filter((f) => f.endsWith('.astro') && f !== 'index.astro')
+    .filter((f) => f.endsWith('.astro') && f !== 'index.astro' && f !== 'settings.astro')
     .map((f) => f.slice(0, -'.astro'.length));
 
   it('id は重ならない', () => {
@@ -42,7 +42,7 @@ describe('ページ', () => {
     for (const t of TOOLS) expect(pages, t.id).toContain(t.id);
   });
 
-  it('どのページ（トップを除く）もツールにある', () => {
+  it('どのページ（トップとサイトの設定を除く）もツールにある', () => {
     const ids = new Set<string>(TOOLS.map((t) => t.id));
     for (const p of pages) expect(ids.has(p), p).toBe(true);
   });

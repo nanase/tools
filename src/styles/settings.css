@@ -1,0 +1,71 @@
+/* サイトの設定（src/pages/settings.astro） */
+.cfg-tab{margin-bottom:18px}
+.cfg-tab button{height:44px;min-width:88px;font:600 14px/1 var(--sans)}
+.cfg{display:grid;gap:18px 16px;grid-template-columns:minmax(0,1fr);align-items:start}
+.cfg-l{display:grid;gap:18px;min-width:0}
+@media (--pc){.cfg{grid-template-columns:360px minmax(0,1fr)}.cfg-l{position:sticky;top:calc(var(--rail-h) + 16px)}}
+.cfg-b{display:flex;flex-wrap:wrap;gap:8px}
+.metrics+.cfg-b{margin-top:12px}
+.cfg-b .tg{min-height:44px;padding:0 14px;font:600 14px/1 var(--sans);color:var(--ink)}
+.cfg-b .tg:disabled{color:var(--ink-3)}
+/* 削除は、書き出し・読み込みと離して置く */
+.cfg-b [data-a="rm"]{margin-left:auto}
+/* 元に戻せない操作は警告の色にする。押せない間はほかのボタンと同じ灰色のまま */
+.cfg-b [data-a="rm"]:not(:disabled){border-color:var(--warn);color:var(--warn)}
+@media (--max-559){.cfg-b .tg:has(svg){gap:5px;padding:0 10px}.cfg-b .tg .ic-s{width:16px;height:16px}}
+/* 幅 320 の画面では、3 つのボタンを 1 行に収めるためにアイコンを外す */
+.cfg .pnl{container-type:inline-size}
+@container (max-width:300px){.cfg-b .tg .ic-s{display:none}}
+/* 結果とエラーの文 */
+.cfg-msg{margin-top:10px;font-size:13.5px;line-height:1.6}
+.cfg-msg:empty{margin:0}
+.cfg-msg.er{color:var(--warn)}
+.metrics#all-n{grid-template-columns:repeat(2,minmax(0,1fr))}
+#all-n .m{border-top:0;padding-top:0}
+
+/* 保存した内容があるページの一覧 */
+.cfg-f{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:4px}
+.cfg-f .qf{flex:0 1 300px}
+/* 狭い幅では、入力欄と「すべて選択」を 2 行に分ける */
+@container (max-width:440px){.cfg-f{flex-wrap:wrap}.cfg-f .qf{flex:1 0 100%}}
+.cfg-g h3{padding:14px 0 4px;font-size:12.5px;font-weight:700;color:var(--ink-3)}
+.cfg-g>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));column-gap:16px}
+.cfg-r{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 8px;border-radius:5px;font-size:14.5px;line-height:1.35;cursor:pointer}
+.cfg-r:hover,.cfg-r:has(:checked){background:var(--inset)}
+.cfg-r input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--ink);cursor:pointer}
+.cfg-r>span{min-width:0}
+.cfg-r>.n{flex:none;margin-left:auto;font:500 12.5px/1 var(--mono);color:var(--ink-2)}
+.cfg-a{flex:none;font-weight:600}
+.cfg-a:has(:checked){background:none}
+.cfg-pg .empty{margin:14px 8px 18px;font-size:14px}
+/* 一覧を飛ばして操作のボタンへ移るリンク。キーボードで移ったときだけ見せる */
+.cfg-skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cfg-skip:focus{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;font-size:14px}
+#pg-b:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+/* 選択したページへの操作。一覧が長くても画面の下に出し続ける */
+.cfg-bar{position:sticky;bottom:0;z-index:5;margin:12px calc(-1 * var(--pnl-x)) calc(-1 * var(--pnl-b));padding:8px var(--pnl-x) calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);border-radius:0 0 7px 7px;background:var(--surface)}
+#pg-n{margin-bottom:6px;font-size:13px;color:var(--ink-2)}
+
+/* 確認のポップアップ */
+.cfg-pop{--tp-w:300px;position:fixed;right:auto;padding:14px}
+.cfg-pop p:first-child{text-align:left;line-height:1.55}
+.cfg-pop>button{min-height:44px}
+.cfg-pop>button:disabled{opacity:.5;cursor:default}
+.cfg-nm{max-height:9.6em;overflow:auto;margin-top:6px;font-size:13px;line-height:1.6;color:var(--ink-2)}
+.cfg-pop .cfg-nm{font-weight:400;text-align:left}
+.cfg-nm:empty{display:none}
+.cfg-in{--tp-w:380px}
+.cfg-in>button{border-color:var(--ink);color:var(--ink)}
+/* 実際に消す・上書きするボタンは、警告の色で塗る（エラーの吹き出し .desc.fl.er と同じ組み合わせ） */
+.cfg-pop>button.w{border-color:var(--warn);background:var(--warn);color:var(--surface)}
+.cfg-pop>button.w:hover{background:color-mix(in srgb,var(--warn) 88%,var(--ink))}
+.cfg-ng{display:inline-block;font-weight:700;color:var(--warn)}
+.cfg-in .metrics{margin-top:6px}
+.cfg-in .m-sub.sans{white-space:normal}
+.cfg-pop .cfg-w{margin-top:8px;font-size:13.5px;font-weight:400;line-height:1.55;text-align:left}
+.cfg-w:empty{display:none}
+.cfg-il{max-height:min(46dvh,360px);overflow:auto;margin:6px -6px 0;border-block:1px solid var(--line);overscroll-behavior:contain}
+.cfg-il .tag{flex:none;padding:3px 6px;border:1px solid var(--line-2);border-radius:4px;font-size:11.5px;line-height:1.2;color:var(--ink-2)}
+.cfg-il .cfg-r{flex-wrap:wrap;gap:4px 10px}
+.cfg-il .cfg-r>span:nth-child(2){flex:1 1 0;min-width:7em}
+.cfg-il .tag{margin-left:auto}

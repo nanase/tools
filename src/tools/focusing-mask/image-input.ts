@@ -5,7 +5,8 @@
 
 import type { Choice } from '@lib/ui/choice';
 import { $, setText as txt } from '@lib/ui/dom';
-import { store, stored } from '@lib/ui/store';
+import { store } from '@lib/ui/store';
+import { storedRecord } from '@lib/ui/stored';
 import type { MaskImage, MaskKind } from './mask';
 import type { SrcKind } from './params';
 import { luminance, SRC_N, toRaster } from './raster';
@@ -19,6 +20,13 @@ export interface ImageInputCtx {
   ready(): boolean;
   schedule(): void;
   setSrc(v: SrcKind): void;
+}
+
+/** 保存した画像。ほかのサイトから画像を読まないよう、画像のデータそのものを持つ URL だけを使う */
+function storedImage(k: string): { name: string; url: string } | null {
+  const v = storedRecord(k);
+  if (typeof v?.url !== 'string' || !/^data:image\/(png|jpeg);base64,/.test(v.url)) return null;
+  return { name: typeof v.name === 'string' ? v.name : '', url: v.url };
 }
 
 export function createImageInput(hooks: ImageInputCtx) {
@@ -81,11 +89,11 @@ export function createImageInput(hooks: ImageInputCtx) {
   }
   /** 保存した画像を戻す */
   function restoreImage(): void {
-    const v = stored('img') as { name?: string; url?: string } | undefined;
-    if (!v?.url) return;
+    const v = storedImage('img');
+    if (!v) return;
     const im = new Image();
     im.onload = () => {
-      src = { L: luminance(im, im.naturalWidth, im.naturalHeight), name: v.name ?? '', id: ++srcId };
+      src = { L: luminance(im, im.naturalWidth, im.naturalHeight), name: v.name, id: ++srcId };
       if (hooks.ready()) hooks.schedule();
     };
     im.src = v.url;
@@ -149,11 +157,11 @@ export function createImageInput(hooks: ImageInputCtx) {
   }
   /** 保存した光源の画像を戻す */
   function restoreSrc(): void {
-    const v = stored('srcimg') as { name?: string; url?: string } | undefined;
-    if (!v?.url) return;
+    const v = storedImage('srcimg');
+    if (!v) return;
     const im = new Image();
     im.onload = () => {
-      srcImg = { img: toRaster(im, im.naturalWidth, im.naturalHeight), name: v.name ?? '', id: ++srcId };
+      srcImg = { img: toRaster(im, im.naturalWidth, im.naturalHeight), name: v.name, id: ++srcId };
       if (hooks.ready()) hooks.schedule();
     };
     im.src = v.url;

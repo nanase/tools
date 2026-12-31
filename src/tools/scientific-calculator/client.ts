@@ -7,8 +7,20 @@ import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { follow, forget, store, stored } from '@lib/ui/store';
+import { storedString } from '@lib/ui/stored';
 import { toast } from '@lib/ui/toast';
-import { type Ans, fitAnswer, packRow, packVal, unpackRow, unpackVal, uses, view } from './answer';
+import {
+  type Ans,
+  fitAnswer,
+  type PackedName,
+  packRow,
+  packVal,
+  unpackName,
+  unpackRow,
+  unpackVal,
+  uses,
+  view,
+} from './answer';
 import { answers, face, mainRow, type Name, nameOf, type Tool } from './app';
 import type { Val } from './calc';
 import { circle } from './circle';
@@ -44,9 +56,8 @@ interface Past {
   deg: boolean;
   trig: boolean;
   /** 式が使っていた名前と、そのときの式 */
-  nm: Saved[];
+  nm: PackedName[];
 }
-type Saved = [string, string, ReturnType<typeof packRow>];
 let hist: Past[] = [],
   now: Ans = { t: 'none' },
   peek: Ans | null = null,
@@ -75,7 +86,7 @@ const all3 = KITS.flatMap((g) => g.l),
 const s1 = stored('kits');
 let on = new Set<string>(Array.isArray(s1) ? (s1 as string[]).filter((k) => kit(k)) : []),
   /** 狭い画面で開いている機能 */
-  tab = (stored('tab') as string | undefined) ?? '';
+  tab = storedString('tab') ?? '';
 
 const app: NamesHost = {
   get desk() {
@@ -112,13 +123,13 @@ const app: NamesHost = {
     const box = $('#sci-n-list');
     for (const n of app.names)
       if (!ns.some((q) => q.key === n.key)) {
-        box.querySelector(`[data-n="${n.key}"]`)?.remove();
+        box.querySelector(`[data-n="${CSS.escape(n.key)}"]`)?.remove();
         desk.lines.delete(n.key);
         if (desk.on === n.key) desk.on = 'main';
       }
     app.names = ns;
     ns.forEach((n, i) => {
-      const li = box.querySelector(`[data-n="${n.key}"]`) ?? tools.names.row(n);
+      const li = box.querySelector(`[data-n="${CSS.escape(n.key)}"]`) ?? tools.names.row(n);
       if (box.children[i] !== li) box.insertBefore(li, box.children[i] ?? null);
     });
   },
@@ -163,7 +174,7 @@ const starts = (): boolean => {
 };
 
 /* ---------- 保存 ---------- */
-const packNames = (ks?: ReadonlySet<string>): Saved[] =>
+const packNames = (ks?: ReadonlySet<string>): PackedName[] =>
   app.names
     .filter((n) => !ks || ks.has(n.key))
     .map((n) => [n.key, n.nm, packRow((desk.lines.get(n.key) as { d: { root: Row } }).d.root)]);
@@ -625,12 +636,12 @@ addEventListener('copy', (e) => {
 });
 
 /* ---------- 前の状態に戻す ---------- */
-const read = <T>(k: string, f: (v: T) => void): void => {
+const read = (k: string, f: (v: unknown) => void): void => {
   const v = stored(k);
   if (!Array.isArray(v)) return;
   for (const q of v) {
     try {
-      f(q as T);
+      f(q);
     } catch {
       /* 読めない記録は飛ばす */
     }
@@ -638,10 +649,11 @@ const read = <T>(k: string, f: (v: T) => void): void => {
 };
 desk.add('main', line);
 const ns: [string, Row][] = [];
-read<Saved>('names', ([k, nm, s]) => {
-  const r = unpackRow(s);
-  app.names = [...app.names, { key: k, nm }];
-  ns.push([k, r]);
+read('names', (q) => {
+  const { key, nm, row } = unpackName(q);
+  if (app.names.some((n) => n.key === key || n.nm === nm)) return;
+  app.names = [...app.names, { key, nm }];
+  ns.push([key, row]);
 });
 app.setNames(app.names);
 for (const [k, r] of ns) {
@@ -650,8 +662,18 @@ for (const [k, r] of ns) {
 }
 const past = (): void => {
   hist = [];
-  read<{ s: unknown; v: never; deg: boolean; trig: boolean; nm?: Saved[] }>('hist', (q) => {
-    hist.push({ id: seq++, root: unpackRow(q.s), v: unpackVal(q.v), deg: q.deg, trig: q.trig, nm: q.nm ?? [] });
+  read('hist', (v) => {
+    const q = v as { s: unknown; v: never; deg: unknown; trig: unknown; nm?: PackedName[] },
+      nm = q.nm ?? [];
+    for (const n of nm) unpackName(n);
+    hist.push({
+      id: seq++,
+      root: unpackRow(q.s),
+      v: unpackVal(q.v),
+      deg: q.deg === true,
+      trig: q.trig === true,
+      nm,
+    });
   });
 };
 past();

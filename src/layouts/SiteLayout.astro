@@ -12,10 +12,12 @@ interface Props {
   description?: string;
   /** ツールのページなら、その id（メニューの現在地）とページ名（上部バー） */
   tool?: { id: ToolId; name: string };
+  /** サイトの設定のページ。検索結果に出さない */
+  settings?: boolean;
   /** フッタの注記。省略時は出さない */
   note?: string;
 }
-const { title, tool, note } = Astro.props;
+const { title, tool, note, settings } = Astro.props;
 const description = Astro.props.description ?? TOOLS.find((t) => t.id === tool?.id)?.d;
 if (!description) throw new Error(`説明がない: ${tool?.id ?? title}`);
 const site = 'Tools + Simulators';
@@ -36,6 +38,7 @@ const image = tool
 <script is:inline data-cfasync="false">try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>{title ? `${title} | ${site}` : site}</title>
 <meta name="description" content={description}>
+{settings && <meta name="robots" content="noindex">}
 <meta property="og:title" content={title ?? site}>
 <meta property="og:description" content={description}>
 <meta property="og:type" content="website">
@@ -54,7 +57,7 @@ const image = tool
 <Fonts />
 </head>
 <body>
-<Rail current={tool?.id} page={tool?.name} />
+<Rail current={tool?.id} page={tool?.name} settings={settings} />
 {/* data-tool: ページの CSS（src/tools/<id>/）を適用する範囲。scripts/postcss-tool-scope.ts */}
 <main class="wrap" data-tool={tool?.id}>
   <slot />

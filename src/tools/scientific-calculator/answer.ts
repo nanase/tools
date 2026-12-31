@@ -3,7 +3,7 @@ import * as B from './big';
 import { CalcError, calc, type Env, type Val, WHY } from './calc';
 import { exactForm, html, type Mode, plainText, type Shown, show, whole } from './format';
 import { type Ast, hasHole, hasTrig, names, parse, prune } from './parse';
-import { type Item, type Row, row } from './rows';
+import { fn, type Item, type Row, row, SLOTS } from './rows';
 
 export type Ans =
   | { t: 'none' }
@@ -62,6 +62,8 @@ export function view(v: Val, f: Fmt): View {
     plain: plainText(q),
   };
 }
+/** 名前に使える文字 */
+export const NAME = /^[\p{L}][\p{L}\p{N}]*$/u;
 /** 保存のための値 */
 type Packed = { b: [string, number]; x?: [string, string, string, number, number][] };
 export const packVal = (v: Val): Packed => ({
@@ -70,9 +72,22 @@ export const packVal = (v: Val): Packed => ({
     x: v.x.map((t) => [`${t.n}`, `${t.d}`, `${t.s}`, t.k, t.j] as [string, string, string, number, number]),
   }),
 });
+/** 指数にできる数か確かめる */
+const int = (v: unknown): number => {
+  if (!Number.isSafeInteger(v)) throw new TypeError();
+  return v as number;
+};
+const positive = (v: string): bigint => {
+  const n = BigInt(v);
+  if (n <= 0n) throw new RangeError();
+  return n;
+};
+/** 保存した値を読む。保存した内容には人から受け取ったファイルの中身も入るので、形が違えば例外を投げる */
 export const unpackVal = (p: Packed): Val => ({
-  b: { m: BigInt(p.b[0]), e: p.b[1] },
-  x: p.x ? p.x.map(([n, d, s, k, j]) => ({ n: BigInt(n), d: BigInt(d), s: BigInt(s), k, j })) : null,
+  b: { m: BigInt(p.b[0]), e: int(p.b[1]) },
+  x: p.x
+    ? p.x.map(([n, d, s, k, j]) => ({ n: BigInt(n), d: positive(d), s: positive(s), k: int(k), j: int(j) }))
+    : null,
 });
 /** 保存のための式。答えの部品の値も、丸めずに残す */
 type PackedItem = [string, (string | Packed)?, PackedItem[][]?];
@@ -89,16 +104,32 @@ export const packRow = (r: Row): PackedItem[] =>
               ? ['fact']
               : ['fn', x.f, x.a.map(packRow)],
   );
+/** 定数・変数（#数字）・統計の値（%英字）のキー。画面にそのまま出ることがあるので、記号は受け付けない */
+const KEY = /^(#\d+|%[a-z]+|[\p{L}][\p{L}\p{N}]*)$/u;
+/** 保存した式を読む。知らない部品や、部品の中の思いがけない文字があれば例外を投げる */
 export const unpackRow = (p: unknown): Row =>
   row(
     (p as PackedItem[]).map(([t, v, a]): Item => {
       const id = row().id;
       if (t === 'v') return { id, t, v: unpackVal(v as Packed), s: '' };
-      if (t === 'fn') return { id, t, f: v as 'sup', a: (a ?? []).map(unpackRow) };
       if (t === 'fact') return { id, t };
-      return (t === 'k' ? { id, t, k: v } : { id, t, c: v }) as Item;
+      if (typeof v === 'string') {
+        if (t === 'fn' && Object.hasOwn(SLOTS, v)) return fn(v as keyof typeof SLOTS, ...(a ?? []).map(unpackRow));
+        if (t === 'd' && /^[\d.]$/.test(v)) return { id, t, c: v };
+        if (t === 'op' && (v === '+' || v === '-' || v === '*')) return { id, t, c: v };
+        if (t === 'k' && KEY.test(v)) return { id, t, k: v };
+      }
+      throw new TypeError();
     }),
   );
+/** 名前と、その式の保存の形 */
+export type PackedName = [key: string, name: string, row: PackedItem[]];
+/** 保存した名前を確かめて読む。キーか名前の形が違うもの、式が読めないものは例外を投げる */
+export function unpackName(p: unknown): { key: string; nm: string; row: Row } {
+  const [key, nm, r] = p as PackedName;
+  if (typeof key !== 'string' || !/^#\d+$/.test(key) || typeof nm !== 'string' || !NAME.test(nm)) throw new TypeError();
+  return { key, nm, row: unpackRow(r) };
+}
 /** 答えの字を、入りきる大きさまで縮める */
 export function fitAnswer(ans: HTMLElement): void {
   const b = ans.querySelector<HTMLElement>('.sci-val');
