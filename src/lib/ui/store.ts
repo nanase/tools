@@ -59,6 +59,10 @@ function open(): void {
   addEventListener('storage', (e) => {
     if (e.key === revisionKey(location.pathname) || e.key === null) checkRevision();
   });
+  /* 「戻る」で復元されたページには、離れている間の storage イベントが届かない */
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) checkRevision();
+  });
   /* まとめて書く前にページを離れても、最後の変更を残す */
   addEventListener('pagehide', flush);
 }

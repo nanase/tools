@@ -511,7 +511,7 @@ export class ParamGroup<K extends string = string> {
     const on = seriesEl?.querySelector<HTMLElement>('[aria-pressed="true"]');
     if (on) this.series = Number(on.dataset.s) as Series;
     const ss = this.save ? stored('series') : undefined,
-      sb = seriesEl?.querySelector<HTMLElement>(`[data-s="${ss}"]`);
+      sb = seriesEl && $$('[data-s]', seriesEl).find((x) => x.dataset.s === String(ss));
     if (sb && seriesEl) {
       this.series = Number(ss) as Series;
       for (const x of $$('button', seriesEl)) x.setAttribute('aria-pressed', String(x === sb));

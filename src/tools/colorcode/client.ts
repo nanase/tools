@@ -230,4 +230,9 @@ function reserve(): void {
   );
 }
 reserve();
-document.querySelector<HTMLElement>(`#esel [data-s="${stored('esel')}"]:not([aria-pressed="true"])`)?.click();
+{
+  const s = String(stored('esel'));
+  $$('#esel [data-s]:not([aria-pressed="true"])')
+    .find((b) => b.dataset.s === s)
+    ?.click();
+}

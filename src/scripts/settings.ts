@@ -25,8 +25,16 @@ for (const id of ['hd-all', 'hd-pg']) $(`#${id}`).tabIndex = -1;
 const BASE = import.meta.env.BASE_URL;
 /** 操作したパネル。すべての設定と曲（all）か、ページごと（pg） */
 type Where = 'all' | 'pg';
-type Item = { id: string; t: string; k: string; g: string; songs: number };
-const HOME: Item = { id: 'index', t: 'トップページ', k: foldKey('トップページ'), g: 'サイト全体', songs: 0 };
+/** settings は、曲のほかに保存した設定があるか */
+type Item = { id: string; t: string; k: string; g: string; settings: boolean; songs: number };
+const HOME: Item = {
+  id: 'index',
+  t: 'トップページ',
+  k: foldKey('トップページ'),
+  g: 'サイト全体',
+  settings: false,
+  songs: 0,
+};
 /** 一覧に出す順に並べた、サイトのすべてのページ */
 const PAGES: Item[] = [
   HOME,
@@ -35,6 +43,7 @@ const PAGES: Item[] = [
     t: t.t,
     k: foldKey([t.t, t.k].join(' ')),
     g: GROUPS.find((g) => g.cats.includes(t.c))?.name ?? '',
+    settings: false,
     songs: 0,
   })),
 ];
@@ -62,16 +71,24 @@ const sel = new Set<string>();
 function read(): void {
   const r = storage && listSaved(storage, BASE, knownIds);
   readable = !!r?.ok;
-  const songs = new Map(r?.ok ? r.value.pages.map((p) => [p.id, p.songs]) : []);
+  const saved = new Map(r?.ok ? r.value.pages.map((p) => [p.id, p]) : []);
   theme = !!r?.ok && r.value.theme;
-  items = PAGES.filter((p) => songs.has(p.id)).map((p) => ({ ...p, songs: songs.get(p.id) ?? 0 }));
-  for (const id of sel) if (!songs.has(id)) sel.delete(id);
+  items = PAGES.flatMap((p) => {
+    const v = saved.get(p.id);
+    return v ? [{ ...p, settings: v.settings, songs: v.songs }] : [];
+  });
+  for (const id of sel) if (!saved.has(id)) sel.delete(id);
 }
 
 const songsOf = (l: readonly Item[]) => l.reduce((a, p) => a + p.songs, 0);
-/** 「3 ページ分の設定と 7 曲」。どちらもなければ、残りは配色だけ */
-const amount = (pages: number, songs: number) =>
-  [pages ? `${pages} ページ分の設定` : '', songs ? `${songs} 曲` : ''].filter(Boolean).join('と ') || '配色の設定';
+const settingsOf = (l: readonly Item[]) => l.filter((p) => p.settings).length;
+/** 「3 ページ分の設定と 7 曲」。どちらもなければ rest で、すべてを扱うときは配色だけが残っている */
+const amount = (pages: number, songs: number, rest = '配色の設定') =>
+  [pages ? `${pages} ページ分の設定` : '', songs ? `${songs} 曲` : ''].filter(Boolean).join('と ') || rest;
+/** 設定も曲も読めないページの内容 */
+const BROKEN = '壊れている内容';
+const amountOf = (l: readonly Item[], all: boolean) =>
+  amount(settingsOf(l), songsOf(l), all && theme ? undefined : BROKEN);
 
 /* ---------- 一覧 ---------- */
 const list = $('#pg-list'),
@@ -105,7 +122,7 @@ function draw(): void {
     : readable
       ? '保存した設定と曲はありません。'
       : 'このブラウザでは設定と曲を保存できません。';
-  $('#all-p').textContent = String(items.length);
+  $('#all-p').textContent = String(settingsOf(items));
   $('#all-s').textContent = String(songsOf(items));
   for (const b of $$<HTMLButtonElement>('#all-b [data-a]'))
     b.disabled = !readable || (b.dataset.a !== 'in' && !some && !theme);
@@ -189,32 +206,40 @@ function save(where: Where, pages?: string[]): void {
   }
   const d = new Date(),
     name = `tools-settings-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
-  saveBytes(new TextEncoder().encode(JSON.stringify(r.value.file)), 'application/json', name);
   const l = items.filter((p) => p.id in r.value.file.pages),
     bad = new Set(r.value.skipped.filter((s) => s.reason === 'format').map((s) => s.page)).size;
+  if (!l.length && !r.value.file.theme) {
+    say(where, '保存した内容が壊れているため、書き出せませんでした。', true);
+    return;
+  }
+  saveBytes(new TextEncoder().encode(JSON.stringify(r.value.file)), 'application/json', name);
   say(
     where,
-    `${amount(l.length, songsOf(l))}を書き出しました。${bad ? `${bad} ページ分は、壊れている内容を除いています。` : ''}`,
+    `${amountOf(l, where === 'all')}を書き出しました。${bad ? `${bad} ページ分は、壊れている内容を除いています。` : ''}`,
   );
 }
 
 /* ---------- 削除 ---------- */
 let rmFrom: Where = 'all',
-  rmItems: Item[] = [];
+  rmItems: Item[] = [],
+  /** 削除する量。「3 ページ分の設定と 7 曲」 */
+  rmAmount = '';
 function askRemove(where: Where, l: Item[], btn: HTMLElement): void {
   rmFrom = where;
   rmItems = l;
+  rmAmount = amountOf(l, where === 'all');
   const one = where === 'pg',
     hid = one ? l.length - shown().filter((p) => sel.has(p.id)).length : 0,
-    s = songsOf(l);
+    n = settingsOf(l),
+    s = songsOf(l),
+    /* 設定のあるページが一部だけなら、その数も示す */
+    what = n === l.length ? `設定${s ? `と ${s} 曲` : ''}` : `${n ? '、' : ' '}${rmAmount}`;
   $('#rm-t').innerHTML = `${
     one
-      ? `選択した ${l.length} ページ${hid ? `（非表示の ${hid} ページを含む）` : ''}の設定${s ? `と ${s} 曲` : ''}を削除しますか？`
+      ? `選択した ${l.length} ページ${hid ? `（非表示の ${hid} ページを含む）` : ''}の${what}を削除しますか？`
       : 'すべての設定と曲を削除しますか？'
   }${NO_UNDO}`;
-  $('#rm-nm').textContent = one
-    ? l.map((p) => (p.songs ? `${p.t}（${p.songs} 曲）` : p.t)).join('、')
-    : amount(l.length, s);
+  $('#rm-nm').textContent = one ? l.map((p) => (p.songs ? `${p.t}（${p.songs} 曲）` : p.t)).join('、') : rmAmount;
   rmGo.textContent = one ? '削除' : 'すべて削除';
   openPop(rmPop, btn);
 }
@@ -223,7 +248,7 @@ rmGo.addEventListener('click', () => {
   /* すべて消すときは、今はないページの分も残さないよう、ページを絞らない */
   const r = deleteSaved(storage, BASE, rmFrom === 'pg' ? { pages: rmItems.map((p) => p.id), knownIds } : {});
   rmPop.hidePopover();
-  if (r.ok) say(rmFrom, `${amount(rmItems.length, songsOf(rmItems))}を削除しました。`);
+  if (r.ok) say(rmFrom, `${rmAmount}を削除しました。`);
   else say(rmFrom, why(r.reason, '削除できませんでした'), true);
   refresh();
   $(`#hd-${rmFrom}`).focus();
@@ -239,8 +264,12 @@ let inFrom: Where = 'all',
   chosen = new Set<string>();
 /** 読み込むページ。すべての読み込みでは絞らない（配色も含めるため） */
 const inOptions = () => ({ knownIds, pages: inFrom === 'pg' ? [...chosen] : undefined });
-const addedOf = (r: ImportReport, ids: Iterable<string>) =>
-  [...ids].reduce((a, id) => a + (r.pages[id]?.added ?? 0), 0);
+const sum = (ids: Iterable<string>, f: (id: string) => number) => [...ids].reduce((a, id) => a + f(id), 0);
+/** 読み込む量: 設定のページ数と、足す曲の数 */
+const gain = (r: ImportReport, ids: Iterable<string>) =>
+  [sum(ids, (id) => (r.pages[id]?.settings ? 1 : 0)), sum(ids, (id) => r.pages[id]?.added ?? 0)] as const;
+/** ページを選んでから開いたとき。選んでいないページのことは知らせない */
+let only = false;
 
 fileIn.addEventListener('change', async () => {
   const f = fileIn.files?.[0];
@@ -269,9 +298,9 @@ function ask(r: ImportReport, btn: HTMLElement): void {
     say(inFrom, 'このファイルに、読み込める設定と曲はありません。', true);
     return;
   }
-  const only = inFrom === 'pg' && sel.size > 0;
+  only = inFrom === 'pg' && sel.size > 0;
   chosen = new Set(inPages.filter((p) => !only || sel.has(p.id)).map((p) => p.id));
-  const songs = addedOf(r, chosen);
+  const [pages, songs] = gain(r, chosen);
   const body =
     inFrom === 'pg'
       ? `<div class="cfg-il">${inPages
@@ -280,49 +309,59 @@ function ask(r: ImportReport, btn: HTMLElement): void {
             return row(p, chosen.has(p.id), s.added ? `${s.added} 曲を追加` : '', s.overwrite ? '設定を上書き' : '');
           })
           .join('')}</div>`
-      : `<dl class="metrics"><div class="m"><dt>設定</dt><dd>${inPages.length}<span class="u">ページ分</span></dd></div>${
-          songs ? `<div class="m"><dt>追加する曲</dt><dd>${songs}<span class="u">曲</span></dd></div>` : ''
-        }</dl>`;
-  const notes = [only && !chosen.size ? '選択したページはこのファイルにありません。' : '', ...skippedNotes(r)];
-  $('#in-b').innerHTML =
-    body +
-    notes
-      .filter(Boolean)
-      .map((t) => `<p class="cfg-w">${esc(t)}</p>`)
-      .join('');
+      : pages || songs
+        ? `<dl class="metrics">${pages ? `<div class="m"><dt>設定</dt><dd>${pages}<span class="u">ページ分</span></dd></div>` : ''}${
+            songs ? `<div class="m"><dt>追加する曲</dt><dd>${songs}<span class="u">曲</span></dd></div>` : ''
+          }</dl>`
+        : '';
+  $('#in-b').innerHTML = body;
   inText();
   openPop(inPop, btn);
 }
 
-/** 読み込まないものの説明。上限を超える曲・同じ曲・壊れている内容 */
+/** 読み込まないものの説明。上限を超える曲・同じ曲・壊れている内容を、選んだページの分だけ数える */
 function skippedNotes(r: ImportReport): string[] {
-  const out: string[] = [],
-    count = (xs: string[]) => {
-      const m = new Map<string, number>();
-      for (const x of xs) m.set(x, (m.get(x) ?? 0) + 1);
-      return m;
-    };
-  /* 上限に届いた後の曲数が、そのページの上限になる */
-  const now = (id: string) => items.find((p) => p.id === id)?.songs ?? 0;
-  for (const [id, n] of count(r.skipped.filter((s) => s.reason === 'limit').map((s) => s.page)))
-    out.push(
-      `${PAGES.find((p) => p.id === id)?.t}に保存できる曲は ${now(id) + r.pages[id].added} 曲までのため、${n} 曲は追加できません。`,
-    );
-  if (r.duplicates) out.push(`すでにある曲と同じ ${r.duplicates} 曲は追加しません。`);
-  const gone = [...new Set(r.skipped.map((s) => s.page))].filter((id) => id && !knownIds.has(id)).length,
-    bad = new Set(r.skipped.filter((s) => knownIds.has(s.page) && s.reason !== 'limit').map((s) => s.page)),
-    part = [...bad].filter((id) => inPages.some((p) => p.id === id)).length;
-  if (bad.size > part) out.push(`ほかの ${bad.size - part} ページ分は壊れているため、読み込みません。`);
+  if (only && !chosen.size && !inPages.some((p) => sel.has(p.id)) && !r.skipped.some((s) => sel.has(s.page)))
+    return ['選択したページはこのファイルにありません。'];
+  const listed = new Set(inPages.map((p) => p.id)),
+    /* 読み込む内容がまったくないページは一覧に出ず、選べない */
+    about = (id: string) => (listed.has(id) ? chosen.has(id) : !only || sel.has(id)),
+    skipped = r.skipped.filter((s) => s.page && about(s.page)),
+    pagesOf = (...reasons: string[]) => [
+      ...new Set(skipped.filter((s) => reasons.includes(s.reason)).map((s) => s.page)),
+    ],
+    name = (id: string) => PAGES.find((p) => p.id === id)?.t,
+    out: string[] = [];
+  for (const id of pagesOf('limit')) {
+    /* 上限に届いた後の曲数が、そのページの上限になる */
+    const max = (items.find((p) => p.id === id)?.songs ?? 0) + r.pages[id].added,
+      n = skipped.filter((s) => s.page === id && s.reason === 'limit').length;
+    out.push(`${name(id)}に保存できる曲は ${max} 曲までのため、${n} 曲は追加できません。`);
+  }
+  for (const id of pagesOf('saved'))
+    out.push(`このブラウザに保存した${name(id)}の曲の一覧が壊れているため、曲を追加できません。`);
+  const same = sum(chosen, (id) => r.pages[id]?.duplicate ?? 0);
+  if (same) out.push(`すでにある曲と同じ ${same} 曲は追加しません。`);
+  const gone = pagesOf('unknown').filter((id) => !knownIds.has(id)).length,
+    bad = pagesOf('format', 'unknown').filter((id) => knownIds.has(id)),
+    part = bad.filter((id) => r.pages[id]?.settings || r.pages[id]?.added).length;
+  if (bad.length > part) out.push(`ファイルの ${bad.length - part} ページ分は壊れているため、読み込みません。`);
   if (gone) out.push(`今のサイトにない ${gone} ページ分は読み込みません。`);
   if (part) out.push(`${part} ページ分は、壊れている内容を除いて読み込みます。`);
   return out;
 }
 
-/** 選んだページに合わせて、上書きの注意とボタンを直す */
+/** 選んだページに合わせて、読み込まないものの説明・上書きの注意・ボタンを直す */
 function inText(): void {
-  const over = [...chosen].filter((id) => report?.pages[id]?.overwrite).length;
+  if (!report) return;
+  $('#in-n').innerHTML = skippedNotes(report)
+    .map((t) => `<p class="cfg-w">${esc(t)}</p>`)
+    .join('');
+  const r = report,
+    over = [...chosen].filter((id) => r.pages[id]?.overwrite).length;
   $('#in-w').innerHTML = over ? `${over} ページ分の今の設定が上書きされます。${NO_UNDO}` : '';
-  inGo.disabled = inFrom === 'pg' && !chosen.size;
+  /* すべて重複や上限などで読み込むものがないときは押せない */
+  inGo.disabled = !gain(r, chosen).some(Boolean) && !(inFrom === 'all' && r.theme);
   inGo.classList.toggle('w', over > 0);
 }
 $('#in-b').addEventListener('change', (e) => {
@@ -335,7 +374,7 @@ inGo.addEventListener('click', () => {
   if (!storage) return;
   const r = importSaved(storage, BASE, text, inOptions());
   inPop.hidePopover();
-  if (r.ok) say(inFrom, `${amount(chosen.size, addedOf(r.value, chosen))}を読み込みました。`);
+  if (r.ok) say(inFrom, `${amount(...gain(r.value, chosen))}を読み込みました。`);
   else say(inFrom, why(r.reason, '読み込めませんでした'), true);
   refresh();
 });

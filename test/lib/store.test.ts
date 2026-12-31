@@ -141,7 +141,7 @@ describe('設定の保存', () => {
     expect(m.stored('p:r1')).toBe(4700);
     m.store('p:r2', 1);
     expect(get).toHaveBeenCalledTimes(4);
-    expect(on).toHaveBeenCalledTimes(2);
+    expect(on.mock.calls.map(([t]) => t).sort()).toEqual(['pagehide', 'pageshow', 'storage']);
     expect(on).toHaveBeenCalledWith('pagehide', expect.any(Function));
   });
 
@@ -211,5 +211,23 @@ describe('設定の保存', () => {
     m.resetAll();
     expect(ls.getItem(KEY)).toBeNull();
     expect(reload).toHaveBeenCalledOnce();
+  });
+  it('「戻る」で復元されたとき、離れている間に一括操作があれば知らせる', async () => {
+    const { m, ls } = await open('{"song":"古い"}');
+    const notice = vi.fn();
+    m.onStale(notice);
+    m.stored('song');
+    const [, show] = vi.mocked(addEventListener).mock.calls.find(([t]) => t === 'pageshow') as unknown as [
+      string,
+      (e: { persisted: boolean }) => void,
+    ];
+    show({ persisted: true });
+    expect(notice).not.toHaveBeenCalled();
+    ls.setItem('saved-data:revision:/tools/timer555/', 'changed');
+    show({ persisted: false });
+    expect(notice).not.toHaveBeenCalled();
+    show({ persisted: true });
+    expect(notice).toHaveBeenCalledOnce();
+    expect(m.stored('song')).toBeUndefined();
   });
 });

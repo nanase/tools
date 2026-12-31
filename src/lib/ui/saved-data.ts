@@ -22,7 +22,8 @@ export type SavedPage = { settings?: Record<string, unknown>; extra?: Partial<Re
 export type SavedFile = { version: 1; pages: Record<string, SavedPage>; theme?: 'light' | 'dark' };
 export type Failure = 'file' | 'size' | 'argument' | 'storage' | 'capacity' | 'rollback';
 export type Result<T> = { ok: true; value: T } | { ok: false; reason: Failure };
-export type Skipped = { page: string; key: string; reason: 'format' | 'unknown' | 'limit' };
+/** 飛ばした理由。saved は、ファイルではなくブラウザに保存してある一覧が壊れていて、曲を足せないとき */
+export type Skipped = { page: string; key: string; reason: 'format' | 'unknown' | 'limit' | 'saved' };
 export type PageSummary = { settings: boolean; overwrite: boolean; added: number; duplicate: number; skipped: number };
 export type ImportReport = {
   pages: Record<string, PageSummary>;
@@ -34,7 +35,12 @@ export type ImportReport = {
   theme: boolean;
 };
 export type ExportReport = { file: SavedFile; skipped: Skipped[] };
-export type Inventory = { pages: { id: string; songs: number }[]; theme: boolean; skipped: Skipped[] };
+/** settings は、曲のほかに保存した設定があるか */
+export type Inventory = {
+  pages: { id: string; settings: boolean; songs: number }[];
+  theme: boolean;
+  skipped: Skipped[];
+};
 export type Options = { pages?: readonly string[]; knownIds?: ReadonlySet<string>; mode?: 'keep' | 'replace' };
 const SONG_KEYS: readonly SongKey[] = ['chord-progression:saved2', 'music-box:mine', 'rhythm-machine:mine'];
 const own = (o: object, k: string): boolean => Object.hasOwn(o, k);
@@ -87,6 +93,7 @@ function songItem(key: SongKey, item: unknown): item is Record<string, unknown> 
     (key !== 'chord-progression:saved2' || (typeof item.at === 'number' && Number.isFinite(item.at)))
   );
 }
+/** ほかの曲と重ならない名前。名前は各ページが読むときに整えるので、整えた後の形で比べる */
 function renamed(key: SongKey, name: string, existing: readonly Record<string, unknown>[]): string {
   const used = (n: string) => existing.some((x) => cleanName(key, String(x.name)) === n);
   const initial = cleanName(key, name);
@@ -95,13 +102,57 @@ function renamed(key: SongKey, name: string, existing: readonly Record<string, u
   let n = 2,
     result: string;
   do {
-    const suffix = ` (${n++})`;
-    result = `${[...initial]
-      .slice(0, limit - suffix.length)
-      .join('')
-      .trimEnd()}${suffix}`;
+    const suffix = ` (${n++})`,
+      room = limit - suffix.length,
+      /* リズムマシンの名前の長さは UTF-16 の単位で数える。絵文字の途中で切れたら、残った半分を除く */
+      head =
+        key === 'rhythm-machine:mine'
+          ? initial.slice(0, room).replace(/[\uD800-\uDBFF]$/, '')
+          : [...initial].slice(0, room).join('');
+    result = cleanName(key, `${head.trimEnd()}${suffix}`);
   } while (used(result));
   return result;
+}
+/**
+ * 読み込む設定の中の曲名を、読み込んだ後の名前に合わせる。設定は、開いている曲や編集中の内容を曲名で指すので、
+ * 別名を付けた曲や追加しなかった曲の分をそのまま入れると、同じ名前の別の曲に付く。
+ * names はファイルの中の曲名から保存した曲名への対応で、追加しなかった曲は null
+ */
+function renameInSettings(
+  id: string,
+  settings: Record<string, unknown>,
+  names: ReadonlyMap<string, string | null>,
+): Record<string, unknown> {
+  const out = { ...settings };
+  if (id === 'music-box') {
+    /* 保存した曲は「m:名前」で指す */
+    const move = (k: string): string | null => {
+      const to = k.startsWith('m:') ? names.get(k.slice(2)) : undefined;
+      return to === undefined ? k : to === null ? null : `m:${to}`;
+    };
+    if (typeof out.song === 'string') {
+      const to = move(out.song);
+      if (to === null) delete out.song;
+      else out.song = to;
+    }
+    if (object(out.edits)) {
+      const edits: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(out.edits)) {
+        const to = move(k);
+        if (to !== null && !own(edits, to)) edits[to] = v;
+      }
+      if (Object.keys(edits).length) out.edits = edits;
+      else delete out.edits;
+    }
+  }
+  const [field, name] =
+      id === 'chord-progression' ? ['song2', 'name'] : id === 'rhythm-machine' ? ['song', 'title'] : [],
+    song = field && out[field];
+  if (field && name && object(song) && typeof song[name] === 'string') {
+    const to = names.get(song[name]);
+    if (to) out[field] = { ...song, [name]: to };
+  }
+  return out;
 }
 function settingsId(key: string, base: string): string | null {
   const prefix = `settings:${base}`;
@@ -148,7 +199,17 @@ export function listSaved(storage: Storage, base: string, knownIds?: ReadonlySet
         skipped.push({ page: id, key: '', reason: 'unknown' });
         continue;
       }
-      let songs = 0;
+      let songs = 0,
+        settings = ['lap:view', 'zt:view'].some((key) => EXTRA_KEYS[key as ExtraKey] === id && storage.getItem(key));
+      const text = storage.getItem(`settings:${pathOf(id, base)}`);
+      if (text !== null) {
+        try {
+          if (!object(JSON.parse(text))) throw new Error();
+          settings = true;
+        } catch {
+          skipped.push({ page: id, key: 'settings', reason: 'format' });
+        }
+      }
       for (const key of SONG_KEYS) {
         if (EXTRA_KEYS[key] !== id) continue;
         const raw = storage.getItem(key);
@@ -164,7 +225,7 @@ export function listSaved(storage: Storage, base: string, knownIds?: ReadonlySet
           skipped.push({ page: id, key, reason: 'format' });
         }
       }
-      result.push({ id, songs });
+      result.push({ id, settings, songs });
     }
     result.sort((a, b) => a.id.localeCompare(b.id));
     return { ok: true, value: { pages: result, theme: storage.getItem('theme') !== null, skipped } };
@@ -281,7 +342,9 @@ function planImport(storage: Storage, base: string, text: string, opts: Options)
         continue;
       }
       const summary: PageSummary = { settings: false, overwrite: false, added: 0, duplicate: 0, skipped: 0 };
-      let importedSetting = false;
+      let importedSetting = false,
+        settings: Record<string, unknown> | null = null;
+      const names = new Map<string, string | null>();
       report.pages[id] = summary;
       for (const key of Object.keys(entry)) if (!['settings', 'extra'].includes(key)) skip(id, key, 'unknown');
       const key = `settings:${pathOf(id, base)}`,
@@ -294,7 +357,7 @@ function planImport(storage: Storage, base: string, text: string, opts: Options)
           summary.settings = true;
           summary.overwrite = old !== null && opts.mode !== 'keep';
           if (old === null || opts.mode !== 'keep') {
-            changes.push({ key, value: JSON.stringify(entry.settings), page: id });
+            settings = entry.settings;
             importedSetting = true;
           }
         }
@@ -335,18 +398,21 @@ function planImport(storage: Storage, base: string, text: string, opts: Options)
             current = null;
           }
         }
+        /* 同じ名前が重なっていたら、ページは先の曲だけを使う */
+        const follow = (item: Record<string, unknown>, to: string | null) => {
+          const from = cleanName(name, String(item.name));
+          if (!names.has(from)) names.set(from, to);
+        };
         if (!Array.isArray(current)) {
-          skip(id, name, 'format');
+          skip(id, name, 'saved');
           summary.skipped += (value as unknown[]).length;
+          for (const item of value as unknown[]) if (songItem(name, item)) follow(item, null);
           continue;
         }
         const merged: unknown[] = [...current],
-          accepted = current.filter((item): item is Record<string, unknown> => {
-            if (songItem(name, item)) return true;
-            skip(id, name, 'format');
-            summary.skipped++;
-            return false;
-          }),
+          accepted = current.filter((item): item is Record<string, unknown> => songItem(name, item)),
+          /* 同じ曲かは、読み込む前からある曲とだけ比べる。ファイルの中では、中身が同じでも名前の違う曲は別の曲である */
+          before = [...accepted],
           field = songField(name);
         for (const item of value as unknown[]) {
           if (!songItem(name, item)) {
@@ -354,17 +420,21 @@ function planImport(storage: Storage, base: string, text: string, opts: Options)
             summary.skipped++;
             continue;
           }
-          if (accepted.some((x) => stable(x[field]) === stable(item[field]))) {
+          const twin = before.find((x) => stable(x[field]) === stable(item[field]));
+          if (twin) {
+            follow(item, cleanName(name, String(twin.name)));
             summary.duplicate++;
             report.duplicates++;
             continue;
           }
           if (accepted.length >= maxSongs(name)) {
+            follow(item, null);
             skip(id, name, 'limit');
             summary.skipped++;
             continue;
           }
           const added = { ...item, name: renamed(name, item.name as string, accepted) };
+          follow(item, added.name);
           merged.push(added);
           accepted.push(added);
           summary.added++;
@@ -372,6 +442,7 @@ function planImport(storage: Storage, base: string, text: string, opts: Options)
         }
         if (summary.added) changes.push({ key: name, value: JSON.stringify(merged), page: id });
       }
+      if (settings) changes.push({ key, value: JSON.stringify(renameInSettings(id, settings, names)), page: id });
       if (importedSetting) report.settingsImported++;
     }
     if (!opts.pages && own(input, 'theme')) {
@@ -393,39 +464,56 @@ export function previewSaved(storage: Storage, base: string, text: string, opts:
   const plan = planImport(storage, base, text, opts);
   return plan.ok ? { ok: true, value: plan.value.report } : plan;
 }
+type Step = { key: string; value: string | null; previous: string | null };
 function apply(storage: Storage, base: string, changes: Change[]): Result<void> {
+  const written: Step[] = [];
+  const put = (step: Step) => {
+    if (step.value === null) storage.removeItem(step.key);
+    else storage.setItem(step.key, step.value);
+    written.push(step);
+  };
   try {
     const changed = changes
-      .map((x) => ({ ...x, previous: storage.getItem(x.key) }))
-      .filter((x) => x.previous !== x.value);
-    for (const page of new Set(changed.map((x) => x.page)))
-      storage.setItem(revisionKey(pathOf(page, base)), `${Date.now()}:${Math.random()}`);
-    const written: typeof changed = [];
-    try {
-      for (const change of changed) {
-        if (change.value === null) storage.removeItem(change.key);
-        else storage.setItem(change.key, change.value);
-        written.push(change);
-      }
-    } catch (e) {
-      let restored = true;
-      for (const change of written.reverse()) {
+        .map((x) => ({ ...x, previous: storage.getItem(x.key) }))
+        .filter((x) => x.previous !== x.value),
+      revision = `${Date.now()}:${Math.random()}`,
+      marks = [...new Set(changed.map((x) => revisionKey(pathOf(x.page, base))))].map((key) => ({
+        key,
+        value: revision,
+        previous: storage.getItem(key),
+      }));
+    if (!changed.every((x) => x.value === null)) for (const step of [...marks, ...changed]) put(step);
+    else {
+      /* 保存領域が満杯だと目印を書けない。削除は必ず成功させたいので、目印を書けなくても続ける */
+      const mark = () => {
         try {
-          if (storage.getItem(change.key) !== change.value) {
-            restored = false;
-            continue;
-          }
-          if (change.previous === null) storage.removeItem(change.key);
-          else storage.setItem(change.key, change.previous);
+          for (const step of marks) if (!written.includes(step)) put(step);
+          return true;
         } catch {
-          restored = false;
+          return false;
         }
+      };
+      const marked = mark();
+      for (const step of changed) put(step);
+      if (!marked) {
+        mark();
+        /* 目印がない間に、開いたままのページが書き戻した分を消す */
+        for (const step of changed) storage.removeItem(step.key);
       }
-      return { ok: false, reason: restored ? failure(e) : 'rollback' };
     }
     return { ok: true, value: undefined };
   } catch (e) {
-    return { ok: false, reason: failure(e) };
+    let restored = true;
+    for (const { key, value, previous } of written.reverse()) {
+      try {
+        if (storage.getItem(key) !== value) restored = false;
+        else if (previous === null) storage.removeItem(key);
+        else storage.setItem(key, previous);
+      } catch {
+        restored = false;
+      }
+    }
+    return { ok: false, reason: restored ? failure(e) : 'rollback' };
   }
 }
 /** 下調べと同じ集計で保存する。 */

@@ -1,7 +1,7 @@
 /** 名前と値: 数や式に名前を付け、式の中で使う。値を変えると、使っている式の答えも変わる */
 import { $ } from '@lib/ui/dom';
 import { toast } from '@lib/ui/toast';
-import { uses } from './answer';
+import { NAME, uses } from './answer';
 import { type App, answers, bare, face, mainRow, type Name, nameOf, type Tool } from './app';
 import type { Val } from './calc';
 import { doc } from './edit';
@@ -76,7 +76,7 @@ export function names(
   const list = $('#sci-n-list');
   /** 使えない名前なら、その理由 */
   const valid = (nm: string, key?: string): string | null =>
-    !/^[\p{L}][\p{L}\p{N}]*$/u.test(nm)
+    !NAME.test(nm)
       ? '名前は文字で始めてください。記号は使えません。'
       : known(nm) || /^(e|pi|π)$/.test(nm)
         ? `「${nm}」は関数や定数の名前と重なるため使えません。`
@@ -87,7 +87,8 @@ export function names(
   function row(n: Name): HTMLElement {
     const li = document.createElement('li');
     li.dataset.n = n.key;
-    li.innerHTML = `<div class="sci-n-nm"><button type="button" class="sci-tag sci-ref" data-ref="${n.key}" data-tip="式に入力" data-tip-hold="off"></button></div><i>=</i><div class="sci-line sci-n-line" role="group" data-tall></div><div class="sci-n-ans"></div><button type="button" class="sci-ib sci-n-m" aria-label="名前を変更" data-tip="名前を変更">${ICON.pen}</button><button type="button" class="sci-ib" data-x aria-label="削除" data-tip="削除">${ICON.trash}</button><input class="sci-n-in" maxlength="8" autocomplete="off" spellcheck="false" aria-label="名前" hidden>`;
+    li.innerHTML = `<div class="sci-n-nm"><button type="button" class="sci-tag sci-ref" data-tip="式に入力" data-tip-hold="off"></button></div><i>=</i><div class="sci-line sci-n-line" role="group" data-tall></div><div class="sci-n-ans"></div><button type="button" class="sci-ib sci-n-m" aria-label="名前を変更" data-tip="名前を変更">${ICON.pen}</button><button type="button" class="sci-ib" data-x aria-label="削除" data-tip="削除">${ICON.trash}</button><input class="sci-n-in" maxlength="8" autocomplete="off" spellcheck="false" aria-label="名前" hidden>`;
+    $('.sci-ref', li).dataset.ref = n.key;
     app.desk.add(n.key, $('.sci-line', li));
     const inp = $<HTMLInputElement>('input', li);
     $('.sci-n-m', li).addEventListener('click', () => {
@@ -156,7 +157,7 @@ export function names(
     app.desk.fresh = false;
     app.desk.select('main');
     app.desk.changed();
-    $<HTMLButtonElement>(`[data-n="${k}"] .sci-n-m`, list).click();
+    $<HTMLButtonElement>(`[data-n="${CSS.escape(k)}"] .sci-n-m`, list).click();
   });
   $('#sci-n-eg').addEventListener('click', (e) => {
     const s = SETS[(e.target as Element).closest<HTMLElement>('[data-s]')?.dataset.s ?? ''];

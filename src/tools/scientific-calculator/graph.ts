@@ -2,7 +2,8 @@
 
 import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
-import { store, stored } from '@lib/ui/store';
+import { store } from '@lib/ui/store';
+import { storedRecord } from '@lib/ui/stored';
 import { type Ans, solve } from './answer';
 import {
   type App,
@@ -58,9 +59,9 @@ export function graph(app: App): Tool & { show(a: number, b: number): void } {
     none = $('#sci-g-none'),
     out = $('#sci-g-out'),
     goal = $<HTMLInputElement>('#sci-g-goal');
-  const s0 = stored('graph') as { goal?: string; from?: number } | undefined;
-  goal.value = s0?.goal ?? '';
-  let from = s0?.from ?? 0,
+  const s0 = storedRecord('graph');
+  goal.value = typeof s0?.goal === 'string' ? s0.goal : '';
+  let from = typeof s0?.from === 'number' ? s0.from : 0,
     t: Target | null = null,
     knob: Knob | null = null,
     /** 見えている範囲 */

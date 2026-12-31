@@ -5,6 +5,7 @@ import {
   packRow,
   packVal,
   solve,
+  unpackName,
   unpackRow,
   unpackVal,
   view,
@@ -20,7 +21,7 @@ import { factor, formsOf } from '../src/tools/scientific-calculator/forms';
 import { inline } from '../src/tools/scientific-calculator/names';
 import { kids, parse } from '../src/tools/scientific-calculator/parse';
 import { percent } from '../src/tools/scientific-calculator/ratio';
-import { cst, type Item, num, ref, row } from '../src/tools/scientific-calculator/rows';
+import { cst, fn, type Item, num, ref, row } from '../src/tools/scientific-calculator/rows';
 import { readData, statsOf } from '../src/tools/scientific-calculator/stat';
 import { fromText, toText } from '../src/tools/scientific-calculator/text';
 import { convert, KINDS } from '../src/tools/scientific-calculator/units';
@@ -302,6 +303,46 @@ describe('保存', () => {
     const v = val('sqrt(3)/7+pi');
     expect(unpackVal(JSON.parse(JSON.stringify(packVal(v))))).toEqual(v);
     expect(X.same(literal('1.25e-3'), X.rat(1n, 800n))).toBe(true);
+  });
+  it('保存した式と名前に HTML や知らない部品があれば読まない', () => {
+    const X1 = '<img src=x onerror=alert(1)>',
+      v = packVal(val('sqrt(3)/7+pi'));
+    for (const q of [
+      ['d', X1],
+      ['d', '12'],
+      ['op', X1],
+      ['op', 'toString'],
+      ['k', X1],
+      ['k', '#1"><b>'],
+      ['k', 5],
+      ['fn', X1, [[]]],
+      ['fn', 'constructor', [[]]],
+      ['fn', 'sin', [[['d', X1]]]],
+      ['v', { b: [X1, 0] }],
+      ['v', { b: ['1', X1] }],
+      ['v', { ...v, x: [['1', '1', '1', X1, 0]] }],
+      ['v', { ...v, x: [['1', '0', '1', 0, 0]] }],
+      [X1, X1],
+      X1,
+      null,
+    ])
+      expect(() => unpackRow([q]), JSON.stringify(q)).toThrow();
+    const one = [['d', '1']];
+    for (const q of [
+      [X1, 'a', one],
+      ['#1"]', 'a', one],
+      ['1', 'a', one],
+      ['#1', X1, one],
+      ['#1', 'a', [['k', X1]]],
+      ['#1', 5, one],
+      null,
+    ])
+      expect(() => unpackName(q), JSON.stringify(q)).toThrow();
+    expect(unpackName(['#1700000000000', '半径', one])).toMatchObject({ key: '#1700000000000', nm: '半径' });
+    for (const k of ['pi', 'eps0', '#1700000000000', '%mean', 'x']) expect(toText(unpackRow([['k', k]]))).not.toBe('');
+  });
+  it('部品の中の式が足りなければ空きにする', () => {
+    expect(rowHtml(unpackRow([['fn', 'frac']]))).toBe(rowHtml(row([fn('frac')])));
   });
 });
 

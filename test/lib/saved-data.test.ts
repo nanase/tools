@@ -11,7 +11,9 @@ import {
 } from '../../src/lib/ui/saved-data';
 import { sampleSong } from '../../src/tools/chord-progression/samples';
 import { toFile } from '../../src/tools/chord-progression/song';
+import { readMine as readBox } from '../../src/tools/music-box/mine';
 import { pack, preset } from '../../src/tools/music-box/work';
+import { readMine as readRhythm } from '../../src/tools/rhythm-machine/mine';
 import { initial, save } from '../../src/tools/rhythm-machine/song';
 
 class Memory implements Storage {
@@ -35,11 +37,25 @@ class Memory implements Storage {
     this.values.clear();
   }
 }
+/** 容量に上限のある保存領域。キーと値の文字数の合計が max を超える書き込みを断る */
+class Full extends Memory {
+  constructor(readonly max: number) {
+    super();
+  }
+  override setItem(key: string, value: string): void {
+    let n = key.length + value.length;
+    for (const [k, v] of this.values) if (k !== key) n += k.length + v.length;
+    if (n > this.max) throw new DOMException('full', 'QuotaExceededError');
+    super.setItem(key, value);
+  }
+}
 const ok = <T>(result: Result<T>): T => {
   if (!result.ok) throw new Error(result.reason);
   return result.value;
 };
 const file = (pages: object, theme?: string) => JSON.stringify({ version: 1, pages, ...(theme ? { theme } : {}) });
+const MARK = 'saved-data:revision:';
+const rhythm = (name: string, bpm: number) => ({ name, song: { ...save(initial(0)), bpm } });
 const music = (name: string, rev = 24) => ({ name, work: { ...pack(preset('')), rev } });
 
 describe('保存内容', () => {
@@ -97,7 +113,8 @@ describe('保存内容', () => {
     s.setItem('music-box:mine', JSON.stringify([music('既存'), null]));
     const input = file({ 'music-box': { extra: { 'music-box:mine': [music('新規', 25)] } } });
     const preview = ok(previewSaved(s, '/', input));
-    expect(preview.pages['music-box']).toMatchObject({ added: 1, skipped: 1 });
+    expect(preview.pages['music-box']).toMatchObject({ added: 1, skipped: 0 });
+    expect(preview.skipped).toEqual([]);
     expect(ok(importSaved(s, '/', input))).toEqual(preview);
     expect(JSON.parse(s.getItem('music-box:mine') ?? '[]')).toEqual([music('既存'), null, music('新規', 25)]);
   });
@@ -296,5 +313,130 @@ describe('保存内容', () => {
     expect(out.skipped).toEqual([]);
     ok(importSaved(b, '/tools/', JSON.stringify(out.file)));
     expect(b.getItem('settings:/tools/block-program/')).toBe(value);
+  });
+  it('保存領域が満杯でも削除し、開いているページへの目印も残す', () => {
+    const s = new Full(1000);
+    s.setItem('theme', 'dark');
+    s.setItem('settings:/tools/a/', JSON.stringify({ x: 'あ'.repeat(300) }));
+    s.setItem('settings:/tools/b/', '{"x":1}');
+    s.setItem('fill', '');
+    s.setItem('fill', 'x'.repeat(1000 - [...s.values].reduce((n, [k, v]) => n + k.length + v.length, 0)));
+    const other = s.getItem('settings:/tools/b/');
+    ok(deleteSaved(s, '/tools/', { pages: ['a'] }));
+    expect(s.getItem('settings:/tools/a/')).toBeNull();
+    expect(s.getItem('settings:/tools/b/')).toBe(other);
+    expect(s.getItem(`${MARK}/tools/a/`)).not.toBeNull();
+    expect(s.getItem(`${MARK}/tools/b/`)).toBeNull();
+    ok(deleteSaved(s, '/tools/'));
+    expect(listSaved(s, '/tools/')).toEqual({ ok: true, value: { pages: [], theme: false, skipped: [] } });
+  });
+  it('消しても目印を書く空きができないときも、削除は成功する', () => {
+    const s = new Full(30);
+    s.setItem('settings:/tools/b/', '{"x":1}');
+    ok(deleteSaved(s, '/tools/', { pages: ['b'] }));
+    expect(s.length).toBe(0);
+  });
+  it('途中で失敗したら目印も元に戻し、変わっていないページに知らせを出さない', () => {
+    for (const max of [100, 240]) {
+      const s = new Full(max);
+      s.setItem('settings:/a/', '{"x":0}');
+      s.setItem(`${MARK}/a/`, '前の目印');
+      const before = [...s.values];
+      const input = file({ a: { settings: { x: 1 } }, b: { settings: { x: 'y'.repeat(300) } } });
+      expect(importSaved(s, '/', input)).toEqual({ ok: false, reason: 'capacity' });
+      expect([...s.values].sort()).toEqual(before.sort());
+    }
+  });
+  it('絵文字を含む同じ名前の曲に別名を付け、ページが読み込んでも消えない', () => {
+    const s = new Memory(),
+      name = '🎵🎶🥁🎸🎹🎺🎻🪘';
+    s.setItem('rhythm-machine:mine', JSON.stringify([rhythm(name, 100)]));
+    const input = file({
+      'rhythm-machine': {
+        extra: { 'rhythm-machine:mine': [101, 102, 103].map((bpm) => rhythm(name, bpm)) },
+      },
+    });
+    expect(ok(importSaved(s, '/', input)).songsAdded['rhythm-machine:mine']).toBe(3);
+    const saved = JSON.parse(s.getItem('rhythm-machine:mine') ?? '[]'),
+      read = readRhythm(saved);
+    expect(read).toHaveLength(4);
+    expect(read.map((x) => x.name)).toEqual(saved.map((x: { name: string }) => x.name));
+    for (const x of read) expect(x.name).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/);
+  });
+  it('中身が同じで名前の違う曲は、往復しても両方残る', () => {
+    const a = new Memory(),
+      b = new Memory();
+    a.setItem('music-box:mine', JSON.stringify([music('朝'), music('夜')]));
+    const out = JSON.stringify(ok(exportSaved(a, '/')).file);
+    expect(ok(importSaved(b, '/', out))).toMatchObject({ duplicates: 0, songsAdded: { 'music-box:mine': 2 } });
+    expect(JSON.parse(b.getItem('music-box:mine') ?? '[]')).toEqual([music('朝'), music('夜')]);
+    expect(ok(importSaved(b, '/', out)).duplicates).toBe(2);
+    expect(readBox(JSON.parse(b.getItem('music-box:mine') ?? '[]'))).toHaveLength(2);
+  });
+  it('編集中の内容と開いている曲を、別名や既存の曲に合わせる', () => {
+    const s = new Memory();
+    const current = [
+      music('朝', 20),
+      music('夜', 21),
+      ...Array.from({ length: 17 }, (_, i) => music(`曲${i}`, 30 + i)),
+    ];
+    s.setItem('music-box:mine', JSON.stringify(current));
+    const input = file({
+      'music-box': {
+        settings: { song: 'm:朝', edits: { elise: 1, 'm:朝': 2, 'm:昼': 3, 'm:曲0': 4 }, 'p:vol': 5 },
+        /* 朝は中身が違うので別名、昼は既存の夜と同じ、曲0 は上限で足せない */
+        extra: { 'music-box:mine': [music('朝', 22), music('昼', 21), music('曲0', 60)] },
+      },
+    });
+    expect(ok(importSaved(s, '/', input)).pages['music-box']).toMatchObject({ added: 1, duplicate: 1, skipped: 1 });
+    expect(JSON.parse(s.getItem('settings:/music-box/') ?? '{}')).toEqual({
+      song: 'm:朝 (2)',
+      edits: { elise: 1, 'm:朝 (2)': 2, 'm:夜': 3 },
+      'p:vol': 5,
+    });
+  });
+  it('コード進行とリズムマシンの編集中の曲名も、付けた別名に合わせる', () => {
+    const s = new Memory(),
+      canon = toFile(sampleSong('canon'));
+    s.setItem('chord-progression:saved2', JSON.stringify([{ name: '曲', at: 1, file: { ...canon, bpm: 1 } }]));
+    s.setItem('rhythm-machine:mine', JSON.stringify([rhythm('曲', 100)]));
+    const input = file({
+      'chord-progression': {
+        settings: { song2: { name: '曲', x: 1 } },
+        extra: { 'chord-progression:saved2': [{ name: '曲', at: 2, file: canon }] },
+      },
+      'rhythm-machine': {
+        settings: { song: { title: '曲', x: 1 } },
+        extra: { 'rhythm-machine:mine': [rhythm('曲', 101)] },
+      },
+    });
+    ok(importSaved(s, '/', input));
+    expect(JSON.parse(s.getItem('settings:/chord-progression/') ?? '')).toEqual({ song2: { name: '曲 (2)', x: 1 } });
+    expect(JSON.parse(s.getItem('settings:/rhythm-machine/') ?? '')).toEqual({ song: { title: '曲 (2)', x: 1 } });
+  });
+  it('ブラウザの一覧が壊れているときは、ファイルとは別の理由にして上書きしない', () => {
+    const s = new Memory();
+    s.setItem('music-box:mine', '{bad');
+    const input = file({
+      'music-box': { settings: { edits: { 'm:曲': 1 }, a: 1 }, extra: { 'music-box:mine': [music('曲')] } },
+    });
+    const report = ok(importSaved(s, '/', input));
+    expect(report.skipped).toEqual([{ page: 'music-box', key: 'music-box:mine', reason: 'saved' }]);
+    expect(report.pages['music-box']).toMatchObject({ settings: true, added: 0, skipped: 1 });
+    expect(s.getItem('music-box:mine')).toBe('{bad');
+    expect(s.getItem('settings:/music-box/')).toBe('{"a":1}');
+  });
+  it('曲だけを保存しているページは、設定のあるページに数えない', () => {
+    const s = new Memory();
+    s.setItem('music-box:mine', JSON.stringify([music('曲')]));
+    s.setItem('settings:/timer555/', '{"a":1}');
+    s.setItem('settings:/guitar/', '{bad');
+    s.setItem('zt:view', 'all');
+    expect(ok(listSaved(s, '/')).pages).toEqual([
+      { id: 'guitar', settings: false, songs: 0 },
+      { id: 'music-box', settings: false, songs: 1 },
+      { id: 'timer555', settings: true, songs: 0 },
+      { id: 'z-transform', settings: true, songs: 0 },
+    ]);
   });
 });
