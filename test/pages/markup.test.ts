@@ -1,7 +1,9 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { SEARCH_DESCRIPTIONS, SEARCH_DESCRIPTIONS_READY } from '../../src/data/descriptions';
 import { BASE, ORIGIN } from '../../src/data/redirects';
+import { TOOLS } from '../../src/data/tools';
 
 /* 全ページと部品の見本（src/gallery/）を描いて、HTML の id の重複と、本文に残った展開されていない {…} を探す。
    main の data-tool も確かめる。見本の名前は gallery/<名前> */
@@ -218,6 +220,28 @@ describe('検索結果に使わない部分', () => {
         )
           stack.push({ tag, excluded, prose });
       }
+    }
+  });
+});
+
+describe('検索と共有の説明', () => {
+  it('検索用の文は meta description にだけ使い、共有はカードの文を使う', () => {
+    for (const tool of TOOLS) {
+      const h = html.get(tool.id);
+      expect(h, tool.id).toBeDefined();
+      const head = (h ?? '').split('</head>')[0];
+      const meta = Object.fromEntries(
+        [...head.matchAll(TAG)].flatMap(([tag, attrs]) => {
+          if (!/^<meta\b/i.test(tag)) return [];
+          const a = Object.fromEntries(attrsOf(attrs));
+          const key = a.name ?? a.property;
+          return key ? [[key, a.content]] : [];
+        }),
+      );
+      expect(meta.description, tool.id).toBe(
+        SEARCH_DESCRIPTIONS_READY ? (SEARCH_DESCRIPTIONS[tool.id] ?? tool.d) : tool.d,
+      );
+      expect(meta['og:description'], tool.id).toBe(tool.d);
     }
   });
 });
