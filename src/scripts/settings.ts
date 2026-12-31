@@ -230,10 +230,8 @@ function askRemove(where: Where, l: Item[], btn: HTMLElement): void {
   rmAmount = amountOf(l, where === 'all');
   const one = where === 'pg',
     hid = one ? l.length - shown().filter((p) => sel.has(p.id)).length : 0,
-    n = settingsOf(l),
     s = songsOf(l),
-    /* 設定のあるページが一部だけなら、その数も示す */
-    what = n === l.length ? `設定${s ? `と ${s} 曲` : ''}` : `${n ? '、' : ' '}${rmAmount}`;
+    what = settingsOf(l) ? `設定${s ? `と ${s} 曲` : ''}` : ` ${rmAmount}`;
   $('#rm-t').innerHTML = `${
     one
       ? `選択した ${l.length} ページ${hid ? `（非表示の ${hid} ページを含む）` : ''}の${what}を削除しますか？`

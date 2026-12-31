@@ -414,6 +414,58 @@ describe('保存内容', () => {
     expect(JSON.parse(s.getItem('settings:/chord-progression/') ?? '')).toEqual({ song2: { name: '曲 (2)', x: 1 } });
     expect(JSON.parse(s.getItem('settings:/rhythm-machine/') ?? '')).toEqual({ song: { title: '曲 (2)', x: 1 } });
   });
+  it('開いている曲を足せなかったら名前を空にし、手元の同名の曲と結び付けない', () => {
+    const canon = toFile(sampleSong('canon')),
+      chord = (name: string, bpm: number) => ({ name, at: 1, file: { ...canon, bpm } }),
+      read = (name: string, chords: unknown[], rhythms: unknown[]) => {
+        const s = new Memory();
+        s.setItem(
+          'chord-progression:saved2',
+          JSON.stringify(Array.from({ length: 50 }, (_, i) => chord(`曲${i}`, i + 1))),
+        );
+        s.setItem(
+          'rhythm-machine:mine',
+          JSON.stringify(Array.from({ length: 20 }, (_, i) => rhythm(`曲${i}`, 60 + i))),
+        );
+        const input = file({
+          'chord-progression': {
+            settings: { song2: { name, x: 1 } },
+            extra: { 'chord-progression:saved2': chords },
+          },
+          'rhythm-machine': {
+            settings: { song: { title: name, x: 1 } },
+            extra: { 'rhythm-machine:mine': rhythms },
+          },
+        });
+        ok(importSaved(s, '/', input));
+        return [
+          JSON.parse(s.getItem('settings:/chord-progression/') ?? '').song2,
+          JSON.parse(s.getItem('settings:/rhythm-machine/') ?? '').song,
+        ];
+      };
+    const none = [
+      { name: '', x: 1 },
+      { title: '', x: 1 },
+    ];
+    /* 上限で足せない */
+    expect(read('曲0', [chord('曲0', 200)], [rhythm('曲0', 200)])).toEqual(none);
+    /* ファイルの一覧になく、手元に同じ名前の曲がある */
+    expect(read('曲0 ', [], [])).toEqual(none);
+    /* まだ保存していない曲で、同じ名前の曲もない */
+    expect(read('下書き', [], [])).toEqual([
+      { name: '下書き', x: 1 },
+      { title: '下書き', x: 1 },
+    ]);
+  });
+  it('ファイルの曲の一覧にない曲の編集は、手元の同名の曲に付けない', () => {
+    for (const extra of [{}, { extra: { 'music-box:mine': [music('昼', 25)] } }]) {
+      const s = new Memory();
+      s.setItem('music-box:mine', JSON.stringify([music('朝')]));
+      const settings = { song: 'm:朝', edits: { elise: 1, 'm:朝': 2 }, a: 3 };
+      ok(importSaved(s, '/', file({ 'music-box': { settings, ...extra } })));
+      expect(JSON.parse(s.getItem('settings:/music-box/') ?? '')).toEqual({ edits: { elise: 1 }, a: 3 });
+    }
+  });
   it('ブラウザの一覧が壊れているときは、ファイルとは別の理由にして上書きしない', () => {
     const s = new Memory();
     s.setItem('music-box:mine', '{bad');

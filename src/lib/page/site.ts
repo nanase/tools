@@ -83,6 +83,10 @@ function initTheme(): void {
     else delete root.dataset.theme;
     sync();
   };
+  /* 「戻る」で復元されたページは、離れている間に変わった配色を読み直す */
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) reloadTheme();
+  });
   sync();
 }
 

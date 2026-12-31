@@ -116,19 +116,22 @@ function renamed(key: SongKey, name: string, existing: readonly Record<string, u
 /**
  * 読み込む設定の中の曲名を、読み込んだ後の名前に合わせる。設定は、開いている曲や編集中の内容を曲名で指すので、
  * 別名を付けた曲や追加しなかった曲の分をそのまま入れると、同じ名前の別の曲に付く。
- * names はファイルの中の曲名から保存した曲名への対応で、追加しなかった曲は null
+ * names はファイルの中の曲名から保存した曲名への対応で、追加しなかった曲は null。
+ * current は読み込む前からブラウザにある曲名
  */
 function renameInSettings(
   id: string,
   settings: Record<string, unknown>,
   names: ReadonlyMap<string, string | null>,
+  current: ReadonlySet<string>,
 ): Record<string, unknown> {
   const out = { ...settings };
   if (id === 'music-box') {
-    /* 保存した曲は「m:名前」で指す */
+    /* 保存した曲は「m:名前」で指す。ファイルの一覧にない曲は、手元の同名の曲に付かないよう除く */
     const move = (k: string): string | null => {
-      const to = k.startsWith('m:') ? names.get(k.slice(2)) : undefined;
-      return to === undefined ? k : to === null ? null : `m:${to}`;
+      if (!k.startsWith('m:')) return k;
+      const to = names.get(k.slice(2));
+      return to ? `m:${to}` : null;
     };
     if (typeof out.song === 'string') {
       const to = move(out.song);
@@ -145,14 +148,38 @@ function renameInSettings(
       else delete out.edits;
     }
   }
-  const [field, name] =
-      id === 'chord-progression' ? ['song2', 'name'] : id === 'rhythm-machine' ? ['song', 'title'] : [],
+  /*
+   * コード進行とリズムマシンは、開いている曲の名前がそのまま保存先になる。対応する曲がなければ名前を空にして、
+   * 手元の同名の曲を置き換えないようにする。まだ保存していない曲の名前は、手元の曲と重ならなければ残す
+   */
+  const [key, field, name] =
+      id === 'chord-progression'
+        ? (['chord-progression:saved2', 'song2', 'name'] as const)
+        : id === 'rhythm-machine'
+          ? (['rhythm-machine:mine', 'song', 'title'] as const)
+          : [],
     song = field && out[field];
-  if (field && name && object(song) && typeof song[name] === 'string') {
-    const to = names.get(song[name]);
+  if (key && object(song) && typeof song[name] === 'string') {
+    const from = cleanName(key, song[name]),
+      to = names.get(from);
     if (to) out[field] = { ...song, [name]: to };
+    else if (to === null || current.has(from)) out[field] = { ...song, [name]: '' };
   }
   return out;
+}
+/** ページに保存してある曲の名前。一覧が壊れていれば空 */
+function savedNames(storage: Storage, id: string): Set<string> {
+  const key = SONG_KEYS.find((k) => EXTRA_KEYS[k] === id);
+  try {
+    const list: unknown = JSON.parse((key && storage.getItem(key)) || '[]');
+    return new Set(
+      key && Array.isArray(list)
+        ? list.flatMap((x) => (object(x) && typeof x.name === 'string' ? [cleanName(key, x.name)] : []))
+        : [],
+    );
+  } catch {
+    return new Set();
+  }
 }
 function settingsId(key: string, base: string): string | null {
   const prefix = `settings:${base}`;
@@ -442,7 +469,12 @@ function planImport(storage: Storage, base: string, text: string, opts: Options)
         }
         if (summary.added) changes.push({ key: name, value: JSON.stringify(merged), page: id });
       }
-      if (settings) changes.push({ key, value: JSON.stringify(renameInSettings(id, settings, names)), page: id });
+      if (settings)
+        changes.push({
+          key,
+          value: JSON.stringify(renameInSettings(id, settings, names, savedNames(storage, id))),
+          page: id,
+        });
       if (importedSetting) report.settingsImported++;
     }
     if (!opts.pages && own(input, 'theme')) {
