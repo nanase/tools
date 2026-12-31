@@ -182,7 +182,8 @@ describe('検索結果に使わない部分', () => {
       if (page.startsWith('gallery/')) continue;
       const h = markup(source);
       expect(h, page).toMatch(/<div\b[^>]*\bid="menu"[^>]*\bdata-nosnippet\b/);
-      expect(h, page).toMatch(/<div\b[^>]*\bdata-nosnippet\b[^>]*\bid="shr"/);
+      // サイトの設定には共有のメニューを置かない
+      if (page !== 'settings') expect(h, page).toMatch(/<div\b[^>]*\bdata-nosnippet\b[^>]*\bid="shr"/);
       expect(h, page).toMatch(/<footer\b[^>]*>\s*<div\b[^>]*\bdata-nosnippet\b/);
       if (page === 'index') {
         expect(h).toMatch(/<div\b[^>]*\bdata-nosnippet\b[^>]*\bclass="toc-g/);
