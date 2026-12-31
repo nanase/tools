@@ -54,17 +54,17 @@ const btns = choices.map(([v, l, t]) => ({ v: String(v), l, t, on: String(v) ===
 const chips = layout === 'chips';
 ---
 <div class:list={['prow', 'chr', chips || wide ? 'wide' : 'segr', { long }, cls]} id={`p-${k}`} data-nm={nm ?? name}>
-  <div class:list={['c-sym', symClass]} aria-hidden="true" set:html={sym} />
-  <div class="c-name"><span class="pn" id={nid}>{nm && <span class="sr">{nm} </span>}{name}</span>{msg && chips && <span class="nt" aria-hidden="true"></span>}<p class="desc tip" id={tid} role="tooltip" hidden>{sub}</p><slot name="help" /></div>
+  <div data-nosnippet class:list={['c-sym', symClass]} aria-hidden="true" set:html={sym} />
+  <div class="c-name"><span data-nosnippet class="pn" id={nid}>{nm && <span class="sr">{nm} </span>}{name}</span>{msg && chips && <span class="nt" aria-hidden="true"></span>}<p class="desc tip" id={tid} role="tooltip" hidden>{sub}</p><slot name="help" /></div>
   {!chips && (
-    <div class="c-val">{msg && <span class="nt" aria-hidden="true"></span>}<Seg labelledby={nid} describedby={tid} choices={choices} value={value} /><p class="c-off" aria-live="polite"></p></div>
+    <div data-nosnippet class="c-val">{msg && <span class="nt" aria-hidden="true"></span>}<Seg labelledby={nid} describedby={tid} choices={choices} value={value} /><p class="c-off" aria-live="polite"></p></div>
   )}
   <RowReset label={`${name}を既定値に戻す`} />
   {(msg || chips) && (
     <div class="c-sub">
       {msg && <p class="msg" aria-live="polite"></p>}
       {chips && (
-        <div class="chips" role="group" aria-labelledby={nid} aria-describedby={tid}>
+        <div data-nosnippet class="chips" role="group" aria-labelledby={nid} aria-describedby={tid}>
           {btns.map((b) => <button type="button" class="chip" data-v={b.v} aria-pressed={b.on ? 'true' : 'false'} title={b.t}>{b.l}</button>)}
         </div>
       )}

@@ -27,7 +27,7 @@ const keys = Array.from({ length: count }, (_, i) => {
   return k;
 });
 ---
-<div class="kbar">
+<div class="kbar" data-nosnippet>
   <div class="seg kb-oct" role="group" aria-label="鍵盤のオクターブ">
     <button type="button" id="octDn" aria-label="1 オクターブ下へ" title="1 オクターブ下へ"><svg viewBox="0 0 6 10" aria-hidden="true"><path d="M5.25 .5L.75 5l4.5 4.5" /></svg></button><button type="button" id="octUp" aria-label="1 オクターブ上へ" title="1 オクターブ上へ"><svg viewBox="0 0 6 10" aria-hidden="true"><path d="M.75 .5L5.25 5l-4.5 4.5" /></svg></button>
   </div>
@@ -35,7 +35,7 @@ const keys = Array.from({ length: count }, (_, i) => {
   <slot />
   <span class="kb-now"><b id="kb-note"></b><span id="kb-hz"></span></span>
 </div>
-<div class="kb" id="kb" role="group" aria-label={label}>
+<div data-nosnippet class="kb" id="kb" role="group" aria-label={label}>
   {keys.filter((k) => !k.black).map((k) => <button type="button" class="kk w" data-i={k.i} style={`left:${k.left.toFixed(3)}%;width:${W.toFixed(3)}%`} aria-pressed="false"><span></span></button>)}
   {keys.filter((k) => k.black).map((k) => <button type="button" class="kk b" data-i={k.i} style={`left:${k.left.toFixed(3)}%;width:${BW.toFixed(3)}%`} aria-pressed="false"></button>)}
 </div>

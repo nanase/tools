@@ -28,5 +28,5 @@ const { title, noReset, share } = Astro.props;
   </div>
   <p class="desc" id="desc" role="tooltip" hidden><slot /></p>
   <ShareMenu {...share} />
-  {!noReset && <div class="tpop rstq" id="rstq" popover="auto" tabindex="-1" autofocus role="dialog" aria-labelledby="rstq-t"><p id="rstq-t">本当にリセットしますか？</p><button type="button">リセット</button></div>}
+  {!noReset && <div data-nosnippet class="tpop rstq" id="rstq" popover="auto" tabindex="-1" autofocus role="dialog" aria-labelledby="rstq-t"><p id="rstq-t">本当にリセットしますか？</p><button type="button">リセット</button></div>}
 </div>

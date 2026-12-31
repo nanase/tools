@@ -34,7 +34,7 @@ const btns = choices.map(([v, l, t]) => ({
 ---
 {/* 属性の並びを手書きのときと同じに保つため、タグを変数にせず 2 つに分けて書く（変数のタグでは class が末尾へ移る） */}
 {Tag === 'span' ? (
-  <span class:list={['seg', cls]} id={id} role="group" aria-label={label} aria-labelledby={labelledby} aria-describedby={describedby} data-nosave={nosave ? '' : undefined} hidden={hidden}>{btns.map((b) => <button type="button" data-v={b.v} aria-pressed={b.on ? 'true' : 'false'} title={b.t}>{b.l}</button>)}</span>
+  <span data-nosnippet class:list={['seg', cls]} id={id} role="group" aria-label={label} aria-labelledby={labelledby} aria-describedby={describedby} data-nosave={nosave ? '' : undefined} hidden={hidden}>{btns.map((b) => <button type="button" data-v={b.v} aria-pressed={b.on ? 'true' : 'false'} title={b.t}>{b.l}</button>)}</span>
 ) : (
-  <div class:list={['seg', cls]} id={id} role="group" aria-label={label} aria-labelledby={labelledby} aria-describedby={describedby} data-nosave={nosave ? '' : undefined} hidden={hidden}>{btns.map((b) => <button type="button" data-v={b.v} aria-pressed={b.on ? 'true' : 'false'} title={b.t}>{b.l}</button>)}</div>
+  <div data-nosnippet class:list={['seg', cls]} id={id} role="group" aria-label={label} aria-labelledby={labelledby} aria-describedby={describedby} data-nosave={nosave ? '' : undefined} hidden={hidden}>{btns.map((b) => <button type="button" data-v={b.v} aria-pressed={b.on ? 'true' : 'false'} title={b.t}>{b.l}</button>)}</div>
 )}
