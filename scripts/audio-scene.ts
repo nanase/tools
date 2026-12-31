@@ -1,3 +1,4 @@
+import { BASE } from '../src/data/redirects';
 /**
  * ヘッドレスのブラウザ（CDP）でページを開き、scripts/loudness-scenes.ts の場面を再生する。
  * scripts/loudness.ts と scripts/audio-golden.ts が使う
@@ -82,7 +83,7 @@ export async function playScene(
   await tab.send('Page.enable');
   if (opt.timezone) await tab.send('Emulation.setTimezoneOverride', { timezoneId: opt.timezone });
   for (const source of init) await tab.send('Page.addScriptToEvaluateOnNewDocument', { source });
-  await tab.send('Page.navigate', { url: `${base}/tools/${sc.page ?? name}/` });
+  await tab.send('Page.navigate', { url: `${base}${BASE}${sc.page ?? name}/` });
   await sleep(5000);
   if (sc.js) await tab.run(sc.js);
   if (sc.press) await press(tab);

@@ -229,7 +229,7 @@ export function ogHtml(t: Tool, [a, b]: Hues, site: string): string {
   const vars = `--line1:${HUES[a].line};--glow1:${HUES[a].glow};--line2:${HUES[b].line};--glow2:${HUES[b].glow}`;
   return `<!doctype html><!-- ${VERSION} --><html lang="ja"><meta charset="utf-8"><link rel="stylesheet" href="${FONT}">
 <style>${artCss(site, SCALE, LAYOUT + frames)}\n${LAYOUT}</style>
-<div class="og" style="${vars}"><div class="text"><div class="brand">${LOGO}<span>Tools + Simulators<small>nanase.cc / tools</small></span></div><h1${breaks ? ` data-breaks="${breaks.join('|')}"` : ''}>${esc(t.t)}</h1>${textHtml(t)}</div>
+<div class="og" style="${vars}"><div class="text"><div class="brand">${LOGO}<span>Tools + Simulators<small>tools.nanase.cc</small></span></div><h1${breaks ? ` data-breaks="${breaks.join('|')}"` : ''}>${esc(t.t)}</h1>${textHtml(t)}</div>
 <div class="frames">${frames}</div></div></html>`;
 }
 

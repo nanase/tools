@@ -2,7 +2,7 @@
 
 電子回路の計算と、楽器・光学・天文のシミュレーションができるツール集です。
 
-<https://nanase.cc/tools/>
+<https://tools.nanase.cc/>
 
 ## 動かし方
 
@@ -14,7 +14,7 @@ bun install
 bun run dev
 ```
 
-<http://localhost:4321/tools/> で開きます。ほかのコマンドと公開のしくみは [DEVELOPMENT.md](DEVELOPMENT.md) にあります。
+<http://localhost:4321/> で開きます。ほかのコマンドと公開のしくみは [DEVELOPMENT.md](DEVELOPMENT.md) にあります。
 
 ## ライセンス
 

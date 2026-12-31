@@ -3,7 +3,7 @@ import type { ParamDef } from '@lib/ui/param-def';
 import type { Mode } from './encode';
 import type { Ecc } from './spec';
 
-export const TEXT0 = 'https://nanase.cc/tools/qr-code/';
+export const TEXT0 = 'https://tools.nanase.cc/qr-code/';
 /** 文字列の長さの上限（バージョン 40 の数字モードの容量を少し超える程度） */
 export const MAX_LEN = 8000;
 

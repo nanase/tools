@@ -15,6 +15,7 @@
  * - data-shift="ok" を付けた要素の中（入力した文字の長さで決まる欄、切り替えで中身ごと入れ替わる表など。付けるときは理由をコメントに書く）
  */
 import { readdirSync } from 'node:fs';
+import { BASE } from '../src/data/redirects';
 import { launchHeadless } from './headless';
 import { cdp, openSocket } from './lib/cdp';
 import { needDevServer } from './lib/cli';
@@ -271,7 +272,7 @@ async function audit(tab: Awaited<ReturnType<typeof openTab>>, page: string): Pr
     await sleep(ms);
     recs.push(...((await tab.run<Rec[]>(`__ls.diff(${JSON.stringify(a)}, '${trig}')`)) ?? []));
   };
-  await tab.send('Page.navigate', { url: `${base}/tools/${page}/` });
+  await tab.send('Page.navigate', { url: `${base}${BASE}${page}/` });
   await sleep(4000);
   await tab.run('__ls.openAll()');
   await sleep(1500);

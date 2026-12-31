@@ -6,7 +6,7 @@ Astro と TypeScript で作っています。UI のフレームワークは使�
 
 | コマンド | 内容 |
 | --- | --- |
-| `bun run dev` | 開発サーバを起動する（<http://localhost:4321/tools/>） |
+| `bun run dev` | 開発サーバを起動する（<http://localhost:4321/>） |
 | `bun run build` | `dist/` へビルドする |
 | `bun run preview` | ビルド結果をブラウザで確認する |
 | `bun run check` | 型を検査する（astro check） |
@@ -1072,7 +1072,7 @@ bun run shot-diff --scheme light,dark --state 既定,開,メニュー
   - ページは 5 つ: `parts`（汎用の部品）・`parts/instrument`（楽器のパネル）・`parts/input`（音声入力のパネル）・`parts/player`（再生・日時・観測地）・`parts/circuit`（立体の回路図）
   - 決まった `id` の部品は 1 ページに 1 つしか置けないので、ページを分けている
 - 表示される場所
-  - 開発サーバ（`bun run dev`）では `/tools/parts/` に表示される
+  - 開発サーバ（`bun run dev`）では `/parts/` に表示される
   - ビルドには、環境変数 `TOOLS_GALLERY=1` のときだけ含まれる。サイトマップには入れない
   - 追加しているのは [scripts/gallery.ts](scripts/gallery.ts)（Astro のインテグレーション）
 - 動き
