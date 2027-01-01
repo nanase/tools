@@ -1,0 +1,137 @@
+.drm-fig .ph{height:auto;min-height:40px}
+.drm-stage{position:relative;height:560px;overflow:hidden;background:radial-gradient(80% 80% at 50% 25%,#383c44 0,#1c1e23 52%,#0b0c0e 100%)}
+.drm-stage canvas,.drm-face{position:absolute;inset:0;display:block;width:100%;height:100%}
+.drm-stage.nogl>canvas{visibility:hidden}
+.drm-face{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.drm-face:focus-visible{outline:2px solid var(--vf-ink);outline-offset:-4px}
+.drm-busy{position:absolute;inset:45% 14px auto;margin:0;text-align:center;color:var(--vf-msg-ink);pointer-events:none}
+.drm-tab{margin-top:10px}
+.drm-beat{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin-top:12px}
+.drm-beat .tg{height:44px;padding:0 16px;justify-content:center;font-weight:700;white-space:nowrap}
+.drm-kind>button,.drm-kind>.selbox select{height:44px}
+.drm-kind>button{width:44px}
+.drm-auto{grid-column:1/-1}
+#drm-fill>.led{background:var(--led-off);box-shadow:inset 0 1px 1px var(--well),0 0 0 2px color-mix(in srgb,var(--led-off) 35%,transparent)}
+#drm-fill>.led.half{background:none;box-shadow:inset 0 0 0 2px var(--accent);animation:drm-wait .5s steps(2,jump-none) infinite alternate}
+#drm-fill>.led.on{background:var(--accent);box-shadow:0 0 6px var(--accent),0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
+.drm-fw{position:relative;display:grid;min-width:0}
+.drm-fw .drm-key{position:absolute;right:10px;top:10px;width:48px;height:22px;font-size:12px;line-height:20px;pointer-events:none}
+@keyframes drm-wait{from{opacity:1}to{opacity:.25}}
+@media (prefers-reduced-motion:reduce){#drm-fill>.led.half{animation:none}}
+/* 映像の中のキーの表示。マウスのある端末だけに出す */
+.drm-caps{position:absolute;inset:0;overflow:hidden;pointer-events:none;visibility:hidden}
+.drm-caps svg{position:absolute;inset:0;width:100%;height:100%}
+.drm-caps line{stroke:#f4f5f2;stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 1.5px #000)}
+.drm-caps span{position:absolute;left:0;top:0;display:flex;gap:4px}
+.drm-caps .drm-up{flex-direction:column;gap:7px}
+.drm-key{display:none;box-sizing:border-box;width:26px;height:26px;border:1px solid #14171a;border-radius:4px;background:#f4f5f2;color:#14171a;box-shadow:0 3px 0 #8d959a,0 3px 0 1px #14171a;text-align:center;font:700 15px/24px var(--mono)}
+.drm-key.drm-down{background:#f2c230;box-shadow:0 0 0 1px #14171a;translate:0 3px}
+.drm-small .drm-key{width:22px;height:22px;font-size:13px;line-height:20px}
+.drm-key[data-key="Space"]{width:60px;font-size:13px}
+.drm-small [data-key="Space"]{width:50px;font-size:11px}
+@media (hover:hover) and (pointer:fine){.drm-far .drm-caps{visibility:visible}.drm-key{display:block}.drm-fw .tg{padding:0 66px 0 12px}.drm-key[hidden]{display:none}}
+@media (--max-620){
+  .drm-stage{height:440px}
+  :is(.drm-tab,.drm-auto) .seg button{min-height:44px}
+  .drm-beat{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .drm-kind{grid-column:1/-1;order:-1}
+}
+@media (--pc){.drm-beat{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}.drm-auto{grid-column:auto;padding-left:16px}.drm-tab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}}
+.drm-stage [hidden],.drm-low [hidden]{display:none}
+.drm-top{position:absolute;left:12px;top:12px;display:grid;justify-items:start;gap:6px;pointer-events:none}
+.drm-top p{margin:0;padding:3px 10px;border-radius:5px;background:var(--vf-veil-2);color:var(--vf-tag-ink);font:600 13px/1.6 var(--sans)}
+.drm-time{display:flex;gap:8px;font-variant-numeric:tabular-nums}
+.drm-time b{font-size:14px;font-weight:700}
+.drm-leg{display:flex;gap:12px}
+.drm-leg span{display:flex;align-items:center;gap:6px}
+.drm-leg i{width:12px;height:12px;border-radius:50%;background:#ff8a4c}
+.drm-leg span+span i{background:#4da3ee}
+.drm-stage .drm-pause{position:absolute;right:12px;top:12px;height:44px;min-width:96px;justify-content:center;color-scheme:dark;background:var(--vf-shade);color:var(--vf-ink);border-color:var(--vf-edge-2)}
+.drm-marks{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.drm-mark{position:absolute;left:-22px;top:-22px;width:44px;height:44px;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer;touch-action:manipulation}
+.drm-mark i{position:absolute;inset:12px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 2px rgb(0 0 0/.55),inset 0 0 0 1px rgb(0 0 0/.4)}
+.drm-mark b{font-weight:700}
+.drm-mark .drm-key{margin:3px 0 6px -2px}
+.drm-mark:hover i{background:rgb(255 255 255/.45)}
+.drm-mark span{position:absolute;left:22px;top:22px;display:flex;align-items:center;gap:8px;padding:2px 8px;border-radius:5px;background:var(--vf-veil-2);color:var(--vf-tag-ink);font:700 13px/1.6 var(--sans);white-space:nowrap}
+.drm-cmp{position:absolute;left:12px;bottom:12px;display:grid;grid-template-columns:repeat(2,auto);gap:6px 8px}
+.drm-cmp p{grid-column:1/-1;justify-self:start;margin:0;padding:3px 10px;border-radius:5px;background:var(--vf-veil-2);color:var(--vf-tag-ink);font:700 13px/1.6 var(--sans)}
+.drm-cmp button{display:grid;justify-items:center;min-width:112px;padding:8px;border:2px solid var(--vf-edge-2);border-radius:6px;background:rgb(14 16 19 / .88);color:var(--vf-tag-ink);font:600 13px/1.4 var(--sans);cursor:pointer;touch-action:manipulation}
+.drm-cmp button[aria-pressed="true"]{border-color:#f2c230}
+.drm-stage .drm-cmp canvas{position:static;width:96px;height:96px;margin-bottom:4px;border-radius:50%}
+.drm-low{display:flex;flex-direction:column}
+.drm-low.drm-vib .drm-set{order:-1}
+.drm-set{margin-top:16px}
+.drm-sh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;margin-bottom:6px}
+.drm-sh h3{margin:0;font-size:14px}
+#p-kit{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+#p-kit button{position:relative;min-height:44px;padding:0 2px;isolation:isolate}
+/* 鳴った楽器の光。ボタンの文字の下に重ねる */
+#p-kit i{position:absolute;inset:0;z-index:-1;border-radius:5px;background:color-mix(in srgb,var(--ch1) 65%,transparent);box-shadow:inset 0 0 0 2px var(--ch1);opacity:0}
+.drm-mod::after{content:"";position:absolute;right:6px;top:6px;width:6px;height:6px;border-radius:50%;background:var(--ch1)}
+.drm-rows{display:contents}
+.drm-rows[hidden]{display:none}
+@media (--max-620){
+  .drm-top{left:8px;top:8px}
+  .drm-since{display:none}
+  .drm-stage .drm-pause{right:8px;top:8px;min-width:84px;padding:0 8px}
+  .drm-cmp{left:8px;right:8px;bottom:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .drm-cmp button{grid-template-columns:44px minmax(0,1fr);align-items:center;justify-items:start;gap:0 8px;min-width:0;padding:4px 8px;text-align:left}
+  .drm-stage .drm-cmp canvas{grid-row:1/3;width:44px;height:44px;margin:0}
+  .drm-cmp b{align-self:end}
+  .drm-cmp button span{align-self:start}
+  #p-kit{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #p-kit button{font-size:12px}
+  /* 初期値に戻すボタンが出ても高さが変わらないように、2 行分の高さを空けておく */
+  .drm-sh{min-height:44px}
+  .drm-sh h3{white-space:nowrap}
+  .drm-sh .tg{height:auto;min-height:36px;padding:3px 8px;font-size:12px;line-height:1.3;white-space:normal;word-break:keep-all}
+}
+/* 幅 320 px 前後では、語の途中で折り返さないように、開き具合のボタンの幅を文字数に合わせ、楽器の名前の字間を詰める */
+@media (max-width:374px){
+  .drm-leg{flex-direction:column;gap:0}
+  .drm-cmp button{gap:0 6px;padding:4px}
+  .drm-cmp button span{white-space:nowrap}
+  .drm-tab .long .seg{display:flex}
+  .drm-tab .long .seg button{flex:auto;padding:0 2px}
+  #p-kit button{padding:0;letter-spacing:-.05em}
+}
+/* ---------- しくみの図 ---------- */
+.drm-how svg{max-width:228px}
+.drm-how :is(.drm-ln,.drm-skin,.drm-shell,.drm-brass,.drm-wood,.drm-wire,.drm-spark,.drm-a,.drm-b,.drm-ring){fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.drm-how .drm-ring{stroke-width:2.2}
+.drm-how .drm-face-bg{fill:var(--surface)}
+.drm-how .drm-up{fill:#f0803c;opacity:.42}
+.drm-how .drm-dn{fill:#3d94e0;opacity:.42}
+.drm-how .drm-spot{fill:var(--surface);stroke:var(--ink);stroke-width:1.6}
+.drm-how .drm-skin{stroke:var(--ink);stroke-width:4;vector-effect:non-scaling-stroke}
+.drm-how .drm-shell{stroke:#b8323e;stroke-width:5;stroke-linecap:butt}
+.drm-how .drm-air{fill:var(--ch2)}
+.drm-how .drm-wood{stroke:#c08a4c;stroke-width:4}
+.drm-how .drm-tip{fill:#c08a4c}
+.drm-how .drm-wire{stroke:var(--ink-2);stroke-width:2}
+.drm-how .drm-spark{stroke:var(--ch1);stroke-width:2}
+.drm-how .drm-brass{stroke:#c79643;stroke-width:3.4}
+.drm-how :is(.drm-a,.drm-b){stroke:var(--ch1);stroke-width:2.6;stroke-dasharray:1}
+.drm-how .drm-b{stroke:var(--ch2)}
+.drm-how .drm-tx{fill:var(--ink);font:600 9.5px var(--sans);text-anchor:middle}
+.drm-how .drm-tight{letter-spacing:-.04em}
+.drm-k-odd{opacity:0}
+.drm-k-even{--how-k:drm-k-even;--how-e:linear}
+.drm-k-odd{--how-k:drm-k-odd;--how-e:linear}
+.drm-k-draw{--how-k:drm-k-draw}
+.drm-k-hit{transform:rotate(14deg);--how-k:drm-k-hit;--how-e:linear}
+.drm-k-top{--how-k:drm-k-top;--how-e:linear}
+.drm-k-bottom{--how-k:drm-k-bottom;--how-e:linear}
+.drm-k-air{--how-k:drm-k-air;--how-e:linear}
+.drm-k-shiver{--how-k:drm-k-shiver;--how-e:linear}
+.drm-k-bounce{--how-k:drm-k-bounce;--how-e:linear}
+@keyframes drm-k-even{0%{opacity:1}8.125%{opacity:0}16.25%{opacity:1}24.38%{opacity:0}32.5%{opacity:1}40.62%{opacity:0}48.75%{opacity:1}56.88%{opacity:0}65%{opacity:1}100%{opacity:1}}
+@keyframes drm-k-odd{0%{opacity:0}8.125%{opacity:1}16.25%{opacity:0}24.38%{opacity:1}32.5%{opacity:0}40.62%{opacity:1}48.75%{opacity:0}56.88%{opacity:1}65%{opacity:0}100%{opacity:0}}
+@keyframes drm-k-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes drm-k-hit{0%{transform:rotate(14deg)}8%{transform:none}18%,100%{transform:rotate(14deg)}}
+@keyframes drm-k-top{0%{transform:scaleY(0)}8%{transform:scaleY(0)}9.781%{transform:scaleY(0.60)}11.56%{transform:scaleY(0.96)}13.34%{transform:scaleY(0.94)}15.12%{transform:scaleY(0.56)}16.91%{transform:scaleY(-0.05)}18.69%{transform:scaleY(-0.63)}20.47%{transform:scaleY(-0.97)}22.25%{transform:scaleY(-0.92)}24.03%{transform:scaleY(-0.51)}25.81%{transform:scaleY(0.10)}27.59%{transform:scaleY(0.67)}29.38%{transform:scaleY(0.98)}31.16%{transform:scaleY(0.90)}32.94%{transform:scaleY(0.47)}34.72%{transform:scaleY(-0.15)}36.5%{transform:scaleY(-0.71)}38.28%{transform:scaleY(-0.99)}40.06%{transform:scaleY(-0.88)}41.84%{transform:scaleY(-0.43)}43.62%{transform:scaleY(0.20)}45.41%{transform:scaleY(0.74)}47.19%{transform:scaleY(1.00)}48.97%{transform:scaleY(0.86)}50.75%{transform:scaleY(0.38)}52.53%{transform:scaleY(-0.24)}54.31%{transform:scaleY(-0.77)}56.09%{transform:scaleY(-1.00)}57.88%{transform:scaleY(-0.83)}59.66%{transform:scaleY(-0.34)}61.44%{transform:scaleY(0.29)}63.22%{transform:scaleY(0.80)}65%{transform:scaleY(1.00)}100%{transform:scaleY(1)}}
+@keyframes drm-k-bottom{0%{transform:scaleY(0)}13%{transform:scaleY(0)}14.62%{transform:scaleY(0.60)}16.25%{transform:scaleY(0.96)}17.88%{transform:scaleY(0.94)}19.5%{transform:scaleY(0.56)}21.12%{transform:scaleY(-0.05)}22.75%{transform:scaleY(-0.63)}24.38%{transform:scaleY(-0.97)}26%{transform:scaleY(-0.92)}27.62%{transform:scaleY(-0.51)}29.25%{transform:scaleY(0.10)}30.88%{transform:scaleY(0.67)}32.5%{transform:scaleY(0.98)}34.12%{transform:scaleY(0.90)}35.75%{transform:scaleY(0.47)}37.38%{transform:scaleY(-0.15)}39%{transform:scaleY(-0.71)}40.62%{transform:scaleY(-0.99)}42.25%{transform:scaleY(-0.88)}43.88%{transform:scaleY(-0.43)}45.5%{transform:scaleY(0.20)}47.12%{transform:scaleY(0.74)}48.75%{transform:scaleY(1.00)}50.38%{transform:scaleY(0.86)}52%{transform:scaleY(0.38)}53.62%{transform:scaleY(-0.24)}55.25%{transform:scaleY(-0.77)}56.88%{transform:scaleY(-1.00)}58.5%{transform:scaleY(-0.83)}60.12%{transform:scaleY(-0.34)}61.75%{transform:scaleY(0.29)}63.38%{transform:scaleY(0.80)}65%{transform:scaleY(1.00)}100%{transform:scaleY(1)}}
+@keyframes drm-k-air{0%{transform:none}8%{transform:none}9.781%{transform:translateY(1.4px)}11.56%{transform:translateY(2.3px)}13.34%{transform:translateY(2.3px)}15.12%{transform:translateY(1.3px)}16.91%{transform:translateY(-0.1px)}18.69%{transform:translateY(-1.5px)}20.47%{transform:translateY(-2.3px)}22.25%{transform:translateY(-2.2px)}24.03%{transform:translateY(-1.2px)}25.81%{transform:translateY(0.2px)}27.59%{transform:translateY(1.6px)}29.38%{transform:translateY(2.4px)}31.16%{transform:translateY(2.2px)}32.94%{transform:translateY(1.1px)}34.72%{transform:translateY(-0.4px)}36.5%{transform:translateY(-1.7px)}38.28%{transform:translateY(-2.4px)}40.06%{transform:translateY(-2.1px)}41.84%{transform:translateY(-1.0px)}43.62%{transform:translateY(0.5px)}45.41%{transform:translateY(1.8px)}47.19%{transform:translateY(2.4px)}48.97%{transform:translateY(2.1px)}50.75%{transform:translateY(0.9px)}52.53%{transform:translateY(-0.6px)}54.31%{transform:translateY(-1.9px)}56.09%{transform:translateY(-2.4px)}57.88%{transform:translateY(-2.0px)}59.66%{transform:translateY(-0.8px)}61.44%{transform:translateY(0.7px)}63.22%{transform:translateY(1.9px)}65%{transform:translateY(0.0px)}100%{transform:none}}
+@keyframes drm-k-shiver{0%{transform:scaleY(1.00)}1.625%{transform:scaleY(0.71)}3.25%{transform:scaleY(0.00)}4.875%{transform:scaleY(-0.71)}6.5%{transform:scaleY(-1.00)}8.125%{transform:scaleY(-0.71)}9.75%{transform:scaleY(-0.00)}11.38%{transform:scaleY(0.71)}13%{transform:scaleY(1.00)}14.62%{transform:scaleY(0.71)}16.25%{transform:scaleY(0.00)}17.88%{transform:scaleY(-0.71)}19.5%{transform:scaleY(-1.00)}21.12%{transform:scaleY(-0.71)}22.75%{transform:scaleY(-0.00)}24.38%{transform:scaleY(0.71)}26%{transform:scaleY(1.00)}27.62%{transform:scaleY(0.71)}29.25%{transform:scaleY(0.00)}30.88%{transform:scaleY(-0.71)}32.5%{transform:scaleY(-1.00)}34.12%{transform:scaleY(-0.71)}35.75%{transform:scaleY(0.00)}37.38%{transform:scaleY(0.71)}39%{transform:scaleY(1.00)}40.62%{transform:scaleY(0.71)}42.25%{transform:scaleY(-0.00)}43.88%{transform:scaleY(-0.71)}45.5%{transform:scaleY(-1.00)}47.12%{transform:scaleY(-0.71)}48.75%{transform:scaleY(-0.00)}50.38%{transform:scaleY(0.71)}52%{transform:scaleY(1.00)}53.62%{transform:scaleY(0.71)}55.25%{transform:scaleY(0.00)}56.88%{transform:scaleY(-0.71)}58.5%{transform:scaleY(-1.00)}60.12%{transform:scaleY(-0.71)}61.75%{transform:scaleY(-0.00)}63.38%{transform:scaleY(0.71)}65%{transform:scaleY(1.00)}100%{transform:scaleY(1)}}
+@keyframes drm-k-bounce{0%{transform:translateY(0.0px)}1.625%{transform:translateY(3.9px)}3.25%{transform:translateY(6.8px)}4.875%{transform:translateY(8.4px)}6.5%{transform:translateY(9.0px)}8.125%{transform:translateY(8.4px)}9.75%{transform:translateY(6.8px)}11.38%{transform:translateY(3.9px)}13%{transform:translateY(0.0px)}14.62%{transform:translateY(3.9px)}16.25%{transform:translateY(6.8px)}17.88%{transform:translateY(8.4px)}19.5%{transform:translateY(9.0px)}21.12%{transform:translateY(8.4px)}22.75%{transform:translateY(6.8px)}24.38%{transform:translateY(3.9px)}26%{transform:translateY(0.0px)}27.62%{transform:translateY(3.9px)}29.25%{transform:translateY(6.8px)}30.88%{transform:translateY(8.4px)}32.5%{transform:translateY(9.0px)}34.12%{transform:translateY(8.4px)}35.75%{transform:translateY(6.8px)}37.38%{transform:translateY(3.9px)}39%{transform:translateY(0.0px)}40.62%{transform:translateY(3.9px)}42.25%{transform:translateY(6.8px)}43.88%{transform:translateY(8.4px)}45.5%{transform:translateY(9.0px)}47.12%{transform:translateY(8.4px)}48.75%{transform:translateY(6.8px)}50.38%{transform:translateY(3.9px)}52%{transform:translateY(0.0px)}53.62%{transform:translateY(3.9px)}55.25%{transform:translateY(6.8px)}56.88%{transform:translateY(8.4px)}58.5%{transform:translateY(9.0px)}60.12%{transform:translateY(8.4px)}61.75%{transform:translateY(6.8px)}63.38%{transform:translateY(3.9px)}65%{transform:translateY(0.0px)}100%{transform:none}}

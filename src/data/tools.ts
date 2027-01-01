@@ -481,7 +481,7 @@ const LIST = [
     t: 'リズムマシン',
     d: 'ドラムのパターンを作り小節に並べて鳴らします',
     ic: 'rm',
-    r: ['chord-progression', 'fm-synthesizer', 'noise', 'electric-guitar'],
+    r: ['chord-progression', 'fm-synthesizer', 'drum-kit', 'electric-guitar'],
     k: 'rhythm machine drum machine リズムボックス rhythm box ドラムマシン シーケンサ sequencer ステップシーケンサ step sequencer 打ち込み ビート beat パターン pattern 小節 フィル fill クラッシュ crash シンバル cymbal ライド ride ハイハット hi-hat スネア snare バスドラム キック kick bass drum タム tom フロアタム floor tom リムショット rim shot クラップ clap ハンドクラップ カウベル cowbell タンバリン tambourine 8 ビート 16 ビート 4 つ打ち シャッフル shuffle ボサノヴァ ボサノバ bossa nova ワルツ waltz ファンク funk レゲエ reggae サンバ samba ハーフタイム half time ブレイクビーツ breakbeat マーチ march ロック rock 6/8 バラード ballad ディスコ disco ドラムンベース drum and bass ヒップホップ hip hop トラップ trap スウィング swing ジャズ jazz トレインビート train beat カントリー country クラーベ clave ソン son アフロビート afrobeat ポルカ polka 5 拍子 5/4 変拍子 3 連符 triplet ベロシティ velocity 自分のリズム 保存 テンポ tempo bpm ドラム drums オーディオ audio',
   },
   {
@@ -648,7 +648,7 @@ const LIST = [
     t: '木琴と鉄琴',
     d: '板の材料と形と叩く場所で変わる音のしくみを確かめます',
     ic: 'xy',
-    r: ['music-box', 'piano', 'tubular-bells', 'suikinkutsu'],
+    r: ['drum-kit', 'piano', 'tubular-bells', 'suikinkutsu'],
     k: 'xylophone 木琴 もっきん 鉄琴 てっきん シロフォン ザイロフォン マリンバ marimba グロッケン グロッケンシュピール glockenspiel ビブラフォン ヴィブラフォン vibraphone vibes 鍵盤打楽器 打楽器 percussion mallet マレット ばち 音板 おんばん 板 bar ローズウッド rosewood アルミ 鋼 鉄 ガラス 固有振動 固有振動数 振動モード mode 節 node 曲げ振動 梁 beam ティモシェンコ timoshenko 調律 チューニング tuning 倍音 アーチ 共鳴管 レゾネーター resonator 余韻 減衰 decay モード合成 modal synthesis 残響 reverb 演奏 天国と地獄 オッフェンバック offenbach galop ジ・エンターテイナー entertainer ジョプリン joplin バッハ bach チェロ組曲 ジムノペディ サティ satie チャイコフスキー tchaikovsky メヌエット minuet オーディオ audio 音響モデル',
   },
   {
@@ -660,6 +660,16 @@ const LIST = [
     ic: 'tbl',
     r: ['xylophone', 'music-box', 'suikinkutsu', 'shepard-tone'],
     k: 'tubular bells tubular bell チューブラーベル チューブラー・ベル チューブラーベルズ チャイム chimes orchestral chimes コンサートチャイム のど自慢 鐘 かね ベル bell 教会 church 管 パイプ 真ちゅう 真鍮 brass 打楽器 percussion 鍵盤打楽器 ハンマー hammer ペダル ダンパー damper 部分音 partial 倍音 上音 overtone 仮想ピッチ virtual pitch ミッシングファンダメンタル missing fundamental ストライクノート strike note 音の高さ 音高 pitch 固有振動 振動モード mode 節 node 曲げ振動 梁 beam ティモシェンコ timoshenko 余韻 減衰 decay モード合成 modal synthesis 残響 reverb 演奏 midi ウェストミンスターの鐘 キンコンカンコン westminster quarters westminster chimes もろびとこぞりて joy to the world 歓喜の歌 ode to joy ベートーヴェン beethoven キャロル・オブ・ザ・ベル carol of the bells クリスマス christmas オーディオ audio 音響モデル 立体 3d webgl',
+  },
+  {
+    id: 'drum-kit',
+    c: '鍵盤楽器・打楽器',
+    s: ['音響'],
+    t: 'ドラムセット',
+    d: '叩く場所と強さで変わる音と震え方を比べます',
+    ic: 'drm',
+    r: ['rhythm-machine', 'xylophone', 'tubular-bells', 'spectrum'],
+    k: 'drum kit drum set drums ドラム ドラムセット ドラムス バスドラム キック kick bass drum スネア スネアドラム snare タム tom ハイタム high tom ロータム low tom フロアタム floor tom ハイハット hi-hat hihat クローズ ハーフオープン オープン シンバル cymbal クラッシュ crash ライド ride カップ bell ボウ bow エッジ edge スティック stick ペダル pedal ビータ beater 打楽器 percussion 膜 membrane ヘッド head 打面 裏面 胴 shell 響き線 スナッピー snare wire ビート beat 8 ビート 固有振動 振動モード mode ベッセル関数 bessel 節 node 非線形 nonlinear 余韻 減衰 decay モード合成 modal synthesis 物理モデル physical modeling オーディオ audio 音響モデル 立体 3d webgl',
   },
   {
     id: 'svg-theme-checker',

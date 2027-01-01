@@ -37,6 +37,7 @@ import * as dio from '@lib/cards/arts/dio';
 import * as dm from '@lib/cards/arts/dm';
 import * as dn from '@lib/cards/arts/dn';
 import * as dp from '@lib/cards/arts/dp';
+import * as drm from '@lib/cards/arts/drm';
 import * as eg from '@lib/cards/arts/eg';
 import * as en from '@lib/cards/arts/en';
 import * as ep from '@lib/cards/arts/ep';
@@ -361,6 +362,7 @@ const ARTS = {
   mus,
   uar,
   tbl,
+  drm,
   pen,
   dio,
   rdc,
