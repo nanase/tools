@@ -92,7 +92,7 @@ function meet(g: G, k: number): void {
     ring(g, cx, cy, 12.5);
     const t = smooth(0.74, 1, k);
     const a = -0.32;
-    const d = mix(14, 82, t);
+    const d = mix(14, 78, t);
     photon(
       g,
       cx + d * Math.cos(a),
