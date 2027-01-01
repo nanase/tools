@@ -308,7 +308,7 @@ describe('鍵盤と弦の図', () => {
     expect(v.parts.some((p) => p.own.includes(48)) && v.parts.some((p) => p.own.includes(60))).toBe(true);
     /* C3 の持つモードを止めても、C4 の持つモードで揺れ続ける */
     const cut = (o: number) => (o === 48 ? 0 : 1);
-    expect(Math.max(...[0, 0.3, 0.6, 0.9].map((dt) => amp(2 + dt / 261.6, 2, cut)))).toBeGreaterThan(4 * a0);
+    expect(Math.max(...[0, 0.3, 0.6, 0.9].map((dt) => amp(2 + dt / 261.6, 2, cut)))).toBeGreaterThan(2 * a0);
     /* ダンパーの下りた弦は共鳴しない */
     expect(strikeKey(P, { key: 48, v: 2.5, soft: false, free: () => false, view: true }, FS).view.sym).toEqual([]);
   });

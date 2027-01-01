@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Hit } from '../src/lib/acoustics/piano/attack';
-import { NO_DAMPER } from '../src/lib/acoustics/piano/model';
+import { firstDecay, NO_DAMPER } from '../src/lib/acoustics/piano/model';
 import { KEY_LO, KEYS } from '../src/lib/acoustics/piano/strings';
 import { FS, rmsSec as rms } from './helpers/audio';
 import { engineOf, gap, hitOf, piano, play, render, rigOf, soundOf, toneAt } from './piano-helpers';
@@ -17,6 +17,16 @@ describe('音', () => {
       expect(rms(held, 0, 0.1)).toBeGreaterThan(1e-3);
       expect(rms(held, 2.5, 3)).toBeLessThan(rms(held, 0, 0.5));
       expect(rms(rel, 2.5, 3)).toBeLessThan(rms(held, 2.5, 3) / 30);
+    }
+  });
+  it('第 1 部分音の減り方は、計算結果に出す初めの減衰率と 3 割以内で合う', () => {
+    for (const key of [36, 48, 55, 60, 64]) {
+      const y = play(key, 2.5, 0.6),
+        level = (t: number) =>
+          Math.log(toneAt(y, piano().f1[key - KEY_LO], Math.round(t * FS), Math.round((t + 0.1) * FS))),
+        rate = (level(0.1) - level(0.45)) / 0.35;
+      expect(rate / firstDecay(piano(), key)[0]).toBeGreaterThan(0.7);
+      expect(rate / firstDecay(piano(), key)[0]).toBeLessThan(1.3);
     }
   });
   it('ペダルを踏んでいれば、鍵を離しても鳴り続ける', () => {

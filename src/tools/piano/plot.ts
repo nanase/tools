@@ -35,7 +35,7 @@ export interface BoardResp {
 export function boardResp(b: BoardSound, k: number): BoardResp {
   const o = new Float64Array(4);
   return {
-    y: (f) => Math.hypot(...bridgeAdmittance(b.d, k, k, 2 * Math.PI * f)),
+    y: (f) => Math.hypot(...bridgeAdmittance(b.d, k, k, 2 * Math.PI * f, b.d.eta)),
     p: (f) => {
       b.at(k, 2 * Math.PI * f, 0, o, 0);
       return Math.hypot(...o) / Math.SQRT2;
@@ -47,7 +47,7 @@ export function boardFacts(d: BoardData): { modes: number; mean: number } {
   const N = 60;
   let s = 0;
   for (let k = 0; k < KEYS; k++)
-    for (let i = 0; i < N; i++) s += bridgeAdmittance(d, k, k, 200 * Math.PI * 10 ** ((i + 0.5) / N))[0];
+    for (let i = 0; i < N; i++) s += bridgeAdmittance(d, k, k, 200 * Math.PI * 10 ** ((i + 0.5) / N), d.eta)[0];
   return { modes: d.f.reduce((n, f) => n + +(f < 1000), 0), mean: s / (KEYS * N) };
 }
 

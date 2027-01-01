@@ -121,7 +121,7 @@ export interface LowSpec {
  * 鍵 k の弦が響板のモードに与える負荷 −pb² Z(iω)/2。ここで動かす部分音の分（ダンパーが下りて動かさないときだけ使う）を返し、
  * 動かさない高い部分音の分は load0 へ足す
  */
-function stringLoad(P: Piano, B: LowBoard, k: number, load0: Float64Array): Float64Array {
+export function stringLoad(P: Piano, B: Pick<LowBoard, 'li' | 'pb'>, k: number, load0: Float64Array): Float64Array {
   const M = load0.length / 2,
     q = P.keys[k],
     g = (2 * q.s.T) / q.s.L,

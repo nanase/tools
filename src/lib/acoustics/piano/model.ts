@@ -9,6 +9,7 @@ import { coupled, csqrt, cvec, project } from '@lib/acoustics/eig';
 import { bassW, type Partial1, phantoms } from './bass';
 import type { BoardData } from './board-data';
 import type { Variation } from './board-vary';
+import { type LoadedBridge, loadedBridge } from './bridge';
 import { type Contact, type HammerSpec, type StruckString, strike, WATCH } from './hammer';
 import { STRING_TOP } from './low';
 import {
@@ -117,13 +118,19 @@ export interface Piano {
   sym: { f: Float64Array; key: Int16Array; j: Int8Array; n: Int16Array };
 }
 
-/** 駒のアドミタンスを求めるときの、響板のモードの損失係数（実測の平均。Ege・Boutillon・Rébillat 2013） */
+/** 約 1 kHz より上の音で駒のアドミタンスを求めるときの、響板のモードの損失係数（実測の平均。Ege・Boutillon・Rébillat 2013） */
 const ETA_BRIDGE = 0.02;
 /**
  * 鍵 a と b（0 から）の駒の間のアドミタンス [s/kg]（角周波数 w）。a = b なら駆動点の値。
- * モードの表の上の端に近い所は、その手前の値でつなぐ
+ * モードの表の上の端に近い所は、その手前の値でつなぐ。eta はモードごとの損失係数（図と計算結果では表の値を渡す）
  */
-export function bridgeAdmittance(B: BoardData, a: number, b: number, w: number): [number, number] {
+export function bridgeAdmittance(
+  B: BoardData,
+  a: number,
+  b: number,
+  w: number,
+  eta?: ArrayLike<number>,
+): [number, number] {
   const { f, n } = B,
     u = Math.min(w, 2 * Math.PI * f[n - 1] * 0.85),
     A = B.pb[a],
@@ -133,7 +140,7 @@ export function bridgeAdmittance(B: BoardData, a: number, b: number, w: number):
   for (let m = 0; m < n; m++) {
     const w2 = (2 * Math.PI * f[m]) ** 2,
       x = w2 - u * u,
-      y = w2 * ETA_BRIDGE,
+      y = w2 * (eta ? eta[m] : ETA_BRIDGE),
       g = (A[m] * D[m] * u) / (x * x + y * y);
     re += g * y;
     im += g * x;
@@ -409,6 +416,9 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
     lows: (LowPart & { own: number })[] = [],
     /* 偏波（垂直・水平）ごとの、部分音の最も大きいモード（ファントム部分音のもと） */
     pol: (Partial1 | undefined)[][] = [[], []];
+  /* 表示の弦の揺れは、低い側の音の計算と同じ条件の駒で求める */
+  const bridge = sp.view ? loadedBridge(P) : null;
+  bridge?.damp((k) => k === ki || sp.free(k + KEY_LO));
   const biggest = (a: number, b: number): Partial1 | undefined => {
     let q = -1,
       top = 0;
@@ -468,7 +478,7 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
     let vc: CoupledView[], big: Partial1 | undefined;
     if (isLow) {
       big = { ...addLow(osc.slice(0, s.ns), amps, i, Fr, Fi, T1, lows), sd: damperRate(km, n) };
-      vc = sp.view ? addCoupled(osc, 1, amps, Fr, Fi, T1, newModes(), P) : [];
+      vc = bridge ? addCoupled(loaded(bridge, osc), 1, amps, Fr, Fi, T1, newModes(), P) : [];
     } else {
       vc = addCoupled(osc, 1, amps, Fr, Fi, T1, out, P);
       big = biggest(m0, W.length);
@@ -640,7 +650,7 @@ function addLow(
 }
 
 /**
- * 鍵 key の第 1 部分音の、初めと後の減衰率 [1/s]（表示用。ソフトペダルなし）。初めは最も大きいモード（弦がそろって揺れる）、
+ * 鍵 key の第 1 部分音の、初めと後の減衰率 [1/s]（表示用。ソフトペダルなし、ほかの鍵のダンパーは下りている）。初めは最も大きいモード（弦がそろって揺れる）、
  * 後は最大の 1/100 より大きいモードのうち最も遅く減るもの（弦が互い違いに揺れる、または水平の偏波）。
  * 弦どうしの当たり方のむらは、打鍵のモデルと同じにする
  */
@@ -648,7 +658,7 @@ export function firstDecay(P: Piano, key: number): [number, number] {
   const km = P.keys[key - KEY_LO],
     { s } = km,
     irreg = IRREG * keyTable(IRREG_LOG, key),
-    osc: Osc[] = km.w.map((w, j) => ({
+    far: Osc[] = km.w.map((w, j) => ({
       key,
       j,
       n: 1,
@@ -659,6 +669,10 @@ export function firstDecay(P: Piano, key: number): [number, number] {
       yi: km.yi[0],
       rho: 1,
     })),
+    isLow = km.w[0][0] < 2 * Math.PI * STRING_TOP,
+    bridge = loadedBridge(P);
+  bridge.damp((k) => k === key - KEY_LO);
+  const osc = isLow ? loaded(bridge, far) : far,
     out: Modes = { W: [], S: [], FR: [], FI: [], OWN: [], SD: [] },
     hz = Math.max(HZ_AMP, bassW(key) * SLOW_AMP);
   addCoupled(
@@ -684,6 +698,18 @@ export function firstDecay(P: Piano, key: number): [number, number] {
   const amp = out.FR.map((r, i) => Math.hypot(r, out.FI[i])),
     top = amp.indexOf(Math.max(...amp));
   return [out.S[top], Math.min(...out.S.filter((_, i) => amp[i] > amp[top] / 100))];
+}
+
+/** osc（先頭が打った鍵の弦）の駒のアドミタンスと結合の比を、駒 B の値に替えたもの */
+function loaded(B: LoadedBridge, osc: readonly Osc[]): Osc[] {
+  const a = osc[0].key - KEY_LO,
+    top = Math.hypot(...B.at(a, a, osc[0].w));
+  return osc.map((o) => {
+    const b = o.key - KEY_LO,
+      [yr, yi] = B.at(b, b, o.w),
+      rho = a === b ? 1 : Math.min(1, Math.hypot(...B.at(a, b, osc[0].w)) / Math.sqrt(top * Math.hypot(yr, yi)));
+    return { ...o, yr, yi, rho };
+  });
 }
 
 /** 2 つの鍵の駒の間の伝わりやすさ（駆動点の値の相乗平均に対する比。i・j は部分音の番号） */

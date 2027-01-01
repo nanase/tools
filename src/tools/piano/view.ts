@@ -204,7 +204,7 @@ export function createView(c: ViewCtx) {
       hm = st.hammer,
       c = st.contact,
       ratio = km.x0 / s.L,
-      y = bridgeAdmittance(M.BD.d, k - KEY_LO, k - KEY_LO, km.w[0][0]),
+      y = bridgeAdmittance(M.BD.d, k - KEY_LO, k - KEY_LO, km.w[0][0], M.BD.d.eta),
       td = km.s.key < NO_DAMPER ? t60(damperRate(km, 1)) : 0;
     lastStrike = st;
     html('#o-f1', ro(f1, 'Hz', 5));
