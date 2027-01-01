@@ -113,7 +113,7 @@ describe('キーの判定', () => {
 });
 
 /* ---------- ページ全体 ---------- */
-const PATH = 'settings:/tools/drum-kit/';
+const PATH = 'settings:/drum-kit/';
 interface Row {
   value: string;
   sets: string[];
@@ -248,7 +248,7 @@ describe('ページの操作', () => {
     vi.stubGlobal('window', win);
     vi.stubGlobal('addEventListener', win.addEventListener.bind(win));
     vi.stubGlobal('document', { hidden: false, body, createElement: () => el('i') });
-    vi.stubGlobal('location', { pathname: '/tools/drum-kit/', href: 'https://example.com/tools/drum-kit/' });
+    vi.stubGlobal('location', { pathname: '/drum-kit/', href: 'https://example.com/drum-kit/' });
     vi.stubGlobal('history', { replaceState: () => urls++, pushState: () => urls++ });
     vi.stubGlobal('localStorage', {
       getItem: (k: string) => saved.get(k) ?? null,

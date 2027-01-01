@@ -4,12 +4,12 @@ import { foldForDiff, normalizeHtml } from '../../scripts/dist-normalize';
 describe('normalizeHtml', () => {
   it('ハッシュだけが違う HTML は同じになる', () => {
     const a =
-      '<link href="/tools/_astro/SiteLayout.DFgIIslA.css"><script src="/tools/_astro/adpcm.astro_astro_type_script_index_0_lang.BTTvncuS.js">';
+      '<link href="/_astro/SiteLayout.DFgIIslA.css"><script src="/_astro/adpcm.astro_astro_type_script_index_0_lang.BTTvncuS.js">';
     const b =
-      '<link href="/tools/_astro/SiteLayout.Xy9-_abc.css"><script src="/tools/_astro/adpcm.astro_astro_type_script_index_0_lang.Qq1w2e3r.js">';
+      '<link href="/_astro/SiteLayout.Xy9-_abc.css"><script src="/_astro/adpcm.astro_astro_type_script_index_0_lang.Qq1w2e3r.js">';
     expect(normalizeHtml(a)).toBe(normalizeHtml(b));
     expect(normalizeHtml(a)).toBe(
-      '<link href="/tools/_astro/SiteLayout.[1].css"><script src="/tools/_astro/adpcm.astro_astro_type_script_index_0_lang.[2].js">',
+      '<link href="/_astro/SiteLayout.[1].css"><script src="/_astro/adpcm.astro_astro_type_script_index_0_lang.[2].js">',
     );
   });
 
@@ -30,7 +30,7 @@ describe('normalizeHtml', () => {
   });
 
   it('_astro 以外の文字列と 8 字でない区間は変えない', () => {
-    const s = '<p>a.ABCDEFGH.js</p><a href="/tools/menu-art.json"><i>_astro/x.short.js</i>';
+    const s = '<p>a.ABCDEFGH.js</p><a href="/menu-art.json"><i>_astro/x.short.js</i>';
     expect(normalizeHtml(s)).toBe(s);
   });
 });

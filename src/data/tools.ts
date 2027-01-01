@@ -1,4 +1,4 @@
-/** ツール一覧（ビルド時だけ使い、ブラウザへは送らない）。公開中のツールの id はページのパス（/tools/<id>/）を兼ねる */
+/** ツール一覧（ビルド時だけ使い、ブラウザへは送らない）。公開中のツールの id はページのパス（/<id>/）を兼ねる */
 
 import { foldKey } from '@lib/ui/dom';
 import type { ArtKey } from './card-art';

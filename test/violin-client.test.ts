@@ -170,7 +170,7 @@ async function openPage(hold = false) {
   /* client.ts は synth.ts から定数を読むので、Worker の側の self も要る */
   vi.stubGlobal('self', {});
   vi.stubGlobal('document', { hidden: false });
-  vi.stubGlobal('location', { pathname: '/tools/violin/' });
+  vi.stubGlobal('location', { pathname: '/violin/' });
   vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined, removeItem: () => undefined });
   vi.stubGlobal('addEventListener', () => undefined);
   const { PIECES } = await import('../src/tools/violin/score');

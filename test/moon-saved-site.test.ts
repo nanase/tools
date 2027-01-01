@@ -5,7 +5,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TOKYO } from '../src/lib/geo/site';
 
-const KEY = 'settings:/tools/moon/';
+const KEY = 'settings:/moon/';
 
 const { page } = await vi.hoisted(async () => {
   const { fakeElement: fake } = await import('./helpers/fake-element');
@@ -72,7 +72,7 @@ async function openPage(site: string) {
   page.clear();
   page.rows = {};
   const m = new Map([[KEY, `{"site":${site}}`]]);
-  vi.stubGlobal('location', { pathname: '/tools/moon/' });
+  vi.stubGlobal('location', { pathname: '/moon/' });
   vi.stubGlobal('localStorage', {
     getItem: (k: string) => m.get(k) ?? null,
     setItem: (k: string, v: string) => m.set(k, v),

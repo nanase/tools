@@ -5,7 +5,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ParamGroup } from '../src/lib/ui/param';
 
-const KEY = 'settings:/tools/guitar/';
+const KEY = 'settings:/guitar/';
 
 /** client.ts がモデルと図へ渡すもの */
 const seen = vi.hoisted(() => ({}) as { V: Record<string, number>; P1: ParamGroup<string> });
@@ -48,7 +48,7 @@ vi.mock('../src/tools/guitar/play', () => ({
 async function openPage(saved: Record<string, unknown>) {
   const m = new Map([[KEY, JSON.stringify(saved)]]);
   vi.useFakeTimers();
-  vi.stubGlobal('location', { pathname: '/tools/guitar/' });
+  vi.stubGlobal('location', { pathname: '/guitar/' });
   vi.stubGlobal('localStorage', {
     getItem: (k: string) => m.get(k) ?? null,
     setItem: (k: string, v: string) => m.set(k, v),

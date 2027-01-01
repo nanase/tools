@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const PATH = '/tools/timer555/';
+const PATH = '/timer555/';
 const KEY = `settings:${PATH}`;
 
 class Mem {
@@ -188,7 +188,7 @@ describe('設定の保存', () => {
   it('一括操作の印が変わったら、イベント前でも古い控えを書かない', async () => {
     const { m, ls } = await open('{"song":"古い"}');
     m.store('p:r1', 1);
-    ls.setItem('saved-data:revision:/tools/timer555/', 'changed');
+    ls.setItem('saved-data:revision:/timer555/', 'changed');
     ls.setItem(KEY, '{"song":"新しい"}');
     vi.advanceTimersByTime(300);
     m.store('p:r2', 2);
@@ -201,7 +201,7 @@ describe('設定の保存', () => {
     const notice = vi.fn();
     const off = m.onStale(notice);
     m.store('p:r1', 1);
-    ls.setItem('saved-data:revision:/tools/timer555/', 'changed');
+    ls.setItem('saved-data:revision:/timer555/', 'changed');
     ls.setItem(KEY, '{"song":"新しい"}');
     vi.advanceTimersByTime(300);
     expect(notice).toHaveBeenCalledOnce();
@@ -223,7 +223,7 @@ describe('設定の保存', () => {
     ];
     show({ persisted: true });
     expect(notice).not.toHaveBeenCalled();
-    ls.setItem('saved-data:revision:/tools/timer555/', 'changed');
+    ls.setItem('saved-data:revision:/timer555/', 'changed');
     show({ persisted: false });
     expect(notice).not.toHaveBeenCalled();
     show({ persisted: true });

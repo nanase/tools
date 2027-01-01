@@ -107,7 +107,7 @@ describe('unusedReport', () => {
   const u = {
     sheets: new Map([
       [
-        '/tools/_astro/page.AbCd1234.css',
+        '/_astro/page.AbCd1234.css',
         {
           text,
           used: new Set([at('.a{')]),

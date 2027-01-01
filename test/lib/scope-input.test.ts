@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const PATH = '/tools/fir/';
+const PATH = '/fir/';
 const KEY = `settings:${PATH}`;
 
 class Mem {

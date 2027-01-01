@@ -955,7 +955,7 @@ bun run local-checks --minutes 110  # 110 分に収まる分だけを実行す�
   - `public/` の HTML・CSS・JS。中からほかの素材を読み込むことがあるため
 - フォルダ名が文字列に現れない書き方（`` `${BASE}${dir}/a.png` ``・`join('public', dir)`）のあるページには、すべてのフォルダの素材を入れる
   - 範囲が広がるので、フォルダ名は URL の文字列に書く。この書き方が `src/` にあると `bun run test` が失敗する
-  - 判定するのは、`BASE_URL`・`base`・`baseUrl`・`/tools/`・`public` と、同じファイルで `BASE_URL` を代入した変数に続くもの
+  - 判定するのは、`BASE_URL`・`base`・`baseUrl`・`/`・`/tools/`・`public` と、同じファイルで `BASE_URL` を代入した変数に続くもの
 - 次の書き方は検出できず、範囲から漏れるので使わない
   - base を別の名前の引数で受け取り、その後に変数でフォルダ名をつなぐ
   - フォルダ名だけを関数に渡し、別のファイルで `/` をつなぐ（`load('moon')`）
@@ -1142,9 +1142,16 @@ bun run reap -DryRun          # 終了せずに一覧だけを表示する
 
 ## 旧 URL の転送
 
-旧 URL（`/tools/electric/timer555.html` など）と新 URL の対応は [src/data/redirects.ts](src/data/redirects.ts) にあります。ビルドすると、旧パスに転送のページが作られます。
+公開先は `https://tools.nanase.cc/` です。以前の公開先 `https://nanase.cc/tools/` へのアクセスは、Cloudflare で今の公開先へ転送します。公開先と以前の公開先の URL は [src/data/site-url.ts](src/data/site-url.ts) にあります。
 
-本番の転送は Cloudflare の Bulk Redirects で行います。
+- `/tools/<パス>` は Redirect Rules の 1 つの規則で `https://tools.nanase.cc/<パス>` へ転送する
+  - 共有画像などのファイルも転送するので、`public/` のファイルの名前を変えたり消したりしない
+- 分野ごとのフォルダに分けていた頃の URL（`/tools/electric/timer555.html` など）は、Bulk Redirects で転送する。規則の対象からは外す
+  - 対応は [src/data/redirects.ts](src/data/redirects.ts) にある。ビルドすると、今の公開先の同じパスにも転送のページが作られる
+
+Bulk Redirects の対応を変えるときは次のようにします。
 
 1. `bun run data:redirects` で `redirects/cloudflare.csv` を作り直す
 2. ダッシュボードの Bulk Redirects で、リストに CSV を取り込む
+
+以前の公開先で保存した設定と曲は、`https://nanase.cc/tools-transfer/` のページを通して引き継ぎます。このページはこのリポジトリでは公開しません。[scripts/tools-transfer.template.html](scripts/tools-transfer.template.html) を変えたら、`bun scripts/tools-transfer.ts` で `handoff/tools-transfer/index.html` を作り直し、`nanase.cc` のサイトに置きます。作った HTML はコミットしません。

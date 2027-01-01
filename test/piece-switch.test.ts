@@ -192,7 +192,7 @@ function stubPage() {
   /* client.ts は synth.ts から定数を読むので、Worker の側の self も要る */
   vi.stubGlobal('self', {});
   vi.stubGlobal('document', { hidden: false });
-  vi.stubGlobal('location', { pathname: '/tools/x/' });
+  vi.stubGlobal('location', { pathname: '/x/' });
   vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined, removeItem: () => undefined });
   vi.stubGlobal('addEventListener', () => undefined);
   vi.stubGlobal('matchMedia', () => ({ matches: false }));

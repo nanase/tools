@@ -4,6 +4,7 @@
  * 操作で付くクラスの規則は、開いただけでは一致しないので、一覧のうち見分けられるものは分けて並べる
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { BASE } from '../src/data/site-url';
 
 /**
  * 集めた使われ方。キーは CSS の置き場所（dist のパスか、ページの中の style）。
@@ -160,7 +161,7 @@ export function unusedReport(
       sheet.text,
       unused.map((r) => r.start),
     );
-    const name = key.replace(/[.-][A-Za-z0-9_-]{8}\.css$/, '.[ハッシュ].css').replace(/^\/tools\//, '');
+    const name = key.replace(/[.-][A-Za-z0-9_-]{8}\.css$/, '.[ハッシュ].css').slice(BASE.length);
     for (const r of unused.sort((a, b) => a.start - b.start)) {
       const body = sheet.text.slice(r.start, r.end);
       const selector = body.slice(0, Math.max(0, body.indexOf('{'))).trim();
