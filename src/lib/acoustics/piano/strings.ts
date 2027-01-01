@@ -18,11 +18,7 @@ export const COPPER = { rho: 8960 } as const;
 /** 巻線の充填率 */
 const WRAP_FILL = 0.8;
 
-/**
- * ピアノの大きさ: 最も長い弦の長さの上限 [m]・響板の面積 [m²]・響板の最も低いモード [Hz]。
- * 最も低いモードは実測の値（コンサートグランド 62 Hz: Wogram 1980、グランド 75 Hz: Miranda Valiente ら 2024、
- * アップライト 81 Hz: Ege・Boutillon・Rébillat 2013）。弦長と面積は概数
- */
+/** ピアノの大きさ: 最も長い弦の長さの上限 [m]・響板の面積 [m²]。どちらも概数 */
 export interface PianoType {
   v: 'concert' | 'grand' | 'upright';
   name: string;
@@ -30,14 +26,44 @@ export interface PianoType {
   size: number;
   Lmax: number;
   area: number;
-  f1: number;
+  /** 巻弦の設計（ないときはグランドの設計） */
+  wound?: WoundDesign;
 }
+/** 巻弦にする上限の鍵と、[鍵, 芯線の直径 mm, 張力 N] の表 */
+export interface WoundDesign {
+  hi: number;
+  tab: readonly (readonly [number, number, number])[];
+}
+/**
+ * アップライトの巻弦。Fletcher（JASA 36, 1964）の表 V にある Hamilton のアップライトの長さ・芯線・外径から求めた張力に
+ * 合わせた。Pleyel のアップライトの C2 の 844 N（Chaigne ら、ICA 2010）とも合う
+ */
+const WOUND_UPRIGHT: WoundDesign = {
+  hi: 47,
+  tab: [
+    [21, 1.4, 900],
+    [30, 1.3, 930],
+    [31, 1.14, 800],
+    [36, 1.04, 850],
+    [47, 0.94, 840],
+  ],
+};
 export const PIANO_TYPES: readonly PianoType[] = [
-  { v: 'concert', name: 'コンサートグランド', size: 274, Lmax: 2.1, area: 2.4, f1: 62 },
-  { v: 'grand', name: 'グランド', size: 211, Lmax: 1.62, area: 1.9, f1: 75 },
-  { v: 'upright', name: 'アップライト', size: 131, Lmax: 1.2, area: 1.4, f1: 81 },
+  { v: 'concert', name: 'コンサートグランド', size: 274, Lmax: 2.1, area: 2.1 },
+  { v: 'grand', name: 'グランド', size: 211, Lmax: 1.62, area: 1.5 },
+  { v: 'upright', name: 'アップライト', size: 131, Lmax: 1.2, area: 1.4, wound: WOUND_UPRIGHT },
 ];
 export const pianoTypeOf = (v: string): PianoType => PIANO_TYPES.find((p) => p.v === v) ?? PIANO_TYPES[0];
+
+/** [鍵, log10 の倍率] の表を、鍵の間で直線でつないだ倍率 */
+export function keyTable(tab: readonly (readonly [number, number])[], key: number): number {
+  let i = 0;
+  while (i < tab.length - 2 && key > tab[i + 1][0]) i++;
+  const [k0, a0] = tab[i],
+    [k1, a1] = tab[i + 1],
+    u = Math.min(1, Math.max(0, (key - k0) / (k1 - k0)));
+  return 10 ** (a0 + (a1 - a0) * u);
+}
 
 /** 平均律の周波数（A4 = a4 Hz） */
 export const noteHz = (n: number, a4 = 440): number => a4 * 2 ** ((n - 69) / 12);
@@ -63,10 +89,9 @@ export interface KeyString {
 /** 最も高い C8 の弦長 [m] と、高音部の 1 オクターブあたりの弦長の比 */
 const L_C8 = 0.051,
   OCT_RATIO = 1.92;
-/** 巻弦にする上限（この鍵まで巻弦）・1 本弦と 2 本弦の上限（Engelbrecht・Mägi・Stulov 1999 の中型グランド: 1〜10 鍵が 1 本、11〜25 鍵が 2 本の巻弦） */
+/** 巻弦（2 本弦まで）の上限と、1 本弦の上限（Engelbrecht・Mägi・Stulov 1999 の中型グランド: 1〜10 鍵が 1 本、11〜25 鍵が 2 本の巻弦） */
 const WOUND_HI = 45,
-  SINGLE_HI = 30,
-  DOUBLE_HI = 45;
+  SINGLE_HI = 30;
 
 /** 振動する長さ [m]: 高音部は 1 オクターブで OCT_RATIO 倍、低音部は大きさの上限へ滑らかに縮める */
 export function lengthOf(key: number, t: PianoType): number {
@@ -89,7 +114,17 @@ const wrapStiff = (key: number) =>
   1 + (WRAP_STIFF - 1) * Math.min(1, Math.max(0, (WRAP_STIFF_KEY - key) / (WRAP_STIFF_KEY - KEY_LO)));
 
 /** 巻弦の芯線 [m] と張力の目安 [N]（低い弦ほど太く強く張る） */
-function woundDesign(key: number): { dc: number; T: number } {
+function woundDesign(key: number, d?: WoundDesign): { dc: number; T: number } {
+  if (d) {
+    const i = Math.max(
+        0,
+        d.tab.findLastIndex(([k]) => k <= key),
+      ),
+      [k0, c0, T0] = d.tab[i],
+      [k1, c1, T1] = d.tab[Math.min(i + 1, d.tab.length - 1)],
+      u = k1 > k0 ? (key - k0) / (k1 - k0) : 0;
+    return { dc: (c0 + (c1 - c0) * u) * 1e-3, T: T0 + (T1 - T0) * u };
+  }
   const u = (WOUND_HI - key) / (WOUND_HI - KEY_LO);
   return { dc: (1.15 + 0.45 * u) * 1e-3, T: 750 + 850 * u };
 }
@@ -100,16 +135,17 @@ function woundDesign(key: number): { dc: number; T: number } {
  */
 export function keyString(key: number, t: PianoType, f: number): KeyString {
   const L = lengthOf(key, t),
-    ns = key <= SINGLE_HI ? 1 : key <= DOUBLE_HI ? 2 : 3,
+    hi = t.wound?.hi ?? WOUND_HI,
+    ns = key <= SINGLE_HI ? 1 : key <= hi ? 2 : 3,
     q = Math.PI / 4;
-  if (key > WOUND_HI) {
+  if (key > hi) {
     const d = plainD(key),
       mu = q * STEEL.rho * d * d,
       B = (STEEL.E * Math.PI * d ** 4) / 64;
     /* f1 = (1/2L) √(T/μ) √(1 + π² B / (T L²)) → T = 4 L² μ f² − π² B / L² */
     return { key, ns, L, d, dc: d, wound: false, mu, B, T: 4 * L * L * mu * f * f - (Math.PI ** 2 * B) / (L * L) };
   }
-  const { dc, T } = woundDesign(key),
+  const { dc, T } = woundDesign(key, t.wound),
     B = ((STEEL.E * Math.PI * dc ** 4) / 64) * wrapStiff(key),
     mu = (T + (Math.PI ** 2 * B) / (L * L)) / (4 * L * L * f * f),
     d = Math.sqrt(dc * dc + (mu / q - STEEL.rho * dc * dc) / (WRAP_FILL * COPPER.rho));
@@ -139,6 +175,37 @@ const WOUND_F = 2.5e-5,
   WOUND_B = 3.12e-4,
   WOUND_X = 0.12;
 
+/**
+ * 上の損失係数に掛ける、鍵ごとの倍率（[鍵, log10]）。実物の単音 2 台の、部分音ごとの減り方に合わせた。
+ * 張力の側と曲げの側で別に持つ
+ */
+const PLAIN_F: readonly [number, number][] = [
+    [21, 0.1],
+    [52, 0.1],
+    [66, 0],
+    [78, -0.3],
+    [90, 0.1],
+    [108, 0.1],
+  ],
+  PLAIN_B: readonly [number, number][] = [
+    [21, -1.3],
+    [52, -1.3],
+    [66, -0.8],
+    [78, -0.3],
+    [90, 0.1],
+    [108, 0.1],
+  ],
+  WOUND_KF: readonly [number, number][] = [
+    [21, 0],
+    [33, 0.1],
+    [45, 0.8],
+  ],
+  WOUND_KB: readonly [number, number][] = [
+    [21, 0.25],
+    [33, -0.1],
+    [45, -1],
+  ];
+
 /** 弦だけの損失係数 η（モードの減衰率は η ω / 2） */
 export function etaOf(s: KeyString, n: number, f: number): number {
   const k = (n * Math.PI) / s.L,
@@ -146,8 +213,9 @@ export function etaOf(s: KeyString, n: number, f: number): number {
   return (
     etaAir(s.d, s.mu, f) +
     (s.wound
-      ? WOUND_X / (2 * Math.PI * f) + (s.T * WOUND_F + bk * WOUND_B) / (s.T + bk)
-      : (s.T * ETA_F + bk * ETA_B) / (s.T + bk))
+      ? WOUND_X / (2 * Math.PI * f) +
+        (keyTable(WOUND_KF, s.key) * s.T * WOUND_F + keyTable(WOUND_KB, s.key) * bk * WOUND_B) / (s.T + bk)
+      : (keyTable(PLAIN_F, s.key) * s.T * ETA_F + keyTable(PLAIN_B, s.key) * bk * ETA_B) / (s.T + bk))
   );
 }
 

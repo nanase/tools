@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DRUM_PART, Synth } from '../../src/lib/acoustics/fm/engine';
 import { DRUM_DEFAULT, DRUM_TONES, GM_TONES } from '../../src/lib/acoustics/fm/tones';
 import { bodyDesc, Engine as GuitarEngine } from '../../src/lib/acoustics/guitar/engine';
-import { boardDesc, Engine as PianoEngine } from '../../src/lib/acoustics/piano/engine';
+import { Engine as PianoEngine } from '../../src/lib/acoustics/piano/engine';
 import { mulberry32, setRandomSource } from '../../src/lib/num/rng';
 import { Engine as OrganEngine } from '../../src/tools/organ/engine';
 import { Trumpet } from '../../src/tools/trumpet/instrument';
@@ -30,17 +30,17 @@ afterEach(() => setRandomSource(null));
 describe('ピアノ', () => {
   /** C4・E4・G4 を打ち、ペダルを踏んで C2 を足し、鍵を離してからペダルを上げる */
   function play(fs: number): Float32Array[] {
-    const P = piano(fs),
-      e = new PianoEngine(fs, true),
+    const r = piano(fs),
+      e = new PianoEngine(),
       n = Math.round(0.8 * fs),
       L = new Float32Array(n),
       R = new Float32Array(n),
       held = new Set<number>(),
       hit = (key: number, v: number) => {
         held.add(key);
-        e.strike(pianoStrike(P, key, v, held, fs));
+        e.strike(pianoStrike(r, key, v, held), r.engine.id);
       };
-    e.setBoard(boardDesc(P.board));
+    e.setSpec(r.engine);
     blocks(
       n,
       (i, len) => e.render(L, i, len, R),

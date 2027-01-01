@@ -5,12 +5,12 @@ import { BODY_TYPES, makeBody } from '../../src/lib/acoustics/guitar/body';
 import type { PluckMsg } from '../../src/lib/acoustics/guitar/engine';
 import { type Guitar, modesOf, type Partner, pluckOf, symOf, tuneCoupled } from '../../src/lib/acoustics/guitar/model';
 import { setOf, stringPhys, tensionFor, tuningOf } from '../../src/lib/acoustics/guitar/strings';
-import type { StrikeMsg } from '../../src/lib/acoustics/piano/model';
-import { makePiano, type Piano, strikeKey } from '../../src/lib/acoustics/piano/model';
-import { pianoTypeOf } from '../../src/lib/acoustics/piano/strings';
+import type { Hit } from '../../src/lib/acoustics/piano/attack';
+import type { Rig } from '../../src/lib/acoustics/piano/rig';
 import { noteHz as guitarHz } from '../../src/lib/music/note';
 import type { PipeMsg, WindDesc } from '../../src/tools/organ/engine';
 import { divOf, OPT0, pipesOf, stopOf } from '../../src/tools/organ/stops';
+import { blow, rigOf } from '../piano-helpers';
 
 /** 128 標本ずつ render する。at(i) は各ブロックの前に呼ぶ（i はブロックの最初の標本） */
 export function blocks(n: number, render: (i: number, len: number) => void, at?: (i: number) => void): void {
@@ -22,18 +22,12 @@ export function blocks(n: number, render: (i: number, len: number) => void, at?:
 
 /* ---------- ピアノ ---------- */
 
-/** コンサートグランド（ユニゾン 3 本） */
-export const piano = (fs: number): Piano => {
-  const t = pianoTypeOf('concert');
-  return makePiano(
-    { type: t, board: { wood: 'spruce', area: t.area, h: 9e-3, f1: t.f1 }, a4: 440, stretch: true, unison: 3, hard: 1 },
-    fs,
-  );
-};
+/** コンサートグランド（ユニゾンのずれの幅は 3 セント） */
+export const piano = (fs: number): Rig => rigOf('concert', fs, 3);
 
 /** 鍵 key を速さ v [m/s] で打つ。held はダンパーの上がっている鍵 */
-export const pianoStrike = (P: Piano, key: number, v: number, held: ReadonlySet<number>, fs: number): StrikeMsg =>
-  strikeKey(P, { key, v, soft: false, free: (k) => held.has(k), thump: 1 }, fs).msg;
+export const pianoStrike = (r: Rig, key: number, v: number, held: ReadonlySet<number>): Hit =>
+  r.strike(blow(key, v, [...held])).hit;
 
 /* ---------- ギター ---------- */
 

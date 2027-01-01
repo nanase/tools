@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boardDesc, Engine } from '../src/lib/acoustics/piano/engine';
-import { NO_DAMPER, strikeKey } from '../src/lib/acoustics/piano/model';
+import { NO_DAMPER } from '../src/lib/acoustics/piano/model';
 import { KEY_HI, KEY_LO } from '../src/lib/acoustics/piano/strings';
 import { barStarts } from '../src/lib/music/bars';
 import { parse } from '../src/lib/num/parse';
@@ -17,7 +16,7 @@ import {
   voicing,
 } from '../src/tools/piano/score';
 import { FS } from './helpers/audio';
-import { P } from './piano-helpers';
+import { engineOf, hitOf } from './piano-helpers';
 
 describe('曲のベロシティとペダル', () => {
   it('和音の最も高い右手の音を強く、間の音を弱くする', () => {
@@ -134,6 +133,7 @@ describe('曲のベロシティとペダル', () => {
 });
 
 describe('曲の音符がすべて鳴る', () => {
+  const ALL = Array.from({ length: KEY_HI - KEY_LO + 1 }, (_, i) => i + KEY_LO);
   it('月光 第 1 楽章の 3 連符は途切れない（LilyPond の MIDI で落ちていた小節 9・46 の E4 を戻した）', async () => {
     const { notes } = await pieceOf('moon1').load(),
       on = new Set(notes.map((x) => Math.round(x.t * 3)));
@@ -158,7 +158,7 @@ describe('曲の音符がすべて鳴る', () => {
       expect(ev.filter((e) => e.type === 'off').length).toBe(notes.length);
     }
   });
-  /** 曲の範囲 [b0, b1) 拍を演奏のとおりに予約して鳴らし、打った鍵のモードが 40 ms 後も鳴っていない音符を返す */
+  /** 曲の範囲 [b0, b1) 拍を演奏のとおりに予約して鳴らし、打った鍵のモードが 60 ms 後も鳴っていない音符を返す */
   async function silent(v: string, b0: number, b1: number): Promise<number[]> {
     const pc = pieceOf(v),
       data = await pc.load(),
@@ -167,16 +167,15 @@ describe('曲の音符がすべて鳴る', () => {
       tm = new TempoMap(tempoOf(pc, data)),
       spb = 60 / pc.bpm,
       t0 = tm.tau(b0) * spb,
-      e = new Engine(FS),
+      e = engineOf(),
       /* 打鍵ごとの声（Engine の中の配列は、鳴らすたびに作り直される） */
-      voices = () => (e as unknown as { voices: { n: number; own: Int16Array }[] }).voices,
+      voices = () => (e as unknown as { now: { voices: { n: number; own: Int16Array }[] } }).now.voices,
       held = new Map<number, number>(),
       wait: { at: number; i: number; key: number; v: { n: number; own: Int16Array } }[] = [],
       bad: number[] = [],
       y = new Float32Array(128);
     let pedal = false,
       k = 0;
-    e.setBoard(boardDesc(P.board));
     for (let i = 0; k < ev.length || wait.length; i += 128) {
       const t = t0 + i / FS;
       while (k < ev.length && tm.tau(ev[k].b) * spb <= t) {
@@ -193,11 +192,9 @@ describe('曲の音符がすべて鳴る', () => {
           }
         } else {
           held.set(x.key, (held.get(x.key) ?? 0) + 1);
-          e.strike(
-            strikeKey(P, { key: x.key, v: x.v, soft: false, free: (q) => pedal || held.has(q) || q >= NO_DAMPER }, FS)
-              .msg,
-          );
-          wait.push({ at: t + 0.04, i: x.i, key: x.key, v: voices()[voices().length - 1] });
+          const up = ALL.filter((q) => pedal || held.has(q) || q >= NO_DAMPER);
+          e.strike(hitOf(x.key, x.v, up), 1);
+          wait.push({ at: t + 0.06, i: x.i, key: x.key, v: voices()[voices().length - 1] });
         }
       }
       e.render(y, 0, 128);
@@ -212,7 +209,7 @@ describe('曲の音符がすべて鳴る', () => {
     }
     return bad;
   }
-  it('打った鍵のモードは、刈り込まれずに 40 ms 後も鳴っている（月光 第 1 楽章の小節 9、第 3 楽章の初め）', async () => {
+  it('打った鍵のモードは、刈り込まれずに 60 ms 後も鳴っている（月光 第 1 楽章の小節 9、第 3 楽章の初め）', async () => {
     expect(await silent('moon1', 32, 36)).toEqual([]);
     expect(await silent('moon3', 0, 12)).toEqual([]);
   });

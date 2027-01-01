@@ -45,6 +45,7 @@
     "data:organ-tune": "bun scripts/organ-tune.ts",
     "data:pendulum-clock-table": "bun scripts/pendulum-clock-table.ts",
     "data:piano-action-table": "bun scripts/piano-action-table.ts",
+    "data:piano-board": "python scripts/piano-board/build.py",
     "data:piano-scores": "bun scripts/piano-scores.ts",
     "data:proper-motion": "bun scripts/proper-motion.ts",
     "data:recorder-breath": "bun scripts/recorder-breath.ts",

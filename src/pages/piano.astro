@@ -19,10 +19,9 @@ import { outVol, TEMPO } from '@lib/music/play-params';
 import { gridSvg } from '@lib/ui/scope';
 import '../styles/instrument.css';
 import '../tools/piano/style.css';
-import { WOODS } from '@lib/acoustics/piano/soundboard';
 import { PIANO_TYPES } from '@lib/acoustics/piano/strings';
 import Credits from '../tools/piano/Credits.astro';
-import { A4S, DIST, EXAG, HARD, SLOW, SPANS, THICK, THUMP, UNI, VEL, VOL0 } from '../tools/piano/params';
+import { A4S, DIST, EXAG, HARD, SLOW, SPANS, THICK, THUMP, UNI, VEL, VOL0, WOODS } from '../tools/piano/params';
 import { boardGrid } from '../tools/piano/plot';
 import { PIECES } from '../tools/piano/score';
 import Theory from '../tools/piano/Theory.astro';
@@ -121,16 +120,15 @@ import Theory from '../tools/piano/Theory.astro';
     <div class="col c2">
       <Panel hid="hd-board" title="響板" class="a-board">
         <div class="ptab">
-          <ChoiceRow k="wood" name="響板の木材" sub="スプルース（ドイツトウヒなど）とエゾマツ" choices={WOODS.map((w) => [w.v, w.name, `密度 ${w.rho} kg/m³、ヤング率 ${w.EL / 1e9}・${w.ER / 1e9} GPa（木目の方向・直交方向）`] as const)} value="spruce" />
+          <ChoiceRow k="wood" name="響板の木材" sub="スプルース（ドイツトウヒなど）とエゾマツ" choices={WOODS} value="spruce" />
           <ParamRow d={THICK} />
         </div>
+        <p class="msg er snd-msg" id="bd-msg" aria-live="polite"></p>
         <dl class="metrics bmet">
           <div class="m"><dt>最も低いモード <i>f</i><sub>b1</sub></dt><dd id="b-f1"></dd></div>
-          <div class="m"><dt>モードの間隔 Δ<i>f</i></dt><dd id="b-df"></dd></div>
-          <div class="m"><dt>一致周波数 <i>f</i><sub>c</sub></dt><dd id="b-fc"></dd></div>
+          <div class="m"><dt>1 kHz 以下のモード</dt><dd id="b-n"></dd></div>
           <div class="m"><dt>平均のアドミタンス</dt><dd id="b-y"></dd></div>
           <div class="m"><dt>面積 <i>A</i></dt><dd id="b-a"></dd></div>
-          <div class="m"><dt>面密度 <i>ρh</i></dt><dd id="b-rh"></dd></div>
         </dl>
         <div class="sbar static bsbar">
           <span class="stag"><i class="sw" aria-hidden="true"></i>CH1 駒のアドミタンス <b>10 dB</b>/div</span>
@@ -152,7 +150,7 @@ import Theory from '../tools/piano/Theory.astro';
 
       <RoomPanel sub="響きを付ける部屋 · 再生音だけに付き、音の波形と計算結果には含まない" value="small" dist={DIST} />
 
-      <WavePanel views={[['yt', '波形', '1 m 先の音圧の時間変化'], ['sp', 'スペクトル', '周波数ごとの大きさ（最初の 1.37 秒）'], ['hm', 'ハンマーの力', 'ハンマーが弦を押す力の時間変化']]} spans={SPANS} spanSub="打ってからの時間" span={0.2} cursor>
+      <WavePanel views={[['yt', '波形', '聴く位置の音圧の時間変化'], ['sp', 'スペクトル', '周波数ごとの大きさ（最初の 1.37 秒）'], ['hm', 'ハンマーの力', 'ハンマーが弦を押す力の時間変化']]} spans={SPANS} spanSub="打ってからの時間" span={0.2} cursor>
         <div id="v-hm" hidden>
           <div class="sbar">
             <span class="stag"><i class="sw" aria-hidden="true"></i>CH1 ハンマーの力 <b id="h-vd"></b>/div</span>
