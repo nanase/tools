@@ -1,4 +1,6 @@
 /** 拡大の図の canvas に重ねるもの: 長さの目盛り・押せる位置・分子の平均の向き */
+
+import type { Stack } from '@lib/gfx/rods';
 import { hull } from '@lib/gfx/view3d';
 import { clamp } from '@lib/num/clamp';
 import type { Area, Pt, Spot } from '@lib/ui/figure-notes';
@@ -6,7 +8,6 @@ import { type Bench, HALF } from './bench';
 import { CH, type Clock, CW, DIGIT } from './clock';
 import { text } from './glyph';
 import { ATOMS, GROUP, type Swarm } from './mol';
-import type { Stack } from './stack';
 
 const rect = (x: number, y: number, w: number, h: number): Pt[] => [
   [x, y],
