@@ -70,11 +70,15 @@ export function holdDefaults(interacted: () => boolean): void {
   }
   touched = interacted;
 }
-/** 引き継ぎが済んだので、待たせていた保存を書く */
+/** 引き継ぎが済んだので、待たせていた保存を書く。待つ間に別のタブが保存していたら、既定値で上書きしないよう書かない */
 export function releaseDefaults(): void {
   if (!waiting) return;
   waiting = false;
-  if (Object.keys(data).length) later();
+  try {
+    if (Object.keys(data).length && localStorage.getItem(KEY) === null) later();
+  } catch {
+    /* 保存できない環境 */
+  }
 }
 
 /** import しただけでは読まず、初めて使うときに保存した値を読み、ページを離れるときの書き込みを登録する */
@@ -198,6 +202,7 @@ export function resetAll(): void {
     return;
   }
   data = {};
+  waiting = false;
   write();
   /*
    * 読み込み直しを待つ間やページを離れるときに store() されても、消した設定を書き戻さない。

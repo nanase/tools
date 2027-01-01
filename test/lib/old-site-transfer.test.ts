@@ -245,4 +245,25 @@ describe('旧サイトからの引き継ぎ', () => {
     expect(frame.remove).toHaveBeenCalled();
     expect(reload).not.toHaveBeenCalled();
   });
+  it('待つ間に別のタブが保存した設定を、待たせた既定値で上書きしない', async () => {
+    const { m, storage, data } = await setup();
+    const store = await import('../../src/lib/ui/store');
+    store.store('x', 0);
+    m.autoTransferFromOldSite();
+    vi.advanceTimersByTime(400);
+    storage.setItem('settings:/', '{"x":5}');
+    data({ version: 1, pages: {} });
+    vi.advanceTimersByTime(300);
+    expect(storage.getItem('settings:/')).toBe('{"x":5}');
+  });
+  it('待つ間でも「初期設定に戻す」で保存した設定を消す', async () => {
+    const { m, storage, reload } = await setup();
+    const store = await import('../../src/lib/ui/store');
+    m.autoTransferFromOldSite();
+    vi.advanceTimersByTime(0);
+    storage.setItem('settings:/', '{"x":5}');
+    store.resetAll();
+    expect(storage.getItem('settings:/')).toBeNull();
+    expect(reload).toHaveBeenCalledOnce();
+  });
 });
