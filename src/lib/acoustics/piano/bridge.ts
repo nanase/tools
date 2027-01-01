@@ -2,7 +2,7 @@
  * 弦の図と計算結果に使う駒のアドミタンス（DOM に依存しない）。約 1 kHz より下の音の計算（low.ts）と条件をそろえる。
  * 響板の損失はモードごとの値を使い、ダンパーの下りた弦は響板への負荷として入れる
  */
-import { BOARD_TOP, stringLoad } from './low';
+import { BOARD_TOP, STATIC_TOP, stringLoad } from './low';
 import type { Piano } from './model';
 import { KEYS } from './strings';
 
@@ -19,11 +19,11 @@ export class LoadedBridge {
 
   constructor(private readonly P: Piano) {
     const { f, eta, pb } = P.board;
+    this.lr = Float64Array.from(f, (v, m) => -Math.PI * eta[m] * v);
+    this.li = Float64Array.from(f, (v, m) => 2 * Math.PI * v * Math.sqrt(1 - eta[m] ** 2 / 4));
     let M = 0;
-    while (M < f.length && f[M] < BOARD_TOP) M++;
+    while (M < f.length && this.li[M] < 2 * Math.PI * BOARD_TOP) M++;
     this.M = M;
-    this.lr = Float64Array.from({ length: M }, (_, m) => -Math.PI * eta[m] * f[m]);
-    this.li = Float64Array.from({ length: M }, (_, m) => Math.sqrt((2 * Math.PI * f[m]) ** 2 - this.lr[m] ** 2));
     this.load0 = new Float64Array(2 * M);
     this.load = P.keys.map((_, k) => stringLoad(P, { li: this.li, pb }, k, this.load0));
     this.total = this.load0.slice();
@@ -39,24 +39,21 @@ export class LoadedBridge {
   /** 鍵 a と b（0 から）の駒の間のアドミタンス [s/kg]（角周波数 w） */
   at(a: number, b: number, w: number): [number, number] {
     const { M, lr, li, total } = this,
-      { f, pb } = this.P.board,
-      A = pb[a],
-      B = pb[b];
+      { [a]: A, [b]: B } = this.P.board.pb;
     let re = 0,
       im = 0;
+    /* 変位は Im z / li なので、速度は 力 × iw (o / li) ÷ ((s + iw)² + o²) */
     for (let m = 0; m < M; m++) {
       const s = -lr[m] - total[2 * m],
         o = li[m] + total[2 * m + 1],
-        p = (A[m] * B[m]) / 2,
-        x = w - o,
-        y = w + o,
-        g = p / (s * s + x * x),
-        h = p / (s * s + y * y);
-      re += (g + h) * s;
-      im -= g * x + h * y;
+        x = s * s + o * o - w * w,
+        y = 2 * s * w,
+        g = (A[m] * B[m] * w * o) / (li[m] * (x * x + y * y));
+      re += g * y;
+      im += g * x;
     }
     /* 上のモードは、たわみやすさだけを足す */
-    for (let m = M; m < f.length; m++) im += (w * A[m] * B[m]) / (2 * Math.PI * f[m]) ** 2;
+    for (let m = M; m < li.length && li[m] < 2 * Math.PI * STATIC_TOP; m++) im += (w * A[m] * B[m]) / li[m] ** 2;
     return [re, im];
   }
 }

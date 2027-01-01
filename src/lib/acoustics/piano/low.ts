@@ -22,7 +22,7 @@ const DAMPED_RATE = 60;
 /** 響板への負荷に入れる弦の部分音の上限 [Hz] */
 const LOAD_TOP = 2200;
 /** 動かさない響板のモードを、駒のたわみやすさとして足すときの上限 [Hz] */
-const STATIC_TOP = 4000;
+export const STATIC_TOP = 4000;
 
 const W2 = 2 * Math.PI;
 
