@@ -17,7 +17,8 @@ import { Toggle } from '@lib/ui/toggle';
 import { BeatPlayer } from './beats';
 import type { Spot } from './camera';
 import { bindKeys } from './input';
-import { KeyCaps } from './keys';
+import { type Box, KeyCaps } from './keys';
+import { placeLabels } from './labels';
 import { FORCE0, ROWS, VOL, VOL0 } from './params';
 import { BEATS } from './patterns';
 import { type PieceId, pieceOf } from './pieces';
@@ -523,15 +524,34 @@ function placeKeys(): void {
   placed = key;
   caps.layout(view.cam);
 }
-/** 叩く場所の目印を、面の上へ動かす */
+const walls = $$('.drm-top p,#drm-pause,#drm-cmp p,#drm-cmp button', stageEl);
+/** 名前の置き場所を決めたときの楽器と目印の位置 */
+let named = '';
+/** 叩く場所の目印を面の上へ動かし、名前を重ならない所に置く */
 function placeMarks(): void {
-  marks.forEach((b, i) => {
+  const { w, h } = view.cam,
     /* バスドラムの 2 つの例は同じ場所なので、目印は 1 つにする */
-    b.hidden = view.zoom < 1 || (focus === 'kick' && i > 0);
-    if (b.hidden) return;
-    const { r, th } = PLACES[focus][i],
-      [x, y] = view.cam.project(view.point(focus, r, th));
-    b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    at = PLACES[focus]
+      .filter((_, i) => focus !== 'kick' || i === 0)
+      .map(({ r, th }) => view.cam.project(view.point(focus, r, th))),
+    on = view.zoom === 1,
+    key = on ? [focus, w, h, ...at.flat().map((v) => v.toFixed(1))].join() : '';
+  marks.forEach((b, i) => {
+    b.hidden = !on || i >= at.length;
+  });
+  if (key === named) return;
+  named = key;
+  if (!on) return;
+  const o = stageEl.getBoundingClientRect(),
+    boxOf = (e: Element): Box => {
+      const b = e.getBoundingClientRect();
+      return { x: b.left - o.left + b.width / 2, y: b.top - o.top + b.height / 2, w: b.width, h: b.height };
+    },
+    tags = at.map((_, i) => $('span', marks[i]));
+  placeLabels(at, tags.map(boxOf), { w, h }, walls.map(boxOf)).forEach((b, i) => {
+    const [x, y] = at[i];
+    marks[i].style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    tags[i].style.translate = `${(b.x - b.w / 2 - x).toFixed(1)}px ${(b.y - b.h / 2 - y).toFixed(1)}px`;
   });
 }
 /** 図が画面の中にあるか */
