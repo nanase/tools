@@ -18,12 +18,13 @@ import {
   previewText,
   resolve,
   shiftIsBig,
+  signOf,
   stepLabel,
   stepValue,
   titleText,
   valueList,
 } from '../../src/lib/ui/param-core';
-import type { ParamDef } from '../../src/lib/ui/param-def';
+import { linDef, type ParamDef } from '../../src/lib/ui/param-def';
 import { PARAMS } from '../../src/tools/timer555/params';
 
 const byK = (k: string) => {
@@ -213,6 +214,32 @@ describe('負の値を含む一様な刻み（PID の流速）', () => {
     expect(resolve(W, L, f, -150).why).toBe('−150 m/s は範囲外のため下限 −100 m/s にしました。');
     expect(stepValue(W, L, -1, -1, false)).toBe(-1.1);
     expect(stepValue(W, L, -99.5, -1, true)).toBe(-100);
+  });
+});
+
+describe('sign を省略した行が受け付ける符号', () => {
+  const at = (min: number, sign?: ParamDef['sign']): ParamDef => ({ ...VCC, min, sign });
+
+  it('min が正なら 0 と負を断る', () => {
+    expect(signOf(at(3))).toBe('pos');
+    expect([3, 1e-9, 0, -1].map((v) => accept(at(3), v))).toEqual([true, true, false, false]);
+  });
+  it('min が 0 なら 0 を受け付け、負は断る', () => {
+    const base = { k: 'e', nm: '電圧', sym: '', name: '電圧', sub: '', unit: 'V', v: 5, ph: '' } as const,
+      d = linDef({ ...base, min: 0, max: 10, step: 0.5, big: 1 }),
+      f = formatter(d),
+      r = resolve(d, valueList(d, 12), f, 0);
+    expect([1, 0, -1, NaN].map((v) => accept(d, v))).toEqual([true, true, false, false]);
+    expect(r).toEqual({ w: 0, why: '' });
+    expect(previewText(r, 0, f)).toBe('→ 0 V');
+  });
+  it('min が負なら、負も受け付ける', () => {
+    expect([1, 0, -20, -Infinity].map((v) => accept(at(-40), v))).toEqual([true, true, true, false]);
+  });
+  it('sign があれば、min によらずそれに従う', () => {
+    expect([1, 0].map((v) => accept(at(0, 'pos'), v))).toEqual([true, false]);
+    expect([0, -1].map((v) => accept(at(-40, 'nonneg'), v))).toEqual([true, false]);
+    expect([0, -1].map((v) => accept(at(3, 'any'), v))).toEqual([true, true]);
   });
 });
 
