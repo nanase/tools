@@ -1,0 +1,125 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+const REFS: readonly RefItem[] = [
+  {
+    for: '5 mm 間隔のひし形の電極での静電容量と、指との距離・横の位置による変化',
+    src: 'Kyuwon Kyoung, Reiji Hattori, “Electromagnetic field analysis of capacitive touch panels,” Journal of Information Display 15(3), 145–155, 2014',
+    url: 'https://doi.org/10.1080/15980316.2014.947389',
+  },
+  {
+    for: '送信電極を 1 本ずつ駆動する測定と、重心による位置の計算',
+    src: '米国特許 7663607 “Multipoint touchscreen”',
+    url: 'https://patents.google.com/patent/US7663607B2/en',
+  },
+  {
+    for: '制御用の IC の電極の本数と、1 秒あたりの測定回数',
+    src: 'Goodix, GT911 Datasheet, Rev.10, 2015',
+    url: 'https://files.waveshare.com/wiki/common/GT911_Datasheet.pdf',
+  },
+  {
+    for: '自己容量方式と相互容量方式の違い、2 本の指での誤検出',
+    src: 'Gary Barrett, Ryomei Omote, “Projected-Capacitive Touch Technology,” Information Display, March 2010',
+    url: 'https://archive.informationdisplay.org/id-archive/2010/march',
+  },
+  {
+    for: '4 線式の抵抗膜の読み取り',
+    src: 'Texas Instruments, Touch Screen Controller Tips (SBAA036), 2000',
+    url: 'https://www.ti.com/lit/an/sbaa036/sbaa036.pdf',
+  },
+  {
+    for: '薄い手袋と厚い手袋での操作',
+    src: 'Interelectronix, “Touchscreen operation with gloves”（2027 年 1 月 1 日に確認）',
+    url: 'https://www.interelectronix.com/pcap-touchscreen-gloves.html',
+  },
+  {
+    for: '水による相互容量の増加と、自己容量への影響の小ささ',
+    src: '米国特許 8773146 “Waterproof scanning of a capacitive sense array”',
+    url: 'https://patents.google.com/patent/US8773146B1/en',
+  },
+  {
+    for: '測定の周波数を切り替えて雑音を避ける方法',
+    src: '米国特許 9444452 “Frequency hopping algorithm for capacitance sensing devices”',
+    url: 'https://patents.google.com/patent/US9444452B2/en',
+  },
+  {
+    for: '広い範囲に触れた手のひらの除外',
+    src: '米国特許 9342184 “Managing multiple touch sources with palm rejection”',
+    url: 'https://patents.google.com/patent/US9342184B2/en',
+  },
+  {
+    for: '自己容量と相互容量の両方を使った水と指の区別',
+    src: '米国特許 10365764 “Water rejection for capacitive touch screen”',
+    url: 'https://patents.google.com/patent/US10365764B2/en',
+  },
+];
+---
+<h3>交点の静電容量</h3>
+<p>送信電極と受信電極は離れていますが、間に静電容量があります。これを相互容量と呼びます。人の体は電気を通し、地面との間にも静電容量があります。そのため、指が近づくと電気力線の一部が指に向かいます。その分だけ受信電極に届く電気力線が減り、相互容量も小さくなります。</p>
+<p>参考にした論文では電極の間隔が 5 mm です。触れていないときの相互容量は 0.56 pF で、触れると最大 0.19 pF 減ります<Cite n={1} />。このページでは論文の図から値を読み取り、次の式で交点ごとの減少量 <math><mrow><mi mathvariant="normal">Δ</mi><mi>C</mi></mrow></math> を求めています。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi mathvariant="normal">Δ</mi><mi>C</mi><mo>=</mo><mi>A</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mspace width="0.17em" /><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>d</mi><mn>2</mn></msup><mo>/</mo><mn>14</mn></mrow></msup></mrow></math>
+</div>
+<p><math><mi>d</mi></math> は指の中心から交点までの距離（mm）です。<math><mrow><mi>A</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow></math> は指とパネルの距離 <math><mi>z</mi></math> で決まる減少量です。図の数字は <math><mrow><mi mathvariant="normal">Δ</mi><mi>C</mi></mrow></math> を 0.56 pF に対する割合で表し、減少を負の値としています。</p>
+
+<h3>すべての交点の測定</h3>
+<p>送信電極に 1 本ずつ順に電圧を加え、すべての受信電極に流れる電流を測ります<Cite n={2} />。送信電極を最後の 1 本まで切り替えると、すべての交点の静電容量がそろいます。このように交点ごとに測る方式を相互容量方式と呼びます。参考にした制御用の IC は最大で送信 26 本・受信 14 本の電極に対応し、1 秒に 100 回の割合で位置を出力します<Cite n={3} />。「測定の順番を表示」では、この切り替えを遅くして表示します。</p>
+
+<h3>電極の間の位置の計算</h3>
+<p>まわりより減少量が大きく、しきい値を超えた交点を選びます。その交点と両隣の減少量を重みとして重心を求めると、電極の間隔より細かい位置が分かります<Cite n={2} />。中央の減少量を <math><mi>c</mi></math>、両隣を <math><mi>l</mi></math> と <math><mi>r</mi></math>、電極の間隔を <math><mi>p</mi></math> とすると、中央の交点からのずれ <math><mi>s</mi></math> は次のとおりです。縦と横で別々に計算します。端の電極には片側の隣がないので、その分の減少量は反対側の値から推定します。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>s</mi><mo>=</mo><mi>p</mi><mfrac><mrow><mi>r</mi><mo>−</mo><mi>l</mi></mrow><mrow><mi>l</mi><mo>+</mo><mi>c</mi><mo>+</mo><mi>r</mi></mrow></mfrac></mrow></math>
+</div>
+<p>このページの計算では、電極の間隔 5 mm に対し、1 本の指の位置の誤差は最大 0.15 mm です。2 本の指が近いと互いの減少量が混ざり、誤差はこれより大きくなります。さらに近づくと、まわりより減少量の大きい交点が 1 つだけになり、1 点として検出します。指の中心の間隔が 5 mm 以下ならどの位置でも 1 点になり、12 mm ほど離れるとほぼすべての位置で 2 点に分かれます。</p>
+
+<h3>自己容量方式と抵抗膜方式</h3>
+<p>自己容量方式では電極 1 本ごとに、回路の基準電位（GND）との間の静電容量を測ります。指が近づくと静電容量は増えます。2 本の指で触れると縦と横の電極が 2 本ずつ反応しますが、どの縦とどの横が同じ指なのかは区別できません。そのため指のない 2 点も候補になり、誤検出が起こります。この点をゴーストと呼びます<Cite n={4} />。</p>
+<p>抵抗膜方式では、向かい合う 2 枚の膜の片方に電圧を加えます。押して膜どうしが触れると、もう片方の膜にその位置の電圧が現れます<Cite n={5} />。膜の両端の電圧を <math><mi>V</mi></math>、膜の長さを <math><mi>L</mi></math> とすると、端から <math><mi>x</mi></math> の位置の電圧は次のとおりです。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>V</mi><mi>x</mi></msub><mo>=</mo><mi>V</mi><mfrac><mi>x</mi><mi>L</mi></mfrac></mrow></math>
+</div>
+<p>電圧を加える膜を入れ替え、縦と横の位置を順に測ります<Cite n={5} />。2 か所を同時に押すと電圧は 2 点の間の値になり、1 つの位置しか分かりません。</p>
+
+<h3>手袋・ペン・水滴</h3>
+<p>手袋をすると、その厚さだけ指が電極から離れます。薄い手袋は相互容量方式でも自己容量方式でも使えますが、厚い手袋には自己容量方式が向いています<Cite n={6} />。水滴は送信電極と受信電極の間の相互容量を増やし、指とは逆の変化になります。自己容量への影響は小さいとされています<Cite n={7} />。電気を通さない樹脂のペンでは、静電容量がほとんど変わりません。</p>
+<div class="tt-w">
+  <table class="tt">
+    <thead><tr><th>交点の真上にあるもの</th><th>相互容量の変化</th><th>相互容量方式</th><th>自己容量方式</th></tr></thead>
+    <tbody>
+      <tr><th>指</th><td>−33.9%</td><td>検出</td><td>検出</td></tr>
+      <tr><th>指（パネルから 1.5 mm）</th><td>−5.2%</td><td>検出なし</td><td>検出</td></tr>
+      <tr><th>薄い手袋</th><td>−19.0%</td><td>検出</td><td>検出</td></tr>
+      <tr><th>厚い手袋</th><td>−3.0%</td><td>検出なし</td><td>検出</td></tr>
+      <tr><th>樹脂のペン</th><td>0%</td><td>検出なし</td><td>検出なし</td></tr>
+      <tr><th>水滴</th><td>+34.8%</td><td>検出なし</td><td>検出なし</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>断面の電気力線</h3>
+<p>断面の図では、電位 <math><mi>φ</mi></math> が次の式を満たすように差分法で計算しています。<math><mi>ε</mi></math> はガラスや空気の誘電率です。送信電極を 1 V、受信電極・ディスプレイ・指を 0 V としています。</p>
+<div class="eqs">
+  <math display="block"><mrow><mo>∇</mo><mo>·</mo><mo stretchy="false">(</mo><mi>ε</mi><mo>∇</mo><mi>φ</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math>
+</div>
+<p>電気力線は電位が下がる向きをたどった線です。この計算は線の形と橙色の範囲だけに使い、断面の数字は「画面」と同じ値を表示します。</p>
+
+<h3>図にない処理</h3>
+<p>実際の製品では、充電器やディスプレイの雑音も測定値に混ざります。雑音が大きいときに、測定に使う周波数を切り替えて避ける方法があります<Cite n={8} />。触れた面積の広さから手のひらを見分け、無視する製品もあります<Cite n={9} />。自己容量と相互容量の両方を測り、水と指を区別する方法もあります<Cite n={10} />。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>タッチとみなすしきい値は、相互容量の減少量が 0.03 pF、自己容量の増加量が 0.05 pF</li>
+  <li>手袋の厚さは薄いほうが 0.2 mm、厚いほうが 2.5 mm</li>
+  <li>水滴で相互容量が増える量は 0.195 pF。断面の計算の結果に合わせた</li>
+  <li>樹脂のペンは静電容量を変えないものとする</li>
+  <li>抵抗膜を 2 か所で押したときは、もう片方の膜を通る経路の抵抗を、膜 1 枚の端から端までの抵抗の 0.6 倍とする</li>
+  <li>触れているものから 4 mm 以上離れた検出位置を誤検出とする</li>
+  <li>断面の電極は幅をそろえて同じ高さに並べ、断面に直角な方向には同じ形が続くとみなす</li>
+  <li>断面の爪は見えるように厚めに、ディスプレイの画素は実際より大きく描く</li>
+  <li>自己容量のバーの長さは増加量の平方根に比例させる</li>
+</ul>
