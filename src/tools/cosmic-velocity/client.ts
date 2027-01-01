@@ -271,7 +271,7 @@ const loop = frameLoop(
     drawOne(dt, dpr);
     return now < until || (!!sim.track && !sim.done);
   },
-  { maxDt: 0.05 },
+  { maxDt: 0.05, noNegative: true },
 );
 function wake(): void {
   until = perfNow() + 2500;

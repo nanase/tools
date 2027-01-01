@@ -109,7 +109,7 @@ const loop = frameLoop(
     show();
     return drawn < 1;
   },
-  { maxDt: 0.05 },
+  { maxDt: 0.05, noNegative: true },
 );
 
 /** 今の進み具合を図と数値に出す */
