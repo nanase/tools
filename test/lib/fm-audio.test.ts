@@ -35,6 +35,7 @@ class FakeAc {
   addEventListener(): void {}
   createGain = node;
   createDynamicsCompressor = node;
+  createConstantSource = node;
   createAnalyser = node;
 }
 
