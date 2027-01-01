@@ -28,6 +28,7 @@ export const SKIP_DRAW = [
   'mandelbrot',
   'microphone',
   'milky-way-center',
+  'mouse',
   'movable-bridge',
   'music-box',
   'music-siren',

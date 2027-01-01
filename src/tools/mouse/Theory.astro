@@ -1,0 +1,115 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+const REFS: readonly RefItem[] = [
+  {
+    for: '低い角度の照明と陰影・画素の間隔・滑らかなガラスでの動作',
+    src: '米国特許 6281882 “Proximity detector for a seeing eye mouse”',
+    url: 'https://patents.google.com/patent/US6281882B1/en',
+  },
+  {
+    for: '画像をずらしたときの差の 2 乗の和と、1 画素未満の位置の補間',
+    src: '米国特許 6057540 “Mouseless optical and position translation type screen pointer control for a computer system”',
+    url: 'https://patents.google.com/patent/US6057540A/en',
+  },
+  {
+    for: '一般用のセンサの画素数・撮影枚数・速さの上限',
+    src: 'Agilent Technologies, ADNS-2610 Optical Mouse Sensor データシート',
+    url: 'https://fab.cba.mit.edu/classes/863.09/people/labrune/files/camera/ADNS2610.pdf',
+  },
+  {
+    for: 'ゲーミング用のセンサの画素数・撮影枚数・速さの上限',
+    src: 'PixArt Imaging, PAW3335DB-TZDU Product Datasheet, Version 1.11',
+    url: 'https://www.impulsegamer.com/articles/wp-content/uploads/2021/10/PMS0233-PAW3335DB-TZDU-DS-R1.11-101218.-2.pdf',
+  },
+  {
+    for: 'きれいなガラスでの検出',
+    src: '米国特許 7525082 “System and method for performing optical navigation on glass-like navigation surfaces”',
+    url: 'https://patents.google.com/patent/US7525082B2/en',
+  },
+  {
+    for: '鏡やガラスで正しく動作しない場合があること',
+    src: '富士通「FMV-D5280 / AD3280 製品ガイド」（2027 年 1 月 1 日に確認）',
+    url: 'https://www.fmworld.net/biz/fmv/support/fmvmanual/0904-0909/1621d/02_toriatsukai4.html',
+  },
+  {
+    for: 'ガラスの上の細かい傷や粒子で動きを検出する機種',
+    src: 'MIT Technology Review, “Building a Better Mouse,” 2009',
+    url: 'https://www.technologyreview.com/s/414935/building-a-better-mouse/',
+  },
+  {
+    for: 'ボール式のしくみと、2 組の LED と受光素子の信号',
+    src: '米国特許 5680157 “Pointing device with differential optomechanical sensing”',
+    url: 'https://patents.google.com/patent/US5680157A/en',
+  },
+  {
+    for: '90° ずれた 2 つの信号の順序と回転の向き',
+    src: 'DigiKey TechForum「直交エンコーダのシステムインテグレーション」2024',
+    url: 'https://forum.digikey.com/t/topic/40731',
+  },
+];
+---
+<h3>表面の撮影</h3>
+<p>光学式のマウスは水平から 5〜20° ほどの低い角度で表面を照らします。木や紙や塗装した面には細かい凹凸があり、低い角度の光で明るい部分と影ができます<Cite n={1} />。このページでは画素の間隔を 60 µm、レンズの倍率を等倍としています。そのため 18×18 画素の画像に写る範囲は 1.08 mm 四方です。</p>
+
+<h3>2 枚の画像の比較</h3>
+<p>前の画像を <math><mi>A</mi></math>、今の画像を <math><mi>B</mi></math> とします。今の画像を <math><mrow><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math> 画素ずらして前の画像に重ねたときの差 <math><mi>D</mi></math> は、重なった <math><mi>n</mi></math> 個の画素の明るさの差の 2 乗を平均した値です。画素ごとの差から 2 枚の画像の一致度を求める方法は、光学式マウスの特許にも書かれています<Cite n={2} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>D</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mrow><mi>x</mi><mo>,</mo><mi>y</mi></mrow></munder><msup><mrow><mo stretchy="false">[</mo><mi>A</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mo>−</mo><mi>B</mi><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mi>u</mi><mo>,</mo><mi>y</mi><mo>−</mo><mi>v</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow><mn>2</mn></msup></mrow></math>
+</div>
+<p><math><mi>D</mi></math> が最も小さい位置が、マウスの動いた向きと距離を表します。「動きの検出」の柱は <math><mi>D</mi></math> が小さいほど高くなります。</p>
+<p>1 画素より細かい動きは、<math><mi>D</mi></math> が最小の位置とその両隣の 3 点を通る放物線から求めます。中央の <math><mi>D</mi></math> を <math><mi>c</mi></math>、両隣を <math><mi>l</mi></math> と <math><mi>r</mi></math> とすると、最小の位置から放物線の底までのずれ <math><mi>s</mi></math>（画素）は次のとおりです。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>s</mi><mo>=</mo><mfrac><mrow><mi>l</mi><mo>−</mo><mi>r</mi></mrow><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>l</mi><mo>+</mo><mi>r</mi><mo>−</mo><mn>2</mn><mi>c</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></math>
+</div>
+
+<h3>検出できる速さ</h3>
+<p>1 枚撮影するごとの移動量が比べる範囲を超えると、2 枚の画像のずれを正しく求められません。画素の間隔を <math><mi>p</mi></math>、比べる範囲を <math><mi>m</mi></math> 画素、1 秒あたりの撮影枚数を <math><mi>f</mi></math> とすると、速さの上限の目安は次のとおりです。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>v</mi><mtext>max</mtext></msub><mo>=</mo><mi>m</mi><mi>p</mi><mi>f</mi></mrow></math>
+</div>
+<p>「一般用」は 3 画素・60 µm・毎秒 1500 枚なので、0.27 m/s です。参考にしたセンサの上限は 12 インチ毎秒（0.30 m/s）です<Cite n={3} />。「ゲーミング用」は速さに応じて撮影枚数を増やし、直前の動きから予測した位置のまわりだけを比べます。そのため、上の式の値より速い動きも検出できます。参考にしたセンサの上限は 400 インチ毎秒（約 10 m/s）です<Cite n={4} />。</p>
+<div class="tt-w">
+  <table class="tt">
+    <thead><tr><th>センサ</th><th>画素数</th><th>1 秒あたりの枚数</th><th>比べる範囲</th></tr></thead>
+    <tbody>
+      <tr><th>一般用</th><td>18×18</td><td>1500</td><td>前の画像の位置から ±3 画素</td></tr>
+      <tr><th>ゲーミング用</th><td>30×30</td><td>1500〜12000</td><td>予測した位置から ±1 画素</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>カーソルの移動量</h3>
+<p>感度 <math><mi>R</mi></math>（dpi）は、マウスを 1 インチ（25.4 mm）動かしたときのカウント数です。マウスが <math><mi>x</mi></math> mm 動いたときのカウント数 <math><mi>N</mi></math> は次のとおりです。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>N</mi><mo>=</mo><mfrac><mrow><mi>R</mi><mi>x</mi></mrow><mn>25.4</mn></mfrac></mrow></math>
+</div>
+<p>400 dpi では 1 mm で約 16 カウントです。図のディスプレイは 5120×2880 画素で、1 カウントにつきカーソルが 1 画素動きます。</p>
+
+<h3>ガラスと鏡</h3>
+<p>きれいなガラスには目印になる模様が少なく、従来の光学式では動きを正確に検出できないか、まったく検出できないことがあります<Cite n={5} />。パソコンの説明書にも、鏡やガラスの上では正しく動作しない場合があると書かれています<Cite n={6} />。このページのモデルでは、ほこりや拭き跡のかすかな模様に、画像のノイズと、マウスと一緒に動く映り込みを重ねています。模様が弱いと、ノイズや映り込みが重なる位置で <math><mi>D</mi></math> が最小になり、実際とは違う動きを検出することがあります。</p>
+<p>ガラスの上の細かい傷や粒子で散乱した光を利用して、ガラスの上でも使えるようにした機種もあります<Cite n={7} />。</p>
+
+<h3>ボール式</h3>
+<p>ボールに触れた 2 本のローラーが、横と縦の動きを別々に回転へ変えます。ローラーの先にはすき間のある回転ディスクが付いていて、LED の光を通したり遮ったりします。ローラーごとに LED と受光素子を 2 組使い、位相のずれた 2 つの信号を作ります<Cite n={8} />。</p>
+<p>A相だけでは、どちらに回しても同じ信号になります。B相を 1/4 周期ずらすと、回転の向きによって先に変わる相が入れ替わります<Cite n={9} />。2 つの信号の変化をすべて数えると、すき間 1 つで 4 カウントになります。ローラーの半径を <math><mi>r</mi></math>、回転ディスクのすき間の数を <math><mi>k</mi></math> とすると、1 カウントの距離 <math><mi>d</mi></math> は次のとおりです。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>d</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mi>r</mi></mrow><mrow><mn>4</mn><mi>k</mi></mrow></mfrac></mrow></math>
+</div>
+<p>図ではローラーの半径が 1.8 mm、回転ディスクのすき間が 36 個なので、1 カウントは約 0.079 mm です。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>面の模様は計算で作った 5.12 mm 四方の絵の繰り返しで、実物を測ったものではない</li>
+  <li>ほこり・拭き跡・映り込みの強さは、検出がずれる様子がわかる値にした</li>
+  <li>「ゲーミング用」の撮影枚数は速さに比例して 1500〜12000 の間で変える。実際のセンサの変え方とは異なる</li>
+  <li>「動きの検出」では、センサの選択に関わらず 18×18 画素で縦横 ±4 画素の全 81 か所を比べる</li>
+  <li>マウスの回転・加速度の上限・OS によるカーソルの加速は扱わない</li>
+  <li>ボールの滑りと汚れは扱わない。ボール式のカーソルも選んだ dpi で動かす</li>
+  <li>光の道すじは断面の中だけの模式図で、マウスの形・大きさ・部品の配置は特定の製品のものではない</li>
+</ul>

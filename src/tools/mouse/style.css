@@ -1,0 +1,112 @@
+/* 図。どのテーマでも暗い面に描く */
+.mus-fig{position:relative;overflow:hidden;background:#0f1315;color:var(--vf-ink)}
+.mus-view{position:relative;height:560px;background:#0e1012;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.mus-room{position:absolute;inset:0}
+.mus-room[hidden],.mus-view .mus-tag[hidden],.mus-miss[hidden],.mus-ctl [hidden]{display:none}
+.mus-room>canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.mus-room.nogl>:not(.mus-msg){visibility:hidden}
+/* 指では、図のまわりからページをスクロールできるようにする。面のまわりの指の操作は view.ts・match-view.ts で受ける */
+.mus-gl,.mus-pz{cursor:grab;touch-action:pan-y}
+.mus-gl:active,.mus-pz:active{cursor:grabbing}
+.mus-gl:focus-visible,.mus-pz:focus-visible{outline:2px solid var(--vf-ch1);outline-offset:-3px}
+.mus-over{pointer-events:none}
+.mus-msg{position:absolute;inset:0;display:grid;place-content:center;margin:0;padding:24px;text-align:center;line-height:1.8}
+.mus-msg[hidden]{display:none}
+
+/* 左下の、センサの撮影画像かボール式の信号。狭い図では横に並べる */
+.mus-eye{position:absolute;left:12px;bottom:12px;width:190px;margin:0;border:1px solid var(--vf-line-2);border-radius:6px;overflow:hidden;background:var(--vf-screen);pointer-events:none}
+.mus-eye canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated}
+.mus-eye figcaption{padding:4px 8px;color:var(--vf-ink-2);font-size:12px;line-height:1.5;white-space:nowrap}
+.mus-eye figcaption span{display:block}
+.mus-eye[data-small]{display:flex;align-items:center;width:188px}
+.mus-eye[data-small] canvas{width:84px;flex:none}
+.mus-eye[data-small] figcaption{padding:0 0 0 8px;font-size:10.5px}
+
+/* 図の上の文 */
+.mus-tag{position:absolute;margin:0;padding:3px 10px;border-radius:5px;background:var(--vf-shade);color:var(--vf-tag-ink);font-size:13px;line-height:1.6;white-space:nowrap;pointer-events:none}
+.mus-tag:empty{display:none}
+/* 読み上げの対象から外れないように、空の間も消さない */
+.mus-say:empty{display:block;padding:0;background:none}
+/* 状態の文と、速すぎたときの 2 枚の画像 */
+.mus-state{position:absolute;left:214px;bottom:12px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:calc(100% - 226px);pointer-events:none}
+.mus-say{position:static}
+.mus-say[data-bad]{background:#7a2a12;color:#fff}
+.mus-miss{display:flex;gap:8px;padding:8px;border-radius:6px;background:var(--vf-shade)}
+.mus-miss figure{margin:0}
+.mus-miss canvas{display:block;width:84px;aspect-ratio:1;image-rendering:pixelated}
+.mus-miss figcaption{margin-top:4px;color:var(--vf-tag-ink);font-size:12px;line-height:1.4;text-align:center}
+.mus-eye[data-small]~.mus-state{left:212px;max-width:calc(100% - 224px)}
+.mus-eye[data-small]~.mus-state .mus-say{white-space:normal}
+.mus-hint{right:12px;bottom:12px;transition:opacity .4s}
+.mus-hint[data-off]{opacity:0}
+.mus-cnt{right:12px;bottom:12px;font-variant-numeric:tabular-nums}
+.mus-cnt span{display:inline-block}
+.mus-cnt b{display:inline-block;min-width:3.1em;text-align:right}
+.mus-cnt:not(:empty)~.mus-hint{bottom:50px}
+.mus-foot{position:absolute;inset:auto 12px 12px;display:flex;flex-wrap:wrap-reverse;justify-content:flex-end;gap:8px;pointer-events:none}
+.mus-foot .mus-tag{position:static}
+.mus-from{margin-right:auto}
+
+/* 操作 */
+.mus-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 12px}
+.mus-op{display:flex;align-items:center;gap:8px}
+.mus-op>b{color:var(--vf-ink-2);font-size:12.5px;font-weight:600;white-space:nowrap}
+.mus-ctl .seg{background:var(--vf-shade-2);box-shadow:inset 0 0 0 1px var(--vf-edge)}
+.mus-ctl .seg button{height:36px;padding:0 12px;color:var(--vf-ink-2);font:600 13px/1 var(--sans)}
+.mus-ctl .seg button:hover{color:var(--vf-ink)}
+.mus-ctl .seg button[aria-pressed="true"]{background:#e6e8e4;color:#15191c;box-shadow:none}
+.mus-ctl .tg{min-height:40px;border-color:var(--vf-edge);background:var(--vf-shade-2);color:var(--vf-ink);font:600 13px/1 var(--sans);box-shadow:none}
+.mus-ctl .tg:hover{border-color:var(--vf-edge-2)}
+.mus-ctl .tg[aria-disabled="true"]{border-style:dashed;opacity:.45;cursor:default}
+.mus-ctl .tg[data-call]{border-color:#ff8a4c;background:#ff8a4c;color:#15191c}
+.mus-end{margin-left:auto;display:flex;gap:8px}
+.mus-note{margin:0;padding-top:30px;color:var(--ink-2);font-size:14px;line-height:1.8;text-wrap:pretty}
+
+@media (--max-760){
+  .mus-view{height:590px}
+  .mus-eye{width:140px;left:8px;bottom:8px}
+  .mus-eye figcaption{font-size:10.5px;padding:3px 5px}
+  .mus-tag{padding:3px 7px;font-size:12px}
+  .mus-state{left:156px;bottom:8px;max-width:calc(100% - 164px)}
+  .mus-say{white-space:normal;line-height:1.5}
+  /* 幅 320 px でも 2 枚の画像が切れないよう、右にそろえて左の画像の上へはみ出させる */
+  .mus-eye[data-small]~.mus-state{left:202px;right:8px;align-items:flex-end;max-width:none}
+  .mus-room:has(.mus-cnt:not(:empty)) .mus-state{bottom:42px}
+  .mus-miss{gap:6px;padding:6px}
+  .mus-miss canvas{width:56px}
+  .mus-miss figcaption{font-size:11px}
+  .mus-hint,.mus-cnt{right:8px;bottom:8px}
+  .mus-cnt{max-width:calc(100% - 164px);white-space:normal}
+  .mus-cnt:not(:empty)~.mus-hint{bottom:42px}
+  .mus-foot{inset:auto 8px 8px}
+  .mus-ctl{padding:10px;gap:8px 10px}
+  .mus-ctl .seg button{height:44px;padding:0 10px}
+  .mus-ctl .tg{min-height:44px;flex:1;justify-content:center;white-space:nowrap}
+  .mus-ctl .seg button{white-space:nowrap}
+  .mus-op{flex-wrap:wrap}
+  .mus-op>b{min-width:3.4em}
+  .mus-end{margin-left:0;flex:1 1 100%}
+}
+
+/* しくみの図。青が前の画像、オレンジが今の画像。動く部品（mus-k-*）の決まりは styles/how.css */
+.mus-how{--mus-now:#a8480f}
+@media (--dark){.mus-how{--mus-now:#ffb06a}}
+.mus-how .mus-fg{max-width:224px}
+.mus-how .mus-fg text{fill:var(--ink-2);font:600 9px var(--sans);text-anchor:middle}
+.mus-how .mus-h-prev{--c:var(--ch2)}
+.mus-how .mus-h-now{--c:var(--mus-now)}
+.mus-how .mus-h-key{--c:var(--ch1)}
+.mus-how .mus-fg .mus-h-c{fill:var(--c)}
+.mus-how .mus-h-l{fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mus-how .mus-h-f{fill:var(--c)}
+.mus-how .mus-h-box{fill:none;stroke:var(--c);stroke-width:1.4}
+.mus-how .mus-h-w{fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mus-how .mus-h-g{fill:var(--ink-3);fill-opacity:.18;stroke:var(--ink-3);stroke-width:1.2}
+.mus-how .mus-h-d{fill:none;stroke:var(--ink-3);stroke-width:1;stroke-dasharray:3 2.5}
+.mus-how .mus-h-ink{fill:var(--ink)}
+.mus-k-go{--how-k:mus-k-go}
+.mus-k-in{--how-k:mus-k-in}
+.mus-k-dr{stroke-dasharray:1 1;--how-k:mus-k-dr}
+@keyframes mus-k-go{from{transform:translate(var(--mus-x),var(--mus-y))}}
+@keyframes mus-k-in{from{opacity:0}}
+@keyframes mus-k-dr{from{stroke-dashoffset:1}}

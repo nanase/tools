@@ -232,7 +232,7 @@ const LIST = [
     t: 'I2C',
     d: 'マイコンやセンサが 2 本の線でやり取りする I2C の信号を追います',
     ic: 'i2c',
-    r: ['spi', 'logic-gates', 'oscilloscope', 'uart'],
+    r: ['spi', 'one-wire', 'oscilloscope', 'uart'],
     k: 'i2c iic i²c twi smbus シリアル通信 serial bus バス sda scl プルアップ抵抗 pull-up オープンドレイン open drain ack nack 調停 arbitration クロックストレッチ clock stretching マスタ スレーブ コントローラ ターゲット controller target ロジックアナライザ logic analyzer um10204',
   },
   {
@@ -242,7 +242,7 @@ const LIST = [
     t: 'SPI',
     d: 'マイコンやセンサが 4 本の線でデータを交換する SPI の信号を追います',
     ic: 'spi',
-    r: ['i2c', 'logic-gates', 'oscilloscope', 'uart'],
+    r: ['i2c', 'one-wire', 'oscilloscope', 'uart'],
     k: 'spi serial peripheral interface シリアル通信 serial bus バス sck sclk mosi miso ss cs chip select チップセレクト copi cipo sdo sdi シフトレジスタ shift register cpol cpha spiモード spi mode 全二重 full duplex デイジーチェーン daisy chain マスタ スレーブ コントローラ ペリフェラル controller peripheral ロジックアナライザ logic analyzer',
   },
   {
@@ -253,6 +253,16 @@ const LIST = [
     ic: 'uar',
     r: ['i2c', 'spi', 'ir-remote', 'oscilloscope'],
     k: 'uart usart シリアル通信 serial シリアルポート com ポート 調歩同期 非同期 asynchronous start stop スタートビット ストップビット パリティ parity 偶数 奇数 誤り検出 フレーミングエラー framing error ボーレート baud rate bps 通信速度 9600 115200 8n1 7e1 tx rx txd rxd gnd クロス ascii 文字コード utf-8 文字化け シフトレジスタ shift register 多数決 オーバーサンプリング oversampling 時計のずれ クロック 雑音 ノイズ rs-232 rs232c ttl usb シリアル変換 端末 ターミナル マイコン arduino gps nmea ロジックアナライザ logic analyzer',
+  },
+  {
+    id: 'one-wire',
+    c: '通信・符号',
+    s: ['電子回路'],
+    t: '1-Wire',
+    d: '1 本の線で信号も電力も送るしくみを確かめます',
+    ic: 'owr',
+    r: ['uart', 'i2c', 'spi', 'oscilloscope'],
+    k: '1-wire onewire one wire ワンワイヤ シリアル通信 serial bus バス ds18b20 温度センサ thermometer 寄生電源 parasite power 強いプルアップ strong pullup プルアップ抵抗 pull-up オープンドレイン open drain リセットパルス プレゼンスパルス presence タイムスロット time slot rom コード skip rom match rom search rom convert t read scratchpad crc crc-8 マイコン arduino maxim dallas',
   },
   {
     id: 'network-topology',
@@ -909,7 +919,7 @@ const LIST = [
     t: '動画の圧縮',
     d: '前のコマを使い回して差分だけを記録するしくみを追います',
     ic: 'vc',
-    r: ['jpeg', 'gif', 'image-corruption', 'analog-tv'],
+    r: ['jpeg', 'gif', 'mouse', 'analog-tv'],
     k: 'video compression 動画 圧縮 映像 ムービー movie コーデック codec h.264 h264 avc h.265 hevc mpeg mpeg-4 mp4 webm av1 vp9 フレーム間予測 inter prediction フレーム内予測 intra prediction 動き補償 motion compensation 動きベクトル motion vector 動き探索 motion estimation 残差 residual 差分 マクロブロック macroblock ブロック block iフレーム i frame pフレーム p frame bフレーム b frame キーフレーム key frame gop スキップ skip dct 量子化 quantization 指数ゴロム exp-golomb ビットレート bitrate データ量 ファイルサイズ 容量 コマ 4:2:0 差の絶対値 sad 非可逆 lossy 画像形式',
   },
   {
@@ -976,7 +986,7 @@ const LIST = [
     t: '手ぶれ補正',
     d: 'カメラの中のレンズやセンサーを動かして写真のぶれを抑えます',
     ic: 'is',
-    r: ['kalman', 'pid', 'lens', 'rolling-shutter'],
+    r: ['kalman', 'mouse', 'lens', 'rolling-shutter'],
     k: 'image stabilization stabilizer 手ブレ補正 手振れ補正 手ぶれ 手ブレ 手振れ ぶれ ブレ is ois ibis vr vc oss 光学式 レンズシフト センサーシフト ボディ内手ぶれ補正 ジャイロセンサー gyro 角速度 ボイスコイルモーター vcm ホール素子 シャッター速度 焦点距離 露光 望遠 夜景 流し撮り カメラ camera 写真 photo',
   },
   {
@@ -1084,6 +1094,16 @@ const LIST = [
     ic: 'cs',
     r: ['white-balance', 'prism-lens', 'demosaic', 'led'],
     k: 'color space 色空間 カラースペース 色の立体 color solid srgb rgb 立方体 hsv hsb hsl 色相 hue 彩度 saturation chroma 明度 value lightness 円柱 円錐 双円錐 cielab lab l*a*b* lch cielch oklab oklch xyz cie 1931 色度図 chromaticity diagram xy スペクトル軌跡 spectral locus 主波長 dominant wavelength 補色主波長 色域 gamut display p3 dci-p3 白色点 white point d65 ガンマ gamma 線形 linear 色差 delta e ΔE 色票 colorchecker カラーチェッカー ヒストグラム histogram 分布 画素 ピクセル pixel 色の変換 color conversion 16 進 hex カラーコード',
+  },
+  {
+    id: 'mouse',
+    c: '画像処理',
+    s: ['光学'],
+    t: 'マウス',
+    d: '机の表面を撮って動きを読み取るしくみを観察します',
+    ic: 'mus',
+    r: ['video-compression', 'image-stabilizer', 'autofocus', 'counter'],
+    k: 'mouse マウス 光学式マウス optical mouse ボール式マウス マウスパッド センサ sensor イメージセンサ カーソル cursor dpi cpi 感度 エンコーダ encoder ロータリーエンコーダ',
   },
 
   {

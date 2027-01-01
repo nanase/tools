@@ -90,6 +90,7 @@ import * as mh from '@lib/cards/arts/mh';
 import * as mn from '@lib/cards/arts/mn';
 import * as mp3 from '@lib/cards/arts/mp3';
 import * as mph from '@lib/cards/arts/mph';
+import * as mus from '@lib/cards/arts/mus';
 import * as mw from '@lib/cards/arts/mw';
 import * as mxd from '@lib/cards/arts/mxd';
 import * as nav from '@lib/cards/arts/nav';
@@ -103,6 +104,7 @@ import * as ohm from '@lib/cards/arts/ohm';
 import * as os from '@lib/cards/arts/os';
 import * as ov from '@lib/cards/arts/ov';
 import * as ovs from '@lib/cards/arts/ovs';
+import * as owr from '@lib/cards/arts/owr';
 import * as pa from '@lib/cards/arts/pa';
 import * as pc from '@lib/cards/arts/pc';
 import * as pcl from '@lib/cards/arts/pcl';
@@ -353,6 +355,7 @@ const ARTS = {
   lxg,
   pwr,
   mw,
+  mus,
   uar,
   tbl,
   pen,
@@ -360,6 +363,7 @@ const ARTS = {
   rdc,
   uv,
   ohm,
+  owr,
   srk,
 } satisfies Record<string, ArtModule>;
 
