@@ -268,10 +268,11 @@ export function mountView(): Figure {
     }
     if (z > INSIDE) spots.push(...drawInside(ug, g, f, dt, settle));
     else molCv.style.opacity = '0';
+    g.globalAlpha = 1;
     if (lev < 0.5) {
       const mm = z <= 1 ? PITCH[cell.kind] / unit : (space.nm * 1e-6) / space.scale;
       /* 狭い画面の「層」では、基板に重ならない長さに縮める */
-      bar(g, mm, A.x + 14, A.y + A.h - 16, space.tall && z > 1.6 ? 44 : 120);
+      bar(g, mm, A.x + 14, A.y + A.h - 16, space.tall && z > 1.6 ? 30 : 120);
     }
     if (z <= 1.05) spots.push(...screenSpots(g, f, at, unit));
     drawMessages(g, f);

@@ -3,6 +3,7 @@ import { isUnsupportedGL } from '@lib/gfx/gl';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
+import { mountHow } from './how';
 import { load, type PicId } from './pics';
 import { type Figure, mountView } from './view';
 
@@ -56,3 +57,4 @@ new IntersectionObserver((es) => {
 }).observe(els.view);
 fig?.run(seen);
 void show(pics.value);
+mountHow($('#oel-how'));

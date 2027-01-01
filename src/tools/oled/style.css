@@ -38,3 +38,7 @@
   .oel-out{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
   .oel-res:nth-child(n+3){grid-column:1/-1}
 }
+
+/* しくみと動作原理 */
+#oel-how canvas{aspect-ratio:172/104}
+.oel-kinds{white-space:nowrap}

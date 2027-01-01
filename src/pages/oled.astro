@@ -1,12 +1,16 @@
 ---
 import Busy from '@components/Busy.astro';
+import Collapsible from '@components/Collapsible.astro';
 import FigureNotes from '@components/FigureNotes.astro';
+import HowSteps from '@components/HowSteps.astro';
 import LedToggle from '@components/LedToggle.astro';
 import Panel from '@components/Panel.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/oled/style.css';
 import { PICS } from '../tools/oled/pics';
+import { STEPS } from '../tools/oled/steps';
+import Theory from '../tools/oled/Theory.astro';
 
 const KINDS = [
   ['phone', 'スマートフォン'],
@@ -74,6 +78,14 @@ const HELP =
         </div>
       </div>
     </Panel>
+
+    <Panel hid="hd-how" title="しくみ" class="oel-how">
+      <HowSteps id="oel-how" bleed steps={STEPS.map((s) => ({ ...s, fig: `<canvas role="img" aria-label="${s.h}"></canvas>`, anim: true }))} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
   </div>
 
   <Fragment slot="script">
