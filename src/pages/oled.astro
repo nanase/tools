@@ -1,0 +1,96 @@
+---
+import Busy from '@components/Busy.astro';
+import Collapsible from '@components/Collapsible.astro';
+import FigureNotes from '@components/FigureNotes.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/oled/style.css';
+import { PICS } from '../tools/oled/pics';
+import { STEPS } from '../tools/oled/steps';
+import Theory from '../tools/oled/Theory.astro';
+
+const KINDS = [
+  ['phone', 'スマートフォン'],
+  ['tv', 'テレビ'],
+] as const;
+const STAGES = [
+  ['0', '画面'],
+  ['1', '画素'],
+  ['2', '層'],
+  ['3', '発光層'],
+] as const;
+const SUBS = {
+  phone: [
+    ['r', '赤'],
+    ['g', '緑'],
+    ['b', '青'],
+  ],
+  tv: [
+    ['r', '赤'],
+    ['w', '白'],
+    ['b', '青'],
+    ['g', '緑'],
+  ],
+} as const;
+const SCENES = [
+  ['mol', '層の中'],
+  ['lev', 'エネルギー準位'],
+] as const;
+const HELP =
+  '有機EL の画面の拡大。ホイールか＋・−キーで拡大・縮小、画面をクリックして拡大する位置を選択、層はドラッグか左右の矢印キーで向きを変更';
+---
+<ToolLayout id="oled" note="分子の大きさと数、電子や正孔の速さは見やすいように変えています。層の図では、基板・電極・カラーフィルターを実際より薄く描いています。割合の計算には、光らずに電極へ抜けた電子や正孔も含めています。色による違いは含めていません。">
+  <Fragment slot="desc">有機EL の画面を、発光層の分子が見える大きさまで拡大できます。画素の明るさは電流の大きさで変わります。層まで拡大すると、輸送層を外したときの違いも確認できます。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="有機EL の画面" fixed class="oel-main">
+      <Seg slot="aux" id="oel-kind" label="画面の種類" choices={KINDS} value="phone" nosave />
+      <div class="oel-fig edge edge-t" id="oel-fig">
+        <canvas id="oel-pix" data-gl></canvas>
+        <canvas id="oel-mol" data-gl></canvas>
+        <canvas id="oel-slab" aria-hidden="true"></canvas>
+        <canvas id="oel-ov" aria-hidden="true"></canvas>
+        <div class="oel-hit" id="oel-hit" tabindex="0" role="application" aria-label={HELP}></div>
+        <FigureNotes id="oel-note" />
+        <Busy id="oel-busy" text="読み込み中…" center />
+        <p class="oel-msg" id="oel-msg" role="status" hidden></p>
+      </div>
+      <div class="oel-bar" id="oel-bar">
+        <div class="oel-ctl oel-long"><label for="oel-z">拡大</label><span class="sl"><input id="oel-z" type="range" min="0" max="3" step="0.005" value="0" /></span></div>
+        <div class="oel-ctl"><Seg id="oel-stage" label="拡大の段階" choices={STAGES} value="0" nosave /></div>
+        <div class="oel-ctl" id="oel-pics" data-far><span>映す画像</span><Seg id="oel-pic" label="映す画像" choices={PICS} value="fire" /></div>
+        <div class="oel-ctl" data-near hidden>
+          <span>副画素</span>
+          <Seg id="oel-sub-phone" label="副画素" choices={SUBS.phone} value="r" nosave />
+          <Seg id="oel-sub-tv" label="副画素" choices={SUBS.tv} value="r" nosave hidden />
+        </div>
+        <div class="oel-ctl" data-near hidden><LedToggle id="oel-htl" label="正孔輸送層" on /><LedToggle id="oel-etl" label="電子輸送層" on /></div>
+        <div class="oel-ctl" data-near="2" hidden><Seg id="oel-scene" label="図" choices={SCENES} value="mol" nosave /></div>
+        <div class="oel-ctl"><label for="oel-l">画面の明るさ</label><span class="sl"><input id="oel-l" type="range" min="0" max="100" step="1" value="100" /></span><output id="oel-lo" for="oel-l">100%</output></div>
+        <div class="oel-out" data-near hidden>
+          <div class="oel-ctl oel-res"><span>電流</span><output id="oel-ao">—</output></div>
+          <div class="oel-ctl oel-res"><span>必要な電圧</span><output id="oel-vo">—</output></div>
+          <div class="oel-ctl oel-res"><span>発光層で光った割合</span><output id="oel-share">—</output></div>
+          <div class="oel-ctl oel-res"><span>明るさ</span><div class="oel-gauge" id="oel-lum" role="meter" aria-label="明るさ（%）" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
+        </div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ" class="oel-how">
+      <HowSteps id="oel-how" bleed steps={STEPS.map((s) => ({ ...s, fig: `<canvas role="img" aria-label="${s.h}"></canvas>`, anim: true }))} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/oled/client';
+    </script>
+  </Fragment>
+</ToolLayout>

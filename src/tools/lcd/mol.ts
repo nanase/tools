@@ -1,7 +1,6 @@
 /** 5CB（4-シアノ-4'-ペンチルビフェニル）の分子。結合の長さと角度から組んだ形で、長い軸を x に置く。単位は nm */
 
-import { cross, unit, type V3 } from './mat';
-import type { Rods } from './stack';
+import { cross, type Rods, unit, type V3 } from '@lib/gfx/rods';
 
 type Atom = { p: V3; k: 'c' | 'h' | 'n' };
 export const ATOMS: Atom[] = (() => {

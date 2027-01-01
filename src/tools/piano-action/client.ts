@@ -589,7 +589,7 @@ awrap.addEventListener('pointerdown', (e) => {
 /* ---------- 再生 ---------- */
 /** 直前に描いた時刻 [s]（音を鳴らす区間の始まり。飛んだあとは null） */
 let last: number | null = null;
-const playFrames = frameLoop(playFrame, { maxDt: 0.05 });
+const playFrames = frameLoop(playFrame, { maxDt: 0.05, noNegative: true });
 function playFrame(dt: number): boolean {
   if (!S.playing || !run) return false;
   const s = L[S.k],

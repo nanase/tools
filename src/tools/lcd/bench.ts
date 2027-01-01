@@ -1,9 +1,9 @@
 /** 液晶の 1 桁（2 色）か 1 画素（カラー）を、層に分けて並べた図 */
 import { linearToSrgb } from '@lib/gfx/color';
+import type { Rods, Sheet, Stack } from '@lib/gfx/rods';
 import { Cell, KIND, type Mode, N } from './cell';
 import { inside, lean, MID, type P, SEGS } from './digits';
 import { AXES, type E4, pass, ray, rgb, through } from './light';
-import type { Rods, Sheet, Stack } from './stack';
 
 export type Look = 'mono' | 'color';
 export const Z = {

@@ -1,0 +1,44 @@
+/* 有機EL。図は配色の設定に関わらず暗い */
+.oel-main .pha{flex-wrap:wrap}
+.oel-fig{position:relative;height:min(560px,60vh);min-height:440px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;background:#06090d;color:var(--vf-ink)}
+.oel-fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.oel-hit{position:absolute;inset:0;touch-action:pan-y;outline-offset:-3px;cursor:crosshair}
+.oel-hit:focus-visible{outline:2px solid var(--rail-focus)}
+.oel-hit[data-t="turn"]{cursor:grab}
+.oel-hit[data-t="note"]{cursor:pointer}
+.oel-fig .busy-mark{--surface:var(--vf-field);--ink-2:var(--vf-ink-2)}
+.nogl :is(canvas,.oel-hit,.fnote){visibility:hidden}
+.oel-msg{position:absolute;inset:0;z-index:2;display:grid;place-items:center;margin:0;padding:0 20px;text-align:center;background:rgb(10 15 24/.78);color:var(--vf-msg-ink);pointer-events:none}
+.oel-msg[hidden],.oel-ctl[hidden],.oel-out[hidden]{display:none}
+
+/* 図の下の操作 */
+.oel-bar{display:flex;flex-wrap:wrap;gap:6px 26px;padding:12px 0 2px;font-size:14px}
+.oel-ctl{display:flex;align-items:center;gap:10px;min-height:44px}
+.oel-ctl .sl{width:200px}
+.oel-long .sl{width:320px}
+.oel-ctl output{min-width:4.6em;font:500 15px/1 var(--mono);font-variant-numeric:tabular-nums}
+/* 結果 */
+.oel-out{display:flex;flex-wrap:wrap;gap:6px 26px;flex:1 1 100%}
+.oel-res output{min-width:3em;font-size:19px}
+.oel-gauge{position:relative;width:150px;height:12px;border-radius:6px;background:#10161c;box-shadow:inset 0 0 0 1px var(--line-2);outline:1px solid var(--ink-2);overflow:hidden}
+.oel-gauge::before{content:"";position:absolute;inset:0;background:var(--c);transform-origin:left;transform:scaleX(var(--w,0))}
+
+@media (--max-760){
+  .oel-ctl{flex:1 1 100%}
+  .oel-ctl .sl{flex:1;width:auto}
+  .oel-ctl>:is(label,span:first-child:not(.sl)){min-width:3em}
+  .oel-ctl .tg{min-height:44px}
+  #oel-pic{display:flex;flex-wrap:wrap}
+  #oel-pics{align-items:flex-start;flex-direction:column;gap:6px}
+  #oel-share{margin-left:auto}
+  .oel-gauge{flex:1;width:auto}
+}
+@media (max-width:700px){
+  .oel-fig{height:min(460px,54vh);min-height:400px}
+  .oel-out{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+  .oel-res:nth-child(n+3){grid-column:1/-1}
+}
+
+/* しくみと動作原理 */
+#oel-how canvas{aspect-ratio:172/104}
+.oel-kinds{white-space:nowrap}

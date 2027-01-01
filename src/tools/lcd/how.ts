@@ -4,11 +4,11 @@
  * 止まっているときは完成した絵で、図を押すと初めから順に進む
  */
 import { linearToSrgb } from '@lib/gfx/color';
+import { mix, smooth } from '@lib/num/mix';
 import { type HowFig, mountHowAnim } from '@lib/ui/how-anim';
 import { FCSS, FILTER, PAPER } from './bench';
 import { FONT, lean, SEGS } from './digits';
 import { LIGHT } from './glyph';
-import { mix, smooth } from './mat';
 
 type G = CanvasRenderingContext2D;
 type XY = readonly [number, number];
