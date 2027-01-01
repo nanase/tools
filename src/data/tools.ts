@@ -93,8 +93,18 @@ const LIST = [
     t: 'ダイオード',
     d: '電流を一方向にだけ流すしくみを確かめます',
     ic: 'dio',
-    r: ['led', 'ac-adapter', 'am-radio', 'passive-combination'],
+    r: ['led', 'ac-adapter', 'am-radio', 'capacitor'],
     k: 'diode ダイオード 半導体 semiconductor 整流 整流用 rectifier 整流器 pn接合 pn junction p型 n型 電子 electron 正孔 ホール hole 空乏層 depletion layer 順方向 逆方向 forward reverse bias バイアス 順電圧 vf 逆電圧 降伏 ブレークダウン breakdown ツェナー zener 定電圧ダイオード ショットキー schottky バリア barrier フォトダイオード photodiode 可変容量ダイオード バリキャップ varicap varactor バラクタ 静電容量 capacitance 同調 選局 ブリッジ整流 bridge 全波整流 平滑 コンデンサ capacitor リプル ripple 逆接続 保護 リレー relay コイル 逆起電力 サージ surge フライバック flyback 還流ダイオード freewheel クリッパ clipper リミッタ limiter 照度 明るさ センサ 1n4007 1n5819 1n4733 特性曲線 電圧電流特性 iv curve 回路 circuit シミュレータ simulator 3d 立体 webgl',
+  },
+  {
+    id: 'capacitor',
+    c: '電子回路',
+    s: ['電気'],
+    t: 'コンデンサ',
+    d: 'コンデンサの構造と回路での働きを確かめます',
+    ic: 'cpc',
+    r: ['passive-combination', 'timer555', 'ac-adapter', 'diode'],
+    k: 'capacitor condenser コンデンサ コンデンサー キャパシタ 静電容量 capacitance ファラド farad 電荷 charge 極板 plate 誘電体 dielectric 絶縁体 分極 充電 放電 時定数 time constant rc回路 rc circuit アルミ電解コンデンサ electrolytic 積層セラミック mlcc セラミックコンデンサ ceramic フィルムコンデンサ film 平滑 smoothing リプル ripple 整流 チャタリング debounce シュミットトリガ フラッシュ flash ハイパスフィルタ high pass filter ローカット 遮断周波数 cutoff 交流 直流 回路 circuit シミュレータ simulator 3d 立体 webgl',
   },
   {
     id: 'pid',
@@ -782,7 +792,7 @@ const LIST = [
     t: 'ACアダプタ',
     d: 'コンセントの 100 V を 5 V の直流に変えるしくみを確かめます',
     ic: 'ac',
-    r: ['outlet-voltage', 'diode', 'battery', 'passive-combination'],
+    r: ['outlet-voltage', 'diode', 'battery', 'capacitor'],
     k: 'ac アダプタ acアダプタ エーシーアダプタ ac adapter 電源アダプタ 充電器 charger usb 充電 電源 電源回路 power supply スイッチング電源 switching power supply smps フライバック flyback コンバータ converter ac-dc 交流 直流 100 v 5 v 整流 rectifier ブリッジ整流 bridge ダイオード diode 平滑 コンデンサ capacitor リプル ripple トランス transformer 変圧器 トランジスタ mosfet pwm デューティ duty フォトカプラ photocoupler optocoupler 帰還 フィードバック feedback 絶縁 isolation 定電圧ダイオード ツェナー zener ヒューズ fuse 基板 立体 3d webgl シミュレータ simulator',
   },
   {

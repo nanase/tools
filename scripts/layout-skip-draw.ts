@@ -7,6 +7,7 @@ export const SKIP_DRAW = [
   'battery',
   'box-muller',
   'calculator',
+  'capacitor',
   'cassette-tape',
   'cd',
   'chord-progression',

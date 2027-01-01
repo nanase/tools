@@ -1,0 +1,95 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import CircuitBoard from '@components/CircuitBoard.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Row from '@components/Row.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/capacitor/style.css';
+import { HOW } from '../tools/capacitor/how';
+import { CAPS, DEMO_ITEMS, INSIDE, OPEN, REAL_ITEMS } from '../tools/capacitor/params';
+import Theory from '../tools/capacitor/Theory.astro';
+
+const playIcon =
+  '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg>';
+---
+<ToolLayout id="capacitor" note="電子の数・大きさ・速さは実際と異なります。極板の静電容量は、動きが見やすいように大きくしています。">
+  <Fragment slot="desc">コンデンサの構造と回路での働きを確かめます。</Fragment>
+
+  <div class="tgrid" id="capacitor">
+    <Panel hid="hd-fig" title="部品と回路" fixed>
+      <div slot="aux" class="cb-bar">
+        <Seg id="cpc-scene" label="場面" nosave choices={[['in', '中を見る'], ['ci', '回路例'], ['ki', '種類と構造']]} value="in" />
+        <PickMenu id="cpc-real" label="コンデンサの種類" text={REAL_ITEMS[0].name} items={REAL_ITEMS} value={REAL_ITEMS[0].v} />
+        <PickMenu id="cpc-demo" label="回路例" text={DEMO_ITEMS[0].name} items={DEMO_ITEMS} value={DEMO_ITEMS[0].v} />
+      </div>
+      <div class="cpc-figs edge edge-t" id="cpc-figs">
+        {['なし', 'あり'].map((has, k) => (
+          <figure class="cpc-one" id={`cpc-one${k}`} hidden={k === 1}>
+            <figcaption>コンデンサ{has}</figcaption>
+            <div class="cpc-fig">
+              <CircuitBoard id={`cpc-rig${k}`} label="回路図。配線の色は電圧、黄色い粒は電流"><p class="cpc-msg" hidden></p></CircuitBoard>
+              <canvas class="cpc-over" id={`cpc-cv${k}`} aria-hidden="true"></canvas>
+            </div>
+          </figure>
+        ))}
+      </div>
+      <div class="cpc-tp">
+        <button type="button" class="tp-pp on" id="cpc-pp" title="一時停止" aria-label="一時停止" set:html={playIcon} />
+        <span class="cpc-rate" id="cpc-rate"></span>
+        <button type="button" class="btn cpc-zero" id="cpc-zero" hidden>回数をリセット</button>
+        <button type="button" class="btn cpc-act" id="cpc-act" hidden></button>
+        <button type="button" class="btn cpc-act" id="cpc-snd" hidden>音を再生</button>
+      </div>
+      <p class="msg er snd-msg" id="cpc-snd-msg" aria-live="polite"></p>
+      <p class="cpc-lg" id="cpc-lg">
+        <span class="cpc-vn">電圧 <span id="cpc-v0"></span><i class="cpc-v"></i><span id="cpc-v1"></span></span>
+        <span data-in="i"><i class="cpc-i"></i>電流（粒の速さが大きさを表す）</span>
+        <span data-in="e"><i class="cpc-e"></i>電子（電流と逆向き・実際よりずっと速く表示）</span>
+        <span data-in="n"><i class="cpc-n" aria-hidden="true">+</i>正の電荷（電子が不足した部分）</span>
+        <span data-in="n"><i class="cpc-m"></i>絶縁体の分子（青: 負、橙: 正）</span>
+      </p>
+      <div class="ptab">
+        <Row k="pos" name="スイッチ" nosave noreset class="chr segr">
+          <div class="c-val"><Seg labelledby="n-pos" choices={[['ch', '充電'], ['off', 'オフ'], ['dis', '放電']]} value="ch" /></div>
+        </Row>
+        <ParamRow d={OPEN} />
+        <ParamRow d={INSIDE.area} />
+        <ParamRow d={INSIDE.gap} />
+        <ParamRow d={INSIDE.e} />
+        <ChoiceRow k="src" name="電源の種類" choices={[['dc', '直流'], ['ac', '交流']]} value="dc" />
+        <ParamRow d={INSIDE.f} />
+        <ParamRow d={INSIDE.r} />
+        {Object.values(CAPS).map((d) => <ParamRow d={d} />)}
+        <ChoiceRow k="has" name="試聴" choices={[['0', 'コンデンサなし'], ['1', 'コンデンサあり']]} value="1" />
+      </div>
+    </Panel>
+
+    <div class="cpc-two" id="cpc-two">
+      {[0, 1].map((k) => (
+        <Panel hid={`hd-w${k}`} title="波形">
+          <div class="scope cpc-plot"><canvas id={`cpc-w${k}`} role="img" aria-label="波形"></canvas></div>
+          <p class="cpc-key" id={`cpc-k${k}`}></p>
+        </Panel>
+      ))}
+    </div>
+
+    <Panel hid="hd-how" title="しくみ" class="cpc-how">
+      <HowSteps steps={HOW} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/capacitor/client';
+    </script>
+  </Fragment>
+</ToolLayout>
