@@ -49,6 +49,8 @@ const SLOPE = 12;
 export const levelOf = (v: number): number => (v < 0.3 ? 0 : v < 0.75 ? 1 : 2);
 /** 弱い・普通の波形のバスドラムに足す音量 [dB]。録音では、スネアとの差が計算より 2 dB 小さい */
 const KICK_UP = 2;
+/** リミッタの後で下げる音量 [dB]。強い音が重なってもフルスケールを超えないようにする。同じ分を手前で足す */
+const TRIM = -1;
 /** 音 id を強さ v で鳴らすときに、波形にかける音量 [dB] */
 export function gainOf(id: SoundId, v: number): number {
   const s = levelOf(v);
@@ -164,6 +166,7 @@ export class KitSound {
       { sampleRate } = ac,
       ir = ac.createBuffer(2, Math.round(TAIL * sampleRate), sampleRate);
     for (const c of [0, 1]) ir.copyToChannel(tail(c, sampleRate), c);
+    sum.gain.value = dbToAmp(-TRIM);
     conv.normalize = false;
     conv.buffer = ir;
     this.ac = ac;
@@ -171,7 +174,7 @@ export class KitSound {
     this.send = ac.createGain();
     this.bus.connect(sum);
     this.send.connect(conv).connect(sum);
-    this.out = new MasterOut(ac, sum, this.db);
+    this.out = new MasterOut(ac, sum, this.db, TRIM);
     this.from = ac.currentTime + SETTLE;
     ac.addEventListener('statechange', () => {
       /* 自分で休ませたときは、busy() が偽なので演奏に影響しない */
