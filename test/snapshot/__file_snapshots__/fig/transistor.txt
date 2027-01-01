@@ -729,7 +729,7 @@ return [
 ]
 
 ## blink
-ops 9468  steps 02b27a9ec581  all d89a4034b655
+ops 9468  steps 02b27a9ec581  all （環境で変わる）
   lineTo×8940 lineWidth=×60 strokeStyle=×60 lineJoin=×56 beginPath×54 stroke×50 fillStyle=×46 fillText×42 font=×42 textAlign=×42 textBaseline=×42 strokeText×10 arc×4 clip×4 fill×4 rect×4 restore×4 save×4
 return [
   {
@@ -797,7 +797,7 @@ return [
 ]
 
 ## amp
-ops 3008  steps 559fd55b6e89  all 9441086720a4
+ops 3008  steps 559fd55b6e89  all （環境で変わる）
   lineTo×2350 strokeStyle=×82 lineWidth=×78 beginPath×74 lineJoin=×74 stroke×70 fillStyle=×50 fillText×48 font=×48 textAlign=×48 textBaseline=×48 strokeText×12 ellipse×6 clip×4 rect×4 restore×4 save×4 arc×2 fill×2
 return [
   {

@@ -7,6 +7,7 @@ import { type DemoId, demoOf, S } from '../../../src/tools/transistor/demos';
 import { Inside } from '../../../src/tools/transistor/inside';
 import type { Scene } from '../../../src/tools/transistor/scene';
 import { canvas, type Scenes } from '../support';
+import type { Tolerances } from '../tolerant';
 
 const START = { ...S };
 /** 広い画面と狭い画面で、重ねる絵とグラフ 2 枚を描き、図の中の値を返す */
@@ -45,6 +46,12 @@ function circuit(id: DemoId, set: Partial<typeof S> = {}) {
   q.use(demoOf(id));
   return draw(q);
 }
+
+/**
+ * blink: 切り替わる瞬間は電圧が急に変わるので、Math.exp・log の最終桁の差（CPU と OS で違う）が、切り替わる時刻の差に育つ。
+ * 超越関数の結果を 1 ulp ほどずらした 4 回の計算で、消えかけた LED の明るさ（0.008 ほど）が最大 0.22% 変わった
+ */
+export const tolerance: Tolerances = { blink: 0.01 };
 
 export default (): Scenes => ({
   off: () => inside('npn', 0),
