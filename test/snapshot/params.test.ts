@@ -65,9 +65,6 @@ function badEnds(d: ParamDef): string[] {
   });
 }
 
-/** 範囲の端の値を断る定義。sign に pos と書いてあるので、下限の 0 を受け付けない */
-const REFUSES_END = new Set(['piano-action drop 0']);
-
 /** 1 つの定義を書き出す。値ごとに 1 行で、前の列と同じ値は = にする */
 function rows(d: ParamDef): string {
   const list = attempt(() => valueList(d, 12)),
@@ -140,7 +137,7 @@ describe('params.ts の表記と確定する値', () => {
       const refused = defs.flatMap(([, d]) =>
         [d.min, d.max].filter((v) => !accept(d, v)).map((v) => `${tool} ${d.k} ${v}`),
       );
-      expect(refused.filter((x) => !REFUSES_END.has(x))).toEqual([]);
+      expect(refused).toEqual([]);
       const text = defs.map(([p, d]) => `## ${p} (${d.k})\n${rows(d)}\n`).join('\n');
       await expect(text).toMatchFileSnapshot(snapPath('params', tool));
     });
