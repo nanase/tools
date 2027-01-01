@@ -1,25 +1,25 @@
-/** 画面から分子までを拡大する図。画面と画素は screen.ts、層と分子は stack.ts で描き、拡大の途中で重ねて切り替える */
+/** 画面から分子までを拡大する図。画面と画素は screen.ts、層と分子は lib/gfx/rods.ts で描き、拡大の途中で重ねて切り替える */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { srgbToLinear } from '@lib/gfx/color';
+import { orbit, Stack, unit, type V3 } from '@lib/gfx/rods';
 import { clamp } from '@lib/num/clamp';
 import { perfNow } from '@lib/num/clock';
+import { mix, smooth } from '@lib/num/mix';
 import { Choice } from '@lib/ui/choice';
 import { $, setText } from '@lib/ui/dom';
 import { type Area, FigureNotes, type Pt, type Spot } from '@lib/ui/figure-notes';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
+import { KEY_STEP, MAX, pinchStep, Steps, wheelStep } from '@lib/ui/zoom-steps';
 import { Bench, HALF, Z } from './bench';
 import { Cell, KIND } from './cell';
 import { CH, Clock, CW, DIGIT, DIGIT_MID } from './clock';
 import { text } from './glyph';
 import { AXES } from './light';
 import { arrows, layers, roundTrip } from './marks';
-import { mix, smooth, unit, type V3 } from './mat';
 import { Swarm } from './mol';
 import { Screen } from './screen';
-import { orbit, Stack } from './stack';
 import { MOLECULE, WORDS } from './words';
-import { KEY_STEP, MAX, pinchStep, Steps, wheelStep } from './zoom';
 import { bar, clockSpots, molecule, pixelSpots, type Rect } from './zoom-marks';
 
 /** 図に映すもの。2 色なら時計、カラーなら写真 */
@@ -82,7 +82,7 @@ export function mountZoom(): Figure {
   let running = false;
   let mono = false;
   let photo: HTMLImageElement | null = null;
-  /** 拡大の位置（zoom.ts）と、その行き先 */
+  /** 拡大の位置（lib/ui/zoom-steps.ts）と、その行き先 */
   let z = 0;
   let goal = 0;
   /** 行き先を追う速さ [1/s]。手で拡大している間は速くする */
