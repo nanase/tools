@@ -562,7 +562,7 @@ scenes['attack/Hit'] = () => {
       打った直後: [dg(h.wl), dg(h.wr)],
       弦: [dg(h.w), dg(h.s), dg(h.ar), dg(h.ai), dg(h.ur), dg(h.ui), dg(h.own), dg(h.sd)],
       響板: [dg(h.qr), dg(h.qi)],
-      低い側: [dg(h.low.ix), dg(h.low.x), dg(h.low.e), dg(h.low.sub), dg(h.low.si), dg(h.low.sx)],
+      低い側: [dg(h.low.ix), dg(h.low.x), dg(h.low.e)],
       共鳴: [dg(h.ring.ix), dg(h.ring.a)],
     };
   }

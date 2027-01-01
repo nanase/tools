@@ -1,7 +1,7 @@
 /**
  * 響板の表（board-data.ts）を、サンプリング周波数に合わせて使う形にする（DOM に依存しない）。
  * 駒の力から聴く位置の音圧までを、打った直後の短い応答（early）と、その後のモードの和に分けて持つ。
- * 低い周波数は弦と互いに影響し合う計算（low.ts）が受け持つので、early からその分を引いておく
+ * 低い周波数は弦と互いに影響し合う計算（low.ts）が受け持つので、その音（lowSound）は打った直後の波形から引く
  */
 import { fft, ifft, type Plan, plan } from '@lib/dsp/fft';
 import { BASE_FS, type BoardData, LEAD_S, REST_FS, type WaveSet } from './board-data';
@@ -288,8 +288,8 @@ export class BoardSound {
     return g;
   }
 
-  /** 低い側の計算が出す音を、左右の波形で求める。p はモードの値、rest は鍵の番号（駒の力のときだけ） */
-  private lowWave(p: Float32Array, rest: number | null): Float64Array {
+  /** 低い側の計算が出す音を、左右の波形で求める。p はモードの値 */
+  private lowWave(p: Float32Array): Float64Array {
     const J = this.steps,
       y = new Float64Array(2 * J);
     for (let m = 0; m < this.M; m++) {
@@ -297,13 +297,16 @@ export class BoardSound {
         o = 2 * m * J;
       for (let j = 0; j < 2 * J; j++) y[j] += g * this.lowOut[o + j];
     }
-    if (rest !== null) {
-      const { n, len, mix, fir } = this.restFir();
-      for (let q = 0; q < n; q++)
-        for (let c = 0; c < 2; c++)
-          for (let j = 0, o = (2 * q + c) * len; j < Math.min(J, len); j++)
-            y[2 * j + c] += mix[rest * n + q] * fir[o + j];
-    }
+    return y;
+  }
+  /** 同じく、鍵 k の弦の力で、低い側が動かさないモードから出る音 */
+  private restWave(k: number): Float64Array {
+    const J = this.steps,
+      y = new Float64Array(2 * J),
+      { n, len, mix, fir } = this.restFir();
+    for (let q = 0; q < n; q++)
+      for (let c = 0; c < 2; c++)
+        for (let j = 0, o = (2 * q + c) * len; j < Math.min(J, len); j++) y[2 * j + c] += mix[k * n + q] * fir[o + j];
     return y;
   }
   private rest: LowBoard['rest'] | null = null;
@@ -312,17 +315,17 @@ export class BoardSound {
     return this.rest;
   }
 
-  /** dec サンプルおきの値 y に FIR h を掛けて、out（len 点の左右の組）へ g 倍で足す。時刻 0 は filters.half */
-  private spread(y: Float64Array, h: Float64Array, out: Float64Array, g: number): void {
+  /** dec サンプルおきの値 y に FIR h を掛けて、out（len 点の左右の組）から引く。時刻 0 は filters.half */
+  private spread(y: Float64Array, h: Float64Array, out: Float64Array): void {
     const { half, dec } = this.filters,
       c = (h.length - 1) / 2;
     for (let j = 0; 2 * j < y.length; j++) {
-      const a = g * y[2 * j],
-        b = g * y[2 * j + 1],
+      const a = y[2 * j],
+        b = y[2 * j + 1],
         o = half + j * dec - c;
       for (let i = Math.max(0, -o), e = Math.min(h.length, this.len - o); i < e; i++) {
-        out[2 * (o + i)] += a * h[i];
-        out[2 * (o + i) + 1] += b * h[i];
+        out[2 * (o + i)] -= a * h[i];
+        out[2 * (o + i) + 1] -= b * h[i];
       }
     }
   }
@@ -356,6 +359,42 @@ export class BoardSound {
     return { re: re.slice(), im: im.slice() };
   }
 
+  /**
+   * 鍵 k の駒の力 b・縁の力 e と、b のうち弦の部分音の分 s（dec サンプルおき。補正と間引きのフィルタを通した値）で、
+   * 低い側の計算が出す音（左右の組、len 点）。弦と響板が影響し合う分は入らない。間引きのフィルタで落としきれずに折り返した分も、低い側が出すとおりに入る
+   */
+  lowSound(k: number, b: Float64Array, e: Float64Array, s: Float64Array): Float64Array {
+    const { dec, half, up } = this.filters,
+      { d } = this;
+    this.lowK[k] ??= [this.lowWave(d.pb[k]), this.lowWave(d.pe[k]), this.restWave(k)];
+    const [hb, he, hs] = this.lowK[k],
+      n = b.length,
+      y = new Float64Array(2 * n),
+      o = new Float64Array(2 * this.len);
+    for (let i = 0; i < n; i++)
+      for (let c = 0; c < 2; c++) {
+        let a = 0;
+        for (let j = 0, q = 2 * i + c; j <= i; j++, q -= 2) a += b[j] * hb[q] + e[j] * he[q] + s[j] * hs[q];
+        y[2 * i + c] = a;
+      }
+    /* 音を出す側（engine.ts の Upsampler）と同じく、補うフィルタは位相ごとに和を 1 にする */
+    if (!this.upN) {
+      const sum = new Float64Array(dec);
+      up.forEach((x, i) => {
+        sum[i % dec] += x;
+      });
+      this.upN = up.map((x, i) => x / sum[i % dec]);
+    }
+    for (let j = 0; j < n; j++)
+      for (let i = 0, t = j * dec; i <= 2 * half && t < this.len; i++, t++) {
+        o[2 * t] += y[2 * j] * this.upN[i];
+        o[2 * t + 1] += y[2 * j + 1] * this.upN[i];
+      }
+    return o;
+  }
+  private readonly lowK: Float64Array[][] = [];
+  private upN: Float64Array | null = null;
+
   /** 力を間引いてから補うまでの、両方を合わせたフィルタ */
   private both(): Float64Array {
     const { up, down } = this.filters,
@@ -363,36 +402,25 @@ export class BoardSound {
     for (let i = 0; i < up.length; i++) for (let j = 0; j < down.length; j++) h[i + j] += up[i] * down[j];
     return h;
   }
-  private bothH: Float64Array | null = null;
   private thumpS: Spec | null = null;
 
-  /**
-   * 鍵 k の打った直後の応答のスペクトル:
-   * [駒の力（低い側の分を引いたもの）, 駒の力の低い側の分（間引きの前の力で鳴らした値）, 縁の力]
-   */
+  /** 鍵 k の打った直後の応答のスペクトル: 駒の力（補正つき）・縁の力 */
   early(k: number): Spec[] {
     const hit = this.spec[k];
     if (hit) return hit;
-    const { d } = this;
-    this.bothH ??= this.both();
-    const c = this.correction(k),
-      x0 = this.wave[0](d.h0.rows[k]),
-      x1 = this.wave[1](d.h1.rows[k]),
-      y = this.lowWave(d.pb[k], k),
-      low = new Float64Array(2 * this.len);
-    this.spread(y, this.bothH, x0, -1);
-    this.spread(y, this.filters.up, low, 1);
-    this.spread(this.lowWave(d.pe[k], null), this.bothH, x1, -1);
-    const s = [this.transform(x0, c), this.transform(low, c), this.transform(x1, null)];
+    const { d } = this,
+      s = [
+        this.transform(this.wave[0](d.h0.rows[k]), this.correction(k)),
+        this.transform(this.wave[1](d.h1.rows[k]), null),
+      ];
     this.spec[k] = s;
     return s;
   }
   /** 全体の揺れの応答のスペクトル */
   thump(): Spec {
     if (this.thumpS) return this.thumpS;
-    this.bothH ??= this.both();
     const x = this.wave[2](this.d.h2.rows[0]);
-    this.spread(this.lowWave(this.d.pu, null), this.bothH, x, -1);
+    this.spread(this.lowWave(this.d.pu), this.both(), x);
     this.thumpS = this.transform(x, null);
     return this.thumpS;
   }

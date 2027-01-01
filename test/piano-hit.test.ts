@@ -79,4 +79,47 @@ describe('打鍵の値', () => {
     expect(rms(d, 0, 0.05)).toBeGreaterThan(1e-3 * rms(a, 0, 0.05));
     expect(rms(d, 0.5, 1)).toBeLessThan(1e-3 * rms(d, 0, 0.05));
   });
+
+  /* 打った直後の波形・高い部分音・低い側（low.ts）の音のつなぎ目 */
+  describe('約 1 kHz より上の部分音のつなぎ目', () => {
+    /** 秒 t のまわり 2w 秒の、高さ f の成分の大きさ */
+    const at = (y: Float32Array, f: number, t: number, w: number) => {
+      const n = Math.round(w * FS),
+        c = Math.round(t * FS);
+      let r = 0,
+        i = 0;
+      for (let j = -n; j <= n; j++) {
+        const g = Math.cos((Math.PI / 2) * (j / n)) ** 2 * (y[c + j] ?? 0),
+          a = (2 * Math.PI * f * j) / FS;
+        r += g * Math.cos(a);
+        i += g * Math.sin(a);
+      }
+      return Math.hypot(r, i) / n;
+    };
+    it('打ってから約 42 ms で波形がモードの和に替わっても、部分音が強くならない', () => {
+      /* コンサートグランドの A#2・A3・C#6。境目のすぐ上の部分音 */
+      for (const [key, n] of [
+        [46, 9],
+        [57, 5],
+        [85, 1],
+      ] as const) {
+        const y = play(key, 2.5, 0.1),
+          f = n * 440 * 2 ** ((key - 69) / 12),
+          near = [0.026, 0.03, 0.034, 0.056, 0.06, 0.064].map((t) => at(y, f, t, 0.004)),
+          join = [0.04, 0.042, 0.044, 0.046, 0.048].map((t) => at(y, f, t, 0.004));
+        expect(Math.max(...join) / Math.max(...near), `鍵 ${key}`).toBeLessThan(1.2);
+      }
+    });
+    it('低い側の計算の間引きで折り返した音が残らない', () => {
+      for (const { v: type } of PIANO_TYPES) {
+        const r = rigOf(type),
+          e = engineOf(r),
+          f = 440 * 2 ** ((92 - 69) / 12);
+        e.strike(r.strike(blow(92, 2.5, [], { thump: 0 })).hit, 1);
+        const y = render(e, FS / 10);
+        /* 48 kHz のとき、低い側は毎秒 3000 回計算する */
+        expect(at(y, 3000 - f, 0.03, 0.025) / at(y, f, 0.03, 0.025), type).toBeLessThan(0.05);
+      }
+    });
+  });
 });

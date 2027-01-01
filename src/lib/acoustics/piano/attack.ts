@@ -5,19 +5,21 @@
  */
 import { fft, ifft, plan } from '@lib/dsp/fft';
 import { type BoardSound, FADE, firGain } from './board';
-import { BOARD_TOP, fadeSteps, type LowHit, type LowSpec, lowSpec, STRING_TOP } from './low';
+import { type LowHit, type LowSpec, lowSpec } from './low';
 import { damperRate, type Piano, type Strike } from './model';
 import { Resonance, type RingHit } from './resonance';
-import { KEY_LO, KEYS } from './strings';
+import { KEY_LO } from './strings';
 
 const W2 = 2 * Math.PI;
 /** 鳴らす弦のモードの下限: 力の大きさ [N] と、打った時点で最も大きいモードに対する比（−70 dB） */
 export const FLOOR = 2e-6;
 const REL = 3e-4;
+/** 響板への力に入れない弦のモードの、最も大きいモードに対する比 */
+const SMALL = 3e-4;
 /** 全体の揺れの大きさの基準の速さ [m/s] */
 const V_REF = 3.2;
-/** 高い部分音に揺らされていた低い弦の分を差し引く範囲 [Hz] */
-const PULL = 250;
+/** 低い側が受け持つ響板のモードのうち、残る振動を高い側の計算で補うものの下限 [Hz]。これより下は、低い側だけで足りる */
+const PATCH = 900;
 
 /** 打鍵 1 回で渡す値 */
 export interface Hit {
@@ -45,7 +47,7 @@ export interface Hit {
 export const hitBuffers = (h: Hit): ArrayBuffer[] =>
   [
     ...[h.wl, h.wr, h.w, h.s, h.ar, h.ai, h.ur, h.ui, h.ih, h.own, h.sd, h.qr, h.qi],
-    ...[h.low.ix, h.low.x, h.low.e, h.low.sub, h.low.si, h.low.sx, h.ring.ix, h.ring.a],
+    ...[h.low.ix, h.low.x, h.low.e, h.ring.ix, h.ring.a],
   ].map((a) => a.buffer as ArrayBuffer);
 
 /** まとめた弦のモード: 角周波数・減衰率・力の複素振幅の半分 */
@@ -57,7 +59,7 @@ interface Modes {
   fr: ArrayLike<number>;
   fi: ArrayLike<number>;
 }
-/** 周波数の近いモードをまとめる（響板からは区別できない） */
+/** 周波数の近いモードをまとめる（響板のモードの揺れを求めるときだけ使う。まとめた和は、時間がたつほど元の和とずれる） */
 function merge({ n, w, s, fr, fi }: Modes): Group[] {
   const I = Array.from({ length: n }, (_, i) => i).sort((a, b) => w[a] - w[b]),
     g: Group[] = [];
@@ -69,7 +71,7 @@ function merge({ n, w, s, fr, fi }: Modes): Group[] {
     } else g.push([w[i], s[i], fr[i] / 2, fi[i] / 2]);
   }
   const top = g.reduce((t, x) => Math.max(t, Math.hypot(x[2], x[3])), 0);
-  return g.filter((x) => Math.hypot(x[2], x[3]) > top * 3e-4);
+  return g.filter((x) => Math.hypot(x[2], x[3]) > top * SMALL);
 }
 
 /** 大きさ 1 の全体の揺れ: 響板のモードの大きさと、打った直後の左右の波形 */
@@ -82,15 +84,6 @@ interface Thump {
   force: Float64Array;
 }
 
-/** (h/2) coth((x + iy) h/2): 間隔 h の力の列が、1 つの極に作る定常の揺れ */
-function steady(x: number, y: number, h: number): [number, number] {
-  const e = Math.exp(x * h),
-    c = e * Math.cos(y * h),
-    s = e * Math.sin(y * h),
-    d = (c - 1) ** 2 + s * s;
-  return [((h / 2) * (c * c - 1 + s * s)) / d, (-h * s) / d];
-}
-
 export class Attack {
   readonly low: LowSpec;
   readonly ring: Resonance;
@@ -98,21 +91,19 @@ export class Attack {
   /** 力の時刻: 響板のモードの和と弦のモードへ渡し始めるとき、力の列の長さ */
   private readonly qt: number;
   private readonly fe: number;
-  /** 渡すときの、1 回ごとの増え方 */
-  private readonly fade: Float64Array;
+  /** 高い部分音の力のうち低い側へ渡す割合。打った時刻の 1 から、qt の 0 までなめらかに下げる */
+  private readonly keep: Float64Array;
 
   constructor(
     readonly P: Piano,
     readonly B: BoardSound,
   ) {
-    const { fs, len, filters } = B,
-      n = fadeSteps(filters.dec),
-      u = (i: number) => Math.sin((Math.PI / 2 / n) * i) ** 2;
+    const { fs, len, filters } = B;
     this.low = lowSpec(P, B.lowBoard(), fs, len, (key, q) => damperRate(P.keys[key - KEY_LO], q));
     this.ring = new Resonance(P, B);
     this.qt = len - FADE - filters.half;
     this.fe = this.qt + FADE + (filters.down.length - 1) / 2;
-    this.fade = Float64Array.from({ length: n }, (_, i) => u(i + 1) - u(i));
+    this.keep = Float64Array.from({ length: this.qt }, (_, t) => Math.cos((Math.PI * t) / (2 * this.qt)) ** 2);
     this.unit = this.thump();
   }
 
@@ -163,20 +154,20 @@ export class Attack {
    * 打鍵 S の値を求める。v は速さ [m/s]、free は鍵のダンパーが上がっているか、noise は鍵の底に当たる揺れの大きさ（1 が標準）
    */
   hit(S: Strike, v: number, free: (key: number) => boolean, noise = 1): Hit {
-    const { B, qt, fe, unit } = this,
+    const { B, qt, unit } = this,
       { fs, len } = B,
       { msg, contact } = S,
       k = msg.key - KEY_LO,
       lo = msg.low,
       amp = noise * (v / V_REF) ** B.d.a,
-      high = merge({ n: msg.N, w: msg.w, s: msg.s, fr: msg.fr, fi: msg.fi }),
-      deep = merge({
+      high: Modes = { n: msg.N, w: msg.w, s: msg.s, fr: msg.fr, fi: msg.fi },
+      deep: Modes = {
         n: lo.length,
         w: lo.map((o) => o.w),
         s: lo.map((o) => o.s),
         fr: lo.map((o) => o.fr),
         fi: lo.map((o) => o.fi),
-      }),
+      },
       /* 力: 駒（ずれの分）・縁（ハンマーの力の反作用）・全体の揺れ */
       A = new Float64Array(len),
       H = new Float64Array(len),
@@ -185,18 +176,15 @@ export class Attack {
     A.set(msg.att.subarray(0, len));
     for (let t = 0; t < contact.force.length && t < over * len; t++)
       H[Math.floor(t / over)] += (contact.force[t] * S.struck) / over;
-    const end = Math.min(qt, Math.max(1, msg.att.length, Math.ceil(contact.force.length / over))),
-      { qr, qi } = this.board(k, [...high, ...deep], A, H, end, amp),
-      /* F: 駒の力のすべて、G: 低い部分音のうち、間引きのフィルタで減る分 */
-      F = A.slice(),
-      G = new Float64Array(len);
-    F.fill(0, fe);
-    for (const g of high) this.swing(F, g, 1);
-    for (const g of deep) {
-      this.swing(F, g, 1);
-      this.swing(G, g, 1 - firGain(B.filters.down, g[0] / fs));
-    }
-    const { wl, wr, bridge } = this.early(k, F, G, H, amp);
+    const /* F: 駒の力のすべて、G: そのうち低い側へ渡す分 */
+      x = this.swing(high),
+      y = this.swing(deep),
+      F = A.map((a, t) => a + x[t] + y[t]),
+      G = A.map((a, t) => a + x[t] * (this.keep[t] ?? 0) + y[t]),
+      { low, push } = this.start(k, S, this.corrected(k, G), H, U),
+      end = Math.min(qt, Math.max(1, msg.att.length, Math.ceil(contact.force.length / over))),
+      { qr, qi } = this.board(k, merge(high), merge(deep), A, H, end, amp, low.e),
+      { wl, wr } = this.early(k, F, H, push, amp);
     return {
       key: msg.key,
       wl,
@@ -204,60 +192,82 @@ export class Attack {
       ...this.strings(S),
       qr,
       qi,
-      low: {
-        key: msg.key,
-        ...this.start(k, S, bridge, H, U),
-        sub: this.pushed(k, high),
-        ...this.pulled(k, high, free),
-      },
+      low: { key: msg.key, ...low },
       ring: this.ring.hit(msg, A, H, unit.force, amp, free),
     };
   }
 
-  /** 減っていく振動 g を、力の列 F に足す */
-  private swing(F: Float64Array, [w, s, fr, fi]: Group, gain: number): void {
-    const { fs } = this.B,
-      e = Math.exp(-s / fs),
-      c = e * Math.cos(w / fs),
-      d = e * Math.sin(w / fs);
-    let r = fr * gain,
-      q = fi * gain;
-    for (let t = 0; t < this.fe; t++) {
-      F[t] += 2 * r;
-      const z = r * c - q * d;
-      q = r * d + q * c;
-      r = z;
+  /** 減っていく振動の和を、力の列にする */
+  private swing({ n, w, s, fr, fi }: Modes): Float64Array {
+    const { fs, len } = this.B,
+      F = new Float64Array(len);
+    let top = 0;
+    for (let i = 0; i < n; i++) top = Math.max(top, Math.hypot(fr[i], fi[i]));
+    for (let i = 0; i < n; i++) {
+      if (Math.hypot(fr[i], fi[i]) < SMALL * top) continue;
+      /* y[t + 1] = c y[t] + d y[t − 1] */
+      const e = Math.exp(-s[i] / fs),
+        a = e * Math.cos(w[i] / fs),
+        b = e * Math.sin(w[i] / fs),
+        c = 2 * a,
+        d = -e * e;
+      let y0 = fr[i],
+        y1 = fr[i] * a - fi[i] * b;
+      for (let t = 0; t < this.fe; t++) {
+        F[t] += y0;
+        const y = c * y1 + d * y0;
+        y0 = y1;
+        y1 = y;
+      }
     }
+    return F;
   }
 
-  /** 響板に残る振動: 力の時刻 qt での、モードの大きさ。力のうち弦のモードの分は式で、ほかは end まで 1 サンプルずつ足す */
+  /**
+   * 響板に残る振動: 力の時刻 qt での、モードの大きさ。力のうち弦のモードの分は式で、ほかは end まで 1 サンプルずつ足す。
+   * 低い側（low.ts）が受け持つモードでは、そこで実際に残る振動を、渡した力 e から求めて引く。高い部分音の力のうち低い側から
+   * 外した分と、間引きのフィルタの境目の近くで足りない分・折り返した分が、これで埋まる
+   */
   private board(
     k: number,
-    gs: readonly Group[],
+    high: readonly Group[],
+    deep: readonly Group[],
     A: Float64Array,
     H: Float64Array,
     end: number,
     amp: number,
+    push: Float64Array,
   ): { qr: Float64Array; qi: Float64Array } {
     const { B, qt, unit } = this,
       { n, fs, lr, li, er, ei, share, d } = B,
       [pr, pi] = B.gain(k),
+      pb = d.pb[k],
       pe = d.pe[k],
+      { dec } = B.filters,
       qr = new Float64Array(n),
       qi = new Float64Array(n),
-      [W, S, R, I] = [0, 1, 2, 3].map((c) => Float64Array.from(gs, (g) => g[c])),
+      gs = [...high, ...deep],
+      /* 弦のモードの 1 サンプルぶんの回転と、力の複素振幅。力は 1 サンプルずつ足すので、その足し算の和を使う */
+      C = Float64Array.from(gs, ([w, s]) => Math.exp(-s / fs) * Math.cos(w / fs)),
+      S = Float64Array.from(gs, ([w, s]) => Math.exp(-s / fs) * Math.sin(w / fs)),
+      R = Float64Array.from(gs, (g) => g[2] / fs),
+      I = Float64Array.from(gs, (g) => g[3] / fs),
       /* 渡すまでに 80 dB より小さくなるモードは省く */
       gone = (Math.log(1e-4) * fs) / Math.max(1, qt - end);
     for (let m = 0; m < n; m++) {
-      if (lr[m] < gone || Math.abs(share[m]) < 1e-3) continue;
+      const own = 1 - share[m],
+        low = own > 1e-3;
+      if (lr[m] < gone || (low && li[m] < W2 * PATCH)) continue;
       let sr = 0,
         si = 0;
-      for (let g = 0; g < W.length; g++) {
-        const x = -lr[m] - S[g],
-          y1 = W[g] - li[m],
-          y2 = -W[g] - li[m],
-          d1 = 1 / (x * x + y1 * y1),
-          d2 = 1 / (x * x + y2 * y2);
+      for (let g = 0; g < C.length; g++) {
+        const x = C[g] - er[m],
+          y1 = S[g] - ei[m],
+          y2 = -S[g] - ei[m],
+          /* 低い部分音の力は、渡し終えた後も低い側が押し続ける */
+          q = g < high.length ? 1 : share[m],
+          d1 = q / (x * x + y1 * y1),
+          d2 = q / (x * x + y2 * y2);
         sr += (R[g] * x + I[g] * y1) * d1 + (R[g] * x - I[g] * y2) * d2;
         si += (I[g] * x - R[g] * y1) * d1 - (I[g] * x + R[g] * y2) * d2;
       }
@@ -271,62 +281,84 @@ export class Attack {
         i = r * ei[m] + i * er[m] + a1 * A[t];
         r = z + a0 * A[t] + b0 * H[t];
       }
-      const T = (qt - end) / fs,
-        e = Math.exp(lr[m] * T),
-        c = e * Math.cos(li[m] * T),
-        s = e * Math.sin(li[m] * T);
-      qr[m] = share[m] * (r * c - i * s + amp * unit.r[m]);
-      qi[m] = share[m] * (r * s + i * c + amp * unit.i[m]);
+      /* T サンプル後の値 */
+      const turn = (T: number): [number, number] => {
+          const e = Math.exp((lr[m] * T) / fs);
+          return [e * Math.cos((li[m] * T) / fs), e * Math.sin((li[m] * T) / fs)];
+        },
+        [c, s] = turn(qt - end);
+      qr[m] = r * c - i * s + amp * unit.r[m];
+      qi[m] = r * s + i * c + amp * unit.i[m];
+      if (!low) continue;
+      /* 低い側に残る振動を引く */
+      const J = push.length / 3,
+        [c1, s1] = turn(dec),
+        [c2, s2] = turn(qt - 1 - (J - 1) * dec);
+      r = 0;
+      i = 0;
+      for (let j = 0; j < J; j++) {
+        const z = r * c1 - i * s1;
+        i = r * s1 + i * c1;
+        r = z + pb[m] * push[3 * j] + pe[m] * push[3 * j + 1] + d.pu[m] * push[3 * j + 2];
+      }
+      qr[m] -= own * (r * c2 - i * s2);
+      qi[m] -= own * (r * s2 + i * c2);
     }
     return { qr, qi };
   }
 
-  /** 打った直後の左右の波形と、補正を掛けた駒の力（低い側へ渡すもと） */
+  /** 駒の力 G に、鍵 k の補正を掛ける（低い側へ渡すもと） */
+  private corrected(k: number, G: Float64Array): Float64Array {
+    const cor = this.B.correction(k),
+      p = plan(cor.re.length),
+      { re, im } = p;
+    re.fill(0);
+    im.fill(0);
+    re.set(G);
+    fft(p);
+    for (let i = 0; i < re.length; i++) {
+      const a = re[i],
+        b = im[i];
+      re[i] = a * cor.re[i] - b * cor.im[i];
+      im[i] = a * cor.im[i] + b * cor.re[i];
+    }
+    ifft(p);
+    const o = re.slice(0, this.B.len);
+    o.fill(0, this.fe);
+    return o;
+  }
+
+  /** 打った直後の左右の波形。駒・縁の力と全体の揺れの音から、低い側が出す分（push の力による音）を引く */
   private early(
     k: number,
     F: Float64Array,
-    G: Float64Array,
     H: Float64Array,
+    push: readonly [Float64Array, Float64Array, Float64Array],
     amp: number,
-  ): { wl: Float32Array; wr: Float32Array; bridge: Float64Array } {
+  ): { wl: Float32Array; wr: Float32Array } {
     const { B, unit } = this,
       { len } = B,
-      [h, l, g] = B.early(k),
-      cor = B.correction(k),
+      [h, g] = B.early(k),
+      low = B.lowSound(k, ...push),
       N = h.re.length,
       p = plan(N),
-      { re, im } = p,
-      load = (a: Float64Array, b: Float64Array | null): void => {
-        re.fill(0);
-        im.fill(0);
-        re.set(a);
-        if (b) im.set(b);
-        fft(p);
-      };
-    load(G, null);
-    const gr = re.slice(),
-      gi = im.slice();
-    load(F, H);
+      { re, im } = p;
+    re.fill(0);
+    im.fill(0);
+    re.set(F);
+    im.set(H);
+    fft(p);
     const sr = new Float64Array(N),
-      si = new Float64Array(N),
-      br = new Float64Array(N),
-      bi = new Float64Array(N);
+      si = new Float64Array(N);
     for (let i = 0; i < N; i++) {
       const j = i ? N - i : 0,
         fr = (re[i] + re[j]) / 2,
         fi = (im[i] - im[j]) / 2,
         xr = (im[i] + im[j]) / 2,
         xi = (re[j] - re[i]) / 2;
-      sr[i] = fr * h.re[i] - fi * h.im[i] + xr * g.re[i] - xi * g.im[i] - (gr[i] * l.re[i] - gi[i] * l.im[i]);
-      si[i] = fr * h.im[i] + fi * h.re[i] + xr * g.im[i] + xi * g.re[i] - (gr[i] * l.im[i] + gi[i] * l.re[i]);
-      br[i] = fr * cor.re[i] - fi * cor.im[i];
-      bi[i] = fr * cor.im[i] + fi * cor.re[i];
+      sr[i] = fr * h.re[i] - fi * h.im[i] + xr * g.re[i] - xi * g.im[i];
+      si[i] = fr * h.im[i] + fi * h.re[i] + xr * g.im[i] + xi * g.re[i];
     }
-    re.set(br);
-    im.set(bi);
-    ifft(p);
-    const bridge = re.slice(0, len);
-    bridge.fill(0, this.fe);
     re.set(sr);
     im.set(si);
     ifft(p);
@@ -336,10 +368,10 @@ export class Attack {
       /* 終わりは小さくしていき、モードの和を鳴らす側で大きくしていく */
       const u = (t - (len - FADE) + 0.5) / FADE,
         a = u > 0 ? Math.cos((Math.PI / 2) * u) ** 2 : 1;
-      wl[t] = a * (re[t] + amp * unit.l[t]);
-      wr[t] = a * (im[t] + amp * unit.rt[t]);
+      wl[t] = a * (re[t] - low[2 * t] + amp * unit.l[t]);
+      wr[t] = a * (im[t] - low[2 * t + 1] + amp * unit.rt[t]);
     }
-    return { wl, wr, bridge };
+    return { wl, wr };
   }
 
   /** 打った直後の後も鳴らす弦のモードの、左右の音圧 */
@@ -377,23 +409,28 @@ export class Attack {
     return o;
   }
 
-  /** 低い側へ渡す、弦の始めの値と、そのほかの力（間引きのフィルタを通した値。低い部分音は弦の側が自分で押すので引く） */
+  /**
+   * 低い側へ渡す、弦の始めの値と、そのほかの力（low。間引きのフィルタを通した値。低い部分音は弦の側が自分で押すので引く）と、
+   * 低い側で響板を押す駒の力のすべて・縁の力・駒の力のうち低い部分音の分（push [N]）
+   */
   private start(
     k: number,
     { msg }: Strike,
     bridge: Float64Array,
     H: Float64Array,
     U: Float64Array,
-  ): Pick<LowHit, 'ix' | 'x' | 'e'> {
+  ): { low: Pick<LowHit, 'ix' | 'x' | 'e'>; push: [Float64Array, Float64Array, Float64Array] } {
     const { B, low } = this,
-      { fs } = B,
+      { fs, len } = B,
       { dec, down } = B.filters,
       { steps } = low,
       half = (down.length - 1) / 2,
       n = msg.low.length,
       ix = new Int32Array(n),
       x = new Float64Array(2 * n),
-      self = new Float64Array(steps);
+      self = new Float64Array(steps),
+      own = new Float64Array(len / dec),
+      pe = new Float64Array(len / dec);
     let miss = 0;
     msg.low.forEach((o, i) => {
       const [cr, ci] = B.corAt(k, o.w),
@@ -408,8 +445,9 @@ export class Attack {
       x[2 * i] = r;
       x[2 * i + 1] = q;
       miss += r * (1 - g);
-      for (let j = 0; j < steps; j++) {
-        self[j] += g * r;
+      for (let j = 0; j < own.length; j++) {
+        own[j] += r;
+        if (j < steps) self[j] += g * r;
         const z = r * c - q * d;
         q = r * d + q * c;
         r = z;
@@ -420,145 +458,15 @@ export class Attack {
       for (let j = 0; j < steps; j++) {
         let s = 0;
         for (let i = 0; i <= 2 * half; i++) s += down[i] * (a[dec * j + i - half] ?? 0);
-        e[3 * j + c] = ((s - (c ? 0 : self[j])) * dec * (j === steps - 1 ? 0.5 : 1)) / fs;
+        e[3 * j + c] = ((s - (c ? 0 : self[j])) * dec) / fs;
       }
     });
     e[0] -= (miss * dec) / fs / 2;
-    return { ix, x, e };
-  }
-
-  /** 高い部分音の力（補正と間引きのフィルタを通したもの） */
-  private passed(k: number, [w, , fr, fi]: Group): [number, number] {
-    const { B } = this,
-      a = firGain(B.filters.down, w / B.fs),
-      [cr, ci] = B.corAt(k, w);
-    return [a * (fr * cr - fi * ci), a * (fr * ci + fi * cr)];
-  }
-
-  /** 力を渡し終えたときに差し引く、高い部分音が低い側の響板に作っていた定常の揺れ */
-  private pushed(k: number, high: readonly Group[]): Float64Array {
-    const { B, low, qt, fade } = this,
-      { lr, li, d } = B,
-      pb = d.pb[k],
-      { M } = low,
-      h = low.dec / B.fs,
-      o = new Float64Array(2 * fade.length * M);
-    for (const g of high) {
-      const [w, s] = g,
-        [xr, xi] = this.passed(k, g);
-      if (Math.hypot(xr, xi) < 1e-4) continue;
-      const T = qt / B.fs + h,
-        D = Math.exp(-s * T),
-        C = D * Math.cos(w * T),
-        Q = D * Math.sin(w * T),
-        e = Math.exp(-s * h),
-        c = e * Math.cos(w * h);
-      for (const sg of [1, -1]) {
-        const r0 = xr * C - xi * Q,
-          i0 = sg * (xr * Q + xi * C),
-          v = sg * e * Math.sin(w * h);
-        for (let m = 0; m < M; m++) {
-          const [a, b] = steady(-s - lr[m], sg * w - li[m], h);
-          let r = pb[m] * (r0 * a - i0 * b),
-            q = pb[m] * (r0 * b + i0 * a);
-          for (let j = 0; j < fade.length; j++) {
-            const p = 2 * (M * j + m);
-            o[p] += fade[j] * r;
-            o[p + 1] += fade[j] * q;
-            const z = r * c - q * v;
-            q = r * v + q * c;
-            r = z;
-          }
-        }
-      }
+    const pb = own.slice();
+    for (let j = 0; j < steps; j++) {
+      pb[j] += (e[3 * j] * fs) / dec;
+      pe[j] = (e[3 * j + 1] * fs) / dec;
     }
-    return o;
-  }
-
-  /** 同じく、高い部分音に揺らされていた低い弦の分。境目（STRING_TOP）に近い組だけが大きい */
-  private pulled(k: number, high: readonly Group[], free: (key: number) => boolean): Pick<LowHit, 'si' | 'sx'> {
-    const { B, low, qt, fade } = this,
-      { lr, li, d } = B,
-      { M, base } = low,
-      h = low.dec / B.fs,
-      edge = W2 * STRING_TOP,
-      near = high.filter((g) => g[0] > edge && g[0] < W2 * (BOARD_TOP + 100) && Math.hypot(g[2], g[3]) > 1e-3),
-      si: number[] = [],
-      rows: Float64Array[] = [];
-    /* 高い部分音ごとの、響板のモードの変位 */
-    const Z = near.map((g) => {
-      const [w, s] = g,
-        [xr, xi] = this.passed(k, g),
-        o = new Float64Array(2 * M);
-      for (let m = 0; m < M; m++) {
-        const [ar, ai] = steady(-s - lr[m], w - li[m], h),
-          [br, bi] = steady(-s - lr[m], -w - li[m], h),
-          q = d.pb[k][m] / (2 * li[m]),
-          dr = (ar - br) * q,
-          di = (ai + bi) * q;
-        o[2 * m] = xr * di + xi * dr;
-        o[2 * m + 1] = xi * di - xr * dr;
-      }
-      return o;
-    });
-    for (let q = 0; near.length && q < KEYS; q++) {
-      if (q !== k && !free(q + KEY_LO)) continue;
-      let a = base[q + 1];
-      while (a > base[q] && low.w[a - 1] > edge - W2 * PULL) a--;
-      if (a === base[q + 1]) continue;
-      const u = Z.map((z) => {
-        let r = 0,
-          i = 0;
-        for (let m = 0; m < M; m++) {
-          r += d.pb[q][m] * z[2 * m];
-          i += d.pb[q][m] * z[2 * m + 1];
-        }
-        return [r, i];
-      });
-      for (let i = a; i < base[q + 1]; i++) {
-        const o = new Float64Array(2 * fade.length);
-        let any = false;
-        near.forEach(([w, s], c) => {
-          if (Math.abs(w - low.w[i]) > W2 * PULL) return;
-          any = true;
-          /* 引くのは、次の回の力を加える前の値 */
-          const [x, b] = steady(low.s[i] - s, w - low.w[i], h),
-            e0 = x - h / 2,
-            g = low.kick[i] / h,
-            ur = g * u[c][1],
-            ui = -g * u[c][0],
-            T = qt / B.fs + 2 * h,
-            D = Math.exp(-s * T),
-            C = D * Math.cos(w * T),
-            Q = D * Math.sin(w * T),
-            vr = ur * e0 - ui * b,
-            vi = ur * b + ui * e0,
-            e = Math.exp(-s * h),
-            cc = e * Math.cos(w * h),
-            ss = e * Math.sin(w * h);
-          let r = vr * C - vi * Q,
-            y = vr * Q + vi * C;
-          for (let j = 0; j < fade.length; j++) {
-            o[2 * j] += fade[j] * r;
-            o[2 * j + 1] += fade[j] * y;
-            const z = r * cc - y * ss;
-            y = r * ss + y * cc;
-            r = z;
-          }
-        });
-        if (!any) continue;
-        si.push(i);
-        rows.push(o);
-      }
-    }
-    const n = si.length,
-      sx = new Float64Array(2 * fade.length * n);
-    rows.forEach((o, i) => {
-      for (let j = 0; j < fade.length; j++) {
-        sx[2 * (j * n + i)] = o[2 * j];
-        sx[2 * (j * n + i) + 1] = o[2 * j + 1];
-      }
-    });
-    return { si: Int32Array.from(si), sx };
+    return { low: { ix, x, e }, push: [pb, pe, own] };
   }
 }

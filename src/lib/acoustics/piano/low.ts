@@ -15,8 +15,6 @@ export const STRING_TOP = 1050,
   BOARD_TOP = 1400;
 /** 計算の間隔の上限を決める周波数 [Hz]（1 秒あたりの計算の回数の下限） */
 const RATE_MIN = 2900;
-/** 打鍵の力を渡す終わりで、高い側の計算と重ねる長さ（サンプル） */
-const FADE = 128;
 /** ダンパーが下りた弦が響板に与える負荷を求めるときの、弦の減衰率 [1/s] */
 const DAMPED_RATE = 60;
 /** 響板への負荷に入れる弦の部分音の上限 [Hz] */
@@ -33,11 +31,10 @@ export function decimation(fs: number): number {
   return d;
 }
 /**
- * 打鍵 1 回で力を渡す回数（len は打った直後の応答の長さ）と、そのうち高い側の計算と重ねる回数。
- * 結果のあいだを補うフィルタで 8 回ぶん遅れるので、その分だけ早く終える
+ * 打鍵 1 回で力を渡す回数（len は打った直後の応答の長さ）。結果のあいだを補うフィルタで 8 回ぶん遅れるので、
+ * その分だけ早く終える
  */
 export const hitSteps = (len: number, dec: number): number => len / dec - 7;
-export const fadeSteps = (dec: number): number => FADE / dec;
 
 /** 打鍵 1 回で、低い側へ渡すもの */
 export interface LowHit {
@@ -47,11 +44,6 @@ export interface LowHit {
   x: Float64Array;
   /** 駒・縁・全体の揺れの力 [N·s]（1 回ごと） */
   e: Float64Array;
-  /** 最後の fadeSteps 回で差し引く、高い部分音による響板の定常の揺れ */
-  sub: Float64Array;
-  /** 同じく、高い部分音に揺らされていた弦の番号と、差し引く値（回 × 弦） */
-  si: Int32Array;
-  sx: Float64Array;
 }
 
 /** 響板の側で要る値（board.ts の BoardTable から取る） */
@@ -69,7 +61,7 @@ export interface LowBoard {
   rest: RestFir;
 }
 
-/** 鍵の力から、ここで動かすモードのほかに出る音。本数 n・長さ len の左右の FIR を、鍵ごとに混ぜる */
+/** 弦の力から、ここで動かすモードのほかに出る音。本数 n・長さ len の左右の FIR を、鍵ごとに混ぜる */
 export interface RestFir {
   n: number;
   len: number;
@@ -247,7 +239,6 @@ interface Pending {
 
 export class LowCoupling {
   private readonly h: number;
-  private readonly fade: number;
   /* 弦と響板の値 */
   private readonly xr: Float64Array;
   private readonly xi: Float64Array;
@@ -273,7 +264,6 @@ export class LowCoupling {
 
   constructor(private readonly q: LowSpec) {
     this.h = q.dec / q.fs;
-    this.fade = fadeSteps(q.dec);
     this.hist = Array.from({ length: q.rest.n }, () => new Float64Array(2 * q.rest.len));
     this.c = new Float64Array(q.rest.n);
     this.xr = new Float64Array(q.n);
@@ -361,13 +351,12 @@ export class LowCoupling {
     for (let m = 0; m < M; m++) f[m] += p[m] * F;
   }
 
-  /** 打った直後の力を f へ足す */
+  /** 打った直後の力を f へ足す。ここで動かさないモードが出す分（rest）は、打った直後の波形のほうに入っている */
   private strikes(): void {
-    const { f, c, zr, zi, xr, xi } = this,
-      { M, pu, steps } = this.q,
-      { n, mix } = this.q.rest;
+    const { f } = this,
+      { M, pu, steps } = this.q;
     for (const t of this.hits) {
-      const { e, key, sub, si, sx } = t.h,
+      const { e, key } = t.h,
         j = t.j++,
         k = key - KEY_LO,
         a = e[3 * j],
@@ -376,17 +365,6 @@ export class LowCoupling {
         pb = this.q.pb[k],
         pe = this.q.pe[k];
       for (let m = 0; m < M; m++) f[m] += a * pb[m] + b * pe[m] + u * pu[m];
-      for (let i = 0, o = k * n; i < n; i++) c[i] += (mix[o + i] * a) / this.h;
-      const i = j - (steps - this.fade);
-      if (i < 0 || i >= this.fade) continue;
-      for (let m = 0, s = 2 * M * i; m < M; m++) {
-        zr[m] -= sub[s + 2 * m];
-        zi[m] -= sub[s + 2 * m + 1];
-      }
-      for (let p = 0, s = 2 * si.length * i; p < si.length; p++, s += 2) {
-        xr[si[p]] -= sx[s];
-        xi[si[p]] -= sx[s + 1];
-      }
     }
     while (this.hits.length && this.hits[0].j >= steps) this.hits.shift();
   }
