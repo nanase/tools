@@ -1,15 +1,17 @@
 /** 場面「中を見る」。切り開いたダイオードを基板の回路につなぎ、接合を下に拡大する */
 import { TAIL } from '@lib/circuit/board/kit';
+import { chase, pxOf } from '@lib/circuit/board/overlay';
 import { type Frame, KY, type View } from '@lib/circuit/board/view';
+import { C, type G } from '@lib/circuit/carrier';
+import { waveChart } from '@lib/circuit/charts';
 import { type Band, flows, insideBand } from './bands';
 import { AMP, type Built, frameOf, WIDE } from './boards';
-import { cvChart, ivChart, waveChart } from './charts';
+import { cvChart, ivChart } from './charts';
 import { S } from './demos';
 import { ampText, CV_MIN, farad, LUX, series, voltText } from './device';
 import { Micro } from './micro';
-import { C, type G } from './paint';
 import { Parts } from './parts';
-import { type Chart, chase, pxOf, type Scene } from './scene';
+import type { Chart, Scene } from './scene';
 import type { Chip } from './shapes';
 
 /** 電球の抵抗と、小さな電流を見るときの抵抗 [Ω] */

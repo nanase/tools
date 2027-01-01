@@ -1,7 +1,7 @@
 /** 接合のまわりを拡大した図。電子と正孔の動き・動けないイオン・空乏層を 2D で描く */
+import { electron, type G, hole, ion, text } from '@lib/circuit/carrier';
 import { random } from '@lib/num/rng';
 import { depletion, type Kind } from './device';
-import { electron, type G, hole, text } from './paint';
 
 /** 1 つの粒。境目からの距離 u で持ち、空乏層が広がると一緒に下がる */
 interface Dot {
@@ -259,28 +259,15 @@ export class Micro {
     /* 動けないイオン。p 型は −、n 型は + */
     const gap = look.gap,
       s = r * 0.62;
-    const ion = (x: number, y: number, plus: boolean): void => {
-      const open = x > L && x < R;
-      g.globalAlpha = open ? 1 : 0.3;
-      g.fillStyle = open ? '#59646b' : '#8a949a';
-      g.beginPath();
-      g.roundRect(x - s, y - s, s * 2, s * 2, s * 0.4);
-      g.fill();
-      g.fillStyle = open ? '#fff' : '#0c1114';
-      const k = s * 0.62,
-        q = s * 0.17;
-      g.fillRect(x - k, y - q, k * 2, q * 2);
-      if (plus) g.fillRect(x - q, y - k, q * 2, k * 2);
-      g.globalAlpha = 1;
-    };
+    const put = (x: number, y: number, plus: boolean): void => ion(g, x, y, s, plus, x > L && x < R);
     const rows = Math.max(2, Math.floor(h / gap)),
       py = h / rows;
     for (let b = 0; b < rows; b++)
       for (let a = 0; ; a++) {
         const dx = (a + (b % 2 ? 0.75 : 0.25)) * gap;
         if (dx > w) break;
-        if (!this.metal && j - dx > 0) ion(j - dx, (b + 0.5) * py, false);
-        if (j + dx < w) ion(j + dx, (b + 0.5) * py, true);
+        if (!this.metal && j - dx > 0) put(j - dx, (b + 0.5) * py, false);
+        if (j + dx < w) put(j + dx, (b + 0.5) * py, true);
       }
     g.strokeStyle = '#ffffff30';
     g.lineWidth = 1;

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { ARC, type Net } from '../src/lib/circuit/net';
 import { type Band, demoBand, flows, insideBand, spans } from '../src/tools/diode/bands';
 import { back, best, DEMOS, demoOf, gain, HEARD, restart, S, STATIONS, SWING, tuned } from '../src/tools/diode/demos';
 import {
@@ -16,7 +17,6 @@ import {
   voltText,
 } from '../src/tools/diode/device';
 import { Micro } from '../src/tools/diode/micro';
-import { ARC, type Net } from '../src/tools/diode/net';
 import { DEMO_ITEMS, KIND_ITEMS, START } from '../src/tools/diode/params';
 
 const [pn, sb, zd, ph, vc] = ['pn', 'sb', 'zd', 'ph', 'vc'].map(kindOf);
