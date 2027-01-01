@@ -32,7 +32,7 @@
 | --- | --- |
 | `rig.ts` の `Rig` | `CircuitBoard.astro` の要素を受け取り、図の表示・視点の操作・クリックする位置をまとめる |
 | `scene.ts` の `Scene` | 線・文字・抵抗器・コンデンサ・IC など。1 つの図に 1 つ作る |
-| `kit.ts` の `Kit` | `Scene` に、横の抵抗器・ダイオード・豆電球・乾電池・電源装置を追加したもの |
+| `kit.ts` の `Kit` | `Scene` に、横の抵抗器・ダイオード・豆電球・乾電池・電源装置・切り替えスイッチ・電流計・スピーカ・白い LED を追加したもの |
 | `parts.ts`・`shapes.ts` | 部品の形。`kit.ts` の部品は `shapes.ts` に置く |
 | `stage.ts`・`view.ts`・`labels.ts`・`segments.ts` | 描画・視点・文字の位置・電流の通り道 |
 | `overlay.ts` | 図に重ねる 2D の絵の位置（`pxOf`）と、明るさや角度をなめらかに動かす計算（`chase`） |
