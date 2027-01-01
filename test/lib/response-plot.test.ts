@@ -6,8 +6,6 @@
 
 import { describe, expect, it } from 'vitest';
 import { type BodySpec, admittance as gAdm, pressure as gPrs, makeBody } from '../../src/lib/acoustics/guitar/body';
-import { makeBoard, admittance as pAdm, pressure as pPrs } from '../../src/lib/acoustics/piano/soundboard';
-import { PIANO_TYPES } from '../../src/lib/acoustics/piano/strings';
 import { RESP_H, ResponsePlot } from '../../src/lib/acoustics/response-plot';
 import { C, cabs } from '../../src/lib/num/complex';
 import { ampDb, ampDbPlus } from '../../src/lib/num/db';
@@ -43,8 +41,8 @@ const VIOLIN: Legacy = {
 const PIANO: Legacy = {
   F0: 20,
   F1: 10000,
-  Y1_TOP: -40,
-  Y2_TOP: 0,
+  Y1_TOP: -30,
+  Y2_TOP: -10,
   n: 500,
   ticks: [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000],
 };
@@ -109,15 +107,12 @@ describe('響板・胴の応答の図', () => {
   it('ピアノの響板: 目盛り・曲線・部分音の印・軸の数字・カーソルの読みが写しと同じ', () => {
     const L = legacy(PIANO);
     expect(boardGrid()).toBe(L.grid());
-    for (const t of PIANO_TYPES)
-      for (const wood of ['spruce', 'fir']) {
-        const b = makeBoard({ wood, area: t.area, h: 0.009, f1: t.f1 }),
-          ya = (f: number) => cabs(pAdm(b, C.cx(2 * Math.PI * f))),
-          pa = (f: number) => cabs(pPrs(b, f)),
-          fs = Array.from({ length: 60 }, (_, i) => 27.5 * (i + 1) * 1.3 ** (i / 8));
-        expect(boardPlot(b, fs)).toEqual(L.plot(ya, pa, fs));
-        for (const x of XS) expect(boardRead(b, x)).toEqual(L.read(x, ya, pa));
-      }
+    /* 共鳴の山が並ぶ、形だけの応答 */
+    const y = (f: number) => 1e-3 * (1 + Math.cos(f / 40)) + 1e-5,
+      p = (f: number) => 0.1 / (1 + ((f - 800) / 90) ** 2) + 1e-4,
+      fs = Array.from({ length: 60 }, (_, i) => 27.5 * (i + 1) * 1.3 ** (i / 8));
+    expect(boardPlot({ y, p }, fs)).toEqual(L.plot(y, p, fs));
+    for (const x of XS) expect(boardRead({ y, p }, x)).toEqual(L.read(x, y, p));
   });
 
   it('ギターの胴: 目盛り・曲線・共振の印・部分音の印・軸の数字・カーソルの読みが写しと同じ', () => {

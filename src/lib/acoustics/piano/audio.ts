@@ -9,16 +9,21 @@ import { IdleSuspend } from '@lib/audio/idle-suspend';
 import { MasterOut } from '@lib/audio/master-out';
 import type { ReverbSpec } from '@lib/audio/reverb';
 import { handheld } from '@lib/ui/device';
-import { roomLow } from './bass';
-import type { BoardDesc } from './engine';
-import { makePiano, type Piano, type PianoSpec, type StringView, strikeKey } from './model';
-import { KEY_LO } from './strings';
+import { hitBuffers } from './attack';
+import { BoardSound } from './board';
+import type { BoardData } from './board-data';
+import { standardBoard, variedBoard } from './board-load';
+import type { PianoSpec, StringView } from './model';
+import { Rig } from './rig';
+import { sendSpec } from './send';
 import type { SynthIn, SynthOut } from './synth';
 import type { PnMsg } from './worklet';
 import workletUrl from './worklet.ts?worker&url';
 
 /** 最後の音から止めるまでの時間 [ms] */
 const IDLE_MS = 60000;
+/** 計算した音圧を、音量 0 dB でのほかのページの音とそろえる倍率 [dB] */
+const LEVEL = -4;
 /** リミッタの後ろで下げる量 [dB]（低音の ff が続いてもフルスケールを超えないように） */
 const TRIM = -1;
 /**
@@ -42,16 +47,27 @@ export class PianoAudio {
   });
   private node: AudioWorkletNode | null = null;
   private out: MasterOut | null = null;
-  private board: BoardDesc | null = null;
   private room: ReverbSpec | null = null;
+  /** 頼まれているピアノの設定と、その響板の表の読み込み（読み込めなければ false。次に ready() で読み直す） */
   private spec: PianoSpec | null = null;
+  private loading: Promise<boolean> | null = null;
+  /** 響板を用意できた、今のピアノ */
+  private piano: { spec: PianoSpec; board: BoardData } | null = null;
+  /** 計算の Worker へ送ってある響板 */
+  private sent: BoardData | null = null;
+  /**
+   * 頼んだピアノの響板を用意できたとき（setSpec のたびに 1 回。続けて頼んだら最後のものだけ）・読み込めなかったとき。
+   * 厚さと木材を変えられなかったときは、標準の響板で鳴らし、fell が true になる
+   */
+  onBoard: ((spec: PianoSpec, board: BoardData, fell: boolean) => void) | null = null;
+  onBoardFail: (() => void) | null = null;
   private db = -30;
   private readonly idle = new IdleSuspend({ ac: () => this.ac, busy: () => false, ms: IDLE_MS });
   /** AudioContext が止まったときに呼ぶ（ブラウザや OS が止めたとき。鳴らしていない間に止めたときも） */
   onLost: (() => void) | null = null;
   private synth: Worker | null = null;
-  /** Worker を使えないときの、主スレッドのモデル */
-  private local: Piano | null = null;
+  /** Worker を使えないときの、主スレッドのピアノ */
+  private local: Rig | null = null;
   private seq = 0;
   /** 計算の Worker が壊れた（読み込めないなど）。もう鳴らせない */
   broken = false;
@@ -83,21 +99,21 @@ export class PianoAudio {
 
   /** 使える状態にする。鳴らせなければ false */
   async ready(): Promise<boolean> {
-    return (await this.wk.ready()) && !this.broken;
+    const [on, loaded] = await Promise.all([this.wk.ready(), this.loading ?? this.load()]);
+    return on && loaded && !this.broken;
   }
 
   /** ワークレットを読み込んだあとに、音の経路を作る */
   private build(ac: AudioContext): boolean {
     const node = new AudioWorkletNode(ac, 'piano-model', { numberOfInputs: 0, outputChannelCount: [2] });
     /* 音量とリミッタ（ff の和音で割れないように） */
-    this.out = new MasterOut(ac, node, this.db, TRIM);
+    this.out = new MasterOut(ac, node, this.db + LEVEL, TRIM);
     this.node = node;
     /* ready() を通さずに動き直ることもある（指を離したときの resume など）ので、そのときも数え直す */
     ac.addEventListener('statechange', () => {
       if (ac.state === 'running') this.idle.keep();
       else this.onLost?.();
     });
-    if (this.board) this.post({ type: 'board', d: this.board });
     if (this.room) this.post({ type: 'room', r: this.room });
     this.startSynth();
     return true;
@@ -125,29 +141,72 @@ export class PianoAudio {
     } catch {
       this.synth = null;
     }
-    if (this.spec) this.setSpec(this.spec);
+    this.sent = null;
+    this.make();
   }
 
   private post(m: PnMsg, tr?: Transferable[]): void {
     this.node?.port.postMessage(m, tr ?? []);
   }
 
-  /** ピアノの設定を送る（打鍵のモデルを作り直す） */
+  /** ピアノを替える。響板の表を読み込んでから、打鍵のモデルを作り直す */
   setSpec(spec: PianoSpec): void {
     this.spec = spec;
-    if (!this.node) return;
-    if (this.synth) this.synth.postMessage({ type: 'spec', spec, fs: this.fs } satisfies SynthIn);
-    else this.local = makePiano(spec, this.fs);
+    void this.load();
   }
-
-  setBoard(d: BoardDesc): void {
-    this.board = d;
-    this.post({ type: 'board', d });
+  private load(): Promise<boolean> {
+    const { spec } = this;
+    if (!spec) return Promise.resolve(true);
+    this.loading = this.prepare(spec).then(
+      (p) => {
+        /* 用意する間に別のピアノを頼まれたら、そちらに従う */
+        if (this.spec !== spec) return this.loading ?? true;
+        this.piano = p;
+        this.make();
+        this.onBoard?.(p.spec, p.board, p.spec !== spec);
+        return true;
+      },
+      () => {
+        if (this.spec !== spec) return this.loading ?? false;
+        this.loading = null;
+        this.onBoardFail?.();
+        return false;
+      },
+    );
+    return this.loading;
+  }
+  /** 響板を用意する。厚さと木材を変えられなければ、標準の響板にする */
+  private async prepare(spec: PianoSpec): Promise<{ spec: PianoSpec; board: BoardData }> {
+    const { type, board: v } = spec,
+      std = await standardBoard(type.v);
+    if (!v) return { spec, board: std };
+    try {
+      return { spec, board: await variedBoard(type.v, v, () => this.spec === spec) };
+    } catch {
+      return { spec: { ...spec, board: undefined }, board: std };
+    }
+  }
+  /** 響板を用意できた、今のピアノ（用意できるまで null） */
+  current(): { spec: PianoSpec; board: BoardData } | null {
+    return this.piano;
+  }
+  /** 今のピアノを、計算の Worker に作らせる */
+  private make(): void {
+    const { piano: p, fs } = this;
+    if (!p || !this.node) return;
+    if (this.synth) {
+      const board = this.sent === p.board ? undefined : p.board;
+      this.synth.postMessage({ type: 'spec', spec: p.spec, board, fs } satisfies SynthIn);
+      this.sent = p.board;
+    } else {
+      this.local = new Rig(p.spec, new BoardSound(p.board, fs), (this.local?.engine.id ?? 0) + 1);
+      this.post({ type: 'spec', q: this.local.engine, send: sendSpec(p.board.send, fs) });
+    }
   }
 
   setRoom(r: ReverbSpec): void {
-    this.room = { ...r, low: roomLow(r) };
-    this.post({ type: 'room', r: this.room });
+    this.room = r;
+    this.post({ type: 'room', r });
   }
 
   /**
@@ -163,28 +222,19 @@ export class PianoAudio {
       return new Promise((res) => this.waits.set(id, res));
     }
     if (!this.local) return Promise.reject(new Error('no model'));
-    const s = strikeKey(this.local, { key, v, soft, free: (k) => free[k - KEY_LO] === 1, thump }, this.fs),
-      p = s.msg;
-    this.post({ type: 'strike', at, p, gen: this.gen }, [
-      p.w.buffer,
-      p.s.buffer,
-      p.fr.buffer,
-      p.fi.buffer,
-      p.own.buffer,
-      p.sd.buffer,
-      p.att.buffer,
-    ]);
-    return Promise.resolve(s.view);
+    const { strike, hit } = this.local.strike(m);
+    this.post({ type: 'strike', at, h: hit, id: this.local.engine.id, gen: this.gen, n: id }, hitBuffers(hit));
+    return Promise.resolve(strike.view);
   }
 
   /** 鍵を離す */
   release(key: number, at = 0): void {
-    this.post({ type: 'release', at, key });
+    this.post({ type: 'release', at, key, n: this.seq });
   }
 
   /** 押しているすべての鍵とペダルを離す（予約した打鍵はそのまま） */
   releaseAll(at = 0): void {
-    this.post({ type: 'releaseAll', at });
+    this.post({ type: 'releaseAll', at, n: this.seq });
   }
 
   pedal(on: boolean, at = 0): void {
@@ -204,6 +254,6 @@ export class PianoAudio {
 
   vol(db: number): void {
     this.db = db;
-    this.out?.vol(db);
+    this.out?.vol(db + LEVEL);
   }
 }

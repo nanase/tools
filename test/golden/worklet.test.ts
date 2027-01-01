@@ -7,7 +7,7 @@ import { DRUM_PART } from '../../src/lib/acoustics/fm/engine';
 import { isCarrier, type Patch } from '../../src/lib/acoustics/fm/synth';
 import { GM_TONES } from '../../src/lib/acoustics/fm/tones';
 import { bodyDesc } from '../../src/lib/acoustics/guitar/engine';
-import { boardDesc } from '../../src/lib/acoustics/piano/engine';
+import { sendSpec } from '../../src/lib/acoustics/piano/send';
 import { reverbSpec, roomOf } from '../../src/lib/audio/reverb';
 import { BEND, CC, OFF, ON, PC } from '../../src/lib/music/smf';
 import { mulberry32, setRandomSource } from '../../src/lib/num/rng';
@@ -43,21 +43,22 @@ afterEach(() => {
 
 describe('ピアノ', () => {
   it('予約した打鍵・ペダル・鍵を離す、止めた後の古い打鍵は捨てる', async () => {
-    const P = piano(FS),
+    const r = piano(FS),
       w = new Worklet('piano-model', FS),
-      held = new Set<number>(),
-      hit = (key: number, v: number, at: number, gen: number) => {
-        held.add(key);
-        w.send({ type: 'strike', at, p: pianoStrike(P, key, v, held, FS), gen });
-      };
-    w.send({ type: 'board', d: boardDesc(P.board) });
+      held = new Set<number>();
+    let n = 0;
+    const hit = (key: number, v: number, at: number, gen: number) => {
+      held.add(key);
+      w.send({ type: 'strike', at, h: pianoStrike(r, key, v, held), id: r.engine.id, gen, n: ++n });
+    };
+    w.send({ type: 'spec', q: r.engine, send: sendSpec(r.board.d.send, FS) });
     w.send({ type: 'room', r: ROOM });
     hit(60, 2, 0, 0);
     hit(64, 1.5, 0.05, 0);
     hit(67, 1, 0.1, 0);
     w.send({ type: 'pedal', at: 0.2, on: true });
     hit(36, 3, 0.2, 0);
-    for (const k of [60, 64, 67]) w.send({ type: 'release', at: 0.4, key: k });
+    for (const k of [60, 64, 67]) w.send({ type: 'release', at: 0.4, key: k, n });
     w.send({ type: 'pedal', at: 0.5, on: false });
     const [L, R] = w.run(Math.round(0.8 * FS), 2, (f) => {
       if (f === 128 * 210) {
@@ -68,6 +69,39 @@ describe('ピアノ', () => {
     });
     expect(rms(L)).toBeGreaterThan(1e-3);
     await expectAudio('worklet/piano', FS, [L, R]);
+  });
+
+  /** 鍵 60 を打ったあとの 1 秒のうち、後ろの 0.3 秒の大きさ。send は打鍵を届ける前に送るもの */
+  const tail = (n: number, at: number, before: (w: Worklet) => void): number => {
+    const r = piano(FS),
+      w = new Worklet('piano-model', FS);
+    w.send({ type: 'spec', q: r.engine, send: sendSpec(r.board.d.send, FS) });
+    before(w);
+    w.run(1280);
+    w.send({ type: 'strike', at, h: pianoStrike(r, 60, 2, new Set([60])), id: r.engine.id, gen: 0, n });
+    return rms(w.run(FS)[0].subarray(Math.round(0.7 * FS)));
+  };
+  it('打鍵の計算より先に離す合図が届いても、離した鍵のダンパーは下りる', () => {
+    const held = tail(1, 0, () => undefined);
+    expect(held).toBeGreaterThan(1e-4);
+    expect(tail(1, 0, (w) => w.send({ type: 'release', at: 0, key: 60, n: 1 }))).toBeLessThan(held / 10);
+    expect(tail(1, 0, (w) => w.send({ type: 'releaseAll', at: 0, n: 1 }))).toBeLessThan(held / 10);
+    /* 離したあとで頼んだ打鍵と、離したときより後の時刻に予約してあった打鍵は、そのまま鳴る */
+    expect(tail(2, 0, (w) => w.send({ type: 'release', at: 0, key: 60, n: 1 }))).toBeCloseTo(held, 12);
+    expect(tail(1, 0.1, (w) => w.send({ type: 'release', at: 0, key: 60, n: 1 }))).toBeGreaterThan(held / 2);
+  });
+  it('残響を切って入れ直しても、切る前の音は混ざらない', () => {
+    const r = piano(FS),
+      w = new Worklet('piano-model', FS);
+    w.send({ type: 'spec', q: r.engine, send: sendSpec(r.board.d.send, FS) });
+    w.send({ type: 'room', r: ROOM });
+    w.send({ type: 'strike', at: 0, h: pianoStrike(r, 60, 2, new Set([60])), id: r.engine.id, gen: 0, n: 1 });
+    w.run(12800);
+    w.send({ type: 'room', r: { ...ROOM, off: true } });
+    w.send({ type: 'stop', tau: 0.005, gen: 1 });
+    w.run(FS);
+    w.send({ type: 'room', r: ROOM });
+    expect(rms(w.run(FS / 2)[0])).toBe(0);
   });
 });
 

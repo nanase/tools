@@ -52,6 +52,11 @@ export const UNI: ParamDef = lin({
 });
 
 /* ---------- 響板 ---------- */
+/** 響板の木材。エゾマツはスプルースとの比で、値は scripts/piano-board/shape.py の shape と同じ */
+export const WOODS = [
+  ['spruce', 'スプルース', '標準の木材'],
+  ['fir', 'エゾマツ', 'スプルースの密度の 1.02 倍、ヤング率は木目の方向が 0.87 倍・直交方向が 1.38 倍'],
+] as const;
 export const THICK: ParamDef = lin({
   k: 'h',
   nm: 'h',

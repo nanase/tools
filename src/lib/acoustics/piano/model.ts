@@ -1,15 +1,28 @@
 /**
  * ピアノ 1 台のモデルと、打鍵 1 回の振動モード（DOM に依存しない）。
  * 弦は硬い弦のモード、ハンマーとの衝突は hammer.ts、駒での結合は lib/acoustics/eig.ts（同じ鍵のユニゾンの弦と、
- * ダンパーが上がっていて部分音の近い他の鍵の弦）、響板は soundboard.ts
+ * ダンパーが上がっていて部分音の近い他の鍵の弦）、響板は有限要素法で求めたモードの表（board-data.ts）。
+ * STRING_TOP より低い部分音は、響板とまとめて動かす計算（low.ts）へ始めの値を渡す
  */
 
 import { coupled, csqrt, cvec, project } from '@lib/acoustics/eig';
-import { C } from '@lib/num/complex';
-import { background, bassW, bridgeLoss, type Partial1, phantoms } from './bass';
+import { bassW, type Partial1, phantoms } from './bass';
+import type { BoardData } from './board-data';
+import type { Variation } from './board-vary';
 import { type Contact, type HammerSpec, type StruckString, strike, WATCH } from './hammer';
-import { admittance, type Board, type BoardSpec, makeBoard } from './soundboard';
-import { etaOf, inharm, KEY_HI, KEY_LO, KEYS, type KeyString, keyString, type PianoType, tuning } from './strings';
+import { STRING_TOP } from './low';
+import {
+  etaOf,
+  inharm,
+  KEY_HI,
+  KEY_LO,
+  KEYS,
+  type KeyString,
+  keyString,
+  keyTable,
+  type PianoType,
+  tuning,
+} from './strings';
 
 /** 計算する弦のモードの上限（数と周波数 [Hz]） */
 const N_MAX = 260,
@@ -24,46 +37,58 @@ const YH = 0.3,
  * 垂直との周波数の差 [Hz]（700 Hz での最小と幅、周波数の指数）、ダンパーの効きの比。録音の 1 本弦の部分音は、
  * 速く減る成分と、それより 6〜10 dB 小さく長く残る成分に分かれ、0.1〜0.4 Hz の差でゆっくり揺らぐ
  */
-const SLOW_AMP = 0.42,
+const SLOW_AMP = 0.105,
   SLOW_DB = 8,
   SLOW_DF = [0.15, 0.25, 0.6],
   SLOW_DAMP = 0.8;
-/** ハンマーの当たり方のむら（弦ごとの振幅のばらつきの幅） */
-const IRREG = 0.1;
+/** ハンマーの当たり方のむら（弦ごとの振幅のばらつきの幅）と、鍵ごとの倍率（[鍵, log10]） */
+const IRREG = 0.1,
+  IRREG_LOG: readonly [number, number][] = [
+    [72, 0.2],
+    [88, 0.2],
+    [96, 0.5],
+    [108, 0.5],
+  ];
+/** 駒の端での弦の損失の倍率（音にならずに失われる分。[鍵, log10]）。高い鍵の減り方を実物の単音に合わせた */
+const END_LOG: readonly [number, number][] = [
+  [84, 0],
+  [90, 0.5],
+  [96, 0.33],
+  [108, -0.15],
+];
+export const endLoss = (key: number): number => keyTable(END_LOG, key);
+/** ユニゾンの調律のずれの、鍵ごとの倍率（[鍵, log10]）。高い鍵のうなりの速さを実物の単音に合わせた */
+const UNISON_LOG: readonly [number, number][] = [
+  [66, 0],
+  [78, 0.32],
+  [90, 0.43],
+  [96, 0.55],
+  [108, 0.4],
+];
 /**
  * ユニゾンの弦ごとの非調和性係数のばらつきの幅（比）。弦の寸法がわずかに違うとする。すべての弦の非調和性が
  * 同じだと、調律のずれで生じるうなりの速さが部分音の周波数に比例してそろい、フランジャーのように動く
  * うねりに聞こえる。ばらつかせると部分音ごとのうなりの速さがそろわなくなる（強打の聴き比べで選んだ値）
  */
 const B_VAR = 0.02;
-/** 共鳴する弦を探す幅 [Hz]、部分音ごとの数の上限、ほかの鍵の弦との結合の弱まり（転送アドミタンスの比） */
+/** 共鳴する弦を探す幅 [Hz]、部分音ごとの数の上限 */
 const SYM_BW = 2.5,
-  SYM_N = 3,
-  SYM_RHO = 0.35;
+  SYM_N = 3;
 /** 共鳴を調べる部分音の上限 [Hz] */
 const SYM_FMAX = 5000;
-/** 鍵盤の音: ハンマーの速さ 1 m/s あたりの力の最大 [N·s/m] と、パルスの長さ [s] */
-const THUMP = 0.5,
-  THUMP_S = 1.5e-3;
-/**
- * 低音の打鍵の音: 強さの倍率と、パルスの長さ・遅れ [s]。録音の低音は 60〜250 Hz が 15〜30 ms かけて膨らみ、
- * 短いパルスでは打った瞬間が最大になる
- */
-const THUMP_BASS = 6,
-  THUMP_BASS_S = 12e-3,
-  THUMP_BASS_D = 1e-3;
 /** ダンパーのない鍵の下限（これより上はダンパーがない） */
 export const NO_DAMPER = 90;
 
 export interface PianoSpec {
   type: PianoType;
-  board: BoardSpec;
   /** A4 の周波数 [Hz]・ストレッチ調律・ユニゾンの調律のずれの幅 [セント] */
   a4: number;
   stretch: boolean;
   unison: number;
   /** ハンマーの硬さの倍率（整音） */
   hard: number;
+  /** 響板の厚さと木材（省くと標準） */
+  board?: Variation;
 }
 
 /** 鍵 1 つぶんの、ユニゾンの弦ごとの部分音（弦だけ） */
@@ -81,25 +106,40 @@ export interface KeyModes {
   yi: Float64Array;
   /** 打つ点（端から） [m] */
   x0: number;
-  /** 駒の位置による響板への伝わりやすさ（駆動点アドミタンスは e² 倍、響板へ入る力は e 倍） */
-  e: number;
 }
 
 export interface Piano {
   spec: PianoSpec;
   f1: Float64Array;
   keys: KeyModes[];
-  board: Board;
+  board: BoardData;
   /** 共鳴を探す表: 部分音の周波数で並べた (周波数, 鍵, 弦, 部分音) */
   sym: { f: Float64Array; key: Int16Array; j: Int8Array; n: Int16Array };
 }
 
+/** 駒のアドミタンスを求めるときの、響板のモードの損失係数（実測の平均。Ege・Boutillon・Rébillat 2013） */
+const ETA_BRIDGE = 0.02;
 /**
- * 駒の位置による駆動点アドミタンスの比 e²。高音の駒の端と低音の駒の端は響板の縁（リム）に近く、動きにくい。
- * 高音は E4 から C8 へ 0.12 倍まで、低音は A1 から A0 へ 0.6 倍まで下げる（概数）
+ * 鍵 a と b（0 から）の駒の間のアドミタンス [s/kg]（角周波数 w）。a = b なら駆動点の値。
+ * モードの表の上の端に近い所は、その手前の値でつなぐ
  */
-export const bridgeEnv = (key: number): number =>
-  key > 64 ? 0.12 ** ((key - 64) / (KEY_HI - 64)) : key < 33 ? 0.6 + (0.4 * (key - KEY_LO)) / 12 : 1;
+export function bridgeAdmittance(B: BoardData, a: number, b: number, w: number): [number, number] {
+  const { f, n } = B,
+    u = Math.min(w, 2 * Math.PI * f[n - 1] * 0.85),
+    A = B.pb[a],
+    D = B.pb[b];
+  let re = 0,
+    im = 0;
+  for (let m = 0; m < n; m++) {
+    const w2 = (2 * Math.PI * f[m]) ** 2,
+      x = w2 - u * u,
+      y = w2 * ETA_BRIDGE,
+      g = (A[m] * D[m] * u) / (x * x + y * y);
+    re += g * y;
+    im += g * x;
+  }
+  return [re, im];
+}
 
 /**
  * 打つ点の比（弦長に対する）。Engelbrecht・Mägi・Stulov (1999) の中型グランドの表の L/a（低音から F4 まで約 8.1、
@@ -139,16 +179,15 @@ function unisonCents(key: number, ns: number, u: number): number[] {
   return c.map((x) => x - m);
 }
 
-export function makePiano(spec: PianoSpec, fs: number): Piano {
+export function makePiano(spec: PianoSpec, board: BoardData, fs: number): Piano {
   const f1 = tuning(spec.type, spec.a4, spec.stretch),
-    board = makeBoard(spec.board),
     fmax = Math.min(F_MAX, 0.45 * fs),
     keys: KeyModes[] = [];
   for (let k = KEY_LO; k <= KEY_HI; k++) {
     const s = keyString(k, spec.type, f1[k - KEY_LO]),
       B = inharm(s),
       f0 = Math.sqrt(s.T / s.mu) / (2 * s.L),
-      cents = unisonCents(k, s.ns, spec.unison);
+      cents = unisonCents(k, s.ns, spec.unison * keyTable(UNISON_LOG, k));
     let N = 0;
     while (N < N_MAX && (N + 1) * f0 * Math.sqrt(1 + B * (N + 1) ** 2) < fmax) N++;
     const w: Float64Array[] = [],
@@ -169,14 +208,9 @@ export function makePiano(spec: PianoSpec, fs: number): Piano {
       sg.push(sj);
     }
     const yr = new Float64Array(N),
-      yi = new Float64Array(N),
-      e2 = bridgeEnv(k);
-    for (let i = 0; i < N; i++) {
-      const y = admittance(board, C.cx(w[0][i]));
-      yr[i] = e2 * y.re;
-      yi[i] = e2 * y.im;
-    }
-    keys.push({ s, cents, N, w, sg, yr, yi, x0: strikeRatio(k) * s.L, e: Math.sqrt(e2) });
+      yi = new Float64Array(N);
+    for (let i = 0; i < N; i++) [yr[i], yi[i]] = bridgeAdmittance(board, k - KEY_LO, k - KEY_LO, w[0][i]);
+    keys.push({ s, cents, N, w, sg, yr, yi, x0: strikeRatio(k) * s.L });
   }
   /* 共鳴を探す表 */
   const items: [number, number, number, number][] = [];
@@ -221,57 +255,36 @@ const FELT_LOG: readonly [number, number][] = [
   [81, -1.68],
 ];
 /**
- * 録音の音色に合わせる、フェルトの硬さの補正（log10 の倍率、[鍵, 値]）。上の補正だけでは、mf（2.5 m/s）の
- * 1 kHz より上の部分音が、ピアノの録音（Iowa 大学の Musical Instrument Samples、Steinway & Sons model B の
- * mf・ff）より平均で約 10 dB 強く、録音の mf に近いのは約 1.3 m/s だった。低音から中音は硬さを 1/10 にすると、
- * 2.5 m/s が録音の mf、6 m/s が録音の ff にほぼ合う。代わりに、2 m/s の圧縮は 1.0〜1.2 mm と柳沢・中村の
- * 実測の約 1.6 倍に、接触時間は 3〜5 割長くなる。
- *
- * 高音は、フェルトが柔らかいと接触時間が弦の周期より長くなり、第 1 部分音まで弱くなって音が小さくなる
- * （1.5 m/s で C6 が約 7 dB、C7 が約 10 dB）。そこで A4 から C7 にかけて補正を 0 へ戻し、接触時間を実測
- * （A5 で 1.6 ms、最も高い音域で 1 ms 未満）に近づける。鍵ごとに録音へ別々に合わせると、合う硬さが隣の
- * 音で 30 倍も違う（録音の 1 音ごとの癖を拾う）ので、鍵盤の上で滑らかな補正にしている
+ * 実物の単音に合わせる、フェルトの硬さの補正（log10 の倍率、[鍵, 値]）。上の補正だけでは倍音の強さが実物と合わない
+ * ので、2 台のピアノ（Steinway B・Yamaha C5）の単音の、強さ 3 段階の倍音の分布に合わせた。鍵ごとに別々に合わせると
+ * 隣の鍵で大きく違う値になる（録音の 1 音ごとの癖を拾う）ので、鍵盤の上で滑らかな補正にしている
  */
-const SOFT_LOG: readonly [number, number][] = [
-  [21, -1],
-  [69, -1],
-  [96, 0],
-  [108, 0],
+const TONE_LOG: readonly [number, number][] = [
+  [21, -0.69],
+  [33, -0.25],
+  [45, 0.08],
+  [57, 0.16],
+  [66, 0],
+  [75, -0.25],
+  [84, -0.16],
+  [93, 0.39],
+  [102, 0.91],
+  [108, 1.19],
 ];
-/**
- * 強く打つとき、SOFT_LOG の柔らかくする補正を戻す速さの範囲 [m/s]。mf（2.5 m/s）までは補正のまま、
- * ff（6 m/s）で補正をなくす。中音から上だけに使い、低音（bassW）では硬さを速さで変えない。低音でも硬くすると
- * 4 kHz より上が録音より 10〜20 dB 強くなり、金属的に聞こえた
- */
-const HARD_V0 = 2.5,
-  HARD_V1 = 6;
-/** 低音で SOFT_LOG の補正を弱める割合（硬さは、補正のままの約 3 倍になる） */
-const SOFT_BASS = 0.5;
-/** [鍵, log10 の倍率] の表を、鍵の間で直線でつないだ倍率 */
-const keyScale = (tab: readonly [number, number][], key: number, k = 1): number => {
-  let i = 0;
-  while (i < tab.length - 2 && key > tab[i + 1][0]) i++;
-  const [k0, a0] = tab[i],
-    [k1, a1] = tab[i + 1],
-    u = Math.min(1, Math.max(0, (key - k0) / (k1 - k0)));
-  return 10 ** (k * (a0 + (a1 - a0) * u));
-};
 
 /**
  * 鍵ごとのハンマー（Stulov の鍵盤全体の近似式。n は鍵の番号 1〜88）: 質量 m = 11.074 − 0.074n + 0.0001n² [g]、
- * 指数 p = 3.7 + 0.015n、硬さ Q₀ = 183 e^{0.045n} [N/mm^p]（弦に当たるときの補正 FELT_LOG と、録音に合わせる補正 SOFT_LOG を掛ける）、
+ * 指数 p = 3.7 + 0.015n、硬さ Q₀ = 183 e^{0.045n} [N/mm^p]（弦に当たるときの補正 FELT_LOG と、実物の単音に合わせる補正 TONE_LOG を掛ける）、
  * ヒステリシス α = 248 + 1.83n − 0.055n² [µs]（高音で負になるので 30 µs を下限とする）。hard は硬さに掛ける
- * 倍率（整音）。v は打つ速さ [m/s] で、低音のほかは HARD_V0 より速いと SOFT_LOG の補正を弱める。幅は概数
+ * 倍率（整音）。幅は概数
  */
-export function hammerOf(key: number, hard = 1, v = 0): Omit<HammerSpec, 'v'> {
+export function hammerOf(key: number, hard = 1): Omit<HammerSpec, 'v'> {
   const n = key - KEY_LO + 1,
-    p = 3.7 + 0.015 * n,
-    w = bassW(key),
-    soft = 1 - (1 - w) * Math.min(1, Math.max(0, (v - HARD_V0) / (HARD_V1 - HARD_V0))) - w * SOFT_BASS;
+    p = 3.7 + 0.015 * n;
   return {
     m: (11.074 - 0.074 * n + 0.0001 * n * n) * 1e-3,
     p,
-    K: 183 * Math.exp(0.045 * n) * keyScale(FELT_LOG, key) * keyScale(SOFT_LOG, key, soft) * hard * 1000 ** p,
+    K: 183 * Math.exp(0.045 * n) * keyTable(FELT_LOG, key) * keyTable(TONE_LOG, key) * hard * 1000 ** p,
     alpha: Math.max(30, 248 + 1.83 * n - 0.055 * n * n) * 1e-6,
     w: (10 - (6 * (n - 1)) / 87) * 1e-3,
   };
@@ -286,8 +299,19 @@ export interface StrikeSpec {
   soft: boolean;
   /** ダンパーが上がっている鍵（共鳴できる弦） */
   free: (key: number) => boolean;
-  /** 鍵盤の音の大きさ（1 が標準、0 でなし） */
-  thump?: number;
+  /** 表示用の弦の揺れも求める */
+  view?: boolean;
+}
+
+/** 響板とまとめて動かす低い部分音の、打った時刻での値: 弦 j・部分音 n（0 から）の駒の力の複素振幅 [N] */
+export interface LowPart {
+  j: number;
+  n: number;
+  /** 角周波数 [rad/s]・減衰率 [1/s]（駒へ逃げる分も入れた見積もり） */
+  w: number;
+  s: number;
+  fr: number;
+  fi: number;
 }
 
 /** 打鍵 1 回の結果（AudioWorklet へ送れる形） */
@@ -305,8 +329,8 @@ export interface StrikeMsg {
   sd: Float64Array;
   /** 衝突の間の、自由振動からのずれの力 [N]（打った時刻から） */
   att: Float32Array;
-  /** 縦振動の背景の、力の 2 乗に掛ける係数 [1/N] と高域通過の境目 [Hz]（低音の弦だけ。係数 0 でなし） */
-  bg: [number, number];
+  /** 低い部分音（w・s などの列には入れない） */
+  low: LowPart[];
 }
 
 /** 表示用: 弦（その鍵の 1 本目）の変位の部分音ごとの成分（固有モードの和） */
@@ -328,6 +352,8 @@ export interface Strike {
   view: StringView;
   contact: Contact;
   hammer: HammerSpec;
+  /** 打った弦の数 */
+  struck: number;
 }
 
 /**
@@ -364,7 +390,7 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
     km = P.keys[ki],
     s = km.s,
     N = km.N,
-    hs: HammerSpec = { ...hammerOf(sp.key, P.spec.hard * (sp.soft ? 0.75 : 1), sp.v), v: sp.v },
+    hs: HammerSpec = { ...hammerOf(sp.key, P.spec.hard * (sp.soft ? 0.75 : 1)), v: sp.v },
     /* 打つ弦（ソフトペダルなら 3 本弦は 2 本、2 本弦は 1 本） */
     struck = Array.from({ length: s.ns }, (_, j) => !(sp.soft && s.ns > 1 && j === s.ns - 1)),
     nStruck = struck.filter(Boolean).length,
@@ -373,12 +399,14 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
     g = s.T / s.L,
     /* ct.fb の最後のサンプルが、ハンマーが離れたあとの q・dq の時刻 */
     T1 = (ct.n1 - 1) / fs;
-  const out: Modes = { W: [], S: [], FR: [], FI: [], OWN: [], SD: [] },
+  const out = newModes(),
     { W, S, FR, FI, OWN, SD } = out;
   const view: StringView = { key: sp.key, L: s.L, x0: km.x0, parts: [] },
     symView = new Map<number, StringView>();
   const low = bassW(sp.key),
-    loss = bridgeLoss(sp.key),
+    loss = endLoss(sp.key),
+    irreg = IRREG * keyTable(IRREG_LOG, sp.key),
+    lows: (LowPart & { own: number })[] = [],
     /* 偏波（垂直・水平）ごとの、部分音の最も大きいモード（ファントム部分音のもと） */
     pol: (Partial1 | undefined)[][] = [[], []];
   const biggest = (a: number, b: number): Partial1 | undefined => {
@@ -410,9 +438,11 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
     /* 結合する弦: ユニゾンの弦と、共鳴する弦 */
     const osc: Osc[] = [];
     for (let j = 0; j < s.ns; j++)
-      osc.push({ key: sp.key, j, n, w: km.w[j][i], sg: km.sg[j][i], g, yr: yR * loss, yi: yI, rho: 1, e: km.e });
-    const f = wn / (2 * Math.PI);
-    if (f < SYM_FMAX) {
+      osc.push({ key: sp.key, j, n, w: km.w[j][i], sg: km.sg[j][i], g, yr: yR * loss, yi: yI, rho: 1 });
+    const f = wn / (2 * Math.PI),
+      isLow = f < STRING_TOP;
+    /* 低い部分音の共鳴の音は、響板とまとめて動かす側が出す。ここでは表示にだけ使う */
+    if (f < SYM_FMAX && (!isLow || sp.view)) {
       const near = symNear(P, f, sp.key, sp.free);
       for (const x of near) {
         const o = P.keys[x.key - KEY_LO];
@@ -425,22 +455,28 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
           g: o.s.T / o.s.L,
           yr: o.yr[x.n - 1],
           yi: o.yi[x.n - 1],
-          rho: SYM_RHO,
-          e: o.e,
+          rho: transferRatio(P, ki, i, x.key - KEY_LO, x.n - 1),
         });
       }
     }
     /* 垂直の偏波 */
     const slow = low * SLOW_AMP * 10 ** ((SLOW_DB * (hash(sp.key * 13, n) - 0.5)) / 20),
       amps = osc.map((o, k) =>
-        k < s.ns && struck[k] ? (1 - slow) * (1 + IRREG * (2 * hash(sp.key * 7 + o.j, n) - 1)) : 0,
+        k < s.ns && struck[k] ? (1 - slow) * (1 + irreg * (2 * hash(sp.key * 7 + o.j, n) - 1)) : 0,
       ),
       m0 = W.length;
-    const vc = addCoupled(osc, 1, amps, Fr, Fi, T1, out, P);
+    let vc: CoupledView[], big: Partial1 | undefined;
+    if (isLow) {
+      big = { ...addLow(osc.slice(0, s.ns), amps, i, Fr, Fi, T1, lows), sd: damperRate(km, n) };
+      vc = sp.view ? addCoupled(osc, 1, amps, Fr, Fi, T1, newModes(), P) : [];
+    } else {
+      vc = addCoupled(osc, 1, amps, Fr, Fi, T1, out, P);
+      big = biggest(m0, W.length);
+    }
     const m1 = W.length;
     /* 表示: 共鳴する弦は、鍵ごとに最も若い番号の弦を描く（部分音ごとに） */
     const seen = new Map<string, number>();
-    for (let j = s.ns; j < osc.length; j++) {
+    for (let j = s.ns; sp.view && j < osc.length; j++) {
       const o = osc[j],
         id = `${o.key}:${o.n}`,
         prev = seen.get(id);
@@ -484,7 +520,7 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
         1,
         SLOW_DAMP,
       );
-      pol[0][n] = biggest(m0, m1);
+      pol[0][n] = big;
       pol[1][n] = biggest(m1, W.length);
     } else {
       /* ハンマーのむらで少しだけ揺れる */
@@ -492,7 +528,7 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
       addCoupled(oh, YH, ah, Fr, Fi, T1, out, P, HZ_RAD, HZ_DAMP);
     }
     /* 表示: 1 本目の弦の垂直の変位の成分は、駒の力 ÷ (T nπ/L (−1)^{n+1}) */
-    if (n <= 40) {
+    if (sp.view && n <= 40) {
       view.parts.push({
         n,
         ar: vc.map((c) => c.cr[0] / kb),
@@ -505,7 +541,7 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
   }
   /* 縦振動の線（ファントム部分音） */
   const M0 = W.length;
-  for (const p of phantoms(s, pol, nStruck * km.e)) {
+  for (const p of phantoms(s, pol, nStruck)) {
     W.push(p.w);
     S.push(p.s);
     FR.push(p.fr);
@@ -513,17 +549,13 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
     OWN.push(sp.key);
     SD.push(p.sd);
   }
-  /* 打鍵の音のパルス（低音では強く長く、少し遅れる） */
-  const thD = Math.round(low * THUMP_BASS_D * fs),
-    thS = Math.round((THUMP_S + low * (THUMP_BASS_S - THUMP_S)) * fs),
-    thN = low > 0 ? thS : Math.min(ct.n1, thS);
   /*
    * 衝突の間の力と、自由振動を打った時刻まで戻した力の差（自由振動は 1 サンプルずつ複素数を掛けて回す）。
    * 縦振動の線は、衝突の間に 0 から立ち上げる。
    * 弦ごとの当たり方のむらはモードの和にだけ入っているので、n1 で差が残る。ハンマーが離れたあとの WATCH の間に
    * 差を 0 へ下ろす。下ろさないと力が跳び、打鍵のたびに小さなノイズが鳴る
    */
-  const att = new Float32Array(Math.max(ct.n1, thD + thN)),
+  const att = new Float32Array(ct.n1),
     M = W.length,
     zr = Float64Array.from(FR),
     zi = Float64Array.from(FI),
@@ -534,6 +566,11 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
     mr[m] = e * Math.cos(W[m] / fs);
     mi[m] = e * Math.sin(W[m] / fs);
   }
+  /* 低い部分音は、駒へ逃げない減り方で戻す（響板とまとめて動かす側が、逃げる分を計算する） */
+  const LR = lows.map((o) => o.fr),
+    LI = lows.map((o) => o.fi),
+    lr = lows.map((o) => Math.exp(-o.own / fs) * Math.cos(o.w / fs)),
+    li = lows.map((o) => Math.exp(-o.own / fs) * Math.sin(o.w / fs));
   for (let t = 0; t < ct.n1; t++) {
     const rise = Math.cos((Math.PI * t) / (2 * ct.n1)) ** 2,
       fall = Math.cos((Math.PI / 2) * Math.min(1, Math.max(0, 1 + (t + 1 - ct.n1) / (WATCH * fs)))) ** 2;
@@ -547,11 +584,15 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
       zr[m] = r * mr[m] - i * mi[m];
       zi[m] = r * mi[m] + i * mr[m];
     }
-    att[t] = (ct.fb[t] * nStruck * km.e - free) * fall - line * rise;
+    for (let m = 0; m < lows.length; m++) {
+      const r = LR[m],
+        i = LI[m];
+      free += r;
+      LR[m] = r * lr[m] - i * li[m];
+      LI[m] = r * li[m] + i * lr[m];
+    }
+    att[t] = (ct.fb[t] * nStruck - free) * fall - line * rise;
   }
-  /* 鍵盤の音: 鍵が底に当たる衝撃が棚板とフレームを通して響板へ伝わる。半周期の正弦の 2 乗の力のパルス */
-  const aTh = THUMP * (1 + low * (THUMP_BASS - 1)) * (sp.thump ?? 1) * sp.v;
-  for (let t = 0; t < thN; t++) att[thD + t] += aTh * Math.sin((Math.PI * t) / thN) ** 2;
   const msg: StrikeMsg = {
     key: sp.key,
     N: M,
@@ -562,10 +603,95 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
     own: Int16Array.from(OWN),
     sd: Float64Array.from(SD),
     att,
-    bg: background(s),
+    low: lows.map(({ own: _, ...o }) => o),
   };
   view.sym = [...symView.values()];
-  return { msg, view, contact: ct, hammer: hs };
+  return { msg, view, contact: ct, hammer: hs, struck: nStruck };
+}
+
+/**
+ * 低い部分音の、打った時刻での値を out に足す。ハンマーが離れた時刻 T1 から、弦だけの減り方で戻す。
+ * 返すのは、弦の和（ファントム部分音のもと）
+ */
+function addLow(
+  osc: readonly Osc[],
+  amps: readonly number[],
+  n: number,
+  Fr: number,
+  Fi: number,
+  T1: number,
+  out: (LowPart & { own: number })[],
+): { w: number; s: number; fr: number; fi: number } {
+  const s = (o: Osc) => o.sg + o.g * o.yr;
+  let tr = 0,
+    ti = 0;
+  osc.forEach((o, j) => {
+    const e = Math.exp(o.sg * T1),
+      c = Math.cos(o.w * T1),
+      q = Math.sin(o.w * T1),
+      fr = e * amps[j] * (Fr * c + Fi * q),
+      fi = e * amps[j] * (Fi * c - Fr * q);
+    if (!amps[j]) return;
+    out.push({ j, n, w: o.w, s: s(o), own: o.sg, fr, fi });
+    tr += fr;
+    ti += fi;
+  });
+  return { w: osc[0].w, s: s(osc[0]), fr: tr, fi: ti };
+}
+
+/**
+ * 鍵 key の第 1 部分音の、初めと後の減衰率 [1/s]（表示用。ソフトペダルなし）。初めは最も大きいモード（弦がそろって揺れる）、
+ * 後は最大の 1/100 より大きいモードのうち最も遅く減るもの（弦が互い違いに揺れる、または水平の偏波）。
+ * 弦どうしの当たり方のむらは、打鍵のモデルと同じにする
+ */
+export function firstDecay(P: Piano, key: number): [number, number] {
+  const km = P.keys[key - KEY_LO],
+    { s } = km,
+    irreg = IRREG * keyTable(IRREG_LOG, key),
+    osc: Osc[] = km.w.map((w, j) => ({
+      key,
+      j,
+      n: 1,
+      w: w[0],
+      sg: km.sg[j][0],
+      g: s.T / s.L,
+      yr: km.yr[0] * endLoss(key),
+      yi: km.yi[0],
+      rho: 1,
+    })),
+    out: Modes = { W: [], S: [], FR: [], FI: [], OWN: [], SD: [] },
+    hz = Math.max(HZ_AMP, bassW(key) * SLOW_AMP);
+  addCoupled(
+    osc,
+    1,
+    osc.map((o) => 1 + irreg * (2 * hash(key * 7 + o.j, 1) - 1)),
+    1,
+    0,
+    0,
+    out,
+    P,
+  );
+  addCoupled(
+    osc,
+    YH,
+    osc.map(() => hz),
+    1,
+    0,
+    0,
+    out,
+    P,
+  );
+  const amp = out.FR.map((r, i) => Math.hypot(r, out.FI[i])),
+    top = amp.indexOf(Math.max(...amp));
+  return [out.S[top], Math.min(...out.S.filter((_, i) => amp[i] > amp[top] / 100))];
+}
+
+/** 2 つの鍵の駒の間の伝わりやすさ（駆動点の値の相乗平均に対する比。i・j は部分音の番号） */
+function transferRatio(P: Piano, a: number, i: number, b: number, j: number): number {
+  const p = P.keys[a],
+    q = P.keys[b],
+    [x, y] = bridgeAdmittance(P.board, a, b, p.w[0][i]);
+  return Math.min(1, Math.hypot(x, y) / Math.sqrt(Math.hypot(p.yr[i], p.yi[i]) * Math.hypot(q.yr[j], q.yi[j])));
 }
 
 /** 足していくモードの列 */
@@ -577,6 +703,7 @@ interface Modes {
   OWN: number[];
   SD: number[];
 }
+const newModes = (): Modes => ({ W: [], S: [], FR: [], FI: [], OWN: [], SD: [] });
 
 /**
  * 結合した部分音を解いて、モードを out に足す。osc は結合する弦の部分音（先頭がユニゾンの弦）、
@@ -621,15 +748,15 @@ function addCoupled(
     view: CoupledView[] = [];
   for (let m = 0; m < n; m++) {
     const u = c.u[m];
-    /* 響板へ入る力 Σ_j e_j √g_j u_mj c_m と、持ち主（成分の最も大きい弦の鍵） */
+    /* 響板へ入る力 Σ_j √g_j u_mj c_m と、持ち主（成分の最も大きい弦の鍵） */
     let sr = 0,
       si = 0,
       best = 0,
       own = osc[0].key,
       on = osc[0].n;
     for (let j = 0; j < n; j++) {
-      sr += osc[j].e * sqg[j] * u.re[j];
-      si += osc[j].e * sqg[j] * u.im[j];
+      sr += sqg[j] * u.re[j];
+      si += sqg[j] * u.im[j];
       const a = Math.hypot(u.re[j], u.im[j]);
       if (a > best) {
         best = a;
@@ -683,13 +810,11 @@ interface Osc {
   sg: number;
   /** T / L [N/m] */
   g: number;
-  /** 駒のアドミタンス（駒の位置の比を掛けたもの） */
+  /** 駒のアドミタンス */
   yr: number;
   yi: number;
-  /** 打った鍵の弦との結合の比（ほかの鍵の弦は弱める） */
+  /** 打った鍵の弦との結合の比（ほかの鍵の弦は弱い） */
   rho: number;
-  /** 駒の位置による響板への伝わりやすさ */
-  e: number;
 }
 
 /** 部分音 f [Hz] の近くの、ダンパーが上がっているほかの鍵の弦の部分音（近い順に SYM_N 個まで） */

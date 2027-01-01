@@ -197,6 +197,8 @@ export interface Setup {
 }
 
 /** ピアノの鍵ごとの非調和性係数 B とストレッチのずれ [セント]（ピアノのページの弦から求める。機種・A4 ごとに覚える） */
+/** このページでは、どの機種の巻弦もグランドの設計で計算する */
+const typeOf = (v: string): PianoType => ({ ...pianoTypeOf(v), wound: undefined });
 const pianoCache = new Map<string, { B: number[]; st: number[] }>();
 function piano(t: PianoType, a4: number): { B: number[]; st: number[] } {
   const key = `${t.v}:${a4}`;
@@ -217,11 +219,10 @@ function piano(t: PianoType, a4: number): { B: number[]; st: number[] } {
 const keyIdx = (m: number): number => Math.max(KEY_LO, Math.min(KEY_HI, m)) - KEY_LO;
 
 /** 音 m の非調和性係数（ピアノ以外は 0） */
-export const bOf = (s: Setup, m: number): number =>
-  s.tb === 'piano' ? piano(pianoTypeOf(s.pt), s.a4).B[keyIdx(m)] : 0;
+export const bOf = (s: Setup, m: number): number => (s.tb === 'piano' ? piano(typeOf(s.pt), s.a4).B[keyIdx(m)] : 0);
 /** 音 m の第 1 部分音 [Hz]。dev は deviations の結果 */
 export function f1Of(s: Setup, dev: readonly number[], m: number): number {
-  const st = s.tb === 'piano' && s.st ? piano(pianoTypeOf(s.pt), s.a4).st[keyIdx(m)] : 0;
+  const st = s.tb === 'piano' && s.st ? piano(typeOf(s.pt), s.a4).st[keyIdx(m)] : 0;
   return s.a4 * 2 ** ((m - 69) / 12 + (dev[pcOf(m)] + st) / 1200);
 }
 /** 音 m の第 n 部分音 [Hz]。硬い弦は f_n = n f₁ √((1 + B n²) / (1 + B))（H. Fletcher, JASA 36, 1964） */

@@ -51,6 +51,7 @@ export const WEIGHTS: Record<string, number> = {
   'test/piano-score.test.ts': 5.85,
   'test/n-body.test.ts': 5.75,
   'test/vvvf-presence.test.ts': 5.74,
+  'test/piano-rig.test.ts': 5.7,
   'test/snapshot/fig-4.test.ts': 5.59,
   'test/piano-action-judge.test.ts': 5.58,
   'test/clustering.test.ts': 5.43,
@@ -77,6 +78,7 @@ export const WEIGHTS: Record<string, number> = {
   'test/vvvf-switch-a.test.ts': 4.22,
   'test/thunder-channel.test.ts': 4.15,
   'test/scripts/headless.test.ts': 4.11,
+  'test/piano-vary.test.ts': 4.1,
   'test/engine.test.ts': 4.09,
   'test/piano-action-live-retap.test.ts': 4.09,
   'test/png.test.ts': 4.08,
@@ -96,6 +98,7 @@ export const WEIGHTS: Record<string, number> = {
   'test/jjy-decoder.test.ts': 3.35,
   'test/shepard-tone.test.ts': 3.16,
   'test/level-crossing.test.ts': 3.06,
+  'test/piano-hit.test.ts': 3,
 };
 
 export interface ShardFile {
