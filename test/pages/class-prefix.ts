@@ -144,6 +144,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   solar: 'ss',
   'solar-eclipse': 'se',
   sort: 'so',
+  'sounding-rocket': 'srk',
   'spatial-audio': 'sa',
   speaker: 'spk',
   spectrum: 'spc',

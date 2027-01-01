@@ -1,0 +1,166 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import { EQ, frac, mi, mn, mo, row, square, sub, symMn, symUp } from '@lib/page/mathml';
+
+// 動作原理と式
+const MINUS = mo('−'),
+  TIMES = mo('×'),
+  a = mi('a'),
+  F = mi('F'),
+  D = mi('D'),
+  m = mi('m'),
+  g = mi('g'),
+  v = mi('v'),
+  S = mi('S'),
+  rho = mi('ρ'),
+  dv = row(mi('Δ', true), v),
+  Cd = symUp('C', 'd'),
+  m0 = symMn('m', 0),
+  m1 = symMn('m', 1),
+  g0 = symMn('g', 0),
+  Isp = symUp('I', 'sp'),
+  vt = symUp('v', 't'),
+  half = frac(mn(1), mn(2));
+const unit = (u: string) => `<mspace width="0.2em"/>${mi(u, true)}`;
+const ln = (x: string) => `<mspace width="0.17em"/>${mi('ln')}<mspace width="0.17em"/>${x}`;
+const accel = row(a, EQ, frac(row(F, MINUS, D), m), MINUS, g),
+  rocket = row(dv, EQ, Isp, sub(mi('g'), mn(0)), ln(frac(m0, m1))),
+  rocketAt = row(
+    mn('257.7'),
+    unit('s'),
+    TIMES,
+    mn('9.81'),
+    unit('m/s²'),
+    TIMES,
+    ln(frac(mn(120), mn(60))),
+    EQ,
+    mn('1752'),
+    unit('m/s'),
+  ),
+  drag = row(D, EQ, half, rho, square(v), S, Cd),
+  fall = row(vt, EQ, `<msqrt>${frac(row(mn(2), m, g), row(rho, S, Cd))}</msqrt>`),
+  fallAt = row(
+    `<msqrt>${frac(row(mn(2), TIMES, mn(60), TIMES, mn('9.80')), row(mn('1.04'), TIMES, mn('33.2')))}</msqrt>`,
+    mo('≈'),
+    mn('5.8'),
+    unit('m/s'),
+  );
+const REFS = [
+  {
+    for: '燃え終わるまでの速度の増え方',
+    src: 'NASA Glenn Research Center, Ideal Rocket Equation',
+    url: 'https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/ideal-rocket-equation/',
+  },
+  {
+    for: '固体の推進薬の比推力・比べた実機の値・先端を分ける時期',
+    src: 'USC Rocket Propulsion Laboratory, Aftershock II',
+    url: 'https://www.uscrpl.com/aftershock-ii',
+  },
+  {
+    for: '空気抵抗の式',
+    src: 'NASA Glenn Research Center, Drag Equation',
+    url: 'https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/',
+  },
+  {
+    for: '高度ごとの気温・気圧・密度',
+    src: 'NOAA・NASA・USAF, U.S. Standard Atmosphere, 1976',
+    url: 'https://ntrs.nasa.gov/citations/19770009539',
+  },
+  {
+    for: '機首が風上へ向くしくみ',
+    src: 'NASA Glenn Research Center, Rocket Weathercocking',
+    url: 'https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/rocket-weather-cocking/',
+  },
+  {
+    for: 'パラシュートの順番と、開く高度',
+    src: 'EuroLaunch, REXUS User Manual v7.17（4.1.4 節・表 4-1、PDF）',
+    url: 'https://rexusbexus.net/wp-content/uploads/2021/12/RX_UserManual_v7-17_26Nov21.pdf',
+  },
+  {
+    for: 'パラシュートで落ちる速さの式',
+    src: 'NASA Glenn Research Center, Terminal Velocity',
+    url: 'https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/termvel/',
+  },
+  {
+    for: '空気の薄い上空での音の弱まり方',
+    src: 'Sutherland・Bass, Atmospheric absorption in the atmosphere up to 160 km, J. Acoust. Soc. Am. 115, 1012 (2004)',
+    url: 'https://doi.org/10.1121/1.1631937',
+  },
+];
+---
+<h3>推力と加速度</h3>
+<p>推力を <math set:html={F} />、空気抵抗を <math set:html={D} />、機体の重さを <math set:html={m} />、重力加速度を <math set:html={g} /> とすると、真上に飛ぶ機体の加速度 <math set:html={a} /> は次の式で決まります。</p>
+<div class="eqs"><math display="block" set:html={accel} /></div>
+<p>標準の条件では推進薬 60 kg を 25 秒で使い切り、機体の重さが 120 kg から 60 kg に減ります。推力は少しずつ弱まりますが、重さの減り方のほうが大きいので、燃え終わる直前に加速度が最大になります。</p>
+<p>12 秒前後では加速度が一度小さくなります。速度とともに空気抵抗が急に増えるためです。</p>
+
+<h3>燃え終わったときの速度</h3>
+<p>重力も空気もない所で得られる速度 <math set:html={dv} /> は、推進薬の効率を表す比推力 <math set:html={Isp} /> と、燃焼の前後の重さの比で決まります<Cite n={1} />。<math set:html={g0} /> は標準の重力加速度です。</p>
+<div class="eqs"><math display="block" set:html={rocket} /><math display="block" set:html={rocketAt} /></div>
+<p>標準の条件での最高速度は 1,110 m/s です。1,752 m/s との差のうち約 245 m/s は燃えている 25 秒間に重力で失われます。残りの多くは空気抵抗によるものです。</p>
+
+<h3>空気抵抗</h3>
+<p>空気抵抗は空気の密度 <math set:html={rho} /> と速度 <math set:html={v} /> の 2 乗に比例します<Cite n={3} />。<math set:html={S} /> は機体の断面積、<math set:html={Cd} /> は形と速度で変わる抗力係数です。</p>
+<div class="eqs"><math display="block" set:html={drag} /></div>
+<p>空気の密度は高度 10 km で地上の約 36 %、20 km で約 8 % まで下がります。上がるにつれて速度は増えますが、空気は薄くなるので、動圧（<math set:html={row(half, rho, square(v))} />）は途中で最大になります。標準の条件では 20 秒後、高度 9 km での 161 kPa です。</p>
+
+<h3>気温と高度</h3>
+<p>このツールは地上の気圧を同じにしたまま気温を変えます。冷えた空気は縮むので、気圧は高度とともに速く下がり、上空の空気は薄くなります。</p>
+<div class="tt-w"><table class="tt">
+  <thead><tr><th>空気の密度</th><th>−10 ℃</th><th>40 ℃</th></tr></thead>
+  <tbody>
+    <tr><th>地上</th><td>1.15 kg/m³</td><td>0.99 kg/m³</td></tr>
+    <tr><th>高度 10 km</th><td>0.34 kg/m³</td><td>0.39 kg/m³</td></tr>
+  </tbody>
+</table></div>
+<p>地上の近くでは寒い日のほうが空気が濃く、高度約 5 km を境に逆転します。標準の条件では高度 5 km より上で動圧が最大になるので、上空の空気が薄い寒い日のほうが高く上がります。最高高度は −10 ℃ で 70.0 km、40 ℃ で 65.8 km です。</p>
+
+<h3>風と機首の向き</h3>
+<p>横から風を受けると、機体と尾翼に働く力が、重心を中心に機体を回します。力のかかる点が重心より後ろにあるので、機首は風の吹いてくる向きへ傾きます<Cite n={5} />。機体が斜めになると推力の一部が横へ進むために使われ、その分だけ低くなります。</p>
+<p>10 m/s の向かい風では、最高高度は無風の 65.1 km から 47.5 km に下がり、着地点までの距離は 34.6 km から 63.7 km に延びます。</p>
+
+<h3>パラシュート</h3>
+<p>空気抵抗と重さがつり合うと、落ちる速さは一定になります<Cite n={7} />。この速さを <math set:html={vt} /> とします。</p>
+<div class="eqs"><math display="block" set:html={fall} /><math display="block" set:html={fallAt} /></div>
+<p>2 つ目の式はメインパラシュートで地上の近くを降りるときの値です。風で横にも流されるので、標準の条件での着地速度は 6.3 m/s になります。</p>
+<p>観測ロケットの REXUS も高度約 4.6 km でドローグシュートを開いて機体を安定させ、続けてメインパラシュートを開きます<Cite n={6} />。このツールではドローグシュートを開く高度をこれに合わせています。メインパラシュートは地面から 1 km まで降りてから開きます。</p>
+
+<h3>音の遅れ</h3>
+<p>音の速さを 330 m/s とし、機体から観客の近くのカメラまで届く時間だけ遅らせています。高度 10 km なら約 30 秒です。空気の薄い所では音が弱まりやすいため<Cite n={8} />、標準の条件では打ち上げの約 1 分後に噴射の音が聞こえなくなります。弱まり方の式は、聞こえ方に合わせて決めました。</p>
+
+<h3>実機との比較</h3>
+<p>南カリフォルニア大学の Aftershock II は、このページの発射地点と同じブラックロック砂漠から打ち上げられました。公表された重さ・燃焼時間・全力積（推力と時間の積）を使って計算すると、次のようになります。公表されていない直径・発射角・気温・風は仮の値です。</p>
+<div class="tt-w"><table class="tt">
+  <thead><tr><th></th><th>計算</th><th>公表値<Cite n={2} /></th></tr></thead>
+  <tbody>
+    <tr><th>最高点（海抜）</th><td>142.9 km</td><td>143.4 ± 8.3 km</td></tr>
+    <tr><th>最高速度</th><td>1,725 m/s</td><td>1,610 m/s</td></tr>
+  </tbody>
+</table></div>
+<p>最高速度は 7 % 高く出ます。速く飛んでいる間の空気抵抗を小さく見積もっている可能性があります。</p>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>機体の直径は 20 cm、全長は 4.3 m。特定の実機の形ではない</li>
+  <li>高度は真下の地面から測る。30 km より上では発射地点の標高を基準にする</li>
+  <li>大気は標準大気をもとにし<Cite n={4} />、地上の気温との差は上空ほど小さくする</li>
+  <li>風は飛ぶ向きと平行に吹き、高度 11 km 付近で最も強い</li>
+  <li>機体の重さは推進薬の種類で変えない。液体とハイブリッドではタンクや配管が要るので、実際はこの結果より低くなると考えられる</li>
+  <li>抗力係数・尾翼の力・自転・パラシュートの大きさは仮の値</li>
+  <li>表面温度は先端から 50 cm の所にある厚さ 3 mm のアルミニウムの板として計算する</li>
+  <li>先端は最高点の 2 秒後に分ける。推力が弱く、最高点を過ぎても噴射が続くときは燃え終わりの 2 秒後にする</li>
+  <li>パラシュートが開くときの揺れは、見やすいように実際より遅くしている</li>
+  <li>炎・煙・雲・砂ぼこり・海の波の形と色は、見た目に合わせた</li>
+  <li>太陽の位置は固定。時刻や季節は選べない</li>
+</ul>
+
+<h3>扱わないこと</h3>
+<ul class="tl">
+  <li>地球の自転による進路のずれ</li>
+  <li>突風と、飛ぶ向きに対して横から吹く風</li>
+  <li>機体のしなり</li>
+  <li>湖に着水したときの動き。湖も地面として扱う</li>
+</ul>
+
+<Refs items={REFS} />
