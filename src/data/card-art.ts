@@ -24,6 +24,7 @@ import * as cas from '@lib/cards/arts/cas';
 import * as cc from '@lib/cards/arts/cc';
 import * as cd from '@lib/cards/arts/cd';
 import * as cp from '@lib/cards/arts/cp';
+import * as cpc from '@lib/cards/arts/cpc';
 import * as cpu from '@lib/cards/arts/cpu';
 import * as crp from '@lib/cards/arts/crp';
 import * as cs from '@lib/cards/arts/cs';
@@ -290,6 +291,7 @@ const ARTS = {
   sm,
   km,
   rl,
+  cpc,
   cpu,
   xo,
   ct,

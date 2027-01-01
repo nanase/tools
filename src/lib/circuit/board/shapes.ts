@@ -1,10 +1,10 @@
 /**
- * 部品の図で使う部品の形: ダイオード・豆電球・乾電池・電源装置。置くのは kit.ts の Kit。
+ * 部品の図で使う部品の形: ダイオード・豆電球・乾電池・電源装置・切り替えスイッチ・電流計・スピーカ・白い LED。置くのは kit.ts の Kit。
  * 座標は parts.ts と同じ世界の座標で、基板の表が Z = 0
  */
 import type { Mesh, V3 } from '@lib/gfx/mesh';
 import { boneOf } from '@lib/gfx/turned';
-import { body, type Dir, lead, TIN } from './parts';
+import { body, type Dir, KNOB, lead, TIN } from './parts';
 
 /** ダイオードの種類: 整流用・ショットキー・ツェナー・フォト・可変容量 */
 export type DiodeKind = 'pn' | 'sb' | 'zd' | 'ph' | 'vc';
@@ -298,4 +298,126 @@ export function supply(
     );
     if (!ac) sign(m, off(x, y, dir, u, s * plus * -16, SUPPLY_Z + 0.2), pos, pos ? '#a92a17' : '#2a3037', 4.4);
   }
+}
+
+/* ---------- 切り替えスイッチ・電流計 ---------- */
+/** 切り替えスイッチの台。中央 (x, y) が軸で、受けは左と奥。r は軸から受けまでの長さ */
+export function leverBase(m: Mesh, x: number, y: number, r: number): void {
+  m.gloss = 0.3;
+  m.box(x - r - 8, y - 9, x + 9, y + 9, 0, 2.4, '#e9e4d8', 0.6);
+  m.box(x - 9, y - r - 8, x + 9, y - 9, 0, 2.4, '#e9e4d8', 0.6);
+  m.gloss = 0.7;
+  for (const s of [-3.4, 3.4]) {
+    m.box(x - r - 3, y + s - 1.1, x - r + 3, y + s + 1.1, 2.4, 9.5, BRASS, 0.3);
+    m.box(x + s - 1.1, y - r - 3, x + s + 1.1, y - r + 3, 2.4, 9.5, BRASS, 0.3);
+  }
+}
+/** 切り替えスイッチの刃。左を向いた形で作る */
+export function lever(m: Mesh, x: number, y: number, r: number): void {
+  m.gloss = 0.8;
+  m.box(x - r - 4, y - 1.6, x + 2, y + 1.6, 5, 8.6, BRASS, 0.4);
+  m.spin([x, y, 0], 'z', [
+    [2.4, 5, BRASS],
+    [10, 5, BRASS],
+    [11.5, 3.6, TIN],
+    [11.5, 0, TIN],
+  ]);
+  m.gloss = 0.35;
+  m.spin(
+    [x, y, 7],
+    'x',
+    [
+      [-r - 18, 0, KNOB],
+      [-r - 18, 3.6, KNOB],
+      [-r - 5, 3.6, KNOB],
+      [-r - 5, 0, KNOB],
+    ],
+    16,
+  );
+}
+
+/** 電流計の本体の幅と奥行きの半分・高さ、軸の位置（中央から手前へ）、針の長さ */
+const METER = { w: 31, h: 25, z: 13, pivot: 14, l: 27 };
+/** 電流計の針が振り切れる角度 [rad] */
+export const SWING = 0.86;
+/** 針の軸の、本体の中央からの位置 */
+export const PIVOT = METER.pivot;
+/** 中央が 0 の電流計。針は needle が作る */
+export function meter(m: Mesh, x: number, y: number, pad: number): void {
+  const { w, h, z, pivot, l } = METER,
+    INK = '#2a3037';
+  for (const s of [-1, 1]) lead(m, x, y, 6, 'h', s * w, s * pad, 1.6);
+  m.gloss = 0.35;
+  m.box(x - w, y - h, x + w, y + h, 0.5, z, BASE, 1.6);
+  m.gloss = 0.1;
+  m.box(x - w + 4, y - h + 4, x + w - 4, y + h - 10, z, z + 0.4, '#f3efe2', 0.2);
+  m.gloss = 1;
+  const at = (t: number, r: number): [number, number] => {
+    const a = t * SWING;
+    return [x + r * Math.sin(a), y + pivot - r * Math.cos(a)];
+  };
+  m.ribbon(
+    Array.from({ length: 21 }, (_, i) => at((i - 10) / 10, l + 1.5)),
+    z + 0.5,
+    0.9,
+    INK,
+    false,
+  );
+  for (let i = -5; i <= 5; i++) m.ribbon([at(i / 5, l + 1), at(i / 5, l + (i % 5 ? 4 : 6))], z + 0.5, 1.1, INK, false);
+}
+export function needle(m: Mesh, x: number, y: number): void {
+  const { z, pivot, l } = METER,
+    c = '#23282d';
+  m.gloss = 0.3;
+  m.box(x - 0.8, y + pivot - l - 1, x + 0.8, y + pivot, z + 1.4, z + 2.2, '#d8452f');
+  m.spin([x, y + pivot, 0], 'z', [
+    [z, 4.4, c],
+    [z + 3, 4.4, c],
+    [z + 3, 0, c],
+  ]);
+}
+
+/* ---------- スピーカ・白い LED ---------- */
+/** 上を向いたスピーカ */
+export function speaker(m: Mesh, x: number, y: number): void {
+  const RUBBER = '#15191d',
+    CONE = '#4a5159';
+  m.gloss = 0.4;
+  m.spin(
+    [x, y, 0],
+    'z',
+    [
+      [1, 25, BASE],
+      [7, 25, BASE],
+      [8, 24, BASE],
+      [8, 21.5, RUBBER],
+      [9, 19.5, RUBBER],
+      [7.6, 17.5, CONE],
+      [3, 7, CONE],
+      [3, 6.6, STEEL],
+      [6, 5, STEEL],
+      [7.2, 2.6, STEEL],
+      [7.5, 0, STEEL],
+    ],
+    40,
+  );
+}
+/** 照明用の白い LED の台と、光る部分 */
+export function flash(m: Mesh, lamp: Mesh, x: number, y: number): void {
+  const c = '#c9b75e';
+  m.gloss = 0.3;
+  m.box(x - 14, y - 15, x + 14, y + 15, 0.5, 5, '#dfe4e8', 0.8);
+  lamp.gloss = 0.6;
+  lamp.spin(
+    [x, y, 0],
+    'z',
+    [
+      [5, 10.5, c],
+      [7, 10.5, c],
+      [9.6, 8.6, c],
+      [11.4, 5, c],
+      [12, 0, c],
+    ],
+    32,
+  );
 }

@@ -109,6 +109,7 @@ const HASH: Record<string, string> = {
   sm: '991eb18a9046a2a2',
   km: '034b577023a86567',
   rl: '89ae3c440e41703e',
+  cpc: 'fcdfd902aa3440df',
   cpu: '872feebd9e2f3197',
   xo: '74c849ff7fd367cd',
   ct: '7b401eedb40af173',
