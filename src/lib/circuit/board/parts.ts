@@ -7,8 +7,9 @@ import { COLORS, type ColorKey, DIGIT_KEYS } from '@lib/num/colorcode';
 export type Dir = 'v' | 'h';
 /** 足の金属の色 */
 export const TIN = '#c6ced4';
-const BRASS = '#d8b257',
-  KNOB = '#f2823f';
+/** つまみ・押す所の色 */
+export const KNOB = '#f2823f';
+const BRASS = '#d8b257';
 /** 寝かせた部品の軸の高さ */
 export const RZ = 7.5;
 /** 抵抗器の軸の高さ。太いものは基板に沈まないように上げる */

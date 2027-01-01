@@ -12,12 +12,12 @@ const NOW: Omit<Now, 'dt'> = {
   I: { a: 1 },
   vmax: V,
   down: {},
-  lit: { on: 1, 'on-glass': 0.75 },
+  lit: { on: 1, 'on-glass': 0.75, fl: 1 },
   off: [],
-  turn: { bat: Math.PI },
+  turn: { bat: Math.PI, sw: Math.PI / 2, needle: 0.5 },
 };
 
-/** 上の段は縦向き、下の段は横向きの部品 */
+/** 上の段は縦向き、中の段は横向き、下の段は向きが決まっている部品 */
 function parts(f: Frame): Kit {
   const b = new Kit(f);
   b.wire('p', 'M20 20H440').wire('g', 'M20 160H640').wire('m', 'M20 330H620');
@@ -36,6 +36,9 @@ function parts(f: Frame): Kit {
   });
   b.turnDiode('e1', 'sb', 'h', 405, 225, 'g', 'm', 1).turnDiode('e2', 'vc', 'h', 490, 225, 'g', 'm', -1);
   b.turnDiode('e3', 'ph', 'h', 580, 225, 'g', 'm', 1);
+  b.wire('p', 'M55 400H120').wire('g', 'M55 430V372').wire('m', 'M200 400H280');
+  b.lever('sw', 55, 400, 34, '切り替えスイッチ').meter('needle', 160, 400, 40);
+  b.speaker(320, 400, 32, 'p', 'g').flash('fl', 400, 400, 'p', 'g').hole(450, 400);
   b.read(405, 265, '電圧', '−6.0 V').hue('m').read(490, 265, '電流', '12.0 mA').tint('#ffd84a');
   return b;
 }
@@ -80,6 +83,6 @@ function open(id: string, f: Frame, make: (f: Frame) => Kit): void {
     });
 }
 export function drawBoards(): void {
-  open('#board', { cx: 330, cy: 170, hw: 330, hh: 175, fit: [0, 0, 660, 340], board: [-200, -100, 860, 440] }, parts);
+  open('#board', { cx: 330, cy: 220, hw: 330, hh: 225, fit: [0, 0, 660, 440], board: [-200, -100, 860, 540] }, parts);
   open('#fixed', { cx: 80, cy: 60, hw: 80, hh: 70, fit: [0, 0, 160, 120], board: [-900, -40, 1060, 160] }, loop);
 }

@@ -1,0 +1,1165 @@
+## charge
+ops 3595  steps 7ee18d26bb15  all 7f60045c3533
+  lineTo×904 beginPath×516 strokeStyle=×486 stroke×470 moveTo×418 drawImage×111 fillStyle=×106 lineWidth=×94 lineJoin=×78 fillRect×58 globalAlpha=×48 fill×38 fillText×34 font=×34 textAlign=×34 textBaseline=×34 roundRect×26 addColorStop×18 strokeText×18 clip×10 rect×10 restore×10 save×10 arc×6 createLinearGradient×4 createRadialGradient×4 setLineDash×4 translate×4 height=×2 lineCap=×2 scale×2 width=×2
+return [
+  {
+    charts: [
+      [
+        "コンデンサの電圧",
+        ["電源", "コンデンサ"],
+        {
+          s: "時定数 1.65 秒",
+          t: 1.65,
+          v: 6.32120559
+        }
+      ],
+      [
+        "電流",
+        ["電流"],
+        undefined
+      ]
+    ],
+    h: 510,
+    lit: {},
+    moved: {
+      cap: 0.0421262207,
+      dis: null,
+      src: 0.0421262207
+    },
+    off: [],
+    rate: "実際の速さ",
+    texts: {
+      amp: "4.77 mA",
+      src: "10.0 V",
+      volt: "8.4 V"
+    },
+    turn: {
+      lever: 0,
+      needle: 0.0820781837
+    },
+    volts: {
+      a: 10,
+      b: 1.57475585,
+      gnd: 0,
+      vcc: 10
+    }
+  },
+  {
+    charts: [
+      [
+        "コンデンサの電圧",
+        ["電源", "コンデンサ"],
+        {
+          s: "時定数 1.65 秒",
+          t: 1.65,
+          v: 6.32120559
+        }
+      ],
+      [
+        "電流",
+        ["電流"],
+        undefined
+      ]
+    ],
+    h: 496,
+    lit: {},
+    moved: {
+      cap: 0.0421262207,
+      dis: null,
+      src: 0.0421262207
+    },
+    off: [],
+    rate: "実際の速さ",
+    texts: {
+      amp: "4.77 mA",
+      src: "10.0 V",
+      volt: "8.4 V"
+    },
+    turn: {
+      lever: 0,
+      needle: 0.0820781837
+    },
+    volts: {
+      a: 10,
+      b: 1.57475585,
+      gnd: 0,
+      vcc: 10
+    }
+  }
+]
+
+## discharge
+ops 3842  steps 2bea07ff75be  all a32bcce5aad6
+  lineTo×1266 beginPath×506 strokeStyle=×480 stroke×466 moveTo×418 drawImage×108 fillStyle=×88 lineWidth=×88 lineJoin=×74 globalAlpha=×48 fillRect×46 fillText×32 font=×32 textAlign=×32 textBaseline=×32 fill×30 roundRect×22 strokeText×16 clip×10 rect×10 restore×10 save×10 addColorStop×8 createLinearGradient×4 arc×2 lineCap=×2 translate×2
+return [
+  {
+    charts: [
+      [
+        "コンデンサの電圧",
+        ["電源", "コンデンサ"],
+        null
+      ],
+      [
+        "電流",
+        ["電流"],
+        undefined
+      ]
+    ],
+    h: 510,
+    lit: {},
+    moved: {
+      cap: 0.0359848781,
+      dis: 0.0359848781,
+      src: null
+    },
+    off: [],
+    rate: "実際の速さ",
+    texts: {
+      amp: "−21.8 mA",
+      src: "10.0 V",
+      volt: "7.2 V"
+    },
+    turn: {
+      lever: 1.57079633,
+      needle: -0.375115093
+    },
+    volts: {
+      a: 0,
+      b: -7.19697562,
+      gnd: 0,
+      vcc: 10
+    }
+  },
+  {
+    charts: [
+      [
+        "コンデンサの電圧",
+        ["電源", "コンデンサ"],
+        null
+      ],
+      [
+        "電流",
+        ["電流"],
+        undefined
+      ]
+    ],
+    h: 496,
+    lit: {},
+    moved: {
+      cap: 0.0359848781,
+      dis: 0.0359848781,
+      src: null
+    },
+    off: [],
+    rate: "実際の速さ",
+    texts: {
+      amp: "−21.8 mA",
+      src: "10.0 V",
+      volt: "7.2 V"
+    },
+    turn: {
+      lever: 1.57079633,
+      needle: -0.375115093
+    },
+    volts: {
+      a: 0,
+      b: -7.19697562,
+      gnd: 0,
+      vcc: 10
+    }
+  }
+]
+
+## apart
+ops 3736  steps 949c68c8060e  all f32ffd2478c2
+  lineTo×1242 beginPath×496 strokeStyle=×464 stroke×458 moveTo×402 drawImage×124 fillStyle=×84 lineWidth=×72 lineJoin=×66 fillRect×58 globalAlpha=×52 fill×28 roundRect×28 fillText×24 font=×24 textAlign=×24 textBaseline=×24 clip×10 rect×10 restore×10 save×10 addColorStop×8 strokeText×8 createLinearGradient×4 arc×2 lineCap=×2 translate×2
+return [
+  {
+    charts: [
+      [
+        "コンデンサの電圧",
+        ["電源", "コンデンサ"],
+        null
+      ],
+      [
+        "電流",
+        ["電流"],
+        undefined
+      ]
+    ],
+    h: 510,
+    lit: {},
+    moved: {
+      cap: null,
+      dis: null,
+      src: null
+    },
+    off: [],
+    rate: "実際の速さ",
+    texts: {
+      amp: "0 mA",
+      src: "10.0 V",
+      volt: "6.5 V"
+    },
+    turn: {
+      lever: 0.785398163,
+      needle: 0
+    },
+    volts: {
+      a: 6.49625645,
+      b: 0,
+      gnd: 0,
+      vcc: 10
+    }
+  },
+  {
+    charts: [
+      [
+        "コンデンサの電圧",
+        ["電源", "コンデンサ"],
+        null
+      ],
+      [
+        "電流",
+        ["電流"],
+        undefined
+      ]
+    ],
+    h: 496,
+    lit: {},
+    moved: {
+      cap: null,
+      dis: null,
+      src: null
+    },
+    off: [],
+    rate: "実際の速さ",
+    texts: {
+      amp: "0 mA",
+      src: "10.0 V",
+      volt: "6.5 V"
+    },
+    turn: {
+      lever: 0.785398163,
+      needle: 0
+    },
+    volts: {
+      a: 6.49625645,
+      b: 0,
+      gnd: 0,
+      vcc: 10
+    }
+  }
+]
+
+## ac
+ops 3387  steps 29f820b7304a  all a9f2ca0f9563
+  lineTo×924 beginPath×492 strokeStyle=×480 stroke×466 moveTo×418 drawImage×93 lineWidth=×88 lineJoin=×74 fillStyle=×60 globalAlpha=×48 fillText×32 font=×32 textAlign=×32 textBaseline=×32 fillRect×18 fill×16 strokeText×16 clip×10 rect×10 restore×10 save×10 addColorStop×8 roundRect×8 createLinearGradient×4 arc×2 lineCap=×2 translate×2
+return [
+  {
+    charts: [
+      [
+        "コンデンサの電圧",
+        ["電源", "コンデンサ"],
+        null
+      ],
+      [
+        "電流",
+        ["電流"],
+        undefined
+      ]
+    ],
+    h: 510,
+    lit: {},
+    moved: {
+      cap: 0.00524447798,
+      dis: null,
+      src: 0.00524447798
+    },
+    off: [],
+    rate: "実際の速さ",
+    texts: {
+      amp: "−20.3 mA",
+      src: "−5.7 V",
+      volt: "1.0 V"
+    },
+    turn: {
+      lever: 0,
+      needle: -0.34951181
+    },
+    volts: {
+      a: -5.65685425,
+      b: -6.70574985,
+      gnd: 0,
+      vcc: -5.65685425
+    }
+  },
+  {
+    charts: [
+      [
+        "コンデンサの電圧",
+        ["電源", "コンデンサ"],
+        null
+      ],
+      [
+        "電流",
+        ["電流"],
+        undefined
+      ]
+    ],
+    h: 496,
+    lit: {},
+    moved: {
+      cap: 0.00524447798,
+      dis: null,
+      src: 0.00524447798
+    },
+    off: [],
+    rate: "実際の速さ",
+    texts: {
+      amp: "−20.3 mA",
+      src: "−5.7 V",
+      volt: "1.0 V"
+    },
+    turn: {
+      lever: 0,
+      needle: -0.34951181
+    },
+    volts: {
+      a: -5.65685425,
+      b: -6.70574985,
+      gnd: 0,
+      vcc: -5.65685425
+    }
+  }
+]
+
+## ripple
+ops 10316  steps 2079bf09e95a  all b2c8e60b583f
+  lineTo×9896 beginPath×68 lineJoin=×64 lineWidth=×64 stroke×64 strokeStyle=×64 fillStyle=×16 fillText×16 font=×16 textAlign=×16 textBaseline=×16 clip×4 rect×4 restore×4 save×4
+return [
+  [
+    {
+      charts: [
+        [
+          "電球の電圧",
+          ["交流電源", "コンデンサなし", "コンデンサあり"],
+          undefined
+        ]
+      ],
+      h: 400,
+      lit: {
+        fil: 0,
+        fil-glass: 0
+      },
+      moved: {
+        cap: -2.7949479e-18,
+        load: 0.00336611915,
+        src: 0.00336611957
+      },
+      off: ["sw0"],
+      rate: "実際の 1/60 の速さ",
+      texts: {
+        cv: "470 µF",
+        out: "0.0 V",
+        src: "−0.4 V"
+      },
+      turn: {},
+      volts: {
+        gnd: 0,
+        out: -0.00000279494791,
+        vcc: -0.376929014
+      }
+    },
+    {
+      charts: [
+        [
+          "電球の電圧",
+          ["交流電源", "コンデンサなし", "コンデンサあり"],
+          undefined
+        ]
+      ],
+      h: 280,
+      lit: {
+        fil: 0,
+        fil-glass: 0
+      },
+      moved: {
+        cap: -2.7949479e-18,
+        load: 0.00336611915,
+        src: 0.00336611957
+      },
+      off: ["sw0"],
+      rate: "実際の 1/60 の速さ",
+      texts: {
+        cv: "470 µF",
+        out: "0.0 V",
+        src: "−0.4 V"
+      },
+      turn: {},
+      volts: {
+        gnd: 0,
+        out: -0.00000279494791,
+        vcc: -0.376929014
+      }
+    }
+  ],
+  [
+    {
+      charts: [
+        [
+          "電球の電圧",
+          ["交流電源", "コンデンサなし", "コンデンサあり"],
+          undefined
+        ]
+      ],
+      h: 400,
+      lit: {
+        fil: 0.588673863,
+        fil-glass: 0.441505397
+      },
+      moved: {
+        cap: 0.00366967441,
+        load: 0.00840372975,
+        src: 0.0120734052
+      },
+      off: ["sw0"],
+      rate: "実際の 1/60 の速さ",
+      texts: {
+        cv: "470 µF",
+        out: "7.8 V",
+        src: "−0.4 V"
+      },
+      turn: {},
+      volts: {
+        gnd: 0,
+        out: 7.80781789,
+        vcc: -0.376929014
+      }
+    },
+    {
+      charts: [
+        [
+          "電球の電圧",
+          ["交流電源", "コンデンサなし", "コンデンサあり"],
+          undefined
+        ]
+      ],
+      h: 280,
+      lit: {
+        fil: 0.588673863,
+        fil-glass: 0.441505397
+      },
+      moved: {
+        cap: 0.00366967441,
+        load: 0.00840372975,
+        src: 0.0120734052
+      },
+      off: ["sw0"],
+      rate: "実際の 1/60 の速さ",
+      texts: {
+        cv: "470 µF",
+        out: "7.8 V",
+        src: "−0.4 V"
+      },
+      turn: {},
+      volts: {
+        gnd: 0,
+        out: 7.80781789,
+        vcc: -0.376929014
+      }
+    }
+  ]
+]
+
+## hold
+ops 10352  steps da076aceb11f  all caef97291219
+  lineTo×9912 beginPath×68 lineJoin=×64 lineWidth=×64 stroke×64 strokeStyle=×64 fillStyle=×20 fillText×20 font=×20 textAlign=×20 textBaseline=×20 clip×4 rect×4 restore×4 save×4
+return [
+  [
+    {
+      charts: [
+        [
+          "LED 回路の電圧",
+          ["コンデンサなし", "コンデンサあり"],
+          undefined
+        ]
+      ],
+      h: 400,
+      lit: {
+        led: 0.00000816898698
+      },
+      moved: {
+        cap: 9.94035785e-15,
+        load: 0.0367297281,
+        src: null
+      },
+      off: ["sw1"],
+      rate: "実際の速さ",
+      texts: {
+        cv: "2200 µF",
+        out: "0.0 V",
+        src: "5.0 V"
+      },
+      turn: {},
+      volts: {
+        gnd: 0,
+        mid: 0.00994034791,
+        out: 0.00994035785,
+        sw: 0.00994035785,
+        vcc: 4.99999999
+      }
+    },
+    {
+      charts: [
+        [
+          "LED 回路の電圧",
+          ["コンデンサなし", "コンデンサあり"],
+          undefined
+        ]
+      ],
+      h: 280,
+      lit: {
+        led: 0.00000816898698
+      },
+      moved: {
+        cap: 9.94035785e-15,
+        load: 0.0367297281,
+        src: null
+      },
+      off: ["sw1"],
+      rate: "実際の速さ",
+      texts: {
+        cv: "2200 µF",
+        out: "0.0 V",
+        src: "5.0 V"
+      },
+      turn: {},
+      volts: {
+        gnd: 0,
+        mid: 0.00994034791,
+        out: 0.00994035785,
+        sw: 0.00994035785,
+        vcc: 4.99999999
+      }
+    }
+  ],
+  [
+    {
+      charts: [
+        [
+          "LED 回路の電圧",
+          ["コンデンサなし", "コンデンサあり"],
+          undefined
+        ]
+      ],
+      h: 400,
+      lit: {
+        led: 0.545916104
+      },
+      moved: {
+        cap: 0.00623508787,
+        load: 0.0386308439,
+        src: null
+      },
+      off: ["sw1"],
+      rate: "実際の速さ",
+      texts: {
+        cv: "2200 µF",
+        out: "2.8 V",
+        src: "5.0 V"
+      },
+      turn: {},
+      volts: {
+        gnd: 0,
+        mid: 1.74018012,
+        out: 2.83413085,
+        sw: 2.83413085,
+        vcc: 4.99999999
+      }
+    },
+    {
+      charts: [
+        [
+          "LED 回路の電圧",
+          ["コンデンサなし", "コンデンサあり"],
+          undefined
+        ]
+      ],
+      h: 280,
+      lit: {
+        led: 0.545916104
+      },
+      moved: {
+        cap: 0.00623508787,
+        load: 0.0386308439,
+        src: null
+      },
+      off: ["sw1"],
+      rate: "実際の速さ",
+      texts: {
+        cv: "2200 µF",
+        out: "2.8 V",
+        src: "5.0 V"
+      },
+      turn: {},
+      volts: {
+        gnd: 0,
+        mid: 1.74018012,
+        out: 2.83413085,
+        sw: 2.83413085,
+        vcc: 4.99999999
+      }
+    }
+  ]
+]
+
+## flash
+ops 15136  steps 128d3eba9afc  all b0a335571f08
+  lineTo×14776 beginPath×52 lineJoin=×48 lineWidth=×48 stroke×48 strokeStyle=×48 fillStyle=×20 fillText×20 font=×20 textAlign=×20 textBaseline=×20 clip×4 rect×4 restore×4 save×4
+return [
+  [
+    {
+      charts: [
+        [
+          "LED の電流",
+          ["コンデンサなし", "コンデンサあり"],
+          undefined
+        ]
+      ],
+      h: 400,
+      lit: {
+        fl: 0.118679854
+      },
+      moved: {
+        cap: 2.87142909e-12,
+        load: 0.000401070582,
+        src: 0.000401075116
+      },
+      off: ["sw0"],
+      rate: "実際の 1/100 の速さ",
+      texts: {
+        amp: "44.8 mA",
+        cv: "2200 µF",
+        peak: "最大 44.8 mA",
+        src: "5.0 V"
+      },
+      turn: {},
+      volts: {
+        gnd: 0,
+        lo: 2.77284266,
+        mid: 2.77284266,
+        out: 2.87142909,
+        vcc: 4.97759399
+      }
+    },
+    {
+      charts: [
+        [
+          "LED の電流",
+          ["コンデンサなし", "コンデンサあり"],
+          undefined
+        ]
+      ],
+      h: 280,
+      lit: {
+        fl: 0.118679854
+      },
+      moved: {
+        cap: 2.87142909e-12,
+        load: 0.000401070582,
+        src: 0.000401075116
+      },
+      off: ["sw0"],
+      rate: "実際の 1/100 の速さ",
+      texts: {
+        amp: "44.8 mA",
+        cv: "2200 µF",
+        peak: "最大 44.8 mA",
+        src: "5.0 V"
+      },
+      turn: {},
+      volts: {
+        gnd: 0,
+        lo: 2.77284266,
+        mid: 2.77284266,
+        out: 2.87142909,
+        vcc: 4.97759399
+      }
+    }
+  ],
+  [
+    {
+      charts: [
+        [
+          "LED の電流",
+          ["コンデンサなし", "コンデンサあり"],
+          undefined
+        ]
+      ],
+      h: 400,
+      lit: {
+        fl: 0.451609929
+      },
+      moved: {
+        cap: 0.00792750568,
+        load: 0.00322710203,
+        src: 0.0111546117
+      },
+      off: ["sw0"],
+      rate: "実際の 1/100 の速さ",
+      texts: {
+        amp: "216 mA",
+        cv: "2200 µF",
+        peak: "最大 573 mA",
+        src: "5.0 V"
+      },
+      turn: {},
+      volts: {
+        gnd: 0,
+        lo: 3.12848696,
+        mid: 3.12848696,
+        out: 3.60341167,
+        vcc: 4.98529907
+      }
+    },
+    {
+      charts: [
+        [
+          "LED の電流",
+          ["コンデンサなし", "コンデンサあり"],
+          undefined
+        ]
+      ],
+      h: 280,
+      lit: {
+        fl: 0.451609929
+      },
+      moved: {
+        cap: 0.00792750568,
+        load: 0.00322710203,
+        src: 0.0111546117
+      },
+      off: ["sw0"],
+      rate: "実際の 1/100 の速さ",
+      texts: {
+        amp: "216 mA",
+        cv: "2200 µF",
+        peak: "最大 573 mA",
+        src: "5.0 V"
+      },
+      turn: {},
+      volts: {
+        gnd: 0,
+        lo: 3.12848696,
+        mid: 3.12848696,
+        out: 3.60341167,
+        vcc: 4.98529907
+      }
+    }
+  ]
+]
+
+## bounce
+ops 41352  steps 3149324107ef  all f9aedd0db273
+  lineTo×40912 beginPath×68 lineJoin=×64 lineWidth=×64 stroke×64 strokeStyle=×64 fillStyle=×20 fillText×20 font=×20 textAlign=×20 textBaseline=×20 clip×4 rect×4 restore×4 save×4
+return [
+  [
+    {
+      charts: [
+        [
+          "カウンタの入力電圧",
+          ["コンデンサなし", "コンデンサあり"],
+          undefined
+        ]
+      ],
+      h: 400,
+      lit: {},
+      moved: {
+        cap: 4.99989999e-12,
+        src: 0.00000998258775,
+        sw: null
+      },
+      off: ["sw0"],
+      rate: "実際の 1/100 の速さ",
+      texts: {
+        cnt: "9",
+        cv: "1 µF",
+        src: "5.0 V",
+        tap: "押した回数 1"
+      },
+      turn: {},
+      volts: {
+        gnd: 0,
+        mid: 0,
+        out: 4.99989999,
+        vcc: 4.99999999
+      }
+    },
+    {
+      charts: [
+        [
+          "カウンタの入力電圧",
+          ["コンデンサなし", "コンデンサあり"],
+          undefined
+        ]
+      ],
+      h: 280,
+      lit: {},
+      moved: {
+        cap: 4.99989999e-12,
+        src: 0.00000998258775,
+        sw: null
+      },
+      off: ["sw0"],
+      rate: "実際の 1/100 の速さ",
+      texts: {
+        cnt: "9",
+        cv: "1 µF",
+        src: "5.0 V",
+        tap: "押した回数 1"
+      },
+      turn: {},
+      volts: {
+        gnd: 0,
+        mid: 0,
+        out: 4.99989999,
+        vcc: 4.99999999
+      }
+    }
+  ],
+  [
+    {
+      charts: [
+        [
+          "カウンタの入力電圧",
+          ["コンデンサなし", "コンデンサあり"],
+          undefined
+        ]
+      ],
+      h: 400,
+      lit: {},
+      moved: {
+        cap: 0.00000382439425,
+        src: 0.0000189757395,
+        sw: null
+      },
+      off: ["sw0"],
+      rate: "実際の 1/100 の速さ",
+      texts: {
+        cnt: "1",
+        cv: "1 µF",
+        src: "5.0 V",
+        tap: "押した回数 1"
+      },
+      turn: {},
+      volts: {
+        gnd: 0,
+        mid: 0,
+        out: 3.82439425,
+        vcc: 4.99994122
+      }
+    },
+    {
+      charts: [
+        [
+          "カウンタの入力電圧",
+          ["コンデンサなし", "コンデンサあり"],
+          undefined
+        ]
+      ],
+      h: 280,
+      lit: {},
+      moved: {
+        cap: 0.00000382439425,
+        src: 0.0000189757395,
+        sw: null
+      },
+      off: ["sw0"],
+      rate: "実際の 1/100 の速さ",
+      texts: {
+        cnt: "1",
+        cv: "1 µF",
+        src: "5.0 V",
+        tap: "押した回数 1"
+      },
+      turn: {},
+      volts: {
+        gnd: 0,
+        mid: 0,
+        out: 3.82439425,
+        vcc: 4.99994122
+      }
+    }
+  ]
+]
+
+## treble
+ops 20764  steps 0a578b55e3b9  all 3766ef2523ea
+  lineTo×20464 beginPath×44 lineJoin=×40 lineWidth=×40 stroke×40 strokeStyle=×40 fillStyle=×16 fillText×16 font=×16 textAlign=×16 textBaseline=×16 clip×4 rect×4 restore×4 save×4
+return [
+  [
+    {
+      charts: [
+        [
+          "スピーカの電圧",
+          ["コンデンサなし", "コンデンサあり"],
+          undefined
+        ]
+      ],
+      h: 400,
+      lit: {},
+      moved: {
+        i: 0.000709440879
+      },
+      off: ["sw0"],
+      rate: "実際の 1/1000 の速さ",
+      texts: {
+        cv: "4.7 µF",
+        out: "2.1 V",
+        src: "2.2 V"
+      },
+      turn: {},
+      volts: {
+        gnd: 0,
+        out: 2.14981765,
+        vcc: 2.15250492
+      }
+    },
+    {
+      charts: [
+        [
+          "スピーカの電圧",
+          ["コンデンサなし", "コンデンサあり"],
+          undefined
+        ]
+      ],
+      h: 280,
+      lit: {},
+      moved: {
+        i: 0.000709440879
+      },
+      off: ["sw0"],
+      rate: "実際の 1/1000 の速さ",
+      texts: {
+        cv: "4.7 µF",
+        out: "2.1 V",
+        src: "2.2 V"
+      },
+      turn: {},
+      volts: {
+        gnd: 0,
+        out: 2.14981765,
+        vcc: 2.15250492
+      }
+    }
+  ],
+  [
+    {
+      charts: [
+        [
+          "スピーカの電圧",
+          ["コンデンサなし", "コンデンサあり"],
+          undefined
+        ]
+      ],
+      h: 400,
+      lit: {},
+      moved: {
+        i: 0.00000821913165
+      },
+      off: ["sw0"],
+      rate: "実際の 1/1000 の速さ",
+      texts: {
+        cv: "4.7 µF",
+        out: "0.4 V",
+        src: "2.2 V"
+      },
+      turn: {},
+      volts: {
+        gnd: 0,
+        out: 0.425309838,
+        vcc: 2.17406127
+      }
+    },
+    {
+      charts: [
+        [
+          "スピーカの電圧",
+          ["コンデンサなし", "コンデンサあり"],
+          undefined
+        ]
+      ],
+      h: 280,
+      lit: {},
+      moved: {
+        i: 0.00000821913165
+      },
+      off: ["sw0"],
+      rate: "実際の 1/1000 の速さ",
+      texts: {
+        cv: "4.7 µF",
+        out: "0.4 V",
+        src: "2.2 V"
+      },
+      turn: {},
+      volts: {
+        gnd: 0,
+        out: 0.425309838,
+        vcc: 2.17406127
+      }
+    }
+  ]
+]
+
+## real-el
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return [
+  {
+    charts: [],
+    h: 420,
+    lit: {},
+    moved: {},
+    off: [],
+    rate: "",
+    texts: {
+      src: "10.0 V"
+    },
+    turn: {},
+    volts: {
+      gnd: 0,
+      vcc: 10
+    }
+  },
+  {
+    charts: [],
+    h: 360,
+    lit: {},
+    moved: {},
+    off: [],
+    rate: "",
+    texts: {
+      src: "10.0 V"
+    },
+    turn: {},
+    volts: {
+      gnd: 0,
+      vcc: 10
+    }
+  }
+]
+
+## real-ml
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return [
+  {
+    charts: [],
+    h: 420,
+    lit: {},
+    moved: {},
+    off: [],
+    rate: "",
+    texts: {
+      src: "10.0 V"
+    },
+    turn: {},
+    volts: {
+      gnd: 0,
+      vcc: 10
+    }
+  },
+  {
+    charts: [],
+    h: 360,
+    lit: {},
+    moved: {},
+    off: [],
+    rate: "",
+    texts: {
+      src: "10.0 V"
+    },
+    turn: {},
+    volts: {
+      gnd: 0,
+      vcc: 10
+    }
+  }
+]
+
+## real-fi
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return [
+  {
+    charts: [],
+    h: 420,
+    lit: {},
+    moved: {},
+    off: [],
+    rate: "",
+    texts: {
+      src: "10.0 V"
+    },
+    turn: {},
+    volts: {
+      gnd: 0,
+      vcc: 10
+    }
+  },
+  {
+    charts: [],
+    h: 360,
+    lit: {},
+    moved: {},
+    off: [],
+    rate: "",
+    texts: {
+      src: "10.0 V"
+    },
+    turn: {},
+    volts: {
+      gnd: 0,
+      vcc: 10
+    }
+  }
+]
+
+## real-di
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return [
+  {
+    charts: [],
+    h: 420,
+    lit: {},
+    moved: {},
+    off: [],
+    rate: "",
+    texts: {
+      src: "10.0 V"
+    },
+    turn: {},
+    volts: {
+      gnd: 0,
+      vcc: 10
+    }
+  },
+  {
+    charts: [],
+    h: 360,
+    lit: {},
+    moved: {},
+    off: [],
+    rate: "",
+    texts: {
+      src: "10.0 V"
+    },
+    turn: {},
+    volts: {
+      gnd: 0,
+      vcc: 10
+    }
+  }
+]

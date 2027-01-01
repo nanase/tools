@@ -1,0 +1,106 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: '静電容量と、極板の面積・間隔の関係',
+    src: 'OpenStax, “University Physics Volume 2,” 8.1 Capacitors and Capacitance',
+    url: 'https://openstax.org/books/university-physics-volume-2/pages/8-1-capacitors-and-capacitance',
+  },
+  {
+    for: '絶縁体の分子の向き',
+    src: 'OpenStax, “University Physics Volume 2,” 8.5 Molecular Model of a Dielectric',
+    url: 'https://openstax.org/books/university-physics-volume-2/pages/8-5-molecular-model-of-a-dielectric',
+  },
+  {
+    for: '充電・放電と時定数',
+    src: 'OpenStax, “University Physics Volume 2,” 10.5 RC Circuits',
+    url: 'https://openstax.org/books/university-physics-volume-2/pages/10-5-rc-circuits',
+  },
+  {
+    for: 'アルミ電解コンデンサの構造、過電圧と逆電圧',
+    src: '日本ケミコン「アルミ電解コンデンサの上手な使い方」CAT. No. 1001D',
+    url: 'https://www.chemi-con.co.jp/products/relatedfiles/capacitor/catalog/al-technote-j.pdf',
+  },
+  {
+    for: '積層セラミックコンデンサの特長',
+    src: '村田製作所「コンデンサの基礎 【第2回】」2011',
+    url: 'https://article.murata.com/ja-jp/article/basics-of-capacitors-2',
+  },
+  {
+    for: '直流電圧による静電容量の減少',
+    src: 'Murata Manufacturing, “The voltage characteristics of electrostatic capacitance,” 2012',
+    url: 'https://article.murata.com/en-us/article/voltage-characteristics-of-electrostatic-capacitance',
+  },
+  {
+    for: 'フィルムコンデンサの構造と自己回復',
+    src: 'TDK Electronics, “Film Capacitors, General technical information,” 2025',
+    url: 'https://www.tdk-electronics.tdk.com/download/187688/480aeb04c789e45ef5bb9681513474ba/pdf-generaltechnicalinformation.pdf',
+  },
+  {
+    for: '整流用ダイオード（1N4007）の値',
+    src: 'Vishay General Semiconductor, 1N4001–1N4007, Document Number 88503',
+    url: 'https://www.vishay.com/docs/88503/1n4001.pdf',
+  },
+  {
+    for: 'カウンタの入力のしきい値',
+    src: 'Texas Instruments, SN74HC14, SCLS085L',
+    url: 'https://www.ti.com/lit/ds/symlink/sn74hc14.pdf',
+  },
+];
+---
+<h3>静電容量</h3>
+<p>コンデンサに蓄えられる電荷 <math><mi>Q</mi></math> は電圧 <math><mi>V</mi></math> に比例し、その比を静電容量 <math><mi>C</mi></math> と呼びます。向かい合う 2 枚の極板の静電容量は、間隔が十分に狭ければ、面積 <math><mi>S</mi></math> に比例し、間隔 <math><mi>d</mi></math> に反比例します<Cite n={[1, 4]} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>C</mi><mo>=</mo><mfrac><mi>Q</mi><mi>V</mi></mfrac><mo>=</mo><msub><mi>ε</mi><mi>r</mi></msub><msub><mi>ε</mi><mn>0</mn></msub><mfrac><mi>S</mi><mi>d</mi></mfrac></mrow></math>
+</div>
+<p><math><msub><mi>ε</mi><mn>0</mn></msub></math> は真空の誘電率（約 8.854 × 10<sup>−12</sup> F/m）で、<math><msub><mi>ε</mi><mi>r</mi></msub></math> は絶縁体の種類で決まる比誘電率です。電圧がかかると、絶縁体の分子の向きがそろったり、分子や結晶の中で正と負の電荷の位置がずれたりします。この分極が極板の電荷の作る電界を弱めるので<Cite n={2} />、同じ電圧でより多くの電荷を蓄えられます。</p>
+
+<h3>充電と放電</h3>
+<p>電圧 <math><mi>E</mi></math> の電源に抵抗 <math><mi>R</mi></math> を通してつなぐと、電流 <math><mi>I</mi></math> は電源とコンデンサの電圧の差に比例します。充電が進むほど差が小さくなるので、電圧の変化はだんだん緩やかになります<Cite n={3} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>I</mi><mo>=</mo><mfrac><mrow><mi>E</mi><mo>−</mo><mi>V</mi></mrow><mi>R</mi></mfrac></mrow></math>
+  <math display="block"><mrow><mi>V</mi><mo>=</mo><mi>E</mi><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>t</mi><mo>/</mo><mi>R</mi><mi>C</mi></mrow></msup><mo>)</mo></mrow></mrow></math>
+</div>
+<p><math><mi>R</mi><mi>C</mi></math> が時定数です。0 V から充電すると、この時間で電源の電圧の約 63 % に達します。放電では、同じ時間で始めの電圧の約 37 % まで減ります。充電の途中で極板の面積や間隔を変えると、電荷はすぐには変わらないので、まず電圧が変わり、その差に応じた電流が流れます。</p>
+
+<h3>周波数と電流</h3>
+<p>交流では充電と放電を繰り返します。周波数が高いほど短い時間で電荷を出し入れするので、同じ電圧でも大きな電流が流れます。スピーカを抵抗 <math><mi>R</mi></math> とみなして直列につなぐと、次の遮断周波数 <math><msub><mi>f</mi><mi>c</mi></msub></math> より低い音が弱くなります。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>f</mi><mi>c</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>π</mi><mi>R</mi><mi>C</mi></mrow></mfrac></mrow></math>
+</div>
+<p>8 Ω のスピーカに 4.7 µF をつなぐと約 4.2 kHz です。スピーカにかかる電圧は、5 kHz ではアンプの出力の 76 %、200 Hz では 5 % になります。</p>
+
+<h3>種類の使い分け</h3>
+<ul class="tl">
+  <li>アルミ電解: 薄い酸化皮膜を絶縁体に使い、箔の表面をエッチングして面積を広げるので、小さな体積で大きな静電容量が得られる<Cite n={4} /></li>
+  <li>積層セラミック: 抵抗とインダクタンスの成分が小さく、高い周波数でも使える<Cite n={5} />。誘電率の高い材料を使ったものは、直流の電圧がかかると静電容量が減る<Cite n={6} /></li>
+  <li>フィルム: 厚さ 20〜50 nm の金属の膜を付けた金属化フィルムでは、絶縁が破れても周りの膜が蒸発して絶縁が回復する<Cite n={7} />。直流の電圧がかかっても静電容量がほとんど変わらない<Cite n={6} /></li>
+  <li>円板形セラミック: 1 枚のセラミックの両面に電極を付けた、層を重ねない構造</li>
+</ul>
+
+<h3>定格電圧と極性</h3>
+<p>コンデンサには、加えてよい電圧の上限として定格電圧が決められています。アルミ電解コンデンサでは、定格電圧を超えると漏れ電流が急に増え、発熱やガスの発生が故障の原因になります。プラスとマイナスも決まっていて、逆の電圧を加えても同じように故障します<Cite n={4} />。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>「中を見る」の静電容量は 2500〜10000 µF とする。充電と放電を目で追える速さにするための値で、実際にこの形で作ると桁違いに小さい</li>
+  <li>極板の面積と間隔は最大の大きさに対する割合で、実際の寸法は決めていない</li>
+  <li>電子の数・大きさ・速さは見やすさで決めた値。導線の中の電子は、実際には非常にゆっくり進む</li>
+  <li>「中を見る」の極板には極性がなく、交流の電源にもつなげる</li>
+  <li>コンデンサの内部の抵抗・漏れ電流・温度や電圧による静電容量の変化は扱わない</li>
+  <li>「電源を切った後の LED の点灯」だけは、スイッチを切った後の電圧を定めるために 2 MΩ の抵抗を LED 回路と並列に加える</li>
+  <li>整流用ダイオードは 1N4007 の標準値に合わせた近似<Cite n={8} />。赤と白の LED は、一般的な順方向の電圧に合わせた仮の値</li>
+  <li>電球は明るさによらず 120 Ω とし、フィラメントの温度が遅れて変わる動きは省く</li>
+  <li>スピーカは 8 Ω の抵抗とし、コイルと振動板の動きは省く</li>
+  <li>電源の内部の抵抗は仮の値で、交流 4 Ω、直流 0.5 Ω か 1 Ω、アンプ 0.1 Ω とする</li>
+  <li>押しボタンの接点が離れる回数と時間は、押すたびに乱数で決める仮の値</li>
+  <li>カウンタのしきい値は、74HC14 の 4.5 V での標準値<Cite n={9} />を電源の 5 V に合わせて比例させた値</li>
+  <li>分解した部品の層の数・厚さ・寸法は見やすさで決めた。積層セラミックは 6 層で描くが、実物の層はずっと多い</li>
+</ul>
