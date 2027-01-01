@@ -575,6 +575,12 @@ function frame(dt: number): boolean {
   return busy;
 }
 const loop = frameLoop(frame, { maxDt: 0.05 });
+/* マウスをつないでキーの表示が出たときなど、名前の大きさが変わったら置き直す */
+const resized = new ResizeObserver(() => {
+  named = '';
+  loop.resume();
+});
+for (const b of marks) resized.observe($('span', b));
 new IntersectionObserver((es) => {
   seen = !!es.at(-1)?.isIntersecting;
   if (seen) loop.resume();
