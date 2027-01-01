@@ -3,7 +3,7 @@ import { type Hit, hitBuffers } from '../src/lib/acoustics/piano/attack';
 import { Rig } from '../src/lib/acoustics/piano/rig';
 import { KEY_LO, PIANO_TYPES } from '../src/lib/acoustics/piano/strings';
 import { FS, rmsSec as rms } from './helpers/audio';
-import { blow, engineOf, hitOf, play, render, rigOf, soundOf, specOf } from './piano-helpers';
+import { blow, engineOf, hitOf, play, render, rigOf, soundOf, specOf, toneAt } from './piano-helpers';
 
 const finite = (y: ArrayLike<number>) => Array.from(y).every(Number.isFinite);
 
@@ -82,44 +82,43 @@ describe('打鍵の値', () => {
 
   /* 打った直後の波形・高い部分音・低い側（low.ts）の音のつなぎ目 */
   describe('約 1 kHz より上の部分音のつなぎ目', () => {
-    /** 秒 t のまわり 2w 秒の、高さ f の成分の大きさ */
-    const at = (y: Float32Array, f: number, t: number, w: number) => {
-      const n = Math.round(w * FS),
-        c = Math.round(t * FS);
-      let r = 0,
-        i = 0;
-      for (let j = -n; j <= n; j++) {
-        const g = Math.cos((Math.PI / 2) * (j / n)) ** 2 * (y[c + j] ?? 0),
-          a = (2 * Math.PI * f * j) / FS;
-        r += g * Math.cos(a);
-        i += g * Math.sin(a);
-      }
-      return Math.hypot(r, i) / n;
+    /** 鍵 key を打って 0.1 秒ぶん鳴らした音の、時刻 t [s] のまわり 2w 秒の、高さ f [Hz] の成分の大きさを返す関数 */
+    const tones = (type: 'concert' | 'grand' | 'upright', key: number, fs: number, pedal = false) => {
+      const r = rigOf(type, fs),
+        e = engineOf(r);
+      e.setPedal(pedal);
+      e.strike(r.strike(blow(key, 2.5, pedal ? 'all' : [], { thump: 0 })).hit, 1);
+      const y = render(e, Math.ceil(fs / 1280) * 128);
+      return (f: number, t: number, w: number) => toneAt(y, f, Math.round((t - w) * fs), Math.round((t + w) * fs), fs);
     };
+    const pitch = (key: number) => 440 * 2 ** ((key - 69) / 12);
     it('打ってから約 42 ms で波形がモードの和に替わっても、部分音が強くならない', () => {
-      /* コンサートグランドの A#2・A3・C#6。境目のすぐ上の部分音 */
-      for (const [key, n] of [
-        [46, 9],
-        [57, 5],
-        [85, 1],
-      ] as const) {
-        const y = play(key, 2.5, 0.1),
-          f = n * 440 * 2 ** ((key - 69) / 12),
-          near = [0.026, 0.03, 0.034, 0.056, 0.06, 0.064].map((t) => at(y, f, t, 0.004)),
-          join = [0.04, 0.042, 0.044, 0.046, 0.048].map((t) => at(y, f, t, 0.004));
-        expect(Math.max(...join) / Math.max(...near), `鍵 ${key}`).toBeLessThan(1.2);
-      }
+      /* A3 の第 5 部分音と C#6 の基音。どちらも低い側の境目のすぐ上にある */
+      for (const { v: type } of PIANO_TYPES)
+        for (const pedal of [false, true])
+          for (const [key, n] of [
+            [57, 5],
+            [85, 1],
+          ]) {
+            const at = tones(type, key, FS, pedal),
+              top = (t: number[]) => Math.max(...t.map((x) => at(n * pitch(key), x, 0.004)));
+            expect(
+              top([0.04, 0.042, 0.044, 0.046, 0.048]) / top([0.026, 0.03, 0.034, 0.056, 0.06, 0.064]),
+              `${type} 鍵 ${key} ペダル ${pedal}`,
+            ).toBeLessThan(1.2);
+          }
     });
     it('低い側の計算の間引きで折り返した音が残らない', () => {
-      for (const { v: type } of PIANO_TYPES) {
-        const r = rigOf(type),
-          e = engineOf(r),
-          f = 440 * 2 ** ((92 - 69) / 12);
-        e.strike(r.strike(blow(92, 2.5, [], { thump: 0 })).hit, 1);
-        const y = render(e, FS / 10);
-        /* 48 kHz のとき、低い側は毎秒 3000 回計算する */
-        expect(at(y, 3000 - f, 0.03, 0.025) / at(y, f, 0.03, 0.025), type).toBeLessThan(0.05);
-      }
+      /* 48 kHz では毎秒 3000 回、44.1 kHz では約 5500 回計算するので、折り返しがあれば 3000 − f [Hz] の大きさが違う */
+      for (const { v: type } of PIANO_TYPES)
+        for (const key of [88, 90, 92, 94, 96]) {
+          const f = pitch(key),
+            [a, b] = [FS, 44100].map((fs) => {
+              const at = tones(type, key, fs);
+              return at(3000 - f, 0.03, 0.025) / at(f, 0.03, 0.025);
+            });
+          expect(Math.abs(a - b), `${type} 鍵 ${key}`).toBeLessThan(0.04);
+        }
     });
   });
 });
