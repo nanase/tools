@@ -72,6 +72,7 @@
   "led": { "hues": ["orange", "cyan"], "html": "632ff3e264e7fa6b", "png": "eba8d49cb3882d78" },
   "fluorescent-lamp": { "hues": ["orange", "yellow"], "html": "9e3e80368160e7c9", "png": "22abc951dc86f895" },
   "pcb-coil": { "hues": ["orange", "cyan"], "html": "ccdd7553df58d045", "png": "9aa36f3c61ec3e1a" },
+  "touch-panel": { "hues": ["yellow", "orange"], "html": "e1440566ac472a94", "png": "14b90c0459795071" },
   "wire-heating": { "hues": ["yellow", "orange"], "html": "eea409e51acecb6b", "png": "27a16c58ba041696" },
   "outlet-voltage": { "hues": ["yellow", "cyan"], "html": "94cae9569d740636", "png": "9c56d1ad914d198b" },
   "power-transmission": { "hues": ["orange", "yellow"], "html": "1805f3db9f1ebac4", "png": "ac9c352ed4e74d81" },

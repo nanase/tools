@@ -1,0 +1,51 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import FigureNotes from '@components/FigureNotes.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/touch-panel/style.css';
+import { STEPS } from '../tools/touch-panel/how';
+import { GAP, KINDS, SCENES } from '../tools/touch-panel/params';
+import Theory from '../tools/touch-panel/Theory.astro';
+---
+<ToolLayout id="touch-panel">
+  <Fragment slot="desc">タッチパネルが指の位置を検出するしくみを観察します。ガラスの上や断面の指をドラッグすると、静電容量の変化と検出した位置が変わります。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="触れた位置の検出" fixed>
+      <Seg slot="aux" id="tpn-scene" label="表示する図" nosave value="pad" choices={SCENES} />
+      <div class="tpn-stage edge edge-t">
+        <div class="tpn-fig" id="tpn-fig" data-view="pad">
+          <canvas id="tpn-cv" aria-hidden="true"></canvas>
+          <div class="tpn-hit" id="tpn-hit" tabindex="0" role="application" aria-label="タッチパネル。ドラッグか矢印キーで、触れるものを動かす"></div>
+          <p class="sr" id="tpn-say" role="status"></p>
+          <FigureNotes id="tpn-note" />
+        </div>
+      </div>
+      <div class="tpn-low"><div class="ana2">
+        <div class="ptab"><ChoiceRow k="kind" name="触れるもの" long choices={KINDS} value="finger" /></div>
+        <div class="ptab"><ParamRow d={GAP} /></div>
+      </div></div>
+      <div class="tpn-bar">
+        <LedToggle id="tpn-two" label="2 点タッチ" />
+        <LedToggle id="tpn-keep" label="軌跡の記録" data-scene="pad cmp" />
+        <LedToggle id="tpn-slow" label="測定の順番を表示" data-scene="pad" />
+      </div>
+      <p class="tpn-note">表示する値は触れた位置からの計算値で、端末のセンサで測った値ではありません。</p>
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ" class="tpn-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+  <Fragment slot="script"><script>import '../tools/touch-panel/client';</script></Fragment>
+</ToolLayout>
