@@ -9,6 +9,8 @@ export interface Branch {
 
 /** 粒の間隔（回路図の座標） */
 export const GAP = 14;
+/** 端 from から GAP の整数倍の位置のうち、x に最も近いもの。角と分かれ道をここに置くと、線のつなぎ目で粒の間隔が変わらない */
+export const snap = (from: number, x: number): number => from + Math.round((x - from) / GAP) * GAP;
 
 /** 経路の折れ線を、ほかの頂点のある位置で切った線分。dir は経路の向きが線分の向き（a → b）と同じなら 1 */
 export interface Seg {
