@@ -1,7 +1,9 @@
 /** 立体の回路図の共通の部品（lib/circuit/board/）: 部品の図で使う kit.ts と、図・線の電圧・粒の扱い */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Kit, TAIL } from '../../src/lib/circuit/board/kit';
+import { chase, pxOf } from '../../src/lib/circuit/board/overlay';
 import { Scene } from '../../src/lib/circuit/board/scene';
+import { GAP, segments, snap } from '../../src/lib/circuit/board/segments';
 import { Stage } from '../../src/lib/circuit/board/stage';
 import { type Frame, KY, View, W } from '../../src/lib/circuit/board/view';
 import { type Mesh, rgb, STRIDE, type V3 } from '../../src/lib/gfx/mesh';
@@ -226,5 +228,92 @@ describe('線の電圧の色と粒', () => {
     expect(s['runs'][0]?.ph).toBe(at);
     s.set(line());
     expect(s['runs'][0]?.ph).toBe(0);
+  });
+  /** a は右へ、b は a の後半を逆向きに通る */
+  const two = () => {
+    const b = line();
+    b.branches.push({
+      k: 'b',
+      p: [
+        [
+          [98, 0],
+          [42, 0],
+        ],
+      ],
+    });
+    return b;
+  };
+  const still = { ...now, n: {}, dt: 0 };
+  it('電荷を渡すと、粒の位置は電荷だけで決まり、逆向きの経路は引き算になる', () => {
+    const s = open(),
+      ph = () => s['runs'].map((r) => r.ph / r.gap);
+    s.set(two());
+    const k = s['runs'].findIndex((r) => r.of.length === 2),
+      gap = s['runs'][k]?.gap ?? 0,
+      turn = s['runs'][k]?.of[0]?.[1] ?? 1;
+    s.update({ ...still, q: { a: 0.25, b: 0 }, gain: gap });
+    expect(ph()[k]).toBeCloseTo(turn > 0 ? 0.25 : 0.75, 9);
+    /* 経過時間と電流は位置を変えない */
+    s.update({ ...now, n: {}, dt: 9, q: { a: 0.25, b: 0 }, gain: gap });
+    expect(ph()[k]).toBeCloseTo(turn > 0 ? 0.25 : 0.75, 9);
+    /* 1 周ぶん多く流れた位置は同じ。b は逆向きなので、その分だけ減る */
+    s.update({ ...still, q: { a: 3.5, b: 0.25 }, gain: gap });
+    expect(ph()[k]).toBeCloseTo(turn > 0 ? 0.25 : 0.75, 9);
+    s.update({ ...still, q: { a: -0.25, b: 0 }, gain: gap });
+    expect(ph()[k]).toBeCloseTo(turn > 0 ? 0.75 : 0.25, 9);
+  });
+  it('電荷が null の経路だけが通る線では粒を出さず、0 なら止めたまま残す', () => {
+    const s = open(),
+      dots = (q: Record<string, number | null>) => {
+        s.update({ ...still, q, gain: 1 });
+        return s['nDots'];
+      };
+    s.set(two());
+    const all = s['runs'].reduce((m, r) => m + r.n, 0),
+      shared = s['runs'].filter((r) => r.of.length === 2).reduce((m, r) => m + r.n, 0);
+    expect(dots({ a: 0, b: null })).toBe(all);
+    expect(dots({ a: null, b: 0 })).toBe(shared);
+    expect(dots({ a: null })).toBe(0);
+  });
+  it('粒の速さの式を省いた図では、電荷を渡すまで粒を出さない', () => {
+    const cv = { getContext: () => ({}) } as unknown as HTMLCanvasElement,
+      s = new Stage(cv, cv, new View(FRAME), null);
+    s.set(line());
+    s.update({ ...now, n: {} });
+    expect(s['nDots']).toBe(0);
+    s.update({ ...now, n: {}, q: { a: 1 }, gain: 1 });
+    expect(s['nDots']).toBeGreaterThan(0);
+  });
+  it('snap でそろえた長さの線では、粒の間隔が GAP のままになる', () => {
+    expect(snap(10, 97)).toBe(94);
+    expect(snap(10, -33)).toBe(-32);
+    const [seg] = segments([
+      {
+        k: 'a',
+        p: [
+          [
+            [10, 0],
+            [snap(10, 97), 0],
+          ],
+        ],
+      },
+    ]);
+    expect((seg?.len ?? 1) % GAP).toBe(0);
+  });
+});
+
+describe('図に重ねる絵', () => {
+  it('回路図の座標を、図の幅に合わせた px に変える', () => {
+    const v = new View(FRAME),
+      [x, y] = pxOf(v, 400, [100, 100, 0]),
+      [X, Y] = pxOf(v, 800, [100, 100, 0]);
+    expect(x).toBeCloseTo((400 * v.at(100, 100 * KY, 0)[0]) / (2 * v.f.hw), 9);
+    expect([X, Y]).toEqual([2 * x, 2 * y]);
+  });
+  it('目標の値へ、行きすぎずに近づいて止まる', () => {
+    expect(chase(undefined, 3, 0.1, 5)).toBe(3);
+    expect(chase(0, 1, 0.1, 5)).toBeCloseTo(0.5, 9);
+    expect(chase(0, 1, 1, 50)).toBe(1);
+    expect(chase(0.998, 1, 0, 5)).toBe(1);
   });
 });

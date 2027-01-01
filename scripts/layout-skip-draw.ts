@@ -48,6 +48,7 @@ export const SKIP_DRAW = [
   'signal-intersection',
   'sky-color',
   'snow-crystal',
+  'sounding-rocket',
   'spatial-audio',
   'speaker',
   'suikinkutsu',

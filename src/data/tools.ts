@@ -490,7 +490,7 @@ const LIST = [
     t: 'ドップラー効果',
     d: 'すれ違う救急車やエンジンの音の変化を計算して鳴らします',
     ic: 'dp',
-    r: ['engine', 'vvvf', 'spatial-audio', 'music-siren'],
+    r: ['sounding-rocket', 'vvvf', 'spatial-audio', 'music-siren'],
     k: 'doppler effect ドップラー 救急車 サイレン siren 電車 警笛 horn エンジン engine すれ違い 音速 マッハ mach 衝撃波 マッハコーン マッハ円錐 mach cone ソニックブーム sonic boom 波面 空気の吸収 air absorption iso 9613 地面の反射 ground reflection 遅延線 delay line オーディオ audio',
   },
   {
@@ -1294,7 +1294,7 @@ const LIST = [
     t: '宇宙速度',
     d: '地球や銀河系から脱出できる速さを確かめます',
     ic: 'uv',
-    r: ['n-body', 'moon', 'solar', 'gps'],
+    r: ['n-body', 'sounding-rocket', 'solar', 'gps'],
     k: '宇宙速度 cosmic velocity 第一宇宙速度 first cosmic velocity 第二宇宙速度 第三宇宙速度 第四宇宙速度 脱出速度 escape velocity 周回 人工衛星 satellite 軌道 orbit 軌道速度 orbital velocity 楕円 ellipse 放物線 parabola 双曲線 hyperbola 脱出 落下 弾道 ballistic 大砲 cannon ニュートンの大砲 ニュートンの砲弾 newton cannonball ロケット rocket 探査機 probe ボイジャー voyager 打ち上げ 発射 launch 重力 gravity 万有引力 重力の坂 重力の井戸 gravity well 位置エネルギー ポテンシャル potential energy 運動エネルギー kinetic energy エネルギー保存 ケプラー kepler 地球 earth 月 moon 太陽 sun 太陽系 solar system 公転 公転速度 銀河系 天の川銀河 milky way galaxy 恒星 star 高度 角度 縮尺 scale 影響圏 sphere of influence パッチドコニック patched conic 天文 astronomy 物理 physics 宇宙 space',
   },
   {
@@ -1476,6 +1476,16 @@ const LIST = [
     ic: 'pcl',
     r: ['transmission', 'music-box', 'jjy', 'tubular-bells'],
     k: '振り子時計 振子時計 pendulum clock 置時計 置き時計 mantel clock 掛け時計 柱時計 ボンボン時計 機械式時計 mechanical clock 脱進機 escapement アンクル anchor がんぎ車 escape wheel リコイル recoil グラハム graham デッドビート deadbeat ブロコ brocot 振り子 pendulum 振り角 円弧誤差 circular error ゼンマイ mainspring 香箱 barrel 8 日巻き eight-day 輪列 gear train 歯車 時打ち strike 数取り車 count wheel ゴング gong ハンマー 風切り fly 地震 earthquake 物理 physics',
+  },
+  {
+    id: 'sounding-rocket',
+    c: '機械',
+    s: ['物理'],
+    t: '小型ロケット',
+    d: '高度数十 km まで上がるロケットを打ち上げます',
+    ic: 'srk',
+    r: ['cosmic-velocity', 'sky-color', 'doppler', 'n-body'],
+    k: '小型ロケット ロケット rocket 観測ロケット sounding rocket 弾道飛行 suborbital flight 打ち上げ 打上げ launch 発射台 launch pad 発射角 推進薬 推進剤 propellant 固体ロケット solid rocket ハイブリッドロケット hybrid rocket 液体ロケット liquid rocket 推力 thrust 比推力 specific impulse 燃焼時間 burn time 最高高度 最高点 到達高度 apogee altitude 最大動圧 動圧 max q dynamic pressure マッハ mach 音速 超音速 supersonic 空気抵抗 drag 抗力 慣性飛行 coasting パラシュート parachute ドローグシュート drogue メインパラシュート main parachute 分離 回収 recovery ベイパーコーン vapor cone 機載カメラ onboard camera カーマンライン karman line 宇宙 space 砂漠 desert',
   },
   {
     id: 'floppy',

@@ -1,7 +1,7 @@
 /** 回路例のつながりと条件。形は boards.ts が描く */
 import type { DiodeKind } from '@lib/circuit/board/shapes';
-import { farad, type Kind, kindOf } from './device';
-import { type El, Net } from './net';
+import { type El, Net } from '@lib/circuit/net';
+import { current, farad, kindOf } from './device';
 
 /** 回路例で変えられる条件の、開いたときの値 */
 const FIRST = {
@@ -65,17 +65,16 @@ export interface Demo {
   top: number;
 }
 
-const kind = (): Kind => S.kind,
+/** 向きが dir のダイオードに、電圧 u [V] が掛かるときの電流 [A] */
+const flow = (dir: 1 | -1, u: number, lx = 0): number => dir * current(S.kind, dir * u, lx),
   dio = (a: number, b: number, n: number, lx?: () => number): El => ({
     t: 'd',
     a,
     b,
-    kind,
-    dir: () => S.dirs[n],
-    lx,
+    f: (u) => flow(S.dirs[n], u, lx?.()),
   }),
   /** 外せるダイオード */
-  loose = (a: number, b: number): El => ({ t: 'd', a, b, kind, dir: () => S.dirs[0], has: () => S.has }),
+  loose = (a: number, b: number): El => ({ t: 'd', a, b, f: (u) => (S.has ? flow(S.dirs[0], u) : 0) }),
   sin = (t: number): number => Math.sin(2 * Math.PI * 50 * t),
   wave = (name: string, f: (n: Net) => number, c: Wave['c'] = '--ch1'): Wave => ({ name, f, c }),
   /** 節点 k の電圧 */
