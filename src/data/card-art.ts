@@ -153,6 +153,7 @@ import * as spi from '@lib/cards/arts/spi';
 import * as spk from '@lib/cards/arts/spk';
 import * as sq from '@lib/cards/arts/sq';
 import * as sr from '@lib/cards/arts/sr';
+import * as srk from '@lib/cards/arts/srk';
 import * as ss from '@lib/cards/arts/ss';
 import * as st from '@lib/cards/arts/st';
 import * as sun from '@lib/cards/arts/sun';
@@ -363,6 +364,7 @@ const ARTS = {
   uv,
   ohm,
   owr,
+  srk,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

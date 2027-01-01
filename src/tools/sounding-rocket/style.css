@@ -1,0 +1,246 @@
+/* 小型ロケットのページ。映像に重ねる物は、明るい配色でも暗い地にする（色は design/site.md の --vf-*） */
+.srk-fig{position:relative;height:min(660px,calc(100dvh - 170px));min-height:480px;background:#7f98b4;isolation:isolate;overflow:hidden;user-select:none;-webkit-user-select:none}
+.srk-fig[hidden],.srk-plot[hidden]{display:none}
+.srk-fig>#srk-cv{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.srk-fig>#srk-cv:active{cursor:grabbing}
+.srk-fig>#srk-cv:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+.srk-fig.nogl>:not(.srk-msg){visibility:hidden}
+.srk-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:40px;color:#15191c;font-size:14px;line-height:1.8;text-align:center}
+.srk-msg[hidden]{display:none}
+.srk-ob,.srk-dm .pk-b,.srk-tg{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;min-height:44px;padding:0 14px;border:1px solid rgb(255 255 255 / .2);border-radius:10px;background:var(--vf-shade);box-shadow:none;color:var(--vf-tag-ink);font:600 14px/1.2 var(--sans);white-space:nowrap;cursor:pointer}
+.srk-ob:hover,.srk-dm .pk-b:hover,.srk-tg:hover{border-color:rgb(255 255 255 / .2);background:var(--vf-shade-2)}
+.srk-ob:focus-visible,.srk-dm .pk-b:focus-visible,.srk-tg:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.srk-sq{width:44px;padding:0;flex:none}
+.srk-sq svg{width:16px;height:16px;fill:currentColor}
+#srk-play[data-on] .srk-i-go,#srk-play:not([data-on]) .srk-i-stop{display:none}
+/* 計器。数字は右にそろえ、桁が変わっても位置を動かさない */
+.srk-tele{position:absolute;left:12px;top:12px;z-index:2;padding:9px 14px 10px;border-radius:10px;background:var(--vf-shade);color:var(--vf-tag-ink);font-size:14px;pointer-events:none}
+.srk-tele dl{display:grid;gap:3px;margin:0}
+.srk-tele dl[hidden]{display:none}
+.srk-tele dl div{display:grid;grid-template-columns:5.2em 6em 3.2em;align-items:baseline}
+.srk-tele dt{color:var(--vf-msg-ink);font-size:13px;line-height:1.4;white-space:nowrap}
+.srk-tele dd{display:contents;font:600 17px/1.3 var(--sans)}
+.srk-tele dd span{font:600 17px/1.3 var(--sans);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.srk-tele dd small{margin-left:6px;font-size:12px;font-weight:500}
+.srk-tele>dl:first-child div:nth-child(-n+2) dd span{font-size:22px;line-height:1.2}
+.srk-tele details{margin-top:4px;pointer-events:auto}
+.srk-tele summary{display:flex;align-items:center;gap:7px;height:44px;margin:0 -14px -10px;padding:0 14px;border-top:1px solid rgb(255 255 255 / .14);font-size:13px;font-weight:600;list-style:none;cursor:pointer}
+.srk-tele summary::-webkit-details-marker{display:none}
+.srk-tele [title]{pointer-events:auto}
+/* 速度の単位。見た目は小さく、押せる広さは 44px とる */
+.srk-unit{position:relative;min-width:0;height:auto;min-height:0;margin:0;padding:1px 6px;border:1px solid rgb(255 255 255 / .45);border-radius:6px;background:none;box-shadow:none;color:inherit;font:600 12px/1.3 var(--sans);white-space:nowrap;cursor:pointer}
+.srk-unit::before{content:"";position:absolute;inset:-13px -8px}
+.srk-unit:hover{background:rgb(255 255 255 / .16)}
+.srk-unit:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.srk-tele summary::after{content:"";width:6px;height:6px;margin:-4px 0 0 auto;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.srk-tele details[open] summary{margin-bottom:0;border-bottom:0}
+.srk-tele details[open] summary::after{margin-top:4px;transform:rotate(225deg)}
+.srk-tele summary:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:8px}
+.srk-tank{position:absolute;left:0;top:calc(100% + 8px);width:100%;padding:8px 14px 15px;border-radius:10px;background:var(--vf-shade)}
+.srk-tank dt{color:#ffc3a0}
+.srk-tank::before,.srk-tank::after{content:"";position:absolute;left:14px;right:14px;bottom:8px;height:4px;border-radius:2px;background:rgb(255 255 255 / .25)}
+.srk-tank::after{transform:scaleX(var(--f,1));transform-origin:left;background:#ff8a4c}
+.fs-btn.srk-fs,.fs-btn.srk-fs:hover{top:12px;right:12px;display:grid;width:44px;height:44px;border-radius:10px}
+.srk-side{position:absolute;right:12px;top:12px;z-index:2;display:grid;gap:8px;justify-items:end;pointer-events:none}
+.srk-clock{display:flex;align-items:center;height:44px;margin:0 52px 0 0;padding:0 14px;border-radius:10px;background:var(--vf-shade);color:var(--vf-tag-ink);font:600 17px/1 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
+.srk-att{width:142px;margin:0;padding:8px 10px 9px;border-radius:10px;background:var(--vf-shade);color:var(--vf-tag-ink)}
+.srk-att canvas{display:block;width:122px;height:92px}
+.srk-att figcaption{display:grid;gap:1px;margin-top:4px;font-size:12px;line-height:1.5}
+.srk-att span{display:flex;justify-content:space-between;gap:10px;white-space:nowrap}
+.srk-att span+span{color:#ffb38c}
+.srk-att b{font-size:13px;font-variant-numeric:tabular-nums}
+.srk-pin{position:absolute;left:0;top:0;z-index:1;width:0;height:0;pointer-events:none}
+.srk-pin[hidden]{display:none}
+.srk-pin::before{content:"";position:absolute;left:-5px;top:-5px;width:10px;height:10px;border:2px solid #fff;border-radius:50%;background:#e8551c;box-shadow:0 0 4px rgb(0 0 0 / .6);box-sizing:border-box}
+.srk-pin::after{content:"";position:absolute;left:-.75px;bottom:5px;width:1.5px;height:20px;background:#fff}
+.srk-pin span{position:absolute;left:0;bottom:25px;padding:3px 9px;border-radius:7px;background:var(--vf-shade);color:var(--vf-tag-ink);font-size:13px;white-space:nowrap;transform:translateX(calc(-50% + var(--dx,0px)))}
+.srk-aim{position:absolute;left:50%;top:42%;z-index:1;width:64px;height:64px;margin:-32px;border:1.5px solid rgb(255 255 255 / .85);border-radius:50%;box-shadow:0 0 3px rgb(0 0 0 / .5);pointer-events:none}
+.srk-aim[hidden]{display:none}
+.srk-aim span{position:absolute;left:50%;bottom:calc(100% + 8px);padding:3px 10px;border-radius:7px;background:var(--vf-shade);color:var(--vf-tag-ink);font-size:13px;white-space:nowrap;transform:translateX(-50%)}
+.srk-cap{position:absolute;left:50%;top:12px;z-index:2;box-sizing:border-box;width:max-content;max-width:calc(100% - 520px);margin:0;padding:7px 16px;border-radius:9px;background:var(--vf-shade);color:var(--vf-tag-ink);font-size:15px;font-weight:600;line-height:1.5;text-align:center;text-wrap:balance;transform:translateX(-50%);pointer-events:none}
+.srk-cap[hidden]{display:none}
+/* 映像とグラフ。映像は左の半分、下の操作と時間の目盛りは全体の幅を使う */
+.srk-graph{position:absolute;left:50%;right:0;top:0;bottom:66px;z-index:1;display:flex;flex-direction:column;padding:12px 0 64px;border-left:1px solid var(--vf-line);background:#12171b;box-sizing:border-box}
+.srk-graph[hidden]{display:none}
+.srk-gh{display:flex;gap:8px;padding:0 66px 8px 12px}
+.srk-ds{flex:1 1 0;min-width:0;max-width:190px}
+.srk-ds select{height:44px;border-color:rgb(255 255 255 / .2);background:var(--vf-line);box-shadow:none;color:var(--vf-tag-ink)}
+.srk-ds select:hover{border-color:rgb(255 255 255 / .5)}
+.srk-ds select option{background:#15191c;color:var(--vf-tag-ink)}
+.srk-ds.selbox::before{background:none;box-shadow:none}
+.srk-ds:not(.srk-span) select{border-bottom:3px solid #52c4dd}
+.srk-ds:nth-child(2) select{border-bottom-color:#f2c230}
+.srk-span{flex:0 0 92px;margin-left:auto}
+#srk-gc{flex:1;display:block;width:100%;min-height:0;touch-action:pan-y;cursor:ew-resize}
+.srk-fig[data-scene="graph"]{background:#12171b}
+.srk-fig[data-mode="ready"] .srk-graph{bottom:0;padding-bottom:12px}
+.srk-fig[data-scene="graph"]>#srk-cv{width:50%}
+.srk-fig[data-scene="graph"] .srk-side{right:calc(50% + 12px)}
+.srk-fig[data-scene="graph"] .srk-clock{margin-right:0}
+.srk-fig[data-scene="graph"] :is(.srk-go,.srk-cap){left:25%}
+.srk-fig[data-scene="graph"] .srk-aim{left:25%}
+.srk-fig[data-scene="graph"] .srk-cap{top:auto;bottom:128px;max-width:calc(50% - 24px)}
+.srk-fig[data-scene="graph"] .srk-end{right:calc(50% + 12px)}
+/* 打ち上げ */
+.srk-fig[data-mode="ready"] :is(.srk-first,.srk-line){display:none}
+.srk-go{position:absolute;left:50%;bottom:78px;z-index:4;height:56px;padding:0 34px;border:0;border-radius:28px;background:#e8551c;box-shadow:0 3px 16px rgb(0 0 0 / .35);color:#fff;font:700 18px/1 var(--sans);transform:translateX(-50%);cursor:pointer}
+.srk-go:hover{background:#d2480f}
+.srk-go:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.srk-go[hidden]{display:none}
+/* 下の操作 */
+.srk-bar{position:absolute;left:12px;right:12px;bottom:76px;z-index:3;display:flex;flex-direction:row-reverse;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.srk-fig[data-mode="ready"] .srk-bar{bottom:12px;flex-direction:row}
+/* 再生速度の一覧は、結果より手前に開く */
+.srk-bar:has([aria-expanded="true"]){z-index:5}
+.srk-row{display:flex;gap:8px;align-items:stretch}
+.srk-line{position:absolute;left:0;bottom:0;z-index:3;width:100%;height:66px;background:var(--vf-shade-2);touch-action:none;cursor:ew-resize}
+.srk-line:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.srk-rate .pk-b{min-width:88px}
+.srk-cam .pk-b{min-width:168px;justify-content:space-between}
+.srk-dm .pk-b::after{margin-top:4px;transform:rotate(225deg)}
+.srk-dm .pk-b[aria-expanded="true"]::after{margin-top:-4px;transform:rotate(45deg)}
+.srk-dm .pk-l{top:auto;left:0;right:auto;bottom:calc(100% + 6px);width:150px;border-color:transparent;border-radius:11px;background:#15191c;color:var(--vf-tag-ink)}
+.srk-dm .pk-l button{min-height:44px;color:inherit;font-size:14px}
+.srk-dm .pk-l button::before{top:15px!important}
+.srk-dm .pk-l button:hover{background:rgb(255 255 255 / .14)}
+.srk-rate .pk-l small{display:none}
+.srk-dm .pk-l small{color:var(--vf-msg-ink)}
+.srk-cam .pk-l{width:264px}
+.srk-fig:not([data-mode="ready"]) .srk-cam .pk-l{left:auto;right:0}
+.srk-mag{padding:0 11px;font-variant-numeric:tabular-nums}
+.srk-mag[hidden]{display:none}
+.srk-fig:not([data-cam="down"],[data-cam="side"]) .srk-still{display:none}
+/* 結果。着いた機体を隠さないよう、下の操作のすぐ上に横長に出す */
+.srk-end{position:absolute;left:12px;right:12px;bottom:128px;z-index:4;display:grid;grid-template-columns:auto minmax(0,1fr) auto 44px;align-items:center;gap:0 18px;padding:9px 8px 9px 16px;border-radius:12px;background:var(--vf-shade-2);color:var(--vf-tag-ink)}
+.srk-end[hidden],.srk-end[data-stuck] :is(dl,.srk-acts),.srk-end:not([data-stuck]) .srk-why{display:none}
+.srk-end[data-stuck]{grid-template-columns:auto minmax(0,1fr) 44px}
+.srk-why{margin:0;font-size:14px;line-height:1.6}
+.srk-end h3{margin:0;font-size:16px;line-height:1.4}
+.srk-end dl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin:0;font-size:13px;line-height:1.4}
+.srk-end dt{color:var(--vf-msg-ink);font-size:12px;white-space:nowrap}
+.srk-end dd{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.srk-end dd b{font-size:17px}
+.srk-end dd em{margin-left:6px;color:var(--vf-msg-ink);font-style:normal;font-size:12px}
+.srk-acts{display:flex;gap:8px}
+.srk-end #srk-again{border-color:transparent;background:#e8551c;color:#fff}
+.srk-end #srk-shut{border:0;background:none;font-size:20px}
+/* 幅が狭いときと、グラフと並べるときの結果 */
+.srk-end.srk-nar{grid-template-columns:minmax(0,1fr) 44px;gap:6px 8px;padding:9px 11px}
+.srk-end.srk-nar h3{grid-area:1/1;align-self:start;font-size:15px}
+.srk-end.srk-nar dl{grid-area:1/1/2/3;display:grid;grid-template-columns:repeat(3,auto);gap:3px 10px}
+.srk-end.srk-nar:not([data-stuck]) dl::before{content:""}
+.srk-end.srk-nar dt{font-size:11.5px}
+/* 横たわる機体に重ならないよう、段を増やすマッハ数は出さない */
+.srk-end.srk-nar dd em{display:none}
+.srk-end.srk-nar .srk-acts{grid-area:2/1}
+.srk-end.srk-nar .srk-acts .srk-ob{flex:1;padding:0 6px;font-size:13.5px}
+.srk-end.srk-nar #srk-shut{grid-area:2/2}
+.srk-end.srk-nar[data-stuck]{gap:0 8px;grid-template-columns:minmax(0,1fr) 44px}
+.srk-end.srk-nar[data-stuck] h3{align-self:center}
+.srk-end.srk-nar[data-stuck] #srk-shut{grid-area:1/2}
+.srk-end.srk-nar[data-stuck] .srk-why{grid-area:2/1/3/3}
+/* 条件 */
+.srk-cond{margin-top:14px}
+.srk-eg{display:flex;align-items:center;gap:10px;width:fit-content;max-width:100%;margin-bottom:10px;font-size:14px;font-weight:600}
+.srk-eg>span:first-child{white-space:nowrap}
+.srk-eg .selbox{min-width:0}
+.srk-eg select{width:auto;max-width:100%}
+.srk-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+/* 飛び方の比較。図の色は明暗の配色によらない */
+.srk-two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:#0a0f16;gap:1px}
+.srk-two figure{position:relative;margin:0}
+.srk-two figcaption{position:absolute;top:0;right:0;z-index:1;padding:5px 11px;border-radius:0 0 0 8px;background:var(--vf-shade);color:var(--vf-tag-ink);font-size:13px;font-weight:600}
+.srk-two canvas{display:block;width:100%;height:424px}
+.srk-log{margin-top:14px}
+.srk-log[hidden]{display:none}
+.srk-log h3{margin:0 0 4px;font-size:14px}
+.srk-none{margin:0;padding:10px 0 12px;border-bottom:1px solid var(--line);color:var(--ink-2);font-size:14px;line-height:1.7}
+.srk-runs{display:grid;margin:0;padding:0;list-style:none;font-size:14px}
+.srk-runs li{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;border-bottom:1px solid var(--line)}
+.srk-pick{display:grid;grid-template-columns:20px minmax(0,1fr) 10em 11em;gap:12px;align-items:center;min-height:48px;padding:4px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+:is(.srk-pick,.srk-now) i{display:grid;flex:none;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgb(6 10 18 / .45);color:#0a0f16;font:700 12px/1 var(--sans)}
+.srk-pick b{font-weight:600;line-height:1.5;word-break:auto-phrase}
+.srk-pick span{font-variant-numeric:tabular-nums;white-space:nowrap}
+.srk-runs small{margin-right:8px;color:var(--ink-3);font-size:12px}
+.srk-pick:hover,.srk-del:hover{background:var(--line)}
+.srk-pick[aria-pressed="true"]{background:var(--inset);box-shadow:inset 0 0 0 2px var(--ink)}
+.srk-pick:focus-visible,.srk-del:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.srk-del{height:44px;border:0;border-radius:8px;background:none;color:var(--ink-2);font:400 20px/1 var(--sans);cursor:pointer}
+.srk-now{display:flex;align-items:center;gap:14px 24px;margin-top:14px}
+.srk-now p{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:0;font-size:14px;line-height:1.6}
+.srk-now i{align-self:center}
+.srk-now.srk-own i{width:34px;border-radius:5px;background:repeating-linear-gradient(90deg,#fff 0 7px,transparent 7px 12px) 0 50%/100% 3px no-repeat #17314f}
+.srk-now small{color:var(--ink-2);font-size:13px}
+.srk-now b{font-size:15px}
+.srk-now span{font-variant-numeric:tabular-nums}
+.srk-fly{flex:none;height:48px;padding:0 24px;border:0;border-radius:24px;background:#d2480f;color:#fff;font:700 15px/1 var(--sans);cursor:pointer}
+.srk-fly:hover{background:#b93d0a}
+.srk-fly:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.srk-fig.fs-on{height:100%!important}
+@media (min-width:761px) and (max-width:860px){
+  .srk-cap{top:auto;bottom:128px;max-width:calc(100% - 24px)}
+}
+@media (min-width:761px) and (max-width:900px){
+  .srk-fig[data-scene="graph"] .srk-att{display:none}
+}
+@media (max-width:760px){
+  .srk-fig{height:min(700px,calc(100dvh - 130px));min-height:600px}
+  .srk-tele{left:8px;top:8px;padding:7px 11px 8px}
+  .srk-tele dl div{grid-template-columns:4.5em 4.9em 3em}
+  .srk-tele dl{gap:1px}
+  .srk-tele dd span{font-size:15px}
+  .srk-tele>dl:first-child div:nth-child(-n+2) dd span{font-size:18px}
+  .srk-tele summary{margin:0 -11px -8px;padding:0 11px}
+  .srk-tank{padding:7px 11px 14px}
+  .srk-tank::before,.srk-tank::after{left:11px;right:11px}
+  .srk-side{right:8px;top:8px;gap:6px}
+  .srk-clock{margin-right:50px;padding:0 10px;font-size:16px}
+  .srk-att{width:132px;padding:6px 9px 7px}
+  .srk-att canvas{width:114px;height:76px}
+  .fs-btn.srk-fs,.fs-btn.srk-fs:hover{top:8px;right:8px}
+  .srk-bar{left:8px;right:8px;bottom:72px;flex-direction:column;gap:6px}
+  .srk-fig[data-mode="ready"] .srk-bar{bottom:8px;flex-direction:column}
+  .srk-row{gap:6px}
+  .srk-cam .pk-b{padding:0 12px}
+  .srk-fig:not([data-mode="ready"]) .srk-cam .pk-l{left:0;right:auto}
+  .srk-tg{padding:0 12px;gap:6px;font-size:13.5px}
+  .srk-rate .pk-b{min-width:80px;padding:0 11px}
+  .srk-cap{top:auto;bottom:174px;max-width:calc(100% - 16px);padding:5px 12px;font-size:13.5px;line-height:1.4}
+  .srk-end{left:8px;right:8px;bottom:172px}
+  .srk-tabs{grid-template-columns:minmax(0,1fr)}
+  .srk-two{grid-template-columns:minmax(0,1fr)}
+  .srk-two canvas{height:264px}
+  .srk-pick{grid-template-columns:20px minmax(0,1fr) auto;gap:1px 10px;padding:6px 8px}
+  .srk-pick i{grid-row:1/3}
+  .srk-pick b{grid-column:2/4}
+  .srk-pick span{font-size:13px}
+  .srk-now{flex-direction:column;align-items:stretch}
+  /* 映像とグラフは上下に並べる */
+  .srk-fig[data-scene="graph"]{--gh:calc((100% - 170px) * .46)}
+  .srk-fig[data-scene="graph"]>#srk-cv{width:100%;height:var(--gh)}
+  .srk-graph{left:0;top:calc((100% - 170px) * .46);bottom:170px;padding:8px 0 0;border:0;border-top:1px solid var(--vf-line)}
+  .srk-fig[data-mode="ready"] .srk-graph{bottom:60px;padding-bottom:0}
+  .srk-aim span{top:calc(100% + 8px);bottom:auto}
+  .srk-gh{gap:6px;padding:0 8px 4px}
+  .srk-ds select{padding-right:28px;font-size:13.5px}
+  .srk-span{flex-basis:80px}
+  .srk-fig[data-scene="graph"] .srk-side{right:8px}
+  .srk-fig[data-scene="graph"] .srk-clock{margin-right:50px}
+  .srk-fig[data-scene="graph"] :is(.srk-att,.srk-tank,.srk-tele details,.srk-tele>dl:first-child div:nth-child(n+3)){display:none}
+  .srk-fig[data-scene="graph"] :is(.srk-go,.srk-cap){left:50%}
+  .srk-fig[data-scene="graph"] .srk-aim{left:50%;top:calc((100% - 170px) * .46 * .42)}
+  .srk-fig[data-scene="graph"] .srk-cap{top:calc((100% - 170px) * .46 - 40px);bottom:auto;max-width:calc(100% - 16px)}
+  .srk-fig[data-scene="graph"] .srk-go{bottom:auto;top:calc((100% - 170px) * .46 - 66px)}
+  .srk-fig[data-scene="graph"] .srk-end{right:8px}
+}
+@media (max-width:400px){
+  .srk-tele{padding:7px 9px 8px}
+  .srk-tele dl div{grid-template-columns:3.7em 4.9em 3.2em}
+  .srk-tele summary{margin:0 -9px -8px;padding:0 9px}
+  .srk-tank{padding:7px 9px 14px}
+  .srk-tank::before,.srk-tank::after{left:9px;right:9px}
+  .srk-att{width:122px;padding:6px 7px 7px;font-size:11.5px}
+  .srk-att canvas{width:108px}
+  .srk-bar{left:6px;right:6px}
+  .srk-tg{padding:0 9px;font-size:13px}
+}

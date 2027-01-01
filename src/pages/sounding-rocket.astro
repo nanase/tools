@@ -1,0 +1,132 @@
+---
+import Busy from '@components/Busy.astro';
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import FsButton from '@components/FsButton.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/sounding-rocket/style.css';
+import { ITEMS, SPANS } from '../tools/sounding-rocket/graph';
+import { DEFS, EXAMPLES, KIND, VOL } from '../tools/sounding-rocket/params';
+import { STEPS } from '../tools/sounding-rocket/steps';
+import Theory from '../tools/sounding-rocket/Theory.astro';
+
+const RATES = [
+  { v: '16', name: '16 倍', note: '' },
+  { v: '4', name: '4 倍', note: '' },
+  { v: '2', name: '2 倍', note: '' },
+  { v: '1', name: '等速', note: '' },
+] as const;
+const CAMS = [
+  { v: 'auto', name: '自動', note: '場面に合わせて切り替え' },
+  { v: 'ground', name: '地上', note: 'ホイールかピンチで拡大・縮小' },
+  { v: 'chase', name: '機体の外', note: 'ドラッグで向きを変更' },
+  { v: 'down', name: '下向き', note: '機体のカメラ' },
+  { v: 'side', name: '横向き', note: '機体のカメラ' },
+] as const;
+---
+<ToolLayout id="sounding-rocket" note="簡略化したモデルの計算結果です。実際のロケットの打ち上げには使えません。">
+  <Fragment slot="desc">砂漠から小型ロケットを打ち上げ、着地するまでを 4 つの視点とグラフで観察できます。推進薬の種類や風などの条件を変えると、到達高度と飛び方が変わります。</Fragment>
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="打ち上げ" fixed>
+      <Seg slot="aux" id="srk-scene" label="表示" choices={[['film', '映像'], ['graph', '映像とグラフ'], ['plot', '飛び方の比較']]} value="film" nosave />
+      <LedToggle slot="aux" id="srk-snd" label="音" on />
+      <div class="srk-fig edge edge-t" id="srk-fig" data-mode="ready">
+        <canvas id="srk-cv" tabindex="0" role="img" aria-label="小型ロケットの映像。視点が「機体の外」のときはドラッグか矢印キーで向きを変更、「地上」のときはホイールか＋と−のキーで拡大・縮小"></canvas>
+        <Busy id="srk-busy" text="読み込み中…" center />
+        <p class="srk-msg" id="srk-msg" role="status" hidden></p>
+        <div class="srk-tele" id="srk-tele">
+          <dl>
+            <div><dt>高度</dt><dd><span data-v="h">0.0</span><small data-v="hu">m</small></dd></div>
+            <div><dt>速度</dt><dd><span data-v="v">0.0</span><small><button type="button" class="srk-unit" id="srk-unit" data-u aria-label="速度の単位を km/h に変更" title="速度の単位を km/h に変更">m/s</button></small></dd></div>
+            <div title="飛んだ道のりの長さ"><dt>行程距離</dt><dd><span data-v="path">0.0</span><small data-v="pathu">m</small></dd></div>
+            <div title="発射地点から機体まで"><dt>直線距離</dt><dd><span data-v="away">0.0</span><small data-v="awayu">m</small></dd></div>
+            <div><dt>表面温度</dt><dd><span data-v="ts">25.0</span><small>℃</small></dd></div>
+          </dl>
+          <details id="srk-more"><summary>詳しい計器</summary>
+            <dl>
+              <div><dt>加速度計</dt><dd><span data-v="g">1.0</span><small>G</small></dd></div>
+              <div title="空気から受ける圧力"><dt>動圧</dt><dd><span data-v="q">0.0</span><small>kPa</small></dd></div>
+              <div><dt>外気温</dt><dd><span data-v="ta">25.0</span><small>℃</small></dd></div>
+              <div><dt>気圧</dt><dd><span data-v="p"></span><small>hPa</small></dd></div>
+            </dl>
+          </details>
+          <dl class="srk-tank" id="srk-tank" hidden>
+            <div><dt>推進薬の残り</dt><dd><span data-v="f"></span><small>kg</small></dd></div>
+            <div><dt>残り時間</dt><dd><span data-v="fs"></span><small>秒</small></dd></div>
+          </dl>
+        </div>
+        <div class="srk-side">
+          <p class="srk-clock"><b id="srk-t">0:00</b></p>
+          <figure class="srk-att"><canvas id="srk-att" role="img" aria-label="横から見た機体の向き。右が飛んでいく向き"></canvas>
+            <figcaption><span>機体の角度<b data-v="ab"></b></span><span>進む向き<b data-v="aw"></b></span></figcaption></figure>
+        </div>
+        <FsButton id="srk-fs" class="srk-ob srk-sq srk-fs" />
+        <div class="srk-pin" id="srk-pin" hidden><span>発射地点</span></div>
+        <div class="srk-aim" id="srk-aim" hidden><span id="srk-aim-t"></span></div>
+        <p class="srk-cap" id="srk-cap" role="status" hidden></p>
+        <button type="button" class="srk-go" id="srk-go" hidden>打ち上げ</button>
+        <div class="srk-graph" id="srk-graph" hidden>
+          <div class="srk-gh">
+            {([['左の縦軸', 'h'], ['右の縦軸', 'v']] as const).map(([n, v], i) => <span class="selbox bold srk-ds"><select id={`srk-g${i}`} aria-label={n} autocomplete="off">{ITEMS.map((o) => <option value={o.k} selected={o.k === v}>{o.name}</option>)}{i === 1 && <option value="">なし</option>}</select></span>)}
+            <span class="selbox bold srk-ds srk-span"><select id="srk-gw" aria-label="横軸の時間の幅" autocomplete="off">{SPANS.map(([v, n]) => <option value={v} selected={v === 60}>{n}</option>)}</select></span>
+          </div>
+          <canvas id="srk-gc" role="img" aria-label="選んだ値の時間による変化のグラフ"></canvas>
+        </div>
+        <div class="srk-bar">
+          <div class="srk-row">
+            <PickMenu id="srk-cam" class="srk-dm srk-cam" label="視点" text="自動（機体の外）" items={CAMS} value="auto" />
+            <button type="button" class="srk-ob srk-mag" id="srk-mag" title="元の大きさに戻す" hidden></button>
+            <LedToggle id="srk-still" class="srk-tg srk-still" label="回転を止める" title="映像の回転を止める" />
+          </div>
+          <div class="srk-row srk-first">
+            <button type="button" class="srk-ob srk-sq" id="srk-play" aria-label="打ち上げ" title="打ち上げ"><svg class="srk-i-stop" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg><svg class="srk-i-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.2 13.5 8 4 13.8z"/></svg></button>
+            <PickMenu id="srk-rate" class="srk-dm srk-rate" label="再生速度" text="等速" items={RATES} value="1" />
+            <LedToggle id="srk-tape" class="srk-tg" label="全区間を表示" title="打ち上げから着地までの時間を 1 本に収める" />
+          </div>
+        </div>
+        <canvas class="srk-line" id="srk-line" role="slider" tabindex="0" aria-label="打ち上げからの時間" aria-valuemin="0" aria-valuemax="900" aria-valuenow="0"></canvas>
+        <section class="srk-end" id="srk-end" role="status" hidden>
+          <h3 id="srk-e-name">着地</h3>
+          <p class="srk-why">機体の重さに対して推力が足りません。機体を軽くするか、推進薬を増やすか、燃焼時間を短くしてください。</p>
+          <dl>
+            <div><dt>最高高度</dt><dd><b id="srk-e-top"></b> km</dd></div>
+            <div><dt>最高速度</dt><dd><b id="srk-e-v"></b> <span data-u>m/s</span><em id="srk-e-m"></em></dd></div>
+            <div><dt>発射地点からの距離</dt><dd><b id="srk-e-far"></b> km</dd></div>
+            <div><dt id="srk-e-hn">着地速度</dt><dd><b id="srk-e-hit"></b> <span data-u>m/s</span></dd></div>
+            <div><dt>飛行時間</dt><dd><b id="srk-e-t"></b></dd></div>
+          </dl>
+          <div class="srk-acts"><button type="button" class="srk-ob" id="srk-look">飛び方の比較</button><button type="button" class="srk-ob" id="srk-again">もう一度打ち上げ</button></div>
+          <button type="button" class="srk-ob srk-sq" id="srk-shut" aria-label="閉じる">×</button>
+        </section>
+      </div>
+      <div class="srk-plot edge edge-t" id="srk-plot" hidden>
+        <div class="srk-two">
+          <figure><figcaption>横から見た軌跡</figcaption><canvas id="srk-side" role="img" aria-label="横から見た飛行の軌跡。縦軸が高度、横軸が発射地点からの距離"></canvas></figure>
+          <figure><figcaption>上から見た軌跡と着地した位置</figcaption><canvas id="srk-map" role="img" aria-label="上から見た飛行の軌跡と着地した位置の地図"></canvas></figure>
+        </div>
+      </div>
+      <section class="srk-log" id="srk-log" hidden>
+        <h3>打ち上げた条件</h3>
+        <ul class="srk-runs" id="srk-runs"></ul>
+        <p class="srk-none" id="srk-none">まだありません。打ち上げると、ここに条件と結果が残ります。</p>
+        {/* 条件の名前は変えた条件の数だけ長くなる。狭い幅では折り返す（data-shift） */}
+        <div class="srk-now" id="srk-now"><p data-shift="ok"><i></i><small id="srk-n-kind"></small><b id="srk-n-name"></b><span id="srk-n-top"></span></p><button type="button" class="srk-fly" id="srk-fly">この条件で打ち上げ</button></div>
+      </section>
+      <div class="srk-cond">
+        <label class="srk-eg"><span>条件の例</span><span class="selbox bold"><select id="srk-eg" autocomplete="off">{EXAMPLES.map((e, i) => <option value={i}>{e.name}</option>)}<option value="-1" hidden>カスタム</option></select></span></label>
+        <div class="srk-tabs"><div class="ptab"><ChoiceRow k="kind" name="推進薬の種類" sub="比推力（推進薬の効率）と燃え方、炎と煙の見え方が変わります。" choices={KIND} value="al" layout="chips" />{DEFS.slice(0, 3).map((d) => <ParamRow d={d} />)}</div><div class="ptab">{DEFS.slice(3).map((d) => <ParamRow d={d} />)}<ChoiceRow k="chute" name="パラシュート" sub="高度 4.6 km で減速用のドローグシュート、高度 1 km でメインパラシュートが開きます。" choices={[['on', 'あり'], ['off', 'なし']]} value="on" /><ParamRow d={VOL} /></div></div>
+      </div>
+    </Panel>
+    <Panel hid="hd-how" title="しくみ">
+      <HowSteps id="srk-how" bleed steps={STEPS.map((s) => ({ ...s, fig: `<canvas role="img" aria-label="${s.h}"></canvas>`, anim: true }))} />
+    </Panel>
+    <Collapsible hid="hd-thy" title="動作原理と式"><Theory /></Collapsible>
+  </div>
+  <Fragment slot="script"><script>import '../tools/sounding-rocket/client';</script></Fragment>
+</ToolLayout>
