@@ -101,6 +101,7 @@ import * as nc from '@lib/cards/arts/nc';
 import * as nm from '@lib/cards/arts/nm';
 import * as nt from '@lib/cards/arts/nt';
 import * as nz from '@lib/cards/arts/nz';
+import * as oel from '@lib/cards/arts/oel';
 import * as og from '@lib/cards/arts/og';
 import * as ohm from '@lib/cards/arts/ohm';
 import * as os from '@lib/cards/arts/os';
@@ -373,6 +374,7 @@ const ARTS = {
   srk,
   tpn,
   tst,
+  oel,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

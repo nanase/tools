@@ -36,6 +36,7 @@ export const SKIP_DRAW = [
   'music-siren',
   'n-body',
   'normal-map',
+  'oled',
   'oscilloscope',
   'pcb-coil',
   'pid',

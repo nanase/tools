@@ -1,0 +1,126 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: '層の構成・発光の種類・取り出せる光の割合・寿命・画素の並び',
+    src: 'H.-W. Chen ほか, “Liquid crystal display and organic light-emitting diode display: present status and future perspectives,” Light: Science & Applications 7, 17168, 2018',
+    url: 'https://doi.org/10.1038/lsa.2017.168',
+  },
+  {
+    for: '各層の厚さとエネルギー準位',
+    src: 'R. A. K. Yadav ほか, “Role of Molecular Orbital Energy Levels in OLED Performance,” Scientific Reports 10, 9915, 2020',
+    url: 'https://doi.org/10.1038/s41598-020-66946-2',
+  },
+  {
+    for: '一重項と三重項の割合・駆動方式・カラーフィルターでの光の減り方',
+    src: '双葉電子工業「OLED とは？」（2027 年 1 月 1 日に確認）',
+    url: 'https://www.futaba.co.jp/product/oled/about',
+  },
+  {
+    for: '画素の回路と、しきい値電圧のばらつきの補正',
+    src: 'C.-L. Fan, W.-Y. Lin, and C.-Y. Chen, “New Low-Frame-Rate Compensating Pixel Circuit Based on Low-Temperature Poly-Si and Oxide TFTs for High-Pixel-Density Portable AMOLED Displays,” Micromachines 12, 1514, 2021',
+    url: 'https://doi.org/10.3390/mi12121514',
+  },
+  {
+    for: '緑の副画素が多い並び',
+    src: 'L. Fang ほか, “Increasing image resolution on portable displays by subpixel rendering – a systematic overview,” APSIPA Transactions on Signal and Information Processing 1, e1, 2012',
+    url: 'https://doi.org/10.1017/ATSIP.2012.3',
+  },
+  {
+    for: '焼き付き',
+    src: 'ITmedia PC USER「最新ディスプレイ講座」2019 年（2027 年 1 月 1 日に確認）',
+    url: 'https://www.itmedia.co.jp/pcuser/articles/1910/31/news003_2.html',
+  },
+  {
+    for: '分子から分子へ移る頻度の式',
+    src: 'A. Miller and E. Abrahams, “Impurity Conduction at Low Concentrations,” Physical Review 120, 745, 1960',
+    url: 'https://doi.org/10.1103/PhysRev.120.745',
+  },
+];
+---
+<h3>層の役目</h3>
+<p>有機EL は薄い有機材料の層を 2 つの電極で挟んだ素子です。基板を除いた厚さは 1 µm もありません<Cite n={1} />。発光層の多くは、電子と正孔を受け取る材料に光る材料を少し混ぜて作ります。輸送層は電子と正孔を発光層へ運びます。</p>
+<p>有機材料では電子が通る準位を LUMO、正孔が通る準位を HOMO と呼びます。上の図の準位は緑に光る素子の値です<Cite n={2} />。</p>
+
+<h3>一重項と三重項</h3>
+<p>電子と正孔が結びついた励起子には、スピンの向きの組み合わせによって一重項と三重項の 2 種類があります。できる割合は 1:3 です<Cite n={1} /><Cite n={3} />。三重項のエネルギーも光に使えるかどうかで、光に変わる割合の上限が決まります。</p>
+<div class="tt-w">
+  <table class="tt oel-kinds">
+    <thead><tr><th>発光の種類</th><th>光になる励起子</th><th>光に変わる割合の上限</th></tr></thead>
+    <tbody>
+      <tr><th>蛍光</th><td>一重項だけ</td><td>25%</td></tr>
+      <tr><th>三重項どうしの融合を使う蛍光（TTF）</th><td>一重項と、三重項 2 つからできる一重項</td><td>62.5%</td></tr>
+      <tr><th>リン光</th><td>一重項と三重項</td><td>100%</td></tr>
+      <tr><th>熱活性化遅延蛍光（TADF）</th><td>一重項と、熱で一重項に戻した三重項</td><td>100%</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>2018 年の総説によると、画面ではおもに赤と緑にリン光、青に TTF の材料が使われています。青のリン光材料は寿命が短いためです<Cite n={1} />。</p>
+
+<h3>外へ出てくる光</h3>
+<p>流した電子のうち、光として外へ出てくる割合 <math><msub><mi>η</mi><mtext>ext</mtext></msub></math> は次の積で表せます。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>η</mi><mtext>ext</mtext></msub><mo>=</mo><mi>γ</mi><mspace width=".17em"/><msub><mi>η</mi><mtext>S/T</mtext></msub><mspace width=".17em"/><mi>q</mi><mspace width=".17em"/><msub><mi>η</mi><mtext>out</mtext></msub></mrow></math>
+</div>
+<p><math><mi>γ</mi></math> は電子が正孔と結びつく割合、<math><msub><mi>η</mi><mtext>S/T</mtext></msub></math> は光を出せる励起子の割合です。<math><mi>q</mi></math> は励起子のうち熱にならずに光る割合、<math><msub><mi>η</mi><mtext>out</mtext></msub></math> は光を外へ取り出せる割合を表します。</p>
+<p>有機材料や電極は空気より屈折率が大きいので、光の多くは境目で全反射して外へ出られません。ガラスの側へ光を出す素子では、取り出せるのは約 20% です<Cite n={1} />。上の図の「発光層で光った割合」は <math><mrow><mi>γ</mi><mi>q</mi></mrow></math> にあたります。<math><msub><mi>η</mi><mtext>S/T</mtext></msub></math> は 1 とし、<math><msub><mi>η</mi><mtext>out</mtext></msub></math> は含めていません。</p>
+
+<h3>画素ごとに電流を保つ回路</h3>
+<p>有機EL の明るさは流れる電流で決まります。画面には画素の行を順に書き込むので、次に書き込むまで同じ電流を流し続ける回路が画素ごとに要ります。基本になるのは 2 つのトランジスタと 1 つのコンデンサです<Cite n={3} />。</p>
+<ol class="tl">
+  <li>スイッチのトランジスタがオンになり、コンデンサを明るさに応じた電圧まで充電する</li>
+  <li>スイッチがオフになってもコンデンサが電圧を保つ</li>
+  <li>その電圧が駆動トランジスタのゲートにかかり、有機EL に電流が流れ続ける</li>
+</ol>
+<p>駆動トランジスタが流す電流 <math><mi>I</mi></math> は次のとおりです<Cite n={4} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>I</mi><mo>=</mo><mfrac><mi>k</mi><mn>2</mn></mfrac><msup><mrow><mo stretchy="false">(</mo><msub><mi>V</mi><mtext>GS</mtext></msub><mo>−</mo><msub><mi>V</mi><mtext>th</mtext></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></math>
+</div>
+<p><math><msub><mi>V</mi><mtext>GS</mtext></msub></math> はゲートの電圧、<math><msub><mi>V</mi><mtext>th</mtext></msub></math> はしきい値電圧、<math><mi>k</mi></math> はトランジスタの大きさや材料で決まる値です。しきい値電圧がばらつくと、同じ電圧でも画素ごとに明るさが変わります。そこで、しきい値電圧の分を打ち消すトランジスタを足した回路が使われています<Cite n={4} />。</p>
+
+<h3>画素の並び</h3>
+<p>塗り分けの画面では、材料を付けるときに使う金属のマスクの細かさで副画素の細かさが決まります。そこで多くの画面では、赤と青を減らして 1 画素を 2 つの副画素で作ります<Cite n={1} />。人の目は緑に最も敏感で、細かい明暗をおもに緑の光で見分けます。そのため緑の数は減らしません<Cite n={5} />。</p>
+<p>青の副画素は赤や緑より大きくします。同じ明るさを小さい電流密度で出せるので、青の寿命を延ばせます<Cite n={1} />。</p>
+<p>白い光とカラーフィルターを使う画面では、材料を塗り分けずに済みます。一方、フィルターで明るさが約半分に減ります<Cite n={3} />。白の副画素にはフィルターがないので、白や淡い色を明るく表示できます。</p>
+
+<h3>寿命と焼き付き</h3>
+<p>有機EL は光らせ続けると少しずつ暗くなり、必要な電圧も上がります。明るさが半分になるまでの時間は材料で大きく違います。1000 cd/m² から始めたとき、赤と緑のリン光材料は 8 万時間を超えますが、青のリン光材料は 3700 時間ほどと報告されています<Cite n={1} />。</p>
+<p>同じ画像を長く表示すると、明るく光った画素だけが早く暗くなります。まわりの画素との差が残像のように見えるのが焼き付きです<Cite n={6} />。</p>
+
+<h3>分子から分子への移動</h3>
+<p>有機材料の薄い膜では、電子と正孔が分子から分子へ飛び移りながら進みます。このページでは分子を格子の点とみなし、隣の分子へ移る頻度 <math><mi>ν</mi></math> をミラー・エイブラハムスの式で決めています<Cite n={7} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>ν</mi><mo>=</mo><msub><mi>ν</mi><mn>0</mn></msub><mspace width=".17em"/><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi>α</mi><mi>d</mi></mrow></msup><mo>×</mo><mrow><mo>{</mo><mtable columnalign="left"><mtr><mtd><msup><mi>e</mi><mrow><mo>−</mo><mi>Δ</mi><mi>E</mi><mo>/</mo><msub><mi>k</mi><mtext>B</mtext></msub><mi>T</mi></mrow></msup></mtd><mtd><mo stretchy="false">(</mo><mi>Δ</mi><mi>E</mi><mo>&gt;</mo><mn>0</mn><mo stretchy="false">)</mo></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mo stretchy="false">(</mo><mi>Δ</mi><mi>E</mi><mo>≤</mo><mn>0</mn><mo stretchy="false">)</mo></mtd></mtr></mtable></mrow></mrow></math>
+</div>
+<p><math><mi>d</mi></math> は分子の間隔、<math><mi>α</mi></math> は距離による減り方、<math><msub><mi>k</mi><mtext>B</mtext></msub><mi>T</mi></math> は熱のエネルギーです。<math><mrow><mi>Δ</mi><mi>E</mi></mrow></math> は移る前後のエネルギーの差です。分子の準位と電圧による傾きに、ほかの電子や正孔との引き合いや反発を合わせて求めます。エネルギーの高い分子へは移りにくいので、準位の段差の手前に電子や正孔が集まります。</p>
+
+<h3>計算に使った値</h3>
+<p>層の厚さと準位は緑に光る素子の計算で使われた値です<Cite n={2} />。</p>
+<div class="tt-w">
+  <table class="tt oel-kinds">
+    <thead><tr><th>層</th><th>厚さ</th><th>電子が通る準位</th><th>正孔が通る準位</th></tr></thead>
+    <tbody>
+      <tr><th>正孔輸送層</th><td>40 nm</td><td>−2.0 eV</td><td>−5.5 eV</td></tr>
+      <tr><th>発光層</th><td>15 nm</td><td>−2.9 eV</td><td>−6.0 eV</td></tr>
+      <tr><th>発光材料（全体の 15%）</th><td>—</td><td>−2.9 eV</td><td>−5.7 eV</td></tr>
+      <tr><th>電子輸送層</th><td>40 nm</td><td>−2.7 eV</td><td>−6.2 eV</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>電圧と割合は、電圧を 0.5 V ずつ変えて電子と正孔の動きを長く計算した表から求める。図の中の粒の動きも同じ式で計算する</li>
+  <li>電子と正孔の移りやすさは資料の大小の順だけを残して差を縮めた</li>
+  <li>励起子は金属の電極に近いほど光らずに消えやすい。消える割合は電極から 20 nm 離れるごとに 1/e になると仮定した</li>
+  <li>明るさは電流と「発光層で光った割合」の積とする。光る色による違いは含めない</li>
+  <li>電子や正孔を電極から入りやすくする注入層は描かず、輸送層にまとめた</li>
+  <li>テレビの副画素の順は赤・白・青・緑と仮定した。青と黄色の発光層を 1 組にまとめて描く</li>
+</ul>
