@@ -134,6 +134,14 @@ function hasFunction(n: ts.Node): boolean {
   return isFunctionLike(n) || forEachChild(n, hasFunction) === true;
 }
 
+/** 素材の URL とわかる式（fetch の引数と、.src への代入）。base が / だと、文字列だけではページへのリンクと見分けられない */
+function assetUrl(n: ts.Node): ts.Expression | undefined {
+  if (isCallExpression(n) && isIdentifier(n.expression) && n.expression.text === 'fetch') return n.arguments[0];
+  if (isBinaryExpression(n) && n.operatorToken.kind === SyntaxKind.EqualsToken && isPropertyAccessExpression(n.left))
+    return n.left.name.text === 'src' ? n.right : undefined;
+  return undefined;
+}
+
 /** bases は、BASE_URL を入れた変数の名前。見つけたものを足す */
 function tsRefs(code: string, re: RegExp, out: PublicRefs, bases = new Set<string>()): void {
   const visit = (n: ts.Node): void => {
@@ -150,9 +158,10 @@ function tsRefs(code: string, re: RegExp, out: PublicRefs, bases = new Set<strin
       if (a && b && partsOf(b).some((p) => isBase(p, bases)) && unknownFirst(partsOf(a).filter((p) => p !== '')))
         out.any = true;
     }
-    if (isCallExpression(n) && isIdentifier(n.expression) && n.expression.text === 'fetch' && n.arguments[0]) {
-      const parts = partsOf(n.arguments[0]).filter((p) => p !== '');
-      if (BASE === '/' && parts[0] === BASE && unknownFirst(parts.slice(1))) out.any = true;
+    const asset = assetUrl(n);
+    if (BASE === '/' && asset) {
+      const parts = partsOf(asset).filter((p) => p !== '');
+      if (parts[0] === BASE && unknownFirst(parts.slice(1))) out.any = true;
     }
     if ((isTemplateExpression(n) || isBinaryExpression(n)) && unknownDir(n, bases)) out.any = true;
     if (isCallExpression(n) && n.expression.kind === SyntaxKind.ImportKeyword) return;

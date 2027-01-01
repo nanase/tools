@@ -1,7 +1,7 @@
 /** 以前のサイトに残る保存内容の引き継ぎ。 */
 import { OLD_ORIGIN, ORIGIN } from '../../data/site-url';
 import { EXTRA_KEYS, importSaved } from './saved-data';
-import { invalidateSavedPage } from './store';
+import { flush, holdDefaults, invalidateSavedPage, releaseDefaults } from './store';
 
 const URL = `${OLD_ORIGIN}/tools-transfer/`;
 const KEY = 'old-site-transfer:status';
@@ -41,10 +41,14 @@ export function transferSkipped(): boolean {
     return false;
   }
 }
+/** 引き継ぎが済んだか（引き継ぐものがなかったときを含む） */
+function settled(): boolean {
+  const s = transferStatus();
+  return s === 'success' || s === 'empty';
+}
 /** 一度済んだら、その後の失敗では書き換えない。自動の引き継ぎがもう一度走り、利用者が消した設定が戻るのを防ぐ */
 function saveStatus(status: TransferStatus): void {
-  const now = transferStatus();
-  if (status === 'failed' && (now === 'success' || now === 'empty')) return;
+  if (status === 'failed' && settled()) return;
   try {
     localStorage.setItem(KEY, status);
   } catch {
@@ -66,7 +70,7 @@ function receive(peer: Window, frame: HTMLIFrameElement | null): Promise<Transfe
   const nonce = crypto.randomUUID();
   return new Promise((resolve) => {
     let done = false;
-    const finish = (outcome: TransferResult) => {
+    const finish = (outcome: TransferResult, save = true) => {
       if (done) return;
       done = true;
       clearTimeout(timer);
@@ -74,7 +78,7 @@ function receive(peer: Window, frame: HTMLIFrameElement | null): Promise<Transfe
       removeEventListener('message', onMessage);
       frame?.remove();
       if (!frame) peer.close();
-      saveStatus(outcome.status);
+      if (save) saveStatus(outcome.status);
       resolve(outcome);
     };
     const onMessage = (e: MessageEvent) => {
@@ -88,7 +92,15 @@ function receive(peer: Window, frame: HTMLIFrameElement | null): Promise<Transfe
         finish({ status: 'failed', reason: 'incomplete' });
         return;
       }
+      /* 応答を待つ間に別のタブで済んでいたら、取り込まない。その後に利用者が消した設定や曲が戻るため */
+      if (frame && settled()) {
+        finish({ status: 'empty' }, false);
+        releaseDefaults();
+        return;
+      }
       try {
+        /* 利用者が変えたばかりの設定を先に書き、引き継いだ設定で上書きしないようにする */
+        flush();
         const keys = currentKeys();
         const before = keys.map((key) => localStorage.getItem(key));
         const theme = localStorage.getItem('theme');
@@ -123,7 +135,7 @@ function receive(peer: Window, frame: HTMLIFrameElement | null): Promise<Transfe
         if (changed) {
           if (interacted) invalidateSavedPage();
           else location.reload();
-        }
+        } else releaseDefaults();
       } catch {
         finish({ status: 'failed', reason: 'incomplete' });
       }
@@ -145,8 +157,10 @@ export function transferFromOldWindow(): Promise<TransferResult> {
   return Promise.resolve({ status: 'failed', reason: 'blocked' });
 }
 function start(): void {
-  const status = transferStatus();
-  if (status === 'success' || status === 'empty') return;
+  if (settled()) {
+    releaseDefaults();
+    return;
+  }
   try {
     const count = Number(localStorage.getItem(COUNT) || 0);
     if (!Number.isInteger(count) || count < 0 || count >= 3) return;
@@ -178,6 +192,7 @@ export function autoTransferFromOldSite(): void {
         { capture: true },
       );
   }
+  if (!settled()) holdDefaults(() => interacted);
   const schedule = () => {
     if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 2000 });
     else setTimeout(start, 0);

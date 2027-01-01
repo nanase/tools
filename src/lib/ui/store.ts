@@ -21,6 +21,9 @@ let held = false;
 /** 一括操作後は、開いたページの古い記録を書き戻さない。 */
 let stale = false;
 let revision: string | null = null;
+/** 操作される前の保存を書かずに待っているか。touched は、利用者が操作したかを返す */
+let waiting = false;
+let touched = (): boolean => true;
 const staleListeners = new Set<() => void>();
 /** 別タブの一括操作で保存を止めたことを通知する。解除する関数を返す。 */
 export function onStale(fn: () => void): () => void {
@@ -52,6 +55,26 @@ export function invalidateSavedPage(): void {
   clearTimeout(timer);
   timer = undefined;
   for (const fn of staleListeners) fn();
+}
+
+/**
+ * 以前のサイトからの引き継ぎが済むまで、操作される前の保存を書かない。開いただけで既定値を保存するページがあり、
+ * 先に書くと「このサイトに設定がある」とみなされて、以前の設定が引き継がれないため
+ */
+export function holdDefaults(interacted: () => boolean): void {
+  open();
+  try {
+    waiting = !!KEY && localStorage.getItem(KEY) === null;
+  } catch {
+    /* 保存できない環境 */
+  }
+  touched = interacted;
+}
+/** 引き継ぎが済んだので、待たせていた保存を書く */
+export function releaseDefaults(): void {
+  if (!waiting) return;
+  waiting = false;
+  if (Object.keys(data).length) later();
 }
 
 /** import しただけでは読まず、初めて使うときに保存した値を読み、ページを離れるときの書き込みを登録する */
@@ -90,7 +113,7 @@ function write(): void {
   clearTimeout(timer);
   timer = undefined;
   checkRevision();
-  if (held || stale || !KEY) return;
+  if (held || waiting || stale || !KEY) return;
   try {
     if (Object.keys(data).length) localStorage.setItem(KEY, JSON.stringify(data));
     else localStorage.removeItem(KEY);
@@ -119,6 +142,7 @@ export function store(k: string, v: unknown): void {
   open();
   checkRevision();
   if (!KEY || stale) return;
+  if (waiting && touched()) waiting = false;
   data[k] = v;
   later();
 }
@@ -145,6 +169,7 @@ export function forget(k: string): void {
   open();
   checkRevision();
   if (stale || !KEY || !(k in data)) return;
+  if (waiting && touched()) waiting = false;
   delete data[k];
   later();
 }

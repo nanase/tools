@@ -195,4 +195,54 @@ describe('旧サイトからの引き継ぎ', () => {
     expect(append).toHaveBeenCalledOnce();
     expect(storage.getItem('settings:/')).toBeNull();
   });
+  it('開いただけで保存される既定値より、以前の設定を優先する', async () => {
+    const { m, storage, data, reload } = await setup();
+    const store = await import('../../src/lib/ui/store');
+    store.store('x', 0);
+    m.autoTransferFromOldSite();
+    vi.advanceTimersByTime(1000);
+    expect(storage.getItem('settings:/')).toBeNull();
+    data({ version: 1, pages: { index: { settings: { x: 1 } } } });
+    expect(storage.getItem('settings:/')).toBe('{"x":1}');
+    expect(reload).toHaveBeenCalledOnce();
+  });
+  it('待たせた既定値は、引き継ぐものがなければ書き、失敗したら次の引き継ぎまで書かない', async () => {
+    const { m, storage, data } = await setup();
+    const store = await import('../../src/lib/ui/store');
+    store.store('x', 0);
+    m.autoTransferFromOldSite();
+    vi.advanceTimersByTime(9000);
+    expect(m.transferStatus()).toBe('failed');
+    expect(storage.getItem('settings:/')).toBeNull();
+    m.autoTransferFromOldSite();
+    vi.advanceTimersByTime(0);
+    data({ version: 1, pages: {} });
+    vi.advanceTimersByTime(300);
+    expect(storage.getItem('settings:/')).toBe('{"x":0}');
+  });
+  it('応答の直前に利用者が変えた設定を残す', async () => {
+    const { m, storage, send, data, reload } = await setup();
+    const store = await import('../../src/lib/ui/store');
+    m.autoTransferFromOldSite();
+    vi.advanceTimersByTime(0);
+    send('input');
+    store.store('x', 2);
+    data({ version: 1, pages: { index: { settings: { x: 1 } } } });
+    expect(storage.getItem('settings:/')).toBe('{"x":2}');
+    expect(reload).not.toHaveBeenCalled();
+    store.store('x', 3);
+    vi.advanceTimersByTime(300);
+    expect(storage.getItem('settings:/')).toBe('{"x":3}');
+  });
+  it('待つ間に別のタブで済んでいたら、遅れて届いた内容を取り込まない', async () => {
+    const { m, storage, frame, data, reload } = await setup();
+    m.autoTransferFromOldSite();
+    vi.advanceTimersByTime(0);
+    storage.setItem('old-site-transfer:status', 'success');
+    data({ version: 1, pages: { index: { settings: { x: 1 } } } });
+    expect(storage.getItem('settings:/')).toBeNull();
+    expect(m.transferStatus()).toBe('success');
+    expect(frame.remove).toHaveBeenCalled();
+    expect(reload).not.toHaveBeenCalled();
+  });
 });
