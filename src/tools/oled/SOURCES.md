@@ -28,7 +28,7 @@
 | 画素の回路と電流の式 | [Fan ほか](https://doi.org/10.3390/mi12121514) の式 (1) |
 | 焼き付き | [ITmedia PC USER](https://www.itmedia.co.jp/pcuser/articles/1910/31/news003_2.html) |
 | 白い光を作る発光層の組み合わせが世代で違うこと | [LG Display](https://www.lgdisplay.com/eng/technology/tandem-woled)、SID Digest [63-3](https://sid.org/Portals/sid/Files/SID-Digest/docs/63-3.pdf)・[63-4](https://sid.org/Portals/sid/Files/SID-Digest/docs/63-4.pdf) |
-| 分子から分子へ移る割合の式 | [Miller と Abrahams](https://doi.org/10.1103/PhysRev.120.745) |
+| 分子から分子へ移る頻度の式 | [Miller と Abrahams](https://doi.org/10.1103/PhysRev.120.745) |
 
 ## 出典がなく、見やすさや計算から決めた値
 

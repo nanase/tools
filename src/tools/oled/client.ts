@@ -19,7 +19,7 @@ const loss: GLWatch[] = $$<HTMLCanvasElement>('canvas[data-gl]', els.view).map((
   watchGLLoss(cv, els, {
     kept: () => false,
     stop: () => {
-      fig?.run(false);
+      fig?.stop();
       fig = null;
     },
   }),

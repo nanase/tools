@@ -41,6 +41,8 @@ export interface Figure {
   set(pic: Pic): void;
   /** 描くかどうか。画面の外では止める */
   run(on: boolean): void;
+  /** WebGL を失ったときに、これから先の描画をやめる */
+  stop(): void;
 }
 const CARRY = [
   ['htl', '正孔輸送層'],
@@ -73,6 +75,7 @@ export function mountView(): Figure {
   const steps = new Steps();
 
   let running = false;
+  let stopped = false;
   let pic: Pic | null = null;
   /** 拡大の位置（lib/ui/zoom-steps.ts）と、その行き先、近づく速さ [1/s] */
   let z = 0;
@@ -102,6 +105,7 @@ export function mountView(): Figure {
     setText('#oel-ao', `${Math.round(a * 100)}%`);
     setText('#oel-vo', a ? `${out.v.toFixed(1)} V` : '—');
     setText('#oel-share', a ? `${Math.round(out.share * 100)}%` : '—');
+    gauge.setAttribute('aria-valuenow', String(Math.round(a * out.share * 100)));
   }
   function rebuild(): void {
     cell.build(amp(), RM.matches);
@@ -229,7 +233,7 @@ export function mountView(): Figure {
 
   function draw(dt: number): boolean {
     const [w, h] = [box.clientWidth, box.clientHeight];
-    if (!w || !pic) return false;
+    if (!w || !pic || stopped) return false;
     const still = RM.matches;
     /** 1 秒あたり k の速さで近づく割合 */
     const ease = (k: number): number => (still ? 1 : Math.min(1, dt * k));
@@ -460,7 +464,8 @@ export function mountView(): Figure {
     e.preventDefault();
   });
   new ResizeObserver(() => loop.start()).observe(box);
-  RM.addEventListener('change', () => loop.start());
+  /* 止めて見せる設定に変わったら、電子と正孔が行き渡った状態を作り直す */
+  RM.addEventListener('change', rebuild);
   dim();
 
   return {
@@ -476,6 +481,10 @@ export function mountView(): Figure {
       running = on;
       if (on) loop.resume();
       else loop.cancel();
+    },
+    stop() {
+      stopped = true;
+      loop.cancel();
     },
   };
 }
