@@ -4,10 +4,11 @@
 .cfg{display:grid;gap:18px 16px;grid-template-columns:minmax(0,1fr);align-items:start}
 .cfg-l{display:grid;gap:18px;min-width:0}
 @media (--pc){.cfg{grid-template-columns:360px minmax(0,1fr)}.cfg-l{position:sticky;top:calc(var(--rail-h) + 16px)}}
+.cfg-p{font-size:14px;color:var(--ink-2)}
 .cfg-b{display:flex;flex-wrap:wrap;gap:8px}
-.metrics+.cfg-b{margin-top:12px}
+.cfg-p+.cfg-b,.metrics+.cfg-b{margin-top:12px}
 .cfg-b .tg{min-height:44px;padding:0 14px;font:600 14px/1 var(--sans);color:var(--ink)}
-.cfg-b .tg:disabled{color:var(--ink-3)}
+.cfg-b .tg:is(:disabled,[aria-disabled]){color:var(--ink-3)}
 /* 削除は、書き出し・読み込みと離して置く */
 .cfg-b [data-a="rm"]{margin-left:auto}
 /* 元に戻せない操作は警告の色にする。押せない間はほかのボタンと同じ灰色のまま */

@@ -8,6 +8,7 @@ import { createReadStream, existsSync, readdirSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BASE } from '../src/data/redirects';
 import { fakeAudio, observers, type PreludeCfg, pageClock, prelude } from './behavior-page';
 import { browserBin, launchHeadless, reap } from './headless';
 import { drawPrelude } from './layout-draw-page';
@@ -39,7 +40,7 @@ export function allPages(): string[] {
 }
 
 /** ページの URL の道筋 */
-const pagePath = (page: string): string => (page === 'index' ? '/tools/' : `/tools/${page}/`);
+const pagePath = (page: string): string => (page === 'index' ? BASE : `${BASE}${page}/`);
 
 /* ---------- dist を配る ---------- */
 const MIME: Record<string, string> = {
@@ -67,9 +68,9 @@ const MIME: Record<string, string> = {
 /** dist（ビルドの出力のフォルダ）を返す */
 const serve = (dist: string) => (req: IncomingMessage, res: ServerResponse) => {
   const path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
-  let f = join(dist, path.slice(7));
+  let f = join(dist, path.slice(BASE.length));
   if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html');
-  if (!path.startsWith('/tools/') || !f.startsWith(dist) || !existsSync(f)) {
+  if (!path.startsWith(BASE) || !f.startsWith(dist) || !existsSync(f)) {
     res.writeHead(404).end();
     return;
   }
@@ -289,7 +290,7 @@ export interface OpenOpts {
   viewport: Viewport;
   /** 端末の配色（prefers-color-scheme） */
   scheme: 'light' | 'dark';
-  /** 読み込みの前に書く設定（settings:/tools/<id>/）の JSON。null なら書かない */
+  /** 読み込みの前に書く設定（settings:/<id>/）の JSON。null なら書かない */
   storage: string | null;
   /** 配色の固定（localStorage の theme）。null なら端末に合わせる */
   theme?: 'light' | 'dark' | null;
@@ -313,7 +314,7 @@ export interface PageHandle {
   errors: string[];
   /** このページのセッションのイベントを聞く。戻り値で聞くのをやめる */
   listen(f: (method: string, params: Record<string, unknown>) => void): () => void;
-  /** 設定を保存するキー（settings:/tools/<id>/） */
+  /** 設定を保存するキー（settings:/<id>/） */
   key: string;
   /** fn を呼ぶまでの実時間 [ms]。load は文脈を作ってから読み込みが終わるまで、settle はその後 OPEN_MS だけ進めた分 */
   opened: { load: number; settle: number };

@@ -353,6 +353,8 @@ describe('public/ の素材', () => {
       'fetch(`${import.meta.env.BASE_URL}${dir}/${file}`)',
       "fetch(base + dir + '/' + file)",
       'fetch(`/tools/${dir}/a.png`)',
+      'fetch(`/${dir}/a.png`)',
+      'img.src = `/${dir}/a.png`',
       'const root = import.meta.env.BASE_URL; fetch(`${root}${dir}/a.png`)',
       'const root = import.meta.env.BASE_URL.replace(/x/, ""); fetch(`${root}/${dir}/a.png`)',
       'fetch(`${base}photos-${kind}/a.png`)',

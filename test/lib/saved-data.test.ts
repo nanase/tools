@@ -258,6 +258,7 @@ describe('保存内容', () => {
         'layouts/SiteLayout.astro',
         'lib/page/chapter-page.ts',
         'lib/page/site.ts',
+        'lib/ui/old-site-transfer.ts',
         'lib/ui/saved-data.ts',
         'lib/ui/store.ts',
         'pages/index.astro',

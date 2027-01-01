@@ -82,7 +82,7 @@ export function modulePreload(): AstroIntegration {
       },
       'astro:build:done': ({ dir, logger }) => {
         const root = fileURLToPath(dir);
-        /** URL のパス（`/tools/_astro/x.js`）から、dist の中のコード */
+        /** URL のパス（`/_astro/x.js`）から、dist の中のコード */
         const read = (path: string): string | null => {
           if (!path.startsWith(base)) return null;
           const file = join(root, path.slice(base.length));

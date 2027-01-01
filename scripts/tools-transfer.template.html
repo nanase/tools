@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>保存内容の引き継ぎ</title></head>
+<body><p>保存内容を引き継いでいます。</p><script>
+(() => {
+  const target = '__TARGET_ORIGIN__';
+  const extra = { 'chord-progression:saved2':'chord-progression', 'music-box:mine':'music-box', 'rhythm-machine:mine':'rhythm-machine', 'rhythm-machine:mine-broken':'rhythm-machine', 'lap:view':'laplace', 'zt:view':'z-transform' };
+  const songs = new Set(['chord-progression:saved2','music-box:mine','rhythm-machine:mine']);
+  const peer = window.opener || (window.parent !== window ? window.parent : null);
+  if (!peer) { document.querySelector('p').textContent = '引き継ぎ元から開いてください。'; return; }
+  window.addEventListener('message', (event) => {
+    if (event.origin !== target || event.source !== peer || !event.data || event.data.type !== 'tools-transfer-request' || typeof event.data.nonce !== 'string') return;
+    try {
+      const pages = Object.create(null); let invalid = 0;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i); if (!k) continue;
+        const m = /^settings:__OLD_BASE_REGEX__(?:(\w[\w-]*)\/)?$/.exec(k);
+        if (m) {
+          const id = m[1] || 'index';
+          try { if (!pages[id]) pages[id] = {}; pages[id].settings = JSON.parse(localStorage.getItem(k)); } catch { invalid++; }
+        } else if (Object.hasOwn(extra,k)) {
+          try { const id = extra[k]; const value = localStorage.getItem(k); if (!pages[id]) pages[id] = {}; if (!pages[id].extra) pages[id].extra = {}; pages[id].extra[k] = songs.has(k) ? JSON.parse(value) : value; } catch { invalid++; }
+        }
+      }
+      const file = { version:1, pages }; const theme = localStorage.getItem('theme'); if (theme !== null) file.theme = theme;
+      peer.postMessage({type:'tools-transfer-data', nonce:event.data.nonce, file:JSON.stringify(file), invalid}, target);
+    } catch { peer.postMessage({type:'tools-transfer-error', nonce:event.data.nonce}, target); }
+  });
+  peer.postMessage({type:'tools-transfer-ready'}, target);
+})();
+</script></body></html>

@@ -1,3 +1,4 @@
+import { BASE } from '../src/data/redirects';
 /**
  * 音の出るページの場面（開いてから押すボタンと、測る秒数）。scripts/loudness.ts（ラウドネス）と
  * scripts/audio-golden.ts（音の出力の記録）が同じ場面を使う
@@ -71,7 +72,7 @@ put(['level-crossing'], { click: ['#lxg-snd', '#lxg-call'], dur: 40 });
 put(['road-curve'], { click: ['#rdc-snd'], dur: 24 });
 /* コード進行のページで MIDI ファイル（FMシンセサイザの同梱曲。開発サーバでだけ取れる）を開いて鳴らす */
 const openMidi = (f: string, band: boolean) =>
-  `(async () => { const r = await fetch('/tools/src/tools/fm-synthesizer/songs/${f}'); if (!r.ok) throw new Error('${f} が取れません');
+  `(async () => { const r = await fetch('${BASE}src/tools/fm-synthesizer/songs/${f}'); if (!r.ok) throw new Error('${f} が取れません');
   const dt = new DataTransfer(); dt.items.add(new File([await r.arrayBuffer()], '${f}'));
   const inp = document.querySelector('#cp-midi'); inp.files = dt.files; inp.dispatchEvent(new Event('change'));
   await new Promise((ok) => setTimeout(ok, 800));${band ? " document.querySelector('#cp-src [data-v=band]').click();" : ''} return 1; })()`;

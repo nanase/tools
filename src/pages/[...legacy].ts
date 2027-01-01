@@ -1,4 +1,4 @@
-/** 旧 URL（/tools/electric/timer555.html など）に転送ページを置く */
+/** 旧 URL のパス（/electric/timer555.html など）に転送ページを置く */
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { REDIRECTS, type Redirect, redirectPage } from '../data/redirects';
 

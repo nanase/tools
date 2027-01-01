@@ -509,11 +509,13 @@ function apply(storage: Storage, base: string, changes: Change[]): Result<void> 
         .map((x) => ({ ...x, previous: storage.getItem(x.key) }))
         .filter((x) => x.previous !== x.value),
       revision = `${Date.now()}:${Math.random()}`,
-      marks = [...new Set(changed.map((x) => revisionKey(pathOf(x.page, base))))].map((key) => ({
-        key,
-        value: revision,
-        previous: storage.getItem(key),
-      }));
+      marks = [...new Set(changed.filter((x) => x.key !== 'theme').map((x) => revisionKey(pathOf(x.page, base))))].map(
+        (key) => ({
+          key,
+          value: revision,
+          previous: storage.getItem(key),
+        }),
+      );
     if (!changed.every((x) => x.value === null)) for (const step of [...marks, ...changed]) put(step);
     else {
       /* 保存領域が満杯だと目印を書けない。削除は必ず成功させたいので、目印を書けなくても続ける */

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const PATH = '/tools/timer555/';
+const PATH = '/timer555/';
 const KEY = `settings:${PATH}`;
 
 /** 保存（localStorage）に値を入れてページを開いた状態で、stored.ts を読み込む */

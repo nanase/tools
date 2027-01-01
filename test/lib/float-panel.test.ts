@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const PATH = '/tools/engine/';
+const PATH = '/engine/';
 const KEY = `settings:${PATH}`;
 
 /** パネル・ボタン・メッセージの代わり。使う属性と押したときの処理だけを持つ */

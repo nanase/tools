@@ -5,7 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Clock } from '../src/tools/pendulum-clock/model';
 
-const KEY = 'settings:/tools/pendulum-clock/';
+const KEY = 'settings:/pendulum-clock/';
 const T0 = Date.UTC(2026, 11, 6, 3, 0, 0);
 
 const { el } = vi.hoisted(() => ({
@@ -27,7 +27,7 @@ async function openPage() {
   m.set(KEY, JSON.stringify({ 'pc-clock': { ...new Clock('recoil', T0).save(), wall: T0 - 2000 } }));
   const win = new EventTarget(),
     doc = Object.assign(new EventTarget(), { hidden: false, documentElement: {} });
-  vi.stubGlobal('location', { pathname: '/tools/pendulum-clock/', reload: () => undefined });
+  vi.stubGlobal('location', { pathname: '/pendulum-clock/', reload: () => undefined });
   vi.stubGlobal('localStorage', {
     getItem: (k: string) => m.get(k) ?? null,
     setItem: (k: string, v: string) => m.set(k, v),

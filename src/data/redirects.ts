@@ -1,13 +1,13 @@
-import type { ToolId } from './tools';
-
 /**
  * 旧 URL から新 URL への対応表。ここから次の 2 つを作る
  * - 旧パスに置く転送ページ（src/pages/[...legacy].ts、GitHub Pages 用の予備）
  * - Cloudflare Bulk Redirects 用の CSV（scripts/redirects-csv.ts → redirects/cloudflare.csv）
- * パスはどちらもサイトの base（/tools/）からの相対
+ * 旧パスは旧サイトの base からの相対
  */
-export const ORIGIN = 'https://nanase.cc';
-export const BASE = '/tools/';
+import { BASE, OLD_BASE, OLD_ORIGIN, ORIGIN } from './site-url';
+import type { ToolId } from './tools';
+
+export { BASE, OLD_BASE, OLD_ORIGIN, ORIGIN } from './site-url';
 
 export type Redirect = {
   /** 旧パス（拡張子なし）。GitHub Pages では <from>.html と <from> の両方で届く */
@@ -48,7 +48,7 @@ export function redirectPage({ to }: Redirect): string {
 export function cloudflareCsv(): string {
   return REDIRECTS.flatMap(({ from, to }) =>
     [`${from}.html`, from].map(
-      (src) => `${new URL(ORIGIN).host}${BASE}${src},${ORIGIN}${BASE}${to},301,TRUE,FALSE,FALSE,FALSE`,
+      (src) => `${new URL(OLD_ORIGIN).host}${OLD_BASE}${src},${ORIGIN}${BASE}${to},301,TRUE,FALSE,FALSE,FALSE`,
     ),
   )
     .map((l) => `${l}\n`)

@@ -1,6 +1,7 @@
 /** 検査の道具（behavior・style・audio-golden など）の引数と、始める前の確かめ */
 import { existsSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path';
+import { BASE } from '../../src/data/redirects';
 
 /** 使い方の誤りとして、終了コード 2 で止める */
 export function failUsage(help: string, msg?: string): never {
@@ -34,8 +35,8 @@ export function needEmptyDir(dir: string, usage: (msg: string) => never): void {
 
 /** base で開発サーバが応じなければ例外にする */
 export async function needDevServer(base: string): Promise<void> {
-  if (!(await fetch(`${base}/tools/`).catch(() => null))?.ok)
-    throw new Error(`${base}/tools/ が開けません。bun run dev で開発サーバを起動してください`);
+  if (!(await fetch(`${base}${BASE}`).catch(() => null))?.ok)
+    throw new Error(`${base}${BASE} が開けません。bun run dev で開発サーバを起動してください`);
 }
 
 /** dir が root の中か。まだ無いフォルダは、ある先祖までたどってリンクを解いてから比べる */

@@ -8,7 +8,7 @@
  *     --lines 40   差のある記録ごとに出す差分の行数
  *     --out <dir>  比べたときの記録も残す
  *
- * dist をこのスクリプトの中の HTTP サーバで /tools/ に置き、ヘッドレスのブラウザで開く。
+ * dist をこのスクリプトの中の HTTP サーバで / に置き、ヘッドレスのブラウザで開く。
  * ブラウザは環境変数 BROWSER が先で、なければ Edge、Chrome の順に探す（scripts/headless.ts）。
  * 揺れを除くため、どの回も次のように固定する（ページの中の差し替えは scripts/behavior-page.ts の prelude）
  * - ページの時計を独自に進める。読み込みが終わるまでは 0 に止め、その後は setTimeout・setInterval の期限へ順に進める。
@@ -25,7 +25,7 @@
  * - 同時に開く窓ごとにホストを分ける（127.0.0.1、127.0.0.2 …。macOS は w1.localhost、w2.localhost …。scripts/page-driver.ts）
  *
  * 状態は、開いた直後の「既定」のほかに 2 つ作る。数値の行を PageDown 1 回・選択肢を前へ 1 回動かした「a」と、
- * そこから数値の行を PageUp 2 回・選択肢を次へ 2 回動かした「b」。動かした後の設定（settings:/tools/<id>/）を保存先の
+ * そこから数値の行を PageUp 2 回・選択肢を次へ 2 回動かした「b」。動かした後の設定（settings:/<id>/）を保存先の
  * states.json に記録し、その設定を読み込みの前に書いて開き直したものを記録する。比べるときは保存先の states.json を使う。
  * 楽器のページ（AUDIO）は偽の AudioContext への呼び出しも記録し、既定の状態で演奏のボタンを押した「演奏」も記録する。
  * ページ名を省くと、揺れの残るページ（UNSTABLE）は記録しない

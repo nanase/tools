@@ -78,7 +78,7 @@ async function openPage() {
   let laters = 0;
   page.later = () => laters++;
   stubFakeWorker();
-  vi.stubGlobal('location', { pathname: '/tools/moon/' });
+  vi.stubGlobal('location', { pathname: '/moon/' });
   vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined, removeItem: () => undefined });
   vi.stubGlobal('addEventListener', () => undefined);
   vi.stubGlobal('document', Object.assign(page.fake(), { querySelector: page.el }));

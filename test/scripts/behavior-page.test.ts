@@ -55,12 +55,12 @@ describe('fakeAudio', () => {
   it('AudioWorkletNode への送信は、型付き配列を長さとハッシュに縮め、数値を 6 桁に丸める', async () => {
     const { g, log } = setup();
     const ac = new g.AudioContext();
-    await ac.audioWorklet.addModule('http://127.0.0.1:1234/tools/_astro/worklet.js');
+    await ac.audioWorklet.addModule('http://127.0.0.1:1234/_astro/worklet.js');
     const node = new g.AudioWorkletNode(ac, 'model', { numberOfInputs: 0 });
     node.port.postMessage({ type: 'on', at: 1 / 3, d: new Float32Array([1, 2]) });
     node.parameters.get('vol')?.setValueAtTime(2, 0);
     expect(log.slice(3)).toEqual([
-      '0.0000 addModule("/tools/_astro/worklet.js")',
+      '0.0000 addModule("/_astro/worklet.js")',
       '0.0000 #4 = AudioWorkletNode("model", {"numberOfInputs":0})',
       '0.0000 #4.port.postMessage({"type":"on","at":0.333333,"d":"Float32Array(2) b82facd8"})',
       '0.0000 #4.parameters.vol.setValueAtTime(2, 0)',

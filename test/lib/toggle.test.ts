@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const PATH = '/tools/i2c/';
+const PATH = '/i2c/';
 const KEY = `settings:${PATH}`;
 
 class Mem {

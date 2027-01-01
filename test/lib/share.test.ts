@@ -4,12 +4,12 @@ import { initShare, type SharePage, shareLinks, shareText } from '../../src/lib/
 const P: SharePage = {
   title: 'ハロ（暈） | Tools + Simulators',
   description: '日暈と幻日を描きます',
-  url: 'https://nanase.cc/tools/halo/',
+  url: 'https://tools.nanase.cc/halo/',
 };
 
 describe('共有の本文とリンク', () => {
   it('本文はページ名・説明・URL を 1 行ずつ並べる', () => {
-    expect(shareText(P)).toBe('ハロ（暈） | Tools + Simulators\n日暈と幻日を描きます\nhttps://nanase.cc/tools/halo/');
+    expect(shareText(P)).toBe('ハロ（暈） | Tools + Simulators\n日暈と幻日を描きます\nhttps://tools.nanase.cc/halo/');
   });
 
   it('リンクの引数を戻すと、元のページ名と URL になる', () => {

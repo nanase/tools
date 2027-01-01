@@ -11,6 +11,7 @@
  * - 範囲の計算が読むのは TS・Astro・CSS だけ。JSON などのデータが素材を指していないことは、テストで確かめる
  */
 import ts from 'typescript';
+import { BASE, OLD_BASE } from '../src/data/redirects';
 
 /**
  * 構文木の節ごとに呼ぶ関数。vitest は typescript の既定の書き出しを Proxy で包み、ts.～ の参照が 1 回ごとに遅いので、
@@ -74,12 +75,15 @@ const dirRe = (tops: readonly string[]): RegExp =>
 const LINK = /(<a\b[^>]*?\bhref=)(?:"[^"]*"|'[^']*'|\{`[^`]*`\})/g;
 /** サイトの base を持つ名前 */
 const BASE_NAME = /^base(_?url)?$/i;
-/** サイトの base（/tools/）で終わる文字列。リポジトリの src/tools/ は除く */
-const BASE_TEXT = /(?<!\bsrc)\/tools\/$/;
+/** 現在と旧サイトの base。リポジトリの src/tools/ は除く */
+const baseText = (s: string): boolean =>
+  (BASE !== '/' && s === BASE) || (s.endsWith(OLD_BASE) && !s.endsWith(`src${OLD_BASE}`));
 /** public で終わる文字列（join(process.cwd(), 'public', dir) や `public/${dir}/a.png`） */
 const PUBLIC_TEXT = /(^|\/)public\/?$/;
 /** 構文を読むまでもなく、public/ を指さないとわかるファイルを外す */
-const MAYBE_UNKNOWN = /\bbase(_?url)?\b|\/tools\/|\bpublic\b/i;
+const MAYBE_UNKNOWN = /\bbase(_?url)?\b|\bpublic\b/i;
+const maybeUnknown = (text: string): boolean =>
+  MAYBE_UNKNOWN.test(text) || text.includes(OLD_BASE) || (BASE === '/' && /["'`]\//.test(text));
 
 /** テンプレート文字列と + のつなぎを、文字列（string）と式（ts.Expression）の並びにする */
 function partsOf(n: ts.Expression): (string | ts.Expression)[] {
@@ -95,7 +99,7 @@ function partsOf(n: ts.Expression): (string | ts.Expression)[] {
 /** 式がサイトの base か。bases は base を入れた変数の名前 */
 const isBase = (p: string | ts.Expression | undefined, bases: ReadonlySet<string>): boolean => {
   if (p === undefined) return false;
-  if (typeof p === 'string') return BASE_TEXT.test(p);
+  if (typeof p === 'string') return baseText(p);
   const name = isIdentifier(p) ? p.text : isPropertyAccessExpression(p) ? p.name.text : null;
   return name !== null && (BASE_NAME.test(name) || bases.has(name));
 };
@@ -130,6 +134,14 @@ function hasFunction(n: ts.Node): boolean {
   return isFunctionLike(n) || forEachChild(n, hasFunction) === true;
 }
 
+/** 素材の URL とわかる式（fetch の引数と、.src への代入）。base が / だと、文字列だけではページへのリンクと見分けられない */
+function assetUrl(n: ts.Node): ts.Expression | undefined {
+  if (isCallExpression(n) && isIdentifier(n.expression) && n.expression.text === 'fetch') return n.arguments[0];
+  if (isBinaryExpression(n) && n.operatorToken.kind === SyntaxKind.EqualsToken && isPropertyAccessExpression(n.left))
+    return n.left.name.text === 'src' ? n.right : undefined;
+  return undefined;
+}
+
 /** bases は、BASE_URL を入れた変数の名前。見つけたものを足す */
 function tsRefs(code: string, re: RegExp, out: PublicRefs, bases = new Set<string>()): void {
   const visit = (n: ts.Node): void => {
@@ -145,6 +157,11 @@ function tsRefs(code: string, re: RegExp, out: PublicRefs, bases = new Set<strin
       const [a, b] = n.arguments ?? [];
       if (a && b && partsOf(b).some((p) => isBase(p, bases)) && unknownFirst(partsOf(a).filter((p) => p !== '')))
         out.any = true;
+    }
+    const asset = assetUrl(n);
+    if (BASE === '/' && asset) {
+      const parts = partsOf(asset).filter((p) => p !== '');
+      if (parts[0] === BASE && unknownFirst(parts.slice(1))) out.any = true;
     }
     if ((isTemplateExpression(n) || isBinaryExpression(n)) && unknownDir(n, bases)) out.any = true;
     if (isCallExpression(n) && n.expression.kind === SyntaxKind.ImportKeyword) return;
@@ -194,7 +211,7 @@ export function publicRefs(path: string, text: string, tops: readonly string[]):
   const out: PublicRefs = { dirs: new Set(), any: false };
   if (!tops.length) return out;
   const re = dirRe(tops);
-  if (!tops.some((t) => text.includes(t)) && !MAYBE_UNKNOWN.test(text)) return out;
+  if (!tops.some((t) => text.includes(t)) && !maybeUnknown(text)) return out;
   if (path.endsWith('.astro')) astroRefs(text, re, out);
   else if (path.endsWith('.css')) textRefs(text.replace(/\/\*[\s\S]*?\*\//g, ''), re, out);
   else if (/\.(ts|mts|js|mjs)$/.test(path)) tsRefs(text, re, out);

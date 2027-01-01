@@ -108,8 +108,8 @@ function stubGeo() {
 /** ページを開く前の用意。site は JSON の文字列で渡す（1e999 のような値も書けるように） */
 function stubPage(site?: string) {
   page.clear();
-  const m = new Map(site ? [['settings:/tools/x/', `{"site":${site}}`]] : []);
-  vi.stubGlobal('location', { pathname: '/tools/x/' });
+  const m = new Map(site ? [['settings:/x/', `{"site":${site}}`]] : []);
+  vi.stubGlobal('location', { pathname: '/x/' });
   vi.stubGlobal('localStorage', {
     getItem: (k: string) => m.get(k) ?? null,
     setItem: (k: string, v: string) => m.set(k, v),
