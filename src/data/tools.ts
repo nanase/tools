@@ -65,7 +65,7 @@ const LIST = [
     t: 'タイマIC 555',
     d: 'タイマIC555の応用回路を動かして波形と電流の流れを見ます',
     ic: 'sq',
-    r: ['led', 'colorcode', 'oscilloscope', 'crystal-oscillator'],
+    r: ['transistor', 'colorcode', 'oscilloscope', 'crystal-oscillator'],
     k: 'ne555 発振 非安定 単安定 双安定 マルチバイブレータ シュミットトリガ pwm vco cds timer シミュレータ simulator',
   },
   {
@@ -105,6 +105,16 @@ const LIST = [
     ic: 'cpc',
     r: ['passive-combination', 'timer555', 'ac-adapter', 'diode'],
     k: 'capacitor condenser コンデンサ コンデンサー キャパシタ 静電容量 capacitance ファラド farad 電荷 charge 極板 plate 誘電体 dielectric 絶縁体 分極 充電 放電 時定数 time constant rc回路 rc circuit アルミ電解コンデンサ electrolytic 積層セラミック mlcc セラミックコンデンサ ceramic フィルムコンデンサ film 平滑 smoothing リプル ripple 整流 チャタリング debounce シュミットトリガ フラッシュ flash ハイパスフィルタ high pass filter ローカット 遮断周波数 cutoff 交流 直流 回路 circuit シミュレータ simulator 3d 立体 webgl',
+  },
+  {
+    id: 'transistor',
+    c: '電子回路',
+    s: ['電気'],
+    t: 'トランジスタ',
+    d: 'スイッチや増幅に使われるトランジスタの内部を見ます',
+    ic: 'tst',
+    r: ['diode', 'timer555', 'relay-logic', 'passive-combination'],
+    k: 'transistor バイポーラトランジスタ bipolar bjt npn pnp エミッタ emitter ベース base コレクタ collector 半導体 semiconductor 電子 electron 正孔 ホール hole 空乏層 増幅 amplifier 増幅率 hfe スイッチ switch 遮断 活性 飽和 cutoff active saturation ダーリントン darlington 無安定マルチバイブレータ multivibrator 負荷線 load line バイアス bias cds 光センサ 2n2222 pn2222a pn2907a 回路 circuit シミュレータ simulator 3d 立体 webgl',
   },
   {
     id: 'pid',
@@ -820,7 +830,7 @@ const LIST = [
     t: 'リレー回路',
     d: 'リレーの接点で組んだ論理回路を動かします',
     ic: 'rl',
-    r: ['logic-gates', 'karnaugh', 'timer555', 'pid'],
+    r: ['logic-gates', 'karnaugh', 'timer555', 'transistor'],
     k: 'relay リレー 継電器 電磁リレー 接点 a 接点 b 接点 c 接点 メーク ブレーク 切替接点 コイル 接極子 チャタリング 動作時間 復帰時間 リレー回路 リレー論理 シーケンス制御 シーケンス回路 ラダー図 ladder 展開接続図 自己保持 インターロック ブザー 3 路スイッチ 階段 照明 論理回路 and or not nand nor xor 半加算器 全加算器 マルチプレクサ デコーダ パリティ 多数決 t フリップフロップ シャノン shannon 交換機',
   },
   {

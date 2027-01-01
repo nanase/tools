@@ -54,14 +54,23 @@ export function can(m: Mesh, x: number, y: number): void {
   m.gloss = 0.6;
   m.box(x - 4, y - 4.6, x + 4, y + 4.6, 12.3, 12.9, '#3d6f97');
 }
-/** 上から見て D の形の樹脂。平らな面が手前で、cut は中心から平らな面までの長さ（半径に対する割合） */
-export function resin(m: Mesh, x: number, y: number, r: number, z0: number, z1: number, cut = 0.55): void {
+/** 上から見て D の形の樹脂。cut は中心から平らな面までの長さ（半径に対する割合）、face は平らな面の向き [rad]（右が 0、手前が π/2） */
+export function resin(
+  m: Mesh,
+  x: number,
+  y: number,
+  r: number,
+  z0: number,
+  z1: number,
+  cut = 0.55,
+  face = Math.PI / 2,
+): void {
   m.gloss = 0.35;
   const ps: [number, number][] = [],
     a0 = Math.asin(cut),
     up: V3 = [0, 0, 1];
   for (let i = 22; i >= 0; i--) {
-    const a = a0 - ((Math.PI + 2 * a0) * i) / 22;
+    const a = a0 - ((Math.PI + 2 * a0) * i) / 22 + (face - Math.PI / 2);
     ps.push([x + r * Math.cos(a), y + r * Math.sin(a)]);
   }
   ps.forEach((p, i) => {

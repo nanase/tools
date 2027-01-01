@@ -59,6 +59,7 @@ export const SKIP_DRAW = [
   'timer555',
   'touch-panel',
   'train-signal',
+  'transistor',
   'trumpet',
   'tubular-bells',
   'voice',

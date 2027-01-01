@@ -166,6 +166,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   timer555: 't5',
   'touch-panel': 'tpn',
   'train-signal': 'trs',
+  transistor: 'tst',
   transmission: 'tm',
   trumpet: 'trp',
   'tubular-bells': 'tbl',
