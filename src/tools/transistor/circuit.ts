@@ -71,7 +71,7 @@ export class Circuit implements Scene {
       pol = e.pol(),
       { ic, ib } = n.q[k],
       mode = modeOf(ic, signOf(pol) * (n.x[e.b] - n.x[e.c]) + ic * RC[pol], d.least);
-    if (mode === 'off') return { mode, text: 'コレクタ電流が流れない' };
+    if (mode === 'off') return { mode, text: 'コレクタ電流がほとんど流れない' };
     if (touch) {
       const led = n.i[n.i.length - 1];
       return { mode, text: `LED の電流は指を流れる電流の ${timesText(led / n.q[0].ib)}` };

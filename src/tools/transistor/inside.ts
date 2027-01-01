@@ -75,7 +75,7 @@ export class Inside implements Scene {
   get state(): State {
     const { mode, ib, ic } = this.now,
       x = timesText(ic / ib);
-    if (mode === 'off') return { mode, text: 'コレクタ電流が流れない' };
+    if (mode === 'off') return { mode, text: 'コレクタ電流がほとんど流れない' };
     return {
       mode,
       text: mode === 'sat' ? `コレクタ電流はベース電流の ${x}でほぼ上限` : `コレクタ電流はベース電流の ${x}`,

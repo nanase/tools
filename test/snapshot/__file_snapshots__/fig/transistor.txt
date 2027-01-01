@@ -25,7 +25,7 @@ return [
     rate: "",
     state: {
       mode: "off",
-      text: "コレクタ電流が流れない"
+      text: "コレクタ電流がほとんど流れない"
     },
     texts: {
       cell: "6.0 V",
@@ -58,7 +58,7 @@ return [
     rate: "",
     state: {
       mode: "off",
-      text: "コレクタ電流が流れない"
+      text: "コレクタ電流がほとんど流れない"
     },
     texts: {
       cell: "6.0 V",
@@ -462,7 +462,7 @@ return [
     rate: "",
     state: {
       mode: "off",
-      text: "コレクタ電流が流れない"
+      text: "コレクタ電流がほとんど流れない"
     },
     texts: {
       ib: "0 mA",
@@ -496,7 +496,7 @@ return [
     rate: "",
     state: {
       mode: "off",
-      text: "コレクタ電流が流れない"
+      text: "コレクタ電流がほとんど流れない"
     },
     texts: {
       ib: "0 mA",
