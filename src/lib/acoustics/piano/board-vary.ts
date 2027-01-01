@@ -442,6 +442,5 @@ export function varyBoard(d: BoardData, t: VaryTable, v: Variation): BoardData {
     h0: reshape(d.h0, gp, db, bins, flat),
     h1: reshape(d.h1, gp, de, bins, lp),
     h2: reshape(d.h2, gp, du, bins, flat),
-    blend: { from: n, to: A, vec },
   };
 }

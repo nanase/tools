@@ -1,10 +1,8 @@
 /**
  * 響板の表を用意する。標準の響板の表（public/piano/<種類>.bin）は、使うピアノの分だけを読み、1 度読んだものは持っておく。
- * 厚さと木材を標準から変えたときだけ、変えるための表（<種類>-vary.bin）も読み、Worker（board-worker.ts）で求め直す。
- * 響板の図の形の表（<種類>-shape.bin）は、図を出すときに読む
+ * 厚さと木材を標準から変えたときだけ、変えるための表（<種類>-vary.bin）も読み、Worker（board-worker.ts）で求め直す
  */
 import { type BoardData, parseBoard } from './board-data';
-import { type BoardShape, parseShape } from './board-shape';
 import type { Variation } from './board-vary';
 import type { VaryIn, VaryOut } from './board-worker';
 
@@ -28,9 +26,6 @@ function once<T>(read: (b: ArrayBuffer) => T | Promise<T>): (name: string) => Pr
 /** 種類 type（PianoType.v）の標準の響板 */
 export const standardBoard = once(parseBoard);
 const varyTable = once((b) => b);
-const shapeTable = once(parseShape);
-/** 種類 type の、図に使う形の表 */
-export const boardShape = (type: string): Promise<BoardShape> => shapeTable(`${type}-shape`);
 
 /** 厚さと木材を変えた響板のうち、最後に求めたもの */
 let made: { id: string; board: BoardData } | null = null,

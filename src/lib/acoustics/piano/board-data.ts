@@ -60,8 +60,6 @@ export interface BoardData {
   bal: Header['bal'];
   /** 部屋の響きへ送る音に掛ける補正 [dB]（全方向の平均 ÷ 聴く位置） */
   send: Header['send'];
-  /** 厚さと木材を変えたとき: 低い側のモード（to 個）を、標準のモード（from 個）の組み合わせで表す係数（from × 行の幅 from） */
-  blend?: { from: number; to: number; vec: Float64Array };
 }
 
 /** 表の波形のもとの標本化周波数、FIR の標本化周波数 [Hz]、応答の波形が始まる時刻の前倒し [s] */

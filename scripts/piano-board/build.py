@@ -17,7 +17,6 @@ for name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"
 
 import air  # noqa: E402
 import numpy as np  # noqa: E402
-import shapes  # noqa: E402
 import tables  # noqa: E402
 import vary  # noqa: E402
 from plate import Plate  # noqa: E402
@@ -56,10 +55,6 @@ def build(work, kind):
     standard = made(base)
     (OUT / f"{kind}.bin").write_bytes(standard)
     log(f"標準の表 {len(standard) / 1000:.1f} kB")
-
-    form = shapes.table(kind, base)
-    (OUT / f"{kind}-shape.bin").write_bytes(form)
-    log(f"モードの形の表 {len(form) / 1000:.1f} kB")
 
     def solved(h, wood):
         to = work / f"{kind}-{h:g}-{wood}.bin"
