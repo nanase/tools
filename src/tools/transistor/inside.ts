@@ -87,13 +87,13 @@ export class Inside implements Scene {
       f = frameOf(wide, w, top, wide ? 188 : 200, wide ? -14 : -16),
       b = new Parts(f),
       /* 左端・トランジスタ・右端の x、上・ベース側・下の線の y */
-      [L, cx, xr, T, M, B] = wide ? [54, 320, 520, 30, 90, 156] : [26, 192, 302, 26, 86, 160],
+      [L, cx, xr, T, M, B] = wide ? [54, 320, 520, 30, 90, 156] : [20, 192, 302, 26, 86, 160],
       /* トランジスタの左右の穴と奥の穴・直流電源・抵抗器の、中央からの長さ */
-      [pad, back, unit, half] = wide ? [84, 38, 44, 28] : [60, 40, 37, 20],
+      [pad, back, unit, half] = wide ? [84, 38, 44, 28] : [60, 40, 42, 20],
       end = unit + TAIL,
       /* 直流電源・抵抗器・乾電池の x、電球の y */
       xs = L + end,
-      xe = xs + end + (wide ? 44 : half + 2),
+      xe = xs + end + (wide ? 44 : half),
       xm = (L + xr) / 2,
       yl = (T + B) / 2 - (wide ? 0 : 6),
       bulb = 24;
