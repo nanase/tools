@@ -104,6 +104,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   noise: 'ns',
   'normal-map': 'nm',
   'nuclide-chart': 'nc',
+  oled: 'oel',
   'one-wire': 'owr',
   organ: 'og',
   oscilloscope: 'osc',

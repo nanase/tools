@@ -745,8 +745,18 @@ const LIST = [
     t: 'LED',
     d: '電子と正孔が結びついて光が出るしくみを色と電圧を変えて確かめます',
     ic: 'ld',
-    r: ['diode', 'fluorescent-lamp', 'ir-remote', 'ac-adapter'],
+    r: ['diode', 'fluorescent-lamp', 'ir-remote', 'oled'],
     k: 'led 発光ダイオード light emitting diode ダイオード diode 半導体 semiconductor pn接合 pn junction p型 n型 電子 electron 正孔 ホール hole 再結合 recombination バンドギャップ band gap bandgap バンド図 band diagram エネルギー 光子 photon 発光層 活性層 active layer 順方向 逆方向 順電圧 forward voltage vf 電流制限抵抗 抵抗器 resistor 過電流 波長 wavelength 赤外線 infrared 紫外線 ultraviolet 赤色 黄色 緑色 青色 砲弾型 窒化ガリウム gan ingan algainp gaas ショックレー shockley 電圧電流特性 iv curve 電池 回路 circuit シミュレータ simulator webgl',
+  },
+  {
+    id: 'oled',
+    c: '電気',
+    s: ['光学'],
+    t: '有機EL',
+    d: '有機EL の画面を分子が見えるまで拡大します',
+    ic: 'oel',
+    r: ['lcd', 'led', 'fluorescent-lamp', 'color-space'],
+    k: 'oled organic light emitting diode 有機el 有機エレクトロルミネッセンス electroluminescence 有機発光ダイオード ディスプレイ display スマートフォン テレビ 画素 ピクセル pixel サブピクセル 副画素 subpixel ペンタイル pentile ダイヤモンド配列 rgb 塗り分け 白色 woled カラーフィルター color filter トップエミッション ボトムエミッション 発光層 正孔輸送層 電子輸送層 htl eml etl 陽極 陰極 電子 electron 正孔 ホール hole 再結合 励起子 exciton エネルギー準位 homo lumo 分子 自発光 焼き付き burn-in 黒 コントラスト contrast シミュレータ simulator webgl',
   },
   {
     id: 'fluorescent-lamp',
@@ -1065,7 +1075,7 @@ const LIST = [
     t: '液晶',
     d: '液晶の分子の向きを変えて画面に絵を映します',
     ic: 'lcd',
-    r: ['polarization', 'color-space', 'analog-tv', 'fluorescent-lamp'],
+    r: ['polarization', 'color-space', 'analog-tv', 'oled'],
     k: 'lcd liquid crystal display 液晶 液晶ディスプレイ 液晶画面 液晶パネル ディスプレイ モニタ monitor テレビ スマートフォン 電卓 時計 デジタル時計 7セグメント seven segment セグメント tn ips va ねじれネマティック twisted nematic in-plane switching ネマティック nematic 5cb 分子 配向 配向膜 偏光 偏光板 polarizer 画素 ピクセル pixel サブピクセル 副画素 subpixel カラーフィルター color filter ブラックマトリクス black matrix バックライト backlight 反射板 reflector 透明電極 ito tft 薄膜トランジスタ thin film transistor アクティブマトリクス active matrix 電圧 しきい値 応答速度 視野角 コントラスト contrast 複屈折 birefringence ジョーンズ行列 jones matrix 拡大 顕微鏡 webgl',
   },
   {
