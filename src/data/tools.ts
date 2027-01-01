@@ -629,7 +629,7 @@ const LIST = [
     t: 'テルミン',
     d: '手をかざして弾く楽器を操作パネルで演奏します',
     ic: 'te',
-    r: ['fm-synth', 'violin', 'am-radio', 'crystal-oscillator'],
+    r: ['fm-synth', 'touch-panel', 'am-radio', 'crystal-oscillator'],
     k: 'theremin テルミン テレミン レフ・テルミン 電子楽器 世界最古の電子楽器 触らない 手をかざす 空中 アンテナ antenna 静電容量 capacitance コンデンサ capacitor 発振 発振回路 oscillator lc 高周波 ヘテロダイン heterodyne うなり beat 差周波 音程 pitch 音量 volume ポルタメント portamento グリッサンド glissando ビブラート vibrato rca moog etherwave 音色 伴奏 ガイド 演奏 アメイジング・グレイス amazing grace 家路 新世界より 歓喜の歌 ode to joy きらきら星 twinkle 蛍の光 auld lang syne ロンドンデリーの歌 londonderry air オーディオ audio webgl',
   },
   {
@@ -736,6 +736,16 @@ const LIST = [
     ic: 'pc',
     r: ['wire-heating', 'passive-combination', 'colorcode', 'jjy'],
     k: 'pcb 共振 コンデンサ スパイラル うずまき アンテナ インダクタンス nfc rfid spiral coil antenna inductor',
+  },
+  {
+    id: 'touch-panel',
+    c: '電子回路',
+    s: ['電気'],
+    t: 'タッチパネル',
+    d: '指の位置を検出するしくみを観察します',
+    ic: 'tpn',
+    r: ['theremin', 'lcd', 'mouse', 'i2c'],
+    k: 'touch panel touchscreen タッチパネル タッチスクリーン タッチパッド タッチセンサ タッチセンサー touch sensor 静電容量 静電容量方式 静電容量式 投影型 capacitive capacitance pcap 相互容量 mutual capacitance 自己容量 self capacitance 抵抗膜 抵抗膜方式 感圧式 resistive マルチタッチ multi-touch 2点タッチ ゴースト ghost 誤検出 電極 ito 透明電極 送信電極 受信電極 tx rx 格子 ひし形 電界 電気力線 等電位 差分法 重心 しきい値 threshold カバーガラス スマートフォン スマホ タブレット 液晶 有機el 手袋 水滴 ペン スタイラス stylus シミュレータ simulator',
   },
   {
     id: 'wire-heating',
@@ -1102,7 +1112,7 @@ const LIST = [
     t: 'マウス',
     d: '机の表面を撮って動きを読み取るしくみを観察します',
     ic: 'mus',
-    r: ['video-compression', 'image-stabilizer', 'autofocus', 'counter'],
+    r: ['video-compression', 'image-stabilizer', 'autofocus', 'touch-panel'],
     k: 'mouse マウス 光学式マウス optical mouse ボール式マウス マウスパッド センサ sensor イメージセンサ カーソル cursor dpi cpi 感度 エンコーダ encoder ロータリーエンコーダ',
   },
 

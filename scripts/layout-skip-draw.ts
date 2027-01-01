@@ -54,6 +54,7 @@ export const SKIP_DRAW = [
   'texture-filter',
   'theremin',
   'timer555',
+  'touch-panel',
   'train-signal',
   'trumpet',
   'tubular-bells',
