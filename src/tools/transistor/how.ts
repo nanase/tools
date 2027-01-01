@@ -139,21 +139,24 @@ const cross =
 const AX = { x: 26, y: 58, w: 112, h: 48, ib: 5e-4, ic: 0.09 };
 const gx = (ib: number): number => AX.x + (ib / AX.ib) * AX.w;
 const gy = (ic: number): number => AX.y - (ic / AX.ic) * AX.h;
-const sweep = Array.from({ length: 601 }, (_, k) => 0.5 + k * 0.0005).map((v) => bjt('npn', v, v - 3));
-/** ベース電流が 0.3 mA のときのコレクタ電流 [A] */
-const MARK = sweep.reduce((a, b) => (Math.abs(b.ib - 3e-4) < Math.abs(a.ib - 3e-4) ? b : a));
+const sweep = Array.from({ length: 121 }, (_, k) => 0.5 + k * 0.0025).map((v) => bjt('npn', v, v - 3));
+/** ベース電流が 0.3 mA のときのコレクタ電流 [A]。前後の点から直線で求める */
+const IB = 3e-4,
+  NEXT = sweep.findIndex((q) => q.ib >= IB),
+  [P0, P1] = [sweep[NEXT - 1], sweep[NEXT]],
+  IC = P0.ic + ((P1.ic - P0.ic) * (IB - P0.ib)) / (P1.ib - P0.ib);
 const gain =
   path('tst-hl', `M${AX.x} 6V${AX.y}H142`) +
-  path('tst-hg', `M${f(gx(MARK.ib))} ${AX.y}V${f(gy(MARK.ic))}H${AX.x}`) +
+  path('tst-hg', `M${f(gx(IB))} ${AX.y}V${f(gy(IC))}H${AX.x}`) +
   path(
     'tst-ha tst-k-draw',
-    line(sweep.filter((q, k) => q.ib <= AX.ib && k % 10 === 0).map((q): XY => [gx(q.ib), gy(q.ic)])),
+    line(sweep.filter((q) => q.ib <= AX.ib).map((q): XY => [gx(q.ib), gy(q.ic)])),
     ' pathLength="1"',
   ) +
-  `<circle class="tst-hs" cx="${f(gx(MARK.ib))}" cy="${f(gy(MARK.ic))}" r="3"/>` +
-  text(13, gy(MARK.ic) - 1, String(Math.round(MARK.ic * 1000))) +
-  text(13, gy(MARK.ic) + 9, 'mA') +
-  text(gx(MARK.ib), 69, '0.3 mA') +
+  `<circle class="tst-hs" cx="${f(gx(IB))}" cy="${f(gy(IC))}" r="3"/>` +
+  text(13, gy(IC) - 1, String(Math.round(IC * 1000))) +
+  text(13, gy(IC) + 9, 'mA') +
+  text(gx(IB), 69, '0.3 mA') +
   text(60, 12, 'コレクタ電流', 'tst-ta') +
   text(116, 81, 'ベース電流');
 
@@ -208,17 +211,17 @@ export const HOW: readonly HowStep[] = [
   {
     h: '電流が流れない状態',
     fig: svg(stop),
-    p: 'ベースに電圧がないと、エミッタの電子はベースへほとんど入れず、コレクタ電流は流れません。コレクタ側の境目には空乏層が広がります。',
+    p: 'ベースとエミッタの間に電圧がないと、電子はベースへほとんど入れず、コレクタ電流もほとんど流れません。コレクタ側の境目には空乏層が広がります。',
     anim: 4,
   },
   {
     h: '電流が流れる状態',
     fig: svg(open),
-    p: 'ベースに 0.7 V ほどの電圧をかけると、エミッタの電子がベースへ入り始めます。ベースの正孔も、一部がエミッタへ入ります。',
+    p: 'ベースとエミッタの間の電圧が 0.7 V ほどになると、多くの電子がベースへ入ります。ベースからエミッタへも、正孔が少し流れます。',
     anim: 4,
   },
   {
-    h: '薄いベースの通り抜け',
+    h: '薄いベースを通る電子',
     fig: svg(cross),
     p: 'ベースは薄いので、ほとんどの電子は正孔と結びつく前に空乏層へ届きます。空乏層の電界が、電子をコレクタへ運びます。',
     anim: 4,
@@ -226,7 +229,7 @@ export const HOW: readonly HowStep[] = [
   {
     h: '2 つの電流の比',
     fig: svg(gain),
-    p: 'エミッタへ入る正孔と、ベースで電子と結びつく正孔がベース電流になります。コレクタ電流は、その 100 倍以上です。',
+    p: `ベース電流は、エミッタへ流れる正孔と、ベースで起きる再結合の分だけです。この図では、コレクタ電流はベース電流の約 ${Math.round(IC / IB / 10) * 10} 倍です。`,
     anim: 4,
   },
   {
@@ -238,7 +241,7 @@ export const HOW: readonly HowStep[] = [
   {
     h: '増幅',
     fig: svg(amplify),
-    p: '遮断と飽和の間が活性です。ベース電流の小さな変化が、コレクタ電流の大きな変化になります。',
+    p: '遮断と飽和の間を活性領域といいます。ベース電流の小さな変化が、コレクタ電流の大きな変化になります。',
     anim: 4.5,
   },
 ];

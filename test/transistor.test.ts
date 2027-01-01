@@ -1,5 +1,5 @@
 /** トランジスタ: 特性・回路の計算・場面・入力欄の対応 */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parse } from '../src/lib/num/parse';
 import { accept, formatter, resolve, valueList } from '../src/lib/ui/param-core';
 import type { ParamDef } from '../src/lib/ui/param-def';
@@ -11,7 +11,7 @@ import { HOW } from '../src/tools/transistor/how';
 import { Inside, solveAt } from '../src/tools/transistor/inside';
 import type { Net } from '../src/tools/transistor/net';
 import { DEMO_ITEMS, KIND_ITEMS, P } from '../src/tools/transistor/params';
-import { samples } from '../src/tools/transistor/sound';
+import { Sound, samples } from '../src/tools/transistor/sound';
 
 const START = { ...S },
   POLS: readonly Pol[] = ['npn', 'pnp'];
@@ -326,4 +326,70 @@ it('しくみの図の 0.3 mA のときのコレクタ電流は、ページの�
   expect(mA).toBeGreaterThan(50);
   expect(mA).toBeLessThan(54);
   expect(Object.values(MODES)).toEqual(['遮断', '活性', '飽和']);
+});
+
+describe('音の装置', () => {
+  /** 最小限の AudioContext。resume は go の結果を返す */
+  function install(go: () => Promise<void>): void {
+    const param = {
+        value: 0,
+        setValueAtTime: vi.fn(),
+        linearRampToValueAtTime: vi.fn(),
+        cancelScheduledValues: vi.fn(),
+      },
+      node = (): unknown =>
+        new Proxy(
+          { connect: (x: unknown) => x, disconnect: vi.fn(), start: vi.fn(), stop: vi.fn() } as Record<string, unknown>,
+          {
+            get: (t, k: string) => (k in t ? t[k] : param),
+            set: () => true,
+          },
+        );
+    vi.stubGlobal(
+      'AudioContext',
+      class {
+        state = 'suspended';
+        currentTime = 0;
+        sampleRate = 48000;
+        destination = node();
+        resume = go;
+        suspend = (): Promise<void> => Promise.resolve();
+        addEventListener = vi.fn();
+        createGain = node;
+        createBufferSource = node;
+        createConstantSource = node;
+        createDynamicsCompressor = node;
+        createBuffer = (): unknown => ({ copyToChannel: vi.fn(), getChannelData: () => new Float32Array(8) });
+      },
+    );
+    vi.stubGlobal('document', { addEventListener: vi.fn(), removeEventListener: vi.fn(), hidden: false });
+    vi.stubGlobal('window', globalThis);
+  }
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+  it('再開を断られたら知らせ、止めた後なら知らせない', async () => {
+    install(() => Promise.reject(new Error('NotAllowedError')));
+    const a = new Sound(),
+      b = new Sound();
+    a.onFail = vi.fn();
+    b.onFail = vi.fn();
+    expect(a.start([0, 1, 0, -1])).toBe(true);
+    b.start([0, 1, 0, -1]);
+    b.stop();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(a.onFail).toHaveBeenCalledOnce();
+    expect(b.onFail).not.toHaveBeenCalled();
+  });
+  it('再開できれば知らせない', async () => {
+    install(() => Promise.resolve());
+    const a = new Sound();
+    a.onFail = vi.fn();
+    expect(a.start([0, 1, 0, -1])).toBe(true);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(a.onFail).not.toHaveBeenCalled();
+    expect(a.on).toBe(true);
+  });
 });

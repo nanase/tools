@@ -15,7 +15,7 @@ import { PickMenu } from '@lib/ui/pick-menu';
 import { mark } from '@lib/ui/reset';
 import { forget, store, stored } from '@lib/ui/store';
 import { storedOneOf } from '@lib/ui/stored';
-import { paint } from './bands';
+import { MODES, paint } from './bands';
 import type { Mode, Pol } from './bjt';
 import { Circuit } from './circuit';
 import { DEMOS, type DemoId, demoOf, S } from './demos';
@@ -131,6 +131,7 @@ function draw(): void {
   const { state } = scene;
   if (!state) return;
   for (const [m, el] of modes) el.classList.toggle('on', m === state.mode);
+  setText($('#tst-mode'), `${MODES[state.mode]}。`);
   setText($('#tst-x'), state.text);
 }
 const loop = frameLoop(
@@ -181,6 +182,12 @@ function play(on: boolean): void {
   pp.setAttribute('aria-label', pp.title);
 }
 pp.addEventListener('click', () => play(!playing));
+/* 開いた後に動きを減らす設定にしたら、その場で止めて落ち着いた状態を出す */
+RM.addEventListener('change', () => {
+  if (!RM.matches) return;
+  play(false);
+  scene.settle();
+});
 /** 操作の結果を見せる。止めていれば動かし、動きを減らす設定では落ち着いた状態だけを出す */
 function react(): void {
   if (!RM.matches) play(true);
@@ -194,13 +201,14 @@ function react(): void {
 /* ---------- 音 ---------- */
 const hearB = $<HTMLButtonElement>('#tst-hear'),
   sndMsg = $('#tst-snd-msg'),
+  FAILED = '音を出せませんでした。',
   audible = (): boolean => scene === circuit && circuit.demo.id === 'amp',
   wave = (): readonly number[] => circuit.loop[rows.ear.value as 'in' | 'out'];
 function hear(on: boolean): void {
   const ok = !on || snd.start(wave());
   if (!on) snd.stop();
   hearB.setAttribute('aria-pressed', String(on && ok));
-  setText(sndMsg, ok ? '' : '音を出せませんでした。');
+  setText(sndMsg, ok ? '' : FAILED);
 }
 
 /* ---------- 操作 ---------- */
@@ -263,6 +271,10 @@ hearB.addEventListener('click', () => hear(!snd.on));
 onPick($('#p-ear'), () => {
   if (!snd.on) hear(true);
 });
+snd.onFail = () => {
+  hear(false);
+  setText(sndMsg, FAILED);
+};
 autoPause(snd, { pause: () => hear(false), hidden: () => undefined });
 
 /** 図の部品 k（スイッチか指）を押した */

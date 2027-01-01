@@ -33,6 +33,8 @@ export class Sound {
   on = false;
   /** ブラウザや OS が音を止めた */
   onLost: (() => void) | null = null;
+  /** 音の装置を動かせなかった */
+  onFail: (() => void) | null = null;
   private ac: AudioContext | null = null;
   private out: GainNode | null = null;
   private now: { src: AudioBufferSourceNode; g: GainNode } | null = null;
@@ -67,7 +69,9 @@ export class Sound {
       () => {
         this.began = true;
       },
-      () => undefined,
+      () => {
+        if (this.on) this.onFail?.();
+      },
     );
     wakeOnRelease(ac);
     this.set(v);
