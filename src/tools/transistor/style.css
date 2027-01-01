@@ -1,0 +1,99 @@
+/* トランジスタのページ。--tst-off・--tst-act・--tst-sat は、遮断・活性・飽和の色（状態の表示と入力欄の塗り） */
+:root{--tst-off:#b9bfc2;--tst-act:#ffe48a;--tst-sat:#ffb48f}
+@media (--dark){:root{--tst-off:#22282b;--tst-act:#75600e;--tst-sat:#8f3d1c}}
+
+/* 図。基板の図の下に、断面の図が続く。色はテーマで変えない */
+.tst-fig{position:relative;overflow:hidden;background:#0b1016}
+.tst-over{position:absolute;left:0;top:0;display:block;width:100%;pointer-events:none}
+/* 断面の図へ広がる線より手前に出す */
+.tst-fig .cb-vb{z-index:1}
+.tst-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;color:#d3dce4;font-size:14px;line-height:1.6;text-align:center}
+.tst-msg[hidden]{display:none}
+
+/* 状態・再生と音 */
+.tst-st{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:12px 0 0;font-size:14px;color:var(--ink)}
+.tst-st[hidden],.tst-tp[hidden]{display:none}
+.tst-ms{display:flex;gap:6px}
+.tst-ms span{padding:3px 12px;border-radius:99px;color:var(--ink-3);font-size:13px;box-shadow:inset 0 0 0 1px var(--line)}
+.tst-ms .on{color:var(--ink);font-weight:700;background:var(--m);box-shadow:none}
+.tst-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px}
+.tst-ctl>#tst-hear{margin-top:12px}
+.tst-tp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:12px 0 0}
+.tst-rate{font-size:12px;color:var(--ink-3)}
+
+/* 凡例 */
+.tst-lg{display:flex;flex-wrap:wrap;gap:2px 18px;margin:12px 0 6px;font-size:13.5px;line-height:1.6;color:var(--ink-2)}
+.tst-lg [hidden]{display:none}
+.tst-lg i{display:inline-block;box-sizing:border-box;width:12px;height:12px;margin-right:6px;border-radius:50%;vertical-align:-1.5px}
+.tst-vn{white-space:nowrap}
+.tst-lg .tst-v{width:56px;height:5px;margin:0 6px;border-radius:3px;background:linear-gradient(90deg,#8796a6,#b2e84c);vertical-align:3px}
+.tst-lg .tst-v.tst-neg{background:linear-gradient(90deg,#cf8dff,#8796a6)}
+.tst-lg .tst-i{width:9px;height:9px;background:#ffcc00;box-shadow:0 0 0 1px #5a4300;vertical-align:0}
+.tst-lg .tst-e{background:#2f9fc6}
+.tst-lg .tst-h{border:2.5px solid #dd7429}
+.tst-lg .tst-n{border-radius:3px;background:#87919a}
+.tst-lg .tst-f{border:1.5px solid var(--ink-2)}
+
+/* ベース側の電源電圧の欄。背景を状態の色で塗り、今の値は三角の印で示す */
+.tst-tab .prow.num{--fw:min(46%,440px)}
+@media (max-width:600px){.tst-tab .prow.num{grid-template-columns:var(--sw) minmax(0,1fr) var(--uw) 24px;grid-template-areas:"sym name name rst" ". val unit unit" ". sub sub sub";row-gap:4px}}
+.prow:not(.off) .tst-sc{background-image:var(--tst-band)}
+.tst-sc :is(.sc-f,.sc-p){display:none}
+/* 端に近い値の印が「‹」「›」に隠れないようにする */
+.tst-sc .sc-c{z-index:2}
+
+/* グラフ */
+.tst-two{display:grid;gap:18px 16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.tst-two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tst-plot{height:250px}
+.tst-plot canvas{display:block;width:100%;height:100%}
+.tst-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;color:var(--ink-2);font-size:13px}
+.tst-key:empty{display:none}
+.tst-key i{display:inline-block;width:18px;height:3px;margin-right:6px;border-radius:2px;vertical-align:4px;background:var(--c)}
+
+/* しくみの図（how.ts） */
+.tst-how{--e:#2f9fc6;--h:#dd7429;--a:#b98500}
+@media (--dark){.tst-how{--a:#ffd23f}}
+.tst-how svg{max-width:228px}
+.tst-how .tst-he{fill:var(--e)}
+.tst-how .tst-hh{fill:var(--screen);stroke:var(--h);stroke-width:1.6}
+.tst-how .tst-hi{fill:#87919a}
+.tst-how .tst-hm{fill:none;stroke:#fff;stroke-width:1.3;stroke-linecap:round}
+.tst-how .tst-hp{stroke:var(--h)}
+.tst-how .tst-hw{fill:color-mix(in srgb,var(--h) 22%,var(--screen))}
+.tst-how .tst-hn{fill:color-mix(in srgb,var(--e) 22%,var(--screen))}
+.tst-how .tst-hz{fill:color-mix(in srgb,var(--ink) 9%,var(--screen))}
+.tst-how .tst-hq{fill:none;stroke:#b79a55;stroke-width:5}
+.tst-how :is(.tst-hl,.tst-hg,.tst-ha,.tst-hc2,.tst-hv,.tst-hr){fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.tst-how .tst-hg{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:2.5 2.5}
+.tst-how .tst-hk{stroke-width:3}
+.tst-how .tst-hs{fill:var(--ink-2)}
+.tst-how .tst-hb{fill:color-mix(in srgb,var(--a) 45%,var(--screen))}
+.tst-how .tst-ha{stroke:var(--a);stroke-width:2.2}
+.tst-how .tst-hc2{stroke:var(--e);stroke-width:2.2}
+.tst-how .tst-ht{fill:var(--ink);font:600 9.5px var(--sans);text-anchor:middle}
+.tst-how :is(.tst-hd,.tst-tb){fill:color-mix(in srgb,var(--e) 72%,var(--ink))}
+.tst-how .tst-hc{fill:color-mix(in srgb,var(--h) 72%,var(--ink))}
+.tst-how .tst-ta{fill:color-mix(in srgb,var(--a) 72%,var(--ink))}
+/* 止まった絵が終わりの姿なので、keyframes には始まりだけを書く */
+.tst-k-show{--how-k:tst-k-show;--how-e:var(--how-eml)}
+.tst-k-wide{transform-origin:69px 35px;--how-k:tst-k-wide}
+.tst-k-thin{transform-origin:50px 35px;--how-k:tst-k-thin;--how-e:linear(0,0 8%,1 35%,1)}
+.tst-k-back{--how-k:tst-k-back}
+.tst-k-in{--how-k:tst-k-in;--how-e:linear(0,0 25%,1 70%,1)}
+.tst-k-out{--how-k:tst-k-out;--how-e:linear(0,0 25%,1 70%,1)}
+.tst-k-pass{--how-k:tst-k-pass;--how-e:linear(0,1 70%,1)}
+.tst-k-gone{opacity:0;--how-k:tst-k-gone}
+.tst-k-gone2{opacity:0;--how-k:tst-k-gone2}
+.tst-k-draw{stroke-dasharray:1;--how-k:tst-k-draw}
+.tst-k-draw2{stroke-dasharray:1;--how-k:tst-k-draw;--how-e:var(--how-eml)}
+@keyframes tst-k-show{from{opacity:0}}
+@keyframes tst-k-wide{from{transform:scaleX(.5)}}
+@keyframes tst-k-thin{from{transform:scaleX(2.8)}}
+@keyframes tst-k-back{from{transform:translateX(-10px)}}
+@keyframes tst-k-in{from{transform:translateX(-22px)}}
+@keyframes tst-k-out{from{transform:translateX(20px)}}
+@keyframes tst-k-pass{from{transform:translateX(-64px)}}
+@keyframes tst-k-gone{0%{opacity:1;transform:translateX(-20px)}45%{opacity:1;transform:none}60%{opacity:0}}
+@keyframes tst-k-gone2{0%,45%{opacity:1}60%{opacity:0}}
+@keyframes tst-k-draw{from{stroke-dashoffset:1}}
