@@ -65,7 +65,7 @@ const LIST = [
     t: 'タイマIC 555',
     d: 'タイマIC555の応用回路を動かして波形と電流の流れを見ます',
     ic: 'sq',
-    r: ['led', 'colorcode', 'oscilloscope', 'crystal-oscillator'],
+    r: ['transistor', 'colorcode', 'oscilloscope', 'crystal-oscillator'],
     k: 'ne555 発振 非安定 単安定 双安定 マルチバイブレータ シュミットトリガ pwm vco cds timer シミュレータ simulator',
   },
   {
@@ -95,6 +95,16 @@ const LIST = [
     ic: 'dio',
     r: ['led', 'ac-adapter', 'am-radio', 'passive-combination'],
     k: 'diode ダイオード 半導体 semiconductor 整流 整流用 rectifier 整流器 pn接合 pn junction p型 n型 電子 electron 正孔 ホール hole 空乏層 depletion layer 順方向 逆方向 forward reverse bias バイアス 順電圧 vf 逆電圧 降伏 ブレークダウン breakdown ツェナー zener 定電圧ダイオード ショットキー schottky バリア barrier フォトダイオード photodiode 可変容量ダイオード バリキャップ varicap varactor バラクタ 静電容量 capacitance 同調 選局 ブリッジ整流 bridge 全波整流 平滑 コンデンサ capacitor リプル ripple 逆接続 保護 リレー relay コイル 逆起電力 サージ surge フライバック flyback 還流ダイオード freewheel クリッパ clipper リミッタ limiter 照度 明るさ センサ 1n4007 1n5819 1n4733 特性曲線 電圧電流特性 iv curve 回路 circuit シミュレータ simulator 3d 立体 webgl',
+  },
+  {
+    id: 'transistor',
+    c: '電子回路',
+    s: ['電気'],
+    t: 'トランジスタ',
+    d: 'スイッチや増幅に使われるトランジスタの内部を見ます',
+    ic: 'tst',
+    r: ['diode', 'timer555', 'relay-logic', 'passive-combination'],
+    k: 'transistor バイポーラトランジスタ bipolar bjt npn pnp エミッタ emitter ベース base コレクタ collector 半導体 semiconductor 電子 electron 正孔 ホール hole 空乏層 増幅 amplifier 増幅率 hfe スイッチ switch 遮断 活性 飽和 cutoff active saturation ダーリントン darlington 無安定マルチバイブレータ multivibrator 負荷線 load line バイアス bias cds 光センサ 2n2222 pn2222a pn2907a 回路 circuit シミュレータ simulator 3d 立体 webgl',
   },
   {
     id: 'pid',
@@ -800,7 +810,7 @@ const LIST = [
     t: 'リレー回路',
     d: 'リレーの接点で組んだ論理回路を動かします',
     ic: 'rl',
-    r: ['logic-gates', 'karnaugh', 'timer555', 'pid'],
+    r: ['logic-gates', 'karnaugh', 'timer555', 'transistor'],
     k: 'relay リレー 継電器 電磁リレー 接点 a 接点 b 接点 c 接点 メーク ブレーク 切替接点 コイル 接極子 チャタリング 動作時間 復帰時間 リレー回路 リレー論理 シーケンス制御 シーケンス回路 ラダー図 ladder 展開接続図 自己保持 インターロック ブザー 3 路スイッチ 階段 照明 論理回路 and or not nand nor xor 半加算器 全加算器 マルチプレクサ デコーダ パリティ 多数決 t フリップフロップ シャノン shannon 交換機',
   },
   {

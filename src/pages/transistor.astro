@@ -1,0 +1,96 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import CircuitBoard from '@components/CircuitBoard.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/transistor/style.css';
+import { MODES } from '../tools/transistor/bands';
+import { HOW } from '../tools/transistor/how';
+import { DEMO_ITEMS, KIND_ITEMS, P } from '../tools/transistor/params';
+import Theory from '../tools/transistor/Theory.astro';
+
+const playIcon =
+  '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg>';
+---
+<ToolLayout id="transistor" note="電子と正孔の大きさ・速さや層の厚さは実際と異なります。電流は npn 型を PN2222A、pnp 型を PN2907A の特性で計算しています。">
+  <Fragment slot="desc">スイッチや増幅に使われるトランジスタの内部を見ます。</Fragment>
+
+  <div class="tgrid" id="transistor">
+    <Panel hid="hd-fig" title="部品と回路" fixed>
+      <div slot="aux" class="cb-bar">
+        <Seg id="tst-scene" label="場面" nosave choices={[['in', '中を見る'], ['ci', '回路例']]} value="in" />
+        <PickMenu id="tst-kind" label="トランジスタの型" text="npn 型" items={KIND_ITEMS} value="npn" />
+        <PickMenu id="tst-demo" label="回路例" items={DEMO_ITEMS} value="sw" />
+      </div>
+      <div class="tst-fig edge edge-t" id="tst-fig">
+        <CircuitBoard id="tst-rig" label="回路図。配線の色は電圧、黄色い粒は電流を表します。"><p class="tst-msg" id="tst-msg" hidden></p></CircuitBoard>
+        <canvas class="tst-over" id="tst-cv" aria-hidden="true"></canvas>
+      </div>
+      <div class="tst-st" id="tst-st">
+        <span class="tst-ms">{Object.entries(MODES).map(([m, name]) => <span id={`tst-m-${m}`} style={`--m:var(--tst-${m})`}>{name}</span>)}</span>
+        <b id="tst-x"></b>
+      </div>
+      <div class="tst-ctl">
+        <div class="tst-tp" id="tst-tp" hidden>
+          <button type="button" class="tp-pp on" id="tst-pp" title="一時停止" aria-label="一時停止" set:html={playIcon} />
+          <span class="tst-rate" id="tst-rate"></span>
+        </div>
+        <LedToggle id="tst-hear" label="音" hidden />
+      </div>
+      <p class="msg er snd-msg" id="tst-snd-msg" aria-live="polite"></p>
+      <p class="tst-lg" id="tst-lg">
+        <span class="tst-vn">電圧 <span id="tst-v0"></span><i class="tst-v"></i><span id="tst-v1"></span></span>
+        <span><i class="tst-i"></i>電流（粒の速さで大きさを表示）</span>
+        <span data-in="all"><i class="tst-e"></i>電子</span>
+        <span data-in="all"><i class="tst-h"></i>正孔</span>
+        <span data-in="all"><i class="tst-n"></i>動けないイオン</span>
+        <span data-in="thick">ベースの厚さは 20 倍より薄く表示</span>
+        <span data-in="all"><i class="tst-f"></i>再結合</span>
+      </p>
+      <div class="ptab tst-tab">
+        <ParamRow d={P.vb} />
+        <ChoiceRow k="w" name="ベースの厚さ" choices={[['1', '標準'], ['20', '20 倍']]} value="1" />
+        <ChoiceRow k="pol" name="トランジスタの型" choices={[['npn', 'npn 型'], ['pnp', 'pnp 型']]} value="npn" />
+        <ChoiceRow k="sw" name="スイッチ" choices={[['0', 'オフ'], ['1', 'オン']]} value="1" />
+        <ParamRow d={P.lux} />
+        <ChoiceRow k="touch" name="指" choices={[['0', '離す'], ['1', '触れる']]} value="1" />
+        <ChoiceRow k="two" name="トランジスタの数" choices={[['1', '1 個'], ['2', '2 個']]} value="2" />
+        <ParamRow d={P.cap} />
+        <ParamRow d={P.amp} />
+        <ParamRow d={P.rb} />
+        <ChoiceRow k="ear" name="再生する音" choices={[['in', '入力信号'], ['out', '出力信号']]} value="out" />
+      </div>
+    </Panel>
+
+    <div class="tst-two" id="tst-two">
+      <Panel hid="hd-c1" title="ベース電流とコレクタ電流">
+        <div class="scope tst-plot"><canvas id="tst-c1" role="img" aria-label="ベース電流とコレクタ電流のグラフ"></canvas></div>
+        <p class="tst-key" id="tst-k1"></p>
+      </Panel>
+      <Panel hid="hd-c2" title="コレクタ・エミッタ間電圧とコレクタ電流">
+        <div class="scope tst-plot"><canvas id="tst-c2" role="img" aria-label="コレクタ・エミッタ間電圧とコレクタ電流のグラフ"></canvas></div>
+        <p class="tst-key" id="tst-k2"></p>
+      </Panel>
+    </div>
+
+    <Panel hid="hd-how" title="しくみ" class="tst-how">
+      <HowSteps steps={HOW} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/transistor/client';
+    </script>
+  </Fragment>
+</ToolLayout>

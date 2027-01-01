@@ -107,7 +107,7 @@ export class Net {
   }
 }
 /** 連立一次方程式を掃き出し法で解く。m の各行の最後の列が右辺で、m は書き換える */
-function solve(m: number[][]): number[] {
+export function solve(m: number[][]): number[] {
   const n = m.length;
   for (let a = 0; a < n; a++) {
     let p = a;

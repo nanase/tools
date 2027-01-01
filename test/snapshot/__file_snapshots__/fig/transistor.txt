@@ -1,0 +1,861 @@
+## off
+ops 5684  steps 578d482e7513  all 9622c1609919
+  lineTo×1646 fillStyle=×702 globalAlpha=×612 fillRect×500 beginPath×413 fill×315 roundRect×295 drawImage×223 lineWidth=×106 strokeStyle=×104 font=×98 stroke×96 lineJoin=×94 fillText×90 textAlign=×90 textBaseline=×90 addColorStop×42 arcTo×32 moveTo×22 closePath×16 createLinearGradient×14 arc×12 strokeText×12 measureText×8 clip×6 createRadialGradient×6 rect×6 restore×6 save×6 translate×6 height=×4 scale×4 setLineDash×4 width=×4
+return [
+  {
+    charts: [
+      [
+        "ベース電流とコレクタ電流",
+        []
+      ],
+      [
+        "コレクタ・エミッタ間電圧とコレクタ電流",
+        [
+          ["ベース電流ごとの出力特性", "--ch2"],
+          ["電球の負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 570,
+    lit: {
+      fil: 2.6750001e-17,
+      fil-glass: 2.00625008e-17
+    },
+    off: [],
+    rate: "",
+    state: {
+      mode: "off",
+      text: "コレクタ電流が流れない"
+    },
+    texts: {
+      cell: "6.0 V",
+      ib: "0 mA",
+      ic: "0 mA",
+      src: "0.00 V",
+      vb: "0.00 V"
+    }
+  },
+  {
+    charts: [
+      [
+        "ベース電流とコレクタ電流",
+        []
+      ],
+      [
+        "コレクタ・エミッタ間電圧とコレクタ電流",
+        [
+          ["ベース電流ごとの出力特性", "--ch2"],
+          ["電球の負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 550,
+    lit: {
+      fil: 2.6750001e-17,
+      fil-glass: 2.00625008e-17
+    },
+    off: [],
+    rate: "",
+    state: {
+      mode: "off",
+      text: "コレクタ電流が流れない"
+    },
+    texts: {
+      cell: "6.0 V",
+      ib: "0 mA",
+      ic: "0 mA",
+      src: "0.00 V",
+      vb: "0.00 V"
+    }
+  }
+]
+
+## active
+ops 5659  steps 083d5c462e07  all 28594573b91f
+  lineTo×1646 fillStyle=×690 globalAlpha=×614 fillRect×490 beginPath×407 fill×311 roundRect×295 drawImage×276 lineWidth=×104 strokeStyle=×102 font=×98 lineJoin=×94 stroke×94 fillText×90 textAlign=×90 textBaseline=×90 arcTo×32 addColorStop×28 moveTo×22 closePath×16 createLinearGradient×14 strokeText×12 measureText×8 arc×6 clip×6 rect×6 restore×6 save×6 setLineDash×4 translate×2
+return [
+  {
+    charts: [
+      [
+        "ベース電流とコレクタ電流",
+        []
+      ],
+      [
+        "コレクタ・エミッタ間電圧とコレクタ電流",
+        [
+          ["ベース電流ごとの出力特性", "--ch2"],
+          ["電球の負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 570,
+    lit: {
+      fil: 0.423123426,
+      fil-glass: 0.31734257
+    },
+    off: [],
+    rate: "",
+    state: {
+      mode: "act",
+      text: "コレクタ電流はベース電流の 175 倍"
+    },
+    texts: {
+      cell: "6.0 V",
+      ib: "0.29 mA",
+      ic: "51.6 mA",
+      src: "1.40 V",
+      vb: "0.75 V"
+    }
+  },
+  {
+    charts: [
+      [
+        "ベース電流とコレクタ電流",
+        []
+      ],
+      [
+        "コレクタ・エミッタ間電圧とコレクタ電流",
+        [
+          ["ベース電流ごとの出力特性", "--ch2"],
+          ["電球の負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 550,
+    lit: {
+      fil: 0.423123426,
+      fil-glass: 0.31734257
+    },
+    off: [],
+    rate: "",
+    state: {
+      mode: "act",
+      text: "コレクタ電流はベース電流の 175 倍"
+    },
+    texts: {
+      cell: "6.0 V",
+      ib: "0.29 mA",
+      ic: "51.6 mA",
+      src: "1.40 V",
+      vb: "0.75 V"
+    }
+  }
+]
+
+## saturated
+ops 5681  steps b646fafa4050  all 1af6b123c9c9
+  lineTo×1646 fillStyle=×686 globalAlpha=×613 fillRect×490 beginPath×406 drawImage×316 fill×309 roundRect×293 lineWidth=×105 strokeStyle=×103 stroke×95 font=×94 lineJoin=×94 fillText×88 textAlign=×88 textBaseline=×88 arcTo×32 addColorStop×28 moveTo×22 closePath×16 createLinearGradient×14 strokeText×12 arc×7 clip×6 measureText×6 rect×6 restore×6 save×6 setLineDash×4 translate×2
+return [
+  {
+    charts: [
+      [
+        "ベース電流とコレクタ電流",
+        []
+      ],
+      [
+        "コレクタ・エミッタ間電圧とコレクタ電流",
+        [
+          ["ベース電流ごとの出力特性", "--ch2"],
+          ["電球の負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 570,
+    lit: {
+      fil: 0.956535468,
+      fil-glass: 0.717401601
+    },
+    off: [],
+    rate: "",
+    state: {
+      mode: "sat",
+      text: "コレクタ電流はベース電流の 50 倍でほぼ上限"
+    },
+    texts: {
+      cell: "6.0 V",
+      ib: "1.92 mA",
+      ic: "96.6 mA",
+      src: "5.00 V",
+      vb: "0.77 V"
+    }
+  },
+  {
+    charts: [
+      [
+        "ベース電流とコレクタ電流",
+        []
+      ],
+      [
+        "コレクタ・エミッタ間電圧とコレクタ電流",
+        [
+          ["ベース電流ごとの出力特性", "--ch2"],
+          ["電球の負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 550,
+    lit: {
+      fil: 0.956535468,
+      fil-glass: 0.717401601
+    },
+    off: [],
+    rate: "",
+    state: {
+      mode: "sat",
+      text: "コレクタ電流はベース電流の 50 倍でほぼ上限"
+    },
+    texts: {
+      cell: "6.0 V",
+      ib: "1.92 mA",
+      ic: "96.6 mA",
+      src: "5.00 V",
+      vb: "0.77 V"
+    }
+  }
+]
+
+## pnp
+ops 5527  steps 132fb035f2d4  all a36247af1073
+  lineTo×1646 fillStyle=×688 globalAlpha=×615 beginPath×407 fillRect×369 fill×311 roundRect×295 drawImage×282 lineWidth=×102 strokeStyle=×100 font=×96 stroke×94 lineJoin=×92 fillText×88 textAlign=×88 textBaseline=×88 arcTo×32 addColorStop×28 moveTo×22 closePath×16 createLinearGradient×14 strokeText×10 measureText×8 arc×6 clip×6 rect×6 restore×6 save×6 setLineDash×4 translate×2
+return [
+  {
+    charts: [
+      [
+        "ベース電流とコレクタ電流",
+        []
+      ],
+      [
+        "コレクタ・エミッタ間電圧とコレクタ電流",
+        [
+          ["ベース電流ごとの出力特性", "--ch2"],
+          ["電球の負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 570,
+    lit: {
+      fil: 0.484125773,
+      fil-glass: 0.36309433
+    },
+    off: [],
+    rate: "",
+    state: {
+      mode: "act",
+      text: "コレクタ電流はベース電流の 221 倍"
+    },
+    texts: {
+      cell: "−6.0 V",
+      ib: "0.26 mA",
+      ic: "57.2 mA",
+      src: "−1.40 V",
+      vb: "−0.83 V"
+    }
+  },
+  {
+    charts: [
+      [
+        "ベース電流とコレクタ電流",
+        []
+      ],
+      [
+        "コレクタ・エミッタ間電圧とコレクタ電流",
+        [
+          ["ベース電流ごとの出力特性", "--ch2"],
+          ["電球の負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 550,
+    lit: {
+      fil: 0.484125773,
+      fil-glass: 0.36309433
+    },
+    off: [],
+    rate: "",
+    state: {
+      mode: "act",
+      text: "コレクタ電流はベース電流の 221 倍"
+    },
+    texts: {
+      cell: "−6.0 V",
+      ib: "0.26 mA",
+      ic: "57.2 mA",
+      src: "−1.40 V",
+      vb: "−0.83 V"
+    }
+  }
+]
+
+## thick
+ops 5432  steps 612db57544af  all 01d821930be9
+  lineTo×1646 fillStyle=×678 globalAlpha=×619 fillRect×417 beginPath×407 fill×311 roundRect×295 drawImage×225 stroke×94 lineWidth=×92 strokeStyle=×90 font=×86 lineJoin=×82 fillText×78 textAlign=×78 textBaseline=×78 arcTo×32 addColorStop×28 moveTo×22 closePath×16 createLinearGradient×14 measureText×8 arc×6 clip×6 rect×6 restore×6 save×6 setLineDash×4 translate×2
+return [
+  {
+    charts: [
+      [
+        "ベース電流とコレクタ電流",
+        []
+      ],
+      [
+        "コレクタ・エミッタ間電圧とコレクタ電流",
+        [
+          ["ベース電流ごとの出力特性", "--ch2"],
+          ["電球の負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 570,
+    lit: {
+      fil: 0.0026153966,
+      fil-glass: 0.00196154745
+    },
+    off: [],
+    rate: "",
+    state: {
+      mode: "act",
+      text: "コレクタ電流はベース電流の 3.4 倍"
+    },
+    texts: {
+      cell: "6.0 V",
+      ib: "0.31 mA",
+      ic: "1.03 mA",
+      src: "1.40 V",
+      vb: "0.73 V"
+    }
+  },
+  {
+    charts: [
+      [
+        "ベース電流とコレクタ電流",
+        []
+      ],
+      [
+        "コレクタ・エミッタ間電圧とコレクタ電流",
+        [
+          ["ベース電流ごとの出力特性", "--ch2"],
+          ["電球の負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 550,
+    lit: {
+      fil: 0.0026153966,
+      fil-glass: 0.00196154745
+    },
+    off: [],
+    rate: "",
+    state: {
+      mode: "act",
+      text: "コレクタ電流はベース電流の 3.4 倍"
+    },
+    texts: {
+      cell: "6.0 V",
+      ib: "0.31 mA",
+      ic: "1.03 mA",
+      src: "1.40 V",
+      vb: "0.73 V"
+    }
+  }
+]
+
+## switch
+ops 3284  steps a298c70c9f2c  all 35e3fa96ba2b
+  lineTo×2582 lineWidth=×82 strokeStyle=×82 lineJoin=×80 beginPath×74 stroke×70 fillStyle=×58 fillText×56 font=×56 textAlign=×56 textBaseline=×56 strokeText×12 clip×4 rect×4 restore×4 save×4 arc×2 fill×2
+return [
+  {
+    charts: [
+      [
+        "ベース電圧とコレクタ電圧",
+        [
+          ["ベース", "--ch2"],
+          ["コレクタ", "--ch1"]
+        ]
+      ],
+      [
+        "コレクタ・エミッタ間電圧とコレクタ電流",
+        [
+          ["ベース電流ごとの出力特性", "--ch2"],
+          ["負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 420,
+    lit: {
+      fil: 0.962019469,
+      fil-glass: 0.721514602
+    },
+    off: ["sw0"],
+    rate: "",
+    state: {
+      mode: "sat",
+      text: "コレクタ電流はベース電流の 19 倍でほぼ上限"
+    },
+    texts: {
+      ib: "5.19 mA",
+      ic: "97.1 mA",
+      src: "6.0 V"
+    }
+  },
+  {
+    charts: [
+      [
+        "ベース電圧とコレクタ電圧",
+        [
+          ["ベース", "--ch2"],
+          ["コレクタ", "--ch1"]
+        ]
+      ],
+      [
+        "コレクタ・エミッタ間電圧とコレクタ電流",
+        [
+          ["ベース電流ごとの出力特性", "--ch2"],
+          ["負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 306,
+    lit: {
+      fil: 0.962019469,
+      fil-glass: 0.721514602
+    },
+    off: ["sw0"],
+    rate: "",
+    state: {
+      mode: "sat",
+      text: "コレクタ電流はベース電流の 19 倍でほぼ上限"
+    },
+    texts: {
+      ib: "5.19 mA",
+      ic: "97.1 mA",
+      src: "6.0 V"
+    }
+  }
+]
+
+## switch-pnp
+ops 3266  steps f225f0d7db0f  all c4c652aeb21a
+  lineTo×2582 lineWidth=×80 strokeStyle=×80 lineJoin=×78 beginPath×74 stroke×70 fillStyle=×56 fillText×54 font=×54 textAlign=×54 textBaseline=×54 strokeText×10 clip×4 rect×4 restore×4 save×4 arc×2 fill×2
+return [
+  {
+    charts: [
+      [
+        "ベース電圧とコレクタ電圧",
+        [
+          ["ベース", "--ch2"],
+          ["コレクタ", "--ch1"]
+        ]
+      ],
+      [
+        "コレクタ・エミッタ間電圧とコレクタ電流",
+        [
+          ["ベース電流ごとの出力特性", "--ch2"],
+          ["負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 420,
+    lit: {
+      fil: 1.53527208e-9,
+      fil-glass: 1.15145406e-9
+    },
+    off: ["sw1"],
+    rate: "",
+    state: {
+      mode: "off",
+      text: "コレクタ電流が流れない"
+    },
+    texts: {
+      ib: "0 mA",
+      ic: "0 mA",
+      src: "6.0 V"
+    }
+  },
+  {
+    charts: [
+      [
+        "ベース電圧とコレクタ電圧",
+        [
+          ["ベース", "--ch2"],
+          ["コレクタ", "--ch1"]
+        ]
+      ],
+      [
+        "コレクタ・エミッタ間電圧とコレクタ電流",
+        [
+          ["ベース電流ごとの出力特性", "--ch2"],
+          ["負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 306,
+    lit: {
+      fil: 1.53527208e-9,
+      fil-glass: 1.15145406e-9
+    },
+    off: ["sw1"],
+    rate: "",
+    state: {
+      mode: "off",
+      text: "コレクタ電流が流れない"
+    },
+    texts: {
+      ib: "0 mA",
+      ic: "0 mA",
+      src: "6.0 V"
+    }
+  }
+]
+
+## dark
+ops 2816  steps e71297e2a3ca  all 43791080e1c6
+  lineTo×2210 lineWidth=×70 strokeStyle=×70 lineJoin=×68 beginPath×66 stroke×62 fillStyle=×50 fillText×48 font=×48 textAlign=×48 textBaseline=×48 strokeText×8 clip×4 rect×4 restore×4 save×4 arc×2 fill×2
+return [
+  {
+    charts: [
+      [
+        "ベース電圧とコレクタ電圧",
+        [
+          ["ベース", "--ch2"],
+          ["コレクタ", "--ch1"]
+        ]
+      ],
+      [
+        "コレクタ・エミッタ間電圧とコレクタ電流",
+        [
+          ["ベース電流ごとの出力特性", "--ch2"],
+          ["負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 420,
+    lit: {
+      fil-glass: 0,
+      led: 1
+    },
+    off: ["sw0"],
+    rate: "",
+    state: {
+      mode: "act",
+      text: "コレクタ電流はベース電流の 175 倍"
+    },
+    texts: {
+      ib: "59 µA",
+      ic: "10.3 mA",
+      src: "4.5 V"
+    }
+  },
+  {
+    charts: [
+      [
+        "ベース電圧とコレクタ電圧",
+        [
+          ["ベース", "--ch2"],
+          ["コレクタ", "--ch1"]
+        ]
+      ],
+      [
+        "コレクタ・エミッタ間電圧とコレクタ電流",
+        [
+          ["ベース電流ごとの出力特性", "--ch2"],
+          ["負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 306,
+    lit: {
+      fil-glass: 0,
+      led: 1
+    },
+    off: ["sw0"],
+    rate: "",
+    state: {
+      mode: "act",
+      text: "コレクタ電流はベース電流の 175 倍"
+    },
+    texts: {
+      ib: "59 µA",
+      ic: "10.3 mA",
+      src: "4.5 V"
+    }
+  }
+]
+
+## touch
+ops 2558  steps 2646cfb57987  all 1b6f75cfba75
+  lineTo×2020 lineWidth=×62 strokeStyle=×62 beginPath×60 lineJoin=×60 stroke×56 fillStyle=×44 fillText×42 font=×42 textAlign=×42 textBaseline=×42 strokeText×6 clip×4 rect×4 restore×4 save×4 arc×2 fill×2
+return [
+  {
+    charts: [
+      [
+        "ベース電圧とコレクタ電圧",
+        [
+          ["ベース", "--ch2"],
+          ["コレクタ", "--ch1"]
+        ]
+      ],
+      [
+        "コレクタ・エミッタ間電圧とコレクタ電流",
+        [
+          ["2 個目のベース電流ごとの出力特性", "--ch2"],
+          ["負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 420,
+    lit: {
+      fil-glass: 0,
+      led: 1
+    },
+    off: ["sw0"],
+    rate: "",
+    state: {
+      mode: "act",
+      text: "LED の電流は指を流れる電流の 2352 倍"
+    },
+    texts: {
+      ib: "4.3 µA",
+      ic: "10.1 mA",
+      src: "6.0 V"
+    }
+  },
+  {
+    charts: [
+      [
+        "ベース電圧とコレクタ電圧",
+        [
+          ["ベース", "--ch2"],
+          ["コレクタ", "--ch1"]
+        ]
+      ],
+      [
+        "コレクタ・エミッタ間電圧とコレクタ電流",
+        [
+          ["2 個目のベース電流ごとの出力特性", "--ch2"],
+          ["負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 306,
+    lit: {
+      fil-glass: 0,
+      led: 1
+    },
+    off: ["sw0"],
+    rate: "",
+    state: {
+      mode: "act",
+      text: "LED の電流は指を流れる電流の 2352 倍"
+    },
+    texts: {
+      ib: "4.3 µA",
+      ic: "10.1 mA",
+      src: "6.0 V"
+    }
+  }
+]
+
+## touch-one
+ops 2558  steps 2646cfb57987  all f3ba46e63094
+  lineTo×2020 lineWidth=×62 strokeStyle=×62 beginPath×60 lineJoin=×60 stroke×56 fillStyle=×44 fillText×42 font=×42 textAlign=×42 textBaseline=×42 strokeText×6 clip×4 rect×4 restore×4 save×4 arc×2 fill×2
+return [
+  {
+    charts: [
+      [
+        "ベース電圧とコレクタ電圧",
+        [
+          ["ベース", "--ch2"],
+          ["コレクタ", "--ch1"]
+        ]
+      ],
+      [
+        "コレクタ・エミッタ間電圧とコレクタ電流",
+        [
+          ["ベース電流ごとの出力特性", "--ch2"],
+          ["負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 420,
+    lit: {
+      fil-glass: 0,
+      led: 0.220926549
+    },
+    off: ["sw0"],
+    rate: "",
+    state: {
+      mode: "act",
+      text: "LED の電流は指を流れる電流の 149 倍"
+    },
+    texts: {
+      ib: "4.9 µA",
+      ic: "0.73 mA",
+      src: "6.0 V"
+    }
+  },
+  {
+    charts: [
+      [
+        "ベース電圧とコレクタ電圧",
+        [
+          ["ベース", "--ch2"],
+          ["コレクタ", "--ch1"]
+        ]
+      ],
+      [
+        "コレクタ・エミッタ間電圧とコレクタ電流",
+        [
+          ["ベース電流ごとの出力特性", "--ch2"],
+          ["負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 306,
+    lit: {
+      fil-glass: 0,
+      led: 0.220926549
+    },
+    off: ["sw0"],
+    rate: "",
+    state: {
+      mode: "act",
+      text: "LED の電流は指を流れる電流の 149 倍"
+    },
+    texts: {
+      ib: "4.9 µA",
+      ic: "0.73 mA",
+      src: "6.0 V"
+    }
+  }
+]
+
+## blink
+ops 9468  steps 02b27a9ec581  all d89a4034b655
+  lineTo×8940 lineWidth=×60 strokeStyle=×60 lineJoin=×56 beginPath×54 stroke×50 fillStyle=×46 fillText×42 font=×42 textAlign=×42 textBaseline=×42 strokeText×10 arc×4 clip×4 fill×4 rect×4 restore×4 save×4
+return [
+  {
+    charts: [
+      [
+        "左のトランジスタのベース電圧とコレクタ電圧",
+        [
+          ["ベース", "--ch2"],
+          ["コレクタ", "--ch1"]
+        ]
+      ],
+      [
+        "コレクタ・エミッタ間電圧とコレクタ電流",
+        [
+          ["ベース電流ごとの出力特性", "--ch2"],
+          ["負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 420,
+    lit: {
+      fil-glass: 0,
+      led1: 0.00847169503,
+      led2: 1
+    },
+    off: ["sw0"],
+    rate: "",
+    state: null,
+    texts: {
+      cap: "22 µF",
+      src: "4.5 V"
+    }
+  },
+  {
+    charts: [
+      [
+        "左のトランジスタのベース電圧とコレクタ電圧",
+        [
+          ["ベース", "--ch2"],
+          ["コレクタ", "--ch1"]
+        ]
+      ],
+      [
+        "コレクタ・エミッタ間電圧とコレクタ電流",
+        [
+          ["ベース電流ごとの出力特性", "--ch2"],
+          ["負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 306,
+    lit: {
+      fil-glass: 0,
+      led1: 0.00919914415,
+      led2: 1
+    },
+    off: ["sw0"],
+    rate: "",
+    state: null,
+    texts: {
+      cap: "22 µF",
+      src: "4.5 V"
+    }
+  }
+]
+
+## amp
+ops 3008  steps 559fd55b6e89  all 9441086720a4
+  lineTo×2350 strokeStyle=×82 lineWidth=×78 beginPath×74 lineJoin=×74 stroke×70 fillStyle=×50 fillText×48 font=×48 textAlign=×48 textBaseline=×48 strokeText×12 ellipse×6 clip×4 rect×4 restore×4 save×4 arc×2 fill×2
+return [
+  {
+    charts: [
+      [
+        "入力電圧と出力電圧",
+        [
+          ["入力", "--ch2"],
+          ["出力", "--ch1"]
+        ]
+      ],
+      [
+        "コレクタ・エミッタ間電圧とコレクタ電流",
+        [
+          ["ベース電流ごとの出力特性", "--ch2"],
+          ["負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 420,
+    lit: {
+      fil-glass: 0
+    },
+    off: ["sw0"],
+    rate: "実際の 1/1000 の速さ",
+    state: null,
+    texts: {
+      sig: "30 mV",
+      src: "6.0 V"
+    }
+  },
+  {
+    charts: [
+      [
+        "入力電圧と出力電圧",
+        [
+          ["入力", "--ch2"],
+          ["出力", "--ch1"]
+        ]
+      ],
+      [
+        "コレクタ・エミッタ間電圧とコレクタ電流",
+        [
+          ["ベース電流ごとの出力特性", "--ch2"],
+          ["負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 306,
+    lit: {
+      fil-glass: 0
+    },
+    off: ["sw0"],
+    rate: "実際の 1/1000 の速さ",
+    state: null,
+    texts: {
+      sig: "30 mV",
+      src: "6.0 V"
+    }
+  }
+]

@@ -1,0 +1,109 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: 'ベース電流とコレクタ電流の関係',
+    src: '東芝デバイス＆ストレージ、FAQ「バイポーラートランジスター（BJT）の動作原理」',
+    url: 'https://toshiba.semicon-storage.com/jp/semiconductor/knowledge/faq/mosfet_bipoler-transistors/how-do-npn-and-pnp-transistors-operate.html',
+  },
+  {
+    for: '薄いベースが必要な理由と、ベース電流の成分',
+    src: 'H. Föll, “Semiconductor Technology,” Bipolar Transistors, University of Kiel',
+    url: 'https://www.tf.uni-kiel.de/matwis/amat/semi_en/kap_3/backbone/r3_4_2.html',
+  },
+  {
+    for: 'ベース電流の内訳',
+    src: 'NPTEL, “Bipolar Junction Transistor,” Lecture 2',
+    url: 'https://archive.nptel.ac.in/content/storage2/courses/117102061/bjt/BJT_2.htm',
+  },
+  {
+    for: 'ベースの厚さと電流の式',
+    src: 'J. Dallesasse, ECE 340 Lecture 43, University of Illinois, 2018',
+    url: 'https://courses.physics.illinois.edu/ece340/sp2020/Dallesasse_Slides/ECE340_L43_S18_Review.pdf',
+  },
+  {
+    for: 'npn 型（PN2222A）の計算に使う値・電流増幅率・飽和電圧',
+    src: 'Fairchild Semiconductor, PN2222A, Rev. A1, 2004',
+    url: 'https://ee6131b.mit.edu/document/pn2222a.pdf',
+  },
+  {
+    for: 'pnp 型（PN2907A）の電流増幅率・飽和電圧',
+    src: 'onsemi, PN2907A, Rev. 3, 2007',
+    url: 'https://www.onsemi.com/download/data-sheet/pdf/pn2907a-d.pdf',
+  },
+  {
+    for: 'pnp 型の計算に使う値',
+    src: 'S. Schippers, xschem, Q2N2907P のモデル',
+    url: 'https://github.com/StefanSchippers/xschem/blob/3.4.4/xschem_library/pcb/pcb_voltage_protection_embed.sch',
+  },
+  {
+    for: '端子の並び（1 がエミッタ、2 がベース、3 がコレクタ）',
+    src: 'onsemi, PN2222, Rev. 4, 2024',
+    url: 'https://www.onsemi.com/pdf/datasheet/pn2222t-d.pdf',
+  },
+  {
+    for: 'バイポーラトランジスタと FET の違い',
+    src: '東芝デバイス＆ストレージ、e ラーニング「3-6. BJT と MOSFET の動作」',
+    url: 'https://toshiba.semicon-storage.com/jp/semiconductor/knowledge/e-learning/discrete/chap3/chap3-6.html',
+  },
+];
+---
+<h3>コレクタ電流</h3>
+<p>npn 型では、ベースとエミッタの間に電圧 <math><msub><mi>V</mi><mi>BE</mi></msub></math> をかけると、エミッタからベースへ電子が入ります。ベースが薄ければ、ほとんどの電子が空乏層に届いてコレクタへ運ばれます<Cite n={2} />。この電子の流れがコレクタ電流 <math><msub><mi>I</mi><mi>C</mi></msub></math> で、電圧に対して指数関数的に増えます。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>I</mi><mi>C</mi></msub><mo>≈</mo><msub><mi>I</mi><mi>S</mi></msub><mspace width="0.2em" /><mi>exp</mi><mfrac><msub><mi>V</mi><mi>BE</mi></msub><msub><mi>V</mi><mi>T</mi></msub></mfrac></mrow></math>
+</div>
+<p><math><msub><mi>V</mi><mi>T</mi></msub></math> は温度で決まる電圧で、27 ℃ では約 26 mV です。pnp 型では、電圧と電流の向きが逆になり、主に正孔が電流を運びます。どちらの型でも、電子と正孔の両方が流れます。</p>
+
+<h3>ベース電流と電流増幅率</h3>
+<p>ベース電流 <math><msub><mi>I</mi><mi>B</mi></msub></math> の主な成分は、ベースからエミッタへ入る正孔と、ベースの中や空乏層で電子と結びつく正孔です<Cite n={3} />。薄いベースでは、エミッタへ入る正孔の割合が大きくなります。エミッタに流れる電流は、2 つの電流の和です。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>I</mi><mi>E</mi></msub><mo>=</mo><msub><mi>I</mi><mi>B</mi></msub><mo>+</mo><msub><mi>I</mi><mi>C</mi></msub><mo>,</mo><mspace width="1em" /><msub><mi>h</mi><mi>FE</mi></msub><mo>=</mo><mfrac><msub><mi>I</mi><mi>C</mi></msub><msub><mi>I</mi><mi>B</mi></msub></mfrac></mrow></math>
+</div>
+<p>比 <math><msub><mi>h</mi><mi>FE</mi></msub></math> を直流電流増幅率といいます。活性の状態ではほぼ一定になるため、ベース電流でコレクタ電流を制御できます。ベース電流がコレクタ電流を直接生み出しているわけではありません<Cite n={1} />。</p>
+
+<h3>遮断・活性・飽和</h3>
+<div class="tt-w"><table class="tt">
+  <thead><tr><th scope="col">状態</th><th scope="col">ベース・エミッタ間</th><th scope="col">ベース・コレクタ間</th><th scope="col">主な使い方</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">遮断</th><td>順方向の電圧が足りない</td><td>逆方向</td><td>スイッチのオフ</td></tr>
+    <tr><th scope="row">活性</th><td>順方向</td><td>逆方向</td><td>増幅</td></tr>
+    <tr><th scope="row">飽和</th><td>順方向</td><td>順方向</td><td>スイッチのオン</td></tr>
+  </tbody>
+</table></div>
+<p>コレクタ電流が増えると、電球などの負荷にかかる電圧が増え、コレクタ・エミッタ間の電圧が下がります。グラフの負荷線は、この関係を表す線です。電圧が十分に下がると飽和になり、ベース電流を増やしてもコレクタ電流はほとんど増えません。</p>
+
+<h3>ベースの厚さ</h3>
+<p>コレクタへ届く電子の割合は、ベースの厚さ <math><mi>W</mi></math> と、電子が正孔と結びつくまでに進む平均の距離（拡散長）<math><mi>L</mi></math> の比で決まります<Cite n={4} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>I</mi><mi>C</mi></msub><mo>∝</mo><mfrac><mn>1</mn><mrow><mi>sinh</mi><mo>(</mo><mi>W</mi><mo>/</mo><mi>L</mi><mo>)</mo></mrow></mfrac></mrow></math>
+  <math display="block"><mrow><mtext>届く割合</mtext><mo>=</mo><mfrac><mn>1</mn><mrow><mi>cosh</mi><mo>(</mo><mi>W</mi><mo>/</mo><mi>L</mi><mo>)</mo></mrow></mfrac></mrow></math>
+</div>
+<p>ベースを厚くするとコレクタ電流が減り、ベースで結びつく電子が増えるため、電流増幅率は大きく下がります。</p>
+
+<h3>計算の方法</h3>
+<p>トランジスタの電流は、ガンメル・プーンのモデルで計算します。コレクタ電流が大きいときや小さいときに電流増幅率が下がることと、コレクタ電圧による電流の変化も含みます。回路全体の電圧は、節点解析で求めます。</p>
+
+<h3>FET との違い</h3>
+<p>電界効果トランジスタ（FET）は、ゲートの電圧で電流を制御する別の種類のトランジスタです。オンの間もベース電流が必要なバイポーラトランジスタと違い、小さな電力で制御できます<Cite n={9} />。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>トランジスタの特性は、代表的な製品の約 27 ℃ の値<Cite n={[5, 6, 7]} />。製品ごとの差と温度による変化は扱わない</li>
+  <li>切り開いた図の足は、左からエミッタ・ベース・コレクタの順<Cite n={8} />。中央のベースの足は、奥へ曲げて描く</li>
+  <li>ベースとエミッタの直列の抵抗、接合の静電容量、逆方向の降伏は省く</li>
+  <li>標準のベースの厚さは、拡散長の 0.03 倍と仮定した値。実際の製品の厚さではない</li>
+  <li>厚さ 20 倍のベースは、図では約 2 倍の厚さで描く。空乏層の幅も、見やすさで決めた値</li>
+  <li>コレクタ電流が 0.2 mA 未満のときを遮断とする。LED の回路例では 0.02 mA 未満とする</li>
+  <li>電球の抵抗は明るさによらず 60 Ω とする。実際の白熱電球は、冷えているときの抵抗がずっと小さい</li>
+  <li>光センサの抵抗（10 lx で 20 kΩ）・指の抵抗（1 MΩ）・イヤホンの抵抗（10 kΩ）は仮の値</li>
+  <li>「音声信号の増幅」では、電流の粒の速さと信号源の線の色を強調する。図の数値とグラフは計算どおりの値</li>
+  <li>「音声信号の増幅」の負荷線は、コレクタの抵抗 1 kΩ だけで描く。イヤホンへ流れる電流は含まない</li>
+</ul>

@@ -168,6 +168,7 @@ import * as tm from '@lib/cards/arts/tm';
 import * as tn from '@lib/cards/arts/tn';
 import * as tp from '@lib/cards/arts/tp';
 import * as tpn from '@lib/cards/arts/tpn';
+import * as tst from '@lib/cards/arts/tst';
 import * as tu from '@lib/cards/arts/tu';
 import * as tv from '@lib/cards/arts/tv';
 import * as uar from '@lib/cards/arts/uar';
@@ -367,6 +368,7 @@ const ARTS = {
   owr,
   srk,
   tpn,
+  tst,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

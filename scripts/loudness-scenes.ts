@@ -124,3 +124,4 @@ put(['voice'], { click: ['#vo-play'], dur: 4 });
 put(['voice-female'], { page: 'voice', click: ['#vo-who [data-v="f"]', '#vo-play'], dur: 4 });
 put(['voice-child'], { page: 'voice', click: ['#vo-who [data-v="c"]', '#vo-play'], dur: 4 });
 put(['voice-whisper'], { page: 'voice', click: ['#vo-who [data-v="m"]', '#vo-wh', '#vo-play'], dur: 4 });
+put(['transistor'], { click: ['#tst-scene [data-v="ci"]', '#tst-demo [data-v="amp"]', '#tst-hear'], dur: 20 });

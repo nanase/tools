@@ -3,6 +3,7 @@
   "crystal-oscillator": { "hues": ["yellow", "cyan"], "html": "850788e48146091b", "png": "aeb556de6d97acde" },
   "passive-combination": { "hues": ["violet", "orange"], "html": "8472df53624b2db8", "png": "bf5d10666495f9c4" },
   "diode": { "hues": ["yellow", "cyan"], "html": "af2e0701e3966ea3", "png": "fba7318940ef9840" },
+  "transistor": { "hues": ["yellow", "cyan"], "html": "acf561689a3a9b04", "png": "e3a3588043b1513d" },
   "pid": { "hues": ["cyan", "yellow"], "html": "7ea55dfab0ea2812", "png": "64473f7c3634087a" },
   "pendulum": { "hues": ["yellow", "cyan"], "html": "4ad14e1490be34f7", "png": "7a0a676bead42e9c" },
   "kalman": { "hues": ["yellow", "cyan"], "html": "9a4a31f7eaf00ac3", "png": "c27e2554534b538a" },
