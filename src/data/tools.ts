@@ -93,8 +93,18 @@ const LIST = [
     t: 'ダイオード',
     d: '電流を一方向にだけ流すしくみを確かめます',
     ic: 'dio',
-    r: ['led', 'ac-adapter', 'am-radio', 'passive-combination'],
+    r: ['led', 'ac-adapter', 'am-radio', 'capacitor'],
     k: 'diode ダイオード 半導体 semiconductor 整流 整流用 rectifier 整流器 pn接合 pn junction p型 n型 電子 electron 正孔 ホール hole 空乏層 depletion layer 順方向 逆方向 forward reverse bias バイアス 順電圧 vf 逆電圧 降伏 ブレークダウン breakdown ツェナー zener 定電圧ダイオード ショットキー schottky バリア barrier フォトダイオード photodiode 可変容量ダイオード バリキャップ varicap varactor バラクタ 静電容量 capacitance 同調 選局 ブリッジ整流 bridge 全波整流 平滑 コンデンサ capacitor リプル ripple 逆接続 保護 リレー relay コイル 逆起電力 サージ surge フライバック flyback 還流ダイオード freewheel クリッパ clipper リミッタ limiter 照度 明るさ センサ 1n4007 1n5819 1n4733 特性曲線 電圧電流特性 iv curve 回路 circuit シミュレータ simulator 3d 立体 webgl',
+  },
+  {
+    id: 'capacitor',
+    c: '電子回路',
+    s: ['電気'],
+    t: 'コンデンサ',
+    d: 'コンデンサの構造と回路での働きを確かめます',
+    ic: 'cpc',
+    r: ['passive-combination', 'timer555', 'ac-adapter', 'diode'],
+    k: 'capacitor condenser コンデンサ コンデンサー キャパシタ 静電容量 capacitance ファラド farad 電荷 charge 極板 plate 誘電体 dielectric 絶縁体 分極 充電 放電 時定数 time constant rc回路 rc circuit アルミ電解コンデンサ electrolytic 積層セラミック mlcc セラミックコンデンサ ceramic フィルムコンデンサ film 平滑 smoothing リプル ripple 整流 チャタリング debounce シュミットトリガ フラッシュ flash ハイパスフィルタ high pass filter ローカット 遮断周波数 cutoff 交流 直流 回路 circuit シミュレータ simulator 3d 立体 webgl',
   },
   {
     id: 'pid',
@@ -471,7 +481,7 @@ const LIST = [
     t: 'リズムマシン',
     d: 'ドラムのパターンを作り小節に並べて鳴らします',
     ic: 'rm',
-    r: ['chord-progression', 'fm-synthesizer', 'noise', 'electric-guitar'],
+    r: ['chord-progression', 'fm-synthesizer', 'drum-kit', 'electric-guitar'],
     k: 'rhythm machine drum machine リズムボックス rhythm box ドラムマシン シーケンサ sequencer ステップシーケンサ step sequencer 打ち込み ビート beat パターン pattern 小節 フィル fill クラッシュ crash シンバル cymbal ライド ride ハイハット hi-hat スネア snare バスドラム キック kick bass drum タム tom フロアタム floor tom リムショット rim shot クラップ clap ハンドクラップ カウベル cowbell タンバリン tambourine 8 ビート 16 ビート 4 つ打ち シャッフル shuffle ボサノヴァ ボサノバ bossa nova ワルツ waltz ファンク funk レゲエ reggae サンバ samba ハーフタイム half time ブレイクビーツ breakbeat マーチ march ロック rock 6/8 バラード ballad ディスコ disco ドラムンベース drum and bass ヒップホップ hip hop トラップ trap スウィング swing ジャズ jazz トレインビート train beat カントリー country クラーベ clave ソン son アフロビート afrobeat ポルカ polka 5 拍子 5/4 変拍子 3 連符 triplet ベロシティ velocity 自分のリズム 保存 テンポ tempo bpm ドラム drums オーディオ audio',
   },
   {
@@ -629,7 +639,7 @@ const LIST = [
     t: 'テルミン',
     d: '手をかざして弾く楽器を操作パネルで演奏します',
     ic: 'te',
-    r: ['fm-synth', 'violin', 'am-radio', 'crystal-oscillator'],
+    r: ['fm-synth', 'touch-panel', 'am-radio', 'crystal-oscillator'],
     k: 'theremin テルミン テレミン レフ・テルミン 電子楽器 世界最古の電子楽器 触らない 手をかざす 空中 アンテナ antenna 静電容量 capacitance コンデンサ capacitor 発振 発振回路 oscillator lc 高周波 ヘテロダイン heterodyne うなり beat 差周波 音程 pitch 音量 volume ポルタメント portamento グリッサンド glissando ビブラート vibrato rca moog etherwave 音色 伴奏 ガイド 演奏 アメイジング・グレイス amazing grace 家路 新世界より 歓喜の歌 ode to joy きらきら星 twinkle 蛍の光 auld lang syne ロンドンデリーの歌 londonderry air オーディオ audio webgl',
   },
   {
@@ -638,7 +648,7 @@ const LIST = [
     t: '木琴と鉄琴',
     d: '板の材料と形と叩く場所で変わる音のしくみを確かめます',
     ic: 'xy',
-    r: ['music-box', 'piano', 'tubular-bells', 'suikinkutsu'],
+    r: ['drum-kit', 'piano', 'tubular-bells', 'suikinkutsu'],
     k: 'xylophone 木琴 もっきん 鉄琴 てっきん シロフォン ザイロフォン マリンバ marimba グロッケン グロッケンシュピール glockenspiel ビブラフォン ヴィブラフォン vibraphone vibes 鍵盤打楽器 打楽器 percussion mallet マレット ばち 音板 おんばん 板 bar ローズウッド rosewood アルミ 鋼 鉄 ガラス 固有振動 固有振動数 振動モード mode 節 node 曲げ振動 梁 beam ティモシェンコ timoshenko 調律 チューニング tuning 倍音 アーチ 共鳴管 レゾネーター resonator 余韻 減衰 decay モード合成 modal synthesis 残響 reverb 演奏 天国と地獄 オッフェンバック offenbach galop ジ・エンターテイナー entertainer ジョプリン joplin バッハ bach チェロ組曲 ジムノペディ サティ satie チャイコフスキー tchaikovsky メヌエット minuet オーディオ audio 音響モデル',
   },
   {
@@ -650,6 +660,16 @@ const LIST = [
     ic: 'tbl',
     r: ['xylophone', 'music-box', 'suikinkutsu', 'shepard-tone'],
     k: 'tubular bells tubular bell チューブラーベル チューブラー・ベル チューブラーベルズ チャイム chimes orchestral chimes コンサートチャイム のど自慢 鐘 かね ベル bell 教会 church 管 パイプ 真ちゅう 真鍮 brass 打楽器 percussion 鍵盤打楽器 ハンマー hammer ペダル ダンパー damper 部分音 partial 倍音 上音 overtone 仮想ピッチ virtual pitch ミッシングファンダメンタル missing fundamental ストライクノート strike note 音の高さ 音高 pitch 固有振動 振動モード mode 節 node 曲げ振動 梁 beam ティモシェンコ timoshenko 余韻 減衰 decay モード合成 modal synthesis 残響 reverb 演奏 midi ウェストミンスターの鐘 キンコンカンコン westminster quarters westminster chimes もろびとこぞりて joy to the world 歓喜の歌 ode to joy ベートーヴェン beethoven キャロル・オブ・ザ・ベル carol of the bells クリスマス christmas オーディオ audio 音響モデル 立体 3d webgl',
+  },
+  {
+    id: 'drum-kit',
+    c: '鍵盤楽器・打楽器',
+    s: ['音響'],
+    t: 'ドラムセット',
+    d: '叩く場所と強さで変わる音と震え方を比べます',
+    ic: 'drm',
+    r: ['rhythm-machine', 'xylophone', 'tubular-bells', 'spectrum'],
+    k: 'drum kit drum set drums ドラム ドラムセット ドラムス バスドラム キック kick bass drum スネア スネアドラム snare タム tom ハイタム high tom ロータム low tom フロアタム floor tom ハイハット hi-hat hihat クローズ ハーフオープン オープン シンバル cymbal クラッシュ crash ライド ride カップ bell ボウ bow エッジ edge スティック stick ペダル pedal ビータ beater 打楽器 percussion 膜 membrane ヘッド head 打面 裏面 胴 shell 響き線 スナッピー snare wire ビート beat 8 ビート 固有振動 振動モード mode ベッセル関数 bessel 節 node 非線形 nonlinear 余韻 減衰 decay モード合成 modal synthesis 物理モデル physical modeling オーディオ audio 音響モデル 立体 3d webgl',
   },
   {
     id: 'svg-theme-checker',
@@ -738,6 +758,16 @@ const LIST = [
     k: 'pcb 共振 コンデンサ スパイラル うずまき アンテナ インダクタンス nfc rfid spiral coil antenna inductor',
   },
   {
+    id: 'touch-panel',
+    c: '電子回路',
+    s: ['電気'],
+    t: 'タッチパネル',
+    d: '指の位置を検出するしくみを観察します',
+    ic: 'tpn',
+    r: ['theremin', 'lcd', 'mouse', 'i2c'],
+    k: 'touch panel touchscreen タッチパネル タッチスクリーン タッチパッド タッチセンサ タッチセンサー touch sensor 静電容量 静電容量方式 静電容量式 投影型 capacitive capacitance pcap 相互容量 mutual capacitance 自己容量 self capacitance 抵抗膜 抵抗膜方式 感圧式 resistive マルチタッチ multi-touch 2点タッチ ゴースト ghost 誤検出 電極 ito 透明電極 送信電極 受信電極 tx rx 格子 ひし形 電界 電気力線 等電位 差分法 重心 しきい値 threshold カバーガラス スマートフォン スマホ タブレット 液晶 有機el 手袋 水滴 ペン スタイラス stylus シミュレータ simulator',
+  },
+  {
     id: 'wire-heating',
     c: '電気',
     s: ['電子回路', '物理'],
@@ -772,7 +802,7 @@ const LIST = [
     t: 'ACアダプタ',
     d: 'コンセントの 100 V を 5 V の直流に変えるしくみを確かめます',
     ic: 'ac',
-    r: ['outlet-voltage', 'diode', 'battery', 'passive-combination'],
+    r: ['outlet-voltage', 'diode', 'battery', 'capacitor'],
     k: 'ac アダプタ acアダプタ エーシーアダプタ ac adapter 電源アダプタ 充電器 charger usb 充電 電源 電源回路 power supply スイッチング電源 switching power supply smps フライバック flyback コンバータ converter ac-dc 交流 直流 100 v 5 v 整流 rectifier ブリッジ整流 bridge ダイオード diode 平滑 コンデンサ capacitor リプル ripple トランス transformer 変圧器 トランジスタ mosfet pwm デューティ duty フォトカプラ photocoupler optocoupler 帰還 フィードバック feedback 絶縁 isolation 定電圧ダイオード ツェナー zener ヒューズ fuse 基板 立体 3d webgl シミュレータ simulator',
   },
   {
@@ -1102,7 +1132,7 @@ const LIST = [
     t: 'マウス',
     d: '机の表面を撮って動きを読み取るしくみを観察します',
     ic: 'mus',
-    r: ['video-compression', 'image-stabilizer', 'autofocus', 'counter'],
+    r: ['video-compression', 'image-stabilizer', 'autofocus', 'touch-panel'],
     k: 'mouse マウス 光学式マウス optical mouse ボール式マウス マウスパッド センサ sensor イメージセンサ カーソル cursor dpi cpi 感度 エンコーダ encoder ロータリーエンコーダ',
   },
 

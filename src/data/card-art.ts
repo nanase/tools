@@ -24,6 +24,7 @@ import * as cas from '@lib/cards/arts/cas';
 import * as cc from '@lib/cards/arts/cc';
 import * as cd from '@lib/cards/arts/cd';
 import * as cp from '@lib/cards/arts/cp';
+import * as cpc from '@lib/cards/arts/cpc';
 import * as cpu from '@lib/cards/arts/cpu';
 import * as crp from '@lib/cards/arts/crp';
 import * as cs from '@lib/cards/arts/cs';
@@ -36,6 +37,7 @@ import * as dio from '@lib/cards/arts/dio';
 import * as dm from '@lib/cards/arts/dm';
 import * as dn from '@lib/cards/arts/dn';
 import * as dp from '@lib/cards/arts/dp';
+import * as drm from '@lib/cards/arts/drm';
 import * as eg from '@lib/cards/arts/eg';
 import * as en from '@lib/cards/arts/en';
 import * as ep from '@lib/cards/arts/ep';
@@ -167,6 +169,7 @@ import * as th from '@lib/cards/arts/th';
 import * as tm from '@lib/cards/arts/tm';
 import * as tn from '@lib/cards/arts/tn';
 import * as tp from '@lib/cards/arts/tp';
+import * as tpn from '@lib/cards/arts/tpn';
 import * as tu from '@lib/cards/arts/tu';
 import * as tv from '@lib/cards/arts/tv';
 import * as uar from '@lib/cards/arts/uar';
@@ -288,6 +291,7 @@ const ARTS = {
   sm,
   km,
   rl,
+  cpc,
   cpu,
   xo,
   ct,
@@ -358,6 +362,7 @@ const ARTS = {
   mus,
   uar,
   tbl,
+  drm,
   pen,
   dio,
   rdc,
@@ -365,6 +370,7 @@ const ARTS = {
   ohm,
   owr,
   srk,
+  tpn,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

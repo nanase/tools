@@ -4,7 +4,7 @@
  * 並びの長い定義は、先頭と末尾と等間隔の値だけを見る
  */
 import { describe, expect, it } from 'vitest';
-import { formatter, kindOf, previewText, resolve, valueList } from '../../src/lib/ui/param-core';
+import { accept, formatter, kindOf, previewText, resolve, valueList } from '../../src/lib/ui/param-core';
 import type { ParamDef } from '../../src/lib/ui/param-def';
 import { show, snapPath } from './support';
 
@@ -64,6 +64,9 @@ function badEnds(d: ParamDef): string[] {
     return [r.why, previewText(r, v, f)].filter((t) => !/^[^。]+。$/.test(t));
   });
 }
+
+/** 範囲の端の値を断る定義。sign に pos と書いてあるので、下限の 0 を受け付けない */
+const REFUSES_END = new Set(['piano-action drop 0']);
 
 /** 1 つの定義を書き出す。値ごとに 1 行で、前の列と同じ値は = にする */
 function rows(d: ParamDef): string {
@@ -134,6 +137,10 @@ describe('params.ts の表記と確定する値', () => {
       }
       expect(NO_DEFS.has(tool), `${tool}: 定義があるので NO_DEFS から外す`).toBe(false);
       expect(defs.flatMap(([, d]) => badEnds(d))).toEqual([]);
+      const refused = defs.flatMap(([, d]) =>
+        [d.min, d.max].filter((v) => !accept(d, v)).map((v) => `${tool} ${d.k} ${v}`),
+      );
+      expect(refused.filter((x) => !REFUSES_END.has(x))).toEqual([]);
       const text = defs.map(([p, d]) => `## ${p} (${d.k})\n${rows(d)}\n`).join('\n');
       await expect(text).toMatchFileSnapshot(snapPath('params', tool));
     });

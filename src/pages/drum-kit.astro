@@ -1,0 +1,100 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/drum-kit/style.css';
+import { STEPS } from '../tools/drum-kit/how';
+import { FILL_KEY, KEYS } from '../tools/drum-kit/keys';
+import { FORCE0, FORCES, ROWS, VOL } from '../tools/drum-kit/params';
+import { BEATS, GROUPS } from '../tools/drum-kit/patterns';
+import { PIECES } from '../tools/drum-kit/pieces';
+import { MAP } from '../tools/drum-kit/run';
+import Theory from '../tools/drum-kit/Theory.astro';
+import { SLOW } from '../tools/drum-kit/view';
+
+const OPEN = [
+  [0, 'クローズ'],
+  [1, 'ハーフオープン'],
+  [2, 'オープン'],
+] as const;
+const WIRES = [
+  [1, 'オン'],
+  [0, 'オフ'],
+] as const;
+const AUTO = [
+  [0, 'なし'],
+  [4, '4 小節ごと'],
+  [8, '8 小節ごと'],
+] as const;
+const TARGETS = [...PIECES.map((p) => p.id), 'pedal'];
+/** aria-keyshortcuts に書くキーの名前は、文字のキーでは表示と同じ */
+const KEY_NAMES = KEYS.map((q) => q.name).join(' ');
+const KIT = PIECES.map((p) => [p.id, p.id === 'snare' ? 'スネア' : p.name] as const);
+---
+<ToolLayout id="drum-kit" note={`音は膜とシンバルの振動から計算しています。「面の振動」では面の動きを大きく描き、実際の ${SLOW} 分の 1 の速さで再生しています。`}>
+  <Fragment slot="desc">太鼓やシンバルをクリックまたはタップすると鳴ります。叩く位置によって音が変わります。ハイハットのペダルは、押している間だけハイハットを閉じます。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="ドラム" class="drm-fig" fixed>
+      <Seg slot="aux" id="drm-scene" label="表示する図" choices={[['play', '演奏'], ['vib', '面の振動']]} value="play" nosave />
+      <div class="drm-stage edge edge-t" id="drm-stage">
+        <canvas id="drm-gl" aria-hidden="true"></canvas>
+        <div class="drm-face" id="drm-face" tabindex="0" role="application" aria-keyshortcuts={KEY_NAMES} aria-label="ドラムセット。楽器をクリックまたはタップすると、その位置を叩いた音が鳴ります"></div>
+        <div class="drm-marks" data-scene="vib" hidden>
+          {[0, 1].map(() => <button type="button" class="drm-mark" hidden><i></i><span><kbd class="drm-key"></kbd><b></b></span></button>)}
+        </div>
+        <div class="drm-caps" id="drm-caps" data-scene="play" aria-hidden="true">
+          <svg></svg>
+          {TARGETS.map((id) => <span data-kit={id}>{KEYS.filter((q) => q.id === id).map((q) => <kbd class="drm-key" data-key={q.code}>{q.name}</kbd>)}</span>)}
+        </div>
+        <div class="drm-top" data-scene="vib" hidden>
+          <p class="drm-time"><b id="drm-name"></b><span class="drm-since">叩いてから</span><span id="drm-ms"></span></p>
+          <p class="drm-leg"><span><i></i>盛り上がった部分</span><span><i></i>へこんだ部分</span></p>
+        </div>
+        <button type="button" class="tg drm-pause" id="drm-pause" data-scene="vib" aria-pressed="false" hidden>一時停止</button>
+        <div class="drm-cmp" id="drm-cmp" data-scene="vib" role="group" aria-labelledby="drm-cmp-h" hidden>
+          <p id="drm-cmp-h">叩く場所の比較</p>
+          {[0, 1].map(() => <button type="button" aria-pressed="false"><canvas width={MAP} height={MAP} aria-hidden="true"></canvas><b></b><span></span></button>)}
+        </div>
+        <p class="drm-busy" id="drm-busy">準備中…</p>
+        <p class="drm-busy" id="drm-msg" role="status" hidden></p>
+      </div>
+      <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
+      <div class="drm-low" id="drm-low">
+        <div class="drm-beat" data-scene="play">
+          <LedToggle id="drm-play" label="ビート" />
+          <div class="selnav drm-kind">
+            <button type="button" id="drm-prev" title="前のビート" aria-label="前のビート"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9.25 2.5L4.75 7l4.5 4.5"/></svg></button>
+            <div class="selbox bold"><select id="drm-beat" aria-label="ビートの種類" autocomplete="off">
+              {GROUPS.map((g) => <optgroup label={g.name}>{g.beats.map((b) => <option value={b.k} selected={b === BEATS[0]}>{b.name}</option>)}</optgroup>)}
+            </select></div>
+            <button type="button" id="drm-next" title="次のビート" aria-label="次のビート"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4.75 2.5L9.25 7l-4.5 4.5"/></svg></button>
+          </div>
+          <div class="drm-fw"><LedToggle id="drm-fill" label="フィル" man aria-keyshortcuts={FILL_KEY} /><kbd class="drm-key" data-key={FILL_KEY} aria-hidden="true">{FILL_KEY}</kbd></div>
+          <div class="ptab drm-auto"><ChoiceRow k="auto" name="自動のフィル" choices={AUTO} value={0} /></div>
+        </div>
+        <div class="ptab drm-tab">
+          <ChoiceRow k="force" name="叩く強さ" choices={FORCES} value={FORCE0} />
+          <div id="drm-open"><ChoiceRow k="open" name="ハイハット" sub="自分で叩くときの開き具合です。ビートは譜面に合わせて開閉します" choices={OPEN} value={0} long /></div>
+        </div>
+        <div class="drm-set">
+          <div class="drm-sh"><h3 id="drm-set-h">楽器ごとの設定</h3><button type="button" class="tg" id="drm-all" hidden>すべての楽器の設定を<wbr>初期値に戻す</button></div>
+          <Seg id="p-kit" labelledby="drm-set-h" choices={KIT} value="snare" />
+          <div class="ptab drm-tab">
+            {ROWS.map((r) => <div class="drm-rows" data-kit={r.id} hidden={r.id !== 'snare'}>{r.defs.map((d) => <>{d.k === 'wire-snare' && <ChoiceRow k="wire" name="響き線" nm="スネアドラム" choices={WIRES} value={1} />}<ParamRow d={d} /></>)}</div>)}
+          </div>
+        </div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-snd" title="音"><div class="ptab"><ParamRow d={VOL} /></div></Panel>
+    <Panel hid="hd-how" title="しくみ" class="drm-how"><HowSteps steps={STEPS} /></Panel>
+    <Collapsible hid="hd-thy" title="動作原理と式"><Theory /></Collapsible>
+  </div>
+  <Fragment slot="script"><script>import '../tools/drum-kit/client';</script></Fragment>
+</ToolLayout>

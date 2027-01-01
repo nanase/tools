@@ -1,0 +1,139 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import {
+  blk,
+  EQ,
+  fracRow,
+  inl,
+  MI,
+  mi,
+  mn,
+  PL,
+  par,
+  row,
+  sqrt,
+  square,
+  subRow,
+  supRow,
+  symMi,
+  symRow,
+} from '@lib/page/mathml';
+
+// 動作原理と式
+const m = mi('m'),
+  n = mi('n'),
+  r = mi('r'),
+  a = mi('a'),
+  k = mi('k'),
+  c = mi('c'),
+  f = mi('f'),
+  x = mi('x'),
+  t = mi('t'),
+  F = mi('F'),
+  K = mi('K'),
+  C = mi('C'),
+  theta = mi('θ'),
+  sigma = mi('σ'),
+  rho = mi('ρ'),
+  pi = mi('π'),
+  Jm = symMi('J', 'm'),
+  jmn = symRow('j', `${m}${n}`),
+  Eb = symMi('E', 'b'),
+  Qb = symMi('Q', 'b'),
+  ab = symMi('α', 'b'),
+  cos = mi('cos', true);
+const REFS = [
+  {
+    for: 'スネアの 2 枚の膜のつながりと振動数、張りが増えて音が高くなる効果',
+    src: 'T. D. Rossing, Acoustics of Drums, Physics Today 45(3), 1992',
+    url: 'https://aip.brightspotcdn.com/PTO.v45.i3.40_1.online.pdf',
+  },
+  {
+    for: '胴の空気を通した膜のつながり、響き線',
+    src: 'HyperPhysics, The Snare Drum',
+    url: 'https://hyperphysics.gsu.edu/hbase/Music/snare.html',
+  },
+  {
+    for: 'シンバルの厚さと、ゆっくりした揺れから細かい揺れへのエネルギーの移動',
+    src: 'Q. B. Nguyen, C. Touzé, Nonlinear vibrations of thin plates with variable thickness, JASA 145(2), 2019',
+    url: 'https://perso.ensta.fr/~touze/PDF/2019_BaoCT_TaperedCymbals_JASA.pdf',
+  },
+  {
+    for: 'シンバルの音の時間による変化',
+    src: 'Sound On Sound, Analysing Metallic Percussion',
+    url: 'https://www.soundonsound.com/techniques/analysing-metallic-percussion',
+  },
+  {
+    for: '計算の値を決めるために使った録音（CC0）',
+    src: 'Virtuosity Drums, Versilian Studios ほか',
+    url: 'https://github.com/sfzinstruments/virtuosity_drums',
+  },
+];
+---
+<h3>計算の流れ</h3>
+<p>楽器の振動を、形と振動数の決まった多くの揺れ（モード）の集まりとして計算します。スティックやビータの力から各モードの揺れ始めの大きさを求め、それぞれを減衰させながら足し合わせて音にしています。最後に、録音と比べて決めた補正を時刻と周波数ごとにかけます。録音した音は再生していません。</p>
+
+<h3>太鼓の膜</h3>
+<p>縁を固定した円い膜（皮）のモードは、動かない線（節）の数で区別します。直径に沿う節の数を <Fragment set:html={inl(m)} />、縁を含む円形の節の数を <Fragment set:html={inl(n)} /> とします。半径 <Fragment set:html={inl(a)} /> の膜で、中心からの距離が <Fragment set:html={inl(r)} />、向きが <Fragment set:html={inl(theta)} /> の位置の変位は、次の式に比例します。</p>
+<div class="eqs">
+  <Fragment set:html={blk(`${Jm}${par(row(k, r))}${cos}${par(row(m, theta))}<mo>,</mo><mspace width="1em"/>${k}${EQ}${fracRow(jmn, a)}`)} />
+</div>
+<ul class="tl">
+  <li><Fragment set:html={inl(Jm)} />: ベッセル関数、<Fragment set:html={inl(jmn)} />: その <Fragment set:html={inl(n)} /> 番目の零点</li>
+</ul>
+<p><Fragment set:html={inl(m)} /> が 1 以上のモードは中心が動かないので、中央を叩いてもほとんど揺れません。縁の近くを叩くと、これらのモードも大きく揺れます。</p>
+<p>膜は周りの空気も動かすため、その分だけ重くなり振動数が下がります。</p>
+<div class="eqs">
+  <Fragment set:html={blk(`${f}${EQ}${fracRow(row(c, k), row(mn(2), pi))}${sqrt(fracRow(sigma, row(sigma, PL, fracRow(rho, k))))}`)} />
+</div>
+<ul class="tl">
+  <li><Fragment set:html={inl(c)} />: 膜を伝わる波の速さ、<Fragment set:html={inl(sigma)} />: 膜の面密度、<Fragment set:html={inl(rho)} />: 空気の密度</li>
+</ul>
+
+<h3>胴の空気と裏側の膜</h3>
+<p>2 枚の膜は、胴の中の空気を通してつながっています<Cite n={2} />。実物のスネアの測定では、同じ形のモードが、2 枚の膜が逆向きに動くものと同じ向きに動くものに分かれました。直径に沿う節が 1 本のモードでは、それぞれ 275 Hz と 344 Hz です<Cite n={1} />。このツールでも、押し縮められた空気が膜を押し返す力を計算し、胴の中を横に往復する空気の揺れも加えています。</p>
+
+<h3>スティックと叩く強さ</h3>
+<p>スティックの先が膜にめり込んだ深さ <Fragment set:html={inl(x)} /> から、押す力 <Fragment set:html={inl(F)} /> を求めます。</p>
+<div class="eqs">
+  <Fragment set:html={blk(`${F}${EQ}${K}${supRow(x, mn('1.7'))}`)} />
+</div>
+<p>スティックと膜が触れる部分を、深くめり込むほど硬くなるばねとして扱う式です。そのため、強く叩くと触れている時間が短くなります。スネアの中央では、「弱い」で約 2.8 ミリ秒、「強い」で約 2.3 ミリ秒です。力が短い時間に集まるほど、振動数の高いモードもよく揺れます。</p>
+<p>強く叩くと膜が伸びて張りが増え、一時的に音が高くなる効果も知られています<Cite n={1} />。このツールの式にも入れていますが、録音に合わせた値では最大でも約 0.01 半音で、違いは聞き取れません。</p>
+
+<h3>スネアの響き線</h3>
+<p>響き線（スナッピー）を 5 本の線に置き換え、それぞれをばねでつないだ 11 個の重りで表します。膜が上下すると線は離れたりぶつかったりし、そのたびに力を膜へ返します。ぶつかる力を足し合わせて、響き線の音にしています。</p>
+
+<h3>シンバル</h3>
+<p>シンバルを元の形に戻す力は、膜のような張りではなく板の曲げ剛性から生まれます。モードの振動数は、おおよそ次の式で増えていきます。</p>
+<div class="eqs">
+  <Fragment set:html={blk(`${f}<mo>≈</mo>${C}${square(par(`${m}${PL}${mn(2)}${n}`))}`)} />
+</div>
+<p>このツールのクラッシュには、20 kHz までのモードが約 3,900 個あります。強く叩いて揺れの幅が板の厚さと同じくらいになると、低いモードのエネルギーが高いモードへ次々に移ります<Cite n={3} />。このツールでは 60 Hz〜20 kHz を 44 の帯域に分け、帯域 <Fragment set:html={inl(mi('b'))} /> のエネルギー <Fragment set:html={inl(Eb)} /> を計算します。</p>
+<div class="eqs">
+  <Fragment set:html={blk(`${fracRow(row(mi('d', true), Eb), row(mi('d', true), t))}${EQ}${subRow(mi('Q'), `${mi('b')}${MI}${mn(1)}`)}${MI}${Qb}${MI}${mn(2)}${ab}${Eb}`)} />
+</div>
+<ul class="tl">
+  <li><Fragment set:html={inl(Qb)} />: 1 つ上の帯域へ移るエネルギー。揺れ全体の幅が大きいほど増える</li>
+  <li><Fragment set:html={inl(ab)} />: 減衰の速さ。おおむね高い帯域ほど大きい</li>
+</ul>
+<p>クラッシュを強く叩いた計算では、2.5〜6 kHz の揺れは約 0.18 秒後に最も大きくなります。実物のシンバルについても、数百ミリ秒の間にエネルギーが高い音へ移るという解説があります<Cite n={4} />。</p>
+
+<h3>ハイハット</h3>
+<p>音の高さが少し違う 2 枚のシンバルとして計算します。「クローズ」と「ハーフオープン」では、2 枚が触れ合うことによる減衰と、低いモードから高いモードへのエネルギーの移動を加えます。普通の強さで叩いた音の長さは、「クローズ」で約 0.4 秒、「オープン」で約 4 秒です。</p>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>膜の張りや重さ、減衰などは、計算した音が録音に近づくように調整した値で、材料の測定値ではない<Cite n={5} /></li>
+  <li>計算だけでは録音との差が残るため、時刻と周波数ごとに大きさを補正した。補正の値は、楽器・叩く場所・強さごとに録音から求めた</li>
+  <li>バスドラムは、18 インチのバスドラムの録音に合わせた値をもとに、直径を 22 インチに広げて張りも変えた</li>
+  <li>ハイタムとフロアタムも、別の太鼓の録音に合わせた値をもとに、直径と張りを変えた</li>
+  <li>シンバルのモードの間を移るエネルギーは帯域ごとに計算し、大きくたわむ板の運動方程式は解いていない</li>
+  <li>「面の振動」の図は、音と同じ計算から求めた。太鼓は叩く側の膜だけ、シンバルは 2,400 Hz までの揺れを描く</li>
+  <li>「演奏」の図の揺れは、少ない数のモードをゆっくり動かしたもので、音の計算とは別である</li>
+  <li>図の揺れの幅は見やすいように大きくした。実際の寸法ではない</li>
+</ul>
+
+<h3>出典</h3>
+<Refs items={REFS} />
