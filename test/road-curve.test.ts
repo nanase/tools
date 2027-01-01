@@ -341,6 +341,13 @@ class FakeAc {
   createChannelSplitter = () => new FakeNode();
   createStereoPanner = () => new FakeNode();
   createDynamicsCompressor = () => new FakeNode();
+  /** 出口のリミッタに短く通す音（master-out.ts） */
+  createConstantSource = () => ({
+    offset: {},
+    connect: () => undefined,
+    start: () => undefined,
+    stop: () => undefined,
+  });
   createBufferSource = () => new FakeNode();
   createBuffer = (n: number, len: number) => {
     const d = Array.from({ length: n }, () => new Float32Array(len));
