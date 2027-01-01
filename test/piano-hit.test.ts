@@ -3,7 +3,7 @@ import { type Hit, hitBuffers } from '../src/lib/acoustics/piano/attack';
 import { Rig } from '../src/lib/acoustics/piano/rig';
 import { KEY_LO, PIANO_TYPES } from '../src/lib/acoustics/piano/strings';
 import { FS, rmsSec as rms } from './helpers/audio';
-import { blow, engineOf, hitOf, play, render, rigOf, soundOf, specOf, toneAt } from './piano-helpers';
+import { blow, engineOf, gap, hitOf, play, render, rigOf, soundOf, specOf, toneAt } from './piano-helpers';
 
 const finite = (y: ArrayLike<number>) => Array.from(y).every(Number.isFinite);
 
@@ -80,6 +80,27 @@ describe('打鍵の値', () => {
     expect(rms(d, 0.5, 1)).toBeLessThan(1e-3 * rms(d, 0, 0.05));
   });
 
+  it('標本化周波数が高くても、48 kHz と同じ音になる', () => {
+    const run = (fs: number, key: number) => {
+      const r = rigOf('concert', fs),
+        e = engineOf(r),
+        n = Math.round(fs / FS);
+      e.strike(r.strike(blow(key, 2.5, 'all', { thump: 0 })).hit, 1);
+      const y = render(e, 0.1 * fs);
+      /* 20 kHz より上はほとんどないので、そのまま間引いて比べる */
+      return (shift: number) => Float32Array.from({ length: 0.09 * FS }, (_, i) => y[n * i + shift] ?? 0);
+    };
+    for (const key of [57, 92]) {
+      const a = run(FS, key)(0);
+      for (const fs of [96000, 192000]) {
+        const at = run(fs, key),
+          /* 補うフィルタの遅れ（どちらも 128 サンプル）の差の分をずらす。1 サンプルより細かい差は残る */
+          late = 128 - (128 * fs) / FS,
+          diff = [-2, -1, 0, 1, 2, 3, 4].map((i) => gap(a, at(late + i)));
+        expect(Math.min(...diff), `鍵 ${key} ${fs} Hz`).toBeLessThan(0.15);
+      }
+    }
+  });
   /* 打った直後の波形・高い部分音・低い側（low.ts）の音のつなぎ目 */
   describe('約 1 kHz より上の部分音のつなぎ目', () => {
     /** 鍵 key を打って 0.1 秒ぶん鳴らした音の、時刻 t [s] のまわり 2w 秒の、高さ f [Hz] の成分の大きさを返す関数 */

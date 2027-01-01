@@ -25,8 +25,6 @@ const REAR_LO = 71,
 /** 打鍵の側が受け持つ、打った部分音との差 [Hz] と、それを使う周波数の上限 [Hz] */
 const NEAR = 2.5,
   NEAR_TOP = 5000;
-/** 力のスペクトルの長さ */
-const NF = 4096;
 /** 離れた部分音から受ける分をまとめて求める区切りと、1 つずつ求める範囲 [Hz] */
 const CELL = 40,
   CLOSE = 240;
@@ -126,18 +124,18 @@ function unison(strings: readonly { w: number; s: number }[], g: number, y: Cx):
   return out.filter((o) => Math.hypot(o.r[0], o.r[1]) > top * 0.06);
 }
 
-/** 実数の波形 2 本のスペクトル（1 本目の実部・虚部、2 本目の実部・虚部。bin 0〜NF/2 − 1） */
-function spectrum2(a: Float64Array, b: Float64Array): Float64Array {
-  const p = plan(NF),
-    o = new Float64Array(2 * NF + 8);
+/** 実数の波形 2 本の、長さ n のスペクトル（1 本目の実部・虚部、2 本目の実部・虚部。bin 0〜n/2 − 1） */
+function spectrum2(a: Float64Array, b: Float64Array, n: number): Float64Array {
+  const p = plan(n),
+    o = new Float64Array(2 * n + 8);
   p.re.fill(0);
   p.im.fill(0);
   p.re.set(a);
   p.im.set(b);
   fft(p);
   const { re, im } = p;
-  for (let i = 0; i < NF / 2; i++) {
-    const j = i ? NF - i : 0;
+  for (let i = 0; i < n / 2; i++) {
+    const j = i ? n - i : 0;
     o[4 * i] = (re[i] + re[j]) / 2;
     o[4 * i + 1] = (im[i] - im[j]) / 2;
     o[4 * i + 2] = (im[i] + im[j]) / 2;
@@ -314,12 +312,12 @@ export class Resonance {
       Y = this.path(k),
       { n, w, s, key, rear } = this.spec,
       { ord, mean, shake, gr, gi } = this,
-      { fs } = this.B,
-      X = spectrum2(A, H);
-    this.unit ??= spectrum2(U, U);
+      { fs, nf } = this.B,
+      X = spectrum2(A, H, nf);
+    this.unit ??= spectrum2(U, U, nf);
     const V = this.unit,
       on = Array.from({ length: KEYS }, (_, j) => j === k || free(j + KEY_LO)),
-      df = (W2 * fs) / NF,
+      df = (W2 * fs) / nf,
       ix: number[] = [],
       a: number[] = [];
     let top = 0;

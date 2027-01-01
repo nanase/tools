@@ -12,9 +12,8 @@ import { KEY_LO, KEYS } from './strings';
 const W2 = 2 * Math.PI;
 /** early からモードの和へ渡すときに重ねる長さ（サンプル） */
 export const FADE = 128;
-/** early の長さの上限 [s]（表の波形の長さ）と、FFT の長さ */
-const EARLY_S = 2048 / BASE_FS,
-  NF = 4096;
+/** early の長さの上限 [s]（表の波形の長さ） */
+const EARLY_S = 2048 / BASE_FS;
 /** 伝わり方の表の目盛り: 始まり [Hz]・1 目盛りの比・数 */
 const GRID_LO = 25,
   GRID_R = 1.003,
@@ -141,7 +140,7 @@ function resample(w: WaveSet, fs: number, n: number, lead: number): (row: Float3
   };
 }
 
-/** 長さ NF の複素スペクトル（実部 = 左、虚部 = 右の波形を変換したもの） */
+/** 長さ nf の複素スペクトル（実部 = 左、虚部 = 右の波形を変換したもの） */
 export interface Spec {
   re: Float64Array;
   im: Float64Array;
@@ -152,6 +151,8 @@ export class BoardSound {
   readonly filters: LowFilters;
   /** early の長さ（サンプル。FADE の倍数） */
   readonly len: number;
+  /** early のスペクトルの長さ。力と応答の両方が len 点なので、2 倍を取って終わりが頭へ回り込まないようにする */
+  readonly nf: number;
   /** モードの極 [1/s] と、1 サンプルぶんの回転 */
   readonly lr: Float64Array;
   readonly li: Float64Array;
@@ -179,6 +180,7 @@ export class BoardSound {
     this.n = n;
     this.filters = lowFilters(fs);
     this.len = Math.floor((EARLY_S * fs) / FADE) * FADE;
+    this.nf = Math.max(4096, 2 ** Math.ceil(Math.log2(2 * this.len)));
     const F = () => new Float64Array(n);
     this.lr = F();
     this.li = F();
@@ -242,12 +244,12 @@ export class BoardSound {
     return { ...b, rest: r === REST_FS ? rest : restAt(b, rest, this.M, r) };
   }
 
-  /** 鍵 k（0 から）の駒の力に掛ける補正の、bin 0〜NF/2 の値 */
+  /** 鍵 k（0 から）の駒の力に掛ける補正の、bin 0〜nf/2 の値 */
   correction(k: number): Spec {
     const hit = this.cor[k];
     if (hit) return hit;
     const { bal } = this.d,
-      p = plan(NF),
+      p = plan(this.nf),
       key = k + KEY_LO,
       row = bal.f.map((_, j) =>
         interp(
@@ -257,7 +259,7 @@ export class BoardSound {
         ),
       ),
       lf = bal.f.map(Math.log2),
-      df = this.fs / NF;
+      df = this.fs / this.nf;
     minimumPhase(p, (i) => interp(Math.log2(Math.max(20, i * df)), lf, row));
     const c = { re: p.re.slice(), im: p.im.slice() };
     this.cor[k] = c;
@@ -266,7 +268,7 @@ export class BoardSound {
   /** 鍵 k の補正（角周波数 w [rad/s] での複素数） */
   corAt(k: number, w: number): [number, number] {
     const c = this.correction(k),
-      u = Math.min(NF / 2 - 1, (w * NF) / (W2 * this.fs)),
+      u = Math.min(this.nf / 2 - 1, (w * this.nf) / (W2 * this.fs)),
       j = Math.floor(u),
       v = u - j;
     return [c.re[j] * (1 - v) + c.re[j + 1] * v, c.im[j] * (1 - v) + c.im[j + 1] * v];
@@ -332,7 +334,7 @@ export class BoardSound {
 
   /** len 点の左右の波形を（あれば補正を掛けて len 点に切り）スペクトルにする */
   private transform(x: Float64Array, cor: Spec | null): Spec {
-    const p = plan(NF),
+    const p = plan(this.nf),
       { re, im } = p,
       load = (a: Float64Array): void => {
         re.fill(0);
@@ -345,7 +347,7 @@ export class BoardSound {
       };
     load(x);
     if (cor) {
-      for (let i = 0; i < NF; i++) {
+      for (let i = 0; i < this.nf; i++) {
         const a = re[i],
           b = im[i];
         re[i] = a * cor.re[i] - b * cor.im[i];
