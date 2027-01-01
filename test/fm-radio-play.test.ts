@@ -82,6 +82,7 @@ class FakeAc extends EventTarget {
   createMediaElementSource = node;
   createGain = node;
   createDynamicsCompressor = node;
+  createConstantSource = node;
   createWaveShaper = node;
 }
 class FakeNode {

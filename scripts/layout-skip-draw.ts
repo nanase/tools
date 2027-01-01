@@ -14,6 +14,7 @@ export const SKIP_DRAW = [
   'cosmic-velocity',
   'diode',
   'doppler',
+  'drum-kit',
   'elevator',
   'film-development',
   'floppy',

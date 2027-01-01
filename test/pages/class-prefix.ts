@@ -41,6 +41,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   diode: 'dio',
   dns: 'dn',
   doppler: 'dop',
+  'drum-kit': 'drm',
   'electric-guitar': 'eg',
   elevator: 'ev',
   engine: 'en',

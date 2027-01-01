@@ -24,6 +24,7 @@ const CREATE = [
   'createBufferSource',
   'createBiquadFilter',
   'createDynamicsCompressor',
+  'createConstantSource',
   'createConvolver',
   'createStereoPanner',
   'createAnalyser',

@@ -113,6 +113,19 @@ put(['music-box'], { click: ['#mbx-pp'], dur: 30 });
 put(['music-siren'], { click: ['#msr-pp'], dur: 30 });
 put(['scales'], { click: ['#wsc-pp'], dur: 30 });
 put(['suikinkutsu'], { click: ['#sk-snd'], dur: 30 });
+/* 1 つのビートを 3 回ほど繰り返す長さ。叩いて鳴らす音は、ビートと同じ音量になる */
+put(['drum-kit'], { click: ['#drm-play'], dur: 30 });
+/* 静かに叩くジャズと、4 小節ごとのフィルを入れたビート。選ぶと鳴り始める */
+for (const [k, auto] of [
+  ['swing', 0],
+  ['sixteen', 4],
+] as const)
+  put([`drum-kit-${k}`], {
+    page: 'drum-kit',
+    js: `(() => { document.querySelector('#p-auto [data-v="${auto}"]').click();
+  const s = document.querySelector('#drm-beat'); s.value = '${k}'; s.dispatchEvent(new Event('change')); })()`,
+    dur: 24,
+  });
 put(['tubular-bells'], { click: ['#tp-pp'], dur: 30 });
 /* 楽器ごとに板も曲も違うので、4 つとも測る */
 put(['xylophone'], { click: ['#tp-pp'], dur: 30 });

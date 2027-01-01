@@ -61,6 +61,7 @@
   "theremin": { "hues": ["orange", "yellow"], "html": "8c415a4d987332e0", "png": "1af37b9bf270b2a1" },
   "xylophone": { "hues": ["green", "yellow"], "html": "2d027a42bbd25634", "png": "b547d257abb4e3fd" },
   "tubular-bells": { "hues": ["yellow", "cyan"], "html": "9057f54ba3b83d72", "png": "5a5e0126946baa0e" },
+  "drum-kit": { "hues": ["yellow", "orange"], "html": "e848657347206bec", "png": "9a9b9a83ba6ecb51" },
   "svg-theme-checker": { "hues": ["orange", "yellow"], "html": "8208174231e25056", "png": "60d23fc1b4dae197" },
   "laplace": { "hues": ["cyan", "yellow"], "html": "fd50142661318769", "png": "4fafede2e186e2df" },
   "pole-zero": { "hues": ["orange", "yellow"], "html": "ebcf6f02fd1de938", "png": "3c412d367afa589a" },
