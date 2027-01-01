@@ -12,8 +12,8 @@ import { type Now, Stage } from './stage';
 import { bindView, type Frame, View } from './view';
 
 export interface RigOptions {
-  /** 電流 [A] → 粒の速さ [回路図の単位/秒]。0 なら粒を出さない */
-  speed(i: number): number;
+  /** 電流 [A] → 粒の速さ [回路図の単位/秒]。0 なら粒を出さない。向きは電流の符号で決まるので、大きさだけを返す。粒の位置を電荷（Now の q）で決める図では省く */
+  speed?(i: number): number;
   /** 描けるようになった（文脈が戻ったときにも呼ぶ） */
   ready(): void;
   /** 文脈を失った。戻れば ready を呼ぶ */

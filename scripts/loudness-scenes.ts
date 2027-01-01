@@ -112,6 +112,7 @@ put(['state-machine'], { click: ['#sm-sd'], dur: 30 });
 put(['music-box'], { click: ['#mbx-pp'], dur: 30 });
 put(['music-siren'], { click: ['#msr-pp'], dur: 30 });
 put(['scales'], { click: ['#wsc-pp'], dur: 30 });
+put(['sounding-rocket'], { click: ['#srk-go'], dur: 30 });
 put(['suikinkutsu'], { click: ['#sk-snd'], dur: 30 });
 /* 1 つのビートを 3 回ほど繰り返す長さ。叩いて鳴らす音は、ビートと同じ音量になる */
 put(['drum-kit'], { click: ['#drm-play'], dur: 30 });

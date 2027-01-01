@@ -1,10 +1,10 @@
 import { View } from '../../../src/lib/circuit/board/view';
-import type { Open } from '../../../src/tools/diode/charts';
+import type { G } from '../../../src/lib/circuit/carrier';
+import type { Open } from '../../../src/lib/circuit/charts';
 import { Circuit } from '../../../src/tools/diode/circuit';
 import { type DemoId, demoOf, restart, S } from '../../../src/tools/diode/demos';
 import { kindOf } from '../../../src/tools/diode/device';
 import { Inside } from '../../../src/tools/diode/inside';
-import type { G } from '../../../src/tools/diode/paint';
 import type { Scene } from '../../../src/tools/diode/scene';
 import { canvas, type Scenes } from '../support';
 

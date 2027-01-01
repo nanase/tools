@@ -1,14 +1,15 @@
 /** 回路例を基板に並べる。x は u で、横に広い画面では間を広げる */
 
 import { TAIL } from '@lib/circuit/board/kit';
+import type { Pt3 } from '@lib/circuit/board/overlay';
 import { ICZ } from '@lib/circuit/board/parts';
 import type { Branch } from '@lib/circuit/board/segments';
 import type { Frame } from '@lib/circuit/board/view';
+import type { Net } from '@lib/circuit/net';
 import type { Pt } from '@lib/circuit/parts';
 import { stationName } from './charts';
 import { back, best, type DemoId, HEARD, S, tuned } from './demos';
 import { ampText, voltText } from './device';
-import type { Net } from './net';
 import { Parts } from './parts';
 
 /** 電流の値の色と、警告の文字の色 */
@@ -48,8 +49,6 @@ export interface Built {
   /** 電波を受ける点 */
   dish?: Pt3;
 }
-/** 回路図の座標と高さ */
-export type Pt3 = readonly [x: number, y: number, z: number];
 /** 短絡しているときの表示 */
 const warn = (i: number): string => (Math.abs(i) > 1.6 ? `短絡 ${Math.abs(i).toFixed(1)} A` : '');
 /** 上の線に背の高い部品がある回路は、上を広く空ける */

@@ -1,14 +1,15 @@
 /** 小さな回路を、時間を刻んで解く。節点 0 を基準にした節点解析で、時間は後退オイラー法、曲線はニュートン法で解く */
-import { current, type Kind } from './device';
 
 type Num = number | (() => number);
 /** 部品。電流は a から b への向きを正とする */
 export type El =
   | { t: 'r'; a: number; b: number; r: Num }
   | { t: 'v'; a: number; b: number; v: (t: number) => number; rs: Num }
-  | { t: 'd'; a: number; b: number; kind: () => Kind; dir: () => 1 | -1; lx?: () => number; has?: () => boolean }
+  /** 電圧で電流が決まる部品（ダイオード・LED）。f は a から見た電圧 [V] → 電流 [A] で、電圧が上がると減らない関数 */
+  | { t: 'd'; a: number; b: number; f: (u: number) => number }
   | { t: 'c'; a: number; b: number; c: Num }
   | { t: 'l'; a: number; b: number; l: number }
+  /** スイッチの接点。開いていても、電圧が ARC を超えると放電する */
   | { t: 's'; a: number; b: number; on: () => boolean };
 
 /** 開いた接点の間の空気が放電し始める電圧 [V]。空気中の放電に要る最小の電圧にした */
@@ -55,11 +56,8 @@ export class Net {
         return over > 0 ? [(Math.sign(u) * over) / SPARK, 1 / SPARK] : [0, 0];
       }
       case 'd': {
-        if (e.has && !e.has()) return [0, 0];
-        const s = e.dir(),
-          at = (q: number) => s * current(e.kind(), s * q, e.lx?.() ?? 0),
-          i = at(u);
-        return [i, Math.max(0, (at(u + DV) - i) / DV)];
+        const i = e.f(u);
+        return [i, Math.max(0, (e.f(u + DV) - i) / DV)];
       }
     }
   }

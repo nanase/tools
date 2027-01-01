@@ -87,6 +87,7 @@
 | `src/lib/planet/page/` | 天体のページが共有する日時・描画の部品（`clock.ts` の `PageClock` など） |
 | `src/lib/street/` | ラウンドアバウトと信号つき交差点の立体図。WebGL2 の描画（`scene-gl.ts`）・視点の操作（`view.ts`）・図の上の表示の位置（`overlay.ts`）・色（`colors.css`） |
 | `src/lib/circuit/board/` | 立体の回路図（[circuit-board.md](circuit-board.md)） |
+| `src/lib/circuit/carrier.ts`・`charts.ts`・`net.ts` | 電子部品のページが共有する、電子と正孔の絵・波形のグラフ・回路の計算（[circuit-board.md](circuit-board.md)） |
 | `src/lib/audio/struck-sound.ts`・`src/lib/music/struck-player.ts`・`src/lib/gfx/solid.ts` | 木琴と鉄琴とチューブラーベルが共有する、叩いて鳴らす楽器の部品。音の再生と残響（`StruckSound`）・曲の演奏の予約（`StruckPlayer`）・立体の部品の形と行列（`Solid`）。`Solid` はドラムセットも使う |
 | `src/lib/street/car-geo.ts`・`car-mesh.ts` | ABS とカーブと緩和曲線の車の形（車体・車輪） |
 | `src/tools/<id>/` | そのページだけの部品。エントリポイントの `client.ts`、`params.ts`、`style.css`、`Theory.astro`、`Schematic.astro` など |
@@ -154,7 +155,7 @@
 
 | 部品 | 合わない点 |
 | --- | --- |
-| 再生バーの手書き（`pages/clustering.astro`・`convolution.astro`・`fft.astro`・`i2c.astro`・`image-resize.astro`・`piano-action.astro`・`spi.astro`・`transmission.astro`・`uart.astro`・`wire-heating.astro`） | `StepTransport` も `Transport` も使わず、`#tp-pp` などをページに直接書く。`i2c.astro`・`spi.astro`・`uart.astro` の再生バーは、`lib/bus/player.ts` の先頭のコメントに「`id` を合わせてページが持つ」とある形である。同じ `#tp-*` の再生バーに、制御が 3 種類（`step-player.ts`・`music/transport.ts`・`bus/player.ts`）ある |
+| 再生バーの手書き（`pages/clustering.astro`・`convolution.astro`・`fft.astro`・`i2c.astro`・`image-resize.astro`・`one-wire.astro`・`piano-action.astro`・`spi.astro`・`transmission.astro`・`uart.astro`・`wire-heating.astro`） | `StepTransport` も `Transport` も使わず、`#tp-pp` などをページに直接書く。`i2c.astro`・`one-wire.astro`・`spi.astro`・`uart.astro` の再生バーは、`lib/bus/player.ts` の先頭のコメントに「`id` を合わせてページが持つ」とある形である。同じ `#tp-*` の再生バーに、制御が 3 種類（`step-player.ts`・`music/transport.ts`・`bus/player.ts`）ある |
 | しくみの工程の再生バーの手書き（`pages/pcm.astro`・`adpcm.astro`・`mp3.astro`・`vvvf.astro`） | `HowSteps` を使わず、工程のカードと `#how-pp`・`#how-prev`・`#how-trk` などをページに直接書く。制御は `lib/ui/how-player.ts` の `HowPlayer` がまとめ、`id` はページが合わせる。`#tp-*` の再生バーとは別のもの |
 | 聴き比べのパネルの手書き（`pages/pcm.astro`・`adpcm.astro`・`mp3.astro`） | 入力のパネル（`#ls-src`・`#p-src`・`#ls-tab`・`#ls-file`・`#ls-rec`）・再生のパネル（`#ls-pp`・`#ls-keys`・`#ls-wv`・`#ls-wc`）・計算中の表示（`#ls-busy`）の要素をページに直接書く。制御は `lib/audio-input/listen-source.ts` の `ListenSource`・`lib/audio/deck-panel.ts` の `DeckPanel`・`lib/audio/calc-loop.ts` の `CalcLoop` がまとめ、`id` はページが合わせる。`mp3.astro` は `DeckPanel` を使い、`ListenSource` と `CalcLoop` は使わない。マイクと周波数の行がなく、Worker へ渡す音の形と計算の順が違うので、入力の選択と計算の依頼は `client.ts` が処理する。ファイルの入力（`lib/audio-input/listen-file.ts`）は pcm・adpcm と、鳴らし始めの予約（`lib/audio/play-on-pick.ts`）は pcm と共有する。予約はノイズ除去のページも使う |
 | 日時の操作（`pages/moon.astro`・`jupiter.astro`・`saturn.astro`・`sunrise.astro`） | `lib/planet/page/clock.ts` の `PageClock` が使う `#nowbtn`・`#play`・`#tstep` を、ページに直接書く。「現在」のボタンのクラスも `.nowbtn`（月）と `.pn-nowbtn`（ほか）に分かれている。`DatePicker.astro` だけが部品になっている。日の出と日の入りは `PageClock` を使わず、`[data-now]`・`[data-play]`・`[data-sec]` のボタンを `client.ts` が動かす |

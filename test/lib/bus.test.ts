@@ -295,6 +295,38 @@ describe('BusPlayer', () => {
     expect(els['#x-led'].className).toBe('led on');
   });
 
+  it('rateAt がなければ、stops をまたいでも rate のまま進む', async () => {
+    const p = await make(),
+      at: number[] = [];
+    runFrame(1000);
+    p.pt = 1.9;
+    for (const now of [1100, 1200, 1300]) {
+      runFrame(now);
+      at.push(p.pt);
+    }
+    expect(at.map((t) => t.toFixed(6))).toEqual(['2.100000', '2.300000', '2.500000']);
+  });
+
+  it('rateAt があれば、stops をまたいだ残りの時間を次の区間の速さで進む', async () => {
+    const p = await make({ rateAt: (_s, t) => (t < 2 ? 40 : 1) });
+    runFrame(1000);
+    /* 0.05 秒で 0 から 2 まで進み、残りの 0.05 秒は 1 倍 */
+    runFrame(1100);
+    expect(p.pt).toBeCloseTo(2.05);
+    runFrame(1200);
+    expect(p.pt).toBeCloseTo(2.15);
+  });
+
+  it('rateAt の速さは、playTo で移った先の最初のコマから使う', async () => {
+    const p = await make({ rateAt: (_s, t) => (t < 2 ? 100 : 1) });
+    runFrame(1000);
+    p.seek(1);
+    p.playTo(2.5, 4);
+    runFrame(1100);
+    expect(p.pt).toBeCloseTo(2.6);
+    expect(p.partial).toBe(true);
+  });
+
   it('終わりで止まっている間に通信が短くなると、位置を頭へ戻して止まりを解く', async () => {
     let dur = 10;
     const p = await make({ simulate: () => ({ dur, T: 1, tag: ++simTag }) });
@@ -379,5 +411,68 @@ describe('BusPlayer', () => {
     p.recompute();
     await flush();
     expect(p.pt).toBe(0);
+  });
+
+  it('once では終わりで止まり、先頭へ戻らない。「最初へ」でも止まる', async () => {
+    const p = await make({ once: true });
+    runFrame(1000);
+    p.pt = 9.9;
+    runFrame(1100);
+    expect([p.playing, p.pt, p.hold]).toEqual([false, 10, 0]);
+    expect(els['#x-st'].textContent).toBe('一時停止中');
+    expect(els['#tp-pp'].attrs.get('aria-label')).toBe('再生');
+    runFrame(1200);
+    expect(p.pt).toBe(10);
+    els['#tp-pp'].click();
+    expect([p.playing, p.pt]).toEqual([true, 0]);
+    runFrame(1300);
+    els['#tp-home'].click();
+    expect([p.playing, p.pt]).toEqual([false, 0]);
+  });
+
+  it('playTo は範囲だけを再生し、終わりの時刻ちょうどで止まる', async () => {
+    const p = await make();
+    runFrame(1000);
+    els['#tp-pp'].click();
+    p.playTo(3, 3.3);
+    expect([p.playing, p.partial, p.pt]).toEqual([true, true, 3]);
+    expect(els['#tp-pp'].classes.has('on')).toBe(true);
+    runFrame(1100);
+    expect(p.pt).toBeCloseTo(3.2);
+    runFrame(1200);
+    expect([p.playing, p.partial, p.pt]).toEqual([false, false, 3.3]);
+    expect(els['#tp-pp'].classes.has('on')).toBe(false);
+  });
+
+  it('範囲の再生中に再生のボタンを押すと止まり、もう一度押すと終わりまで再生する', async () => {
+    const p = await make({ once: true });
+    runFrame(1000);
+    p.playTo(3, 3.3);
+    els['#tp-pp'].click();
+    expect([p.playing, p.partial]).toEqual([false, false]);
+    els['#tp-pp'].click();
+    runFrame(1100);
+    runFrame(1200);
+    expect([p.playing, p.partial]).toEqual([true, false]);
+    expect(p.pt).toBeCloseTo(3.4);
+  });
+
+  it('動きを減らす設定の playTo は、再生せずに終わりの時刻へ移る', async () => {
+    reduced = true;
+    const p = await make();
+    p.playTo(3, 5);
+    expect([p.playing, p.pt]).toEqual([false, 5]);
+  });
+
+  it('range を渡すと、前後のボタンはその範囲を再生する。同じ時刻なら移るだけ', async () => {
+    const ranges: Record<string, readonly [number, number] | null> = { '1': [4, 5], '-1': [1, 1] };
+    const p = await make({ range: (_s, _pt, dir) => ranges[dir] });
+    els['#tp-step'].click();
+    expect([p.playing, p.partial, p.pt]).toEqual([true, true, 4]);
+    els['#tp-back'].click();
+    expect([p.playing, p.pt]).toEqual([false, 1]);
+    ranges['1'] = null;
+    els['#tp-step'].click();
+    expect([p.playing, p.pt]).toEqual([false, 1]);
   });
 });
