@@ -25,6 +25,7 @@ import {
   previewText,
   resolve,
   shiftIsBig,
+  signOf,
   stepLabel,
   stepValue,
   titleText,
@@ -310,7 +311,7 @@ class Param {
       if (close) this.endEdit();
       return true;
     }
-    const v = parse(raw, d.unit, d.sign === 'any');
+    const v = parse(raw, d.unit, signOf(d) === 'any');
     if (!accept(d, v)) {
       if (onBlur || !raw) {
         if (close) this.endEdit();
@@ -432,7 +433,7 @@ class Param {
       r.classList.remove('bad');
       inp.removeAttribute('aria-invalid');
       const t = inp.value.trim(),
-        v = parse(t, d.unit, d.sign === 'any');
+        v = parse(t, d.unit, signOf(d) === 'any');
       if (!t) this.msg('', '');
       else if (!accept(d, v)) this.msg('', '…');
       else this.msg('pv', previewText(resolve(d, this.list, this.f, v), v, this.f));
