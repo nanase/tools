@@ -24,6 +24,7 @@ import * as cas from '@lib/cards/arts/cas';
 import * as cc from '@lib/cards/arts/cc';
 import * as cd from '@lib/cards/arts/cd';
 import * as cp from '@lib/cards/arts/cp';
+import * as cpc from '@lib/cards/arts/cpc';
 import * as cpu from '@lib/cards/arts/cpu';
 import * as crp from '@lib/cards/arts/crp';
 import * as cs from '@lib/cards/arts/cs';
@@ -36,6 +37,7 @@ import * as dio from '@lib/cards/arts/dio';
 import * as dm from '@lib/cards/arts/dm';
 import * as dn from '@lib/cards/arts/dn';
 import * as dp from '@lib/cards/arts/dp';
+import * as drm from '@lib/cards/arts/drm';
 import * as eg from '@lib/cards/arts/eg';
 import * as en from '@lib/cards/arts/en';
 import * as ep from '@lib/cards/arts/ep';
@@ -90,6 +92,7 @@ import * as mh from '@lib/cards/arts/mh';
 import * as mn from '@lib/cards/arts/mn';
 import * as mp3 from '@lib/cards/arts/mp3';
 import * as mph from '@lib/cards/arts/mph';
+import * as mus from '@lib/cards/arts/mus';
 import * as mw from '@lib/cards/arts/mw';
 import * as mxd from '@lib/cards/arts/mxd';
 import * as nav from '@lib/cards/arts/nav';
@@ -98,11 +101,13 @@ import * as nc from '@lib/cards/arts/nc';
 import * as nm from '@lib/cards/arts/nm';
 import * as nt from '@lib/cards/arts/nt';
 import * as nz from '@lib/cards/arts/nz';
+import * as oel from '@lib/cards/arts/oel';
 import * as og from '@lib/cards/arts/og';
 import * as ohm from '@lib/cards/arts/ohm';
 import * as os from '@lib/cards/arts/os';
 import * as ov from '@lib/cards/arts/ov';
 import * as ovs from '@lib/cards/arts/ovs';
+import * as owr from '@lib/cards/arts/owr';
 import * as pa from '@lib/cards/arts/pa';
 import * as pc from '@lib/cards/arts/pc';
 import * as pcl from '@lib/cards/arts/pcl';
@@ -151,6 +156,7 @@ import * as spi from '@lib/cards/arts/spi';
 import * as spk from '@lib/cards/arts/spk';
 import * as sq from '@lib/cards/arts/sq';
 import * as sr from '@lib/cards/arts/sr';
+import * as srk from '@lib/cards/arts/srk';
 import * as ss from '@lib/cards/arts/ss';
 import * as st from '@lib/cards/arts/st';
 import * as sun from '@lib/cards/arts/sun';
@@ -164,6 +170,8 @@ import * as th from '@lib/cards/arts/th';
 import * as tm from '@lib/cards/arts/tm';
 import * as tn from '@lib/cards/arts/tn';
 import * as tp from '@lib/cards/arts/tp';
+import * as tpn from '@lib/cards/arts/tpn';
+import * as tst from '@lib/cards/arts/tst';
 import * as tu from '@lib/cards/arts/tu';
 import * as tv from '@lib/cards/arts/tv';
 import * as uar from '@lib/cards/arts/uar';
@@ -285,6 +293,7 @@ const ARTS = {
   sm,
   km,
   rl,
+  cpc,
   cpu,
   xo,
   ct,
@@ -352,13 +361,20 @@ const ARTS = {
   lxg,
   pwr,
   mw,
+  mus,
   uar,
   tbl,
+  drm,
   pen,
   dio,
   rdc,
   uv,
   ohm,
+  owr,
+  srk,
+  tpn,
+  tst,
+  oel,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

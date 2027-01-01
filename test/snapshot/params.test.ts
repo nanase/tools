@@ -4,7 +4,7 @@
  * 並びの長い定義は、先頭と末尾と等間隔の値だけを見る
  */
 import { describe, expect, it } from 'vitest';
-import { formatter, kindOf, previewText, resolve, valueList } from '../../src/lib/ui/param-core';
+import { accept, formatter, kindOf, previewText, resolve, valueList } from '../../src/lib/ui/param-core';
 import type { ParamDef } from '../../src/lib/ui/param-def';
 import { show, snapPath } from './support';
 
@@ -134,6 +134,10 @@ describe('params.ts の表記と確定する値', () => {
       }
       expect(NO_DEFS.has(tool), `${tool}: 定義があるので NO_DEFS から外す`).toBe(false);
       expect(defs.flatMap(([, d]) => badEnds(d))).toEqual([]);
+      const refused = defs.flatMap(([, d]) =>
+        [d.min, d.max].filter((v) => !accept(d, v)).map((v) => `${tool} ${d.k} ${v}`),
+      );
+      expect(refused).toEqual([]);
       const text = defs.map(([p, d]) => `## ${p} (${d.k})\n${rows(d)}\n`).join('\n');
       await expect(text).toMatchFileSnapshot(snapPath('params', tool));
     });

@@ -1,5 +1,6 @@
 /**
- * Scene に、部品のページで使う部品を足したもの: 横の抵抗器・ダイオード・豆電球・乾電池・電源装置。
+ * Scene に、部品のページで使う部品を足したもの: 横の抵抗器・ダイオード・豆電球・乾電池・電源装置・切り替えスイッチ・電流計・
+ * スピーカ・白い LED・線をつなぐ穴。
  * 1 つのページだけの部品は、このクラスを継承してページの側に足す。
  *
  * 長さの half は、縦でも横でも盤面の長さ（回路図の座標）で受け取る。a は奥か左の線、b は手前か右の線
@@ -15,7 +16,9 @@ import { KY } from './view';
 const INK = '#d3dde6';
 /** 点いた豆電球 */
 const LAMP: V3 = [1, 0.74, 0.34];
-const WARM: Light = { edge: LAMP, face: [1, 0.905, 0.76], halo: LAMP, reach: 78 };
+const WARM: Light = { edge: LAMP, face: [1, 0.905, 0.76], halo: LAMP, reach: 78 },
+  /** 点いた白い LED */
+  WHITE: Light = { edge: [1, 0.96, 0.85], face: [1, 1, 0.98], halo: [1, 0.97, 0.88], reach: 210 };
 /** 電池と電源装置の、本体の端から穴までの長さ（盤面） */
 export const TAIL = 10;
 
@@ -216,5 +219,50 @@ export class Kit extends Scene {
       for (let j = -ny; j <= ny; j++)
         this.blocks.push([[x + (i / nx) * (bw - 7), Y + (j / ny) * (bh - 7), 14], 7, 7, true]);
     return this;
+  }
+  /**
+   * 切り替えスイッチ。軸が (x, y) で、受けは左へ r と奥へ r（世界の長さ）。名前 k で回せて、0 で左、π/2 で奥につながる。
+   * 押す所の名前も k
+   */
+  lever(k: string, x: number, y: number, r: number, label: string): this {
+    const Y = y * KY;
+    shape.leverBase(this.solid, x, Y, r);
+    shape.lever(this.mover(k, { axis: 'z', at: [x, Y, 0] }), x, Y, r);
+    for (const d of [0, -r / 2, -r]) {
+      this.block(x + d, y, 8, 4, 9);
+      this.block(x, y + d / KY, 8, 4, 9);
+    }
+    this.hits.push({ btn: k, label, box: [x - r - 20, Y - r - 18, x + 10, Y + 12, 0, 12] });
+    return this;
+  }
+  /** 中央が 0 の電流計（左右の線の間）。half は中央から穴まで。針は名前 k で回し、±shape.SWING が目盛りの端 */
+  meter(k: string, x: number, y: number, half: number): this {
+    const Y = y * KY;
+    this.pad([x - half, y], [x + half, y]);
+    this.lifts.push([x - half, y, x + half, y, 5, 4]);
+    shape.meter(this.solid, x, Y, half);
+    shape.needle(this.mover(k, { axis: 'z', at: [x, Y + shape.PIVOT, 0] }), x, Y);
+    for (const dx of [-22, 0, 22]) for (const dy of [-14, 12]) this.block(x + dx, y + dy / KY, 11, 13);
+    return this;
+  }
+  /** 上を向いたスピーカ（奥 a・手前 b）。half は中央から穴まで */
+  speaker(x: number, y: number, half: number, a: string, b: string): this {
+    this.wire(a, `M${x} ${y - half}V${y}`).wire(b, `M${x} ${y}V${y + half}`);
+    this.pad(...this.ends('v', x, y, half));
+    shape.speaker(this.solid, x, y * KY);
+    this.block(x, y, 24, 4, 8);
+    return this;
+  }
+  /** 照明用の白い LED（奥 a・手前 b）。明るさは名前 k で渡す */
+  flash(k: string, x: number, y: number, a: string, b: string): this {
+    this.face('v', x, y, 20, 13, a, b);
+    shape.flash(this.solid, this.mover(k, { light: WHITE }), x, y * KY);
+    this.glows.set(k, [x, y * KY, 11]);
+    this.block(x, y, 14, 4, 10);
+    return this;
+  }
+  /** 線をつなぐ穴 */
+  hole(x: number, y: number): this {
+    return this.pad([x, y]);
   }
 }

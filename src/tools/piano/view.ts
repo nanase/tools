@@ -3,16 +3,29 @@
  * 鍵盤と弦の図・弦の一覧・弦のグラフの操作を受ける（鍵を押す・離すは play.ts へ渡す）
  */
 
-import type { PianoAudio } from '@lib/acoustics/piano/audio';
-import type { BoardDesc } from '@lib/acoustics/piano/engine';
-import { damperRate, NO_DAMPER, type Piano, type Strike } from '@lib/acoustics/piano/model';
-import { admittance, yMeanOf } from '@lib/acoustics/piano/soundboard';
-import { inharm, KEY_LO, KEYS, keyString, noteHz, PIANO_TYPES, tuning } from '@lib/acoustics/piano/strings';
+import type { BoardSound } from '@lib/acoustics/piano/board';
+import {
+  bridgeAdmittance,
+  damperRate,
+  firstDecay,
+  NO_DAMPER,
+  type Piano,
+  type Strike,
+} from '@lib/acoustics/piano/model';
+import {
+  inharm,
+  KEY_LO,
+  KEYS,
+  keyString,
+  noteHz,
+  PIANO_TYPES,
+  pianoTypeOf,
+  tuning,
+} from '@lib/acoustics/piano/strings';
 import { WaveJobs } from '@lib/acoustics/wave-job';
 import { WaveView } from '@lib/acoustics/wave-view';
 import { cents, signedCents } from '@lib/music/cents';
 import { noteName } from '@lib/music/note';
-import { C, cabs } from '@lib/num/complex';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
 import { mexp, mn } from '@lib/page/mathml';
 import type { Choice } from '@lib/ui/choice';
@@ -21,7 +34,7 @@ import { SW } from '@lib/ui/scope';
 import { bindWindowCursor } from '@lib/ui/scope-input';
 import { KbCanvas, type RollView } from './kbview';
 import { type KbView, Keys } from './keys';
-import { BH, boardPlot, boardRead, forcePlot, OH, Y1_TOP, Y2_TOP } from './plot';
+import { BH, type BoardResp, boardFacts, boardPlot, boardRead, boardResp, forcePlot, OH, Y1_TOP, Y2_TOP } from './plot';
 import { type SgKind, StrGraph } from './strgraph';
 import { type Job, renderStrike } from './worker';
 
@@ -29,12 +42,13 @@ import { type Job, renderStrike } from './worker';
 export interface ViewCtx {
   S: { readonly type: string; last: number; readonly lastV: number | null };
   V: { readonly vel: number };
-  audio: PianoAudio;
   /** モデル（設定を変えるたびに作り直す） */
-  M: { readonly PM: Piano; readonly BD: BoardDesc };
+  M: { readonly ready: boolean; readonly PM: Piano; readonly BD: BoardSound };
   nowS: () => number;
   qv: (v: number) => number;
   strikeOf: (key: number, v: number) => Strike;
+  /** 鍵 key を速さ v で打った音の計算の依頼（響板の表を読み込むまで null） */
+  job: (key: number, v: number) => Omit<Job, 'id' | 'dur'> | null;
   press: (k: number) => void;
   lift: (k: number) => void;
   rollNow: () => RollView | null;
@@ -56,7 +70,7 @@ export const sci = (v: number): string => {
 };
 
 export function createView(c: ViewCtx) {
-  const { S, V, audio, M, nowS, qv, strikeOf, press, lift, rollNow, kv, sym, nv, ex, sl, sg, a4, tun } = c;
+  const { S, V, M, nowS, qv, strikeOf, press, lift, rollNow, kv, sym, nv, ex, sl, sg, a4, tun } = c;
 
   /* ---------- 鍵盤と弦 ---------- */
   const keys = new Keys($<SVGSVGElement>('#kbd'), {
@@ -98,6 +112,7 @@ export function createView(c: ViewCtx) {
   /** 鍵 n の平均律の高さ（今の基準の高さ）からのずれ [セント] */
   const centsOf = (f: number, n: number) => cents(f, noteHz(n, Number(a4.value)));
   function table(): void {
+    if (!M.ready) return;
     let h = '';
     for (const k of [21, 24, 36, 48, 60, 72, 84, 96, 108]) {
       const km = M.PM.keys[k - KEY_LO],
@@ -123,6 +138,7 @@ export function createView(c: ViewCtx) {
   graph.setKind(sg.value);
   /** 3 つの大きさのピアノの弦（今の基準の高さと調律で） */
   function graphData(): void {
+    if (!M.ready) return;
     const A4 = Number(a4.value),
       st = tun.value === 'stretch';
     graph.setData(
@@ -148,6 +164,7 @@ export function createView(c: ViewCtx) {
   };
   /** 指している鍵（なければ選んでいる鍵）の弦の値 */
   function sgRead(k: number | null): void {
+    if (!M.ready) return;
     const key = k ?? S.last,
       s = M.PM.keys[key - KEY_LO].s,
       cell = (n: string, v: string) => `<span class="stag">${n}<b>${v}</b></span>`;
@@ -174,35 +191,20 @@ export function createView(c: ViewCtx) {
 
   /* ---------- 計算結果 ---------- */
   const t60 = (s: number) => Math.log(1000) / s;
-  /**
-   * 第 1 部分音の付近のモードから、初めと後の減衰時間を求める。初めは最も大きいモード（弦がそろって揺れる）、
-   * 後は最大の 1/100 より大きいモードのうち最も遅く減るもの（弦が互い違いに揺れる、または水平の偏波）
-   */
-  function decays(st: Strike, km: Piano['keys'][number]): [number, number] {
-    const w1 = km.w[0][0],
-      m = st.msg,
-      near: number[] = [];
-    for (let i = 0; i < m.N; i++) if (Math.abs(m.w[i] - w1) < 0.02 * w1 && m.own[i] === km.s.key) near.push(i);
-    if (!near.length) return [Number.NaN, Number.NaN];
-    const amp = (i: number) => Math.hypot(m.fr[i], m.fi[i]),
-      top = near.reduce((a, b) => (amp(b) > amp(a) ? b : a));
-    let slow = m.s[top];
-    for (const i of near) if (amp(i) > amp(top) / 100 && m.s[i] < slow) slow = m.s[i];
-    return [t60(m.s[top]), t60(slow)];
-  }
   let lastStrike: Strike | null = null;
   function results(): void {
+    if (!M.ready) return;
     const k = S.last,
       km = M.PM.keys[k - KEY_LO],
       s = km.s,
       st = strikeOf(k, shownV()),
       f1 = M.PM.f1[k - KEY_LO],
       B = inharm(s),
-      [ta, tb] = decays(st, km),
+      [ta, tb] = firstDecay(M.PM, k).map(t60),
       hm = st.hammer,
       c = st.contact,
       ratio = km.x0 / s.L,
-      y = admittance(M.PM.board, C.cx(km.w[0][0])),
+      y = bridgeAdmittance(M.BD.d, k - KEY_LO, k - KEY_LO, km.w[0][0], M.BD.d.eta),
       td = km.s.key < NO_DAMPER ? t60(damperRate(km, 1)) : 0;
     lastStrike = st;
     html('#o-f1', ro(f1, 'Hz', 5));
@@ -232,8 +234,8 @@ export function createView(c: ViewCtx) {
     txt('#o-t2s', s.ns > 1 ? '弦が互い違いに動く揺れ' : '水平の偏波');
     html('#o-td', td ? ro(td, 's', 3) : '—');
     txt('#o-tds', td ? '鍵を離したあとの第 1 部分音の T60' : 'ダンパーなし');
-    html('#o-y', `${(cabs(y) * 1000).toFixed(3)}<span class="u">mm/(s·N)</span>`);
-    txt('#o-ys', `第 1 部分音の周波数で、実部 ${(y.re * 1000).toFixed(3)} mm/(s·N)`);
+    html('#o-y', `${(Math.hypot(...y) * 1000).toFixed(3)}<span class="u">mm/(s·N)</span>`);
+    txt('#o-ys', `第 1 部分音の周波数で、実部 ${(y[0] * 1000).toFixed(3)} mm/(s·N)`);
     /* 代入した式 */
     const f0 = Math.sqrt(s.T / s.mu) / (2 * s.L);
     let h = `<math display="block"><msub><mi>f</mi><mn>1</mn></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mo>×</mo>${mn(s.L.toFixed(4))}</mrow></mfrac><msqrt><mfrac>${mn(s.T.toFixed(1))}${mexp(s.mu, 3)}</mfrac></msqrt><msqrt><mrow><mn>1</mn><mo>+</mo>${mexp(B, 2)}</mrow></msqrt><mo>=</mo>${mn((f0 * Math.sqrt(1 + B)).toFixed(2))}<mi mathvariant="normal">Hz</mi></math>`;
@@ -242,25 +244,29 @@ export function createView(c: ViewCtx) {
   }
 
   /* ---------- 響板 ---------- */
-  let boardPartials: number[] = [];
+  let boardPartials: number[] = [],
+    resp: BoardResp | null = null,
+    facts: { b: BoardSound; modes: number; mean: number } | null = null;
   function boardView(): void {
-    const b = M.PM.board,
+    if (!M.ready) return;
+    const b = M.BD,
       km = M.PM.keys[S.last - KEY_LO];
-    html('#b-f1', ro(b.f1, 'Hz', 3));
-    html('#b-df', ro(b.df, 'Hz', 3));
-    html('#b-fc', ro(b.fc, 'Hz', 3));
-    html('#b-y', `${(yMeanOf(b, 0) * 1000).toFixed(3)}<span class="u">mm/(s·N)</span>`);
-    html('#b-a', `${b.spec.area.toFixed(1)}<span class="u">m²</span>`);
-    html('#b-rh', `${b.rhoh.toFixed(2)}<span class="u">kg/m²</span>`);
+    /* 鍵によらない値は、響板を替えたときだけ求める */
+    if (facts?.b !== b) facts = { b, ...boardFacts(b.d) };
+    resp = boardResp(b, S.last - KEY_LO);
+    html('#b-f1', ro(b.d.f[0], 'Hz', 3));
+    html('#b-n', `${facts.modes}<span class="u">個</span>`);
+    html('#b-y', `${(facts.mean * 1000).toFixed(3)}<span class="u">mm/(s·N)</span>`);
+    html('#b-a', `${pianoTypeOf(S.type).area.toFixed(1)}<span class="u">m²</span>`);
     boardPartials = Array.from(km.w[0].subarray(0, Math.min(km.N, 60)), (w) => w / (2 * Math.PI));
-    const pl = boardPlot(b, boardPartials);
+    const pl = boardPlot(resp, boardPartials);
     $('#b-t1').setAttribute('d', pl.y);
     $('#b-t2').setAttribute('d', pl.p);
     html('#b-pt', pl.partials);
     html('#b-axes', pl.axes);
     $('#b-svg').setAttribute(
       'aria-label',
-      `響板の応答。横軸 20 Hz から 10 kHz の対数、CH1 は駒のアドミタンス（上端 ${minus(String(Y1_TOP))} dB）、CH2 は 1 m 先の音圧 ÷ 力（上端 ${Y2_TOP} dB）。下端のマークは ${noteName(S.last)} の部分音`,
+      `${noteName(S.last)} の駒を押したときの響板の応答。横軸 20 Hz から 10 kHz の対数、CH1 は駒のアドミタンス（上端 ${minus(String(Y1_TOP))} dB）、CH2 は約 3 m 先の音圧 ÷ 力（上端 ${minus(String(Y2_TOP))} dB）。下端のマークは ${noteName(S.last)} の部分音`,
     );
   }
   bindWindowCursor($<SVGSVGElement>('#b-svg'), BH, (x) => {
@@ -269,7 +275,8 @@ export function createView(c: ViewCtx) {
       txt('#b-rd', '');
       return;
     }
-    const r = boardRead(M.PM.board, x);
+    if (!resp) return;
+    const r = boardRead(resp, x);
     $('#b-cur').setAttribute('d', r.d);
     txt('#b-rd', r.text);
   });
@@ -279,7 +286,7 @@ export function createView(c: ViewCtx) {
     NFFT = 65536;
   const wave = new WaveView({
     nfft: NFFT,
-    label: (span, pk) => `1 m 先の音圧の波形。打ってから ${fmt(span, 's')} まで、ピーク ${fmt(pk, 'Pa', 3)}`,
+    label: (span, pk) => `聴く位置の音圧の波形。打ってから ${fmt(span, 's')} まで、ピーク ${fmt(pk, 'Pa', 3)}`,
     f1: () => boardPartials[0] ?? 0,
     extra: { v: 'hm', id: 'h', draw: drawForce, cursor: forceCursor },
   });
@@ -287,25 +294,10 @@ export function createView(c: ViewCtx) {
     view: wave,
     spawn: () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
     job: (id) => {
-      const st = strikeOf(S.last, shownV()),
-        p = st.msg;
-      lastStrike = st;
-      return {
-        id,
-        board: M.BD,
-        p: {
-          ...p,
-          w: p.w.slice(),
-          s: p.s.slice(),
-          fr: p.fr.slice(),
-          fi: p.fi.slice(),
-          own: p.own.slice(),
-          sd: p.sd.slice(),
-          att: p.att.slice(),
-        },
-        fs: audio.fs,
-        dur: OUT_S,
-      };
+      const j = c.job(S.last, shownV());
+      if (!j) return null;
+      lastStrike = strikeOf(S.last, shownV());
+      return { ...j, id, dur: OUT_S };
     },
     local: renderStrike,
   });
@@ -336,7 +328,7 @@ export function createView(c: ViewCtx) {
   /** 計算結果と音の波形に使うハンマーの速さ */
   const shownV = () => qv(S.lastV ?? V.vel);
   /** 表示用のダンパーの減衰率（第 1 部分音） */
-  const sdOf = (k: number) => (k < NO_DAMPER ? damperRate(M.PM.keys[k - KEY_LO], 1) : 0);
+  const sdOf = (k: number) => (M.ready && k < NO_DAMPER ? damperRate(M.PM.keys[k - KEY_LO], 1) : 0);
 
   return { keys, setKbView, kbBar, graph, table, graphData, results, boardView, wave, renderOut, sdOf };
 }

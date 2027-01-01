@@ -10,8 +10,8 @@ import Refs from '@components/Refs.astro';
   <li><b>打鍵</b><span>ハンマーが弦を打つ</span></li>
   <li><b>弦</b><span>モードの和</span></li>
   <li><b>駒</b><span>弦どうしがつながる</span></li>
-  <li><b>響板</b><span>多数のモード</span></li>
-  <li><b>放射</b><span>1 m 先の音圧</span></li>
+  <li><b>響板</b><span>計算したモードの和</span></li>
+  <li><b>放射</b><span>聴く位置の音圧</span></li>
   <li><b>残響</b><span>再生音だけ</span></li>
 </ol>
 
@@ -35,32 +35,34 @@ import Refs from '@components/Refs.astro';
 <ul class="tl">
   <li><b>弦の長さ:</b> 高音では 1 オクターブ下がるごとに約 1.92 倍。低音ではピアノの大きさで決まる上限へ滑らかに縮める</li>
   <li><b>プレーン弦:</b> 外径を決めて音程の合う張力を求める</li>
-  <li><b>低音の巻弦:</b> A2 まで。芯線と張力を決め、音程の合う線密度になる巻線の太さを求める。F♯1 までは鍵ごとに 1 本、G1 から上は 2 本</li>
+  <li><b>低音の巻弦:</b> グランドは A2、アップライトは B2 まで。芯線と張力を決め、音程の合う線密度になる巻線の太さを求める。アップライトの芯線の太さと張力は文献の値<Cite n={1} />に合わせる。F♯1 までは鍵ごとに 1 本、G1 から上は 2 本</li>
   <li><b>曲げ剛性:</b> 芯線で決まるとする。低音の巻弦は巻線の分を足し、A0 で芯線だけの 2 倍、G2 で 1 倍にする</li>
 </ul>
-<p>巻線の分は、ピアノの録音<Cite n={11} />の部分音から求めた非調和性係数に合わせます。録音の非調和性係数は A0 で約 2.8 × 10⁻⁴、E1〜C2 で約 1.3〜1.6 × 10⁻⁴ で、芯線だけの値より低い弦ほど大きくなっていました。倍率は録音との聴き比べで選びました。</p>
+<p>巻線の分は、ピアノの録音<Cite n={3} />の部分音から求めた非調和性係数に合わせます。録音の非調和性係数は A0 で約 2.8 × 10⁻⁴、E1〜C2 で約 1.3〜1.6 × 10⁻⁴ で、芯線だけの値より低い弦ほど大きくなっていました。倍率は録音との聴き比べで選びました。</p>
 <h4>弦の損失</h4>
-<p>弦自体で失われるエネルギーは、空気の粘性による損失<Cite n={3} />と、張力・曲げの内部損失の和です<Cite n={4} />。プレーン弦の内部損失は両端を固定したピアノ線の部分音の減衰の実測に合わせます<Cite n={5} />。</p>
-<p>巻弦では張力の内部損失をピアノ線の値の 1/5、曲げの内部損失を 1/8 にします。ピアノ線の値のままだと、0.5〜1.6 kHz の部分音が録音<Cite n={[11, 36]} />よりずっと早く消えました。巻線がこすれる摩擦の分も足します。この分は低い部分音ほど大きくなります。</p>
+<p>弦自体で失われるエネルギーは、空気の粘性による損失<Cite n={4} />と、張力・曲げの内部損失の和です<Cite n={5} />。プレーン弦の内部損失は両端を固定したピアノ線の部分音の減衰の実測に合わせます<Cite n={6} />。</p>
+<p>巻弦では内部損失をピアノ線の値より小さくします。ピアノ線の値のままだと、0.5〜1.6 kHz の部分音が録音<Cite n={[3, 7]} />よりずっと早く消えました。巻線がこすれる摩擦の分も足します。この分は低い部分音ほど大きくなります。</p>
+<p>さらに、部分音ごとの減り方が 2 台のピアノの録音<Cite n={[3, 7]} />に合うように、内部損失を音域ごとに補正します。C6 より上では、弦のエネルギーが駒へ逃げる速さも補正します。</p>
 
 <h3>ハンマー</h3>
-<p>ハンマーは質量 <math><msub><mi>m</mi><mi mathvariant="normal">H</mi></msub></math> の質点として扱います。フェルトは、圧縮量 <math><mi>δ</mi></math> の累乗に比例した力を返すばねにヒステリシスを加えて表します。ヒステリシスがあると、押すときより戻るときの力が小さくなります<Cite n={6} />。</p>
+<p>ハンマーは質量 <math><msub><mi>m</mi><mi mathvariant="normal">H</mi></msub></math> の質点として扱います。フェルトは、圧縮量 <math><mi>δ</mi></math> の累乗に比例した力を返すばねにヒステリシスを加えて表します。ヒステリシスがあると、押すときより戻るときの力が小さくなります<Cite n={8} />。</p>
 <h4>鍵ごとの値</h4>
-<p>次の値は Stulov が実測から求めた鍵盤全体の近似式で決めます<Cite n={[7, 8]} />。低音ほど重く柔らかくなります。</p>
+<p>次の値は Stulov が実測から求めた鍵盤全体の近似式で決めます<Cite n={[9, 10]} />。低音ほど重く柔らかくなります。</p>
 <dl class="syms">
   <dt><math><msub><mi>m</mi><mi mathvariant="normal">H</mi></msub></math></dt><dd>質量</dd>
   <dt><math><msub><mi>Q</mi><mn>0</mn></msub></math></dt><dd>硬さ</dd>
   <dt><math><mi>p</mi></math></dt><dd>指数</dd>
   <dt><math><mi>α</mi></math></dt><dd>ヒステリシスの時定数</dd>
 </dl>
-<p>ただし、近似式の硬さはハンマー全体の値です。2〜3 本の弦を打つ中音・高音では、弦 1 本あたりのフェルトが硬くなりすぎます。ハンマーの硬さが打つ弦の太さで大きく変わることも分かっています<Cite n={9} />。</p>
-<p>そこで、柳沢・中村が実際のピアノで弦を打って測定したフェルトの圧縮量に合うように、鍵ごとに硬さを補正します<Cite n={10} />。測定された圧縮量は 2 m/s で 0.55〜0.75 mm です。中音では硬さを約 1/20〜1/60 に下げます。補正後の接触時間も同じ測定に合います。</p>
-<p>ところが、この硬さのままでは高い部分音が実際のピアノの録音<Cite n={11} />より強くなります。mf（2.5 m/s）では、1 kHz より上の部分音が録音より平均で約 10 dB 強く、録音の mf に近いのは約 1.3 m/s で打った音でした。</p>
-<p>そこで、中音（E3〜A4）は硬さをさらに 1/10 にしています。こうすると、2.5 m/s の音が録音の mf にほぼ合います。代わりに、圧縮量と接触時間は実測から外れます。2 m/s の圧縮量は 1.0〜1.2 mm で、実測の約 1.6 倍です。接触時間は実測より 3〜5 割長くなります。</p>
-<p>高音では、フェルトが柔らかいと接触時間が弦の周期より長くなり、第 1 部分音まで弱くなって音が小さくなります。そのため、A4 から C7 にかけて硬さを少しずつ元へ戻し、C7 より上では柔らかくする補正をしていません。</p>
-<p>中音から上では強く打つときに 1/10 の補正を弱めます。2.5 m/s までは補正のままで、6 m/s で補正をなくします。補正のままだと、C3 の ff が録音より柔らかい音になりました。</p>
-<p>低音（F♯2 まで）では 1/10 の代わりに約 1/3 とし、打つ速さでも変えません。強く打つときに補正をなくすと、4 kHz より上の音が録音より 10〜20 dB 強くなり、金属的に聞こえました。F♯2 から E3 までは少しずつ中音の扱いへ近づけます。</p>
-<p>これらの補正の大きさと速さの範囲は録音との聴き比べで選びました。</p>
+<p>ただし、近似式の硬さはハンマー全体の値です。2〜3 本の弦を打つ中音・高音では、弦 1 本あたりのフェルトが硬くなりすぎます。ハンマーの硬さが打つ弦の太さで大きく変わることも分かっています<Cite n={11} />。</p>
+<p>そこで、柳沢・中村が実際のピアノで弦を打って測定したフェルトの圧縮量に合うように、鍵ごとに硬さを補正します<Cite n={12} />。測定された圧縮量は 2 m/s で 0.55〜0.75 mm です。中音では硬さを約 1/20〜1/60 に下げます。補正した硬さでは接触時間も同じ測定に合います。</p>
+<p>この補正だけでは部分音の強さが実際のピアノと合いません。そこで、2 台のピアノの録音<Cite n={[3, 7]} />を強さ 3 段階で調べ、部分音の強さの分布が合うように硬さをもう一度補正します。</p>
+<ul class="tl">
+  <li><b>中音（A2〜F♯4）:</b> 1〜1.5 倍</li>
+  <li><b>最も低い鍵:</b> 約 1/5</li>
+  <li><b>最も高い鍵:</b> 約 15 倍</li>
+</ul>
+<p>2 回目の補正の後も、A3〜A5 の圧縮量と接触時間は測定との差が 20 % 以内です。</p>
 <p>硬さは鍵ごとに別々には合わせていません。録音に合う硬さを 1 音ずつ求めると、隣り合う音で 30 倍も違う値になり、録音の 1 音ごとの癖を拾ってしまうためです。</p>
 <h4>打ち方と音色</h4>
 <p>弦はハンマーが当たってからしばらくほとんど動かず、力はゆっくり立ち上がります。そのため、弱く打つと高い部分音はほとんど出ません。強く打つとフェルトが硬い領域まで押しつぶされ、高い部分音が急に増えます。</p>
@@ -73,14 +75,10 @@ import Refs from '@components/Refs.astro';
   <li>離れた後の各モードの変位と速度を以後の自由振動の初期値にする</li>
   <li>2〜3 本のユニゾンの弦は 1 つのハンマーで同時に打つ</li>
   <li>衝突の間に駒にかかる力はそのまま響板へ入れる</li>
-  <li>鍵が底に当たる衝撃（鍵盤の音）は、ハンマーの速さに比例する短い力のパルスとして響板へ入れる
-    <ul class="tl">
-      <li><b>中音・高音:</b> 長さ 1.5 ms</li>
-      <li><b>低音:</b> 6 倍の強さで長さ 12 ms。録音の低音は打った後 15〜30 ms かけて膨らむため</li>
-    </ul>
-  </li>
+  <li>弦がハンマーを押し返す力は、アクションを通して響板の手前の縁にも伝わるとする。高い周波数ほど弱める</li>
+  <li>鍵が底に当たる衝撃（鍵盤の音）は、ピアノ全体を短い時間だけ揺らす力として加える。打弦の 2.5 ms 後から約 6 ms 続け、大きさをハンマーの速さの 2.8 乗に比例させる</li>
 </ul>
-<p>ハンマーと弦の値は Chaigne・Askenfelt の数値計算で検算しています<Cite n={12} />。</p>
+<p>ハンマーと弦の値は Chaigne・Askenfelt の数値計算で検算しています<Cite n={13} />。</p>
 <div class="eqs">
   <math display="block"><msub><mi>F</mi><mi mathvariant="normal">H</mi></msub><mo>=</mo><msub><mi>Q</mi><mn>0</mn></msub><mrow><mo>(</mo><msup><mi>δ</mi><mi>p</mi></msup><mo>+</mo><mi>α</mi><mfrac><mrow><mi>d</mi><msup><mi>δ</mi><mi>p</mi></msup></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>)</mo></mrow></math>
   <math display="block"><mi>δ</mi><mo>=</mo><msub><mi>x</mi><mi mathvariant="normal">H</mi></msub><mo>−</mo><mi>y</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">)</mo></math>
@@ -90,29 +88,33 @@ import Refs from '@components/Refs.astro';
 </div>
 
 <h3>駒でつながる弦</h3>
-<p>同じ鍵の弦と、部分音の近いほかの弦は、同じ駒でつながっています<Cite n={13} />。駒のアドミタンス <math><mi>Y</mi></math> は力に対する速度です。弦 <math><mi>j</mi></math> の部分音の駒にかかる力 <math><msub><mi>F</mi><mi>j</mi></msub></math> は下の式を満たします。固有値 <math><mi>λ</mi></math> が、結合したモードの周波数と減衰率になります。減衰率は虚部です。</p>
+<p>同じ鍵の弦と、部分音の近いほかの弦は、同じ駒でつながっています<Cite n={14} />。駒のアドミタンス <math><mi>Y</mi></math> は力に対する速度です。弦 <math><mi>j</mi></math> の部分音の駒にかかる力 <math><msub><mi>F</mi><mi>j</mi></msub></math> は下の式を満たします。固有値 <math><mi>λ</mi></math> が、結合したモードの周波数と減衰率になります。減衰率は虚部です。</p>
 <ul class="tl">
   <li><b>3 本の弦がそろって揺れるモード:</b> 駒を強く揺らして速く減衰する</li>
   <li><b>互い違いに揺れるモード:</b> 駒を揺らさず長く残る</li>
 </ul>
-<p>この 2 つで、音は二段に減衰します<Cite n={14} />。弦どうしの調律のわずかなずれ<Cite n={15} />とハンマーの当たり方のむらが、後に残る音とうなりを生みます。</p>
+<p>この 2 つで、音は二段に減衰します<Cite n={15} />。弦どうしの調律のわずかなずれ<Cite n={16} />とハンマーの当たり方のむらが、後に残る音とうなりを生みます。</p>
 <p>同じ鍵の弦どうしでも、寸法のわずかな違いで非調和性が少し違います。このツールでは弦ごとに ±2 % ばらつかせます。すべての弦の非調和性が同じだと、うなりの速さが部分音の周波数に比例してそろい、フランジャー（エフェクタ）のようなうねりが聞こえます。</p>
 <p>弦は響板に垂直な向きにも平行な向きにも揺れます。平行な揺れ（水平の偏波）は駒が動きにくいので長く残ります。</p>
-<p>そのため、弦が 1 本しかない低い鍵でも、部分音は二段に減衰します<Cite n={14} />。垂直な揺れが先に消え、平行な揺れが後に残ります。このツールでは次の値を録音の減衰に合わせています。</p>
-<ul class="tl">
-  <li><b>1 本弦:</b> 垂直な揺れのエネルギーが駒へ逃げる速さを 5 倍にする。弦が 2 本になる G1 から下げ、C2 で 1 倍に戻す</li>
-  <li><b>低音の弦（2 本弦を含む）:</b> 揺れの平均約 4 割を平行な揺れに分ける</li>
-</ul>
-<p>ダンパーが上がっている鍵の弦のうち、部分音が近いものは共鳴する弦として結合に入れます。ほかの鍵の弦は駒の上の位置が違うので、結合を弱めます。共鳴する弦は打った時刻には止まっていて、駒を通して少しずつ揺れ始めます。モードはそれぞれ成分の最も大きい弦の鍵に属し、その鍵のダンパーが下りると止まります。打った鍵を離しても押さえている鍵の弦は自分のモードで鳴り続けます。</p>
+<p>そのため、弦が 1 本しかない低い鍵でも、部分音は二段に減衰します<Cite n={15} />。垂直な揺れが先に消え、平行な揺れが後に残ります。このツールでは平行な揺れの大きさを、ハンマーが与える揺れの約 1 割とします。</p>
 <div class="eqs">
   <math display="block"><mrow><mo stretchy="false">(</mo><mi>λ</mi><mo>−</mo><msub><mi>λ</mi><mi>j</mi></msub><mo stretchy="false">)</mo></mrow><msub><mi>F</mi><mi>j</mi></msub><mo>=</mo><mi>i</mi><mi>Y</mi><mfrac><msub><mi>T</mi><mi>j</mi></msub><msub><mi>L</mi><mi>j</mi></msub></mfrac><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>F</mi><mi>k</mi></msub></math>
   <math display="block"><msub><mi>λ</mi><mi>j</mi></msub><mo>=</mo><msub><mi>ω</mi><mi>j</mi></msub><mo>+</mo><mi>i</mi><mfrac><mrow><msub><mi>η</mi><mi>j</mi></msub><msub><mi>ω</mi><mi>j</mi></msub></mrow><mn>2</mn></mfrac></math>
   <math display="block"><mn>1</mn><mo>=</mo><mi>i</mi><mi>Y</mi><munder><mo>∑</mo><mi>j</mi></munder><mfrac><mrow><msub><mi>T</mi><mi>j</mi></msub><mo>/</mo><msub><mi>L</mi><mi>j</mi></msub></mrow><mrow><mi>λ</mi><mo>−</mo><msub><mi>λ</mi><mi>j</mi></msub></mrow></mfrac></math>
 </div>
+<h4>打っていない弦の共鳴</h4>
+<p>ダンパーが上がっている弦は、打っていなくても駒を通して揺れ始めます。計算は次のように分けます。</p>
+<ul class="tl">
+  <li><b>約 1 kHz より下の部分音:</b> 弦と響板が駒で押し合う運動を、すべての弦について同時に解く</li>
+  <li><b>それより上で、打った弦の部分音と周波数がほぼ同じもの:</b> 打った弦と一緒に上の式で解く</li>
+  <li><b>それより上の、ほかの部分音:</b> 打鍵のたびに、駒の動きから受ける揺れを足す</li>
+  <li><b>駒より奥の短い部分:</b> B4 から上の鍵で鳴らす。ダンパーが触れないので、鍵を離しても止まらない</li>
+</ul>
+<p>揺れの伝わりやすさは、2 つの鍵の弦が駒に載る点の間のアドミタンスで決まります。この値は響板のモードから求めます。鍵のダンパーが下りると、その鍵の弦の揺れは止まります。</p>
 
 <h3>縦振動とファントム部分音</h3>
-<p>弦が横に揺れると、わずかに伸びて張力が変わります。張力の変化は横の揺れの 2 乗に比例し、弦を縦に揺らして駒を押します。そのため、2 つの部分音の周波数の和と差の周波数に、弦の部分音とは別の音が出ます。この音をファントム部分音と呼びます<Cite n={34} />。このツールで計算するのは主に和の周波数の音です。</p>
-<p>弦には縦方向の共鳴もあり、周波数は基本の 1 倍、2 倍、3 倍と並びます。番号の差が <math><mi>k</mi></math> の 2 つの部分音は、<math><mi>k</mi></math> 番目の共鳴を揺らします。2 つの周波数の和がこの共鳴に近いほど、ファントム部分音は強くなります<Cite n={35} />。</p>
+<p>弦が横に揺れると、わずかに伸びて張力が変わります。張力の変化は横の揺れの 2 乗に比例し、弦を縦に揺らして駒を押します。そのため、2 つの部分音の周波数の和と差の周波数に、弦の部分音とは別の音が出ます。この音をファントム部分音と呼びます<Cite n={17} />。このツールで計算するのは主に和の周波数の音です。</p>
+<p>弦には縦方向の共鳴もあり、周波数は基本の 1 倍、2 倍、3 倍と並びます。番号の差が <math><mi>k</mi></math> の 2 つの部分音は、<math><mi>k</mi></math> 番目の共鳴を揺らします。2 つの周波数の和がこの共鳴に近いほど、ファントム部分音は強くなります<Cite n={18} />。</p>
 <dl class="syms">
   <dt><math><msub><mi>F</mi><mrow><mi>m</mi><mi>n</mi></mrow></msub></math></dt><dd>第 <math><mi>m</mi></math>・第 <math><mi>n</mi></math> 部分音の組が縦の向きに駒を押す力</dd>
   <dt><math><msub><mi>F</mi><mi>m</mi></msub></math></dt><dd>第 <math><mi>m</mi></math> 部分音が横の向きに駒を押す力</dd>
@@ -126,61 +128,47 @@ import Refs from '@components/Refs.astro';
   <math display="block"><msub><mi>ω</mi><mi mathvariant="normal">L</mi></msub><mo>=</mo><mfrac><mi>π</mi><mi>L</mi></mfrac><msqrt><mfrac><mrow><mi>E</mi><mi>A</mi></mrow><mi>μ</mi></mfrac></msqrt></math>
 </div>
 <p>上の式では縦の揺れの減衰を省いています。実際の計算では減衰を入れ、周波数が一致したときの大きさを抑えます。</p>
-<p>このツールではファントム部分音を巻弦だけに入れます。番号の近い組は 1 つずつ計算し、離れた組はまとめて雑音に近い小さな音として足します。大きさは録音に合わせました。</p>
+<p>このツールではファントム部分音を巻弦だけに入れます。計算するのは、部分音の番号の差が 8 までの組です。大きさは録音に合わせました。</p>
 
 <h3>響板</h3>
-<p>響板には乱数で多数のモードを置きます。モードの間隔と平均のアドミタンスが、板の曲げ剛性 <math><mi>D</mi></math> と面密度 <math><mi>ρ</mi><mi>h</mi></math> から求めた値に合うようにします。<math><mi>D</mi></math> には響棒で補強した分を含めます。Woodhouse の「統計的な胴」と同じ方法です<Cite n={[16, 17]} />。</p>
-<p>響板の最も低いモードは実測に基づきます<Cite n={[18, 19, 20]} />。木材の値はピアノの響板に使うスプルースの実測（Berthaut）です<Cite n={20} />。</p>
-<h4>音の大きさ</h4>
-<p>音の大きさはエネルギーの釣り合いで決めます<Cite n={21} />。</p>
-<ol class="flow" aria-label="響板のエネルギーの釣り合い">
-  <li><b>駒から板へ入るパワー</b><span>木が失うパワーと釣り合う</span></li>
-  <li><b>板に蓄えられるエネルギー</b><span>損失係数 <math><mi>η</mi></math> で決まる</span></li>
-  <li><b>音</b><span>放射効率 <math><mi>σ</mi></math> の割合</span></li>
-</ol>
-<p>板の損失係数 <math><mi>η</mi></math> は周波数によらず約 2 % です<Cite n={20} />。そのため、高い音ほど板のエネルギーが速く失われ、板に蓄えられるエネルギーが少なくなります。</p>
+<p>響板の振動は、形・材料・響棒・駒を決めて有限要素法で計算します。求めるのは、響板のモードごとの周波数と揺れの形です。</p>
+<p>計算には時間がかかるので、結果を表にしてあります。ページは選んだピアノの表を読み込みます。使うモードは 9.6 kHz までで、1 台に 750〜1,100 個あります。</p>
+<ul class="tl">
+  <li><b>コンサートグランド:</b> 論文の図面から読み取った形<Cite n={19} /></li>
+  <li><b>グランド:</b> コンサートグランドの形を小さくしたもの</li>
+  <li><b>アップライト:</b> 2 台の実物の寸法を組み合わせたもの<Cite n={[20, 21]} /></li>
+</ul>
+<p>木は木目に沿う方向で硬く、直交する方向で柔らかい板として扱います。響棒と駒は板に貼り付けた梁として加えます。</p>
+<dl class="syms">
+  <dt><math><msub><mi>φ</mi><mrow><mi>k</mi><mi>a</mi></mrow></msub></math></dt><dd>鍵 <math><mi>a</mi></math> の駒の位置での、モード <math><mi>k</mi></math> の揺れの大きさ</dd>
+  <dt><math><msub><mi>ω</mi><mi>k</mi></msub></math></dt><dd>モード <math><mi>k</mi></math> の角周波数</dd>
+  <dt><math><mi>η</mi></math></dt><dd>損失係数</dd>
+  <dt><math><msub><mi>Y</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub></math></dt><dd>鍵 <math><mi>a</mi></math> と <math><mi>b</mi></math> の弦が駒に載る点の間のアドミタンス。<math><mi>a</mi><mo>=</mo><mi>b</mi></math> なら、その鍵の駒の動きやすさ</dd>
+</dl>
 <div class="eqs">
-  <math display="block"><mi>Y</mi><mo stretchy="false">(</mo><mi>ω</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mi>k</mi></munder><mfrac><mrow><mi>i</mi><mi>ω</mi></mrow><mrow><msub><mi>m</mi><mi>k</mi></msub><mo stretchy="false">(</mo><msubsup><mi>ω</mi><mi>k</mi><mn>2</mn></msubsup><mo>−</mo><msup><mi>ω</mi><mn>2</mn></msup><mo>+</mo><mi>i</mi><mi>ω</mi><msub><mi>ω</mi><mi>k</mi></msub><msub><mi>η</mi><mi>k</mi></msub><mo stretchy="false">)</mo></mrow></mfrac></math>
-  <math display="block"><mi>Δ</mi><mi>f</mi><mo>=</mo><mfrac><mn>2</mn><mrow><mi>A</mi><msqrt><mrow><mi>ρ</mi><mi>h</mi><mo>/</mo><mi>D</mi></mrow></msqrt></mrow></mfrac></math>
-  <math display="block"><mo stretchy="false">⟨</mo><mi>Re</mi><mo>⁡</mo><mi>Y</mi><mo stretchy="false">⟩</mo><mo>∝</mo><mfrac><mn>1</mn><mrow><mn>8</mn><msqrt><mrow><mi>D</mi><mi>ρ</mi><mi>h</mi></mrow></msqrt></mrow></mfrac></math>
+  <math display="block"><msub><mi>Y</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo stretchy="false">(</mo><mi>ω</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mi>k</mi></munder><mfrac><mrow><mi>i</mi><mi>ω</mi><msub><mi>φ</mi><mrow><mi>k</mi><mi>a</mi></mrow></msub><msub><mi>φ</mi><mrow><mi>k</mi><mi>b</mi></mrow></msub></mrow><mrow><msubsup><mi>ω</mi><mi>k</mi><mn>2</mn></msubsup><mo>−</mo><msup><mi>ω</mi><mn>2</mn></msup><mo>+</mo><mi>i</mi><mi>η</mi><msubsup><mi>ω</mi><mi>k</mi><mn>2</mn></msubsup></mrow></mfrac></math>
 </div>
+<h4>響板の損失</h4>
+<p>響板の振動のエネルギーは、木の中で熱になる分と音として出ていく分が失われるとします。損失係数は実測<Cite n={22} />を目安に 2〜4.5 % とします。1.5 kHz より下では、音として出ていく分をモードごとに計算して加減します。音のよく出るモードほど早く消えます。</p>
+<h4>厚さと木材を変えたとき</h4>
+<p>標準の響板（9 mm・スプルース）のモードを組み合わせて、厚さや木材を変えた響板のモードを求めます。1.8 kHz より上では標準のモードのまま、音の大きさだけを変えます。</p>
 
 <h3>放射</h3>
-<p>響棒のある板の放射効率は 2 つの周波数領域で異なります<Cite n={17} />。</p>
-<h4>約 1.1〜1.3 kHz より下: 一様な板</h4>
-<p>板全体が一様な板として振動します。この範囲は一致周波数 <math><msub><mi>f</mi><mi mathvariant="normal">c</mi></msub></math> より低いので、曲げ波は空気中の音より遅く伝わります。そのため、正と負に揺れる部分の音が打ち消し合い、縁の近くの音だけが残ります。この放射効率は Maidanik の式で求めます<Cite n={[22, 23]} />。</p>
-<h4>それより上: 響棒の間の導波路</h4>
-<p>曲げ波の波長が響棒の間隔 <math><mi>p</mi></math> に近づき、振動が響棒の間に閉じ込められて導波路になります<Cite n={24} />。響棒の間隔は約 13 cm です。</p>
-<p>導波路の曲げ波は 6〜7 kHz（<math><msub><mi>f</mi><mi>sup</mi></msub></math>）まで空気中の音より遅いままです。一様な板なら、一致周波数（約 2 kHz）より上の 2〜6 kHz の音は効率よく出るはずですが、導波路になるとこの音が弱くなります。</p>
-<h4>2 つの領域の境目</h4>
-<p>境目にあたる 1〜2 kHz では放射が強まります<Cite n={[25, 20]} />。響板の木と響棒は高い音を和らげるフィルタの働きをします。</p>
-<h4>低い周波数</h4>
-<p>グランドピアノの響板の周りには、表と裏を隔てる壁（バッフル）がありません。低い周波数では、表と裏の音が縁を回り込んで打ち消し合います。そのため、無限に広い壁に囲まれた板を仮定する Maidanik の式より音が弱くなります。このツールでは 110 Hz より下を 10 dB 弱めます。弱める量は録音との聴き比べで選びました。</p>
-<h4>低音の弦の補正</h4>
-<p>ここまでのモデルでは、低音の弦の 80〜125 Hz の部分音が録音より 6〜20 dB 弱くなりました。そこで、低音の弦が駒を押す力に次の補正を掛けます。低い音を強める量には、上で弱めた 10 dB を打ち消す分も含みます。</p>
+<p>響板から聴く位置へ届く音は、ピアノのまわりの空気を細かい格子に分けて計算します。格子の間隔は 5 mm です。計算には次の影響が含まれます。</p>
 <ul class="tl">
-  <li>80 Hz で約 20 dB、40 Hz より下で約 26 dB 強める</li>
-  <li>185 Hz の付近を約 5 dB 弱める</li>
-  <li>4 kHz で約 5 dB、6 kHz で約 16 dB 弱める</li>
+  <li>隣り合う部分が逆向きに揺れて、音が打ち消し合う</li>
+  <li>低い音では、響板の表と裏の音が縁を回り込んで打ち消し合う</li>
+  <li>開けた蓋・側板・床で音が跳ね返る</li>
 </ul>
-<p>この補正は録音との差を埋めるための値で、弦や響板の物理から求めたものではありません。F♯2 までの鍵に掛け、E3 に向けて少しずつなくします。補正の量は練習室の残響を付けた音で選びました。</p>
-<h4>駒の近くからの直接放射</h4>
-<p>板全体に広がった振動とは別に、駒の近くの板は押された力に比例する加速度で動き、そこから直接音が出ます。一致周波数より下の無限板では、この音圧は周波数によらず、力と面密度で決まります<Cite n={26} />。駒と響棒で動きにくくなる分は、平均のアドミタンスと同じ割合 <math><mi>κ</mi></math> で小さくします。</p>
-<p>モードの和だけでは、隣り合うモードの音が打ち消し合う周波数に深い谷ができ、基音がそこに当たる鍵だけ音が小さくなります。直接放射は共鳴の山より約 10 dB 小さい音ですが、谷の底を埋めて鍵ごとの音量のむらを減らします。</p>
+<p>音圧は、モードごとの振動の速度 <math><msub><mi>v</mi><mi>k</mi></msub></math> に、聴く位置への音の伝わりやすさ <math><msub><mi>R</mi><mi>k</mi></msub></math> を掛け、すべてのモードについて足したものです。左右に 60〜70 cm 離れた 2 点で計算するので、鍵による左右の聞こえ方の違いも出ます。</p>
 <div class="eqs">
-  <math display="block"><msub><mi>p</mi><mi mathvariant="normal">d</mi></msub><mo>=</mo><mfrac><mrow><mi>κ</mi><msub><mi>ρ</mi><mn>0</mn></msub><mi>F</mi></mrow><mrow><mn>2</mn><mi>π</mi><mi>r</mi><mi>ρ</mi><mi>h</mi></mrow></mfrac></math>
+  <math display="block"><mi>p</mi><mo>=</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>R</mi><mi>k</mi></msub><msub><mi>v</mi><mi>k</mi></msub></math>
 </div>
-<h4>高い周波数の計算</h4>
-<p>モードが重なり合う 1.6 kHz より上は、エネルギーの釣り合いから求めた平均の特性を最小位相の FIR フィルタで表します<Cite n={27} />。モードの和とは Linkwitz–Riley 型のクロスオーバーでつなぎます<Cite n={28} />。</p>
-<div class="eqs">
-  <math display="block"><msup><mi>p</mi><mn>2</mn></msup><mo>=</mo><mfrac><mrow><msup><mrow><mo stretchy="false">(</mo><msub><mi>ρ</mi><mn>0</mn></msub><mi>c</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mi>σ</mi><mo>⁢</mo><mi>Re</mi><mo>⁡</mo><mi>Y</mi><mo>⁢</mo><msup><mrow><mo>|</mo><mi>F</mi><mo>|</mo></mrow><mn>2</mn></msup></mrow><mrow><mn>2</mn><mi>π</mi><msup><mi>r</mi><mn>2</mn></msup><mi>ω</mi><mi>η</mi><mi>ρ</mi><mi>h</mi></mrow></mfrac></math>
-  <math display="block"><mi>σ</mi><mo>=</mo><mfrac><mrow><mi>P</mi><mi>c</mi></mrow><mrow><mn>4</mn><msup><mi>π</mi><mn>2</mn></msup><mi>A</mi><msub><mi>f</mi><mi mathvariant="normal">c</mi></msub></mrow></mfrac><mfrac><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>β</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mi>ln</mi><mo>⁡</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mi>β</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>β</mi></mrow></mfrac><mo>+</mo><mn>2</mn><mi>β</mi></mrow><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>β</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><mrow><mn>3</mn><mo>/</mo><mn>2</mn></mrow></msup></mfrac></math>
-  <math display="block"><mi>β</mi><mo>=</mo><msqrt><mrow><mi>f</mi><mo>/</mo><msub><mi>f</mi><mi mathvariant="normal">c</mi></msub></mrow></msqrt></math>
-</div>
+<p>録音との差を減らすため、駒にかかる力を鍵と周波数ごとに最大 2.5 dB 補正します。補正の値は 3 種類のピアノで同じです。</p>
 
 <h3>ダンパー</h3>
 <ul class="tl">
-  <li><b>鍵を離したとき:</b> ダンパーが弦に触れ、その鍵の弦のモードに減衰を足す。低音ほど弦が重く、止まるのに時間がかかる<Cite n={29} /></li>
+  <li><b>鍵を離したとき:</b> ダンパーが弦に触れ、その鍵の弦のモードに減衰を足す。低音ほど弦が重く、止まるのに時間がかかる<Cite n={23} /></li>
   <li><b>最も高い音域:</b> 弦にダンパーがない</li>
   <li><b>ダンパーペダル:</b> 踏むとすべてのダンパーが上がる</li>
 </ul>
@@ -195,21 +183,21 @@ import Refs from '@components/Refs.astro';
     </ul>
   </li>
 </ul>
-<p>ストレッチでは、非調和性で部分音が高くなるぶん高音が高く、低音が低くなります。このずれを表す曲線が Railsback 曲線です<Cite n={30} />。</p>
+<p>ストレッチでは、非調和性で部分音が高くなるぶん高音が高く、低音が低くなります。このずれを表す曲線が Railsback 曲線です<Cite n={24} />。</p>
 
 <h3>残響</h3>
-<p>部屋の残響時間を Eyring の式で求め<Cite n={31} />、遅延線 16 本のフィードバック遅延ネットワーク（FDN）で残響を作ります<Cite n={32} />。</p>
+<p>部屋の残響時間を Eyring の式で求め<Cite n={25} />、遅延線 16 本のフィードバック遅延ネットワーク（FDN）で残響を作ります<Cite n={26} />。</p>
 <dl class="syms">
   <dt><math><mi>V</mi></math></dt><dd>部屋の容積</dd>
   <dt><math><mi>S</mi></math></dt><dd>部屋の表面積</dd>
   <dt><math><mover><mi>α</mi><mo>¯</mo></mover></math></dt><dd>平均吸音率</dd>
-  <dt><math><mi>m</mi></math></dt><dd>空気の吸収<Cite n={33} /></dd>
+  <dt><math><mi>m</mi></math></dt><dd>空気の吸収<Cite n={27} /></dd>
   <dt><math><mi>A</mi></math></dt><dd>等価吸音面積</dd>
-  <dt><math><msub><mi>r</mi><mi mathvariant="normal">c</mi></msub></math></dt><dd>臨界距離。<math><mi>A</mi></math> から求める</dd>
-  <dt><math><mi>r</mi></math></dt><dd>聴く位置</dd>
+  <dt><math><msub><mi>r</mi><mi mathvariant="normal">c</mi></msub></math></dt><dd>臨界距離（直接音と残響音の大きさが等しくなる距離）。<math><mi>A</mi></math> から求める</dd>
+  <dt><math><mi>r</mi></math></dt><dd>聴く位置までの距離</dd>
 </dl>
-<p>1 m 先の直接音に対する残響音の大きさは、臨界距離 <math><msub><mi>r</mi><mi mathvariant="normal">c</mi></msub></math> で決まります。聴く位置 <math><mi>r</mi></math> での比は <math><mi>r</mi><mo>/</mo><msub><mi>r</mi><mi mathvariant="normal">c</mi></msub></math> です。全体の大きさは、直接音と残響音のエネルギーの和が 1 m 先の直接音と同じになるようにそろえます。</p>
-<p>ホールと教会では、110 Hz より下の直接音を 4 dB、残響音を 9 dB 弱めます。このツールの練習室の残響は低い音を弱めますが、大きな部屋の残響は弱めません。そのままだと、練習室で選んだ低音の弦の補正が大きな部屋では強すぎて、低音が響きすぎました。</p>
+<p>直接音には響板から約 3 m の位置で計算した音を使います。直接音に対する残響音の振幅の比は <math><mi>r</mi><mo>/</mo><msub><mi>r</mi><mi mathvariant="normal">c</mi></msub></math> です。そのため、聴く位置を変えると残響の割合が変わります。全体の大きさは、直接音と残響音のエネルギーの和が変わらないようにそろえます。</p>
+<p>部屋に響く音はピアノからあらゆる方向へ出た音です。残響を作る前に、聴く位置の音をまわり全体の音の平均に合わせて補正します。</p>
 <div class="eqs">
   <math display="block"><msub><mi>T</mi><mn>60</mn></msub><mo>=</mo><mfrac><mrow><mn>0.161</mn><mi>V</mi></mrow><mrow><mo>−</mo><mi>S</mi><mi>ln</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mover><mi>α</mi><mo>¯</mo></mover><mo stretchy="false">)</mo><mo>+</mo><mn>4</mn><mi>m</mi><mi>V</mi></mrow></mfrac></math>
   <math display="block"><msub><mi>r</mi><mi mathvariant="normal">c</mi></msub><mo>=</mo><msqrt><mfrac><mi>A</mi><mrow><mn>16</mn><mi>π</mi></mrow></mfrac></msqrt></math>
@@ -217,13 +205,7 @@ import Refs from '@components/Refs.astro';
 </div>
 
 <h3>出力</h3>
-<p>音は 1 m 先の音圧で、1 Pa を出力のフルスケールとします。計算結果と音の波形はステレオにする前の 1 m 先の音圧で、残響を含みません。</p>
-<p>スピーカから出す音だけに、次の処理をします。</p>
-<ul class="tl">
-  <li><b>ステレオ:</b> 低音を左、高音を右に少しずらし、響板のモードごとにも左右へ散らす。この定位は聞こえ方の目安で、物理モデルには基づかない</li>
-  <li><b>残響:</b> 再生音だけに付ける</li>
-  <li><b>リミッタ:</b> 音量の後ろに入れる。出力がフルスケールを超えそうなときだけ働く</li>
-</ul>
+<p>音の波形とスペクトルは、左側の聴く位置での音圧です。残響を含みません。スピーカから出す音には残響とリミッタを加えます。リミッタは音量の後に入れ、出力がフルスケールを超えそうなときだけ働きます。</p>
 <p>曲を演奏するときの声部の強弱とダンパーペダルの踏みかえは、このツールで自動で付けます。</p>
 
 <h3>最後に打った鍵の値</h3>
@@ -233,63 +215,51 @@ import Refs from '@components/Refs.astro';
 
 <h3>出典</h3>
 <Refs>
-  <Ref for="硬い弦の周波数">H. Fletcher, “Normal vibration frequencies of a stiff piano string,” <i>J. Acoust. Soc. Am.</i>, vol. 36, no. 1, pp. 203–209, 1964</Ref>
+  <Ref for="硬い弦の周波数、アップライトの低音の弦の寸法">H. Fletcher, “Normal vibration frequencies of a stiff piano string,” <i>J. Acoust. Soc. Am.</i>, vol. 36, no. 1, pp. 203–209, 1964</Ref>
   <Ref for="弦の寸法・本数・打弦点">J. Engelbrecht, A. Mägi and A. Stulov, “Grand piano manufacturing in Estonia: the problem of piano scaling,” <i>Proc. Estonian Acad. Sci. Eng.</i>, vol. 5, no. 2, pp. 155–167, 1999</Ref>
+  <Ref><Fragment slot="for">フェルトの硬さ、弦の減り方、巻弦の非調和性、駒の力の補正、鍵盤の音を合わせたピアノの録音（Steinway &amp; Sons model B、mf と ff）</Fragment>University of Iowa Electronic Music Studios, “Musical Instrument Samples: Piano,” 2001, <a href="https://theremin.music.uiowa.edu/MISpiano.html">theremin.music.uiowa.edu/MISpiano.html</a></Ref>
   <Ref for="弦の損失の式、空気の粘性">C. Valette, “The mechanics of vibrating strings,” in <i>Mechanics of Musical Instruments</i>, Springer, 1995, pp. 115–183</Ref>
   <Ref for="弦の損失の式">C. Issanchou, S. Bilbao, C. Touzé and O. Doaré, “A modal approach to the numerical simulation of a string vibrating against an obstacle,” Proc. DAFx-16, 2016</Ref>
   <Ref for="両端を固定したピアノ線の部分音の減衰。プレーン弦の内部損失の値をこれに合わせた">K. Ege and A. Chaigne, “End conditions of piano strings,” arXiv:1101.4511, 2011</Ref>
+  <Ref for="フェルトの硬さ、弦の減り方、共鳴の大きさを合わせたピアノの録音（Yamaha C5）">A. Holm, “Salamander Grand Piano V3,” <a href="https://archive.org/details/SalamanderGrandPianoV3">archive.org/details/SalamanderGrandPianoV3</a></Ref>
   <Ref for="ハンマーのフェルトと、鍵盤全体の近似式">A. Stulov, “Hysteretic model of the grand piano hammer felt,” <i>J. Acoust. Soc. Am.</i>, vol. 97, no. 4, pp. 2577–2585, 1995</Ref>
   <Ref for="ハンマーのフェルトと、鍵盤全体の近似式">A. Stulov, “Experimental and computational studies of piano hammers,” <i>Acta Acustica united with Acustica</i>, vol. 91, no. 6, pp. 1086–1097, 2005</Ref>
   <Ref for="ハンマーのフェルトの式と鍵盤全体の近似式">J. O. Smith, <i>Physical Audio Signal Processing</i>, W3K, 2010</Ref>
   <Ref for="ハンマーの硬さが打つ弦の太さで変わること">A. Stulov and A. Mägi, “Piano hammer testing device,” <i>Proc. Estonian Acad. Sci. Eng.</i>, vol. 6, no. 4, pp. 259–267, 2000</Ref>
   <Ref for="弦を打ったときのフェルトの圧縮量と接触時間の実測。弦 1 本あたりの硬さの補正をこれに合わせた">柳沢猛・中村喜十郎「ピアノハンマーのフェルトの動圧縮特性」『日本音響学会誌』40 巻 11 号、pp. 725–729、1984</Ref>
-  <Ref><Fragment slot="for">フェルトの硬さ・巻弦の非調和性・低い周波数の放射・低音の弦の音を合わせたピアノの録音（Steinway &amp; Sons model B、mf と ff）</Fragment>University of Iowa Electronic Music Studios, “Musical Instrument Samples: Piano,” 2001, <a href="https://theremin.music.uiowa.edu/MISpiano.html">theremin.music.uiowa.edu/MISpiano.html</a></Ref>
   <Ref for="ハンマーと弦の値の検算">A. Chaigne and A. Askenfelt, “Numerical simulations of piano strings. I/II,” <i>J. Acoust. Soc. Am.</i>, vol. 95, no. 2, pp. 1112–1118, no. 3, pp. 1631–1640, 1994</Ref>
   <Ref for="駒での結合">C. E. Gough, “The theory of string resonances on musical instruments,” <i>Acustica</i>, vol. 49, pp. 124–141, 1981</Ref>
   <Ref for="ユニゾンの弦の結合、1 本の弦と複数の弦の二段減衰">G. Weinreich, “Coupled piano strings,” <i>J. Acoust. Soc. Am.</i>, vol. 62, no. 6, pp. 1474–1484, 1977</Ref>
   <Ref for="ユニゾンのずれ">R. E. Kirk, “Tuning preferences for piano unison groups,” <i>J. Acoust. Soc. Am.</i>, vol. 31, no. 12, pp. 1644–1648, 1959</Ref>
-  <Ref for="統計的なモード">J. Woodhouse, “On the synthesis of guitar plucks,” <i>Acta Acustica united with Acustica</i>, vol. 90, pp. 928–944, 2004</Ref>
-  <Ref for="統計的なモード、モード密度の縁の補正、響棒の間の導波路と、亜音速の放射が続く周波数">X. Boutillon and K. Ege, “Vibroacoustics of the piano soundboard: Reduced models, mobility synthesis, and acoustical radiation regime,” <i>J. Sound Vib.</i>, vol. 332, no. 18, pp. 4261–4279, 2013</Ref>
-  <Ref for="響板の最も低いモードの実測">K. Wogram, <i>Das Musikinstrument</i>, 1980</Ref>
-  <Ref for="響板の最も低いモードの実測">P. Miranda Valiente, G. Squicciarini and D. J. Thompson, <i>J. Acoust. Soc. Am.</i>, vol. 155, no. 5, pp. 3213–3232, 2024</Ref>
-  <Ref for="響板の最も低いモードの実測、損失係数 2 %、ピアノの響板のスプルースの値（Berthaut の測定、同論文の表 1）、1.2〜1.5 kHz で放射が強まること">K. Ege, X. Boutillon and M. Rébillat, <i>J. Sound Vib.</i>, vol. 332, no. 5, pp. 1288–1305, 2013</Ref>
-  <Ref for="エネルギーの釣り合い">R. H. Lyon and R. G. DeJong, <i>Theory and Application of Statistical Energy Analysis</i>, 2nd ed., Butterworth-Heinemann, 1995</Ref>
-  <Ref for="一致周波数より下の平板の放射効率">G. Maidanik, “Response of ribbed panels to reverberant acoustic fields,” <i>J. Acoust. Soc. Am.</i>, vol. 34, no. 6, pp. 809–826, 1962</Ref>
-  <Ref for="一致周波数より下の平板の放射効率">G. Squicciarini, D. J. Thompson and R. Corradi, “The effect of different combinations of boundary conditions on the average radiation efficiency of rectangular plates,” <i>J. Sound Vib.</i>, vol. 333, no. 17, pp. 3931–3948, 2014</Ref>
-  <Ref for="放射効率の実測、高い周波数で振動が響棒の間に閉じ込められること">A. Chaigne, B. Cotté and R. Viggiano, “Dynamical properties of piano soundboards,” <i>J. Acoust. Soc. Am.</i>, vol. 133, no. 4, pp. 2456–2466, 2013</Ref>
-  <Ref for="放射効率の実測">H. Suzuki, “Vibration and sound radiation of a piano soundboard,” <i>J. Acoust. Soc. Am.</i>, vol. 80, no. 6, pp. 1573–1582, 1986</Ref>
-  <Ref for="1 点で駆動した板が、その点の近くから放射する音">L. Cremer, M. Heckl, and B. A. T. Petersson, <i>Structure-Borne Sound</i>, 3rd ed., Springer, 2005</Ref>
-  <Ref for="ケプストラムによる最小位相の FIR">A. V. Oppenheim and R. W. Schafer, <i>Discrete-Time Signal Processing</i>, 3rd ed., Pearson, 2010</Ref>
-  <Ref for="2 つの経路を分けるクロスオーバー">S. H. Linkwitz, “Active crossover networks for noncoincident drivers,” <i>J. Audio Eng. Soc.</i>, vol. 24, no. 1, pp. 2–8, 1976</Ref>
+  <Ref for="ファントム部分音">H. A. Conklin, “Generation of partials due to nonlinear mixing in a stringed instrument,” <i>J. Acoust. Soc. Am.</i>, vol. 105, no. 1, pp. 536–545, 1999</Ref>
+  <Ref for="縦の共鳴とファントム部分音">B. Bank and L. Sujbert, “Generation of longitudinal vibrations in piano strings: From physics to sound synthesis,” <i>J. Acoust. Soc. Am.</i>, vol. 117, no. 4, pp. 2268–2278, 2005</Ref>
+  <Ref for="コンサートグランドの響板の形、駒の位置、響棒の間隔">N. Plath, “From workshop to concert hall: acoustic observations on a grand piano under construction,” Ph.D. thesis, Universität Hamburg, 2019</Ref>
+  <Ref for="アップライトの響棒の配分と駒の位置">K. Ege and X. Boutillon, “Vibrational and acoustical characteristics of the piano soundboard,” arXiv:1212.3068, 2012</Ref>
+  <Ref for="アップライトの響板の大きさ、厚さ、木の硬さ、駒の寸法">A. Chaigne, B. Cotté and R. Viggiano, “Dynamical properties of piano soundboards,” <i>J. Acoust. Soc. Am.</i>, vol. 133, no. 4, pp. 2456–2466, 2013</Ref>
+  <Ref for="響板の損失係数の実測">K. Ege, X. Boutillon and M. Rébillat, <i>J. Sound Vib.</i>, vol. 332, no. 5, pp. 1288–1305, 2013</Ref>
   <Ref for="ダンパーで止まる時間">H.-M. Lehtonen, A. Askenfelt and V. Välimäki, “Analysis of the part-pedaling effect in the piano,” <i>J. Acoust. Soc. Am.</i>, vol. 126, no. 2, pp. EL49–EL54, 2009</Ref>
   <Ref for="ストレッチ調律">O. L. Railsback, “Scale temperament as applied to piano tuning,” <i>J. Acoust. Soc. Am.</i>, vol. 9, p. 274, 1938</Ref>
   <Ref for="残響時間">C. F. Eyring, “Reverberation time in ‘dead’ rooms,” <i>J. Acoust. Soc. Am.</i>, vol. 1, no. 2A, pp. 217–241, 1930</Ref>
   <Ref for="残響">J.-M. Jot and A. Chaigne, “Digital delay networks for designing artificial reverberators,” AES 90th Convention, Preprint 3030, 1991</Ref>
   <Ref for="空気の吸収の値">ISO 9613-1</Ref>
-  <Ref for="ファントム部分音">H. A. Conklin, “Generation of partials due to nonlinear mixing in a stringed instrument,” <i>J. Acoust. Soc. Am.</i>, vol. 105, no. 1, pp. 536–545, 1999</Ref>
-  <Ref for="縦の共鳴とファントム部分音">B. Bank and L. Sujbert, “Generation of longitudinal vibrations in piano strings: From physics to sound synthesis,” <i>J. Acoust. Soc. Am.</i>, vol. 117, no. 4, pp. 2268–2278, 2005</Ref>
-  <Ref for="低音の弦の音を合わせたピアノの録音（Yamaha C5）">A. Holm, “Salamander Grand Piano V3,” <a href="https://archive.org/details/SalamanderGrandPianoV3">archive.org/details/SalamanderGrandPianoV3</a></Ref>
 </Refs>
 
 <h3>このツールで決めたこと</h3>
 <p>次の値はこのツールで選んだ概数です。</p>
 <ul class="tl">
-  <li>弦長の上限と響板の面積</li>
-  <li>響板の平均のアドミタンスと、駒の位置による違い</li>
-  <li>響棒の間隔（13 cm）と、導波路の領域へ移る周波数</li>
-  <li>放射の大きさの係数。中音の大きさを、エネルギーの釣り合いを入れる前のモデルにそろえた</li>
+  <li>弦長の上限</li>
+  <li>グランドの響板の形と響棒の高さ</li>
+  <li>アップライトの木の損失（1.6 %）</li>
+  <li>側板・蓋・鍵盤の簡単な形と、聴く位置</li>
   <li>エゾマツの値</li>
-  <li>水平の偏波の値</li>
-  <li>巻弦の内部損失と、1 本弦のエネルギーが駒へ逃げる速さ</li>
-  <li>録音に合わせるフェルトの硬さの補正</li>
-  <li>110 Hz より下の放射を弱める量</li>
+  <li>平行な揺れの大きさと減り方</li>
+  <li>録音に合わせた弦の内部損失と、フェルトの硬さの補正</li>
+  <li>録音に合わせた駒の力の補正と、鍵盤の音の大きさ</li>
   <li>ファントム部分音の大きさ</li>
-  <li>低音の弦の補正と、ホールと教会で低音を弱める量</li>
   <li>ハンマーの当たり方のむら</li>
   <li>ユニゾンの弦ごとの非調和性のばらつき（±2 %）</li>
   <li>ダンパーによる減衰を音域ごとに延ばす量</li>
-  <li>鍵盤の音の大きさ</li>
-  <li>共鳴する弦の結合を弱める量</li>
+  <li>ダンパーのない弦の共鳴の大きさ（録音に合わせて 4 dB 強くする）</li>
   <li>部屋の寸法と吸音率</li>
   <li>MIDI のベロシティとハンマーの速さの対応。ベロシティ 1〜127 を 0〜1 に換算して <math><mi>γ</mi></math> 乗し（軽い 0.7・標準 1・重い 1.4）、0.3〜7 m/s へ対数で割り当てる</li>
 </ul>

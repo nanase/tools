@@ -1,5 +1,6 @@
 import { Rig } from '@lib/circuit/board/rig';
 import type { DiodeKind } from '@lib/circuit/board/shapes';
+import { open } from '@lib/circuit/charts';
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { isUnsupportedGL } from '@lib/gfx/gl';
 import { initToolPage } from '@lib/page/tool-page';
@@ -13,7 +14,6 @@ import { addRow, mark } from '@lib/ui/reset';
 import { forget, store, stored } from '@lib/ui/store';
 import { storedOneOf } from '@lib/ui/stored';
 import { demoBand, dotSpeed, paint } from './bands';
-import { open } from './charts';
 import { Circuit } from './circuit';
 import { DEMOS, type DemoId, demoOf, type Row, restart, S } from './demos';
 import { KINDS, kindOf } from './device';

@@ -5,7 +5,7 @@
  */
 
 import { PianoAudio } from '@lib/acoustics/piano/audio';
-import { type BoardDesc, boardDesc } from '@lib/acoustics/piano/engine';
+import { BoardSound } from '@lib/acoustics/piano/board';
 import { makePiano, NO_DAMPER, type Piano, type PianoSpec, type Strike, strikeKey } from '@lib/acoustics/piano/model';
 import { PIANO_TYPES, pianoTypeOf } from '@lib/acoustics/piano/strings';
 import { bindRoom } from '@lib/audio/room-panel';
@@ -13,7 +13,7 @@ import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-para
 import { nowS } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice, choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
+import { $, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { store } from '@lib/ui/store';
 import { storedOneOf } from '@lib/ui/stored';
@@ -94,16 +94,18 @@ const V = { vel: VEL.v, uni: UNI.v, h: THICK.v, dist: DIST.v, tempo: 100 };
 const audio = new PianoAudio();
 
 /* ---------- モデル ---------- */
-let PM: Piano, BD: BoardDesc;
+/** 響板の表を読み込むまでは null */
+let PM: Piano | null = null,
+  BD: BoardSound;
 const specOf = (): PianoSpec => {
   const t = pianoTypeOf(S.type);
   return {
     type: t,
-    board: { wood: wood.value, area: t.area, h: V.h / 1000, f1: t.f1 },
     a4: Number(a4.value),
     stretch: tun.value === 'stretch',
     unison: V.uni,
     hard: Number(hard.value),
+    board: V.h === THICK.v && wood.value !== 'fir' ? undefined : { h: V.h / THICK.v, fir: wood.value === 'fir' },
   };
 };
 /** 衝突の結果（鍵・速さ・ソフトペダル） */
@@ -117,12 +119,14 @@ function rebuild(): void {
   rebuildTimer = setTimeout(rebuildNow, 30);
 }
 function rebuildNow(): void {
-  const spec = specOf();
-  PM = makePiano(spec, audio.fs);
+  audio.setSpec(specOf());
+}
+/* 響板の表を読み込めたら、図と計算結果を作り直す */
+audio.onBoard = (spec, board, fell) => {
+  txt('#bd-msg', fell ? '響板の木材と厚さを音に反映できませんでした。標準の響板の音で鳴らします。' : '');
+  PM = makePiano(spec, board, audio.fs);
   cacheClear();
-  BD = boardDesc(PM.board);
-  audio.setSpec(spec);
-  audio.setBoard(BD);
+  BD = new BoardSound(board, audio.fs);
   keys.setGeo(
     PM.keys.map((km) => ({
       L: km.s.L,
@@ -136,20 +140,29 @@ function rebuildNow(): void {
   results();
   boardView();
   renderOut();
-}
+};
+audio.onBoardFail = () => txt('#snd-msg', 'ピアノのデータを読み込めませんでした。');
 
 /** 鍵 key を速さ v で打ったときのモデル（表示用。メインスレッドで解く） */
 function strikeOf(key: number, v: number, free: (k: number) => boolean = () => false): Strike {
   /* 接触はサンプル単位で解くので、サンプリング周波数ごとに覚える（スマートフォンでは AudioContext を作ると変わる） */
   const ck = `${key}|${v}|${softOn()}|${audio.fs}`,
-    s = strikeKey(PM, { key, v, soft: softOn(), free, thump: Number(thump.value) }, audio.fs, contacts.get(ck));
+    s = strikeKey(pm(), { key, v, soft: softOn(), free, view: true }, audio.fs, contacts.get(ck));
   contacts.set(ck, s.contact);
   return s;
 }
+/** 読み込めたあとのモデル（図は、読み込むまで読まない） */
+const pm = (): Piano => {
+  if (!PM) throw new Error('no board');
+  return PM;
+};
 /** 図が読むモデル */
 const M = {
+  get ready() {
+    return PM !== null;
+  },
   get PM() {
-    return PM;
+    return pm();
   },
   get BD() {
     return BD;
@@ -160,11 +173,14 @@ const M = {
 const { keys, setKbView, kbBar, graph, table, graphData, results, boardView, wave, renderOut, sdOf } = createView({
   S,
   V,
-  audio,
   M,
   nowS,
   qv,
   strikeOf,
+  job: (key, v) => {
+    const { spec, board } = audio.current() ?? {};
+    return spec && board ? { fs: audio.fs, spec, board, key, v, soft: softOn(), thump: Number(thump.value) } : null;
+  },
   press: (k) => void press(k),
   lift: (k) => lift(k),
   rollNow: () => rollNow(),

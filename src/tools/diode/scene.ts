@@ -1,9 +1,8 @@
 /** 1 つの場面: 基板の図・時間の進み・重ねる絵・グラフ 2 枚 */
 import type { Frame, View } from '@lib/circuit/board/view';
-import { KY } from '@lib/circuit/board/view';
-import type { Built, Pt3 } from './boards';
-import type { Open } from './charts';
-import type { G } from './paint';
+import type { G } from '@lib/circuit/carrier';
+import type { Open } from '@lib/circuit/charts';
+import type { Built } from './boards';
 
 export interface Chart {
   title: string;
@@ -37,15 +36,4 @@ export interface Scene {
   charts(): readonly [Chart, Chart];
   /** 図の中の部品 k を押した */
   press(k: string): void;
-}
-/** 回路図の点を、幅 w [px] の図の上の px へ */
-export function pxOf(v: View, w: number, [x, y, z]: Pt3): [number, number] {
-  const [a, b] = v.at(x, y * KY, z),
-    s = w / (2 * v.f.hw);
-  return [a * s, b * s];
-}
-/** 角度・明るさなど、ゆっくり追いつく値。rate は 1 秒あたりの速さ */
-export function chase(from: number | undefined, to: number, dt: number, rate: number): number {
-  const a = from ?? to;
-  return Math.abs(to - a) < 0.004 ? to : a + (to - a) * Math.min(1, dt * rate);
 }

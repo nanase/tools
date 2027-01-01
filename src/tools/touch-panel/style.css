@@ -1,0 +1,60 @@
+/* 図の高さは幅だけで決め、読み込んだ後に下の操作が動かないようにする。幅の境は図の解説（figure-notes.css）と同じ */
+.tpn-stage{container-type:inline-size}
+.tpn-fig{position:relative;height:500px;overflow:hidden;background:#0b1016;user-select:none;-webkit-user-select:none}
+.tpn-fig>canvas{display:block;width:100%;height:100%}
+@container (width < 860px){
+  .tpn-fig{height:580px}
+  /* 断面は横長なので低くする */
+  .tpn-fig[data-view="cut"]{height:470px}
+}
+/* ガラスの外ではスクロールできるように、触れる範囲はスクリプトで決める */
+.tpn-hit{position:absolute;inset:0;touch-action:auto;cursor:crosshair}
+.tpn-hit:focus-visible{outline:2px solid #ffe08a;outline-offset:-3px}
+/* 断面の指がボタンの下を通るので、背景を不透明に近づける */
+.tpn-fig .fnote .fnote-btn{background:rgb(10 15 24/.94)}
+/* 表示する図と触れるものは、共通の部品より押しやすい高さにする */
+#tpn-scene button{min-height:36px}
+#p-kind .seg button{min-height:40px}
+/* 幅 400 px に満たない画面では 1 行に入らない */
+#p-kind .seg{flex-wrap:wrap}
+.tpn-low{container-type:inline-size}
+.tpn-low .prow{border-bottom:0}
+.tpn-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tpn-bar .tg{min-height:44px;padding:0 14px}
+.tpn-note{margin:10px 0 0;color:var(--ink-3);font-size:12.5px;line-height:1.6}
+
+/* しくみの図。動く部品（tpn-k-*）の決まりは styles/how.css */
+.tpn-how{--tpn-tx:#a85f0c;--tpn-rx:#1f78a8;--tpn-hit:#cf2f4c;--tpn-bad:#8a6500;--tpn-skin:#e9cdbb}
+@media (--dark){.tpn-how{--tpn-tx:#e0a458;--tpn-rx:#5cb8e6;--tpn-hit:#ff5f7a;--tpn-bad:#ffd24a;--tpn-skin:#6d5547}}
+.tpn-how .tpn-fg{max-width:224px;overflow:hidden}
+.tpn-how .tpn-fg text{fill:var(--ink-2);font:600 9px var(--sans);text-anchor:middle}
+.tpn-how .tpn-h-tx{--c:var(--tpn-tx)}
+.tpn-how .tpn-h-rx{--c:var(--tpn-rx)}
+.tpn-how .tpn-h-hit{--c:var(--tpn-hit)}
+.tpn-how .tpn-h-bad{--c:var(--tpn-bad)}
+.tpn-how .tpn-fg .tpn-h-c{fill:var(--c)}
+.tpn-how .tpn-fg .tpn-h-ctx{fill:var(--tpn-tx)}
+.tpn-how .tpn-fg .tpn-h-crx{fill:var(--tpn-rx)}
+.tpn-how .tpn-fg .tpn-h-left{text-anchor:start}
+.tpn-how .tpn-h-l{fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round}
+.tpn-how .tpn-h-f{fill:var(--c)}
+.tpn-how .tpn-h-weak{opacity:.4}
+.tpn-how .tpn-h-thin{stroke-width:1.2;opacity:.6}
+.tpn-how .tpn-h-bold{stroke-width:3.4;opacity:.75}
+.tpn-how .tpn-h-w{fill:none;stroke:var(--ink-3);stroke-width:1.3}
+.tpn-how .tpn-h-faint{stroke-width:1;opacity:.45}
+.tpn-how .tpn-h-skin{fill:var(--tpn-skin);stroke:var(--ink-3);stroke-width:1.2}
+.tpn-how .tpn-h-cell{fill:var(--screen);stroke:var(--ink-3);stroke-width:1}
+.tpn-how .tpn-h-ring{fill:var(--screen);stroke:var(--c);stroke-width:1.8;stroke-dasharray:3 2.2}
+.tpn-how .tpn-h-gone{opacity:.16}
+.tpn-how .tpn-k-lit{opacity:0}
+.tpn-k-in{--how-k:tpn-k-in}
+.tpn-k-gone{--how-k:tpn-k-gone}
+.tpn-k-lit{--how-k:tpn-k-lit}
+.tpn-k-down{--how-k:tpn-k-down}
+.tpn-k-rise{transform-origin:0 var(--tpn-y);--how-k:tpn-k-rise}
+@keyframes tpn-k-in{from{opacity:0}}
+@keyframes tpn-k-gone{from{opacity:1}}
+@keyframes tpn-k-lit{from{opacity:.75}}
+@keyframes tpn-k-down{from{transform:translateY(-44px)}}
+@keyframes tpn-k-rise{from{transform:scaleY(0)}}

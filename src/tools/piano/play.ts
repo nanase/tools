@@ -111,8 +111,7 @@ export function createPlay(c: PlayCtx) {
       t = nowS(),
       v = qv(vel ?? V.vel),
       view = audio.strike(k, v, softOn(), Number(thump.value), free);
-    /* 打つ計算（Worker）が届いてから離す。先に離すと、ダンパーが下りずに鳴り続ける */
-    if (gone) void view.then(() => S.held.has(k) || audio.release(k));
+    if (gone) audio.release(k);
     S.lastV = midi ? v : null;
     txt('#kb-live', noteName(k));
     /* ダンパーは図が鍵とペダルの状態から決める（表示が届く前に離していても、離した時刻から止める） */

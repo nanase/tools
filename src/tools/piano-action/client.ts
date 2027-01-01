@@ -8,9 +8,8 @@
  */
 
 import { PianoAudio } from '@lib/acoustics/piano/audio';
-import { boardDesc } from '@lib/acoustics/piano/engine';
-import { KEYS, makePiano, type PianoSpec } from '@lib/acoustics/piano/model';
-import { KEY_HI, KEY_LO, pianoTypeOf } from '@lib/acoustics/piano/strings';
+import type { PianoSpec } from '@lib/acoustics/piano/model';
+import { KEY_HI, KEY_LO, KEYS, pianoTypeOf } from '@lib/acoustics/piano/strings';
 import { ROOMS, reverbSpec } from '@lib/audio/reverb';
 import { CONTACTS } from '@lib/cards/shared/piano-action-geom';
 import { noteName } from '@lib/music/note';
@@ -590,7 +589,7 @@ awrap.addEventListener('pointerdown', (e) => {
 /* ---------- 再生 ---------- */
 /** 直前に描いた時刻 [s]（音を鳴らす区間の始まり。飛んだあとは null） */
 let last: number | null = null;
-const playFrames = frameLoop(playFrame, { maxDt: 0.05 });
+const playFrames = frameLoop(playFrame, { maxDt: 0.05, noNegative: true });
 function playFrame(dt: number): boolean {
   if (!S.playing || !run) return false;
   const s = L[S.k],
@@ -623,26 +622,14 @@ function playFrame(dt: number): boolean {
 const audio = new PianoAudio();
 let sndOn = true;
 const sndBtn = $('#sndBtn');
-function specOf(): PianoSpec {
-  const t = pianoTypeOf('grand');
-  return {
-    type: t,
-    board: { wood: 'spruce', area: t.area, h: 9e-3, f1: t.f1 },
-    a4: 440,
-    stretch: true,
-    unison: 1,
-    hard: 1,
-  };
-}
+const specOf = (): PianoSpec => ({ type: pianoTypeOf('grand'), a4: 440, stretch: true, unison: 1, hard: 1 });
 let ready = false,
   prepared = false;
-/** ピアノのページと同じく、AudioContext を作る前にモデル・響板・部屋を渡しておく。重いので 1 回だけ */
+/** ピアノのページと同じく、AudioContext を作る前にピアノと部屋を渡しておく */
 function prepAudio(): void {
   if (prepared) return;
   prepared = true;
-  const spec = specOf();
-  audio.setSpec(spec);
-  audio.setBoard(boardDesc(makePiano(spec, audio.fs).board));
+  audio.setSpec(specOf());
   const room = ROOMS.find((r) => r.v === 'small') ?? ROOMS[0];
   audio.setRoom(reverbSpec(room, 4.5));
   audio.vol(volDb);

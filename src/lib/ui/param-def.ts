@@ -63,7 +63,10 @@ export interface ParamDef {
   ends?: boolean;
 
   /* ---------- 受け付ける値と表記 ---------- */
-  /** 受け付ける値。pos: 正（既定）、nonneg: 0 以上、any: 負も可（入力の符号を読む） */
+  /**
+   * 受け付ける値。pos: 正、nonneg: 0 以上、any: 負も可（入力の符号を読む）。
+   * 省略すると min で決まる（正なら pos、0 なら nonneg、負なら any）
+   */
   sign?: 'pos' | 'nonneg' | 'any';
   /** 表記。si: SI 接頭辞つき（既定）、plain: 接頭辞なし */
   notation?: 'si' | 'plain';

@@ -1,46 +1,31 @@
 /**
- * piano の計算の固定。strings（弦のスケーリング・調律）・soundboard（響板のモデル）・hammer（衝突）・eig（結合したモード）・
- * model（ピアノ 1 台の組み立てと打鍵 1 回）・engine の純粋な式（響板の渡し方・最小位相の FIR・定位）・file（MIDI から曲）・
- * score（声部・強弱・ペダル・演奏の出来事）・keys の式と Gliss・DamperLog・kbview の式・strgraph の目盛り。
- * 標本化周波数は 16 kHz にして重さを抑える。Engine（音を作るクラス）・Keys・KbCanvas・StrGraph（描画）・audio・synth・worker・worklet・
+ * piano の計算の固定。strings（弦のスケーリング・調律）・hammer（衝突）・eig（結合したモード）・
+ * model（ピアノ 1 台の組み立てと打鍵 1 回）・board-data と board（響板の表とその応答）・low・resonance・attack・send（音を出すスレッドへ
+ * 渡す値）・file（MIDI から曲）・score（声部・強弱・ペダル・演奏の出来事）・keys の式と Gliss・DamperLog・kbview の式・strgraph の目盛り。
+ * 標本化周波数は 16 kHz にして重さを抑える。アップライトの値は固定しない。
+ * Engine（音を作るクラス）・Keys・KbCanvas・StrGraph（描画）・audio・synth・worker・worklet・
  * 曲の音符（scores/ と PIECES の中身）・client・view・play・midi（ページの状態と画面の操作）は対象外
  */
 
 import { coupled, csqrt, cvec, project } from '../../../src/lib/acoustics/eig';
-import { boardDesc, keyPan, minPhaseFir, P_REF } from '../../../src/lib/acoustics/piano/engine';
+import { bassW } from '../../../src/lib/acoustics/piano/bass';
+import { splineWeights } from '../../../src/lib/acoustics/piano/board-data';
 import { type HammerSpec, type StruckString, strike, strikeWeights } from '../../../src/lib/acoustics/piano/hammer';
 import {
-  bridgeEnv,
+  bridgeAdmittance,
   damperRate,
+  endLoss,
+  firstDecay,
   hammerOf,
   KEYS,
   makePiano,
   NO_DAMPER,
   type Piano,
-  type PianoSpec,
   type Strike,
   strikeKey,
   strikeRatio,
 } from '../../../src/lib/acoustics/piano/model';
-import {
-  admittance,
-  directPressure,
-  F_TOP,
-  hfPressure,
-  lrHigh,
-  lrLow,
-  makeBoard,
-  pressure,
-  R_MIC,
-  RAD_LO_DB,
-  RAD_LO_F,
-  radLo,
-  sigma,
-  sigmaPlate,
-  WOODS,
-  woodOf,
-  yMeanOf,
-} from '../../../src/lib/acoustics/piano/soundboard';
+import { sendSpec } from '../../../src/lib/acoustics/piano/send';
 import {
   COPPER,
   etaOf,
@@ -61,7 +46,6 @@ import { dynamics } from '../../../src/lib/music/expression';
 import type { FilePart } from '../../../src/lib/music/midi-file';
 import { isBlack, noteName } from '../../../src/lib/music/note';
 import { CC, OFF, ON, type Smf } from '../../../src/lib/music/smf';
-import { C } from '../../../src/lib/num/complex';
 import { fileSong, HI, LO } from '../../../src/tools/piano/file';
 import { levelOf, pedalSpans, ROLL_S, type RollNote, rollWindow } from '../../../src/tools/piano/kbview';
 import {
@@ -91,23 +75,21 @@ import {
   voicing,
 } from '../../../src/tools/piano/score';
 import { linTicks, logTicks } from '../../../src/tools/piano/strgraph';
+import { blow, rigOf, soundOf, specOf } from '../../piano-helpers';
 import { r9, type Scenes, strTol } from '../support';
 
 const FS = 16000;
+/** 値を固定する種類 */
+const TYPES = PIANO_TYPES.filter((t) => t.v !== 'upright');
 const SAMPLE_KEYS = [21, 33, 45, 60, 72, 84, 96, 108];
 
-/** 標準の設定（params.ts の既定値とクライアントの組み方に合わせる） */
-const specOf = (type: 'concert' | 'grand' | 'upright', stretch = true, unison = 1, hard = 1): PianoSpec => {
-  const t = pianoTypeOf(type);
-  return { type: t, board: { wood: 'spruce', area: t.area, h: 0.009, f1: t.f1 }, a4: 440, stretch, unison, hard };
-};
 /** 作ったモデルのキャッシュ（同じ設定から同じものができる純粋な計算なので、場面をまたいで使い回す。中身は書き換えない） */
 const pianos = new Map<string, Piano>();
-function pianoOf(type: 'concert' | 'grand' | 'upright', stretch = true): Piano {
+function pianoOf(type: 'concert' | 'grand', stretch = true): Piano {
   const k = `${type}${stretch}`;
   let p = pianos.get(k);
   if (!p) {
-    p = makePiano(specOf(type, stretch), FS);
+    p = makePiano({ ...specOf(type), stretch }, soundOf(type, FS).d, FS);
     pianos.set(k, p);
   }
   return p;
@@ -119,6 +101,7 @@ const row = (...xs: (number | string | boolean)[]): string =>
 
 /** 数の列を 1 行にまとめる: 長さ・最小・最大・RMS・4 等分した区間ごとの平均（要約より短い） */
 function dg(a: ArrayLike<number>): string {
+  if (!a.length) return '0個';
   let am = 0;
   for (let i = 0; i < a.length; i++) if (Number.isFinite(a[i])) am = Math.max(am, Math.abs(a[i]));
   const v = Array.from(a, (x) => r9(x, am * 1e-12));
@@ -140,9 +123,9 @@ scenes['strings/定数と型'] = () => ({
   KEYS,
   STEEL,
   COPPER,
-  PIANO_TYPES,
+  PIANO_TYPES: TYPES,
   知らない型: pianoTypeOf('x').v,
-  上: pianoTypeOf('upright').v,
+  グランド: pianoTypeOf('grand').v,
 });
 scenes['strings/音名と周波数'] = () => ({
   noteHz: [21, 33, 57, 60, 69, 81, 108].map((n) => noteHz(n)),
@@ -153,7 +136,7 @@ scenes['strings/音名と周波数'] = () => ({
 });
 scenes['strings/弦の寸法'] = () => {
   const out: Record<string, string[]> = {};
-  for (const t of PIANO_TYPES) {
+  for (const t of TYPES) {
     const f = tuning(t, 440, false);
     out[t.v] = (t.v === 'grand' ? SAMPLE_KEYS.concat([30, 31, 45, 46]) : [21, 45, 60, 96]).map((k) => {
       const s = keyString(k, t, f[k - KEY_LO]);
@@ -191,9 +174,7 @@ scenes['strings/弦の寸法'] = () => {
   return out;
 };
 scenes['strings/lengthOf 全鍵'] = () =>
-  Object.fromEntries(
-    PIANO_TYPES.map((t) => [t.v, Float64Array.from({ length: KEYS }, (_, i) => lengthOf(KEY_LO + i, t))]),
-  );
+  Object.fromEntries(TYPES.map((t) => [t.v, Float64Array.from({ length: KEYS }, (_, i) => lengthOf(KEY_LO + i, t))]));
 scenes['strings/tuning'] = () => {
   const t = pianoTypeOf('grand');
   const eq = tuning(t, 440, false),
@@ -204,57 +185,10 @@ scenes['strings/tuning'] = () => {
     ずれのセント: Float64Array.from(st, (f, i) => 1200 * Math.log2(f / eq[i])),
     ストレッチの要所: [21, 40, 56, 57, 69, 70, 84, 108].map((k) => [k, eq[k - KEY_LO], st[k - KEY_LO]]),
     a4を変える: tuning(t, 415, true).slice(40, 52),
-    アップライト: Float64Array.from(tuning(pianoTypeOf('upright'), 440, true), (f, i) => 1200 * Math.log2(f / eq[i])),
-  };
-};
-
-/* ---------- soundboard ---------- */
-scenes['soundboard/定数と式'] = () => ({
-  WOODS,
-  woodOf: [woodOf('fir').name, woodOf('x').name],
-  定数: { F_TOP, R_MIC, RAD_LO_F, RAD_LO_DB },
-  radLo: [10, 55, 110, 220, 1000].map((f) => radLo(f)),
-  lr: [0, 400, 1600, 3200, 10000].map((f) => [lrLow(f), lrHigh(f)]),
-  sigmaPlate: [50, 200, 800, 2000, 2500, 5000, 12000].map((f) => sigmaPlate(f, 2000, 20)),
-});
-scenes['soundboard/makeBoard'] = () => {
-  const out: Record<string, unknown> = {};
-  for (const t of PIANO_TYPES) {
-    const b = makeBoard({ wood: 'spruce', area: t.area, h: 0.009, f1: t.f1 });
-    out[t.v] = {
-      D: b.D,
-      rhoh: b.rhoh,
-      df: b.df,
-      yInf: b.yInf,
-      fc: b.fc,
-      fgs: b.fgs,
-      fsup: b.fsup,
-      f1: b.f1,
-      モード数: b.modes.length,
-      f: dg(b.modes.map((m) => m.f)),
-      m: dg(b.modes.map((m) => m.m)),
-      G: dg(b.modes.map((m) => m.G)),
-      先頭のモード: b.modes.slice(0, 3).map((m) => row(m.f, m.m, m.G)),
-      eta: b.modes[0]?.eta,
-    };
-  }
-  const thick = makeBoard({ wood: 'fir', area: 1.9, h: 0.012, f1: 75 }),
-    thin = makeBoard({ wood: 'spruce', area: 1.9, h: 0.006, f1: 75 });
-  out.厚いエゾマツ = { f1: thick.f1, fgs: thick.fgs, fsup: thick.fsup, n: thick.modes.length, fc: thick.fc };
-  out.薄いスプルース = { f1: thin.f1, fgs: thin.fgs, fsup: thin.fsup, n: thin.modes.length, fc: thin.fc };
-  return out;
-};
-scenes['soundboard/応答'] = () => {
-  const b = makeBoard({ wood: 'spruce', area: 1.9, h: 0.009, f1: 75 }),
-    fs = [30, 75, 110, 200, 440, 880, 1600, 3000, 8000];
-  return {
-    yMean: fs.map((f) => yMeanOf(b, f)),
-    sigma: fs.map((f) => sigma(b, f)),
-    hfPressure: fs.map((f) => hfPressure(b, f)),
-    directPressure: directPressure(b),
-    admittance: fs.map((f) => admittance(b, C.cx(2 * Math.PI * f))),
-    減衰のある角周波数: admittance(b, C.cx(2 * Math.PI * 440, 30)),
-    pressure: fs.map((f) => pressure(b, f)),
+    コンサートグランド: Float64Array.from(
+      tuning(pianoTypeOf('concert'), 440, true),
+      (f, i) => 1200 * Math.log2(f / eq[i]),
+    ),
   };
 };
 
@@ -289,7 +223,7 @@ scenes['hammer/strike 鍵と速さ'] = () => {
     [60, 6],
     [84, 2.5],
   ] as const) {
-    const h: HammerSpec = { ...hammerOf(key, 1, v), v },
+    const h: HammerSpec = { ...hammerOf(key), v },
       c = strike(struck(key), h, FS);
     out[`鍵${key} v${v}`] = row(
       'n1',
@@ -317,7 +251,7 @@ scenes['hammer/strike 鍵と速さ'] = () => {
   return out;
 };
 scenes['hammer/strike 弦の本数'] = () => {
-  const h: HammerSpec = { ...hammerOf(60, 1, 2.5), v: 2.5 };
+  const h: HammerSpec = { ...hammerOf(60), v: 2.5 };
   return [1, 2, 3].map((ns) => {
     const c = strike(struck(60, ns), h, FS);
     return { ns, n1: c.n1, tc: c.tc, fmax: c.fmax, vOut: c.vOut };
@@ -368,20 +302,26 @@ scenes['eig/結合が 0 と 1 本'] = () => {
 };
 
 /* ---------- model ---------- */
-scenes['model/bridgeEnv と strikeRatio'] = () => ({
-  bridgeEnv: Array.from({ length: KEYS }, (_, i) => bridgeEnv(KEY_LO + i)),
+scenes['model/鍵ごとの値'] = () => ({
   strikeRatio: Array.from({ length: KEYS }, (_, i) => strikeRatio(KEY_LO + i)),
+  endLoss: Array.from({ length: KEYS }, (_, i) => endLoss(KEY_LO + i)),
+  bassW: [21, 42, 45, 50, 52, 108].map(bassW),
   NO_DAMPER,
 });
-scenes['model/hammerOf'] = () => {
-  const out: Record<string, unknown> = {};
-  for (const v of [0, 2.5, 6])
-    out[`v${v}`] = SAMPLE_KEYS.map((k) => {
-      const h = hammerOf(k, 1, v);
-      return row(`鍵${k}`, h.m, h.p, h.K, h.alpha, h.w);
-    });
-  out.硬さ倍率 = SAMPLE_KEYS.map((k) => hammerOf(k, 1.5, 2.5).K / hammerOf(k, 1, 2.5).K);
-  return out;
+scenes['model/hammerOf'] = () => ({
+  標準: SAMPLE_KEYS.map((k) => {
+    const h = hammerOf(k);
+    return row(`鍵${k}`, h.m, h.p, h.K, h.alpha, h.w);
+  }),
+  硬さ倍率: SAMPLE_KEYS.map((k) => hammerOf(k, 1.5).K / hammerOf(k).K),
+});
+scenes['model/bridgeAdmittance と firstDecay'] = () => {
+  const p = pianoOf('grand');
+  return {
+    駆動点: SAMPLE_KEYS.map((k) => bridgeAdmittance(p.board, k - KEY_LO, k - KEY_LO, 2 * Math.PI * 440)),
+    別の鍵: [30, 100, 1000, 5000, 15000].map((f) => bridgeAdmittance(p.board, 30, 39, 2 * Math.PI * f)),
+    firstDecay: SAMPLE_KEYS.map((k) => firstDecay(p, k)),
+  };
 };
 scenes['model/damperRate'] = () => {
   const p = pianoOf('grand');
@@ -396,7 +336,7 @@ scenes['model/makePiano'] = () => {
   for (const [t, st, keys] of [
     ['grand', true, [21, 45, 72, 105]],
     ['concert', true, [33, 84]],
-    ['upright', false, [60]],
+    ['grand', false, [60]],
   ] as const) {
     const p = pianoOf(t, st);
     out[`${t} ${st ? 'ストレッチ' : '平均律'}`] = {
@@ -404,7 +344,6 @@ scenes['model/makePiano'] = () => {
       N: dg(Int32Array.from(p.keys, (k) => k.N)),
       ns: dg(Int8Array.from(p.keys, (k) => k.s.ns)),
       x0: dg(Float64Array.from(p.keys, (k) => k.x0)),
-      e: dg(Float64Array.from(p.keys, (k) => k.e)),
       cents: SAMPLE_KEYS.map((k) => p.keys[k - KEY_LO].cents.map((c) => r9(c)).join(' ')),
       鍵のモード: keys.map((k) => {
         const km = p.keys[k - KEY_LO];
@@ -424,14 +363,15 @@ scenes['model/makePiano'] = () => {
         );
       }),
       共鳴の表: row(p.sym.f.length, 'f', dg(p.sym.f), 'key', dg(p.sym.key), 'j', dg(p.sym.j), 'n', dg(p.sym.n)),
-      響板のモード数: p.board.modes.length,
+      響板のモード数: p.board.n,
     };
   }
   return out;
 };
 scenes['model/makePiano ユニゾンと硬さ'] = () => {
-  const a = makePiano(specOf('upright', true, 0, 1), 8000),
-    b = makePiano(specOf('upright', true, 4, 2), 8000);
+  const { d } = soundOf('grand', FS),
+    a = makePiano(specOf('grand', 0), d, 8000),
+    b = makePiano({ ...specOf('grand', 4), hard: 2 }, d, 8000);
   return {
     ずれなし: SAMPLE_KEYS.map((k) => a.keys[k - KEY_LO].cents),
     ずれ4: SAMPLE_KEYS.map((k) => b.keys[k - KEY_LO].cents),
@@ -480,6 +420,17 @@ function strikeText(st: Strike) {
       'att',
       dg(msg.att),
     ),
+    低い部分音: row(
+      msg.low.length,
+      'w',
+      dg(msg.low.map((o) => o.w)),
+      's',
+      dg(msg.low.map((o) => o.s)),
+      'fr',
+      dg(msg.low.map((o) => o.fr)),
+      'fi',
+      dg(msg.low.map((o) => o.fi)),
+    ),
     contact: row('n1', contact.n1, 'tc', contact.tc, 'fmax', contact.fmax, 'dmax', contact.dmax, 'vOut', contact.vOut),
     hammer: row('m', hammer.m, 'p', hammer.p, 'K', hammer.K, 'alpha', hammer.alpha, 'w', hammer.w, 'v', hammer.v),
     view: row(`鍵${view.key}`, 'L', view.L, 'x0', view.x0, `部分音${view.parts.length}`),
@@ -505,20 +456,18 @@ scenes['model/strikeKey 鍵と速さ'] = () => {
     [60, 6],
     [105, 2.5],
   ] as const)
-    out[`鍵${key} v${v}`] = strikeText(strikeKey(P, { key, v, soft: false, free: NONE_FREE }, FS));
+    out[`鍵${key} v${v}`] = strikeText(strikeKey(P, { key, v, soft: false, free: NONE_FREE, view: true }, FS));
   return out;
 };
 scenes['model/strikeKey ダンパーとソフトペダル'] = () => {
   const P = pianoOf('grand'),
     out: Record<string, unknown> = {};
-  out.全部上げて共鳴 = strikeText(strikeKey(P, { key: 48, v: 2.5, soft: false, free: ALL_FREE }, FS));
-  out.ソフト = strikeText(strikeKey(P, { key: 60, v: 2.5, soft: true, free: NONE_FREE }, FS));
-  out.鍵盤の音なし = strikeText(strikeKey(P, { key: 60, v: 2.5, soft: false, free: NONE_FREE, thump: 0 }, FS));
-  out['鍵盤の音 2 倍'] = strikeText(strikeKey(P, { key: 60, v: 2.5, soft: false, free: NONE_FREE, thump: 2 }, FS));
+  out.全部上げて共鳴 = strikeText(strikeKey(P, { key: 48, v: 2.5, soft: false, free: ALL_FREE, view: true }, FS));
+  out.ソフト = strikeText(strikeKey(P, { key: 60, v: 2.5, soft: true, free: NONE_FREE, view: true }, FS));
   return out;
 };
 scenes['model/strikeKey known の衝突を使う'] = () => {
-  const P = pianoOf('upright', false),
+  const P = pianoOf('grand', false),
     sp = { key: 55, v: 3, soft: false, free: NONE_FREE },
     a = strikeKey(P, sp, FS),
     b = strikeKey(P, sp, FS, a.contact);
@@ -529,34 +478,101 @@ scenes['model/strikeKey known の衝突を使う'] = () => {
   };
 };
 
-/* ---------- engine ---------- */
-scenes['engine/boardDesc と定位'] = () => {
-  const b = pianoOf('grand').board,
-    d = boardDesc(b);
-  return {
-    st: d.st,
-    モード数: d.st.length / 5,
-    hf: d.hf,
-    dir: d.dir,
-    P_REF,
-    keyPan: [21, 40, 64.5, 80, 108].map(keyPan),
-  };
+/* ---------- 響板の表と、音を出すスレッドへ渡す値 ---------- */
+scenes['board-data/splineWeights'] = () => splineWeights([0, 2, 5, 9], 0, 9);
+scenes['board-data/parseBoard'] = () =>
+  Object.fromEntries(
+    (['concert', 'grand'] as const).map((type) => {
+      const { d } = soundOf(type, FS),
+        wave = (w: typeof d.h0) => [`fs ${w.fs} len ${w.len}`, ...[0, 39, 87].map((k) => dg(w.rows[k] ?? []))];
+      return [
+        type,
+        {
+          n: d.n,
+          f: dg(d.f),
+          eta: dg(d.eta),
+          rad: d.rad.map(dg),
+          pb: [0, 39, 87].map((k) => dg(d.pb[k])),
+          pe: [0, 39, 87].map((k) => dg(d.pe[k])),
+          pu: dg(d.pu),
+          rest: [d.rest.n, d.rest.len, dg(d.rest.mix), dg(d.rest.fir)],
+          h0: wave(d.h0),
+          h1: wave(d.h1),
+          h2: dg(d.h2.rows[0]),
+          打った直後: [d.tb, d.a, d.t0, ...d.lp],
+          bal: [d.bal.k, d.bal.f, ...d.bal.t],
+        },
+      ];
+    }),
+  );
+scenes['board/応答'] = () =>
+  Object.fromEntries(
+    (['concert', 'grand'] as const).map((type) => {
+      const B = soundOf(type, FS),
+        o = [0, 0, 0, 0];
+      return [
+        type,
+        {
+          len: B.len,
+          フィルタ: [B.filters.dec, B.filters.half, dg(B.filters.up), dg(B.filters.down)],
+          極: [dg(B.lr), dg(B.li), dg(B.share)],
+          exact: [5, 39, 75].map((k) =>
+            [100, 440, 1500, 5000].map((f) => {
+              B.exact(k, 2 * Math.PI * f, 2, o);
+              return row(`鍵${k + KEY_LO} ${f} Hz`, ...o);
+            }),
+          ),
+          early: B.early(39).map((h) => [dg(h.re), dg(h.im)]),
+          thump: [dg(B.thump().re), dg(B.thump().im)],
+          補正: [5, 39, 75].map((k) => B.corAt(k, 2 * Math.PI * 1000)),
+        },
+      ];
+    }),
+  );
+scenes['low と resonance/渡す値'] = () =>
+  Object.fromEntries(
+    (['concert', 'grand'] as const).map((type) => {
+      const { low: q, ring } = rigOf(type, FS).engine;
+      return [
+        type,
+        {
+          低い側: [q.dec, q.steps, q.n, q.M],
+          w: dg(q.w),
+          s: dg(q.s),
+          回転: [dg(q.cr), dg(q.ci), dg(q.dr), dg(q.di), dg(q.kick)],
+          gN: dg(q.gN),
+          cs: dg(q.cs),
+          負荷: [dg(q.load0), dg(q.load[0]), dg(q.load[39])],
+          共鳴: [ring.n, dg(ring.key), dg(ring.w), dg(ring.s), dg(ring.sd), dg(ring.ur), dg(ring.ui)],
+        },
+      ];
+    }),
+  );
+scenes['attack/Hit'] = () => {
+  const r = rigOf('grand', FS),
+    out: Record<string, unknown> = {};
+  for (const [name, b] of [
+    ['鍵24', blow(24, 2.5)],
+    ['鍵60', blow(60, 2.5)],
+    ['鍵60 ペダル', blow(60, 2.5, 'all')],
+    ['鍵100 鍵盤の音なし', blow(100, 2.5, [], { thump: 0 })],
+  ] as const) {
+    const { hit: h } = r.strike(b);
+    out[name] = {
+      打った直後: [dg(h.wl), dg(h.wr)],
+      弦: [dg(h.w), dg(h.s), dg(h.ar), dg(h.ai), dg(h.ur), dg(h.ui), dg(h.own), dg(h.sd)],
+      響板: [dg(h.qr), dg(h.qi)],
+      低い側: [dg(h.low.ix), dg(h.low.x), dg(h.low.e)],
+      共鳴: [dg(h.ring.ix), dg(h.ring.a)],
+    };
+  }
+  return out;
 };
-scenes['engine/minPhaseFir'] = () => {
-  const d = boardDesc(pianoOf('upright').board),
-    h = minPhaseFir(d.hf, 48000, 128),
-    flat = minPhaseFir(
-      Array.from({ length: 120 }, () => 1),
-      48000,
-      64,
-    ),
-    slope = minPhaseFir(
-      Array.from({ length: 120 }, (_, i) => 1 / (1 + i)),
-      44100,
-      96,
-    );
-  return { 響板: h, 平ら: flat, 傾き: slope };
-};
+scenes['send/sendSpec'] = () =>
+  (['concert', 'grand'] as const).map((type) => {
+    const s = sendSpec(soundOf(type, FS).d.send, 48000);
+    return [s.hi, dg(s.h)];
+  });
 
 /* ---------- file ---------- */
 const smfOf = (ev: Smf['ev'], starts: number[]): Smf => ({

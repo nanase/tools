@@ -29,6 +29,13 @@ export interface Now {
   off: readonly string[];
   /** 回る部品（Scene.looks の axis）の角度 [rad] */
   turn?: Partial<Record<string, number>>;
+  /**
+   * 経路ごとの、始めから通った電荷 [C]。経路の向きを正とする。渡すと、粒の位置をこの量だけで決め、speed と dt は使わない。
+   * null の経路しか通らない線には粒を出さない
+   */
+  q?: Partial<Record<string, number | null>>;
+  /** 1 C で粒が進む長さ [回路図の単位]。q と一緒に渡す */
+  gain?: number;
 }
 
 /** 0 V・いちばん高い電圧・いちばん低い負の電圧の色 */
@@ -209,8 +216,8 @@ export class Stage {
     private readonly view: View,
     /** 図の右下の、視点のボタンの列。文字を下に隠さない。視点を固定した図にはない */
     private readonly bar: HTMLElement | null,
-    /** 電流 [A] → 粒の速さ [回路図の単位/秒]。0 なら粒を出さない */
-    private readonly speed: (i: number) => number,
+    /** 電流 [A] → 粒の速さ [回路図の単位/秒]。0 なら粒を出さない。負の値は渡さない。粒の位置を電荷で決める図では使わない */
+    private readonly speed: (i: number) => number = () => 0,
   ) {
     this.tx = tv.getContext('2d') as CanvasRenderingContext2D;
     /* 大きさを書くと絵が消えるので、ここでは測るだけにして、描く直前に書く */
@@ -352,7 +359,7 @@ export class Stage {
     this.stale = true;
   }
   /** 1 フレーム分 */
-  update({ n, I, vmax, dt, down, lit, off, turn = {} }: Now): void {
+  update({ n, I, vmax, dt, down, lit, off, turn = {}, q, gain = 1 }: Now): void {
     const { scene } = this;
     if (!scene) return;
     scene.nets.forEach((k, i) => {
@@ -378,11 +385,18 @@ export class Stage {
     this.turned = { ...turn };
     let m = 0;
     for (const r of this.runs) {
-      let i = 0;
-      for (const [k, dir] of r.of) i += dir * (I[k] ?? 0);
-      const v = this.speed(i);
-      if (!v) continue;
-      r.ph = (((r.ph + Math.sign(i) * v * dt) % r.gap) + r.gap) % r.gap;
+      let x = 0;
+      if (q) {
+        if (r.of.every(([k]) => (q[k] ?? null) === null)) continue;
+        for (const [k, dir] of r.of) x += dir * (q[k] ?? 0);
+        x *= gain;
+      } else {
+        for (const [k, dir] of r.of) x += dir * (I[k] ?? 0);
+        const v = this.speed(x);
+        if (!v) continue;
+        x = r.ph + Math.sign(x) * v * dt;
+      }
+      r.ph = ((x % r.gap) + r.gap) % r.gap;
       while ((m + r.n) * 4 > this.dots.length) {
         const big = new Float32Array(this.dots.length * 2);
         big.set(this.dots);

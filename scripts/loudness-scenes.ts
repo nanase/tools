@@ -60,6 +60,7 @@ put(['waveform'], { click: ['#wf-pp'], dur: 20 });
 put(['audio-corruption'], { click: ['#auc-play'], dur: 15 });
 put(['cd'], { click: ['#cd-snd'], dur: 30 });
 put(['speaker'], { click: ['#spk-on'], dur: 30 });
+put(['capacitor'], { click: ['#cpc-scene [data-v="ci"]', '#cpc-demo [data-v="treble"]', '#cpc-snd'], dur: 20 });
 put(['microphone'], { click: ['#mph-on'], dur: 30 });
 put(['game-sound'], { click: ['#tp-pp'], dur: 30 });
 put(['fm-radio'], { click: ['#fr-pp'], dur: 30 });
@@ -113,7 +114,21 @@ put(['state-machine'], { click: ['#sm-sd'], dur: 30 });
 put(['music-box'], { click: ['#mbx-pp'], dur: 30 });
 put(['music-siren'], { click: ['#msr-pp'], dur: 30 });
 put(['scales'], { click: ['#wsc-pp'], dur: 30 });
+put(['sounding-rocket'], { click: ['#srk-go'], dur: 30 });
 put(['suikinkutsu'], { click: ['#sk-snd'], dur: 30 });
+/* 1 つのビートを 3 回ほど繰り返す長さ。叩いて鳴らす音は、ビートと同じ音量になる */
+put(['drum-kit'], { click: ['#drm-play'], dur: 30 });
+/* 静かに叩くジャズと、4 小節ごとのフィルを入れたビート。選ぶと鳴り始める */
+for (const [k, auto] of [
+  ['swing', 0],
+  ['sixteen', 4],
+] as const)
+  put([`drum-kit-${k}`], {
+    page: 'drum-kit',
+    js: `(() => { document.querySelector('#p-auto [data-v="${auto}"]').click();
+  const s = document.querySelector('#drm-beat'); s.value = '${k}'; s.dispatchEvent(new Event('change')); })()`,
+    dur: 24,
+  });
 put(['tubular-bells'], { click: ['#tp-pp'], dur: 30 });
 /* 楽器ごとに板も曲も違うので、4 つとも測る */
 put(['xylophone'], { click: ['#tp-pp'], dur: 30 });
@@ -124,3 +139,4 @@ put(['voice'], { click: ['#vo-play'], dur: 4 });
 put(['voice-female'], { page: 'voice', click: ['#vo-who [data-v="f"]', '#vo-play'], dur: 4 });
 put(['voice-child'], { page: 'voice', click: ['#vo-who [data-v="c"]', '#vo-play'], dur: 4 });
 put(['voice-whisper'], { page: 'voice', click: ['#vo-who [data-v="m"]', '#vo-wh', '#vo-play'], dur: 4 });
+put(['transistor'], { click: ['#tst-scene [data-v="ci"]', '#tst-demo [data-v="amp"]', '#tst-hear'], dur: 20 });

@@ -1,12 +1,15 @@
 /** 場面「回路例」 */
+import { chase, pxOf } from '@lib/circuit/board/overlay';
 import type { Frame, View } from '@lib/circuit/board/view';
+import type { G } from '@lib/circuit/carrier';
+import { waveChart } from '@lib/circuit/charts';
+import type { Net } from '@lib/circuit/net';
 import { random } from '@lib/num/rng';
 import { type Built, build, FOOT, frameOf, HEAD } from './boards';
-import { cvChart, ivChart, tuneChart, waveChart } from './charts';
+import { cvChart, ivChart, tuneChart } from './charts';
 import { back, DEMOS, type Demo, S, tuned } from './demos';
-import type { Net } from './net';
-import { type G, glowAt } from './paint';
-import { type Chart, chase, pxOf, type Scene } from './scene';
+import { glowAt } from './paint';
+import type { Chart, Scene } from './scene';
 
 export class Circuit implements Scene {
   top = 0;

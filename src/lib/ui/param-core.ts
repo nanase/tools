@@ -172,10 +172,14 @@ export function stepLabel(d: ParamDef, g: Series): string {
 }
 
 /* ---------- 確定する値 ---------- */
+/** 受け付ける値の符号。定義に sign がなければ、範囲の下限が入るように決める */
+export const signOf = (d: ParamDef): NonNullable<ParamDef['sign']> =>
+  d.sign ?? (d.min > 0 ? 'pos' : d.min < 0 ? 'any' : 'nonneg');
+
 /** 受け付ける値か（符号の条件） */
 export function accept(d: ParamDef, v: number): boolean {
   if (!Number.isFinite(v)) return false;
-  const s = d.sign ?? 'pos';
+  const s = signOf(d);
   return s === 'any' || (s === 'nonneg' ? v >= 0 : v > 0);
 }
 

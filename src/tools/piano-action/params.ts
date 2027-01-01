@@ -21,7 +21,6 @@ function listed(
     ph: `例 ${d.v}`,
     pre: d.pre ?? [[d.v, `${d.v}`, '標準']],
     notation: 'plain',
-    sign: d.list[0] < 0 ? 'any' : 'pos',
     inputmode: 'decimal',
     bad: BAD,
     format: plainF(d.unit),

@@ -262,6 +262,7 @@ describe('保存内容', () => {
         'lib/ui/saved-data.ts',
         'lib/ui/store.ts',
         'pages/index.astro',
+        'pages/one-wire.astro',
         'scripts/settings.ts',
         'tools/chord-progression/library.ts',
         'tools/music-box/mine.ts',
@@ -274,6 +275,7 @@ describe('保存内容', () => {
     const allowed: Record<string, string[]> = {
       'layouts/SiteLayout.astro': ["'theme'", "'settings:'+location.pathname"],
       'pages/index.astro': ["'settings:'+location.pathname"],
+      'pages/one-wire.astro': ["'settings:'+location.pathname"],
       'lib/page/chapter-page.ts': ['o.key'],
       'lib/page/site.ts': ['KEY'],
       'lib/ui/store.ts': ['KEY', 'revisionKey(location.pathname'],
