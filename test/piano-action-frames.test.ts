@@ -104,6 +104,22 @@ describe('段階のコマ', () => {
   });
 });
 
+describe('段階の再生', () => {
+  it('先頭から再生を始め、押した時刻より前のフレームが届いても、図の座標が数になる', async () => {
+    await load();
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => frames.push(f));
+    page.dom.$('#tp-home').fire('click');
+    page.dom.$('#tp-pp').fire('click');
+    expect(frames).toHaveLength(1);
+    const fig = page.dom.$('#a-svg').firstElementChild;
+    fig.innerHTML = '';
+    frames[0](performance.now() - 7);
+    expect(fig.innerHTML).toContain('rotate(');
+    expect(fig.innerHTML).not.toContain('NaN');
+  });
+});
+
 describe('整調の値を指したときの強調', () => {
   /** 値 k を指した図の、強調した部品・台・寸法の名前 */
   async function lit(k: RegId | null) {
