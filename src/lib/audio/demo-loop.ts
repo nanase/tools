@@ -1,12 +1,10 @@
-/** 試聴に使う 2 秒の繰り返し。低い音のベース、高い音のシンバルとベルが入る */
+/** 電子部品のページが試聴に使う 2 秒の繰り返し。低い音のベース、高い音のシンバルとベルが入る */
 import { parkMiller } from '@lib/num/rng';
 
 const TAU = 2 * Math.PI,
   /** 8 分音符の長さ [s] と、繰り返しに入る数 */
   BEAT = 0.25,
   BEATS = 8;
-/** スピーカの抵抗 [Ω] */
-export const OHM = 8;
 
 /** 標本化周波数 fs の波形。終わりを越えた響きは初めに足す */
 export function loop(fs: number): Float32Array<ArrayBuffer> {
@@ -37,13 +35,4 @@ export function loop(fs: number): Float32Array<ArrayBuffer> {
     add((k * 2 + 1) * BEAT, 0.4, (t) => 0.08 * Math.min(1, t * 400) * Math.exp(-t * 9) * Math.sin(TAU * f * t));
   });
   return d;
-}
-
-/** コンデンサ c [F] とスピーカの 1 次のハイパスフィルタ。双一次変換した IIR フィルタの [分子, 分母] */
-export function highpass(c: number, fs: number): [[number, number], [number, number]] {
-  const k = 2 * fs * OHM * c;
-  return [
-    [k, -k],
-    [k + 1, 1 - k],
-  ];
 }

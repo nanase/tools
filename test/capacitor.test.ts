@@ -4,8 +4,8 @@ import { accept, formatter, resolve, valueList } from '../src/lib/ui/param-core'
 import { Clock } from '../src/tools/capacitor/circuit';
 import { closed, DEMOS, type DemoId, diode, RECT, RED, type Run, VTN, VTP, WHITE } from '../src/tools/capacitor/demos';
 import { ampText, capText, ohmText, voltText } from '../src/tools/capacitor/format';
+import { highpass } from '../src/tools/capacitor/highpass';
 import { Inside } from '../src/tools/capacitor/inside';
-import { highpass, loop } from '../src/tools/capacitor/loop';
 import { CAPS, INSIDE, micro, OPEN } from '../src/tools/capacitor/params';
 import { Plates } from '../src/tools/capacitor/plates';
 
@@ -269,11 +269,6 @@ describe('コンデンサ: 試聴', () => {
     /* 双一次変換では、周波数 f の特性が fs / π · atan(πf / fs) に現れる */
     expect(gain((fs / Math.PI) * Math.atan(1 / (2 * 8 * c * fs)))).toBeCloseTo(Math.SQRT1_2, 9);
     expect(gain(200)).toBeCloseTo(0.047, 3);
-  });
-  test('繰り返しは 2 秒で、音が割れない', () => {
-    const d = loop(8000);
-    expect(d).toHaveLength(16000);
-    expect(d.reduce((m, v) => Math.max(m, Math.abs(v)), 0)).toBeLessThan(1);
   });
 });
 

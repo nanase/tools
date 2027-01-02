@@ -1,9 +1,10 @@
 /** 高音用スピーカの試聴。短い曲を、コンデンサとスピーカのフィルタに通すか、そのまま鳴らす */
 import { makeContext } from '@lib/audio/context';
+import { loop } from '@lib/audio/demo-loop';
 import { wakeOnRelease } from '@lib/audio/gesture';
 import { IdleSuspend } from '@lib/audio/idle-suspend';
 import { MasterOut } from '@lib/audio/master-out';
-import { highpass, loop } from './loop';
+import { highpass } from './highpass';
 
 /** 鳴らし始め・止め・フィルタの切り替えの速さ [s] と、音量 [dB]。コンデンサありの音が −26 LUFS になる */
 const FADE = 0.015,
