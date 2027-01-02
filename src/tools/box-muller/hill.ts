@@ -115,7 +115,7 @@ export class Hill {
     const m = $('.bm-msg', this.box);
     setText(m, text);
     m.hidden = !text;
-    glNote(m);
+    glNote(m, !!text);
     this.box.classList.toggle('bm-nogl', !!text);
   }
 

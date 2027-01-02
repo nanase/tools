@@ -558,7 +558,7 @@ const say = (text: string): void => {
   const m = $('#mb-msg');
   m.textContent = text;
   m.hidden = !text;
-  glNote(m);
+  glNote(m, !!text);
 };
 /* GPU が止めた・取り上げたときは、戻ったら作り直す */
 onContextLoss(cv, {
