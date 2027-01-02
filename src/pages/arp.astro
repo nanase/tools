@@ -1,0 +1,80 @@
+---
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import Panel from '@components/Panel.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import StepTransport from '@components/StepTransport.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/arp/style.css';
+import { HOSTS, SCENES, SOURCES, TARGETS } from '../tools/arp/core';
+import { STEPS } from '../tools/arp/how';
+import Theory from '../tools/arp/Theory.astro';
+
+/* 説明を図の下へ置く幅で、高さを取っておくための最も長い文 */
+const PH_SAY =
+  'この MAC アドレスは交換前のプリンタのものです。スイッチが全ポートに送信しても、受け取る機器はありません。';
+---
+<ToolLayout id="arp" note="家の中の通信を計算で再現しています。実際の機器には問い合わせません。">
+  <Fragment slot="desc">同じネットワーク内の機器にデータを送るには、相手の MAC アドレスが必要です。ARP（Address Resolution Protocol）は、IP アドレスから MAC アドレスを調べるしくみです。IPv6 では近隣探索（NDP）を使います。</Fragment>
+
+  <div class="tgrid arq-root">
+    <Panel hid="hd-net" title="家の中のネットワーク" fixed>
+      <div class="arq-fig edge edge-t" id="arq-fig">
+        <div class="edge" id="arq-svg"></div>
+        <div class="arq-top"><PickMenu id="arq-if" label="もしも" items={SCENES} value="normal" /></div>
+        <div class="arq-tab">
+          <div class="arq-th">
+            <b id="arq-tn"></b>
+            <Seg id="arq-tv" class="arq-seg" label="表示するテーブル" choices={[['arp', 'ARP'], ['sw', 'スイッチ']]} value="arp" nosave />
+          </div>
+          <div id="arq-tb"></div>
+        </div>
+        <div class="arq-card arq-idle" id="arq-card">
+          <div class="arq-ch">
+            <h3 id="arq-cn"></h3>
+            <button type="button" class="chip" id="arq-more" aria-pressed="false" inert>すべての項目</button>
+          </div>
+          <dl id="arq-cf" inert></dl>
+          <div class="arq-say"><p class="hh" id="arq-say" role="status" data-ph={PH_SAY}></p></div>
+        </div>
+        <div class="arq-ctl">
+          <div class="arq-c1">
+            <span id="arq-sl">送信元</span>
+            <Seg id="arq-src" class="arq-seg" labelledby="arq-sl" choices={SOURCES.map((i) => [i, HOSTS[i].name] as const)} value="pc" nosave />
+          </div>
+          <div class="arq-c2" id="arq-dst" role="group" aria-label="送信先を選んで送信">
+            <span>送信先</span>
+            {TARGETS.map((i) => (
+              <button type="button" class="chip arq-b arq-to" data-d={i} aria-pressed="false" hidden={i === 'pc'}>{HOSTS[i].name}</button>
+            ))}
+          </div>
+          <div class="arq-c3">
+            <button type="button" class="chip arq-b" id="arq-30">30 秒進める</button>
+            <button type="button" class="chip arq-b" id="arq-clr">ARP テーブルを消去</button>
+          </div>
+        </div>
+        <StepTransport unit="段階" noun="段階" />
+      </div>
+      <p class="arq-key static">
+        <span style="--c:var(--arq-req)"><i></i>ARP リクエスト</span>
+        <span style="--c:var(--arq-rep)"><i></i>ARP リプライ</span>
+        <span style="--c:var(--arq-data)"><i></i>データ</span>
+      </p>
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ" class="arq-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/arp/client';
+    </script>
+  </Fragment>
+</ToolLayout>

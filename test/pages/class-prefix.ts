@@ -11,6 +11,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'am-radio': 'am',
   'analog-tv': 'tv',
   antialias: 'aa',
+  arp: 'arq',
   'audio-corruption': 'auc',
   autofocus: 'af',
   'b-tree': 'bt',
