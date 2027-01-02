@@ -41,6 +41,7 @@ export const SKIP_DRAW = [
   'oled',
   'oscilloscope',
   'pcb-coil',
+  'piano-action',
   'pid',
   'power-transmission',
   'record',
