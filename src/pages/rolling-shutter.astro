@@ -25,7 +25,7 @@ import Theory from '../tools/rolling-shutter/Theory.astro';
       <div class="rs-stage edge" id="st">
         <canvas id="cv" role="img" aria-label="撮れた画像"></canvas>
         <span class="rs-tag" id="o-tag"></span>
-        <p class="rs-msg" id="st-msg" hidden {...glArt('rolling-shutter')}></p>
+        <p class="rs-msg gl-low" id="st-msg" hidden {...glArt('rolling-shutter')}></p>
         <Busy id="st-busy" text="計算中…" center />
       </div>
       <div class="tp rs-tp">

@@ -58,7 +58,7 @@ export class KnockScene {
       this.gl = new KnockGL(this.glEl);
     } catch (e) {
       this.dropGL();
-      watch.fail(e, glFailText(e, '3D の図'));
+      watch.fail(e, glFailText(e, '立体図'));
       return;
     }
     this.gl.load().then(
@@ -68,7 +68,7 @@ export class KnockScene {
       },
       (e: unknown) => {
         this.dropGL();
-        watch.fail(e, glFailText(e, '3D の図'));
+        watch.fail(e, glFailText(e, '立体図'));
       },
     );
   }

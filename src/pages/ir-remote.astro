@@ -39,7 +39,7 @@ const FORMATS = [
           <canvas id="ir-gl" role="img" aria-label="リモコンとテレビのある部屋"></canvas>
           <div class="ir-hit" id="ir-hit" tabindex="0" role="application" aria-label="リモコンの位置と向き。矢印キーの左右で向き、上下で距離を変更"></div>
           <Busy id="ir-busy" text="読み込み中…" center />
-          <p class="ir-msg" id="ir-msg" role="status" hidden {...glArt('ir-remote')}></p>
+          <p class="ir-msg gl-low" id="ir-msg" role="status" hidden {...glArt('ir-remote')}></p>
         </div>
         <canvas class="ir-ov" id="ir-ov" role="img" aria-label="届いた光が番号に戻るまでの 4 段の波形"></canvas>
         <div class="ir-wav" id="ir-wav" tabindex="0" role="application" aria-label="波形の表示範囲。矢印キーの左右で移動、上下で拡大と縮小"></div>

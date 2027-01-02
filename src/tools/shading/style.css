@@ -35,7 +35,7 @@
 .sh-still{cursor:default;touch-action:auto}
 .sh-st canvas{display:block;width:100%;height:auto;aspect-ratio:1}
 .sh-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 32px);margin:0;padding:8px 14px;border-radius:4px;background:var(--vf-veil-2);color:var(--vf-msg-ink);font-size:13.5px;text-align:center;pointer-events:none}
-.sh-four.nogl .sh-st{visibility:hidden}
+.sh-four.nogl .sh-st canvas{visibility:hidden}
 /* 4 枚の図の並びだけを占め、下の名前に重ねない。2 列のときは上の段に出す */
 .sh-msg{--gl-in:0 0 auto}
 .sh-four .sh-msg.gl-note.gl-note{height:auto;aspect-ratio:2;background:#000}

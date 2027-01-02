@@ -33,7 +33,7 @@ const playIcon =
           <figure class="cpc-one" id={`cpc-one${k}`} hidden={k === 1}>
             <figcaption>コンデンサ{has}</figcaption>
             <div class="cpc-fig">
-              <CircuitBoard id={`cpc-rig${k}`} label="回路図。配線の色は電圧、黄色い粒は電流"><p class="cpc-msg" hidden {...glArt('capacitor')}></p></CircuitBoard>
+              <CircuitBoard id={`cpc-rig${k}`} label="回路図。配線の色は電圧、黄色い粒は電流"><p class="cpc-msg gl-low" hidden {...glArt('capacitor')}></p></CircuitBoard>
               <canvas class="cpc-over" id={`cpc-cv${k}`} aria-hidden="true"></canvas>
             </div>
           </figure>

@@ -230,10 +230,16 @@ async function draw(name: string, a: Art, narrow: boolean): Promise<void> {
       .raw()
       .toBuffer({ resolveWithObject: true }),
     { width, height } = info;
-  let lab = toLab(data, width * height);
+  const src = o.blur
+    ? await sharp(data, { raw: { width, height, channels: 3 } })
+        .blur(narrow ? o.blur / 2 : o.blur)
+        .raw()
+        .toBuffer()
+    : data;
+  let lab = toLab(src, width * height);
   for (let k = 0; k < o.pass; k++) lab = soften(lab, width, height, o.keep);
   const line = edges(lab, width, height, o);
-  for (const [x0, y0, x1, y1] of a.erase ?? [])
+  for (const [x0, y0, x1, y1] of narrow ? [] : (a.erase ?? []))
     for (let y = Math.round(y0 * height); y < y1 * height; y++)
       line.fill(0, y * width + Math.round(x0 * width), y * width + Math.round(x1 * width));
   /* 1 px の線を 1.6 px ほどに広げ、縁をなめらかにする */

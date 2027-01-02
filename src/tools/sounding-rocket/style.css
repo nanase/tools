@@ -5,7 +5,7 @@
 .srk-fig>#srk-cv:active{cursor:grabbing}
 .srk-fig>#srk-cv:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
 .srk-fig.nogl>:not(.srk-msg){visibility:hidden}
-.srk-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:40px;color:#15191c;font-size:14px;line-height:1.8;text-align:center}
+.srk-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:40px;color:#06090b;font-size:14px;line-height:1.8;text-align:center}
 .srk-msg[hidden]{display:none}
 .srk-ob,.srk-dm .pk-b,.srk-tg{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;min-height:44px;padding:0 14px;border:1px solid rgb(255 255 255 / .2);border-radius:10px;background:var(--vf-shade);box-shadow:none;color:var(--vf-tag-ink);font:600 14px/1.2 var(--sans);white-space:nowrap;cursor:pointer}
 .srk-ob:hover,.srk-dm .pk-b:hover,.srk-tg:hover{border-color:rgb(255 255 255 / .2);background:var(--vf-shade-2)}

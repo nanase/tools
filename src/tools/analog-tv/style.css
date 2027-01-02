@@ -2,7 +2,7 @@
 .tv-fig{position:relative;margin:-12px -14px 0;background:var(--vf-screen);color:var(--vf-ink)}
 .tv-stage{--tv-m:mid;position:relative;height:calc(208px + 37.4vw)}
 .tv-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.tv-stage.nogl canvas{visibility:hidden}
+.tv-stage.nogl :is(canvas,.tv-top),.tv-stage.nogl~.tv-knob{visibility:hidden}
 .tv-hit{position:absolute;touch-action:pan-x;cursor:ns-resize}
 .tv-hit:focus-visible{outline:2px solid var(--rail-focus);outline-offset:2px}
 .tv-top{position:absolute;left:14px;top:14px;z-index:4;width:130px}
@@ -67,3 +67,6 @@
 @keyframes tv-k-in{from{opacity:0}}
 @keyframes tv-k-sl{from{transform:translateX(var(--tv-x))}}
 @keyframes tv-k-rot{from{transform:rotate(var(--tv-a))}}
+
+/* 受像機の画面の中央に出す */
+@media (--min-720){.tv-msg.gl-note.gl-note.gl-note{--gl-x:41%;padding-right:18%}}

@@ -225,12 +225,12 @@ a.menu-tile[aria-current="page"]{background:var(--inset);font-weight:700;box-sha
    文字と同じ色で薄く後ろへ敷く。線は文字の所だけ抜く。ページのメッセージの指定に勝つよう、クラスを重ねる。図の一部だけを占めるときは、ページで --gl-in に余白を書く */
 .gl-note.gl-note.gl-note{position:absolute;inset:var(--gl-in,0);isolation:isolate;display:grid;grid-template-columns:minmax(0,24em);place-content:center;width:auto;max-width:none;margin:0;padding:16px;border-radius:0;background:none;transform:none;font:600 15px/1.7 var(--sans);text-align:center;white-space:pre-line;text-wrap:balance;word-break:auto-phrase;pointer-events:none}
 .gl-note.gl-note.gl-note[hidden]{display:none}
-.gl-note::before{content:"";position:absolute;inset:0;z-index:-1;background:currentColor;opacity:.46;mask:radial-gradient(ellipse var(--gl-r,270px 84px) at 50% var(--gl-y,50%),transparent 55%,#000 90%),var(--gl-art) center/cover no-repeat;mask-composite:intersect}
+.gl-note::before{content:"";position:absolute;inset:0;z-index:-1;background:oklch(from currentColor l c h/calc(.42 + .14*l));mask:radial-gradient(ellipse var(--gl-r,270px 84px) at var(--gl-x,50%) var(--gl-y,50%),transparent 55%,#000 90%),var(--gl-art) var(--gl-fit,center/cover) no-repeat;mask-composite:intersect}
 @media (max-width:600px){
   .gl-note.gl-note.gl-note{padding:12px;font-size:14px;line-height:1.55}
   .gl-note::before{--gl-art:var(--gl-art-m);--gl-r:230px 60px}
   /* 図の中央に描くものがあるときは、空いている下か上に出す */
-  .gl-low.gl-note.gl-note.gl-note{--gl-y:calc(100% - 48px);align-content:end}
+  .gl-low.gl-note.gl-note.gl-note{--gl-y:calc(100% - 36px - var(--gl-b,12px));align-content:end;padding-bottom:var(--gl-b,12px)}
   .gl-high.gl-note.gl-note.gl-note{--gl-y:48px;align-content:start}
 }
 /* 図がない間は、全画面にするボタンを出さない（全画面のときは、戻すために残す） */

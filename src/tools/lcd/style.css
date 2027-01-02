@@ -43,3 +43,4 @@
 #lcd-how canvas{aspect-ratio:172/104}
 /* 狭い画面では列を縮めず、横にスクロールさせる */
 .lcd-modes{white-space:nowrap}
+.lcd-msg{--gl-b:56px}
