@@ -83,8 +83,18 @@ const LIST = [
     t: '受動素子の組み合わせ',
     d: '抵抗器・コンデンサ・インダクタで目標の値に近い組み合わせを探します',
     ic: 'rr',
-    r: ['colorcode', 'timer555', 'pcb-coil', 'circuit-laws'],
+    r: ['colorcode', 'resistor', 'pcb-coil', 'circuit-laws'],
     k: '合成抵抗 直列 並列 e系列 resistor capacitor 計算機 calculator',
+  },
+  {
+    id: 'resistor',
+    c: '電子回路',
+    s: ['電気'],
+    t: '抵抗器',
+    d: '抵抗器を流れる電流と発熱のしくみを観察します',
+    ic: 'rst',
+    r: ['colorcode', 'passive-combination', 'circuit-laws', 'capacitor'],
+    k: 'resistor 抵抗 抵抗器 電気抵抗 resistance オーム ohm オームの法則 電流 電圧 消費電力 定格電力 発熱 ジュール熱 joule 温度 熱抵抗 電子 electron 原子 炭素皮膜 carbon film 金属皮膜 metal film 巻線 wirewound セメント抵抗 cement チップ抵抗 chip smd 可変抵抗器 potentiometer ボリューム サーミスタ thermistor 電流制限 led 分圧 voltage divider プルアップ pull-up シャント shunt 電流測定 回路 circuit シミュレータ simulator 3d 立体 webgl',
   },
   {
     id: 'diode',
@@ -734,7 +744,7 @@ const LIST = [
     t: '抵抗カラーコード',
     d: '4〜6 本帯のカラーコードと抵抗値を相互に求めます',
     ic: 'cc',
-    r: ['led', 'passive-combination', 'timer555', 'qr-code'],
+    r: ['led', 'passive-combination', 'timer555', 'resistor'],
     k: '色帯 color code e系列 許容差 resistor',
   },
   {

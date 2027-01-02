@@ -1,6 +1,6 @@
 # コンデンサの値の出典
 
-コンデンサのページの計算と図に使う値の出典です。計算は [plates.ts](plates.ts)（中を見る）と [demos.ts](demos.ts)（回路例）、分解した部品の形は [shapes.ts](shapes.ts) にあります。写真や外部の図と音は使っていません。試聴の曲は [loop.ts](loop.ts) が作ります。
+コンデンサのページの計算と図に使う値の出典です。計算は [plates.ts](plates.ts)（中を見る）と [demos.ts](demos.ts)（回路例）、分解した部品の形は [shapes.ts](shapes.ts) にあります。写真や外部の図と音は使っていません。試聴の曲は [demo-loop.ts](../../lib/audio/demo-loop.ts) が作ります。
 
 ## 資料で確かめた値
 

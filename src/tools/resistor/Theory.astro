@@ -1,0 +1,157 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+import { rthOf, TA } from './model';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: '電子の衝突とドリフト速度',
+    src: 'OpenStax, “University Physics Volume 2,” 9.2 Model of Conduction in Metals',
+    url: 'https://openstax.org/books/university-physics-volume-2/pages/9-2-model-of-conduction-in-metals',
+  },
+  {
+    for: '抵抗値と長さ・断面積の関係',
+    src: 'OpenStax, “University Physics Volume 2,” 9.3 Resistivity and Resistance',
+    url: 'https://openstax.org/books/university-physics-volume-2/pages/9-3-resistivity-and-resistance',
+  },
+  {
+    for: '消費電力',
+    src: 'OpenStax, “University Physics Volume 2,” 9.5 Electrical Energy and Power',
+    url: 'https://openstax.org/books/university-physics-volume-2/pages/9-5-electrical-energy-and-power',
+  },
+  {
+    for: '炭素皮膜抵抗器の寸法・定格電力・温度係数',
+    src: 'YAGEO, Carbon Film Resistors, CFR Series',
+    url: 'https://cdn.sparkfun.com/assets/a/9/3/0/e/yageo-cfr_datasheet.pdf',
+  },
+  {
+    for: '金属皮膜抵抗器の構造・熱抵抗・温度係数',
+    src: 'Phoenix Passive Components, Professional Film Resistor MRS25, 2003',
+    url: 'https://mantech.co.za/Datasheets/Products/mrs25_phoenix.pdf',
+  },
+  {
+    for: '大きさの違う抵抗器の熱抵抗',
+    src: 'Vishay BCcomponents, PR01, PR02, PR03, Document Number 28729',
+    url: 'https://www.vishay.com/docs/28729/pr010203.pdf',
+  },
+  {
+    for: '巻線抵抗器の構造と用途',
+    src: 'Vishay Draloric, Cemented Wirewound Resistors, AC Series',
+    url: 'https://www.farnell.com/datasheets/2099789.pdf',
+  },
+  {
+    for: 'セメント抵抗器の構造',
+    src: '特許第4982894号「セメント抵抗器」',
+    url: 'https://patents.google.com/patent/JP4982894B2/ja',
+  },
+  {
+    for: 'チップ抵抗器の構造',
+    src: 'Panasonic Industry, Thick Film Chip Resistors, ERJ Series',
+    url: 'https://industrial.panasonic.com/cdbs/www-data/pdf/RDA0000/AOA0000C304.pdf',
+  },
+  {
+    for: '抵抗器を構成する部分と役割',
+    src: 'KOA「抵抗器の基礎」',
+    url: 'https://www.koaglobal.com/product/library/resistor',
+  },
+  {
+    for: 'NTC サーミスタの温度と抵抗値',
+    src: '村田製作所「NTCサーミスタの特性」',
+    url: 'https://www.murata.com/ja-jp/products/thermistor/library/basic/properties',
+  },
+  {
+    for: 'サーミスタで温度を測る回路',
+    src: '村田製作所「サーミスタの回路」',
+    url: 'https://www.murata.com/ja-jp/products/thermistor/library/basic/circuit',
+  },
+];
+/** YAGEO CFR の定格電力 [W] と、本体の長さ・直径 [mm] */
+const SIZES = [
+  ['1/4', 6.3, 2.4],
+  ['1/2', 9, 3.3],
+  ['1', 11.5, 4.5],
+] as const;
+---
+<h3>オームの法則</h3>
+<p>抵抗器を流れる電流 <math><mi>I</mi></math> は、両端の電圧 <math><mi>V</mi></math> に比例し、抵抗値 <math><mi>R</mi></math> に反比例します。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>I</mi><mo>=</mo><mfrac><mi>V</mi><mi>R</mi></mfrac></mrow></math>
+</div>
+<p>抵抗器に電圧をかけると、電子は全体として電流と逆の向きに少しずつ移動します。電子は電源から受け取ったエネルギーで加速されますが、原子に衝突するたびにそのエネルギーを失い、失われたエネルギーは熱になります。加速と衝突を繰り返すので、電子が移動する平均の速さは一定になります<Cite n={1} />。</p>
+
+<h3>抵抗値を決めるもの</h3>
+<p>抵抗値 <math><mi>R</mi></math> は、電流の経路の長さ <math><mi>L</mi></math> に比例し、断面積 <math><mi>A</mi></math> に反比例します。<math><mi>ρ</mi></math> は抵抗率で、材料によって決まります<Cite n={2} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>R</mi><mo>=</mo><mi>ρ</mi><mfrac><mi>L</mi><mi>A</mi></mfrac></mrow></math>
+</div>
+<p>皮膜抵抗器は、セラミックの円柱の表面に薄い皮膜を付け、らせん状の溝を切って作ります<Cite n={5} />。溝の間隔を狭くして巻き数を増やすと、電流の経路が細く長くなり、抵抗値が大きくなります。溝の切り方を変えれば、同じ寸法のままさまざまな抵抗値の抵抗器を作れます。</p>
+
+<h3>消費電力と温度</h3>
+<p>抵抗器の消費電力 <math><mi>P</mi></math> は、すべて熱になります<Cite n={3} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>P</mi><mo>=</mo><mi>V</mi><mi>I</mi><mo>=</mo><mfrac><msup><mi>V</mi><mn>2</mn></msup><mi>R</mi></mfrac></mrow></math>
+  <math display="block"><mrow><mi>T</mi><mo>=</mo><msub><mi>T</mi><mi>a</mi></msub><mo>+</mo><msub><mi>R</mi><mrow><mi>t</mi><mi>h</mi></mrow></msub><mi>P</mi></mrow></math>
+</div>
+<p><math><mi>T</mi></math> は一定になったときの抵抗器の温度、<math><msub><mi>T</mi><mi>a</mi></msub></math> は周囲温度です。<math><msub><mi>R</mi><mrow><mi>t</mi><mi>h</mi></mrow></msub></math> は熱抵抗で、消費電力 1 W あたりの温度上昇を表します。抵抗値が同じなら、電圧を 2 倍にすると消費電力は 4 倍になり、温度上昇も 4 倍になります。</p>
+
+<h3>定格電力と大きさ</h3>
+<p>定格電力は、決められた周囲温度で連続して消費できる電力の最大値です。抵抗器は寸法が大きいほど表面積が大きく、熱が逃げやすくなります。そのため、消費電力が同じなら大きい抵抗器ほど温度が上がりにくく、定格電力も大きくなります。</p>
+<p>次の表は、炭素皮膜抵抗器の寸法<Cite n={4} />と、周囲温度 25 ℃で 0.25 W を消費したときの温度です。熱抵抗は、金属皮膜抵抗器など 3 製品の値<Cite n={[5, 6]} />から、寸法に合わせて見積もりました。</p>
+<div class="tt-w">
+  <table class="tt">
+    <thead><tr><th>定格電力</th><th>長さ × 直径</th><th>熱抵抗</th><th>0.25 W のときの温度</th></tr></thead>
+    <tbody>{SIZES.map(([w, l, d]) => <tr><td>{w} W</td><td>{l} × {d} mm</td><td>{Math.round(rthOf(l, d))} K/W</td><td>{Math.round(TA + 0.25 * rthOf(l, d))} ℃</td></tr>)}</tbody>
+  </table>
+</div>
+<p>定格電力を超えて使用すると、抵抗値が変化したり、抵抗器が焼損したりするおそれがあります。発熱によって周囲の部品が傷むこともあります。データシートの定格電力は、多くの場合、周囲温度 70 ℃での値です。周囲温度がこれより高いと、消費できる電力の上限が下がります<Cite n={[4, 5]} />。実際の回路では消費電力を計算し、定格電力に余裕のある抵抗器を選びます。</p>
+
+<h3>種類の使い分け</h3>
+<ul class="tl">
+  <li>炭素皮膜: 一般的な用途に広く使われる。抵抗値の許容差（誤差の範囲）は ±5 % や ±2 % で、温度による抵抗値の変化は比較的大きい<Cite n={4} /></li>
+  <li>金属皮膜: 抵抗値の許容差が ±1 % 以下と小さく、温度による抵抗値の変化も小さい。変化が 1 ℃あたり 0.005 % 以下の製品もある<Cite n={5} />。測定器や音響機器に適している</li>
+  <li>巻線: セラミックの芯に抵抗線を巻いて作る。小型でも大きな電力に対応でき、瞬間的に大きな電流が流れる用途にも適している<Cite n={7} /></li>
+  <li>セメント: 巻線などの抵抗体を箱形のケースに入れ、セメントで封止して作る<Cite n={8} />。電源回路など、発熱の大きい部分に使われる</li>
+  <li>チップ: セラミックの基板に抵抗体と電極を付けて作る<Cite n={9} />。小型で、現在の電子機器では主流になっている<Cite n={10} /></li>
+  <li>可変抵抗器: 抵抗体の上で摺動子（接点）を動かし、抵抗値や分圧比を変える</li>
+</ul>
+
+<h3>回路例の式</h3>
+<p>LED と直列につないだ抵抗器には、電源電圧 <math><mi>E</mi></math> から LED の順方向電圧 <math><msub><mi>V</mi><mi>F</mi></msub></math> を引いた電圧がかかります。LED に流れる電流 <math><mi>I</mi></math> は、この電圧を抵抗値で割った値です。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>I</mi><mo>=</mo><mfrac><mrow><mi>E</mi><mo>−</mo><msub><mi>V</mi><mi>F</mi></msub></mrow><mi>R</mi></mfrac></mrow></math>
+</div>
+<p>直列につないだ 2 つの抵抗器 <math><msub><mi>R</mi><mn>1</mn></msub></math> と <math><msub><mi>R</mi><mn>2</mn></msub></math> には、同じ電流が流れます。そのため、<math><msub><mi>R</mi><mn>2</mn></msub></math> の両端の電圧 <math><msub><mi>V</mi><mn>2</mn></msub></math> は次の式で決まります。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>V</mi><mn>2</mn></msub><mo>=</mo><mi>E</mi><mfrac><msub><mi>R</mi><mn>2</mn></msub><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub></mrow></mfrac></mrow></math>
+</div>
+<p>音量の調整では、可変抵抗器の摺動子が 1 本の抵抗体を <math><msub><mi>R</mi><mn>1</mn></msub></math> と <math><msub><mi>R</mi><mn>2</mn></msub></math> に分けます。摺動子を動かすと 2 つの抵抗値の比が変わるため、アンプに入る電圧と音量も変わります。</p>
+<p>温度の測定では、<math><msub><mi>R</mi><mn>2</mn></msub></math> の代わりにサーミスタを使います。サーミスタは温度が上がると抵抗値が下がるので、温度の変化を電圧の変化として読み取れます<Cite n={12} />。サーミスタの抵抗値 <math><mi>R</mi></math> は、絶対温度 <math><mi>T</mi></math>、25 ℃での抵抗値 <math><msub><mi>R</mi><mn>25</mn></msub></math>、B 定数 <math><mi>B</mi></math> を使って次の式で近似できます<Cite n={11} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>R</mi><mo>=</mo><msub><mi>R</mi><mn>25</mn></msub><msup><mi>e</mi><mrow><mi>B</mi><mo>(</mo><mn>1</mn><mo>/</mo><mi>T</mi><mo>−</mo><mn>1</mn><mo>/</mo><mn>298.15</mn><mo>)</mo></mrow></msup></mrow></math>
+</div>
+<p>電球に流れる電流を測るときは、抵抗値の小さい抵抗器を電球と直列に入れます。その両端の電圧を測り、抵抗値で割ると電流が求まります。抵抗値を大きくすると、両端の電圧が高くなって測りやすくなります。その一方で、抵抗器の発熱が増え、電球にかかる電圧は下がります。</p>
+<p>プルアップ抵抗は、ボタンを離している間、マイコンの入力を電源電圧に保つための抵抗器です。ボタンを押すと、入力は 0 V になります。この抵抗器がないと、ボタンを離したときに入力がどこにもつながらず、周囲のノイズで電圧が変動します。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>電子と原子の数・大きさ・速さは、見やすさを優先して決めた。電子の動きは、電流と逆の向きに進むことと、電圧が高いほど速く進むことだけを表す</li>
+  <li>原子は規則正しく並べて描いた。実際の炭素皮膜では、原子はそろって並んでいない</li>
+  <li>1/4 W の炭素皮膜抵抗器の熱抵抗は約 159 K/W とした。金属皮膜抵抗器など 3 製品の値<Cite n={[5, 6]} />から、本体の寸法に合わせて補間した値である</li>
+  <li>熱容量は 0.088 J/K とした。本体全体がアルミナでできているとみなした値である</li>
+  <li>温度の変化は実際の 10 倍の速さで表示する</li>
+  <li>温度は、本体で最も熱くなる部分の値だけを計算する。リード線から逃げる熱は熱抵抗に含める</li>
+  <li>温度による抵抗値の変化と、抵抗値の誤差は計算に含めない</li>
+  <li>皮膜のシート抵抗（正方形に切り出した皮膜の抵抗値）は 15 Ω とした。溝の巻き数は、選んだ抵抗値になるように決める</li>
+  <li>赤い LED の特性は、一般的な順方向電圧に合わせて仮に決めた</li>
+  <li>電球は 1 個 16.6 Ω の一定の抵抗として計算する。フィラメントの温度による抵抗値の変化は計算に含めない</li>
+  <li>サーミスタは、25 ℃での抵抗値を 10 kΩ、B 定数を 3435 K とした</li>
+  <li>マイコンとアンプの入力には、電流が流れないものとして計算する</li>
+  <li>プルアップ抵抗がないときの電圧の変動は、ノイズの影響を示すための例として描く。実際の回路で測れる値ではない</li>
+  <li>音の信号は 500 Hz とし、振幅をゆっくり変化させる。「音を再生」で流れる曲とは別の信号である</li>
+  <li>「種類と構造」で見せる部品の寸法・厚さ・溝の巻き数は、見やすさを優先して決めた</li>
+</ul>

@@ -134,6 +134,7 @@ import * as rl from '@lib/cards/arts/rl';
 import * as rm from '@lib/cards/arts/rm';
 import * as rr from '@lib/cards/arts/rr';
 import * as rs from '@lib/cards/arts/rs';
+import * as rst from '@lib/cards/arts/rst';
 import * as rt from '@lib/cards/arts/rt';
 import * as rv from '@lib/cards/arts/rv';
 import * as rx from '@lib/cards/arts/rx';
@@ -296,6 +297,7 @@ const ARTS = {
   km,
   rl,
   cpc,
+  rst,
   cpu,
   xo,
   ct,
