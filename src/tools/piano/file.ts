@@ -55,7 +55,6 @@ export function fileSong(
     tempo: '',
     bar: fileBar(smf),
     pickup: 0,
-    lv: 1,
     tempoMap: [],
     load: async () => data,
   };
