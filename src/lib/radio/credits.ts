@@ -52,6 +52,6 @@ export const CREDITS: readonly Credit[] = [
     url: 'https://archive.org/details/gongitsune_um_librivox',
     from: 'Internet Archive',
     lic: 'cc0',
-    edit: '前置きの 14 秒を省き、70 Hz より低い音を落としました。',
+    edit: '冒頭の 33 秒を省き、70 Hz より低い音を落としました。',
   },
 ];
