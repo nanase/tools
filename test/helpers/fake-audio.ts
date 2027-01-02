@@ -16,7 +16,7 @@ function node(): unknown {
 /** resume ですぐ動き、suspend の呼ばれた回数を数える AudioContext の代わり */
 export class FakeAc extends EventTarget {
   state: AudioContextState = 'suspended';
-  readonly sampleRate = 48000;
+  readonly sampleRate: number = 48000;
   readonly currentTime = 0;
   readonly destination = node();
   readonly audioWorklet = { addModule: () => Promise.resolve() };
@@ -42,7 +42,9 @@ export class FakeAc extends EventTarget {
 
 /** ノードを 1 つ作るだけの AudioWorkletNode の代わり */
 class FakeWorkletNode {
-  readonly port = { postMessage: () => undefined };
+  readonly port: { postMessage: () => void; onmessage?: (e: { data: unknown }) => void } = {
+    postMessage: () => undefined,
+  };
   connect(n: unknown): unknown {
     return n;
   }
@@ -56,10 +58,11 @@ export class FakeWorker {
   terminate(): void {}
 }
 
-/** 代わりを置く。返すのは、その後に作られた AudioContext と Worker（作った順） */
-export function stubAudio(): { acs: FakeAc[]; workers: FakeWorker[] } {
+/** 代わりを置く。返すのは、その後に作られた AudioContext・Worker・AudioWorkletNode（作った順） */
+export function stubAudio(): { acs: FakeAc[]; workers: FakeWorker[]; nodes: FakeWorkletNode[] } {
   const acs: FakeAc[] = [],
-    workers: FakeWorker[] = [];
+    workers: FakeWorker[] = [],
+    nodes: FakeWorkletNode[] = [];
   vi.stubGlobal(
     'AudioContext',
     class extends FakeAc {
@@ -78,7 +81,15 @@ export function stubAudio(): { acs: FakeAc[]; workers: FakeWorker[] } {
       }
     },
   );
-  vi.stubGlobal('AudioWorkletNode', FakeWorkletNode);
+  vi.stubGlobal(
+    'AudioWorkletNode',
+    class extends FakeWorkletNode {
+      constructor() {
+        super();
+        nodes.push(this);
+      }
+    },
+  );
   vi.stubGlobal(
     'MessageChannel',
     class {
@@ -86,5 +97,5 @@ export function stubAudio(): { acs: FakeAc[]; workers: FakeWorker[] } {
       readonly port2 = {};
     },
   );
-  return { acs, workers };
+  return { acs, workers, nodes };
 }

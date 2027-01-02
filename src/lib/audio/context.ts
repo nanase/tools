@@ -2,7 +2,8 @@
  * AudioContext の作り方と、AudioWorklet を読み込んで鳴らし始めるまでの手順。
  * - audioCtor: AudioContext のコンストラクタ（古い Safari は webkitAudioContext）
  * - makeContext: AudioContext を作る。標本化周波数を選べない環境では、指定を外して作り直す
- * - WorkletHost: 押した操作の中で AudioContext を作って動かし、ワークレットを 1 度だけ読み込む
+ * - WorkletHost: 押した操作の中で AudioContext を作って動かし、ワークレットを 1 度だけ読み込む。
+ *   ファイルだけは、先にブラウザのキャッシュへ入れておける（prefetch）
  */
 import { wakeOnRelease } from './gesture';
 
@@ -71,6 +72,17 @@ export class WorkletHost {
   set ac(ac: AudioContext | null) {
     if (this.loading && ac !== this.cur) throw new Error('読み込みを始めた AudioContext は替えられない');
     this.cur = ac;
+  }
+
+  /**
+   * ワークレットのファイルをブラウザのキャッシュへ入れておく。AudioContext は作らないので、ページを開いてすぐ呼べる。
+   * 失敗しても、ready() が読み込み直す
+   */
+  prefetch(): void {
+    if (this.loading) return;
+    void fetch(this.o.url)
+      .then((r) => r.arrayBuffer())
+      .catch(() => undefined);
   }
 
   /** AudioContext を作り（まだ無ければ）、ワークレットを読み込む。resume はしない。作れない・読み込めないときは false */

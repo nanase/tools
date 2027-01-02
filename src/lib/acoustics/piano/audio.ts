@@ -1,20 +1,23 @@
 /**
  * ピアノの音を Web Audio API で鳴らす: 打鍵のモデルの計算（Worker、synth.ts）→ AudioWorklet（worklet.ts、ステレオと残響）
  * → 音量 → 出力。Worker の結果は MessagePort で AudioWorklet へ直接届く。
- * AudioContext は鍵を押した操作の中で作る（自動再生の制限）。鳴らしていない間は止めて CPU を休ませる
+ * AudioContext は鍵を押した操作の中で作る（自動再生の制限）。計算の Worker は、響板の表を読み込んだらすぐに作り、
+ * ピアノの準備（遅い機器では数秒かかる）を始めておく。鳴らしていない間は止めて CPU を休ませる
  */
 
 import { makeContext, WorkletHost } from '@lib/audio/context';
 import { IdleSuspend } from '@lib/audio/idle-suspend';
 import { MasterOut } from '@lib/audio/master-out';
 import type { ReverbSpec } from '@lib/audio/reverb';
+import { steadyClock } from '@lib/audio/steady-clock';
+import { nowS } from '@lib/num/clock';
 import { handheld } from '@lib/ui/device';
 import { hitBuffers } from './attack';
 import { BoardSound } from './board';
 import type { BoardData } from './board-data';
 import { standardBoard, variedBoard } from './board-load';
 import type { PianoSpec, StringView } from './model';
-import { Rig } from './rig';
+import { type Blow, Rig } from './rig';
 import { sendSpec } from './send';
 import type { SynthIn, SynthOut } from './synth';
 import type { PnMsg } from './worklet';
@@ -32,6 +35,18 @@ const TRIM = -1;
  * （model.ts の F_MAX）なので、32 kHz でも同じモードを鳴らせる
  */
 const FS_HANDHELD = 32000;
+/** ほかの機器での標本化周波数の見込み [Hz]（AudioContext を作るまで、装置の値は分からない） */
+const FS_USUAL = 48000;
+/**
+ * 弾き始めに待つ上限 [s]: 計算の Worker がピアノと初めの打鍵を用意するまでと、その後で音のスレッドの処理と時計が
+ * 落ち着くまで。過ぎたら、そのまま始める。用意が終わるまでは始めても音が出ないので、PRIME_MAX は長くしてある
+ */
+const PRIME_MAX = 30;
+const STEADY_MAX = 1;
+/** 時計がすぐ落ち着いたとみなす時間 [s] */
+const QUICK = 0.25;
+
+const sleep = (s: number) => new Promise<void>((ok) => setTimeout(ok, s * 1000));
 
 /** AudioContext を作る（スマートフォンとタブレットでは FS_HANDHELD。指定できないブラウザでは装置の値で） */
 const newContext = (): AudioContext | null =>
@@ -53,8 +68,17 @@ export class PianoAudio {
   private loading: Promise<boolean> | null = null;
   /** 響板を用意できた、今のピアノ */
   private piano: { spec: PianoSpec; board: BoardData } | null = null;
-  /** 計算の Worker へ送ってある響板 */
-  private sent: BoardData | null = null;
+  /** 計算の Worker へ送ってあるピアノと標本化周波数 */
+  private sent: { spec: PianoSpec; board: BoardData; fs: number } | null = null;
+  /** ワークレットのファイルを先に読み込み始めたか */
+  private fetched = false;
+  /** 手の空いた間に計算しておく、曲の初めの打鍵 */
+  private first: Blow[] = [];
+  /** 今のピアノで settle() を済ませたか */
+  private settled = false;
+  /** 計算の Worker（primed）と音のスレッド（synced）の返事を待っているもの */
+  private readonly primed = new Map<number, () => void>();
+  private readonly synced = new Map<number, () => void>();
   /**
    * 頼んだピアノの響板を用意できたとき（setSpec のたびに 1 回。続けて頼んだら最後のものだけ）・読み込めなかったとき。
    * 厚さと木材を変えられなかったときは、標準の響板で鳴らし、fell が true になる
@@ -115,34 +139,49 @@ export class PianoAudio {
       else this.onLost?.();
     });
     if (this.room) this.post({ type: 'room', r: this.room });
-    this.startSynth();
+    node.port.onmessage = (e: MessageEvent<number>) => this.synced.get(e.data)?.();
+    /* 見込みと違う標本化周波数なら、つなぐ前にピアノを作り直させる */
+    this.make();
+    this.link(node);
     return true;
   }
 
-  /** 計算用の Worker を作り、AudioWorklet とつなぐ */
+  /** 計算用の Worker を作る（作れなければ null のまま） */
   private startSynth(): void {
-    const node = this.node;
-    if (!node) return;
     try {
-      const w = new Worker(new URL('./synth.ts', import.meta.url), { type: 'module' }),
-        ch = new MessageChannel();
-      node.port.postMessage({ type: 'port', port: ch.port1 } satisfies PnMsg, [ch.port1]);
-      w.postMessage({ type: 'port', port: ch.port2 } satisfies SynthIn, [ch.port2]);
-      w.onmessage = (e: MessageEvent<SynthOut>) => {
-        const f = this.waits.get(e.data.id);
-        this.waits.delete(e.data.id);
-        f?.(e.data.view);
+      const w = new Worker(new URL('./synth.ts', import.meta.url), { type: 'module' });
+      w.onmessage = ({ data: m }: MessageEvent<SynthOut>) => {
+        if (m.type === 'primed') {
+          this.primed.get(m.id)?.();
+          return;
+        }
+        const f = this.waits.get(m.id);
+        this.waits.delete(m.id);
+        f?.(m.view);
       };
       w.onerror = () => {
+        /* 鳴らす操作の前に壊れたら、知らせずに捨てる。鳴らすときに作り直す */
+        if (!this.node) {
+          this.synth = null;
+          this.sent = null;
+          return;
+        }
         this.broken = true;
+        for (const f of this.primed.values()) f();
         this.onBroken?.();
       };
       this.synth = w;
+      if (this.first.length) this.prime(this.first);
     } catch {
       this.synth = null;
     }
-    this.sent = null;
-    this.make();
+  }
+  /** 計算用の Worker と AudioWorklet をつなぐ */
+  private link(node: AudioWorkletNode): void {
+    if (!this.synth) return;
+    const ch = new MessageChannel();
+    node.port.postMessage({ type: 'port', port: ch.port1 } satisfies PnMsg, [ch.port1]);
+    this.synth.postMessage({ type: 'port', port: ch.port2 } satisfies SynthIn, [ch.port2]);
   }
 
   private post(m: PnMsg, tr?: Transferable[]): void {
@@ -157,6 +196,8 @@ export class PianoAudio {
   private load(): Promise<boolean> {
     const { spec } = this;
     if (!spec) return Promise.resolve(true);
+    if (!this.fetched) this.wk.prefetch();
+    this.fetched = true;
     this.loading = this.prepare(spec).then(
       (p) => {
         /* 用意する間に別のピアノを頼まれたら、そちらに従う */
@@ -190,18 +231,69 @@ export class PianoAudio {
   current(): { spec: PianoSpec; board: BoardData } | null {
     return this.piano;
   }
-  /** 今のピアノを、計算の Worker に作らせる */
+  /** 今のピアノを、計算の Worker に作らせる。AudioContext を作る前は、標本化周波数の見込みで作らせておく */
   private make(): void {
-    const { piano: p, fs } = this;
-    if (!p || !this.node) return;
+    if (!this.synth && !this.local) this.startSynth();
+    const { piano: p, sent } = this;
+    if (!p) return;
     if (this.synth) {
-      const board = this.sent === p.board ? undefined : p.board;
-      this.synth.postMessage({ type: 'spec', spec: p.spec, board, fs } satisfies SynthIn);
-      this.sent = p.board;
-    } else {
+      const fs = this.ac?.sampleRate ?? (handheld() ? FS_HANDHELD : FS_USUAL),
+        same = sent?.board === p.board && sent.fs === fs;
+      if (same && sent?.spec === p.spec) return;
+      this.synth.postMessage({ type: 'spec', spec: p.spec, board: same ? undefined : p.board, fs } satisfies SynthIn);
+      this.sent = { ...p, fs };
+    } else if (this.node) {
+      const { fs } = this;
       this.local = new Rig(p.spec, new BoardSound(p.board, fs), (this.local?.engine.id ?? 0) + 1);
       this.post({ type: 'spec', q: this.local.engine, send: sendSpec(p.board.send, fs) });
     }
+    this.settled = false;
+  }
+
+  /**
+   * 曲を弾き始める前に、ready() の後で呼ぶ。計算の Worker がピアノと初めの打鍵 blows を用意し、音のスレッドの処理と
+   * 時計が落ち着くまで待つ（待たずに始めると、用意が間に合わない間の打鍵が、後でまとめて鳴る）。
+   * 待つのは、ピアノを作ってから最初の 1 回だけ。待つ間にピアノを替えたら、替えたピアノの用意も待つ。
+   * 上限を過ぎるか Worker が壊れたら、そこで終える。
+   * again なら、用意が済んでいても、初めの打鍵 blows の用意をもう一度待つ（待つ間に弾き始める位置を動かしたとき）。
+   * 待つ間に時計がすぐ落ち着いたか（鳴り始めるまでの待ちを短くしてよいか）を返す
+   */
+  async settle(blows: Blow[], again = false): Promise<boolean> {
+    const { ac, synth } = this;
+    if ((this.settled && !again) || !ac || !synth || this.broken) return false;
+    const end = nowS() + PRIME_MAX;
+    for (;;) {
+      /* 響板を読み込むか求め直している途中なら、その結果が Worker へ届いてから頼む */
+      const { loading } = this;
+      await Promise.race([loading, sleep(end - nowS())]);
+      const { sent } = this,
+        id = ++this.seq,
+        synced = this.reply(this.synced, id, PRIME_MAX + STEADY_MAX),
+        primed = this.reply(this.primed, id, end - nowS());
+      synth.postMessage({ type: 'prime', id, blows } satisfies SynthIn);
+      if (!(await primed) || this.broken) return false;
+      const t0 = nowS();
+      await Promise.race([synced, sleep(STEADY_MAX)]);
+      const took = await steadyClock(ac, STEADY_MAX - (nowS() - t0));
+      /* 待つ間にピアノを替えたら、替えたピアノで待ち直す */
+      if (this.sent !== sent || this.loading !== loading) continue;
+      this.settled = true;
+      return took !== null && took < QUICK;
+    }
+  }
+  /** 曲の初めの打鍵 blows を、手の空いた間に計算しておく（鳴らさない）。AudioContext を作る前でも呼べる */
+  prime(blows: Blow[]): void {
+    this.first = blows;
+    this.synth?.postMessage({ type: 'first', blows } satisfies SynthIn);
+  }
+  /** id の返事を待つ。max [s] を過ぎたら、返事がなくても終える。返事があったかを返す */
+  private async reply(from: Map<number, () => void>, id: number, max: number): Promise<boolean> {
+    const got = await Promise.race([
+      new Promise<true>((ok) => from.set(id, () => ok(true))),
+      sleep(Math.max(0, max)).then(() => false),
+    ]);
+    from.delete(id);
+    return got;
   }
 
   setRoom(r: ReverbSpec): void {

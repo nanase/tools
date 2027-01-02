@@ -24,7 +24,9 @@ export type PnMsg =
   | { type: 'pedal'; at: number; on: boolean }
   | { type: 'stop'; tau: number; gen: number }
   /* 予定だけを消す（一時停止。鳴っている音はそのまま） */
-  | { type: 'cancel'; gen: number };
+  | { type: 'cancel'; gen: number }
+  /** ここまでに届いたものを処理し終えたら、主スレッドへ id を返す */
+  | { type: 'sync'; id: number };
 
 type Ev = Extract<PnMsg, { at: number }>;
 
@@ -57,6 +59,7 @@ registerProcessor(
         /* 残響を切っている間は送らないので、切る前の音が残っている */
         this.send?.reset();
       } else if (m.type === 'port') m.port.onmessage = (ev: MessageEvent<PnMsg>) => this.recv(ev.data);
+      else if (m.type === 'sync') this.port.postMessage(m.id);
       else if (m.type === 'stop') {
         this.q.clear();
         this.gen = m.gen;
