@@ -81,7 +81,6 @@ export class Renderer {
   private visible = true;
   /** 文脈を失った。失ったら描くのをやめる（戻ったあとの作り直しはしない） */
   private lost = false;
-  /** 映像を 1 度でも出した */
   /** 天体の地図（月・木星・土星・環）と明るさの倍率 */
   private skyTex: WebGLTexture[] = [];
   private skyK: Sky['k'] = [1, 1, 1, 1, 1];

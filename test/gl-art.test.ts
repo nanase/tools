@@ -33,6 +33,9 @@ const NO_ART: Record<string, string> = {
   oscilloscope: PART,
 };
 
+/** WebGL のキャンバスを用意するか。getGL2 の定義（lib/gfx/gl.ts）だけは、読み込むだけのファイルもあるので数えない */
+const usesGL = (src: string): boolean =>
+  /\bgetGL2\(|getContext\(\s*['"`]webgl/.test(src) && !src.includes('export function getGL2');
 const text = (f: string): string => readFileSync(f, 'utf8');
 /** ファイルが読み込むファイル。型だけの読み込みは除く */
 function imports(file: string): string[] {
@@ -62,7 +65,7 @@ const pages = readdirSync(PAGES)
     const files = reach(f.slice(0, -6)).map(text);
     return {
       id: f.slice(0, -6),
-      gl: files.some((s) => /\bgetGL2\(/.test(s) && !s.includes('export function getGL2')),
+      gl: files.some((s) => usesGL(s)),
       arts: files.flatMap((s) => [...s.matchAll(/glArt\('([\w-]+)'\)/g)].map((m) => m[1])),
     };
   });
@@ -72,6 +75,11 @@ describe('WebGL を使えないときの線画', () => {
   it('WebGL を使うページには、線画か、線画の要らない理由がある', () => {
     expect(gl.length).toBeGreaterThan(70);
     expect(gl.filter((p) => !p.arts.length && !(p.id in NO_ART)).map((p) => p.id)).toEqual([]);
+  });
+
+  it('getGL2 を通さずに WebGL を使うファイルも見つける', () => {
+    expect(usesGL("canvas.getContext('webgl2', attrs)")).toBe(true);
+    expect(usesGL("canvas.getContext('2d')")).toBe(false);
   });
 
   it('要らない理由を書いたページは、今も WebGL を使い、線画を付けていない', () => {

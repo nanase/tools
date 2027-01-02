@@ -565,6 +565,7 @@ onContextLoss(cv, {
   lost: () => {
     R = null;
     job = null;
+    $('#mb-busy').hidden = true;
     say(GL_PAUSED);
   },
   restored: () => {
