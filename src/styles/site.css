@@ -228,9 +228,10 @@ a.menu-tile[aria-current="page"]{background:var(--inset);font-weight:700;box-sha
 .gl-note::before{content:"";position:absolute;inset:0;z-index:-1;background:currentColor;opacity:.46;mask:radial-gradient(ellipse var(--gl-r,270px 84px) at 50% var(--gl-y,50%),transparent 55%,#000 90%),var(--gl-art) center/cover no-repeat;mask-composite:intersect}
 @media (max-width:600px){
   .gl-note.gl-note.gl-note{padding:12px;font-size:14px;line-height:1.55}
-  .gl-note::before{--gl-art:var(--gl-art-m);--gl-r:200px 72px}
-  /* 図の中央に描くものがあるときは、下に出す */
+  .gl-note::before{--gl-art:var(--gl-art-m);--gl-r:230px 60px}
+  /* 図の中央に描くものがあるときは、空いている下か上に出す */
   .gl-low.gl-note.gl-note.gl-note{--gl-y:calc(100% - 48px);align-content:end}
+  .gl-high.gl-note.gl-note.gl-note{--gl-y:48px;align-content:start}
 }
 /* 図がない間は、全画面にするボタンを出さない（全画面のときは、戻すために残す） */
 :has(>.gl-note:not([hidden])) .fs-btn:not(.fs-on *){visibility:hidden}

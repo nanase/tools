@@ -216,7 +216,7 @@ function edges(a: Float32Array, w: number, h: number, { lo, hi, min }: Line): Fl
           q.push(j);
         }
       }
-    if (q.length >= min) for (const j of q) out[j] = Math.min(1, 0.45 + mag[j] / 60);
+    if (q.length >= min) for (const j of q) out[j] = Math.min(1, 0.45 + mag[j] / (4 * hi));
   }
   return out;
 }
