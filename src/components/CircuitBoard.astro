@@ -35,10 +35,11 @@ const {
   <svg class="cb-hits" tabindex={fixed ? undefined : 0} role="group" aria-label={label} aria-describedby={fixed ? undefined : `${id}-keys`}></svg>
   {!fixed && <Fragment><p class="sr" id={`${id}-keys`}>{keys}</p>
   <p class="cb-hint" aria-hidden="true"><span class="cb-hm">{hint}</span><span class="cb-ht">{touchHint}</span></p>
+  {/* 「視点を戻す」は視点を動かしたときだけ出る。右端に寄せた並びの先頭に置き、縮小と拡大の位置を変えない */}
   <div class="cb-vb">
+    <button type="button" class="cb-back" data-z="" disabled>視点を戻す</button>
     <button type="button" data-z="0.8" aria-label="縮小" title="縮小"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7h8"/></svg></button>
     <button type="button" data-z="1.25" aria-label="拡大" title="拡大"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7h8M7 3v8"/></svg></button>
-    <button type="button" class="cb-back" data-z="" disabled>視点を戻す</button>
   </div></Fragment>}
   {/* 図に重ねるもの（準備中の表示など） */}
   <slot />
