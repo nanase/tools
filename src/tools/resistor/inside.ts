@@ -1,4 +1,5 @@
 /** 場面「中を見る」。上に抵抗器を切り取った回路、下に皮膜の中の原子と電子を拡大する */
+import { frameOf } from '@lib/circuit/board/frame';
 import { TAIL } from '@lib/circuit/board/kit';
 import { chase } from '@lib/circuit/board/overlay';
 import { snap } from '@lib/circuit/board/segments';
@@ -10,7 +11,7 @@ import { ampText, degText, ohmText, voltText, wattText } from './format';
 import { Micro } from './micro';
 import { type Film, heat, RATED, settled, spread, TA } from './model';
 import { Parts } from './parts';
-import { AMP, at3, type Built, br, type Chart, frameOf, type Scene } from './scene';
+import { AMP, at3, type Built, br, type Chart, type Scene } from './scene';
 import { COAT, OPEN, type Rod } from './shapes';
 
 /** 温度の変化を見せるときの、時間の倍率 */

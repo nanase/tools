@@ -1,10 +1,11 @@
 /** 場面「回路例」 */
+import { frameOf } from '@lib/circuit/board/frame';
 import { chase, pxOf } from '@lib/circuit/board/overlay';
 import type { Frame, View } from '@lib/circuit/board/view';
 import type { G } from '@lib/circuit/carrier';
 import { waveChart } from '@lib/circuit/charts';
 import { modeOf, RC } from './bjt';
-import { build, FOOT, frameOf, HEAD } from './boards';
+import { build, FOOT, HEAD } from './boards';
 import { outChart } from './charts';
 import { DEMOS, type Demo, HZ, S, signOf } from './demos';
 import { timesText } from './format';

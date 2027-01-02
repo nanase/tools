@@ -1,10 +1,11 @@
 /** 場面「種類と構造」。電源につないだ抵抗器を、分解して中の構造を見る */
+import { frameOf } from '@lib/circuit/board/frame';
 import { TAIL } from '@lib/circuit/board/kit';
 import type { Frame, View } from '@lib/circuit/board/view';
 import type { G } from '@lib/circuit/carrier';
 import { RM } from '@lib/ui/motion';
 import { Parts } from './parts';
-import { at3, type Built, br, type Chart, frameOf, type Scene } from './scene';
+import { at3, type Built, br, type Chart, type Scene } from './scene';
 import { type RealKind, reach } from './shapes';
 
 export interface Real {

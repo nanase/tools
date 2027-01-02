@@ -87,22 +87,6 @@ export interface Scene {
 export const AMP = '#ffd84a';
 /** 粒の通り道 */
 export const br = (k: string, ...p: Pt[][]): Branch => ({ k, p });
-/** 図の大きさ w × h [px] に、回路図の上の端 up から下の端 sy までを収める */
-export function frameOf(wide: boolean, w: number, h: number, sy: number, up = 0): Frame {
-  const W = wide ? 584.8 : 340,
-    hh = Math.max((sy - up) / 2, ((W / 2 + 8) * h) / w),
-    hw = (hh * w) / h,
-    [cx, cy] = [W / 2, (sy + up) / 2];
-  return {
-    cx,
-    cy,
-    hw,
-    hh,
-    fit: [0, up + 4, W, sy - 4],
-    board: [cx - hw - 60, cy - hh - 40, cx + hw + 60, cy + hh + 60],
-    least: 0.66,
-  };
-}
 /** 世界の座標の点を、幅 w [px] の図の上の px へ */
 export function at3(v: View, w: number, x: number, Y: number, z: number): [number, number] {
   const [a, b] = v.at(x, Y, z),

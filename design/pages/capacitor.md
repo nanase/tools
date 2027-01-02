@@ -63,7 +63,7 @@
 - `demos.ts`: 回路例の回路と部品の定数。共通の `lib/circuit/net.ts` が時間を刻んで解く
 - 切り替えた直後に落ち着いた状態を見せるため、回路例ごとに決めた時間だけ先に進める
   - フラッシュは充電に 0.9 秒かかるので、波形に出ない間は粗い刻みで進める。細かい刻みのままだと、切り替えに 0.1 秒以上かかる
-- `highpass.ts`: ハイパスフィルタの係数。試聴の曲は、ほかの電子部品のページと共通の `lib/audio/demo-loop.ts` が作る
+- `highpass.ts`: ハイパスフィルタの係数。試聴の曲は共通の `lib/audio/demo-loop.ts` が作る
 
 値の出典は [SOURCES.md](../../src/tools/capacitor/SOURCES.md) にある。
 
@@ -73,5 +73,4 @@
 - `boards.ts`: 回路例ごとの図
 - `gap.ts`: 極板のまわりの拡大図。電子の数と分子の向きは見やすさで決めた値
 - `parts.ts`・`shapes.ts`: 極板と、分解したコンデンサの形。スイッチ・電流計・LED・スピーカは共通の部品（[circuit-board.md](../circuit-board.md)）を使う
-- `charts.ts`: 波形
-- `sound.ts`: 試聴。コンデンサの有無を切り替えるときは、2 つの通り道を重ねて入れ替える
+- 波形は `lib/circuit/trace-chart.ts`、試聴は `lib/audio/filtered-loop.ts` を使う。コンデンサの有無を切り替えるときは、2 つの通り道を重ねて入れ替える

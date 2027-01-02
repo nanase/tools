@@ -1,11 +1,12 @@
 /** 場面「中を見る」。向かい合う 2 枚の極板を回路につなぎ、下に極板のまわりを拡大する */
+import { frameOf } from '@lib/circuit/board/frame';
 import { TAIL } from '@lib/circuit/board/kit';
 import { chase, pxOf } from '@lib/circuit/board/overlay';
 import { GAP } from '@lib/circuit/board/segments';
 import { SWING } from '@lib/circuit/board/shapes';
 import { type Frame, KY, type View } from '@lib/circuit/board/view';
 import { C, type G } from '@lib/circuit/carrier';
-import { AMP, br, frameOf } from './boards';
+import { AMP, br } from './boards';
 import { ampText, capText, ohmText, voltText } from './format';
 import { FULL, Gap, MOST } from './gap';
 import { Parts } from './parts';

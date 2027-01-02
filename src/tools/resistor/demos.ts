@@ -1,5 +1,6 @@
 /** 場面「回路例」。どれも定常の式で解き、電荷の累積で粒を進める */
 
+import { frameOf } from '@lib/circuit/board/frame';
 import { TAIL } from '@lib/circuit/board/kit';
 import { chase } from '@lib/circuit/board/overlay';
 import { ICZ } from '@lib/circuit/board/parts';
@@ -7,7 +8,7 @@ import { snap } from '@lib/circuit/board/segments';
 import type { Frame } from '@lib/circuit/board/view';
 import { ampText, degText, ohmText, voltText } from './format';
 import { Parts } from './parts';
-import { AMP, type Built, br, type Chart, frameOf, type Scene } from './scene';
+import { AMP, type Built, br, type Chart, type Scene } from './scene';
 
 export type DemoId = 'led' | 'divide' | 'pull' | 'shunt' | 'volume' | 'ntc';
 export interface DemoDef {

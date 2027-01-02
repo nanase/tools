@@ -11,22 +11,6 @@ import type { Built } from './scene';
 
 /** 電流の値の色 */
 export const AMP = '#ffd84a';
-/** 図の大きさ w × h [px] に、回路図の上の端 up から下の端 sy までを収める。wide なら横に長い回路図にする */
-export function frameOf(wide: boolean, w: number, h: number, sy: number, up = 0): Frame {
-  const W = wide ? 584.8 : 340,
-    hh = Math.max((sy - up) / 2, ((W / 2 + 8) * h) / w),
-    hw = (hh * w) / h,
-    [cx, cy] = [W / 2, (sy + up) / 2];
-  return {
-    cx,
-    cy,
-    hw,
-    hh,
-    fit: [0, up + 4, W, sy - 4],
-    board: [cx - hw - 60, cy - hh - 40, cx + hw + 60, cy + hh + 60],
-    least: 0.66,
-  };
-}
 /** 電流の通り道 */
 export const br = (k: string, ...p: Pt[][]): Branch => ({ k, p });
 

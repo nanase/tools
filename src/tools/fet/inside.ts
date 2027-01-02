@@ -1,10 +1,11 @@
 /** 場面「中を見る」。切り開いた FET を回路につなぎ、その断面を下に拡大する */
+import { frameOf } from '@lib/circuit/board/frame';
 import { TAIL } from '@lib/circuit/board/kit';
 import { chase, pxOf } from '@lib/circuit/board/overlay';
 import { type Frame, KY, type View } from '@lib/circuit/board/view';
 import { C, type G } from '@lib/circuit/carrier';
 import { ampText, voltText } from '@lib/circuit/format';
-import { AMP, frameOf } from './boards';
+import { AMP } from './boards';
 import { outChart, relChart, steps } from './charts';
 import { insideNet, LAMP, RG, S, signOf, VCC } from './demos';
 import { KIND, modeOf, over } from './mos';
