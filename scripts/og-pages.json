@@ -6,6 +6,7 @@
   "diode": { "hues": ["yellow", "cyan"], "html": "977aaa9be672a483", "png": "86ca218f164ec5f6" },
   "capacitor": { "hues": ["cyan", "yellow"], "html": "47106cb5364aa7de", "png": "4088f399fc46e1e9" },
   "transistor": { "hues": ["yellow", "cyan"], "html": "142f0fa5d60d69e3", "png": "6d306f9ae499ea9f" },
+  "fet": { "hues": ["orange", "cyan"], "html": "6d3ffe3e677fbc87", "png": "c7513b0ac7c5ea2c" },
   "pid": { "hues": ["cyan", "yellow"], "html": "f4938f5ac039aa59", "png": "86771a5e2f5b758e" },
   "pendulum": { "hues": ["yellow", "cyan"], "html": "adc8c1441d18bb25", "png": "dc734a1a849430ef" },
   "kalman": { "hues": ["yellow", "cyan"], "html": "2e9cc805885c7a64", "png": "9337886b519ba8f8" },

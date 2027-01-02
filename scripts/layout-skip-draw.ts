@@ -17,6 +17,7 @@ export const SKIP_DRAW = [
   'doppler',
   'drum-kit',
   'elevator',
+  'fet',
   'film-development',
   'floppy',
   'geyser',

@@ -192,6 +192,7 @@ const HASH: Record<string, string> = {
   srk: 'cc39a0f412bc3a01',
   tpn: 'a257e07783b94e9a',
   tst: '9aca66f9100e6158',
+  fet: 'acd9062bad5e6728',
   oel: 'b982479b5d903b93',
   arq: '25dd0d748ff9804b',
 };

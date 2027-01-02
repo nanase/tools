@@ -1,0 +1,1029 @@
+## off
+ops 6047  steps 99a764c23341  all 1c8c992a7735
+  lineTo×1706 fillStyle=×801 globalAlpha=×726 beginPath×459 fillRect×418 fill×363 roundRect×343 drawImage×237 lineWidth=×108 strokeStyle=×108 font=×105 fillText×97 textAlign=×97 textBaseline=×97 stroke×96 lineJoin=×94 addColorStop×42 arcTo×16 moveTo×16 createLinearGradient×14 arc×12 strokeText×12 clip×8 closePath×8 measureText×8 rect×8 restore×8 save×8 setLineDash×8 createRadialGradient×6 translate×6 height=×4 scale×4 width=×4
+return [
+  {
+    charts: [
+      [
+        "ゲート電圧とドレイン電流",
+        []
+      ],
+      [
+        "ドレイン・ソース間電圧とドレイン電流",
+        [
+          ["ゲート・ソース間電圧ごとの出力特性", "--ch2"],
+          ["電球の負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 560,
+    lit: {
+      fil: 9.00162294e-55,
+      fil-glass: 6.7512172e-55
+    },
+    off: [],
+    rate: [],
+    state: {
+      mode: "off",
+      text: "ドレイン電流がほとんど流れない"
+    },
+    texts: {
+      cell: "6.0 V",
+      id: "0 mA",
+      ig: "0 mA",
+      src: "0.00 V"
+    }
+  },
+  {
+    charts: [
+      [
+        "ゲート電圧とドレイン電流",
+        []
+      ],
+      [
+        "ドレイン・ソース間電圧とドレイン電流",
+        [
+          ["ゲート・ソース間電圧ごとの出力特性", "--ch2"],
+          ["電球の負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 540,
+    lit: {
+      fil: 9.00162294e-55,
+      fil-glass: 6.7512172e-55
+    },
+    off: [],
+    rate: [],
+    state: {
+      mode: "off",
+      text: "ドレイン電流がほとんど流れない"
+    },
+    texts: {
+      cell: "6.0 V",
+      id: "0 mA",
+      ig: "0 mA",
+      src: "0.00 V"
+    }
+  }
+]
+
+## saturation
+ops 6207  steps 0a5e21609373  all ca002cee3d2e
+  lineTo×1710 fillStyle=×843 globalAlpha=×726 beginPath×486 fillRect×450 fill×388 roundRect×347 drawImage×246 font=×113 lineWidth=×110 strokeStyle=×110 fillText×101 textAlign=×101 textBaseline=×101 stroke×98 lineJoin=×94 arc×31 addColorStop×28 moveTo×20 arcTo×16 createLinearGradient×14 measureText×12 strokeText×12 clip×8 closePath×8 rect×8 restore×8 save×8 setLineDash×8 translate×2
+return [
+  {
+    charts: [
+      [
+        "ゲート電圧とドレイン電流",
+        []
+      ],
+      [
+        "ドレイン・ソース間電圧とドレイン電流",
+        [
+          ["ゲート・ソース間電圧ごとの出力特性", "--ch2"],
+          ["電球の負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 560,
+    lit: {
+      fil: 0.331144979,
+      fil-glass: 0.248358734
+    },
+    off: [],
+    rate: [],
+    state: {
+      mode: "sat",
+      text: "ドレイン電流は主にゲート電圧で決まる"
+    },
+    texts: {
+      cell: "6.0 V",
+      id: "42.7 mA",
+      ig: "0 mA",
+      src: "2.50 V"
+    }
+  },
+  {
+    charts: [
+      [
+        "ゲート電圧とドレイン電流",
+        []
+      ],
+      [
+        "ドレイン・ソース間電圧とドレイン電流",
+        [
+          ["ゲート・ソース間電圧ごとの出力特性", "--ch2"],
+          ["電球の負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 540,
+    lit: {
+      fil: 0.331144979,
+      fil-glass: 0.248358734
+    },
+    off: [],
+    rate: [],
+    state: {
+      mode: "sat",
+      text: "ドレイン電流は主にゲート電圧で決まる"
+    },
+    texts: {
+      cell: "6.0 V",
+      id: "42.7 mA",
+      ig: "0 mA",
+      src: "2.50 V"
+    }
+  }
+]
+
+## linear
+ops 6336  steps 646dd1361f24  all d1c8c6bb7d01
+  lineTo×1708 fillStyle=×875 globalAlpha=×726 beginPath×499 fillRect×492 fill×403 roundRect×343 drawImage×292 lineWidth=×108 strokeStyle=×108 font=×105 fillText×97 textAlign=×97 textBaseline=×97 stroke×96 lineJoin=×94 arc×50 addColorStop×28 moveTo×18 arcTo×16 createLinearGradient×14 strokeText×12 clip×8 closePath×8 measureText×8 rect×8 restore×8 save×8 setLineDash×8 translate×2
+return [
+  {
+    charts: [
+      [
+        "ゲート電圧とドレイン電流",
+        []
+      ],
+      [
+        "ドレイン・ソース間電圧とドレイン電流",
+        [
+          ["ゲート・ソース間電圧ごとの出力特性", "--ch2"],
+          ["電球の負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 560,
+    lit: {
+      fil: 0.958295671,
+      fil-glass: 0.718721753
+    },
+    off: [],
+    rate: [],
+    state: {
+      mode: "lin",
+      text: "オン抵抗は 1.7 Ω"
+    },
+    texts: {
+      cell: "6.0 V",
+      id: "96.8 mA",
+      ig: "0 mA",
+      src: "5.00 V"
+    }
+  },
+  {
+    charts: [
+      [
+        "ゲート電圧とドレイン電流",
+        []
+      ],
+      [
+        "ドレイン・ソース間電圧とドレイン電流",
+        [
+          ["ゲート・ソース間電圧ごとの出力特性", "--ch2"],
+          ["電球の負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 540,
+    lit: {
+      fil: 0.958295671,
+      fil-glass: 0.718721753
+    },
+    off: [],
+    rate: [],
+    state: {
+      mode: "lin",
+      text: "オン抵抗は 1.7 Ω"
+    },
+    texts: {
+      cell: "6.0 V",
+      id: "96.8 mA",
+      ig: "0 mA",
+      src: "5.00 V"
+    }
+  }
+]
+
+## p-saturation
+ops 6441  steps 16d4c8fe6afc  all 255f3eb5aac4
+  lineTo×1710 fillStyle=×863 globalAlpha=×726 fillRect×634 beginPath×496 fill×398 roundRect×347 drawImage×246 font=×113 lineWidth=×110 strokeStyle=×110 fillText×101 textAlign=×101 textBaseline=×101 stroke×98 lineJoin=×94 arc×41 addColorStop×28 moveTo×20 arcTo×16 createLinearGradient×14 measureText×12 strokeText×12 clip×8 closePath×8 rect×8 restore×8 save×8 setLineDash×8 translate×2
+return [
+  {
+    charts: [
+      [
+        "ゲート電圧とドレイン電流",
+        []
+      ],
+      [
+        "ドレイン・ソース間電圧とドレイン電流",
+        [
+          ["ゲート・ソース間電圧ごとの出力特性", "--ch2"],
+          ["電球の負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 560,
+    lit: {
+      fil: 0.274346937,
+      fil-glass: 0.205760203
+    },
+    off: [],
+    rate: [],
+    state: {
+      mode: "sat",
+      text: "ドレイン電流は主にゲート電圧で決まる"
+    },
+    texts: {
+      cell: "−6.0 V",
+      id: "37.0 mA",
+      ig: "0 mA",
+      src: "−3.80 V"
+    }
+  },
+  {
+    charts: [
+      [
+        "ゲート電圧とドレイン電流",
+        []
+      ],
+      [
+        "ドレイン・ソース間電圧とドレイン電流",
+        [
+          ["ゲート・ソース間電圧ごとの出力特性", "--ch2"],
+          ["電球の負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 540,
+    lit: {
+      fil: 0.274346937,
+      fil-glass: 0.205760203
+    },
+    off: [],
+    rate: [],
+    state: {
+      mode: "sat",
+      text: "ドレイン電流は主にゲート電圧で決まる"
+    },
+    texts: {
+      cell: "−6.0 V",
+      id: "37.0 mA",
+      ig: "0 mA",
+      src: "−3.80 V"
+    }
+  }
+]
+
+## switch
+ops 3074  steps dcfd3c96a9bd  all 8f6562c5db6d
+  lineTo×2400 lineWidth=×78 strokeStyle=×78 lineJoin=×76 beginPath×72 stroke×68 fillStyle=×56 fillText×54 font=×54 textAlign=×54 textBaseline=×54 strokeText×10 clip×4 rect×4 restore×4 save×4 arc×2 fill×2
+return [
+  {
+    charts: [
+      [
+        "ゲート電圧とドレイン電圧",
+        [
+          ["ゲート", "--ch2"],
+          ["ドレイン", "--ch1"]
+        ]
+      ],
+      [
+        "ドレイン・ソース間電圧とドレイン電流",
+        [
+          ["ゲート・ソース間電圧ごとの出力特性", "--ch2"],
+          ["負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 420,
+    lit: {
+      fil: 0.962268495,
+      fil-glass: 0.721701371
+    },
+    off: ["sw0", "up-f", "down-f"],
+    rate: [],
+    state: {
+      mode: "lin",
+      text: "FET の電圧降下は 0.15 V"
+    },
+    texts: {
+      id: "97.1 mA",
+      ig: "0 mA",
+      src: "6.0 V"
+    }
+  },
+  {
+    charts: [
+      [
+        "ゲート電圧とドレイン電圧",
+        [
+          ["ゲート", "--ch2"],
+          ["ドレイン", "--ch1"]
+        ]
+      ],
+      [
+        "ドレイン・ソース間電圧とドレイン電流",
+        [
+          ["ゲート・ソース間電圧ごとの出力特性", "--ch2"],
+          ["負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 306,
+    lit: {
+      fil: 0.962268495,
+      fil-glass: 0.721701371
+    },
+    off: ["sw0", "up-f", "down-f"],
+    rate: [],
+    state: {
+      mode: "lin",
+      text: "FET の電圧降下は 0.15 V"
+    },
+    texts: {
+      id: "97.1 mA",
+      ig: "0 mA",
+      src: "6.0 V"
+    }
+  }
+]
+
+## switch-p
+ops 3074  steps dcfd3c96a9bd  all d82590b011d9
+  lineTo×2400 lineWidth=×78 strokeStyle=×78 lineJoin=×76 beginPath×72 stroke×68 fillStyle=×56 fillText×54 font=×54 textAlign=×54 textBaseline=×54 strokeText×10 clip×4 rect×4 restore×4 save×4 arc×2 fill×2
+return [
+  {
+    charts: [
+      [
+        "ゲート電圧とドレイン電圧",
+        [
+          ["ゲート", "--ch2"],
+          ["ドレイン", "--ch1"]
+        ]
+      ],
+      [
+        "ドレイン・ソース間電圧とドレイン電流",
+        [
+          ["ゲート・ソース間電圧ごとの出力特性", "--ch2"],
+          ["負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 420,
+    lit: {
+      fil: 6.18498989e-16,
+      fil-glass: 4.63874242e-16
+    },
+    off: ["sw1", "up-f", "down-f"],
+    rate: [],
+    state: {
+      mode: "off",
+      text: "ドレイン電流がほとんど流れない"
+    },
+    texts: {
+      id: "0 mA",
+      ig: "0 mA",
+      src: "6.0 V"
+    }
+  },
+  {
+    charts: [
+      [
+        "ゲート電圧とドレイン電圧",
+        [
+          ["ゲート", "--ch2"],
+          ["ドレイン", "--ch1"]
+        ]
+      ],
+      [
+        "ドレイン・ソース間電圧とドレイン電流",
+        [
+          ["ゲート・ソース間電圧ごとの出力特性", "--ch2"],
+          ["負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 306,
+    lit: {
+      fil: 6.18498989e-16,
+      fil-glass: 4.63874242e-16
+    },
+    off: ["sw1", "up-f", "down-f"],
+    rate: [],
+    state: {
+      mode: "off",
+      text: "ドレイン電流がほとんど流れない"
+    },
+    texts: {
+      id: "0 mA",
+      ig: "0 mA",
+      src: "6.0 V"
+    }
+  }
+]
+
+## pwm
+ops 2808  steps 88b38c0f9959  all 04b0971d5a37
+  lineTo×2508 beginPath×40 lineJoin=×36 lineWidth=×36 stroke×36 strokeStyle=×36 fillStyle=×20 fillText×20 font=×20 textAlign=×20 textBaseline=×20 clip×4 rect×4 restore×4 save×4
+return [
+  {
+    charts: [
+      [
+        "ゲート電圧とドレイン電圧",
+        [
+          ["ゲート", "--ch2"],
+          ["ドレイン", "--ch1"]
+        ]
+      ],
+      [
+        "モータとドレインの電流",
+        [
+          ["モータの電流", "--fet-3"],
+          ["ドレイン電流", "--ch1"]
+        ]
+      ]
+    ],
+    h: 420,
+    lit: {
+      fil-glass: 0
+    },
+    off: ["sw0", "up-f", "down-f"],
+    rate: ["電圧と電流の変化は実際の 1/2000、", "ファンの回転は 1/100 の速さ"],
+    state: null,
+    texts: {
+      duty: "50 %",
+      im: "245 mA",
+      rpm: "5000 回/分",
+      src: "2.9 V"
+    }
+  },
+  {
+    charts: [
+      [
+        "ゲート電圧とドレイン電圧",
+        [
+          ["ゲート", "--ch2"],
+          ["ドレイン", "--ch1"]
+        ]
+      ],
+      [
+        "モータとドレインの電流",
+        [
+          ["モータの電流", "--fet-3"],
+          ["ドレイン電流", "--ch1"]
+        ]
+      ]
+    ],
+    h: 306,
+    lit: {
+      fil-glass: 0
+    },
+    off: ["sw0", "up-f", "down-f"],
+    rate: ["電圧と電流の変化は実際の 1/2000、", "ファンの回転は 1/100 の速さ"],
+    state: null,
+    texts: {
+      duty: "50 %",
+      im: "445 mA",
+      rpm: "5000 回/分",
+      src: "2.9 V"
+    }
+  }
+]
+
+## inverter
+ops 2080  steps eb95eeec0f9c  all 62392520c9de
+  lineTo×1566 beginPath×60 lineWidth=×56 stroke×56 strokeStyle=×56 lineJoin=×54 fillStyle=×44 fillText×42 font=×42 textAlign=×42 textBaseline=×42 clip×4 rect×4 restore×4 save×4 arc×2 fill×2
+return [
+  {
+    charts: [
+      [
+        "入力電圧と出力電圧",
+        [
+          ["入力", "--ch2"],
+          ["出力", "--ch1"]
+        ]
+      ],
+      [
+        "入力電圧に対する出力電圧",
+        []
+      ]
+    ],
+    h: 420,
+    lit: {
+      fil-glass: 0,
+      led: 0.882078607
+    },
+    off: ["sw0", "up-f", "down-f"],
+    rate: [],
+    state: {
+      mode: null,
+      text: "両方の FET に電流が流れる"
+    },
+    texts: {
+      in: "2.3 V",
+      out: "5.7 V",
+      src: "6.0 V"
+    }
+  },
+  {
+    charts: [
+      [
+        "入力電圧と出力電圧",
+        [
+          ["入力", "--ch2"],
+          ["出力", "--ch1"]
+        ]
+      ],
+      [
+        "入力電圧に対する出力電圧",
+        []
+      ]
+    ],
+    h: 306,
+    lit: {
+      fil-glass: 0,
+      led: 0.882078607
+    },
+    off: ["sw0", "up-f", "down-f"],
+    rate: [],
+    state: {
+      mode: null,
+      text: "両方の FET に電流が流れる"
+    },
+    texts: {
+      in: "2.3 V",
+      out: "5.7 V",
+      src: "6.0 V"
+    }
+  }
+]
+
+## touch
+ops 4040  steps db712a940cf4  all 1e07830f275d
+  lineTo×3434 lineWidth=×70 strokeStyle=×70 lineJoin=×68 beginPath×66 stroke×62 fillStyle=×50 fillText×48 font=×48 textAlign=×48 textBaseline=×48 strokeText×8 clip×4 rect×4 restore×4 save×4 arc×2 fill×2
+return [
+  {
+    charts: [
+      [
+        "ゲート電圧とドレイン電圧",
+        [
+          ["ゲート", "--ch2"],
+          ["ドレイン", "--ch1"]
+        ]
+      ],
+      [
+        "ドレイン・ソース間電圧とドレイン電流",
+        [
+          ["ゲート・ソース間電圧ごとの出力特性", "--ch2"],
+          ["負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 420,
+    lit: {
+      fil-glass: 0,
+      led: 1
+    },
+    off: ["sw0", "down-f"],
+    rate: [],
+    state: {
+      mode: null,
+      text: "指を通るわずかな電流でゲート電圧が上がる"
+    },
+    texts: {
+      id: "12.2 mA",
+      src: "6.0 V",
+      vg: "6.0 V"
+    }
+  },
+  {
+    charts: [
+      [
+        "ゲート電圧とドレイン電圧",
+        [
+          ["ゲート", "--ch2"],
+          ["ドレイン", "--ch1"]
+        ]
+      ],
+      [
+        "ドレイン・ソース間電圧とドレイン電流",
+        [
+          ["ゲート・ソース間電圧ごとの出力特性", "--ch2"],
+          ["負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 306,
+    lit: {
+      fil-glass: 0,
+      led: 1
+    },
+    off: ["sw0", "down-f"],
+    rate: [],
+    state: {
+      mode: null,
+      text: "指を通るわずかな電流でゲート電圧が上がる"
+    },
+    texts: {
+      id: "12.2 mA",
+      src: "6.0 V",
+      vg: "6.0 V"
+    }
+  }
+]
+
+## reverse
+ops 2252  steps 9b33c99a171a  all c9f0d6e79f67
+  lineTo×1728 beginPath×62 lineWidth=×58 stroke×58 strokeStyle=×58 lineJoin=×56 fillStyle=×44 fillText×42 font=×42 textAlign=×42 textBaseline=×42 clip×4 rect×4 restore×4 save×4 arc×2 fill×2
+return [
+  {
+    charts: [
+      [
+        "電池の電圧と機器の電圧",
+        [
+          ["電池", "--ch2"],
+          ["機器", "--ch1"]
+        ]
+      ],
+      [
+        "電流と電圧降下",
+        [
+          ["FET", "--ch1"],
+          ["ダイオードで保護した場合", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 420,
+    lit: {
+      dev: 1,
+      fil-glass: 0
+    },
+    off: ["sw0", "up-f", "down-f"],
+    rate: [],
+    state: {
+      mode: null,
+      text: "FET の電圧降下は 0.20 V"
+    },
+    texts: {
+      dev: "5.8 V",
+      i: "48.3 mA",
+      src: "6.0 V"
+    }
+  },
+  {
+    charts: [
+      [
+        "電池の電圧と機器の電圧",
+        [
+          ["電池", "--ch2"],
+          ["機器", "--ch1"]
+        ]
+      ],
+      [
+        "電流と電圧降下",
+        [
+          ["FET", "--ch1"],
+          ["ダイオードで保護した場合", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 306,
+    lit: {
+      dev: 1,
+      fil-glass: 0
+    },
+    off: ["sw0", "up-f", "down-f"],
+    rate: [],
+    state: {
+      mode: null,
+      text: "FET の電圧降下は 0.20 V"
+    },
+    texts: {
+      dev: "5.8 V",
+      i: "48.3 mA",
+      src: "6.0 V"
+    }
+  }
+]
+
+## reverse-wrong
+ops 2252  steps 9b33c99a171a  all 91fa37201d6b
+  lineTo×1728 beginPath×62 lineWidth=×58 stroke×58 strokeStyle=×58 lineJoin=×56 fillStyle=×44 fillText×42 font=×42 textAlign=×42 textBaseline=×42 clip×4 rect×4 restore×4 save×4 arc×2 fill×2
+return [
+  {
+    charts: [
+      [
+        "電池の電圧と機器の電圧",
+        [
+          ["電池", "--ch2"],
+          ["機器", "--ch1"]
+        ]
+      ],
+      [
+        "電流と電圧降下",
+        [
+          ["FET", "--ch1"],
+          ["ダイオードで保護した場合", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 420,
+    lit: {
+      dev: 0,
+      fil-glass: 0
+    },
+    off: ["sw0", "up-f", "down-f"],
+    rate: [],
+    state: {
+      mode: null,
+      text: "機器に電圧がかからず電流も流れない"
+    },
+    texts: {
+      dev: "0.0 V",
+      i: "0 mA",
+      src: "−6.0 V"
+    }
+  },
+  {
+    charts: [
+      [
+        "電池の電圧と機器の電圧",
+        [
+          ["電池", "--ch2"],
+          ["機器", "--ch1"]
+        ]
+      ],
+      [
+        "電流と電圧降下",
+        [
+          ["FET", "--ch1"],
+          ["ダイオードで保護した場合", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 306,
+    lit: {
+      dev: 0,
+      fil-glass: 0
+    },
+    off: ["sw0", "up-f", "down-f"],
+    rate: [],
+    state: {
+      mode: null,
+      text: "機器に電圧がかからず電流も流れない"
+    },
+    texts: {
+      dev: "0.0 V",
+      i: "0 mA",
+      src: "−6.0 V"
+    }
+  }
+]
+
+## amp
+ops 2894  steps a7405d46ccf9  all （環境で変わる）
+  lineTo×2184 strokeStyle=×86 lineWidth=×82 beginPath×80 lineJoin=×78 stroke×76 fillStyle=×56 fillText×54 font=×54 textAlign=×54 textBaseline=×54 strokeText×10 ellipse×6 clip×4 rect×4 restore×4 save×4 arc×2 fill×2
+return [
+  {
+    charts: [
+      [
+        "入力電圧と出力電圧",
+        [
+          ["入力", "--ch2"],
+          ["出力", "--ch1"]
+        ]
+      ],
+      [
+        "ドレイン・ソース間電圧とドレイン電流",
+        [
+          ["ゲート・ソース間電圧ごとの出力特性", "--ch2"],
+          ["負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 420,
+    lit: {
+      fil-glass: 0
+    },
+    off: ["sw0", "up-f", "down-f"],
+    rate: ["実際の 1/1000 の速さ"],
+    state: null,
+    texts: {
+      sig: "30 mV",
+      src: "6.0 V"
+    }
+  },
+  {
+    charts: [
+      [
+        "入力電圧と出力電圧",
+        [
+          ["入力", "--ch2"],
+          ["出力", "--ch1"]
+        ]
+      ],
+      [
+        "ドレイン・ソース間電圧とドレイン電流",
+        [
+          ["ゲート・ソース間電圧ごとの出力特性", "--ch2"],
+          ["負荷線", "--ink-3"]
+        ]
+      ]
+    ],
+    h: 306,
+    lit: {
+      fil-glass: 0
+    },
+    off: ["sw0", "up-f", "down-f"],
+    rate: ["実際の 1/1000 の速さ"],
+    state: null,
+    texts: {
+      sig: "30 mV",
+      src: "6.0 V"
+    }
+  }
+]
+
+## small
+ops 1170  steps a90ab8c54e28  all 20bd0a241d92
+  drawImage×282 fillStyle=×132 beginPath×96 fill×68 lineTo×52 addColorStop×46 font=×46 fillRect×44 arc×38 lineWidth=×38 strokeStyle=×38 fillText×34 textAlign=×34 textBaseline=×34 moveTo×32 roundRect×24 stroke×24 createLinearGradient×16 lineJoin=×14 strokeText×14 measureText×12 quadraticCurveTo×8 createRadialGradient×6 translate×6 clip×4 globalAlpha=×4 height=×4 rect×4 restore×4 save×4 scale×4 width=×4
+return [
+  {
+    charts: [],
+    h: 560,
+    lit: {},
+    off: [],
+    rate: [],
+    state: {
+      mode: null,
+      text: "電子がゲートの下を通って裏面へ進む"
+    },
+    texts: {}
+  },
+  {
+    charts: [],
+    h: 536,
+    lit: {},
+    off: [],
+    rate: [],
+    state: {
+      mode: null,
+      text: "電子がゲートの下を通って裏面へ進む"
+    },
+    texts: {}
+  }
+]
+
+## small-closed
+ops 659  steps a047ab653662  all ca292c237571
+  drawImage×209 fillStyle=×66 beginPath×48 lineTo×38 fill×36 addColorStop×32 font=×30 roundRect×22 fillText×20 textAlign=×20 textBaseline=×20 moveTo×18 createLinearGradient×16 fillRect×10 lineWidth=×10 measureText×10 strokeStyle=×10 quadraticCurveTo×8 stroke×8 arc×6 clip×4 rect×4 restore×4 save×4 lineJoin=×2 strokeText×2 translate×2
+return [
+  {
+    charts: [],
+    h: 560,
+    lit: {},
+    off: [],
+    rate: [],
+    state: {
+      mode: null,
+      text: "電流が流れない"
+    },
+    texts: {}
+  },
+  {
+    charts: [],
+    h: 536,
+    lit: {},
+    off: [],
+    rate: [],
+    state: {
+      mode: null,
+      text: "電流が流れない"
+    },
+    texts: {}
+  }
+]
+
+## power
+ops 1753  steps c69963cadcaa  all 546e813521af
+  drawImage×344 fillStyle=×304 fillRect×212 beginPath×171 fill×145 arc×108 font=×46 roundRect×39 lineWidth=×38 strokeStyle=×38 fillText×33 textAlign=×33 textBaseline=×33 globalAlpha=×28 lineTo×26 addColorStop×22 moveTo×22 stroke×22 lineJoin=×16 strokeText×16 measureText×13 createRadialGradient×6 translate×6 clip×4 createLinearGradient×4 height=×4 rect×4 restore×4 save×4 scale×4 width=×4
+return [
+  {
+    charts: [],
+    h: 560,
+    lit: {},
+    off: [],
+    rate: [],
+    state: {
+      mode: null,
+      text: "電子が溝の壁に沿って裏面へ進む"
+    },
+    texts: {}
+  },
+  {
+    charts: [],
+    h: 536,
+    lit: {},
+    off: [],
+    rate: [],
+    state: {
+      mode: null,
+      text: "電子が溝の壁に沿って裏面へ進む"
+    },
+    texts: {}
+  }
+]
+
+## cmos
+ops 5639  steps 948194785720  all cbceafc89ea3
+  fillStyle=×1114 globalAlpha=×1056 fillRect×697 beginPath×580 fill×561 roundRect×502 drawImage×358 lineTo×234 addColorStop×59 font=×48 arc×40 fillText×38 textAlign=×38 textBaseline=×38 moveTo×34 arcTo×32 lineWidth=×31 strokeStyle=×31 createLinearGradient×26 stroke×21 closePath×16 setLineDash×16 lineJoin=×10 measureText×10 strokeText×10 clip×6 rect×6 restore×6 save×6 translate×6 createRadialGradient×3 height=×2 scale×2 width=×2
+return [
+  {
+    charts: [],
+    h: 560,
+    lit: {},
+    off: [],
+    rate: [],
+    state: {
+      mode: null,
+      text: "p チャネルだけがオン"
+    },
+    texts: {}
+  },
+  {
+    charts: [],
+    h: 536,
+    lit: {},
+    off: [],
+    rate: [],
+    state: {
+      mode: null,
+      text: "p チャネルだけがオン"
+    },
+    texts: {}
+  }
+]
+
+## jfet
+ops 2508  steps 6d914d9f67fc  all 862e5eae2e72
+  fillStyle=×431 fillRect×368 globalAlpha=×362 beginPath×231 drawImage×225 fill×211 roundRect×193 lineTo×150 font=×35 addColorStop×32 lineWidth=×30 strokeStyle=×30 fillText×29 textAlign=×29 textBaseline=×29 moveTo×22 createLinearGradient×16 stroke×16 arc×14 lineJoin=×14 strokeText×14 measureText×6 restore×5 save×5 clip×4 rect×4 translate×3
+return [
+  {
+    charts: [],
+    h: 560,
+    lit: {},
+    off: [],
+    rate: [],
+    state: {
+      mode: null,
+      text: "空乏層の間を電流が流れる"
+    },
+    texts: {}
+  },
+  {
+    charts: [],
+    h: 536,
+    lit: {},
+    off: [],
+    rate: [],
+    state: {
+      mode: null,
+      text: "空乏層の間を電流が流れる"
+    },
+    texts: {}
+  }
+]
+
+## jfet-off
+ops 2380  steps 691a4282ddc5  all 4124ed513b36
+  fillStyle=×431 fillRect×368 globalAlpha=×362 beginPath×231 fill×211 roundRect×193 lineTo×150 drawImage×97 font=×35 addColorStop×32 lineWidth=×30 strokeStyle=×30 fillText×29 textAlign=×29 textBaseline=×29 moveTo×22 createLinearGradient×16 stroke×16 arc×14 lineJoin=×14 strokeText×14 measureText×6 restore×5 save×5 clip×4 rect×4 translate×3
+return [
+  {
+    charts: [],
+    h: 560,
+    lit: {},
+    off: [],
+    rate: [],
+    state: {
+      mode: null,
+      text: "空乏層が広がって電流が流れない"
+    },
+    texts: {}
+  },
+  {
+    charts: [],
+    h: 536,
+    lit: {},
+    off: [],
+    rate: [],
+    state: {
+      mode: null,
+      text: "空乏層が広がって電流が流れない"
+    },
+    texts: {}
+  }
+]

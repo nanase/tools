@@ -1,0 +1,119 @@
+/* FET のページ。--fet-off・--fet-sat・--fet-lin は遮断・飽和・線形の領域の色（状態の表示と入力欄の塗り）、--fet-3 はモータの電流の線 */
+:root{--fet-off:#b9bfc2;--fet-sat:#ffe48a;--fet-lin:#a8dcc0;--fet-3:#8043b8}
+@media (--dark){:root{--fet-off:#22282b;--fet-sat:#75600e;--fet-lin:#1f6247;--fet-3:#b795f5}}
+
+/* 図。基板の図の下に、断面の図が続く。色はテーマで変えない */
+.fet-fig{position:relative;overflow:hidden;background:#0b1016}
+.fet-over{position:absolute;left:0;top:0;display:block;width:100%;pointer-events:none}
+/* 断面の図へ広がる線より手前に出す */
+.fet-fig .cb-vb{z-index:1}
+.fet-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;color:#d3dce4;font-size:14px;line-height:1.6;text-align:center}
+.fet-msg[hidden]{display:none}
+
+/* 状態・再生・音・分解 */
+.fet-st{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:12px 0 0;font-size:14px;color:var(--ink)}
+.fet-st[hidden],.fet-tp[hidden],.fet-ms[hidden]{display:none}
+.fet-ms{display:flex;gap:6px}
+.fet-ms span{padding:3px 12px;border-radius:99px;color:var(--ink-3);font-size:13px;box-shadow:inset 0 0 0 1px var(--line)}
+.fet-ms .on{color:var(--ink);font-weight:700;background:var(--m);box-shadow:none}
+.fet-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px}
+.fet-ctl>:is(#fet-hear,#fet-act){margin-top:12px}
+#fet-act{min-height:44px;min-width:112px;padding:0 20px;margin-left:auto;border:0;border-radius:8px;background:#f2823f;color:#1d0f06;font-weight:700;font-size:15px;cursor:pointer}
+#fet-act[hidden]{display:none}
+#fet-act:active{transform:translateY(1px)}
+.fet-tp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:12px 0 0}
+.fet-rate{font-size:12px;color:var(--ink-3)}
+/* 狭い幅では、文の区切りで折り返す */
+.fet-rate span{display:inline-block}
+
+/* 凡例 */
+.fet-lg{display:flex;flex-wrap:wrap;gap:2px 18px;margin:12px 0 6px;font-size:13.5px;line-height:1.6;color:var(--ink-2)}
+.fet-lg [hidden]{display:none}
+.fet-lg i{display:inline-block;box-sizing:border-box;width:12px;height:12px;margin-right:6px;border-radius:50%;vertical-align:-1.5px}
+.fet-vn{white-space:nowrap}
+.fet-lg .fet-v{width:56px;height:5px;margin:0 6px;border-radius:3px;background:linear-gradient(90deg,#8796a6,#b2e84c);vertical-align:3px}
+.fet-lg .fet-v.fet-neg{background:linear-gradient(90deg,#cf8dff,#8796a6)}
+.fet-lg .fet-i{width:9px;height:9px;background:#fc0;box-shadow:0 0 0 1px #5a4300;vertical-align:0}
+.fet-lg .fet-e{background:#2f9fc6}
+.fet-lg .fet-h{border:2.5px solid #dd7429}
+.fet-lg .fet-n{border-radius:3px;background:#87919a}
+
+/* ゲート側の電源電圧の欄。背景を領域の色で塗り、今の値は三角の印で示す */
+.fet-tab .prow.num{--fw:min(46%,440px)}
+@media (max-width:600px){.fet-tab .prow.num{grid-template-columns:var(--sw) minmax(0,1fr) var(--uw) 24px;grid-template-areas:"sym name name rst" ". val unit unit" ". sub sub sub";row-gap:4px}}
+.prow:not(.off) .fet-sc{background-image:var(--fet-zone)}
+.fet-sc :is(.sc-f,.sc-p){display:none}
+/* 端に近い値の印が「‹」「›」に隠れないようにする */
+.fet-sc .sc-c{z-index:2}
+
+/* グラフ */
+.fet-two{display:grid;gap:18px 16px;grid-template-columns:minmax(0,1fr)}
+.fet-two[hidden]{display:none}
+@media (min-width:900px){.fet-two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fet-plot{height:250px}
+.fet-plot canvas{display:block;width:100%;height:100%}
+.fet-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;color:var(--ink-2);font-size:13px}
+.fet-key:empty{display:none}
+.fet-key i{display:inline-block;width:18px;height:3px;margin-right:6px;border-radius:2px;vertical-align:4px;background:var(--c)}
+
+/* しくみの図（how.ts） */
+.fet-how{--e:#2f9fc6;--h:#dd7429;--a:#b98500}
+@media (--dark){.fet-how{--a:#ffd23f}}
+.fet-how svg{max-width:228px}
+.fet-how .fet-he{fill:var(--e)}
+.fet-how .fet-hh{fill:var(--screen);stroke:var(--h);stroke-width:1.5}
+.fet-how .fet-hi{fill:#87919a}
+.fet-how .fet-hm{fill:none;stroke:#fff;stroke-width:1.3;stroke-linecap:round}
+.fet-how .fet-hp{stroke:var(--h)}
+.fet-how .fet-hw{fill:color-mix(in srgb,var(--h) 22%,var(--screen))}
+.fet-how .fet-hn{fill:color-mix(in srgb,var(--e) 26%,var(--screen))}
+.fet-how .fet-hz{fill:color-mix(in srgb,var(--ink) 14%,var(--screen))}
+.fet-how .fet-hc{fill:color-mix(in srgb,var(--e) 48%,var(--screen))}
+.fet-how .fet-hq{fill:#b79a55}
+.fet-how .fet-ho{fill:color-mix(in srgb,var(--ink) 55%,var(--screen))}
+.fet-how .fet-hx{fill:none;stroke:#1d1608;stroke-width:1.5;stroke-linecap:round}
+.fet-how :is(.fet-hl,.fet-hg,.fet-ha,.fet-ha2,.fet-hc2){fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.fet-how .fet-hg{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:2.5 2.5}
+.fet-how .fet-hs{fill:var(--ink-2)}
+.fet-how .fet-hb{fill:var(--fet-lin)}
+.fet-how :is(.fet-ha,.fet-ha2){stroke:var(--a);stroke-width:2.2}
+.fet-how .fet-ha2{opacity:.55}
+.fet-how .fet-hd{stroke-width:1.8;stroke-dasharray:5 3.5}
+.fet-how .fet-hc2{stroke:var(--e);stroke-width:2}
+.fet-how .fet-ht{fill:var(--ink);font:600 9.5px var(--sans);text-anchor:middle}
+.fet-how .fet-tb{fill:color-mix(in srgb,var(--e) 72%,var(--ink))}
+.fet-how .fet-ta{fill:color-mix(in srgb,var(--a) 72%,var(--ink))}
+/* 止まった絵が終わりの姿なので、keyframes には始まりだけを書く */
+.fet-k-show{--how-k:fet-k-show;--how-e:var(--how-eml)}
+.fet-k-plus{--how-k:fet-k-show;--how-e:linear(0,0 8%,1 22%,1)}
+.fet-k-down{transform-origin:75px 34px;--how-k:fet-k-down;--how-e:linear(0,0 15%,1 42%,1)}
+.fet-k-push{--how-k:fet-k-push;--how-e:linear(0,0 15%,1 42%,1)}
+.fet-k-left,.fet-k-right,.fet-k-mid{--how-e:linear(0,0 42%,1 75%,1)}
+.fet-k-left{--how-k:fet-k-left}
+.fet-k-right{--how-k:fet-k-right}
+.fet-k-mid{--how-k:fet-k-show}
+.fet-k-cut{opacity:0;--how-k:fet-k-cut;--how-e:linear(0,0 15%,1 45%,1)}
+.fet-k-flow{--how-k:fet-k-flow;--how-e:linear(0,1 80%,1)}
+.fet-k-draw{stroke-dasharray:1;--how-k:fet-k-draw}
+@keyframes fet-k-show{from{opacity:0}}
+@keyframes fet-k-down{from{transform:scaleY(0)}}
+@keyframes fet-k-push{from{transform:translateY(-16px)}}
+@keyframes fet-k-left{from{transform:translateX(-24px);opacity:0}}
+@keyframes fet-k-right{from{transform:translateX(24px);opacity:0}}
+@keyframes fet-k-cut{from{opacity:1}}
+@keyframes fet-k-flow{from{transform:translateX(-30px)}}
+@keyframes fet-k-draw{from{stroke-dashoffset:1}}
+
+/* 解説の式。狭い幅では、領域の名前を式の上の行に出す */
+.eqs>.fet-eq{display:flex;align-items:center;flex:none}
+.fet-eq>span::after{content:"："}
+@media (--max-479){
+  .eqs>.fet-eq{display:grid;gap:6px;justify-items:start;flex:1 0 100%}
+  .fet-eq>span::after{content:none}
+}
+/* 幅 320 でも、式を横にスクロールせずに読める大きさ */
+@media (max-width:359px){.a-thy .eqs math{font-size:.95em}}
+/* 幅 320 でも、表の最後の列を 1 字ずつ折り返さず、横にスクロールせずに読める幅 */
+.thy-body .tt tr>:last-child{min-width:4em}
+@media (max-width:359px){.thy-body .tt :is(th,td){padding-right:8px}}
+@media (min-width:360px){.thy-body .tt tr>:last-child{white-space:nowrap}}
