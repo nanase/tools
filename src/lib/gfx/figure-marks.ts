@@ -1,4 +1,4 @@
-/** 暗い図の canvas に重ねる、縁取りのある文字・折れ線・長さの目盛り。液晶と有機EL が使う */
+/** 暗い図の canvas に重ねる、縁取りのある文字・折れ線・長さの目盛り。液晶・有機EL・白熱電球が使う */
 import type { P2 } from './view3d';
 
 type G = CanvasRenderingContext2D;

@@ -74,6 +74,7 @@
   "led": { "hues": ["orange", "cyan"], "html": "88d68c643bac292f", "png": "a126ed0a09ae8f28" },
   "oled": { "hues": ["orange", "yellow"], "html": "08464187946b2488", "png": "3d8d47d08c517ba8" },
   "fluorescent-lamp": { "hues": ["orange", "yellow"], "html": "60a3e31f27b9a5c4", "png": "4b97220f04836794" },
+  "light-bulb": { "hues": ["orange", "yellow"], "html": "afb73b297d5a610b", "png": "04cdb97ed283e8b2" },
   "pcb-coil": { "hues": ["orange", "cyan"], "html": "3ea3d4c09407d080", "png": "fc9153a34c20b37f" },
   "touch-panel": { "hues": ["yellow", "orange"], "html": "1b3171be30530578", "png": "c9353bffc4e1af98" },
   "wire-heating": { "hues": ["yellow", "orange"], "html": "496853c1102bc79a", "png": "643152cc9185d313" },
