@@ -24,7 +24,7 @@ import {
   previewSaved,
 } from '@lib/ui/saved-data';
 import { GROUPS } from '../data/tool-groups';
-import { TOOLS } from '../data/tools';
+import { TOOLS, type ToolId } from '../data/tools';
 
 initSite();
 /* 削除した後にフォーカスを移す先 */
@@ -42,17 +42,24 @@ const HOME: Item = {
   settings: false,
   songs: 0,
 };
+/** ツールの一覧に載せないページ。of のツールのすぐ後に出す */
+const SUBPAGES: readonly { of: ToolId; id: string; t: string }[] = [
+  { of: 'piano', id: 'piano/versions', t: 'ピアノの音の改良記録' },
+];
 /** 一覧に出す順に並べた、サイトのすべてのページ */
 const PAGES: Item[] = [
   HOME,
-  ...TOOLS.map((t) => ({
-    id: t.id,
-    t: t.t,
-    k: foldKey([t.t, t.k].join(' ')),
-    g: GROUPS.find((g) => g.cats.includes(t.c))?.name ?? '',
-    settings: false,
-    songs: 0,
-  })),
+  ...TOOLS.flatMap((t) => {
+    const row = {
+      id: t.id as string,
+      t: t.t,
+      k: foldKey([t.t, t.k].join(' ')),
+      g: GROUPS.find((g) => g.cats.includes(t.c))?.name ?? '',
+      settings: false,
+      songs: 0,
+    };
+    return [row, ...SUBPAGES.filter((s) => s.of === t.id).map((s) => ({ ...row, id: s.id, t: s.t, k: foldKey(s.t) }))];
+  }),
 ];
 const knownIds: ReadonlySet<string> = new Set(PAGES.map((p) => p.id));
 const ORDER = [HOME.g, ...GROUPS.map((g) => g.name)];

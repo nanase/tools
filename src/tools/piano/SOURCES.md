@@ -41,6 +41,8 @@
 | [VCSL](https://github.com/sgossner/VCSL) | Steinway B、Yamaha と Knight のアップライト | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | [MAESTRO v3.0.0](https://magenta.tensorflow.org/datasets/maestro)（Hawthorne ほか） | 演奏会の録音 | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
 
+「ピアノの音の改良記録」のページの「低音の作り直し」の図では、Iowa 大学の録音（C2、ff）から求めた 1.18〜1.58 kHz の強さを、比較の線に使っています。図の値は `src/tools/piano/history/figs.json` にあります。
+
 ### 出典のない仮の値
 
 - グランドの響板の形。コンサートグランドの形を、奥行き 211 cm・幅 148 cm に合わせて縮めた

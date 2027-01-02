@@ -13,7 +13,7 @@ export default defineConfig({
   base: BASE,
   trailingSlash: 'always',
   devToolbar: { enabled: false },
-  /* サイトマップ（/sitemap-index.xml）。旧 URL の転送ページ（.html）とサイトの設定は載せない。
+  /* サイトマップ（/sitemap-index.xml）。旧 URL の転送ページ（.html）・サイトの設定・過去のピアノの音のページは載せない。
      devLifetime は開発サーバが取り残されないよう、起動した端末が終わるか使われなくなったら止める。
      modulePreload はビルドの最後に、各ページの HTML へ静的 import の先の modulepreload を足す。
      gallery は部品の見本ページ（/parts/）を、開発サーバと TOOLS_GALLERY=1 のビルドのときだけ足す。サイトマップには載せない */
@@ -21,7 +21,7 @@ export default defineConfig({
     sitemap({
       filter: (page) =>
         !page.endsWith('.html') &&
-        !['parts/', 'settings/'].some((dir) => new URL(page).pathname.startsWith(`${BASE}${dir}`)),
+        !['parts/', 'settings/', 'piano/versions/'].some((dir) => new URL(page).pathname.startsWith(`${BASE}${dir}`)),
     }),
     devLifetime(),
     modulePreload(),

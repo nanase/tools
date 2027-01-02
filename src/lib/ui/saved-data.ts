@@ -47,8 +47,10 @@ const own = (o: object, k: string): boolean => Object.hasOwn(o, k);
 const object = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
 const size = (s: string): number => new TextEncoder().encode(s).length;
 const validBase = (base: string): boolean => base.startsWith('/') && base.endsWith('/');
+/** ページの id。下の階層のページは piano/versions のように / を含む */
+const ID = /^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/;
 const validId = (id: string, known?: ReadonlySet<string>): boolean =>
-  id === 'index' || (/^[a-z0-9-]+$/.test(id) && (!known || known.has(id)));
+  id === 'index' || (ID.test(id) && (!known || known.has(id)));
 const pathOf = (id: string, base: string): string => `${base}${id === 'index' ? '' : `${id}/`}`;
 const isSongKey = (key: string): key is SongKey => (SONG_KEYS as readonly string[]).includes(key);
 const failure = (error: unknown): Failure =>
@@ -186,7 +188,7 @@ function settingsId(key: string, base: string): string | null {
   if (!key.startsWith(prefix)) return null;
   const rest = key.slice(prefix.length);
   if (!rest) return 'index';
-  return /^[a-z0-9-]+\/$/.test(rest) ? rest.slice(0, -1) : null;
+  return rest.endsWith('/') && ID.test(rest.slice(0, -1)) ? rest.slice(0, -1) : null;
 }
 function idsInStorage(storage: Storage, base: string): Set<string> {
   const ids = new Set<string>();

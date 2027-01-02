@@ -15,13 +15,15 @@ interface Props {
   tool?: { id: ToolId; name: string };
   /** サイトの設定のページ。検索結果に出さない */
   settings?: boolean;
+  /** ツールのページの下に置く、一覧に載せないページ。検索結果に出さない。tool には元のツールの id と、このページの名前を渡す */
+  noindex?: boolean;
   /** フッタの注記。省略時は出さない */
   note?: string;
 }
-const { title, tool, note, settings } = Astro.props;
+const { title, tool, note, settings, noindex } = Astro.props;
 const description = Astro.props.description ?? TOOLS.find((t) => t.id === tool?.id)?.d;
 if (!description) throw new Error(`説明がない: ${tool?.id ?? title}`);
-const searchDescription = tool ? SEARCH_DESCRIPTIONS[tool.id] : description;
+const searchDescription = tool && !noindex ? SEARCH_DESCRIPTIONS[tool.id] : description;
 const site = 'Tools + Simulators';
 /* アイコンは public/ に置く。ルート（/favicon.ico）はドメインのものなので base を付ける */
 const base = import.meta.env.BASE_URL;
@@ -40,7 +42,7 @@ const image = tool
 <script is:inline data-cfasync="false">try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>{title ? `${title} | ${site}` : site}</title>
 <meta name="description" content={searchDescription}>
-{settings && <meta name="robots" content="noindex">}
+{(settings || noindex) && <meta name="robots" content="noindex">}
 <meta property="og:title" content={title ?? site}>
 <meta property="og:description" content={description}>
 <meta property="og:type" content="website">

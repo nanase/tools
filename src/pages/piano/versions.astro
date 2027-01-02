@@ -1,0 +1,103 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import MidiPanel from '@components/MidiPanel.astro';
+import More from '@components/More.astro';
+import PageTitle from '@components/PageTitle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Row from '@components/Row.astro';
+import Transport from '@components/Transport.astro';
+import TransportState from '@components/TransportState.astro';
+import { KEY_HI, KEY_LO, PIANO_TYPES } from '@lib/acoustics/piano/strings';
+import { ROOMS } from '@lib/audio/reverb';
+import { isBlack } from '@lib/music/note';
+import { outVol } from '@lib/music/play-params';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Credits from '../../tools/piano/Credits.astro';
+import Notes from '../../tools/piano/history/Notes.astro';
+import { HISTORY_PIECES, VERSIONS, VOL0 } from '../../tools/piano/history/versions';
+import { DIST } from '../../tools/piano/params';
+import '../../styles/instrument.css';
+import '../../styles/octave-keyboard.css';
+import '../../styles/piano-history.css';
+
+const TITLE = 'ピアノの音の改良記録';
+/* 一覧にも検索にも出さない。共有したときの文と画像は「ピアノ」のページと同じにする */
+const DESC = '過去の「ピアノ」の音を弾いて改善の過程を確認できます';
+let w = 0;
+/* 黒鍵の番号は、右隣の白鍵の番号（左の端に重ねる） */
+const keys = Array.from({ length: KEY_HI - KEY_LO + 1 }, (_, i) => {
+  const n = KEY_LO + i,
+    black = isBlack(n);
+  return { n, black, i: black ? w : w++ };
+});
+---
+<SiteLayout title={TITLE} description={DESC} tool={{ id: 'piano', name: TITLE }} noindex note="音は、録音ではなくその場で計算しています。">
+  <nav class="ph-back" aria-label="元のページ"><a href={`${import.meta.env.BASE_URL}piano/`}><svg viewBox="0 0 6 10" aria-hidden="true"><path d="M5.25 .5L.75 5l4.5 4.5" /></svg>ピアノ</a></nav>
+  <PageTitle title={TITLE} share={{ id: 'piano', name: TITLE, description: DESC }}>「ピアノ」のページで使ってきた音を、公開した日付ごとに弾いて確認できます。演奏の途中でバージョンを替えると、同じ位置から選んだバージョンの音で続きます。録音は使わず、当時の計算をその場で行っています。</PageTitle>
+
+  <div class="tgrid ph-g">
+    <Panel hid="hd-kb" title="バージョンと鍵盤" class="ph-top" fixed>
+      <span slot="aux" class="aux" id="ver-wait" role="status" hidden>準備中</span>
+      <div class="ph-v" data-nosave>
+        <label for="ver">バージョン</label>
+        <div class="selnav">
+          <button type="button" id="ver-prev" title="前のバージョン" aria-label="前のバージョン"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9.25 2.5L4.75 7l4.5 4.5"/></svg></button>
+          <div class="selbox bold"><select id="ver" autocomplete="off">{VERSIONS.map((v) => <option value={v.id}>{`${v.date.replace(/-0?/g, '/')} ${v.name}`}</option>)}</select></div>
+          <button type="button" id="ver-next" title="次のバージョン" aria-label="次のバージョン"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4.75 2.5L9.25 7l-4.5 4.5"/></svg></button>
+        </div>
+      </div>
+      <div class="kbar ph-oct">
+        <span class="ph-ol">鍵盤の範囲</span>
+        <div class="seg kb-oct" role="group" aria-label="鍵盤のオクターブ">
+          <button type="button" id="octDn" aria-label="1 オクターブ下へ" title="1 オクターブ下へ"><svg viewBox="0 0 6 10" aria-hidden="true"><path d="M5.25 .5L.75 5l4.5 4.5" /></svg></button><button type="button" id="octUp" aria-label="1 オクターブ上へ" title="1 オクターブ上へ"><svg viewBox="0 0 6 10" aria-hidden="true"><path d="M.75 .5L5.25 5l-4.5 4.5" /></svg></button>
+        </div>
+        <span class="kb-rng" id="kb-rng"></span>
+      </div>
+      <div class="ph-kb edge" id="kbw">
+        <div class="kb" id="kb" tabindex="0" role="group" aria-roledescription="鍵盤" aria-label="鍵盤。左右の矢印キーで半音、上下でオクターブを選び、Enter で打つ">
+          {keys.filter((k) => !k.black).map((k) => <span class="kk w" data-n={k.n} data-i={k.i} style={`--i:${k.i}`}>{k.n % 12 === 0 && <span>C{k.n / 12 - 1}</span>}</span>)}
+          {keys.filter((k) => k.black).map((k) => <span class="kk b" data-n={k.n} data-i={k.i} style={`--i:${k.i}`}></span>)}
+        </div>
+      </div>
+      <p class="sr" id="kb-live" aria-live="polite"></p>
+      <More id="g-note" title="変えたことと考えたこと"><Notes /></More>
+    </Panel>
+
+    <div class="col c1">
+      <Panel hid="hd-play" title="演奏">
+        <TransportState slot="aux" />
+        <div class="ptab">
+          <Row k="piece" for="piece" name="曲" class="ph-song">
+            <div class="c-val selbox"><select id="piece" autocomplete="off">{HISTORY_PIECES.map((p) => <option value={p.v} title={p.by}>{p.name}</option>)}</select></div>
+          </Row>
+        </div>
+        <Transport />
+        <div class="ptab"><ParamRow d={{ ...outVol(VOL0), sub: 'スピーカの出力レベル' }} /></div>
+        <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
+      </Panel>
+    </div>
+    <div class="col c2">
+      <Panel hid="hd-ac" title="音響">
+        <div class="ptab">
+          <ChoiceRow k="size" name="ピアノの大きさ" sub="弦の長さと響板の大きさ" choices={PIANO_TYPES.map((t) => [t.v, t.v === 'concert' ? 'コンサート' : t.v === 'grand' ? 'グランド' : 'アップライト', `${t.name}（${t.size} cm）`] as const)} value="concert" long />
+          <ChoiceRow k="rev" name="残響" sub="既定値は選んだバージョンを公開したときの部屋と聴く位置" choices={[['def', '既定値'], ['my', 'その他']]} value="def" />
+          <div id="rev-def">
+            <Row name="当時の部屋" noreset class="ph-ro"><div class="c-val" id="rv-room"></div></Row>
+            <Row name="当時の聴く位置" noreset class="ph-ro"><div class="c-val" id="rv-dist"></div></Row>
+          </div>
+          <div id="rev-my" hidden>
+            <ChoiceRow k="room" name="部屋" sub="響きを付ける部屋" choices={ROOMS.map((r) => [r.v, r.name, r.v === 'off' ? '残響なし' : `${r.dim.join(' × ')} m`] as const)} value="small" layout="chips" />
+            <ParamRow d={{ ...DIST, sym: '', nm: '' }} />
+          </div>
+        </div>
+      </Panel>
+      <MidiPanel pedals />
+    </div>
+    <Collapsible hid="hd-src" title="楽譜の出典" class="a-src"><Credits /></Collapsible>
+  </div>
+</SiteLayout>
+<script>
+  import '../../tools/piano/history/client';
+</script>

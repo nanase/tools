@@ -212,6 +212,38 @@ describe('保存内容', () => {
     ok(deleteSaved(s, '/'));
     expect(s.getItem('rhythm-machine:mine-broken')).toBeNull();
   });
+  it('下の階層のページを、元のページとは別の 1 ページとして扱う', () => {
+    const a = new Memory(),
+      b = new Memory(),
+      knownIds = new Set(['piano', 'piano/versions']);
+    const fill = () => {
+      a.setItem('settings:/piano/', '{"x":1}');
+      a.setItem('settings:/piano/versions/', '{"ver":"v3"}');
+    };
+    fill();
+    expect(ok(listSaved(a, '/', knownIds)).pages.map((p) => p.id)).toEqual(['piano', 'piano/versions']);
+    const one = ok(exportSaved(a, '/', { pages: ['piano/versions'], knownIds }));
+    expect(one.file.pages).toEqual({ 'piano/versions': { settings: { ver: 'v3' } } });
+    expect(ok(importSaved(b, '/', JSON.stringify(one.file), { knownIds })).settingsImported).toBe(1);
+    expect(b.getItem('settings:/piano/versions/')).toBe('{"ver":"v3"}');
+    expect(b.getItem('settings:/piano/')).toBeNull();
+    /* 片方を消しても、もう片方は残る。すべての削除では両方が消える */
+    ok(deleteSaved(a, '/', { pages: ['piano'], knownIds }));
+    expect(a.getItem('settings:/piano/')).toBeNull();
+    expect(a.getItem('settings:/piano/versions/')).toBe('{"ver":"v3"}');
+    fill();
+    ok(deleteSaved(a, '/'));
+    expect(a.getItem('settings:/piano/')).toBeNull();
+    expect(a.getItem('settings:/piano/versions/')).toBeNull();
+  });
+  it.each(['/piano', 'piano/', 'piano//versions', '../piano', 'piano/../x'])(
+    '%s はページの id として受け付けない',
+    (id) => {
+      const s = new Memory();
+      expect(ok(importSaved(s, '/', file({ [id]: { settings: { x: 1 } } }))).skippedPages).toBe(1);
+      expect(s.length).toBe(0);
+    },
+  );
   it('すべての削除は一覧からなくなったページも消す', () => {
     const s = new Memory();
     s.setItem('settings:/tools/old-page/', '{"v":1}');

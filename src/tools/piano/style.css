@@ -6,10 +6,20 @@
 
 /* パネルの並び。スマホは 鍵盤と弦 → 演奏 → 打鍵 → 弦 → 響板 → 残響 → 音の波形 → 計算結果 → 式 → 楽譜の出典。
    PC は上に 鍵盤と弦（全幅）、左の列に 演奏・打鍵・弦、右の列に 響板・残響・音の波形・計算結果、その下に 式・出典（全幅） */
-.a-kb{order:1}.a-play,.a-midi{order:2}.a-hit{order:3}.a-str{order:4}.a-board{order:5}.a-room{order:6}.a-wave{order:7}.a-out{order:8}.a-thy{order:9}.a-src{order:10}
+.a-kb{order:1}.a-play,.a-midi{order:2}.a-hit{order:3}.a-str{order:4}.a-board{order:5}.a-room{order:6}.a-wave{order:7}.a-out{order:8}.pno-old,.a-thy{order:9}.a-src{order:10}
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"kb kb" "c1 c2" "thy thy" "src src"}
+  .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"kb kb" "c1 c2" "old old" "thy thy" "src src"}
   .a-kb{grid-area:kb}
+  .pno-old{grid-area:old}
+}
+/* 「ピアノの音の改良記録」のページを開く行 */
+.pno-old{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:14px;text-decoration:none}
+.pno-old b{font-size:14px}
+.pno-old span{color:var(--ink-3);font-size:13px}
+.pno-old svg{width:7px;height:11px;margin-left:auto;fill:none;stroke:var(--ink-3);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (--max-600){
+  .pno-old{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding-block:10px}
+  .pno-old svg{grid-area:1/2/3/3;align-self:center}
 }
 
 /* 鍵盤と弦。狭い画面では横にスクロールする。外枠と地は付けない（弦の図はケースの外形が縁になる） */
