@@ -1,6 +1,8 @@
+import { FilteredLoop, type Iir } from '@lib/audio/filtered-loop';
 import { onPick } from '@lib/audio/gesture';
 import { Rig } from '@lib/circuit/board/rig';
 import { open as openChart } from '@lib/circuit/charts';
+import { traceChart } from '@lib/circuit/trace-chart';
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { autoPause } from '@lib/music/auto-pause';
 import { initToolPage } from '@lib/page/tool-page';
@@ -13,16 +15,15 @@ import { PickMenu } from '@lib/ui/pick-menu';
 import { mark } from '@lib/ui/reset';
 import { forget, store } from '@lib/ui/store';
 import { storedOneOf } from '@lib/ui/stored';
-import { wave } from './charts';
 import { Circuit, Clock } from './circuit';
 import { DEMOS, type DemoId } from './demos';
+import { highpass } from './highpass';
 import { Inside } from './inside';
 import { Opened, REALS } from './opened';
 import { CAPS, INSIDE, micro, OPEN } from './params';
 import type { Pos } from './plates';
 import type { Scene } from './scene';
 import type { RealKind } from './shapes';
-import { Sound } from './sound';
 
 initToolPage();
 type Mode = 'in' | 'ci' | 'ki';
@@ -31,7 +32,8 @@ const figs = $('#cpc-figs'),
   inside = new Inside(),
   opened = new Opened(),
   circuits = [new Circuit(clock, 0), new Circuit(clock, 1)],
-  snd = new Sound();
+  /* コンデンサありの音が −26 LUFS になる音量 */
+  snd = new FilteredLoop(-3);
 let mode: Mode = 'in',
   playing = true,
   /** 最初の場面を開いたか */
@@ -164,7 +166,7 @@ function plot(): void {
       p.keys.replaceChildren(...lines.map((t) => key(t.name, t.color)), ...(c.dot ? [key(c.dot, '')] : []));
     }
     const o = openChart(p.cv);
-    if (o) wave(o, c);
+    if (o) traceChart(o, c);
   });
 }
 
@@ -249,14 +251,15 @@ act.addEventListener('click', () => {
 zero.addEventListener('click', () => clock.zero());
 
 /* ---------- 試聴 ---------- */
-const farads = (): number => clock.ops.c * 1e-6,
+/** コンデンサとスピーカのフィルタ。コンデンサがなければ null */
+const through = (on: boolean): Iir | null => (on ? (fs) => highpass(clock.ops.c * 1e-6, fs) : null),
   sndMsg = $('#cpc-snd-msg');
 function hush(): void {
   snd.stop();
   label();
 }
 function listen(): void {
-  setText(sndMsg, snd.start(farads(), has.value === '1') ? '' : '音を出せませんでした。');
+  setText(sndMsg, snd.start(through(has.value === '1')) ? '' : '音を出せませんでした。');
   label();
 }
 sndB.addEventListener('click', () => {
@@ -273,7 +276,7 @@ const params = new ParamGroup<string>([...Object.values(INSIDE), ...Object.value
   if (!ready) return;
   if (mode === 'ci') {
     clock.ops.c = micro(v[CAPS[clock.demo.id].k]);
-    if (snd.on) snd.route(farads(), has.value === '1');
+    if (snd.on) snd.route(through(has.value === '1'));
   } else if (!playing || RM.matches) inside.settle();
   /* 極板は、時間とともに動かす */ else if (k === 'area' || k === 'gap') return;
   else inside.mark();
@@ -304,7 +307,7 @@ const pos = choice<Pos>('pos', (v) => turn(v)),
     rows();
   }),
   has = choice<'0' | '1'>('has', (v) => {
-    if (snd.on) snd.route(farads(), v === '1');
+    if (snd.on) snd.route(through(v === '1'));
   });
 /* 止まっている間に選んだら鳴らし始める */
 onPick($('#p-has'), () => {

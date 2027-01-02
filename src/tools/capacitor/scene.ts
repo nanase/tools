@@ -2,27 +2,10 @@
 import type { Now } from '@lib/circuit/board/stage';
 import type { Frame, View } from '@lib/circuit/board/view';
 import type { G } from '@lib/circuit/carrier';
+import type { TraceChart } from '@lib/circuit/trace-chart';
 import type { Parts } from './parts';
 
-export interface Trace {
-  name: string;
-  /** CSS 変数の名前 */
-  color: string;
-  /** [時刻 [s], 値] */
-  hist: readonly (readonly [number, number])[];
-}
-export interface Chart {
-  title: string;
-  traces: readonly Trace[];
-  now: number;
-  /** 横軸の長さと 1 目盛り [s]、目盛りの説明に書く長さ */
-  span: number;
-  tick: number;
-  tickText: string;
-  range: readonly [number, number];
-  unit: string;
-  /** 点で示す時刻と値、その横の文字 */
-  mark?: { t: number; v: number; s: string } | null;
+export interface Chart extends TraceChart {
   /** 点の意味。凡例に出す */
   dot?: string;
 }

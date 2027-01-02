@@ -1,11 +1,12 @@
 /** 場面「中を見る」。切り開いたダイオードを基板の回路につなぎ、接合を下に拡大する */
+import { frameOf, WIDE } from '@lib/circuit/board/frame';
 import { TAIL } from '@lib/circuit/board/kit';
 import { chase, pxOf } from '@lib/circuit/board/overlay';
 import { type Frame, KY, type View } from '@lib/circuit/board/view';
 import { C, type G } from '@lib/circuit/carrier';
 import { waveChart } from '@lib/circuit/charts';
 import { type Band, flows, insideBand } from './bands';
-import { AMP, type Built, frameOf, WIDE } from './boards';
+import { AMP, type Built } from './boards';
 import { cvChart, ivChart } from './charts';
 import { S } from './demos';
 import { ampText, CV_MIN, farad, LUX, series, voltText } from './device';

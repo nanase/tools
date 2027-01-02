@@ -1,14 +1,15 @@
-/** 高音用スピーカの試聴。短い曲を、コンデンサとスピーカのフィルタに通すか、そのまま鳴らす */
-import { makeContext } from '@lib/audio/context';
-import { loop } from '@lib/audio/demo-loop';
-import { wakeOnRelease } from '@lib/audio/gesture';
-import { IdleSuspend } from '@lib/audio/idle-suspend';
-import { MasterOut } from '@lib/audio/master-out';
-import { highpass } from './highpass';
+/** 電子部品のページの試聴。短い曲（demo-loop.ts）を繰り返し、回路のフィルタに通すか、そのまま鳴らす */
+import { makeContext } from './context';
+import { loop } from './demo-loop';
+import { wakeOnRelease } from './gesture';
+import { IdleSuspend } from './idle-suspend';
+import { MasterOut } from './master-out';
 
-/** 鳴らし始め・止め・フィルタの切り替えの速さ [s] と、音量 [dB]。コンデンサありの音が −26 LUFS になる */
-const FADE = 0.015,
-  VOLUME = -3;
+/** 標本化周波数 [Hz] から、IIR フィルタの [分子, 分母] の係数を求める関数 */
+export type Iir = (fs: number) => readonly [Iterable<number>, Iterable<number>];
+
+/** 鳴らし始め・止め・フィルタの切り替えの速さ [s] */
+const FADE = 0.015;
 
 /** 鳴らしている 1 本の道 */
 interface Path {
@@ -16,7 +17,7 @@ interface Path {
   g: GainNode;
 }
 
-export class Sound {
+export class FilteredLoop {
   on = false;
   /** ブラウザや OS が音を止めた */
   onLost: (() => void) | null = null;
@@ -29,6 +30,9 @@ export class Sound {
   private began = false;
   private readonly idle = new IdleSuspend({ ac: () => this.ac, busy: () => this.on });
 
+  /** volume は音量 [dB] */
+  constructor(private readonly volume: number) {}
+
   private open(): AudioContext | null {
     if (this.ac) return this.ac;
     let ac: AudioContext | null = null;
@@ -39,7 +43,7 @@ export class Sound {
     }
     if (!ac) return null;
     this.out = ac.createGain();
-    new MasterOut(ac, this.out, VOLUME);
+    new MasterOut(ac, this.out, this.volume);
     const d = loop(ac.sampleRate);
     this.buf = ac.createBuffer(1, d.length, ac.sampleRate);
     this.buf.copyToChannel(d, 0);
@@ -49,8 +53,8 @@ export class Sound {
     this.ac = ac;
     return ac;
   }
-  /** 鳴らす。c は静電容量 [F]、has はコンデンサがあるか。押した操作の中で呼ぶ。鳴らせなければ false */
-  start(c: number, has: boolean): boolean {
+  /** 鳴らす。iir が null なら、フィルタに通さない。押した操作の中で呼ぶ。鳴らせなければ false */
+  start(iir: Iir | null): boolean {
     const ac = this.open();
     if (!ac || !this.out) return false;
     this.on = true;
@@ -66,17 +70,17 @@ export class Sound {
     this.src.buffer = this.buf;
     this.src.loop = true;
     this.path = null;
-    this.route(c, has);
+    this.route(iir);
     this.src.start();
     this.idle.keep();
     return true;
   }
-  /** 通り道を替える。鳴っている途中でも雑音が出ないように、前の道と重ねて入れ替える */
-  route(c: number, has: boolean): void {
+  /** フィルタを替える。鳴っている途中でも雑音が出ないように、前の道と重ねて入れ替える */
+  route(iir: Iir | null): void {
     const { ac, src, out, path: old } = this;
     if (!ac || !src || !out) return;
     const g = ac.createGain(),
-      filter = has ? ac.createIIRFilter(...highpass(c, ac.sampleRate)) : null;
+      filter = iir ? ac.createIIRFilter(...iir(ac.sampleRate)) : null;
     g.gain.value = 0;
     g.gain.setTargetAtTime(1, ac.currentTime, FADE);
     (filter ? src.connect(filter) : src).connect(g).connect(out);

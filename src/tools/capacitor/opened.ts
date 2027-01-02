@@ -1,8 +1,8 @@
 /** 場面「種類と構造」。10 V の電源につないだコンデンサを、分解して中の構造を見る */
+import { frameOf } from '@lib/circuit/board/frame';
 import { TAIL } from '@lib/circuit/board/kit';
 import { type Frame, KY } from '@lib/circuit/board/view';
 import { RM } from '@lib/ui/motion';
-import { frameOf } from './boards';
 import { voltText } from './format';
 import { Parts } from './parts';
 import type { Built, Scene } from './scene';

@@ -1,8 +1,9 @@
 /** 場面「回路例」。コンデンサなしとありの回路を、同じ操作と同じ時刻で動かす */
+import { frameOf } from '@lib/circuit/board/frame';
 import { chase } from '@lib/circuit/board/overlay';
 import type { Frame } from '@lib/circuit/board/view';
 import { random } from '@lib/num/rng';
-import { build, FOOT, frameOf, HEAD } from './boards';
+import { build, FOOT, HEAD } from './boards';
 import { closed, type Demo, type DemoId, demoOf, newOps, type Ops, type Run, start, VTN, VTP } from './demos';
 import type { Built, Chart, Scene } from './scene';
 

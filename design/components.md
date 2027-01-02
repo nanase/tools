@@ -87,7 +87,8 @@
 | `src/lib/planet/page/` | 天体のページが共有する日時・描画の部品（`clock.ts` の `PageClock` など） |
 | `src/lib/street/` | ラウンドアバウトと信号つき交差点の立体図。WebGL2 の描画（`scene-gl.ts`）・視点の操作（`view.ts`）・図の上の表示の位置（`overlay.ts`）・色（`colors.css`） |
 | `src/lib/circuit/board/` | 立体の回路図（[circuit-board.md](circuit-board.md)） |
-| `src/lib/circuit/carrier.ts`・`charts.ts`・`net.ts` | 電子部品のページが共有する、電子と正孔の絵・波形のグラフ・回路の計算（[circuit-board.md](circuit-board.md)） |
+| `src/lib/circuit/carrier.ts`・`charts.ts`・`trace-chart.ts`・`net.ts` | 電子部品のページが共有する、電子と正孔の絵・波形のグラフ・回路の計算（[circuit-board.md](circuit-board.md)） |
+| `src/lib/audio/demo-loop.ts`・`filtered-loop.ts` | 電子部品のページが共有する試聴。短い曲と、回路のフィルタに通す再生（`FilteredLoop`） |
 | `src/lib/audio/struck-sound.ts`・`src/lib/music/struck-player.ts`・`src/lib/gfx/solid.ts` | 木琴と鉄琴とチューブラーベルが共有する、叩いて鳴らす楽器の部品。音の再生と残響（`StruckSound`）・曲の演奏の予約（`StruckPlayer`）・立体の部品の形と行列（`Solid`）。`Solid` はドラムセットも使う |
 | `src/lib/gfx/rods.ts`・`src/lib/gfx/figure-marks.ts`・`src/lib/ui/zoom-steps.ts` | 液晶と有機EL が共有する、画面から分子まで拡大する図の部品。分子の立体図（`Stack`）、縁取りのある文字と長さの目盛り（`text`・`bar`）、段で止まる拡大の操作（`Steps`）。白熱電球も文字・目盛り・拡大の操作を使う |
 | `src/lib/street/car-geo.ts`・`car-mesh.ts` | ABS とカーブと緩和曲線の車の形（車体・車輪） |
