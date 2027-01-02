@@ -59,8 +59,8 @@ const REFS: readonly RefItem[] = [
 <h3>線形領域と飽和領域</h3>
 <p>ここでは n チャネルの MOSFET で、ドレイン・ソース間の電圧 <math><msub><mi>V</mi><mi>DS</mi></msub></math> が 0 V 以上の場合を考えます。ゲート電圧がしきい値電圧より高いとき、<math><msub><mi>V</mi><mi>DS</mi></msub></math> が <math><mrow><msub><mi>V</mi><mi>GS</mi></msub><mo>−</mo><msub><mi>V</mi><mi>th</mi></msub></mrow></math> より低い範囲を線形領域、それより高い範囲を飽和領域といいます。ドレイン電流 <math><msub><mi>I</mi><mi>D</mi></msub></math> は、それぞれ次の式で近似できます<Cite n={1} />。</p>
 <div class="eqs">
-  <math display="block"><mrow><mtext>線形領域：</mtext><msub><mi>I</mi><mi>D</mi></msub><mo>=</mo><mi>K</mi><mrow><mo>[</mo><mo>(</mo><msub><mi>V</mi><mi>GS</mi></msub><mo>−</mo><msub><mi>V</mi><mi>th</mi></msub><mo>)</mo><msub><mi>V</mi><mi>DS</mi></msub><mo>−</mo><mfrac><msubsup><mi>V</mi><mi>DS</mi><mn>2</mn></msubsup><mn>2</mn></mfrac><mo>]</mo></mrow></mrow></math>
-  <math display="block"><mrow><mtext>飽和領域：</mtext><msub><mi>I</mi><mi>D</mi></msub><mo>=</mo><mfrac><mi>K</mi><mn>2</mn></mfrac><msup><mrow><mo>(</mo><msub><mi>V</mi><mi>GS</mi></msub><mo>−</mo><msub><mi>V</mi><mi>th</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mrow></math>
+  <div class="fet-eq"><span>線形領域</span><math display="block"><mrow><msub><mi>I</mi><mi>D</mi></msub><mo>=</mo><mi>K</mi><mrow><mo>[</mo><mo stretchy="false">(</mo><msub><mi>V</mi><mi>GS</mi></msub><mo>−</mo><msub><mi>V</mi><mi>th</mi></msub><mo stretchy="false">)</mo><msub><mi>V</mi><mi>DS</mi></msub><mo>−</mo><mfrac><msubsup><mi>V</mi><mi>DS</mi><mn>2</mn></msubsup><mn>2</mn></mfrac><mo>]</mo></mrow></mrow></math></div>
+  <div class="fet-eq"><span>飽和領域</span><math display="block"><mrow><msub><mi>I</mi><mi>D</mi></msub><mo>=</mo><mfrac><mi>K</mi><mn>2</mn></mfrac><msup><mrow><mo stretchy="false">(</mo><msub><mi>V</mi><mi>GS</mi></msub><mo>−</mo><msub><mi>V</mi><mi>th</mi></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></math></div>
 </div>
 <p><math><mi>K</mi></math> は、チャネルの幅と長さ、電子の動きやすさ、酸化膜の単位面積あたりの静電容量で決まる係数です。p チャネルでは、電圧と電流の向きを逆にして同じ式を使います。</p>
 <p>飽和領域の式には <math><msub><mi>V</mi><mi>DS</mi></msub></math> がなく、ドレイン電流はゲート電圧で決まります。ドレインの近くではゲートと半導体の間の電圧がしきい値電圧より低くなり、チャネルが途切れます。この状態をピンチオフといいます。</p>
@@ -79,7 +79,7 @@ const REFS: readonly RefItem[] = [
 <h3>オン抵抗</h3>
 <p>ゲート電圧がしきい値電圧より十分に高く、<math><msub><mi>V</mi><mi>DS</mi></msub></math> が十分に低いとき、FET はほぼ一定の抵抗として働きます。この抵抗をオン抵抗といいます。</p>
 <div class="eqs">
-  <math display="block"><mrow><msub><mi>R</mi><mi>DS(on)</mi></msub><mo>=</mo><mfrac><msub><mi>V</mi><mi>DS</mi></msub><msub><mi>I</mi><mi>D</mi></msub></mfrac><mo>≈</mo><mfrac><mn>1</mn><mrow><mi>K</mi><mo>(</mo><msub><mi>V</mi><mi>GS</mi></msub><mo>−</mo><msub><mi>V</mi><mi>th</mi></msub><mo>)</mo></mrow></mfrac><mo>+</mo><mi>R</mi></mrow></math>
+  <math display="block"><mrow><msub><mi>R</mi><mi>DS(on)</mi></msub><mo>=</mo><mfrac><msub><mi>V</mi><mi>DS</mi></msub><msub><mi>I</mi><mi>D</mi></msub></mfrac><mo>≈</mo><mfrac><mn>1</mn><mrow><mi>K</mi><mo stretchy="false">(</mo><msub><mi>V</mi><mi>GS</mi></msub><mo>−</mo><msub><mi>V</mi><mi>th</mi></msub><mo stretchy="false">)</mo></mrow></mfrac><mo>+</mo><mi>R</mi></mrow></math>
 </div>
 <p><math><mi>R</mi></math> は、チャネル以外の部分の抵抗です。ゲート電圧を上げるとオン抵抗が下がり、同じ電流を流したときの発熱が減ります。</p>
 

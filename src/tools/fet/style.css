@@ -103,3 +103,13 @@
 @keyframes fet-k-cut{from{opacity:1}}
 @keyframes fet-k-flow{from{transform:translateX(-30px)}}
 @keyframes fet-k-draw{from{stroke-dashoffset:1}}
+
+/* 解説の式。狭い幅では、領域の名前を式の上の行に出す */
+.eqs>.fet-eq{display:flex;align-items:center;flex:none}
+.fet-eq>span::after{content:"："}
+@media (--max-479){
+  .eqs>.fet-eq{display:grid;gap:6px;justify-items:start;flex:1 0 100%}
+  .fet-eq>span::after{content:none}
+}
+/* 幅 320 でも、式を横にスクロールせずに読める大きさ */
+@media (max-width:359px){.a-thy .eqs math{font-size:.95em}}
