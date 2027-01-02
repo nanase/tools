@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { damperRate } from '../src/lib/acoustics/piano/model';
+import { damperRate, NO_DAMPER } from '../src/lib/acoustics/piano/model';
 import { DAMPER_WAIT, KEY_LO } from '../src/lib/acoustics/piano/strings';
 import { FS, rmsSec as rms } from './helpers/audio';
 import { engineOf, hitOf, piano, render, rigOf, toneAt } from './piano-helpers';
@@ -31,13 +31,12 @@ function run(steps: readonly Step[], dur: number, only?: number): Float32Array {
 
 describe('ダンパーで止まる速さ', () => {
   const km = (key: number) => piano().keys[key - KEY_LO];
-  it('第 1 部分音は G2 で約 0.75 秒、G3 で約 0.45 秒、高いほど速い', () => {
-    const t = (key: number) => Math.log(1000) / damperRate(km(key), 1);
-    expect(t(43)).toBeGreaterThan(0.6);
-    expect(t(43)).toBeLessThan(0.9);
-    expect(t(55)).toBeGreaterThan(0.38);
-    expect(t(55)).toBeLessThan(0.55);
-    for (let k = KEY_LO; k < 84; k++) expect(t(k + 1)).toBeLessThanOrEqual(t(k));
+  const t = (key: number) => Math.log(1000) / damperRate(km(key), 1);
+  it('第 1 部分音は A0 で 1.5 秒、G2 で 0.75 秒、G3 で 0.45 秒、C5 から上で 0.55 秒', () => {
+    expect([21, 43, 55, 72, 84].map((k) => Number(t(k).toFixed(4)))).toEqual([1.5, 0.75, 0.45, 0.55, 0.55]);
+  });
+  it('隣の鍵との違いは 5 % より小さい', () => {
+    for (let k = KEY_LO; k < NO_DAMPER - 1; k++) expect(Math.abs(t(k + 1) / t(k) - 1)).toBeLessThan(0.05);
   });
   it('部分音の番号による傾きはなく、フェルトの中に節がある 7 番ごとの部分音は止まりにくい', () => {
     const r = (n: number) => damperRate(km(48), n) / damperRate(km(48), 1),

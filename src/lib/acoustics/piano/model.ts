@@ -364,8 +364,28 @@ export interface Strike {
 }
 
 /**
- * ダンパーが触れたときに増える減衰率 [1/s]（部分音 n）。第 1 部分音の T60 は A0 で 1.5 s、G2 で 0.75 s、
- * G3 で 0.45 s、C6 で 0.25 s（Lehtonen・Askenfelt・Välimäki 2009 の G2・G3 の実測から延ばした概数）。
+ * ダンパーで止まる時間: 鍵と、第 1 部分音の T60 [s]。間は鍵の番号に対して対数でつなぎ、C5 から上は同じ値にする。
+ * G2・G3 は Lehtonen・Askenfelt・Välimäki 2009 の実測から取った概数、A0 はそれを延ばした値。G3 より上は測定がなく、
+ * 短い音の聴き比べをもとに決めた
+ */
+const DAMP_T60: readonly (readonly [number, number])[] = [
+  [21, 1.5],
+  [43, 0.75],
+  [55, 0.45],
+  [59, 0.415],
+  [72, 0.55],
+];
+/** 鍵 key のダンパーで止まる時間（第 1 部分音の T60 [s]） */
+function dampT60(key: number): number {
+  const i = DAMP_T60.findIndex(([k]) => k >= key);
+  if (i < 0) return DAMP_T60[DAMP_T60.length - 1][1];
+  if (i === 0) return DAMP_T60[0][1];
+  const [k0, a] = DAMP_T60[i - 1],
+    [k1, b] = DAMP_T60[i];
+  return a * (b / a) ** ((key - k0) / (k1 - k0));
+}
+/**
+ * ダンパーが触れたときに増える減衰率 [1/s]（部分音 n）。第 1 部分音は DAMP_T60 の時間で止まる。
  * フェルトは弦長の 0.12〜0.18 の区間を押さえるとし、その区間での sin²(nπx/L) の平均で、第 1 部分音との比を決める
  * （区間の中に節がある部分音は止まりにくい。Bank 2000 の 7 次ごとの部分音）。部分音の番号による傾きは付けない。
  * pol は偏波の重み（ダンパーは主に垂直の振動を止める）
@@ -373,20 +393,13 @@ export interface Strike {
 export function damperRate(km: KeyModes, n: number, pol = 1): number {
   const key = km.s.key;
   if (key >= NO_DAMPER) return 0;
-  const t60 = Math.exp(
-      key <= 43
-        ? Math.log(1.5) + ((Math.log(0.75) - Math.log(1.5)) * (key - 21)) / 22
-        : key <= 55
-          ? Math.log(0.75) + ((Math.log(0.45) - Math.log(0.75)) * (key - 43)) / 12
-          : Math.log(0.45) + (Math.log(0.25) - Math.log(0.45)) * Math.min(1, (key - 55) / 29),
-    ),
-    a = 0.12,
+  const a = 0.12,
     b = 0.18,
     grip = (q: number): number => {
       const k = 2 * q * Math.PI;
       return 0.15 + 1.7 * (0.5 - (Math.sin(k * b) - Math.sin(k * a)) / (2 * k * (b - a)));
     };
-  return (pol * (Math.log(1000) / t60) * grip(n)) / grip(1);
+  return (pol * (Math.log(1000) / dampT60(key)) * grip(n)) / grip(1);
 }
 
 /**
