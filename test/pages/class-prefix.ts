@@ -134,6 +134,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'red-black-tree': 'rb',
   regex: 'rx',
   'relay-logic': 'rl',
+  resistor: 'rst',
   reverb: 'rv',
   'rhythm-machine': 'rm',
   'rolling-shutter': 'rs',

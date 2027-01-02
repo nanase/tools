@@ -114,6 +114,7 @@ export const ARTS: Record<string, Art> = {
   raytracing: { msg: '#st-msg', sel: '#st canvas' },
   record: { msg: '#rd-msg' },
   recorder: { msg: '#rc-stage .rc-msg' },
+  resistor: { msg: '#rst-msg', line: { min: 14 } },
   'recorder-mouth': { msg: '#rc-zoom .rc-msg', page: 'recorder', line: { min: 60 } },
   'road-curve': { msg: '#rdc-msg' },
   'rolling-shutter': { msg: '#st-msg' },

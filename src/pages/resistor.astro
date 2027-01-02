@@ -1,0 +1,77 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import CircuitBoard from '@components/CircuitBoard.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
+import '../tools/resistor/style.css';
+import { HOW } from '../tools/resistor/how';
+import { DEMO_ITEMS, OPEN, REAL_ITEMS, SET } from '../tools/resistor/params';
+import Theory from '../tools/resistor/Theory.astro';
+
+const playIcon =
+  '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg>';
+---
+<ToolLayout id="resistor" note="電子と原子の数・大きさ・速さは実際と異なります。温度は本体の最も熱い部分の計算値です。">
+  <Fragment slot="desc">抵抗器を流れる電流と発熱のしくみを観察します。</Fragment>
+
+  <div class="tgrid" id="resistor">
+    <Panel hid="hd-fig" title="部品と回路" fixed>
+      <div slot="aux" class="cb-bar">
+        <Seg id="rst-scene" label="場面" nosave choices={[['in', '中を見る'], ['ci', '回路例'], ['ki', '種類と構造']]} value="in" />
+        <PickMenu id="rst-real" label="抵抗器の種類" text={REAL_ITEMS[0].name} items={REAL_ITEMS} value={REAL_ITEMS[0].v} />
+        <PickMenu id="rst-demo" label="回路例" text={DEMO_ITEMS[0].name} items={DEMO_ITEMS} value={DEMO_ITEMS[0].v} />
+      </div>
+      <div class="rst-fig edge edge-t" id="rst-fig">
+        <CircuitBoard id="rst-rig" label="回路図。配線の色は電圧、黄色い粒は電流"><p class="rst-msg gl-low" id="rst-msg" hidden {...glArt('resistor')}></p></CircuitBoard>
+        <canvas class="rst-over" id="rst-cv" aria-hidden="true"></canvas>
+      </div>
+      <div class="rst-tp" id="rst-tp">
+        <button type="button" class="tp-pp on" id="rst-pp" title="一時停止" aria-label="一時停止" set:html={playIcon} />
+        <span class="rst-note" id="rst-note"></span>
+        <span class="rst-rate" id="rst-rate"></span>
+        <button type="button" class="btn rst-act" id="rst-act" hidden></button>
+        <button type="button" class="btn rst-act" id="rst-snd" hidden>音を再生</button>
+      </div>
+      <p class="msg er snd-msg" id="rst-snd-msg" aria-live="polite"></p>
+      <p class="rst-lg" id="rst-lg">
+        <span class="rst-vn">電圧 <span id="rst-v0"></span><i class="rst-v"></i><span id="rst-v1"></span></span>
+        <span><i class="rst-i"></i>電流（粒の速さが大きさを表す）</span>
+        <span data-in><i class="rst-e"></i>電子（電流と逆向き・動きは模式的に表示）</span>
+      </p>
+      <div class="ptab">
+        <ChoiceRow k="has" name="抵抗器" choices={[['1', 'あり'], ['0', 'なし']]} value="1" />
+        <ChoiceRow k="n" name="電球の数" choices={[['1', '1 個'], ['2', '2 個'], ['3', '3 個']]} value="1" />
+        {[...Object.values(SET), OPEN].map((d) => <ParamRow d={d} />)}
+      </div>
+    </Panel>
+
+    <div class="rst-two" id="rst-two">
+      {[0, 1].map((k) => (
+        <Panel hid={`hd-w${k}`} title="グラフ">
+          <div class="scope rst-plot"><canvas id={`rst-w${k}`} role="img" aria-label="グラフ"></canvas></div>
+          <p class="rst-key" id={`rst-k${k}`}></p>
+        </Panel>
+      ))}
+    </div>
+
+    <Panel hid="hd-how" title="しくみ" class="rst-how">
+      <HowSteps steps={HOW} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/resistor/client';
+    </script>
+  </Fragment>
+</ToolLayout>

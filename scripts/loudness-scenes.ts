@@ -61,6 +61,12 @@ put(['audio-corruption'], { click: ['#auc-play'], dur: 15 });
 put(['cd'], { click: ['#cd-snd'], dur: 30 });
 put(['speaker'], { click: ['#spk-on'], dur: 30 });
 put(['capacitor'], { click: ['#cpc-scene [data-v="ci"]', '#cpc-demo [data-v="treble"]', '#cpc-snd'], dur: 20 });
+/* つまみは初めに 60 % なので、100 % にして測る */
+put(['resistor'], {
+  js: "document.querySelector('#rst-scene [data-v=ci]').click(); document.querySelector('#rst-demo [data-v=volume]').click(); document.querySelector('#rst-rig .cb-pot')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))",
+  click: ['#rst-snd'],
+  dur: 20,
+});
 put(['microphone'], { click: ['#mph-on'], dur: 30 });
 put(['game-sound'], { click: ['#tp-pp'], dur: 30 });
 put(['fm-radio'], { click: ['#fr-pp'], dur: 30 });

@@ -46,6 +46,7 @@
   "raytracing": [1, 1],
   "record": [1.91, 0.788],
   "recorder": [4.584, 1.801],
+  "resistor": [3.473, 1.261],
   "recorder-mouth": [1.858, 1.892],
   "road-curve": [1.791, 0.609],
   "rolling-shutter": [1.777, 1.778],
