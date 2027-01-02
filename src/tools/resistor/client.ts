@@ -268,6 +268,12 @@ function label(): void {
   setText(sndB, snd.on ? '音を停止' : '音を再生');
   tp.hidden = [pp, noteEl, rate, act, sndB].every((el) => el.hidden);
 }
+/* 開いた後に動きを減らす設定を変えても、開いた直後と同じ扱いにする */
+RM.addEventListener('change', () => {
+  play(!RM.matches);
+  if (!playing) inside.settle();
+  label();
+});
 /** 回路例のボタンを押すか離す */
 function press(): void {
   demos.ops.down = !demos.ops.down;
