@@ -109,6 +109,7 @@ export const ARTS: Record<string, Art> = {
   'music-siren-section': { msg: '#msr-cmsg', page: 'music-siren' },
   'normal-map': { msg: '#nm-msg', line: { lo: 4, hi: 10, keep: 10 } },
   oled: { msg: '#oel-msg', line: { ...FEW, min: 60 } },
+  'piano-action': { msg: '#pa-msg' },
   polarization: { msg: '#pol-bench-msg', line: { min: 60 } },
   'polarization-view': { msg: '#pol-view-msg', page: 'polarization', line: { lo: 3, hi: 7, pass: 8, min: 90 } },
   'power-transmission': { msg: '#pwr-msg' },
