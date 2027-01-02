@@ -69,8 +69,8 @@ export function insideNet(): Net {
     4,
   );
 }
-/** 回転数 w [r/min] で回っているときの、「モータの速度制御」の回路。1 = ＋、2 = 信号、3 = ゲート、4 = ドレイン */
-export const pwmNet = (w: number): Net =>
+/** 回転数 w() [r/min] で回っているときの、「モータの速度制御」の回路。1 = ＋、2 = 信号、3 = ゲート、4 = ドレイン */
+export const pwmNet = (w: () => number): Net =>
   new Net(
     [
       m(4, 3, 0, 'pw'),
@@ -78,7 +78,7 @@ export const pwmNet = (w: number): Net =>
       { t: 'v', a: 2, b: 0, v: (t) => ((t * PWM) % 1 < S.duty ? VPWM : 0), rs: 1 },
       r(2, 3, 100),
       c(3, 0, 3.3e-9),
-      { t: 'l', a: 1, b: 4, ...COIL, e: () => KE * w },
+      { t: 'l', a: 1, b: 4, ...COIL, e: () => KE * w() },
       { t: 'd', a: 4, b: 1, is: 1e-12, nv: 0.0259, rs: 0.1 },
     ],
     4,
@@ -147,7 +147,7 @@ export const DEMOS: readonly Demo[] = [
     name: 'モータの速度制御',
     tag: 'n チャネル',
     note: 'オンとオフを高速で切り替えて回転数を変える（PWM）',
-    net: () => pwmNet(rpmOf(S.duty)),
+    net: () => pwmNet(() => rpmOf(S.duty)),
     dt: 1 / PWM / 100,
     slow: 2000,
     span: 0.003,

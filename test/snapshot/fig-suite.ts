@@ -5,7 +5,19 @@
  * 落ちたときは SNAPSHOT_DUMP=<フォルダ> を付けて 2 回走らせ（変更の前後）、できた .log を diff する
  */
 import { afterAll, describe, it } from 'vitest';
-import { dumpLog, installDom, log, logSummary, pin, resetLog, type Scenes, show, snapPath, unpin } from './support';
+import {
+  dropSprites,
+  dumpLog,
+  installDom,
+  log,
+  logSummary,
+  pin,
+  resetLog,
+  type Scenes,
+  show,
+  snapPath,
+  unpin,
+} from './support';
 import { matchTolerant, type Tolerances } from './tolerant';
 
 /** 場面と、場面ごとに広げる戻り値の許容（環境の差が育つ計算だけ。根拠は各ファイルに書く） */
@@ -44,6 +56,7 @@ export function figSuite(shard: number, shards: number): void {
       it(tool, async () => {
         const mod = await load(),
           scenes = mod.default();
+        dropSprites();
         const parts: string[] = [];
         for (const [name, run] of Object.entries(scenes)) {
           resetLog();

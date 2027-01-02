@@ -244,6 +244,13 @@ export class FakeImageData {
   }
 }
 
+/** 作った絵を使い回す部品（lib/circuit/carrier.ts の粒など）が、絵が消えたときに呼ぶ関数 */
+const lost: (() => void)[] = [];
+/** 使い回しの絵をすべて捨てさせる。前に動かしたツールによって、絵を作る手順が記録に入ったり抜けたりするのを防ぐ */
+export function dropSprites(): void {
+  for (const f of lost.splice(0)) f();
+}
+
 /** 値を返す描画メソッド。それ以外は undefined を返す */
 const RETURNS: Record<string, (c: FakeCanvas, a: unknown[]) => unknown> = {
   measureText: (_c, a) => {
@@ -359,7 +366,9 @@ export class FakeCanvas {
   getAttribute(): null {
     return null;
   }
-  addEventListener(): void {}
+  addEventListener(type?: string, f?: () => void): void {
+    if (type === 'contextlost' && f) lost.push(f);
+  }
   removeEventListener(): void {}
   toDataURL(): string {
     return 'data:image/png;base64,';

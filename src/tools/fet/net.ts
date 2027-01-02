@@ -105,7 +105,7 @@ export class Net {
   /** 1 つ前の計算での、接合の電圧 [V] */
   private j: number[];
   /** 1 つ前の計算での、FET の電圧（vgs・vds） */
-  private readonly old: Record<number, [number, number]> = {};
+  private old: Record<number, [number, number]> = {};
   /** 節点と、FET ごとのソースの直列の抵抗の内側の節点の数 */
   private readonly n: number;
   constructor(
@@ -118,18 +118,23 @@ export class Net {
     this.m = els.map(() => ZERO);
     this.j = els.map(() => 0);
   }
-  /** dt [s] 進める。収まらなければ、刻みを 1/4 にして解き直す */
-  step(dt: number, deep = 0): void {
-    const { t, x, j, i } = this;
+  /** dt [s] 進める。収まらなければ、刻みを 1/4 にして解き直す。最も細かい刻みでも収まらない所があれば false を返す */
+  step(dt: number, deep = 0): boolean {
+    const { t, x, j, i, old } = this;
     this.x = [...x];
     this.i = [...i];
     this.j = [...j];
-    if (this.solve(dt) || deep > 6) return;
+    this.old = { ...old };
+    if (this.solve(dt)) return true;
+    if (deep > 6) return false;
     this.t = t;
     this.x = x;
     this.i = i;
     this.j = j;
-    for (let k = 0; k < 4; k++) this.step(dt / 4, deep + 1);
+    this.old = old;
+    let ok = true;
+    for (let k = 0; k < 4; k++) ok = this.step(dt / 4, deep + 1) && ok;
+    return ok;
   }
   private solve(dt: number): boolean {
     this.t += dt;

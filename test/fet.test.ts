@@ -162,6 +162,44 @@ describe('回路例', () => {
       }
     }
   });
+  it('どの回路でも、操作の範囲のすべてで計算が収まる', () => {
+    /** 場面を開いた直後と、操作を変えた直後の刻み */
+    const go = (id: DemoId, n: Net, steps: number): void => {
+      for (let k = 0; k < steps; k++) expect(n.step(demoOf(id).dt)).toBe(true);
+    };
+    for (const pol of POLS) {
+      S.pol = pol;
+      const n = demoOf('sw').net();
+      for (const sw of [true, false, true]) {
+        S.sw = sw;
+        go('sw', n, 10);
+      }
+    }
+    const inv = demoOf('inv').net();
+    for (let k = 0; k <= 240; k++) {
+      /* 端から端へ跳ぶ変化も含める */
+      S.vi = k % 2 ? k / 40 : 6 - k / 40;
+      go('inv', inv, 2);
+    }
+    const pwm = demoOf('pwm').net();
+    for (let k = 0; k <= 20; k++) {
+      S.duty = (k % 2 ? k : 20 - k) / 20;
+      go('pwm', pwm, 110);
+    }
+    const touch = demoOf('touch').net();
+    for (const pad of ['up', 'none', 'down', 'up', 'down'] as const) {
+      S.pad = pad;
+      go('touch', touch, 60);
+    }
+    for (const right of [true, false]) {
+      S.right = right;
+      go('rev', demoOf('rev').net(), 20);
+    }
+    for (const amp of [0, 0.05, 0.1]) {
+      S.amp = amp;
+      go('amp', demoOf('amp').net(), 200);
+    }
+  });
   it.each([
     ['n', 97.1e-3, 0.146],
     ['p', 93e-3, 0.391],
@@ -238,7 +276,7 @@ describe('回路例', () => {
 function balance(duty: number): number {
   S.duty = duty;
   const mean = (w: number): number => {
-    const n = pwmNet(w);
+    const n = pwmNet(() => w);
     for (let k = 0; k < 1000; k++) n.step(1e-5);
     let sum = 0;
     for (let k = 0; k < 100; k++) {
@@ -266,6 +304,18 @@ describe('モータの速度制御', () => {
   ])('デューティ比 %d の回転数は、回路の平均の電流とつり合う', (duty, want) => {
     expect(Math.abs(balance(duty) - want)).toBeLessThan(2);
     expect(Math.abs(rpmOf(duty) - want)).toBeLessThan(2);
+  });
+  it('場面の途中でデューティ比を変えても、回路の電流とファンの回転数がつり合う', () => {
+    S.duty = 0.9;
+    const n = run('pwm', 0.01);
+    S.duty = 0.5;
+    run('pwm', 0.02, n);
+    let sum = 0;
+    for (let k = 0; k < 100; k++) {
+      n.step(1e-5);
+      sum += n.i[5] / 100;
+    }
+    near(sum, loadAt(rpmOf(0.5)));
   });
   it('デューティ比を上げるほど速く回る', () => {
     for (let k = 1; k <= 100; k++) expect(rpmOf(k / 100)).toBeGreaterThanOrEqual(rpmOf((k - 1) / 100));
