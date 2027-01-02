@@ -1,0 +1,95 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import CircuitBoard from '@components/CircuitBoard.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
+import '../tools/fet/style.css';
+import { MODES } from '../tools/fet/bands';
+import { HOW } from '../tools/fet/how';
+import { DEMO_ITEMS, KIND_ITEMS, P, REAL_ITEMS } from '../tools/fet/params';
+import Theory from '../tools/fet/Theory.astro';
+
+const playIcon =
+  '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg>';
+---
+<ToolLayout id="fet" note="電子と正孔の大きさ・速さや層の厚さは実際と異なります。電流は n チャネルを 2N7000、p チャネルを BS250P の特性で計算しています。">
+  <Fragment slot="desc">電圧で電流を制御する FET の内部を観察します。</Fragment>
+
+  <div class="tgrid" id="fet">
+    <Panel hid="hd-fig" title="部品と回路" fixed>
+      <div slot="aux" class="cb-bar">
+        <Seg id="fet-scene" label="場面" nosave choices={[['in', '中を見る'], ['ci', '回路例'], ['ki', '種類と構造']]} value="in" />
+        <PickMenu id="fet-kind" label="FET の型" text="n チャネル" items={KIND_ITEMS} value="n" />
+        <PickMenu id="fet-demo" label="回路例" text={DEMO_ITEMS[0].name} items={DEMO_ITEMS} value="sw" />
+        <PickMenu id="fet-real" label="FET の種類" text={REAL_ITEMS[0].name} items={REAL_ITEMS} value="small" />
+      </div>
+      <div class="fet-fig edge edge-t" id="fet-fig">
+        <CircuitBoard id="fet-rig" label="回路図。配線の色は電圧、黄色い粒は電流を表します。"><p class="fet-msg gl-low" id="fet-msg" hidden {...glArt('fet')}></p></CircuitBoard>
+        <canvas class="fet-over" id="fet-cv" aria-hidden="true"></canvas>
+      </div>
+      <div class="fet-st" id="fet-st">
+        <span class="fet-ms" id="fet-ms" aria-hidden="true">{Object.entries(MODES).map(([m, name]) => <span id={`fet-m-${m}`} style={`--m:var(--fet-${m})`}>{name}</span>)}</span>
+        <span class="sr" id="fet-mode"></span>
+        <b id="fet-x"></b>
+      </div>
+      <div class="fet-ctl">
+        <div class="fet-tp" id="fet-tp" hidden>
+          <button type="button" class="tp-pp on" id="fet-pp" title="一時停止" aria-label="一時停止" set:html={playIcon} />
+          <span class="fet-rate" id="fet-rate"></span>
+        </div>
+        <LedToggle id="fet-hear" label="音" hidden />
+        <button type="button" class="btn" id="fet-act" hidden>分解</button>
+      </div>
+      <p class="msg er snd-msg" id="fet-snd-msg" aria-live="polite"></p>
+      <p class="fet-lg" id="fet-lg">
+        <span class="fet-vn" id="fet-lv">電圧 <span id="fet-v0"></span><i class="fet-v"></i><span id="fet-v1"></span></span>
+        <span id="fet-li"><i class="fet-i"></i>電流（粒の速さで大きさを表示）</span>
+        <span data-in="all"><i class="fet-e"></i>電子</span>
+        <span data-in="all"><i class="fet-h"></i>正孔</span>
+        <span data-in="all"><i class="fet-n"></i>動けないイオン</span>
+      </p>
+      <div class="ptab fet-tab">
+        <ParamRow d={P.vg} />
+        <ChoiceRow k="pol" name="FET の型" choices={[['n', 'n チャネル'], ['p', 'p チャネル']]} value="n" />
+        <ChoiceRow k="sw" name="スイッチ" choices={[['0', 'オフ'], ['1', 'オン']]} value="1" />
+        <ChoiceRow k="pad" name="触れる金属板" choices={[['up', 'オン側'], ['none', 'なし'], ['down', 'オフ側']]} value="none" />
+        <ParamRow d={P.vi} />
+        <ParamRow d={P.duty} />
+        <ChoiceRow k="right" name="電池の向き" choices={[['1', '正しい向き'], ['0', '逆向き']]} value="1" />
+        <ParamRow d={P.amp} />
+        <ChoiceRow k="ear" name="再生する音" choices={[['in', '入力信号'], ['out', '出力信号']]} value="out" />
+        <ChoiceRow k="gate" name="ゲート電圧" choices={[['0', '低い'], ['1', '高い']]} value="1" />
+      </div>
+    </Panel>
+
+    <div class="fet-two" id="fet-two">
+      {[1, 2].map((k) => (
+        <Panel hid={`hd-c${k}`} title="グラフ">
+          <div class="scope fet-plot"><canvas id={`fet-c${k}`} role="img" aria-label="グラフ"></canvas></div>
+          <p class="fet-key" id={`fet-k${k}`}></p>
+        </Panel>
+      ))}
+    </div>
+
+    <Panel hid="hd-how" title="しくみ" class="fet-how">
+      <HowSteps steps={HOW} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/fet/client';
+    </script>
+  </Fragment>
+</ToolLayout>

@@ -44,6 +44,7 @@ import * as en from '@lib/cards/arts/en';
 import * as ep from '@lib/cards/arts/ep';
 import * as ev from '@lib/cards/arts/ev';
 import * as fd from '@lib/cards/arts/fd';
+import * as fet from '@lib/cards/arts/fet';
 import * as ff from '@lib/cards/arts/ff';
 import * as fi from '@lib/cards/arts/fi';
 import * as fir from '@lib/cards/arts/fir';
@@ -379,6 +380,7 @@ const ARTS = {
   srk,
   tpn,
   tst,
+  fet,
   oel,
   arq,
 } satisfies Record<string, ArtModule>;

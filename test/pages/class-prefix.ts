@@ -48,6 +48,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   elevator: 'ev',
   engine: 'en',
   'expression-parsing': 'ep',
+  fet: 'fet',
   fft: 'ff',
   'film-development': 'fi',
   fir: 'fir',

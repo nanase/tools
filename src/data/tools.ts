@@ -123,8 +123,18 @@ const LIST = [
     t: 'トランジスタ',
     d: 'スイッチや増幅に使われるトランジスタの内部を見ます',
     ic: 'tst',
-    r: ['diode', 'timer555', 'relay-logic', 'passive-combination'],
+    r: ['diode', 'timer555', 'relay-logic', 'fet'],
     k: 'transistor バイポーラトランジスタ bipolar bjt npn pnp エミッタ emitter ベース base コレクタ collector 半導体 semiconductor 電子 electron 正孔 ホール hole 空乏層 増幅 amplifier 増幅率 hfe スイッチ switch 遮断 活性 飽和 cutoff active saturation ダーリントン darlington 無安定マルチバイブレータ multivibrator 負荷線 load line バイアス bias cds 光センサ 2n2222 pn2222a pn2907a 回路 circuit シミュレータ simulator 3d 立体 webgl',
+  },
+  {
+    id: 'fet',
+    c: '電子回路',
+    s: ['電気'],
+    t: 'FET',
+    d: '電圧で電流を制御する FET の内部を観察します',
+    ic: 'fet',
+    r: ['transistor', 'diode', 'logic-gates', 'vvvf'],
+    k: 'fet mosfet 電界効果トランジスタ field effect transistor mos トランジスタ transistor nチャネル n-channel pチャネル p-channel ゲート gate ソース source ドレイン drain チャネル channel 反転層 inversion しきい値 threshold vgs vth オン抵抗 rds on 遮断 飽和領域 saturation 線形領域 linear ピンチオフ pinch-off 空乏層 depletion 酸化膜 oxide 電子 electron 正孔 hole 半導体 semiconductor スイッチ switch pwm デューティ比 duty モータ motor cmos インバータ inverter 逆接続保護 reverse polarity 増幅 amplifier jfet 接合型 トレンチ trench プレーナ planar 2n7000 bs250 irlz44 回路 circuit シミュレータ simulator 3d 立体 webgl',
   },
   {
     id: 'pid',
@@ -860,7 +870,7 @@ const LIST = [
     t: '論理ゲート',
     d: 'ゲートと回路の入力を切り替えて真理値表と見比べます',
     ic: 'lg',
-    r: ['karnaugh', 'calculator', 'relay-logic', 'spi'],
+    r: ['karnaugh', 'calculator', 'relay-logic', 'fet'],
     k: 'logic gate ロジック 論理回路 デジタル回路 digital and or not nand nor xor xnor 論理積 論理和 否定 排他的論理和 真理値表 truth table 論理式 ブール代数 boolean ド・モルガン de morgan 万能ゲート 半加算器 全加算器 加算器 adder マルチプレクサ multiplexer デコーダ decoder 比較器 comparator パリティ parity 多数決 majority ラッチ latch sr ラッチ d ラッチ フリップフロップ flip-flop リングオシレータ ring oscillator タイミングチャート timing chart 伝搬遅延 propagation delay ハザード hazard グリッチ glitch mil 記号 jis 記号 ieee 91',
   },
   {

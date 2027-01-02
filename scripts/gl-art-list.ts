@@ -67,6 +67,7 @@ export const ARTS: Record<string, Art> = {
   doppler: { msg: '#dop-msg' },
   'drum-kit': { msg: '#drm-msg' },
   elevator: { msg: '#ev-msg' },
+  fet: { msg: '#fet-msg', line: { min: 14 } },
   'film-development': { msg: '#fi-msg', line: { ...FEW, min: 30 } },
   geyser: { msg: '#gy-msg' },
   gps: { msg: '#gps-msg' },

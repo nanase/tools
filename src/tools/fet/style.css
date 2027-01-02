@@ -1,0 +1,58 @@
+/* FET のページ。--fet-off・--fet-sat・--fet-lin は遮断・飽和・線形の領域の色（状態の表示と入力欄の塗り）、--fet-3 はモータの電流の線 */
+:root{--fet-off:#b9bfc2;--fet-sat:#ffe48a;--fet-lin:#a8dcc0;--fet-3:#8043b8}
+@media (--dark){:root{--fet-off:#22282b;--fet-sat:#75600e;--fet-lin:#1f6247;--fet-3:#b795f5}}
+
+/* 図。基板の図の下に、断面の図が続く。色はテーマで変えない */
+.fet-fig{position:relative;overflow:hidden;background:#0b1016}
+.fet-over{position:absolute;left:0;top:0;display:block;width:100%;pointer-events:none}
+/* 断面の図へ広がる線より手前に出す */
+.fet-fig .cb-vb{z-index:1}
+.fet-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;color:#d3dce4;font-size:14px;line-height:1.6;text-align:center}
+.fet-msg[hidden]{display:none}
+
+/* 状態・再生・音・分解 */
+.fet-st{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:12px 0 0;font-size:14px;color:var(--ink)}
+.fet-st[hidden],.fet-tp[hidden],.fet-ms[hidden]{display:none}
+.fet-ms{display:flex;gap:6px}
+.fet-ms span{padding:3px 12px;border-radius:99px;color:var(--ink-3);font-size:13px;box-shadow:inset 0 0 0 1px var(--line)}
+.fet-ms .on{color:var(--ink);font-weight:700;background:var(--m);box-shadow:none}
+.fet-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px}
+.fet-ctl>:is(#fet-hear,#fet-act){margin-top:12px}
+#fet-act{min-height:44px;min-width:112px;padding:0 20px;margin-left:auto;border:0;border-radius:8px;background:#f2823f;color:#1d0f06;font-weight:700;font-size:15px;cursor:pointer}
+#fet-act[hidden]{display:none}
+#fet-act:active{transform:translateY(1px)}
+.fet-tp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:12px 0 0}
+.fet-rate{font-size:12px;color:var(--ink-3)}
+/* 狭い幅では、文の区切りで折り返す */
+.fet-rate span{display:inline-block}
+#fet-snd-msg:empty{display:none}
+
+/* 凡例 */
+.fet-lg{display:flex;flex-wrap:wrap;gap:2px 18px;margin:12px 0 6px;font-size:13.5px;line-height:1.6;color:var(--ink-2)}
+.fet-lg [hidden]{display:none}
+.fet-lg i{display:inline-block;box-sizing:border-box;width:12px;height:12px;margin-right:6px;border-radius:50%;vertical-align:-1.5px}
+.fet-vn{white-space:nowrap}
+.fet-lg .fet-v{width:56px;height:5px;margin:0 6px;border-radius:3px;background:linear-gradient(90deg,#8796a6,#b2e84c);vertical-align:3px}
+.fet-lg .fet-v.fet-neg{background:linear-gradient(90deg,#cf8dff,#8796a6)}
+.fet-lg .fet-i{width:9px;height:9px;background:#fc0;box-shadow:0 0 0 1px #5a4300;vertical-align:0}
+.fet-lg .fet-e{background:#2f9fc6}
+.fet-lg .fet-h{border:2.5px solid #dd7429}
+.fet-lg .fet-n{border-radius:3px;background:#87919a}
+
+/* ゲート側の電源電圧の欄。背景を領域の色で塗り、今の値は三角の印で示す */
+.fet-tab .prow.num{--fw:min(46%,440px)}
+@media (max-width:600px){.fet-tab .prow.num{grid-template-columns:var(--sw) minmax(0,1fr) var(--uw) 24px;grid-template-areas:"sym name name rst" ". val unit unit" ". sub sub sub";row-gap:4px}}
+.prow:not(.off) .fet-sc{background-image:var(--fet-zone)}
+.fet-sc :is(.sc-f,.sc-p){display:none}
+/* 端に近い値の印が「‹」「›」に隠れないようにする */
+.fet-sc .sc-c{z-index:2}
+
+/* グラフ */
+.fet-two{display:grid;gap:18px 16px;grid-template-columns:minmax(0,1fr)}
+.fet-two[hidden]{display:none}
+@media (min-width:900px){.fet-two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fet-plot{height:250px}
+.fet-plot canvas{display:block;width:100%;height:100%}
+.fet-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;color:var(--ink-2);font-size:13px}
+.fet-key:empty{display:none}
+.fet-key i{display:inline-block;width:18px;height:3px;margin-right:6px;border-radius:2px;vertical-align:4px;background:var(--c)}
