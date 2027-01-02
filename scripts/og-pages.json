@@ -2,6 +2,7 @@
   "timer555": { "hues": ["orange", "cyan"], "html": "8d95ab1b72b76495", "png": "1f47b7ce9c5ddcce" },
   "crystal-oscillator": { "hues": ["yellow", "cyan"], "html": "ed2dc621990bada6", "png": "11f64d5ad8fa62b2" },
   "passive-combination": { "hues": ["violet", "orange"], "html": "37b07ec31fa7cae5", "png": "25ea4068b8d4b20b" },
+  "resistor": { "hues": ["orange", "yellow"], "html": "0d34e86eb1d99daa", "png": "daaf7fd3447647be" },
   "diode": { "hues": ["yellow", "cyan"], "html": "977aaa9be672a483", "png": "86ca218f164ec5f6" },
   "capacitor": { "hues": ["cyan", "yellow"], "html": "47106cb5364aa7de", "png": "4088f399fc46e1e9" },
   "transistor": { "hues": ["yellow", "cyan"], "html": "142f0fa5d60d69e3", "png": "6d306f9ae499ea9f" },

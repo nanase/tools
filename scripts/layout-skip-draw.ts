@@ -44,6 +44,7 @@ export const SKIP_DRAW = [
   'power-transmission',
   'record',
   'recorder',
+  'resistor',
   'reverb',
   'road-curve',
   'roundabout',

@@ -110,7 +110,7 @@ const HASH: Record<string, string> = {
   km: '034b577023a86567',
   rl: '89ae3c440e41703e',
   cpc: 'fcdfd902aa3440df',
-  rst: '2b5d1c74f01f6a2b',
+  rst: 'e263b10908d350dc',
   cpu: '872feebd9e2f3197',
   xo: '74c849ff7fd367cd',
   ct: '7b401eedb40af173',

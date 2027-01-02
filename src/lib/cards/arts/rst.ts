@@ -26,10 +26,11 @@ const WAY: readonly XY[] = [
 ];
 const LEN = WAY.slice(1).map((p, i) => Math.hypot(p[0] - WAY[i][0], p[1] - WAY[i][1])),
   ALL = LEN.reduce((s, v) => s + v, 0);
-/** 電子の数 */
-const N = 4;
+/** 電子の数と、原子の揺れの速さ [rad/s]。1 周で 19 回揺れて元に戻る */
+const N = 4,
+  SHAKE = (2 * Math.PI * 19) / loop;
 const electron = (k: number, t: number): XY => {
-  let s = mod(k / N + t / loop / N, 1) * ALL,
+  let s = ((k + mod(t / loop, 1)) / N) * ALL,
     i = 0;
   while (i < LEN.length - 1 && s > LEN[i]) s -= LEN[i++];
   const [p, q] = [WAY[i], WAY[i + 1]];
@@ -40,7 +41,7 @@ export function art(t: number): string {
   const atoms = ATOMS.map(([x, y]) => {
     /* 電子が近いほど強く光り、大きく揺れる */
     const h = Math.max(0, ...es.map(([X, Y]) => 1 - Math.max(0, Math.hypot(X - x, Y - y) - 5) / 4)),
-      d = x + h * 0.9 * Math.sin(t * 40 + x),
+      d = x + h * 0.9 * Math.sin(SHAKE * t + x),
       glow = h > 0 ? `<g opacity="${r1(Math.min(1, h) * 10) / 10}">${gbDot('ka', d, y, 3.1)}</g>` : '';
     return gbDot('fc', d, y, 3.1) + glow;
   });
