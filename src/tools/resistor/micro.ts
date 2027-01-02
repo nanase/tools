@@ -129,7 +129,7 @@ export class Micro {
       if (a.hit > 0.03) {
         const k = R * 2.1,
           o = g.createRadialGradient(x, y, R * 0.8, x, y, k);
-        o.addColorStop(0, `rgb(255 150 70 / ${a.hit * 0.75})`);
+        o.addColorStop(0, `rgb(255 150 70 / ${(a.hit * 0.75).toFixed(3)})`);
         o.addColorStop(1, 'rgb(255 150 70 / 0)');
         g.fillStyle = o;
         g.fillRect(x - k, y - k, k * 2, k * 2);
@@ -149,7 +149,7 @@ export class Micro {
     for (let i = 1; i < this.trail.length; i++) {
       const [p, q] = [this.trail[i - 1], this.trail[i]];
       if (Math.abs(p[0] - q[0]) > 60) continue;
-      g.strokeStyle = `rgb(160 228 250 / ${0.85 * (1 - (t - q[2]) / TRAIL)})`;
+      g.strokeStyle = `rgb(160 228 250 / ${(0.85 * (1 - (t - q[2]) / TRAIL)).toFixed(3)})`;
       g.beginPath();
       g.moveTo(p[0], p[1]);
       g.lineTo(q[0], q[1]);

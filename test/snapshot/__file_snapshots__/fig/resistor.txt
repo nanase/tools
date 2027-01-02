@@ -1,0 +1,679 @@
+## first
+ops 2496  steps 7c8ce179b04c  all 6ebdde3c41fa
+  beginPath×336 lineTo×310 addColorStop×288 fillStyle=×234 strokeStyle=×174 stroke×170 arc×160 fill×160 createRadialGradient×139 moveTo×124 lineWidth=×60 lineJoin=×54 drawImage×52 fillRect×39 fillText×35 font=×35 textAlign=×35 textBaseline=×35 clip×8 rect×8 restore×8 save×8 strokeText×6 createLinearGradient×4 setLineDash×4 translate×4 height=×2 scale×2 width=×2
+return [
+  {
+    charts: ["抵抗器の温度", "電圧と電流"],
+    h: 522,
+    lit: {},
+    moved: {
+      i: 0.0113636364
+    },
+    off: [],
+    rate: "温度の変化は実際の 10 倍の速さ",
+    texts: {
+      amp: "22.7 mA",
+      deg: "43 ℃",
+      pw: "0.114 W",
+      src: "5.0 V"
+    },
+    turn: {
+      needle: -0.301558442
+    },
+    volts: {
+      gnd: 0,
+      vcc: 5
+    }
+  },
+  {
+    charts: ["抵抗器の温度", "電圧と電流"],
+    h: 504,
+    lit: {},
+    moved: {
+      i: 0.0227272727
+    },
+    off: [],
+    rate: "温度の変化は実際の 10 倍の速さ",
+    texts: {
+      amp: "22.7 mA",
+      deg: "43 ℃",
+      pw: "0.114 W",
+      src: "5.0 V"
+    },
+    turn: {
+      needle: -0.301558442
+    },
+    volts: {
+      gnd: 0,
+      vcc: 5
+    }
+  }
+]
+
+## hot
+ops 2487  steps 6fdee5d138db  all 127387e027e3
+  beginPath×330 lineTo×310 addColorStop×296 fillStyle=×233 strokeStyle=×174 stroke×170 arc×154 fill×154 createRadialGradient×144 moveTo×124 lineWidth=×60 lineJoin=×54 drawImage×52 fillRect×44 fillText×35 font=×35 textAlign=×35 textBaseline=×35 clip×8 rect×8 restore×8 save×8 strokeText×6 createLinearGradient×4 setLineDash×4 translate×2
+return [
+  {
+    charts: ["抵抗器の温度", "電圧と電流"],
+    h: 522,
+    lit: {},
+    moved: {
+      i: 0.0333333333
+    },
+    off: [],
+    rate: "温度の変化は実際の 10 倍の速さ",
+    texts: {
+      amp: "66.7 mA",
+      deg: "69 ℃",
+      pw: "0.667 W",
+      src: "10.0 V"
+    },
+    turn: {
+      needle: 0.778095238
+    },
+    volts: {
+      gnd: 0,
+      vcc: 10
+    }
+  },
+  {
+    charts: ["抵抗器の温度", "電圧と電流"],
+    h: 504,
+    lit: {},
+    moved: {
+      i: 0.0666666667
+    },
+    off: [],
+    rate: "温度の変化は実際の 10 倍の速さ",
+    texts: {
+      amp: "66.7 mA",
+      deg: "88 ℃",
+      pw: "0.667 W",
+      src: "10.0 V"
+    },
+    turn: {
+      needle: 0.778095238
+    },
+    volts: {
+      gnd: 0,
+      vcc: 10
+    }
+  }
+]
+
+## led
+ops 407  steps 716282aa9dcf  all d1b4d70f2041
+  lineTo×198 beginPath×24 lineWidth=×22 stroke×22 strokeStyle=×22 lineJoin=×20 fillStyle=×19 fillText×17 font=×17 textAlign=×17 textBaseline=×17 arc×2 clip×2 fill×2 rect×2 restore×2 save×2
+return [
+  {
+    charts: ["抵抗値と LED の電流"],
+    h: 430,
+    lit: {
+      led: 0.545186268
+    },
+    moved: {
+      i: 0.0498820814
+    },
+    off: [],
+    rate: "",
+    texts: {
+      amp: "9.35 mA"
+    },
+    turn: {},
+    volts: {
+      gnd: 0,
+      out: 1.91354621,
+      vcc: 5
+    }
+  },
+  {
+    charts: ["抵抗値と LED の電流"],
+    h: 300,
+    lit: {
+      led: 0.545186268
+    },
+    moved: {
+      i: 0.0498820814
+    },
+    off: [],
+    rate: "",
+    texts: {
+      amp: "9.35 mA"
+    },
+    turn: {},
+    volts: {
+      gnd: 0,
+      out: 1.91354621,
+      vcc: 5
+    }
+  }
+]
+
+## divide
+ops 443  steps 8325b190fc1e  all 110cb72caa56
+  lineTo×202 beginPath×26 lineWidth=×26 strokeStyle=×26 lineJoin=×24 stroke×24 fillStyle=×21 fillText×19 font=×19 textAlign=×19 textBaseline=×19 setLineDash×4 arc×2 clip×2 fill×2 rect×2 restore×2 save×2 strokeText×2
+return [
+  {
+    charts: ["R2 と入力の電圧"],
+    h: 430,
+    lit: {},
+    moved: {
+      i: 0.00242424242
+    },
+    off: [],
+    rate: "",
+    texts: {
+      out: "4.55 V"
+    },
+    turn: {},
+    volts: {
+      gnd: 0,
+      out: 4.54545455,
+      vcc: 5
+    }
+  },
+  {
+    charts: ["R2 と入力の電圧"],
+    h: 300,
+    lit: {},
+    moved: {
+      i: 0.00242424242
+    },
+    off: [],
+    rate: "",
+    texts: {
+      out: "4.55 V"
+    },
+    turn: {},
+    volts: {
+      gnd: 0,
+      out: 4.54545455,
+      vcc: 5
+    }
+  }
+]
+
+## pull
+ops 810  steps 7c448d1a7c39  all 5aec8ddb8e67
+  lineTo×650 beginPath×22 lineJoin=×20 lineWidth=×20 stroke×20 strokeStyle=×20 fillStyle=×10 fillText×10 font=×10 textAlign=×10 textBaseline=×10 clip×2 rect×2 restore×2 save×2
+return [
+  {
+    charts: ["入力の電圧"],
+    h: 430,
+    lit: {},
+    moved: {
+      i: null
+    },
+    off: [],
+    rate: "",
+    texts: {
+      hl: "H",
+      out: "5.0 V"
+    },
+    turn: {},
+    volts: {
+      gnd: 0,
+      out: 5,
+      vcc: 5
+    }
+  },
+  {
+    charts: ["入力の電圧"],
+    h: 300,
+    lit: {},
+    moved: {
+      i: null
+    },
+    off: [],
+    rate: "",
+    texts: {
+      hl: "H",
+      out: "5.0 V"
+    },
+    turn: {},
+    volts: {
+      gnd: 0,
+      out: 5,
+      vcc: 5
+    }
+  }
+]
+
+## open
+ops 810  steps 7c448d1a7c39  all da77cbe2cda4
+  lineTo×650 beginPath×22 lineJoin=×20 lineWidth=×20 stroke×20 strokeStyle=×20 fillStyle=×10 fillText×10 font=×10 textAlign=×10 textBaseline=×10 clip×2 rect×2 restore×2 save×2
+return [
+  {
+    charts: ["入力の電圧"],
+    h: 430,
+    lit: {},
+    moved: {
+      i: null
+    },
+    off: [],
+    rate: "",
+    texts: {
+      hl: "不定",
+      out: "不定"
+    },
+    turn: {},
+    volts: {
+      gnd: 0,
+      out: 2.19174853,
+      vcc: 5
+    }
+  },
+  {
+    charts: ["入力の電圧"],
+    h: 300,
+    lit: {},
+    moved: {
+      i: null
+    },
+    off: [],
+    rate: "",
+    texts: {
+      hl: "不定",
+      out: "不定"
+    },
+    turn: {},
+    volts: {
+      gnd: 0,
+      out: 2.19174853,
+      vcc: 5
+    }
+  }
+]
+
+## shunt
+ops 455  steps 81f4a19a81a9  all c6192d4eba91
+  lineTo×206 beginPath×28 lineWidth=×26 stroke×26 strokeStyle=×26 lineJoin=×24 fillStyle=×23 fillText×21 font=×21 textAlign=×21 textBaseline=×21 arc×2 clip×2 fill×2 rect×2 restore×2 save×2
+return [
+  {
+    charts: ["電流と両端の電圧"],
+    h: 430,
+    lit: {
+      f0: 0.8,
+      f0-glass: 0.55,
+      f1: 0.8,
+      f1-glass: 0.55,
+      f2: 0.8,
+      f2-glass: 0.55
+    },
+    moved: {
+      b0: 1.5503876,
+      b1: 1.5503876,
+      b2: 1.5503876,
+      i: 4.65116279,
+      s0: 3.10077519,
+      s1: 1.5503876
+    },
+    off: [],
+    rate: "",
+    texts: {
+      amp: "電流 0.87 A",
+      mv: "174.4 mV"
+    },
+    turn: {},
+    volts: {
+      gnd: 0,
+      out: 4.8255814,
+      vcc: 5
+    }
+  },
+  {
+    charts: ["電流と両端の電圧"],
+    h: 300,
+    lit: {
+      f0: 0.8,
+      f0-glass: 0.55,
+      f1: 0.8,
+      f1-glass: 0.55,
+      f2: 0.8,
+      f2-glass: 0.55
+    },
+    moved: {
+      b0: 1.5503876,
+      b1: 1.5503876,
+      b2: 1.5503876,
+      i: 4.65116279,
+      s0: 3.10077519,
+      s1: 1.5503876
+    },
+    off: [],
+    rate: "",
+    texts: {
+      amp: "電流 0.87 A",
+      mv: "174.4 mV"
+    },
+    turn: {},
+    volts: {
+      gnd: 0,
+      out: 4.8255814,
+      vcc: 5
+    }
+  }
+]
+
+## volume
+ops 1410  steps fc3b594a49af  all 7346ef28bf51
+  lineTo×1260 beginPath×22 lineJoin=×20 lineWidth=×20 stroke×20 strokeStyle=×20 fillStyle=×8 fillText×8 font=×8 textAlign=×8 textBaseline=×8 clip×2 rect×2 restore×2 save×2
+return [
+  {
+    charts: ["音の信号"],
+    h: 430,
+    lit: {},
+    moved: {
+      i: 0.0000716532747
+    },
+    off: [],
+    rate: "信号の変化は実際の 1/1000 の速さ",
+    texts: {
+      out: "−0.8 V",
+      src: "−1.3 V"
+    },
+    turn: {},
+    volts: {
+      gnd: 0,
+      out: -0.784715982,
+      vcc: -1.30785997
+    }
+  },
+  {
+    charts: ["音の信号"],
+    h: 300,
+    lit: {},
+    moved: {
+      i: 0.0000716532747
+    },
+    off: [],
+    rate: "信号の変化は実際の 1/1000 の速さ",
+    texts: {
+      out: "−0.8 V",
+      src: "−1.3 V"
+    },
+    turn: {},
+    volts: {
+      gnd: 0,
+      out: -0.784715982,
+      vcc: -1.30785997
+    }
+  }
+]
+
+## ntc
+ops 364  steps 635acfb23168  all 6d3b3b0fd8ce
+  lineTo×190 beginPath×20 lineWidth=×18 stroke×18 strokeStyle=×18 fillStyle=×16 lineJoin=×16 fillText×14 font=×14 textAlign=×14 textBaseline=×14 arc×2 clip×2 fill×2 rect×2 restore×2 save×2
+return [
+  {
+    charts: ["温度と入力の電圧"],
+    h: 430,
+    lit: {},
+    moved: {
+      i: 0.00205430773
+    },
+    off: [],
+    rate: "",
+    texts: {
+      deg: "60 ℃",
+      out: "1.15 V",
+      rt: "2.98 kΩ"
+    },
+    turn: {},
+    volts: {
+      gnd: 0,
+      out: 1.14817301,
+      vcc: 5
+    }
+  },
+  {
+    charts: ["温度と入力の電圧"],
+    h: 300,
+    lit: {},
+    moved: {
+      i: 0.00205430773
+    },
+    off: [],
+    rate: "",
+    texts: {
+      deg: "60 ℃",
+      out: "1.15 V",
+      rt: "2.98 kΩ"
+    },
+    turn: {},
+    volts: {
+      gnd: 0,
+      out: 1.14817301,
+      vcc: 5
+    }
+  }
+]
+
+## real-c
+ops 48  steps 8e3fa6e4f9ad  all a92e8b70e393
+  beginPath×12 arc×6 fill×6 lineTo×6 moveTo×6 stroke×6 fillStyle=×2 lineWidth=×2 strokeStyle=×2
+return [
+  {
+    charts: [],
+    h: 420,
+    lit: {},
+    moved: {
+      i: 0
+    },
+    off: [],
+    rate: "",
+    texts: {},
+    turn: {},
+    volts: {
+      gnd: 0,
+      vcc: 5
+    }
+  },
+  {
+    charts: [],
+    h: 360,
+    lit: {},
+    moved: {
+      i: 0
+    },
+    off: [],
+    rate: "",
+    texts: {},
+    turn: {},
+    volts: {
+      gnd: 0,
+      vcc: 5
+    }
+  }
+]
+
+## real-m
+ops 48  steps 8e3fa6e4f9ad  all 914e02d91691
+  beginPath×12 arc×6 fill×6 lineTo×6 moveTo×6 stroke×6 fillStyle=×2 lineWidth=×2 strokeStyle=×2
+return [
+  {
+    charts: [],
+    h: 420,
+    lit: {},
+    moved: {
+      i: 0
+    },
+    off: [],
+    rate: "",
+    texts: {},
+    turn: {},
+    volts: {
+      gnd: 0,
+      vcc: 5
+    }
+  },
+  {
+    charts: [],
+    h: 360,
+    lit: {},
+    moved: {
+      i: 0
+    },
+    off: [],
+    rate: "",
+    texts: {},
+    turn: {},
+    volts: {
+      gnd: 0,
+      vcc: 5
+    }
+  }
+]
+
+## real-w
+ops 48  steps 8e3fa6e4f9ad  all c19967821318
+  beginPath×12 arc×6 fill×6 lineTo×6 moveTo×6 stroke×6 fillStyle=×2 lineWidth=×2 strokeStyle=×2
+return [
+  {
+    charts: [],
+    h: 420,
+    lit: {},
+    moved: {
+      i: 0
+    },
+    off: [],
+    rate: "",
+    texts: {},
+    turn: {},
+    volts: {
+      gnd: 0,
+      vcc: 5
+    }
+  },
+  {
+    charts: [],
+    h: 360,
+    lit: {},
+    moved: {
+      i: 0
+    },
+    off: [],
+    rate: "",
+    texts: {},
+    turn: {},
+    volts: {
+      gnd: 0,
+      vcc: 5
+    }
+  }
+]
+
+## real-ce
+ops 34  steps 2d6e36aea600  all a3b4b79c39a6
+  beginPath×8 arc×4 fill×4 lineTo×4 moveTo×4 stroke×4 fillStyle=×2 lineWidth=×2 strokeStyle=×2
+return [
+  {
+    charts: [],
+    h: 420,
+    lit: {},
+    moved: {
+      i: 0
+    },
+    off: [],
+    rate: "",
+    texts: {},
+    turn: {},
+    volts: {
+      gnd: 0,
+      vcc: 5
+    }
+  },
+  {
+    charts: [],
+    h: 360,
+    lit: {},
+    moved: {
+      i: 0
+    },
+    off: [],
+    rate: "",
+    texts: {},
+    turn: {},
+    volts: {
+      gnd: 0,
+      vcc: 5
+    }
+  }
+]
+
+## real-ch
+ops 48  steps 8e3fa6e4f9ad  all 0b68d873a39a
+  beginPath×12 arc×6 fill×6 lineTo×6 moveTo×6 stroke×6 fillStyle=×2 lineWidth=×2 strokeStyle=×2
+return [
+  {
+    charts: [],
+    h: 420,
+    lit: {},
+    moved: {
+      i: 0
+    },
+    off: [],
+    rate: "",
+    texts: {},
+    turn: {},
+    volts: {
+      gnd: 0,
+      vcc: 5
+    }
+  },
+  {
+    charts: [],
+    h: 360,
+    lit: {},
+    moved: {
+      i: 0
+    },
+    off: [],
+    rate: "",
+    texts: {},
+    turn: {},
+    volts: {
+      gnd: 0,
+      vcc: 5
+    }
+  }
+]
+
+## real-vr
+ops 34  steps 2d6e36aea600  all dde6f5f60970
+  beginPath×8 arc×4 fill×4 lineTo×4 moveTo×4 stroke×4 fillStyle=×2 lineWidth=×2 strokeStyle=×2
+return [
+  {
+    charts: [],
+    h: 420,
+    lit: {},
+    moved: {
+      i: 0
+    },
+    off: [],
+    rate: "",
+    texts: {},
+    turn: {},
+    volts: {
+      gnd: 0,
+      vcc: 5
+    }
+  },
+  {
+    charts: [],
+    h: 360,
+    lit: {},
+    moved: {
+      i: 0
+    },
+    off: [],
+    rate: "",
+    texts: {},
+    turn: {},
+    volts: {
+      gnd: 0,
+      vcc: 5
+    }
+  }
+]

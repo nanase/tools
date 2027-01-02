@@ -36,6 +36,8 @@ function sprite(key: string, size: number, draw: (g: G) => void): HTMLCanvasElem
   g.translate(size, size);
   draw(g);
   cache.set(key, cv);
+  /* GPU の描画が止まると絵が消えるので、次に使うときに描き直す */
+  cv.addEventListener('contextlost', () => cache.delete(key));
   return cv;
 }
 const put = (g: G, cv: HTMLCanvasElement, x: number, y: number, size: number): void =>

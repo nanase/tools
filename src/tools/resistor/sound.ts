@@ -7,7 +7,7 @@ import { MasterOut } from '@lib/audio/master-out';
 
 /** 鳴らし始め・止め・つまみの動きの速さ [s] と、音量 [dB]。つまみが 100 % のときに −26 LUFS になる */
 const FADE = 0.02,
-  VOLUME = -3;
+  VOLUME = -14;
 
 export class Sound {
   on = false;

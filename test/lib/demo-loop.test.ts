@@ -4,7 +4,9 @@ import { loop } from '../../src/lib/audio/demo-loop';
 /** 8 分音符ごとの二乗平均の平方根 */
 function beats(d: Float32Array): number[] {
   const n = d.length / 8;
-  return Array.from({ length: 8 }, (_, k) => Math.sqrt(d.subarray(k * n, (k + 1) * n).reduce((s, v) => s + v * v, 0) / n));
+  return Array.from({ length: 8 }, (_, k) =>
+    Math.sqrt(d.subarray(k * n, (k + 1) * n).reduce((s, v) => s + v * v, 0) / n),
+  );
 }
 
 describe('試聴の繰り返し', () => {
