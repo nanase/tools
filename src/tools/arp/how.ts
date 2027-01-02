@@ -59,7 +59,7 @@ const lan = (only?: number): string =>
 const PR: Pick<Frame, 'dst' | 'tpa'> = { dst: HOSTS.pr.mac, tpa: HOSTS.pr.ip };
 const TAIL = `…${PR.dst.slice(-5)}`;
 
-/* 1: IP アドレスは分かっていて、宛先 MAC が空いている */
+/* 1: IP アドレスは分かっていて、宛先 MAC はまだ分からない */
 const blank = (): string =>
   pc(20, 42) +
   text(20, 62, HOSTS.pc.name) +
@@ -81,7 +81,7 @@ const asking = (): string =>
     'req',
     text(6, 16, `${PR.tpa} は？`, 'arq-h-c arq-h-b', 'start') +
       `<g class="arq-k-out" style="--how-e:linear(0,0 32%,1 32%,1)">${fly(58, 43, -26, 0, 4, 32)}</g>` +
-      Y.map((y) => fly(92, 43 + ((y - 43) * 20) / 34, -20, ((43 - y) * 20) / 34, 32, 60)).join(''),
+      Y.map((y) => fly(96, 43 + ((y - 43) * 24) / 34, -24, ((43 - y) * 24) / 34, 32, 60)).join(''),
   );
 
 /* 3: プリンタだけが応答する */
@@ -137,7 +137,6 @@ const outside = (): string => {
 /* 6: スイッチは宛先のポートだけに送る */
 const ports = (): string =>
   lan(0) +
-  text(97, 20, '2', 'arq-h-b') +
   tone(
     'data',
     arrow(34, 39, 57, 39, 6, 24) +
@@ -151,18 +150,18 @@ const fig = (label: string, body: string): string =>
 export const STEPS: readonly HowStep[] = [
   {
     h: '宛先 MAC が必要になる',
-    fig: fig('パソコンが送るデータに宛先 IP の 192.0.2.20 は入っているが、宛先 MAC が空いている図', blank()),
+    fig: fig('パソコンが送るデータに宛先 IP の 192.0.2.20 は入っているが、宛先 MAC はまだ分からない図', blank()),
     p: '同じネットワーク内では宛先を MAC アドレスで指定するので、IP アドレスだけではデータを送信できません。',
     anim: 4,
   },
   {
     h: '全員に問い合わせる',
     fig: fig('パソコンの ARP リクエストがスイッチで分かれ、プリンタ・テレビ・NAS に届く図', asking()),
-    p: '送信元は IP アドレスを書いた ARP リクエストをネットワーク内の全員に送信します。',
+    p: '送信元は調べたい IP アドレスを書いた ARP リクエストをネットワーク内の全員に送信します。',
     anim: 4.5,
   },
   {
-    h: '本人だけが応答する',
+    h: '1 台だけが応答する',
     fig: fig('プリンタだけが自分の MAC アドレスをパソコンに返す図', answer()),
     p: 'その IP アドレスの機器だけが自分の MAC アドレスを ARP リプライで返します。',
     anim: 4.5,

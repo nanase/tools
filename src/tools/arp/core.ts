@@ -237,6 +237,7 @@ export class World {
     const d: Frame = { tone: 'data', dst: rec.mac, src: this.macOf(from), spa: me.ip, tpa: you.ip },
       hit = others.find((i) => this.macOf(i) === d.dst);
     this.sw.set(d.src, from);
+    /* ARP テーブルにある機器は一度はフレームを送っているので、スイッチのテーブルにも必ずある */
     if (!hit) {
       /* 宛先がスイッチのテーブルにないので、送信元を除く全ポートに送られる */
       add('data', 2.2, 'ARP テーブルにある MAC アドレス宛てにデータを送信します。', { frame: d, from, to: others });

@@ -8,7 +8,7 @@
 
 | 値・動作 | 出典 |
 | --- | --- |
-| フレームの項目、全員への問い合わせと本人だけの応答、受け取った側が送信元を保存する順序 | RFC 826 の Packet Generation と Packet Reception |
+| フレームの項目、全員への問い合わせと本人だけの応答、受け取った側が送信元のアドレスを保存する順序 | RFC 826 の Packet Generation と Packet Reception |
 | 同じネットワークかの判断 | RFC 1122 の 3.3.1.1 |
 | EtherType の 0x0806 と 0x0800 | IANA の IEEE 802 Numbers |
 | 問い合わせの回数 3 回と間隔 1 秒 | Linux の arp(7) の `mcast_solicit` と `retrans_time_ms` の既定値 |

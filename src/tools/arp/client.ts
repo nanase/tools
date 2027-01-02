@@ -101,7 +101,10 @@ function draw(): void {
     e.classList.toggle('arq-me', id === src);
     e.classList.toggle('arq-off', !w.on(id));
     e.classList.toggle('arq-hit', done && id === plan?.to);
-    if (id !== 'rt') e.setAttribute('aria-disabled', String(id === src));
+    if (id !== 'rt') {
+      e.setAttribute('aria-disabled', String(id === src));
+      e.setAttribute('tabindex', id === src ? '-1' : '0');
+    }
   }
   for (const e of $$<SVGGElement>('.arq-tag', box)) e.classList.toggle('arq-off', !w.on(e.dataset.n as Id));
   for (const b of dests) {

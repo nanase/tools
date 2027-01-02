@@ -164,6 +164,23 @@ describe('テーブル', () => {
   });
 });
 
+describe('2 つのテーブルの関係', () => {
+  it('ARP テーブルにある機器は、スイッチのテーブルにも必ずある', () => {
+    for (const { v } of SCENES) {
+      const w = scene(v);
+      for (const a of SOURCES)
+        for (const b of TARGETS) {
+          if (a === b) continue;
+          w.send(a, b);
+          w.now += 7;
+          for (const i of LAN)
+            for (const r of w.live(i).values())
+              if (LAN.some((x) => w.macOf(x) === r.mac)) expect(w.sw.has(r.mac)).toBe(true);
+        }
+    }
+  });
+});
+
 describe('プリンタを交換', () => {
   it('交換前の MAC アドレスが残り 45 秒で入っている', () => {
     const w = scene('swap');

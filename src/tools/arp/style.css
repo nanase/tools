@@ -1,6 +1,6 @@
 /* ARP。色は 3 つで、req は ARP リクエスト、rep は ARP リプライ、data はデータ */
-.tgrid{--arq-req:#1f63c4;--arq-rep:#1c7d49;--arq-data:#7a4bb8}
-@media (--dark){.tgrid{--arq-req:#79aeff;--arq-rep:#6bd394;--arq-data:#c39bf5}}
+.arq-root{--arq-req:#1f63c4;--arq-rep:#1c7d49;--arq-data:#7a4bb8}
+@media (--dark){.arq-root{--arq-req:#79aeff;--arq-rep:#6bd394;--arq-data:#c39bf5}}
 
 /* 図。広い画面ではテーブルと説明を図の右に重ね、狭い画面では図・説明・操作・再生バー・テーブルの順に並べる。642px に左右の余白を足した幅が client.ts の NARROW_W */
 .arq-fig{padding-inline:var(--pnl-x);container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr)}
