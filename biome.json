@@ -19,7 +19,8 @@
       "!public/jupiter/*.json",
       "!public/saturn/*.json",
       "!public/proper-motion/*.json",
-      "!public/route-finding/*.json"
+      "!public/route-finding/*.json",
+      "!public/piano-history/**/*.js"
     ]
   },
   "formatter": {

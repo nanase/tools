@@ -1,0 +1,143 @@
+---
+/** バージョンごとの図。値は figs.json（固めたバージョンの計算と、Iowa 大学の録音から作ったもの） */
+import { acoustics, roomOf } from '@lib/audio/reverb';
+import F from './figs.json';
+
+interface Props {
+  id: 'decay' | 'felt' | 'beat' | 'spec' | 'board' | 'dist';
+}
+const { id } = Astro.props;
+const n1 = (v: number) => Math.round(v * 10) / 10;
+const line = (a: readonly number[], x: (i: number) => number, y: (v: number) => number) =>
+  a.map((v, i) => `${i ? 'L' : 'M'}${n1(x(i))} ${n1(y(v))}`).join('');
+
+/* 減り方: 0〜8 秒、0〜−45 dB */
+const dx = (t: number) => 34 + t * 37,
+  dy = (d: number) => 12 - d * 3.3,
+  fit = ([a, b]: readonly number[], t0: number, t1: number) =>
+    `M${n1(dx(t0))} ${n1(dy(a * t0 + b))}L${n1(dx(t1))} ${n1(dy(a * t1 + b))}`;
+/* 倍音: 0〜−60 dB */
+const hx = (i: number) => 38 + i * 18.6,
+  hy = (d: number) => 14 + Math.min(60, -d) * 2.1;
+/* うなりの速さ: 8〜20 倍音、0〜1.2 回/秒 */
+const rx = (i: number) => 48 + i * 23,
+  ry = (v: number) => 166 - v * 118;
+/* スペクトル: 1 段 0〜−60 dB */
+const SP = [
+  { k: 'v3', t: '12/2（前のバージョン）' },
+  { k: 'v4', t: '12/23（このバージョン）' },
+  { k: 'rec', t: '実物の録音' },
+] as const;
+const sy = (d: number) => 74 - (Math.max(-58, d) + 58) * 0.93;
+/* 響板 */
+const bx = (f: number) => 8 + ((f - 50) / 550) * 324;
+/* 聴く位置: 直接届く音と部屋の響きのエネルギーの割合 */
+const rc = acoustics(roomOf('small')).rc,
+  DI = [
+    { m: 8, t: '10/7・10/13' },
+    { m: 4.5, t: '12/2〜1/1' },
+    { m: 2.5, t: '1/2' },
+  ].map((d) => ({ ...d, wet: d.m ** 2 / (rc ** 2 + d.m ** 2) })),
+  px = (m: number) => 62 + m * 32;
+---
+{id === 'decay' && (
+  <figure class="ph-f">
+    <figcaption>C4 を打ったあとの音の大きさ</figcaption>
+    <svg viewBox="0 0 340 186" role="img" aria-label="初めの約 2 秒は 1 秒に 11 dB ずつ速く弱まり、そのあとは 1 秒に 3 dB ずつゆっくり弱まる">
+      {[0, -10, -20, -30, -40].map((d) => <><path class="ph-gr" d={`M34 ${n1(dy(d))}H330`} /><text x="29" y={n1(dy(d) + 4)} text-anchor="end">{d ? `−${-d}` : '0 dB'}</text></>)}
+      {[0, 2, 4, 6, 8].map((t) => <text x={dx(t)} y="178" text-anchor="middle">{t ? t : '0 秒'}</text>)}
+      <path class="ph-dash" d={fit(F.decay.early, 0, 3.4)} /><path class="ph-dash" d={fit(F.decay.late, 0.6, 8)} />
+      <path class="ph-l1" d={line(F.decay.db, (i) => dx(i / 10 + 0.05), dy)} />
+      <text class="ph-tx" x="96" y="40">速く弱まる</text><text class="ph-tx" x="196" y="73">ゆっくり弱まる</text>
+    </svg>
+    <p class="ph-c">0 dB は打った直後の大きさ、点線は弱まる速さの目安</p>
+  </figure>
+)}
+{id === 'felt' && (
+  <figure class="ph-f">
+    <figcaption>A3 をふつうの強さで弾いたときの倍音の強さ</figcaption>
+    <p class="ph-k"><span class="ph-k0">10/7（前のバージョン）</span><span class="ph-k1">10/13（このバージョン）</span></p>
+    <svg viewBox="0 0 340 176" role="img" aria-label="基音の強さはほぼ同じで、高い倍音ほど 10 月 13 日のバージョンのほうが弱い">
+      {[0, -20, -40, -60].map((d) => <><path class="ph-gr" d={`M32 ${n1(hy(d))}H334`} /><text x="28" y={n1(hy(d) + 4)} text-anchor="end">{d ? `−${-d}` : '0 dB'}</text></>)}
+      {F.felt.v1.map((a, i) => <><rect class="ph-b0" x={n1(hx(i))} y={n1(hy(a))} width="6.4" height={n1(hy(-60) - hy(a))} /><rect class="ph-b1" x={n1(hx(i) + 7)} y={n1(hy(F.felt.v2[i]))} width="6.4" height={n1(hy(-60) - hy(F.felt.v2[i]))} /></>)}
+      <text x="32" y="156">基音</text><text x="334" y="156" text-anchor="end">16 倍の高さ</text>
+      <path class="ph-ar" d="M68 152H254m-5-4l5 4-5 4" /><text class="ph-tx" x="161" y="171" text-anchor="middle">高い倍音</text>
+    </svg>
+    <p class="ph-c">0 dB はいちばん強い倍音の大きさ</p>
+  </figure>
+)}
+{id === 'beat' && (
+  <figure class="ph-f">
+    <figcaption>F2 を強く打ったときの倍音ごとのうなりの速さ</figcaption>
+    <p class="ph-k"><span class="ph-k0">10/13（前のバージョン）</span><span class="ph-k1">12/2（このバージョン）</span></p>
+    <svg viewBox="0 0 340 196" role="img" aria-label="前のバージョンは高い倍音ほど一直線に速くなり、このバージョンは 1 秒に約 0.5 回で頭打ちになる">
+      <text x="4" y="11">1 秒あたりの回数</text>
+      {[0, 0.4, 0.8, 1.2].map((v) => <><path class="ph-gr" d={`M32 ${n1(ry(v))}H334`} /><text x="27" y={n1(ry(v) + 4)} text-anchor="end">{v}</text></>)}
+      <path class="ph-l0" d={line(F.beat.v2, rx, ry)} /><path class="ph-l1" d={line(F.beat.v3, rx, ry)} />
+      {F.beat.v2.map((v, i) => <circle class="ph-b0" cx={n1(rx(i))} cy={n1(ry(v))} r="3.4" />)}
+      {F.beat.v3.map((v, i) => <circle class="ph-b1" cx={n1(rx(i))} cy={n1(ry(v))} r="3.4" />)}
+      <text class="ph-tx" x="196" y="50" text-anchor="end">高い倍音ほど速い</text><text class="ph-tx" x="326" y="140" text-anchor="end">規則がくずれた</text>
+      <text x="44" y="188">8 倍音</text><text x="334" y="188" text-anchor="end">20 倍音</text>
+      <path class="ph-ar" d="M92 184H282m-5-4l5 4-5 4" />
+    </svg>
+  </figure>
+)}
+{id === 'spec' && (
+  <figure class="ph-f">
+    <figcaption>C2 を強く打ったときの倍音とその間の音</figcaption>
+    <svg viewBox="0 0 340 306" role="img" aria-label="前のバージョンは倍音だけで、このバージョンと実物の録音には倍音の間にも細い音がある">
+      {SP.map((s, i) => (
+        <g transform={`translate(0 ${i * 97})`}>
+          <text class="ph-tx" x="2" y="14">{s.t}</text>
+          <path class={s.k === 'v4' ? 'ph-a1' : 'ph-a0'} d={`M2 88${F.spec[s.k].map((v, j) => `L${n1(2 + j * 1.053)} ${n1(sy(v) + 14)}`).join('')}L338 88Z`} />
+          <path class="ph-gr" d="M2 88H338" />
+        </g>
+      ))}
+      <text x="2" y="302">1.18 kHz</text><text x="338" y="302" text-anchor="end">1.58 kHz</text>
+    </svg>
+    <p class="ph-c">高い山が倍音、その間の低い山が加えた音（ファントム部分音）。録音は <a href="https://theremin.music.uiowa.edu/MISpiano.html">Iowa 大学の Steinway B</a></p>
+  </figure>
+)}
+{id === 'board' && (
+  <figure class="ph-f">
+    <figcaption>響板が揺れやすい音の高さ</figcaption>
+    <svg viewBox="0 0 340 274" role="img" aria-label="前のバージョンは乱数で決めた高さだけで、このバージョンは高さごとに板の揺れ方がある">
+      <text class="ph-tx" x="8" y="13">12/23（前のバージョン）: 乱数で決めた</text>
+      <path class="ph-k0" d={F.board.old.map((f) => `M${n1(bx(f))} 20v18`).join('')} /><path class="ph-gr" d="M8 38H332" /><text x="332" y="13" text-anchor="end">50〜600 Hz</text>
+      <text class="ph-tx" x="8" y="62">1/1（このバージョン）: 板の形から計算した</text>
+      <path class="ph-k1" d={F.board.new.map((f) => `M${n1(bx(f))} 69v18`).join('')} /><path class="ph-gr" d="M8 87H332" />
+      {F.board.modes.map((m, i) => {
+        const x = 10 + i * 113,
+          s = 0.72;
+        return (
+          <>
+            <path class="ph-ld" d={`M${n1(bx(m.f))} 88V94L${x + 32} 108V114`} />
+            <g transform={`translate(${x} 116) scale(${s})`}>
+              <path class="ph-bo" d={F.board.out} />
+              <path class="ph-p1" d={m.d[0]} /><path class="ph-p1" d={m.d[1]} /><path class="ph-p1" d={m.d[2]} /><path class="ph-m1" d={m.d[3]} /><path class="ph-m1" d={m.d[4]} /><path class="ph-m1" d={m.d[5]} />
+              <path class="ph-bl" d={F.board.out} />
+            </g>
+            <text class="ph-tx" x={x + 62} y="134">{m.f} Hz</text>
+          </>
+        );
+      })}
+    </svg>
+    <p class="ph-c">線 1 本が揺れやすい高さ 1 つ。板の形から計算すると本数は半分になった。下はコンサートグランドの響板を上から見た形で、青と緑は逆向きに揺れる部分</p>
+  </figure>
+)}
+{id === 'dist' && (
+  <figure class="ph-f">
+    <figcaption>聴く位置と音の割合（小ホール）</figcaption>
+    <p class="ph-k"><span class="ph-k1">ピアノから直接届く音</span><span class="ph-k0">部屋の響き</span></p>
+    <svg viewBox="0 0 340 234" role="img" aria-label="直接届く音の割合は、8 m で 15 %、4.5 m で 37 %、2.5 m で 65 %">
+      <path class="ph-pf" d="M4 50V31h50c6 0 9 4 9 9v10zM9 50v17M36 50v17M57 50v17" /><path class="ph-pl" d="M7 30L46 8l9 3-8 19" />
+      <path class="ph-gr" d="M62 67H334" />
+      {DI.map((d) => <><g transform={`translate(${px(d.m)} 0)`}><circle class="ph-pe" cx="0" cy="30" r="5.5" /><path class="ph-pb" d="M0 38v15M0 53l-5 14M0 53l5 14M-7 46h14" /></g><text class="ph-tx" x={px(d.m)} y="84" text-anchor="middle">{d.m} m</text></>)}
+      {DI.map((d, i) => {
+        const y = 100 + i * 46,
+          w = 240 * (1 - d.wet);
+        return <><text class="ph-tx" x="4" y={y + 12}>{d.m} m</text><text x="4" y={y + 27}>{d.t}</text><rect class="ph-b1" x="94" y={y} width={n1(w - 1)} height="30" /><rect class="ph-b0" x={n1(94 + w + 1)} y={y} width={n1(240 - w - 1)} height="30" /><text class="ph-wh" x="99" y={y + 20}>{Math.round(100 * (1 - d.wet))} %</text></>;
+      })}
+    </svg>
+  </figure>
+)}

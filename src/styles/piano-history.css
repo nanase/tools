@@ -1,0 +1,99 @@
+/* 過去のピアノの音を弾くページ（src/pages/piano/versions.astro） */
+:root{--key-on:#d7262e}
+@media (--dark){:root{--key-on:#ff5a4f}.ph-kb .kk.w:not(.on){background:color-mix(in srgb,var(--surface) 84%,#fff)}}
+.ph-back{padding-top:10px}
+.ph-back a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding-right:12px;color:var(--ink-2);font-size:14px;text-decoration:none}
+.ph-back a:hover{color:var(--ink);text-decoration:underline}
+.ph-back svg{width:6px;height:10px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ph-back+.ttl{padding-top:0}
+.ph-back+.ttl h1{text-wrap:balance}
+@media (--pc){.ph-g{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.ph-g>:is(.ph-top,.a-src){grid-column:1/-1}}
+
+/* バージョン */
+.ph-v{display:flex;align-items:center;gap:8px 14px;margin-bottom:12px}
+.ph-v label,.ph-oct .ph-ol{flex:none;font-size:14px;font-weight:600}
+.ph-v .selnav>button:disabled svg{opacity:.4}
+.ph-v .selnav{flex:1 1 auto;max-width:460px}
+.ph-v .selnav>button{width:44px;height:44px}
+.ph-v .selbox select{height:44px;font-size:15px}
+/* 幅の狭い画面では、長い名前が切れないよう選択欄を下の段の幅いっぱいに置く */
+@media (--max-600){.ph-v{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 0}.ph-v .selnav{display:contents}.ph-v .selnav>button{border-radius:7px 0 0 7px}.ph-v .selnav>button:last-child{margin-left:-1px;border-radius:0 7px 7px 0}.ph-v .selnav>.selbox{grid-row:2;grid-column:1/-1;margin:0}.ph-v .selnav>.selbox select{border-radius:7px}}
+
+/* 鍵盤: --wn は見せる白鍵の数、--w0 は左端の白鍵の番号 */
+.ph-kb{--wn:15;--w0:16;--kw:calc(100% / var(--wn));overflow:hidden;border-block:1px solid var(--line-2)}
+.ph-kb .kb{height:clamp(150px,24vh,200px);margin:0}
+.ph-kb .kk{left:calc((var(--i) - var(--w0)) * var(--kw));width:var(--kw);border-top:0}
+.ph-kb .kk.b{left:calc((var(--i) - var(--w0) - .31) * var(--kw));width:calc(.62 * var(--kw));height:62%}
+/* octave-keyboard.css の 25 鍵の右端の線を、88 鍵では使わない */
+.ph-kb .kk.w[data-i="24"]{border-right-width:0}
+.ph-kb .kk.w.on{background:var(--key-on)}
+.ph-kb .kk.w.on span{color:#fff}
+.ph-kb .kk.b.on{background:var(--key-on)}
+.ph-kb .kk.cur{box-shadow:inset 0 0 0 3px var(--focus)}
+.ph-kb .kb:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.ph-oct .kb-oct button{width:48px;height:44px}
+.ph-g .kk.w span{bottom:7px;font-size:11px;color:var(--ink-2)}
+/* 見せている範囲の外にある鍵の名前 */
+.ph-kb .ph-out span{display:none}
+@media (--max-600){.ph-kb{--wn:8;--w0:23}}
+@media (--pc){.ph-kb{--wn:52;--w0:0}.ph-kb .kb{height:150px}.ph-oct{display:none}}
+
+/* 変えたことと考えたこと */
+.ph-top .more{margin-top:0;border-top:0}
+.ph-top:has(.more-b[hidden]){padding-bottom:0}
+.ph-top .more-h{min-height:48px;padding:0}
+.ph-top .more-b{padding:14px 0 2px}
+.ph-n{display:grid;gap:22px 44px;max-width:1120px;font-size:15px;line-height:1.85}
+.ph-n[hidden]{display:none}
+.ph-t{min-width:0;max-width:38em}
+.ph-t h3{margin:16px 0 2px;font-size:14px;font-weight:700;line-height:1.5;color:var(--ink)}
+.ph-t h3:first-child{margin-top:0}
+.ph-t p{margin:0;color:var(--ink-2)}
+@container (min-width:800px){.ph-n{grid-template-columns:minmax(0,1fr) minmax(0,440px);align-items:start}}
+
+/* 図: 色 1 はそのバージョン、色 0 は比べる相手 */
+.ph-f{--c1:#c9571a;--c2:#2f6fb5;--c3:#3a8f4d;--c0:#a3aba8;min-width:0;max-width:460px;margin:0}
+@media (--dark){.ph-f{--c1:#f08a4b;--c2:#6ea8ea;--c3:#7cc98a;--c0:#6d777d}}
+.ph-f figcaption{margin-bottom:8px;font-size:14px;font-weight:700;line-height:1.5;color:var(--ink)}
+.ph-f svg{display:block;width:100%;height:auto}
+.ph-f text{fill:var(--ink-2);font:11px var(--sans)}
+.ph-f .ph-tx{fill:var(--ink);font-size:12px;paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
+.ph-f .ph-wh{fill:#fff;font-size:12px;font-weight:700}
+@media (--dark){.ph-f .ph-wh{fill:#15191c}}
+.ph-f :is(.ph-gr,.ph-l0,.ph-l1,.ph-dash,.ph-ar,.ph-ld,.ph-k0,.ph-k1,.ph-bl,.ph-pb,.ph-pl){fill:none}
+.ph-f .ph-gr{stroke:var(--line);stroke-width:1}
+.ph-f .ph-l1{stroke:var(--c1);stroke-width:2.4;stroke-linejoin:round}
+.ph-f .ph-l0{stroke:var(--c0);stroke-width:2.4;stroke-linejoin:round}
+.ph-f .ph-dash{stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:4 4}
+.ph-f .ph-ar{stroke:var(--ink-3);stroke-width:1.2}
+.ph-f .ph-b0{fill:var(--c0)}.ph-f .ph-b1{fill:var(--c1)}
+.ph-f .ph-a0{fill:var(--c0)}.ph-f .ph-a1{fill:var(--c1)}
+.ph-f svg .ph-k0{stroke:var(--ink-3);stroke-width:1.3}.ph-f svg .ph-k1{stroke:var(--c1);stroke-width:1.5}
+.ph-f .ph-ld{stroke:var(--ink-3);stroke-width:1}
+.ph-f .ph-bo{fill:var(--inset)}.ph-f .ph-bl{stroke:var(--ink-3);stroke-width:1.6;stroke-linejoin:round}
+.ph-f .ph-p1{fill:var(--c3);fill-opacity:.3}.ph-f .ph-m1{fill:var(--c2);fill-opacity:.3}
+.ph-f .ph-pf{fill:var(--ink-3);stroke:var(--ink-3);stroke-width:3}
+.ph-f .ph-pl{stroke:var(--ink-3);stroke-width:2.4;stroke-linejoin:round}
+.ph-f .ph-pe{fill:var(--ink-2)}.ph-f .ph-pb{stroke:var(--ink-2);stroke-width:2.6;stroke-linecap:round}
+.ph-k{display:flex;flex-wrap:wrap;gap:2px 16px;margin:0 0 6px;font-size:12.5px;line-height:1.6;color:var(--ink-2)}
+.ph-k span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px;background:var(--c1)}
+.ph-k .ph-k0::before{background:var(--c0)}
+.ph-c{margin:8px 0 0;font-size:12.5px;line-height:1.7;color:var(--ink-3)}
+
+/* 演奏と音響。記号のある行がないので、記号の欄を空けない */
+.ph-g .prow{--sw:0px;column-gap:8px}
+.ph-g .tp{column-gap:14px}
+.ph-g .prow.ph-song{grid-template-columns:var(--sw) auto minmax(0,1fr);grid-template-areas:"sym name val"}
+.ph-g .selbox select{height:44px;font-size:14px}
+.ph-g .tp-ib{width:44px;height:44px}
+.ph-g .tp-trk{height:44px}
+.ph-g .tp-rail,.ph-g .tp-fill{top:19px}
+.ph-g .tp-th{top:14px}
+.ph-g .tp-tk{top:7px}
+.ph-g .chip{min-height:44px;padding-inline:14px}
+@media (--max-600){.ph-g .chip{padding-inline:9px}}
+.ph-g .c-val .seg button{height:44px}
+.ph-ro{min-height:44px;align-items:center}
+.ph-ro .pn{white-space:nowrap}
+.ph-ro .c-val{font-size:14px;text-align:right}
+.ph-g .a-src{font-size:14.5px}

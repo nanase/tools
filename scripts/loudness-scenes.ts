@@ -31,6 +31,7 @@ put(['piano', 'organ', 'guitar', 'violin', 'trumpet', 'fm-synth', 'electric-guit
   click: ['#tp-pp'],
   dur: 30,
 });
+put(['piano-versions'], { page: 'piano/versions', click: ['#tp-pp'], dur: 30 });
 put(['piano-action'], { click: ['#tp-pp'], dur: 20 });
 /* ヘッドレスでは開いたときに止まっていることがあるので、止まっていれば押す */
 put(['sort', 'list-queue-stack', 'binary-heap', 'b-tree', 'red-black-tree', 'dictionary', 'expression-parsing'], {
