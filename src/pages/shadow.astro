@@ -9,6 +9,7 @@ import ParamRow from '@components/ParamRow.astro';
 import PickMenu from '@components/PickMenu.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/shadow/style.css';
 import { AZ, BIAS, BULB, CASES, EL, FILTERS, KERN, RES, SUN } from '../tools/shadow/params';
 import { SCENES } from '../tools/shadow/scenes';
@@ -61,7 +62,7 @@ const PLACES = [
               <button type="button" data-v="home">元の向き</button>
             </div>
             <Busy id="shd-busy" text="読み込み中…" center />
-            <p class="shd-msg" id="shd-msg" role="status" hidden></p>
+            <p class="shd-msg gl-low" id="shd-msg" role="status" hidden {...glArt('shadow')}></p>
           </div>
         </div>
       </Panel>

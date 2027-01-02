@@ -7,6 +7,7 @@ import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/microphone/style.css';
 import Credits from '../tools/microphone/Credits.astro';
 import { STEPS } from '../tools/microphone/how';
@@ -74,7 +75,7 @@ import Theory from '../tools/microphone/Theory.astro';
           </div>
         </div>
         <Busy id="mph-busy" text="読み込み中…" center />
-        <p class="mph-msg" id="mph-msg" aria-live="polite" hidden></p>
+        <p class="mph-msg" id="mph-msg" aria-live="polite" hidden {...glArt('microphone')}></p>
       </div>
       <div class="mph-play">
         <LedToggle id="mph-on" label="再生" />

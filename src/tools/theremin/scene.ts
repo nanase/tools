@@ -1,6 +1,6 @@
 /** テルミンと両手の立体。長さは mm。x は演奏する人の右、y は上、z は演奏する人の側。原点は縦のアンテナの根元 */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
-import { onContextLoss, showGLNotice } from '@lib/gfx/context-loss';
+import { GL_PAUSED, onContextLoss, showGLNotice } from '@lib/gfx/context-loss';
 import { isUnsupportedGL } from '@lib/gfx/gl';
 import { ContextLostError } from '@lib/gfx/gl-program';
 import { RM } from '@lib/ui/motion';
@@ -107,7 +107,7 @@ export class Scene {
     onContextLoss(el.gl, {
       lost: () => {
         this.gl = null;
-        showGLNotice(el, 'GPU の描画が止まりました。復旧すると続きを表示します。');
+        showGLNotice(el, GL_PAUSED);
       },
       restored: () => void this.start(),
     });

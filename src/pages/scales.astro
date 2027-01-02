@@ -6,6 +6,7 @@ import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/scales/style.css';
 import { HOW } from '../tools/scales/how';
 import Picker from '../tools/scales/Picker.astro';
@@ -20,7 +21,7 @@ import { TUNES } from '../tools/scales/tunes';
   <div class="tgrid wsc-grid">
     <Panel hid="hd-fig" title="音の階段" class="wsc-fig" fixed><div class="wsc-main">
       <div class="wsc-top"><div class="wsc-stage" id="wsc-stage"><canvas id="wsc-gl" aria-hidden="true"></canvas><canvas id="wsc-over" aria-hidden="true"></canvas><div class="wsc-face" id="wsc-face" tabindex="0" role="img" aria-label="音階を階段で表した立体図。段の高さが音の高さで、玉が旋律のとおりに跳ねる。矢印キーで隣の段を鳴らす"></div>
-        <p class="wsc-now" id="wsc-now">{SCALES[0].name}</p><p class="wsc-busy" id="wsc-busy">準備中…</p><p class="wsc-busy" id="wsc-msg" role="status" hidden></p>
+        <p class="wsc-now" id="wsc-now">{SCALES[0].name}</p><p class="wsc-busy" id="wsc-busy">準備中…</p><p class="wsc-busy" id="wsc-msg" role="status" hidden {...glArt('scales')}></p>
       </div>
       <div class="wsc-tp">
         <button type="button" class="tp-pp" id="wsc-pp" aria-label="再生"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>

@@ -10,6 +10,7 @@ import ParamRow from '@components/ParamRow.astro';
 import PickMenu from '@components/PickMenu.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '@lib/street/colors.css';
 import '../tools/signal-intersection/style.css';
 import { STEPS } from '../tools/signal-intersection/how';
@@ -64,7 +65,7 @@ const ROWS = [...TIME_DEFS, WALK_DEF];
         <div class="sig-fig" id="sig-fig">
           <canvas id="sig-cv" tabindex="0" role="img" aria-label="斜め上から見た信号つき交差点。ドラッグか矢印キーで見る向きを変更"></canvas>
           <Busy id="sig-busy" text="計算中…" />
-          <p class="sig-msg" id="sig-msg" role="status" hidden></p>
+          <p class="sig-msg" id="sig-msg" role="status" hidden {...glArt('signal-intersection')}></p>
           {ARM_NAMES.map((n) => <div class="sig-lb sig-arm" hidden><i class="sig-dot"></i>{n}<span>待ち</span><b>0</b><span>台</span></div>)}
           <PickMenu id="sig-pre" class="sig-pre" label="交差点の例" text={`交差点：${first.name}`} items={PRESETS.map((p) => ({ v: p.id, name: p.name, note: p.note }))} value={first.id} />
           <div class="sig-sg" id="sig-sg">

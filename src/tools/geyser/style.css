@@ -12,6 +12,7 @@
 .gy-over{pointer-events:none}
 .gy-fig.nogl :is(.gy-cv,.gy-over,.gy-lb,.gy-hint){visibility:hidden}
 .gy-fig .busy-mark{top:14px;right:56px}
+.gy-fig.nogl{background:#35505f}
 .gy-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:60px 20px;color:#fff;font-size:14px;line-height:1.8;text-align:center}
 .gy-msg[hidden]{display:none}
 .gy-lb{position:absolute;left:0;top:0;padding:1px 7px;border-radius:4px;background:var(--gy-shade);color:var(--gy-ink);font-size:12px;line-height:18px;white-space:nowrap;opacity:0;pointer-events:none}

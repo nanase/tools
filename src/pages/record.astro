@@ -11,6 +11,7 @@ import Seg from '@components/Seg.astro';
 import Source from '@components/Source.astro';
 import Sources from '@components/Sources.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/record/style.css';
 import { CREDITS } from '@lib/radio/credits';
 import { STEPS } from '../tools/record/how';
@@ -45,7 +46,7 @@ const states = [
           <canvas id="rd-over" aria-hidden="true" hidden></canvas>
           <Busy id="rd-busy" text="読み込み中…" center />
           <Busy id="rd-press" text="溝を刻んでいます…" center hidden />
-          <p class="rd-msg" id="rd-msg" role="status" hidden></p>
+          <p class="rd-msg" id="rd-msg" role="status" hidden {...glArt('record')}></p>
           <div class="rd-zoom" role="group" aria-label="拡大と縮小">
             <button type="button" id="rd-in" aria-label="拡大" title="拡大"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg></button>
             <button type="button" id="rd-out" aria-label="縮小" title="縮小" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg></button>

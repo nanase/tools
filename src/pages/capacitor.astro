@@ -9,6 +9,7 @@ import PickMenu from '@components/PickMenu.astro';
 import Row from '@components/Row.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/capacitor/style.css';
 import { HOW } from '../tools/capacitor/how';
 import { CAPS, DEMO_ITEMS, INSIDE, OPEN, REAL_ITEMS } from '../tools/capacitor/params';
@@ -32,7 +33,7 @@ const playIcon =
           <figure class="cpc-one" id={`cpc-one${k}`} hidden={k === 1}>
             <figcaption>コンデンサ{has}</figcaption>
             <div class="cpc-fig">
-              <CircuitBoard id={`cpc-rig${k}`} label="回路図。配線の色は電圧、黄色い粒は電流"><p class="cpc-msg" hidden></p></CircuitBoard>
+              <CircuitBoard id={`cpc-rig${k}`} label="回路図。配線の色は電圧、黄色い粒は電流"><p class="cpc-msg" hidden {...glArt('capacitor')}></p></CircuitBoard>
               <canvas class="cpc-over" id={`cpc-cv${k}`} aria-hidden="true"></canvas>
             </div>
           </figure>

@@ -12,7 +12,7 @@
 :is(.cas-turn,#cas-cut,#cas-wave):focus-visible{outline:2px solid #80acee;outline-offset:-3px}
 .cas-stage.nogl :is(#cas-gl,#cas-link,.cas-turn){visibility:hidden}
 .cas-page.drop .cas-stage{outline:3px solid #ff9a4d;outline-offset:-3px}
-.cas-msg{position:absolute;left:14px;top:38%;width:calc(56% - 28px);margin:0;color:var(--vf-msg-ink);font-size:14px;text-align:center}
+.cas-msg{--gl-in:0 44% 118px 0;position:absolute;left:14px;top:38%;width:calc(56% - 28px);margin:0;color:var(--vf-msg-ink);font-size:14px;text-align:center}
 .cas-notes{position:absolute;left:12px;top:60px;max-width:calc(100% - 24px);pointer-events:none}
 .cas-notes p{margin:0;width:fit-content;padding:3px 9px;border-radius:6px;background:rgb(13 17 20/.72);font-size:15px;font-weight:700;line-height:1.5;word-break:auto-phrase}
 .cas-notes p:empty{display:none}
@@ -49,7 +49,8 @@
   .cas-stage{order:1;grid-template:204px 204px 112px/minmax(0,1fr)}
   #cas-cut{grid-area:2/1}
   #cas-wave{grid-area:3/1}
-  .cas-msg{top:90px;width:calc(100% - 28px)}
+  .cas-msg{--gl-in:0 0 auto;top:90px;width:calc(100% - 28px)}
+  .cas-msg.gl-note{height:204px}
   .cas-notes{left:8px;top:7px;max-width:calc(100% - 16px)}
   .cas-notes p{font-size:14px}
   .cas-back{left:auto;right:8px;top:160px;bottom:auto;height:36px}

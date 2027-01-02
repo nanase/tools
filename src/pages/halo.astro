@@ -10,6 +10,7 @@ import Row from '@components/Row.astro';
 import RowReset from '@components/RowReset.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/halo/style.css';
 import { FIG } from '../tools/halo/figure';
 import { AGE, CA, ELEV, EV, FOV, HC, P2, PYR, ROT, ROUGH, SIZE, TAU, TILT, W } from '../tools/halo/params';
@@ -54,7 +55,7 @@ const TABS = [
             <canvas id="hvc" tabindex="0" role="img" aria-label="計算した空"></canvas>
             <div class="hls" id="hls"><svg id="hls-g" aria-hidden="true"></svg></div>
             <FsButton id="hv-fs" />
-            <p class="hv-msg" id="hv-msg" hidden></p>
+            <p class="hv-msg" id="hv-msg" hidden {...glArt('halo')}></p>
             <Busy id="hv-busy" text="計算中…" center />
           </div>
         </Panel>

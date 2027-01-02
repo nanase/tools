@@ -1,5 +1,6 @@
 /** 水琴窟のページの初期化。条件・かめの形・しずくの進行・音・断面図をつなぐ */
-import { watchGL } from '@lib/gfx/context-loss';
+import { GL_LOST, watchGL } from '@lib/gfx/context-loss';
+import { glNote } from '@lib/gfx/gl-art';
 import { initToolPage } from '@lib/page/tool-page';
 import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
@@ -226,11 +227,12 @@ en.onHit = (h) => closeup?.land(h, en.t);
 const say = (text: string): void => {
   setText(msg, text);
   msg.hidden = false;
+  glNote(msg);
   stage.classList.add('sk-nogl');
 };
 const watch = watchGL(
   cv,
-  { lost: () => say('GPU の描画が止まりました。ページを読み込み直してください。'), text: say },
+  { lost: () => say(GL_LOST), text: say },
   {
     kept: () => false,
     stop: () => {

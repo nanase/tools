@@ -10,6 +10,7 @@ import Panel from '@components/Panel.astro';
 import PlanetSite from '@components/PlanetSite.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '@lib/planet/planet.css';
 import { SPEEDS } from '../tools/saturn/params';
 import Theory from '../tools/saturn/Theory.astro';
@@ -37,7 +38,7 @@ import Theory from '../tools/saturn/Theory.astro';
         <div class="pn-labs" id="labs" aria-hidden="true"></div>
         <div class="pn-lab" id="v-lab"></div>
         <div class="pn-lab pn-b" id="v-lab2"></div>
-        <p class="pn-vmsg" id="v-msg" hidden></p>
+        <p class="pn-vmsg pn-low" id="v-msg" hidden {...glArt('saturn')}></p>
         <Busy id="v-busy" text="読み込み中…" />
         <div class="pn-vctl" role="group" aria-label="表示の拡大・縮小"><button type="button" class="pn-vbtn" id="vout" aria-label="縮小" title="縮小">−</button><span class="pn-vz" id="vzoom">×1.00</span><button type="button" class="pn-vbtn" id="vin" aria-label="拡大" title="拡大">＋</button><button type="button" class="pn-vbtn" id="vreset" hidden>元の表示</button><FsButton id="v-fs" /></div>
       </div>

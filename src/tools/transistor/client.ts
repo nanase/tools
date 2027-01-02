@@ -3,7 +3,6 @@ import { Rig } from '@lib/circuit/board/rig';
 import { open as openChart } from '@lib/circuit/charts';
 import { flowSpeed } from '@lib/circuit/flow';
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
-import { glFailText } from '@lib/gfx/gl';
 import { autoPause } from '@lib/music/auto-pause';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice, choice } from '@lib/ui/choice';
@@ -53,19 +52,10 @@ let scene: Scene = inside,
   /** 保存した値を戻し終えたか */
   ready = false;
 inside.place(fig.clientWidth);
-const say = (s: string): void => {
-  setText(msg, s);
-  msg.hidden = !s;
-};
 const rig = new Rig(box, inside.frame, {
   /* 0.5 µA 未満は止める */
   speed: (i) => (Math.abs(i) < 5e-7 ? 0 : flowSpeed((i * 0.0069) / scene.full, 0, 0)),
-  ready: () => {
-    box.classList.remove('cb-wait');
-    say('');
-  },
-  lost: () => box.classList.add('cb-wait'),
-  fail: (e) => say(glFailText(e, '回路図')),
+  msg,
 });
 /** 図を今の条件と幅で組み立てる */
 function place(): void {

@@ -8,6 +8,7 @@ import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/lens/style.css';
 import { LENSES } from '../tools/lens/lenses';
 import { MAP, mapDynamic, mapStatic } from '../tools/lens/map';
@@ -28,7 +29,7 @@ import Theory from '../tools/lens/Theory.astro';
             <svg class="gd" id="gd" aria-hidden="true" preserveAspectRatio="none"></svg>
             <div class="af" id="af" aria-hidden="true"></div>
             <FsButton id="lv-fs" />
-            <p class="lv-msg" id="lv-msg" hidden></p>
+            <p class="lv-msg" id="lv-msg" hidden {...glArt('lens')}></p>
             <Busy id="lv-busy" text="計算中…" center />
           </div>
           <div class="sbar">

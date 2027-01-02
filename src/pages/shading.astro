@@ -8,6 +8,7 @@ import Row from '@components/Row.astro';
 import RowReset from '@components/RowReset.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/shading/style.css';
 import { DEFAULT_HEX, PRESETS } from '../tools/shading/material';
 import { MODELS } from '../tools/shading/models';
@@ -40,7 +41,7 @@ const INTS = [
               <figcaption class="sh-cap"><i style={`background:var(${m.color})`}></i><b>{m.name}</b><span class="hw" id={`o-xp-${m.id}`} data-ph="α = 0.000"></span></figcaption>
             </figure>
           ))}
-          <p class="sh-msg" id="st-msg" hidden></p>
+          <p class="sh-msg" id="st-msg" hidden {...glArt('shading')}></p>
         </div>
       </div>
     </Panel>

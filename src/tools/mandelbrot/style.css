@@ -24,6 +24,7 @@
 .mb-cap{color:#ff8a9e;font:12px var(--sans)}
 .mb-prog{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--mb-ink);pointer-events:none}
 .mb-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;color:var(--mb-ink);text-align:center}
+.mb-box:has(>.mb-msg:not([hidden])) :is(#mb-cv,.mb-hud,.mb-mark,.mb-prog){visibility:hidden}
 .mb-msg[hidden]{display:none}
 .mb-mark{position:absolute;width:15px;height:15px;margin:-8px 0 0 -8px;pointer-events:none}
 .mb-mark[hidden]{display:none}

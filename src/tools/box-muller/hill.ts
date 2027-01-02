@@ -1,7 +1,8 @@
 /** 点の出やすさの山。U₁ が山の段を、U₂ がその段の上の場所を決め、奥の壁に x と y の分布が映る */
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
-import { onContextLoss } from '@lib/gfx/context-loss';
+import { GL_PAUSED, onContextLoss } from '@lib/gfx/context-loss';
 import { isUnsupportedGL } from '@lib/gfx/gl';
+import { glNote } from '@lib/gfx/gl-art';
 import { ContextLostError } from '@lib/gfx/gl-program';
 import { clearedSurface } from '@lib/gfx/wave-canvas';
 import { $, setText } from '@lib/ui/dom';
@@ -81,7 +82,7 @@ export class Hill {
     onContextLoss(this.cv, {
       lost: () => {
         this.gl.drop();
-        this.tell('GPU の描画が止まりました。ページを再読み込みしてください。');
+        this.tell(GL_PAUSED);
       },
       restored: () => void this.start(),
     });
@@ -114,6 +115,7 @@ export class Hill {
     const m = $('.bm-msg', this.box);
     setText(m, text);
     m.hidden = !text;
+    glNote(m);
     this.box.classList.toggle('bm-nogl', !!text);
   }
 

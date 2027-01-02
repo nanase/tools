@@ -7,6 +7,7 @@ import LedToggle from '@components/LedToggle.astro';
 import Panel from '@components/Panel.astro';
 import PickMenu from '@components/PickMenu.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/level-crossing/style.css';
 import { IFS, INFOS, VIEWS } from '../tools/level-crossing/catalog';
 import { STEPS } from '../tools/level-crossing/steps';
@@ -26,7 +27,7 @@ const item = (q: { v: string; name: string }) => ({ ...q, note: '' });
         <div id="lxg-marks" aria-hidden="true"></div>
         <p class="lxg-tip" id="lxg-tip" aria-hidden="true" hidden></p>
         <Busy id="lxg-busy" text="読み込み中…" center />
-        <p class="lxg-msg" id="lxg-msg" role="status" hidden></p>
+        <p class="lxg-msg" id="lxg-msg" role="status" hidden {...glArt('level-crossing')}></p>
         <div class="lxg-top">
           <div class="lxg-say">
             <p class="lxg-cap" id="lxg-cap"><em hidden></em><b role="status">通行できます</b><small hidden></small></p>

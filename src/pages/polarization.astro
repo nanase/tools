@@ -7,6 +7,7 @@ import Panel from '@components/Panel.astro';
 import PickMenu from '@components/PickMenu.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/polarization/style.css';
 import { ITEMS } from '../tools/polarization/cases';
 import { STEPS } from '../tools/polarization/how';
@@ -52,7 +53,7 @@ const RANGES = [
             <canvas id="pol-bench-ov" aria-hidden="true"></canvas>
             <div class="pol-hit" id="pol-bench-hit" tabindex="0" role="application" aria-label={FIGS.bench.help}></div>
             <Busy id="pol-bench-busy" text="読み込み中…" center />
-            <p class="pol-msg" id="pol-bench-msg" role="status" hidden></p>
+            <p class="pol-msg gl-low" id="pol-bench-msg" role="status" hidden {...glArt('polarization')}></p>
           </div>
           <div class="pol-scene">
             <div class="pol-fig" id="pol-view">
@@ -60,7 +61,7 @@ const RANGES = [
               <canvas id="pol-view-ov" aria-hidden="true"></canvas>
               <div class="pol-hit" id="pol-view-hit" tabindex="0" role="application" aria-label={FIGS.view.help}></div>
               <Busy id="pol-view-busy" text="読み込み中…" center />
-              <p class="pol-msg" id="pol-view-msg" role="status" hidden></p>
+              <p class="pol-msg" id="pol-view-msg" role="status" hidden {...glArt('polarization-view')}></p>
             </div>
             <div class="pol-pass">
               <span class="pol-cap">偏光板を通る割合</span>

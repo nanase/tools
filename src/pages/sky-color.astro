@@ -8,6 +8,7 @@ import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/sky-color/style.css';
 import { EXAMPLES, LONGEST } from '../tools/sky-color/examples';
 import { SLIDE } from '../tools/sky-color/globe';
@@ -52,7 +53,7 @@ const SEE = [
             <span id="sky-ev"></span>
           </div>
           <Busy id="sky-busy" text="読み込み中…" center />
-          <p class="sky-msg" id="sky-msg" role="status" hidden></p>
+          <p class="sky-msg gl-low" id="sky-msg" role="status" hidden {...glArt('sky-color')}></p>
         </div>
         <canvas class="sky-sec" id="sky-sec" role="img" aria-label="大気の断面。太陽の光が立つ場所に届くまでに通る経路と、途中で散らばる光の色"></canvas>
       </div>

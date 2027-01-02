@@ -6,6 +6,7 @@ import LedToggle from '@components/LedToggle.astro';
 import Panel from '@components/Panel.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/ballpoint-pen/style.css';
 import { HOW } from '../tools/ballpoint-pen/how';
 import Theory from '../tools/ballpoint-pen/Theory.astro';
@@ -27,13 +28,13 @@ import Theory from '../tools/ballpoint-pen/Theory.astro';
             <p class="pen-tag pen-say" id="pen-say" role="status"></p>
             <p class="pen-tag pen-spin" id="pen-spin"></p>
             <Busy id="pen-a-busy" text="読み込み中…" />
-            <p class="pen-msg" id="pen-a-msg" role="status" hidden></p>
+            <p class="pen-msg gl-low" id="pen-a-msg" role="status" hidden {...glArt('ballpoint-pen')}></p>
           </div>
           <div class="pen-view" id="pen-b" data-scene="knock" inert>
             <canvas id="pen-gl" role="img" aria-label="ボールペンの断面とノックのカムの拡大図。ノック棒を左へドラッグすると押し込みます"></canvas>
             <canvas id="pen-names" aria-hidden="true"></canvas>
             <Busy id="pen-b-busy" text="読み込み中…" />
-            <p class="pen-msg" id="pen-b-msg" role="status" hidden></p>
+            <p class="pen-msg" id="pen-b-msg" role="status" hidden {...glArt('ballpoint-pen-knock')}></p>
           </div>
         </div>
         <div class="pen-ctl">

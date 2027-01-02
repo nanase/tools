@@ -8,7 +8,7 @@
 .sn-ice canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 .sn-ice canvas:active{cursor:grabbing}
 .sn-ice canvas:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
-.sn-ice.nogl canvas,.sn-ice.nogl .sn-bar{visibility:hidden}
+.sn-ice.nogl :is(canvas,.sn-bar,.sn-hud,.sn-pose){visibility:hidden}
 .sn-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:60px 20px;color:var(--vf-msg-ink);font-size:14px;line-height:1.8;text-align:center}
 .sn-msg[hidden]{display:none}
 /* 左上: 形の名前と説明 */

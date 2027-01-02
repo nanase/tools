@@ -2,7 +2,6 @@ import { Rig } from '@lib/circuit/board/rig';
 import type { DiodeKind } from '@lib/circuit/board/shapes';
 import { open } from '@lib/circuit/charts';
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
-import { glFailText } from '@lib/gfx/gl';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice, choice } from '@lib/ui/choice';
 import { $, $$, setText } from '@lib/ui/dom';
@@ -46,18 +45,9 @@ let scene: Scene = inside,
   made = 0,
   framed = '';
 inside.place(fig.clientWidth);
-const say = (s: string): void => {
-  setText(msg, s);
-  msg.hidden = !s;
-};
 const rig = new Rig(box, inside.frame, {
   speed: (i) => dotSpeed(i, scene.full),
-  ready: () => {
-    box.classList.remove('cb-wait');
-    say('');
-  },
-  lost: () => box.classList.add('cb-wait'),
-  fail: (e) => say(glFailText(e, '回路図')),
+  msg,
 });
 /** 図を今の条件と幅で組み立てる */
 function place(): void {

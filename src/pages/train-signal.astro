@@ -9,6 +9,7 @@ import ParamRow from '@components/ParamRow.astro';
 import PickMenu from '@components/PickMenu.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '@lib/street/colors.css';
 import '../tools/train-signal/style.css';
 import { STEPS } from '../tools/train-signal/how';
@@ -52,7 +53,7 @@ const TAGS = 12;
         <div class="trs-fig" id="trs-fig">
           <canvas id="trs-cv" tabindex="0" role="img" aria-label="斜め上から見た街と線路。ドラッグか矢印キーで視点を変更"></canvas>
           <Busy id="trs-busy" text="準備中…" />
-          <p class="trs-msg" id="trs-msg" role="status" hidden></p>
+          <p class="trs-msg" id="trs-msg" role="status" hidden {...glArt('train-signal')}></p>
           <div class="trs-top">
             <PickMenu id="trs-ex" label="例" text={`例：${SCENES[0].name}`} items={SCENES.map(({ v, name, note }) => ({ v, name, note }))} value={SCENES[0].v} />
             <Seg id="trs-mode" label="閉そくの方式" choices={MODES} value="fixed" nosave />

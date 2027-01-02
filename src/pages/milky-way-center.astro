@@ -7,6 +7,7 @@ import LedToggle from '@components/LedToggle.astro';
 import Panel from '@components/Panel.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/milky-way-center/style.css';
 import { FIRST_YEAR, LAST_YEAR, SPEEDS, STOPS } from '../tools/milky-way-center/controls';
 import { STEPS } from '../tools/milky-way-center/steps';
@@ -40,7 +41,7 @@ const SHOWN = [
         <Busy id="mw-wait" text="読み込み中…" hidden />
         <div class="mw-names" id="mw-names" hidden></div>
         <p class="mw-tip mw-ob" id="mw-tip" role="status" hidden></p>
-        <p class="mw-msg" id="mw-msg" role="status" data-keep hidden></p>
+        <p class="mw-msg gl-low" id="mw-msg" role="status" data-keep hidden {...glArt('milky-way-center')}></p>
         <div class="mw-info mw-ob" id="mw-info" data-keep>
           <b id="mw-place">天の川の全体</b>
           <span>画面の幅 <i id="mw-width">360°</i></span>

@@ -5,6 +5,7 @@ import HowSteps from '@components/HowSteps.astro';
 import Panel from '@components/Panel.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/mouse/style.css';
 import { STEPS } from '../tools/mouse/how';
 import Theory from '../tools/mouse/Theory.astro';
@@ -61,7 +62,7 @@ const DPIS = [
             <p class="mus-tag mus-cnt" id="mus-cnt"></p>
             <p class="mus-tag mus-hint" id="mus-hint">マウスをドラッグ</p>
             <Busy id="mus-busy" text="読み込み中…" center />
-            <p class="mus-msg" id="mus-msg" role="status" hidden></p>
+            <p class="mus-msg" id="mus-msg" role="status" hidden {...glArt('mouse')}></p>
           </div>
           <div class="mus-room" data-scene="how" hidden>
             <canvas class="mus-pz" id="mus-pz" tabindex="0" role="img" aria-label="前の画像と今の画像。今の画像をドラッグするか矢印キーで動かし、前の画像に重ねます"></canvas>

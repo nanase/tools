@@ -8,6 +8,7 @@ import ParamRow from '@components/ParamRow.astro';
 import PickMenu from '@components/PickMenu.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/diode/style.css';
 import { HOW } from '../tools/diode/how';
 import { DEMO_ITEMS, KIND_ITEMS, P } from '../tools/diode/params';
@@ -31,7 +32,7 @@ const YN = [
         <PickMenu id="dio-demo" label="回路例" items={DEMO_ITEMS} value="br" />
       </div>
       <div class="dio-fig edge edge-t" id="dio-fig">
-        <CircuitBoard id="dio-rig" label="回路図。配線の色は電圧、黄色い粒は電流"><p class="dio-msg" id="dio-msg" hidden></p></CircuitBoard>
+        <CircuitBoard id="dio-rig" label="回路図。配線の色は電圧、黄色い粒は電流"><p class="dio-msg" id="dio-msg" hidden {...glArt('diode')}></p></CircuitBoard>
         <canvas class="dio-over" id="dio-cv" aria-hidden="true"></canvas>
       </div>
       <div class="dio-tp" id="dio-tp" hidden>

@@ -1,5 +1,5 @@
 /** 立体図 1 枚分の土台: 描く場所・WebGL の準備と失敗のメッセージ・見る向きのドラッグ・図の点から画面への投影 */
-import { onContextLoss, showGLNotice } from '@lib/gfx/context-loss';
+import { GL_PAUSED, onContextLoss, showGLNotice } from '@lib/gfx/context-loss';
 import { isUnsupportedGL } from '@lib/gfx/gl';
 import { ContextLostError } from '@lib/gfx/gl-program';
 import { MetalGL } from './metal-gl';
@@ -26,7 +26,7 @@ export class Pane {
     onContextLoss(el.gl, {
       lost: () => {
         this.gl = null;
-        showGLNotice(el, 'GPU の描画が止まりました。復帰すると続きを表示します。');
+        showGLNotice(el, GL_PAUSED);
       },
       restored: () => void this.start(),
     });

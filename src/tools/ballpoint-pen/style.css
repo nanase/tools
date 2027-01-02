@@ -26,8 +26,10 @@
 .pen-tag:empty{display:none}
 .pen-say{left:12px;bottom:12px}
 .pen-spin{right:12px;bottom:12px;font-variant-numeric:tabular-nums}
-.pen-msg{position:absolute;left:52%;right:0;top:45%;margin:0;padding:0 20px;color:var(--vf-msg-ink);font-size:14px;text-align:center}
-#pen-b .pen-msg{left:0;top:100px}
+.pen-msg{--gl-in:0 0 0 52%;position:absolute;left:52%;right:0;top:45%;margin:0;padding:0 20px;color:var(--vf-msg-ink);font-size:14px;text-align:center}
+#pen-b .pen-msg:not(.gl-note){left:0;top:100px}
+/* 断面の図と展開図の間に出す */
+#pen-b .pen-msg{--gl-in:0;--gl-y:160px;align-content:start;padding-top:134px}
 /* 操作 */
 .pen-ctl{display:flex;align-items:flex-end;gap:8px 14px;padding:10px 12px}
 .pen-ctl>.pen-same{flex:1}
@@ -51,9 +53,10 @@
   .pen-spin{top:262px;bottom:auto}
   /* 上向きでは粘度のグラフが右下へ移る */
   .pen-view[data-up] .pen-spin{top:12px;right:auto;left:12px}
-  .pen-msg{left:0;top:160px}
+  .pen-msg{--gl-in:0 0 50%;left:0;top:160px}
   .pen-view[data-up] .pen-msg{top:70px}
-  #pen-b .pen-msg{top:60px}
+  #pen-b .pen-msg:not(.gl-note){top:60px}
+  #pen-b .pen-msg{--gl-y:160px;padding-top:118px}
   .pen-ctl .seg button{height:44px;padding:0 11px}
   .pen-ctl .tg{min-height:44px}
 }

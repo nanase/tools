@@ -8,6 +8,7 @@ import ParamRow from '@components/ParamRow.astro';
 import PickMenu from '@components/PickMenu.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/analog-tv/style.css';
 import { STEPS } from '../tools/analog-tv/how';
 import { AIR, CASES, KNOBS, RATE_TEXT, SPEEDS } from '../tools/analog-tv/params';
@@ -29,7 +30,7 @@ import Theory from '../tools/analog-tv/Theory.astro';
             <p class="tv-say" id="tv-say" role="status"></p>
           </div>
           <Busy id="tv-busy" text="読み込み中…" />
-          <p class="tv-msg" id="tv-msg" role="status" hidden></p>
+          <p class="tv-msg" id="tv-msg" role="status" hidden {...glArt('analog-tv')}></p>
         </div>
         <div class="tv-knob" role="group" aria-labelledby="tv-knob-h">
           <h3 id="tv-knob-h">受像機のつまみ</h3>

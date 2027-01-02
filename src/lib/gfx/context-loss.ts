@@ -8,10 +8,13 @@
  *   下の部品（onContextLoss・showGLLost・showGLNotice）を直接使い、描くのをやめる・作り直すかはページが決める
  */
 
+import { glNote } from './gl-art';
 import { ContextLostError } from './gl-program';
 
 /** 文脈を失ったときのメッセージ。戻ったあとの作り直しをしないページが、読み込み直しを頼む */
 export const GL_LOST = 'GPU の描画が止まりました。ページを再読み込みしてください。';
+/** 文脈が戻ったら作り直すページの、失っている間のメッセージ */
+export const GL_PAUSED = 'GPU の描画が止まりました。復帰すると続きを表示します。';
 
 /**
  * 文脈を失ったことを受ける。preventDefault するので、ブラウザは文脈を戻そうとする。
@@ -36,11 +39,15 @@ export interface GLNoticeEls {
   busy: HTMLElement;
 }
 
-/** 映像の上へメッセージを出し、待ちの表示を消す。hideCanvas なら、描いていないキャンバスが白く出てメッセージが読めないので隠す */
+/**
+ * 映像の上へメッセージを出し、待ちの表示を消す。hideCanvas なら、描いていないキャンバスが白く出てメッセージが読めないので隠し、
+ * 代わりに本来の図の線画をメッセージの後ろへ敷く（gl-art.ts）
+ */
 export function showGLNotice({ msg, view, busy }: GLNoticeEls, text: string, hideCanvas = true): void {
   busy.hidden = true;
   msg.hidden = false;
   msg.textContent = text;
+  glNote(msg, hideCanvas);
   if (hideCanvas) view.classList.add('nogl');
 }
 

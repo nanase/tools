@@ -95,6 +95,7 @@
   .ab-low{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:640px){
+  .ab-msg{--gl-in:0 0 auto;height:330px}
   #ab-tag1::after{height:10px}
   .ab-tp{padding:18px 12px 10px}
   .ab-tp .tp-tm span:last-child{display:none}

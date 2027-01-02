@@ -5,6 +5,7 @@
 import { bindRoom } from '@lib/audio/room-panel';
 import { GL_LOST, watchGL } from '@lib/gfx/context-loss';
 import { isUnsupportedGL } from '@lib/gfx/gl';
+import { glNote } from '@lib/gfx/gl-art';
 import { autoPause } from '@lib/music/auto-pause';
 import { MidiBox } from '@lib/music/midi';
 import { pickSingle } from '@lib/music/midi-file';
@@ -370,6 +371,7 @@ function prepare(fig: Figure | Zoom, box: HTMLElement): void {
       box.classList.add('nogl');
       msg.hidden = false;
       setText(msg, s);
+      glNote(msg);
     },
     watch = fig.canvases.map((cv) =>
       watchGL(cv, { lost: () => tell(GL_LOST), text: tell }, { kept: () => false, stop: () => fig.stop() }),

@@ -1,5 +1,5 @@
-import { watchGLLoss } from '@lib/gfx/context-loss';
-import { isUnsupportedGL } from '@lib/gfx/gl';
+import { showGLNotice, watchGLLoss } from '@lib/gfx/context-loss';
+import { glFailText } from '@lib/gfx/gl';
 import { minus } from '@lib/num/format';
 import { cssOf } from '@lib/optics/spectral-color';
 import { initToolPage } from '@lib/page/tool-page';
@@ -351,32 +351,24 @@ ready = true;
 /* ---------- 空の絵の準備 ---------- */
 const busy = $('#sky-busy');
 async function open(): Promise<void> {
+  const els = { msg: $('#sky-msg'), view: $('#sky-photo'), busy };
   let v: SkyGL;
   try {
     v = new SkyGL();
   } catch (e) {
-    busy.hidden = true;
-    const m = $('#sky-msg');
-    m.hidden = false;
-    m.textContent = isUnsupportedGL(e)
-      ? 'このブラウザでは WebGL2 を使えないため、空の画像を表示できません。'
-      : '空の画像を準備できませんでした。';
+    showGLNotice(els, glFailText(e, '空の画像'));
     return;
   }
-  const watch = watchGLLoss(
-    v.cv,
-    { msg: $('#sky-msg'), view: $('#sky-photo'), busy },
-    {
-      kept: () => !!gl,
-      stop: () => {
-        gl = null;
-      },
+  const watch = watchGLLoss(v.cv, els, {
+    kept: () => !!gl,
+    stop: () => {
+      gl = null;
     },
-  );
+  });
   try {
     await v.prepare();
   } catch (e) {
-    return watch.fail(e, '空の画像を準備できませんでした。');
+    return watch.fail(e, glFailText(e, '空の画像'));
   }
   if (watch.lost) return;
   gl = v;

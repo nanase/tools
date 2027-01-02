@@ -6,6 +6,7 @@ import LedToggle from '@components/LedToggle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/doppler/style.css';
 import { DIST, LSPEED, RH, SPEED, SPEEDS, TEMP, TONE, VOL } from '../tools/doppler/params';
 import Theory from '../tools/doppler/Theory.astro';
@@ -26,7 +27,7 @@ const desc =
           <canvas id="dop-fig" role="img" tabindex="0" aria-label="夜の道を走る音源と、広がる音の波の立体図。ドラッグか矢印キーで視点が回転、Ctrl キーとホイールか 2 本指で拡大"></canvas>
           <p class="dop-hint" id="dop-hint" aria-hidden="true">ドラッグで視点を回転</p>
           <Busy id="dop-busy" text="読み込み中…" center />
-          <p class="dop-msg" id="dop-msg" role="status" hidden></p>
+          <p class="dop-msg" id="dop-msg" role="status" hidden {...glArt('doppler')}></p>
         </div>
         <div class="dop-read"><span>いま聞こえる音</span><b id="dop-f">—</b><i id="dop-df"></i></div>
         <div class="dop-lg">

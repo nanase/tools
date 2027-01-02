@@ -11,6 +11,7 @@ import Seg from '@components/Seg.astro';
 import Source from '@components/Source.astro';
 import Sources from '@components/Sources.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/cassette-tape/style.css';
 import { CREDITS } from '@lib/radio/credits';
 import { CAUSE_ITEMS, CAUSES } from '../tools/cassette-tape/causes';
@@ -33,7 +34,7 @@ import Theory from '../tools/cassette-tape/Theory.astro';
           <canvas id="cas-wave" tabindex="0" role="img" aria-label="元の音とテープの音を重ねたグラフ。ドラッグか左右の矢印キーでテープが動く"></canvas>
           <Busy id="cas-prep" text="図を準備中…" />
           <Busy id="cas-busy" text="曲を読み込み中…" center hidden />
-          <p class="cas-msg" id="cas-msg" role="status" hidden></p>
+          <p class="cas-msg" id="cas-msg" role="status" hidden {...glArt('cassette-tape')}></p>
           <div class="cas-notes">
             <p id="cas-say" aria-live="polite"></p>
             <p id="cas-fmsg" aria-live="polite"></p>

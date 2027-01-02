@@ -5,6 +5,7 @@ import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/autofocus/style.css';
 import { STEPS } from '../tools/autofocus/how';
 import { EV, FNUM } from '../tools/autofocus/params';
@@ -26,6 +27,7 @@ import Theory from '../tools/autofocus/Theory.astro';
         <div class="af-photo edge" id="af-photo">
           <canvas id="af-pic" role="img" aria-label="カメラの画面。クリックした場所にピントを合わせる"></canvas>
           <div class="af-box" id="af-box" aria-hidden="true"></div>
+          <p class="af-msg" id="af-msg" role="status" hidden {...glArt('autofocus')}></p>
         </div>
         <div class="af-bar">
           <button type="button" class="tg af-go" id="af-go">ピント合わせ</button>

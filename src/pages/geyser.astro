@@ -8,6 +8,7 @@ import Panel from '@components/Panel.astro';
 import PickMenu from '@components/PickMenu.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/geyser/style.css';
 import { CASE_IDS, CASES, CONDITIONS, SPOTS } from '../tools/geyser/cases';
 import { STEPS } from '../tools/geyser/how';
@@ -45,7 +46,7 @@ const FACTS = [
           <canvas class="gy-over" id="gy-over" aria-hidden="true"></canvas>
           {LABELS.map((l) => <span class="gy-lb">{l.text}</span>)}
           <Busy id="gy-busy" text="計算中…" />
-          <p class="gy-msg" id="gy-msg" role="status" hidden></p>
+          <p class="gy-msg" id="gy-msg" role="status" hidden {...glArt('geyser')}></p>
           <p class="gy-cap" id="gy-cap" hidden></p>
           <span class="gy-hint" id="gy-hint">ホイールで拡大・ドラッグで移動</span>
           <button type="button" class="pk-b gy-b gy-back" id="gy-back" hidden>元に戻す</button>

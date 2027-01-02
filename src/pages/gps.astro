@@ -5,6 +5,7 @@ import LedToggle from '@components/LedToggle.astro';
 import Panel from '@components/Panel.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/gps/style.css';
 import { STEPS } from '../tools/gps/steps';
 import Theory from '../tools/gps/Theory.astro';
@@ -24,7 +25,7 @@ const SCENES = [
       <div class="gps-stage" id="gps-stage" data-sc="rx">
         <canvas id="gps-cv" tabindex="0" role="img" aria-label="街に立つ人と空の衛星。ドラッグか矢印キーで見る向きを変更"></canvas>
         <div id="gps-tags"></div>
-        <p id="gps-msg">読み込み中…</p>
+        <p id="gps-msg" {...glArt('gps')}>読み込み中…</p>
         <Seg id="gps-sc" class="gps-sc" label="シーン" choices={SCENES} value="rx" nosave />
         <LedToggle id="gps-tell" class="gps-tell" label="解説" aria-controls="gps-note" />
         <section class="gps-note" id="gps-note" aria-label="解説" hidden>

@@ -6,6 +6,7 @@ import Panel from '@components/Panel.astro';
 import PickMenu from '@components/PickMenu.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/cosmic-velocity/style.css';
 import { climb } from '../tools/cosmic-velocity/climb';
 import { FAN_COLOR } from '../tools/cosmic-velocity/fan';
@@ -40,7 +41,7 @@ const KEYS = [
           <canvas id="uv-gl"></canvas>
           <canvas id="uv-cv" tabindex="0" role="img" aria-label="地球と大砲。砲身をドラッグして角度を、ほかの所をドラッグするか矢印キーで見る向きを変更。＋と − のキーで縮尺を変更"></canvas>
           <Busy id="uv-busy" text="読み込み中…" center />
-          <p class="uv-msg" id="uv-msg" role="status" hidden></p>
+          <p class="uv-msg gl-low" id="uv-msg" role="status" hidden {...glArt('cosmic-velocity')}></p>
           <div class="uv-stat uv-ob" id="uv-stat" hidden>
             <p><small>経過時間</small><b id="uv-st-t"></b></p>
             <p><small id="uv-st-from"></small><b id="uv-st-r"></b></p>

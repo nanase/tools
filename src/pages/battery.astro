@@ -7,6 +7,7 @@ import Panel from '@components/Panel.astro';
 import PickMenu from '@components/PickMenu.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/battery/style.css';
 import { CASES, CELL_ITEMS, LAMPS } from '../tools/battery/cases';
 import { STEPS } from '../tools/battery/how';
@@ -24,7 +25,7 @@ import Theory from '../tools/battery/Theory.astro';
           <canvas id="bd-gl" aria-hidden="true"></canvas>
           <canvas id="bd-cv" role="img" aria-label="負極から出た電子が導線を通って電球を光らせ、正極へ戻る図。負極と正極の間の電解質をイオンが動く"></canvas>
           <LedToggle id="bd-sw" class="bd-sw" label="スイッチ" on />
-          <p class="bd-msg" id="bd-msg" role="status" hidden></p>
+          <p class="bd-msg" id="bd-msg" role="status" hidden {...glArt('battery')}></p>
           <Busy id="bd-busy" text="読み込み中…" center />
         </div>
       </div>
