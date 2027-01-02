@@ -8,7 +8,7 @@
  * 広い画面の絵と、狭い画面の絵（<name>-m）の両方を作る。片方だけなら --only=wide か --only=narrow を付ける。
  * 撮った図は --dir（既定は node_modules/.cache/gl-art）へ置く。名前を省くと全部を作る
  */
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { ARTS, type Art, LINE, type Line } from './gl-art-list';
@@ -282,3 +282,17 @@ await Promise.all(
     }
   }),
 );
+if (mode === 'line') {
+  /* 縦横比の表。図の形が合わない幅で、線画が切れすぎないようにするのに使う */
+  const ratio = async (f: string): Promise<number> => {
+    const { width, height } = await sharp(join(OUT, `${f}.webp`)).metadata();
+    return +(width / height).toFixed(3);
+  };
+  const all = await Promise.all(
+    Object.keys(ARTS).map(async (n) => [n, [await ratio(n), await ratio(`${n}-m`)]] as const),
+  );
+  writeFileSync(
+    join(ROOT, 'src/lib/gfx/gl-art-size.json'),
+    `{\n${all.map(([n, r]) => `  "${n}": [${r.join(', ')}]`).join(',\n')}\n}\n`,
+  );
+}

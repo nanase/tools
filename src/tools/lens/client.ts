@@ -160,7 +160,7 @@ if (R) {
 onContextLoss(canvas, {
   lost: () => {
     if (R) R.lose();
-    else video.lost(false);
+    else video.lost();
   },
 });
 

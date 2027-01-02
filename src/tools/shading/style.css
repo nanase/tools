@@ -40,6 +40,11 @@
 .sh-msg{--gl-in:0 0 auto}
 .sh-four .sh-msg.gl-note.gl-note{height:auto;aspect-ratio:2;background:#000}
 @media (--min-720){.sh-four .sh-msg.gl-note.gl-note{aspect-ratio:4}}
+/* 2 段に並ぶ幅では、文は上の段に出る。下の段の 2 つにも、狭い画面の絵（球 2 つ）を半分ずつ敷く */
+@media (--max-720){
+  .sh-four.nogl figure:nth-of-type(n+3) .sh-st::after{content:"";position:absolute;inset:0;background:oklch(from var(--vf-msg-ink) l c h/calc(.42 + .14*l));mask:var(--gl-art-m) 0/200% 100% no-repeat}
+  .sh-four.nogl figure:nth-of-type(4) .sh-st::after{mask-position:100% 0}
+}
 .sh-cap{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;margin-top:5px;padding-inline:var(--pnl-x);font:500 12px/1.5 var(--mono);color:var(--ink-3);font-variant-numeric:tabular-nums}
 .sh-cap b{font:700 13.5px/1.5 var(--sans);color:var(--ink)}
 .sh-cap i{align-self:center;display:inline-block;width:12px;height:3px;border-radius:1px}

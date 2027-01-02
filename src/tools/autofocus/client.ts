@@ -409,16 +409,9 @@ const instead = (text: string): void => {
 const cv = document.createElement('canvas');
 const gl = watchGL(
   cv,
+  { lost: () => instead(GL_LOST), text: instead },
   {
-    /* 写真が残っていれば、写真の下の行へ出す */
-    lost: (kept) => {
-      if (kept) say.textContent = GL_LOST;
-      else instead(GL_LOST);
-    },
-    text: (t) => instead(t),
-  },
-  {
-    kept: () => drawn.pic !== '',
+    kept: () => false,
     stop: () => {
       dir.stop();
       blur = null;

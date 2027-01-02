@@ -69,4 +69,4 @@
 @keyframes tv-k-rot{from{transform:rotate(var(--tv-a))}}
 
 /* 受像機の画面の中央に出す */
-@media (--min-720){.tv-msg.gl-note.gl-note.gl-note{--gl-x:41%;padding-right:18%}}
+@media (--min-720){.tv-msg.gl-note.gl-note.gl-note{--gl-x:41%;--gl-pr:18%}}

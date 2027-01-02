@@ -33,6 +33,10 @@ const ART =
   'ツールのカードの図柄の線と塗り。図柄ごとに使う色が違い、見本の関連ツールの 4 枚には出ない。トップの全カードで撮る';
 /** site.css のクラスのうち、見本の HTML に出ないものと理由 */
 const SKIP_CLASSES: Record<string, string> = {
+  ...Object.fromEntries(
+    ['gl-note', 'gl-low', 'gl-high'].map((c) => [c, 'WebGL を使えないときだけ図の代わりに出る。見本に図はない']),
+  ),
+  'fs-on': '図を全画面にしている間だけ付く',
   ...Object.fromEntries(['on', 'mod', 'off', 'pv', 'gone'].map((c) => [c, SCRIPT])),
   ...Object.fromEntries(
     [

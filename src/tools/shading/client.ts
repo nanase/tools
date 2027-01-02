@@ -170,14 +170,12 @@ function syncShow(): void {
 const glCanvas = document.createElement('canvas');
 const msg = $('#st-msg');
 let R: ShadeRenderer | null = null;
-/** 絵を 1 度でも出したか */
-let drawn = false;
-/** 文脈を失ったら、描くのをやめて読み込み直しを頼む（戻ったあとの作り直しはしない）。どの絵も止まった絵が残り、数値は動く */
+/** 文脈を失ったら、描くのをやめて読み込み直しを頼む（戻ったあとの作り直しはしない）。絵は線画に替わり、数値は動く */
 const glLoss = watchGLLoss(
   glCanvas,
   { msg, view: $('.sh-four'), busy: $('#sh-busy') },
   {
-    kept: () => drawn,
+    kept: () => false,
     stop: () => {
       R = null;
       cancelAnimationFrame(queued);
@@ -499,7 +497,6 @@ function frame(): void {
       R.blit(t.c, t.tile);
       t.after?.(t.c, t.tile.s);
     }
-    drawn = true;
   }
   showOut(s);
 }

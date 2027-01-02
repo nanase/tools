@@ -1120,6 +1120,22 @@ bun run shot-diff --scheme light,dark --state 既定,開,メニュー
 
 フォントは Google Fonts から取得し、PNG は Edge か Chrome のヘッドレスで撮影します。ブラウザは決まった場所から探します（Windows は Edge、macOS は Edge と Chrome、Linux は Edge・Chrome・Chromium）。別の場所のブラウザを使うときは、環境変数 `BROWSER` で指定します。
 
+## WebGL を使えないときの線画
+
+WebGL2 を使えないときと、描画が途中で止まったときは、メッセージの後ろに本来の図の線画を薄く敷きます。線画は図を撮影して作り、`public/gl-art/` に置きます。見た目の決まりは [design/page.md](design/page.md) の「WebGL を使えないとき」にあります。
+
+WebGL を使うページを追加したら、次の順に作ります。
+
+1. [scripts/gl-art-list.ts](scripts/gl-art-list.ts) の `ARTS` に、メッセージの要素と撮る前の操作を書く
+2. 開発サーバを起動し、`bun run data:gl-art shot <名前> --url=http://127.0.0.1:<ポート>` で図を撮る。GPU を使えるブラウザが要る
+3. `bun run data:gl-art line <名前>` で線画を作る。広い画面の絵と狭い画面の絵（`<名前>-m`）ができ、縦横比の表 `src/lib/gfx/gl-art-size.json` も更新される
+4. ページのメッセージの要素に `{...glArt('<名前>')}` を付ける
+5. WebGL を止めたブラウザ（Chrome では `--disable-3d-apis`）で開き、広い画面と狭い画面で、線画とメッセージの位置を見る
+
+線が多すぎるか少なすぎるときは `ARTS` の `line` を調整し、3 からやり直します。図の見た目を大きく変えたときも作り直します。
+
+線画も、線画の要らない理由もないページがあると、`bun run test` が失敗します（[test/gl-art.test.ts](test/gl-art.test.ts)）。2D の図に代わるページのように線画が要らないときは、このテストの `NO_ART` に理由を書きます。
+
 ## 残ったプロセスの終了
 
 開発サーバやヘッドレスブラウザのプロセスが残ると、worktree を削除できなくなります。`bun run reap` で終了させます。

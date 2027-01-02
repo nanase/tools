@@ -78,8 +78,8 @@ export interface GLSay {
 
 /**
  * 文脈を失ったら、描くのをやめて（stop。失ったことを受けたときと、準備の失敗として文脈の喪失が届いたときに呼ぶ）メッセージを出す。
- * 戻ったあとの作り直しはしない（読み込み直しを頼む）。kept は、止まった絵が画面に残っているか。stop より先に聞く。2D のキャンバスへ写した絵は、描いたあとなら残る。
- * 失うと空になる WebGL のキャンバスを直接見せるページは、いつも false にする（空のキャンバスが白く出て、メッセージが読めない）
+ * 戻ったあとの作り直しはしない（読み込み直しを頼む）。kept は、止まった絵が画面に残っているか。stop より先に聞く。
+ * GPU が落ちると、WebGL のキャンバスも、そこから写した 2D のキャンバスも空になる。線画のあるページは、いつも false にして線画に替える
  */
 export function watchGL(canvas: HTMLCanvasElement, say: GLSay, on: { kept: () => boolean; stop: () => void }): GLWatch {
   let lost = false;

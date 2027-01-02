@@ -360,7 +360,7 @@ async function open(): Promise<void> {
     return;
   }
   const watch = watchGLLoss(v.cv, els, {
-    kept: () => !!gl,
+    kept: () => false,
     stop: () => {
       gl = null;
     },

@@ -16,6 +16,8 @@ export interface Line {
 export const LINE: Line = { lo: 3, hi: 7, min: 50, pass: 4, keep: 7 };
 /** 細かいものが多い図の拾い方。はっきりした輪郭だけにする */
 const FEW = { lo: 7, hi: 16, keep: 14 };
+/** 液晶に映す観覧車の写真の拾い方。空や建物の細かい線を消し、ゴンドラと支柱を残す */
+const WHEEL = { lo: 4, hi: 30, min: 60, pass: 2, keep: 8 };
 
 export interface Art {
   /** 図の代わりに出すメッセージ。これが占める場所を絵にする */
@@ -73,19 +75,31 @@ export const ARTS: Record<string, Art> = {
   'image-stabilizer-photo': { msg: '#is-photo .is-msg', page: 'image-stabilizer', sel: '#is-ph' },
   'ir-remote': { msg: '#ir-msg' },
   jupiter: { msg: '#v-msg' },
-  lcd: { msg: '#lcd-zoom-msg', line: { ...FEW, min: 40 } },
+  lcd: {
+    msg: '#lcd-zoom-msg',
+    js: "document.querySelector('#lcd-pic [data-v=wheel]').click()",
+    after: 2500,
+    line: WHEEL,
+  },
   'lcd-layers': {
     msg: '#lcd-film-msg',
     page: 'lcd',
-    js: "document.querySelector('#lcd-fig [data-v=film]').click()",
-    line: { ...FEW, min: 40 },
+    js: "document.querySelector('#lcd-pic [data-v=wheel]').click();document.querySelector('#lcd-fig [data-v=film]').click()",
+    after: 2500,
+    line: WHEEL,
   },
   lens: { msg: '#lv-msg' },
   'level-crossing': { msg: '#lxg-msg', line: { ...FEW, min: 75 } },
   'light-bulb': { msg: '#lb-msg' },
   mandelbrot: { msg: '#mb-msg' },
   microphone: { msg: '#mph-msg' },
-  'milky-way-center': { msg: '#mw-msg', line: { lo: 1.5, hi: 4, keep: 4, min: 44 } },
+  'milky-way-center': {
+    msg: '#mw-msg',
+    sel: '#mw-fig canvas',
+    js: "document.querySelector('[data-go=orbit]').click()",
+    after: 5000,
+    line: { min: 26 },
+  },
   moon: { msg: '#v-msg', line: { lo: 1.5, hi: 4, keep: 4 } },
   mouse: { msg: '#mus-msg' },
   'movable-bridge': { msg: '#mvb-msg' },

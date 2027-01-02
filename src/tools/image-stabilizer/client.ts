@@ -58,24 +58,19 @@ let stage: Stage | null = null,
   photos: readonly [Photo, Photo] | null = null,
   swell = 1;
 /** 立体図と写真の片方だけを使えなくても、もう片方は動かす */
-function watch(canvas: HTMLCanvasElement, box: HTMLElement, kept: () => boolean, stop: () => void): GLWatch {
+function watch(canvas: HTMLCanvasElement, box: HTMLElement, stop: () => void): GLWatch {
   const [msg, busy] = [$('.is-msg', box), $('.busy-mark', box)];
-  return watchGLLoss(canvas, { msg, view: box, busy }, { kept, stop });
+  return watchGLLoss(canvas, { msg, view: box, busy }, { kept: () => false, stop });
 }
 
 async function openStage(): Promise<void> {
   const cv = $<HTMLCanvasElement>('#is-gl'),
     box = $('#is-view');
   let made: Stage | null = null;
-  const w = watch(
-    cv,
-    box,
-    () => false,
-    () => {
-      made?.drop();
-      stage = null;
-    },
-  );
+  const w = watch(cv, box, () => {
+    made?.drop();
+    stage = null;
+  });
   try {
     made = new Stage(cv, $('#is-ov'));
     await made.init();
@@ -93,15 +88,10 @@ async function openPhotos(): Promise<void> {
   const box = $('#is-photo');
   try {
     const lab = new Darkroom(),
-      w = watch(
-        lab.canvas,
-        box,
-        () => !!photos,
-        () => {
-          lab.drop();
-          photos = null;
-        },
-      );
+      w = watch(lab.canvas, box, () => {
+        lab.drop();
+        photos = null;
+      });
     try {
       await lab.init();
       if (w.lost) return;

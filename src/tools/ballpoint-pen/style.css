@@ -29,7 +29,7 @@
 .pen-msg{--gl-in:0 0 0 52%;position:absolute;left:52%;right:0;top:45%;margin:0;padding:0 20px;color:var(--vf-msg-ink);font-size:14px;text-align:center}
 #pen-b .pen-msg:not(.gl-note){left:0;top:100px}
 /* 断面の図と展開図の間に出す */
-#pen-b .pen-msg{--gl-in:0;--gl-y:160px;align-content:start;padding-top:134px}
+#pen-b .pen-msg{--gl-in:0;--gl-y:160px;--gl-pt:134px;align-content:start}
 /* 操作 */
 .pen-ctl{display:flex;align-items:flex-end;gap:8px 14px;padding:10px 12px}
 .pen-ctl>.pen-same{flex:1}

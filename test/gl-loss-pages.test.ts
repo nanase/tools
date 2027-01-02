@@ -4,6 +4,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GL_LOST } from '../src/lib/gfx/context-loss';
+import { glLines } from '../src/lib/gfx/gl-art';
 import { type Fake, fakeElement } from './helpers/fake-element';
 import type { fakeDom } from './helpers/fake-page';
 
@@ -32,7 +33,7 @@ interface Spec {
   silentNew?: boolean;
   /** 同じ部品の並び（惑星のセル）を持つページ */
   cells?: boolean;
-  /** 2D のキャンバスへ写して見せるページ（失ったあとも、描いた絵が残る）。ほかは、失うと空になる WebGL のキャンバスを直接見せる */
+  /** 線画を持たず、失ったあとも 2D のキャンバスへ写した絵を残すページ */
   mirror?: boolean;
   /** 偽の画面（大きさが 0）では描く区画ができず、失う前も描かないページ */
   noDraw?: boolean;
@@ -69,7 +70,6 @@ const SPECS: Spec[] = [
   },
   {
     name: 'raytracing',
-    mirror: true,
     client: '../src/tools/raytracing/client',
     render: '../src/tools/raytracing/render',
     cls: 'PathRenderer',
@@ -94,7 +94,6 @@ const SPECS: Spec[] = [
   },
   {
     name: 'shading',
-    mirror: true,
     client: '../src/tools/shading/client',
     render: '../src/tools/shading/render',
     cls: 'ShadeRenderer',
@@ -403,7 +402,7 @@ describe.each(SPECS)('$name の文脈の喪失', (s) => {
     await flush();
     expect(p.lose()).toBe(true);
     expect(p.msg().hidden).toBe(false);
-    expect(p.msg().textContent).toBe(GL_LOST);
+    expect(p.msg().textContent).toBe(glLines(GL_LOST));
     expect(p.busy().hidden).toBe(true);
   });
 
@@ -411,7 +410,17 @@ describe.each(SPECS)('$name の文脈の喪失', (s) => {
     const p = await openPage(s);
     p.lose();
     expect(p.classes.has('nogl')).toBe(true);
-    expect(p.msg().textContent).toBe(GL_LOST);
+    expect(p.msg().textContent).toBe(glLines(GL_LOST));
+  });
+
+  it.skipIf(s.mirror)('映像を出したあとに失っても、空になったキャンバスを隠して線画に替える', async () => {
+    const p = await openPage(s);
+    h.made[0].settle.ok();
+    await flush();
+    for (let i = 0; i < 3; i++) p.step();
+    p.lose();
+    expect(p.classes.has('nogl')).toBe(true);
+    expect(p.msg().textContent).toBe(glLines(GL_LOST));
   });
 
   it('失ったら、そのあとの更新で描かない', async () => {
@@ -430,14 +439,14 @@ describe.each(SPECS)('$name の文脈の喪失', (s) => {
   it.skipIf(s.silentNew)('描く部品を作れなかった理由は、WebGL2 が使えない知らせにする', async () => {
     const p = await openPage(s, new Error('webgl2'));
     expect(p.msg().hidden).toBe(false);
-    expect(p.msg().textContent).not.toBe(GL_LOST);
+    expect(p.msg().textContent).not.toBe(glLines(GL_LOST));
     expect(p.busy().hidden).toBe(true);
   });
 
   it('描く部品を作れなかったあとに文脈の喪失が届いたら、文脈の喪失のメッセージにする（準備の途中に失ったとき）', async () => {
     const p = await openPage(s, new Error('shader'));
     p.lose();
-    expect(p.msg().textContent).toBe(GL_LOST);
+    expect(p.msg().textContent).toBe(glLines(GL_LOST));
   });
 });
 
@@ -449,14 +458,14 @@ describe.each(SPECS.filter((s) => s.async))('$name の準備の結果', (s) => {
     await flush();
     for (let i = 0; i < 3; i++) p.step();
     expect(h.made[0].calls.filter((c) => c === s.draw)).toEqual([]);
-    expect(p.msg().textContent).toBe(GL_LOST);
+    expect(p.msg().textContent).toBe(glLines(GL_LOST));
   });
 
   it('準備の失敗として文脈の喪失が届いても、同じメッセージにする', async () => {
     const p = await openPage(s);
     h.made[0].settle.ng(p.lostError());
     await flush();
-    expect(p.msg().textContent).toBe(GL_LOST);
+    expect(p.msg().textContent).toBe(glLines(GL_LOST));
   });
 
   it('失ったあとに別の失敗が届いても、読み込み直しの頼みを消さない', async () => {
@@ -464,7 +473,7 @@ describe.each(SPECS.filter((s) => s.async))('$name の準備の結果', (s) => {
     p.lose();
     h.made[0].settle.ng(new Error('link log'));
     await flush();
-    expect(p.msg().textContent).toBe(GL_LOST);
+    expect(p.msg().textContent).toBe(glLines(GL_LOST));
   });
 
   it('文脈の喪失ではない準備の失敗は、WebGL2 が使えないメッセージにする', async () => {
@@ -472,7 +481,7 @@ describe.each(SPECS.filter((s) => s.async))('$name の準備の結果', (s) => {
     h.made[0].settle.ng(new Error('webgl2'));
     await flush();
     expect(p.msg().hidden).toBe(false);
-    expect(p.msg().textContent).not.toBe(GL_LOST);
+    expect(p.msg().textContent).not.toBe(glLines(GL_LOST));
     expect(p.busy().hidden).toBe(true);
   });
 });

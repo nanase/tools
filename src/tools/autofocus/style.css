@@ -9,7 +9,7 @@
 .af-box{position:absolute;box-sizing:border-box;width:11.11%;height:10.83%;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:2px;box-shadow:0 0 0 1px rgb(0 0 0/.55),inset 0 0 0 1px rgb(0 0 0/.4);pointer-events:none}
 .af-msg{color:var(--vf-msg-ink)}
 /* 写真の中央に写るもの（猫）に重ならないよう、上に出す */
-.af-msg.gl-note.gl-note.gl-note{--gl-y:24%;align-content:start;padding-top:max(14px,16% - 28px)}
+.af-msg.gl-note.gl-note.gl-note{--gl-y:24%;align-content:start;--gl-pt:max(14px,16% - 28px)}
 .af-photo.nogl :is(canvas,.af-box){visibility:hidden}
 .af-photo.nogl{cursor:auto}
 .af-box.af-on{border-color:#ffd75e}

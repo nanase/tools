@@ -1,6 +1,6 @@
 /** 映像を表示できないときのメッセージの文言と、映像の上のメッセージの表示・非表示 */
 
-import { type GLNoticeEls, showGLLost, showGLNotice } from '@lib/gfx/context-loss';
+import { GL_LOST, type GLNoticeEls, showGLNotice } from '@lib/gfx/context-loss';
 import { isUnsupportedGL } from '@lib/gfx/gl';
 
 /** 準備に失敗した理由からメッセージを選ぶ。シェーダの記録に float の語が入っていても、未対応とは言わない */
@@ -37,14 +37,11 @@ export function videoMessage(els: GLNoticeEls) {
       msg.hidden = true;
       view.classList.remove('nogl');
     },
-    /**
-     * 文脈を失った（絵は残し、読み込み直しを頼む。待ちの表示は消す）。
-     * 映像を 1 度も出していないなら、描いていないキャンバスが白く出てメッセージが読めないので、キャンバスを隠す
-     */
-    lost(drawn: boolean): void {
+    /** 文脈を失った。読み込み直しを頼み、待ちの表示を消す。キャンバスは空になるので、線画に替える */
+    lost(): void {
       dead = true;
       lostGL = true;
-      showGLLost(els, drawn);
+      show(GL_LOST);
     },
   };
 }

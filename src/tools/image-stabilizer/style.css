@@ -57,7 +57,7 @@
   .is-view>.busy-mark{left:50%}
   .is-view .is-msg{--gl-in:0;right:0}
   /* 被写体を選ぶボタンの下に出す */
-  .is-view .is-photo .is-msg.gl-note,.is-photo.nogl .is-msg.gl-note{padding-top:48px}
+  .is-view .is-photo .is-msg.gl-note,.is-photo.nogl .is-msg.gl-note{--gl-pt:48px}
   .is-side{position:static;width:auto;padding:10px}
   .is-trace{flex:none;height:230px}
   .is-hint{top:328px;bottom:auto}

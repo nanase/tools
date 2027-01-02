@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GL_LOST, onContextLoss, showGLLost, showGLNotice, watchGL, watchGLLoss } from '../../src/lib/gfx/context-loss';
+import { glLines } from '../../src/lib/gfx/gl-art';
 import { ContextLostError } from '../../src/lib/gfx/gl-program';
 
 /** addEventListener で登録した処理を fire で呼ぶ偽のキャンバス */
@@ -22,10 +23,17 @@ function lossCanvas() {
 function els() {
   const classes = new Set<string>();
   return {
-    msg: { hidden: true, textContent: '' } as unknown as HTMLElement,
+    msg: {
+      hidden: true,
+      textContent: '',
+      style: { getPropertyValue: () => 'url(x.webp)' },
+      classList: { toggle: (c: string, on: boolean) => (on ? classes.add(c) : classes.delete(c)) },
+    } as unknown as HTMLElement,
     busy: { hidden: false } as unknown as HTMLElement,
     view: { classList: { add: (c: string) => classes.add(c) } } as unknown as HTMLElement,
     nogl: () => classes.has('nogl'),
+    /** 図の代わりに、線画の上へ出す形か */
+    note: () => classes.has('gl-note'),
   };
 }
 
@@ -61,6 +69,7 @@ describe('showGLNotice', () => {
     expect(e.msg.textContent).toBe('text');
     expect(e.busy.hidden).toBe(true);
     expect(e.nogl()).toBe(true);
+    expect(e.note()).toBe(true);
   });
 
   it('hideCanvas が偽ならキャンバスを隠さない', () => {
@@ -68,6 +77,7 @@ describe('showGLNotice', () => {
     showGLNotice(e, 'text', false);
     expect(e.msg.textContent).toBe('text');
     expect(e.nogl()).toBe(false);
+    expect(e.note()).toBe(false);
   });
 });
 
@@ -83,7 +93,7 @@ describe('showGLLost', () => {
   it('映像を 1 度も出していなければ、キャンバスを隠す', () => {
     const e = els();
     showGLLost(e, false);
-    expect(e.msg.textContent).toBe(GL_LOST);
+    expect(e.msg.textContent).toBe(glLines(GL_LOST));
     expect(e.nogl()).toBe(true);
   });
 });
@@ -140,12 +150,12 @@ describe('watchGLLoss', () => {
     const { e, w, order } = watch(false);
     w.fail(new ContextLostError(), 'WebGL2 が使えません');
     expect(order).toEqual(['kept', 'stop']);
-    expect(e.msg.textContent).toBe(GL_LOST);
+    expect(e.msg.textContent).toBe(glLines(GL_LOST));
     expect(e.nogl()).toBe(true);
     expect(w.lost).toBe(true);
     /* 続けて届く別の失敗で、メッセージを書き換えない */
     w.fail(new Error('link log'), 'WebGL2 が使えません');
-    expect(e.msg.textContent).toBe(GL_LOST);
+    expect(e.msg.textContent).toBe(glLines(GL_LOST));
   });
 
   it('準備の失敗として文脈の喪失が届いたあとに、失ったことを受けても、止めて知らせるのは 1 回だけ', () => {

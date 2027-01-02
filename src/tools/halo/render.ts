@@ -116,8 +116,6 @@ export class HaloRenderer {
   private sd = 0.02;
   /** ためた光線の数 */
   rays = 0;
-  /** 映像を 1 度でも出した（出していないキャンバスは白く出る） */
-  drawn = false;
   private px = new Float32Array(4);
   /** シェーダの準備が終わると解決する。それまで描かない */
   readonly ready: Promise<void>;
@@ -464,7 +462,5 @@ export class HaloRenderer {
     gl.uniform1f(this.loc(pr, 'uScale'), 1 / (Math.max(1, this.rays * 0.6) * 2 * (2 / this.N) ** 2));
     gl.bindVertexArray(this.quad);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    /* 失ったあとの描画は画面に届かない（失ったことの通知は、このあとにイベントで届く） */
-    if (!gl.isContextLost()) this.drawn = true;
   }
 }

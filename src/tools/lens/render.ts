@@ -82,7 +82,6 @@ export class Renderer {
   /** 文脈を失った。失ったら描くのをやめる（戻ったあとの作り直しはしない） */
   private lost = false;
   /** 映像を 1 度でも出した */
-  private drawn = false;
   /** 天体の地図（月・木星・土星・環）と明るさの倍率 */
   private skyTex: WebGLTexture[] = [];
   private skyK: Sky['k'] = [1, 1, 1, 1, 1];
@@ -96,8 +95,8 @@ export class Renderer {
   onFail?: (e: unknown) => void;
   /** いまのレンズの追跡のシェーダが使えるかが変わったことを知らせる。使えないレンズでは映像を出せないが、ほかのレンズなら出せる */
   onLensFail?: (failed: boolean, e?: unknown) => void;
-  /** 文脈を失った（準備の途中に失ったときも、準備の失敗ではなくこちらで知らせる）。drawn は、失う前に映像を 1 度でも出したか */
-  onLost?: (drawn: boolean) => void;
+  /** 文脈を失った（準備の途中に失ったときも、準備の失敗ではなくこちらで知らせる） */
+  onLost?: () => void;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     const gl = getGL2(
@@ -147,7 +146,7 @@ export class Renderer {
     this.lost = true;
     if (this.raf) cancelAnimationFrame(this.raf);
     this.raf = 0;
-    this.onLost?.(this.drawn);
+    this.onLost?.();
   }
 
   /** 面の数に合う追跡のシェーダ。準備中は null（初めての面の数なら準備を始める） */
@@ -387,8 +386,6 @@ export class Renderer {
     if (!this.disp) return;
     const gl = this.gl,
       { p, u } = this.disp;
-    /* 失ったあとの描画は画面に届かない（失ったことの通知は、このあとにイベントで届く） */
-    if (!gl.isContextLost()) this.drawn = true;
     gl.useProgram(p);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
