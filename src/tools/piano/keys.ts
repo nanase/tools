@@ -8,12 +8,12 @@
  * ダンパーが上がっている弦の共鳴は、駒を通して揺れ始め、モードごとに持ち主の鍵の
  * ダンパーが下りると止まる。鍵や弦を押して弾く操作を受ける
  * （押したまま動かすと、ポインタの入った鍵を押し、前の鍵を離す。グリッサンド）。振動は音と同じく、ダンパーが
- * 下りると（鍵を離していてペダルも踏んでいない）止まる。画面で 0.5 px より小さい間は描かず、打ったときより
+ * 下りると（鍵を離していてペダルも踏んでいない。打ってすぐ離した鍵では少し後）止まる。画面で 0.5 px より小さい間は描かず、打ったときより
  * 60 dB 小さくなったら（聞こえなくなる目安）消す
  */
 
 import type { StringView } from '@lib/acoustics/piano/model';
-import { KEY_HI, KEY_LO, KEYS } from '@lib/acoustics/piano/strings';
+import { DAMPER_WAIT, KEY_HI, KEY_LO, KEYS } from '@lib/acoustics/piano/strings';
 import { keySpan } from '@lib/music/keyboard';
 import { isBlack } from '@lib/music/note';
 import { svgEl } from '@lib/ui/dom';
@@ -323,7 +323,13 @@ export class Keys {
   private readonly pend: { key: number; s: Sounding }[] = [];
   private readonly down = new Set<number>();
   private pedal = false;
-  /** 鍵ごとの最後に離した時刻と、最後にペダルを離した時刻 [s]（打つ前の表示を作ってから鍵を離したときに使う） */
+  /** 鍵ごとの最後に押した時刻 [s] と、離したがダンパーが下りるのを待っている鍵（音の engine.ts の release と同じ） */
+  private readonly downAt = new Float64Array(KEYS).fill(-Infinity);
+  private readonly late = new Map<number, ReturnType<typeof setTimeout>>();
+  /**
+   * 鍵ごとの、最後に離してダンパーが下りる時刻と、最後にペダルを離した時刻 [s]（打つ前の表示を作ってから鍵を
+   * 離したときに使う）
+   */
   private readonly upAt = new Float64Array(KEYS).fill(-Infinity);
   private pedalOffAt = -Infinity;
   /** 画面の 1 px あたりの図の単位の逆数（図の単位あたりの px） */
@@ -462,31 +468,54 @@ export class Keys {
   }
   /** 鍵を押している表示。離したとき、ペダルを踏んでいなければダンパーが下りて弦が止まり始める */
   setDown(key: number, on: boolean): void {
-    if (on) this.down.add(key);
-    else {
-      this.down.delete(key);
-      const t = this.opt.now();
-      this.upAt[key - KEY_LO] = t;
-      if (!this.pedal) this.dampKey(key, t);
-    }
-    this.logDamper(key);
+    if (on) {
+      clearTimeout(this.late.get(key));
+      this.late.delete(key);
+      this.down.add(key);
+      this.downAt[key - KEY_LO] = this.opt.now();
+      this.logDamper(key);
+    } else this.lift(key);
     this.keyEls[key - KEY_LO]?.classList.toggle('on', on);
     this.drawDampers();
     this.drawHeld();
   }
   /** すべての鍵を離した表示にする */
   upAll(): void {
-    const t = this.opt.now();
-    for (const k of this.down) {
+    for (const k of [...this.down]) {
       this.keyEls[k - KEY_LO]?.classList.remove('on');
-      this.upAt[k - KEY_LO] = t;
-      if (!this.pedal) this.dampKey(k, t);
+      this.lift(k);
     }
-    const ks = [...this.down];
-    this.down.clear();
-    for (const k of ks) this.logDamper(k);
     this.drawDampers();
     this.drawHeld();
+  }
+  /** 鍵 key を離す。打ってから DAMPER_WAIT がたつまでは、ダンパーが下りるのを待つ */
+  private lift(key: number): void {
+    if (!this.down.delete(key)) return;
+    const t = this.opt.now(),
+      at = Math.max(t, this.downAt[key - KEY_LO] + DAMPER_WAIT);
+    this.upAt[key - KEY_LO] = at;
+    if (at <= t) {
+      this.land(key, at);
+      return;
+    }
+    const wait = setTimeout(
+      () => {
+        this.late.delete(key);
+        this.land(key, at);
+        this.drawDampers();
+      },
+      (at - t) * 1000,
+    );
+    this.late.set(key, wait);
+  }
+  /** 離した鍵 key のダンパーが、ペダルを踏んでいなければ時刻 t に下りる */
+  private land(key: number, t: number): void {
+    if (!this.pedal) this.dampKey(key, t);
+    this.logDamper(key, t);
+  }
+  /** 鍵 key のダンパーが上がっているか（鍵を押しているか、下りるのを待っているか、ペダルを踏んでいる） */
+  private raised(key: number): boolean {
+    return this.pedal || this.down.has(key) || this.late.has(key);
   }
   /** ペダル。離すと、押していない鍵の弦のダンパーが下りる */
   setPedal(on: boolean): void {
@@ -494,15 +523,15 @@ export class Keys {
       const t = this.opt.now();
       this.pedalOffAt = t;
       for (const k of new Set([...this.snd.keys(), ...this.pend.map((p) => p.key)]))
-        if (!this.down.has(k)) this.dampKey(k, t);
+        if (!this.down.has(k) && !this.late.has(k)) this.dampKey(k, t);
     }
     this.pedal = on;
     for (let k = KEY_LO; k <= KEY_HI; k++) this.logDamper(k);
     this.drawDampers();
   }
-  /** 鍵 key のダンパーの状態を記録する（鍵を押しているか、ペダルを踏んでいれば上がっている） */
-  private logDamper(key: number): void {
-    this.dlog.set(key - KEY_LO, !this.pedal && !this.down.has(key), this.opt.now());
+  /** 鍵 key のダンパーの、時刻 t からの状態を記録する */
+  private logDamper(key: number, t = this.opt.now()): void {
+    this.dlog.set(key - KEY_LO, !this.raised(key), t);
   }
   /** 鍵 key のダンパーが時刻 t に下りた（ダンパーのない弦は止まらない） */
   private dampKey(key: number, t: number): void {
@@ -561,7 +590,7 @@ export class Keys {
   private start(key: number, s: Sounding): void {
     /* 打ったあと、表示を始める前に鍵を離していた（ダンパーが下りていた）ら、その時刻から止め始める */
     const up = this.upAt[key - KEY_LO];
-    if (!this.down.has(key) && !this.pedal && this.geo[key - KEY_LO]?.damper && up >= s.t0)
+    if (!this.raised(key) && this.geo[key - KEY_LO]?.damper && up >= s.t0)
       s.damp = Math.min(s.damp, Math.max(up, this.pedalOffAt));
     this.snd.set(key, s);
     s.peak0 ??= peakOf(coefOf(s.view, 0, 0, ONE));
@@ -619,7 +648,7 @@ export class Keys {
   }
 
   /**
-   * ダンパー: 下りているときは塗ったフェルトを弦の上に、上がっている（鍵を押しているか、ペダルを踏んでいる）ときは
+   * ダンパー: 下りているときは塗ったフェルトを弦の上に、上がっている（raised）ときは
    * 輪郭だけを描く。フェルトは打つ点のすぐ奥から弦に沿って縦長に置く
    */
   private drawDampers(): void {
@@ -627,7 +656,7 @@ export class Keys {
     this.geo.forEach((x, i) => {
       if (!x.damper) return;
       const k = i + KEY_LO,
-        up = this.pedal || this.down.has(k),
+        up = this.raised(k),
         y0 = this.sy(k, x.x0) - DMP_GAP;
       h += `<rect class="${up ? 'pno-dup' : 'pno-dn'}" x="${(this.sx(k) - DMP_W / 2).toFixed(1)}" y="${(y0 - DMP_LEN).toFixed(1)}" width="${DMP_W}" height="${DMP_LEN}" rx="1.5"/>`;
     });

@@ -11,6 +11,11 @@ export { AIR };
 export const KEY_LO = 21,
   KEY_HI = 108,
   KEYS = KEY_HI - KEY_LO + 1;
+/**
+ * 打ってからダンパーが弦に触れるまでの、いちばん短い時間 [s]。これより早く鍵を離しても、ダンパーはこの時刻に下りる。
+ * C4 を強く短く弾いた測定（Askenfelt・Jansson）の約 80 ms を、すべての鍵に使う
+ */
+export const DAMPER_WAIT = 0.08;
 
 /** 鋼（ピアノ線）と、巻線の銅の密度 [kg/m³]・ヤング率 [Pa] */
 export const STEEL = { rho: 7850, E: 2.0e11 } as const;

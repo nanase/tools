@@ -227,9 +227,12 @@ export class PianoAudio {
     return Promise.resolve(strike.view);
   }
 
-  /** 鍵を離す */
-  release(key: number, at = 0): void {
-    this.post({ type: 'release', at, key, n: this.seq });
+  /**
+   * 鍵を離す。打ってすぐ離したときは、ダンパーが下りるまで少し待つ（engine.ts）。contact なら、ダンパーが弦に触れた時刻
+   * として待たずに止める
+   */
+  release(key: number, at = 0, contact = false): void {
+    this.post({ type: 'release', at, key, n: this.seq, contact });
   }
 
   /** 押しているすべての鍵とペダルを離す（予約した打鍵はそのまま） */

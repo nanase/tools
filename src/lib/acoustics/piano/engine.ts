@@ -9,7 +9,7 @@ import { FLOOR, type Hit } from './attack';
 import { type BoardSound, FADE, lowpass } from './board';
 import { LowCoupling, type LowSpec } from './low';
 import type { RingHit, RingSpec } from './resonance';
-import { KEY_HI, KEY_LO, KEYS } from './strings';
+import { DAMPER_WAIT, KEY_HI, KEY_LO, KEYS } from './strings';
 
 /** まとめて計算するサンプルの数 */
 const BLOCK = 128;
@@ -380,6 +380,8 @@ class Voice {
     readonly h: Hit,
     private readonly fs: number,
     t0: number,
+    /** モードの和を鳴らし始める位置（サンプル） */
+    private readonly start: number,
     damped: (key: number) => boolean,
   ) {
     const N = h.w.length,
@@ -408,6 +410,7 @@ class Voice {
         this.sd[k] = h.sd[i];
         if (h.sd[i] > 0 && damped(h.own[i])) {
           this.on[k] = 1;
+          this.fade(k, h.sd[i], start);
           this.z.slow(k, h.sd[i], fs, dec);
         }
         k++;
@@ -419,12 +422,24 @@ class Voice {
   get alive(): boolean {
     return this.n > 0 || this.pos < this.h.wl.length;
   }
+  /**
+   * モード i の値に、n サンプルの間に減衰率 sd [1/s] で減る分を掛ける。モードの和を鳴らし始める前は z を回さないので、
+   * その間にダンパーで減る分を、始める値に入れておくのに使う
+   */
+  private fade(i: number, sd: number, n: number): void {
+    const e = Math.exp((-sd * n) / this.fs);
+    this.z.zr[i] *= e;
+    this.z.zi[i] *= e;
+  }
   /** 鍵 key のダンパーを当てる・離す */
   damp(key: number, on: boolean): void {
+    const wait = this.start - this.pos;
     for (let b = 0; b < NB; b++)
       for (let i = this.b[b]; i < this.b[b + 1]; i++) {
         if (this.own[i] !== key || this.on[i] === +on || !this.sd[i]) continue;
-        this.z.slow(i, on ? this.sd[i] : -this.sd[i], this.fs, BANDS[b].dec);
+        const sd = on ? this.sd[i] : -this.sd[i];
+        if (wait > 0) this.fade(i, sd, wait);
+        this.z.slow(i, sd, this.fs, BANDS[b].dec);
         this.on[i] = +on;
       }
   }
@@ -522,7 +537,7 @@ class Sound {
   }
 
   strike(h: Hit): void {
-    this.voices.push(new Voice(h, this.q.fs, this.start - this.q.half, (k) => this.damped(k)));
+    this.voices.push(new Voice(h, this.q.fs, this.start - this.q.half, this.start, (k) => this.damped(k)));
     this.low.strike(h.low);
     this.ring.strike(h.ring);
     this.awake = true;
@@ -667,6 +682,10 @@ export class Engine {
   /** 鍵を押しているか・ペダル */
   private readonly held = new Uint8Array(KEYS);
   private pedal = false;
+  /** 鳴らした長さ（サンプル）と、鍵ごとの、ダンパーが下りてよくなる位置・離したあと下りるのを待っているか */
+  private t = 0;
+  private readonly due = new Float64Array(KEYS);
+  private readonly wait = new Uint8Array(KEYS);
   /** 計算した 1 ブロックと、次に読む位置 */
   private readonly L = new Float64Array(BLOCK);
   private readonly R = new Float64Array(BLOCK);
@@ -690,7 +709,7 @@ export class Engine {
     o.k = Math.min(o.k, Math.exp(-1 / (tau * o.s.q.fs)));
   }
 
-  /** ダンパーが弦に触れているか（鍵を離していて、ペダルを踏んでいない） */
+  /** ダンパーが弦に触れているか（鍵を離していて下りるのを待っておらず、ペダルを踏んでいない） */
   damped(key: number): boolean {
     return !this.held[key - KEY_LO] && !this.pedal;
   }
@@ -706,20 +725,30 @@ export class Engine {
 
   /** 鍵を打つ。h はピアノ id で計算したもの（替える前のピアノの打鍵が残っていれば、前のピアノで鳴らす） */
   strike(h: Hit, id: number): void {
-    this.held[h.key - KEY_LO] = 1;
+    const k = h.key - KEY_LO;
+    this.held[k] = 1;
+    this.wait[k] = 0;
+    this.due[k] = this.t + DAMPER_WAIT * (this.now?.q.fs ?? 0);
     this.damper(h.key);
     (this.now?.q.id === id ? this.now : this.old.find((o) => o.hold > 0 && o.s.q.id === id)?.s)?.strike(h);
   }
-  /** 鍵を離す */
-  release(key: number): void {
-    this.held[key - KEY_LO] = 0;
+  /**
+   * 鍵を離す。打ってから DAMPER_WAIT がたつまでは、ダンパーが下りるのを待つ。contact なら、ダンパーが弦に触れた
+   * 時刻として待たずに下ろす（アクションの動きを別に計算しているとき）
+   */
+  release(key: number, contact = false): void {
+    const k = key - KEY_LO;
+    if (this.held[k] && !contact && this.t < this.due[k]) {
+      this.wait[k] = 1;
+      return;
+    }
+    this.held[k] = this.wait[k] = 0;
     this.damper(key);
   }
   /** 押しているすべての鍵とペダルを離す（ダンパーが下り、鳴っている音は自然に減衰する） */
   releaseAll(): void {
-    this.held.fill(0);
     this.pedal = false;
-    this.dampers();
+    for (let k = KEY_LO; k <= KEY_HI; k++) this.release(k);
   }
   /** ペダルを踏む・離す */
   setPedal(on: boolean): void {
@@ -731,6 +760,7 @@ export class Engine {
   /** すべての鍵とペダルを離し、すべての音を止める（時定数 tau [s]） */
   stopAll(tau = 0.08): void {
     this.held.fill(0);
+    this.wait.fill(0);
     this.pedal = false;
     for (const o of this.old) this.hush(o, tau);
     this.fade(tau);
@@ -757,6 +787,7 @@ export class Engine {
   /** 1 ブロックを計算する */
   private block(): void {
     const { L, R } = this;
+    for (let k = 0; k < KEYS; k++) if (this.wait[k] && this.t >= this.due[k]) this.release(k + KEY_LO);
     L.fill(0);
     R.fill(0);
     for (const o of this.old) {
@@ -791,6 +822,7 @@ export class Engine {
         if (outR) outR[off + i + j] = this.R[this.at + j];
       }
       this.at += n;
+      this.t += n;
       i += n;
     }
   }

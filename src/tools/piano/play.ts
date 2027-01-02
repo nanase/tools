@@ -5,7 +5,7 @@
 
 import type { PianoAudio } from '@lib/acoustics/piano/audio';
 import { NO_DAMPER } from '@lib/acoustics/piano/model';
-import { KEY_HI, KEY_LO, KEYS } from '@lib/acoustics/piano/strings';
+import { DAMPER_WAIT, KEY_HI, KEY_LO, KEYS } from '@lib/acoustics/piano/strings';
 import { autoPause } from '@lib/music/auto-pause';
 import { barStarts } from '@lib/music/bars';
 import { NO_PART } from '@lib/music/midi-file-box';
@@ -72,10 +72,18 @@ export function createPlay(c: PlayCtx) {
   /* ---------- 打鍵（鍵盤） ---------- */
   const NO_SOUND = '音を出せませんでした。';
   const sndMsg = (s: string) => txt('#snd-msg', s);
-  /** 鍵ごとにダンパーが上がっているか（held は押している鍵、pedal はペダル） */
-  function freeOf(held: Set<number>, pedal: boolean): Uint8Array {
+  /** 鍵ごとの、最後に打った時刻（AudioContext の時刻） */
+  const struck = new Float64Array(KEYS).fill(-Infinity);
+  /**
+   * 時刻 at に、鍵ごとにダンパーが上がっているか（held は押している鍵、pedal はペダル）。打ってすぐ離した鍵は、
+   * ダンパーが下りるまで上がっている（engine.ts の release）
+   */
+  function freeOf(held: Set<number>, pedal: boolean, at: number): Uint8Array {
     const f = new Uint8Array(KEYS);
-    for (let k = KEY_LO; k <= KEY_HI; k++) f[k - KEY_LO] = +(pedal || held.has(k) || k >= NO_DAMPER);
+    for (let k = KEY_LO; k <= KEY_HI; k++) {
+      const t = at - struck[k - KEY_LO];
+      f[k - KEY_LO] = +(pedal || held.has(k) || k >= NO_DAMPER || (t >= 0 && t < DAMPER_WAIT));
+    }
     return f;
   }
   function syncPedal(): void {
@@ -107,10 +115,14 @@ export function createPlay(c: PlayCtx) {
     /* AudioWorklet を作った直後や、リリースでペダルを離したあとでも、ペダルの状態をそろえる（曲の演奏中は曲のペダル） */
     syncPedal();
     const p = PL,
-      free = p ? freeOf(new Set([...S.held, ...p.held.keys()]), p.pedal || livePedal()) : freeOf(S.held, livePedal()),
+      an = audio.now() ?? 0,
+      free = p
+        ? freeOf(new Set([...S.held, ...p.held.keys()]), p.pedal || livePedal(), an)
+        : freeOf(S.held, livePedal(), an),
       t = nowS(),
       v = qv(vel ?? V.vel),
       view = audio.strike(k, v, softOn(), Number(thump.value), free);
+    struck[k - KEY_LO] = an;
     if (gone) audio.release(k);
     S.lastV = midi ? v : null;
     txt('#kb-live', noteName(k));
@@ -353,9 +365,10 @@ export function createPlay(c: PlayCtx) {
       } else {
         p.held.set(e.key, (p.held.get(e.key) ?? 0) + 1);
         p.lastOn.set(e.key, at);
-        const free = freeOf(new Set(p.held.keys()), p.pedal),
+        const free = freeOf(new Set(p.held.keys()), p.pedal, at),
           key = e.key,
           v = qv(pv.value === 'fix' ? V.vel : e.v);
+        struck[key - KEY_LO] = at;
         void audio.strike(key, v, softOn(), Number(thump.value), free, at).then((view) => {
           if (PL !== p) return;
           keys.set(key, { view, t0: tp, v, damp: Infinity, sd: sdOf(key) });

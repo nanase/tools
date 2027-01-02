@@ -366,8 +366,8 @@ export interface Strike {
 /**
  * ダンパーが触れたときに増える減衰率 [1/s]（部分音 n）。第 1 部分音の T60 は A0 で 1.5 s、G2 で 0.75 s、
  * G3 で 0.45 s、C6 で 0.25 s（Lehtonen・Askenfelt・Välimäki 2009 の G2・G3 の実測から延ばした概数）。
- * フェルトは弦長の 0.12〜0.18 の区間を押さえるとし、その区間での sin²(nπx/L) の平均で重みを付ける
- * （区間の中に節がある部分音は止まりにくい。Bank 2000 の 7 次ごとの部分音）。高い部分音ほど速く止まる。
+ * フェルトは弦長の 0.12〜0.18 の区間を押さえるとし、その区間での sin²(nπx/L) の平均で、第 1 部分音との比を決める
+ * （区間の中に節がある部分音は止まりにくい。Bank 2000 の 7 次ごとの部分音）。部分音の番号による傾きは付けない。
  * pol は偏波の重み（ダンパーは主に垂直の振動を止める）
  */
 export function damperRate(km: KeyModes, n: number, pol = 1): number {
@@ -382,9 +382,11 @@ export function damperRate(km: KeyModes, n: number, pol = 1): number {
     ),
     a = 0.12,
     b = 0.18,
-    k = 2 * n * Math.PI,
-    w = 0.5 - (Math.sin(k * b) - Math.sin(k * a)) / (2 * k * (b - a));
-  return pol * (Math.log(1000) / t60) * (0.15 + 1.7 * w) * (1 + (n / 10) ** 2);
+    grip = (q: number): number => {
+      const k = 2 * q * Math.PI;
+      return 0.15 + 1.7 * (0.5 - (Math.sin(k * b) - Math.sin(k * a)) / (2 * k * (b - a)));
+    };
+  return (pol * (Math.log(1000) / t60) * grip(n)) / grip(1);
 }
 
 /**

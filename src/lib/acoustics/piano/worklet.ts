@@ -18,8 +18,8 @@ export type PnMsg =
   | { type: 'port'; port: MessagePort }
   /** id は計算したピアノ（EngineSpec の id）、n は頼んだ順の番号 */
   | { type: 'strike'; at: number; h: Hit; id: number; gen: number; n: number }
-  /** n は、離すまでに頼んだ最後の打鍵の番号 */
-  | { type: 'release'; at: number; key: number; n: number }
+  /** n は、離すまでに頼んだ最後の打鍵の番号。contact なら、ダンパーが弦に触れた時刻（待たずに下ろす） */
+  | { type: 'release'; at: number; key: number; n: number; contact: boolean }
   | { type: 'releaseAll'; at: number; n: number }
   | { type: 'pedal'; at: number; on: boolean }
   | { type: 'stop'; tau: number; gen: number }
@@ -39,9 +39,10 @@ registerProcessor(
     private readonly mono = new Float64Array(128);
     /** 止めた回数（これより古い打鍵は捨てる） */
     private gen = 0;
-    /** 鍵ごとの、最後に離した時刻と、それまでに頼んだ最後の打鍵の番号 */
+    /** 鍵ごとの、最後に離した時刻・それまでに頼んだ最後の打鍵の番号・ダンパーが触れた時刻として届いたか */
     private readonly offN = new Float64Array(KEYS);
     private readonly offAt = new Float64Array(KEYS);
+    private readonly offC = new Uint8Array(KEYS);
     constructor() {
       super();
       this.port.onmessage = (ev: MessageEvent<PnMsg>) => this.recv(ev.data);
@@ -72,20 +73,21 @@ registerProcessor(
       if (m.type === 'strike') {
         const k = m.h.key - KEY_LO;
         this.e.strike(m.h, m.id);
-        /* 打鍵は計算を待つので、先に頼んでも、離す合図より後に届くことがある。離し終えた鍵なら、すぐダンパーを下ろす */
-        if (m.n <= this.offN[k] && m.at <= this.offAt[k]) this.e.release(m.h.key);
+        /* 打鍵は計算を待つので、先に頼んでも、離す合図より後に届くことがある。離し終えた鍵なら、打った直後に離したことにする */
+        if (m.n <= this.offN[k] && m.at <= this.offAt[k]) this.e.release(m.h.key, this.offC[k] === 1);
       } else if (m.type === 'release') {
         this.off(m, m.key - KEY_LO, m.key - KEY_LO + 1);
-        this.e.release(m.key);
+        this.e.release(m.key, m.contact);
       } else if (m.type === 'releaseAll') {
         this.off(m, 0, KEYS);
         this.e.releaseAll();
       } else this.e.setPedal(m.on);
     }
     /** 鍵の番号 a から b の手前までを、離したものとして覚える */
-    private off(m: { at: number; n: number }, a: number, b: number): void {
+    private off(m: { at: number; n: number; contact?: boolean }, a: number, b: number): void {
       this.offN.fill(m.n, a, b);
       this.offAt.fill(Math.max(m.at, currentTime), a, b);
+      this.offC.fill(+!!m.contact, a, b);
     }
     process(_in: Float32Array[][], outputs: Float32Array[][]): boolean {
       const out = outputs[0];
