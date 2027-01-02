@@ -227,7 +227,8 @@ async function openView(): Promise<void> {
   showBusy();
 }
 function showBusy(): void {
-  if (!gl.lost) busy.hidden = !!view && ready;
+  /* 立体図を出せないときは、メッセージがある */
+  if (!gl.lost && !fig.classList.contains('nogl')) busy.hidden = !!view && ready;
 }
 openView().catch((e: unknown) => gl.fail(e, 'このブラウザでは WebGL2 を使えないため、立体図を表示できません。'));
 

@@ -148,21 +148,9 @@ describe('文脈の喪失', () => {
     r.set(lensOf(2), VIEW);
     lose();
     await settle();
-    /* 映像はまだ 1 度も出していない */
-    expect(onLost).toHaveBeenCalledExactlyOnceWith(false);
+    expect(onLost).toHaveBeenCalledOnce();
     expect(fatal).not.toHaveBeenCalled();
     expect(lensFail).not.toHaveBeenCalled();
-  });
-
-  it('映像を出したあとに失ったら、出したことを添えて知らせる', async () => {
-    const { gl } = lostGL();
-    const r = new Renderer(canvasOf(gl));
-    const onLost = vi.fn();
-    r.onLost = onLost;
-    r.set(lensOf(2), VIEW);
-    await settle();
-    r.lose();
-    expect(onLost).toHaveBeenCalledExactlyOnceWith(true);
   });
 
   it('失ったあとは、画面の更新も待ちの知らせも続けない', async () => {
@@ -182,21 +170,6 @@ describe('文脈の喪失', () => {
     r.set(lensOf(3), VIEW);
     expect(frames).toHaveLength(0);
     expect(wait).not.toHaveBeenCalled();
-  });
-
-  it('失ったあとに描いたものは出したことにしない（画面に届かない）', async () => {
-    const { gl, lose } = lostGL();
-    const r = new Renderer(canvasOf(gl));
-    const onLost = vi.fn();
-    r.onLost = onLost;
-    r.set(lensOf(2), VIEW);
-    /* 追跡のシェーダの準備を始め（1 回目の更新）、終わったところで失う。次の更新の描画は画面に届かない */
-    frames.shift()?.(1000);
-    await vi.advanceTimersByTimeAsync(300);
-    lose();
-    frames.shift()?.(1030);
-    r.lose();
-    expect(onLost).toHaveBeenCalledExactlyOnceWith(false);
   });
 
   it('失ったと何度知らされても、知らせは 1 回', () => {

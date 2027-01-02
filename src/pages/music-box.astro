@@ -10,6 +10,7 @@ import RoomPanel from '@components/RoomPanel.astro';
 import Row from '@components/Row.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/music-box/style.css';
 import { STEPS } from '../tools/music-box/how';
 import { NAME_MAX } from '../tools/music-box/mine';
@@ -31,7 +32,7 @@ import { COUNT } from '../tools/music-box/work';
         <canvas id="mbx-over" aria-hidden="true"></canvas>
         <div class="mbx-face" id="mbx-face" tabindex="0" role="img" aria-label="オルゴールの機械の立体図。ドラッグか矢印キーで向きを変える"></div>
         <p class="mbx-busy" id="mbx-busy">準備中…</p>
-        <p class="mbx-busy" id="mbx-msg" role="status" hidden></p>
+        <p class="mbx-busy" id="mbx-msg" role="status" hidden {...glArt('music-box')}></p>
         <div class="mbx-spring">
           <span>ぜんまい</span>
           <span class="mbx-gauge" aria-hidden="true"><i id="mbx-wound"></i></span>

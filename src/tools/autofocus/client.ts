@@ -1,6 +1,7 @@
 /** オートフォーカス: 写真の好きな所で 2 つの像のずれを測り、レンズを動かしてピントを合わせる */
 import { GL_LOST, watchGL } from '@lib/gfx/context-loss';
 import { isUnsupportedGL } from '@lib/gfx/gl';
+import { glNote } from '@lib/gfx/gl-art';
 import { clamp } from '@lib/num/clamp';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -396,19 +397,21 @@ new Choice($('#af-scene'), (v) => {
   if (blur) void open();
 });
 
+/** 写真の代わりにメッセージを出す */
+const instead = (text: string): void => {
+  const m = $('#af-msg');
+  say.textContent = '';
+  m.textContent = text;
+  m.hidden = false;
+  glNote(m);
+  photo.classList.add('nogl');
+};
 const cv = document.createElement('canvas');
 const gl = watchGL(
   cv,
+  { lost: () => instead(GL_LOST), text: instead },
   {
-    lost: () => {
-      say.textContent = GL_LOST;
-    },
-    text: (t) => {
-      say.textContent = t;
-    },
-  },
-  {
-    kept: () => drawn.pic !== '',
+    kept: () => false,
     stop: () => {
       dir.stop();
       blur = null;

@@ -1,6 +1,7 @@
 /** マイクロフォンのページのエントリポイント: 共通の操作（再生・音・音量・周波数）と、2 つの図の切り替え */
 import { onPick } from '@lib/audio/gesture';
 import { watchGLLoss } from '@lib/gfx/context-loss';
+import { glFailText } from '@lib/gfx/gl';
 import { autoPause } from '@lib/music/auto-pause';
 import { initToolPage } from '@lib/page/tool-page';
 import { widthQuery } from '@lib/ui/breakpoints';
@@ -103,5 +104,5 @@ stage.make().then(
     $('#mph-busy').hidden = true;
     scenes[now].redraw();
   },
-  (e: unknown) => gl.fail(e, '立体図を準備できませんでした。音とグラフは使えます。'),
+  (e: unknown) => gl.fail(e, glFailText(e, '立体図', '音とグラフは使えます。')),
 );

@@ -7,6 +7,7 @@ import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/road-curve/style.css';
 import { EXAMPLES, HAND, L, OWN, R, SHAPES, V, VOL } from '../tools/road-curve/params';
 import { STEPS } from '../tools/road-curve/steps';
@@ -83,7 +84,7 @@ const CONDS = [
           <div class="rdc-pane" id={`rdc-p${i}`} style={col}><b></b><em></em><button type="button" class="rdc-ear" id={`rdc-m${i}`} hidden><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M2 5.8h2.8L9 2.4v11.2L4.8 10.2H2z"/><path class="rdc-on" d="M11.8 5.4a3.8 3.8 0 0 1 0 5.2M14.2 3.2a7 7 0 0 1 0 9.6"/><path class="rdc-x" d="M12.4 5.6l4.8 4.8M17.2 5.6l-4.8 4.8"/></svg>{side}から</button></div>
           <button type="button" class="rdc-win" id={`rdc-w${i}`}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5L9 7M6.5 13.5h-4v-4M2.5 13.5L7 9"/></svg></button>
         ))}
-        <p class="rdc-msg" id="rdc-msg" role="status" hidden></p>
+        <p class="rdc-msg" id="rdc-msg" role="status" hidden {...glArt('road-curve')}></p>
         <Busy id="rdc-busy" text="読み込み中…" center />
       </div>
       <div class="rdc-bar">

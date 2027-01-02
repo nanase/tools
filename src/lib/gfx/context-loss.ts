@@ -8,10 +8,13 @@
  *   下の部品（onContextLoss・showGLLost・showGLNotice）を直接使い、描くのをやめる・作り直すかはページが決める
  */
 
+import { glNote } from './gl-art';
 import { ContextLostError } from './gl-program';
 
 /** 文脈を失ったときのメッセージ。戻ったあとの作り直しをしないページが、読み込み直しを頼む */
 export const GL_LOST = 'GPU の描画が止まりました。ページを再読み込みしてください。';
+/** 文脈が戻ったら作り直すページの、失っている間のメッセージ */
+export const GL_PAUSED = 'GPU の描画が止まりました。復帰すると続きを表示します。';
 
 /**
  * 文脈を失ったことを受ける。preventDefault するので、ブラウザは文脈を戻そうとする。
@@ -36,11 +39,15 @@ export interface GLNoticeEls {
   busy: HTMLElement;
 }
 
-/** 映像の上へメッセージを出し、待ちの表示を消す。hideCanvas なら、描いていないキャンバスが白く出てメッセージが読めないので隠す */
+/**
+ * 映像の上へメッセージを出し、待ちの表示を消す。hideCanvas なら、描いていないキャンバスが白く出てメッセージが読めないので隠し、
+ * 代わりに本来の図の線画をメッセージの後ろへ敷く（gl-art.ts）
+ */
 export function showGLNotice({ msg, view, busy }: GLNoticeEls, text: string, hideCanvas = true): void {
   busy.hidden = true;
   msg.hidden = false;
   msg.textContent = text;
+  glNote(msg, hideCanvas);
   if (hideCanvas) view.classList.add('nogl');
 }
 
@@ -71,8 +78,8 @@ export interface GLSay {
 
 /**
  * 文脈を失ったら、描くのをやめて（stop。失ったことを受けたときと、準備の失敗として文脈の喪失が届いたときに呼ぶ）メッセージを出す。
- * 戻ったあとの作り直しはしない（読み込み直しを頼む）。kept は、止まった絵が画面に残っているか。stop より先に聞く。2D のキャンバスへ写した絵は、描いたあとなら残る。
- * 失うと空になる WebGL のキャンバスを直接見せるページは、いつも false にする（空のキャンバスが白く出て、メッセージが読めない）
+ * 戻ったあとの作り直しはしない（読み込み直しを頼む）。kept は、止まった絵が画面に残っているか。stop より先に聞く。
+ * GPU が落ちると、WebGL のキャンバスも、そこから写した 2D のキャンバスも空になる。線画のあるページは、いつも false にして線画に替える
  */
 export function watchGL(canvas: HTMLCanvasElement, say: GLSay, on: { kept: () => boolean; stop: () => void }): GLWatch {
   let lost = false;

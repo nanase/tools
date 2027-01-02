@@ -12,6 +12,7 @@ import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import Transport from '@components/Transport.astro';
 import TransportState from '@components/TransportState.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import { outVol, TEMPO } from '@lib/music/play-params';
 import '../styles/instrument.css';
 import '../tools/recorder/style.css';
@@ -50,7 +51,7 @@ const LABELS = [
       <div class="rc-stage edge" id="rc-stage">
         <canvas id="rc-main" role="img" aria-label="横に置いたリコーダー。手前を切り取り、管の中の空気の圧力を色で示す"></canvas>
         <div class="rc-mark" id="rc-mark" aria-hidden="true"><span>歌口</span></div>
-        <p class="rc-msg" hidden></p>
+        <p class="rc-msg" hidden {...glArt('recorder')}></p>
         <div id="rc-holes" role="group" aria-label="指孔"></div>
         <p class="rc-tip">番号を押して指の上げ下げ</p>
       </div>
@@ -65,7 +66,7 @@ const LABELS = [
           <canvas id="rc-flow" role="img" aria-label="歌口の縦の断面。左の通り道から出た息が、右のエッジの上と下へ交互に振れる"></canvas>
           {LABELS.map((l) => <span class:list={['rc-t', l.c]} data-x={l.x} data-y={l.y}>{l.t}</span>)}
           <p class="rc-slow"><b>歌口の拡大</b><span id="rc-slow"></span></p>
-          <p class="rc-msg" hidden></p>
+          <p class="rc-msg" hidden {...glArt('recorder-mouth')}></p>
         </div>
       </div>
     </Panel>

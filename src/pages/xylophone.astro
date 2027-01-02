@@ -12,6 +12,7 @@ import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import Transport from '@components/Transport.astro';
 import TransportState from '@components/TransportState.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import { TEMPO } from '@lib/music/play-params';
 import '../tools/xylophone/style.css';
 import { MATS } from '../tools/xylophone/bar';
@@ -38,7 +39,7 @@ const shape = shapeRows({ len: 100, mid: 100 }, RANGE.mid[1]);
         <div class="xy-face" id="xy-face" tabindex="0" role="application" aria-label="楽器の立体図。左右の矢印キーで板を選んで叩き、上下の矢印キーで叩く位置を変える"></div>
         <span class="xy-tip" id="xy-tip" hidden></span>
         <p class="xy-busy" id="xy-busy">準備中…</p>
-        <p class="xy-busy" id="xy-msg" role="status" hidden></p>
+        <p class="xy-busy gl-low" id="xy-msg" role="status" hidden {...glArt('xylophone')}></p>
       </div>
       <canvas class="xy-map" id="xy-map" aria-hidden="true" hidden></canvas>
       <div class="xy-play">

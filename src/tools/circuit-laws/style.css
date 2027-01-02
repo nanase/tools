@@ -13,9 +13,9 @@
 .ohm-lines,.ohm-tags,.ohm-lap{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .ohm-lines{fill:none;stroke:#c6f07a;stroke-width:2.5}
 .ohm-lap{fill:#fff;stroke:#1c3a5e;stroke-width:3}
-.ohm-nogl :is(.ohm-lines,.ohm-tags,.ohm-lap,.ohm-msg){display:none}
+.ohm-lab:has(.cb-nogl) :is(.ohm-lines,.ohm-tags,.ohm-lap,.ohm-msg){display:none}
 .ohm-fail{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;font-size:14px;line-height:1.6;text-align:center}
-.ohm-fail:empty{display:none}
+.ohm-fail[hidden]{display:none}
 /* 大きすぎる電流のメッセージ。大きさは labels.ts と geo.ts でも使う */
 .ohm-msg{position:absolute;inset:auto 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px;margin:0;padding:6px 10px;background:#7a2417;color:#fff;font:500 14px/1.6 var(--sans);pointer-events:none}
 

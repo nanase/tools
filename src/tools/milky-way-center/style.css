@@ -6,7 +6,6 @@
 #mw-cv:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
 .mw-fig.nogl>:is(canvas,.mw-info,.mw-zoom,.mw-time,.mw-ctl,.mw-names,.mw-tip,.mw-cut,.mw-credit){visibility:hidden}
 .mw-msg{position:absolute;inset:auto 12px 64px;z-index:3;width:fit-content;margin:0 auto;padding:6px 12px;border-radius:8px;background:rgb(12 16 22/.85);color:var(--vf-msg-ink);font-size:14px;text-align:center;text-wrap:balance}
-.mw-fig.nogl .mw-msg{inset:0;display:grid;width:auto;background:none;place-items:center;padding:0 24px}
 .mw-msg[hidden]{display:none!important}
 
 /* 光の種類を選べない縮尺 */
@@ -165,3 +164,4 @@ button.mw-ob:hover{background:rgb(12 16 22/.92)}
   .mw-info{font-size:12px}
   .mw-info .mw-more{display:none}
 }
+.mw-msg{--gl-b:150px}

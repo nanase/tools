@@ -85,7 +85,8 @@
   :is(.ab-view,.ab-car){top:7px;left:8px}
   .ab-car{left:auto;right:8px}
   :is(.ab-view,.ab-car) .seg button{height:34px;padding:0 9px;font-size:12px}
-  .ab-msg{top:165px}
+  .ab-msg{top:165px;--gl-in:0 0 auto;height:330px}
+  .ab-msg::before{--gl-art:var(--gl-art-m);--gl-a:var(--gl-a-m)}
   .ab-card{position:relative;inset:auto;border-width:1px 0 0;border-radius:0;box-shadow:none}
   .ab-lens>div{width:50%}
   /* 注記はグラフの上の余白に重ね、出し入れで高さを変えない */

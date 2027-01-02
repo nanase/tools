@@ -7,6 +7,7 @@ import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/drum-kit/style.css';
 import { STEPS } from '../tools/drum-kit/how';
 import { FILL_KEY, KEYS } from '../tools/drum-kit/keys';
@@ -62,7 +63,7 @@ const KIT = PIECES.map((p) => [p.id, p.id === 'snare' ? 'スネア' : p.name] as
           {[0, 1].map(() => <button type="button" aria-pressed="false"><canvas width={MAP} height={MAP} aria-hidden="true"></canvas><b></b><span></span></button>)}
         </div>
         <p class="drm-busy" id="drm-busy">準備中…</p>
-        <p class="drm-busy" id="drm-msg" role="status" hidden></p>
+        <p class="drm-busy" id="drm-msg" role="status" hidden {...glArt('drum-kit')}></p>
       </div>
       <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
       <div class="drm-low" id="drm-low">

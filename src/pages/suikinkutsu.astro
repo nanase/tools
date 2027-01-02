@@ -7,6 +7,7 @@ import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '@lib/ui/pick-menu.css';
 import '../tools/suikinkutsu/style.css';
 import { STEPS } from '../tools/suikinkutsu/how';
@@ -22,7 +23,7 @@ import Theory from '../tools/suikinkutsu/Theory.astro';
     <Panel hid="hd-fig" title="水琴窟の断面" fixed>
       <div class="sk-stage" id="sk-stage">
         <canvas class="sk-gl" id="sk-gl" role="img" aria-label="地面を切って見せた水琴窟。手水鉢の手前の穴から、埋めたかめの中へしずくが落ちる"></canvas>
-        <p class="sk-msg" id="sk-msg" role="status" hidden></p>
+        <p class="sk-msg" id="sk-msg" role="status" hidden {...glArt('suikinkutsu')}></p>
         <div class="sk-lbs" aria-hidden="true">
           {LABELS.map(([t, k]) => <span class="sk-lb" data-k={k} hidden>{t}</span>)}
           <span class="sk-lb" data-k="air" hidden><span class="sk-w">空気の</span>圧力<i class="sk-hi"></i>高い<i class="sk-lo"></i>低い</span>

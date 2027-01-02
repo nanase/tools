@@ -1,6 +1,6 @@
 /** 機械の立体図。WebGL の準備と、文字・マーク・速く回る羽根の重ね描きを担当する */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
-import { onContextLoss, showGLNotice } from '@lib/gfx/context-loss';
+import { GL_PAUSED, onContextLoss, showGLNotice } from '@lib/gfx/context-loss';
 import { isUnsupportedGL } from '@lib/gfx/gl';
 import { ContextLostError } from '@lib/gfx/gl-program';
 import { clamp } from '@lib/num/clamp';
@@ -63,7 +63,7 @@ export class Scene {
     onContextLoss(el.gl, {
       lost: () => {
         this.gl = null;
-        showGLNotice(el, 'GPU の描画が止まりました。復旧すると続きを表示します。');
+        showGLNotice(el, GL_PAUSED);
       },
       restored: () => void this.start(),
     });

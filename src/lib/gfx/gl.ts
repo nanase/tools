@@ -35,6 +35,16 @@ export function isUnsupportedGL(e: unknown): boolean {
   return e instanceof Error && (e.message === 'webgl2' || e.message === 'float');
 }
 
+/**
+ * 図を準備できなかったときのメッセージ。WebGL2 がない環境では、それが原因だと分かる文にする。
+ * rest は、どちらの場合にも続ける文（図がなくても使えるものなど）。省くと、WebGL2 がある環境だけで再読み込みを頼む
+ */
+export function glFailText(e: unknown, fig: string, rest = ''): string {
+  return isUnsupportedGL(e)
+    ? `このブラウザでは WebGL2 を使えないため、${fig}を表示できません。${rest}`
+    : `${fig}を準備できませんでした。${rest || 'ページを再読み込みしてください。'}`;
+}
+
 /** 全画面の三角形（頂点は属性 0 の 2 次元）を、いま結んでいる頂点配列へ作る。作った頂点バッファを返す（後始末で消すため） */
 export function bindFullscreenTriangle(gl: WebGL2RenderingContext): WebGLBuffer {
   const buf = gl.createBuffer();

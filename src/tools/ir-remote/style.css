@@ -10,7 +10,7 @@
 .ir-wav{position:absolute;left:196px;right:16px;top:calc(var(--ir-h) + 39px);height:186px;cursor:grab;touch-action:pan-y}
 .ir-shut .ir-wav{height:40px}
 .ir-hit:focus-visible,.ir-wav:focus-visible{outline:2px solid var(--rail-focus)}
-.ir-fig.nogl :is(.ir-room canvas,.ir-hit,.ir-see){visibility:hidden}
+.ir-fig.nogl :is(.ir-room canvas,.ir-ov,.ir-hit,.ir-see){visibility:hidden}
 .ir-msg{position:absolute;left:0;right:0;top:44%;padding:0 20px;text-align:center;color:var(--vf-msg-ink)}
 
 /* 部屋の上の操作と文 */

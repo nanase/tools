@@ -110,6 +110,7 @@ function place(): void {
   bench?.set(parts);
   at = spotsOf(cam, box, parts);
   glCanvas.style.height = `${box.top * scale}px`;
+  fig.style.setProperty('--bd-top', glCanvas.style.height);
   cv.style.height = `${box.bottom * scale}px`;
   sw.style.left = `${(at.sw[0] - (box.wide ? 62 : 0)) * scale}px`;
   sw.style.top = `${(at.sw[1] - (box.wide ? 26 : 62)) * scale}px`;

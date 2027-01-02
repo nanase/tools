@@ -4,6 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GL_LOST } from '../src/lib/gfx/context-loss';
+import { glLines } from '../src/lib/gfx/gl-art';
 import { ContextLostError } from '../src/lib/gfx/gl-program';
 import type { Fake } from './helpers/fake-element';
 import { fakeElement } from './helpers/fake-element';
@@ -81,8 +82,6 @@ vi.mock('../src/tools/halo/render', () => ({
     rays = 0;
     maxRays = 1e9;
     float32 = true;
-    /** 映像を 1 度でも出したか（本物は、失ったあとの描画を数えない） */
-    drawn = false;
     ready: Promise<void>;
     private calls: string[];
     constructor() {
@@ -104,7 +103,6 @@ vi.mock('../src/tools/halo/render', () => ({
     draw(v: { sea: boolean }) {
       this.calls.push('draw');
       h.seas.push(v.sea);
-      this.drawn = true;
     }
   },
 }));
@@ -211,7 +209,7 @@ describe('空の映像の準備の後に文脈を失ったとき', () => {
     h.made[0].calls.length = 0;
     expect(p.lose()).toBe(true);
     expect(p.msg().hidden).toBe(false);
-    expect(p.msg().textContent).toBe(GL_LOST);
+    expect(p.msg().textContent).toBe(glLines(GL_LOST));
     /* 失ったあとの更新で、光線をためたり描いたりしない */
     for (let i = 0; i < 3; i++) p.step();
     expect(h.made[0].calls).toEqual([]);
@@ -235,7 +233,7 @@ describe('空の映像の準備の後に文脈を失ったとき', () => {
     await flush();
     for (let i = 0; i < 3; i++) p.step();
     expect(h.made[0].calls).toEqual([]);
-    expect(p.msg().textContent).toBe(GL_LOST);
+    expect(p.msg().textContent).toBe(glLines(GL_LOST));
   });
 
   it('準備の途中に失ったら、描いていないキャンバスが白く出ないように隠す（準備の失敗としても届く）', async () => {
@@ -245,7 +243,7 @@ describe('空の映像の準備の後に文脈を失ったとき', () => {
     h.made[0].settle.ng(new ContextLostError());
     await flush();
     expect(p.nogl()).toBe(true);
-    expect(p.msg().textContent).toBe(GL_LOST);
+    expect(p.msg().textContent).toBe(glLines(GL_LOST));
   });
 
   it('準備が終わっても 1 度も描かないうちに失ったら、キャンバスを隠す', async () => {
@@ -256,15 +254,15 @@ describe('空の映像の準備の後に文脈を失ったとき', () => {
     expect(p.nogl()).toBe(true);
   });
 
-  it('映像を出したあとに失ったら、描いた絵を残す', async () => {
+  it('映像を出したあとに失っても、空になったキャンバスを隠して線画に替える', async () => {
     const p = await openPage();
     h.made[0].settle.ok();
     await flush();
     p.step();
     expect(h.made[0].calls).toContain('draw');
     p.lose();
-    expect(p.msg().textContent).toBe(GL_LOST);
-    expect(p.nogl()).toBe(false);
+    expect(p.msg().textContent).toBe(glLines(GL_LOST));
+    expect(p.nogl()).toBe(true);
   });
 
   it('失ったあとに別の失敗が届いても、読み込み直しの頼みを消さない', async () => {
@@ -272,7 +270,7 @@ describe('空の映像の準備の後に文脈を失ったとき', () => {
     p.lose();
     h.made[0].settle.ng(new Error('link log'));
     await flush();
-    expect(p.msg().textContent).toBe(GL_LOST);
+    expect(p.msg().textContent).toBe(glLines(GL_LOST));
   });
 });
 

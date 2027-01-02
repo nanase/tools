@@ -6,6 +6,7 @@ import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/abs/style.css';
 import { STEPS } from '../tools/abs/how';
 import { EXAMPLES, OWN, V0, WAYS } from '../tools/abs/params';
@@ -52,7 +53,7 @@ const BOOM = Array.from({ length: 14 }, (_, k) => {
             {CARS.map(({ name, col }, i) => <div style={col}><canvas id={`ab-wh${i}`} role="img" aria-label={`${name}の前輪と路面`}></canvas><p><strong>{name}</strong><b id={`ab-slip${i}`}></b><small id={`ab-unit${i}`}>%</small></p></div>)}
           </div>
           <div class="ab-card ab-mu"><p id="ab-note"></p><canvas id="ab-mu" role="img" aria-label="滑りと摩擦の関係"></canvas></div>
-          <p class="ab-msg" id="ab-msg" role="status" hidden></p>
+          <p class="ab-msg" id="ab-msg" role="status" hidden {...glArt('abs')}></p>
           <Busy id="ab-busy" text="読み込み中…" center />
         </div>
       </div>

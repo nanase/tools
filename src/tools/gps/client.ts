@@ -1,6 +1,7 @@
 import { landMask, loadLand } from '@lib/geo/land';
 import { GL_LOST, watchGL } from '@lib/gfx/context-loss';
 import { isUnsupportedGL } from '@lib/gfx/gl';
+import { glNote } from '@lib/gfx/gl-art';
 import { initToolPage } from '@lib/page/tool-page';
 import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
@@ -319,8 +320,10 @@ const wake = (): void => {
 };
 /** 図の代わりにメッセージを表示する */
 const say = (text: string): void => {
+  const msg = $('#gps-msg');
   stage.classList.remove('gps-on');
-  $('#gps-msg').textContent = text;
+  msg.textContent = text;
+  glNote(msg);
 };
 const gl = watchGL(cv, { lost: () => say(GL_LOST), text: say }, { kept: () => false, stop: () => loop.cancel() });
 

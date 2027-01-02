@@ -10,6 +10,7 @@ import ParamRow from '@components/ParamRow.astro';
 import PickMenu from '@components/PickMenu.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/sounding-rocket/style.css';
 import { ITEMS, SPANS } from '../tools/sounding-rocket/graph';
 import { DEFS, EXAMPLES, KIND, VOL } from '../tools/sounding-rocket/params';
@@ -39,7 +40,7 @@ const CAMS = [
       <div class="srk-fig edge edge-t" id="srk-fig" data-mode="ready">
         <canvas id="srk-cv" tabindex="0" role="img" aria-label="小型ロケットの映像。視点が「機体の外」のときはドラッグか矢印キーで向きを変更、「地上」のときはホイールか＋と−のキーで拡大・縮小"></canvas>
         <Busy id="srk-busy" text="読み込み中…" center />
-        <p class="srk-msg" id="srk-msg" role="status" hidden></p>
+        <p class="srk-msg" id="srk-msg" role="status" hidden {...glArt('sounding-rocket')}></p>
         <div class="srk-tele" id="srk-tele">
           <dl>
             <div><dt>高度</dt><dd><span data-v="h">0.0</span><small data-v="hu">m</small></dd></div>

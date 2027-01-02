@@ -6,6 +6,7 @@ import LedToggle from '@components/LedToggle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/theremin/style.css';
 import Credits from '../tools/theremin/Credits.astro';
 import { STEPS } from '../tools/theremin/how';
@@ -29,7 +30,7 @@ const grid = `${Array.from({ length: cols - 1 }, (_, i) => `M${((200 * (i + 1)) 
           <div class="tmn-stage" id="tmn-stage" role="img" aria-label="テルミンを弾く両手の立体図">
             <canvas id="tmn-gl" aria-hidden="true"></canvas><canvas id="tmn-over" aria-hidden="true"></canvas>
             <p class="tmn-busy" id="tmn-busy">準備中…</p>
-            <p class="tmn-busy" id="tmn-msg" role="status" hidden></p>
+            <p class="tmn-busy gl-high" id="tmn-msg" role="status" hidden {...glArt('theremin')}></p>
           </div>
           <div class="tmn-osc">
             <p aria-hidden="true">音の波形<small>1 目盛り {SCOPE.div * 1000} ms</small></p>

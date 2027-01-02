@@ -3,7 +3,7 @@
 .tbl-fig .ph{height:auto;min-height:40px}
 .tbl-stage{position:relative;height:440px;overflow:hidden;background:radial-gradient(90% 80% at 50% 30%,#3b3029 0,#211b18 46%,#0d0c0d 100%)}
 .tbl-stage canvas,.tbl-face{position:absolute;inset:0;display:block;width:100%;height:100%}
-.tbl-stage.nogl canvas{visibility:hidden}
+.tbl-stage.nogl :is(canvas,#tbl-whole){visibility:hidden}
 .tbl-face{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 :is(.tbl-face,.tbl-lab):focus-visible{outline:2px solid var(--vf-ink);outline-offset:-4px}
 .tbl-tag{position:absolute;left:0;top:0;padding:1px 9px;border-radius:5px;background:var(--vf-ch1);color:#1b1608;font:700 14px/1.6 var(--sans);white-space:nowrap;pointer-events:none}

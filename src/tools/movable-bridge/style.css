@@ -5,11 +5,11 @@
 .mvb-fig>canvas:active{cursor:grabbing}
 .mvb-fig>canvas:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
 .mvb-fig>.mvb-ghost{position:absolute;inset:0;pointer-events:none}
-.mvb-fig.nogl :is(canvas,#mvb-marks,.mvb-bar,.mvb-cap){visibility:hidden}
+.mvb-fig.nogl :is(canvas,.mvb-side,#mvb-marks,.mvb-bar,.mvb-cap){visibility:hidden}
 .mvb-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:60px 30px;color:#15191c;font-size:14px;line-height:1.8;text-align:center}
 .mvb-msg[hidden]{display:none}
 /* 前の橋を映したまま表示するメッセージは、操作をふさがない */
-.mvb-fig:not(.nogl) .mvb-msg{inset:45% auto auto 50%;z-index:3;width:max-content;max-width:calc(100% - 40px);padding:10px 16px;border-radius:10px;background:var(--vf-shade-2);color:var(--vf-tag-ink);transform:translateX(-50%);pointer-events:none}
+.mvb-msg:not(.gl-note){inset:45% auto auto 50%;z-index:3;width:max-content;max-width:calc(100% - 40px);padding:10px 16px;border-radius:10px;background:var(--vf-shade-2);color:var(--vf-tag-ink);transform:translateX(-50%);pointer-events:none}
 /* 映像に重ねる押せる物 */
 .mvb-ob,.mvb-view .pk-b,.mvb-tr .tg{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;min-height:44px;padding:0 15px;border:1px solid rgb(255 255 255 / .2);border-radius:10px;background:var(--vf-shade);box-shadow:none;color:var(--vf-tag-ink);font:600 14px/1.2 var(--sans);white-space:nowrap;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .mvb-ob:hover,.mvb-view .pk-b:hover,.mvb-tr .tg:hover{border-color:rgb(255 255 255 / .2);background:var(--vf-shade-2)}

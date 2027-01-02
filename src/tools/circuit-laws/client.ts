@@ -1,6 +1,5 @@
 import { Rig } from '@lib/circuit/board/rig';
 import { W as world } from '@lib/circuit/board/view';
-import { isUnsupportedGL } from '@lib/gfx/gl';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setHtml, setText } from '@lib/ui/dom';
@@ -41,22 +40,8 @@ let made = 0;
 const rig = new Rig(fig, plan([], { w: 400, h: 300, slim: true, build: false, warned: false }).frame, {
   /* i は mA。目で追える速さを上限にする */
   speed: (i) => (Math.abs(i) < 5e-4 ? 0 : Math.min(130, Math.abs(i) * gain)),
-  ready: () => {
-    fig.classList.remove('cb-wait');
-    fail('');
-  },
-  lost: () => fig.classList.add('cb-wait'),
-  fail: (e) =>
-    fail(
-      isUnsupportedGL(e)
-        ? 'このブラウザでは WebGL2 を使えないため、回路図を表示できません。'
-        : '回路図を準備できませんでした。ページを再読み込みしてください。',
-    ),
+  msg: $('#ohm-fail'),
 });
-function fail(s: string): void {
-  setText('#ohm-fail', s);
-  lab.classList.toggle('ohm-nogl', !!s);
-}
 const slim = (): boolean => fig.clientWidth < 560 || fig.clientHeight < 380;
 const unit = (): number => fig.clientWidth / (2 * rig.view.f.hw);
 function to(p: Pt, z = 0): Spot {

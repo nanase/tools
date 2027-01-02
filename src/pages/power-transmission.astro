@@ -8,6 +8,7 @@ import ParamRow from '@components/ParamRow.astro';
 import PickMenu from '@components/PickMenu.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/power-transmission/style.css';
 import { STEPS } from '../tools/power-transmission/how';
 import { EXAMPLES, KM, KM_TICKS, LANES, PARAMS } from '../tools/power-transmission/params';
@@ -43,7 +44,7 @@ import { LONGEST } from '../tools/power-transmission/talk';
               </div>
             </div>
           ))}
-          <p class="pwr-msg" id="pwr-msg" role="status" hidden></p>
+          <p class="pwr-msg gl-low" id="pwr-msg" role="status" hidden {...glArt('power-transmission')}></p>
           <Busy id="pwr-busy" text="読み込み中…" center />
         </div>
         <div class="pwr-dock">

@@ -7,6 +7,7 @@ import LedToggle from '@components/LedToggle.astro';
 import Panel from '@components/Panel.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/box-muller/style.css';
 import { STEPS } from '../tools/box-muller/how';
 import { KNOWN } from '../tools/box-muller/place';
@@ -30,7 +31,7 @@ import Theory from '../tools/box-muller/Theory.astro';
           <canvas class="bm-over"></canvas>
           <div class="bm-turn" tabindex="0" role="group" aria-roledescription="回せる図" aria-label="点の出やすさを高さで表した山。奥の壁に x と y の分布が映る" aria-describedby="bm-hill-keys"></div>
           <span class="bm-u" aria-hidden="true"></span>
-          <p class="bm-msg" role="status" hidden></p>
+          <p class="bm-msg gl-low" role="status" hidden {...glArt('box-muller')}></p>
           <Busy id="bm-busy" text="読み込み中…" center />
         </div>
         <p class="sr" id="bm-hill-keys">斜めから見ているときは矢印キーで回転</p>

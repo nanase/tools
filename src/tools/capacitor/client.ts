@@ -2,7 +2,6 @@ import { onPick } from '@lib/audio/gesture';
 import { Rig } from '@lib/circuit/board/rig';
 import { open as openChart } from '@lib/circuit/charts';
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
-import { isUnsupportedGL } from '@lib/gfx/gl';
 import { autoPause } from '@lib/music/auto-pause';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice, choice } from '@lib/ui/choice';
@@ -105,23 +104,7 @@ class Slot {
     this.rig.show(`${++this.made}`, () => b.kit);
   }
   private make(s: Scene): Rig {
-    const say = (t: string): void => {
-      setText(this.msg, t);
-      this.msg.hidden = !t;
-    };
-    return new Rig(this.box, s.frame, {
-      ready: () => {
-        this.box.classList.remove('cb-wait');
-        say('');
-      },
-      lost: () => this.box.classList.add('cb-wait'),
-      fail: (e) =>
-        say(
-          isUnsupportedGL(e)
-            ? 'このブラウザでは WebGL2 を使えないため、回路図を表示できません。'
-            : '回路図を準備できませんでした。ページを再読み込みしてください。',
-        ),
-    });
+    return new Rig(this.box, s.frame, { msg: this.msg });
   }
   draw(dt: number): void {
     const { scene: s, rig } = this,
@@ -144,6 +127,8 @@ class Slot {
     if (!g) return;
     g.clearRect(0, 0, this.width, s.h);
     s.over?.(g, rig.view, this.width);
+    /* 立体がないときは、立体の上に重ねる線を消し、下の図だけを残す */
+    if (rig.failed) g.clearRect(0, 0, this.width, s.top);
   }
 }
 const slots = [new Slot(0), new Slot(1)];

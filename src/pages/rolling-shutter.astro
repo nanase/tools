@@ -7,6 +7,7 @@ import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/rolling-shutter/style.css';
 import { SUBJECTS } from '../tools/rolling-shutter/motion';
 import { CAMS, RPM, RR, SHUTTERS, TE, TG, TM, TR, VB, VC, VG, VT } from '../tools/rolling-shutter/params';
@@ -24,7 +25,7 @@ import Theory from '../tools/rolling-shutter/Theory.astro';
       <div class="rs-stage edge" id="st">
         <canvas id="cv" role="img" aria-label="撮れた画像"></canvas>
         <span class="rs-tag" id="o-tag"></span>
-        <p class="rs-msg" id="st-msg" hidden></p>
+        <p class="rs-msg gl-low" id="st-msg" hidden {...glArt('rolling-shutter')}></p>
         <Busy id="st-busy" text="計算中…" center />
       </div>
       <div class="tp rs-tp">

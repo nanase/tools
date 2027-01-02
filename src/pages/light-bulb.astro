@@ -7,6 +7,7 @@ import LedToggle from '@components/LedToggle.astro';
 import Panel from '@components/Panel.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/light-bulb/style.css';
 import { STEPS } from '../tools/light-bulb/steps';
 import Theory from '../tools/light-bulb/Theory.astro';
@@ -46,7 +47,7 @@ const GASES = [
         <div class="lb-hit" id="lb-hit" tabindex="0" role="application" aria-label={HELP.zoom}></div>
         <FigureNotes id="lb-note" />
         <Busy id="lb-busy" text="読み込み中…" center />
-        <p class="lb-msg" id="lb-msg" role="status" hidden></p>
+        <p class="lb-msg" id="lb-msg" role="status" hidden {...glArt('light-bulb')}></p>
       </div>
       <div class="lb-bar">
         <div class="lb-ctl"><label for="lb-v">電圧</label><span class="sl"><input id="lb-v" type="range" min="0" max="110" step="1" value="100" /></span><output id="lb-vo" for="lb-v">100 V</output></div>

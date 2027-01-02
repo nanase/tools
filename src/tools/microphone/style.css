@@ -4,7 +4,7 @@
 #mph-gl,#mph-ov,.mph-turn{position:absolute;inset:0;width:100%;height:100%}
 #mph-ov{pointer-events:none}
 .mph-stage.nogl :is(#mph-gl,#mph-ov,.mph-turn,.mph-rate,.mph-air,.mph-hand){visibility:hidden}
-.mph-msg{position:absolute;left:14px;right:326px;top:45%;margin:0;text-align:center;font:600 14px/1.6 var(--sans)}
+.mph-msg{--gl-in:0 326px 0 0;position:absolute;left:14px;right:326px;top:45%;margin:0;text-align:center;font:600 14px/1.6 var(--sans)}
 /* 図ごとの操作とグラフ */
 .mph-layer{position:absolute;inset:0}
 .mph-turn{cursor:grab;touch-action:pan-y}
@@ -49,7 +49,8 @@
 @media (--max-720){
   .mph-stage{height:auto;padding:510px 10px 10px}
   #mph-gl,#mph-ov,.mph-turn{bottom:auto;height:500px}
-  .mph-msg{right:14px;top:240px}
+  .mph-msg{--gl-in:120px 0 auto;right:14px;top:240px}
+  .mph-msg.gl-note{height:284px}
   .mph-layer{position:static}
   .mph-pick{left:8px;right:8px;top:8px}
   .mph-pick .seg{max-width:100%}

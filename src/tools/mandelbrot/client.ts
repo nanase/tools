@@ -4,7 +4,8 @@
  */
 
 import { FAMS, type FamId, type Formula, famOf, isInt, maxIter, q1024 } from '@lib/cards/shared/mandelbrot-formula';
-import { onContextLoss } from '@lib/gfx/context-loss';
+import { GL_PAUSED, onContextLoss } from '@lib/gfx/context-loss';
+import { glNote } from '@lib/gfx/gl-art';
 import { clamp } from '@lib/num/clamp';
 import { perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
@@ -552,15 +553,25 @@ setF(f, false);
 setPanel('fm', open.fm);
 if (open.fm || open.pl) thumbs();
 mountHow($('#mb-how'));
+/** 図の代わりにメッセージを出す。空なら消す */
+const say = (text: string): void => {
+  const m = $('#mb-msg');
+  m.textContent = text;
+  m.hidden = !text;
+  glNote(m, !!text);
+};
 /* GPU が止めた・取り上げたときは、戻ったら作り直す */
 onContextLoss(cv, {
   lost: () => {
     R = null;
     job = null;
+    $('#mb-busy').hidden = true;
+    say(GL_PAUSED);
   },
   restored: () => {
     void Renderer.create(cv).then((r) => {
       R = r;
+      if (r) say('');
       shownRef = null;
       resize();
       moved();
@@ -570,9 +581,7 @@ onContextLoss(cv, {
 void Renderer.create(cv).then((r) => {
   if (!r) {
     $('#mb-busy').hidden = true;
-    const m = $('#mb-msg');
-    m.textContent = 'このブラウザでは WebGL2 を使えないため、図を表示できません。';
-    m.hidden = false;
+    say('このブラウザでは WebGL2 を使えないため、図を表示できません。');
     return;
   }
   R = r;

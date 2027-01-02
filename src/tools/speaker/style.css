@@ -7,7 +7,7 @@
 .spk-turn{cursor:grab;touch-action:pan-y}
 .spk-turn:active{cursor:grabbing}
 .spk-turn:focus-visible{outline:2px solid #5a9cf0;outline-offset:-4px}
-.spk-msg{position:absolute;left:14px;right:326px;top:45%;margin:0;text-align:center;font:600 14px/1.6 var(--sans)}
+.spk-msg{--gl-in:0 326px 0 0;position:absolute;left:14px;right:326px;top:45%;margin:0;text-align:center;font:600 14px/1.6 var(--sans)}
 /* 図の上の選択 */
 .spk-pick{position:absolute;left:12px;top:12px;right:326px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none}
 .spk-pick .seg{flex:none;flex-wrap:wrap;background:rgb(20 26 32/.9);box-shadow:inset 0 0 0 1px rgb(255 255 255/.16);pointer-events:auto}
@@ -41,7 +41,8 @@
 @media (--max-720){
   .spk-stage{height:auto;padding:520px 10px 10px}
   #spk-gl,#spk-ov,.spk-turn{bottom:auto;height:520px}
-  .spk-msg{right:14px;top:240px}
+  .spk-msg{--gl-in:190px 0 auto;right:14px;top:240px}
+  .spk-msg.gl-note{height:260px}
   .spk-pick{left:8px;right:8px;top:8px}
   .spk-pick .seg{max-width:100%}
   .spk-pick .seg button{padding:0 9px;font-size:12.5px;height:34px}

@@ -29,7 +29,7 @@
 .wsc-chips svg{width:100%;height:10px;fill:currentColor}
 .wsc-chips path{stroke:currentColor;stroke-width:1;opacity:.45}
 .wsc-chips .wsc-e{fill:none;stroke:currentColor;stroke-width:1.6}
-.wsc-stage.nogl canvas{visibility:hidden}
+.wsc-stage.nogl canvas,:has(>* .wsc-stage.nogl,>.wsc-stage.nogl)>.wsc-lg{visibility:hidden}
 /* 説明は同じマスに重ねて置き、選んだものだけを見せる。音階を替えてもパネルの高さは変わらない */
 .wsc-abouts{display:grid}
 .wsc-abouts>div{grid-area:1/1;visibility:hidden}

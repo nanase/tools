@@ -123,27 +123,3 @@ describe('HaloRenderer の後始末', () => {
     expect(buffers()).toBe(1);
   });
 });
-
-describe('HaloRenderer の drawn', () => {
-  const view = { proj: 0 as const, fov: 90, az: 0, alt: 30, ev: 0, only: false, sea: false };
-
-  it('描くまでは偽で、描いたら真になる', async () => {
-    const { gl } = fakeRenderGL();
-    const r = new HaloRenderer(canvasOf(gl), 8);
-    await r.ready;
-    expect(r.drawn).toBe(false);
-    r.draw(view);
-    expect(r.drawn).toBe(true);
-  });
-
-  it('文脈を失ったあとの描画は、描いたと数えない', async () => {
-    const { gl: base } = fakeRenderGL();
-    let lost = false;
-    const gl = new Proxy(base, { get: (t, k) => (k === 'isContextLost' ? () => lost : Reflect.get(t, k)) });
-    const r = new HaloRenderer(canvasOf(gl), 8);
-    await r.ready;
-    lost = true;
-    r.draw(view);
-    expect(r.drawn).toBe(false);
-  });
-});

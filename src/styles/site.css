@@ -221,6 +221,24 @@ a.menu-tile[aria-current="page"]{background:var(--inset);font-weight:700;box-sha
 .pnl .scope.edge{border-block:1px solid var(--line);box-shadow:none}
 .pnl .edge.edge-t{margin-top:calc(-1 * var(--pnl-t));border-top:0}
 .pnl .edge.edge-b{margin-bottom:calc(-1 * var(--pnl-b));border-bottom:0;border-radius:0 0 7px 7px}
+/* WebGL を使えない・途中で描画が止まったときに、図の代わりに出すメッセージ（lib/gfx/gl-art.ts の glNote が付ける）。本来の図の線画（--gl-art。glArt が要素に書く）を、
+   文字と同じ色で薄く後ろへ敷く。線は文字の所だけ抜く。ページのメッセージの指定に勝つよう、クラスを重ねる。図の一部だけを占めるときは、ページで --gl-in に余白を書く */
+.gl-note.gl-note.gl-note{position:absolute;inset:var(--gl-in,0);isolation:isolate;container-type:size;display:grid;grid-template-columns:minmax(0,24em);place-content:center;width:auto;max-width:none;margin:0;padding:var(--gl-pt,16px) var(--gl-pr,16px) var(--gl-pb,16px) var(--gl-pl,16px);border-radius:0;background:none;transform:none;font:600 15px/1.7 var(--sans);text-align:center;white-space:pre-line;text-wrap:balance;word-break:auto-phrase;pointer-events:none}
+.gl-note.gl-note.gl-note[hidden]{display:none}
+/* 線画は図の場所いっぱいに広げる（--gl-w・--gl-h は余白を含む幅と高さ、--gl-a は線画の縦横比）。形が大きく違う幅では、切れすぎないよう全体が入る大きさの 1.35 倍までにする */
+.gl-note::before{--gl-w:calc(100cqw + var(--gl-pl,16px) + var(--gl-pr,16px));--gl-h:calc((100cqh + var(--gl-pt,16px) + var(--gl-pb,16px))*var(--gl-a));content:"";position:absolute;inset:0;z-index:-1;background:oklch(from currentColor l c h/calc(.42 + .14*l));mask:radial-gradient(ellipse var(--gl-r,270px 84px) at var(--gl-x,50%) var(--gl-y,50%),transparent 55%,#000 90%),var(--gl-art) var(--gl-pos,50% 50%)/var(--gl-fit,min(max(var(--gl-w),var(--gl-h)),1.35*var(--gl-w),1.35*var(--gl-h))) auto no-repeat;mask-composite:intersect}
+@media (--max-760){
+  .gl-note::before{--gl-art:var(--gl-art-m);--gl-a:var(--gl-a-m)}
+  /* 図の中央に描くものがあるときは、空いている下か上に出す */
+  .gl-low.gl-note.gl-note.gl-note{--gl-pb:var(--gl-b,12px);--gl-y:calc(100% - 36px - var(--gl-pb));align-content:end}
+  .gl-high.gl-note.gl-note.gl-note{--gl-pt:12px;--gl-y:48px;align-content:start}
+}
+@media (max-width:600px){
+  .gl-note.gl-note.gl-note{font-size:14px;line-height:1.55}
+  .gl-note::before{--gl-r:230px 60px}
+}
+/* 図がない間は、全画面にするボタンを出さない（全画面のときは、戻すために残す） */
+:has(>.gl-note:not([hidden])) .fs-btn:not(.fs-on *){visibility:hidden}
 .pha{display:flex;align-items:center;gap:6px}
 .pha:not(:has(> :not([hidden],.gone))){display:none}
 /* 「動作原理と式」パネル（details）は、ヘッダ（summary）の右端に重ねる */

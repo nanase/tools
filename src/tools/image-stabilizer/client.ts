@@ -2,7 +2,8 @@
 
 import { pixelRatio } from '@lib/gfx/canvas';
 import { type GLWatch, watchGLLoss } from '@lib/gfx/context-loss';
-import { isUnsupportedGL } from '@lib/gfx/gl';
+import { glFailText } from '@lib/gfx/gl';
+import { glNote } from '@lib/gfx/gl-art';
 import { clamp } from '@lib/num/clamp';
 import { initToolPage } from '@lib/page/tool-page';
 import { widthQuery } from '@lib/ui/breakpoints';
@@ -57,25 +58,19 @@ let stage: Stage | null = null,
   photos: readonly [Photo, Photo] | null = null,
   swell = 1;
 /** 立体図と写真の片方だけを使えなくても、もう片方は動かす */
-function watch(canvas: HTMLCanvasElement, box: HTMLElement, kept: () => boolean, stop: () => void): GLWatch {
+function watch(canvas: HTMLCanvasElement, box: HTMLElement, stop: () => void): GLWatch {
   const [msg, busy] = [$('.is-msg', box), $('.busy-mark', box)];
-  return watchGLLoss(canvas, { msg, view: box, busy }, { kept, stop });
+  return watchGLLoss(canvas, { msg, view: box, busy }, { kept: () => false, stop });
 }
-const reason = (e: unknown, text: string): string =>
-  isUnsupportedGL(e) ? 'このブラウザでは WebGL2 を使えないため、カメラの図と写真を表示できません。' : text;
+
 async function openStage(): Promise<void> {
   const cv = $<HTMLCanvasElement>('#is-gl'),
     box = $('#is-view');
   let made: Stage | null = null;
-  const w = watch(
-    cv,
-    box,
-    () => false,
-    () => {
-      made?.drop();
-      stage = null;
-    },
-  );
+  const w = watch(cv, box, () => {
+    made?.drop();
+    stage = null;
+  });
   try {
     made = new Stage(cv, $('#is-ov'));
     await made.init();
@@ -83,7 +78,7 @@ async function openStage(): Promise<void> {
     stage = made;
     $('.busy-mark', box).hidden = true;
   } catch (e) {
-    w.fail(e, reason(e, 'カメラの図を表示できませんでした。'));
+    w.fail(e, glFailText(e, 'カメラの図'));
   }
   redraw();
 }
@@ -93,29 +88,25 @@ async function openPhotos(): Promise<void> {
   const box = $('#is-photo');
   try {
     const lab = new Darkroom(),
-      w = watch(
-        lab.canvas,
-        box,
-        () => !!photos,
-        () => {
-          lab.drop();
-          photos = null;
-        },
-      );
+      w = watch(lab.canvas, box, () => {
+        lab.drop();
+        photos = null;
+      });
     try {
       await lab.init();
       if (w.lost) return;
       photos = [new Photo(lab, slides, photoCv), new Photo(lab, slides, loupeCv, 8)];
       $('.busy-mark', box).hidden = true;
     } catch (e) {
-      w.fail(e, reason(e, '写真を表示できませんでした。'));
+      w.fail(e, glFailText(e, '写真'));
     }
   } catch (e) {
     box.classList.add('nogl');
     $('.busy-mark', box).hidden = true;
     const msg = $('.is-msg', box);
     msg.hidden = false;
-    setText(msg, reason(e, '写真を表示できませんでした。'));
+    setText(msg, glFailText(e, '写真'));
+    glNote(msg);
   }
   redraw();
 }

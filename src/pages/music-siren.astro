@@ -7,6 +7,7 @@ import ParamRow from '@components/ParamRow.astro';
 import Row from '@components/Row.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/music-siren/style.css';
 import { STEPS } from '../tools/music-siren/how';
 import { DIST, HOLE, RATE, STROKE, VOL } from '../tools/music-siren/params';
@@ -27,7 +28,7 @@ import Theory from '../tools/music-siren/Theory.astro';
           <canvas id="msr-over" aria-hidden="true"></canvas>
           <div class="msr-face" id="msr-face" tabindex="0" role="img" aria-label="サイレンの立体図。ドラッグか矢印キーで向きを変える"></div>
           <p class="msr-busy" id="msr-busy">準備中…</p>
-          <p class="msr-busy" id="msr-msg" role="status" hidden></p>
+          <p class="msr-busy gl-low" id="msr-msg" role="status" hidden {...glArt('music-siren')}></p>
           <p class="msr-key" id="msr-key"></p>
         </div>
         <div class="msr-view msr-slice" id="msr-slice">
@@ -35,7 +36,7 @@ import Theory from '../tools/music-siren/Theory.astro';
           <canvas id="msr-cover" aria-hidden="true"></canvas>
           <div class="msr-face" id="msr-cface" tabindex="0" role="img" aria-label="筒を輪切りにした立体図と空気の流れ。ドラッグか矢印キーで向きを変える"></div>
           <p class="msr-busy" id="msr-cbusy">準備中…</p>
-          <p class="msr-busy" id="msr-cmsg" role="status" hidden></p>
+          <p class="msr-busy" id="msr-cmsg" role="status" hidden {...glArt('music-siren-section')}></p>
           <p class="msr-key" id="msr-ckey"></p>
         </div>
         <canvas class="msr-wave" id="msr-wave" role="img" aria-label="穴の重なりと音圧の変化"></canvas>

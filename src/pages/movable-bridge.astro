@@ -7,6 +7,7 @@ import LedToggle from '@components/LedToggle.astro';
 import Panel from '@components/Panel.astro';
 import PickMenu from '@components/PickMenu.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/movable-bridge/style.css';
 import { CALL, GROUPS, INFOS, yearText } from '../tools/movable-bridge/catalog';
 import { LAND } from '../tools/movable-bridge/land';
@@ -35,7 +36,7 @@ const pct = (v: number): string => `${(v * 100).toFixed(2)}%`;
         <canvas id="mvb-cv" tabindex="0" role="img" aria-label="橋と船の立体の映像。ドラッグか矢印キーで見る向きを変更"></canvas>
         <div id="mvb-marks"></div>
         <Busy id="mvb-busy" text="読み込み中…" center />
-        <p class="mvb-msg" id="mvb-msg" role="status" hidden></p>
+        <p class="mvb-msg" id="mvb-msg" role="status" hidden {...glArt('movable-bridge')}></p>
         <div class="mvb-tl">
           <button type="button" class="mvb-ob mvb-pick" id="mvb-pick" aria-haspopup="dialog" aria-expanded="false" aria-controls="mvb-sheet"><span>{first.name}</span></button>
           <p class="mvb-cap" id="mvb-cap" role="status" hidden><b></b><small></small></p>

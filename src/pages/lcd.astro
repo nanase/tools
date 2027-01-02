@@ -7,6 +7,7 @@ import LedToggle from '@components/LedToggle.astro';
 import Panel from '@components/Panel.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/lcd/style.css';
 import { PICS } from '../tools/lcd/pics';
 import { STEPS } from '../tools/lcd/steps';
@@ -48,7 +49,7 @@ const HELP = {
           <div class="lcd-hit" id="lcd-zoom-hit" tabindex="0" role="application" aria-label={HELP.zoom}></div>
           <FigureNotes id="lcd-zoom-note" />
           <Busy id="lcd-zoom-busy" text="読み込み中…" center />
-          <p class="lcd-msg" id="lcd-zoom-msg" role="status" hidden></p>
+          <p class="lcd-msg gl-low" id="lcd-zoom-msg" role="status" hidden {...glArt('lcd')}></p>
         </div>
         <div class="lcd-film" id="lcd-film" data-fig="film" hidden>
           <div class="lcd-fig" id="lcd-film-fig">
@@ -59,7 +60,7 @@ const HELP = {
           <canvas id="lcd-film-lens" role="img" aria-label={HELP.lens}></canvas>
           <FigureNotes id="lcd-film-note" />
           <Busy id="lcd-film-busy" text="読み込み中…" center />
-          <p class="lcd-msg" id="lcd-film-msg" role="status" hidden></p>
+          <p class="lcd-msg gl-low" id="lcd-film-msg" role="status" hidden {...glArt('lcd-layers')}></p>
         </div>
       </div>
       <div class="lcd-bar">

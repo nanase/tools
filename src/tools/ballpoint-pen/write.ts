@@ -1,6 +1,7 @@
 /** 「書く」の場面: 紙に線を書き、先端の拡大図を見る */
 import { fitContext, pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { watchGLLoss } from '@lib/gfx/context-loss';
+import { glFailText } from '@lib/gfx/gl';
 import { $, setText } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
@@ -13,7 +14,6 @@ import { Replay, type Stroke, Writing } from './writing';
 
 /** 拡大図の画素数の上限 */
 const MAX_PIXELS = 9e5;
-const NO_GL = 'WebGL2 を使えないため、先端の拡大図を表示できません。';
 
 const clamp = (x: number, a: number, b: number): number => Math.min(b, Math.max(a, x));
 
@@ -68,7 +68,7 @@ export class WriteScene {
       this.tip = new Tip(this.tipEl);
     } catch (e) {
       this.dropTip();
-      watch.fail(e, NO_GL);
+      watch.fail(e, glFailText(e, '先端の拡大図'));
       return;
     }
     this.tip.load().then(
@@ -78,7 +78,7 @@ export class WriteScene {
       },
       (e: unknown) => {
         this.dropTip();
-        watch.fail(e, NO_GL);
+        watch.fail(e, glFailText(e, '先端の拡大図'));
       },
     );
   }

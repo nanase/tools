@@ -4,8 +4,11 @@
 .bd-stage{position:relative}
 #bd-gl{position:absolute;left:0;top:0}
 #bd-cv{position:relative}
-.bd-stage.nogl #bd-gl{visibility:hidden}
-.bd-msg{position:absolute;left:50%;top:12%;max-width:min(90%,460px);margin:0;padding:8px 14px;border-radius:6px;background:#0b0e10e0;color:var(--vf-ink);font-size:14px;line-height:1.6;transform:translateX(-50%);z-index:2}
+.bd-stage.nogl :is(#bd-gl,.bd-sw){visibility:hidden}
+/* 立体の回路がないときは、上に重ねた粒と計器も出さず、電池の中の図だけを残す */
+.bd-stage.nogl #bd-cv{clip-path:inset(var(--bd-top) 0 0)}
+.bd-msg{--gl-in:0 0 auto;position:absolute;left:50%;top:12%;max-width:min(90%,460px);margin:0;padding:8px 14px;border-radius:6px;background:#0b0e10e0;color:var(--vf-ink);font-size:14px;line-height:1.6;transform:translateX(-50%);z-index:2}
+.bd-msg.gl-note{height:var(--bd-top)}
 .bd-top{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:8px;z-index:3}
 .bd-sw{position:absolute;transform:translate(-50%,-100%);z-index:1}
 .bd-lg{position:absolute;right:14px;top:14px;display:flex;gap:4px 14px;margin:0;color:var(--vf-ink);font-size:12.5px;line-height:1.5;pointer-events:none;z-index:2;text-shadow:0 1px 3px #000}

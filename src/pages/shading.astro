@@ -8,6 +8,7 @@ import Row from '@components/Row.astro';
 import RowReset from '@components/RowReset.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/shading/style.css';
 import { DEFAULT_HEX, PRESETS } from '../tools/shading/material';
 import { MODELS } from '../tools/shading/models';
@@ -32,7 +33,7 @@ const INTS = [
       <Seg slot="aux" id="p-shape" label="形" choices={[['sphere', '球'], ['floor', '床']]} value="sphere" />
       <p class="desc" id="sh-help" role="tooltip" hidden>画像をドラッグすると光の向きが変わります。丸いマークは球では光に正対する点、床ではハイライトの中心です。</p>
       <div id="sh-hold">
-        <div class="sh-four edge edge-t">
+        <div class="sh-four edge edge-t" {...glArt('shading')}>
           <Busy id="sh-busy" text="計算中…" center />
           {MODELS.map((m) => (
             <figure>
@@ -40,7 +41,7 @@ const INTS = [
               <figcaption class="sh-cap"><i style={`background:var(${m.color})`}></i><b>{m.name}</b><span class="hw" id={`o-xp-${m.id}`} data-ph="α = 0.000"></span></figcaption>
             </figure>
           ))}
-          <p class="sh-msg" id="st-msg" hidden></p>
+          <p class="sh-msg" id="st-msg" hidden {...glArt('shading')}></p>
         </div>
       </div>
     </Panel>

@@ -6,6 +6,7 @@ import LedToggle from '@components/LedToggle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/ac-adapter/style.css';
 import { STEPS } from '../tools/ac-adapter/how';
 import { PARAMS } from '../tools/ac-adapter/params';
@@ -25,7 +26,7 @@ const near = (span: string) => span.endsWith('µs');
         <canvas id="ac-gl"></canvas>
         <canvas id="ac-over"></canvas>
         <p class="ac-hint" aria-hidden="true">ドラッグで視点を変更・部品を押して選択</p>
-        <p class="ac-msg" id="ac-msg" role="status" hidden></p>
+        <p class="ac-msg gl-low" id="ac-msg" role="status" hidden {...glArt('ac-adapter')}></p>
         <Busy id="ac-busy" text="読み込み中…" center />
       </div>
       <p class="sr" id="ac-keys">矢印キーで視点を変える、Home キーで視点を戻す</p>

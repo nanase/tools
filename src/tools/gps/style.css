@@ -4,6 +4,7 @@
 .gps-on>canvas{opacity:1}
 #gps-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;font-size:14px}.gps-on #gps-msg{display:none}
 .gps-stage:not(.gps-on)>:not(canvas,#gps-msg){visibility:hidden}
+.gps-stage:has(>.gl-note) canvas{visibility:hidden}
 /* シーンの切り替え */
 .gps-stage .gps-sc.seg{position:absolute;box-shadow:none;left:12px;top:12px;z-index:3;background:var(--g);border:1px solid var(--b);border-radius:11px;padding:3px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .gps-sc.seg button{height:38px;min-width:62px;padding:0 14px;border-radius:8px;font:700 14.5px/1 var(--sans);color:#dfe7ec;background:none}

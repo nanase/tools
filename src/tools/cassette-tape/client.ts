@@ -3,6 +3,7 @@ import { onPick } from '@lib/audio/gesture';
 import { bindAudioFile } from '@lib/audio-input/audio-file';
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { watchGLLoss } from '@lib/gfx/context-loss';
+import { glFailText } from '@lib/gfx/gl';
 import { autoPause } from '@lib/music/auto-pause';
 import { initToolPage } from '@lib/page/tool-page';
 import { widthQuery } from '@lib/ui/breakpoints';
@@ -356,5 +357,5 @@ deck.init().then(
     $('#cas-prep').hidden = true;
     redraw();
   },
-  (e: unknown) => gl.fail(e, '立体図を準備できませんでした。ほかの図と音は使えます。'),
+  (e: unknown) => gl.fail(e, glFailText(e, '立体図', 'ほかの図と音は使えます。')),
 );

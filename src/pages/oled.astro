@@ -7,6 +7,7 @@ import LedToggle from '@components/LedToggle.astro';
 import Panel from '@components/Panel.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../tools/oled/style.css';
 import { PICS } from '../tools/oled/pics';
 import { STEPS } from '../tools/oled/steps';
@@ -56,7 +57,7 @@ const HELP =
         <div class="oel-hit" id="oel-hit" tabindex="0" role="application" aria-label={HELP}></div>
         <FigureNotes id="oel-note" />
         <Busy id="oel-busy" text="読み込み中…" center />
-        <p class="oel-msg" id="oel-msg" role="status" hidden></p>
+        <p class="oel-msg gl-low" id="oel-msg" role="status" hidden {...glArt('oled')}></p>
       </div>
       <div class="oel-bar" id="oel-bar">
         <div class="oel-ctl oel-long"><label for="oel-z">拡大</label><span class="sl"><input id="oel-z" type="range" min="0" max="3" step="0.005" value="0" /></span></div>

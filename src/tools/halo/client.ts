@@ -245,9 +245,9 @@ const canvas = $<HTMLCanvasElement>('#hvc'),
 let R: HaloRenderer | null = null;
 const notice = { msg, view: hv, busy };
 /* 文脈を失ったら、描くのをやめて理由を出す（写真と比べる欄と同じ）。準備の途中に失ったときは、準備の失敗としても届く（同じ文言）。
-   映像を 1 度も出していないなら、描いていないキャンバスが白く出てメッセージが読めないので、キャンバスを隠す */
+   キャンバスは空になるので隠し、線画に替える */
 const glLoss = watchGLLoss(canvas, notice, {
-  kept: () => R?.drawn ?? false,
+  kept: () => false,
   stop: () => {
     R = null;
     cancelAnimationFrame(raf);

@@ -8,6 +8,7 @@ import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
+import { glArt } from '@lib/gfx/gl-art';
 import '../styles/how.css';
 import '../tools/texture-filter/style.css';
 import { COURSE_NAMES, courseAlt } from '../tools/texture-filter/course/names';
@@ -49,7 +50,7 @@ const longest = STEPS.reduce((a, s) => (s[2].length > a.length ? s[2] : a), '');
           <button type="button" class="tf-pedal r" id="tf-acc" aria-pressed="false" title="アクセル（↑）">アクセル<small>↑</small></button>
           <div class="tf-pyr" id="tf-pyr" role="group" aria-label="縮小画像の段" hidden></div>
           <div class="tf-chips" id="tf-chips" aria-label="段の色" hidden></div>
-          <p class="tf-msg" id="tf-msg" hidden></p>
+          <p class="tf-msg" id="tf-msg" hidden {...glArt('texture-filter')}></p>
           <Busy id="tf-busy" text="準備中…" center />
           <FsButton id="tf-fs" />
         </div>
