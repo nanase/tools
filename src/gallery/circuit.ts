@@ -39,6 +39,7 @@ function parts(f: Frame): Kit {
   b.wire('p', 'M55 400H120').wire('g', 'M55 430V372').wire('m', 'M200 400H280');
   b.lever('sw', 55, 400, 34, '切り替えスイッチ').meter('needle', 160, 400, 40);
   b.speaker(320, 400, 32, 'p', 'g').flash('fl', 400, 400, 'p', 'g').hole(450, 400);
+  b.ear(505, 400, 'p', 'g', 20).can(580, 400, 'p', 'g', 10e-6);
   b.read(405, 265, '電圧', '−6.0 V').hue('m').read(490, 265, '電流', '12.0 mA').tint('#ffd84a');
   return b;
 }
@@ -69,9 +70,10 @@ function open(id: string, f: Frame, make: (f: Frame) => Kit): void {
     rig = new Rig(box, f, {
       speed: () => 1,
       ready() {
-        rig.show(id, () => make(f));
+        const b = make(f);
+        rig.show(id, () => b);
         const draw = () => {
-          rig.update({ ...NOW, dt: 0 });
+          rig.update({ ...NOW, turn: { ...NOW.turn, ...b.turned }, dt: 0 });
           requestAnimationFrame(draw);
         };
         draw();

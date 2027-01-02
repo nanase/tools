@@ -55,6 +55,15 @@ describe('部品', () => {
     expect(b.solid.data).toEqual(a.solid.data);
     expect(b.face(dir, 100, 100, 30, 9.5, 'p', 'n').under.data).toEqual(a.under.data);
   });
+  it.each([-1, 1] as const)(
+    '横向きの電解コンデンサは、＋ の側が %d なら、その向きへ回す角度を turned に入れる',
+    (plus) => {
+      const b = kit().can(100, 90, 'p', 'n', 10e-6, plus);
+      expect(Object.keys(b.turned)).toEqual([...b.movers.keys()]);
+      expect(Object.values(b.turned)).toEqual([(plus * Math.PI) / 2]);
+      expect(b.looks.get(Object.keys(b.turned)[0])).toMatchObject({ axis: 'z', at: [100, 90 * KY, 0] });
+    },
+  );
   it.each(DIRS)('%s: 電池と電源装置の足は half + TAIL の穴へ下り、粒は穴の外では基板の上を通る', (dir) => {
     const half = 40,
       end = half + TAIL,

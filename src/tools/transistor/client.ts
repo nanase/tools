@@ -1,3 +1,4 @@
+import { CycleSound } from '@lib/audio/cycle-sound';
 import { onPick } from '@lib/audio/gesture';
 import { Rig } from '@lib/circuit/board/rig';
 import { open as openChart } from '@lib/circuit/charts';
@@ -17,11 +18,10 @@ import { storedOneOf } from '@lib/ui/stored';
 import { MODES, paint } from './bands';
 import type { Mode, Pol } from './bjt';
 import { Circuit } from './circuit';
-import { DEMOS, type DemoId, demoOf, S } from './demos';
+import { DEMOS, type DemoId, demoOf, HZ, S } from './demos';
 import { Inside } from './inside';
 import { P, VB_SUB, VB_SUB_PNP } from './params';
 import type { Scene } from './scene';
-import { Sound } from './sound';
 
 initToolPage();
 const fig = $('#tst-fig'),
@@ -39,7 +39,8 @@ const fig = $('#tst-fig'),
 /* ---------- 場面と描画 ---------- */
 const inside = new Inside(),
   circuit = new Circuit(),
-  snd = new Sound();
+  /* 初めの設定の出力信号が −26 LUFS になる音量 */
+  snd = new CycleSound({ hz: HZ, volume: -16.5 });
 let scene: Scene = inside,
   /** 前の描画から進んだ時間 [s] */
   dt = 0,

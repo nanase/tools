@@ -1,14 +1,11 @@
-/** 「音声信号の増幅」の音。計算した 1 周期の波を 440 Hz で繰り返す */
-import { makeContext } from '@lib/audio/context';
-import { wakeOnRelease } from '@lib/audio/gesture';
-import { IdleSuspend } from '@lib/audio/idle-suspend';
-import { MasterOut } from '@lib/audio/master-out';
-import { HZ } from './demos';
+/** 回路の計算で求めた 1 周期の電圧の波を、決まった高さで繰り返す音。トランジスタと FET のページの「音声信号の増幅」が使う */
+import { makeContext } from './context';
+import { wakeOnRelease } from './gesture';
+import { IdleSuspend } from './idle-suspend';
+import { MasterOut } from './master-out';
 
 /** 鳴らし始め・止め・波の切り替えにかける時間 [s] */
 const FADE = 0.03,
-  /** 音量 [dB]。初めの設定の出力信号が −26 LUFS になる */
-  VOLUME = -16.5,
   /** 電圧 1 V の振幅。バッファには −1〜1 で入れる */
   UNIT = 1 / 4,
   /** 1 周期のサンプルの数と、バッファに並べる周期の数 */
@@ -29,7 +26,13 @@ export function samples(v: readonly number[]): Float32Array<ArrayBuffer> {
   return out;
 }
 
-export class Sound {
+export interface CycleSoundOptions {
+  /** 音の高さ [Hz] */
+  hz: number;
+  /** 音量 [dB] */
+  volume: number;
+}
+export class CycleSound {
   on = false;
   /** ブラウザや OS が音を止めた */
   onLost: (() => void) | null = null;
@@ -42,6 +45,8 @@ export class Sound {
   private began = false;
   private readonly idle = new IdleSuspend({ ac: () => this.ac, busy: () => this.on });
 
+  constructor(private readonly opts: CycleSoundOptions) {}
+
   private open(): AudioContext | null {
     if (this.ac) return this.ac;
     let ac: AudioContext | null = null;
@@ -52,7 +57,7 @@ export class Sound {
     }
     if (!ac) return null;
     this.out = ac.createGain();
-    new MasterOut(ac, this.out, VOLUME);
+    new MasterOut(ac, this.out, this.opts.volume);
     ac.addEventListener('statechange', () => {
       if (ac.state !== 'running' && this.on && this.began) this.onLost?.();
     });
@@ -90,7 +95,7 @@ export class Sound {
     for (let k = 0; k < LAPS; k++) buf.copyToChannel(lap, 0, k * LAP);
     src.buffer = buf;
     src.loop = true;
-    src.playbackRate.value = (HZ * LAP) / ac.sampleRate;
+    src.playbackRate.value = (this.opts.hz * LAP) / ac.sampleRate;
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(1, t + FADE);
     src.connect(g).connect(out);

@@ -1,6 +1,6 @@
-/** Kit に、このページだけの部品を足したもの: トランジスタと図記号・横向きの電解コンデンサ・金属板と指・イヤホン・またぐ線 */
+/** Kit に、このページだけの部品を足したもの: トランジスタと図記号・金属板と指・またぐ線 */
 import { Kit } from '@lib/circuit/board/kit';
-import { capacitor } from '@lib/circuit/board/parts';
+import { finger, plates, to92 } from '@lib/circuit/board/shapes';
 import { KY } from '@lib/circuit/board/view';
 import type { V3 } from '@lib/gfx/mesh';
 import type { Pol } from './bjt';
@@ -12,11 +12,6 @@ export const LEG = 18,
   BASE = 22;
 
 export class Parts extends Kit {
-  /** 広い幅の図か。狭い幅では図記号を大きくする */
-  wide = true;
-  /** 置いたときから変えない、部品の角度 */
-  readonly turned: Record<string, number> = {};
-
   /**
    * 立てたトランジスタ。e はエミッタの側で、1 が手前。コレクタはその反対側に置く。base はベースの側（左が −1）。
    * at は、図記号を置く位置の部品からのずれ
@@ -31,7 +26,7 @@ export class Parts extends Kit {
     this.mat(x - 11, y - LEG + 1, 22, 2 * LEG - 2, e > 0 ? c : em, e > 0 ? em : c);
     this.wire(b, `M${x + base * BASE} ${y}H${x + base * 10}`);
     this.pad([x, y - LEG], [x, y + LEG], [x + base * BASE, y]);
-    shape.to92(this.solid, x, y * KY, e, base, LEG * KY, BASE);
+    to92(this.solid, x, y * KY, e, base, LEG * KY, BASE);
     this.lifts.push([x, y - LEG, x, y - 9, 3.4, 3], [x, y + 9, x, y + LEG, 3.4, 3]);
     this.block(x, y, 12, 6, 26);
     return this.sym(x + at[0], y + at[1], pol, { e, base });
@@ -88,15 +83,6 @@ export class Parts extends Kit {
     this.lifts.push([x - pad, y, x - 21, y, 4.5, 3], [x + 21, y, x + pad, y, 4.5, 3], [x, y - back, x, y - 17, 4.5, 3]);
     return shape.opened(this.solid, x, y * KY, pol, pad, back * KY);
   }
-  /** 左右の線の間の電解コンデンサ。v は容量 [F]、plus は ＋ の側（左が −1）。共通の形は − が手前なので、横へ回す */
-  can(x: number, y: number, a: string, b: string, v: number, plus: 1 | -1 = -1): this {
-    const k = `can ${x} ${y}`;
-    this.mat(x - 14, y - 11, 28, 22, a, b, 'h');
-    capacitor(this.mover(k, { axis: 'z', at: [x, y * KY, 0] }), x, y * KY, v, KY);
-    this.turned[k] = (plus * Math.PI) / 2;
-    this.block(x, y, 11, 4, 20);
-    return this;
-  }
   /** ほかの線をまたぐ被覆線。粒も線の上を通る */
   hop(x0: number, x1: number, y: number): this {
     this.pad([x0, y], [x1, y]);
@@ -108,19 +94,11 @@ export class Parts extends Kit {
   touch(k: string, x: number, y: number, a: string, b: string): this {
     const Y = y * KY;
     this.wire(a, `M${x - 26} ${y}H${x - 12}`).wire(b, `M${x + 12} ${y}H${x + 26}`);
-    shape.plates(this.solid, x, Y);
-    shape.finger(this.mover('finger'), x, Y);
+    plates(this.solid, x, Y);
+    finger(this.mover('finger'), x, Y);
     this.block(x, y, 16, 4);
     this.block(x, y + 26, 13, 14);
     this.hits.push({ btn: k, label: '金属板に触れる・離す', box: [x - 19, Y - 18, x + 19, Y + 44, 0, 22] });
-    return this;
-  }
-  /** 上を向いたイヤホン（奥 a・手前 b）。half は穴までの長さ */
-  ear(x: number, y: number, a: string, b: string, half: number): this {
-    this.face('v', x, y, half, 11, a, b);
-    this.pad([x, y - half], [x, y + half]);
-    shape.earphone(this.solid, x, y * KY, half * KY);
-    this.block(x, y, 11, 2, 26);
     return this;
   }
 }
