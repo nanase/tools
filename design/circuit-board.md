@@ -36,6 +36,7 @@
 | `kit.ts` の `Kit` | `Scene` に、横の抵抗器・ダイオード・豆電球・乾電池・電源装置・切り替えスイッチ・電流計・スピーカ・イヤホン・白い LED・横向きの電解コンデンサを追加したもの |
 | `parts.ts`・`shapes.ts` | 部品の形。`kit.ts` の部品は `shapes.ts` に置く |
 | `stage.ts`・`view.ts`・`labels.ts`・`segments.ts` | 描画・視点・文字の位置・電流の通り道 |
+| `frame.ts` | 図に入れる範囲（`frameOf`）と、広い図で部品の間を広げる倍率（`WIDE`） |
 | `overlay.ts` | 図に重ねる 2D の絵の位置（`pxOf`）と、明るさや角度をなめらかに動かす計算（`chase`） |
 
 電子部品のページが使う 2D の図と計算は `lib/circuit/` にある。
@@ -44,9 +45,12 @@
 | --- | --- |
 | `carrier.ts` | 部品の中を拡大した図の文字・電子・正孔・動けないイオン |
 | `charts.ts` | グラフの線・点・目盛りと、右端が現在の波形（`waveChart`） |
+| `trace-chart.ts` の `traceChart` | 右端が現在の波形。線を重ねて比べ、点とその説明を 1 つ示せる。点の説明を左に書く範囲は `room` で変える |
 | `net.ts` の `Net` | 抵抗・電源・コンデンサ・コイル・接点・ダイオードの回路を、時間を刻んで解く計算。ダイオードと LED は、電圧から電流を求める関数を渡す |
 | `flow.ts` の `flowSpeed` | 電流から粒の速さを決める式 |
 | `format.ts` の `voltText`・`ampText` | 図とグラフに出す電圧・電流の文字。トランジスタと FET のページが使う |
+
+電子部品のページの試聴は `lib/audio/filtered-loop.ts` の `FilteredLoop` を使う。共通の短い曲（`demo-loop.ts`）を繰り返し、IIR フィルタの係数を渡すと、回路を通した音になる。
 
 1. ページに `CircuitBoard.astro` を置き、高さをページの CSS で決める
    - Props は `id`・`label`（読み上げ用の名前）と、任意の `hint`・`touchHint`・`keys`（操作の案内）・`class`

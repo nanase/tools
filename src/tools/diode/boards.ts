@@ -1,5 +1,6 @@
 /** 回路例を基板に並べる。x は u で、横に広い画面では間を広げる */
 
+import { WIDE } from '@lib/circuit/board/frame';
 import { TAIL } from '@lib/circuit/board/kit';
 import type { Pt3 } from '@lib/circuit/board/overlay';
 import { ICZ } from '@lib/circuit/board/parts';
@@ -15,24 +16,6 @@ import { Parts } from './parts';
 /** 電流の値の色と、警告の文字の色 */
 export const AMP = '#ffd84a';
 const WARN = '#ff9c86';
-/** 横に広い画面で、部品の間を広げる倍率 */
-export const WIDE = 1.72;
-/** 図の大きさ w × h [px] に、回路図の幅 sx・上端 up・下端 sy を収める */
-export function frameOf(wide: boolean, w: number, h: number, sy: number, up = 0): Frame {
-  const W = 340 * (wide ? WIDE : 1),
-    hh = Math.max((sy - up) / 2, ((W / 2 + 8) * h) / w),
-    hw = (hh * w) / h,
-    [cx, cy] = [W / 2, (sy + up) / 2];
-  return {
-    cx,
-    cy,
-    hw,
-    hh,
-    fit: [0, up + 4, W, sy - 4],
-    board: [cx - hw - 60, cy - hh - 40, cx + hw + 60, cy + hh + 60],
-    least: 0.66,
-  };
-}
 /** 組み立てた図と、毎フレームの値 */
 export interface Built {
   kit: Parts;

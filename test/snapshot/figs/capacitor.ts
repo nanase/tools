@@ -1,7 +1,7 @@
 import { View } from '../../../src/lib/circuit/board/view';
 import type { G } from '../../../src/lib/circuit/carrier';
 import type { Open } from '../../../src/lib/circuit/charts';
-import { wave } from '../../../src/tools/capacitor/charts';
+import { traceChart } from '../../../src/lib/circuit/trace-chart';
 import { Circuit, Clock } from '../../../src/tools/capacitor/circuit';
 import { type DemoId, demoOf } from '../../../src/tools/capacitor/demos';
 import { Inside } from '../../../src/tools/capacitor/inside';
@@ -19,7 +19,7 @@ function draw(q: Scene) {
     const [cw, ch] = [w === 1000 ? 460 : 340, 230];
     for (const c of q.charts()) {
       const o: Open = { g: canvas(cw, ch).getContext('2d') as G, w: cw, h: ch, c: (v) => v };
-      wave(o, c);
+      traceChart(o, c);
     }
     const { built } = q;
     return {

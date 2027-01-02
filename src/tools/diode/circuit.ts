@@ -1,11 +1,12 @@
 /** 場面「回路例」 */
+import { frameOf } from '@lib/circuit/board/frame';
 import { chase, pxOf } from '@lib/circuit/board/overlay';
 import type { Frame, View } from '@lib/circuit/board/view';
 import type { G } from '@lib/circuit/carrier';
 import { waveChart } from '@lib/circuit/charts';
 import type { Net } from '@lib/circuit/net';
 import { random } from '@lib/num/rng';
-import { type Built, build, FOOT, frameOf, HEAD } from './boards';
+import { type Built, build, FOOT, HEAD } from './boards';
 import { cvChart, ivChart, tuneChart } from './charts';
 import { back, DEMOS, type Demo, S, tuned } from './demos';
 import { glowAt } from './paint';

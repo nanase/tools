@@ -1,11 +1,12 @@
 /** 場面「中を見る」。切り開いたトランジスタを回路につなぎ、その断面を下に拡大する */
+import { frameOf } from '@lib/circuit/board/frame';
 import { TAIL } from '@lib/circuit/board/kit';
 import { chase, pxOf } from '@lib/circuit/board/overlay';
 import { type Frame, KY, type View } from '@lib/circuit/board/view';
 import { C, type G } from '@lib/circuit/carrier';
 import { ampText, voltText } from '@lib/circuit/format';
 import { modeOf, RC } from './bjt';
-import { AMP, frameOf } from './boards';
+import { AMP } from './boards';
 import { gainChart, outChart } from './charts';
 import type { Now } from './crowd';
 import { insideNet, LAMP, RB, S, signOf, VCC } from './demos';

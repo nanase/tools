@@ -1,11 +1,41 @@
-/** 右端が今の波形。点とその説明を重ねられる */
-import { text } from '@lib/circuit/carrier';
-import { inkOf, line, type Open, type P, rule, within } from '@lib/circuit/charts';
+/** 右端が現在の波形を、線を重ねて描くグラフ。目盛りの幅は値の範囲から決め、点とその説明を 1 つ重ねられる */
 import { minus } from '@lib/num/format';
 import { niceStep } from '@lib/plot/axis';
-import type { Chart } from './scene';
+import { text } from './carrier';
+import { inkOf, line, type Open, type P, rule, within } from './charts';
 
-export function wave(o: Open, q: Chart): void {
+export interface Trace {
+  name: string;
+  /** CSS 変数の名前。--ink-3 の線は、比べる元の波形として細く描く */
+  color: string;
+  /** [時刻 [s], 値] */
+  hist: readonly (readonly [number, number])[];
+}
+/** 点で示す時刻と値、その横の説明 */
+export interface Mark {
+  t: number;
+  v: number;
+  s: string;
+  /** 点から、線を描く範囲の右端（現在の時刻）までがこの幅 [px] より狭ければ、説明を左に書く。省くと ROOM */
+  room?: number;
+}
+export interface TraceChart {
+  title: string;
+  traces: readonly Trace[];
+  now: number;
+  /** 横軸の長さと 1 目盛り [s]、目盛りの説明に書く長さ */
+  span: number;
+  tick: number;
+  tickText: string;
+  range: readonly [number, number];
+  unit: string;
+  mark?: Mark | null;
+}
+
+/** 短い説明（8 文字ほど）を点の右に書ける幅 [px] */
+const ROOM = 130;
+
+export function traceChart(o: Open, q: TraceChart): void {
   const { g, w, h, c } = o,
     ink = { ...inkOf(o), px: 12.5 },
     [l, r, t, b] = [58, w - 12, 14, h - 26],
@@ -34,13 +64,13 @@ export function wave(o: Open, q: Chart): void {
         c(s.color),
         s.color === '--ink-3' ? 2 : 3,
       );
-    if (q.mark && X(q.mark.t) > l) spot(o, X(q.mark.t), Y(q.mark.v), b, r, q.mark.s);
+    if (q.mark && X(q.mark.t) > l) spot(o, X(q.mark.t), Y(q.mark.v), b, r, q.mark);
   });
 }
-/** 点 (x, y) と、下の端 b への点線、説明 s。r は図の右の端 */
-function spot(o: Open, x: number, y: number, b: number, r: number, s: string): void {
+/** 点 (x, y) と、下の端 b への点線、説明。r は線を描く範囲の右端 */
+function spot(o: Open, x: number, y: number, b: number, r: number, { s, room = ROOM }: Mark): void {
   const { g, c } = o,
-    left = x > r - 130;
+    left = x > r - room;
   g.setLineDash([4, 4]);
   rule(o, x, y, x, b, c('--screen-ink'), 1.4);
   g.setLineDash([]);
