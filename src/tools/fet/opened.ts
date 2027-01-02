@@ -203,7 +203,8 @@ export class Opened implements Scene {
     g.fillRect(0, top - 1, w, 2);
     /* ゲート電圧 */
     const s = `${this.kind.id === 'cmos' ? '入力' : 'ゲート'} ${String(vg).replace('-', '−')} V`;
-    text(g, s, 14, 24, {
+    /* 狭い幅では、右上の操作の案内と重ならないように下げる */
+    text(g, s, 14, w < 340 ? 44 : 24, {
       px: px + 3,
       weight: 700,
       color: vg > 0 ? '#b2e84c' : vg < 0 ? '#cf8dff' : '#aab6c2',

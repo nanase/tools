@@ -14,12 +14,13 @@ const loaders = import.meta.glob<{ default: () => Scenes; tolerance?: Tolerances
 /**
  * 描く値が環境で変わる場面。V8 の Math.sin・exp・tanh などは CPU（arm64 と x64）で、`x ** n`（n が 2 以外）は OS で最終桁が違う。
  * その差が、超越関数を使う写像のカオスの軌道（分岐図）や、溶ける境目のある反復計算（配線の発熱の line-melt）、
- * 刻みを進めて解く回路（トランジスタの blink・amp）で画素の位置まで広がる。
+ * 刻みを進めて解く回路（トランジスタの blink・amp と FET の amp）で画素の位置まで広がる。
  * この場面は全体のハッシュを固定せず、呼び出しの数・手順・メソッドごとの回数と戻り値で固定する。
  * + と * だけの写像（logistic・tent・cubic・henon）はどの環境でも同じ軌道になるので、ハッシュで固定する
  */
 const ENV_DEPENDENT: Record<string, string[]> = {
   bifurcation: ['sine', 'quartic', 'gauss', 'ricker', 'neuron'],
+  fet: ['amp'],
   transistor: ['blink', 'amp'],
   'wire-heating': ['line-melt'],
 };

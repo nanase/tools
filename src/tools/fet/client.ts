@@ -43,7 +43,7 @@ const inside = new Inside(),
   circuit = new Circuit(),
   opened = new Opened(),
   /* 初めの設定の出力信号が −26 LUFS になる音量 */
-  snd = new CycleSound({ hz: HZ, volume: -16.5 });
+  snd = new CycleSound({ hz: HZ, volume: -17.7 });
 let scene: Scene = inside,
   /** 前の描画から進んだ時間 [s] */
   dt = 0,

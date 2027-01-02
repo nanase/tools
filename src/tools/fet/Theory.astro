@@ -1,0 +1,125 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: 'チャネルの形成・線形領域と飽和領域の式・ピンチオフ・JFET',
+    src: '山形大学 廣瀬文彦、講義資料「第 6 章 MOSFET」、2021',
+    url: 'https://fhirose.yz.yamagata-u.ac.jp/img/mos25.pdf',
+  },
+  {
+    for: '縦型の構造・トレンチ型・寄生ダイオード・飽和領域の呼び方',
+    src: 'onsemi, AN-9010, MOSFET Basics',
+    url: 'https://www.onsemi.com/pub/Collateral/AN-9010.pdf',
+  },
+  {
+    for: 'しきい値電圧の意味・ゲートの充電と放電・n チャネルと p チャネルの違い',
+    src: 'ローム、「MOSFET の基礎｜寄生容量・Qg・ミラー領域・しきい値」',
+    url: 'https://www.rohm.co.jp/electronics-basics/transistors/tr_what5',
+  },
+  {
+    for: 'JFET の構造・ゲート電圧が 0 V のときの電流',
+    src: 'DigiKey、「接合型電界効果トランジスタ（JFET）とは？」、2026',
+    url: 'https://forum.digikey.com/t/jfet/73265',
+  },
+  {
+    for: '電池の逆接続保護',
+    src: 'Texas Instruments, SLVA139, Reverse Current/Battery Protection Circuits, 2003',
+    url: 'https://www.ti.com/lit/pdf/slva139',
+  },
+  {
+    for: 'n チャネル（2N7000）のしきい値電圧・オン抵抗・足の順・ゲートの漏れ電流と最大電圧',
+    src: 'onsemi, NDS7002A / 2N7000, Rev. 11',
+    url: 'https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF',
+  },
+  {
+    for: 'p チャネル（BS250P）の計算に使う値',
+    src: 'Diodes Incorporated, BS250P の SPICE モデル',
+    url: 'https://www.diodes.com/spice/download/2308/BS250P.spice.txt',
+  },
+  {
+    for: '電力用の FET（IRLZ44）のしきい値電圧とオン抵抗',
+    src: 'Vishay, IRLZ44',
+    url: 'https://www.vishay.com/docs/91328/irlz44.pdf',
+  },
+  {
+    for: 'トレンチ型のセルの間隔',
+    src: 'Vishay, AN605, Power MOSFET Basics',
+    url: 'https://www.vishay.com/docs/71933/71933.pdf',
+  },
+];
+---
+<h3>チャネルとしきい値電圧</h3>
+<p>MOSFET のゲートは、金属などの電極・酸化膜・半導体を重ねたコンデンサになっています。n チャネルでは、ソースを基準にしたゲート電圧 <math><msub><mi>V</mi><mi>GS</mi></msub></math> を上げると、半導体の表面に電子が集まり、ソースとドレインをつなぐ電流の通り道（チャネル）ができます<Cite n={1} />。p 型の半導体の表面が n 型のように変わるので、この層を反転層といいます。</p>
+<p>チャネルができ始めるゲート電圧を、しきい値電圧 <math><msub><mi>V</mi><mi>th</mi></msub></math> といいます。データシートの値は、決められた小さな電流が流れるときの電圧です。大きな電流を流すには、これより十分に高いゲート電圧が必要です<Cite n={3} />。</p>
+
+<h3>線形領域と飽和領域</h3>
+<p>ドレイン・ソース間の電圧 <math><msub><mi>V</mi><mi>DS</mi></msub></math> が <math><mrow><msub><mi>V</mi><mi>GS</mi></msub><mo>−</mo><msub><mi>V</mi><mi>th</mi></msub></mrow></math> より低い範囲を線形領域、高い範囲を飽和領域といいます。ドレイン電流 <math><msub><mi>I</mi><mi>D</mi></msub></math> は、それぞれ次の式で表せます<Cite n={1} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mtext>線形領域：</mtext><msub><mi>I</mi><mi>D</mi></msub><mo>=</mo><mi>K</mi><mrow><mo>{'{'}</mo><mo>(</mo><msub><mi>V</mi><mi>GS</mi></msub><mo>−</mo><msub><mi>V</mi><mi>th</mi></msub><mo>)</mo><msub><mi>V</mi><mi>DS</mi></msub><mo>−</mo><mfrac><msubsup><mi>V</mi><mi>DS</mi><mn>2</mn></msubsup><mn>2</mn></mfrac><mo>{'}'}</mo></mrow></mrow></math>
+  <math display="block"><mrow><mtext>飽和領域：</mtext><msub><mi>I</mi><mi>D</mi></msub><mo>=</mo><mfrac><mi>K</mi><mn>2</mn></mfrac><msup><mrow><mo>(</mo><msub><mi>V</mi><mi>GS</mi></msub><mo>−</mo><msub><mi>V</mi><mi>th</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mrow></math>
+</div>
+<p><math><mi>K</mi></math> は、チャネルの幅と長さ、電子の動きやすさ、酸化膜の静電容量で決まる係数です。飽和領域の式には <math><msub><mi>V</mi><mi>DS</mi></msub></math> がなく、ドレイン電流はゲート電圧で決まります。ドレインの近くではゲートと半導体の間の電圧がしきい値電圧より低くなり、チャネルが途切れます。この状態をピンチオフといいます。</p>
+<div class="tt-w"><table class="tt">
+  <thead><tr><th scope="col">領域</th><th scope="col">ゲート電圧</th><th scope="col">ドレイン・ソース間の電圧</th><th scope="col">主な使い方</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">遮断領域</th><td>しきい値電圧より低い</td><td>問わない</td><td>スイッチのオフ</td></tr>
+    <tr><th scope="row">線形領域</th><td>しきい値電圧より高い</td><td>低い</td><td>スイッチのオン</td></tr>
+    <tr><th scope="row">飽和領域</th><td>しきい値電圧より高い</td><td>高い</td><td>増幅</td></tr>
+  </tbody>
+</table></div>
+
+<h3>バイポーラトランジスタの「飽和」との違い</h3>
+<p>「飽和」は、バイポーラトランジスタと FET で別の状態を指します。バイポーラトランジスタの飽和はスイッチとして完全にオンになった状態で、FET では線形領域に当たります。FET の飽和領域は、電圧を上げてもドレイン電流がほとんど増えない状態で、バイポーラトランジスタでは活性領域に当たります<Cite n={2} />。</p>
+
+<h3>オン抵抗</h3>
+<p><math><msub><mi>V</mi><mi>DS</mi></msub></math> が十分に低いとき、FET はほぼ一定の抵抗として働きます。この値をオン抵抗といいます。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>R</mi><mi>DS(on)</mi></msub><mo>=</mo><mfrac><msub><mi>V</mi><mi>DS</mi></msub><msub><mi>I</mi><mi>D</mi></msub></mfrac><mo>≈</mo><mfrac><mn>1</mn><mrow><mi>K</mi><mo>(</mo><msub><mi>V</mi><mi>GS</mi></msub><mo>−</mo><msub><mi>V</mi><mi>th</mi></msub><mo>)</mo></mrow></mfrac><mo>+</mo><mi>R</mi></mrow></math>
+</div>
+<p><math><mi>R</mi></math> は、チャネル以外の部分の抵抗です。ゲート電圧を上げるとオン抵抗が下がり、オンのときの発熱が減ります。</p>
+
+<h3>ゲートの電荷と電流</h3>
+<p>ゲートは絶縁されているので、オンやオフを保つ間は、わずかな漏れ電流しか流れません。切り替えるときには、ゲートの静電容量を充電・放電する電流が流れます<Cite n={3} />。速く切り替えるほど、大きなゲート電流が必要です。</p>
+<p>「タッチスイッチ」で指を離しても LED の状態が変わらないのは、ゲートにつないだコンデンサに電荷が残るためです。ゲートをどこにもつながないと電圧が定まらず、意図せずオンになることがあります。</p>
+<p>ゲートの酸化膜は薄く、静電気や高い電圧で壊れます。2N7000 では、ゲート・ソース間に連続して加えられる電圧は ±20 V までです<Cite n={6} />。実物の FET を扱うときは、先に金属に触れるなどして、体の静電気を逃がします。</p>
+
+<h3>n チャネルと p チャネル</h3>
+<p>p チャネルでは、電圧と電流の向きが n チャネルと逆になり、正孔が電流を運びます。電子は正孔より動きやすいので、同じ大きさなら n チャネルのほうがオン抵抗が低くなります。p チャネルは、電源のプラス側で電流をオン・オフする回路を簡単にできます<Cite n={3} />。</p>
+<p>CMOS インバータでは、入力の電圧が低いと p チャネル、高いと n チャネルがオンになります。入力が高い状態と低い状態では片方がオフなので、電源から FET 2 個を通って流れる電流はほとんどありません。入力が中間の電圧のときだけ、両方がオンになって電流が流れます。</p>
+
+<h3>縦型の構造と寄生ダイオード</h3>
+<p>単体の FET の多くは、ソースをチップの表面、ドレインを裏面に置いた縦型です。大きな電流を流しやすく、高い電圧にも耐えられます。溝にゲートを埋め込んだトレンチ型は、チャネルを高い密度で並べられるので、オン抵抗を下げられます<Cite n={2} />。</p>
+<p>ソースと p 型の層は、チップの表面でつながっています。このため、p 型の層と n 型のドレインの間に寄生ダイオードができます<Cite n={2} />。n チャネルではソースからドレインへ、p チャネルではドレインからソースへ、ゲート電圧に関係なく電流が流れます。</p>
+<p>「電池の逆接続保護」では、p チャネルのドレインを電池側、ソースを機器側につなぎます。電池の向きが正しいと、初めに寄生ダイオードを通って電流が流れ、続いて FET がオンになって電圧降下が小さくなります。逆向きでは、FET も寄生ダイオードもオフになります<Cite n={5} />。この回路がない機器に電池を逆向きに入れると、部品の故障や発熱の原因になります。</p>
+
+<h3>接合型（JFET）</h3>
+<p>接合型の FET は、ゲートに酸化膜ではなく pn 接合を使います。ゲート電圧が 0 V のときに最も大きな電流が流れます。n チャネルでは、ゲートに負の電圧をかけると空乏層が広がり、チャネルが狭くなって電流が減ります<Cite n={[1, 4]} />。</p>
+
+<h3>計算の方法</h3>
+<p>FET の電流は、上の 2 つの式に、しきい値電圧の近くの緩やかな変化と、飽和領域での電流のわずかな増加を加えて計算します。回路全体の電圧は、節点解析で求めます。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>FET の特性は、n チャネルを 2N7000、p チャネルを BS250P、モータの回路を IRLZ44 の値に合わせる<Cite n={[6, 7, 8]} />。製品ごとの差と、温度による変化は扱わない</li>
+  <li>2N7000 と BS250P は特性が違うので、同じ大きさのゲート電圧でも電流が違う</li>
+  <li>FET の耐圧と発熱は扱わない</li>
+  <li>ドレイン電流が 0.2 mA 未満のときを「遮断領域」と表示する</li>
+  <li>「中を見る」の断面は、ソースとドレインを表面に並べた横型で描く。縦型の断面は「種類と構造」で表示する</li>
+  <li>断面の電子・正孔・イオンの数・大きさ・速さと、酸化膜・空乏層の厚さは、見やすいように決めた値。チャネルの電子の密度の比だけを計算に合わせる</li>
+  <li>「中を見る」では、わずかな漏れ電流と、ゲートに電荷がたまる間の電流を省き、ゲート電流を 0 mA と表示する</li>
+  <li>「種類と構造」の部品と断面の寸法は、見やすいように決めた値。トレンチ型のセルの間隔だけは資料の値を使う<Cite n={9} /></li>
+  <li>JFET は、ゲート電圧が −3 V のときに電流が流れなくなると仮定する</li>
+  <li>電球の抵抗は明るさによらず 60 Ω とする。実際の白熱電球は、冷えているときの抵抗がずっと小さい</li>
+  <li>指の抵抗（1 MΩ）・イヤホンの抵抗（10 kΩ）・機器の抵抗（120 Ω）は仮の値</li>
+  <li>モータの特性は、3 V で使う小型モータ（FA-130RA）の値に合わせる。コイルのインダクタンス（1 mH）は仮の値</li>
+  <li>ファンの回転数は、デューティ比ごとに回転が一定になった後の値</li>
+  <li>「電池の逆接続保護」で比べるシリコンダイオードは、50 mA で電圧降下が 0.78 V になると仮定する</li>
+  <li>「音声信号の増幅」では、電流を表す粒の速さと信号源の線の色を強調する。数値とグラフは強調しない</li>
+</ul>

@@ -6,11 +6,11 @@ const at = (o: number, s: string): string => `<g opacity="${r1(Math.max(0, Math.
 const electron = (x: number, y: number, o = 1): string => at(o, gbDot('hd', x, y, 3.9) + gbDot('fb', x, y, 2.9));
 /** ゲートの電圧の高さ（0〜1）。1 周の終わりに一度下がる */
 const gate = (u: number): number => (u < 0.55 ? 1 : 1 - ease((u - 0.55) / 0.08) + ease((u - 0.9) / 0.1));
-/** 1 周を 400 に分けた、電子が進んだ割合。1 周で 1 になる */
+/** 1 周を分ける数と、電子が進んだ量の積算 */
 const STEPS = 400,
-  SUM = Array.from({ length: STEPS }, (_, i) => gate((i + 0.5) / STEPS)).reduce((s, v) => [...s, s[s.length - 1] + v], [
-    0,
-  ]);
+  SUM = [0];
+for (let i = 0; i < STEPS; i++) SUM.push(SUM[i] + gate((i + 0.5) / STEPS));
+/** 電子が進んだ割合。1 周で 1 になる */
 const gone = (u: number): number => {
   const p = u * STEPS,
     i = Math.min(STEPS - 1, Math.floor(p));
@@ -44,7 +44,9 @@ export function art(t: number): string {
     P('fs', 'M33 4H87V16H33Z') +
     at(on, [42, 51, 60, 69, 78].map((x) => P('kr', `M${x - 2.2} 10H${x + 2.2}M${x} 7.8V12.2`)).join('')) +
     P('fc', 'M8 13H27V20H8ZM93 13H112V20H93Z') +
-    REST.map(([x, y], i) => electron(x + Math.sin(TAU * u * 2 + i * 2) * 0.8, y + Math.cos(TAU * u + i) * 0.8)).join('') +
+    REST.map(([x, y], i) => electron(x + Math.sin(TAU * u * 2 + i * 2) * 0.8, y + Math.cos(TAU * u + i) * 0.8)).join(
+      '',
+    ) +
     run.join('')
   );
 }
