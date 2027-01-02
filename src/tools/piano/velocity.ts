@@ -3,7 +3,6 @@
  * 強弱記号ごとの速さを表で決め、間は速さの対数を単調な 3 次補間でつなぐ（表の値を必ず通り、強いほど遅くならない）
  */
 import { type Touch, touchOf } from '@lib/music/midi';
-import { VEL } from './params';
 
 /** 強弱記号の目安のベロシティと、ハンマーの速さ [m/s]（ppp・pp・p・mp・mf・f・ff・fff）。聴いて決めた値 */
 export const SPEEDS: readonly (readonly [number, number])[] = [
@@ -53,8 +52,11 @@ function curve(pts: readonly (readonly [number, number])[]): (vel: number) => nu
   };
 }
 const at = curve(SPEEDS);
+/** ハンマーの速さの範囲 [m/s] */
+export const V_MIN = 0.3,
+  V_MAX = 7;
 /** ベロシティ vel のハンマーの速さ [m/s]。鍵盤の打鍵と同じ範囲に収める */
-export const hammerSpeed = (vel: number): number => Math.min(VEL.max, Math.max(VEL.min, at(vel)));
+export const hammerSpeed = (vel: number): number => Math.min(V_MAX, Math.max(V_MIN, at(vel)));
 /**
  * MIDI 機器で弾くときの速さ。「標準」は hammerSpeed のまま、「軽い」「重い」はベロシティを強い側・弱い側へ
  * ずらしてから同じ曲線に通す（最も弱い音と最も強い音は、どのタッチでも同じ）

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { partsOf } from '../src/lib/music/midi-file';
 import { parseSmf } from '../src/lib/music/smf';
 import { fileSong } from '../src/tools/piano/file';
-import { PIECES, type Piece, playEvents } from '../src/tools/piano/score';
+import { type Piece, playEvents, voicing } from '../src/tools/piano/score';
 import { hammerSpeed } from '../src/tools/piano/velocity';
 import { smfBytes } from './smf-bytes';
 
@@ -66,23 +66,28 @@ describe('MIDI ファイルの曲の打鍵の速さ', () => {
     hits = (p: Piece, notes: Parameters<typeof playEvents>[1]) =>
       playEvents(p, notes, 2.5, 'off').flatMap((e) => (e.type === 'on' ? [e] : []));
 
-  it('ベロシティから決まる速さのまま弾き、声部の強さもばらつきも掛けない', () => {
-    const { piece, data } = chords([40, 64, 100, 80, 80, 127]);
-    for (const e of hits(piece, data.notes)) expect(e.v).toBe(hammerSpeed(data.notes[e.i].v ?? 0));
-  });
-  it('ベロシティがすべて同じなら、声部の強さを付けて弾く', () => {
-    const { piece, data } = chords([64, 64, 64, 64, 64, 64]);
-    expect(piece.speed).toBeUndefined();
-    const v = hits(piece, data.notes).map((e) => e.v);
-    expect(new Set(v).size).toBe(v.length);
-    expect(v[2]).toBeGreaterThan(v[1]);
-  });
-  it('打つ時刻のゆらぎは、速さの決め方で変わらない', () => {
+  it('ベロシティから決まる速さに、声部の強さと ±8 % のばらつきを掛ける', () => {
     const { piece, data } = chords([40, 64, 100, 80, 80, 127]),
-      jit = (p: Piece) => hits(p, data.notes).map((e) => e.jit);
-    expect(jit(piece)).toEqual(jit({ ...piece, speed: undefined }));
+      vo = voicing(data.notes);
+    for (const e of hits(piece, data.notes)) {
+      const r = e.v / (hammerSpeed(data.notes[e.i].v ?? 0) * vo[e.i]);
+      expect(r).toBeGreaterThan(0.9199);
+      expect(r).toBeLessThan(1.0801);
+    }
   });
-  it('内蔵の曲は、ベロシティをそのまま速さにしない', () => {
-    expect(PIECES.filter((p) => p.speed)).toEqual([]);
+  it('ベロシティがすべて同じなら、値によらず同じ速さにする', () => {
+    const v = (vel: number) => {
+      const { piece, data } = chords(Array.from({ length: 6 }, () => vel));
+      return hits(piece, data.notes).map((e) => e.v);
+    };
+    expect(v(40)).toEqual(v(110));
+    expect(v(64)[2]).toBeGreaterThan(v(64)[1]);
+  });
+  it('打つ時刻のゆらぎは、ベロシティで変わらない', () => {
+    const jit = (vs: readonly number[]) => {
+      const { piece, data } = chords(vs);
+      return hits(piece, data.notes).map((e) => e.jit);
+    };
+    expect(jit([40, 64, 100, 80, 80, 127])).toEqual(jit([64, 64, 64, 64, 64, 64]));
   });
 });

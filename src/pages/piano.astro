@@ -80,7 +80,7 @@ const MIDI_RANGE = [1, 127].map((v) => hammerSpeed(v).toFixed(2)).join('〜');
           <TransportButton id="muteBtn" icon="mute" label="消音" title="鳴っている弦をすべて停止（ダンパーを下ろす · 演奏と位置はそのまま）" />
         </Transport>
         <div class="ptab">
-          <ChoiceRow k="pv" name="ベロシティ" sub="自動: 曲の強弱（楽譜の強弱記号と声部ごとの強弱、MIDI ファイルではファイルのベロシティ） · 固定: すべての音を「打鍵」のベロシティで" choices={[['auto', '自動'], ['fix', '固定']]} value="auto" />
+          <ChoiceRow k="pv" name="ベロシティ" sub="自動: 曲の強弱（曲のデータのベロシティと、声部ごとの強弱） · 固定: すべての音を「打鍵」のベロシティで" choices={[['auto', '自動'], ['fix', '固定']]} value="auto" />
           <ParamRow d={TEMPO} />
           <ParamRow d={outVol(VOL0)} />
         </div>
