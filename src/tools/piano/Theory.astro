@@ -2,6 +2,8 @@
 import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
+import { dynOf } from '@lib/music/expression';
+import { SPEEDS } from './velocity';
 // 動作原理と式。代入した式（#subst）は view.ts が入れる
 ---
 <h3>音の流れ</h3>
@@ -168,7 +170,8 @@ import Refs from '@components/Refs.astro';
 
 <h3>ダンパー</h3>
 <ul class="tl">
-  <li><b>鍵を離したとき:</b> ダンパーが弦に触れ、その鍵の弦のモードに減衰を足す。低音ほど弦が重く、止まるのに時間がかかる<Cite n={23} /></li>
+  <li><b>鍵を離したとき:</b> ダンパーが弦に触れ、その鍵の弦のモードに減衰を足す。弦の重い低音は、止まるのに時間がかかる<Cite n={23} />。フェルトの当たる所に節がある部分音は止まりにくい<Cite n={28} /></li>
+  <li><b>短く弾いたとき:</b> 鍵をすぐに離しても、ダンパーが弦に触れるのは打ってから約 0.08 秒後<Cite n={29} /></li>
   <li><b>最も高い音域:</b> 弦にダンパーがない</li>
   <li><b>ダンパーペダル:</b> 踏むとすべてのダンパーが上がる</li>
 </ul>
@@ -206,7 +209,7 @@ import Refs from '@components/Refs.astro';
 
 <h3>出力</h3>
 <p>音の波形とスペクトルは、左側の聴く位置での音圧です。残響を含みません。スピーカから出す音には残響とリミッタを加えます。リミッタは音量の後に入れ、出力がフルスケールを超えそうなときだけ働きます。</p>
-<p>曲を演奏するときの声部の強弱とダンパーペダルの踏みかえは、このツールで自動で付けます。</p>
+<p>曲を演奏するときの打鍵の強さは、曲のデータのベロシティをハンマーの速さに直し、声部の強弱と ±8 % のばらつきを付けて決めます。ベロシティがない曲では、曲ごとに決めた速さを基準にします。ダンパーペダルは、記録のない曲では自動で踏みかえます。</p>
 
 <h3>最後に打った鍵の値</h3>
 <div class="eqs">
@@ -242,6 +245,8 @@ import Refs from '@components/Refs.astro';
   <Ref for="残響時間">C. F. Eyring, “Reverberation time in ‘dead’ rooms,” <i>J. Acoust. Soc. Am.</i>, vol. 1, no. 2A, pp. 217–241, 1930</Ref>
   <Ref for="残響">J.-M. Jot and A. Chaigne, “Digital delay networks for designing artificial reverberators,” AES 90th Convention, Preprint 3030, 1991</Ref>
   <Ref for="空気の吸収の値">ISO 9613-1</Ref>
+  <Ref for="ダンパーで止まる速さの、部分音による違い">B. Bank, “Physics-based sound synthesis of the piano,” Helsinki University of Technology, Laboratory of Acoustics and Audio Signal Processing, Report 54, 2000</Ref>
+  <Ref for="短く弾いたときにダンパーが弦に触れる時刻">A. Askenfelt and E. V. Jansson, “From touch to string vibration,” in <i>Five Lectures on the Acoustics of the Piano</i>, Royal Swedish Academy of Music, 1990, <a href="https://www.speech.kth.se/music/5_lectures/askenflt/measure.html">www.speech.kth.se/music/5_lectures/askenflt/measure.html</a></Ref>
 </Refs>
 
 <h3>このツールで決めたこと</h3>
@@ -258,8 +263,9 @@ import Refs from '@components/Refs.astro';
   <li>ファントム部分音の大きさ</li>
   <li>ハンマーの当たり方のむら</li>
   <li>ユニゾンの弦ごとの非調和性のばらつき（±2 %）</li>
-  <li>ダンパーによる減衰を音域ごとに延ばす量</li>
+  <li>ダンパーで止まる時間（第 1 部分音の T<sub>60</sub> を G2 で 0.75 秒、G3 で 0.45 秒とし、G2 より下へ延ばす。G3 より上は測定がなく、短い音を聴き比べて C5 から上を 0.55 秒にした）</li>
+  <li>打ってからダンパーが弦に触れるまでの最短の時間（C4 の測定の 0.08 秒を、すべての鍵に使う）</li>
   <li>ダンパーのない弦の共鳴の大きさ（録音に合わせて 4 dB 強くする）</li>
   <li>部屋の寸法と吸音率</li>
-  <li>MIDI のベロシティとハンマーの速さの対応。ベロシティ 1〜127 を 0〜1 に換算して <math><mi>γ</mi></math> 乗し（軽い 0.7・標準 1・重い 1.4）、0.3〜7 m/s へ対数で割り当てる</li>
+  <li>MIDI のベロシティとハンマーの速さの対応。{SPEEDS.map(([v, s]) => `${dynOf(v)} ${s.toFixed(2)}`).join('・')} m/s とし、間は速さの対数をなめらかにつなぐ。タッチが「軽い」「重い」のときは、ベロシティを 0〜1 に換算して 0.7 乗・1.4 乗してから同じ対応で速さに直す</li>
 </ul>

@@ -106,7 +106,7 @@ function changed(): void {
 function setMode(): void {
   setPlaying(false);
   stopLive();
-  if (ready) audio.release(KB.n);
+  if (ready) audio.release(KB.n, 0, true);
   syncMode();
   results();
   draw(true);
@@ -631,7 +631,7 @@ function prepAudio(): void {
   prepared = true;
   audio.setSpec(specOf());
   const room = ROOMS.find((r) => r.v === 'small') ?? ROOMS[0];
-  audio.setRoom(reverbSpec(room, 4.5));
+  audio.setRoom(reverbSpec(room, 2.5));
   audio.vol(volDb);
 }
 const NO_SOUND = '音を出せませんでした。';
@@ -672,7 +672,7 @@ new ParamGroup<string>([outVol(VOL0)], (v) => {
   volDb = v.vol;
   audio.vol(volDb);
 });
-/** 前に描いた時刻から t までに起きた打弦と、ダンパーが下りたことを音にする */
+/** 前に描いた時刻から t までに起きた打弦と、ダンパーが下りたことを音にする。図のダンパーが弦に触れた時刻に、待たずに止める */
 function sound(t: number): void {
   if (!run || !E) return;
   const a = last;
@@ -681,7 +681,7 @@ function sound(t: number): void {
   for (const s of E.strikes) if (s.t > a && s.t <= t) strikeNote(s);
   const da = damperLift(qAt(run, Math.round(a / FRAME)), run.q0),
     db = damperLift(qAt(run, Math.round(t / FRAME)), run.q0);
-  if (da > 0 && db <= 0) audio.release(KB.n);
+  if (da > 0 && db <= 0) audio.release(KB.n, 0, true);
 }
 /** 打弦 s の速さで、選んでいる鍵の弦を鳴らす */
 function strikeNote(s: Strike): void {
@@ -695,7 +695,7 @@ function strikeNote(s: Strike): void {
     if (!ok) return;
     void audio.strike(key, v, false, 1, free);
     /* ブロッキングでは、押し付けたハンマーがすぐに弦を止める */
-    if (blocked) setTimeout(() => audio.release(key), 30);
+    if (blocked) setTimeout(() => audio.release(key, 0, true), 30);
   });
 }
 
@@ -781,7 +781,7 @@ function pressKey(n: number, off: boolean): void {
   if (!run) return;
   if (n !== KB.n) {
     /* アクションは 1 つなので、前の鍵の音は止める */
-    if (ready) audio.release(KB.n);
+    if (ready) audio.release(KB.n, 0, true);
     KB.n = n;
     store('kb:n', n);
     syncKb();
@@ -810,7 +810,7 @@ function drawLive(): void {
     i = R.n - 1;
   paint(R, i, a.stage, ripplesNow());
   const lift = damperLift(a.action.q, R.q0);
-  if (lastLift > 0 && lift <= 0 && sndOn && ready) audio.release(KB.n);
+  if (lastLift > 0 && lift <= 0 && sndOn && ready) audio.release(KB.n, 0, true);
   lastLift = lift;
   txt('#cap-no', '');
   txt('#cap-nm', NAME[a.stage]);

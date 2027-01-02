@@ -1,5 +1,7 @@
 /** ピアノのページの入力の定義（数値の行・選択肢・表示の設定） */
+import { dynOf } from '@lib/music/expression';
 import { linDef as lin, type ParamDef } from '@lib/ui/param-def';
+import { SPEEDS, V_MAX, V_MIN } from './velocity';
 
 /* ---------- 打鍵 ---------- */
 /** ハンマーの速さ [m/s] */
@@ -10,19 +12,17 @@ export const VEL: ParamDef = lin({
   name: 'ベロシティ',
   sub: '弦に当たる直前のハンマーの速さ · 速いほど大きく明るい音（曲では「ベロシティ」が固定のときに使用）',
   unit: 'm/s',
-  min: 0.3,
-  max: 7,
+  min: V_MIN,
+  max: V_MAX,
   v: 2.5,
   ph: '例 2.5',
-  step: 0.1,
+  step: 0.05,
   big: 0.5,
-  pre: [
-    [0.8, 'pp'],
-    [1.5, 'p'],
-    [2.5, 'mf'],
-    [4, 'f'],
-    [6, 'ff'],
-  ],
+  /* 目印は MIDI のベロシティと同じ表の速さ。初期値は mf と f の間 */
+  pre: SPEEDS.flatMap(([vel, v]): [number, string][] => {
+    const d = dynOf(vel);
+    return ['pp', 'p', 'mf', 'f', 'ff'].includes(d) ? [[v, d]] : [];
+  }),
 });
 
 /* ---------- 弦 ---------- */
@@ -82,8 +82,8 @@ export const DIST: ParamDef = lin({
   unit: 'm',
   min: 1,
   max: 30,
-  v: 4.5,
-  ph: '例 4.5',
+  v: 2.5,
+  ph: '例 2.5',
   step: 0.5,
   big: 2,
 });

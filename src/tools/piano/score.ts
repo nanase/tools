@@ -2,10 +2,10 @@
  * 演奏する曲（著作権の切れた曲の電子楽譜から変換したもの）と、ベロシティとペダルの付け方（DOM に依存しない）。
  * 音符のデータは scores/ にあり、曲を選んだときに読み込む
  */
-import { dynamics } from '@lib/music/expression';
 import { type LoadPiece, pieceFinder } from '@lib/music/piece';
 import { mulberry32 as rng } from '@lib/num/rng';
 import type { ScoreNote } from './scores/types';
+import { hammerSpeed, V_MAX, V_MIN } from './velocity';
 
 export type { ScoreNote };
 
@@ -33,8 +33,8 @@ const data = (m: {
 
 /** 拍は 4 分音符。bpm は 1 分あたりの 4 分音符の数、bar は 1 小節の拍の数 */
 export interface Piece extends LoadPiece<PieceData> {
-  /** 強弱の目安（mf のハンマーの速さに掛ける。1 が mf） */
-  lv: number;
+  /** 強弱の目安（基準のハンマーの速さに掛ける。なければ 1）。強弱の情報のない曲だけに付ける */
+  lv?: number;
   /**
    * テンポの変化 [拍, 標準のテンポに対する比]（最初の項より前は 1）。このツールで付けたもので、
    * MIDI にテンポの変化がある曲では使わない（tempoOf）
@@ -67,7 +67,6 @@ export const PIECES: readonly Piece[] = [
     tempo: 'Lent et douloureux（♩ = 72）',
     bar: 3,
     pickup: 0,
-    lv: 0.55,
     tempoMap: [],
     load: () => import('./scores/gymnopedie1').then(data),
   },
@@ -79,7 +78,6 @@ export const PIECES: readonly Piece[] = [
     tempo: 'Lent et triste（♩ = 69）',
     bar: 3,
     pickup: 0,
-    lv: 0.55,
     tempoMap: [],
     load: () => import('./scores/gymnopedie2').then(data),
   },
@@ -91,7 +89,6 @@ export const PIECES: readonly Piece[] = [
     tempo: 'Lent et grave（♩ = 66）',
     bar: 3,
     pickup: 0,
-    lv: 0.55,
     tempoMap: [],
     load: () => import('./scores/gymnopedie3').then(data),
   },
@@ -164,7 +161,6 @@ export const PIECES: readonly Piece[] = [
     tempo: 'Presto agitato（♩ = 168。MIDI に付けたテンポの変化に従う）',
     bar: 4,
     pickup: 0,
-    lv: 0.8,
     /* テンポの変化（反復を展開した小節 251 のカデンツァ、252〜253 の Adagio を含む）は、MIDI を編集して付けてある */
     tempoMap: [],
     load: () => import('./scores/moonlight3').then(data),
@@ -178,7 +174,6 @@ export const PIECES: readonly Piece[] = [
     tempo: 'Allegro agitato（♩ = 162。楽譜のデータのテンポの変化に従う）',
     bar: 4,
     pickup: 0,
-    lv: 0.9,
     tempoMap: [],
     load: () => import('./scores/fantaisie').then(data),
   },
@@ -190,7 +185,6 @@ export const PIECES: readonly Piece[] = [
     tempo: 'Allegretto（♩ = 108。楽譜のデータのテンポの変化に従う）',
     bar: 3,
     pickup: 0,
-    lv: 0.85,
     tempoMap: [],
     load: () => import('./scores/campanella').then(data),
   },
@@ -202,7 +196,6 @@ export const PIECES: readonly Piece[] = [
     tempo: 'Très doux（♩ = 72。楽譜のデータのテンポの変化に従う）',
     bar: 4,
     pickup: 0,
-    lv: 0.6,
     tempoMap: [],
     load: () => import('./scores/jeuxdeau').then(data),
   },
@@ -214,7 +207,6 @@ export const PIECES: readonly Piece[] = [
     tempo: 'Andantino con moto（♩ = 120。楽譜のデータのテンポの変化に従う）',
     bar: 4,
     pickup: 0,
-    lv: 0.6,
     tempoMap: [],
     load: () => import('./scores/arabesque1').then(data),
   },
@@ -230,7 +222,6 @@ export const PIECES: readonly Piece[] = [
     tempo: 'ブゾーニの演奏のとおり（ピアノロールの記録。小節は楽譜と合わない）',
     bar: 4,
     pickup: 0,
-    lv: 0.9,
     tempoMap: [],
     load: () => import('./scores/busoni-chaconne').then(data),
   },
@@ -300,11 +291,12 @@ export type PlayEv =
   | { b: number; type: 'pedal'; on: boolean };
 
 /**
- * 曲のイベント: 音符の打鍵と離鍵（同じ鍵を続けて打つときは、離鍵を打鍵の少し前に）とペダル。vel は mf の
- * ハンマーの速さ [m/s]、pedal はダンパーペダル（自動・踏む・踏まない）。自動は、曲に演奏の記録のペダル rec があればそのとおりに、
+ * 曲のイベント: 音符の打鍵と離鍵（同じ鍵を続けて打つときは、離鍵を打鍵の少し前に）とペダル。vel はベロシティのない曲の
+ * 基準のハンマーの速さ [m/s]、pedal はダンパーペダル（自動・踏む・踏まない）。自動は、曲に演奏の記録のペダル rec があればそのとおりに、
  * なければ低音の変わるところで踏みかえる。同じ拍なら 離鍵・ペダル → 打鍵 の順。
- * 打鍵の v は自動のベロシティ（ハンマーの速さ [m/s]）: 曲の強弱の目安 × 楽譜の強弱 × 声部の強さ × 小さなばらつき。
- * 鍵盤の打鍵と同じ 0.3〜7 m/s（params.ts の VEL）に収める
+ * 打鍵の v は自動のベロシティ（ハンマーの速さ [m/s]）: 音符のベロシティの速さ（velocity.ts）× 声部の強さ × 小さなばらつき。
+ * ベロシティがないか、すべて同じ（強弱の情報がない）曲では、ベロシティの速さの代わりに vel × 曲の強弱の目安を使う。
+ * 鍵盤の打鍵と同じ範囲（V_MIN〜V_MAX）に収める
  */
 export function playEvents(
   pc: Piece,
@@ -315,10 +307,11 @@ export function playEvents(
 ): PlayEv[] {
   const r = rng(5),
     vo = voicing(notes),
-    dy = dynamics(notes),
+    dyn = notes.every((x) => x.v) && notes.some((x) => x.v !== notes[0].v),
     ev: PlayEv[] = [];
   notes.forEach((x, i) => {
-    const v = Math.min(7, Math.max(0.3, vel * pc.lv * (dy?.[i] ?? 1) * vo[i] * (0.92 + 0.16 * r()))),
+    const base = dyn && x.v ? hammerSpeed(x.v) : vel * (pc.lv ?? 1),
+      v = Math.min(V_MAX, Math.max(V_MIN, base * vo[i] * (0.92 + 0.16 * r()))),
       jit = (r() - 0.5) * 0.008;
     ev.push({ b: x.t, type: 'on', key: x.n, v, jit, i });
     ev.push({ b: x.t + x.d * 0.97, type: 'off', key: x.n });

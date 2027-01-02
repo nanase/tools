@@ -23,6 +23,7 @@ import { pedalSpans, type RollNote, type RollView, rollWindow } from './kbview';
 import type { Keys } from './keys';
 import { VEL } from './params';
 import { eventsFrom, type Piece, type PieceData, type PlayEv, pieceOf, playEvents, TempoMap, tempoOf } from './score';
+import { Strikes } from './strikes';
 
 /** 演奏が読むページの状態と、ほかの部分の操作（client.ts が渡す） */
 export interface PlayCtx {
@@ -72,10 +73,15 @@ export function createPlay(c: PlayCtx) {
   /* ---------- 打鍵（鍵盤） ---------- */
   const NO_SOUND = '音を出せませんでした。';
   const sndMsg = (s: string) => txt('#snd-msg', s);
-  /** 鍵ごとにダンパーが上がっているか（held は押している鍵、pedal はペダル） */
-  function freeOf(held: Set<number>, pedal: boolean): Uint8Array {
-    const f = new Uint8Array(KEYS);
-    for (let k = KEY_LO; k <= KEY_HI; k++) f[k - KEY_LO] = +(pedal || held.has(k) || k >= NO_DAMPER);
+  const strikes = new Strikes();
+  /**
+   * 時刻 at に、鍵ごとにダンパーが上がっているか（held は押している鍵、pedal はペダル）。打ってすぐ離した鍵は、
+   * ダンパーが下りるまで上がっている（engine.ts の release）
+   */
+  function freeOf(held: Set<number>, pedal: boolean, at: number): Uint8Array {
+    const f = new Uint8Array(KEYS),
+      wait = strikes.waiting(at);
+    for (let k = KEY_LO; k <= KEY_HI; k++) f[k - KEY_LO] = +(pedal || held.has(k) || k >= NO_DAMPER || wait.has(k));
     return f;
   }
   function syncPedal(): void {
@@ -107,10 +113,14 @@ export function createPlay(c: PlayCtx) {
     /* AudioWorklet を作った直後や、リリースでペダルを離したあとでも、ペダルの状態をそろえる（曲の演奏中は曲のペダル） */
     syncPedal();
     const p = PL,
-      free = p ? freeOf(new Set([...S.held, ...p.held.keys()]), p.pedal || livePedal()) : freeOf(S.held, livePedal()),
+      an = audio.now() ?? 0,
+      free = p
+        ? freeOf(new Set([...S.held, ...p.held.keys()]), p.pedal || livePedal(), an)
+        : freeOf(S.held, livePedal(), an),
       t = nowS(),
       v = qv(vel ?? V.vel),
       view = audio.strike(k, v, softOn(), Number(thump.value), free);
+    strikes.add(k, an, an);
     if (gone) audio.release(k);
     S.lastV = midi ? v : null;
     txt('#kb-live', noteName(k));
@@ -162,6 +172,7 @@ export function createPlay(c: PlayCtx) {
   /* 消音: 鳴っている弦をすべて止める。演奏は続け、止めたときに消えた先の予約は、今から先のイベントとして予約し直す */
   $('#muteBtn').addEventListener('click', () => {
     audio.stop(0.06);
+    strikes.clear();
     const t = nowS();
     for (const k of keys.sounding()) keys.dampAt(k, t, 40);
     const p = PL,
@@ -296,6 +307,7 @@ export function createPlay(c: PlayCtx) {
     clearInterval(PL.timer);
     PL = null;
     audio.stop(0.08);
+    strikes.clear();
     keys.clear();
     keys.upAll();
     keys.setPedal(false);
@@ -313,6 +325,7 @@ export function createPlay(c: PlayCtx) {
     clearInterval(p.timer);
     PL = null;
     audio.pause();
+    strikes.cancel(audio.now() ?? 0);
     keys.clearPending();
     keys.upAll();
     keys.setPedal(false);
@@ -353,9 +366,10 @@ export function createPlay(c: PlayCtx) {
       } else {
         p.held.set(e.key, (p.held.get(e.key) ?? 0) + 1);
         p.lastOn.set(e.key, at);
-        const free = freeOf(new Set(p.held.keys()), p.pedal),
+        const free = freeOf(new Set(p.held.keys()), p.pedal, at),
           key = e.key,
           v = qv(pv.value === 'fix' ? V.vel : e.v);
+        strikes.add(key, at, an);
         void audio.strike(key, v, softOn(), Number(thump.value), free, at).then((view) => {
           if (PL !== p) return;
           keys.set(key, { view, t0: tp, v, damp: Infinity, sd: sdOf(key) });

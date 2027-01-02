@@ -1,6 +1,7 @@
 /**
  * 手持ちの MIDI ファイルを、ピアノの曲（Piece・PieceData）に直す（DOM に依存しない）。
- * 音・長さ・ベロシティはそのまま使い、CC 64 があればペダルの記録にする。右手と左手は C4 で分ける
+ * 音・長さ・ベロシティはそのまま使い、CC 64 があればペダルの記録にする。右手と左手は C4 で分ける。
+ * 打鍵の速さは内蔵の曲と同じ決め方にする（score.ts の playEvents）
  */
 import { type FilePart, fold, meterOf } from '@lib/music/midi-file';
 import { fileBar } from '@lib/music/piece';
@@ -54,7 +55,6 @@ export function fileSong(
     tempo: '',
     bar: fileBar(smf),
     pickup: 0,
-    lv: 1,
     tempoMap: [],
     load: async () => data,
   };

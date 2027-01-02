@@ -42,7 +42,6 @@ import {
   STEEL,
   tuning,
 } from '../../../src/lib/acoustics/piano/strings';
-import { dynamics } from '../../../src/lib/music/expression';
 import type { FilePart } from '../../../src/lib/music/midi-file';
 import { isBlack, noteName } from '../../../src/lib/music/note';
 import { CC, OFF, ON, type Smf } from '../../../src/lib/music/smf';
@@ -678,13 +677,10 @@ const PIECE: Piece = {
   tempoMap: [],
   load: async () => ({ notes: [], tempo: [] }),
 };
-scenes['score/voicing と dynamics'] = () => ({
+scenes['score/voicing'] = () => ({
   voicing: voicing(NOTES),
   単独の音: voicing([{ t: 0, d: 1, n: 60, h: 0 }]),
   空: voicing([]),
-  dynamics: dynamics(NOTES),
-  ベロシティなし: dynamics(NO_VEL),
-  一つでもゼロ: dynamics([...NOTES, { t: 9, d: 1, n: 60, h: 0, v: 0 }]),
 });
 scenes['score/pedalPoints'] = () => ({
   既定: pedalPoints(NOTES),
@@ -734,10 +730,10 @@ scenes['score/playEvents'] = () => {
     ]).filter((e) => e.includes('pedal')),
     記録で踏みっぱなし: mk('auto', [[1, 1]]).filter((e) => e.includes('pedal')),
     ベロシティなし: strTol(mk('off', undefined, NO_VEL).join('; ')),
-    速さの範囲: playEvents({ ...PIECE, lv: 1.5 }, NOTES, 4, 'off')
+    速さの範囲: playEvents({ ...PIECE, lv: 1.5 }, NO_VEL, 4, 'off')
       .filter((e) => e.type === 'on')
       .map((e) => (e.type === 'on' ? e.v : 0)),
-    下限: playEvents({ ...PIECE, lv: 0.25 }, NOTES, 1, 'off')
+    下限: playEvents({ ...PIECE, lv: 0.25 }, NO_VEL, 1, 'off')
       .filter((e) => e.type === 'on')
       .map((e) => (e.type === 'on' ? e.v : 0)),
   };

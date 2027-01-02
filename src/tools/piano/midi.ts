@@ -5,12 +5,12 @@
 
 import type { PianoAudio } from '@lib/acoustics/piano/audio';
 import { KEY_HI, KEY_LO } from '@lib/acoustics/piano/strings';
-import { logMap, MidiBox, pedalOn, type Touch, touchOf } from '@lib/music/midi';
+import { MidiBox, pedalOn, type Touch } from '@lib/music/midi';
 import { noteName } from '@lib/music/note';
 import type { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
 import type { Keys } from './keys';
-import { VEL } from './params';
+import { playedSpeed } from './velocity';
 
 /** MIDI の入力が読むページの状態と、ほかの部分の操作（client.ts が渡す） */
 export interface MidiCtx {
@@ -49,7 +49,7 @@ export function createMidi(c: MidiCtx) {
   }
   syncTouch();
   /** MIDI のベロシティ（1〜127）からハンマーの速さ [m/s] */
-  const hammerOf = (vel: number) => (mv.value === 'fix' ? V.vel : logMap(touchOf(vel, mt.value), VEL.min, VEL.max));
+  const hammerOf = (vel: number) => (mv.value === 'fix' ? V.vel : playedSpeed(vel, mt.value));
   /** MIDI のダンパーペダル: 曲の演奏中は曲のペダルより優先して、すぐ踏みかえる */
   function midiPedal(on: boolean): void {
     if (midiPed === null) ped.setOff(true, PED_NOTE);

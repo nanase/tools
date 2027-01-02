@@ -42,6 +42,12 @@ describe('曲のベロシティとペダル', () => {
       if (p.v === 'gymno2') expect(Math.max(...vs) / Math.min(...vs)).toBeGreaterThan(3);
     }
   });
+  it('強弱の目安は、ベロシティに強弱の情報がない曲だけにある', async () => {
+    for (const p of PIECES) {
+      const vs = new Set((await p.load()).notes.map((x) => x.v));
+      expect(p.lv === undefined, p.v).toBe(vs.size > 1);
+    }
+  });
   it('輪の大きさはハンマーの速さとともに増え、pp は mf の半分より小さく、ff は mf の 1.4 倍より小さい', () => {
     for (const [a, b] of [
       [0.3, 0.8],
