@@ -102,6 +102,13 @@
 #rg-st::before{content:"";flex:none;width:10px;height:10px;border-radius:2px;background:var(--pa-wait)}
 #rg-st[data-s="0"]::before{background:var(--pa-s0)}#rg-st[data-s="1"]::before{background:var(--pa-s1)}#rg-st[data-s="2"]::before{background:var(--pa-s2)}
 #rg-st:empty{display:none}
+/* 狭い幅では、長い文を見出しの右で 2 行に折る。見出しの高さが変わらないので、値を変えても下の欄が動かない */
+@media (max-width:640px){
+  .pa-reg .ph{flex-wrap:nowrap}
+  .pa-reg .ph h2{flex:none}
+  .pa-reg .pha{min-width:0}
+  #rg-st{line-height:1.2}
+}
 .pa-rgx .prow{--sw:0px;--fw:142px;min-height:0;padding:2px 0}
 .pa-rgx .c-sym{display:none}
 /* 指している行 */
