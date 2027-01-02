@@ -16,7 +16,7 @@ export interface Mark {
   t: number;
   v: number;
   s: string;
-  /** 点から図の右端までがこの幅 [px] より狭ければ、説明を左に書く。省くと ROOM */
+  /** 点から、線を描く範囲の右端（現在の時刻）までがこの幅 [px] より狭ければ、説明を左に書く。省くと ROOM */
   room?: number;
 }
 export interface TraceChart {
@@ -67,7 +67,7 @@ export function traceChart(o: Open, q: TraceChart): void {
     if (q.mark && X(q.mark.t) > l) spot(o, X(q.mark.t), Y(q.mark.v), b, r, q.mark);
   });
 }
-/** 点 (x, y) と、下の端 b への点線、説明。r は図の右の端 */
+/** 点 (x, y) と、下の端 b への点線、説明。r は線を描く範囲の右端 */
 function spot(o: Open, x: number, y: number, b: number, r: number, { s, room = ROOM }: Mark): void {
   const { g, c } = o,
     left = x > r - room;
