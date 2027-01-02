@@ -37,6 +37,7 @@ import { collect, deriveExpr, type Snap } from './behavior-page';
 import { foldForDiff, normalizeHtml } from './dist-normalize';
 import { failUsage, needEmptyDir, takeOpt } from './lib/cli';
 import { endIfArgsOnly } from './lib/heavy-lock';
+import { pageSlug } from './lib/page-names';
 import { allPages, DIST, launchBrowser, openPage, serveDist, type Viewport } from './page-driver';
 import { gitDiff } from './text-diff';
 
@@ -85,6 +86,8 @@ if (saving) args.shift();
 const dirArg = args.shift();
 if (!dirArg) usage();
 const dir = resolve(dirArg);
+/** ページの記録のファイル名 */
+const fileOf = (page: string): string => `${pageSlug(page)}.txt`;
 const all = allPages();
 for (const p of args) if (!all.includes(p)) usage(`${p} というページはありません`);
 if (!existsSync(join(DIST, 'index.html'))) usage('dist がありません。先に bun run build を打ってください');
@@ -97,7 +100,7 @@ if (saving) {
   if (!existsSync(f)) usage(`記録がありません: ${f}`);
   baseStates = JSON.parse(readFileSync(f, 'utf8'));
   for (const p of args)
-    if (!(p in baseStates) || !existsSync(join(dir, `${p}.txt`))) usage(`${p} の記録が保存先にありません`);
+    if (!(p in baseStates) || !existsSync(join(dir, fileOf(p)))) usage(`${p} の記録が保存先にありません`);
   if (outOpt && resolve(outOpt) === dir) usage('--out には保存先と別のフォルダを渡してください');
 }
 const pages = args.length ? args : (saving ? all : all.filter((p) => p in baseStates)).filter((p) => !(p in UNSTABLE));
@@ -210,12 +213,12 @@ try {
         if (!r) continue;
         times.push([page, r.ms]);
         newStates[page] = r.states;
-        if (outDir) writeFileSync(join(outDir, `${page}.txt`), r.text);
+        if (outDir) writeFileSync(join(outDir, fileOf(page)), r.text);
         if (saving) {
           console.log(`${page}  ${(r.ms / 1000).toFixed(1)} 秒  状態 ${r.states.length}`);
           continue;
         }
-        const before = readFileSync(join(dir, `${page}.txt`), 'utf8');
+        const before = readFileSync(join(dir, fileOf(page)), 'utf8');
         if (before === r.text) {
           same++;
           console.log(`${page}  ${(r.ms / 1000).toFixed(1)} 秒  一致`);

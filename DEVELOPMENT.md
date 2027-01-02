@@ -967,6 +967,10 @@ bun run local-checks --minutes 110  # 110 分に収まる分だけを実行す�
   - たどるのは、TS と Astro の import・`export … from`・`import()`・`new URL('./worker.ts', import.meta.url)`・`import.meta.glob`・CSS の `@import` と `url()`・`?url` や `?raw` で読み込む素材
   - 型だけの import（`import type`）と、`.astro` の属性のある script（`is:inline` など）の中はたどらない
   - `src/pages/<ページ>/` の出力（solar-eclipse の JSON など）は、そのページに入れる
+- ページは `src/pages/` の `.astro` を下の階層も含めて集める。名前は `src/pages/` からの相対パスで、`src/pages/piano/versions.astro` なら `piano/versions` になる
+  - 集め方は [scripts/lib/page-names.ts](scripts/lib/page-names.ts) にあり、`bun run layout-shift` と `bun run audio-golden uncovered` も使う
+  - 下の階層のページの部品は上のページのフォルダ（`src/tools/piano/`）に置く。このフォルダのどのページからもたどれないファイルは、上のページと下の階層のページの両方に入れる
+  - 検査の記録や画像のファイル名では、`/` を `_` に置き換える
 - どのページからもたどれない `src/` のファイルは、`src/tools/<ページ>/` の中ならそのページ、外なら全ページに入れる。ビルドが fs で読み込むデータ（solar-eclipse の CSV など）があるため
   - 部品の見本と、見本からだけたどれるファイルは除く。公開するサイトに含まれないため
   - `src/tools/` の外にたどれないファイルがあると、`bun run test` が失敗する（[test/scripts/local-checks.test.ts](test/scripts/local-checks.test.ts)）。使わなくなったファイルを削除し忘れたときも失敗する

@@ -14,12 +14,12 @@
  * - 図（canvas・svg・img・video）の大きさ、「動作原理と式」パネル、「その他」の開閉
  * - data-shift="ok" を付けた要素の中（入力した文字の長さで決まる欄、切り替えで中身ごと入れ替わる表など。付けるときは理由をコメントに書く）
  */
-import { readdirSync } from 'node:fs';
 import { BASE } from '../src/data/redirects';
 import { launchHeadless } from './headless';
 import { cdp, openSocket } from './lib/cdp';
 import { needDevServer } from './lib/cli';
 import { endIfArgsOnly } from './lib/heavy-lock';
+import { pagesIn } from './lib/page-names';
 import { sleep } from './lib/sleep';
 
 type Trig = 'idle' | 'play' | 'num' | 'sel' | 'btn';
@@ -234,9 +234,7 @@ const opt = (k: string) => {
 };
 const base = (opt('--base') ?? 'http://127.0.0.1:4321').replace(/\/$/, '');
 const widths = (opt('--width') ?? '360,1280').split(',').map(Number);
-const all = readdirSync(new URL('../src/pages/', import.meta.url))
-  .filter((f) => f.endsWith('.astro') && f !== 'index.astro')
-  .map((f) => f.slice(0, -6));
+const all = pagesIn().filter((p) => p !== 'index');
 const pages = args.length ? args : all;
 for (const p of pages) if (!all.includes(p)) throw new Error(`${p} というページはありません`);
 await needDevServer(base);

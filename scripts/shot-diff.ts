@@ -50,6 +50,7 @@ import { expandAll, menuShown } from './layout-page';
 import { failUsage, inside, needEmptyDir, takeFlag, takeOpt } from './lib/cli';
 import { git as gitIn, gitTree } from './lib/git-tree';
 import { endIfArgsOnly } from './lib/heavy-lock';
+import { pageSlug } from './lib/page-names';
 import { crop, decodePng, encodePng, type Image } from './lib/png';
 import { release, tryLock } from './lib/repo-lock';
 import { sleepSync } from './lib/sleep';
@@ -293,8 +294,8 @@ else {
 }
 /* ページ名の形だけを通す。./impact のような名前は、ページ名で引く表（DERIVE_KEEP など）に当たらない */
 for (const p of pages)
-  if (!/^(?:[a-z0-9-]+|parts(?:\/[a-z0-9-]+)?)$/.test(p))
-    usage(`${p} はページの名前の形ではありません（impact や parts/seg の形）`);
+  if (!/^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(p))
+    usage(`${p} はページの名前の形ではありません（impact や piano/versions の形）`);
   else if (!existsSync(pageFile(baseDist, p)) && !existsSync(pageFile(headDist, p)))
     usage(`${p} というページは、どちらの版にもありません`);
 console.log(`基準: ${base.slice(0, 12)} ${subject(base)}`);
@@ -572,7 +573,7 @@ const titleOf = (page: string, c: Combo, st: StateId) =>
 
 /** 1 つの組み合わせ・状態の結果を items に足す */
 function record(page: string, c: Combo, st: StateId, r1: [Shot?, Shot?], r2?: [Shot?, Shot?]): Status {
-  const id = `${page.replaceAll('/', '_')}-${c.id}-${STATE_SLUG[st]}`;
+  const id = `${pageSlug(page)}-${c.id}-${STATE_SLUG[st]}`;
   const [b1, h1] = r1;
   /* 撮り直したとき、1 回目と 2 回目で画素が違うか、2 回目に撮れなかったバージョンは揺れた */
   const swayed: ('基準' | '比較対象')[] = [];

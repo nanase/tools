@@ -126,6 +126,19 @@ describe('小さなリポジトリの前提', () => {
   });
 });
 
+describe('一覧にない下の階層のページ', () => {
+  const SUB = {
+    'src/pages/a/old.astro':
+      "---\nimport SiteLayout from '../../layouts/SiteLayout.astro';\n---\n<SiteLayout><p>old</p></SiteLayout>",
+  };
+
+  it('範囲に入り、メニューだけが変わったときの代表にもなる', () => {
+    const s = scope(SUB);
+    expect(body(s)).toEqual(['a/old']);
+    expect([...(menuPages(groupsOf(tree(change(SUB)))) ?? [])].sort()).toEqual(['a', 'a/old', 'c', 'e', 'index']);
+  });
+});
+
 describe('一覧の用途ごとの範囲', () => {
   it('k だけを変えると、トップの本文と代表のページのメニュー', () => {
     const s = scope(edit('src/data/tools.ts', "k: 'a 語'", "k: 'a 語 足した語'"));

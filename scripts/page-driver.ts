@@ -4,7 +4,7 @@
  * scripts/shot-diff.ts（前後の画像比較）が使う。
  * 揺れを除く中身（ページの中の差し替え）は scripts/behavior-page.ts の prelude。固定する内容は behavior.ts の冒頭を参照
  */
-import { createReadStream, existsSync, readdirSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +13,7 @@ import { fakeAudio, observers, type PreludeCfg, pageClock, prelude } from './beh
 import { browserBin, launchHeadless, reap } from './headless';
 import { drawPrelude } from './layout-draw-page';
 import { CdpPending } from './lib/cdp-pending';
+import { pagesIn } from './lib/page-names';
 import { sleep } from './lib/sleep';
 
 export const DIST = fileURLToPath(new URL('../dist', import.meta.url));
@@ -31,13 +32,8 @@ const FRAME = 16;
 /** 仮想時間が CHUNK だけ進むのを待つ実時間の上限 [ms] */
 const STALL = 600000;
 
-/** src/pages の全ページ名（index を含む） */
-export function allPages(): string[] {
-  return readdirSync(new URL('../src/pages/', import.meta.url))
-    .filter((f) => f.endsWith('.astro'))
-    .map((f) => f.slice(0, -6))
-    .sort();
-}
+/** src/pages の全ページ名（index と、piano/versions のような下の階層のページを含む） */
+export const allPages = (): string[] => pagesIn();
 
 /** ページの URL の道筋 */
 const pagePath = (page: string): string => (page === 'index' ? BASE : `${BASE}${page}/`);

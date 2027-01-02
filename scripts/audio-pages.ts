@@ -2,9 +2,10 @@
  * ページが読み込むファイルをたどり、音を出す API（AudioContext など）を使うページを探す。
  * scripts/audio-golden.ts の uncovered が、場面のないページを出すために使う
  */
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pagesIn } from './lib/page-names';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const AUDIO = /\b(AudioContext|webkitAudioContext|AudioWorkletNode|createMediaElementSource)\b|\bnew Audio\(/;
@@ -44,16 +45,18 @@ function closure(entry: string): Set<string> {
 
 /**
  * 音を出す API を使うファイルを読み込むのに、場面のないページ。場面のあるページは、場面の名前か scene.page で決まる。
- * [ページ, 音の API を使うファイル（リポジトリの直下からの相対パス）] の並び
+ * [ページ, 音の API を使うファイル（リポジトリの直下からの相対パス）] の並び。dir はページを集めるフォルダ
  */
-export function uncovered(sceneNames: string[], pageOf: (scene: string) => string): [string, string[]][] {
+export function uncovered(
+  sceneNames: string[],
+  pageOf: (scene: string) => string,
+  dir = join(ROOT, 'src/pages'),
+): [string, string[]][] {
   const covered = new Set(sceneNames.map(pageOf)),
     out: [string, string[]][] = [];
-  for (const f of readdirSync(join(ROOT, 'src/pages')).sort()) {
-    if (!f.endsWith('.astro')) continue;
-    const page = f.slice(0, -6);
+  for (const page of pagesIn(dir)) {
     if (covered.has(page)) continue;
-    const hits = [...closure(join(ROOT, 'src/pages', f))]
+    const hits = [...closure(join(dir, `${page}.astro`))]
       .filter((x) => /\.(ts|js)$/.test(x) && AUDIO.test(readFileSync(x, 'utf8')))
       .map((x) => relative(ROOT, x).split(sep).join('/'));
     if (hits.length) out.push([page, hits]);
