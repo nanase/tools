@@ -4,8 +4,15 @@
 import { readFileSync, writeSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { parseBoard } from '../../src/lib/acoustics/piano/board-data';
+import { NO_DAMPER } from '../../src/lib/acoustics/piano/model';
+import { pianoTypeOf } from '../../src/lib/acoustics/piano/strings';
+import { reverbSpec, roomOf } from '../../src/lib/audio/reverb';
 import { VERSIONS } from '../../src/tools/piano/history/versions';
 import type { Host } from '../../src/tools/piano/history/voice';
+import { DIST, UNI, VEL } from '../../src/tools/piano/params';
+import { pieceOf, playEvents } from '../../src/tools/piano/score';
+import { hammerSpeed } from '../../src/tools/piano/velocity';
 import { FS, rms } from '../helpers/audio';
 import { expectAudio } from './pcm';
 import { Worklet } from './worklet-scope';
@@ -36,7 +43,13 @@ beforeAll(async () => {
 });
 
 /** 鍵 45・69 を続けて打ち、低いほうを途中で離した 0.5 秒 */
-function play(host: Host, synth: Synth, name: string, room: string, dist: number): Float32Array[] {
+function play(
+  host: Pick<Host, 'NO_DAMPER' | 'room' | 'piano'>,
+  synth: Synth,
+  name: string,
+  room: string,
+  dist: number,
+): Float32Array[] {
   const w = new Worklet(name, FS),
     { node, synth: spec } = host.piano('concert', FS, bin);
   synth({ type: 'port', port: { postMessage: (m: unknown) => w.send(structuredClone(m)) } });
@@ -62,6 +75,23 @@ const voice = (id: string): [Host, Synth] => {
 /** テストを落とさずに知らせる。通ったテストの console は表示しない形式があるので、直接書く */
 const tell = (s: string) => writeSync(2, `\n[お知らせ] ${s}\n`);
 
+/** 今の「ピアノ」を、過去のバージョンと同じ窓口で鳴らす（src/lib/acoustics/piano/audio.ts と同じ指示を送る） */
+const today: Pick<Host, 'NO_DAMPER' | 'room' | 'piano'> = {
+  NO_DAMPER,
+  room: (v, dist) => ({ type: 'room', r: reverbSpec(roomOf(v), dist) }),
+  piano: (type, fs, data = bin) => ({
+    node: [],
+    synth: [
+      {
+        type: 'spec',
+        spec: { type: pianoTypeOf(type), a4: 440, stretch: true, unison: UNI.v, hard: 1, board: undefined },
+        board: parseBoard(data),
+        fs,
+      },
+    ],
+  }),
+};
+
 describe('過去のピアノの音', () => {
   it.each(VERSIONS.map((v) => [v.id, v] as const))('%s の波形', async (id, v) => {
     const ch = play(...voice(id), `piano-${id}`, v.room, v.dist);
@@ -77,13 +107,20 @@ describe('過去のピアノの音', () => {
     try {
       await import('../../src/lib/acoustics/piano/worklet');
       const synth = await loadSynth(() => import('../../src/lib/acoustics/piano/synth')),
-        now = play(voice(v.id)[0], synth, 'piano-model', v.room, v.dist);
+        now = play(today, synth, 'piano-model', v.room, DIST.v);
       diff = Math.max(...old.map((x, c) => rms(x.map((y, i) => y - now[c][i])) / rms(x)));
     } catch (e) {
       tell(String(e));
     }
+    /* 曲の弾き方と、MIDI 機器のベロシティの直し方 */
+    const p = pieceOf('moon3'),
+      d = await p.load(),
+      [host] = voice(v.id),
+      same =
+        JSON.stringify(host.song(p.v, d)?.ev) === JSON.stringify(playEvents(p, d.notes, VEL.v, 'auto', d.pedal)) &&
+        [1, 32, 64, 96, 127].every((x) => host.midi(x) === hammerSpeed(x));
     /* −100 dB より小さい差は、計算機ごとの丸めの違いとみなす */
-    if (!(diff < 1e-5))
+    if (!(diff < 1e-5) || !same)
       tell(
         `「ピアノ」の音が、改良記録の一番新しいバージョン（${v.id}）と違います。design/pages/piano.md の「改良記録にバージョンを足す」を参照`,
       );

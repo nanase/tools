@@ -71,22 +71,32 @@ let cur: Voice | null = null;
 /** 選んだバージョンと、切り替えの通し番号（続けて選んだら、最後のものだけにする） */
 let want = VERSIONS[0].id,
   turn = 0;
-function voiceOf(id: string): Promise<Voice> {
+async function voiceOf(id: string): Promise<Voice> {
   let p = sounds.get(id);
+  const old = await p;
+  if (old?.broken) {
+    /* 計算の Worker が壊れたら、作り直す */
+    sounds.delete(id);
+    old.close();
+    p = undefined;
+  }
   if (!p) {
     const v = VERSIONS.find((x) => x.id === id);
-    if (!v || !ac) return Promise.reject(new Error(id));
+    if (!v || !ac) throw new Error(id);
     p = Voice.open(v, ac, db);
     sounds.set(id, p);
     p.catch(() => sounds.delete(id));
   }
   return p;
 }
-/** 選んでいるバージョンを鳴らせるようにする */
 let readying: Promise<Voice | null> | null = null;
+/** 選んでいるバージョンが鳴らせる状態なら、その音 */
+const live = (): Voice | null => (cur && !readying && !cur.broken && cur.v.id === want ? cur : null);
+/** 選んでいるバージョンを鳴らせるようにする */
 async function ready(): Promise<Voice | null> {
   if (!(await wake())) return null;
-  if (cur && !readying && cur.v.id === want) return cur;
+  const v = live();
+  if (v) return v;
   readying ??= change(turn).finally(() => {
     readying = null;
   });
@@ -99,9 +109,10 @@ const waitOpen = () => (PL?.prev ? PL.prev.until + 0.05 - (now() ?? Infinity) : 
 async function change(t: number): Promise<Voice | null> {
   const id = want,
     timer = setTimeout(() => busy(true), 250);
+  let v: Voice | null = null;
   try {
-    const v = await voiceOf(id);
-    if (!(await v.prepare(size.value, roomFor(v.v)))) throw new Error('broken');
+    v = await voiceOf(id);
+    if (!(await tune(v))) throw new Error('broken');
     await v.enter();
     /* 前の切り替えで選んだ音が鳴り始めるまで待つ */
     for (let w = waitOpen(); w > 0; w = waitOpen()) await new Promise((ok) => setTimeout(ok, w * 1000));
@@ -111,8 +122,12 @@ async function change(t: number): Promise<Voice | null> {
       return change(turn);
     }
     if (v !== cur) {
+      await readSong(v);
       const old = cur;
       cur = v;
+      /* 待つ間に変えた部屋と大きさに合わせる */
+      tuneRoom();
+      if (v.size !== size.value) void retune();
       if (PL) await handOver(PL, v, old);
       else {
         const a = now() ?? 0;
@@ -125,6 +140,8 @@ async function change(t: number): Promise<Voice | null> {
     say('');
     return t === turn ? v : change(turn);
   } catch {
+    if (v && v !== cur) void v.leave(0, 0.01);
+    if (t !== turn) return change(turn);
     say(NO_LOAD);
     return cur;
   } finally {
@@ -164,11 +181,11 @@ function showVer(): void {
 }
 
 /* ---------- 音響 ---------- */
+const tune = (v: Voice): Promise<boolean> => v.prepare(size.value, () => roomFor(v.v));
 async function retune(): Promise<void> {
   if (!cur) return;
-  const v = cur;
   try {
-    await v.prepare(size.value, roomFor(v.v));
+    await tune(cur);
     say('');
   } catch {
     say(NO_LOAD);
@@ -278,7 +295,7 @@ async function press(k: number, vel?: number): Promise<void> {
   if ((PL || gate.waiting) && !midi) return;
   if (!held.has(k)) light(k, 1);
   held.add(k);
-  const v = cur && ac?.state === 'running' && !readying && cur.v.id === want ? cur : await ready();
+  const v = (ac?.state === 'running' && live()) || (await ready());
   if (!v) {
     say(NO_SOUND);
     return;
@@ -413,6 +430,13 @@ async function songOf(v: Voice, p: Piece, d: PieceData) {
   if (!s) throw new Error(p.v);
   return { ev: s.ev, tm: new v.host.TempoMap(s.tempo) };
 }
+/** 演奏中の曲の弾き方を読んでおく。読めないまま替えると、曲が途中で止まる */
+async function readSong(v: Voice): Promise<void> {
+  for (let done: PieceData | null = null; PL && PL.data !== done; ) {
+    done = PL.data;
+    await songOf(v, PL.pc, done);
+  }
+}
 let lineRev = 0;
 async function showLine(): Promise<void> {
   const r = ++lineRev,
@@ -476,7 +500,13 @@ async function startSong(): Promise<void> {
       say('曲を読み込めませんでした。');
       return null;
     }
-    return { p, d, song: await songOf(v, p, d) };
+    try {
+      await songOf(v, p, d);
+    } catch {
+      say(NO_LOAD);
+      return null;
+    }
+    return { p, d };
   });
   if (!got || PL || !cur) return;
   for (const k of [...held]) lift(k);
@@ -557,6 +587,11 @@ function tick(): void {
   if (!p || an === null) return;
   idle.keep();
   const { v } = p;
+  if (v.broken) {
+    stopSong();
+    say(NO_SOUND);
+    return;
+  }
   p.clock.tick(an, 60 / p.pc.bpm, (e, at, toPerf) => {
     const tp = toPerf(at);
     if (e.type === 'pedal') {

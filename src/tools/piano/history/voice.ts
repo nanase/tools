@@ -63,7 +63,10 @@ export class Voice {
   private readonly synth: Worker;
   private seq = 0;
   private gen = 0;
-  private type = '';
+  /** 合わせ終えたピアノの大きさ */
+  size = '';
+  /** 前に頼まれた準備の終わり */
+  private queue: Promise<unknown> = Promise.resolve();
   private room: Room = { v: 'off', dist: 1 };
   private readonly waits = new Map<number, () => void>();
   /** 出ていく途中（フェードと停止が終わるまで） */
@@ -103,18 +106,23 @@ export class Voice {
     return new Voice(v, host, ac, db);
   }
 
-  /** ピアノの大きさと部屋を合わせ、計算の準備が終わるまで待つ */
-  async prepare(type: string, room: Room): Promise<boolean> {
+  /** ピアノの大きさと部屋を合わせ、計算の準備が終わるまで待つ。続けて頼まれたら、頼まれた順に済ませる */
+  prepare(type: string, room: () => Room): Promise<boolean> {
+    const p = this.queue.then(() => this.apply(type, room));
+    this.queue = p.catch(() => undefined);
+    return p;
+  }
+  private async apply(type: string, room: () => Room): Promise<boolean> {
     /* 消えかけている音に設定を送ると、音が跳ぶ */
     await this.leaving;
-    if (type !== this.type) {
+    if (type !== this.size) {
       const bin = this.v.bin ? await loadBin(type) : undefined;
       const { node, synth } = this.host.piano(type, this.ac.sampleRate, bin);
       for (const m of node) this.node.port.postMessage(m);
       for (const m of synth) this.synth.postMessage(m);
-      this.type = type;
+      this.size = type;
     }
-    this.setRoom(room);
+    this.setRoom(room());
     await this.ping();
     return !this.broken;
   }
@@ -186,6 +194,12 @@ export class Voice {
       this.leaving = null;
     })();
     return this.leaving;
+  }
+
+  /** 壊れた計算の Worker を捨てる */
+  close(): void {
+    this.synth.terminate();
+    this.node.disconnect();
   }
 
   vol(db: number): void {
