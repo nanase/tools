@@ -82,8 +82,8 @@ export const DIST: ParamDef = lin({
   unit: 'm',
   min: 1,
   max: 30,
-  v: 4.5,
-  ph: '例 4.5',
+  v: 2.5,
+  ph: '例 2.5',
   step: 0.5,
   big: 2,
 });

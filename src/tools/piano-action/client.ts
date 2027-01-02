@@ -631,7 +631,7 @@ function prepAudio(): void {
   prepared = true;
   audio.setSpec(specOf());
   const room = ROOMS.find((r) => r.v === 'small') ?? ROOMS[0];
-  audio.setRoom(reverbSpec(room, 4.5));
+  audio.setRoom(reverbSpec(room, 2.5));
   audio.vol(volDb);
 }
 const NO_SOUND = '音を出せませんでした。';
