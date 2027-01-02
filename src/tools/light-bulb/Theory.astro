@@ -1,0 +1,92 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: 'フィラメントの寸法・エネルギーの内訳・封入ガスの圧力と役目',
+    src: 'General Electric, Lamp Bulletin: Incandescent, Mercury, Fluorescent',
+    url: 'https://archive.org/details/ge-lamp-bulletin-incandescent-mercury-fluorescent',
+  },
+  {
+    for: '電圧と寿命・光束の関係、ガスを入れる電球の電力、黒くなる位置',
+    src: 'IES Lighting Handbook, Illuminating Engineering Society',
+    url: 'https://archive.org/details/ieslightinghandb00inillu',
+  },
+  {
+    for: '抵抗率・蒸発・ガスの割合・切れるまでの変化',
+    src: 'D. Dayton, Incandescent Lamp Engineering, Sylvania',
+    url: 'https://archive.org/details/incandescent-lamp-engineering-david-dayton-sylvania-o',
+  },
+  {
+    for: '温度計による赤外線の発見',
+    src: 'W. Herschel, “Experiments on the refrangibility of the invisible rays of the sun,” Philosophical Transactions of the Royal Society of London 90, 284–292, 1800',
+    url: 'https://doi.org/10.1098/rstl.1800.0015',
+  },
+  {
+    for: 'BK7 の屈折率',
+    src: 'SCHOTT Zemax catalog 2017-01-20b（refractiveindex.info のデータベースによる）',
+  },
+];
+---
+<h3>フィラメントの温度</h3>
+<p>フィラメントの温度は電流による発熱と放熱が釣り合う温度で落ち着きます。このページでは線を 81 の区間に分け、区間ごとの温度 <math><mi>T</mi></math> の変化を次の式で計算しています。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>ρ</mi><mtext>m</mtext></msub><mi>c</mi><mi>A</mi><mfrac><mrow><mo>∂</mo><mi>T</mi></mrow><mrow><mo>∂</mo><mi>t</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><msup><mi>I</mi><mn>2</mn></msup><mi>ρ</mi></mrow><mi>A</mi></mfrac><mo>−</mo><mi>f</mi><mi>π</mi><mi>d</mi><mi>ε</mi><mi>σ</mi><mo stretchy="false">(</mo><msup><mi>T</mi><mn>4</mn></msup><mo>−</mo><msubsup><mi>T</mi><mn>0</mn><mn>4</mn></msubsup><mo stretchy="false">)</mo><mo>−</mo><mi>g</mi><mo stretchy="false">(</mo><msup><mi>T</mi><mn>1.7</mn></msup><mo>−</mo><msubsup><mi>T</mi><mn>0</mn><mn>1.7</mn></msubsup><mo stretchy="false">)</mo><mo>+</mo><mfrac><mo>∂</mo><mrow><mo>∂</mo><mi>x</mi></mrow></mfrac><mrow><mo>(</mo><mi>k</mi><mi>A</mi><mfrac><mrow><mo>∂</mo><mi>T</mi></mrow><mrow><mo>∂</mo><mi>x</mi></mrow></mfrac><mo>)</mo></mrow></mrow></math>
+</div>
+<p>右辺は順に、電流 <math><mi>I</mi></math> による発熱、表面からの放射、封入ガスに奪われる熱、線を伝わる熱です。<math><mi>ρ</mi></math> は抵抗率、<math><mi>A</mi></math> と <math><mi>d</mi></math> は線の断面積と太さ、<math><mi>ε</mi></math> は放射率です。<math><mi>f</mi></math> は隣の線に隠れない面の割合、<math><mi>g</mi></math> はガスに奪われる熱の係数、<math><msub><mi>T</mi><mn>0</mn></msub></math> は室温を表します。左辺の <math><msub><mi>ρ</mi><mtext>m</mtext></msub></math> は密度、<math><mi>c</mi></math> は比熱です。</p>
+<p>タングステンの抵抗率は温度とともに大きくなります。点灯中の抵抗は室温のときの 12〜16 倍です<Cite n={2} />。</p>
+
+<h3>光の強さと色</h3>
+<p>熱くなった物は温度に応じた光を出します。波長 <math><mi>λ</mi></math> の光の強さ <math><msub><mi>M</mi><mi>λ</mi></msub></math> はプランクの式に波長ごとの放射率 <math><msub><mi>ε</mi><mi>λ</mi></msub></math> を掛けて求めます。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>M</mi><mi>λ</mi></msub><mo>=</mo><msub><mi>ε</mi><mi>λ</mi></msub><mspace width=".17em"/><mfrac><mrow><mn>2</mn><mi>π</mi><mi>h</mi><msup><mi>c</mi><mn>2</mn></msup></mrow><msup><mi>λ</mi><mn>5</mn></msup></mfrac><mspace width=".17em"/><mfrac><mn>1</mn><mrow><msup><mi>e</mi><mrow><mi>h</mi><mi>c</mi><mo>/</mo><mi>λ</mi><msub><mi>k</mi><mtext>B</mtext></msub><mi>T</mi></mrow></msup><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math>
+</div>
+<p>ここでの <math><mi>c</mi></math> は光の速さ、<math><mi>h</mi></math> はプランク定数、<math><msub><mi>k</mi><mtext>B</mtext></msub></math> はボルツマン定数です。温度が上がると光が最も強い波長は短くなりますが、2500 ℃ でもまだ赤外線の範囲にあります。</p>
+
+<h3>電気のエネルギーの内訳</h3>
+<p>二重コイルの 60 W・120 V の電球では電気のエネルギーが次のように分かれます<Cite n={1} />。</p>
+<div class="tt-w">
+  <table class="tt">
+    <thead><tr><th>内訳</th><th>割合</th></tr></thead>
+    <tbody>
+      <tr><th>可視光</th><td>7.5%</td></tr>
+      <tr><th>赤外線</th><td>73.3%</td></tr>
+      <tr><th>封入ガスに奪われる熱</th><td>13.5%</td></tr>
+      <tr><th>ガラスと口金に吸収される熱</th><td>4.5%</td></tr>
+      <tr><th>フィラメントの両端から逃げる熱</th><td>1.2%</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>「光のスペクトル」の図の下にある可視光の割合は、電球に入れたエネルギーではなく放射されるエネルギーに対する値です。この表の可視光と赤外線の合計に対する可視光の割合は 7.5 ÷（7.5 + 73.3）で約 9.3% です。</p>
+
+<h3>封入ガスと二重コイル</h3>
+<p>フィラメントの温度を上げると光は増えますが、タングステンの蒸発も速くなります。約 1 気圧のガスを入れると蒸発は真空中の約 100 分の 1 になるとされています<Cite n={3} />。その分だけ温度を上げられるので、110〜125 V の電球では 40 W 以上の多くがガス入りです<Cite n={2} />。アルゴンだけでは導入線の間で放電しやすいので、窒素を混ぜます<Cite n={1} />。60 W の電球では窒素が約 6% です<Cite n={3} />。</p>
+<p>ガスは熱も奪います。線のまわりにできる熱い気体の層は線の太さが違っても厚さがあまり変わらないので、細い線ほど奪われる熱の割合が大きくなります。コイルは外から見ると 1 本の太い線に近く、この割合を減らせます<Cite n={1} />。電力の小さい電球や豆電球ではガスに奪われる熱の影響が大きいので真空にしたものもあります。</p>
+
+<h3>電圧と寿命</h3>
+<p>電圧を変えたときの光束 <math><mi>Φ</mi></math> と寿命 <math><mi>L</mi></math> は標準の電圧 <math><msub><mi>V</mi><mn>0</mn></msub></math> での値 <math><msub><mi>Φ</mi><mn>0</mn></msub></math>・<math><msub><mi>L</mi><mn>0</mn></msub></math> から次の式で見積もれます。指数はガス入りの電球の値です<Cite n={2} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mfrac><mi>Φ</mi><msub><mi>Φ</mi><mn>0</mn></msub></mfrac><mo>=</mo><msup><mrow><mo>(</mo><mfrac><mi>V</mi><msub><mi>V</mi><mn>0</mn></msub></mfrac><mo>)</mo></mrow><mn>3.38</mn></msup><mo>,</mo><mspace width="1em"/><mfrac><mi>L</mi><msub><mi>L</mi><mn>0</mn></msub></mfrac><mo>=</mo><msup><mrow><mo>(</mo><mfrac><msub><mi>V</mi><mn>0</mn></msub><mi>V</mi></mfrac><mo>)</mo></mrow><mn>13.1</mn></msup></mrow></math>
+</div>
+<p>電圧を 5% 上げると光は約 18% 増えますが、寿命は約半分になります。</p>
+<p>フィラメントに細い部分があると、そこだけ抵抗が大きく、放熱する表面も小さいので温度が高くなります。蒸発も速くなるのでさらに細くなって最後に切れます<Cite n={3} />。蒸発したタングステンはガラスに付いて黒くなります。ガス入りの電球では温まったガスが上へ流れるので上の側に集まります<Cite n={2} />。</p>
+
+<h3>プリズムと赤外線</h3>
+<p>ガラスの屈折率は波長が短いほど大きいので紫は赤より大きく曲がります。スペクトルの図の横の位置は BK7 というガラスの屈折率に合わせています<Cite n={5} />。このページの計算では、100 V の家庭用電球の光を当てた温度計は赤の外側の約 1060 nm の位置で最も温度が高くなります。</p>
+<p>ハーシェルは 1800 年に太陽の光をプリズムで分けて温度計を置き、赤の外側でも温度が上がることを見つけました<Cite n={4} />。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>交流の電圧を実効値と同じ大きさの直流に置き換え、交流による明るさの変動は計算しない</li>
+  <li>線の両端は室温の導入線につながるとし、アンカーから逃げる熱は含めない</li>
+  <li>家庭用電球は 60 W・120 V の電球の資料から 100 V で 54 W になるように線の寸法を求めた</li>
+  <li>豆電球の線の寸法と、豆電球にアルゴンを入れたときに奪われる熱は見積もりで決めた</li>
+  <li>400〜700 nm を可視光とする。赤外線の割合にはわずかな紫外線も含まれる</li>
+  <li>表面の図の原子の大きさと間隔は実際に合わせ、飛び出す数と速さは見やすさで決めた。窒素は描いていない</li>
+</ul>

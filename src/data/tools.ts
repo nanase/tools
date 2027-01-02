@@ -774,8 +774,18 @@ const LIST = [
     t: '蛍光灯',
     d: '放電で出た紫外線が目に見える光に変わるまでを拡大して確かめます',
     ic: 'fl',
-    r: ['led', 'outlet-voltage', 'color-space', 'white-balance'],
+    r: ['led', 'light-bulb', 'color-space', 'white-balance'],
     k: '蛍光ランプ 蛍光管 直管 fluorescent lamp light tube 照明 lighting 器具 fixture 放電 discharge 低圧放電 グロー放電 glow アーク arc 点灯管 グロースタータ グローランプ glow starter スタータ式 安定器 ballast チョークコイル choke coil インダクタンス inductance バイメタル bimetal 電極 フィラメント filament electrode 予熱 preheat エミッタ emitter 電子放出 水銀 mercury hg 水銀蒸気 アルゴン argon 励起 excitation 紫外線 ultraviolet uv 254nm 蛍光体 phosphor 蛍光 fluorescence 三波長 rgb ちらつき flicker 点滅 切れかけ 寿命 黒化 黒ずみ エンドバンド fl20s 20形 100v 50hz シミュレータ simulator',
+  },
+  {
+    id: 'light-bulb',
+    c: '電気',
+    s: ['物理'],
+    t: '白熱電球',
+    d: '電球を拡大して光るしくみを確かめます',
+    ic: 'lb',
+    r: ['fluorescent-lamp', 'oled', 'wire-heating', 'prism-lens'],
+    k: '白熱電球 電球 豆電球 白熱灯 裸電球 incandescent light bulb lamp miniature bulb 照明 lighting フィラメント filament タングステン tungsten コイル 二重コイル coiled coil 口金 e26 e10 ソケット 導入線 アンカー ステム ガラス球 封入ガス アルゴン argon 窒素 真空 vacuum 蒸発 黒化 寿命 ジュール熱 joule heating 抵抗 電圧 電力 ワット watt ルーメン lumen 光束 色温度 color temperature 黒体放射 blackbody 熱放射 thermal radiation プランク planck 放射率 可視光 visible 赤外線 infrared ハーシェル herschel プリズム prism スペクトル spectrum 分光 温度計 エジソン edison 100v 60w シミュレータ simulator webgl',
   },
   {
     id: 'pcb-coil',
@@ -803,7 +813,7 @@ const LIST = [
     t: '配線の発熱',
     d: '電流を流した導線の発熱と熱の広がりを計算します',
     ic: 'wh',
-    r: ['pcb-coil', 'outlet-voltage', 'power-transmission', 'circuit-laws'],
+    r: ['pcb-coil', 'light-bulb', 'power-transmission', 'circuit-laws'],
     k: 'ジュール熱 温度上昇 許容電流 溶断 ヒューズ 表皮効果 対流 放射 プルーム 銅線 電線 パターン 基板 プリント基板 ipc-2152 joule heating ampacity fusing current trace temperature',
   },
   {

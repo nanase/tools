@@ -83,6 +83,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   lcd: 'lcd',
   led: 'ld',
   lens: 'mp',
+  'light-bulb': 'lb',
   'list-queue-stack': 'ls',
   'logic-gates': 'lgt',
   mandelbrot: 'mb',
