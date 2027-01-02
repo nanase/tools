@@ -1,10 +1,11 @@
 /** 層と発光層の図。分子は WebGL で描き、層の面・電極・電子と正孔・光をその前後に重ねる */
+import { text } from '@lib/gfx/figure-marks';
 import type { Rods, V3 } from '@lib/gfx/rods';
 import { clamp } from '@lib/num/clamp';
 import { mix, smooth } from '@lib/num/mix';
 import type { Area, Pt, Spot } from '@lib/ui/figure-notes';
 import { Cell, inkOf } from './cell';
-import { ball, css, EL, fill, type G, glow, HO, photon, ring, text } from './draw';
+import { ball, css, EL, fill, type G, glow, HO, photon, ring } from './draw';
 import { LIGHT, type P2, type RGB } from './pixel';
 import type { Box, Space } from './space';
 

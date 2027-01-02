@@ -1,12 +1,12 @@
 /** 拡大の図の canvas に重ねるもの: 長さの目盛り・押せる位置・分子の平均の向き */
 
+import { lengthOf, roundLength, text } from '@lib/gfx/figure-marks';
 import type { Stack } from '@lib/gfx/rods';
 import { hull } from '@lib/gfx/view3d';
 import { clamp } from '@lib/num/clamp';
 import type { Area, Pt, Spot } from '@lib/ui/figure-notes';
 import { type Bench, HALF } from './bench';
 import { CH, type Clock, CW, DIGIT } from './clock';
-import { text } from './glyph';
 import { ATOMS, GROUP, type Swarm } from './mol';
 
 const rect = (x: number, y: number, w: number, h: number): Pt[] => [
@@ -23,9 +23,7 @@ const middle = (s: readonly Pt[]): Pt => [
 /** 長さの目盛り。1 px の長さ mmpp [mm] から、切りのよい長さを選ぶ */
 export function bar(g: CanvasRenderingContext2D, mmpp: number, A: Area): void {
   const [x0, h] = [A.x + 16, A.h];
-  const raw = mmpp * 128;
-  const e = 10 ** Math.floor(Math.log10(raw));
-  const len = ([5, 2, 1].find((q) => q * e <= raw) ?? 1) * e;
+  const len = roundLength(mmpp, 128);
   const px = len / mmpp;
   for (const [lw, c] of [
     [5, 'rgb(8 11 15/.85)'],
@@ -41,13 +39,6 @@ export function bar(g: CanvasRenderingContext2D, mmpp: number, A: Area): void {
     g.stroke();
   }
   text(g, lengthOf(len), x0 + px / 2, h - 30, 12.5);
-}
-/** 長さ [mm] を、読みやすい単位で書く */
-export function lengthOf(mm: number): string {
-  if (mm >= 9.99) return `${Math.round(mm / 10)} cm`;
-  if (mm >= 0.999) return `${Math.round(mm)} mm`;
-  if (mm >= 0.999e-3) return `${Math.round(mm * 1e3)} µm`;
-  return `${Number((mm * 1e6).toFixed(1))} nm`;
 }
 
 /** 画面の左上と大きさ [px] */

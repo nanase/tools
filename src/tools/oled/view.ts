@@ -1,5 +1,6 @@
 /** 画面から発光層の分子まで続けて拡大する図。図の下の操作と、図の上の操作もここで受ける */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
+import { bar, text } from '@lib/gfx/figure-marks';
 import { Stack } from '@lib/gfx/rods';
 import { clamp } from '@lib/num/clamp';
 import { perfNow } from '@lib/num/clock';
@@ -12,7 +13,7 @@ import { RM } from '@lib/ui/motion';
 import { Toggle } from '@lib/ui/toggle';
 import { KEY_STEP, MAX, pinchStep, Steps, wheelStep } from '@lib/ui/zoom-steps';
 import { type Carry, Cell } from './cell';
-import { bar, css, type G, text } from './draw';
+import { css, type G } from './draw';
 import { drawLevels } from './levels';
 import { PIC_W, type Pic } from './pics';
 import {

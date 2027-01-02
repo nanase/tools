@@ -1,6 +1,7 @@
 /** 前の偏光板を画面から外し、ずらしたり回したりする図。下に、偏光板の中心にある画素を拡大して表示する */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { linearToSrgb, srgbToLinear } from '@lib/gfx/color';
+import { text } from '@lib/gfx/figure-marks';
 import { clamp } from '@lib/num/clamp';
 import { $, setText } from '@lib/ui/dom';
 import { FigureNotes, type Pt, type Spot } from '@lib/ui/figure-notes';
@@ -10,7 +11,7 @@ import { Toggle } from '@lib/ui/toggle';
 import { FILTER, PAPER } from './bench';
 import type { Cell } from './cell';
 import { CH, Clock, CW } from './clock';
-import { swing, text } from './glyph';
+import { swing } from './glyph';
 import { AXES, pass, ray, rgb, through } from './light';
 import { Screen } from './screen';
 import { FILMS } from './words';

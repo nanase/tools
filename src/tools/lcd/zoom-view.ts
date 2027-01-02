@@ -1,6 +1,7 @@
 /** 画面から分子までを拡大する図。画面と画素は screen.ts、層と分子は lib/gfx/rods.ts で描き、拡大の途中で重ねて切り替える */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { srgbToLinear } from '@lib/gfx/color';
+import { text } from '@lib/gfx/figure-marks';
 import { orbit, Stack, unit, type V3 } from '@lib/gfx/rods';
 import { clamp } from '@lib/num/clamp';
 import { perfNow } from '@lib/num/clock';
@@ -14,7 +15,6 @@ import { KEY_STEP, MAX, pinchStep, Steps, wheelStep } from '@lib/ui/zoom-steps';
 import { Bench, HALF, Z } from './bench';
 import { Cell, KIND } from './cell';
 import { CH, Clock, CW, DIGIT, DIGIT_MID } from './clock';
-import { text } from './glyph';
 import { AXES } from './light';
 import { arrows, layers, roundTrip } from './marks';
 import { Swarm } from './mol';

@@ -1,9 +1,10 @@
 /** エネルギー準位の図。横は層の図と同じ並びで、縦がエネルギー */
+import { line, text } from '@lib/gfx/figure-marks';
 import { mix } from '@lib/num/mix';
 import type { Area, Pt, Spot } from '@lib/ui/figure-notes';
 import { Cell, inkOf } from './cell';
 import { EML, ETL, HTL } from './device';
-import { ball, css, EL, fill, type G, glow, HO, line, photon, text } from './draw';
+import { ball, css, EL, fill, type G, glow, HO, photon } from './draw';
 import { LIGHT, type P2, type RGB } from './pixel';
 import type { Space } from './space';
 
