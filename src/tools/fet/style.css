@@ -113,3 +113,7 @@
 }
 /* 幅 320 でも、式を横にスクロールせずに読める大きさ */
 @media (max-width:359px){.a-thy .eqs math{font-size:.95em}}
+/* 幅 320 でも、表の最後の列を 1 字ずつ折り返さず、横にスクロールせずに読める幅 */
+.thy-body .tt tr>:last-child{min-width:4em}
+@media (max-width:359px){.thy-body .tt :is(th,td){padding-right:8px}}
+@media (min-width:360px){.thy-body .tt tr>:last-child{white-space:nowrap}}
