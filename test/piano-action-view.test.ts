@@ -1,11 +1,13 @@
 /** ピアノのアクションの立体図: 整調の行と段階の強調、寸法線、鍵を替えたときの視点と部品 */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { look, type M4, mul, type P3, persp } from '../src/lib/gfx/solid';
+import type { FigureNotes, Spot } from '../src/lib/ui/figure-notes';
 import { PARTS, partOf } from '../src/tools/piano-action/build';
 import { Camera, FOV, type Preset } from '../src/tools/piano-action/camera';
 import { type Dim, dimOf, dimShown, dimText, placeDim } from '../src/tools/piano-action/dims';
 import { emphOf, REG_PARTS, STAGE_PARTS } from '../src/tools/piano-action/focus';
 import { REG0, type Reg, rigOf } from '../src/tools/piano-action/model';
+import { type NameScene, Names } from '../src/tools/piano-action/names';
 import { MAIN, NOTES } from '../src/tools/piano-action/notes';
 import { REGS, type RegKey } from '../src/tools/piano-action/params';
 import { project } from '../src/tools/piano-action/scene';
@@ -76,7 +78,7 @@ describe('寸法線', () => {
   it('長さが整調の値と合う。選べる値のすべてで確かめる', () => {
     for (const d of REGS) {
       if (d.k === 'spring') continue;
-      for (const v of d.list ?? []) {
+      for (const v of typeof d.list === 'function' ? d.list() : (d.list ?? [])) {
         const m = dimAt(d.k as RegKey, v);
         expect(m, `${d.k} ${v}`).not.toBeNull();
         expect((m?.hi ?? 0) - (m?.lo ?? 0), `${d.k} ${v}`).toBeCloseTo(Math.abs(v), 6);
@@ -250,5 +252,34 @@ describe('鍵を替えたとき', () => {
     /* 名前を添える点も、出ている部品にだけある。白鍵と黒鍵の表面は、片方しか出ない */
     const tops = new Set(['keytop', 'keyfront', 'keyblack', 'bracket']);
     for (const s of spotsOf(n, Q0, 0)) if (!s.none && !tops.has(s.id)) expect(parts, s.id).toContain(s.id);
+  });
+});
+
+describe('部品の名前の配置', () => {
+  it('部品が動いている間に置いても、名前どうしが重ならない', () => {
+    let spots: Spot[] = [];
+    const notes = { now: 'key', width: () => 90, place: (l: Spot[]) => (spots = l) } as unknown as FigureNotes,
+      rest = new Map(
+        MAIN.slice(0, 9).map((id, i): [string, [number, number]] => [id, [300 + i * 45, 250 + (i % 3) * 40]]),
+      ),
+      /* 1 つおきに大きく動いた姿勢 */
+      now = new Map([...rest].map(([id, [x, y]], i): [string, [number, number]] => [id, [x, y - (i % 2) * 40]])),
+      s: NameScene = {
+        w: 1100,
+        h: 500,
+        area: { x: 0, y: 0, w: 1100, h: 500 },
+        boom: 0,
+        mm: 1,
+        now,
+        rest,
+        bulk: () => [],
+        dim: null,
+        key: '',
+      };
+    new Names(notes).place(s);
+    expect(spots.length).toBeGreaterThan(5);
+    const at = spots.map((p) => p.at ?? [0, 0]);
+    for (const [i, a] of at.entries())
+      for (const b of at.slice(i + 1)) expect(Math.abs(a[0] - b[0]) >= 90 || Math.abs(a[1] - b[1]) >= 30).toBe(true);
   });
 });

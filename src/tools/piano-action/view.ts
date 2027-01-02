@@ -252,8 +252,11 @@ export class View {
   /* ---------- 描く ---------- */
   /** 1 コマ描く。続けて描く必要があれば true */
   draw(dt: number, now: number): boolean {
-    const { cam, notes, state } = this;
+    const { cam, notes, state } = this,
+      { moving } = cam;
     let busy = cam.step(dt, () => this.on.camera());
+    /* 動き始めに決めた名前の位置は、着いた視点では重なる */
+    if (moving && !cam.moving) this.names.clear();
     const open = notes.open;
     if (notes.step(dt)) busy = true;
     if (notes.open !== open && cam.preset && !cam.moving) {

@@ -79,6 +79,7 @@ export class Names {
   private inside({ area: a }: NameScene, p: Pt, m = 0): boolean {
     return has([a.x + m, a.y + m, a.x + a.w - m, a.y + a.h - m], p);
   }
+  /** 名前は部品が動いても止めておくので、静止の姿勢で決める */
   private lay(s: NameScene): Map<string, Pt> {
     const { now } = this.notes,
       apart = s.boom > 0.5,
@@ -88,10 +89,10 @@ export class Names {
       off = new Map<string, Pt>(),
       boxes = obstacles(s),
       lines: [Pt, Pt][] = [],
-      solid = (apart ? s.bulk() : MAIN.map((i) => s.now.get(i))).filter((p): p is Pt => !!p && this.inside(s, p));
+      solid = (apart ? s.bulk() : MAIN.map((i) => s.rest.get(i))).filter((p): p is Pt => !!p && this.inside(s, p));
     for (const id of [now, ...MAIN.filter((i) => i !== now)]) {
       if (off.size >= max) break;
-      const p = s.now.get(id);
+      const p = s.rest.get(id);
       if (!p || !this.inside(s, p, 6)) continue;
       const w = this.notes.width(id) / 2 + 4,
         best = this.seek(s, p, w, apart, boxes, lines, solid);
