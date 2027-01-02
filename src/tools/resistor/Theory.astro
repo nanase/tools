@@ -79,7 +79,7 @@ const SIZES = [
 <div class="eqs">
   <math display="block"><mrow><mi>I</mi><mo>=</mo><mfrac><mi>V</mi><mi>R</mi></mfrac></mrow></math>
 </div>
-<p>抵抗器に電圧をかけると、電子は全体として電流と逆の向きに少しずつ移動します。電子は電源から受け取ったエネルギーで加速されますが、原子に衝突するたびにそのエネルギーを失い、失われたエネルギーは熱になります。加速と衝突を繰り返すので、電子が移動する平均の速さは上がり続けずに一定になります<Cite n={1} />。</p>
+<p>抵抗器に電圧をかけると、電子は全体として電流と逆の向きに少しずつ移動します。電子は電源から受け取ったエネルギーで加速されますが、原子に衝突するたびにそのエネルギーを失い、失われたエネルギーは熱になります。加速と衝突を繰り返すので、電子が移動する平均の速さは一定になります<Cite n={1} />。</p>
 
 <h3>抵抗値を決めるもの</h3>
 <p>抵抗値 <math><mi>R</mi></math> は、電流の経路の長さ <math><mi>L</mi></math> に比例し、断面積 <math><mi>A</mi></math> に反比例します。<math><mi>ρ</mi></math> は抵抗率で、材料によって決まります<Cite n={2} />。</p>
@@ -126,8 +126,8 @@ const SIZES = [
 <div class="eqs">
   <math display="block"><mrow><msub><mi>V</mi><mn>2</mn></msub><mo>=</mo><mi>E</mi><mfrac><msub><mi>R</mi><mn>2</mn></msub><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub></mrow></mfrac></mrow></math>
 </div>
-<p>音量の調整では、可変抵抗器の摺動子が 1 本の抵抗体を <math><msub><mi>R</mi><mn>1</mn></msub></math> と <math><msub><mi>R</mi><mn>2</mn></msub></math> に分けます。摺動子を動かすとこの 2 つの比が変わり、アンプに入る電圧が変わって音量が変わります。</p>
-<p>温度の測定では、<math><msub><mi>R</mi><mn>2</mn></msub></math> を、温度が上がると抵抗値が下がるサーミスタに置き換え、温度の変化を電圧の変化として読み取ります<Cite n={12} />。サーミスタの抵抗値 <math><mi>R</mi></math> は、絶対温度 <math><mi>T</mi></math>、25 ℃での抵抗値 <math><msub><mi>R</mi><mn>25</mn></msub></math>、B 定数 <math><mi>B</mi></math> を使って次の式で近似できます<Cite n={11} />。</p>
+<p>音量の調整では、可変抵抗器の摺動子が 1 本の抵抗体を <math><msub><mi>R</mi><mn>1</mn></msub></math> と <math><msub><mi>R</mi><mn>2</mn></msub></math> に分けます。摺動子を動かすと 2 つの抵抗値の比が変わるため、アンプに入る電圧と音量も変わります。</p>
+<p>温度の測定では、<math><msub><mi>R</mi><mn>2</mn></msub></math> の代わりにサーミスタを使います。サーミスタは温度が上がると抵抗値が下がるので、温度の変化を電圧の変化として読み取れます<Cite n={12} />。サーミスタの抵抗値 <math><mi>R</mi></math> は、絶対温度 <math><mi>T</mi></math>、25 ℃での抵抗値 <math><msub><mi>R</mi><mn>25</mn></msub></math>、B 定数 <math><mi>B</mi></math> を使って次の式で近似できます<Cite n={11} />。</p>
 <div class="eqs">
   <math display="block"><mrow><mi>R</mi><mo>=</mo><msub><mi>R</mi><mn>25</mn></msub><msup><mi>e</mi><mrow><mi>B</mi><mo>(</mo><mn>1</mn><mo>/</mo><mi>T</mi><mo>−</mo><mn>1</mn><mo>/</mo><mn>298.15</mn><mo>)</mo></mrow></msup></mrow></math>
 </div>
