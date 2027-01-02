@@ -242,9 +242,12 @@ function syncKb(): void {
   const a = first(),
     b = a + whites() - 1;
   wrap.style.setProperty('--w0', String(a));
-  const vis = [...keys].filter(
-    ([, e]) => e.classList.contains('w') && Number(e.dataset.i) >= a && Number(e.dataset.i) <= b,
-  );
+  const vis = [...keys].filter(([, e]) => {
+    const i = Number(e.dataset.i),
+      out = i < a || i > b;
+    e.classList.toggle('ph-out', out);
+    return !out && e.classList.contains('w');
+  });
   txt('#kb-rng', `${noteName(vis[0][0])}–${noteName(vis[vis.length - 1][0])}`);
   $<HTMLButtonElement>('#octDn').disabled = oct <= 0;
   $<HTMLButtonElement>('#octUp').disabled = oct >= maxOct();
