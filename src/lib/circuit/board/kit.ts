@@ -1,6 +1,6 @@
 /**
  * Scene に、部品のページで使う部品を足したもの: 横の抵抗器・ダイオード・豆電球・乾電池・電源装置・切り替えスイッチ・電流計・
- * スピーカ・白い LED・線をつなぐ穴。
+ * スピーカ・イヤホン・白い LED・横向きの電解コンデンサ・線をつなぐ穴。
  * 1 つのページだけの部品は、このクラスを継承してページの側に足す。
  *
  * 長さの half は、縦でも横でも盤面の長さ（回路図の座標）で受け取る。a は奥か左の線、b は手前か右の線
@@ -26,6 +26,11 @@ export const TAIL = 10;
 const along = (dir: Dir) => (dir === 'v' ? KY : 1);
 
 export class Kit extends Scene {
+  /** 広い幅の図か。図記号の大きさと名前の位置を、ページの部品がこれで変える */
+  wide = true;
+  /** 置いたときから変えない、部品の角度。ページが Now の turn に入れる */
+  readonly turned: Record<string, number> = {};
+
   /** 部品の両端の点 */
   protected ends(dir: Dir, x: number, y: number, half: number): [Pt, Pt] {
     return dir === 'v'
@@ -253,12 +258,29 @@ export class Kit extends Scene {
     this.block(x, y, 24, 4, 8);
     return this;
   }
+  /** 上を向いたイヤホン（奥 a・手前 b）。half は穴までの長さ */
+  ear(x: number, y: number, a: string, b: string, half: number): this {
+    this.face('v', x, y, half, 11, a, b);
+    this.pad([x, y - half], [x, y + half]);
+    shape.earphone(this.solid, x, y * KY, half * KY);
+    this.block(x, y, 11, 2, 26);
+    return this;
+  }
   /** 照明用の白い LED（奥 a・手前 b）。明るさは名前 k で渡す */
   flash(k: string, x: number, y: number, a: string, b: string): this {
     this.face('v', x, y, 20, 13, a, b);
     shape.flash(this.solid, this.mover(k, { light: WHITE }), x, y * KY);
     this.glows.set(k, [x, y * KY, 11]);
     this.block(x, y, 14, 4, 10);
+    return this;
+  }
+  /** 左右の線の間の電解コンデンサ。v は容量 [F]、plus は ＋ の側（左が −1）。共通の形は − が手前なので、横へ回す */
+  can(x: number, y: number, a: string, b: string, v: number, plus: 1 | -1 = -1): this {
+    const k = `can ${x} ${y}`;
+    this.mat(x - 14, y - 11, 28, 22, a, b, 'h');
+    part.capacitor(this.mover(k, { axis: 'z', at: [x, y * KY, 0] }), x, y * KY, v, KY);
+    this.turned[k] = (plus * Math.PI) / 2;
+    this.block(x, y, 11, 4, 20);
     return this;
   }
   /** 線をつなぐ穴 */
