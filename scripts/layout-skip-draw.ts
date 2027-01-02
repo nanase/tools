@@ -27,6 +27,7 @@ export const SKIP_DRAW = [
   'led',
   'lens',
   'level-crossing',
+  'light-bulb',
   'mandelbrot',
   'microphone',
   'milky-way-center',

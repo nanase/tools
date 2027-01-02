@@ -140,6 +140,7 @@ const HASH: Record<string, string> = {
   cw: '88507f9643900175',
   ov: '6bdfc0952905454c',
   wf: 'ff4e69409f320c54',
+  lb: '2fda8ad5a2f3371f',
   lcd: 'a83359346d836e88',
   ld: '1040e8d6625a8581',
   bx: '46e2efd9cbf84635',
