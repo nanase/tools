@@ -4,6 +4,7 @@ import type { PianoSpec } from '@lib/acoustics/piano/model';
 import { pianoTypeOf } from '@lib/acoustics/piano/strings';
 import { ROOMS, reverbSpec } from '@lib/audio/reverb';
 import { outVol } from '@lib/music/play-params';
+import { perfNow } from '@lib/num/clock';
 import { $, setText } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { VOL0 } from './params';
@@ -20,6 +21,10 @@ export class Sound {
   private vol = VOL0;
   private ready = false;
   private prepared = false;
+  /** ダンパーペダルを踏んでいる */
+  private down = false;
+  /** 音の準備ができるのを待っている打弦。t は打った時刻、off は待つ間にダンパーが触れた時刻 [ms] */
+  private readonly waiting = new Map<number, { t: number; off: number | null }>();
 
   constructor() {
     /* 計算の Worker が壊れたら、打弦の音を切って知らせる */
@@ -32,7 +37,10 @@ export class Sound {
     this.btn.addEventListener('click', () => {
       this.show(!this.on);
       if (this.on) this.wake();
-      else this.audio.stop();
+      else {
+        this.cancel();
+        this.audio.stop();
+      }
     });
     new ParamGroup<string>([outVol(VOL0)], (v) => {
       this.vol = v.vol;
@@ -73,18 +81,32 @@ export class Sound {
   strike(s: Strike, key: number, free: Uint8Array<ArrayBuffer>, soft: boolean): void {
     if (!this.on) return;
     /* 鳴らさない間が 1 分続くと AudioContext が止まるので、打つたびに動かし直す */
+    const w = { t: perfNow(), off: null as number | null };
+    this.waiting.set(key, w);
     void this.open().then((ok) => {
+      if (this.waiting.get(key) !== w) return;
+      this.waiting.delete(key);
       if (!ok) return;
+      /* 音の準備の前に踏んだペダルは届いていない。音を切ったときも離れる */
+      this.audio.pedal(this.down);
       void this.audio.strike(key, Math.max(0.1, s.v), soft, 1, free);
       if (s.blocked) setTimeout(() => this.audio.release(key, 0, true), PRESS_MS);
+      else if (w.off !== null) setTimeout(() => this.audio.release(key, 0, true), w.off - w.t);
     });
+  }
+  /** 準備を待っている打弦を取り消す */
+  cancel(): void {
+    this.waiting.clear();
   }
   /** ダンパーが弦に触れた */
   release(key: number): void {
-    if (this.ready) this.audio.release(key, 0, true);
+    const w = this.waiting.get(key);
+    if (w) w.off = perfNow();
+    else if (this.ready) this.audio.release(key, 0, true);
   }
   /** ダンパーペダルで全部の弦を離した・止めた */
   pedal(on: boolean): void {
+    this.down = on;
     if (this.ready) this.audio.pedal(on);
   }
 }

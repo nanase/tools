@@ -108,7 +108,9 @@ export class Steps {
     if (on) this.on.start();
     this.on.request();
   }
+  /** 飛び越えた所でダンパーが下りることがあるので、鳴っている音は止める */
   private go(k: number, u: number): void {
+    this.on.damped();
     this.k = Math.max(0, Math.min(this.list.length - 1, k));
     this.u = clamp01(u);
     this.heard = null;

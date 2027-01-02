@@ -58,6 +58,7 @@ export class Play {
   /** ペダルの位置（0〜1） */
   private readonly at: Record<Pedal, number> = { soft: 0, sost: 0, damp: 0 };
   private readonly pedal: Record<Pedal, Toggle>;
+  private idle = false;
 
   constructor(
     private readonly view: View,
@@ -118,20 +119,37 @@ export class Play {
   private giveUp(): void {
     const all = [...this.lives],
       [n] = all.find(([, a]) => !a.pressing) ?? all[0];
+    this.drop(n);
+  }
+  /** 鍵 n の計算をやめる。ソステヌートで止めているダンパーは上がったままなので、音も残す */
+  private drop(n: number): void {
     this.lives.delete(n);
+    this.lifts.delete(n);
+    if (this.caught.has(n)) return;
     this.sound.release(n + KEY_LO);
+    if (this.at.damp < 0.5) this.rest(n);
   }
   /** 弾いている途中で打ち切る */
   stop(): void {
-    for (const n of this.lives.keys()) this.sound.release(n + KEY_LO);
-    this.lives.clear();
+    this.sound.cancel();
+    for (const n of [...this.lives.keys()]) this.drop(n);
     this.lifts.clear();
     this.on.keys();
     this.on.request();
   }
   /** 鳴っている弦を全部止める */
   hushAll(): void {
+    this.sound.cancel();
+    this.caught.clear();
     for (const n of this.sounding) this.sound.release(n + KEY_LO);
+  }
+  /** 鍵盤を出していない間は、ペダルを離した扱いにする。ボタンの入り・切りは残す */
+  setIdle(on: boolean): void {
+    this.idle = on;
+    if (!on && this.pedal.damp.on) this.sound.pedal(true);
+  }
+  private down(k: Pedal): boolean {
+    return !this.idle && this.pedal[k].on;
   }
   /** 打弦 s を鍵 n の音にする。ダンパーの上がっている弦は共鳴する */
   strike(s: Strike, n: number): void {
@@ -185,21 +203,21 @@ export class Play {
   }
   /** ペダルを目標まで動かし、図へ伝える。動いていれば true */
   stepPedals(dt: number): boolean {
-    const { at, pedal, caught, view } = this,
+    const { at, caught, view } = this,
       was = { ...at };
     for (const k of Object.keys(TIME) as Pedal[]) {
       const d = dt / TIME[k];
-      at[k] = pedal[k].on ? Math.min(1, at[k] + d) : Math.max(0, at[k] - d);
+      at[k] = this.down(k) ? Math.min(1, at[k] + d) : Math.max(0, at[k] - d);
     }
     if (was.damp > 0 && at.damp === 0) {
       this.sound.pedal(false);
       for (const n of this.sounding) if (!caught.has(n) && !this.lifts.get(n)) this.rest(n);
     }
-    if (caught.size && !pedal.sost.on && at.sost < 0.5) {
+    if (caught.size && !this.down('sost') && at.sost < 0.5) {
       for (const n of caught)
         if (!this.lifts.get(n)) {
           this.sound.release(n + KEY_LO);
-          if (!pedal.damp.on) this.rest(n);
+          if (!this.down('damp')) this.rest(n);
         }
       caught.clear();
     }

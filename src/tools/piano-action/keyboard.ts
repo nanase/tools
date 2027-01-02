@@ -109,7 +109,8 @@ export class Keyboard {
       e.preventDefault();
       if (!e.repeat) this.press(KEYED, noteOf(b), true);
     });
-    box.addEventListener('keyup', (e) => {
+    /* 押したまま Tab で外へ移っても離せるように、window で受ける */
+    addEventListener('keyup', (e) => {
       if (isPress(e)) this.lift(KEYED);
     });
     addEventListener('blur', () => {

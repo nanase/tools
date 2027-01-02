@@ -111,6 +111,8 @@ export function listen(el: HTMLElement, on: PointerActions): void {
     } else if (p.slide) on.pan(dx, dy);
     else on.rotate(-dx * 0.32, dy * 0.28);
   });
+  /** 指で軽く触れて弾いた鍵を離すタイマー。同じ鍵を続けて触れたら、後の分だけを使う */
+  const taps = new Map<number, ReturnType<typeof setTimeout>>();
   const end = (e: PointerEvent) => {
     const p = downs.get(e.pointerId);
     if (!p) return;
@@ -123,8 +125,12 @@ export function listen(el: HTMLElement, on: PointerActions): void {
     if (e.type !== 'pointerup' || p.moved || downs.size) return;
     const h = on.pick(...uv(e));
     if (e.pointerType === 'touch' && isKey(h)) {
+      clearTimeout(taps.get(h.n));
       on.key(h.n, true, mouse);
-      setTimeout(() => on.key(h.n, false, mouse), TAP_MS);
+      taps.set(
+        h.n,
+        setTimeout(() => on.key(h.n, false, mouse), TAP_MS),
+      );
     } else on.tap(h);
   };
   el.addEventListener('pointerup', end);

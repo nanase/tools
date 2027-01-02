@@ -8,6 +8,7 @@ import { glFailText } from '@lib/gfx/gl';
 import { ContextLostError } from '@lib/gfx/gl-program';
 import type { M4, P3 } from '@lib/gfx/solid';
 import { clamp } from '@lib/num/clamp';
+import { perfNow } from '@lib/num/clock';
 import type { FigureNotes } from '@lib/ui/figure-notes';
 import { RM } from '@lib/ui/motion';
 import { PARTS, partOf } from './build';
@@ -229,7 +230,7 @@ export class View {
   /* ---------- 弦 ---------- */
   /** 弦を揺らす。v はハンマーの速さ [m/s]。押し付けられた弦は短く揺れる */
   ring(n: number, v: number, blocked: boolean): void {
-    this.pluck.set(n, { t: performance.now(), a: Math.min(1.5, 0.35 + v * 0.25), tau: blocked ? 0.06 : 0.9 });
+    this.pluck.set(n, { t: perfNow(), a: Math.min(1.5, 0.35 + v * 0.25), tau: blocked ? 0.06 : 0.9 });
     this.on.request();
   }
   /** ダンパーで弦を止める */

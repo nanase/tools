@@ -67,15 +67,27 @@ let run: Run | null = null,
   queued: Run | null = null;
 function request(): void {
   clearTimeout(timer);
+  /* 番号は頼んだときに進める。送るのを待つ間に届いた、前の整調の記録を使わないため */
+  const id = ++seq;
   timer = setTimeout(() => {
-    const m: SimIn = { id: ++seq, kind: touch.value, reg };
+    const m: SimIn = { id, kind: touch.value, reg };
     if (worker) worker.postMessage(m);
-    else setTimeout(() => setRun(simulate(m.kind, m.reg)), 0);
+    else
+      setTimeout(() => {
+        if (id === seq) setRun(simulate(m.kind, m.reg));
+      }, 0);
   }, 40);
 }
 worker?.addEventListener('message', (e: MessageEvent<{ id: number; run: Run }>) => {
   if (e.data.id === seq) setRun(e.data.run);
 });
+/* 読み込めないなどで Worker が壊れたら、主スレッドで計算し直す */
+for (const t of ['error', 'messageerror'] as const)
+  worker?.addEventListener(t, () => {
+    worker?.terminate();
+    worker = null;
+    request();
+  });
 /** 打鍵や整調を変えたら、弾いている途中でも打ち切って計算し直す */
 function changed(): void {
   play.stop();
@@ -179,6 +191,7 @@ function setMode(): void {
   steps.play(false);
   play.stop();
   play.hushAll();
+  play.setIdle(!keysOn());
   if (!keysOn()) ask.clear();
   syncMode();
   if (!keysOn()) steps.frames();
