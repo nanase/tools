@@ -39,6 +39,13 @@
 .pa-fig:has(.fnote-box:not([hidden])) .cb-hint:not(.pa-nh),.pa-fig:not(:has(.fnote-box:not([hidden]))) .pa-nh{display:none}
 /* 解説の文が図の下の側に出る幅（figure-notes.css と同じ境目）。ボタンは右上に置き、凡例に図の幅を使う */
 .pa-nar .pa-zoom{top:32px;bottom:auto}
+/* 幅 320 では、案内を 2 行に折って「解説」のボタンを避ける */
+@media (max-width:359px){
+  .pa-hz{display:block}
+  .pa-hz>span{display:none}
+  .pa-fig .cb-hint{text-align:right}
+  .pa-nar:not(:has(.fnote-box:not([hidden]))) .pa-zoom{top:50px}
+}
 .pa-nar .pa-bl{left:10px;bottom:8px;max-width:calc(100% - 20px)}
 .pa-nar:has(.fnote-box:not([hidden])) .pa-lg{display:none}
 .pa-nar:has(.fnote-box:not([hidden])) .pa-bl{top:66px;bottom:auto}
@@ -207,3 +214,6 @@
 
 /* 計算結果 */
 .m-main dd{font-size:30px}
+
+/* 接触の表。狭い幅でも「番号」と「摩擦」の列を 1 字ずつ折り返さない */
+.pa-ct tr>:is(:first-child,:last-child){white-space:nowrap}
