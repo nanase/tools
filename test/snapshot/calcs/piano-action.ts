@@ -2,7 +2,7 @@
  * piano-action の計算の固定。geom（部品と接触の表）・model（姿勢・接触の食い込み・整調から点の位置・運動方程式）・
  * sim（力の曲線・強打 1 回の動き・記録の読み出し）・stages（出来事と段階の分け）・live（押している間の計算）。
  * 強打 1 回は 3 万歩を超えるので 1 回だけ流し、段階の分けは手で作った記録でも通す。
- * 対象外は fig・params・client・worker・style（描画と画面）と、force・outline（データの表）
+ * 対象外は params・client・worker・style（画面）と、立体図（figs/piano-action.ts で見る）、force・outline（データの表）
  */
 
 import {

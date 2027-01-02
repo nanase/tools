@@ -58,7 +58,7 @@
   "guitar": { "hues": ["yellow", "cyan"], "html": "04c7a55f3e9fd768", "png": "88356b666db104f0" },
   "electric-guitar": { "hues": ["yellow", "cyan"], "html": "bb391ed60b5f758b", "png": "290b4250d319d6de" },
   "piano": { "hues": ["cyan", "yellow"], "html": "4ced504f7f48d7d8", "png": "08b170ee7ebe7cb8" },
-  "piano-action": { "hues": ["orange", "yellow"], "html": "c02aa626493eca47", "png": "ed223ff4a1c7ac25" },
+  "piano-action": { "hues": ["orange", "yellow"], "html": "21b6782df21726e8", "png": "b32187ec804179e1" },
   "music-box": { "hues": ["cyan", "yellow"], "html": "490dba834cca7dfa", "png": "976a1222ba48fd9d" },
   "music-siren": { "hues": ["orange", "yellow"], "html": "31ab27a6f0d528a8", "png": "a83719d2669a0dee" },
   "violin": { "hues": ["yellow", "cyan"], "html": "53d1ad0a0bed88fe", "png": "e294cd5a923aaaa0" },
