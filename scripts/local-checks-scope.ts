@@ -6,6 +6,7 @@
  * - ページごとに、描画に関わるファイルを集める
  *   - ページの .astro から import をたどったファイル（TS・Astro・CSS・?url の素材・Worker・import.meta.glob）
  *   - src/tools/<ページ>/ の中で、どのページからもたどれないファイル（ビルドが fs で読むデータなど）
+ *     下の階層のページ（piano/versions）は、上のページ（piano）のフォルダに部品を置くので、そのフォルダのものを入れる
  *   - 全ページに影響するファイル（GLOBAL_FILES・ビルドの設定とレイアウト崩れの検査の道具からたどったもの・
  *     src/ の中で、どのページからもたどれず、ページのフォルダにもないファイル）
  *   - public/ のフォルダの素材。上のファイルの中の文字列が指すフォルダを、そのページに入れる（scripts/local-checks-public.ts）。
@@ -32,6 +33,7 @@ import { createHash } from 'node:crypto';
 import postcss from 'postcss';
 import ts from 'typescript';
 import { relatedOf } from '../src/lib/page/related';
+import { pageNames } from './lib/page-names';
 import {
   ART_GLOB,
   ART_INDEX,
@@ -301,17 +303,28 @@ export function closure(
 }
 
 /* ---------- ページとファイルの対応 ---------- */
-/** 崩れの検査で開くページ（src/pages/ の直下の .astro）。scripts/page-driver.ts の allPages と同じ */
-export function pagesOf(tree: Tree): string[] {
-  return tree
-    .paths()
-    .filter((p) => p.startsWith(PAGES_DIR) && p.endsWith('.astro') && !p.slice(PAGES_DIR.length).includes('/'))
-    .map((p) => p.slice(PAGES_DIR.length, -'.astro'.length))
-    .sort();
+/** 崩れの検査で開くページ（src/pages/ の .astro。下の階層を含む）。scripts/page-driver.ts の allPages と同じ */
+export const pagesOf = (tree: Tree): string[] =>
+  pageNames(
+    tree
+      .paths()
+      .filter((p) => p.startsWith(PAGES_DIR))
+      .map((p) => p.slice(PAGES_DIR.length)),
+  );
+
+/**
+ * src/pages/ の中のファイルが属するページ。.astro はそのページ、ほかの出力は自分と同じ名前か、上のフォルダの名前の、
+ * 一番近いページ。無ければ undefined。piano/versions.astro → piano/versions、solar-eclipse/s/[s].json.ts → solar-eclipse
+ */
+function pageNameOf(path: string, pages: ReadonlySet<string>): string | undefined {
+  const rel = path.slice(PAGES_DIR.length);
+  for (let p = rel.replace(/\.[^/]*$/, ''); p; p = p.slice(0, Math.max(0, p.lastIndexOf('/'))))
+    if (pages.has(p)) return p;
+  return undefined;
 }
 
-/** src/pages/ の中のファイルが属するページ。solar-eclipse/s/[s].json.ts → solar-eclipse、menu-art.json.ts → menu-art */
-const pageNameOf = (path: string): string => path.slice(PAGES_DIR.length).split('/')[0].replace(/\..*$/, '');
+/** ページの部品のフォルダ（src/tools/ の中）の名前。下の階層のページは、上のページのフォルダに部品を置く */
+const toolDirOf = (page: string): string => page.split('/')[0];
 
 export interface Groups {
   pages: string[];
@@ -502,8 +515,8 @@ export function groupsOf(tree: Tree, opts: ScopeOpts = {}): Groups {
   const menuRoots = MENU_ROOTS.filter((f) => tree.oid(f) !== undefined);
   for (const f of tree.paths()) {
     if (!f.startsWith(PAGES_DIR) || MENU_ROOTS.includes(f)) continue;
-    const name = pageNameOf(f);
-    if (pageSet.has(name)) roots.get(name)?.push(f);
+    const name = pageNameOf(f, pageSet);
+    if (name !== undefined) roots.get(name)?.push(f);
     // ページ以外の出力（メニューの図柄の JSON・旧 URL の転送）は、全ページのメニューなどに影響するとみなす
     else globalRoots.push(f);
   }
@@ -581,7 +594,8 @@ export function groupsOf(tree: Tree, opts: ScopeOpts = {}): Groups {
       // ビルドが fs で読むデータがある）。外なら、見本だけが読むものを除いて、すべてのページ
       const rest = f.slice(TOOLS_DIR.length);
       const m = f.startsWith(TOOLS_DIR) && rest.includes('/') ? rest.split('/')[0] : null;
-      if (m !== null && pageSet.has(m)) own.get(m)?.add(f);
+      const users = m === null ? [] : pages.filter((p) => toolDirOf(p) === m);
+      if (users.length) for (const p of users) own.get(p)?.add(f);
       else if (gallery.has(f)) continue;
       else {
         global.add(f);
@@ -1119,7 +1133,7 @@ export function directPages(base: Tree, head: Tree, full: Map<string, Need>, gro
             !after.tools ||
             JSON.stringify(selfOf(before.tools, p)) !== JSON.stringify(selfOf(after.tools, p))
           );
-        if (f === `src/pages/${p}.astro` || f.startsWith(`src/tools/${p}/`)) return true;
+        if (f === `src/pages/${p}.astro` || f.startsWith(`${TOOLS_DIR}${toolDirOf(p)}/`)) return true;
         if (f.startsWith(TOOLS_DIR)) return false;
         return !before.global.has(f) && !after.global.has(f) && users.get(f)?.size === 1;
       });

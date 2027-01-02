@@ -33,6 +33,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { launchLayoutBrowsers, layoutQueueFailures, runLayoutQueue } from './layout-browsers';
 import { failUsage, needEmptyDir, takeFlag, takeOpt } from './lib/cli';
 import { endIfArgsOnly } from './lib/heavy-lock';
+import { pageSlug } from './lib/page-names';
 import { allPages, type Browser, DIST, launchBrowser, openPage, serveDist, type Viewport } from './page-driver';
 import { diffRec, group } from './style-diff';
 import { collectStyles, type StyleRec } from './style-page';
@@ -242,6 +243,8 @@ if (saving) args.shift();
 const dirArg = args.shift();
 if (!dirArg) usage();
 const dir = resolve(dirArg);
+/** ページの記録のファイル名 */
+const fileOf = (page: string): string => `${pageSlug(page)}.json.gz`;
 const all = allPages();
 for (const p of args) if (!all.includes(p)) usage(`${p} というページはありません`);
 if (!existsSync(join(DIST, 'index.html'))) usage('dist がありません。先に bun run build を打ってください');
@@ -267,9 +270,8 @@ if (saving) {
     usage(
       '保存先の記録とプロパティ・組み合わせ・記録の形のどれかが違います。比べる前に、今のスクリプトで記録し直してください',
     );
-  saved = readdirSync(dir)
-    .filter((f) => f.endsWith('.json.gz'))
-    .map((f) => f.slice(0, -8));
+  const files = new Set(readdirSync(dir));
+  saved = all.filter((p) => files.has(fileOf(p)));
   for (const p of args) if (!saved.includes(p)) usage(`${p} の記録が保存先にありません`);
   if (outOpt && resolve(outOpt) === dir) usage('--out には保存先と別のフォルダを渡してください');
 }
@@ -401,12 +403,12 @@ try {
     times.push([page, r.ms]);
     const gz = gzipSync(JSON.stringify(r.recs));
     bytes.push([page, gz.length]);
-    if (outDir) writeFileSync(join(outDir, `${page}.json.gz`), gz);
+    if (outDir) writeFileSync(join(outDir, fileOf(page)), gz);
     if (saving) {
       console.log(`${page}  ${(r.ms / 1000).toFixed(1)} 秒  ${(gz.length / 1024).toFixed(0)} KB`);
       return;
     }
-    const before = readRecs(join(dir, `${page}.json.gz`));
+    const before = readRecs(join(dir, fileOf(page)));
     /** 組み合わせごとの変化 */
     const compare = (recs: Record<string, StyleRec>) =>
       COMBOS.map((c) => ({

@@ -23,6 +23,7 @@ import {
   cssSpecs,
   DEFAULT_WIDTHS,
   describePages,
+  directPages,
   explainScope,
   groupsOf,
   type Need,
@@ -162,6 +163,53 @@ describe('読む先', () => {
 });
 
 const ALL_PAGES = ['a', 'b', 'index'];
+
+describe('下の階層のページ', () => {
+  /** a の下の old。部品は a のフォルダの中に置く */
+  const SUB = {
+    'src/pages/a/old.astro': "<p>old</p>\n<script>\n  import '../../tools/a/old/client';\n</script>",
+    'src/pages/a/old/data.json.ts': 'export const GET = () => 1;',
+    'src/pages/a/old.json.ts': 'export const GET = () => 1;',
+    'src/pages/a/list.json.ts': 'export const GET = () => 1;',
+    'src/tools/a/old/client.ts': "import { clamp } from '@lib/num/clamp';\nclamp({ x: 3 });",
+    'src/tools/a/old/raw.csv': '1,2',
+  };
+  const from = change(SUB);
+  const edit = (files: Record<string, string>) => scopeOf(tree(from), tree({ ...from, ...files }));
+
+  it('ページに数え、ファイルは一番近いページに入れる', () => {
+    const g = groupsOf(tree(from));
+    expect(g.pages).toEqual(['a', 'a/old', 'b', 'index']);
+    expect(g.own.get('a/old')).toContain('src/pages/a/old.astro');
+    expect(g.own.get('a/old')).toContain('src/pages/a/old/data.json.ts');
+    expect(g.own.get('a/old')).toContain('src/pages/a/old.json.ts');
+    expect(g.own.get('a/old')).toContain('src/tools/a/old/client.ts');
+    expect(g.own.get('a')).toContain('src/pages/a/list.json.ts');
+    expect(g.own.get('a')).not.toContain('src/pages/a/old.astro');
+    expect(g.own.get('a')).not.toContain('src/tools/a/old/client.ts');
+  });
+
+  it('どこからもたどれないファイルは、そのフォルダを使うページのどれにも入れる', () => {
+    const g = groupsOf(tree(from));
+    for (const p of ['a', 'a/old']) expect(g.own.get(p), p).toContain('src/tools/a/old/raw.csv');
+    expect(g.own.get('b')).not.toContain('src/tools/a/old/raw.csv');
+    expect(g.unreached).toEqual(['src/stray.ts']);
+  });
+
+  it('足すと新しいページとして範囲に入り、変えるとそのページだけが範囲に入る', () => {
+    expect(scope(SUB).get('a/old')?.why).toBeNull();
+    expect(pagesIn(edit({ 'src/pages/a/old.astro': `${SUB['src/pages/a/old.astro']}<p>new</p>` }))).toEqual(['a/old']);
+    expect(pagesIn(edit({ 'src/tools/a/old/client.ts': 'export {};' }))).toEqual(['a/old']);
+    expect(pagesIn(edit({ 'src/tools/a/worker.ts': 'postMessage(2);' }))).toEqual(['a']);
+    const shared = { 'src/lib/num/clamp.ts': `${BASE['src/lib/num/clamp.ts']}\n1;` };
+    expect(pagesIn(edit(shared))).toEqual(['a', 'a/old', 'b']);
+  });
+
+  it('自分の部品の変更は、直接の変更に数える', () => {
+    const [b, h] = [tree(from), tree({ ...from, 'src/tools/a/old/client.ts': 'export {};' })];
+    expect([...directPages(b, h, scopeOf(b, h), [groupsOf(b), groupsOf(h)])]).toEqual(['a/old']);
+  });
+});
 
 describe('ページとファイルの対応', () => {
   const g = groupsOf(tree(BASE));

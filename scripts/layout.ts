@@ -37,6 +37,7 @@ import { type CheckCfg, checkLayout, expandAll, type Found, type Kind, markRects
 import { SKIP_DRAW } from './layout-skip-draw';
 import { failUsage, inside, takeFlag, takeOpt } from './lib/cli';
 import { git } from './lib/git-tree';
+import { pageSlug } from './lib/page-names';
 import { addTimes, readTimes, slowestFirst } from './lib/page-times';
 import {
   allPages,
@@ -470,7 +471,7 @@ function visit(o: VisitOpts, ph: Phases): Promise<VisitResult> {
         const want = o.shoot?.get(st);
         if (!want) return;
         const both = fs.filter((f) => f.allowed === undefined && want.has(keyOf(f)));
-        const shots = await shoot(h, `${o.page}-${o.combo.id}-${st}${tag}`, both);
+        const shots = await shoot(h, `${pageSlug(o.page)}-${o.combo.id}-${st}${tag}`, both);
         res.shots.set(st, new Map([...(res.shots.get(st) ?? []), ...shots]));
       };
       if (o.derive) {
