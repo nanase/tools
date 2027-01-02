@@ -262,13 +262,10 @@ export function createPlay(c: PlayCtx) {
       sndMsg('曲を読み込めませんでした。');
       return null;
     }
-    let at = transport.at,
-      quick = await audio.settle(firstBlows(pc, data));
-    /* 待つ間に位置を動かしたら、動かした先の打鍵も用意する */
-    while (live() && at !== transport.at) {
-      at = transport.at;
-      quick = await audio.settle(firstBlows(pc, data), true);
-    }
+    const at = transport.at;
+    let quick = await audio.settle(firstBlows(pc, data));
+    /* 待つ間に位置を動かしたら、動かした先の打鍵も用意する（動かし続けても始まるように、1 回だけ） */
+    if (live() && at !== transport.at) quick = await audio.settle(firstBlows(pc, data), true);
     return live() ? { pc, data, quick } : null;
   }
   /** 今の位置から弾くときの、初めのいくつかの打鍵（音の準備で、先に計算しておく） */
@@ -484,7 +481,7 @@ export function createPlay(c: PlayCtx) {
   });
   autoPause(audio, {
     pause: () => {
-      /* 弾き始めを待つ間に画面を隠したか、音を止められたら、始めない（戻った後に急に鳴り始めないように） */
+      /* 弾き始めを待つ間に、スマートフォンとタブレットで画面を隠したか、音を止められたら、始めない（戻った後に急に鳴り始めないように） */
       gate.cancel();
       transport.pause();
     },

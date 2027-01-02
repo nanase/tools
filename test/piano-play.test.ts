@@ -263,7 +263,7 @@ describe('ピアノの計算と音の時計が落ち着くまでの待ち', () =
     expect(p.at()[0]).toBeLessThan(0.2);
   });
 
-  it('待つ間に画面を隠すか音を止められたら、始めない', async () => {
+  it('待つ間に自動の一時停止（画面を隠した・音を止められた）が来たら、始めない', async () => {
     const p = await start();
     page.pause();
     p.settle(true);

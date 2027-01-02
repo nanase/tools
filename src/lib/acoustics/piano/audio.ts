@@ -262,23 +262,24 @@ export class PianoAudio {
     const { ac, synth } = this;
     if ((this.settled && !again) || !ac || !synth || this.broken) return false;
     const end = nowS() + PRIME_MAX;
-    let id: number, sent: typeof this.sent, synced: Promise<boolean>;
-    do {
-      /* 響板を求め直している途中なら、その結果が Worker へ届いてから頼む */
-      await Promise.race([this.loading, sleep(end - nowS())]);
-      id = ++this.seq;
-      sent = this.sent;
-      synced = this.reply(this.synced, id, PRIME_MAX + STEADY_MAX);
-      const primed = this.reply(this.primed, id, end - nowS());
+    for (;;) {
+      /* 響板を読み込むか求め直している途中なら、その結果が Worker へ届いてから頼む */
+      const { loading } = this;
+      await Promise.race([loading, sleep(end - nowS())]);
+      const { sent } = this,
+        id = ++this.seq,
+        synced = this.reply(this.synced, id, PRIME_MAX + STEADY_MAX),
+        primed = this.reply(this.primed, id, end - nowS());
       synth.postMessage({ type: 'prime', id, blows } satisfies SynthIn);
       if (!(await primed) || this.broken) return false;
-    } while (this.sent !== sent);
-    const t0 = nowS();
-    await Promise.race([synced, sleep(STEADY_MAX)]);
-    const took = await steadyClock(ac, STEADY_MAX - (nowS() - t0));
-    /* 時計を見る間にピアノを替えたら、次の弾き始めでもう一度待つ */
-    if (this.sent === sent) this.settled = true;
-    return took !== null && took < QUICK;
+      const t0 = nowS();
+      await Promise.race([synced, sleep(STEADY_MAX)]);
+      const took = await steadyClock(ac, STEADY_MAX - (nowS() - t0));
+      /* 待つ間にピアノを替えたら、替えたピアノで待ち直す */
+      if (this.sent !== sent || this.loading !== loading) continue;
+      this.settled = true;
+      return took !== null && took < QUICK;
+    }
   }
   /** 曲の初めの打鍵 blows を、手の空いた間に計算しておく（鳴らさない）。AudioContext を作る前でも呼べる */
   prime(blows: Blow[]): void {

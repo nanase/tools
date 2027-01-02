@@ -243,6 +243,21 @@ describe('響板の表の読み込み', () => {
       await s.pass(200);
       expect(s.end).toHaveBeenCalledWith(true);
     });
+    it('替えたピアノの響板を読み込んでいる間に前の返事が来ても、終えない', async () => {
+      const s = await begin();
+      let load = () => {};
+      vi.stubGlobal('fetch', () => new Promise((ok) => (load = () => ok(new Response(boardBuf('grand'))))));
+      s.a.setSpec(specOf('grand'));
+      s.answer(s.primes()[0]);
+      await s.pass(3000);
+      expect(s.end).not.toHaveBeenCalled();
+      expect(s.primes().length).toBe(1);
+      load();
+      await vi.waitFor(() => expect(s.primes().length).toBe(2));
+      s.answer(s.primes()[1]);
+      await s.pass(200);
+      expect(s.end).toHaveBeenCalledWith(true);
+    });
     it('返事が来なければ上限で終え、次の弾き始めでもう一度待つ', async () => {
       const s = await begin();
       await s.pass(29900);
