@@ -25,6 +25,7 @@
   "one-wire": { "hues": ["orange", "yellow"], "html": "615d9d461b079390", "png": "928f6cff61e8cefd" },
   "network-topology": { "hues": ["green", "yellow"], "html": "457a5cee1c4dcd99", "png": "5cf9a51dd2a30f79" },
   "ping-traceroute": { "hues": ["green", "cyan"], "html": "0bbddf9fe1c14124", "png": "f837c5d88fd5ecda" },
+  "arp": { "hues": ["green", "blue"], "html": "7b4ad6a080132185", "png": "aa756045e69247b1" },
   "tcp": { "hues": ["green", "cyan"], "html": "2198c076b2879306", "png": "276a9b72ef9a4388" },
   "dns": { "hues": ["green", "cyan"], "html": "a594ac0a1e0323b8", "png": "db9fa638325eb876" },
   "http": { "hues": ["blue", "cyan"], "html": "3e5065657a57f638", "png": "df66d3fc203aec4e" },

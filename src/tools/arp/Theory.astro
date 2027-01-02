@@ -1,0 +1,133 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: 'ARP の項目・問い合わせと応答の手順・受け取った側が送信元のアドレスを保存する順序',
+    src: 'D. Plummer, “An Ethernet Address Resolution Protocol,” RFC 826, 1982',
+    url: 'https://www.rfc-editor.org/rfc/rfc826.html',
+  },
+  {
+    for: '同じネットワークかの判断・古い登録の削除・問い合わせの頻度の上限',
+    src: 'R. Braden (ed.), “Requirements for Internet Hosts – Communication Layers,” RFC 1122, 1989',
+    url: 'https://www.rfc-editor.org/rfc/rfc1122.html',
+  },
+  {
+    for: 'ルータの転送',
+    src: 'F. Baker (ed.), “Requirements for IP Version 4 Routers,” RFC 1812, 1995',
+    url: 'https://www.rfc-editor.org/rfc/rfc1812.html',
+  },
+  {
+    for: 'イーサネットのフレームの種類（EtherType）',
+    src: 'IANA, “IEEE 802 Numbers”',
+    url: 'https://www.iana.org/assignments/ieee-802-numbers/ieee-802-numbers.xhtml',
+  },
+  {
+    for: 'Linux の有効期間・問い合わせの回数と間隔',
+    src: 'Linux のマニュアル、arp(7)',
+    url: 'https://man7.org/linux/man-pages/man7/arp.7.html',
+  },
+  {
+    for: '自分のアドレスを全員に通知する ARP Announcement・偽の応答',
+    src: 'S. Cheshire, “IPv4 Address Conflict Detection,” RFC 5227, 2008',
+    url: 'https://www.rfc-editor.org/rfc/rfc5227.html',
+  },
+  {
+    for: 'IPv6 の近隣探索（NDP）',
+    src: 'T. Narten ほか, “Neighbor Discovery for IP version 6 (IPv6),” RFC 4861, 2007',
+    url: 'https://www.rfc-editor.org/rfc/rfc4861.html',
+  },
+  {
+    for: 'テーブルにない宛先のフレームを全ポートに送信する動作',
+    src: 'Linux カーネルの文書、“Ethernet Bridging”',
+    url: 'https://docs.kernel.org/networking/bridge.html',
+  },
+  {
+    for: 'スイッチのテーブルから登録が消えるまでの時間の例',
+    src: 'Cisco, “Catalyst 2960 Switch Software Configuration Guide, Release 12.2(55)SE”',
+    url: 'https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst2960/software/release/12-2_55_se/configuration/guide/scg_2960/swadmin.html',
+  },
+  {
+    for: '説明用に予約された IP アドレス',
+    src: 'J. Arkko, M. Cotton, L. Vegoda, “IPv4 Address Blocks Reserved for Documentation,” RFC 5737, 2010',
+    url: 'https://www.rfc-editor.org/rfc/rfc5737.html',
+  },
+  {
+    for: '説明用に予約された MAC アドレス',
+    src: 'D. Eastlake 3rd, J. Abley, Y. Li, “IANA Considerations and IETF Protocol and Documentation Usage for IEEE 802 Parameters,” RFC 9542, 2024',
+    url: 'https://www.rfc-editor.org/rfc/rfc9542.html',
+  },
+];
+---
+<h3>2 種類のアドレス</h3>
+<p>MAC アドレスはネットワークインタフェースごとに割り当てる 48 ビットの番号です。イーサネットで送るデータのまとまりをフレームと呼び、宛先には MAC アドレスを使います。IPv4 の通信では相手を IP アドレスで指定するので、送信する前に相手かルータの MAC アドレスを調べる手順が必要です。この手順を定めた規格が ARP です<Cite n={1} />。</p>
+
+<h3>同じネットワークかの判断</h3>
+<p>送信元は自分と相手の IP アドレスの上位のビットを比べます。一致すれば相手に直接送信し、一致しなければルータに渡します<Cite n={2} />。192.0.2.0/24 の「/24」は上位 24 ビットを比べるという意味です。残りの 8 ビットを 0 にすると次のようになります。</p>
+<div class="eqs">
+  <math display="block"><mtable columnalign="right center left"><mtr><mtd><mtext>192.0.2.20</mtext></mtd><mtd><mo>→</mo></mtd><mtd><mtext>192.0.2.0</mtext></mtd></mtr><mtr><mtd><mtext>203.0.113.80</mtext></mtd><mtd><mo>→</mo></mtd><mtd><mtext>203.0.113.0</mtext></mtd></mtr></mtable></math>
+</div>
+<p>パソコンの 192.0.2.10 も 192.0.2.0 になります。プリンタは同じネットワーク内にあり、Web サーバは別のネットワークにあることが分かります。</p>
+
+<h3>ARP の項目</h3>
+<div class="tt-w"><table class="tt">
+  <thead><tr><th scope="col">項目</th><th scope="col">ARP リクエスト</th><th scope="col">ARP リプライ</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">宛先 MAC</th><td>FF-FF-FF-FF-FF-FF（全員）</td><td>リクエストの送信元</td></tr>
+    <tr><th scope="row">種類（EtherType）</th><td>0x0806</td><td>0x0806</td></tr>
+    <tr><th scope="row">オペレーション</th><td>1</td><td>2</td></tr>
+    <tr><th scope="row">送信元 MAC と IP</th><td>調べる機器のアドレス</td><td>応答する機器のアドレス（答え）</td></tr>
+    <tr><th scope="row">ターゲット IP</th><td>調べる IP アドレス</td><td>リクエストの送信元</td></tr>
+    <tr><th scope="row">ターゲット MAC</th><td>未定（図では 0）</td><td>リクエストの送信元</td></tr>
+  </tbody>
+</table></div>
+<p>種類の 0x0806 は ARP を表し、IPv4 のデータなら 0x0800 になります<Cite n={4} />。リクエストのターゲット MAC の値は規格で決められていません<Cite n={1} />。</p>
+<p>リクエストのターゲット IP が自分のアドレスだった機器は、送信元の IP アドレスと MAC アドレスも保存します。通信は双方向になることが多いので、応答のデータを送るときに調べ直さずに済みます<Cite n={1} />。</p>
+
+<h3>有効期間</h3>
+<p>MAC アドレスは機器の交換などで変わるので、古い登録を削除するしくみが必要です<Cite n={2} />。有効期間は OS によって違います。</p>
+<ul class="tl">
+  <li>Linux が登録を有効とみなす時間は、既定では 15〜45 秒の範囲からランダムに決まる<Cite n={5} /></li>
+  <li>macOS の既定値は 20 分（<code>sysctl net.link.ether.inet.max_age</code> の表示は 1200 秒）</li>
+</ul>
+<p>応答がないときの Linux の既定値は 1 秒おきに 3 回です<Cite n={5} />。規格も同じ相手への問い合わせを 1 秒に 1 回までにすることを推奨しています<Cite n={2} />。</p>
+
+<h3>機器を交換したとき</h3>
+<p>IP アドレスを使い始めた機器が自分のアドレスを全員に通知する方法もあり、ARP Announcement と呼びます。受け取った機器が古い登録を書き換えれば、交換した直後からデータが届きます<Cite n={6} />。「もしも」の「プリンタを交換」はこの通知がなかった場合です。</p>
+
+<h3>家の外への転送</h3>
+<p>ルータは受け取ったデータの宛先 IP から次の中継先を決めます<Cite n={3} />。フレームは区間ごとに作り直すので宛先 MAC と送信元 MAC も変わり、送信元のパソコンが外の機器の MAC アドレスを調べる必要はありません。</p>
+
+<h3>スイッチのテーブル</h3>
+<div class="tt-w"><table class="tt">
+  <thead><tr><th scope="col"></th><th scope="col">ARP テーブル</th><th scope="col">MAC アドレステーブル</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">場所</th><td>パソコンやルータなどの機器</td><td>スイッチ</td></tr>
+    <tr><th scope="row">対応</th><td>IP アドレスと MAC アドレス</td><td>MAC アドレスとポート番号</td></tr>
+    <tr><th scope="row">登録のきっかけ</th><td>ARP のやり取り</td><td>受け取ったフレームの送信元 MAC</td></tr>
+  </tbody>
+</table></div>
+<p>宛先 MAC がテーブルにないフレームは受け取ったポートを除く全ポートに送信します<Cite n={8} />。しばらく使われない登録は削除され、既定値が 300 秒の機種もあります<Cite n={9} />。</p>
+
+<h3>IPv6 の近隣探索</h3>
+<p>IPv6 では ARP の代わりに近隣探索（NDP）で MAC アドレスを調べます。問い合わせは全員宛てではなく、調べる IP アドレスから決まるグループ宛て（マルチキャスト）です<Cite n={7} />。</p>
+
+<h3>偽の応答</h3>
+<p>ARP には応答した機器が本物かどうかを確認するしくみがなく、偽の応答で登録が書き換えられることがあります<Cite n={6} />。この弱点を悪用する攻撃を ARP スプーフィングと呼びます。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>IP アドレスと MAC アドレスは説明用に予約された範囲<Cite n={[10, 11]} />から選んだ</li>
+  <li>有効期間は試しやすい 60 秒とし、データを送っても延ばさない。実際の Linux は期限が過ぎた登録をすぐには削除せず、相手を確認して更新する</li>
+  <li>「プリンタを交換」はパソコンが MAC アドレスを保存してから 15 秒後の状態から始める</li>
+  <li>送信の動きは実際よりずっと遅く、送信の途中は残り時間を減らさない</li>
+  <li>データへの応答と、ルータが次の中継先の MAC アドレスを調べる手順は省いた</li>
+  <li>スイッチのテーブルには有効期間がないものとする</li>
+  <li>家の機器はすべて有線でつないだ</li>
+</ul>

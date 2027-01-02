@@ -1,0 +1,158 @@
+/* ARP。色は 3 つで、req は ARP リクエスト、rep は ARP リプライ、data はデータ */
+.arq-root{--arq-req:#1f63c4;--arq-rep:#1c7d49;--arq-data:#7a4bb8}
+@media (--dark){.arq-root{--arq-req:#79aeff;--arq-rep:#6bd394;--arq-data:#c39bf5}}
+
+/* 図。広い画面ではテーブルと説明を図の右に重ね、狭い画面では図・説明・操作・再生バー・テーブルの順に並べる。642px に左右の余白を足した幅が client.ts の NARROW_W */
+.arq-fig{padding-inline:var(--pnl-x);container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr)}
+#arq-svg,.arq-top,.arq-tab,.arq-card{grid-area:1/1}
+#arq-svg svg{display:block;width:100%;aspect-ratio:1120/556}
+#arq-svg:empty{aspect-ratio:1120/556}
+#arq-svg text{font-family:var(--sans)}
+.arq-nm,.arq-ip,.arq-pw{paint-order:stroke;stroke:var(--halo);stroke-width:4px;stroke-linejoin:round}
+.arq-nm,.arq-ip{fill:var(--ink)}
+.arq-nm{font-size:13.5px;font-weight:700}
+#arq-svg .arq-ip{font-size:12px;font-family:var(--mono)}
+.arq-pw{display:none;fill:var(--warn);font-size:12px;font-weight:700}
+.arq-off .arq-pw{display:inline}
+.arq-net{fill:var(--ink);opacity:.72;font-weight:700}
+.arq-lb{font-size:12.5px;font-weight:700;fill:var(--surface)}
+
+/* 機器。届いた後の画面・用紙・ランプ、電源オフ、点滅するランプ */
+.arq-got{opacity:0;transition:opacity .5s}
+.arq-hit .arq-got{opacity:1}
+.arq-off .arq-bd{opacity:.4}
+.arq-led{fill:#7be08d}
+.arq-off .arq-led{fill:#5a6168}
+.arq-blink{animation:arq-blink 1.5s steps(1) infinite}
+@keyframes arq-blink{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.arq-blink{animation:none}.arq-got{transition:none}}
+.arq-d[aria-disabled=false]{cursor:pointer}
+.arq-d:focus{outline:none}
+.arq-d:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* 送信元の輪。送信先に選べる機器では、ポインタを乗せている間だけ薄く出す */
+.arq-sel{fill:none;stroke:var(--arq-req);stroke-width:3;opacity:0}
+.arq-d[aria-disabled=false]:hover .arq-sel{opacity:.5}
+.arq-me .arq-sel{opacity:1}
+
+.arq-top{align-self:start;justify-self:start;margin:12px 0 0;z-index:3}
+.arq-tab,.arq-card{justify-self:end;z-index:1;box-sizing:border-box;width:346px;padding:10px 14px 12px;border:1px solid var(--line-2);border-radius:9px;background:var(--surface);box-shadow:0 1px 4px var(--key-sh)}
+
+/* テーブル */
+.arq-tab{align-self:start;margin-top:12px;min-height:158px}
+.arq-th,.arq-ch{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+.arq-th{white-space:nowrap}
+.arq-th .arq-seg button{font-family:var(--sans)}
+#arq-tb{margin-top:7px}
+.arq-r{display:grid;grid-template-columns:98px 1fr 52px;gap:0 8px;align-items:center;padding:3px 6px;border-radius:5px;font:500 12px/1.5 var(--mono);white-space:nowrap}
+.arq-rs{grid-template-columns:1fr 92px}
+.arq-rs span:last-child{font-family:var(--sans)}
+.arq-r.arq-rh{padding-block:0;font:600 12px/1.6 var(--sans);color:var(--ink-2)}
+.arq-r span:last-child{text-align:right}
+.arq-on{background:color-mix(in srgb,var(--arq-rep) 18%,transparent)}
+.arq-r u{grid-column:1/-1;height:4px;margin-top:2px;border-radius:2px;background:linear-gradient(90deg,var(--arq-rep) var(--p),var(--line) var(--p))}
+.arq-no{margin:0;padding:4px 6px;font-size:13px;color:var(--ink-2)}
+
+/* 今のフレームと段階の説明 */
+.arq-card{align-self:end;margin-bottom:12px;border-top:4px solid var(--c)}
+.arq-card h3{min-width:0;margin:0;white-space:nowrap;font:700 15px/1.5 var(--sans);color:var(--c)}
+.arq-card.arq-idle h3{color:var(--ink)}
+.arq-idle{--c:var(--line-2)}
+.arq-c-req{--c:var(--arq-req)}
+.arq-c-rep{--c:var(--arq-rep)}
+.arq-c-data{--c:var(--arq-data)}
+.arq-idle #arq-more,.arq-idle dl{visibility:hidden}
+.arq-card dl{display:grid;grid-template-columns:auto 1fr;gap:1px 12px;align-content:start;margin:3px 0 7px;font-size:12.5px;line-height:1.55}
+.arq-card dt{color:var(--ink-2)}
+.arq-card dd{margin:0;font:600 12.5px/1.6 var(--mono);text-align:right}
+.arq-card small{margin-left:6px;font:500 12px/0 var(--sans);color:var(--ink-2);white-space:nowrap}
+.arq-say{padding-top:7px;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
+#arq-say{min-height:3em;margin:0;word-break:auto-phrase}
+
+/* 操作 */
+.arq-ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:12px 0;font-size:13px;font-weight:600}
+.arq-c1,.arq-c2,.arq-c3{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.arq-c3{margin-left:auto}
+.arq-ctl .arq-seg button{min-height:32px;font-family:var(--sans);font-size:13px}
+.arq-ctl .arq-b{min-height:34px;font-family:var(--sans);font-size:13px}
+.arq-ctl .arq-to{border-radius:8px;color:var(--ink);font-weight:600}
+.arq-ctl .arq-to[aria-pressed=true]{padding:0 11px;color:var(--surface)}
+.arq-to[aria-pressed=true]::before{content:none}
+.arq-fig .tp{border-bottom:0;padding-bottom:2px}
+
+.arq-key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 0;font-size:12.5px;color:var(--ink-2)}
+.arq-key span{display:flex;gap:6px;align-items:center}
+.arq-key i{width:18px;height:4px;border-radius:2px;background:var(--c)}
+
+/* 図に重ねる幅では下の行が動かないので、最も長い文の高さを取らない */
+@container (min-width:1040px){#arq-say::before{content:none}}
+@container (max-width:1039.98px){
+  .arq-tab,.arq-card{grid-area:auto;justify-self:stretch;width:auto;margin:8px 0 0}
+  .arq-card{order:1;margin-top:0;border-radius:0 0 9px 9px}
+  .arq-ctl{order:2}
+  .arq-fig .tp{order:3;border-top:0}
+  /* 項目と登録の数が変わっても下の行が動かないように、項目 7 つと登録 4 件の高さを取っておく */
+  .arq-all dl{min-height:146px}
+  .arq-tab{order:4}
+  #arq-tb{min-height:141px}
+}
+@container (max-width:641.98px){
+  #arq-svg svg,#arq-svg:empty{aspect-ratio:1}
+  .arq-nm{font-size:11.5px}
+  #arq-svg .arq-ip{font-size:10.5px}
+}
+@media (max-width:640px){
+  .arq-ctl{display:grid;gap:8px}
+  .arq-c1>span,.arq-c2>span{width:52px}
+  .arq-c2{display:grid;grid-template-columns:52px 1fr 1fr}
+  .arq-c2>span{grid-row:1/3}
+  .arq-c3{margin-left:0}
+  .arq-ctl .arq-seg{flex:1}
+  .arq-ctl .arq-seg button{flex:1;min-height:44px}
+  .arq-ctl .arq-b{flex:1;min-height:44px}
+  .arq-ctl .arq-to{padding-inline:4px}
+}
+/* 幅 320px の画面 */
+@container (max-width:300px){
+  .arq-top{margin:6px 0 0 -8px}
+  .arq-tab,.arq-card{padding-inline:8px}
+  .arq-th{flex-direction:column;align-items:flex-start}
+  .arq-r{grid-template-columns:76px 1fr 44px;gap:0 4px;padding-inline:0;font-size:10.5px}
+  .arq-rs{grid-template-columns:1fr 92px}
+  .arq-r.arq-rh{font-size:11px}
+  .arq-ctl .arq-seg button,.arq-ctl .arq-b{padding-inline:4px;font-size:12.5px;white-space:nowrap}
+  .arq-card dl{column-gap:6px;font-size:11.5px}
+  .arq-all dl{min-height:186px}
+  .arq-card dd{font-size:11px;line-height:20px}
+  .arq-card small{font-size:11px}
+}
+
+/* しくみの図。線と塗りの名前は how.ts の先頭にある */
+.arq-how svg{max-width:220px}
+.arq-how text{fill:var(--ink-2);font:600 9px var(--sans)}
+.arq-how .arq-h-mono{font-family:var(--mono)}
+.arq-how .arq-h-sm{font-size:8px}
+.arq-how .arq-h-dim{opacity:.4}
+.arq-how .arq-h-w{fill:none;stroke:var(--ink-3);stroke-width:2;stroke-linecap:round}
+.arq-how .arq-h-dv{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.5;stroke-linejoin:round}
+.arq-how .arq-h-dl{fill:none;stroke:var(--ink-2);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.arq-how .arq-h-thin{stroke:var(--line-2);stroke-width:1}
+.arq-how .arq-h-l{fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.arq-how .arq-h-dr{stroke-dasharray:1 1}
+.arq-how .arq-h-da{stroke-width:1.5;stroke-dasharray:3 3}
+.arq-how .arq-h-f{fill:var(--c)}
+.arq-how .arq-h-fl{fill:none;stroke:var(--screen);stroke-width:1.2;stroke-linejoin:round}
+.arq-how .arq-h-r{fill:var(--line)}
+.arq-how text.arq-h-c{fill:var(--c)}
+.arq-how text.arq-h-b{font-weight:700}
+/* 動き（決まりは styles/how.css）。keyframes には始まりの形だけを書き、いつ動くかは図の style の --how-e で決める */
+.arq-k-go{--how-k:arq-k-go}
+.arq-k-in{--how-k:arq-k-in}
+.arq-k-dr{--how-k:arq-k-dr}
+.arq-k-bar{--how-k:arq-k-bar;transform-box:fill-box;transform-origin:0 50%}
+/* 途中で消える部品。動かない図では初めから隠す */
+.arq-k-out{--how-k:arq-k-out;opacity:0}
+@keyframes arq-k-go{from{transform:translate(var(--arq-x),var(--arq-y))}}
+@keyframes arq-k-in{from{opacity:0}}
+@keyframes arq-k-out{from{opacity:1}}
+@keyframes arq-k-dr{from{stroke-dashoffset:1}}
+@keyframes arq-k-bar{from{transform:scaleX(1.6)}}

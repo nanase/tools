@@ -12,6 +12,7 @@ import * as ac from '@lib/cards/arts/ac';
 import * as adp from '@lib/cards/arts/adp';
 import * as af from '@lib/cards/arts/af';
 import * as ame from '@lib/cards/arts/ame';
+import * as arq from '@lib/cards/arts/arq';
 import * as bat from '@lib/cards/arts/bat';
 import * as bf from '@lib/cards/arts/bf';
 import * as bo from '@lib/cards/arts/bo';
@@ -377,6 +378,7 @@ const ARTS = {
   tpn,
   tst,
   oel,
+  arq,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */
