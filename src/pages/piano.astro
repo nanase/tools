@@ -25,6 +25,10 @@ import { A4S, DIST, EXAG, HARD, SLOW, SPANS, THICK, THUMP, UNI, VEL, VOL0, WOODS
 import { boardGrid } from '../tools/piano/plot';
 import { PIECES } from '../tools/piano/score';
 import Theory from '../tools/piano/Theory.astro';
+import { hammerSpeed } from '../tools/piano/velocity';
+
+/** MIDI のベロシティ 1〜127 の、ハンマーの速さの範囲 */
+const MIDI_RANGE = [1, 127].map((v) => hammerSpeed(v).toFixed(2)).join('〜');
 ---
 <ToolLayout id="piano" note="音と計算結果は、論文のモデルを簡略化した物理モデルで求めています。">
   <Fragment slot="desc">フェルトのハンマーが弦を打つところから弦の振動、駒でつながった響板の振動までを計算してピアノの音を合成します。鍵や弦を押すとその鍵を打ちます。ハンマーの速さ、ピアノの大きさ、調律、響板の厚さを変えると音と振動がすぐに変わります。部屋の残響を付けた曲の演奏もできます。</Fragment>
@@ -76,7 +80,7 @@ import Theory from '../tools/piano/Theory.astro';
           <TransportButton id="muteBtn" icon="mute" label="消音" title="鳴っている弦をすべて停止（ダンパーを下ろす · 演奏と位置はそのまま）" />
         </Transport>
         <div class="ptab">
-          <ChoiceRow k="pv" name="ベロシティ" sub="自動: 曲の強弱（楽譜の強弱記号と声部ごとの強弱） · 固定: すべての音を「打鍵」のベロシティで" choices={[['auto', '自動'], ['fix', '固定']]} value="auto" />
+          <ChoiceRow k="pv" name="ベロシティ" sub="自動: 曲の強弱（楽譜の強弱記号と声部ごとの強弱、MIDI ファイルではファイルのベロシティ） · 固定: すべての音を「打鍵」のベロシティで" choices={[['auto', '自動'], ['fix', '固定']]} value="auto" />
           <ParamRow d={TEMPO} />
           <ParamRow d={outVol(VOL0)} />
         </div>
@@ -84,7 +88,7 @@ import Theory from '../tools/piano/Theory.astro';
       </Panel>
 
       <MidiPanel pedals>
-        <ChoiceRow k="mv" name="ベロシティ" sub="鍵盤どおり: MIDI のベロシティ（1〜127）をハンマーの速さ（0.3〜7 m/s）に変換 · 固定: 「打鍵」のベロシティ" choices={[['key', '鍵盤どおり'], ['fix', '固定']]} value="key" />
+        <ChoiceRow k="mv" name="ベロシティ" sub={`鍵盤どおり: MIDI のベロシティ（1〜127）をハンマーの速さ（${MIDI_RANGE} m/s）に変換 · 固定: 「打鍵」のベロシティ`} choices={[['key', '鍵盤どおり'], ['fix', '固定']]} value="key" />
         <ChoiceRow k="mt" name="タッチ" sub="ベロシティをハンマーの速さに変換する曲線 · 軽いほど弱く弾いても強い音" choices={[['light', '軽い'], ['std', '標準'], ['heavy', '重い']]} value="std" />
       </MidiPanel>
 

@@ -662,6 +662,7 @@
       lv: 1,
       name: "one.mid",
       pickup: 0,
+      speed: [function],
       tempo: "",
       tempoMap: [],
       v: "file"
@@ -692,6 +693,7 @@
       lv: 1,
       name: "二つ.mid",
       pickup: 0,
+      speed: [function],
       tempo: "",
       tempoMap: [],
       v: "file"

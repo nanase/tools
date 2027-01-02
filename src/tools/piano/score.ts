@@ -40,6 +40,11 @@ export interface Piece extends LoadPiece<PieceData> {
    * MIDI にテンポの変化がある曲では使わない（tempoOf）
    */
   tempoMap: readonly (readonly [number, number])[];
+  /**
+   * 音符のベロシティからハンマーの速さ [m/s]。あれば、強弱の目安・声部の強さ・ばらつきを掛けず、この速さのまま弾く
+   * （MIDI ファイルの曲。file.ts）
+   */
+  speed?: (vel: number) => number;
 }
 
 export const PIECES: readonly Piece[] = [
@@ -304,6 +309,7 @@ export type PlayEv =
  * ハンマーの速さ [m/s]、pedal はダンパーペダル（自動・踏む・踏まない）。自動は、曲に演奏の記録のペダル rec があればそのとおりに、
  * なければ低音の変わるところで踏みかえる。同じ拍なら 離鍵・ペダル → 打鍵 の順。
  * 打鍵の v は自動のベロシティ（ハンマーの速さ [m/s]）: 曲の強弱の目安 × 楽譜の強弱 × 声部の強さ × 小さなばらつき。
+ * 曲に speed があれば、ベロシティをその曲線で速さにするだけで、ほかは掛けない。
  * 鍵盤の打鍵と同じ 0.3〜7 m/s（params.ts の VEL）に収める
  */
 export function playEvents(
@@ -318,7 +324,9 @@ export function playEvents(
     dy = dynamics(notes),
     ev: PlayEv[] = [];
   notes.forEach((x, i) => {
-    const v = Math.min(7, Math.max(0.3, vel * pc.lv * (dy?.[i] ?? 1) * vo[i] * (0.92 + 0.16 * r()))),
+    /* 乱数は speed のある曲でも引き、打つ時刻のゆらぎを同じにする */
+    const auto = vel * pc.lv * (dy?.[i] ?? 1) * vo[i] * (0.92 + 0.16 * r()),
+      v = Math.min(7, Math.max(0.3, pc.speed && x.v !== undefined ? pc.speed(x.v) : auto)),
       jit = (r() - 0.5) * 0.008;
     ev.push({ b: x.t, type: 'on', key: x.n, v, jit, i });
     ev.push({ b: x.t + x.d * 0.97, type: 'off', key: x.n });
