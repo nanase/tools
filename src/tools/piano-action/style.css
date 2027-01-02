@@ -1,7 +1,7 @@
 /* ピアノのアクションのページだけのスタイル（共通は src/styles/site.css） */
 
 /* パネルの並び。スマホは アクション → 整調 → 計算結果 → 音 → 式。PC は上にアクション（全幅）、左に整調、右に計算結果と音、その下に式（全幅） */
-.a-act{order:1}.a-reg{order:2}.a-out{order:3}.a-snd{order:4}.a-thy{order:5}
+.a-act{order:1}.pa-reg{order:2}.a-out{order:3}.a-snd{order:4}.a-thy{order:5}
 @media (--pc){
   .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"act act" "c1 c2" "thy thy"}
   .a-act{grid-area:act}
@@ -45,7 +45,7 @@
 /* 「解説」を入れたときも暗いまま（切り替えの共通の色 .tg[aria-pressed] より強くする） */
 .pa-fig .fnote .fnote-btn{background:rgb(10 15 24/.72);color:#eef3f6;box-shadow:none}
 /* 整調の行を指している間は、部品の名前を薄くして寸法線を目立たせる */
-.pa-ask .fnote-marks{opacity:.28}
+.pa-ask .fnote .fnote-mark{opacity:.28}
 /* 接触の名前と力の吹き出し */
 .a-tip{position:absolute;z-index:5;max-width:min(280px,90%);padding:7px 10px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);box-shadow:0 6px 18px rgb(0 0 0 / .18);font-size:12.5px;line-height:1.6;color:var(--ink-2);pointer-events:none}
 .a-tip b{display:block;color:var(--ink);font-size:13px}
@@ -73,6 +73,9 @@
   .pa-apart{flex-basis:100%;min-height:44px}
   .pa-tg{width:100%}
   .pa-tg .tg{flex:1;justify-content:center;min-height:44px;padding-inline:6px;white-space:nowrap}
+  /* 幅 320 では、選択肢を縦に折り返さず、項目名の下へ回す */
+  .pa-pair{flex-wrap:wrap}
+  .pa-pair .seg button{white-space:nowrap}
   .pa-ped{flex-basis:100%}
   .pa-ped .tg{flex:1;justify-content:center;gap:5px;min-height:44px;padding-inline:3px;font-size:12px;white-space:nowrap}
   /* 図のすぐ下に、鍵盤か段階の説明を置く */
@@ -108,7 +111,7 @@
   .pa-rgx .ptab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
 }
 @media (max-width:640px){
-  .a-reg .pn{font-size:12.5px;letter-spacing:-.04em;white-space:nowrap}
+  .pa-rgx .pn{font-size:12.5px;letter-spacing:-.04em;white-space:nowrap}
 }
 
 /* ---------- 段階の説明と数値 ---------- */
@@ -119,6 +122,7 @@
 .cap p{margin:0;padding:4px 12px 10px;font-size:13.5px;line-height:1.65;color:var(--ink-2)}
 .rd{display:flex;justify-content:space-between;margin:0;border-top:1px solid var(--line)}
 .rd>div{padding:8px 10px}
+@media (max-width:360px){.rd>div{padding-inline:6px}}
 .rd>div+div{border-left:1px solid var(--line)}
 .rd dt{font-size:11.5px;line-height:1.4;color:var(--ink-3);white-space:nowrap}
 .rd dd{margin:0;font:500 12px/1.3 var(--mono);color:var(--ink-3);white-space:nowrap}

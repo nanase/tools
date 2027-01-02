@@ -53,8 +53,6 @@ export class Steps {
     private readonly view: View,
     private readonly on: StepsEvents,
   ) {
-    /* 段階が変わるたびに説明の行数が変わり、下のパネルが動く。最も長い説明の高さを取っておく */
-    reserveHeight($('#cap-d'), Object.values(D));
     $('#frames').addEventListener('click', (e) => {
       const b = (e.target as Element).closest<HTMLElement>('.fr');
       if (!b) return;
@@ -78,6 +76,14 @@ export class Steps {
     });
     this.seeking();
     new ResizeObserver(() => requestAnimationFrame(() => this.marks())).observe(this.track);
+  }
+  /**
+   * 段階が変わるたびに説明の行数が変わり、下のパネルが動く。最も長い説明の高さを取っておく。
+   * 隠れている間は測れないので、表示を替えた直後に呼ぶ（測るのを ResizeObserver に任せると、通知の中で高さが変わり、
+   * window の error に「ResizeObserver loop completed with undelivered notifications」が出る）
+   */
+  reserve(): void {
+    reserveHeight($('#cap-d'), Object.values(D));
   }
   /** 打鍵の記録を替える。同じ名前の段階があればそこに留まる */
   load(R: Run): void {

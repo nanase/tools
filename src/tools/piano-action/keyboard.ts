@@ -1,4 +1,4 @@
-/** 画面の鍵盤（Keys.astro）。押した鍵・離した鍵を知らせ、選んでいる鍵とオクターブを保存する */
+/** 画面の鍵盤（Keys.astro）。押した鍵・離した鍵を伝え、選んでいる鍵とオクターブを保存する */
 import { KEY_HI, KEY_LO } from '@lib/acoustics/piano/strings';
 import { noteName } from '@lib/music/note';
 import { widthQuery } from '@lib/ui/breakpoints';

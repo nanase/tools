@@ -190,6 +190,7 @@ function syncMode(now = false): void {
     { preset } = view.cam;
   $('#m-steps').hidden = keys;
   $('#m-keys').hidden = !keys;
+  if (!keys) steps.reserve();
   $('#hk').hidden = !keys;
   controls.setMode(mode.value);
   stageName();
@@ -243,3 +244,19 @@ void view.start();
 request();
 /* 最初の打鍵で止まらないように、開いて少ししてから音のモデルを作っておく */
 setTimeout(() => sound.prepare(), 500);
+/*
+ * AudioContext を作ると画面が 0.1 秒ほど止まるので、弾く前（マウスが乗ったときとフォーカスが入ったとき）に済ませる。
+ * 音が出始めるのは、鍵を押して動かし直してから。指では乗ったときと押したときが同じなので、pressKey に任せる
+ */
+const early = new AbortController();
+for (const el of [$('#kb'), $('#top')])
+  for (const t of ['pointerenter', 'focusin'] as const)
+    el.addEventListener(
+      t,
+      (e) => {
+        if (e instanceof PointerEvent && e.pointerType === 'touch') return;
+        early.abort();
+        sound.wake(false);
+      },
+      { signal: early.signal },
+    );

@@ -620,10 +620,10 @@ const LIST = [
     c: '鍵盤楽器・打楽器',
     s: ['機械'],
     t: 'ピアノのアクション',
-    d: '鍵からハンマーまでの機構の動きをスローで追います',
+    d: 'アクションを 3D の図で動かして部品を観察します',
     ic: 'pa',
     r: ['piano', 'transmission', 'pendulum-clock', 'music-box'],
-    k: 'piano action grand 機構 アクション 鍵 key ハンマー hammer ウィッペン wippen whippen ジャック jack レペティション repetition lever ナックル knuckle レットオフ let-off escapement エスケープメント ダブルエスケープメント double escapement ドロップ drop バックチェック back check ダンパー damper キャプスタン capstan 整調 regulation 連打 repetition 打弦 多体 multibody 接触 contact スロー slow motion hirschkorn',
+    k: 'piano action grand 機構 アクション 鍵 key ハンマー hammer ウィッペン wippen whippen ジャック jack レペティション repetition lever ナックル knuckle レットオフ let-off escapement エスケープメント ダブルエスケープメント double escapement ドロップ drop バックチェック back check ダンパー damper キャプスタン capstan 整調 regulation 連打 repetition 打弦 多体 multibody 接触 contact スロー slow motion hirschkorn 3d 立体 分解 部品 ペダル pedal ソステヌート sostenuto フェルト felt 88鍵',
   },
   {
     id: 'music-box',
