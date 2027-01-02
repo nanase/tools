@@ -9,8 +9,8 @@ import { FakeAc, stubAudio } from './helpers/fake-audio';
 import { type Fake, fakeElement } from './helpers/fake-element';
 import { fakeDom } from './helpers/fake-page';
 
-/** 曲の選択がページへ知らせる操作 */
-const page = vi.hoisted(() => ({ piece: { changed: () => {}, playNew: () => {} } }));
+/** 曲の選択がページへ知らせる操作と、画面を隠したときの自動の一時停止 */
+const page = vi.hoisted(() => ({ piece: { changed: () => {}, playNew: () => {} }, pause: () => {} }));
 
 vi.mock('../src/lib/music/piece-player', async () => {
   const { pieceOf } = await import('../src/tools/piano/score');
@@ -31,7 +31,12 @@ vi.mock('../src/lib/music/piece-player', async () => {
     },
   };
 });
-vi.mock('../src/lib/music/auto-pause', async (orig) => ({ ...(await orig<object>()), autoPause: () => undefined }));
+vi.mock('../src/lib/music/auto-pause', async (orig) => ({
+  ...(await orig<object>()),
+  autoPause: (_: unknown, o: { pause: () => void }) => {
+    page.pause = o.pause;
+  },
+}));
 
 /** 曲の先頭の音にならない鍵（最低音） */
 const KEY = 21;
@@ -42,8 +47,8 @@ const struck = (strike: { mock: { calls: unknown[][] } }) =>
 /** たまった処理と、ms 後までのタイマーを済ませる */
 const wait = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
 
-/** 演奏の部分を作る。hold なら、返す release を呼ぶまで音の準備が終わらない */
-async function openPlay(hold = false) {
+/** 演奏の部分を作る。hold なら、返す release を呼ぶまで音の準備が終わらない。settled は計算と時計が落ち着くまでの待ち */
+async function openPlay(hold = false, settled: Promise<boolean> = Promise.resolve(false)) {
   const dom = fakeDom(),
     el = (s: string): Fake => dom.$(s),
     fakes = stubAudio();
@@ -81,6 +86,8 @@ async function openPlay(hold = false) {
     { createPlay } = await import('../src/tools/piano/play'),
     value = (v: string) => ({ value: v }),
     none = () => undefined;
+  /* 偽の Worker は返事をしない。返事を待つところは、音の準備がsettled が終わるまで続く */
+  vi.spyOn(PianoAudio.prototype, 'settle').mockImplementation(() => settled);
   const play = createPlay({
     S: { last: 60, lastV: null, held: new Set() },
     V: { vel: 2.5, tempo: 100 },
@@ -203,5 +210,89 @@ describe('ピアノの曲の準備を待つ間の操作', () => {
     await wait();
     expect(p.play.playing()).toBe(false);
     expect(struck(strike)).toEqual([KEY]);
+  });
+});
+
+describe('ピアノの計算と音の時計が落ち着くまでの待ち', () => {
+  /** 準備が終わらないまま曲を弾き始めたところ。頼んだ打鍵の時刻の列と、準備を終える口 */
+  async function start() {
+    let settle = (_: boolean) => {};
+    const p = await openPlay(false, new Promise((r) => (settle = r))),
+      { PianoAudio } = await import('../src/lib/acoustics/piano/audio'),
+      strike = vi.spyOn(PianoAudio.prototype, 'strike').mockResolvedValue({} as never);
+    let now = 0;
+    vi.spyOn(PianoAudio.prototype, 'now').mockImplementation(() => now);
+    await p.click();
+    return {
+      ...p,
+      settle,
+      at: () => strike.mock.calls.map((c) => c[5] as number),
+      /** 音の時計とタイマーを s 秒進める */
+      pass: async (s: number) => {
+        for (let i = 0; i < Math.round(s / 0.04); i++) {
+          now += 0.04;
+          await wait(40);
+        }
+      },
+    };
+  }
+
+  it('待つ間は打鍵を頼まず、終わってから時計を始める（待った分の打鍵をまとめて頼まない）', async () => {
+    const p = await start();
+    await p.pass(3);
+    expect(p.at()).toEqual([]);
+    expect(p.play.playing()).toBe(false);
+    p.settle(false);
+    await wait();
+    expect(p.play.playing()).toBe(true);
+    await p.pass(1);
+    const at = p.at();
+    expect(at.length).toBeGreaterThan(3);
+    /* 初めの打鍵は、準備が終わった 3 秒より後 */
+    expect(at[0]).toBeGreaterThan(3.2);
+    /* 前奏曲の分散和音は等間隔（揺らぎは小さい） */
+    const gaps = at.slice(1).map((t, i) => t - at[i]);
+    for (const g of gaps) expect(Math.abs(g - gaps[0])).toBeLessThan(0.03);
+  });
+
+  it('時計がすぐ落ち着いたら、鳴り始めるまでの待ちを短くする', async () => {
+    const p = await start();
+    p.settle(true);
+    await wait();
+    expect(p.at()[0]).toBeGreaterThan(0.1);
+    expect(p.at()[0]).toBeLessThan(0.2);
+  });
+
+  it('待つ間に画面を隠すか音を止められたら、始めない', async () => {
+    const p = await start();
+    page.pause();
+    p.settle(true);
+    await p.pass(1);
+    expect(p.play.playing()).toBe(false);
+    await p.click();
+    await wait();
+    expect(p.play.playing()).toBe(true);
+  });
+
+  it('待つ間に位置を動かしたら、動かした先の打鍵を用意し直す', async () => {
+    const p = await start(),
+      { PianoAudio } = await import('../src/lib/acoustics/piano/audio'),
+      settle = vi.mocked(PianoAudio.prototype.settle),
+      keys = (i: number) => settle.mock.calls[i][0].map((b) => b.key);
+    await p.toEnd();
+    p.settle(true);
+    await wait();
+    expect(settle.mock.calls.map((c) => c[1] ?? false)).toEqual([false, true]);
+    expect(keys(1)).not.toEqual(keys(0));
+    expect(p.play.playing()).toBe(true);
+  });
+
+  it('待つ間に押し直したら、始めない', async () => {
+    const p = await start();
+    await p.click();
+    p.settle(true);
+    await p.pass(1);
+    expect(p.play.playing()).toBe(false);
+    expect(p.at()).toEqual([]);
   });
 });

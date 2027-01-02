@@ -225,6 +225,8 @@ const openPiano: Open = async () => {
     { createPlay } = await import('../src/tools/piano/play'),
     value = (v: string) => ({ value: v }),
     none = () => undefined;
+  /* 偽の Worker は返事をしない。返事を待つところは、音の準備が終わったことにする */
+  vi.spyOn(PianoAudio.prototype, 'settle').mockResolvedValue(false);
   vi.spyOn(PianoAudio.prototype, 'strike').mockImplementation(async (k: number) => {
     notes.push(k);
     return {} as never;

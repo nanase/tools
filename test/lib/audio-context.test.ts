@@ -401,3 +401,18 @@ describe('音の再開を待つ間の押し直し', () => {
     expect(log).toEqual([]);
   });
 });
+
+describe('ワークレットのファイルの先読み（prefetch）', () => {
+  it('AudioContext を作らずにファイルだけを読み、失敗しても ready() は読み込み直す', async () => {
+    const get = vi.fn(() => Promise.reject(new Error('net')));
+    vi.stubGlobal('fetch', get);
+    const h = new WorkletHost({ url: 'w.js', build: () => true });
+    h.prefetch();
+    await Promise.resolve();
+    expect(get).toHaveBeenCalledExactlyOnceWith('w.js');
+    expect(log).toEqual([]);
+    expect(await h.ready()).toBe(true);
+    h.prefetch();
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+});

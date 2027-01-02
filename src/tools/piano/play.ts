@@ -5,6 +5,7 @@
 
 import type { PianoAudio } from '@lib/acoustics/piano/audio';
 import { NO_DAMPER } from '@lib/acoustics/piano/model';
+import type { Blow } from '@lib/acoustics/piano/rig';
 import { KEY_HI, KEY_LO, KEYS } from '@lib/acoustics/piano/strings';
 import { autoPause } from '@lib/music/auto-pause';
 import { barStarts } from '@lib/music/bars';
@@ -225,16 +226,24 @@ export function createPlay(c: PlayCtx) {
     if (!pc) return;
     const d = await noteCache.get(pc);
     if (player.revision !== rev) return;
-    if (d) transport.setLine(lineOf(pc, d));
-    else sndMsg('曲を読み込めませんでした。');
+    if (d) {
+      transport.setLine(lineOf(pc, d));
+      audio.prime(firstBlows(pc, d));
+    } else sndMsg('曲を読み込めませんでした。');
   }
   function syncPlay(): void {
     transport.sync();
   }
   /** 音の準備と曲の読み込みを待っている弾き始め */
   const gate = new StartGate();
+  interface Loaded {
+    pc: Piece;
+    data: PieceData;
+    /** 音の準備の間に時計がすぐ落ち着いて、鳴り始めるまでの待ちを短くしてよいか */
+    quick: boolean;
+  }
   /** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null。弾き始めを中止したら（live が false）、知らせずに null */
-  async function loadPiece(live: () => boolean): Promise<{ pc: Piece; data: PieceData } | null> {
+  async function loadPiece(live: () => boolean): Promise<Loaded | null> {
     const ok = await audio.ready();
     if (!live()) return null;
     if (!ok) {
@@ -253,8 +262,28 @@ export function createPlay(c: PlayCtx) {
       sndMsg('曲を読み込めませんでした。');
       return null;
     }
-    return { pc, data };
+    let at = transport.at,
+      quick = await audio.settle(firstBlows(pc, data));
+    /* 待つ間に位置を動かしたら、動かした先の打鍵も用意する */
+    while (live() && at !== transport.at) {
+      at = transport.at;
+      quick = await audio.settle(firstBlows(pc, data), true);
+    }
+    return live() ? { pc, data, quick } : null;
   }
+  /** 今の位置から弾くときの、初めのいくつかの打鍵（音の準備で、先に計算しておく） */
+  function firstBlows(pc: Piece, data: PieceData): Blow[] {
+    return eventsFrom(playEvents(pc, data.notes, VEL.v, ped.value, data.pedal), transport.at)
+      .ev.filter((e) => e.type === 'on')
+      .slice(0, PRIME)
+      .map((e) => ({ key: e.key, ...blowOf(e), free: new Uint8Array(KEYS) }));
+  }
+  /** 曲の打鍵の、鍵のほかの指定 */
+  const blowOf = (e: { v: number }) => ({
+    v: qv(pv.value === 'fix' ? V.vel : e.v),
+    soft: softOn(),
+    thump: Number(thump.value),
+  });
   /**
    * 演奏の位置の拍から演奏する。待つ間の操作は弾き始めたあとの同じ操作と同じにする: 押し直しと曲やパートの
    * 選び直しは中止し、位置を動かしたら動かした先から弾く（手で打つ鍵は、演奏中も曲を止めないので中止しない）
@@ -264,7 +293,7 @@ export function createPlay(c: PlayCtx) {
     const loaded = await gate.start(loadPiece);
     /* 曲を読み込む間に計算の Worker が壊れたら、始めない（メッセージは onBroken が出している） */
     if (!loaded || PL || audio.broken) return;
-    const { pc, data } = loaded,
+    const { pc, data, quick } = loaded,
       b0 = transport.at;
     /* 鍵盤で押している鍵とペダルを離す */
     for (const k of S.held) lift(k);
@@ -280,7 +309,7 @@ export function createPlay(c: PlayCtx) {
         tauOf: (b) => tm.tau(b),
         tau0: tm.tau(b0),
         now,
-        lead: 0.25,
+        lead: quick ? LEAD_QUICK : LEAD,
         ahead: AHEAD,
         spb: spbOf(pc),
         jit: (e) => (e.type === 'on' ? e.jit : 0),
@@ -339,8 +368,14 @@ export function createPlay(c: PlayCtx) {
   /** 時刻 t（表示の時計の秒）に表示を変える（止めたあとの、予約済みの表示は捨てる） */
   const later = (p: Play, t: number, fn: () => void) =>
     setTimeout(() => PL === p && fn(), Math.max(0, (t - nowS()) * 1000));
-  /** 先に予約する時間 [s] */
-  const AHEAD = 0.5;
+  /**
+   * 鳴り始めるまでの待ち [s]（LEAD_QUICK は、準備で時計を見ていた時間の分だけ短い）・先に予約する時間 [s]・
+   * 弾き始める前に計算しておく打鍵の数
+   */
+  const LEAD = 0.25,
+    LEAD_QUICK = 0.15,
+    AHEAD = 0.5,
+    PRIME = 8;
   function tick(): void {
     const p = PL;
     if (!p) return;
@@ -368,16 +403,16 @@ export function createPlay(c: PlayCtx) {
         p.lastOn.set(e.key, at);
         const free = freeOf(new Set(p.held.keys()), p.pedal, at),
           key = e.key,
-          v = qv(pv.value === 'fix' ? V.vel : e.v);
+          { v, soft, thump } = blowOf(e);
         strikes.add(key, at, an);
-        void audio.strike(key, v, softOn(), Number(thump.value), free, at).then((view) => {
+        void audio.strike(key, v, soft, thump, free, at).then((view) => {
           if (PL !== p) return;
           keys.set(key, { view, t0: tp, v, damp: Infinity, sd: sdOf(key) });
         });
         later(p, tp, () => keys.setDown(key, true));
       }
     });
-    /* 鳴り始める前（予約の 0.25 秒）は、弾き始める位置に置く */
+    /* 鳴り始める前（弾き始めの待ちの間）は、弾き始める位置に置く */
     const beat = beatOf(p, an);
     transport.setPos(Math.min(beat, p.last));
     if (p.clock.done && beat > p.last + 3) {
@@ -425,7 +460,7 @@ export function createPlay(c: PlayCtx) {
       p = PL && PL.piece === pc ? PL : null;
     let beat: number, sec: (b: number) => number;
     if (p) {
-      /* 鳴り始める前（予約の 0.25 秒）は、その分だけ先にずらす */
+      /* 鳴り始める前（弾き始めの待ちの間）は、その分だけ先にずらす */
       const an = audio.now() ?? p.clock.at0,
         wait = Math.max(0, p.clock.at0 - an);
       beat = beatOf(p, an);
@@ -447,7 +482,14 @@ export function createPlay(c: PlayCtx) {
     pause: pausePiece,
     tempo: () => V.tempo,
   });
-  autoPause(audio, { pause: () => transport.pause(), hidden: tick });
+  autoPause(audio, {
+    pause: () => {
+      /* 弾き始めを待つ間に画面を隠したか、音を止められたら、始めない（戻った後に急に鳴り始めないように） */
+      gate.cancel();
+      transport.pause();
+    },
+    hidden: tick,
+  });
   /* 計算の Worker が壊れたら、曲をやめて知らせる */
   audio.onBroken = () => {
     if (PL) {
