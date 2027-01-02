@@ -1,6 +1,7 @@
 /** 「ノック」の場面: ペンの断面、カムの拡大図、展開図 */
 import { fitContext, pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { watchGLLoss } from '@lib/gfx/context-loss';
+import { glFailText } from '@lib/gfx/gl';
 import { $ } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { Cam, DEEP } from './cam';
@@ -9,7 +10,6 @@ import { type Box, Eye, KnockGL } from './knock-gl';
 import { CX } from './knock-mesh';
 import { drawNames, drawUnrolled } from './knock-over';
 
-const NO_GL = 'WebGL2 を使えないため、3D の図を表示できません。';
 /** 見る向きを左右に変えられる範囲 [rad] */
 const YAW = { min: -0.8, max: 0.9 } as const;
 /** 左右のドラッグ 1 px で変わる向き */
@@ -58,7 +58,7 @@ export class KnockScene {
       this.gl = new KnockGL(this.glEl);
     } catch (e) {
       this.dropGL();
-      watch.fail(e, NO_GL);
+      watch.fail(e, glFailText(e, '3D の図'));
       return;
     }
     this.gl.load().then(
@@ -68,7 +68,7 @@ export class KnockScene {
       },
       (e: unknown) => {
         this.dropGL();
-        watch.fail(e, NO_GL);
+        watch.fail(e, glFailText(e, '3D の図'));
       },
     );
   }

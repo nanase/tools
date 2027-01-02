@@ -1,6 +1,6 @@
 import { Rig } from '@lib/circuit/board/rig';
 import { W as world } from '@lib/circuit/board/view';
-import { isUnsupportedGL } from '@lib/gfx/gl';
+import { glFailText } from '@lib/gfx/gl';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setHtml, setText } from '@lib/ui/dom';
@@ -46,12 +46,7 @@ const rig = new Rig(fig, plan([], { w: 400, h: 300, slim: true, build: false, wa
     fail('');
   },
   lost: () => fig.classList.add('cb-wait'),
-  fail: (e) =>
-    fail(
-      isUnsupportedGL(e)
-        ? 'このブラウザでは WebGL2 を使えないため、回路図を表示できません。'
-        : '回路図を準備できませんでした。ページを再読み込みしてください。',
-    ),
+  fail: (e) => fail(glFailText(e, '回路図')),
 });
 function fail(s: string): void {
   setText('#ohm-fail', s);

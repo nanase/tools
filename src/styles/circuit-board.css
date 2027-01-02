@@ -1,6 +1,8 @@
 /* 立体の回路図（components/CircuitBoard.astro・lib/circuit/board/）。基板・部品・文字の色はテーマで変えない。大きさはページで決める */
 .cb-rig{position:relative;overflow:hidden;background:var(--inset)}
-.cb-wait{background:#1c3a5e}
+.cb-wait,.cb-nogl{background:#1c3a5e}
+/* 立体を描けないとき。メッセージだけを残し、視点の操作は出さない */
+.cb-nogl>:is(.cb-gl,.cb-txt,.cb-hits,.cb-hint,.cb-vb){visibility:hidden}
 .cb-rig>canvas,.cb-hits{position:absolute;inset:0;width:100%;height:100%}
 .cb-rig>canvas{pointer-events:none}
 .cb-hits[tabindex]{touch-action:none;cursor:grab}

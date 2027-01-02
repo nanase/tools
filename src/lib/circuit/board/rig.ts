@@ -35,6 +35,8 @@ export class Rig {
   private stamp = -1;
   /** 画面の中にあるか */
   private seen = true;
+  /** 立体を描けないと分かったか。図に重ねる絵のうち、立体を指すものを出さないのに使う */
+  failed = false;
 
   /** box の中身は components/CircuitBoard.astro が出す */
   constructor(box: HTMLElement, frame: Frame, on: RigOptions) {
@@ -55,11 +57,14 @@ export class Rig {
       this.stage.init().then(
         (ok) => {
           if (!ok) return;
-          box.classList.remove('cb-wait');
+          this.failed = false;
+          box.classList.remove('cb-wait', 'cb-nogl');
           on.ready();
         },
         (e) => {
+          this.failed = true;
           box.classList.remove('cb-wait');
+          box.classList.add('cb-nogl');
           on.fail(e);
         },
       );

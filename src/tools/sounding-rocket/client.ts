@@ -1,5 +1,6 @@
 /** 小型ロケットのページのエントリポイント: 条件 → 飛行の計算（calc.ts）→ 時刻ごとに映像・計器・音を出す */
 import { watchGLLoss } from '@lib/gfx/context-loss';
+import { glFailText } from '@lib/gfx/gl';
 import { initToolPage } from '@lib/page/tool-page';
 import { widthQuery } from '@lib/ui/breakpoints';
 import { initTips } from '@lib/ui/bubble';
@@ -503,7 +504,7 @@ async function boot(): Promise<void> {
       stage = await Stage.make(cv, pics);
       if (guard.lost) stage = null;
     } catch (e) {
-      guard.fail(e, 'この環境では 3D の映像を表示できません。');
+      guard.fail(e, glFailText(e, '3D の映像'));
     }
   } catch (e) {
     guard.fail(e, '地面の画像を読み込めませんでした。ページを再読み込みしてください。');

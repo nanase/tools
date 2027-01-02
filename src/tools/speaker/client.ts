@@ -1,5 +1,6 @@
 /** スピーカのページのエントリポイント: 選んだ箱・見え方・電流と、鳴っている音 → 立体図・グラフ */
 import { watchGLLoss } from '@lib/gfx/context-loss';
+import { glFailText } from '@lib/gfx/gl';
 import { initToolPage } from '@lib/page/tool-page';
 import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
@@ -211,5 +212,5 @@ theater.init().then(
     drawable = true;
     $('#spk-busy').hidden = true;
   },
-  (e: unknown) => gl.fail(e, '立体図を準備できませんでした。音とグラフは使えます。'),
+  (e: unknown) => gl.fail(e, glFailText(e, '立体図', '音とグラフは使えます。')),
 );
