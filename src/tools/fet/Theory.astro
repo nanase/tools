@@ -59,7 +59,7 @@ const REFS: readonly RefItem[] = [
 <h3>線形領域と飽和領域</h3>
 <p>ドレイン・ソース間の電圧 <math><msub><mi>V</mi><mi>DS</mi></msub></math> が <math><mrow><msub><mi>V</mi><mi>GS</mi></msub><mo>−</mo><msub><mi>V</mi><mi>th</mi></msub></mrow></math> より低い範囲を線形領域、高い範囲を飽和領域といいます。ドレイン電流 <math><msub><mi>I</mi><mi>D</mi></msub></math> は、それぞれ次の式で表せます<Cite n={1} />。</p>
 <div class="eqs">
-  <math display="block"><mrow><mtext>線形領域：</mtext><msub><mi>I</mi><mi>D</mi></msub><mo>=</mo><mi>K</mi><mrow><mo>{'{'}</mo><mo>(</mo><msub><mi>V</mi><mi>GS</mi></msub><mo>−</mo><msub><mi>V</mi><mi>th</mi></msub><mo>)</mo><msub><mi>V</mi><mi>DS</mi></msub><mo>−</mo><mfrac><msubsup><mi>V</mi><mi>DS</mi><mn>2</mn></msubsup><mn>2</mn></mfrac><mo>{'}'}</mo></mrow></mrow></math>
+  <math display="block"><mrow><mtext>線形領域：</mtext><msub><mi>I</mi><mi>D</mi></msub><mo>=</mo><mi>K</mi><mrow><mo>[</mo><mo>(</mo><msub><mi>V</mi><mi>GS</mi></msub><mo>−</mo><msub><mi>V</mi><mi>th</mi></msub><mo>)</mo><msub><mi>V</mi><mi>DS</mi></msub><mo>−</mo><mfrac><msubsup><mi>V</mi><mi>DS</mi><mn>2</mn></msubsup><mn>2</mn></mfrac><mo>]</mo></mrow></mrow></math>
   <math display="block"><mrow><mtext>飽和領域：</mtext><msub><mi>I</mi><mi>D</mi></msub><mo>=</mo><mfrac><mi>K</mi><mn>2</mn></mfrac><msup><mrow><mo>(</mo><msub><mi>V</mi><mi>GS</mi></msub><mo>−</mo><msub><mi>V</mi><mi>th</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mrow></math>
 </div>
 <p><math><mi>K</mi></math> は、チャネルの幅と長さ、電子の動きやすさ、酸化膜の静電容量で決まる係数です。飽和領域の式には <math><msub><mi>V</mi><mi>DS</mi></msub></math> がなく、ドレイン電流はゲート電圧で決まります。ドレインの近くではゲートと半導体の間の電圧がしきい値電圧より低くなり、チャネルが途切れます。この状態をピンチオフといいます。</p>
@@ -93,7 +93,7 @@ const REFS: readonly RefItem[] = [
 
 <h3>縦型の構造と寄生ダイオード</h3>
 <p>単体の FET の多くは、ソースをチップの表面、ドレインを裏面に置いた縦型です。大きな電流を流しやすく、高い電圧にも耐えられます。溝にゲートを埋め込んだトレンチ型は、チャネルを高い密度で並べられるので、オン抵抗を下げられます<Cite n={2} />。</p>
-<p>ソースと p 型の層は、チップの表面でつながっています。このため、p 型の層と n 型のドレインの間に寄生ダイオードができます<Cite n={2} />。n チャネルではソースからドレインへ、p チャネルではドレインからソースへ、ゲート電圧に関係なく電流が流れます。</p>
+<p>ソースと p 型の層は、チップの表面でつながっています。このため、p 型の層と n 型のドレインの間に寄生ダイオードができます<Cite n={2} />。n チャネルではソースからドレインへ、p チャネルではドレインからソースへ電圧がかかると、ゲート電圧に関係なく電流が流れます。</p>
 <p>「電池の逆接続保護」では、p チャネルのドレインを電池側、ソースを機器側につなぎます。電池の向きが正しいと、初めに寄生ダイオードを通って電流が流れ、続いて FET がオンになって電圧降下が小さくなります。逆向きでは、FET も寄生ダイオードもオフになります<Cite n={5} />。この回路がない機器に電池を逆向きに入れると、部品の故障や発熱の原因になります。</p>
 
 <h3>接合型（JFET）</h3>
