@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import type { V3 } from '../src/lib/gfx/rods';
 import { Cell } from '../src/tools/oled/cell';
 import { BUILT_IN, device, drive, solve } from '../src/tools/oled/device';
-import { lengthOf, roundLength } from '../src/tools/oled/draw';
 import { Hop } from '../src/tools/oled/hop';
 import { measure } from '../src/tools/oled/measure';
 import {
@@ -280,10 +279,6 @@ describe('解説と目盛り', () => {
   it('カラーフィルターの解説は、テレビの白以外の副画素だけにある', () => {
     const has = (kind: Kind, k: Lamp): boolean => notesFor(kind, 2, false, k).some((n) => n.id === 'filter');
     expect([has('phone', 'r'), has('tv', 'r'), has('tv', 'w')]).toEqual([false, true, false]);
-  });
-  it('長さを読みやすい単位で書く', () => {
-    expect([12, 1.5, 0.05, 2e-5].map(lengthOf)).toEqual(['1.2 cm', '1.5 mm', '50 µm', '20 nm']);
-    expect(roundLength(0.1, 120)).toBe(10);
   });
   it('しくみの見出しは重ならない', () => {
     expect(new Set(STEPS.map((s) => s.h)).size).toBe(STEPS.length);

@@ -3,9 +3,10 @@
  * 色は上の図と同じで、青い玉が電子、橙の輪が正孔。配色の設定に関わらず暗い。
  * 止まっているときは完成した絵で、図を押すと初めから順に進む
  */
+import { line } from '@lib/gfx/figure-marks';
 import { mix, smooth } from '@lib/num/mix';
 import { type HowFig, mountHowAnim } from '@lib/ui/how-anim';
-import { ball, css, fill, type G, glow, line, photon, ring } from './draw';
+import { ball, css, fill, type G, glow, photon, ring } from './draw';
 import { LIGHT, type P2, type RGB } from './pixel';
 
 const [W, H] = [172, 104];

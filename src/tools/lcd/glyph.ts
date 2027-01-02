@@ -1,4 +1,4 @@
-/** 図に重ねる振動の矢印と、板の名前 */
+/** 図に重ねる振動の矢印 */
 import type { E4 } from './light';
 /** 立体の点を図の点へ移すもの */
 export interface Projector {
@@ -61,23 +61,4 @@ export function swing(
   };
   line(5.5, 'rgb(8 11 15/.75)');
   line(2.4, color);
-}
-export function text(
-  g: CanvasRenderingContext2D,
-  s: string,
-  x: number,
-  y: number,
-  size = 12.5,
-  al: CanvasTextAlign = 'center',
-  c = '#e6e8e4',
-): void {
-  g.font = `600 ${size}px ${getComputedStyle(document.body).fontFamily}`;
-  g.textAlign = al;
-  g.textBaseline = 'middle';
-  g.lineJoin = 'round';
-  g.strokeStyle = 'rgb(8 11 15/.86)';
-  g.lineWidth = 4;
-  g.strokeText(s, x, y);
-  g.fillStyle = c;
-  g.fillText(s, x, y);
 }

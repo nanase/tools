@@ -6,7 +6,6 @@ import { AXES, fix, pass, pct, ray, rgb, stokes, tones } from '../src/tools/lcd/
 import { ATOMS, GROUP, Swarm } from '../src/tools/lcd/mol';
 import { STEPS } from '../src/tools/lcd/steps';
 import { FILMS, MOLECULE, WORDS } from '../src/tools/lcd/words';
-import { lengthOf } from '../src/tools/lcd/zoom-marks';
 
 const FRONT = ray(0, 0);
 const cell = (m: Mode, v: number, t = 0.3): Cell => {
@@ -117,20 +116,6 @@ describe('光', () => {
       expect([row.length, row[0]]).toEqual([65, 0]);
       expect(Math.max(...row)).toBeLessThanOrEqual(1);
     }
-  });
-});
-
-describe('拡大', () => {
-  it('長さを読みやすい単位で書く', () => {
-    expect([50, 10, 5, 1, 0.05, 0.001, 5e-7].map(lengthOf)).toEqual([
-      '5 cm',
-      '1 cm',
-      '5 mm',
-      '1 mm',
-      '50 µm',
-      '1 µm',
-      '0.5 nm',
-    ]);
   });
 });
 

@@ -1,4 +1,4 @@
-/** 図に重ねる線・文字・光の粒 */
+/** 図に重ねる面・光・電子と正孔。線・文字・長さの目盛りは lib/gfx/figure-marks.ts にある */
 import type { P2 } from './pixel';
 
 export type G = CanvasRenderingContext2D;
@@ -9,28 +9,6 @@ export const HO = '#ffb36b';
 /** 線形の色を CSS の色にする */
 export const css = (c: readonly number[], a = 1): string =>
   `rgb(${c.map((v) => Math.round(255 * Math.min(1, Math.max(0, v)) ** (1 / 2.2))).join(' ')} / ${a})`;
-
-let sans = '';
-export function text(
-  g: G,
-  s: string,
-  x: number,
-  y: number,
-  size = 12.5,
-  align: CanvasTextAlign = 'center',
-  color = '#e6e8e4',
-): void {
-  sans ||= getComputedStyle(document.body).fontFamily;
-  g.font = `600 ${size}px ${sans}`;
-  g.textAlign = align;
-  g.textBaseline = 'middle';
-  g.lineJoin = 'round';
-  g.strokeStyle = 'rgb(8 11 15/.86)';
-  g.lineWidth = 4;
-  g.strokeText(s, x, y);
-  g.fillStyle = color;
-  g.fillText(s, x, y);
-}
 
 /** 多角形を塗る。line を渡すと縁も描く */
 export function fill(g: G, p: readonly P2[], c: string | CanvasGradient, line?: string, width = 1.2): void {
@@ -44,15 +22,6 @@ export function fill(g: G, p: readonly P2[], c: string | CanvasGradient, line?: 
   g.strokeStyle = line;
   g.lineWidth = width;
   g.stroke();
-}
-export function line(g: G, p: readonly P2[], color: string, width: number, dash: readonly number[] = []): void {
-  g.strokeStyle = color;
-  g.lineWidth = width;
-  g.setLineDash([...dash]);
-  g.beginPath();
-  for (const q of p) g.lineTo(...q);
-  g.stroke();
-  g.setLineDash([]);
 }
 
 /** ぼやけた光 */
@@ -154,32 +123,4 @@ export function photon(
   g.arc(x, y, 2.1 * k, 0, 7);
   g.fill();
   g.restore();
-}
-
-/** 長さ [mm] を読みやすい単位で書く */
-export function lengthOf(mm: number): string {
-  const [k, u] =
-    mm >= 1000 ? [1e-3, 'm'] : mm >= 10 ? [0.1, 'cm'] : mm >= 1 ? [1, 'mm'] : mm >= 1e-3 ? [1e3, 'µm'] : [1e6, 'nm'];
-  return `${Number((mm * k).toPrecision(2))} ${u}`;
-}
-/** max [px] 以内に収まる、切りのよい長さ [mm]。mm は 1 px の長さ */
-export function roundLength(mm: number, max: number): number {
-  const L = mm * max;
-  const e = 10 ** Math.floor(Math.log10(L));
-  return [5, 2].map((k) => k * e).find((v) => v <= L) ?? e;
-}
-/** 左下の長さの目盛り。mm は 1 px の長さ */
-export function bar(g: G, mm: number, x: number, y: number, max = 120): void {
-  const v = roundLength(mm, max);
-  const px = v / mm;
-  const p: P2[] = [
-    [x, y - 6],
-    [x, y],
-    [x + px, y],
-    [x + px, y - 6],
-  ];
-  g.lineJoin = 'miter';
-  line(g, p, 'rgb(8 11 15/.8)', 4.5);
-  line(g, p, '#fff', 1.8);
-  text(g, lengthOf(v), x + px / 2, y - 13);
 }
