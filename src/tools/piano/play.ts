@@ -5,7 +5,7 @@
 
 import type { PianoAudio } from '@lib/acoustics/piano/audio';
 import { NO_DAMPER } from '@lib/acoustics/piano/model';
-import { DAMPER_WAIT, KEY_HI, KEY_LO, KEYS } from '@lib/acoustics/piano/strings';
+import { KEY_HI, KEY_LO, KEYS } from '@lib/acoustics/piano/strings';
 import { autoPause } from '@lib/music/auto-pause';
 import { barStarts } from '@lib/music/bars';
 import { NO_PART } from '@lib/music/midi-file-box';
@@ -23,6 +23,7 @@ import { pedalSpans, type RollNote, type RollView, rollWindow } from './kbview';
 import type { Keys } from './keys';
 import { VEL } from './params';
 import { eventsFrom, type Piece, type PieceData, type PlayEv, pieceOf, playEvents, TempoMap, tempoOf } from './score';
+import { Strikes } from './strikes';
 
 /** 演奏が読むページの状態と、ほかの部分の操作（client.ts が渡す） */
 export interface PlayCtx {
@@ -72,18 +73,15 @@ export function createPlay(c: PlayCtx) {
   /* ---------- 打鍵（鍵盤） ---------- */
   const NO_SOUND = '音を出せませんでした。';
   const sndMsg = (s: string) => txt('#snd-msg', s);
-  /** 鍵ごとの、最後に打った時刻（AudioContext の時刻） */
-  const struck = new Float64Array(KEYS).fill(-Infinity);
+  const strikes = new Strikes();
   /**
    * 時刻 at に、鍵ごとにダンパーが上がっているか（held は押している鍵、pedal はペダル）。打ってすぐ離した鍵は、
    * ダンパーが下りるまで上がっている（engine.ts の release）
    */
   function freeOf(held: Set<number>, pedal: boolean, at: number): Uint8Array {
-    const f = new Uint8Array(KEYS);
-    for (let k = KEY_LO; k <= KEY_HI; k++) {
-      const t = at - struck[k - KEY_LO];
-      f[k - KEY_LO] = +(pedal || held.has(k) || k >= NO_DAMPER || (t >= 0 && t < DAMPER_WAIT));
-    }
+    const f = new Uint8Array(KEYS),
+      wait = strikes.waiting(at);
+    for (let k = KEY_LO; k <= KEY_HI; k++) f[k - KEY_LO] = +(pedal || held.has(k) || k >= NO_DAMPER || wait.has(k));
     return f;
   }
   function syncPedal(): void {
@@ -122,7 +120,7 @@ export function createPlay(c: PlayCtx) {
       t = nowS(),
       v = qv(vel ?? V.vel),
       view = audio.strike(k, v, softOn(), Number(thump.value), free);
-    struck[k - KEY_LO] = an;
+    strikes.add(k, an, an);
     if (gone) audio.release(k);
     S.lastV = midi ? v : null;
     txt('#kb-live', noteName(k));
@@ -174,6 +172,7 @@ export function createPlay(c: PlayCtx) {
   /* 消音: 鳴っている弦をすべて止める。演奏は続け、止めたときに消えた先の予約は、今から先のイベントとして予約し直す */
   $('#muteBtn').addEventListener('click', () => {
     audio.stop(0.06);
+    strikes.clear();
     const t = nowS();
     for (const k of keys.sounding()) keys.dampAt(k, t, 40);
     const p = PL,
@@ -308,6 +307,7 @@ export function createPlay(c: PlayCtx) {
     clearInterval(PL.timer);
     PL = null;
     audio.stop(0.08);
+    strikes.clear();
     keys.clear();
     keys.upAll();
     keys.setPedal(false);
@@ -325,6 +325,7 @@ export function createPlay(c: PlayCtx) {
     clearInterval(p.timer);
     PL = null;
     audio.pause();
+    strikes.cancel(audio.now() ?? 0);
     keys.clearPending();
     keys.upAll();
     keys.setPedal(false);
@@ -368,7 +369,7 @@ export function createPlay(c: PlayCtx) {
         const free = freeOf(new Set(p.held.keys()), p.pedal, at),
           key = e.key,
           v = qv(pv.value === 'fix' ? V.vel : e.v);
-        struck[key - KEY_LO] = at;
+        strikes.add(key, at, an);
         void audio.strike(key, v, softOn(), Number(thump.value), free, at).then((view) => {
           if (PL !== p) return;
           keys.set(key, { view, t0: tp, v, damp: Infinity, sd: sdOf(key) });
