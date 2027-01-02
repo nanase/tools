@@ -1,4 +1,4 @@
-/** ARP のページ: 送信の段、2 つのテーブル、有効期間、もしもの場面、説明の文 */
+/** ARP のページ: 送信の段、2 つのテーブル、有効期間、もしもの場面、説明の文、表示、図 */
 import { describe, expect, it } from 'vitest';
 import {
   BCAST,
@@ -18,6 +18,10 @@ import {
   World,
   ZERO,
 } from '../src/tools/arp/core';
+import { moving } from '../src/tools/arp/figure';
+import { houseSvg, NARROW, WIDE } from '../src/tools/arp/house';
+import { STEPS } from '../src/tools/arp/how';
+import { arpTable, frameRows, swTable } from '../src/tools/arp/panels';
 
 const kinds = (p: Plan): string => p.steps.map((s) => s.k).join(' ');
 const secs = (p: Plan): number => Math.round(p.steps.reduce((a, s) => a + s.dur, 0) * 10) / 10;
@@ -218,5 +222,106 @@ describe('説明の文', () => {
 
   it('句読点の隣には空白を入れない', () => {
     expect(jp`${'NAS'}、${'Web サーバ'}。${'NAS'}`).toBe('NAS、Web サーバ。NAS');
+  });
+});
+
+describe('図の横の表示', () => {
+  const w = scene('normal'),
+    p = w.send('pc', 'web'),
+    /** 項目の名前の並び */
+    names = (k: string | undefined, all: boolean): string[] =>
+      [...frameRows(k ? frame(p, k) : undefined, w, all).matchAll(/<dt>(.*?)<\/dt>/g)].map((m) => m[1]);
+
+  it('主な項目は 2 つで、リプライは答えになる送信元を出す', () => {
+    expect(names('req', false)).toEqual(['宛先 MAC', '調べる IP']);
+    expect(names('rep', false)).toEqual(['送信元 IP', '送信元 MAC']);
+    expect(names('data', false)).toEqual(['宛先 MAC', '宛先 IP']);
+    expect(names(undefined, true)).toHaveLength(2);
+  });
+
+  it('すべての項目は ARP で 7 つ、データで 5 つ', () => {
+    expect([names('req', true).length, names('rep', true).length, names('data', true).length]).toEqual([7, 7, 5]);
+  });
+
+  it('MAC アドレスに機器の名前を添え、ルータより先では中継先と書く', () => {
+    expect(frameRows(frame(p, 'req'), w, false)).toContain(`${BCAST}<small>全員</small>`);
+    expect(frameRows(frame(p, 'data'), w, false)).toContain(`${HOSTS.rt.mac}<small>ルータ</small>`);
+    expect(frameRows(frame(p, 'fwd'), w, true)).toMatch(/次の中継先のアドレス.*ルータのインターネット側のアドレス/);
+  });
+
+  it('交換前のプリンタの MAC アドレスには名前を添えない', () => {
+    const v = scene('swap');
+    expect(frameRows(frame(v.send('pc', 'pr'), 'data'), v, false)).toContain(`${HOSTS.pr.mac}</dd>`);
+  });
+
+  it('ARP テーブルは残り時間を切り上げ、今の行だけに色を付ける', () => {
+    const h = arpTable(w.live('pc'), 30.5, HOSTS.rt.ip);
+    expect(h).toContain('30 秒');
+    expect(h).toContain('--p:49.2%');
+    expect(h.match(/arq-on/g)).toHaveLength(1);
+    expect(arpTable(w.live('pc'), TTL)).toContain('まだ登録がありません。');
+  });
+
+  it('スイッチのテーブルはポート番号と機器の名前を出す', () => {
+    expect(swTable(w.sw)).toContain('5（ルータ）');
+    expect(swTable(new Map())).toContain('まだ登録がありません。');
+  });
+});
+
+describe('図', () => {
+  const count = (s: string, k: RegExp): number => s.match(k)?.length ?? 0,
+    envelopes = (s: string): number => count(s, /<ellipse/g);
+
+  it('問い合わせはスイッチまで 1 通で、そこから 4 通に分かれる', () => {
+    const p = scene('normal').send('pc', 'pr');
+    for (const L of [WIDE, NARROW]) {
+      expect(envelopes(moving(L, p, 1, 0.5))).toBe(1);
+      expect(envelopes(moving(L, p, 1, 2))).toBe(4);
+      /* 分かれた後も、問い合わせの文字は 1 つだけ */
+      expect(count(moving(L, p, 1, 2), /192\.0\.2\.20 は？/g)).toBe(1);
+      expect(envelopes(moving(L, p, 3, 2))).toBe(1);
+    }
+    expect(moving(WIDE, undefined, 0, 0)).toBe('');
+  });
+
+  it('封筒のラベルは、どの送信でも図の端からはみ出さない', () => {
+    const LABEL = /translate\((\S+) \S+\)"><ellipse.*?translate\((\S+) 0\)"><rect x="(\S+)"/g;
+    let n = 0;
+    for (const L of [WIDE, NARROW])
+      for (const [s, a, b] of pairs) {
+        const p = scene(s).send(a, b);
+        p.steps.forEach((x, k) => {
+          for (const t of [0, 0.2, 0.4, 0.6, 0.8, 1])
+            for (const [, at, shift, left] of moving(L, p, k, x.dur * t).matchAll(LABEL)) {
+              const c = Number(at) + Number(shift);
+              expect(c + Number(left)).toBeGreaterThanOrEqual(3);
+              expect(c - Number(left)).toBeLessThanOrEqual(L.W - 3);
+              n++;
+            }
+        });
+      }
+    expect(n).toBeGreaterThan(500);
+  });
+
+  it('機器は 6 台で、ルータだけは送信先に選べない', () => {
+    for (const L of [WIDE, NARROW]) {
+      const s = houseSvg(L, '#x');
+      expect(count(s, /class="arq-d"/g)).toBe(6);
+      expect(count(s, /role="button"/g)).toBe(5);
+      expect(s).toContain('aria-label="NAS に送信"');
+      expect(s).not.toMatch(/NaN|undefined/);
+    }
+  });
+});
+
+describe('しくみ', () => {
+  it('6 段で、どれも図と 1 文の説明がある', () => {
+    expect(STEPS).toHaveLength(6);
+    for (const s of STEPS) {
+      expect(s.fig).toMatch(/^<svg viewBox="0 0 160 86" role="img" aria-label="[^"]+">/);
+      expect(s.fig).not.toMatch(/NaN|undefined/);
+      expect(String(s.p).match(/。/g)).toHaveLength(1);
+      expect(String(s.p).match(/、/g)?.length ?? 0).toBeLessThanOrEqual(1);
+    }
   });
 });

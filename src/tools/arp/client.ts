@@ -20,6 +20,7 @@ const w = new World(),
   box = $('#arq-svg'),
   card = $('#arq-card'),
   more = $('#arq-more'),
+  rows = $('#arq-cf'),
   dests = $$<HTMLButtonElement>('#arq-dst button'),
   bar = $$<HTMLButtonElement>('.tp button', fig);
 let L: Layout | undefined,
@@ -109,8 +110,11 @@ function draw(): void {
   }
   card.className = `arq-card ${f ? `arq-c-${f.tone}` : 'arq-idle'}${all ? ' arq-all' : ''}`;
   setText('#arq-cn', f ? NAME[f.tone] : plan ? `${HOSTS[plan.from].name} → ${HOSTS[plan.to].name}` : '送信先の選択');
-  setHtml('#arq-cf', frameRows(f, w, all));
+  setHtml(rows, frameRows(f, w, all));
   more.setAttribute('aria-pressed', String(all));
+  /* フレームがない段では、場所だけを残して隠す */
+  more.inert = !f;
+  rows.inert = !f;
   setText('#arq-say', s?.say ?? jp`送信先を選ぶと、${HOSTS[src].name}からデータを送信します。`);
   tables();
   tp.sync();
